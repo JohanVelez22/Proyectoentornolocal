@@ -132,7 +132,7 @@ afterEach(async () => {
   vi.useRealTimers();
   vi.restoreAllMocks();
   for (const n of nucleos) await n.cerrar({ detenerServicios: false });
-  rmSync(base, { recursive: true, force: true });
+  rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 describe('Nucleo', () => {
@@ -446,7 +446,10 @@ describe('Nucleo', () => {
     });
     const iniciar = n.iniciarTodo();
     const detener = n.detenerTodo();
-    await new Promise((r) => setTimeout(r, 30));
+    // Bajo carga el arranque tarda en empezar: se espera a verlo (no un tiempo fijo) y luego se
+    // deja un margen para comprobar que nada más corre mientras la puerta sigue cerrada.
+    await vi.waitFor(() => expect(orden).toEqual(['arranque:inicio']), { timeout: 5000 });
+    await new Promise((r) => setTimeout(r, 50));
     expect(orden).toEqual(['arranque:inicio']);
     soltar();
     await iniciar;
@@ -945,6 +948,18 @@ describe('Nucleo expone y cablea los módulos de la Etapa A', () => {
     expect(await n.modelosIa()).toEqual([{ nombre: 'llama3.2', tamanoBytes: 5, modificado: '' }]);
     expect(urls.at(-1)).toBe('http://127.0.0.1:12345/api/tags');
     expect(await n.bloqueEnvIa()).toContain('OLLAMA_BASE_URL=http://127.0.0.1:12345');
+    // Sin el Ollama propio encendido (el que responde sería de otro programa) no se descarga ni se
+    // borra nada (cierre, F49), y no llega ninguna petición a /api/pull ni /api/delete.
+    const antes = urls.length;
+    await expect(n.descargarModelo('llama3.2')).rejects.toMatchObject({
+      codigo: 'ia.ollama_ajeno',
+    });
+    await expect(n.borrarModelo('llama3.2')).rejects.toMatchObject({ codigo: 'ia.ollama_ajeno' });
+    expect(urls.length).toBe(antes);
+    // Con el servicio propio encendido, sí.
+    const sup = (n as unknown as { supervisor: { estado: (id: string) => string } }).supervisor;
+    const estado = sup.estado.bind(sup);
+    sup.estado = (id: string) => (id === 'ollama' ? 'encendido' : estado(id));
     const progreso: unknown[] = [];
     n.eventos.on('ia:progreso', (p) => progreso.push(p));
     await n.descargarModelo('llama3.2');
@@ -1134,7 +1149,7 @@ describe('Nucleo expone y cablea los módulos de la Etapa A', () => {
     await n.autoIniciarServicio('postgresql', false);
     expect((await n.config.leer()).servicios.datos.postgresql.autoIniciar).toBe(false);
     expect(iniciar).not.toHaveBeenCalled();
-    await expect(n.autoIniciarServicio('nginx' as never, true)).rejects.toThrow('arranque');
+    await expect(n.autoIniciarServicio('ftp', true)).rejects.toThrow('arranque');
   });
 
   it('cambiarPuertoServicio y borrarDatosServicio delegan en Servicios', async () => {
@@ -1481,15 +1496,59 @@ describe('Nucleo (Etapa B)', () => {
     expect(vigilar).toHaveBeenCalledWith(base);
   });
 
+  it('primeros pasos: el estado de un equipo nuevo no tiene nada en uso y solo lee', async () => {
+    const n = await crear();
+    const antes = existsSync(path.join(base, 'config.json'))
+      ? readFileSync(path.join(base, 'config.json'), 'utf8')
+      : null;
+    expect(await n.primerosPasosEnUso()).toBe(false);
+    const e = await n.estadoPrimerosPasos();
+    expect(e.enUso).toBe(false);
+    expect(e.sitios).toBe(0);
+    expect(e.hechos.sitio).toBe(false);
+    expect(e.puertos.map((p) => p.puerto)).toEqual([80, 443]);
+    const despues = existsSync(path.join(base, 'config.json'))
+      ? readFileSync(path.join(base, 'config.json'), 'utf8')
+      : null;
+    expect(despues).toBe(antes);
+  });
+
+  it('primeros pasos: deshacer el primer sitio exige confirmado === true y un sitio que exista', async () => {
+    const n = await crear();
+    await expect(n.deshacerPrimerSitio('x', false, 'si')).rejects.toMatchObject({
+      codigo: 'proyectos.argumento_invalido',
+    });
+    await expect(n.deshacerPrimerSitio('no-existe', false, true)).rejects.toMatchObject({
+      codigo: 'proyectos.argumento_invalido',
+    });
+    await expect(n.comprobarPrimerSitio('no-existe')).rejects.toMatchObject({
+      codigo: 'proyectos.argumento_invalido',
+    });
+  });
+
   it('preferencias de la interfaz: por defecto, guardar parcial y rechazo estricto', async () => {
     const n = await crear();
     expect(await n.preferenciasUi()).toEqual({
       tema: 'sistema',
+      temaSistemaClaro: 'claro',
+      temaSistemaOscuro: 'oscuro',
+      temasOcultos: [],
+      temasFavoritos: [],
       idioma: null,
       acento: null,
       asistenteVisto: false,
+      asistenteConfigVisto: false,
+      asistenteIaVisto: false,
       avisoCostoAgentes: false,
       seccionesAvanzadas: false,
+      animacionInicio: true,
+      animacionesForzadas: false,
+      efectoCristal: true,
+      versionesAntiguas: false,
+      perfilUso: 'intermedio',
+      perfilUsoBase: 'intermedio',
+      modulosOcultos: [],
+      herramientasOcultas: [],
     });
     expect(await n.guardarPreferenciasUi({ avisoCostoAgentes: true })).toMatchObject({
       avisoCostoAgentes: true,
@@ -1507,17 +1566,39 @@ describe('Nucleo (Etapa B)', () => {
     expect((await n.preferenciasUi()).tema).toBe('oscuro');
   });
 
+  it('temas ocultos: se guardan sin repetidos y nunca los base, el elegido ni los de sistema', async () => {
+    const n = await crear();
+    await n.guardarPreferenciasUi({ tema: 'dracula', temaSistemaOscuro: 'nord' });
+    const r = await n.guardarPreferenciasUi({
+      temasOcultos: ['claro', 'oscuro', 'dracula', 'nord', 'kanagawa', 'kanagawa', 'one-dark'],
+    });
+    expect(r.temasOcultos).toEqual(['kanagawa', 'one-dark']);
+    // Elegir después un tema oculto lo saca de la lista.
+    const r2 = await n.guardarPreferenciasUi({ tema: 'kanagawa' });
+    expect(r2.temasOcultos).toEqual(['one-dark']);
+  });
+
   it('guarda la configuración de la captura (D35) validada y por campos', async () => {
     const n = await crear();
-    expect(await n.capturaConfig()).toEqual({ atajo: null, formato: 'png' });
+    expect(await n.capturaConfig()).toEqual({ atajo: null, atajoTexto: null, formato: 'png' });
     expect(await n.guardarCapturaConfig({ atajo: 'Ctrl+Alt+Shift+S' })).toEqual({
       atajo: 'Ctrl+Alt+Shift+S',
+      atajoTexto: null,
       formato: 'png',
     });
     expect(await n.guardarCapturaConfig({ formato: 'jpg' })).toEqual({
       atajo: 'Ctrl+Alt+Shift+S',
+      atajoTexto: null,
       formato: 'jpg',
     });
+    // «Capturar y leer» (imagen a texto): su propio atajo, con las mismas reglas.
+    expect((await n.guardarCapturaConfig({ atajoTexto: 'Ctrl+Alt+Shift+T' })).atajoTexto).toBe(
+      'Ctrl+Alt+Shift+T',
+    );
+    await expect(n.guardarCapturaConfig({ atajoTexto: 'Ctrl+Shift+S' })).rejects.toMatchObject({
+      codigo: 'captura.atajo_no_permitido',
+    });
+    expect((await n.guardarCapturaConfig({ atajoTexto: null })).atajoTexto).toBeNull();
     expect((await n.guardarCapturaConfig({ atajo: null })).atajo).toBeNull();
     await expect(n.guardarCapturaConfig({ atajo: 'S' })).rejects.toMatchObject({
       codigo: 'captura.atajo_invalido',
@@ -1525,8 +1606,53 @@ describe('Nucleo (Etapa B)', () => {
     await expect(n.guardarCapturaConfig({ atajo: 'Ctrl+Shift+S' })).rejects.toMatchObject({
       codigo: 'captura.atajo_no_permitido',
     });
-    expect(await n.capturaConfig()).toEqual({ atajo: null, formato: 'jpg' });
+    expect(await n.capturaConfig()).toEqual({ atajo: null, atajoTexto: null, formato: 'jpg' });
     expect(await n.capturaDisponible()).toHaveProperty('disponible');
+  });
+
+  it('guarda la configuración de la grabación (G2g) validada y por campos', async () => {
+    const n = await crear();
+    const defecto = {
+      fps: 30,
+      calidad: 'media',
+      cuentaAtras: true,
+      audioSistema: false,
+      microfono: false,
+      microfonoId: null,
+      atajoDetener: 'Ctrl+Shift+F9',
+      maxMinutos: 60,
+      maxMb: 2048,
+      excluirWolf: true,
+      resolucion: 'original',
+      agrandar: false,
+      formato: 'webm',
+      camara: false,
+      camaraEsquina: 'inf-der',
+      camaraTamano: 'pequena',
+    };
+    expect(await n.grabacionConfig()).toEqual(defecto);
+    expect(await n.guardarGrabacionConfig({ fps: 60, audioSistema: true })).toEqual({
+      ...defecto,
+      fps: 60,
+      audioSistema: true,
+    });
+    expect((await n.guardarGrabacionConfig({ maxMinutos: 5 })).fps).toBe(60);
+    await expect(n.guardarGrabacionConfig({ fps: 25 } as never)).rejects.toMatchObject({
+      codigo: 'grabacion.config_invalida',
+    });
+    await expect(n.guardarGrabacionConfig({ maxMb: 1 })).rejects.toMatchObject({
+      codigo: 'grabacion.config_invalida',
+    });
+    await expect(n.guardarGrabacionConfig({ otra: 1 } as never)).rejects.toMatchObject({
+      codigo: 'grabacion.config_invalida',
+    });
+    await expect(n.guardarGrabacionConfig({ atajoDetener: 'S' })).rejects.toMatchObject({
+      codigo: 'captura.atajo_invalido',
+    });
+    await expect(n.guardarGrabacionConfig({ atajoDetener: 'Ctrl+Shift+S' })).rejects.toMatchObject({
+      codigo: 'captura.atajo_no_permitido',
+    });
+    expect(await n.grabacionConfig()).toMatchObject({ fps: 60, maxMinutos: 5 });
   });
 
   it('al cerrar detiene vigilancia, métricas y registros antes que el MCP', async () => {
@@ -1541,12 +1667,9 @@ describe('Nucleo (Etapa B)', () => {
     expect(orden).toEqual(['vigilante', 'metricas', 'registros', 'mcp']);
   });
 
-  it('instalarGh e iniciarSesionGh no se lanzan dos veces a la vez', async () => {
+  it('instalarGh no se lanza dos veces a la vez', async () => {
     const n = await crear();
-    for (const [metodo, nucleoFn] of [
-      ['instalarGh', () => n.instalarGh()],
-      ['iniciarSesionGh', () => n.iniciarSesionGh()],
-    ] as const) {
+    for (const [metodo, nucleoFn] of [['instalarGh', () => n.instalarGh()]] as const) {
       let terminar!: () => void;
       const espia = vi
         .spyOn(n.github, metodo)

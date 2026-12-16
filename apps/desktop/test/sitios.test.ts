@@ -149,12 +149,17 @@ describe('validarFormularioSitio', () => {
   });
 
   it('usa los mismos mensajes que el núcleo', () => {
-    expect(validarFormularioSitio(datos({ dominio: 'wolfcore.local' }), []).dominio).toBe(
-      'El dominio debe terminar en .test',
+    // Otras extensiones locales valen; una pública pide confirmación; sin extensión, se explica.
+    expect(
+      validarFormularioSitio(datos({ dominio: 'wolfcore.local' }), []).dominio,
+    ).toBeUndefined();
+    expect(validarFormularioSitio(datos({ dominio: 'wolfcore.com' }), []).dominio).toBe(
+      'wolfcore.com existe en internet: marque la confirmación debajo de la extensión para usarlo.',
     );
-    expect(validarFormularioSitio(datos({ dominio: '.test' }), []).dominio).toBe(
-      'El dominio debe terminar en .test',
+    expect(validarFormularioSitio(datos({ dominio: 'wolfcore' }), []).dominio).toBe(
+      'Falta la extensión, por ejemplo wolfcore.test.',
     );
+    expect(validarFormularioSitio(datos({ dominio: '.test' }), []).dominio).toBeDefined();
     expect(validarFormularioSitio(datos({ alias: ['wolfcore.test'] }), []).alias).toBe(
       'El alias wolfcore.test es igual al dominio del sitio',
     );
@@ -211,7 +216,7 @@ describe('validarFormularioSitio', () => {
 
   it('rechaza caracteres que Nginx no acepta en un dominio', () => {
     expect(validarFormularioSitio(datos({ dominio: 'mi sitio.test' }), []).dominio).toBe(
-      'Use solo letras, números, guiones y puntos',
+      'Use solo letras, números, guiones y puntos (sin tildes ni espacios); cada parte entre puntos de 1 a 63 caracteres y sin guion al principio ni al final.',
     );
     expect(validarFormularioSitio(datos({ dominio: '-x.test' }), []).dominio).toBeDefined();
   });

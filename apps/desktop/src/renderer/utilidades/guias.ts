@@ -3,6 +3,7 @@
  * empaqueta con la app por importación estática: no hay red ni lectura de archivos en ejecución.
  */
 import type { IdiomaUi } from '@pel/core';
+import { nombreVideoValido } from './videosGuia';
 import gitJson from '../../../../../docs/contenido/git.json';
 import httpJson from '../../../../../docs/contenido/http.json';
 import tunelesEn from '../../../../../docs/contenido/guia-tuneles.en.md?raw';
@@ -24,7 +25,14 @@ export interface TextoMetodo {
   ejemplo: string;
 }
 
-type PorIdioma<T> = Partial<Record<IdiomaUi, T>> & { en: T };
+/**
+ * Textos por idioma: solo `en` es obligatorio; en los demás se cae al inglés. `Excluido` saca un
+ * idioma cuya clave choca con otro campo del mismo objeto (ver `TemaGit`: su `id` es el
+ * identificador del tema, así que el indonesio, que también es `id`, no puede viajar ahí).
+ */
+type PorIdioma<T, Excluido extends IdiomaUi = never> = Partial<
+  Record<Exclude<IdiomaUi, Excluido>, T>
+> & { en: T };
 
 export interface Codigo extends PorIdioma<TextoCodigo> {
   codigo: number;
@@ -57,7 +65,7 @@ export interface TextoTema {
 export type GrupoGit = 'basico' | 'ramas' | 'deshacer' | 'remotos' | 'github';
 export const GRUPOS_GIT: readonly GrupoGit[] = ['basico', 'ramas', 'deshacer', 'remotos', 'github'];
 
-export interface TemaGit extends PorIdioma<TextoTema> {
+export interface TemaGit extends PorIdioma<TextoTema, 'id'> {
   id: string;
   grupo: GrupoGit;
   /** Comando o concepto, igual en todos los idiomas. */
@@ -67,7 +75,8 @@ export interface TemaGit extends PorIdioma<TextoTema> {
 
 export const contenidoGit = gitJson as unknown as { temas: TemaGit[] };
 
-const TUNELES: Record<IdiomaUi, string> = {
+/** Solo hay guía de túneles en los cuatro idiomas base: los demás leen la inglesa. */
+const TUNELES: Partial<Record<IdiomaUi, string>> = {
   es: tunelesEs,
   en: tunelesEn,
   pt: tunelesPt,
@@ -80,12 +89,31 @@ export function guiaTuneles(idioma: IdiomaUi): string {
 }
 
 export interface ParteGuia {
-  tipo: 'texto' | 'codigo';
+  tipo: 'texto' | 'codigo' | 'video';
   texto: string;
 }
 
+/** Línea propia `[[video:nombre.webm]]`: un vídeo local de `docs/manual/videos/` (F6). */
+const MARCA_VIDEO = /^\[\[video:([^\]\n]*)\]\][ \t]*$/gm;
+
+/** Parte un trozo de texto en texto y vídeos; un nombre inválido se queda como texto. */
+function conVideos(texto: string, partes: ParteGuia[]): void {
+  let ultimo = 0;
+  for (const m of texto.matchAll(MARCA_VIDEO)) {
+    const nombre = m[1] ?? '';
+    if (!nombreVideoValido(nombre)) continue;
+    const ini = m.index ?? 0;
+    const previo = texto.slice(ultimo, ini);
+    if (previo.trim()) partes.push({ tipo: 'texto', texto: previo });
+    partes.push({ tipo: 'video', texto: nombre });
+    ultimo = ini + m[0].length;
+  }
+  const resto = texto.slice(ultimo);
+  if (resto.trim()) partes.push({ tipo: 'texto', texto: resto });
+}
+
 /**
- * Separa el Markdown en texto y bloques de código. El texto se pinta con el renderizador
+ * Separa el Markdown en texto y bloques de código y los vídeos locales. El texto se pinta con el renderizador
  * sanitizado de Markdown; el código se pinta como texto plano con su botón de copiar.
  */
 export function partesGuia(md: string): ParteGuia[] {
@@ -95,19 +123,24 @@ export function partesGuia(md: string): ParteGuia[] {
   for (const m of md.matchAll(fence)) {
     const ini = m.index ?? 0;
     const previo = md.slice(ultimo, ini);
-    if (previo.trim()) partes.push({ tipo: 'texto', texto: previo });
+    conVideos(previo, partes);
     partes.push({ tipo: 'codigo', texto: (m[1] ?? '').replace(/\n$/, '') });
     ultimo = ini + m[0].length;
   }
-  const resto = md.slice(ultimo);
-  if (resto.trim()) partes.push({ tipo: 'texto', texto: resto });
+  conVideos(md.slice(ultimo), partes);
   return partes;
 }
 
 /** Texto de una entrada en el idioma pedido, o en inglés si no está traducida. */
-export function textoEn<T>(e: PorIdioma<T>, idioma: IdiomaUi): { texto: T; traducido: boolean } {
-  const t = e[idioma];
-  return t !== undefined ? { texto: t, traducido: true } : { texto: e.en, traducido: false };
+export function textoEn<T extends object>(
+  e: PorIdioma<T, 'id'>,
+  idioma: IdiomaUi,
+): { texto: T; traducido: boolean } {
+  // Se lee como objeto: en un tema de Git `e.id` es una cadena (el identificador), no un texto.
+  const t = (e as Partial<Record<IdiomaUi, unknown>>)[idioma];
+  return t !== null && typeof t === 'object'
+    ? { texto: t as T, traducido: true }
+    : { texto: e.en, traducido: false };
 }
 
 const normalizar = (s: string): string => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();

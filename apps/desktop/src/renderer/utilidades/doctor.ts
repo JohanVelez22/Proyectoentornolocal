@@ -26,6 +26,58 @@ export function textoReparacion(codigo: string | undefined): string {
   return Object.hasOwn(tabla, clave) ? tabla[clave]! : '';
 }
 
+/** Grupo de la guía («qué significa» y «cómo arreglarlo») de cada código de hallazgo. */
+const GRUPO_GUIA: Record<string, string> = {
+  'doctor.puerto_ocupado': 'puertoOcupado',
+  'doctor.puerto_iis': 'puertoOcupado',
+  'doctor.puerto_http_sys': 'puertoOcupado',
+  'doctor.puerto_flyenv': 'puertoOcupado',
+  'doctor.puerto_xampp': 'puertoOcupado',
+  'doctor.puerto_skype': 'puertoOcupado',
+  'doctor.puerto_mismo': 'puertoMismo',
+  'doctor.puerto_reservado': 'puertoReservado',
+  'doctor.ca_por_vencer': 'ca',
+  'doctor.ca_vencida': 'ca',
+  'doctor.certificado_por_vencer': 'certificado',
+  'doctor.certificado_vencido': 'certificado',
+  'doctor.hosts_ilegible': 'hosts',
+  'doctor.hosts_utf16': 'hosts',
+  'doctor.hosts_bloque_duplicado': 'hosts',
+  'doctor.hosts_bloque_sin_cierre': 'hosts',
+  'doctor.hosts_dominios_faltantes': 'hosts',
+  'doctor.hosts_solo_lectura': 'hosts',
+  'doctor.firefox_sin_confianza': 'firefox',
+  'doctor.path_duplicados': 'pathDuplicados',
+  'doctor.path_ajeno_delante': 'pathAjeno',
+  'doctor.disco_atencion': 'disco',
+  'doctor.disco_critico': 'disco',
+  'doctor.entorno_virtualizado': 'entornoVirtualizado',
+  'doctor.copia_aislada_antigua': 'copiaAislada',
+  'doctor.vcredist_ausente': 'vcredist',
+  'doctor.enlazador_msvc_ausente': 'enlazador',
+  'doctor.antivirus_sin_exclusion': 'antivirus',
+  'doctor.firewall_reglas': 'fwReglas',
+  'doctor.firewall_no_comprobado': 'fwNoComprobado',
+  'doctor.firewall_reglas_ajenas': 'fwAjenas',
+  'doctor.firewall_reglas_acotadas': 'fwAcotadas',
+  'doctor.firewall_quitadas': 'fwQuitadas',
+  'doctor.servicio_en_error': 'servicio',
+};
+
+/** Qué significa un hallazgo y cómo arreglarlo, o null si el código no tiene guía (no se inventa). */
+export function guiaDe(
+  codigo: string,
+  t: Textos = textos,
+): { significa: string; arreglo: string } | null {
+  const g = GRUPO_GUIA[codigo];
+  if (!g) return null;
+  const tabla = t.doctor.guia as Record<string, { significa: string; arreglo: string }>;
+  return tabla[g] ?? null;
+}
+
+/** Códigos de hallazgo con guía (una prueba comprueba que cubren todos los que emite el núcleo). */
+export const CODIGOS_CON_GUIA: readonly string[] = Object.keys(GRUPO_GUIA);
+
 /** Lo que el Doctor vio: código estable del núcleo + datos (nunca una frase). */
 export interface EvidenciaVista {
   codigo: string;

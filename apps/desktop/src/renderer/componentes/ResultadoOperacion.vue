@@ -51,7 +51,7 @@ function abrirCarpeta(ruta: string): void {
     <div v-if="operacion.archivo" class="ruta">
       <span class="etiqueta">{{ t.archivo }}</span>
       <code>{{ operacion.archivo }}</code>
-      <NButton size="tiny" secondary @click="abrirCarpeta(operacion.archivo)">
+      <NButton type="primary" size="tiny" ghost @click="abrirCarpeta(operacion.archivo)">
         <template #icon
           ><NIcon><FolderOpen /></NIcon
         ></template>
@@ -62,7 +62,7 @@ function abrirCarpeta(ruta: string): void {
     <div v-if="respaldoPrevio" class="ruta">
       <span class="etiqueta">{{ t.respaldoPrevio }}</span>
       <code>{{ respaldoPrevio }}</code>
-      <NButton size="tiny" secondary @click="abrirCarpeta(respaldoPrevio)">
+      <NButton type="primary" size="tiny" ghost @click="abrirCarpeta(respaldoPrevio)">
         <template #icon
           ><NIcon><FolderOpen /></NIcon
         ></template>

@@ -1,7 +1,14 @@
+/*
+ * Fuentes: solo las del sistema (sin descargas; la CSP no admite fuentes externas). Segoe UI no
+ * trae chino, japonés, coreano, devanagari ni tailandés: se añaden las que Windows sí instala.
+ * El orden importa para los caracteres Han, que se escriben distinto en chino y en japonés; por eso
+ * cada idioma pone primero la suya (`document.documentElement.lang` lo fija `cambiarIdioma`).
+ */
 :root {
   --fuente:
     'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont,
-    'Helvetica Neue', Arial, sans-serif;
+    'Helvetica Neue', Arial, 'Microsoft YaHei UI', 'Microsoft YaHei', 'Yu Gothic UI', 'Yu Gothic',
+    'Malgun Gothic', 'Nirmala UI', 'Leelawadee UI', sans-serif;
   --fuente-mono: 'Cascadia Mono', 'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace;
   /* Acento (App.vue los cambia según el tema y la preferencia). */
   --acento: #4f5bd5;
@@ -12,6 +19,276 @@
   --sobre-acento: #fff;
   /* Duración de las transiciones de la interfaz. */
   --transicion: 150ms;
+
+  /*
+   * Escala de diseño (D54, hallazgo I1). Se usa en lo que se toca; no hay migración masiva.
+   * Letra: etiquetas y metadatos, descripciones y ayudas, texto base, título de tarjeta,
+   * título de pantalla y cifras de Inicio.
+   */
+  /* Ancho máximo del contenido de cualquier vista (una sola fuente; Ajustes lo calcula con su índice). */
+  --wc-ancho-vista: 1600px;
+  /* Ancho máximo de las tarjetas de Ajustes: antes 760 px y dejaban ~170 px vacíos a 1400 px. */
+  --wc-ancho-ajustes: 1100px;
+  /* Hueco que se deja abajo para Lobo (56 px de alto más su margen): ningún botón queda debajo. */
+  --wc-hueco-lobo: 56px;
+  /*
+   * Marco flotante: margen de las piezas con el borde de la ventana, alto de la cabecera y lo que
+   * esta ocupa sobre el contenido (margen + alto + un respiro), que es desde donde empieza a verse.
+   */
+  --wc-marco-margen: 8px;
+  --wc-cabecera-alto: 52px;
+  --wc-cabecera-hueco: 64px;
+  --wc-cabecera-fondo: var(--wc-superficie-elevada);
+  --wc-cabecera-desenfoque: none;
+  /* Alto de la tarjeta de proyecto plegada (F7); lo repite `ALTO_TARJETA_PLEGADA`. */
+  --wc-alto-tarjeta-plegada: 72px;
+  --wc-texto-xs: 12px;
+  --wc-texto-sm: 13px;
+  --wc-texto-md: 14px;
+  --wc-texto-lg: 16px;
+  --wc-texto-xl: 20px;
+  --wc-texto-2xl: 28px;
+  /* Letra base de los textos largos (`.wc-articulo`): fluida, de 15 px (ventana de 900 px) a 18 px (1600 px). */
+  --wc-articulo-base: clamp(15px, calc(15px + (100vw - 900px) * 3 / 700), 18px);
+  /* Espaciado. */
+  --wc-esp-1: 4px;
+  --wc-esp-2: 8px;
+  --wc-esp-3: 12px;
+  --wc-esp-4: 16px;
+  --wc-esp-6: 24px;
+  --wc-esp-8: 32px;
+  /* Radios: botones y campos, avisos y bloques internos, tarjetas y cajones, píldoras. */
+  --wc-radio-sm: 6px;
+  --wc-radio-md: 10px;
+  --wc-radio-lg: 14px;
+  --wc-radio-completo: 999px;
+  /*
+   * Interlineado (D2): normal para párrafos y compacto para etiquetas de una o dos líneas. Las
+   * escrituras con signos encima o debajo de la línea (devanagari, tailandés) piden más aire.
+   */
+  --wc-interlineado: 1.5;
+  --wc-interlineado-compacto: 1.3;
+  /*
+   * Superficies y texto (D2): escalonadas suaves, sin blanco puro ni negro puro. Son las mismas de
+   * `SUPERFICIES` en tema.ts (una prueba lo comprueba) y el texto secundario llega a AA sobre todas.
+   */
+  --wc-superficie-pagina: #f5f6f8;
+  --wc-superficie-lateral: #f9fafb;
+  --wc-superficie-tarjeta: #fcfcfd;
+  --wc-superficie-elevada: #fdfdfe;
+  --wc-superficie-hundida: #f0f2f5;
+  --wc-borde: #e1e4ea;
+  --wc-borde-suave: rgba(128, 128, 128, 0.18);
+  --wc-texto-principal: #1d2129;
+  --wc-texto-secundario: #4f5661;
+  /* Sombras: tarjeta en reposo y superficie flotante. */
+  --wc-sombra-1: 0 1px 2px rgba(20, 24, 40, 0.04), 0 1px 3px rgba(20, 24, 40, 0.05);
+  --wc-sombra-2: 0 6px 24px rgba(20, 24, 40, 0.1);
+  /*
+   * Niveles de calidad (InsigniaCalidad): baja en rojo, media en naranja y alta en verde, siempre
+   * con texto (el color nunca va solo). Llegan a 4,5:1 sobre las superficies de su tema, también
+   * sobre el tinte suave de la insignia (prueba insignia-calidad).
+   */
+  --wc-calidad-baja: #b91c1c;
+  --wc-calidad-media: #b4440a;
+  --wc-calidad-alta: #166534;
+  /*
+   * Tokens del tema activo que App.vue fija con `variablesDe` (tema.ts): bordes de control (≥ 3:1),
+   * texto de las etiquetas de estado, fondo de la selección y degradado del fondo (temas con
+   * degradado). Estos son los valores de WolfCore claro, de respaldo hasta que carga la ventana.
+   */
+  --wc-borde-control: #858b96;
+  --wc-etiqueta-ok: #1d6b3f;
+  --wc-etiqueta-aviso: #8a5300;
+  --wc-etiqueta-error: #b0243f;
+  --wc-seleccion: #d5d8f0;
+  --wc-fondo-degradado: none;
+  /* Borde de los menús flotantes: valor de respaldo; App.vue pone el del tema activo en <html>. */
+  --wc-popup-borde: var(--wc-borde);
+  /* Tarjeta con tema (`.wc-tarjeta-tema`, más abajo). */
+  /* Opacidades del acento en las tres paradas del degradado (reposo y hover). */
+  --wc-tarjeta-tinte-a: 0.05;
+  --wc-tarjeta-tinte-b: 0.01;
+  --wc-tarjeta-tinte-c: 0.03;
+  --wc-tarjeta-tinte-hover-a: 0.08;
+  --wc-tarjeta-tinte-hover-b: 0.02;
+  --wc-tarjeta-tinte-hover-c: 0.05;
+  /* Tope de todas las anteriores: la prueba comprueba el contraste con este valor. */
+  --wc-tarjeta-tinte-max: 0.08;
+  --wc-tarjeta-brillo: rgba(255, 255, 255, 0.75);
+  /* Relleno único de las tarjetas con tema y separación única de sus rejillas (revisión de diseño, 3 dic). */
+  --wc-tarjeta-pad: var(--wc-esp-4);
+  --wc-rejilla-hueco: var(--wc-esp-3);
+  --wc-rejilla-min: 280px;
+  /*
+   * Ancho de los cajones de Herramientas (QA 0.2.2, D-02), según el contenido y no la herramienta
+   * (`anchoCajon` en herramientasSecciones.ts lo decide):
+   * - pequeño: formularios cortos y un solo campo (NIT, Lista ↔ comas, Contraseñas, QR…);
+   * - mediano: listas, tablas, dos columnas y guías (Regex, Puertos, Personalizar terminal, OCR…);
+   * - grande: editores y visores (Editor de código, Editor de PDF).
+   */
+  --wc-cajon-pequeno: min(620px, 92vw);
+  --wc-cajon-mediano: min(1000px, 92vw);
+  --wc-cajon-grande: min(1360px, 96vw);
+
+  /*
+   * Sistema de diseño común (ronda del 11 dic, P2). Completa la escala de arriba; nada de valores
+   * nuevos sueltos: cada token reutiliza `--wc-esp-*`, `--wc-texto-*` o los colores del tema.
+   *
+   * Ritmo vertical: cuánto aire hay entre las piezas de un bloque. Un aviso deja `grupo` arriba y
+   * abajo; una fila de acciones va al final de su bloque; dos bloques con acciones se separan con
+   * `bloque`, y dos secciones (o pasos) con `seccion`.
+   */
+  --wc-ritmo-linea: var(--wc-esp-1);
+  --wc-ritmo-par: var(--wc-esp-2);
+  --wc-ritmo-grupo: var(--wc-esp-3);
+  --wc-ritmo-bloque: var(--wc-esp-6);
+  --wc-ritmo-seccion: var(--wc-esp-8);
+  /*
+   * Roles de letra: el tamaño sale de la escala; el rol dice dónde se usa. Así nadie escribe
+   * `font-size: 12.5px` y las guías, las tarjetas y los ajustes comparten jerarquía.
+   */
+  --wc-tipo-pantalla: var(--wc-texto-xl);
+  --wc-tipo-seccion: var(--wc-texto-lg);
+  --wc-tipo-tarjeta: var(--wc-texto-md);
+  --wc-tipo-cuerpo: var(--wc-texto-md);
+  --wc-tipo-secundario: var(--wc-texto-sm);
+  --wc-tipo-ayuda: var(--wc-texto-xs);
+  --wc-tipo-codigo: var(--wc-texto-sm);
+  /*
+   * Navegación lateral: ítems de 34 px con 2 px entre ellos y títulos de grupo de 24 px, para que
+   * las 16 entradas quepan sin desplazarse en una pantalla de 768 px de alto (Marco.vue).
+   */
+  --wc-nav-item: 34px;
+  --wc-nav-hueco: 2px;
+  --wc-nav-grupo: 24px;
+  /*
+   * Ancho del menú desplegado y plegado, y columna fija de los iconos (centrada en el carril de
+   * 56 px). Al plegar solo cambia el ancho: el contenido conserva su ancho y el lateral lo
+   * recorta. La transición dura 200 ms con la curva estándar; el texto se desvanece antes.
+   */
+  --wc-nav-ancho: 216px;
+  --wc-nav-plegado: 56px;
+  --wc-nav-icono: 18px;
+  --wc-nav-dur: 200ms;
+  --wc-nav-curva: cubic-bezier(0.4, 0, 0.2, 1);
+  /* Tarjeta del catálogo de Herramientas: todas del mismo alto, en los 16 idiomas. */
+  --wc-alto-tarjeta-herr: 124px;
+  /* Fila de ajuste (título + descripción a la izquierda, control a la derecha). */
+  --wc-fila-ajuste-min: 52px;
+  /* Ítem de los menús emergentes de acciones (disco, «⋯»): lista limpia con icono. */
+  --wc-menu-item: 32px;
+  /*
+   * Bloques de comando y código (BloqueComando.vue): un tinte del acento sobre la tarjeta, nunca la
+   * superficie hundida, que en el tema oscuro es casi negra («cajas negras»). El prompt se atenúa.
+   */
+  --wc-codigo-fondo: color-mix(in srgb, var(--acento) 5%, var(--wc-superficie-tarjeta));
+  --wc-codigo-borde: color-mix(in srgb, var(--acento) 18%, var(--wc-borde));
+  --wc-codigo-prompt: var(--wc-texto-secundario);
+  /*
+   * Esqueletos de carga: base y brillo apenas separados (≈ 5 % del texto), para que el brillo se
+   * mueva suave y nunca se vean bandas oscuras que parpadean.
+   */
+  --wc-esqueleto-base: color-mix(in srgb, var(--wc-texto-principal) 6%, transparent);
+  --wc-esqueleto-brillo: color-mix(in srgb, var(--wc-texto-principal) 11%, transparent);
+  /*
+   * Material de cristal (ronda del 15 dic): lo que distingue a una capa que flota (menú lateral,
+   * cabecera, diálogos, cajones, menús, paleta Ctrl+K y avisos). Los valores de cada tema los
+   * calcula `materialDe` (material.ts) y App.vue los pone en <html>; estos son los de WolfCore
+   * claro, de respaldo. Se aplican más abajo («Capas de cristal»), nunca pantalla por pantalla.
+   *  - filo: la arista superior atrapa la luz (una línea de 1 px por dentro);
+   *  - sombra: una de contacto y otra amplia y suave; la de diálogos y cajones es mayor;
+   *  - velo: el color que cubre la aplicación detrás de un diálogo, y su desenfoque (la única capa
+   *    con `backdrop-filter`; `none` con el efecto apagado o con «reducir transparencia»).
+   */
+  --wc-cristal-filo: rgba(255, 255, 255, 0.85);
+  --wc-cristal-sombra: 0 1px 2px rgba(20, 24, 40, 0.06), 0 10px 28px -6px rgba(20, 24, 40, 0.18);
+  --wc-cristal-sombra-modal:
+    0 2px 4px rgba(20, 24, 40, 0.05), 0 24px 64px -12px rgba(20, 24, 40, 0.28);
+  --wc-velo: rgba(24, 28, 48, 0.4);
+  --wc-velo-desenfoque: none;
+  /* Luz ambiental del fondo con cristal: dos halos del acento, tan tenues que el texto no lo nota. */
+  --wc-cristal-halo-a: 0.07;
+  --wc-cristal-halo-b: 0.05;
+  /*
+   * Estado «bien hecho» (EstadoHecho.vue y `.wc-hecho`): verde esmeralda para lo que quedó
+   * configurado correctamente. Siempre con icono y texto, nunca solo el color. El texto llega a
+   * 4,5:1 sobre la tarjeta, la superficie elevada y su propio tinte en los 31 temas (prueba
+   * material-cristal). `--wc-hecho-dur` es la transición breve al pasar a hecho.
+   */
+  --wc-hecho: #047857;
+  --wc-hecho-fondo: #e8f1f0;
+  --wc-hecho-borde: #99c7bb;
+  --wc-sobre-hecho: #fcfcfd;
+  --wc-hecho-dur: 220ms;
+}
+:root[data-tema='oscuro'] {
+  --wc-superficie-pagina: #14151a;
+  --wc-superficie-lateral: #17181e;
+  --wc-superficie-tarjeta: #1b1c23;
+  --wc-superficie-elevada: #1e2028;
+  --wc-superficie-hundida: #101115;
+  --wc-borde: #2c2e37;
+  --wc-borde-suave: rgba(255, 255, 255, 0.08);
+  --wc-texto-principal: #e3e5ea;
+  --wc-texto-secundario: #a9aeb8;
+  --wc-sombra-1: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --wc-sombra-2: 0 8px 28px rgba(0, 0, 0, 0.45);
+  --wc-calidad-baja: #f87171;
+  --wc-calidad-media: #fb923c;
+  --wc-calidad-alta: #4ade80;
+}
+/* Material de cristal y «bien hecho» en el tema oscuro (respaldo; ver `materialDe`). */
+:root[data-tema='oscuro'] {
+  --wc-cristal-filo: rgba(255, 255, 255, 0.1);
+  --wc-cristal-sombra: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 28px -6px rgba(0, 0, 0, 0.55);
+  --wc-cristal-sombra-modal: 0 2px 4px rgba(0, 0, 0, 0.4), 0 24px 64px -12px rgba(0, 0, 0, 0.7);
+  --wc-velo: rgba(4, 5, 10, 0.6);
+  --wc-cristal-halo-a: 0.1;
+  --wc-cristal-halo-b: 0.07;
+  --wc-hecho: #34d399;
+  --wc-hecho-fondo: #1f3634;
+  --wc-hecho-borde: #256552;
+  --wc-sobre-hecho: #1b1c23;
+}
+:root:is(:lang(hi), :lang(th)) {
+  --wc-interlineado: 1.7;
+  --wc-interlineado-compacto: 1.55;
+}
+
+:root:lang(zh) {
+  --fuente:
+    'Segoe UI Variable Text', 'Segoe UI', 'Microsoft YaHei UI', 'Microsoft YaHei', system-ui,
+    sans-serif;
+}
+
+:root:lang(ja) {
+  --fuente:
+    'Segoe UI Variable Text', 'Segoe UI', 'Yu Gothic UI', 'Yu Gothic', Meiryo, system-ui, sans-serif;
+}
+
+:root:lang(ko) {
+  --fuente: 'Segoe UI Variable Text', 'Segoe UI', 'Malgun Gothic', system-ui, sans-serif;
+}
+
+:root:lang(hi) {
+  --fuente: 'Segoe UI Variable Text', 'Segoe UI', 'Nirmala UI', system-ui, sans-serif;
+}
+
+:root:lang(th) {
+  --fuente: 'Segoe UI Variable Text', 'Segoe UI', 'Leelawadee UI', 'Tahoma', system-ui, sans-serif;
+}
+
+/*
+ * Devanagari y tailandés llevan signos por encima de la línea: las etiquetas de grupo del menú
+ * lateral (alto fijo en Naive UI) crecen con el interlineado en vez de recortarlos (F22).
+ */
+:root:lang(hi) .n-menu-item-group-title,
+:root:lang(th) .n-menu-item-group-title {
+  height: auto;
+  min-height: 32px;
+  padding-block: var(--wc-esp-1);
+  line-height: var(--wc-interlineado-compacto);
 }
 
 html,
@@ -32,9 +309,9 @@ body {
  * puntos e iconos (3:1) pueden seguir siendo más vivos; el texto usa estos.
  */
 :root {
-  --texto-ok: #15803d;
-  --texto-aviso: #b45309;
-  --texto-error: #dc2626;
+  --texto-ok: #16733a;
+  --texto-aviso: #a14a07;
+  --texto-error: #c22020;
   --texto-enlace: #4f5bd5;
   --texto-peligro: #b91c1c;
 }
@@ -44,6 +321,154 @@ body {
   --texto-error: #f87171;
   --texto-enlace: #8b93ff;
   --texto-peligro: #fca5a5;
+}
+
+/*
+ * Efecto de cristal (G1b, rehecho como material el 15 dic): fondo con degradado suave y dos halos
+ * tenues del acento, y superficies translúcidas sobre él. Solo con data-cristal='si' (App.vue lo
+ * pone en los temas WolfCore si la preferencia está activa, el equipo soporta backdrop-filter y no
+ * pide menos transparencia); sin él, todo es sólido. Las paradas del degradado están en
+ * FONDO_CRISTAL (tema.ts) y los halos en `--wc-cristal-halo-*`; el texto conserva AA sobre cada
+ * parada también con el halo encima (pruebas contraste-tokens y material-cristal).
+ *
+ * Nitidez: las superficies NO llevan `backdrop-filter`. Chromium pone cada elemento con ese filtro
+ * en una capa propia y transparente, y en una capa así el texto pierde el suavizado ClearType de
+ * Windows (pasa a gris): toda la interfaz se veía borrosa, más con escala alta. Detrás de la barra
+ * lateral, la cabecera y las tarjetas solo está el fondo fijo, así que difuminarlo no cambiaba nada
+ * a la vista; la translucidez se conserva. El único `backdrop-filter` del material está en el velo
+ * de diálogos y cajones (más abajo), que no lleva texto.
+ */
+:root[data-cristal='si'] body {
+  background:
+    radial-gradient(
+      70vw 60vh at 0% 0%,
+      rgba(var(--acento-rgb), var(--wc-cristal-halo-a)),
+      transparent 70%
+    ),
+    radial-gradient(
+      60vw 70vh at 100% 100%,
+      rgba(var(--acento-rgb), var(--wc-cristal-halo-b)),
+      transparent 70%
+    ),
+    linear-gradient(135deg, #f8f9fc 0%, #f4f6fc 50%, #f7f5fc 100%);
+  background-attachment: fixed;
+}
+:root[data-cristal='si'][data-tema='oscuro'] body {
+  background:
+    radial-gradient(
+      70vw 60vh at 0% 0%,
+      rgba(var(--acento-rgb), var(--wc-cristal-halo-a)),
+      transparent 70%
+    ),
+    radial-gradient(
+      60vw 70vh at 100% 100%,
+      rgba(var(--acento-rgb), var(--wc-cristal-halo-b)),
+      transparent 70%
+    ),
+    linear-gradient(135deg, #0f1016 0%, #14162a 50%, #1a1530 100%);
+  background-attachment: fixed;
+}
+:root[data-cristal='si'] .n-card:not(.n-modal) {
+  box-shadow: 0 4px 18px rgba(31, 38, 80, 0.08);
+}
+:root[data-cristal='si'][data-tema='oscuro'] .n-card:not(.n-modal) {
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+}
+
+/*
+ * Temas con degradado (ronda usuario): el degradado es solo el fondo de la aplicación; la barra
+ * lateral, las tarjetas, los diálogos y los menús son sólidos encima (sin `backdrop-filter`, por
+ * la misma razón de nitidez de arriba). Las paradas viven en `temas.ts` y el texto llega a AA sobre
+ * cada una (prueba contraste-temas).
+ */
+:root[data-degradado='si'] body {
+  background: var(--wc-fondo-degradado) fixed;
+}
+:root[data-degradado='si'] .n-card:not(.n-modal) {
+  box-shadow: var(--wc-sombra-1);
+}
+
+/* Texto seleccionado: un tinte del acento sobre la tarjeta que mantiene el texto en AA. */
+::selection {
+  background: var(--wc-seleccion, rgba(var(--acento-rgb), 0.25));
+  color: var(--wc-texto-principal);
+}
+
+/*
+ * Cabecera de cada pantalla (D2): la descripción con su «Más en el manual →» a la izquierda y las
+ * acciones a la derecha. Si no caben (1024 px, alemán, ruso…) las acciones bajan a otra fila y
+ * también se reparten en varias: nunca salen de la ventana ni aprietan la descripción.
+ */
+.wc-cabecera-vista {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--wc-esp-3) var(--wc-esp-4);
+  margin-bottom: var(--wc-esp-4);
+}
+/*
+ * La base de 320 px solo vale en la cabecera común, que es una fila. En una vista en columna
+ * (Registros, Depuración, Servicios › PHP…) esa base era su ALTO: un hueco de ~300 px bajo la
+ * descripción (QA final, I1). Fuera de la cabecera ocupa lo que su texto.
+ */
+.wc-descripcion-vista {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 80ch;
+  margin: 0;
+  color: var(--wc-texto-secundario);
+  line-height: var(--wc-interlineado);
+}
+.wc-cabecera-vista > .wc-descripcion-vista {
+  flex: 1 1 320px;
+}
+/* Sin cabecera de acciones, la descripción deja el mismo aire antes del contenido. */
+p.wc-descripcion-vista:not(.wc-cabecera-vista *) {
+  margin-bottom: var(--wc-esp-4);
+}
+.wc-acciones-vista {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--wc-esp-2);
+  min-width: 0;
+  max-width: 100%;
+}
+/*
+ * Los botones de la cabecera nunca se encogen: si no caben, la fila salta de línea. Antes
+ * «Importar de Laragon, XAMPP…» se cortaba con puntos suspensivos y no se leía qué hacía.
+ */
+.wc-acciones-vista > .n-button {
+  flex: 0 0 auto;
+  max-width: 100%;
+}
+/*
+ * Ayuda o error bajo un campo de formulario (NFormItem `feedback`): una separación única con el
+ * campo, en todos los diálogos. Naive la deja a 4 px y el texto parece pegado al cuadro.
+ */
+.n-form-item .n-form-item-feedback-wrapper .n-form-item-feedback {
+  padding-top: var(--wc-esp-2);
+  font-size: var(--wc-texto-sm);
+  line-height: var(--wc-interlineado);
+}
+/* Texto de ayuda bajo un campo o una opción. */
+.wc-ayuda {
+  display: block;
+  font-size: var(--wc-texto-xs);
+  line-height: var(--wc-interlineado);
+  color: var(--wc-texto-secundario);
+}
+
+/*
+ * Controles nativos (barras de desplazamiento, calendarios, casillas del sistema) del color del
+ * tema: sin carriles ni fondos blancos en el tema oscuro.
+ */
+:root {
+  color-scheme: light;
+}
+:root[data-tema='oscuro'] {
+  color-scheme: dark;
 }
 
 /* Barra de desplazamiento discreta en ambos temas. */
@@ -110,10 +535,688 @@ body {
   outline: 3px solid var(--acento);
   outline-offset: 2px;
 }
+/* Sin animación al plegar el menú lateral: el cambio de ancho es inmediato. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --wc-nav-dur: 0ms;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .foco-halo {
     animation: none;
     outline: 3px solid var(--acento);
     outline-offset: 2px;
+  }
+}
+
+/*
+ * Foco visible con teclado (D54a, C2; WCAG 2.4.7). Un único anillo para botones (también los de
+ * Naive UI y los de la cabecera), pestañas, menú lateral, interruptores, casillas y tarjetas
+ * clicables. `:focus-visible` solo se activa con el teclado, no al hacer clic con el ratón. El
+ * acento del tema ya es el tono claro en el tema oscuro, así que da más de 3:1 en ambos.
+ */
+:is(
+  button,
+  a[href],
+  summary,
+  [role='button'],
+  [role='tab'],
+  [role='menuitem'],
+  [role='switch'],
+  [role='checkbox'],
+  [role='radio'],
+  .n-button,
+  .n-tabs-tab,
+  .n-menu-item-content,
+  .n-switch,
+  .n-checkbox,
+  .n-radio,
+  .tarjeta
+):focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+}
+
+/*
+ * Objetivos de clic (D54a, I9; WCAG 2.5.8): los botones de solo icono (sin etiqueta dentro) llegan
+ * a 28 px y la zona de clic de una casilla también. Cerrar de cajones y diálogos y los
+ * interruptores se dimensionan en el tema de Naive UI (tema.ts).
+ */
+/*
+ * Los botones «+» y «−» de los campos numéricos quedan fuera: crecerían el campo por encima del
+ * alto de los selectores y de los demás campos de la misma fila (F15). Toda la fila del campo ya
+ * es su zona de clic.
+ */
+.n-button:not(:has(.n-button__content)):not(.n-input *) {
+  min-width: 28px;
+  min-height: 28px;
+}
+.n-checkbox {
+  min-height: 28px;
+  align-items: center;
+}
+
+/*
+ * Tema oscuro (D54b, C2): los diálogos con tarjeta (`NModal preset="card"`) y el cajón llevan el
+ * mismo fondo y borde que el resto de superficies elevadas (ver `tema.ts`): sin gris de Naive UI
+ * ni bordes que se pierdan sobre el velo.
+ */
+:root[data-tema='oscuro'] .n-card.n-modal {
+  background-color: var(--wc-superficie-elevada) !important;
+  border: 1px solid var(--wc-borde);
+}
+:root[data-tema='oscuro'] .n-drawer {
+  border-left: 1px solid var(--wc-borde);
+}
+
+/*
+ * Capas de cristal (ronda del 15 dic): el material de `material.ts` aplicado a todo lo que flota,
+ * en los 31 temas. Reglas del material:
+ *  - el filo de luz va por dentro, arriba (en el cajón, en el canto por donde entra);
+ *  - la profundidad la dan dos sombras suaves, nunca un borde grueso;
+ *  - radios de la escala: 14 px en diálogos, cajones y avisos grandes; 10 px en menús y mensajes;
+ *  - el desenfoque está SOLO en el velo (una capa a la vez, sin texto): lo de detrás se difumina y
+ *    el diálogo, opaco, conserva el texto nítido. Nunca en tarjetas ni en filas de una lista.
+ * Con el efecto apagado, con «reducir transparencia» o sin soporte, `--wc-velo-desenfoque` vale
+ * `none` y el velo es más opaco: superficies sólidas.
+ */
+.n-modal-mask,
+.n-drawer-mask {
+  background-color: var(--wc-velo);
+  -webkit-backdrop-filter: var(--wc-velo-desenfoque);
+  backdrop-filter: var(--wc-velo-desenfoque);
+}
+/*
+ * Un diálogo más alto que la ventana ya no se pega al borde de arriba ni al de abajo: el área que
+ * se desplaza guarda un margen, y el diálogo conserva sus esquinas a la vista.
+ */
+.n-modal-scroll-content {
+  box-sizing: border-box;
+  padding-block: var(--wc-esp-6);
+}
+.n-card.n-modal,
+.n-dialog.n-modal {
+  border-radius: var(--wc-radio-lg);
+  box-shadow:
+    inset 0 1px 0 var(--wc-cristal-filo),
+    var(--wc-cristal-sombra-modal);
+}
+.n-drawer {
+  box-shadow:
+    inset 1px 0 0 var(--wc-cristal-filo),
+    var(--wc-cristal-sombra-modal);
+}
+/* Mensajes y notificaciones: la misma familia que los menús (fondo y borde del popup del tema). */
+.n-message {
+  border: 1px solid var(--wc-popup-borde);
+  border-radius: var(--wc-radio-md);
+  box-shadow:
+    inset 0 1px 0 var(--wc-cristal-filo),
+    var(--wc-cristal-sombra);
+}
+.n-notification {
+  border: 1px solid var(--wc-popup-borde);
+  border-radius: var(--wc-radio-lg);
+  box-shadow:
+    inset 0 1px 0 var(--wc-cristal-filo),
+    var(--wc-cristal-sombra);
+}
+/*
+ * Superficie flotante propia (paleta Ctrl+K, panel de Zen-Pas, paneles que no son de Naive): la
+ * clase reúne fondo, borde, filo, sombra y radio del material. `--baja` es la sombra de un menú.
+ */
+.wc-cristal {
+  border: 1px solid var(--wc-popup-borde);
+  border-radius: var(--wc-radio-lg);
+  background: var(--wc-superficie-elevada);
+  box-shadow:
+    inset 0 1px 0 var(--wc-cristal-filo),
+    var(--wc-cristal-sombra-modal);
+}
+.wc-cristal.wc-cristal--baja {
+  box-shadow:
+    inset 0 1px 0 var(--wc-cristal-filo),
+    var(--wc-cristal-sombra);
+}
+/*
+ * Menú lateral y cabecera con cristal (temas WolfCore): ya son translúcidos sobre el fondo
+ * (`temaDe`); aquí el brillo que baja desde arriba en el lateral y el filo de la cabecera. Detrás
+ * solo está el fondo fijo, así que no llevan desenfoque.
+ */
+:root[data-cristal='si'] .n-layout-sider {
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--wc-cristal-filo) 45%, transparent) 0,
+    transparent 180px
+  );
+}
+/*
+ * Cabecera de cristal (cualquier tema con el material activo): deja pasar el contenido que se
+ * desplaza por debajo, difuminado. Con el efecto apagado o «reducir transparencia» es sólida.
+ */
+:root[data-material='cristal'] {
+  --wc-cabecera-fondo: color-mix(in srgb, var(--wc-superficie-elevada) 88%, transparent);
+  --wc-cabecera-desenfoque: blur(18px) saturate(160%);
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-material='cristal'] {
+    --wc-cabecera-fondo: var(--wc-superficie-elevada);
+    --wc-cabecera-desenfoque: none;
+  }
+}
+/* Texto solo para el lector de pantalla (lo visible ya lo dice un icono o una etiqueta vecina). */
+.wc-solo-lector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/*
+ * Bloque «bien hecho» (ronda del 15 dic): una tarjeta, una fila o un paso que la persona ya dejó
+ * configurado toma el borde y el tinte esmeralda con una transición breve. El color nunca va solo:
+ * dentro lleva la marca y el texto (EstadoHecho.vue). El fondo es sólido (no depende de lo de
+ * detrás), así que el texto principal y el secundario siguen en AA (prueba material-cristal).
+ */
+.wc-hecho {
+  border-color: var(--wc-hecho-borde) !important;
+  background-color: var(--wc-hecho-fondo) !important;
+  background-image: none !important;
+  transition:
+    border-color var(--wc-hecho-dur) ease,
+    background-color var(--wc-hecho-dur) ease;
+}
+/* La marca redonda de un paso hecho (asistentes): relleno esmeralda con la marca encima. */
+.wc-hecho-marca {
+  border-color: var(--wc-hecho) !important;
+  background: var(--wc-hecho) !important;
+  color: var(--wc-sobre-hecho) !important;
+  transition:
+    background-color var(--wc-hecho-dur) ease,
+    border-color var(--wc-hecho-dur) ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wc-hecho,
+  .wc-hecho-marca {
+    transition: none;
+  }
+}
+/* Sin transparencia ni movimiento si el sistema lo pide (además de lo que ya decide App.vue). */
+@media (prefers-reduced-transparency: reduce) {
+  .n-modal-mask,
+  .n-drawer-mask {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .n-modal-mask,
+  .n-drawer-mask,
+  .n-modal,
+  .n-drawer,
+  .n-popover-shared,
+  .n-dropdown-menu,
+  .n-base-select-menu,
+  .n-message,
+  .n-notification {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/*
+ * Botones de texto (D54b, C2): al menos 14 px de letra y ~32 px de zona de clic. Naive UI no marca
+ * los botones de texto con una clase; se reconocen por su borde `none` en el estilo en línea.
+ */
+.n-button.n-button[style*='--n-border: none'] {
+  min-height: 32px;
+  font-size: 14px;
+}
+
+/*
+ * Ejemplos de los campos monoespaciados (F2, M4): en cursiva y con «Ej.:» delante, para que no se
+ * lean como un valor ya escrito.
+ */
+.mono .n-input__placeholder,
+.herr-mono .n-input__placeholder {
+  font-style: italic;
+}
+
+/*
+ * Contraste de las etiquetas pequeñas (QA final, M1): «Aviso», «Error» e «Instalada» quedaban por
+ * debajo de 4,5:1 sobre su fondo teñido. El color del texto se oscurece (claro) o aclara (oscuro).
+ */
+/* Cada tema fija su color en `--wc-etiqueta-*` (temas.ts); el respaldo es el de WolfCore claro. */
+.n-tag.n-tag--warning-type {
+  color: var(--wc-etiqueta-aviso, #8a5300);
+}
+.n-tag.n-tag--error-type {
+  color: var(--wc-etiqueta-error, #b0243f);
+}
+.n-tag.n-tag--success-type {
+  color: var(--wc-etiqueta-ok, #1d6b3f);
+}
+/* Un botón verde desactivado parecía activo (verde lavado): se ve gris, como desactivado. */
+.n-button.n-button--disabled.n-button--success-type,
+.n-button.n-button--disabled.n-button--primary-type {
+  filter: grayscale(0.9);
+}
+
+/*
+ * Menús y globos flotantes (NSelect, NDropdown, NPopselect, NAutoComplete, NDatePicker,
+ * NTimePicker, NCascader, NTreeSelect, NColorPicker, NPopover, NTooltip): el color, el texto, el
+ * hover y la selección salen del tema por `themeOverrides` (`popups.ts`); aquí solo el borde fino
+ * que comparten con las tarjetas. Sin `backdrop-filter` (misma razón de nitidez de arriba): con
+ * cristal el fondo es translúcido al 92 % y el texto sigue en AA sobre el peor caso.
+ */
+.n-popover-shared,
+.n-base-select-menu,
+.n-date-panel,
+.n-time-picker-panel,
+.n-cascader-menu,
+.n-tree-select-menu,
+.n-color-picker-panel {
+  border: 1px solid var(--wc-popup-borde);
+}
+/* El globo que envuelve a un menú (Popselect, Dropdown dentro de un Popover) no repite el borde. */
+.n-popover-shared .n-base-select-menu,
+.n-popover-shared .n-popover-shared {
+  border: 0;
+}
+
+/*
+ * Cambio de tema (ronda usuario): mientras dura, ninguna transición. Así los componentes de Naive
+ * (que animan su color) y los estilos propios cambian en el mismo fotograma, sin letras que llegan
+ * tarde. App.vue pone y quita la clase.
+ */
+html.cambiando-tema *,
+html.cambiando-tema *::before,
+html.cambiando-tema *::after {
+  transition: none !important;
+}
+
+/*
+ * Tarjeta con tema (`.wc-tarjeta-tema`): superficie de acrílico mate para las rejillas de tarjetas
+ * (modelos, guías de la nube, servicios, herramientas, agentes). Inspirada en las tarjetas mate de
+ * otro proyecto del autor: un degradado suave de 135° con el acento del tema sobre la superficie
+ * de tarjeta, un brillo fino arriba por dentro, borde translúcido, sombra suave y, al pasar el
+ * ratón, un pequeño levantamiento con el borde iluminado.
+ *
+ * Contraste (prueba tarjeta-tema): el tinte nunca pasa de `--wc-tarjeta-tinte-max` de opacidad,
+ * así que el texto principal y el secundario conservan AA (4,5:1) sobre la tarjeta de los 31
+ * temas, también con el tinte al máximo (hover) y con el cristal encima del fondo.
+ * Sin `backdrop-filter` (15 dic): las tarjetas son contenido, van por decenas en una rejilla y
+ * detrás solo tienen el fondo fijo; con el cristal son casi sólidas (82 %) para que el texto se lea
+ * igual. El desenfoque del material vive solo en el velo de diálogos y cajones.
+ */
+:root[data-tema='oscuro'] {
+  --wc-tarjeta-brillo: rgba(255, 255, 255, 0.08);
+}
+.wc-tarjeta-tema {
+  position: relative;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: var(--wc-tarjeta-pad);
+  border: 1px solid rgba(var(--acento-rgb), 0.22);
+  border-radius: var(--wc-radio-lg);
+  background-color: var(--wc-superficie-tarjeta);
+  background-image: linear-gradient(
+    135deg,
+    rgba(var(--acento-rgb), var(--wc-tarjeta-tinte-a)) 0%,
+    rgba(var(--acento-rgb), var(--wc-tarjeta-tinte-b)) 55%,
+    rgba(var(--acento-rgb), var(--wc-tarjeta-tinte-c)) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 var(--wc-tarjeta-brillo),
+    var(--wc-sombra-1);
+  transition:
+    transform var(--transicion) ease,
+    border-color var(--transicion) ease,
+    box-shadow var(--transicion) ease;
+}
+.wc-tarjeta-tema:hover,
+.wc-tarjeta-tema:focus-within {
+  border-color: rgba(var(--acento-rgb), 0.5);
+  background-image: linear-gradient(
+    135deg,
+    rgba(var(--acento-rgb), var(--wc-tarjeta-tinte-hover-a)) 0%,
+    rgba(var(--acento-rgb), var(--wc-tarjeta-tinte-hover-b)) 55%,
+    rgba(var(--acento-rgb), var(--wc-tarjeta-tinte-hover-c)) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 var(--wc-tarjeta-brillo),
+    0 0 0 1px rgba(var(--acento-rgb), 0.18),
+    0 10px 24px -8px rgba(var(--acento-rgb), 0.32),
+    var(--wc-sombra-1);
+}
+.wc-tarjeta-tema:hover {
+  transform: translateY(-2px);
+}
+/* Rejillas con muchos controles (Servicios, Herramientas): el borde y la luz cambian, la tarjeta no se mueve (D54b). */
+.wc-tarjeta-tema.wc-tarjeta-tema--fija:hover {
+  transform: none;
+}
+:root[data-cristal='si'] .wc-tarjeta-tema {
+  background-color: color-mix(in srgb, var(--wc-superficie-tarjeta) 82%, transparent);
+}
+/*
+ * Rejilla de tarjetas (`.wc-rejilla-tarjetas`): UNA sola separación (`--wc-rejilla-hueco`, 12 px) y
+ * columnas iguales que se reparten el ancho; todas las tarjetas de una fila miden lo mismo de alto
+ * y ninguna se monta sobre otra (el mínimo nunca pasa del contenedor). `--wc-rejilla-min` ajusta el
+ * ancho mínimo de la columna: 280 px por defecto, 240 px en `--estrecha` (cuatro tarjetas caben en
+ * una fila de 1100 px en vez de dejar una huérfana) y 340 px en `--ancha`.
+ */
+.wc-rejilla-tarjetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--wc-rejilla-min)), 1fr));
+  grid-auto-rows: auto;
+  align-items: stretch;
+  gap: var(--wc-rejilla-hueco);
+}
+.wc-rejilla-tarjetas > * {
+  min-width: 0;
+}
+.wc-rejilla-tarjetas--estrecha {
+  --wc-rejilla-min: 240px;
+}
+.wc-rejilla-tarjetas--ancha {
+  --wc-rejilla-min: 340px;
+}
+/* Tarjeta dentro de otra tarjeta: un solo nivel de sombra y radio menor. */
+.wc-tarjeta-tema.wc-tarjeta--anidada {
+  border-radius: var(--wc-radio-md);
+  box-shadow: none;
+}
+/*
+ * Icono de cabecera de tarjeta (Servicios, Correo, Agentes, Proveedores…): mismo cuadro, mismo
+ * tinte del acento del tema y mismo color en todas, para que las pantallas gemelas se vean iguales.
+ */
+.wc-icono-tarjeta {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--wc-radio-md);
+  background: rgba(var(--acento-rgb), 0.1);
+  color: var(--acento);
+}
+@media (prefers-reduced-motion: reduce) {
+  .wc-tarjeta-tema {
+    transition: none;
+  }
+  .wc-tarjeta-tema:hover {
+    transform: none;
+  }
+}
+
+/*
+ * Artículo (Q10): tipografía común de las guías y los textos largos (Ayuda, Guías de Herramientas,
+ * guía de IA en la nube, Telegram, Home a Pro, WSL). Medida de lectura de 72 caracteres, interlineado
+ * 1.6, jerarquía h2/h3 clara, párrafos cortos y pasos numerados. Solo variables del tema: el mismo
+ * CSS sirve a los 31 temas, en claro y en oscuro. Se aplica con `class="wc-articulo"` (también sobre
+ * HTML ya renderizado, como el manual) o con el componente `Articulo.vue`.
+ *
+ * Letra fluida: con la ventana más ancha la letra crece para aprovechar el espacio, de 15 px
+ * (ventana de 900 px o menos) a 18 px (1600 px o más). Los tamaños del texto del artículo (`--wc-texto-*`,
+ * que también usan los títulos, las llamadas y lo pequeño) se recalculan sobre esa base con las
+ * mismas proporciones de siempre (xs 12, sm 13, md 14, lg 16 sobre 14), así que todo escala junto y
+ * el interlineado (1.6) no cambia. La medida se da en `ch`, que sigue a la letra: son siempre unos
+ * 72 caracteres por línea y el ancho en píxeles crece con ella. Se usa el ancho de la ventana (vw),
+ * que ya incluye el zoom del usuario: acercar el zoom reduce los vw y la letra baja sola.
+ */
+.wc-articulo {
+  --wc-texto-xs: calc(var(--wc-articulo-base) * 0.857);
+  --wc-texto-sm: calc(var(--wc-articulo-base) * 0.929);
+  --wc-texto-md: var(--wc-articulo-base);
+  --wc-texto-lg: calc(var(--wc-articulo-base) * 1.143);
+  max-inline-size: 72ch;
+  font-size: var(--wc-texto-md);
+  line-height: 1.6;
+  /* Solo parte una palabra si no cabe sola en la línea; «anywhere» la partía también en las tablas. */
+  overflow-wrap: break-word;
+  --callout-info: var(--acento);
+  --callout-aviso: var(--wc-etiqueta-aviso);
+  --callout-peligro: var(--wc-etiqueta-error);
+}
+/*
+ * Artículo dentro de una tarjeta (`wc-articulo wc-articulo--en-tarjeta`): la letra fluida y la
+ * medida de 72 caracteres son para las pantallas de lectura. Dentro de una tarjeta el texto usa el
+ * tamaño de la tarjeta (los mismos tokens de la raíz) y el ancho que ella le da; el interlineado y
+ * la jerarquía del artículo se conservan.
+ */
+.wc-articulo.wc-articulo--en-tarjeta {
+  --wc-texto-xs: 12px;
+  --wc-texto-sm: 13px;
+  --wc-texto-md: 14px;
+  --wc-texto-lg: 16px;
+  max-inline-size: none;
+}
+.wc-articulo > :first-child {
+  margin-top: 0;
+}
+.wc-articulo h2 {
+  margin: 1.8em 0 0.5em;
+  padding-bottom: 0.25em;
+  border-bottom: 1px solid var(--wc-borde-suave);
+  font-size: var(--wc-texto-lg);
+  font-weight: 650;
+  line-height: 1.3;
+  scroll-margin-top: var(--wc-esp-4);
+}
+.wc-articulo h3 {
+  margin: 1.4em 0 0.4em;
+  font-size: var(--wc-texto-md);
+  font-weight: 650;
+  line-height: 1.35;
+  scroll-margin-top: var(--wc-esp-4);
+}
+.wc-articulo h4 {
+  margin: 1.2em 0 0.3em;
+  font-size: var(--wc-texto-sm);
+  font-weight: 650;
+}
+.wc-articulo p {
+  margin: 0 0 0.8em;
+}
+.wc-articulo ul,
+.wc-articulo ol {
+  margin: 0 0 0.9em;
+  padding-inline-start: 1.5em;
+}
+.wc-articulo li + li {
+  margin-top: 0.35em;
+}
+.wc-articulo ol > li::marker {
+  color: var(--acento);
+  font-weight: 650;
+}
+.wc-articulo a {
+  color: var(--texto-enlace);
+}
+/*
+ * Código del manual y de las guías (ronda del 11 dic, P2, §2.3): el mismo fondo tenue del acento y
+ * la misma letra que BloqueComando. Nunca la superficie hundida, que en oscuro es una caja negra.
+ */
+.wc-articulo code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--wc-codigo-fondo);
+  font-family: var(--fuente-mono);
+  font-size: 0.9em;
+}
+.wc-articulo pre {
+  margin: 0 0 0.9em;
+  padding: var(--wc-esp-3) var(--wc-esp-4);
+  overflow: auto;
+  border: 1px solid var(--wc-codigo-borde);
+  border-radius: var(--wc-radio-md);
+  background: var(--wc-codigo-fondo);
+  font-size: var(--wc-tipo-codigo);
+  line-height: 1.55;
+}
+.wc-articulo pre code {
+  padding: 0;
+  background: transparent;
+}
+.wc-articulo blockquote {
+  margin: var(--wc-esp-3) 0;
+  padding-inline-start: var(--wc-esp-3);
+  border-inline-start: 3px solid var(--wc-borde);
+}
+.wc-articulo hr {
+  border: 0;
+  border-top: 1px solid var(--wc-borde-suave);
+}
+.wc-articulo table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+.wc-articulo th,
+.wc-articulo td {
+  padding: var(--wc-esp-1) var(--wc-esp-2);
+  border: 1px solid var(--wc-borde);
+  text-align: start;
+  /* Las palabras no se parten dentro de una celda: si no caben, la tabla se desplaza de lado. */
+  overflow-wrap: normal;
+  word-break: normal;
+}
+/* La primera columna (número y título) no se parte en palabras sueltas. */
+.wc-articulo th:first-child,
+.wc-articulo td:first-child {
+  min-inline-size: 14ch;
+}
+
+/* Bloques por tipo: Qué es / Pasos / Avisos / Para saber más, con un fondo sutil del tema. */
+.wc-articulo-bloque {
+  margin: 0 0 var(--wc-esp-4);
+  padding: var(--wc-esp-3) var(--wc-esp-4);
+  border: 1px solid var(--wc-borde-suave);
+  border-radius: var(--wc-radio-md);
+  background: var(--wc-superficie-hundida);
+}
+.wc-articulo-bloque > :last-child {
+  margin-bottom: 0;
+}
+.wc-articulo-bloque > h2,
+.wc-articulo-bloque > h3 {
+  margin-top: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.wc-articulo-bloque--que-es {
+  background: color-mix(in srgb, var(--acento) 7%, var(--wc-superficie-tarjeta));
+}
+.wc-articulo-bloque--pasos {
+  background: var(--wc-superficie-tarjeta);
+}
+.wc-articulo-bloque--avisos {
+  background: color-mix(in srgb, var(--wc-etiqueta-aviso) 8%, var(--wc-superficie-tarjeta));
+}
+.wc-articulo-bloque--saber-mas {
+  background: var(--wc-superficie-hundida);
+}
+
+/* Llamadas (info / aviso / peligro): mismo gesto en todas, el color sale de las variables del tema. */
+.wc-callout {
+  --callout-color: var(--callout-info, var(--acento));
+  margin: 0 0 var(--wc-esp-3);
+  padding: var(--wc-esp-2) var(--wc-esp-3);
+  border: 1px solid color-mix(in srgb, var(--callout-color) 30%, transparent);
+  border-inline-start: 4px solid var(--callout-color);
+  border-radius: var(--wc-radio-sm);
+  background: color-mix(in srgb, var(--callout-color) 9%, transparent);
+  font-size: var(--wc-texto-sm);
+  line-height: 1.55;
+}
+.wc-callout--aviso {
+  --callout-color: var(--callout-aviso, var(--wc-etiqueta-aviso));
+}
+.wc-callout--peligro {
+  --callout-color: var(--callout-peligro, var(--wc-etiqueta-error));
+}
+.wc-callout > :last-child {
+  margin-bottom: 0;
+}
+.wc-callout-titulo {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--callout-color);
+  font-weight: 650;
+}
+
+/*
+ * Avisos (NAlert) en los 31 temas (ronda del 11 dic, P2): tinte tenue, borde fino e icono vienen
+ * del tema (`avisosTema` en tema.ts); aquí la franja lateral de 3 px en el color del tipo (Naive
+ * expone `--n-icon-color` en cada aviso) y el título en seminegrita.
+ */
+.n-alert {
+  box-shadow: inset 3px 0 0 var(--n-icon-color);
+}
+.n-alert .n-alert-body__title {
+  font-weight: 600;
+}
+
+/*
+ * Avisos dentro de una herramienta (QA 0.2.2, H-17): el cuerpo de los NAlert usa el mismo tamaño
+ * que el texto de alrededor (13 px) en vez de los 14–15 px de Naive, que los hacía destacar de más.
+ */
+.cajon-herramienta .n-alert-body__content {
+  font-size: var(--wc-texto-sm);
+}
+
+/*
+ * Color de los botones: la regla única está en docs/convencion-botones.md y la vigila
+ * test/botones-color-por-accion.test.ts (ronda del 11 dic, P2). En resumen: una sola acción
+ * rellena por bloque (la principal, en el acento); el resto sin relleno (`ghost`): neutro para lo
+ * secundario, verde para guardar o instalar, rojo para detener o quitar y acento para abrir. El
+ * verde nunca va relleno; un botón desactivado dice por qué (BotonConMotivo).
+ */
+
+/*
+ * Menús emergentes (NDropdown, MenuDesplegable) como lista de acciones (ronda del 11 dic, P2,
+ * §2.6): ancho entre 220 y 320 px para que ninguna opción se corte ni el menú quede enorme, y los
+ * separadores finos del tema entre grupos de acciones.
+ */
+.n-dropdown-menu {
+  min-width: 220px;
+  max-width: 320px;
+}
+.n-dropdown-menu .n-dropdown-divider {
+  margin-block: var(--wc-esp-1);
+}
+
+/*
+ * Esqueletos de carga (ronda del 11 dic, P2, §2.5): un brillo suave que recorre la forma, con a lo
+ * sumo un 5 % de diferencia entre base y brillo. El de Naive alternaba la superficie hundida (casi
+ * negra en oscuro) con un gris: «bandas negras que parpadean».
+ */
+.n-skeleton {
+  background: linear-gradient(
+      90deg,
+      var(--wc-esqueleto-base) 25%,
+      var(--wc-esqueleto-brillo) 37%,
+      var(--wc-esqueleto-base) 63%
+    )
+    0 0 / 400% 100% !important;
+  animation: wc-brillo 1.6s ease-in-out infinite !important;
+}
+@keyframes wc-brillo {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .n-skeleton {
+    animation: none !important;
   }
 }

@@ -3,6 +3,7 @@ import path from 'node:path';
 // Un solo archivo del núcleo, sin dependencias: el cliente no arrastra el resto del núcleo.
 import { enmascararSecretos } from '../../../../packages/core/src/patronesSecretos';
 import type { ArchivoCli, LecturaCli } from './archivoCli';
+import { ejecutarPuenteMcp, type DepsPuenteMcp } from './puenteMcp';
 import { TEXTOS_CLI, esIdioma, textoDeCodigo, type Idioma, type TextosCli } from './textos';
 
 /** Códigos de salida estables. */
@@ -38,6 +39,8 @@ export interface DepsCli {
   pausaMs?: number;
   /** Corta el seguimiento de registros (Ctrl+C lo hace el sistema). */
   senal?: AbortSignal;
+  /** `wolf mcp`: la entrada estándar y cómo entregar cada mensaje a la app. */
+  mcp?: DepsPuenteMcp;
 }
 
 class ErrorUso extends Error {}
@@ -425,6 +428,26 @@ export async function ejecutarCli(argv: readonly string[], d: DepsCli): Promise<
       SALIDA.ERROR,
       e.datos && Object.keys(e.datos).length > 0 ? { datos: e.datos } : undefined,
     );
+
+  // `wolf mcp` (F3): puente stdio para Claude Desktop y Cursor. No usa banderas ni el resto de órdenes.
+  if (argv[0] === 'mcp') {
+    const resto = argv.slice(1);
+    if (resto.includes('--help') || resto.includes('-h')) {
+      d.salida.out(T.usoMcp);
+      return SALIDA.BIEN;
+    }
+    if (resto.length > 0) {
+      return fallo('wolf.uso', T.usoIncorrecto(T.sobraArgumento(resto[0]!)), SALIDA.USO);
+    }
+    if (!d.mcp) return fallo('wolf.interno', T.errorOrden(T.respuestaInvalida), SALIDA.ERROR);
+    return ejecutarPuenteMcp(d.mcp, {
+      leerCliJson: d.leerCliJson,
+      // Solo JSON-RPC por la salida estándar: sin pasar por el formato de las otras órdenes.
+      out: (l) => d.salida.out(l),
+      idioma: d.idioma,
+      ...(d.senal ? { senal: d.senal } : {}),
+    });
+  }
 
   let p: ReturnType<typeof parsear>;
   try {

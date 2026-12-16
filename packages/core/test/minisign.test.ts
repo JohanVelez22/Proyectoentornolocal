@@ -167,7 +167,8 @@ describe('D11: minisign', () => {
 
 const temporales: string[] = [];
 afterEach(async () => {
-  for (const t of temporales.splice(0)) await rm(t, { recursive: true, force: true });
+  for (const t of temporales.splice(0))
+    await rm(t, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 async function rutasTemp(): Promise<Rutas> {
   const base = await carpetaTemporal('pel-mini-');

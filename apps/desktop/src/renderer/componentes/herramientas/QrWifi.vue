@@ -1,22 +1,15 @@
 <script setup lang="ts">
 import { Download } from '@vicons/ionicons5';
-import {
-  NAlert,
-  NButton,
-  NCheckbox,
-  NIcon,
-  NInput,
-  NRadioButton,
-  NRadioGroup,
-  useMessage,
-} from 'naive-ui';
+import { NAlert, NButton, NCheckbox, NIcon, NInput, NRadioButton, NRadioGroup } from 'naive-ui';
 import QRCode from 'qrcode';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { useGuardarQr } from '../../composables/useGuardarQr';
 import { textos } from '../../i18n';
 import { errorWifi, textoQrWifi, type SeguridadWifi } from '../../utilidades/qrWifi';
+import { conEj } from '../../utilidades/ejemplo';
 
 const t = textos.herramientas.qrWifi;
-const message = useMessage();
+const { guardarQr, guardandoQr } = useGuardarQr();
 
 // La contraseña vive solo en este componente: no va a ningún almacén, ni persistente ni de sesión, ni a los
 // registros, y se borra al cerrar el panel.
@@ -74,15 +67,7 @@ watch(
   { immediate: true },
 );
 
-/** Descarga del navegador: en Electron abre el diálogo "Guardar como". */
-function descargar(): void {
-  if (!imagen.value) return;
-  const a = document.createElement('a');
-  a.href = imagen.value;
-  a.download = 'wifi-qr.png';
-  a.click();
-  message.success(t.descargado);
-}
+const descargar = (): Promise<unknown> => guardarQr(imagen.value, 'wifi-qr.png');
 
 onBeforeUnmount(() => {
   turno++;
@@ -93,12 +78,13 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="herr">
-    <NAlert type="warning" :show-icon="false">{{ t.aviso }}</NAlert>
+    <NAlert type="warning">{{ t.aviso }}</NAlert>
     <div>
       <div class="herr-etiqueta">{{ t.ssid }}</div>
       <NInput
         v-model:value="ssid"
         :maxlength="32"
+        :placeholder="conEj('MiWiFi')"
         :input-props="{ spellcheck: false, autocomplete: 'off' }"
       />
     </div>
@@ -120,7 +106,7 @@ onBeforeUnmount(() => {
           :input-props="{ spellcheck: false, autocomplete: 'off' }"
           class="campo"
         />
-        <NButton secondary @click="verClave = !verClave">{{
+        <NButton ghost @click="verClave = !verClave">{{
           verClave ? t.ocultar : t.mostrar
         }}</NButton>
       </div>
@@ -133,7 +119,7 @@ onBeforeUnmount(() => {
       <!-- El texto alternativo no repite la red ni la contraseña. -->
       <img :src="imagen" :alt="t.alt" width="240" height="240" />
       <p class="herr-tenue">{{ t.avisoPng }}</p>
-      <NButton type="primary" @click="descargar">
+      <NButton type="primary" :loading="guardandoQr()" @click="descargar">
         <template #icon
           ><NIcon><Download /></NIcon
         ></template>

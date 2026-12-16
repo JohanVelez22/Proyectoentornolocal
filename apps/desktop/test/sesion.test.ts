@@ -22,7 +22,7 @@ beforeEach(() => {
   mkdirSync(carpeta);
   rutas = new Rutas(path.join(base, 'datos'));
 });
-afterEach(() => rmSync(base, { recursive: true, force: true }));
+afterEach(() => rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
 async function tunelAbierto(original: Buffer): Promise<void> {
   writeFileSync(path.join(carpeta, '.env'), original);
@@ -134,7 +134,9 @@ describe('textos del diálogo de WOLFCORE_DATOS', () => {
     expect(idiomaDeLocale('es-CO')).toBe('es');
     expect(idiomaDeLocale('pt-BR')).toBe('pt');
     expect(idiomaDeLocale('fr-FR')).toBe('fr');
-    expect(idiomaDeLocale('de-DE')).toBe('en');
+    expect(idiomaDeLocale('de-DE')).toBe('de');
+    expect(idiomaDeLocale('vi-VN')).toBe('vi');
+    expect(idiomaDeLocale('et-EE')).toBe('en');
     for (const i of ['es', 'en', 'pt', 'fr'] as const) {
       expect(textosMain(i).carpetaDatosInvalida).toContain('WOLFCORE_DATOS');
       expect(textosMain(i).carpetaDatosAislada.length).toBeGreaterThan(10);

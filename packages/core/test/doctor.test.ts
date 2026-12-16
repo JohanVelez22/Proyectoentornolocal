@@ -194,6 +194,21 @@ describe('Doctor: puertos', () => {
     });
   });
 
+  it('Ollama ya abierto fuera de WolfCore Dev: es un aviso informativo, no un error de «otro programa»', async () => {
+    estados.push(servicio({ id: 'ollama', puertos: [11434] }));
+    plat.puertos.set(11434, { pid: 7400, nombre: 'ollama.exe' });
+    const [h] = await solo(new Doctor(deps()), ['puertos']);
+    expect(h).toMatchObject({
+      gravedad: 'info',
+      codigo: 'doctor.puerto_mismo',
+      datos: { puerto: 11434, servicio: 'ollama', programa: 'ollama.exe' },
+    });
+    // Otro programa distinto en el mismo puerto sigue siendo un error.
+    plat.puertos.set(11434, { pid: 7400, nombre: 'otro.exe' });
+    const [e] = await solo(new Doctor(deps()), ['puertos']);
+    expect(e).toMatchObject({ gravedad: 'error', codigo: 'doctor.puerto_ocupado' });
+  });
+
   it('el puerto alternativo evita los reservados, los de otros servicios y los ocupados', async () => {
     plat.puertos.set(80, { pid: 7300, nombre: 'otro.exe' });
     plat.rangos = [{ desde: 8080, hasta: 8081 }];

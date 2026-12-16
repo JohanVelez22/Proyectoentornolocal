@@ -325,7 +325,8 @@ const PERMITIDAS_MYSQL: { re: RegExp; clase: SentenciaSql['clase'] }[] = [
 
 const PERMITIDAS_PG: { re: RegExp; clase: SentenciaSql['clase'] }[] = [
   { re: /^SELECT PG_CATALOG\.SET_CONFIG\('SEARCH_PATH', '', FALSE\)$/, clase: 'otra' },
-  { re: /^SET (?!ROLE|SESSION AUTHORIZATION|LOCAL ROLE)/, clase: 'otra' },
+  // Ni con `SESSION` o `LOCAL` delante: cambiar de rol o de usuario de sesión nunca.
+  { re: /^SET (?!(?:(?:SESSION|LOCAL) )?(?:ROLE|SESSION AUTHORIZATION)\b)/, clase: 'otra' },
   { re: /^CREATE (UNLOGGED )?TABLE /, clase: 'tabla' },
   { re: /^CREATE (OR REPLACE )?(MATERIALIZED )?VIEW /, clase: 'vista' },
   { re: /^CREATE (UNIQUE )?INDEX /, clase: 'indice' },
@@ -493,7 +494,10 @@ export function revisarSql(
       if (clase === null && p.re.test(n)) clase = p.clase;
     }
     if (clase === null) throw erroneo(cruda, 'no está permitida');
-    if (/\bLANGUAGE\s+(C|INTERNAL|PLPYTHON3?U|PLPERLU|PLTCLU|PLPYTHONU)\b/i.test(s)) {
+    // El nombre del lenguaje también puede ir entre comillas.
+    if (
+      /\bLANGUAGE\s+(['"]?)(C|INTERNAL|PLPYTHON3?U|PLPERLU|PLTCLU|PLPYTHONU)\1(?![\w$])/i.test(s)
+    ) {
       throw erroneo(cruda, 'lenguaje no permitido');
     }
     if (dialecto === 'postgresql' && importada && /\bSECURITY\s+DEFINER\b/i.test(s)) {

@@ -2,6 +2,7 @@
 import { NButton, NInput } from 'naive-ui';
 import Desplegable from '../Desplegable.vue';
 import { computed, ref } from 'vue';
+import { useCopiar } from '../../composables/useHerramienta';
 import { localeIntl, textos } from '../../i18n';
 import {
   desplazamientoZona,
@@ -13,6 +14,7 @@ import {
 } from '../../utilidades/herramientas';
 
 const t = textos.herramientas.tiempo;
+const copiar = useCopiar();
 
 const zonaLocal = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const zonas = (() => {
@@ -64,6 +66,15 @@ function ahora(): void {
   desdeTs(String(Math.floor(Date.now() / 1000)));
 }
 
+/** Con la entrada inválida lo que se ve es de antes: no se ofrece copiarlo. */
+const vigente = computed(() => !errorTs.value && !errorFecha.value);
+
+/** Clic, Enter o Espacio sobre un resultado lo copian (como los hashes de Info de archivo). */
+function copiarDato(valor: string, e?: KeyboardEvent): void {
+  e?.preventDefault();
+  if (vigente.value) void copiar(valor);
+}
+
 const unidad = computed(() => interpretarTimestamp(entradaTs.value)?.unidad ?? null);
 
 const datos = computed(() => {
@@ -102,7 +113,7 @@ const datos = computed(() => {
         <div class="herr-etiqueta">{{ t.timestamp }}</div>
         <div class="herr-fila">
           <NInput :value="entradaTs" class="herr-mono campo" @update:value="desdeTs" />
-          <NButton secondary @click="ahora">{{ t.ahora }}</NButton>
+          <NButton ghost @click="ahora">{{ t.ahora }}</NButton>
         </div>
         <p v-if="errorTs" class="herr-error">{{ errorTs }}</p>
         <p v-else-if="unidad" class="herr-tenue">{{ t.detectado(unidad) }}</p>
@@ -113,10 +124,27 @@ const datos = computed(() => {
         <p v-if="errorFecha" class="herr-error">{{ errorFecha }}</p>
       </div>
     </div>
-    <dl class="herr-datos">
+    <!-- Con la entrada inválida, los resultados anteriores se atenúan y se anuncian como no
+         vigentes: no parecen el resultado de «abc» (QA 0.2.2, H-18). -->
+    <dl
+      class="herr-datos"
+      :class="{ obsoletos: errorTs || errorFecha }"
+      :aria-hidden="errorTs || errorFecha ? 'true' : undefined"
+      data-testid="tiempo-datos"
+    >
       <template v-for="[k, v] in datos" :key="k">
         <dt>{{ k }}</dt>
-        <dd>{{ v }}</dd>
+        <dd
+          class="copiable"
+          role="button"
+          :tabindex="vigente ? 0 : -1"
+          :title="vigente ? textos.acciones.copiar : undefined"
+          @click="copiarDato(v)"
+          @keydown.enter="copiarDato(v, $event)"
+          @keydown.space="copiarDato(v, $event)"
+        >
+          {{ v }}
+        </dd>
       </template>
     </dl>
   </div>
@@ -125,5 +153,20 @@ const datos = computed(() => {
 <style scoped>
 .campo {
   flex: 1;
+}
+.copiable {
+  cursor: copy;
+}
+.copiable:focus-visible {
+  outline: 2px solid rgba(var(--acento-rgb), 0.6);
+  outline-offset: 2px;
+  border-radius: var(--wc-radio-sm);
+}
+.obsoletos .copiable {
+  cursor: default;
+}
+.obsoletos {
+  opacity: 0.35;
+  filter: grayscale(1);
 }
 </style>

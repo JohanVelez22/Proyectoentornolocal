@@ -1,0 +1,55 @@
+# Convención de los botones
+
+El color y el relleno de un botón dicen qué va a pasar antes de pulsarlo, igual en toda la
+aplicación (ronda del 11 de diciembre, P2; sustituye a la regla de verde relleno de Q10/QA 0.2.2).
+
+| Función                                           | `NButton`                      | Aspecto         | Ejemplos                                                               |
+| ------------------------------------------------- | ------------------------------ | --------------- | ---------------------------------------------------------------------- |
+| Principal (una por bloque)                        | `type="primary"`               | Relleno acento  | Crear proyecto, Iniciar todo, Enviar, el Guardar/Instalar que confirma |
+| Secundaria                                        | sin `type` + `ghost`           | Contorno neutro | Cancelar, Cerrar, Copiar, Limpiar, Probar, Escuchar                    |
+| Guardar, respaldar, exportar, descargar, instalar | `type="success" ghost`         | Contorno verde  | Guardar de una barra, Instalar de una fila, Descargar un modelo        |
+| Destructiva o detener                             | `type="error" ghost`           | Contorno rojo   | Detener, Quitar, Desinstalar, Desconectar, Finalizar proceso           |
+| Abrir o enlazar                                   | `type="primary" ghost`         | Contorno acento | Abrir sitio, Abrir carpeta, phpMyAdmin, Ir a Versiones                 |
+| Confirmación destructiva (dentro del diálogo)     | `type="error"`                 | Relleno rojo    | Eliminar definitivamente, Volver a la instantánea                      |
+| Confirmación delicada pero reversible             | `type="warning"`               | Relleno ámbar   | Reiniciar ahora, Sobrescribir, Cambiar la política                     |
+| Desactivado                                       | `:disabled` + `BotonConMotivo` | Gris + globo    | «Guardar» → «No hay cambios que guardar.»                              |
+
+Reglas:
+
+- **Una sola acción rellena por fila o bloque.** Las demás van con `ghost`. Los botones de una
+  cadena `v-if` / `v-else-if` / `v-else` cuentan como uno (nunca se ven a la vez).
+- **El verde nunca va relleno.** El botón que CONFIRMA un diálogo (el «Guardar» o «Instalar» del
+  pie) es la acción principal: `primary`. El que solo abre ese paso, o el de una fila o lista de
+  piezas, es verde sin relleno (`success` + `ghost`).
+- **Probar, escuchar y reproducir** no guardan nada: secundaria (contorno neutro). Si es lo que
+  hace la pantalla (el reproductor de una grabación), puede ser la principal.
+- **`ghost` es la variante sin relleno.** `secondary` (fondo teñido) ya no se usa en acciones; solo
+  queda, enlazado (`:secondary`), para marcar la opción elegida de un grupo de selección.
+  `quaternary` y `text` son para botones de solo icono y enlaces dentro de una frase, nunca junto a
+  otros botones con texto (prueba `botones-misma-fila`).
+- **Un botón desactivado siempre dice por qué.** Se envuelve en `componentes/comun/BotonConMotivo.vue`
+  (globo al pasar el ratón o con el foco, y texto para lectores de pantalla). Mejor aún, si se puede,
+  se sustituye por la acción que lo desbloquea («Encender MySQL» en vez de un «Abrir» gris; ver
+  `utilidades/estadosTarjeta.ts`). Un botón con `:loading` ya explica su espera.
+- **Iconos**: abrir lleva `Open`; guardar `SaveOutline`; detener `StopCircleOutline`.
+- «Quitar» o «Desinstalar» una pieza que se puede volver a instalar (voz, modelo, programa) es rojo
+  sin relleno: la confirmación ya protege. El rojo relleno queda para la confirmación de un borrado
+  sin vuelta atrás.
+- En las listas de piezas (`MotorLocal`) las acciones de la fila van DENTRO de la tarjeta, alineadas
+  a la derecha y centradas en vertical, igual para lo instalado y lo no instalado.
+- El texto de los botones sobre cada color llega a AA en los 31 temas (`tema.ts`, `textoBotones` y
+  los textos de los botones sin relleno); no se fijan colores a mano.
+- Desinstalar y borrar con avance (Q10): las desinstalaciones y borrados largos muestran
+  `ProgresoInstalacion` con `tipo="desinstalar"` (barra roja, fases reales). Si el núcleo no informa
+  de avance real, la barra es indeterminada; nunca se inventan porcentajes.
+
+Vigilancia:
+
+- `apps/desktop/test/botones-color-por-accion.test.ts` lee los `.vue` y falla si: un botón cuya
+  etiqueta es Quitar/Desinstalar/Borrar/Eliminar/Detener/Desconectar/Finalizar no es `error`; si
+  Instalar/Descargar/Guardar/Exportar/Respaldar no es `success` ni la principal; si Abrir no es de
+  acento; si algún `NButton` lleva `secondary` estático; si una fila tiene más de un relleno de
+  color; o si sube el número de botones desactivados sin motivo (`test/soporte/botones-sin-motivo.ts`,
+  que solo puede bajar). Las excepciones van en su lista, con el motivo, y solo pueden encogerse.
+- `botones-guardar-verdes.test.ts`: ningún verde relleno; ningún «Guardar» fuera de verde o principal.
+- `botones-misma-fila.test.ts` y `detener-rojo.test.ts` completan la regla.

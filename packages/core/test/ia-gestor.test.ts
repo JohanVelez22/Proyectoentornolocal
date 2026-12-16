@@ -25,7 +25,8 @@ const temporal = (): string => {
   return d;
 };
 afterEach(() => {
-  for (const d of temporales.splice(0)) rmSync(d, { recursive: true, force: true });
+  for (const d of temporales.splice(0))
+    rmSync(d, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 function montar(o: { versionado?: boolean | null; fetch?: ReturnType<typeof vi.fn> } = {}) {

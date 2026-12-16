@@ -36,10 +36,12 @@ export function errorWifi(o: Pick<DatosWifi, 'ssid' | 'clave' | 'seguridad'>): E
   if (bytesSsid < 1 || bytesSsid > 32) return 'ssid';
   if (o.seguridad === 'nopass') return null;
   if (o.clave.length === 0) return 'clave';
-  // WPA: frase de 8 a 63 caracteres, o la clave precompartida (PSK) de 64 hexadecimales.
+  // WPA: frase de 8 a 63 BYTES (como el SSID: una letra con tilde ocupa 2), o la clave
+  // precompartida (PSK) de 64 hexadecimales.
   if (o.seguridad === 'WPA') {
     const psk = o.clave.length === 64 && /^[0-9a-fA-F]{64}$/.test(o.clave);
-    if (!psk && (o.clave.length < 8 || o.clave.length > 63)) return 'claveWpa';
+    const bytes = new TextEncoder().encode(o.clave).length;
+    if (!psk && (bytes < 8 || bytes > 63)) return 'claveWpa';
   }
   return null;
 }

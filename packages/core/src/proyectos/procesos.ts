@@ -22,13 +22,16 @@ import { validarComandoTarea } from '../tareas/comando';
 import { existe } from './archivos';
 import {
   entornoProyecto,
+  nodeExe,
   nombrePrograma,
   resolverPrograma,
   usaPhp,
   type DepsEntorno,
 } from './pasos/comun';
+import { esComandoPruebas } from './pruebas';
 import { nodeOptionsConEscuchaLocal } from './escuchaLocal';
 import { MENSAJE_NO_CONFIADO, sanear } from './recetas';
+import type { GuardiaRamaPhp } from '../php/guardiaCambio';
 
 /**
  * Ruta relativa de wolfcore.json con los separadores de esta plataforma: el archivo se escribe a
@@ -45,6 +48,15 @@ const ID_SITIO = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
 const ID_PROCESO = /^[A-Za-z0-9][A-Za-z0-9_]*$/;
 /** Prefijo de las líneas que WolfCore Dev escribe en el log del proceso. */
 const MARCA_LOG = '[WolfCore Dev]';
+
+/** Los procesos con `autoIniciar`, por sitio y en el orden de la configuración. */
+function procesosAutoIniciables(
+  sitios: readonly Sitio[],
+): { sitio: Sitio; proceso: ProcesoProyecto }[] {
+  return sitios.flatMap((sitio) =>
+    sitio.procesos.filter((p) => p.autoIniciar).map((proceso) => ({ sitio, proceso })),
+  );
+}
 
 /** Id de supervisor del proceso. Lanza si algún id trae caracteres no permitidos. */
 export function idSupervisor(sitioId: string, procesoId: string): string {
@@ -75,6 +87,8 @@ export type SupervisorProcesos = Pick<
 >;
 
 export interface DepsProcesosProyecto extends DepsEntorno {
+  /** Falla rápido si la versión de PHP del sitio se está cambiando (actualización de parche). */
+  guardiaPhp?: GuardiaRamaPhp;
   supervisor: SupervisorProcesos;
   /** Para emitir `proceso:terminado` (sin él no se avisa de las salidas). */
   eventos?: Eventos<EventosNucleo>;
@@ -105,7 +119,13 @@ export interface DepsProcesosProyecto extends DepsEntorno {
    * Cada cuánto se mira: `intervaloMs` (por omisión 1 s) mientras algún proceso lleve menos de
    * `rapidoMs` (60 s) encendido y `intervaloLentoMs` (12 s) después. Pruebas.
    */
-  vigilancia?: { intervaloMs?: number; intervaloLentoMs?: number; rapidoMs?: number };
+  vigilancia?: {
+    intervaloMs?: number;
+    intervaloLentoMs?: number;
+    rapidoMs?: number;
+    /** Primera comprobación de un proceso nuevo (300 ms). */
+    primeraMs?: number;
+  };
 }
 
 /** Escuchas de herramientas de desarrollo que se abren solas: cómo cerrarlas. */
@@ -133,10 +153,21 @@ interface Vigilado {
   proceso: ProcesoProyecto;
   gen: number;
   desde: number;
+  /** Ya tuvo su primera comprobación de puertos (la rápida, a los ~300 ms). */
+  revisado: boolean;
 }
 
 /** Tipos de sitio cuyo proceso destino del proxy debe escuchar solo en local. */
-const TIPOS_VIGILADOS: readonly string[] = ['rails', 'springboot', 'aspnet', 'node'];
+const TIPOS_VIGILADOS: readonly string[] = [
+  'rails',
+  'springboot',
+  'aspnet',
+  'node',
+  'go',
+  'rust',
+  'bun',
+  'deno',
+];
 /** Direcciones donde se permite escuchar (netstat las da sin corchetes). */
 const DIRECCIONES_LOCALES = new Set(['127.0.0.1', '::1']);
 
@@ -231,6 +262,8 @@ export class ProcesosProyecto {
     procesoId: string,
   ): Promise<void> {
     const { sitio, proceso } = await this.buscar(sitioId, procesoId);
+    // Un proceso del proyecto que usa el PHP de una versión en cambio no arranca a mitad del cambio.
+    if (sitio.php) this.d.guardiaPhp?.exigir(sitio.php);
     // Un sitio importado de un perfil (D26) no corre comandos hasta que el usuario confíe en él.
     if (sitio.origen === 'perfil' && (sitio.confiado !== true || sitio.pendiente)) {
       throw new ErrorWolf('proyectos.no_confiado', MENSAJE_NO_CONFIADO);
@@ -276,7 +309,12 @@ export class ProcesosProyecto {
    * y de la tabla de procesos por pasada, sea cual sea el número de procesos vigilados.
    */
   private vigilar(id: string, gen: number, sitio: Sitio, proceso: ProcesoProyecto): void {
-    this.vigilados.set(id, { sitio, proceso, gen, desde: Date.now() });
+    this.vigilados.set(id, { sitio, proceso, gen, desde: Date.now(), revisado: false });
+    // Un proceso nuevo pide una primera comprobación pronta: se adelanta el temporizador.
+    if (this.temporizadorVigilancia !== null) {
+      clearTimeout(this.temporizadorVigilancia);
+      this.temporizadorVigilancia = null;
+    }
     this.programarVigilancia();
   }
 
@@ -286,6 +324,7 @@ export class ProcesosProyecto {
       intervaloMs = 1000,
       intervaloLentoMs = 12_000,
       rapidoMs = 60_000,
+      primeraMs = 300,
     } = this.d.vigilancia ?? {};
     const ahora = Date.now();
     const joven =
@@ -299,7 +338,11 @@ export class ProcesosProyecto {
           this.programarVigilancia();
         });
       },
-      joven ? intervaloMs : intervaloLentoMs,
+      [...this.vigilados.values()].some((v) => !v.revisado)
+        ? Math.min(primeraMs, intervaloMs)
+        : joven
+          ? intervaloMs
+          : intervaloLentoMs,
     );
     t.unref?.();
     this.temporizadorVigilancia = t;
@@ -316,6 +359,7 @@ export class ProcesosProyecto {
       const sup = this.d.supervisor;
       const activos: { id: string; v: Vigilado; pid: number }[] = [];
       for (const [id, v] of this.vigilados) {
+        v.revisado = true;
         const estado = sup.estado(id);
         if (
           (this.generacion.get(id) ?? 0) !== v.gen ||
@@ -429,6 +473,64 @@ export class ProcesosProyecto {
     });
   }
 
+  /**
+   * Pruebas del proyecto (G5b): uno de los comandos cerrados de `COMANDO_PRUEBAS`, sin shell, en
+   * la carpeta del sitio y con su PHP/Node/Python. `pnpm` y `yarn` se lanzan con el corepack del
+   * Node del proyecto (node.exe + corepack.js, por ruta absoluta); si ese Node no lo trae, error
+   * claro. `senal` mata solo el árbol del proceso lanzado.
+   */
+  async ejecutarPruebas(
+    sitio: Sitio,
+    comando: string[],
+    o: { senal: AbortSignal; alLinea: (linea: string) => void },
+  ): Promise<{ codigo: number }> {
+    if (!esComandoPruebas(comando)) throw new Error('Comando de pruebas no válido.');
+    const lanzar = this.d.lanzar;
+    if (!lanzar) throw new Error('No se pueden lanzar comandos en este momento.');
+    const carpeta = path.resolve(sitio.carpeta);
+    if (!(await existe(carpeta))) throw new Error(`La carpeta del proyecto no existe: ${carpeta}`);
+    const programa = comando[0]!;
+    const entorno = await entornoProyecto(sitio, carpeta, this.d, {
+      php: usaPhp(programa),
+      carpetaVenv: carpeta,
+    });
+    const ca: Record<string, string> = this.d.confianza
+      ? await this.d.confianza.envProyecto(sitio, { carpetaVenv: carpeta }).catch(() => ({}))
+      : {};
+    let lanzamiento: { cmd: string; args: string[] };
+    const extra: Record<string, string> = {};
+    if (programa === 'pnpm' || programa === 'yarn') {
+      const node = nodeExe(this.d, entorno);
+      const corepack = path.join(
+        path.dirname(node),
+        'node_modules',
+        'corepack',
+        'dist',
+        'corepack.js',
+      );
+      if (!(await existe(corepack))) {
+        throw new ErrorWolf(
+          'pruebas.sin_gestor',
+          `El Node de este proyecto no trae corepack para ejecutar ${programa}: use npm o instale otra versión de Node.`,
+          { gestor: programa },
+        );
+      }
+      lanzamiento = { cmd: node, args: [corepack, ...comando] };
+      // Sin preguntas: si el gestor no está en la caché de corepack, lo descarga (la interfaz lo avisa).
+      extra.COREPACK_ENABLE_DOWNLOAD_PROMPT = '0';
+    } else {
+      lanzamiento = await resolverPrograma(comando, carpeta, this.d, entorno);
+    }
+    return lanzar(lanzamiento.cmd, lanzamiento.args, {
+      cwd: carpeta,
+      env: { ...entorno.cambios, ...ca, CI: '1', ...extra },
+      senal: o.senal,
+      alLinea: (l) => o.alLinea(l),
+      matarGrupo: true,
+      graciaMs: 5000,
+    });
+  }
+
   /** Los procesos de todos los proyectos como estados de servicio (categoría `proyecto`). */
   async estadosServicio(): Promise<EstadoServicio[]> {
     const res: EstadoServicio[] = [];
@@ -461,26 +563,38 @@ export class ProcesosProyecto {
   ): Promise<string[]> {
     const errores = await this.detenerHuerfanos();
     const mensajes = errores.map((e) => mensajeDe(e));
-    for (const sitio of await this.d.leerSitios()) {
-      for (const p of sitio.procesos) {
-        if (!seguir()) return mensajes;
-        if (!p.autoIniciar) continue;
-        try {
-          const estado = this.d.supervisor.estado(idSupervisor(sitio.id, p.id));
-          if (estado === 'encendido' || estado === 'iniciando') continue;
-          // Con su base caída el proceso se caería al instante: se informa y no se arranca.
-          const motivo = (await bloqueo?.(sitio.id)) ?? null;
-          if (motivo !== null) {
-            mensajes.push(`${sitio.dominio}: ${nombreProceso(p)} ${motivo}`);
-            continue;
-          }
-          await this.iniciar(sitio.id, p.id);
-        } catch (e) {
-          mensajes.push(`${sitio.dominio}: ${mensajeDe(e)}`);
+    for (const { sitio, proceso: p } of procesosAutoIniciables(await this.d.leerSitios())) {
+      if (!seguir()) return mensajes;
+      try {
+        const estado = this.d.supervisor.estado(idSupervisor(sitio.id, p.id));
+        if (estado === 'encendido' || estado === 'iniciando') continue;
+        // Con su base caída el proceso se caería al instante: se informa y no se arranca.
+        const motivo = (await bloqueo?.(sitio.id)) ?? null;
+        if (motivo !== null) {
+          mensajes.push(`${sitio.dominio}: ${nombreProceso(p)} ${motivo}`);
+          continue;
         }
+        await this.iniciar(sitio.id, p.id);
+      } catch (e) {
+        mensajes.push(`${sitio.dominio}: ${mensajeDe(e)}`);
       }
     }
     return mensajes;
+  }
+
+  /**
+   * Los procesos con `autoIniciar` que ahora están parados (apagados o en error): lo que
+   * «Iniciar todo» arrancaría. Mismo criterio que `autoIniciar`, sin arrancar nada.
+   */
+  async pendientesAutoIniciar(): Promise<{ id: string; nombre: string }[]> {
+    const res: { id: string; nombre: string }[] = [];
+    for (const { sitio, proceso } of procesosAutoIniciables(await this.d.leerSitios())) {
+      if (!ID_SITIO.test(sitio.id)) continue;
+      const e = this.estadoDe(sitio, proceso);
+      if (e.estado === 'apagado' || e.estado === 'error')
+        res.push({ id: e.id, nombre: `${e.nombre} (${sitio.dominio})` });
+    }
+    return res;
   }
 
   /** Detiene todos los procesos del proyecto (antes de borrarlo). Lanza el primer error. */
@@ -635,7 +749,7 @@ export class ProcesosProyecto {
     }
     const avisos = entorno.avisos.map((a) => sanear(a));
     this.avisos.set(id, avisos);
-    const { cmd, args } = await resolverPrograma(p.comando, carpeta, this.d, entorno);
+    const { cmd, args } = await resolverPrograma(p.comando, carpeta, this.d, entorno, { cwd });
     // Una ruta relativa con carpetas (bin\server.exe) es relativa a la carpeta del proceso.
     const comando =
       /[\\/]/.test(cmd) && !path.isAbsolute(cmd) ? path.resolve(cwd, conSeparadores(cmd)) : cmd;

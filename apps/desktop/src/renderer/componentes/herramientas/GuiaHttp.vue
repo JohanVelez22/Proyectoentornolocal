@@ -1,13 +1,17 @@
 <script setup lang="ts">
 import { Copy, Search } from '@vicons/ionicons5';
 import { NButton, NEmpty, NIcon, NInput, NTag, useMessage } from 'naive-ui';
-import { computed, onBeforeUnmount, ref } from 'vue';
+import { computed, onBeforeUnmount, toRef } from 'vue';
+import { estadoGuia } from '../../composables/estadoGuias';
 import { probar, servidorEjemplo, soltarEjemplo } from '../../composables/servidorEjemplo';
 import { useCopiar } from '../../composables/useHerramienta';
 import { idioma, textos } from '../../i18n';
 import AvisoServidorEjemplo from './AvisoServidorEjemplo.vue';
+import BotonExportarGuia from './BotonExportarGuia.vue';
+import { markdownHttp } from '../../utilidades/guiasExportar';
 import { mensajeDeError } from '../../utilidades/errores';
 import { peticionDeCodigo, peticionDeMetodo, tienePrueba } from '../../utilidades/ejemplosHttp';
+import IlustracionVacia from '../IlustracionVacia.vue';
 import {
   contenidoHttp,
   FAMILIAS,
@@ -37,9 +41,19 @@ async function ensayar(
 }
 onBeforeUnmount(() => soltarEjemplo('guia'));
 
-const modo = ref<'codigos' | 'metodos'>('codigos');
-const consulta = ref('');
-const familia = ref<Familia | null>(null);
+// Estado que sobrevive al desmontarse la guía: «Volver a la guía» la deja en el mismo paso (G2c).
+const estado = estadoGuia('http', {
+  modo: 'codigos' as 'codigos' | 'metodos',
+  consulta: '',
+  familia: null as Familia | null,
+});
+const modo = toRef(estado, 'modo');
+const consulta = toRef(estado, 'consulta');
+const familia = toRef(estado, 'familia');
+
+/** El documento lleva todos los códigos y métodos, no solo los que deja ver la búsqueda. */
+const componerExportacion = (): string =>
+  markdownHttp(idioma.value, { ...t, titulo: textos.guias.exportar.tituloHttp });
 
 const codigos = computed(() =>
   filtrarCodigos(contenidoHttp.codigos, idioma.value, consulta.value, familia.value),
@@ -52,6 +66,7 @@ const total = computed(() =>
 
 <template>
   <div class="herr">
+    <BotonExportarGuia guia="http" :componer="componerExportacion" />
     <div class="herr-fila" role="group">
       <NButton
         size="small"
@@ -117,7 +132,7 @@ const total = computed(() =>
           </NTag>
           <span class="resumen">{{ textoEn(c, idioma).texto.resumen }}</span>
         </summary>
-        <div class="cuerpo">
+        <div class="cuerpo wc-articulo">
           <p v-if="!textoEn(c, idioma).traducido" class="herr-tenue">{{ t.sinTraduccion }}</p>
           <p>{{ textoEn(c, idioma).texto.explicacion }}</p>
           <strong>{{ t.causas }}</strong>
@@ -147,8 +162,7 @@ const total = computed(() =>
           <div v-if="true" class="probar">
             <NButton
               size="small"
-              secondary
-              type="primary"
+              ghost
               :loading="servidorEjemplo.iniciando"
               :title="t.probarTitulo"
               :data-testid="`probar-codigo-${c.codigo}`"
@@ -173,7 +187,7 @@ const total = computed(() =>
           </NTag>
           <span class="resumen">{{ textoEn(m, idioma).texto.resumen }}</span>
         </summary>
-        <div class="cuerpo">
+        <div class="cuerpo wc-articulo">
           <p v-if="!textoEn(m, idioma).traducido" class="herr-tenue">{{ t.sinTraduccion }}</p>
           <p>{{ textoEn(m, idioma).texto.explicacion }}</p>
           <strong>{{ t.ejemplo }}</strong>
@@ -195,8 +209,7 @@ const total = computed(() =>
           <div v-if="tienePrueba(m.nombre)" class="probar">
             <NButton
               size="small"
-              secondary
-              type="primary"
+              ghost
               :loading="servidorEjemplo.iniciando"
               :title="t.probarTitulo"
               :data-testid="`probar-metodo-${m.nombre}`"
@@ -209,14 +222,16 @@ const total = computed(() =>
       </details>
     </template>
 
-    <NEmpty v-if="total === 0" :description="t.vacio" />
+    <NEmpty v-if="total === 0" :description="t.vacio">
+      <template #icon><IlustracionVacia :icono="Search" pequena /></template>
+    </NEmpty>
   </div>
 </template>
 
 <style scoped>
 .item {
-  border: 1px solid rgba(128, 128, 128, 0.2);
-  border-radius: 10px;
+  border: 1px solid var(--wc-borde-suave);
+  border-radius: var(--wc-radio-md);
   padding: 0 12px;
 }
 .item summary {
@@ -240,13 +255,11 @@ const total = computed(() =>
 }
 .resumen {
   flex-basis: 100%;
-  font-size: 12.5px;
-  opacity: 0.76;
+  font-size: var(--wc-tipo-secundario);
+  color: var(--wc-texto-secundario);
 }
 .cuerpo {
   padding-bottom: 12px;
-  font-size: 13.5px;
-  line-height: 1.5;
   word-break: break-word;
 }
 .cuerpo ul {
@@ -261,10 +274,12 @@ const total = computed(() =>
   margin: 0;
   padding: 10px 44px 10px 12px;
   overflow: auto;
-  border-radius: 8px;
-  background: rgba(128, 128, 128, 0.12);
+  border: 1px solid var(--wc-codigo-borde);
+  border-radius: var(--wc-radio-md);
+  background: var(--wc-codigo-fondo);
   font-family: var(--fuente-mono);
-  font-size: 12.5px;
+  font-size: var(--wc-tipo-codigo);
+  line-height: 1.55;
 }
 .probar {
   margin-top: 8px;

@@ -113,7 +113,12 @@ delete env.ELECTRON_RENDERER_URL;
 delete env.ELECTRON_RUN_AS_NODE;
 // La CLI `wolf` (D31) viene apagada por defecto: se enciende en la carpeta de datos de prueba para
 // comprobar el servidor de órdenes y el cliente contra esta instancia (nunca contra la real).
-writeFileSync(path.join(datos, 'config.json'), JSON.stringify({ cli: { activo: true } }));
+// Con un config.json ya escrito la app cree que es de un usuario anterior y empieza en Experto (P5);
+// el perfil se fija al de una instalación nueva, que es lo que esta prueba representa.
+writeFileSync(
+  path.join(datos, 'config.json'),
+  JSON.stringify({ cli: { activo: true }, ui: { perfilUso: 'intermedio' } }),
+);
 const comunes = process.platform === 'linux' ? ['--no-sandbox', '--disable-gpu'] : [];
 
 const fallos = [];
@@ -152,7 +157,8 @@ try {
     exe = (await import('electron')).default;
     argsApp = [...comunes, `--remote-debugging-port=${puerto}`, '--wolfcore-humo', '.'];
   } else {
-    exe = buscarEjecutable();
+    // `--exe <ruta>`: la app ya instalada (ver probar-instalador.mjs).
+    exe = opcion('--exe') ?? buscarEjecutable();
     registro(`Arrancando ${exe} (datos aislados en ${datos})`);
     argsApp = [...comunes, `--remote-debugging-port=${puerto}`, '--wolfcore-humo'];
     cwd = path.dirname(exe);
@@ -205,7 +211,35 @@ try {
   }
   const api = await ventana.evaluate(() => typeof window.entorno === 'object');
   if (!api) falla('El puente del preload (window.entorno) no existe.');
-  // Primer uso: sin el asistente encima.
+  // Primer arranque (carpeta de datos vacía): el asistente de primeros pasos se abre solo. Se
+  // comprueba que abre y se omite con «Lo haré más tarde», que debe cerrarlo y dejarlo visto.
+  const asistente = await ventana
+    .waitForSelector('[data-primeros-pasos]', { timeout: 45_000 })
+    .catch(() => null);
+  if (!asistente) {
+    const diag = await ventana
+      .evaluate(async () => {
+        const e = await window.entorno.primerosPasos.estado();
+        const p = await window.entorno.preferencias.leer();
+        return JSON.stringify({ enUso: e.enUso, sitios: e.sitios, visto: p.asistenteConfigVisto });
+      })
+      .catch((e) => String(e));
+    falla(`El asistente de primeros pasos no se abrió en el primer arranque (${diag}).`);
+  } else {
+    await ventana.click('[data-primeros-pasos] [data-luego]');
+    await ventana.waitForTimeout(600);
+    if (await ventana.$('[data-primeros-pasos]')) {
+      falla('«Lo haré más tarde» no cerró el asistente de primeros pasos.');
+    }
+    const visto = await ventana
+      .evaluate(() => window.entorno.preferencias.leer())
+      .then((p) => p.asistenteConfigVisto)
+      .catch(() => null);
+    if (visto !== true) falla('Omitir el asistente de primeros pasos no lo dejó como visto.');
+    else
+      registro('ok   asistente de primeros pasos: se abrió solo y «Lo haré más tarde» lo omitió');
+  }
+  // Primer uso: sin el recorrido encima.
   await ventana
     .evaluate(() => window.entorno.preferencias.guardar({ asistenteVisto: true }))
     .catch(() => undefined);
@@ -238,10 +272,26 @@ try {
     } else
       registro(`ok   ${nombre} (${ruta}): ${largo} caracteres, ${medidas.ancho}x${medidas.alto}`);
   }
-  // D38a: la barra lateral tiene 11 entradas más Ajustes (Contenedores queda oculto por defecto).
+  // La cabecera flotante cabe entera en la ventana, con su margen a los dos lados.
+  const cab = await ventana.evaluate(() => {
+    const r = document.querySelector('.cabecera')?.getBoundingClientRect();
+    const p = document.querySelector('.cabecera .pastilla')?.getBoundingClientRect();
+    return r
+      ? {
+          derecha: r.right,
+          pastilla: p ? p.right : 0,
+          ventana: document.documentElement.clientWidth,
+        }
+      : null;
+  });
+  if (!cab) falla('No se encontró la cabecera.');
+  else if (cab.derecha > cab.ventana - 4 || cab.pastilla > cab.derecha - 4)
+    falla(`La cabecera se sale de la ventana (${JSON.stringify(cab)}).`);
+  else registro(`ok   cabecera: termina en ${Math.round(cab.derecha)} de ${cab.ventana} px`);
+  // D38a/G1: 11 entradas, más Telegram (P9), Ajustes y Ayuda (debajo, G1d) = 14 (Contenedores queda oculto por defecto).
   const entradas = await ventana.evaluate(() => document.querySelectorAll('.n-menu-item').length);
-  if (entradas !== 12) falla(`La barra lateral tiene ${entradas} entradas (se esperaban 12).`);
-  else registro('ok   barra lateral: 11 entradas y Ajustes');
+  if (entradas !== 14) falla(`La barra lateral tiene ${entradas} entradas (se esperaban 14).`);
+  else registro('ok   barra lateral: 11 entradas, Ajustes y Ayuda');
   for (const [viejo, nuevo] of REDIRECCIONES) {
     await ventana.evaluate((h) => {
       location.hash = h;
@@ -376,7 +426,8 @@ try {
     await ventana.evaluate(() =>
       document.querySelector('[data-testid="git-modo-laboratorio"]')?.click(),
     );
-    await ventana.waitForSelector('[data-testid="lab-status"], [data-testid="lab-sin-git"]', {
+    // Ronda usuario: el laboratorio abre en el ejercicio guiado (un paso a la vez).
+    await ventana.waitForSelector('[data-testid="lab-paso-0"], [data-testid="lab-sin-git"]', {
       state: 'attached',
       timeout: 60_000,
     });
@@ -385,15 +436,42 @@ try {
         'ok   Guía de Git: sin git en este equipo, el laboratorio lo explica y no instala nada',
       );
     } else {
-      await ventana.evaluate(() => document.querySelector('[data-testid="lab-init"]')?.click());
+      // 1) Ejercicio guiado: el paso 1 ejecuta init, add y commit, y su salida y el historial
+      //    aparecen pegados al paso.
+      await ventana.evaluate(() => document.querySelector('[data-testid="lab-paso-0"]')?.click());
       await ventana.waitForFunction(
-        () =>
-          /git init/.test(document.querySelector('[data-testid="lab-salida"]')?.textContent ?? ''),
+        () => {
+          const t = document.querySelector('[data-testid="lab-salida-paso"]')?.textContent ?? '';
+          return /git init/.test(t) && /git commit/.test(t);
+        },
         undefined,
         { timeout: 60_000 },
       );
-      // Tras mostrar la salida de init, la vista sigue ocupada refrescando el estado y sus botones
-      // están desactivados: un clic en ese momento se pierde. Se espera a que status esté activo.
+      await ventana.waitForFunction(
+        () =>
+          /Base: color azul/.test(
+            document.querySelector('[data-testid="lab-historial-paso"]')?.textContent ?? '',
+          ),
+        undefined,
+        { timeout: 60_000 },
+      );
+      // El paso queda hecho: «Siguiente» se activa.
+      await ventana.waitForFunction(
+        () => {
+          const b = document.querySelector('[data-testid="lab-siguiente"]');
+          return b !== null && !b.hasAttribute('disabled');
+        },
+        undefined,
+        { timeout: 60_000 },
+      );
+      registro('ok   Guía de Git: el ejercicio guiado ejecutó el paso 1 y mostró su salida');
+      // 2) Práctica libre: status sobre el mismo repositorio de práctica.
+      await ventana.evaluate(() => {
+        const r = [...document.querySelectorAll('[data-testid="lab-modo"] input')].find(
+          (i) => i.value === 'libre',
+        );
+        r?.click();
+      });
       await ventana.waitForFunction(
         () => {
           const b = document.querySelector('[data-testid="lab-status"]');
@@ -414,13 +492,13 @@ try {
       const salida = await ventana.textContent('[data-testid="lab-salida"]');
       if (!/On branch main/.test(salida ?? ''))
         falla(`El laboratorio de Git no mostró «On branch main»: ${salida}`);
-      else registro('ok   Guía de Git: el laboratorio ejecutó init y status en su carpeta propia');
+      else registro('ok   Guía de Git: la práctica libre ejecutó status en su carpeta propia');
     }
   } catch (e) {
     const vista = await ventana
       .evaluate(
         () =>
-          `${document.querySelector('[data-testid="lab-salida"]')?.textContent ?? ''} | ${[...document.querySelectorAll('.n-message')].map((m) => m.textContent).join(' / ')}`,
+          `${document.querySelector('[data-testid="lab-salida-paso"]')?.textContent ?? ''} ${document.querySelector('[data-testid="lab-salida"]')?.textContent ?? ''} | ${[...document.querySelectorAll('.n-message')].map((m) => m.textContent).join(' / ')}`,
       )
       .catch(() => '');
     falla(`La guía de Git (laboratorio) no funcionó: ${e} [${vista}]`);

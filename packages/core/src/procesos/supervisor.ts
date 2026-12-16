@@ -11,6 +11,7 @@ import {
 import path from 'node:path';
 import type { Eventos, EventosNucleo } from '../eventos';
 import type { Plataforma } from '../plataforma/tipos';
+import type { InfoProceso, PrivilegioProceso } from '../plataforma/inspeccionProcesosWin';
 import type { Rutas } from '../rutas';
 import type { EstadoServicio } from '../tipos';
 import { lanzadorOcultoPara } from '../plataforma/index';
@@ -24,6 +25,7 @@ import { nombreArchivoDeRuta, rutaDentroDe } from '../plataforma/sistema';
 import { entornoDelHijo } from './entorno';
 import { puertoResponde } from './sonda';
 import { decodificarLinea } from '../monitor/decodificar';
+import { sinContexto } from './sinContexto';
 
 export { entornoDelHijo };
 
@@ -73,6 +75,13 @@ export interface DefProceso {
    * cero, «dentro de una sentencia» (la cola puede empezar a mitad de una).
    */
   filtrarLog?: (lineas: string[]) => string[];
+  /**
+   * Debe morir con WolfCore Dev, también si la app se cae (los túneles públicos: F8). El
+   * supervisor lo mete en el Job Object de la plataforma justo tras lanzarlo. Sin Job (otro
+   * sistema o la FFI no carga) sigue igual y queda el barrido de huérfanos. Los servidores de
+   * datos NO lo usan: sobreviven a la app por diseño.
+   */
+  moriConApp?: boolean;
 }
 
 /** Mensaje de un proceso sin reinicio que terminó bien (código 0); la interfaz lo traduce. */
@@ -125,8 +134,36 @@ interface RegistroEstado {
   env?: Record<string, string>;
   exigirInicio?: boolean;
   puertoInformativo?: number;
-  /** Hora de creación del proceso (solo con exigirInicio). */
+  /**
+   * Hora de creación del proceso. Se guarda siempre (P6b: registro de la sesión con PID, ruta y
+   * hora), pero solo se EXIGE al readoptar con `exigirInicio` o si la plataforma la puede leer.
+   */
   creado?: string | null;
+}
+
+/**
+ * Proceso que dejó una sesión anterior y que esta no readopta porque corre con otros permisos
+ * (elevado o de otra cuenta), aunque su PID, su ruta y su hora de creación coinciden con lo que se
+ * registró al lanzarlo. Nada lo toca solo: la interfaz lo explica y ofrece finalizarlo.
+ */
+export interface ProcesoAnterior {
+  id: string;
+  pid: number;
+  ruta: string;
+  creado: string;
+  privilegio: Exclude<PrivilegioProceso, 'usuario'>;
+}
+
+/** ¿El proceso vivo es exactamente el registrado? (mismo PID ya dado, ruta y hora de creación). */
+function coincideRegistro(r: RegistroEstado, i: InfoProceso): boolean {
+  return (
+    typeof r.creado === 'string' &&
+    r.creado !== '' &&
+    i.creado === r.creado &&
+    i.ruta !== null &&
+    path.isAbsolute(String(r.ejecutable)) &&
+    i.ruta.toLowerCase() === String(r.ejecutable).toLowerCase()
+  );
 }
 
 interface Entrada {
@@ -137,11 +174,13 @@ interface Entrada {
   inicio: number;
   encendidoDesde: number | null;
   intentos: number;
-  /** Hora de creación del proceso actual (solo con `def.exigirInicio`). */
+  /** Hora de creación del proceso actual (se exige al readoptar solo con `def.exigirInicio`). */
   creado: string | null;
   detenido: boolean;
   temporizador: ReturnType<typeof setTimeout> | null;
   mensaje?: string;
+  /** Se pidió atarlo al ciclo de vida de la app (`moriConApp`) y no se pudo. */
+  sinAtar?: boolean;
   ultimoEmitido: string;
 }
 
@@ -164,6 +203,7 @@ export class Supervisor {
   private readonly existePid: (pid: number) => boolean;
   private readonly intervaloMs: number;
   private bucle: ReturnType<typeof setInterval> | null = null;
+  private anteriores: ProcesoAnterior[] = [];
   private evaluando = false;
   private cerrado = false;
 
@@ -209,6 +249,11 @@ export class Supervisor {
 
   pid(id: string): number | null {
     return this.entradas.get(id)?.pid ?? null;
+  }
+
+  /** ¿Se pidió que muriera con la app (`moriConApp`) y no se pudo atar? (la interfaz lo avisa). */
+  sinAtar(id: string): boolean {
+    return this.entradas.get(id)?.sinAtar === true;
   }
 
   /** Último mensaje del proceso (p. ej. la cola del log tras un error). */
@@ -384,15 +429,56 @@ export class Supervisor {
     }
   }
 
-  /** Adopta los procesos de estado.json cuyo PID sigue vivo y es el mismo ejecutable. */
-  async readoptar(): Promise<void> {
-    let registros: RegistroEstado[] = [];
+  /**
+   * Procesos de una sesión anterior que no se readoptaron por correr elevados o con otra cuenta
+   * (ver `ProcesoAnterior`). Se calcula en `readoptar`.
+   */
+  procesosAnteriores(): readonly ProcesoAnterior[] {
+    return this.anteriores;
+  }
+
+  /** Registros de un archivo JSON (lista); [] si no existe o no se puede leer. */
+  private leerRegistros(archivo: string): RegistroEstado[] {
     try {
-      const datos: unknown = JSON.parse(readFileSync(this.rutas.estado(), 'utf8'));
-      if (Array.isArray(datos)) registros = datos as RegistroEstado[];
+      const datos: unknown = JSON.parse(readFileSync(archivo, 'utf8'));
+      return Array.isArray(datos) ? (datos as RegistroEstado[]) : [];
     } catch {
-      registros = [];
+      return [];
     }
+  }
+
+  /** Inspección de los PIDs (null si la plataforma no la tiene o falla: se sigue como antes). */
+  private async inspeccionar(pids: number[]): Promise<Map<number, InfoProceso> | null> {
+    if (!this.plataforma.inspeccionarProcesos || pids.length === 0) return null;
+    try {
+      return await this.plataforma.inspeccionarProcesos(pids);
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Adopta los procesos de estado.json cuyo PID sigue vivo y es el mismo ejecutable. Si la
+   * plataforma sabe inspeccionarlos (P6b), además exige que la ruta y la hora de creación
+   * registradas coincidan y que corran con el mismo usuario SIN elevar. Uno que coincide pero corre
+   * elevado (o con otra cuenta) no se readopta ni se intenta cerrar: queda en
+   * `procesosAnteriores` para que la interfaz lo explique. Lo que no coincide se olvida sin tocarlo.
+   */
+  async readoptar(): Promise<void> {
+    const registros = this.leerRegistros(this.rutas.estado());
+    // Los de sesiones anteriores que seguían pendientes vuelven a evaluarse (mismas reglas).
+    for (const r of this.leerRegistros(this.rutas.procesosAnteriores())) {
+      if (r && typeof r.pid === 'number' && !registros.some((x) => x?.pid === r.pid)) {
+        registros.push(r);
+      }
+    }
+    const infos = await this.inspeccionar(
+      registros
+        .filter((r) => r && typeof r.pid === 'number' && Number.isSafeInteger(r.pid))
+        .map((r) => r.pid),
+    );
+    const anteriores: ProcesoAnterior[] = [];
+    const pendientes: RegistroEstado[] = [];
     /** Registros de pools de PHP o de proyecto que no se pudieron adoptar por la hora. */
     const sinAdoptar: RegistroEstado[] = [];
     for (const r of registros) {
@@ -413,6 +499,34 @@ export class Supervisor {
       const info = await this.plataforma.procesoVivo(r.pid);
       const esperado = path.basename(String(r.ejecutable)).toLowerCase();
       if (!info.vivo || info.ejecutable?.toLowerCase() !== esperado) continue;
+      const insp = infos?.get(r.pid);
+      if (insp && insp.privilegio !== 'usuario') {
+        // Elevado o de otra cuenta: la app (sin elevar) no lo podría detener. Ni se adopta ni se
+        // intenta cerrar; si es exactamente el registrado, se recuerda para avisar con claridad.
+        if (coincideRegistro(r, insp)) {
+          anteriores.push({
+            id: r.id,
+            pid: r.pid,
+            ruta: insp.ruta!,
+            creado: insp.creado!,
+            privilegio: insp.privilegio,
+          });
+          pendientes.push(r);
+        }
+        continue;
+      }
+      // Con la hora o la ruta registradas, tienen que coincidir: si no, el PID es de otro proceso
+      // (los de `exigirInicio` siguen su propio camino, más abajo, hacia el cierre de huérfanos).
+      if (
+        insp &&
+        !r.exigirInicio &&
+        ((typeof r.creado === 'string' && insp.creado !== null && insp.creado !== r.creado) ||
+          (insp.ruta !== null &&
+            path.isAbsolute(String(r.ejecutable)) &&
+            insp.ruta.toLowerCase() !== String(r.ejecutable).toLowerCase()))
+      ) {
+        continue;
+      }
       // PID reutilizado por otro proceso del mismo ejecutable: se olvida, sin matarlo.
       if (r.exigirInicio && (!r.creado || (await this.horaCreacion(r.pid)) !== r.creado)) {
         sinAdoptar.push(r);
@@ -445,6 +559,8 @@ export class Supervisor {
       this.emitir(entrada);
     }
     await this.cerrarHuerfanosPropios(sinAdoptar);
+    this.anteriores = anteriores;
+    this.guardarAnteriores(pendientes);
     this.guardarEstado();
     if (this.entradas.size > 0) this.arrancarBucle();
   }
@@ -510,9 +626,35 @@ export class Supervisor {
 
   private arrancarBucle(): void {
     if (this.bucle) return;
-    this.bucle = setInterval(() => {
-      void this.evaluar();
-    }, this.intervaloMs);
+    this.bucle = sinContexto(() =>
+      setInterval(() => {
+        void this.evaluar();
+      }, this.intervaloMs),
+    );
+  }
+
+  /** Mete el proceso en el Job de la app si lo pide (`moriConApp`); un fallo solo se anota en su log. */
+  private async atarAlCicloDeVida(entrada: Entrada, pid: number, fd: number): Promise<void> {
+    entrada.sinAtar = false;
+    if (!entrada.def.moriConApp || !this.plataforma.atarAlCicloDeVida) return;
+    let atado = false;
+    try {
+      // El PID por sí solo se puede reciclar: se comprueba la ruta y que nació tras el lanzamiento.
+      atado = await this.plataforma.atarAlCicloDeVida(pid, {
+        ruta: entrada.def.comando,
+        desdeMs: entrada.inicio,
+      });
+    } catch {
+      atado = false;
+    }
+    if (!atado) {
+      entrada.sinAtar = true;
+      writeSync(
+        fd,
+        `--- no se pudo atar ${entrada.def.id} al ciclo de vida de WolfCore Dev: si la app se cae, el barrido de huérfanos lo cierra al volver a abrir ---
+`,
+      );
+    }
   }
 
   /** Devuelve null si lanzó, o el detalle del fallo. */
@@ -550,6 +692,7 @@ export class Supervisor {
           return null;
         }
         entrada.pid = pid;
+        await this.atarAlCicloDeVida(entrada, pid, fd);
         await this.anotarCreacion(entrada, pid);
         this.emitir(entrada);
         return null;
@@ -573,9 +716,11 @@ export class Supervisor {
       } else {
         entrada.pid = pid;
         this.hijos.set(def.id, hijo);
+        // Antes de cualquier `await`: una salida mientras se ata no puede perderse.
         hijo.once('exit', (codigo: number | null, senal?: string | null) =>
           this.alMorir(entrada, pid, codigo, senal ? `Terminó por la señal ${senal}` : undefined),
         );
+        await this.atarAlCicloDeVida(entrada, pid, fd);
       }
     } catch (e) {
       entrada.pid = null;
@@ -630,11 +775,14 @@ export class Supervisor {
       entrada.mensaje = `Reiniciando en ${espera / 1000} s`;
       this.emitir(entrada);
       this.guardarEstado();
-      entrada.temporizador = setTimeout(() => {
-        entrada.temporizador = null;
-        if (entrada.detenido || this.cerrado) return;
-        void this.lanzar(entrada).then(() => this.guardarEstado());
-      }, espera);
+      // Fuera del contexto de quien arrancó el proceso (guardia de PHP, cerrojos).
+      entrada.temporizador = sinContexto(() =>
+        setTimeout(() => {
+          entrada.temporizador = null;
+          if (entrada.detenido || this.cerrado) return;
+          void this.lanzar(entrada).then(() => this.guardarEstado());
+        }, espera),
+      );
       return;
     }
     // Sin código y sin motivo de fallo (ni señal ni error de lanzamiento) de un proceso que puede
@@ -756,10 +904,12 @@ export class Supervisor {
     }
   }
 
-  /** Con `exigirInicio`, guarda la hora de creación del proceso recién lanzado. */
+  /**
+   * Guarda la hora de creación del proceso recién lanzado: se exige al readoptar con
+   * `exigirInicio` y, para todos, forma parte del registro de la sesión (P6b).
+   */
   private async anotarCreacion(entrada: Entrada, pid: number): Promise<void> {
     entrada.creado = null;
-    if (!entrada.def.exigirInicio) return;
     const creado = await this.horaCreacion(pid);
     if (entrada.pid === pid) entrada.creado = creado;
   }
@@ -780,6 +930,18 @@ export class Supervisor {
     }
   }
 
+  /** Registros de la sesión anterior pendientes (elevados o de otra cuenta), en su propio archivo. */
+  private guardarAnteriores(registros: RegistroEstado[]): void {
+    const destino = this.rutas.procesosAnteriores();
+    try {
+      mkdirSync(path.dirname(destino), { recursive: true });
+      writeFileSync(`${destino}.tmp`, JSON.stringify(registros, null, 2));
+      renameSync(`${destino}.tmp`, destino);
+    } catch (e) {
+      console.error('No se pudo guardar procesos-anteriores.json:', e);
+    }
+  }
+
   private guardarEstado(): void {
     const registros: RegistroEstado[] = [];
     for (const e of this.entradas.values()) {
@@ -794,7 +956,8 @@ export class Supervisor {
         reiniciar: e.def.reiniciar,
         cwd: e.def.cwd,
         env: e.def.env,
-        ...(e.def.exigirInicio ? { exigirInicio: true, creado: e.creado } : {}),
+        ...(e.def.exigirInicio ? { exigirInicio: true } : {}),
+        ...(e.def.exigirInicio || e.creado !== null ? { creado: e.creado } : {}),
         ...(e.def.puertoInformativo === undefined
           ? {}
           : { puertoInformativo: e.def.puertoInformativo }),

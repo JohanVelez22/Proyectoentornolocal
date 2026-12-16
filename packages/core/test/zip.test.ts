@@ -57,7 +57,7 @@ beforeEach(() => {
   dir = mkdtempSync(path.join(os.tmpdir(), 'pel-zip-'));
 });
 afterEach(() => {
-  rmSync(dir, { recursive: true, force: true });
+  rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 const aleatorio = (n: number): Buffer => {

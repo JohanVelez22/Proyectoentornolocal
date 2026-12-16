@@ -1,13 +1,26 @@
-import { randomBytes } from 'node:crypto';
-import { mkdir, open, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { createHash, randomBytes } from 'node:crypto';
+import { constants } from 'node:fs';
+import {
+  copyFile,
+  mkdir,
+  open,
+  readdir,
+  readFile,
+  rename,
+  rm,
+  stat,
+  writeFile,
+} from 'node:fs/promises';
 import path from 'node:path';
 import { renombrarConReintentos } from './https/confianza';
+import { PERFIL_HEREDADO } from './perfilUso/perfilUso';
 import type { Rutas } from './rutas';
 import {
   ArchivoCredencialesSchema,
   ConfigSchema,
   CredencialesSchema,
   IDS_SERVICIO_DATOS,
+  SitioSchema,
   type ArchivoCredenciales,
   type ClaveCredencial,
   type Config,
@@ -36,35 +49,235 @@ export function heredarPuertoSmtp(crudo: unknown): unknown {
   };
 }
 
+/**
+ * Migración del asistente de primeros pasos: una configuración anterior que no trae
+ * `ui.asistenteConfigVisto` y ya tiene sitios es de alguien que ya usaba la app, así que el
+ * asistente no se le abre solo (se marca visto). Sin sitios se deja como viene: la ventana mira
+ * además si hay versiones instaladas antes de abrirlo (`estadoPrimerosPasos`).
+ */
+export function heredarAsistenteConfig(crudo: unknown): unknown {
+  if (!crudo || typeof crudo !== 'object' || Array.isArray(crudo)) return crudo;
+  const c = crudo as Record<string, unknown>;
+  const ui = c['ui'];
+  const uiObj =
+    ui && typeof ui === 'object' && !Array.isArray(ui) ? (ui as Record<string, unknown>) : null;
+  if (uiObj && 'asistenteConfigVisto' in uiObj) return crudo;
+  const sitios = c['sitios'];
+  if (!Array.isArray(sitios) || sitios.length === 0) return crudo;
+  return { ...c, ui: { ...(uiObj ?? {}), asistenteConfigVisto: true } };
+}
+
+/**
+ * Migración de los perfiles de uso (P5): una configuración que ya existe y no trae
+ * `ui.perfilUso` es de alguien que usaba la app antes de los perfiles; empieza en Experto para que
+ * no le desaparezca nada del menú ni de Herramientas. Una instalación nueva no tiene archivo y
+ * recibe el perfil por omisión del esquema (Intermedio).
+ */
+export function heredarPerfilUso(crudo: unknown): unknown {
+  if (!crudo || typeof crudo !== 'object' || Array.isArray(crudo)) return crudo;
+  const c = crudo as Record<string, unknown>;
+  const ui = c['ui'];
+  const uiObj =
+    ui && typeof ui === 'object' && !Array.isArray(ui) ? (ui as Record<string, unknown>) : null;
+  if (uiObj && 'perfilUso' in uiObj) return crudo;
+  return { ...c, ui: { ...(uiObj ?? {}), perfilUso: PERFIL_HEREDADO } };
+}
+
+/** Tope de config.json: uno más grande no es una configuración (y no se lee entero). */
+const MAX_BYTES_CONFIG = 16 * 1024 * 1024;
+/** Temporales de las escrituras de config.json (el `.tmp` fijo de versiones anteriores aparte). */
+const TEMPORAL_CONFIG = /^\.config-[\w-]+\.tmp$/;
+
+/** Lo que `Almacen.leer` tuvo que hacer con un config.json que no se pudo cargar entero. */
+export type RecuperacionConfig =
+  /** No se pudo leer: se restauró `config.json.bak` (la última configuración buena). */
+  | { tipo: 'restaurada' }
+  /** `n` sitios con datos no válidos se apartaron; el resto se cargó. */
+  | { tipo: 'sitios_apartados'; n: number }
+  /** No se pudo leer y no había copia buena: valores por defecto. */
+  | { tipo: 'reiniciada' };
+
+export interface OpcionesAlmacen {
+  /** Aviso visible de una recuperación (una vez por suceso). Nunca recibe contenido del archivo. */
+  alRecuperar?: (r: RecuperacionConfig) => void;
+}
+
+/** Texto del archivo, o null si pasa del tope (no se lee). Lanza si no existe. */
+async function leerConTope(archivo: string): Promise<string | null> {
+  if ((await stat(archivo)).size > MAX_BYTES_CONFIG) return null;
+  return readFile(archivo, 'utf8');
+}
+
+/**
+ * Aparta los sitios que no cumplen el esquema (un `tipo` de una versión más nueva, una edición a
+ * mano) para que uno solo no descarte toda la configuración.
+ */
+function separarSitios(crudo: unknown): { limpio: unknown; apartados: unknown[] } {
+  if (!crudo || typeof crudo !== 'object' || Array.isArray(crudo))
+    return { limpio: crudo, apartados: [] };
+  const sitios = (crudo as Record<string, unknown>)['sitios'];
+  if (!Array.isArray(sitios)) return { limpio: crudo, apartados: [] };
+  const buenos: unknown[] = [];
+  const apartados: unknown[] = [];
+  for (const x of sitios) (SitioSchema.safeParse(x).success ? buenos : apartados).push(x);
+  if (apartados.length === 0) return { limpio: crudo, apartados };
+  return { limpio: { ...(crudo as Record<string, unknown>), sitios: buenos }, apartados };
+}
+
 export class Almacen {
-  constructor(private readonly rutas: Rutas) {}
+  /** Sitios apartados ya guardados y avisados en este proceso (por la huella de su contenido). */
+  private readonly apartadosVistos = new Set<string>();
+  /** Recuperación en curso: las lecturas simultáneas esperan a la misma. */
+  private recuperando: Promise<Config> | null = null;
+
+  constructor(
+    private readonly rutas: Rutas,
+    private readonly opciones: OpcionesAlmacen = {},
+  ) {}
 
   async leer(): Promise<Config> {
+    if (this.recuperando) return structuredClone(await this.recuperando);
     const archivo = this.rutas.config();
-    let texto: string;
+    let texto: string | null;
     try {
-      texto = await readFile(archivo, 'utf8');
+      texto = await leerConTope(archivo);
     } catch (e) {
-      if ((e as NodeJS.ErrnoException).code === 'ENOENT') return configPorDefecto();
-      throw e;
-    }
-    try {
-      return ConfigSchema.parse(heredarPuertoSmtp(JSON.parse(texto.replace(/^\uFEFF/, ''))));
-    } catch {
-      const fecha = new Date().toISOString().replace(/[:.]/g, '-');
-      await rename(archivo, path.join(path.dirname(archivo), `config.corrupto-${fecha}.json`));
+      if ((e as NodeJS.ErrnoException).code !== 'ENOENT') throw e;
+      // Otra lectura lo acaba de apartar y lo está recuperando.
+      if (this.recuperando) return structuredClone(await this.recuperando);
       return configPorDefecto();
+    }
+    const leida = texto === null ? null : await this.interpretar(texto);
+    if (leida) return leida;
+    this.recuperando ??= this.recuperar(archivo).finally(() => {
+      this.recuperando = null;
+    });
+    return structuredClone(await this.recuperando);
+  }
+
+  /** La configuración del texto, con los sitios inválidos apartados; null si no es válida. */
+  private async interpretar(texto: string, avisar = true): Promise<Config | null> {
+    let crudo: unknown;
+    try {
+      crudo = heredarPerfilUso(
+        heredarAsistenteConfig(heredarPuertoSmtp(JSON.parse(texto.replace(/^\uFEFF/, '')))),
+      );
+    } catch {
+      return null;
+    }
+    const { limpio, apartados } = separarSitios(crudo);
+    const r = ConfigSchema.safeParse(limpio);
+    if (!r.success) return null;
+    if (apartados.length > 0 && avisar) await this.guardarApartados(apartados);
+    return r.data;
+  }
+
+  /**
+   * Los sitios apartados se guardan junto a config.json (una vez por contenido) para poder
+   * recuperarlos a mano; el próximo `guardar` ya no los escribe.
+   */
+  private async guardarApartados(apartados: unknown[]): Promise<void> {
+    const texto = JSON.stringify(apartados, null, 2) + '\n';
+    const huella = createHash('sha256').update(texto).digest('hex').slice(0, 12);
+    if (this.apartadosVistos.has(huella)) return;
+    this.apartadosVistos.add(huella);
+    const destino = path.join(
+      path.dirname(this.rutas.config()),
+      `config.sitios-apartados-${huella}.json`,
+    );
+    await writeFile(destino, texto, { encoding: 'utf8', flag: 'wx' }).catch(() => undefined);
+    this.avisar({ tipo: 'sitios_apartados', n: apartados.length });
+  }
+
+  /** Aparta el archivo dañado y vuelve a la última configuración buena, o a los valores por defecto. */
+  private async recuperar(archivo: string): Promise<Config> {
+    const fecha = new Date().toISOString().replace(/[:.]/g, '-');
+    await rename(archivo, path.join(path.dirname(archivo), `config.corrupto-${fecha}.json`)).catch(
+      () => undefined,
+    );
+    const copia = `${archivo}.bak`;
+    const textoCopia = await leerConTope(copia).catch(() => null);
+    const buena = textoCopia === null ? null : await this.interpretar(textoCopia);
+    if (buena) {
+      // Sin pisar: si otra escritura ya dejó un config.json, ese manda.
+      await copyFile(copia, archivo, constants.COPYFILE_EXCL).catch(() => undefined);
+      this.avisar({ tipo: 'restaurada' });
+      return buena;
+    }
+    this.avisar({ tipo: 'reiniciada' });
+    return configPorDefecto();
+  }
+
+  private avisar(r: RecuperacionConfig): void {
+    try {
+      this.opciones.alRecuperar?.(r);
+    } catch {
+      // Un fallo al avisar no cambia lo leído.
     }
   }
 
+  /**
+   * Escritura atómica: temporal único en la misma carpeta, sincronizado a disco y renombrado sobre
+   * el definitivo. Antes, el config.json que había (si es válido) queda como `config.json.bak`.
+   */
   async guardar(c: Config): Promise<void> {
     const valido = ConfigSchema.parse(c);
     const archivo = this.rutas.config();
-    await mkdir(path.dirname(archivo), { recursive: true });
-    const tmp = `${archivo}.tmp`;
-    await writeFile(tmp, JSON.stringify(valido, null, 2) + '\n', 'utf8');
-    // En Windows un antivirus o un lector puede tener config.json abierto un instante (EPERM).
-    await renombrarConReintentos(tmp, archivo);
+    const dir = path.dirname(archivo);
+    await mkdir(dir, { recursive: true });
+    await this.conservarUltimaBuena(archivo);
+    const tmp = path.join(dir, `.config-${process.pid}-${randomBytes(6).toString('hex')}.tmp`);
+    try {
+      await escribirSincronizado(tmp, JSON.stringify(valido, null, 2) + '\n');
+      // En Windows un antivirus o un lector puede tener config.json abierto un instante (EPERM).
+      await renombrarConReintentos(tmp, archivo);
+    } catch (e) {
+      await rm(tmp, { force: true }).catch(() => undefined);
+      throw e;
+    }
+  }
+
+  /** Copia el config.json actual a `.bak` solo si se puede cargar (nunca una copia de uno dañado). */
+  private async conservarUltimaBuena(archivo: string): Promise<void> {
+    try {
+      const texto = await leerConTope(archivo);
+      if (texto === null || !(await this.interpretar(texto, false))) return;
+      const tmp = path.join(
+        path.dirname(archivo),
+        `.config-bak-${process.pid}-${randomBytes(6).toString('hex')}.tmp`,
+      );
+      try {
+        await escribirSincronizado(tmp, texto);
+        await renombrarConReintentos(tmp, `${archivo}.bak`);
+      } catch {
+        await rm(tmp, { force: true }).catch(() => undefined);
+      }
+    } catch {
+      // Sin archivo anterior (o ilegible): no hay nada bueno que conservar.
+    }
+  }
+
+  /** Al iniciar: barre los temporales que dejó una escritura cortada. Nunca lanza. */
+  async preparar(): Promise<void> {
+    const archivo = this.rutas.config();
+    const dir = path.dirname(archivo);
+    const nombres = await readdir(dir).catch(() => [] as string[]);
+    for (const n of nombres) {
+      if (TEMPORAL_CONFIG.test(n) || n === `${path.basename(archivo)}.tmp`) {
+        await rm(path.join(dir, n), { force: true }).catch(() => undefined);
+      }
+    }
+  }
+}
+
+/** Crea el archivo (no debe existir), escribe y sincroniza a disco antes de cerrar. */
+async function escribirSincronizado(ruta: string, texto: string): Promise<void> {
+  const f = await open(ruta, 'wx');
+  try {
+    await f.writeFile(texto, 'utf8');
+    await f.sync();
+  } finally {
+    await f.close();
   }
 }
 

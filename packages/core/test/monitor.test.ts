@@ -3,8 +3,8 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Eventos, type EventosNucleo } from '../src/eventos';
 import { interpretarMuestraWindows, muestraSistemaWindows } from '../src/plataforma/win';
-import type { Ejecutor, MuestraPlataforma } from '../src/plataforma/tipos';
-import { Metricas, type DepsMetricas } from '../src/monitor/metricas';
+import type { ContadorDisco, Ejecutor, MuestraPlataforma } from '../src/plataforma/tipos';
+import { actividadDiscos, Metricas, type DepsMetricas } from '../src/monitor/metricas';
 import { agruparLlamadas, decodificarLinea, Registros } from '../src/monitor/registros';
 import { Rutas } from '../src/rutas';
 import { SitioSchema, type Sitio } from '../src/tipos';
@@ -73,6 +73,77 @@ describe('interpretarMuestraWindows', () => {
   it('sin adaptadores con contadores la red queda en null', () => {
     expect(interpretarMuestraWindows('{"p":[],"n":[{"Name":"x"}]}').red).toBeNull();
   });
+
+  it('lee los contadores de disco de las unidades con letra, ordenadas (D2b)', () => {
+    const fila = (Name: string, extra: Record<string, unknown> = {}) => ({
+      Name,
+      DiskReadBytesPerSec: 100,
+      DiskWriteBytesPerSec: 200,
+      PercentIdleTime: 300,
+      Timestamp_PerfTime: 400,
+      Frequency_PerfTime: 10_000_000,
+      ...extra,
+    });
+    const json = JSON.stringify({
+      p: [],
+      n: [],
+      d: [
+        fila('d:'),
+        fila('C:'),
+        fila('_Total'),
+        fila('HarddiskVolume4'),
+        fila('E:', { Frequency_PerfTime: 0 }),
+        fila('F:', { PercentIdleTime: null }),
+      ],
+    });
+    expect(interpretarMuestraWindows(json).discos).toEqual([
+      { unidad: 'C:', leidos: 100, escritos: 200, inactivo: 300, tiempo: 400, frecuencia: 1e7 },
+      { unidad: 'D:', leidos: 100, escritos: 200, inactivo: 300, tiempo: 400, frecuencia: 1e7 },
+    ]);
+    // Un solo objeto (ConvertTo-Json lo desenvuelve) y la lista vacía.
+    expect(interpretarMuestraWindows(JSON.stringify({ d: fila('C:') })).discos).toHaveLength(1);
+    expect(interpretarMuestraWindows('{"p":[],"n":[],"d":[]}').discos).toEqual([]);
+    // Sin la clave, no se sabe: la muestra no lleva discos.
+    expect(interpretarMuestraWindows('{"p":[],"n":[]}')).not.toHaveProperty('discos');
+  });
+});
+
+describe('actividadDiscos (D2b)', () => {
+  const c = (o: Partial<ContadorDisco> = {}): ContadorDisco => ({
+    unidad: 'C:',
+    leidos: 0,
+    escritos: 0,
+    inactivo: 0,
+    tiempo: 0,
+    frecuencia: 1e7,
+    ...o,
+  });
+
+  it('tiempo activo y velocidades con el reloj del contador', () => {
+    // 2 s de reloj; 1,5 s inactivo → 25 % activo; 4 MB leídos y 1 MB escritos.
+    const r = actividadDiscos(
+      [c()],
+      [c({ tiempo: 2e7, inactivo: 1.5e7, leidos: 4_000_000, escritos: 1_000_000 })],
+    );
+    expect(r).toEqual([
+      { unidad: 'C:', actividad: 25, lecturaBps: 2_000_000, escrituraBps: 500_000 },
+    ]);
+  });
+
+  it('primera lectura, unidad nueva, reloj parado o contador que baja: 0, nunca negativo', () => {
+    expect(actividadDiscos(null, [c({ tiempo: 5 })])[0]).toMatchObject({ actividad: 0 });
+    expect(actividadDiscos([c({ unidad: 'D:' })], [c({ tiempo: 1e7 })])[0]!.actividad).toBe(0);
+    expect(actividadDiscos([c({ tiempo: 9 })], [c({ tiempo: 9 })])[0]!.lecturaBps).toBe(0);
+    const baja = actividadDiscos(
+      [c({ leidos: 900, escritos: 900, inactivo: 9e9 })],
+      [c({ tiempo: 1e7, leidos: 1, escritos: 1, inactivo: 0 })],
+    )[0]!;
+    expect(baja.lecturaBps).toBe(0);
+    expect(baja.escrituraBps).toBe(0);
+    expect(baja.actividad).toBe(100);
+    // Más inactivo que reloj (redondeos del contador): se acota a 0 %.
+    expect(actividadDiscos([c()], [c({ tiempo: 1e7, inactivo: 2e7 })])[0]!.actividad).toBe(0);
+  });
 });
 
 describe('muestraSistemaWindows', () => {
@@ -97,6 +168,9 @@ describe('muestraSistemaWindows', () => {
     expect(script).toContain('Get-NetAdapterStatistics');
     expect(script).toContain('ConvertTo-Json -Compress');
     expect(script).toContain('Get-NetAdapter -Physical');
+    // El disco va en la misma consulta (D2b): ningún proceso más por muestra.
+    expect(script).toContain('Win32_PerfRawData_PerfDisk_LogicalDisk');
+    expect(script).toContain('d = $d');
   });
 
   it('sin PIDs no consulta procesos (solo la red)', async () => {
@@ -249,6 +323,31 @@ describe('Metricas', () => {
     ahora += 3000;
     respuesta = { procesos: [], red: { rx: 10, tx: 10 } };
     expect((await met.muestrear()).red).toEqual({ rxBps: 0, txBps: 0 });
+  });
+
+  it('discos: null sin contadores; con ellos, actividad entre muestras y de cero tras pausar', async () => {
+    const met = crear();
+    respuesta = { procesos: [], red: null };
+    expect((await met.muestrear()).discos).toBeNull();
+    const disco = (tiempo: number, inactivo: number, leidos: number) => ({
+      unidad: 'C:',
+      leidos,
+      escritos: 0,
+      inactivo,
+      tiempo,
+      frecuencia: 1e7,
+    });
+    respuesta = { procesos: [], red: null, discos: [disco(0, 0, 0)] };
+    expect((await met.muestrear()).discos).toEqual([
+      { unidad: 'C:', actividad: 0, lecturaBps: 0, escrituraBps: 0 },
+    ]);
+    respuesta = { procesos: [], red: null, discos: [disco(3e7, 1.5e7, 3000)] };
+    expect((await met.muestrear()).discos).toEqual([
+      { unidad: 'C:', actividad: 50, lecturaBps: 1000, escrituraBps: 0 },
+    ]);
+    met.pausar();
+    respuesta = { procesos: [], red: null, discos: [disco(9e7, 2e7, 9000)] };
+    expect((await met.muestrear()).discos![0]!.actividad).toBe(0);
   });
 
   it('statfs que falla deja el disco en 0', async () => {

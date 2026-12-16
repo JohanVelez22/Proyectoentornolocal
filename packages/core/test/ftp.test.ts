@@ -229,6 +229,24 @@ describe('ServidorFtp', () => {
     if (e2) expect(e2.message).not.toContain(base);
   });
 
+  it('reanudar una subida (REST + STOR) conserva lo que ya había llegado', async () => {
+    // Antes se abría con `w+`, que vacía el archivo: los primeros bytes quedaban como ceros.
+    writeFileSync(path.join(sitio, 'copia.bin'), 'AAAAA');
+    const fs = new SistemaArchivosEncerrado({}, { root: sitio, soloLectura: () => false });
+    const { stream } = await fs.write('copia.bin', { start: 5 });
+    await new Promise<void>((resolve, reject) => {
+      stream.once('error', reject);
+      stream.end('BBB', () => resolve());
+    });
+    await new Promise((r) => setTimeout(r, 50));
+    expect(readFileSync(path.join(sitio, 'copia.bin'), 'utf8')).toBe('AAAAABBB');
+    // Sin reanudar, la subida sigue reemplazando el archivo entero.
+    const otra = await fs.write('copia.bin');
+    await new Promise<void>((resolve) => otra.stream.end('Z', () => resolve()));
+    await new Promise((r) => setTimeout(r, 50));
+    expect(readFileSync(path.join(sitio, 'copia.bin'), 'utf8')).toBe('Z');
+  });
+
   it('PORT y EPRT (modo activo) se rechazan', async () => {
     const c = await conClave();
     await expect(c.send('PORT 127,0,0,1,200,10')).rejects.toThrow(/502/);
@@ -390,6 +408,67 @@ describe('ServidorFtp', () => {
     } finally {
       await otro.detener();
     }
+  });
+
+  it('con "red local" sigue escuchando en 127.0.0.1 (el cliente de este equipo entra por ahí) y además en la IP elegida', async (ctx) => {
+    // Otra IP de bucle hace de «IP de la red» (las pruebas nunca abren una IP real). macOS no
+    // tiene 127.0.0.2 sin configurarla: ahí no hay con qué comprobarlo.
+    const libre = await new Promise<boolean>((r) => {
+      const s = net.createServer();
+      s.once('error', () => r(false));
+      s.listen(0, '127.0.0.2', () => s.close(() => r(true)));
+    });
+    if (!libre) ctx.skip();
+    await servidor.detener();
+    const otro = new ServidorFtp({
+      leerConfig: async () => {
+        const c = await almacen.leer();
+        c.ftp.redLocal = true;
+        return c;
+      },
+      modificarConfig: async () => undefined,
+      credenciales,
+      ipLocal: () => '127.0.0.2',
+    });
+    await otro.iniciar();
+    try {
+      const clave = (await otro.credencialesFtp('demo'))!.clave;
+      for (const host of ['127.0.0.1', '127.0.0.2']) {
+        const c = nuevoCliente();
+        await c.access({ host, port: puerto, user: 'demo', password: clave });
+        // PASV anuncia la IP por la que se entró: el listado (canal de datos) funciona en las dos.
+        expect((await c.list()).map((f) => f.name)).toContain('index.html');
+      }
+      expect(otro.direccion()).toBe('127.0.0.2');
+      expect(otro.direcciones()).toEqual(['127.0.0.1', '127.0.0.2']);
+    } finally {
+      await otro.detener();
+    }
+    expect(otro.direcciones()).toEqual([]);
+  });
+
+  it('dos iniciar() a la vez abren un solo servidor y quedan encendidos, sin error', async () => {
+    await servidor.detener();
+    await Promise.all([servidor.iniciar(), servidor.iniciar()]);
+    const e = await servidor.estado();
+    expect(e.estado).toBe('encendido');
+    expect(e.mensaje).toBeUndefined();
+    expect(servidor.direcciones()).toEqual(['127.0.0.1']);
+    // Funciona de verdad: se puede entrar.
+    const c = await conClave();
+    expect((await c.list()).map((f) => f.name)).toContain('index.html');
+  });
+
+  it('detener() durante iniciar() deja el servidor apagado y el puerto libre', async () => {
+    await servidor.detener();
+    const encendido = servidor.iniciar();
+    await servidor.detener();
+    await encendido;
+    expect((await servidor.estado()).estado).toBe('apagado');
+    expect(servidor.direcciones()).toEqual([]);
+    const libre = await escuchaEn(puerto);
+    expect(libre).not.toBeNull();
+    await new Promise((r) => libre!.close(r));
   });
 
   it('un puerto ocupado da un error claro y queda en error', async () => {

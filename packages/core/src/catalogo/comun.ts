@@ -7,6 +7,9 @@
 /** Descargas de binarios (cada salto de una redirección también se revisa contra esta lista). */
 export const HOSTS_PERMITIDOS: readonly string[] = [
   'nginx.org',
+  // Apache para Windows (G5b): Apache Lounge publica el zip y, al lado, sus sumas SHA-256 en
+  // `<zip>.txt`; la huella va fijada en catalogo.json (no hay índice en vivo).
+  'www.apachelounge.com',
   'github.com',
   // Destinos de las redirecciones de las descargas de GitHub Releases.
   'release-assets.githubusercontent.com',
@@ -36,8 +39,20 @@ export const HOSTS_PERMITIDOS: readonly string[] = [
   // Maven (zip y .sha512 en el archivo de Apache) y Gradle (services.gradle.org redirige a GitHub Releases).
   'archive.apache.org',
   'services.gradle.org',
+  // ngrok: el zip versionado que enlaza su archivo oficial de descargas (SHA-256 publicado allí).
+  'bin.equinox.io',
   // Xdebug: DLL oficiales por rama y variante (catálogo de extensiones de PHP).
   'xdebug.org',
+  // LibreOffice (motor opcional del conversor, G1d): el MSI y su .sha256 salen de los servidores
+  // de The Document Foundation, que redirigen a un espejo (ver `urlEspejoPermitida`).
+  'downloadarchive.documentfoundation.org',
+  'download.documentfoundation.org',
+  // Imagen a texto, texto a voz y voz a texto (G2d). Son hosts COMPARTIDOS por muchos dueños: solo
+  // valen las rutas de `RUTAS_ACOTADAS` (datos de idioma de Tesseract en npm; modelos de
+  // whisper.cpp en Hugging Face, que redirige a su CDN: ver `urlEspejoPermitida`). El programa de
+  // voz y sus voces (sherpa-onnx) salen de GitHub Releases, ya permitido arriba.
+  'registry.npmjs.org',
+  'huggingface.co',
 ];
 
 /**
@@ -71,6 +86,8 @@ export const HOSTS_INDICE: readonly string[] = [
   // Zig: index.json; Dart: listado JSON del bucket y sumas (solo las rutas de `RUTAS_ACOTADAS`).
   'ziglang.org',
   'storage.googleapis.com',
+  // ngrok: archivo oficial de descargas con el SHA-256 de cada versión (lo cita su FAQ).
+  'dl.equinox.io',
 ];
 
 /**
@@ -83,6 +100,25 @@ export const RUTAS_ACOTADAS: Readonly<Record<string, readonly string[]>> = {
     '/dart-archive/channels/stable/release/',
     '/storage/v1/b/dart-archive/o',
   ],
+  // ngrok: solo su archivo de descargas y sus zips (el host es de Equinox, que sirve a otras apps).
+  'dl.equinox.io': ['/ngrok/ngrok-v3/stable/archive'],
+  'bin.equinox.io': ['/a/'],
+  // Datos de idioma de Tesseract (paquetes `@tesseract.js-data/*`, SHA-512 del registro fijado).
+  'registry.npmjs.org': ['/@tesseract.js-data/'],
+  // Solo el repositorio de modelos de whisper.cpp, por revisión (`resolve/<commit>/…`) y no por rama.
+  'huggingface.co': ['/ggerganov/whisper.cpp/resolve/'],
+};
+
+/**
+ * Hosts compartidos en los que, además, el NOMBRE del archivo (último tramo de la ruta) debe tener
+ * una forma exacta: en `bin.equinox.io` solo el zip de ngrok para Windows x64.
+ */
+export const NOMBRES_ACOTADOS: Readonly<Record<string, RegExp>> = {
+  'bin.equinox.io': /^ngrok-v3-\d{1,3}\.\d{1,3}\.\d{1,3}-windows-amd64\.zip$/,
+  // Datos de idioma de Tesseract: `<idioma>-<versión>.tgz`.
+  'registry.npmjs.org': /^[a-z]{3}-\d{1,3}\.\d{1,3}\.\d{1,3}\.tgz$/,
+  // Modelos ggml de whisper.cpp.
+  'huggingface.co': /^ggml-(?:tiny|base|small|medium-q5_0|large-v3-turbo(?:-q5_0)?)\.bin$/,
 };
 
 /** Con `/` final, prefijo; sin él, la ruta exacta o una subruta (`/o` y `/o/…`, nunca `/otro`). */
@@ -90,6 +126,13 @@ function rutaDentro(ruta: string, prefijo: string): boolean {
   return prefijo.endsWith('/')
     ? ruta.startsWith(prefijo)
     : ruta === prefijo || ruta.startsWith(`${prefijo}/`);
+}
+
+function nombreAcotadoValido(u: URL): boolean {
+  const patron = Object.hasOwn(NOMBRES_ACOTADOS, u.hostname)
+    ? NOMBRES_ACOTADOS[u.hostname]
+    : undefined;
+  return patron === undefined || patron.test(u.pathname.slice(u.pathname.lastIndexOf('/') + 1));
 }
 
 function urlEn(texto: string, hosts: readonly string[]): boolean {
@@ -106,7 +149,8 @@ function urlEn(texto: string, hosts: readonly string[]): boolean {
       u.username === '' &&
       u.password === '' &&
       u.port === '' &&
-      (prefijos === undefined || prefijos.some((p) => rutaDentro(u.pathname, p)))
+      (prefijos === undefined || prefijos.some((p) => rutaDentro(u.pathname, p))) &&
+      nombreAcotadoValido(u)
     );
   } catch {
     return false;
@@ -116,6 +160,31 @@ function urlEn(texto: string, hosts: readonly string[]): boolean {
 /** URL https de un host de descarga permitido. */
 export function urlOficial(texto: string): boolean {
   return urlEn(texto, HOSTS_PERMITIDOS);
+}
+
+/**
+ * Salto de una redirección hacia un ESPEJO. Solo lo usan las descargas con `espejos: true`, que
+ * traen una huella SHA-256 fijada en el código (el espejo no puede cambiar lo que se instala:
+ * si el contenido no coincide, no se instala). Aun así se exige https, un nombre de host (ni IP,
+ * ni `localhost`, ni nombres internos), sin usuario ni contraseña y sin puerto.
+ */
+export function urlEspejoPermitida(texto: string): boolean {
+  try {
+    const u = new URL(texto);
+    const h = u.hostname.toLowerCase();
+    return (
+      u.protocol === 'https:' &&
+      u.username === '' &&
+      u.password === '' &&
+      u.port === '' &&
+      /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(h) &&
+      !/^\d+(\.\d+)*$/.test(h) &&
+      !/\.(local|localhost|internal|lan|home|corp|test|invalid)$/.test(h) &&
+      h !== 'localhost'
+    );
+  } catch {
+    return false;
+  }
 }
 
 /** URL https de un host de índice permitido. */

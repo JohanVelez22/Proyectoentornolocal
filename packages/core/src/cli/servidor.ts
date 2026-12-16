@@ -30,6 +30,12 @@ export const VALOR_CABECERA_CLI = '1';
 
 /** Cuerpo de `POST /orden` como mucho (las órdenes son cortas). */
 export const LIMITE_CUERPO_CLI = 64 * 1024;
+/** Cuerpo de `POST /mcp` como mucho (un mensaje JSON-RPC; las respuestas del MCP no se limitan aquí). */
+export const LIMITE_CUERPO_MCP = 1024 * 1024;
+/** Mensajes del puente `wolf mcp` atendidos a la vez como mucho. */
+const MAX_MCP = 8;
+/** Una llamada de herramienta puede esperar la confirmación de la ventana (45 s): margen amplio. */
+const PLAZO_MCP_MS = 120_000;
 /** Órdenes que cambian algo esperando su turno como mucho. */
 const MAX_EN_COLA = 8;
 /** Registros seguidos a la vez como mucho. */
@@ -84,6 +90,14 @@ export interface DepsServidorCli {
   plazos?: Partial<Record<OrdenCli, number>>;
   /** Para pruebas: duración máxima de un seguimiento de registros. */
   duracionSeguimientoMs?: number;
+  /**
+   * Puente de `wolf mcp`: recibe un mensaje JSON-RPC y lo entrega al servidor MCP local, que
+   * responde con su estado y cuerpo. El token del MCP lo pone quien implementa esto (el núcleo):
+   * el cliente de la CLI nunca lo ve. `null` si el MCP está apagado.
+   */
+  puenteMcp?: (cuerpo: string) => Promise<{ estado: number; cuerpo: string } | null>;
+  /** Para pruebas: plazo de una llamada del puente. */
+  plazoMcpMs?: number;
 }
 
 const respuestaError = (codigo: string, datos?: Record<string, string | number>): RespuestaCli => ({
@@ -163,6 +177,7 @@ export class ServidorCli {
   private enCola = 0;
   private lecturas = 0;
   private reservados = 0;
+  private mcpEnCurso = 0;
   private abiertas: number[] = [];
 
   constructor(private readonly d: DepsServidorCli) {}
@@ -318,11 +333,12 @@ export class ServidorCli {
       const ruta = url.pathname;
       const esOrden = ruta === '/orden';
       const esRegistros = ruta === '/registros';
-      if (!esOrden && !esRegistros) {
+      const esMcp = ruta === '/mcp';
+      if (!esOrden && !esRegistros && !esMcp) {
         responder(res, 404, respuestaError('cli.orden_desconocida'));
         return;
       }
-      const metodo = esOrden ? 'POST' : 'GET';
+      const metodo = esOrden || esMcp ? 'POST' : 'GET';
       if (req.method !== metodo) {
         responder(res, 405, respuestaError('cli.formato_no_admitido'), { Allow: metodo });
         return;
@@ -342,10 +358,82 @@ export class ServidorCli {
         await this.atenderRegistros(req, res, url);
         return;
       }
+      if (esMcp) {
+        await this.atenderMcp(req, res);
+        return;
+      }
       await this.atenderOrden(req, res);
     } catch (e) {
       console.error('Error al atender una orden de la CLI:', e instanceof Error ? e.message : e);
       responder(res, 500, respuestaError('cli.interno'));
+    }
+  }
+
+  /** `POST /mcp`: un mensaje JSON-RPC de `wolf mcp` hacia el MCP local (con el token puesto aquí). */
+  private async atenderMcp(req: http.IncomingMessage, res: http.ServerResponse): Promise<void> {
+    const tipo = (req.headers['content-type'] ?? '').split(';')[0]!.trim().toLowerCase();
+    if (tipo !== 'application/json') {
+      req.resume();
+      responder(res, 415, respuestaError('cli.formato_no_admitido'), { Connection: 'close' });
+      return;
+    }
+    let cuerpo: string;
+    try {
+      cuerpo = await leerCuerpo(req, LIMITE_CUERPO_MCP);
+    } catch (e) {
+      if (e instanceof ErrorCuerpo) {
+        responder(res, 413, respuestaError(e.codigo, { maximo: LIMITE_CUERPO_MCP }), {
+          Connection: 'close',
+        });
+      } else responder(res, 400, respuestaError('cli.argumentos_invalidos'));
+      return;
+    }
+    const puente = this.d.puenteMcp;
+    if (!puente) {
+      responder(res, 503, respuestaError('cli.mcp_apagado'));
+      return;
+    }
+    if (this.mcpEnCurso >= MAX_MCP) {
+      responder(res, 429, respuestaError('cli.ocupado'));
+      return;
+    }
+    this.mcpEnCurso++;
+    let temporizador: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const llamada = puente(cuerpo);
+      llamada.catch(() => undefined);
+      const r = await Promise.race([
+        llamada,
+        new Promise<'plazo'>((resolve) => {
+          temporizador = setTimeout(() => resolve('plazo'), this.d.plazoMcpMs ?? PLAZO_MCP_MS);
+        }),
+      ]);
+      if (r === 'plazo') {
+        responder(res, 504, respuestaError('cli.plazo'));
+        return;
+      }
+      if (r === null) {
+        responder(res, 503, respuestaError('cli.mcp_apagado'));
+        return;
+      }
+      if (!Number.isInteger(r.estado) || r.estado < 200 || r.estado > 599) {
+        responder(res, 502, respuestaError('cli.interno'));
+        return;
+      }
+      // El cuerpo es del MCP local (JSON-RPC): se entrega tal cual, sin tocar.
+      res.writeHead(r.estado, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Content-Length': Buffer.byteLength(r.cuerpo),
+        'Cache-Control': 'no-store',
+        'X-Content-Type-Options': 'nosniff',
+      });
+      res.end(r.cuerpo);
+    } catch {
+      // Nunca el mensaje del fallo: podría traer el token del MCP.
+      responder(res, 502, respuestaError('cli.interno'));
+    } finally {
+      clearTimeout(temporizador);
+      this.mcpEnCurso--;
     }
   }
 

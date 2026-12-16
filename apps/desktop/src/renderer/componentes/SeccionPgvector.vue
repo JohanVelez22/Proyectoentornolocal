@@ -1,11 +1,17 @@
 <script setup lang="ts">
 import { Build, Construct, Sparkles } from '@vicons/ionicons5';
 import { NButton, NIcon, NSkeleton, NSpin, NTag, useDialog, useNotification } from 'naive-ui';
-import { computed, onMounted } from 'vue';
+import { ACUERDOS_WINGET_BUILDTOOLS } from '@pel/core';
+import { computed, h, onMounted, ref, watch } from 'vue';
+import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
 import { LIMITE_LINEAS, useBd } from '../stores/bd';
+import { claveMotivo } from '../utilidades/vectorBases';
+import AvisoAcuerdosWinget from './AvisoAcuerdosWinget.vue';
+import DialogoVectorBases from './DialogoVectorBases.vue';
 import PanelProgreso from './PanelProgreso.vue';
+import DetallesAmpliables from './DetallesAmpliables.vue';
 
 /** Estado de pgvector y su instalación (Build Tools + compilación), con su registro en vivo. */
 const t = textos.bd.pgvector;
@@ -19,14 +25,84 @@ const tarea = computed(() => bd.tareaPgvector);
 /** Compilar detiene PostgreSQL un momento: no se ofrece durante una restauración. */
 const bloqueado = computed(() => tarea.value !== null || bd.enCurso);
 
+/** Instancia de PostgreSQL elegida en Bases de datos (o la predeterminada). */
+const objetivo = computed(() => bd.objetivo('postgresql'));
+const variasAbierto = ref(false);
+/** ¿template1 lleva pgvector? null mientras no se sabe (p. ej. PostgreSQL apagado). */
+const plantilla = ref<boolean | null>(null);
+
+/** Cada lectura lleva su número: una respuesta vieja (otra instancia, otro momento) se descarta. */
+let lecturaPlantilla = 0;
+async function leerPlantilla(): Promise<void> {
+  const mia = ++lecturaPlantilla;
+  let valor: boolean | null;
+  try {
+    valor = await api().pgvector.plantillaEstado(objetivo.value);
+  } catch {
+    valor = null; // sin PostgreSQL encendido no se sabe
+  }
+  if (mia === lecturaPlantilla) plantilla.value = valor;
+}
+
 onMounted(() => {
   void ejecutar('estado', () => bd.cargarPgvector(), { tituloError: t.errorEstado });
 });
+watch(
+  () => [estado.value?.instalado, objetivo.value],
+  () => {
+    if (estado.value?.instalado) void leerPlantilla();
+  },
+  { immediate: true },
+);
+
+/** «Activar también en las bases nuevas» (o quitarlo): explicación y confirmación; nunca por defecto. */
+function pedirPlantilla(activar: boolean): void {
+  if (bloqueado.value || ocupado('plantilla')) return;
+  const p = t.plantilla;
+  dialog.warning({
+    title: activar ? p.confirmarActivarTitulo : p.confirmarQuitarTitulo,
+    content: activar ? p.confirmarActivarTexto : p.confirmarQuitarTexto,
+    positiveText: activar ? p.activar : p.quitar,
+    negativeText: textos.acciones.cancelar,
+    onPositiveClick: () => {
+      void cambiarPlantilla(activar);
+    },
+  });
+}
+
+async function cambiarPlantilla(activar: boolean): Promise<void> {
+  const r = await ejecutar(
+    'plantilla',
+    () => api().pgvector.plantilla(objetivo.value, { activar, confirmado: true }),
+    { tituloError: t.plantilla.titulo },
+  );
+  if (!r) return;
+  if (r.estado === 'error') {
+    notification.error({
+      title: t.plantilla.titulo,
+      content: t.motivos[claveMotivo(r.motivo)],
+      duration: 8000,
+    });
+  } else if (r.estado === 'ya-estaba') {
+    notification.info({ title: t.plantilla.yaEstaba, duration: 4000 });
+  } else {
+    notification.success({
+      title: activar ? t.plantilla.activadaOk : t.plantilla.quitadaOk,
+      duration: 4000,
+    });
+  }
+  await leerPlantilla();
+}
 
 function pedirHerramientas(luego?: () => void): void {
   dialog.warning({
     title: t.dialogoHerramientasTitulo,
-    content: t.dialogoHerramientas,
+    // El aviso de los acuerdos de licencia que acepta winget y el comando exacto.
+    content: () =>
+      h('div', { class: 'dialogo-herramientas' }, [
+        h('p', t.dialogoHerramientas),
+        h(AvisoAcuerdosWinget, { acuerdos: ACUERDOS_WINGET_BUILDTOOLS }),
+      ]),
     positiveText: t.instalarHerramientas,
     negativeText: textos.acciones.cancelar,
     onPositiveClick: () => {
@@ -129,7 +205,7 @@ function instalar(): void {
         <NButton
           v-else
           size="small"
-          secondary
+          ghost
           :disabled="bloqueado"
           :loading="tarea === 'compilar'"
           @click="instalar"
@@ -141,8 +217,9 @@ function instalar(): void {
         </NButton>
         <NButton
           v-if="!estado.buildTools"
+          type="success"
           size="small"
-          secondary
+          ghost
           :disabled="bloqueado"
           :loading="tarea === 'buildtools'"
           @click="pedirHerramientas()"
@@ -154,6 +231,63 @@ function instalar(): void {
         </NButton>
       </div>
       <p v-if="estado.instalado" class="tenue">{{ t.activarAyuda }}</p>
+      <!-- Q8: activar en varias bases y la plantilla son para usuarios avanzados: van plegados. -->
+      <DetallesAmpliables
+        v-if="estado.instalado"
+        :titulo="textos.q10.plegable.avanzadas"
+        :resumen="`${t.variasBoton} · ${t.plantilla.titulo}`"
+        testid="pgvector-avanzadas"
+      >
+        <div class="multibase">
+          <p class="tenue ayuda-vector" data-testid="ayuda-vector">{{ t.ayuda }}</p>
+          <div class="botones">
+            <NButton size="small" ghost :disabled="bloqueado" @click="variasAbierto = true">
+              {{ t.variasBoton }}
+            </NButton>
+          </div>
+          <div class="plantilla">
+            <strong>{{ t.plantilla.titulo }}</strong>
+            <small class="tenue">{{ t.plantilla.explicacion }}</small>
+            <small class="estado-plantilla">
+              {{
+                plantilla === null
+                  ? t.plantilla.noSePudo
+                  : plantilla
+                    ? t.plantilla.estadoSi
+                    : t.plantilla.estadoNo
+              }}
+            </small>
+            <div class="botones">
+              <NButton
+                v-if="!plantilla"
+                size="small"
+                ghost
+                :disabled="bloqueado || ocupado('plantilla')"
+                :loading="ocupado('plantilla')"
+                @click="pedirPlantilla(true)"
+              >
+                {{ t.plantilla.activar }}
+              </NButton>
+              <NButton
+                v-else
+                type="error"
+                size="small"
+                ghost
+                :disabled="bloqueado || ocupado('plantilla')"
+                :loading="ocupado('plantilla')"
+                @click="pedirPlantilla(false)"
+              >
+                {{ t.plantilla.quitar }}
+              </NButton>
+            </div>
+          </div>
+          <DialogoVectorBases
+            v-model:show="variasAbierto"
+            :objetivo="objetivo"
+            @cambio="leerPlantilla"
+          />
+        </div>
+      </DetallesAmpliables>
     </template>
 
     <div v-if="tarea || bd.lineasPgvector.length" class="progreso">
@@ -213,7 +347,7 @@ function instalar(): void {
   margin: 0;
 }
 .datos dt {
-  font-size: 11px;
+  font-size: var(--wc-texto-xs);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   opacity: 0.72;
@@ -230,6 +364,31 @@ function instalar(): void {
   margin: 0;
   font-size: 12px;
   opacity: 0.72;
+}
+.multibase {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(128, 128, 128, 0.18);
+}
+.ayuda-vector {
+  max-width: 70ch;
+  line-height: 1.5;
+}
+.plantilla {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.plantilla small {
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.estado-plantilla {
+  font-weight: 600;
 }
 .progreso {
   display: flex;

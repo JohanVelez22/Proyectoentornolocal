@@ -1,3 +1,4 @@
+import { FONDOS_D2 } from './soporte/fondos';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { createPinia, setActivePinia } from 'pinia';
@@ -5,7 +6,12 @@ import { describe, expect, it } from 'vitest';
 import { diccionarios } from '../src/renderer/i18n';
 import { useVersiones, type FilaVersion } from '../src/renderer/stores/versiones';
 import { abrirPlegados } from '../src/renderer/utilidades/foco';
-import { partirRama, quedaALaVista } from '../src/renderer/utilidades/versionesCompactas';
+import {
+  finSoporteProximo,
+  partirRama,
+  quedaALaVista,
+  separarInstaladas,
+} from '../src/renderer/utilidades/versionesCompactas';
 
 const fuente = (...p: string[]): string =>
   readFileSync(path.join(__dirname, '..', 'src', 'renderer', ...p), 'utf8');
@@ -22,11 +28,9 @@ describe('Versiones en cuadrícula (D41, compacta en D38a)', () => {
     expect(grupo).toContain('class="cuadricula" role="list"');
   });
 
-  it('los grupos de versión mayor se reparten el ancho en una cuadrícula de minmax(280px, 1fr) (D38b)', () => {
+  it('las ramas van en lista, una debajo de otra, a todo el ancho (G1d)', () => {
     const v = fuente('componentes', 'VersionesServicio.vue');
-    expect(v).toMatch(
-      /\.grupos\s*\{[^}]*grid-template-columns:\s*repeat\(auto-fill,\s*minmax\(280px,\s*1fr\)\)/,
-    );
+    expect(v).toMatch(/\.grupos\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
     expect(v).toContain('class="grupos"');
     // El grupo ya no se estira a todo el ancho ni se apila con margen.
     expect(grupo).not.toContain('.rama + .rama');
@@ -45,11 +49,13 @@ describe('Versiones en cuadrícula (D41, compacta en D38a)', () => {
     expect(css).toContain('var(--acento-rgb)');
   });
 
-  it('el filtro de serie y "mostrar todas" siguen en la barra', () => {
+  it('el filtro de serie y "mostrar versiones antiguas" (persistente, G5a) siguen en la barra', () => {
     const v = fuente('componentes', 'VersionesServicio.vue');
     expect(v).toContain(':options="opcionesRama"');
-    expect(v).toContain('@update:checked="cambiarTodas"');
-    expect(v).toContain('mostrarTodas');
+    expect(v).toContain('@update:value="cambiarTodas"');
+    expect(v).toContain('versionesAntiguas.mostrar');
+    expect(v).toContain('preferencias.cambiarVersionesAntiguas');
+    expect(v).toContain('versiones-antiguas-aviso');
   });
 
   it('los textos de la cuadrícula existen en los 4 idiomas', () => {
@@ -131,7 +137,7 @@ describe('Versiones compactas (D38a)', () => {
 
   it('la versión y la firma van en una línea con Instalar pequeño a la derecha', () => {
     expect(tarjeta).toMatch(
-      /<div class="linea">[\s\S]*class="numero"[\s\S]*class="firma[\s\S]*class="espacio"[\s\S]*<NButton[\s\S]*size="tiny"[\s\S]*t\.instalar/,
+      /<div class="linea">[\s\S]*class="numero"[\s\S]*class="firma[\s\S]*class="espacio"[\s\S]*<NButton[\s\S]*size="small"[\s\S]*t\.instalar/,
     );
     expect(tarjeta).toMatch(/\.espacio\s*\{[^}]*flex:\s*1/);
     expect(tarjeta).toContain('data-foco');
@@ -165,7 +171,7 @@ describe('Versiones compactas: contraste AA en los dos temas', () => {
   it.each(NOMBRES)('%s llega a 4.5:1 sobre los fondos claros', (n) => {
     const c = token(':root {\n  --texto-ok', n);
     expect(c, n).not.toBe('');
-    for (const fondo of ['#f5f6f8', '#ffffff', '#fbfbfc']) {
+    for (const fondo of ['#f5f6f8', '#ffffff', '#fbfbfc', ...FONDOS_D2.claro]) {
       expect(contraste(c, fondo), `${n} sobre ${fondo}`).toBeGreaterThanOrEqual(4.5);
     }
   });
@@ -173,7 +179,7 @@ describe('Versiones compactas: contraste AA en los dos temas', () => {
   it.each(NOMBRES)('%s llega a 4.5:1 sobre los fondos oscuros', (n) => {
     const c = token(":root[data-tema='oscuro'] {\n  --texto-ok", n);
     expect(c, n).not.toBe('');
-    for (const fondo of ['#121317', '#1a1b21', '#2a2c34']) {
+    for (const fondo of ['#121317', '#1a1b21', '#2a2c34', ...FONDOS_D2.oscuro]) {
       expect(contraste(c, fondo), `${n} sobre ${fondo}`).toBeGreaterThanOrEqual(4.5);
     }
   });
@@ -181,5 +187,75 @@ describe('Versiones compactas: contraste AA en los dos temas', () => {
   it('las marcas de la tarjeta usan esos colores', () => {
     const css2 = tarjeta.slice(tarjeta.indexOf('<style'));
     for (const n of NOMBRES) expect(css2).toContain(`var(${n})`);
+  });
+});
+
+describe('Versiones: lista por rama con lo instalado destacado (G1d)', () => {
+  it('lo instalado va arriba y lo disponible abajo, cada uno en su bloque', () => {
+    const r = separarInstaladas([
+      fila('8.4.12'),
+      fila('8.4.11', { instalada: true }),
+      fila('8.4.10', { instalada: true, encendida: true }),
+    ]);
+    expect(r.instaladas.map((f) => f.version)).toEqual(['8.4.11', '8.4.10']);
+    expect(r.disponibles.map((f) => f.version)).toEqual(['8.4.12']);
+    expect(grupo.indexOf('class="instaladas"')).toBeGreaterThan(0);
+    expect(grupo.indexOf('class="instaladas"')).toBeLessThan(grupo.indexOf('class="cuadricula"'));
+    expect(grupo).toMatch(/\.instaladas\s*\{[^}]*flex-direction:\s*column/);
+  });
+
+  it('lo instalado se destaca con el color de acento y muestra su estado', () => {
+    expect(tarjeta).toMatch(/\.tarjeta\.instalada\s*\{[^}]*var\(--acento-rgb\)/);
+    expect(tarjeta).toContain('t.marcas.instalada');
+    expect(tarjeta).toContain('t.marcas.encendida');
+    expect(tarjeta).toContain('f.predeterminada');
+  });
+
+  it('todos los botones de texto son pequeños y secundarios; «Actualizar» no es amarillo', () => {
+    const botones = [...tarjeta.matchAll(/<NButton\b[^>]*>/g)].map((m) => m[0]);
+    expect(botones.length).toBeGreaterThanOrEqual(5);
+    for (const b of botones) {
+      expect(b, b).toContain('size="small"');
+      // La estrella es el único botón redondo (de icono); los demás, de texto, son secundarios.
+      if (!b.includes('circle')) {
+        expect(b, b).toContain('ghost');
+        expect(b, b).not.toContain('quaternary');
+      }
+    }
+    const actualizar = botones.find((b) => b.includes("emit('actualizar')")) ?? '';
+    const abierto = tarjeta.slice(
+      tarjeta.lastIndexOf('<NButton', tarjeta.indexOf("emit('actualizar')")),
+      tarjeta.indexOf("emit('actualizar')"),
+    );
+    expect(abierto).toContain('type="primary"');
+    expect(abierto).not.toContain('type="warning"');
+    expect(actualizar === '' || !actualizar.includes('warning')).toBe(true);
+  });
+
+  it('interruptor, estrella y «Desinstalar» van juntos, en ese orden y pegados a la derecha', () => {
+    const iSwitch = tarjeta.indexOf('<NSwitch');
+    const iEstrella = tarjeta.indexOf('<Star v-if');
+    const iDesinstalar = tarjeta.indexOf('class="desinstalar"');
+    expect(iSwitch).toBeGreaterThan(0);
+    expect(iEstrella).toBeGreaterThan(iSwitch);
+    expect(iDesinstalar).toBeGreaterThan(iEstrella);
+    expect(tarjeta).toMatch(/\.acciones\s*\{[^}]*justify-content:\s*flex-end/);
+    expect(tarjeta.indexOf('class="acciones"')).toBeGreaterThan(tarjeta.indexOf('class="espacio"'));
+  });
+});
+
+describe('Fin de soporte cercano (QA 0.2.2, R-03)', () => {
+  const hoy = Date.parse('2026-12-10T12:00:00Z');
+  it('PHP 8.2 el 10-dic-2026: faltan 21 días; lejos, pasado o sin fecha no avisa', () => {
+    expect(finSoporteProximo('2026-12-31', hoy)).toBe(21);
+    expect(finSoporteProximo('2028-12-31', hoy)).toBeNull();
+    expect(finSoporteProximo('2025-12-31', hoy)).toBeNull();
+    expect(finSoporteProximo(null, hoy)).toBeNull();
+  });
+
+  it('la rama lo muestra en ámbar con la nota «no se recomienda para proyectos nuevos»', () => {
+    expect(grupo).toMatch(/type="warning"\s+data-testid="rama-fin-proximo"/);
+    expect(grupo).toContain('textos.qa022.versiones.noRecomendada');
+    expect(diccionarios.es.qa022.versiones.noRecomendada).toContain('proyectos nuevos');
   });
 });

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { Close, Cube, Refresh } from '@vicons/ionicons5';
+import { Cube, Refresh } from '@vicons/ionicons5';
+import ErrorConAyuda from '../componentes/comun/ErrorConAyuda.vue';
 import EstadoVacio from '../componentes/EstadoVacio.vue';
 import {
   NAlert,
@@ -10,26 +11,42 @@ import {
   NRadioGroup,
   NSpace,
   NSpin,
+  NTab,
+  NTabs,
   NTag,
 } from 'naive-ui';
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { AccionContenedor, Contenedor, MotorContenedores } from '../../shared/api';
 import { api } from '../api';
 import FilaContenedor from '../componentes/FilaContenedor.vue';
+import AsistenteContenedores from '../componentes/contenedores/AsistenteContenedores.vue';
+import PanelCompose from '../componentes/contenedores/PanelCompose.vue';
+import PanelMaquinaPodman from '../componentes/contenedores/PanelMaquinaPodman.vue';
+import PanelImagenes from '../componentes/contenedores/PanelImagenes.vue';
+import PanelVolumenes from '../componentes/contenedores/PanelVolumenes.vue';
+import VisorRegistro from '../componentes/contenedores/VisorRegistro.vue';
 import { useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
 import { useContenedores } from '../stores/contenedores';
+import EnlaceManual from '../componentes/EnlaceManual.vue';
 
 const t = textos.contenedores;
 const tv = textos.estadosVacios;
+const tg = textos.p3.contenedores;
 const tienda = useContenedores();
 const { ejecutar, ocupado } = useAccion();
 
-/** Páginas oficiales de instalación (WolfCore Dev no instala ningún motor). */
-const URL_DOCKER = 'https://docs.docker.com/get-started/get-docker/';
-const URL_PODMAN = 'https://podman.io/docs/installation';
-
 const NOMBRES: Record<MotorContenedores, string> = { docker: 'Docker', podman: 'Podman' };
+
+const PESTANAS = ['contenedores', 'imagenes', 'volumenes', 'compose'] as const;
+type Pestana = (typeof PESTANAS)[number];
+const pestana = ref<Pestana>('contenedores');
+const ETIQUETAS: Record<Pestana, string> = {
+  contenedores: t.pestanaContenedores,
+  imagenes: t.pestanaImagenes,
+  volumenes: t.pestanaVolumenes,
+  compose: t.pestanaCompose,
+};
 
 const cargando = ref(true);
 onMounted(() => {
@@ -40,13 +57,25 @@ onMounted(() => {
 onBeforeUnmount(() => void tienda.salir());
 
 const estado = computed(() => tienda.estadoMotor);
-const sinMotor = computed(() => tienda.motores !== null && tienda.instalados.length === 0);
+/**
+ * La guía (P3) hace falta mientras no haya un motor que responda. Una vez abierta sola, sigue a la
+ * vista hasta que la persona la oculte: así se llega al último paso (el contenedor de prueba).
+ */
+const necesitaGuia = computed(() => tienda.motores !== null && !estado.value?.responde);
+const guiaAbierta = ref<boolean | null>(null);
+const guiaEnSesion = ref(false);
+watch(necesitaGuia, (v) => v && (guiaEnSesion.value = true), { immediate: true });
+const mostrarGuia = computed(() => necesitaGuia.value || (guiaAbierta.value ?? guiaEnSesion.value));
 const remoto = computed(() => tienda.motores?.some((m) => m.hostRemotoIgnorado) ?? false);
 
 function refrescar(): void {
   void ejecutar('refrescar', async () => {
     await tienda.detectar();
     await tienda.refrescar();
+    if (pestana.value === 'imagenes') await tienda.cargarImagenes();
+    else if (pestana.value === 'volumenes') await tienda.cargarVolumenes();
+    else if (pestana.value === 'compose') await tienda.cargarCompose();
+    else void tienda.cargarUso();
   });
 }
 
@@ -54,9 +83,10 @@ function abrir(url: string): void {
   void ejecutar('abrir', () => api().sistema.abrirUrl(url));
 }
 
-/* ───────────── Acciones (detener y reiniciar con diálogo) ───────────── */
+/* ───────────── Acciones (detener, reiniciar y borrar con diálogo) ───────────── */
 
-const pedido = ref<{ c: Contenedor; a: 'detener' | 'reiniciar' } | null>(null);
+type AccionConDialogo = 'detener' | 'reiniciar' | 'borrar';
+const pedido = ref<{ c: Contenedor; a: AccionConDialogo } | null>(null);
 
 function pedir(c: Contenedor, a: AccionContenedor): void {
   if (a === 'iniciar') {
@@ -74,17 +104,26 @@ function hacer(c: Contenedor, a: AccionContenedor, confirmacion?: true): Promise
   });
 }
 
-/** Única vía a detener/reiniciar: el botón Confirmar del diálogo pasa `true`. */
+/** Única vía a detener, reiniciar y borrar: el botón Confirmar del diálogo pasa `true`. */
 function confirmar(): void {
   const p = pedido.value;
   if (!p) return;
   pedido.value = null;
+  if (p.a === 'borrar') {
+    void ejecutar(`accion-${p.c.id}`, () => tienda.eliminar(p.c, true), {
+      exito: t.hechoBorrado(nombreDe(p.c)),
+    });
+    return;
+  }
   void hacer(p.c, p.a, true);
 }
 
 const textoPedido = computed(() => {
   const p = pedido.value;
   if (!p) return { titulo: '', cuerpo: '' };
+  if (p.a === 'borrar') {
+    return { titulo: t.confirmarBorrarTitulo, cuerpo: t.confirmarBorrar(nombreDe(p.c)) };
+  }
   return p.a === 'detener'
     ? { titulo: t.confirmarDetenerTitulo, cuerpo: t.confirmarDetener(nombreDe(p.c)) }
     : { titulo: t.confirmarReiniciarTitulo, cuerpo: t.confirmarReiniciar(nombreDe(p.c)) };
@@ -93,33 +132,18 @@ const textoPedido = computed(() => {
 /* ───────────── Registros ───────────── */
 
 function registros(c: Contenedor): void {
-  if (tienda.registro?.id === c.id) {
+  if (tienda.registro?.id === c.id && !tienda.registro.compose) {
     void ejecutar('registro', () => tienda.cerrarRegistro());
     return;
   }
   void ejecutar('registro', () => tienda.abrirRegistro(c));
 }
-
-const caja = ref<HTMLElement | null>(null);
-const pegadoAlFinal = ref(true);
-function alDesplazar(): void {
-  const el = caja.value;
-  if (el) pegadoAlFinal.value = el.scrollHeight - el.scrollTop - el.clientHeight < 24;
-}
-watch(
-  () => tienda.registro?.lineas.length,
-  async () => {
-    if (!pegadoAlFinal.value) return;
-    await nextTick();
-    if (caja.value) caja.value.scrollTop = caja.value.scrollHeight;
-  },
-);
 </script>
 
 <template>
   <div class="contenedores">
-    <div class="cabecera">
-      <p class="descripcion">{{ t.descripcion }}</p>
+    <div class="wc-cabecera-vista">
+      <p class="wc-descripcion-vista">{{ t.descripcion }} <EnlaceManual /></p>
       <NSpace align="center">
         <NRadioGroup
           v-if="tienda.instalados.length > 1"
@@ -134,7 +158,18 @@ watch(
         <NTag v-if="estado?.version" size="small" :bordered="false">
           {{ NOMBRES[estado.motor] }} · {{ t.version(estado.version) }}
         </NTag>
-        <NButton size="small" :loading="ocupado('refrescar')" @click="refrescar">
+        <NButton
+          v-if="!necesitaGuia && tienda.motores !== null"
+          size="small"
+          type="primary"
+          ghost
+          :aria-expanded="mostrarGuia"
+          data-testid="contenedores-guia-alternar"
+          @click="guiaAbierta = !mostrarGuia"
+        >
+          {{ mostrarGuia ? tg.cerrarGuia : tg.abrirGuia }}
+        </NButton>
+        <NButton size="small" ghost :loading="ocupado('refrescar')" @click="refrescar">
           <template #icon
             ><NIcon><Refresh /></NIcon
           ></template>
@@ -149,88 +184,102 @@ watch(
       class="cargando"
     />
 
-    <NAlert v-if="sinMotor" type="info" :title="t.sinMotorTitulo">
-      <p>{{ t.sinMotor }}</p>
-      <NSpace>
-        <NButton size="small" @click="abrir(URL_DOCKER)">{{ t.instalarDocker }}</NButton>
-        <NButton size="small" @click="abrir(URL_PODMAN)">{{ t.instalarPodman }}</NButton>
-      </NSpace>
-    </NAlert>
+    <!--
+      P3: sin motor, o con el motor apagado o sin máquina, la guía paso a paso dice qué falta y qué
+      pulsar. Con todo en marcha no estorba: se abre desde «Guía de instalación».
+    -->
+    <AsistenteContenedores
+      v-if="mostrarGuia"
+      :motores="tienda.motores"
+      :motor="tienda.motor"
+      :comprobando="ocupado('refrescar')"
+      @comprobar="refrescar"
+    />
 
-    <NAlert
-      v-else-if="estado && !estado.responde"
-      type="warning"
-      :title="t.apagadoTitulo(NOMBRES[estado.motor])"
-    >
-      {{ t.apagado(NOMBRES[estado.motor]) }}
-    </NAlert>
+    <!-- La detección falló (no es «no hay motor»): sin esto la pantalla quedaba en blanco. -->
+    <ErrorConAyuda
+      v-else-if="!cargando && tienda.motores === null"
+      :mensaje="t.errorDetectar"
+      :herramienta="textos.nav.contenedores"
+      reintentar
+      :reintentando="ocupado('refrescar')"
+      data-testid="contenedores-error-detectar"
+      @reintentar="refrescar"
+    />
+
+    <!-- Podman en marcha: su máquina, con apagar (ronda usuario). -->
+    <PanelMaquinaPodman
+      v-else-if="estado?.motor === 'podman'"
+      :responde="estado.responde"
+      @cambio="refrescar"
+    />
 
     <NAlert v-if="remoto" type="warning" :show-icon="true" class="nota">{{ t.remoto }}</NAlert>
-    <NAlert v-if="estado?.origen === 'path'" type="info" :show-icon="false" class="nota">
+    <NAlert v-if="estado?.origen === 'path'" type="info" class="nota">
       {{ t.desdePath }}
     </NAlert>
 
     <template v-if="estado?.responde">
-      <EstadoVacio
-        v-if="tienda.lista.length === 0"
-        marco
-        :icono="Cube"
-        :titulo="tv.contenedoresVacio.titulo"
-        :texto="tv.contenedoresVacio.texto"
-      >
-        <NButton size="small" :loading="ocupado('refrescar')" @click="refrescar">
-          {{ tv.contenedoresVacio.accion }}
-        </NButton>
-      </EstadoVacio>
-      <div v-else class="tabla">
-        <table>
-          <thead>
-            <tr>
-              <th>{{ t.columnas.nombre }}</th>
-              <th>{{ t.columnas.imagen }}</th>
-              <th>{{ t.columnas.estado }}</th>
-              <th>{{ t.columnas.puertos }}</th>
-              <th>{{ t.columnas.compose }}</th>
-              <th>{{ t.columnas.acciones }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <FilaContenedor
-              v-for="c in tienda.lista"
-              :key="c.id"
-              :contenedor="c"
-              :ocupado="ocupado(`accion-${c.id}`)"
-              :con-registro="tienda.registro?.id === c.id"
-              @accion="(a) => pedir(c, a)"
-              @registros="registros(c)"
-            />
-          </tbody>
-        </table>
-      </div>
-    </template>
+      <NTabs v-model:value="pestana" type="line" size="small" animated>
+        <NTab v-for="p in PESTANAS" :key="p" :name="p">{{ ETIQUETAS[p] }}</NTab>
+      </NTabs>
 
-    <section v-if="tienda.registro" class="registro">
-      <div class="registro-cabecera">
-        <strong>{{ t.registroTitulo(tienda.registro.nombre) }}</strong>
-        <NButton
-          size="small"
-          quaternary
-          :aria-label="t.cerrar"
-          @click="ejecutar('registro', () => tienda.cerrarRegistro())"
+      <template v-if="pestana === 'contenedores'">
+        <EstadoVacio
+          v-if="tienda.lista.length === 0"
+          marco
+          :icono="Cube"
+          :titulo="tv.contenedoresVacio.titulo"
+          :texto="tv.contenedoresVacio.texto"
         >
-          <template #icon
-            ><NIcon><Close /></NIcon
-          ></template>
-        </NButton>
-      </div>
-      <div ref="caja" class="lineas" @scroll="alDesplazar">
-        <div v-if="tienda.registro.lineas.length === 0 && !tienda.registro.fin" class="tenue">
-          {{ t.registroEsperando }}
+          <NButton size="small" :loading="ocupado('refrescar')" @click="refrescar">
+            {{ tv.contenedoresVacio.accion }}
+          </NButton>
+        </EstadoVacio>
+        <div v-else class="tabla">
+          <table>
+            <thead>
+              <tr>
+                <th>{{ t.columnas.nombre }}</th>
+                <th>{{ t.columnas.imagen }}</th>
+                <th>{{ t.columnas.estado }}</th>
+                <th>{{ t.columnaUso }}</th>
+                <th>{{ t.columnas.puertos }}</th>
+                <th>{{ t.columnas.compose }}</th>
+                <th>{{ t.columnas.acciones }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <FilaContenedor
+                v-for="c in tienda.lista"
+                :key="c.id"
+                :contenedor="c"
+                :uso="tienda.uso[c.id]"
+                :ocupado="ocupado(`accion-${c.id}`)"
+                :con-registro="tienda.registro?.id === c.id && !tienda.registro.compose"
+                @accion="(a) => pedir(c, a)"
+                @borrar="pedido = { c, a: 'borrar' }"
+                @abrir="abrir"
+                @registros="registros(c)"
+              />
+            </tbody>
+          </table>
         </div>
-        <div v-for="(l, i) in tienda.registro.lineas" :key="i" class="linea">{{ l }}</div>
-        <div v-if="tienda.registro.fin" class="tenue">{{ t.registroFin }}</div>
-      </div>
-    </section>
+      </template>
+
+      <PanelImagenes v-else-if="pestana === 'imagenes'" />
+      <PanelVolumenes v-else-if="pestana === 'volumenes'" />
+      <PanelCompose v-else />
+
+      <VisorRegistro
+        v-if="tienda.registro"
+        :registro="tienda.registro"
+        @cerrar="ejecutar('registro', () => tienda.cerrarRegistro())"
+        @pausar="tienda.pausarRegistro()"
+        @reanudar="tienda.reanudarRegistro()"
+        @vaciar="tienda.vaciarRegistro()"
+      />
+    </template>
 
     <NModal
       :show="pedido !== null"
@@ -253,23 +302,13 @@ watch(
 .contenedores {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--wc-esp-3);
 }
-.cabecera {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 12px;
-  flex-wrap: wrap;
+.parrafo {
+  margin: 0 0 var(--wc-esp-2);
 }
-.descripcion {
-  margin: 0;
-  max-width: 640px;
-  opacity: 0.75;
-}
-.cargando,
-.vacio {
-  margin: 24px 0;
+.cargando {
+  margin: var(--wc-esp-6) 0;
 }
 .tabla {
   overflow-x: auto;
@@ -277,38 +316,12 @@ watch(
 table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: var(--wc-texto-sm);
 }
 th {
   text-align: left;
-  padding: 6px 8px;
+  padding: var(--wc-esp-2);
   font-weight: 600;
   border-bottom: 1px solid rgba(128, 128, 128, 0.35);
-}
-.registro {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.registro-cabecera {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.lineas {
-  height: 280px;
-  overflow: auto;
-  font-family: ui-monospace, Consolas, monospace;
-  font-size: 12px;
-  padding: 8px;
-  border-radius: 6px;
-  background: rgba(128, 128, 128, 0.1);
-}
-.linea {
-  white-space: pre-wrap;
-  word-break: break-all;
-}
-.tenue {
-  opacity: 0.72;
 }
 </style>

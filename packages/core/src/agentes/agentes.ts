@@ -4,6 +4,7 @@ import { REGISTRO_NPM_AGENTES } from '../catalogo/catalogo';
 import { ErrorWolf } from '../errores';
 import { errorIa } from '../ia/errores';
 import type { FetchIa } from '../ia/http';
+import type { RegistroUsoIa } from '../ia/usoIa';
 import {
   crearClienteIa,
   validarModeloIa,
@@ -13,6 +14,7 @@ import {
 import { sanear } from '../proyectos/recetas';
 import type { Ejecutor, PlataformaCompleta } from '../plataforma/tipos';
 import type { DiffPreparado } from '../git/git';
+import type { IdAppWinget } from '../plataforma/appsWingetWin';
 import { CLAUDE_CODE } from './claudeCode';
 import { ANTIGRAVITY } from './antigravity';
 import { CODEX } from './codex';
@@ -21,36 +23,18 @@ import { GEMINI_CLI } from './geminiCli';
 import { OPENCODE } from './opencode';
 import { QWEN_CODE } from './qwenCode';
 import {
-  editarConfigAgente,
   entradaMcp,
   interpretarConfig,
   leerConfigAgente,
-  respaldarConfigAgente,
+  seccionEfectiva,
   VARIABLE_TOKEN_MCP,
   type FormatoConfig,
   type ValorEntradaMcp,
 } from './configArchivo';
 import { HERMES } from './hermes';
 
-export type IdAgente =
-  | 'claude-code'
-  | 'codex'
-  | 'hermes'
-  | 'opencode'
-  | 'gemini-cli'
-  | 'qwen-code'
-  | 'copilot-cli'
-  | 'antigravity';
-export const IDS_AGENTE: readonly IdAgente[] = [
-  'claude-code',
-  'codex',
-  'hermes',
-  'opencode',
-  'gemini-cli',
-  'qwen-code',
-  'copilot-cli',
-  'antigravity',
-];
+export { IDS_AGENTE, type IdAgente } from './idsAgente';
+import { IDS_AGENTE, type IdAgente } from './idsAgente';
 
 /** Lo que define a cada agente (sus datos fijos: binario, paquete oficial, archivo, CLI). */
 export interface DefAgente {
@@ -58,8 +42,10 @@ export interface DefAgente {
   nombre: string;
   /** Nombre del ejecutable sin sufijo. */
   binario: string;
-  /** Paquete oficial de npm (null: WolfCore Dev no lo instala). */
+  /** Paquete oficial de npm (null: WolfCore Dev no lo instala con npm). */
   paquete: string | null;
+  /** Sin paquete de npm pero con paquete oficial de winget: se instala con él (un botón). */
+  winget?: IdAppWinget;
   /**
    * El paquete necesita sus scripts de instalación (`postinstall`). Si no, se instala con
    * `--ignore-scripts`: ningún paquete de la cadena ejecuta código al instalarse.
@@ -77,6 +63,11 @@ export interface DefAgente {
   formato: FormatoConfig;
   /** Sección de servidores MCP en su archivo. */
   seccion: string;
+  /**
+   * Sección de una versión nueva de su archivo (`mcp.servers` en la V2 de opencode): si esa tabla
+   * existe, la entrada va ahí; si no, en `seccion`.
+   */
+  seccionAlterna?: string;
   archivoConfig(inicio: string): string;
   /** Otros archivos donde el agente puede tener el registro (solo se leen para detectarlo). */
   archivosConfigExtra?(inicio: string): string[];
@@ -84,9 +75,12 @@ export interface DefAgente {
   carpetasConocidas(inicio: string): string[];
   /** Entrada `wolfcore` (con el token por variable, nunca escrito). */
   entradaMcp(url: string): ValorEntradaMcp;
-  /** Argumentos de su CLI para registrar el MCP (si la tiene). */
-  argsRegistrar?(url: string): string[];
-  argsQuitar?(): string[];
+  /**
+   * Entrada `wolfcore` por el puente `wolf mcp` (stdio): el agente lanza el cliente `wolf` y no
+   * hay token ni variable; la conexión sigue valiendo tras reiniciar WolfCore Dev. Sin esto, el
+   * agente solo se conecta por HTTP.
+   */
+  entradaMcpPuente?(comandoWolf: string): ValorEntradaMcp;
   /** Variables con la clave del proveedor para ese agente; null si no lo admite. */
   variablesClave(p: ConfigProveedorIa, clave: string): Record<string, string> | null;
 }
@@ -128,6 +122,8 @@ export interface EstadoAgente {
   mcpSoportado: boolean;
   /** WolfCore Dev puede instalarlo (paquete oficial de npm con el Node propio). */
   instalable: boolean;
+  /** Se instala con winget (catálogo cerrado de `appsWinget`); null si no. */
+  winget?: IdAppWinget | null;
   guia?: string;
 }
 
@@ -138,17 +134,6 @@ interface Lanzable {
   ruta: string;
   version: string | null;
   origen: OrigenAgente;
-}
-
-export interface ResultadoRegistroMcp {
-  /** Copia previa del archivo del agente (null si no existía). */
-  respaldo: string | null;
-  metodo: 'cli' | 'archivo';
-  /**
-   * El archivo traía el token del MCP escrito: la copia lo lleva enmascarado (`***`) y el archivo
-   * ya no lo tiene. Es un aviso; el token nunca se devuelve.
-   */
-  tokenEscrito?: boolean;
 }
 
 export interface DepsAgentes {
@@ -165,6 +150,7 @@ export interface DepsAgentes {
   nodePropio(): Promise<string | null>;
   /** Prefijo de `npm install -g` de WolfCore Dev (dentro de su carpeta de datos). */
   carpetaAgentes(): string;
+  /** `token()` devuelve '' cuando el servidor MCP está apagado: no se entrega ninguno. */
   mcp: { url(): Promise<string>; token(): Promise<string> };
   /** Carpeta del sitio (sale del id; `proyectos.no_existe` si no está). */
   sitio(id: string): Promise<{ carpeta: string }>;
@@ -173,11 +159,12 @@ export interface DepsAgentes {
   commitPreparado(carpeta: string, mensaje: string): Promise<void>;
   fetch?: FetchIa;
   ahora?: () => Date;
+  /** Historial de uso de IA (G2i): la sugerencia de commit se anota (solo cifras). */
+  uso?: RegistroUsoIa;
 }
 
 /** Plazo de `npm install -g` (los agentes traen binarios grandes). */
 export const PLAZO_INSTALAR_MS = 15 * 60_000;
-const PLAZO_CLI_MS = 60_000;
 const PLAZO_VERSION_MS = 10_000;
 /** Tope de la respuesta del mensaje de commit. */
 export const MAX_TOKENS_COMMIT = 300;
@@ -188,6 +175,12 @@ const SCRIPT_NODE = /\.(?:c|m)?js$/i;
  * `.npmrc` del usuario y del global: ni su registro, ni su proxy, ni sus tokens, ni sus scripts.
  */
 export const NPMRC_AGENTES = 'wolfcore-npmrc';
+/**
+ * Configuración GLOBAL de npm, aparte de la de usuario: npm 11 rechaza que `--userconfig` y
+ * `--globalconfig` sean el mismo archivo («double-loading config … as "global", previously loaded as
+ * "user"») y la instalación de los agentes fallaba.
+ */
+export const NPMRC_GLOBAL_AGENTES = 'wolfcore-npmrc-global';
 
 export const INSTRUCCION_COMMIT =
   'Escribe un mensaje de commit para estos cambios preparados (git diff --cached). ' +
@@ -203,16 +196,6 @@ export function defAgente(id: string): DefAgente {
     throw new ErrorWolf('agentes.no_existe', 'Agente no soportado.');
   }
   return AGENTES[id as IdAgente];
-}
-
-/** Registrar o quitar el MCP solo existe en los agentes que admiten el token por variable. */
-function exigirMcp(def: DefAgente): void {
-  if (def.soportaMcp) return;
-  throw new ErrorWolf(
-    'agentes.mcp_no_soportado',
-    `${def.nombre} no admite el token del MCP por variable de entorno: no se registra.`,
-    { agente: def.nombre },
-  );
 }
 
 async function existeArchivo(ruta: string): Promise<boolean> {
@@ -314,7 +297,10 @@ export class Agentes {
    * Falla con `agentes.node_antiguo` si el Node `node` es de una versión mayor menor que la que
    * exige el agente. Si la versión no se puede leer no se bloquea (no se sabe).
    */
-  private async exigirNode(def: DefAgente, node: string): Promise<void> {
+  private async exigirNode(
+    def: { nombre: string; nodeMinimo?: number },
+    node: string,
+  ): Promise<void> {
     if (def.nodeMinimo === undefined) return;
     const v = await this.versionDe(node, []);
     const mayor = v === null ? null : Number(v.split('.')[0]);
@@ -386,7 +372,8 @@ export class Agentes {
     for (const ruta of rutas) {
       try {
         const obj = interpretarConfig(def.formato, await leerConfigAgente(ruta), ruta);
-        if (entradaMcp(obj, def.seccion) !== undefined) return true;
+        const seccion = seccionEfectiva(obj, def.seccion, def.seccionAlterna, 'quitar');
+        if (entradaMcp(obj, seccion) !== undefined) return true;
       } catch {
         // un archivo que no se entiende no cuenta como registro
       }
@@ -411,6 +398,7 @@ export class Agentes {
           mcpRegistrado: await this.mcpRegistrado(def),
           mcpSoportado: def.soportaMcp,
           instalable: def.paquete !== null,
+          winget: def.winget ?? null,
           guia: def.guia,
         };
       }),
@@ -434,6 +422,25 @@ export class Agentes {
         { guia: def.guia },
       );
     }
+    await this.instalarPaquete(def);
+  }
+
+  /**
+   * `npm install -g` de un paquete oficial con el Node propio, en el prefijo de WolfCore Dev, con
+   * la configuración de npm vacía y contra `registry.npmjs.org` (lo usan los agentes y OmniRoute).
+   */
+  async instalarPaquete(def: {
+    nombre: string;
+    paquete: string | null;
+    scriptsInstalacion: boolean;
+    nodeMinimo?: number;
+  }): Promise<void> {
+    if (!def.paquete) {
+      throw new ErrorWolf(
+        'agentes.no_instalable',
+        `${def.nombre} no se instala desde WolfCore Dev.`,
+      );
+    }
     const nn = await this.nodeYNpm();
     if (!nn) {
       throw new ErrorWolf(
@@ -444,9 +451,11 @@ export class Agentes {
     await this.exigirNode(def, nn.node);
     const prefijo = this.d.carpetaAgentes();
     const npmrc = path.join(prefijo, NPMRC_AGENTES);
+    const npmrcGlobal = path.join(prefijo, NPMRC_GLOBAL_AGENTES);
     await mkdir(prefijo, { recursive: true });
-    // Siempre vacío: si alguien escribió en él, no cuenta.
+    // Siempre vacíos: si alguien escribió en ellos, no cuentan.
     await writeFile(npmrc, '');
+    await writeFile(npmrcGlobal, '');
     const r = await this.d.exec(
       nn.node,
       [
@@ -460,7 +469,7 @@ export class Agentes {
         '--userconfig',
         npmrc,
         '--globalconfig',
-        npmrc,
+        npmrcGlobal,
         '--no-fund',
         '--no-audit',
         ...(def.scriptsInstalacion ? [] : ['--ignore-scripts']),
@@ -478,130 +487,9 @@ export class Agentes {
     }
   }
 
-  private archivo(def: DefAgente): string {
-    return def.archivoConfig(this.inicio());
-  }
-
-  /** El archivo del agente se entiende (si no, ni su CLI ni WolfCore Dev lo tocan). */
-  private async comprobarArchivo(def: DefAgente): Promise<void> {
-    const ruta = this.archivo(def);
-    interpretarConfig(def.formato, await leerConfigAgente(ruta), ruta);
-  }
-
-  private async entradaActual(def: DefAgente): Promise<unknown> {
-    const ruta = this.archivo(def);
-    try {
-      return entradaMcp(
-        interpretarConfig(def.formato, await leerConfigAgente(ruta), ruta),
-        def.seccion,
-      );
-    } catch {
-      return undefined;
-    }
-  }
-
-  /**
-   * El token del MCP si el archivo del agente lo trae escrito (se compara en memoria; nunca se
-   * imprime ni se guarda): la copia previa lo enmascara. Los tokens muy cortos no se buscan.
-   */
-  private async tokenEscrito(def: DefAgente): Promise<string | undefined> {
-    const token = await this.d.mcp.token();
-    if (token.length < 8) return undefined;
-    const ruta = this.archivo(def);
-    const texto = await leerConfigAgente(ruta).catch(() => null);
-    return texto !== null && texto.includes(token) ? token : undefined;
-  }
-
-  private async cli(l: Lanzable, args: string[]): Promise<boolean> {
-    try {
-      const r = await this.d.exec(l.cmd, [...l.previos, ...args], {
-        timeoutMs: PLAZO_CLI_MS,
-        cwd: this.inicio(),
-      });
-      return r.codigo === 0;
-    } catch {
-      return false;
-    }
-  }
-
-  /**
-   * Registra el MCP de WolfCore Dev (entrada `wolfcore`). Primero con la CLI del agente; si no
-   * la tiene o falla, editando su archivo (solo esa entrada). Siempre con copia previa con fecha
-   * del archivo. El token va por `WOLFCORE_MCP_TOKEN`: no se escribe ni pasa por argumentos.
-   */
-  async registrarMcp(id: IdAgente, confirmado: true): Promise<ResultadoRegistroMcp> {
-    const def = defAgente(id);
-    confirmar(confirmado, `Confirme el registro del MCP en ${def.nombre}.`);
-    exigirMcp(def);
-    await this.comprobarArchivo(def);
-    const url = await this.d.mcp.url();
-    const ahora = this.d.ahora?.() ?? new Date();
-    const secreto = await this.tokenEscrito(def);
-    const aviso = secreto === undefined ? {} : { tokenEscrito: true };
-    const l = def.argsRegistrar ? await this.lanzable(def) : null;
-    if (l && def.argsRegistrar) {
-      const respaldo = await respaldarConfigAgente(this.archivo(def), ahora, secreto);
-      if (def.argsQuitar && (await this.entradaActual(def)) !== undefined) {
-        await this.cli(l, def.argsQuitar());
-      }
-      if (await this.cli(l, def.argsRegistrar(url))) {
-        const e = await this.entradaActual(def);
-        if (e && typeof e === 'object' && (e as Record<string, unknown>)['url'] === url) {
-          return { respaldo, metodo: 'cli', ...aviso };
-        }
-      }
-      // La CLI no está o falló: se edita el archivo (la copia ya está hecha).
-      const r = await editarConfigAgente(
-        this.archivo(def),
-        def.formato,
-        def.seccion,
-        def.entradaMcp(url),
-        ahora,
-        {},
-        secreto,
-      );
-      return { respaldo: respaldo ?? r.respaldo, metodo: 'archivo', ...aviso };
-    }
-    const r = await editarConfigAgente(
-      this.archivo(def),
-      def.formato,
-      def.seccion,
-      def.entradaMcp(url),
-      ahora,
-      {},
-      secreto,
-    );
-    return { respaldo: r.respaldo, metodo: 'archivo', ...aviso };
-  }
-
-  /** Quita solo la entrada `wolfcore` (CLI o archivo), con copia previa del archivo. */
-  async quitarMcp(id: IdAgente, confirmado: true): Promise<ResultadoRegistroMcp> {
-    const def = defAgente(id);
-    confirmar(confirmado, `Confirme que quiere quitar el MCP de ${def.nombre}.`);
-    exigirMcp(def);
-    await this.comprobarArchivo(def);
-    const ahora = this.d.ahora?.() ?? new Date();
-    if ((await this.entradaActual(def)) === undefined) return { respaldo: null, metodo: 'archivo' };
-    const l = def.argsQuitar ? await this.lanzable(def) : null;
-    const secreto = await this.tokenEscrito(def);
-    const aviso = secreto === undefined ? {} : { tokenEscrito: true };
-    let respaldo: string | null = null;
-    if (l && def.argsQuitar) {
-      respaldo = await respaldarConfigAgente(this.archivo(def), ahora, secreto);
-      if ((await this.cli(l, def.argsQuitar())) && (await this.entradaActual(def)) === undefined) {
-        return { respaldo, metodo: 'cli', ...aviso };
-      }
-    }
-    const r = await editarConfigAgente(
-      this.archivo(def),
-      def.formato,
-      def.seccion,
-      undefined,
-      ahora,
-      {},
-      secreto,
-    );
-    return { respaldo: respaldo ?? r.respaldo, metodo: 'archivo', ...aviso };
+  /** Node propio (ruta absoluta) con el que se instalan los paquetes; null si no hay. */
+  async nodeInstalacion(): Promise<string | null> {
+    return (await this.nodeYNpm())?.node ?? null;
   }
 
   /**
@@ -650,7 +538,9 @@ export class Agentes {
     // Si lo corre Node (un script), ese Node debe cumplir lo que exige el agente.
     if (l.previos.length > 0) await this.exigirNode(def, l.cmd);
     // Solo a los agentes que lo leen por variable (la entrada registrada la nombra).
-    if (def.soportaMcp) env[VARIABLE_TOKEN_MCP] = await this.d.mcp.token();
+    // Con el servidor MCP apagado no hay token que entregar.
+    const tokenMcp = def.soportaMcp ? await this.d.mcp.token() : '';
+    if (tokenMcp) env[VARIABLE_TOKEN_MCP] = tokenMcp;
     await this.d.plataforma.abrirTerminal(carpeta, { env, comando: [l.cmd, ...l.previos] });
   }
 
@@ -689,7 +579,8 @@ export class Agentes {
   ): Promise<string> {
     const { carpeta } = await this.d.sitio(sitioId);
     const p = await this.d.proveedorIa(proveedorId);
-    return this.sugerirCommit(carpeta, crearClienteIa(p, this.d.fetch), clave, modelo);
+    const uso = this.d.uso ? { uso: { registro: this.d.uso, origen: 'commit' as const } } : {};
+    return this.sugerirCommit(carpeta, crearClienteIa(p, this.d.fetch, uso), clave, modelo);
   }
 
   /** "Hacer commit": solo lo preparado (`git commit -F -`); nunca `add` ni `push`. */

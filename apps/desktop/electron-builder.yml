@@ -5,9 +5,15 @@ directories:
   buildResources: resources
 files:
   - out/**
+  # koffi (F8, Job Object de los túneles): solo el binario de Windows x64; los de las otras 17
+  # plataformas (26 MB) no se empaquetan. El código de koffi lo carga con `import('koffi')`.
+  - '!node_modules/koffi/build/koffi/!(win32_x64)/**'
+  - '!node_modules/koffi/{doc,src,vendor}/**'
 # El hilo de trabajo de la auditoría de contraseñas carga bcryptjs por su ruta absoluta desde un
 # `Worker` con `eval`: fuera del .asar para que la ruta sea la de un archivo real.
 asarUnpack:
+  # El .node de koffi (F8) tiene que ser un archivo real.
+  - node_modules/koffi/**
   - node_modules/bcryptjs/**
   # pdf-lib (D33) y sus dependencias también: el hilo que optimiza PDF las carga igual.
   # El conversor de documentos (D34) corre en un `Worker` con `eval` que carga mammoth, exceljs y
@@ -15,6 +21,10 @@ asarUnpack:
   # `test/empaquetado.test.ts` (calcula la lista desde node_modules).
   - node_modules/@fast-csv/format/**
   - node_modules/@fast-csv/parse/**
+  # PDF a imagen y conversión de imágenes (G1d): @napi-rs/canvas y su binario de Windows x64 (el .node
+  # tiene que ser un archivo real). Es dependencia opcional de pdfjs-dist, fijada en packages/core.
+  - node_modules/@napi-rs/canvas/**
+  - node_modules/@napi-rs/canvas-win32-x64-msvc/**
   - node_modules/@pdf-lib/standard-fonts/**
   - node_modules/@pdf-lib/upng/**
   - node_modules/@xmldom/xmldom/**
@@ -189,6 +199,26 @@ asarUnpack:
   - node_modules/wrappy/**
   - node_modules/xmlchars/**
   - node_modules/zip-stream/**
+  # Imagen a texto (G2d): Tesseract.js lanza su hilo desde un archivo real; él y todas sus dependencias
+  # (el WASM de tesseract.js-core incluido) fuera del .asar.
+  - node_modules/bmp-js/**
+  - node_modules/idb-keyval/**
+  - node_modules/is-url/**
+  - node_modules/node-fetch/**
+  - node_modules/opencollective-postinstall/**
+  - node_modules/regenerator-runtime/**
+  - node_modules/tesseract.js/**
+  - node_modules/tesseract.js-core/**
+  - node_modules/tr46/**
+  - node_modules/wasm-feature-detect/**
+  - node_modules/webidl-conversions/**
+  - node_modules/whatwg-url/**
+  - node_modules/zlibjs/**
+  # Imagen a texto: el lector de QR y códigos de barras (zxing-wasm) lee su .wasm de un archivo
+  # real en el proceso aparte; él y sus dependencias, fuera del .asar.
+  - node_modules/zxing-wasm/**
+  - node_modules/@types/emscripten/**
+  - node_modules/tagged-tag/**
 # El proceso principal va empaquetado por electron-vite y no usa módulos nativos. Sin esto,
 # electron-builder intenta compilar dtrace-provider (opcional de bunyan, vía ftp-srv) y exige
 # Visual Studio en el equipo que arma el instalador.
@@ -205,8 +235,34 @@ extraResources:
     to: icono.ico
   - from: resources/icono-bandeja.png
     to: icono-bandeja.png
+  - from: resources/bandeja-apagado.ico
+    to: bandeja-apagado.ico
+  - from: resources/bandeja-apagado.png
+    to: bandeja-apagado.png
+  - from: resources/bandeja-encendido.ico
+    to: bandeja-encendido.ico
+  - from: resources/bandeja-encendido.png
+    to: bandeja-encendido.png
+  - from: resources/bandeja-error.ico
+    to: bandeja-error.ico
+  - from: resources/bandeja-error.png
+    to: bandeja-error.png
+# Actualizaciones (F3): releases de GitHub del repositorio PÚBLICO de instaladores (sin código; es la constante
+# `REPO_PUBLICO_RELEASES` de src/main/repoPublico.ts, una prueba vigila que coincidan). electron-builder genera
+# latest.yml (con el sha512 del instalador) y app-update.yml. `npm run dist` NO publica nada:
+# la release la sube `scripts/publicar-release.mjs` (lo ejecuta el usuario con `gh`).
+publish:
+  provider: github
+  owner: JohanVelez22
+  repo: wolfcore-dev
 win:
   target: nsis
+  # Firma de código (cuando haya certificado): con `publisherName`, electron-updater exige que el
+  # instalador descargado esté firmado por ese editor. Hoy NO hay certificado, así que la
+  # autenticidad de las actualizaciones la da la firma Ed25519 de `latest.yml` (ver
+  # docs/CONTINUAR.md). No lo active sin certificado: bloquearía todas las actualizaciones.
+  # signtoolOptions:
+  #   publisherName: ['Nombre exacto del certificado']
   icon: resources/icono.ico
 nsis:
   installerIcon: resources/icono.ico
@@ -214,3 +270,18 @@ nsis:
   oneClick: false
   perMachine: false
   allowToChangeInstallationDirectory: true
+  # «Ejecutar WolfCore Dev» al terminar (P6b): la app que se abre NO hereda permisos de
+  # administrador. Comprobado en las plantillas de app-builder-lib 26.18.0:
+  # - con `perMachine: false`, `installer.nsi` declara `RequestExecutionLevel user` (manifiesto
+  #   asInvoker): el instalador corre sin elevar y Windows no lo eleva por llamarse «Setup»;
+  # - la casilla del final llama a `StartApp` (`assistedInstaller.nsh`) y la reapertura tras una
+  #   actualización a la macro `StartApp` (`common.nsh`); las dos usan
+  #   `StdUtils::ExecShellAsUser`, que lanza la app a través del Explorador del usuario, SIN
+  #   elevar, aunque alguien haya abierto el instalador con «Ejecutar como administrador». Si el
+  #   instalador no está elevado, es un ShellExecute normal (sin elevar).
+  # Excepción conocida: con el UAC desactivado todo el escritorio corre elevado; ahí la app también
+  # puede finalizar sus procesos sin pedir nada. Si una versión futura de electron-builder dejara
+  # de usar ExecShellAsUser, ponga `runAfterFinish: false`.
+  runAfterFinish: true
+  # Instalador nítido con escala alta: declara reconocimiento de DPI en su manifiesto (ver el .nsh).
+  include: resources/installer.nsh

@@ -83,6 +83,42 @@ const MENSAJES: Partial<Record<CodigoError, string>> = {
   'ia.modelo_invalido': 'El nombre del modelo no es válido.',
   'ia.modelo_no_disponible': 'El modelo no existe o su cuenta no tiene acceso a él.',
   'ia.proveedor_invalido': 'La configuración del proveedor no es válida.',
+  'ia.reglas_sin_confirmar': 'Confirme que quiere escribir las reglas en el archivo del proyecto.',
+  'ia.reglas_cambio':
+    'El archivo cambió desde la vista previa: vuelva a mirarla antes de escribir.',
+  'ia.reglas_marcas_rotas':
+    'Las marcas de WolfCore Dev del archivo están incompletas o repetidas: arréglelas a mano; no se modificó nada.',
+  'ia.reglas_bloque_alterado':
+    'El bloque de WolfCore Dev (entre sus marcas) no se puede cambiar, quitar ni añadir desde aquí: edite solo lo de fuera.',
+  'ia.reglas_secreto':
+    'El texto nuevo parece contener una clave o un secreto: no se guarda. Estos archivos suelen subirse al repositorio.',
+  'ia.reglas_demasiado_grande': 'El archivo es demasiado grande (más de 1 MiB): no se modificó.',
+  'ia.combo_invalido':
+    'El combo no es válido: revise el nombre, el proveedor, el modelo y el agente.',
+  'ia.combo_datos_sensibles':
+    'El texto parece contener una clave o un secreto: no se envió nada al proveedor.',
+  'ia.combo_cambio':
+    'El .env cambió desde la vista previa: vuelva a mirarla antes de aplicar el combo.',
+  'ia.combo_quita_clave':
+    'El bloque de IA del .env trae una clave guardada: aplicar el combo la quitaría. Confirme aparte que quiere quitarla.',
+  'ia.combo_no_existe': 'El combo ya no existe.',
+  'ia.plantillas_sin_confirmar': 'Confirme que quiere importar las plantillas de proveedor.',
+  'ia.plantillas_invalidas':
+    'El archivo de plantillas no es válido o trae algo que no debe (una clave, una dirección insegura o campos de más): no se importó nada.',
+  'ia.combo_sin_confirmar': 'Confirme que quiere aplicar el combo al archivo .env del proyecto.',
+  'ia.plantillas_grande': 'El archivo de plantillas es demasiado grande: no se importó nada.',
+  'ia.plantillas_clave':
+    'El archivo de plantillas trae un campo de clave: por seguridad no se importó nada.',
+  'ia.plantillas_url':
+    'Una plantilla tiene una dirección que no es http(s) segura o no es la oficial de su tipo: no se importó nada.',
+  'ia.plantillas_nombre_repetido': 'Hay dos plantillas con el mismo nombre: no se importó nada.',
+  'ia.plantillas_nombre_existe': 'Ya hay un proveedor con ese nombre: cámbielo antes de importar.',
+  'ia.catalogo_sin_red':
+    'No se pudo leer el catálogo en línea: se sigue usando el que ya tiene la aplicación.',
+  'ia.catalogo_invalido':
+    'La respuesta del catálogo en línea no es válida o es demasiado grande: se descartó y se sigue usando el que ya tiene la aplicación.',
+  'ia.lmstudio_descarga_fallo': 'LM Studio no pudo descargar el modelo.',
+  'ia.explorador_nombre': 'El nombre del modelo no es válido.',
 };
 
 /** ErrorWolf de IA con el mensaje en español de respaldo; `datos` nunca lleva la clave. */

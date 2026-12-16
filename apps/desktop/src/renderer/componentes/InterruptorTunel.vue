@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Copy, Open, QrCode, Refresh, Settings } from '@vicons/ionicons5';
-import { NButton, NIcon, NSpin, NSwitch, NTooltip } from 'naive-ui';
+import { NButton, NIcon, NSpin, NSwitch, NTag, NTooltip } from 'naive-ui';
 import { computed, ref } from 'vue';
 import type { EstadoTunel, Sitio } from '../../shared/api';
 import { useTunel } from '../composables/useTunel';
@@ -110,6 +110,14 @@ function cambiar(valor: boolean): void {
 
       <template v-else-if="fase === 'activo' && tunel.url">
         <a class="url" :href="tunel.url" @click.prevent="abrirUrl(tunel.url)">{{ tunel.url }}</a>
+        <NTag
+          v-if="tunel.sinAtar"
+          size="small"
+          type="warning"
+          :bordered="false"
+          :title="t.sinAtarAyuda"
+          >{{ t.sinAtar }}</NTag
+        >
         <span class="iconos">
           <NTooltip>
             <template #trigger>
@@ -178,7 +186,7 @@ function cambiar(valor: boolean): void {
         <NTooltip :disabled="!bloqueo">
           <template #trigger>
             <span>
-              <NButton size="tiny" secondary :disabled="!!bloqueo" @click="renovar(sitio)">
+              <NButton size="tiny" ghost :disabled="!!bloqueo" @click="renovar(sitio)">
                 <template #icon
                   ><NIcon><Refresh /></NIcon
                 ></template>

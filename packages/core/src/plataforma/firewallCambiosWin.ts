@@ -1,3 +1,5 @@
+import { literalPowerShell } from './literalPowerShell';
+import { FIRMAS, lineasPInvoke } from './pinvokeWin';
 /**
  * D46: scripts que cambian el cortafuegos de Windows (quitar y recrear reglas de entrada Allow
  * peligrosas de WolfCore Dev) y la lectura que las exporta. Solo los corre la plataforma,
@@ -77,6 +79,10 @@ export const SALIDA_FIREWALL = {
   vencido: 11,
   sinTemporal: 12,
   temporalAlterado: 13,
+  /** El cuerpo es un enlace (ReparsePoint): no se lee ni se ejecuta. */
+  temporalEnlace: 14,
+  /** El cuerpo pesa más que `TOPE_CUERPO_ELEVADO`: no se lee. */
+  temporalGrande: 15,
   /** La carpeta protegida no es de fiar (permisos, dueño o enlace): no se tocó nada. */
   almacenInseguro: 21,
   /** Alguna regla se saltó o no se pudo cambiar (no es un fallo total). */
@@ -99,7 +105,7 @@ export const idRegistro = (nombre: string): string =>
 export const sha256Hex = (b: Buffer | string): string =>
   createHash('sha256').update(b).digest('hex');
 
-const lit = (t: string): string => `'${t.replace(/['‘’‚‛]/g, '$&$&')}'`;
+const lit = literalPowerShell;
 const lista = (xs: string[]): string => `@(${xs.map(lit).join(', ')})`;
 
 const PREAMBULO = [
@@ -237,38 +243,35 @@ export function reglaRestaurable(r: ReglaExportada): boolean {
 }
 
 /**
- * `WolfRuta.Real`: ruta real (uniones y enlaces resueltos, nombres 8.3 expandidos) de lo que
- * exista; lo que falte al final se añade tal cual. Null si no se puede resolver.
+ * `Get-RutaReal`: ruta real (uniones y enlaces resueltos, nombres 8.3 expandidos) de lo que
+ * exista; lo que falte al final se añade tal cual. Null si no se puede resolver. El P/Invoke es en
+ * memoria (`System.Reflection.Emit`, ver `pinvokeWin.ts`): el comando es elevado y `Add-Type`
+ * dejaría una `.dll` compilada en el %TEMP% del usuario.
  */
 export const AYUDA_RUTA = [
-  "Add-Type -TypeDefinition @'",
-  'using System; using System.IO; using System.Runtime.InteropServices; using System.Text; using Microsoft.Win32.SafeHandles;',
-  'public static class WolfRuta {',
-  '  [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]',
-  '  static extern SafeFileHandle CreateFileW(string n, uint a, uint s, IntPtr c, uint d, uint f, IntPtr t);',
-  '  [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]',
-  '  static extern uint GetFinalPathNameByHandleW(SafeFileHandle h, StringBuilder b, uint l, uint f);',
-  '  public static string Real(string p) {',
-  '    char B = (char)92; string resto = null; string cur = p;',
-  '    while (!File.Exists(cur) && !Directory.Exists(cur)) {',
-  '      string par = Path.GetDirectoryName(cur); string nom = Path.GetFileName(cur);',
-  '      if (string.IsNullOrEmpty(par) || string.IsNullOrEmpty(nom)) return null;',
-  '      resto = resto == null ? nom : nom + B + resto; cur = par;',
-  '    }',
-  '    using (SafeFileHandle h = CreateFileW(cur, 0, 7, IntPtr.Zero, 3, 0x02000000, IntPtr.Zero)) {',
-  '      if (h.IsInvalid) return null;',
-  '      StringBuilder b = new StringBuilder(1024);',
-  '      uint n = GetFinalPathNameByHandleW(h, b, 1024, 0);',
-  '      if (n == 0 || n >= 1024) return null;',
-  '      string r = b.ToString();',
-  '      string pre = new string(B, 2) + "?" + B;',
-  '      if (r.StartsWith(pre + "UNC" + B)) return null;',
-  '      if (r.StartsWith(pre)) r = r.Substring(4);',
-  '      return resto == null ? r : r.TrimEnd(B) + B + resto;',
-  '    }',
+  ...lineasPInvoke('Ruta', 'WolfRuta', FIRMAS.ruta),
+  'function Get-RutaReal([string]$p) {',
+  '  $sep = [char]92; $resto = $null; $cur = $p',
+  '  while (-not [IO.File]::Exists($cur) -and -not [IO.Directory]::Exists($cur)) {',
+  '    $par = [IO.Path]::GetDirectoryName($cur); $nom = [IO.Path]::GetFileName($cur)',
+  '    if ([string]::IsNullOrEmpty($par) -or [string]::IsNullOrEmpty($nom)) { return $null }',
+  '    if ($null -eq $resto) { $resto = $nom } else { $resto = $nom + $sep + $resto }',
+  '    $cur = $par',
   '  }',
+  '  $h = $Ruta::CreateFileW($cur, 0, 7, [IntPtr]::Zero, 3, 0x02000000, [IntPtr]::Zero)',
+  '  if ($h -eq [IntPtr]::new(-1)) { return $null }',
+  '  try {',
+  '    $sb = [Text.StringBuilder]::new(1024)',
+  '    $n = $Ruta::GetFinalPathNameByHandleW($h, $sb, 1024, 0)',
+  '    if ($n -eq 0 -or $n -ge 1024) { return $null }',
+  '    $r = $sb.ToString()',
+  "    $pre = ([string]$sep * 2) + '?' + $sep",
+  "    if ($r.StartsWith($pre + 'UNC' + $sep)) { return $null }",
+  '    if ($r.StartsWith($pre)) { $r = $r.Substring(4) }',
+  '    if ($null -eq $resto) { return $r }',
+  '    return $r.TrimEnd($sep) + $sep + $resto',
+  '  } finally { $null = $Ruta::CloseHandle($h) }',
   '}',
-  "'@",
 ];
 
 const VIGILADOS_PS = `@(${PROGRAMAS_VIGILADOS.map(lit).join(', ')})`;
@@ -285,14 +288,14 @@ const FUNCION_PROGRAMA_PROPIO = [
   `$vigilados = ${VIGILADOS_PS}`,
   'function Test-ProgramaPropio([string]$prog, [string]$raiz, [string]$tipo, [string]$tmp) {',
   '  if ([string]::IsNullOrWhiteSpace($prog) -or $prog.Contains([string][char]37)) { return $false }',
-  '  $real = [WolfRuta]::Real($prog); $base = [WolfRuta]::Real($raiz)',
+  '  $real = Get-RutaReal $prog; $base = Get-RutaReal $raiz',
   '  if (-not $real -or -not $base) { return $false }',
   '  $rl = $real.ToLowerInvariant(); $bl = $base.ToLowerInvariant().TrimEnd([char]92)',
   '  if (-not $rl.StartsWith($bl + [string][char]92)) { return $false }',
   "  if ([IO.Path]::GetExtension($rl) -ne '.exe') { return $false }",
   '  if ($vigilados -notcontains [IO.Path]::GetFileNameWithoutExtension($rl)) { return $false }',
   "  if ($tipo -eq 'prueba') {",
-  '    $t = [WolfRuta]::Real($tmp)',
+  '    $t = Get-RutaReal $tmp',
   '    if (-not $t) { return $false }',
   '    $tl = $t.ToLowerInvariant().TrimEnd([char]92)',
   '    if (-not $bl.StartsWith($tl + [string][char]92)) { return $false }',
@@ -315,17 +318,19 @@ const FUNCION_HUELLA =
  */
 export const RUTA_BASE_ALMACEN = 'SOFTWARE\\WolfCoreDev';
 export const RUTA_CLAVE_ALMACEN = 'SOFTWARE\\WolfCoreDev\\Cortafuegos';
+/** Clave de la lectura de salud de los discos (D57): misma protección que la del cortafuegos. */
+export const RUTA_CLAVE_SALUD = 'SOFTWARE\\WolfCoreDev\\SaludDiscos';
 
 /**
  * Comprobación de la clave (y de la superior): el dueño es Administradores o SYSTEM y en su DACL
  * solo ellos (y TrustedInstaller) pueden escribir, borrar o cambiar permisos. Una clave que no
  * cumple no se usa: el script sale con 21 sin tocar nada.
  */
-const ALMACEN = [
+export const lineasAlmacen = (rutaClave: string): string[] => [
   "$sidSistema = 'S-1-5-18'; $sidAdmins = 'S-1-5-32-544'; $sidUsuarios = 'S-1-5-32-545'",
   "$sidInstalador = 'S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464'; $sidCreador = 'S-1-3-0'",
   `$rutaBase = '${RUTA_BASE_ALMACEN}'`,
-  `$rutaClave = '${RUTA_CLAVE_ALMACEN}'`,
+  `$rutaClave = '${rutaClave}'`,
   // Más GENERIC_ALL (0x10000000) y GENERIC_WRITE (0x40000000), que una ACE puede traer sin mapear.
   // Como entero: un enum de PowerShell no admite esos bits genéricos, que no tienen nombre.
   "$derechosPeligrosos = [int][Security.AccessControl.RegistryRights]'SetValue, CreateSubKey, CreateLink, Delete, ChangePermissions, TakeOwnership' -bor 0x50000000",
@@ -379,6 +384,7 @@ const ALMACEN = [
   '  return $k',
   '}',
 ];
+const ALMACEN = lineasAlmacen(RUTA_CLAVE_ALMACEN);
 
 /**
  * Lectura SIN elevar, solo para mostrar: una línea por copia, `<id> <json>`. No cambia nada. El
@@ -428,10 +434,14 @@ const PLAZO_POR_REGLA = (limiteUnixMs: number | null): string[] =>
         `  if ([DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() -gt ${Math.floor(limiteUnixMs)}) { $vencido = $true; break }`,
       ];
 
+/** Tamaño máximo (bytes) de un cuerpo elevado: los reales pesan unos pocos KB. */
+export const TOPE_CUERPO_ELEVADO = 1_048_576;
+
 /**
  * Comando elevado (corto y de tamaño fijo): lee el cuerpo del script del archivo temporal,
  * comprueba su SHA-256 (incrustado aquí, que no se puede cambiar) y lo ejecuta. Un archivo
- * alterado o que ya no está sale sin ejecutar nada.
+ * alterado, que ya no está, que es un enlace (ReparsePoint) o que pesa más del tope sale sin
+ * ejecutar nada (el tamaño se mide en el mismo `FileStream` con el que se lee, con tope + 1).
  */
 export function scriptCargador(archivo: string, sha256: string): string {
   return [
@@ -439,7 +449,20 @@ export function scriptCargador(archivo: string, sha256: string): string {
     FUNCION_HUELLA,
     `$t = ${lit(archivo)}`,
     `if (-not [IO.File]::Exists($t)) { exit ${SALIDA_FIREWALL.sinTemporal} }`,
-    '$b = [IO.File]::ReadAllBytes($t)',
+    // Antes de leerlo: ni un enlace (apuntaría a otro archivo) ni uno desmesurado.
+    `if (([IO.File]::GetAttributes($t) -band [IO.FileAttributes]::ReparsePoint) -ne 0) { exit ${SALIDA_FIREWALL.temporalEnlace} }`,
+    // UN solo FileStream (nadie lo escribe mientras se lee): el tamaño se mide en ese mismo
+    // stream y se lee como máximo el tope + 1, así que un cuerpo que crece no se carga entero.
+    '$fs = $null',
+    `try { $fs = [IO.FileStream]::new($t, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read) } catch { exit ${SALIDA_FIREWALL.sinTemporal} }`,
+    'try {',
+    `  if ($fs.Length -gt ${TOPE_CUERPO_ELEVADO}) { exit ${SALIDA_FIREWALL.temporalGrande} }`,
+    `  $b = New-Object byte[] (${TOPE_CUERPO_ELEVADO} + 1)`,
+    '  $n = 0',
+    '  while ($n -lt $b.Length) { $r = $fs.Read($b, $n, $b.Length - $n); if ($r -le 0) { break }; $n += $r }',
+    '} finally { $fs.Dispose() }',
+    `if ($n -gt ${TOPE_CUERPO_ELEVADO}) { exit ${SALIDA_FIREWALL.temporalGrande} }`,
+    '$c = New-Object byte[] $n; [Array]::Copy($b, $c, $n); $b = $c',
     `if ((Get-HuellaWolf $b) -ne ${lit(sha256.toLowerCase())}) { exit ${SALIDA_FIREWALL.temporalAlterado} }`,
     '& ([scriptblock]::Create([Text.UTF8Encoding]::new($false).GetString($b)))',
     'exit $LASTEXITCODE',

@@ -15,7 +15,7 @@ import { crearSalida, SALIDA_APAGAR, type VentanaSalida } from '../src/main/sali
 
 /** D44: Buscar pulido y Diff de carpetas en el proceso principal, más M-A y M-C. */
 const dir = mkdtempSync(join(tmpdir(), 'pel-d44-'));
-afterAll(() => rmSync(dir, { recursive: true, force: true }));
+afterAll(() => rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 const archivo = join(dir, 'a.txt');
 writeFileSync(archivo, 'x');
 

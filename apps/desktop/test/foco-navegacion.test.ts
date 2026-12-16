@@ -1,3 +1,4 @@
+import { FONDOS_D2 } from './soporte/fondos';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -73,7 +74,9 @@ describe('destinos con foco (D41)', () => {
 
 describe('una prueba por camino de navegación', () => {
   it('panel de inicio → servicio', () => {
-    expect(plano('vistas', 'Inicio.vue')).toContain('router.push(destinoServicio(s.id))');
+    expect(plano('componentes', 'TarjetaServiciosProcesos.vue')).toContain(
+      'router.push(destinoServicio(s.id))',
+    );
   });
 
   it('panel de inicio → proyecto con túnel', () => {
@@ -109,8 +112,8 @@ describe('una prueba por camino de navegación', () => {
     // Sin tarjeta propia (hosts, PATH, puertos…): no hay botón "Ver".
     expect(destinoHallazgo({ revision: 'hosts', id: 'hosts:duplicado' })).toBeNull();
     expect(destinoHallazgo({ revision: 'ca', id: 'ca:vencimiento' })).toBeNull();
-    expect(plano('vistas', 'Doctor.vue')).toContain('void router.push(destino)');
-    expect(plano('componentes', 'TarjetaHallazgo.vue')).toContain("emit('ver')");
+    expect(plano('vistas', 'Doctor.vue')).toContain('irDesde(router, d.ruta, retorno)');
+    expect(plano('componentes', 'TarjetaHallazgo.vue')).toContain("emit('ir', a)");
   });
 
   it('tarjeta del servicio → pestaña Versiones, sobre la versión que usa', () => {
@@ -163,5 +166,49 @@ describe('data-foco en las tarjetas destino', () => {
 describe('respeta reducir movimiento', () => {
   it('useFoco decide la clase con prefers-reduced-motion', () => {
     expect(fuente('composables', 'useFoco.ts')).toContain('(prefers-reduced-motion: reduce)');
+  });
+});
+
+describe('anillo de foco visible con teclado (D54a, C2)', () => {
+  const css = readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'estilos.css'), 'utf8');
+  const regla = (selector: RegExp): string => {
+    const m = new RegExp(`${selector.source}[^{]*[{]([^}]*)[}]`, 's').exec(css);
+    return m?.[1] ?? '';
+  };
+
+  it('una regla global :focus-visible cubre botones, pestañas, menú, interruptores, casillas y tarjetas', () => {
+    const selectores = css
+      .split('}')
+      .filter((b) => b.includes(':focus-visible') && b.includes('outline'))
+      .join(' ');
+    for (const s of [
+      '.n-button',
+      '.n-tabs-tab',
+      '.n-menu-item-content',
+      '.n-switch',
+      '.n-checkbox',
+      '.tarjeta',
+      "[role='button']",
+      'button',
+    ]) {
+      expect(selectores, s).toContain(s);
+    }
+  });
+
+  it('el anillo es de 2 px con el acento del tema y no se pinta con el ratón', () => {
+    const cuerpo = regla(/:focus-visible/);
+    expect(cuerpo).toMatch(/outline:\s*2px solid var\(--acento\)/);
+    expect(cuerpo).toMatch(/outline-offset/);
+    expect(css).not.toMatch(/\.n-button:focus\s*\{/);
+  });
+
+  it('el acento da al menos 3:1 (WCAG 1.4.11) sobre el fondo en claro y en oscuro', async () => {
+    const { contraste, primarioDe } = await import('../src/renderer/tema');
+    for (const fondo of ['#f5f6f8', '#ffffff', '#fbfbfc', ...FONDOS_D2.claro]) {
+      expect(contraste(primarioDe(null, false), fondo), fondo).toBeGreaterThanOrEqual(3);
+    }
+    for (const fondo of ['#121317', '#1a1b21', '#17181d', ...FONDOS_D2.oscuro]) {
+      expect(contraste(primarioDe(null, true), fondo), fondo).toBeGreaterThanOrEqual(3);
+    }
   });
 });

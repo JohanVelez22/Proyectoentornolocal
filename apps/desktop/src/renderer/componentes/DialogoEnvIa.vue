@@ -299,11 +299,7 @@ async function escribir(): Promise<void> {
           <p class="alerta-texto">{{ versionado ? t.versionadoTexto : t.desconocidoTexto }}</p>
           <div class="comando">
             <pre class="mono">{{ versionado ? COMANDO_GIT : COMANDO_REVISAR }}</pre>
-            <NButton
-              size="tiny"
-              secondary
-              @click="copiar(versionado ? COMANDO_GIT : COMANDO_REVISAR)"
-            >
+            <NButton size="tiny" ghost @click="copiar(versionado ? COMANDO_GIT : COMANDO_REVISAR)">
               <template #icon
                 ><NIcon><Copy /></NIcon
               ></template>

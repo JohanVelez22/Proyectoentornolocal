@@ -2,6 +2,7 @@
 import {
   CopyOutline,
   Albums,
+  CloudUploadOutline,
   Construct,
   CreateOutline,
   DocumentText,
@@ -16,6 +17,7 @@ import {
   ChevronDown,
   Server,
   Terminal,
+  ShareOutline,
   TrashOutline,
   Warning,
 } from '@vicons/ionicons5';
@@ -44,11 +46,13 @@ import type {
 } from '../../shared/api';
 import { avisoEditorSustituido } from '../utilidades/editores';
 import { destinoBase } from '../utilidades/foco';
-import { textoPma } from '../utilidades/phpmyadmin';
 import { api } from '../api';
 import { mensajeDeError, useAccion } from '../composables/useAccion';
+import { useAbrirBd } from '../composables/useAbrirBd';
 import { textos } from '../i18n';
 import { useHosts } from '../stores/hosts';
+import { useCopias } from '../stores/copias';
+import { useContrasenaCopias } from '../composables/useContrasenaCopias';
 import { useHttps } from '../stores/https';
 import { useProyectos } from '../stores/proyectos';
 import { useServicios } from '../stores/servicios';
@@ -63,6 +67,7 @@ import {
 import { avanceReceta, resumenReinstalar } from '../utilidades/proyectos';
 import BotonIcono from './BotonIcono.vue';
 import EstadoPunto from './EstadoPunto.vue';
+import LogoTecnologia from './LogoTecnologia.vue';
 import GitProyecto from './GitProyecto.vue';
 import ProcesosProyecto from './ProcesosProyecto.vue';
 import SeccionReverb from './SeccionReverb.vue';
@@ -73,7 +78,15 @@ import EditorVhost from './EditorVhost.vue';
 import SeccionFtpSitio from './SeccionFtpSitio.vue';
 import SeccionTareasSitio from './SeccionTareasSitio.vue';
 import SeccionPhpSitio from './SeccionPhpSitio.vue';
+import SeccionSubdominiosSitio from './SeccionSubdominiosSitio.vue';
+import SeccionBajoDemandaSitio from './SeccionBajoDemandaSitio.vue';
+import SeccionServidorWebSitio from './SeccionServidorWebSitio.vue';
+import SeccionPruebasSitio from './SeccionPruebasSitio.vue';
+import SeccionSandboxSitio from './SeccionSandboxSitio.vue';
+import SeccionTopologiaSitio from './SeccionTopologiaSitio.vue';
+import SeccionBaseProyecto from './SeccionBaseProyecto.vue';
 import { destinoIa } from '../rutas';
+import { abiertaActual, alternarTarjeta } from '../utilidades/proyectosPlegado';
 
 const props = defineProps<{ sitio: Sitio }>();
 const emit = defineEmits<{
@@ -87,6 +100,8 @@ const emit = defineEmits<{
   revisarReceta: [sitio: Sitio];
   verRegistros: [sitio: Sitio];
   guardarPlantilla: [sitio: Sitio];
+  /** Abrir «Exportar proyecto…» (un archivo .wolfcore). */
+  exportar: [sitio: Sitio];
   /** Abrir el gestor de variables del .env. */
   verEnv: [sitio: Sitio];
   /** Abrir el gestor de .env con variables propuestas ya cargadas (vista previa). */
@@ -104,7 +119,20 @@ const dialog = useDialog();
 const message = useMessage();
 const notification = useNotification();
 const { ejecutar, ocupado } = useAccion();
+const abrirBd = useAbrirBd();
 const router = useRouter();
+
+// Plegada por omisión (F7): solo una tarjeta abierta, y se recuerda cuál.
+const abierta = computed(() => abiertaActual.value === props.sitio.id);
+const idDetalle = `detalle-${props.sitio.id}`;
+const alternar = (): void => alternarTarjeta(props.sitio.id);
+/** Un clic en el texto de la tarjeta (no en un enlace, botón ni campo) la despliega o la pliega. */
+function clicCuerpo(e: MouseEvent): void {
+  const objetivo = e.target as HTMLElement | null;
+  if (objetivo?.closest('a, button, input, select, textarea, [role="button"], [tabindex]')) return;
+  if (window.getSelection()?.toString()) return;
+  alternar();
+}
 
 const nginx = computed(() => servicios.porId['nginx']);
 const estado = computed(() =>
@@ -123,6 +151,9 @@ const opciones: DropdownOption[] = [
   // Receta, ajustes y esquema de la base sin datos (nunca .env ni claves).
   { key: 'env', label: textos.env.accion, icon: icono(KeyOutline) },
   { key: 'plantilla', label: textos.plantillas.guardarComo, icon: icono(Albums) },
+  { key: 'exportar', label: textos.exportarProyecto.menu, icon: icono(ShareOutline) },
+  // Copia de seguridad de este proyecto (y su base de WolfCore Dev) en el destino de las copias.
+  { key: 'copiaNube', label: textos.copias.menuProyecto, icon: icono(CloudUploadOutline) },
   // Lleva a Agentes con el proyecto elegido: el agente se abre allí, con su diálogo.
   { key: 'agente', label: tp.tarjeta.abrirAgente, icon: icono(Chatbubbles) },
   { type: 'divider', key: 'd1' },
@@ -140,9 +171,39 @@ function elegir(clave: string | number): void {
   else if (clave === 'registros') emit('verRegistros', props.sitio);
   else if (clave === 'env') emit('verEnv', props.sitio);
   else if (clave === 'plantilla') emit('guardarPlantilla', props.sitio);
+  else if (clave === 'exportar') emit('exportar', props.sitio);
+  else if (clave === 'copiaNube') void copiaNube();
   else if (clave === 'agente')
     void router.push({ ...destinoIa('agentes'), query: { sitio: props.sitio.id } });
   else if (clave === 'borrar') confirmarBorrar();
+}
+
+/* ───── Copia de seguridad del proyecto (G3d) ───── */
+
+const copias = useCopias();
+const { pedir: pedirContrasena } = useContrasenaCopias();
+onMounted(() => copias.iniciar());
+
+/** «Copia en la nube ahora»: solo este proyecto (sin copias configuradas, lleva a su tarjeta). */
+async function copiaNube(): Promise<void> {
+  if (!copias.configuradas) {
+    message.info(textos.copias.menuSinConfigurar);
+    void router.push({ name: 'ajustes', query: { foco: 'copias' } });
+    return;
+  }
+  const clave = await pedirContrasena();
+  if (clave === null) return;
+  const r = await ejecutar('copiaNube', () =>
+    api().copias.hacerProyecto(
+      props.sitio.id,
+      clave === undefined ? undefined : { contrasena: clave },
+    ),
+  );
+  if (!r) return;
+  // Con algo sin incluir no hay mensaje de éxito: Ajustes › Copias dice qué faltó.
+  if (r.faltantes.length) message.warning(textos.p11c.respaldo.tituloCopia, { duration: 8000 });
+  else message.success(textos.copias.menuHecha(nombre.value));
+  if (r.soloNube > 0) message.warning(textos.copias.soloNube(r.soloNube), { duration: 10000 });
 }
 
 function confirmarBorrar(): void {
@@ -247,6 +308,7 @@ async function reinstalar(): Promise<void> {
 
 function abrirEditor(editor: IdEditor | null = null): void {
   if (ocupado('editor')) return;
+  void alAbrir();
   void ejecutar(
     'editor',
     async () => {
@@ -286,14 +348,44 @@ function elegirEditor(k: string | number): void {
   abrirEditor(k as IdEditor);
 }
 
+/**
+ * Arranque bajo demanda (G3c): abrir el proyecto avisa al núcleo, que con «Encender al abrir»
+ * enciende lo que necesita y está parado. Nunca impide abrir; dice qué encendió o qué falló.
+ */
+async function alAbrir(): Promise<void> {
+  const r = await api()
+    .sitios.alAbrir(props.sitio.id)
+    .catch(() => null);
+  if (!r) return;
+  if (r.encendidos.length) message.info(textos.bajoDemanda.encendidos(r.encendidos.join(', ')));
+  for (const f of r.fallos) {
+    notification.warning({
+      title: textos.bajoDemanda.fallo(f.nombre),
+      content: f.mensaje,
+      duration: 10000,
+      keepAliveOnHover: true,
+    });
+  }
+}
+
 function abrirSitio(): void {
-  void ejecutar('abrir', () => api().sistema.abrirUrl(url.value));
+  void ejecutar('abrir', async () => {
+    // El navegador espera a que Nginx y PHP estén arriba (si los enciende el arranque bajo demanda).
+    if (props.sitio.bajoDemanda?.alAbrir) await alAbrir();
+    else void alAbrir();
+    await api().sistema.abrirUrl(url.value);
+  });
 }
 function abrirSitioHttps(): void {
-  void ejecutar('abrirHttps', () => api().sistema.abrirUrl(urlSegura.value));
+  void ejecutar('abrirHttps', async () => {
+    if (props.sitio.bajoDemanda?.alAbrir) await alAbrir();
+    else void alAbrir();
+    await api().sistema.abrirUrl(urlSegura.value);
+  });
 }
 function abrirTerminal(terminal: IdTerminal | null = null): void {
   if (ocupado('terminal')) return;
+  void alAbrir();
   void ejecutar('terminal', () => api().terminal.abrir(props.sitio.id, terminal));
 }
 
@@ -338,38 +430,9 @@ const ayudaBd = computed(
 async function abrirBaseDatos(herramienta: HerramientaBd = 'adminer'): Promise<void> {
   if (ocupado('bd')) return;
   await ejecutar('bd', async () => {
-    const r = await api().adminer.proyecto(props.sitio.id);
-    baseDetectada.value = r.base?.base ?? null;
-    motorBase.value = r.base?.motor ?? null;
-    if (!r.base) {
-      message.warning(tp.tarjeta.sinBase);
-      return;
-    }
-    // Adminer solo da un motivo; phpMyAdmin además dice si falta una extensión o PHP no encaja.
-    let aviso: { titulo: string; contenido: string } | null = null;
-    if (herramienta === 'adminer') {
-      const d = await api().adminer.disponibilidad();
-      if (!d.disponible) aviso = { titulo: tp.tarjeta.adminerNoListo, contenido: d.motivo };
-    } else {
-      const d = await api().phpmyadmin.disponibilidad();
-      if (!d.disponible) {
-        aviso = { titulo: tp.tarjeta.phpMyAdminNoListo, contenido: textoPma(d) ?? d.motivo };
-      }
-    }
-    if (aviso) {
-      notification.warning({ title: aviso.titulo, content: aviso.contenido, duration: 8000 });
-      return;
-    }
-    // El proceso principal abre el navegador con un token de un solo uso: la clave no pasa por la
-    // URL, el historial ni esta ventana. Si entró como administrador (el proyecto usa root), se avisa.
-    const acceso = await api().accesoBd.abrir(props.sitio.id, herramienta);
-    if (!acceso.propio) {
-      const texto =
-        acceso.motivo === 'sin_clave'
-          ? tp.tarjeta.entroComoAdminSinClave
-          : tp.tarjeta.entroComoAdmin;
-      message.info(texto(acceso.usuario), { duration: 9000 });
-    }
+    const base = await abrirBd.abrir(props.sitio.id, herramienta);
+    baseDetectada.value = base?.base ?? null;
+    motorBase.value = base?.motor ?? null;
   });
 }
 
@@ -384,6 +447,9 @@ const opcionesBd = computed<DropdownOption[]>(() => [
   ...(motorBase.value && baseDetectada.value
     ? [{ key: 'verBases', label: tp.tarjeta.verEnBases }]
     : []),
+  { type: 'divider', key: 'd-redis' },
+  // REDIS_URL del Redis de WolfCore Dev en el .env (vista previa y copia antes de escribir).
+  { key: 'conectarRedis', label: tp.tarjeta.conectarRedis },
 ]);
 async function cambiarMenuBd(mostrar: boolean): Promise<void> {
   if (mostrar) {
@@ -395,6 +461,10 @@ async function cambiarMenuBd(mostrar: boolean): Promise<void> {
 }
 function elegirBd(k: string | number): void {
   menuBd.value = false;
+  if (k === 'conectarRedis') {
+    void conectarRedis();
+    return;
+  }
   if (k === 'verBases') {
     if (motorBase.value && baseDetectada.value) {
       void router.push(destinoBase(motorBase.value, baseDetectada.value));
@@ -403,27 +473,59 @@ function elegirBd(k: string | number): void {
   }
   void abrirBaseDatos(k as HerramientaBd);
 }
+/**
+ * «Conectar a Redis»: el núcleo dice si el .env ya tiene la REDIS_URL del Redis de WolfCore Dev.
+ * No escribe nada aquí: la variable se carga en el gestor de .env, que enseña la vista previa, hace
+ * la copia y escribe de forma atómica. Una REDIS_URL con otro valor solo se cambia (en su línea,
+ * sin duplicarla) si el usuario lo acepta antes.
+ */
+async function conectarRedis(): Promise<void> {
+  const p = await ejecutar('redis', () => api().env.propuestaRedis(props.sitio.id));
+  if (!p) return;
+  if (p.estado === 'igual') {
+    message.info(tp.tarjeta.redisYaConectado(p.url));
+    return;
+  }
+  if (p.estado === 'distinta') {
+    dialog.warning({
+      title: tp.tarjeta.redisDistintaTitulo,
+      content: tp.tarjeta.redisDistintaTexto(p.url),
+      positiveText: tp.tarjeta.redisDistintaConfirmar,
+      negativeText: textos.acciones.cancelar,
+      autoFocus: false,
+      onPositiveClick: () => emit('proponerEnv', props.sitio, p.variables),
+    });
+    return;
+  }
+  emit('proponerEnv', props.sitio, p.variables);
+}
 function abrirCarpeta(): void {
   void ejecutar('carpeta', () => api().sistema.abrirCarpeta(props.sitio.carpeta));
 }
 </script>
 
 <template>
-  <article class="fila" :class="{ reales: sitio.datosReales }" :data-foco="`sitio:${sitio.id}`">
+  <article
+    class="fila wc-tarjeta-tema wc-tarjeta-tema--fija"
+    :class="{ reales: sitio.datosReales }"
+    :data-foco="`sitio:${sitio.id}`"
+  >
     <div class="principal">
       <EstadoPunto :estado="estado.punto" :etiqueta="estado.etiqueta" solo-punto class="punto" />
-      <div class="cuerpo">
+      <div class="cuerpo" @click="clicCuerpo">
         <div class="linea">
           <h3 class="nombre"><TextoLargo :texto="nombre" :cola="10" :copiable="false" /></h3>
-          <NTag size="small" :bordered="false" class="etiqueta">{{
-            t.tiposCortos[sitio.tipo]
-          }}</NTag>
+          <NTag size="small" :bordered="false" class="etiqueta" data-testid="tipo-proyecto">
+            <template #icon><LogoTecnologia :id="sitio.tipo" :tamano="14" /></template>
+            {{ t.tiposCortos[sitio.tipo] }}
+          </NTag>
           <NTag
             v-if="usaPhp(sitio.tipo) && sitio.php"
             size="small"
             :bordered="false"
             class="etiqueta mono"
           >
+            <template #icon><LogoTecnologia id="php" :tamano="14" /></template>
             {{ t.php(sitio.php) }}
           </NTag>
           <NTag
@@ -567,7 +669,7 @@ function abrirCarpeta(): void {
           >
             <NButton
               size="small"
-              secondary
+              ghost
               class="grupo-der"
               :loading="ocupado('terminales')"
               :aria-label="textos.terminalSitio.elegir"
@@ -579,6 +681,37 @@ function abrirCarpeta(): void {
             </NButton>
           </MenuDesplegable>
         </div>
+        <NButton
+          size="small"
+          quaternary
+          class="detalles"
+          :aria-expanded="abierta"
+          :aria-controls="idDetalle"
+          @click="alternar"
+        >
+          {{ textos.tarjetaProyecto.detalles }}
+          <template #icon
+            ><NIcon class="flecha" :class="{ girada: abierta }" aria-hidden="true"
+              ><ChevronDown /></NIcon
+          ></template>
+        </NButton>
+        <MenuDesplegable trigger="click" :options="opciones" alinear-fin @select="elegir">
+          <NButton
+            size="small"
+            quaternary
+            :aria-label="textos.acciones.masAcciones"
+            :title="textos.acciones.masAcciones"
+          >
+            <template #icon
+              ><NIcon><EllipsisHorizontal /></NIcon
+            ></template>
+          </NButton>
+        </MenuDesplegable>
+      </div>
+    </div>
+
+    <div v-if="abierta" :id="idDetalle" class="pie">
+      <div class="herramientas">
         <div class="grupo">
           <BotonIcono
             :icono="Server"
@@ -598,7 +731,7 @@ function abrirCarpeta(): void {
           >
             <NButton
               size="small"
-              secondary
+              ghost
               class="grupo-der"
               :loading="ocupado('bdMenu')"
               :aria-label="tp.tarjeta.elegirBd"
@@ -629,7 +762,7 @@ function abrirCarpeta(): void {
           >
             <NButton
               size="small"
-              secondary
+              ghost
               class="grupo-der"
               :loading="ocupado('editores')"
               :aria-label="textos.editorSitio.elegir"
@@ -641,22 +774,7 @@ function abrirCarpeta(): void {
             </NButton>
           </MenuDesplegable>
         </div>
-        <MenuDesplegable trigger="click" :options="opciones" alinear-fin @select="elegir">
-          <NButton
-            size="small"
-            quaternary
-            :aria-label="textos.acciones.masAcciones"
-            :title="textos.acciones.masAcciones"
-          >
-            <template #icon
-              ><NIcon><EllipsisHorizontal /></NIcon
-            ></template>
-          </NButton>
-        </MenuDesplegable>
       </div>
-    </div>
-
-    <div class="pie">
       <GitProyecto :sitio="sitio" />
       <div class="receta">
         <span class="receta-titulo">{{ tp.tarjeta.receta }}</span>
@@ -686,14 +804,14 @@ function abrirCarpeta(): void {
         <NButton
           v-if="receta.estado !== 'inactiva'"
           size="tiny"
-          quaternary
+          ghost
           @click="emit('verPreparacion', sitio)"
         >
           {{ tp.tarjeta.verPreparacion }}
         </NButton>
         <NTooltip v-if="!sitio.confiado">
           <template #trigger>
-            <NButton size="tiny" type="primary" secondary @click="emit('revisarReceta', sitio)">
+            <NButton size="tiny" type="primary" ghost @click="emit('revisarReceta', sitio)">
               <template #icon
                 ><NIcon><Construct /></NIcon
               ></template>
@@ -705,7 +823,7 @@ function abrirCarpeta(): void {
         <NButton
           v-else
           size="tiny"
-          secondary
+          ghost
           :disabled="receta.estado === 'corriendo'"
           :loading="ocupado('resumen')"
           @click="reinstalar"
@@ -716,57 +834,62 @@ function abrirCarpeta(): void {
           {{ tp.tarjeta.reinstalar }}
         </NButton>
       </div>
+      <SeccionBaseProyecto :sitio="sitio" />
       <ProcesosProyecto :sitio="sitio" @aplicado="(r) => emit('aplicado', r)" />
       <SeccionReverb :sitio="sitio" @proponer="(s, v) => emit('proponerEnv', s, v)" />
       <SeccionTareasSitio :sitio="sitio" />
-      <InterruptorTunel :sitio="sitio" />
-      <InterruptorLan :sitio="sitio" />
+      <SeccionPruebasSitio :sitio="sitio" />
       <SeccionPhpSitio :sitio="sitio" @aplicado="(r) => emit('aplicado', r)" />
+      <SeccionServidorWebSitio :sitio="sitio" @aplicado="(r) => emit('aplicado', r)" />
+      <SeccionTopologiaSitio :sitio="sitio" />
       <EditorVhost :sitio="sitio" />
-      <SeccionFtpSitio :sitio="sitio" />
+      <SeccionSubdominiosSitio :sitio="sitio" @aplicado="(r) => emit('aplicado', r)" />
+      <SeccionBajoDemandaSitio :sitio="sitio" />
+      <SeccionSandboxSitio :sitio="sitio" />
+      <section class="compartir" :aria-label="textos.tarjetaProyecto.compartir">
+        <span class="compartir-titulo">{{ textos.tarjetaProyecto.compartir }}</span>
+        <InterruptorTunel :sitio="sitio" />
+        <InterruptorLan :sitio="sitio" />
+        <SeccionFtpSitio :sitio="sitio" />
+      </section>
     </div>
   </article>
 </template>
 
 <style scoped>
 .fila {
-  border-radius: 12px;
-  border: 1px solid rgba(128, 128, 128, 0.2);
-  background: rgba(128, 128, 128, 0.045);
-  transition: border-color 0.15s ease;
+  /* El relleno lo ponen sus filas internas (.principal y los paneles). */
+  padding: 0;
 }
 .fila.reales {
   box-shadow: inset 3px 0 0 rgba(220, 38, 38, 0.55);
 }
-.fila:hover {
-  border-color: rgba(128, 128, 128, 0.34);
-}
 .principal {
   display: flex;
   align-items: flex-start;
-  gap: 14px;
-  padding: 14px 16px 12px;
+  gap: var(--wc-esp-3);
+  padding: var(--wc-esp-3) var(--wc-esp-4) var(--wc-esp-3);
 }
 .punto {
-  margin-top: 7px;
+  margin-top: var(--wc-esp-2);
 }
 .cuerpo {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--wc-esp-1);
 }
 .linea {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px 8px;
+  gap: var(--wc-esp-2) var(--wc-esp-2);
   min-width: 0;
 }
 .nombre {
   margin: 0;
-  font-size: 14.5px;
+  font-size: var(--wc-texto-md);
   font-weight: 600;
   min-width: 0;
   max-width: 100%;
@@ -775,7 +898,7 @@ function abrirCarpeta(): void {
   font-family: var(--fuente-mono);
 }
 .secundaria {
-  font-size: 12.5px;
+  font-size: var(--wc-texto-sm);
 }
 .dominio {
   font-family: var(--fuente-mono);
@@ -785,18 +908,18 @@ function abrirCarpeta(): void {
 .dominio.seguro {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--wc-esp-1);
   color: var(--texto-ok);
 }
 .candado {
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
 }
 .https-pendiente {
   display: flex;
   align-items: flex-start;
-  gap: 6px;
+  gap: var(--wc-esp-2);
   margin: 2px 0 0;
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
   color: var(--texto-aviso);
 }
 .https-pendiente .n-icon {
@@ -818,7 +941,7 @@ function abrirCarpeta(): void {
   border-radius: 4px;
 }
 .alias {
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
   opacity: 0.75;
   cursor: default;
 }
@@ -827,13 +950,13 @@ function abrirCarpeta(): void {
 }
 .nota {
   margin: 2px 0 0;
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
   opacity: 0.75;
 }
 .acciones {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--wc-esp-2);
   flex: none;
 }
 /* Terminal + elegir terminal: un solo control partido. */
@@ -853,19 +976,19 @@ function abrirCarpeta(): void {
 }
 .ruta {
   font-family: var(--fuente-mono);
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
 }
 .avisos {
   margin: 2px 0 0;
   padding: 0;
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
   color: var(--texto-aviso);
 }
 .avisos li {
   list-style: none;
   display: flex;
   align-items: flex-start;
-  gap: 4px;
+  gap: var(--wc-esp-1);
 }
 .avisos .n-icon {
   margin-top: 2px;
@@ -874,11 +997,13 @@ function abrirCarpeta(): void {
 .receta {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 12.5px;
+  gap: var(--wc-esp-2);
+  /* El mismo alto de fila que el resto de la ficha. */
+  min-height: var(--wc-esp-8);
+  font-size: var(--wc-texto-sm);
 }
 .receta-titulo {
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
   font-weight: 600;
   opacity: 0.76;
 }
@@ -888,11 +1013,70 @@ function abrirCarpeta(): void {
 .espacio {
   flex: 1;
 }
+/* Plegada (F7): una fila de 72 px con lo esencial; el detalle se abre con «Detalles». */
+.principal {
+  box-sizing: border-box;
+  min-height: var(--wc-alto-tarjeta-plegada);
+  align-items: center;
+}
+.principal .punto {
+  margin-top: 0;
+}
+.cuerpo {
+  cursor: pointer;
+}
+.detalles .flecha {
+  transition: transform 0.15s ease;
+}
+.detalles .flecha.girada {
+  transform: rotate(180deg);
+}
+.herramientas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wc-esp-2);
+}
+.compartir {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-2);
+  padding-top: var(--wc-esp-2);
+  border-top: 1px solid rgba(128, 128, 128, 0.14);
+}
+.compartir-titulo {
+  font-size: var(--wc-texto-xs);
+  font-weight: 600;
+  opacity: 0.75;
+}
+@media (prefers-reduced-motion: reduce) {
+  .detalles .flecha {
+    transition: none;
+  }
+}
 .pie {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 8px 16px 10px 38px;
+  gap: var(--wc-esp-2);
+  padding: var(--wc-esp-2) var(--wc-esp-4) var(--wc-esp-2) var(--wc-esp-8);
   border-top: 1px solid rgba(128, 128, 128, 0.14);
+}
+/*
+ * Filas del detalle (Preparación, Procesos, Tareas, Pruebas, PHP, Servidor web, Nginx,
+ * Subdominios, Arranque, Sandbox): la etiqueta con el mismo tamaño y peso y en una columna de
+ * ancho fijo, así los estados y los «Configurar» quedan alineados unos bajo otros.
+ */
+.pie .receta-titulo,
+.pie :deep(.procesos > .cabecera > .titulo),
+.pie :deep(.cabeza > .etiqueta) {
+  flex: none;
+  min-width: 8.5rem;
+  font-size: var(--wc-texto-sm);
+  font-weight: 600;
+  color: inherit;
+  opacity: 0.85;
+}
+.pie :deep(.cabeza) {
+  column-gap: var(--wc-esp-3);
 }
 </style>

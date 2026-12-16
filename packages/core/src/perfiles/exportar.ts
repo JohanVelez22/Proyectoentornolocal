@@ -112,7 +112,17 @@ export async function exportarPerfil(
     // Bases (opcional): volcados lógicos de las instancias encendidas.
     const bases: ManifiestoPerfil['bases'] = [];
     if (o.bases) {
-      for (const b of await d.basesParaExportar()) {
+      const inventario = d.inventarioBases
+        ? await d.inventarioBases()
+        : { bases: await d.basesParaExportar(), sinVolcar: [] };
+      // Una instancia apagada o que no responde tiene bases que no viajan: se dice.
+      for (const s of inventario.sinVolcar) {
+        avisos.push({
+          codigo: 'instancia_no_incluida',
+          datos: { instancia: s.instancia, motivo: s.motivo },
+        });
+      }
+      for (const b of inventario.bases) {
         const carpeta = path.join(stage, 'trabajo', `${bases.length}`);
         try {
           const v = await d.volcarBase(b.instancia, b.base, carpeta);

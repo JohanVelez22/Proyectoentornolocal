@@ -18,6 +18,7 @@ import { estiloDe as estiloDeTipo } from '../pasos/env';
 import { diffEnv, type DiffEnv } from './diff';
 import { aplicarCambios, diffTexto, validarCambios, type CambiosEnv } from './escribir';
 import { enmascarar, esSecreta, escribirEnv, leerEnv, type LineaEnv } from './leer';
+import { propuestaRedis, type PropuestaRedis } from './redis';
 import {
   BLOQUES_ENV,
   PLANTILLAS_ENV,
@@ -90,6 +91,8 @@ export interface DepsGestorEnv {
   puertos: () => Promise<{ correo: number | null; redis: number | null }>;
   /** Puerto y master key de Meilisearch, o null si no está instalado. Nunca va al renderer. */
   meilisearch?: () => Promise<{ puerto: number; clave: string } | null>;
+  /** Puerto del Redis de WolfCore Dev, o null si no está instalado. */
+  redis?: () => Promise<{ puerto: number } | null>;
 }
 
 /** Lee un archivo de texto del proyecto: null si no existe; enlaces y archivos enormes se rechazan. */
@@ -211,6 +214,24 @@ export class GestorEnv {
       });
     }
     return l.valor!;
+  }
+
+  /**
+   * «Conectar a Redis»: propone `REDIS_URL=redis://127.0.0.1:<puerto>` del Redis de WolfCore Dev.
+   * No escribe nada: la propuesta se carga en el gestor, que enseña la vista previa, hace la copia
+   * y escribe de forma atómica (`vistaPrevia` y `guardar`). Una `REDIS_URL` que ya existe nunca se
+   * duplica, y su valor (que puede llevar una clave) no sale de aquí.
+   */
+  async propuestaRedis(sitioId: string): Promise<PropuestaRedis> {
+    const s = await this.sitioExistente(sitioId);
+    const redis = (await this.d.redis?.()) ?? null;
+    if (redis === null) {
+      throw new ErrorWolf(
+        'env.redis_no_disponible',
+        'Redis no está instalado: instálelo en Servicios.',
+      );
+    }
+    return propuestaRedis(await leerArchivo(path.join(s.carpeta, '.env')), redis.puerto);
   }
 
   /** Cambios del pedido ya resueltos (ejemplo y bloques incluidos) y validados. */

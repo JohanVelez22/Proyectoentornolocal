@@ -37,6 +37,7 @@ import {
   definerMysql,
   MAX_BYTES_ESQUEMA,
   nombreDuenoMysql,
+  quitarDefiner,
   quitarRestrict,
   revisarSql,
 } from './sqlPermitido';
@@ -143,6 +144,8 @@ export interface DepsRespaldos {
   reloj?: () => Date;
   /** Por defecto %SystemRoot%\System32\tar.exe (bsdtar de Windows, no el de Git). */
   rutaTar?: string;
+  /** Tope de lo que declara un archivo comprimido antes de extraerlo (por defecto 64 GiB; pruebas). */
+  maxBytesExtraer?: number;
   /** Tope del volcado de datos de un programa ajeno (por defecto 4 GiB; pruebas). */
   maxBytesDatosAjenos?: number;
   /** Vigilancia del volcado del origen (por omisión cada 2 s, corte a los 120 s sin avance). */
@@ -157,6 +160,10 @@ export interface DepsRespaldos {
 
 export const MENSAJE_DESCOMPRIMA = 'Descomprima el archivo y elija el .sql o .dump que contiene';
 export const MENSAJE_VARIOS = 'Hay varios respaldos dentro; descomprima y elija uno';
+export const MENSAJE_COMPRIMIDO_GRANDE =
+  'El archivo comprimido es demasiado grande para extraerlo aquí: descomprímalo y elija el .sql o .dump';
+const MAX_BYTES_EXTRAER = 64 * 1024 * 1024 * 1024;
+const MAX_ENTRADAS_EXTRAER = 50_000;
 
 const SISTEMA: Record<MotorSql, string[]> = {
   mysql: ['mysql', 'information_schema', 'performance_schema', 'sys'],
@@ -323,6 +330,14 @@ const CAMBIO_BASE: Record<'pg' | 'mysql', RegExp> = {
 };
 /** `\c` / `\connect` de psql al principio de la línea. */
 const CONECTAR_PSQL = /^\s*\\c(?:onnect)?(?:\s|$)/;
+/**
+ * Errores de psql que trae cualquier volcado de texto hecho en otro equipo y no pierden nada: el
+ * dueño de allí no existe aquí (todo queda a nombre del dueño de la base) y el comentario de una
+ * extensión solo lo puede poner su dueño. No son avisos para la persona.
+ */
+const RUIDO_PSQL_AJENO =
+  /ERROR:\s+(?:role "[^"]*" does not exist|no existe el rol «[^»]*»|must be owner of extension \S+|debe ser dueño de la extensión \S+)\s*$/;
+
 /** Líneas \restrict / \unrestrict propias del archivo (pg_dump 17.6+). */
 const RESTRICT = /^\s*\\(?:un)?restrict\b/;
 /** Solo se mira el principio de cada línea (un INSERT puede medir megas). */
@@ -371,7 +386,45 @@ interface EstadoLexico {
   copyPendiente: boolean;
   /** Terminadores de sentencia vistos hasta ahora (para contar los de cada línea). */
   sentencias: number;
+  /** Revisión de un respaldo ajeno: código (y textos que no son datos) de la sentencia en curso. */
+  rev: string;
+  /** La sentencia en curso solo carga datos (INSERT, REPLACE…): sus textos no se revisan. */
+  datos: boolean;
 }
+
+/** Sentencias cuyos textos son datos del usuario, no código. */
+const SENTENCIAS_DE_DATOS = new Set(['INSERT', 'REPLACE', 'UPDATE', 'COMMENT', 'VALUES']);
+const MAX_REVISION = 16 * 1024;
+const SOLAPE_REVISION = 96;
+
+/**
+ * Construcciones que un respaldo no necesita y que alcanzan el sistema de archivos o ejecutan
+ * programas en el servidor. Es la segunda barrera: la primera es el usuario limitado que ejecuta
+ * el SQL. Se aplican al código sin comentarios (y a los cuerpos de rutinas), nunca a los datos.
+ */
+const PELIGROS_RESPALDO: readonly (readonly [RegExp, string])[] = [
+  [/\b(?:FROM|TO)\s+PROGRAM\b/i, 'COPY … PROGRAM'],
+  [/\bCOPY\b[^;]*?\b(?:FROM|TO)\s+(?:E|U&)?'/i, 'COPY con un archivo del servidor'],
+  [/\bINTO\s+(?:OUT|DUMP)FILE\b/i, 'INTO OUTFILE'],
+  [/\bLOAD\s+(?:DATA|XML)\b/i, 'LOAD DATA'],
+  [/\bLOAD_FILE\s*\(/i, 'LOAD_FILE'],
+  [/\bSONAME\b/i, 'SONAME'],
+  [/\bINSTALL\s+(?:PLUGIN|COMPONENT)\b/i, 'INSTALL PLUGIN'],
+  [/\bLO_(?:IMPORT|EXPORT)\b/i, 'lo_import / lo_export'],
+  [
+    /\bPG_(?:READ|WRITE)_(?:SERVER_|BINARY_)?FILES?\b|\bPG_FILE_(?:WRITE|UNLINK|RENAME|SYNC)\b|\bPG_LS_DIR\b/i,
+    'funciones de archivos del servidor',
+  ],
+  [
+    /\bLANGUAGE\s+['"]?(?:C|INTERNAL|PL(?:PYTHON\d?|PERL|TCL)U|PLSH)['"]?(?![\w$])/i,
+    'un lenguaje sin restricciones',
+  ],
+  [/\bALTER\s+SYSTEM\b/i, 'ALTER SYSTEM'],
+];
+const EXTENSION_PEDIDA = /\bCREATE\s+EXTENSION\s+(?:IF\s+NOT\s+EXISTS\s+)?"?([A-Za-z0-9_-]+)"?/gi;
+
+export const MENSAJE_RESPALDO_PELIGROSO =
+  'El respaldo trae instrucciones que un respaldo no necesita y que pueden leer o escribir archivos o ejecutar programas en este equipo; no se restauró nada.';
 
 /**
  * Una lectura de la sintaxis SQL bajo un modo de escapes: comillas ('…', "…", `…`, E'…' de
@@ -383,11 +436,15 @@ interface EstadoLexico {
 class Hipotesis {
   e: EstadoLexico;
   meta = false;
+  /** Primera construcción peligrosa vista (solo con `revisar`); no se borra al volver atrás. */
+  peligro: string | null = null;
+  readonly extensiones = new Set<string>();
 
   constructor(
     private readonly mysql: boolean,
     private readonly estricto: boolean,
     escapesTexto: boolean,
+    private readonly revisar = false,
   ) {
     this.e = {
       modo: 'normal',
@@ -412,7 +469,40 @@ class Hipotesis {
       stdin: false,
       copyPendiente: false,
       sentencias: 0,
+      rev: '',
+      datos: false,
     };
+  }
+
+  /** Revisa lo acumulado de la sentencia en curso. Con `fin`, además lo descarta. */
+  revisarAhora(fin: boolean): void {
+    if (!this.revisar) return;
+    const e = this.e;
+    if (e.rev !== '') {
+      if (!this.peligro) {
+        for (const [patron, nombre] of PELIGROS_RESPALDO) {
+          if (patron.test(e.rev)) {
+            this.peligro = nombre;
+            break;
+          }
+        }
+      }
+      if (!this.mysql) {
+        EXTENSION_PEDIDA.lastIndex = 0;
+        for (let m = EXTENSION_PEDIDA.exec(e.rev); m; m = EXTENSION_PEDIDA.exec(e.rev)) {
+          this.extensiones.add(m[1]!.toLowerCase());
+        }
+      }
+    }
+    e.rev = fin ? '' : e.rev.slice(-SOLAPE_REVISION);
+  }
+
+  /** Un carácter de código (los espacios y los comentarios llegan como un solo espacio). */
+  private ver(c: string): void {
+    const e = this.e;
+    if (c === ' ' && e.rev.endsWith(' ')) return;
+    e.rev += c;
+    if (e.rev.length > MAX_REVISION) this.revisarAhora(false);
   }
 
   /** En SQL normal, sin nada pendiente: una línea así se puede comentar entera. */
@@ -431,7 +521,10 @@ class Hipotesis {
     const e = this.e;
     if (!e.palabra) return;
     const p = e.palabra.toUpperCase();
-    if (e.primera) e.copy = !this.mysql && p === 'COPY';
+    if (e.primera) {
+      e.copy = !this.mysql && p === 'COPY';
+      e.datos = SENTENCIAS_DE_DATOS.has(p);
+    }
     if (e.copy && e.palabraAnt === 'FROM' && p === 'STDIN') e.stdin = true;
     e.palabraAnt = p;
     e.palabra = '';
@@ -443,6 +536,10 @@ class Hipotesis {
     e.vacia = false;
     e.inicio = e.cola.endsWith(e.delimitador);
     if (e.inicio) {
+      if (this.revisar) {
+        this.revisarAhora(true);
+        e.datos = false;
+      }
       e.sentencias++;
       // Fin de sentencia: un COPY … FROM stdin deja los datos para la línea siguiente.
       if (e.copy && e.stdin) e.copyPendiente = true;
@@ -463,6 +560,7 @@ class Hipotesis {
     const t = e.resto + trozo;
     e.resto = '';
     const n = t.length;
+    const rev = this.revisar;
     for (let i = 0; i < n; i++) {
       const c = t[i]!;
       switch (e.modo) {
@@ -488,14 +586,18 @@ class Hipotesis {
           continue;
         }
         case 'comilla':
+          // Los textos de una sentencia que no es de datos (el cuerpo de una rutina, un PREPARE)
+          // se revisan como código; los identificadores entre comillas, siempre.
           if (c === '\\' && e.escapes) {
             if (i + 1 >= n) {
               e.resto = '\\';
               return;
             }
             i++;
-          } else if (c === e.comilla) {
-            e.modo = 'normal';
+            if (rev && !e.datos) this.ver(t[i]!);
+          } else {
+            if (rev && (!e.datos || e.comilla === '`')) this.ver(c);
+            if (c === e.comilla) e.modo = 'normal';
           }
           this.anterior(c);
           continue;
@@ -505,6 +607,9 @@ class Hipotesis {
               e.resto = t.slice(i);
               return;
             }
+          }
+          if (rev) this.ver(c);
+          if (c === '$') {
             if (t.startsWith(e.etiqueta, i)) {
               e.modo = 'normal';
               i += e.etiqueta.length - 1;
@@ -521,6 +626,7 @@ class Hipotesis {
       if (esIdentificador(c) && !abreDolar) {
         if (!e.palabra) e.primera = e.vacia;
         if (e.palabra.length < 16) e.palabra += c;
+        if (rev) this.ver(c);
         this.significativo(c);
         this.anterior(c);
         continue;
@@ -531,6 +637,7 @@ class Hipotesis {
         this.meta = true;
       }
       if (ESPACIO.test(c)) {
+        if (rev) this.ver(' ');
         this.anterior(c);
         continue;
       }
@@ -549,13 +656,17 @@ class Hipotesis {
         if (!this.mysql || tercero!.charCodeAt(0) <= 0x20) {
           e.modo = 'linea';
           i++;
+          if (rev) this.ver(' ');
           this.anterior('-');
           continue;
         }
+        if (rev) this.ver(c);
         this.significativo(c);
       } else if (c === '#' && this.mysql) {
         e.modo = 'linea';
+        if (rev) this.ver(' ');
       } else if (c === '/' && sig === '*') {
+        if (rev) this.ver(' ');
         if (this.mysql) {
           const tercero = t[i + 2];
           if (tercero === undefined || (tercero === 'M' && t[i + 3] === undefined)) {
@@ -577,6 +688,7 @@ class Hipotesis {
         i++;
       } else if (c === '*' && sig === '/' && e.ejecutable) {
         e.ejecutable = false;
+        if (rev) this.ver(' ');
         i++;
         this.anterior(' ');
         continue;
@@ -589,6 +701,7 @@ class Hipotesis {
             ? e.escapesTexto
             : false
           : c === "'" && (textoE || e.escapesTexto);
+        if (rev) this.ver(c);
         this.significativo(c);
       } else if (abreDolar) {
         ETIQUETA_DOLAR.lastIndex = i;
@@ -597,15 +710,18 @@ class Hipotesis {
           e.etiqueta = m[0];
           e.modo = 'dolar';
           i += m[0].length - 1;
+          if (rev) this.ver('$');
           this.significativo('$');
         } else if (n - i < 64 && !t.includes('\n', i)) {
           // Puede ser una etiqueta partida entre trozos: se decide con el siguiente.
           e.resto = t.slice(i);
           return;
         } else {
+          if (rev) this.ver(c);
           this.significativo(c);
         }
       } else {
+        if (rev) this.ver(c);
         this.significativo(c);
       }
       this.anterior(t[i]!);
@@ -621,10 +737,21 @@ class Hipotesis {
 class Lexico {
   readonly h: Hipotesis[];
 
-  constructor(mysql: boolean, estricto: boolean) {
+  constructor(mysql: boolean, estricto: boolean, revisar = false) {
     const porDefecto = mysql; // MySQL: \ escapa; PostgreSQL: standard_conforming_strings = on
-    this.h = [new Hipotesis(mysql, estricto, porDefecto)];
-    if (estricto) this.h.push(new Hipotesis(mysql, estricto, !porDefecto));
+    this.h = [new Hipotesis(mysql, estricto, porDefecto, revisar)];
+    if (estricto) this.h.push(new Hipotesis(mysql, estricto, !porDefecto, revisar));
+  }
+
+  /** Construcción peligrosa que vio alguna lectura (basta una), o null. */
+  peligro(fin = false): string | null {
+    if (fin) for (const x of this.h) x.revisarAhora(true);
+    return this.h.find((x) => x.peligro)?.peligro ?? null;
+  }
+
+  /** Extensiones de PostgreSQL que pide el archivo (según cualquiera de las lecturas). */
+  extensiones(): string[] {
+    return [...new Set(this.h.flatMap((x) => [...x.extensiones]))];
   }
 
   guardar(): EstadoLexico[] {
@@ -640,7 +767,9 @@ class Lexico {
   /** Tras DELIMITER o un COPY: estado limpio al principio de sentencia. */
   reiniciar(delimitador?: string): void {
     for (const x of this.h) {
+      x.revisarAhora(true);
       const e = x.e;
+      e.datos = false;
       e.modo = 'normal';
       e.resto = '';
       e.inicio = true;
@@ -713,6 +842,13 @@ export interface OpcionesFiltro {
    * corta el flujo con `MENSAJE_DATOS_NO_PERMITIDOS`.
    */
   soloDatos?: boolean;
+  /**
+   * Respaldo de un tercero: corta el flujo (con `bd.respaldo_peligroso`) ante construcciones que
+   * leen o escriben archivos del servidor o ejecutan programas.
+   */
+  revisar?: boolean;
+  /** MySQL/MariaDB: quita los DEFINER; los objetos quedan a nombre de la cuenta que restaura. */
+  sinDefiner?: boolean;
 }
 
 export const MENSAJE_DATOS_NO_PERMITIDOS =
@@ -791,6 +927,7 @@ export class FiltroCambioDeBase extends Transform {
   /** `soloDatos`: terminadores de sentencia que llevaba el léxico al empezar la línea en curso. */
   private sentenciasAlEmpezar = 0;
   private datosRechazados = false;
+  private peligro: string | null = null;
 
   constructor(
     private readonly tipo: 'pg' | 'mysql',
@@ -801,7 +938,19 @@ export class FiltroCambioDeBase extends Transform {
     this.restringido = tipo === 'pg' && !!opciones.claveRestrict;
     this.estricto = tipo === 'pg' && !this.restringido;
     this.mensaje = this.estricto ? MENSAJE_NO_NEUTRALIZABLE_PSQL : MENSAJE_NO_NEUTRALIZABLE;
-    this.lexico = new Lexico(tipo === 'mysql', this.estricto);
+    this.lexico = new Lexico(tipo === 'mysql', this.estricto, opciones.revisar === true);
+  }
+
+  /** Extensiones de PostgreSQL que pide el archivo leído hasta ahora. */
+  extensiones(): string[] {
+    return this.lexico.extensiones();
+  }
+
+  /** false si la revisión de un respaldo ajeno encontró algo que no se ejecuta. */
+  private sinPeligro(fin = false): boolean {
+    if (!this.opciones.revisar) return true;
+    this.peligro ??= this.lexico.peligro(fin);
+    return this.peligro === null;
   }
 
   private prefijo(): void {
@@ -813,6 +962,13 @@ export class FiltroCambioDeBase extends Transform {
   }
 
   private fallo(): Error {
+    if (this.peligro) {
+      return new ErrorWolf(
+        'bd.respaldo_peligroso',
+        `${MENSAJE_RESPALDO_PELIGROSO} (${this.peligro})`,
+        { motivo: this.peligro },
+      );
+    }
     return new Error(this.datosRechazados ? MENSAJE_DATOS_NO_PERMITIDOS : this.mensaje);
   }
 
@@ -828,7 +984,7 @@ export class FiltroCambioDeBase extends Transform {
           return;
         }
         i = fin;
-        if (j !== -1 && !this.finDeLinea()) {
+        if (j !== -1 && (!this.sinPeligro() || !this.finDeLinea())) {
           cb(this.fallo());
           return;
         }
@@ -841,7 +997,7 @@ export class FiltroCambioDeBase extends Transform {
       const completa = j !== -1 && corte === finLinea;
       i = corte;
       if (completa || this.largo >= MAX_CABEZA_LINEA) {
-        if (!this.soltar()) {
+        if (!this.soltar() || !this.sinPeligro()) {
           cb(this.fallo());
           return;
         }
@@ -857,7 +1013,7 @@ export class FiltroCambioDeBase extends Transform {
 
   override _flush(cb: TransformCallback): void {
     this.prefijo();
-    if (this.largo > 0 && !this.soltar()) {
+    if ((this.largo > 0 && !this.soltar()) || !this.sinPeligro(true)) {
       cb(this.fallo());
       return;
     }
@@ -870,6 +1026,7 @@ export class FiltroCambioDeBase extends Transform {
     if (!this.enCopy && !this.saltarLinea) {
       // Un meta-comando en la parte ya enviada de la línea no se puede comentar.
       if (this.lexico.avanzar(b.toString('latin1')).some(Boolean)) return false;
+      if (!this.sinPeligro()) return false;
       if (this.opciones.soloDatos && this.tipo === 'mysql') {
         // El resto de una línea larga: ni una sentencia más, ni nada tras la que cierra.
         const e = this.lexico.h[0]!.e;
@@ -965,7 +1122,7 @@ export class FiltroCambioDeBase extends Transform {
     if (this.tipo === 'pg' && todasLimpias && RESTRICT.test(sinBom)) {
       // \restrict / \unrestrict del archivo: fuera (manda el nuestro). Si la línea no empieza
       // en SQL normal, pasa como está: psql, restringido con nuestra clave, la rechaza.
-      this.alOmitir(mostrar(), 'psql');
+      // Sin aviso: las pone el propio pg_dump en todo volcado de texto y quitarlas no pierde nada.
       this.saltarLinea = true;
       this.quitarLinea = true;
       return true;
@@ -1017,6 +1174,19 @@ export class FiltroCambioDeBase extends Transform {
     if (delim) {
       this.saltarLinea = true;
       this.delimitadorAlTerminar = delim[1];
+    }
+    if (
+      this.opciones.sinDefiner &&
+      this.tipo === 'mysql' &&
+      todasLimpias &&
+      /DEFINER/i.test(texto)
+    ) {
+      // Solo en una línea que empieza en SQL normal; `quitarDefiner` respeta sus textos.
+      const sin = quitarDefiner(texto);
+      if (sin !== texto) {
+        this.push(Buffer.from(sin, 'latin1'));
+        return true;
+      }
     }
     this.push(b);
     return true;
@@ -1125,8 +1295,11 @@ export class Respaldos {
         // Lo de la restauración de esquemas siempre va a esta instancia.
         ...(this.d.bd.usuarioTemporal
           ? {
-              usuarioTemporal: (_o: ObjetivoBd, base: string, privilegios?: 'todos' | 'datos') =>
-                this.d.bd.usuarioTemporal!(objetivo, base, privilegios),
+              usuarioTemporal: (
+                _o: ObjetivoBd,
+                base: string,
+                privilegios?: 'todos' | 'datos' | 'dueno',
+              ) => this.d.bd.usuarioTemporal!(objetivo, base, privilegios),
             }
           : {}),
         ...(this.d.bd.reiniciarBase
@@ -1338,6 +1511,113 @@ export class Respaldos {
     return r.restaurarInterno('restaurar', motor, archivo, base, opts, []);
   }
 
+  /**
+   * Como `restaurar`, pero sin revisión previa: solo para un volcado que WolfCore Dev acaba de
+   * hacer de este mismo equipo (el traslado de bases entre versiones de un motor). Nunca para un
+   * archivo que elige la persona. En PostgreSQL lo ejecuta la cuenta limitada de la base (con las
+   * extensiones del volcado ya creadas por el administrador); en MySQL y MariaDB, el administrador.
+   */
+  async restaurarVolcadoPropio(
+    objetivo: ObjetivoBd,
+    archivo: string,
+    base: string,
+  ): Promise<ResultadoRestaurar> {
+    const { r, motor } = await this.para(objetivo);
+    return r.restaurarInterno('restaurar', motor, archivo, base, {}, [], true);
+  }
+
+  /**
+   * Antes de tocar nada: lee el respaldo entero y lo rechaza (`bd.respaldo_peligroso`) si trae
+   * construcciones que alcanzan archivos o programas del servidor. Devuelve las extensiones de
+   * PostgreSQL que pide.
+   */
+  private async revisarAjeno(
+    motor: MotorSql,
+    fuente: Fuente,
+    opciones: OpcionesFiltro,
+  ): Promise<string[]> {
+    const filtro = new FiltroCambioDeBase(
+      motor === 'postgresql' ? 'pg' : 'mysql',
+      () => undefined,
+      {
+        ...opciones,
+        revisar: true,
+      },
+    );
+    const traducir = (e: unknown): never => {
+      if (e instanceof ErrorWolf) throw e;
+      const z = (e as { code?: unknown } | null)?.code;
+      if (typeof z === 'string' && z.startsWith('Z_')) {
+        throw new Error('El archivo .gz está dañado o incompleto: no se restauró nada.');
+      }
+      throw e instanceof Error ? e : new Error(String(e));
+    };
+    if (fuente.tipo === 'sql') {
+      const pasos: Transform[] = [];
+      if (fuente.gz) pasos.push(createGunzip());
+      if (fuente.utf16) pasos.push(new DeUtf16(fuente.utf16));
+      const flujo = encadenar(createReadStream(fuente.ruta), ...pasos, filtro);
+      try {
+        for await (const _trozo of flujo) void _trozo;
+      } catch (e) {
+        traducir(e);
+      }
+      return filtro.extensiones();
+    }
+    // pg_dump en formato propio: se revisa el SQL que pg_restore ejecutaría, sin ejecutarlo.
+    const { exe } = await this.herramienta(motor, 'restaurar');
+    const corte = new AbortController();
+    let fallo: unknown = null;
+    filtro.on('error', (e) => {
+      fallo ??= e;
+      corte.abort();
+    });
+    filtro.resume();
+    let codigo = 0;
+    try {
+      ({ codigo } = await this.lanzar(exe, ['-f', '-', fuente.ruta], {
+        env: { ...ENV_PG },
+        senal: corte.signal,
+        alLinea: (l, flujo) => {
+          if (flujo === 'stdout' && !fallo && !filtro.destroyed) filtro.write(`${l}\n`, 'latin1');
+        },
+      }));
+    } catch (e) {
+      if (!fallo) throw new Error('El respaldo no se puede leer.', { cause: e });
+    }
+    if (!fallo && !filtro.destroyed) {
+      await new Promise<void>((resolver) => {
+        filtro.once('close', resolver);
+        filtro.end();
+      });
+    }
+    if (fallo) traducir(fallo);
+    if (codigo !== 0) throw new Error('El respaldo no se puede leer.');
+    return filtro.extensiones();
+  }
+
+  /** Entradas de `pg_restore -l` sin las extensiones (las crea antes el administrador). */
+  private async listaSinExtensiones(
+    fuente: Fuente,
+    tmp: string,
+  ): Promise<{ lista: string; extensiones: string[] }> {
+    const { exe } = await this.herramienta('postgresql', 'restaurar');
+    const leida = await this.d.exec(exe, ['-l', fuente.ruta], { timeoutMs: 2 * 60 * 1000 });
+    if (leida.codigo !== 0) throw new Error('El respaldo no se puede leer.');
+    const extensiones: string[] = [];
+    const filtradas = leida.stdout.split(/\r?\n/).filter((l) => {
+      const e = /^\d+; \d+ \d+ EXTENSION - (\S+)/.exec(l);
+      if (e) {
+        extensiones.push(e[1]!);
+        return false;
+      }
+      return !/^\d+; \d+ \d+ COMMENT - EXTENSION /.test(l);
+    });
+    const lista = path.join(tmp, 'lista.txt');
+    await writeFile(lista, `${filtradas.join('\n')}\n`, 'utf8');
+    return { lista, extensiones };
+  }
+
   private async restaurarInterno(
     operacion: Operacion,
     motor: MotorBd,
@@ -1345,6 +1625,8 @@ export class Respaldos {
     base: string,
     opts: OpcionesRestaurar,
     clavesExtra: string[],
+    /** El volcado lo acaba de hacer WolfCore Dev: como administrador y sin revisión. */
+    propio = false,
   ): Promise<ResultadoRestaurar> {
     const m = motorSql(motor, 'Restaurar');
     validarBase(m, base);
@@ -1367,8 +1649,104 @@ export class Respaldos {
       const fuente = await this.preparar(ruta, tmp, 0);
       this.revisarFamilia(m, fuente);
       const claves = [con.clave ?? '', ...clavesExtra];
-      // PostgreSQL: se restaura como superusuario; el dueño de la base (el usuario del proyecto)
-      // se lee ANTES de borrarla o crearla y al final se le devuelven la base y sus objetos.
+      // Un respaldo que eligió la persona puede venir de un tercero: se revisa entero antes de
+      // tocar nada y lo ejecuta una cuenta limitada a esta base, nunca el administrador.
+      const bd = this.d.bd;
+      // El volcado propio de PostgreSQL (traslado entre versiones) tampoco lo ejecuta el
+      // administrador: la base pudo nacer de un respaldo ajeno, y al restaurar se evalúan sus
+      // funciones (índices con expresión, restricciones, vistas materializadas). Se restaura con
+      // la cuenta limitada; las extensiones, que son de este mismo servidor, las crea antes el
+      // administrador. En MySQL y MariaDB cargar un volcado no evalúa rutinas guardadas.
+      const propioLimitado =
+        propio &&
+        m === 'postgresql' &&
+        fuente.tipo === 'pgdump' &&
+        !!bd.usuarioTemporal &&
+        !!bd.crearExtension;
+      const limitado = (!propio || propioLimitado) && !!bd.usuarioTemporal;
+      let filtro: OpcionesFiltro | undefined;
+      let lista: string | undefined;
+      const avisosPrevios: string[] = [];
+      const extensiones: string[] = [];
+      if (propioLimitado) {
+        const l = await this.listaSinExtensiones(fuente, tmp);
+        lista = l.lista;
+        for (const nombre of new Set(l.extensiones)) {
+          if (nombre !== 'plpgsql') extensiones.push(nombre);
+        }
+      }
+      if (!propio) {
+        filtro =
+          m !== 'postgresql'
+            ? { revisar: true, sinDefiner: limitado }
+            : fuente.tipo === 'pgdump' ||
+                (await this.psqlRestringe((await this.herramienta(m, 'cliente')).exe))
+              ? { claveRestrict: randomBytes(16).toString('hex'), revisar: true }
+              : { estricto: true, revisar: true };
+        const pedidas = await this.revisarAjeno(m, fuente, filtro);
+        if (m === 'postgresql' && limitado) {
+          if (fuente.tipo === 'pgdump') {
+            const l = await this.listaSinExtensiones(fuente, tmp);
+            lista = l.lista;
+            pedidas.push(...l.extensiones);
+          }
+          for (const nombre of new Set(pedidas)) {
+            if (nombre === 'plpgsql') continue;
+            if (EXTENSIONES_PERMITIDAS.includes(nombre)) extensiones.push(nombre);
+            else {
+              avisosPrevios.push(
+                `El respaldo pide la extensión ${nombre}, que WolfCore Dev no instala al restaurar: lo que dependa de ella puede faltar.`,
+              );
+            }
+          }
+        }
+      }
+      /** Restaura con la cuenta limitada (o como administrador si el volcado es propio). */
+      const ejecutar = async (): Promise<ResultadoRestaurar> => {
+        if (!limitado) {
+          return this.ejecutarRestauracion(operacion, m, fuente, base, con, claves, {
+            ...(filtro ? { filtro } : {}),
+          });
+        }
+        for (const nombre of extensiones) {
+          try {
+            await bd.crearExtension?.(base, nombre);
+          } catch (e) {
+            // En un volcado propio, una extensión que el servidor nuevo no tiene no impide
+            // restaurar el resto: se avisa, como haría la restauración de siempre.
+            if (!propio) throw e;
+            avisosPrevios.push(
+              `No se pudo activar la extensión ${nombre}: lo que dependa de ella puede faltar.`,
+            );
+          }
+        }
+        const usuario = await bd.usuarioTemporal!(m, base, 'dueno');
+        claves.push(usuario.clave);
+        let r: ResultadoRestaurar;
+        try {
+          r = await this.ejecutarRestauracion(
+            operacion,
+            m,
+            fuente,
+            base,
+            { ...con, usuario: usuario.usuario, clave: usuario.clave },
+            claves,
+            { ...(filtro ? { filtro } : {}), ...(lista ? { lista } : {}) },
+          );
+        } catch (e) {
+          await usuario.retirar().catch(() => undefined);
+          throw e;
+        }
+        const avisos = [...avisosPrevios];
+        try {
+          await usuario.retirar();
+        } catch {
+          avisos.push('No se pudo retirar la cuenta limitada que hizo la restauración.');
+        }
+        return { ...r, advertencias: [...r.advertencias, ...avisos] };
+      };
+      // PostgreSQL: el dueño de la base (el usuario del proyecto) se lee ANTES de borrarla o
+      // crearla y al final se le devuelven la base y sus objetos.
       let dueno: string | null = null;
       const leerDueno = async (): Promise<void> => {
         if (m === 'postgresql') dueno = await this.duenoPg(base, con);
@@ -1390,7 +1768,13 @@ export class Respaldos {
         }
         await leerDueno();
         await this.d.bd.crear(m, base);
-        const r = await this.ejecutarRestauracion(operacion, m, fuente, base, con, claves);
+        let r: ResultadoRestaurar;
+        try {
+          r = await ejecutar();
+        } catch (e) {
+          await devolverDueno().catch(() => undefined);
+          throw e;
+        }
         const aviso = await devolverDueno();
         return aviso ? { ...r, advertencias: [...r.advertencias, aviso] } : r;
       }
@@ -1402,7 +1786,7 @@ export class Respaldos {
         await this.d.bd.crear(m, base);
         let r: ResultadoRestaurar;
         try {
-          r = await this.ejecutarRestauracion(operacion, m, fuente, base, con, claves);
+          r = await ejecutar();
         } catch (e) {
           // La base nueva no se queda a nombre del superusuario aunque la restauración falle.
           await devolverDueno().catch(() => undefined);
@@ -1468,6 +1852,9 @@ export class Respaldos {
   /** Extrae con el tar.exe de Windows en tmp/ y elige el único .sql/.dump de adentro. */
   private async extraer(archivo: string, tmp: string, nivel: number): Promise<Fuente> {
     if (nivel > 0) throw new Error(MENSAJE_DESCOMPRIMA);
+    // Antes de extraer se lista: un archivo que declara más de lo razonable (o demasiadas
+    // entradas) no se descomprime en la carpeta de datos, donde están las bases.
+    await this.revisarComprimido(archivo);
     const destino = path.join(tmp, 'extraido');
     await mkdir(destino, { recursive: true });
     let codigo: number;
@@ -1493,6 +1880,29 @@ export class Respaldos {
     }
     if (candidatos.length > 1) throw new Error(MENSAJE_VARIOS);
     return this.preparar(candidatos[0]!, tmp, nivel + 1);
+  }
+
+  /** Lista el comprimido (`tar -tvf`) y exige que quepa en los topes de tamaño y de entradas. */
+  private async revisarComprimido(archivo: string): Promise<void> {
+    let r: { codigo: number; stdout: string };
+    try {
+      r = await this.d.exec(this.tar(), ['-tvf', archivo], { timeoutMs: 10 * 60 * 1000 });
+    } catch {
+      throw new Error(MENSAJE_DESCOMPRIMA);
+    }
+    if (r.codigo !== 0) throw new Error(MENSAJE_DESCOMPRIMA);
+    const tope = this.d.maxBytesExtraer ?? MAX_BYTES_EXTRAER;
+    let entradas = 0;
+    let bytes = 0;
+    for (const linea of r.stdout.split(/\r?\n/)) {
+      if (linea.trim() === '') continue;
+      entradas++;
+      // permisos, enlaces, dueño, grupo, tamaño, fecha (3 campos) y nombre.
+      const m = /^\S+\s+\d+\s+\S+\s+\S+\s+(\d+)\s/.exec(linea);
+      if (m) bytes += Number(m[1]);
+      if (entradas > MAX_ENTRADAS_EXTRAER || bytes > tope)
+        throw new Error(MENSAJE_COMPRIMIDO_GRANDE);
+    }
   }
 
   /** Un respaldo de un motor no se restaura en el otro. */
@@ -1557,7 +1967,13 @@ export class Respaldos {
      * `estricto` (todo o nada): sin `--force` ni `ON_ERROR_STOP=0`, en una sola transacción donde
      * el motor la admite, y cualquier error es un fallo. `lista`: archivo -L de pg_restore.
      */
-    modo: { estricto?: boolean; lista?: string; conservarDuenos?: boolean } = {},
+    modo: {
+      estricto?: boolean;
+      lista?: string;
+      conservarDuenos?: boolean;
+      /** Respaldo ajeno: las opciones con que ya se revisó (se vuelve a revisar al ejecutar). */
+      filtro?: OpcionesFiltro;
+    } = {},
   ): Promise<ResultadoRestaurar> {
     const clave = con.clave ?? '';
     const estricto = modo.estricto === true;
@@ -1603,11 +2019,17 @@ export class Respaldos {
         ];
         // Con \restrict, psql rechaza cualquier meta-comando posterior (\!, \o, \i, \connect…).
         // Un psql sin \restrict: se neutraliza todo meta-comando fuera de comillas.
-        const filtro: OpcionesFiltro = (await this.psqlRestringe(exe))
-          ? { claveRestrict: randomBytes(16).toString('hex') }
-          : { estricto: true };
-        s = this.salida(operacion, motor, base, claves, (l) =>
-          /\b(ERROR|FATAL|WARNING|ADVERTENCIA):/.test(l),
+        const filtro: OpcionesFiltro =
+          modo.filtro ??
+          ((await this.psqlRestringe(exe))
+            ? { claveRestrict: randomBytes(16).toString('hex') }
+            : { estricto: true });
+        s = this.salida(
+          operacion,
+          motor,
+          base,
+          claves,
+          (l) => /\b(ERROR|FATAL|WARNING|ADVERTENCIA):/.test(l) && !RUIDO_PSQL_AJENO.test(l),
         );
         entrada = this.flujoSql(fuente, 'pg', s, total, filtro);
         correcto = (c) => c === 0;
@@ -1636,7 +2058,7 @@ export class Respaldos {
         claves,
         (l) => /^(ERROR|Warning)\b/i.test(l) && !RUIDO_CLIENTE.test(l),
       );
-      entrada = this.flujoSql(fuente, 'mysql', s, total);
+      entrada = this.flujoSql(fuente, 'mysql', s, total, modo.filtro ?? {});
       // Con --force sigue tras un error de una sentencia y sale con 1: eso es una advertencia.
       // Perder la conexión (2006/2013) o no poder entrar sí es un fallo.
       correcto = (c) =>
@@ -1657,6 +2079,7 @@ export class Respaldos {
       if (typeof z === 'string' && z.startsWith('Z_')) {
         throw new Error('El archivo .gz está dañado o incompleto: la restauración quedó a medias.');
       }
+      if (e instanceof ErrorWolf) throw e;
       if (e instanceof Error && e.message.startsWith(MENSAJE_NO_NEUTRALIZABLE)) {
         throw new Error(e.message);
       }
@@ -2300,6 +2723,19 @@ export class Respaldos {
     if (m === 'postgresql') validarNombrePg(base);
     else validarNombreBd(base);
     return r.respaldarComo(m, base, carpetaDestino, base, opciones.soloEsquema === true, opciones);
+  }
+
+  /**
+   * El volcado que acompaña a un cambio de versión de un motor (la copia previa a actualizar y el
+   * traslado a una instancia nueva): la base entera, también los eventos programados de MySQL y
+   * MariaDB, que un respaldo corriente no lleva.
+   */
+  async respaldarEntera(
+    objetivo: ObjetivoBd,
+    base: string,
+    carpetaDestino: string,
+  ): Promise<{ archivo: string }> {
+    return this.respaldar(objetivo, base, carpetaDestino, { eventos: true });
   }
 
   /** Respalda `base` en `<carpeta>\<prefijo>-<AAAAMMDD-HHmm>.dump|.sql`. */

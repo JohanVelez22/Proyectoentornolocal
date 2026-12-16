@@ -28,7 +28,22 @@ import {
  */
 
 export type Formato =
-  'docx' | 'xlsx' | 'csv' | 'md' | 'html' | 'pdf' | 'txt' | 'odt' | 'pptx' | 'doc';
+  | 'docx'
+  | 'xlsx'
+  | 'csv'
+  | 'md'
+  | 'html'
+  | 'pdf'
+  | 'txt'
+  | 'odt'
+  | 'pptx'
+  | 'doc'
+  | 'ods'
+  | 'png'
+  | 'jpg'
+  | 'webp'
+  | 'gif'
+  | 'bmp';
 
 export type Motor = 'interno' | 'libreoffice';
 
@@ -36,7 +51,34 @@ export interface Conversion {
   de: Formato;
   a: Formato;
   motor: Motor;
+  /** El resultado puede no conservar el diseño (p. ej. PDF → Word): la interfaz lo avisa. */
+  aproximada?: boolean;
 }
+
+/** Una conversión con lo que dice si se puede hacer ahora (si no, falta el motor). */
+export interface ConversionOfrecida extends Conversion {
+  disponible: boolean;
+}
+
+/** Qué motor externo hay (LibreOffice) y si se puede descargar el oficial. */
+export interface MotorConversor {
+  /** `sistema`: instalado por el usuario; `propio`: el que descargó WolfCore Dev; null: ninguno. */
+  instalado: 'sistema' | 'propio' | null;
+  /** Se puede descargar el motor oficial (con huella SHA-256 fijada). */
+  instalable: boolean;
+  /** Lo que pesa la descarga. */
+  bytes: number;
+  version: string | null;
+}
+
+export interface EstadoConversor {
+  /** TODAS las conversiones; las que necesitan motor y no lo hay salen con `disponible: false`. */
+  conversiones: ConversionOfrecida[];
+  motor: MotorConversor;
+}
+
+/** Formatos de imagen que el conversor lee y escribe (los de salida, solo png, jpg y webp). */
+export const FORMATOS_IMAGEN: readonly Formato[] = ['png', 'jpg', 'webp', 'gif', 'bmp'];
 
 export const CONVERSIONES: readonly Conversion[] = [
   { de: 'docx', a: 'html', motor: 'interno' },
@@ -59,6 +101,28 @@ export const CONVERSIONES: readonly Conversion[] = [
   { de: 'doc', a: 'pdf', motor: 'libreoffice' },
   { de: 'doc', a: 'txt', motor: 'libreoffice' },
   { de: 'pptx', a: 'pdf', motor: 'libreoffice' },
+  // Hojas de cálculo: el CSV lo hace WolfCore Dev; lo demás, LibreOffice.
+  { de: 'xlsx', a: 'pdf', motor: 'libreoffice' },
+  { de: 'xlsx', a: 'ods', motor: 'libreoffice' },
+  { de: 'xlsx', a: 'html', motor: 'libreoffice' },
+  { de: 'ods', a: 'xlsx', motor: 'libreoffice' },
+  { de: 'ods', a: 'pdf', motor: 'libreoffice' },
+  { de: 'ods', a: 'csv', motor: 'libreoffice' },
+  // PDF → Word: LibreOffice lo importa como dibujo; el texto sale, el diseño no siempre.
+  { de: 'pdf', a: 'docx', motor: 'libreoffice', aproximada: true },
+  // PDF → imagen (una por página; varias van en un .zip) e imágenes entre sí: sin motor externo.
+  { de: 'pdf', a: 'png', motor: 'interno' },
+  { de: 'pdf', a: 'jpg', motor: 'interno' },
+  { de: 'png', a: 'jpg', motor: 'interno' },
+  { de: 'png', a: 'webp', motor: 'interno' },
+  { de: 'jpg', a: 'png', motor: 'interno' },
+  { de: 'jpg', a: 'webp', motor: 'interno' },
+  { de: 'webp', a: 'png', motor: 'interno' },
+  { de: 'webp', a: 'jpg', motor: 'interno' },
+  { de: 'gif', a: 'png', motor: 'interno' },
+  { de: 'gif', a: 'jpg', motor: 'interno' },
+  { de: 'bmp', a: 'png', motor: 'interno' },
+  { de: 'bmp', a: 'jpg', motor: 'interno' },
 ];
 
 const MB = 1024 * 1024;
@@ -117,6 +181,12 @@ export const FORMATOS_CONVERSOR: readonly Formato[] = [
   'odt',
   'pptx',
   'doc',
+  'ods',
+  'png',
+  'jpg',
+  'webp',
+  'gif',
+  'bmp',
 ];
 
 /** Partes que debe traer cada tipo de documento ZIP (si no, no es de ese tipo). */
@@ -125,6 +195,7 @@ export const PARTES_ZIP: Partial<Record<Formato, readonly string[]>> = {
   xlsx: ['xl/workbook.xml'],
   pptx: ['ppt/presentation.xml'],
   odt: ['content.xml'],
+  ods: ['content.xml'],
 };
 
 /** Conversiones que se pueden ofrecer con lo que hay instalado y lo que aporta la aplicación. */
@@ -141,7 +212,7 @@ export function conversionesDisponibles(c: {
 
 const formatoDe = (ruta: string): Formato | null => {
   const e = path.extname(ruta).slice(1).toLowerCase();
-  return FORMATOS_CONVERSOR.find((f) => f === e) ?? null;
+  return FORMATOS_CONVERSOR.find((f) => f === (e === 'jpeg' ? 'jpg' : e)) ?? null;
 };
 
 const invalido = (): ErrorWolf =>
@@ -150,7 +221,7 @@ const invalido = (): ErrorWolf =>
 const sinFormato = (): ErrorWolf =>
   new ErrorWolf('conversor.formato', 'Esa conversión no está disponible.');
 
-function enTiempo<T>(p: Promise<T>, plazoMs: number, senal?: AbortSignal): Promise<T> {
+export function enTiempo<T>(p: Promise<T>, plazoMs: number, senal?: AbortSignal): Promise<T> {
   return new Promise((resolve, reject) => {
     const reloj = setTimeout(
       () =>
@@ -176,7 +247,7 @@ function enTiempo<T>(p: Promise<T>, plazoMs: number, senal?: AbortSignal): Promi
  * Lee el archivo con tope sobre un solo descriptor: `open`, `fstat` y lectura de a lo sumo
  * `tope + 1` bytes. Un archivo que crece entre medias no se lee entero.
  */
-async function leerAcotado(ruta: string, tope: number): Promise<Uint8Array> {
+export async function leerAcotado(ruta: string, tope: number): Promise<Uint8Array> {
   let st;
   try {
     st = await lstat(ruta);
@@ -271,6 +342,8 @@ export async function convertir(
   const bytesDe = (t: string | undefined): Uint8Array => new TextEncoder().encode(t ?? '');
 
   let salida: Uint8Array;
+  // Varias imágenes (un PDF de varias páginas) salen en un .zip: la extensión sigue a lo que salió.
+  let extensionSalida: string = o.a;
   try {
     if (de === 'pdf' && Buffer.from(datos.subarray(0, 1024)).indexOf('%PDF-') < 0) {
       throw invalido();
@@ -298,6 +371,13 @@ export async function convertir(
         });
         salida = bytesDe(r.texto);
       }
+    } else if (FORMATOS_IMAGEN.includes(de)) {
+      const r = await ejecutar({ op: 'imagenAImagen', datos, a: o.a as 'png' | 'jpg' | 'webp' });
+      salida = r.datos ?? new Uint8Array();
+    } else if (de === 'pdf' && (o.a === 'png' || o.a === 'jpg')) {
+      const r = await ejecutar({ op: 'pdfAImagenes', datos, a: o.a });
+      salida = r.datos ?? new Uint8Array();
+      if (r.formato === 'zip') extensionSalida = 'zip';
     } else if (de === 'docx') {
       const r = await ejecutar({
         op: 'docx',
@@ -335,8 +415,11 @@ export async function convertir(
   }
 
   // La extensión del resultado es la del formato pedido: un diálogo no puede dejar un `.bat`.
+  const extDestino = path.extname(o.destino).toLowerCase();
+  const sinExtension =
+    extDestino === `.${o.a}` ? o.destino.slice(0, -extDestino.length) : o.destino;
   const dest =
-    path.extname(o.destino).toLowerCase() === `.${o.a}` ? o.destino : `${o.destino}.${o.a}`;
+    extDestino === `.${extensionSalida}` ? o.destino : `${sinExtension}.${extensionSalida}`;
   const { ruta, handle } = await abrirNuevo(dest);
   try {
     await handle.writeFile(salida);

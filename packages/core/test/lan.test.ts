@@ -150,7 +150,7 @@ beforeEach(() => {
     },
   });
 });
-afterEach(() => rmSync(base, { recursive: true, force: true }));
+afterEach(() => rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
 const vhost = (id: string): string => readFileSync(rutas.vhostAux(`lan-${id}`), 'utf8');
 

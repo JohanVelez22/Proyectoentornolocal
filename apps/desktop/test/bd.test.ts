@@ -25,6 +25,8 @@ describe('utilidades de Bases de datos', () => {
       'backup_08_10_2026',
     );
     expect(nombreDesdeArchivo('D:/x/Diamantes Prod.sql.gz', 'mysql')).toBe('diamantes_prod');
+    expect(nombreDesdeArchivo('/home/u/Respaldos/Tienda Prod.sql', 'mysql')).toBe('tienda_prod');
+    expect(nombreDesdeArchivo('C:\\a/b\\Mixta.sql', 'mysql')).toBe('mixta');
     expect(nombreDesdeArchivo('tienda.dump', 'postgresql')).toBe('tienda');
     expect(nombreDesdeArchivo('Año—Café (v2).zip', 'mariadb')).toBe('ano_cafe_v2');
     expect(nombreDesdeArchivo('respaldo.tar.gz', 'mysql')).toBe('respaldo');
@@ -81,6 +83,13 @@ describe('utilidades de Bases de datos', () => {
     expect(formatearTamano(512)).toBe('512 B');
     expect(formatearTamano(1536)).toBe('1,5 KB');
     expect(formatearTamano(250 * 1024 * 1024)).toBe('250 MB');
+    // Separador decimal del idioma de la interfaz (antes siempre coma, también en inglés).
+    cambiarIdioma('en');
+    try {
+      expect(formatearTamano(1536)).toBe('1.5 KB');
+    } finally {
+      cambiarIdioma('es');
+    }
     expect(carpetaDe('C:\\Users\\x\\Respaldos\\a.dump')).toBe('C:\\Users\\x\\Respaldos');
     const msg =
       'No se pudo completar la restauración de d. La base original se reemplazó; su copia de seguridad está en C:\\R\\d-antes-de-sobrescribir-20261118-1200.dump. Puede restaurarla desde Bases de datos.';

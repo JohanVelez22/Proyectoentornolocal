@@ -5,7 +5,12 @@ import { computed } from 'vue';
 import { api } from '../../api';
 import { useCopiar } from '../../composables/useHerramienta';
 import { idioma, textos } from '../../i18n';
+import VideoGuia from '../VideoGuia.vue';
+import GuiaTunelesManuales from './GuiaTunelesManuales.vue';
+import BotonExportarGuia from './BotonExportarGuia.vue';
+import PlantillasTuneles from './PlantillasTuneles.vue';
 import { guiaTuneles, partesGuia } from '../../utilidades/guias';
+import { markdownTuneles } from '../../utilidades/guiasExportar';
 import { renderizarMarkdown } from '../../utilidades/herramientas';
 
 /**
@@ -22,6 +27,10 @@ const partes = computed(() =>
   ),
 );
 
+/** El documento lleva la guía y las órdenes de «Túneles a mano» con sus datos de ejemplo. */
+const componerExportacion = (): string =>
+  markdownTuneles(idioma.value, textos.guias.tunelesManuales);
+
 /** Los enlaces nunca navegan la ventana: http(s) se abre en el navegador del sistema. */
 function alPulsar(e: MouseEvent): void {
   const a = (e.target as HTMLElement | null)?.closest('a');
@@ -37,9 +46,11 @@ function alPulsar(e: MouseEvent): void {
 
 <template>
   <div class="guia" @click="alPulsar">
+    <BotonExportarGuia guia="tuneles" :componer="componerExportacion" />
     <template v-for="(p, i) in partes" :key="`${idioma}-${i}`">
       <!-- eslint-disable-next-line vue/no-v-html -- salida de renderizarMarkdown (sanitizada) -->
-      <div v-if="p.tipo === 'texto'" class="md" v-html="p.html"></div>
+      <div v-if="p.tipo === 'texto'" class="md wc-articulo" v-html="p.html"></div>
+      <VideoGuia v-else-if="p.tipo === 'video'" :nombre="p.texto" />
       <div v-else class="bloque">
         <pre><code>{{ p.texto }}</code></pre>
         <NButton
@@ -56,50 +67,16 @@ function alPulsar(e: MouseEvent): void {
         </NButton>
       </div>
     </template>
+    <PlantillasTuneles />
+    <GuiaTunelesManuales />
   </div>
 </template>
 
 <style scoped>
 .guia {
-  font-size: 14px;
+  font-size: var(--wc-tipo-cuerpo);
   line-height: 1.55;
   word-break: break-word;
-}
-.md :deep(h1) {
-  font-size: 20px;
-}
-.md :deep(h2) {
-  font-size: 17px;
-  margin-top: 1.4em;
-}
-.md :deep(h3) {
-  font-size: 15px;
-}
-.md :deep(code) {
-  font-family: var(--fuente-mono);
-  font-size: 12.5px;
-  background: rgba(128, 128, 128, 0.12);
-  border-radius: 4px;
-  padding: 1px 4px;
-}
-.md :deep(blockquote) {
-  margin: 8px 0;
-  padding-left: 12px;
-  border-left: 3px solid rgba(128, 128, 128, 0.35);
-}
-.md :deep(a) {
-  color: var(--texto-enlace);
-}
-.md :deep(table) {
-  display: block;
-  overflow-x: auto;
-  border-collapse: collapse;
-}
-.md :deep(th),
-.md :deep(td) {
-  border: 1px solid rgba(128, 128, 128, 0.3);
-  padding: 4px 8px;
-  text-align: left;
 }
 .md :deep(hr) {
   border: 0;
@@ -113,10 +90,12 @@ function alPulsar(e: MouseEvent): void {
   margin: 0;
   padding: 10px 44px 10px 12px;
   overflow: auto;
-  border-radius: 8px;
-  background: rgba(128, 128, 128, 0.12);
+  border: 1px solid var(--wc-codigo-borde);
+  border-radius: var(--wc-radio-md);
+  background: var(--wc-codigo-fondo);
   font-family: var(--fuente-mono);
-  font-size: 12.5px;
+  font-size: var(--wc-tipo-codigo);
+  line-height: 1.55;
 }
 .bloque code {
   font-family: inherit;

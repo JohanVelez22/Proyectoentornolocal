@@ -1,13 +1,23 @@
 <script setup lang="ts">
-import { Add, Albums, DownloadOutline, Search, Sparkles } from '@vicons/ionicons5';
-import { NButton, NEmpty, NIcon, NInput } from 'naive-ui';
+import {
+  Add,
+  Albums,
+  ArchiveOutline,
+  DownloadOutline,
+  FolderOpen,
+  Search,
+} from '@vicons/ionicons5';
+import { NButton, NIcon, NInput } from 'naive-ui';
 import { computed, onMounted, ref, watch } from 'vue';
 import type { ResultadoAplicar, Sitio } from '../../shared/api';
 import AgregarProyecto from '../componentes/AgregarProyecto.vue';
 import AsistenteImportar from '../componentes/AsistenteImportar.vue';
+import AsistenteImportarProyecto from '../componentes/AsistenteImportarProyecto.vue';
+import DialogoExportarProyecto from '../componentes/DialogoExportarProyecto.vue';
 import AsistenteNuevoProyecto from '../componentes/AsistenteNuevoProyecto.vue';
 import AsistenteReceta from '../componentes/AsistenteReceta.vue';
 import AvisoHosts from '../componentes/AvisoHosts.vue';
+import ResumenProyectos from '../componentes/ResumenProyectos.vue';
 import FormSitio from '../componentes/FormSitio.vue';
 import RegistrosProyecto from '../componentes/RegistrosProyecto.vue';
 import SugerenciasProyectos from '../componentes/SugerenciasProyectos.vue';
@@ -17,7 +27,7 @@ import TarjetaProyecto from '../componentes/TarjetaProyecto.vue';
 import { useAccion } from '../composables/useAccion';
 import { useFoco } from '../composables/useFoco';
 import { solicitudes } from '../composables/solicitudes';
-import IlustracionVacia from '../componentes/IlustracionVacia.vue';
+import EstadoVacio from '../componentes/EstadoVacio.vue';
 import { textos } from '../i18n';
 import { useHttps } from '../stores/https';
 import { useProyectos } from '../stores/proyectos';
@@ -32,15 +42,36 @@ import {
   type ObjetivoForm,
 } from '../utilidades/sitios';
 import type { ObjetivoAsistente } from '../utilidades/proyectos';
+import { esArchivoProyecto } from '../utilidades/proyectoPortable';
+import { api } from '../api';
+import { abrirInfoArchivo } from '../composables/abrirInfoArchivo';
+import { llevaArchivos } from '../utilidades/soltarGlobal';
+import { useRoute, useRouter } from 'vue-router';
+import EnlaceManual from '../componentes/EnlaceManual.vue';
 
 const t = textos.sitios;
 const tp = textos.proyectos;
+/** Asistente «Importar proyecto WolfCore». */
+const tw = textos.exportarProyecto.importar;
 const sitios = useSitios();
 const proyectos = useProyectos();
 const servicios = useServicios();
 const https = useHttps();
 const { ejecutar } = useAccion();
+const router = useRouter();
+const route = useRoute();
 useFoco();
+
+/**
+ * Antes había una vista «Diagrama» aparte (`?vista=diagrama`): hoy el diagrama de cada proyecto
+ * vive en su tarjeta. Los enlaces viejos siguen llevando aquí y se limpia la consulta.
+ */
+function limpiarVistaAntigua(): void {
+  if (route.query['vista'] === undefined) return;
+  const resto = { ...route.query };
+  delete resto['vista'];
+  void router.replace({ query: resto });
+}
 
 /** El buscador solo aparece cuando la lista ya no se abarca de un vistazo. */
 const UMBRAL_BUSCADOR = 5;
@@ -49,12 +80,50 @@ const busqueda = ref('');
 const objetivo = ref<ObjetivoForm | null>(null);
 const falloHosts = ref<FalloHosts | null>(null);
 const agregando = ref(false);
+/** Pestaña con la que se abre «Agregar proyecto» (el asistente de primeros pasos pide la de carpeta). */
+const pestanaAgregar = ref<'github' | 'carpeta'>('github');
 const creandoProyecto = ref(false);
 const importando = ref(false);
 const asistente = ref<ObjetivoAsistente | null>(null);
 const registros = ref<Sitio | null>(null);
 /** Proyecto que se guarda como plantilla (null: el diálogo está cerrado). */
 const plantillaDe = ref<Sitio | null>(null);
+/** Proyecto que se exporta a un `.wolfcore` (null: el diálogo está cerrado). */
+const exportando = ref<Sitio | null>(null);
+/** Asistente «Importar proyecto WolfCore» y, si se soltó un archivo, su ruta ya registrada. */
+const importandoProyecto = ref(false);
+const archivoSoltado = ref<string | null>(null);
+
+function importarProyecto(): void {
+  archivoSoltado.value = null;
+  importandoProyecto.value = true;
+}
+
+/**
+ * Proyectos es zona de arrastre propia: soltar un `.wolfcore` abre el asistente con ese archivo y
+ * cualquier otra cosa abre «Info de archivo», como en el resto de la ventana. La ruta la saca el
+ * preload del propio `File` y la valida y registra el proceso principal; aquí no se lee nada.
+ */
+function alArrastrar(e: DragEvent): void {
+  if (!llevaArchivos(e.dataTransfer)) return;
+  e.preventDefault();
+  if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+}
+async function alSoltar(e: DragEvent): Promise<void> {
+  const f = e.dataTransfer?.files?.[0];
+  if (!f) return;
+  e.preventDefault();
+  if (!esArchivoProyecto(f.name)) {
+    await ejecutar('soltar-info', () => abrirInfoArchivo(f));
+    return;
+  }
+  if (importandoProyecto.value) return;
+  const ruta = await ejecutar('soltarProyecto', () => api().proyectoPortable.soltado(f));
+  if (!ruta) return;
+  archivoSoltado.value = ruta;
+  importandoProyecto.value = true;
+}
+
 /** Proyecto cuyo .env se está viendo (null: el gestor está cerrado). */
 const envDe = ref<Sitio | null>(null);
 /** Variables propuestas (Reverb) que el gestor de .env carga y enseña en su vista previa. */
@@ -105,6 +174,19 @@ watch(
   (v) => {
     if (!v) return;
     solicitudes.agregarProyecto = false;
+    pestanaAgregar.value = 'github';
+    agregando.value = true;
+  },
+  { immediate: true },
+);
+
+// «Ya tengo un proyecto» del asistente de primeros pasos: Agregar, en la pestaña de carpeta.
+watch(
+  () => solicitudes.agregarCarpeta,
+  (v) => {
+    if (!v) return;
+    solicitudes.agregarCarpeta = false;
+    pestanaAgregar.value = 'carpeta';
     agregando.value = true;
   },
   { immediate: true },
@@ -142,6 +224,7 @@ watch(
 );
 
 onMounted(() => {
+  limpiarVistaAntigua();
   // Para el selector de PHP y para saber si el túnel se puede abrir.
   void ejecutar('instalados', () =>
     Promise.all([servicios.cargarInstalados('php'), servicios.cargarInstalados('cloudflared')]),
@@ -154,25 +237,43 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="proyectos">
-    <div class="barra">
-      <p class="descripcion">{{ tp.descripcion }}</p>
-      <div class="acciones-barra">
-        <NButton size="small" secondary @click="creandoProyecto = true">
+  <div class="proyectos" data-zona-arrastre @dragover="alArrastrar" @drop="alSoltar">
+    <div class="wc-cabecera-vista">
+      <p class="wc-descripcion-vista">{{ tp.descripcion }} <EnlaceManual /></p>
+      <div class="wc-acciones-vista acciones-barra">
+        <!-- Sin proyectos, «Nuevo proyecto» ya está en el estado vacío: no se repite arriba (D54c). -->
+        <NButton
+          v-if="sitios.lista.length"
+          type="primary"
+          size="small"
+          @click="creandoProyecto = true"
+        >
           <template #icon
-            ><NIcon><Sparkles /></NIcon
+            ><NIcon><Add /></NIcon
           ></template>
           {{ textos.nuevoProyecto.boton }}
         </NButton>
-        <NButton size="small" secondary @click="importando = true">
+        <NButton size="small" ghost :title="textos.importar.titulo" @click="importando = true">
           <template #icon
             ><NIcon><DownloadOutline /></NIcon
           ></template>
           {{ textos.importar.boton }}
         </NButton>
-        <NButton v-if="sitios.lista.length" type="primary" size="small" @click="nuevo">
+        <NButton
+          size="small"
+          ghost
+          :title="tw.soltar"
+          data-importar-wolfcore
+          @click="importarProyecto"
+        >
           <template #icon
-            ><NIcon><Add /></NIcon
+            ><NIcon><ArchiveOutline /></NIcon
+          ></template>
+          {{ tw.boton }}
+        </NButton>
+        <NButton v-if="sitios.lista.length" size="small" ghost @click="nuevo">
+          <template #icon
+            ><NIcon><FolderOpen /></NIcon
           ></template>
           {{ tp.agregar }}
         </NButton>
@@ -182,31 +283,30 @@ onMounted(() => {
     <AvisoHosts v-model:fallo="falloHosts" />
     <SugerenciasProyectos @preparar="preparar" />
 
-    <div v-if="!sitios.lista.length" class="vacio">
-      <NEmpty size="large">
-        <template #icon><IlustracionVacia :icono="Albums" /></template>
-        <template #default>
-          <strong class="vacio-titulo">{{ tp.vacioTitulo }}</strong>
-          <span class="vacio-texto">{{ tp.vacio }}</span>
-        </template>
-        <template #extra>
-          <NButton type="primary" size="large" @click="creandoProyecto = true">
-            <template #icon
-              ><NIcon><Sparkles /></NIcon
-            ></template>
-            {{ textos.nuevoProyecto.boton }}
-          </NButton>
-          <NButton size="large" @click="nuevo">
-            <template #icon
-              ><NIcon><Add /></NIcon
-            ></template>
-            {{ tp.agregar }}
-          </NButton>
-        </template>
-      </NEmpty>
-    </div>
+    <EstadoVacio
+      v-if="!sitios.lista.length"
+      marco
+      :icono="Albums"
+      :titulo="tp.vacioTitulo"
+      :texto="tp.vacio"
+    >
+      <NButton type="primary" @click="creandoProyecto = true">
+        <template #icon
+          ><NIcon><Add /></NIcon
+        ></template>
+        {{ textos.nuevoProyecto.boton }}
+      </NButton>
+      <NButton ghost @click="nuevo">
+        <template #icon
+          ><NIcon><FolderOpen /></NIcon
+        ></template>
+        {{ tp.agregar }}
+      </NButton>
+    </EstadoVacio>
 
-    <template v-else>
+    <ResumenProyectos v-else />
+
+    <template v-if="sitios.lista.length">
       <div v-if="conBuscador" class="buscador">
         <NInput v-model:value="busqueda" clearable :placeholder="t.buscar" :aria-label="t.buscar">
           <template #prefix
@@ -229,6 +329,7 @@ onMounted(() => {
             @revisar-receta="revisarReceta"
             @ver-registros="(x: Sitio) => (registros = x)"
             @guardar-plantilla="(x: Sitio) => (plantillaDe = x)"
+            @exportar="(x: Sitio) => (exportando = x)"
             @ver-env="(x: Sitio) => ((propuestaEnv = null), (envDe = x))"
             @proponer-env="
               (x: Sitio, v: Record<string, string>) => ((propuestaEnv = v), (envDe = x))
@@ -242,6 +343,7 @@ onMounted(() => {
     <FormSitio :objetivo="objetivo" @cerrar="objetivo = null" @aplicado="alAplicar" />
     <AgregarProyecto
       :show="agregando"
+      :pestana-inicial="pestanaAgregar"
       @cerrar="agregando = false"
       @preparar="preparar"
       @manual="manual"
@@ -249,6 +351,13 @@ onMounted(() => {
     <AsistenteNuevoProyecto :show="creandoProyecto" @cerrar="creandoProyecto = false" />
     <AsistenteImportar :show="importando" @cerrar="importando = false" />
     <DialogoGuardarPlantilla :sitio="plantillaDe" @cerrar="plantillaDe = null" />
+    <DialogoExportarProyecto :sitio="exportando" @cerrar="exportando = null" />
+    <AsistenteImportarProyecto
+      :show="importandoProyecto"
+      :archivo-inicial="archivoSoltado"
+      @cerrar="importandoProyecto = false"
+      @aplicado="alAplicar"
+    />
     <EditorEnv
       :sitio="envDe"
       :propuesta="propuestaEnv"
@@ -260,63 +369,27 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.barra {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 18px;
-  min-height: 28px;
-}
-.acciones-barra {
-  display: flex;
-  gap: 8px;
-}
-.descripcion {
-  margin: 0;
-  opacity: 0.75;
-}
-.vacio {
-  padding: 56px 0 48px;
-  border: 1px dashed rgba(128, 128, 128, 0.3);
-  border-radius: 12px;
-}
-.vacio-titulo {
-  display: block;
-  font-size: 15px;
-  font-weight: 600;
-  margin-bottom: 4px;
-  opacity: 0.9;
-}
-.vacio-titulo,
-.vacio-texto {
-  text-align: center;
-}
-.vacio-texto {
-  display: block;
-  max-width: 380px;
-  margin: 0 auto;
-}
+/* Cabecera y acciones: `.wc-cabecera-vista` y `.wc-acciones-vista` (estilos.css), con salto de fila. */
 .buscador {
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin-bottom: 14px;
+  gap: var(--wc-esp-3);
+  margin-bottom: var(--wc-esp-3);
 }
 .buscador .n-input {
   max-width: 340px;
 }
 .total {
-  font-size: 12.5px;
+  font-size: var(--wc-texto-sm);
   opacity: 0.72;
 }
 .lista {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--wc-esp-2);
 }
 .sin-resultados {
-  margin: 12px 0;
+  margin: var(--wc-esp-3) 0;
   opacity: 0.72;
 }
 .fila-enter-active,

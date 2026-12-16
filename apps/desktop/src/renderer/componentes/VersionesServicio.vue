@@ -3,8 +3,8 @@ import { CloudOffline, Layers, Refresh, TrashOutline } from '@vicons/ionicons5';
 import EstadoVacio from './EstadoVacio.vue';
 import {
   NButton,
-  NCheckbox,
   NAlert,
+  NSwitch,
   NIcon,
   NSkeleton,
   NTag,
@@ -19,6 +19,7 @@ import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
 import { formatearTamano } from '../utilidades/bd';
+import { etiquetaConLogo } from '../utilidades/etiquetaLogo';
 import {
   origenCatalogo,
   SERVICIOS_CON_VERSIONES,
@@ -26,7 +27,9 @@ import {
   useVersiones,
   type FilaVersion,
 } from '../stores/versiones';
+import { usePreferencias } from '../stores/preferencias';
 import DialogoActualizar from './DialogoActualizar.vue';
+import DialogoActualizarPhp from './DialogoActualizarPhp.vue';
 import DialogoDesbloquear from './DialogoDesbloquear.vue';
 import DialogoDesinstalar from './DialogoDesinstalar.vue';
 import DialogoSinHuella from './DialogoSinHuella.vue';
@@ -42,6 +45,9 @@ const emit = defineEmits<{ elegir: [servicio: ServicioVersiones] }>();
 
 const t = textos.versiones;
 const v = useVersiones();
+const preferencias = usePreferencias();
+// La preferencia «Mostrar versiones antiguas» se recuerda entre sesiones (G5a).
+v.todas = preferencias.versionesAntiguas;
 const dialog = useDialog();
 const notification = useNotification();
 const { ejecutar, ocupado } = useAccion();
@@ -105,6 +111,7 @@ function cambiarRama(r: string): void {
 function cambiarTodas(x: boolean): void {
   v.todas = x;
   cargar();
+  void ejecutar('preferencia', () => preferencias.cambiarVersionesAntiguas(x));
 }
 
 const ocupada = computed(() => ocupado('fila') || ocupado('cargar'));
@@ -161,9 +168,18 @@ const abierto = computed({
 const dlgActualizar = computed(() =>
   dlg.value?.tipo === 'actualizar' || dlg.value?.tipo === 'nuevaRama' ? dlg.value : null,
 );
+const dlgParchePhp = computed(() => (dlg.value?.tipo === 'parchePhp' ? dlg.value : null));
 const dlgSinHuella = computed(() => (dlg.value?.tipo === 'sinHuella' ? dlg.value : null));
 const dlgDesinstalar = computed(() => (dlg.value?.tipo === 'desinstalar' ? dlg.value : null));
 const dlgDesbloquear = computed(() => (dlg.value?.tipo === 'desbloquear' ? dlg.value : null));
+
+// ---- PHP: versiones con una anterior guardada a la que se puede volver ----
+const phpConAnterior = computed(() =>
+  Object.entries(v.planesPhp)
+    .filter(([, p]) => p.anteriorGuardado !== null)
+    .map(([rama, p]) => ({ rama, actual: p.actual, anterior: p.anteriorGuardado! }))
+    .sort((a, b) => a.rama.localeCompare(b.rama, undefined, { numeric: true })),
+);
 
 // ---- Respaldos de las actualizaciones (servicios de datos) ----
 const borrando = ref<string | null>(null);
@@ -197,16 +213,16 @@ function pedirBorrarRespaldo(r: RespaldoDatos): void {
 
 <template>
   <div class="versiones">
-    <NAlert v-if="servicio === 'meilisearch'" type="info" :show-icon="false" class="aviso-meili">
+    <NAlert v-if="servicio === 'meilisearch'" type="info" class="aviso-meili">
       {{ t.avisoMeilisearch }}
     </NAlert>
-    <NAlert v-if="servicio === 'ruby'" type="info" :show-icon="false" class="aviso-meili">
+    <NAlert v-if="servicio === 'ruby'" type="info" class="aviso-meili">
       {{ t.avisoRuby }}
     </NAlert>
-    <NAlert v-if="servicio === 'maven'" type="info" :show-icon="false" class="aviso-meili">
+    <NAlert v-if="servicio === 'maven'" type="info" class="aviso-meili">
       {{ t.avisoMaven }}
     </NAlert>
-    <NAlert v-if="necesitaJdk && !hayJdk" type="warning" :show-icon="false" class="aviso-meili">
+    <NAlert v-if="necesitaJdk && !hayJdk" type="warning" class="aviso-meili">
       {{ t.avisoJdk }}
     </NAlert>
     <div class="barra">
@@ -215,6 +231,7 @@ function pedirBorrarRespaldo(r: RespaldoDatos): void {
         class="servicio"
         :value="servicio"
         :options="opcionesServicio"
+        :render-label="etiquetaConLogo"
         :aria-label="t.elegirServicio"
         @update:value="(s: ServicioVersiones) => emit('elegir', s)"
       />
@@ -226,7 +243,15 @@ function pedirBorrarRespaldo(r: RespaldoDatos): void {
         :aria-label="t.filtroRama"
         @update:value="cambiarRama"
       />
-      <NCheckbox :checked="v.todas" @update:checked="cambiarTodas">{{ t.mostrarTodas }}</NCheckbox>
+      <label class="antiguas">
+        <NSwitch
+          size="small"
+          :value="v.todas"
+          data-testid="versiones-antiguas"
+          @update:value="cambiarTodas"
+        />
+        <span>{{ textos.versionesAntiguas.mostrar }}</span>
+      </label>
       <div class="derecha">
         <NTag
           v-if="origen"
@@ -239,7 +264,7 @@ function pedirBorrarRespaldo(r: RespaldoDatos): void {
           ></template>
           {{ textoOrigen }}
         </NTag>
-        <NButton size="small" secondary :loading="ocupado('cargar')" @click="cargar(true)">
+        <NButton size="small" ghost :loading="ocupado('cargar')" @click="cargar(true)">
           <template #icon
             ><NIcon><Refresh /></NIcon
           ></template>
@@ -248,6 +273,13 @@ function pedirBorrarRespaldo(r: RespaldoDatos): void {
       </div>
     </div>
     <p class="descripcion">{{ t.ayuda[v.tabla?.interruptor ?? 'ninguno'] }}</p>
+    <NAlert
+      v-if="v.todas"
+      type="warning"
+      class="aviso-meili"
+      data-testid="versiones-antiguas-aviso"
+      >{{ textos.versionesAntiguas.aviso }}</NAlert
+    >
 
     <div v-if="!v.tabla && ocupado('cargar')" aria-busy="true">
       <NSkeleton v-for="n in 2" :key="n" :height="120" :sharp="false" class="esqueleto" />
@@ -259,7 +291,7 @@ function pedirBorrarRespaldo(r: RespaldoDatos): void {
       :titulo="textos.estadosVacios.versiones.titulo"
       :texto="textos.estadosVacios.versiones.texto"
     >
-      <NButton size="small" secondary :loading="ocupado('cargar')" @click="cargar(true)">
+      <NButton size="small" ghost :loading="ocupado('cargar')" @click="cargar(true)">
         {{ textos.estadosVacios.versiones.accion }}
       </NButton>
     </EstadoVacio>
@@ -281,6 +313,22 @@ function pedirBorrarRespaldo(r: RespaldoDatos): void {
         @resolver="resolver"
       />
     </div>
+
+    <section
+      v-if="servicio === 'php' && phpConAnterior.length"
+      class="respaldos volver-php"
+      aria-labelledby="titulo-volver-php"
+    >
+      <h3 id="titulo-volver-php">{{ t.parchePhp.seccionTitulo }}</h3>
+      <ul class="lista">
+        <li v-for="p in phpConAnterior" :key="p.rama">
+          <span class="tipo">{{ t.parchePhp.seccionFila(p.rama, p.actual) }}</span>
+          <NButton size="small" ghost @click="v.abrirVolverPhp(p.rama)">
+            {{ t.parchePhp.volver(p.anterior) }}
+          </NButton>
+        </li>
+      </ul>
+    </section>
 
     <section v-if="v.conInstancias" class="respaldos" aria-labelledby="titulo-respaldos">
       <h3 id="titulo-respaldos">{{ t.respaldos.titulo }}</h3>
@@ -320,6 +368,7 @@ function pedirBorrarRespaldo(r: RespaldoDatos): void {
       :dialogo="dlgActualizar"
       :nombre="nombreDialogo"
     />
+    <DialogoActualizarPhp v-if="dlgParchePhp" v-model:show="abierto" :rama="dlgParchePhp.rama" />
     <DialogoSinHuella
       v-if="dlgSinHuella"
       v-model:show="abierto"
@@ -350,8 +399,14 @@ function pedirBorrarRespaldo(r: RespaldoDatos): void {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 8px;
+  gap: var(--wc-esp-2);
+  margin-bottom: var(--wc-esp-2);
+}
+.antiguas {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wc-esp-2);
+  cursor: pointer;
 }
 .servicio {
   width: 170px;
@@ -363,35 +418,35 @@ function pedirBorrarRespaldo(r: RespaldoDatos): void {
 .derecha {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   margin-left: auto;
 }
 .descripcion {
-  margin: 0 0 12px;
-  font-size: 13px;
+  margin: 0 0 var(--wc-esp-3);
+  font-size: var(--wc-texto-sm);
   opacity: 0.75;
 }
 .esqueleto {
-  margin-bottom: 12px;
-  border-radius: 12px;
+  margin-bottom: var(--wc-esp-3);
+  border-radius: var(--wc-radio-lg);
 }
-/* Un grupo por versión mayor: 3 o 4 por fila a 1280 px, uno solo en ventanas estrechas. */
+/* Una lista por rama (versión mayor), una debajo de otra: lo instalado arriba y lo disponible abajo. */
 .grupos {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--wc-esp-3);
   align-items: start;
 }
 .respaldos {
-  margin-top: 22px;
+  margin-top: var(--wc-esp-6);
 }
 .respaldos h3 {
-  margin: 0 0 4px;
-  font-size: 13px;
+  margin: 0 0 var(--wc-esp-1);
+  font-size: var(--wc-texto-sm);
   font-weight: 600;
 }
 .vacio {
-  font-size: 13px;
+  font-size: var(--wc-texto-sm);
   opacity: 0.72;
 }
 .lista {
@@ -403,10 +458,10 @@ function pedirBorrarRespaldo(r: RespaldoDatos): void {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
-  padding: 6px 0;
+  gap: var(--wc-esp-2);
+  padding: var(--wc-esp-2) 0;
   border-top: 1px solid rgba(128, 128, 128, 0.16);
-  font-size: 13px;
+  font-size: var(--wc-texto-sm);
 }
 .tipo {
   min-width: 170px;
@@ -417,6 +472,6 @@ function pedirBorrarRespaldo(r: RespaldoDatos): void {
   opacity: 0.76;
 }
 .aviso-meili {
-  margin-bottom: 12px;
+  margin-bottom: var(--wc-esp-3);
 }
 </style>

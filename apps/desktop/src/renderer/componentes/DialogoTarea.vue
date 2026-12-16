@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tramosCodigo } from '../utilidades/tramosCodigo';
 import {
   NAlert,
   NButton,
@@ -10,6 +11,7 @@ import {
   NModal,
   NSwitch,
 } from 'naive-ui';
+import AvisoPlegable from './AvisoPlegable.vue';
 import { computed, ref, watch } from 'vue';
 import type { PropuestaTarea, TareaSitio, VistaTarea } from '../../shared/api';
 import { api } from '../api';
@@ -354,16 +356,19 @@ async function aceptar(): Promise<void> {
         <span>{{ t.activa }}</span>
       </div>
 
-      <NAlert type="warning" :show-icon="false" class="advertencia">{{ t.advertencia }}</NAlert>
-      <NAlert type="info" :show-icon="false" class="advertencia">{{
-        textos.tareas.repoEjecuta
-      }}</NAlert>
+      <NAlert type="warning" class="advertencia">{{ t.advertencia }}</NAlert>
+      <AvisoPlegable :titulo="textos.tareas.repoEjecutaResumen" class="advertencia">
+        <template v-for="(tr, i) in tramosCodigo(textos.tareas.repoEjecuta)" :key="i">
+          <code v-if="tr.codigo">{{ tr.texto }}</code>
+          <template v-else>{{ tr.texto }}</template>
+        </template>
+      </AvisoPlegable>
       <NCheckbox v-if="soloLectura" v-model:checked="revisado" class="revisado">
         {{ t.revise }}
       </NCheckbox>
 
       <div class="botones">
-        <NButton quaternary :disabled="ocupado('guardar')" @click="mostrar = false">
+        <NButton ghost :disabled="ocupado('guardar')" @click="mostrar = false">
           {{ textos.acciones.cancelar }}
         </NButton>
         <NButton

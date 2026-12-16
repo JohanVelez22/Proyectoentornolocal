@@ -1,11 +1,8 @@
-import os from 'node:os';
-import {
-  comandoConsolaVisible,
-  lanzarEnConsolaNueva,
-  type LanzadorSeparado,
-} from '../plataforma/terminalWin';
+import { ErrorWolf } from '../errores';
 import type { Ejecutor } from '../plataforma/tipos';
 import { ejecutorPorDefecto } from '../plataforma/win';
+import { rutaWinget } from '../plataforma/winget';
+import { ARGS_WINGET_GH } from '../acuerdosWinget';
 import { Git, MENSAJE_TOKEN_INVALIDO, sinSecretos, validarToken } from './git';
 
 export interface RepoGithub {
@@ -32,7 +29,6 @@ export interface DepsGitHub {
   entorno?: NodeJS.ProcessEnv;
   existe?: (ruta: string) => boolean;
   fetch?: typeof fetch;
-  lanzarSeparado?: LanzadorSeparado;
 }
 
 /** Repos por página que devuelve `repos`. */
@@ -92,15 +88,15 @@ function filtrarYPaginar(repos: RepoGithub[], o: OpcionesRepos): RepoGithub[] {
 export class GitHub {
   private readonly exec: Ejecutor;
   private readonly entorno: NodeJS.ProcessEnv;
+  private readonly existe: ((ruta: string) => boolean) | undefined;
   private readonly fetch: typeof fetch;
-  private readonly lanzar: LanzadorSeparado;
   private readonly git: Git;
 
   constructor(d: DepsGitHub = {}) {
     this.exec = d.exec ?? ejecutorPorDefecto;
     this.entorno = d.entorno ?? process.env;
+    this.existe = d.existe;
     this.fetch = d.fetch ?? globalThis.fetch;
-    this.lanzar = d.lanzarSeparado ?? lanzarEnConsolaNueva;
     this.git = new Git({ exec: this.exec, entorno: this.entorno, existe: d.existe });
   }
 
@@ -168,24 +164,14 @@ export class GitHub {
   /** Instala GitHub CLI con winget (puede tardar; Windows puede pedir permiso). */
   async instalarGh(): Promise<void> {
     const enoent = /ENOENT|no se reconoce|not recognized/i;
-    const r = await this.exec(
-      'winget',
-      [
-        'install',
-        '--id',
-        'GitHub.cli',
-        '-e',
-        '--source',
-        'winget',
-        '--accept-source-agreements',
-        '--accept-package-agreements',
-        '--disable-interactivity',
-      ],
-      { timeoutMs: 15 * 60_000 },
-    ).catch((e: unknown) => {
-      if (enoent.test(String((e as Error)?.message ?? e))) throw new Error(MENSAJE_SIN_WINGET);
-      throw e;
-    });
+    const winget = rutaWinget(this.entorno, this.existe);
+    if (!winget) throw new Error(MENSAJE_SIN_WINGET);
+    const r = await this.exec(winget, [...ARGS_WINGET_GH], { timeoutMs: 15 * 60_000 }).catch(
+      (e: unknown) => {
+        if (enoent.test(String((e as Error)?.message ?? e))) throw new Error(MENSAJE_SIN_WINGET);
+        throw e;
+      },
+    );
     if (r.codigo !== 0 && enoent.test(r.stderr)) throw new Error(MENSAJE_SIN_WINGET);
     if (r.codigo !== 0) {
       const salida = sinSecretos(
@@ -195,16 +181,33 @@ export class GitHub {
     }
   }
 
-  /** Abre `gh auth login --web` en una terminal visible: el inicio de sesión es interactivo. */
-  async iniciarSesionGh(): Promise<void> {
+  /** ¿Hay sesión de gh en github.com y con qué usuario? (`gh auth status`). */
+  async estadoSesion(): Promise<{ conectado: boolean; usuario: string | null }> {
+    const d = await this.git.disponible();
+    return { conectado: d.ghSesion, usuario: d.usuario ?? null };
+  }
+
+  /**
+   * «Cerrar sesión»: `gh auth logout` de github.com (gh borra el token de su almacén). Sin
+   * preguntas; con varias cuentas se indica la activa.
+   */
+  async cerrarSesion(): Promise<void> {
     const gh = this.git.buscar('gh');
-    if (!gh) throw new Error('GitHub CLI (gh) no está instalado: instálelo primero');
-    const cwd = this.entorno.USERPROFILE || os.homedir();
-    const c = comandoConsolaVisible(
-      gh,
-      ['auth', 'login', '--web', '--hostname', 'github.com', '--git-protocol', 'https'],
-      this.entorno,
-    );
-    await this.lanzar(c.cmd, c.args, { cwd, env: { ...this.entorno } });
+    if (!gh) {
+      throw new ErrorWolf(
+        'github.gh_no_instalado',
+        'GitHub CLI (gh) no está instalado: instálelo primero.',
+      );
+    }
+    const { usuario } = await this.estadoSesion();
+    const args = ['auth', 'logout', '--hostname', 'github.com'];
+    if (usuario && /^[A-Za-z0-9-]{1,39}$/.test(usuario)) args.push('--user', usuario);
+    const r = await this.exec(gh, args, {
+      timeoutMs: 30_000,
+      env: { GH_PROMPT_DISABLED: '1', GH_NO_UPDATE_NOTIFIER: '1' },
+    });
+    if (r.codigo !== 0 && !/not logged in/i.test(r.stderr)) {
+      throw new ErrorWolf('github.cerrar_sesion_fallo', 'No se pudo cerrar la sesión de GitHub.');
+    }
   }
 }

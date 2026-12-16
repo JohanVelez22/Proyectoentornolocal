@@ -21,12 +21,14 @@ const VISTAS: Record<string, RouteRecordRaw['component']> = {
   correo: () => import('./vistas/Correo.vue'),
   ia: () => import('./vistas/Ia.vue'),
   tuneles: () => import('./vistas/Tuneles.vue'),
+  telegram: () => import('./vistas/Telegram.vue'),
   contenedores: () => import('./vistas/Contenedores.vue'),
   herramientas: () => import('./vistas/Herramientas.vue'),
   depuracion: () => import('./vistas/Depuracion.vue'),
   doctor: () => import('./vistas/Doctor.vue'),
   registros: () => import('./vistas/Registros.vue'),
   ajustes: () => import('./vistas/Ajustes.vue'),
+  ayuda: () => import('./vistas/Ayuda.vue'),
 };
 
 const rutas: RouteRecordRaw[] = [

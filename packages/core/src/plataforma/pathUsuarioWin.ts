@@ -1,12 +1,14 @@
+import { literalPowerShell } from './literalPowerShell';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { AccesoPathUsuario, Ejecutor } from './tipos';
+import { rutaPowerShell } from './procesosWin';
 
 /** Texto ↔ Base64 de sus bytes UTF-16LE: viaja como ASCII puro, sin depender de la página de códigos. */
 export const aBase64 = (t: string): string => Buffer.from(t, 'utf16le').toString('base64');
 const deBase64 = (b: string): string => Buffer.from(b, 'base64').toString('utf16le');
 
-const comillas = (t: string): string => `'${t.replace(/'/g, "''")}'`;
+const comillas = literalPowerShell;
 
 /** Script de PowerShell como -EncodedCommand (UTF-16LE en Base64). */
 export const codificarPowerShell = (script: string): string[] => [
@@ -22,10 +24,13 @@ export const codificarPowerShell = (script: string): string[] => [
  * Lee el valor Path SIN expandir los %VARIABLES% y con su tipo. Salida en ASCII:
  * `SIN` (no hay valor), o `OK <String|ExpandString> <base64 UTF-16LE>`; código 3 si no hay clave.
  */
-export function scriptLeer(subclave: string): string {
+export function scriptLeer(
+  subclave: string,
+  colmena: 'CurrentUser' | 'LocalMachine' = 'CurrentUser',
+): string {
   return [
     "$ErrorActionPreference = 'Stop'",
-    `$k = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey(${comillas(subclave)})`,
+    `$k = [Microsoft.Win32.Registry]::${colmena}.OpenSubKey(${comillas(subclave)})`,
     'if ($null -eq $k) { exit 3 }',
     'try {',
     "  if (-not ($k.GetValueNames() -contains 'Path')) { [Console]::Out.Write('SIN'); exit 0 }",
@@ -87,9 +92,13 @@ export class PathUsuarioWindows implements AccesoPathUsuario {
 
   /** Valor actual ('' si el usuario no tiene Path); falla si no se puede leer con seguridad. */
   async valorCrudo(): Promise<{ valor: string; tipo: TipoPath }> {
-    const r = await this.o.exec('powershell', codificarPowerShell(scriptLeer(this.subclave)), {
-      timeoutMs: 30_000,
-    });
+    const r = await this.o.exec(
+      rutaPowerShell(process.env),
+      codificarPowerShell(scriptLeer(this.subclave)),
+      {
+        timeoutMs: 30_000,
+      },
+    );
     const salida = r.stdout.trim();
     if (r.codigo === 0 && salida === 'SIN') {
       this.ultima = { valor: '', tipo: 'ExpandString' };
@@ -130,7 +139,7 @@ export class PathUsuarioWindows implements AccesoPathUsuario {
     const tipo: TipoPath =
       anterior.tipo === 'String' && !valor.includes('%') ? 'String' : 'ExpandString';
     const r = await this.o.exec(
-      'powershell',
+      rutaPowerShell(process.env),
       codificarPowerShell(scriptEscribir(this.subclave, tipo)),
       { timeoutMs: 30_000, entrada: aBase64(valor) },
     );
@@ -145,7 +154,9 @@ export class PathUsuarioWindows implements AccesoPathUsuario {
     }
     // Las terminales que se abran desde ahora ven el cambio sin cerrar sesión (si no se puede, el PATH ya está).
     await this.o
-      .exec('powershell', codificarPowerShell(SCRIPT_DIFUNDIR_ENTORNO), { timeoutMs: 30_000 })
+      .exec(rutaPowerShell(process.env), codificarPowerShell(SCRIPT_DIFUNDIR_ENTORNO), {
+        timeoutMs: 30_000,
+      })
       .catch(() => undefined);
   }
 }

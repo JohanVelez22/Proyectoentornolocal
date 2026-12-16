@@ -104,6 +104,10 @@ const ID_PROCESO_ARRANQUE: Partial<Record<Deteccion['tipo'], string>> = {
   springboot: 'spring',
   aspnet: 'dotnet',
   node: 'servidor',
+  go: 'go',
+  rust: 'cargo',
+  bun: 'bun',
+  deno: 'deno',
 };
 
 /**
@@ -149,7 +153,12 @@ export function recetaPorDefecto(det: Deteccion): PasoReceta[] {
   const enApp = det.subcarpeta ? { args: { carpeta: det.subcarpeta } } : {};
   const env = (): void => paso('env-crear', 'Crear el archivo .env', enApp);
   const bdCrear = (): void => {
-    if (motor) paso('bd-crear', 'Crear la base de datos', { args: { motor } });
+    // Con un .env que ya nombra su base, se crea esa (si no existe): el .env sigue sirviendo.
+    if (motor) {
+      paso('bd-crear', 'Crear la base de datos', {
+        args: { motor, ...(det.baseEnv ? { base: det.baseEnv } : {}) },
+      });
+    }
   };
   const npm = (): void => {
     if (!det.tienePackageJson) return;
@@ -167,6 +176,14 @@ export function recetaPorDefecto(det: Deteccion): PasoReceta[] {
 
   switch (det.tipo) {
     case 'laravel':
+      if (det.framework) {
+        // Symfony u otro front controller en public/: sin Artisan (key, migrar, storage).
+        if (det.tieneComposer) composer();
+        bdCrear();
+        npm();
+        sitio();
+        break;
+      }
       composer();
       env();
       paso('key-generate', 'Generar la clave de la aplicación');
@@ -207,6 +224,19 @@ export function recetaPorDefecto(det: Deteccion): PasoReceta[] {
       break;
     case 'springboot':
     case 'aspnet':
+    case 'go':
+    case 'deno':
+      sitio(procesosDe(det));
+      break;
+    case 'rust':
+      // Compilar aparte: el primer `cargo run` tardaría más que el plazo del supervisor.
+      paso('comando', 'Compilar (cargo build)', { args: { comando: ['cargo', 'build'] } });
+      sitio(procesosDe(det));
+      break;
+    case 'bun':
+      paso('comando', 'Instalar dependencias de Bun (bun install)', {
+        args: { comando: ['bun', 'install'] },
+      });
       sitio(procesosDe(det));
       break;
     default:
@@ -359,7 +389,10 @@ export const MENSAJE_NO_OMITIBLE = 'El paso "Crear el sitio" no se puede omitir.
 export const PASOS_SOLO_CREACION: readonly TipoPaso[] = PASOS_SOLO_GENERADOR;
 
 /** Pasos sin los que no queda proyecto: no se omiten. */
-const PASOS_NO_OMITIBLES: readonly TipoPaso[] = ['sitio-crear'];
+const PASOS_NO_OMITIBLES: readonly TipoPaso[] = ['sitio-crear', 'generar-con-comando'];
+
+export const MENSAJE_GENERAR_NO_OMITIBLE =
+  'Los pasos que crean el proyecto con el comando oficial no se pueden omitir.';
 
 export interface DepsRecetas {
   rutas: Rutas;
@@ -563,6 +596,9 @@ export class EjecutorRecetas {
         aCorrer = [indice(op.soloPaso)];
       } else if (op.desde !== undefined || omitirId !== null) {
         const aOmitir = omitirId !== null ? receta[indice(omitirId)]! : null;
+        if (aOmitir?.tipo === 'generar-con-comando') {
+          throw new ErrorWolf('proyectos.paso_generar_no_omitible', MENSAJE_GENERAR_NO_OMITIBLE);
+        }
         if (aOmitir && PASOS_NO_OMITIBLES.includes(aOmitir.tipo)) {
           throw new ErrorWolf('proyectos.paso_no_omitible', MENSAJE_NO_OMITIBLE);
         }
@@ -574,6 +610,18 @@ export class EjecutorRecetas {
           );
         }
         const inicio = op.desde !== undefined ? indice(op.desde) : indice(omitirId!) + 1;
+        // Saltarse a la fuerza un paso de generar (seguir «desde» más adelante) tampoco vale: el
+        // primero que se ejecutara ya no comprobaría la carpeta vacía.
+        if (
+          pasos
+            .slice(0, inicio)
+            .some(
+              (p) =>
+                p.tipo === 'generar-con-comando' && p.estado !== 'listo' && p.estado !== 'omitido',
+            )
+        ) {
+          throw new ErrorWolf('proyectos.paso_generar_no_omitible', MENSAJE_GENERAR_NO_OMITIBLE);
+        }
         pasos.slice(0, inicio).forEach((p, i) => {
           if (p.id === omitirId || (p.estado !== 'listo' && p.estado !== 'omitido')) {
             p.estado = 'omitido';

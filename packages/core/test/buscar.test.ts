@@ -18,7 +18,7 @@ beforeEach(async () => {
   raiz = await mkdtemp(path.join(tmpdir(), 'wolf-buscar-'));
 });
 afterEach(async () => {
-  await rm(raiz, { recursive: true, force: true });
+  await rm(raiz, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 const escribir = async (rel: string, contenido: string | Buffer): Promise<void> => {
@@ -132,7 +132,7 @@ describe('buscar', () => {
       await symlink(raiz, path.join(raiz, 'real', 'bucle'), 'junction');
       await symlink(fuera, path.join(raiz, 'salida'), 'junction');
     } catch {
-      await rm(fuera, { recursive: true, force: true });
+      await rm(fuera, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
       return; // sin permiso para crear enlaces: se omite
     }
     try {
@@ -140,7 +140,7 @@ describe('buscar', () => {
       expect(res.map(rel)).toEqual(['real/dato.txt']);
       expect(resumen.truncado).toBe(false);
     } finally {
-      await rm(fuera, { recursive: true, force: true });
+      await rm(fuera, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   });
 

@@ -1,7 +1,7 @@
 import { statfs } from 'node:fs/promises';
 import os from 'node:os';
 import type { Eventos, EventosNucleo } from '../eventos';
-import type { MuestraPlataforma } from '../plataforma/tipos';
+import type { ContadorDisco, MuestraPlataforma } from '../plataforma/tipos';
 import type { Supervisor } from '../procesos/supervisor';
 import { separarIdSupervisor } from '../proyectos/procesos';
 
@@ -29,7 +29,34 @@ export interface MuestraSistema {
   /** Disco donde viven los datos de WolfCore Dev. */
   discoDatos: { usado: number; libre: number };
   red: { rxBps: number; txBps: number };
+  /**
+   * Actividad de cada unidad con letra (D2b), como en el Administrador de tareas; null si el
+   * sistema no da los contadores (fuera de Windows o si la consulta falló).
+   */
+  discos: ActividadDisco[] | null;
+  /**
+   * Procesador (ronda usuario): velocidad actual en MHz, núcleos físicos, hilos y segundos desde
+   * que se encendió el equipo. null lo que el sistema no da (la interfaz dice «no disponible»).
+   */
+  procesador: InfoProcesador;
   procesos: ProcesoMuestra[];
+}
+
+export interface InfoProcesador {
+  mhz: number | null;
+  nucleos: number | null;
+  hilos: number | null;
+  encendidoS: number | null;
+}
+
+/** Actividad de una unidad entre dos muestras. */
+export interface ActividadDisco {
+  /** «C:», «D:»… */
+  unidad: string;
+  /** Tiempo activo (0–100): la parte del intervalo en la que la unidad estuvo ocupada. */
+  actividad: number;
+  lecturaBps: number;
+  escrituraBps: number;
 }
 
 interface TiemposCpu {
@@ -42,7 +69,9 @@ interface TiemposCpu {
 
 /** Lo que se lee del sistema operativo (en las pruebas, valores fijos). */
 export interface SistemaMetricas {
-  cpus: () => { times: TiemposCpu }[];
+  cpus: () => { times: TiemposCpu; speed?: number }[];
+  /** Segundos desde que se encendió el equipo (`os.uptime`); opcional en las pruebas. */
+  uptime?: () => number;
   totalmem: () => number;
   freemem: () => number;
   statfs: (ruta: string) => Promise<{
@@ -58,7 +87,7 @@ export interface DepsMetricas {
   /** Los PIDs que conoce el supervisor: solo esos se consultan. */
   supervisor: Pick<Supervisor, 'ids' | 'pid'>;
   /** Una sola consulta al sistema por muestra (en Windows, `muestraSistemaWindows`). */
-  consultar: (pids: number[]) => Promise<MuestraPlataforma>;
+  consultar: (pids: number[], opciones?: { nucleos?: boolean }) => Promise<MuestraPlataforma>;
   /**
    * Descendientes de los procesos supervisados (`Plataforma.descendientes`): su CPU y su RAM se
    * suman al proceso (p. ej. uvicorn detrás del lanzador del venv). Sin esto, solo el proceso.
@@ -81,13 +110,38 @@ const sistemaReal: SistemaMetricas = {
   cpus: () => os.cpus(),
   totalmem: () => os.totalmem(),
   freemem: () => os.freemem(),
+  uptime: () => os.uptime(),
   statfs: (ruta) => statfs(ruta),
 };
 
-/** CPU (% del equipo) por encima de la cual un proceso supervisado cuenta como activo. */
-export const UMBRAL_ACTIVIDAD_CPU = 0.25;
-
 const acotar = (n: number, min: number, max: number): number => Math.min(max, Math.max(min, n));
+
+/**
+ * Actividad de cada unidad entre dos lecturas de sus contadores (D2b), con el reloj del propio
+ * contador: tiempo activo = 100 − % inactivo, y lectura/escritura = bytes / segundos. Una unidad
+ * nueva (sin lectura anterior), un reloj que no avanzó o un contador que bajó (unidad quitada y
+ * vuelta a poner) dan 0, nunca un valor negativo ni infinito.
+ */
+export function actividadDiscos(
+  antes: readonly ContadorDisco[] | null,
+  ahora: readonly ContadorDisco[],
+): ActividadDisco[] {
+  const previos = new Map((antes ?? []).map((c) => [c.unidad, c]));
+  return ahora.map((c) => {
+    const a = previos.get(c.unidad);
+    const seg = a ? (c.tiempo - a.tiempo) / c.frecuencia : 0;
+    if (!a || !(seg > 0) || a.frecuencia !== c.frecuencia) {
+      return { unidad: c.unidad, actividad: 0, lecturaBps: 0, escrituraBps: 0 };
+    }
+    const inactivo = Math.max(0, c.inactivo - a.inactivo) / 1e7 / seg;
+    return {
+      unidad: c.unidad,
+      actividad: acotar((1 - inactivo) * 100, 0, 100),
+      lecturaBps: Math.max(0, (c.leidos - a.leidos) / seg),
+      escrituraBps: Math.max(0, (c.escritos - a.escritos) / seg),
+    };
+  });
+}
 
 /**
  * Métricas del equipo y de los procesos supervisados. Con `iniciar()` muestrea cada 3 s (solo
@@ -105,15 +159,16 @@ export class Metricas {
   private generacion = 0;
   private cpuAnterior: { ocupado: number; total: number } | null = null;
   private redAnterior: { rx: number; tx: number; marca: number } | null = null;
+  private discosAnteriores: ContadorDisco[] | null = null;
   /** Último árbol leído: cambia poco y leerlo cuesta otra consulta al sistema. */
   private arbol: { pids: string; marca: number; hijos: Map<number, number[]> } | null = null;
   /**
-   * Actividad observada de cada proceso supervisado (D36): desde cuándo se le ve y la última vez
-   * que su CPU pasó el umbral. Solo se llena mientras se muestrea; un hueco largo entre muestras
-   * (la interfaz pausó el muestreo) la borra, porque entonces no se sabe qué pasó.
+   * Núcleos e hilos del sistema: no cambian y se piden hasta tenerlos. Esa consulta es la lenta y al
+   * abrir la app compite con otras: tres muestras seguidas y después una de cada diez (12 en total).
    */
-  private actividad = new Map<string, { pid: number; visto: number; activo: number }>();
-  private marcaAnterior: number | null = null;
+  private nucleos: { nucleos: number | null; hilos: number | null } | null = null;
+  private intentosNucleos = 0;
+  private muestrasSinNucleos = 0;
 
   constructor(private readonly d: DepsMetricas) {
     this.sistema = d.sistema ?? sistemaReal;
@@ -130,6 +185,8 @@ export class Metricas {
 
   pausar(): void {
     this.generacion++;
+    // Al volver, la primera diferencia sería la media de toda la pausa: se empieza de cero.
+    this.discosAnteriores = null;
     if (this.temporizador) clearInterval(this.temporizador);
     this.temporizador = null;
   }
@@ -173,9 +230,15 @@ export class Metricas {
     const consultados = new Set(conocidos.map((c) => c.pid));
     for (const l of hijos.values()) for (const h of l) consultados.add(h);
     let externa: MuestraPlataforma = { procesos: [], red: null };
+    const pedirNucleos =
+      this.nucleos === null &&
+      this.intentosNucleos < 12 &&
+      (this.intentosNucleos < 3 || this.muestrasSinNucleos++ % 10 === 9);
+    if (pedirNucleos) this.intentosNucleos++;
     try {
       externa = await this.d.consultar(
         hijos.size > 0 ? [...consultados] : conocidos.map((c) => c.pid),
+        pedirNucleos ? { nucleos: true } : {},
       );
     } catch {
       // Sin PowerShell la muestra sale igual con lo que da `os`.
@@ -216,47 +279,41 @@ export class Metricas {
       ramTotal,
       discoDatos: await this.disco(),
       red: this.red(externa.red, marca),
+      discos: this.discos(externa.discos),
+      procesador: this.procesador(externa.procesador ?? null),
       procesos,
     };
     if (generacion !== this.generacion) return muestra;
-    this.anotarActividad(muestra);
     this.guardar(muestra);
     this.d.eventos.emit('metricas:muestra', muestra);
     return muestra;
   }
 
   /**
-   * Cuánto hace (ms) que el proceso supervisado `id` no pasa del umbral de CPU, contado solo desde
-   * que se le observa; null si no se le ha observado. Es una cota inferior: con poco tiempo
-   * observado nunca afirma una inactividad larga.
+   * Velocidad (la del sistema; si no la da, la que informa `os.cpus`), núcleos físicos e hilos (los
+   * del sistema, guardados la primera vez; los hilos, si no, los núcleos lógicos de `os.cpus`) y el
+   * tiempo encendido del equipo.
    */
-  inactividadMs(id: string): number | null {
-    const a = this.actividad.get(id);
-    return a === undefined ? null : Math.max(0, this.ahora() - a.activo);
-  }
-
-  /** Cuánto tiempo (ms) se lleva observando el proceso `id`; null si no se le ha observado. */
-  observadoMs(id: string): number | null {
-    const a = this.actividad.get(id);
-    return a === undefined ? null : Math.max(0, this.ahora() - a.visto);
-  }
-
-  private anotarActividad(m: MuestraSistema): void {
-    if (this.marcaAnterior !== null && m.marca - this.marcaAnterior > this.intervaloMs * 5) {
-      this.actividad.clear();
+  private procesador(p: MuestraPlataforma['procesador']): InfoProcesador {
+    if (p && (p.nucleos !== null || p.hilos !== null) && this.nucleos === null) {
+      this.nucleos = { nucleos: p.nucleos, hilos: p.hilos };
     }
-    this.marcaAnterior = m.marca;
-    const vivos = new Set<string>();
-    for (const p of m.procesos) {
-      vivos.add(p.id);
-      const a = this.actividad.get(p.id);
-      if (!a || a.pid !== p.pid) {
-        this.actividad.set(p.id, { pid: p.pid, visto: m.marca, activo: m.marca });
-      } else if (p.cpu > UMBRAL_ACTIVIDAD_CPU) {
-        a.activo = m.marca;
-      }
+    const cpus = this.sistema.cpus();
+    const velocidadOs = cpus[0]?.speed;
+    const positivo = (n: number | null | undefined): number | null =>
+      typeof n === 'number' && Number.isFinite(n) && n > 0 ? n : null;
+    let encendidoS: number | null = null;
+    try {
+      encendidoS = positivo(this.sistema.uptime?.());
+    } catch {
+      encendidoS = null;
     }
-    for (const id of [...this.actividad.keys()]) if (!vivos.has(id)) this.actividad.delete(id);
+    return {
+      mhz: positivo(p?.mhz) ?? positivo(velocidadOs),
+      nucleos: this.nucleos?.nucleos ?? null,
+      hilos: this.nucleos?.hilos ?? positivo(cpus.length),
+      encendidoS,
+    };
   }
 
   /** Descendientes de los PIDs (de la caché si no cambiaron ni venció); vacío si falla. */
@@ -318,6 +375,14 @@ export class Metricas {
       rxBps: Math.max(0, (actual.rx - antes.rx) / seg),
       txBps: Math.max(0, (actual.tx - antes.tx) / seg),
     };
+  }
+
+  /** Sin contadores (fuera de Windows o consulta fallida), null: la interfaz dice «no disponible». */
+  private discos(actual: MuestraPlataforma['discos']): ActividadDisco[] | null {
+    if (!actual || actual.length === 0) return null;
+    const res = actividadDiscos(this.discosAnteriores, actual);
+    this.discosAnteriores = actual;
+    return res;
   }
 
   private guardar(m: MuestraSistema): void {

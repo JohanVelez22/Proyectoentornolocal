@@ -1,27 +1,21 @@
 <script setup lang="ts">
-import { InformationCircleOutline, Refresh } from '@vicons/ionicons5';
-import {
-  NAlert,
-  NButton,
-  NFormItem,
-  NIcon,
-  NModal,
-  NSkeleton,
-  useMessage,
-  type SelectOption,
-} from 'naive-ui';
+import { Refresh } from '@vicons/ionicons5';
+import AvisoPlegable from '../componentes/AvisoPlegable.vue';
+import { NAlert, NButton, NFormItem, NIcon, NModal, NSkeleton, type SelectOption } from 'naive-ui';
 import Desplegable from '../componentes/Desplegable.vue';
 import { computed, onMounted, ref } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import type { EstadoAgente, IdAgente } from '../../shared/api';
 import { api } from '../api';
 import TarjetaAgente from '../componentes/TarjetaAgente.vue';
+import AppsAgentesGui from '../componentes/AppsAgentesGui.vue';
 import { useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
 import { useAgentes } from '../stores/agentes';
 import { useIa } from '../stores/ia';
 import { usePreferencias } from '../stores/preferencias';
 import { useSitios } from '../stores/sitios';
+import EnlaceManual from '../componentes/EnlaceManual.vue';
 
 /**
  * Agentes de IA: detección, instalación, registro del MCP y "Abrir en un proyecto". Todo lo que
@@ -29,12 +23,13 @@ import { useSitios } from '../stores/sitios';
  * siempre un clic y la primera vez muestra el aviso de costo.
  */
 const t = textos.agentes;
+const tg = textos.instalaciones.agentes;
 const agentes = useAgentes();
 const ia = useIa();
 const sitios = useSitios();
 const preferencias = usePreferencias();
 const route = useRoute();
-const message = useMessage();
+const router = useRouter();
 const { ejecutar, ocupado } = useAccion();
 
 /** Proyecto que pidió "Abrir agente" desde su tarjeta (`?sitio=<id>`). */
@@ -48,47 +43,36 @@ onMounted(() => {
   void ia.cargarProveedores();
 });
 
-/* ───────────── Confirmaciones (instalar, registrar, quitar) ───────────── */
+/* ───────────── Confirmación de instalar ───────────── */
 
-type Pedido = { tipo: 'instalar' | 'registrar' | 'quitar'; agente: EstadoAgente };
+type Pedido = { tipo: 'instalar'; agente: EstadoAgente };
 const pedido = ref<Pedido | null>(null);
 
-const tituloPedido = computed(() => {
-  const p = pedido.value;
-  if (!p) return '';
-  if (p.tipo === 'instalar') return t.confirmarInstalar.titulo(p.agente.nombre);
-  if (p.tipo === 'registrar') return t.confirmarRegistrar.titulo(p.agente.nombre);
-  return t.confirmarQuitar.titulo(p.agente.nombre);
-});
-const aceptarPedido = computed(() => {
-  const p = pedido.value;
-  if (p?.tipo === 'instalar') return t.confirmarInstalar.aceptar;
-  if (p?.tipo === 'registrar') return t.confirmarRegistrar.aceptar;
-  return t.confirmarQuitar.aceptar;
-});
-
-/** Única vía a instalar, registrar o quitar: el botón del diálogo, con `true` explícito. */
+/** Única vía a instalar: el botón del diálogo, con `true` explícito. */
 function confirmarPedido(): void {
   const p = pedido.value;
   if (!p) return;
   pedido.value = null;
   const { id, nombre } = p.agente;
-  if (p.tipo === 'instalar') {
-    void ejecutar(`instalar:${id}`, () => agentes.instalar(id, true), {
-      exito: t.confirmarInstalar.hecho(nombre),
-    });
-    return;
-  }
-  void ejecutar(`mcp:${id}`, async () => {
-    const r =
-      p.tipo === 'registrar'
-        ? await agentes.registrarMcp(id, true)
-        : await agentes.quitarMcp(id, true);
-    message.success(
-      p.tipo === 'registrar' ? t.confirmarRegistrar.hecho(nombre) : t.confirmarQuitar.hecho(nombre),
-    );
-    if (r.respaldo) message.info(t.copiaHecha(r.respaldo), { duration: 8000 });
-    if (r.tokenEscrito) message.warning(t.tokenEscrito, { duration: 10000 });
+  void ejecutar(`instalar:${id}`, () => agentes.instalar(id, true), {
+    exito: t.confirmarInstalar.hecho(nombre),
+  });
+}
+
+/**
+ * Registrar el MCP ya no se hace aquí: hay un solo camino de escritura, el de «Conectar
+ * asistentes» (con vista previa y confirmación), que se abre con ese cliente enfocado.
+ */
+function irAConectar(a: EstadoAgente): void {
+  void router.push({ name: 'ia', params: { pestana: 'conectar' }, query: { cliente: a.id } });
+}
+
+/** Ya conectado: «Desconectar» lleva a la misma vista previa, ya con la acción de quitar pedida. */
+function irADesconectar(a: EstadoAgente): void {
+  void router.push({
+    name: 'ia',
+    params: { pestana: 'conectar' },
+    query: { cliente: a.id, accion: 'quitar' },
   });
 }
 
@@ -156,10 +140,10 @@ function abrir(): void {
 
 <template>
   <div class="agentes">
-    <div class="cabecera">
-      <p class="descripcion">{{ t.descripcion }}</p>
+    <div class="wc-cabecera-vista">
+      <p class="wc-descripcion-vista">{{ t.descripcion }} <EnlaceManual /></p>
       <NButton
-        secondary
+        ghost
         :loading="agentes.cargando"
         @click="ejecutar('cargar', () => agentes.cargar())"
       >
@@ -170,20 +154,17 @@ function abrir(): void {
       </NButton>
     </div>
 
-    <NAlert type="info" :show-icon="true" class="nota-mcp">
-      <template #icon
-        ><NIcon><InformationCircleOutline /></NIcon
-      ></template>
-      {{ t.notaMcp }}
-    </NAlert>
-    <NAlert v-if="sitioPedido" type="success" :show-icon="false">
+    <AvisoPlegable :titulo="t.notaMcpTitulo" class="nota-mcp">{{ t.notaMcp }}</AvisoPlegable>
+    <NAlert v-if="sitioPedido" type="success">
       {{ t.sitioElegido(sitioPedido.nombre || sitioPedido.dominio) }}
     </NAlert>
 
-    <div v-if="!agentes.cargado" class="rejilla">
+    <h3 class="grupo" data-testid="agentes-grupo-cli">{{ tg.grupoCli }}</h3>
+    <p class="tenue grupo-ayuda">{{ tg.grupoCliAyuda }}</p>
+    <div v-if="!agentes.cargado" class="wc-rejilla-tarjetas wc-rejilla-tarjetas--ancha">
       <NSkeleton v-for="i in 3" :key="i" height="180px" :sharp="false" />
     </div>
-    <div v-else class="rejilla">
+    <div v-else class="wc-rejilla-tarjetas wc-rejilla-tarjetas--ancha">
       <TarjetaAgente
         v-for="a in agentes.estados"
         :key="a.id"
@@ -193,36 +174,33 @@ function abrir(): void {
         @instalar="pedido = { tipo: 'instalar', agente: a }"
         @guia="abrirGuia(a)"
         @version="ejecutar(`version:${a.id}`, () => agentes.preguntarVersion(a.id))"
-        @registrar="pedido = { tipo: 'registrar', agente: a }"
-        @quitar="pedido = { tipo: 'quitar', agente: a }"
+        @conectar="irAConectar(a)"
+        @desconectar="irADesconectar(a)"
         @abrir="pedirAbrir(a)"
+        @instalado="ejecutar('cargar', () => agentes.cargar())"
       />
     </div>
 
-    <!-- Instalar / registrar / quitar: qué se hace, qué archivo y su copia previa. -->
+    <h3 class="grupo" data-testid="agentes-grupo-gui">{{ tg.grupoGui }}</h3>
+    <p class="tenue grupo-ayuda">{{ tg.grupoGuiAyuda }}</p>
+    <AppsAgentesGui />
+
+    <!-- Instalar: qué se instala y de dónde. -->
     <NModal
       :show="pedido !== null"
       preset="dialog"
-      :title="tituloPedido"
-      :positive-text="aceptarPedido"
+      :title="pedido ? t.confirmarInstalar.titulo(pedido.agente.nombre) : ''"
+      :positive-text="t.confirmarInstalar.aceptar"
       :negative-text="textos.acciones.cancelar"
-      :positive-button-props="{ type: pedido?.tipo === 'quitar' ? 'error' : 'primary' }"
+      :positive-button-props="{ type: 'primary' }"
       :auto-focus="false"
       @positive-click="confirmarPedido"
       @negative-click="pedido = null"
       @update:show="(v: boolean) => !v && (pedido = null)"
     >
-      <template v-if="pedido?.tipo === 'instalar'">
+      <template v-if="pedido">
         <p>{{ t.confirmarInstalar.texto(pedido.agente.paquete ?? '') }}</p>
         <p class="tenue">{{ t.confirmarInstalar.aislado }}</p>
-      </template>
-      <template v-else-if="pedido">
-        <p>
-          {{ pedido.tipo === 'registrar' ? t.confirmarRegistrar.texto : t.confirmarQuitar.texto }}
-        </p>
-        <code class="archivo">{{ pedido.agente.archivoConfig }}</code>
-        <p class="tenue">{{ t.copiaPrevia }}</p>
-        <p class="tenue">{{ t.notaMcp }}</p>
       </template>
     </NModal>
 
@@ -282,22 +260,6 @@ function abrir(): void {
   flex-direction: column;
   gap: 14px;
 }
-.cabecera {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-}
-.descripcion {
-  margin: 0;
-  opacity: 0.75;
-  max-width: 70ch;
-}
-.rejilla {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 12px;
-}
 .archivo {
   display: block;
   margin: 4px 0 8px;
@@ -314,5 +276,12 @@ function abrir(): void {
 }
 .campo {
   margin-top: 10px;
+}
+.grupo {
+  margin: var(--wc-esp-2) 0 0;
+  font-size: var(--wc-texto-md);
+}
+.grupo-ayuda {
+  margin: 0;
 }
 </style>

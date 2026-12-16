@@ -7,7 +7,11 @@ import { api } from '../api';
 import { useAccion, mensajeDeError } from '../composables/useAccion';
 import { textos } from '../i18n';
 import DialogoEnvSmtp from './DialogoEnvSmtp.vue';
+import EstadoHecho from './comun/EstadoHecho.vue';
+import EstadoVacio from './EstadoVacio.vue';
 import DialogoProveedorSmtp from './DialogoProveedorSmtp.vue';
+import LogoTecnologia from './LogoTecnologia.vue';
+import { idLogoCorreo, monograma } from '../utilidades/logosTecnologia';
 
 const t = textos.correo.proveedores;
 const dialog = useDialog();
@@ -173,7 +177,14 @@ const estadoClave = (p: ProveedorSmtpPublico): string =>
   <section class="proveedores" :aria-label="textos.correo.seccionProveedores">
     <div class="cabeza">
       <h3 class="titulo">{{ textos.correo.seccionProveedores }}</h3>
-      <NButton size="small" type="primary" secondary @click="nuevo">
+      <!-- Con la lista vacía la acción vive en el estado vacío, no dos veces. -->
+      <NButton
+        v-if="!proveedores || proveedores.length"
+        size="small"
+        type="primary"
+        ghost
+        @click="nuevo"
+      >
         <template #icon
           ><NIcon><Add /></NIcon
         ></template>
@@ -184,13 +195,39 @@ const estadoClave = (p: ProveedorSmtpPublico): string =>
 
     <NAlert v-if="errorLista" type="error" :title="t.errorLista">{{ errorLista }}</NAlert>
     <NSkeleton v-else-if="proveedores === null" height="90px" class="esqueleto" />
-    <p v-else-if="!proveedores.length" class="tenue">{{ t.vacio }}</p>
-    <div v-else class="lista">
-      <article v-for="p in proveedores" :key="p.id" class="tarjeta">
+    <EstadoVacio
+      v-else-if="!proveedores.length"
+      pequena
+      :icono="PaperPlaneOutline"
+      :titulo="textos.avisoPlegable.sinProveedores"
+      :texto="t.vacio"
+    >
+      <NButton size="small" type="primary" ghost @click="nuevo">
+        <template #icon
+          ><NIcon><Add /></NIcon
+        ></template>
+        {{ t.agregar }}
+      </NButton>
+    </EstadoVacio>
+    <div v-else class="wc-rejilla-tarjetas wc-rejilla-tarjetas--ancha">
+      <article
+        v-for="p in proveedores"
+        :key="p.id"
+        class="tarjeta wc-tarjeta-tema wc-tarjeta-tema--fija"
+      >
         <div class="tarjeta-cabeza">
+          <!-- Cada proveedor con su logo (o su monograma si Simple Icons no lo tiene). -->
+          <span
+            class="logo-proveedor"
+            aria-hidden="true"
+            :data-logo-correo="idLogoCorreo(p.host) ?? 'monograma'"
+          >
+            <LogoTecnologia v-if="idLogoCorreo(p.host)" :id="idLogoCorreo(p.host)!" :tamano="18" />
+            <span v-else class="monograma">{{ monograma(p.nombre) }}</span>
+          </span>
           <strong>{{ p.nombre }}</strong>
           <span class="espacio" />
-          <NButton size="tiny" secondary @click="usar(p)">{{ t.tarjeta.usar }}</NButton>
+          <NButton size="tiny" ghost @click="usar(p)">{{ t.tarjeta.usar }}</NButton>
           <NButton size="tiny" quaternary :aria-label="t.tarjeta.editar" @click="editar(p)">
             <template #icon
               ><NIcon><CreateOutline /></NIcon
@@ -251,20 +288,17 @@ const estadoClave = (p: ProveedorSmtpPublico): string =>
         }}</small>
         <div v-if="hostLocal[p.id]" class="resultado mal" role="alert">
           {{ t.tarjeta.hostLocal }}
-          <NButton
-            size="tiny"
-            secondary
-            :loading="ocupado('red-local')"
-            @click="confirmarRedLocal(p)"
-          >
+          <NButton size="tiny" ghost :loading="ocupado('red-local')" @click="confirmarRedLocal(p)">
             {{ t.tarjeta.confirmarRed }}
           </NButton>
         </div>
-        <p
-          v-if="resultados[p.id]"
-          :class="['resultado', resultados[p.id]!.ok ? 'ok' : 'mal']"
-          :role="resultados[p.id]!.ok ? 'status' : 'alert'"
-        >
+        <!-- Bien hecho (15 dic): la prueba correcta, en esmeralda con marca y texto. -->
+        <EstadoHecho
+          :hecho="resultados[p.id]?.ok === true"
+          :texto="resultados[p.id]?.texto"
+          variante="linea"
+        />
+        <p v-if="resultados[p.id] && !resultados[p.id]!.ok" class="resultado mal" role="alert">
           {{ resultados[p.id]!.texto }}
         </p>
       </article>
@@ -304,24 +338,31 @@ const estadoClave = (p: ProveedorSmtpPublico): string =>
 .esqueleto {
   border-radius: 12px;
 }
-.lista {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 12px;
-}
 .tarjeta {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 14px;
-  border-radius: 10px;
-  border: 1px solid rgba(128, 128, 128, 0.22);
-  background: rgba(128, 128, 128, 0.04);
 }
 .tarjeta-cabeza {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--wc-esp-1);
+}
+.logo-proveedor {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-inline-end: var(--wc-esp-1);
+  border-radius: var(--wc-radio-sm);
+  background: color-mix(in srgb, var(--acento) 10%, transparent);
+}
+.monograma {
+  color: var(--wc-texto-principal);
+  font-size: var(--wc-texto-xs);
+  font-weight: 650;
+  letter-spacing: 0.02em;
 }
 .espacio {
   flex: 1;
@@ -351,9 +392,6 @@ const estadoClave = (p: ProveedorSmtpPublico): string =>
 .resultado {
   margin: 0;
   font-size: 12.5px;
-}
-.resultado.ok {
-  color: var(--texto-exito, #18a058);
 }
 .resultado.mal {
   color: var(--texto-error);

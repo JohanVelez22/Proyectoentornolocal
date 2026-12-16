@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process';
 import {
+  chmodSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -31,7 +32,7 @@ let base: string;
 beforeEach(() => {
   base = mkdtempSync(path.join(os.tmpdir(), 'pel-herrb-'));
 });
-afterEach(() => rmSync(base, { recursive: true, force: true }));
+afterEach(() => rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
 /* ───────────────────────────── Puertos y procesos ───────────────────────────── */
 
@@ -346,8 +347,21 @@ describe('HerramientasPuertos.finalizarProceso', () => {
       nombres: { 3100: ['node.exe'] },
       taskkill: { codigo: 1, stderr: 'ERROR: Acceso denegado.' },
     });
-    await expect(h.finalizarProceso(3100, 'node')).rejects.toThrow(
-      /No se pudo finalizar.*Acceso denegado/,
+    // P6b: el acceso denegado sale como error del catálogo; node no es un servidor de WolfCore Dev,
+    // así que no se ofrece elevar.
+    await expect(h.finalizarProceso(3100, 'node')).rejects.toMatchObject({
+      codigo: 'procesos.acceso_denegado',
+      message: expect.stringMatching(
+        /No se pudo finalizar node\.exe \(PID 3100\): acceso denegado/,
+      ),
+      datos: { pid: 3100, nombre: 'node.exe', elevable: 0 },
+    });
+    const otro = crear({
+      nombres: { 3100: ['node.exe'] },
+      taskkill: { codigo: 128, stderr: 'ERROR: no se encontró el proceso.' },
+    });
+    await expect(otro.h.finalizarProceso(3100, 'node')).rejects.toThrow(
+      /No se pudo finalizar.*no se encontró/,
     );
   });
 
@@ -392,6 +406,10 @@ describe('limpiarBom', () => {
     await expect(limpiarBom([path.join(base, 'no-existe.php')], { simular: true })).rejects.toThrow(
       /no existe/,
     );
+    // Con código del catálogo: la ventana lo muestra en su idioma.
+    await expect(
+      limpiarBom([path.join(base, 'no-existe.php')], { simular: true }),
+    ).rejects.toMatchObject({ codigo: 'info.no_existe' });
   });
 
   it('en modo simular lista sin escribir nada', async () => {
@@ -438,6 +456,39 @@ describe('limpiarBom', () => {
     expect(readFileSync(a, 'utf8')).toBe('x');
   });
 
+  it('un BOM repetido se quita entero de una vez', async () => {
+    const original = Buffer.concat([BOM, BOM, Buffer.from('<?php')]);
+    const a = escribir('doble.php', original);
+    const [r] = await limpiarBom([a], { simular: false });
+    expect(readFileSync(a, 'utf8')).toBe('<?php');
+    expect(readFileSync(r!.copia!).equals(original)).toBe(true);
+    // Antes quedaba el segundo BOM y había que analizar y limpiar otra vez.
+    expect((await limpiarBom([a], { simular: true }))[0]?.teniaBom).toBe(false);
+  });
+
+  it('si no se puede escribir (solo lectura) no deja una copia suelta y lo explica', async () => {
+    const original = Buffer.concat([BOM, Buffer.from('x')]);
+    const a = escribir('fijo.php', original);
+    chmodSync(a, 0o444);
+    try {
+      const [r] = await limpiarBom([a], { simular: false });
+      // En Windows un archivo de solo lectura no se puede reemplazar; en Linux y macOS sí.
+      if (!r?.error) {
+        expect(readFileSync(a, 'utf8')).toBe('x');
+        return;
+      }
+      expect(readFileSync(a).equals(original)).toBe(true);
+      expect(r.copia).toBeUndefined();
+      expect(readdirSync(base)).toEqual(['fijo.php']);
+      expect(r.error).toMatch(/solo lectura/);
+      // La interfaz traduce este motivo: llega marcado, no solo como texto en español.
+      expect(r.ocupado).toBe(true);
+      expect(r.error).not.toMatch(/tmp-bom|EPERM|rename/);
+    } finally {
+      chmodSync(a, 0o666);
+    }
+  });
+
   it('omite binarios, carpetas excluidas, archivos grandes y las propias copias', async () => {
     const binExt = escribir('logo.png', Buffer.concat([BOM, Buffer.from('png')]));
     const binNul = escribir('datos.dat', Buffer.concat([BOM, Buffer.from([0x41, 0x00, 0x42])]));
@@ -468,7 +519,7 @@ describe('limpiarBom', () => {
       expect(r).toEqual([]);
       expect(readFileSync(path.join(fuera, 'x.php'))[0]).toBe(0xef);
     } finally {
-      rmSync(fuera, { recursive: true, force: true });
+      rmSync(fuera, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   });
 });

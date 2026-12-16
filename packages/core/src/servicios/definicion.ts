@@ -6,6 +6,7 @@ import { existsSync } from 'node:fs';
 import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { AlmacenCredenciales } from '../almacen';
+import { HOST_LOCAL_BD, leerBaseDeclarada } from '../bd/relacionProyectos';
 import type { Ejecutor, Plataforma } from '../plataforma/tipos';
 import { pidExiste } from '../plataforma/win';
 import { ErrorDetenidoAlIniciar, type DefProceso } from '../procesos/supervisor';
@@ -163,6 +164,13 @@ export const USUARIO_POR_DEFECTO: Record<IdServicioDatos, string> = {
   meilisearch: 'meilisearch',
 };
 
+/**
+ * Largo de la clave generada cuando no es el de omisión (20). La master key de Meilisearch
+ * firma sus claves de API: 48 caracteres de [A-Za-z0-9] son unos 285 bits (más de 32 bytes
+ * aleatorios). Solo afecta a las claves nuevas; una ya guardada no se cambia (rompería el .env).
+ */
+export const LARGO_CLAVE: Partial<Record<IdServicioDatos, number>> = { meilisearch: 48 };
+
 /** Puertos de la aplicación (HTTPS, Adminer, FTP, PHP) que ningún servicio de datos puede tomar. */
 export function puertosFijos(cfg: Config): { desde: number; hasta: number; nombre: string }[] {
   const https = cfg.https?.puerto ?? 443;
@@ -310,6 +318,8 @@ export interface DepsServiciosDatos {
   ) => Promise<void>;
   /** Volcados lógicos para actualizar y para copiar a una rama nueva. */
   respaldo?: OperacionesRespaldo;
+  /** Proyectos (para decir cuáles siguen conectados a la instancia de origen tras un traslado). */
+  leerSitios?: () => Promise<{ nombre: string; carpeta: string }[]>;
   /** Copia en frío (para pruebas). */
   fsCopia?: FsCopia;
   reloj?: () => Date;
@@ -618,7 +628,7 @@ export class ServiciosDatos {
   private credencialesDe(clave: ClaveCredencial, servicio: IdServicioDatos): Promise<Credenciales> {
     return this.d.credenciales.obtenerOCrear(clave, () => ({
       usuario: USUARIO_POR_DEFECTO[servicio],
-      clave: generarClave(),
+      clave: generarClave(LARGO_CLAVE[servicio] ?? 20),
     }));
   }
 
@@ -696,6 +706,16 @@ export class ServiciosDatos {
   }
 
   /** ¿Está encendida (o arrancando) la instancia predeterminada de `servicio`? */
+  /** PID del proceso de la instancia; null si no corre o no existe. */
+  async pidDe(ref: IdServicioDatos | IdInstancia): Promise<number | null> {
+    try {
+      const { inst } = await this.objetivo(ref, await this.d.leerConfig());
+      return this.d.supervisor.pid(inst.proceso);
+    } catch {
+      return null;
+    }
+  }
+
   async encendido(ref: IdServicioDatos | IdInstancia): Promise<boolean> {
     try {
       const { inst } = await this.objetivo(ref, await this.d.leerConfig());
@@ -1196,20 +1216,56 @@ export class ServiciosDatos {
    * `.env`). Sin repetir y en el orden de las definiciones.
    */
   async objetivosIniciarTodo(usos: readonly UsoBase[]): Promise<ObjetivoInicio[]> {
+    return (await this.objetivosConProceso(usos)).map((x) => x.objetivo);
+  }
+
+  /**
+   * Los objetivos de "Iniciar todo" que ahora están parados (apagados o en error): lo que el botón
+   * encendería. Es el mismo criterio que `objetivosIniciarTodo`, con el estado del supervisor.
+   */
+  async pendientesIniciarTodo(usos: readonly UsoBase[]): Promise<ObjetivoInicio[]> {
+    return (await this.objetivosConProceso(usos))
+      .filter((x) => {
+        const e = this.d.supervisor.estado(x.proceso);
+        return e === 'apagado' || e === 'error';
+      })
+      .map((x) => x.objetivo);
+  }
+
+  /**
+   * Instancias propias que usa un proyecto según su `.env` (por motor y puerto) y que ahora están
+   * paradas: lo que el arranque bajo demanda enciende (G3c). Nunca un servicio externo.
+   */
+  async paradasDeUsos(usos: readonly UsoBase[]): Promise<ObjetivoInicio[]> {
+    return (await this.objetivosConProceso(usos, true))
+      .filter((x) => {
+        const e = this.d.supervisor.estado(x.proceso);
+        return e === 'apagado' || e === 'error';
+      })
+      .map((x) => x.objetivo);
+  }
+
+  private async objetivosConProceso(
+    usos: readonly UsoBase[],
+    soloUsadas = false,
+  ): Promise<{ objetivo: ObjetivoInicio; proceso: string }[]> {
     const cfg = await this.d.leerConfig();
-    const res: ObjetivoInicio[] = [];
+    const res: { objetivo: ObjetivoInicio; proceso: string }[] = [];
     for (const def of this.d.definiciones()) {
       // En un grupo exclusivo solo arranca el elegido: dos captadores no pueden correr a la vez.
       if (def.grupoExclusivo === GRUPO_CORREO && def.id !== cfg.correo.captador) continue;
       for (const inst of await this.resolver(def, cfg)) {
         const usada = usos.some((u) => usoCompatible(u, def.id) && u.puerto === inst.puerto);
         const base = def.categoria === 'bd' && inst.predeterminada;
-        if (!inst.autoIniciar && !base && !usada) continue;
+        if (soloUsadas ? !usada : !inst.autoIniciar && !base && !usada) continue;
         res.push({
-          ref: inst.implicita ? def.id : inst.id,
-          nombre: this.nombreDe(def, inst),
-          servicio: def.id,
-          puerto: inst.puerto,
+          objetivo: {
+            ref: inst.implicita ? def.id : inst.id,
+            nombre: this.nombreDe(def, inst),
+            servicio: def.id,
+            puerto: inst.puerto,
+          },
+          proceso: inst.proceso,
         });
       }
     }
@@ -1992,29 +2048,86 @@ export class ServiciosDatos {
         this.carpetaInstancia(servicio, nueva.clave) + `.copia-${selloFecha(this.ahora)}`,
       );
       let volcados: { base: string; archivo: string }[];
+      // Lo que el volcado no lleva (usuarios) y la lista de objetos, leído con el origen encendido.
+      const inventarios = new Map<string, unknown>();
       try {
         if (!estaba) await this.arrancarYEsperar(def, origen);
         volcados = await this.volcados(origen, carpeta);
+        if (r.inventario) {
+          for (const v of volcados) {
+            const inv = await r.inventario(origen.id, v.base).catch(() => null);
+            if (inv !== null && inv !== undefined) inventarios.set(v.base, inv);
+          }
+        }
       } finally {
         if (!estaba && this.vivo(origen.proceso)) await this.detenerSinCola(def, origen);
       }
       await this.arrancarYEsperar(def, nueva);
+      const comprobadas = new Set<string>();
       for (const v of volcados) {
         try {
-          const avisos = await r.restaurar(id, v.archivo, v.base);
+          let avisos = [...((await r.restaurar(id, v.archivo, v.base)) ?? [])];
           res.restauradas.push(v.base);
-          for (const a of avisos ?? []) res.advertencias.push(`${v.base}: ${a}`);
+          if (r.completar) {
+            const inv = inventarios.get(v.base);
+            const hecho =
+              inv === undefined
+                ? null
+                : await r.completar(id, v.base, inv, origen.id).catch(() => null);
+            if (hecho) {
+              comprobadas.add(v.base);
+              // Lo que se volvió a crear ya no falta: su error de sintaxis del volcado sobra.
+              let sobran = hecho.recreados;
+              avisos = avisos.filter((a) => !(sobran > 0 && /^ERROR 1064 \(/.test(a) && sobran--));
+              avisos.push(...hecho.avisos);
+            } else {
+              avisos.push(
+                `No se pudo comprobar que la base llegó completa ni copiar sus usuarios a ${id}. Compare sus tablas, vistas y rutinas con las de ${origen.id}, que no se tocó, y cree en ${id} el usuario que use el proyecto.`,
+              );
+            }
+          }
+          for (const a of avisos) res.advertencias.push(`${v.base}: ${a}`);
         } catch (e) {
           res.fallidas.push({ base: v.base, motivo: mensajeDe(e).slice(0, 300) });
           continue;
         }
-        if (servicio !== 'postgresql' && (await conDefiner(v.archivo).catch(() => false))) {
+        // Sin la comprobación fina (que dice qué cuenta falta), el aviso general de siempre.
+        if (
+          !comprobadas.has(v.base) &&
+          servicio !== 'postgresql' &&
+          (await conDefiner(v.archivo).catch(() => false))
+        ) {
           res.advertencias.push(
             `${v.base}: tiene vistas, rutinas o triggers con DEFINER; los usuarios no se copian a ${id}: créelos o cambie el DEFINER.`,
           );
         }
       }
+      await this.avisarProyectosDelOrigen(res, origen, nueva).catch(() => undefined);
       return res;
     });
+  }
+
+  /**
+   * Los proyectos no se cambian de instancia solos: el que usaba una base trasladada sigue
+   * conectado al origen (que queda intacto) hasta que se le cambie el puerto. Se dice cuál.
+   */
+  private async avisarProyectosDelOrigen(
+    res: ResultadoNuevaRama,
+    origen: InstanciaResuelta,
+    nueva: InstanciaResuelta,
+  ): Promise<void> {
+    if (res.restauradas.length === 0 || origen.puerto === nueva.puerto || !this.d.leerSitios)
+      return;
+    const familia = origen.servicio === 'postgresql' ? ['postgresql'] : ['mysql', 'mariadb'];
+    for (const s of await this.d.leerSitios()) {
+      const b = await leerBaseDeclarada(s.carpeta).catch(() => null);
+      if (!b || !familia.includes(b.motor) || !res.restauradas.includes(b.nombre)) continue;
+      if (b.host && !HOST_LOCAL_BD.test(b.host)) continue;
+      const enOrigen = b.puerto === null ? origen.predeterminada : b.puerto === origen.puerto;
+      if (!enOrigen) continue;
+      res.advertencias.push(
+        `El proyecto ${s.nombre} sigue conectado a ${origen.id} (puerto ${origen.puerto}), que no se tocó. Para que use ${nueva.id}, cambie el puerto de su base de datos a ${nueva.puerto} en su ${b.origen}: el nombre de la base, el usuario y la clave son los mismos.`,
+      );
+    }
   }
 }

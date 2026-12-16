@@ -6,7 +6,35 @@ import type {
 } from './firewallCambiosWin';
 import type { PerfilRed, ReglasEntrada } from './firewallWin';
 import type { Readable } from 'node:stream';
+import type { EdicionWindows } from './edicionWin';
+import type { ProteccionSistema } from './proteccionSistemaWin';
+import type { CarpetasVetadasSandbox, DisponibilidadSandbox } from './sandboxWin';
+import type { ResultadoWsl } from './wslWin';
+import type {
+  InfoProceso,
+  ObjetivoFinalizarElevado,
+  ResultadoFinalizarElevado,
+} from './inspeccionProcesosWin';
+import type { DiagnosticoWsl, DistroWslInstalable } from './wslGuiadoWin';
+import type { ResultadoPasosElevados } from './pasosElevadosWin';
+import type { EntornoVirtualizado } from './virtualizacionWin';
 import type { LanzadorOculto } from './lanzarOculto';
+import type { InfoEquipo } from '../equipo/tipos';
+import type { InterfazConexion } from './conexionRed';
+import type {
+  EventoDisco,
+  FormatoUnidad,
+  LecturaDiscos,
+  ResultadoLecturaAdmin,
+} from '../discos/tipos';
+import type {
+  AdaptadorRed,
+  CarpetaCompartida,
+  OpcionesPing,
+  ResultadoPing,
+  ResultadoRecursos,
+  VecinoRed,
+} from './redWin';
 
 export type ResultadoEscritura =
   | { ok: true }
@@ -45,6 +73,25 @@ export interface AccesoPathUsuario {
 }
 
 /**
+ * PATH del SISTEMA (en Windows, HKLM\...\Session Manager\Environment\Path). Leer no pide
+ * permisos; `escribir` exige elevación (UAC) y solo cambia el valor si sigue siendo `esperado`.
+ */
+export interface AccesoPathSistema {
+  /** Valor tal cual (sin expandir los %VARIABLES%) y su tipo. Falla si no se puede leer. */
+  valorCrudo(): Promise<{ valor: string; tipo: string }>;
+  /**
+   * Guarda `valor` conservando REG_EXPAND_SZ. `confirmado` debe ser exactamente `true`. Si el valor
+   * actual ya no es `esperado` no escribe nada (`detalle: 'cambio-concurrente'`).
+   */
+  escribir(valor: string, esperado: string, confirmado: boolean): Promise<ResultadoEscritura>;
+  /**
+   * ¿Cabe `valor` en el comando elevado que lo guarda? (la línea de comandos de Windows tiene un
+   * límite). Se consulta ANTES de respaldar y de pedir el permiso. Sin este método se da por bueno.
+   */
+  cabe?(valor: string, esperado: string): boolean;
+}
+
+/**
  * Terminales que WolfCore Dev sabe abrir. Windows: Windows Terminal, PowerShell 5, PowerShell 7
  * (pwsh), Símbolo del sistema y Git Bash. Linux y macOS: la terminal del sistema y algunas
  * conocidas (las usa la plataforma de esos sistemas desde la Etapa E).
@@ -55,6 +102,7 @@ export const IDS_TERMINAL = [
   'pwsh',
   'cmd',
   'git-bash',
+  'wsl',
   'sistema',
   'gnome-terminal',
   'konsole',
@@ -79,6 +127,12 @@ export const IDS_EDITOR = [
   'sublime',
   'zed',
   'notepadpp',
+  // Derivados de VS Code (mismos argumentos); se añadieron al ver que sin ellos «Abrir en el editor»
+  // no encontraba nada en equipos que solo tienen uno de estos (G1d).
+  'antigravity',
+  'vscodium',
+  'kiro',
+  'trae',
 ] as const;
 export type IdEditor = (typeof IDS_EDITOR)[number];
 
@@ -158,6 +212,11 @@ export interface CapacidadesPlataforma {
   /** Carpeta personal del usuario (`~/.claude`, `~/.codex`, perfiles de Firefox…). */
   carpetaInicio(): string;
   /**
+   * Carpeta donde los programas de escritorio guardan su configuración por usuario (en Windows,
+   * `%APPDATA%`): `Claude\claude_desktop_config.json` de Claude Desktop. Solo consulta.
+   */
+  carpetaConfigApps(): string;
+  /**
    * Carpetas del propio sistema operativo (en Windows: Windows, Program Files y ProgramData):
    * «Compartir» (D52) no las publica nunca. Solo consulta; sin las variables, las rutas habituales.
    */
@@ -168,6 +227,12 @@ export interface CapacidadesPlataforma {
    * que hay dentro. Solo consulta.
    */
   carpetasPerfil(): string[];
+  /**
+   * Primer puerto que un programa del usuario puede abrir sin permisos especiales: 1 en Windows;
+   * 1024 en Linux y macOS, donde los inferiores piden privilegios (WolfCore Dev nunca los pide y
+   * propone 8080 u 8443). Sin este método se asume 1.
+   */
+  puertoMinimoSinPrivilegios?(): number;
   idCatalogo(): IdCatalogo;
   /** Nombre del archivo ejecutable (`php` → `php.exe` en Windows). */
   nombreEjecutable(base: string): string;
@@ -209,6 +274,11 @@ export interface CapacidadesPlataforma {
   /** ¿Está el redistribuible de Visual C++ 2015+ x64? (siempre true donde no aplica). */
   vcRedistInstalado(): Promise<boolean>;
   /**
+   * ¿Corre este proceso dentro de una copia aislada de los datos (paquete MSIX)? Solo lee. Recibe
+   * la carpeta de datos para buscar su copia aislada (siempre «no» donde no aplica).
+   */
+  entornoVirtualizado(carpetaDatos: string): Promise<EntornoVirtualizado>;
+  /**
    * ¿Está el enlazador de C++ para x64 (Visual Studio Build Tools con las herramientas de C++)?
    * Rust con el toolchain MSVC lo necesita para enlazar (siempre true donde no aplica).
    */
@@ -237,6 +307,11 @@ export interface CapacidadesPlataforma {
   quitarSoloLecturaHosts(): Promise<ResultadoEscritura>;
   /** Instala el redistribuible de Visual C++ 2015+ x64 (el instalador pide su propio permiso). */
   instalarVcRedist(): Promise<ResultadoEscritura>;
+  /**
+   * Instala un MSI ya verificado con `msiexec` elevado (UN UAC); el script vuelve a comprobar su
+   * SHA-256 con el archivo bloqueado. SOLO tras la confirmación de la persona.
+   */
+  instalarMsiElevado(ruta: string, sha256: string): Promise<ResultadoEscritura>;
   /** Estado del antivirus para `carpeta`; null si no hay o no se pudo leer. */
   antivirus(carpeta: string): Promise<EstadoAntivirus | null>;
   /** Texto del comando para la consola de administrador (no se ejecuta). */
@@ -254,7 +329,7 @@ export interface CapacidadesPlataforma {
   duenoEsUsuario(ruta: string): Promise<boolean>;
   // Con `carpeta: true` el permiso se hereda a lo que se cree dentro (`(OI)(CI)` en Windows).
   /**
-   * Instalaciones de Laragon, XAMPP y Herd en sus rutas conocidas (solo comprueba que la carpeta
+   * Instalaciones de Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay y EnvKit en sus rutas conocidas (solo comprueba que la carpeta
    * exista: no lee ni ejecuta nada). Para importar sus sitios y bases.
    */
   instalacionesAjenas(): Promise<InstalacionAjena[]>;
@@ -305,18 +380,10 @@ export interface CapacidadesPlataforma {
   capturaDisponible(): Promise<EstadoCaptura>;
   /**
    * Procesos del usuario y la sesión actuales (nunca los del sistema, de servicios ni de otros
-   * usuarios si la plataforma puede distinguirlos). Solo LEE: es el insumo del optimizador de RAM
-   * (D36), que además vuelve a filtrar y a comprobar cada proceso antes de tocarlo.
+   * usuarios si la plataforma puede distinguirlos). Solo LEE: es el insumo de liberar memoria
+   * (D54b), que además vuelve a filtrar y a comprobar cada proceso antes de tocarlo.
    */
   procesosDelUsuario(): Promise<ProcesoUsuario[]>;
-  /**
-   * Pide al proceso `pid` que cierre su ventana principal, como al pulsar la X (cierre amable: el
-   * programa puede preguntar si guarda). Nunca termina ni mata el proceso ni actúa por nombre.
-   * `inicio` (hora de creación) y `ruta` (ejecutable) son lo que el optimizador vio al listarlo:
-   * se comprueban dentro de la misma operación, justo antes de pedir el cierre, para no cerrar
-   * otro programa que heredó el PID.
-   */
-  cerrarVentanaPrincipal(pid: number, inicio: string, ruta: string): Promise<EstadoCierre>;
   /**
    * Consulta puntual de un PID: su hora de inicio (la misma forma que `ProcesoUsuario.inicio`) o
    * `null` si no existe. Falla si no se puede consultar: quien llama no afirma nada.
@@ -333,6 +400,30 @@ export interface CapacidadesPlataforma {
    * Falla si no se pueden leer: quien llama debe tratar eso como "no se sabe" y no actuar.
    */
   conexionesActivas(): Promise<ConexionActiva[]>;
+  /**
+   * Memoria física del equipo ahora mismo (solo lee), o null si no se puede medir: quien llama
+   * escribe «No disponible» y no inventa una cifra (D54b).
+   */
+  memoriaDelSistema(): Promise<MemoriaSistema | null>;
+  /**
+   * Vacía el conjunto de trabajo de cada proceso (`EmptyWorkingSet`; nunca termina ni cierra nada),
+   * SIN elevar. Para cada PID comprueba, justo antes de actuar y dentro de la misma operación,
+   * que sigue siendo del usuario y la sesión actuales, con la misma hora de inicio y que no es un
+   * servicio: si no, lo salta (`cambio`). Devuelve un resultado por PID.
+   */
+  vaciarWorkingSets(objetivos: ObjetivoVaciado[]): Promise<ResultadoVaciadoProceso[]>;
+  /**
+   * Vacía la lista de espera de memoria y la caché de archivos del sistema. Pide permiso de
+   * administrador (UAC) con la cola de elevaciones; no devuelve datos (quien llama mide después,
+   * sin elevar). Solo la llama quien ya tiene la confirmación de la persona.
+   */
+  purgarListaEspera(): Promise<ResultadoPurga>;
+  /**
+   * ¿Hay un juego, una aplicación a pantalla completa o una presentación en marcha?
+   * (`SHQueryUserNotificationState`, sin administrador.) null si no se pudo leer: quien llama no
+   * avisa de lo que no sabe (D54b).
+   */
+  estadoPantalla(): Promise<EstadoPantalla | null>;
   /** Usuario (identificador estable) y sesión del proceso actual. */
   identidadActual(): Promise<IdentidadUsuario>;
   /**
@@ -353,6 +444,58 @@ export interface CapacidadesPlataforma {
    * trata un fallo como "todos abiertos" (nunca se limpia a ciegas).
    */
   navegadoresAbiertos(): Promise<NavegadorLimpieza[]>;
+  /** WSL (F12): distribuciones por `wsl.exe --list --verbose`. Solo lee; no arranca nada. */
+  wslDistribuciones(): Promise<ResultadoWsl>;
+  /** WSL guiado (G3s): estado y requisitos sin administrador; lo que no se sabe, «desconocido». */
+  wslDiagnostico(): Promise<DiagnosticoWsl>;
+  /** PATH del sistema: leerlo no pide permisos; escribirlo, UAC y confirmación (G2h). */
+  pathSistema(): AccesoPathSistema;
+  /** Abre «Características de Windows» (`optionalfeatures.exe` de System32). Sin elevar; false si no se pudo. */
+  abrirCaracteristicasWindows(): Promise<boolean>;
+  /** Distribuciones que se ofrecen (lista cerrada, acotada por `wsl --list --online`). */
+  wslDistribucionesEnLinea(): Promise<DistroWslInstalable[]>;
+  /**
+   * `wsl.exe --install` con elevación (UN UAC). SOLO la llama quien ya recibió la confirmación
+   * firme de la persona. `distro` de la lista cerrada, o null para solo el motor. Nunca reinicia.
+   */
+  instalarWsl(distro: string | null): Promise<ResultadoPasosElevados>;
+  /**
+   * Cambia Windows Home a Pro con la clave genérica pública de actualización (no es una licencia;
+   * queda sin activar), con elevación (UN UAC). SOLO tras la confirmación firme de la persona.
+   */
+  cambiarEdicionAPro(): Promise<ResultadoPasosElevados>;
+  /** Punto de restauración (`Checkpoint-Computer`) con elevación; falla si la protección está apagada. */
+  crearPuntoRestauracion(): Promise<ResultadoEscritura>;
+  /** Protección del sistema (puntos de restauración): solo lectura, sin administrador. */
+  proteccionSistema(): Promise<ProteccionSistema>;
+  /** Abre «Protección del sistema» (`SystemPropertiesProtection.exe` de System32). Sin elevar; false si no se pudo. */
+  abrirProteccionSistema(): Promise<boolean>;
+  /** `shutdown.exe /r /t 60` (reinicio en 60 s, cancelable). SOLO tras una confirmación separada. */
+  programarReinicio(): Promise<ResultadoEscritura>;
+  /** `shutdown.exe /a`: cancela el reinicio programado. */
+  cancelarReinicio(): Promise<ResultadoEscritura>;
+  /**
+   * Edición de Windows (F12): solo lee `EditionID`; null si no se pudo leer o no es Windows.
+   * Nunca escribe ni toca claves de licencia.
+   */
+  edicionWindows(): Promise<EdicionWindows | null>;
+  /**
+   * Windows Sandbox (G5c): ¿existe `System32\WindowsSandbox.exe`? Si no, por qué (edición Home,
+   * característica sin activar, reinicio pendiente o virtualización apagada). Solo consulta.
+   */
+  windowsSandbox(): Promise<DisponibilidadSandbox>;
+  /**
+   * Activa la característica de Windows Sandbox (`dism.exe /Enable-Feature`, UN UAC, sin
+   * reiniciar). SOLO la llama quien ya recibió la confirmación firme de la persona.
+   */
+  activarWindowsSandbox(): Promise<ResultadoPasosElevados>;
+  /**
+   * Abre un `.wsb` con `WindowsSandbox.exe` por ruta absoluta (bajo la carpeta de Windows), en una
+   * ventana propia. Lanza `sandbox.no_disponible` si no existe.
+   */
+  abrirWindowsSandbox(archivoWsb: string): Promise<void>;
+  /** Carpetas que Windows Sandbox nunca mapea (perfil del usuario, sus carpetas y las del sistema). */
+  carpetasVetadasSandbox(): CarpetasVetadasSandbox;
   /** ¿Se ejecuta con permisos de administrador? Solo consulta; nunca pide elevación. */
   esAdministrador(): Promise<boolean>;
   /**
@@ -361,6 +504,36 @@ export interface CapacidadesPlataforma {
    */
   unidadesLocales(): Promise<UnidadDisco[]>;
   /**
+   * Datos del equipo (D55): SO, CPU, RAM, GPU con su VRAM, discos y placa. Solo consulta, sin
+   * administrador y sin números de serie ni identificadores. Nunca falla: lo que no se pueda leer
+   * va como `null` (la lectura entera fallida, un equipo desconocido).
+   */
+  infoEquipo(): Promise<InfoEquipo>;
+  /**
+   * Salud de los discos (D57): estado, tipo, bus, tamaño y modelo de cada disco físico, sus
+   * contadores de fiabilidad y la predicción de fallo SI se leen sin administrador, y las letras
+   * de unidad. Solo consulta, sin números de serie ni identificadores únicos. `null` si no se pudo
+   * leer nada (la lectura entera falló o este sistema aún no la tiene).
+   */
+  saludDiscos(): Promise<LecturaDiscos | null>;
+  /**
+   * La misma lectura con permisos de administrador (UAC), SOLO por la acción de la persona: nunca
+   * en segundo plano. Solo LEE; devuelve el resultado por un archivo temporal propio.
+   */
+  saludDiscosAdmin(): Promise<ResultadoLecturaAdmin>;
+  /** Eventos del disco de los últimos 30 días (registro System, solo lectura); `null` si falla. */
+  eventosDisco(): Promise<EventoDisco[] | null>;
+  /**
+   * Formato de las unidades con letra: estilo de partición del disco (GPT/MBR/RAW) y sistema de
+   * archivos y etiqueta del volumen. Solo consulta y sin administrador; si no se puede leer, `[]`.
+   */
+  formatoUnidades(): Promise<FormatoUnidad[]>;
+  /**
+   * Atributos de solo lectura y oculto de un archivo o carpeta (D55, «Info de archivo»). Solo
+   * consulta; `null` si no se pudieron leer.
+   */
+  atributosArchivo(ruta: string): Promise<AtributosArchivo | null>;
+  /**
    * Manda un archivo a la papelera del sistema. La papelera la pone la app (en Electron,
    * `shell.trashItem` desde main) con `registrarPapelera`. Devuelve false si no hay papelera o
    * no se pudo: en ese caso quien llama NO borra el archivo.
@@ -368,6 +541,44 @@ export interface CapacidadesPlataforma {
   aPapelera(ruta: string): Promise<boolean>;
   /** La app inyecta aquí cómo se manda algo a la papelera. */
   registrarPapelera(enviar: (ruta: string) => Promise<void>): void;
+  /**
+   * Carpetas y recursos que ESTE equipo comparte en la red (D53, «Mi red»), con las
+   * administrativas marcadas. Solo consulta; `null` si no se pudo leer.
+   */
+  carpetasCompartidas(): Promise<CarpetaCompartida[] | null>;
+  /**
+   * Deja de compartir una carpeta de este equipo, con elevación (UAC). SOLO la llama quien ya
+   * recibió la confirmación firme de la persona. El script elevado vuelve a comprobar que sea una
+   * carpeta normal (no administrativa), que siga en la misma ruta que vio la persona y trae un
+   * plazo: un UAC contestado tarde no hace nada.
+   * Nunca corre en segundo plano ni por su cuenta; si el UAC se cancela o vence, lo dice.
+   */
+  dejarDeCompartir(nombre: string, ruta: string): Promise<ResultadoEscritura>;
+  /** Adaptadores IPv4 con su subred y el perfil de red (privada, pública, dominio). Solo consulta. */
+  adaptadoresRed(): Promise<AdaptadorRed[] | null>;
+  /** Tabla ARP del equipo (equipos privados vistos). Lectura pasiva: no genera tráfico. */
+  vecinosRed(): Promise<VecinoRed[] | null>;
+  /**
+   * «Su conexión»: adaptadores activos con IP, puerta de enlace, DNS, DHCP y perfil. Solo lee, sin
+   * administrador ni tráfico de red; null si no se pudo leer.
+   */
+  conexionRed(): Promise<InterfazConexion[] | null>;
+  /**
+   * Ping a UNA IPv4 privada (ICMP, 1 a 10 paquetes). Cancelable con la señal (mata el proceso).
+   * Rechaza IP públicas o raras: el sistema nunca recibe otra cosa.
+   */
+  pingEquipo(ip: string, opciones: OpcionesPing): Promise<ResultadoPing>;
+  /**
+   * Carpetas compartidas de OTRO equipo (con `net view`): una consulta SMB del propio sistema, no
+   * un escaneo. La IP debe ser privada.
+   */
+  recursosDeEquipo(ip: string, senal?: AbortSignal): Promise<ResultadoRecursos>;
+}
+
+/** Atributos de un archivo o carpeta que el sistema de archivos de Node no da en Windows. */
+export interface AtributosArchivo {
+  soloLectura: boolean;
+  oculto: boolean;
 }
 
 export type CategoriaLimpieza =
@@ -409,14 +620,19 @@ export interface ProcesoUsuario {
   ruta: string | null;
   /** Hora de creación (texto opaco: se compara por igualdad); distingue un PID reutilizado. */
   inicio: string | null;
-  /** Memoria de trabajo en bytes. */
+  /** Memoria de trabajo en bytes (conjunto de trabajo total: incluye lo compartido). */
   memoria: number;
+  /**
+   * Conjunto de trabajo PRIVADO en bytes (lo que no comparte con otros procesos y de verdad
+   * quedaría libre al vaciarlo, D54b); null o ausente si no se pudo leer sin administrador.
+   */
+  memoriaPrivada?: number | null;
   /** ¿Tiene una ventana principal visible que se pueda cerrar? */
   ventana: boolean;
   sesion: number;
   /** Identificador del dueño (el SID en Windows). */
   usuario: string;
-  /** true si es un servicio del sistema (la plataforma lo sabe; el optimizador lo protege). */
+  /** true si es un servicio del sistema (la plataforma lo sabe; liberar memoria lo protege). */
   servicio?: boolean;
   /**
    * true si la plataforma no pudo abrir el proceso (típico de uno elevado, de mayor integridad):
@@ -425,8 +641,50 @@ export interface ProcesoUsuario {
   elevado?: boolean;
 }
 
-/** Resultado de `cerrarVentanaPrincipal`. */
-export type EstadoCierre = 'cerrado-pedido' | 'cambio' | 'sin-ventana' | 'no-se-pudo';
+/**
+ * Lo que dice Windows de la pantalla del usuario: `libre` (nada que avisar), `pantalla-completa`
+ * (un juego o programa Direct3D a pantalla completa), `ocupado` (una aplicación a pantalla
+ * completa) o `presentacion` (modo presentación).
+ */
+export type EstadoPantalla = 'libre' | 'pantalla-completa' | 'ocupado' | 'presentacion';
+
+/**
+ * Resultado de `purgarListaEspera`: como una escritura, más `sin-cache` (la lista de espera sí se
+ * vació, pero Windows no vació la caché de archivos del sistema).
+ */
+export type ResultadoPurga =
+  | { ok: true }
+  | {
+      ok: false;
+      motivo: 'cancelado' | 'denegado' | 'error' | 'tiempo' | 'sin-cache';
+      detalle?: string;
+    };
+
+/** Memoria física del equipo en bytes (D54b). `null` en un campo = no se pudo medir. */
+export interface MemoriaSistema {
+  total: number;
+  /** Lo que Windows llama «disponible»: libre más la lista de espera. */
+  disponible: number;
+  /** Libre y a cero, sin contar la lista de espera. */
+  libre: number | null;
+  /** Lista de espera (caché reciclable de archivos y de conjuntos de trabajo recortados). */
+  listaEspera: number | null;
+}
+
+/** Un proceso a vaciar: su PID y la hora de inicio que vio quien lo eligió (misma forma que `ProcesoUsuario.inicio`). */
+export interface ObjetivoVaciado {
+  pid: number;
+  inicio: string;
+}
+
+export interface ResultadoVaciadoProceso {
+  pid: number;
+  /** `vaciado`; `cambio`: ya no es el mismo proceso o no es del usuario; `no-se-pudo`: sin derecho. */
+  estado: 'vaciado' | 'cambio' | 'no-se-pudo';
+  /** Conjunto de trabajo (bytes) antes y después. */
+  antes: number;
+  despues: number;
+}
 
 /** Una conexión TCP establecida (`netstat -ano`): puertos de cada extremo y PID que la tiene. */
 export interface ConexionActiva {
@@ -453,7 +711,7 @@ export interface EstadoCaptura {
  */
 /** Un programa de desarrollo local ajeno y la carpeta donde está instalado o configurado. */
 export interface InstalacionAjena {
-  programa: 'laragon' | 'xampp' | 'herd';
+  programa: 'laragon' | 'xampp' | 'herd' | 'flyenv' | 'wampserver' | 'servbay' | 'envkit';
   raiz: string;
 }
 
@@ -496,11 +754,50 @@ export interface Plataforma extends Partial<CapacidadesPlataforma> {
    * reconocer un proceso propio (dentro de la carpeta de datos) sin fiarse solo del nombre.
    */
   rutaProceso?(pid: number): Promise<string | null>;
+  /**
+   * Ruta, hora de creación y permisos (mismo usuario, elevado, otra cuenta) de los PIDs pedidos.
+   * Solo consulta y sin administrador; los que no existen no salen. Lee la ruta también de un
+   * proceso elevado del mismo usuario, que `rutaProceso` no ve (P6b).
+   */
+  inspeccionarProcesos?(pids: number[]): Promise<Map<number, InfoProceso>>;
+  /**
+   * Finaliza UN proceso con permiso de administrador (UAC que acepta el usuario). El proceso
+   * elevado recibe solo el PID, la ruta y la hora de creación exacta, las vuelve a comprobar y no
+   * hace nada si alguna no cuadra. Nunca por nombre de imagen ni con su árbol.
+   */
+  finalizarProcesoElevado?(o: ObjetivoFinalizarElevado): Promise<ResultadoFinalizarElevado>;
   matarArbol(pid: number): Promise<void>;
+  /**
+   * Hace que el proceso (y lo que lance después) muera con WolfCore Dev, también si la app se cae
+   * (Job Object con KILL_ON_JOB_CLOSE en Windows). Devuelve false si no se pudo o no existe en
+   * este sistema; nunca lanza. Solo para procesos propios, por PID.
+   */
+  atarAlCicloDeVida?(pid: number, esperado?: { ruta: string; desdeMs: number }): Promise<boolean>;
   abrirUrl(url: string): Promise<void>;
-  ejecutable(nombre: 'nginx' | 'php-cgi' | 'php' | 'cloudflared'): string;
+  ejecutable(nombre: 'nginx' | 'httpd' | 'php-cgi' | 'php' | 'cloudflared'): string;
   /** Carpeta "Documentos" del usuario (puede estar redirigida, p. ej. a OneDrive). */
   carpetaDocumentos(): Promise<string>;
+  /**
+   * Carpetas que sincronizan OneDrive, Google Drive y Dropbox, leídas de donde las anota cada
+   * cliente (entorno, registro, su archivo de configuración). Solo lectura; solo las que existen.
+   */
+  carpetasNube?(): Promise<CarpetaNubeDetectada[]>;
+  /**
+   * Salida de `reg query` de las sesiones guardadas de PuTTY (terminal remota). Solo lectura;
+   * '' si no hay o no aplica en este sistema.
+   */
+  sesionesPutty?(): Promise<string>;
+  /**
+   * Detector de archivos «solo en la nube» (marcadores de OneDrive a petición): solo lee
+   * atributos, nunca descarga. null si no se puede saber en este sistema.
+   */
+  detectorSoloNube?(): Promise<((ruta: string) => boolean) | null>;
+}
+
+/** Carpeta sincronizada que se detectó (copias de seguridad, G3d). */
+export interface CarpetaNubeDetectada {
+  servicio: 'onedrive' | 'google-drive' | 'dropbox';
+  ruta: string;
 }
 
 export type PlataformaCompleta = Plataforma & CapacidadesPlataforma;
@@ -577,4 +874,30 @@ export interface MuestraPlataforma {
   procesos: UsoProceso[];
   /** Bytes acumulados recibidos y enviados por todos los adaptadores; null si no se pudo leer. */
   red: { rx: number; tx: number } | null;
+  /**
+   * Contadores acumulados de cada unidad con letra (D2b); null o ausente si el sistema no los da
+   * (fuera de Windows, o si la consulta falló). Las velocidades salen de la diferencia entre dos
+   * muestras con el reloj del propio contador.
+   */
+  discos?: ContadorDisco[] | null;
+  /**
+   * Procesador (ronda usuario): velocidad actual en MHz (como la del Administrador de tareas:
+   * frecuencia base × % de rendimiento) y, si se pidieron, núcleos físicos e hilos. Ausente o null
+   * lo que el sistema no da.
+   */
+  procesador?: { mhz: number | null; nucleos: number | null; hilos: number | null } | null;
+}
+
+/** Contadores en bruto de una unidad (como los del Administrador de tareas). */
+export interface ContadorDisco {
+  /** «C:», «D:»… */
+  unidad: string;
+  /** Bytes leídos y escritos desde el arranque. */
+  leidos: number;
+  escritos: number;
+  /** Tiempo inactivo acumulado, en unidades de 100 ns. */
+  inactivo: number;
+  /** Reloj del contador (`tiempo / frecuencia` = segundos). */
+  tiempo: number;
+  frecuencia: number;
 }

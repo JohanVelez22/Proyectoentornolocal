@@ -12,7 +12,7 @@ import type { Rutas } from '../rutas';
 import type { Sitio } from '../tipos';
 
 export type GrupoRegistro =
-  'nginx' | 'php' | 'servicio' | 'sitio' | 'proyecto' | 'tunel' | 'laravel' | 'ci3';
+  'nginx' | 'php' | 'servicio' | 'sitio' | 'proyecto' | 'tunel' | 'laravel' | 'ci3' | 'telegram';
 
 /** Un archivo de registro que se puede ver. El renderer solo conoce el `id`, nunca pide rutas. */
 export interface FuenteRegistro {
@@ -350,6 +350,9 @@ export class Registros {
       } else if (base.startsWith('php-') && base.length > 4) {
         const v = base.slice(4);
         agregar({ id: `php:${v}`, nombre: `PHP ${v}`, ruta, grupo: 'php' });
+      } else if (base === 'telegram') {
+        // P9a: los eventos de Telegram (sin tokens ni secretos), con su propio grupo.
+        agregar({ id: 'telegram', nombre: 'Telegram', ruta, grupo: 'telegram' });
       } else agregar({ id: `servicio:${base}`, nombre: base, ruta, grupo: 'servicio' });
     }
 

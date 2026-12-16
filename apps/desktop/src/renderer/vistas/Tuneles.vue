@@ -1,27 +1,40 @@
 <script setup lang="ts">
-import { Close, Copy, InformationCircle, Open, Refresh, SwapHorizontal } from '@vicons/ionicons5';
 import {
-  NAlert,
-  NButton,
-  NDataTable,
-  NEmpty,
-  NIcon,
-  NTooltip,
-  type DataTableColumns,
-} from 'naive-ui';
-import { computed, h, onMounted, type Component, type HTMLAttributes } from 'vue';
+  BookOutline,
+  Close,
+  Copy,
+  Open,
+  Refresh,
+  ShareSocialOutline,
+  SwapHorizontal,
+} from '@vicons/ionicons5';
+import { NButton, NDataTable, NIcon, NTag, NTooltip, type DataTableColumns } from 'naive-ui';
+import {
+  computed,
+  h,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  type Component,
+  type HTMLAttributes,
+} from 'vue';
 import { useRouter } from 'vue-router';
 import { solicitudes } from '../composables/solicitudes';
-import type { EstadoTunel, Sitio } from '../../shared/api';
+import type { EstadoCompartir, EstadoTunel, Sitio } from '../../shared/api';
+import { api } from '../api';
+import { useAccion } from '../composables/useAccion';
+import AvisoPlegable from '../componentes/AvisoPlegable.vue';
 import EstadoPunto from '../componentes/EstadoPunto.vue';
 import { useFoco } from '../composables/useFoco';
 import { useTunel } from '../composables/useTunel';
-import IlustracionVacia from '../componentes/IlustracionVacia.vue';
+import EstadoVacio from '../componentes/EstadoVacio.vue';
+import TunelInspector from '../componentes/TunelInspector.vue';
 import { textos } from '../i18n';
 import { useServicios } from '../stores/servicios';
 import { useSitios } from '../stores/sitios';
 import { useTuneles } from '../stores/tuneles';
 import { motivoTunelBloqueado, usaCloudflared } from '../utilidades/sitios';
+import EnlaceManual from '../componentes/EnlaceManual.vue';
 
 const t = textos.tuneles;
 const tt = textos.tunel;
@@ -35,8 +48,35 @@ useFoco();
 interface Fila extends EstadoTunel {
   nombre: string;
   dominio: string;
+  /** Carpeta del proyecto al que pertenece el túnel (G2g). */
+  carpeta: string;
   datosReales: boolean;
   tunel: Sitio['tunel'];
+}
+
+/** Guía de túneles manuales con cloudflared y ngrok (carpeta y FTP), en Herramientas. */
+function irAManuales(): void {
+  solicitudes.herramienta = 'guiaTuneles';
+  void router.push({ name: 'herramientas' });
+}
+
+// «Compartir carpeta o archivo» también abre un túnel: se muestra aquí con su carpeta o archivo.
+const { ejecutar, ocupado: ocupadoAccion } = useAccion();
+const compartido = ref<EstadoCompartir | null>(null);
+let bajaCompartir: (() => void) | null = null;
+onMounted(() => {
+  void api()
+    .compartir.estado()
+    .then((e) => (compartido.value = e))
+    .catch(() => undefined);
+  bajaCompartir = api().on('compartir:estado', (e: EstadoCompartir) => (compartido.value = e));
+});
+onBeforeUnmount(() => bajaCompartir?.());
+const compartiendo = computed(() => compartido.value?.fase === 'activa' && !!compartido.value.url);
+function dejarDeCompartir(): void {
+  void ejecutar('dejar-compartir', () => api().compartir.detener()).then((e) => {
+    if (e) compartido.value = e;
+  });
 }
 
 /** «Compartir carpeta o archivo» vive en Herramientas › Red. */
@@ -54,6 +94,7 @@ const filas = computed<Fila[]>(() =>
         ...tun,
         nombre: sitio?.nombre || sitio?.dominio || t.sinNombre,
         dominio: sitio?.dominio ?? tun.sitioId,
+        carpeta: sitio?.carpeta ?? '',
         datosReales: sitio?.datosReales ?? false,
         tunel: sitio?.tunel,
       };
@@ -120,6 +161,7 @@ const columnas: DataTableColumns<Fila> = [
       h('div', { class: 'celda-sitio' }, [
         h('strong', null, f.nombre),
         h('span', { class: 'dominio' }, f.dominio),
+        f.carpeta ? h('span', { class: 'carpeta', title: f.carpeta }, f.carpeta) : null,
       ]),
   },
   {
@@ -136,7 +178,7 @@ const columnas: DataTableColumns<Fila> = [
     render: (f) => {
       if (f.estado === 'activo' && f.url) {
         const url = f.url;
-        return h(
+        const enlace = h(
           'a',
           {
             class: 'url',
@@ -148,6 +190,17 @@ const columnas: DataTableColumns<Fila> = [
           },
           url,
         );
+        // Si no se pudo atar al ciclo de vida de la app, puede quedar vivo si la app se cae.
+        return f.sinAtar
+          ? h('span', null, [
+              enlace,
+              h(
+                NTag,
+                { size: 'small', type: 'warning', bordered: false, title: tt.sinAtarAyuda },
+                () => tt.sinAtar,
+              ),
+            ])
+          : enlace;
       }
       if (f.estado === 'error') return h('span', { class: 'error' }, f.mensaje || tt.error);
       return h('span', { class: 'tenue' }, tt.abriendo);
@@ -203,36 +256,79 @@ const columnas: DataTableColumns<Fila> = [
 
 <template>
   <div class="tuneles">
-    <p class="descripcion">{{ t.descripcion }}</p>
+    <p class="wc-descripcion-vista">{{ t.descripcion }} <EnlaceManual /></p>
 
     <p class="compartir-enlace">
-      <NButton text type="primary" data-testid="tuneles-compartir" @click="irACompartir">{{
-        t.compartir.enlace
-      }}</NButton>
+      <NButton
+        size="small"
+        ghost
+        type="primary"
+        data-testid="tuneles-compartir"
+        @click="irACompartir"
+      >
+        <template #icon
+          ><NIcon><ShareSocialOutline /></NIcon
+        ></template>
+        {{ t.compartir.enlace }}
+      </NButton>
       <span class="compartir-ayuda">{{ t.compartir.ayuda }}</span>
     </p>
 
-    <NAlert type="info" :show-icon="true" class="explicacion">
-      <template #icon
-        ><NIcon><InformationCircle /></NIcon
-      ></template>
-      {{ t.explicacion }}
-    </NAlert>
+    <p class="compartir-enlace">
+      <NButton
+        size="small"
+        ghost
+        type="primary"
+        data-testid="tuneles-manuales"
+        @click="irAManuales"
+      >
+        <template #icon
+          ><NIcon><BookOutline /></NIcon
+        ></template>
+        {{ t.manuales }}
+      </NButton>
+      <span class="compartir-ayuda">{{ t.manualesAyuda }}</span>
+    </p>
 
-    <div v-if="!filas.length" class="vacio">
-      <NEmpty size="large">
-        <template #icon><IlustracionVacia :icono="SwapHorizontal" /></template>
-        <template #default>
-          <strong class="vacio-titulo">{{ t.vacioTitulo }}</strong>
-          <span class="vacio-texto">{{ t.vacio }}</span>
-        </template>
-        <template #extra>
-          <NButton type="primary" @click="router.push({ name: 'proyectos' })">{{
-            t.irASitios
-          }}</NButton>
-        </template>
-      </NEmpty>
-    </div>
+    <!-- Carpeta o archivo que se comparte ahora: también es un túnel (G2g). -->
+    <section v-if="compartiendo && compartido" class="compartido" data-compartido>
+      <strong>{{ t.compartido.titulo }}</strong>
+      <span class="dominio">{{ compartido.rutaReal ?? compartido.ruta }}</span>
+      <a
+        v-if="compartido.url"
+        class="url"
+        :href="compartido.url"
+        @click.prevent="abrirUrl(compartido.url)"
+        >{{ compartido.url }}</a
+      >
+      <NButton
+        size="small"
+        type="error"
+        ghost
+        :loading="ocupadoAccion('dejar-compartir')"
+        @click="dejarDeCompartir"
+        >{{ t.compartido.dejar }}</NButton
+      >
+    </section>
+
+    <!-- Inspector de peticiones (G3b): se expone desde aquí, con su puerto ya puesto. -->
+    <TunelInspector />
+
+    <AvisoPlegable :titulo="textos.avisoPlegable.tunelesRapidos" tipo="info" class="explicacion">
+      {{ t.explicacion }}
+    </AvisoPlegable>
+
+    <EstadoVacio
+      v-if="!filas.length"
+      marco
+      :icono="SwapHorizontal"
+      :titulo="t.vacioTitulo"
+      :texto="t.vacio"
+    >
+      <NButton type="primary" @click="router.push({ name: 'proyectos' })">{{
+        t.irAProyectos
+      }}</NButton>
+    </EstadoVacio>
 
     <NDataTable
       v-else
@@ -251,60 +347,60 @@ const columnas: DataTableColumns<Fila> = [
 .compartir-enlace {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 12px;
-  margin: 0 0 12px;
+  align-items: center;
+  gap: var(--wc-esp-1) var(--wc-esp-3);
+  margin: 0 0 var(--wc-esp-2);
 }
 .compartir-ayuda {
-  font-size: 12px;
-  opacity: 0.72;
-}
-.descripcion {
-  margin: 0 0 16px;
-  opacity: 0.75;
+  font-size: var(--wc-texto-xs);
+  color: var(--wc-texto-secundario);
 }
 .explicacion {
-  margin-bottom: 18px;
-}
-.vacio {
-  padding: 48px 0 40px;
-  border: 1px dashed rgba(128, 128, 128, 0.3);
-  border-radius: 12px;
-}
-.vacio-titulo {
-  display: block;
-  font-size: 15px;
-  font-weight: 600;
-  margin-bottom: 4px;
-  opacity: 0.9;
-}
-.vacio-titulo,
-.vacio-texto {
-  text-align: center;
-}
-.vacio-texto {
-  display: block;
-  max-width: 380px;
-  margin: 0 auto;
+  margin: var(--wc-esp-4) 0;
 }
 .tabla {
-  border-radius: 12px;
+  border-radius: var(--wc-radio-lg);
   overflow: hidden;
-  border: 1px solid rgba(128, 128, 128, 0.2);
+  border: 1px solid var(--wc-borde);
 }
 .tabla :deep(.celda-sitio) {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
+.compartido {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wc-esp-3);
+  margin: var(--wc-esp-3) 0;
+  padding: var(--wc-esp-3) var(--wc-esp-4);
+  border: 1px solid rgba(128, 128, 128, 0.3);
+  border-radius: var(--wc-radio-md);
+}
+.compartido .dominio,
+.compartido .url {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--wc-texto-xs);
+}
+.tabla :deep(.carpeta) {
+  display: block;
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--wc-texto-xs);
+  opacity: 0.6;
+}
 .tabla :deep(.dominio) {
   font-family: var(--fuente-mono);
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
   opacity: 0.72;
 }
 .tabla :deep(.url) {
   font-family: var(--fuente-mono);
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
   color: var(--texto-ok);
   text-decoration: none;
 }
@@ -313,11 +409,11 @@ const columnas: DataTableColumns<Fila> = [
 }
 .tabla :deep(.error) {
   color: var(--texto-error);
-  font-size: 12.5px;
+  font-size: var(--wc-texto-sm);
 }
 .tabla :deep(.tenue) {
   opacity: 0.72;
-  font-size: 12.5px;
+  font-size: var(--wc-texto-sm);
 }
 .tabla :deep(.celda-acciones) {
   display: inline-flex;

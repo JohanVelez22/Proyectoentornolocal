@@ -9,6 +9,16 @@
       "ejecutable": "nginx.exe"
     }
   ],
+  "apache": [
+    {
+      "version": "2.4.71",
+      "url": "https://www.apachelounge.com/download/VS18/binaries/httpd-2.4.71-261112-Win64-VS18.zip",
+      "sha256": "44961a929dff16b767b3adbcea55760a942a00239b2891dc55806be34029e1fc",
+      "formato": "zip",
+      "subcarpeta": "Apache24",
+      "ejecutable": "bin/httpd.exe"
+    }
+  ],
   "cloudflared": [
     {
       "version": "2026.11.1",
@@ -16,6 +26,15 @@
       "sha256": "341deda3db5ec498a0482254d6c38c0b7cf01a30c37bb5dd95d2216d08955e35",
       "formato": "exe",
       "ejecutable": "cloudflared.exe"
+    }
+  ],
+  "ngrok": [
+    {
+      "version": "3.39.13",
+      "url": "https://bin.equinox.io/a/VUnfuMhAnU/ngrok-v3-3.39.13-windows-amd64.zip",
+      "sha256": "438bad3dbefd7e244be9dfae3889dcf99073b515845b66ab5617e4887bc24636",
+      "formato": "zip",
+      "ejecutable": "ngrok.exe"
     }
   ],
   "mysql": [

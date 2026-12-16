@@ -165,7 +165,14 @@ describe('configuración de proveedores', () => {
 
   it('los presets nuevos están', () => {
     const nombres = PRESETS_COMPATIBLES.map((p) => p.nombre);
-    expect(nombres).toEqual(expect.arrayContaining(['Kilo', 'OmniRouter', 'FreeLLMAPI']));
+    expect(nombres).toEqual(expect.arrayContaining(['Kilo', 'OmniRoute', 'FreeLLMAPI']));
+    expect(nombres).toContain('NVIDIA');
+    expect(PRESETS_COMPATIBLES.find((p) => p.nombre === 'NVIDIA')?.urlBase).toBe(
+      'https://integrate.api.nvidia.com/v1',
+    );
+    expect(PRESETS_COMPATIBLES.find((p) => p.nombre === 'OmniRoute')?.urlBase).toBe(
+      'http://127.0.0.1:20128/v1',
+    );
     expect(new Set(nombres).size).toBe(nombres.length);
     expect(PRESETS_COMPATIBLES.find((p) => p.nombre === 'Kilo')?.urlBase).toBe(
       'https://ai-gateway.kilo.ai/api/v1',
@@ -205,8 +212,8 @@ describe('configuración de proveedores', () => {
     });
     expect(c.proveedores.map((p) => p.id)).toEqual(['openai']);
     expect(JSON.stringify(c)).not.toContain(CLAVE);
-    expect(ConfigIaSchema.parse(undefined)).toEqual({ proveedores: [] });
-    expect(ConfigIaSchema.parse({ proveedores: 'x' })).toEqual({ proveedores: [] });
+    expect(ConfigIaSchema.parse(undefined)).toEqual({ proveedores: [], combos: [] });
+    expect(ConfigIaSchema.parse({ proveedores: 'x' })).toEqual({ proveedores: [], combos: [] });
   });
 
   it('un compatible sin URL base no se puede usar', async () => {
@@ -613,7 +620,7 @@ describe('utilidades', () => {
       },
     ]);
     expect(JSON.stringify(c)).not.toContain(CLAVE);
-    expect(ConfigSchema.parse({}).ia).toEqual({ proveedores: [] });
+    expect(ConfigSchema.parse({}).ia).toEqual({ proveedores: [], combos: [] });
     // Una sección ia rota no tira el resto de la configuración.
     expect(ConfigSchema.parse({ ia: 'roto', mcp: { puerto: 7791 } }).mcp.puerto).toBe(7791);
   });

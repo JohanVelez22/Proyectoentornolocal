@@ -808,13 +808,14 @@ describe('D11: proceso de un proyecto Deno con su runtime', () => {
     const def = a.sup.iniciados[0]!;
     expect(def.env?.DENO_DIR).toBe(join(a.base, 'cache', 'deno'));
     expect(pathDe(def)[0]).toBe(deno);
-    expect(def.comando).toBe('deno');
+    // F5: por ruta absoluta del runtime del catálogo, no «deno» a secas.
+    expect(def.comando).toBe(join(deno, 'deno.exe'));
     expect(def.args).toEqual(['task', 'dev']);
   });
 
   it('un proyecto de Kotlin con Java y Kotlin instalados lleva KOTLIN_HOME y JAVA_HOME', async () => {
     const a = await armar({
-      procesos: [proceso({ id: 'app', comando: ['kotlinc', 'Main.kt'] })],
+      procesos: [proceso({ id: 'app', comando: ['./bin/app', 'Main.kt'] })],
     });
     const kotlin = a.rutas.bin('kotlin', '2.4.21');
     const java = a.rutas.bin('java', '21.0.13.1');
@@ -973,6 +974,25 @@ describe('D47: precarga de Node y vigilancia de las escuchas', () => {
     expect(a.sup.detenidos).toEqual([]);
     await vi.advanceTimersByTimeAsync(20_000);
     expect(f.tomas.length).toBeGreaterThan(125);
+    expect(a.sup.detenidos).toEqual(['proy-demo-servidor']);
+  });
+
+  it('F5: la primera comprobación de puertos llega a los ~300 ms, antes del intervalo normal', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    const f = falsas(() => [fila('0.0.0.0', 8080)]);
+    const a = await armar({
+      sitio: { tipo: 'go' },
+      procesos: [vigilado()],
+      extra: {
+        escuchas: f.escuchas,
+        vigilancia: { intervaloMs: 1000, intervaloLentoMs: 12_000, rapidoMs: 60_000 },
+      },
+    });
+    await a.procesos.iniciar('demo', 'servidor');
+    await vi.advanceTimersByTimeAsync(250);
+    expect(f.tomas.length).toBe(0);
+    await vi.advanceTimersByTimeAsync(100);
+    expect(f.tomas.length).toBe(1);
     expect(a.sup.detenidos).toEqual(['proy-demo-servidor']);
   });
 

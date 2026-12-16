@@ -2,10 +2,8 @@
 import {
   Add,
   ChatbubbleEllipses,
-  Close,
   CloudDownload,
   Copy,
-  InformationCircle,
   Power,
   Refresh,
   Send,
@@ -19,40 +17,75 @@ import {
   NEmpty,
   NIcon,
   NInput,
-  NProgress,
+  NRadioButton,
+  NRadioGroup,
   NSkeleton,
   NSpin,
-  NTab,
-  NTabs,
   NTooltip,
   useDialog,
   useMessage,
   type SelectOption,
 } from 'naive-ui';
+import ErrorConAyuda from '../componentes/comun/ErrorConAyuda.vue';
 import Desplegable from '../componentes/Desplegable.vue';
 import { computed, h, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import type { ModeloOllama, ProveedorIaPublico } from '../../shared/api';
+import type {
+  CapacidadModelo,
+  EstadoLmStudioLocal,
+  ResumenEquipoExplorador,
+  CompatibilidadEtiquetada,
+  DetalleModelo,
+  ModeloOllama,
+  ProveedorIaPublico,
+  SugerenciaEquipo,
+} from '../../shared/api';
 import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
+import { useCronometroSegun } from '../composables/useCronometro';
+import ProgresoInstalacion from '../componentes/ProgresoInstalacion.vue';
 import Agentes from './Agentes.vue';
+import ConectarAsistentes from './ConectarAsistentes.vue';
+import PestanaChat from '../componentes/PestanaChat.vue';
+import PestanaVoz from '../componentes/PestanaVoz.vue';
+import PestanaCombos from '../componentes/PestanaCombos.vue';
+import HistorialUsoIa from '../componentes/HistorialUsoIa.vue';
+import PestanaReglas from '../componentes/PestanaReglas.vue';
+import CapacidadesModelo from '../componentes/CapacidadesModelo.vue';
 import DialogoEnvIa from '../componentes/DialogoEnvIa.vue';
+import DialogoImportarPlantillas from '../componentes/DialogoImportarPlantillas.vue';
 import DialogoProveedorIa from '../componentes/DialogoProveedorIa.vue';
+import GuiaNube from '../componentes/GuiaNube.vue';
+import SeccionPlegable from '../componentes/SeccionPlegable.vue';
 import IlustracionVacia from '../componentes/IlustracionVacia.vue';
 import TarjetaProveedorIa from '../componentes/TarjetaProveedorIa.vue';
+import InsigniaCalidad from '../componentes/InsigniaCalidad.vue';
+import SeccionLmStudio from '../componentes/SeccionLmStudio.vue';
+import { nivelPesoModelo } from '../utilidades/calidad';
+import { solicitudes } from '../composables/solicitudes';
 import { formatearFecha, textos } from '../i18n';
-import { destinoIa, PESTANAS_IA, type PestanaIa } from '../rutas';
-import { porcentaje, useIa, veredictoEspacio, type DescargaIa } from '../stores/ia';
+import { destinoInstalar, destinoServicio } from '../utilidades/foco';
+import { destinoIa, MOTORES_LOCALES, PESTANAS_IA, type MotorLocal, type PestanaIa } from '../rutas';
+import { useIa } from '../stores/ia';
 import { useServicios } from '../stores/servicios';
 import { formatearTamano } from '../utilidades/bd';
-
-/** Igual que `NOMBRE_MODELO_OLLAMA` del núcleo (que vuelve a validar). */
-const NOMBRE_MODELO = /^[a-z0-9][a-z0-9._:/-]{0,127}$/i;
+import { explicacionCompat, textoSugerencia } from '../utilidades/equipo';
+import EnlaceManual from '../componentes/EnlaceManual.vue';
+import ExploradorModelos from '../componentes/ExploradorModelos.vue';
+import FranjaEquipoIa from '../componentes/FranjaEquipoIa.vue';
+import SubPestanas from '../componentes/SubPestanas.vue';
+import {
+  espacioDeModelos,
+  guardarMotorLocal,
+  leerMotorLocal,
+  motorLocalPorDefecto,
+  type EstadoMotorLocal,
+} from '../utilidades/iaLocal';
 
 const t = textos.iaLocal;
 const tn = textos.ia;
 const td = t.descargar;
-const tp = t.progreso;
+const tc = t.compat;
 const router = useRouter();
 const route = useRoute();
 
@@ -61,6 +94,16 @@ const pestana = computed<PestanaIa>(() => {
   const p = route.params['pestana'];
   return PESTANAS_IA.find((x) => x === p) ?? 'agentes';
 });
+function etiquetaPestana(p: PestanaIa): string {
+  if (p === 'conectar') return textos.asistentes.pestana;
+  if (p === 'chat') return textos.chat.pestana;
+  if (p === 'voz') return textos.multimedia.pestana;
+  if (p === 'combos' || p === 'reglas' || p === 'uso') return textos.iaProyecto.pestanas[p];
+  return tn.pestanas[p];
+}
+const opcionesPestanas = computed(() =>
+  PESTANAS_IA.map((p) => ({ value: p, label: etiquetaPestana(p) })),
+);
 function cambiarPestana(p: string): void {
   void router.push({ ...destinoIa(p as PestanaIa), query: route.query });
 }
@@ -72,10 +115,17 @@ const { ejecutar, ocupado } = useAccion();
 
 const instaladosListos = ref(false);
 const servicio = computed(() => servicios.porId['ollama']);
-const encendido = computed(() => servicio.value?.estado === 'encendido');
+const servicioEncendido = computed(() => servicio.value?.estado === 'encendido');
+/**
+ * Un Ollama instalado aparte que ya responde (F49, cierre): sus modelos se ven y se usan igual que
+ * con el servicio propio, en vez de decir «no está instalado» mientras el Chat lo está usando.
+ */
+const externo = computed(() => !servicioEncendido.value && ia.ollamaExterno);
+const encendido = computed(() => servicioEncendido.value || externo.value);
 const sinInstalar = computed(
   () =>
     instaladosListos.value &&
+    !externo.value &&
     !servicio.value &&
     (servicios.instalados['ollama']?.length ?? 0) === 0,
 );
@@ -91,17 +141,103 @@ onMounted(() => {
   void ia.cargarProveedores();
 });
 
+// ---- IA local: dos subpestañas, Ollama y LM Studio ----
+const tq = textos.q5b.iaLocal;
+const almacenUi = (): Storage | undefined => {
+  try {
+    return window.localStorage;
+  } catch {
+    return undefined;
+  }
+};
+const motorRecordado = ref<MotorLocal | null>(leerMotorLocal(almacenUi()));
+const equipoLocal = ref<ResumenEquipoExplorador | null>(null);
+const lmEstado = ref<EstadoLmStudioLocal | null>(null);
+
+const estadoOllama = computed<EstadoMotorLocal | null>(() => {
+  if (!instaladosListos.value && !servicio.value) return null;
+  if (encendido.value) return 'encendido';
+  return sinInstalar.value ? 'noInstalado' : 'apagado';
+});
+const estadoLmStudio = computed<EstadoMotorLocal | null>(() => {
+  const e = lmEstado.value;
+  if (!e) return null;
+  if (e.estado === 'encendido') return 'encendido';
+  return e.instalado ? 'apagado' : 'noInstalado';
+});
+const estadosMotor = computed<Record<MotorLocal, EstadoMotorLocal | null>>(() => ({
+  ollama: estadoOllama.value,
+  lmstudio: estadoLmStudio.value,
+}));
+/** La subpestaña de la ruta; sin ella, la última elegida o la que está instalada y encendida. */
+const motorActivo = computed<MotorLocal | null>(() => {
+  const m = route.params['motor'];
+  const deRuta = MOTORES_LOCALES.find((x) => x === m);
+  return (
+    deRuta ??
+    motorLocalPorDefecto(
+      { ollama: estadoOllama.value, lmstudio: estadoLmStudio.value },
+      motorRecordado.value,
+    )
+  );
+});
+function elegirMotor(m: string | number): void {
+  const motor = MOTORES_LOCALES.find((x) => x === m);
+  if (!motor) return;
+  motorRecordado.value = motor;
+  guardarMotorLocal(almacenUi(), motor);
+  void router.push({ ...destinoIa('local', motor), query: route.query });
+}
+const nombreMotor = (m: MotorLocal): string => (m === 'ollama' ? 'Ollama' : 'LM Studio');
+
+watch(
+  pestana,
+  (p) => {
+    if (p !== 'local') return;
+    if (!equipoLocal.value) {
+      void api()
+        .ia.explorarOllama()
+        .then((d) => (equipoLocal.value = d.equipo))
+        .catch(() => undefined);
+    }
+    void api()
+      .ia.lmStudioEstado()
+      .then((e) => (lmEstado.value = e))
+      .catch(() => undefined);
+  },
+  { immediate: true },
+);
+
 // ---- IA en la nube ----
 const dialogoProveedor = ref(false);
+const dialogoPlantillas = ref(false);
+
+/**
+ * Guarda las plantillas de los proveedores (sin ids ni claves) en un archivo .json con el diálogo
+ * nativo del proceso principal (G2i, D2b). Cancelar el diálogo no avisa de nada.
+ */
+async function exportarPlantillas(): Promise<void> {
+  const r = await ejecutar('plantillas-exportar', () => api().ia.plantillasExportarArchivo());
+  if (r?.guardado) message.success(tn.plantillas.guardadoArchivo(ia.proveedores?.length ?? 0));
+}
 const enEdicion = ref<ProveedorIaPublico | null>(null);
 const dialogoEnv = ref(false);
 const paraEnv = ref<ProveedorIaPublico | null>(null);
 
+const presetInicial = ref<string | null>(null);
 function nuevoProveedor(): void {
   enEdicion.value = null;
+  presetInicial.value = null;
+  dialogoProveedor.value = true;
+}
+/** Una plantilla de la guía (OpenRouter, NVIDIA): abre el alta con el preset ya elegido. */
+function nuevoDesdePlantilla(nombre: string): void {
+  enEdicion.value = null;
+  presetInicial.value = nombre;
   dialogoProveedor.value = true;
 }
 function editarProveedor(p: ProveedorIaPublico): void {
+  presetInicial.value = null;
   enEdicion.value = p;
   dialogoProveedor.value = true;
 }
@@ -179,11 +315,12 @@ async function pedirBorrado(p: ProveedorIaPublico, que: 'clave' | 'proveedor'): 
   });
 }
 
-// La lista se lee al entrar y cada vez que Ollama termina de encender.
+// La lista se lee al entrar y cada vez que Ollama termina de encender. Con el servicio propio
+// apagado o sin instalar se pregunta igual, por si hay un Ollama externo (F49).
 watch(
-  encendido,
+  servicioEncendido,
   (v) => {
-    if (v) void ia.cargarModelos();
+    void (v ? ia.cargarModelos() : ia.sondearOllama());
   },
   { immediate: true },
 );
@@ -192,8 +329,9 @@ function encender(): void {
   if (ocupado('encender')) return;
   void ejecutar('encender', () => api().servicios.iniciar('ollama'));
 }
+/** Sin instalar lleva a su fila de «Instalar»; ya instalado, a su tarjeta (los dos con el halo). */
 function irAServicios(): void {
-  void router.push({ name: 'servicios' });
+  void router.push(sinInstalar.value ? destinoInstalar('ollama') : destinoServicio('ollama'));
 }
 function copiar(texto: string): void {
   void ejecutar('copiar', () => api().sistema.copiar(texto), { exito: textos.acciones.copiado });
@@ -202,12 +340,78 @@ function copiar(texto: string): void {
 // ---- Modelos ----
 const modelos = computed(() => ia.modelos ?? []);
 const fecha = (iso: string): string => formatearFecha(iso, { dateStyle: 'short' });
-/** "llama3.2" y "llama3.2:latest" son el mismo modelo. */
-const sinEtiquetaLatest = (n: string): string => n.toLowerCase().replace(/:latest$/, '');
-const instalado = (nombre: string): boolean =>
-  modelos.value.some((m) => sinEtiquetaLatest(m.nombre) === sinEtiquetaLatest(nombre));
+
+// ---- Qué cabe en su equipo (D55): solo informa, nunca bloquea una descarga ----
+const compat = ref<{ sugerencia: SugerenciaEquipo; modelos: CompatibilidadEtiquetada[] } | null>(
+  null,
+);
+const comprobandoCompat = ref(false);
+let pedidoCompat = 0;
+
+async function cargarCompat(): Promise<void> {
+  const nombres = [...new Set([...ia.sugeridos, ...modelos.value.map((m) => m.nombre)])].slice(
+    0,
+    48,
+  );
+  if (!nombres.length) {
+    compat.value = null;
+    return;
+  }
+  const mio = ++pedidoCompat;
+  comprobandoCompat.value = true;
+  try {
+    const r = await api().ia.compatibilidad(nombres);
+    if (mio === pedidoCompat) compat.value = r;
+  } catch {
+    // Es una orientación: si no se pudo comprobar, simplemente no se muestra.
+    if (mio === pedidoCompat) compat.value = null;
+  } finally {
+    if (mio === pedidoCompat) comprobandoCompat.value = false;
+  }
+}
+
+watch(
+  [encendido, () => ia.sugeridos.join('|'), () => modelos.value.map((m) => m.nombre).join('|')],
+  // También sin Ollama instalado o apagado: solo hace falta la información del equipo.
+  () => void cargarCompat(),
+  { immediate: true },
+);
+
+interface MarcaCompat {
+  nivel: string;
+  /** Clave de la etiqueta (liviano, equilibrado, pesado…) para el color de la insignia. */
+  clave: string | null;
+  etiqueta: string;
+  explicacion: string;
+  /** D2b: capacidades según Ollama (o estimadas por el nombre), su origen y la ficha corta. */
+  capacidades: CapacidadModelo[];
+  estimadas: CapacidadModelo[];
+  detalle: DetalleModelo | null;
+}
+/** Marca y explicación de cada modelo comprobado, por nombre. */
+const marcas = computed<Record<string, MarcaCompat>>(() => {
+  const res: Record<string, MarcaCompat> = {};
+  for (const m of compat.value?.modelos ?? []) {
+    res[m.nombre] = {
+      nivel: m.nivel,
+      clave: m.etiqueta,
+      // G2l: Recomendado, Liviano, Equilibrado, Pesado o Difícil en este equipo (según RAM y VRAM).
+      etiqueta: (m.etiqueta ? tc.etiquetas[m.etiqueta] : tc.niveles[m.nivel]) ?? '',
+      explicacion: explicacionCompat(m, tc),
+      capacidades: m.capacidades,
+      estimadas: m.estimadas,
+      detalle: m.detalle,
+    };
+  }
+  return res;
+});
+
+/** El modelo que se está borrando ahora (Ollama no informa de avance: barra indeterminada en rojo). */
+const modeloBorrando = computed(() => modelos.value.find((m) => ocupado(`borrar-${m.nombre}`)));
+const segundosBorrarModelo = useCronometroSegun(() => modeloBorrando.value !== undefined);
 
 function confirmarBorrar(m: ModeloOllama): void {
+  if (externo.value) return;
   if (ocupado(`borrar-${m.nombre}`)) return;
   dialog.warning({
     title: t.borrarTitulo(m.nombre),
@@ -223,89 +427,6 @@ function confirmarBorrar(m: ModeloOllama): void {
       if (modeloPrueba.value === m.nombre) modeloPrueba.value = null;
     },
   });
-}
-
-// ---- Descargar ----
-const nombreNuevo = ref('');
-const intentado = ref(false);
-const errorNombre = computed(() => {
-  const n = nombreNuevo.value.trim();
-  if (!n) return null;
-  if (!NOMBRE_MODELO.test(n)) return td.invalido;
-  if (ia.enCurso(n)) return td.enCurso;
-  if (instalado(n)) return td.yaInstalado;
-  return null;
-});
-const puedeDescargar = computed(() => !!nombreNuevo.value.trim() && !errorNombre.value);
-const descargas = computed(() => Object.values(ia.descargas));
-
-function elegirSugerencia(n: string): void {
-  nombreNuevo.value = n;
-}
-
-const consultando = ref(false);
-
-/** Antes de descargar se consulta el tamaño del modelo y el espacio libre, y se avisa. */
-async function pedirDescarga(): Promise<void> {
-  intentado.value = true;
-  if (!puedeDescargar.value || consultando.value) return;
-  const n = nombreNuevo.value.trim();
-  consultando.value = true;
-  const info = await ia.infoDescarga(n).finally(() => {
-    consultando.value = false;
-  });
-  if (veredictoEspacio(info) === 'sin-espacio') {
-    dialog.warning({
-      title: td.confirmarTitulo(n),
-      content: td.sinEspacio(formatearTamano(info.tamanoBytes!), formatearTamano(info.libreBytes!)),
-      positiveText: textos.acciones.cerrar,
-      autoFocus: false,
-    });
-    return;
-  }
-  dialog.info({
-    title: td.confirmarTitulo(n),
-    content: () =>
-      h('div', { class: 'descargar-aviso', 'data-testid': 'ia-aviso-descarga' }, [
-        h(
-          'p',
-          info.tamanoBytes === null
-            ? td.tamanoDesconocido
-            : td.tamano(formatearTamano(info.tamanoBytes)),
-        ),
-        h(
-          'p',
-          info.libreBytes === null
-            ? td.libreDesconocido
-            : td.libre(formatearTamano(info.libreBytes)),
-        ),
-        h('small', td.confirmarTexto),
-      ]),
-    positiveText: td.confirmar,
-    negativeText: textos.acciones.cancelar,
-    autoFocus: false,
-    onPositiveClick: () => {
-      nombreNuevo.value = '';
-      intentado.value = false;
-      void ia.descargar(n).then(() => {
-        const d = ia.descargas[n.toLowerCase()];
-        if (d?.estado === 'listo') message.success(tp.listo(d.modelo));
-      });
-    },
-  });
-}
-
-function cancelar(d: DescargaIa): void {
-  void ejecutar(`cancelar-${d.modelo}`, () => ia.cancelar(d.modelo));
-}
-
-function textoProgreso(d: DescargaIa): string {
-  const fase = tp.fases[d.fase] ?? '';
-  if (d.estado === 'cancelando') return tp.cancelando;
-  if (d.total > 0 && d.fase === 'descargando') {
-    return `${fase} · ${tp.de(formatearTamano(d.completado), formatearTamano(d.total))}`;
-  }
-  return fase;
 }
 
 // ---- Probar ----
@@ -352,6 +473,11 @@ async function cargarBloque(): Promise<void> {
 /** URL base y endpoint OpenAI, leídos del mismo bloque que da el núcleo (puerto configurado). */
 const valorDe = (variable: string): string | null =>
   bloque.value?.match(new RegExp(`^${variable}=(.+)$`, 'm'))?.[1]?.trim() ?? null;
+/**
+ * Lo que ocupan los modelos: lo que mide la carpeta de datos (Ollama propio) o, si eso da 0 B porque
+ * el Ollama es externo y guarda en otra parte, la suma de la lista; sin ninguno de los dos, no se muestra.
+ */
+const espacioModelos = computed(() => espacioDeModelos(ia.espacio, ia.modelos));
 const filasConexion = computed(() => [
   { clave: 'base', etiqueta: t.conexion.base, valor: valorDe('OLLAMA_BASE_URL') },
   { clave: 'openai', etiqueta: t.conexion.openai, valor: valorDe('OPENAI_BASE_URL') },
@@ -360,35 +486,77 @@ const filasConexion = computed(() => [
 
 <template>
   <div class="ia">
-    <NTabs
-      :value="pestana"
-      type="line"
-      size="small"
-      class="pestanas"
-      :aria-label="tn.pestanas.etiqueta"
-      @update:value="cambiarPestana"
-    >
-      <NTab v-for="p in PESTANAS_IA" :key="p" :name="p">{{ tn.pestanas[p] }}</NTab>
-    </NTabs>
+    <SubPestanas
+      :model-value="pestana"
+      :opciones="opcionesPestanas"
+      :etiqueta="tn.pestanas.etiqueta"
+      @update:model-value="cambiarPestana"
+    />
 
     <Agentes v-if="pestana === 'agentes'" />
+    <ConectarAsistentes v-else-if="pestana === 'conectar'" />
+    <PestanaChat v-else-if="pestana === 'chat'" />
+    <PestanaVoz v-else-if="pestana === 'voz'" />
+    <PestanaCombos v-else-if="pestana === 'combos'" />
+    <PestanaReglas v-else-if="pestana === 'reglas'" />
+    <HistorialUsoIa v-else-if="pestana === 'uso'" />
 
     <!-- IA en la nube -->
     <template v-else-if="pestana === 'nube'">
       <p class="descripcion">{{ tn.descripcion }}</p>
+      <!-- Q10: con proveedores ya conectados la guía se pliega (el novato la ve abierta). -->
+      <SeccionPlegable
+        :titulo="textos.ia.guia.titulo"
+        :resumen="textos.q10.nube.guiaResumen"
+        :abierto="!ia.proveedores?.length"
+        testid="nube-guia-plegable"
+        class="guia-plegable"
+      >
+        <GuiaNube :proveedores="ia.proveedores" sin-titulo @plantilla="nuevoDesdePlantilla" />
+      </SeccionPlegable>
       <section class="nube" :aria-busy="ia.proveedores === null">
         <header class="cabeza">
           <h2>{{ tn.nube.titulo }}</h2>
-          <NButton size="small" type="primary" secondary class="agregar" @click="nuevoProveedor">
+          <NButton
+            type="success"
+            size="small"
+            ghost
+            class="empuja"
+            :disabled="!ia.proveedores?.length"
+            data-exportar
+            @click="exportarPlantillas"
+          >
+            {{ tn.plantillas.exportar }}
+          </NButton>
+          <NButton size="small" ghost data-importar @click="dialogoPlantillas = true">
+            {{ tn.plantillas.importar }}
+          </NButton>
+          <!-- Sin proveedores, el estado vacío ya ofrece «Agregar proveedor»: un solo botón (F09). -->
+          <NButton
+            v-if="ia.proveedores !== null && ia.proveedores.length > 0"
+            size="small"
+            type="primary"
+            ghost
+            class="agregar"
+            data-agregar-cabecera
+            @click="nuevoProveedor"
+          >
             <template #icon
               ><NIcon><Add /></NIcon
             ></template>
             {{ tn.nube.agregar }}
           </NButton>
         </header>
-        <NAlert v-if="ia.errorProveedores" type="error" :title="tn.nube.errorLista">
-          {{ ia.errorProveedores }}
-        </NAlert>
+        <p class="ayuda-agregar" data-testid="nube-agregar-ayuda">{{ tn.nube.agregarAyuda }}</p>
+        <!-- Errores con ayuda (15 dic): reintentar y, si no basta, la pregunta escrita para Zen-Pas. -->
+        <ErrorConAyuda
+          v-if="ia.errorProveedores"
+          :titulo="tn.nube.errorLista"
+          :mensaje="ia.errorProveedores"
+          :herramienta="textos.nav.ia"
+          reintentar
+          @reintentar="ia.cargarProveedores()"
+        />
         <NSkeleton v-else-if="ia.proveedores === null" height="120px" class="esqueleto" />
         <EstadoVacio
           v-else-if="!ia.proveedores.length"
@@ -404,7 +572,7 @@ const filasConexion = computed(() => [
             {{ textos.estadosVacios.iaNube.accion }}
           </NButton>
         </EstadoVacio>
-        <div v-else class="tarjetas">
+        <div v-else class="wc-rejilla-tarjetas wc-rejilla-tarjetas--ancha">
           <TarjetaProveedorIa
             v-for="p in ia.proveedores"
             :key="p.id"
@@ -421,9 +589,11 @@ const filasConexion = computed(() => [
           />
         </div>
       </section>
+      <DialogoImportarPlantillas v-model:show="dialogoPlantillas" />
       <DialogoProveedorIa
         v-model:show="dialogoProveedor"
         :proveedor="enEdicion"
+        :preset-inicial="presetInicial"
         @borrar-clave="(p: ProveedorIaPublico) => pedirBorrado(p, 'clave')"
       />
       <DialogoEnvIa v-if="paraEnv" v-model:show="dialogoEnv" :proveedor="paraEnv" />
@@ -431,336 +601,383 @@ const filasConexion = computed(() => [
 
     <template v-else>
       <h2 class="titulo-local">{{ tn.local.titulo }}</h2>
-      <p class="descripcion">{{ t.descripcion }}</p>
+      <p class="wc-descripcion-vista">{{ t.descripcion }} <EnlaceManual /></p>
 
-      <NSkeleton v-if="!instaladosListos && !servicio" height="120px" class="esqueleto" />
-
-      <!-- Sin instalar -->
-      <div v-else-if="sinInstalar" class="vacio">
-        <NEmpty size="large">
-          <template #icon><IlustracionVacia :icono="Sparkles" /></template>
-          <template #default>
-            <strong class="vacio-titulo">{{ t.sinInstalarTitulo }}</strong>
-            <span class="vacio-texto">{{ t.sinInstalar }}</span>
-          </template>
-          <template #extra>
-            <NButton type="primary" @click="irAServicios">{{ t.irAServicios }}</NButton>
-          </template>
-        </NEmpty>
-      </div>
-
-      <!-- Apagado, encendiéndose o con error -->
-      <div v-else-if="!encendido" class="apagado">
-        <span class="apagado-icono"
-          ><NIcon :size="22"><Power /></NIcon
-        ></span>
-        <div class="apagado-texto">
-          <strong>
-            {{
-              servicio?.estado === 'iniciando'
-                ? t.iniciando
-                : servicio?.estado === 'error'
-                  ? t.errorTitulo
-                  : t.apagadoTitulo
-            }}
-          </strong>
-          <span v-if="servicio?.estado === 'error' && servicio.mensaje" class="apagado-mensaje">
-            {{ servicio.mensaje }}
-          </span>
-          <span v-else>{{ t.apagado }}</span>
-        </div>
-        <div class="apagado-botones">
+      <!-- Común a los dos motores: lo que da su equipo y cuál conviene. -->
+      <FranjaEquipoIa v-if="equipoLocal" :equipo="equipoLocal" />
+      <!-- P6: la guía que instala Ollama, recomienda modelos para este equipo y los deja listos. -->
+      <div class="preparar-ia wc-callout" role="note" data-testid="ia-preparar">
+        <span>{{ textos.prepararIa.abrirDetalle }}</span>
+        <div class="preparar-ia-fila">
           <NButton
-            size="small"
             type="primary"
-            :loading="ocupado('encender') || servicio?.estado === 'iniciando'"
-            :disabled="servicio?.estado === 'iniciando'"
-            @click="encender"
+            ghost
+            size="small"
+            data-testid="ia-preparar-abrir"
+            @click="solicitudes.prepararIa = true"
           >
-            <template #icon
-              ><NIcon><Power /></NIcon
-            ></template>
-            {{ t.encender }}
+            {{ textos.prepararIa.abrir }}
           </NButton>
-          <NButton size="small" quaternary @click="irAServicios">{{ t.verServicios }}</NButton>
         </div>
       </div>
+      <div class="cual-uso" role="note" data-testid="ia-cual-uso">
+        <strong>{{ tq.cualUso }}</strong>
+        <span>{{ tq.cualUsoOllama }}</span>
+        <span>{{ tq.cualUsoLmStudio }}</span>
+      </div>
 
-      <!-- Modelos instalados -->
-      <section v-if="encendido" class="bloque-ui" :aria-busy="ia.cargandoModelos">
-        <header class="cabeza">
-          <h2>{{ t.modelos }}</h2>
-          <span class="tenue">{{ ia.modelos ? t.total(ia.modelos.length) : '' }}</span>
-          <NTooltip>
-            <template #trigger>
-              <span class="espacio" tabindex="0">
-                {{ t.espacio }}:
-                <strong>{{
-                  ia.espacio === null ? textos.inicioExtra.sinDato : formatearTamano(ia.espacio)
-                }}</strong>
-              </span>
-            </template>
-            {{ t.espacioAyuda }}
-          </NTooltip>
-          <NTooltip>
-            <template #trigger>
-              <NButton
-                quaternary
-                circle
-                size="small"
-                :aria-label="t.recargar"
-                :loading="ia.cargandoModelos"
-                @click="ia.cargarModelos()"
-              >
-                <template #icon
-                  ><NIcon><Refresh /></NIcon
-                ></template>
-              </NButton>
-            </template>
-            {{ t.recargar }}
-          </NTooltip>
-        </header>
-
-        <NAlert v-if="ia.errorModelos" type="error" :title="t.errorModelos">
-          {{ ia.errorModelos }}
-        </NAlert>
-        <NSkeleton v-else-if="!ia.modelos" text :repeat="3" />
-        <EstadoVacio
-          v-else-if="!ia.modelos.length"
-          pequena
-          :icono="CloudDownload"
-          :titulo="textos.estadosVacios.iaSinModelos.titulo"
-          :texto="textos.estadosVacios.iaSinModelos.texto"
-        />
-        <ul v-else class="modelos">
-          <li v-for="m in ia.modelos" :key="m.nombre">
-            <span class="modelo-nombre">{{ m.nombre }}</span>
-            <span class="modelo-tamano">{{ formatearTamano(m.tamanoBytes) }}</span>
-            <span class="modelo-fecha tenue">{{ fecha(m.modificado) }}</span>
-            <span class="modelo-acciones">
-              <NTooltip>
-                <template #trigger>
-                  <NButton
-                    size="tiny"
-                    quaternary
-                    circle
-                    :aria-label="t.probarDe(m.nombre)"
-                    @click="elegirParaProbar(m)"
-                  >
-                    <template #icon
-                      ><NIcon><ChatbubbleEllipses /></NIcon
-                    ></template>
-                  </NButton>
-                </template>
-                {{ t.probarDe(m.nombre) }}
-              </NTooltip>
-              <NTooltip>
-                <template #trigger>
-                  <NButton
-                    size="tiny"
-                    quaternary
-                    circle
-                    :aria-label="t.borrarDe(m.nombre)"
-                    :loading="ocupado(`borrar-${m.nombre}`)"
-                    @click="confirmarBorrar(m)"
-                  >
-                    <template #icon
-                      ><NIcon><TrashOutline /></NIcon
-                    ></template>
-                  </NButton>
-                </template>
-                {{ t.borrarDe(m.nombre) }}
-              </NTooltip>
-            </span>
-          </li>
-        </ul>
-      </section>
-
-      <!-- Descargar -->
-      <section v-if="encendido || descargas.length" class="bloque-ui">
-        <header class="cabeza">
-          <h2>{{ td.titulo }}</h2>
-        </header>
-        <form v-if="encendido" class="descargar" @submit.prevent="pedirDescarga">
-          <label class="campo-etiqueta" for="ia-modelo-nuevo">{{ td.campo }}</label>
-          <div class="fila-campo">
-            <NInput
-              v-model:value="nombreNuevo"
-              :input-props="{ id: 'ia-modelo-nuevo', spellcheck: false, autocomplete: 'off' }"
-              :placeholder="td.placeholder"
-              :status="intentado && errorNombre ? 'error' : undefined"
-              class="mono"
-              clearable
+      <NRadioGroup
+        :value="motorActivo ?? undefined"
+        size="medium"
+        class="motores"
+        :aria-label="tq.motores"
+        data-testid="ia-motores"
+        @update:value="elegirMotor"
+      >
+        <NRadioButton
+          v-for="m in MOTORES_LOCALES"
+          :key="m"
+          :value="m"
+          :data-motor="m"
+          :data-estado="estadosMotor[m] ?? 'cargando'"
+        >
+          <span class="motor-opcion">
+            <span
+              class="motor-punto"
+              :class="`motor-${estadosMotor[m] ?? 'cargando'}`"
+              role="img"
+              :aria-label="estadosMotor[m] ? tq.estados[estadosMotor[m]!] : ''"
+              :title="estadosMotor[m] ? tq.estados[estadosMotor[m]!] : ''"
             />
+            {{ nombreMotor(m) }}
+          </span>
+        </NRadioButton>
+      </NRadioGroup>
+
+      <NSkeleton v-if="motorActivo === null" height="120px" class="esqueleto" />
+
+      <!-- LM Studio: proveedor local de solo lectura (127.0.0.1:1234) -->
+      <SeccionLmStudio
+        v-else-if="motorActivo === 'lmstudio'"
+        @estado="(e: EstadoLmStudioLocal) => (lmEstado = e)"
+      />
+
+      <template v-else>
+        <NSkeleton v-if="!instaladosListos && !servicio" height="120px" class="esqueleto" />
+
+        <!-- Sin instalar -->
+        <div v-else-if="sinInstalar" class="vacio">
+          <NEmpty size="large">
+            <template #icon><IlustracionVacia :icono="Sparkles" /></template>
+            <template #default>
+              <strong class="vacio-titulo">{{ t.sinInstalarTitulo }}</strong>
+              <span class="vacio-texto">{{ t.sinInstalar }}</span>
+            </template>
+            <template #extra>
+              <NButton type="primary" @click="irAServicios">{{ t.irAServicios }}</NButton>
+            </template>
+          </NEmpty>
+        </div>
+
+        <!-- Un Ollama instalado aparte ya responde: se usa (F49) -->
+        <NAlert
+          v-else-if="externo"
+          type="info"
+          class="aviso-externo"
+          data-testid="ia-ollama-externo"
+        >
+          {{ t.externo }}
+        </NAlert>
+
+        <!-- Apagado, encendiéndose o con error -->
+        <div v-else-if="!encendido" class="apagado">
+          <span class="apagado-icono"
+            ><NIcon :size="22"><Power /></NIcon
+          ></span>
+          <div class="apagado-texto">
+            <strong>
+              {{
+                servicio?.estado === 'iniciando'
+                  ? t.iniciando
+                  : servicio?.estado === 'error'
+                    ? t.errorTitulo
+                    : t.apagadoTitulo
+              }}
+            </strong>
+            <span v-if="servicio?.estado === 'error' && servicio.mensaje" class="apagado-mensaje">
+              {{ servicio.mensaje }}
+            </span>
+            <span v-else>{{ t.apagado }}</span>
+          </div>
+          <div class="apagado-botones">
             <NButton
+              size="small"
               type="primary"
-              attr-type="submit"
-              :disabled="!puedeDescargar"
-              :loading="consultando"
+              :loading="ocupado('encender') || servicio?.estado === 'iniciando'"
+              :disabled="servicio?.estado === 'iniciando'"
+              @click="encender"
             >
               <template #icon
-                ><NIcon><CloudDownload /></NIcon
+                ><NIcon><Power /></NIcon
               ></template>
-              {{ td.boton }}
+              {{ t.encender }}
             </NButton>
+            <NButton size="small" ghost @click="irAServicios">{{ t.verServicios }}</NButton>
           </div>
-          <small v-if="errorNombre" class="error-campo">{{ errorNombre }}</small>
-          <small v-else class="tenue">{{ td.ayuda }}</small>
-          <div v-if="ia.sugeridos.length" class="sugerencias">
-            <NTooltip v-for="s in ia.sugeridos" :key="s">
+        </div>
+
+        <!-- Qué cabe en su equipo -->
+        <NAlert v-if="compat" type="info" class="aviso-compat" data-testid="ia-compat-sugerencia">
+          <strong>{{ textoSugerencia(compat.sugerencia, tc) }}</strong>
+          <br />
+          <small>{{ tc.aviso }}</small>
+          <ul v-if="!encendido && ia.sugeridos.length" class="sugeridos-lista">
+            <li v-for="s in ia.sugeridos" :key="s">
+              <span class="mono">{{ s }}</span>
+              <span
+                v-if="marcas[s]"
+                class="marca marca-chip"
+                :class="`marca-${marcas[s]!.nivel}`"
+                :title="marcas[s]!.explicacion"
+                :data-testid="`ia-marca-${s}`"
+                >{{ marcas[s]!.etiqueta }}</span
+              >
+            </li>
+          </ul>
+        </NAlert>
+        <p v-else-if="comprobandoCompat" class="tenue" role="status">
+          {{ tc.comprobando }}
+        </p>
+
+        <!-- Modelos instalados -->
+        <section
+          v-if="encendido"
+          class="bloque-ui wc-tarjeta-tema wc-tarjeta-tema--fija"
+          :aria-busy="ia.cargandoModelos"
+        >
+          <header class="cabeza">
+            <h2>{{ t.modelos }}</h2>
+            <span class="tenue">{{ ia.modelos ? t.total(ia.modelos.length) : '' }}</span>
+            <NTooltip v-if="espacioModelos !== null">
+              <template #trigger>
+                <span class="espacio" tabindex="0" data-testid="ia-espacio-usado">
+                  {{ t.espacio }}:
+                  <strong>{{ formatearTamano(espacioModelos) }}</strong>
+                </span>
+              </template>
+              {{ t.espacioAyuda }}
+            </NTooltip>
+            <NTooltip>
               <template #trigger>
                 <NButton
+                  quaternary
+                  circle
                   size="small"
-                  secondary
-                  round
-                  class="mono"
-                  :disabled="instalado(s) || ia.enCurso(s)"
-                  @click="elegirSugerencia(s)"
+                  :aria-label="t.recargar"
+                  :loading="ia.cargandoModelos"
+                  @click="ia.cargarModelos()"
                 >
-                  {{ s }}
+                  <template #icon
+                    ><NIcon><Refresh /></NIcon
+                  ></template>
                 </NButton>
               </template>
-              {{ td.sugerenciaAyuda[s] ?? s }}
+              {{ t.recargar }}
             </NTooltip>
-          </div>
-        </form>
+          </header>
 
-        <ul v-if="descargas.length" class="descargas" aria-live="polite">
-          <li v-for="d in descargas" :key="d.modelo" :class="`estado-${d.estado}`">
-            <div class="descarga-cabeza">
-              <strong class="mono">{{ d.modelo }}</strong>
-              <span v-if="d.estado === 'descargando' || d.estado === 'cancelando'" class="tenue">
-                {{ textoProgreso(d) }}
+          <ErrorConAyuda
+            v-if="ia.errorModelos"
+            :titulo="t.errorModelos"
+            :mensaje="ia.errorModelos"
+            :herramienta="textos.nav.ia"
+            reintentar
+            @reintentar="ia.cargarModelos()"
+          />
+          <NSkeleton v-else-if="!ia.modelos" text :repeat="3" />
+          <EstadoVacio
+            v-else-if="!ia.modelos.length"
+            pequena
+            :icono="CloudDownload"
+            :titulo="textos.estadosVacios.iaSinModelos.titulo"
+            :texto="textos.estadosVacios.iaSinModelos.texto"
+          />
+          <ul v-else class="modelos">
+            <li v-for="m in ia.modelos" :key="m.nombre">
+              <span class="modelo-nombre"
+                ><span class="modelo-texto" :title="m.nombre">{{ m.nombre }}</span>
+                <CapacidadesModelo
+                  v-if="marcas[m.nombre]"
+                  class="modelo-capacidades"
+                  :capacidades="marcas[m.nombre]!.capacidades"
+                  :estimadas="marcas[m.nombre]!.estimadas"
+                  :detalle="marcas[m.nombre]!.detalle"
+              /></span>
+              <NTooltip v-if="marcas[m.nombre]">
+                <template #trigger>
+                  <InsigniaCalidad
+                    v-if="nivelPesoModelo(marcas[m.nombre]!.clave)"
+                    :nivel="nivelPesoModelo(marcas[m.nombre]!.clave)!"
+                    :texto="marcas[m.nombre]!.etiqueta"
+                    tabindex="0"
+                    :data-testid="`ia-marca-${m.nombre}`"
+                  />
+                  <span
+                    v-else
+                    class="marca"
+                    :class="`marca-${marcas[m.nombre]!.nivel}`"
+                    tabindex="0"
+                    :data-testid="`ia-marca-${m.nombre}`"
+                    >{{ marcas[m.nombre]!.etiqueta }}</span
+                  >
+                </template>
+                {{ marcas[m.nombre]!.explicacion }}
+              </NTooltip>
+              <span v-else></span>
+              <span class="modelo-tamano">{{ formatearTamano(m.tamanoBytes) }}</span>
+              <span class="modelo-fecha tenue">{{ fecha(m.modificado) }}</span>
+              <span class="modelo-acciones">
+                <NTooltip>
+                  <template #trigger>
+                    <NButton
+                      size="tiny"
+                      quaternary
+                      circle
+                      :aria-label="t.probarDe(m.nombre)"
+                      @click="elegirParaProbar(m)"
+                    >
+                      <template #icon
+                        ><NIcon><ChatbubbleEllipses /></NIcon
+                      ></template>
+                    </NButton>
+                  </template>
+                  {{ t.probarDe(m.nombre) }}
+                </NTooltip>
+                <!-- Un Ollama ajeno es de solo lectura: no se borra nada (F49, cierre). -->
+                <NTooltip v-if="!externo">
+                  <template #trigger>
+                    <NButton
+                      size="tiny"
+                      quaternary
+                      circle
+                      :aria-label="t.borrarDe(m.nombre)"
+                      :loading="ocupado(`borrar-${m.nombre}`)"
+                      @click="confirmarBorrar(m)"
+                    >
+                      <template #icon
+                        ><NIcon><TrashOutline /></NIcon
+                      ></template>
+                    </NButton>
+                  </template>
+                  {{ t.borrarDe(m.nombre) }}
+                </NTooltip>
               </span>
-              <span v-else-if="d.estado === 'listo'" class="ok">{{ tp.listo(d.modelo) }}</span>
-              <span v-else-if="d.estado === 'cancelado'" class="tenue">{{
-                tp.cancelado(d.modelo)
-              }}</span>
-              <span v-else class="error">{{ tp.error(d.modelo) }}: {{ d.error }}</span>
-              <NButton
-                v-if="d.estado === 'descargando' || d.estado === 'cancelando'"
-                size="tiny"
-                secondary
-                class="accion-descarga"
-                :aria-label="tp.cancelarDe(d.modelo)"
-                :loading="d.estado === 'cancelando'"
-                :disabled="d.estado === 'cancelando'"
-                @click="cancelar(d)"
-              >
-                {{ textos.acciones.cancelar }}
-              </NButton>
-              <NTooltip v-else>
-                <template #trigger>
-                  <NButton
-                    size="tiny"
-                    quaternary
-                    circle
-                    class="accion-descarga"
-                    :aria-label="tp.descartarDe(d.modelo)"
-                    @click="ia.descartar(d.modelo)"
-                  >
-                    <template #icon
-                      ><NIcon><Close /></NIcon
-                    ></template>
-                  </NButton>
-                </template>
-                {{ tp.descartar }}
-              </NTooltip>
-            </div>
-            <NProgress
-              v-if="d.estado === 'descargando' || d.estado === 'cancelando'"
-              type="line"
-              :percentage="porcentaje(d) ?? 0"
-              :processing="porcentaje(d) === null"
-              :show-indicator="porcentaje(d) !== null"
-              :height="8"
-              :aria-label="textoProgreso(d)"
+            </li>
+          </ul>
+          <ProgresoInstalacion
+            v-if="modeloBorrando"
+            tipo="desinstalar"
+            fase="quitando"
+            :segundos="segundosBorrarModelo"
+            class="borrado-modelo"
+            testid="borrar-modelo-progreso"
+          />
+        </section>
+
+        <!-- Descargar: UN explorador de modelos (tarjetas iguales, filtros, veredicto y avance). -->
+        <!-- Solo en el Ollama propio: el ajeno lo gestiona otro programa (F49, cierre). -->
+        <section v-if="servicioEncendido" class="bloque-ui wc-tarjeta-tema wc-tarjeta-tema--fija">
+          <header class="cabeza">
+            <h2>{{ td.titulo }}</h2>
+          </header>
+          <ExploradorModelos
+            motor="ollama"
+            :puede-descargar="true"
+            :instalados="modelos.map((m) => m.nombre)"
+            sin-equipo
+          />
+        </section>
+
+        <!-- Probar -->
+        <section v-if="encendido" class="bloque-ui wc-tarjeta-tema wc-tarjeta-tema--fija">
+          <header class="cabeza">
+            <h2>{{ t.prueba.titulo }}</h2>
+          </header>
+          <p v-if="ia.modelos && !ia.modelos.length" class="sin-modelos">
+            {{ t.prueba.sinModelos }}
+          </p>
+          <form v-else class="probar" @submit.prevent="probar">
+            <Desplegable
+              v-model:value="modeloPrueba"
+              :options="opcionesModelo"
+              :placeholder="t.prueba.elegir"
+              :aria-label="t.prueba.modelo"
+              class="probar-modelo"
             />
-          </li>
-        </ul>
-      </section>
-
-      <!-- Probar -->
-      <section v-if="encendido" class="bloque-ui">
-        <header class="cabeza">
-          <h2>{{ t.prueba.titulo }}</h2>
-        </header>
-        <p v-if="ia.modelos && !ia.modelos.length" class="sin-modelos">{{ t.prueba.sinModelos }}</p>
-        <form v-else class="probar" @submit.prevent="probar">
-          <Desplegable
-            v-model:value="modeloPrueba"
-            :options="opcionesModelo"
-            :placeholder="t.prueba.elegir"
-            :aria-label="t.prueba.modelo"
-            class="probar-modelo"
-          />
-          <NInput
-            v-model:value="prompt"
-            :input-props="{ id: 'ia-prompt', 'aria-label': t.prueba.prompt }"
-            :placeholder="t.prueba.placeholder"
-            :disabled="probando"
-            :maxlength="4000"
-            class="probar-prompt"
-          />
-          <NButton type="primary" attr-type="submit" :disabled="!puedeProbar" :loading="probando">
-            <template #icon
-              ><NIcon><Send /></NIcon
-            ></template>
-            {{ t.prueba.enviar }}
-          </NButton>
-        </form>
-        <div v-if="probando || respuesta !== null" class="respuesta" aria-live="polite">
-          <span class="campo-etiqueta">{{ t.prueba.respuesta }}</span>
-          <NSpin v-if="probando" :size="14" :description="t.prueba.pensando" class="pensando" />
-          <pre v-else class="respuesta-texto">{{ respuesta }}</pre>
-        </div>
-      </section>
-
-      <!-- Conexión -->
-      <section v-if="!sinInstalar" class="bloque-ui">
-        <header class="cabeza">
-          <h2>{{ t.conexion.titulo }}</h2>
-        </header>
-        <dl class="datos">
-          <div v-for="f in filasConexion" :key="f.clave" class="dato">
-            <dt>{{ f.etiqueta }}</dt>
-            <dd>
-              <code>{{ f.valor ?? textos.inicioExtra.sinDato }}</code>
-              <NTooltip v-if="f.valor">
-                <template #trigger>
-                  <NButton
-                    size="tiny"
-                    quaternary
-                    circle
-                    :aria-label="t.conexion.copiarDato(f.etiqueta.toLowerCase())"
-                    @click="copiar(f.valor)"
-                  >
-                    <template #icon
-                      ><NIcon><Copy /></NIcon
-                    ></template>
-                  </NButton>
-                </template>
-                {{ t.conexion.copiarDato(f.etiqueta.toLowerCase()) }}
-              </NTooltip>
-            </dd>
+            <NInput
+              v-model:value="prompt"
+              :input-props="{ id: 'ia-prompt', 'aria-label': t.prueba.prompt }"
+              :placeholder="t.prueba.placeholder"
+              :disabled="probando"
+              :maxlength="4000"
+              class="probar-prompt"
+            />
+            <NButton type="primary" attr-type="submit" :disabled="!puedeProbar" :loading="probando">
+              <template #icon
+                ><NIcon><Send /></NIcon
+              ></template>
+              {{ t.prueba.enviar }}
+            </NButton>
+          </form>
+          <div v-if="probando || respuesta !== null" class="respuesta" aria-live="polite">
+            <span class="campo-etiqueta">{{ t.prueba.respuesta }}</span>
+            <NSpin v-if="probando" :size="14" :description="t.prueba.pensando" class="pensando" />
+            <pre v-else class="respuesta-texto">{{ respuesta }}</pre>
           </div>
-        </dl>
-        <div class="env-cabeza">
-          <span>{{ t.conexion.env }}</span>
-          <NButton size="tiny" secondary :disabled="!bloque" @click="bloque && copiar(bloque)">
-            <template #icon
-              ><NIcon><Copy /></NIcon
-            ></template>
-            {{ t.conexion.copiarEnv }}
-          </NButton>
-        </div>
-        <pre class="bloque">{{ bloque ?? textos.inicioExtra.sinDato }}</pre>
-        <small class="tenue">{{ t.conexion.envAyuda }}</small>
-        <p class="etapa-b">
-          <NIcon aria-hidden="true"><InformationCircle /></NIcon>
-          <span>{{ t.etapaB }}</span>
-        </p>
-      </section>
+        </section>
+
+        <!-- Conexión -->
+        <section v-if="!sinInstalar" class="bloque-ui wc-tarjeta-tema wc-tarjeta-tema--fija">
+          <header class="cabeza">
+            <h2>{{ t.conexion.titulo }}</h2>
+          </header>
+          <dl class="datos">
+            <div v-for="f in filasConexion" :key="f.clave" class="dato">
+              <dt>{{ f.etiqueta }}</dt>
+              <dd>
+                <code>{{ f.valor ?? textos.inicioExtra.sinDato }}</code>
+                <NTooltip v-if="f.valor">
+                  <template #trigger>
+                    <NButton
+                      size="tiny"
+                      quaternary
+                      circle
+                      :aria-label="t.conexion.copiarDato(f.etiqueta.toLowerCase())"
+                      @click="copiar(f.valor)"
+                    >
+                      <template #icon
+                        ><NIcon><Copy /></NIcon
+                      ></template>
+                    </NButton>
+                  </template>
+                  {{ t.conexion.copiarDato(f.etiqueta.toLowerCase()) }}
+                </NTooltip>
+              </dd>
+            </div>
+          </dl>
+          <div class="env-cabeza">
+            <span>{{ t.conexion.env }}</span>
+            <NButton size="tiny" ghost :disabled="!bloque" @click="bloque && copiar(bloque)">
+              <template #icon
+                ><NIcon><Copy /></NIcon
+              ></template>
+              {{ t.conexion.copiarEnv }}
+            </NButton>
+          </div>
+          <pre class="bloque">{{ bloque ?? textos.inicioExtra.sinDato }}</pre>
+          <small class="tenue">{{ t.conexion.envAyuda }}</small>
+        </section>
+      </template>
     </template>
   </div>
 </template>
@@ -776,20 +993,69 @@ const filasConexion = computed(() => [
   gap: 12px;
   margin-bottom: 28px;
 }
-.agregar {
+.empuja {
   margin-left: auto;
 }
-.tarjetas {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-  gap: 14px;
+.ayuda-agregar {
+  margin: calc(var(--wc-esp-1) * -1) 0 0;
+  font-size: var(--wc-texto-xs);
+  opacity: 0.75;
 }
-.pestanas {
-  margin-bottom: 14px;
+.cual-uso {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--wc-esp-1) var(--wc-esp-4);
+  margin: var(--wc-esp-3) 0;
+  font-size: var(--wc-texto-sm);
+  color: var(--wc-texto-secundario);
+}
+.preparar-ia {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wc-esp-2) var(--wc-esp-4);
+  margin: var(--wc-esp-3) 0 0;
+}
+.preparar-ia-fila {
+  display: flex;
+}
+.cual-uso strong {
+  color: var(--wc-texto-principal);
+}
+.motores {
+  margin: 0 0 var(--wc-esp-4);
+}
+.motor-opcion {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wc-esp-2);
+}
+.motor-punto {
+  width: 9px;
+  height: 9px;
+  border-radius: var(--wc-radio-completo);
+  background: var(--wc-texto-secundario);
+  opacity: 0.55;
+}
+.motor-encendido {
+  background: #16a34a;
+  opacity: 1;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2);
+}
+.motor-apagado {
+  background: var(--wc-texto-secundario);
+  opacity: 0.8;
+}
+.motor-noInstalado {
+  background: transparent;
+  border: 1.5px solid var(--wc-texto-secundario);
+  opacity: 0.8;
 }
 .titulo-local {
-  margin: 0 0 4px;
-  font-size: 16px;
+  margin: 0 0 var(--wc-esp-1);
+  font-size: var(--wc-texto-lg);
   font-weight: 600;
 }
 :global(.borrar-ia p) {
@@ -806,7 +1072,7 @@ const filasConexion = computed(() => [
 }
 .vacio {
   padding: 48px 0 40px;
-  border: 1px dashed rgba(128, 128, 128, 0.3);
+  border: 1px dashed color-mix(in srgb, var(--wc-borde-control) 70%, transparent);
   border-radius: 12px;
   margin-bottom: 16px;
 }
@@ -830,8 +1096,16 @@ const filasConexion = computed(() => [
   gap: 14px;
   padding: 20px;
   border-radius: 12px;
-  border: 1px dashed rgba(128, 128, 128, 0.35);
+  border: 1px dashed color-mix(in srgb, var(--wc-borde-control) 70%, transparent);
   margin-bottom: 16px;
+}
+.aviso-externo,
+.aviso-compat {
+  margin-bottom: var(--wc-esp-4);
+}
+/* «Es solo una orientación…» salía a ~11 px: nunca por debajo de la letra mínima de la escala. */
+.aviso-compat small {
+  font-size: var(--wc-texto-xs);
 }
 .apagado-icono {
   display: grid;
@@ -868,12 +1142,8 @@ const filasConexion = computed(() => [
 .bloque-ui {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 14px 18px 16px;
-  margin-bottom: 16px;
-  border-radius: 12px;
-  border: 1px solid rgba(128, 128, 128, 0.2);
-  background: rgba(128, 128, 128, 0.03);
+  gap: var(--wc-esp-3);
+  margin-bottom: var(--wc-esp-4);
 }
 .cabeza {
   display: flex;
@@ -883,7 +1153,7 @@ const filasConexion = computed(() => [
 }
 .cabeza h2 {
   margin: 0;
-  font-size: 14.5px;
+  font-size: var(--wc-texto-lg);
   font-weight: 600;
 }
 .espacio {
@@ -903,26 +1173,36 @@ const filasConexion = computed(() => [
   margin: 4px 0;
   opacity: 0.75;
 }
-.modelos,
-.descargas {
-  list-style: none;
+/* La lista no es la rejilla: lo es cada fila. Columnas de ancho fijo para que nombre, veredicto,
+   tamaño, fecha y acciones queden alineados de una fila a la siguiente. */
+.modelos {
   margin: 0;
   padding: 0;
+  list-style: none;
 }
 .modelos li {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 90px 100px auto;
+  grid-template-columns: minmax(0, 1fr) 140px 84px 104px 56px;
   align-items: center;
   gap: 12px;
-  padding: 8px 0;
+  padding: 10px 0;
   border-top: 1px solid rgba(128, 128, 128, 0.14);
 }
 .modelos li:first-child {
   border-top: 0;
 }
+/* D2b: el nombre arriba y, debajo, la ficha corta y los iconos de capacidades. */
 .modelo-nombre {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--wc-esp-1);
+  min-width: 0;
+}
+.modelo-texto {
+  max-width: 100%;
   font-family: var(--fuente-mono);
-  font-size: 13px;
+  font-size: var(--wc-texto-sm);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -934,51 +1214,64 @@ const filasConexion = computed(() => [
 }
 .modelo-acciones {
   display: inline-flex;
+  justify-content: flex-end;
   gap: 2px;
 }
-.descargar {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+.modelos li > :nth-child(2) {
+  align-self: center;
+  justify-self: start;
 }
 .campo-etiqueta {
   font-size: 12.5px;
   font-weight: 500;
 }
-.fila-campo {
-  display: flex;
-  gap: 8px;
+.marca {
+  display: inline-block;
+  padding: 0 8px;
+  border: 1px solid currentColor;
+  border-radius: 10px;
+  font-size: var(--wc-texto-xs);
+  line-height: 18px;
+  white-space: nowrap;
 }
-.fila-campo .n-input {
-  max-width: 420px;
+.marca-chip {
+  margin-left: 6px;
 }
-.error-campo {
+.marca-recomendado {
+  color: var(--texto-ok);
+}
+.marca-lento {
+  color: var(--texto-aviso);
+}
+.marca-no-cabe {
   color: var(--texto-error);
-  font-size: 12px;
 }
-.sugerencias {
+.marca-desconocido {
+  opacity: 0.7;
+}
+.sugeridos-lista {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 2px;
+  gap: 4px 16px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
 }
-.descargas li {
+/* Tarjetas de sugerencia: nombre y peso, para qué sirve, capacidades, tamaño y memoria. */
+.sugerencia {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 10px 0 4px;
-  border-top: 1px solid rgba(128, 128, 128, 0.14);
+  gap: var(--wc-esp-1);
+  padding: var(--wc-esp-2) var(--wc-esp-3);
+  border: 1px solid var(--wc-borde-suave);
+  border-radius: var(--wc-radio-md);
+  background: var(--wc-superficie-tarjeta);
+  font-size: var(--wc-texto-xs);
 }
-.descarga-cabeza {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px 10px;
-  font-size: 12.5px;
+.sugerencia.instalada {
+  border-color: color-mix(in srgb, var(--texto-ok) 45%, transparent);
 }
-.accion-descarga {
-  margin-left: auto;
-}
+.sug-uso,
 .ok {
   color: var(--texto-ok);
 }
@@ -1026,7 +1319,7 @@ const filasConexion = computed(() => [
   margin: 0;
 }
 .dato dt {
-  font-size: 11px;
+  font-size: var(--wc-texto-xs);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   opacity: 0.72;
@@ -1064,21 +1357,9 @@ const filasConexion = computed(() => [
   word-break: break-all;
   user-select: text;
 }
-.etapa-b {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  margin: 4px 0 0;
-  font-size: 12.5px;
-  opacity: 0.75;
-}
-.etapa-b .n-icon {
-  margin-top: 2px;
-  flex: none;
-}
 @media (max-width: 900px) {
   .modelos li {
-    grid-template-columns: minmax(0, 1fr) 80px auto;
+    grid-template-columns: minmax(0, 1fr) 130px 76px 56px;
   }
   .modelo-fecha {
     display: none;
@@ -1086,5 +1367,11 @@ const filasConexion = computed(() => [
   .datos {
     grid-template-columns: 1fr;
   }
+}
+.guia-plegable {
+  margin-bottom: var(--wc-esp-4);
+}
+.borrado-modelo {
+  margin-top: var(--wc-esp-3);
 }
 </style>

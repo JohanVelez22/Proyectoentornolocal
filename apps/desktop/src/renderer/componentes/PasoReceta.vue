@@ -67,7 +67,7 @@ watch(
           <NButton
             v-if="omitible !== false && sePuedeDesactivar(paso)"
             size="tiny"
-            secondary
+            ghost
             :disabled="ocupado"
             @click="emit('omitir', paso.id)"
           >
@@ -151,7 +151,7 @@ watch(
   text-decoration: line-through;
 }
 .estado {
-  font-size: 11.5px;
+  font-size: var(--wc-texto-xs);
   opacity: 0.72;
 }
 .botones {

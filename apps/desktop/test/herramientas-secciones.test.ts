@@ -6,36 +6,76 @@ import { es } from '../src/renderer/i18n/es';
 import { sistemaDe } from '../src/renderer/utilidades/grabadora';
 import {
   HERRAMIENTAS_ANCHAS,
+  anchoCajon,
   PESTANAS_TARJETA,
   SECCIONES_HERRAMIENTAS,
   TARJETAS,
   TARJETAS_POR_SECCION,
+  pajarTarjeta,
   pestanasDe,
   resolverHerramienta,
 } from '../src/renderer/utilidades/herramientasSecciones';
 
 const fuente = (...p: string[]): string => readFileSync(path.join(__dirname, '..', ...p), 'utf8');
+/** Nombres de la tecla Mayús según el idioma (inglés, francés, alemán, italiano, español). */
+const MAYUS = 'Shift|Maj|Umschalt|Maiusc|Mayús';
 const IDS_HERRAMIENTA = Object.keys(es.herramientas.lista);
 
 describe('Herramientas por secciones (D38a)', () => {
   it('hay 5 secciones con las tarjetas pedidas', () => {
     expect(SECCIONES_HERRAMIENTAS).toEqual(['codigo', 'red', 'seguridad', 'archivos', 'sistema']);
     expect(TARJETAS_POR_SECCION).toEqual({
-      codigo: ['editor', 'buscar', 'comparar', 'regex', 'json', 'markdown'],
-      red: ['clienteHttp', 'puertos', 'websocket', 'certificados', 'compartir', 'guias'],
+      codigo: [
+        'editor',
+        'buscar',
+        'comparar',
+        'regex',
+        'json',
+        'markdown',
+        'areaJuego',
+        'analizadorUrl',
+        'nit',
+        'listaComas',
+      ],
+      red: [
+        'clienteHttp',
+        'puertos',
+        'websocket',
+        'certificados',
+        'compartir',
+        'miRed',
+        'terminalRemota',
+        'guias',
+      ],
       seguridad: ['contrasenas', 'cripto', 'entorno'],
       archivos: [
+        'editorPdf',
         'imagenes',
         'comprimir',
+        'descomprimir',
         'conversor',
+        'imagenATexto',
+        'textoAVoz',
+        'vozATexto',
         'infoArchivo',
         'usoDisco',
         'bom',
         'qr',
         'captura',
-        'grabarPantalla',
       ],
-      sistema: ['limpiezaDisco', 'tiempo'],
+      sistema: [
+        'limpiezaDisco',
+        'saludDiscos',
+        'tiempo',
+        'reloj',
+        'agenda',
+        'chmod',
+        'ohMyPosh',
+        'utilidadesTerminal',
+        'wsl',
+        'windowsSandbox',
+        'edicionWindows',
+      ],
     });
   });
 
@@ -103,7 +143,7 @@ describe('Herramientas por secciones (D38a)', () => {
     expect(fuente('src', 'renderer', 'componentes', 'Marco.vue')).toContain(
       "solicitudes.herramienta = 'imagenes'",
     );
-    expect(fuente('src', 'renderer', 'componentes', 'PanelRendimiento.vue')).toContain(
+    expect(fuente('src', 'renderer', 'componentes', 'BloqueProblemas.vue')).toContain(
       "solicitudes.herramienta = 'puertos'",
     );
     for (const id of ['editor', 'imagenes', 'puertos'])
@@ -121,9 +161,10 @@ describe('Herramientas por secciones (D38a)', () => {
   });
 
   it('el buscador encuentra una tarjeta por el nombre de cualquiera de sus pestañas', () => {
-    const vista = fuente('src', 'renderer', 'vistas', 'Herramientas.vue');
-    expect(vista).toContain('pestanasDe(tarjeta).map');
-    expect(vista).toContain('t.lista[p as Clave]');
+    const t = es.herramientas;
+    const pajar = pajarTarjeta('comparar', t, {});
+    expect(pajar).toContain(t.lista.diffCarpetas.nombre);
+    expect(pajar).toContain(t.lista.diff.nombre);
   });
 
   it('los paneles anchos siguen siendo los mismos', () => {
@@ -138,6 +179,20 @@ describe('Herramientas por secciones (D38a)', () => {
     ]) {
       expect(HERRAMIENTAS_ANCHAS, h).toContain(h);
     }
+  });
+
+  it('el ancho del cajón va por contenido con tres tokens comunes (QA 0.2.2, D-02/H-07/H-17)', () => {
+    expect(anchoCajon('nit')).toBe('pequeno');
+    expect(anchoCajon('contrasenas')).toBe('pequeno');
+    expect(anchoCajon('ohMyPosh')).toBe('mediano');
+    expect(anchoCajon('utilidadesTerminal')).toBe('mediano');
+    expect(anchoCajon('regex')).toBe('mediano');
+    expect(anchoCajon('editor')).toBe('grande');
+    expect(anchoCajon(null)).toBe('pequeno');
+    const css = fuente('src', 'renderer', 'estilos.css');
+    for (const a of ['pequeno', 'mediano', 'grande']) expect(css).toContain(`--wc-cajon-${a}:`);
+    const vista = fuente('src', 'renderer', 'vistas', 'Herramientas.vue');
+    expect(vista).toContain(':width="ANCHO_CAJON[ancho]"');
   });
 
   it('los textos de secciones, tarjetas y pestañas existen en los 4 idiomas', () => {
@@ -155,13 +210,15 @@ describe('Herramientas por secciones (D38a)', () => {
   });
 });
 
-describe('Grabar pantalla en Herramientas (D38a)', () => {
-  it('es una tarjeta de Archivos y medios con panel propio', () => {
-    expect(TARJETAS_POR_SECCION.archivos).toContain('grabarPantalla');
-    expect(resolverHerramienta('grabarPantalla')).toEqual({
-      tarjeta: 'grabarPantalla',
-      herramienta: 'grabarPantalla',
-    });
+describe('Grabar pantalla en Herramientas (D38a, G2g)', () => {
+  it('ya no es una tarjeta aparte: la grabación vive en la herramienta de captura', () => {
+    expect(TARJETAS_POR_SECCION.archivos).not.toContain('grabarPantalla');
+    expect(TARJETAS_POR_SECCION.archivos).toContain('captura');
+    const vista = fuente('src', 'renderer', 'componentes', 'herramientas', 'CapturaPantalla.vue');
+    expect(vista).toContain('PanelGrabacion');
+    // La guía del sistema (Recortes) queda dentro de la pestaña, como alternativa.
+    const panel = fuente('src', 'renderer', 'componentes', 'herramientas', 'PanelGrabacion.vue');
+    expect(panel).toContain('GrabarPantalla');
   });
 
   it('reconoce el sistema por navigator.platform', () => {
@@ -171,7 +228,7 @@ describe('Grabar pantalla en Herramientas (D38a)', () => {
     expect(sistemaDe('')).toBe('linux');
   });
 
-  it('hay guía de Windows, macOS y Linux en los 4 idiomas, con los atajos que pide el plan', () => {
+  it('hay guía de Windows, macOS y Linux en los 16 idiomas, con los atajos que pide el plan', () => {
     for (const [id, d] of Object.entries(diccionarios)) {
       const g = d.herramientas.grabar;
       expect(g.abrir, id).toBeTruthy();
@@ -180,13 +237,10 @@ describe('Grabar pantalla en Herramientas (D38a)', () => {
         expect(g.guias[s].pasos.length, `${id}:${s}`).toBeGreaterThan(0);
       }
       const windows = g.guias.windows.pasos.join(' ');
-      expect(windows, id).toContain(
-        'Win + Shift + R'.replace('Shift', id === 'fr' ? 'Maj' : 'Shift'),
-      );
+      // «Win», la tecla R y una tecla de mayúsculas, con el nombre que use cada idioma.
+      expect(windows, id).toMatch(new RegExp(`Win [+] (?:${MAYUS}) [+] R`));
       expect(windows, id).toContain('Win + Alt + R');
-      expect(g.guias.macos.pasos.join(' '), id).toContain(
-        id === 'fr' ? 'Cmd + Maj + 5' : 'Cmd + Shift + 5',
-      );
+      expect(g.guias.macos.pasos.join(' '), id).toMatch(new RegExp(`Cmd [+] (?:${MAYUS}) [+] 5`));
     }
   });
 
@@ -203,13 +257,11 @@ describe('Grabar pantalla en Herramientas (D38a)', () => {
 });
 
 describe('Doctor: enlaza a Puertos en vez de repetir la tabla (D38a)', () => {
-  it('un hallazgo de puertos ofrece «Ver puertos» y abre la herramienta Puertos', () => {
-    const tarjeta = fuente('src', 'renderer', 'componentes', 'TarjetaHallazgo.vue');
-    expect(tarjeta).toContain("hallazgo.revision === 'puertos'");
-    expect(tarjeta).toContain("solicitudes.herramienta = 'puertos'");
-    expect(tarjeta).toContain("router.push({ name: 'herramientas' })");
-    for (const [id, d] of Object.entries(diccionarios)) {
-      expect(d.doctor.verPuertos, id).toBeTruthy();
-    }
+  it('un hallazgo de puertos ofrece el acceso a la herramienta Puertos y Doctor la abre', () => {
+    const accesos = fuente('src', 'renderer', 'utilidades', 'accesosDoctor.ts');
+    expect(accesos).toContain("herr('puertos')");
+    const doctor = fuente('src', 'renderer', 'vistas', 'Doctor.vue');
+    expect(doctor).toContain('solicitudes.herramienta = d.herramienta');
+    expect(doctor).toContain("irDesde(router, { name: 'herramientas' }, retorno)");
   });
 });

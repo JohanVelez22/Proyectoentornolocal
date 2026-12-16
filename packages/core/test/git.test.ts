@@ -1,9 +1,11 @@
 import { spawnSync } from 'node:child_process';
 import { lookup } from 'node:dns/promises';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { devNull } from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { Git, MENSAJE_CAMBIOS_LOCALES, MENSAJE_DIVERGENCIA, validarUrlGit } from '../src/git/git';
+import { nombreEjecutable } from '../src/plataforma/sistema';
 import type { Ejecutor, Lanzador, OpcionesLanzar } from '../src/plataforma/tipos';
 import { carpetaTemporal } from './temporales';
 
@@ -44,7 +46,21 @@ function lanzadorFalso(
   };
 }
 
-const sinRutas = { existe: () => false, entorno: { Path: '' } };
+/** Git y gh «instalados» en una carpeta del PATH (rutas completas: nunca el nombre a secas). */
+const DIR_GIT = 'C:\\Git\\cmd';
+const GIT = path.win32.join(DIR_GIT, nombreEjecutable('git'));
+const GH = path.win32.join(DIR_GIT, nombreEjecutable('gh'));
+const sinRutas = { existe: (r: string) => r === GIT || r === GH, entorno: { Path: DIR_GIT } };
+/** Un equipo sin git ni gh. */
+const sinGit = { existe: () => false, entorno: { Path: '' } };
+/** Opciones con las que git corre siempre. */
+const BASE = ['-c', 'core.fsmonitor=false', '-c', 'protocol.ext.allow=never'];
+/** El subcomando de git, después de sus opciones `-c clave=valor`. */
+const subcomando = (args: string[]): string => {
+  let i = 0;
+  while (args[i] === '-c') i += 2;
+  return args[i] ?? '';
+};
 
 describe('validarUrlGit', () => {
   it('acepta https, git@ y owner/name', () => {
@@ -94,7 +110,7 @@ describe('Git.clonar con un ejecutor falso', () => {
     });
     expect(llamadas).toHaveLength(1);
     const { cmd, args, opts } = llamadas[0]!;
-    expect(cmd).toBe('git');
+    expect(cmd).toBe(GIT);
     expect(args).toEqual([
       'clone',
       '--progress',
@@ -142,8 +158,8 @@ describe('Git.clonar con un ejecutor falso', () => {
     const dir = await carpetaTemporal('pel-git-');
     const llamadas: { cmd: string; args: string[]; opts?: OpcionesLanzar }[] = [];
     const git = new Git({
-      existe: () => false,
-      entorno: { Path: '', GIT_SSH_COMMAND: 'ssh -i C:/llave' },
+      existe: sinRutas.existe,
+      entorno: { Path: DIR_GIT, GIT_SSH_COMMAND: 'ssh -i C:/llave' },
       lanzar: lanzadorFalso([], 0, llamadas),
     });
     await git.clonar('git@github.com:dueno/repo.git', path.join(dir, 'r'));
@@ -181,7 +197,7 @@ describe('Git.clonar con un ejecutor falso', () => {
     const llamadas: { cmd: string; args: string[]; opts?: OpcionesLanzar }[] = [];
     const git = new Git({ ...sinRutas, lanzar: lanzadorFalso([], 0, llamadas) });
     await git.clonar('dueno/repo', destino, { token: TOKEN });
-    expect(llamadas[0]!.cmd).toBe('gh');
+    expect(llamadas[0]!.cmd).toBe(GH);
     expect(llamadas[0]!.args).toEqual(['repo', 'clone', 'dueno/repo', destino, '--', '--progress']);
     expect(llamadas[0]!.args.join(' ')).not.toContain(TOKEN);
     expect(llamadas[0]!.opts!.env!.GH_TOKEN).toBe(TOKEN);
@@ -272,7 +288,7 @@ describe('Git.disponible', () => {
 
   it('sin gh: ghSesion falso y no llama a nada', async () => {
     const llamadas: Llamada[] = [];
-    const git = new Git({ ...sinRutas, exec: ejecutorFalso({}, llamadas) });
+    const git = new Git({ ...sinGit, exec: ejecutorFalso({}, llamadas) });
     expect(await git.disponible()).toEqual({ git: null, gh: null, ghSesion: false });
     expect(llamadas).toHaveLength(0);
   });
@@ -348,7 +364,9 @@ describe('Git.estado', () => {
 
 describe('Git.traerCambios con un ejecutor falso', () => {
   const tocaArbol = (ll: Llamada[]): boolean =>
-    ll.some((l) => ['merge', 'pull', 'reset', 'checkout', 'rebase', 'stash'].includes(l.args[0]!));
+    ll.some((l) =>
+      ['merge', 'pull', 'reset', 'checkout', 'rebase', 'stash'].includes(subcomando(l.args)),
+    );
 
   it('con cambios locales no hace fetch ni toca nada', async () => {
     const llamadas: Llamada[] = [];
@@ -364,7 +382,7 @@ describe('Git.traerCambios con un ejecutor falso', () => {
       ),
     });
     await expect(git.traerCambios('C:\\p')).rejects.toThrow(MENSAJE_CAMBIOS_LOCALES);
-    expect(llamadas.some((l) => l.args[0] === 'fetch')).toBe(false);
+    expect(llamadas.some((l) => subcomando(l.args) === 'fetch')).toBe(false);
     expect(tocaArbol(llamadas)).toBe(false);
   });
 
@@ -378,7 +396,7 @@ describe('Git.traerCambios con un ejecutor falso', () => {
       ),
     });
     await expect(git.traerCambios('C:\\p')).rejects.toThrow(MENSAJE_DIVERGENCIA);
-    expect(llamadas.some((l) => l.args[0] === 'fetch')).toBe(true);
+    expect(llamadas.some((l) => subcomando(l.args) === 'fetch')).toBe(true);
     expect(tocaArbol(llamadas)).toBe(false);
   });
 
@@ -445,12 +463,12 @@ describe('Git.traerCambios con un ejecutor falso', () => {
         requirements: true,
       },
     });
-    const merge = llamadas.find((l) => l.args[0] === 'merge')!;
-    expect(merge.args).toEqual(['merge', '--ff-only', '@{upstream}']);
+    const merge = llamadas.find((l) => subcomando(l.args) === 'merge')!;
+    expect(merge.args).toEqual([...BASE, 'merge', '--ff-only', '@{upstream}']);
     const diff = llamadas.find((l) => l.args.includes('diff'))!;
     expect(diff.args.join(' ')).toContain('aaa111 HEAD');
     // fetch con el token por variable de entorno, nunca en args
-    const fetch = llamadas.find((l) => l.args[0] === 'fetch')!;
+    const fetch = llamadas.find((l) => subcomando(l.args) === 'fetch')!;
     expect(fetch.args.join(' ')).not.toContain(TOKEN);
     expect(fetch.opts!.env!.GIT_TERMINAL_PROMPT).toBe('0');
   });
@@ -655,8 +673,8 @@ describe('Git.versionado', () => {
   it('usa ls-files sin shell, con el archivo tras "--"', async () => {
     const llamadas: { args: string[]; cwd?: string }[] = [];
     const git = new Git({
-      entorno: { Path: '' },
-      existe: (r) => r.endsWith('.git'),
+      entorno: { Path: DIR_GIT },
+      existe: (r) => r.endsWith('.git') || r === GIT,
       exec: async (_c, a, o) => {
         llamadas.push({ args: a, ...(o?.cwd ? { cwd: o.cwd } : {}) });
         return { codigo: 0, stdout: '', stderr: '' };
@@ -664,6 +682,351 @@ describe('Git.versionado', () => {
     });
     const carpeta = path.join('C:', 'repo');
     expect(await git.versionado(carpeta)).toBe(false);
-    expect(llamadas).toEqual([{ args: ['ls-files', '-z', '--', '.env'], cwd: carpeta }]);
+    expect(llamadas).toEqual([{ args: [...BASE, 'ls-files', '-z', '--', '.env'], cwd: carpeta }]);
   });
+});
+
+/* ───────────── Sin git instalado no se lanza nada (M3) ───────────── */
+
+describe('Git sin git instalado', () => {
+  it('ninguna operación lanza un programa por su nombre a secas', async () => {
+    const llamadas: Llamada[] = [];
+    const lanzadas: { cmd: string; args: string[] }[] = [];
+    const git = new Git({
+      ...sinGit,
+      existe: (r) => r.endsWith('.git'),
+      exec: ejecutorFalso({}, llamadas),
+      lanzar: lanzadorFalso([], 0, lanzadas),
+    });
+    const dir = await carpetaTemporal('pel-git-');
+    for (const operacion of [
+      () => git.estado('C:\\p'),
+      () => git.traerCambios('C:\\p'),
+      () => git.cambios('C:\\p'),
+      () => git.grafo('C:\\p'),
+      () => git.clonar('https://github.com/a/b.git', path.join(dir, 'r')),
+    ]) {
+      await expect(operacion()).rejects.toMatchObject({ codigo: 'git.no_encontrado' });
+    }
+    await expect(git.clonar('dueno/repo', path.join(dir, 'g'))).rejects.toMatchObject({
+      codigo: 'git.gh_no_encontrado',
+    });
+    // El gestor de .env pregunta si git sigue el archivo: sin git, «no se sabe».
+    expect(await git.versionado('C:\\p')).toBeNull();
+    expect(llamadas).toEqual([]);
+    expect(lanzadas).toEqual([]);
+  });
+});
+
+/* ───────────── Proyectos que no son de confianza (M2) ───────────── */
+
+describe('Git en un proyecto que no es de confianza', () => {
+  const ESTRICTOS = [
+    ...BASE,
+    '-c',
+    `core.hooksPath=${devNull}`,
+    '-c',
+    'safe.bareRepository=explicit',
+    // Sin entrar en submódulos (su configuración no se revisa) ni mantenimiento automático.
+    '-c',
+    'submodule.recurse=false',
+    '-c',
+    'fetch.recurseSubmodules=false',
+    '-c',
+    'push.recurseSubmodules=no',
+    '-c',
+    'diff.ignoreSubmodules=all',
+    '-c',
+    'status.submoduleSummary=false',
+    '-c',
+    'gc.auto=0',
+    '-c',
+    'maintenance.auto=false',
+  ];
+  const config = (pares: Record<string, string>): string =>
+    Object.entries(pares)
+      .map(([k, v]) => `${k}\n${v}\0`)
+      .join('');
+  const NORMAL = {
+    'core.repositoryformatversion': '0',
+    'core.filemode': 'false',
+    'core.bare': 'false',
+    'core.logallrefupdates': 'true',
+    'core.symlinks': 'false',
+    'core.ignorecase': 'true',
+    'remote.origin.url': 'https://github.com/dueno/repo.git',
+    'remote.origin.fetch': '+refs/heads/*:refs/remotes/origin/*',
+    'branch.main.remote': 'origin',
+    'branch.main.merge': 'refs/heads/main',
+    'user.name': 'Ana',
+    'user.email': 'ana@ejemplo.test',
+    // husky: se admite porque sin confianza los hooks van siempre apagados.
+    'core.hookspath': '.husky/_',
+    'lfs.repositoryformatversion': '0',
+    'lfs.url': 'https://github.com/dueno/repo.git/info/lfs',
+    'lfs.https://github.com/dueno/repo.git/info/lfs.access': 'basic',
+    'remote.otro.url': 'git@github.com:dueno/repo.git',
+    'gc.auto': '0',
+    'pull.rebase': 'true',
+    'color.ui': 'auto',
+    'gui.wmstate': 'normal',
+  };
+
+  function armar(
+    confiado: boolean,
+    local: Record<string, string>,
+  ): { git: Git; llamadas: Llamada[] } {
+    const llamadas: Llamada[] = [];
+    const git = new Git({
+      ...sinRutas,
+      confianza: () => confiado,
+      exec: ejecutorFalso(
+        {
+          'config --local': { stdout: config(local) },
+          'rev-parse --git-common-dir': { stdout: '.git\n' },
+          'status --porcelain=v2': { stdout: statusV2({}) },
+        },
+        llamadas,
+      ),
+    });
+    return { git, llamadas };
+  }
+
+  it('con una configuración normal corre sin hooks y sin tratar carpetas sueltas como repositorio', async () => {
+    const { git, llamadas } = armar(false, NORMAL);
+    await git.estado('C:\\p');
+    // Primero se lee la configuración (sin seguir inclusiones); luego, cada orden va con los límites.
+    expect(llamadas[0]!.args).toEqual([
+      ...ESTRICTOS,
+      'config',
+      '--local',
+      '--no-includes',
+      '--list',
+      '-z',
+    ]);
+    for (const l of llamadas) expect(l.args.slice(0, ESTRICTOS.length)).toEqual(ESTRICTOS);
+    expect(llamadas.map((l) => subcomando(l.args))).toEqual([
+      'config',
+      'rev-parse',
+      'status',
+      'remote',
+    ]);
+  });
+
+  it.each([
+    ['core.fsmonitor ajeno se admite porque siempre se pisa', { 'core.fsmonitor': 'x.exe' }, null],
+    ['un filtro', { 'filter.x.clean': 'x.exe' }, 'filter.x.clean'],
+    ['un proceso de filtro', { 'filter.lfs.process': 'x.exe' }, 'filter.lfs.process'],
+    ['un controlador de diff', { 'diff.x.textconv': 'x.exe' }, 'diff.x.textconv'],
+    ['un diff externo', { 'diff.external': 'x.exe' }, 'diff.external'],
+    ['un controlador de merge', { 'merge.x.driver': 'x.exe' }, 'merge.x.driver'],
+    ['la orden de ssh', { 'core.sshCommand': 'x.exe' }, 'core.sshCommand'],
+    ['el editor', { 'core.editor': 'x.exe' }, 'core.editor'],
+    ['el paginador', { 'core.pager': 'x.exe' }, 'core.pager'],
+    ['un ayudante de credenciales', { 'credential.helper': '!x.exe' }, 'credential.helper'],
+    ['una inclusión', { 'include.path': '../otro' }, 'include.path'],
+    [
+      'una inclusión condicional',
+      { 'includeIf.gitdir:C:/.path': 'x' },
+      'includeIf.gitdir:C:/.path',
+    ],
+    ['un alias', { 'alias.st': '!x.exe' }, 'alias.st'],
+    ['una reescritura de URL', { 'url.x.insteadOf': 'https://github.com/' }, 'url.x.insteadOf'],
+    ['un remoto con otro transporte', { 'remote.origin.url': 'ext::x.exe' }, 'remote.origin.url'],
+    [
+      'un remoto que parece una opción',
+      { 'remote.origin.url': '--upload-pack=x' },
+      'remote.origin.url',
+    ],
+    [
+      'el programa del servidor remoto',
+      { 'remote.origin.uploadpack': 'x.exe' },
+      'remote.origin.uploadpack',
+    ],
+    [
+      'la configuración por árbol de trabajo',
+      { 'extensions.worktreeConfig': 'true' },
+      'extensions.worktreeConfig',
+    ],
+    ['otro árbol de trabajo', { 'core.worktree': 'C:/otro' }, 'core.worktree'],
+    ['la firma de commits', { 'gpg.program': 'x.exe' }, 'gpg.program'],
+    ['la actualización de un submódulo', { 'submodule.x.update': '!x.exe' }, 'submodule.x.update'],
+    // Claves exactas, no secciones enteras: lo que nombra un programa dentro de una sección
+    // conocida tampoco pasa.
+    ['una extensión de git-lfs', { 'lfs.extension.x.clean': 'x.exe' }, 'lfs.extension.x.clean'],
+    [
+      'un agente de transferencia de git-lfs',
+      { 'lfs.customtransfer.x.path': 'x.exe' },
+      'lfs.customtransfer.x.path',
+    ],
+    [
+      'el agente de transferencia elegido',
+      { 'lfs.standalonetransferagent': 'x' },
+      'lfs.standalonetransferagent',
+    ],
+    ['otro almacén de git-lfs', { 'lfs.storage': 'C:/otro' }, 'lfs.storage'],
+    ['un programa del mantenimiento', { 'gc.recentObjectsHook': 'x.exe' }, 'gc.recentObjectsHook'],
+    ['una estrategia de merge', { 'pull.twohead': 'x' }, 'pull.twohead'],
+    ['un controlador de merge por defecto', { 'merge.default': 'x' }, 'merge.default'],
+    ['una herramienta de merge', { 'merge.tool': 'x' }, 'merge.tool'],
+    ['un archivo de orden de diff', { 'diff.orderFile': 'C:/x' }, 'diff.orderFile'],
+    ['el navegador de la ayuda', { 'help.browser': 'x' }, 'help.browser'],
+    ['una plantilla de repositorio', { 'init.templateDir': 'C:/x' }, 'init.templateDir'],
+    [
+      'recorrer submódulos al traer',
+      { 'fetch.recurseSubmodules': 'true' },
+      'fetch.recurseSubmodules',
+    ],
+    ['recorrer submódulos', { 'submodule.recurse': 'true' }, 'submodule.recurse'],
+    ['un paquete de otro origen', { 'fetch.bundleURI': 'https://x.test/b' }, 'fetch.bundleURI'],
+    [
+      'un remoto en otro equipo de la red',
+      { 'remote.origin.url': '//equipo/r' },
+      'remote.origin.url',
+    ],
+    ['un remoto que es un archivo', { 'remote.origin.url': 'file:///C:/x' }, 'remote.origin.url'],
+    [
+      'un remoto que es una carpeta',
+      { 'remote.origin.url': 'C:\\otro\\repo' },
+      'remote.origin.url',
+    ],
+    ['git-lfs hacia un archivo', { 'lfs.url': 'file:///C:/x' }, 'lfs.url'],
+    [
+      'otro modo de identificarse ante git-lfs',
+      { 'lfs.https://x.test/r.git/info/lfs.access': 'negotiate' },
+      'lfs.https://x.test/r.git/info/lfs.access',
+    ],
+    [
+      'una rama que sigue a un remoto sin dirección (sería una carpeta del proyecto)',
+      { 'branch.main.remote': 'carpeta' },
+      'branch.main.remote',
+    ],
+    [
+      'un remoto sin dirección',
+      { 'remote.carpeta.fetch': '+refs/heads/*:refs/remotes/carpeta/*' },
+      'remote.carpeta.fetch',
+    ],
+    ['una rama que sigue a otra local se admite', { 'branch.x.remote': '.' }, null],
+    [
+      'una rama que sigue a una dirección de red se admite',
+      { 'branch.x.remote': 'https://github.com/otro/repo.git' },
+      null,
+    ],
+    [
+      'una rama que sigue a otro equipo de la red',
+      { 'branch.main.remote': '//equipo/r' },
+      'branch.main.remote',
+    ],
+    [
+      'una rama que publica en una carpeta',
+      { 'branch.x.pushRemote': '../r' },
+      'branch.x.pushRemote',
+    ],
+    [
+      'un submódulo en otro equipo de la red',
+      { 'submodule.x.url': '//equipo/r' },
+      'submodule.x.url',
+    ],
+  ])('%s', async (_nombre, extra, clave) => {
+    const { git, llamadas } = armar(false, { ...NORMAL, ...extra });
+    if (clave === null) {
+      await expect(git.estado('C:\\p')).resolves.toBeDefined();
+      return;
+    }
+    for (const operacion of [
+      () => git.estado('C:\\p'),
+      () => git.cambios('C:\\p'),
+      () => git.traerCambios('C:\\p', { token: TOKEN }),
+    ]) {
+      await expect(operacion()).rejects.toMatchObject({
+        codigo: 'git.config_no_confiable',
+        datos: { clave },
+      });
+    }
+    // Solo se leyó la configuración: ninguna otra orden de git, y el token no salió.
+    expect(llamadas.map((l) => subcomando(l.args))).toEqual(['config', 'config', 'config']);
+    expect(JSON.stringify(llamadas)).not.toContain(BASIC);
+    // «¿Git sigue el .env?»: no se sabe, y tampoco se ejecuta nada.
+    expect(
+      await new Git({
+        ...sinRutas,
+        confianza: () => false,
+        existe: (r) => r === GIT || r.endsWith('.git'),
+        exec: ejecutorFalso(
+          { 'config --local': { stdout: config({ ...NORMAL, ...extra }) } },
+          llamadas,
+        ),
+      }).versionado('C:\\p'),
+    ).toBeNull();
+  });
+
+  it.each([
+    ['la revisión se corta (plazo o salida demasiado grande)', 1, 0],
+    ['la revisión se corta y la comprobación también', 1, 1],
+    ['git se niega a leerla pero sí trabaja en la carpeta', 128, 0],
+    ['git se niega a leerla y la comprobación se corta', 128, 1],
+  ])('%s: no se ejecuta nada ni se da por revisado', async (_n, deConfig, deCarpeta) => {
+    const llamadas: Llamada[] = [];
+    const git = new Git({
+      ...sinRutas,
+      confianza: () => false,
+      exec: ejecutorFalso(
+        {
+          'config --local': { codigo: deConfig },
+          'rev-parse --git-common-dir': { codigo: deCarpeta, stdout: '.git\n' },
+        },
+        llamadas,
+      ),
+    });
+    for (let i = 0; i < 2; i++) {
+      await expect(git.estado('C:\\p')).rejects.toMatchObject({
+        codigo: 'git.config_no_confiable',
+      });
+    }
+    expect(llamadas.map((l) => subcomando(l.args))).toEqual([
+      'config',
+      'rev-parse',
+      'config',
+      'rev-parse',
+    ]);
+  });
+
+  it('en un proyecto de confianza git obedece su configuración: ni se lee ni se apagan los hooks', async () => {
+    const { git, llamadas } = armar(true, {
+      ...NORMAL,
+      'filter.lfs.process': 'git-lfs filter-process',
+    });
+    await git.estado('C:\\p');
+    expect(llamadas.map((l) => subcomando(l.args))).toEqual(['status', 'remote']);
+    for (const l of llamadas) {
+      expect(l.args.slice(0, BASE.length)).toEqual(BASE);
+      expect(l.args.join(' ')).not.toContain('hooksPath');
+    }
+  });
+
+  it.skipIf(!hayGit)(
+    'con git real: el hook de un repositorio sin confianza no corre al hacer commit; con confianza, sí',
+    async () => {
+      const real = (cwd: string, ...args: string[]): void => {
+        const r = spawnSync('git', args, { cwd, windowsHide: true, stdio: 'ignore' });
+        if (r.status !== 0) throw new Error(`git ${args.join(' ')} falló`);
+      };
+      for (const confiado of [false, true]) {
+        const dir = await carpetaTemporal('pel-git-hook-');
+        real(dir, 'init', '-q');
+        real(dir, 'config', 'user.email', 'a@ejemplo.test');
+        real(dir, 'config', 'user.name', 'Ana');
+        writeFileSync(
+          path.join(dir, '.git', 'hooks', 'pre-commit'),
+          '#!/bin/sh\necho corrio > hook.out\n',
+          { mode: 0o755 },
+        );
+        writeFileSync(path.join(dir, 'a.txt'), 'a\n');
+        real(dir, 'add', 'a.txt');
+        await new Git({ confianza: () => confiado }).commitPreparado(dir, 'primero');
+        expect(existsSync(path.join(dir, 'hook.out')), `confiado=${confiado}`).toBe(confiado);
+      }
+    },
+    60_000,
+  );
 });

@@ -1,15 +1,25 @@
 <script setup lang="ts">
-import { LockClosed, ShieldCheckmark, Star, StarOutline, Warning } from '@vicons/ionicons5';
-import { NButton, NIcon, NInputNumber, NSwitch, NTooltip } from 'naive-ui';
+import {
+  CloudDownloadOutline,
+  LockClosed,
+  ShieldCheckmark,
+  Star,
+  StarOutline,
+  Warning,
+} from '@vicons/ionicons5';
+import { NButton, NIcon, NInputNumber, NProgress, NSwitch, NTooltip } from 'naive-ui';
 import { computed, ref, watch } from 'vue';
 import type { TablaVersiones } from '../../shared/api';
 import { textos } from '../i18n';
+import { useServicios } from '../stores/servicios';
 import type { FilaVersion } from '../stores/versiones';
 
 /**
- * Una versión en la pestaña "Versiones", como tarjeta compacta: versión y firma en una línea con
- * Instalar (pequeño, a la derecha) y, si está instalada, una segunda línea con sus marcas y
- * acciones (encender, puerto, predeterminada, desinstalar).
+ * Una versión en la pestaña "Versiones". Disponible: tarjeta compacta (versión, firma e Instalar en
+ * una línea). Instalada: fila destacada con su estado (instalada, encendida, predeterminada…) y,
+ * a la derecha y siempre en el mismo orden, sus acciones: puerto, Actualizar, interruptor,
+ * estrella y Desinstalar. Todos los botones son pequeños y secundarios; Actualizar usa el color de
+ * acento (no el amarillo de aviso).
  */
 const props = defineProps<{
   fila: FilaVersion;
@@ -22,6 +32,10 @@ const props = defineProps<{
   instanciaDeRama: string | null;
   resaltada: boolean;
   ocupada: boolean;
+  /** Se puede instalar esta versión (Composer solo instala la última). */
+  instalable: boolean;
+  /** PHP con TS y NTS en la misma serie: cuál es esta (null si no hace falta decirlo). */
+  compilacion?: 'ts' | 'nts' | null;
 }>();
 const emit = defineEmits<{
   instalar: [];
@@ -46,6 +60,20 @@ const puertoCambiado = computed(
   () => puerto.value !== null && puerto.value !== props.fila.puerto && puerto.value >= 1024,
 );
 
+/**
+ * Avance de la instalación de esta versión (ronda usuario): la misma barra con porcentaje que en
+ * Servicios, con la fase (descargando, verificando, extrayendo…). Llega por `instalacion:progreso`
+ * al almacén de servicios; al terminar bien se oculta, y si falla queda el motivo.
+ */
+const servicios = useServicios();
+const avance = computed(() => {
+  const p = servicios.progreso[`${props.servicio}@${props.fila.version}`];
+  return p && p.fase !== 'listo' ? p : null;
+});
+const porcentaje = computed(() =>
+  Math.max(0, Math.min(100, Math.round(avance.value?.porcentaje ?? 0))),
+);
+
 const huellaTexto = computed(() =>
   f.value.huella === 'ninguna'
     ? t.marcas.sinHuella
@@ -62,9 +90,19 @@ const huellaTexto = computed(() =>
     role="listitem"
     :data-foco="`version:${servicio}:${f.version}`"
   >
-    <!-- Una sola línea: versión, firma y, a la derecha, Instalar (o la marca de instalada). -->
+    <!-- Una sola línea: versión, firma, estado y, a la derecha, Instalar o las acciones de lo instalado. -->
     <div class="linea">
-      <span class="numero" :title="f.version">{{ f.version }}</span>
+      <span class="numero" :title="f.version">{{
+        compilacion ? f.version.replace(/-ts$/, '') : f.version
+      }}</span>
+      <NTooltip v-if="compilacion">
+        <template #trigger>
+          <span class="marca compilacion" tabindex="0" :data-compilacion="compilacion">{{
+            textos.versionesAntiguas.compilacion[compilacion]
+          }}</span>
+        </template>
+        {{ textos.versionesAntiguas.compilacion.ayuda[compilacion] }}
+      </NTooltip>
       <NTooltip v-if="f.huella === 'firmada'">
         <template #trigger>
           <span class="firma ok" role="img" :aria-label="t.marcas.firmada" tabindex="0">
@@ -81,120 +119,148 @@ const huellaTexto = computed(() =>
         </template>
         {{ t.ayudaSinHuella }}
       </NTooltip>
+      <template v-if="f.instalada">
+        <span class="marca ok">{{ t.marcas.instalada }}</span>
+        <span v-if="f.encendida" class="marca info">{{ t.marcas.encendida }}</span>
+        <span v-if="f.predeterminada" class="marca info">{{ t.predeterminada }}</span>
+        <span v-if="f.actualizacion" class="marca aviso">
+          {{ t.marcas.actualizacion(f.actualizacion) }}
+        </span>
+        <span v-if="f.bloqueada" class="marca peligro">
+          <NIcon :size="12"><LockClosed /></NIcon>
+          {{ t.marcas.bloqueada }}
+        </span>
+      </template>
       <span class="espacio" />
-      <span v-if="f.instalada" class="marca ok">{{ t.marcas.instalada }}</span>
+
+      <!-- Acciones de lo instalado: siempre en el mismo orden y pegadas a la derecha. -->
+      <div v-if="f.instalada" class="acciones">
+        <template v-if="f.instancia && interruptor === 'instancias'">
+          <span class="etiqueta-puerto">{{ t.puerto }}</span>
+          <NInputNumber
+            v-model:value="puerto"
+            size="small"
+            class="puerto"
+            :min="1024"
+            :max="65535"
+            :show-button="false"
+            :disabled="ocupada"
+            :aria-label="t.puertoDe(f.instancia)"
+          />
+          <NButton
+            v-if="puertoCambiado"
+            size="small"
+            ghost
+            :disabled="ocupada"
+            @click="emit('puerto', puerto!)"
+          >
+            {{ t.cambiarPuerto }}
+          </NButton>
+        </template>
+
+        <NButton
+          v-if="f.bloqueada"
+          size="small"
+          ghost
+          type="error"
+          :disabled="ocupada"
+          @click="emit('resolver')"
+        >
+          {{ t.resolver }}
+        </NButton>
+        <NButton
+          v-if="f.actualizacion"
+          size="small"
+          ghost
+          type="primary"
+          :disabled="ocupada || f.bloqueada"
+          @click="emit('actualizar')"
+        >
+          {{ t.actualizar }}
+        </NButton>
+        <NTooltip v-if="!f.instancia && instanciaDeRama">
+          <template #trigger>
+            <NButton size="small" ghost :disabled="ocupada" @click="emit('usar')">{{
+              t.usarEsta
+            }}</NButton>
+          </template>
+          {{ t.usarEstaAyuda(instanciaDeRama) }}
+        </NTooltip>
+
+        <NSwitch
+          v-if="conInterruptor"
+          size="small"
+          :value="f.encendida"
+          :disabled="ocupada || f.bloqueada"
+          :aria-label="f.encendida ? t.apagar : t.encender"
+          @update:value="(v: boolean) => emit('encender', v)"
+        />
+
+        <NTooltip v-if="interruptor !== 'instancias' || f.instancia">
+          <template #trigger>
+            <NButton
+              size="small"
+              quaternary
+              circle
+              :type="f.predeterminada ? 'warning' : 'default'"
+              :disabled="ocupada || f.predeterminada"
+              :aria-label="f.predeterminada ? t.predeterminada : t.hacerPredeterminada"
+              :aria-pressed="f.predeterminada"
+              @click="emit('predeterminar')"
+            >
+              <template #icon>
+                <NIcon><Star v-if="f.predeterminada" /><StarOutline v-else /></NIcon>
+              </template>
+            </NButton>
+          </template>
+          {{ f.predeterminada ? t.predeterminada : t.hacerPredeterminada }}
+        </NTooltip>
+
+        <NButton
+          type="error"
+          size="small"
+          ghost
+          class="desinstalar"
+          :disabled="ocupada || f.encendida"
+          :aria-label="`${t.desinstalar} ${f.version}`"
+          @click="emit('desinstalar')"
+        >
+          {{ t.desinstalar }}
+        </NButton>
+      </div>
       <NButton
         v-else
-        size="tiny"
-        type="primary"
-        :disabled="ocupada"
+        type="success"
+        size="small"
+        ghost
+        :disabled="ocupada || !instalable"
+        :title="instalable ? undefined : t.soloUltima"
         :aria-label="`${t.instalar} ${f.version}`"
         @click="emit('instalar')"
       >
+        <template #icon
+          ><NIcon><CloudDownloadOutline /></NIcon
+        ></template>
         {{ t.instalar }}
       </NButton>
     </div>
-
-    <!-- Lo que se puede hacer con una versión instalada (no ocupa sitio en las demás). -->
-    <div v-if="f.instalada" class="extras">
-      <span v-if="f.encendida" class="marca info">{{ t.marcas.encendida }}</span>
-      <span v-if="f.actualizacion" class="marca aviso">
-        {{ t.marcas.actualizacion(f.actualizacion) }}
-      </span>
-      <span v-if="f.bloqueada" class="marca peligro">
-        <NIcon :size="12"><LockClosed /></NIcon>
-        {{ t.marcas.bloqueada }}
-      </span>
-
-      <template v-if="f.instancia && interruptor === 'instancias'">
-        <span class="etiqueta-puerto">{{ t.puerto }}</span>
-        <NInputNumber
-          v-model:value="puerto"
-          size="tiny"
-          class="puerto"
-          :min="1024"
-          :max="65535"
-          :show-button="false"
-          :disabled="ocupada"
-          :aria-label="t.puertoDe(f.instancia)"
-        />
-        <NButton
-          v-if="puertoCambiado"
-          size="tiny"
-          secondary
-          :disabled="ocupada"
-          @click="emit('puerto', puerto!)"
-        >
-          {{ t.cambiarPuerto }}
-        </NButton>
-      </template>
-
-      <NButton
-        v-if="f.bloqueada"
-        size="tiny"
-        type="error"
-        :disabled="ocupada"
-        @click="emit('resolver')"
-      >
-        {{ t.resolver }}
-      </NButton>
-      <NButton
-        v-if="f.actualizacion"
-        size="tiny"
-        type="warning"
-        :disabled="ocupada || f.bloqueada"
-        @click="emit('actualizar')"
-      >
-        {{ t.actualizar }}
-      </NButton>
-      <NTooltip v-if="!f.instancia && instanciaDeRama">
-        <template #trigger>
-          <NButton size="tiny" secondary :disabled="ocupada" @click="emit('usar')">{{
-            t.usarEsta
-          }}</NButton>
-        </template>
-        {{ t.usarEstaAyuda(instanciaDeRama) }}
-      </NTooltip>
-
-      <NSwitch
-        v-if="conInterruptor"
-        size="small"
-        :value="f.encendida"
-        :disabled="ocupada || f.bloqueada"
-        :aria-label="f.encendida ? t.apagar : t.encender"
-        @update:value="(v: boolean) => emit('encender', v)"
+    <div v-if="avance" class="avance" data-testid="avance-instalacion">
+      <div class="avance-texto">
+        <span>{{ textos.instalar.fases[avance.fase] }}</span>
+        <span v-if="avance.fase !== 'error'" class="porcentaje">{{ porcentaje }}%</span>
+      </div>
+      <NProgress
+        type="line"
+        :percentage="porcentaje"
+        :status="avance.fase === 'error' ? 'error' : 'default'"
+        :show-indicator="false"
+        :height="6"
+        :processing="avance.fase !== 'error'"
+        :aria-label="`${t.instalar} ${f.version}`"
       />
-
-      <NTooltip v-if="interruptor !== 'instancias' || f.instancia">
-        <template #trigger>
-          <NButton
-            size="tiny"
-            quaternary
-            circle
-            :type="f.predeterminada ? 'warning' : 'default'"
-            :disabled="ocupada || f.predeterminada"
-            :aria-label="f.predeterminada ? t.predeterminada : t.hacerPredeterminada"
-            :aria-pressed="f.predeterminada"
-            @click="emit('predeterminar')"
-          >
-            <template #icon>
-              <NIcon><Star v-if="f.predeterminada" /><StarOutline v-else /></NIcon>
-            </template>
-          </NButton>
-        </template>
-        {{ f.predeterminada ? t.predeterminada : t.hacerPredeterminada }}
-      </NTooltip>
-
-      <NButton
-        size="tiny"
-        quaternary
-        class="desinstalar"
-        :disabled="ocupada || f.encendida"
-        :aria-label="`${t.desinstalar} ${f.version}`"
-        @click="emit('desinstalar')"
-      >
-        {{ t.desinstalar }}
-      </NButton>
+      <p v-if="avance.fase === 'error' && avance.mensaje" class="error" role="alert">
+        {{ avance.mensaje }}
+      </p>
     </div>
   </article>
 </template>
@@ -203,11 +269,11 @@ const huellaTexto = computed(() =>
 .tarjeta {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--wc-esp-2);
   min-width: 0;
-  padding: 7px 9px;
+  padding: var(--wc-esp-2) var(--wc-esp-2);
   border: 1px solid rgba(128, 128, 128, 0.2);
-  border-radius: 9px;
+  border-radius: var(--wc-radio-md);
 }
 .tarjeta.resaltada {
   background: rgba(var(--acento-rgb), 0.12);
@@ -215,7 +281,7 @@ const huellaTexto = computed(() =>
 .linea {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--wc-esp-2);
   min-width: 0;
 }
 .numero {
@@ -224,7 +290,7 @@ const huellaTexto = computed(() =>
   text-overflow: ellipsis;
   white-space: nowrap;
   font-family: var(--fuente-mono);
-  font-size: 14px;
+  font-size: var(--wc-texto-md);
   font-weight: 600;
 }
 .tarjeta:not(.instalada) .numero {
@@ -243,22 +309,31 @@ const huellaTexto = computed(() =>
   outline: 2px solid var(--acento);
   outline-offset: 1px;
 }
-.extras {
+/* Lo instalado va destacado: fondo y borde de acento; lo disponible, discreto. */
+.tarjeta.instalada {
+  background: rgba(var(--acento-rgb), 0.07);
+  border-color: rgba(var(--acento-rgb), 0.45);
+}
+.linea {
+  flex-wrap: wrap;
+}
+.acciones {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 4px 6px;
+  justify-content: flex-end;
+  gap: var(--wc-esp-2);
   min-width: 0;
 }
 /* Marcas: texto con los colores de contraste AA de cada tema y un borde del mismo color. */
 .marca {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  padding: 0 6px;
+  gap: var(--wc-esp-1);
+  padding: 0 var(--wc-esp-2);
   border: 1px solid currentColor;
-  border-radius: 999px;
-  font-size: 11.5px;
+  border-radius: var(--wc-radio-completo);
+  font-size: var(--wc-texto-xs);
   line-height: 18px;
   white-space: nowrap;
 }
@@ -275,13 +350,25 @@ const huellaTexto = computed(() =>
   color: var(--texto-peligro);
 }
 .etiqueta-puerto {
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
   opacity: 0.75;
 }
 .puerto {
   width: 70px;
 }
-.desinstalar {
-  margin-left: auto;
+.avance-texto {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: var(--wc-esp-1);
+  font-size: var(--wc-texto-xs);
+  opacity: 0.8;
+}
+.porcentaje {
+  font-variant-numeric: tabular-nums;
+}
+.error {
+  margin: var(--wc-esp-1) 0 0;
+  font-size: var(--wc-texto-xs);
+  color: var(--texto-error);
 }
 </style>

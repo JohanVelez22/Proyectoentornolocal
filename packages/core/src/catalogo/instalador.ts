@@ -4,6 +4,7 @@ import {
   copyFile,
   mkdir,
   open,
+  lstat,
   readdir,
   readFile,
   rename,
@@ -19,11 +20,13 @@ import type { Eventos, EventosNucleo } from '../eventos';
 import type { Rutas } from '../rutas';
 import type { ProgresoInstalacion } from '../tipos';
 import { ErrorWolf } from '../errores';
-import { ejecutorPorDefecto, rutaTarSistema } from '../plataforma/win';
+import { ejecutorPorDefecto, rutaMsiexecSistema, rutaTarSistema } from '../plataforma/win';
 import { renombrarConReintentos } from '../https/confianza';
 import { catalogo, ejecutableDe, huellaDeEntrada, type VersionDisponible } from './catalogo';
 import { CerrojosServicio } from './cerrojo';
-import { claveValida, rutaRelativaSegura, urlOficial } from './comun';
+import { claveValida, RAMA_VALIDA, rutaRelativaSegura, urlOficial } from './comun';
+import { espejoSeguro, type ResolverHost } from './espejo';
+import { extraerMsi, localizarRaiz, type EjecutarMsiexec } from './extraerMsi';
 import {
   fuenteFirmaDe,
   huellaDe,
@@ -78,6 +81,14 @@ export interface OpcionesInstalador {
   vigencia?: VigenciaAnillo;
   /** Clave minisign de un servicio (solo pruebas). Por defecto, la fijada (Zig). */
   claveMinisign?: (servicio: string) => string | null;
+  /** Solo pruebas: criterio de «ruta absoluta» de la extracción del .msi. */
+  esAbsolutaMsi?: (r: string) => boolean;
+  /** Resolución de nombres de los saltos a espejos (solo pruebas). */
+  resolverHost?: ResolverHost;
+  /** `msiexec.exe` con el que se extraen los `.msi` (solo pruebas). Por defecto, el de System32. */
+  rutaMsiexec?: string;
+  /** Quién ejecuta `msiexec` (solo pruebas: un doble que no toca el sistema). */
+  ejecutarMsiexec?: EjecutarMsiexec;
   /** tar.exe con el que se extraen los `.7z` (solo pruebas). Por defecto, el de System32. */
   rutaTar?: string;
   /** Cerrojo por servicio compartido con los servicios de datos y la limpieza de versiones. */
@@ -129,11 +140,112 @@ export interface OpcionesInstalar {
    * (importar un perfil): no toma otra. Solo afecta a esta llamada.
    */
   sinInstantaneaEntorno?: true;
-  /** Cancela la instalación (hoy solo la de Rust la usa para cortar rustup). */
+  /** Cancela la instalación (Rust corta rustup; un `.msi`, la extracción con msiexec). */
   senal?: AbortSignal;
+  /**
+   * Solo PHP: instala el parche en esta carpeta (dentro de `bin/php-parches/<rama>`) en vez de en
+   * `bin/php/<rama>`. No mira ni reemplaza la rama instalada y no toma instantánea del entorno:
+   * los sitios siguen con la versión actual hasta que se cambie a este parche (ver
+   * `ActualizadorPhp`).
+   */
+  carpetaApartada?: string;
 }
 
 const MARCA = '.pel-version';
+/**
+ * SHA-256 del ejecutable ya extraído (junto a `.pel-version`): quien lo lanza lo comprueba antes
+ * (`integridadEjecutable`) y no usa un binario cambiado después de instalarlo. Solo en los
+ * programas que la aplicación lanza ella misma como túnel.
+ */
+const MARCA_EXE = '.pel-exe-sha256';
+const CON_HUELLA_DE_EXE: ReadonlySet<string> = new Set([
+  'ngrok',
+  'cloudflared',
+  'realesrgan',
+  'ohmyposh',
+  // Temas de Oh My Posh (G2t): el perfil los carga, así que se comprueban antes de escribirlo.
+  'ohmyposhtemas',
+  // LibreOffice (G1d): se comprueba `program/soffice.exe` antes de lanzarlo.
+  'libreoffice',
+  // Imagen a texto, texto a voz y voz a texto (G2d): el archivo que se carga o se lanza.
+  'ocrdatos',
+  'whispercpp',
+  'whispermodelos',
+  'sherpatts',
+  'vocessherpa',
+]);
+/**
+ * Paquetes con más archivos que el ejecutable (DLL, modelos) que también se lanzan o se cargan:
+ * se guarda el SHA-256 de TODA la carpeta y se verifica antes de usarlos. Un archivo extra (una
+ * DLL plantada junto al ejecutable) o uno cambiado o ausente cuenta como alterado.
+ */
+const CON_MANIFIESTO: ReadonlySet<string> = new Set([
+  'realesrgan',
+  'ohmyposhtemas',
+  // Programas de voz (G2d): traen DLL que se cargan junto al ejecutable.
+  'whispercpp',
+  'sherpatts',
+  // Cada voz trae su `espeak-ng-data` y sus `tokens.txt`: se cargan, así que se vigilan todos.
+  'vocessherpa',
+]);
+/**
+ * Paquetes cuya carpeta con el ejecutable no se conoce de antemano (el zip de whisper.cpp lo trae
+ * dentro de `Release/`): tras extraer se busca `ejecutable` (hasta 6 niveles) y se guarda solo esa
+ * carpeta, la misma búsqueda que hace el MSI de LibreOffice.
+ */
+const CON_RAIZ_BUSCADA: ReadonlySet<string> = new Set(['whispercpp', 'sherpatts', 'vocessherpa']);
+const MARCA_MANIFIESTO = '.pel-manifiesto.json';
+const MARCAS = new Set([MARCA, MARCA_EXE, MARCA_MANIFIESTO]);
+
+/**
+ * Firma barata de una carpeta: ruta relativa, tamaño y fecha de modificación de TODOS sus archivos
+ * (marcas incluidas). Si cualquiera cambia, la firma cambia. null si no se puede leer.
+ */
+async function firmaDeCarpeta(raiz: string): Promise<string | null> {
+  const entradas = await readdir(raiz, { recursive: true, withFileTypes: true }).catch(() => null);
+  if (!entradas) return null;
+  const filas: string[] = [];
+  for (const e of entradas) {
+    if (e.isDirectory()) continue;
+    const ruta = path.join(e.parentPath, e.name);
+    const st = await lstat(ruta).catch(() => null);
+    if (!st) return null;
+    filas.push(`${path.relative(raiz, ruta)}|${st.size}|${Math.floor(st.mtimeMs)}`);
+  }
+  return filas.sort().join('\n');
+}
+
+/** Ruta relativa (con `/`) → SHA-256 de cada archivo de la carpeta, sin las marcas de instalación. */
+async function manifiestoDeCarpeta(raiz: string): Promise<Record<string, string> | null> {
+  const res: Record<string, string> = {};
+  const entradas = await readdir(raiz, { recursive: true, withFileTypes: true }).catch(() => null);
+  if (!entradas) return null;
+  for (const e of entradas) {
+    const ruta = path.join(e.parentPath, e.name);
+    const rel = path.relative(raiz, ruta).split(path.sep).join('/');
+    if (e.isDirectory()) continue;
+    // Enlaces y otros tipos no son archivos del paquete: no se aceptan.
+    if (!e.isFile()) return null;
+    if (MARCAS.has(rel)) continue;
+    res[rel] = await sha256DeArchivo(ruta);
+  }
+  return res;
+}
+
+/** Estado del ejecutable instalado frente a la huella que se guardó al instalarlo. */
+export type IntegridadEjecutable = 'ok' | 'alterado' | 'ausente';
+
+const sha256DeArchivo = async (ruta: string): Promise<string> => {
+  const hash = createHash('sha256');
+  for await (const trozo of createReadStream(ruta)) hash.update(trozo as Buffer);
+  return hash.digest('hex');
+};
+
+const huellaDeArchivo = async (ruta: string, algoritmo: string): Promise<string> => {
+  const hash = createHash(algoritmo);
+  for await (const trozo of createReadStream(ruta)) hash.update(trozo as Buffer);
+  return hash.digest('hex');
+};
 
 /** Rechaza versiones que no vienen del catálogo oficial o que escaparían de bin/<servicio>. */
 export function validarVersion(v: VersionDisponible, clave: string): void {
@@ -142,6 +254,9 @@ export function validarVersion(v: VersionDisponible, clave: string): void {
   }
   if (v.ejecutable !== undefined && !rutaRelativaSegura(v.ejecutable)) {
     throw new Error(`Ejecutable no válido: ${String(v.ejecutable)}`);
+  }
+  if (v.subcarpeta !== undefined && !rutaRelativaSegura(v.subcarpeta)) {
+    throw new Error(`Subcarpeta no válida: ${String(v.subcarpeta)}`);
   }
   if (typeof v.url !== 'string' || !urlOficial(v.url)) {
     throw new Error('La descarga debe ser https y de un sitio oficial');
@@ -206,9 +321,84 @@ export class Instalador {
 
   async instalado(servicio: string, version: string): Promise<boolean> {
     if (servicio === 'rust') return (await this.rust.instalados()).includes(version);
-    const exe = ejecutableDe(servicio);
+    const exe = ejecutableDe(servicio, version);
     if (!exe) return false;
     return existsSync(path.join(this.rutas.bin(servicio, version), exe));
+  }
+
+  /**
+   * ¿El ejecutable instalado sigue siendo el que se verificó? `ausente` si falta el archivo;
+   * `alterado` si su SHA-256 ya no es el de la marca; `ok` si coincide. Una instalación hecha
+   * antes de que existiera la marca no se puede comprobar y se da por buena.
+   */
+  async integridadEjecutable(
+    servicio: string,
+    version: string,
+    o: { sinCache?: boolean } = {},
+  ): Promise<IntegridadEjecutable> {
+    const exe = ejecutableDe(servicio, version);
+    if (!exe || !claveValida(version)) return 'ausente';
+    const carpeta = this.rutas.bin(servicio, version);
+    const ruta = path.join(carpeta, exe);
+    if (!existsSync(ruta)) return 'ausente';
+    if (!CON_HUELLA_DE_EXE.has(servicio)) return 'ok';
+    // Rehashear decenas de MB en cada consulta es caro: el resultado se recuerda durante la sesión
+    // mientras el tamaño y la fecha de todos los archivos sigan igual.
+    const firma = await firmaDeCarpeta(carpeta);
+    const previo = this.cacheIntegridad.get(carpeta);
+    // `sinCache`: antes de escribir algo que lo ejecutará (el perfil), se rehashea siempre.
+    if (o.sinCache !== true && firma !== null && previo?.firma === firma) return previo.resultado;
+    const resultado = await this.comprobarIntegridad(servicio, carpeta, ruta);
+    if (firma !== null) this.cacheIntegridad.set(carpeta, { firma, resultado });
+    else this.cacheIntegridad.delete(carpeta);
+    return resultado;
+  }
+
+  private readonly cacheIntegridad = new Map<
+    string,
+    { firma: string; resultado: IntegridadEjecutable }
+  >();
+
+  private async comprobarIntegridad(
+    servicio: string,
+    carpeta: string,
+    ruta: string,
+  ): Promise<IntegridadEjecutable> {
+    const esperada = (await readFile(path.join(carpeta, MARCA_EXE), 'utf8').catch(() => null))
+      ?.trim()
+      .toLowerCase();
+    // Sin marca no se puede comprobar: en los paquetes con manifiesto eso es una carpeta tocada.
+    if (!esperada) return CON_MANIFIESTO.has(servicio) ? 'alterado' : 'ok';
+    const actual = await sha256DeArchivo(ruta).catch(() => null);
+    if (actual !== esperada) return 'alterado';
+    if (CON_MANIFIESTO.has(servicio)) {
+      let guardado: Record<string, string>;
+      try {
+        const crudo: unknown = JSON.parse(
+          await readFile(path.join(carpeta, MARCA_MANIFIESTO), 'utf8'),
+        );
+        // Debe ser un objeto plano de rutas a textos: null, arreglos y números son una carpeta tocada.
+        if (
+          crudo === null ||
+          typeof crudo !== 'object' ||
+          Array.isArray(crudo) ||
+          Object.values(crudo).some((v) => typeof v !== 'string')
+        ) {
+          return 'alterado';
+        }
+        guardado = crudo as Record<string, string>;
+      } catch {
+        return 'alterado';
+      }
+      const real = await manifiestoDeCarpeta(carpeta);
+      if (!real) return 'alterado';
+      const a = Object.keys(guardado).sort();
+      const b = Object.keys(real).sort();
+      if (a.length !== b.length || a.some((k, i) => k !== b[i] || guardado[k] !== real[k])) {
+        return 'alterado';
+      }
+    }
+    return 'ok';
   }
 
   async instalados(servicio: string): Promise<string[]> {
@@ -295,6 +485,22 @@ export class Instalador {
         );
       }
       await rm(this.rutas.bin(servicio, version), { recursive: true, force: true });
+      if (servicio === 'php' && RAMA_VALIDA.test(version)) {
+        // Los parches guardados al lado y el diario de esa versión no sobreviven a desinstalarla.
+        await rm(this.rutas.parchesPhp(version), { recursive: true, force: true });
+        // Una sonda de renombrado suelta y las copias del php.ini que hizo la actualización.
+        await rm(path.join(path.dirname(this.rutas.parchesPhp(version)), `.probe-${version}`), {
+          recursive: true,
+          force: true,
+        });
+        await rm(path.join(path.dirname(this.rutas.phpIni(version)), 'copias-parche'), {
+          recursive: true,
+          force: true,
+        });
+        await rm(path.join(path.dirname(this.rutas.phpIni(version)), 'parche.json'), {
+          force: true,
+        });
+      }
     });
   }
 
@@ -321,8 +527,22 @@ export class Instalador {
         ...(o.confirmarSinHuella ? { confirmarSinHuella: true as const } : {}),
         ...(o.senal ? { senal: o.senal } : {}),
       });
-    const destino = this.rutas.bin(v.servicio, clave);
-    if (await this.instalado(v.servicio, clave)) {
+    const apartado = o.carpetaApartada !== undefined;
+    if (apartado) this.validarCarpetaApartada(v, clave, o.carpetaApartada!);
+    const destino = apartado ? o.carpetaApartada! : this.rutas.bin(v.servicio, clave);
+    if (apartado) {
+      // Idempotente: el parche ya está listo (misma marca) en su carpeta.
+      const marca = await readFile(path.join(destino, MARCA), 'utf8').catch(() => null);
+      const exeApartado = ejecutableDe(v.servicio);
+      if (
+        marca?.trim() === v.version &&
+        exeApartado &&
+        existsSync(path.join(destino, exeApartado))
+      ) {
+        this.emitir(v, 'listo', 100);
+        return;
+      }
+    } else if (await this.instalado(v.servicio, clave)) {
       // Idempotente, salvo que PHP traiga un parche distinto al instalado.
       const actual = await readFile(path.join(destino, MARCA), 'utf8').catch(() => null);
       if (v.servicio !== 'php' || actual === null || actual === v.version) {
@@ -388,6 +608,17 @@ export class Instalador {
         throw e;
       }
     }
+    // Una descarga que sigue redirecciones a espejos de otros hosts SOLO vale con huella fuerte: es
+    // lo que impide que un espejo cambie lo que se instala. Ni la confirmación «sin huella» lo salta.
+    if (v.espejos === true && !huellaFuerte(huella)) {
+      const e = new ErrorWolf(
+        'catalogo.sin_huella',
+        'No hay huella publicada para verificar la descarga',
+        { servicio: v.servicio, version: v.version },
+      );
+      this.emitir(v, 'error', 0, e.message);
+      throw e;
+    }
     // Antes de descargar nada: sin huella fuerte ni firma, solo con la confirmación del usuario.
     const verificable = huellaFuerte(huella) || firma !== null || minisig !== null;
     if (verificable || o.confirmarSinHuella === true) {
@@ -413,6 +644,7 @@ export class Instalador {
     if (
       (v.servicio === 'php' || v.servicio === 'nginx') &&
       !o.sinInstantaneaEntorno &&
+      !apartado &&
       (await this.instalado(v.servicio, clave))
     ) {
       try {
@@ -438,10 +670,15 @@ export class Instalador {
       renombrarConReintentos(de, a, renombrarUna, INTENTOS_RENOMBRAR);
     try {
       await mkdir(tmp, { recursive: true });
-      const hash = await this.descargar(v, archivo, huella?.algoritmo ?? 'sha256');
+      await this.descargar(v, archivo, huella?.algoritmo ?? 'sha256', o.senal);
       this.emitir(v, 'verificando', 100);
-      // Sin huella (confirmado por el usuario) no hay con qué comparar; con MD5 se compara igual.
-      if (huella && hash !== huella.valor.toLowerCase()) {
+      // La huella se calcula sobre el archivo ya cerrado, que es lo que se va a extraer (no sobre
+      // lo que pasó por la red). Sin huella (confirmado por el usuario) no hay con qué comparar;
+      // con MD5 se compara igual.
+      if (
+        huella &&
+        (await huellaDeArchivo(archivo, huella.algoritmo)) !== huella.valor.toLowerCase()
+      ) {
         throw new ErrorWolf('catalogo.huella_no_coincide', MSG_HASH);
       }
       if (firma && fuenteFirma) {
@@ -455,14 +692,29 @@ export class Instalador {
       if (v.formato === 'zip') {
         await extraerZip(archivo, stage);
         if (v.subcarpeta) origen = path.join(stage, v.subcarpeta);
-      } else if (v.formato === '7z') {
+        else if (CON_RAIZ_BUSCADA.has(v.servicio))
+          origen = (await localizarRaiz(stage, exe)) ?? stage;
+      } else if (v.formato === 'msi') {
+        await extraerMsi(this.opciones.rutaMsiexec ?? rutaMsiexecSistema(), archivo, stage, {
+          ...(this.opciones.ejecutarMsiexec ? { ejecutar: this.opciones.ejecutarMsiexec } : {}),
+          ...(o.senal ? { senal: o.senal } : {}),
+          ...(this.opciones.esAbsolutaMsi ? { esAbsoluta: this.opciones.esAbsolutaMsi } : {}),
+        });
+        // La imagen administrativa trae la estructura del instalador: se guarda solo la carpeta
+        // del programa (la que contiene `program/soffice.exe`).
+        origen = (await localizarRaiz(stage, exe)) ?? stage;
+      } else if (v.formato === '7z' || v.formato === 'tgz' || v.formato === 'tbz2') {
+        // `tar` del sistema (bsdtar) lee también `.tgz` y `.tar.bz2`: las mismas defensas que con `.7z`.
         await extraer7z(
           this.opciones.exec ?? ejecutorPorDefecto,
           this.opciones.rutaTar ?? rutaTarSistema(),
           archivo,
           stage,
+          { formato: v.formato },
         );
         if (v.subcarpeta) origen = path.join(stage, v.subcarpeta);
+        else if (CON_RAIZ_BUSCADA.has(v.servicio))
+          origen = (await localizarRaiz(stage, exe)) ?? stage;
       } else {
         // 'exe' y 'archivo': el archivo se copia tal cual con el nombre de `ejecutable`.
         await mkdir(path.dirname(path.join(stage, exe)), { recursive: true });
@@ -475,6 +727,18 @@ export class Instalador {
         throw new Error(`El paquete descargado no contiene ${exe}`);
       }
       await writeFile(path.join(origen, MARCA), v.version);
+      if (CON_HUELLA_DE_EXE.has(v.servicio)) {
+        await writeFile(
+          path.join(origen, MARCA_EXE),
+          await sha256DeArchivo(path.join(origen, exe)),
+        );
+      }
+      if (CON_MANIFIESTO.has(v.servicio)) {
+        const m = await manifiestoDeCarpeta(origen);
+        if (!m)
+          throw new Error('El paquete descargado contiene enlaces u otros tipos no admitidos');
+        await writeFile(path.join(origen, MARCA_MANIFIESTO), JSON.stringify(m));
+      }
 
       // Mover la versión a su sitio es lo único que se cruza con la limpieza y el arranque de los
       // servicios: va con el cerrojo del servicio (la descarga, no).
@@ -502,7 +766,7 @@ export class Instalador {
             );
           }
           // Una instalación concurrente ganó: se da por instalada.
-          if (await this.instalado(v.servicio, clave)) return;
+          if (!apartado && (await this.instalado(v.servicio, clave))) return;
           throw e;
         }
       });
@@ -517,6 +781,25 @@ export class Instalador {
       if (reemplazado && !conservarPrevio)
         await rm(previo, { recursive: true, force: true }).catch(() => undefined);
     }
+  }
+
+  /** La carpeta apartada solo vale para PHP y dentro de `bin/php-parches/<rama>`, sin `..`. */
+  private validarCarpetaApartada(v: VersionDisponible, rama: string, carpeta: string): void {
+    const invalido = (): ErrorWolf =>
+      new ErrorWolf(
+        'php.parche_destino_invalido',
+        'La carpeta de destino de la actualización de PHP no es válida; no se instaló nada.',
+      );
+    if (v.servicio !== 'php' || typeof carpeta !== 'string' || carpeta === '') throw invalido();
+    if (carpeta.split(/[\\/]/).includes('..')) throw invalido();
+    let raiz: string;
+    try {
+      raiz = path.resolve(this.rutas.parchesPhp(rama));
+    } catch {
+      throw invalido();
+    }
+    const destino = path.resolve(carpeta);
+    if (!destino.startsWith(raiz + path.sep) || destino === raiz) throw invalido();
   }
 
   private anilloDe(fuente: FuenteFirma): readonly ClavePublica[] {
@@ -674,6 +957,7 @@ export class Instalador {
     v: VersionDisponible,
     archivo: string,
     algoritmo: AlgoritmoHuella,
+    senal?: AbortSignal,
   ): Promise<string> {
     const esperas = this.opciones.esperasReintentoMs ?? ESPERAS_REINTENTO_MS;
     const estado: EstadoDescarga = {
@@ -688,9 +972,11 @@ export class Instalador {
       this.emitir(v, 'descargando', 0);
       for (let intento = 0; ; intento++) {
         try {
-          await this.descargarIntento(v, fh, estado);
+          await this.descargarIntento(v, fh, estado, senal);
           return estado.hash.digest('hex');
         } catch (e) {
+          // Cancelada por el usuario: no se reintenta.
+          if (senal?.aborted) throw new ErrorWolf('conversor.cancelado', 'Instalación cancelada.');
           if (!esPasajero(e) || intento >= esperas.length) throw e;
           await new Promise((r) => setTimeout(r, esperas[intento]));
         }
@@ -705,9 +991,20 @@ export class Instalador {
     v: VersionDisponible,
     fh: FileHandle,
     estado: EstadoDescarga,
+    senal?: AbortSignal,
   ): Promise<void> {
     const limite = this.opciones.tiempoSinDatosMs ?? 60000;
     const ctl = new AbortController();
+    // La cancelación corta aunque la lectura esté colgada (no depende de que fetch respete la señal).
+    const cancelada = new Promise<never>((_, rechazar) => {
+      const f = (): void => {
+        ctl.abort();
+        rechazar(new ErrorWolf('conversor.cancelado', 'Instalación cancelada.'));
+      };
+      if (senal?.aborted) f();
+      else senal?.addEventListener('abort', f, { once: true });
+    });
+    cancelada.catch(() => undefined);
     // Un temporizador por llamada: uno compartido lo limpiaría el `finally` de la anterior.
     const conLimite = <T>(p: Promise<T>): Promise<T> =>
       new Promise<T>((resolve, reject) => {
@@ -718,7 +1015,9 @@ export class Instalador {
           ctl.abort(e);
           reject(e);
         }, limite);
-        p.then(resolve, reject).finally(() => clearTimeout(temporizador));
+        Promise.race([p, cancelada])
+          .then(resolve, reject)
+          .finally(() => clearTimeout(temporizador));
       });
 
     const desde = estado.recibido;
@@ -731,7 +1030,10 @@ export class Instalador {
           signal: ctl.signal,
           ...(desde > 0 ? { headers: { Range: `bytes=${desde}-` } } : {}),
         },
-        urlOficial,
+        // Con `espejos` los saltos pueden ir a otro host, pero nunca a una IP ni a un host interno.
+        async (u) =>
+          urlOficial(u) ||
+          (v.espejos === true && (await espejoSeguro(u, this.opciones.resolverHost))),
       ),
     );
     if (!res.ok || !res.body) {
@@ -747,7 +1049,19 @@ export class Instalador {
       estado.ultimo = 0;
       await fh.truncate(0);
     }
+    // Tope de tamaño: el oficial si está fijado; si no, uno general. Se corta por lo anunciado y por lo recibido.
+    const tope = v.bytes ?? TOPE_DESCARGA_GENERAL;
+    const excedido = (): ErrorWolf =>
+      new ErrorWolf(
+        'catalogo.respuesta_grande',
+        `La descarga de ${v.servicio} ${v.version} pasa del tamaño esperado`,
+        { maximo: tope },
+      );
     const largo = Number(res.headers.get('content-length') ?? 0);
+    if (largo > 0 && estado.recibido + largo > tope) {
+      await res.body.cancel().catch(() => undefined);
+      throw excedido();
+    }
     const totalRango = Number(/\/(\d+)\s*$/.exec(res.headers.get('content-range') ?? '')?.[1]);
     if (totalRango > 0) estado.total = totalRango;
     else if (largo > 0) estado.total = estado.recibido + largo;
@@ -769,6 +1083,7 @@ export class Instalador {
         }
         estado.hash.update(trozo);
         estado.recibido += trozo.length;
+        if (estado.recibido > tope) throw excedido();
         if (estado.total > 0) {
           const pct = Math.min(99, Math.floor((estado.recibido / estado.total) * 100));
           if (pct > estado.ultimo) {
@@ -787,6 +1102,9 @@ export class Instalador {
     }
   }
 }
+
+/** Tope de descarga cuando la entrada no fija su tamaño (2 GiB). */
+const TOPE_DESCARGA_GENERAL = 2 * 1024 ** 3;
 
 /** Esperas entre intentos (ms): 3 reintentos tras el primer intento. */
 const ESPERAS_REINTENTO_MS = [2000, 5000, 15000];

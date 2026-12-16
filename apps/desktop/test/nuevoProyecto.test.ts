@@ -5,12 +5,14 @@ import { textos } from '../src/renderer/i18n';
 import {
   accionDeError,
   aPedido,
+  baseSugerida,
   descargaWordpress,
   formularioDePlantilla,
   formularioInicial,
   infoDe,
   motorDistinto,
   nombreBaseDe,
+  normalizarNombre,
   opcionesBase,
   ordenarRamas,
   ramasPython,
@@ -49,8 +51,19 @@ describe('validarPedido', () => {
     expect(validarPedido(form({ nombre: '' }), t)).toBe(t.nombreVacio);
     expect(validarPedido(form({ nombre: '   ' }), t)).toBe(t.nombreVacio);
   });
-  it('mayúsculas, espacios y guiones mal puestos', () => {
-    for (const n of ['Tienda', 'mi tienda', '-tienda', 'tienda-', 'a--b', 'con', 'ñandú']) {
+  it('F45: mayúsculas, espacios, tildes y guiones se normalizan; lo imposible sigue dando error', () => {
+    for (const n of ['Tienda', 'mi tienda', '-tienda', 'tienda-', 'a--b', 'ñandú', 'con.punto']) {
+      expect(validarPedido(form({ nombre: n }), t), n).toBeNull();
+    }
+    expect(normalizarNombre('Mi Tienda ñandú')).toBe('mi-tienda-nandu');
+    expect(normalizarNombre('-Mi--Tienda-')).toBe('mi-tienda');
+    expect(normalizarNombre('con.punto')).toBe('con-punto');
+    expect(aPedido(form({ nombre: 'Mi Tienda ñandú' })).nombre).toBe('mi-tienda-nandu');
+    for (const n of [
+      'con',
+      '!!!',
+      'ñ ñ ñ ñ ñ ñ ñ ñ ñ ñ ñ ñ ñ ñ ñ ñ ñ ñ ñ ñ ñ ñ ñ ñ ñ ñ ñ ñ ñ ñ ñ ñ ñ ñ ñ ñ ñ ñ ñ ñ ñ',
+    ]) {
       expect(validarPedido(form({ nombre: n }), t), n).toBe(t.nombreInvalido);
     }
     expect(validarPedido(form({ nombre: 'a'.repeat(41) }), t)).toBe(t.nombreInvalido);
@@ -240,6 +253,27 @@ describe('opcionesBase', () => {
   });
 });
 
+describe('baseSugerida (F46)', () => {
+  const mysqlExterno = [
+    { id: 'mysql', nombre: 'MySQL', instancias: [], estado: 'externo' as const },
+  ];
+  const mysqlPropio = [
+    { id: 'mysql', nombre: 'MySQL', instancias: [], estado: 'encendido' as const },
+    { id: 'postgresql', nombre: 'PostgreSQL', instancias: [], estado: 'apagado' as const },
+  ];
+  it('un servidor externo no se propone solo: queda «Ninguna» (null)', () => {
+    const o = opcionesBase('laravel', false, mysqlExterno);
+    expect(o).toHaveLength(1);
+    expect(o[0]?.externo).toBe(true);
+    expect(baseSugerida(o, 'mysql')).toBeNull();
+  });
+  it('con uno instalado por la app se propone ese, aunque haya uno externo', () => {
+    const o = opcionesBase('laravel', false, [...mysqlExterno, ...mysqlPropio.slice(1)]);
+    expect(baseSugerida(o, 'mysql')).toBe('postgresql');
+    expect(baseSugerida(opcionesBase('laravel', false, mysqlPropio), 'mysql')).toBe('mysql');
+  });
+});
+
 describe('nombreBaseDe', () => {
   it('pasa los guiones a guiones bajos', () => {
     expect(nombreBaseDe('mi-tienda-web')).toBe('mi_tienda_web');
@@ -256,10 +290,13 @@ describe('errores con acción', () => {
     expect(accionDeError('proyectos.nombre_invalido')).toBe('cambiarNombre');
     expect(accionDeError('proyectos.dominio_existe')).toBe('cambiarNombre');
     expect(accionDeError('proyectos.paso_base_no_omitible')).toBe('reintentarPaso');
-    expect(accionDeError('proyectos.sin_php')).toBe('servicios');
     expect(accionDeError('proyectos.php_no_instalado')).toBe('servicios');
     expect(accionDeError('proyectos.python_no_instalado')).toBe('servicios');
-    expect(accionDeError('proyectos.sin_python')).toBe('servicios');
+    // Equipo limpio: lo que falta se instala en un paso desde el resumen.
+    expect(accionDeError('proyectos.sin_php')).toBe('requisitos');
+    expect(accionDeError('proyectos.sin_python')).toBe('requisitos');
+    expect(accionDeError('proyectos.sin_composer')).toBe('requisitos');
+    expect(accionDeError('runtimes.falta_runtime')).toBe('requisitos');
     expect(accionDeError('catalogo.huella_debil')).toBe('confirmarHuella');
   });
   it('un código desconocido o ausente no trae acción', () => {

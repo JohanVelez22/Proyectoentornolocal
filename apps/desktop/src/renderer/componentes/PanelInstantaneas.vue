@@ -207,7 +207,7 @@ async function recuperar(id: string): Promise<void> {
           </div>
           <NButton
             size="small"
-            secondary
+            ghost
             :loading="ocupado(`recuperar:${i.id}`)"
             @click="recuperar(i.id)"
           >

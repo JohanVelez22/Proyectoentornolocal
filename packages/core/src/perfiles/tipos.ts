@@ -73,6 +73,11 @@ export interface DepsPerfiles {
   puertoLibre(puerto: number): Promise<boolean>;
   /** Bases (no del sistema) de las instancias SQL encendidas. */
   basesParaExportar(): Promise<{ instancia: string; base: string }[]>;
+  /**
+   * Como `basesParaExportar`, y además qué instancias tienen bases que ahora no se pueden volcar
+   * (apagadas o sin respuesta). Con esto, lo que falta en un perfil se dice en vez de callarse.
+   */
+  inventarioBases?(): Promise<InventarioBases>;
   volcarBase(instancia: string, base: string, carpeta: string): Promise<VolcadosBase>;
   /** Deja la instancia lista para restaurar (creada, con sus datos iniciales y encendida). */
   prepararInstancia(instancia: string): Promise<void>;
@@ -162,6 +167,8 @@ export interface OpcionesExportarPerfil {
 export const MOTIVOS_PERFIL = [
   'procesos_quitados',
   'tareas_quitadas',
+  'subdominios_quitados',
+  'bajo_demanda_quitado',
   'tunel_con_nombre',
   'php_ini',
   'xdebug',
@@ -191,12 +198,19 @@ export const MOTIVOS_PERFIL = [
 /** Avisos del resultado (`perfiles.avisos.<código>` en la interfaz). */
 export const AVISOS_PERFIL = [
   'base_no_incluida',
+  'instancia_no_incluida',
   'sin_ca',
   'ca_no_importada',
   'certificados',
   'aplicar',
   'ca_reemplazada',
 ] as const;
+
+/** Bases que se pueden volcar ahora y las instancias de las que no se pudo. */
+export interface InventarioBases {
+  bases: { instancia: string; base: string }[];
+  sinVolcar: { instancia: string; motivo: 'apagada' | 'sin_lista' }[];
+}
 
 export interface AvisoPerfil {
   codigo: (typeof AVISOS_PERFIL)[number];

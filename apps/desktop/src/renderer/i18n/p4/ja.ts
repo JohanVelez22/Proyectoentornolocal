@@ -1,0 +1,101 @@
+import type { TextosP4 } from './es';
+
+/** P4b (ja). Misma forma que `es.ts`. */
+export const p4Ja: TextosP4 = {
+  alarma: {
+    titulo: 'リマインダー',
+    mas: (n: number) => `ほか ${n} 件`,
+    silenciar: '消音',
+    cerrar: '閉じる',
+    cerrarAyuda: 'ウィンドウを閉じる（リマインダーは予定表に残ります）',
+    nuevaHora: '新しい時刻',
+    aplazar: '延期',
+    volver: '戻る',
+    hecho: '完了',
+    posponer: (m: number) => `${m} 分後に再通知`,
+    otraHora: '別の時刻',
+    fallo: '実行できませんでした。予定表からお試しください。',
+    horaInvalida: 'これからの日時を選んでください。',
+  },
+  historial: {
+    titulo: '会話の履歴',
+    buscar: '履歴を検索',
+    sinResultados: '一致する会話はありません。',
+    borrarTitulo: '会話を削除',
+    borrarTexto: (titulo: string) => `「${titulo}」を削除しますか？元に戻せません。`,
+    borrar: '削除',
+    cancelar: 'キャンセル',
+  },
+  temas: {
+    marcar: 'お気に入りに追加',
+    quitar: 'お気に入りから外す',
+    lleno: 'お気に入りはすでに 6 件あります。1 件外してから追加してください',
+  },
+  recordatorio: {
+    previoTitulo: 'まもなくリマインダー',
+    falta: (min: number): string =>
+      min >= 1440 ? 'あと 1 日' : min >= 60 ? 'あと 1 時間' : 'あと 10 分',
+    motivo: '理由',
+    motivoMarcador: '何のためか（任意）',
+    avisosPrevios: '事前に通知',
+    antes: (min: number): string => (min >= 1440 ? '1 日前' : min >= 60 ? '1 時間前' : '10 分前'),
+    tono: '通知音',
+    probarTono: '試聴',
+  },
+  avisos: {
+    verEnGit: 'Git で見る',
+    verActualizacion: '更新を見る',
+  },
+  telegram: {
+    accionAgenda: '予定表のリマインダーの作成・変更・削除',
+  },
+  ajustes: {
+    titulo: '履歴、リポジトリ、メール',
+    descripcion:
+      '会話の何を保存するか、リポジトリのリモートの変更を監視するか、重要なお知らせをメールでも受け取るかを設定します。',
+    historialTitulo: '会話の履歴',
+    historial: 'チャットと Zen-Pas の履歴を保存する',
+    historialAyuda:
+      'このコンピューターに保存され、キーや添付ファイルは含まれません。オフにすると、新しい会話はアプリを閉じると消えます。保存済みの会話は削除するまで残ります。',
+    remotosTitulo: 'リポジトリのリモートの変更',
+    remotos: 'リモートに新しいコミットがあれば通知する',
+    remotosAyuda:
+      'リモートのあるリポジトリのプロジェクトを、このコンピューターの Git がすでに持っている認証情報で確認（git fetch）します。ファイルは変更しません。',
+    cada: '確認の間隔',
+    comprobar: '今すぐ確認',
+    nunca: 'まだ確認していません。',
+    ultima: (fecha: string) => `最後の確認：${fecha}。`,
+    conCambios: (n: number) => `新しいコミットのあるプロジェクト：${n} 件。`,
+    sinCambios: '新しいコミットはありません。',
+    correoTitulo: 'メールでのお知らせ',
+    correoAyuda:
+      '任意。WolfCore Dev の新しいバージョン、リモートの変更、リマインダーを、「メール」画面の SMTP プロバイダーでメール送信します。パスワードはそのプロバイダーに暗号化して保存されます。',
+    correo: 'お知らせをメールで送る',
+    pausado: '失敗が続いたため一時停止中です。プロバイダーを確認してテストを送信してください。',
+    sinProveedores: 'SMTP プロバイダーがまだありません。「メール」画面で追加してください。',
+    abrirCorreo: 'メールを開く',
+    proveedor: 'SMTP プロバイダー',
+    faltaProveedor: 'プロバイダーを選択',
+    sinClave:
+      '選択したプロバイダーにはパスワードが保存されていません。「メール」画面で保存してください。',
+    faltaPara: 'お知らせを受け取るアドレスを入力して保存してください。',
+    para: '送信先',
+    paraMarcador: 'anata@example.com',
+    paraInvalido: '有効なメールアドレスを入力してください。',
+    sinCambiosPara: '保存する変更はありません。',
+    guardar: '保存',
+    guardado: 'アドレスを保存しました。',
+    categorias: {
+      alarmas: 'リマインダーとアラーム',
+      version: 'WolfCore Dev の新しいバージョン',
+      repos: 'リポジトリのリモートの変更',
+    },
+    probar: 'テストを送信',
+    probarTitulo: 'テストメールを送信',
+    probarTexto: (para: string) => `選択したプロバイダーで ${para} にテストメールを送信します。`,
+    probarEnviar: '送信',
+    probarOk: (para: string) => `${para} にテストメールを送信しました。`,
+    probarFallo: 'テストを送信できませんでした',
+    errorGuardar: '保存できませんでした',
+  },
+};

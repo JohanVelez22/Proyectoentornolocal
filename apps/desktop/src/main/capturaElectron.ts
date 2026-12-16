@@ -1,5 +1,7 @@
+import { opcionesVentanaBase } from './iconoApp';
 import { join } from 'node:path';
 import {
+  app,
   BrowserWindow,
   ClipboardItem,
   Notification,
@@ -11,6 +13,7 @@ import {
   systemPreferences,
   type DesktopCapturerSource,
 } from 'electron';
+import { urlRendererDev } from './urlPropia';
 import type { IdiomaUi, Nucleo } from '@pel/core';
 import type { ImagenCaptura, ModoCaptura, VentanaCapturable } from '../shared/captura';
 import {
@@ -49,6 +52,8 @@ export interface OpcionesCapturaElectron {
   carpetaRenderer: string;
   /** Trae la ventana principal al frente y avisa de la captura (`captura:imagen`). */
   alConversor: (info: { ancho: number; alto: number }) => void;
+  /** Lo mismo para la imagen a texto (`captura:imagen-ocr`). */
+  alOcr: (info: { ancho: number; alto: number }) => void;
   registrarError: (e: unknown) => void;
 }
 
@@ -59,6 +64,9 @@ function aImagen(src: DesktopCapturerSource): ImagenCaptura | null {
   if (width < LADO_MINIMO || height < LADO_MINIMO) return null;
   return { png: new Uint8Array(miniatura.toPNG()), ancho: width, alto: height };
 }
+
+/** Ventanas de captura: ya se protegen solas del contenido, la grabación no debe quitárselo. */
+export const ventanasDeCaptura = new WeakSet<object>();
 
 const esperar = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 
@@ -134,7 +142,11 @@ export function crearDepsElectron(o: OpcionesCapturaElectron): Omit<DepsCaptura,
       const pantallas = fuentes.filter((s) => s.id.startsWith('screen:'));
       const pantalla =
         pantallas.find((s) => s.display_id === String(display.id)) ?? pantallas[0] ?? null;
-      return { pantalla: pantalla ? aImagen(pantalla) : null, ventanas: [] };
+      return {
+        pantalla: pantalla ? aImagen(pantalla) : null,
+        ventanas: [],
+        pantallaId: String(display.id),
+      };
     },
     async capturarVentana(id: string) {
       if (!id.startsWith('window:') || propias().has(id)) return null;
@@ -147,11 +159,13 @@ export function crearDepsElectron(o: OpcionesCapturaElectron): Omit<DepsCaptura,
       return s ? aImagen(s) : null;
     },
     crearVentana(): VentanaCaptura {
-      const v = new BrowserWindow(
-        opcionesVentanaCaptura({ preload: join(o.carpetaPreload, 'captura.cjs'), zona }),
-      );
+      const v = new BrowserWindow({
+        ...opcionesVentanaBase(),
+        ...opcionesVentanaCaptura({ preload: join(o.carpetaPreload, 'captura.cjs'), zona }),
+      });
       // La ventana de captura no sale en capturas de pantalla ni grabaciones de otros programas.
       v.setContentProtection(true);
+      ventanasDeCaptura.add(v);
       v.setMenuBarVisibility(false);
       v.setAlwaysOnTop(true, 'screen-saver');
       v.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
@@ -160,7 +174,9 @@ export function crearDepsElectron(o: OpcionesCapturaElectron): Omit<DepsCaptura,
       denegarPermisos(v.webContents.session);
       v.once('ready-to-show', () => {
         v.show();
+        // Solo se enfoca la ventana de captura (no se roba el foco de toda la app).
         v.focus();
+        v.moveTop();
       });
       // Si no carga, muere o se cuelga, se destruye: no puede quedar una ventana encima de todo.
       vigilarVentana({
@@ -178,7 +194,7 @@ export function crearDepsElectron(o: OpcionesCapturaElectron): Omit<DepsCaptura,
           if (!v.isDestroyed()) v.destroy();
         },
       });
-      const dev = process.env['ELECTRON_RENDERER_URL'];
+      const dev = urlRendererDev(app.isPackaged);
       if (dev) void v.loadURL(`${dev}/captura/index.html`);
       else void v.loadFile(join(o.carpetaRenderer, 'captura', 'index.html'));
       const id = v.webContents.id;
@@ -195,6 +211,26 @@ export function crearDepsElectron(o: OpcionesCapturaElectron): Omit<DepsCaptura,
       const blob = new Blob([bytes as BlobPart], { type: 'image/png' });
       await clipboard.write([new ClipboardItem({ 'image/png': blob })]);
     },
+    // «Copiar texto de la captura» (G2d): la imagen a texto local con los idiomas ya instalados
+    // (los primeros tres de la lista: español e inglés primero). Nada se descarga desde aquí.
+    async leerTexto(bytes) {
+      try {
+        const n = o.nucleo();
+        const estado = await n.ocrEstado();
+        if (!estado.disponible) return { ok: false, motivo: 'sin-motor' };
+        const idiomas = estado.idiomas
+          .filter((i) => i.instalado)
+          .map((i) => i.id)
+          .slice(0, 3);
+        if (idiomas.length === 0) return { ok: false, motivo: 'sin-idioma' };
+        const r = await n.ocrReconocer(bytes, idiomas);
+        return { ok: true, texto: r.texto };
+      } catch (e) {
+        o.registrarError(e);
+        return { ok: false, motivo: 'fallo' };
+      }
+    },
+    copiarTexto: (texto) => clipboard.writeText(texto),
     async pedirDestino(sugerido, formato, ventana) {
       const v = BrowserWindow.getAllWindows().find((w) => ventana.esDe(w.webContents));
       const opciones = {
@@ -208,6 +244,7 @@ export function crearDepsElectron(o: OpcionesCapturaElectron): Omit<DepsCaptura,
     },
     guardarImagen: (destino, bytes) => o.nucleo().guardarImagen(destino, bytes),
     alConversor: o.alConversor,
+    alOcr: o.alOcr,
     async explicarPermiso() {
       const t = o.textos();
       const r = await dialog.showMessageBox({

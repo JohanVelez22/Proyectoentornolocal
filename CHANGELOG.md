@@ -1,0 +1,153 @@
+# Notas de versión
+
+WolfCore Dev sigue [SemVer](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`. Mientras la versión mayor sea 0, un cambio de `MENOR` puede traer novedades grandes y uno de `PARCHE` solo correcciones. Cada versión publicada lleva aquí su sección `## [x.y.z] - AAAA-MM-DD`; esa sección es la que se muestra en **Ajustes › Acerca de** y la que va como notas de la release (ver `scripts/publicar-release.mjs`).
+
+Para preparar una versión nueva: suba el número en los tres `package.json` (raíz, `apps/desktop` y `packages/core`), agregue su sección arriba de esta lista y corra las pruebas (`versionado.test.ts` exige que coincidan).
+
+## [0.3.0] - 2026-12-15
+
+### Novedades
+
+**Más fácil de empezar**
+
+- Aspecto nuevo: menú y cabecera de cristal, tarjetas alineadas y avisos en tono neutro; el rojo queda solo para los problemas de verdad. Si prefiere menos efectos, respeta «reducir transparencia» y «reducir movimiento» de Windows.
+- Inicio guía a quien empieza: «Prepare su entorno» muestra cuatro pasos con su avance, y cada paso terminado se pone en verde esmeralda.
+- Usted elige cuánto ver: Novato, Intermedio, Experto o Personalizado, herramienta por herramienta. Se cambia cuando quiera en Ajustes › Perfil de uso.
+- Cuando algo falla, los mensajes nuevos dicen qué pasó y qué puede hacer, con «Pedir ayuda a Zen-Pas». La pregunta se abre escrita y con las claves ocultas para que usted la revise; no se envía sola.
+- Crear un proyecto en un equipo limpio: dice qué falta (PHP, Composer, la base de datos) y lo instala en orden con «Instalar lo que falta».
+- Asistentes paso a paso para WSL, Personalizar terminal, Contenedores y Windows Sandbox.
+
+**Proyectos y Git**
+
+- Exporte un proyecto a un archivo .wolfcore e impórtelo en otro equipo, con un aviso de todo lo que viaja dentro.
+- Git muestra las novedades del repositorio remoto: cambios nuevos con «Traer cambios» y, con GitHub conectado, solicitudes, incidencias y comentarios.
+- Cada proyecto muestra su base de datos, con acciones para abrirla, respaldarla o crearla.
+- Los dominios pueden usar otra extensión además de .test (.local, .localhost y otras con confirmación), con HTTPS.
+
+**Servicios y bases de datos**
+
+- Servicios separa lo que está en marcha, los lenguajes y herramientas instalados (también Node.js, Python y otros que ya tuviera en Windows) y una sección «Sin instalar».
+- Al pasar sus bases a otra versión de MySQL, MariaDB o PostgreSQL viajan también sus usuarios, con su clave de siempre, y los eventos programados. Si algo no se pudo copiar, se dice qué y cómo recuperarlo. La versión anterior queda intacta.
+
+**Inteligencia artificial y voz**
+
+- IA local lista sin configurarla: «Preparar la IA local» elige el modelo adecuado para su equipo y lo instala con su permiso.
+- Guía para usar modelos gratuitos con Free LLM API, y plantillas de SambaNova y Cohere, con avisos de límites y de uso de datos.
+- Texto a voz usa las voces de Windows sin descargar nada, voces locales de hindi y chino y, con su cuenta, Azure AI Speech y ElevenLabs.
+- Claude Code, Codex y otros asistentes se conectan sin claves que caduquen. Antes de detener un servicio, cerrar un túnel o traer cambios de Git, le preguntan a usted.
+
+**Control remoto y avisos**
+
+- «Control remoto» reúne Telegram y WhatsApp. WhatsApp envía avisos con la API oficial de Meta, con una guía paso a paso.
+- Los recordatorios tienen motivo, avisos previos, tono y «aplazar», y se pueden manejar desde Telegram con un PIN.
+
+**Herramientas**
+
+- Comprimir y Descomprimir, rehechas: más formatos, contraseña, partes, comprobación del archivo y tres pasos claros.
+- Área de juego: ejecuta también SQL, Go, Java y Bash, y trae 44 retos guiados con pistas e insignias.
+- Buscar ofrece «Abrir ubicación» en cada resultado, también en las carpetas.
+- Historial con buscador en el Chat y en Zen-Pas, y temas favoritos.
+- El menú lateral se pliega con un botón en el borde o con Ctrl+B.
+
+### Correcciones
+
+- JSON conserva los números tal como se escribieron al dar formato.
+- Guardar un código QR solo anuncia «guardado» cuando el archivo existe.
+- El Cliente HTTP ya no muestra la respuesta de una petición que cerró.
+- El Editor de código y el Editor de PDF ya no dan por guardado lo que escribe mientras guardan, y borrar una página de un PDF no vacía el formulario rellenado.
+- Reanudar una subida por FTP conserva lo que ya se había enviado.
+- La Terminal remota no pierde la grabación si se cae la conexión.
+- Imagen a texto y Voz a texto nunca muestran el resultado de un archivo anterior, y cancelar ya no aparece como un error.
+- Los recordatorios mensuales antiguos no se saltan meses, y Hora mundial acierta el día de cada ciudad.
+- Las copias de seguridad incompletas dicen qué faltó y cómo resolverlo, y no reemplazan a las completas.
+- Si los avisos por correo se pausan por fallos seguidos, se lo dice y deja reintentar.
+- Un dato dañado en la configuración ya no hace perder el resto de sus ajustes.
+- Importar de XAMPP, Laragon, FlyEnv y otros programas respeta los dominios que no terminan en .test y no confunde proyectos de Node, Java, Go o Python con sitios PHP.
+- Un .env existente se respeta: se usa su base de datos y solo se ajusta la URL si apunta a otro servidor local.
+- Limpiar disco responde enseguida y no se queda pensando.
+
+### Seguridad
+
+- Los proyectos ajenos no ejecutan nada por su cuenta: Git y los comandos trabajan con límites hasta que usted pulsa «Confiar en este proyecto».
+- Restaurar un respaldo usa una cuenta limitada y revisa antes su contenido.
+- El instalador de una actualización se comprueba otra vez justo antes de ejecutarse.
+- Los archivos descomprimidos conservan la marca de descarga de internet y no pueden salirse de la carpeta elegida.
+- Los registros y los mensajes ocultan más tipos de clave.
+- Symfony y otros proyectos con public/index.php se sirven siempre desde public/: la configuración y el código fuente no quedan a la vista.
+
+## [0.2.3] - 2026-12-10
+
+### Novedades
+
+- Hermes Agent aparece con su retrato oficial en IA › Agentes.
+- El buscador de Herramientas y Ctrl+K encuentran las tareas por palabras clave (por ejemplo «unir pdf», «firmar», «grabar pantalla», «md5»).
+- Fortaleza de contraseña explica por qué una clave es débil, cómo mejorarla y cuánto tardaría en adivinarse.
+- El Analizador de URL muestra el dominio real y avisa cuando un enlace imita a una marca conocida.
+- Versiones avisa en ámbar de las series a punto de quedarse sin soporte.
+
+### Correcciones
+
+- Editar PDF deja escribir al crear un texto o una nota con un clic.
+- La vista previa de Grabar se trae al frente y avisa si el video no carga.
+- Soltar un archivo dentro de una herramienta ya no le saca de ella.
+- Voz a texto muestra un indicador mientras carga, sin saltos.
+- Lista ↔ comas pone comillas en listas mixtas y explica la opción de escapar comillas.
+- Servicios sin nada instalado muestra un solo mensaje claro; los botones desactivados dicen por qué.
+- Tarjetas de Complementos simétricas, cajones con el ancho de su contenido, el botón ✕ en su idioma y Ctrl+K que respeta lo que está escribiendo.
+- El lobo de la esquina se vuelve casi transparente sobre el texto.
+- Agenda, Markdown (casillas de tareas), Comparar, Cliente HTTP, Cripto, OCR y Descomprimir: varios detalles de claridad y coherencia.
+
+## [0.2.2] - 2026-12-10
+
+### Correcciones
+
+- La actualización desde la app se instala sin el asistente: la app se cierra, Windows puede pedir permiso y se vuelve a abrir sola.
+- Limpiar disco ya no se queda pensando: revisa los navegadores una sola vez, muestra el avance por categoría, tiene topes de tiempo y cuenta los archivos que no pudo leer.
+- Los botones que detienen servicios, procesos y contenedores se ven en rojo.
+- La barra de tareas ya no puede mostrar el átomo de Electron en lugar del lobo.
+
+## [0.2.1] - 2026-12-10
+
+### Correcciones
+
+- Primera versión que llega por la actualización desde la propia app (Ajustes › Actualizaciones).
+- Al publicar una versión, la frase de la clave muestra un asterisco por carácter e ignora lo tecleado antes de la pregunta.
+
+## [0.2.0] - 2026-12-10
+
+### Novedades
+
+- Actualización desde la propia app: Ajustes › Actualizaciones busca, descarga y verifica la versión nueva, y la instala con un clic tras un respaldo previo.
+- Zen-Pas y el Chat conversan por voz con «Hablar»: transcripción en el equipo y respuesta leída con voces naturales locales o, si usted lo acepta, con la voz de un proveedor.
+- IA › Chat como asistente general, con capturas, archivos y bloques de código para copiar o guardar.
+- Telegram: pasos de conexión en vivo, notas de voz transcritas en el equipo, respuesta con audio y conversación con aspecto de mensajería.
+- IA › Voz con proveedores (Agregar proveedor, como en IA › Nube); IA › Local con pestañas para Ollama y LM Studio.
+- Temas: puede elegir cuáles aparecen en la galería («Personalizar lista»).
+- Diagrama por sitio en Proyectos, «Volver al diagrama» desde el esquema de bases de datos y phpMyAdmin con inicio de sesión por proyecto.
+- Lectura más cómoda: guías con estilo de artículo y letra que crece con la ventana, pestañas y secciones plegables homogéneas, barras de progreso también al desinstalar.
+- Icono del lobo en la barra de tareas y en la bandeja (en líneas, con el color del estado); iconos de marca de todos los agentes.
+
+### Seguridad
+
+- La voz de un proveedor exige un aviso aceptado para ese proveedor y nunca envía rutas ni claves; las respuestas basadas en documentos se leen con la voz local.
+- Las notas de voz de Telegram nunca salen a la nube sin su permiso propio, y el PIN no se acepta por voz.
+- Las actualizaciones solo se instalan si su firma Ed25519 coincide con la clave pública que lleva la app.
+
+## [0.1.0] - 2026-11-30
+
+### Novedades
+
+- Entorno local completo en Windows: Nginx, varias versiones de PHP, sitios `.test` con HTTPS propio, túneles de Cloudflare y archivo hosts con bloque propio.
+- Bases de datos (MySQL, MariaDB, PostgreSQL con pgvector, Redis y MongoDB), respaldos, restauración y Adminer.
+- Proyectos con receta de preparación, procesos y tareas, Git, variables `.env` y plantillas.
+- Herramientas locales: conversor de documentos, editor de código, diferencias de carpetas, búsqueda, captura de pantalla, imagen a texto (OCR) y voz a texto con motores opcionales, cliente HTTP, Oh My Posh guiado y más.
+- IA local con Ollama y proveedores en la nube con claves guardadas cifradas; asistente que nunca ejecuta nada reservado sin su confirmación.
+- Doctor de problemas, salud de discos, medidor de red y avisos.
+- 16 idiomas completos.
+- Ayuda con el manual dentro de la app, y esta pantalla de **Acerca de** con créditos y licencias de terceros.
+
+### Seguridad
+
+- Todo lo que se descarga (servicios, motores opcionales, fuentes) se verifica con una huella SHA-256 oficial; si no hay huella oficial, no se descarga.
+- Las actualizaciones de la app se firman con Ed25519: sin clave de publicación el actualizador está desactivado, y una firma alterada o una descarga cortada se rechazan.
+- Ningún secreto va en los registros ni en lo que ve el asistente.

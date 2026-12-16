@@ -28,14 +28,12 @@ const proyectos = useProyectos();
         <NButton
           size="tiny"
           type="primary"
-          secondary
+          ghost
           @click="emit('preparar', { carpeta: s.carpeta, remoto: null })"
         >
           {{ t.montar }}
         </NButton>
-        <NButton size="tiny" quaternary @click="proyectos.descartar(s.carpeta)">{{
-          t.ignorar
-        }}</NButton>
+        <NButton size="tiny" ghost @click="proyectos.descartar(s.carpeta)">{{ t.ignorar }}</NButton>
       </li>
     </ul>
   </section>
@@ -81,7 +79,7 @@ const proyectos = useProyectos();
   flex: 1;
   min-width: 0;
   font-family: var(--fuente-mono);
-  font-size: 11.5px;
+  font-size: var(--wc-texto-xs);
   opacity: 0.72;
   overflow: hidden;
   text-overflow: ellipsis;

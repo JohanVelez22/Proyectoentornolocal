@@ -14,12 +14,12 @@ export async function pedirConSaltos(
   f: typeof fetch,
   url: string,
   init: RequestInit,
-  permitido: (url: string) => boolean,
+  permitido: (url: string) => boolean | Promise<boolean>,
   maxSaltos = MAX_SALTOS,
 ): Promise<Response> {
   let actual = url;
   for (let salto = 0; ; salto++) {
-    if (!permitido(actual)) {
+    if (!(await permitido(actual))) {
       let host = '';
       try {
         host = new URL(actual).hostname;

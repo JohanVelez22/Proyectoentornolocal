@@ -72,6 +72,10 @@ let cifrado: boolean;
 let sitios: Sitio[];
 let salidaProceso: string;
 let ejecutables: Map<string, string>;
+/** Versiones de ngrok instaladas desde Versiones (`bin/ngrok/<versión>`). */
+let ngrokInstalados: string[];
+/** Integridad por versión de ngrok (por omisión, 'ok'). */
+let integridadNgrok: Map<string, 'ok' | 'alterado' | 'ausente'>;
 let tailscaleEstado: { ruta: string | null; sesion: boolean };
 let estadoServe: string;
 let llamadas: Array<{ cmd: string; args: string[]; quitar?: readonly string[] }>;
@@ -151,7 +155,10 @@ function crear(opts = { esperaMs: 300, intervaloMs: 10 }) {
     sitios: { listar: async () => sitios },
     almacen: { leer: async () => ({ servicios: { nginx: { puerto: 8080 } } }) } as never,
     // Sin cloudflared instalado: ninguno de estos proveedores lo necesita.
-    instalador: { instalados: async () => [] } as never,
+    instalador: {
+      instalados: async (s: string) => (s === 'ngrok' ? ngrokInstalados : []),
+      integridadEjecutable: async (_s: string, v: string) => integridadNgrok.get(v) ?? 'ok',
+    } as never,
     rutas,
     urlBase: new UrlBase({
       rutas,
@@ -199,6 +206,8 @@ beforeEach(() => {
   ]);
   cifrado = true;
   sitios = [sitio()];
+  ngrokInstalados = [];
+  integridadNgrok = new Map();
   salidaProceso = SALIDA_NGROK;
   ejecutables = new Map([['ngrok', 'C:\\falso\\ngrok.exe']]);
   tailscaleEstado = { ruta: 'C:\\falso\\tailscale.exe', sesion: true };
@@ -218,7 +227,7 @@ beforeEach(() => {
     },
   });
 });
-afterEach(() => rmSync(base, { recursive: true, force: true }));
+afterEach(() => rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
 describe('esquema y alcance', () => {
   it('el modo solo existe con Tailscale y Serve es el predeterminado', () => {
@@ -320,6 +329,54 @@ describe('ngrok', () => {
     expect(readFileSync(env(), 'utf8')).toBe(ENV_ORIGINAL);
     expect(existsSync(path.join(rutas.ngrokRun(), 'wolf.yml'))).toBe(false);
     expect(existsSync(path.join(rutas.ngrokRun(), 'wolf.politica.yml'))).toBe(false);
+  });
+
+  it('con ngrok instalado desde Versiones usa ese binario (no el del PATH) y sin él cae al del PATH', async () => {
+    ngrokInstalados = ['3.38.0', '3.39.13'];
+    await crear().abrir('wolf', SI);
+    expect(iniciados[0]!.comando).toBe(path.join(rutas.bin('ngrok', '3.39.13'), 'ngrok.exe'));
+    // Sin el del PATH, el instalado basta; el token sigue yendo solo por el entorno.
+    ejecutables.delete('ngrok');
+    iniciados.length = 0;
+    await crear().abrir('wolf', SI);
+    expect(iniciados[0]!.comando).toBe(path.join(rutas.bin('ngrok', '3.39.13'), 'ngrok.exe'));
+    expect(iniciados[0]!.envSecreto).toEqual({ NGROK_AUTHTOKEN: TOKEN_NGROK });
+    // Sin ninguno de los dos: ngrok no instalado.
+    ngrokInstalados = [];
+    await expect(crear().abrir('wolf', SI)).rejects.toMatchObject({
+      codigo: 'tuneles.ngrok_no_instalado',
+    });
+  });
+
+  it('elige la versión más nueva por número (3.10 > 3.9), deja bin/ngrok solo al usuario y no lo repite', async () => {
+    ngrokInstalados = ['3.9.0', '3.10.0'];
+    const t = crear();
+    await t.abrir('wolf', SI);
+    expect(iniciados[0]!.comando).toBe(path.join(rutas.bin('ngrok', '3.10.0'), 'ngrok.exe'));
+    expect(restringidos).toContain(path.dirname(rutas.bin('ngrok', '_')));
+    const veces = restringidos.filter((r) => r === path.dirname(rutas.bin('ngrok', '_'))).length;
+    await t.cerrar('wolf').catch(() => undefined);
+    await t.abrir('wolf', SI).catch(() => undefined);
+    expect(restringidos.filter((r) => r === path.dirname(rutas.bin('ngrok', '_')))).toHaveLength(
+      veces,
+    );
+  });
+
+  it('un ngrok instalado cuyo .exe cambió no se usa (ni se cae al del PATH): error con el nombre y sin lanzar', async () => {
+    ngrokInstalados = ['3.39.13'];
+    integridadNgrok.set('3.39.13', 'alterado');
+    await expect(crear().abrir('wolf', SI)).rejects.toMatchObject({
+      codigo: 'tuneles.binario_alterado',
+      datos: { nombre: 'ngrok' },
+    });
+    expect(iniciados).toEqual([]);
+  });
+
+  it('si la carpeta existe pero falta el .exe, se usa el ngrok del PATH', async () => {
+    ngrokInstalados = ['3.39.13'];
+    integridadNgrok.set('3.39.13', 'ausente');
+    await crear().abrir('wolf', SI);
+    expect(iniciados[0]!.comando).toBe(ejecutables.get('ngrok'));
   });
 
   it('sin ngrok instalado, sin token o sin cifrado: error con código y no se lanza nada', async () => {
@@ -435,7 +492,7 @@ describe('Expose', () => {
   });
 
   it('expose_no_instalado lleva la carpeta para que el texto no muestre {carpeta}', async () => {
-    rmSync(rutas.exposeBin(), { recursive: true, force: true });
+    rmSync(rutas.exposeBin(), { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     await expect(crear().abrir('wolf', SI)).rejects.toMatchObject({
       codigo: 'tuneles.expose_no_instalado',
       datos: { carpeta: rutas.exposeBin() },
@@ -505,7 +562,7 @@ describe('Expose', () => {
   });
 
   it('sin Expose instalado, sin token o con un token alterado: error con código', async () => {
-    rmSync(rutas.exposeBin(), { recursive: true, force: true });
+    rmSync(rutas.exposeBin(), { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     await expect(crear().abrir('wolf', SI)).rejects.toMatchObject({
       codigo: 'tuneles.expose_no_instalado',
     });

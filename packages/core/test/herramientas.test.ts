@@ -32,7 +32,8 @@ beforeEach(() => {
   base = mkdtempSync(path.join(os.tmpdir(), 'pel-herr-'));
   rutas = new Rutas(base);
 });
-afterEach(() => rmSync(base, { recursive: true, force: true }));
+// En Windows el antivirus o el indexador pueden tener un archivo abierto un instante (EBUSY).
+afterEach(() => rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
 const marcar = (servicio: string, version: string, archivo: string): void => {
   const d = rutas.bin(servicio, version);
@@ -276,7 +277,7 @@ describe('PathUsuario', () => {
       difusiones: 0,
     };
     const exec: Ejecutor = async (cmd, args, opts) => {
-      expect(cmd).toBe('powershell');
+      expect(cmd).toBe(powershellDelSistema(process.env));
       const s = script(args);
       expect(s).toContain("'Environment'");
       if (s.includes('SendMessageTimeout')) {

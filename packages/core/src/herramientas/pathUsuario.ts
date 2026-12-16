@@ -26,6 +26,9 @@ export interface DepsPathUsuario {
  * cambios a la vez pisarían el uno al otro.
  */
 let cerrojoPath: Promise<unknown> = Promise.resolve();
+export function conCerrojoPath<T>(fn: () => Promise<T>): Promise<T> {
+  return conCerrojo(fn);
+}
 function conCerrojo<T>(fn: () => Promise<T>): Promise<T> {
   const turno = cerrojoPath.then(fn, fn);
   cerrojoPath = turno.catch(() => undefined);

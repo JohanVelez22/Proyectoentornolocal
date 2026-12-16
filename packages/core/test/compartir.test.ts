@@ -1,7 +1,15 @@
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  realpathSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   Compartir,
   MAX_ACCESOS,
@@ -113,7 +121,7 @@ beforeEach(() => {
 
 afterEach(async () => {
   await c.cerrar();
-  rmSync(base, { recursive: true, force: true });
+  rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 const iniciar = (ruta = compartido, extra: Partial<Parameters<Compartir['iniciar']>[0]> = {}) =>
@@ -138,12 +146,12 @@ describe('confirmación y datos', () => {
   });
 
   it('la duración es obligatoria y de la lista', async () => {
-    for (const d of [0, 5, 30, 61, 241, -1, NaN, '60' as unknown as number]) {
+    for (const d of [0, 5, 30, 61, 240, 241, 10081, -1, NaN, '60' as unknown as number]) {
       expect(await codigoDe(iniciar(compartido, { duracionMin: d }))).toBe(
         'compartir.duracion_invalida',
       );
     }
-    for (const d of [15, 60, 240]) {
+    for (const d of [15, 60, 1440, 10080]) {
       expect(await codigoDe(iniciar(compartido, { duracionMin: d }))).toBeNull();
       await c.detener();
     }
@@ -157,6 +165,42 @@ describe('confirmación y datos', () => {
     }
     expect(await codigoDe(iniciar(compartido, { proveedor: 'ngrok' }))).toBeNull();
     expect(tuneles[0]!.proveedor).toBe('ngrok');
+  });
+});
+
+describe('usuario y contraseña opcionales (G1)', () => {
+  const ACC = { usuario: 'ana', clave: 'Cl4ve-larga-123' };
+
+  it('con acceso, el enlace pide Basic y el estado lo lleva; sin él, nada cambia', async () => {
+    const e = await iniciar(compartido, { acceso: ACC });
+    expect(e.acceso).toEqual(ACC);
+    expect((await pedir(e.url!)).codigo).toBe(401);
+    await c.detener();
+    const sin = await iniciar();
+    expect(sin.acceso).toBeNull();
+    expect((await pedir(sin.url!)).codigo).toBe(200);
+  });
+
+  it('rechaza usuarios y contraseñas no válidos sin abrir nada', async () => {
+    for (const acceso of [
+      { usuario: '', clave: ACC.clave },
+      { usuario: 'a:b', clave: ACC.clave },
+      { usuario: 'ana', clave: 'corta' },
+      { usuario: 'ana', clave: 'con\nsalto-largo' },
+      { usuario: 'x'.repeat(65), clave: ACC.clave },
+      { usuario: 'ana', clave: 12345678 },
+    ] as unknown[]) {
+      expect(await codigoDe(iniciar(compartido, { acceso: acceso as never }))).toBe(
+        'ia.argumento_invalido',
+      );
+    }
+    expect(tuneles).toHaveLength(0);
+  });
+
+  it('la clave no aparece en el registro de accesos', async () => {
+    const e = await iniciar(compartido, { acceso: ACC });
+    await pedir(e.url!);
+    expect(JSON.stringify(accesos)).not.toContain(ACC.clave);
   });
 });
 
@@ -312,7 +356,7 @@ describe('vencimiento por el reloj', () => {
     expect(r1.codigo).toBe(200);
     reloj += 61 * 60_000; // pasó la hora y el temporizador no se enteró
     const r2 = await pedir(e.url!);
-    expect(r2.codigo).toBe(404);
+    expect(r2.codigo).toBe(410);
     // y en cuanto el temporizador corre, se cierra todo
     plazos.at(-1)!.fn();
     await new Promise((r) => setTimeout(r, 50));
@@ -459,8 +503,10 @@ describe('datos de los programas del usuario (AppData y carpetas de configuraci�
 
   it('AppData, Roaming y lo que hay dentro se rechazan', async () => {
     const roaming = path.join(inicio, 'AppData', 'Roaming');
-    // (`AppData` entera contiene la carpeta de datos de esta prueba: la rechaza antes por ese motivo.)
+    // `AppData` entera contiene la carpeta de datos de esta prueba: desde el cierre (F33) se dice
+    // que AppData no se comparte, no que «la carpeta de datos de WolfCore Dev» no se comparte.
     for (const r of [
+      path.join(inicio, 'AppData'),
       roaming,
       path.join(roaming, 'Mozilla'),
       path.join(roaming, 'Mozilla', 'Firefox'),
@@ -571,6 +617,7 @@ describe('ruta real y vista previa', () => {
 describe('dejar de compartir mientras se abre el túnel', () => {
   it('parar durante «iniciando» aborta la apertura, cierra todo y deja iniciar de nuevo sin «ocupado»', async () => {
     let abortado = false;
+    let llamado = false;
     let abiertos = 0;
     const deps = DEPS();
     let modo: 'colgado' | 'normal' = 'colgado';
@@ -578,6 +625,7 @@ describe('dejar de compartir mientras se abre el túnel', () => {
       ...deps,
       tunel: (puerto, proveedor, alCaer, senal) => {
         if (modo === 'normal') return deps.tunel(puerto, proveedor, alCaer, senal);
+        llamado = true;
         return new Promise((_ok, mal) => {
           senal.addEventListener('abort', () => {
             abortado = true;
@@ -587,7 +635,8 @@ describe('dejar de compartir mientras se abre el túnel', () => {
       },
     });
     const primero = iniciar();
-    await new Promise((r) => setTimeout(r, 50));
+    // Con el equipo cargado, abrir el túnel puede tardar más de 50 ms en llegar: se espera a que llegue.
+    await vi.waitFor(() => expect(llamado).toBe(true), { timeout: 10_000 });
     expect(c.estado().fase).toBe('iniciando');
     const fin = await c.detener();
     expect(fin.fase).toBe('inactiva');
@@ -707,5 +756,157 @@ describe('tercera revisión: validar coincide con el servidor', () => {
     writeFileSync(path.join(f, 'prefs.js'), 'user_pref("a", 1);');
     writeFileSync(path.join(f, 'times.json'), '{}');
     expect(await codigoDe(iniciar(f))).toBe('compartir.carpeta_perfil');
+  });
+});
+
+describe('recibir archivos (G5a)', () => {
+  const subirA = (puerto: number, url: string, nombre: string, datos: string) =>
+    new Promise<number>((ok, mal) => {
+      const u = new URL(url);
+      const r = http.request(
+        {
+          host: '127.0.0.1',
+          port: puerto,
+          path: `${u.pathname}subir`,
+          method: 'POST',
+          headers: { 'X-Wolfcore-Nombre': encodeURIComponent(nombre) },
+        },
+        (res) => {
+          res.resume();
+          res.on('end', () => ok(res.statusCode ?? 0));
+        },
+      );
+      r.on('error', mal);
+      r.end(datos);
+    });
+
+  it('a una carpeta: anota lo recibido, marca ejecutables y se cierra sola al llegar al tope', async () => {
+    const e = await iniciar(compartido, { recibir: { maxArchivoMb: 1, maxTotalMb: 1 } });
+    expect(e.modo).toBe('recibir');
+    expect(e.recepcion).toMatchObject({ maxArchivo: 1048576, maxTotal: 1048576, bytes: 0 });
+    expect(e.url).toMatch(/\/$/);
+    const puerto = tuneles.at(-1)!.puerto;
+    expect(await subirA(puerto, e.url!, 'setup.exe', 'MZ')).toBe(201);
+    expect(c.estado().recepcion?.recibidos).toEqual([
+      expect.objectContaining({ nombre: 'setup.exe', bytes: 2, ejecutable: true }),
+    ]);
+    expect(await subirA(puerto, e.url!, 'resto.bin', 'x'.repeat(1048576 - 2))).toBe(201);
+    await new Promise((r) => setTimeout(r, 100));
+    expect(c.estado().fase).toBe('inactiva');
+    expect(c.estado().fin).toBe('tope');
+    // Lo recibido sigue a la vista tras cerrar.
+    expect(c.estado().recepcion?.archivos).toBe(2);
+    expect(tuneles.at(-1)!.cerrado).toBe(1);
+  });
+
+  it('nunca a un archivo, y con topes válidos', async () => {
+    const archivo = path.join(compartido, 'foto.txt');
+    expect(await codigoDe(iniciar(archivo, { recibir: { maxArchivoMb: 1, maxTotalMb: 1 } }))).toBe(
+      'compartir.ruta_invalida',
+    );
+    expect(await codigoDe(c.vista(archivo, 'recibir'))).toBe('compartir.ruta_invalida');
+    expect(
+      await codigoDe(iniciar(compartido, { recibir: { maxArchivoMb: 10, maxTotalMb: 5 } })),
+    ).toBe('compartir.topes_invalidos');
+    expect(c.estado().fase).toBe('inactiva');
+  });
+
+  it('las carpetas prohibidas tampoco valen de destino', async () => {
+    expect(await codigoDe(iniciar(inicio, { recibir: { maxArchivoMb: 1, maxTotalMb: 1 } }))).toBe(
+      'compartir.carpeta_usuario',
+    );
+    expect(await codigoDe(iniciar(datos, { recibir: { maxArchivoMb: 1, maxTotalMb: 1 } }))).toBe(
+      'compartir.carpeta_datos',
+    );
+  });
+});
+
+describe('recibir: subcarpeta nueva y destinos prohibidos (G5a, M1/B2)', () => {
+  const TOPES = { maxArchivoMb: 1, maxTotalMb: 2 };
+
+  it('lo recibido va a «Recibidos AAAA-MM-DD HHmm» nueva dentro de la elegida, con sufijo si existe', async () => {
+    reloj = new Date(2026, 11, 1, 16, 5).getTime();
+    mkdirSync(path.join(compartido, 'Recibidos 2026-12-01 1605'));
+    const e = await iniciar(compartido, { recibir: TOPES });
+    const esperada = path.join(compartido, 'Recibidos 2026-12-01 1605 (1)');
+    expect(e.ruta).toBe(esperada);
+    expect(e.recepcion?.elegida).toBe(compartido);
+    expect(readdirSync(esperada)).toEqual([]);
+    // El servidor escribe en la subcarpeta, nunca junto a lo que ya había en la elegida.
+    const u = new URL(e.url!);
+    const codigo = await new Promise<number>((ok, mal) => {
+      const r = http.request(
+        {
+          host: '127.0.0.1',
+          port: tuneles.at(-1)!.puerto,
+          path: `${u.pathname}subir`,
+          method: 'POST',
+          headers: { 'X-Wolfcore-Nombre': 'nota.txt' },
+        },
+        (res) => {
+          res.resume();
+          res.on('end', () => ok(res.statusCode ?? 0));
+        },
+      );
+      r.on('error', mal);
+      r.end('hola');
+    });
+    expect(codigo).toBe(201);
+    expect(readdirSync(esperada)).toEqual(['nota.txt']);
+    expect(readdirSync(compartido).sort()).toEqual(
+      ['Recibidos 2026-12-01 1605', 'Recibidos 2026-12-01 1605 (1)', 'foto.txt'].sort(),
+    );
+  });
+
+  it('al dejar de recibir sin que llegara nada, la subcarpeta vacía se quita', async () => {
+    reloj = new Date(2026, 11, 1, 16, 5).getTime();
+    const e = await iniciar(compartido, { recibir: TOPES });
+    expect(readdirSync(compartido)).toContain(path.basename(e.ruta!));
+    await c.detener();
+    // Antes cada sesión sin subidas dejaba una carpeta «Recibidos…» vacía.
+    expect(readdirSync(compartido)).not.toContain(path.basename(e.ruta!));
+  });
+
+  it('si no se llega a abrir, la subcarpeta vacía se quita', async () => {
+    fallaTunel = new Error('sin túnel');
+    expect(await codigoDe(iniciar(compartido, { recibir: TOPES }))).not.toBeNull();
+    expect(readdirSync(compartido)).toEqual(['foto.txt']);
+  });
+
+  it('la carpeta de un sitio o proyecto (aunque no tenga datos reales) o algo dentro no vale', async () => {
+    const sitio = path.join(compartido, 'mi-sitio');
+    mkdirSync(path.join(sitio, 'public'), { recursive: true });
+    sitios = [{ carpeta: sitio, datosReales: false }];
+    for (const r of [sitio, path.join(sitio, 'public')]) {
+      expect(await codigoDe(iniciar(r, { recibir: TOPES })), r).toBe('compartir.destino_sitio');
+      expect(await codigoDe(c.vista(r, 'recibir')), r).toBe('compartir.destino_sitio');
+    }
+    // Compartir (solo lectura) esa carpeta sigue permitido.
+    expect(await codigoDe(c.vista(sitio))).toBeNull();
+    expect(readdirSync(sitio)).toEqual(['public']);
+  });
+
+  it('B2: lo que termina de guardarse tras cerrar se anota en la misma sesión', async () => {
+    await iniciar(compartido, { recibir: TOPES });
+    const gen = (c as unknown as { generacion: number }).generacion;
+    await c.detener();
+    (c as unknown as { recibido: (g: number, r: object) => void }).recibido(gen, {
+      nombre: 'tarde.txt',
+      bytes: 3,
+      hora: reloj,
+      marca: 'no_aplica',
+      neutralizado: false,
+    });
+    expect(c.estado().fase).toBe('inactiva');
+    expect(c.estado().recepcion?.recibidos.map((r) => r.nombre)).toEqual(['tarde.txt']);
+    // Uno de una sesión anterior no se mezcla.
+    (c as unknown as { recibido: (g: number, r: object) => void }).recibido(gen - 1, {
+      nombre: 'ajeno.txt',
+      bytes: 1,
+      hora: reloj,
+      marca: 'no_aplica',
+      neutralizado: false,
+    });
+    expect(c.estado().recepcion?.archivos).toBe(1);
   });
 });

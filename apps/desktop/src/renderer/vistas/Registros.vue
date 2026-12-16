@@ -29,6 +29,7 @@ import { textos } from '../i18n';
 import { useRegistros } from '../stores/registros';
 import { useSitios } from '../stores/sitios';
 import { agruparFuentes, NIVELES_REGISTRO, type NivelRegistro } from '../utilidades/registros';
+import EnlaceManual from '../componentes/EnlaceManual.vue';
 
 const t = textos.registros;
 const route = useRoute();
@@ -110,14 +111,14 @@ function cambiarNiveles(v: (string | number)[]): void {
 
 <template>
   <div class="registros">
-    <p class="descripcion">{{ t.descripcion }}</p>
+    <p class="wc-descripcion-vista">{{ t.descripcion }} <EnlaceManual /></p>
 
     <div class="barra">
       <Desplegable
         class="selector"
         :value="registros.actual"
         :options="opciones"
-        :placeholder="registros.fuentes.length ? t.elegirFuente : t.sinFuentes"
+        :placeholder="t.elegirFuente"
         :loading="ocupado('fuentes')"
         :aria-label="t.fuente"
         filterable
@@ -125,7 +126,7 @@ function cambiarNiveles(v: (string | number)[]): void {
         @update:value="elegir"
       />
       <NButton
-        secondary
+        ghost
         :aria-label="textos.acciones.actualizar"
         :title="textos.acciones.actualizar"
         :loading="ocupado('fuentes')"
@@ -149,7 +150,8 @@ function cambiarNiveles(v: (string | number)[]): void {
       </NCheckboxGroup>
     </div>
 
-    <div class="acciones">
+    <!-- Sin origen elegido no hay nada que pausar, copiar ni limpiar: la barra aparece con los datos. -->
+    <div v-if="registros.actual" class="acciones">
       <NSpace :size="8">
         <NButton size="small" :disabled="!registros.actual" @click="alternarPausa">
           <template #icon
@@ -175,6 +177,8 @@ function cambiarNiveles(v: (string | number)[]): void {
           {{ t.limpiar }}
         </NButton>
         <NButton
+          ghost
+          type="primary"
           size="small"
           :disabled="!registros.actual"
           :loading="ocupado('carpeta')"
@@ -199,7 +203,7 @@ function cambiarNiveles(v: (string | number)[]): void {
 
     <div v-if="registros.ocultas" class="mas">
       <span>{{ t.ocultas(registros.ocultas) }}</span>
-      <NButton size="tiny" secondary @click="registros.mostrarMas()">{{ t.mostrarMas }}</NButton>
+      <NButton size="tiny" ghost @click="registros.mostrarMas()">{{ t.mostrarMas }}</NButton>
     </div>
 
     <div class="visor-envoltura">
@@ -262,10 +266,6 @@ function cambiarNiveles(v: (string | number)[]): void {
   display: flex;
   flex-direction: column;
   gap: 12px;
-}
-.descripcion {
-  margin: 0 0 16px;
-  opacity: 0.75;
 }
 .barra {
   display: flex;
@@ -341,7 +341,7 @@ function cambiarNiveles(v: (string | number)[]): void {
   height: calc(100vh - 290px);
   min-height: 260px;
   border-radius: 10px;
-  border: 1px dashed rgba(128, 128, 128, 0.3);
+  border: 1px dashed color-mix(in srgb, var(--wc-borde-control) 70%, transparent);
 }
 .al-final {
   position: absolute;

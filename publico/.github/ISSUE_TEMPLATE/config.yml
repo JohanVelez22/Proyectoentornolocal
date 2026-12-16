@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Vulnerabilidad de seguridad
+    url: https://github.com/JohanVelez22/wolfcore-dev/security/advisories/new
+    about: Repórtala en privado; no abras una incidencia pública.

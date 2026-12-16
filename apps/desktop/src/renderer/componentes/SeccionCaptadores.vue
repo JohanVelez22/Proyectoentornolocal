@@ -2,6 +2,8 @@
 import { NSkeleton } from 'naive-ui';
 import type { EstadoCaptador, IdCaptador } from '../../shared/api';
 import { textos } from '../i18n';
+import AvisoPlegable from './AvisoPlegable.vue';
+import ErrorConAyuda from './comun/ErrorConAyuda.vue';
 import TarjetaCaptador from './TarjetaCaptador.vue';
 
 defineProps<{
@@ -16,6 +18,8 @@ const emit = defineEmits<{
   apagar: [id: IdCaptador];
   abrir: [captador: EstadoCaptador];
   instalar: [id: IdCaptador];
+  /** Volver a leer la lista tras un error. */
+  reintentar: [];
 }>();
 
 const t = textos.correo;
@@ -24,9 +28,17 @@ const t = textos.correo;
 <template>
   <section class="captadores" :aria-label="t.seccionCaptadores">
     <h3 class="titulo">{{ t.seccionCaptadores }}</h3>
-    <p v-if="error" class="error" role="alert">{{ t.errorLista }}: {{ error }}</p>
+    <!-- Error con salida (15 dic): reintentar y, si no basta, la pregunta ya escrita para Zen-Pas. -->
+    <ErrorConAyuda
+      v-if="error"
+      :titulo="t.errorLista"
+      :mensaje="error"
+      :herramienta="textos.nav.correo"
+      reintentar
+      @reintentar="emit('reintentar')"
+    />
     <NSkeleton v-else-if="captadores === null" height="120px" class="esqueleto" />
-    <div v-else class="rejilla">
+    <div v-else class="wc-rejilla-tarjetas wc-rejilla-tarjetas--estrecha">
       <TarjetaCaptador
         v-for="c in captadores"
         :key="c.id"
@@ -38,8 +50,11 @@ const t = textos.correo;
         @instalar="emit('instalar', c.id)"
       />
     </div>
-    <small class="nota">{{ t.notaDescartados }}</small>
-    <small class="nota">{{ t.notaHost }}</small>
+    <!-- Notas largas de seguridad: plegadas, con el título como resumen. -->
+    <AvisoPlegable :titulo="textos.avisoPlegable.seguridadBuzones" tipo="info">
+      <p class="nota">{{ t.notaDescartados }}</p>
+      <p class="nota">{{ t.notaHost }}</p>
+    </AvisoPlegable>
   </section>
 </template>
 
@@ -47,28 +62,21 @@ const t = textos.correo;
 .captadores {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin-bottom: 20px;
+  gap: var(--wc-esp-3);
+  margin-bottom: var(--wc-esp-6);
 }
 .titulo {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--wc-texto-lg);
 }
 .esqueleto {
-  border-radius: 12px;
-}
-.rejilla {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 12px;
-}
-.error {
-  margin: 0;
-  color: var(--texto-error);
-  font-size: 13px;
+  border-radius: var(--wc-radio-lg);
 }
 .nota {
-  font-size: 12px;
-  opacity: 0.72;
+  margin: 0 0 6px;
+  font-size: var(--wc-texto-sm);
+}
+.nota:last-child {
+  margin-bottom: 0;
 }
 </style>

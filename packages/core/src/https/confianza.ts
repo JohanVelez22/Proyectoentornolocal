@@ -233,13 +233,16 @@ export class ConfianzaCa {
 
   /**
    * Escribe en un temporal con sufijo aleatorio y lo renombra. `antes` corre justo antes del
-   * reemplazo: si lanza, no se reemplaza nada y el temporal se borra.
+   * reemplazo: si lanza, no se reemplaza nada y el temporal se borra. `yaVigente`: si el
+   * reemplazo falla con un bloqueo que no cede (alguien tiene el destino abierto) y el destino ya
+   * sirve (otro escritor dejó lo mismo, o sigue siendo utilizable), no es un error.
    */
   private async escribirAtomico(
     destino: string,
     contenido: string,
     antes?: () => Promise<void>,
     intentos = INTENTOS_RENOMBRAR_CORTOS,
+    yaVigente?: () => Promise<boolean>,
   ): Promise<void> {
     await mkdir(path.dirname(destino), { recursive: true });
     const tmp = `${destino}.${randomUUID().slice(0, 12)}.tmp`;
@@ -249,6 +252,8 @@ export class ConfianzaCa {
       await renombrarConReintentos(tmp, destino, this.d.renombrar, intentos, this.d.esperar);
     } catch (e) {
       await rm(tmp, { force: true }).catch(() => undefined);
+      const transitorio = TRANSITORIOS.has((e as NodeJS.ErrnoException).code ?? '');
+      if (transitorio && yaVigente && (await yaVigente().catch(() => false))) return;
       throw e;
     }
   }
@@ -298,6 +303,22 @@ export class ConfianzaCa {
     // Una generación por bundle a la vez en este proceso: la lectura del bundle vigente de una
     // llamada no se cruza con el reemplazo de otra (en Windows, EPERM).
     return conTurno(destino, () => this.generarBundle(destino, huella, caPem, certifi));
+  }
+
+  /**
+   * El bundle del sistema en `destino` se puede seguir usando aunque ya toque refrescarlo: es de
+   * esta CA (`cabecera`) y trae alguna raíz aparte de la nuestra (nunca solo la CA). Solo se
+   * refrescan las raíces del sistema; si el reemplazo no cede (un lector tiene el destino
+   * abierto, y en Windows eso impide el `rename` todo el tiempo que siga abierto), es mejor el
+   * bundle anterior que un error: se refresca la próxima vez.
+   */
+  private async bundleSistemaUtilizable(destino: string, cabecera: string): Promise<boolean> {
+    try {
+      const texto = await readFile(destino, 'utf8');
+      return texto.split('\n').includes(cabecera) && bloquesPem(texto).length >= 2;
+    } catch {
+      return false; // no hay bundle todavía
+    }
   }
 
   private async generarBundle(
@@ -366,7 +387,13 @@ export class ConfianzaCa {
         actual = null;
       }
       if (actual !== fijo) {
-        await this.escribirAtomico(destino, fijo, undefined, INTENTOS_RENOMBRAR_BUNDLE);
+        await this.escribirAtomico(
+          destino,
+          fijo,
+          undefined,
+          INTENTOS_RENOMBRAR_BUNDLE,
+          async () => (await readFile(destino, 'utf8')) === fijo,
+        );
       }
     } else {
       await this.escribirAtomico(
@@ -374,6 +401,7 @@ export class ConfianzaCa {
         contenido(this.ahora.toISOString()),
         undefined,
         INTENTOS_RENOMBRAR_BUNDLE,
+        () => this.bundleSistemaUtilizable(destino, cabecera),
       );
     }
     return destino;

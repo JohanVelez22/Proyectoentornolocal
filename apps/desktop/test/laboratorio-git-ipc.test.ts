@@ -33,7 +33,7 @@ beforeEach(() => {
     laboratorioGit: lab,
   });
 });
-afterEach(() => rmSync(dir, { recursive: true, force: true }));
+afterEach(() => rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
 const llamar = (ruta: string, ...a: unknown[]) => canales.get(`entorno:${ruta}`)!({}, ...a);
 
@@ -49,6 +49,38 @@ describe('IPC del laboratorio de Git', () => {
       const r = await llamar('laboratorioGit.ejecutar', o);
       expect(r.ok).toBe(false);
     }
+  });
+
+  it('un valor desmedido o que no es de datos no llega al laboratorio', async () => {
+    const lab = {
+      ejecutar: vi.fn(async () => 'hecho'),
+      escribirArchivo: vi.fn(async () => 'hecho'),
+    };
+    const propios = new Map<string, Manejador>();
+    registrarIpc(
+      { rutas: new Rutas(dir), eventos: { on: () => () => undefined } } as unknown as NucleoIpc,
+      { handle: (c, fn) => void propios.set(c, fn as Manejador) },
+      { isDestroyed: () => false, webContents: { send: vi.fn() } },
+      { copiar: vi.fn() } as never,
+      () => true,
+      undefined,
+      { laboratorioGit: lab as never },
+    );
+    const pedir = (ruta: string, ...a: unknown[]) => propios.get(`entorno:${ruta}`)!({}, ...a);
+    const enorme = 'x'.repeat(3 * 1024 * 1024);
+    let hondo: unknown = 'fin';
+    for (let i = 0; i < 60; i++) hondo = { siguiente: hondo };
+    expect((await pedir('laboratorioGit.ejecutar', { cmd: 'commit', mensaje: enorme })).ok).toBe(
+      false,
+    );
+    expect((await pedir('laboratorioGit.ejecutar', hondo)).ok).toBe(false);
+    expect((await pedir('laboratorioGit.escribirArchivo', 'a.txt', enorme)).ok).toBe(false);
+    expect((await pedir('laboratorioGit.escribirArchivo', enorme, 'hola')).ok).toBe(false);
+    expect(lab.ejecutar).not.toHaveBeenCalled();
+    expect(lab.escribirArchivo).not.toHaveBeenCalled();
+    // Lo normal sigue llegando tal cual.
+    expect((await pedir('laboratorioGit.ejecutar', { cmd: 'status' })).valor).toBe('hecho');
+    expect(lab.ejecutar).toHaveBeenCalledWith({ cmd: 'status' });
   });
 
   it('el emisor no válido se rechaza en todas las rutas', async () => {

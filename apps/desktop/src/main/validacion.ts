@@ -1,8 +1,21 @@
 import { stat } from 'node:fs/promises';
 import { isAbsolute, join, resolve } from 'node:path';
-import { MODOS_CAPTURA, type ModoCaptura } from '../shared/captura';
 import {
+  DESTINOS_CAPTURA,
+  MODOS_CAPTURA,
+  type DestinoCaptura,
+  type ModoCaptura,
+} from '../shared/captura';
+import type { OrigenGrabacion } from '../shared/grabacion';
+import {
+  MAX_CODIGO_GUARDAR,
+  MAX_LENGUAJE_CODIGO,
   CLAVES_RAPIDAS,
+  LIMITES_OCR,
+  LISTA_BLANCA_MAX,
+  MODOS_OCR,
+  PATRONES_OCR,
+  type OpcionesLecturaOcr,
   LIMITE_MANUAL,
   LIMITE_REGLAS,
   textoVhostValido,
@@ -11,7 +24,15 @@ import {
   MAX_BYTES_INI,
   NOMBRE_EXTENSION_PHP,
   ErrorWolf,
+  ORIGENES_USO_IA,
+  DIAS_USO_IA,
+  MAX_BYTES_PLANTILLAS,
+  MAX_PLANTILLAS,
+  type FiltroUsoIa,
   MAX_BYTES_EDITOR,
+  LIMITES_EDITOR_PDF,
+  type OpcionesGuardarComo,
+  type OpcionesGuardarPdf,
   type OpcionesAbrirArchivo,
   type OpcionesGuardarArchivo,
   tokenTunelValido,
@@ -21,6 +42,7 @@ import {
   type IdProveedorTunel,
   HERRAMIENTAS_BD,
   IDS_AGENTE,
+  IDS_ASISTENTE,
   IDS_EDITOR,
   IDS_TERMINAL,
   MAX_MENSAJE_COMMIT,
@@ -28,8 +50,14 @@ import {
   type IdEditor,
   type IdTerminal,
   type IdAgente,
+  type IdAsistente,
+  type AccionAsistente,
+  type ModoConexion,
   ID_PROVEEDOR_IA,
   ID_PROVEEDOR_SMTP,
+  esIdVozWindows,
+  IDIOMA_MUESTRA_VOZ,
+  muestraPruebaVoz,
   destinatarioValido,
   IDS_CAPTADOR,
   ID_WORKSPACE,
@@ -37,6 +65,12 @@ import {
   IDS_SERVICIO_DATOS,
   TIPOS_PROVEEDOR_IA,
   validarModeloIa,
+  ARCHIVOS_REGLAS,
+  ID_AGENTE_COMBO,
+  type ArchivoReglas,
+  type IdiomaReglas,
+  type ModoReglas,
+  MAX_RESPALDOS_COMBO,
   type ConfigProveedorIa,
   type OpcionesEnvIa,
   type PedidoEnv,
@@ -55,6 +89,7 @@ import {
   type TipoRuntime,
   type TipoSitio,
   esIdInstancia,
+  esPrivadaRfc1918,
   esTipoRuntime,
   esServicioVersiones,
   parsearInstancia,
@@ -64,6 +99,28 @@ import {
   type OpcionesExportarPerfil,
   type OpcionesImportarPerfil,
   type PrefijoRuta,
+  MAX_BYTES_AUDIO,
+  MAX_BYTES_IMAGEN,
+  MAX_IMAGENES_CHAT,
+  MAX_TEXTO_CHAT,
+  TIPOS_IMAGEN_CHAT,
+  type EtiquetasExportacion,
+  type PeticionChat,
+  type SeleccionChat,
+  HORA_COPIA_VALIDA,
+  PATRON_COPIA,
+  type ConfigCopias,
+  EJECUTORES_PRUEBAS,
+  type EjecutorPruebas,
+  MAX_BYTES_DOCUMENTO,
+  MAX_DOCUMENTOS_CHAT,
+  NOMBRE_BASE_PORTABLE,
+  ORIGENES_ARCHIVOS,
+  nombreCarpetaValido,
+  type OpcionesExportarProyecto,
+  type OpcionesImportarProyecto,
+  type OrigenArchivos,
+  type PedidoVistaExportar,
 } from '@pel/core';
 
 /** Terminal elegida: un id conocido; `undefined` o null = la predeterminada. */
@@ -142,6 +199,48 @@ export function texto(v: unknown, nombre = 'valor'): string {
   return v;
 }
 
+/** Topes de `acotado`: caracteres de texto en total, valores en total y niveles de anidación. */
+export interface TopesValor {
+  caracteres: number;
+  valores?: number;
+  niveles?: number;
+}
+
+/**
+ * Deja pasar un valor de la ventana (texto, número, lista u objeto plano) solo si cabe en los
+ * topes: el detalle de la forma lo revisa después quien lo usa, pero un valor desmedido o con una
+ * forma que no es de datos (funciones, clases, anidación sin fin) no llega a entrar.
+ */
+export function acotado<T = unknown>(v: T, nombre: string, topes: TopesValor): T {
+  const maxValores = topes.valores ?? 50_000;
+  const maxNiveles = topes.niveles ?? 24;
+  let caracteres = 0;
+  let valores = 0;
+  const mal = (): Error => new Error(`Argumento no válido: ${nombre}`);
+  const sumar = (n: number): void => {
+    caracteres += n;
+    if (caracteres > topes.caracteres) throw mal();
+  };
+  const mirar = (x: unknown, nivel: number): void => {
+    if (++valores > maxValores || nivel > maxNiveles) throw mal();
+    if (x === null || x === undefined || typeof x === 'boolean' || typeof x === 'number') return;
+    if (typeof x === 'string') return sumar(x.length);
+    if (typeof x !== 'object') throw mal();
+    if (Array.isArray(x)) {
+      for (const y of x) mirar(y, nivel + 1);
+      return;
+    }
+    const proto = Object.getPrototypeOf(x) as unknown;
+    if (proto !== Object.prototype && proto !== null) throw mal();
+    for (const [k, y] of Object.entries(x)) {
+      sumar(k.length);
+      mirar(y, nivel + 1);
+    }
+  };
+  mirar(v, 0);
+  return v;
+}
+
 /** Id de un workspace: minúsculas, dígitos, guion y guion bajo (el mismo patrón que el núcleo). */
 export function idWorkspace(v: unknown): string {
   if (typeof v !== 'string' || !ID_WORKSPACE.test(v)) {
@@ -185,6 +284,29 @@ export function modoCaptura(v: unknown): ModoCaptura {
   return v as ModoCaptura;
 }
 
+/** A quién va una captura pendiente: el conversor o la imagen a texto. */
+export function destinoCaptura(v: unknown): DestinoCaptura {
+  if (typeof v !== 'string' || !(DESTINOS_CAPTURA as readonly string[]).includes(v)) {
+    throw new Error('Argumento no válido: destino');
+  }
+  return v as DestinoCaptura;
+}
+
+/** Qué se graba (G2g): una pantalla o ventana de la lista ofrecida, o el área ya elegida. */
+export function origenGrabacion(v: unknown): OrigenGrabacion {
+  const o = objetoPlano<{ tipo?: unknown; id?: unknown }>(v, 'origen');
+  if (o.tipo === 'area') return { tipo: 'area' };
+  if (
+    (o.tipo === 'pantalla' || o.tipo === 'ventana') &&
+    typeof o.id === 'string' &&
+    o.id.length > 0 &&
+    o.id.length <= 300
+  ) {
+    return { tipo: o.tipo, id: o.id };
+  }
+  throw new Error('Argumento no válido: origen');
+}
+
 export function objetoPlano<T extends object>(v: unknown, nombre = 'objeto'): T {
   if (typeof v !== 'object' || v === null || Array.isArray(v)) {
     throw new Error(`Argumento no válido: ${nombre}`);
@@ -197,6 +319,14 @@ export function objetoPlano<T extends object>(v: unknown, nombre = 'objeto'): T 
 }
 
 /** Entero dentro de [min, max]. */
+/** Número finito (con decimales) dentro de un rango. */
+export function numeroEn(v: unknown, min: number, max: number, nombre = 'valor'): number {
+  if (typeof v !== 'number' || !Number.isFinite(v) || v < min || v > max) {
+    throw new Error(`Argumento no válido: ${nombre}`);
+  }
+  return v;
+}
+
 export function enteroEn(v: unknown, min: number, max: number, nombre = 'valor'): number {
   if (typeof v !== 'number' || !Number.isInteger(v) || v < min || v > max) {
     throw new Error(`Argumento no válido: ${nombre} (entre ${min} y ${max})`);
@@ -206,8 +336,10 @@ export function enteroEn(v: unknown, min: number, max: number, nombre = 'valor')
 
 const INSTALABLES = [
   'nginx',
+  'apache',
   'php',
   'cloudflared',
+  'ngrok',
   'mysql',
   'mariadb',
   'postgresql',
@@ -259,13 +391,14 @@ export function servicioDelCatalogo(v: unknown): ServicioInstalable {
 export function filtroVersiones(v: unknown): {
   rama?: string;
   todas?: boolean;
+  sinSoporte?: boolean;
   refrescar?: boolean;
 } {
   if (v === undefined || v === null) return {};
   const o = objetoPlano<Record<string, unknown>>(v, 'filtro');
-  const salida: { rama?: string; todas?: boolean; refrescar?: boolean } = {};
+  const salida: { rama?: string; todas?: boolean; sinSoporte?: boolean; refrescar?: boolean } = {};
   for (const k of Object.keys(o)) {
-    if (k !== 'rama' && k !== 'todas' && k !== 'refrescar') {
+    if (k !== 'rama' && k !== 'todas' && k !== 'sinSoporte' && k !== 'refrescar') {
       throw new Error('Argumento no válido: filtro');
     }
   }
@@ -275,7 +408,7 @@ export function filtroVersiones(v: unknown): {
     }
     salida.rama = o['rama'];
   }
-  for (const k of ['todas', 'refrescar'] as const) {
+  for (const k of ['todas', 'sinSoporte', 'refrescar'] as const) {
     if (o[k] === undefined) continue;
     if (typeof o[k] !== 'boolean') throw new Error(`Argumento no válido: ${k}`);
     salida[k] = o[k];
@@ -307,7 +440,7 @@ export function urlHttp(v: unknown): string {
 
 const OCTETO = String.raw`(?:25[0-5]|2[0-4]\d|1?\d?\d)`;
 const FTP_SEGURA = new RegExp(
-  String.raw`^ftp://([A-Za-z0-9._~%!$&'()*+,;=-]{1,100})@(${OCTETO}(?:\.${OCTETO}){3}):(\d{1,5})/$`,
+  String.raw`^ftp://((?:[A-Za-z0-9._~-]|%[0-9A-Fa-f]{2}){1,100})@(${OCTETO}(?:\.${OCTETO}){3}):(\d{1,5})/$`,
 );
 // Un usuario decodificado no puede llevar controles ni barras (@ y : sí, van codificados).
 // eslint-disable-next-line no-control-regex
@@ -327,7 +460,19 @@ export function urlFtpSegura(v: unknown): string {
   } catch {
     usuario = '';
   }
-  if (!m || puerto < 1 || puerto > 65535 || !usuario || USUARIO_PROHIBIDO.test(usuario)) {
+  // explorer.exe separa los argumentos por comas: el usuario solo lleva letras, cifras, `._~-` y %XX
+  // (y decodificado nunca una coma), y el servidor es de este equipo (127.x) o de la red privada.
+  const ip = m?.[2] ?? '';
+  const local = /^127\./.test(ip) || esPrivadaRfc1918(ip);
+  if (
+    !m ||
+    !local ||
+    puerto < 1 ||
+    puerto > 65535 ||
+    !usuario ||
+    USUARIO_PROHIBIDO.test(usuario) ||
+    usuario.includes(',')
+  ) {
     throw new Error('La dirección FTP no es válida');
   }
   return t;
@@ -356,9 +501,15 @@ export function urlAbrible(v: unknown): string {
   return urlHttp(v);
 }
 
-/** Devuelve la ruta absoluta si existe y es una carpeta. */
-export async function carpetaExistente(v: unknown): Promise<string> {
-  const ruta = resolve(texto(v, 'ruta'));
+/**
+ * Devuelve la ruta absoluta si existe y es una carpeta. Una ruta de red (`\\equipo\recurso`) no se
+ * toca siquiera (consultarla ya abre una sesión con ese equipo), salvo con `red: true`, que es
+ * solo para una carpeta que la persona eligió en un diálogo del sistema.
+ */
+export async function carpetaExistente(v: unknown, o: { red?: boolean } = {}): Promise<string> {
+  const cruda = texto(v, 'ruta');
+  if (o.red !== true && /^[\\/]{2}/.test(cruda)) throw new Error('La ruta no es una carpeta');
+  const ruta = resolve(cruda);
   try {
     if ((await stat(ruta)).isDirectory()) return ruta;
   } catch {
@@ -396,6 +547,14 @@ export function textoAcotado(v: unknown, min: number, max: number, nombre = 'val
   return v;
 }
 
+/** Id de un reto guiado del Área de juego (P7): la forma fija del catálogo, p. ej. `sql-03`. */
+export function idRetoJuego(v: unknown): string {
+  if (typeof v !== 'string' || !/^[a-z]{2,10}-\d{2}$/.test(v)) {
+    throw new Error('Argumento no válido: id');
+  }
+  return v;
+}
+
 /** Puerto elegido por el usuario para un servicio propio. */
 export function puertoUsuario(v: unknown): number {
   return enteroEn(v, 1024, 65535, 'puerto');
@@ -407,6 +566,47 @@ export function puertoHttps(v: unknown): number {
     return v;
   }
   throw new Error('Argumento no válido: puerto (443 o entre 1024 y 65535)');
+}
+
+/** Alcance de la exportación de la Ayuda: el manual completo o un capítulo (`05-bases-de-datos`). */
+export function alcanceAyuda(v: unknown): { tipo: 'completo' } | { tipo: 'capitulo'; id: string } {
+  const o = objetoPlano<Record<string, unknown>>(v, 'alcance');
+  if (o['tipo'] === 'completo') return { tipo: 'completo' };
+  if (
+    o['tipo'] === 'capitulo' &&
+    typeof o['id'] === 'string' &&
+    /^[0-9]{2}-[a-z0-9-]{1,60}$/.test(o['id'])
+  ) {
+    return { tipo: 'capitulo', id: o['id'] };
+  }
+  throw new Error('Argumento no válido: alcance');
+}
+
+/** Puerto de un servidor web: 80, 443 o de usuario (el núcleo decide si de verdad se puede). */
+export function puertoWeb(v: unknown): number {
+  if (
+    typeof v === 'number' &&
+    Number.isInteger(v) &&
+    (v === 80 || v === 443 || (v >= 1024 && v <= 65535))
+  ) {
+    return v;
+  }
+  throw new Error('Argumento no válido: puerto (80, 443 o entre 1024 y 65535)');
+}
+
+/** Servicio con «Encender al iniciar»: de datos (o instancia), Nginx, Apache o una rama de PHP. */
+export function idAutoIniciable(v: unknown): string {
+  if (
+    typeof v === 'string' &&
+    (v === 'nginx' ||
+      v === 'apache' ||
+      /^php-[0-9][0-9A-Za-z.]{0,19}$/.test(v) ||
+      (IDS_SERVICIO_DATOS as readonly string[]).includes(v) ||
+      /^[a-z0-9]+@[0-9a-z][0-9a-z.]{0,15}$/.test(v))
+  ) {
+    return v;
+  }
+  throw new Error('Argumento no válido: servicio');
 }
 
 const MOTORES = ['mysql', 'mariadb', 'postgresql', 'mongodb'] as const;
@@ -447,6 +647,41 @@ export function nombreModelo(v: unknown): string {
   return v;
 }
 
+/** Repositorio de Hugging Face (`autor/modelo`), solo con los caracteres que admite. */
+export function repoHuggingFace(v: unknown): string {
+  if (typeof v !== 'string' || v.length > 200 || !/^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/.test(v)) {
+    throw new Error('Argumento no válido: repositorio');
+  }
+  return v;
+}
+
+/** Hasta 4 autores de Hugging Face (el explorador de LM Studio). */
+export function listaAutores(v: unknown): string[] {
+  if (!Array.isArray(v) || v.length > 4) throw new Error('Argumento no válido: autores');
+  return v.map((a) => {
+    if (typeof a !== 'string' || !/^[A-Za-z0-9._-]{1,96}$/.test(a)) {
+      throw new Error('Argumento no válido: autores');
+    }
+    return a;
+  });
+}
+
+/** Cuantización de un GGUF (`Q4_K_M`, `F16`…). */
+export function cuantizacionGguf(v: unknown): string {
+  if (typeof v !== 'string' || !/^[A-Za-z0-9_]{2,16}$/.test(v)) {
+    throw new Error('Argumento no válido: cuantización');
+  }
+  return v;
+}
+
+/** Hasta 16 nombres de modelo de Ollama (la comprobación de «qué cabe en su equipo»). */
+export function nombresModelo(v: unknown): string[] {
+  if (!Array.isArray(v) || v.length === 0 || v.length > 48) {
+    throw new Error('Argumento no válido: modelos');
+  }
+  return v.map(nombreModelo);
+}
+
 export function idServicioDatos(v: unknown): IdServicioDatos {
   if (typeof v !== 'string' || !(IDS_SERVICIO_DATOS as readonly string[]).includes(v)) {
     throw new Error('Argumento no válido: servicio');
@@ -479,7 +714,21 @@ export function ramaPhp(v: unknown): string | null {
 }
 
 /** Para qué se eligió una ruta: `abrir` (leer, diálogo de abrir) o `guardar` (destino). */
-export type PropositoRuta = 'abrir' | 'guardar' | 'editor' | 'compartir';
+export type PropositoRuta =
+  | 'abrir'
+  | 'guardar'
+  /** Una grabación de terminal (`.cast`) elegida para reproducir o recién guardada. */
+  | 'cast'
+  | 'editor'
+  | 'compartir'
+  | 'recibir'
+  | 'info'
+  | 'respaldoNube'
+  | 'copias'
+  | 'restaurarCopia'
+  | 'pdf'
+  | 'proyectoPortable'
+  | 'comprimir';
 
 /**
  * Rutas que el usuario eligió en los diálogos de esta sesión. Las rutas que leen o escriben
@@ -490,9 +739,17 @@ export class RutasElegidas {
   /** Clave de la ruta → para qué se eligió: leer (diálogo de abrir) o escribir (guardar como). */
   private readonly rutas = new Map<string, Set<PropositoRuta>>();
 
-  /** Misma ruta aunque cambien mayúsculas, separadores o la barra final (Windows). */
+  /** `plataforma`: solo para pruebas (por defecto, la del proceso). */
+  constructor(private readonly plataforma: NodeJS.Platform = process.platform) {}
+
+  /**
+   * Misma ruta aunque cambie la barra final y, solo en Windows (donde no distinguen), las
+   * mayúsculas y los separadores. En Linux y macOS `Datos` y `datos` son carpetas distintas.
+   */
   private clave(ruta: string): string {
-    return resolve(ruta).replace(/\//g, '\\').replace(/\\+$/, '').toLowerCase();
+    const r = resolve(ruta);
+    if (this.plataforma !== 'win32') return r.length > 1 ? r.replace(/[\\/]+$/, '') || r : r;
+    return r.replace(/\//g, '\\').replace(/\\+$/, '').toLowerCase();
   }
 
   registrar(ruta: string | null, proposito: PropositoRuta = 'abrir'): string | null {
@@ -508,6 +765,38 @@ export class RutasElegidas {
   /** ¿Se eligió esta ruta en un diálogo con ese propósito? */
   tiene(ruta: string, proposito: PropositoRuta = 'abrir'): boolean {
     return this.rutas.get(this.clave(ruta))?.has(proposito) === true;
+  }
+
+  /** Como `exigir`, pero vale cualquiera de esos propósitos (p. ej. una carpeta elegida o soltada). */
+  exigirAlguno(
+    v: unknown,
+    tipo: 'archivo' | 'carpeta',
+    propositos: readonly [PropositoRuta, ...PropositoRuta[]],
+  ): string {
+    const t = texto(v, tipo);
+    const alguno = propositos.find((p) => this.tiene(t, p));
+    return alguno ? t : this.exigir(v, tipo, propositos[0]);
+  }
+
+  /**
+   * Una carpeta elegida en un diálogo o una carpeta que CONTIENE a una elegida: el prefijo que la
+   * migración deduce al elegir la carpeta de un sitio (`D:\dev\proyectos\tienda` → `D:\dev\proyectos`)
+   * nunca pasa por un diálogo, pero sale de una ruta que sí.
+   */
+  exigirCarpetaOAncestro(v: unknown): string {
+    const t = texto(v, 'carpeta');
+    if (this.tiene(t)) return t;
+    const k = this.clave(t);
+    const sep = this.plataforma === 'win32' ? '\\' : '/';
+    // Nunca la raíz de una unidad (`D:\`) ni la del sistema (`/`): solo un ancestro con nombre.
+    const conNombre = k
+      .replace(/^[a-z]:/i, '')
+      .split(sep)
+      .some((x) => x !== '');
+    for (const [ruta, p] of this.rutas) {
+      if (conNombre && p.has('abrir') && ruta.startsWith(`${k}${sep}`)) return t;
+    }
+    return this.exigir(v, 'carpeta');
   }
 
   exigir(v: unknown, tipo: 'archivo' | 'carpeta', proposito: PropositoRuta = 'abrir'): string {
@@ -606,6 +895,47 @@ export function acotadoJson<T>(v: unknown, max: number, nombre: string): T {
 /** Error de argumento de las rutas de IA, con código (la interfaz lo traduce). */
 function argumentoIa(campo: string): ErrorWolf {
   return new ErrorWolf('ia.argumento_invalido', `Argumento no válido: ${campo}`, { campo });
+}
+
+/** Filtro del historial de uso de IA (G2i): `{ dias: 7 | 30 | 90, origen? }`, claves cerradas. */
+export function filtroUsoIa(v: unknown): FiltroUsoIa {
+  if (v === null || typeof v !== 'object' || Array.isArray(v)) throw argumentoIa('filtro');
+  const o = v as Record<string, unknown>;
+  if (Object.keys(o).some((k) => k !== 'dias' && k !== 'origen')) throw argumentoIa('filtro');
+  if (!(DIAS_USO_IA as readonly unknown[]).includes(o['dias'])) throw argumentoIa('dias');
+  const origen = o['origen'];
+  if (origen !== undefined && !(ORIGENES_USO_IA as readonly unknown[]).includes(origen)) {
+    throw argumentoIa('origen');
+  }
+  return {
+    dias: o['dias'],
+    ...(origen !== undefined ? { origen: origen as FiltroUsoIa['origen'] } : {}),
+  } as FiltroUsoIa;
+}
+
+/** Borrar el historial de uso de IA no se puede deshacer: exige el diálogo de confirmación. */
+export function confirmadoUsoIa(v: unknown): void {
+  if (v !== true) {
+    throw new ErrorWolf(
+      'ia.uso_sin_confirmar',
+      'Confirme antes de borrar el historial de uso de IA: no se puede deshacer.',
+    );
+  }
+}
+
+/** Texto de un archivo de plantillas (D2b): el núcleo decide por bytes con su propio error. */
+export const MAX_TEXTO_PLANTILLAS = 4 * MAX_BYTES_PLANTILLAS;
+
+/**
+ * Nombres nuevos al importar plantillas (D2b, renombrar los que ya existen): una lista corta de
+ * textos cortos. Las reglas finas (sin control ni secretos, sin repetir) las aplica el núcleo.
+ */
+export function nombresPlantillas(v: unknown): string[] {
+  if (!Array.isArray(v) || v.length > MAX_PLANTILLAS) throw argumentoIa('nombres');
+  return v.map((x) => {
+    if (typeof x !== 'string' || x.length > 200) throw argumentoIa('nombres');
+    return x;
+  });
 }
 
 /** Id de un proveedor de IA (`ID_PROVEEDOR_IA`): sirve de nombre de archivo del secreto. */
@@ -755,6 +1085,204 @@ export function opcionesEnvIa(v: unknown): OpcionesEnvIa {
   return salida;
 }
 
+/* ───────────── F4: reglas de IA (AGENTS.md / CLAUDE.md) y combos ───────────── */
+
+/** Archivo de reglas: solo los dos nombres de la lista, nunca una ruta. */
+export function archivoReglasIa(v: unknown): ArchivoReglas {
+  if (typeof v !== 'string' || !(ARCHIVOS_REGLAS as readonly string[]).includes(v)) {
+    throw argumentoIa('archivo');
+  }
+  return v as ArchivoReglas;
+}
+
+/** Poner (por omisión) o quitar el bloque de reglas. */
+export function modoReglasIa(v: unknown): ModoReglas {
+  if (v === undefined) return 'poner';
+  if (v !== 'poner' && v !== 'quitar') throw argumentoIa('modo');
+  return v;
+}
+
+export function idiomaReglasIa(v: unknown): IdiomaReglas {
+  if (v !== 'es' && v !== 'en') throw argumentoIa('idioma');
+  return v;
+}
+
+/** `{huella, confirmado: true}` de `ia.reglasEscribir`; sin `true` exacto no se escribe. */
+export function opcionesReglasIa(v: unknown): {
+  confirmado: true;
+  huella: string;
+  modo: ModoReglas;
+} {
+  const sinConfirmar = (): ErrorWolf =>
+    new ErrorWolf(
+      'ia.reglas_sin_confirmar',
+      'Confirme que quiere escribir las reglas en el archivo del proyecto.',
+    );
+  if (v === undefined || v === null) throw sinConfirmar();
+  const o = opcionesIa(v, 'opciones', ['huella', 'confirmado', 'modo']);
+  if (typeof o['huella'] !== 'string' || !/^[0-9a-f]{64}$/.test(o['huella'])) {
+    throw argumentoIa('huella');
+  }
+  if (o['confirmado'] !== true) throw sinConfirmar();
+  return { confirmado: true, huella: o['huella'], modo: modoReglasIa(o['modo']) };
+}
+
+/** {huella, confirmado: true, baseHuella?} de ia.reglasEdicionEscribir (G2k). */
+export function opcionesEdicionReglasIa(v: unknown): {
+  confirmado: true;
+  huella: string;
+  baseHuella?: string;
+} {
+  const sinConfirmar = (): ErrorWolf =>
+    new ErrorWolf(
+      'ia.reglas_sin_confirmar',
+      'Confirme que quiere escribir las reglas en el archivo del proyecto.',
+    );
+  if (v === undefined || v === null) throw sinConfirmar();
+  const o = opcionesIa(v, 'opciones', ['huella', 'confirmado', 'baseHuella']);
+  if (typeof o['huella'] !== 'string' || !/^[0-9a-f]{64}$/.test(o['huella'])) {
+    throw argumentoIa('huella');
+  }
+  if (o['confirmado'] !== true) throw sinConfirmar();
+  const salida: { confirmado: true; huella: string; baseHuella?: string } = {
+    confirmado: true,
+    huella: o['huella'],
+  };
+  if (o['baseHuella'] !== undefined) {
+    if (typeof o['baseHuella'] !== 'string' || !/^[0-9a-f]{64}$/.test(o['baseHuella'])) {
+      throw argumentoIa('baseHuella');
+    }
+    salida.baseHuella = o['baseHuella'];
+  }
+  return salida;
+}
+
+/** Id de un combo (`combo-1a2b3c4d` o uno escrito a mano en config.json). */
+export function idComboIa(v: unknown): string {
+  if (typeof v !== 'string' || !/^[a-z0-9][a-z0-9-]{0,39}$/.test(v)) throw argumentoIa('combo');
+  return v;
+}
+
+export interface DatosComboIa {
+  id?: string;
+  nombre: string;
+  proveedorId: string;
+  modelo: string | null;
+  agente: IdAgente | null;
+  respaldos: string[];
+  estrategia?: 'prioridad' | 'rapida' | 'rotacion';
+  plazoSeg?: number;
+  topeSeg?: number;
+}
+
+/**
+ * Combo a guardar: solo `id?`, `nombre`, `proveedorId`, `modelo` y `agente`. Una clave pegada (o
+ * cualquier otro campo) se rechaza. El núcleo vuelve a validar que el proveedor y el agente existan.
+ */
+export function datosComboIa(v: unknown): DatosComboIa {
+  const o = opcionesIa(v, 'combo', [
+    'id',
+    'nombre',
+    'proveedorId',
+    'modelo',
+    'agente',
+    'respaldos',
+    'estrategia',
+    'plazoSeg',
+    'topeSeg',
+  ]);
+  const bruto = o['respaldos'] ?? [];
+  if (!Array.isArray(bruto) || bruto.length > MAX_RESPALDOS_COMBO) throw argumentoIa('respaldos');
+  const respaldos = bruto.map((r) => idProveedorIa(r));
+  const nombre = o['nombre'];
+  if (
+    typeof nombre !== 'string' ||
+    nombre.trim() === '' ||
+    nombre.length > 60 ||
+    tieneControl(nombre)
+  ) {
+    throw argumentoIa('nombre');
+  }
+  const modelo = o['modelo'] ?? null;
+  if (modelo !== null && (typeof modelo !== 'string' || modelo.trim() === '')) {
+    throw argumentoIa('modelo');
+  }
+  const agente = o['agente'] ?? null;
+  if (agente !== null && (typeof agente !== 'string' || !ID_AGENTE_COMBO.test(agente))) {
+    throw argumentoIa('agente');
+  }
+  const salida: DatosComboIa = {
+    nombre: nombre.trim(),
+    proveedorId: idProveedorIa(o['proveedorId']),
+    modelo: modelo === null ? null : modeloIa(modelo.trim()),
+    agente: agente as IdAgente | null,
+    respaldos,
+  };
+  if (o['id'] !== undefined) salida.id = idComboIa(o['id']);
+  // G2j: estrategia y tiempos (el núcleo los acota otra vez).
+  const estrategia = o['estrategia'];
+  if (estrategia !== undefined) {
+    if (estrategia !== 'prioridad' && estrategia !== 'rapida' && estrategia !== 'rotacion') {
+      throw argumentoIa('estrategia');
+    }
+    salida.estrategia = estrategia;
+  }
+  for (const [campo, min, max] of [
+    ['plazoSeg', 3, 60],
+    ['topeSeg', 10, 180],
+  ] as const) {
+    const n = o[campo];
+    if (n === undefined) continue;
+    if (typeof n !== 'number' || !Number.isInteger(n) || n < min || n > max)
+      throw argumentoIa(campo);
+    salida[campo] = n;
+  }
+  return salida;
+}
+
+/** `{confirmado: true}` de `ia.comboProbar`: el envío de un mensaje de prueba gasta tokens. */
+export function confirmacionComboProbarIa(v: unknown): true {
+  if (v === undefined || v === null) {
+    throw new ErrorWolf('ia.combo_sin_confirmar', 'Confirme el envío del mensaje de prueba.');
+  }
+  const o = opcionesIa(v, 'opciones', ['confirmado']);
+  if (o['confirmado'] !== true) {
+    throw new ErrorWolf('ia.combo_sin_confirmar', 'Confirme el envío del mensaje de prueba.');
+  }
+  return true;
+}
+
+/** `{confirmado: true, reemplazarAjenas?}` de `ia.comboAplicar`. */
+export function opcionesComboIa(v: unknown): {
+  confirmado: true;
+  huella: string;
+  reemplazarAjenas?: true;
+  quitarClave?: true;
+} {
+  const sinConfirmar = (): ErrorWolf =>
+    new ErrorWolf(
+      'ia.combo_sin_confirmar',
+      'Confirme que quiere aplicar el combo al archivo .env del proyecto.',
+    );
+  if (v === undefined || v === null) throw sinConfirmar();
+  const o = opcionesIa(v, 'opciones', ['confirmado', 'huella', 'reemplazarAjenas', 'quitarClave']);
+  if (typeof o['huella'] !== 'string' || !/^[0-9a-f]{64}$/.test(o['huella'])) {
+    if (o['confirmado'] !== true) throw sinConfirmar();
+    throw argumentoIa('huella');
+  }
+  if (o['confirmado'] !== true) throw sinConfirmar();
+  return {
+    confirmado: true,
+    huella: o['huella'],
+    ...(confirmacionOpcional(o['reemplazarAjenas'], 'reemplazarAjenas')
+      ? { reemplazarAjenas: true as const }
+      : {}),
+    ...(confirmacionOpcional(o['quitarClave'], 'quitarClave')
+      ? { quitarClave: true as const }
+      : {}),
+  };
+}
+
 /* ───────────── Etapa C: agentes y commit sugerido ───────────── */
 
 /** Agente soportado (`IDS_AGENTE`); otro valor es `agentes.no_existe`. */
@@ -763,6 +1291,34 @@ export function idAgente(v: unknown): IdAgente {
     throw new ErrorWolf('agentes.no_existe', 'Ese agente no está soportado.');
   }
   return v as IdAgente;
+}
+
+/** Cliente de «Conectar asistentes»: un id de la lista, nunca una ruta. */
+export function idAsistente(v: unknown): IdAsistente {
+  if (typeof v !== 'string' || !(IDS_ASISTENTE as readonly string[]).includes(v)) {
+    throw new ErrorWolf('asistentes.no_existe', 'Ese asistente no está soportado.');
+  }
+  return v as IdAsistente;
+}
+
+export function accionAsistente(v: unknown): AccionAsistente {
+  if (v !== 'conectar' && v !== 'quitar') throw new Error('Argumento no válido: accion');
+  return v;
+}
+
+/** Modo de conexión pedido; sin él rige el de por omisión (el puente `wolf mcp` si se puede). */
+export function modoAsistente(v: unknown): ModoConexion | undefined {
+  if (v === undefined || v === null) return undefined;
+  if (v !== 'puente' && v !== 'http') throw new Error('Argumento no válido: modo');
+  return v;
+}
+
+/** Huella de la vista previa (sha-256 en hexadecimal). */
+export function huellaAsistente(v: unknown): string {
+  if (typeof v !== 'string' || !/^[0-9a-f]{64}$/.test(v)) {
+    throw new Error('Argumento no válido: huella');
+  }
+  return v;
 }
 
 /** Confirmación del diálogo: exactamente `true` (si no, `agentes.sin_confirmar`). */
@@ -809,6 +1365,52 @@ function argumentoPhp(campo: string): ErrorWolf {
 export function ramaPhpIni(v: unknown): string {
   if (typeof v !== 'string' || !/^\d{1,2}\.\d{1,2}$/.test(v)) throw argumentoPhp('rama');
   return v;
+}
+
+/**
+ * Confirmación del cambio de parche de PHP: solo `true` exacto. Cualquier otra cosa se rechaza
+ * aquí y, por si acaso, el núcleo la vuelve a exigir.
+ */
+export function confirmadoParchePhp(v: unknown): true {
+  if (v !== true) {
+    throw new ErrorWolf('php.parche_sin_confirmar', 'Falta la confirmación del cambio de PHP.');
+  }
+  return true;
+}
+
+/**
+ * Confirmación de instalar una actualización de la app: solo `true` exacto. El servicio vuelve a
+ * exigirla.
+ */
+export function confirmadoActualizacion(v: unknown): true {
+  if (v !== true) {
+    throw new ErrorWolf('agentes.sin_confirmar', 'Confirme la acción antes de continuar.');
+  }
+  return true;
+}
+
+/** Versión `x.y.z` (sin prerelease ni metadatos) de la actualización que se omite. */
+export function versionActualizacion(v: unknown): string {
+  if (typeof v !== 'string' || !/^\d{1,6}\.\d{1,6}\.\d{1,6}$/.test(v)) {
+    throw new ErrorWolf('actualizador.version_invalida', 'La versión no es válida.');
+  }
+  return v;
+}
+
+/** Ajustes del actualizador: solo `buscarAlAbrir` (clave cerrada). */
+export function ajustesActualizacion(v: unknown): { buscarAlAbrir: boolean } {
+  if (v === null || typeof v !== 'object' || Array.isArray(v))
+    throw new Error('Argumento no válido: ajustes');
+  const o = v as Record<string, unknown>;
+  const claves = Object.keys(o);
+  if (
+    claves.length !== 1 ||
+    claves[0] !== 'buscarAlAbrir' ||
+    typeof o['buscarAlAbrir'] !== 'boolean'
+  ) {
+    throw new Error('Argumento no válido: ajustes');
+  }
+  return { buscarAlAbrir: o['buscarAlAbrir'] };
 }
 
 /** Texto completo de un php.ini: sin NUL y de hasta `MAX_BYTES_INI`. */
@@ -887,6 +1489,103 @@ export function ajustesPhpSitio(v: unknown): Record<string, string> {
 /** Xdebug del sitio: null (quitarlo) o un objeto plano (el núcleo valida cada campo). */
 export function xdebugSitio(v: unknown): Record<string, unknown> | null {
   if (v === null) return null;
+  try {
+    return objetoPlano<Record<string, unknown>>(v, 'xdebug');
+  } catch {
+    throw argumentoPhp('xdebug');
+  }
+}
+
+// ---- Subdominios de un sitio (G3c): id y objeto plano; el núcleo valida cada etiqueta ----
+
+function argumentoSubdominios(campo: string): ErrorWolf {
+  return new ErrorWolf('sitios.subdominio_invalido', `Subdominio no válido (${campo}).`, {
+    campo,
+    valor: '',
+  });
+}
+
+/** Id de un sitio para sus subdominios (nunca una ruta). */
+export function idSitioSubdominios(v: unknown): string {
+  if (typeof v !== 'string' || v.length > 128 || !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(v)) {
+    throw argumentoSubdominios('sitio');
+  }
+  return v;
+}
+
+/** `{ comodin, lista }` como objeto plano (el núcleo valida cada campo). */
+export function datosSubdominios(v: unknown): Record<string, unknown> {
+  try {
+    return objetoPlano<Record<string, unknown>>(v, 'subdominios');
+  } catch {
+    throw argumentoSubdominios('subdominios');
+  }
+}
+
+/** `{ alAbrir, apagarTrasMin }` del arranque bajo demanda como objeto plano (el núcleo valida). */
+export function datosBajoDemanda(v: unknown): Record<string, unknown> {
+  try {
+    return objetoPlano<Record<string, unknown>>(v, 'bajoDemanda');
+  } catch {
+    throw new ErrorWolf('sitios.bajo_demanda_invalido', 'Arranque bajo demanda no válido.', {
+      campo: 'bajoDemanda',
+    });
+  }
+}
+
+/** Servidor web de un sitio (G5b): solo `nginx` o `apache`. */
+export function servidorWebSitio(v: unknown): 'nginx' | 'apache' {
+  if (v === 'nginx' || v === 'apache') return v;
+  throw new ErrorWolf('sitios.servidor_web_invalido', 'Servidor web no válido.');
+}
+
+/** Ejecutor de pruebas (G5b): uno de la lista cerrada. */
+export function ejecutorPruebas(v: unknown): EjecutorPruebas {
+  if (typeof v === 'string' && (EJECUTORES_PRUEBAS as readonly string[]).includes(v)) {
+    return v as EjecutorPruebas;
+  }
+  throw new ErrorWolf('pruebas.sin_ejecutor', 'No se encontró cómo ejecutar las pruebas.');
+}
+
+/**
+ * Comando de pruebas que la interfaz mostró: lista corta de textos cortos (el núcleo exige que sea
+ * exactamente uno de la lista cerrada y el que detecta ahora).
+ */
+export function comandoPruebasVisto(v: unknown): string[] {
+  if (
+    !Array.isArray(v) ||
+    v.length === 0 ||
+    v.length > 4 ||
+    !v.every((a) => typeof a === 'string' && a.length > 0 && a.length <= 40)
+  ) {
+    throw new ErrorWolf(
+      'pruebas.comando_cambio',
+      'El comando de las pruebas cambió desde que se mostró: revíselo otra vez.',
+    );
+  }
+  return [...(v as string[])];
+}
+
+/** Huella de lo que se mostró de las pruebas: 64 hex; otra cosa llega vacía y el núcleo la rechaza. */
+export const huellaPruebasVista = (v: unknown): string =>
+  typeof v === 'string' && /^[0-9a-f]{64}$/.test(v) ? v : '';
+
+/** Confirmación de una acción con efectos: solo `true` exacto cuenta (el núcleo la exige). */
+export const confirmadoExacto = (v: unknown): boolean => v === true;
+
+/** Huella de la vista del Sandbox (G5c): 64 hex; otra cosa llega vacía y el núcleo la rechaza. */
+export const huellaSandboxVista = (v: unknown): string =>
+  typeof v === 'string' && /^[0-9a-f]{64}$/.test(v) ? v : '';
+
+/** Confirmación de cambiar el archivo hosts: solo `true` exacto cuenta (el núcleo la exige). */
+export const confirmadoSubdominios = (v: unknown): boolean => v === true;
+
+/** Huella de la vista previa de subdominios: 64 hex; otra cosa llega vacía y el núcleo la rechaza. */
+export const huellaSubdominios = (v: unknown): string =>
+  typeof v === 'string' && /^[0-9a-f]{64}$/.test(v) ? v : '';
+
+/** Ajustes del interruptor de Xdebug de una versión: objeto plano (el núcleo valida cada campo). */
+export function ajustesXdebugRama(v: unknown): Record<string, unknown> {
   try {
     return objetoPlano<Record<string, unknown>>(v, 'xdebug');
   } catch {
@@ -1171,6 +1870,22 @@ export function objetivoSql(v: unknown): {
 }
 
 /** Pedido de activar o desactivar las consultas lentas (D45b): el núcleo exige `confirmado === true`. */
+/** Pedido de Bases de datos › Registro de consultas (G3b): solo estas claves. */
+export function pedidoRegistroSql(v: unknown): {
+  activo: boolean;
+  minutos?: number;
+  confirmado: boolean;
+} {
+  const o = objetoPlano<Record<string, unknown>>(v, 'registro de consultas');
+  soloClaves(o, ['activo', 'minutos', 'confirmado'], 'registro de consultas');
+  const minutos = o['minutos'];
+  return {
+    activo: booleano(o['activo'], 'activo'),
+    ...(minutos === undefined ? {} : { minutos: enteroEn(minutos, 1, 240, 'minutos') }),
+    confirmado: o['confirmado'] === true,
+  };
+}
+
 export function pedidoLentas(v: unknown): {
   activo: boolean;
   segundos?: number;
@@ -1187,6 +1902,45 @@ export function pedidoLentas(v: unknown): {
     ...(segundos === undefined ? {} : { segundos }),
     confirmado: o['confirmado'] === true,
   };
+}
+
+/**
+ * Pedido de «Activar en varias bases» (D54b): nombres de PostgreSQL válidos, sin repetir y con tope.
+ * `confirmado` pasa tal cual (el núcleo exige exactamente true).
+ */
+export function pedidoVectorBases(v: unknown): {
+  bases: string[];
+  confirmado: boolean;
+  datosRealesConfirmadas: string[];
+} {
+  const o = objetoPlano<Record<string, unknown>>(v, 'pgvector');
+  soloClaves(o, ['bases', 'confirmado', 'datosRealesConfirmadas'], 'pgvector');
+  const lista = (x: unknown, nombre: string): string[] => {
+    if (!Array.isArray(x) || x.length > 200) throw new Error(`Argumento no válido: ${nombre}`);
+    return [...new Set(x.map((b) => nombreBase('postgresql', b, nombre)))];
+  };
+  return {
+    bases: lista(o['bases'], 'bases'),
+    confirmado: o['confirmado'] === true,
+    datosRealesConfirmadas:
+      o['datosRealesConfirmadas'] === undefined
+        ? []
+        : lista(o['datosRealesConfirmadas'], 'datosRealesConfirmadas'),
+  };
+}
+
+/** Pedido de activar o quitar pgvector en template1. */
+export function pedidoVectorPlantilla(v: unknown): { activar: boolean; confirmado: boolean } {
+  const o = objetoPlano<Record<string, unknown>>(v, 'pgvector');
+  soloClaves(o, ['activar', 'confirmado'], 'pgvector');
+  return { activar: booleano(o['activar'], 'activar'), confirmado: o['confirmado'] === true };
+}
+
+/** Instancia de PostgreSQL (no de otro motor) para pgvector. */
+export function objetivoPostgres(v: unknown): MotorBd | IdInstancia {
+  const { objetivo, motor } = objetivoBd(v);
+  if (motor !== 'postgresql') throw new Error('Argumento no válido: motor');
+  return objetivo;
 }
 
 /** Solo claves conocidas; cualquier otra hace fallar la llamada. */
@@ -1304,6 +2058,8 @@ const CLAVES_PEDIDO = [
   'base',
   'opciones',
   'plantilla',
+  'sufijo',
+  'dominioPublico',
 ];
 
 /**
@@ -1338,6 +2094,12 @@ export function validarPedidoProyecto(v: unknown, elegidas: RutasElegidas): Pedi
   for (const k of ['php', 'python'] as const) {
     if (o[k] !== undefined) pedido[k] = textoAcotado(o[k], 1, 16, k);
   }
+  // Extensión del dominio (el núcleo la valida) y la confirmación de una pública.
+  if (o['sufijo'] !== undefined) pedido['sufijo'] = textoAcotado(o['sufijo'], 1, 63, 'sufijo');
+  if (o['dominioPublico'] !== undefined) {
+    if (o['dominioPublico'] !== true) throw new Error('Argumento no válido: dominioPublico');
+    pedido['dominioPublico'] = true;
+  }
   // Desde una plantilla propia: solo su id (el núcleo la lee y la valida entera).
   if (o['plantilla'] !== undefined) pedido['plantilla'] = idPlantilla(o['plantilla']);
   if (o['base'] !== undefined && o['base'] !== null) {
@@ -1362,6 +2124,43 @@ export function validarPedidoProyecto(v: unknown, elegidas: RutasElegidas): Pedi
   return pedido as unknown as PedidoProyecto;
 }
 
+const STARTER_KITS_PEDIDO = ['ninguno', 'react', 'vue', 'livewire'] as const;
+
+/**
+ * Consulta de requisitos de "Nuevo proyecto": solo el tipo (o la plantilla) y el starter kit de
+ * Laravel, que cambia lo que hace falta (Node). No lleva rutas ni nombres.
+ */
+export function validarPedidoRequisitos(v: unknown): {
+  tipo: string;
+  plantilla?: string;
+  starterKit?: (typeof STARTER_KITS_PEDIDO)[number];
+} {
+  const o = objetoPlano<Record<string, unknown>>(v, 'requisitos');
+  for (const k of Object.keys(o)) {
+    if (!['tipo', 'plantilla', 'starterKit'].includes(k)) {
+      throw new Error('Argumento no válido: requisitos');
+    }
+  }
+  if (
+    typeof o['tipo'] !== 'string' ||
+    !(TIPOS_GENERADOR as readonly string[]).includes(o['tipo'])
+  ) {
+    throw new Error('Argumento no válido: tipo');
+  }
+  const kit = o['starterKit'];
+  if (
+    kit !== undefined &&
+    (typeof kit !== 'string' || !(STARTER_KITS_PEDIDO as readonly string[]).includes(kit))
+  ) {
+    throw new Error('Argumento no válido: starterKit');
+  }
+  return {
+    tipo: o['tipo'],
+    ...(o['plantilla'] !== undefined ? { plantilla: idPlantilla(o['plantilla']) } : {}),
+    ...(kit !== undefined ? { starterKit: kit as (typeof STARTER_KITS_PEDIDO)[number] } : {}),
+  };
+}
+
 /** Id de una plantilla de proyecto: minúsculas, números y guiones (nunca una ruta). */
 export function idPlantilla(v: unknown): string {
   const t = textoAcotado(v, 1, 80, 'plantilla');
@@ -1369,14 +2168,14 @@ export function idPlantilla(v: unknown): string {
   return t;
 }
 
-/** Ids de sitios detectados en Laragon, XAMPP o Herd (`laragon-0123456789ab`): nunca una ruta. */
+/** Ids de sitios detectados en Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay o EnvKit (`laragon-0123456789ab`): nunca una ruta. */
 export function idsImportar(v: unknown): string[] {
   if (!Array.isArray(v) || v.length < 1 || v.length > 200) {
     throw new Error('Argumento no válido: sitios a importar');
   }
   return v.map((x) => {
     const t = textoAcotado(x, 1, 40, 'sitio a importar');
-    if (!/^(?:laragon|xampp|herd)-[0-9a-f]{12}$/.test(t)) {
+    if (!/^(?:laragon|xampp|herd|flyenv|wampserver|servbay|envkit)-[0-9a-f]{12}$/.test(t)) {
       throw new Error('Argumento no válido: sitio a importar');
     }
     return t;
@@ -1867,6 +2666,113 @@ export function validarExportarPerfil(v: unknown, elegidas: RutasElegidas): Opci
   };
 }
 
+/* ───────────── Exportar e importar UN proyecto (.wolfcore) ───────────── */
+
+const CASILLAS_EXPORTAR_PROYECTO = ['base', 'archivos', 'env'] as const;
+
+function pedidoExportarProyecto(o: Record<string, unknown>): PedidoVistaExportar {
+  return {
+    sitioId: idCorto(o['sitioId'], 'sitio'),
+    base: booleano(o['base'], 'base'),
+    archivos: booleano(o['archivos'], 'archivos'),
+    env: booleano(o['env'], 'env'),
+  };
+}
+
+/** La contraseña de un `.wolfcore`: texto acotado o nada. Nunca se guarda ni se registra. */
+function claveProyecto(v: unknown): string | null {
+  return v === null || v === undefined ? null : textoAcotado(v, 1, FRASE_PERFIL_MAX, 'clave');
+}
+
+export function validarVistaExportarProyecto(v: unknown): PedidoVistaExportar {
+  const o = objetoPlano<Record<string, unknown>>(v, 'exportar');
+  soloClaves(o, ['sitioId', ...CASILLAS_EXPORTAR_PROYECTO], 'exportar');
+  return pedidoExportarProyecto(o);
+}
+
+/** El destino solo vale si salió del diálogo de guardar de esta sesión. */
+export function validarExportarProyecto(
+  v: unknown,
+  elegidas: RutasElegidas,
+): OpcionesExportarProyecto {
+  const o = objetoPlano<Record<string, unknown>>(v, 'exportar');
+  soloClaves(o, ['sitioId', ...CASILLAS_EXPORTAR_PROYECTO, 'destino', 'clave'], 'exportar');
+  const destino = elegidas.exigir(o['destino'], 'archivo', 'guardar');
+  if (!/\.wolfcore$/i.test(destino)) throw new Error('Argumento no válido: destino');
+  return { ...pedidoExportarProyecto(o), destino, clave: claveProyecto(o['clave']) };
+}
+
+/** Un `.wolfcore` elegido en su diálogo o soltado en Proyectos (nunca una ruta escrita). */
+export function validarArchivoProyecto(v: unknown, elegidas: RutasElegidas): string {
+  return elegidas.exigir(v, 'archivo', 'proyectoPortable');
+}
+
+/**
+ * Importar un proyecto: el archivo y la carpeta salen de diálogos, `confirmado` es `true` y cada
+ * opción es de su tipo. El dominio, el nombre de carpeta y el de la base los vuelve a validar el
+ * núcleo (aquí solo se acotan).
+ */
+export function validarImportarProyecto(
+  archivo: unknown,
+  opciones: unknown,
+  elegidas: RutasElegidas,
+): { archivo: string; opciones: OpcionesImportarProyecto } {
+  const ruta = validarArchivoProyecto(archivo, elegidas);
+  const o = objetoPlano<Record<string, unknown>>(opciones, 'importar');
+  soloClaves(
+    o,
+    [
+      'origen',
+      'carpeta',
+      'nombreCarpeta',
+      'dominio',
+      'dominioPublico',
+      'restaurarBase',
+      'nombreBase',
+      'usarEnv',
+      'clave',
+      'instalarComposer',
+      'instalarNpm',
+      'confirmado',
+    ],
+    'importar',
+  );
+  if (o['confirmado'] !== true) throw new Error('Argumento no válido: confirmado');
+  const origen = o['origen'];
+  if (typeof origen !== 'string' || !(ORIGENES_ARCHIVOS as readonly string[]).includes(origen)) {
+    throw new Error('Argumento no válido: origen');
+  }
+  const carpeta = elegidas.exigir(o['carpeta'], 'carpeta');
+  const res: OpcionesImportarProyecto = {
+    origen: origen as OrigenArchivos,
+    carpeta,
+    dominio: textoAcotado(o['dominio'], 1, 253, 'dominio'),
+    restaurarBase: booleano(o['restaurarBase'], 'restaurarBase'),
+    usarEnv: booleano(o['usarEnv'], 'usarEnv'),
+    clave: claveProyecto(o['clave']),
+    instalarComposer: booleano(o['instalarComposer'], 'instalarComposer'),
+    instalarNpm: booleano(o['instalarNpm'], 'instalarNpm'),
+    confirmado: true,
+  };
+  if (origen !== 'carpeta') {
+    if (!nombreCarpetaValido(o['nombreCarpeta'])) {
+      throw new Error('Argumento no válido: nombreCarpeta');
+    }
+    res.nombreCarpeta = o['nombreCarpeta'];
+  } else if (o['nombreCarpeta'] !== undefined) {
+    throw new Error('Argumento no válido: nombreCarpeta');
+  }
+  if (o['dominioPublico'] !== undefined) {
+    res.dominioPublico = booleano(o['dominioPublico'], 'dominioPublico');
+  }
+  if (o['nombreBase'] !== undefined) {
+    const nombre = textoAcotado(o['nombreBase'], 1, 64, 'nombreBase');
+    if (!NOMBRE_BASE_PORTABLE.test(nombre)) throw new Error('Argumento no válido: nombreBase');
+    res.nombreBase = nombre;
+  }
+  return { archivo: ruta, opciones: res };
+}
+
 /** Las carpetas de la reasignación de rutas: cada una sale de un diálogo; ids y topes acotados. */
 function rutasDePerfil(
   v: unknown,
@@ -1889,7 +2795,8 @@ function rutasDePerfil(
     soloClaves(x, ['viejo', 'nuevo'], 'prefijo');
     return {
       viejo: textoAcotado(x['viejo'], 1, 260, 'prefijo'),
-      nuevo: elegidas.exigir(x['nuevo'], 'carpeta'),
+      // El prefijo nuevo sale de la carpeta elegida para un sitio: vale su carpeta padre.
+      nuevo: elegidas.exigirCarpetaOAncestro(x['nuevo']),
     };
   });
   return { rutas, prefijos };
@@ -1995,14 +2902,24 @@ export function validarAbrirEditor(
 ): { ruta: string; opciones: OpcionesAbrirArchivo } {
   const r = elegidas.exigir(ruta, 'archivo', 'editor');
   const o = objetoPlano<Record<string, unknown>>(opciones ?? {}, 'editor');
-  soloClaves(o, ['confirmadoRiesgo'], 'editor');
+  soloClaves(o, ['confirmadoRiesgo', 'codificacion'], 'editor');
   return {
     ruta: r,
-    opciones:
-      o['confirmadoRiesgo'] === undefined
+    opciones: {
+      ...(o['confirmadoRiesgo'] === undefined
         ? {}
-        : { confirmadoRiesgo: booleano(o['confirmadoRiesgo'], 'confirmadoRiesgo') },
+        : { confirmadoRiesgo: booleano(o['confirmadoRiesgo'], 'confirmadoRiesgo') }),
+      ...(o['codificacion'] === undefined
+        ? {}
+        : { codificacion: codificacionEditor(o['codificacion']) }),
+    },
   };
+}
+
+/** Codificación de un archivo del editor: solo UTF-8 o ANSI (Windows-1252). */
+function codificacionEditor(v: unknown): 'utf8' | 'windows-1252' {
+  if (v !== 'utf8' && v !== 'windows-1252') throw new Error('Argumento no válido: codificación');
+  return v;
 }
 
 /**
@@ -2027,6 +2944,7 @@ export function validarGuardarEditor(
       'confirmadoRiesgo',
       'sobrescribir',
       'aceptarNormalizar',
+      'codificacion',
     ],
     'editor',
   );
@@ -2062,6 +2980,1078 @@ export function validarGuardarEditor(
       ...(o['aceptarNormalizar'] === undefined
         ? {}
         : { aceptarNormalizar: booleano(o['aceptarNormalizar'], 'aceptarNormalizar') }),
+      ...(o['codificacion'] === undefined
+        ? {}
+        : { codificacion: codificacionEditor(o['codificacion']) }),
     },
   };
+}
+
+/**
+ * «Guardar como…» del editor de código (P7): el destino sale del diálogo de guardar (propósito
+ * `guardar`) y el texto, los saltos y las banderas se acotan aquí. `confirmado` pasa tal cual: el
+ * núcleo exige `true` exacto.
+ */
+export function validarGuardarComoEditor(
+  ruta: unknown,
+  opciones: unknown,
+  elegidas: RutasElegidas,
+): { ruta: string; opciones: OpcionesGuardarComo } {
+  const r = elegidas.exigir(ruta, 'archivo', 'guardar');
+  const o = objetoPlano<Record<string, unknown>>(opciones, 'editor');
+  soloClaves(
+    o,
+    [
+      'contenido',
+      'eol',
+      'bom',
+      'codificacion',
+      'confirmado',
+      'confirmadoRiesgo',
+      'sobrescribirExistente',
+    ],
+    'editor',
+  );
+  const contenido = o['contenido'];
+  if (typeof contenido !== 'string' || contenido.length > MAX_BYTES_EDITOR) {
+    throw new Error('Argumento no válido: contenido');
+  }
+  const eol = o['eol'];
+  if (eol !== 'lf' && eol !== 'crlf') throw new Error('Argumento no válido: eol');
+  return {
+    ruta: r,
+    opciones: {
+      contenido,
+      eol,
+      bom: booleano(o['bom'], 'bom'),
+      confirmado: o['confirmado'] as true,
+      ...(o['codificacion'] === undefined
+        ? {}
+        : { codificacion: codificacionEditor(o['codificacion']) }),
+      ...(o['confirmadoRiesgo'] === undefined
+        ? {}
+        : { confirmadoRiesgo: booleano(o['confirmadoRiesgo'], 'confirmadoRiesgo') }),
+      ...(o['sobrescribirExistente'] === undefined
+        ? {}
+        : { sobrescribirExistente: booleano(o['sobrescribirExistente'], 'sobrescribirExistente') }),
+    },
+  };
+}
+
+/* ───────────── Editor de PDF (P7) ───────────── */
+
+/** Bytes de un PDF que llegan de la ventana: un `Uint8Array` con el tope de tamaño del editor. */
+export function bytesPdf(v: unknown, nombre = 'datos'): Uint8Array {
+  if (!(v instanceof Uint8Array) || v.length === 0 || v.length > LIMITES_EDITOR_PDF.bytes) {
+    throw new Error(`Argumento no válido: ${nombre}`);
+  }
+  return v;
+}
+
+/**
+ * Guardar el PDF del editor: el destino sale del diálogo de guardar; reemplazar el original lo
+ * decide el núcleo con `confirmadoSobrescribir`, que aquí solo se comprueba que sea booleano.
+ */
+export function validarGuardarPdf(
+  destino: unknown,
+  datos: unknown,
+  opciones: unknown,
+  elegidas: RutasElegidas,
+): { destino: string; datos: Uint8Array; opciones: OpcionesGuardarPdf } {
+  const d = elegidas.exigir(destino, 'archivo', 'guardar');
+  const o = objetoPlano<Record<string, unknown>>(opciones ?? {}, 'pdf');
+  soloClaves(o, ['confirmadoSobrescribir'], 'pdf');
+  return {
+    destino: d,
+    datos: bytesPdf(datos),
+    opciones:
+      o['confirmadoSobrescribir'] === undefined
+        ? {}
+        : {
+            confirmadoSobrescribir: booleano(o['confirmadoSobrescribir'], 'confirmadoSobrescribir'),
+          },
+  };
+}
+
+/**
+ * Reemplazar el PDF original (P7): la ruta es la del PDF que se abrió (propósito `pdf`, nunca una
+ * inventada por la ventana) y la confirmación debe ser exactamente `true`.
+ */
+export function validarReemplazarPdf(
+  ruta: unknown,
+  datos: unknown,
+  confirmado: unknown,
+  elegidas: RutasElegidas,
+): { ruta: string; datos: Uint8Array; opciones: OpcionesGuardarPdf } {
+  return {
+    ruta: elegidas.exigir(ruta, 'archivo', 'pdf'),
+    datos: bytesPdf(datos),
+    opciones: { confirmadoSobrescribir: confirmado === true },
+  };
+}
+
+/** Una firma para guardar: nombre corto y PNG en base64 (el núcleo vuelve a comprobar el PNG). */
+export function validarFirmaPdf(nombre: unknown, png: unknown): { nombre: string; png: string } {
+  return {
+    nombre: textoAcotado(nombre, 1, 60, 'nombre'),
+    png: textoAcotado(png, 16, Math.ceil(LIMITES_EDITOR_PDF.bytesFirma * 1.4) + 8, 'firma'),
+  };
+}
+
+/* ───────────── Respaldo cifrado en una carpeta sincronizada (F9) ───────────── */
+
+/** La carpeta sale de un diálogo (o de las sugerencias que el propio proceso principal registró). */
+export function validarGuardarRespaldoNube(
+  v: unknown,
+  elegidas: RutasElegidas,
+): { carpeta?: string | null; conservar?: number } {
+  const o = objetoPlano<Record<string, unknown>>(v, 'respaldo');
+  soloClaves(o, ['carpeta', 'conservar'], 'respaldo');
+  const r: { carpeta?: string | null; conservar?: number } = {};
+  if (o['carpeta'] !== undefined) {
+    r.carpeta =
+      o['carpeta'] === null ? null : elegidas.exigir(o['carpeta'], 'carpeta', 'respaldoNube');
+  }
+  if (o['conservar'] !== undefined) r.conservar = enteroEn(o['conservar'], 1, 50, 'conservar');
+  return r;
+}
+
+export function validarRespaldarNube(v: unknown): { frase: string; bases: boolean; ca: boolean } {
+  const o = objetoPlano<Record<string, unknown>>(v, 'respaldo');
+  soloClaves(o, ['frase', 'bases', 'ca'], 'respaldo');
+  return {
+    frase: textoAcotado(o['frase'], 1, FRASE_PERFIL_MAX, 'frase'),
+    bases: booleano(o['bases'], 'bases'),
+    ca: booleano(o['ca'], 'ca'),
+  };
+}
+
+/** Solo el nombre exacto que WolfCore Dev da a sus respaldos: nunca una ruta. */
+export function nombreRespaldoNube(v: unknown): string {
+  const n = textoAcotado(v, 1, 80, 'nombre');
+  if (!/^wolfcore-respaldo-\d{8}-\d{6}(?:-[0-9a-f]{8})?(?:-\d{1,3})?\.wolfnube$/.test(n)) {
+    throw new Error('Argumento no válido: nombre');
+  }
+  return n;
+}
+
+export function fraseRespaldoNube(v: unknown): string {
+  return textoAcotado(v, 1, FRASE_PERFIL_MAX, 'frase');
+}
+
+// ---- Copias de seguridad (G3d) ----
+
+const SERVICIOS_CARPETA_COPIAS = ['onedrive', 'google-drive', 'dropbox', 'otra'] as const;
+const FRECUENCIAS_COPIAS = ['manual', 'diaria', 'semanal'] as const;
+
+/** Destino: la carpeta sale de las sugerencias o del diálogo de copias; S3, campos acotados. */
+function destinoCopias(v: unknown, elegidas: RutasElegidas): ConfigCopias['destino'] {
+  if (v === null) return null;
+  const o = objetoPlano<Record<string, unknown>>(v, 'destino');
+  if (o['tipo'] === 'carpeta') {
+    soloClaves(o, ['tipo', 'servicio', 'ruta'], 'destino');
+    const servicio = o['servicio'];
+    if (!SERVICIOS_CARPETA_COPIAS.includes(servicio as never)) {
+      throw new Error('Argumento no válido: servicio');
+    }
+    return {
+      tipo: 'carpeta',
+      servicio: servicio as (typeof SERVICIOS_CARPETA_COPIAS)[number],
+      ruta: elegidas.exigir(o['ruta'], 'carpeta', 'copias'),
+    };
+  }
+  if (o['tipo'] === 's3') {
+    soloClaves(o, ['tipo', 'endpoint', 'region', 'bucket', 'prefijo', 'estiloRuta'], 'destino');
+    return {
+      tipo: 's3',
+      endpoint: textoAcotado(o['endpoint'], 1, 300, 'endpoint'),
+      region: textoAcotado(o['region'], 1, 40, 'region'),
+      bucket: textoAcotado(o['bucket'], 3, 63, 'bucket'),
+      prefijo: o['prefijo'] === undefined ? '' : textoAcotado(o['prefijo'], 0, 200, 'prefijo'),
+      estiloRuta: o['estiloRuta'] === undefined ? true : booleano(o['estiloRuta'], 'estiloRuta'),
+    };
+  }
+  throw new Error('Argumento no válido: destino');
+}
+
+/** Cambios de la configuración de copias: solo claves conocidas, con su tipo y su rango. */
+export function validarCambiosCopias(v: unknown, elegidas: RutasElegidas): Partial<ConfigCopias> {
+  const o = objetoPlano<Record<string, unknown>>(v, 'copias');
+  soloClaves(
+    o,
+    ['destino', 'incluir', 'frecuencia', 'hora', 'dia', 'conservar', 'cifrar'],
+    'copias',
+  );
+  const r: Partial<ConfigCopias> = {};
+  if (o['destino'] !== undefined) r.destino = destinoCopias(o['destino'], elegidas);
+  if (o['incluir'] !== undefined) {
+    const i = objetoPlano<Record<string, unknown>>(o['incluir'], 'incluir');
+    soloClaves(i, ['proyectos', 'git', 'bases', 'config'], 'incluir');
+    const incluir: Partial<ConfigCopias['incluir']> = {};
+    for (const k of ['proyectos', 'git', 'bases', 'config'] as const) {
+      if (i[k] !== undefined) incluir[k] = booleano(i[k], k);
+    }
+    r.incluir = incluir as ConfigCopias['incluir'];
+  }
+  if (o['frecuencia'] !== undefined) {
+    if (!FRECUENCIAS_COPIAS.includes(o['frecuencia'] as never)) {
+      throw new Error('Argumento no válido: frecuencia');
+    }
+    r.frecuencia = o['frecuencia'] as ConfigCopias['frecuencia'];
+  }
+  if (o['hora'] !== undefined) {
+    const h = textoAcotado(o['hora'], 5, 5, 'hora');
+    if (!HORA_COPIA_VALIDA.test(h)) throw new Error('Argumento no válido: hora');
+    r.hora = h;
+  }
+  if (o['dia'] !== undefined) r.dia = enteroEn(o['dia'], 0, 6, 'dia');
+  if (o['conservar'] !== undefined) r.conservar = enteroEn(o['conservar'], 1, 100, 'conservar');
+  if (o['cifrar'] !== undefined) r.cifrar = booleano(o['cifrar'], 'cifrar');
+  return r;
+}
+
+/** Destino de «Probar conexión» (sin guardar): mismas reglas que al guardarlo. */
+export function validarDestinoProbar(v: unknown, elegidas: RutasElegidas): ConfigCopias['destino'] {
+  const d = destinoCopias(v, elegidas);
+  if (!d) throw new Error('Argumento no válido: destino');
+  return d;
+}
+
+/** Claves de S3: solo `clave` y `secreta`, acotadas (el núcleo valida su forma). */
+export function validarClavesS3(v: unknown): { clave?: string; secreta?: string } {
+  const o = objetoPlano<Record<string, unknown>>(v, 'claves');
+  soloClaves(o, ['clave', 'secreta'], 'claves');
+  const r: { clave?: string; secreta?: string } = {};
+  if (o['clave'] !== undefined) r.clave = textoAcotado(o['clave'], 1, 256, 'clave');
+  if (o['secreta'] !== undefined) r.secreta = textoAcotado(o['secreta'], 1, 256, 'secreta');
+  if (r.clave === undefined && r.secreta === undefined)
+    throw new Error('Argumento no válido: claves');
+  return r;
+}
+
+export function contrasenaCopias(v: unknown): string {
+  return textoAcotado(v, 1, 1024, 'contraseña');
+}
+
+/** `{ contrasena? }` de «Hacer copia ahora» (la contraseña de esta vez, si no se recordó). */
+export function opcionesHacerCopia(v: unknown): { contrasena?: string } {
+  if (v === undefined) return {};
+  const o = objetoPlano<Record<string, unknown>>(v, 'copia');
+  soloClaves(o, ['contrasena'], 'copia');
+  return o['contrasena'] === undefined ? {} : { contrasena: contrasenaCopias(o['contrasena']) };
+}
+
+/**
+ * Opciones de «Abrir la copia»: solo `aceptarSinCifrar` (la confirmación aparte de abrir una copia
+ * sin cifrar con el cifrado activo); el núcleo exige exactamente `true`.
+ */
+export function opcionesPrepararCopia(v: unknown): { aceptarSinCifrar?: boolean } {
+  if (v === undefined) return {};
+  const o = objetoPlano<Record<string, unknown>>(v, 'opciones');
+  soloClaves(o, ['aceptarSinCifrar'], 'opciones');
+  return o['aceptarSinCifrar'] === undefined
+    ? {}
+    : { aceptarSinCifrar: booleano(o['aceptarSinCifrar'], 'aceptarSinCifrar') };
+}
+
+/** Solo el nombre exacto de una copia de WolfCore Dev: nunca una ruta ni otra clave del bucket. */
+export function nombreCopiaIpc(v: unknown): string {
+  const n = textoAcotado(v, 1, 100, 'nombre');
+  if (!PATRON_COPIA.test(n)) throw new Error('Argumento no válido: nombre');
+  return n;
+}
+
+const ID_SITIO_COPIA = /^[a-z0-9][a-z0-9-]{0,127}$/;
+
+export function sitioCopia(v: unknown): string {
+  const id = textoAcotado(v, 1, 128, 'sitio');
+  if (!ID_SITIO_COPIA.test(id)) throw new Error('Argumento no válido: sitio');
+  return id;
+}
+
+/**
+ * Restaurar: id de la copia preparada, carpeta del diálogo de restaurar (o null si solo hay
+ * bases), listas acotadas y `confirmado` tal cual (el núcleo exige exactamente `true`).
+ */
+export function validarRestaurarCopia(
+  v: unknown,
+  elegidas: RutasElegidas,
+): {
+  id: string;
+  carpeta: string | null;
+  proyectos: string[];
+  bases: { instancia: string; base: string }[];
+  config: boolean;
+  confirmado: unknown;
+} {
+  const o = objetoPlano<Record<string, unknown>>(v, 'restaurar');
+  soloClaves(o, ['id', 'carpeta', 'proyectos', 'bases', 'config', 'confirmado'], 'restaurar');
+  const id = textoAcotado(o['id'], 16, 16, 'id');
+  if (!/^[0-9a-f]{16}$/.test(id)) throw new Error('Argumento no válido: id');
+  if (!Array.isArray(o['proyectos']) || o['proyectos'].length > 500) {
+    throw new Error('Argumento no válido: proyectos');
+  }
+  if (!Array.isArray(o['bases']) || o['bases'].length > 200) {
+    throw new Error('Argumento no válido: bases');
+  }
+  const bases = (o['bases'] as unknown[]).map((b) => {
+    const x = objetoPlano<Record<string, unknown>>(b, 'base');
+    soloClaves(x, ['instancia', 'base'], 'base');
+    return {
+      instancia: textoAcotado(x['instancia'], 1, 64, 'instancia'),
+      base: textoAcotado(x['base'], 1, 128, 'base'),
+    };
+  });
+  return {
+    id,
+    carpeta:
+      o['carpeta'] === null || o['carpeta'] === undefined
+        ? null
+        : elegidas.exigir(o['carpeta'], 'carpeta', 'restaurarCopia'),
+    proyectos: (o['proyectos'] as unknown[]).map(sitioCopia),
+    bases,
+    config: booleano(o['config'], 'config'),
+    confirmado: o['confirmado'],
+  };
+}
+
+// ---- Lobo, asistente flotante (F10) ----
+
+const ID_PETICION_LOBO = /^[0-9a-f-]{8,40}$/;
+/** La pregunta se acota otra vez en el núcleo (800); aquí solo se corta lo absurdo antes de copiarlo. */
+const MAX_PREGUNTA_IPC = 2000;
+
+function argumentoLobo(campo: string): ErrorWolf {
+  return new ErrorWolf('lobo.argumento_invalido', `Argumento no válido: ${campo}`, { campo });
+}
+
+/** Id de una pregunta en curso (lo elige la ventana; sirve para cancelarla). */
+export function idPeticionLobo(v: unknown): string {
+  if (typeof v !== 'string' || !ID_PETICION_LOBO.test(v)) throw argumentoLobo('id');
+  return v;
+}
+
+export interface PeticionLoboIpc {
+  id: string;
+  pregunta: string;
+  /** null = el Ollama local. */
+  proveedorId: string | null;
+  confirmadoNube: boolean;
+  idioma: string;
+  /** Con `proveedorId: null`: el modelo local elegido (el núcleo lo comprueba contra lo instalado). */
+  modeloLocal?: { motor: 'ollama' | 'lmstudio'; modelo: string };
+  /** G4: imágenes adjuntas (el núcleo comprueba firma, tamaño y visión del modelo). */
+  imagenes?: { tipo: 'image/png' | 'image/jpeg' | 'image/webp'; base64: string }[];
+  /** P3b: ids de documentos ya extraídos (el texto lo pone el proceso principal). */
+  documentos?: string[];
+  confirmadoDocumentos?: boolean;
+  /** Turnos anteriores de la conversación (el núcleo los vuelve a acotar y limpiar). */
+  historial?: { rol: 'usuario' | 'asistente'; texto: string }[];
+}
+
+/** Historial de Zen-Pas: pocos turnos, cortos (el núcleo los acota otra vez a ≈4.000 caracteres). */
+const MAX_TURNOS_LOBO_IPC = 24;
+const MAX_TURNO_LOBO_IPC = 8000;
+
+function historialLoboIpc(v: unknown): NonNullable<PeticionLoboIpc['historial']> {
+  if (v === undefined) return [];
+  if (!Array.isArray(v) || v.length > MAX_TURNOS_LOBO_IPC) throw argumentoLobo('historial');
+  return v.map((x: unknown) => {
+    let t: Record<string, unknown>;
+    try {
+      t = objetoPlano<Record<string, unknown>>(x, 'historial');
+    } catch {
+      throw argumentoLobo('historial');
+    }
+    for (const k of Object.keys(t))
+      if (k !== 'rol' && k !== 'texto') throw argumentoLobo('historial');
+    const rol = t['rol'];
+    const texto = t['texto'];
+    if (
+      (rol !== 'usuario' && rol !== 'asistente') ||
+      typeof texto !== 'string' ||
+      texto.length > MAX_TURNO_LOBO_IPC
+    ) {
+      throw argumentoLobo('historial');
+    }
+    return { rol, texto };
+  });
+}
+
+/** `{modeloLocal?}` de `lobo.calentar`: solo un motor y un nombre con forma de modelo. */
+export function calentarLobo(
+  v: unknown,
+): { motor: 'ollama' | 'lmstudio'; modelo: string } | undefined {
+  if (v === undefined || v === null) return undefined;
+  let m: Record<string, unknown>;
+  try {
+    m = objetoPlano<Record<string, unknown>>(v, 'modeloLocal');
+  } catch {
+    throw argumentoLobo('modeloLocal');
+  }
+  for (const k of Object.keys(m))
+    if (k !== 'motor' && k !== 'modelo') throw argumentoLobo('modeloLocal');
+  const motor = m['motor'];
+  const modelo = m['modelo'];
+  if (
+    (motor !== 'ollama' && motor !== 'lmstudio') ||
+    typeof modelo !== 'string' ||
+    !/^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$/.test(modelo)
+  ) {
+    throw argumentoLobo('modeloLocal');
+  }
+  return { motor, modelo };
+}
+
+/** `{id, pregunta, proveedorId, confirmadoNube?, idioma}` de `lobo.preguntar`: claves cerradas. */
+export function peticionLobo(v: unknown): PeticionLoboIpc {
+  let o: Record<string, unknown>;
+  try {
+    o = objetoPlano<Record<string, unknown>>(v, 'peticion');
+  } catch {
+    throw argumentoLobo('peticion');
+  }
+  const permitidas = [
+    'id',
+    'pregunta',
+    'proveedorId',
+    'confirmadoNube',
+    'idioma',
+    'modeloLocal',
+    'imagenes',
+    'documentos',
+    'confirmadoDocumentos',
+    'historial',
+  ];
+  for (const k of Object.keys(o)) if (!permitidas.includes(k)) throw argumentoLobo('peticion');
+  const id = idPeticionLobo(o['id']);
+  const pregunta = o['pregunta'];
+  if (typeof pregunta !== 'string' || pregunta.length > MAX_PREGUNTA_IPC) {
+    throw argumentoLobo('pregunta');
+  }
+  const prov = o['proveedorId'];
+  if (prov !== null && (typeof prov !== 'string' || !ID_PROVEEDOR_IA.test(prov))) {
+    throw argumentoLobo('proveedor');
+  }
+  const nube = o['confirmadoNube'];
+  if (nube !== undefined && typeof nube !== 'boolean') throw argumentoLobo('confirmadoNube');
+  const idioma = o['idioma'];
+  if (typeof idioma !== 'string' || !/^[a-z]{2}$/.test(idioma)) throw argumentoLobo('idioma');
+  const ml = o['modeloLocal'];
+  let modeloLocal: PeticionLoboIpc['modeloLocal'];
+  if (ml !== undefined) {
+    // Solo con el Ollama o LM Studio locales (sin proveedor); el nombre se vuelve a comprobar en el núcleo.
+    if (prov !== null) throw argumentoLobo('modeloLocal');
+    let m: Record<string, unknown>;
+    try {
+      m = objetoPlano<Record<string, unknown>>(ml, 'modeloLocal');
+    } catch {
+      throw argumentoLobo('modeloLocal');
+    }
+    for (const k of Object.keys(m))
+      if (k !== 'motor' && k !== 'modelo') throw argumentoLobo('modeloLocal');
+    const motor = m['motor'];
+    const modelo = m['modelo'];
+    if (
+      (motor !== 'ollama' && motor !== 'lmstudio') ||
+      typeof modelo !== 'string' ||
+      !/^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$/.test(modelo)
+    ) {
+      throw argumentoLobo('modeloLocal');
+    }
+    modeloLocal = { motor, modelo };
+  }
+  const imagenes =
+    o['imagenes'] === undefined ? [] : imagenesIpc(o['imagenes'], () => argumentoLobo('imagenes'));
+  const documentos = idsDocumentosIpc(o['documentos'], () => argumentoLobo('documentos'));
+  const confDocs = o['confirmadoDocumentos'];
+  if (confDocs !== undefined && typeof confDocs !== 'boolean') {
+    throw argumentoLobo('confirmadoDocumentos');
+  }
+  const historial = historialLoboIpc(o['historial']);
+  return {
+    id,
+    pregunta,
+    proveedorId: prov,
+    confirmadoNube: nube === true,
+    idioma,
+    ...(historial.length > 0 ? { historial } : {}),
+    ...(modeloLocal ? { modeloLocal } : {}),
+    ...(imagenes.length > 0 ? { imagenes } : {}),
+    ...(documentos.length > 0 ? { documentos } : {}),
+    ...(confDocs === true ? { confirmadoDocumentos: true } : {}),
+  };
+}
+
+/** P3b: ids de documentos ya extraídos (`d-` y 24 cifras hexadecimales), sin repetir y pocos. */
+export function idsDocumentosIpc(v: unknown, error: () => ErrorWolf): string[] {
+  if (v === undefined) return [];
+  if (!Array.isArray(v) || v.length > MAX_DOCUMENTOS_CHAT) throw error();
+  const vistos = new Set<string>();
+  for (const id of v) {
+    if (typeof id !== 'string' || !/^d-[0-9a-f]{24}$/.test(id) || vistos.has(id)) throw error();
+    vistos.add(id);
+  }
+  return [...vistos];
+}
+
+/** P3b: un documento elegido, pegado o arrastrado: nombre corto y bytes con tope ANTES de abrirlo. */
+export function documentoIpc(
+  nombre: unknown,
+  datos: unknown,
+): { nombre: string; datos: Uint8Array } {
+  if (
+    typeof nombre !== 'string' ||
+    nombre.length === 0 ||
+    nombre.length > 1000 ||
+    [...nombre].some((c) => c.charCodeAt(0) < 0x20)
+  ) {
+    throw argumentoChat('nombre');
+  }
+  if (!(datos instanceof Uint8Array) || datos.byteLength > MAX_BYTES_DOCUMENTO) {
+    throw argumentoChat('datos');
+  }
+  return { nombre, datos };
+}
+
+// ---- Dictado por voz (G4) ----
+
+function argumentoVoz(campo: string): ErrorWolf {
+  return new ErrorWolf('voz.argumento_invalido', `Argumento no válido: ${campo}`, { campo });
+}
+
+/** `voz.guardar`: claves cerradas y tipos simples (el núcleo valida cada valor contra sus listas). */
+export function configVozIpc(v: unknown): Record<string, string | null> {
+  let o: Record<string, unknown>;
+  try {
+    o = objetoPlano<Record<string, unknown>>(v, 'config');
+  } catch {
+    throw argumentoVoz('config');
+  }
+  const salida: Record<string, string | null> = {};
+  for (const [k, x] of Object.entries(o)) {
+    if (!['via', 'modeloLocal', 'proveedorId', 'modelo', 'idioma'].includes(k)) {
+      throw argumentoVoz('config');
+    }
+    if (x !== null && (typeof x !== 'string' || x.length > 200)) throw argumentoVoz(k);
+    salida[k] = x;
+  }
+  return salida;
+}
+
+/** `voz.transcribir`: el WAV del micrófono (acotado en bytes), quién dicta y el idioma de la app. */
+export function peticionDictado(v: unknown): {
+  audio: Uint8Array;
+  origen: 'zenpas' | 'chat';
+  idioma: string;
+} {
+  let o: Record<string, unknown>;
+  try {
+    o = objetoPlano<Record<string, unknown>>(v, 'peticion');
+  } catch {
+    throw argumentoVoz('peticion');
+  }
+  for (const k of Object.keys(o)) {
+    if (k !== 'audio' && k !== 'origen' && k !== 'idioma') throw argumentoVoz('peticion');
+  }
+  const audio = o['audio'];
+  if (
+    !(audio instanceof Uint8Array) ||
+    audio.byteLength === 0 ||
+    audio.byteLength > MAX_BYTES_AUDIO
+  ) {
+    throw argumentoVoz('audio');
+  }
+  const origen = o['origen'];
+  if (origen !== 'zenpas' && origen !== 'chat') throw argumentoVoz('origen');
+  const idioma = o['idioma'];
+  if (typeof idioma !== 'string' || !/^[a-z]{2}$/.test(idioma)) throw argumentoVoz('idioma');
+  return { audio, origen, idioma };
+}
+
+/** `lecturaNube.guardar`: claves cerradas y tipos simples (el núcleo valida cada valor). */
+export function configLecturaNubeIpc(v: unknown): Record<string, string | null> {
+  let o: Record<string, unknown>;
+  try {
+    o = objetoPlano<Record<string, unknown>>(v, 'config');
+  } catch {
+    throw argumentoVoz('config');
+  }
+  const salida: Record<string, string | null> = {};
+  for (const [k, x] of Object.entries(o)) {
+    if (!['proveedorId', 'modelo', 'voz'].includes(k)) throw argumentoVoz('config');
+    if (x !== null && (typeof x !== 'string' || x.length > 200)) throw argumentoVoz(k);
+    salida[k] = x;
+  }
+  return salida;
+}
+
+/** Tope del texto de un trozo de lectura (el del proveedor; la ventana manda trozos cortos). */
+const MAX_TEXTO_LECTURA_IPC = 4096;
+
+/** `lecturaNube.sintetizar`: un trozo de texto y quién lo lee (para el historial de uso). */
+/** Lo que se dice en lugar de una ruta o una clave: palabras, sin barras, dos puntos ni cifras. */
+const MARCADOR_LECTURA_IPC = /^[\p{L}\p{M}][\p{L}\p{M} '’-]{0,39}$/u;
+
+function marcadoresLectura(v: unknown): { ruta: string; clave: string } {
+  let o: Record<string, unknown>;
+  try {
+    o = objetoPlano<Record<string, unknown>>(v, 'marcadores');
+  } catch {
+    throw argumentoVoz('marcadores');
+  }
+  for (const k of Object.keys(o)) {
+    if (k !== 'ruta' && k !== 'clave') throw argumentoVoz('marcadores');
+  }
+  const { ruta, clave } = o;
+  if (typeof ruta !== 'string' || !MARCADOR_LECTURA_IPC.test(ruta)) {
+    throw argumentoVoz('marcadores');
+  }
+  if (typeof clave !== 'string' || !MARCADOR_LECTURA_IPC.test(clave)) {
+    throw argumentoVoz('marcadores');
+  }
+  return { ruta, clave };
+}
+
+export function peticionLecturaNube(v: unknown): {
+  texto: string;
+  origen: 'zenpas' | 'chat' | 'prueba';
+  marcadores?: { ruta: string; clave: string };
+} {
+  let o: Record<string, unknown>;
+  try {
+    o = objetoPlano<Record<string, unknown>>(v, 'peticion');
+  } catch {
+    throw argumentoVoz('peticion');
+  }
+  for (const k of Object.keys(o)) {
+    if (k !== 'texto' && k !== 'origen' && k !== 'marcadores') throw argumentoVoz('peticion');
+  }
+  const marcadores = o['marcadores'] === undefined ? undefined : marcadoresLectura(o['marcadores']);
+  const texto = o['texto'];
+  if (typeof texto !== 'string' || texto.trim() === '' || texto.length > MAX_TEXTO_LECTURA_IPC) {
+    throw argumentoVoz('texto');
+  }
+  const origen = o['origen'];
+  if (origen !== 'zenpas' && origen !== 'chat' && origen !== 'prueba') {
+    throw argumentoVoz('origen');
+  }
+  return { texto, origen, ...(marcadores ? { marcadores } : {}) };
+}
+
+// ---- Proveedores de voz en la nube y voces de Windows (P4a) ----
+
+/** `azure` o `elevenlabs`: lista cerrada (va en el id del secreto y decide el host). */
+export function proveedorVozNubeIpc(v: unknown): 'azure' | 'elevenlabs' {
+  if (v !== 'azure' && v !== 'elevenlabs') throw argumentoVoz('proveedor');
+  return v;
+}
+
+/** `vocesNube.guardar`: `null` (quitar) o `{ region? }`; el núcleo valida la región. */
+export function configVozNubeIpc(v: unknown): { region?: string } | null {
+  if (v === null) return null;
+  let o: Record<string, unknown>;
+  try {
+    o = objetoPlano<Record<string, unknown>>(v, 'config');
+  } catch {
+    throw argumentoVoz('config');
+  }
+  for (const k of Object.keys(o)) if (k !== 'region') throw argumentoVoz('config');
+  const region = o['region'];
+  if (region === undefined) return {};
+  if (typeof region !== 'string' || region.length > 40) throw argumentoVoz('region');
+  return { region };
+}
+
+const VELOCIDAD_VOZ_MIN = 0.5;
+const VELOCIDAD_VOZ_MAX = 2;
+
+function velocidadVoz(v: unknown): number {
+  if (
+    typeof v !== 'number' ||
+    !Number.isFinite(v) ||
+    v < VELOCIDAD_VOZ_MIN ||
+    v > VELOCIDAD_VOZ_MAX
+  ) {
+    throw argumentoVoz('velocidad');
+  }
+  return v;
+}
+
+/** La frase de muestra del idioma pedido (`es`, `es-CO`…); el idioma tiene que tener buena forma. */
+function textoMuestraVoz(v: unknown): string {
+  if (typeof v !== 'string' || !IDIOMA_MUESTRA_VOZ.test(v)) throw argumentoVoz('muestra');
+  return muestraPruebaVoz(v);
+}
+
+/** `vocesNube.sintetizar`: un trozo de texto, el proveedor, su voz y quién lo lee. */
+export function peticionVozNube(v: unknown): {
+  proveedor: 'azure' | 'elevenlabs';
+  voz: string;
+  texto: string;
+  origen: 'zenpas' | 'chat' | 'prueba';
+  velocidad?: number;
+  marcadores?: { ruta: string; clave: string };
+} {
+  let o: Record<string, unknown>;
+  try {
+    o = objetoPlano<Record<string, unknown>>(v, 'peticion');
+  } catch {
+    throw argumentoVoz('peticion');
+  }
+  for (const k of Object.keys(o)) {
+    if (
+      !['proveedor', 'voz', 'texto', 'muestra', 'origen', 'velocidad', 'marcadores'].includes(k)
+    ) {
+      throw argumentoVoz('peticion');
+    }
+  }
+  const proveedor = proveedorVozNubeIpc(o['proveedor']);
+  const voz = o['voz'];
+  // Forma general (el núcleo aplica la exacta de cada proveedor): sin barras, puntos ni espacios.
+  if (typeof voz !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9:-]{1,79}$/.test(voz)) {
+    throw argumentoVoz('voz');
+  }
+  const origen = o['origen'];
+  if (origen !== 'zenpas' && origen !== 'chat' && origen !== 'prueba') {
+    throw argumentoVoz('origen');
+  }
+  // «Escuchar»: la frase de muestra del idioma de la voz (solo como prueba), en vez de un texto.
+  if (o['muestra'] !== undefined && (o['texto'] !== undefined || origen !== 'prueba')) {
+    throw argumentoVoz('muestra');
+  }
+  const texto = o['muestra'] !== undefined ? textoMuestraVoz(o['muestra']) : o['texto'];
+  if (typeof texto !== 'string' || texto.trim() === '' || texto.length > MAX_TEXTO_LECTURA_IPC) {
+    throw argumentoVoz('texto');
+  }
+  const marcadores = o['marcadores'] === undefined ? undefined : marcadoresLectura(o['marcadores']);
+  const velocidad = o['velocidad'] === undefined ? undefined : velocidadVoz(o['velocidad']);
+  return {
+    proveedor,
+    voz,
+    texto,
+    origen,
+    ...(velocidad !== undefined ? { velocidad } : {}),
+    ...(marcadores ? { marcadores } : {}),
+  };
+}
+
+/** Tope del texto de una síntesis con una voz de Windows (el del núcleo). */
+const MAX_TEXTO_VOZ_WINDOWS_IPC = 5000;
+
+/** `vocesWindows.sintetizar`: la voz (`sapi:…` u `onecore:…`), el texto y la velocidad. */
+export function peticionVozWindows(v: unknown): { voz: string; texto: string; velocidad: number } {
+  let o: Record<string, unknown>;
+  try {
+    o = objetoPlano<Record<string, unknown>>(v, 'peticion');
+  } catch {
+    throw argumentoVoz('peticion');
+  }
+  for (const k of Object.keys(o)) {
+    if (k !== 'voz' && k !== 'texto' && k !== 'muestra' && k !== 'velocidad') {
+      throw argumentoVoz('peticion');
+    }
+  }
+  if (!esIdVozWindows(o['voz'])) throw argumentoVoz('voz');
+  if (o['muestra'] !== undefined && o['texto'] !== undefined) throw argumentoVoz('muestra');
+  const texto = o['muestra'] !== undefined ? textoMuestraVoz(o['muestra']) : o['texto'];
+  if (
+    typeof texto !== 'string' ||
+    texto.trim() === '' ||
+    texto.length > MAX_TEXTO_VOZ_WINDOWS_IPC
+  ) {
+    throw argumentoVoz('texto');
+  }
+  return {
+    voz: o['voz'],
+    texto,
+    velocidad: o['velocidad'] === undefined ? 1 : velocidadVoz(o['velocidad']),
+  };
+}
+
+// ---- Chat libre (G3c) ----
+
+const ID_PETICION_CHAT = /^[0-9a-f-]{8,40}$/;
+const ID_CONVERSACION_CHAT = /^c-[0-9a-f]{16}$/;
+/** Un poco más que el máximo de una imagen en base64 (el núcleo vuelve a decodificar y medir). */
+const MAX_BASE64_IPC = Math.ceil((MAX_BYTES_IMAGEN * 4) / 3) + 16;
+
+/** P3b: ids de documentos de `chat.revisar`. */
+export function idsDocumentosChat(v: unknown): string[] {
+  return idsDocumentosIpc(v, () => argumentoChat('documentos'));
+}
+
+function argumentoChat(campo: string): ErrorWolf {
+  return new ErrorWolf('chat.argumento_invalido', `Argumento no válido: ${campo}`, { campo });
+}
+
+/**
+ * Imágenes de una petición (Chat y Zen-Pas): una lista corta de `{ tipo, base64 }` con claves
+ * cerradas, tipo de la lista y base64 acotado. La firma y el tamaño real los mide el núcleo.
+ */
+function imagenesIpc(
+  v: unknown,
+  error: () => ErrorWolf,
+): { tipo: (typeof TIPOS_IMAGEN_CHAT)[number]; base64: string }[] {
+  if (!Array.isArray(v) || v.length > MAX_IMAGENES_CHAT) throw error();
+  return v.map((x) => {
+    let i: Record<string, unknown>;
+    try {
+      i = objetoPlano<Record<string, unknown>>(x, 'imagen');
+    } catch {
+      throw error();
+    }
+    for (const k of Object.keys(i)) if (k !== 'tipo' && k !== 'base64') throw error();
+    const tipo = i['tipo'];
+    const base64 = i['base64'];
+    if (
+      typeof tipo !== 'string' ||
+      !(TIPOS_IMAGEN_CHAT as readonly string[]).includes(tipo) ||
+      typeof base64 !== 'string' ||
+      base64 === '' ||
+      base64.length > MAX_BASE64_IPC
+    ) {
+      throw error();
+    }
+    return { tipo: tipo as (typeof TIPOS_IMAGEN_CHAT)[number], base64 };
+  });
+}
+
+/** Id de una petición del Chat (lo elige la ventana; sirve para cancelarla). */
+export function idPeticionChat(v: unknown): string {
+  if (typeof v !== 'string' || !ID_PETICION_CHAT.test(v)) throw argumentoChat('id');
+  return v;
+}
+
+export function idConversacionChat(v: unknown): string {
+  if (typeof v !== 'string' || !ID_CONVERSACION_CHAT.test(v)) throw argumentoChat('id');
+  return v;
+}
+
+function seleccionChat(v: unknown): SeleccionChat {
+  let o: Record<string, unknown>;
+  try {
+    o = objetoPlano<Record<string, unknown>>(v, 'seleccion');
+  } catch {
+    throw argumentoChat('seleccion');
+  }
+  const solo = (permitidas: readonly string[]): void => {
+    for (const k of Object.keys(o)) if (!permitidas.includes(k)) throw argumentoChat('seleccion');
+  };
+  switch (o['tipo']) {
+    case 'auto':
+      solo(['tipo']);
+      return { tipo: 'auto' };
+    case 'local': {
+      solo(['tipo', 'motor', 'modelo']);
+      const motor = o['motor'];
+      const modelo = o['modelo'];
+      if (
+        (motor !== 'ollama' && motor !== 'lmstudio') ||
+        typeof modelo !== 'string' ||
+        !/^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$/.test(modelo)
+      ) {
+        throw argumentoChat('seleccion');
+      }
+      return { tipo: 'local', motor, modelo };
+    }
+    case 'proveedor':
+    case 'combo': {
+      solo(['tipo', 'id']);
+      const id = o['id'];
+      if (typeof id !== 'string' || !ID_PROVEEDOR_IA.test(id)) throw argumentoChat('seleccion');
+      return { tipo: o['tipo'], id };
+    }
+    default:
+      throw argumentoChat('seleccion');
+  }
+}
+
+/**
+ * `chat.enviar`: claves cerradas y formas comprobadas. El texto y las imágenes se vuelven a medir en
+ * el núcleo (tipo, firma de los bytes, tamaños); aquí solo se corta lo absurdo antes de copiarlo.
+ */
+export function peticionChat(v: unknown): PeticionChat {
+  let o: Record<string, unknown>;
+  try {
+    o = objetoPlano<Record<string, unknown>>(v, 'peticion');
+  } catch {
+    throw argumentoChat('peticion');
+  }
+  const permitidas = [
+    'id',
+    'conversacionId',
+    'texto',
+    'imagenes',
+    'seleccion',
+    'idioma',
+    'secretos',
+    'regenerar',
+    'documentos',
+    'documentosNubeOk',
+  ];
+  for (const k of Object.keys(o)) if (!permitidas.includes(k)) throw argumentoChat('peticion');
+  const id = idPeticionChat(o['id']);
+  const conv = o['conversacionId'];
+  const conversacionId = conv === null ? null : idConversacionChat(conv);
+  const texto = o['texto'];
+  if (
+    typeof texto !== 'string' ||
+    texto.length > MAX_TEXTO_CHAT + 1000 ||
+    [...texto].some((c) => c.charCodeAt(0) < 0x20 && !'\t\r\n'.includes(c))
+  ) {
+    throw argumentoChat('texto');
+  }
+  const imagenes = imagenesIpc(o['imagenes'], () => argumentoChat('imagenes'));
+  const idioma = o['idioma'];
+  if (typeof idioma !== 'string' || !/^[a-z]{2}$/.test(idioma)) throw argumentoChat('idioma');
+  const secretos = o['secretos'];
+  if (secretos !== undefined && secretos !== 'quitar' && secretos !== 'enviar') {
+    throw argumentoChat('secretos');
+  }
+  const regenerar = o['regenerar'];
+  if (regenerar !== undefined && typeof regenerar !== 'boolean') throw argumentoChat('regenerar');
+  const documentos = idsDocumentosIpc(o['documentos'], () => argumentoChat('documentos'));
+  const docsNube = o['documentosNubeOk'];
+  if (docsNube !== undefined && typeof docsNube !== 'boolean') {
+    throw argumentoChat('documentosNubeOk');
+  }
+  return {
+    id,
+    conversacionId,
+    texto,
+    imagenes,
+    seleccion: seleccionChat(o['seleccion']),
+    idioma,
+    ...(secretos ? { secretos } : {}),
+    ...(regenerar === true ? { regenerar: true } : {}),
+    ...(documentos.length > 0 ? { documentos } : {}),
+    ...(docsNube === true ? { documentosNubeOk: true } : {}),
+  };
+}
+
+/** Títulos de la conversación exportada, en el idioma de la interfaz: cortos y sin controles. */
+export function etiquetasExportarChat(v: unknown): Omit<EtiquetasExportacion, 'fecha'> {
+  let o: Record<string, unknown>;
+  try {
+    o = objetoPlano<Record<string, unknown>>(v, 'etiquetas');
+  } catch {
+    throw argumentoChat('etiquetas');
+  }
+  const claves = ['usuario', 'asistente', 'exportadoEl', 'con'] as const;
+  for (const k of Object.keys(o)) {
+    if (!(claves as readonly string[]).includes(k)) throw argumentoChat('etiquetas');
+  }
+  const t = (k: (typeof claves)[number]): string => {
+    const x = o[k];
+    if (typeof x !== 'string' || x.trim() === '' || x.length > 60 || tieneControl(x)) {
+      throw argumentoChat('etiquetas');
+    }
+    return x.trim();
+  };
+  return {
+    usuario: t('usuario'),
+    asistente: t('asistente'),
+    exportadoEl: t('exportadoEl'),
+    con: t('con'),
+  };
+}
+
+/**
+ * Q11: «Guardar como archivo» de un bloque de código: el código es texto acotado y el lenguaje, un
+ * nombre corto (letras, números y `+#._-`) o vacío. La extensión la decide el núcleo con su lista.
+ */
+export function codigoGuardarChat(
+  codigo: unknown,
+  lenguaje: unknown,
+): { codigo: string; lenguaje: string } {
+  if (typeof codigo !== 'string' || codigo === '' || codigo.length > MAX_CODIGO_GUARDAR) {
+    throw argumentoChat('codigo');
+  }
+  if (lenguaje === undefined || lenguaje === null) return { codigo, lenguaje: '' };
+  if (
+    typeof lenguaje !== 'string' ||
+    lenguaje.length > MAX_LENGUAJE_CODIGO ||
+    !/^[A-Za-z0-9+#._-]*$/.test(lenguaje)
+  ) {
+    throw argumentoChat('lenguaje');
+  }
+  return { codigo, lenguaje };
+}
+
+/** Las acciones que borran o aceptan algo del Chat solo pasan con la confirmación del diálogo (`true`). */
+export function confirmadoChat(v: unknown): void {
+  if (v !== true) {
+    throw new ErrorWolf(
+      'chat.sin_confirmar',
+      'Confirme la acción en el diálogo antes de continuar.',
+    );
+  }
+}
+
+export function idsProveedorChat(v: unknown): string[] {
+  if (!Array.isArray(v) || v.length === 0 || v.length > 10) throw argumentoChat('proveedores');
+  return v.map((x) => {
+    if (typeof x !== 'string' || !ID_PROVEEDOR_IA.test(x)) throw argumentoChat('proveedores');
+    return x;
+  });
+}
+
+export function textoChat(v: unknown, max: number, campo: string): string {
+  if (typeof v !== 'string' || v.length > max) throw argumentoChat(campo);
+  return v;
+}
+
+/** Topes de «Recibir archivos» (G5a): claves cerradas y enteros; el núcleo valida los rangos. */
+export function recibirCompartir(v: unknown): { maxArchivoMb: number; maxTotalMb: number } | null {
+  if (v === undefined || v === null) return null;
+  const o = objetoPlano<Record<string, unknown>>(v, 'recibir');
+  soloClaves(o, ['maxArchivoMb', 'maxTotalMb'], 'recibir');
+  return {
+    maxArchivoMb: enteroEn(o.maxArchivoMb, 1, 1_000_000, 'maxArchivoMb'),
+    maxTotalMb: enteroEn(o.maxTotalMb, 1, 1_000_000, 'maxTotalMb'),
+  };
+}
+
+/** Usuario y contraseña opcionales de Compartir (G1): claves cerradas; el núcleo valida el contenido. */
+export function accesoCompartir(v: unknown): { usuario: string; clave: string } | null {
+  if (v === undefined || v === null) return null;
+  const o = objetoPlano<Record<string, unknown>>(v, 'acceso');
+  soloClaves(o, ['usuario', 'clave'], 'acceso');
+  return {
+    usuario: textoAcotado(o.usuario, 1, 64, 'usuario'),
+    clave: textoAcotado(o.clave, 1, 128, 'contraseña'),
+  };
+}
+
+/**
+ * Opciones de la imagen a texto que manda la ventana: solo las claves conocidas, cada una con su
+ * tipo (listas cerradas, booleanos, la lista blanca acotada y las imágenes procesadas con tope).
+ * El núcleo vuelve a comprobar todo (y que las imágenes sean PNG de tamaño razonable).
+ */
+export function opcionesOcr(v: unknown): OpcionesLecturaOcr {
+  if (v === undefined || v === null) return {};
+  const o = objetoPlano<Record<string, unknown>>(v, 'opciones');
+  const r: OpcionesLecturaOcr = {};
+  for (const clave of Object.keys(o)) {
+    if (
+      !['modo', 'procesada', 'gris', 'listaBlanca', 'patron', 'corregir', 'codigos'].includes(clave)
+    ) {
+      throw new Error('Argumento no válido: opciones');
+    }
+  }
+  if (o['modo'] !== undefined) r.modo = unoDe(o['modo'], MODOS_OCR, 'modo');
+  if (o['patron'] !== undefined) r.patron = unoDe(o['patron'], PATRONES_OCR, 'patrón');
+  if (o['corregir'] !== undefined) r.corregir = booleano(o['corregir'], 'corregir');
+  if (o['codigos'] !== undefined) r.codigos = booleano(o['codigos'], 'códigos');
+  if (o['listaBlanca'] !== undefined) {
+    r.listaBlanca = textoAcotado(o['listaBlanca'], 0, LISTA_BLANCA_MAX, 'lista blanca');
+  }
+  if (o['procesada'] !== undefined) {
+    r.procesada = bytesAcotados(o['procesada'], LIMITES_OCR.bytesEntrada, 'imagen procesada');
+  }
+  if (o['gris'] !== undefined) {
+    r.gris = bytesAcotados(o['gris'], LIMITES_OCR.bytesEntrada, 'imagen en gris');
+  }
+  return r;
 }

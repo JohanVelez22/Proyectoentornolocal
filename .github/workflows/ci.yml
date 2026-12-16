@@ -19,8 +19,15 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+      # vue-tsc sobre todo el renderer pasa de los 2 GB de heap por defecto en macOS (arm64).
       - run: npm run typecheck
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+      # Plazo propio del paso: si las pruebas se cuelgan (en macOS el trabajo se cancelaba a los
+      # 15 min sin guardar el registro), el paso falla y el registro queda para ver dónde.
+      # 30 min: en Windows tarda unos 14 min en un ejecutor normal y un ejecutor lento pasó de 20.
       - run: npm test
+        timeout-minutes: 30
 
   # Empaquetado (electron-builder --dir: sin instalador ni firma) en los tres sistemas y prueba de humo
   # sobre la app empaquetada y sobre out/. La prueba solo corre en Windows: el núcleo aún no tiene
@@ -52,7 +59,19 @@ jobs:
         if: runner.os == 'Windows'
         run: npm run humo -w @pel/desktop -- --out
       - name: Empaquetar (sin instalador)
+        if: runner.os != 'Windows'
         run: npm run dist:dir -w @pel/desktop
+      - name: Empaquetar con instalador (solo Windows)
+        if: runner.os == 'Windows'
+        run: npm run dist:win -w @pel/desktop
+      - name: Comprobar el empaquetado de koffi (solo Windows)
+        if: runner.os == 'Windows'
+        run: node apps/desktop/scripts/comprobar-koffi.mjs
       - name: Prueba de humo del empaquetado (solo Windows)
         if: runner.os == 'Windows'
         run: npm run humo -w @pel/desktop
+      # El ejecutor es un Windows recién creado: instalar, abrir, desinstalar y actualizar desde la
+      # última versión pública.
+      - name: Prueba del instalador (solo Windows)
+        if: runner.os == 'Windows'
+        run: node apps/desktop/scripts/probar-instalador.mjs

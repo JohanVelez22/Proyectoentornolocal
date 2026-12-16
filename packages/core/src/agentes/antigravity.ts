@@ -3,10 +3,10 @@ import { ErrorWolf } from '../errores';
 import type { DefAgente } from './agentes';
 
 /**
- * Antigravity CLI (`agy`, Google). Su instalador oficial es un script remoto
- * (`irm https://antigravity.google/cli/install.ps1 | iex`, o `winget install
- * Google.AntigravityCLI`) sin huella publicada que se pueda fijar: WolfCore Dev no lo ejecuta;
- * solo lo detecta y enlaza a la guía oficial (igual que Hermes). Configuración global en
+ * Antigravity CLI (`agy`, Google). Su script de instalación (`irm …/install.ps1 | iex`) no tiene
+ * huella publicada y WolfCore Dev no lo ejecuta; en Windows se instala con winget
+ * (`Google.AntigravityCLI`, comprobado en microsoft/winget-pkgs: el manifiesto fija el SHA-256 y
+ * winget lo verifica), con un botón. Configuración global en
  * `~/.gemini/config/mcp_config.json` (`mcpServers` con `serverUrl` y `headers`), pero su
  * documentación no describe cómo tomar un valor de una variable de entorno en las cabeceras
  * (solo muestra valores literales): sin eso el token tendría que quedar escrito, así que
@@ -19,6 +19,7 @@ export const ANTIGRAVITY: DefAgente = {
   nombre: 'Antigravity CLI',
   binario: 'agy',
   paquete: null,
+  winget: 'antigravityCli',
   scriptsInstalacion: false,
   guia: 'https://antigravity.google/docs/cli/install',
   formato: 'json',

@@ -1,10 +1,19 @@
 <script setup lang="ts">
-import { Download, Open, Power } from '@vicons/ionicons5';
+import {
+  CheckmarkCircle,
+  CloudDownloadOutline,
+  EllipseOutline,
+  Open,
+  Power,
+} from '@vicons/ionicons5';
 import { NAlert, NButton, NIcon, NTag } from 'naive-ui';
 import { computed } from 'vue';
 import type { EstadoCaptador } from '../../shared/api';
 import { textos } from '../i18n';
+import { ICONOS_CATEGORIA } from '../utilidades/iconosServicio';
 import EstadoPunto from './EstadoPunto.vue';
+
+const IconoCorreo = ICONOS_CATEGORIA.correo;
 
 const props = defineProps<{
   captador: EstadoCaptador;
@@ -23,20 +32,32 @@ const estado = computed(() => (props.captador.encendido ? 'encendido' : 'apagado
 </script>
 
 <template>
-  <article class="tarjeta" :class="{ elegida: captador.elegido }">
+  <article
+    class="tarjeta wc-tarjeta-tema wc-tarjeta-tema--fija"
+    :class="{ elegida: captador.elegido }"
+  >
+    <!-- Misma cabecera que TarjetaServicio: icono, nombre con elipsis y estado a la derecha. -->
     <header class="cabeza">
-      <strong class="nombre">{{ captador.nombre }}</strong>
-      <NTag v-if="captador.opcional" size="small" :bordered="false">{{ t.captador.opcional }}</NTag>
-      <NTag v-if="captador.elegido" size="small" type="success" :bordered="false">
-        {{ t.captador.elegido }}
-      </NTag>
-      <span class="estado">
-        <EstadoPunto v-if="captador.instalado" :estado="estado" />
-        <small v-else class="tenue">{{ t.captador.noInstalado }}</small>
-      </span>
+      <span class="wc-icono-tarjeta"
+        ><NIcon :size="18"><component :is="IconoCorreo" /></NIcon
+      ></span>
+      <div class="titulo">
+        <strong class="nombre" :title="captador.nombre">{{ captador.nombre }}</strong>
+        <!-- Como en Servicios: el estado va bajo el nombre (antes lo recortaba: «Papercu…»). -->
+        <span class="etiquetas">
+          <EstadoPunto
+            class="estado"
+            :estado="captador.instalado ? estado : 'apagado'"
+            :etiqueta="captador.instalado ? undefined : t.captador.noInstalado"
+          />
+          <NTag v-if="captador.opcional" size="small" :bordered="false">{{
+            t.captador.opcional
+          }}</NTag>
+        </span>
+      </div>
     </header>
 
-    <NAlert v-if="captador.avisoMantenimiento" type="warning" :show-icon="false" class="aviso">
+    <NAlert v-if="captador.avisoMantenimiento" type="warning" class="aviso">
       {{ t.captador.avisoMantenimiento }}
     </NAlert>
 
@@ -55,10 +76,36 @@ const estado = computed(() => (props.captador.encendido ? 'encendido' : 'apagado
       </div>
     </dl>
 
+    <!--
+      «Recibe el correo…» entero y ENCIMA de los botones (ronda usuario): así «Instalar» queda al pie
+      y a la misma altura que en las demás tarjetas, sin que el aviso lo empuje (F03: sin cortar).
+    -->
+    <!--
+      El verde y la marca solo cuando está ENCENDIDO (de verdad recibe el correo). Elegido pero
+      apagado o sin instalar, la misma línea va en gris con un círculo vacío: aún no recibe nada.
+    -->
+    <p
+      v-if="captador.elegido"
+      class="elegido"
+      :class="{ activo: captador.encendido }"
+      data-testid="captador-elegido"
+      :data-activo="captador.encendido ? 'si' : 'no'"
+    >
+      <NIcon :size="14" aria-hidden="true"
+        ><CheckmarkCircle v-if="captador.encendido" /><EllipseOutline v-else
+      /></NIcon>
+      {{ t.captador.elegido }}
+    </p>
     <footer class="botones">
-      <NButton v-if="!captador.instalado" size="small" type="primary" @click="emit('instalar')">
+      <NButton
+        v-if="!captador.instalado"
+        type="success"
+        size="small"
+        ghost
+        @click="emit('instalar')"
+      >
         <template #icon
-          ><NIcon><Download /></NIcon
+          ><NIcon><CloudDownloadOutline /></NIcon
         ></template>
         {{ t.captador.instalar }}
       </NButton>
@@ -82,7 +129,7 @@ const estado = computed(() => (props.captador.encendido ? 'encendido' : 'apagado
             ></template>
             {{ t.abrirBuzon }}
           </NButton>
-          <NButton size="small" secondary :loading="ocupado" @click="emit('apagar')">
+          <NButton size="small" ghost :loading="ocupado" @click="emit('apagar')">
             {{ t.captador.apagar }}
           </NButton>
         </template>
@@ -93,58 +140,101 @@ const estado = computed(() => (props.captador.encendido ? 'encendido' : 'apagado
 
 <style scoped>
 .tarjeta {
+  height: 100%;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 14px 16px;
-  border-radius: 12px;
-  border: 1px solid rgba(128, 128, 128, 0.2);
-  background: rgba(128, 128, 128, 0.04);
+  gap: var(--wc-esp-3);
 }
 .tarjeta.elegida {
   border-color: rgba(var(--acento-rgb), 0.55);
 }
 .cabeza {
   display: flex;
+  flex-wrap: nowrap;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--wc-esp-3);
+}
+.titulo {
+  flex: 1 1 0;
+  min-width: 0;
 }
 .nombre {
-  font-size: 14.5px;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--wc-texto-md);
+}
+/* La etiqueta (opcional, elegido) va bajo el nombre; la fila reserva su alto en todas las tarjetas. */
+.etiquetas {
+  overflow: hidden;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--wc-esp-2);
+  min-height: 22px;
+  margin-top: 2px;
+}
+.etiquetas :deep(.n-tag) {
+  min-width: 0;
+  max-width: 100%;
+}
+.etiquetas :deep(.n-tag__content) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .estado {
-  margin-left: auto;
+  flex: none;
+  white-space: nowrap;
 }
 .tenue {
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
   opacity: 0.72;
 }
 .aviso {
-  font-size: 12.5px;
+  font-size: var(--wc-texto-sm);
 }
 .datos {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px 16px;
+  gap: var(--wc-esp-2) var(--wc-esp-4);
   margin: 0;
 }
 .dato dt {
-  font-size: 11px;
+  font-size: var(--wc-texto-xs);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   opacity: 0.72;
 }
 .dato dd {
-  margin: 4px 0 0;
+  margin: var(--wc-esp-1) 0 0;
 }
 .dato code {
   font-family: var(--fuente-mono);
-  font-size: 13px;
+  font-size: var(--wc-texto-sm);
 }
 .botones {
+  margin-top: auto;
   display: flex;
-  gap: 6px;
+  align-items: center;
+  gap: var(--wc-esp-2);
   flex-wrap: wrap;
+}
+/* El aviso se pega a los botones: él toma el espacio libre y los botones siguen al pie. */
+.elegido {
+  display: flex;
+  align-items: center;
+  gap: var(--wc-esp-1);
+  margin: auto 0 0;
+  font-size: var(--wc-texto-xs);
+  font-weight: 600;
+  color: var(--wc-texto-secundario);
+}
+/* Bien hecho (15 dic): el captador que YA recibe el correo, en esmeralda con su marca y su texto. */
+.elegido.activo {
+  color: var(--wc-hecho);
+}
+.elegido + .botones {
+  margin-top: 0;
 }
 </style>

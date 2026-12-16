@@ -24,12 +24,16 @@ import ListaDumps from '../componentes/ListaDumps.vue';
 import ListaErrores from '../componentes/ListaErrores.vue';
 import VistaDump from '../componentes/VistaDump.vue';
 import { useAccion } from '../composables/useAccion';
+import { useRouter } from 'vue-router';
 import { textos } from '../i18n';
+import { rutaConFoco } from '../utilidades/foco';
 import { useDepuracion } from '../stores/depuracion';
 import { useSitios } from '../stores/sitios';
 import { avisoEditorSustituido } from '../utilidades/editores';
+import EnlaceManual from '../componentes/EnlaceManual.vue';
 
 const t = textos.depuracion;
+const router = useRouter();
 const tv = textos.estadosVacios;
 const dep = useDepuracion();
 const sitios = useSitios();
@@ -188,7 +192,7 @@ function limpiar(): void {
 
 <template>
   <div class="depuracion">
-    <p class="descripcion">{{ t.descripcion }}</p>
+    <p class="wc-descripcion-vista">{{ t.descripcion }} <EnlaceManual /></p>
 
     <NTabs v-model:value="pestana" type="line" class="pestanas" pane-class="pestana">
       <NTabPane name="volcados" :tab="t.pestanaVolcados">
@@ -210,7 +214,7 @@ function limpiar(): void {
           </NTag>
           <span v-if="dep.estado" class="total">{{ t.total(dep.estado.total) }}</span>
         </section>
-        <NAlert type="info" :show-icon="false" class="memoria">{{ t.memoria }}</NAlert>
+        <NAlert type="info" class="memoria">{{ t.memoria }}</NAlert>
 
         <section class="sitios">
           <h3>{{ t.sitios }}</h3>
@@ -228,7 +232,17 @@ function limpiar(): void {
               <NTag size="small" :bordered="false" :type="esPhp(s) ? 'info' : 'success'">
                 {{ esPhp(s) ? t.php : t.python }}
               </NTag>
-              <span v-if="esPhp(s) && !s.php" class="nota">{{ t.sinPhp }}</span>
+              <template v-if="esPhp(s) && !s.php">
+                <span class="nota">{{ t.sinPhp }}</span>
+                <NButton
+                  size="tiny"
+                  text
+                  type="primary"
+                  @click="router.push(rutaConFoco('proyectos', `sitio:${s.id}`))"
+                >
+                  {{ t.elegirPhp(s.dominio) }}
+                </NButton>
+              </template>
             </li>
           </ul>
         </section>
@@ -256,7 +270,7 @@ function limpiar(): void {
           />
           <NPopconfirm @positive-click="limpiar">
             <template #trigger>
-              <NButton size="small" secondary :loading="ocupado('limpiar')">
+              <NButton size="small" ghost :loading="ocupado('limpiar')">
                 <template #icon
                   ><NIcon><Trash /></NIcon
                 ></template>
@@ -325,7 +339,7 @@ function limpiar(): void {
           />
           <NButton
             size="small"
-            secondary
+            ghost
             :loading="ocupado('errores')"
             @click="ejecutar('errores', () => dep.refrescarErrores())"
           >

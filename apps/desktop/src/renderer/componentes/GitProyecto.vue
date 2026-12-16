@@ -1,27 +1,95 @@
 <script setup lang="ts">
-import { CloudDownload, GitBranch, LogoGithub, Sparkles } from '@vicons/ionicons5';
-import { NButton, NCheckbox, NIcon, NModal, NTag, NTooltip, useMessage } from 'naive-ui';
-import { computed, onMounted, ref, watch } from 'vue';
-import type { EstadoGit, PasoReceta as DefPaso, ResultadoTraer, Sitio } from '../../shared/api';
+import {
+  CloudDownload,
+  CloudUpload,
+  GitBranch,
+  GitNetwork,
+  LogoGithub,
+  NotificationsOutline,
+  Sparkles,
+} from '@vicons/ionicons5';
+import {
+  NAlert,
+  NButton,
+  NCheckbox,
+  NIcon,
+  NModal,
+  NSpin,
+  NTag,
+  NTooltip,
+  useMessage,
+} from 'naive-ui';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import type {
+  EstadoGit,
+  PasoReceta as DefPaso,
+  PreviaTraer,
+  ResultadoTraer,
+  Sitio,
+} from '../../shared/api';
 import { api } from '../api';
 import { mensajeDeError, useAccion } from '../composables/useAccion';
 import { solicitudes } from '../composables/solicitudes';
 import { textos } from '../i18n';
 import { useProyectos } from '../stores/proyectos';
 import { etiquetaPaso, pasosSugeridos, urlWebRemoto } from '../utilidades/proyectos';
+import ConfiarProyecto from './ConfiarProyecto.vue';
 import DialogoCommitIa from './DialogoCommitIa.vue';
+import PublicarGithub from './PublicarGithub.vue';
+import RepositorioProyecto, { type PestanaRepositorio } from './RepositorioProyecto.vue';
 import PasoReceta from './PasoReceta.vue';
 
 /** Rama, cambios locales, "Traer cambios" (con los pasos sugeridos) y el enlace al remoto. */
 const props = defineProps<{ sitio: Sitio }>();
 
 const t = textos.proyectos.git;
+const ta = textos.github.actualizar;
+const tr = textos.github.repositorio;
+const tp = textos.github.publicar;
 const tt = textos.proyectos.tarjeta;
 const proyectos = useProyectos();
 const message = useMessage();
 const { ejecutar, ocupado } = useAccion();
 
 const estado = ref<EstadoGit | null>(null);
+/** La carpeta no es un repositorio: se sugiere publicarla en GitHub. */
+const sinRepositorio = ref(false);
+/**
+ * git se niega a leer el repositorio porque el proyecto no es de confianza (trae configuración
+ * propia o submódulos): el mensaje del núcleo. Antes la fila desaparecía sin decir por qué.
+ */
+const bloqueo = ref<string | null>(null);
+const CODIGOS_BLOQUEO = ['git.config_no_confiable', 'git.submodulos_no_confiable'];
+const verRepositorio = ref(false);
+/** Pestaña con la que se abre el panel del repositorio. */
+const pestanaRepo = ref<PestanaRepositorio>('grafo');
+/** Novedades del remoto sin atender: commits entrantes más lo no leído de GitHub (P11). */
+const novedades = ref(0);
+const tn = textos.p11d.git;
+
+function abrirRepositorio(p: PestanaRepositorio): void {
+  pestanaRepo.value = p;
+  verRepositorio.value = true;
+}
+
+/** Solo lee lo que ya vio el vigilante: no consulta el remoto ni GitHub. */
+async function cargarNovedades(): Promise<void> {
+  try {
+    const n = await api().remotos.novedades(props.sitio.id);
+    novedades.value = (n.repo?.commits ?? 0) + n.github.sinLeer;
+  } catch {
+    novedades.value = 0;
+  }
+}
+let bajaRemotos: (() => void) | null = null;
+onMounted(() => {
+  bajaRemotos = api().on('remotos:cambio', () => void cargarNovedades());
+});
+onBeforeUnmount(() => bajaRemotos?.());
+const publicar = ref(false);
+/** Vista previa de «Traer cambios» (null mientras se consulta el remoto). */
+const previa = ref<PreviaTraer | null>(null);
+const verPrevia = ref(false);
 const sugeridos = ref<{ paso: DefPaso; activo: boolean }[] | null>(null);
 /** Muestra el avance de la corrida suelta de los pasos sugeridos. */
 const verCorrida = ref(false);
@@ -33,22 +101,49 @@ const commitIa = ref(false);
 async function cargar(): Promise<void> {
   try {
     estado.value = await api().git.estado(props.sitio.id);
-  } catch {
-    // La carpeta no es un repositorio de Git (o git no está): no se muestra nada.
+    sinRepositorio.value = false;
+    bloqueo.value = null;
+    void cargarNovedades();
+  } catch (e) {
+    // La carpeta no es un repositorio de Git (o git no está): solo se sugiere publicarla.
     estado.value = null;
+    const codigo = (e as { codigo?: unknown } | null)?.codigo;
+    sinRepositorio.value = codigo === 'git.no_repositorio';
+    bloqueo.value =
+      typeof codigo === 'string' && CODIGOS_BLOQUEO.includes(codigo) ? mensajeDeError(e) : null;
   }
 }
 onMounted(() => void cargar());
+// También al cambiar la confianza (se puede marcar desde otro panel): git ya lee el repositorio.
 watch(
-  () => props.sitio.carpeta,
+  () => [props.sitio.carpeta, props.sitio.confiado],
   () => void cargar(),
 );
 
 const remotoWeb = computed(() => urlWebRemoto(estado.value?.remoto ?? props.sitio.git?.remoto));
 
+/** «Traer cambios»: primero la vista previa (fetch y commits entrantes, sin avanzar nada). */
 async function traer(): Promise<void> {
-  const r = await ejecutar('traer', () => api().git.traerCambios(props.sitio.id));
+  previa.value = null;
+  verPrevia.value = true;
+  const p = await ejecutar('previa', () => api().git.previaTraer(props.sitio.id));
+  if (!p) {
+    verPrevia.value = false;
+    return;
+  }
+  previa.value = p;
+}
+
+/** Avanza exactamente hasta lo revisado (avance rápido; nunca fuerza nada). */
+async function confirmarTraer(): Promise<void> {
+  const destino = previa.value?.destino ?? undefined;
+  const r = await ejecutar('traer', () => api().git.traerCambios(props.sitio.id, destino));
+  verPrevia.value = false;
   await cargar();
+  // El panel de novedades deja de ofrecer lo que ya se trajo.
+  void api()
+    .remotos.novedades(props.sitio.id, true)
+    .catch(() => undefined);
   if (!r) return;
   if (!r.actualizado) {
     message.info(t.alDia);
@@ -69,6 +164,17 @@ watch(
     if (id !== props.sitio.id) return;
     solicitudes.traerCambios = null;
     if (!ocupado('traer')) void traer();
+  },
+  { immediate: true },
+);
+
+// «Ver en Git» de un aviso: abre el panel del repositorio de este proyecto en «Novedades».
+watch(
+  [() => solicitudes.verNovedades, estado],
+  ([id, e]) => {
+    if (id !== props.sitio.id || !e) return;
+    solicitudes.verNovedades = null;
+    abrirRepositorio('novedades');
   },
   { immediate: true },
 );
@@ -106,7 +212,7 @@ function abrirRemoto(): void {
     <span class="espacio" />
     <NTooltip v-if="estado.cambiosLocales > 0">
       <template #trigger>
-        <NButton size="tiny" secondary @click="commitIa = true">
+        <NButton size="tiny" ghost @click="commitIa = true">
           <template #icon
             ><NIcon><Sparkles /></NIcon
           ></template>
@@ -117,7 +223,7 @@ function abrirRemoto(): void {
     </NTooltip>
     <NTooltip>
       <template #trigger>
-        <NButton size="tiny" secondary :loading="ocupado('traer')" @click="traer">
+        <NButton size="tiny" ghost :loading="ocupado('traer')" @click="traer">
           <template #icon
             ><NIcon><CloudDownload /></NIcon
           ></template>
@@ -128,12 +234,7 @@ function abrirRemoto(): void {
     </NTooltip>
     <NTooltip v-if="remotoWeb">
       <template #trigger>
-        <NButton
-          size="tiny"
-          quaternary
-          :aria-label="tt.abrirRemoto(remotoWeb)"
-          @click="abrirRemoto"
-        >
+        <NButton size="tiny" ghost :aria-label="tt.abrirRemoto(remotoWeb)" @click="abrirRemoto">
           <template #icon
             ><NIcon><LogoGithub /></NIcon
           ></template>
@@ -143,7 +244,125 @@ function abrirRemoto(): void {
       {{ remotoWeb }}
     </NTooltip>
 
+    <NTooltip>
+      <template #trigger>
+        <NButton size="tiny" ghost data-testid="ver-repositorio" @click="abrirRepositorio('grafo')">
+          <template #icon
+            ><NIcon><GitNetwork /></NIcon
+          ></template>
+          {{ tr.boton }}
+        </NButton>
+      </template>
+      {{ tr.botonAyuda }}
+    </NTooltip>
+    <NTooltip v-if="estado.remoto">
+      <template #trigger>
+        <NButton
+          size="tiny"
+          ghost
+          :type="novedades > 0 ? 'primary' : 'default'"
+          data-testid="ver-novedades"
+          @click="abrirRepositorio('novedades')"
+        >
+          <template #icon
+            ><NIcon><NotificationsOutline /></NIcon
+          ></template>
+          {{ novedades > 0 ? tn.boton(novedades) : tn.pestana }}
+        </NButton>
+      </template>
+      {{ tn.botonAyuda }}
+    </NTooltip>
+    <NButton
+      v-if="!estado.remoto"
+      size="tiny"
+      ghost
+      data-testid="publicar-github"
+      @click="publicar = true"
+    >
+      <template #icon
+        ><NIcon><CloudUpload /></NIcon
+      ></template>
+      {{ tp.boton }}
+    </NButton>
+
+    <!-- En un proyecto no confiado git no ejecuta hooks ni filtros: se dice, con cómo cambiarlo. -->
+    <ConfiarProyecto
+      v-if="!sitio.confiado"
+      class="fila-confianza"
+      :sitio-id="sitio.id"
+      :texto="textos.p11c.confianza.gitApagado"
+      @confiado="cargar"
+    />
+
     <DialogoCommitIa v-model:show="commitIa" :sitio="sitio" @hecho="cargar" />
+    <RepositorioProyecto
+      v-model:show="verRepositorio"
+      :sitio="sitio"
+      :inicio="pestanaRepo"
+      @traer="traer"
+    />
+
+    <NModal
+      v-model:show="verPrevia"
+      preset="card"
+      :title="ta.titulo"
+      :style="{ width: '600px', maxWidth: 'calc(100vw - 32px)' }"
+      :auto-focus="false"
+      data-testid="previa-traer"
+    >
+      <div v-if="!previa" class="cargando"><NSpin :size="16" /> {{ ta.comprobando }}</div>
+      <template v-else>
+        <NAlert v-if="previa.estado === 'al_dia'" type="success" :show-icon="true">
+          {{ ta.alDia(previa.upstream ?? 'origin') }}
+        </NAlert>
+        <template v-else-if="previa.estado === 'avance'">
+          <p class="nota">{{ ta.avance(previa.atras, previa.upstream ?? 'origin') }}</p>
+          <ol class="entrantes">
+            <li v-for="c in previa.entrantes" :key="c.id">
+              <code>{{ c.corto }}</code>
+              <span class="asunto">{{ c.asunto }}</span>
+              <span class="dato">{{ c.autor }}</span>
+            </li>
+          </ol>
+          <p v-if="previa.atras > previa.entrantes.length" class="nota">
+            {{ ta.yMas(previa.atras - previa.entrantes.length) }}
+          </p>
+        </template>
+        <NAlert v-else type="warning" :show-icon="true">
+          {{
+            previa.estado === 'divergida'
+              ? ta.divergida(previa.adelante, previa.atras)
+              : previa.estado === 'cambios_locales'
+                ? ta.cambiosLocales(previa.cambiosLocales)
+                : previa.estado === 'sin_upstream'
+                  ? ta.sinUpstream
+                  : ta.sinRama
+          }}
+        </NAlert>
+        <ol v-if="previa.estado !== 'avance' && previa.entrantes.length" class="entrantes">
+          <li v-for="c in previa.entrantes" :key="c.id">
+            <code>{{ c.corto }}</code>
+            <span class="asunto">{{ c.asunto }}</span>
+            <span class="dato">{{ c.autor }}</span>
+          </li>
+        </ol>
+        <p class="nota">{{ ta.nota }}</p>
+      </template>
+      <template #footer>
+        <div class="pie">
+          <NButton ghost @click="verPrevia = false">{{ textos.acciones.cerrar }}</NButton>
+          <NButton
+            v-if="previa?.estado === 'avance'"
+            type="primary"
+            :loading="ocupado('traer')"
+            data-testid="confirmar-traer"
+            @click="confirmarTraer"
+          >
+            {{ ta.traer(previa.atras) }}
+          </NButton>
+        </div>
+      </template>
+    </NModal>
 
     <NModal
       :show="sugeridos !== null"
@@ -193,10 +412,32 @@ function abrirRemoto(): void {
       </ol>
       <template #footer>
         <div class="pie">
-          <NButton @click="verCorrida = false">{{ textos.acciones.cerrar }}</NButton>
+          <NButton ghost @click="verCorrida = false">{{ textos.acciones.cerrar }}</NButton>
         </div>
       </template>
     </NModal>
+    <PublicarGithub v-model:show="publicar" :sitio="sitio" @publicado="cargar" />
+  </div>
+  <!-- git no lee el repositorio hasta que se confíe en el proyecto: se dice y se ofrece hacerlo aquí. -->
+  <div v-else-if="bloqueo && !sitio.confiado" class="git" data-testid="git-bloqueado">
+    <ConfiarProyecto
+      class="fila-confianza"
+      :sitio-id="sitio.id"
+      :texto="bloqueo"
+      @confiado="cargar"
+    />
+  </div>
+  <div v-else-if="sinRepositorio" class="git sugerencia" data-testid="sugerir-publicar">
+    <NIcon :size="16" aria-hidden="true"><LogoGithub /></NIcon>
+    <span class="dato">{{ tp.sugerencia }}</span>
+    <span class="espacio" />
+    <NButton size="tiny" ghost @click="publicar = true">
+      <template #icon
+        ><NIcon><CloudUpload /></NIcon
+      ></template>
+      {{ tp.boton }}
+    </NButton>
+    <PublicarGithub v-model:show="publicar" :sitio="sitio" @publicado="cargar" />
   </div>
 </template>
 
@@ -205,8 +446,10 @@ function abrirRemoto(): void {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px 8px;
-  font-size: 12.5px;
+  gap: var(--wc-esp-2);
+  /* El mismo alto de fila que el resto de la ficha (Preparación, Pruebas, PHP…). */
+  min-height: var(--wc-esp-8);
+  font-size: var(--wc-texto-sm);
 }
 .rama {
   font-family: var(--fuente-mono);
@@ -217,6 +460,9 @@ function abrirRemoto(): void {
 .dato.aviso {
   color: var(--texto-aviso);
   opacity: 1;
+}
+.fila-confianza {
+  flex-basis: 100%;
 }
 .espacio {
   flex: 1;
@@ -239,6 +485,36 @@ function abrirRemoto(): void {
 .pie {
   display: flex;
   justify-content: flex-end;
+  gap: 8px;
+}
+.cargando {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0;
+}
+.entrantes {
+  margin: var(--wc-esp-2) 0;
+  padding: 0;
+  list-style: none;
+  max-height: 40vh;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--wc-texto-xs);
+}
+.entrantes li {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+.entrantes .asunto {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .sugeridos {
   display: flex;

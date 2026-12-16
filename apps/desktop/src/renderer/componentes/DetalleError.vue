@@ -34,8 +34,9 @@ const puedeAbrir = computed(
       <NTooltip :disabled="puedeAbrir">
         <template #trigger>
           <NButton
+            type="primary"
             size="small"
-            secondary
+            ghost
             :disabled="!puedeAbrir"
             :loading="abriendo"
             @click="emit('abrir')"

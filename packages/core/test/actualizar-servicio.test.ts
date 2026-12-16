@@ -165,7 +165,8 @@ function crear(): Servicios {
       eventos.push(`instalar:${s}:${v}`);
       instalados[s] = [...(instalados[s] ?? []), v];
     },
-    respaldo: respaldo(),
+    respaldo: { ...respaldo(), ...extraRespaldo },
+    leerSitios: async () => sitiosDePrueba as never,
     fsCopia: {
       espacioLibre: async () => libre,
       copiar: (de, a) => copiar(de, a),
@@ -175,7 +176,13 @@ function crear(): Servicios {
   });
 }
 
+/** Lo que el traslado añade a los volcados (inventario y comprobación) y los proyectos. */
+let extraRespaldo: Partial<OperacionesRespaldo> = {};
+let sitiosDePrueba: { nombre: string; carpeta: string }[] = [];
+
 beforeEach(async () => {
+  extraRespaldo = {};
+  sitiosDePrueba = [];
   base = await carpetaTemporal('pel-actualizar-');
   rutas = new Rutas(base);
   cfg = ConfigSchema.parse({});
@@ -451,6 +458,89 @@ describe('rama nueva', () => {
   });
 });
 
+describe('rama nueva: lo que el volcado no lleva', () => {
+  it('lee el inventario del origen, lo comprueba en el destino y quita el error de lo que se volvió a crear', async () => {
+    const llamadas: string[] = [];
+    extraRespaldo = {
+      restaurar: async (_id, _archivo, b) =>
+        b === 'tienda'
+          ? ['ERROR 1064 (42000) at line 9: You have an error', 'ERROR 1062 (23000) at line 20: x']
+          : [],
+      inventario: async (id, b) => {
+        llamadas.push(`inventario:${id}:${b}`);
+        return { de: b };
+      },
+      completar: async (id, b, inv, origen) => {
+        llamadas.push(`completar:${id}:${b}:${JSON.stringify(inv)}:${origen}`);
+        return b === 'tienda'
+          ? { avisos: ['se creó de nuevo el disparador t'], recreados: 1 }
+          : { avisos: [], recreados: 0 };
+      },
+    };
+    // Con la comprobación fina no sale el aviso general de DEFINER.
+    contenidoVolcado = (b) => `-- ${b}\nCREATE DEFINER=\`app\`@\`localhost\` VIEW v AS SELECT 1;\n`;
+    const s = crear();
+    await preparar(s);
+    const r = await s.datos.nuevaRama('mysql', '8.0.44', { copiarDesde: 'mysql@8.4' });
+    expect(llamadas).toEqual([
+      'inventario:mysql@8.4:tienda',
+      'inventario:mysql@8.4:blog',
+      'completar:mysql@8.0:tienda:{"de":"tienda"}:mysql@8.4',
+      'completar:mysql@8.0:blog:{"de":"blog"}:mysql@8.4',
+    ]);
+    expect(r.advertencias).toEqual([
+      'tienda: ERROR 1062 (23000) at line 20: x',
+      'tienda: se creó de nuevo el disparador t',
+    ]);
+  });
+
+  it('si no se puede comprobar, lo dice y conserva el aviso general', async () => {
+    extraRespaldo = {
+      inventario: async () => {
+        throw new Error('sin conexión');
+      },
+      completar: async () => ({ avisos: [], recreados: 0 }),
+    };
+    const s = crear();
+    await preparar(s);
+    const r = await s.datos.nuevaRama('mysql', '8.0.44', { copiarDesde: 'mysql@8.4' });
+    expect(r.restauradas).toEqual(['tienda', 'blog']);
+    expect(r.advertencias).toHaveLength(2);
+    expect(r.advertencias[0]).toMatch(/^tienda: No se pudo comprobar .*mysql@8\.4/);
+  });
+
+  it('dice qué proyecto sigue conectado al origen y a qué puerto cambiarlo', async () => {
+    const carpeta = path.join(base, 'proyecto-tienda');
+    await mkdir(carpeta, { recursive: true });
+    await writeFile(
+      path.join(carpeta, '.env'),
+      'DB_CONNECTION=mysql\nDB_HOST=127.0.0.1\nDB_PORT=3306\nDB_DATABASE=tienda\nDB_USERNAME=u\nDB_PASSWORD=SecretoDelEnv\n',
+    );
+    const otra = path.join(base, 'proyecto-otro');
+    await mkdir(otra, { recursive: true });
+    await writeFile(
+      path.join(otra, '.env'),
+      'DB_CONNECTION=mysql\nDB_HOST=127.0.0.1\nDB_PORT=3999\nDB_DATABASE=tienda\nDB_USERNAME=u\nDB_PASSWORD=x\n',
+    );
+    sitiosDePrueba = [
+      { nombre: 'Tienda', carpeta },
+      { nombre: 'Otro', carpeta: otra },
+    ];
+    const s = crear();
+    await preparar(s);
+    const r = await s.datos.nuevaRama('mysql', '8.0.44', { copiarDesde: 'mysql@8.4' });
+    const puerto = cfg.servicios.datos.mysql.instancias!['8.0']!.puerto;
+    expect(r.advertencias).toEqual([
+      expect.stringMatching(
+        new RegExp(
+          `^El proyecto Tienda sigue conectado a mysql@8\\.4 \\(puerto 3306\\).*${puerto} en su \\.env`,
+        ),
+      ),
+    ]);
+    expect(JSON.stringify(r)).not.toContain('SecretoDelEnv');
+  });
+});
+
 describe('desinstalar', () => {
   async function snapshot(dir: string): Promise<string[]> {
     const res: string[] = [];
@@ -533,7 +623,7 @@ describe('instancia bloqueada tras una devolución fallida (T18-N1)', () => {
     const s = crear();
     await bloquear(s);
     // Simula el peor caso: la carpeta de datos no está (quedó apartada).
-    await rm(datosDe('8.4'), { recursive: true, force: true });
+    await rm(datosDe('8.4'), { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     await expect(s.datos.iniciar('mysql@8.4' as IdInstancia)).rejects.toMatchObject({
       codigo: 'servicios.instancia_bloqueada',
     });
@@ -546,7 +636,7 @@ describe('instancia bloqueada tras una devolución fallida (T18-N1)', () => {
     await expect(
       s.datos.instancias.desbloquear('mysql@8.4' as IdInstancia, { confirmacion: 'mysql' }),
     ).rejects.toMatchObject({ codigo: 'instancias.confirmacion' });
-    await rm(datosDe('8.4'), { recursive: true, force: true });
+    await rm(datosDe('8.4'), { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     await expect(
       s.datos.instancias.desbloquear('mysql@8.4' as IdInstancia, { confirmacion: 'mysql@8.4' }),
     ).rejects.toMatchObject({ codigo: 'instancias.sin_datos' });
@@ -718,7 +808,7 @@ describe('ronda de revisión de la Task 19 (datos reales)', () => {
     const s = crear();
     await preparar(s);
     await s.datos.detener('mysql@8.4' as IdInstancia);
-    await rm(datosDe('8.4'), { recursive: true, force: true });
+    await rm(datosDe('8.4'), { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     await mkdir(`${datosDe('8.4')}.fallida-${SELLO}`, { recursive: true });
     await expect(s.datos.iniciar('mysql@8.4' as IdInstancia)).rejects.toMatchObject({
       codigo: 'servicios.datos_apartados',
@@ -802,7 +892,7 @@ describe('ronda de revisión de la Task 19 (datos reales)', () => {
     // El permiso se consume: si la carpeta vuelve a faltar, la guarda vale otra vez.
     expect(existsSync(`${datosDe('8.4')}.pel-reinicio`)).toBe(false);
     await s.datos.detener('mysql');
-    await rm(datosDe('8.4'), { recursive: true, force: true });
+    await rm(datosDe('8.4'), { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     await expect(s.datos.iniciar('mysql')).rejects.toMatchObject({
       codigo: 'servicios.datos_apartados',
     });

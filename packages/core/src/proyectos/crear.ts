@@ -4,8 +4,9 @@ import path from 'node:path';
 import { motorDe, type ObjetivoBd } from '../bd/basesDeDatos';
 import { validarNombreBd } from '../bd/clienteMysql';
 import { ErrorWolf } from '../errores';
+import { exigirRutaAptaParaConfig } from '../rutaConfig';
 import type { Rutas } from '../rutas';
-import { TIPOS_CON_PHP, type Sitio } from '../tipos';
+import { TIPOS_CON_PHP, TIPOS_PROXY, type Sitio } from '../tipos';
 import type { PasoReceta } from './config';
 import type { SecretosReceta } from './pasos';
 import { phpPorDefecto } from './detectar';
@@ -20,8 +21,10 @@ import {
   type TipoGenerador,
 } from './generadores';
 import { validarIdPlantilla, type Plantilla } from './plantillas';
-import { motorDelPedido, VERSION_WORDPRESS } from './generadores/comun';
+import { dominioDe, motorDelPedido, VERSION_WORDPRESS } from './generadores/comun';
+import { mensajeProblemaDominio, problemaDominio, sufijoValido } from '../sitios/sufijos';
 import { mismaBase } from './pasos/bd';
+import { herramientasDeReceta, NOMBRE_HERRAMIENTA, type HerramientaProyecto } from './requisitos';
 import type { ResultadoReceta } from './recetas';
 
 /** Nombre del proyecto: minúsculas, dígitos y guiones; da el dominio `<nombre>.test`. */
@@ -96,6 +99,28 @@ export interface DepsCrearProyecto {
   quitarConfianza?: (sitioId: string) => Promise<unknown>;
   /** Extensiones de PHP activas en una rama (para avisar de las que pide la plantilla). */
   extensionesActivas?: (rama: string) => Promise<string[]>;
+  /**
+   * ¿Hay alguna versión instalada de la herramienta (Composer, Node…)? Con esto, lo que la receta
+   * necesita se comprueba antes de crear nada: en un equipo limpio la receta ya no se queda a
+   * medias con la carpeta y el sitio creados.
+   */
+  herramientaInstalada?: (h: HerramientaProyecto) => Promise<boolean>;
+}
+
+/** Error de una herramienta que falta (antes de crear nada). */
+export function errorFaltaHerramienta(h: HerramientaProyecto): ErrorWolf {
+  if (h === 'composer') {
+    return new ErrorWolf(
+      'proyectos.sin_composer',
+      'Composer no está instalado: no se creó nada. Instálelo con «Instalar lo que falta» o desde Servicios.',
+    );
+  }
+  const nombre = NOMBRE_HERRAMIENTA[h];
+  return new ErrorWolf(
+    'runtimes.falta_runtime',
+    `No hay ${nombre} instalado para este proyecto: instálelo desde Servicios.`,
+    { nombre },
+  );
 }
 
 /** Lo que el proceso principal pasa a una creación (por llamada; el núcleo no guarda nada de esto). */
@@ -213,6 +238,7 @@ export async function validarCarpetaNueva(
   const malo = (): ErrorWolf =>
     new ErrorWolf('proyectos.carpeta_invalida', 'La carpeta del proyecto no es válida.');
   if (typeof carpeta !== 'string' || carpeta === '' || /[\0]/.test(carpeta)) throw malo();
+  exigirRutaAptaParaConfig(carpeta);
   if (!path.isAbsolute(carpeta)) throw malo();
   if (carpeta.split(/[\\/]+/).includes('..')) throw malo();
   // Rutas de red y prefijos \\?\ o \\.\: no se crean proyectos ahí.
@@ -322,7 +348,24 @@ async function crearProyectoInterno(
   const gen: Generador = plantilla
     ? generadorDePlantilla(plantilla)
     : generador(p.tipo as TipoGenerador);
-  const dominio = gen.dominio(nombre);
+  // Extensión elegida (por defecto `.test`): válida y, si es pública, confirmada.
+  if (p.sufijo !== undefined && (typeof p.sufijo !== 'string' || !sufijoValido(p.sufijo))) {
+    throw invalido('sufijo', 'La extensión del dominio no es válida.');
+  }
+  if (p.dominioPublico !== undefined && p.dominioPublico !== true) {
+    throw invalido('dominioPublico', 'La confirmación del dominio público no es válida.');
+  }
+  const dominio = p.sufijo ? dominioDe(nombre, p.sufijo) : gen.dominio(nombre);
+  const problema = problemaDominio(dominio, { publicoConfirmado: p.dominioPublico === true });
+  if (problema) {
+    throw new ErrorWolf(
+      problema === 'confirmar_publico'
+        ? 'sitios.dominio_publico_sin_confirmar'
+        : 'sitios.dominio_invalido',
+      mensajeProblemaDominio(problema, dominio),
+      { dominio },
+    );
+  }
   // WordPress solo publica SHA-1 (débil): sin la confirmación no se crea nada. (Una plantilla con
   // archivos no descarga nada; sin archivos, WordPress se descarga como en un proyecto nuevo.)
   const descargaWp = plantilla
@@ -487,6 +530,16 @@ async function crearProyectoInterno(
     );
   }
 
+  // Lo que la receta va a ejecutar (Composer, Node, Python…) tiene que estar instalado antes de
+  // crear la carpeta y el sitio. PHP ya se comprobó con su versión; Python también en FastAPI.
+  if (d.herramientaInstalada) {
+    const pedidos = { ...(plantilla?.runtimes ?? {}), ...(gen.runtimes ?? {}) };
+    for (const h of herramientasDeReceta(receta, pedidos)) {
+      if (h === 'php' || (h === 'python' && gen.tipoSitio === 'fastapi')) continue;
+      if (!(await d.herramientaInstalada(h))) throw errorFaltaHerramienta(h);
+    }
+  }
+
   let creaCarpeta = false;
   if (crear) {
     await mkdir(carpeta);
@@ -508,11 +561,16 @@ async function crearProyectoInterno(
       nota: '',
       https: true,
       redirigirHttps: false,
+      ...(p.dominioPublico === true ? { dominioPublico: true } : {}),
       // El usuario pidió este proyecto y la receta es la del generador: se puede correr.
       confiado: true,
       git: null,
       procesos: [],
-      runtimes: { ...(plantilla?.runtimes ?? {}), ...(python ? { python } : {}) },
+      runtimes: {
+        ...(plantilla?.runtimes ?? {}),
+        ...(gen.runtimes ?? {}),
+        ...(python ? { python } : {}),
+      },
     };
     sitio = (await d.crearSitio(datos, receta)).sitio;
   } catch (e) {
@@ -590,7 +648,9 @@ async function crearProyectoInterno(
   }
   if (
     resultado.estado === 'lista' &&
-    gen.tipoSitio === 'fastapi' &&
+    // El servidor de un proyecto nuevo (uvicorn, vite, dotnet…) arranca solo: es lo que se espera ver.
+    TIPOS_PROXY.includes(gen.tipoSitio) &&
+    gen.tipoSitio !== 'proxy' &&
     d.iniciarProcesos &&
     !importada
   ) {

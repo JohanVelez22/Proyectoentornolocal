@@ -1,6 +1,10 @@
+import vue from '@vitejs/plugin-vue';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
+  // Solo para las pruebas que montan un componente (`// @vitest-environment happy-dom`): el resto
+  // sigue en `node` y lee los .vue como texto.
+  plugins: [vue()],
   test: {
     include: ['test/**/*.test.ts'],
     environment: 'node',

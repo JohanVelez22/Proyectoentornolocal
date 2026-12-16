@@ -5,20 +5,159 @@
  * proxy, no una copia). Lo único que no se actualiza es un texto ya copiado a una variable; por
  * eso las vistas se vuelven a montar al cambiar de idioma (ver Marco.vue).
  */
-import type { IdiomaUi } from '@pel/core';
+import { IDIOMAS_UI, type IdiomaUi } from '@pel/core';
 import { computed, ref } from 'vue';
-import { IDIOMAS } from '../../shared/idiomas';
+import { IDIOMAS, esIdiomaBase } from '../../shared/idiomas';
+import { de } from './de';
 import { en } from './en';
-import { es, type Textos } from './es';
+import { es, type Textos, type TextosParciales } from './es';
 import { fr } from './fr';
+import { hi } from './hi';
+import { id } from './id';
+import { it } from './it';
+import { ja } from './ja';
+import { ko } from './ko';
+import { nl } from './nl';
+import { pl } from './pl';
 import { pt } from './pt';
+import { ru } from './ru';
+import { tr } from './tr';
+import { uk } from './uk';
+import { zh } from './zh';
+import { deExtra } from './extra/de';
+import { hiExtra } from './extra/hi';
+import { idExtra } from './extra/id';
+import { itExtra } from './extra/it';
+import { jaExtra } from './extra/ja';
+import { koExtra } from './extra/ko';
+import { nlExtra } from './extra/nl';
+import { plExtra } from './extra/pl';
+import { ruExtra } from './extra/ru';
+import { trExtra } from './extra/tr';
+import { ukExtra } from './extra/uk';
+import { zhExtra } from './extra/zh';
+import { viExtra } from './extra/vi';
+import { thExtra } from './extra/th';
+import { svExtra } from './extra/sv';
+import { csExtra } from './extra/cs';
+import { roExtra } from './extra/ro';
+import { elExtra } from './extra/el';
 
-export type { Textos } from './es';
+export type { Textos, TextosParciales } from './es';
 
-export { IDIOMAS, idiomaDeLocale, type InfoIdioma } from '../../shared/idiomas';
+export {
+  IDIOMAS,
+  IDIOMAS_BASE,
+  esIdiomaBase,
+  esIdiomaParcial,
+  idiomaDeLocale,
+  type InfoIdioma,
+} from '../../shared/idiomas';
 export type Idioma = IdiomaUi;
 
-export const diccionarios: Record<IdiomaUi, Textos> = { es, en, pt, fr };
+const esObjeto = (v: unknown): v is Record<string, unknown> =>
+  v !== null && typeof v === 'object' && !Array.isArray(v);
+
+/**
+ * Diccionario completo a partir de uno parcial: cada clave que falte en `parcial` sale de `base`
+ * (el inglés). Las claves que `base` no conoce se descartan; los arreglos y las funciones se
+ * toman enteros, sin mezclar. Devuelve un objeto nuevo (no toca `parcial` ni `base`).
+ */
+export function completar<T extends object>(base: T, parcial: unknown): T {
+  const res: Record<string, unknown> = {};
+  const p = esObjeto(parcial) ? parcial : {};
+  for (const [k, vBase] of Object.entries(base)) {
+    const v = p[k];
+    if (esObjeto(vBase)) res[k] = completar(vBase, v);
+    else res[k] = v !== undefined && typeof v === typeof vBase ? v : vBase;
+  }
+  return res as T;
+}
+
+/**
+ * Fusión profunda de dos diccionarios parciales: lo de `extra` pisa a `base` hoja a hoja (los
+ * arreglos y las funciones se toman enteros). Devuelve un objeto nuevo.
+ */
+export function fusionar(base: unknown, extra: unknown): TextosParciales {
+  const b = esObjeto(base) ? base : {};
+  const e = esObjeto(extra) ? extra : {};
+  const res: Record<string, unknown> = { ...b };
+  for (const [k, v] of Object.entries(e)) {
+    res[k] = esObjeto(v) && esObjeto(b[k]) ? fusionar(b[k], v) : v;
+  }
+  return res as TextosParciales;
+}
+
+/**
+ * Objeto con una propiedad por idioma que se calcula al leerla por primera vez y se recuerda.
+ * Se ve igual que un objeto normal (`d[i]`, `Object.entries`), pero no gasta nada en los idiomas
+ * que nadie usa.
+ */
+function perezoso<T>(crear: Record<IdiomaUi, () => T>): Record<IdiomaUi, T> {
+  const guardados = new Map<string, T>();
+  const res = {} as Record<IdiomaUi, T>;
+  for (const [clave, fabrica] of Object.entries(crear)) {
+    Object.defineProperty(res, clave, {
+      enumerable: true,
+      configurable: true,
+      get: () => {
+        if (!guardados.has(clave)) guardados.set(clave, fabrica());
+        return guardados.get(clave) as T;
+      },
+      // Se puede reemplazar como cualquier propiedad (las pruebas cambian un diccionario).
+      set: (valor: T) => {
+        guardados.set(clave, valor);
+      },
+    });
+  }
+  return res;
+}
+
+/**
+ * Diccionarios tal como se escribieron: es, en, pt y fr completos (el compilador lo exige) y los
+ * demás idiomas con `TextosParciales`, que pueden dejar claves sin traducir. Las claves añadidas
+ * después de su traducción inicial viven en `extra/<idioma>.ts` y se fusionan encima.
+ */
+export const fuentes: Record<IdiomaUi, TextosParciales> = perezoso<TextosParciales>({
+  es: () => es,
+  en: () => en,
+  pt: () => pt,
+  fr: () => fr,
+  de: () => fusionar(de, deExtra),
+  it: () => fusionar(it, itExtra),
+  ru: () => fusionar(ru, ruExtra),
+  zh: () => fusionar(zh, zhExtra),
+  ja: () => fusionar(ja, jaExtra),
+  ko: () => fusionar(ko, koExtra),
+  hi: () => fusionar(hi, hiExtra),
+  tr: () => fusionar(tr, trExtra),
+  id: () => fusionar(id, idExtra),
+  pl: () => fusionar(pl, plExtra),
+  nl: () => fusionar(nl, nlExtra),
+  uk: () => fusionar(uk, ukExtra),
+  // Sin diccionario principal (F6): solo su extra, sobre el que se completa con el inglés.
+  vi: () => fusionar({}, viExtra),
+  th: () => fusionar({}, thExtra),
+  sv: () => fusionar({}, svExtra),
+  cs: () => fusionar({}, csExtra),
+  ro: () => fusionar({}, roExtra),
+  el: () => fusionar({}, elExtra),
+});
+
+/**
+ * Diccionarios listos para usar. Los cuatro idiomas base se usan tal cual; los demás se completan
+ * una sola vez con el inglés, así una clave sin traducir muestra el texto en inglés. Se arman la
+ * primera vez que se lee cada idioma (Q12): antes se fusionaban los 22 al arrancar, con una tarea
+ * larga de más de 400 ms para usar uno solo.
+ */
+export const diccionarios: Record<IdiomaUi, Textos> = perezoso<Textos>(
+  Object.fromEntries(
+    IDIOMAS_UI.map((i) => [
+      i,
+      () => (esIdiomaBase(i) ? (fuentes[i] as Textos) : completar(en, fuentes[i])),
+    ]),
+  ) as Record<IdiomaUi, () => Textos>,
+);
 
 /** Idioma activo (lo fija la tienda de preferencias). */
 export const idioma = ref<Idioma>('es');
@@ -104,4 +243,16 @@ export function formatearFecha(
 /** Número en el idioma activo (separador de miles y decimales). */
 export function formatearNumero(n: number, opciones?: Intl.NumberFormatOptions): string {
   return n.toLocaleString(localeIntl.value, opciones);
+}
+
+/**
+ * Número con un número fijo de decimales y el separador del idioma activo («1,5» en español,
+ * «1.5» en inglés): sustituye a `toFixed`, que siempre pone punto.
+ */
+export function formatearDecimal(n: number, decimales: number): string {
+  return formatearNumero(n, {
+    minimumFractionDigits: decimales,
+    maximumFractionDigits: decimales,
+    useGrouping: false,
+  });
 }

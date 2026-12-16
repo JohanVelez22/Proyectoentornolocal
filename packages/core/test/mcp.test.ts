@@ -7,8 +7,11 @@ import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/
 import { afterEach, describe, expect, it, vi, type Mock } from 'vitest';
 import {
   AVISO_DATOS_NO_CONFIABLES,
+  HERRAMIENTAS_CON_PERMISO,
   HERRAMIENTAS_MCP,
+  MAX_RESPALDOS_MCP,
   ServidorMcp,
+  VENTANA_RESPALDOS_MCP_MS,
   type CierreConfirmacion,
   type OperacionesMcp,
   type SolicitudConfirmacion,
@@ -137,7 +140,13 @@ interface Montaje {
 }
 
 async function montar(
-  o: { ops?: OperacionesMcp; plazoConfirmacionMs?: number } = {},
+  o: {
+    ops?: OperacionesMcp;
+    plazoConfirmacionMs?: number;
+    ahora?: () => number;
+    comandoWolf?: () => Promise<string | null>;
+    permitirSinPreguntar?: () => Promise<boolean>;
+  } = {},
 ): Promise<Montaje> {
   const ops = o.ops ?? operacionesFalsas();
   const confirmaciones: SolicitudConfirmacion[] = [];
@@ -149,7 +158,10 @@ async function montar(
     puerto: async () => 0,
     emitirConfirmacion: (s) => confirmaciones.push(s),
     emitirCierre: (c) => cierres.push(c),
+    ...(o.comandoWolf ? { comandoWolf: o.comandoWolf } : {}),
+    ...(o.permitirSinPreguntar ? { permitirSinPreguntar: o.permitirSinPreguntar } : {}),
     ...(o.plazoConfirmacionMs !== undefined ? { plazoConfirmacionMs: o.plazoConfirmacionMs } : {}),
+    ...(o.ahora ? { ahora: o.ahora } : {}),
   });
   servidores.push(servidor);
   await servidor.iniciar();
@@ -233,7 +245,11 @@ async function esperarConfirmacion(m: Montaje): Promise<SolicitudConfirmacion> {
 
 describe('configuración y credenciales', () => {
   it('Config.mcp tiene valores por defecto (un config.json viejo sigue cargando)', () => {
-    expect(ConfigSchema.parse({}).mcp).toEqual({ activo: false, puerto: 7790 });
+    expect(ConfigSchema.parse({}).mcp).toEqual({
+      activo: false,
+      puerto: 7790,
+      sinPreguntar: false,
+    });
     expect(ConfigSchema.parse({ version: 1, sitios: [] }).mcp.puerto).toBe(7790);
   });
 
@@ -453,20 +469,160 @@ describe('ServidorMcp: ciclo de vida', () => {
     );
   });
 
-  it('configuracionClaude da el comando y el .mcp.json', async () => {
+  it('configuracionClaude: por omisión el puente `wolf mcp`, sin token, variable ni dirección (M4)', async () => {
+    const wolf = 'C:\\Users\\Ana Pérez\\AppData\\Roaming\\WolfCoreDev\\bin\\cli\\wolf.exe';
+    const m = await montar({ comandoWolf: async () => wolf });
+    const c = JSON.parse(await m.servidor.configuracionClaude()) as {
+      comando: string;
+      mcpJson: { mcpServers: { wolfcore: object } };
+      alternativaHttp: { comandoPowershellBash: string; mcpJson: object };
+    };
+    expect(c.comando).toBe(`claude mcp add --scope user wolfcore -- "${wolf}" mcp`);
+    expect(c.mcpJson.mcpServers.wolfcore).toEqual({ type: 'stdio', command: wolf, args: ['mcp'] });
+    expect(JSON.stringify([c.comando, c.mcpJson])).not.toContain('WOLFCORE_MCP_TOKEN');
+    expect(JSON.stringify([c.comando, c.mcpJson])).not.toContain('127.0.0.1');
+    expect(JSON.stringify(c)).not.toContain(TOKEN);
+  });
+
+  it('la alternativa HTTP no deja que el shell sustituya la variable del token (M4)', async () => {
+    const m = await montar({ comandoWolf: async () => 'C:\\wolf\\wolf.exe' });
+    const url = `http://127.0.0.1:${m.puerto}/mcp`;
+    const c = JSON.parse(await m.servidor.configuracionClaude()) as {
+      alternativaHttp: {
+        comandoPowershellBash: string;
+        mcpJson: { mcpServers: { wolfcore: object } };
+      };
+    };
+    const comando = c.alternativaHttp.comandoPowershellBash;
+    expect(comando).toBe(
+      `claude mcp add --transport http --scope user wolfcore ${url} --header 'Authorization: Bearer \${WOLFCORE_MCP_TOKEN}'`,
+    );
+    // La variable solo aparece dentro de comillas simples: PowerShell y bash la pasan literal.
+    // Entre comillas dobles la sustituirían antes de llegar a `claude` (vacía o con el token).
+    expect(comando).not.toMatch(/"[^"]*\$\{?WOLFCORE_MCP_TOKEN/);
+    expect(comando).toMatch(/'[^']*\$\{WOLFCORE_MCP_TOKEN\}[^']*'/);
+    expect(await m.servidor.configuracionPara('claude-code')).toBe(comando);
+    // Para cmd (donde las comillas simples no valen) queda el bloque JSON.
+    expect(c.alternativaHttp.mcpJson.mcpServers.wolfcore).toEqual({
+      type: 'http',
+      url,
+      headers: { Authorization: 'Bearer ${WOLFCORE_MCP_TOKEN}' },
+    });
+    expect(JSON.stringify(c)).not.toContain(TOKEN);
+  });
+
+  it('sin el cliente `wolf` instalado, configuracionClaude da solo el registro por HTTP', async () => {
     const m = await montar();
     const c = JSON.parse(await m.servidor.configuracionClaude()) as {
       comando: string;
-      mcpJson: { mcpServers: { wolfcore: { type: string; url: string; headers: object } } };
+      mcpJson: { mcpServers: { wolfcore: { type: string } } };
+      alternativaHttp?: unknown;
     };
+    expect(c.comando).toContain("--header 'Authorization: Bearer ${WOLFCORE_MCP_TOKEN}'");
+    expect(c.mcpJson.mcpServers.wolfcore.type).toBe('http');
+    expect(c.alternativaHttp).toBeUndefined();
+  });
+
+  it('una ruta de `wolf` con caracteres que un shell sustituiría va entre comillas simples', async () => {
+    const m = await montar({ comandoWolf: async () => 'C:\\Users\\a$b\\wolf.exe' });
+    const c = JSON.parse(await m.servidor.configuracionClaude()) as { comando: string };
     expect(c.comando).toBe(
-      `claude mcp add --transport http wolfcore http://127.0.0.1:${m.puerto}/mcp --header "Authorization: Bearer ${TOKEN}"`,
+      "claude mcp add --scope user wolfcore -- 'C:\\Users\\a$b\\wolf.exe' mcp",
     );
-    expect(c.mcpJson.mcpServers.wolfcore).toEqual({
-      type: 'http',
-      url: `http://127.0.0.1:${m.puerto}/mcp`,
-      headers: { Authorization: `Bearer ${TOKEN}` },
+  });
+
+  it('cada arranque estrena token: el anterior deja de valer y se avisa una sola vez', async () => {
+    const tokens: string[] = [];
+    let avisos = 0;
+    const servidor = new ServidorMcp({
+      operaciones: operacionesFalsas(),
+      token: async () => tokens.at(-1) ?? '',
+      renovarToken: async () => {
+        tokens.push(`${'t'.repeat(40)}${tokens.length}`);
+        return tokens.at(-1)!;
+      },
+      alRechazarToken: () => avisos++,
+      puerto: async () => 0,
+      emitirConfirmacion: () => undefined,
     });
+    servidores.push(servidor);
+    await servidor.iniciar();
+    const p1 = servidor.estado().puerto!;
+    const pedir = (puerto: number, token: string) =>
+      postCrudo(puerto, { Host: `127.0.0.1:${puerto}`, Authorization: `Bearer ${token}` });
+    expect((await pedir(p1, tokens[0]!)).codigo).toBe(200);
+    expect(avisos).toBe(0);
+    await servidor.detener();
+    await servidor.iniciar();
+    const p2 = servidor.estado().puerto!;
+    expect(tokens).toHaveLength(2);
+    expect((await pedir(p2, tokens[1]!)).codigo).toBe(200);
+    // El token del arranque anterior ya no abre nada, y la persona se entera.
+    expect((await pedir(p2, tokens[0]!)).codigo).toBe(401);
+    expect(avisos).toBe(1);
+    expect((await pedir(p2, tokens[0]!)).codigo).toBe(401);
+    expect(avisos).toBe(1);
+    // Sin token, o con algo que no tiene forma de token, no hay aviso.
+    expect((await postCrudo(p2, { Host: `127.0.0.1:${p2}` })).codigo).toBe(401);
+    expect(avisos).toBe(1);
+  });
+
+  it('si el puerto está ocupado el token no cambia', async () => {
+    const ocupante = net.createServer();
+    await new Promise<void>((r) => ocupante.listen(0, '127.0.0.1', r));
+    let renovados = 0;
+    const servidor = new ServidorMcp({
+      operaciones: operacionesFalsas(),
+      token: async () => TOKEN,
+      renovarToken: async () => {
+        renovados++;
+        return TOKEN;
+      },
+      puerto: async () => (ocupante.address() as net.AddressInfo).port,
+      emitirConfirmacion: () => undefined,
+    });
+    servidores.push(servidor);
+    try {
+      await expect(servidor.iniciar()).rejects.toThrow(/ya está en uso/);
+      expect(renovados).toBe(0);
+    } finally {
+      await new Promise<void>((r) => ocupante.close(() => r()));
+    }
+  });
+
+  it('no acepta más conexiones abiertas a la vez que su tope', async () => {
+    const servidor = new ServidorMcp({
+      operaciones: operacionesFalsas(),
+      token: async () => TOKEN,
+      puerto: async () => 0,
+      emitirConfirmacion: () => undefined,
+      maxConexiones: 2,
+    });
+    servidores.push(servidor);
+    await servidor.iniciar();
+    const puerto = servidor.estado().puerto!;
+    const abrir = (): Promise<{ s: net.Socket; cerrada: Promise<boolean> }> =>
+      new Promise((resolve, reject) => {
+        const s = net.connect(puerto, '127.0.0.1');
+        const cerrada = new Promise<boolean>((r) => {
+          s.once('close', () => r(true));
+          setTimeout(() => r(false), 1500).unref();
+        });
+        s.once('error', () => undefined);
+        s.once('connect', () => resolve({ s, cerrada }));
+        setTimeout(() => reject(new Error('sin conexión')), 5000).unref();
+      });
+    const a = await abrir();
+    const b = await abrir();
+    const c = await abrir();
+    try {
+      // La tercera se cierra sola; las dos primeras siguen abiertas.
+      expect(await c.cerrada).toBe(true);
+      expect(a.s.destroyed).toBe(false);
+      expect(b.s.destroyed).toBe(false);
+    } finally {
+      for (const x of [a, b, c]) x.s.destroy();
+    }
   });
 });
 
@@ -516,6 +672,23 @@ describe('ServidorMcp: herramientas', () => {
     expect(m.ops.iniciarServicio).toHaveBeenCalledWith('php-8.4');
   });
 
+  it('los respaldos pedidos por un asistente tienen tope por tiempo', async () => {
+    let reloj = 1_000_000;
+    const m = await montar({ ahora: () => reloj });
+    const c = await conectar(m.url);
+    const pedir = () =>
+      c.callTool({ name: 'respaldar_base', arguments: { motor: 'mysql', base: 'tienda' } });
+    for (let i = 0; i < MAX_RESPALDOS_MCP; i++) expect((await pedir()).isError).toBeFalsy();
+    const pasado = await pedir();
+    expect(pasado.isError).toBe(true);
+    expect(textoDe(pasado)).toMatch(/respaldos/);
+    expect(m.ops.respaldarBase).toHaveBeenCalledTimes(MAX_RESPALDOS_MCP);
+    // Pasado el rato, vuelve a poder.
+    reloj += VENTANA_RESPALDOS_MCP_MS + 1;
+    expect((await pedir()).isError).toBeFalsy();
+    expect(m.ops.respaldarBase).toHaveBeenCalledTimes(MAX_RESPALDOS_MCP + 1);
+  });
+
   it('argumentos inválidos dan un error de herramienta', async () => {
     const m = await montar();
     const c = await conectar(m.url);
@@ -529,7 +702,7 @@ describe('ServidorMcp: herramientas', () => {
     ops.detenerServicio = vi.fn(async () => {
       throw new Error('El servicio no existe.');
     });
-    const m = await montar({ ops });
+    const m = await montar({ ops, permitirSinPreguntar: async () => true });
     const c = await conectar(m.url);
     const r = await c.callTool({ name: 'detener_servicio', arguments: { id: 'nginx' } });
     expect(r.isError).toBe(true);
@@ -676,6 +849,74 @@ describe('ServidorMcp: herramientas de depuración (dumps y errores)', () => {
       for (const ch of invisibles)
         expect(t.includes(ch), `${name} U+${ch.charCodeAt(0).toString(16)}`).toBe(false);
     }
+  });
+
+  // B2: lo que interrumpe algo en marcha o cambia el código pide confirmación en la ventana.
+  const CON_PERMISO = [
+    ['detener_servicio', { id: 'nginx' }, 'detenerServicio', { servicio: 'nginx' }],
+    ['cerrar_tunel', { sitioId: 'demo' }, 'cerrarTunel', { proyecto: 'demo' }],
+    ['traer_cambios', { sitioId: 'demo' }, 'traerCambios', { proyecto: 'demo' }],
+  ] as const;
+
+  it('la lista de herramientas con permiso es la que se prueba aquí', () => {
+    expect([...HERRAMIENTAS_CON_PERMISO]).toEqual(CON_PERMISO.map(([h]) => h));
+  });
+
+  for (const [herramienta, args, op, datos] of CON_PERMISO) {
+    it(`${herramienta} espera la confirmación en la ventana y, rechazada, no hace nada`, async () => {
+      const m = await montar();
+      const c = await conectar(m.url);
+      const llamada = c.callTool({ name: herramienta, arguments: args });
+      const sol = await esperarConfirmacion(m);
+      expect(sol.herramienta).toBe(herramienta);
+      expect(sol.datos).toEqual(datos);
+      expect(sol.resumen.length).toBeGreaterThan(20);
+      expect(m.ops[op]).not.toHaveBeenCalled();
+      m.servidor.responderConfirmacion(sol.id, false);
+      expect((await llamada).isError).toBe(true);
+      expect(m.ops[op]).not.toHaveBeenCalled();
+      // Aprobada, se ejecuta una sola vez.
+      const otra = c.callTool({ name: herramienta, arguments: args });
+      for (let i = 0; i < 200 && m.confirmaciones.length < 2; i++) {
+        await new Promise((r) => setTimeout(r, 10));
+      }
+      m.servidor.responderConfirmacion(m.confirmaciones[1]!.id, true);
+      expect((await otra).isError).toBeFalsy();
+      expect(m.ops[op]).toHaveBeenCalledTimes(1);
+    });
+
+    it(`${herramienta} no pregunta con «Permitir sin preguntar» activado`, async () => {
+      const m = await montar({ permitirSinPreguntar: async () => true });
+      const c = await conectar(m.url);
+      const r = await c.callTool({ name: herramienta, arguments: args });
+      expect(r.isError).toBeFalsy();
+      expect(m.confirmaciones).toHaveLength(0);
+      expect(m.ops[op]).toHaveBeenCalledTimes(1);
+    });
+  }
+
+  it('si el ajuste no se puede leer, se pregunta', async () => {
+    const m = await montar({
+      permitirSinPreguntar: async () => {
+        throw new Error('config ilegible');
+      },
+    });
+    const c = await conectar(m.url);
+    const llamada = c.callTool({ name: 'cerrar_tunel', arguments: { sitioId: 'demo' } });
+    const sol = await esperarConfirmacion(m);
+    expect(m.ops.cerrarTunel).not.toHaveBeenCalled();
+    m.servidor.responderConfirmacion(sol.id, false);
+    expect((await llamada).isError).toBe(true);
+  });
+
+  it('el ajuste no alcanza a lo que siempre confirma (borrar, publicar…)', async () => {
+    const m = await montar({ permitirSinPreguntar: async () => true });
+    const c = await conectar(m.url);
+    const llamada = c.callTool({ name: 'limpiar_dumps', arguments: {} });
+    const sol = await esperarConfirmacion(m);
+    expect(m.ops.limpiarDumps).not.toHaveBeenCalled();
+    m.servidor.responderConfirmacion(sol.id, false);
+    expect((await llamada).isError).toBe(true);
   });
 
   it('limpiar_dumps espera la confirmación en la ventana', async () => {
@@ -1280,15 +1521,25 @@ describe('Nucleo: servidor MCP', () => {
       expect(n.estadoMcp().activo).toBe(false);
       const solicitudes: SolicitudConfirmacion[] = [];
       n.eventos.on('mcp:confirmar', (s) => solicitudes.push(s));
+      // Con el servidor apagado, a un agente no se le entrega ningún token.
+      expect(await n.tokenMcpParaAgente()).toBe('');
       expect(await n.iniciarMcp()).toMatchObject({ activo: true, puerto });
+      expect(await n.tokenMcpParaAgente()).toBe(await n.tokenMcp());
 
       const cred = JSON.parse(await readFile(path.join(base, 'etc', 'credenciales.json'), 'utf8'));
       const token = cred.mcp.clave as string;
       expect(Buffer.from(token, 'base64url').length).toBeGreaterThanOrEqual(32);
       const config = await readFile(path.join(base, 'config.json'), 'utf8');
       expect(config).not.toContain(token);
-      expect(JSON.parse(config).mcp).toEqual({ activo: true, puerto });
-      expect(await n.configuracionMcp()).toContain(token);
+      expect(JSON.parse(config).mcp).toEqual({ activo: true, puerto, sinPreguntar: false });
+      // B2: «Permitir sin preguntar» solo cambia con un booleano exacto y queda guardado.
+      await expect(n.permitirMcpSinPreguntar('si' as unknown as boolean)).rejects.toThrow();
+      expect(await n.permitirMcpSinPreguntar(true)).toBe(true);
+      expect((await n.config.leer()).mcp.sinPreguntar).toBe(true);
+      expect(await n.permitirMcpSinPreguntar(false)).toBe(false);
+      // «Copiar configuración» nombra la variable: el token no va al portapapeles.
+      expect(await n.configuracionMcp()).not.toContain(token);
+      expect(await n.configuracionMcp()).toContain('${WOLFCORE_MCP_TOKEN}');
 
       const c = await conectar(`http://127.0.0.1:${puerto}/mcp`, token);
       const r = await c.callTool({ name: 'listar_proyectos', arguments: {} });
@@ -1319,6 +1570,7 @@ describe('Nucleo: servidor MCP', () => {
       const token2 = cred2.mcp.clave as string;
       expect(token2).not.toBe(token);
       expect(Buffer.from(token2, 'base64url').length).toBeGreaterThanOrEqual(32);
+      expect(n.avisos.lista().some((x) => x.codigo === 'avisos.mcp_token_anterior')).toBe(false);
       const viejo = await postCrudo(puerto, {
         Host: `127.0.0.1:${puerto}`,
         Authorization: `Bearer ${token}`,
@@ -1326,7 +1578,29 @@ describe('Nucleo: servidor MCP', () => {
       expect(viejo.codigo).toBe(401);
       const c2 = await conectar(`http://127.0.0.1:${puerto}/mcp`, token2);
       expect((await c2.callTool({ name: 'listar_proyectos', arguments: {} })).isError).toBeFalsy();
-      expect(await n.configuracionMcp()).toContain(token2);
+      expect(await n.configuracionMcp()).not.toContain(token2);
+
+      // Apagar y volver a encender estrena token: el anterior ya no vale y queda un aviso visible.
+      await n.detenerMcp();
+      await n.iniciarMcp();
+      const token3 = (
+        JSON.parse(await readFile(path.join(base, 'etc', 'credenciales.json'), 'utf8')) as {
+          mcp: { clave: string };
+        }
+      ).mcp.clave;
+      expect(token3).not.toBe(token2);
+      const anterior = await postCrudo(puerto, {
+        Host: `127.0.0.1:${puerto}`,
+        Authorization: `Bearer ${token2}`,
+      });
+      expect(anterior.codigo).toBe(401);
+      expect(n.avisos.lista().find((a) => a.codigo === 'avisos.mcp_token_anterior')).toMatchObject({
+        nivel: 'aviso',
+        accion: { ruta: 'ajustes', foco: 'mcp' },
+      });
+      expect(JSON.stringify(n.avisos.lista())).not.toContain(token2);
+      const c3 = await conectar(`http://127.0.0.1:${puerto}/mcp`, token3);
+      expect((await c3.callTool({ name: 'listar_proyectos', arguments: {} })).isError).toBeFalsy();
 
       await n.detenerMcp();
       expect(n.estadoMcp().activo).toBe(false);

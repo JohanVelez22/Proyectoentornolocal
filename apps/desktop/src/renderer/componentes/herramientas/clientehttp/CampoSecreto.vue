@@ -46,11 +46,11 @@ function quitar(): void {
       :aria-label="etiqueta ?? t.valor"
     />
     <template v-if="referencia && !valor">
-      <NButton v-if="revelado === null" size="small" quaternary @click="mostrar">{{
+      <NButton v-if="revelado === null" size="small" ghost @click="mostrar">{{
         t.mostrar
       }}</NButton>
-      <NButton v-else size="small" quaternary @click="revelado = null">{{ t.ocultar }}</NButton>
-      <NButton size="small" quaternary @click="quitar">{{ t.quitar }}</NButton>
+      <NButton v-else size="small" ghost @click="revelado = null">{{ t.ocultar }}</NButton>
+      <NButton type="error" size="small" ghost @click="quitar">{{ t.quitar }}</NButton>
     </template>
   </div>
   <code v-if="revelado !== null" class="revelado">{{ revelado }}</code>

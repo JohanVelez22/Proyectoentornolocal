@@ -1,13 +1,35 @@
 import { existsSync } from 'node:fs';
 import { ErrorWolf } from '../errores';
-import { mkdir, readdir, rm, stat } from 'node:fs/promises';
+import { lstat, mkdir, open, readdir, rm, stat } from 'node:fs/promises';
+import { devNull } from 'node:os';
 import path from 'node:path';
+import {
+  diffDeArchivoNuevo,
+  esHash,
+  FORMATO_LOG,
+  interpretarLog,
+  interpretarRamas,
+  interpretarStatusZ,
+  MAX_ARCHIVO_DIFF,
+  MAX_COMMITS_GRAFO,
+  MAX_DIFF,
+  MAX_ENTRANTES,
+  pareceBinario,
+  type CambiosRepositorio,
+  type CommitResumen,
+  type DiffArchivo,
+  type GrafoRepositorio,
+  type PreviaTraer,
+  type ZonaCambio,
+} from './lectura';
+import { nombreDeRuta } from '../rutas/nombreDeRuta';
 import { lanzadorPorDefecto, MENSAJE_CANCELADO } from '../plataforma/lanzar';
 import type { Ejecutor, Lanzador } from '../plataforma/tipos';
 import { ejecutorPorDefecto } from '../plataforma/win';
 import { enmascararSecretos } from '../patronesSecretos';
 import { sanear } from '../proyectos/recetas';
-import { buscarEjecutableWindows } from '../plataforma/win';
+import { buscarEjecutableEnPath } from '../plataforma/buscar';
+import { carpetaGitUsuario } from '../plataforma/winget';
 
 /** Lo preparado para el próximo commit, listo para describir con una IA. */
 export interface DiffPreparado {
@@ -59,8 +81,9 @@ const RUTAS_SENSIBLES = [
  * y almacenes de claves, y archivos de credenciales de herramientas comunes.
  */
 export function archivoSensible(ruta: string): boolean {
-  const minus = ruta.toLowerCase();
-  const nombre = minus.split('/').pop()!;
+  // Git da rutas con `/`, pero una ruta de Windows (`\`) también tiene que clasificarse igual.
+  const minus = ruta.toLowerCase().replace(/\\/g, '/');
+  const nombre = nombreDeRuta(minus);
   return (
     nombre.startsWith('.env') ||
     /\.(?:pem|key|p12|pfx|jks|keystore|crt|cer|der|kdbx|asc|gpg)$/.test(nombre) ||
@@ -87,6 +110,17 @@ export const RUTAS_CONOCIDAS = {
   git: ['C:\\Program Files\\Git\\cmd'],
   gh: ['C:\\Program Files\\GitHub CLI'],
 } as const;
+
+/**
+ * Rutas conocidas más la instalación de USUARIO de Git for Windows (la que hace WolfCore Dev con
+ * `winget --scope user`): `%LOCALAPPDATA%\Programs\Git\cmd`.
+ */
+export function rutasConocidas(nombre: 'git' | 'gh', entorno: NodeJS.ProcessEnv): string[] {
+  const extras: string[] = [...RUTAS_CONOCIDAS[nombre]];
+  const usuario = nombre === 'git' ? carpetaGitUsuario(entorno) : null;
+  if (usuario) extras.push(usuario);
+  return extras;
+}
 
 /** Clave de configuración por URL: la cabecera solo se aplica a https://github.com/… */
 const CLAVE_CABECERA = 'http.https://github.com/.extraHeader';
@@ -140,7 +174,206 @@ export interface DepsGit {
   existe?: (ruta: string) => boolean;
   /** Plazo máximo de un clon (30 min por defecto); al vencer se corta como una cancelación. */
   plazoClonMs?: number;
+  /**
+   * ¿La carpeta es de un proyecto en el que la persona confía? En uno de confianza git obedece su
+   * propia configuración (hooks, filtros como git-lfs…), como en una terminal. En los demás corre
+   * sin hooks y solo si la configuración del repositorio no nombra programas (`argsSeguros`).
+   * Sin esta dependencia (pruebas, usos sin proyectos) toda carpeta cuenta como de confianza.
+   */
+  confianza?: (carpeta: string) => boolean | Promise<boolean>;
 }
+
+/**
+ * Claves de `.git/config` que puede traer el repositorio de un proyecto que no es de confianza.
+ * Es una lista de claves EXACTAS (no de secciones): ninguna nombra un programa, una ruta de
+ * configuración ni una inclusión. `core.hookspath` y `core.fsmonitor` se admiten porque en ese modo
+ * siempre se pisan desde la línea de órdenes. Lo que no está aquí hace que git no se ejecute.
+ */
+const lista = (seccion: string, claves: string): string => `${seccion}\\.(?:${claves})`;
+const CONFIG_INOFENSIVA = new RegExp(
+  '^(?:' +
+    [
+      lista(
+        'core',
+        'repositoryformatversion|filemode|bare|logallrefupdates|symlinks|ignorecase|autocrlf|eol|safecrlf|precomposeunicode|longpaths|quotepath|protectntfs|protecthfs|hookspath|fsmonitor|untrackedcache|splitindex|commitgraph|multipackindex|sparsecheckout|sparsecheckoutcone|compression|preloadindex|fscache|abbrev|bigfilethreshold|checkstat|trustctime|whitespace',
+      ),
+      'remote\\..+\\.(?:url|fetch|push|tagopt|prune|promisor|partialclonefilter|skipdefaultupdate|mirror|lfsurl)',
+      'branch\\..+\\.(?:remote|merge|rebase|pushremote|description|vscode-merge-base|github-pr-owner-number)',
+      lista('user', 'name|email'),
+      lista('extensions', 'objectformat|partialclone'),
+      'submodule\\..+\\.(?:url|active)',
+      lista('submodule', 'active|fetchjobs'),
+      lista('pull', 'rebase|ff'),
+      lista('push', 'default|autosetupremote|followtags|usebitmaps|negotiate'),
+      lista(
+        'fetch',
+        'prune|prunetags|fsckobjects|parallel|output|negotiationalgorithm|writecommitgraph|showforcedupdates|unpacklimit',
+      ),
+      lista(
+        'rebase',
+        'autostash|autosquash|updaterefs|stat|backend|forkpoint|missingcommitscheck|rebasemerges',
+      ),
+      lista('init', 'defaultbranch'),
+      // Colores y avisos: todas sus claves son un color o un sí/no.
+      'color\\.[a-z]+(?:\\.[a-z]+)?',
+      'advice\\.[a-z0-9]+',
+      lista(
+        'gc',
+        'auto|autopacklimit|autodetach|aggressivewindow|aggressivedepth|pruneexpire|worktreepruneexpire|reflogexpire|reflogexpireunreachable|rerereresolved|rerereunresolved|writecommitgraph|packrefs|bigpackthreshold|cruftpacks|maxcruftsize|logexpiry',
+      ),
+      lista(
+        'pack',
+        'packsizelimit|threads|window|windowmemory|depth|compression|deltacachesize|deltacachelimit|usebitmaps|writebitmaps|writebitmaphashcache|usesparse|allowpackreuse|indexversion|writereverseindex',
+      ),
+      lista('index', 'version|threads|sparse|skiphash|recordendofindexentries|recordoffsettable'),
+      lista('feature', 'manyfiles|experimental'),
+      lista(
+        'status',
+        'short|branch|showuntrackedfiles|relativepaths|showstash|renames|renamelimit|aheadbehind|displaycommentprefix',
+      ),
+      lista('column', 'ui|branch|status|tag|clean'),
+      lista('gui', 'wmstate|geometry|encoding'),
+      // De la extensión git-flow: git no las lee.
+      'gitflow\\.(?:branch|prefix)\\.[a-z]+',
+      lista('maintenance', 'auto|strategy|autodetach'),
+      lista(
+        'log',
+        'date|decorate|abbrevcommit|follow|showroot|mailmap|excludedecoration|initialdecorationset|graphcolors',
+      ),
+      lista('tag', 'sort'),
+      lista('branch', 'autosetupmerge|autosetuprebase|sort'),
+      lista(
+        'merge',
+        'ff|conflictstyle|renames|renamelimit|stat|log|autostash|defaulttoupstream|verbosity|directoryrenames',
+      ),
+      lista(
+        'diff',
+        'renames|renamelimit|algorithm|colormoved|colormovedws|mnemonicprefix|noprefix|context|interhunkcontext|statgraphwidth|statnamewidth|wserrorhighlight|indentheuristic|autorefreshindex|suppressblankempty|relative|ignoresubmodules|wordregex|dirstat',
+      ),
+      // git-lfs: a dónde pide los archivos y cómo; nunca agentes de transferencia ni extensiones.
+      lista(
+        'lfs',
+        'url|pushurl|repositoryformatversion|fetchinclude|fetchexclude|fetchrecentrefsdays|fetchrecentcommitsdays|fetchrecentalways|batch|concurrenttransfers|allowincompletepush|skipdownloaderrors|tustransfers|locksverify|activitytimeout|dialtimeout|tlstimeout|keepalive|transfer\\.maxretries|transfer\\.maxretrydelay|transfer\\.maxverifies',
+      ),
+      'lfs\\.https://.+\\.(?:access|locksverify)',
+    ].join('|') +
+    ')$',
+);
+
+/** Una dirección de red de las que git usa sin ejecutar nada: https, http, ssh o `usuario@host:`. */
+const DIRECCION_REMOTA = /^(?:https?:\/\/|ssh:\/\/|[A-Za-z0-9._-]+@[A-Za-z0-9.-]+:)[^\s]*$/;
+
+/** Órdenes que comparan el árbol de trabajo: en modo estricto nunca entran en los submódulos. */
+const COMPARAN_ARBOL = new Set(['status', 'diff', 'diff-files', 'diff-index']);
+/** Órdenes que muestran cambios: en modo estricto, sin programas de comparación ni de conversión. */
+const MUESTRAN_CAMBIOS = new Set(['diff', 'log', 'show']);
+/**
+ * Órdenes que no tocan el árbol de trabajo ni el de un submódulo. Cualquier otra, en un proyecto
+ * que no es de confianza y tiene submódulos, no se ejecuta.
+ */
+const NO_TOCAN_ARBOL = new Set([
+  ...COMPARAN_ARBOL,
+  'log',
+  'show',
+  'rev-parse',
+  'rev-list',
+  'remote',
+  'branch',
+  'for-each-ref',
+  'symbolic-ref',
+  'ls-files',
+  'ls-remote',
+  'cat-file',
+  'merge-base',
+  'config',
+  'fetch',
+  'push',
+  'init',
+  'tag',
+  'check-ignore',
+  'ls-tree',
+]);
+
+/** Primera clave de `git config --local --list -z` que no es inofensiva, o null. */
+export function claveConfigNoConfiable(salida: string): string | null {
+  /** Remotos con dirección, y los que se nombran con la clave que lo hace. */
+  const conDireccion = new Set<string>(['.']);
+  const nombrados: [nombre: string, clave: string][] = [];
+  for (const entrada of salida.split('\0')) {
+    if (!entrada) continue;
+    const corte = entrada.indexOf('\n');
+    const clave = corte === -1 ? entrada : entrada.slice(0, corte);
+    const valor = corte === -1 ? '' : entrada.slice(corte + 1);
+    // Sección y variable en minúsculas; la subsección (el nombre del remoto) como venga.
+    const partes = clave.split('.');
+    const normal =
+      partes.length < 2
+        ? clave.toLowerCase()
+        : [partes[0]!.toLowerCase(), ...partes.slice(1, -1), partes.at(-1)!.toLowerCase()].join(
+            '.',
+          );
+    if (!CONFIG_INOFENSIVA.test(normal)) return clave;
+    // Una dirección solo puede ser de red: ni otro transporte (`x::…`), ni una ruta de este equipo
+    // o de otro de la red local, ni algo que parezca una opción.
+    if (
+      /^(?:remote\..+\.(?:url|lfsurl)|submodule\..+\.url|lfs\.(?:url|pushurl))$/.test(normal) &&
+      (valor.includes('::') || !DIRECCION_REMOTA.test(valor))
+    ) {
+      return clave;
+    }
+    // El remoto de una rama es el nombre de uno de los de arriba (o «.»), o una dirección de red.
+    if (
+      /^branch\..+\.(?:remote|pushremote)$/.test(normal) &&
+      !/^(?:\.|[A-Za-z0-9_][\w.-]*)$/.test(valor) &&
+      (valor.includes('::') || !DIRECCION_REMOTA.test(valor))
+    ) {
+      return clave;
+    }
+    // git-lfs solo con usuario y clave: ningún otro modo de identificarse ante ese servidor.
+    if (/^lfs\..+\.access$/.test(normal) && !/^(?:basic|none)$/i.test(valor)) return clave;
+    const remoto = /^remote\.(.+)\.([a-z]+)$/s.exec(normal);
+    if (remoto?.[2] === 'url') conDireccion.add(remoto[1]!);
+    else if (remoto) nombrados.push([remoto[1]!, clave]);
+    else if (/^branch\..+\.(?:remote|pushremote)$/.test(normal) && !DIRECCION_REMOTA.test(valor)) {
+      nombrados.push([valor, clave]);
+    }
+  }
+  // Un remoto sin dirección sería, para git, la carpeta de ese nombre dentro del proyecto.
+  return nombrados.find(([nombre]) => !conDireccion.has(nombre))?.[1] ?? null;
+}
+
+/** Lo que siempre se le quita a git: ni monitor de archivos configurable ni el transporte `ext`. */
+const ARGS_BASE = ['-c', 'core.fsmonitor=false', '-c', 'protocol.ext.allow=never'] as const;
+/**
+ * Lo que se añade en un proyecto que no es de confianza: git no entra en los submódulos (su
+ * configuración no se revisa) ni lanza por su cuenta tareas de mantenimiento.
+ */
+const ARGS_SIN_SUBMODULOS = [
+  '-c',
+  'submodule.recurse=false',
+  '-c',
+  'fetch.recurseSubmodules=false',
+  '-c',
+  'push.recurseSubmodules=no',
+  '-c',
+  'diff.ignoreSubmodules=all',
+  '-c',
+  'status.submoduleSummary=false',
+  '-c',
+  'gc.auto=0',
+  '-c',
+  'maintenance.auto=false',
+] as const;
+const VIDA_REVISION_MS = 3000;
+/** Código con el que git termina cuando se niega a trabajar (`fatal: …`), en cualquier idioma. */
+const GIT_SE_NIEGA = 128;
+
+const configNoConfiable = (clave: string): ErrorWolf =>
+  new ErrorWolf(
+    'git.config_no_confiable',
+    `El repositorio trae configuración propia (${clave}) que puede ejecutar programas en este equipo. Si confía en él, use «Confiar en este proyecto» en su ficha.`,
+    { clave: clave.slice(0, 80) },
+  );
 
 /** Plazo por defecto de un clon. */
 export const PLAZO_CLON_MS = 30 * 60_000;
@@ -283,8 +516,12 @@ export class Git {
   private readonly entorno: NodeJS.ProcessEnv;
   private readonly existe: (ruta: string) => boolean;
   private readonly plazoClonMs: number;
+  private readonly confianza: ((carpeta: string) => boolean | Promise<boolean>) | undefined;
+  /** Carpetas no confiadas cuya configuración ya se revisó hace un instante. */
+  private readonly revisadas = new Map<string, number>();
 
   constructor(d: DepsGit = {}) {
+    this.confianza = d.confianza;
     this.plazoClonMs = d.plazoClonMs ?? PLAZO_CLON_MS;
     this.exec = d.exec ?? ejecutorPorDefecto;
     this.lanzar = d.lanzar ?? lanzadorPorDefecto;
@@ -292,12 +529,16 @@ export class Git {
     this.existe = d.existe ?? existsSync;
   }
 
-  /** Ruta de git o gh: primero el PATH, luego las rutas conocidas; null si no está. */
+  /**
+   * Ruta de git o gh: primero el PATH, luego las rutas conocidas; null si no está. Se busca cada
+   * vez (sin caché): un Git recién instalado con winget aparece sin reiniciar la app, aunque el
+   * PATH de este proceso sea el de antes.
+   */
   buscar(nombre: 'git' | 'gh'): string | null {
-    return buscarEjecutableWindows(nombre, {
+    return buscarEjecutableEnPath(nombre, {
       entorno: this.entorno,
       existe: this.existe,
-      extras: RUTAS_CONOCIDAS[nombre],
+      extras: rutasConocidas(nombre, this.entorno),
     });
   }
 
@@ -314,8 +555,125 @@ export class Git {
     return m?.[1] ? [m[1]] : [];
   }
 
+  /**
+   * Ruta completa de git. Sin git instalado no se lanza nada: un nombre a secas lo resolvería el
+   * sistema, y lo buscaría también en la carpeta del proyecto.
+   */
   private rutaGit(): string {
-    return this.buscar('git') ?? 'git';
+    const ruta = this.buscar('git');
+    if (!ruta) throw new ErrorWolf('git.no_encontrado', 'No se encontró git: instálelo primero');
+    return ruta;
+  }
+
+  /**
+   * Opciones `-c` con las que git corre sobre la carpeta de un proyecto.
+   *
+   * Siempre: sin monitor de archivos configurable y sin el transporte `ext`. En un proyecto que no
+   * es de confianza, además: sin hooks, sin tratar una carpeta suelta como repositorio y solo si
+   * `.git/config` trae claves inofensivas; si nombra programas (filtros, controladores de diff,
+   * órdenes de ssh, ayudantes de credenciales, inclusiones…) no se ejecuta nada y se pide confiar.
+   */
+  async argsSeguros(carpeta: string): Promise<string[]> {
+    if (!this.confianza || (await this.confianza(carpeta))) return [...ARGS_BASE];
+    const estrictos = [
+      ...ARGS_BASE,
+      '-c',
+      `core.hooksPath=${devNull}`,
+      '-c',
+      'safe.bareRepository=explicit',
+      ...ARGS_SIN_SUBMODULOS,
+    ];
+    const clave = path.resolve(carpeta);
+    const ahora = Date.now();
+    const vista = this.revisadas.get(clave);
+    if (vista !== undefined && ahora - vista < VIDA_REVISION_MS) return estrictos;
+    const leer = (args: string[]): Promise<{ codigo: number; stdout: string }> =>
+      this.exec(this.rutaGit(), [...estrictos, ...args], {
+        cwd: carpeta,
+        timeoutMs: 10_000,
+        env: this.entornoGit(),
+      });
+    const r = await leer(['config', '--local', '--no-includes', '--list', '-z']);
+    const mala = r.codigo === 0 ? claveConfigNoConfiable(r.stdout) : null;
+    if (mala !== null) throw configNoConfiable(mala);
+    const comun = await leer(['rev-parse', '--git-common-dir']);
+    if (r.codigo !== 0) {
+      // Solo hay una razón para seguir sin haber leído la configuración: que git se niegue a
+      // trabajar en la carpeta (128: no hay repositorio, no es de este usuario…), porque entonces
+      // se negará también a la orden y dirá lo suyo. Una salida demasiado grande, un plazo agotado
+      // o cualquier otro fallo es una revisión sin hacer: no se ejecuta nada ni se da por revisada.
+      if (r.codigo === GIT_SE_NIEGA && comun.codigo === GIT_SE_NIEGA) return estrictos;
+      throw configNoConfiable('config');
+    }
+    const antiguo = await this.remotosAntiguos(carpeta, comun);
+    if (antiguo !== null) throw configNoConfiable(antiguo);
+    this.revisadas.set(clave, ahora);
+    if (this.revisadas.size > 200) this.revisadas.clear();
+    return estrictos;
+  }
+
+  /**
+   * Carpeta del repositorio con remotos en el formato antiguo (`remotes/` o `branches/`), que git
+   * obedece y no salen en `git config`, o null. Ante la duda, la carpeta que no se pudo mirar.
+   */
+  private async remotosAntiguos(
+    carpeta: string,
+    comun: { codigo: number; stdout: string },
+  ): Promise<string | null> {
+    const dir = comun.stdout.replace(/\r?\n$/, '');
+    if (comun.codigo !== 0 || dir === '') return 'config';
+    for (const nombre of ['remotes', 'branches']) {
+      try {
+        if ((await readdir(path.resolve(carpeta, dir, nombre))).length > 0) return nombre;
+      } catch (e) {
+        if ((e as NodeJS.ErrnoException).code !== 'ENOENT') return nombre;
+      }
+    }
+    return null;
+  }
+
+  /** ¿La carpeta es de un proyecto en el que la persona confía? (Sin la dependencia, sí.) */
+  async esDeConfianza(carpeta: string): Promise<boolean> {
+    return !this.confianza || (await this.confianza(carpeta));
+  }
+
+  /**
+   * Argumentos completos de una orden de git sobre la carpeta de un proyecto: los de `argsSeguros`
+   * y la orden. En un proyecto que no es de confianza la orden se ajusta: comparar el árbol nunca
+   * entra en los submódulos, traer no los recorre, mostrar cambios no usa programas de comparación
+   * y, si el repositorio tiene submódulos, las órdenes que tocan el árbol no se ejecutan.
+   */
+  async ordenSegura(carpeta: string, args: readonly string[]): Promise<string[]> {
+    const pre = await this.argsSeguros(carpeta);
+    if (await this.esDeConfianza(carpeta)) return [...pre, ...args];
+    const [orden, ...resto] = args;
+    if (orden === undefined || orden.startsWith('-')) return [...pre, ...args];
+    const extra: string[] = [];
+    if (COMPARAN_ARBOL.has(orden)) extra.push('--ignore-submodules=all');
+    if (MUESTRAN_CAMBIOS.has(orden)) extra.push('--no-ext-diff', '--no-textconv');
+    if (orden === 'fetch' || orden === 'pull') extra.push('--no-recurse-submodules');
+    if (!NO_TOCAN_ARBOL.has(orden) && (await this.tieneSubmodulos(carpeta, pre))) {
+      throw new ErrorWolf(
+        'git.config_no_confiable',
+        'El repositorio tiene submódulos, que traen su propia configuración y pueden ejecutar programas en este equipo. Si confía en él, use «Confiar en este proyecto» en su ficha.',
+        { clave: 'submodule' },
+      );
+    }
+    return [...pre, orden, ...extra.filter((x) => !resto.includes(x)), ...resto];
+  }
+
+  /**
+   * ¿El índice del repositorio tiene submódulos? Ante la duda, sí. Solo lee el índice, y entero:
+   * la carpeta del proyecto puede ser una subcarpeta del repositorio.
+   */
+  private async tieneSubmodulos(carpeta: string, pre: readonly string[]): Promise<boolean> {
+    const r = await this.exec(this.rutaGit(), [...pre, 'ls-files', '--stage', '-z', '--', ':/'], {
+      cwd: carpeta,
+      timeoutMs: 30_000,
+      env: this.entornoGit(),
+    });
+    if (r.codigo !== 0) return !/not a git repository/i.test(r.stderr);
+    return /(?:^|\0)160000 /.test(r.stdout);
   }
 
   /**
@@ -334,10 +692,17 @@ export class Git {
       if (padre === dir) return false;
       dir = padre;
     }
-    const r = await this.exec(this.rutaGit(), ['ls-files', '-z', '--', archivo], {
-      cwd: carpeta,
-      timeoutMs: 10_000,
-    });
+    let r: { codigo: number; stdout: string };
+    try {
+      r = await this.exec(
+        this.rutaGit(),
+        [...(await this.argsSeguros(carpeta)), 'ls-files', '-z', '--', archivo],
+        { cwd: carpeta, timeoutMs: 10_000, env: this.entornoGit() },
+      );
+    } catch {
+      // Sin git, o con un repositorio en el que no se confía: no se sabe.
+      return null;
+    }
     if (r.codigo !== 0) return null;
     return r.stdout.split('\0').some((l) => l === archivo);
   }
@@ -412,7 +777,14 @@ export class Git {
     let args: string[];
     let env: Record<string, string>;
     if (tipo === 'gh') {
-      cmd = this.buscar('gh') ?? 'gh';
+      const gh = this.buscar('gh');
+      if (!gh) {
+        throw new ErrorWolf(
+          'git.gh_no_encontrado',
+          'No se encontró gh (GitHub CLI): instálelo o use una URL https://',
+        );
+      }
+      cmd = gh;
       args = ['repo', 'clone', url, absoluto, '--', '--progress'];
       env = { ...this.entornoGit(), GH_PROMPT_DISABLED: '1', GH_NO_UPDATE_NOTIFIER: '1' };
       if (token) {
@@ -527,7 +899,7 @@ export class Git {
   ): Promise<{ codigo: number; stdout: string; stderr: string }> {
     // Sin comillas ni escapes en rutas con tildes (para leer la lista de archivos de diff).
     const pre = o.quotepath === false ? ['-c', 'core.quotepath=false'] : [];
-    return this.exec(this.rutaGit(), [...pre, ...args], {
+    return this.exec(this.rutaGit(), [...pre, ...(await this.ordenSegura(carpeta, args))], {
       cwd: carpeta,
       timeoutMs: o.timeoutMs ?? 30_000,
       env: this.entornoGit(o.token),
@@ -572,7 +944,13 @@ export class Git {
    * divergida, avisa sin tocar el árbol. Los archivos sin seguir no bloquean: si el avance los
    * pisara, git se niega sin cambiar nada.
    */
-  async traerCambios(carpeta: string, o: { token?: string } = {}): Promise<ResultadoTraer> {
+  async traerCambios(
+    carpeta: string,
+    o: { token?: string; destino?: string } = {},
+  ): Promise<ResultadoTraer> {
+    if (o.destino !== undefined && !esHash(o.destino)) {
+      throw new ErrorWolf('git.destino_invalido', 'El commit de destino no es válido.');
+    }
     const antes = await this.status(carpeta, false);
     if (antes.entradas > 0) throw new ErrorWolf('git.cambios_locales', MENSAJE_CAMBIOS_LOCALES);
     if (antes.rama === null) {
@@ -583,9 +961,16 @@ export class Git {
     }
     if (!antes.upstream) throw new ErrorWolf('git.sin_upstream', MENSAJE_SIN_UPSTREAM);
 
-    const f = await this.git(carpeta, ['fetch', '--prune'], { token: o.token, timeoutMs: 300_000 });
-    if (f.codigo !== 0) {
-      throw new Error(`No se pudieron traer los cambios: ${resumen(f.stderr, o.token)}`);
+    // Con un destino ya revisado (la vista previa hizo el fetch) no se vuelve a traer nada: se
+    // avanza exactamente hasta lo que el usuario vio.
+    if (o.destino === undefined) {
+      const f = await this.git(carpeta, ['fetch', '--prune'], {
+        token: o.token,
+        timeoutMs: 300_000,
+      });
+      if (f.codigo !== 0) {
+        throw new Error(`No se pudieron traer los cambios: ${resumen(f.stderr, o.token)}`);
+      }
     }
     const s = await this.status(carpeta, false);
     if (s.entradas > 0) throw new ErrorWolf('git.cambios_locales', MENSAJE_CAMBIOS_LOCALES);
@@ -597,11 +982,40 @@ export class Git {
     if (h.codigo !== 0 || !/^[0-9a-f]{4,64}$/i.test(previo)) {
       throw new Error(`No se pudo leer el commit actual: ${resumen(h.stderr)}`);
     }
-    const m = await this.git(carpeta, ['merge', '--ff-only', '@{upstream}'], {
+    let objetivo = '@{upstream}';
+    if (o.destino !== undefined) {
+      // El destino tiene que ser parte de la rama remota y estar por delante de HEAD.
+      const enRemoto = await this.git(carpeta, [
+        'merge-base',
+        '--is-ancestor',
+        o.destino,
+        '@{upstream}',
+      ]);
+      const delante = await this.git(carpeta, ['merge-base', '--is-ancestor', 'HEAD', o.destino]);
+      if (enRemoto.codigo !== 0 || delante.codigo !== 0) {
+        throw new ErrorWolf('git.destino_invalido', 'El commit de destino no es válido.');
+      }
+      if (o.destino === previo) return { actualizado: false, cambios: vacio() };
+      objetivo = o.destino;
+    }
+    const m = await this.git(carpeta, ['merge', '--ff-only', objetivo], {
       timeoutMs: 120_000,
     });
     if (m.codigo !== 0) {
-      throw new Error(`No se pudo avanzar la rama: ${resumen(`${m.stderr}\n${m.stdout}`)}`);
+      const salida = `${m.stderr}\n${m.stdout}`;
+      if (/untracked working tree files would be overwritten/i.test(salida)) {
+        throw new ErrorWolf(
+          'git.sin_seguir_pisados',
+          'Hay archivos sin seguir que el avance sobrescribiría: muévalos o bórrelos antes de traer cambios. No se tocó nada.',
+        );
+      }
+      if (/local changes .* would be overwritten/i.test(salida)) {
+        throw new ErrorWolf('git.cambios_locales', MENSAJE_CAMBIOS_LOCALES);
+      }
+      if (/not possible to fast-forward/i.test(salida)) {
+        throw new ErrorWolf('git.divergencia', MENSAJE_DIVERGENCIA);
+      }
+      throw new Error(`No se pudo avanzar la rama: ${resumen(salida)}`);
     }
     // Equivale a HEAD@{1}..HEAD, sin depender del reflog.
     const d = await this.git(
@@ -613,6 +1027,237 @@ export class Git {
     );
     const archivos = d.codigo === 0 ? d.stdout.split(/\r?\n/).filter(Boolean) : [];
     return { actualizado: true, cambios: clasificarCambios(archivos) };
+  }
+
+  // ---- Lectura del repositorio (P5): nada de esto cambia el árbol, el índice ni las ramas ----
+
+  /** git de solo lectura: sin fsmonitor (no se ejecuta nada configurado) y rutas sin escapar. */
+  private async lectura(
+    carpeta: string,
+    args: string[],
+    o: { timeoutMs?: number } = {},
+  ): Promise<{ codigo: number; stdout: string; stderr: string }> {
+    return this.exec(
+      this.rutaGit(),
+      ['-c', 'core.quotepath=false', ...(await this.ordenSegura(carpeta, args))],
+      { cwd: carpeta, timeoutMs: o.timeoutMs ?? 30_000, env: this.entornoGit() },
+    );
+  }
+
+  private noRepositorio(carpeta: string, stderr: string): Error {
+    if (/not a git repository/i.test(stderr)) {
+      return new ErrorWolf(
+        'git.no_repositorio',
+        `La carpeta no es un repositorio de git: ${carpeta}`,
+      );
+    }
+    return new Error(`No se pudo leer el repositorio: ${resumen(stderr)}`);
+  }
+
+  /** Remotos configurados (para clasificar las ramas remotas del diagrama). */
+  private async remotos(carpeta: string): Promise<string[]> {
+    const r = await this.lectura(carpeta, ['remote']);
+    if (r.codigo !== 0) return ['origin'];
+    const lista = r.stdout
+      .split(/\r?\n/)
+      .map((x) => x.trim())
+      .filter(Boolean);
+    return lista.length ? lista : ['origin'];
+  }
+
+  /**
+   * Diagrama de ramas: los últimos commits de todas las ramas (locales, remotas y etiquetas, sin
+   * el stash), HEAD y lo que sigue cada rama local.
+   */
+  async grafo(carpeta: string, max = MAX_COMMITS_GRAFO): Promise<GrafoRepositorio> {
+    const tope = Math.max(1, Math.min(max, MAX_COMMITS_GRAFO));
+    const h = await this.lectura(carpeta, ['rev-parse', '--verify', '--quiet', 'HEAD']);
+    if (h.codigo !== 0 && /not a git repository/i.test(h.stderr)) {
+      throw this.noRepositorio(carpeta, h.stderr);
+    }
+    const cabeza = h.codigo === 0 && esHash(h.stdout.trim()) ? h.stdout.trim() : null;
+    const ramasR = await this.lectura(carpeta, [
+      'for-each-ref',
+      '--format=%(refname:short)%1f%(HEAD)%1f%(upstream:short)%1f%(upstream:track,nobracket)',
+      'refs/heads',
+    ]);
+    const ramas = ramasR.codigo === 0 ? interpretarRamas(ramasR.stdout) : [];
+    const ramaActual = ramas.find((r) => r.actual)?.nombre ?? null;
+    if (cabeza === null && ramas.length === 0) {
+      return { commits: [], ramas, cabeza: null, ramaActual: null, truncado: false };
+    }
+    const remotos = await this.remotos(carpeta);
+    const l = await this.lectura(carpeta, [
+      'log',
+      '--exclude=refs/stash',
+      '--all',
+      '--topo-order',
+      '--no-color',
+      '--no-show-signature',
+      `--max-count=${tope + 1}`,
+      `--format=${FORMATO_LOG}`,
+    ]);
+    if (l.codigo !== 0) {
+      // Sin commits todavía: el diagrama queda vacío.
+      if (/does not have any commits|bad default revision|unknown revision/i.test(l.stderr)) {
+        return { commits: [], ramas, cabeza, ramaActual, truncado: false };
+      }
+      throw this.noRepositorio(carpeta, l.stderr);
+    }
+    const commits = interpretarLog(l.stdout, remotos);
+    const truncado = commits.length > tope;
+    return { commits: commits.slice(0, tope), ramas, cabeza, ramaActual, truncado };
+  }
+
+  /** Cambios del árbol de trabajo: preparados, sin preparar, sin seguir y en conflicto. */
+  async cambios(carpeta: string): Promise<CambiosRepositorio> {
+    const r = await this.lectura(carpeta, [
+      'status',
+      '--porcelain=v2',
+      '-z',
+      '--branch',
+      '--untracked-files=all',
+      '--no-renames',
+    ]);
+    if (r.codigo !== 0) throw this.noRepositorio(carpeta, r.stderr);
+    return interpretarStatusZ(r.stdout);
+  }
+
+  /**
+   * Diff de un archivo de la lista de cambios. La ruta tiene que estar en esa lista (no se lee
+   * nada fuera del repositorio); los archivos con credenciales no muestran su contenido y el
+   * resto sale con los secretos conocidos enmascarados.
+   */
+  async diffArchivo(carpeta: string, ruta: string, zona: ZonaCambio): Promise<DiffArchivo> {
+    const lista = await this.cambios(carpeta);
+    if (!lista.cambios.some((c) => c.ruta === ruta && c.zona === zona)) {
+      throw new ErrorWolf('git.ruta_sin_cambios', 'Ese archivo ya no tiene cambios.');
+    }
+    const base: DiffArchivo = {
+      ruta,
+      zona,
+      diff: '',
+      binario: false,
+      sensible: false,
+      truncado: false,
+    };
+    if (archivoSensible(ruta)) return { ...base, sensible: true };
+    let texto: string;
+    if (zona === 'sinSeguir') {
+      const raiz = path.resolve(carpeta);
+      const absoluta = path.resolve(raiz, ruta);
+      const rel = path.relative(raiz, absoluta);
+      if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) {
+        throw new ErrorWolf('git.ruta_sin_cambios', 'Ese archivo ya no tiene cambios.');
+      }
+      const s = await lstat(absoluta).catch(() => null);
+      if (!s || !s.isFile()) return { ...base, binario: true };
+      const tam = Math.min(s.size, MAX_ARCHIVO_DIFF);
+      const fh = await open(absoluta, 'r');
+      let datos: Buffer;
+      try {
+        datos = Buffer.alloc(tam);
+        await fh.read(datos, 0, tam, 0);
+      } finally {
+        await fh.close();
+      }
+      if (pareceBinario(datos)) return { ...base, binario: true };
+      texto = diffDeArchivoNuevo(ruta, datos.toString('utf8'));
+      if (s.size > MAX_ARCHIVO_DIFF) base.truncado = true;
+    } else {
+      const r = await this.lectura(carpeta, [
+        'diff',
+        ...(zona === 'preparado' ? ['--cached'] : []),
+        '--no-color',
+        '--no-ext-diff',
+        '--no-textconv',
+        '--no-renames',
+        '--',
+        `:(literal)${ruta}`,
+      ]);
+      if (r.codigo !== 0) throw this.noRepositorio(carpeta, r.stderr);
+      texto = r.stdout;
+      if (/^Binary files .* differ$/m.test(texto) && !/^@@/m.test(texto)) {
+        return { ...base, binario: true };
+      }
+    }
+    texto = enmascararSecretos(texto);
+    if (texto.length > MAX_DIFF) {
+      texto = texto.slice(0, MAX_DIFF);
+      base.truncado = true;
+    }
+    return { ...base, diff: texto };
+  }
+
+  /**
+   * Lo que traería «Actualizar desde el repositorio»: hace `git fetch` (solo descarga, no cambia
+   * la rama ni los archivos) y lista los commits entrantes. Nunca avanza la rama.
+   */
+  async previaTraer(carpeta: string, o: { token?: string } = {}): Promise<PreviaTraer> {
+    const antes = await this.status(carpeta, false);
+    const vacia = (estado: PreviaTraer['estado']): PreviaTraer => ({
+      estado,
+      rama: antes.rama,
+      upstream: null,
+      entrantes: [],
+      atras: 0,
+      adelante: 0,
+      cambiosLocales: antes.entradas,
+      destino: null,
+    });
+    if (antes.rama === null) return vacia('sin_rama');
+    if (!antes.upstream) return vacia('sin_upstream');
+    const f = await this.git(carpeta, ['fetch', '--prune'], { token: o.token, timeoutMs: 300_000 });
+    if (f.codigo !== 0) {
+      throw new Error(`No se pudieron traer los cambios: ${resumen(f.stderr, o.token)}`);
+    }
+    const s = await this.status(carpeta, false);
+    const u = await this.lectura(carpeta, [
+      'rev-parse',
+      '--abbrev-ref',
+      '--symbolic-full-name',
+      '@{upstream}',
+    ]);
+    const d = await this.lectura(carpeta, ['rev-parse', '--verify', '--quiet', '@{upstream}']);
+    const destino = d.codigo === 0 && esHash(d.stdout.trim()) ? d.stdout.trim() : null;
+    let entrantes: CommitResumen[] = [];
+    if (s.atras > 0) {
+      const l = await this.lectura(carpeta, [
+        'log',
+        '--no-color',
+        '--no-show-signature',
+        `--max-count=${MAX_ENTRANTES}`,
+        `--format=${FORMATO_LOG}`,
+        'HEAD..@{upstream}',
+      ]);
+      if (l.codigo === 0) {
+        entrantes = interpretarLog(l.stdout).map((c) => ({
+          id: c.id,
+          corto: c.corto,
+          autor: c.autor,
+          fecha: c.fecha,
+          asunto: c.asunto,
+        }));
+      }
+    }
+    const estado: PreviaTraer['estado'] =
+      s.entradas > 0
+        ? 'cambios_locales'
+        : s.adelante > 0 && s.atras > 0
+          ? 'divergida'
+          : s.atras === 0
+            ? 'al_dia'
+            : 'avance';
+    return {
+      estado,
+      rama: s.rama,
+      upstream: u.codigo === 0 ? u.stdout.trim() || null : null,
+      entrantes,
+      atras: s.atras,
+      adelante: s.adelante,
+      cambiosLocales: s.entradas,
+      destino,
+    };
   }
   /**
    * Diff de lo preparado (`git diff --cached`) para describirlo: sin archivos sensibles
@@ -718,12 +1363,16 @@ export class Git {
         detalle: resumen(q.stderr),
       });
     }
-    const r = await this.exec(this.rutaGit(), ['commit', '--file=-', '--cleanup=strip'], {
-      cwd: carpeta,
-      timeoutMs: 120_000,
-      env: this.entornoGit(),
-      entrada: mensaje,
-    });
+    const r = await this.exec(
+      this.rutaGit(),
+      await this.ordenSegura(carpeta, ['commit', '--file=-', '--cleanup=strip']),
+      {
+        cwd: carpeta,
+        timeoutMs: 120_000,
+        env: this.entornoGit(),
+        entrada: mensaje,
+      },
+    );
     if (r.codigo !== 0) {
       throw new ErrorWolf('git.commit_fallo', 'No se pudo hacer el commit.', {
         detalle: resumen(`${r.stderr}\n${r.stdout}`),

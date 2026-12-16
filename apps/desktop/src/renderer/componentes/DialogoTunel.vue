@@ -5,6 +5,7 @@ import {
   NFormItem,
   NInput,
   NModal,
+  useMessage,
   NRadio,
   NRadioGroup,
   useDialog,
@@ -15,18 +16,22 @@ import type { EstadoClaveIa, Sitio } from '../../shared/api';
 import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
+import { motivoNoGuardar } from '../utilidades/guardarTunel';
 
 const props = defineProps<{ show: boolean; sitio: Sitio }>();
 const emit = defineEmits<{ 'update:show': [valor: boolean] }>();
 
 const t = textos.tunel;
 const { ejecutar, ocupado } = useAccion();
+const mensaje = useMessage();
 
 type Elegido = 'cloudflare-rapido' | 'cloudflare-nombre' | 'ngrok' | 'expose' | 'tailscale';
 const elegido = ref<Elegido>('cloudflare-rapido');
 /** Tailscale: Serve (solo la tailnet, por defecto) o Funnel (todo internet). */
 const modoTailscale = ref<'serve' | 'funnel'>('serve');
 const token = ref('');
+/** Con un token guardado solo se ve la máscara (••••1234); «Cambiar» abre el campo. */
+const cambiandoToken = ref(false);
 const estadoToken = ref<EstadoClaveIa>({ configurada: false, final: null });
 const tokenOk = computed(() => tokenTunelValido(token.value.trim()));
 const conToken = computed(() => elegido.value === 'ngrok' || elegido.value === 'expose');
@@ -95,6 +100,7 @@ watch(
     elegido.value = props.sitio.tunel?.proveedor ?? 'cloudflare-rapido';
     modoTailscale.value = props.sitio.tunel?.modo === 'funnel' ? 'funnel' : 'serve';
     token.value = '';
+    cambiandoToken.value = false;
     nombre.value = props.sitio.tunel?.nombre ?? '';
     dominio.value = props.sitio.tunel?.dominio ?? '';
     void leerCuenta();
@@ -123,7 +129,11 @@ async function guardarToken(): Promise<void> {
   });
   // El campo se vacía siempre: el token ya no vuelve a verse.
   token.value = '';
-  if (estado) estadoToken.value = estado;
+  if (estado) {
+    estadoToken.value = estado;
+    cambiandoToken.value = false;
+    mensaje.success(t.tokenGuardadoOk);
+  }
 }
 
 async function borrarToken(): Promise<void> {
@@ -135,9 +145,16 @@ async function borrarToken(): Promise<void> {
   await leerToken();
 }
 
-async function usarProveedor(): Promise<void> {
+/** Éxito de «Guardar»: aviso breve y el diálogo se cierra (un error se queda aquí, con su aviso). */
+function terminar(texto: string): void {
+  aviso.value = texto;
+  mensaje.success(texto);
+  emit('update:show', false);
+}
+
+async function usarProveedor(): Promise<boolean> {
   const p = elegido.value;
-  if (p !== 'ngrok' && p !== 'expose' && p !== 'tailscale') return;
+  if (p !== 'ngrok' && p !== 'expose' && p !== 'tailscale') return false;
   const ok = await ejecutar(
     'tunel-proveedor',
     async () => {
@@ -150,7 +167,8 @@ async function usarProveedor(): Promise<void> {
     },
     { tituloError: t.opciones },
   );
-  if (ok) aviso.value = t.guardadoProveedor;
+  if (ok) terminar(t.guardadoProveedor);
+  return ok === true;
 }
 
 /** La URL de autorización llega en cuanto cloudflared la muestra. */
@@ -196,7 +214,7 @@ async function desconectar(): Promise<void> {
   await leerCuenta();
 }
 
-async function crear(): Promise<void> {
+async function crear(): Promise<boolean> {
   const ok = await ejecutar(
     'tunel-crear',
     async () => {
@@ -205,10 +223,11 @@ async function crear(): Promise<void> {
     },
     { tituloError: t.opciones },
   );
-  if (ok) aviso.value = t.guardadoNombre;
+  if (ok) terminar(t.guardadoNombre);
+  return ok === true;
 }
 
-async function usarRapido(): Promise<void> {
+async function usarRapido(): Promise<boolean> {
   const ok = await ejecutar(
     'tunel-rapido',
     async () => {
@@ -217,7 +236,39 @@ async function usarRapido(): Promise<void> {
     },
     { tituloError: t.opciones },
   );
-  if (ok) aviso.value = t.guardadoRapido;
+  if (ok) terminar(t.guardadoRapido);
+  return ok === true;
+}
+
+/** Por qué no se puede guardar todavía (el botón queda desactivado y se explica). */
+const motivo = computed(() =>
+  motivoNoGuardar({
+    elegido: elegido.value,
+    nombre: nombre.value,
+    dominio: dominio.value,
+    cuentaConectada: cuenta.value.conectada,
+    token: token.value,
+    tokenGuardado: estadoToken.value.configurada,
+  }),
+);
+const textoMotivo = computed(() =>
+  motivo.value === 'token'
+    ? t.guardarSinToken
+    : motivo.value === 'cuenta'
+      ? t.guardarSinCuenta
+      : null,
+);
+
+/** Guarda el proveedor elegido (con su token o su nombre si hace falta). */
+async function guardar(): Promise<void> {
+  if (motivo.value !== null) return;
+  if ((elegido.value === 'ngrok' || elegido.value === 'expose') && token.value.trim()) {
+    await guardarToken();
+    if (!estadoToken.value.configurada) return;
+  }
+  if (elegido.value === 'cloudflare-nombre') await crear();
+  else if (elegido.value === 'cloudflare-rapido') await usarRapido();
+  else await usarProveedor();
 }
 </script>
 
@@ -270,7 +321,13 @@ async function usarRapido(): Promise<void> {
         >
           {{ t.conectar }}
         </NButton>
-        <NButton v-else secondary :loading="ocupado('tunel-desconectar')" @click="desconectar">
+        <NButton
+          v-else
+          type="error"
+          ghost
+          :loading="ocupado('tunel-desconectar')"
+          @click="desconectar"
+        >
           {{ t.desconectar }}
         </NButton>
       </div>
@@ -279,8 +336,10 @@ async function usarRapido(): Promise<void> {
       </p>
       <div v-if="ocupado('tunel-conectar')" class="fila" role="group" :aria-label="t.autorizacion">
         <template v-if="urlAutorizacion">
-          <NButton size="small" @click="abrirAutorizacion">{{ t.abrirAutorizacion }}</NButton>
-          <NButton size="small" secondary @click="copiarAutorizacion">{{
+          <NButton ghost type="primary" size="small" @click="abrirAutorizacion">{{
+            t.abrirAutorizacion
+          }}</NButton>
+          <NButton size="small" ghost @click="copiarAutorizacion">{{
             t.copiarAutorizacion
           }}</NButton>
         </template>
@@ -305,24 +364,12 @@ async function usarRapido(): Promise<void> {
           <NInput v-model:value="dominio" placeholder="demo.midominio.com" :maxlength="253" />
         </NFormItem>
         <div class="fila">
-          <NButton
-            type="primary"
-            :disabled="!nombreOk || !dominioOk"
-            :loading="ocupado('tunel-crear')"
-            @click="crear"
-          >
-            {{ t.crear }}
-          </NButton>
           <template v-if="sitio.tunel?.nombre">
-            <NButton
-              secondary
-              :loading="ocupado('tunel-recrear')"
-              @click="confirmarTunel('recrear')"
-            >
+            <NButton ghost :loading="ocupado('tunel-recrear')" @click="confirmarTunel('recrear')">
               {{ t.recrear }}
             </NButton>
             <NButton
-              secondary
+              ghost
               type="error"
               :loading="ocupado('tunel-olvidar')"
               @click="confirmarTunel('olvidar')"
@@ -330,7 +377,7 @@ async function usarRapido(): Promise<void> {
               {{ t.olvidar }}
             </NButton>
             <NButton
-              secondary
+              ghost
               :loading="ocupado('tunel-olvidar-aqui')"
               @click="confirmarTunel('olvidar-aqui')"
             >
@@ -343,12 +390,28 @@ async function usarRapido(): Promise<void> {
 
     <template v-else-if="conToken">
       <p class="ayuda">
-        {{ elegido === 'ngrok' ? t.ngrokAyudaInstalacion : t.exposeAyudaInstalacion }}
+        {{ elegido === 'ngrok' ? t.ngrokAyuda : t.exposeAyudaInstalacion }}
       </p>
       <p class="estado" role="status">
         {{ estadoToken.configurada ? t.tokenGuardado(estadoToken.final ?? '') : t.tokenSinGuardar }}
       </p>
+      <div
+        v-if="estadoToken.configurada && !cambiandoToken"
+        class="fila"
+        data-testid="tunel-token-fila"
+      >
+        <code class="mascara" data-testid="tunel-token-mascara"
+          >••••{{ estadoToken.final ?? '' }}</code
+        >
+        <NButton ghost data-testid="tunel-token-cambiar" @click="cambiandoToken = true">
+          {{ t.tokenCambiar }}
+        </NButton>
+        <NButton ghost type="error" :loading="ocupado('tunel-token-borrar')" @click="borrarToken">
+          {{ t.borrarToken }}
+        </NButton>
+      </div>
       <NFormItem
+        v-else
         :label="elegido === 'ngrok' ? t.tokenNgrok : t.tokenExpose"
         :feedback="t.tokenAyuda"
         :validation-status="token && !tokenOk ? 'error' : undefined"
@@ -362,26 +425,17 @@ async function usarRapido(): Promise<void> {
           :placeholder="t.tokenPlaceholder"
         />
       </NFormItem>
-      <div class="fila">
+      <div v-if="!estadoToken.configurada || cambiandoToken" class="fila">
         <NButton
-          secondary
+          type="primary"
           :disabled="!tokenOk"
           :loading="ocupado('tunel-token')"
           @click="guardarToken"
         >
           {{ t.guardarToken }}
         </NButton>
-        <NButton
-          v-if="estadoToken.configurada"
-          secondary
-          type="error"
-          :loading="ocupado('tunel-token-borrar')"
-          @click="borrarToken"
-        >
-          {{ t.borrarToken }}
-        </NButton>
-        <NButton type="primary" :loading="ocupado('tunel-proveedor')" @click="usarProveedor">
-          {{ t.usarProveedor }}
+        <NButton v-if="cambiandoToken" @click="cambiandoToken = false">
+          {{ textos.acciones.cancelar }}
         </NButton>
       </div>
     </template>
@@ -401,35 +455,34 @@ async function usarRapido(): Promise<void> {
           </div>
         </NRadioGroup>
       </NFormItem>
-      <NAlert v-if="modoTailscale === 'funnel'" type="warning" :show-icon="false" class="aviso">
+      <NAlert v-if="modoTailscale === 'funnel'" type="warning" class="aviso">
         {{ t.tailscaleFunnelAviso }}
       </NAlert>
       <p class="ayuda">{{ t.tailscaleAyudaInstalacion }}</p>
-      <div class="fila">
-        <NButton type="primary" :loading="ocupado('tunel-proveedor')" @click="usarProveedor">
-          {{ t.usarProveedor }}
-        </NButton>
-      </div>
     </template>
 
-    <template v-else>
-      <NButton
-        v-if="sitio.tunel?.proveedor && sitio.tunel.proveedor !== 'cloudflare-rapido'"
-        secondary
-        :loading="ocupado('tunel-rapido')"
-        @click="usarRapido"
-      >
-        {{ t.usarRapido }}
-      </NButton>
-    </template>
-
-    <NAlert type="info" :show-icon="false" class="aviso">{{ t.cambiarCierra }}</NAlert>
+    <NAlert type="info" class="aviso">{{ t.cambiarCierra }}</NAlert>
     <p v-if="aviso" class="estado" role="status">{{ aviso }}</p>
 
     <template #footer>
       <div class="pie">
-        <NButton type="primary" @click="emit('update:show', false)">
+        <span v-if="textoMotivo" class="motivo" role="status">{{ textoMotivo }}</span>
+        <NButton @click="emit('update:show', false)">
           {{ textos.acciones.cerrar }}
+        </NButton>
+        <NButton
+          type="primary"
+          data-testid="tunel-guardar"
+          :disabled="motivo !== null"
+          :loading="
+            ocupado('tunel-crear') ||
+            ocupado('tunel-rapido') ||
+            ocupado('tunel-proveedor') ||
+            ocupado('tunel-token')
+          "
+          @click="guardar"
+        >
+          {{ textos.acciones.guardar }}
         </NButton>
       </div>
     </template>
@@ -451,6 +504,10 @@ async function usarRapido(): Promise<void> {
   margin: 8px 0;
   font-size: 13px;
 }
+.mascara {
+  align-self: center;
+  font-family: ui-monospace, Consolas, monospace;
+}
 .fila {
   display: flex;
   gap: 8px;
@@ -461,6 +518,13 @@ async function usarRapido(): Promise<void> {
 }
 .pie {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
+  gap: 8px;
+}
+.motivo {
+  margin-right: auto;
+  font-size: 12px;
+  opacity: 0.75;
 }
 </style>

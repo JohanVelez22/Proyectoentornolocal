@@ -1,8 +1,11 @@
+import { literalPowerShell } from './literalPowerShell';
 import { createHash } from 'node:crypto';
 import type { ResultadoEscritura } from './tipos';
 
 /** Prefijo de los temporales de hosts en %TEMP% (`pel-hosts-<pid>-…`). */
 export const PREFIJO_TEMPORAL_HOSTS = 'pel-hosts-';
+/** Prefijo propio de los temporales de la lectura de discos (`pel-discos-<pid>-…`). */
+export const PREFIJO_TEMPORAL_DISCOS = 'pel-discos-';
 
 export const sha256 = (b: Buffer | string): string =>
   createHash('sha256').update(b).digest('hex').toUpperCase();
@@ -20,6 +23,11 @@ export const SALIDA_COPIA = {
   denegado: 15,
   /** Otro programa tiene hosts abierto en exclusiva. */
   enUso: 16,
+  /**
+   * El lanzador sin elevar (la PowerShell de la app) ya no existe: la app dejó de esperar (plazo
+   * vencido, cancelada o cerrada) y este permiso se aceptó tarde. Sale sin hacer nada (F7).
+   */
+  huerfano: 17,
 } as const;
 
 /** Salidas propias del script que detiene un servicio del sistema (fuera del rango de hosts). */
@@ -57,6 +65,7 @@ export const MOTIVO_SALIDA_SERVICIO: Record<number, ResultadoEscritura> = {
 export const MOTIVO_SALIDA_COPIA: Record<number, ResultadoEscritura> = {
   [SALIDA_COPIA.cancelado]: { ok: false, motivo: 'cancelado' },
   [SALIDA_COPIA.vencido]: { ok: false, motivo: 'tiempo' },
+  [SALIDA_COPIA.huerfano]: { ok: false, motivo: 'tiempo' },
   [SALIDA_COPIA.sinTemporal]: {
     ok: false,
     motivo: 'error',
@@ -90,7 +99,7 @@ const DESTINO_SISTEMA =
   "[IO.Path]::Combine([Environment]::SystemDirectory, 'drivers', 'etc', 'hosts')";
 
 /** Texto entre comillas simples de PowerShell (también duplica las comillas tipográficas). */
-export const literal = (t: string): string => `'${t.replace(/['‘’‚‛]/g, '$&$&')}'`;
+export const literal = literalPowerShell;
 
 /**
  * Script que corre ELEVADO: antes de escribir comprueba que no venció el plazo (hora UTC
@@ -153,15 +162,65 @@ export const codificarComando = (script: string): string =>
   Buffer.from(script, 'utf16le').toString('base64');
 
 /**
+ * Guarda que va al principio del comando elevado (F7). Windows no deja cerrar desde un proceso sin
+ * elevar la ventana del UAC (consent.exe): si la app deja de esperar (plazo vencido, cancelada o
+ * cerrada), esa ventana puede seguir en pantalla y alguien aceptarla más tarde. Para que entonces
+ * no haga nada, el comando elevado comprueba, antes de cualquier otra cosa, DOS procesos (mismo PID
+ * y misma hora de inicio cada uno): el lanzador sin elevar que lo pidió (la app lo corta cuando
+ * deja de esperar) y la propia app (si se cierra a la fuerza, el lanzador puede quedar vivo
+ * esperando, y sin esta segunda comprobación un UAC aceptado después ejecutaría el comando). Si
+ * alguno ya no es el mismo, sale con `huerfano` sin tocar nada. No depende del reloj ni del plazo
+ * incrustado en cada script. Los marcadores los rellena el lanzador al ejecutarse.
+ */
+const COMPROBAR = (pid: string, inicio: string): string =>
+  `try { if ([Diagnostics.Process]::GetProcessById(${pid}).StartTime.ToUniversalTime().Ticks -ne ${inicio}) { exit ${SALIDA_COPIA.huerfano} } } catch { exit ${SALIDA_COPIA.huerfano} }; `;
+export const GUARDA_LANZADOR =
+  COMPROBAR('@@PID@@', '@@INICIO@@') + COMPROBAR('@@APID@@', '@@AINICIO@@');
+
+/** Largo máximo de una línea de comandos de Windows (CreateProcess), en caracteres. */
+export const MAX_LINEA_COMANDO = 32_767;
+/** Holgura que se deja para la ruta de PowerShell, las comillas y los marcadores de la guarda. */
+const HOLGURA_LINEA = 700;
+
+/**
+ * Largo (en caracteres, por exceso) de las dos líneas de comandos que genera el camino elevado
+ * para un script: la del PowerShell exterior (`-Command` con el lanzador, que lleva el script en
+ * Base64) y la del PowerShell elevado (`-EncodedCommand` con la guarda y el script en Base64 de
+ * UTF-16). Sirve para saber ANTES de pedir el UAC si el comando cabe.
+ */
+export function longitudesLineaElevada(interno: string): { exterior: number; interior: number } {
+  const lanzador = scriptElevar(codificarComando(interno));
+  const comillas = (lanzador.match(/"/g) ?? []).length;
+  const exterior = 120 + 21 + lanzador.length + comillas;
+  const interior =
+    120 + 45 + 4 * Math.ceil((2 * (GUARDA_LANZADOR.length + 80 + interno.length)) / 3);
+  return { exterior, interior };
+}
+
+/** ¿Cabe el script en el comando elevado, con holgura, sin pasar el límite de Windows? */
+export function cabeEnLineaElevada(interno: string): boolean {
+  const l = longitudesLineaElevada(interno);
+  return Math.max(l.exterior, l.interior) <= MAX_LINEA_COMANDO - HOLGURA_LINEA;
+}
+
+/**
  * PowerShell exterior (sin elevar) que pide el UAC y espera al script elevado. Solo .NET:
  * `Process.Start` con `runas` (sin `Start-Process`, que vive en un módulo). Se toma `Handle`
- * antes de esperar para que `ExitCode` no quede nulo, y se sale con `[int]`.
+ * antes de esperar para que `ExitCode` no quede nulo, y se sale con `[int]`. Antepone al comando
+ * elevado la guarda (`GUARDA_LANZADOR`) con el PID y la hora de inicio del propio lanzador y los
+ * de la app (`pidApp`, por defecto el de este proceso); si la app ya no existe al lanzar, sale con
+ * `huerfano` sin pedir el UAC.
  */
-export function scriptElevar(comandoCodificado: string): string {
+export function scriptElevar(comandoCodificado: string, pidApp: number = process.pid): string {
+  if (!Number.isInteger(pidApp) || pidApp <= 0) throw new Error(`PID no válido: ${pidApp}`);
   return [
     "$ErrorActionPreference = 'Stop'",
     "$i = [Diagnostics.ProcessStartInfo]::new([IO.Path]::Combine([Environment]::SystemDirectory, 'WindowsPowerShell', 'v1.0', 'powershell.exe'))",
-    `$i.Arguments = '-NoProfile -NonInteractive -EncodedCommand ${comandoCodificado}'`,
+    '$y = [Diagnostics.Process]::GetCurrentProcess()',
+    `try { $a = [Diagnostics.Process]::GetProcessById(${pidApp}); $ai = $a.StartTime.ToUniversalTime().Ticks } catch { exit ${SALIDA_COPIA.huerfano} }`,
+    `$g = ${literal(GUARDA_LANZADOR)}.Replace('@@PID@@', [string]$y.Id).Replace('@@INICIO@@', [string]$y.StartTime.ToUniversalTime().Ticks).Replace('@@APID@@', '${pidApp}').Replace('@@AINICIO@@', [string]$ai)`,
+    `$c = [Text.Encoding]::Unicode.GetString([Convert]::FromBase64String('${comandoCodificado}'))`,
+    "$i.Arguments = '-NoProfile -NonInteractive -EncodedCommand ' + [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($g + $c))",
     "$i.Verb = 'runas'",
     '$i.UseShellExecute = $true',
     '$i.WindowStyle = [Diagnostics.ProcessWindowStyle]::Hidden',

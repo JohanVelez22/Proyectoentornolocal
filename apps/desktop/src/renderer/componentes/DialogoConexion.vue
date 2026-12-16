@@ -242,12 +242,7 @@ function copiarEnv(): void {
       <div v-else class="env">
         <div class="env-cabeza">
           <span>{{ t.env }}</span>
-          <NButton
-            size="tiny"
-            secondary
-            :disabled="!bloque || ocupado('bloque')"
-            @click="copiarEnv"
-          >
+          <NButton size="tiny" ghost :disabled="!bloque || ocupado('bloque')" @click="copiarEnv">
             <template #icon
               ><NIcon><Copy /></NIcon
             ></template>
@@ -269,7 +264,7 @@ function copiarEnv(): void {
   margin: 0 0 16px;
 }
 .dato dt {
-  font-size: 11px;
+  font-size: var(--wc-texto-xs);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   opacity: 0.72;

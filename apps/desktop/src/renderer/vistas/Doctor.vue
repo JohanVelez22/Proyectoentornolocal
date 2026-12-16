@@ -11,20 +11,35 @@ import {
   NTag,
   useMessage,
 } from 'naive-ui';
-import { computed, onMounted, ref } from 'vue';
+import { ACUERDOS_WINGET_VCREDIST } from '@pel/core';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import type { Hallazgo, Reparacion } from '../../shared/api';
 import { api } from '../api';
+import AvisoAcuerdosWinget from '../componentes/AvisoAcuerdosWinget.vue';
 import EstadoVacio from '../componentes/EstadoVacio.vue';
+import SubPestanas from '../componentes/SubPestanas.vue';
 import TarjetaHallazgo from '../componentes/TarjetaHallazgo.vue';
 import { useAccion } from '../composables/useAccion';
 import { useFoco } from '../composables/useFoco';
 import { textos } from '../i18n';
 import { useDoctor } from '../stores/doctor';
-import { destinoHallazgo, textoReparacion } from '../utilidades/doctor';
+import { rutaConFoco } from '../utilidades/foco';
+import { textoReparacion } from '../utilidades/doctor';
+import type { AccesoDoctor } from '../utilidades/accesosDoctor';
+import { irDesde, restaurarDesplazamiento, tomarRetorno } from '../composables/origenNavegacion';
+import { solicitudes } from '../composables/solicitudes';
 import { traducirError } from '../utilidades/errores';
+import EnlaceManual from '../componentes/EnlaceManual.vue';
 
 const t = textos.doctor;
+/** Q10: la revisión y la confianza de certificados son cosas distintas: sub-pestañas, no un scroll largo. */
+const tq = textos.q10.doctor;
+const subpestana = ref<'revision' | 'confianza'>('revision');
+const opcionesSub = computed(() => [
+  { value: 'revision', label: tq.revision },
+  { value: 'confianza', label: tq.confianza },
+]);
 const tv = textos.estadosVacios;
 const router = useRouter();
 const tc = textos.doctor.confianza;
@@ -34,7 +49,20 @@ const { ejecutar, ocupado } = useAccion();
 useFoco();
 
 onMounted(() => {
-  void ejecutar('cargar', () => doctor.cargar());
+  // Al volver de un acceso («Volver a Doctor»): el mismo desplazamiento y el elemento desde el que
+  // se salió a la vista (su detalle sigue abierto: el estado vive en el store).
+  const retorno = tomarRetorno('doctor');
+  void ejecutar('cargar', () => doctor.cargar()).then(() => {
+    if (!retorno) return;
+    restaurarDesplazamiento(retorno.scroll);
+    if (retorno.scroll <= 0 && retorno.foco) {
+      void nextTick(() =>
+        document
+          .querySelector(`[data-foco="${retorno.foco}"]`)
+          ?.scrollIntoView({ block: 'center' }),
+      );
+    }
+  });
   void doctor.cargarConfianza().catch(() => undefined);
 });
 
@@ -95,10 +123,28 @@ function aplicar(): void {
   void doctor.reparar(p.hallazgo.id, true, alternativa);
 }
 
-/** Lleva a la tarjeta del servicio o del proyecto del hallazgo y la resalta (D41). */
-function verTarjeta(h: Hallazgo): void {
-  const destino = destinoHallazgo(h);
-  if (destino) void router.push(destino);
+/**
+ * Lleva a la herramienta, la tarjeta o el ajuste exactos de un hallazgo (D41) dejando el estado del
+ * Doctor para «Volver a Doctor»: el mismo hallazgo abierto y el mismo desplazamiento.
+ */
+function ir(h: Hallazgo, a: AccesoDoctor): void {
+  const d = a.destino;
+  if (d.tipo === 'ancla') {
+    subpestana.value = 'confianza';
+    void nextTick(() => document.querySelector('.confianza')?.scrollIntoView({ block: 'start' }));
+    return;
+  }
+  const retorno = { nombre: 'doctor', datos: { hallazgo: h.id }, foco: `hallazgo:${h.id}` };
+  if (d.tipo === 'herramienta') {
+    solicitudes.herramienta = d.herramienta;
+    void irDesde(router, { name: 'herramientas' }, retorno);
+    return;
+  }
+  void irDesde(router, d.ruta, retorno);
+}
+/** «Ir a Ajustes» del aviso de la CA: lleva a la fila de la autoridad y la resalta; «Volver» la deja como estaba. */
+function irAAjustesCa(): void {
+  void irDesde(router, rutaConFoco('ajustes', 'https:ca'), { nombre: 'doctor', datos: {} });
 }
 function copiar(comando: string): void {
   void ejecutar('copiar', () => api().sistema.copiar(comando), { exito: t.copiado });
@@ -153,6 +199,29 @@ function confirmarConfianza(): void {
   });
 }
 
+/**
+ * La revisión tarda lo que tarda su área más lenta (el cortafuegos o el antivirus, hasta unos 15 s):
+ * pasados 3 s se dice cuánto lleva y por qué, para que no parezca colgada (G8).
+ */
+const segundosRevisando = ref(0);
+let relojRevision: ReturnType<typeof setInterval> | null = null;
+watch(
+  () => doctor.revisando,
+  (r) => {
+    if (relojRevision) clearInterval(relojRevision);
+    relojRevision = null;
+    segundosRevisando.value = 0;
+    if (!r) return;
+    const inicio = Date.now();
+    relojRevision = setInterval(() => {
+      segundosRevisando.value = Math.floor((Date.now() - inicio) / 1000);
+    }, 1000);
+  },
+);
+onBeforeUnmount(() => {
+  if (relojRevision) clearInterval(relojRevision);
+});
+
 const conf = computed(() => doctor.confianza);
 const firefoxInactivos = computed(() => conf.value?.firefox.some((p) => !p.activo) ?? false);
 const firefoxActivos = computed(() => conf.value?.firefox.some((p) => p.activo) ?? false);
@@ -160,8 +229,8 @@ const firefoxActivos = computed(() => conf.value?.firefox.some((p) => p.activo) 
 
 <template>
   <div class="doctor">
-    <div class="cabecera">
-      <p class="descripcion">{{ t.descripcion }}</p>
+    <div class="wc-cabecera-vista">
+      <p class="wc-descripcion-vista">{{ t.descripcion }} <EnlaceManual /></p>
       <NButton
         type="primary"
         :loading="doctor.revisando"
@@ -174,8 +243,19 @@ const firefoxActivos = computed(() => conf.value?.firefox.some((p) => p.activo) 
       </NButton>
     </div>
 
+    <p v-if="doctor.revisando && segundosRevisando >= 3" class="revisando-lento" role="status">
+      {{ t.revisandoLento(segundosRevisando) }}
+    </p>
+
+    <SubPestanas
+      :model-value="subpestana"
+      :opciones="opcionesSub"
+      :etiqueta="tq.pestanas"
+      @update:model-value="(v: string) => (subpestana = v as 'revision' | 'confianza')"
+    />
+
     <EstadoVacio
-      v-if="doctor.hallazgos.length === 0"
+      v-if="subpestana === 'revision' && doctor.hallazgos.length === 0"
       marco
       :icono="doctor.cargado ? ShieldCheckmark : Medkit"
       :titulo="doctor.cargado ? tv.doctorSinHallazgos.titulo : tv.doctorSinRevision.titulo"
@@ -190,7 +270,11 @@ const firefoxActivos = computed(() => conf.value?.firefox.some((p) => p.activo) 
         {{ doctor.cargado ? tv.doctorSinHallazgos.accion : tv.doctorSinRevision.accion }}
       </NButton>
     </EstadoVacio>
-    <section v-for="g in doctor.porGravedad" :key="g.gravedad" class="grupo">
+    <section
+      v-for="g in subpestana === 'revision' ? doctor.porGravedad : []"
+      :key="g.gravedad"
+      class="grupo"
+    >
       <h3>{{ t.gravedades[g.gravedad] }} ({{ g.hallazgos.length }})</h3>
       <TarjetaHallazgo
         v-for="h in g.hallazgos"
@@ -199,17 +283,23 @@ const firefoxActivos = computed(() => conf.value?.firefox.some((p) => p.activo) 
         :reparacion="doctor.reparaciones[h.id]"
         @pedir="(alt) => pedir(h, alt)"
         @copiar="copiar"
-        @ver="verTarjeta(h)"
+        @ir="(a) => ir(h, a)"
       />
     </section>
 
-    <section class="confianza">
+    <section v-if="subpestana === 'confianza'" class="confianza">
       <h3>
         <NIcon><ShieldCheckmark /></NIcon> {{ tc.titulo }}
       </h3>
-      <p class="descripcion">{{ tc.texto }}</p>
-      <NAlert v-if="conf && !conf.caCreada" type="info" :show-icon="false">
+      <!-- Sin CA solo se dice que falta: «Windows ya confía…» la contradecía (QA final, I3). -->
+      <p v-if="conf?.caCreada" class="descripcion">{{ tc.texto }}</p>
+      <NAlert v-if="conf && !conf.caCreada" type="info">
         {{ tc.sinCa }}
+        <div class="sin-ca-accion">
+          <NButton size="small" type="primary" @click="irAAjustesCa">
+            {{ textos.acciones.irA(textos.nav.ajustes) }}
+          </NButton>
+        </div>
       </NAlert>
       <template v-else-if="conf">
         <div class="bloque">
@@ -258,8 +348,9 @@ const firefoxActivos = computed(() => conf.value?.firefox.some((p) => p.activo) 
             </NButton>
             <NButton
               v-if="firefoxActivos"
+              type="error"
               size="small"
-              secondary
+              ghost
               :loading="ocupado('firefox')"
               @click="pedirConfianza({ tipo: 'firefox', activar: false })"
             >
@@ -283,6 +374,10 @@ const firefoxActivos = computed(() => conf.value?.firefox.some((p) => p.activo) 
         </p>
         <p>{{ t.dialogo.queHara }}</p>
         <p class="que-hara">{{ textoReparacion(pedido.reparacion.codigo) }}</p>
+        <AvisoAcuerdosWinget
+          v-if="pedido.reparacion.id === 'instalar-vcredist'"
+          :acuerdos="ACUERDOS_WINGET_VCREDIST"
+        />
         <template v-if="conLista">
           <p>{{ t.dialogo.reglas }}</p>
           <ul class="lista-exacta">
@@ -295,13 +390,13 @@ const firefoxActivos = computed(() => conf.value?.firefox.some((p) => p.activo) 
               </NCheckbox>
             </li>
           </ul>
-          <NAlert v-if="sinSeleccion" type="warning" :show-icon="false">
+          <NAlert v-if="sinSeleccion" type="warning">
             {{ t.dialogo.sinSeleccion }}
           </NAlert>
           <p>{{ t.dialogo.reglasNota }}</p>
         </template>
         <p v-if="puertoNuevo !== null">{{ t.dialogo.puerto(puertoNuevo) }}</p>
-        <NAlert v-if="pedido.reparacion.requiereAdmin" type="warning" :show-icon="false">
+        <NAlert v-if="pedido.reparacion.requiereAdmin" type="warning">
           {{ t.dialogo.admin }}
         </NAlert>
       </template>
@@ -338,20 +433,13 @@ const firefoxActivos = computed(() => conf.value?.firefox.some((p) => p.activo) 
 </template>
 
 <style scoped>
-.cabecera {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
-}
 .descripcion {
   margin: 0 0 16px;
   opacity: 0.75;
 }
 .vacio {
   padding: 32px 0;
-  border: 1px dashed rgba(128, 128, 128, 0.3);
+  border: 1px dashed color-mix(in srgb, var(--wc-borde-control) 70%, transparent);
   border-radius: 12px;
 }
 .grupo {
@@ -366,6 +454,14 @@ h3 {
   gap: 6px;
   margin: 0;
   font-size: 15px;
+}
+.revisando-lento {
+  margin: 0 0 var(--wc-esp-3);
+  font-size: var(--wc-texto-sm);
+  opacity: 0.8;
+}
+.sin-ca-accion {
+  margin-top: var(--wc-esp-2);
 }
 .confianza {
   margin-top: 24px;

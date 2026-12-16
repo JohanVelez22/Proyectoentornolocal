@@ -19,7 +19,29 @@ export {
 } from './tuneles/proveedor';
 export * from './avisos/avisos';
 export * from './errores';
+export * from './actualizador/tipos';
+export * from './respaldoNube/carpetas';
+export * from './respaldoNube/respaldoNube';
+export * from './copias/tipos';
+export * from './copias/faltantes';
+export {
+  ServicioCopias,
+  validarContrasena,
+  type DepsCopias,
+  type OpcionesCopia,
+} from './copias/servicio';
+export {
+  validarDestinoS3,
+  validarEndpoint,
+  validarPrefijo,
+  validarCredencial,
+  firmarSigV4,
+  ClienteS3,
+} from './copias/s3';
+export { PATRON_COPIA, leerNombre as leerNombreCopia } from './copias/nombres';
+export { HORA_VALIDA as HORA_COPIA_VALIDA } from './copias/programa';
 export * from './rutas';
+export * from './rutas/nombreDeRuta';
 export * from './almacen';
 export * from './eventos';
 export * from './sitios/confianza';
@@ -36,15 +58,18 @@ export * from './hosts/bloque';
 export * from './hosts/hosts';
 export * from './plataforma/index';
 export * from './sistema/memoria';
+export * from './sistema/liberarMemoria';
 export * from './sistema/limpiezaDisco';
 export * from './herramientas/editorCodigo';
-export { BYTES_TEXTO_DIFF, MAX_BYTES_EDITOR } from './constantesUi';
+export * from './herramientas/editorPdf';
+export { BYTES_TEXTO_DIFF, LIMITES_EDITOR_PDF, MAX_BYTES_EDITOR } from './constantesUi';
 export * from './catalogo/catalogo';
 export * from './catalogo/instalador';
 export * from './catalogo/limpieza';
 export * from './catalogo/vivo';
 export * from './catalogo/novedades';
 export * from './catalogo/tablaVersiones';
+export * from './catalogo/herramientasInstaladas';
 export {
   fuenteFirmaDe,
   huellaFuerte,
@@ -59,6 +84,13 @@ export * from './servicios/nginx';
 export * from './servicios/php';
 export * from './servicios/servicios';
 export * from './servicios/definicion';
+export * from './servicios/puertosWeb';
+export type {
+  CategoriaArranque,
+  ProcesoArranque,
+  ResumenArranque,
+  ServicioArranque,
+} from './arranque/arranque';
 export type { RespaldoDatos, TipoRespaldoDatos } from './servicios/actualizar';
 export { esIdInstancia, parsearInstancia, ID_INSTANCIA } from './servicios/instancias';
 export * from './servicios/datos';
@@ -82,12 +114,25 @@ export * from './bd/formato';
 export * from './bd/respaldos';
 export * from './bd/instantaneas';
 export * from './bd/pgvector';
+export * from './bd/pgvectorBases';
 export * from './bd/auditoriaClaves';
 export type {
   EntradaLenta,
   ConsultasLentasLeidas,
   EstadoConsultasLentas,
 } from './bd/consultasLentas/consultasLentas';
+export {
+  RegistroSql,
+  MINUTOS_REGISTRO_DEFECTO,
+  MINUTOS_REGISTRO_MAX,
+  MINUTOS_REGISTRO_MIN,
+  MAX_BYTES_REGISTRO_SQL,
+  type ConsultaRegistrada,
+  type EstadoRegistroSql,
+  type FinRegistroSql,
+  type LecturaRegistroSql,
+} from './bd/registroSql/registroSql';
+export { TIPOS_SENTENCIA, type TipoSentencia } from './bd/registroSql/parseo';
 export type {
   EsquemaBase,
   TablaEsquema,
@@ -98,11 +143,17 @@ export type {
   RefTabla,
 } from './bd/esquema';
 export * from './bd/baseProyecto';
+export * from './bd/relacionProyectos';
 export * from './herramientas/composer';
 export * from './herramientas/terminal';
 export type { ResultadoAbrirEditor } from './herramientas/editor';
 export * from './herramientas/pathUsuario';
 export { rutaCsc } from './plataforma/lanzadorWin';
+export {
+  LENGUAJES_DETECTABLES,
+  type LenguajeDetectable,
+  type LenguajeSistema,
+} from './plataforma/lenguajesSistema';
 export { ejecutorPorDefecto } from './plataforma/win';
 export * from './herramientas/adminer';
 export * from './herramientas/phpmyadmin';
@@ -111,11 +162,109 @@ export { HERRAMIENTAS_BD } from './herramientas/accesoBd';
 export * from './ftp/servidorFtp';
 export * from './ftp/sistemaArchivos';
 export * from './ia/ollama';
+export * from './ia/sugerenciasOllama';
+export * from './ia/recomendacionesIa';
+export type {
+  CuantizacionModelo,
+  EntradaExplorador,
+  MotorExplorador,
+  NivelVeredicto,
+  ResumenEquipoExplorador,
+  VeredictoModelo,
+} from './ia/explorador';
+export type { ExploradorLmStudioDatos, ExploradorOllamaDatos } from './ia/exploradorModelos';
+export type { EstadoCatalogoOllama } from './ia/catalogoOllama';
+export * from './equipo/tipos';
+export * from './discos/tipos';
+export { UMBRALES_DISCO, evaluarDisco, limiteTemperatura } from './discos/veredicto';
+export {
+  aniosEncendido,
+  nivelDeSalud,
+  NIVELES_SALUD,
+  rendimientoPorcentaje,
+  saludPorcentaje,
+  vidaRestanteEstimada,
+  ANIOS_MAX_VIDA,
+  type NivelSalud,
+  type VidaRestante,
+} from './discos/puntuacion';
+export { DIAS_EVENTOS_DISCO, MAX_EVENTOS_DISCO } from './discos/eventos';
+export { SaludDiscos } from './discos/servicio';
+export * from './equipo/modelosIa';
+export * from './equipo/etiquetasModelo';
+export { DetectorEquipo } from './equipo/detector';
 export * from './ia/proveedores';
+export * from './ia/plantillasProveedor';
+export * from './ia/fichaModelo';
+export * from './ia/saludIa';
+export * from './ia/omniroute';
+export * from './acuerdosWinget';
 export * from './ia/envIa';
 export * from './ia/gestorIa';
+export * from './ia/preciosIa';
+export * from './ia/usoIa';
+export * from './grabacion/tipos';
+export * from './telegram/cliente';
+export * from './telegram/eventos';
+export * from './telegram/ordenes';
+export * from './telegram/agendaOrdenes';
+export * from './telegram/seguridad';
+export * from './telegram/servicio';
+export * from './whatsapp/cliente';
+export * from './whatsapp/servicio';
+export * from './chat/almacen';
+export * from './chat/guardia';
+export * from './chat/limites';
+export * from './chat/servicio';
+export * from './chat/imagenes';
+export * from './chat/limitesDocumentos';
+export * from './chat/documentos';
+export * from './chat/reglaChat';
+export * from './chat/codigo';
+export * from './voz/servicio';
+export * from './voz/lecturaNube';
+export * from './voz/vocesNube';
+export * from './voz/muestras';
+export {
+  ConfigVocesNubeSchema,
+  PROVEEDORES_VOZ_NUBE,
+  REGION_AZURE,
+  type ConfigVocesNube,
+  type ProveedorVozNube,
+} from './voz/config';
+export {
+  esIdVozWindows,
+  LIMITES_VOZ_WINDOWS,
+  VocesWindows,
+  type ResultadoVozWindows,
+  type VozWindows,
+} from './plataforma/vocesWin';
+export * from './ia/sintesisIa';
+export * from './ia/transcripcionIa';
+export * from './lobo/asistente';
+export * from './lobo/localesIa';
+export type { EstadoLmStudioLocal } from './ia/lmStudioLocal';
+export * from './ia/puertosLocalesIa';
+export type {
+  AccionWinget,
+  ComandoAppWinget,
+  EstadoAppWinget,
+  IdAppWinget,
+  ResultadoInstalacionApp,
+} from './plataforma/appsWingetWin';
+export type { EstadoPowerShell7, ResultadoPowerShell7 } from './plataforma/powershell7Win';
+export { RUTAS_LOBO, type RutaLobo } from './lobo/seguridad';
+export {
+  ancla as anclaManual,
+  buscarSecciones,
+  trocearManual,
+  type DocManual,
+  type SeccionManual,
+} from './lobo/manual';
+export * from './ia/reglasIa';
 export * from './agentes/agentes';
 export * from './agentes/configArchivo';
+export * from './asistentes/asistentes';
 export { CLAUDE_CODE } from './agentes/claudeCode';
 export { CODEX } from './agentes/codex';
 export { HERMES } from './agentes/hermes';
@@ -125,9 +274,15 @@ export { QWEN_CODE } from './agentes/qwenCode';
 export { COPILOT_CLI } from './agentes/copilotCli';
 export { ANTIGRAVITY } from './agentes/antigravity';
 export * from './php/ini';
+export * from './php/actualizarParche';
 export * from './php/extensiones';
 export * from './php/poolSitio';
 export * from './php/xdebug';
+export * from './php/xdebugRama';
+export * from './sitios/subdominios';
+export * from './sitios/sufijos';
+export * from './perfilUso/perfilUso';
+export * from './servicios/bajoDemanda';
 export * from './patronesSecretos';
 export {
   clasificarErrorIa,
@@ -140,8 +295,15 @@ export {
 } from './ia/errores';
 export { VERSION_ANTHROPIC } from './ia/clienteAnthropic';
 export * from './runtimes/runtimes';
+export * from './primerosPasos/perfiles';
+export * from './primerosPasos/estado';
 export * from './proyectos/config';
 export * from './proyectos/crear';
+export * from './proyectos/requisitos';
+export * from './proyectos/portable/manifiesto';
+export * from './proyectos/portable/tipos';
+export { esRegenerable, nombreExportacion } from './proyectos/portable/exportar';
+export { nombreCarpetaValido, proponerDominio } from './proyectos/portable/importar';
 export * from './proyectos/generadores';
 export * from './proyectos/plantillas';
 export * from './proyectos/env/gestor';
@@ -149,6 +311,7 @@ export * from './proyectos/env/leer';
 export * from './proyectos/env/diff';
 export * from './proyectos/env/escribir';
 export * from './proyectos/env/plantillas';
+export * from './proyectos/env/redis';
 export * from './bd/usuarioProyecto';
 export * from './importar/detectar';
 export * from './importar/importar';
@@ -161,6 +324,13 @@ export * from './proyectos/vigilar';
 export * from './proyectos/procesos';
 export * from './git/git';
 export * from './git/github';
+export * from './git/lectura';
+export * from './git/sesionGithub';
+export * from './git/avisosGithub';
+export * from './git/remotos';
+export * from './git/novedadesGithub';
+export * from './avisos/correoAvisos';
+export * from './git/publicarGithub';
 export * from './monitor/metricas';
 export * from './monitor/registros';
 export * from './herramientas/puertos';
@@ -171,15 +341,151 @@ export * from './herramientas/diffCarpetasServicio';
 export * from './herramientas/usoDisco';
 export * from './herramientas/usoDiscoServicio';
 export * from './compartir/compartir';
+export {
+  CompartirFtp,
+  PUERTOS_FTP_COMPARTIR,
+  type EstadoCompartirFtp,
+  type FinCompartirFtp,
+  type OpcionesCompartirFtp,
+} from './compartir/ftpLocal';
+export * from './miRed/servicio';
+export * from './miRed/rfc1918';
+export * from './miRed/validacion';
+export * from './miRed/fabricante';
+export { PLAN_VELOCIDAD, BASE_VELOCIDAD, medirVelocidad } from './miRed/velocidad';
+export type { FaseVelocidad, ResultadoVelocidad } from './miRed/velocidad';
 export type { AccesoCompartido } from './compartir/servidor';
 export * from './herramientas/imagenes';
+export * from './herramientas/svgSeguro';
+export * from './herramientas/redimensionar';
+export * from './herramientas/svgGuardar';
+export * from './herramientas/mejoraIa';
+export * from './herramientas/ohMyPosh';
+export * from './herramientas/temasOhMyPosh';
+export * from './herramientas/fuenteTerminales';
+export * from './herramientas/aparienciaTerminal';
+export * from './herramientas/promptWsl';
+export type { ProgramaShell } from './herramientas/bloqueShell';
+export type { LineaDiff, VistaAjena } from './herramientas/archivoAjeno';
+export type {
+  ComandoMostrado,
+  DisponibilidadPieza,
+  EstadoArchivoShell,
+  EstadoPieza,
+  EstadoPiezas,
+  ModoComando,
+  ResultadoIntegracion,
+  VistaIntegracion,
+} from './herramientas/terminalPiezas';
+export {
+  ARCHIVOS_SHELL,
+  IDS_INTEGRACION,
+  INTEGRACIONES,
+  type ArchivoShell,
+  type IdIntegracion,
+  type Integracion,
+} from './constantesUi';
+export type {
+  CategoriaPieza,
+  Gestor,
+  IdPieza,
+  SoporteWindows,
+} from './herramientas/piezasTerminal';
+export type { EstadoFuenteNerd, EstadoFuentesNerd } from './herramientas/fuentesNerd';
+export type {
+  EstadoOcr,
+  EstadoTranscripcion,
+  EstadoVoz,
+  MotorLocal,
+  PaqueteLocal,
+  VozLocal,
+  PaqueteKokoroLocal,
+  ModeloTranscripcionLocal,
+} from './herramientas/motoresLocales';
+export { modeloWhisperRecomendado, MODELOS_WHISPER } from './catalogo/fuentes/whisper';
+export type { IdModeloWhisper, NivelModeloWhisper } from './catalogo/fuentes/whisper';
+export type { NivelVoz, GeneroVoz } from './catalogo/fuentes/sherpa';
+export { LIMITES_OCR } from './herramientas/ocr';
+export type {
+  EjecutorOcr,
+  OpcionesLecturaOcr,
+  ResultadoOcr,
+  RespuestaOcr,
+  TrabajoOcr,
+} from './herramientas/ocr';
+export {
+  CONFIANZA_DUDOSA,
+  corregirConfundibles,
+  detectarEnlaces,
+  enlaceAbrible,
+  expandirListaBlanca,
+  LISTA_BLANCA_OCR,
+  LISTA_BLANCA_MAX,
+  MODOS_OCR,
+  PATRONES_OCR,
+} from './herramientas/ocrTexto';
+export type {
+  CodigoOcr,
+  EnlaceOcr,
+  ModoOcr,
+  PalabraOcr,
+  PatronOcr,
+  TipoEnlaceOcr,
+} from './herramientas/ocrTexto';
+export { LIMITES_VOZ } from './herramientas/vozSherpa';
+export {
+  FORMATOS_AUDIO,
+  IDIOMAS_TRANSCRIPCION,
+  LIMITES_TRANSCRIPCION,
+} from './herramientas/transcripcion';
+export { MAX_TEXTO_SALIDA, MAX_WAV_SALIDA } from './herramientas/guardarSalidaLocal';
+export type { TipoSalidaLocal } from './herramientas/guardarSalidaLocal';
+export type { ResultadoTranscripcion } from './herramientas/transcripcion';
+export type { ResultadoVoz } from './herramientas/vozSherpa';
+export type { EstadoPolitica } from './plataforma/ohMyPoshWin';
+export * from './wsl/wsl';
+export * from './wsl/guiado';
+export * from './edicionWindows/edicionPro';
+export type {
+  DiagnosticoWsl,
+  DistroWslInstalable,
+  RequisitosWsl,
+  TriEstado,
+} from './plataforma/wslGuiadoWin';
+export { CATALOGO_DISTROS_WSL } from './plataforma/wslGuiadoWin';
+export type { RegistroPaso, ResultadoPaso } from './plataforma/pasosElevadosWin';
+export type { DistroWsl, EstadoWsl, ResultadoWsl } from './plataforma/wslWin';
+export type { ClaseEdicion, EdicionWindows } from './plataforma/edicionWin';
+export type { EstadoProteccion, ProteccionSistema } from './plataforma/proteccionSistemaWin';
+export type { DisponibilidadSandbox, MotivoSinSandbox } from './plataforma/sandboxWin';
+export type {
+  EstadoSandboxGuiado,
+  EstadoActivacionSandbox,
+  ResultadoActivacionSandbox,
+} from './sandbox/guiado';
+export type { EnlaceExterno } from './proyectos/enlacesExternos';
+export { PAISES_REGION, paisRegion, type PaisRegion } from './region/paises';
+export * from './herramientas/infoArchivo';
 export * from './herramientas/pdf';
 export * from './herramientas/zip';
+export * from './herramientas/comprimir';
+export * from './herramientas/descomprimir';
+export * from './herramientas/descomprimirTar';
+export * from './herramientas/descomprimirArchivos';
+export * from './herramientas/analisisUrl';
+export * from './herramientas/imitacionDominio';
+export * from './herramientas/areaJuego';
+export * from './herramientas/retosJuego';
+export * from './herramientas/progresoJuego';
+export * from './herramientas/retosGuiados';
+export * from './herramientas/fragmentoJuego';
+export * from './herramientas/editorPath';
 export * from './conversor/conversor';
+export * from './conversor/pdfOperaciones';
 export { sanitizarHtml } from './conversor/markdown';
 export { neutralizarFormula } from './conversor/csv';
 export * from './conversor/protocolo';
-export { operar, ejecutarEnProceso } from './conversor/operaciones';
+export { operar, ejecutarEnProceso, parsearRangos } from './conversor/operaciones';
 export * from './herramientas/certificadosLibres';
 export * from './herramientas/entorno';
 export * from './mcp/servidor';
@@ -190,6 +496,10 @@ export * from './depuracion/receptor';
 export { rutasDepuracion } from './depuracion/prepend';
 export * from './depuracion/errores';
 export * from './contenedores/contenedores';
+export * from './contenedores/maquinaPodman';
+export * from './contenedores/imagenPrueba';
+export * from './contenedores/compose';
+export * from './contenedores/recursos';
 export * from './correo/proveedores';
 export * from './correo/probarEnvio';
 export * from './correo/gestorSmtp';
@@ -207,6 +517,15 @@ export * from './tareas/cron';
 export * from './tareas/comando';
 export * from './tareas/gestor';
 export * from './tareas/programador';
+export {
+  COMANDO_PRUEBAS,
+  EJECUTORES_PRUEBAS,
+  type EjecutorDetectado,
+  type EjecutorPruebas,
+  type EstadoPruebas,
+  type EventoPruebas,
+  type ResultadoPruebas,
+} from './proyectos/pruebas';
 export * from './proyectos/reverb';
 export * from './clientehttp/tipos';
 export { ClienteHttp, type DepsClienteHttp, type SecretosHttp } from './clientehttp/cliente';
@@ -222,3 +541,110 @@ export {
 } from './git/laboratorio';
 export { ServidorEjemplo, type EstadoServidorEjemplo } from './clientehttp/ejemplo';
 export { esNombreSecreto } from './clientehttp/sensibles';
+export {
+  InspectorHttp,
+  PROVEEDORES_TUNEL_INSPECTOR,
+  PUERTO_MIN_INSPECTOR,
+  type EstadoInspector,
+  type EstadoTunelInspector,
+  type ProveedorTunelInspector,
+} from './inspector/inspector';
+export {
+  ESQUEMAS_FIRMA,
+  MAX_BYTES_INSPECTOR,
+  MAX_CUERPO_INSPECTOR,
+  MAX_CUERPO_RESPUESTA_INSPECTOR,
+  MAX_PETICIONES_INSPECTOR,
+  MAX_SECRETO_FIRMA,
+  type CabeceraCapturada,
+  type CuerpoCapturado,
+  type EsquemaFirma,
+  type PeticionInspector,
+  type RespuestaInspector,
+  type ResultadoFirma,
+  type ResumenPeticionInspector,
+  type TipoCuerpo,
+} from './inspector/captura';
+export { TerminalRemota, type DepsTerminalRemota } from './terminalRemota/servicio';
+export {
+  Agenda,
+  finalDeDireccion,
+  previoQueToca,
+  type DepsAgenda,
+  type EntradaEvento,
+  type EntradaNota,
+  type EntradaRecordatorio,
+  type ResultadoImportacion,
+  type SecretoGoogle,
+} from './agenda/servicio';
+export {
+  AGENDA_VACIA,
+  APLAZAR_MAX_MS,
+  AVISOS_POSPONER_MIN,
+  AVISOS_PREVIOS_MIN,
+  GOOGLE_REFRESCO_MS,
+  LIMITES_AGENDA,
+  type AvisoAgenda,
+  type EstadoAgenda,
+  type EstadoGoogle,
+  type Evento,
+  type EventoExterno,
+  type Nota,
+  type Pendiente,
+  type ProximoAgenda,
+  type Recordatorio,
+} from './agenda/tipos';
+export { validarUrlGoogleIcal } from './agenda/google';
+export { analizarIcs, generarIcs } from './agenda/ics';
+export { REPETICIONES, type Repeticion } from './agenda/fechas';
+export {
+  LIMITES_RELOJ,
+  Reloj,
+  SONIDOS_RELOJ,
+  type Alarma,
+  type AvisoReloj,
+  type EntradaAlarma,
+  type EntradaTemporizador,
+  type EstadoReloj,
+  type SonidoReloj,
+  type Temporizador,
+} from './reloj/servicio';
+export {
+  AGENTES_SSH,
+  ConfigTerminalRemotaSchema,
+  HostGuardadoSchema,
+  ID_HOST,
+  ID_SESION,
+  LIMITES_TERMINAL,
+  METODOS_AUTH_SSH,
+  PROTOCOLOS_TERMINAL,
+  VISIBILIDADES_ASCIINEMA,
+  mismaIdentidad,
+  normalizarHost,
+  puertoValido,
+  rutaClaveAdmisible,
+  type AgenteSsh,
+  type CastLeido,
+  type ConfigTerminalRemota,
+  type DatosTerminal,
+  type EstadoTerminal,
+  type FaseTerminal,
+  type HostGuardado,
+  type HuellaConocida,
+  type HuellaServidor,
+  type MetodoAuthSsh,
+  type OpcionesConexionTerminal,
+  type ProtocoloTerminal,
+  type ResultadoSubidaAsciinema,
+  type ResumenGrabacion,
+  type RevisionCast,
+  type SecretosConexion,
+  type SesionPutty,
+  type VisibilidadAsciinema,
+} from './terminalRemota/tipos';
+export {
+  SERVIDOR_ASCIINEMA,
+  idSecretoAsciinema,
+  servidorAsciinemaValido,
+  urlVincular as urlVincularAsciinema,
+} from './terminalRemota/asciinema';

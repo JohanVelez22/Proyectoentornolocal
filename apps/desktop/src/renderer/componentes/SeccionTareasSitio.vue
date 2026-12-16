@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tramosCodigo } from '../utilidades/tramosCodigo';
 import { ChevronDown, Play, Add, Create, Trash, DocumentText } from '@vicons/ionicons5';
 import {
   NAlert,
@@ -265,15 +266,20 @@ async function abrirRegistro(v: VistaTarea): Promise<void> {
     </div>
 
     <div v-if="abierto" :id="idPanel" class="panel">
-      <NAlert type="info" :show-icon="false" class="aviso">{{ t.soloAbierta }}</NAlert>
-      <NAlert type="warning" :show-icon="false" class="aviso">{{ t.repoEjecuta }}</NAlert>
+      <NAlert type="info" class="aviso">{{ t.soloAbierta }}</NAlert>
+      <NAlert type="warning" class="aviso">
+        <template v-for="(tr, i) in tramosCodigo(t.repoEjecuta)" :key="i">
+          <code v-if="tr.codigo">{{ tr.texto }}</code>
+          <template v-else>{{ tr.texto }}</template>
+        </template>
+      </NAlert>
 
       <NAlert v-if="plan?.aislado && !plan.permitido" type="warning" class="aviso">
         <strong>{{ t.aislado.titulo }}</strong> {{ t.aislado.texto }}
         <NButton
           size="tiny"
           type="warning"
-          secondary
+          ghost
           :loading="ocupado('aislado')"
           @click="permitirAislado"
         >
@@ -391,20 +397,20 @@ async function abrirRegistro(v: VistaTarea): Promise<void> {
                 v-if="v.tarea.origen !== 'wolfcore.yml'"
                 text
                 size="tiny"
-                type="primary"
+                type="success"
                 :loading="ocupado(`yml-${v.tarea.id}`)"
                 @click="confirmarAYml(v)"
               >
                 {{ t.yml.guardarEn }}
               </NButton>
             </div>
-            <NAlert v-if="v.bloqueo" type="warning" :show-icon="false" class="bloqueo">
+            <NAlert v-if="v.bloqueo" type="warning" class="bloqueo">
               {{ motivoTexto(v.bloqueo) }}
               <NButton
                 v-if="v.bloqueo === 'sin_confirmar'"
                 size="tiny"
                 type="warning"
-                secondary
+                ghost
                 @click="abrirDialogo('confirmar', v)"
               >
                 {{ t.acciones.revisarConfirmar }}
@@ -413,7 +419,7 @@ async function abrirRegistro(v: VistaTarea): Promise<void> {
           </li>
         </ul>
 
-        <NButton size="small" secondary class="nueva" @click="abrirDialogo('nueva')">
+        <NButton size="small" ghost class="nueva" @click="abrirDialogo('nueva')">
           <template #icon
             ><NIcon><Add /></NIcon
           ></template>
@@ -446,7 +452,7 @@ async function abrirRegistro(v: VistaTarea): Promise<void> {
                 </NTag>
                 <NButton
                   size="tiny"
-                  secondary
+                  ghost
                   :disabled="!!p.error || p.estado === 'adoptada'"
                   @click="abrirDialogo('adoptar', null, p)"
                 >
@@ -504,24 +510,29 @@ async function abrirRegistro(v: VistaTarea): Promise<void> {
 </template>
 
 <style scoped>
+/* Misma fila que Pruebas, PHP o Subdominios: sin relleno propio (antes era 16 px más alta). */
 .tareas {
-  padding: 8px 0;
+  font-size: var(--wc-texto-sm);
 }
 .cabeza {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--wc-esp-2) var(--wc-esp-3);
+  min-height: calc(var(--wc-esp-6) + var(--wc-esp-1));
 }
 .etiqueta {
-  font-size: 13px;
+  font-size: var(--wc-texto-sm);
   font-weight: 600;
 }
 .tenue {
-  font-size: 12.5px;
-  opacity: 0.76;
+  color: var(--wc-texto-secundario);
+}
+.desplegar {
+  font-size: var(--wc-texto-xs);
 }
 .chevron {
+  margin-left: var(--wc-esp-1);
   transition: transform 0.15s ease;
 }
 .chevron.girado {

@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
-import { open, readdir, realpath, stat } from 'node:fs/promises';
+import { mkdir, open, readdir, realpath, rmdir, stat } from 'node:fs/promises';
 import path from 'node:path';
+import { segmentosDeRuta } from '../rutas/nombreDeRuta';
 import { ErrorWolf } from '../errores';
 import {
   crearDetectorSensible,
@@ -24,11 +25,12 @@ import {
   ServidorCompartir,
   type AccesoCompartido,
 } from './servidor';
+import { esEjecutable, MAX_MB_ARCHIVO, MAX_MB_TOTAL } from './recepcion';
 
 /**
  * «Compartir carpeta o archivo» (D52): publica en internet, por un túnel, una carpeta o un archivo
  * que el usuario eligió en el diálogo nativo. Solo hay una compartición a la vez y siempre vence
- * (15 min, 1 h o 4 h): al vencer, al dejar de compartir, si el túnel cae o al cerrar la app, se
+ * (15 min, 1 h, 24 h o 7 días; pasada la hora el propio servidor responde 410): al vencer, al dejar de compartir, si el túnel cae o al cerrar la app, se
  * cierran el servidor y el túnel.
  *
  * Toda compartición exige `confirmado === true` (el diálogo de la ventana, con la ruta exacta y la
@@ -38,8 +40,12 @@ import {
  * sistema. Dentro de lo compartido, el servidor tampoco sirve nada sensible (ver `servidor.ts`).
  */
 
-export const DURACIONES_MIN = [15, 60, 240] as const;
+export const DURACIONES_MIN = [15, 60, 1440, 10080] as const;
 export type DuracionCompartir = (typeof DURACIONES_MIN)[number];
+/** Por omisión, 24 horas (G5a). */
+export const DURACION_POR_OMISION: DuracionCompartir = 1440;
+/** Archivos recibidos que se recuerdan en el estado (los últimos). */
+export const MAX_RECIBIDOS_ESTADO = 200;
 export const PROVEEDORES_COMPARTIR = ['cloudflare-rapido', 'ngrok'] as const;
 export type ProveedorCompartir = (typeof PROVEEDORES_COMPARTIR)[number];
 export const MAX_ACCESOS = 200;
@@ -50,7 +56,40 @@ export const REVISION_MS = 15_000;
 /** Tope de accesos anotados por segundo: una avalancha de peticiones no inunda el registro ni la ventana. */
 export const MAX_ACCESOS_POR_SEGUNDO = 50;
 
-export type FinCompartir = 'usuario' | 'vencio' | 'tunel' | 'cierre';
+/** `tope`: la recepción llegó a su tope de bytes o de archivos y se cerró sola. */
+export type FinCompartir = 'usuario' | 'vencio' | 'tunel' | 'cierre' | 'tope';
+
+export interface ArchivoRecibido {
+  /** Nombre con el que quedó guardado (saneado y sin pisar nada). */
+  nombre: string;
+  bytes: number;
+  hora: number;
+  /** Extensión que el sistema puede ejecutar o instalar: la ventana lo marca. */
+  ejecutable: boolean;
+  /** Marca de «llegado de internet» (Zone.Identifier en Windows): puesta, no aplica o falló. */
+  marca: 'si' | 'no_aplica' | 'fallo';
+  /** Se le añadió `.txt` porque Windows lo activaría solo (desktop.ini, .lnk, .url…). */
+  neutralizado: boolean;
+  /**
+   * Llegó por FTP (B1): el protocolo no dice el tamaño total, así que un cliente que se cortó a
+   * mitad (cerrando el canal de datos) deja un archivo más corto sin error. La ventana lo avisa.
+   */
+  porFtp?: true;
+}
+
+export interface EstadoRecepcion {
+  maxArchivo: number;
+  maxTotal: number;
+  /** Bytes y archivos recibidos hasta ahora. */
+  bytes: number;
+  archivos: number;
+  /** Los últimos recibidos (hasta 200), del más antiguo al más reciente. */
+  recibidos: ArchivoRecibido[];
+  /** La carpeta que eligió el usuario; lo recibido va a una subcarpeta nueva dentro (`ruta`). */
+  elegida: string;
+  /** Una subida se rechazó porque el disco no tiene espacio libre suficiente (507). */
+  sinEspacio: boolean;
+}
 
 export interface EstadoCompartir {
   fase: 'inactiva' | 'iniciando' | 'activa';
@@ -67,6 +106,16 @@ export interface EstadoCompartir {
   expira: number | null;
   /** Por qué terminó la última compartición (solo en `inactiva`). */
   fin: FinCompartir | null;
+  /** Usuario y contraseña (Basic) si se pidieron; solo se ven en la ventana, nunca van al registro. */
+  acceso: AccesoBasic | null;
+  /** `recibir`: la ruta es la carpeta de DESTINO de una página de subida (G5a). */
+  modo: 'compartir' | 'recibir' | null;
+  recepcion: EstadoRecepcion | null;
+}
+
+export interface AccesoBasic {
+  usuario: string;
+  clave: string;
 }
 
 export interface TunelAbierto {
@@ -91,6 +140,8 @@ export interface DepsCompartir {
   sitios: () => Promise<readonly { carpeta: string; datosReales: boolean }[]>;
   alEstado: (e: EstadoCompartir) => void;
   alAcceso: (a: AccesoCompartido) => void;
+  /** Marca un archivo recibido como llegado de internet (por defecto, no se marca). */
+  marcarRecibido?: (ruta: string) => Promise<boolean>;
   ahora?: () => number;
   /** Programa `fn` dentro de `ms` y devuelve cómo cancelarlo (por defecto, `setTimeout`). */
   programar?: (fn: () => void, ms: number) => () => void;
@@ -101,6 +152,56 @@ export interface OpcionesCompartir {
   duracionMin: number;
   proveedor: string;
   confirmado?: boolean;
+  /** Usuario y contraseña opcionales (Basic) además del código secreto del enlace. */
+  acceso?: AccesoBasic | null;
+  /**
+   * «Recibir archivos» (G5a): la ruta es una carpeta de destino y el enlace abre una página de
+   * subida. Topes en MB (enteros): por archivo de 1 a 4096 y en total de 1 a 16384.
+   */
+  recibir?: { maxArchivoMb: number; maxTotalMb: number } | null;
+}
+
+/** Topes de recepción en bytes, validados (enteros, en rango y el de archivo no mayor que el total). */
+export function topesRecepcion(r: unknown): { maxArchivo: number; maxTotal: number } {
+  const o = r as { maxArchivoMb?: unknown; maxTotalMb?: unknown } | null;
+  const entero = (v: unknown, max: number): v is number =>
+    typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= max;
+  const archivo = o?.maxArchivoMb;
+  const total = o?.maxTotalMb;
+  if (!entero(archivo, MAX_MB_ARCHIVO)) {
+    throw new ErrorWolf('compartir.topes_invalidos', 'Topes no válidos: tope por archivo');
+  }
+  if (!entero(total, MAX_MB_TOTAL) || total < archivo) {
+    throw new ErrorWolf('compartir.topes_invalidos', 'Topes no válidos: tope total');
+  }
+  const MB = 1024 * 1024;
+  return { maxArchivo: archivo * MB, maxTotal: total * MB };
+}
+
+/** Usuario de 1 a 64 y contraseña de 8 a 128 caracteres, sin controles; el usuario sin «:». */
+export function accesoValido(a: unknown): AccesoBasic {
+  const o = a as { usuario?: unknown; clave?: unknown } | null;
+  const usuario = o?.usuario;
+  const clave = o?.clave;
+  // eslint-disable-next-line no-control-regex
+  const limpio = new RegExp('^[^\\u0000-\\u001f\\u007f-\\u009f]+$');
+  if (
+    typeof usuario !== 'string' ||
+    usuario.length < 1 ||
+    usuario.length > 64 ||
+    usuario.includes(':') ||
+    !limpio.test(usuario)
+  ) {
+    throw new ErrorWolf('ia.argumento_invalido', 'Argumento no válido: usuario', {
+      campo: 'usuario',
+    });
+  }
+  if (typeof clave !== 'string' || clave.length < 8 || clave.length > 128 || !limpio.test(clave)) {
+    throw new ErrorWolf('ia.argumento_invalido', 'Argumento no válido: contraseña', {
+      campo: 'contraseña',
+    });
+  }
+  return { usuario, clave };
 }
 
 const INACTIVA: EstadoCompartir = {
@@ -113,6 +214,9 @@ const INACTIVA: EstadoCompartir = {
   url: null,
   expira: null,
   fin: null,
+  acceso: null,
+  modo: null,
+  recepcion: null,
 };
 
 const esUnc = (r: string): boolean => /^[\\/]{2}/.test(r);
@@ -135,6 +239,10 @@ export class Compartir {
   private ventanaAccesos = { desde: 0, n: 0 };
   /** El inicio en curso (si lo hay): `parar` lo aborta y espera a que termine de limpiar. */
   private inicio: { control: AbortController; hecho: Promise<void> } | null = null;
+  /** Generación de la recepción en curso o de la última (lo que llega tarde se anota igual). */
+  private sesionRecepcion: number | null = null;
+  /** La subcarpeta «Recibidos…» de la sesión activa: si queda vacía al cerrar, se quita. */
+  private subcarpetaRecepcion: string | null = null;
 
   constructor(private readonly d: DepsCompartir) {}
 
@@ -161,7 +269,10 @@ export class Compartir {
     }
     const duracionMin = DURACIONES_MIN.find((x) => x === o.duracionMin);
     if (duracionMin === undefined) {
-      throw new ErrorWolf('compartir.duracion_invalida', 'Elija 15 minutos, 1 hora o 4 horas.');
+      throw new ErrorWolf(
+        'compartir.duracion_invalida',
+        'Elija 15 minutos, 1 hora, 24 horas o 7 días.',
+      );
     }
     const proveedor = PROVEEDORES_COMPARTIR.find((x) => x === o.proveedor);
     if (proveedor === undefined) {
@@ -173,9 +284,11 @@ export class Compartir {
         'Ya hay algo compartido: deje de compartir primero.',
       );
     }
+    const acceso = o.acceso ? accesoValido(o.acceso) : null;
+    const topes = o.recibir ? topesRecepcion(o.recibir) : null;
     const gen = ++this.generacion;
     const control = new AbortController();
-    const trabajo = this.arrancar(o, gen, duracionMin, proveedor, control);
+    const trabajo = this.arrancar(o, gen, duracionMin, proveedor, control, acceso, topes);
     const hecho = trabajo.then(
       () => undefined,
       () => undefined,
@@ -194,23 +307,53 @@ export class Compartir {
     duracionMin: DuracionCompartir,
     proveedor: ProveedorCompartir,
     control: AbortController,
+    acceso: AccesoBasic | null,
+    topes: { maxArchivo: number; maxTotal: number } | null,
   ): Promise<EstadoCompartir> {
     this.accesosRecientes = [];
     this.ventanaAccesos = { desde: 0, n: 0 };
-    this.fijar({ ...INACTIVA, fase: 'iniciando', ruta: o.ruta, proveedor, duracionMin });
+    const modo = topes ? 'recibir' : 'compartir';
+    this.fijar({ ...INACTIVA, fase: 'iniciando', ruta: o.ruta, proveedor, duracionMin, modo });
     let servidor: ServidorCompartir | null = null;
     let tunel: TunelAbierto | null = null;
+    let subcarpeta: string | null = null;
     try {
       const { real, tipo, detector } = await this.validar(o.ruta);
+      // Recibir solo va a una carpeta (nunca a un archivo que se pisaría), nunca a la de un sitio o
+      // proyecto, y siempre a una subcarpeta nueva y vacía creada aquí (G5a, M1).
+      if (topes && tipo !== 'carpeta') throw rutaInvalida();
+      if (topes) await this.noEsDeSitio(real);
       if (gen !== this.generacion) return this.estado();
-      const rutaReal = mismaRuta(o.ruta, real) ? null : real;
+      if (topes) {
+        subcarpeta = await crearSubcarpeta(real, new Date(this.ahora()));
+        if (gen !== this.generacion) {
+          await rmdir(subcarpeta).catch(() => undefined);
+          return this.estado();
+        }
+      }
+      const raiz = subcarpeta ?? real;
+      const rutaReal = subcarpeta || mismaRuta(o.ruta, real) ? null : real;
       const token = randomBytes(16).toString('base64url');
       servidor = await ServidorCompartir.iniciar({
-        raiz: real,
+        raiz,
         tipo,
         token,
         detector,
         proveedor,
+        ...(acceso ? { autenticacion: acceso } : {}),
+        ...(topes
+          ? {
+              recepcion: {
+                ...topes,
+                alRecibido: (r: Omit<ArchivoRecibido, 'ejecutable'>) => this.recibido(gen, r),
+                alSinEspacio: () => this.sinEspacio(gen),
+                ...(this.d.marcarRecibido ? { marcar: this.d.marcarRecibido } : {}),
+                alTope: () => {
+                  if (gen === this.generacion) void this.parar('tope');
+                },
+              },
+            }
+          : {}),
         alAcceso: (a) => this.anotar(gen, a),
         ahora: () => this.ahora(),
       });
@@ -235,14 +378,16 @@ export class Compartir {
       const ms = duracionMin * 60_000;
       const expira = ahora + ms;
       const base = tunel.url.replace(/\/+$/, '');
-      const sufijo = tipo === 'archivo' ? encodeURIComponent(path.basename(real)) : '';
+      const sufijo = tipo === 'archivo' && !topes ? encodeURIComponent(path.basename(real)) : '';
       this.servidor = servidor;
       this.tunel = tunel;
       servidor.fijarExpira(expira);
       this.vigilar(gen, expira);
+      this.sesionRecepcion = topes ? gen : null;
+      this.subcarpetaRecepcion = subcarpeta;
       this.fijar({
         fase: 'activa',
-        ruta: o.ruta,
+        ruta: subcarpeta ?? o.ruta,
         rutaReal,
         tipo,
         proveedor,
@@ -250,15 +395,63 @@ export class Compartir {
         url: `${base}/${token}/${sufijo}`,
         expira,
         fin: null,
+        acceso,
+        modo,
+        recepcion: topes
+          ? {
+              ...topes,
+              bytes: 0,
+              archivos: 0,
+              recibidos: [],
+              elegida: o.ruta,
+              sinEspacio: false,
+            }
+          : null,
       });
       return this.estado();
     } catch (e) {
       if (tunel) await tunel.cerrar().catch(() => undefined);
       if (servidor) await servidor.cerrar().catch(() => undefined);
+      // La subcarpeta recién creada se quita si quedó vacía (rmdir falla si tiene algo).
+      if (subcarpeta) await rmdir(subcarpeta).catch(() => undefined);
       // Se pidió dejar de compartir mientras se abría: no es un error, `parar` ya lo dejó todo cerrado.
       if (control.signal.aborted || gen !== this.generacion) return this.estado();
       this.fijar({ ...INACTIVA });
       throw e;
+    }
+  }
+
+  /** Un archivo recibido: se anota en el estado (la ventana lo ve llegar por `compartir:estado`). */
+  private recibido(gen: number, r: Omit<ArchivoRecibido, 'ejecutable'>): void {
+    const e = this.estadoActual;
+    // De la misma sesión de recepción aunque ya se haya cerrado (lo guardado se anota igual).
+    if (gen !== this.sesionRecepcion || !e.recepcion) return;
+    const recibidos = [...e.recepcion.recibidos, { ...r, ejecutable: esEjecutable(r.nombre) }];
+    this.fijar({
+      ...e,
+      recepcion: {
+        ...e.recepcion,
+        bytes: e.recepcion.bytes + r.bytes,
+        archivos: e.recepcion.archivos + 1,
+        recibidos: recibidos.slice(-MAX_RECIBIDOS_ESTADO),
+      },
+    });
+  }
+
+  private sinEspacio(gen: number): void {
+    const e = this.estadoActual;
+    if (gen !== this.sesionRecepcion || !e.recepcion || e.recepcion.sinEspacio) return;
+    this.fijar({ ...e, recepcion: { ...e.recepcion, sinEspacio: true } });
+  }
+
+  /** Destino de recepción: nunca la carpeta de un sitio o proyecto de WolfCore ni algo dentro. */
+  async noEsDeSitio(real: string): Promise<void> {
+    const sitios = await sitiosConRutasReales(await this.d.sitios());
+    if (sitios.some((s) => rutaDentroDe(s.carpeta, real))) {
+      throw new ErrorWolf(
+        'compartir.destino_sitio',
+        'La carpeta de un sitio o proyecto (ni nada dentro) no sirve para recibir archivos.',
+      );
     }
   }
 
@@ -285,8 +478,11 @@ export class Compartir {
    */
   async vista(
     ruta: string,
+    modo: 'compartir' | 'recibir' = 'compartir',
   ): Promise<{ ruta: string; real: string; tipo: 'carpeta' | 'archivo'; difiere: boolean }> {
     const { real, tipo } = await this.validar(ruta);
+    if (modo === 'recibir' && tipo !== 'carpeta') throw rutaInvalida();
+    if (modo === 'recibir') await this.noEsDeSitio(real);
     return { ruta, real, tipo, difiere: !mismaRuta(ruta, real) };
   }
 
@@ -311,9 +507,14 @@ export class Compartir {
     const servidor = this.servidor;
     this.tunel = null;
     this.servidor = null;
-    this.fijar({ ...INACTIVA, fin });
+    // Lo recibido sigue a la vista tras cerrar (qué llegó y qué es ejecutable).
+    this.fijar({ ...INACTIVA, fin, recepcion: this.estadoActual.recepcion });
     // El servidor se cierra siempre, aunque el túnel no responda al cerrarse.
     await Promise.allSettled([tunel?.cerrar(), servidor?.cerrar()]);
+    // Sin nada recibido no se deja una carpeta vacía (rmdir falla si tiene algo, y ahí se queda).
+    const subcarpeta = this.subcarpetaRecepcion;
+    this.subcarpetaRecepcion = null;
+    if (subcarpeta) await rmdir(subcarpeta).catch(() => undefined);
     // Un inicio en curso termina de cerrar lo suyo (túnel y servidor a medio abrir) antes de volver:
     // así un `iniciar` inmediato no se encuentra el túnel anterior todavía ocupado.
     if (inicio) {
@@ -344,9 +545,10 @@ export class Compartir {
 
   /**
    * Valida lo elegido (con `realpath`) y devuelve su ruta real. Lanza el error del motivo
-   * exacto cuando es algo que nunca se publica.
+   * exacto cuando es algo que nunca se publica. También lo usa el FTP de la red local (ronda
+   * usuario): los mismos vetos para el enlace y para el FTP.
    */
-  private async validar(
+  async validar(
     ruta: string,
   ): Promise<{ real: string; tipo: 'carpeta' | 'archivo'; detector: DetectorSensible }> {
     const invalida = (): ErrorWolf =>
@@ -386,16 +588,15 @@ export class Compartir {
         );
       }
     }
-    for (const propia of this.d.carpetasPropias()) {
-      for (const p of await conReal(propia)) {
-        if (rutas.some((r) => rutaDentroDe(p, r) || rutaDentroDe(r, p))) {
-          throw new ErrorWolf(
-            'compartir.carpeta_datos',
-            'La carpeta de datos de WolfCore Dev no se comparte.',
-          );
-        }
-      }
-    }
+    const datos = (): ErrorWolf =>
+      new ErrorWolf(
+        'compartir.carpeta_datos',
+        'La carpeta de datos de WolfCore Dev no se comparte.',
+      );
+    const propias: string[] = [];
+    for (const propia of this.d.carpetasPropias()) propias.push(...(await conReal(propia)));
+    // Dentro de la carpeta de datos (o ella misma): su mensaje propio.
+    if (propias.some((p) => rutas.some((r) => rutaDentroDe(p, r)))) throw datos();
     for (const sis of this.d.carpetasSistema()) {
       for (const s of await conReal(sis)) {
         if (rutas.some((r) => rutaDentroDe(s, r))) {
@@ -417,6 +618,10 @@ export class Compartir {
         }
       }
     }
+    // Una carpeta que CONTIENE la de datos, después de mirar AppData (cierre, F33): quien elige
+    // AppData o AppData\Local lee que AppData no se comparte, no que «la carpeta de datos de
+    // WolfCore Dev» (que no eligió) no se comparte. Fuera de AppData (otra unidad) sigue este.
+    if (propias.some((p) => rutas.some((r) => rutaDentroDe(r, p)))) throw datos();
     const sitios = await this.d.sitios();
     const rutasSitios = await sitiosConRutasReales(sitios);
     for (const s of rutasSitios) {
@@ -444,9 +649,7 @@ export class Compartir {
       const tramos = r.split(/[\\/]/);
       if (tramos.some((t) => esCarpetaDeClaves(t))) throw secretos();
       const base = inicios.find((i) => rutaDentroDe(i, r));
-      const propios = base
-        ? path.relative(base, r).split(path.sep).filter(Boolean)
-        : tramos.slice(-1);
+      const propios = base ? segmentosDeRuta(path.relative(base, r)) : tramos.slice(-1);
       if (propios.some((t) => esCarpetaProhibida(t))) throw perfil();
       // Una copia de AppData fuera de la carpeta del usuario (un respaldo, Windows.old, otra
       // unidad) también: `AppData` en CUALQUIER tramo, y los perfiles de Firefox por su sitio.
@@ -497,6 +700,28 @@ export class Compartir {
     return { real, tipo: 'archivo', detector };
   }
 }
+
+/**
+ * Crea `Recibidos AAAA-MM-DD HHmm` (con « (n)» si ya existe) dentro de `dir`: lo recibido nunca
+ * cae en una carpeta «viva» (Descargas, un proyecto…) donde un `.npmrc` o una DLL harían efecto.
+ */
+export async function crearSubcarpeta(dir: string, cuando: Date): Promise<string> {
+  const d = (n: number): string => String(n).padStart(2, '0');
+  const base = `Recibidos ${cuando.getFullYear()}-${d(cuando.getMonth() + 1)}-${d(cuando.getDate())} ${d(cuando.getHours())}${d(cuando.getMinutes())}`;
+  for (let i = 0; i < 100; i++) {
+    const ruta = path.join(dir, i === 0 ? base : `${base} (${i})`);
+    try {
+      await mkdir(ruta);
+      return await realpath(ruta);
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== 'EEXIST') throw e;
+    }
+  }
+  throw new ErrorWolf('compartir.fallo', 'No se pudo crear la carpeta para lo recibido.');
+}
+
+const rutaInvalida = (): ErrorWolf =>
+  new ErrorWolf('compartir.ruta_invalida', 'Elija una carpeta o un archivo que exista.');
 
 const programarPorDefecto = (fn: () => void, ms: number): (() => void) => {
   const h = setTimeout(fn, ms);

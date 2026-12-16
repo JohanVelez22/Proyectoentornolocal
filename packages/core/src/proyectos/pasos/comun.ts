@@ -7,6 +7,7 @@ import { ErrorWolf } from '../../errores';
 import type { Lanzador } from '../../plataforma/tipos';
 import type { Rutas } from '../../rutas';
 import { lanzamientoGradle, lanzamientoMaven } from '../../runtimes/lanzadoresJava';
+import { carpetasRustup } from '../../runtimes/rust';
 import { TIPOS_RUNTIME, type Runtimes, type VersionesRuntime } from '../../runtimes/runtimes';
 import type { Sitio } from '../../tipos';
 import { existe } from '../archivos';
@@ -16,6 +17,8 @@ import type { Plantillas } from '../plantillas';
 import type { ContextoPaso } from '../pasos';
 import { sanear } from '../recetas';
 import { nombreEjecutable } from '../../plataforma/sistema';
+import { buscarEjecutableEnPath, separadorDelPath } from '../../plataforma/buscar';
+import { existeConAlias } from '../../plataforma/winget';
 
 /** Lo que necesitan los pasos reales. Todo se inyecta para poder probarlos sin procesos reales. */
 export interface DepsPasos {
@@ -109,7 +112,8 @@ export function nombreBase(
   }
   let n = sitio.dominio
     .toLowerCase()
-    .replace(/\.test$/, '')
+    // Sin la extensión, sea cual sea (`tienda.local` → `tienda`).
+    .replace(/\.[a-z0-9-]+$/, '')
     .normalize('NFD')
     .replace(/\p{Diacritic}/gu, '')
     .replace(/[^a-z0-9_]+/g, '_')
@@ -327,6 +331,12 @@ export async function resolverPrograma(
   carpeta: string,
   d: Pick<DepsPasos, 'runtimes'>,
   h: Herramientas,
+  o: {
+    /** Carpeta de trabajo del proceso, si no es la del proyecto. */
+    cwd?: string;
+    /** Solo para pruebas: ¿existe ese archivo? */
+    existe?: (ruta: string) => boolean;
+  } = {},
 ): Promise<{ cmd: string; args: string[] }> {
   const [programa, ...resto] = comando;
   if (/\.(cmd|bat)$/i.test(programa!)) {
@@ -361,6 +371,29 @@ export async function resolverPrograma(
       }
       return {
         cmd: path.join(d.runtimes.rutaBin('go', version), 'bin', nombreEjecutable('go')),
+        args: resto,
+      };
+    }
+    case 'cargo':
+    case 'bun':
+    case 'deno': {
+      // Rust, Bun y Deno: el programa del runtime instalado, por ruta absoluta (nunca el del PATH).
+      const tipo = nombre === 'cargo' ? 'rust' : nombre;
+      const version = h.versiones[tipo];
+      const que = { rust: 'Rust', bun: 'Bun', deno: 'Deno' }[tipo];
+      if (!version) {
+        throw new ErrorWolf(
+          'runtimes.falta_runtime',
+          `No hay ${que} instalado para este proyecto: instálelo desde Servicios.`,
+          { nombre: que },
+        );
+      }
+      const raiz = d.runtimes.rutaBin(tipo, version);
+      return {
+        cmd:
+          tipo === 'rust'
+            ? path.join(carpetasRustup(raiz).cargoHome, 'bin', nombreEjecutable('cargo'))
+            : path.join(raiz, nombreEjecutable(tipo)),
         args: resto,
       };
     }
@@ -409,8 +442,37 @@ export async function resolverPrograma(
         ? lanzamientoMaven(raiz, java, carpeta, resto)
         : lanzamientoGradle(raiz, java, resto);
     }
-    default:
-      return { cmd: programa!, args: resto };
+    default: {
+      // Con ruta (`./bin/x`, `C:\\x\\y.exe`) es una elección explícita y se respeta. Un nombre a
+      // secas se busca en las carpetas absolutas del PATH del proyecto (menos la propia carpeta
+      // del proyecto) y se lanza con su ruta completa. Si no está, no se lanza: con el nombre a
+      // secas el sistema miraría también en la carpeta de trabajo, es decir, en el proyecto. Para
+      // usar un programa del proyecto hay que escribir su ruta.
+      if (/[\\/]/.test(programa!)) return { cmd: programa!, args: resto };
+      const existePrograma = o.existe ?? existeConAlias;
+      const carpetas = [carpeta, o.cwd ?? carpeta].map((c) => path.resolve(c));
+      const propias = carpetas.map((c) => c.toLowerCase());
+      const clave = Object.keys(h.env).find((k) => k.toLowerCase() === 'path') ?? 'Path';
+      const valorPath = h.env[clave] ?? '';
+      const separador = separadorDelPath(valorPath);
+      const sinProyecto = valorPath
+        .split(separador)
+        .filter((dir) => {
+          const limpia = dir.trim().replace(/^"|"$/g, '');
+          return limpia === '' || !propias.includes(path.resolve(limpia).toLowerCase());
+        })
+        .join(separador);
+      const cmd = buscarEjecutableEnPath(programa!, {
+        entorno: { [clave]: sinProyecto },
+        existe: existePrograma,
+      });
+      if (cmd) return { cmd, args: resto };
+      throw new ErrorWolf(
+        'proyectos.programa_no_encontrado',
+        `No se encontró el programa «${programa!}» en el PATH. Instálelo o escriba su ruta completa.`,
+        { nombre: programa!.slice(0, 80) },
+      );
+    }
   }
 }
 
@@ -437,5 +499,16 @@ export async function lanzar(
     alLinea: (l) => ctx.linea(sanear(l)),
   });
   comprobarSenal(ctx);
+  if (FALTA_DLL.has(r.codigo)) {
+    throw new Error(
+      `${descripcion} no pudo arrancar: falta el Redistribuible de Visual C++ 2015-2022 (x64), que PHP y otros programas necesitan en un Windows recién instalado. Instálelo desde Doctor (Reparar) y pulse «Reintentar».`,
+    );
+  }
   if (r.codigo !== 0) throw new Error(`${descripcion} terminó con el código ${r.codigo}`);
 }
+
+/**
+ * STATUS_DLL_NOT_FOUND (0xC0000135) tal como llega el código de salida (con y sin signo): el
+ * programa no arrancó porque falta una DLL, en un equipo limpio casi siempre la de Visual C++.
+ */
+const FALTA_DLL = new Set([-1073741515, 3221225781]);

@@ -1,5 +1,102 @@
 import type {
+  Alarma,
+  EntradaAlarma,
+  EntradaTemporizador,
+  EstadoAgenda,
+  EstadoGoogle,
+  EstadoReloj,
+  Evento,
+  EventoExterno,
+  Nota,
+  Recordatorio,
+  ResultadoImportacion,
+  Temporizador,
+  EntradaEvento as EntradaAgendaEvento,
+  EntradaNota as EntradaAgendaNota,
+  EntradaRecordatorio as EntradaAgendaRecordatorio,
+  CastLeido,
+  HostGuardado,
+  HuellaConocida,
+  OpcionesConexionTerminal,
+  ResultadoSubidaAsciinema,
+  ResumenGrabacion,
+  RevisionCast,
+  SesionPutty,
+  VisibilidadAsciinema,
+} from '@pel/core';
+import type {
+  OpcionesExportarProyecto,
+  OpcionesImportarProyecto,
+  PedidoVistaExportar,
+  ResultadoExportarProyecto,
+  ResultadoImportarProyecto,
+  VistaExportarProyecto,
+  VistaImportarProyecto,
+} from '@pel/core';
+export type {
+  ManifiestoProyecto,
+  OpcionesExportarProyecto,
+  OpcionesImportarProyecto,
+  PedidoVistaExportar,
+  ResultadoExportarProyecto,
+  ResultadoImportarProyecto,
+  VistaExportarProyecto,
+  VistaImportarProyecto,
+  PasoResultado,
+} from '@pel/core';
+import type {
+  AccionWinget,
+  ComandoAppWinget,
+  EstadoAppWinget,
+  EstadoLmStudioLocal,
+  EstadoPowerShell7,
+  IdAppWinget,
+  ResultadoInstalacionApp,
+  ResultadoPowerShell7,
+} from '@pel/core';
+export type {
+  Alarma,
+  EstadoAgenda,
+  EstadoGoogle,
+  EstadoReloj,
+  Evento,
+  EventoExterno,
+  Nota,
+  Recordatorio,
+  ResultadoImportacion,
+  Temporizador,
+  AccionWinget,
+  ComandoAppWinget,
+  EstadoAppWinget,
+  EstadoLmStudioLocal,
+  EstadoPowerShell7,
+  IdAppWinget,
+  ResultadoInstalacionApp,
+  ResultadoPowerShell7,
+};
+import type {
+  CambiosP4,
+  ConversacionHallada,
+  EstadoCorreoAvisos,
+  EstadoRemotos,
+  EstadoNovedadesGithub,
+  RepoRemoto,
+  ComprobacionSitio,
+  ElementoPlan,
+  RequisitoProyecto,
+  EstadoPrimerosPasos,
+  ServicioPrimerosPasos,
+  SugerenciaModeloPublica,
+  AccionCompose,
   AccionContenedor,
+  AvisoCompose,
+  EntradaRegistroTelegram,
+  AccionRemota,
+  EventoTelegram,
+  EstadoTelegram,
+  EstadoWhatsApp,
+  CambiosWhatsApp,
+  TipoAviso,
   AvisoCurl,
   EstadoLaboratorio,
   IdArchivoLaboratorio,
@@ -10,9 +107,18 @@ import type {
   PeticionHttp,
   RespuestaHttp,
   Contenedor,
+  EstadoCompose,
   EstadoMotor,
+  EstadoMaquinaPodman,
+  ProgresoMaquinaPodman,
+  ResultadoPruebaContenedor,
+  Imagen,
   LineasContenedor,
   MotorContenedores,
+  ProyectoCompose,
+  ServicioCompose,
+  UsoContenedor,
+  Volumen,
   Dump,
   EstadoReceptor,
   ErrorAgrupado,
@@ -21,13 +127,33 @@ import type {
   ResumenDump,
   ResumenError,
   EstadoPhpSitio,
+  EstadoServidorWebSitio,
+  EstadoPruebas,
+  DisponibilidadSandbox,
+  EstadoSandboxGuiado,
+  ResultadoActivacionSandbox,
+  VistaSandbox,
+  ResultadoPruebas,
+  EjecutorPruebas,
   ResultadoPhpSitio,
   XdebugSitio,
+  EstadoXdebugRama,
+  AjustesXdebugRama,
+  PreviaSubdominios,
+  SubdominiosSitio,
+  BajoDemandaSitio,
+  ResultadoAlAbrir,
   Aviso,
   ClaveRapida,
   ExtensionPhp,
+  PlanParchePhp,
+  ParchePreparado,
+  ResultadoCambioParche,
+  SitioAfectado,
+  AvisoExtensionPhp,
   RespaldoIni,
   BaseProyecto,
+  RelacionBaseProyecto,
   IdTerminal,
   TerminalDisponible,
   EditorDisponible,
@@ -40,6 +166,18 @@ import type {
   Deteccion,
   DisponibilidadGit,
   EstadoGit,
+  GrafoRepositorio,
+  CambiosRepositorio,
+  CambioArchivo,
+  CommitResumen,
+  HallazgoPublicar,
+  DiffArchivo,
+  ZonaCambio,
+  PreviaTraer,
+  EstadoDispositivo,
+  AnalisisPublicacion,
+  ResultadoPublicar,
+  EstadoSondeoGithub,
   EntornoSistema,
   EstadoMcp,
   EstadoProcesoPublico,
@@ -47,6 +185,7 @@ import type {
   EstadoReceta,
   FuenteRegistroPublica,
   MuestraSistema,
+  ActividadDisco,
   OpcionesReceta,
   PasoReceta,
   ProgresoReceta,
@@ -55,9 +194,91 @@ import type {
   RepoGithub,
   ResultadoBom,
   ImagenLeida,
+  ModoRedimension,
+  EstadoMejora,
+  EstadoOcr,
+  EstadoTranscripcion,
+  EstadoVoz,
+  ResultadoOcr,
+  OpcionesLecturaOcr,
+  ResultadoTranscripcion,
+  ResultadoVoz,
+  EstadoOhMyPosh,
+  EstadoPiezas,
+  ComandoMostrado,
+  IdPieza,
+  Gestor,
+  IdIntegracion,
+  ArchivoShell,
+  VistaIntegracion,
+  ResultadoIntegracion,
+  EstadoFuentesNerd,
+  EstadoPolitica,
+  EdicionWindows,
+  ProteccionSistema,
+  ResultadoWsl,
+  EstadoWslGuiado,
+  ResultadoInstalacionWsl,
+  DistroWslInstalable,
+  ResultadoCambioPro,
+  EstadoPuntoRestauracion,
+  IdPerfilPowerShell,
+  AccionOhMyPosh,
+  VistaOhMyPosh,
+  ListaTemas,
+  EstadoDestinoFuente,
+  IdDestinoFuente,
+  EstadoDestinoApariencia,
+  IdDestinoApariencia,
+  OpcionesApariencia,
+  VistaApariencia,
+  VistaDeshacerApariencia,
+  VistaFuente,
+  VistaDeshacerFuente,
+  EstadoPromptWsl,
+  DetallePromptWsl,
+  ComandoInstalarWsl,
+  ResultadoInstalarWsl,
+  VistaTemaWsl,
+  VistaDeshacerWsl,
+  ProgramaShell,
+  VistaTema,
+  Estimacion,
+  FactorMejora,
+  ModoMejora,
+  Tamano as TamanoImagen,
+  InfoRuta,
+  HashesArchivo,
   ResultadoPdf,
   ResultadoZip,
+  FormatoCompresion,
+  ResultadoComprimir,
+  PoliticaConflictos,
+  ResultadoPrueba,
+  AmbitoPath,
+  EstadoPath,
+  FilaPath,
+  VistaPreviaPath,
+  RespaldoPath,
+  ResultadoGuardarPath,
+  ListaArchivo,
+  EntradaArchivo,
+  LimitesDescomprimir,
+  EstadoJuego,
+  ResultadoJuego,
+  FragmentoAbierto,
+  LenguajeJuego,
+  TableroJuego,
+  IntentoReto,
+  TextoReto,
+  ProgresoDescompresion,
+  ProgresoCompresion,
+  ResultadoDescompresion,
   Conversion,
+  ConversionOfrecida,
+  EstadoConversor,
+  OperacionPdf,
+  ResultadoOperacionPdf,
   Formato,
   ResultadoBusqueda,
   ResumenBusqueda,
@@ -71,6 +292,7 @@ import type {
   VistaPreviaPlantilla,
   VistaEnv,
   PedidoEnv,
+  PropuestaRedis,
   FilaImportar,
   VistaPreviaImportar,
   Instantanea,
@@ -78,6 +300,8 @@ import type {
   ResultadoAuditoria,
   EstadoConsultasLentas,
   ConsultasLentasLeidas,
+  EstadoRegistroSql,
+  LecturaRegistroSql,
   EsquemaBase,
   ProgresoAuditoria,
   VistaPreviaRestablecer,
@@ -87,6 +311,7 @@ import type {
   ProblemaImportar,
   AvisoImportar,
   ProgramaAjeno,
+  ServicioProyecto,
   ResultadoCrearProyecto,
   TipoGenerador,
   ResultadoTraer,
@@ -109,12 +334,44 @@ import type {
   EstadoHttps,
   EstadoCaptador,
   EstadoServicio,
+  PendienteArranque,
   EstadoTunel,
   EventosNucleo,
   FormatoRespaldo,
   IdCaptador,
   IdServicioDatos,
+  CompatibilidadModelo,
+  CompatibilidadEtiquetada,
+  PlantillaProveedor,
+  RevisionPlantillas,
+  SaludProveedorIa,
+  OrigenUsoIa,
+  ResumenUsoIa,
+  DiasUsoIa,
+  ParteUsoIa,
+  EstadoArchivoReglas,
+  ReglasEditables,
+  EtiquetaModelo,
+  CapacidadModelo,
+  EntradaExplorador,
+  ExploradorLmStudioDatos,
+  ExploradorOllamaDatos,
+  RecomendacionIa,
+  NivelEvaluado,
+  ModeloEvaluado,
+  IdNivelIa,
+  UsoRecomendacion,
+  EstadoCatalogoOllama,
+  ResumenEquipoExplorador,
+  DetalleModelo,
   InfoDescargaOllama,
+  InfoEquipo,
+  SugerenciaEquipo,
+  ResultadoSalud,
+  DiscoSalud,
+  EventoDisco,
+  FormatoUnidad,
+  EstiloParticion,
   ModeloOllama,
   MotorBd,
   OpcionesCrearBase,
@@ -122,10 +379,20 @@ import type {
   OrigenImportar,
   ProgresoBd,
   ProgresoIa,
+  TiemposDescargaIa,
   ProgresoInstalacion,
+  ProgresoHerramienta,
   ProyectoDetectado,
   ResultadoAjustes,
+  ResultadoPuertosWeb,
+  ResumenArranque,
+  ProcesoArranque,
+  ServicioArranque,
+  ComprobacionPuertoWeb,
+  CampoPuertoWeb,
   ResultadoAplicar,
+  ResultadoBaseVector,
+  EstadoVectorBases,
   ResultadoBuildTools,
   ResultadoCA,
   ResultadoCrear,
@@ -141,6 +408,7 @@ import type {
   ResultadoFirefox,
   ResultadoReparacion,
   ConfigProveedorIa,
+  EstadoOmniRoute,
   PresetSmtp,
   ProveedorSmtp,
   ResultadoEnvio,
@@ -151,10 +419,24 @@ import type {
   ResultadoPruebaIa,
   TipoProveedorIa,
   VistaPreviaEnvIa,
+  ArchivoReglas,
+  ComboIa,
+  IdiomaReglas,
+  VistaPreviaCombo,
+  VistaPreviaReglas,
+  AccionReglas,
+  ModoReglas,
+  ResultadoCombo,
+  IntentoCombo,
   EstadoAgente,
   IdAgente,
   OrigenAgente,
-  ResultadoRegistroMcp,
+  AccionAsistente,
+  ModoConexion,
+  EstadoAsistente,
+  IdAsistente,
+  ResultadoAplicarAsistente,
+  VistaPrevia as VistaPreviaAsistente,
   AvisoVhost,
   CambioVhost,
   ResultadoEditorVhost,
@@ -172,6 +454,8 @@ import type {
   PlanActualizar,
   RespaldoDatos,
   ResultadoNuevaRama,
+  HerramientaInstalada,
+  LenguajeSistema,
   ServicioVersiones,
   TablaVersiones,
   TipoRespaldoDatos,
@@ -181,6 +465,17 @@ import type {
   PrefijoRuta,
   ProgresoPerfil,
   ResultadoExportarPerfil,
+  SugerenciaNube,
+  ItemRespaldoNube,
+  ResultadoRespaldoNube,
+  FaltanteRespaldo,
+  ConfigCopias,
+  DestinoCopias,
+  EstadoCopias,
+  ItemCopia,
+  ResultadoCopia,
+  ResultadoRestaurarCopia,
+  VistaPreviaRestaurar,
   ResultadoImportarPerfil,
   VistaPreviaPerfil,
   AvisoPerfil,
@@ -200,12 +495,14 @@ import type {
   SeleccionLimpieza,
   VersionEnPapelera,
   CambiosCaptura,
+  CambiosGrabacion,
   CapturaConfig,
-  AccionMemoria,
-  ModoMemoria,
-  PlanMemoria,
-  ResultadoAccionMemoria,
-  ResultadoMemoria,
+  GrabacionConfig,
+  EstimacionMemoria,
+  MemoriaSistema,
+  EstadoPantalla,
+  NivelMemoria,
+  ResultadoLiberacion,
   CategoriaLimpieza,
   ResumenCategoria,
   ResultadoLimpiezaDisco,
@@ -214,6 +511,14 @@ import type {
   OpcionesGuardarArchivo,
   ResultadoAbrirArchivo,
   ResultadoGuardarArchivo,
+  PdfAbierto,
+  FirmaGuardada,
+  AvisoPdf,
+  ResultadoGuardarPdf,
+  OpcionesGuardarPdf,
+  OpcionesGuardarComo,
+  ResultadoGuardarComo,
+  CodificacionArchivo,
   ComparacionCarpetas,
   EntradaDiffUi,
   ResultadoArchivoDiff,
@@ -227,28 +532,133 @@ import type {
   ProgresoUsoDisco,
   UnidadDisco,
   EstadoCompartir,
+  EstadoCompartirFtp,
+  EstadoRecepcion,
+  ArchivoRecibido,
   AccesoCompartido,
+  EstadoInspector,
+  EsquemaFirma,
+  PeticionInspector,
+  ProveedorTunelInspector,
+  RespuestaInspector,
+  ResultadoFirma,
+  ResumenPeticionInspector,
   DuracionCompartir,
   ProveedorCompartir,
   FinCompartir,
   ArchivoEditor,
   RiesgoEditor,
   HuellaArchivo,
+  LecturaRed,
+  ConexionRed,
+  DireccionConPrefijo,
+  InterfazConexion,
+  ResultadoIpPublica,
+  CarpetaCompartida,
+  ResultadoDejarDeCompartir,
+  ResultadoEscaneoRed,
+  ResultadoPingEquipo,
+  ResultadoCarpetasDeEquipo,
+  ResultadoVelocidad,
+  ProgresoEscaneoRed,
+  ProgresoVelocidad,
+  EstadoActualizador,
+  EstadoLobo,
+  EstadoDictado,
+  ConfigDictado,
+  EstadoLecturaNube,
+  ConfigLecturaNube,
+  EstadoVocesNube,
+  ProveedorVozNube,
+  VozNube,
+  VozWindows,
+  ResultadoVozWindows,
+  EstadoChat,
+  ComboChat,
+  LocalChat,
+  ProveedorChat,
+  Conversacion,
+  ResumenConversacion,
+  HallazgoSecreto,
+  PeticionChat,
+  ResultadoChat,
+  EtiquetasExportacion,
+  EventoChat,
+  DocumentoChat,
+  ResultadoLobo,
+  FuenteLobo,
+  RutaLobo,
 } from '@pel/core';
+export type { EstadoLobo, ResultadoLobo, FuenteLobo, RutaLobo };
+export type { EstadoDictado, ConfigDictado, EstadoLecturaNube, ConfigLecturaNube };
+export type { EstadoVocesNube, ProveedorVozNube, VozNube, VozWindows, ResultadoVozWindows };
+export type {
+  ComboChat,
+  LocalChat,
+  ProveedorChat,
+  EstadoChat,
+  Conversacion,
+  ResumenConversacion,
+  HallazgoSecreto,
+  PeticionChat,
+  ResultadoChat,
+  EtiquetasExportacion,
+  EventoChat,
+  DocumentoChat,
+};
 import type {
   EstadoCapturaUi,
+  DestinoCaptura,
   ImagenPendiente,
   ModoCaptura,
   ResultadoAtajo,
   ResultadoIniciarCaptura,
 } from './captura';
+import type {
+  EstadoGrabacionUi,
+  FuenteGrabable,
+  MicrofonoGrabacion,
+  OrdenGrabadora,
+  OrigenGrabacion,
+} from './grabacion';
+export type {
+  EstadoGrabacionUi,
+  FuenteGrabable,
+  MicrofonoGrabacion,
+  OrdenGrabadora,
+  OrigenGrabacion,
+};
 
 export type {
+  LecturaRed,
+  ConexionRed,
+  DireccionConPrefijo,
+  InterfazConexion,
+  ResultadoIpPublica,
+  CarpetaCompartida,
+  ResultadoDejarDeCompartir,
+  ResultadoEscaneoRed,
+  ResultadoPingEquipo,
+  ResultadoCarpetasDeEquipo,
+  ResultadoVelocidad,
+  ProgresoEscaneoRed,
+  ProgresoVelocidad,
+  AccionCompose,
   AccionContenedor,
+  AvisoCompose,
   Contenedor,
+  EstadoCompose,
   EstadoMotor,
+  EstadoMaquinaPodman,
+  ProgresoMaquinaPodman,
+  ResultadoPruebaContenedor,
+  Imagen,
   LineasContenedor,
   MotorContenedores,
+  ProyectoCompose,
+  ServicioCompose,
+  UsoContenedor,
+  Volumen,
   Dump,
   EstadoReceptor,
   ErrorAgrupado,
@@ -263,16 +673,41 @@ export type {
   VersionVhost,
   VistaVhost,
   EstadoPhpSitio,
+  EstadoServidorWebSitio,
+  EstadoPruebas,
+  DisponibilidadSandbox,
+  EstadoSandboxGuiado,
+  ResultadoActivacionSandbox,
+  VistaSandbox,
+  ResultadoPruebas,
+  EjecutorPruebas,
   ResultadoPhpSitio,
   XdebugSitio,
+  EstadoXdebugRama,
+  AjustesXdebugRama,
+  PreviaSubdominios,
+  SubdominiosSitio,
+  BajoDemandaSitio,
+  ResultadoAlAbrir,
   ClaveRapida,
   ExtensionPhp,
+  PlanParchePhp,
+  ParchePreparado,
+  ResultadoCambioParche,
+  SitioAfectado,
+  AvisoExtensionPhp,
   RespaldoIni,
   EstadoAgente,
   IdAgente,
   OrigenAgente,
-  ResultadoRegistroMcp,
+  AccionAsistente,
+  ModoConexion,
+  EstadoAsistente,
+  IdAsistente,
+  ResultadoAplicarAsistente,
+  VistaPreviaAsistente,
   ConfigProveedorIa,
+  EstadoOmniRoute,
   PresetSmtp,
   ProveedorSmtp,
   ResultadoEnvio,
@@ -283,6 +718,15 @@ export type {
   ResultadoPruebaIa,
   TipoProveedorIa,
   VistaPreviaEnvIa,
+  ArchivoReglas,
+  ComboIa,
+  IdiomaReglas,
+  VistaPreviaCombo,
+  VistaPreviaReglas,
+  AccionReglas,
+  ModoReglas,
+  ResultadoCombo,
+  IntentoCombo,
   EstadoConfianza,
   Hallazgo,
   Reparacion,
@@ -295,6 +739,18 @@ export type {
   Deteccion,
   DisponibilidadGit,
   EstadoGit,
+  GrafoRepositorio,
+  CambiosRepositorio,
+  CambioArchivo,
+  CommitResumen,
+  HallazgoPublicar,
+  DiffArchivo,
+  ZonaCambio,
+  PreviaTraer,
+  EstadoDispositivo,
+  AnalisisPublicacion,
+  ResultadoPublicar,
+  EstadoSondeoGithub,
   EntornoSistema,
   EstadoMcp,
   EstadoProcesoPublico,
@@ -302,6 +758,7 @@ export type {
   EstadoReceta,
   FuenteRegistroPublica,
   MuestraSistema,
+  ActividadDisco,
   OpcionesReceta,
   PasoReceta,
   ProgresoReceta,
@@ -310,9 +767,38 @@ export type {
   RepoGithub,
   ResultadoBom,
   ImagenLeida,
+  InfoRuta,
+  HashesArchivo,
   ResultadoPdf,
   ResultadoZip,
+  FormatoCompresion,
+  ResultadoComprimir,
+  PoliticaConflictos,
+  ResultadoPrueba,
+  AmbitoPath,
+  EstadoPath,
+  FilaPath,
+  VistaPreviaPath,
+  RespaldoPath,
+  ResultadoGuardarPath,
+  ListaArchivo,
+  EntradaArchivo,
+  LimitesDescomprimir,
+  EstadoJuego,
+  ResultadoJuego,
+  FragmentoAbierto,
+  LenguajeJuego,
+  TableroJuego,
+  IntentoReto,
+  TextoReto,
+  ProgresoDescompresion,
+  ProgresoCompresion,
+  ResultadoDescompresion,
   Conversion,
+  ConversionOfrecida,
+  EstadoConversor,
+  OperacionPdf,
+  ResultadoOperacionPdf,
   Formato,
   ResultadoBusqueda,
   ResumenBusqueda,
@@ -326,6 +812,7 @@ export type {
   VistaPreviaPlantilla,
   VistaEnv,
   PedidoEnv,
+  PropuestaRedis,
   FilaImportar,
   VistaPreviaImportar,
   OpcionesImportar,
@@ -333,8 +820,10 @@ export type {
   ProblemaImportar,
   AvisoImportar,
   ProgramaAjeno,
+  ServicioProyecto,
   ResultadoCrearProyecto,
   TipoGenerador,
+  RequisitoProyecto,
   ResultadoTraer,
   ResumenReceta,
   RuntimesProyecto,
@@ -351,6 +840,7 @@ export type {
   DisponibilidadPhpMyAdmin,
   HerramientaBd,
   BaseProyecto,
+  RelacionBaseProyecto,
   IdTerminal,
   TerminalDisponible,
   EditorDisponible,
@@ -361,12 +851,44 @@ export type {
   EstadoHttps,
   EstadoCaptador,
   EstadoServicio,
+  PendienteArranque,
   EstadoTunel,
   EventosNucleo,
   FormatoRespaldo,
   IdCaptador,
   IdServicioDatos,
+  CompatibilidadModelo,
+  CompatibilidadEtiquetada,
+  PlantillaProveedor,
+  RevisionPlantillas,
+  SaludProveedorIa,
+  OrigenUsoIa,
+  ResumenUsoIa,
+  DiasUsoIa,
+  ParteUsoIa,
+  EstadoArchivoReglas,
+  ReglasEditables,
+  EtiquetaModelo,
+  CapacidadModelo,
+  EntradaExplorador,
+  ExploradorLmStudioDatos,
+  ExploradorOllamaDatos,
+  RecomendacionIa,
+  NivelEvaluado,
+  ModeloEvaluado,
+  IdNivelIa,
+  UsoRecomendacion,
+  EstadoCatalogoOllama,
+  ResumenEquipoExplorador,
+  DetalleModelo,
   InfoDescargaOllama,
+  InfoEquipo,
+  SugerenciaEquipo,
+  ResultadoSalud,
+  DiscoSalud,
+  EventoDisco,
+  FormatoUnidad,
+  EstiloParticion,
   ModeloOllama,
   MotorBd,
   OpcionesCrearBase,
@@ -374,10 +896,20 @@ export type {
   OrigenImportar,
   ProgresoBd,
   ProgresoIa,
+  TiemposDescargaIa,
   ProgresoInstalacion,
+  ProgresoHerramienta,
   ProyectoDetectado,
   ResultadoAjustes,
+  ResultadoPuertosWeb,
+  ResumenArranque,
+  ProcesoArranque,
+  ServicioArranque,
+  ComprobacionPuertoWeb,
+  CampoPuertoWeb,
   ResultadoAplicar,
+  ResultadoBaseVector,
+  EstadoVectorBases,
   ResultadoBuildTools,
   ResultadoCA,
   ResultadoCrear,
@@ -407,6 +939,17 @@ export type {
   OpcionesExportarPerfil,
   OpcionesImportarPerfil,
   PrefijoRuta,
+  SugerenciaNube,
+  ItemRespaldoNube,
+  ResultadoRespaldoNube,
+  FaltanteRespaldo,
+  ConfigCopias,
+  DestinoCopias,
+  EstadoCopias,
+  ItemCopia,
+  ResultadoCopia,
+  ResultadoRestaurarCopia,
+  VistaPreviaRestaurar,
   ResultadoExportarPerfil,
   ResultadoImportarPerfil,
   VistaPreviaPerfil,
@@ -427,12 +970,14 @@ export type {
   SeleccionLimpieza,
   VersionEnPapelera,
   CambiosCaptura,
+  CambiosGrabacion,
   CapturaConfig,
-  ModoMemoria,
-  PlanMemoria,
-  ResultadoMemoria,
-  AccionMemoria,
-  ResultadoAccionMemoria,
+  GrabacionConfig,
+  EstimacionMemoria,
+  MemoriaSistema,
+  EstadoPantalla,
+  NivelMemoria,
+  ResultadoLiberacion,
   CategoriaLimpieza,
   ResumenCategoria,
   ResultadoLimpiezaDisco,
@@ -444,6 +989,14 @@ export type {
   OpcionesGuardarArchivo,
   ResultadoAbrirArchivo,
   ResultadoGuardarArchivo,
+  PdfAbierto,
+  FirmaGuardada,
+  AvisoPdf,
+  ResultadoGuardarPdf,
+  OpcionesGuardarPdf,
+  OpcionesGuardarComo,
+  ResultadoGuardarComo,
+  CodificacionArchivo,
   ComparacionCarpetas,
   EntradaDiffUi,
   ResultadoArchivoDiff,
@@ -457,15 +1010,27 @@ export type {
   ProgresoUsoDisco,
   UnidadDisco,
   EstadoCompartir,
+  EstadoCompartirFtp,
   AccesoCompartido,
+  EstadoInspector,
+  EsquemaFirma,
+  PeticionInspector,
+  ProveedorTunelInspector,
+  RespuestaInspector,
+  ResultadoFirma,
+  ResumenPeticionInspector,
   DuracionCompartir,
   ProveedorCompartir,
   FinCompartir,
+  EstadoRecepcion,
+  ArchivoRecibido,
   EstadoInstancia,
   IdInstancia,
   PlanActualizar,
   RespaldoDatos,
   ResultadoNuevaRama,
+  HerramientaInstalada,
+  LenguajeSistema,
   ServicioVersiones,
   TablaVersiones,
   TipoRespaldoDatos,
@@ -476,6 +1041,13 @@ export type ResultadoGuardarEditor =
   | { estado: 'cambiado' }
   | { estado: 'reforzar'; riesgos: RiesgoEditor[] }
   | { estado: 'normalizar' };
+/** Resultado de «Guardar como…» en el editor de código (P7). */
+export type ResultadoGuardarComoEditor =
+  | ({ estado: 'guardado' } & ResultadoGuardarComo)
+  /** Falta la confirmación reforzada de un nombre o contenido con forma de secreto. */
+  | { estado: 'reforzar'; riesgos: RiesgoEditor[] }
+  /** El destino ya existe y no se pidió reemplazarlo. */
+  | { estado: 'existe' };
 /** Una copia de `data/<servicio>/` por sus ids (nunca por su ruta). */
 export interface RefRespaldoDatos {
   servicio: IdServicioDatos;
@@ -542,6 +1114,12 @@ export interface ProveedorIaPublico extends ConfigProveedorIa {
   clave: EstadoClaveIa;
 }
 
+/** M1: lo que autoriza cambiar o quitar el correo de recuperación de Telegram. */
+export interface AutorizacionCorreoUi {
+  pin?: string;
+  codigo?: string;
+}
+
 /** Proveedor SMTP remoto tal como lo ve la interfaz (sin la clave). */
 export interface ProveedorSmtpPublico extends ProveedorSmtp {
   clave: EstadoClaveIa;
@@ -551,6 +1129,12 @@ export interface ProveedorSmtpPublico extends ProveedorSmtp {
 export const PUERTO_ADMINER = 8090;
 /** Puerto fijo de phpMyAdmin (igual que `PUERTO_PHPMYADMIN` del núcleo; solo se muestra). */
 export const PUERTO_PHPMYADMIN = 8091;
+
+export interface PedidoVectorBases {
+  bases: string[];
+  confirmado: boolean;
+  datosRealesConfirmadas?: string[];
+}
 
 export interface EstadoPgvector {
   buildTools: boolean;
@@ -595,11 +1179,23 @@ export interface ResultadoGrabadora {
   abierta: boolean;
 }
 
+/** Inicio de WolfCore Dev con el equipo (elemento de inicio del usuario). */
+export interface EstadoArranqueSistema {
+  /** El sistema lo permite (Windows y macOS); en Linux la opción no se muestra. */
+  soportado: boolean;
+  activo: boolean;
+  /** Sin empaquetar (desarrollo): el cambio es de memoria y no escribe nada en el sistema. */
+  simulado: boolean;
+}
+
 export interface ApiSistema {
   /** Abre el selector de carpetas; devuelve null si se cancela. */
   elegirCarpeta(): Promise<string | null>;
-  /** Abre el selector de archivos (p. ej. un respaldo); devuelve null si se cancela. */
-  elegirArchivo(): Promise<string | null>;
+  /**
+   * Abre el selector de archivos (p. ej. un respaldo); devuelve null si se cancela. Con
+   * `extensiones`, el diálogo filtra por ellas (solo lo usa el proceso principal).
+   */
+  elegirArchivo(extensiones?: string[]): Promise<string | null>;
   /** Solo http/https. */
   abrirUrl(url: string): Promise<void>;
   /**
@@ -607,7 +1203,20 @@ export interface ApiSistema {
    * desde el proceso principal); en otros sistemas no hace nada (`abierta: false`, hay guía).
    */
   abrirGrabadora(): Promise<ResultadoGrabadora>;
+  /**
+   * «Home a Pro» (F12): abre `ms-settings:activation`, el único URI posible (fijo, en el proceso
+   * principal). No recibe ni guarda claves. Fuera de Windows devuelve `abierta: false`.
+   */
+  abrirActivacionWindows?(): Promise<{ abierta: boolean }>;
+  /** Abre «Variables de entorno» de Windows (para editar el PATH a mano). Sin argumentos. */
+  abrirVariablesEntorno?(): Promise<void>;
   abrirCarpeta(ruta: string): Promise<void>;
+  /**
+   * Abre en el Explorador una carpeta compartida de OTRO equipo (`\IP\recurso`, D53) con
+   * `shell.openPath`. Solo el proceso principal real lo implementa; vuelve a validar la ruta
+   * (IP privada y nombre de recurso) y solo se llama por el clic de la persona.
+   */
+  abrirRecursoRed?(ruta: string): Promise<void>;
   copiar(texto: string): Promise<void>;
   version(): Promise<string>;
   /**
@@ -615,7 +1224,7 @@ export interface ApiSistema {
    * destino de escritura (no sirve para rutas que leen, como restaurar o quitar el BOM). null si
    * se cancela.
    */
-  guardarArchivo(nombreSugerido?: string): Promise<string | null>;
+  guardarArchivo(nombreSugerido?: string, extensiones?: string[]): Promise<string | null>;
   /** Selector de varios archivos (p. ej. para quitar el BOM); [] si se cancela. */
   elegirArchivos(): Promise<string[]>;
 }
@@ -658,6 +1267,9 @@ export interface CertificadoGuardado {
   clave: string;
 }
 
+/** P4b: el bloque `p4` de la configuración. */
+export type ConfigP4 = Config['p4'];
+
 export interface ApiEntorno {
   estadoGeneral(): Promise<EstadoGeneral>;
   /** Carpeta de datos del programa (solo lectura). */
@@ -684,11 +1296,102 @@ export interface ApiEntorno {
     /** Toma una a mano; devuelve su carpeta (`''` si no había nada que copiar). */
     instantanea(): Promise<string>;
   };
+  /**
+   * Respaldo cifrado en una carpeta que sincroniza Google Drive, OneDrive o Dropbox (F9). Sin
+   * sesión en ninguna nube: WolfCore Dev solo escribe un archivo cifrado en la carpeta. La frase
+   * viaja en la llamada y nunca se guarda; los archivos se piden por nombre, no por ruta.
+   */
+  proyectoPortable: {
+    /** Qué entraría en el `.wolfcore` con esas casillas y cuánto pesaría (no escribe nada). */
+    vistaExportar(p: PedidoVistaExportar): Promise<VistaExportarProyecto>;
+    /** Diálogo de guardar (nombre sugerido por el dominio): la ruta queda registrada para exportar. */
+    elegirDestino(sitioId: string): Promise<string | null>;
+    /** `destino` sale de `elegirDestino`. La contraseña viaja en la llamada y nunca se guarda. */
+    exportar(o: OpcionesExportarProyecto): Promise<ResultadoExportarProyecto>;
+    /** Diálogo de abrir un `.wolfcore`. */
+    elegirArchivo(): Promise<string | null>;
+    /** Un `.wolfcore` soltado en Proyectos: la ruta la saca el preload del propio `File`. */
+    soltado(archivo: unknown): Promise<string | null>;
+    /** Lee y valida el archivo (de `elegirArchivo` o `soltado`); propone dominio y carpeta. */
+    vistaImportar(archivo: string): Promise<VistaImportarProyecto>;
+    /** Lo que el proyecto necesita en este equipo y qué falta. */
+    requisitos(archivo: string): Promise<RequisitoProyecto[]>;
+    /** `carpeta` sale de `sistema.elegirCarpeta`. Exige `confirmado: true`. */
+    importar(archivo: string, o: OpcionesImportarProyecto): Promise<ResultadoImportarProyecto>;
+  };
+  respaldoNube: {
+    config(): Promise<{ carpeta: string | null; conservar: number }>;
+    /** Carpetas típicas que existen en el equipo: solo sugerencias. */
+    sugerencias(): Promise<SugerenciaNube[]>;
+    /** Diálogo de carpeta: la ruta queda registrada solo para el respaldo. */
+    elegirCarpeta(): Promise<string | null>;
+    /** `carpeta` sale de `elegirCarpeta` o de las sugerencias (nunca de otro diálogo). */
+    guardar(o: {
+      carpeta?: string | null;
+      conservar?: number;
+    }): Promise<{ carpeta: string | null; conservar: number }>;
+    lista(): Promise<ItemRespaldoNube[]>;
+    respaldar(o: { frase: string; bases: boolean; ca: boolean }): Promise<ResultadoRespaldoNube>;
+    verificar(nombre: string, frase: string): Promise<{ bytes: number }>;
+    /** Descifra a un `.wolfperfil` temporal que abre el asistente de importar perfiles. */
+    preparar(nombre: string, frase: string): Promise<{ archivo: string }>;
+    descartar(archivo: string): Promise<void>;
+  };
+  /**
+   * Copias de seguridad (G3d): carpeta sincronizada o S3. Las claves de S3 y la contraseña solo
+   * viajan hacia el proceso principal (que las guarda cifradas); nunca vuelven: solo «guardada».
+   * Las copias se piden por NOMBRE y las carpetas salen de diálogos.
+   */
+  copias: {
+    estado(): Promise<EstadoCopias>;
+    /** OneDrive, Google Drive y Dropbox detectados (solo sugerencias). */
+    sugerencias(): Promise<SugerenciaNube[]>;
+    /** Diálogo de carpeta para «Otra carpeta». */
+    elegirCarpeta(): Promise<string | null>;
+    guardar(cambios: Partial<ConfigCopias>): Promise<EstadoCopias>;
+    guardarClavesS3(o: { clave?: string; secreta?: string }): Promise<void>;
+    borrarClavesS3(): Promise<void>;
+    recordarContrasena(valor: string): Promise<void>;
+    olvidarContrasena(): Promise<void>;
+    /** «Probar conexión» del destino dado (aún sin guardar) o del guardado. */
+    probar(destino?: DestinoCopias): Promise<void>;
+    hacer(o?: { contrasena?: string }): Promise<ResultadoCopia>;
+    /** «Copia en la nube ahora» del menú de un proyecto. */
+    hacerProyecto(sitioId: string, o?: { contrasena?: string }): Promise<ResultadoCopia>;
+    /** «Guardar también en la nube» del diálogo Respaldar. */
+    hacerBase(
+      motor: ObjetivoSqlIpc,
+      base: string,
+      o?: { contrasena?: string },
+    ): Promise<ResultadoCopia>;
+    lista(): Promise<ItemCopia[]>;
+    /** Baja, descifra y verifica la copia; devuelve lo que se puede restaurar (no extrae nada). */
+    preparar(
+      nombre: string,
+      contrasena?: string,
+      opciones?: { aceptarSinCifrar: boolean },
+    ): Promise<VistaPreviaRestaurar>;
+    /** Diálogo de la carpeta donde se restauran los proyectos (cada uno en una subcarpeta nueva). */
+    elegirCarpetaRestaurar(): Promise<string | null>;
+    restaurar(o: {
+      id: string;
+      carpeta: string | null;
+      proyectos: string[];
+      bases: { instancia: string; base: string }[];
+      config: boolean;
+      confirmado: boolean;
+    }): Promise<ResultadoRestaurarCopia>;
+    descartar(): Promise<void>;
+  };
   sitios: {
     listar(): Promise<Sitio[]>;
     guardar(datos: DatosSitio, id?: string): Promise<{ sitio: Sitio; aplicar: ResultadoAplicar }>;
     borrar(id: string): Promise<ResultadoAplicar>;
     aplicar(): Promise<ResultadoAplicar>;
+    /** Extensión de dominio que se propone a los sitios nuevos (`test` por defecto). */
+    sufijo(): Promise<string>;
+    /** Cambia la extensión por defecto (nunca una pública como `.com` o `.dev`). */
+    cambiarSufijo(sufijo: string): Promise<void>;
     /** PHP del sitio: ajustes propios, Xdebug, su pool y la configuración de PhpStorm. */
     phpSitio(id: string): Promise<EstadoPhpSitio>;
     /** Ajustes de php.ini propios (pool propio; prueba con php -v y vuelta atrás). */
@@ -698,6 +1401,31 @@ export interface ApiEntorno {
      * el puerto elegido ya lo usa un PHP u otro servicio.
      */
     xdebug(id: string, x: XdebugSitio | null): Promise<ResultadoPhpSitio>;
+    /** Qué cambiaría con esos subdominios: líneas de hosts, server_name y SAN (no escribe). */
+    subdominiosPrevia(id: string, datos: SubdominiosSitio): Promise<PreviaSubdominios>;
+    /**
+     * Guarda los subdominios y aplica (Nginx, certificado y hosts). Si cambia el archivo hosts,
+     * el núcleo exige `confirmado === true` (el diálogo con las líneas exactas).
+     */
+    subdominios(
+      id: string,
+      datos: SubdominiosSitio,
+      confirmado: boolean,
+      /** La `huella` de la vista previa que se mostró (el núcleo la exige igual). */
+      huella: string,
+    ): Promise<{ sitio: Sitio; aplicar: ResultadoAplicar }>;
+    /** El usuario abrió el proyecto: con «Encender al abrir», enciende lo parado que necesita. */
+    alAbrir(id: string): Promise<ResultadoAlAbrir>;
+    /** Guarda el arranque bajo demanda del proyecto. */
+    bajoDemanda(id: string, datos: BajoDemandaSitio): Promise<Sitio>;
+    /** Servidor web del sitio (G5b): el elegido, estado de Apache y vista previa del VirtualHost. */
+    servidorWeb(id: string): Promise<EstadoServidorWebSitio>;
+    /** Cambia a Nginx o Apache y aplica; el núcleo exige `confirmado === true`. */
+    cambiarServidorWeb(
+      id: string,
+      servidor: 'nginx' | 'apache',
+      confirmado: boolean,
+    ): Promise<{ sitio: Sitio; aplicar: ResultadoAplicar }>;
     /** Lo que se escribiría en .vscode/launch.json (para confirmarlo). */
     launchJsonVista(id: string): Promise<{ existe: boolean; contenido: string; diff: string }>;
     /** Escribe .vscode/launch.json (fusiona; copia previa fuera del proyecto). */
@@ -715,6 +1443,103 @@ export interface ApiEntorno {
     borrar(id: string): Promise<void>;
     iniciar(id: string): Promise<ResultadoWorkspace[]>;
     detener(id: string): Promise<ResultadoWorkspace[]>;
+  };
+  /** Ayuda (P4): exportar el manual a PDF o Word. */
+  ayuda: {
+    /**
+     * Exporta el capítulo o el manual completo con «Guardar como» (null si se cancela). Todo se
+     * genera en el proceso principal, sin red: el PDF con el Chromium aislado del conversor y el
+     * Word con la biblioteca `docx`.
+     */
+    exportar(
+      alcance: { tipo: 'completo' } | { tipo: 'capitulo'; id: string },
+      formato: 'pdf' | 'docx',
+    ): Promise<{ ruta: string } | null>;
+  };
+  /** Guías de Herramientas (HTTP, túneles, Git): exportar a PDF o Word. */
+  guias: {
+    /**
+     * Exporta una guía con «Guardar como» (null si se cancela). La ventana manda el contenido ya
+     * compuesto como Markdown; el destino lo elige el proceso principal, nunca la ventana.
+     */
+    exportar(
+      guia: 'http' | 'tuneles' | 'git',
+      markdown: string,
+      formato: 'pdf' | 'docx',
+    ): Promise<{ ruta: string } | null>;
+  };
+  /**
+   * Arranque con el equipo (P4): qué se enciende al abrir la app, reunido en un solo lugar, y el
+   * inicio con el sistema. Todo en la sesión del usuario: nada de servicios de Windows ni de UAC.
+   */
+  arranque: {
+    resumen(): Promise<ResumenArranque>;
+    /** Marca (o no) un servicio o una rama de PHP para encenderse al abrir; no lo enciende ahora. */
+    autoIniciarServicio(id: string, valor: boolean): Promise<void>;
+    autoIniciarProceso(sitioId: string, procesoId: string, valor: boolean): Promise<void>;
+    /** Grupo de arranque (workspace) que se enciende al abrir la app; null = ninguno. */
+    fijarGrupo(id: string | null): Promise<void>;
+    /** Estado del inicio con el equipo (lo guarda el sistema). */
+    sistema(): Promise<EstadoArranqueSistema>;
+    fijarSistema(activo: boolean): Promise<EstadoArranqueSistema>;
+    /** «Abrir minimizada en la bandeja»; si el inicio con el equipo está activo, lo reescribe. */
+    fijarAbrirEnBandeja(valor: boolean): Promise<EstadoArranqueSistema>;
+  };
+  /**
+   * Pruebas por sitio (G5b): el ejecutor se detecta (Pest, artisan test, PHPUnit, npm/pnpm/yarn
+   * test, pytest) y nada corre sin `ejecutar` con el comando que se mostró y `confirmado`. Las
+   * líneas llegan por `pruebas:evento`; cancelar mata solo el árbol de la corrida.
+   */
+  pruebas: {
+    estado(sitioId: string): Promise<EstadoPruebas>;
+    ejecutar(
+      sitioId: string,
+      ejecutor: EjecutorPruebas,
+      comando: string[],
+      /** La `huella` del ejecutor que se mostró (comando y scripts de package.json). */
+      huella: string,
+      confirmado: boolean,
+    ): Promise<ResultadoPruebas>;
+    cancelar(sitioId: string): Promise<boolean>;
+  };
+  /**
+   * Windows Sandbox (G5c y P1): por proyecto, la carpeta del proyecto en SOLO LECTURA, sin otras
+   * carpetas, con la red apagada salvo que se pida. Desde Herramientas, vacío o con una carpeta
+   * elegida en el diálogo. Activar la característica pide un UAC y solo tras confirmarlo.
+   */
+  sandbox: {
+    disponibilidad(): Promise<DisponibilidadSandbox>;
+    /** Estado para el asistente (sin administrador), con el reinicio programado si lo hay. */
+    estadoGuiado(): Promise<EstadoSandboxGuiado>;
+    /** Activa la característica (DISM, un UAC, sin reiniciar). */
+    activar(confirmado: true): Promise<ResultadoActivacionSandbox>;
+    /** Programa el reinicio en 60 s (cancelable). */
+    reiniciar(confirmado: true): Promise<{ programado: true }>;
+    cancelarReinicio(): Promise<{ cancelado: true }>;
+    /** Vista previa de Herramientas: `carpeta` sale de `sistema.elegirCarpeta`, o null (vacío). */
+    vistaPreviaCarpeta(
+      carpeta: string | null,
+      red: boolean,
+      escritura: boolean,
+    ): Promise<VistaSandbox>;
+    abrirCarpeta(
+      carpeta: string | null,
+      red: boolean,
+      escritura: boolean,
+      huella: string,
+      confirmado: boolean,
+      confirmadoExternas: boolean,
+    ): Promise<void>;
+    /** El .wsb exacto, los enlaces que llevan fuera del proyecto y la huella de todo ello. */
+    vistaPrevia(sitioId: string, red: boolean): Promise<VistaSandbox>;
+    /** Con la huella mostrada; `confirmadoExternas` si la vista traía enlaces hacia fuera. */
+    abrir(
+      sitioId: string,
+      red: boolean,
+      huella: string,
+      confirmado: boolean,
+      confirmadoExternas: boolean,
+    ): Promise<void>;
   };
   /**
    * Tareas programadas por sitio (D29): un comando del proyecto (lista cerrada de programas, sin
@@ -745,6 +1570,8 @@ export interface ApiEntorno {
     iniciar(id: string): Promise<void>;
     detener(id: string): Promise<void>;
     iniciarTodo(): Promise<void>;
+    /** Lo que «Iniciar todo» encendería ahora (el criterio es el del núcleo). */
+    porArrancar(): Promise<PendienteArranque[]>;
     /** Cierra primero los túneles (devolviendo los .env) y luego detiene los servicios. */
     detenerTodo(): Promise<void>;
     /** Host y puerto de Meilisearch (o de una de sus instancias), para «Datos de conexión»: sin la master key. */
@@ -760,7 +1587,17 @@ export interface ApiEntorno {
     /** `confirmacion` debe ser el id del servicio. */
     borrarDatos(id: IdServicioDatos, confirmacion: string): Promise<void>;
     /** Encender (o no) el servicio al iniciar WolfCore Dev; no lo enciende ahora. */
-    autoIniciar(id: IdServicioDatos, valor: boolean): Promise<void>;
+    autoIniciar(id: string, valor: boolean): Promise<void>;
+    /**
+     * Comprueba un puerto de Nginx (HTTP o HTTPS) o de Apache sin guardar nada: rango, permisos
+     * del sistema, otro servicio de WolfCore Dev y proceso real que lo ocupa (PID y nombre).
+     */
+    comprobarPuertoWeb(campo: CampoPuertoWeb, puerto: number): Promise<ComprobacionPuertoWeb>;
+    /** Cambia los puertos de Nginx (HTTP y/o HTTPS) o el de Apache (`http`); siempre en 127.0.0.1. */
+    cambiarPuertosWeb(
+      servicio: 'nginx' | 'apache',
+      cambios: { http?: number; https?: number },
+    ): Promise<ResultadoPuertosWeb>;
     /** Lo que hará la actualización (tamaño de los datos, espacio libre, volcados). */
     planActualizar(id: IdInstancia): Promise<PlanActualizar>;
     /** Parche de la misma rama con respaldo previo; solo desde `DialogoActualizar`. */
@@ -787,6 +1624,13 @@ export interface ApiEntorno {
     versiones(servicio: ServicioVersiones, filtro?: FiltroVersiones): Promise<TablaVersiones>;
     /** Silencia (o no) los avisos de versiones nuevas de un servicio; devuelve los silenciados. */
     silenciar(servicio: ServicioVersiones, silenciar: boolean): Promise<string[]>;
+    /** Lenguajes y herramientas que no se encienden, con lo instalado y la versión activa (sin red). */
+    herramientas(): Promise<HerramientaInstalada[]>;
+    /**
+     * Lenguajes instalados en el equipo fuera de WolfCore Dev, con ruta y versión (null si no
+     * respondió). Solo lectura y con caché; `refrescar` repite la búsqueda.
+     */
+    lenguajesSistema(refrescar?: boolean): Promise<LenguajeSistema[]>;
   };
   instancias: {
     lista(servicio?: IdServicioDatos): Promise<EstadoInstancia[]>;
@@ -846,8 +1690,28 @@ export interface ApiEntorno {
     lentasLeer(motor: ObjetivoSqlIpc): Promise<ConsultasLentasLeidas>;
     /** El SQL tal cual de una entrada; el núcleo lo rechaza si alguna base del servidor tiene datos reales. */
     lentasLiteral(motor: ObjetivoSqlIpc, id: string): Promise<string>;
+    /** Registro de todas las consultas (G3b): estado, con su apagado automático y tamaño. */
+    registroEstado(motor: ObjetivoSqlIpc): Promise<EstadoRegistroSql>;
+    /** Enciende o apaga (cambio global): `confirmado` solo vale `true` tras la confirmación. */
+    registroCambiar(
+      motor: ObjetivoSqlIpc,
+      pedido: { activo: boolean; minutos?: number; confirmado: true },
+    ): Promise<EstadoRegistroSql>;
+    /** Lo nuevo desde `cursor` (o la cola del archivo con null). */
+    registroLeer(motor: ObjetivoSqlIpc, cursor: number | null): Promise<LecturaRegistroSql>;
+    /** Borra el archivo del registro (en PostgreSQL vacía el del servicio). */
+    registroBorrar(motor: ObjetivoSqlIpc, confirmado: true): Promise<EstadoRegistroSql>;
     /** Esquema (solo metadatos) de una base: tablas, columnas, claves, índices y relaciones. */
     esquema(motor: ObjetivoSqlIpc, base: string): Promise<EsquemaBase>;
+    /**
+     * Guarda el diagrama (SVG o PNG en base64). El proceso principal abre el diálogo de guardar y
+     * escribe; la ventana nunca elige la ruta. `guardado` es falso si se canceló el diálogo.
+     */
+    exportarDiagrama(
+      formato: 'svg' | 'png',
+      datos: string,
+      base: string,
+    ): Promise<{ guardado: boolean }>;
     /** Carpeta real de respaldos y copias de seguridad automáticas (Documentos\WolfCore Dev\Respaldos). */
     carpetaRespaldos(): Promise<string>;
     tieneTablas(motor: ObjetivoSqlIpc, base: string): Promise<boolean>;
@@ -939,7 +1803,22 @@ export interface ApiEntorno {
     estado(): Promise<EstadoPgvector>;
     instalarBuildTools(): Promise<ResultadoBuildTools>;
     compilarEInstalar(): Promise<{ version: string }>;
-    activar(base: string): Promise<void>;
+    /** «Activar vector» de una base: mismo camino que varias bases (aviso de datos reales incluido). */
+    activar(base: string): Promise<ResultadoBaseVector>;
+    /** Solo template1: ¿lleva pgvector? null si no se pudo leer. */
+    plantillaEstado(motor: MotorBd | IdInstancia): Promise<boolean | null>;
+    /** Por base de una instancia: si ya la tiene, si es de datos reales y si template1 la lleva. */
+    estadoBases(motor: MotorBd | IdInstancia): Promise<EstadoVectorBases>;
+    /** «Activar en varias bases»: el núcleo exige confirmado === true. Informe por base. */
+    activarEnBases(
+      motor: MotorBd | IdInstancia,
+      pedido: PedidoVectorBases,
+    ): Promise<ResultadoBaseVector[]>;
+    /** «Activar también en las bases nuevas» (o quitarlo) en template1. */
+    plantilla(
+      motor: MotorBd | IdInstancia,
+      pedido: { activar: boolean; confirmado: boolean },
+    ): Promise<ResultadoBaseVector>;
   };
   https: {
     /** Autoridad local, puerto HTTPS y el programa ajeno que lo ocupa (si lo hay). */
@@ -947,6 +1826,10 @@ export interface ApiEntorno {
     instalarCA(): Promise<ResultadoCA>;
     quitarCA(): Promise<ResultadoCA>;
     cambiarPuerto(puerto: number): Promise<ResultadoAplicar>;
+    /** Sitios con HTTPS cuyo dominio (otra extensión) la autoridad aún no cubre. */
+    dominiosFueraDeCa(): Promise<{ sitios: { id: string; dominio: string }[]; extra: string[] }>;
+    /** Crea una autoridad nueva que cubre esos dominios (Windows pide confirmar). */
+    ampliarCa(): Promise<ResultadoCA>;
   };
   composer: {
     version(): Promise<string | null>;
@@ -965,6 +1848,34 @@ export interface ApiEntorno {
   path: {
     estado(): Promise<boolean>;
     cambiar(activar: boolean): Promise<{ aviso: string }>;
+    /**
+     * Editor del PATH (G2h). El del usuario no pide permisos; el del sistema se puede leer y solo
+     * se guarda con `confirmadoSistema: true` y un permiso de administrador (UAC).
+     */
+    leer(ambito: AmbitoPath): Promise<EstadoPath>;
+    vistaPrevia(ambito: AmbitoPath, entradas: string[]): Promise<VistaPreviaPath>;
+    /** `base` es el valor que se mostró: si otro programa lo cambió, no se guarda. */
+    guardar(
+      ambito: AmbitoPath,
+      entradas: string[],
+      opciones: { confirmado: boolean; confirmadoSistema?: boolean; base: string },
+    ): Promise<ResultadoGuardarPath>;
+    /** El respaldo que «Deshacer» devolvería (null si no hay). */
+    ultimoRespaldo(ambito: AmbitoPath): Promise<RespaldoPath | null>;
+    /**
+     * `id` y `sha256` son los del respaldo que se mostró: si el archivo ya no tiene esa huella, no
+     * se aplica. En el sistema solo vale para respaldos de esta ejecución (`directo`).
+     */
+    deshacer(
+      ambito: AmbitoPath,
+      opciones: {
+        confirmado: boolean;
+        confirmadoSistema?: boolean;
+        base: string;
+        id: string;
+        sha256: string;
+      },
+    ): Promise<ResultadoGuardarPath>;
   };
   /** El cliente `wolf` de la terminal (D32): su entrada en el PATH y el servidor de órdenes. */
   cli: {
@@ -978,6 +1889,11 @@ export interface ApiEntorno {
     url(motor: MotorBd, usuario: string): Promise<string | null>;
     /** Base del proyecto (según su .env) y su URL de Adminer, sin clave; url null si no hay. */
     proyecto(sitioId: string): Promise<{ base: BaseProyecto | null; url: string | null }>;
+    /**
+     * Base de cada proyecto (de su .env o wp-config.php, sin la clave), el servidor que la sirve
+     * y si existe: para «¿cuál es de cuál?» en Proyectos y Bases de datos.
+     */
+    relacion(): Promise<RelacionBaseProyecto[]>;
   };
   phpmyadmin: {
     instalar(): Promise<void>;
@@ -1024,6 +1940,187 @@ export interface ApiEntorno {
     abrirCaMovil(ip?: string): Promise<CaMovilAbierta>;
     cerrarCaMovil(): Promise<void>;
   };
+  /** Lobo (F10): asistente flotante de solo lectura sobre WolfCore Dev. */
+  lobo: {
+    /** Qué hay disponible: el modelo local y los proveedores (sin claves). */
+    estado(): Promise<EstadoLobo>;
+    /**
+     * Una pregunta. `id` lo elige la ventana (sirve para cancelarla). Sin `proveedorId` se usa el
+     * Ollama local; con uno que sale del equipo hace falta `confirmadoNube: true`. Nunca lleva claves.
+     */
+    preguntar(peticion: {
+      id: string;
+      pregunta: string;
+      proveedorId: string | null;
+      confirmadoNube?: boolean;
+      idioma: string;
+      /** Solo con `proveedorId: null`: el modelo local elegido (se comprueba contra lo instalado). */
+      modeloLocal?: { motor: 'ollama' | 'lmstudio'; modelo: string };
+      /** G4: capturas o fotos (solo con un modelo con visión; nunca se guardan). */
+      imagenes?: { tipo: 'image/png' | 'image/jpeg' | 'image/webp'; base64: string }[];
+      /** P3b: ids de documentos ya extraídos con `chat.extraerDocumento`. */
+      documentos?: string[];
+      /** Con un proveedor de la nube y documentos: la persona confirmó que su contenido sale. */
+      confirmadoDocumentos?: boolean;
+      /** Turnos anteriores de esta conversación (solo en memoria; el núcleo los acota). */
+      historial?: { rol: 'usuario' | 'asistente'; texto: string }[];
+    }): Promise<ResultadoLobo>;
+    cancelar(id: string): Promise<void>;
+    /** Carga en memoria el modelo local de Ollama (sin texto) para que la primera respuesta no espere. */
+    calentar(modeloLocal?: { motor: 'ollama' | 'lmstudio'; modelo: string }): Promise<void>;
+  };
+  /**
+   * Chat libre (G3c): conversar de cualquier tema con un modelo configurado, SIN acceso al programa ni a
+   * los proyectos. Lo guardado vive en la carpeta de datos (sin claves ni imágenes). La respuesta llega
+   * por trozos en el evento `chat:flujo`; `enviar` termina cuando acaba (o se detiene).
+   */
+  chat: {
+    /** Modelos locales, proveedores y combos disponibles, con su visión y su aviso de la nube. */
+    estado(): Promise<EstadoChat>;
+    /** Lo que parece un secreto en el texto y en los documentos adjuntos (nunca el secreto entero). */
+    revisar(texto: string, documentos?: string[]): Promise<HallazgoSecreto[]>;
+    /**
+     * P3b: extrae el texto de un documento (PDF, DOCX, XLSX, texto o código) en un proceso aislado,
+     * con plazo y memoria vigilada. El texto se queda en el proceso principal; vuelve su id y su resumen.
+     */
+    extraerDocumento(nombre: string, datos: Uint8Array): Promise<DocumentoChat>;
+    /** Olvida un documento extraído que se quitó antes de enviarlo. */
+    olvidarDocumento(id: string): Promise<void>;
+    conversaciones(): Promise<ResumenConversacion[]>;
+    obtener(id: string): Promise<Conversacion>;
+    renombrar(id: string, titulo: string): Promise<Conversacion>;
+    /** Exige `confirmado: true` (el diálogo de confirmación). */
+    borrar(id: string, confirmado: boolean): Promise<void>;
+    /** Borra todas las conversaciones; exige `confirmado: true`. */
+    borrarTodo(confirmado: boolean): Promise<void>;
+    /** P4b: busca en los títulos y en el texto guardado (sin acentos ni mayúsculas). */
+    buscar(consulta: string): Promise<ConversacionHallada[]>;
+    /**
+     * Un mensaje. `id` lo elige la ventana (sirve para cancelar y reconocer los trozos). Sin la decisión
+     * `secretos`, un texto con forma de clave no sale. Un proveedor que saca el texto del equipo exige
+     * haber aceptado antes el aviso (`aceptarNube`). Nunca lleva claves.
+     */
+    enviar(peticion: PeticionChat): Promise<ResultadoChat>;
+    cancelar(id: string): Promise<void>;
+    /** Acepta el aviso de estos proveedores de la nube; exige `confirmado: true`. */
+    aceptarNube(proveedorIds: string[], confirmado: boolean): Promise<void>;
+    revocarNube(proveedorId: string): Promise<void>;
+    /** Abre «Guardar como» y escribe la conversación en un `.md`; `guardado: false` si se canceló. */
+    exportar(
+      id: string,
+      etiquetas: Omit<EtiquetasExportacion, 'fecha'>,
+    ): Promise<{ guardado: boolean }>;
+    /**
+     * Q11: abre «Guardar como» con un nombre sugerido por el lenguaje del bloque (`codigo.ts`) y
+     * escribe el código; `guardado: false` si se canceló. La ventana no elige la ruta.
+     */
+    guardarCodigo(codigo: string, lenguaje: string): Promise<{ guardado: boolean }>;
+  };
+  /**
+   * Dictado por voz (G4): whisper.cpp local (catálogo con huella) o un proveedor con
+   * `/audio/transcriptions`. El audio nunca se guarda; la clave nunca pasa por la ventana.
+   */
+  dictado: {
+    /** La vía elegida, lo instalado, los proveedores que transcriben y si se puede dictar ahora. */
+    estado(): Promise<EstadoDictado>;
+    /**
+     * Guarda la vía. Con un proveedor fuera de este equipo exige `confirmadoNube: true` (el audio
+     * sale del equipo).
+     */
+    guardar(
+      config: Pick<ConfigDictado, 'via' | 'modeloLocal' | 'proveedorId' | 'modelo' | 'idioma'>,
+      confirmadoNube?: boolean,
+    ): Promise<ConfigDictado>;
+    /** Transcribe un dictado: WAV de 16 kHz mono de 2 min como mucho. Uno a la vez. */
+    transcribir(peticion: {
+      audio: Uint8Array;
+      origen: 'zenpas' | 'chat';
+      /** Idioma de la interfaz (dos letras). */
+      idioma: string;
+    }): Promise<{ texto: string; via: 'local' | 'proveedor' }>;
+    cancelar(): Promise<void>;
+  };
+  /**
+   * Lectura en voz alta con un proveedor (opcional): `/audio/speech` de OpenAI o un compatible. Por
+   * omisión no hay ninguno (se lee en el equipo). La clave nunca pasa por la ventana.
+   */
+  lecturaNube: {
+    /** Los proveedores que dan voces, los que no, y si la voz elegida se puede usar ahora. */
+    estado(): Promise<EstadoLecturaNube>;
+    /**
+     * Guarda la voz en la nube (`proveedorId: null` la quita). Con un proveedor fuera de este
+     * equipo exige `confirmadoNube: true` (el texto que se lee sale del equipo).
+     */
+    guardar(
+      config: Pick<ConfigLecturaNube, 'proveedorId' | 'modelo' | 'voz'>,
+      confirmadoNube?: boolean,
+    ): Promise<ConfigLecturaNube>;
+    /**
+     * Un trozo de texto (4096 caracteres como mucho) a WAV. Una nueva de esta ventana cancela su
+     * anterior. Las rutas y lo que parezca una clave no salen: se dice `marcadores` en su lugar.
+     */
+    sintetizar(peticion: {
+      texto: string;
+      origen: 'zenpas' | 'chat' | 'prueba';
+      marcadores?: { ruta: string; clave: string };
+    }): Promise<{ wav: Uint8Array }>;
+    /** Cancela solo la lectura de esta ventana. */
+    cancelar(): Promise<void>;
+  };
+  /**
+   * Proveedores de voz en la nube (P4a), opcionales: Azure AI Speech y ElevenLabs por su API
+   * oficial. Por omisión no hay ninguno. La clave se guarda cifrada y nunca vuelve a la ventana.
+   */
+  vocesNube: {
+    /** Qué proveedores hay, si tienen clave y aviso aceptado, y las voces que se enseñan antes. */
+    estado(): Promise<EstadoVocesNube>;
+    /**
+     * Guarda el proveedor (Azure: su región) y acepta el aviso: exige `confirmadoNube: true` (el
+     * texto que se lee sale del equipo). `config: null` lo quita junto con su clave.
+     */
+    guardar(
+      proveedor: ProveedorVozNube,
+      config: { region?: string } | null,
+      confirmadoNube?: boolean,
+    ): Promise<void>;
+    /** Guarda la clave cifrada (no se devuelve nunca). */
+    guardarClave(proveedor: ProveedorVozNube, clave: string): Promise<void>;
+    borrarClave(proveedor: ProveedorVozNube): Promise<void>;
+    /** Las voces del proveedor (se recuerdan diez minutos; `forzar` las vuelve a pedir). */
+    voces(proveedor: ProveedorVozNube, forzar?: boolean): Promise<VozNube[]>;
+    /**
+     * Un trozo de texto (4096 caracteres como mucho) a WAV. Las rutas y lo que parezca una clave no
+     * salen: se dice `marcadores` en su lugar. Una nueva de esta ventana cancela su anterior.
+     * Con `muestra` (un idioma, solo con origen `prueba`) lee la frase de prueba de ese idioma.
+     */
+    sintetizar(peticion: {
+      proveedor: ProveedorVozNube;
+      voz: string;
+      texto?: string;
+      muestra?: string;
+      origen: 'zenpas' | 'chat' | 'prueba';
+      velocidad?: number;
+      marcadores?: { ruta: string; clave: string };
+    }): Promise<{ wav: Uint8Array }>;
+    /** Cancela solo la lectura de esta ventana. */
+    cancelar(): Promise<void>;
+  };
+  /** Voces de Windows sin descarga (P4a): SAPI y OneCore. Nada sale del equipo. */
+  vocesWindows: {
+    /** Las voces instaladas en Windows (vacío en otros sistemas). */
+    listar(): Promise<VozWindows[]>;
+    /**
+     * Texto (5000 caracteres como mucho) a WAV con una voz instalada; con `muestra` (un idioma),
+     * la frase de prueba de ese idioma.
+     */
+    sintetizar(peticion: {
+      voz: string;
+      texto?: string;
+      muestra?: string;
+      velocidad?: number;
+    }): Promise<ResultadoVozWindows>;
+    cancelar(): Promise<void>;
+  };
   ia: {
     modelos(): Promise<ModeloOllama[]>;
     /** El avance llega por el evento `ia:progreso`. */
@@ -1034,8 +2131,65 @@ export interface ApiEntorno {
     espacioUsado(): Promise<number>;
     /** Tamaño del modelo (registro de Ollama) y espacio libre, antes de descargar; null = no se pudo saber. */
     infoDescarga(nombre: string): Promise<InfoDescargaOllama>;
+    /**
+     * «¿Qué modelo cabe en su equipo?»: clasifica cada modelo (recomendado, puede ir lento, no cabe)
+     * y sugiere un tamaño. Solo avisa; no bloquea nada. Hasta 16 nombres.
+     */
+    compatibilidad(nombres: string[]): Promise<{
+      sugerencia: SugerenciaEquipo;
+      modelos: CompatibilidadEtiquetada[];
+    }>;
     bloqueEnv(): Promise<string>;
-    sugeridos(): Promise<string[]>;
+    /** Modelos sugeridos con capacidades, tamaño aproximado y memoria recomendada. */
+    sugeridos(): Promise<SugerenciaModeloPublica[]>;
+    /**
+     * «Preparar la IA local» (P6): el equipo y qué modelos recomendados caben en él, por niveles.
+     * Solo lee; no descarga nada.
+     */
+    recomendacion(): Promise<RecomendacionIa>;
+    /** Explorador de Ollama: catálogo completo con el veredicto de cada modelo para este equipo. */
+    explorarOllama(): Promise<ExploradorOllamaDatos>;
+    /** Vuelve a leer ollama.com/library; si falla lanza y sigue el catálogo anterior. */
+    actualizarCatalogo(): Promise<ExploradorOllamaDatos>;
+    /** Explorador de LM Studio: GGUF de Hugging Face (autores por omisión: lmstudio-community). */
+    explorarLmStudio(consulta?: string, autores?: string[]): Promise<ExploradorLmStudioDatos>;
+    /** Descarga un GGUF con `lms get`; el avance llega por `ia:progreso` con `repo@CUANTIZACION`. */
+    lmStudioDescargar(repo: string, cuantizacion: string, bytes: number): Promise<void>;
+    lmStudioCancelar(repo: string, cuantizacion: string): Promise<boolean>;
+    /** LM Studio: si está instalado (app y CLI `lms`), si su servidor responde y sus modelos. */
+    lmStudioEstado(): Promise<EstadoLmStudioLocal>;
+    /** Arranca el servidor de LM Studio SOLO en 127.0.0.1:1234 (`lms server start --bind`). */
+    lmStudioIniciarServidor(confirmado: true): Promise<EstadoLmStudioLocal>;
+    /** Abre la aplicación de LM Studio (para que cree `lms` la primera vez). */
+    lmStudioAbrir(): Promise<void>;
+    /** Puerto y «Encender al iniciar» de LM Studio y OmniRoute (siempre en 127.0.0.1). */
+    localesIa(): Promise<
+      Record<'lmstudio' | 'omniroute', { puerto: number; autoIniciar: boolean }>
+    >;
+    /** Cambia el puerto (1024–65535, libre y sin asignar); el proveedor sigue al puerto. */
+    cambiarPuertoLocalIa(id: 'lmstudio' | 'omniroute', puerto: number): Promise<void>;
+    /** «Encender al iniciar WolfCore Dev». */
+    autoIniciarLocalIa(id: 'lmstudio' | 'omniroute', valor: boolean): Promise<void>;
+    /** Añade LM Studio como proveedor local (o devuelve el que ya hay) para usarlo en combos. */
+    lmStudioProveedor(): Promise<{ id: string; creado: boolean }>;
+    /**
+     * Solo lectura: si OmniRoute (pasarela local compatible con OpenAI) está en el npm global y si algo
+     * escucha en 127.0.0.1:20128. Nunca lo arranca ni lo instala.
+     */
+    detectarOmniRoute(): Promise<EstadoOmniRoute>;
+    /** Instala OmniRoute (npm global con el Node propio, en la carpeta de WolfCore Dev). */
+    instalarOmniRoute(confirmado: true): Promise<EstadoOmniRoute>;
+    /** Arranca OmniRoute como proceso propio de WolfCore Dev (127.0.0.1). */
+    iniciarOmniRoute(confirmado: true): Promise<EstadoOmniRoute>;
+    /** Detiene solo el OmniRoute que arrancó WolfCore Dev. */
+    detenerOmniRoute(confirmado: true): Promise<EstadoOmniRoute>;
+    /** Abre una terminal visible con el comando de OmniRoute (ligado a 127.0.0.1). */
+    terminalOmniRoute(confirmado: true): Promise<void>;
+    /**
+     * Pone como clave del proveedor OmniRoute `id` la que WolfCore Dev generó para el OmniRoute que
+     * arrancó (cifrada; nunca pasa por la interfaz). Devuelve solo su estado.
+     */
+    usarClaveOmniRoute(id: string): Promise<EstadoClaveIa>;
     /* ── IA en la nube (la clave nunca vuelve a la interfaz) ── */
     proveedores(): Promise<ProveedorIaPublico[]>;
     /**
@@ -1046,6 +2200,29 @@ export interface ApiEntorno {
       proveedor: ConfigProveedorIa,
       confirmarCambioUrl?: true,
     ): Promise<ProveedorIaPublico[]>;
+    /** Texto JSON con las plantillas de los proveedores configurados: sin ids ni claves (G2i). */
+    plantillasExportar(): Promise<string>;
+    /**
+     * Valida un archivo de plantillas sin guardar nada; rechaza todo lo dudoso. Dice qué nombres
+     * ya existen y sugiere uno libre para renombrarlos (D2b).
+     */
+    plantillasVistaPrevia(texto: string): Promise<RevisionPlantillas>;
+    /**
+     * Crea un proveedor por plantilla, sin clave; exige `confirmacion === true`. `nombres` (uno por
+     * plantilla) renombra las que chocan con un proveedor ya configurado.
+     */
+    plantillasImportar(
+      texto: string,
+      confirmacion: true,
+      nombres?: string[],
+    ): Promise<ProveedorIaPublico[]>;
+    /** D2b: guarda las plantillas en un .json con el diálogo nativo (sin ids ni claves). */
+    plantillasExportarArchivo(): Promise<{ guardado: boolean }>;
+    /**
+     * D2b: abre un .json con el diálogo nativo (≤ 256 KB), lo valida y devuelve su vista previa;
+     * null si se cancela. La ruta no sale del proceso principal.
+     */
+    plantillasAbrirArchivo(): Promise<(RevisionPlantillas & { texto: string }) | null>;
     /** Borra el proveedor y su clave (y, con `limpiarRespaldos`, las copias del .env con ella). */
     borrarProveedor(id: string, opciones?: { limpiarRespaldos?: boolean }): Promise<void>;
     /** Va directo al almacén cifrado del proceso principal; solo devuelve el estado. */
@@ -1072,6 +2249,77 @@ export interface ApiEntorno {
       proveedorId: string,
       opciones: OpcionesEnvIa,
     ): Promise<ResultadoEnvIa>;
+    /** Vista previa de las reglas de WolfCore Dev en AGENTS.md o CLAUDE.md. No escribe nada. */
+    reglasVistaPrevia(
+      sitioId: string,
+      archivo: ArchivoReglas,
+      idioma: IdiomaReglas,
+      modo?: ModoReglas,
+    ): Promise<VistaPreviaReglas>;
+    /** Escribe solo el bloque de WolfCore Dev, con copia previa; exige la huella de la vista previa. */
+    reglasEscribir(
+      sitioId: string,
+      archivo: ArchivoReglas,
+      idioma: IdiomaReglas,
+      opciones: { huella: string; confirmado: true; modo?: ModoReglas },
+    ): Promise<{ respaldo: boolean; accion: AccionReglas }>;
+    /** Qué archivos de reglas hay en el proyecto (CLAUDE.md, AGENTS.md, .cursorrules…); solo lee. */
+    reglasEstado(sitioId: string): Promise<EstadoArchivoReglas[]>;
+    /** Abre un archivo de reglas para editarlo: texto con LF y la huella para detectar cambios por fuera. */
+    reglasLeer(sitioId: string, archivo: ArchivoReglas): Promise<ReglasEditables>;
+    /** Vista previa de una edición (el bloque de WolfCore Dev no se puede tocar; sin claves nuevas). */
+    reglasEdicionVistaPrevia(
+      sitioId: string,
+      archivo: ArchivoReglas,
+      texto: string,
+    ): Promise<{
+      existe: boolean;
+      sinCambios: boolean;
+      lineas: VistaPreviaReglas['lineas'];
+      huella: string;
+      baseHuella: string;
+    }>;
+    /** Guarda la edición con copia con fecha; exige confirmado, la huella y la del archivo al abrirlo. */
+    reglasEdicionEscribir(
+      sitioId: string,
+      archivo: ArchivoReglas,
+      texto: string,
+      opciones: { huella: string; confirmado: true; baseHuella?: string },
+    ): Promise<{ respaldo: boolean; accion: 'crear' | 'reemplazar' | 'sin_cambios' }>;
+    /** Combos de IA (proveedor, modelo, agente). Nunca llevan claves. */
+    /** Salud medida en esta sesión de cada proveedor (latencia y fallos); sin enviar datos reales. */
+    salud(): Promise<SaludProveedorIa[]>;
+    /**
+     * Historial local de uso de IA (G2i): totales, tendencia y tabla por modelo. Solo cifras: nunca el
+     * texto de las preguntas ni de las respuestas ni claves. `desfaseMin` lo pone el proceso principal.
+     */
+    usoResumen(filtro: { dias: DiasUsoIa; origen?: OrigenUsoIa }): Promise<ResumenUsoIa>;
+    /** Exporta el historial a CSV: el proceso principal abre «Guardar como» y escribe. */
+    usoExportar(origen?: OrigenUsoIa): Promise<{ guardado: boolean }>;
+    /** Borra todo el historial. Exige `confirmado === true`. Devuelve cuántas solicitudes había. */
+    usoBorrar(confirmado: true): Promise<number>;
+    combos(): Promise<ComboIa[]>;
+    guardarCombo(
+      combo: Omit<ComboIa, 'id' | 'estrategia' | 'plazoSeg' | 'topeSeg'> & {
+        id?: string;
+        estrategia?: ComboIa['estrategia'];
+        plazoSeg?: number;
+        topeSeg?: number;
+      },
+    ): Promise<ComboIa[]>;
+    borrarCombo(id: string): Promise<void>;
+    comboVistaPrevia(sitioId: string, comboId: string): Promise<VistaPreviaCombo>;
+    /**
+     * Envía el mensaje fijo de prueba por la cadena del combo (principal y respaldos): un intento
+     * por proveedor, con plazo y tope total. Gasta tokens: exige la confirmación del diálogo.
+     */
+    comboProbar(comboId: string, opciones: { confirmado: true }): Promise<ResultadoCombo>;
+    /** Escribe el bloque del combo (sin claves) en el .env del proyecto, con copia previa. */
+    comboAplicar(
+      sitioId: string,
+      comboId: string,
+      opciones: { confirmado: true; huella: string; reemplazarAjenas?: true; quitarClave?: true },
+    ): Promise<{ respaldo: boolean; conflictos: string[] }>;
   };
   mailpit: {
     noLeidos(): Promise<number>;
@@ -1146,6 +2394,39 @@ export interface ApiEntorno {
     instalados(servicio: string): Promise<string[]>;
     /** Solo los binarios (en servicios de datos, los datos quedan). */
     desinstalar(servicio: ServicioVersiones, version: string): Promise<void>;
+    /** Corta la descarga en curso de esa versión (true si había una); lo ya instalado no se toca. */
+    cancelar(seleccion: Pick<VersionDisponible, 'servicio' | 'version'>): Promise<boolean>;
+  };
+  /**
+   * Asistente de primeros pasos. `estado` y `plan` solo leen; lo que cambia algo lo pide el
+   * usuario con el botón de su paso (`confirmado` solo `true`). Las instalaciones van por
+   * `instalador.instalar` con versiones del catálogo con huella oficial.
+   */
+  primerosPasos: {
+    /** Lo instalado, la autoridad local, los puertos web, importables, carpeta y sitios. */
+    estado(): Promise<EstadoPrimerosPasos>;
+    /** Lectura rápida: ¿hay sitios o versiones instaladas? (decide si se abre solo). */
+    enUso(): Promise<boolean>;
+    /** «Listo / Se instalará» (con tamaño) de los servicios pedidos. No descarga nada. */
+    plan(servicios: ServicioPrimerosPasos[]): Promise<ElementoPlan[]>;
+    /** Carpeta de proyectos que se propone: la vigilada o, sin ella, la de por defecto. No crea nada. */
+    carpeta(): Promise<{ ruta: string; existe: boolean; vigilada: boolean }>;
+    /**
+     * Deja lista la carpeta de proyectos: la propuesta (se crea si falta) o una elegida con
+     * `sistema.elegirCarpeta`; con `vigilar`, sus proyectos nuevos se sugieren solos.
+     */
+    prepararCarpeta(ruta: string, vigilar: boolean, confirmado: true): Promise<string>;
+    /**
+     * «Deshacer lo creado» si el primer sitio falló: quita el sitio y, con `carpeta`, manda su
+     * carpeta a la Papelera (solo si tiene únicamente lo que dejó la plantilla).
+     */
+    deshacerSitio(
+      sitioId: string,
+      carpeta: boolean,
+      confirmado: true,
+    ): Promise<{ carpetaEnPapelera: boolean }>;
+    /** Qué impide abrir el sitio (servicio, puerto, autoridad o nada responde) y su dirección. Solo lee. */
+    comprobarSitio(sitioId: string): Promise<ComprobacionSitio>;
   };
   /** Limpieza de versiones sin uso (D30): solo `bin/<servicio>/<versión>`, nunca `data/`. */
   limpiezaVersiones: {
@@ -1252,6 +2533,15 @@ export interface ApiEntorno {
      * dice qué quedó creado.
      */
     crear(pedido: PedidoProyectoIpc): Promise<ResultadoCrearProyecto>;
+    /**
+     * Qué necesita un proyecto nuevo de ese tipo (servidor web, PHP, Composer, Node…) y qué
+     * falta, con la versión con huella oficial que se instalaría. Solo lee.
+     */
+    requisitos(pedido: {
+      tipo: TipoGenerador;
+      plantilla?: string;
+      starterKit?: 'ninguno' | 'react' | 'vue' | 'livewire';
+    }): Promise<RequisitoProyecto[]>;
     /** SHA-1 que wordpress.org publica para la versión (por defecto la del generador). */
     huellaWordpress(version?: string): Promise<string>;
     /** Vuelve a marcar "Confío…" y toma la huella de la receta actual (un solo guardado). */
@@ -1268,6 +2558,15 @@ export interface ApiEntorno {
     guardar(sitioId: string, opciones: OpcionesPlantilla): Promise<Plantilla>;
     /** Borra solo la plantilla (nunca un proyecto). */
     borrar(id: string): Promise<void>;
+    /** «Mi plantilla»: lo que entraría de una carpeta elegida con «Elegir carpeta» (sin guardar). */
+    vistaPreviaCarpeta(
+      carpeta: string,
+      opciones: Partial<OpcionesPlantilla>,
+    ): Promise<VistaPreviaPlantilla>;
+    /** Plantilla propia desde esa carpeta: mismas exclusiones obligatorias y guardia de secretos. */
+    guardarCarpeta(carpeta: string, opciones: OpcionesPlantilla): Promise<Plantilla>;
+    /** Cambia el nombre de una plantilla (sus archivos no se tocan). */
+    renombrar(id: string, nombre: string): Promise<Plantilla>;
   };
   /**
    * Gestor de .env de un proyecto. El renderer nunca recibe un valor secreto: `ver` y
@@ -1295,6 +2594,11 @@ export interface ApiEntorno {
     ): Promise<{ copia: string | null; gitignoreAgregado: boolean }>;
     /** Copias de este .env (nombres, de la más nueva a la más vieja). */
     copias(sitioId: string): Promise<string[]>;
+    /**
+     * «Conectar a Redis»: `REDIS_URL` del Redis de WolfCore Dev y si falta, ya está o tiene otro
+     * valor (que no se devuelve). No escribe: se carga en el gestor, que enseña la vista previa.
+     */
+    propuestaRedis(sitioId: string): Promise<PropuestaRedis>;
     restaurarCopia(
       sitioId: string,
       nombre: string,
@@ -1324,6 +2628,11 @@ export interface ApiEntorno {
     /** Cancela la importación en curso (mata solo su volcado y deja cada base como estaba). */
     cancelar(): Promise<boolean>;
   };
+  /** Vista «Diagrama» de Proyectos (solo lectura). */
+  topologia: {
+    /** Servicios que usa cada proyecto según su `.env` (id del sitio → servicios). */
+    servicios(): Promise<Record<string, ServicioProyecto[]>>;
+  };
   git: {
     disponible(): Promise<DisponibilidadGit>;
     /**
@@ -1337,8 +2646,19 @@ export interface ApiEntorno {
      */
     clonar(url: string, destino: string): Promise<void>;
     estado(sitioId: string): Promise<EstadoGit>;
-    /** Con cambios locales o ramas divergidas no toca nada y lo dice. */
-    traerCambios(sitioId: string): Promise<ResultadoTraer>;
+    /**
+     * Con cambios locales o ramas divergidas no toca nada y lo dice. Con `destino` (el hash de la
+     * vista previa) avanza exactamente hasta él, sin volver a traer. Nunca fuerza nada.
+     */
+    traerCambios(sitioId: string, destino?: string): Promise<ResultadoTraer>;
+    /** `git fetch` y commits entrantes, sin avanzar la rama (P5). */
+    previaTraer(sitioId: string): Promise<PreviaTraer>;
+    /** Diagrama de ramas: commits de todas las ramas, HEAD y upstream (solo lectura, P5). */
+    grafo(sitioId: string): Promise<GrafoRepositorio>;
+    /** Cambios preparados, sin preparar, sin seguir y en conflicto (solo lectura, P5). */
+    cambios(sitioId: string): Promise<CambiosRepositorio>;
+    /** Diff de un archivo de `cambios` (sin el contenido de archivos sensibles, P5). */
+    diff(sitioId: string, ruta: string, zona: ZonaCambio): Promise<DiffArchivo>;
     /**
      * Mensaje de commit propuesto por el proveedor a partir de lo preparado (`git diff
      * --cached` sin `.env*`, claves ni binarios). La clave la pone el proceso principal.
@@ -1355,14 +2675,41 @@ export interface ApiEntorno {
     version(id: IdAgente): Promise<string | null>;
     /** Última versión del paquete oficial con el Node propio; `confirmado` sale del diálogo. */
     instalar(id: IdAgente, confirmado: true): Promise<void>;
-    /** Entrada `wolfcore` en su configuración, con copia previa del archivo. */
-    registrarMcp(id: IdAgente, confirmado: true): Promise<ResultadoRegistroMcp>;
-    quitarMcp(id: IdAgente, confirmado: true): Promise<ResultadoRegistroMcp>;
+    /** Agentes con interfaz (OpenCode Desktop, Claude Desktop, Google Antigravity) según winget. */
+    appsGui(): Promise<EstadoAppWinget[]>;
     /**
      * Terminal visible en la carpeta del proyecto con el agente. Con `proveedorId`, el proceso
      * principal pone la clave en el entorno de esa terminal (nunca pasa por aquí).
      */
     abrir(id: IdAgente, sitioId: string, proveedorId?: string): Promise<void>;
+  };
+  /**
+   * «Conectar asistentes»: el MCP de WolfCore Dev en la configuración de otros programas. Escribir
+   * exige antes la vista previa y su confirmación; el renderer manda ids, nunca rutas ni tokens.
+   */
+  asistentes: {
+    estado(): Promise<EstadoAsistente[]>;
+    /**
+     * Lo que cambiaría (solo lectura). `modo`: `puente` (`wolf mcp`, sin token; el de por omisión
+     * si el cliente `wolf` está instalado) o `http` (token por variable).
+     */
+    vistaPrevia(
+      id: IdAsistente,
+      accion: AccionAsistente,
+      modo?: ModoConexion,
+    ): Promise<VistaPreviaAsistente>;
+    /** Escribe lo que mostró la vista previa (`huella`); `confirmado` sale del diálogo. */
+    aplicar(
+      id: IdAsistente,
+      accion: AccionAsistente,
+      huella: string,
+      confirmado: true,
+      modo?: ModoConexion,
+    ): Promise<ResultadoAplicarAsistente>;
+    /** Copia al portapapeles el fragmento de configuración (sin el token). */
+    copiarConfiguracion(id: IdAsistente, modo?: ModoConexion): Promise<void>;
+    /** Abre la carpeta de configuración del cliente (lista blanca, solo al pulsar). */
+    abrirCarpeta(id: IdAsistente): Promise<void>;
   };
   /**
    * PHP de cada rama instalada: php.ini (valores rápidos, diff, guardar con prueba y vuelta
@@ -1388,6 +2735,44 @@ export interface ApiEntorno {
     extensionActivar(rama: string, nombre: string, activa: boolean): Promise<void>;
     /** Solo del catálogo (variante de la compilación, host permitido y SHA-256). */
     extensionInstalar(rama: string, nombre: string): Promise<void>;
+    /** Xdebug de la versión entera (interruptor): estado, DLL y ajustes del bloque propio. */
+    xdebug(rama: string): Promise<EstadoXdebugRama>;
+    /**
+     * Enciende o apaga Xdebug en el php.ini de la rama (DLL del catálogo con huella si falta) y
+     * reinicia sus php-cgi; vuelta atrás si no responden.
+     */
+    xdebugCambiar(
+      rama: string,
+      activo: boolean,
+      ajustes: AjustesXdebugRama,
+    ): Promise<EstadoXdebugRama>;
+    /** Copia al portapapeles un launch.json de VS Code (127.0.0.1 y el puerto de la rama). */
+    xdebugCopiarLaunch(rama: string): Promise<void>;
+    /** Qué parche hay, qué sitios afectaría y si ya está preparado (solo lee). */
+    parchePlan(rama: string): Promise<PlanParchePhp>;
+    /** Descarga el parche con huella verificada y lo deja al lado: no cambia nada. */
+    parchePreparar(rama: string): Promise<ParchePreparado>;
+    /** Cambia a lo preparado (exige `confirmado === true`); si algo falla, vuelve solo. */
+    parcheCambiar(rama: string, confirmado: boolean): Promise<ResultadoCambioParche>;
+    /** Vuelve a la versión anterior guardada (exige `confirmado === true`). */
+    parcheVolver(rama: string, confirmado: boolean): Promise<ResultadoCambioParche>;
+  };
+  /** Actualizador de la app (F3). Nunca instala sin `confirmado === true`. */
+  actualizador: {
+    estado(): Promise<EstadoActualizador>;
+    /** «Buscar ahora»: ignora la versión omitida. */
+    comprobar(): Promise<EstadoActualizador>;
+    /** «Actualizar ahora»: descarga y verifica; todavía no instala. */
+    descargar(): Promise<EstadoActualizador>;
+    /** «Instalar y reiniciar»: respaldo previo y luego el instalador. */
+    instalar(confirmado: boolean): Promise<void>;
+    omitir(version: string): Promise<EstadoActualizador>;
+    olvidarOmitida(): Promise<EstadoActualizador>;
+    configurar(ajustes: { buscarAlAbrir: boolean }): Promise<EstadoActualizador>;
+    /** Abre la página de versiones de GitHub (dirección fija) en el navegador. */
+    abrirPagina(): Promise<void>;
+    /** «Reportar un problema o pedir una función»: abre las incidencias del repositorio público (URL fija). */
+    reportarProblema(): Promise<void>;
   };
   /** Editor del vhost de Nginx de un sitio (el renderer manda el id y el texto, nunca rutas). */
   nginx: {
@@ -1410,7 +2795,35 @@ export interface ApiEntorno {
     /** Solo si hay un token guardado. */
     hayToken(): Promise<boolean>;
     instalarGh(): Promise<void>;
-    iniciarSesionGh(): Promise<void>;
+    /** Estado del inicio de sesión por dispositivo (código de un solo uso; nunca el token). */
+    estadoSesion(): Promise<EstadoDispositivo>;
+    /** `gh auth login --web` en segundo plano y sin consola; el código llega por `github:sesion`. */
+    iniciarSesion(): Promise<void>;
+    cancelarSesion(): Promise<void>;
+    /** `gh auth logout` de github.com. */
+    cerrarSesion(): Promise<void>;
+    /** Abre https://github.com/login/device (dirección fija) en el navegador. */
+    abrirDispositivo(): Promise<void>;
+    /** Qué se subiría y qué lo impide (no cambia nada). `gitignore`: el propuesto ya editado. */
+    analizarPublicacion(sitioId: string, gitignore?: string | null): Promise<AnalisisPublicacion>;
+    /** Crea el repositorio (privado por omisión) y hace un push normal; progreso: `github:publicar`. */
+    publicar(
+      sitioId: string,
+      opciones: {
+        nombre: string;
+        visibilidad: 'privado' | 'publico';
+        confirmarPublico?: boolean;
+        archivos: string[];
+        gitignore: string | null;
+      },
+    ): Promise<ResultadoPublicar>;
+    /** Avisos de actividad de GitHub (apagados por omisión). */
+    estadoAvisos(): Promise<EstadoSondeoGithub>;
+    configurarAvisos(activo: boolean): Promise<EstadoSondeoGithub>;
+    /** Abre en el navegador el enlace (validado: solo https://github.com) de un aviso de GitHub. */
+    abrirAviso(avisoId: string): Promise<void>;
+    /** «Marcar como leído» en GitHub (la única escritura) y en el centro de avisos. */
+    marcarAvisoLeido(avisoId: string): Promise<void>;
   };
   runtimes: {
     instalados(tipo: TipoRuntime): Promise<string[]>;
@@ -1475,6 +2888,16 @@ export interface ApiEntorno {
       confirmacion: string,
       opciones?: { forzar?: boolean; creado?: string | null },
     ): Promise<{ pid: number; nombre: string }>;
+    /**
+     * «Finalizar con permisos de administrador» (UAC) tras `procesos.acceso_denegado` con
+     * `elevable: 1`: solo servidores de WolfCore Dev dentro de su `bin/`. `confirmado` debe ser
+     * exactamente `true`; el núcleo vuelve a identificar el proceso por PID, ruta y hora.
+     */
+    finalizarProcesoElevado(
+      pid: number,
+      confirmacion: string,
+      opciones: { creado: string | null; confirmado: boolean },
+    ): Promise<{ pid: number; nombre: string }>;
     /** Rutas elegidas con `sistema.elegirArchivos` o `sistema.elegirCarpeta`. */
     limpiarBom(rutas: string[], simular: boolean): Promise<ResultadoBom[]>;
     /**
@@ -1484,6 +2907,29 @@ export interface ApiEntorno {
     emitirCertificado(dominios: string[], destino: string): Promise<CertificadoGuardado>;
     /** PATH, versiones de las herramientas y variables (los valores secretos llegan enmascarados). */
     entorno(): Promise<EntornoSistema>;
+    /**
+     * Datos del equipo (SO, CPU, RAM, GPU, discos, placa) sin números de serie ni identificadores.
+     * Lo que no se pueda leer llega como `null`; nunca falla. `forzar` ignora la caché.
+     */
+    equipo(forzar?: boolean): Promise<InfoEquipo>;
+    /**
+     * Salud de los discos (D57): estado, tipo, contadores y veredicto de cada disco, sin números de
+     * serie. Solo lectura y sin administrador: lo que Windows reserva a un administrador llega como
+     * «no disponible» con su motivo.
+     */
+    saludDiscos(): Promise<ResultadoSalud>;
+    /**
+     * La misma lectura con permisos de administrador. Pide el UAC de Windows al llamarla, así que
+     * SOLO la dispara el botón «Leer con permisos de administrador»; nunca ocurre sola.
+     */
+    saludDiscosAdmin(): Promise<ResultadoSalud>;
+    /** Eventos del disco de los últimos 30 días (registro System, solo lectura, máximo 200). */
+    eventosDisco(): Promise<EventoDisco[]>;
+    /**
+     * Formato de las unidades con letra: estilo de partición del disco (GPT/MBR/RAW) y sistema de
+     * archivos y etiqueta del volumen. Solo consulta, sin administrador; `[]` si no se pudo leer.
+     */
+    formatoUnidades(): Promise<FormatoUnidad[]>;
     /**
      * Imagen elegida con `sistema.elegirArchivo`: bytes más dimensiones y tipo leídos de la
      * cabecera. Rechaza lo que pesa más de 30 MB o supera 12000 px por lado (bombas de
@@ -1497,20 +2943,451 @@ export interface ApiEntorno {
      */
     guardarImagen(destino: string, datos: Uint8Array): Promise<{ archivo: string; bytes: number }>;
     /**
+     * Tamaño que sale de redimensionar `origen` por píxeles, porcentaje o DPI. Rechaza medidas
+     * no válidas y resultados de más de 12000 px por lado o 64 Mpx.
+     */
+    tamanoRedimensionado(origen: TamanoImagen, modo: ModoRedimension): Promise<TamanoImagen>;
+    /**
+     * Guarda la imagen procesada JUNTO al original (elegido con `sistema.elegirArchivo(s)`) con el
+     * sufijo dado. Nunca pisa: si el nombre existe, `nombre (1)`.
+     */
+    guardarImagenJunto(
+      origen: string,
+      sufijo: string,
+      datos: Uint8Array,
+    ): Promise<{ archivo: string; bytes: number }>;
+    /**
+     * «Convertir formato»: guarda la copia con el nombre del original (elegido en un diálogo) y la
+     * extensión del nuevo formato, en `carpeta` (elegida con `sistema.elegirCarpeta`) o junto al
+     * original si es null. Nunca pisa: si el nombre existe, `nombre (1)`.
+     */
+    guardarImagenConvertida(
+      origen: string,
+      carpeta: string | null,
+      datos: Uint8Array,
+    ): Promise<{ archivo: string; bytes: number }>;
+    /** Estado de la mejora con IA: instalada o no, GPU con Vulkan, tile y motor (`ia` o `clasico`). */
+    mejoraEstado(): Promise<EstadoMejora>;
+    /** Edición de Windows (F12, solo lectura de `EditionID`); null si no se pudo leer. */
+    edicionWindows(): Promise<EdicionWindows | null>;
+    /** WSL (F12): distribuciones (`wsl.exe --list --verbose`). Solo lee; no arranca nada. */
+    wslEstado(): Promise<ResultadoWsl>;
+    /** Abre la terminal externa configurada dentro de una distribución de la lista (no interna). */
+    wslAbrir(distro: string): Promise<void>;
+    /** WSL guiado (G3s): estado y requisitos sin administrador (lo que no se sabe, «desconocido»). */
+    wslGuiadoEstado(): Promise<EstadoWslGuiado>;
+    /** Distribuciones que se ofrecen instalar (lista cerrada del núcleo). */
+    wslDistrosOfrecidas(): Promise<DistroWslInstalable[]>;
+    /** Abre «Características de Windows» (optionalfeatures.exe, sin elevar). */
+    wslAbrirCaracteristicas(): Promise<boolean>;
+    /**
+     * Instala WSL con UN permiso de administrador (UAC). `confirmado` solo vale `true` tras el
+     * diálogo con la explicación y el aviso de reinicio; `distro` de la lista cerrada o `null`
+     * (solo el motor). Nunca reinicia.
+     */
+    wslInstalar(distro: string | null, confirmado: true): Promise<ResultadoInstalacionWsl>;
+    /** Programa el reinicio en 60 s (cancelable); confirmación separada de la de instalar. */
+    wslReiniciar(confirmado: true): Promise<{ programado: true }>;
+    /** Cancela el reinicio programado (`shutdown /a`). */
+    wslCancelarReinicio(): Promise<{ cancelado: true }>;
+    /** Protección del sistema (solo lectura, sin administrador): se muestra antes de pedir un UAC. */
+    edicionProteccion(): Promise<ProteccionSistema>;
+    /** Abre «Protección del sistema» de Windows (por ruta absoluta, sin argumentos ni elevar). */
+    edicionAbrirProteccion(): Promise<{ abierta: boolean }>;
+    /** Punto de restauración (elevado) antes de cambiar la edición; `confirmado` solo `true`. */
+    edicionPuntoRestauracion(confirmado: true): Promise<{ estado: EstadoPuntoRestauracion }>;
+    /**
+     * Windows Home a Pro con la clave genérica pública (sin activar), un UAC. Las DOS confirmaciones
+     * solo valen `true`: el diálogo y la casilla «Entiendo que Windows quedará sin activar».
+     */
+    edicionCambiarAPro(confirmado: true, entiende: true): Promise<ResultadoCambioPro>;
+    /** Oh My Posh guiado (F6): programa instalado, perfiles de PowerShell y fuente Nerd Font. Solo lee. */
+    ohMyPoshEstado(): Promise<EstadoOhMyPosh>;
+    /**
+     * Instala Oh My Posh desde su release oficial (URL y SHA-256 fijados en el catálogo). Sin huella
+     * falla con `catalogo.sin_huella` antes de descargar; nunca se confirma «sin huella».
+     */
+    ohMyPoshInstalar(): Promise<void>;
+    /** Vista previa del perfil (antes y después, con huella). No escribe nada ni ejecuta el perfil. */
+    ohMyPoshVista(
+      perfil: IdPerfilPowerShell,
+      accion: AccionOhMyPosh,
+      tema?: string,
+    ): Promise<VistaOhMyPosh>;
+    /** Temas oficiales instalados (nombres); `no-instalado` si faltan y `alterado` si cambiaron. */
+    ohMyPoshTemas(): Promise<ListaTemas>;
+    /** Vista previa SIMULADA de un tema de la lista (colores y textos de ejemplo; no ejecuta nada). */
+    ohMyPoshTemaVista(id: string): Promise<VistaTema>;
+    /** Descarga los temas oficiales (themes.zip del release, huella fijada). */
+    ohMyPoshInstalarTemas(): Promise<void>;
+    /** Escribe exactamente lo que mostró la vista previa (huella), con copia con fecha y escritura atómica. */
+    ohMyPoshAplicar(
+      perfil: IdPerfilPowerShell,
+      accion: AccionOhMyPosh,
+      huella: string,
+      confirmado: true,
+      tema?: string,
+    ): Promise<{ respaldo: string | null; cambiado: boolean }>;
+    /** Pone RemoteSigned SOLO en CurrentUser (sin administrador) si la política impide el perfil. */
+    ohMyPoshCorregirPolitica(confirmado: true): Promise<EstadoPolitica | null>;
+    /** Meslo desde el catálogo de Nerd Fonts (huella fijada), por usuario y sin administrador. */
+    ohMyPoshInstalarFuente(confirmado: true): Promise<void>;
+    /** Abre una terminal normal en la carpeta de inicio. */
+    ohMyPoshAbrirTerminal(): Promise<void>;
+    /** Piezas de terminal en un destino (`local` o `wsl:<distro>`): instaladas, gestores y archivos. */
+    terminalPiezasEstado(destino: string): Promise<EstadoPiezas>;
+    /** El comando exacto que se ejecutará (o se copiará) para instalar la pieza. No ejecuta nada. */
+    terminalPiezasComando(
+      pieza: IdPieza,
+      gestor: Gestor,
+      destino: string,
+    ): Promise<ComandoMostrado>;
+    /** Instala con winget, la Galería de PowerShell o Homebrew (sin permisos de administrador). */
+    terminalPiezasInstalar(
+      pieza: IdPieza,
+      gestor: Gestor,
+      destino: string,
+      confirmado: true,
+    ): Promise<{ salida: string }>;
+    /** Abre una terminal visible con el comando (lo que pide sudo y todo lo de WSL). */
+    terminalPiezasAbrirInstalacion(
+      pieza: IdPieza,
+      gestor: Gestor,
+      destino: string,
+      confirmado: true,
+    ): Promise<void>;
+    /** Abre el efecto o el monitor en una terminal externa. */
+    terminalPiezasProbar(pieza: IdPieza, destino: string): Promise<void>;
+    /** Vista previa (diff y huellas) de poner o quitar el bloque de una integración. */
+    terminalPiezasVista(
+      integracion: IdIntegracion,
+      archivo: ArchivoShell,
+      destino: string,
+      accion: 'poner' | 'quitar',
+    ): Promise<VistaIntegracion>;
+    /** Comando exacto (y acuerdos) para instalar una app del catálogo de winget. No ejecuta nada. */
+    appWingetComando(app: IdAppWinget, accion?: AccionWinget): Promise<ComandoAppWinget>;
+    /** Estado de una app del catálogo según `winget list`. */
+    appWingetEstado(app: IdAppWinget): Promise<EstadoAppWinget>;
+    /** Instala (o actualiza) una app del catálogo con winget. */
+    appWingetInstalar(
+      app: IdAppWinget,
+      confirmado: true,
+      accion?: AccionWinget,
+    ): Promise<ResultadoInstalacionApp>;
+    /** PowerShell 7: versión instalada, la última publicada y cómo se instalaría. */
+    pwsh7Estado(): Promise<EstadoPowerShell7>;
+    /** Instala o actualiza PowerShell 7 (winget; sin winget, el MSI oficial verificado). */
+    pwsh7Instalar(confirmado: true): Promise<ResultadoPowerShell7>;
+    /** Escribe lo de la vista previa con copia con fecha y escritura atómica. */
+    terminalPiezasAplicar(
+      integracion: IdIntegracion,
+      archivo: ArchivoShell,
+      destino: string,
+      accion: 'poner' | 'quitar',
+      huellaBase: string,
+      huella: string,
+      confirmado: true,
+    ): Promise<ResultadoIntegracion>;
+    /** Fuente de las terminales: Windows Terminal (estable y Preview) y VS Code. Solo lee. */
+    fuenteTerminalesEstado(): Promise<EstadoDestinoFuente[]>;
+    /** Vista previa (diff, huella base y huella final) del cambio de fuente. No escribe nada. */
+    fuenteTerminalesVista(id: IdDestinoFuente, familia: string): Promise<VistaFuente>;
+    /** Escribe exactamente lo que mostró la vista previa; copia con fecha y escritura atómica. */
+    fuenteTerminalesAplicar(
+      id: IdDestinoFuente,
+      familia: string,
+      huellaBase: string,
+      huella: string,
+      confirmado: true,
+    ): Promise<{ respaldo: string | null; cambiado: boolean }>;
+    /** Apariencia de Windows Terminal (acrílico y opacidad en profiles.defaults). Solo lee. */
+    aparienciaTerminalEstado(): Promise<EstadoDestinoApariencia[]>;
+    /** Vista previa (diff y huellas) del cambio de apariencia. No escribe nada. */
+    aparienciaTerminalVista(
+      id: IdDestinoApariencia,
+      opciones: OpcionesApariencia,
+    ): Promise<VistaApariencia>;
+    /** Escribe exactamente lo que mostró la vista previa (solo sus dos claves). */
+    aparienciaTerminalAplicar(
+      id: IdDestinoApariencia,
+      opciones: OpcionesApariencia,
+      huellaBase: string,
+      huella: string,
+      confirmado: true,
+    ): Promise<{ respaldo: string | null; cambiado: boolean }>;
+    /** Vista previa de devolver esas dos claves a la última copia con fecha. */
+    aparienciaTerminalDeshacerVista(id: IdDestinoApariencia): Promise<VistaDeshacerApariencia>;
+    aparienciaTerminalDeshacer(
+      id: IdDestinoApariencia,
+      huellaBase: string,
+      huella: string,
+      confirmado: true,
+    ): Promise<{ respaldo: string | null; cambiado: boolean }>;
+    /** Vista previa de volver a la última copia con fecha. */
+    fuenteTerminalesDeshacerVista(id: IdDestinoFuente): Promise<VistaDeshacerFuente>;
+    /** Vuelve a la última copia (solo si el archivo sigue como en la vista); otra copia del estado actual. */
+    fuenteTerminalesDeshacer(
+      id: IdDestinoFuente,
+      huellaBase: string,
+      huella: string,
+      confirmado: true,
+    ): Promise<{ respaldo: string | null; cambiado: boolean }>;
+    /** Oh My Zsh / Oh My Bash en WSL: distribuciones detectadas (sin las internas de Docker). */
+    promptWslEstado(): Promise<EstadoPromptWsl>;
+    /** Usuarios, shell, programas y lo ya instalado de una distribución de la lista. Solo lee. */
+    promptWslDetalle(distro: string): Promise<DetallePromptWsl>;
+    /** El comando exacto que ejecutaría el instalador oficial (para mostrarlo antes de confirmar). */
+    promptWslComando(programa: ProgramaShell, distro: string): Promise<ComandoInstalarWsl>;
+    /** Ejecuta el instalador oficial dentro de la distribución; `confirmado` solo `true`. */
+    promptWslInstalar(
+      programa: ProgramaShell,
+      distro: string,
+      confirmado: true,
+    ): Promise<ResultadoInstalarWsl>;
+    /** Temas instalados para ese usuario. */
+    promptWslTemas(distro: string, usuario: string, programa: ProgramaShell): Promise<string[]>;
+    /** Vista previa del bloque de tema en ~/.zshrc o ~/.bashrc (`tema` null: quitarlo). No escribe. */
+    promptWslVistaTema(
+      distro: string,
+      usuario: string,
+      programa: ProgramaShell,
+      tema: string | null,
+    ): Promise<VistaTemaWsl>;
+    promptWslAplicarTema(
+      distro: string,
+      usuario: string,
+      programa: ProgramaShell,
+      tema: string | null,
+      huellaBase: string,
+      huella: string,
+      confirmado: true,
+    ): Promise<{ respaldo: string | null; cambiado: boolean }>;
+    promptWslDeshacerVista(
+      distro: string,
+      usuario: string,
+      programa: ProgramaShell,
+    ): Promise<VistaDeshacerWsl>;
+    promptWslDeshacer(
+      distro: string,
+      usuario: string,
+      programa: ProgramaShell,
+      huellaBase: string,
+      huella: string,
+      confirmado: true,
+    ): Promise<{ respaldo: string | null; cambiado: boolean }>;
+    /** Nerd Fonts del catálogo oficial: cuáles hay (de usuario o del sistema) y cuáles no. */
+    fuentesNerdEstado(): Promise<EstadoFuentesNerd>;
+    /** Descarga la fuente con su huella SHA-256 oficial e instálala para el usuario (sin administrador). */
+    fuentesNerdInstalar(id: string): Promise<void>;
+    /** Quita SOLO la fuente de usuario (HKCU y su carpeta de fuentes); exige confirmación. */
+    fuentesNerdQuitar(id: string, confirmado: true): Promise<void>;
+    /**
+     * Imagen a texto (G2d): Tesseract local en un proceso aparte. Los datos de cada idioma son
+     * opcionales (catálogo con huella oficial); instalar y quitar exigen `confirmado: true`.
+     */
+    ocrEstado(): Promise<EstadoOcr>;
+    ocrInstalarIdioma(idioma: string, confirmado: true): Promise<void>;
+    ocrQuitarIdioma(idioma: string, confirmado: true): Promise<void>;
+    /**
+     * Lee el texto de una imagen PNG, JPEG, WebP o BMP; cancelable con `ocrCancelar`. `opciones`:
+     * modo (texto, código, tabla, una línea), la imagen preprocesada en la ventana, la lista blanca
+     * y la corrección de confundibles del modo código, y si se buscan códigos QR y de barras.
+     */
+    ocrReconocer(
+      bytes: Uint8Array,
+      idiomas: string[],
+      opciones?: OpcionesLecturaOcr,
+    ): Promise<ResultadoOcr>;
+    ocrCancelar(): Promise<void>;
+    /** Texto a voz (G2d): sherpa-onnx local con voces neuronales de Piper. */
+    vozEstado(): Promise<EstadoVoz>;
+    vozInstalarMotor(confirmado: true): Promise<void>;
+    vozQuitarMotor(confirmado: true): Promise<void>;
+    vozInstalarVoz(id: string, confirmado: true): Promise<void>;
+    vozQuitarVoz(id: string, confirmado: true): Promise<void>;
+    /** Devuelve un WAV; con `muestra` usa la frase de ejemplo del idioma de la voz. */
+    vozSintetizar(
+      texto: string,
+      voz: string,
+      velocidad: number,
+      muestra?: boolean,
+    ): Promise<ResultadoVoz>;
+    vozCancelar(): Promise<void>;
+    /** Voz a texto (G2d): whisper.cpp local con modelos opcionales; avance por `voz:progreso`. */
+    transcripcionEstado(): Promise<EstadoTranscripcion>;
+    transcripcionInstalarMotor(confirmado: true): Promise<void>;
+    transcripcionQuitarMotor(confirmado: true): Promise<void>;
+    transcripcionInstalarModelo(id: string, confirmado: true): Promise<void>;
+    transcripcionQuitarModelo(id: string, confirmado: true): Promise<void>;
+    /** El audio (wav, mp3, ogg o flac) sale de `sistema.elegirArchivo` o de soltarlo en la ventana. */
+    transcribirArchivo(
+      ruta: string,
+      modelo: string,
+      idioma: string,
+    ): Promise<ResultadoTranscripcion>;
+    /** Una grabación del micrófono: WAV mono de 16 kHz y 16 bits. */
+    transcribirGrabacion(
+      wav: Uint8Array,
+      modelo: string,
+      idioma: string,
+    ): Promise<ResultadoTranscripcion>;
+    transcripcionCancelar(): Promise<void>;
+    /** Cancela la descarga de un idioma, un programa, un modelo o una voz en curso. */
+    motoresCancelarInstalacion(): Promise<void>;
+    /** Guarda texto, subtítulos o audio en un archivo nuevo; el destino sale de «Guardar como». */
+    guardarSalidaVoz(
+      destino: string,
+      datos: string | Uint8Array,
+      tipo: 'txt' | 'srt' | 'wav',
+    ): Promise<{ archivo: string; bytes: number }>;
+    /**
+     * Instala el programa de mejora desde el catálogo (release oficial, con huella). Mientras la
+     * entrada no tenga huella oficial fijada falla con `catalogo.sin_huella` sin descargar nada.
+     */
+    mejoraInstalar(): Promise<void>;
+    /**
+     * Mejora una imagen PNG/JPEG/WebP ×2 o ×4 con el programa instalado, en un proceso aparte con
+     * tope de tiempo. Devuelve un PNG. Sin GPU o sin programa falla con error del catálogo: quien
+     * llama usa entonces el método clásico y lo dice.
+     */
+    mejoraEjecutar(
+      bytes: Uint8Array,
+      factor: FactorMejora,
+      modo: ModoMejora,
+    ): Promise<{ motor: 'ia'; bytes: Uint8Array; segundos: number }>;
+    /** Cancela la mejora en curso (mata solo ese proceso). */
+    mejoraCancelar(): Promise<void>;
+    /** Segundos que tardará (mide sobre muestras sintéticas la primera vez por factor). */
+    mejoraEstimar(ancho: number, alto: number, factor: FactorMejora): Promise<Estimacion>;
+    /** Guarda un SVG vectorizado tras la lista permitida por atributo; el destino sale de «Guardar como». */
+    guardarSvg(destino: string, texto: string): Promise<{ archivo: string; bytes: number }>;
+    /**
      * Comprime archivos y carpetas (elegidos en diálogos) a un `.zip` nuevo sin seguir enlaces y
      * sin pisar uno existente. Devuelve el peso antes y después.
      */
     comprimirZip(origenes: string[], destino: string): Promise<ResultadoZip>;
+    /**
+     * Contenido de un archivo comprimido (elegido con `sistema.elegirArchivo` o soltado), SIN
+     * extraer nada: lista con tamaños, avisos de seguridad y, con una carpeta existente, lo que se
+     * pisaría. `destino: null` = carpeta nueva junto al archivo.
+     */
+    descomprimirListar(
+      archivo: string,
+      destino: string | null,
+      limites?: Partial<LimitesDescomprimir>,
+    ): Promise<ListaArchivo>;
+    /**
+     * Extrae. `confirmado` y `sobrescribir` deben ser exactamente `true`; el avance llega por el
+     * evento `descomprimir:progreso`. Una a la vez.
+     */
+    descomprimirExtraer(
+      archivo: string,
+      destino: string | null,
+      opciones: {
+        confirmado: boolean;
+        sobrescribir?: boolean;
+        /** Qué hacer con los nombres que ya existen (por omisión, preguntar). */
+        conflictos?: PoliticaConflictos;
+        /** Contraseña del ZIP: viaja una vez, no se guarda ni se registra. */
+        contrasena?: string;
+        /** Nombres del listado que se quieren extraer (una carpeta trae su contenido). */
+        seleccion?: string[];
+        limites?: Partial<LimitesDescomprimir>;
+      },
+    ): Promise<ResultadoDescompresion>;
+    /**
+     * Prueba la integridad del archivo sin escribir nada (P11a). Comparte turno y evento de
+     * progreso con la extracción.
+     */
+    descomprimirProbar(
+      archivo: string,
+      opciones?: { contrasena?: string; limites?: Partial<LimitesDescomprimir> },
+    ): Promise<ResultadoPrueba>;
+    /** Formatos que este equipo puede crear (P11a). */
+    comprimirFormatos(): Promise<Record<FormatoCompresion, boolean>>;
+    /**
+     * Comprime (P11a) a un archivo nuevo elegido con «Guardar como»; los orígenes salen de un
+     * diálogo, de soltarlos o de un resultado de Buscar. `confirmado` debe ser exactamente `true`.
+     * El avance llega por el evento `comprimir:progreso`. Una a la vez.
+     */
+    comprimir(
+      origenes: string[],
+      destino: string,
+      opciones: {
+        formato: FormatoCompresion;
+        confirmado: boolean;
+        nivel?: number;
+        contrasena?: string;
+        partes?: number;
+        excluir?: string[];
+      },
+    ): Promise<ResultadoComprimir>;
+    /** Cancela la compresión en curso; `false` si no había ninguna. */
+    comprimirCancelar(): Promise<boolean>;
+    /** Cancela la extracción en curso; `false` si no había ninguna. */
+    descomprimirCancelar(): Promise<boolean>;
+    /** Área de juego de código (G2e): lenguajes con sus versiones instaladas y si hay uno en marcha. */
+    juegoEstado(): Promise<EstadoJuego>;
+    /**
+     * Ejecuta un fragmento EN ESTE EQUIPO (no es un sandbox): carpeta temporal propia, intérprete del
+     * catálogo, entorno mínimo, plazo (10 s por omisión, 60 máximo) y tope de salida. Uno a la vez.
+     */
+    juegoEjecutar(pedido: {
+      lenguaje: LenguajeJuego;
+      version: string | null;
+      codigo: string;
+      entrada?: string;
+      plazoSeg?: number;
+    }): Promise<ResultadoJuego>;
+    /** Detiene el fragmento en marcha (solo su proceso y su rama); false si no había ninguno. */
+    juegoDetener(): Promise<boolean>;
+    /** Guarda un fragmento en un archivo nuevo; el destino sale de `sistema.guardarArchivo`. */
+    juegoGuardar(
+      destino: string,
+      codigo: string,
+      lenguaje: LenguajeJuego,
+    ): Promise<{ archivo: string; bytes: number }>;
+    /** Lee un fragmento de un archivo elegido con `sistema.elegirArchivo` (.php, .js, .py, .sql, .go, .java, .sh). */
+    juegoAbrir(ruta: string): Promise<FragmentoAbierto>;
+    /** Retos guiados (P7): mapa por lenguaje con el progreso; sin soluciones ni pruebas ocultas. */
+    juegoTablero(): Promise<TableroJuego>;
+    /** Ejecuta el código con todas las pruebas del reto (mismos límites que `juegoEjecutar`) y anota el intento. */
+    juegoRetoProbar(pedido: {
+      id: string;
+      codigo: string;
+      version: string | null;
+    }): Promise<IntentoReto>;
+    /** Entrega la siguiente pista del reto (queda anotada y resta puntos); null si no quedan. */
+    juegoRetoPista(id: string): Promise<{ pista: TextoReto | null; tablero: TableroJuego }>;
+    /** Entrega la solución; el núcleo la niega hasta que se haya intentado. */
+    juegoRetoSolucion(id: string): Promise<{ solucion: string; tablero: TableroJuego }>;
+    /** Sonido al superar un reto (apagado por omisión). */
+    juegoSonido(activo: boolean): Promise<TableroJuego>;
+    /** Borra puntos, rachas e insignias. `confirmado` sale del diálogo de confirmación. */
+    juegoProgresoReiniciar(confirmado: boolean): Promise<TableroJuego>;
     /**
      * Optimiza un PDF en un hilo aparte; solo escribe el archivo nuevo si pesa menos
      * (`mejoro: false` y `archivo: null` si no).
      */
     optimizarPdf(origen: string, destino: string): Promise<ResultadoPdf>;
     /**
-     * Conversiones de documentos disponibles (D34). Las de `libreoffice` solo aparecen si
-     * LibreOffice ya está instalado (WolfCore Dev no lo instala); `libreOffice` dice si lo está.
+     * TODAS las conversiones de documentos (D34, G1d), cada una con `disponible`. Las de
+     * `libreoffice` solo se pueden hacer con ese motor (el del sistema o el oficial que descarga
+     * WolfCore Dev con huella SHA-256 fijada); `motor` dice cuál hay y si se puede descargar.
      */
-    conversionesDocumento(): Promise<{ conversiones: Conversion[]; libreOffice: boolean }>;
+    conversionesDocumento(): Promise<EstadoConversor>;
+    /**
+     * Unir, dividir o girar PDF: los orígenes salen de `sistema.elegirArchivo(s)` y el destino de
+     * `sistema.guardarArchivo`; el resultado es un archivo nuevo (varias partes, un .zip).
+     */
+    operarPdf(operacion: OperacionPdf): Promise<ResultadoOperacionPdf>;
+    /** Descarga el LibreOffice oficial (huella fija) y lo extrae sin instalarlo; sin administrador. */
+    libreOfficeInstalar(): Promise<void>;
+    /** Quita el LibreOffice que descargó WolfCore Dev (nunca el del sistema). */
+    libreOfficeQuitar(): Promise<void>;
+    /** Cancela la conversión u operación de PDF en curso; `false` si no había ninguna. */
+    cancelarConversion(): Promise<boolean>;
     /**
      * Convierte un documento elegido con `sistema.elegirArchivo` al formato `a`, en un archivo
      * nuevo junto al destino de `sistema.guardarArchivo` (nunca pisa uno existente; la extensión
@@ -1572,17 +3449,17 @@ export interface ApiEntorno {
   };
   memoria: {
     /**
-     * Lista lo que se podría liberar en ese modo (solo lee). `cerrar-programa` viene desmarcado y
-     * solo en `profundo`; nunca aparecen procesos del sistema, de otros usuarios, FlyEnv ni
-     * WolfCore Dev.
+     * Cuánto liberaría cada nivel (solo lee), calculado con los conjuntos de trabajo y la lista de
+     * espera de ahora. Lo que no se puede calcular viene `null` (la interfaz dice «No disponible»).
      */
-    plan(modo: ModoMemoria): Promise<PlanMemoria>;
+    estimar(): Promise<EstimacionMemoria>;
     /**
-     * Aplica las acciones elegidas del plan `planId` (el que devolvió `plan`; vale 5 minutos y solo
-     * el último). `confirmado` debe ser `true`. Nunca mata procesos: a un programa solo se le pide
-     * cerrar su ventana, y su memoria solo cuenta si de verdad se cerró.
+     * Libera la memoria del nivel: vacía el conjunto de trabajo de los procesos que le tocan (nunca
+     * cierra ni termina nada). `profundo` exige `confirmado === true` y pide permiso de
+     * administrador (UAC) para vaciar la lista de espera; sin confirmar no hace nada. Devuelve lo
+     * medido: memoria disponible antes y después.
      */
-    aplicar(planId: string, ids: string[], confirmado: true): Promise<ResultadoMemoria>;
+    liberar(nivel: NivelMemoria, confirmado?: boolean): Promise<ResultadoLiberacion>;
   };
   limpiezaDisco: {
     /**
@@ -1621,6 +3498,63 @@ export interface ApiEntorno {
      * antes de perderlos (el cierre de sesión del sistema nunca se bloquea).
      */
     avisarCambios(sinGuardar: boolean): Promise<void>;
+    /**
+     * Diálogo nativo «Guardar como…» (P7): devuelve el destino, que queda registrado solo para
+     * `guardarComo`. `extension` (sin punto) es la que elige el usuario en el editor.
+     */
+    elegirGuardar(nombreSugerido?: string, extension?: string): Promise<string | null>;
+    /**
+     * Guarda un archivo nuevo en el destino de `elegirGuardar` (con saltos y codificación a
+     * elección). Un destino que existe se reemplaza solo con `sobrescribirExistente`, con copia
+     * previa. Nunca un `.env`, ni la carpeta de datos; nombre o contenido con forma de secreto
+     * devuelven `reforzar` hasta que llegue `confirmadoRiesgo: true`.
+     */
+    guardarComo(ruta: string, opciones: OpcionesGuardarComo): Promise<ResultadoGuardarComoEditor>;
+    /**
+     * Registra un archivo soltado en la ventana (el preload saca la ruta del `File`; el renderer
+     * no la escribe). Devuelve la ruta para `abrir`, o `null` si no se pudo sacar.
+     */
+    soltado(archivo: unknown): Promise<string | null>;
+    /** Últimos archivos abiertos o guardados (los que ya no existen no salen). */
+    recientes(): Promise<string[]>;
+    /** Registra un reciente para abrirlo sin diálogo; `null` si ya no está en la lista. */
+    abrirReciente(ruta: string): Promise<string | null>;
+    /** Quita un archivo de los recientes, o toda la lista con `null`. */
+    olvidarReciente(ruta: string | null): Promise<void>;
+  };
+  editorPdf: {
+    /** Diálogo nativo para elegir un PDF: solo esa ruta se puede abrir. */
+    elegir(): Promise<string | null>;
+    /** Registra un PDF soltado en la ventana (la ruta la saca el preload del `File`). */
+    soltado(archivo: unknown): Promise<string | null>;
+    /**
+     * Lee el PDF elegido: devuelve sus bytes y los avisos de riesgo (scripts, acciones
+     * automáticas, adjuntos). Tope de 200 MB y cabecera `%PDF-`; este proceso no lo interpreta:
+     * la ventana lo pinta con pdf.js (sin Node, sin scripts).
+     */
+    abrir(ruta: string): Promise<PdfAbierto>;
+    /** Lee otro PDF elegido para insertar sus páginas en el abierto. */
+    leerParaInsertar(ruta: string): Promise<PdfAbierto>;
+    /** Diálogo nativo «Guardar como…» de un PDF (destino registrado solo para `guardar`). */
+    elegirGuardar(nombreSugerido: string): Promise<string | null>;
+    /**
+     * Guarda el PDF armado por la ventana: escritura atómica, con copia previa si el destino ya
+     * existía. Reemplazar el original exige `confirmadoSobrescribir: true`.
+     */
+    guardar(
+      destino: string,
+      datos: Uint8Array,
+      opciones?: { confirmadoSobrescribir?: boolean },
+    ): Promise<ResultadoGuardarPdf>;
+    /**
+     * Reemplaza el PDF que se abrió (la ruta de `abrir`): exige `confirmado === true`, deja antes
+     * una copia del original en la carpeta de datos y escribe de forma atómica.
+     */
+    reemplazar(ruta: string, datos: Uint8Array, confirmado: true): Promise<ResultadoGuardarPdf>;
+    /** Firmas guardadas para reutilizar (imágenes PNG, solo en este equipo). */
+    firmas(): Promise<FirmaGuardada[]>;
+    guardarFirma(nombre: string, pngBase64: string): Promise<FirmaGuardada>;
+    borrarFirma(id: string): Promise<void>;
   };
   diffCarpetas: {
     /**
@@ -1637,6 +3571,23 @@ export interface ApiEntorno {
      * registra la ruta (propósito «editor») y la devuelve para `abrirEnEditor`.
      */
     prepararEditor(idComparacion: string, idEntrada: number, lado: 'a' | 'b'): Promise<string>;
+  };
+  infoArchivo: {
+    /**
+     * Registra un archivo o una carpeta que el usuario eligió con el selector de archivos o soltó
+     * en la ventana (D55) y devuelve sus metadatos. El preload saca la ruta del `File` con
+     * `webUtils.getPathForFile`: el renderer nunca escribe una ruta. El proceso principal la
+     * valida (absoluta, local, sin prefijos de dispositivo ni UNC, sin enlaces) y comprueba que
+     * existe. Solo lectura.
+     */
+    elegir(archivo: unknown): Promise<InfoRuta>;
+    /** MD5, SHA-1 y SHA-256 de un archivo registrado con `elegir` (hasta 200 MB). */
+    hashes(ruta: string): Promise<HashesArchivo>;
+    /**
+     * Tamaño, archivos y subcarpetas de una carpeta registrada con `elegir`, con el análisis de
+     * Uso del disco (proceso aparte, cancelable con `discoUso.cancelar`, sin seguir enlaces).
+     */
+    carpeta(ruta: string): Promise<AnalisisDisco>;
   };
   discoUso: {
     /** Unidades locales que se pueden analizar (discos fijos y extraíbles). */
@@ -1657,17 +3608,221 @@ export interface ApiEntorno {
      */
     abrirCarpeta(idAnalisis: string, idFila: number): Promise<void>;
   };
+  /**
+   * Terminal remota (SSH y Telnet). Las sesiones viven en el proceso principal con un id opaco; la
+   * salida llega por `terminal:datos` y los cambios de fase (huella por confirmar, conectada,
+   * cerrada con su error) por `terminal:estado`. Ningún método devuelve un secreto.
+   */
+  terminalRemota: {
+    /** Hosts guardados (sin secretos). */
+    hosts(): Promise<HostGuardado[]>;
+    /** Crea (sin `id`) o reemplaza un host guardado. */
+    guardarHost(h: Omit<HostGuardado, 'id'> & { id?: string | null }): Promise<HostGuardado>;
+    /** Borra el host y su contraseña recordada. `confirmado` solo vale `true`. */
+    borrarHost(id: string, confirmado: true): Promise<void>;
+    /** Sesiones SSH y Telnet guardadas en PuTTY (lectura del registro; [] si no hay). */
+    sesionesPutty(): Promise<SesionPutty[]>;
+    /** Diálogo para elegir la clave privada; la ruta queda registrada para conectar. */
+    elegirClave(): Promise<string | null>;
+    /**
+     * Abre una sesión. `contrasena` y `frase` se usan y se olvidan; `usarGuardada` lee la del
+     * host; `recordar` la guarda cifrada (solo si la persona lo pidió).
+     */
+    conectar(
+      o: OpcionesConexionTerminal,
+      secretos?: {
+        contrasena?: string | null;
+        frase?: string | null;
+        usarGuardada?: boolean;
+        recordar?: boolean;
+      },
+    ): Promise<{ id: string }>;
+    hayContrasena(hostId: string): Promise<boolean>;
+    olvidarContrasena(hostId: string): Promise<void>;
+    escribir(id: string, datos: string): Promise<void>;
+    redimensionar(id: string, columnas: number, filas: number): Promise<void>;
+    /** Cierra la sesión y descarta su grabación sin guardar. */
+    cerrar(id: string): Promise<void>;
+    /** Respuesta a «¿confía en esta huella?» (fase `huella`). */
+    confirmarHuella(id: string, aceptar: boolean): Promise<void>;
+    huellas(): Promise<HuellaConocida[]>;
+    /** Borra la huella guardada de un servidor (tras un cambio de huella). Solo con `true`. */
+    olvidarHuella(host: string, puerto: number, confirmado: true): Promise<boolean>;
+    /** Empieza a grabar; `entrada` graba también las teclas (puede capturar contraseñas). */
+    iniciarGrabacion(id: string, entrada: boolean): Promise<void>;
+    detenerGrabacion(id: string): Promise<ResumenGrabacion>;
+    /** Diálogo «Guardar como» y escritura en un archivo nuevo; null si se cancela. */
+    guardarGrabacion(id: string, nombreSugerido?: string): Promise<{ ruta: string } | null>;
+    descartarGrabacion(id: string): Promise<void>;
+    /** Diálogo para abrir un .cast. */
+    elegirCast(): Promise<string | null>;
+    abrirCast(ruta: string): Promise<CastLeido>;
+    /** Posibles secretos y teclas grabadas antes de subir. */
+    revisarCast(ruta: string): Promise<RevisionCast>;
+    servidorAsciinema(): Promise<string>;
+    guardarServidorAsciinema(servidor: string): Promise<string>;
+    /** Sube el .cast a asciinema (solo tras el diálogo de confirmación). */
+    subirAsciinema(
+      ruta: string,
+      o: { titulo?: string | null; visibilidad: VisibilidadAsciinema; servidor?: string | null },
+      confirmado: true,
+    ): Promise<ResultadoSubidaAsciinema>;
+    /** Abre en el navegador del sistema la página para vincular este equipo a su cuenta. */
+    vincularAsciinema(servidor: string | null, confirmado: true): Promise<void>;
+  };
+  /**
+   * Agenda (P10): calendario, recordatorios y notas locales, `.ics` y la vista de solo lectura de
+   * Google Calendar. Los recordatorios suenan desde el proceso principal (`agenda:aviso`); la
+   * dirección secreta de Google nunca vuelve a la ventana: solo sus últimos 4 caracteres.
+   */
+  agenda: {
+    estado(): Promise<EstadoAgenda>;
+    crearEvento(e: EntradaAgendaEvento): Promise<Evento>;
+    editarEvento(id: string, e: EntradaAgendaEvento): Promise<Evento>;
+    borrarEvento(id: string): Promise<void>;
+    crearRecordatorio(r: EntradaAgendaRecordatorio): Promise<Recordatorio>;
+    editarRecordatorio(id: string, r: EntradaAgendaRecordatorio): Promise<Recordatorio>;
+    borrarRecordatorio(id: string): Promise<void>;
+    /** Pospone un aviso 5, 10 o 60 minutos. */
+    posponer(pendienteId: string, minutos: number): Promise<void>;
+    /** Cierra un aviso (o todos, sin id) sin posponerlo. */
+    descartar(pendienteId?: string): Promise<void>;
+    /** P4b: «Otra hora»: el aviso vuelve a sonar en ese instante (futuro, como mucho a un año). */
+    aplazar(pendienteId: string, hasta: number): Promise<void>;
+    crearNota(n: EntradaAgendaNota): Promise<Nota>;
+    editarNota(id: string, n: EntradaAgendaNota): Promise<Nota>;
+    borrarNota(id: string): Promise<void>;
+    /** «Guardar como» y escritura del `.ics`; `guardado: false` si se cancela. */
+    exportarIcs(): Promise<{ guardado: boolean }>;
+    /** Diálogo para abrir un `.ics` e importarlo; null si se cancela. */
+    importarIcs(): Promise<ResultadoImportacion | null>;
+    /** Guarda (cifrada) la dirección secreta de Google Calendar y baja el calendario. */
+    googleConfigurar(direccion: string): Promise<EstadoGoogle>;
+    googleQuitar(): Promise<void>;
+    googleRefrescar(): Promise<EstadoGoogle>;
+    googleEventos(): Promise<EventoExterno[]>;
+  };
+  /**
+   * P4b: historial de Zen-Pas. Se guarda en el equipo (sin secretos; de los adjuntos, nada) salvo
+   * que «Guardar el historial» esté apagado en Ajustes.
+   */
+  zenpas: {
+    conversaciones(): Promise<ResumenConversacion[]>;
+    buscar(consulta: string): Promise<ConversacionHallada[]>;
+    obtener(id: string): Promise<Conversacion>;
+    /** Guarda una pregunta y su respuesta en la conversación `id` (o en una nueva con `null`). */
+    guardarTurno(
+      id: string | null,
+      pregunta: string,
+      respuesta: string,
+    ): Promise<{ id: string; titulo: string }>;
+    renombrar(id: string, titulo: string): Promise<Conversacion>;
+    /** Exige `confirmado: true` (el diálogo de confirmación). */
+    borrar(id: string, confirmado: boolean): Promise<void>;
+  };
+  /** P4b: ajustes de historial, cambios remotos de Git y avisos por correo. */
+  p4: {
+    leer(): Promise<ConfigP4>;
+    configurar(cambios: CambiosP4): Promise<ConfigP4>;
+  };
+  /** P4b: cambios remotos de los repositorios de los proyectos (git fetch periódico, sin credenciales nuevas). */
+  remotos: {
+    estado(): Promise<EstadoRemotos>;
+    /** «Comprobar ahora». */
+    revisar(): Promise<EstadoRemotos>;
+    /**
+     * P11: novedades del remoto de un proyecto: commits entrantes y, con GitHub conectado, issues,
+     * pull requests y comentarios nuevos. Con `actualizar` consulta ahora (solo lectura).
+     */
+    novedades(sitioId: string, actualizar?: boolean): Promise<NovedadesRemoto>;
+    /** Marca novedades de GitHub como leídas en este equipo (todas con `null`). */
+    marcarLeidas(sitioId: string, ids: string[] | null): Promise<void>;
+    /** Abre una novedad en el navegador (solo https://github.com) y la marca como leída. */
+    abrirNovedad(sitioId: string, id: string): Promise<void>;
+  };
+  /** P4b: avisos por correo con el SMTP propio. La clave nunca viaja a la ventana. */
+  avisosCorreo: {
+    estado(): Promise<EstadoCorreoAvisos>;
+    /** «Enviar prueba»: exige `confirmado: true`. */
+    probar(confirmado: boolean): Promise<ResultadoEnvio>;
+    /** «Reintentar» del aviso de pausa: levanta la pausa por fallos seguidos. */
+    reintentar(): Promise<EstadoCorreoAvisos>;
+  };
+  /** Reloj (P10): alarmas persistentes, temporizadores y zonas; suenan desde el proceso principal. */
+  reloj: {
+    estado(): Promise<EstadoReloj>;
+    crearAlarma(a: EntradaAlarma): Promise<Alarma>;
+    editarAlarma(id: string, a: EntradaAlarma): Promise<Alarma>;
+    borrarAlarma(id: string): Promise<void>;
+    posponerAlarma(id: string): Promise<void>;
+    guardarZonas(zonas: string[]): Promise<string[]>;
+    crearTemporizador(t: EntradaTemporizador): Promise<Temporizador>;
+    pausarTemporizador(id: string): Promise<void>;
+    reanudarTemporizador(id: string): Promise<void>;
+    reiniciarTemporizador(id: string): Promise<void>;
+    borrarTemporizador(id: string): Promise<void>;
+  };
+  miRed: {
+    /** Carpetas que este equipo comparte, con las administrativas marcadas. */
+    carpetas(): Promise<CarpetaCompartida[]>;
+    /**
+     * Deja de compartir una carpeta de este equipo. `confirmado` solo vale `true` tras el diálogo
+     * firme (explica el permiso de administrador y el UAC); abre UN UAC y nunca corre en segundo
+     * plano. UAC cancelado o vencido: `estado` lo dice. No admite las administrativas. Lleva también la
+     * ruta que vio la persona: si la carpeta ya no es esa, no se quita nada.
+     */
+    dejarDeCompartir(
+      nombre: string,
+      ruta: string,
+      confirmado: true,
+    ): Promise<ResultadoDejarDeCompartir>;
+    /** Lectura pasiva: adaptadores, subred y tabla ARP. No envía paquetes. */
+    lectura(): Promise<LecturaRed>;
+    /** «Su conexión»: adaptador en uso y los demás activos (IP, puerta, DNS, DHCP). Solo lee. */
+    conexion(): Promise<ConexionRed>;
+    /**
+     * IP pública: consulta un servicio externo (ipify) SOLO al pulsar el botón; `confirmado` solo
+     * vale `true`. No se guarda en disco ni en los registros.
+     */
+    ipPublica(confirmado: true): Promise<ResultadoIpPublica>;
+    /**
+     * Escaneo por ping de la red del adaptador activo (solo privada, máximo un /24, nunca en una
+     * red pública de Windows). `confirmado` solo vale `true` tras el diálogo; avance por `red:escaneo`.
+     */
+    escanear(confirmado: true): Promise<ResultadoEscaneoRed>;
+    cancelarEscaneo(): Promise<boolean>;
+    /** Ping (4 paquetes) a un equipo de la lista. */
+    ping(ip: string): Promise<ResultadoPingEquipo>;
+    /** Carpetas compartidas de un equipo de la lista (consulta SMB, no un escaneo). */
+    carpetasDeEquipo(ip: string): Promise<ResultadoCarpetasDeEquipo>;
+    /** Abre un recurso listado por `carpetasDeEquipo`, solo por el clic de la persona. */
+    abrirRecurso(ip: string, recurso: string): Promise<void>;
+    /**
+     * Prueba de velocidad con speed.cloudflare.com (unos 25 MB de bajada y 10 MB de subida).
+     * `confirmado` solo vale `true` tras el aviso de datos; cancelable; no envía datos personales.
+     */
+    medirVelocidad(
+      confirmado: true,
+    ): Promise<
+      ResultadoVelocidad & { plan: { bajadaMb: number; subidaMb: number; totalMb: number } }
+    >;
+    cancelarVelocidad(): Promise<boolean>;
+  };
   compartir: {
     /**
      * Elige con el diálogo nativo lo que se va a compartir (una carpeta o un archivo); la ruta solo
      * sirve para `iniciar` si salió de aquí. null si se cancela.
      */
-    elegir(tipo: 'carpeta' | 'archivo'): Promise<string | null>;
+    elegir(tipo: 'carpeta' | 'archivo' | 'recibir'): Promise<string | null>;
     /**
      * Valida lo elegido igual que `iniciar` (los rechazos salen antes de confirmar) y devuelve la
      * ruta real; `difiere` es true si pasa por enlaces, uniones o nombres cortos.
      */
-    vista(ruta: string): Promise<{
+    vista(
+      ruta: string,
+      /** `recibir`: la ruta es una carpeta de destino elegida con `elegir('recibir')`. */
+      modo?: 'compartir' | 'recibir',
+    ): Promise<{
       ruta: string;
       real: string;
       tipo: 'carpeta' | 'archivo';
@@ -1685,9 +3840,75 @@ export interface ApiEntorno {
       duracionMin: DuracionCompartir,
       proveedor: ProveedorCompartir,
       confirmado: true,
+      /** Usuario y contraseña opcionales (Basic) además del código secreto del enlace. */
+      acceso?: { usuario: string; clave: string } | null,
+      /**
+       * «Recibir archivos» (G5a): con topes, la ruta es la carpeta de destino (de
+       * `elegir('recibir')`) y el enlace abre una página de subida.
+       */
+      recibir?: { maxArchivoMb: number; maxTotalMb: number } | null,
     ): Promise<EstadoCompartir>;
     /** «Dejar de compartir»: cierra el servidor y el túnel. */
     detener(): Promise<EstadoCompartir>;
+  };
+  /**
+   * Compartir en la red local por FTP (ronda usuario): un FTP propio de esta sesión con usuario y
+   * contraseña aleatorios, en 127.0.0.1 y la IP de la red local, que vence como el enlace. Sin
+   * cifrar: solo para redes de confianza. La ruta sale de `compartir.elegir`.
+   */
+  compartirFtp: {
+    estado(): Promise<EstadoCompartirFtp>;
+    /** Últimos accesos (entradas, descargas y subidas; nunca la contraseña). */
+    accesos(): Promise<AccesoCompartido[]>;
+    /**
+     * Abre el FTP con lo elegido. `confirmado` solo vale `true` tras el diálogo de la ventana; con
+     * `subir` (solo carpetas) lo recibido va a una subcarpeta nueva, con estos topes en MB.
+     */
+    iniciar(
+      ruta: string,
+      duracionMin: DuracionCompartir,
+      confirmado: true,
+      subir?: { maxArchivoMb: number; maxTotalMb: number } | null,
+    ): Promise<EstadoCompartirFtp>;
+    /** «Dejar de compartir»: cierra el FTP y corta las sesiones abiertas. */
+    detener(): Promise<EstadoCompartirFtp>;
+  };
+  /**
+   * Inspector de peticiones HTTP / webhooks (G3b): servidor propio solo en 127.0.0.1, con lo
+   * capturado en memoria (200 peticiones / 20 MB). Nunca arranca solo; la ventana lo apaga al
+   * cerrar la herramienta y el núcleo al cerrar la app.
+   */
+  inspector: {
+    estado(): Promise<EstadoInspector>;
+    /** Enciende en `puerto` (1024-65535) o, con null, en uno libre. */
+    iniciar(puerto: number | null): Promise<EstadoInspector>;
+    detener(): Promise<EstadoInspector>;
+    limpiar(): Promise<EstadoInspector>;
+    /** Resúmenes, los más recientes primero; los nuevos llegan por `inspector:peticion`. */
+    lista(): Promise<ResumenPeticionInspector[]>;
+    /** Detalle con las cabeceras sensibles enmascaradas. */
+    detalle(id: string): Promise<PeticionInspector>;
+    /** Valor real de una cabecera sensible («Mostrar»). */
+    revelar(id: string, indice: number): Promise<string>;
+    /** Valor real de un parámetro de consulta de nombre secreto («Mostrar»). */
+    revelarParametro(id: string, indice: number): Promise<string>;
+    /** Comando curl; los secretos como `<secreto>` salvo con `incluirSecretos`. */
+    curl(id: string, incluirSecretos: boolean): Promise<string>;
+    configurarRespuesta(r: RespuestaInspector): Promise<EstadoInspector>;
+    /** Reenvía a una URL http(s) que escribe el usuario, con tiempo límite. */
+    reenviar(id: string, url: string, incluirSensibles: boolean): Promise<RespuestaHttp>;
+    /** Verifica la firma HMAC con un secreto que no se guarda en ningún sitio. */
+    verificarFirma(
+      id: string,
+      esquema: EsquemaFirma,
+      secreto: string,
+      cabecera?: string,
+    ): Promise<ResultadoFirma>;
+    /** Exporta lo capturado por el diálogo nativo (la ruta no sale del proceso principal). */
+    exportar(formato: 'json' | 'har'): Promise<{ guardado: boolean }>;
+    /** Expone el inspector por un túnel; `confirmado` solo vale `true` tras el diálogo. */
+    abrirTunel(proveedor: ProveedorTunelInspector, confirmado: true): Promise<EstadoInspector>;
+    cerrarTunel(): Promise<EstadoInspector>;
   };
   captura: {
     /** Configuración, estado del sistema y del atajo global (D35). */
@@ -1701,8 +3922,40 @@ export interface ApiEntorno {
     ): Promise<{ config: CapturaConfig; atajo: ResultadoAtajo }>;
     /** Abre la captura (región, ventana o pantalla completa); las ventanas de la app se ocultan. */
     iniciar(modo: ModoCaptura): Promise<ResultadoIniciarCaptura>;
-    /** La imagen que la captura dejó para el conversor de imágenes; se entrega una sola vez. */
-    tomarPendiente(): Promise<ImagenPendiente | null>;
+    /**
+     * La imagen que la captura dejó para el conversor de imágenes (o, con `'ocr'`, para la imagen
+     * a texto); se entrega una sola vez y solo a su destino.
+     */
+    tomarPendiente(destino?: DestinoCaptura): Promise<ImagenPendiente | null>;
+  };
+  /**
+   * Grabación de pantalla (G2g), dentro de la herramienta de captura. Nada se graba sin el «sí» del
+   * usuario (`iniciar` exige `confirmado: true`); el indicador flotante y la vista previa son
+   * ventanas aparte con sus propios canales.
+   */
+  grabacion: {
+    /** Opciones, estado de la grabación y si el equipo puede grabar. */
+    leer(): Promise<EstadoGrabacionUi>;
+    /** Guarda solo los campos dados (validados) y devuelve las opciones resultantes. */
+    guardarConfig(cambios: CambiosGrabacion): Promise<GrabacionConfig>;
+    /** Pantallas y ventanas que se pueden grabar, con miniaturas pequeñas. */
+    fuentes(): Promise<FuenteGrabable[]>;
+    /** Abre el selector de área; el área elegida llega en `grabacion:estado`. */
+    elegirArea(): Promise<boolean>;
+    /** Busca los micrófonos del equipo (abre un instante un ayudante oculto). */
+    microfonos(): Promise<MicrofonoGrabacion[]>;
+    /** Empieza a grabar lo elegido; `confirmado` debe ser true (el usuario lo vio y aceptó). */
+    iniciar(origen: OrigenGrabacion, confirmado: boolean): Promise<void>;
+    /** Pausa, reanudación o detención de la grabación en curso. */
+    ordenar(orden: OrdenGrabadora): Promise<void>;
+    /** «Guardar como» (nunca pisa un archivo); null si se canceló. */
+    guardar(): Promise<{ archivo: string } | null>;
+    copiarRuta(): Promise<void>;
+    abrirCarpeta(): Promise<void>;
+    /** Vuelve a abrir la vista previa de la grabación terminada. */
+    verVistaPrevia(): Promise<void>;
+    /** Descarta la grabación (borra el temporal) y deja grabar otra. */
+    descartar(): Promise<void>;
   };
   buscar: {
     /**
@@ -1720,6 +3973,23 @@ export interface ApiEntorno {
      * con el propósito «editor» y la devuelve para `abrirEnEditor`. Caduca a los 15 minutos.
      */
     prepararEditor(idBusqueda: string, idResultado: number): Promise<string>;
+    /**
+     * «Abrir ubicación» (P11a): muestra el resultado, archivo o CARPETA, en el explorador del
+     * sistema, seleccionado dentro de la carpeta que lo contiene.
+     */
+    mostrarEnCarpeta(idBusqueda: string, idResultado: number): Promise<void>;
+    /** Copia al portapapeles la ruta completa del resultado. */
+    copiarRuta(idBusqueda: string, idResultado: number): Promise<void>;
+    /** Abre una terminal en la carpeta encontrada o en la que contiene al archivo encontrado. */
+    abrirTerminal(idBusqueda: string, idResultado: number): Promise<void>;
+    /**
+     * Prepara pasar el resultado a Comprimir o a Descomprimir: el proceso principal registra su
+     * ruta (solo para esas dos herramientas) y la devuelve.
+     */
+    prepararArchivador(
+      idBusqueda: string,
+      idResultado: number,
+    ): Promise<{ ruta: string; esCarpeta: boolean }>;
   };
   mcp: {
     estado(): Promise<EstadoMcp>;
@@ -1730,6 +4000,11 @@ export interface ApiEntorno {
     configuracion(): Promise<void>;
     /** Token nuevo: el anterior deja de valer al instante. */
     regenerarToken(): Promise<void>;
+    /**
+     * Ajuste «Permitir sin preguntar» (apagado por omisión): con él, los asistentes apagan
+     * servicios, cierran túneles y traen cambios sin la confirmación en la ventana.
+     */
+    permitirSinPreguntar(valor: boolean): Promise<boolean>;
     /**
      * Respuesta al diálogo de `mcp:confirmar` (los `datos` se muestran como texto plano). false si
      * la confirmación ya no estaba pendiente.
@@ -1797,6 +4072,53 @@ export interface ApiEntorno {
     /** Empieza a recibir `contenedor:lineas` (logs -f --tail 500) hasta `dejar`. */
     seguir(motor: MotorContenedores, id: string): Promise<void>;
     dejar(motor: MotorContenedores, id: string): Promise<void>;
+    /** Imágenes del motor; `enUso` marca las que algún contenedor referencia. */
+    imagenes(motor: MotorContenedores): Promise<Imagen[]>;
+    /** Volúmenes (solo lista: no hay forma de borrarlos desde aquí). */
+    volumenes(motor: MotorContenedores): Promise<Volumen[]>;
+    /** CPU y memoria de los contenedores en marcha (una muestra; tarda un par de segundos). */
+    uso(motor: MotorContenedores): Promise<UsoContenedor[]>;
+    /** Borra un contenedor DETENIDO; exige `confirmacion: true` (solo la pasa el diálogo). */
+    eliminar(motor: MotorContenedores, id: string, confirmacion: true): Promise<void>;
+    /** Quita una imagen sin uso (nunca con --force); exige `confirmacion: true`. */
+    quitarImagen(motor: MotorContenedores, imagen: string, confirmacion: true): Promise<void>;
+    /** Proyectos de WolfCore con compose.yaml o docker-compose.yml en su carpeta. */
+    composeProyectos(): Promise<ProyectoCompose[]>;
+    composeEstado(motor: MotorContenedores, proyecto: string): Promise<EstadoCompose>;
+    /**
+     * `up -d` o `down` (sin -v); exige `confirmacion: true` y la `huella` del estado que vio el
+     * usuario (si el archivo o los avisos cambiaron, falla con vista desfasada).
+     */
+    composeAccion(
+      motor: MotorContenedores,
+      proyecto: string,
+      accion: AccionCompose,
+      confirmacion: true,
+      huella: string,
+    ): Promise<void>;
+    /** Registros del proyecto (`contenedor:lineas` con `compose: true`) hasta `composeDejar`. */
+    composeSeguir(motor: MotorContenedores, proyecto: string): Promise<void>;
+    composeDejar(motor: MotorContenedores, proyecto: string): Promise<void>;
+    /** Estado de la máquina de Podman (sin Podman, sin máquina, apagada, encendida…). */
+    maquinaEstado(): Promise<EstadoMaquinaPodman>;
+    /**
+     * Crea la máquina predeterminada y la enciende (`podman machine init --now`): descarga la
+     * imagen oficial (~1 GB) y usa WSL. Exige `confirmacion: true`. El avance llega por
+     * `podman:maquina`; se corta con `maquinaCancelar`.
+     */
+    maquinaPreparar(confirmacion: true): Promise<void>;
+    maquinaEncender(): Promise<void>;
+    /** Apagar detiene todos sus contenedores: exige `confirmacion: true`. */
+    maquinaApagar(confirmacion: true): Promise<void>;
+    /** Corta la operación en marcha; false si no había ninguna. */
+    maquinaCancelar(): Promise<boolean>;
+    /** ¿Ya corrió aquí el contenedor de prueba? (su imagen está en el motor). Solo lee. */
+    pruebaHecha(motor: MotorContenedores): Promise<boolean>;
+    /**
+     * Corre el contenedor de prueba oficial del motor (`run --rm`, imagen fija): descarga una
+     * imagen diminuta. Exige `confirmacion: true`.
+     */
+    probar(motor: MotorContenedores, confirmacion: true): Promise<ResultadoPruebaContenedor>;
   };
   avisos: {
     /** Historial (hasta 200, los más nuevos primero). */
@@ -1809,6 +4131,92 @@ export interface ApiEntorno {
       nativas?: boolean;
       tipos?: Partial<Config['avisos']['tipos']>;
     }): Promise<Config['avisos']>;
+  };
+  /**
+   * Telegram (G3t): avisos y órdenes desde UN chat privado aprobado. El token se pega una vez, se
+   * guarda cifrado y no vuelve nunca a la ventana (solo sus cuatro últimos caracteres).
+   */
+  /**
+   * P11: avisos por WhatsApp con la API oficial de Meta (WhatsApp Cloud API). El token nunca
+   * vuelve a la ventana: solo si existe y sus cuatro últimos caracteres.
+   */
+  whatsapp: {
+    estado(): Promise<EstadoWhatsApp>;
+    configurar(cambios: CambiosWhatsApp): Promise<EstadoWhatsApp>;
+    /** Comprueba el token con Meta (lee el número) y solo entonces lo guarda cifrado. */
+    guardarToken(token: string): Promise<EstadoWhatsApp>;
+    /** Borra el token y apaga los avisos: exige `confirmado: true`. */
+    borrarToken(confirmado: boolean): Promise<EstadoWhatsApp>;
+    /** Vuelve a leer el número y el estado de la plantilla de avisos. */
+    comprobar(): Promise<EstadoWhatsApp>;
+    /** Mensaje de prueba real al número de destino: exige `confirmado: true`. */
+    probarEnvio(
+      cual: 'meta' | 'avisos',
+      ejemplo: { titulo: string; cuerpo: string },
+      confirmado: boolean,
+    ): Promise<EstadoWhatsApp>;
+    /** Borra el token y toda la configuración: exige `confirmado: true`. */
+    desvincular(confirmado: boolean): Promise<EstadoWhatsApp>;
+  };
+  telegram: {
+    estado(): Promise<EstadoTelegram>;
+    /** Valida el formato y `getMe`; solo entonces lo guarda cifrado y empieza a escuchar. */
+    guardarToken(token: string): Promise<{ usuario: string | null; nombre: string }>;
+    borrarToken(): Promise<void>;
+    /** `getMe` con el token guardado. */
+    probar(): Promise<{ usuario: string | null; nombre: string }>;
+    /** Q9: un texto fijo SOLO al chat vinculado; sin chat, `telegram.sin_chat`. */
+    probarEnvio(): Promise<void>;
+    /** Q9: quita el webhook activo (causa del 409); `confirmado` sale del diálogo. */
+    quitarWebhook(confirmado: true): Promise<void>;
+    activar(activo: boolean): Promise<void>;
+    /** `confirmado` sale SOLO del diálogo de la ventana (el núcleo exige `true`). */
+    aprobarChat(chatId: number, confirmado: true): Promise<void>;
+    rechazarPendiente(chatId: number): Promise<void>;
+    desvincular(confirmado: true): Promise<void>;
+    configurar(cambios: {
+      avisos?: Partial<Record<TipoAviso, boolean>>;
+      /** `null` = el modelo local. */
+      proveedorIa?: string | null;
+      /** Con `proveedorIa: null`: el modelo local elegido (`null` = Automático). */
+      modeloLocal?: { motor: 'ollama' | 'lmstudio'; modelo: string } | null;
+      nubeAceptada?: boolean;
+      /** Q9: cuándo responder también con una nota de voz. */
+      respuestaVoz?: 'nunca' | 'voz' | 'siempre';
+      /** Q9: id de la voz neuronal de IA › Voz (sin prefijo); `null` = solo texto. */
+      vozRespuesta?: string | null;
+    }): Promise<void>;
+    registro(): Promise<EntradaRegistroTelegram[]>;
+    borrarRegistro(): Promise<void>;
+    /** P9a: eventos con id (más nuevos primero), sin tokens ni secretos. */
+    eventos(): Promise<EventoTelegram[]>;
+    borrarEventos(): Promise<void>;
+    /** Elige dónde guardar y escribe el CSV (fórmulas neutralizadas). */
+    exportarEventos(): Promise<{ guardado: boolean }>;
+    /** P9b: crea el PIN de las acciones remotas (6 a 12 dígitos; solo desde la app). */
+    crearPin(pin: string): Promise<void>;
+    /** Cambia el PIN: exige el actual. */
+    cambiarPin(actual: string, nuevo: string): Promise<void>;
+    /** Quita el PIN (exige el actual): las acciones remotas quedan apagadas. */
+    quitarPin(actual: string): Promise<void>;
+    /** PIN olvidado: con correo vinculado exige el código; `confirmado` sale SOLO del diálogo. */
+    restablecerPin(datos: { nuevo: string; codigo?: string }, confirmado: true): Promise<void>;
+    /** Activa o apaga acciones remotas (vienen apagadas; activar exige PIN). */
+    configurarAcciones(cambios: Partial<Record<AccionRemota, boolean>>): Promise<void>;
+    /** Envía un código a la dirección nueva por el proveedor SMTP elegido (de Correo). */
+    /** Con un correo ya vinculado, `autorizacion` (PIN actual o código a ese correo) es obligatoria. */
+    solicitarVinculoCorreo(
+      direccion: string,
+      proveedor: string,
+      autorizacion: AutorizacionCorreoUi | null,
+      confirmado: true,
+    ): Promise<void>;
+    confirmarVinculoCorreo(codigo: string): Promise<void>;
+    quitarCorreo(autorizacion: AutorizacionCorreoUi | null, confirmado: true): Promise<void>;
+    /** M1: código al correo ACTUAL que autoriza cambiarlo o quitarlo. */
+    solicitarCodigoCorreoActual(): Promise<void>;
+    /** PIN olvidado: envía un código al correo de recuperación (y lo avisa en Telegram). */
+    solicitarRestablecer(): Promise<void>;
   };
   doctor: {
     /** Corre las revisiones pedidas (todas por defecto). */
@@ -1870,13 +4278,67 @@ export const RUTAS_IPC = [
   'perfiles.instantaneas',
   'perfiles.quitarCaAnterior',
   'perfiles.instantanea',
+  'proyectoPortable.vistaExportar',
+  'proyectoPortable.elegirDestino',
+  'proyectoPortable.exportar',
+  'proyectoPortable.elegirArchivo',
+  'proyectoPortable.soltado',
+  'proyectoPortable.vistaImportar',
+  'proyectoPortable.requisitos',
+  'proyectoPortable.importar',
+  'respaldoNube.config',
+  'respaldoNube.elegirCarpeta',
+  'respaldoNube.sugerencias',
+  'respaldoNube.guardar',
+  'respaldoNube.lista',
+  'respaldoNube.respaldar',
+  'respaldoNube.verificar',
+  'respaldoNube.preparar',
+  'respaldoNube.descartar',
+  'copias.estado',
+  'copias.sugerencias',
+  'copias.elegirCarpeta',
+  'copias.guardar',
+  'copias.guardarClavesS3',
+  'copias.borrarClavesS3',
+  'copias.recordarContrasena',
+  'copias.olvidarContrasena',
+  'copias.probar',
+  'copias.hacer',
+  'copias.hacerProyecto',
+  'copias.hacerBase',
+  'copias.lista',
+  'copias.preparar',
+  'copias.elegirCarpetaRestaurar',
+  'copias.restaurar',
+  'copias.descartar',
   'sitios.listar',
+  'sitios.sufijo',
+  'sitios.cambiarSufijo',
   'sitios.guardar',
   'sitios.borrar',
   'sitios.aplicar',
   'sitios.phpSitio',
   'sitios.guardarPhpIni',
   'sitios.xdebug',
+  'sitios.subdominiosPrevia',
+  'sitios.subdominios',
+  'sitios.alAbrir',
+  'sitios.bajoDemanda',
+  'sitios.servidorWeb',
+  'sitios.cambiarServidorWeb',
+  'pruebas.estado',
+  'pruebas.ejecutar',
+  'pruebas.cancelar',
+  'sandbox.disponibilidad',
+  'sandbox.vistaPrevia',
+  'sandbox.abrir',
+  'sandbox.estadoGuiado',
+  'sandbox.activar',
+  'sandbox.reiniciar',
+  'sandbox.cancelarReinicio',
+  'sandbox.vistaPreviaCarpeta',
+  'sandbox.abrirCarpeta',
   'sitios.launchJsonVista',
   'sitios.launchJson',
   'nginx.vista',
@@ -1904,10 +4366,22 @@ export const RUTAS_IPC = [
   'workspaces.borrar',
   'workspaces.iniciar',
   'workspaces.detener',
+  'ayuda.exportar',
+  'guias.exportar',
+  'arranque.resumen',
+  'arranque.autoIniciarServicio',
+  'arranque.autoIniciarProceso',
+  'arranque.fijarGrupo',
+  'arranque.sistema',
+  'arranque.fijarSistema',
+  'arranque.fijarAbrirEnBandeja',
+  'servicios.comprobarPuertoWeb',
+  'servicios.cambiarPuertosWeb',
   'servicios.estados',
   'servicios.iniciar',
   'servicios.detener',
   'servicios.iniciarTodo',
+  'servicios.porArrancar',
   'servicios.detenerTodo',
   'servicios.cambiarPuerto',
   'servicios.borrarDatos',
@@ -1926,7 +4400,12 @@ export const RUTAS_IPC = [
   'bd.lentasCambiar',
   'bd.lentasLeer',
   'bd.lentasLiteral',
+  'bd.registroEstado',
+  'bd.registroCambiar',
+  'bd.registroLeer',
+  'bd.registroBorrar',
   'bd.esquema',
+  'bd.exportarDiagrama',
   'bd.carpetaRespaldos',
   'bd.tieneTablas',
   'bd.formato',
@@ -1950,10 +4429,16 @@ export const RUTAS_IPC = [
   'pgvector.instalarBuildTools',
   'pgvector.compilarEInstalar',
   'pgvector.activar',
+  'pgvector.estadoBases',
+  'pgvector.plantillaEstado',
+  'pgvector.activarEnBases',
+  'pgvector.plantilla',
   'https.estado',
   'https.instalarCA',
   'https.quitarCA',
   'https.cambiarPuerto',
+  'https.dominiosFueraDeCa',
+  'https.ampliarCa',
   'composer.version',
   'composer.instalar',
   'composer.actualizar',
@@ -1963,12 +4448,18 @@ export const RUTAS_IPC = [
   'terminal.cambiarPorDefecto',
   'path.estado',
   'path.cambiar',
+  'path.leer',
+  'path.vistaPrevia',
+  'path.guardar',
+  'path.ultimoRespaldo',
+  'path.deshacer',
   'cli.estado',
   'cli.cambiarPath',
   'adminer.instalar',
   'adminer.disponibilidad',
   'adminer.url',
   'adminer.proyecto',
+  'adminer.relacion',
   'phpmyadmin.instalar',
   'phpmyadmin.disponibilidad',
   'accesoBd.abrir',
@@ -1992,11 +4483,36 @@ export const RUTAS_IPC = [
   'ia.probar',
   'ia.espacioUsado',
   'ia.infoDescarga',
+  'ia.compatibilidad',
   'ia.bloqueEnv',
   'ia.sugeridos',
+  'ia.recomendacion',
+  'ia.explorarOllama',
+  'ia.actualizarCatalogo',
+  'ia.explorarLmStudio',
+  'ia.lmStudioDescargar',
+  'ia.lmStudioCancelar',
+  'ia.lmStudioEstado',
+  'ia.lmStudioProveedor',
+  'ia.lmStudioIniciarServidor',
+  'ia.lmStudioAbrir',
+  'ia.localesIa',
+  'ia.cambiarPuertoLocalIa',
+  'ia.autoIniciarLocalIa',
+  'ia.instalarOmniRoute',
+  'ia.detectarOmniRoute',
+  'ia.iniciarOmniRoute',
+  'ia.detenerOmniRoute',
+  'ia.terminalOmniRoute',
+  'ia.usarClaveOmniRoute',
   'ia.proveedores',
   'ia.guardarProveedor',
   'ia.borrarProveedor',
+  'ia.plantillasExportar',
+  'ia.plantillasVistaPrevia',
+  'ia.plantillasImportar',
+  'ia.plantillasExportarArchivo',
+  'ia.plantillasAbrirArchivo',
   'ia.guardarClave',
   'ia.borrarClave',
   'ia.estadoClave',
@@ -2005,12 +4521,69 @@ export const RUTAS_IPC = [
   'ia.probarMensaje',
   'ia.previsualizarEnv',
   'ia.escribirEnv',
+  'ia.reglasVistaPrevia',
+  'ia.reglasEscribir',
+  'ia.reglasEstado',
+  'ia.reglasLeer',
+  'ia.reglasEdicionVistaPrevia',
+  'ia.reglasEdicionEscribir',
+  'ia.salud',
+  'ia.usoResumen',
+  'ia.usoExportar',
+  'ia.usoBorrar',
+  'ia.combos',
+  'ia.guardarCombo',
+  'ia.borrarCombo',
+  'ia.comboVistaPrevia',
+  'ia.comboProbar',
+  'ia.comboAplicar',
+  'lobo.estado',
+  'lobo.preguntar',
+  'lobo.cancelar',
+  'lobo.calentar',
+  'chat.estado',
+  'chat.revisar',
+  'chat.extraerDocumento',
+  'chat.olvidarDocumento',
+  'chat.conversaciones',
+  'chat.obtener',
+  'chat.renombrar',
+  'chat.borrar',
+  'chat.borrarTodo',
+  'chat.enviar',
+  'chat.cancelar',
+  'chat.aceptarNube',
+  'chat.revocarNube',
+  'chat.exportar',
+  'chat.guardarCodigo',
+  'dictado.estado',
+  'dictado.guardar',
+  'dictado.transcribir',
+  'dictado.cancelar',
+  'lecturaNube.estado',
+  'lecturaNube.guardar',
+  'lecturaNube.sintetizar',
+  'lecturaNube.cancelar',
+  'vocesNube.estado',
+  'vocesNube.guardar',
+  'vocesNube.guardarClave',
+  'vocesNube.borrarClave',
+  'vocesNube.voces',
+  'vocesNube.sintetizar',
+  'vocesNube.cancelar',
+  'vocesWindows.listar',
+  'vocesWindows.sintetizar',
+  'vocesWindows.cancelar',
   'agentes.estado',
   'agentes.version',
   'agentes.instalar',
-  'agentes.registrarMcp',
-  'agentes.quitarMcp',
+  'agentes.appsGui',
   'agentes.abrir',
+  'asistentes.estado',
+  'asistentes.vistaPrevia',
+  'asistentes.aplicar',
+  'asistentes.copiarConfiguracion',
+  'asistentes.abrirCarpeta',
   'mailpit.noLeidos',
   'correo.captadores',
   'correo.elegir',
@@ -2029,12 +4602,22 @@ export const RUTAS_IPC = [
   'instalador.instalar',
   'instalador.instalados',
   'instalador.desinstalar',
+  'instalador.cancelar',
+  'primerosPasos.estado',
+  'primerosPasos.enUso',
+  'primerosPasos.plan',
+  'primerosPasos.carpeta',
+  'primerosPasos.prepararCarpeta',
+  'primerosPasos.deshacerSitio',
+  'primerosPasos.comprobarSitio',
   'limpiezaVersiones.sinUso',
   'limpiezaVersiones.limpiar',
   'limpiezaVersiones.papelera',
   'limpiezaVersiones.recuperar',
   'catalogo.versiones',
   'catalogo.silenciar',
+  'catalogo.herramientas',
+  'catalogo.lenguajesSistema',
   'instancias.lista',
   'instancias.crear',
   'instancias.iniciar',
@@ -2074,6 +4657,8 @@ export const RUTAS_IPC = [
   'sistema.elegirArchivo',
   'sistema.abrirUrl',
   'sistema.abrirGrabadora',
+  'sistema.abrirActivacionWindows',
+  'sistema.abrirVariablesEntorno',
   'sistema.abrirCarpeta',
   'sistema.copiar',
   'sistema.version',
@@ -2088,22 +4673,28 @@ export const RUTAS_IPC = [
   'proyectos.resumenReceta',
   'proyectos.crearSitio',
   'proyectos.crear',
+  'proyectos.requisitos',
   'proyectos.huellaWordpress',
   'proyectos.confiar',
   'plantillas.lista',
   'plantillas.vistaPrevia',
   'plantillas.guardar',
   'plantillas.borrar',
+  'plantillas.vistaPreviaCarpeta',
+  'plantillas.guardarCarpeta',
+  'plantillas.renombrar',
   'env.ver',
   'env.revelar',
   'env.vistaPrevia',
   'env.guardar',
   'env.copias',
+  'env.propuestaRedis',
   'env.restaurarCopia',
   'env.usarUsuarioPropio',
   'importar.vistaPrevia',
   'importar.ejecutar',
   'importar.cancelar',
+  'topologia.servicios',
   'git.disponible',
   'git.clonar',
   'git.estado',
@@ -2115,7 +4706,21 @@ export const RUTAS_IPC = [
   'github.borrarToken',
   'github.hayToken',
   'github.instalarGh',
-  'github.iniciarSesionGh',
+  'github.estadoSesion',
+  'github.iniciarSesion',
+  'github.cancelarSesion',
+  'github.cerrarSesion',
+  'github.abrirDispositivo',
+  'github.analizarPublicacion',
+  'github.publicar',
+  'github.estadoAvisos',
+  'github.configurarAvisos',
+  'github.abrirAviso',
+  'github.marcarAvisoLeido',
+  'git.previaTraer',
+  'git.grafo',
+  'git.cambios',
+  'git.diff',
   'runtimes.instalados',
   'runtimes.proyecto',
   'procesos.iniciar',
@@ -2139,14 +4744,130 @@ export const RUTAS_IPC = [
   'registros.abrirCarpeta',
   'herramientas.puertos',
   'herramientas.finalizarProceso',
+  'herramientas.finalizarProcesoElevado',
   'herramientas.limpiarBom',
   'herramientas.emitirCertificado',
   'herramientas.entorno',
+  'herramientas.equipo',
+  'herramientas.saludDiscos',
+  'herramientas.saludDiscosAdmin',
+  'herramientas.eventosDisco',
+  'herramientas.formatoUnidades',
   'herramientas.leerImagen',
   'herramientas.guardarImagen',
+  'herramientas.tamanoRedimensionado',
+  'herramientas.guardarImagenJunto',
+  'herramientas.guardarImagenConvertida',
+  'herramientas.guardarSvg',
+  'herramientas.mejoraEstado',
+  'herramientas.edicionWindows',
+  'herramientas.wslEstado',
+  'herramientas.wslAbrir',
+  'herramientas.wslGuiadoEstado',
+  'herramientas.wslDistrosOfrecidas',
+  'herramientas.wslAbrirCaracteristicas',
+  'herramientas.wslInstalar',
+  'herramientas.wslReiniciar',
+  'herramientas.wslCancelarReinicio',
+  'herramientas.edicionProteccion',
+  'herramientas.edicionAbrirProteccion',
+  'herramientas.edicionPuntoRestauracion',
+  'herramientas.edicionCambiarAPro',
+  'herramientas.ohMyPoshEstado',
+  'herramientas.ohMyPoshInstalar',
+  'herramientas.ohMyPoshVista',
+  'herramientas.ohMyPoshTemas',
+  'herramientas.ohMyPoshTemaVista',
+  'herramientas.ohMyPoshInstalarTemas',
+  'herramientas.ohMyPoshAplicar',
+  'herramientas.ohMyPoshCorregirPolitica',
+  'herramientas.ohMyPoshInstalarFuente',
+  'herramientas.ohMyPoshAbrirTerminal',
+  'herramientas.terminalPiezasEstado',
+  'herramientas.terminalPiezasComando',
+  'herramientas.terminalPiezasInstalar',
+  'herramientas.terminalPiezasAbrirInstalacion',
+  'herramientas.terminalPiezasProbar',
+  'herramientas.terminalPiezasVista',
+  'herramientas.terminalPiezasAplicar',
+  'herramientas.appWingetComando',
+  'herramientas.appWingetEstado',
+  'herramientas.appWingetInstalar',
+  'herramientas.pwsh7Estado',
+  'herramientas.pwsh7Instalar',
+  'herramientas.aparienciaTerminalEstado',
+  'herramientas.aparienciaTerminalVista',
+  'herramientas.aparienciaTerminalAplicar',
+  'herramientas.aparienciaTerminalDeshacerVista',
+  'herramientas.aparienciaTerminalDeshacer',
+  'herramientas.fuenteTerminalesEstado',
+  'herramientas.fuenteTerminalesVista',
+  'herramientas.fuenteTerminalesAplicar',
+  'herramientas.fuenteTerminalesDeshacerVista',
+  'herramientas.fuenteTerminalesDeshacer',
+  'herramientas.promptWslEstado',
+  'herramientas.promptWslDetalle',
+  'herramientas.promptWslComando',
+  'herramientas.promptWslInstalar',
+  'herramientas.promptWslTemas',
+  'herramientas.promptWslVistaTema',
+  'herramientas.promptWslAplicarTema',
+  'herramientas.promptWslDeshacerVista',
+  'herramientas.promptWslDeshacer',
+  'herramientas.fuentesNerdEstado',
+  'herramientas.fuentesNerdInstalar',
+  'herramientas.fuentesNerdQuitar',
+  'herramientas.ocrEstado',
+  'herramientas.ocrInstalarIdioma',
+  'herramientas.ocrQuitarIdioma',
+  'herramientas.ocrReconocer',
+  'herramientas.ocrCancelar',
+  'herramientas.vozEstado',
+  'herramientas.vozInstalarMotor',
+  'herramientas.vozQuitarMotor',
+  'herramientas.vozInstalarVoz',
+  'herramientas.vozQuitarVoz',
+  'herramientas.vozSintetizar',
+  'herramientas.vozCancelar',
+  'herramientas.transcripcionEstado',
+  'herramientas.transcripcionInstalarMotor',
+  'herramientas.transcripcionQuitarMotor',
+  'herramientas.transcripcionInstalarModelo',
+  'herramientas.transcripcionQuitarModelo',
+  'herramientas.transcribirArchivo',
+  'herramientas.transcribirGrabacion',
+  'herramientas.transcripcionCancelar',
+  'herramientas.motoresCancelarInstalacion',
+  'herramientas.guardarSalidaVoz',
+  'herramientas.mejoraInstalar',
+  'herramientas.mejoraEjecutar',
+  'herramientas.mejoraCancelar',
+  'herramientas.mejoraEstimar',
   'herramientas.comprimirZip',
+  'herramientas.descomprimirListar',
+  'herramientas.descomprimirExtraer',
+  'herramientas.descomprimirCancelar',
+  'herramientas.descomprimirProbar',
+  'herramientas.comprimirFormatos',
+  'herramientas.comprimir',
+  'herramientas.comprimirCancelar',
+  'herramientas.juegoEstado',
+  'herramientas.juegoEjecutar',
+  'herramientas.juegoDetener',
+  'herramientas.juegoGuardar',
+  'herramientas.juegoAbrir',
+  'herramientas.juegoTablero',
+  'herramientas.juegoRetoProbar',
+  'herramientas.juegoRetoPista',
+  'herramientas.juegoRetoSolucion',
+  'herramientas.juegoSonido',
+  'herramientas.juegoProgresoReiniciar',
   'herramientas.optimizarPdf',
   'herramientas.conversionesDocumento',
+  'herramientas.operarPdf',
+  'herramientas.libreOfficeInstalar',
+  'herramientas.libreOfficeQuitar',
+  'herramientas.cancelarConversion',
   'herramientas.convertirDocumento',
   'clienteHttp.estado',
   'clienteHttp.enviar',
@@ -2166,8 +4887,8 @@ export const RUTAS_IPC = [
   'laboratorioGit.ejecutar',
   'laboratorioGit.escribirArchivo',
   'laboratorioGit.reiniciar',
-  'memoria.plan',
-  'memoria.aplicar',
+  'memoria.estimar',
+  'memoria.liberar',
   'limpiezaDisco.analizar',
   'limpiezaDisco.limpiar',
   'limpiezaDisco.cancelar',
@@ -2176,34 +4897,173 @@ export const RUTAS_IPC = [
   'editorCodigo.abrir',
   'editorCodigo.guardar',
   'editorCodigo.avisarCambios',
+  'editorCodigo.elegirGuardar',
+  'editorCodigo.guardarComo',
+  'editorCodigo.soltado',
+  'editorCodigo.recientes',
+  'editorCodigo.abrirReciente',
+  'editorCodigo.olvidarReciente',
+  'editorPdf.elegir',
+  'editorPdf.soltado',
+  'editorPdf.abrir',
+  'editorPdf.leerParaInsertar',
+  'editorPdf.elegirGuardar',
+  'editorPdf.guardar',
+  'editorPdf.reemplazar',
+  'editorPdf.firmas',
+  'editorPdf.guardarFirma',
+  'editorPdf.borrarFirma',
   'diffCarpetas.comparar',
   'diffCarpetas.cancelar',
   'diffCarpetas.archivo',
   'diffCarpetas.prepararEditor',
+  'infoArchivo.registrar',
+  'infoArchivo.hashes',
+  'infoArchivo.carpeta',
   'discoUso.unidades',
   'discoUso.analizar',
   'discoUso.analizarUnidad',
   'discoUso.cancelar',
   'discoUso.abrirCarpeta',
+  'miRed.carpetas',
+  'miRed.dejarDeCompartir',
+  'terminalRemota.hosts',
+  'terminalRemota.guardarHost',
+  'terminalRemota.borrarHost',
+  'terminalRemota.sesionesPutty',
+  'terminalRemota.elegirClave',
+  'terminalRemota.conectar',
+  'terminalRemota.hayContrasena',
+  'terminalRemota.olvidarContrasena',
+  'terminalRemota.escribir',
+  'terminalRemota.redimensionar',
+  'terminalRemota.cerrar',
+  'terminalRemota.confirmarHuella',
+  'terminalRemota.huellas',
+  'terminalRemota.olvidarHuella',
+  'terminalRemota.iniciarGrabacion',
+  'terminalRemota.detenerGrabacion',
+  'terminalRemota.guardarGrabacion',
+  'terminalRemota.descartarGrabacion',
+  'terminalRemota.elegirCast',
+  'terminalRemota.abrirCast',
+  'terminalRemota.revisarCast',
+  'terminalRemota.servidorAsciinema',
+  'terminalRemota.guardarServidorAsciinema',
+  'terminalRemota.subirAsciinema',
+  'terminalRemota.vincularAsciinema',
+  'agenda.estado',
+  'agenda.crearEvento',
+  'agenda.editarEvento',
+  'agenda.borrarEvento',
+  'agenda.crearRecordatorio',
+  'agenda.editarRecordatorio',
+  'agenda.borrarRecordatorio',
+  'agenda.posponer',
+  'agenda.descartar',
+  'chat.buscar',
+  'agenda.aplazar',
+  'zenpas.conversaciones',
+  'zenpas.buscar',
+  'zenpas.obtener',
+  'zenpas.guardarTurno',
+  'zenpas.renombrar',
+  'zenpas.borrar',
+  'p4.leer',
+  'p4.configurar',
+  'remotos.estado',
+  'remotos.revisar',
+  'remotos.novedades',
+  'remotos.marcarLeidas',
+  'remotos.abrirNovedad',
+  'avisosCorreo.estado',
+  'avisosCorreo.probar',
+  'avisosCorreo.reintentar',
+  'agenda.crearNota',
+  'agenda.editarNota',
+  'agenda.borrarNota',
+  'agenda.exportarIcs',
+  'agenda.importarIcs',
+  'agenda.googleConfigurar',
+  'agenda.googleQuitar',
+  'agenda.googleRefrescar',
+  'agenda.googleEventos',
+  'reloj.estado',
+  'reloj.crearAlarma',
+  'reloj.editarAlarma',
+  'reloj.borrarAlarma',
+  'reloj.posponerAlarma',
+  'reloj.guardarZonas',
+  'reloj.crearTemporizador',
+  'reloj.pausarTemporizador',
+  'reloj.reanudarTemporizador',
+  'reloj.reiniciarTemporizador',
+  'reloj.borrarTemporizador',
+  'miRed.lectura',
+  'miRed.conexion',
+  'miRed.ipPublica',
+  'miRed.escanear',
+  'miRed.cancelarEscaneo',
+  'miRed.ping',
+  'miRed.carpetasDeEquipo',
+  'miRed.abrirRecurso',
+  'miRed.medirVelocidad',
+  'miRed.cancelarVelocidad',
   'compartir.elegir',
   'compartir.vista',
   'compartir.estado',
   'compartir.accesos',
   'compartir.iniciar',
   'compartir.detener',
+  'compartirFtp.estado',
+  'compartirFtp.accesos',
+  'compartirFtp.iniciar',
+  'compartirFtp.detener',
+  'inspector.estado',
+  'inspector.iniciar',
+  'inspector.detener',
+  'inspector.limpiar',
+  'inspector.lista',
+  'inspector.detalle',
+  'inspector.revelar',
+  'inspector.revelarParametro',
+  'inspector.curl',
+  'inspector.respuesta',
+  'inspector.reenviar',
+  'inspector.firma',
+  'inspector.exportar',
+  'inspector.abrirTunel',
+  'inspector.cerrarTunel',
   'captura.leer',
   'captura.guardarConfig',
   'captura.iniciar',
   'captura.tomarPendiente',
+  'grabacion.leer',
+  'grabacion.guardarConfig',
+  'grabacion.fuentes',
+  'grabacion.elegirArea',
+  'grabacion.microfonos',
+  'grabacion.iniciar',
+  'grabacion.ordenar',
+  'grabacion.guardar',
+  'grabacion.copiarRuta',
+  'grabacion.abrirCarpeta',
+  'grabacion.verVistaPrevia',
+  'grabacion.descartar',
   'buscar.iniciar',
   'buscar.cancelar',
   'buscar.prepararEditor',
+  'buscar.mostrarEnCarpeta',
+  'buscar.copiarRuta',
+  'buscar.abrirTerminal',
+  'buscar.prepararArchivador',
   'mcp.estado',
   'mcp.iniciar',
   'mcp.detener',
   'mcp.cambiarPuerto',
   'mcp.configuracion',
   'mcp.regenerarToken',
+  'mcp.permitirSinPreguntar',
   'mcp.responderConfirmacion',
   'sistema.guardarArchivo',
   'sistema.elegirArchivos',
@@ -2225,10 +5085,60 @@ export const RUTAS_IPC = [
   'contenedores.accion',
   'contenedores.seguir',
   'contenedores.dejar',
+  'contenedores.imagenes',
+  'contenedores.volumenes',
+  'contenedores.uso',
+  'contenedores.eliminar',
+  'contenedores.quitarImagen',
+  'contenedores.composeProyectos',
+  'contenedores.composeEstado',
+  'contenedores.composeAccion',
+  'contenedores.composeSeguir',
+  'contenedores.composeDejar',
+  'contenedores.maquinaEstado',
+  'contenedores.maquinaPreparar',
+  'contenedores.maquinaEncender',
+  'contenedores.maquinaApagar',
+  'contenedores.maquinaCancelar',
+  'contenedores.pruebaHecha',
+  'contenedores.probar',
   'avisos.lista',
   'avisos.marcarLeidos',
   'avisos.limpiar',
   'avisos.configurar',
+  'whatsapp.estado',
+  'whatsapp.configurar',
+  'whatsapp.guardarToken',
+  'whatsapp.borrarToken',
+  'whatsapp.comprobar',
+  'whatsapp.probarEnvio',
+  'whatsapp.desvincular',
+  'telegram.estado',
+  'telegram.guardarToken',
+  'telegram.borrarToken',
+  'telegram.probar',
+  'telegram.probarEnvio',
+  'telegram.quitarWebhook',
+  'telegram.activar',
+  'telegram.aprobarChat',
+  'telegram.rechazarPendiente',
+  'telegram.desvincular',
+  'telegram.configurar',
+  'telegram.registro',
+  'telegram.borrarRegistro',
+  'telegram.eventos',
+  'telegram.borrarEventos',
+  'telegram.exportarEventos',
+  'telegram.crearPin',
+  'telegram.cambiarPin',
+  'telegram.quitarPin',
+  'telegram.restablecerPin',
+  'telegram.configurarAcciones',
+  'telegram.solicitarVinculoCorreo',
+  'telegram.confirmarVinculoCorreo',
+  'telegram.quitarCorreo',
+  'telegram.solicitarCodigoCorreoActual',
+  'telegram.solicitarRestablecer',
   'doctor.revisar',
   'doctor.reparar',
   'doctor.ultimo',
@@ -2245,12 +5155,29 @@ export const RUTAS_IPC = [
   'php.extensiones',
   'php.extensionActivar',
   'php.extensionInstalar',
+  'php.xdebug',
+  'php.xdebugCambiar',
+  'php.xdebugCopiarLaunch',
+  'php.parchePlan',
+  'php.parchePreparar',
+  'php.parcheCambiar',
+  'php.parcheVolver',
+  'actualizador.estado',
+  'actualizador.comprobar',
+  'actualizador.descargar',
+  'actualizador.instalar',
+  'actualizador.omitir',
+  'actualizador.olvidarOmitida',
+  'actualizador.configurar',
+  'actualizador.abrirPagina',
+  'actualizador.reportarProblema',
 ] as const;
 /** Lo que manda el asistente de nuevo proyecto: la carpeta es la padre (de un diálogo). */
 export type PedidoProyectoIpc = Omit<PedidoProyecto, 'carpeta'> & { carpetaPadre: string };
 
 export type {
   EstadoCapturaUi,
+  DestinoCaptura,
   ImagenPendiente,
   ModoCaptura,
   ResultadoAtajo,
@@ -2258,6 +5185,10 @@ export type {
 } from './captura';
 export type {
   ConsultasLentasLeidas,
+  ConsultaRegistrada,
+  EstadoRegistroSql,
+  LecturaRegistroSql,
+  TipoSentencia,
   EntradaLenta,
   EsquemaBase,
   EstadoConsultasLentas,
@@ -2276,16 +5207,26 @@ export const EVENTOS_IPC = [
   'tunel:estado',
   'tunel:autorizacion',
   'instalacion:progreso',
+  'herramienta:progreso',
   'perfil:progreso',
+  'portable:progreso',
   'hosts:estado',
   'bd:progreso',
   'ia:progreso',
   'aviso:inicio',
   'aviso:nuevo',
   'aviso:abrir',
+  'telegram:estado',
+  'copias:estado',
+  'chat:flujo',
+  'lobo:flujo',
   'receta:progreso',
   'tarea:terminada',
+  'pruebas:evento',
   'git:progreso',
+  'github:sesion',
+  'github:avisos',
+  'github:publicar',
   'proyectos:sugerencias',
   'metricas:muestra',
   'registro:lineas',
@@ -2293,10 +5234,40 @@ export const EVENTOS_IPC = [
   'mcp:confirmacion-cerrada',
   'dump:nuevo',
   'contenedor:lineas',
+  'podman:maquina',
   'busqueda:resultado',
   'busqueda:fin',
   'disco:progreso',
+  'limpieza:progreso',
+  'limpieza:analisis',
+  'descomprimir:progreso',
+  'comprimir:progreso',
+  'voz:progreso',
+  'red:escaneo',
+  'red:velocidad',
   'compartir:estado',
   'compartir:acceso',
+  'compartirFtp:estado',
+  'compartirFtp:acceso',
+  'inspector:estado',
+  'inspector:peticion',
   'captura:imagen',
+  'captura:imagen-ocr',
+  'grabacion:estado',
+  'terminal:datos',
+  'terminal:estado',
+  'agenda:aviso',
+  'agenda:cambio',
+  'reloj:aviso',
+  'reloj:cambio',
+  'actualizador:estado',
+  'remotos:cambio',
 ] as const satisfies readonly (keyof EventosNucleo)[];
+
+/** P11: lo que muestra el panel «Novedades» del repositorio de un proyecto. */
+export interface NovedadesRemoto {
+  /** Lo último que vio el vigilante de remotos (commits entrantes), o null si aún no lo miró. */
+  repo: RepoRemoto | null;
+  /** Issues, pull requests y comentarios del repositorio de GitHub (solo lectura). */
+  github: EstadoNovedadesGithub;
+}

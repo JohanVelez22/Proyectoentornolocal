@@ -11,6 +11,7 @@ import { carpetaTemporal } from './temporales';
 
 const VSWHERE = 'C:\\PF86\\Microsoft Visual Studio\\Installer\\vswhere.exe';
 const VS = 'C:\\Program Files (x86)\\VS 2022 BT';
+const WINGET = 'C:\\L\\Microsoft\\WindowsApps\\winget.exe';
 const VCVARS = `${VS}\\VC\\Auxiliary\\Build\\vcvars64.bat`;
 
 describe('InstaladorPgvector', () => {
@@ -38,11 +39,11 @@ describe('InstaladorPgvector', () => {
     return { codigo: 0, stdout: vswhereSalida, stderr: '' };
   };
   const lanzar: Lanzador = async (cmd, args, opts) => {
-    if (cmd === 'winget' && wingetAusente) {
+    if (cmd === WINGET && wingetAusente) {
       throw Object.assign(new Error('spawn winget ENOENT'), { code: 'ENOENT' });
     }
     const ultimo = args.at(-1) ?? '';
-    if (cmd === 'winget') {
+    if (cmd === WINGET) {
       llamadas.push({ cmd, args });
       for (const l of lineas) opts?.alLinea?.(l, 'stdout');
       return { codigo: codigoWinget };
@@ -50,7 +51,9 @@ describe('InstaladorPgvector', () => {
     scripts.push(ultimo);
     orden.push('compilar');
     if (espera) await espera;
-    const bat = ultimo.endsWith('.cmd') ? await readFile(ultimo, 'utf8') : undefined;
+    const bat = ultimo.endsWith('.cmd')
+      ? await readFile(path.resolve(opts?.cwd ?? '.', ultimo), 'utf8')
+      : undefined;
     llamadas.push({ cmd, args, cwd: opts?.cwd, bat });
     for (const l of lineas) opts?.alLinea?.(l, 'stdout');
     return { codigo };
@@ -69,7 +72,10 @@ describe('InstaladorPgvector', () => {
         },
       },
       versionPostgres: async () => pgVersion,
-      existe: existe ?? ((p) => p === VSWHERE || p === VCVARS || existsSync(p)),
+      entorno: { LOCALAPPDATA: 'C:\\L' },
+      existe:
+        existe ??
+        ((p) => p === VSWHERE || p === VCVARS || (p === WINGET && !wingetAusente) || existsSync(p)),
       programFilesX86: 'C:\\PF86',
       detenerPostgres: async () => {
         orden.push('detener');
@@ -144,20 +150,22 @@ describe('InstaladorPgvector', () => {
   it('winget ausente', async () => {
     wingetAusente = true;
     expect(await crear().instalarBuildTools()).toEqual({ ok: false, motivo: 'winget-ausente' });
+    // Nunca se lanza «winget» por su nombre: sin el alias de WindowsApps solo se avisa.
+    expect(llamadas.some((l) => l.cmd.toLowerCase().startsWith('winget'))).toBe(false);
   });
 
   it('instala las Build Tools con winget y transmite las líneas', async () => {
     lineas = ['Descargando'];
     const r = await crear().instalarBuildTools();
     expect(r).toEqual({ ok: true });
-    const w = llamadas.find((l) => l.cmd === 'winget')!;
+    const w = llamadas.find((l) => l.cmd === WINGET)!;
     expect(w.args).toEqual([
       'install',
       '--id',
       'Microsoft.VisualStudio.2022.BuildTools',
       '-e',
-      '--accept-package-agreements',
       '--accept-source-agreements',
+      '--accept-package-agreements',
       '--override',
       '--quiet --wait --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended',
     ]);
@@ -183,11 +191,15 @@ describe('InstaladorPgvector', () => {
     expect(instalados).toEqual(['pgvector-src']);
     const c = llamadas.find((l) => l.cmd.toLowerCase().includes('cmd'))!;
     expect(c.args.slice(0, 2)).toEqual(['/d', '/c']);
-    expect(c.cwd).toBe(rutas.bin('pgvector-src', '0.8.7'));
+    // cmd recibe solo el nombre del script (sin ruta): una carpeta de datos con `&`, `^` o
+    // paréntesis no parte la línea. La carpeta del código se fija dentro del script.
+    expect(c.args[2]).toMatch(/^pgvector-[0-9a-f-]+\.cmd$/);
+    expect(c.cwd).toBe(rutas.tmp());
     const pg = path.join(rutas.bin('postgresql', '17.5'), 'pgsql');
     expect(c.bat!.split(/\r?\n/).filter(Boolean)).toEqual([
       '@chcp 65001 >nul',
       '@echo off',
+      `cd /d "${rutas.bin('pgvector-src', '0.8.7')}" || exit /b 1`,
       `call "${VCVARS}" || exit /b 1`,
       `set "PGROOT=${pg}"`,
       'nmake /F Makefile.win || exit /b 1',

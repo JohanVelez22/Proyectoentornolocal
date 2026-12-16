@@ -1,14 +1,18 @@
 <script setup lang="ts">
-import { Copy, ShieldCheckmark } from '@vicons/ionicons5';
+import { ChatbubbleEllipsesOutline, Copy, ShieldCheckmark } from '@vicons/ionicons5';
 import { NAlert, NButton, NIcon, NSpace, NTag } from 'naive-ui';
 import { computed } from 'vue';
-import { useRouter } from 'vue-router';
-import { solicitudes } from '../composables/solicitudes';
 import type { Hallazgo } from '../../shared/api';
 import { textos } from '../i18n';
-import type { EstadoReparacion } from '../stores/doctor';
-import { destinoHallazgo, textoEvidencia, textoReparacion } from '../utilidades/doctor';
+import { useDoctor, type EstadoReparacion } from '../stores/doctor';
+import { useLobo } from '../stores/lobo';
+import { accesosDe, type AccesoDoctor } from '../utilidades/accesosDoctor';
+import { prepararPregunta } from '../utilidades/ayudaError';
+import { guiaDe, textoEvidencia, textoReparacion } from '../utilidades/doctor';
 import { traducirError } from '../utilidades/errores';
+import { textoPerfilesFirewall } from '../utilidades/perfilesFirewall';
+import { nombreVisibleDeId } from '../utilidades/nombreServicio';
+import ErrorConAyuda from './comun/ErrorConAyuda.vue';
 
 /**
  * Un hallazgo del Doctor: qué pasa, lo que se vio (evidencia: solo en esta pantalla) y su
@@ -18,28 +22,41 @@ const props = defineProps<{ hallazgo: Hallazgo; reparacion?: EstadoReparacion }>
 const emit = defineEmits<{
   pedir: [alternativa: boolean];
   copiar: [comando: string];
-  ver: [];
+  /** Un acceso a la pantalla, herramienta o ajuste exactos (la pantalla del Doctor navega y guarda el retorno). */
+  ir: [acceso: AccesoDoctor];
 }>();
 
 const t = textos.doctor;
-const router = useRouter();
+const tp = textos.avisoPlegable;
+const doctor = useDoctor();
+/** El detalle va plegado: «Ver detalles» lo abre. Su estado vive en el store para sobrevivir a una salida y vuelta. */
+const detalles = computed(() => doctor.abiertos[props.hallazgo.id] === true);
 const TONO = { error: 'error', aviso: 'warning', info: 'info' } as const;
 
+/** El servicio se nombra como producto («Nginx», «MySQL»), no con su identificador. */
+const datosVisibles = computed(() => {
+  const d = props.hallazgo.datos;
+  if (!d) return d;
+  return {
+    ...d,
+    ...(typeof d['servicio'] === 'string' ? { servicio: nombreVisibleDeId(d['servicio']) } : {}),
+    // «Private, Public» → «privado y público».
+    ...(typeof d['perfiles'] === 'string'
+      ? { perfiles: textoPerfilesFirewall(d['perfiles']) }
+      : {}),
+  };
+});
 const titulo = computed(() =>
-  traducirError({ codigo: props.hallazgo.codigo, datos: props.hallazgo.datos }),
+  traducirError({ codigo: props.hallazgo.codigo, datos: datosVisibles.value }),
 );
 const evidencia = computed(() => textoEvidencia(props.hallazgo.evidencia));
 const rep = computed(() => props.hallazgo.reparacion);
 /** `doctor.reparaciones.<clave>` del núcleo → texto de lo que hará la reparación. */
 const queHara = computed(() => textoReparacion(rep.value?.codigo));
-/** Hallazgo de un servicio o de un proyecto: "Ver" lleva a su tarjeta. */
-const tieneTarjeta = computed(() => destinoHallazgo(props.hallazgo) !== null);
-/** Conflicto de puertos: la tabla de quién escucha en cada puerto es la herramienta Puertos. */
-const esDePuertos = computed(() => props.hallazgo.revision === 'puertos');
-function verPuertos(): void {
-  solicitudes.herramienta = 'puertos';
-  void router.push({ name: 'herramientas' });
-}
+/** Dónde se ve o se arregla en la aplicación (herramienta, servicio, ajuste…). */
+const accesos = computed(() => accesosDe(props.hallazgo));
+/** Qué significa y cómo arreglarlo (null si el código no tiene guía). */
+const guia = computed(() => guiaDe(props.hallazgo.codigo));
 const aplicando = computed(() => props.reparacion?.estado === 'aplicando');
 const resultado = computed(() => {
   const r = props.reparacion;
@@ -54,27 +71,66 @@ const resultado = computed(() => {
         : t.estados.fallida,
   };
 });
+
+/**
+ * «Pedir ayuda a Zen-Pas» en cada problema (errores y avisos): deja ESCRITA la pregunta con lo que
+ * encontró el Doctor, sin enviarla y sin claves ni nombre de usuario (`prepararPregunta`).
+ */
+const lobo = useLobo();
+const conAyuda = computed(() => props.hallazgo.gravedad !== 'info');
+/** Si la reparación ya falló, el aviso de error trae su propio botón de ayuda: no se repite. */
+const pedirVisible = computed(() => conAyuda.value && resultado.value?.tipo !== 'error');
+function pedirAyuda(): void {
+  const error = [titulo.value, evidencia.value].filter(Boolean).join(' — ');
+  lobo.borrador = prepararPregunta(textos.p11a.ayuda.pregunta, {
+    herramienta: textos.nav.doctor,
+    error,
+  }).texto;
+}
 </script>
 
 <template>
-  <article class="hallazgo" :class="hallazgo.gravedad" :data-foco="`hallazgo:${hallazgo.id}`">
+  <article
+    class="hallazgo wc-tarjeta-tema wc-tarjeta-tema--fija"
+    :class="hallazgo.gravedad"
+    :data-foco="`hallazgo:${hallazgo.id}`"
+  >
     <header class="cabeza">
       <NTag size="small" :type="TONO[hallazgo.gravedad]" :bordered="false">
         {{ t.revisiones[hallazgo.revision] }}
       </NTag>
       <strong>{{ titulo }}</strong>
     </header>
-    <div v-if="tieneTarjeta || esDePuertos" class="ver">
-      <NButton v-if="tieneTarjeta" quaternary size="small" @click="emit('ver')">{{
-        t.ver
-      }}</NButton>
-      <NButton v-if="esDePuertos" quaternary size="small" @click="verPuertos">{{
-        t.verPuertos
-      }}</NButton>
+    <div
+      v-if="accesos.length || pedirVisible"
+      class="accesos"
+      role="group"
+      :aria-label="t.detalle.accesos"
+    >
+      <NButton
+        v-for="a in accesos"
+        :key="a.id"
+        size="small"
+        ghost
+        :data-acceso="a.id"
+        @click="emit('ir', a)"
+      >
+        {{ textos.acciones.irA(a.ruta) }}
+      </NButton>
+      <!-- Junto a los accesos y con su misma variante: una fila, un solo estilo de botón. -->
+      <NButton
+        v-if="pedirVisible"
+        size="small"
+        ghost
+        data-testid="hallazgo-pedir-ayuda"
+        @click="pedirAyuda"
+      >
+        <template #icon
+          ><NIcon><ChatbubbleEllipsesOutline /></NIcon
+        ></template>
+        {{ textos.p11a.ayuda.pedir }}
+      </NButton>
     </div>
-    <p class="evidencia">
-      <span class="etiqueta">{{ t.evidencia }}:</span> <code>{{ evidencia }}</code>
-    </p>
     <div v-if="rep" class="reparacion">
       <p>{{ queHara }}</p>
       <template v-if="rep.comandoManual">
@@ -85,7 +141,6 @@ const resultado = computed(() => {
         <NButton
           v-if="!rep.soloInforma"
           type="primary"
-          size="small"
           :loading="aplicando"
           @click="emit('pedir', false)"
         >
@@ -96,7 +151,7 @@ const resultado = computed(() => {
         </NButton>
         <NButton
           v-if="hallazgo.alternativa && !hallazgo.alternativa.soloInforma"
-          secondary
+          ghost
           size="small"
           :disabled="aplicando"
           @click="emit('pedir', true)"
@@ -105,7 +160,7 @@ const resultado = computed(() => {
         </NButton>
         <NButton
           v-if="rep.comandoManual"
-          quaternary
+          ghost
           size="small"
           @click="emit('copiar', rep.comandoManual)"
         >
@@ -118,7 +173,44 @@ const resultado = computed(() => {
         <span v-else-if="rep.requiereAdmin" class="nota">{{ t.requiereAdmin }}</span>
       </NSpace>
     </div>
-    <NAlert v-if="resultado" :type="resultado.tipo" :show-icon="false" class="resultado">
+    <!-- Detalles técnicos al final: primero qué pasa y cómo se corrige (F53). -->
+    <div class="detalles">
+      <div class="fila-enlaces">
+        <NButton
+          text
+          size="small"
+          type="primary"
+          data-testid="ver-detalles"
+          :aria-expanded="detalles"
+          @click="doctor.alternarAbierto(hallazgo.id)"
+        >
+          {{ detalles ? tp.ocultarDetalles : tp.verDetalles }}
+        </NButton>
+      </div>
+      <div v-if="detalles" class="guia" data-testid="detalle-hallazgo">
+        <h4>{{ t.detalle.encontrado }}</h4>
+        <p class="evidencia">
+          <code v-if="evidencia">{{ evidencia }}</code>
+          <span v-else>{{ t.detalle.sinDetalle }}</span>
+        </p>
+        <template v-if="guia">
+          <h4>{{ t.detalle.significa }}</h4>
+          <p>{{ guia.significa }}</p>
+          <h4>{{ t.detalle.arreglo }}</h4>
+          <p>{{ guia.arreglo }}</p>
+        </template>
+      </div>
+    </div>
+    <!-- Una reparación que falla no deja a la persona sola: reintentar o preguntar a Zen-Pas. -->
+    <ErrorConAyuda
+      v-if="resultado?.tipo === 'error'"
+      class="resultado"
+      :mensaje="resultado.texto"
+      :herramienta="textos.nav.doctor"
+      :reintentar="!!rep && !rep.soloInforma"
+      @reintentar="emit('pedir', false)"
+    />
+    <NAlert v-else-if="resultado" :type="resultado.tipo" class="resultado">
       {{ resultado.texto }}
     </NAlert>
   </article>
@@ -126,9 +218,6 @@ const resultado = computed(() => {
 
 <style scoped>
 .hallazgo {
-  padding: 14px 16px;
-  border-radius: 12px;
-  border: 1px solid rgba(128, 128, 128, 0.2);
   border-left-width: 4px;
 }
 .hallazgo.error {
@@ -143,15 +232,39 @@ const resultado = computed(() => {
 .cabeza {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   flex-wrap: wrap;
 }
-.ver {
-  margin-top: 6px;
+.accesos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wc-esp-2);
+  margin-top: var(--wc-esp-2);
+}
+.guia h4 {
+  margin: var(--wc-esp-3) 0 var(--wc-esp-1);
+  font-size: var(--wc-texto-sm);
+}
+.guia p {
+  margin: 0;
+  font-size: var(--wc-texto-sm);
+  line-height: 1.5;
+}
+.guia .evidencia {
+  font-size: var(--wc-texto-xs);
+}
+.detalles {
+  margin-top: var(--wc-esp-2);
+}
+.fila-enlaces {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wc-esp-1) var(--wc-esp-4);
 }
 .evidencia {
-  margin: 8px 0 0;
-  font-size: 12px;
+  margin: var(--wc-esp-1) 0 0;
+  font-size: var(--wc-texto-xs);
   opacity: 0.8;
   overflow-wrap: anywhere;
 }
@@ -160,26 +273,26 @@ const resultado = computed(() => {
 }
 .etiqueta {
   opacity: 0.9;
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
 }
 .reparacion p {
-  margin: 10px 0 8px;
+  margin: var(--wc-esp-2) 0 var(--wc-esp-2);
   line-height: 1.5;
 }
 .comando {
-  margin: 0 0 8px;
-  padding: 8px 10px;
-  border-radius: 8px;
+  margin: 0 0 var(--wc-esp-2);
+  padding: var(--wc-esp-2) var(--wc-esp-2);
+  border-radius: var(--wc-radio-md);
   background: rgba(128, 128, 128, 0.12);
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 .nota {
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
   opacity: 0.75;
 }
 .resultado {
-  margin-top: 10px;
+  margin-top: var(--wc-esp-2);
 }
 </style>

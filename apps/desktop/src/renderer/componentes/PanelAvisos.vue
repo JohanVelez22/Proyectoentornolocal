@@ -1,19 +1,27 @@
 <script setup lang="ts">
-import { Notifications } from '@vicons/ionicons5';
-import { NButton, NDrawer, NDrawerContent, NTag } from 'naive-ui';
+import { Notifications, Warning } from '@vicons/ionicons5';
+import { NButton, NDrawer, NDrawerContent, NIcon, NTag, useDialog, useMessage } from 'naive-ui';
+import { api } from '../api';
+import { mensajeDeError } from '../composables/useAccion';
 import EstadoVacio from './EstadoVacio.vue';
 import type { Aviso } from '../../shared/api';
 import { computed } from 'vue';
+import { useRouter } from 'vue-router';
+import { solicitudes } from '../composables/solicitudes';
+import AvisoHosts from './AvisoHosts.vue';
 import { formatearFecha, idioma, textos } from '../i18n';
 import { textoAviso } from '../../shared/textosAvisos';
 import { useAvisos } from '../stores/avisos';
+import { useProblemas } from '../stores/problemas';
 import { argsDeAviso } from '../stores/versiones';
 
 /** Historial de avisos en un panel lateral; cada aviso con acción lleva a su pantalla. */
 const visible = defineModel<boolean>('visible', { required: true });
 const emit = defineEmits<{ abrir: [aviso: Aviso] }>();
 
+const router = useRouter();
 const avisos = useAvisos();
+const problemas = useProblemas();
 const t = textos.avisos;
 
 const TONO = { info: 'info', aviso: 'warning', error: 'error' } as const;
@@ -27,13 +35,73 @@ const filas = computed(() =>
  * Texto del botón: "Actualizar" en un aviso de versión nueva con huella fuerte (abre el diálogo
  * de actualización, nunca actualiza solo); "Ver versiones" si no hay atajo; "Ver" en el resto.
  */
+/** El aviso de que los correos quedaron en pausa: su botón reintenta, no navega. */
+const CORREO_PAUSADO = 'avisos.correo_pausado';
+
 function textoBoton(a: Aviso): string {
+  if (a.codigo === CORREO_PAUSADO) return textos.p11c.correo.reintentar;
+  // Salud de un disco: abre la herramienta «Salud de discos»; no respalda por sí sola.
+  if (a.tipo === 'salud-disco') return t.verSaludDiscos;
+  // P4b: commits nuevos en el remoto de un proyecto, y versión nueva de la propia app.
+  if (a.codigo === 'git.cambios_remotos' || a.codigo === 'git.novedades_github')
+    return textos.p4.avisos.verEnGit;
+  if (a.codigo === 'app.version_nueva') return textos.p4.avisos.verActualizacion;
   if (a.tipo !== 'version-nueva') return t.ver;
   return argsDeAviso(a.accion?.args)?.actualizar ? t.actualizar : t.verVersiones;
 }
 
+/** «Ver puertos» de un problema: Herramientas → Puertos y procesos (y se cierra el panel). */
+function verPuertos(): void {
+  visible.value = false;
+  solicitudes.herramienta = 'puertos';
+  void router.push({ name: 'herramientas' });
+}
+
+const dialogo = useDialog();
+/** Borrar el historial no se puede deshacer: se confirma antes (QA final, M8). */
+function pedirLimpiar(): void {
+  dialogo.warning({
+    title: t.limpiar,
+    content: t.limpiarConfirmar,
+    positiveText: t.limpiar,
+    negativeText: textos.acciones.cancelar,
+    onPositiveClick: () => {
+      avisos.limpiar().catch(() => undefined);
+    },
+  });
+}
+
+const tgh = textos.github.avisos;
+const mensaje = useMessage();
+
+/** Aviso de GitHub: abre su enlace (el proceso principal solo deja https://github.com). */
+function abrirGithub(a: Aviso): void {
+  void avisos.marcarLeidos([a.id]).catch(() => undefined);
+  api()
+    .github.abrirAviso(a.id)
+    .catch((e: unknown) => mensaje.error(mensajeDeError(e)));
+}
+
+/** «Marcar como leído en GitHub»: la única escritura en GitHub, solo al pulsarlo. */
+function marcarGithub(a: Aviso): void {
+  api()
+    .github.marcarAvisoLeido(a.id)
+    .then(() => {
+      mensaje.success(tgh.marcado);
+      return avisos.marcarLeidos([a.id]);
+    })
+    .catch((e: unknown) => mensaje.error(mensajeDeError(e)));
+}
+
 function ver(a: Aviso): void {
   void avisos.marcarLeidos([a.id]).catch(() => undefined);
+  if (a.codigo === CORREO_PAUSADO) {
+    api()
+      .avisosCorreo.reintentar()
+      .then(() => mensaje.success(textos.p11c.correo.reanudado))
+      .catch((e: unknown) => mensaje.error(mensajeDeError(e)));
+    return;
+  }
   emit('abrir', a);
 }
 </script>
@@ -41,32 +109,52 @@ function ver(a: Aviso): void {
 <template>
   <NDrawer v-model:show="visible" :width="400" placement="right">
     <NDrawerContent :title="t.titulo" closable :native-scrollbar="false">
-      <div class="acciones">
+      <!-- Los mismos problemas que ve Inicio (almacén compartido): cuentan en la insignia. -->
+      <section
+        v-if="problemas.total"
+        class="problemas"
+        :class="{ 'con-error': problemas.hayError }"
+        :aria-label="textos.panel.alertas.grupo(problemas.total)"
+      >
+        <h3>
+          <NIcon :size="16" aria-hidden="true"><Warning /></NIcon>
+          {{ textos.panel.alertas.grupo(problemas.total) }}
+        </h3>
+        <ul>
+          <li v-for="p in problemas.lista" :key="p.clave" class="problema">
+            <!-- Los dominios que faltan en hosts: el mismo bloque que en Inicio, con su «Corregir». -->
+            <AvisoHosts v-if="p.clave === 'hosts'" fila />
+            <template v-else>
+              <span class="problema-texto">{{ p.texto }}</span>
+              <NButton v-if="p.alerta" size="small" ghost data-ver-puertos @click="verPuertos">
+                {{ textos.panel.alertas.verPuertos }}
+              </NButton>
+            </template>
+          </li>
+        </ul>
+      </section>
+      <!-- Sin avisos no hay nada que marcar ni limpiar: los botones no se muestran. -->
+      <div v-if="avisos.lista.length > 0" class="acciones">
         <NButton
+          v-if="avisos.noLeidos > 0"
           size="small"
-          secondary
-          :disabled="avisos.noLeidos === 0"
+          ghost
           @click="avisos.marcarLeidos().catch(() => undefined)"
         >
           {{ t.marcarTodos }}
         </NButton>
-        <NButton
-          size="small"
-          secondary
-          :disabled="avisos.lista.length === 0"
-          @click="avisos.limpiar().catch(() => undefined)"
-        >
+        <NButton size="small" ghost data-limpiar-avisos @click="pedirLimpiar">
           {{ t.limpiar }}
         </NButton>
       </div>
       <EstadoVacio
-        v-if="filas.length === 0"
+        v-if="filas.length === 0 && problemas.total === 0"
         pequena
         :icono="Notifications"
         :titulo="textos.estadosVacios.avisos.titulo"
         :texto="textos.estadosVacios.avisos.texto"
       />
-      <ul v-else class="lista">
+      <ul v-else-if="filas.length" class="lista">
         <li v-for="f in filas" :key="f.aviso.id" class="aviso" :class="{ nuevo: !f.aviso.leido }">
           <div class="cabecera">
             <NTag size="small" :type="TONO[f.aviso.nivel]" :bordered="false">
@@ -78,15 +166,26 @@ function ver(a: Aviso): void {
           </div>
           <strong>{{ f.texto.titulo }}</strong>
           <p>{{ f.texto.cuerpo }}</p>
-          <NButton
-            v-if="f.aviso.accion"
-            size="tiny"
-            quaternary
-            type="primary"
-            @click="ver(f.aviso)"
-          >
+          <NButton v-if="f.aviso.accion" size="small" ghost type="primary" @click="ver(f.aviso)">
             {{ textoBoton(f.aviso) }}
           </NButton>
+          <div
+            v-if="f.aviso.tipo === 'github' && !f.aviso.codigo.startsWith('git.')"
+            class="botones-github"
+          >
+            <NButton size="small" ghost type="primary" @click="abrirGithub(f.aviso)">
+              {{ tgh.abrir }}
+            </NButton>
+            <NButton
+              v-if="!f.aviso.leido"
+              size="small"
+              ghost
+              type="primary"
+              @click="marcarGithub(f.aviso)"
+            >
+              {{ tgh.marcarLeido }}
+            </NButton>
+          </div>
         </li>
       </ul>
     </NDrawerContent>
@@ -94,11 +193,52 @@ function ver(a: Aviso): void {
 </template>
 
 <style scoped>
+.botones-github {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wc-esp-2);
+}
 .acciones {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 12px;
+}
+.problemas {
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--wc-borde-suave);
+  border-radius: var(--wc-radio-md);
+  background: var(--wc-superficie-tarjeta);
+  font-size: 13px;
+}
+/* Como en Inicio: el rojo solo cuando algo impide trabajar (segunda pasada del 15 dic). */
+.problemas.con-error {
+  border-color: color-mix(in srgb, var(--texto-error) 45%, transparent);
+  background: color-mix(in srgb, var(--texto-error) 7%, var(--wc-superficie-tarjeta));
+}
+.problemas h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--wc-esp-2);
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.problemas ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.problema {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-block: 4px;
+}
+.problema-texto {
+  min-width: 0;
 }
 .lista {
   list-style: none;

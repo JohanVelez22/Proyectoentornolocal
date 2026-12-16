@@ -75,6 +75,8 @@ export interface ApiLaboratorio {
 export interface ResultadoPaso {
   /** Última orden ejecutada (para mostrar su salida). */
   ultimo: ResultadoOrdenLaboratorio | null;
+  /** Todas las órdenes ejecutadas en el paso, en orden (para mostrarlas junto al paso). */
+  todos: ResultadoOrdenLaboratorio[];
   /** Una orden salió con error (salvo el merge del paso del conflicto, donde se espera). */
   fallo: boolean;
 }
@@ -86,6 +88,7 @@ export async function ejecutarPaso(
   eleccion?: Eleccion,
 ): Promise<ResultadoPaso> {
   let ultimo: ResultadoOrdenLaboratorio | null = null;
+  const todos: ResultadoOrdenLaboratorio[] = [];
   for (const a of accionesDelPaso(paso, eleccion)) {
     if ('reiniciar' in a) {
       await api.reiniciar();
@@ -93,8 +96,104 @@ export async function ejecutarPaso(
       await api.escribirArchivo(ARCHIVO_CONFLICTO, a.escribir);
     } else {
       ultimo = await api.ejecutar(a.orden);
-      if (ultimo.codigo !== 0 && paso !== PASO_MERGE) return { ultimo, fallo: true };
+      todos.push(ultimo);
+      if (ultimo.codigo !== 0 && paso !== PASO_MERGE) return { ultimo, todos, fallo: true };
     }
   }
-  return { ultimo, fallo: false };
+  return { ultimo, todos, fallo: false };
+}
+
+/** Clave de `textos.guias.git.lab.descripciones` con lo que hace una orden de la lista cerrada. */
+export type ClaveDescripcionOrden =
+  | 'init'
+  | 'status'
+  | 'add'
+  | 'addTodo'
+  | 'commit'
+  | 'log'
+  | 'diff'
+  | 'diffStaged'
+  | 'branch'
+  | 'branchN'
+  | 'switch'
+  | 'switchC'
+  | 'merge'
+  | 'mergeAbort'
+  | 'stash'
+  | 'stashList'
+  | 'stashPop'
+  | 'restore'
+  | 'restoreStaged'
+  | 'resetSoft'
+  | 'revert'
+  | 'remoteAdd'
+  | 'remoteV'
+  | 'fetch'
+  | 'pull'
+  | 'push'
+  | 'pushTags'
+  | 'tag'
+  | 'tagN';
+
+/** Qué descripción corta le corresponde a cada orden (la misma en el guiado y en la práctica libre). */
+export function claveDescripcion(o: OrdenLaboratorio): ClaveDescripcionOrden {
+  switch (o.cmd) {
+    case 'add':
+      return o.archivo === 'todo' ? 'addTodo' : 'add';
+    case 'diff':
+      return o.preparado ? 'diffStaged' : 'diff';
+    case 'branch':
+      return o.nombre ? 'branchN' : 'branch';
+    case 'switch':
+      return o.crear ? 'switchC' : 'switch';
+    case 'merge':
+      return 'abortar' in o ? 'mergeAbort' : 'merge';
+    case 'stash':
+      return o.accion === 'push' ? 'stash' : o.accion === 'list' ? 'stashList' : 'stashPop';
+    case 'restore':
+      return o.preparado ? 'restoreStaged' : 'restore';
+    case 'reset-soft':
+      return 'resetSoft';
+    case 'remote':
+      return o.accion === 'add' ? 'remoteAdd' : 'remoteV';
+    case 'push':
+      return o.etiquetas ? 'pushTags' : 'push';
+    case 'tag':
+      return o.nombre ? 'tagN' : 'tag';
+    default:
+      return o.cmd;
+  }
+}
+
+/** Una acción del paso tal como se enseña antes de ejecutarla. */
+export type VistaAccion =
+  | { tipo: 'orden'; texto: string; clave: ClaveDescripcionOrden }
+  | { tipo: 'escribir'; archivo: IdArchivoLaboratorio; contenido: string }
+  | { tipo: 'reiniciar' };
+
+/** Texto de git de una orden de la lista cerrada (el mismo que se ve en la salida). */
+export function textoOrden(o: OrdenLaboratorio): string {
+  switch (o.cmd) {
+    case 'add':
+      return `git add ${o.archivo === 'todo' ? '.' : o.archivo}`;
+    case 'commit':
+      return `git commit -m "${o.mensaje}"`;
+    case 'switch':
+      return `git switch ${o.crear ? '-c ' : ''}${o.nombre}`;
+    case 'merge':
+      return 'abortar' in o ? 'git merge --abort' : `git merge ${o.nombre}`;
+    default:
+      return `git ${o.cmd}`;
+  }
+}
+
+/** Lo que hará un paso, para enseñarlo junto a su explicación. */
+export function vistaDelPaso(paso: number, eleccion?: Eleccion): VistaAccion[] {
+  return accionesDelPaso(paso, eleccion).map((a) =>
+    'reiniciar' in a
+      ? { tipo: 'reiniciar' }
+      : 'escribir' in a
+        ? { tipo: 'escribir', archivo: ARCHIVO_CONFLICTO, contenido: a.escribir.trim() }
+        : { tipo: 'orden', texto: textoOrden(a.orden), clave: claveDescripcion(a.orden) },
+  );
 }

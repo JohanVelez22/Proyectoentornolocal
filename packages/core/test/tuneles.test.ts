@@ -143,7 +143,7 @@ beforeEach(() => {
   entradasDetener = 0;
   alDetener = null;
 });
-afterEach(() => rmSync(base, { recursive: true, force: true }));
+afterEach(() => rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
 describe('Tuneles.abrir', () => {
   it.each([false, true])(

@@ -10,6 +10,10 @@ export const NOMBRES_EDITOR: Record<IdEditor, string> = {
   sublime: 'Sublime Text',
   zed: 'Zed',
   notepadpp: 'Notepad++',
+  antigravity: 'Antigravity',
+  vscodium: 'VSCodium',
+  kiro: 'Kiro',
+  trae: 'Trae',
 };
 
 /** Aviso cuando el predeterminado ya no estaba instalado y se abrió con otro; null si no hubo. */

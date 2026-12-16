@@ -80,7 +80,7 @@ async function resolver(): Promise<void> {
     :style="{ width: '580px', maxWidth: 'calc(100vw - 32px)' }"
     @update:show="(v: boolean) => (mostrar = v)"
   >
-    <NAlert type="error" :bordered="false">{{ t.explicacion }}</NAlert>
+    <NAlert type="error">{{ t.explicacion }}</NAlert>
     <div v-if="instancia.bloqueo" class="rutas">
       <div>
         <span class="etiqueta">{{ t.fallida }}</span><code>{{ instancia.bloqueo.fallida }}</code>

@@ -17,6 +17,7 @@ import {
   VALORES_RAPIDOS,
 } from './ini';
 import { validarXdebug, xdebugIni, type XdebugSitio } from './xdebug';
+import type { GuardiaRamaPhp } from './guardiaCambio';
 
 /**
  * Puertos de los pools propios de los sitios: fuera del rango de los pools de rama (9000 + rama)
@@ -264,6 +265,8 @@ type SupervisorPools = {
 };
 
 export interface DepsPoolsSitio {
+  /** Falla rápido si la versión de PHP de los sitios se está cambiando (actualización de parche). */
+  guardia?: GuardiaRamaPhp;
   rutas: Rutas;
   plataforma: Pick<Plataforma, 'ejecutable' | 'quienUsaPuerto'>;
   supervisor: SupervisorPools;
@@ -353,9 +356,18 @@ export class PoolsSitio {
    * DLL o el ini de la rama cambiaron). Un pool que no arranca no frena a los demás: devuelve los
    * errores por id de sitio (y los avisa); nunca lanza por un sitio.
    */
-  sincronizar(
+  async sincronizar(
     o: { rama?: string; forzar?: boolean; sitios?: Sitio[] } = {},
   ): Promise<ErroresPools> {
+    // Mientras una versión de PHP se cambia, sus pools no se tocan: ni con `rama`, ni en la
+    // sincronización general (que lanzaría/apagaría pools de esa versión).
+    if (this.d.guardia) {
+      const ramas =
+        o.rama !== undefined
+          ? [o.rama]
+          : [...new Set((o.sitios ?? (await this.d.leerSitios())).map((s) => s.php))];
+      for (const r of ramas) if (r) this.d.guardia.exigir(r);
+    }
     return this.enCola(() => this.sincronizarEnCola(o));
   }
 

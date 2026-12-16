@@ -29,6 +29,8 @@ export interface DepsMigracionInstancias {
   /** Rangos reservados por el sistema (los puertos de las instancias nuevas los evitan). */
   rangosReservados?: () => Promise<RangoPuertos[]>;
   ahora?: () => Date;
+  /** Copia de archivos de la vuelta atrás (sustituible en pruebas). */
+  copiar?: (origen: string, destino: string) => Promise<void>;
 }
 
 type Plan = {
@@ -387,14 +389,35 @@ async function migrarConfig(d: DepsMigracionInstancias): Promise<{ migradas: IdI
     }
     await escribirAtomico(archivoConfig, JSON.stringify(crudo, null, 2) + '\n');
   } catch (e) {
+    // Vuelta atrás: cada archivo vuelve entero o no se toca, y lo que no se pudo devolver se dice.
+    const sinRestaurar: string[] = [];
+    const copiar = d.copiar ?? ((origen, destino) => copyFile(origen, destino));
     for (const c of copias) {
       if (c.original === d.rutas.estado()) continue;
-      await copyFile(c.copia, c.original).catch(() => undefined);
+      const tmp = `${c.original}.restaurando.tmp`;
+      try {
+        await copiar(c.copia, tmp);
+        if (c.original === d.rutas.credenciales()) await d.credenciales.proteger(tmp);
+        await rename(tmp, c.original);
+      } catch {
+        await rm(tmp, { force: true }).catch(() => undefined);
+        sinRestaurar.push(path.basename(c.original));
+      }
     }
-    if (!credencialesExistia)
-      await rm(d.rutas.credenciales(), { force: true }).catch(() => undefined);
+    if (!credencialesExistia) {
+      await rm(d.rutas.credenciales(), { force: true }).catch(() => {
+        sinRestaurar.push(path.basename(d.rutas.credenciales()));
+      });
+    }
+    const causa = e instanceof Error ? e.message : String(e);
+    if (sinRestaurar.length > 0) {
+      throw new Error(
+        `No se pudo pasar los servicios de datos a instancias (${causa}) y tampoco se pudo restaurar ${sinRestaurar.join(' ni ')}. La copia previa está en etc/respaldos/${path.basename(carpeta)}: cópiela de vuelta a etc antes de seguir.`,
+        { cause: e },
+      );
+    }
     throw new Error(
-      `No se pudo pasar los servicios de datos a instancias; se dejó todo como estaba (${e instanceof Error ? e.message : String(e)}).`,
+      `No se pudo pasar los servicios de datos a instancias; se dejó todo como estaba (${causa}).`,
       { cause: e },
     );
   }

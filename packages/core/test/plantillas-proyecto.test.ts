@@ -2021,3 +2021,143 @@ describe('R3 menor 3 y 7: copia por creación y mensaje de exclusiones nuevas', 
     });
   });
 });
+
+describe('G1d: «Mi plantilla» desde una carpeta, renombrar y borrar', () => {
+  const desdeCarpeta = (extra: Partial<DepsPlantillas> = {}): Plantillas =>
+    armar({
+      detectarCarpeta: async () => ({ tipo: 'laravel', php: '8.4', receta }),
+      carpetaVetada: (c) => c.startsWith(path.join(dir, 'datos')),
+      ...extra,
+    });
+
+  it('guarda solo lo permitido: sin .env, vendor, node_modules, .git, claves ni volcados, y sin secretos', async () => {
+    const p = await desdeCarpeta().guardarDesdeCarpeta(proyecto, opciones);
+    expect(p.conArchivos).toBe(true);
+    expect(p.generador).toBeNull();
+    expect(p.motorBase).toBeNull();
+    expect(p.archivoEsquema).toBeNull();
+    expect(p.origen).toBe('propia');
+    expect(p.tipo).toBe('laravel');
+    // Nada de la base ni del sitio entra en una plantilla de carpeta.
+    expect(p.receta.some((x) => x.tipo === 'bd-crear' || x.tipo === 'sitio-crear')).toBe(false);
+    const dirP = path.join(rutas.plantillas(), p.id);
+    const zip = await leerZip(path.join(dirP, 'archivos.zip'));
+    expect([...zip.keys()].sort()).toEqual(['app/Modelo.php', 'composer.json', 'public/index.php']);
+    expect(await textoDe(dirP)).not.toContain(CENTINELA);
+    // Y la lista la ofrece, igual que a las demás.
+    expect((await desdeCarpeta().lista()).map((x) => x.id)).toContain(p.id);
+  });
+
+  it('la guardia de secretos deja fuera un archivo con una clave adentro, salvo que el usuario lo incluya', async () => {
+    await escribir(
+      'config/pagos.php',
+      `<?php return ['stripe' => '${CENTINELA}', 'x' => 'sk_live_${'a1'.repeat(14)}'];`,
+    );
+    const vista = await desdeCarpeta().vistaPreviaCarpeta(proyecto, {});
+    expect(vista.excluidos.some((x) => x.includes('config/pagos.php (secreto)'))).toBe(true);
+    expect(vista.base).toBeNull();
+    const p = await desdeCarpeta().guardarDesdeCarpeta(proyecto, opciones);
+    const zip = await leerZip(path.join(rutas.plantillas(), p.id, 'archivos.zip'));
+    expect([...zip.keys()]).not.toContain('config/pagos.php');
+  });
+
+  it('las exclusiones obligatorias no se quitan: el usuario solo puede sumar', async () => {
+    const p = await desdeCarpeta().guardarDesdeCarpeta(proyecto, {
+      ...opciones,
+      excluirExtra: ['app'],
+      incluir: ['.env', 'vendor/autoload.php'],
+    });
+    const zip = await leerZip(path.join(rutas.plantillas(), p.id, 'archivos.zip'));
+    expect([...zip.keys()].sort()).toEqual(['composer.json', 'public/index.php']);
+  });
+
+  it('rechaza rutas relativas, carpetas que no existen y la carpeta de datos de WolfCore Dev', async () => {
+    const pl = desdeCarpeta();
+    for (const malo of ['tienda', '..\\x', path.join(dir, 'no-existe'), path.join(dir, 'datos')]) {
+      await expect(pl.guardarDesdeCarpeta(malo, opciones), malo).rejects.toMatchObject({
+        codigo: 'proyectos.carpeta_invalida',
+      });
+    }
+    await expect(pl.vistaPreviaCarpeta(path.join(dir, 'datos'), {})).rejects.toMatchObject({
+      codigo: 'proyectos.carpeta_invalida',
+    });
+    expect(await pl.lista()).toEqual([]);
+  });
+
+  it('una carpeta cuyo contenido queda todo fuera no deja una plantilla vacía ni restos', async () => {
+    const vacia = path.join(dir, 'solo-secretos');
+    await mkdir(path.join(vacia, 'node_modules'), { recursive: true });
+    await writeFile(path.join(vacia, '.env'), `A=${CENTINELA}`);
+    await writeFile(path.join(vacia, 'node_modules', 'x.js'), 'x');
+    await expect(desdeCarpeta().guardarDesdeCarpeta(vacia, opciones)).rejects.toMatchObject({
+      codigo: 'plantillas.sin_archivos',
+    });
+    expect(await desdeCarpeta().lista()).toEqual([]);
+    const restos = await readdir(rutas.plantillas()).catch(() => [] as string[]);
+    expect(restos.filter((n) => n.startsWith('.tmp-'))).toEqual([]);
+  });
+
+  it('el nombre se valida igual que en las demás plantillas', async () => {
+    for (const nombre of ['', '  ', 'x'.repeat(61), 'a\nb']) {
+      await expect(
+        desdeCarpeta().guardarDesdeCarpeta(proyecto, { ...opciones, nombre }),
+      ).rejects.toMatchObject({ codigo: 'plantillas.nombre_invalido' });
+    }
+  });
+
+  it('renombrar cambia solo el nombre: sigue siendo propia, con las mismas huellas y archivos', async () => {
+    const pl = desdeCarpeta();
+    const p = await pl.guardarDesdeCarpeta(proyecto, opciones);
+    const antes = await readFile(path.join(rutas.plantillas(), p.id, 'archivos.zip'));
+    const nueva = await pl.renombrar(p.id, '  Tienda base  ');
+    expect(nueva.nombre).toBe('Tienda base');
+    expect(nueva.id).toBe(p.id);
+    const leida = await pl.cargar(p.id);
+    expect(leida.nombre).toBe('Tienda base');
+    expect(leida.origen).toBe('propia');
+    expect(leida.sha256).toEqual(p.sha256);
+    expect(
+      (await readFile(path.join(rutas.plantillas(), p.id, 'archivos.zip'))).equals(antes),
+    ).toBe(true);
+    expect((await readdir(path.join(rutas.plantillas(), p.id))).sort()).toEqual([
+      'archivos.zip',
+      'plantilla.json',
+    ]);
+  });
+
+  it('renombrar rechaza nombres inválidos, ids raros y plantillas que no existen', async () => {
+    const pl = desdeCarpeta();
+    const p = await pl.guardarDesdeCarpeta(proyecto, opciones);
+    for (const nombre of ['', 'x'.repeat(61), 'a\u0001b']) {
+      await expect(pl.renombrar(p.id, nombre)).rejects.toMatchObject({
+        codigo: 'plantillas.nombre_invalido',
+      });
+    }
+    await expect(pl.renombrar('../x', 'Otro')).rejects.toMatchObject({
+      codigo: 'plantillas.id_invalido',
+    });
+    await expect(pl.renombrar('nada-aaaaaa', 'Otro')).rejects.toMatchObject({
+      codigo: 'plantillas.no_existe',
+    });
+    expect((await pl.cargar(p.id)).nombre).toBe('Mi tienda');
+  });
+
+  it('una plantilla importada sigue siendo importada al renombrarla', async () => {
+    const pl = desdeCarpeta();
+    const p = await pl.guardarDesdeCarpeta(proyecto, opciones);
+    await pl.marcarImportada(p.id);
+    expect((await pl.cargar(p.id)).origen).toBe('importada');
+    await pl.renombrar(p.id, 'De otro equipo');
+    const leida = await pl.cargar(p.id);
+    expect(leida.nombre).toBe('De otro equipo');
+    expect(leida.origen).toBe('importada');
+  });
+
+  it('borrar quita solo la plantilla y nunca la carpeta de origen', async () => {
+    const pl = desdeCarpeta();
+    const p = await pl.guardarDesdeCarpeta(proyecto, opciones);
+    await pl.borrar(p.id);
+    expect(await pl.lista()).toEqual([]);
+    expect((await stat(path.join(proyecto, 'composer.json'))).isFile()).toBe(true);
+  });
+});

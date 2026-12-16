@@ -16,19 +16,22 @@ import { textos } from '../../i18n';
 import { pngsAIco, TAMANOS_ICO } from '../../utilidades/ico';
 import {
   abrirBitmapVerificado,
-  bitmapAPng,
   comprimirBitmap,
   cuadradoAPng,
   porcentajeAhorro,
   type FormatoCompresion,
 } from '../../utilidades/imagenCanvas';
 import { formatoBytes } from '../../utilidades/metricas';
+import ConvertirFormato from './imagenes/ConvertirFormato.vue';
+import MejorarImagen from './imagenes/MejorarImagen.vue';
+import RedimensionarImagen from './imagenes/RedimensionarImagen.vue';
+import VectorizarImagen from './imagenes/VectorizarImagen.vue';
 
 const t = textos.herramientas.imagenes;
 const { ejecutar, ocupado } = useAccion();
 const message = useMessage();
 
-type Accion = 'ico' | 'png' | 'comprimir';
+type Accion = 'ico' | 'convertir' | 'comprimir' | 'redimensionar' | 'vectorizar' | 'mejorar';
 
 interface Origen {
   nombre: string;
@@ -39,7 +42,10 @@ interface Origen {
 }
 
 const origen = ref<Origen | null>(null);
-const accion = ref<Accion>('ico');
+/** Ruta del original en el disco (null si es una captura de pantalla). */
+const rutaOrigen = ref<string | null>(null);
+/** Lo más habitual primero: convertir de formato (como en la descripción de la tarjeta). */
+const accion = ref<Accion>('convertir');
 const tamanos = ref<number[]>([16, 32, 48, 256]);
 const formato = ref<FormatoCompresion>('webp');
 const calidad = ref(80);
@@ -53,8 +59,7 @@ const nombreBase = computed(() => (origen.value?.nombre ?? 'imagen').replace(/\.
 const sugerido = computed(() => {
   const r = resultado.value;
   if (!r) return '';
-  const sufijo =
-    accion.value === 'ico' ? '' : accion.value === 'png' ? t.sufijoConvertida : t.sufijoComprimida;
+  const sufijo = accion.value === 'ico' ? '' : t.sufijoComprimida;
   return `${nombreBase.value}${sufijo}.${r.extension}`;
 });
 
@@ -86,6 +91,7 @@ async function elegir(): Promise<void> {
   const leida = await ejecutar('elegir', () => api().herramientas.leerImagen(ruta));
   if (!leida) return;
   limpiarResultado();
+  rutaOrigen.value = ruta;
   origen.value = {
     nombre: leida.nombre,
     tipo: leida.tipo,
@@ -113,6 +119,7 @@ async function recogerCaptura(): Promise<void> {
   }
   if (!pendiente) return;
   limpiarResultado();
+  rutaOrigen.value = null;
   origen.value = {
     nombre: `${t.nombreCaptura}.png`,
     tipo: 'png',
@@ -152,8 +159,6 @@ async function procesar(): Promise<void> {
         for (const tamano of lados)
           pngs.push({ tamano, datos: await cuadradoAPng(bitmap, tamano) });
         resultado.value = { bytes: pngsAIco(pngs), extension: 'ico' };
-      } else if (accion.value === 'png') {
-        resultado.value = { bytes: await bitmapAPng(bitmap, ladoMax.value), extension: 'png' };
       } else {
         resultado.value = {
           bytes: await comprimirBitmap(bitmap, {
@@ -193,6 +198,9 @@ const sinMejora = computed(
     resultado.value.bytes.length >= origen.value.bytes.length,
 );
 
+/** ICO y comprimir comparten el botón «Procesar»; las demás acciones traen el suyo. */
+const clasicas = computed(() => ['ico', 'comprimir'].includes(accion.value));
+
 const puedeProcesar = computed(
   () => origen.value !== null && (accion.value !== 'ico' || tamanos.value.length > 0),
 );
@@ -207,8 +215,32 @@ onBeforeUnmount(() => {
 <template>
   <div class="herr">
     <p class="herr-tenue">{{ t.ayuda }}</p>
+    <!-- Primero qué hacer y luego la imagen: así se ve todo lo que ofrece antes de elegir nada. -->
+    <div>
+      <div class="herr-etiqueta">{{ t.accion }}</div>
+      <!-- Dos grupos con el mismo valor: seis botones juntos no caben en el panel. -->
+      <div class="acciones">
+        <NRadioGroup v-model:value="accion" @update:value="limpiarResultado">
+          <NRadioButton value="convertir">{{ t.convertir.accion }}</NRadioButton>
+          <NRadioButton value="comprimir">{{ t.comprimir }}</NRadioButton>
+          <NRadioButton value="redimensionar">{{ t.accionRedimensionar }}</NRadioButton>
+        </NRadioGroup>
+        <NRadioGroup v-model:value="accion" @update:value="limpiarResultado">
+          <NRadioButton value="ico">{{ t.aIco }}</NRadioButton>
+          <NRadioButton value="vectorizar">{{ t.accionVectorizar }}</NRadioButton>
+          <NRadioButton value="mejorar">{{ t.accionMejorar }}</NRadioButton>
+        </NRadioGroup>
+      </div>
+    </div>
+
     <div class="herr-fila">
-      <NButton secondary :loading="ocupado('elegir')" @click="elegir">{{ t.elegir }}</NButton>
+      <NButton
+        :type="origen ? 'default' : 'primary'"
+        :secondary="!!origen"
+        :loading="ocupado('elegir')"
+        @click="elegir"
+        >{{ t.elegir }}</NButton
+      >
     </div>
 
     <template v-if="origen">
@@ -220,15 +252,6 @@ onBeforeUnmount(() => {
           <dt>{{ t.dimensiones(origen.ancho, origen.alto) }}</dt>
           <dd>{{ formatoBytes(origen.bytes.length) }}</dd>
         </dl>
-      </div>
-
-      <div>
-        <div class="herr-etiqueta">{{ t.accion }}</div>
-        <NRadioGroup v-model:value="accion" @update:value="limpiarResultado">
-          <NRadioButton value="ico">{{ t.aIco }}</NRadioButton>
-          <NRadioButton value="png">{{ t.aPng }}</NRadioButton>
-          <NRadioButton value="comprimir">{{ t.comprimir }}</NRadioButton>
-        </NRadioGroup>
       </div>
 
       <div v-if="accion === 'ico'">
@@ -269,7 +292,7 @@ onBeforeUnmount(() => {
         </div>
       </template>
 
-      <div v-if="accion !== 'ico'">
+      <div v-if="accion === 'comprimir'">
         <div class="herr-etiqueta">{{ t.ladoMax }}</div>
         <NInputNumber
           v-model:value="ladoMax"
@@ -281,7 +304,30 @@ onBeforeUnmount(() => {
         />
       </div>
 
-      <div class="herr-fila">
+      <ConvertirFormato
+        v-if="accion === 'convertir'"
+        :key="`conv-${origen.nombre}-${origen.bytes.length}`"
+        :origen="origen"
+        :ruta="rutaOrigen"
+      />
+      <RedimensionarImagen
+        v-else-if="accion === 'redimensionar'"
+        :key="`${origen.nombre}-${origen.bytes.length}`"
+        :origen="origen"
+        :ruta="rutaOrigen"
+      />
+      <VectorizarImagen
+        v-else-if="accion === 'vectorizar'"
+        :key="`${origen.nombre}-${origen.bytes.length}`"
+        :origen="origen"
+      />
+      <MejorarImagen
+        v-else-if="accion === 'mejorar'"
+        :key="`${origen.nombre}-${origen.bytes.length}`"
+        :origen="origen"
+      />
+
+      <div v-if="clasicas" class="herr-fila">
         <NButton
           type="primary"
           :disabled="!puedeProcesar"
@@ -307,7 +353,7 @@ onBeforeUnmount(() => {
           >
         </dd>
       </dl>
-      <NAlert v-if="sinMejora" type="warning" :show-icon="false">{{ t.sinMejora }}</NAlert>
+      <NAlert v-if="sinMejora" type="warning">{{ t.sinMejora }}</NAlert>
       <div class="herr-fila">
         <NButton type="primary" :loading="ocupado('guardar')" @click="guardar">{{
           t.guardar
@@ -319,6 +365,11 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .origen {
   display: flex;
   gap: 16px;

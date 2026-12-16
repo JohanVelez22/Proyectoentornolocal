@@ -1,4 +1,6 @@
-import type { AccesoPathUsuario, ResultadoEscritura } from './tipos';
+import type { ResultadoLecturaAdmin } from '../discos/tipos';
+import type { ResultadoPasosElevados } from './pasosElevadosWin';
+import type { AccesoPathSistema, AccesoPathUsuario, ResultadoEscritura } from './tipos';
 
 /** Lo que se bloquea con una carpeta de datos de prueba (`WOLFCORE_DATOS`). */
 export const BLOQUEOS_AISLADO = [
@@ -8,12 +10,24 @@ export const BLOQUEOS_AISLADO = [
   'quitarCertificadoUsuario',
   'variableUsuario',
   'pathUsuario.escribir',
+  'pathSistema.escribir',
   'detenerServicioSistema',
   'quitarReglasFirewall',
   'restaurarReglasFirewall',
   'instalarVcRedist',
+  'instalarMsiElevado',
+  'instalarWsl',
+  'activarWindowsSandbox',
+  'abrirCaracteristicasWindows',
+  'cambiarEdicionAPro',
+  'crearPuntoRestauracion',
+  'abrirProteccionSistema',
+  'programarReinicio',
+  'cancelarReinicio',
+  'saludDiscosAdmin',
   'limpiarEntradaRustup',
   'firefoxActivar',
+  'finalizarProcesoElevado',
 ] as const;
 
 /**
@@ -35,6 +49,10 @@ export function aislarPlataforma<T extends object>(
       detalle: 'carpeta de datos de prueba (WOLFCORE_DATOS)',
     };
   };
+  const negadoPasos = (que: string) => async (): Promise<ResultadoPasosElevados> => ({
+    resultado: await negado(que)(),
+    pasos: [],
+  });
   const reemplazos: Record<string, unknown> = {
     escribirComoAdmin: negado('escribirComoAdmin'),
     quitarSoloLecturaHosts: negado('quitarSoloLecturaHosts'),
@@ -45,11 +63,42 @@ export function aislarPlataforma<T extends object>(
     quitarReglasFirewall: negado('quitarReglasFirewall'),
     restaurarReglasFirewall: negado('restaurarReglasFirewall'),
     instalarVcRedist: negado('instalarVcRedist'),
+    instalarMsiElevado: negado('instalarMsiElevado'),
+    // Elevarían un UAC real, cambiarían la edición o reiniciarían el equipo: con datos de prueba nunca.
+    instalarWsl: negadoPasos('instalarWsl'),
+    activarWindowsSandbox: negadoPasos('activarWindowsSandbox'),
+    abrirCaracteristicasWindows: async (): Promise<boolean> => {
+      avisar('abrirCaracteristicasWindows');
+      return false;
+    },
+    cambiarEdicionAPro: negadoPasos('cambiarEdicionAPro'),
+    crearPuntoRestauracion: negado('crearPuntoRestauracion'),
+    // Abriría una ventana real de Windows: con datos de prueba nunca.
+    abrirProteccionSistema: async (): Promise<boolean> => {
+      avisar('abrirProteccionSistema');
+      return false;
+    },
+    programarReinicio: negado('programarReinicio'),
+    cancelarReinicio: negado('cancelarReinicio'),
+    // Elevaría un UAC real: con datos de prueba nunca se pide.
+    saludDiscosAdmin: async (): Promise<ResultadoLecturaAdmin> => {
+      avisar('saludDiscosAdmin');
+      return {
+        ok: false,
+        motivo: 'denegado',
+        detalle: 'carpeta de datos de prueba (WOLFCORE_DATOS)',
+      };
+    },
     // Sin perfiles de Firefox a la vista, `ConfianzaCa.firefoxActivar` no toca ningún `user.js`
     // real (son del usuario, no de la carpeta de datos de prueba).
     perfilesFirefox: async (): Promise<[]> => {
       avisar('firefoxActivar');
       return [];
+    },
+    // Pediría un UAC real para finalizar un proceso: con datos de prueba nunca (P6b).
+    finalizarProcesoElevado: async (): Promise<'denegado'> => {
+      avisar('finalizarProcesoElevado');
+      return 'denegado';
     },
     limpiarEntradaRustup: async (): Promise<'ausente'> => {
       avisar('limpiarEntradaRustup');
@@ -63,6 +112,7 @@ export function aislarPlataforma<T extends object>(
       const acceso = original.call(p, o);
       return {
         leer: () => acceso.leer(),
+        ...(acceso.valorCrudo ? { valorCrudo: () => acceso.valorCrudo!() } : {}),
         escribir: async () => {
           avisar('pathUsuario.escribir');
           throw new Error(
@@ -72,11 +122,30 @@ export function aislarPlataforma<T extends object>(
       };
     };
   }
+  const sistema = (p as { pathSistema?: () => AccesoPathSistema }).pathSistema;
+  if (typeof sistema === 'function') {
+    reemplazos.pathSistema = (): AccesoPathSistema => {
+      const acceso = sistema.call(p);
+      return {
+        valorCrudo: () => acceso.valorCrudo(),
+        ...(acceso.cabe ? { cabe: (v: string, e: string) => acceso.cabe!(v, e) } : {}),
+        escribir: async () => {
+          avisar('pathSistema.escribir');
+          return {
+            ok: false,
+            motivo: 'denegado',
+            detalle: 'carpeta de datos de prueba (WOLFCORE_DATOS)',
+          };
+        },
+      };
+    };
+  }
   return new Proxy(p, {
     get(objetivo, clave) {
       if (typeof clave === 'string' && clave in reemplazos) {
         // Solo lo que la plataforma de verdad tiene (una parcial de pruebas sigue igual).
-        if (clave === 'pathUsuario' || clave in objetivo) return reemplazos[clave];
+        if (clave === 'pathUsuario' || clave === 'pathSistema' || clave in objetivo)
+          return reemplazos[clave];
       }
       const v = Reflect.get(objetivo, clave, objetivo) as unknown;
       return typeof v === 'function' ? (v as (...a: unknown[]) => unknown).bind(objetivo) : v;

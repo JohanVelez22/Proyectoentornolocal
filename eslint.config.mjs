@@ -12,6 +12,8 @@ export default tseslint.config(
       '**/release/**',
       '**/coverage/**',
       '.superpowers/**',
+      // Copias aisladas (git worktree) de los agentes: cada una se verifica por su cuenta.
+      '.claude/**',
     ],
   },
   js.configs.recommended,

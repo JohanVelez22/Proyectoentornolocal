@@ -8,9 +8,9 @@ import { textos } from '../../i18n';
 import { sistemaDe } from '../../utilidades/grabadora';
 
 /**
- * «Grabar pantalla»: no hay grabadora propia. En Windows el botón abre Recortes en modo grabación
- * (lo hace el proceso principal con un URI fijo); en macOS y Linux, y si Recortes no se abre, la
- * guía de atajos de cada sistema.
+ * Nota pequeña al final de la pestaña Grabación: la grabadora que trae el sistema, como alternativa
+ * a la propia. En Windows el botón abre Recortes en modo grabación (lo hace el proceso principal con
+ * un URI fijo); en macOS y Linux, y si Recortes no se abre, la guía de atajos de cada sistema.
  */
 const t = textos.herramientas.grabar;
 const { ejecutar, ocupado } = useAccion();
@@ -28,17 +28,23 @@ async function abrir(): Promise<void> {
 
 <template>
   <div class="herr">
-    <p class="herr-tenue">{{ t.ayuda }}</p>
+    <p class="herr-tenue">{{ textos.grabacionExtra.alternativaNota }}</p>
     <div v-if="sistema === 'windows'" class="herr-fila">
-      <NButton type="primary" :loading="ocupado('grabar-pantalla')" @click="abrir">
+      <NButton
+        ghost
+        type="primary"
+        size="small"
+        :loading="ocupado('grabar-pantalla')"
+        @click="abrir"
+      >
         <template #icon
           ><NIcon><Videocam /></NIcon
         ></template>
         {{ t.abrir }}
       </NButton>
     </div>
-    <NAlert v-if="abierta === true" type="success" :show-icon="false">{{ t.abierta }}</NAlert>
-    <NAlert v-else-if="abierta === false" type="warning" :show-icon="false">
+    <NAlert v-if="abierta === true" type="success">{{ t.abierta }}</NAlert>
+    <NAlert v-else-if="abierta === false" type="warning">
       {{ t.noSePudo }}
     </NAlert>
     <section class="guia" :aria-labelledby="'guia-grabar'">

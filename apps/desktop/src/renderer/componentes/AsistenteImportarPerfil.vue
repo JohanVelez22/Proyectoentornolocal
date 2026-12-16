@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { nombreDeRuta } from '@pel/core';
 import {
   NAlert,
   NButton,
@@ -46,7 +47,15 @@ import PasoReasignarRutas from './PasoReasignarRutas.vue';
  * reemplaza, quita o queda pendiente → confirmación (CA, frase) → resultado con los pendientes.
  * La frase solo vive en este componente (nunca en un store) y se borra al terminar o al cerrar.
  */
-const props = defineProps<{ show: boolean; carpetaPrueba: string | null }>();
+/**
+ * `archivoInicial`: un perfil que ya está listo (el respaldo de la nube descifrado, F9): salta el
+ * paso de elegir archivo y va directo a la vista previa.
+ */
+const props = defineProps<{
+  show: boolean;
+  carpetaPrueba: string | null;
+  archivoInicial?: string | null;
+}>();
 const emit = defineEmits<{ cerrar: [] }>();
 
 type Fase = 'archivo' | 'revisar' | 'confirmar' | 'importando' | 'fin';
@@ -113,7 +122,7 @@ const pasoActual = computed(
   () => ({ archivo: 1, revisar: 2, confirmar: 3, importando: 3, fin: 4 })[fase.value],
 );
 const sitiosImportables = computed(() => vista.value?.sitios.filter((s) => !s.omitido) ?? []);
-const nombreArchivo = computed(() => archivo.value?.split(/[\\/]/).pop() ?? '');
+const nombreArchivo = computed(() => nombreDeRuta(archivo.value ?? ''));
 
 function limpiarFrase(): void {
   // Una cadena de JavaScript no se puede pisar: se suelta la referencia en cuanto deja de hacer falta.
@@ -143,7 +152,13 @@ function reiniciar(): void {
 
 watch(
   () => props.show,
-  () => reiniciar(),
+  () => {
+    reiniciar();
+    if (props.show && props.archivoInicial) {
+      archivo.value = props.archivoInicial;
+      void cargarVista();
+    }
+  },
   { immediate: true },
 );
 
@@ -196,9 +211,20 @@ async function elegirCarpeta(id: string): Promise<void> {
 
 async function usarPrefijo(): Promise<void> {
   if (!sugerido.value) return;
-  prefijos.value = [...prefijos.value, sugerido.value];
+  const antes = prefijos.value;
+  const propuesto = sugerido.value;
+  prefijos.value = [...antes, propuesto];
   sugerido.value = null;
   await cargarVista();
+  // Un prefijo rechazado no se queda pegado: bloquearía cada vista previa siguiente. Se quita y se
+  // vuelve a proponer, conservando el error para que se vea por qué.
+  if (errorVista.value) {
+    const error = errorVista.value;
+    prefijos.value = antes;
+    await cargarVista();
+    errorVista.value = error;
+    sugerido.value = propuesto;
+  }
 }
 
 function marcarPendiente(id: string, valor: boolean): void {
@@ -308,7 +334,6 @@ const tipoDe = (e: string): 'success' | 'warning' | 'error' | 'default' =>
     <NAlert
       v-if="carpetaPrueba"
       type="info"
-      :bordered="false"
       :title="textos.perfiles.pantalla.aislado.titulo"
       class="bloque"
     >
@@ -326,16 +351,12 @@ const tipoDe = (e: string): 'success' | 'warning' | 'error' | 'default' =>
         }}</NButton>
       </div>
       <p v-if="cargando" class="estado"><NSpin :size="16" /> {{ t.archivo.leyendo }}</p>
-      <NAlert v-if="errorVista" type="error" :bordered="false" class="bloque">{{
-        errorVista
-      }}</NAlert>
+      <NAlert v-if="errorVista" type="error" class="bloque">{{ errorVista }}</NAlert>
     </template>
 
     <!-- 2 · Revisar -->
     <template v-else-if="fase === 'revisar' && vista">
-      <NAlert v-if="errorVista" type="error" :bordered="false" class="bloque">{{
-        errorVista
-      }}</NAlert>
+      <NAlert v-if="errorVista" type="error" class="bloque">{{ errorVista }}</NAlert>
       <p class="intro">
         {{ t.origen(fechaLegible(vista.creado), vista.origen.sistema) }}
         <template v-if="vista.ignoradas > 0"> {{ t.ignoradas(vista.ignoradas) }}</template>
@@ -446,7 +467,6 @@ const tipoDe = (e: string): 'success' | 'warning' | 'error' | 'default' =>
       <NAlert
         v-if="vista.puertosOcupados.length > 0"
         type="warning"
-        :bordered="false"
         class="bloque"
         :title="t.puertos.titulo"
       >
@@ -473,18 +493,11 @@ const tipoDe = (e: string): 'success' | 'warning' | 'error' | 'default' =>
         <p class="etiqueta-huella">{{ t.ca.huella }}</p>
         <p class="huella" data-huella-ca>{{ huellaEnGrupos(vista.ca.huella) }}</p>
         <p class="ayuda">{{ t.ca.comparar }}</p>
-        <NAlert v-if="vista.ca.restriccionesAjenas" type="error" :bordered="false">{{
-          t.ca.ajena
-        }}</NAlert>
+        <NAlert v-if="vista.ca.restriccionesAjenas" type="error">{{ t.ca.ajena }}</NAlert>
         <template v-else>
-          <NAlert
-            v-if="!vista.ca.restringida"
-            type="error"
-            :bordered="false"
-            class="fuerte"
-            data-aviso-ca
-            >{{ t.ca.sinRestricciones }}</NAlert
-          >
+          <NAlert v-if="!vista.ca.restringida" type="error" class="fuerte" data-aviso-ca>{{
+            t.ca.sinRestricciones
+          }}</NAlert>
           <NCheckbox v-if="caOfrecida" v-model:checked="importarCa">{{ t.ca.importar }}</NCheckbox>
           <p v-if="!importarCa" class="ayuda">{{ t.ca.noImportar }}</p>
           <template v-if="importarCa">
@@ -551,7 +564,7 @@ const tipoDe = (e: string): 'success' | 'warning' | 'error' | 'default' =>
     <!-- 4 · Resultado -->
     <template v-else-if="fase === 'fin'">
       <h3 class="subtitulo">{{ t.resultado.titulo }}</h3>
-      <NAlert v-if="errorImportar" type="error" :bordered="false" :title="t.resultado.error">{{
+      <NAlert v-if="errorImportar" type="error" :title="t.resultado.error">{{
         errorImportar
       }}</NAlert>
       <template v-else-if="resultado && resumen">
@@ -571,18 +584,13 @@ const tipoDe = (e: string): 'success' | 'warning' | 'error' | 'default' =>
         <p v-if="resultado.respaldo" class="ayuda">
           {{ t.resultado.respaldo(resultado.respaldo) }}
         </p>
-        <NAlert
-          v-for="(a, i) in resultado.avisos"
-          :key="i"
-          type="warning"
-          :bordered="false"
-          class="bloque"
+        <NAlert v-for="(a, i) in resultado.avisos" :key="i" type="warning" class="bloque"
           >{{ textoAviso(a.codigo, a.datos) }}
           <div
             v-if="a.codigo === 'ca_reemplazada' && a.datos?.huella && !caQuitada"
             class="acciones-aviso"
           >
-            <NButton size="small" @click="quitarCaAnterior(a.datos.huella)">{{
+            <NButton type="error" size="small" @click="quitarCaAnterior(a.datos.huella)">{{
               t.resultado.quitarCa.boton
             }}</NButton>
           </div></NAlert

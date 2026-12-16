@@ -45,6 +45,7 @@ import { fuenteMariadb } from './fuentes/mariadb';
 import { fuenteMongodb } from './fuentes/mongodb';
 import { fuenteMysql } from './fuentes/mysql';
 import { fuenteNginx } from './fuentes/nginx';
+import { fuenteNgrok } from './fuentes/ngrok';
 import { fuenteNode } from './fuentes/node';
 import { fuentePhp } from './fuentes/php';
 import { fuentePostgresql } from './fuentes/postgresql';
@@ -56,6 +57,13 @@ import {
   type FuenteVersiones,
   type Validadores,
 } from './fuentes/tipos';
+import { fuenteLibreOffice } from './fuentes/libreoffice';
+import { fuenteOcrDatos } from './fuentes/ocr';
+import { fuenteSherpa, fuenteVocesSherpa } from './fuentes/sherpa';
+import { fuenteWhisperCpp, fuenteWhisperModelos } from './fuentes/whisper';
+import { fuenteNerdFonts } from './fuentes/nerdfonts';
+import { fuenteOhMyPosh, fuenteOhMyPoshTemas } from './fuentes/ohmyposh';
+import { fuenteRealesrgan } from './fuentes/realesrgan';
 import { HuellaSchema, huellaFuerte, type Huella } from './huellas';
 
 /** Fuentes oficiales en vivo. Los servicios sin fuente salen siempre de la lista fija. */
@@ -79,8 +87,19 @@ export const FUENTES_VERSIONES: Partial<Record<ServicioInstalable, FuenteVersion
   inbucket: fuenteInbucket,
   papercut: fuentePapercut,
   ollama: fuenteOllama,
+  realesrgan: fuenteRealesrgan,
+  ohmyposh: fuenteOhMyPosh,
+  ohmyposhtemas: fuenteOhMyPoshTemas,
+  nerdfonts: fuenteNerdFonts,
+  libreoffice: fuenteLibreOffice,
+  ocrdatos: fuenteOcrDatos,
+  whispercpp: fuenteWhisperCpp,
+  whispermodelos: fuenteWhisperModelos,
+  sherpatts: fuenteSherpa,
+  vocessherpa: fuenteVocesSherpa,
   meilisearch: fuenteMeilisearch,
   cloudflared: fuenteCloudflared,
+  ngrok: fuenteNgrok,
   redis: fuenteRedis,
   mongosh: fuenteMongosh,
   mysql: fuenteMysql,
@@ -116,7 +135,7 @@ function esquemaVersion(servicio: ServicioInstalable) {
           .regex(/^[0-9a-f]{64}$/)
           .nullable(),
         huella: HuellaSchema.nullable(),
-        formato: z.enum(['zip', 'exe', 'archivo', '7z']),
+        formato: z.enum(['zip', 'exe', 'archivo', '7z', 'msi', 'tgz', 'tbz2']),
         subcarpeta: z.string().refine(rutaRelativaSegura, 'Subcarpeta no válida').optional(),
         ejecutable: z.string().refine(rutaRelativaSegura, 'Ejecutable no válido').optional(),
         soporte: z.enum(SOPORTES).optional(),
@@ -127,6 +146,8 @@ function esquemaVersion(servicio: ServicioInstalable) {
           .optional(),
         origen: z.enum(['vivo', 'cache', 'fija']),
         huellaDiferida: z.literal(true).optional(),
+        espejos: z.literal(true).optional(),
+        bytes: z.number().int().positive().optional(),
         publicacion: z
           .string()
           .regex(/^\d{4}-\d{2}-\d{2}$/)
@@ -259,6 +280,8 @@ export interface FiltroVersiones {
   rama?: string;
   /** Muestra también previews y ramas sin soporte. */
   todas?: boolean;
+  /** Muestra también las ramas sin soporte, pero NO las previews (G5a: «versiones antiguas»). */
+  sinSoporte?: boolean;
   /** Ignora la caché vigente y consulta la fuente. */
   refrescar?: boolean;
 }
@@ -456,7 +479,11 @@ export class CatalogoVivo {
     const base = await this.indice(servicio, o.refrescar === true);
     const versiones = base.versiones
       .filter((v) => o.rama === undefined || v.rama === o.rama)
-      .filter((v) => o.todas === true || (v.soporte !== 'preview' && v.soporte !== 'fin'))
+      .filter(
+        (v) =>
+          o.todas === true ||
+          (v.soporte !== 'preview' && (o.sinSoporte === true || v.soporte !== 'fin')),
+      )
       .sort((a, b) => compararVersionesDesc(a.version, b.version));
     return { ...base, versiones };
   }

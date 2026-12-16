@@ -46,7 +46,8 @@ function pngDeclarado(ancho: number, alto: number): Uint8Array {
 
 const carpetas: string[] = [];
 afterEach(() => {
-  for (const c of carpetas.splice(0)) rmSync(c, { recursive: true, force: true });
+  for (const c of carpetas.splice(0))
+    rmSync(c, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 function carpetaTemporal(): string {
   const c = mkdtempSync(join(tmpdir(), 'wolf-captura-prueba-'));
@@ -107,12 +108,14 @@ function armar(sobre: Partial<DepsCaptura> = {}, ocupados: string[] = []): Prueb
       return w;
     },
     copiarImagen: async () => undefined,
+    leerTexto: async () => ({ ok: true, texto: 'Hola' }),
+    copiarTexto: () => undefined,
     pedirDestino: async () => null,
     guardarImagen: async (d, b) => ({ archivo: d, bytes: b.byteLength }),
     alConversor: () => void eventos.push('conversor'),
     explicarPermiso: async () => void eventos.push('explicar'),
     avisarAtajoOcupado: (a) => void avisos.push(a),
-    config: async () => ({ atajo: null, formato: 'png' }),
+    config: async () => ({ atajo: null, atajoTexto: null, formato: 'png' }),
     idioma: () => 'es',
     ...sobre,
   };
@@ -424,6 +427,36 @@ describe('salida de la captura', () => {
     });
   });
 
+  it('copiar el texto de la captura lee la imagen en local, copia el texto y no dice nada del proceso', async () => {
+    const copiar = vi.fn();
+    const leer = vi.fn(async () => ({ ok: true as const, texto: '  Hola\0 mundo \n' }));
+    const p = armar({ leerTexto: leer, copiarTexto: copiar });
+    await p.servicio.iniciar('pantalla');
+    expect(await p.servicio.copiarTexto(PNG_1X1)).toEqual({ ok: true, caracteres: 10 });
+    expect(leer).toHaveBeenCalledWith(PNG_1X1);
+    expect(copiar).toHaveBeenCalledWith('Hola mundo');
+    // Sin texto: no se toca el portapapeles.
+    const vacio = armar({
+      leerTexto: async () => ({ ok: true, texto: ' \n ' }),
+      copiarTexto: copiar,
+    });
+    expect(await vacio.servicio.copiarTexto(PNG_1X1)).toEqual({ ok: false, motivo: 'vacio' });
+    // Los motivos se devuelven tal cual (sin detalles del proceso que lee).
+    for (const motivo of ['sin-motor', 'sin-idioma', 'fallo'] as const) {
+      const f = armar({ leerTexto: async () => ({ ok: false, motivo }), copiarTexto: copiar });
+      expect(await f.servicio.copiarTexto(PNG_1X1)).toEqual({ ok: false, motivo });
+    }
+    expect(copiar).toHaveBeenCalledTimes(1);
+    // Solo una imagen PNG de verdad llega al lector.
+    await expect(p.servicio.copiarTexto(new Uint8Array([1, 2, 3]))).rejects.toMatchObject({
+      codigo: 'captura.imagen_invalida',
+    });
+    await expect(p.servicio.copiarTexto('texto')).rejects.toMatchObject({
+      codigo: 'captura.imagen_invalida',
+    });
+    expect(leer).toHaveBeenCalledTimes(1);
+  });
+
   it('enviar al conversor deja la imagen en memoria, avisa, cierra y se entrega una sola vez', async () => {
     const p = armar();
     await p.servicio.iniciar('pantalla');
@@ -436,6 +469,55 @@ describe('salida de la captura', () => {
     expect(p.servicio.tomarPendiente()).toBeNull();
   });
 
+  it('«capturar y leer»: la región va en memoria SOLO a la imagen a texto (el conversor no se la lleva)', async () => {
+    const aOcr: unknown[] = [];
+    const p = armar({ alOcr: (i) => void aOcr.push(i) });
+    await p.servicio.iniciar('texto');
+    expect(p.servicio.datosSesion()?.modo).toBe('texto');
+    p.servicio.alOcr(PNG_1X1);
+    expect(aOcr).toEqual([{ ancho: 1, alto: 1 }]);
+    expect(p.ventanas[0]!.cerrada).toBe(true);
+    expect(p.servicio.tomarPendiente()).toBeNull();
+    expect(p.servicio.tomarPendiente('conversor')).toBeNull();
+    const x = p.servicio.tomarPendiente('ocr');
+    expect(x?.bytes).toEqual(PNG_1X1);
+    expect(x).not.toHaveProperty('destino');
+    expect(p.servicio.tomarPendiente('ocr')).toBeNull();
+  });
+
+  it('alOcr solo vale desde una captura abierta en modo texto y con un PNG', async () => {
+    const p = armar({ alOcr: () => undefined });
+    expect(() => p.servicio.alOcr(PNG_1X1)).toThrow();
+    await p.servicio.iniciar('region');
+    expect(() => p.servicio.alOcr(PNG_1X1)).toThrow();
+    p.servicio.cerrar();
+    await p.servicio.iniciar('texto');
+    expect(() => p.servicio.alOcr(new Uint8Array([1, 2, 3]))).toThrow();
+    // Y lo del conversor tampoco llega a la imagen a texto.
+    p.servicio.alConversor(PNG_1X1);
+    expect(p.servicio.tomarPendiente('ocr')).toBeNull();
+  });
+
+  it('el atajo de «capturar y leer» es independiente del de captura y abre el modo texto', async () => {
+    const p = armar();
+    expect(p.servicio.registrarAtajo('Ctrl+Alt+Shift+S')).toEqual({ ok: true });
+    expect(p.servicio.registrarAtajo('Ctrl+Alt+Shift+T', false, 'texto')).toEqual({ ok: true });
+    expect([...p.registrados.keys()].sort()).toEqual(['Ctrl+Alt+Shift+S', 'Ctrl+Alt+Shift+T']);
+    const ui = await p.servicio.estadoUi();
+    expect(ui.atajoActivo).toBe(true);
+    expect(ui.atajoTextoActivo).toBe(true);
+    p.registrados.get('Ctrl+Alt+Shift+T')!();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(p.servicio.datosSesion()?.modo).toBe('texto');
+    // El mismo atajo no se registra dos veces.
+    expect(p.servicio.registrarAtajo('Ctrl+Alt+Shift+S', false, 'texto').ok).toBe(false);
+    expect(p.servicio.registrarAtajo(null, false, 'texto')).toEqual({ ok: true });
+    expect([...p.registrados.keys()]).toEqual(['Ctrl+Alt+Shift+S']);
+    p.servicio.registrarAtajo('Ctrl+Alt+Shift+T', false, 'texto');
+    p.servicio.liberar();
+    expect(p.registrados.size).toBe(0);
+  });
+
   it('al liberar se descarta lo pendiente', async () => {
     const p = armar();
     await p.servicio.iniciar('pantalla');
@@ -445,13 +527,27 @@ describe('salida de la captura', () => {
   });
 
   it('no escribe ningún archivo por su cuenta: ni al capturar ni al enviar al conversor', async () => {
-    const antes = new Set(readdirSync(tmpdir()));
-    const p = armar();
-    await p.servicio.iniciar('region');
-    p.servicio.alConversor(PNG_1X1);
-    p.servicio.tomarPendiente();
-    const nuevos = readdirSync(tmpdir()).filter((n) => !antes.has(n) && /captura|wolf/i.test(n));
-    expect(nuevos).toEqual([]);
+    // Carpeta temporal propia: mirar la del sistema daba falsos fallos cuando otras pruebas en
+    // paralelo creaban allí sus carpetas `wolfcore-*`.
+    const propia = mkdtempSync(join(tmpdir(), 'captura-sin-escritura-'));
+    const previas = { TMP: process.env.TMP, TEMP: process.env.TEMP, TMPDIR: process.env.TMPDIR };
+    process.env.TMP = propia;
+    process.env.TEMP = propia;
+    process.env.TMPDIR = propia;
+    try {
+      expect(tmpdir()).toBe(propia);
+      const p = armar();
+      await p.servicio.iniciar('region');
+      p.servicio.alConversor(PNG_1X1);
+      p.servicio.tomarPendiente();
+      expect(readdirSync(propia)).toEqual([]);
+    } finally {
+      for (const [k, v] of Object.entries(previas)) {
+        if (v === undefined) delete process.env[k];
+        else process.env[k] = v;
+      }
+      rmSync(propia, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    }
   });
 });
 
@@ -484,9 +580,28 @@ describe('canales de la ventana de captura', () => {
     return m;
   }
 
-  it('registra exactamente sus seis canales', () => {
+  it('registra exactamente sus ocho canales', () => {
     const c = canales(armar());
     expect([...c.keys()].sort()).toEqual(Object.values(CANALES_CAPTURA).sort());
+  });
+
+  it('con la regla de la ventana principal, el marco tiene que mostrar una página de la app', async () => {
+    const p = armar();
+    const m = new Map<string, (e: unknown, ...a: unknown[]) => unknown>();
+    registrarIpcCaptura(
+      { handle: (c, f) => void m.set(c, f) },
+      p.servicio,
+      (url) => typeof url === 'string' && url.startsWith('file:///app/'),
+    );
+    await p.servicio.iniciar('region');
+    const emisor = p.ventanas[0]!.emisor as { mainFrame: { url?: string } };
+    const evento = { sender: emisor, senderFrame: emisor.mainFrame };
+    emisor.mainFrame.url = 'https://otra.test/pagina';
+    expect(() => m.get(CANALES_CAPTURA.datos)!(evento)).toThrow(/Origen no permitido/);
+    delete emisor.mainFrame.url;
+    expect(() => m.get(CANALES_CAPTURA.datos)!(evento)).toThrow(/Origen no permitido/);
+    emisor.mainFrame.url = 'file:///app/index.html#/captura';
+    expect(m.get(CANALES_CAPTURA.datos)!(evento)).toMatchObject({ modo: 'region' });
   });
 
   it('solo responden a la página de la ventana de captura', async () => {
@@ -610,10 +725,10 @@ describe('seguridad de la ventana de captura', () => {
     expect(html).not.toMatch(/https?:\/\//);
   });
 
-  it('el puente de la ventana solo expone sus seis funciones, por sus canales', () => {
+  it('el puente de la ventana solo expone sus nueve funciones, por sus canales', () => {
     const src = readFileSync(join(RAIZ, 'preload/captura.ts'), 'utf8');
     expect(src).toContain("exposeInMainWorld('captura'");
-    expect(src.match(/ipcRenderer\.invoke\(/g)).toHaveLength(6);
+    expect(src.match(/ipcRenderer\.invoke\(/g)).toHaveLength(9);
     expect(src).not.toMatch(/ipcRenderer\.(send|on|sendSync)\(/);
     expect(src).not.toMatch(/require\(|process\./);
   });
@@ -863,5 +978,65 @@ describe('captura pendiente del conversor', () => {
     vi.advanceTimersByTime(CADUCIDAD_PENDIENTE_MS - 10);
     expect(p.servicio.tomarPendiente()).not.toBeNull();
     expect(vi.getTimerCount()).toBe(0);
+  });
+});
+
+describe('área para grabar (G2g)', () => {
+  const pantalla = { png: PNG_1X1, ancho: 1920, alto: 1080 };
+  const fuentes = async (): Promise<{
+    pantalla: typeof pantalla;
+    ventanas: never[];
+    pantallaId: string;
+  }> => ({ pantalla, ventanas: [], pantallaId: '7' });
+
+  it('abre el selector, entrega el área a quien la espera y cierra la ventana', async () => {
+    const recibidas: unknown[] = [];
+    const p = armar({ fuentes, alElegirArea: (a) => void recibidas.push(a) });
+    expect((await p.servicio.iniciar('area')).ok).toBe(true);
+    expect(p.servicio.datosSesion()).toMatchObject({ modo: 'area', pantallaId: '7' });
+    p.servicio.elegirArea({ x: 10, y: 20, ancho: 300, alto: 200 });
+    expect(recibidas).toEqual([
+      {
+        pantallaId: '7',
+        x: 10,
+        y: 20,
+        ancho: 300,
+        alto: 200,
+        anchoPantalla: 1920,
+        altoPantalla: 1080,
+      },
+    ]);
+    expect(p.ventanas[0]!.cerrada).toBe(true);
+    // Una vez entregada no se puede entregar otra vez.
+    expect(() => p.servicio.elegirArea({ x: 10, y: 20, ancho: 300, alto: 200 })).toThrow();
+  });
+
+  it('rechaza áreas que se salen de la pantalla, son diminutas o no son números', async () => {
+    const p = armar({ fuentes, alElegirArea: () => undefined });
+    await p.servicio.iniciar('area');
+    for (const mala of [
+      { x: 1800, y: 0, ancho: 300, alto: 200 },
+      { x: -1, y: 0, ancho: 300, alto: 200 },
+      { x: 0, y: 0, ancho: 4, alto: 200 },
+      { x: 'a', y: 0, ancho: 300, alto: 200 },
+      null,
+    ]) {
+      expect(() => p.servicio.elegirArea(mala), JSON.stringify(mala)).toThrow();
+    }
+    expect(p.ventanas[0]!.cerrada).toBe(false);
+  });
+
+  it('en los demás modos nadie puede elegir un área', async () => {
+    const p = armar({ alElegirArea: () => undefined });
+    await p.servicio.iniciar('region');
+    expect(() => p.servicio.elegirArea({ x: 0, y: 0, ancho: 1, alto: 1 })).toThrow();
+  });
+
+  it('el canal del área solo responde a la ventana de captura', async () => {
+    const p = armar({ fuentes, alElegirArea: () => undefined });
+    const m = new Map<string, (e: unknown, ...a: unknown[]) => unknown>();
+    registrarIpcCaptura({ handle: (c, f) => void m.set(c, f) }, p.servicio);
+    expect(m.has(CANALES_CAPTURA.area)).toBe(true);
+    expect(() => m.get(CANALES_CAPTURA.area)!({ sender: {} }, {})).toThrow(/Origen no permitido/);
   });
 });

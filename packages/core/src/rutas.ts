@@ -1,6 +1,7 @@
 import { realpathSync } from 'node:fs';
 import { mkdir, readdir, rm } from 'node:fs/promises';
 import path from 'node:path';
+import { RAMA_VALIDA, claveValida } from './catalogo/comun';
 import { ErrorWolf } from './errores';
 
 import { NOMBRE_CARPETA_ANTERIOR } from './plataforma/carpetas';
@@ -124,6 +125,18 @@ export class Rutas {
     return path.join(this.base, 'bin', servicio, version);
   }
   /**
+   * Parches de PHP instalados al lado (`bin/php-parches/<rama>`), fuera de `bin/php/`: ninguna
+   * lista de versiones los lee, así que no se pueden elegir ni usar hasta que se cambia a ellos.
+   */
+  parchesPhp(rama: string): string {
+    if (!RAMA_VALIDA.test(rama)) throw new Error(`Versión 8.x de PHP no válida: ${String(rama)}`);
+    return path.join(this.base, 'bin', 'php-parches', rama);
+  }
+  parchePhp(rama: string, parche: string): string {
+    if (!claveValida(parche)) throw new Error(`Parche de PHP no válido: ${String(parche)}`);
+    return path.join(this.parchesPhp(rama), parche);
+  }
+  /**
    * Datos de un servicio: data/<servicio>/<clave>. La clave sale de `claveDatos(version)` (la
    * del DefServicio) o, por defecto, es "mayor.menor" de la versión instalada.
    */
@@ -166,6 +179,95 @@ export class Rutas {
   /** Colecciones, entornos e historial del cliente HTTP (D48); sin valores secretos. */
   clienteHttp(): string {
     return path.join(this.base, 'etc', 'clientehttp');
+  }
+
+  /** Telegram (G3t): configuración sin el token (el token vive cifrado en `secretos/`). */
+  telegram(): string {
+    return path.join(this.base, 'etc', 'telegram.json');
+  }
+
+  /** Configuración de los avisos por WhatsApp (P11), sin el token: etc/whatsapp.json. */
+  whatsapp(): string {
+    return path.join(this.base, 'etc', 'whatsapp.json');
+  }
+
+  /** Registro local de lo recibido y enviado por Telegram (sin el token): run/telegram-registro.json. */
+  telegramRegistro(): string {
+    return path.join(this.base, 'run', 'telegram-registro.json');
+  }
+
+  /** P9a: eventos de Telegram con id (sin el token): run/telegram-eventos.json. */
+  telegramEventos(): string {
+    return path.join(this.base, 'run', 'telegram-eventos.json');
+  }
+
+  /**
+   * P9b: seguridad de Telegram (hash del PIN con su sal, bloqueo, acciones permitidas y correo de
+   * recuperación): etc/telegram-seguridad.json. Nunca el PIN en claro ni las credenciales SMTP.
+   */
+  telegramSeguridad(): string {
+    return path.join(this.base, 'etc', 'telegram-seguridad.json');
+  }
+
+  /** P9a: registro de texto de los eventos de Telegram, para el visor de Registros: logs/telegram.log. */
+  telegramLog(): string {
+    return this.logs('telegram.log');
+  }
+
+  /**
+   * Historial del Chat (G3c): conversaciones locales y proveedores con el aviso de la nube aceptado.
+   * Sin claves ni imágenes: etc/chat.json.
+   */
+  chat(): string {
+    return path.join(this.base, 'etc', 'chat.json');
+  }
+
+  /** P4b: historial de las conversaciones con Zen-Pas (mismas reglas que el del Chat): etc/zenpas.json. */
+  zenpas(): string {
+    return path.join(this.base, 'etc', 'zenpas.json');
+  }
+
+  /** P4b: lo último visto de los remotos de cada repositorio (sin secretos): run/remotos-git.json. */
+  remotosGit(): string {
+    return path.join(this.base, 'run', 'remotos-git.json');
+  }
+
+  /** Retos guiados del Área de juego (P7): puntos, rachas e insignias: etc/juego-progreso.json. */
+  juegoProgreso(): string {
+    return path.join(this.base, 'etc', 'juego-progreso.json');
+  }
+
+  /**
+   * Caché de compilación del Área de juego (Go): cache/juego. Aparte de la de los proyectos
+   * (cache/go) para que un fragmento de prueba no toque lo que usan ellos; tiene tope de tamaño.
+   */
+  juegoCache(): string {
+    return path.join(this.base, 'cache', 'juego');
+  }
+
+  /** P11: novedades de GitHub de cada repositorio (sin secretos): run/novedades-github.json. */
+  novedadesGithub(): string {
+    return path.join(this.base, 'run', 'novedades-github.json');
+  }
+
+  /** Agenda (P10): eventos, recordatorios y notas, sin secretos: etc/agenda.json. */
+  agenda(): string {
+    return path.join(this.base, 'etc', 'agenda.json');
+  }
+
+  /** Reloj (P10): alarmas y zonas horarias elegidas: etc/reloj.json. */
+  reloj(): string {
+    return path.join(this.base, 'etc', 'reloj.json');
+  }
+
+  /** Historial de uso de IA (G2i): solo cifras, sin textos ni claves: etc/uso-ia.json. */
+  usoIa(): string {
+    return path.join(this.base, 'etc', 'uso-ia.json');
+  }
+
+  /** known_hosts propio de la terminal remota (huellas SHA256 confirmadas): etc/ssh-huellas.json. */
+  huellasSsh(): string {
+    return path.join(this.base, 'etc', 'ssh-huellas.json');
   }
 
   /** Secretos cifrados con safeStorage (token de GitHub, claves de IA): etc/secretos/. */
@@ -235,6 +337,11 @@ export class Rutas {
   papelera(): string {
     return path.join(this.base, 'papelera');
   }
+  /** Respaldo del entorno que se hace antes de instalar una actualización de la app (F3). */
+  respaldosActualizacion(): string {
+    return path.join(this.base, 'respaldos', 'actualizacion');
+  }
+
   /** Copia de la fila de usuario que cambia al restablecer una contraseña (D20): respaldos/auditoria/. */
   respaldosAuditoria(): string {
     return path.join(this.base, 'respaldos', 'auditoria');
@@ -245,6 +352,28 @@ export class Rutas {
   }
   nginxConf(): string {
     return path.join(this.base, 'etc', 'nginx', 'nginx.conf');
+  }
+  /** Configuración del Apache interno (G5b): etc/apache/httpd.conf. */
+  apacheConf(): string {
+    return path.join(this.base, 'etc', 'apache', 'httpd.conf');
+  }
+  /** Último resultado de las pruebas de un sitio: run/pruebas/<id>.json (id validado). */
+  resultadoPruebas(sitioId: string): string {
+    if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/.test(sitioId)) {
+      throw new Error(`Id de sitio no válido: ${sitioId}`);
+    }
+    return path.join(this.base, 'run', 'pruebas', `${sitioId}.json`);
+  }
+  /** `.wsb` de Windows Sandbox de un sitio (G5c): run/sandbox/<id>.wsb (id validado). */
+  sandboxWsb(sitioId: string): string {
+    if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/.test(sitioId)) {
+      throw new Error(`Id de sitio no válido: ${sitioId}`);
+    }
+    return path.join(this.base, 'run', 'sandbox', `${sitioId}.wsb`);
+  }
+  /** `.wsb` de la herramienta Windows Sandbox (P1): aparte de los de los sitios. */
+  sandboxWsbHerramienta(): string {
+    return path.join(this.base, 'run', 'sandbox-herramienta', 'windows-sandbox.wsb');
   }
   vhost(id: string): string {
     return path.join(this.base, 'etc', 'nginx', 'sites', `${id}.conf`);
@@ -275,11 +404,30 @@ export class Rutas {
   editorCopias(): string {
     return path.join(this.base, 'editor-copias');
   }
+  /** Archivos recientes del editor de código (P7): una lista corta de rutas, solo en este equipo. */
+  editorRecientes(): string {
+    return path.join(this.base, 'editor-recientes.json');
+  }
+  /** Copias previas del Editor de PDF (P7) al sobrescribir un archivo: `pdf-copias/<huella>/<marca>-<nombre>`. */
+  pdfCopias(): string {
+    return path.join(this.base, 'pdf-copias');
+  }
+  /** Firmas guardadas del Editor de PDF (P7): una imagen PNG por firma, guardada solo en este equipo. */
+  firmasPdf(): string {
+    return path.join(this.base, 'firmas-pdf.json');
+  }
   logs(...p: string[]): string {
     return path.join(this.base, 'logs', ...p);
   }
   estado(): string {
     return path.join(this.base, 'run', 'estado.json');
+  }
+  /**
+   * Procesos de una sesión anterior que no se readoptaron por correr elevados o con otra cuenta
+   * (P6b): run/procesos-anteriores.json, con el mismo formato que estado.json.
+   */
+  procesosAnteriores(): string {
+    return path.join(this.base, 'run', 'procesos-anteriores.json');
   }
   /** Índice ya interpretado del catálogo en vivo de un servicio: run/catalogo/<servicio>.json. */
   cacheCatalogo(servicio: string): string {
@@ -345,7 +493,10 @@ export class Rutas {
       return;
     }
     for (const n of nombres) {
-      if (!/^(importar|restaurar|esquema|plantilla)-/.test(n) && !/^lanzar-.*\.pid$/.test(n))
+      if (
+        !/^(importar|restaurar|esquema|plantilla|respaldo-nube)-/.test(n) &&
+        !/^lanzar-.*\.pid$/.test(n)
+      )
         continue;
       await rm(path.join(this.tmp(), n), {
         recursive: true,

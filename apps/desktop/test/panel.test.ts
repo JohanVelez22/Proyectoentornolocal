@@ -91,6 +91,8 @@ const muestra = (marca: number, extra: Partial<MuestraSistema> = {}): MuestraSis
   ramTotal: 16,
   discoDatos: { usado: 1, libre: 1 },
   red: { rxBps: 0, txBps: 0 },
+  discos: null,
+  procesador: { mhz: null, nucleos: null, hilos: null, encendidoS: null },
   procesos: [],
   ...extra,
 });
@@ -325,6 +327,27 @@ describe('series y alertas del panel', () => {
     expect(alertas.map((a) => a.tipo)).toEqual(['conflicto', 'ramAlta', 'huerfano']);
     expect(alertas[0]!.proceso).toEqual({ pid: 10, nombre: 'httpd.exe', creado: '1' });
     expect(alertas[2]!.proceso?.pid).toBe(20);
+  });
+
+  it('Ollama abierto fuera de WolfCore Dev no es un conflicto con otro programa (G1)', () => {
+    const alertas = calcularAlertas({
+      muestra: null,
+      puertos: [
+        {
+          puerto: 11434,
+          nombre: 'ollama.exe',
+          pid: 40,
+          propio: false,
+          protocolo: 'TCP',
+          direcciones: ['127.0.0.1'],
+          creado: '1',
+        },
+      ],
+      servicios: [{ id: 'ollama', nombre: 'Ollama', estado: 'apagado', puertos: [11434] }],
+    });
+    expect(alertas.map((a) => a.tipo)).toEqual(['externo']);
+    expect(alertas[0]!.texto).toContain('ya está abierto fuera de WolfCore Dev (ollama.exe)');
+    expect(alertas[0]!.texto).not.toContain('otro programa');
   });
 
   it('formatea el tiempo encendido', () => {

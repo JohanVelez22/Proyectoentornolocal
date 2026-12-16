@@ -6,10 +6,10 @@
 import { compare as compararBcrypt, hash as hashBcrypt, truncates } from 'bcryptjs';
 import { diffLines } from 'diff';
 import MarkdownIt, { type MarkdownIt as InstanciaMarkdown, type RendererRule } from 'markdown-it';
-import { textos } from '../i18n';
+import { formatearDecimal, textos } from '../i18n';
 import { aHex, md5, type Coincidencia, type ResultadoRegex } from './herramientasTrabajo';
 
-export { aHex, buscarCoincidencias, md5 } from './herramientasTrabajo';
+export { aHex, buscarCoincidencias, md5, textoErrorRegex } from './herramientasTrabajo';
 export type { Coincidencia, ResultadoRegex } from './herramientasTrabajo';
 
 const t = textos.herramientas.errores;
@@ -122,12 +122,35 @@ function lineaColumna(s: string, pos: number): { linea: number; columna: number 
   return { linea, columna: pos - (antes.lastIndexOf('\n') + 1) + 1 };
 }
 
+/** `JSON.rawJSON` y el texto original de cada valor: aún no están en los tipos de TypeScript. */
+const JSON_CRUDO = JSON as unknown as {
+  rawJSON?: (texto: string) => unknown;
+  isRawJSON?: (v: unknown) => boolean;
+};
+
+/** Número guardado con su texto original (ver `conservarNumero`). */
+const esNumeroCrudo = (v: unknown): boolean => JSON_CRUDO.isRawJSON?.(v) === true;
+
+/**
+ * Los números salen como se escribieron: `JSON.parse` convertía 9007199254740993 en …992 y `1.10`
+ * en `1.1`, y un formateador no debe cambiar los datos. El que no sobrevive a la conversión se
+ * guarda con su texto original.
+ */
+function conservarNumero(_clave: string, v: unknown, contexto?: { source?: string }): unknown {
+  const origen = contexto?.source;
+  if (typeof v !== 'number' || typeof origen !== 'string' || !JSON_CRUDO.rawJSON) return v;
+  return String(v) === origen ? v : JSON_CRUDO.rawJSON(origen);
+}
+
 function leerJson(
-  texto: string,
+  pegado: string,
 ): { ok: true; valor: unknown } | Extract<ResultadoJson, { ok: false }> {
+  // El BOM de un archivo copiado entero no se ve y no es un error de sintaxis.
+  const texto = pegado.replace(/^\uFEFF/, '');
   if (!texto.trim()) return { ok: false, error: t.jsonVacio };
   try {
-    return { ok: true, valor: JSON.parse(texto) as unknown };
+    const reviver = conservarNumero as (clave: string, v: unknown) => unknown;
+    return { ok: true, valor: JSON.parse(texto, reviver) as unknown };
   } catch {
     const pos = posicionErrorJson(texto) ?? 0;
     const { linea, columna } = lineaColumna(texto, pos);
@@ -175,14 +198,14 @@ export function arbolJson(valor: unknown, max = 2000): NodoArbol[] {
     return nodos;
   };
   const nodo = (clave: string, v: unknown, ruta: string): NodoArbol => {
-    if (v !== null && typeof v === 'object') {
+    if (v !== null && typeof v === 'object' && !esNumeroCrudo(v)) {
       const n = Array.isArray(v) ? v.length : Object.keys(v).length;
       const etiqueta = Array.isArray(v) ? `${clave} [${n}]` : `${clave} {${n}}`;
       return { key: ruta, label: etiqueta, children: hijos(v, ruta) };
     }
     return { key: ruta, label: `${clave}: ${corto(v)}` };
   };
-  if (valor !== null && typeof valor === 'object') return hijos(valor, '');
+  if (valor !== null && typeof valor === 'object' && !esNumeroCrudo(valor)) return hijos(valor, '');
   return [{ key: '/', label: corto(valor) }];
 }
 
@@ -281,6 +304,8 @@ export interface ResultadoDiff {
   filas: FilaDiff[];
   agregadas: number;
   quitadas: number;
+  /** Sin cambios en las líneas, pero un texto acaba en salto de línea y el otro no. */
+  soloFinal: boolean;
 }
 
 const lineasDe = (valor: string): string[] => {
@@ -291,7 +316,13 @@ const lineasDe = (valor: string): string[] => {
 
 /** Comparación por líneas, lista para mostrar lado a lado. Lanza si tarda demasiado. */
 export function compararTextos(a: string, b: string, timeout = 3000): ResultadoDiff {
-  const cambios = diffLines(a.replace(/\r\n/g, '\n'), b.replace(/\r\n/g, '\n'), { timeout });
+  // Un texto sin salto de línea final y otro con él no difieren en su última línea: se iguala
+  // (si no, «linea3» y «linea3\n» salían como una línea quitada y otra agregada, F29).
+  const conFinal = (x: string): string => {
+    const n = x.replace(/\r\n/g, '\n');
+    return n === '' || n.endsWith('\n') ? n : `${n}\n`;
+  };
+  const cambios = diffLines(conFinal(a), conFinal(b), { timeout });
   if (!cambios) throw new Error(t.diffLento);
   const filas: FilaDiff[] = [];
   let ni = 1;
@@ -330,19 +361,38 @@ export function compararTextos(a: string, b: string, timeout = 3000): ResultadoD
       }
     }
   }
-  return { filas, agregadas, quitadas };
+  const normal = (x: string): string => x.replace(/\r\n/g, '\n');
+  const soloFinal = agregadas + quitadas === 0 && normal(a) !== normal(b);
+  return { filas, agregadas, quitadas, soloFinal };
 }
 
 // ---------------------------------------------------------------- Tiempo
 
-/** Segundos si tiene hasta 11 cifras; milisegundos si tiene más. */
-export function interpretarTimestamp(texto: string): { ms: number; unidad: 's' | 'ms' } | null {
+export type UnidadTimestamp = 's' | 'ms' | 'us' | 'ns';
+
+/**
+ * La unidad se deduce del tamaño: segundos hasta 11 cifras, milisegundos hasta 14, microsegundos
+ * hasta 17 (Python, PostgreSQL) y nanosegundos de ahí en adelante (Go, InfluxDB). Con cualquier
+ * fecha de 1973 en adelante no hay duda posible. Lo que sobra del milisegundo se descarta.
+ */
+export function interpretarTimestamp(
+  texto: string,
+): { ms: number; unidad: UnidadTimestamp } | null {
   const s = texto.trim();
-  if (!/^-?\d{1,16}$/.test(s)) return null;
-  const n = Number(s);
-  const r =
-    Math.abs(n) >= 1e11 ? { ms: n, unidad: 'ms' as const } : { ms: n * 1000, unidad: 's' as const };
-  return Math.abs(r.ms) <= 8.64e15 ? r : null;
+  if (!/^-?\d{1,19}$/.test(s)) return null;
+  const n = BigInt(s);
+  const abs = n < 0n ? -n : n;
+  const unidad: UnidadTimestamp =
+    abs < 100_000_000_000n ? 's' : abs < 10n ** 14n ? 'ms' : abs < 10n ** 17n ? 'us' : 'ns';
+  let ms: number;
+  if (unidad === 's') ms = Number(n) * 1000;
+  else if (unidad === 'ms') ms = Number(n);
+  else {
+    const divisor = unidad === 'us' ? 1000n : 1_000_000n;
+    // BigInt trunca hacia cero: con un instante negativo se baja uno para redondear al pasado.
+    ms = Number(n / divisor) - (n < 0n && n % divisor !== 0n ? 1 : 0);
+  }
+  return Math.abs(ms) <= 8.64e15 ? { ms, unidad } : null;
 }
 
 const formateadores = new Map<string, Intl.DateTimeFormat>();
@@ -384,6 +434,13 @@ export function zonaValida(zona: string): boolean {
 
 const dos = (n: number | undefined): string => String(n ?? 0).padStart(2, '0');
 
+/** `Date.UTC` sin su trampa: para él un año de 0 a 99 es 1900 + año («0050» salía como 1950). */
+function utcDe(a: number, mes: number, d: number, h: number, mi: number, s: number): number {
+  const f = new Date(Date.UTC(2000, mes, d, h, mi, s));
+  f.setUTCFullYear(a);
+  return f.getTime();
+}
+
 /** `AAAA-MM-DD HH:mm:ss` en la zona dada. */
 export function formatearEnZona(ms: number, zona: string): string {
   const p = partesEnZona(ms, zona);
@@ -393,7 +450,7 @@ export function formatearEnZona(ms: number, zona: string): string {
 /** Minutos respecto de UTC en ese instante (incluye el horario de verano). */
 export function desplazamientoZona(ms: number, zona: string): number {
   const p = partesEnZona(ms, zona);
-  const comoUtc = Date.UTC(
+  const comoUtc = utcDe(
     p['year'] ?? 1970,
     (p['month'] ?? 1) - 1,
     p['day'] ?? 1,
@@ -415,7 +472,7 @@ export function fechaEnZonaAMs(texto: string, zona: string): number | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/.exec(texto.trim());
   if (!m) return null;
   const [a, me, d, h, mi, s] = m.slice(1).map((x) => Number(x ?? 0)) as number[];
-  const supuesto = Date.UTC(a ?? 0, (me ?? 1) - 1, d ?? 1, h ?? 0, mi ?? 0, s ?? 0);
+  const supuesto = utcDe(a ?? 0, (me ?? 1) - 1, d ?? 1, h ?? 0, mi ?? 0, s ?? 0);
   const real = new Date(supuesto);
   if (
     real.getUTCMonth() !== (me ?? 1) - 1 ||
@@ -524,11 +581,19 @@ export interface JwtDecodificado {
   aviso: string;
   /** null si la carga no trae `exp`. */
   vencido: boolean | null;
+  /** `exp` e `iat` como fecha (milisegundos), para mostrarlas legibles; null si no vienen. */
+  vence: number | null;
+  emitido: number | null;
 }
 
 /** Decodifica sin verificar la firma (no hay clave): solo para leer el contenido. */
 export function decodificarJwt(token: string, ahora = Date.now()): JwtDecodificado {
-  const partes = token.trim().split('.');
+  // Pegado de la cabecera `Authorization` o de un JSON: sin «Bearer» ni comillas alrededor.
+  const limpio = token
+    .trim()
+    .replace(/^(?:authorization\s*:\s*)?bearer\s+/i, '')
+    .replace(/^["']|["']$/g, '');
+  const partes = limpio.trim().split('.');
   if (partes.length !== 3) throw new Error(t.jwtPartes);
   const leer = (p: string, error: string): unknown => {
     try {
@@ -540,6 +605,9 @@ export function decodificarJwt(token: string, ahora = Date.now()): JwtDecodifica
   const cabecera = leer(partes[0] ?? '', t.jwtCabecera);
   const carga = leer(partes[1] ?? '', t.jwtCarga);
   const exp = (carga as { exp?: unknown } | null)?.exp;
+  // Segundos desde 1970, como manda el estándar; un número que no da una fecha válida no se muestra.
+  const fecha = (v: unknown): number | null =>
+    typeof v === 'number' && Number.isFinite(v) && Math.abs(v * 1000) <= 8.64e15 ? v * 1000 : null;
   return {
     cabecera,
     carga,
@@ -547,6 +615,8 @@ export function decodificarJwt(token: string, ahora = Date.now()): JwtDecodifica
     firmaVerificada: false,
     aviso: textos.herramientas.cripto.firmaNoVerificada,
     vencido: typeof exp === 'number' ? exp * 1000 < ahora : null,
+    vence: fecha(exp),
+    emitido: fecha((carga as { iat?: unknown } | null)?.iat),
   };
 }
 
@@ -580,6 +650,32 @@ export function renderizarMarkdown(texto: string): string {
       return `<span class="imagen-omitida">${md?.utils.escapeHtml(texto) ?? ''}</span>`;
     };
     md.renderer.rules['image'] = imagen;
+    // Listas de tareas de GFM (QA 0.2.2, H-23): «- [ ] tarea» / «- [x] hecha» se pintan como una
+    // casilla desactivada, como en GitHub. La casilla la genera esta regla (no el texto del usuario).
+    md.core.ruler.after('inline', 'tareas', (estado) => {
+      const tk = estado.tokens;
+      for (let i = 2; i < tk.length; i++) {
+        const inline = tk[i];
+        if (
+          inline?.type !== 'inline' ||
+          tk[i - 1]?.type !== 'paragraph_open' ||
+          tk[i - 2]?.type !== 'list_item_open'
+        )
+          continue;
+        const primero = inline.children?.[0];
+        const m = primero?.type === 'text' ? /^\[([ xX])\]\s+/.exec(primero.content) : null;
+        if (!primero || !m) continue;
+        primero.content = primero.content.slice(m[0].length);
+        const casilla = new estado.Token('casilla_tarea', 'input', 0);
+        casilla.meta = { hecha: m[1] !== ' ' };
+        inline.children!.unshift(casilla);
+        tk[i - 2]!.attrJoin('class', 'tarea');
+      }
+    });
+    md.renderer.rules['casilla_tarea'] = (tokens, idx) =>
+      `<input type="checkbox" class="casilla-tarea" disabled${
+        (tokens[idx]?.meta as { hecha?: boolean } | undefined)?.hecha ? ' checked' : ''
+      }> `;
   }
   return md.render(texto);
 }
@@ -635,6 +731,16 @@ export function validarUrlWs(texto: string): string | null {
   }
 }
 
+/**
+ * Cómo explicar el cierre de un WebSocket a un principiante (QA 0.2.2, H-09): 1006 es «cerrado sin
+ * aviso». Si nunca llegó a abrirse, no se pudo conectar; si estaba abierto, se perdió la conexión.
+ * Los demás códigos (1000 normal, 1001 se va…) se quedan con el aviso de siempre.
+ */
+export function explicarCierreWs(codigo: number, abierto: boolean): 'noConecta' | 'perdida' | null {
+  if (!abierto) return 'noConecta';
+  return codigo === 1006 ? 'perdida' : null;
+}
+
 export function agregarAcotado<T>(lista: readonly T[], item: T, max: number): T[] {
   const r = [...lista, item];
   return r.length > max ? r.slice(r.length - max) : r;
@@ -642,8 +748,48 @@ export function agregarAcotado<T>(lista: readonly T[], item: T, max: number): T[
 
 export const MAX_DOMINIOS = 20;
 
-/** Separa por espacios, comas o líneas; el núcleo valida cada nombre. */
-export function validarDominios(texto: string): { dominios: string[]; error?: string } {
+const ETIQUETA_DNS = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
+const parecidoAIpv4 = (n: string): boolean => /^\d+(\.\d+){3}$/.test(n);
+const esIpv4Valida = (n: string): boolean =>
+  /^\d{1,3}(\.\d{1,3}){3}$/.test(n) && n.split('.').every((o) => Number(o) <= 255);
+const esIpv6Valida = (n: string): boolean => {
+  if (!n.includes(':') || !/^[0-9a-f:.]+$/.test(n)) return false;
+  try {
+    return new URL(`http://[${n}]/`).hostname !== '';
+  } catch {
+    return false;
+  }
+};
+
+/** Lo mismo que valida el núcleo por nombre, para avisar ANTES de abrir ningún diálogo (F32). */
+function errorDeDominio(entrada: string): string | null {
+  const c = textos.herramientas.certificados;
+  const visible = entrada.length > 40 ? `${entrada.slice(0, 40)}…` : entrada;
+  let n = entrada;
+  if (/^\[.*\]$/.test(n)) n = n.slice(1, -1);
+  if (esIpv4Valida(n) || esIpv6Valida(n)) return null;
+  if (parecidoAIpv4(n)) return c.ipInvalida(visible);
+  if (n.length > 253 || n.split('.').some((e) => e.length > 63)) return c.demasiadoLargo(visible);
+  const esNombre = (x: string): boolean =>
+    x.split('.').every((e) => ETIQUETA_DNS.test(e)) &&
+    !/^\d+$/.test(x.slice(x.lastIndexOf('.') + 1));
+  if (n.includes('*')) {
+    const resto = n.slice(2);
+    const bien = n.startsWith('*.') && !resto.includes('*') && resto.split('.').length >= 2;
+    return bien && esNombre(resto) ? null : c.comodinInvalido(visible);
+  }
+  return esNombre(n) ? null : c.nombreInvalido(visible);
+}
+
+/**
+ * Separa por espacios, comas o líneas y valida cada nombre (el núcleo vuelve a validar). `errores`
+ * dice cuál falla y por qué, para marcarlo junto al campo antes de pedir dónde guardar.
+ */
+export function validarDominios(texto: string): {
+  dominios: string[];
+  error?: string;
+  errores?: string[];
+} {
   const dominios = [
     ...new Set(
       texto
@@ -654,7 +800,8 @@ export function validarDominios(texto: string): { dominios: string[]; error?: st
   ];
   if (!dominios.length) return { dominios, error: t.sinDominios };
   if (dominios.length > MAX_DOMINIOS) return { dominios, error: t.muchosDominios(MAX_DOMINIOS) };
-  return { dominios };
+  const errores = dominios.map(errorDeDominio).filter((e): e is string => e !== null);
+  return errores.length > 0 ? { dominios, error: errores[0]!, errores } : { dominios };
 }
 
 /** Recorta un texto largo para mostrarlo (p. ej. un mensaje WebSocket). */
@@ -678,5 +825,5 @@ export function tamanoLegible(bytes: number): string {
     v /= 1024;
     i++;
   }
-  return `${i === 0 ? v : v.toFixed(1)} ${u[i]}`;
+  return `${i === 0 ? v : formatearDecimal(v, 1)} ${u[i]}`;
 }

@@ -73,7 +73,7 @@ function olvidarClave(): void {
 watch(mostrar, (v) => {
   olvidarClave();
   if (!v) return;
-  const s = origenSugerido(props.motor, servicios.lista);
+  const s = origenSugerido(props.motor, servicios.visibles);
   paso.value = 'datos';
   host.value = s.host;
   puerto.value = s.puerto;
@@ -337,7 +337,7 @@ function cerrar(): void {
 }
 .grupo legend {
   padding: 0 6px;
-  font-size: 11px;
+  font-size: var(--wc-texto-xs);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;

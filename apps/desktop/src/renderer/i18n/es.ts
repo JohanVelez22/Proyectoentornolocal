@@ -1,3 +1,31 @@
+import { terminalRemotaEs } from './terminalRemota/es';
+import { agendaEs } from './agenda/es';
+import { editoresEs } from './editores/es';
+import { piezasTerminalEs } from './piezasTerminal/es';
+import { instalacionesEs } from './instalaciones/es';
+import { exportarProyectoEs } from './exportarProyecto/es';
+import { topologiaEs } from './topologia/es';
+import { q10Es } from './q10/es';
+import { q8Es } from './q8/es';
+import { q11Es } from './q11/es';
+import { qa022Es } from './qa022/es';
+import { r11Es } from './r11/es';
+import { p10Es } from './p10/es';
+import { p4vozEs } from './p4voz/es';
+import { p4Es } from './p4/es';
+import { p5Es } from './p5/es';
+import { p11aEs } from './p11a/es';
+import { p11dEs } from './p11d/es';
+import { p11cEs } from './p11c/es';
+import { p2Es } from './p2/es';
+import { p3Es } from './p3/es';
+import { p6Es } from './p6/es';
+import { p7Es } from './p7/es';
+import { p11bEs } from './p11b/es';
+import { p11eEs } from './p11e/es';
+import { q5bEs } from './q5b/es';
+import { telegramPantallaEs } from './telegramPantalla/es';
+import { githubEs } from './github/es';
 /** Todos los textos visibles de la interfaz. Nada en español va escrito directo en los componentes. */
 
 const plural = (n: number, uno: string, varios: string): string => `${n} ${n === 1 ? uno : varios}`;
@@ -5,10 +33,13 @@ const plural = (n: number, uno: string, varios: string): string => `${n} ${n ===
 export const es = {
   app: {
     nombre: 'WolfCore Dev',
-    lema: 'PHP y Nginx sin complicaciones',
+    /** Desplegable con búsqueda: nada coincide con lo escrito. */
+    desplegableSinResultados: (q: string) => `No se encontraron resultados para «${q}».`,
+    lema: 'Su entorno local, listo para trabajar',
     version: 'Versión',
   },
   nav: {
+    ayuda: 'Ayuda',
     inicio: 'Inicio',
     proyectos: 'Proyectos',
     agentes: 'Agentes',
@@ -24,6 +55,7 @@ export const es = {
     depuracion: 'Depuración',
     registros: 'Registros',
     ajustes: 'Ajustes',
+    telegram: 'Control remoto',
     contraer: 'Contraer menú',
     expandir: 'Expandir menú',
   },
@@ -33,6 +65,18 @@ export const es = {
     cargando: 'Conectando con el núcleo…',
     conErrores: 'con errores',
     sinConexion: 'Sin conexión con el núcleo',
+    /** Texto corto de la pastilla (siempre visible, máx. 14 caracteres). */
+    cortoApagado: 'Todo apagado',
+    cortoEncendidos: (n: number) => plural(n, 'encendido', 'encendidos'),
+    cortoErrores: (n: number) => plural(n, 'con error', 'con errores'),
+    cortoCargando: 'Conectando…',
+    cortoSinConexion: 'Sin conexión',
+    irAServicios: 'Ver Servicios',
+    /** Texto largo de la pastilla (D54c): con un solo error nombra el servicio. */
+    errorServicio: (nombre: string) => `${nombre}: error`,
+    variosErrores: (n: number) => `${n} servicios con error`,
+    irAlServicio: 'Ir al servicio',
+    problemasInicio: (n: number) => plural(n, 'problema en Inicio', 'problemas en Inicio'),
   },
   estado: {
     encendido: 'Encendido',
@@ -44,6 +88,11 @@ export const es = {
     aviso: 'Atención',
   },
   acciones: {
+    aumentar: 'Aumentar',
+    disminuir: 'Disminuir',
+    irA: (destino: string): string => `Ir a ${destino}`,
+    elegirOpcion: 'Elija una opción',
+    ejemploPrefijo: 'Ej.:',
     encender: 'Encender',
     apagar: 'Apagar',
     iniciarTodo: 'Iniciar todo',
@@ -71,6 +120,7 @@ export const es = {
     titulo: 'No se pudo completar la acción',
     arranque: 'No se pudo leer el estado del entorno',
     desconocido: 'Ocurrió un error inesperado.',
+    uacHuerfano: 'Si aparece una ventana de permiso de Windows, puede cancelarla: ya no hace nada.',
     /** Detalles que el núcleo manda como código dentro de un error. */
     detalles: {
       'sintaxis.comillas_sin_cerrar': 'comillas sin cerrar',
@@ -82,6 +132,354 @@ export const es = {
       'sintaxis.falta_llave': 'falta una «}»',
     },
     codigos: {
+      ...terminalRemotaEs.codigos,
+      ...agendaEs.codigos,
+      ...p7Es.codigos,
+      ...editoresEs.codigos,
+      ...githubEs.codigos,
+      ...p11dEs.codigos,
+      ...piezasTerminalEs.codigos,
+      ...instalacionesEs.codigos,
+      ...exportarProyectoEs.codigos,
+      ...p11cEs.codigos,
+      'sitios.servidor_web_invalido': 'Elija Nginx o Apache.',
+      'sitios.servidor_web_tipo':
+        'Este tipo de proyecto no se puede servir con Apache: solo PHP y estáticos.',
+      'sitios.servidor_web_sin_confirmar': 'Confirme el cambio de servidor web del sitio.',
+      'pruebas.sin_confirmar': 'Pulse «Ejecutar pruebas» para confirmar el comando.',
+      'pruebas.sin_ejecutor': 'No se encontró cómo ejecutar las pruebas de este proyecto.',
+      'pruebas.comando_cambio':
+        'El comando de las pruebas cambió desde que se mostró: revíselo otra vez.',
+      'pruebas.en_curso': 'Las pruebas de este proyecto ya están en marcha.',
+      'pruebas.sin_gestor':
+        'El Node de este proyecto no trae corepack para ejecutar {gestor}: use npm o instale otra versión de Node.',
+      'contenedores.compose_proyecto_ajeno':
+        'Ya hay contenedores con el nombre de este proyecto de Compose levantados desde otra carpeta. No se toca nada para no mezclar proyectos.',
+      'contenedores.compose_proveedor':
+        'Este archivo de Compose declara un proveedor (provider): Compose ejecutaría en su equipo un programa de la carpeta del proyecto. No se levanta ni se baja.',
+      'contenedores.no_detenido': 'Solo se puede borrar un contenedor detenido. Deténgalo primero.',
+      'contenedores.imagen_en_uso': 'Un contenedor usa esta imagen: no se puede quitar.',
+      'contenedores.sin_archivo_compose':
+        'Este proyecto no tiene un archivo compose.yaml ni docker-compose.yml en su carpeta.',
+      'contenedores.sin_compose':
+        '{motor} no tiene Compose disponible. Instale el complemento de Compose del motor (Docker Desktop ya lo incluye).',
+      'ia.uso_destino_existe':
+        'Ya existe un archivo con ese nombre (se le añadió .csv). Elija otro nombre para no pisarlo.',
+      'ia.uso_no_guardado':
+        'No se pudo guardar el historial de uso de IA. Revise el espacio en disco y los permisos de la carpeta de datos.',
+      'ia.uso_sin_confirmar':
+        'Confirme antes de borrar el historial de uso de IA: no se puede deshacer.',
+      'herramientas.juego_invalido': 'Dato no válido en el fragmento: {campo}.',
+      'herramientas.juego_sin_runtime': '{lenguaje} no está instalado. Instálelo desde Versiones.',
+      'herramientas.juego_ocupado': 'Ya hay un fragmento en ejecución.',
+      'herramientas.juego_no_lanza':
+        'No se pudo iniciar el intérprete. Revise que la versión siga instalada.',
+      'herramientas.voz_ruta_voz':
+        'La carpeta donde está instalada la voz tiene caracteres que el programa de voz no admite (por ejemplo, letras de otro alfabeto). Cambie la carpeta de datos de la aplicación a una ruta sin esos caracteres.',
+      'herramientas.transcripcion_ruta_modelo':
+        'La carpeta donde está instalado el modelo tiene caracteres que el programa de transcripción no admite (por ejemplo, letras de otro alfabeto). Cambie la carpeta de datos de la aplicación a una ruta sin esos caracteres.',
+      'herramientas.motor_sin_confirmar': 'Hace falta confirmar la descarga antes de instalar.',
+      'herramientas.motor_desconocido': 'Ese paquete no existe en el catálogo o no está instalado.',
+      'herramientas.motor_ocupado': 'Ya hay una instalación en curso. Espere a que termine.',
+      'herramientas.salida_invalida': 'Eso no se puede guardar con ese tipo de archivo.',
+      'herramientas.ocr_fallo': 'No se pudo leer el texto de la imagen.',
+      'herramientas.ocr_ocupada': 'Ya hay una lectura en curso. Espere a que termine.',
+      'herramientas.ocr_sin_motor': 'La lectura de imágenes no está disponible en esta ventana.',
+      'herramientas.ocr_imagen_grande':
+        'La imagen es demasiado grande para leerla ({ancho}×{alto} px; máximo {maximo}).',
+      'herramientas.ocr_idioma': 'Elija entre uno y tres idiomas de los instalados.',
+      'herramientas.ocr_idioma_no_instalado':
+        'El idioma «{idioma}» no está instalado. Instálelo antes de leer.',
+      'herramientas.ocr_plazo': 'La lectura tardó más de {segundos} s y se canceló.',
+      'herramientas.ocr_cancelada': 'Lectura cancelada.',
+      'herramientas.ocr_opciones': 'Las opciones de lectura no son válidas.',
+      'herramientas.voz_fallo': 'No se pudo convertir el texto en voz.',
+      'herramientas.voz_ocupada': 'Ya hay una conversión en curso. Espere a que termine.',
+      'herramientas.voz_sin_motor': 'El programa de voz no está instalado.',
+      'herramientas.voz_no_instalada': 'Esa voz no está instalada.',
+      'herramientas.voz_texto_vacio': 'Escriba el texto que quiere escuchar.',
+      'herramientas.voz_texto_largo':
+        'El texto es demasiado largo para convertirlo de una vez (máximo {maximo} caracteres).',
+      'herramientas.voz_plazo': 'La conversión tardó más de {segundos} s y se canceló.',
+      'herramientas.voz_cancelada': 'Conversión cancelada.',
+      'herramientas.transcripcion_fallo': 'No se pudo transcribir el audio.',
+      'herramientas.transcripcion_ocupada':
+        'Ya hay una transcripción en curso. Espere a que termine.',
+      'herramientas.transcripcion_sin_motor': 'El programa de transcripción no está instalado.',
+      'herramientas.transcripcion_sin_modelo': 'El modelo elegido no está instalado.',
+      'herramientas.transcripcion_formato':
+        'Ese formato de audio no se puede transcribir. Formatos admitidos: {formatos}.',
+      'herramientas.transcripcion_archivo': 'No se pudo leer ese audio.',
+      'herramientas.transcripcion_grande':
+        'El audio es demasiado largo o pesa demasiado (máximo {maximo}).',
+      'herramientas.transcripcion_vacia': 'El audio está vacío o no tiene voz.',
+      'herramientas.transcripcion_plazo':
+        'La transcripción tardó más de {segundos} s y se canceló.',
+      'herramientas.transcripcion_cancelada': 'Transcripción cancelada.',
+      'grabacion.config_invalida': 'La configuración de la grabación no es válida.',
+      'grabacion.sin_confirmar': 'Falta confirmar qué se va a grabar.',
+      'grabacion.ocupada': 'Ya hay una grabación en curso.',
+      'grabacion.fuente_invalida':
+        'Esa pantalla o ventana ya no está disponible. Actualice la lista.',
+      'grabacion.area_invalida': 'El área elegida no es válida. Elíjala de nuevo.',
+      'grabacion.no_disponible': 'No se puede grabar la pantalla en este equipo.',
+      'grabacion.permiso_denegado':
+        'El sistema no permite grabar la pantalla. Conceda el permiso en los ajustes del sistema.',
+      'grabacion.sin_grabacion': 'No hay ninguna grabación para guardar.',
+      'grabacion.trozo_invalido': 'La grabadora envió datos no válidos y se detuvo.',
+      'grabacion.escritura_fallo':
+        'No se pudo escribir la grabación en el disco. Revise el espacio libre.',
+      'grabacion.destino_invalido': 'No se puede guardar en ese destino.',
+      'grabacion.destino_existe': 'Ya existe un archivo con ese nombre; no se sobrescribe.',
+      'herramientas.wsl_faltan_requisitos':
+        'En la distribución faltan programas ({faltan}). Instálelos con los comandos de la guía (piden su contraseña de Linux) y vuelva a intentarlo.',
+      'herramientas.wsl_instalacion_fallo':
+        'El instalador oficial no terminó bien (código {codigo}). No se cambió ningún archivo suyo; revise la conexión a internet y vuelva a intentarlo.',
+      'herramientas.config_sin_confirmar':
+        'Confirme el cambio antes de continuar: no se escribió nada.',
+      'herramientas.tema_invalido':
+        'El tema de Oh My Posh no es válido o cambió desde que se descargó. Vuelva a descargar los temas.',
+      'herramientas.path_respaldo_distinto':
+        'La copia de seguridad cambió desde que se mostró, así que no se aplicó. Vuelva a abrirla y revísela.',
+      'herramientas.path_respaldo_ajeno':
+        'Esa copia no es de esta sesión: no se aplica con un clic. Ábrala como propuesta y guárdela por el camino normal.',
+      'herramientas.path_invalido':
+        'La entrada {entrada} del PATH no es válida ({razon}). No se guardó nada.',
+      'herramientas.path_largo':
+        'El PATH resultante mide {longitud} caracteres y el máximo permitido es {maximo}. Quite entradas y vuelva a intentarlo.',
+      'herramientas.path_cambiado':
+        'El PATH cambió mientras lo editaba (otro programa lo modificó). Vuelva a cargarlo y repita el cambio.',
+      'herramientas.path_sin_confirmar': 'Falta la confirmación para cambiar el PATH.',
+      'herramientas.path_sin_respaldo':
+        'No hay copia de seguridad que restaurar, o no se pudo guardar la copia previa. No se cambió nada.',
+      'herramientas.path_cancelado':
+        'Se canceló el permiso de administrador: el PATH del sistema no cambió.',
+      'herramientas.path_no_guardado': 'No se pudo guardar el PATH ({motivo}).',
+      'herramientas.descomprimir_invalido':
+        'El archivo está dañado o no es un archivo comprimido válido.',
+      'herramientas.descomprimir_necesita_7zip':
+        'Este formato (.gz, .bz2 o .xz sueltos, .cab, .iso…) no se puede abrir aquí. Sí se abren ZIP, 7z, RAR, tar.gz, tar.bz2 y tar.xz.',
+      'herramientas.descomprimir_formato':
+        'Este Windows no puede abrir de forma segura archivos {formato}: su programa «tar» no los admite o no se pudo leer su contenido. Pruebe con otro formato o actualice Windows.',
+      'herramientas.descomprimir_sin_confirmar': 'Falta la confirmación para extraer.',
+      'herramientas.descomprimir_peligroso':
+        'El archivo trae rutas peligrosas o está manipulado: no se extrajo nada ({nombre}).',
+      'herramientas.descomprimir_cifrado':
+        'El archivo está protegido con contraseña y esta herramienta no puede abrirlo.',
+      'herramientas.descomprimir_metodo':
+        'El archivo usa un método de compresión que esta herramienta no admite.',
+      'herramientas.descomprimir_demasiado':
+        'El archivo supera un tope de seguridad ({limite}, máximo {maximo}). Puede subirlo en Avanzado si confía en el archivo.',
+      'herramientas.descomprimir_pisa':
+        'Hay archivos que ya existen y se pisarían ({cantidad}): {lista}. Falta la confirmación para sobrescribir.',
+      'herramientas.descomprimir_conflicto':
+        'Hay un archivo donde iría una carpeta (o al revés): {nombre}.',
+      'herramientas.descomprimir_destino': 'La carpeta de destino no es válida (es un archivo).',
+      'herramientas.descomprimir_ocupado': 'Ya hay una extracción en curso.',
+      ...p11aEs.errores,
+      ...p11eEs.errores,
+      'chat.argumento_invalido': 'Argumento no válido: {campo}.',
+      'chat.no_existe': 'Esa conversación ya no existe.',
+      'chat.no_guardado':
+        'No se pudo guardar el historial del Chat. Revise el espacio en disco y los permisos de la carpeta de datos.',
+      'chat.mensaje_vacio': 'Escriba un mensaje o adjunte una imagen.',
+      'chat.mensaje_largo': 'El mensaje es demasiado largo (máximo {maximo} caracteres).',
+      'chat.datos_sensibles':
+        'El mensaje parece contener claves o secretos ({cantidad}). Decida si los quita antes de enviar.',
+      'chat.nube_sin_aceptar': 'Antes de enviar, acepte el aviso de la nube de: {proveedores}.',
+      'chat.sin_modelo':
+        'No hay ningún modelo local disponible. Instale uno en IA › Local o elija un proveedor en la nube.',
+      'chat.sin_vision':
+        'Este modelo no admite imágenes. Elija uno con visión o quite las imágenes.',
+      'chat.imagen_invalida': 'La imagen no es válida: use PNG, JPEG o WebP de hasta 5 MB.',
+      'chat.imagen_grande':
+        'La imagen tiene demasiados píxeles: como mucho {megapixeles} megapíxeles.',
+      'chat.demasiadas_imagenes': 'Se admiten hasta {maximo} imágenes por mensaje.',
+      'chat.fuera_de_normas':
+        'Esta pregunta está fuera de las normas del Chat. Para ayuda con WolfCore Dev, pregunte a Zen-Pas.',
+      'chat.ocupado': 'Esta conversación ya está esperando una respuesta.',
+      'chat.demasiadas': 'Hay demasiadas respuestas en curso. Espere o detenga alguna.',
+      'chat.sin_respuesta':
+        'El modelo no devolvió ninguna respuesta. Pruebe de nuevo o elija otro modelo.',
+      'chat.combo_sin_opciones':
+        'Ningún proveedor del combo se puede usar ahora (falta la clave o el modelo).',
+      'voz.sin_via': 'El dictado por voz está desactivado. Actívelo en IA › Voz.',
+      'voz.audio_invalido': 'El audio grabado no es válido. Vuelva a intentarlo.',
+      'voz.audio_largo': 'El audio dura más de {segundos} segundos.',
+      'voz.sin_texto': 'No se entendió nada en el audio.',
+      'voz.formato_local':
+        'La transcripción local no admite este formato de audio: elija un proveedor en IA › Voz.',
+      'voz.nube_sin_aceptar': 'Acepte en IA › Voz que el audio sale de su equipo.',
+      'voz.nube_sin_confirmar':
+        'Marque que entiende que el audio sale de su equipo antes de guardar.',
+      'voz.sin_modelo': 'Indique el modelo de transcripción en IA › Voz.',
+      'voz.proveedor_sin_audio': 'Ese proveedor no ofrece transcripción de audio.',
+      'voz.argumento_invalido': 'Dato no válido en los ajustes de voz: {campo}.',
+      'voz.ocupado': 'Ya se está transcribiendo un dictado: espere a que termine.',
+      'voz.proveedor_sin_voz': 'Ese proveedor no ofrece voces (texto a voz).',
+      'voz.texto_invalido': 'El texto para leer en voz alta no es válido.',
+      'voz.lectura_sin_proveedor': 'No hay una voz de proveedor elegida en IA › Voz.',
+      'voz.lectura_nube_sin_aceptar': 'Acepte en IA › Voz que el texto sale de su equipo.',
+      'voz.lectura_nube_sin_confirmar':
+        'Acepte antes el aviso: el texto que se lee sale de su equipo.',
+      'telegram.archivo_grande': 'El archivo de Telegram es demasiado grande.',
+      'telegram.pin_formato': 'El PIN debe tener entre 6 y 12 dígitos.',
+      'telegram.pin_incorrecto':
+        'El PIN no es correcto. Le quedan {restantes} intentos antes del bloqueo.',
+      'telegram.pin_bloqueado':
+        'Las acciones remotas están bloqueadas por PIN incorrectos. Inténtelo de nuevo en {minutos} minutos o restablezca el PIN.',
+      'telegram.pin_existe': 'Ya hay un PIN. Para cambiarlo, use «Cambiar PIN» con el actual.',
+      'telegram.sin_pin': 'Primero cree un PIN en Seguridad (PIN).',
+      'telegram.codigo_incorrecto': 'El código no es correcto. Le quedan {restantes} intentos.',
+      'telegram.codigo_caducado':
+        'El código caducó, ya se usó o se agotaron sus intentos. Pida uno nuevo.',
+      'telegram.codigo_limite':
+        'Ya se pidieron 3 códigos en la última hora. Espere {minutos} minutos.',
+      'telegram.codigo_requerido': 'Escriba el código que se envió a su correo de recuperación.',
+      'telegram.sin_correo': 'No hay un correo de recuperación vinculado.',
+      'telegram.correo_envio': 'No se pudo enviar el correo. Revise el proveedor en Correo.',
+      'telegram.seguridad_no_guardada':
+        'No se pudo guardar el intento en el disco: por seguridad no se comprobó el PIN. Revise el espacio y los permisos de la carpeta de datos.',
+      'telegram.autorizacion_requerida':
+        'Para cambiar o quitar el correo de recuperación, escriba su PIN actual o el código enviado a ese correo.',
+      'chat.sin_confirmar': 'Confirme la acción en el diálogo antes de continuar.',
+      'chat.documento_tipo':
+        'Ese tipo de archivo no se puede adjuntar: use PDF, DOCX, XLSX, texto o código.',
+      'chat.documento_grande': 'El documento pesa demasiado (hasta {maximo}).',
+      'chat.documento_invalido': 'El documento está dañado o no es del tipo que indica su nombre.',
+      'chat.documento_peligroso':
+        'El documento parece manipulado (un ZIP bomba o contenido no permitido) y no se abrió.',
+      'chat.documento_cifrado':
+        'El PDF está protegido con contraseña: quite la protección y adjúntelo de nuevo.',
+      'chat.documento_complejo':
+        'El documento es demasiado grande o complejo para leerlo: pruebe con una parte.',
+      'chat.documento_vacio':
+        'El documento no tiene texto que se pueda leer. Si es un escaneo, use «Imagen a texto» en Herramientas.',
+      'chat.documento_ocupado':
+        'Se está leyendo otro documento o haciendo una conversión: espere un momento.',
+      'chat.documento_caducado': 'El documento ya no está preparado: quítelo y adjúntelo otra vez.',
+      'chat.demasiados_documentos': 'Hay demasiados documentos: hasta {maximo} por mensaje.',
+      'chat.documentos_sin_confirmar':
+        'Confirme antes que el contenido de los documentos se enviará a {proveedores}.',
+      'telegram.token_invalido':
+        'Ese texto no parece un token de Telegram. Debe verse así: 123456789:AAH… (lo entrega @BotFather).',
+      'telegram.token_rechazado':
+        'Telegram no acepta ese token. Revise que lo copió completo o pida uno nuevo a @BotFather.',
+      'telegram.sin_chat': 'Primero vincule un chat: escriba /start al bot y apruébelo aquí.',
+      'telegram.sin_token': 'Primero guarde el token del bot.',
+      'telegram.sin_red': 'No se pudo conectar con Telegram. Revise su conexión a internet.',
+      'telegram.plazo': 'Telegram no respondió a tiempo. Intente de nuevo.',
+      'telegram.respuesta_rara': 'Telegram respondió algo inesperado (código {estado}).',
+      'telegram.limite': 'Telegram pide esperar {segundos} segundos antes de seguir.',
+      'telegram.conflicto':
+        'Otro programa está leyendo los mensajes de este bot (o tiene un webhook activo). Use un bot solo para WolfCore Dev.',
+      'telegram.sin_confirmar': 'Confirme la acción en el diálogo antes de continuar.',
+      'telegram.chat_no_pendiente':
+        'Ese chat ya no está en la lista de pendientes. Pida que escriban /start al bot otra vez.',
+      'telegram.ya_vinculado': 'Ya hay un chat vinculado. Desvincúlelo antes de aprobar otro.',
+      'telegram.argumento_invalido': 'Argumento no válido: {campo}.',
+      'wsl.sin_confirmar': 'Confirme la acción en el diálogo antes de continuar.',
+      'wsl.virtualizacion_apagada':
+        'La virtualización está desactivada en el firmware (BIOS/UEFI) de este equipo. Actívela allí y vuelva a intentarlo.',
+      'wsl.ocupado': 'Ya hay una instalación de WSL en curso.',
+      'wsl.reinicio_fallo':
+        'No se pudo programar ni cancelar el reinicio. Si no había uno programado, no hay nada que cancelar.',
+      'edicion.sin_confirmar': 'Confirme la acción en el diálogo antes de continuar.',
+      'edicion.sin_entender': 'Marque la casilla que confirma que Windows quedará sin activar.',
+      'edicion.no_es_home':
+        'Este Windows ya no figura como edición Home, así que no se cambió nada.',
+      'edicion.no_leida': 'No se pudo leer la edición de Windows, así que no se cambió nada.',
+      'edicion.ocupado': 'Ya hay una acción de edición en curso.',
+      'red.red_cambio': 'La red cambió durante la búsqueda, así que se detuvo. Vuelva a buscar.',
+      'proyectos.paso_generar_no_omitible':
+        'Los pasos que crean el proyecto con el comando oficial no se pueden omitir.',
+      'proyectos.sin_venv':
+        'Falta el entorno virtual .venv: ejecute antes «Crear el entorno virtual».',
+      'ia.reglas_bloque_alterado':
+        'El bloque de WolfCore Dev (entre sus marcas) no se puede cambiar, quitar ni añadir desde aquí: edite solo lo de fuera.',
+      'ia.reglas_secreto':
+        'El texto nuevo parece contener una clave o un secreto: no se guarda. Estos archivos suelen subirse al repositorio.',
+      'ia.plantillas_grande':
+        'El archivo pesa más de {maximo} KB: no parece un archivo de plantillas y no se importó nada.',
+      'ia.plantillas_clave':
+        'El archivo trae un campo de clave («{campo}»): por seguridad no se importó nada. Las plantillas nunca llevan claves.',
+      'ia.plantillas_url':
+        'La dirección de «{nombre}» no es http(s) segura o no es la oficial de su tipo: no se importó nada.',
+      'ia.plantillas_nombre_repetido':
+        'El nombre «{nombre}» aparece dos veces: cámbielo para importar.',
+      'ia.plantillas_nombre_existe':
+        'Ya hay un proveedor llamado «{nombre}»: póngale otro nombre para importarlo.',
+      'ia.plantillas_invalidas':
+        'El archivo de plantillas no es válido o trae algo que no debe (una clave, una dirección insegura o campos de más): no se importó nada.',
+      'ia.plantillas_sin_confirmar': 'Confirme que quiere importar las plantillas de proveedor.',
+      'conversor.rango_invalido':
+        'Las páginas indicadas no son válidas: use números dentro del documento, como 1-3, 5.',
+      'conversor.pocos_pdf': 'Hacen falta entre 2 y 50 PDF para unir.',
+      'herramientas.fuente_no_es_tuya':
+        'Esa fuente no está instalada para su usuario: solo se pueden quitar las de usuario.',
+      'plantillas.sin_archivos':
+        'La carpeta no tiene archivos que guardar: todo lo que había se dejó fuera (por ejemplo .env, vendor o node_modules).',
+      'herramientas.politica_directiva':
+        'Una directiva de su organización fija la política de ejecución de PowerShell: no se puede cambiar desde aquí.',
+      'herramientas.fuente_fallo':
+        'No se pudo instalar la fuente. Compruebe su conexión a internet e inténtelo de nuevo.',
+      'doctor.puerto_mismo':
+        '{servicio} ya está abierto fuera de WolfCore Dev ({programa}). Puede usarlo tal cual o cerrarlo para que lo gestione WolfCore Dev.',
+      'herramientas.mejora_sin_gpu':
+        'No hay una GPU compatible con Vulkan: se usa el método clásico, que no es IA.',
+      'herramientas.redimension_medida': 'La medida para redimensionar no es válida.',
+      'herramientas.redimension_salida':
+        'El resultado ({ancho}×{alto} px) pasaría del límite seguro ({maximo}).',
+      'herramientas.svg_invalido': 'El SVG contiene elementos que no se pueden guardar.',
+      'herramientas.mejora_entrada_grande':
+        'La imagen ({ancho}×{alto} px) es demasiado grande para mejorarla con ese factor: el resultado pasaría de {maximo}.',
+      'herramientas.mejora_no_instalada': 'El programa de mejora con IA no está instalado.',
+      'herramientas.ohmyposh_no_instalado': 'Oh My Posh no está instalado: instálelo primero.',
+      'herramientas.ohmyposh_alterado':
+        'El programa de Oh My Posh cambió desde que se instaló, así que no se escribe en su perfil. Vuelva a instalarlo.',
+      'herramientas.mejora_fallo': 'El programa de mejora no pudo procesar la imagen.',
+      'herramientas.mejora_plazo': 'La mejora tardó más de {segundos} s y se canceló.',
+      'herramientas.mejora_cancelada': 'Mejora cancelada.',
+      'herramientas.mejora_ocupada': 'Ya hay una mejora en curso: espere a que termine.',
+      'bd.diagrama_invalido': 'No se pudo guardar el diagrama: su contenido no es válido.',
+      'ia.combo_cambio':
+        'El .env cambió desde la vista previa: vuelva a mirarla antes de aplicar el combo.',
+      'ia.combo_quita_clave':
+        'El bloque de IA del .env trae una clave guardada: aplicar el combo la quitaría. Confirme aparte que quiere quitarla.',
+      'ia.reglas_sin_confirmar':
+        'Confirme que quiere escribir las reglas en el archivo del proyecto.',
+      'ia.reglas_cambio':
+        'El archivo cambió desde la vista previa: vuelva a mirarla antes de escribir.',
+      'ia.reglas_marcas_rotas':
+        'Las marcas de WolfCore Dev del archivo están incompletas o repetidas: arréglelas a mano; no se modificó nada.',
+      'ia.reglas_demasiado_grande':
+        'El archivo es demasiado grande (más de 1 MiB): no se modificó.',
+      'ia.combo_invalido':
+        'El combo no es válido: revise el nombre, el proveedor, el modelo, el agente y los respaldos.',
+      'ia.combo_no_existe': 'El combo ya no existe.',
+      'lobo.pregunta_invalida': 'Escriba una pregunta de hasta 800 caracteres.',
+      'lobo.datos_sensibles':
+        'La pregunta parece contener una clave o un secreto: no se envió nada.',
+      'lobo.nube_sin_confirmar':
+        'Para usar un proveedor de la nube, acepte antes el aviso: la pregunta sale de su equipo.',
+      'lobo.sin_modelo_local':
+        'No hay un modelo local de Ollama disponible: encienda Ollama e instale un modelo, o elija un proveedor de la nube.',
+      'lobo.sin_respuesta': 'El asistente no devolvió ninguna respuesta. Inténtelo de nuevo.',
+      'lobo.demasiadas': 'Zen-Pas ya tiene preguntas en curso: espere a que terminen o cancélelas.',
+      'lobo.argumento_invalido': 'Dato no válido ({campo}).',
+      'ia.combo_sin_confirmar':
+        'Confirme que quiere aplicar el combo al archivo .env del proyecto.',
+      'ia.combo_datos_sensibles':
+        'El texto parece contener una clave o un secreto: no se envió nada al proveedor.',
+      'asistentes.no_existe': 'Ese asistente no está soportado.',
+      'asistentes.no_instalado': '{asistente} no está instalado.',
+      'asistentes.no_compatible': '{asistente} todavía no se puede conectar.',
+      'asistentes.enlace_rechazado': '{archivo} es un enlace (simbólico o unión): no se modificó.',
+      'asistentes.vista_desfasada':
+        'El archivo cambió después de la vista previa. Revísela de nuevo.',
+      'asistentes.sin_carpeta': 'La carpeta de configuración de {asistente} no existe.',
+      'asistentes.entrada_no_editable':
+        'La entrada wolfcore de {archivo} tiene un formato que no se puede editar sin riesgo; edítela a mano.',
       'git.cambios_locales':
         'Hay cambios sin guardar en la carpeta: guárdelos (commit) o descártelos antes de traer cambios. No se tocó nada.',
       'git.divergencia':
@@ -101,6 +499,15 @@ export const es = {
       'servicios.desconocido': 'Servicio desconocido: {id}.',
       'servicios.no_instalado': '{nombre} no está instalado. Instálelo desde Servicios.',
       'servicios.puerto_invalido': 'El puerto debe ser un número entre 1024 y 65535.',
+      'servicios.puerto_web_rango': 'El puerto debe ser 80, 443 o un número entre 1024 y 65535.',
+      'servicios.puerto_privilegiado':
+        'El puerto {puerto} necesita permisos de administrador en este sistema y WolfCore Dev no los pide. Use el {alternativo}.',
+      'servicios.puerto_web_repetido': 'El puerto HTTP y el HTTPS no pueden ser el mismo.',
+      'servicios.puerto_reservado_web':
+        'El puerto {puerto} está reservado por el sistema: elija otro.',
+      'arranque.servicio_invalido': 'El servicio «{id}» no admite el arranque automático.',
+      'arranque.proceso_no_existe': 'El proceso «{id}» ya no existe.',
+      'arranque.grupo_no_existe': 'El grupo de arranque «{id}» ya no existe.',
       'servicios.puerto_asignado': 'El puerto {puerto} ya está asignado a {otro}.',
       'servicios.puerto_ocupado':
         'El puerto {puerto} lo usa {nombre} (PID {pid}). Ciérrelo o elija otro puerto.',
@@ -129,6 +536,8 @@ export const es = {
         '{nombre} no tiene datos en su carpeta, pero hay datos apartados de una actualización: no se crea una carpeta vacía. Revise Servicios → Versiones.',
       'servicios.puerto_reservado':
         'El puerto {puerto} está reservado por el sistema ({desde}–{hasta}): elija otro.',
+      'servicios.clave_insuficiente':
+        'La clave maestra de {nombre} es demasiado corta: no se arranca sin una clave segura.',
       'servicios.borrado_con_bloqueo':
         '{nombre} tiene una instancia bloqueada tras una actualización: resuélvala antes de borrar sus datos.',
       'servicios.config_no_revertida':
@@ -170,6 +579,12 @@ export const es = {
       'bd.encender_servicio': 'Encienda {nombre} para administrar sus bases.',
       'bd.sin_credenciales': 'No hay credenciales guardadas de {nombre}.',
       'bd.confirmacion_borrado': 'Para borrar la base {nombre} escriba su nombre exacto.',
+      'bd.vector_sin_bases': 'Elija al menos una base.',
+      'bd.vector_demasiadas': 'Son demasiadas bases en una sola operación.',
+      'bd.vector_ocupado': 'Ya hay otra operación de pgvector en curso. Espere a que termine.',
+      'bd.vector_confirmacion': 'Confirme la operación para continuar.',
+      'bd.vector_no_instalado':
+        'pgvector no está instalado: use «Instalar pgvector» en Bases de datos.',
       'bd.usuario_privilegiado':
         'El usuario {usuario} es un administrador o un rol del sistema: elija un usuario propio para el proyecto.',
       'bd.usuario_en_uso':
@@ -210,6 +625,8 @@ export const es = {
         'El cifrado del sistema no está disponible: no se pueden guardar credenciales.',
       'tuneles.token_invalido':
         'El token no es válido: solo letras, números y _ . - (de 8 a 200 caracteres). Guárdelo de nuevo en las opciones del túnel.',
+      'tuneles.binario_alterado':
+        'El archivo de {nombre} instalado ya no es el que se verificó al instalarlo, así que no se usará. Vuelva a instalarlo desde Servicios.',
       'tuneles.ngrok_no_instalado':
         'ngrok no está instalado en este equipo. Instálelo desde ngrok.com y vuelva a intentarlo.',
       'tuneles.ngrok_sin_token': 'Falta el token de ngrok: guárdelo en las opciones del túnel.',
@@ -249,7 +666,7 @@ export const es = {
         'No hubo respuesta al permiso de administrador en {segundos} s; el archivo hosts quedó igual.',
       'https.sin_dominio': 'Un certificado necesita al menos un dominio.',
       'https.sin_autoridad':
-        'No existe la autoridad de certificados de WolfCore Dev. Instale la CA desde la sección HTTPS antes de emitir certificados.',
+        'No existe la autoridad de certificados de WolfCore Dev. Instale la CA en Ajustes › HTTPS antes de emitir certificados.',
       'clientehttp.peticion_invalida': 'Dato no válido en la petición: {campo}.',
       'clientehttp.variable_sin_definir':
         'La variable «{nombre}» no está definida en el entorno activo.',
@@ -291,6 +708,20 @@ export const es = {
       'herramientas.proceso_propio':
         'No se puede finalizar WolfCore Dev ni el proceso que lo inició.',
       'herramientas.proceso_inexistente': 'El proceso {pid} ya no existe.',
+      'procesos.acceso_denegado':
+        'No se pudo finalizar {nombre} (PID {pid}): acceso denegado. Se abrió con permisos de administrador o con otra cuenta.',
+      'procesos.no_elevable':
+        '{nombre} (PID {pid}) no es un servidor de WolfCore Dev: no se ofrece finalizarlo con permisos de administrador.',
+      'procesos.sin_confirmar': 'Falta la confirmación para finalizar el proceso.',
+      'procesos.elevado_cancelado': 'Se canceló el permiso de administrador; no se finalizó nada.',
+      'procesos.elevado_tiempo':
+        'Nadie aceptó el permiso de administrador a tiempo; no se finalizó nada.',
+      'procesos.elevado_cambio':
+        'El proceso {pid} cambió desde que se listó; no se finalizó nada. Actualice la lista.',
+      'procesos.elevado_fallo':
+        'No se pudo finalizar {nombre} (PID {pid}) ni con permisos de administrador. Reinicie el equipo para liberarlo.',
+      'procesos.elevado_no_disponible':
+        'Finalizar con permisos de administrador no está disponible aquí.',
       'herramientas.sin_editor':
         'No se encontró ningún editor de código. Instale uno (VS Code, Cursor, PhpStorm, Sublime Text…).',
       'herramientas.editor_no_instalado':
@@ -320,11 +751,46 @@ export const es = {
       'diff.caducado': 'Esa comparación ya no está disponible: vuelva a comparar.',
       'diff.archivo_invalido': 'Ese archivo ya no se puede comparar: cambió o desapareció.',
       'diff.fallo': 'La comparación falló.',
+      'red.sin_confirmar': 'Confirme la acción en el diálogo antes de continuar.',
+      'red.rango_no_permitido':
+        'Solo se exploran redes privadas (10.x, 172.16 a 172.31 y 192.168.x), de hasta 254 equipos.',
+      'red.sin_adaptador': 'No hay una red activa que explorar.',
+      'red.red_publica': 'En redes públicas no se exploran otros equipos.',
+      'red.perfil_desconocido':
+        'No se pudo comprobar si la red es privada o pública, así que no se exploran otros equipos.',
+      'red.ocupado': 'Ya hay otra operación de Mi red en curso: espere a que termine.',
+      'red.equipo_no_valido': 'Solo se admiten direcciones IPv4 privadas de la red local.',
+      'red.equipo_desconocido': 'Ese equipo no está en la lista: vuelva a leer la red.',
+      'red.recurso_no_valido': 'Ese recurso no está en la lista del equipo.',
+      'red.carpeta_no_valida': 'Esa carpeta compartida no se puede quitar desde aquí.',
+      'red.lectura_fallo': 'No se pudo leer la red de este equipo.',
+      'red.quitar_fallo': 'No se pudo dejar de compartir la carpeta.',
+      'red.velocidad_fallo': 'No se pudo medir la velocidad: compruebe la conexión.',
+      'red.ip_publica_fallo': 'No se pudo consultar la IP pública: compruebe la conexión.',
       'compartir.confirmacion_requerida':
         'Compartir en internet exige confirmarlo en la ventana de WolfCore Dev.',
+      'compartir.topes_invalidos':
+        'Los topes no son válidos: el tope por archivo va de 1 a 4096 MB, el total de 1 a 16384 MB y el de archivo no puede ser mayor que el total.',
+      'compartir.ftp_sin_red':
+        'Este equipo no está conectado a una red local: no hay con quién compartir por FTP.',
+      'compartir.ftp_sin_puerto':
+        'No hay un puerto libre para el FTP de Compartir (2122–2141): cierre el programa que los usa.',
+      'contenedores.sin_maquina': 'Podman no tiene una máquina: créela primero en Contenedores.',
+      'contenedores.maquina_existe': 'Podman ya tiene una máquina: no se crea otra.',
+      'contenedores.maquina_ocupada': 'Ya hay una operación en marcha con la máquina de Podman.',
+      'contenedores.maquina_fallo':
+        'Podman no pudo completar la operación con la máquina (código {codigo}). Revise los mensajes de Podman que se muestran.',
+      'contenedores.maquina_plazo':
+        'La operación con la máquina de Podman tardó demasiado y se cortó.',
+      'contenedores.maquina_cancelada': 'Operación con la máquina de Podman cancelada.',
+      'compartir.ftp_subir_archivo': 'Para permitir subir, comparta una carpeta (no un archivo).',
+      'compartir.destino_sitio':
+        'La carpeta de un sitio o proyecto (ni nada dentro de ella) no sirve para recibir archivos: elija otra.',
+      'ia.ollama_ajeno':
+        'Encienda el Ollama de WolfCore Dev para descargar o borrar modelos: este Ollama lo gestiona otro programa.',
       'compartir.ocupado': 'Ya hay algo compartido: deje de compartir primero.',
       'compartir.ruta_invalida': 'Elija una carpeta o un archivo que exista.',
-      'compartir.duracion_invalida': 'Elija 15 minutos, 1 hora o 4 horas.',
+      'compartir.duracion_invalida': 'Elija 15 minutos, 1 hora, 24 horas o 7 días.',
       'compartir.proveedor_invalido': 'Ese túnel no se admite: use Cloudflare o ngrok.',
       'compartir.raiz_unidad': 'La raíz de una unidad no se comparte. Elija una carpeta de dentro.',
       'compartir.carpeta_usuario':
@@ -345,8 +811,30 @@ export const es = {
         'El túnel no dio su dirección en {segundos} s. Inténtelo de nuevo.',
       'compartir.tunel_cerrado': 'El túnel se cerró antes de terminar de abrirse.',
       'compartir.fallo': 'No se pudo compartir.',
+      'inspector.puerto_invalido':
+        'Elija un puerto entre {min} y 65535, o déjelo vacío para usar uno libre.',
+      'inspector.puerto_ocupado':
+        'El puerto {puerto} ya está en uso. Elija otro o déjelo vacío para usar uno libre.',
+      'inspector.inactivo': 'El inspector no está escuchando. Pulse «Iniciar» primero.',
+      'inspector.peticion_no_existe':
+        'Esa petición ya no está: se limpió o salió por el tope de memoria.',
+      'inspector.respuesta_invalida':
+        'La respuesta no es válida ({campo}). Revise el código (200-599), las cabeceras y el cuerpo (hasta 64 KB).',
+      'inspector.metodo_no_reenviable': 'El método {metodo} no se puede reenviar.',
+      'inspector.cuerpo_no_reenviable':
+        'El cuerpo está truncado o es binario: no se puede reenviar tal cual.',
+      'inspector.confirmacion_requerida':
+        'Exponer el inspector en internet hay que confirmarlo en la ventana. No se abrió nada.',
+      'inspector.secreto_invalido': 'Pegue el secreto del webhook (de 1 a 1024 caracteres).',
+      'inspector.fallo': 'No se pudo completar la acción del inspector.',
       'disco.raiz_invalida': 'Elija una carpeta o unidad que exista y se pueda leer.',
       'disco.cancelado': 'Análisis cancelado.',
+      'info.ruta_invalida': 'La ruta no es válida: debe ser absoluta y local.',
+      'info.no_existe': 'El archivo o la carpeta no existe.',
+      'info.sin_ruta':
+        'Este elemento no es un archivo del disco (por ejemplo, un adjunto o algo dentro de un zip): guárdelo primero en una carpeta.',
+      'info.enlace': 'Es un enlace: elija el archivo o la carpeta de destino.',
+      'info.hash_grande': 'El archivo supera {maximo} MB: no se calculan los hashes.',
       'disco.plazo': 'El análisis tardó más de {minutos} min y se canceló.',
       'disco.memoria': 'El análisis necesita demasiada memoria (más de {maximo}).',
       'disco.ocupado': 'Ya hay un análisis en curso: cancélelo o espere.',
@@ -355,15 +843,49 @@ export const es = {
       'disco.fallo': 'El análisis falló.',
       'terminal.no_abrio': 'No se pudo abrir la terminal.',
       'terminal.no_instalada': '{nombre} no está instalada. Elija otra terminal en Ajustes.',
+      'wsl.no_disponible': 'WSL no está disponible en este equipo.',
+      'wsl.distro_invalida': 'Esa distribución no existe o no se puede abrir.',
       'terminal.invalida': 'Esa terminal no es válida.',
       'terminal.powershell_restringido':
         'PowerShell está en modo de lenguaje restringido en este equipo (directiva de la organización o AppLocker): WolfCore Dev no puede abrir la terminal. Ábrala usted en la carpeta del proyecto.',
       'proyectos.no_existe': 'No existe el proyecto.',
+      'sitios.subdominios_cambiaron':
+        'Los subdominios o el archivo hosts cambiaron desde la vista previa: revíselos y vuelva a guardar.',
+      'sitios.bajo_demanda_invalido':
+        'Arranque bajo demanda no válido: los minutos deben estar entre 5 y 1440.',
+      'sitios.subdominio_invalido':
+        'Subdominio no válido: use letras, números y guiones, sin puntos ni espacios.',
+      'sitios.dominio_invalido':
+        'El dominio {dominio} no es válido: use letras, números, guiones y puntos, con una extensión como .test.',
+      'sitios.dominio_publico_sin_confirmar':
+        '{dominio} existe en internet: confirme que este sitio tapará el real en este equipo para usarlo.',
+      'sitios.subdominio_ocupado': '{dominio} ya es un dominio del sitio {sitio}.',
+      'sitios.subdominios_sin_confirmar':
+        'Confirme el cambio del archivo hosts antes de guardar los subdominios.',
+      'sandbox.no_disponible': 'Windows Sandbox no está disponible en este equipo.',
+      'sandbox.cambio':
+        'La configuración o el proyecto cambiaron desde que se mostraron. Vuelva a pulsar «Abrir en Windows Sandbox».',
+      'sandbox.externas_sin_confirmar':
+        'El proyecto tiene enlaces a carpetas de fuera: confirme aparte que también serán visibles.',
+      'sandbox.arbol_grande':
+        'La carpeta del proyecto es demasiado grande para revisar sus enlaces (más de {entradas} entradas o {segundos} s). No se abrió nada.',
+      'sandbox.carpeta_protegida':
+        'Esa carpeta es su perfil de usuario, una de sus carpetas principales o del sistema: no se abre en Windows Sandbox.',
+      'sandbox.carpeta_no_existe': 'Esa carpeta ya no existe. Elíjala de nuevo.',
+      'sandbox.sin_confirmar':
+        'Confirme la acción en la ventana de WolfCore Dev antes de continuar.',
+      'sandbox.ocupado': 'Ya se está activando Windows Sandbox. Espere a que termine.',
+      'sandbox.no_activable':
+        'Windows Sandbox no se puede activar desde aquí en este momento. Vuelva a comprobar el estado.',
+      'sandbox.reinicio_fallo':
+        'No se pudo programar ni cancelar el reinicio. Hágalo desde el menú Inicio de Windows.',
+      'sandbox.confirmacion_requerida':
+        'Abrir en Windows Sandbox exige confirmarlo en la ventana de WolfCore Dev. No se abrió nada.',
       'proyectos.no_confiado': 'Marque "Confío en este repositorio" para ejecutar la receta.',
       'proyectos.receta_en_curso': 'Ya hay una receta en curso para este proyecto.',
       'proyectos.paso_no_omitible': 'El paso "Crear el sitio" no se puede omitir.',
-      'workspaces.no_existe': 'No existe ese workspace.',
-      'workspaces.invalido': 'El workspace no es válido: revise su nombre y sus elementos.',
+      'workspaces.no_existe': 'No existe ese grupo de arranque (workspace).',
+      'workspaces.invalido': 'El grupo no es válido: revise su nombre y sus elementos.',
       'workspaces.captadores_exclusivos':
         'Dos captadores de correo no pueden estar encendidos a la vez: solo corre uno.',
       'workspaces.elemento_fallo':
@@ -461,6 +983,7 @@ export const es = {
       'env.cambio_externo':
         'El .env cambió desde que se mostró la vista previa: revíselo de nuevo antes de guardar.',
       'env.meilisearch_no_disponible': 'Meilisearch no está instalado: instálelo en Servicios.',
+      'env.redis_no_disponible': 'Redis no está instalado: instálelo en Servicios.',
       'env.sin_confirmar': 'Confirme que quiere guardar los cambios del .env.',
       'env.versionado':
         'Git ya sigue el .env de este proyecto: el próximo commit subiría sus valores. Confirme aparte para continuar.',
@@ -513,12 +1036,69 @@ export const es = {
       'bd.lentas_entrada_no_existe': 'Esa consulta ya no está en el registro. Vuelva a leerlo.',
       'bd.lentas_fallo':
         'No se pudo leer o cambiar el registro de consultas lentas. Compruebe que el servidor está encendido.',
+      'bd.registro_confirmar':
+        'El registro de consultas afecta a todo el servidor: hay que confirmarlo. No se cambió nada.',
+      'bd.registro_motor_no_soportado':
+        'El registro de consultas es para MySQL, MariaDB y PostgreSQL.',
+      'bd.registro_no_gestionada':
+        'Solo se puede usar en un servidor gestionado por WolfCore Dev: en uno externo cambiaría la configuración de otro programa.',
+      'bd.registro_minutos_invalidos':
+        'El apagado automático debe estar entre {min} y {max} minutos.',
+      'bd.registro_fallo':
+        'No se pudo leer o cambiar el registro de consultas. Compruebe que el servidor está encendido.',
       'bd.esquema_base_no_existe': 'La base no existe en ese servidor.',
       'bd.esquema_motor_no_soportado': 'El visor de esquema es para MySQL, MariaDB y PostgreSQL.',
       'bd.esquema_lectura_fallo':
         'No se pudo leer el esquema de la base. Compruebe que el servidor está encendido.',
       'perfiles.destino_invalido': 'Elija dónde guardar el perfil (un archivo .wolfperfil).',
       'perfiles.frase_debil': 'La frase de la CA debe tener al menos {minimo} caracteres.',
+      'respaldo_nube.carpeta_invalida':
+        'No se puede usar esa carpeta: elija una carpeta normal que exista (no un enlace, ni la raíz de una unidad, ni la carpeta de datos de WolfCore Dev).',
+      'respaldo_nube.no_escribe':
+        'No se pudo escribir en la carpeta elegida. Compruebe que existe y que tiene permiso de escritura.',
+      'respaldo_nube.verificacion':
+        'El respaldo no pasó la verificación, así que no se guardó. No se borró ninguna copia anterior.',
+      'respaldo_nube.archivo_invalido': 'Ese archivo no es un respaldo de WolfCore Dev.',
+      'copias.sin_destino': 'Elija dónde guardar las copias de seguridad.',
+      'copias.en_curso': 'Ya hay una copia en curso. Espere a que termine.',
+      'copias.fallo': 'No se pudo hacer la copia de seguridad.',
+      'copias.nada_que_copiar': 'Con lo elegido no hay nada que copiar.',
+      'copias.nada_que_restaurar': 'Elija qué restaurar.',
+      'copias.proyecto_sin_carpeta': 'La carpeta del proyecto no existe.',
+      'copias.demasiado_grande': 'La copia sería demasiado grande (hasta {maximo} GB).',
+      'copias.no_escribe':
+        'No se pudo escribir en la carpeta de las copias. Compruebe que existe y que tiene permiso de escritura.',
+      'copias.verificacion': 'La copia no pasó la verificación y no se guardó.',
+      'copias.no_encontrada': 'Esa copia ya no está en el destino.',
+      'copias.copia_danada': 'La copia está dañada o fue modificada: no se restauró nada.',
+      'copias.contrasena_requerida': 'Escriba la contraseña de las copias.',
+      'copias.contrasena_incorrecta': 'La contraseña no es correcta: no se restauró nada.',
+      'copias.contrasena_debil': 'La contraseña debe tener al menos {minimo} caracteres.',
+      'copias.clave_ilegible':
+        'No se pudo leer una clave guardada de las copias: vuelva a escribirla.',
+      'copias.sin_cifrado_sistema':
+        'Este equipo no puede guardar claves cifradas (el cifrado del sistema no está disponible).',
+      'copias.confirmacion': 'Confirme la restauración para continuar.',
+      'copias.no_preparada': 'Vuelva a abrir la copia para restaurarla.',
+      'copias.sin_carpeta': 'Elija la carpeta donde restaurar.',
+      'copias.destino_existe':
+        'Ya existe una carpeta o un archivo con ese nombre en el destino: no se escribió nada.',
+      'copias.instancia_apagada':
+        'Encienda la instancia {instancia} de WolfCore Dev para usar su base.',
+      'copias.instancia_incompatible': 'La base es de otro motor que la instancia {instancia}.',
+      'copias.s3_invalido': 'El dato «{campo}» del almacenamiento S3 no es válido.',
+      'copias.s3_sin_https':
+        'El endpoint de S3 debe usar HTTPS (solo 127.0.0.1 o [::1] pueden ir sin él).',
+      'copias.s3_sin_claves': 'Faltan la clave de acceso o la clave secreta de S3.',
+      'copias.s3_credenciales': 'El almacenamiento rechazó las claves de acceso.',
+      'copias.s3_no_existe': 'El bucket no existe en ese almacenamiento.',
+      'copias.s3_red':
+        'No se pudo conectar con el almacenamiento S3. Compruebe el endpoint y la red.',
+      'copias.s3_respuesta': 'El almacenamiento S3 respondió con un error ({estado}).',
+      'copias.sin_cifrar':
+        'Esta copia no está cifrada y las copias van cifradas: no se puede comprobar su origen.',
+      'copias.nombre_no_coincide':
+        'La copia no corresponde a su nombre (fecha, equipo o tipo distintos): no se restauró nada.',
       'perfiles.frase_incorrecta': 'La frase no es correcta: no se importó nada.',
       'perfiles.certificados_sin_ca':
         'Los certificados de los sitios solo viajan junto con la CA cifrada: incluya la CA con una frase.',
@@ -557,16 +1137,16 @@ export const es = {
       'captura.sin_imagen': 'No hay ninguna imagen para capturar.',
       'captura.imagen_invalida': 'La imagen de la captura no es válida.',
       'conversor.formato': 'Esa conversión no está disponible.',
-      'disco.sin_confirmar': 'Confirma la limpieza en el diálogo antes de continuar.',
+      'disco.sin_confirmar': 'Confirme la limpieza en el diálogo antes de continuar.',
       'disco.categoria_invalida': 'Esa categoría de limpieza no existe.',
       'disco.ruta_vetada':
         'La categoría toca una ruta protegida (datos, respaldos, proyectos o FlyEnv); no se limpió nada.',
       'disco.sin_analisis': 'Analice de nuevo antes de limpiar: el análisis caducó o falta.',
       'disco.ocupada': 'Ya hay un análisis o una limpieza en curso.',
       'disco.sin_registro': 'No se pudo crear el registro de la limpieza; no se borró nada.',
-      'editor.sin_confirmar': 'Confirma el guardado antes de continuar.',
+      'editor.sin_confirmar': 'Confirme el guardado antes de continuar.',
       'editor.confirmacion_reforzada':
-        'Este archivo parece guardar secretos o es de un sitio con datos reales: confirma con refuerzo para guardarlo.',
+        'Este archivo parece guardar secretos o es de un sitio con datos reales: confirme con refuerzo para guardarlo.',
       'editor.ruta_invalida': 'La ruta del archivo no es válida.',
       'editor.no_existe': 'El archivo no existe.',
       'editor.no_regular': 'Solo se editan archivos normales.',
@@ -579,7 +1159,7 @@ export const es = {
       'editor.codificacion': 'El archivo no está en UTF-8: el editor no lo abre para no dañarlo.',
       'editor.no_abierto':
         'Ese archivo no se abrió en el editor (o su versión cambió): ábrelo de nuevo.',
-      'editor.eol_mixto': 'El archivo mezcla saltos de línea: confirma normalizarlos para guardar.',
+      'editor.eol_mixto': 'El archivo mezcla saltos de línea: confirme normalizarlos para guardar.',
       'editor.contenido_invalido': 'El contenido no es texto válido.',
       'editor.huella_invalida': 'Falta la huella del archivo abierto: ábralo de nuevo.',
       'editor.archivo_cambiado':
@@ -587,12 +1167,9 @@ export const es = {
       'editor.copia_fallo': 'No se pudo hacer la copia previa ({codigo}); no se guardó nada.',
       'editor.lectura_fallo': 'No se pudo leer el archivo ({codigo}).',
       'editor.escritura_fallo': 'No se pudo guardar el archivo ({codigo}). El original no se tocó.',
-      'memoria.sin_confirmar': 'Confirma la acción en el diálogo antes de continuar.',
-      'memoria.modo_invalido': 'Ese modo de optimización no existe.',
-      'memoria.plan_caducado':
-        'La lista caducó o ya no es la actual. Vea la lista de nuevo antes de aplicar.',
-      'memoria.no_disponible':
-        'El optimizador de memoria no está disponible aquí o no pudo leer el sistema.',
+      'memoria.sin_confirmar': 'Confirme la acción en el diálogo antes de continuar.',
+      'memoria.modo_invalido': 'Ese nivel de liberación no existe.',
+      'memoria.no_disponible': 'Liberar memoria no está disponible aquí o no pudo leer el sistema.',
       'conversor.archivo_invalido':
         'El archivo está dañado o no es del tipo que indica su extensión.',
       'conversor.archivo_grande': 'El archivo pesa demasiado (hasta {maximo}).',
@@ -687,6 +1264,8 @@ export const es = {
         'El proyecto trae su propio .venv y WolfCore Dev no ejecuta el Python de un repositorio ajeno: bórrelo y vuelva a crear el entorno.',
       'proyectos.paso_base_no_omitible':
         'El paso "Crear la base de datos" de un proyecto nuevo no se puede omitir.',
+      'proyectos.sin_composer':
+        'Composer no está instalado: instálelo con «Instalar lo que falta» o desde Servicios.',
       'proyectos.sin_php': 'No hay PHP instalado: instálelo desde Servicios.',
       'proyectos.php_no_instalado': 'PHP {version} no está instalado: instálelo desde Servicios.',
       'proyectos.python_no_instalado':
@@ -722,6 +1301,39 @@ export const es = {
         'El PATH del usuario tiene {cantidad} entradas repetidas de WolfCore Dev.',
       'doctor.path_ajeno_delante':
         'Otra carpeta con {programa} ({origen}) está antes que WolfCore Dev en el PATH: en las terminales se usará esa.',
+      'discos.sin_lectura': 'No se pudo leer la salud de los discos. Vuelva a intentarlo.',
+      'discos.sin_eventos': 'No se pudieron leer los eventos del disco.',
+      'discos.admin_cancelado': 'Se canceló el permiso de administrador: no se leyó nada.',
+      'discos.admin_tiempo':
+        'No hubo respuesta al permiso de administrador a tiempo: no se leyó nada.',
+      'discos.admin_fallo': 'No se pudo leer la salud de los discos con permisos de administrador.',
+      'doctor.disco_atencion': 'El disco {modelo} necesita atención.',
+      'doctor.disco_critico':
+        'El disco {modelo} está en estado crítico: haga un respaldo cuanto antes.',
+      'doctor.entorno_virtualizado':
+        'WolfCore Dev se está ejecutando dentro de una copia aislada (paquete MSIX), por ejemplo lanzado desde la terminal de otra aplicación: sus datos se guardan en una copia aislada y no en la carpeta real. Ciérrelo y ábralo desde el menú Inicio.',
+      'actualizador.sin_actualizacion':
+        'No hay una actualización lista para esa acción. Busque actualizaciones de nuevo.',
+      'actualizador.version_invalida': 'La versión indicada no es válida.',
+      'actualizador.integridad':
+        'La descarga no coincide con la huella publicada (sha512): se descartó y no se instaló nada.',
+      'actualizador.sin_red':
+        'No se pudo conectar con GitHub para buscar o descargar la actualización. Revise su conexión.',
+      'actualizador.respaldo':
+        'No se pudo hacer el respaldo previo, así que no se instaló nada. Libere espacio y vuelva a intentarlo.',
+      'actualizador.fallo': 'No se pudo completar la actualización. Vuelva a intentarlo más tarde.',
+      'cli.mcp_apagado':
+        'El servidor MCP de WolfCore Dev está apagado. Enciéndalo en Ajustes › Servidor MCP y vuelva a intentarlo.',
+      'asistentes.cli_inactiva':
+        'Para conectar {asistente} hace falta el comando wolf: agréguelo al PATH desde Ajustes y vuelva a intentarlo.',
+      'actualizador.sin_clave':
+        'Las actualizaciones están desactivadas: esta versión no trae una clave de publicación configurada.',
+      'actualizador.firma_invalida':
+        'No se pudo comprobar la firma de la versión nueva (falta, no coincide o es de otra clave): no se descargó ni se instaló nada.',
+      'actualizador.url_no_permitida':
+        'La versión nueva apunta a una descarga fuera de GitHub: se rechazó y no se instaló nada.',
+      'doctor.copia_aislada_antigua':
+        'Hay una copia aislada de los datos de WolfCore Dev (de una vez que se ejecutó dentro de un paquete MSIX): no es la carpeta real y puede traer datos viejos. Revísela y bórrela a mano si no la necesita.',
       'doctor.vcredist_ausente':
         'Falta Microsoft Visual C++ 2015-2022 (x64): PHP y otros servicios no arrancan sin él.',
       'doctor.enlazador_msvc_ausente':
@@ -729,23 +1341,23 @@ export const es = {
       'doctor.antivirus_sin_exclusion':
         'El antivirus revisa la carpeta de datos de WolfCore Dev: PHP y los servicios pueden arrancar lento.',
       'doctor.firewall_reglas':
-        'Windows deja entrar desde la red a {cantidad} regla(s) de programas de WolfCore Dev (nginx, PHP o bases de datos) en los perfiles {perfiles}: esos programas quedan abiertos a la red.',
+        'Windows deja entrar desde la red a {cantidad|regla|reglas} de programas de WolfCore Dev (nginx, PHP o bases de datos) en los perfiles {perfiles}: esos programas quedan abiertos a la red.',
       'doctor.firewall_no_comprobado':
         'No se pudo comprobar el cortafuegos de Windows (puede hacer falta administrador).',
       'doctor.firewall_reglas_ajenas':
-        'Hay {cantidad} regla(s) de entrada de otros programas (FlyEnv, Laragon, XAMPP u otros) con nginx, PHP o bases de datos en los perfiles {perfiles}. No son de WolfCore Dev: solo se muestran, nunca se quitan desde aquí.',
+        'Hay {cantidad|regla|reglas} de entrada de otros programas (FlyEnv, Laragon, XAMPP u otros) con nginx, PHP o bases de datos en los perfiles {perfiles}. No son de WolfCore Dev: solo se muestran, nunca se quitan desde aquí.',
       'doctor.firewall_reglas_acotadas':
-        'Hay {cantidad} regla(s) de programas de WolfCore Dev acotadas a la red local (solo perfil privado, subred local y puertos concretos), como las que recomienda la propia aplicación para compartir un sitio. Solo se muestran: no se quitan desde aquí.',
+        'Hay {cantidad|regla|reglas} de programas de WolfCore Dev con alcance limitado a la red local (solo perfil privado, subred local y puertos concretos), como las que recomienda la propia aplicación para compartir un sitio. Solo se muestran: no se quitan desde aquí.',
       'doctor.firewall_almacen_inseguro':
         'La copia protegida de las reglas no es de fiar (permisos o contenido distintos de lo mostrado): no se creó ni se cambió ninguna regla.',
       'doctor.firewall_quitadas':
-        'WolfCore Dev quitó antes {cantidad} regla(s) del cortafuegos y guardó una copia: puede volver a crearlas si las necesita.',
+        'WolfCore Dev quitó antes {cantidad|regla|reglas} del cortafuegos y guardó una copia: puede volver a crear lo que necesite.',
       'doctor.firewall_parcial':
         'Se quitaron algunas reglas, pero otras no: cambiaron desde que se mostró la lista, no eran de WolfCore Dev o Windows no dejó quitarlas. Revise la lista.',
       'doctor.firewall_sin_cambios':
         'No se cambió ninguna regla: ya no coinciden con lo que se mostró o no se pudieron cambiar.',
       'doctor.firewall_registro_fallido':
-        'No se pudo guardar la copia de las reglas en etc/cortafuegos-quitadas.json: no se cambió nada.',
+        'No se pudo guardar la copia de las reglas en el registro protegido HKLM\\SOFTWARE\\WolfCoreDev\\Cortafuegos: no se cambió nada.',
       'doctor.servicio_en_error': '{servicio} está en error.',
       'doctor.revision_fallida': 'No se pudo completar la revisión {revision}.',
       'doctor.confirmacion_requerida': 'Confirme la reparación antes de aplicarla.',
@@ -754,6 +1366,8 @@ export const es = {
         'Este hallazgo no tiene una reparación automática: siga las indicaciones.',
       'doctor.reparacion_fallida': 'No se pudo aplicar la reparación.',
       'doctor.reparacion_cancelada': 'Se canceló el permiso de administrador: no se cambió nada.',
+      'doctor.reparacion_tiempo':
+        'No hubo respuesta al permiso de administrador a tiempo: no se cambió nada.',
       'doctor.reparacion_denegada': 'Windows o un antivirus negó el acceso: no se cambió nada.',
       'doctor.ya_resuelto': 'El problema ya no estaba: no hizo falta cambiar nada.',
       'doctor.ca_vieja_sin_quitar':
@@ -800,6 +1414,16 @@ export const es = {
       'ia.env_versionado_desconocido':
         'No se pudo comprobar si git ya sigue el .env de este proyecto: confirme aparte que quiere escribir la clave.',
       'ia.proveedor_no_existe': 'El proveedor de IA ya no existe.',
+      'ia.omniroute_sin_confirmar': 'Confirme la acción sobre OmniRoute antes de continuar.',
+      'ia.omniroute_no_instalado':
+        'OmniRoute no está instalado: instálelo con el botón «Instalar OmniRoute».',
+      'ia.omniroute_sin_node':
+        'No se encontró Node para ejecutar OmniRoute. Instale Node desde Servicios o en su sistema.',
+      'ia.omniroute_ya_escucha':
+        'Ya hay algo escuchando en 127.0.0.1:{puerto}: no se arranca otro OmniRoute. Si es el suyo, ya puede usarlo.',
+      'ia.omniroute_no_gestionado':
+        'Este OmniRoute no lo inició WolfCore Dev: deténgalo desde donde lo arrancó.',
+      'ia.omniroute_fallo': 'No se pudo iniciar OmniRoute: {detalle}',
       'ia.url_cambia_con_clave':
         'El proveedor tiene una clave guardada: confirme que quiere enviarla a la nueva URL.',
       'ia.mensaje_sin_confirmar':
@@ -885,6 +1509,30 @@ export const es = {
       'php.sitio_no_arranco':
         'El PHP propio de {sitio} no respondió con el cambio; se volvió a lo anterior.',
       'php.sin_puertos_sitio': 'No quedan puertos libres para los PHP propios de los sitios.',
+      'php.parche_destino_invalido':
+        'La carpeta de la actualización de PHP no es válida; no se instaló nada.',
+      'php.parche_sin_novedad': 'PHP {rama} ya está en el último parche disponible.',
+      'php.parche_no_arranca':
+        'El parche nuevo de PHP {rama} no arranca con su php.ini; se descartó y todo sigue como antes.',
+      'php.parche_sin_espacio':
+        'No hay espacio libre suficiente para preparar la actualización de PHP: hacen falta ≈{necesarios} MB y quedan {libres} MB.',
+      'php.parche_sin_confirmar': 'Falta la confirmación del cambio de PHP; no se tocó nada.',
+      'php.parche_no_preparado':
+        'Todavía no hay un parche preparado para PHP {rama}. Prepárelo primero.',
+      'php.parche_sin_anterior':
+        'PHP {rama} no tiene una versión anterior guardada a la que volver.',
+      'php.parche_en_uso':
+        'Todavía hay procesos de PHP {rama} en marcha (por ejemplo, de un proyecto). Ciérrelos y vuelva a intentarlo; no se cambió nada.',
+      'php.parche_revertido':
+        'No se pudo completar el cambio de PHP {rama}; se deshizo todo y la versión anterior sigue funcionando.',
+      'php.parche_no_revertido':
+        'No se pudo completar el cambio de PHP {rama} ni volver atrás del todo. Revise Servicios y los registros de PHP.',
+      'php.parche_rama_en_cambio':
+        'PHP {rama} se está cambiando de versión ahora mismo. Espere a que termine y vuelva a intentarlo.',
+      'php.parche_procesos_ilegibles':
+        'No se pudo comprobar si hay procesos de PHP en marcha; no se cambió nada.',
+      'php.parche_espacio_ilegible':
+        'No se pudo comprobar el espacio libre en el disco; no se preparó la actualización.',
       'xdebug.launch_invalido':
         'El .vscode/launch.json del proyecto no se puede interpretar; no se cambió nada.',
       'xdebug.launch_no_seguro':
@@ -911,10 +1559,10 @@ export const es = {
       'nginx.caido_tras_restaurar':
         'Nginx no volvió a responder: se restauró el vhost anterior, pero sigue sin responder. Revise Servicios y el registro de Nginx. {salida}',
       'depuracion.puerto_ocupado':
-        'El puerto {puerto} ya está en uso: la captura de dumps no puede escuchar. Cierre el programa que lo usa (p. ej. un server:dump de Symfony).',
-      'depuracion.no_iniciado': 'La captura de dumps está apagada.',
-      'depuracion.tipo_no_soportado': 'La captura de dumps es para sitios PHP y FastAPI.',
-      'depuracion.confirmacion': 'Confirme la captura de dumps en el diálogo.',
+        'El puerto {puerto} ya está en uso: la captura de volcados no puede escuchar. Cierre el programa que lo usa (p. ej. un server:dump de Symfony).',
+      'depuracion.no_iniciado': 'La captura de volcados está apagada.',
+      'depuracion.tipo_no_soportado': 'La captura de volcados es para sitios PHP y FastAPI.',
+      'depuracion.confirmacion': 'Confirme la captura de volcados en el diálogo.',
       'depuracion.argumento_invalido': 'Argumento no válido: {campo}',
       'depuracion.archivo_fuera_del_sitio':
         'Ese archivo no está dentro de la carpeta del sitio: no se abre en el editor.',
@@ -1102,6 +1750,7 @@ export const es = {
     titulo: 'Aviso de WolfCore Dev',
   },
   tareas: {
+    repoEjecutaResumen: 'Lo que hay en el repositorio se ejecuta tal cual',
     titulo: 'Tareas programadas',
     resumen: (n: number) => (n === 0 ? 'Sin tareas' : n === 1 ? '1 tarea' : `${n} tareas`),
     mostrar: 'Ver tareas',
@@ -1253,12 +1902,12 @@ export const es = {
     },
   },
   workspaces: {
-    titulo: 'Workspaces',
+    titulo: 'Grupos de arranque',
     descripcion:
       'Conjuntos con nombre de bases de datos, servicios y procesos que se encienden y se apagan juntos.',
-    nuevo: 'Nuevo workspace',
+    nuevo: 'Nuevo grupo',
     vacio:
-      'Todavía no hay workspaces. Cree uno, por ejemplo «Bot FastAPI» con PostgreSQL, Redis, Ollama y el proceso de su proyecto.',
+      'Todavía no hay grupos de arranque. Cree uno, por ejemplo «Bot FastAPI» con PostgreSQL, Redis, Ollama y el proceso de su proyecto.',
     elementos: (n: number) => (n === 1 ? '1 elemento' : `${n} elementos`),
     sinElementos: 'Sin elementos',
     estado: { apagado: 'Apagado', parcial: 'En parte', encendido: 'Encendido' },
@@ -1272,18 +1921,18 @@ export const es = {
     borrar: {
       titulo: (n: string) => `¿Borrar «${n}»?`,
       texto:
-        'Borrar el workspace no apaga ni borra nada: solo quita el conjunto. Lo que está encendido sigue encendido.',
+        'Borrar el grupo no apaga ni borra nada: solo quita el conjunto. Lo que está encendido sigue encendido.',
       confirmar: 'Borrar',
-      hecho: (n: string) => `Workspace «${n}» borrado.`,
+      hecho: (n: string) => `Grupo «${n}» borrado.`,
     },
     dialogo: {
-      tituloNuevo: 'Nuevo workspace',
-      tituloEditar: 'Editar workspace',
+      tituloNuevo: 'Nuevo grupo',
+      tituloEditar: 'Editar grupo',
       nombre: 'Nombre',
       nombrePlaceholder: 'Bot FastAPI',
       nombreVacio: 'Escriba un nombre.',
       aviso:
-        'Un workspace solo guarda qué encender. No abre túneles, no comparte en la red local y no enciende los procesos de un proyecto en el que no confía.',
+        'Un grupo solo guarda qué encender. No abre túneles, no comparte en la red local y no enciende los procesos de un proyecto en el que no confía.',
       secciones: {
         instancias: 'Bases de datos',
         servicios: 'Servicios',
@@ -1293,7 +1942,7 @@ export const es = {
       captadorUnico: 'Solo un captador de correo a la vez: elegir otro reemplaza al anterior.',
       yaNoExisten: (lista: string) => `Ya no existen y se quitarán al guardar: ${lista}`,
       guardar: 'Guardar',
-      guardado: (n: string) => `Workspace «${n}» guardado.`,
+      guardado: (n: string) => `Grupo «${n}» guardado.`,
     },
     resultado: {
       tituloIniciar: (n: string) => `«${n}»: así quedó al encender`,
@@ -1303,7 +1952,7 @@ export const es = {
       yaEncendido: 'Ya estaba encendido',
       yaApagado: 'Ya estaba apagado',
       noExiste: 'Ya no existe: se ignoró',
-      compartido: 'Sigue encendido: lo usa otro workspace encendido',
+      compartido: 'Sigue encendido: lo usa otro grupo encendido',
       reemplaza: (otro: string) => `Encendido; apagó ${otro}, del mismo grupo de correo`,
       fallo: 'No quedó encendido',
       falloApagar: 'Sigue encendido',
@@ -1317,20 +1966,32 @@ export const es = {
   inicio: {
     titulo: 'Inicio',
     bienvenida: 'Su entorno de desarrollo, de un vistazo.',
+    paneles: {
+      prototipo: 'Prototipo',
+      nota: 'Inicio en paneles, para comparar. El Inicio habitual no cambia.',
+      verTodo: 'Ver todo',
+      proyectosRecientes: 'Proyectos recientes',
+      sinProyectos: 'Aún no hay proyectos.',
+      sinServicios: 'Aún no hay servicios instalados.',
+      copias: 'Copias de seguridad',
+      avisosRecientes: 'Avisos recientes',
+      sinAvisos: 'No hay avisos.',
+    },
     tiles: {
+      hostsSinRegistrar: (n: number): string =>
+        n === 1 ? 'dominio sin registrar' : 'dominios sin registrar',
       servicios: 'Servicios encendidos',
       serviciosDe: (total: number) => `de ${total}`,
       sitios: 'Proyectos',
       tuneles: 'Túneles activos',
       hosts: 'Hosts pendientes',
       hostsOk: 'Todo en orden',
-      hostsFaltan: 'Requiere atención',
     },
     hosts: {
       titulo: 'Hay dominios sin registrar en el archivo hosts',
       texto:
         'Estos dominios todavía no apuntan a su equipo. Al corregirlo, Windows pedirá permiso de administrador.',
-      corregir: 'Aplicar hosts pendientes',
+      corregir: 'Corregir',
       reintentarPermiso: 'Reintentar con permiso',
       corregido: 'Archivo hosts actualizado',
       fallo: 'No se pudo actualizar el archivo hosts',
@@ -1346,7 +2007,7 @@ export const es = {
       } as Record<string, string>,
       modalTitulo: 'Corregir hosts manualmente',
       modalTexto:
-        'Abra PowerShell como administrador (clic derecho en Inicio → Terminal (administrador)), pegue este comando y presione Enter.',
+        'Abra PowerShell como administrador (clic derecho en Inicio → Terminal (administrador)), pegue este comando y pulse Enter.',
     },
     servicios: {
       titulo: 'Servicios',
@@ -1362,6 +2023,7 @@ export const es = {
     },
   },
   servicios: {
+    estadoConProceso: (estado: string, pid: number): string => `${estado} (proceso ${pid})`,
     titulo: 'Servicios',
     descripcion:
       'Encienda y apague el servidor web, PHP, las bases de datos y las herramientas. El estado se actualiza solo.',
@@ -1371,7 +2033,7 @@ export const es = {
       bd: 'Bases de datos',
       correo: 'Correo',
       ia: 'IA',
-      herramientas: 'Herramientas',
+      complementos: 'Complementos',
     },
     gruposAyuda: {
       web: 'Servidor que atiende los dominios .test.',
@@ -1379,9 +2041,21 @@ export const es = {
       bd: 'Escuchan solo en 127.0.0.1.',
       correo: 'Atrapa los correos que envían sus proyectos, sin que salgan a internet.',
       ia: 'Modelos de lenguaje en su equipo.',
-      herramientas: 'Utilidades para el día a día.',
+      complementos: 'Programas que acompañan a sus servicios: FTP y administradores de bases.',
     },
     puerto: 'Puerto',
+    /** «Iniciar todo» sin nada que arrancar. */
+    sinParaEncenderTodo:
+      'No hay nada pendiente: Nginx, el PHP y las bases de sus proyectos ya están encendidos o no están instalados. Los demás servicios se encienden con su botón «Encender».',
+    /** Franja cuando solo hay motores externos (D54a). */
+    franjaExternos: {
+      texto: 'Aún no instaló el servidor web ni PHP. Los motores externos se detectaron solos.',
+      accion: 'Instalar Nginx y PHP',
+    },
+    externos: {
+      titulo: 'Detectados en su equipo',
+      ayuda: 'Los gestiona otro programa; WolfCore Dev solo los muestra.',
+    },
     cambiarPuerto: 'Cambiar puerto',
     cambiarPuertoDe: (nombre: string) => `Cambiar el puerto de ${nombre}`,
     versionesDe: (nombre: string) => `Versiones de ${nombre}`,
@@ -1393,6 +2067,30 @@ export const es = {
     autoIniciarActivado: (nombre: string) => `${nombre} se encenderá al iniciar WolfCore Dev`,
     autoIniciarDesactivado: (nombre: string) =>
       `${nombre} ya no se encenderá al iniciar WolfCore Dev`,
+    puertosWeb: {
+      http: 'Puerto HTTP',
+      https: 'Puerto HTTPS',
+      resumen: 'HTTP {http} · HTTPS {https}',
+      cambiar: 'Cambiar puertos',
+      titulo: 'Puertos de {nombre}',
+      ayuda:
+        'Siempre en 127.0.0.1: solo este equipo los ve. Se admiten el 80, el 443 y del 1024 al 65535.',
+      ayudaCambio:
+        'Al guardar se actualizan los sitios (direcciones y HTTPS). Si {nombre} está encendido, se reinicia.',
+      ocupado:
+        'El puerto {puerto} lo está usando {proceso} (PID {pid}). WolfCore Dev no lo cierra: elija otro.',
+      asignado: 'El puerto {puerto} ya lo usa {otro} en WolfCore Dev.',
+      privilegios:
+        'Los puertos por debajo de 1024 piden permisos de administrador en este sistema y WolfCore Dev no los pide.',
+      rango: 'Use 80, 443 o un número entre 1024 y 65535.',
+      reservado: 'El sistema tiene reservado el puerto {puerto}.',
+      repetido: 'El puerto HTTP y el HTTPS no pueden ser el mismo.',
+      usar: 'Usar el {puerto}',
+      guardar: 'Guardar y aplicar',
+      hechoNginx: 'Nginx ahora usa HTTP {http} y HTTPS {https}.',
+      hechoApache: 'Apache ahora usa el puerto {puerto}.',
+      direcciones: 'Los sitios ahora se abren con el puerto, por ejemplo {ejemplo}.',
+    },
     dialogoPuerto: {
       titulo: (nombre: string) => `Puerto de ${nombre}`,
       etiqueta: 'Puerto nuevo',
@@ -1432,7 +2130,7 @@ export const es = {
       interruptor: 'Servidor FTP',
       redLocal: 'Permitir conexiones de la red local',
       redLocalAyuda:
-        'Apagado, solo este equipo puede conectarse (127.0.0.1). Cada sitio activa su acceso en Sitios.',
+        'Apagado, solo este equipo puede conectarse (127.0.0.1). Cada proyecto activa su acceso en Proyectos.',
       avisoTitulo: 'Abrir el FTP a la red local',
       avisoTexto:
         'El FTP envía usuarios, claves y archivos sin cifrar. Cualquier equipo de su red podrá intentar conectarse. Úselo solo en una red de confianza.',
@@ -1450,7 +2148,6 @@ export const es = {
       detalle: 'Gestor de dependencias de PHP',
       instalado: 'Instalado',
       noInstalado: 'No instalado',
-      sinVersion: 'sin instalar',
       uso: 'Uso',
       usoTexto: 'composer',
       ayuda: 'Use «Terminal» en un proyecto, o agregue WolfCore Dev al PATH en Ajustes.',
@@ -1488,6 +2185,9 @@ export const es = {
     pid: 'PID',
     sinVersion: 'sin versión',
     datosConexion: 'Datos de conexión',
+    avisoPanel:
+      'El panel guarda en este navegador la clave que pegue en él. Úselo en una ventana privada o borre los datos del sitio al terminar, y no lo use en un navegador compartido.',
+    abrirPanel: 'Abrir panel web',
     sinPuertos: '—',
     terminado: 'Terminó sin errores',
     externo: 'Administrado fuera de WolfCore Dev',
@@ -1507,7 +2207,7 @@ export const es = {
       mongodb: 'MongoDB',
     } as Record<string, string>,
     nueva: 'Nueva base',
-    restaurar: 'Restaurar respaldo',
+    restaurar: 'Restaurar en una base nueva…',
     importar: 'Importar desde otro servidor',
     soloSql: 'Disponible en MySQL, MariaDB y PostgreSQL',
     enCursoAyuda: 'Espere a que termine la operación en curso',
@@ -1532,7 +2232,7 @@ export const es = {
     columnas: { nombre: 'Base', tamano: 'Tamaño', acciones: 'Acciones' },
     acciones: {
       respaldar: 'Respaldar',
-      restaurarAqui: 'Restaurar aquí',
+      restaurarAqui: 'Restaurar sobre esta base…',
       adminer: 'Abrir en Adminer',
       conexion: 'Datos de conexión',
       vector: 'Activar vector',
@@ -1718,6 +2418,67 @@ export const es = {
       cargando: 'Leyendo los datos de conexión…',
     },
     pgvector: {
+      ayuda:
+        'pgvector permite guardar y buscar "vectores" (listas de números que representan el significado de un texto o una imagen), útil para búsquedas con IA. En PostgreSQL se activa base por base porque cada base tiene sus propias extensiones.',
+      variasBoton: 'Activar en varias bases',
+      variasTitulo: 'Activar pgvector en varias bases',
+      variasTexto:
+        'Elija las bases de esta instancia en las que crear la extensión. Las que ya la tienen no cambian.',
+      truncado:
+        'Solo se muestran las primeras 200 bases: hay más de las que caben en una operación.',
+      variasVacio: 'Esta instancia aún no tiene bases.',
+      seleccionarTodas: 'Seleccionar todas',
+      quitarSeleccion: 'Quitar la selección',
+      yaLaTiene: 'Ya la tiene',
+      datosReales: 'Datos reales',
+      variasConfirmarTitulo: 'Confirmar la activación',
+      variasConfirmarTexto: (n: number) =>
+        `Se creará la extensión pgvector en las bases elegidas (${n}). No se borra ni se modifica ningún dato.`,
+      variasActivar: (n: number) => `Activar en las bases elegidas (${n})`,
+      informeTitulo: 'Resultado por base',
+      estados: {
+        activada: 'Activada',
+        yaEstaba: 'Ya estaba activada',
+        error: 'Error',
+        quitada: 'Quitada',
+        requiereAviso: 'Sin tocar: datos reales',
+      },
+      motivos: {
+        dependencias: 'Hay objetos que usan la extensión',
+        sistema: 'Es una base del sistema',
+        nombreNoValido:
+          'Su nombre no es válido para WolfCore Dev (solo minúsculas, números y guion bajo)',
+        sinPgvector: 'pgvector no está instalado',
+        noExiste: 'La base ya no existe',
+        permiso: 'Permiso denegado',
+        conexion: 'Se perdió la conexión con PostgreSQL',
+        enUso: 'La base está en uso',
+        otro: 'PostgreSQL rechazó la operación',
+      },
+      realesTexto: (n: number) =>
+        `Entre las bases elegidas hay ${n} con datos reales y no se tocaron. Si desea activar pgvector también en ellas, confírmelo expresamente. La extensión no borra datos, pero conviene tener un respaldo reciente.`,
+      realesBoton: 'Activar también en las bases con datos reales',
+      cerrar: 'Cerrar',
+      plantilla: {
+        titulo: 'Bases nuevas',
+        explicacion:
+          'Crea la extensión en template1, la plantilla de PostgreSQL: las bases que se creen después la tendrán; las existentes no cambian.',
+        estadoSi: 'Activada: las bases nuevas llevarán pgvector',
+        noSePudo: 'No se pudo comprobar',
+        estadoNo: 'No activada: las bases nuevas no llevan pgvector',
+        activar: 'Activar también en las bases nuevas',
+        quitar: 'Quitar de las bases nuevas',
+        confirmarActivarTitulo: 'Activar pgvector en las bases nuevas',
+        confirmarActivarTexto:
+          'Se creará la extensión en template1. Las bases que cree a partir de ahora la tendrán; las existentes no cambian. Podrá quitarla cuando quiera.',
+        confirmarQuitarTitulo: 'Quitar pgvector de las bases nuevas',
+        confirmarQuitarTexto:
+          'Se quitará la extensión de template1. Las bases nuevas ya no la tendrán; las que ya la usan no cambian.',
+        activadaOk: 'pgvector activado en las bases nuevas',
+        quitadaOk: 'pgvector quitado de las bases nuevas',
+        yaEstaba: 'No hubo cambios: ya estaba así',
+      },
+      errorBases: 'No se pudo leer el estado de las bases',
       titulo: 'pgvector',
       enCurso: 'Ya hay una instalación de pgvector en curso.',
       descripcion:
@@ -1749,13 +2510,21 @@ export const es = {
     },
   },
   instalar: {
+    catalogoFijo:
+      'Sin conexión: lista incluida en WolfCore Dev; puede faltar alguna versión nueva.',
+    catalogoCache: (h: number) =>
+      h < 1
+        ? 'Sin conexión: lista guardada hace menos de 1 h; puede faltar alguna versión nueva.'
+        : `Sin conexión: lista guardada hace ${h} h; puede faltar alguna versión nueva.`,
     titulo: 'Instalar',
     descripcion:
       'Descargue versiones oficiales. Cada archivo se verifica con su huella SHA-256 antes de usarse.',
     servicios: {
+      apache: { nombre: 'Apache', detalle: 'Servidor web con .htaccess (apachelounge.com)' },
       nginx: { nombre: 'Nginx', detalle: 'Servidor web (nginx.org)' },
       php: { nombre: 'PHP', detalle: 'NTS x64 (windows.php.net)' },
       cloudflared: { nombre: 'cloudflared', detalle: 'Túneles públicos (Cloudflare)' },
+      ngrok: { nombre: 'ngrok', detalle: 'Túneles públicos con su cuenta (ngrok)' },
       mysql: { nombre: 'MySQL', detalle: 'Base de datos, 8.4 LTS (dev.mysql.com)' },
       mariadb: { nombre: 'MariaDB', detalle: 'Base de datos, 11.4 LTS (mariadb.org)' },
       postgresql: { nombre: 'PostgreSQL', detalle: 'Base de datos (enterprisedb.com)' },
@@ -1790,6 +2559,21 @@ export const es = {
     sinVersiones: 'No se encontraron versiones',
     rama: (rama: string) => rama,
     yaInstalada: 'ya instalada',
+    ngrokCuenta: {
+      titulo: 'Conectar su cuenta de ngrok',
+      intro: 'ngrok necesita el authtoken de su cuenta para abrir túneles.',
+      paso1: 'Entre en el panel de ngrok y copie su authtoken.',
+      abrirPanel: 'Abrir el panel de ngrok',
+      paso2: 'Péguelo en este campo.',
+      etiqueta: 'Authtoken de ngrok',
+      marcador: 'Pegue aquí el authtoken',
+      paso3: 'Guárdelo: queda cifrado en este equipo.',
+      guardar: 'Guardar el authtoken',
+      borrar: 'Borrar el authtoken',
+      guardado: (f: string) => `Authtoken guardado (termina en ${f}).`,
+      sinGuardar: 'Todavía no hay un authtoken guardado.',
+      nota: 'WolfCore Dev se lo entrega a ngrok solo mediante la variable de entorno NGROK_AUTHTOKEN del proceso del túnel, junto con una configuración propia dentro de su carpeta de datos. No escribe en el ngrok.yml de su usuario ni usa la línea de órdenes.',
+    },
     fases: {
       descargando: 'Descargando',
       verificando: 'Verificando SHA-256',
@@ -1828,6 +2612,10 @@ export const es = {
       rails: 'Rails (puerto local)',
       springboot: 'Spring Boot (puerto local)',
       aspnet: 'ASP.NET Core (puerto local)',
+      go: 'Go (puerto local)',
+      rust: 'Rust (puerto local)',
+      bun: 'Bun (puerto local)',
+      deno: 'Deno (puerto local)',
     } as Record<string, string>,
     tiposCortos: {
       laravel: 'Laravel',
@@ -1842,6 +2630,10 @@ export const es = {
       rails: 'Rails',
       springboot: 'Spring Boot',
       aspnet: 'ASP.NET',
+      go: 'Go',
+      rust: 'Rust',
+      bun: 'Bun',
+      deno: 'Deno',
     } as Record<string, string>,
     php: (v: string) => `PHP ${v}`,
     puerto: (p: number) => `→ :${p}`,
@@ -1885,7 +2677,7 @@ export const es = {
     dominio: 'Dominio',
     dominioPlaceholder: 'mi-proyecto',
     alias: 'Alias',
-    aliasAyuda: 'Otros dominios .test que abren el mismo sitio. Escriba y presione Enter.',
+    aliasAyuda: 'Otros dominios .test que abren el mismo sitio. Escriba y pulse Enter.',
     aliasAgregar: 'Agregar alias',
     carpeta: 'Carpeta del proyecto',
     raizLaravel: 'Nginx servirá la subcarpeta public/.',
@@ -1933,6 +2725,13 @@ export const es = {
     },
   },
   tunel: {
+    tokenCambiar: 'Cambiar',
+    tokenGuardadoOk: 'Token guardado en este equipo (cifrado).',
+    guardarSinToken: 'Falta el token: péguelo para poder guardar.',
+    guardarSinCuenta: 'Conecte su cuenta de Cloudflare para poder guardar.',
+    sinAtar: 'Sin atar',
+    sinAtarAyuda:
+      'Este túnel no se pudo atar al cierre de WolfCore Dev: si la aplicación se cae, puede quedar abierto. Al volver a abrirla se cerrará solo.',
     interruptor: (dominio: string) => `Túnel público para ${dominio}`,
     etiqueta: 'Túnel',
     apagadoAyuda: 'Comparta este sitio con un enlace público temporal.',
@@ -2020,8 +2819,8 @@ export const es = {
     borrarToken: 'Borrar el token',
     usarProveedor: 'Usar este proveedor',
     guardadoProveedor: 'Proveedor guardado. Al abrir el túnel se pedirá confirmación.',
-    ngrokAyudaInstalacion:
-      'ngrok ya debe estar instalado en este equipo (WolfCore Dev no lo descarga porque ngrok no publica una descarga verificable). Su configuración global no se toca.',
+    ngrokAyuda:
+      'Instale ngrok desde Servicios (descarga oficial con su huella SHA-256 verificada) o use el que ya tenga en este equipo. El authtoken también se guarda allí, en «Conectar su cuenta de ngrok». Su configuración global no se toca.',
     exposeAyudaInstalacion:
       'Expose ya debe estar instalado o tener su expose.phar en la carpeta bin/expose de los datos de WolfCore Dev (en Windows solo funciona con el phar; no hay descarga con huella). Su inspector de peticiones queda visible en toda la red local, por eso no se usa con sitios con datos reales. Su configuración global no se toca.',
     tailscaleAlcance: 'Hasta dónde llega',
@@ -2045,6 +2844,12 @@ export const es = {
     tituloError: 'No se pudo abrir el túnel',
   },
   tuneles: {
+    compartido: {
+      titulo: 'Carpeta o archivo compartido ahora',
+      dejar: 'Dejar de compartir',
+    },
+    manuales: 'Túneles manuales: carpeta y FTP…',
+    manualesAyuda: 'Guía paso a paso con cloudflared y ngrok, con las advertencias de FTP y TCP.',
     titulo: 'Túneles',
     descripcion: 'Enlaces públicos temporales de Cloudflare para mostrar un sitio fuera de su red.',
     explicacion:
@@ -2052,7 +2857,7 @@ export const es = {
     columnas: { sitio: 'Sitio', estado: 'Estado', url: 'Enlace', acciones: 'Acciones' },
     vacioTitulo: 'No hay túneles abiertos',
     vacio: 'Encienda el interruptor de túnel de un sitio para obtener un enlace público.',
-    irASitios: 'Ir a Sitios',
+    irAProyectos: 'Ir a Proyectos',
     sinNombre: 'Sitio borrado',
     compartir: {
       enlace: 'Compartir carpeta o archivo…',
@@ -2060,6 +2865,89 @@ export const es = {
     },
   },
   ajustes: {
+    telegram: {
+      activoAyudaConectado:
+        'Encendido: WolfCore Dev está conectado a Telegram. Solo sale hacia Telegram, no abre puertos.',
+      activoAyudaSinConexion: 'Encendido, pero todavía sin conexión con Telegram.',
+      vinculoTitulo: 'Chat vinculado',
+      vinculoAyuda:
+        'Solo un chat privado puede usar el bot. Desde su cuenta de Telegram, escríbale /start al bot: aparecerá aquí para que lo apruebe. Mientras no apruebe ninguno, el bot no hace nada.',
+      esperando: 'Esperando que alguien escriba /start al bot…',
+      pendientesTitulo: 'Chats que escribieron /start',
+      sinUsuario: 'sin @usuario',
+      aprobar: 'Aprobar',
+      descartar: 'Descartar',
+      aprobarTitulo: '¿Vincular este chat?',
+      aprobarTexto:
+        '{nombre} ({usuario}, id {id}) podrá ver el estado de sus servicios, encenderlos y apagarlos (con confirmación) y hacerle preguntas a Zen-Pas. Apruébelo solo si es usted.',
+      aprobarConfirmar: 'Sí, es mi chat',
+      vinculado: 'Vinculado con {nombre} ({usuario}, id {id}).',
+      desvincular: 'Desvincular',
+      desvincularTitulo: '¿Desvincular este chat?',
+      desvincularTexto:
+        'El bot dejará de responderle y de enviarle avisos. Podrá vincular otro chat después.',
+      desvincularConfirmar: 'Desvincular',
+      avisosTitulo: 'Avisos que se envían a Telegram',
+      avisosAyuda:
+        'Los mismos de la campana, solo los que marque. Como mucho uno por minuto del mismo tipo y 20 por hora; el texto nunca lleva rutas ni claves.',
+      iaTitulo: 'Preguntas a Zen-Pas',
+      iaAyuda:
+        'El texto libre que escriba en el chat lo responde Zen-Pas, con sus mismas reglas y su guardia de secretos.',
+      iaModelo: 'Modelo para responder',
+      iaLocal: 'Modelo local (Ollama)',
+      iaNube:
+        'Este modelo funciona en la nube: el texto de sus preguntas saldrá de su equipo. El bot se lo avisará la primera vez y esperará su «Sí».',
+      iaNubeAceptada: 'Ya aceptó ese aviso para este modelo.',
+      ignorados: 'Mensajes ignorados de otros chats: {n}',
+      registroTitulo: 'Registro local',
+      registroAyuda:
+        'Lo recibido y enviado del chat vinculado, sin el token ni claves. Se guarda solo en este equipo.',
+      registroVacio: 'Todavía no hay movimientos.',
+      registroBorrar: 'Borrar registro',
+      sentidoRecibido: 'Recibido',
+      sentidoEnviado: 'Enviado',
+      sentidoSistema: 'Sistema',
+      indicadorSin: 'Telegram: sin configurar. Clic para configurarlo.',
+      indicadorConectado: 'Telegram: conectado. Clic para abrir los ajustes.',
+      indicadorDesconectado: 'Telegram: desconectado. Clic para abrir los ajustes.',
+      indicadorError: 'Telegram: con error. Clic para ver qué pasa.',
+      errorGuardar: 'No se pudo guardar el cambio de Telegram',
+      titulo: 'Telegram',
+      descripcion:
+        'Reciba avisos de WolfCore Dev en su teléfono y controle sus servicios desde un chat privado. No abre puertos: la app solo se conecta a Telegram.',
+      estadoConectado: 'Conectado',
+      estadoDesconectado: 'Desconectado',
+      estadoError: 'Error',
+      estadoSinConfigurar: 'Sin configurar',
+      pasosTitulo: 'Cómo crear su bot (una sola vez)',
+      paso1:
+        '1. En Telegram, busque a @BotFather (tiene la marca azul de verificación) y escríbale /newbot.',
+      paso2:
+        '2. Elija un nombre para el bot y luego un usuario que termine en «bot», por ejemplo mi_wolfcore_bot.',
+      paso3:
+        '3. @BotFather le responderá con un token, una línea como 123456789:AAH… Cópiela. Quien tenga ese token controla el bot: no la comparta.',
+      paso4:
+        '4. Péguela abajo y pulse «Guardar y probar». Se guarda cifrada en este equipo y no vuelve a mostrarse.',
+      tokenEtiqueta: 'Token del bot',
+      tokenPlaceholder: '123456789:AAH…',
+      tokenFormato: 'No parece un token de Telegram: números, dos puntos y letras, sin espacios.',
+      guardarProbar: 'Guardar y probar',
+      cambiar: 'Cambiar',
+      probar: 'Probar',
+      quitar: 'Quitar token',
+      cancelar: 'Cancelar',
+      tokenGuardado: 'Token guardado (cifrado)',
+      botEs: 'Su bot es @{usuario}.',
+      abrirBot: 'Abra t.me/{usuario} en Telegram y escríbale /start.',
+      probarOk: 'Telegram respondió: el bot @{usuario} funciona.',
+      quitarTitulo: '¿Quitar el token de Telegram?',
+      quitarTexto:
+        'Se borra el token cifrado, se desvincula el chat y el bot deja de funcionar. Si quiere usarlo otra vez, deberá pegar el token de nuevo.',
+      quitarConfirmar: 'Quitar token',
+      activo: 'Telegram activado',
+      activoAyuda: 'Apagado, WolfCore Dev no se conecta a Telegram.',
+    },
+    indiceAria: 'Secciones de Ajustes',
     titulo: 'Ajustes',
     descripcion: 'Preferencias del entorno.',
     general: 'General',
@@ -2079,6 +2967,36 @@ export const es = {
         : 'Ajustes guardados y aplicados.',
     errorAplicar: 'Ajustes guardados, pero no se pudieron aplicar del todo',
     errorSeccion: (detalle: string) => `No se pudo leer este dato: ${detalle}`,
+    arranque: {
+      titulo: 'Arranque',
+      descripcion:
+        'Elija qué se enciende cuando usted abre WolfCore Dev o enciende el equipo. Todo corre en su sesión: sin servicios de Windows y sin permisos de administrador.',
+      alEncender: 'Iniciar WolfCore Dev al encender el equipo',
+      alEncenderAyuda:
+        'Se abre cuando usted inicia sesión y puede quitarlo cuando quiera. No instala ningún servicio ni pide permisos de administrador.',
+      simulado: 'Esta es una versión de desarrollo: el cambio no se guarda en el sistema.',
+      enBandeja: 'Abrir minimizada en la bandeja',
+      enBandejaAyuda:
+        'Al abrirse con el equipo no muestra la ventana: queda junto al reloj hasta que usted la abra.',
+      queSeEnciende: 'Qué se enciende al abrir WolfCore Dev',
+      orden:
+        'Se enciende en este orden: bases de datos, PHP, Apache, Nginx, procesos de proyecto y, al final, el grupo de arranque.',
+      datos: 'Bases de datos y servicios',
+      php: 'PHP',
+      web: 'Servidor web',
+      procesos: 'Procesos de proyecto',
+      procesosAyuda:
+        'Arrancan después de los servicios y solo si responde la base de datos que usan.',
+      grupo: 'Grupo de arranque',
+      grupoAyuda:
+        'Un grupo de la pantalla Inicio (por ejemplo «Trabajo PHP») que se enciende al final.',
+      grupoNinguno: 'Ninguno',
+      sinServicios: 'Todavía no hay servicios instalados. Instálelos desde Servicios.',
+      sinProcesos: 'Ningún proyecto tiene procesos todavía.',
+      sinGrupos: 'Todavía no hay grupos de arranque. Cree uno en Inicio.',
+      errorGuardar: 'No se pudo guardar el cambio',
+      procesoDe: '{proceso} · {proyecto}',
+    },
     acerca: 'Acerca de',
     avisos: {
       titulo: 'Avisos',
@@ -2102,6 +3020,9 @@ export const es = {
         'receta-terminada': 'Una receta de proyecto terminó',
         doctor: 'Diagnóstico (Doctor)',
         'contenedor-detenido': 'Un contenedor se detuvo',
+        'salud-disco': 'Avisos de salud del disco',
+        'copia-seguridad': 'Avisos de copias de seguridad',
+        github: githubEs.tipoAviso,
         'version-nueva': 'Hay una versión nueva de un servicio instalado',
       } as Record<string, string>,
       errorGuardar: 'No se pudieron guardar los avisos',
@@ -2134,6 +3055,7 @@ export const es = {
         'Firefox usa su propio almacén de certificados. Para que confíe en la autoridad, abra about:config y active',
     },
     herramientas: {
+      pathAbrirVariables: 'Abrir Variables de entorno',
       titulo: 'Terminal y herramientas',
       phpPorDefecto: 'PHP por defecto',
       phpPorDefectoAyuda:
@@ -2218,7 +3140,190 @@ export const es = {
         .replace('{usado}', usado),
     error: 'No se pudo abrir el editor',
   },
+  subdominiosSitio: {
+    etiqueta: 'Subdominios',
+    desactivados: 'Sin subdominios',
+    enHosts: (n: number) => (n === 1 ? '1 en hosts' : `${n} en hosts`),
+    mostrar: 'Configurar',
+    ocultar: 'Ocultar',
+    interruptor: (dominio: string) => `Aceptar subdominios *.${dominio}`,
+    ayuda: (dominio: string) =>
+      `Nginx responderá a cualquier subdominio de ${dominio} y, con HTTPS, el certificado de la CA local incluirá *.${dominio}.`,
+    lista: 'Subdominios en el archivo hosts',
+    hostsAyuda:
+      'El archivo hosts de Windows no admite comodines: anote los subdominios que va a usar y se escribirán en hosts (Windows pedirá permiso de administrador).',
+    sinComodin: 'Active los subdominios para anotar nombres concretos.',
+    nuevo: 'Nuevo subdominio',
+    placeholder: 'api',
+    agregar: 'Añadir',
+    vacia: 'Todavía no hay subdominios en hosts.',
+    etiquetaInvalida: (etiqueta: string) =>
+      `«${etiqueta}» no vale: use letras, números y guiones, sin puntos ni espacios.`,
+    repetido: (dominio: string) => `${dominio} ya está en la lista.`,
+    maximo: (n: number) => `Como máximo ${n} subdominios.`,
+    guardar: 'Guardar subdominios',
+    guardados: 'Subdominios guardados.',
+    confirmarTitulo: 'Cambiar el archivo hosts',
+    confirmarTexto:
+      'Para que estos nombres funcionen en este equipo se cambiará el bloque de WolfCore Dev del archivo hosts de Windows. Windows pedirá permiso de administrador.',
+    seAgregan: 'Se agregarán',
+    seQuitan: 'Se quitarán',
+    nginx: 'Nginx',
+    certificado: (nombres: string) => `Certificado HTTPS: ${nombres}`,
+    confirmar: 'Cambiar hosts y guardar',
+  },
+  servidorWebSitio: {
+    puertoOcupado: (nombre: string, pid: number, puerto: number) =>
+      `El puerto ${puerto} lo usa ${nombre} (PID ${pid}): Apache no podrá encenderse hasta que se libere.`,
+    etiqueta: 'Servidor web',
+    nginx: 'Nginx',
+    apache: 'Apache',
+    resumenNginx: 'Nginx',
+    resumenApache: 'Apache (con .htaccess, detrás de Nginx)',
+    mostrar: 'Configurar',
+    ocultar: 'Ocultar',
+    elegir: 'Servidor web del sitio',
+    explicacionNginx: 'Nginx sirve el sitio directamente: es lo más rápido y lo recomendado.',
+    explicacionApache:
+      'Apache lee los archivos .htaccess del proyecto. Nginx sigue delante: el dominio, HTTPS, los subdominios y los puertos no cambian. Apache solo escucha en este equipo (127.0.0.1).',
+    noInstalado:
+      'Apache no está instalado. Instálelo en Servicios › Instalar (Apache Lounge, verificado con su huella SHA-256 oficial; necesita el Visual C++ Redistributable de Microsoft).',
+    irAServicios: 'Ir a Servicios',
+    estadoApache: (version: string, puerto: number) => `Apache ${version} · 127.0.0.1:${puerto}`,
+    encendido: 'encendido',
+    apagado: 'apagado',
+    verVista: 'Ver la configuración de Apache',
+    ocultarVista: 'Ocultar la configuración',
+    vistaAyuda: (ruta: string) =>
+      `Se escribe en ${ruta} solo si «httpd -t» la acepta; la anterior se guarda como copia.`,
+    copiar: 'Copiar',
+    copiado: 'Configuración copiada',
+    aplicar: 'Aplicar',
+    confirmarTitulo: 'Cambiar el servidor web',
+    confirmarApache: (dominio: string) =>
+      `${dominio} pasará a servirse con Apache y sus .htaccess empezarán a aplicarse. Si Nginx está encendido, también se encenderá Apache.`,
+    confirmarNginx: (dominio: string) =>
+      `${dominio} volverá a servirse solo con Nginx y sus .htaccess dejarán de aplicarse.`,
+    confirmar: 'Cambiar',
+    cambiado: 'Servidor web cambiado.',
+    falloApache: 'Apache no aceptó la configuración',
+    errorCargar: 'No se pudo leer el servidor web del sitio',
+  },
+  pruebasSitio: {
+    scripts: 'Lo que ejecuta (package.json)',
+    codigoRepo: 'Se ejecuta código del repositorio: las pruebas y lo que ellas carguen.',
+    corepack: 'La primera vez, corepack puede descargar el gestor del proyecto.',
+    noConfiado: 'Marque «Confío en este repositorio» en la tarjeta para ejecutar sus pruebas.',
+    etiqueta: 'Pruebas',
+    sinEjecutar: 'Sin ejecutar',
+    sinPruebas: 'No se encontraron',
+    enCurso: 'Ejecutando…',
+    mostrar: 'Mostrar',
+    ocultar: 'Ocultar',
+    ejecutor: 'Ejecutor',
+    ejecutores: {
+      pest: 'Pest',
+      artisan: 'Laravel (artisan test)',
+      phpunit: 'PHPUnit',
+      npm: 'npm',
+      pnpm: 'pnpm',
+      yarn: 'Yarn',
+      pytest: 'pytest',
+    },
+    comando: 'Comando',
+    ayuda:
+      'Se ejecuta en la carpeta del proyecto con su PHP, Node o Python. Nada se ejecuta hasta que pulse el botón.',
+    vacio:
+      'No se encontraron pruebas. Se buscan Pest y PHPUnit (vendor/bin), php artisan test, el script «test» de package.json y pytest.',
+    ejecutar: 'Ejecutar pruebas',
+    cancelar: 'Cancelar',
+    salida: 'Salida de las pruebas',
+    sinSalida: 'Todavía no hay salida.',
+    enmascarado: 'Las claves y los tokens se ocultan en la salida.',
+    pasadas: (n: number) => `${n} pasadas`,
+    fallidas: (n: number) => `${n} fallidas`,
+    duracion: (d: string) => `Duración: ${d}`,
+    ultimo: (fecha: string) => `Última: ${fecha}`,
+    estado: {
+      ok: 'Correctas',
+      fallo: 'Con fallos',
+      cancelada: 'Cancelada',
+      error: 'No se pudo ejecutar',
+    },
+    errorCargar: 'No se pudo leer el estado de las pruebas',
+  },
+  sandbox: {
+    etiqueta: 'Windows Sandbox',
+    resumen: 'Pruebe el proyecto en una máquina desechable',
+    noDisponible: 'No disponible en este equipo',
+    mostrar: 'Opciones',
+    ocultar: 'Ocultar',
+    explicacion:
+      'Abre una máquina Windows desechable con la carpeta del proyecto en solo lectura y ninguna otra carpeta suya. Al cerrarla se borra todo lo que pasó dentro.',
+    avisoEnlaces:
+      'Si el proyecto contiene uniones o enlaces a carpetas de fuera, también serían visibles dentro: WolfCore Dev los busca y se los muestra antes de abrir.',
+    configuracionExacta: 'Configuración exacta que se abrirá (.wsb):',
+    externasTitulo: 'Carpetas de fuera del proyecto.',
+    externasTexto:
+      'Estos enlaces del proyecto llevan a carpetas externas, que también serán visibles dentro del Sandbox (en solo lectura):',
+    externasConfirmar: 'Entiendo que estas carpetas externas también serán visibles',
+    destinoRoto: '(destino no disponible)',
+    arbolGrande: (entradas: number, segundos: number) =>
+      `No se pudo revisar toda la carpeta del proyecto (más de ${entradas} entradas o ${segundos} s), así que no se sabe si tiene enlaces a carpetas de fuera. Por seguridad, no se abre en Windows Sandbox.`,
+    dondeEsta: 'Dentro, el proyecto está en el Escritorio, carpeta «Proyecto».',
+    red: 'Permitir acceso a la red',
+    avisoRed:
+      'Con la red activada, lo que ejecute dentro puede conectarse a internet y a su red local. Actívela solo si lo necesita.',
+    verConfiguracion: 'Ver configuración (.wsb)',
+    ocultarConfiguracion: 'Ocultar configuración',
+    abrir: 'Abrir en Windows Sandbox',
+    confirmarTitulo: '¿Abrir en Windows Sandbox?',
+    confirmarTexto: (proyecto: string) =>
+      `Se abrirá Windows Sandbox con la carpeta de «${proyecto}» en solo lectura.`,
+    confirmarSinRed: 'Sin acceso a la red.',
+    confirmarConRed:
+      'CON acceso a la red: lo que ejecute dentro podrá conectarse a internet y a su red local.',
+    abriendo: 'Abriendo Windows Sandbox…',
+    motivos: {
+      'edicion-home':
+        'Windows Sandbox solo existe en Windows Pro, Enterprise y Education. Su equipo tiene Windows Home, donde no está disponible.',
+      'no-activada':
+        'Windows Sandbox no está activado en este equipo. Requiere Windows Pro, Enterprise o Education, la virtualización habilitada y la característica «Espacio aislado de Windows» activada en Características de Windows.',
+      'no-windows': 'Windows Sandbox solo existe en Windows.',
+    },
+  },
+  bajoDemanda: {
+    etiqueta: 'Arranque',
+    aMano: 'A mano',
+    alAbrirResumen: 'Al abrir el proyecto',
+    conApagado: (minutos: number) => `Al abrir · se apaga tras ${minutos} min sin uso`,
+    mostrar: 'Configurar',
+    ocultar: 'Ocultar',
+    alAbrir: 'Encender al abrir el proyecto',
+    queConPhp: (rama: string) =>
+      `Al abrirlo desde WolfCore Dev (Abrir, editor o terminal) se encienden, si están apagados, su base de datos local, PHP ${rama} y Nginx.`,
+    queSinPhp:
+      'Al abrirlo desde WolfCore Dev (Abrir, editor o terminal) se encienden, si están apagados, su base de datos local y Nginx.',
+    apagarTras: 'Apagar tras',
+    minutos: 'Minutos sin uso',
+    minutosSinUso: 'minutos sin uso',
+    ayudaApagar:
+      'Solo se apaga lo que se encendió así, cuando ningún sitio que lo usa recibe peticiones en ese tiempo. Lo que usted encienda o detenga a mano y los servicios externos no se tocan.',
+    guardar: 'Guardar arranque',
+    guardado: 'Arranque del proyecto guardado.',
+    encendidos: (nombres: string) => `Encendido para el proyecto: ${nombres}`,
+    fallo: (nombre: string) => `No se pudo encender ${nombre}`,
+    notaBases:
+      'Una base de datos, además, solo se apaga si no tiene conexiones abiertas (un proceso o un cliente SQL la mantienen encendida).',
+    sinRegistro:
+      'Este sitio usa un vhost propio o sin registro de acceso: no se puede saber si recibe peticiones, así que Nginx y PHP se encienden al abrirlo pero no se apagan solos.',
+  },
   phpSitio: {
+    ramaXdebugTitulo: 'Xdebug de la versión',
+    ramaXdebugActivo: (rama: string) => `Xdebug está activo en PHP ${rama} para todos sus sitios.`,
+    ramaXdebugApagado: (rama: string) => `Xdebug está apagado en PHP ${rama}.`,
+    ramaXdebugGestionar: 'Abrir Xdebug de la versión',
+    ramaXdebugCopiar: 'Copiar launch.json',
     etiqueta: 'PHP',
     compartido: (rama: string) => `PHP ${rama} compartido`,
     propio: (rama: string) => `PHP ${rama} propio de este sitio`,
@@ -2440,7 +3545,6 @@ export const es = {
   },
   dialogoQr: {
     descargar: 'Descargar PNG',
-    descargado: 'QR guardado',
     largo: 'El texto es demasiado largo para un QR.',
     generando: 'Generando el código QR…',
   },
@@ -2481,8 +3585,9 @@ export const es = {
     servidorApagado: 'El servidor FTP está apagado: nadie podrá conectarse hasta que lo encienda.',
     encender: 'Encender FTP',
     urlEtiqueta: 'Dirección',
-    urlAyuda: 'La dirección no incluye la clave: se pide al conectarse.',
-    abrirUrl: 'Abrir en un cliente FTP',
+    urlAyuda:
+      'La dirección no incluye la clave: se pide al conectarse. Si prefiere FileZilla o WinSCP, use el servidor, el puerto, el usuario y la clave de arriba (protocolo FTP).',
+    abrirUrl: 'Abrir en el Explorador de archivos',
     copiarUrl: 'Copiar la dirección FTP',
     verQr: 'Mostrar el código QR de la dirección',
     qrTitulo: 'Dirección FTP de este sitio',
@@ -2661,16 +3766,120 @@ export const es = {
       'Los buzones web solo responden en 127.0.0.1, pero mientras un captador está encendido una página web maliciosa podría intentar leer su buzón (DNS rebinding). smtp4dev y Papercut rechazan cabeceras Host ajenas; Mailpit sirve su buzón bajo una ruta secreta propia de este equipo (WolfCore Dev abre esa dirección por usted); Inbucket no tiene ninguna protección: apáguelo cuando no lo use.',
   },
   ia: {
+    plantillas: {
+      // D2b: importar y exportar como archivo .json.
+      abrirArchivo: 'Abrir un archivo .json…',
+      oPegar: 'O pegue el texto de un archivo exportado:',
+      guardadoArchivo: (n: number) => `Plantillas guardadas en el archivo (${n}), sin claves.`,
+      vistaPrevia: (n: number) =>
+        n === 1 ? 'Se añadirá 1 proveedor, sin clave:' : `Se añadirán ${n} proveedores, sin clave:`,
+      yaExiste: 'Ya hay un proveedor con este nombre: póngale otro para importarlo.',
+      nuevoNombre: (nombre: string) => `Nombre nuevo para «${nombre}»`,
+      exportar: 'Exportar plantillas',
+      importar: 'Importar plantillas',
+      exportado: (n: number) => `Plantillas copiadas (${n}), sin claves.`,
+      titulo: 'Importar plantillas de proveedor',
+      pegar: 'Pegue aquí el texto que exportó',
+      revisar: 'Revisar',
+      sinClaves:
+        'Las plantillas no llevan claves: cada proveedor le pedirá la suya. Si el archivo trae algo raro (una clave, una dirección insegura), se rechaza entero.',
+      importarN: (n: number) => `Importar ${n}`,
+      importado: (n: number) => `Se importaron ${n} (sin clave: añada la de cada uno).`,
+    },
+    guia: {
+      titulo: 'Guía rápida: IA en la nube',
+      queEs:
+        'Un proveedor en la nube es una empresa que ejecuta modelos de IA en sus servidores. Usted los usa por internet con su propia cuenta, en lugar de instalar el modelo en este equipo.',
+      apiKey:
+        'La API key es una contraseña larga que le da el proveedor. WolfCore Dev la guarda cifrada en este equipo, nunca la escribe en archivos de configuración y no vuelve a mostrarla.',
+      plantilla: 'Usar esta plantilla',
+      openrouter:
+        'Una sola cuenta y una sola clave para muchos modelos de distintas empresas; algunos son gratuitos. Cómodo para probar varios.',
+      nvidia:
+        'Catálogo de build.nvidia.com con interfaz compatible con OpenAI (https://integrate.api.nvidia.com/v1). La clave se pide en esa web.',
+      omniroute:
+        'Pasarela que corre en su propio equipo (paquete npm «omniroute», licencia MIT) y reparte sus peticiones entre varios proveedores desde una sola dirección local: http://127.0.0.1:20128/v1.',
+      comprobando: 'Comprobando OmniRoute…',
+      instalado: 'Instalado (versión {version}).',
+      instaladoSinVersion: 'Instalado.',
+      noInstalado:
+        'No se encontró instalado. WolfCore Dev puede instalarlo por usted con este comando:',
+      comprobar: 'Volver a comprobar',
+      anadir: 'Añadir OmniRoute como proveedor',
+      anadido: 'OmniRoute ya está en su lista de proveedores.',
+      anadidoOk:
+        'OmniRoute añadido. Falta su clave de acceso: créela en el panel de OmniRoute y péguela al editar el proveedor.',
+      cuandoTitulo: '¿Cuál me conviene?',
+      cuandoOpcion: 'Opción',
+      cuandoSi: 'Le conviene si…',
+      cuandoLocalNombre: 'Modelos locales',
+      cuandoFilas: {
+        gemini: 'quiere empezar gratis, sin tarjeta, con los modelos de Google (AI Studio).',
+        groq: 'quiere un plan gratuito sin tarjeta para modelos abiertos como Llama 3.3 70B.',
+        openrouter:
+          'quiere probar muchos modelos de distintas empresas con una sola cuenta y una sola clave; los marcados «:free» no cuestan.',
+        mistral:
+          'quiere los modelos de Mistral y le basta un uso ligero (el plan gratuito tiene límites bajos).',
+        cerebras: 'quiere una capa gratuita para un modelo abierto grande como gpt-oss-120b.',
+        huggingface:
+          'ya usa Hugging Face y quiere sus modelos pagando por uso o con los créditos mensuales de una cuenta PRO.',
+        cloudflare:
+          'quiere una cuota diaria gratuita (10 000 neuronas al día) sin pagar de entrada.',
+        nvidia: 'ya tiene cuenta en NVIDIA o quiere sus modelos; empieza con créditos de prueba.',
+        omniroute:
+          'usa varios proveedores o cuotas gratuitas y quiere una sola dirección local para todos.',
+        local:
+          'no quiere que nada salga de su equipo o prefiere no depender de internet ni de cuotas: use Ollama o LM Studio, en la otra pestaña.',
+      },
+      omni: {
+        paso1: '1. Instalar',
+        paso2: '2. Iniciar',
+        paso3: '3. Crear una clave en su panel',
+        paso4: '4. Añadirlo como proveedor',
+        iniciar: 'Iniciar OmniRoute',
+        iniciarAyuda:
+          'WolfCore Dev lo arranca en segundo plano solo en 127.0.0.1 (no se ve desde otros equipos) y lo detiene al cerrarse la app.',
+        arrancando: 'Arrancando OmniRoute… La primera vez puede tardar hasta un minuto.',
+        detener: 'Detener',
+        gestionado: 'En marcha: lo inició WolfCore Dev en {host}:{puerto}.',
+        ajeno:
+          'Algo responde en {host}:{puerto} y no lo inició WolfCore Dev (no se detiene desde aquí). Si es su OmniRoute, siga con el paso 3.',
+        terminal: 'Abrir terminal con el comando',
+        comandoAyuda: 'O arránquelo usted en una terminal (el botón ya lo liga a 127.0.0.1):',
+        errorProceso: 'OmniRoute se detuvo al arrancar. Revise las últimas líneas de su registro.',
+        registro: 'Registro de OmniRoute (últimas líneas)',
+        sinAtar: 'No se pudo ligar al cierre de WolfCore Dev: deténgalo antes de salir.',
+        panel: 'Abrir panel de OmniRoute',
+        panelAyuda:
+          'En el panel, entre en «Endpoints», cree una clave de API y cópiela. La primera vez le pedirá crear una contraseña de acceso.',
+        clave: 'Clave de API de OmniRoute',
+        claveAyuda:
+          'Obligatoria: pegue la clave que creó en el panel de OmniRoute. Se guarda cifrada en este equipo, como las demás claves, y no vuelve a mostrarse.',
+        anadirProbar: 'Añadir y probar la conexión',
+        guardarProbar: 'Guardar clave y probar',
+        sigueSinResponder: 'Comprobado: sigue sin responder en {host}:{puerto}.',
+        responde: 'Comprobado: hay algo respondiendo en {host}:{puerto}.',
+        claveAuto:
+          'Déjela vacía para usar la clave que generó WolfCore Dev, o pegue otra creada en el panel. Se guarda cifrada y no vuelve a mostrarse.',
+        claveWolf:
+          'WolfCore Dev lo arrancó con clave obligatoria: generó una clave propia, la guarda cifrada en este equipo y la pone sola en el proveedor. No necesita crear otra en el panel.',
+        ajenoSinControl:
+          'Está en marcha sin control de WolfCore; si no exige clave, cualquier programa de su equipo puede usarlo.',
+      },
+      documentacion: 'Documentación',
+    },
     descripcion:
-      'Proveedores de IA en la nube y modelos locales con Ollama. Las claves se guardan cifradas en este equipo y nunca se muestran.',
+      'Proveedores de IA en la nube. Las claves se guardan cifradas en este equipo y nunca se muestran.',
     nube: {
       titulo: 'IA en la nube',
-      agregar: 'Agregar proveedor',
+      agregar: 'Agregar proveedor propio',
+      agregarAyuda:
+        'Registra un servicio de IA en la nube con su propia clave. Las guías de arriba abren este mismo formulario ya rellenado; use este botón para un servicio que no esté en ellas.',
       vacio:
         'Todavía no agregó ningún proveedor. Agregue OpenAI, Anthropic, Gemini, Hermes (Nous) o un compatible con OpenAI.',
       errorLista: 'No se pudo leer la lista de proveedores',
     },
-    local: { titulo: 'IA local (Ollama)' },
+    local: { titulo: 'IA local' },
     pestanas: {
       etiqueta: 'Secciones de IA',
       agentes: 'Agentes',
@@ -2720,6 +3929,13 @@ export const es = {
       enviar: 'Enviar el mensaje',
     },
     dialogo: {
+      nombreObligatorio: 'Escriba un nombre para el proveedor.',
+      urlInvalida:
+        'La dirección debe empezar por https://. Solo http://127.0.0.1 (su propio equipo) puede ir sin cifrar, y sin usuario, espacios ni parámetros.',
+      claveLarga:
+        'La clave es demasiado larga (máximo 512 caracteres): revise que pegó solo la clave.',
+      claveMalFormada: 'La clave no puede llevar espacios, saltos de línea ni letras con tilde.',
+      avanzado: 'Avanzado',
       nuevo: 'Agregar proveedor de IA',
       editar: (nombre: string) => `Editar ${nombre}`,
       tipo: 'Tipo',
@@ -2728,11 +3944,12 @@ export const es = {
       presetOtro: 'Otro',
       documentacion: 'Ver documentación',
       nombre: 'Nombre',
-      urlBase: 'URL base',
-      urlAyuda: 'Vacía = la oficial. Solo https://, o http:// hacia 127.0.0.1 o [::1] (LM Studio).',
+      urlBase: 'Dirección del servicio (déjela vacía para usar la oficial)',
+      urlAyuda:
+        'Solo https://, o http:// hacia su propio equipo (127.0.0.1). Si la deja vacía se usa la dirección oficial del proveedor.',
       urlObligatoria: 'Escriba la URL base del proveedor compatible.',
-      modelo: 'Modelo por defecto (opcional)',
-      modeloAyuda: 'Se usa en el bloque .env (AI_MODEL) y en el mensaje de prueba.',
+      modelo: 'Modelo (opcional)',
+      modeloAyuda: 'Si lo deja vacío, se usa el modelo predeterminado del proveedor.',
       clave: 'Clave de API',
       claveNueva: 'Pegue la clave',
       claveGuardada: (final: string) =>
@@ -2812,12 +4029,139 @@ export const es = {
       copiarComando: 'Copiar comando',
     },
   },
+  iaProyecto: {
+    hostPrivado:
+      'La URL base apunta a un equipo de su red local o a una dirección de enlace local: su clave se enviaría a ese equipo. Confirme que es suyo y de confianza.',
+    pestanas: {
+      uso: 'Uso',
+      combos: 'Combos',
+      reglas: 'Reglas',
+    },
+    reglas: {
+      editarAyuda:
+        'Aquí puede cambiar el resto del archivo. El bloque de WolfCore Dev (entre sus marcas) no se puede editar: queda tal cual. Se muestran los cambios y se guarda una copia con fecha antes de escribir.',
+      estadoExiste: (kb: string) => `Existe · ${kb}`,
+      estadoNuevo: 'No existe: se creará al guardar',
+      guardarCambios: 'Guardar cambios',
+      editorEtiqueta: 'Contenido del archivo',
+      titulo: 'Reglas de IA para un proyecto',
+      proyecto: 'Proyecto',
+      archivo: 'Archivo',
+      vistaPrevia: 'Ver vista previa',
+      cambios: 'Cambios',
+      acciones: {
+        borrar: 'Se borrará el archivo: solo tenía las reglas de WolfCore Dev.',
+        crear: 'Se creará el archivo con el bloque.',
+        agregar: 'Se agregará el bloque al final.',
+        reemplazar: 'Se actualizará el bloque existente.',
+        quitar: 'Se quitará el bloque.',
+        sin_cambios: 'No hay nada que cambiar.',
+      },
+      copia: 'Antes de escribir se guarda una copia con fecha del archivo actual.',
+      escribir: 'Escribir en el proyecto',
+      quitar: 'Quitar del proyecto',
+      confirmarEscribir: (archivo: string) => `¿Escribir las reglas en ${archivo}?`,
+      confirmarQuitar: (archivo: string) => `¿Quitar el bloque de WolfCore Dev de ${archivo}?`,
+      hecho: (archivo: string) => `${archivo} actualizado.`,
+      hechoCopia: 'Se guardó una copia del archivo anterior.',
+      sinProyectos: 'Todavía no hay proyectos.',
+    },
+    combos: {
+      salud: {
+        sinDatos: 'Sin medir',
+        sano: 'Responde bien',
+        lento: 'Lento',
+        falla: 'Falla',
+        medir: 'Medir',
+        ayuda:
+          'Se mide con la lista de modelos (no envía nada suyo) y con las pruebas de los combos; vale solo en esta sesión.',
+      },
+      titulo: 'Combos de IA',
+      intro:
+        'Un combo agrupa un proveedor, un modelo y un agente, con proveedores de respaldo por si el principal falla. Se aplica de una vez al .env de un proyecto. Las claves no se guardan en el combo ni se escriben en el .env: siguen en el almacén cifrado.',
+      nuevo: 'Nuevo combo',
+      vacio: 'Todavía no hay combos.',
+      sinProveedores: 'Primero añada un proveedor en la pestaña Nube.',
+      sinModelo: 'modelo del proveedor',
+      sinAgente: 'sin agente',
+      proveedorBorrado: 'Proveedor eliminado',
+      respaldosEtiqueta: 'Respaldos',
+      editar: 'Editar',
+      borrar: 'Borrar',
+      aplicar: 'Aplicar a un proyecto',
+      probar: 'Probar la cadena',
+      form: {
+        estrategias: {
+          prioridad: 'Prioridad',
+          rapida: 'La más rápida',
+          rotacion: 'Rotación',
+        },
+        estrategia: 'Estrategia',
+        estrategiaAyuda:
+          'Prioridad: en el orden dado. La más rápida: empieza por el que respondió antes (se mide con «Medir» y con las pruebas). Rotación: empieza por uno distinto cada vez.',
+        plazo: 'Esperar a cada proveedor (segundos)',
+        plazoAyuda:
+          'Si un proveedor se cuelga y no responde en ese tiempo, se pasa al siguiente (de 3 a 60).',
+        tituloNuevo: 'Nuevo combo',
+        tituloEditar: 'Editar combo',
+        nombre: 'Nombre',
+        proveedor: 'Proveedor',
+        modelo: 'Modelo',
+        modeloAyuda: 'Vacío: se usa el modelo del proveedor.',
+        agente: 'Agente',
+        respaldos: 'Proveedores de respaldo',
+        respaldosAyuda:
+          'Se prueban en orden si el anterior falla por cuota, saldo, tiempo o error. Un solo intento por proveedor.',
+      },
+      borrarTitulo: (nombre: string) => `¿Borrar el combo «${nombre}»?`,
+      borrarTexto: 'Solo se borra el combo; los proveedores y sus claves no cambian.',
+      aplicarDialogo: {
+        quitaClave:
+          'El bloque de IA actual del .env trae una clave escrita con «Usar en un proyecto». Aplicar el combo la quita del .env (queda en la copia con fecha).',
+        quitarClave: 'Quitar la clave del .env',
+        titulo: (nombre: string) => `Aplicar «${nombre}»`,
+        proyecto: 'Proyecto',
+        bloque: 'Bloque que se escribirá en el .env',
+        existeEnv: 'El .env ya existe: se guardará una copia con fecha.',
+        sinEnv: 'Se creará el .env.',
+        conflictos: (claves: string) => `El .env ya define ${claves} con otro valor.`,
+        reemplazar: 'Reemplazar esas variables',
+        avisoClave: (proveedor: string) =>
+          `Este bloque no escribe la clave de ${proveedor}. Si su proyecto la necesita, use «Usar en un proyecto» en la pestaña Nube, que pide su confirmación.`,
+        escribir: 'Escribir en el .env',
+        hecho: '.env actualizado.',
+        hechoCopia: 'Se guardó una copia del .env anterior.',
+      },
+      prueba: {
+        titulo: 'Mensaje de prueba',
+        texto:
+          'Se enviará un mensaje de prueba muy corto por la cadena de proveedores y gasta tokens de su cuenta. No se envía nada de su proyecto.',
+        enviar: 'Enviar',
+        respondio: (nombre: string) => `Respondió ${nombre}.`,
+        respondioRespaldo: (nombre: string) => `Respondió un proveedor de respaldo: ${nombre}.`,
+        fallo: 'Ningún proveedor respondió.',
+        intentos: {
+          ok: 'respondió',
+          limite: 'sin cuota',
+          sin_saldo: 'sin saldo',
+          plazo: 'no respondió a tiempo',
+          sin_red: 'sin conexión',
+          error: 'error del servidor',
+          sin_clave: 'sin clave guardada',
+          sin_modelo: 'sin modelo',
+          tope: 'tope de tiempo alcanzado',
+        },
+      },
+    },
+  },
   iaLocal: {
     descripcion:
       'Modelos de lenguaje que corren en su equipo con Ollama. Úselos desde sus proyectos sin enviar datos a internet.',
     sinInstalarTitulo: 'Ollama no está instalado',
     sinInstalar: 'Instálelo desde Servicios para descargar y usar modelos en su equipo.',
     irAServicios: 'Ir a Servicios',
+    externo:
+      'Este Ollama lo gestiona otro programa (está en marcha fuera de WolfCore Dev): aquí se ven, se prueban y se usan sus modelos, pero no se descargan ni se borran. Para que WolfCore Dev lo administre, instale Ollama desde Servicios.',
     apagadoTitulo: 'Ollama está apagado',
     apagado: 'Enciéndalo para ver, descargar y probar modelos.',
     iniciando: 'Ollama se está encendiendo…',
@@ -2837,17 +4181,65 @@ export const es = {
     borrarTexto: (tamano: string) =>
       `Se libera ${tamano} de disco. Para volver a usarlo tendrá que descargarlo otra vez.`,
     borrado: (modelo: string) => `Modelo ${modelo} borrado`,
+    compat: {
+      capacidades: {
+        vision: 'Visión',
+        herramientas: 'Herramientas',
+        razonamiento: 'Razonamiento',
+        codigo: 'Código',
+        embeddings: 'Embeddings',
+        contextoLargo: 'Contexto largo',
+        aviso:
+          'Las capacidades salen de una tabla de modelos conocidos; un modelo que no está en ella no muestra ninguna.',
+      },
+      etiquetas: {
+        recomendado: 'Recomendado',
+        liviano: 'Liviano',
+        equilibrado: 'Equilibrado',
+        pesado: 'Pesado',
+        dificil: 'Difícil en este equipo',
+      },
+      sugerenciaVram:
+        'Para su equipo: modelos de hasta ≈{b}B, que caben en la memoria de la tarjeta gráfica.',
+      sugerenciaRam: 'Para su equipo: modelos de hasta ≈{b}B, que se ejecutan en la memoria RAM.',
+      sugerenciaPequena: 'Para su equipo: solo modelos muy pequeños (menos de 1B).',
+      sugerenciaDesconocida:
+        'No se pudo leer el hardware de su equipo, así que no hay recomendación.',
+      aviso: 'Es solo una orientación: puede descargar cualquier modelo.',
+      comprobando: 'Comprobando su equipo…',
+      niveles: {
+        recomendado: 'Recomendado',
+        lento: 'Puede ir lento',
+        'no-cabe': 'No cabe',
+        desconocido: 'Sin datos',
+      } as Record<string, string>,
+      motivos: {
+        'cabe-vram':
+          'Cabe con holgura en la memoria de la tarjeta gráfica (necesita ≈{necesario} de {disponible}).',
+        'justo-vram':
+          'Cabe en la tarjeta gráfica, pero justo (necesita ≈{necesario} de {disponible}).',
+        'solo-ram':
+          'No cabe en la tarjeta gráfica e irá en la RAM (necesita ≈{necesario} de {disponible} útiles): más despacio.',
+        'cabe-ram': 'Cabe con holgura en la RAM (necesita ≈{necesario} de {disponible} útiles).',
+        'ram-justo':
+          'Cabe en la RAM, pero justo (necesita ≈{necesario} de {disponible} útiles): puede ir lento.',
+        'cpu-limite':
+          'Cabe en la RAM con holgura (necesita ≈{necesario} de {disponible} útiles), pero sin tarjeta gráfica útil la CPU lo calcula despacio: puede ir lento.',
+        'sin-memoria': 'Necesita ≈{necesario} de memoria y su equipo dispone de ≈{disponible}.',
+        'sin-disco': 'No hay espacio libre en el disco para descargarlo (quedan {disponible}).',
+        'tamano-desconocido':
+          'No se pudo consultar el tamaño del modelo (sin conexión al registro de Ollama).',
+        'equipo-desconocido': 'No se pudo leer la memoria de su equipo.',
+      } as Record<string, string>,
+    },
     descargar: {
+      coincidencias: 'Modelos que coinciden',
+      sinCoincidencias:
+        'Ningún modelo conocido coincide: puede escribir el nombre exacto de ollama.com/library.',
       titulo: 'Descargar un modelo',
       campo: 'Nombre del modelo',
       placeholder: 'llama3.2, qwen2.5-coder:7b…',
       ayuda: 'Escriba el nombre que usa Ollama (ollama.com/library) o elija una sugerencia.',
-      sugerenciaAyuda: {
-        'llama3.2': 'Chat general, liviano',
-        'qwen2.5-coder': 'Programación',
-        mistral: 'Chat general',
-        'nomic-embed-text': 'Embeddings para búsquedas (bots)',
-      } as Record<string, string>,
       boton: 'Descargar',
       invalido: 'Use letras, números y . _ : / - (por ejemplo llama3.2)',
       yaInstalado: 'Ese modelo ya está instalado',
@@ -2864,6 +4256,15 @@ export const es = {
       confirmar: 'Descargar',
     },
     progreso: {
+      quedan: (t: string) => `quedan ${t}`,
+      resumenTiempos: (
+        total: string,
+        manifiesto: string,
+        descarga: string,
+        verificacion: string,
+        guardado: string,
+      ) =>
+        `Tardó ${total}: manifiesto ${manifiesto}, descarga ${descarga}, verificación ${verificacion}, guardado ${guardado}.`,
       fases: {
         preparando: 'Preparando…',
         descargando: 'Descargando',
@@ -2885,7 +4286,7 @@ export const es = {
       modelo: 'Modelo',
       elegir: 'Elija un modelo',
       prompt: 'Mensaje',
-      placeholder: 'Escriba una pregunta corta y presione Enter',
+      placeholder: 'Escriba una pregunta corta y pulse Enter',
       enviar: 'Enviar',
       respuesta: 'Respuesta',
       pensando: 'El modelo está respondiendo… la primera vez puede tardar mientras se carga.',
@@ -2902,17 +4303,15 @@ export const es = {
       copiarEnv: 'Copiar bloque',
       copiarDato: (dato: string) => `Copiar ${dato}`,
     },
-    etapaB:
-      'Hermes Agent, Claude Code y Codex se podrán conectar a estos modelos con un clic en la Etapa B.',
   },
   proyectos: {
     titulo: 'Proyectos',
     descripcion:
       'Cada proyecto es una carpeta con su sitio .test, su receta de instalación y sus procesos.',
-    agregar: 'Agregar proyecto',
+    agregar: 'Usar carpeta o repositorio existente',
     vacioTitulo: 'Todavía no hay proyectos',
     vacio:
-      'Clone un repositorio de GitHub o elija una carpeta: WolfCore Dev detecta el tipo de proyecto y lo prepara paso a paso.',
+      'Cree un proyecto desde cero (Laravel, WordPress, sitio estático…) o use una carpeta o un repositorio que ya tenga. WolfCore Dev detecta el tipo y lo prepara paso a paso.',
     pasos: {
       porTipo: {
         'composer-install': 'Instalar dependencias de PHP (composer install)',
@@ -2953,11 +4352,11 @@ export const es = {
       incompleta: 'Preparación incompleta',
     } as Record<string, string>,
     agregarDialogo: {
-      titulo: 'Agregar proyecto',
+      titulo: 'Usar carpeta o repositorio existente',
       pestanas: { github: 'GitHub', url: 'URL de Git', carpeta: 'Carpeta' },
       destino: 'Carpeta de destino',
       destinoAyuda: (base: string) =>
-        `Se clona en ${base}. Para otro lugar, use "Elegir carpeta…".`,
+        `Se clona en ${base}. Para otro lugar, use «Elegir carpeta…».`,
       nombreCarpeta: 'Nombre de la carpeta',
       nombrePlaceholder: 'mi-proyecto',
       elegirDestino: 'Elegir carpeta…',
@@ -2968,9 +4367,11 @@ export const es = {
       errorClonar: 'No se pudo clonar el repositorio',
       sinCancelar:
         'El clon no se puede interrumpir desde aquí: espere a que termine (puede tardar varios minutos).',
-      sinGit: 'Git no está instalado. Instálelo (git-scm.com) y vuelva a abrir este diálogo.',
+      sinGit:
+        'Git no está instalado. Instálelo con el botón (winget, solo para su usuario): se detecta sin cerrar este diálogo.',
     },
     github: {
+      comprobando: 'Comprobando la conexión con GitHub…',
       estadoGh: (usuario?: string) =>
         usuario ? `Conectado con GitHub CLI como ${usuario}` : 'Conectado con GitHub CLI',
       estadoToken: 'Conectado con un token personal',
@@ -2982,7 +4383,7 @@ export const es = {
       ghInstalado: 'GitHub CLI instalado. Ahora inicie sesión.',
       iniciarSesion: 'Iniciar sesión',
       sesionAbierta:
-        'Se abrió una ventana para iniciar sesión. Cuando termine, presione "Comprobar de nuevo".',
+        'Se abrió una ventana para iniciar sesión. Cuando termine, pulse «Comprobar de nuevo».',
       comprobar: 'Comprobar de nuevo',
       usarToken: 'Usar un token',
       token: 'Token personal de GitHub',
@@ -3017,14 +4418,14 @@ export const es = {
       elegir: 'Elegir carpeta',
       manual: 'Agregar sin receta (configuración manual)',
       yaEsProyecto: (nombre: string) => `Esa carpeta ya es el proyecto ${nombre}.`,
-      vigilarTitulo: 'Carpeta vigilada',
+      vigilarTitulo: 'Su carpeta de proyectos',
       vigilarTexto:
-        'WolfCore Dev avisa cuando aparece una carpeta nueva que parece un proyecto. También es donde se clonan los repositorios.',
+        'Elija la carpeta donde guarda sus proyectos, por ejemplo C:\\Proyectos. WolfCore Dev le avisa cuando aparece uno nuevo y ahí también clona los repositorios.',
       vigilando: (carpeta: string) => `Vigilando ${carpeta}`,
       sinVigilar: 'No se vigila ninguna carpeta.',
-      vigilar: 'Elegir carpeta a vigilar',
+      vigilar: 'Elegir carpeta',
       cambiarVigilada: 'Cambiar',
-      dejarDeVigilar: 'Dejar de vigilar',
+      dejarDeVigilar: 'Dejar de avisar',
     },
     asistente: {
       titulo: (nombre: string) => `Preparar ${nombre}`,
@@ -3126,6 +4527,12 @@ export const es = {
       runtimes: 'Avisos de versiones',
       verRegistros: 'Ver registros',
       verEnBases: 'Ver en Bases de datos',
+      conectarRedis: 'Conectar a Redis',
+      redisYaConectado: (url: string) => `El .env ya usa ${url}.`,
+      redisDistintaTitulo: 'REDIS_URL ya tiene otro valor',
+      redisDistintaTexto: (url: string) =>
+        `Se cambiará en su misma línea por ${url}. Antes verá la vista previa y se guardará una copia del .env.`,
+      redisDistintaConfirmar: 'Ver el cambio',
       abrirAgente: 'Abrir un agente de IA',
       vscode: 'Editor',
       vscodeAyuda: 'Abrir la carpeta del proyecto en el editor predeterminado',
@@ -3268,6 +4675,7 @@ export const es = {
     modelos: 'Modelos de IA',
     iaApagada: 'Ollama apagado',
     iaSinInstalar: 'Ollama sin instalar',
+    iaExterno: 'Ollama externo',
     sinLeer: 'No se pudo leer',
     sinDato: '—',
   },
@@ -3284,6 +4692,23 @@ export const es = {
     trabajador: (n: string) => `#${n}`,
   },
   panel: {
+    // Tarjeta «Disco» de Rendimiento (D2b), como en el Administrador de tareas.
+    actividadDisco: {
+      titulo: 'Disco',
+      unidad: 'Unidad del disco',
+      activo: 'Activo',
+      ayudaActivo: 'Tiempo activo: parte del tiempo en que la unidad estuvo leyendo o escribiendo.',
+      lectura: 'Lectura',
+      escritura: 'Escritura',
+      tipo: 'Tipo',
+      tipoAyuda:
+        'Tipo de unidad y cómo se conecta. Windows no informa la forma (M.2 o 2,5"); un SSD NVMe casi siempre es M.2.',
+      noDisponible: 'La actividad del disco no está disponible en este sistema.',
+      graficaActivo: (unidad: string, valor: string) =>
+        `Gráfica del tiempo activo del disco ${unidad} de los últimos 5 minutos; ahora ${valor}`,
+      graficaTransferencia: (unidad: string, lectura: string, escritura: string) =>
+        `Gráfica de lectura y escritura del disco ${unidad} de los últimos 5 minutos; lectura ${lectura}, escritura ${escritura}`,
+    },
     titulo: 'Rendimiento',
     ventana: 'Últimos 5 minutos',
     pausado: 'En pausa mientras la ventana está oculta',
@@ -3295,20 +4720,74 @@ export const es = {
     red: 'Red',
     deTotal: (usado: string, total: string) => `${usado} de ${total}`,
     libre: (libre: string) => `${libre} libres`,
+    ipLocal: 'IP local',
+    ipLocalAyuda: (nombre: string) =>
+      `Dirección de este equipo en su red local, por la conexión «${nombre}».`,
     bajada: 'Bajada',
     subida: 'Subida',
+    noDisponible: 'no disponible',
+    velocidad: 'Velocidad',
+    velocidadAyuda: 'Velocidad actual del procesador, como en el Administrador de tareas.',
+    nucleosHilos: 'Núcleos · hilos',
+    encendido: 'Encendido',
+    encendidoAyuda: 'Tiempo desde que se encendió o reinició el equipo.',
+    enUso: 'En uso',
+    disponible: 'Disponible',
+    disponibleAyuda: 'Memoria que los programas pueden usar ahora mismo.',
+    total: 'Total',
     graficaCpu: (valor: string) => `Gráfica de CPU de los últimos 5 minutos; ahora ${valor}`,
     graficaRam: (valor: string) => `Gráfica de memoria de los últimos 5 minutos; ahora ${valor}`,
     graficaRed: (bajada: string, subida: string) =>
       `Gráfica de red de los últimos 5 minutos; bajada ${bajada}, subida ${subida}`,
+    insignias: { memoriaAlta: 'Memoria alta' },
+    discos: {
+      salud: 'Salud del disco',
+      titulo: 'Espacio en disco',
+      leyendo: 'Leyendo los discos…',
+      sistema: 'Sistema',
+      datos: 'Datos de WolfCore',
+      ambos: 'Sistema y datos de WolfCore',
+      libre: (unidad: string, libre: string, pct: number) => `${unidad} ${libre} libres (${pct} %)`,
+      poco: 'Poco espacio libre',
+      casiLleno: 'Casi sin espacio',
+      liberar: 'Liberar espacio',
+      versiones: 'Limpiar versiones sin uso',
+      temporales: 'Limpiar temporales y cachés de WolfCore',
+      ocupaMas: 'Ver qué ocupa más',
+    },
     alertas: {
+      externo: (servicio: string, programa: string) =>
+        `${servicio} ya está abierto fuera de WolfCore Dev (${programa}). Puede usarlo tal cual o cerrarlo para que lo gestione WolfCore Dev.`,
       titulo: 'Alertas',
       conflicto: (servicio: string, puerto: number, programa: string, pid: number) =>
         `El puerto ${puerto} de ${servicio} lo usa otro programa: ${programa} (PID ${pid}).`,
       ramAlta: (porcentaje: number) =>
         `La memoria del equipo está al ${porcentaje} %. Apague lo que no use para que todo responda mejor.`,
-      huerfano: (pid: number, puertos: number[]) =>
-        `Hay un php-cgi que no es de WolfCore Dev (PID ${pid}) escuchando en ${puertos.join(', ')}: quedó de una sesión anterior.`,
+      huerfanoSinOrigen: (pid: number, puertos: number[]) =>
+        `Hay un php-cgi (PID ${pid}) escuchando en ${puertos.join(', ')} que no es de esta sesión; no se pudo saber de qué programa es.`,
+      huerfanoAnterior: (nombre: string, pid: number, puertos: number[]) =>
+        `${nombre} (PID ${pid}) es de una sesión anterior de WolfCore Dev y sigue escuchando en ${puertos.join(', ')}.`,
+      huerfanoAdmin: (nombre: string, pid: number, puertos: number[]) =>
+        `Proceso de una sesión anterior de WolfCore Dev, abierto con permisos de administrador: ${nombre} (PID ${pid}) escucha en ${puertos.join(', ')}.`,
+      huerfanoOtraCuenta: (nombre: string, pid: number, puertos: number[]) =>
+        `Proceso de una sesión anterior de WolfCore Dev, abierto con otra cuenta de Windows: ${nombre} (PID ${pid}) escucha en ${puertos.join(', ')}.`,
+      huerfanoAjeno: (nombre: string, pid: number, puertos: number[]) =>
+        `${nombre} (PID ${pid}) es de otro programa y escucha en ${puertos.join(', ')}.`,
+      ocupado: (servicio: string, puerto: number) =>
+        `El puerto ${puerto} de ${servicio} está ocupado.`,
+      denegadoTitulo: 'Acceso denegado',
+      denegadoTexto: (nombre: string, pid: number) =>
+        `WolfCore Dev no puede finalizar ${nombre} (PID ${pid}) con sus permisos normales: se abrió con permisos de administrador o con otra cuenta de Windows.`,
+      denegadoAdmin:
+        'Es un servidor de WolfCore Dev, así que puede finalizarlo con permisos de administrador: Windows le pedirá confirmación y solo se cerrará ese proceso, tras comprobar de nuevo que es el mismo.',
+      denegadoAlternativas:
+        'También puede reiniciar el equipo, o abrir el Administrador de tareas como administrador, ir a Detalles y finalizar ese PID.',
+      finalizarAdmin: 'Finalizar con permisos de administrador',
+      finalizadoAdmin: (nombre: string) => `${nombre} finalizado con permisos de administrador`,
+      grupo: (n: number) => `Problemas detectados (${n})`,
+      verTodos: (n: number) => `Ver los ${n}`,
+      verMenos: 'Ver menos',
+      masAcciones: 'Más acciones',
       finalizar: 'Finalizar proceso',
       finalizarTitulo: '¿Finalizar este proceso?',
       finalizarTexto: (nombre: string, pid: number) =>
@@ -3327,6 +4806,7 @@ export const es = {
       puerto: 'Puerto',
       encendido: 'Encendido',
       acciones: 'Acciones',
+      resto: 'Resto de servicios',
       detener: 'Detener',
       registros: 'Ver registros',
       servicio: 'Servicio',
@@ -3343,7 +4823,7 @@ export const es = {
     sinFuentes:
       'Todavía no hay registros. Aparecen cuando un servicio, sitio o proceso escribe el primero.',
     buscar: 'Filtrar por texto',
-    niveles: { error: 'ERROR', warning: 'WARNING', info: 'INFO' } as Record<string, string>,
+    niveles: { error: 'Errores', warning: 'Avisos', info: 'Información' } as Record<string, string>,
     pausar: 'Pausar',
     reanudar: 'Reanudar',
     pausadoNuevas: (n: number) =>
@@ -3471,6 +4951,110 @@ export const es = {
     },
   },
   captura: {
+    copiarTexto: 'Copiar el texto de la captura (imagen a texto, en este equipo)',
+    textoCopiado: (n: number) => `Texto copiado (${n} caracteres)`,
+    textoSinMotor: 'La lectura de imágenes no está disponible.',
+    textoSinIdioma:
+      'Instale un idioma en Herramientas › Imagen a texto para poder leer el texto de la captura.',
+    textoVacio: 'No se encontró texto en la captura.',
+    errorTexto: 'No se pudo leer el texto de la captura.',
+    grabacion: {
+      errores: {
+        permiso:
+          'El sistema no dejó grabar. Conceda el permiso de grabación de pantalla (o de micrófono) y vuelva a intentarlo.',
+        sin_fuente: 'La pantalla o la ventana elegida ya no está. Actualice la lista y elija otra.',
+        codec: 'Este equipo no puede codificar vídeo WebM.',
+        escritura: 'No se pudo escribir la grabación en el disco. Revise el espacio libre.',
+        otro: 'La grabación se detuvo por un error. Lo grabado hasta ahí se conservó si fue posible.',
+      },
+      calidades: {
+        baja: 'Baja',
+        media: 'Media',
+        alta: 'Alta',
+      },
+      ayuda:
+        'Grabe la pantalla completa, una ventana o un área en un vídeo WebM o MP4. Todo ocurre en este equipo: nada se sube a ningún servicio. Nunca se graba sin que usted lo confirme.',
+      noDisponible: 'Este equipo no permite grabar la pantalla ahora mismo.',
+      queGrabar: 'Qué grabar',
+      pantalla: 'Pantalla completa',
+      ventana: 'Una ventana',
+      area: 'Un área',
+      actualizarLista: 'Actualizar la lista',
+      sinPantallas: 'No se encontró ninguna pantalla.',
+      sinVentanas: 'No hay ventanas abiertas que grabar.',
+      elegirArea: 'Elegir el área…',
+      otraArea: 'Elegir otra área…',
+      areaAyuda: 'Arrastre sobre la pantalla para marcar el rectángulo que se grabará.',
+      areaElegida: (ancho: number, alto: number) => `Área elegida: ${ancho}×${alto} px`,
+      opciones: 'Opciones',
+      audioSistema: 'Audio del sistema',
+      audioSoloWindows: 'El audio del sistema solo se puede grabar en Windows.',
+      microfono: 'Micrófono',
+      microfonoDispositivo: 'Dispositivo de micrófono',
+      microfonoPredeterminado: 'Predeterminado del sistema',
+      buscarMicrofonos: 'Buscar micrófonos',
+      microfonoAyuda:
+        'Buscar micrófonos usa el micrófono un instante para leer sus nombres; no se graba nada.',
+      fps: 'Cuadros por segundo',
+      calidad: 'Calidad',
+      cuentaAtras: 'Cuenta atrás de 3 segundos',
+      excluirWolf: 'Ocultar WolfCore de la grabación',
+      excluirAyuda:
+        'Las ventanas de WolfCore (y el indicador flotante) no saldrán en el vídeo. Usted las sigue viendo.',
+      atajoDetener: 'Atajo para detener',
+      pulseAtajo: 'Pulse las teclas…',
+      cambiar: 'Cambiar',
+      atajoAyuda: 'El atajo solo está registrado mientras se graba; al terminar se libera.',
+      topeDuracion: 'Duración máxima',
+      minutos: 'min',
+      topeTamano: 'Tamaño máximo',
+      privacidad:
+        'Se grabará todo lo que aparezca en la pantalla elegida, incluidas contraseñas, mensajes y notificaciones. Cierre lo que no quiera mostrar antes de empezar.',
+      iniciar: 'Iniciar grabación…',
+      formatoNota:
+        'Se guarda en WebM (VP9 o VP8 con audio Opus). Convertirlo a MP4 necesita ffmpeg, que todavía no está en el catálogo de WolfCore Dev; por eso no se convierte ni se descarga nada.',
+      alternativaTitulo: 'Alternativa: la grabadora de su sistema',
+      confirmarTitulo: '¿Empezar a grabar?',
+      confirmarTexto:
+        'Revise lo que se va a grabar. Solo empezará cuando usted pulse «Empezar a grabar».',
+      si: 'Sí',
+      no: 'No',
+      confirmarDetener: 'Cómo detener',
+      confirmarDetenerValor: (atajo: string) => `Botón Detener del indicador o ${atajo}`,
+      confirmarLimite: 'Se detiene sola al llegar a',
+      confirmarLimiteValor: (minutos: number, mb: number) => `${minutos} min o ${mb} MB`,
+      empezar: 'Empezar a grabar',
+      cancelar: 'Cancelar',
+      enCursoTitulo: 'Grabación en curso',
+      grabando: 'Grabando',
+      enPausa: 'En pausa',
+      guardando: 'Guardando…',
+      preparando: 'Preparando…',
+      pausar: 'Pausar',
+      reanudar: 'Reanudar',
+      detener: 'Detener',
+      cercaDuracion: 'Está por llegar al límite de duración: se detendrá sola.',
+      cercaTamano: 'Está por llegar al límite de tamaño: se detendrá sola.',
+      atajoEnCurso: (atajo: string) => `Atajo para detener: ${atajo}`,
+      atajoOcupado: 'Otro programa usa el atajo; use el botón Detener.',
+      terminadaTitulo: 'Grabación terminada',
+      recuperadaTitulo: 'Grabación recuperada de la sesión anterior',
+      guardadaEn: 'Guardada en',
+      sinGuardar: 'Todavía no está guardada: está en una carpeta temporal.',
+      verVista: 'Ver la vista previa',
+      guardar: 'Guardar como…',
+      descartar: 'Descartar',
+      nueva: 'Nueva grabación',
+    },
+    guiaArea: 'Arrastre para elegir el área que se grabará. Esc cancela.',
+    guiaTexto: 'Arrastre para elegir el área cuyo texto quiere leer. Esc cancela.',
+    errorArea: 'Esa área es demasiado pequeña. Elija otra.',
+    realce: {
+      titulo: 'Realce del texto',
+      ninguno: 'Sin realce',
+      contorno: 'Contorno',
+      sombra: 'Sombra',
+    },
     barra: 'Herramientas de dibujo',
     herramientas: {
       recuadro: 'Recuadro',
@@ -3509,6 +5093,11 @@ export const es = {
     errorVentana: 'No se pudo capturar esa ventana.',
     dimensiones: (ancho: number, alto: number) => `${ancho}×${alto} px`,
     panel: {
+      cuentaPantalla: (segundos: number): string =>
+        `Se capturará TODA la pantalla en ${segundos} s, con todo lo que se vea en ese momento (también otros programas).`,
+      pestanas: 'Captura o grabación',
+      pestanaCaptura: 'Captura',
+      pestanaGrabacion: 'Grabación',
       ayuda:
         'Todo ocurre en este equipo: la captura no se sube a ningún servicio y no se guarda en disco hasta que usted la guarda. Las ventanas de WolfCore Dev se ocultan un instante para no salir en la imagen.',
       region: 'Región',
@@ -3550,6 +5139,585 @@ export const es = {
   },
 
   herramientas: {
+    analizadorUrl: {
+      copiarConClave: 'Copiar (incluye la contraseña)',
+      copiarSinClave: 'Copiar sin contraseña',
+      avisoSinTls:
+        'Usa un esquema sin cifrado (http, ws o ftp): lo que viaje por la red puede leerse y modificarse.',
+      avisoCredenciales:
+        'La URL trae usuario o contraseña. No la comparta ni la deje en lugares visibles: quien la vea puede usarlas.',
+      avisoHomografo:
+        'El nombre mezcla alfabetos o usa letras que imitan a las latinas ({etiquetas}): podría ser un homógrafo que imita a otro sitio.',
+      avisoRastreo: 'Parece un enlace de rastreo: {claves}.',
+      avisoEsquema: 'No traía esquema: se asumió https://.',
+      quitarRastreo: 'Quitar rastreo',
+      resultado: 'URL resultante',
+      componente: 'Codificar o decodificar un componente',
+      componenteAyuda:
+        'Útil para un valor de parámetro o un segmento de la ruta (codificación porcentual: espacio = %20).',
+      codificar: 'Codificar',
+      decodificar: 'Decodificar',
+      decodificarMal: 'No es una secuencia % válida: no se puede decodificar.',
+      ayuda:
+        'Pegue una URL para verla por partes, editar sus parámetros y detectar rastreo o enlaces sospechosos. Todo se hace en este equipo: no se envía ninguna petición de red.',
+      entrada: 'URL a analizar',
+      limpiar: 'Limpiar',
+      invalida: 'Eso no parece una URL válida.',
+      larga: 'La URL es demasiado larga (máximo {maximo} caracteres).',
+      esquema: 'Esquema',
+      usuario: 'Usuario',
+      clave: 'Contraseña',
+      host: 'Servidor (host)',
+      hostUnicode: 'En Unicode',
+      puerto: 'Puerto',
+      puertoDefecto: '{puerto} (el del esquema)',
+      ninguno: '(ninguno)',
+      ruta: 'Ruta',
+      segmentos: 'Segmentos (decodificados)',
+      fragmento: 'Fragmento',
+      parametros: 'Parámetros de consulta',
+      colClave: 'Clave',
+      colValor: 'Valor',
+      anadir: 'Añadir parámetro',
+      quitar: 'Quitar el parámetro {clave}',
+    },
+    areaJuego: {
+      abrirArchivo: 'Abrir archivo…',
+      guardarArchivo: 'Guardar como…',
+      guardado: 'Guardado en {archivo}.',
+      salida: 'Salida estándar',
+      salidaError: 'Salida de error',
+      sinSalida: '(vacía)',
+      truncada: 'Se recortó a {tope}: hay más salida de la que se muestra.',
+      codigoSalida: 'Código de salida',
+      tiempo: 'Tiempo',
+      finPlazo: 'Se cortó al pasar el plazo de {segundos} s.',
+      finDetenido: 'Se detuvo antes de terminar.',
+      senal: 'Terminó por la señal {senal}.',
+      vacio: 'Escriba algo de código para ejecutar.',
+      editorAria: 'Código del fragmento',
+      ayuda:
+        'Escriba un fragmento, elija el lenguaje y pulse Ejecutar. Sirve para practicar y probar lo que sabe, sin crear un proyecto.',
+      aviso:
+        'El código se ejecuta en SU equipo, con sus permisos: puede leer, cambiar o borrar sus archivos y usar la red. No es un entorno aislado (no es un sandbox). Ejecute solo código que entienda.',
+      nota: 'Cada ejecución usa una carpeta temporal propia que se borra al terminar, un entorno mínimo (sin variables ni claves de WolfCore Dev) y corre un solo fragmento a la vez.',
+      lenguaje: 'Lenguaje',
+      version: 'Versión',
+      predeterminada: '{version} (predeterminada)',
+      sinRuntime: 'No hay ninguna versión de {lenguaje} instalada.',
+      irVersiones: 'Ir a Versiones',
+      ejecutar: 'Ejecutar',
+      ejecutando: 'Ejecutando…',
+      detener: 'Detener',
+      atajo: 'Ctrl+Intro para ejecutar',
+      plazo: 'Plazo (segundos)',
+      entrada: 'Entrada estándar (opcional)',
+      entradaAyuda: 'Texto que el programa recibe por la entrada estándar.',
+      ejemplo: 'Ejemplo',
+      ejemploHola: 'Hola mundo',
+      ejemploBucle: 'Bucle',
+      ejemploFuncion: 'Función',
+      modos: 'Modo del área de juego',
+      modoEditor: 'Editor',
+      modoRetos: 'Retos',
+      retos: {
+        titulo: 'Retos de aprendizaje',
+        intro:
+          'Preguntas cortas para practicar: elija la respuesta y lea la explicación. No se ejecuta nada ni se usa internet.',
+        lenguaje: 'Lenguaje',
+        nivel: 'Nivel',
+        niveles: {
+          todos: 'Todos',
+          facil: 'Fácil',
+          medio: 'Medio',
+          dificil: 'Difícil',
+        },
+        tipos: {
+          imprime: '¿Qué imprime?',
+          completa: 'Complete el hueco (___)',
+          error: '¿En qué línea está el error?',
+          orden: 'Elija la orden correcta',
+        },
+        puntos: 'Puntos',
+        racha: 'Racha',
+        aciertos: 'Aciertos',
+        record: 'Récord',
+        recordValor: (puntos: number, racha: number) => `${puntos} pts · racha ${racha}`,
+        progreso: (n: number, total: number) => `Reto ${n} de ${total}`,
+        tabla: (nombre: string) => `Tabla ${nombre}`,
+        debeImprimir: 'Debe imprimir:',
+        linea: (numero: string) => `Línea ${numero}`,
+        sinFilas: '(ninguna fila)',
+        correcto: (puntos: number) => `¡Correcto! +${puntos} puntos`,
+        incorrecto: (respuesta: string) => `No es esa. La respuesta correcta es: ${respuesta}`,
+        siguiente: 'Siguiente reto',
+        terminado: (n: number, total: number, puntos: number) =>
+          `Terminó esta tanda: ${n} de ${total} aciertos y ${puntos} puntos.`,
+        otraVez: 'Jugar otra vez',
+        nota: 'El récord se guarda solo en este equipo. Las explicaciones están en español y en inglés.',
+      },
+    },
+    vozATexto: {
+      ayuda:
+        'Transcriba un audio o su propia voz con whisper.cpp. Todo ocurre en este equipo: el audio y el texto no salen de aquí.',
+      avisoTiempo:
+        'Sin una tarjeta gráfica compatible, la transcripción usa el procesador y puede tardar varias veces la duración del audio, sobre todo con el modelo pequeño. El modelo mínimo es mucho más rápido, pero se equivoca más.',
+      fuente: 'Audio a transcribir',
+      zona: 'Suelte o elija un archivo de audio',
+      formatos:
+        'Formatos admitidos: {formatos}. M4A, AAC y vídeo habría que convertirlos antes: esta versión no incluye un conversor de audio.',
+      elegir: 'Elegir audio…',
+      cambiar: 'Cambiar…',
+      indicador: '● GRABANDO: el micrófono está encendido',
+      grabacionLista: 'Grabación lista ({t}). Pulse «Transcribir».',
+      sinMicrofono:
+        'No se pudo usar el micrófono. Compruebe que Windows permite el acceso en Configuración › Privacidad › Micrófono y que hay uno conectado.',
+      muyCorta: 'La grabación es demasiado corta: mantenga pulsado el botón mientras habla.',
+      modelo: 'Modelo',
+      idioma: 'Idioma del audio',
+      automatico: 'Detectar automáticamente',
+      sinMotor: 'Para transcribir, instale primero el programa y al menos un modelo.',
+      transcribir: 'Transcribir',
+      transcribiendo: 'Transcribiendo…',
+      resultado: 'Texto transcrito (puede corregirlo)',
+      vacio: 'No se detectó voz en el audio.',
+      info: 'Tardó {segundos} s',
+      detectado: 'Idioma detectado: {idioma}',
+      copiar: 'Copiar',
+      copiado: 'Texto copiado.',
+      guardarTxt: 'Guardar como .txt…',
+      guardarSrt: 'Guardar subtítulos .srt…',
+      guardado: 'Guardado en {ruta}.',
+      motorTitulo: 'Programa whisper.cpp',
+      motorBloqueado:
+        'Este programa no tiene una huella oficial que se pueda comprobar y por eso no se instala.',
+      modelosTitulo: 'Modelos: instale al menos uno',
+      modelosAyuda:
+        'El modelo mínimo es el más rápido y el que más se equivoca; el pequeño es más preciso, pero pesa más y tarda más. Cada modelo se descarga solo si usted lo pide.',
+      primeroPrograma: 'Instale primero el programa whisper.cpp para poder usar los modelos.',
+      descripciones: {
+        tiny: 'Mínimo: el más rápido, para notas cortas y equipos modestos.',
+        base: 'Base: equilibrio entre velocidad y precisión para el día a día.',
+        small: 'Pequeño: más preciso, para dictados largos y varios idiomas.',
+        'medium-q5_0': 'Mediano: muy preciso con menos memoria (comprimido).',
+        'large-v3-turbo-q5_0':
+          'Turbo comprimido: casi la precisión de un modelo grande; para equipos con 16 GB de RAM o más.',
+        'large-v3-turbo': 'Turbo completo: la máxima precisión; pesa mucho y pide más memoria.',
+      },
+      niveles: {
+        rapido: 'Rápido',
+        equilibrado: 'Equilibrado',
+        preciso: 'Preciso',
+        muyPreciso: 'Muy preciso',
+      },
+      recomendado: 'Recomendado para este equipo',
+      ram: 'RAM ≈ {ram}',
+      modelos: {
+        'medium-q5_0': 'Medium (q5_0)',
+        'large-v3-turbo-q5_0': 'Large-v3 Turbo (q5_0)',
+        'large-v3-turbo': 'Large-v3 Turbo',
+        tiny: 'Mínimo (tiny)',
+        base: 'Base',
+        small: 'Pequeño (small)',
+      },
+      empezarGrabar: 'Pulsar para grabar',
+      detenerGrabar: 'Detener',
+      tope: 'máximo {m} min; Esc también detiene',
+      privacidad:
+        'El micrófono solo se usa entre «Pulsar para grabar» y «Detener» (o la tecla Esc). La grabación queda en la memoria de la ventana: no se guarda ni sale del equipo.',
+    },
+    textoAVoz: {
+      ayuda:
+        'Convierta texto en voz con voces neuronales (Kokoro y Piper, que ejecuta sherpa-onnx). Todo ocurre en este equipo: el texto no sale de aquí.',
+      voz: 'Voz',
+      sinVoz: 'Instale una voz, más abajo, para empezar.',
+      texto: 'Texto',
+      placeholder: 'Escriba o pegue el texto que quiere escuchar…',
+      contador: '{n} de {max} caracteres',
+      velocidad: 'Velocidad: {v}×',
+      escuchar: 'Escuchar',
+      generando: 'Generando…',
+      detener: 'Detener',
+      guardarWav: 'Guardar como .wav…',
+      guardado: 'Guardado en {ruta}.',
+      duracion: 'Audio de {segundos} s',
+      noSuena: 'No se pudo reproducir el audio en esta ventana.',
+      motorTitulo: 'Programa de voz (sherpa-onnx)',
+      vocesTitulo: 'Voces: instale al menos una',
+      vocesAyuda:
+        'Kokoro suena más natural; las voces de Piper pesan menos. Cada voz se descarga solo si usted lo pide.',
+      calidad: 'Calidad {q}',
+      probar: 'Probar voz',
+      primeroPrograma:
+        'Instale primero el programa de voz (sherpa-onnx) para poder usar las voces.',
+      calidades: {
+        x_low: 'muy baja',
+        low: 'baja',
+        medium: 'media',
+        high: 'alta',
+      },
+    },
+    imagenATexto: {
+      capturar: 'Capturar un área de la pantalla',
+      capturaPermiso: 'Falta el permiso para capturar la pantalla.',
+      capturaOcupada: 'Ya hay una captura abierta.',
+      capturaNoDisponible: 'No se pudo abrir la captura de pantalla.',
+      modo: 'Qué hay en la imagen',
+      modos: {
+        texto: 'Texto',
+        codigo: 'Código o serial',
+        tabla: 'Tabla o columnas',
+        linea: 'Una línea',
+      },
+      modosAyuda: {
+        texto: 'Párrafos, documentos y capturas de pantalla.',
+        codigo:
+          'Claves de producto, números de serie y códigos: sin diccionario y solo con los caracteres permitidos.',
+        tabla: 'Conserva las columnas alineadas con espacios.',
+        linea: 'Una sola línea de texto, como un título o un campo.',
+      },
+      listaBlanca: 'Caracteres permitidos',
+      listaBlancaAyuda:
+        'Rangos como A-Z o 0-9 y caracteres sueltos; un guion al final es un guion.',
+      patron: 'Qué se espera',
+      patrones: {
+        alfanumerico: 'Letras y números',
+        digitos: 'Solo números',
+        letras: 'Solo letras',
+      },
+      corregir: 'Corregir confusiones típicas (0/O, 1/I/l, 5/S, 8/B)',
+      corregido: 'confusiones típicas corregidas',
+      preprocesar: 'Mejorar la imagen antes de leer',
+      preprocesarAyuda:
+        'Amplía el texto pequeño, endereza la imagen, quita el ruido y convierte el texto claro sobre fondo oscuro.',
+      verProcesada: 'Ver imagen procesada',
+      ocultarProcesada: 'Ocultar imagen procesada',
+      preparando: 'Preparando la imagen…',
+      procesado: {
+        escala: 'ampliada ×{n}',
+        sinEscala: 'tamaño original',
+        invertida: 'colores invertidos',
+        girada: 'enderezada {grados}°',
+        sinRuido: 'sin ruido',
+        noDisponible: 'Esta imagen no se puede mejorar (es demasiado grande): se leerá tal cual.',
+      },
+      codigos: 'Leer también códigos QR y de barras',
+      copiarAuto: 'Copiar el texto al portapapeles al terminar',
+      copiadoAuto: 'Texto leído y copiado al portapapeles.',
+      dudosas: 'Resaltar las palabras dudosas ({n})',
+      resaltar: 'Texto con las palabras dudosas resaltadas',
+      confianzaPalabra: 'Confianza: {confianza} %',
+      codigosTitulo: 'Códigos leídos',
+      enlacesTitulo: 'Enlaces y contactos encontrados',
+      tipos: {
+        url: 'Enlace',
+        correo: 'Correo',
+        telefono: 'Teléfono',
+      },
+      abrir: 'Abrir',
+      historial: 'Últimas lecturas',
+      historialAyuda:
+        'Solo en la memoria de esta sesión: no se guarda en disco y se borra al cerrar la app.',
+      borrarHistorial: 'Borrar historial',
+      restaurar: 'Ver y copiar',
+      atajo: 'Atajo global «capturar y leer»',
+      atajoAyuda:
+        'Con {atajo} elige un área de la pantalla desde cualquier programa y su texto se lee aquí. Solo se registra si lo activa.',
+      atajoOcupado: 'Otro programa ya usa {atajo}: no se activó.',
+      atajoActivado: 'Atajo activado.',
+      atajoDesactivado: 'Atajo desactivado.',
+      ayuda:
+        'Lea el texto de una imagen o de una captura con Tesseract. Todo ocurre en este equipo: la imagen no sale de aquí.',
+      zona: 'Suelte, elija o pegue una imagen (Ctrl+V)',
+      elegir: 'Elegir imagen…',
+      cambiar: 'Cambiar…',
+      pegar: 'Pegar del portapapeles',
+      sinImagenPortapapeles: 'No hay una imagen en el portapapeles.',
+      nombrePegada: 'Imagen pegada',
+      nombreCaptura: 'Captura de pantalla',
+      idiomas: 'Idiomas del texto (hasta tres)',
+      sinIdiomas: 'Instale al menos un idioma (en «Datos de idioma», arriba) para poder leer.',
+      leer: 'Leer texto',
+      leyendo: 'Leyendo…',
+      cancelar: 'Cancelar',
+      consejo:
+        'Se lee mejor el texto nítido, recto y con buen contraste; las fotos torcidas o borrosas fallan más.',
+      resultado: 'Texto leído (puede corregirlo)',
+      vacio: 'No se encontró texto en la imagen.',
+      info: 'Confianza media: {confianza} % · {segundos} s',
+      copiar: 'Copiar',
+      copiado: 'Texto copiado.',
+      guardar: 'Guardar como .txt…',
+      guardado: 'Guardado en {ruta}.',
+      datosTitulo: 'Datos de idioma (instale al menos uno)',
+      datosAyuda:
+        'Cada idioma es una descarga pequeña y opcional, comprobada con la huella que publica su fuente oficial. Nada se descarga si no lo pide.',
+    },
+    motoresLocales: {
+      instalar: 'Instalar',
+      quitar: 'Quitar',
+      instalado: 'Instalado',
+      instaladoVersion: 'Instalado (versión {version})',
+      bloqueado: 'Bloqueado: sin huella oficial',
+      preparando: 'Preparando…',
+      descargando: 'Descargando y verificando… {pct} %',
+      cancelar: 'Cancelar descarga',
+      confirmarTitulo: 'Descargar {nombre}',
+      confirmarTexto:
+        'Se descargarán {tam} desde la fuente oficial y se comprobarán con su huella antes de instalarlos. Es opcional: no se descarga nada más y nada de lo que haga después sale de su equipo.',
+      confirmarSi: 'Descargar',
+      quitarTitulo: 'Quitar {nombre}',
+      quitarTexto: 'Se borrará de este equipo. Podrá volver a instalarlo cuando quiera.',
+      quitarSi: 'Quitar',
+      listo: '{nombre} instalado.',
+      quitado: '{nombre} quitado.',
+    },
+    promptWsl: {
+      titulo: 'En WSL (Linux dentro de Windows)',
+      intro:
+        'Instale Oh My Zsh u Oh My Bash dentro de una distribución de WSL y elija su tema. Solo se escribe un bloque marcado en su .zshrc o .bashrc, con vista previa, copia con fecha y «Deshacer».',
+      sinWsl:
+        'WSL todavía no está listo en este equipo: prepárelo primero con la herramienta «WSL».',
+      sinDistros: 'WSL no tiene ninguna distribución instalada todavía.',
+      distro: 'Distribución',
+      programa: 'Programa',
+      usuario: 'Usuario de Linux',
+      porDefecto: 'predeterminada',
+      necesarios: 'Programas necesarios',
+      hay: 'Hay',
+      falta: 'Falta',
+      faltan: (l: string) =>
+        `Faltan en la distribución: ${l}. Instálelos en una terminal de WSL (piden su contraseña de Linux) y vuelva aquí:`,
+      instalado: (n: string) => `${n} está instalado para este usuario.`,
+      noInstalado: (n: string) => `${n} no está instalado para este usuario.`,
+      comandoOficial: 'Comando oficial que se ejecutará dentro de la distribución:',
+      aplicar: 'Aplicar en WSL',
+      confirmarTitulo: (n: string, d: string) => `Instalar ${n} en ${d}`,
+      confirmarTexto:
+        'Se ejecutará el instalador oficial de arriba dentro de la distribución, sin permisos de administrador. Descarga el programa desde GitHub y, si ya tiene un archivo de configuración del shell, el propio instalador guarda una copia antes de crear el nuevo. Puede tardar un par de minutos.',
+      confirmarSi: 'Sí, instalar',
+      instalando: 'Instalando… (puede tardar unos minutos)',
+      instaladoOk: 'Instalado. Ya puede elegir un tema.',
+      yaEstaba: 'Ya estaba instalado.',
+      temas: 'Tema',
+      sinTemas: 'Los temas aparecen cuando el programa está instalado.',
+      temaAyuda: 'Algunos temas (agnoster, por ejemplo) necesitan una Nerd Font en la terminal.',
+      elegirTema: 'Elija un tema',
+      temaEnUso: (n: string) => `Tema en uso: ${n}`,
+      quitar: 'Quitar el tema',
+      abrirTerminal: 'Abrir terminal nueva en esta distribución',
+      sinUsuarios: 'No se encontró ningún usuario en /home de esta distribución.',
+    },
+    fuenteTerm: {
+      titulo: 'Usar la fuente en sus terminales',
+      ayuda:
+        'Las terminales no cambian de fuente solas. Aquí se la pone a Windows Terminal y a VS Code cambiando una sola clave de su configuración; lo demás no se toca.',
+      fuente: 'Fuente a usar',
+      sinFuentes: 'Instale primero una Nerd Font en la lista de arriba.',
+      sinArchivo:
+        'No se encontró su configuración (el programa no está instalado o nunca se abrió).',
+      noEditable:
+        'Ese archivo no se puede editar con seguridad (¿una coma o una llave rota?). No se escribe nada: revíselo a mano.',
+      actual: (f: string) => `Fuente actual: ${f}`,
+      sinFuente: 'Sin fuente definida',
+      usar: (n: string) => `Usar en ${n}`,
+      propias: (n: number) => `Perfiles con su propia fuente: ${n}. Esos no tomarán el cambio.`,
+      yaUsa: 'Ya usa esta fuente.',
+      notaVsCode: 'En VS Code la fuente nueva va primero y las que tenía quedan de respaldo.',
+    },
+    temasOmp: {
+      titulo: 'Tema',
+      ayuda:
+        'Elija un tema oficial de Oh My Posh. La vista previa es aproximada: los iconos reales los dibuja su fuente Nerd Font.',
+      buscar: 'Buscar un tema',
+      porOmision: 'Tema por omisión',
+      enUso: (n: string) => `Tema en uso en este perfil: ${n}`,
+      elegido: (n: string) => `Tema elegido: ${n}`,
+      sinResultados: 'Ningún tema coincide.',
+      faltan:
+        'Los temas oficiales aún no se han descargado (unos 150 KB del mismo lanzamiento oficial, con su huella comprobada).',
+      descargar: 'Descargar los temas',
+      descargando: 'Descargando…',
+      alterados:
+        'Los temas descargados cambiaron desde que se bajaron, así que no se usan. Vuelva a descargarlos.',
+      descargados: 'Temas descargados.',
+      siguiente:
+        'Después de elegir un tema, pulse «Vista previa del perfil» para ver exactamente qué se escribirá.',
+      lista: 'Temas disponibles',
+      aproximada: 'Vista aproximada',
+      sinPrograma: 'Instale primero Oh My Posh para elegir un tema.',
+    },
+    archivoAjeno: {
+      vistaPrevia: 'Vista previa del cambio',
+      leyenda:
+        'Las líneas con − se quitan y las que llevan + se agregan; todo lo demás queda igual.',
+      sinCambios: 'Ya está así: no hay nada que cambiar.',
+      escribir: 'Escribir el cambio',
+      deshacer: 'Deshacer',
+      deshacerAviso: (c: string) =>
+        `Vuelve TODO el archivo a su última copia (${c}): lo que haya cambiado después también se revierte, como muestra la vista previa.`,
+      volverCopia: 'Volver a la copia',
+      hecho: 'Listo.',
+      hechoCopia: (c: string) => `Listo. Copia de seguridad: ${c}`,
+      hechoDeshacer: 'Listo: el archivo volvió a su última copia.',
+      nuevaTerminal:
+        'Abra una terminal nueva para ver el cambio: las que ya están abiertas no lo toman.',
+      abrirNueva: 'Abrir terminal nueva',
+      archivo: 'Archivo',
+      diffEtiqueta: 'Diferencias del archivo',
+    },
+    descomprimir: {
+      estados: {
+        enlace: 'no se crea (enlace)',
+        especial: 'no se crea (especial)',
+        cifrada: 'con contraseña',
+        metodo: 'método no admitido',
+        ruta: 'ruta peligrosa',
+        duplicada: 'nombre repetido',
+      },
+      bloqueos: {
+        ruta: 'El archivo trae rutas peligrosas (absolutas, con «..», de red, nombres reservados de Windows o flujos «:»). Está manipulado: no se extraerá nada.',
+        duplicada:
+          'Hay nombres repetidos (sin distinguir mayúsculas): sirve para pisar archivos al extraer. No se extraerá nada.',
+        cifrada: 'Trae archivos protegidos con contraseña, que esta herramienta no puede abrir.',
+        metodo: 'Usa un método de compresión que esta herramienta no admite.',
+        entradas: 'Tiene más entradas que el tope configurado (Avanzado).',
+        bytes: 'Descomprimido pesaría más que el tope configurado (Avanzado).',
+        proporcion:
+          'La proporción descomprimido/comprimido es sospechosa: parece una bomba de compresión.',
+      },
+      ayuda:
+        'Elija un archivo comprimido (ZIP, 7z, RAR, tar.gz, tar.bz2 o tar.xz) o suéltelo aquí. Antes de extraer se ve todo su contenido con tamaños. Nada se escribe fuera de la carpeta de destino y nada se pisa sin su confirmación.',
+      zona: 'Suelte aquí el archivo comprimido',
+      elegir: 'Elegir archivo…',
+      cambiar: 'Cambiar…',
+      destino: 'Destino',
+      destinoNueva: 'Carpeta nueva junto al archivo: {nombre}',
+      elegirCarpeta: 'Elegir otra carpeta…',
+      usarNueva: 'Usar carpeta nueva',
+      contenido: 'Contenido',
+      resumen: '{archivos} archivos y {carpetas} carpetas',
+      omitidos: 'Enlaces simbólicos o archivos especiales que no se crearán: {n}.',
+      colNombre: 'Nombre',
+      colTam: 'Tamaño',
+      mas: 'Y {n} más que no se muestran.',
+      pisaTitulo: 'Se sobrescribirían {n} archivos',
+      pisaTexto:
+        'Estos archivos ya existen en la carpeta de destino y el archivo comprimido trae otros con el mismo nombre.',
+      pisaConfirmar: 'Sí, sobrescribir esos {n} archivos',
+      avanzado: 'Avanzado: topes de seguridad',
+      limitesAyuda:
+        'Protegen de «bombas» de compresión: un archivo pequeño que ocupa gigas al abrirlo. Suba los valores solo si confía en el archivo.',
+      limiteMb: 'Tamaño total máximo (MB)',
+      limiteEntradas: 'Máximo de entradas',
+      limiteProporcion: 'Proporción máxima (descomprimido / comprimido)',
+      extraer: 'Extraer',
+      extrayendo: 'Extrayendo…',
+      cancelar: 'Cancelar',
+      progreso: '{hechos} de {total} archivos · {bytes}',
+      listo: 'Extraído en {ruta}: {archivos} archivos ({bytes}).',
+      cancelado: 'Cancelado. Lo ya extraído quedó en {ruta} ({archivos} archivos, {bytes}).',
+      formatos:
+        'Se abren ZIP, 7z, RAR, tar.gz (tgz), tar.bz2 y tar.xz. Los ZIP los lee la propia aplicación; los demás, el programa «tar» que trae Windows (en versiones antiguas de Windows 10 puede no leer 7z ni RAR: si es su caso, se le avisa).',
+      contrasena:
+        'Los archivos con contraseña no se pueden abrir aquí. Quite la contraseña con el programa que los creó.',
+    },
+    registroPasos: {
+      titulo: 'Qué se ejecutó',
+      ok: 'Bien',
+      fallo: 'Falló',
+      noEjecutado: 'No se ejecutó',
+      desconocido: 'Se desconoce',
+    },
+    promptTerminal: {
+      intro:
+        'Un «prompt» es la línea donde escribe sus comandos. Con Oh My Posh, Oh My Zsh u Oh My Bash se ve con colores, iconos y datos de Git. Elija su sistema y siga los pasos: los comandos son los oficiales y usted los pega en su terminal. En Windows también puede hacerlo desde WolfCore Dev, con vista previa y confirmación.',
+      sistema: 'Su sistema',
+      detectar: 'Detectar mi sistema',
+      detectarAyuda:
+        'Detecta el sistema operativo de este equipo, el que está usando ahora, y lo elige por usted.',
+      detectado: (n: string) => `Sistema detectado: ${n}`,
+      esteEquipo: 'Este equipo',
+      notaWsl:
+        'Si usa WSL, elija «Linux» y siga los pasos dentro de su distribución (por ejemplo, Ubuntu).',
+      shell: 'Su shell',
+      shellAyuda:
+        '¿No sabe cuál usa? Ejecute «echo $SHELL» en su terminal: la respuesta termina en zsh o en bash.',
+      hacerloAqui: 'Hacerlo desde WolfCore Dev',
+      hacerloMano: 'Paso a paso con comandos',
+      requisitosTitulo: '1. Compruebe lo necesario',
+      reqWin:
+        'Necesita winget, que viene con Windows 10 y 11 actualizados. Para comprobarlo, ejecute:',
+      reqMac:
+        'Necesita Zsh y Git. En macOS ya vienen incluidos (Git se instala con las herramientas de línea de comandos de Xcode). Compruébelo con:',
+      reqZshLinux:
+        'Necesita Zsh, Git, curl y unzip. Instálelos con la línea de su distribución (apt: Debian y Ubuntu; dnf: Fedora):',
+      reqBash:
+        'Necesita Bash 4 o superior, Git, curl y unzip. Compruebe la versión y, si falta algo, instálelo con la línea de su distribución (apt: Debian y Ubuntu; dnf: Fedora):',
+      instalarTitulo: '2. Instálelo',
+      instWin: 'Instale Oh My Posh con winget, el instalador oficial de Windows:',
+      instZsh:
+        'Ejecute el instalador oficial de Oh My Zsh. Descarga y ejecuta un script del proyecto y guarda una copia de su .zshrc actual. Si prefiere revisarlo antes, léalo en la página oficial.',
+      instBash:
+        'Ejecute el instalador oficial de Oh My Bash. Descarga y ejecuta un script del proyecto y guarda una copia de su .bashrc actual. Si prefiere revisarlo antes, léalo en la página oficial.',
+      fuenteTitulo: '3. Instale una fuente Nerd Font',
+      fuenteTexto:
+        'Los iconos del prompt necesitan una fuente Nerd Font, por ejemplo Meslo. Sin ella verá cuadros en lugar de iconos. Después de instalarla, elíjala en la configuración de su terminal.',
+      fuenteWin: 'En Windows, con Oh My Posh ya instalado (sin administrador):',
+      fuenteMac: 'En macOS, con Homebrew:',
+      fuenteLinux:
+        'En Linux, descargue Meslo del proyecto Nerd Fonts, instálela solo para su usuario y actualice la caché de fuentes:',
+      activarTitulo: '4. Actívelo y elija un tema',
+      actWin:
+        'Abra su perfil de PowerShell, añada esta línea al final, guarde y abra una terminal nueva:',
+      actZsh:
+        'Abra «~/.zshrc», cambie la línea ZSH_THEME por la del tema que prefiera (los temas están en la página oficial) y abra una terminal nueva:',
+      actBash:
+        'Abra «~/.bashrc», cambie la línea OSH_THEME por la del tema que prefiera (los temas están en la página oficial) y abra una terminal nueva:',
+      volverTitulo: '5. Cómo volver atrás',
+      volWin:
+        'Quite la línea de oh-my-posh de su perfil (o use «Quitar el bloque» en el panel de arriba) y, si quiere, desinstálelo:',
+      volZsh:
+        'Este comando quita Oh My Zsh y restaura su .zshrc anterior. Abra una terminal nueva después:',
+      volBash:
+        'Este comando quita Oh My Bash y restaura su .bashrc anterior. Abra una terminal nueva después:',
+      volShell: 'Si el instalador cambió su shell a Zsh y quiere volver a Bash:',
+      oficial: 'Páginas oficiales',
+      aviso:
+        'Los comandos de la guía se ejecutan en su terminal, no en WolfCore Dev: léalos antes de pegarlos, porque algunos descargan y ejecutan un script del proyecto oficial. Los botones de WolfCore Dev (solo en Windows) escriben siempre con vista previa y su confirmación.',
+      pasoFuente: '1. Fuente (Nerd Font)',
+      pasoTema: '2. Tema de Oh My Posh',
+      pasoApariencia: '3. Apariencia de Windows Terminal',
+    },
+    fuentesNerd: {
+      titulo: 'Elegir una Nerd Font',
+      ayuda:
+        'Se descarga del release oficial de Nerd Fonts, se verifica su huella SHA-256 y se instala solo para su usuario (sin administrador). Después, elíjala en la configuración de su terminal o de su editor.',
+      vistaPrevia: 'Vista previa',
+      sinVistaPrevia:
+        'La vista previa real aparece al instalarla; mientras tanto se muestra con la fuente monoespaciada del sistema.',
+      instalada: 'Instalada',
+      delSistema: 'Instalada en el sistema',
+      noInstalada: 'No instalada',
+      instalar: 'Instalar',
+      instalando: 'Descargando e instalando…',
+      quitar: 'Quitar',
+      quitarTitulo: (nombre: string) => `¿Quitar ${nombre}?`,
+      quitarTexto:
+        'Se quita solo la copia de su usuario (su valor del registro y su carpeta de fuentes). No se toca nada del sistema. Si una terminal la está usando, el cambio se verá al reiniciarla.',
+      instaladaOk: (nombre: string) =>
+        `${nombre} instalada. Elíjala en la configuración de su terminal.`,
+      quitadaOk: (nombre: string) => `${nombre} quitada.`,
+      soloUsuario: 'Las instaladas en el sistema no se pueden quitar desde aquí.',
+      buscar: 'Buscar una fuente…',
+      filtro: 'Qué fuentes mostrar',
+      todas: (n: number) => `Todas (${n})`,
+      soloInstaladas: 'Instaladas',
+      sinResultados: 'Ninguna fuente coincide con la búsqueda.',
+      peso: 'Cada fuente indica cuánto pesa su descarga.',
+      quitarVariantes:
+        'En esta fuente también se quitan sus variantes Mono y Propo instaladas para su usuario.',
+    },
     descripcion: 'Utilidades para el día a día. Funcionan sin conexión y sin servicios externos.',
     buscar: 'Buscar herramienta…',
     sinResultados: 'Ninguna herramienta coincide con la búsqueda.',
@@ -3559,7 +5727,332 @@ export const es = {
     copiado: 'Copiado al portapapeles',
     limpiar: 'Limpiar',
     pendienteApi: 'Pendiente: el núcleo todavía no expone esta información a la interfaz.',
+    chmod: {
+      permisos: 'Permisos',
+      propietario: 'Propietario',
+      grupo: 'Grupo',
+      otros: 'Otros',
+      leer: 'Leer (r)',
+      escribir: 'Escribir (w)',
+      ejecutar: 'Ejecutar (x)',
+      especiales: 'Bits especiales',
+      setuid: 'setuid: se ejecuta con los permisos del propietario',
+      setgid:
+        'setgid: se ejecuta con los permisos del grupo; en una carpeta, lo que se cree dentro hereda el grupo',
+      sticky: 'sticky: solo el dueño puede borrar dentro de la carpeta',
+      habituales: 'Valores habituales',
+      octal: 'Octal',
+      simbolico: 'Simbólico',
+      octalInvalido: 'Escriba 3 o 4 dígitos del 0 al 7 (por ejemplo 755).',
+      simbolicoInvalido: 'Escriba 9 caracteres como rwxr-xr-x.',
+      ejemplo: 'Ejemplo',
+      archivo: 'Nombre del archivo',
+      archivoPorDefecto: 'archivo',
+      nota: 'En Windows no aplica; sirve para servidores Linux y macOS.',
+      avisoOtros:
+        'Cualquier usuario del servidor podría modificarlo: evite dar escritura a «otros».',
+    },
+    wsl: {
+      comprobando: 'Comprobando…',
+      noSePudoComprobar: 'No se pudo comprobar',
+      rebHora: 'Hora prevista del reinicio:',
+      dlgComando: 'Comando que se ejecutará:',
+      comprobar: 'Comprobar de nuevo',
+      rebTitulo: 'Hace falta reiniciar',
+      rebTexto:
+        'Windows necesita reiniciar para terminar de activar WSL. Guarde su trabajo antes. WolfCore Dev no reinicia nada por su cuenta.',
+      rebMasTarde: 'Reiniciar más tarde',
+      rebAhora: 'Reiniciar ahora…',
+      rebRecordatorio: 'De acuerdo: reinicie cuando pueda. WSL no funcionará hasta entonces.',
+      rebDlgTitulo: 'Reiniciar el equipo',
+      rebDlgTexto:
+        'El equipo se reiniciará en 60 segundos y Windows cerrará las aplicaciones sin guardar los cambios. Guarde y cierre su trabajo ahora. Mientras tanto puede cancelarlo desde aquí.',
+      rebDlgBoton: 'Reiniciar en 60 segundos',
+      rebProgramado: 'Reinicio programado en 60 segundos.',
+      rebCancelar: 'Cancelar reinicio',
+      rebCancelado: 'Reinicio cancelado.',
+      listoTitulo: 'WSL listo',
+      listoTexto:
+        'WSL está instalado y funciona. Puede abrir una terminal dentro de una distribución.',
+      listoSinDistro:
+        'WSL funciona, pero no tiene ninguna distribución. Elija una en el paso 2 y pulse «Instalar WSL…».',
+      listoPrimera:
+        'Si acaba de instalar una distribución y no aparece en la lista, ábrala una vez desde el menú Inicio (por ejemplo «Ubuntu») para terminar su configuración con un usuario y una contraseña.',
+      paso2Intro:
+        'Elija qué instalar. Solo después de que usted lo confirme, WolfCore Dev ejecuta «wsl.exe --install» con permisos de administrador. También puede activar las características usted mismo desde Windows.',
+      queInstalar: 'Qué instalar',
+      soloMotor: 'Solo WSL, sin distribución (la elijo después)',
+      abrirCaracteristicas: 'Abrir Características de Windows',
+      caracteristicasAyuda:
+        'Allí puede marcar «Plataforma de máquina virtual» y «Subsistema de Windows para Linux»; después Windows pide reiniciar.',
+      instalar: 'Instalar WSL…',
+      dlgTitulo: 'Instalar WSL',
+      dlgInstalara: 'Se instalará:',
+      dlgEfecto:
+        'Se activarán las características de Windows que WSL necesita y se descargará lo elegido. Puede tardar varios minutos y necesita conexión a internet.',
+      dlgUac:
+        'Windows le pedirá permisos de administrador (UAC). Con ellos solo se ejecuta wsl.exe, de la carpeta System32 de Windows, con el argumento «--install».',
+      dlgReinicio:
+        'Es probable que haga falta reiniciar al terminar. WolfCore Dev nunca reinicia el equipo por su cuenta: usted decide cuándo.',
+      dlgEntiendo:
+        'Entiendo que se piden permisos de administrador y que puede hacer falta reiniciar',
+      dlgBoton: 'Instalar con permisos de administrador',
+      resInstalado: 'Instalación terminada. Si Windows lo necesita, reinicie para completar WSL.',
+      resCancelado: 'Se canceló el permiso de administrador: no se instaló nada.',
+      resTiempo:
+        'Se agotó el tiempo de espera. No se sabe hasta dónde llegó; pulse «Comprobar de nuevo».',
+      resFallo: 'La instalación no terminó bien. Revise el registro de abajo.',
+      etapaNoInstalado: 'WSL todavía no está instalado',
+      etapaVirtualizacionApagada: 'Falta activar la virtualización',
+      etapaReinicioPendiente: 'Falta reiniciar el equipo',
+      etapaSinDistribucion: 'WSL está instalado, pero sin ninguna distribución',
+      etapaListo: 'WSL listo',
+      paso1: '1. Comprobar requisitos',
+      paso2: '2. Instalar WSL',
+      paso3: '3. Reiniciar el equipo',
+      paso4: '4. Usar WSL',
+      reqArchivo: 'Programa wsl.exe',
+      reqMotor: 'Motor de WSL',
+      reqMaquinaVirtual: 'Plataforma de máquina virtual',
+      reqSubsistema: 'Subsistema de Windows para Linux',
+      reqVirtualizacion: 'Virtualización en el firmware (BIOS/UEFI)',
+      reqReinicio: 'Reinicio pendiente en Windows',
+      valEncontrado: 'Encontrado',
+      valNoEncontrado: 'No encontrado',
+      valResponde: 'Responde',
+      valNoResponde: 'No responde',
+      valActivada: 'Activada',
+      valDesactivada: 'Desactivada',
+      valSi: 'Sí',
+      valNo: 'No',
+      valDesconocido: 'Desconocido',
+      reqNota:
+        'Lo que aparece como «Desconocido» no se pudo leer sin permisos de administrador; no significa que haya un problema.',
+      virtApagada:
+        'La virtualización está desactivada en el firmware (BIOS/UEFI) y WSL no puede funcionar así. Eso no se cambia desde Windows: reinicie, entre en la configuración del firmware (suele ser con Supr, F2 o F10 al encender) y active «Intel Virtualization Technology» o «SVM Mode» (AMD).',
+      intro:
+        'WSL permite usar Linux dentro de Windows. Esta guía le acompaña paso a paso y no cambia nada en su equipo sin que usted lo confirme.',
+      noDisponible: 'WSL no está disponible en este equipo.',
+      sinDistribuciones: 'WSL no tiene ninguna distribución instalada.',
+      distribucion: 'Distribución',
+      estado: 'Estado',
+      version: 'Versión',
+      porDefecto: 'Predeterminada',
+      interna: 'Interna de Docker Desktop: no se abre',
+      abrirTerminal: 'Abrir terminal',
+      puertos:
+        'WSL publica por sí mismo los puertos de una distribución en 127.0.0.1; WolfCore Dev no abre ni reenvía puertos.',
+      abierta: 'Terminal abierta.',
+      windowsTitulo: 'Opciones de Windows',
+      windowsTexto:
+        'Siempre a mano, esté como esté WSL: abrir la ventana de Características de Windows o instalar WSL con PowerShell como administrador (Windows le pedirá el permiso; antes se confirma aquí).',
+      instalarPs: 'Instalar WSL con PowerShell (administrador)…',
+      comandoPs: 'Orden equivalente, para ejecutarla usted en PowerShell como administrador:',
+      caracteristicasNo:
+        'No se pudo abrir Características de Windows. Ábralas usted: pulse Inicio, escriba «características de Windows» y elija «Activar o desactivar las características de Windows».',
+    },
+    edicionWindows: {
+      puntoDlgTitulo: 'Crear un punto de restauración',
+      puntoDlgTexto:
+        'Windows pedirá permisos de administrador (UAC) para crear un punto de restauración con Checkpoint-Computer. No cambia nada más; si la Protección del sistema está desactivada, no se crea.',
+      puntoDlgBoton: 'Crear con permisos de administrador',
+      dlgTitulo: 'Pasar de Windows Home a Pro',
+      dlgPasos: 'Con un único permiso de administrador (UAC) se ejecutará, en este orden:',
+      dlgClave:
+        'La clave es la genérica pública de Microsoft para actualizar de edición; no es una licencia y no activa Windows.',
+      dlgReinicio:
+        'El cambio termina con un reinicio que hace el propio Windows (changepk.exe), no WolfCore Dev, y puede ocurrir en cuanto acabe. Guarde su trabajo ANTES de confirmar.',
+      dlgEntiendo: 'Entiendo que Windows quedará sin activar hasta comprar una licencia',
+      dlgBoton: 'Pasar a Pro con permisos de administrador',
+      resHecho:
+        'Se ejecutaron los pasos. Windows reiniciará el equipo o le pedirá reiniciar para terminar: guarde su trabajo.',
+      resCancelado: 'Se canceló el permiso de administrador: no se cambió nada.',
+      resTiempo:
+        'Se agotó el tiempo de espera. No se sabe hasta dónde llegó el cambio; compruebe la edición.',
+      resFallo: 'El cambio no terminó bien. Revise el registro de abajo.',
+      aviso:
+        'Esto cambia la edición a Pro con la clave genérica pública de Microsoft para actualizar de edición (no es una licencia). Windows quedará en Pro SIN ACTIVAR hasta que compre e introduzca una licencia original de Windows Pro.',
+      antesTitulo: 'Antes de empezar',
+      antesTexto:
+        'Guarde y cierre su trabajo: Windows se reinicia durante el cambio. Le recomendamos crear antes un punto de restauración.',
+      puntoBoton: 'Crear punto de restauración',
+      puntoAyuda:
+        'Pide permisos de administrador. Solo funciona si la Protección del sistema está activada en la unidad de Windows.',
+      puntoCreado: 'Punto de restauración creado.',
+      puntoApagada:
+        'No se pudo crear: la Protección del sistema parece estar desactivada. Puede activarla en «Protección del sistema», o continuar sin punto de restauración bajo su responsabilidad.',
+      puntoCancelado:
+        'Se canceló el permiso de administrador: no se creó el punto de restauración.',
+      puntoTiempo:
+        'Se agotó el tiempo de espera: no se sabe si se creó. Compruébelo en «Protección del sistema».',
+      puntoFallo: 'No se pudo crear el punto de restauración.',
+      cambiar: 'Pasar a Windows Pro…',
+      releer: 'Comprobar la edición de nuevo',
+      intro:
+        'Muestra la edición de Windows de este equipo y, si es Home, le guía para pasar a Pro. Leer la edición no pide permisos de administrador.',
+      edicion: 'Edición',
+      home: 'Windows Home',
+      pro: 'Pro o superior',
+      otra: 'Otra edición',
+      noLeida: 'No se pudo leer la edición de Windows.',
+      guiaHome:
+        'Este equipo tiene Windows Home. Puede pasar a Pro desde aquí, pero lea primero lo que significa.',
+      pasos:
+        'Cuando termine y el equipo reinicie, Windows quedará en Pro sin activar. Para activarlo, compre e introduzca una licencia original de Windows Pro en Configuración › Activación.',
+      abrir: 'Comprar o introducir una licencia (Activación)',
+      noAbrio: 'No se pudo abrir. Abra Configuración › Sistema › Activación.',
+      yaPro: 'Este equipo ya tiene una edición Pro o superior.',
+      sinClaves:
+        'WolfCore Dev no incluye activadores ni herramientas de terceros y nunca pide ni guarda claves de producto. Solo usa la clave genérica pública de Microsoft para cambiar de edición, que no es una licencia.',
+      version: 'Versión',
+      compilacion: (c: string) => `compilación ${c}`,
+      soloIdiomaTitulo: 'Windows Home Single Language: el cambio a Pro suele fallar',
+      soloIdiomaTexto:
+        'Esta edición (Home Single Language) viene de fábrica en muchos portátiles. Con la clave genérica de Windows Pro, Windows suele rechazar el cambio con un error, porque esa edición no admite la actualización por clave genérica. Opciones, sin que ninguna sea obligatoria:',
+      soloIdiomaOpciones: [
+        'Intentarlo igualmente: no daña nada si falla, y en algunas versiones funciona.',
+        'Comprar una licencia de Windows Pro e introducirla en Configuración › Activación: Windows hace la actualización con esa licencia.',
+        'Seguir con Home si no necesita funciones de Pro: WSL 2 y Docker Desktop funcionan en Home.',
+      ],
+      proteccionTitulo: 'Protección del sistema',
+      proteccionQue:
+        'La Protección del sistema es la función de Windows que guarda copias del estado del sistema (puntos de restauración). Si el cambio de edición sale mal, esa copia permite volver atrás.',
+      proteccionPorque:
+        'Es importante activarla antes de cambiar de edición: sin ella no se puede crear el punto de restauración y, si algo falla, no habrá copia a la que volver.',
+      proteccionEstado: 'Estado',
+      proteccionActiva: 'Activada',
+      proteccionApagada: 'Desactivada',
+      proteccionDesconocida: 'No se pudo comprobar',
+      proteccionReleer: 'Volver a comprobar',
+      proteccionDirectiva:
+        'Una directiva de este equipo (de su organización o del administrador) la tiene desactivada: no se puede activar desde la ventana de Windows.',
+      proteccionPasosTitulo: 'Cómo activarla',
+      proteccionPasos: [
+        'Pulse Win + R, escriba SystemPropertiesProtection y pulse Intro (o use el botón de abajo).',
+        'En «Configuración de protección» elija la unidad C: (Sistema).',
+        'Pulse «Configurar…».',
+        'Marque «Activar protección del sistema».',
+        'En «Uso máximo» deje entre un 5 % y un 10 % del disco.',
+        'Pulse «Aceptar» y cierre la ventana. Después pulse «Volver a comprobar».',
+      ],
+      proteccionAbrir: 'Abrir Protección del sistema',
+      proteccionNoAbrio:
+        'No se pudo abrir. Pulse Win + R, escriba SystemPropertiesProtection y pulse Intro.',
+      puntoTitulo: 'Punto de restauración',
+      puntoNecesitaProteccion:
+        'Active primero la Protección del sistema (arriba): con ella apagada no se puede crear el punto y no se pide ningún permiso.',
+      puntoReciente:
+        'Ya existe un punto reciente; Windows solo crea uno cada 24 h. Ese punto le sirve para volver atrás, puede continuar.',
+    },
+    ohMyPosh: {
+      politicaRebaja:
+        'Atención: su política actual es más estricta que la de fábrica (AllSigned o definida expresamente). Cambiarla a RemoteSigned REBAJA la seguridad de su usuario: ya no se exigirá firma a los scripts locales.',
+      politica: 'Política de ejecución de PowerShell',
+      politicaBloquea: (politica: string) =>
+        `PowerShell no deja ejecutar su perfil (política actual: ${politica}), así que Oh My Posh no aparece.`,
+      politicaDirectiva:
+        'Una directiva de su organización fija esta política: WolfCore Dev no puede cambiarla.',
+      politicaCorregir: 'Permitir mi perfil (RemoteSigned, solo mi usuario)',
+      politicaExplica:
+        'Se cambiará la política a RemoteSigned solo para su usuario (sin administrador): sus propios scripts, como el perfil, podrán ejecutarse y los scripts descargados de internet seguirán exigiendo firma. No se toca nada del equipo ni de otros usuarios.',
+      politicaSi: 'Sí, cambiarla para mi usuario',
+      politicaHecha:
+        'Listo: PowerShell ya puede ejecutar su perfil. Abra una terminal nueva para comprobarlo.',
+      politicaSigue:
+        'La política sigue bloqueando el perfil: puede que otra regla del equipo la fije. Pruebe en una terminal nueva.',
+      fuenteInstalar: 'Instalar fuente Meslo',
+      fuenteInstalando: 'Instalando fuente…',
+      fuenteInstalada:
+        'Fuente instalada. Elija «MesloLGM Nerd Font» en la configuración de su terminal y abra una terminal nueva.',
+      fuenteAviso:
+        'El botón descarga la fuente Meslo (Nerd Font) desde GitHub, del proyecto oficial Nerd Fonts, con el propio Oh My Posh, y la instala solo para su usuario, sin administrador. Necesita internet.',
+      fuenteSitio: 'Abrir nerdfonts.com',
+      abrirTerminal: 'Abrir terminal',
+      intro:
+        'Oh My Posh muestra un prompt con colores y datos de Git en PowerShell. WolfCore Dev lo descarga de su release oficial (con huella verificada) y solo escribe un bloque marcado en su perfil, con vista previa y copia.',
+      programa: 'Programa',
+      instalado: (version: string) => `Instalado (versión ${version})`,
+      noInstalado: 'Sin instalar',
+      alterado: 'El archivo cambió desde que se instaló: no se usará. Vuelva a instalarlo.',
+      instalar: 'Instalar Oh My Posh',
+      instalando: 'Instalando…',
+      perfil: 'Perfil de PowerShell',
+      perfilNoInstalado: 'no instalado',
+      vistaPrevia: 'Vista previa del perfil',
+      sinCambios: 'Sin cambios: el perfil ya está así.',
+      poner: 'Escribir en el perfil',
+      quitar: 'Quitar el bloque',
+      aplicado: 'Perfil actualizado. Abra una terminal nueva para verlo.',
+      copia: (ruta: string) => `Copia del perfil anterior: ${ruta}`,
+      fuente: 'Fuente Nerd Font',
+      fuenteDetectada: 'Hay una Nerd Font instalada en este equipo.',
+      fuenteNo:
+        'No se detectó ninguna Nerd Font: sin ella, los iconos de Oh My Posh salen como cuadros.',
+      fuenteGuia:
+        'Si prefiere hacerlo a mano, ejecute este comando en PowerShell (sin administrador) o descargue una fuente de nerdfonts.com. Después elíjala en la configuración de su terminal.',
+      nota: 'WolfCore Dev nunca ejecuta su perfil: solo escribe el bloque entre las marcas de WolfCore Dev y lo demás queda igual.',
+      hayBloque: 'Este perfil ya tiene el bloque de WolfCore Dev.',
+    },
     lista: {
+      terminalRemota: terminalRemotaEs.lista,
+      agenda: agendaEs.lista.agenda,
+      reloj: agendaEs.lista.reloj,
+      editorPdf: editoresEs.lista,
+      utilidadesTerminal: piezasTerminalEs.lista,
+      saludDiscos: {
+        nombre: 'Salud de discos',
+        descripcion: 'Estado de cada disco, sus eventos y cómo se decide el veredicto.',
+      },
+      analizadorUrl: {
+        nombre: 'Analizador de URL',
+        descripcion:
+          'Descomponga una URL, edite sus parámetros y detecte rastreo y enlaces sospechosos, sin salir de este equipo.',
+      },
+      areaJuego: {
+        nombre: 'Área de juego de código',
+        descripcion: p11eEs.juego.descripcion,
+      },
+      vozATexto: {
+        nombre: 'Voz a texto',
+        descripcion:
+          'Transcribir un audio o su voz con whisper.cpp, sin enviar nada fuera de este equipo.',
+      },
+      textoAVoz: {
+        nombre: 'Texto a voz',
+        descripcion:
+          'Escuchar un texto con voces neuronales naturales que funcionan en este equipo, con sherpa-onnx.',
+      },
+      imagenATexto: {
+        nombre: 'Imagen a texto (OCR)',
+        descripcion:
+          'Leer el texto de una imagen o captura con Tesseract, sin enviar nada fuera de este equipo.',
+      },
+      descomprimir: {
+        nombre: 'Descomprimir',
+        descripcion:
+          'Abrir un archivo comprimido (ZIP, 7z, RAR, tar.gz…), ver su contenido y extraerlo con protecciones contra archivos maliciosos.',
+      },
+      wsl: {
+        nombre: 'WSL',
+        descripcion: 'Distribuciones de Linux y una terminal dentro de ellas.',
+      },
+      windowsSandbox: {
+        nombre: 'Windows Sandbox',
+        descripcion: 'Probar algo en un Windows desechable que se borra al cerrarlo.',
+      },
+      edicionWindows: {
+        nombre: 'Home a Pro',
+        descripcion: 'Edición de Windows y guía oficial para pasar a Pro.',
+      },
+      ohMyPosh: {
+        nombre: 'Personalizar terminal',
+        descripcion:
+          'Fuente Nerd Font, tema de Oh My Posh y apariencia de Windows Terminal; guía para Linux y macOS.',
+      },
+      chmod: {
+        nombre: 'Permisos chmod',
+        descripcion: 'Casillas, octal y simbólico, para servidores Linux y macOS.',
+      },
       qr: { nombre: 'Generador de QR', descripcion: 'De un texto o del enlace de un túnel; PNG.' },
       json: { nombre: 'JSON', descripcion: 'Formatear, validar y minificar, con árbol.' },
       regex: {
@@ -3594,6 +6087,10 @@ export const es = {
         nombre: 'Información de archivo',
         descripcion: 'Tamaño, tipo y hashes de un archivo.',
       },
+      inspectorHttp: {
+        nombre: 'Inspector de webhooks',
+        descripcion: 'Recibir y examinar peticiones HTTP y webhooks en una dirección local.',
+      },
       clienteHttp: {
         nombre: 'Cliente HTTP',
         descripcion: 'Probar APIs: peticiones, entornos, colecciones e historial.',
@@ -3601,7 +6098,8 @@ export const es = {
       websocket: { nombre: 'Cliente WebSocket', descripcion: 'Conectar, enviar y ver mensajes.' },
       contrasenas: {
         nombre: 'Contraseñas',
-        descripcion: 'Medir una contraseña y revisar las cuentas débiles de sus bases.',
+        descripcion:
+          'Generar contraseñas seguras y medir la fortaleza de una contraseña, sin salir del equipo.',
       },
       qrWifi: {
         nombre: 'QR de Wi-Fi',
@@ -3609,7 +6107,8 @@ export const es = {
       },
       imagenes: {
         nombre: 'Imágenes',
-        descripcion: 'Convertir a ICO o PNG y comprimir JPEG o WebP.',
+        descripcion:
+          'Convertir entre formatos (PNG, JPEG, WebP, GIF, BMP, ICO…), comprimir, redimensionar, vectorizar a SVG y mejorar con IA.',
       },
       comprimir: {
         nombre: 'ZIP y PDF',
@@ -3621,7 +6120,8 @@ export const es = {
       },
       captura: {
         nombre: 'Captura de pantalla',
-        descripcion: 'Región, ventana o pantalla completa, con editor rápido.',
+        descripcion:
+          'Capture una región, una ventana o la pantalla, con editor rápido, o grábela en vídeo.',
       },
       guiaTuneles: {
         nombre: 'Guía de túneles',
@@ -3649,6 +6149,11 @@ export const es = {
         descripcion:
           'Publica una carpeta o un archivo con un enlace temporal en internet, de solo lectura.',
       },
+      miRed: {
+        nombre: 'Mi red',
+        descripcion:
+          'Carpetas que comparte este equipo, equipos de la red local y prueba de velocidad. Sin control remoto.',
+      },
       usoDisco: {
         nombre: 'Uso del disco',
         descripcion:
@@ -3659,9 +6164,14 @@ export const es = {
         descripcion:
           'Compara dos carpetas: solo en una, solo en la otra y distintos, con el diff de cada archivo.',
       },
-      grabarPantalla: {
-        nombre: 'Grabar pantalla',
-        descripcion: 'Abre la grabadora que ya trae su sistema.',
+      nit: {
+        nombre: 'Dígito de verificación del NIT',
+        descripcion: 'Calcular el DV de un NIT de Colombia (DIAN) y copiar el NIT completo.',
+      },
+      listaComas: {
+        nombre: 'Lista ↔ comas',
+        descripcion:
+          'Convertir una lista (una por línea, como una columna de Excel) en valores separados por comas para SQL, y al revés.',
       },
     },
     secciones: {
@@ -3672,6 +6182,11 @@ export const es = {
       sistema: 'Sistema',
     },
     tarjetas: {
+      clienteHttp: {
+        nombre: 'Cliente HTTP',
+        descripcion:
+          'Probar APIs y recibir webhooks: peticiones, colecciones, historial e inspector.',
+      },
       comparar: {
         nombre: 'Comparar',
         descripcion: 'Textos y carpetas: las diferencias lado a lado.',
@@ -3690,6 +6205,8 @@ export const es = {
       diffCarpetas: 'Carpetas',
       qr: 'QR',
       qrWifi: 'Wi-Fi',
+      clienteHttp: 'Cliente',
+      inspectorHttp: 'Inspector de webhooks',
       guiaHttp: 'HTTP',
       guiaTuneles: 'Túneles',
       guiaGit: 'Git',
@@ -3732,7 +6249,19 @@ export const es = {
       jsonInvalido: (linea: number, columna: number) =>
         `JSON no válido: revise la línea ${linea}, columna ${columna}.`,
       banderas: 'Banderas no válidas: use solo d, g, i, m, s, u, v o y, sin repetir.',
-      regex: (detalle: string) => `Expresión no válida (${detalle}).`,
+      regex: (detalle: string | null) =>
+        detalle ? `Expresión no válida: ${detalle}` : 'Expresión no válida.',
+      regexDetalle: {
+        corchete: 'falta cerrar un corchete «[».',
+        parentesis: 'falta cerrar un paréntesis «(».',
+        parentesisSobra: 'hay un paréntesis de cierre «)» sin su apertura.',
+        nadaQueRepetir: 'un cuantificador («*», «+», «?» o «{}») no tiene nada que repetir.',
+        barraAlFinal: 'el patrón no puede terminar en una barra invertida.',
+        rangoInvertido: 'un rango de una clase de caracteres está al revés (por ejemplo «z-a»).',
+        cuantificador: 'el cuantificador «{}» está incompleto o tiene los números al revés.',
+        grupo: 'el nombre o la forma de un grupo no es válido.',
+        escape: 'una secuencia de escape con barra invertida no es válida.',
+      },
       trabajador: 'No se pudo ejecutar la operación en segundo plano.',
       diffLento: 'Los textos son demasiado distintos para compararlos a tiempo.',
       base64: 'Base64 no válido.',
@@ -3755,7 +6284,6 @@ export const es = {
       descargar: 'Descargar PNG',
       vacio: 'Escriba algo para generar el código.',
       largo: 'El texto es demasiado largo para un QR.',
-      descargado: 'Descarga iniciada.',
     },
     json: {
       entrada: 'JSON',
@@ -3768,6 +6296,7 @@ export const es = {
       mas: (n: number) => `… ${n} más`,
     },
     regex: {
+      recortado: 'Solo se prueban los primeros 200 000 caracteres del texto.',
       patron: 'Patrón',
       banderas: 'Banderas',
       texto: 'Texto de prueba',
@@ -3795,12 +6324,14 @@ export const es = {
       ] as [string, string][],
     },
     diff: {
+      vacio: 'Escriba o cargue algún texto para comparar.',
       original: 'Original',
       modificado: 'Modificado',
       cargarArchivo: 'Cargar archivo',
       comparar: 'Comparar',
       resumen: (mas: number, menos: number) => `+${mas} · −${menos} líneas`,
       iguales: 'Los textos son iguales.',
+      soloFinal: 'Difieren solo en el salto de línea final.',
       archivoGrande: 'El archivo supera 5 MB; elija uno más pequeño.',
       textoGrande: 'Cada texto puede tener como máximo 5 MB.',
       truncado: (mostradas: number, total: number) =>
@@ -3817,8 +6348,13 @@ export const es = {
       enZona: 'En la zona elegida',
       desplazamiento: 'Desplazamiento',
       relativo: 'Relativo',
-      detectado: (unidad: 's' | 'ms'): string =>
-        unidad === 's' ? 'Leído en segundos' : 'Leído en milisegundos',
+      detectado: (unidad: 's' | 'ms' | 'us' | 'ns'): string =>
+        ({
+          s: 'Leído en segundos',
+          ms: 'Leído en milisegundos',
+          us: 'Leído en microsegundos',
+          ns: 'Leído en nanosegundos',
+        })[unidad],
       timestampInvalido: 'Escriba solo cifras (puede llevar signo).',
       fechaInvalida: 'Use el formato AAAA-MM-DD HH:mm[:ss] con una fecha real.',
       zonaInvalida: 'Zona horaria desconocida.',
@@ -3845,6 +6381,8 @@ export const es = {
       vacio: 'No hay puertos en uso o no se pudieron leer.',
     },
     bom: {
+      ocupado: 'El archivo es de solo lectura o está abierto en otro programa. No se modificó.',
+      explicacionResumen: 'Muestra qué archivos tienen BOM y guarda una copia antes de limpiar',
       explicacion:
         'Primero se muestra qué archivos tienen BOM; al limpiar se guarda una copia .bak-bom de cada uno. Se omiten node_modules, vendor, .git y binarios.',
       elegirArchivos: 'Elegir archivos',
@@ -3860,6 +6398,18 @@ export const es = {
       copia: 'Copia',
     },
     certificados: {
+      nombreInvalido: (nombre: string): string =>
+        `«${nombre}» no es un nombre ni una IP válidos: use letras sin tildes ni eñes, números y guiones (sin espacios ni signos).`,
+      comodinInvalido: (nombre: string): string =>
+        `«${nombre}» no es un comodín válido: use *. al principio y un dominio de dos partes o más (por ejemplo *.misitio.test).`,
+      ipInvalida: (nombre: string): string =>
+        `«${nombre}» no es una IP válida: cada número va de 0 a 255.`,
+      demasiadoLargo: (nombre: string): string =>
+        `«${nombre}» es demasiado largo: máximo 253 caracteres en total y 63 por cada parte entre puntos.`,
+      sinCa:
+        'Falta la autoridad de certificados (CA) de WolfCore Dev: instálela para poder emitir certificados.',
+      instalarCa: 'Instalar la CA',
+      explicacionResumen: 'Firma un certificado con la CA local de WolfCore Dev',
       explicacion:
         'Firma un certificado con la CA local de WolfCore Dev. El .crt se guarda donde elija y la clave (.key) junto a él; la clave nunca pasa por la interfaz.',
       dominios: 'Nombres o IP (separados por espacio, coma o línea)',
@@ -3900,6 +6450,8 @@ export const es = {
       numeros: '0-9',
       simbolos: 'Símbolos',
       jwt: 'Decodificar JWT',
+      jwtVence: (fecha: string) => 'Vence: ' + fecha,
+      jwtEmitido: (fecha: string) => 'Emitido: ' + fecha,
       jwtToken: 'Token',
       cabecera: 'Cabecera',
       carga: 'Carga',
@@ -3910,6 +6462,7 @@ export const es = {
       salida: 'Resultado',
     },
     markdown: {
+      copiarHtml: 'Copiar HTML',
       entrada: 'Markdown',
       vista: 'Vista previa',
       ejemplo:
@@ -3919,6 +6472,291 @@ export const es = {
       imagenOmitida: (alt: string) => `[imagen${alt ? `: ${alt}` : ''}]`,
     },
     entorno: {
+      editorPath: {
+        riesgoCarpeta:
+          'Esta carpeta la puede modificar un programa sin permisos de administrador; añadirla al PATH del sistema es arriesgado.',
+        abrirRespaldo: 'Abrir la copia como propuesta',
+        respaldoAjeno:
+          'Esa copia es de una sesión anterior: ábrala como propuesta y guárdela por el camino normal (vista previa, «Sí» y permiso de administrador).',
+        rutaRealDe: 'Ruta real: {ruta}',
+        deshacerVista: 'Esto es lo que quedará guardado si lo confirma:',
+        razones: {
+          vacia: 'vacía',
+          punto_y_coma: 'contiene «;»',
+          comillas: 'lleva comillas',
+          control: 'lleva caracteres de control',
+          caracteres: 'lleva caracteres no válidos (< > | ? *)',
+          porcentaje: 'un «%» sin pareja',
+          larga: 'es demasiado larga',
+        },
+        ayuda:
+          'Cada fila es una carpeta del PATH. «Valor» es lo guardado (con %VARIABLES%) y «Ruta real» es lo que resulta al expandirlo. Los cambios no se guardan hasta pulsar «Guardar».',
+        ambitoUsuario: 'De usuario',
+        ambitoSistema: 'Del sistema',
+        sistemaAviso:
+          'El PATH del sistema afecta a todos los usuarios de este equipo. Aquí solo se puede ver: para cambiarlo hace falta pulsar «Editar» y, al guardar, confirmar con «Sí» y aceptar el permiso de administrador de Windows.',
+        editarSistema: 'Editar',
+        colValor: 'Valor',
+        colReal: 'Ruta real',
+        colEstado: 'Estado',
+        noExiste: 'No existe',
+        repetida: 'Repetida',
+        sinVariable: 'Variable sin definir',
+        red: 'Ruta de red (no se comprueba)',
+        subir: 'Subir',
+        bajar: 'Bajar',
+        editar: 'Editar',
+        borrar: 'Quitar',
+        aceptar: 'Aceptar',
+        anadirCarpeta: 'Añadir carpeta…',
+        anadirEscrita: 'O escriba una ruta o %VARIABLE%\\carpeta',
+        anadir: 'Añadir',
+        quitarInexistentes: 'Quitar inexistentes ({n})',
+        quitarRepetidas: 'Quitar repetidas ({n})',
+        recargar: 'Recargar',
+        abrirVariables: 'Abrir Variables de entorno',
+        resultado: 'Resultado',
+        longitud: '{n} de {max} caracteres',
+        longitudAviso: 'Pasa de {n} caracteres: algunos programas antiguos lo recortan.',
+        excede: 'Pasa el máximo de {n} caracteres: no se puede guardar. Quite entradas.',
+        cambios: 'Cambios',
+        agregada: 'Agregada',
+        quitada: 'Quitada',
+        movida: 'Movida',
+        sinCambios: 'No hay cambios sin guardar.',
+        invalida: 'Entrada no válida: {razon}',
+        guardar: 'Guardar',
+        cancelar: 'Cancelar',
+        deshacer: 'Deshacer el último guardado',
+        respaldoFecha: 'Última copia de seguridad: {fecha}',
+        guardado: 'Guardado. Se hizo una copia de seguridad con fecha del valor anterior.',
+        terminales:
+          'Las terminales que ya están abiertas no ven el cambio: abra una terminal nueva.',
+        sistemaTitulo: '¿Cambiar el PATH del SISTEMA?',
+        sistemaTexto:
+          'Afecta a todos los usuarios de este equipo. Windows pedirá el permiso de administrador. Antes se guarda una copia con fecha del valor actual y podrá deshacerlo desde aquí.',
+        sistemaSi: 'Sí, cambiar el PATH del sistema',
+        deshacerTitulo: '¿Deshacer el último guardado?',
+        deshacerTexto:
+          'Se volverá al valor de la copia del {fecha}. El valor actual también queda respaldado, así que puede deshacerlo otra vez.',
+        deshacerSi: 'Sí, deshacer',
+        vacio: 'El PATH está vacío.',
+      },
+      discos: {
+        repuestoValor: '{n} % (alarma del fabricante: {u} %)',
+        ficha: {
+          estimadoWolf: 'Estimación de WolfCore',
+          estados: {
+            ok: 'Correcto',
+            atencion: 'Atención',
+            critico: 'Crítico',
+            sinDato: 'Sin dato',
+          },
+          recomendacion: {
+            excelente: 'No hace falta hacer nada. Mantenga su copia de seguridad habitual.',
+            buena:
+              'Siga haciendo copias de seguridad de lo importante y revise esta pantalla de vez en cuando.',
+            regular: 'Haga una copia de seguridad pronto y revise este disco con más frecuencia.',
+            mala: 'Haga una copia de seguridad ahora de todo lo importante y prepare su sustitución.',
+            noDisponible:
+              'Sin datos no se puede recomendar nada concreto; haga copias de seguridad como siempre.',
+          },
+          explicacion: {
+            excelente:
+              'El disco está en muy buen estado: Windows no ve problemas y no hay señales de desgaste.',
+            buena:
+              'El disco funciona bien. Hay algo de desgaste normal por el uso, pero nada preocupante.',
+            regular:
+              'El disco tiene avisos (desgaste, temperatura o errores). Aún funciona, pero conviene vigilarlo.',
+            mala: 'El disco muestra señales serias de fallo. Puede dejar de funcionar en cualquier momento.',
+            noDisponible:
+              'Windows no dio datos suficientes para valorar este disco. Puede probar la lectura con permisos de administrador.',
+          },
+          niveles: {
+            excelente: 'Excelente',
+            buena: 'Buena',
+            regular: 'Regular',
+            mala: 'Mala',
+            noDisponible: 'No disponible',
+          },
+          salud: 'Salud',
+          rendimiento: 'Rendimiento',
+          estimado: 'Estimado',
+          tiempoEncendido: 'Tiempo encendido (días)',
+          escrito: 'Datos escritos en total',
+          escritoMotivo:
+            'Windows no entrega este dato sin un programa de lectura S.M.A.R.T. completo. Esta herramienta no instala nada ni pide más permisos para obtenerlo.',
+          vidaRestante: 'Vida restante estimada (años)',
+          vidaAgotada: 'Agotada',
+          vidaSinBase: 'Todavía no se puede estimar: el desgaste medido es 0 % o faltan datos.',
+          vidaHdd: 'No aplica: un disco duro no informa de desgaste.',
+          vidaUsada: 'Vida útil gastada',
+          estimacion:
+            'La salud y el rendimiento son estimaciones orientativas calculadas con lo que Windows entrega (estado, temperatura, errores y desgaste). No son la cifra de ningún fabricante ni una prueba de velocidad.',
+          rendimientoSin: 'Sin temperatura ni errores leídos no hay base para estimarlo.',
+          atributos: 'Atributos que Windows entrega (tipo S.M.A.R.T.)',
+          colAtributo: 'Atributo',
+          colValor: 'Valor',
+          colEstado: 'Estado',
+        },
+        titulo: 'Salud de los discos',
+        intro:
+          'Estado de cada disco según Windows, sin instalar nada. Solo lectura: no se cambia nada en los discos.',
+        actualizar: 'Actualizar',
+        leerAdmin: 'Leer con permisos de administrador',
+        leerAdminAyuda:
+          'Windows pedirá su permiso (UAC) solo al pulsar este botón. Solo lee datos y nunca se hace por su cuenta.',
+        sinDiscos: 'Windows no informó de ningún disco físico.',
+        numeroDisco: 'Disco {n}',
+        unidades: 'Unidades: {u}',
+        sinUnidades: 'Sin letra de unidad',
+        formato: {
+          particion: 'Tabla de particiones',
+          sistemaArchivos: 'Sistema de archivos',
+          ayuda: {
+            gpt: 'GPT es el formato moderno: admite discos de más de 2 TB y muchas particiones, y es el que usan los equipos con arranque UEFI.',
+            mbr: 'MBR es el formato antiguo: solo aprovecha hasta 2 TB y 4 particiones principales; lo usan los equipos con arranque BIOS clásico.',
+            raw: 'RAW: el disco no está inicializado (aún no tiene tabla de particiones).',
+          },
+        },
+        datosWolf: 'Datos de WolfCore Dev',
+        proyectos: 'Proyectos',
+        tipoDesconocido: 'Tipo no indicado',
+        veredictos: {
+          bien: 'Bien',
+          atencion: 'Atención',
+          critico: 'Crítico',
+          no_disponible: 'No disponible',
+        },
+        motivos: {
+          repuesto_bajo:
+            'El repuesto disponible del NVMe bajó a {repuesto} % (el fabricante da la alarma en {umbralRepuesto} %).',
+          errores_medio: 'El disco NVMe registra {medio} errores de medio e integridad de datos.',
+          aviso_nvme:
+            'El disco NVMe activó su propio aviso crítico (repuesto bajo, temperatura, fiabilidad degradada o solo lectura).',
+          estado_warning: 'Windows informa el estado «Warning» (advertencia).',
+          estado_unhealthy: 'Windows informa el estado «Unhealthy» (con fallos).',
+          estado_operacional: 'El estado operativo indica un fallo ({estado}).',
+          errores_sin_corregir:
+            'Hay errores sin corregir (lectura: {lectura}, escritura: {escritura}).',
+          prediccion_fallo: 'El disco predice un fallo (SMART).',
+          desgaste: 'Desgaste del {desgaste} % (umbral: {umbral} %).',
+          temperatura: 'Temperatura de {temperatura} °C (límite: {limite} °C).',
+          errores_corregidos_suben:
+            'Los errores de lectura corregidos subieron respecto de la lectura anterior ({cantidad} en total).',
+        },
+        contadores: {
+          repuesto: 'Repuesto disponible (NVMe)',
+          usoVida: 'Vida útil usada (NVMe)',
+          erroresMedio: 'Errores de medio e integridad (NVMe)',
+          datosLeidos: 'Datos leídos en total (NVMe)',
+          apagados: 'Apagados inseguros (NVMe)',
+          temperatura: 'Temperatura',
+          desgaste: 'Desgaste',
+          lecturaCorregidos: 'Errores de lectura corregidos',
+          lecturaNoCorregidos: 'Errores de lectura sin corregir',
+          escrituraCorregidos: 'Errores de escritura corregidos',
+          escrituraNoCorregidos: 'Errores de escritura sin corregir',
+          horas: 'Horas encendido',
+          prediccion: 'Predicción de fallo',
+        },
+        noDisponible: 'No disponible',
+        noDisponibleMotivo: 'No disponible ({motivo})',
+        motivoSin: {
+          admin: 'requiere permisos de administrador',
+          bus: 'este tipo de conexión (USB o RAID) no expone contadores',
+          no_soportado: 'el disco o su controlador no los admite',
+          no_leidos: 'Windows no devolvió valores',
+        },
+        prediccionSin: {
+          sin_acceso: 'requiere permisos de administrador',
+          no_disponible: 'este equipo no la ofrece',
+        },
+        prediccionSinFallo: 'Sin fallo previsto',
+        prediccionFallo: 'Fallo previsto',
+        bienSoloEstado: 'Bien (solo el estado que informa Windows)',
+        noAplicaHdd: 'No aplica (HDD)',
+        ultimoDatoAdmin: 'Último dato con permisos de administrador: {fecha}',
+        ultimoDatoContadores: 'Último dato de los contadores: {fecha}',
+        horasValor: '{n} h',
+        criterios: {
+          titulo: '¿Cómo se decide el veredicto?',
+          critico:
+            'Crítico: Windows informa el estado Warning o Unhealthy o un fallo operativo, hay errores sin corregir o el disco predice un fallo.',
+          atencion:
+            'Atención: desgaste de {desgaste} % o más, temperatura por encima del máximo del fabricante (sin él, {ssd} °C o más en SSD y NVMe, {hdd} °C o más en HDD) o errores de lectura corregidos que suben respecto de la lectura anterior.',
+          bien: 'Bien: estado Healthy y nada de lo anterior.',
+          noDisponible: 'No disponible: Windows no dio datos suficientes de ese disco.',
+        },
+        sinAdmin: {
+          titulo: 'Faltan datos que solo ve un administrador',
+          texto:
+            'Windows entrega la temperatura, las horas de uso y los errores de lectura únicamente a un programa con permisos de administrador. Por eso «Rendimiento» y otros datos aparecen como «No disponible». No es un fallo del disco.',
+          conocido:
+            'Sin esos permisos sí se conoce: modelo, tipo, conexión, tamaño, particiones y estado de salud (arriba).',
+        },
+        leidoAdmin: 'Datos leídos con permisos de administrador.',
+        requiereAdminAviso:
+          'Algunos datos requieren permisos de administrador. Puede leerlos con el botón de arriba: Windows pedirá su permiso solo entonces.',
+        nota: 'Esta lectura orienta, no garantiza nada: una buena señal no evita un fallo. Mantenga respaldos de lo importante.',
+        privacidad: 'No se leen ni se muestran números de serie ni identificadores únicos.',
+      },
+      eventosDisco: {
+        titulo: 'Eventos del disco',
+        intro:
+          'Avisos del registro System de Windows sobre los discos en los últimos {dias} días. Solo lectura.',
+        actualizar: 'Actualizar eventos',
+        copiar: 'Copiar eventos',
+        copiado: 'Eventos copiados',
+        vacio: 'No hay eventos de disco en los últimos {dias} días.',
+        sinDisco: 'Disco no indicado',
+        disco: 'Disco {n}',
+        unidad: 'Unidad {u}',
+        gravedad: {
+          info: 'Informativo',
+          aviso: 'Aviso',
+          critico: 'Crítico',
+        },
+        explicaciones: {
+          disco_7: 'El disco tiene un bloque defectuoso.',
+          disco_11: 'El controlador detectó un error en el disco.',
+          disco_51: 'Hubo un error en el disco durante una operación de paginación.',
+          disco_52: 'El disco predice que va a fallar.',
+          disco_55: 'Se detectó corrupción en el sistema de archivos de una unidad.',
+          disco_129: 'Windows tuvo que reiniciar el controlador del disco porque no respondía.',
+          disco_98: 'Windows comprobó el volumen y está en buen estado.',
+          disco_140:
+            'El sistema no pudo guardar datos en el registro de transacciones del volumen; podría haber corrupción.',
+          disco_153: 'Una operación del disco falló y se reintentó.',
+          disco_157: 'El disco se desconectó de forma inesperada.',
+        },
+        tope: 'Se muestran como máximo {n} eventos.',
+        cabeceraCopia: 'Eventos del disco (últimos {dias} días)',
+      },
+      equipo: {
+        titulo: 'Mi equipo',
+        copiarResumen: 'Copiar resumen',
+        resumenCopiado: 'Resumen copiado',
+        privacidad: 'El resumen no incluye números de serie ni identificadores únicos.',
+        desconocido: 'desconocido',
+        sinGpu: 'No se detectó ninguna',
+        so: 'Sistema operativo',
+        cpu: 'Procesador',
+        ram: 'Memoria RAM',
+        gpu: 'Tarjeta gráfica',
+        placa: 'Placa base',
+        disco: 'Disco {u}',
+        compilacion: 'compilación {n}',
+        nucleosHilos: '{n} núcleos, {h} hilos',
+        ramDetalle: '{total} en total, {libre} libres',
+        vram: '{v} de VRAM',
+        discoDetalle: '{libre} libres de {total}',
+        ssd: 'SSD',
+        nvme: 'SSD NVMe',
+        hdd: 'HDD',
+        resumenTitulo: 'Resumen del equipo · WolfCore Dev {v}',
+        resumenTituloSinVersion: 'Resumen del equipo · WolfCore Dev',
+      },
       aplicacion: 'Versión de WolfCore Dev',
       navegador: 'Motor de la interfaz',
       plataforma: 'Plataforma',
@@ -3977,6 +6815,21 @@ export const es = {
         `en ${archivos} ${archivos === 1 ? 'archivo' : 'archivos'} (${examinados} revisados)`,
     },
     compartir: {
+      instaladores:
+        'Los programas e instaladores (.exe, .msi) también se comparten aunque pasen de 8 MB, si de verdad lo son por su contenido.',
+      navegadorBloquea:
+        'Chrome, Edge y SmartScreen pueden avisar o bloquear la descarga de programas (.exe, .msi) desde direcciones poco conocidas: es una protección del navegador de quien descarga, no un fallo. Quien descargue puede elegir «Conservar», o usted puede enviar el programa dentro de un .zip.',
+      clave: {
+        pedir: 'Pedir usuario y contraseña además del enlace',
+        usuario: 'Usuario',
+        clave: 'Contraseña',
+        generar: 'Generar otra',
+        copiar: 'Copiar contraseña',
+        ayuda:
+          'Quien abra el enlace verá un cuadro del navegador que pide estos datos. Viajan cifrados por el túnel (HTTPS) y WolfCore Dev nunca los escribe en el registro. Compártalos por otro medio, no junto al enlace.',
+      },
+      explicacionResumen:
+        'Publica una carpeta o archivo en internet, de solo lectura y con enlace temporal',
       explicacion:
         'Publica en internet, con un enlace temporal, una carpeta o un archivo de este equipo. Es de solo lectura: quien tenga el enlace puede ver y descargar, no subir ni cambiar nada. El enlace lleva un código secreto, vence a la hora que elija y se cierra al salir de WolfCore Dev. Nunca se comparten archivos .env, claves, la carpeta .git ni sitios con datos reales.',
       eleccion: 'Qué compartir',
@@ -3984,7 +6837,58 @@ export const es = {
       elegirArchivo: 'Elegir archivo…',
       elegido: 'Elegido',
       duracion: 'Dejar de compartir en',
-      duraciones: { m15: '15 minutos', h1: '1 hora', h4: '4 horas' },
+      duraciones: { m15: '15 minutos', h1: '1 hora', h4: '4 horas', h24: '24 horas', d7: '7 días' },
+      recibir: {
+        subcarpeta:
+          'Se guardará en una subcarpeta nueva y vacía («Recibidos» con la fecha y la hora) dentro de esta, nunca junto a lo que ya contiene.',
+        neutralizado: 'Renombrado a .txt',
+        neutralizadoAyuda:
+          'Windows lo abriría o lo interpretaría solo al mirar la carpeta (accesos directos, desktop.ini…): se le añadió .txt para que no haga nada.',
+        sinEspacio:
+          'Una subida se rechazó porque el disco no tiene espacio libre suficiente (se deja siempre 1 GB o el 5 % libre).',
+        avisoTunel:
+          'El túnel puede limitar el tamaño de cada envío: con Cloudflare rápido, los archivos de más de unos 100 MB pueden fallar aunque el tope sea mayor.',
+        resumen: 'Publica una carpeta o archivo con enlace temporal, o recibe archivos de otros',
+        explicacion:
+          'Con «Recibir archivos» el enlace abre en cambio una página de subida: quien lo tenga puede enviarle archivos a la carpeta que usted elija, hasta los topes que fije. Los nombres se sanean, nada se sobrescribe, cada archivo queda marcado como llegado de internet (Windows lo trata con la cautela de una descarga) y los tipos ejecutables se señalan. La recepción también vence y se cierra al salir de WolfCore Dev.',
+        duracion: 'Dejar de recibir en',
+        dejar: 'Dejar de recibir',
+        cierreAyuda:
+          'Se cierra sola al vencer o al llenarse el tope total. Si queda espacio pero el siguiente archivo no cabe, sigue abierta hasta que venza o usted la cierre.',
+        sinMarca: 'Sin marca de internet',
+        activar: 'Recibir archivos en vez de compartir',
+        aviso:
+          'Quien tenga el enlace podrá subir archivos a la carpeta que elija, hasta los topes que fije. Lo que llegue puede traer virus: no abra nada que no esperaba, y menos lo marcado como ejecutable.',
+        destino: 'Carpeta de destino',
+        elegirDestino: 'Elegir carpeta de destino…',
+        topeArchivo: 'Tope por archivo (MB)',
+        topeTotal: 'Tope total (MB)',
+        topesAyuda:
+          'Al llegar al tope total, o a la hora de vencimiento, la recepción se cierra sola. Los nombres se sanean y nada se sobrescribe: si ya existe, se añade (1), (2)…',
+        topeInvalido: 'El tope por archivo no puede ser mayor que el total.',
+        iniciar: 'Recibir…',
+        vacioTitulo: 'No está recibiendo archivos',
+        vacioTexto:
+          'Elija la carpeta donde se guardará lo que le envíen. Nada se abre hasta que lo confirme.',
+        confirmarTitulo: 'Recibir archivos desde internet',
+        confirmarPregunta: '¿Abrir una página de subida en internet?',
+        confirmarAviso: (dur: string, total: string) =>
+          `Durante ${dur} desde que el enlace esté listo, cualquiera que tenga el enlace podrá subir hasta ${total} a esta carpeta.`,
+        confirmarBoton: 'Abrir la página de subida',
+        activa: 'Recibiendo archivos',
+        contador: (archivos: number, recibido: string, total: string) =>
+          `Archivos: ${archivos} · ${recibido} de ${total}`,
+        porArchivo: (max: string) => `hasta ${max} por archivo`,
+        abrirCarpeta: 'Abrir carpeta',
+        recibidos: 'Archivos recibidos',
+        vacioRecibidos: 'Aún no ha llegado nada.',
+        ejecutable: 'Ejecutable',
+        ejecutableAyuda:
+          'Los marcados como ejecutables pueden ejecutar código al abrirlos: ábralos solo si los esperaba y confía en quien los envió.',
+        col: { hora: 'Hora', nombre: 'Nombre', tamano: 'Tamaño' },
+        finTope: 'Se llegó al tope: se cerraron la página de subida y el túnel.',
+        venceFecha: (cuando: string, restan: string) => `Vence el ${cuando} (${restan})`,
+      },
       tunel: 'Túnel',
       tuneles: {
         'cloudflare-rapido': 'Cloudflare (rápido, sin cuenta)',
@@ -3992,6 +6896,65 @@ export const es = {
       },
       ngrokSinToken: 'ngrok necesita su token: guárdelo en las opciones del túnel de un sitio.',
       compartir: 'Compartir…',
+      modo: {
+        enlace: 'Enlace (túnel)',
+        ftp: 'Red local por FTP',
+        activo: 'Activo',
+        irFtp: 'Compartir en la red local por FTP',
+      },
+      ftp: {
+        avisoTitulo: 'El FTP va sin cifrar',
+        aviso:
+          'El usuario, la contraseña y los archivos viajan en claro por la red: cualquiera en ella podría verlos. Úselo solo en redes de confianza (su casa u oficina). Para internet o redes públicas use el enlace con túnel.',
+        explicacion:
+          'Abre un servidor FTP solo mientras comparte, con un usuario y una contraseña nuevos para esta vez. Los equipos de su red local entran con un cliente FTP (FileZilla, WinSCP o el Explorador de archivos).',
+        soloLectura:
+          'Por omisión es de solo lectura: se puede ver y descargar, pero no cambiar ni borrar nada.',
+        permitirSubir: 'Permitir subir archivos',
+        permitirSubirAyuda:
+          'Lo que suban va a una subcarpeta nueva «Recibidos …» dentro de la carpeta compartida: con nombres seguros, sin pisar nada, marcado como llegado de otro equipo y con estos topes. Nada se borra ni se renombra.',
+        subirSoloCarpeta: 'Para permitir subir, comparta una carpeta.',
+        iniciar: 'Compartir por FTP…',
+        abriendo: 'Abriendo el FTP…',
+        activa: 'Compartido en la red local por FTP',
+        direccion: 'Dirección',
+        copiarDireccion: 'Copiar la dirección FTP',
+        usuario: 'Usuario',
+        clave: 'Contraseña',
+        mostrarClave: 'Mostrar',
+        ocultarClave: 'Ocultar',
+        qr: 'Código QR de la dirección FTP',
+        qrAviso: 'Solo lleva la dirección: la contraseña se escribe al conectarse.',
+        ayudaCliente:
+          'En el otro equipo, abra la dirección en el Explorador de archivos o en un cliente FTP (modo pasivo) y escriba el usuario y la contraseña. Si Windows pregunta por el cortafuegos, permita solo las redes privadas.',
+        subidaEn: (carpeta: string) => `Se puede subir a la carpeta «${carpeta}».`,
+        confirmarTitulo: '¿Compartir en la red local por FTP?',
+        confirmarPregunta: 'Los equipos de su red local podrán ver y descargar esto:',
+        confirmarAviso: (duracion: string) =>
+          `Quien tenga el usuario y la contraseña podrá entrar durante ${duracion}. El FTP va sin cifrar: úselo solo en una red de confianza. Puede dejar de compartir antes.`,
+        confirmarAvisoSubir: (duracion: string, total: string) =>
+          `Quien tenga el usuario y la contraseña podrá entrar durante ${duracion} y subir hasta ${total}. El FTP va sin cifrar: úselo solo en una red de confianza. Puede dejar de compartir antes.`,
+        confirmarBoton: 'Compartir por FTP',
+        fin: {
+          vencio: 'El FTP se cerró: venció el tiempo.',
+          tope: 'El FTP se cerró: se llegó al tope de lo que se podía recibir.',
+        },
+        finRed:
+          'El FTP se cerró: el equipo cambió de red (otra IP local) y la dirección ya no era válida. Vuelva a compartir para obtener la nueva.',
+        entradaBloqueada: 'Dirección bloqueada 15 min por demasiados intentos',
+        intrusoPasv: 'Otro equipo intentó usar el canal de datos (cortado)',
+        posibleIncompleto:
+          'Por FTP no se conoce el tamaño total: si el otro equipo se cortó a mitad, el archivo puede estar incompleto. Compare el tamaño con el del original.',
+        registroAyuda:
+          'Entradas, descargas y subidas de los equipos de su red (nunca la contraseña).',
+        registroVacio: 'Nadie se conectó todavía.',
+        entrada: 'Entrada',
+        entradaFallida: 'Entrada rechazada',
+        vacio: {
+          titulo: 'Nada compartido por FTP',
+          texto: 'Elija una carpeta o un archivo para compartirlo con los equipos de su red local.',
+        },
+      },
       sinFtp: 'El FTP no se comparte por túnel: va sin cifrar y el túnel solo deja pasar HTTP.',
       vacio: {
         titulo: 'No hay nada compartido',
@@ -4032,7 +6995,197 @@ export const es = {
         sinPermiso: '(sin el código correcto)',
       },
     },
+    miRed: {
+      conexion: {
+        titulo: 'Su conexión',
+        ayuda: 'Cómo sale este equipo a la red. Se lee de este equipo sin enviar nada a la red.',
+        leyendo: 'Leyendo la conexión…',
+        sinConexion: 'Sin conexión: ningún adaptador tiene salida a la red.',
+        tipos: { wifi: 'Wi-Fi', ethernet: 'Ethernet', vpn: 'VPN o túnel', otro: 'Otra conexión' },
+        enUso: 'En uso',
+        copiarIp: 'Copiar IP',
+        velocidad: 'Velocidad de enlace',
+        redWifi: 'Red Wi-Fi',
+        red: 'Red',
+        mascara: 'Máscara',
+        ipv6Local: 'IPv6 de vínculo local',
+        puerta: 'Puerta de enlace',
+        dns: 'Servidores DNS',
+        asignacion: 'Asignación',
+        dhcp: 'Automática (DHCP)',
+        fija: 'Fija (manual)',
+        vence: (fecha: string) => `concesión hasta el ${fecha}`,
+        perfil: 'Perfil de red',
+        masDetalles: 'Más detalles',
+        adaptador: 'Adaptador',
+        mac: 'Dirección MAC',
+        servidorDhcp: 'Servidor DHCP',
+        obtenida: 'Concesión obtenida',
+        otras: (cantidad: number) => `Otras conexiones activas (${cantidad})`,
+        sinSalida: 'Sin salida a la red por este adaptador',
+        ipPublica: 'IP pública',
+        verIpPublica: 'Ver IP pública',
+        ayudaIpPublica:
+          'Al pulsar, se consulta un servicio externo (api.ipify.org) para saber con qué IP se le ve en internet. No se guarda.',
+      },
+      explicacionResumen: 'Vea su red sin controlar ningún equipo: solo lee y consulta',
+      explicacion:
+        'Vea su red sin controlar ningún equipo: las carpetas que este equipo comparte, los equipos de la red local y una prueba de velocidad. Solo lee y consulta: no hay control remoto, escritorio remoto ni ejecución en otros equipos.',
+      carpetas: {
+        titulo: 'Carpetas compartidas de este equipo',
+        ayuda:
+          'Lo que otros equipos de la red pueden abrir de este equipo. Las administrativas de Windows (C$, ADMIN$, IPC$) se ocultan y no se pueden quitar desde aquí.',
+        mostrarAdministrativas: 'Mostrar las administrativas',
+        administrativa: 'Administrativa',
+        col: {
+          nombre: 'Nombre',
+          ruta: 'Carpeta',
+          descripcion: 'Descripción',
+          usuarios: 'Conexiones',
+          acciones: 'Acciones',
+        },
+        dejar: 'Dejar de compartir',
+        vacioTitulo: 'No comparte ninguna carpeta',
+        vacioTexto: 'Ninguna carpeta de este equipo está compartida en la red.',
+        confirmar: {
+          titulo: 'Dejar de compartir una carpeta',
+          pregunta: (nombre: string) => `¿Dejar de compartir «${nombre}»?`,
+          efecto:
+            'Los demás equipos dejarán de ver esta carpeta. Sus archivos no se borran ni se mueven.',
+          uac: 'Requiere permisos de administrador: Windows mostrará un aviso de control de cuentas (UAC) que usted debe aceptar. Si lo cancela o no lo responde a tiempo, no se cambia nada.',
+          entiendo:
+            'Entiendo que se pedirán permisos de administrador y que la carpeta dejará de estar compartida.',
+          boton: 'Continuar',
+        },
+        resultado: {
+          quitada: (nombre: string) => `«${nombre}» ya no está compartida.`,
+          cancelado: 'Se canceló el aviso de Windows: no se cambió nada.',
+          tiempo: 'Se acabó el tiempo para aceptar el aviso de Windows: no se cambió nada.',
+        },
+      },
+      equipos: {
+        copiarIp: 'Copiar IP',
+        origen: {
+          dns: 'Nombre por DNS inverso',
+          netbios: 'Nombre por NetBIOS',
+          mdns: 'Nombre por mDNS',
+          este_equipo: 'Nombre de este equipo',
+        },
+        estado: {
+          enLinea: 'En línea',
+          soloArp: 'Visto en la tabla ARP',
+          esteEquipo: 'Este equipo',
+          puerta: 'Puerta de enlace',
+          ayudaSoloArp:
+            'Este equipo habló con él hace poco, pero no respondió al ping: puede estar apagado o no contestar.',
+        },
+        titulo: 'Equipos de la red local',
+        ayuda:
+          'La lectura usa la tabla ARP de este equipo (los equipos con los que ya se comunicó): es inmediata y no envía nada a la red.',
+        leer: 'Leer la red',
+        redActiva: 'Red activa',
+        perfil: {
+          privado: 'red privada',
+          publico: 'red pública',
+          dominio: 'red de dominio',
+          desconocido: 'perfil desconocido',
+        },
+        publica:
+          'En redes públicas no se exploran otros equipos. Para cambiar la red a Privada en Windows: Configuración › Red e Internet › Propiedades › Perfil de red.',
+        tunel: 'La red activa es una VPN o un túnel, así que no se exploran otros equipos.',
+        ipEsteEquipo: 'IP de este equipo',
+        perfilDesconocido:
+          'No se pudo comprobar si la red es privada o pública, así que no se exploran otros equipos.',
+        sinRed: 'No hay una red privada activa que explorar.',
+        escanear: 'Buscar equipos',
+        progreso: (hechos: number, total: number) => `Revisadas ${hechos} de ${total} direcciones…`,
+        escaneoListo: (cantidad: number, red: string) =>
+          `Búsqueda terminada en ${red}: ${cantidad} equipos en la lista.`,
+        escaneoCancelado: (hechos: number, total: number) =>
+          `Búsqueda cancelada tras revisar ${hechos} de ${total} direcciones.`,
+        vacioTitulo: 'No hay equipos que mostrar',
+        vacioTexto:
+          'Pulse «Leer la red» para ver los equipos que este equipo ya conoce, sin enviar nada a la red. Si ya la leyó, pruebe «Buscar equipos».',
+        col: {
+          estado: 'Estado',
+          ip: 'Dirección IP',
+          nombre: 'Nombre',
+          mac: 'MAC',
+          fabricante: 'Fabricante',
+        },
+        ping: 'Hacer ping',
+        verCarpetas: 'Ver carpetas',
+        confirmar: {
+          nombres:
+            'Para averiguar los nombres se hace una consulta de nombre (DNS, NetBIOS y mDNS) solo a los equipos encontrados. Va de 16 en 16 y como máximo 40 direcciones por segundo.',
+          titulo: 'Buscar equipos en su red',
+          texto: (red: string, cantidad: number) =>
+            `Se enviará un ping a cada una de las ${cantidad} direcciones de ${red}, una tras otra y con límite de velocidad, para encontrar equipos.`,
+          adaptador: (nombre: string) => `Adaptador de red: ${nombre}.`,
+          limites:
+            'Solo se explora su red privada activa (como mucho 254 direcciones). No se prueban puertos ni se entra en ningún equipo. Puede cancelar en cualquier momento.',
+          boton: 'Buscar equipos',
+        },
+      },
+      ping: {
+        resultado: (recibidos: number, enviados: number, media: number) =>
+          `${recibidos} de ${enviados} respuestas · media ${media} ms`,
+        sinRespuesta: (enviados: number) => `0 de ${enviados} · sin respuesta`,
+      },
+      recursos: {
+        titulo: (ip: string) => `Carpetas compartidas de ${ip}`,
+        vacio: 'Este equipo no comparte carpetas visibles.',
+        ayuda:
+          'Se abren en el Explorador de archivos. Si el equipo pide usuario y contraseña, los pide Windows, no esta aplicación.',
+        abrir: 'Abrir',
+        fallo: {
+          denegado: 'El equipo no deja ver sus carpetas sin credenciales.',
+          inaccesible: 'No se pudo conectar con el equipo.',
+          error: 'No se pudieron consultar las carpetas de ese equipo.',
+        },
+      },
+      velocidad: {
+        titulo: 'Prueba de velocidad',
+        ayuda: (mb: number) =>
+          `Mide la latencia, la bajada y la subida de su conexión a internet. Usa unos ${mb} MB de datos.`,
+        nota: 'Esta prueba mide la velocidad real de su conexión en este momento, contra Cloudflare. Puede ser menor que la que contrató con su proveedor (50, 100 o 200 Mb): influyen el Wi-Fi, la hora del día y otros dispositivos conectados. Para comparar, conecte el equipo por cable.',
+        medir: 'Medir velocidad',
+        fases: {
+          latencia: 'Midiendo la latencia…',
+          bajada: 'Midiendo la bajada…',
+          subida: 'Midiendo la subida…',
+        },
+        latencia: 'Latencia',
+        bajada: 'Bajada',
+        subida: 'Subida',
+        cancelada: 'Medición cancelada: se muestra lo medido hasta ese momento.',
+        incompleta: 'Una de las mediciones llegó a su plazo: ese valor es aproximado.',
+        confirmar: {
+          titulo: 'Medir la velocidad',
+          texto: (bajada: number, subida: number, total: number) =>
+            `Se descargarán unos ${bajada} MB y se subirán unos ${subida} MB a Cloudflare (speed.cloudflare.com): unos ${total} MB de datos en total. Si su conexión tiene límite de datos, tenga en cuenta este consumo.`,
+          privacidad:
+            'No se envía ningún dato suyo: lo que se sube son ceros. Puede cancelar en cualquier momento.',
+          boton: 'Medir',
+        },
+      },
+    },
     usoDisco: {
+      mapa: {
+        ayuda:
+          'Cada bloque es una carpeta o un archivo y su superficie es proporcional a lo que ocupa. Pulse una carpeta para entrar en ella y use «Subir un nivel» o la ruta de arriba para volver. Los colores indican el tipo de archivo.',
+        subir: 'Subir un nivel',
+        entrar: 'Entrar en esta carpeta',
+        camino: 'Dónde está',
+        sinBloques:
+          'Aquí no hay nada que dibujar: la carpeta está vacía o todo lo que contiene pesa muy poco.',
+        tipos: 'Colores por tipo de archivo',
+        seleccion: (nombre: string, tamano: string, delActual: string, deTotal: string) =>
+          `${nombre}: ${tamano} (${delActual} de la carpeta actual, ${deTotal} del total)`,
+        bloque: (nombre: string, tamano: string, porcentaje: string) =>
+          `${nombre}, ${tamano}, ${porcentaje}`,
+      },
+      explicacionResumen: 'Qué ocupa espacio: solo lee nombres y tamaños, no cambia nada',
       explicacion:
         'Muestra qué ocupa espacio en una unidad o en una carpeta. Solo lee nombres y tamaños (nunca el contenido), no sigue enlaces ni uniones y trabaja en un proceso aparte. No borra, mueve ni cambia nada.',
       unidades: 'Unidades',
@@ -4050,10 +7203,12 @@ export const es = {
         `${total} en ${archivos} archivos y ${carpetas} carpetas`,
       duracion: (segundos: string) => `Tardó ${segundos} s.`,
       vistas: {
+        mapa: 'Mapa',
         arbol: 'Árbol',
         carpetas: 'Carpetas',
         archivos: 'Archivos',
         extensiones: 'Extensiones',
+        barras: 'Barras',
       },
       arbolAyuda:
         'Ordenado por tamaño. Solo se ven las carpetas y los archivos que pesan al menos el 0,5 % del total; el resto se resume en «Otros».',
@@ -4062,6 +7217,8 @@ export const es = {
       archivosAyuda: 'Los 50 archivos más grandes.',
       extensionesAyuda: 'Las 20 extensiones que más ocupan; el resto va a «Otras extensiones».',
       col: {
+        tipo: 'Tipo',
+        uso: 'Uso del espacio',
         nombre: 'Nombre',
         tamano: 'Tamaño',
         porcentaje: 'Del total',
@@ -4106,8 +7263,14 @@ export const es = {
         titulo: 'Nada que contar',
         texto: 'Esa carpeta no tiene archivos que se puedan leer.',
       },
+      barras: {
+        ayuda:
+          'Cada fila es una carpeta o un archivo de la carpeta que se ve, de mayor a menor, con su porcentaje y su tamaño. Pulse una carpeta (las que llevan ›) para entrar en ella y use «Subir un nivel» o la ruta de arriba para volver. La dona solo resume el reparto.',
+        resto: (n: string, total: string) => `Y ${n} elementos más pequeños (${total} en total)`,
+      },
     },
     diffCarpetas: {
+      explicacionResumen: 'Compara dos carpetas sin cambiar nada en ellas',
       explicacion:
         'Compara dos carpetas sin cambiar nada en ellas: lo que solo está en una, lo que solo está en la otra y lo que es distinto. No sigue enlaces y trabaja en un proceso aparte.',
       carpetaA: 'Carpeta A',
@@ -4164,6 +7327,24 @@ export const es = {
       detalleAria: 'Diferencias del archivo',
     },
     infoArchivo: {
+      tipos: {
+        excel: 'Hoja de cálculo',
+        word: 'Documento de texto',
+        powerpoint: 'Presentación',
+        pdf: 'Documento PDF',
+        imagen: 'Imagen',
+        audio: 'Audio',
+        video: 'Vídeo',
+        comprimido: 'Archivo comprimido',
+        codigo: 'Código',
+        texto: 'Texto',
+        ejecutable: 'Programa o script',
+        basedatos: 'Base de datos',
+        carpeta: 'Carpeta',
+        otro: 'Archivo',
+      },
+      cambiar: 'Cambiar de archivo',
+      sueltaOtro: 'O suelte aquí otro archivo o carpeta.',
       elegir: 'Elegir archivo',
       ayuda: 'Se lee en el equipo para calcular los hashes (máximo 200 MB).',
       nombre: 'Nombre',
@@ -4173,8 +7354,36 @@ export const es = {
       sinTipo: 'Desconocido',
       grande: 'El archivo supera 200 MB: se muestran los datos sin hashes.',
       calculando: 'Calculando hashes…',
+      zona: 'Suelte aquí un archivo o una carpeta para ver su información. Solo se lee: no se modifica nada.',
+      soltarEnVentana: 'Suelte para ver su información',
+      ruta: 'Ruta',
+      mime: 'Tipo MIME',
+      creado: 'Creado',
+      accedido: 'Último acceso',
+      atributos: 'Atributos',
+      soloLectura: 'Solo lectura',
+      oculto: 'Oculto',
+      ninguno: 'Ninguno',
+      dimensiones: 'Dimensiones',
+      sensible: 'Archivo sensible: se muestran sus datos, nunca su contenido.',
+      esArchivo: 'Archivo',
+      esCarpeta: 'Carpeta',
+      tamanoTotal: 'Tamaño total',
+      archivos: 'Archivos',
+      carpetas: 'Subcarpetas',
+      analizando: 'Analizando la carpeta…',
+      cancelar: 'Cancelar',
+      cancelado: 'Análisis cancelado.',
+      abrirDisco: 'Abrir en Uso del disco',
+      incompleto:
+        'Algunos elementos no se contaron: enlaces, accesos denegados o carpetas demasiado grandes.',
+      raizUnidadTitulo: '¿Analizar la unidad completa?',
+      raizUnidadTexto:
+        'Va a analizar {ruta}, una unidad entera. Puede tardar mucho y recorre todo su contenido. ¿Continuar?',
+      raizUnidadAnalizar: 'Analizar',
     },
     clienteHttp: {
+      mas: 'Más',
       pestanas: {
         etiqueta: 'Secciones del cliente HTTP',
         peticion: 'Petición',
@@ -4385,17 +7594,116 @@ export const es = {
       vacio: 'Complete los datos para ver el código.',
       alt: 'Código QR para conectarse a la red Wi-Fi',
       descargar: 'Descargar PNG',
-      descargado: 'QR guardado',
       largo: 'Los datos son demasiado largos para un QR.',
     },
     imagenes: {
+      accionRedimensionar: 'Redimensionar',
+      accionVectorizar: 'Vectorizar a SVG',
+      accionMejorar: 'Mejorar con IA',
+      redimModo: 'Cómo cambiar el tamaño',
+      porPixeles: 'Por píxeles',
+      porPorcentaje: 'Por porcentaje',
+      porDpi: 'Por DPI',
+      anchoPx: 'Ancho (px)',
+      altoPx: 'Alto (px)',
+      mantener: 'Mantener la proporción',
+      porcentajeEtiqueta: 'Porcentaje',
+      dpiOrigen: 'DPI de origen',
+      dpiDestino: 'DPI de destino',
+      sufijoEtiqueta: 'Sufijo de la copia',
+      copiaAviso: (s: string) =>
+        `Se guarda una copia junto al original con el sufijo «${s}». El original nunca se modifica ni se sobrescribe; si el nombre ya existe, se añade (1).`,
+      tamanoResultado: (a: number, b: number) => `Resultado: ${a}×${b} px`,
+      redimensionar: 'Redimensionar',
+      redimensionando: 'Redimensionando…',
+      elegirLote: 'Elegir varias imágenes…',
+      loteElegidas: (n: number) => (n === 1 ? '1 imagen elegida' : `${n} imágenes elegidas`),
+      loteProgreso: (h: number, total: number) => `Imagen ${h} de ${total}`,
+      loteResumen: (ok: number, mal: number) => {
+        const c = ok === 1 ? 'Listo: 1 copia creada' : `Listo: ${ok} copias creadas`;
+        return mal === 0 ? `${c}.` : `${c} y ${mal} con error.`;
+      },
+      detener: 'Detener',
+      copiaCreada: (archivo: string) => `Copia creada: ${archivo}`,
+      midiendo: 'Midiendo la velocidad de este equipo…',
+      tiempoEstimado: (d: string) => `Tiempo estimado: ${d}`,
+      colores: 'Colores',
+      detalle: 'Detalle',
+      detalleBajo: 'Bajo',
+      detalleMedio: 'Medio',
+      detalleAlto: 'Alto',
+      vectorizar: 'Vectorizar',
+      vectorizando: 'Trazando…',
+      vectorAviso:
+        'La imagen se reduce a 1200 px de lado antes de trazar. Funciona bien con logotipos, dibujos y capturas de pocos colores; una fotografía sale poco fiel y el archivo puede pesar mucho.',
+      trazados: (n: number) => `${n} trazados`,
+      guardarSvg: 'Guardar SVG',
+      errorVectorizar: 'No se pudo vectorizar esta imagen (puede tener demasiado detalle).',
+      sufijoVectorizada: '-vector',
+      mejoraFactor: 'Factor',
+      mejoraTipo: 'Tipo de imagen',
+      tipoFoto: 'Foto',
+      tipoDibujo: 'Dibujo',
+      mejoraConIa: (gpu: string) =>
+        `Se usará la IA en su tarjeta gráfica (${gpu}). Nada sale de este equipo.`,
+      avisoNoInstalada:
+        'El programa de mejora con IA no está instalado. Mientras tanto se usa el método clásico (Lanczos): agranda la imagen, pero NO es IA y no inventa detalle nuevo.',
+      avisoSinGpu:
+        'No se encontró una tarjeta gráfica compatible con Vulkan. Se usa el método clásico (Lanczos): agranda la imagen, pero NO es IA y no inventa detalle nuevo.',
+      avisoAlterada:
+        'El programa de mejora cambió después de instalarse y no se usa. Se usa el método clásico (Lanczos): agranda la imagen, pero NO es IA.',
+      mejoraDescarga:
+        'Descarga opcional del programa oficial (release de GitHub del proyecto), verificada con su huella SHA-256. Pesa pocos MB y sus imágenes no salen del equipo.',
+      instalarMejora: 'Instalar el programa de mejora',
+      instalandoMejora: 'Instalando…',
+      mejoraHonesta:
+        'La IA añade detalle plausible; no recupera lo que la imagen no tenía. En texto pequeño o rostros puede inventar rasgos: revise el resultado.',
+      mejorar: 'Mejorar',
+      mejorando: 'Mejorando…',
+      cancelarMejora: 'Cancelar',
+      mejoraCancelada: 'Mejora cancelada.',
+      resultadoIa: (s: number) => `Mejorada con IA en ${s} s.`,
+      resultadoClasico: 'Ampliada con el método clásico (Lanczos). No es IA.',
+      sufijoMejorada: '-mejorada',
       elegir: 'Elegir imagen',
       ayuda:
         'Se procesa en este equipo (hasta 30 MB y 12000 px por lado). El original no se modifica: el resultado es un archivo nuevo.',
       original: 'Original',
       accion: 'Qué hacer',
       aIco: 'Convertir a ICO',
-      aPng: 'Convertir a PNG',
+      convertir: {
+        accion: 'Convertir formato',
+        ayuda:
+          'Cambie el formato de una o varias imágenes (PNG, JPEG, GIF, WebP, BMP, AVIF, ICO o SVG). Se crea una copia con la nueva extensión; el original no se toca y nada sale de este equipo.',
+        formato: 'Formato de salida',
+        sinPerdida: 'Sin pérdida (más grande, idéntica al original)',
+        bmp32: 'BMP de 32 bits (conserva la transparencia)',
+        fondo: 'Fondo para lo transparente',
+        ladoSvg: 'Tamaño del SVG al rasterizarlo (lado mayor, px)',
+        destino: 'Guardar',
+        junto: 'Junto al original',
+        otraCarpeta: 'En otra carpeta…',
+        nombre: (nombre: string) => `Nombre de la copia: ${nombre} (si ya existe, se añade «(1)»).`,
+        boton: 'Convertir',
+        convirtiendo: 'Convirtiendo…',
+        archivo: 'Archivo creado',
+        notas: 'Notas',
+        avisos: {
+          vectorial: 'El SVG se convierte en una imagen de píxeles del tamaño elegido.',
+          animacion: 'De un GIF animado solo se convierte el primer fotograma.',
+          transparencia:
+            'Este formato no tiene transparencia: lo transparente se rellena con el color de fondo.',
+          calidad: 'Compresión con pérdida: a menor calidad, archivo más pequeño y menos detalle.',
+          paleta: 'GIF admite 256 colores como mucho y una transparencia de todo o nada.',
+        },
+        avisosCortos: {
+          vectorial: 'rasterizado',
+          animacion: 'solo el primer fotograma',
+          transparencia: 'transparencia sobre el fondo',
+          calidad: 'con pérdida',
+          paleta: '256 colores',
+        },
+      },
       comprimir: 'Comprimir',
       tamanos: 'Tamaños del ICO',
       formato: 'Formato',
@@ -4409,7 +7717,6 @@ export const es = {
       sinMejora: 'El resultado no pesa menos que el original: pruebe con otra calidad o formato.',
       errorAbrir: 'No se pudo abrir la imagen en este equipo.',
       errorProcesar: 'No se pudo procesar la imagen.',
-      sufijoConvertida: '-convertida',
       sufijoComprimida: '-comprimida',
       nombreCaptura: 'captura-de-pantalla',
       dimensiones: (ancho: number, alto: number) => `${ancho}×${alto} px`,
@@ -4453,6 +7760,52 @@ export const es = {
       guardado: (archivo: string) => `Guardado en ${archivo}`,
     },
     conversor: {
+      motorAyudaResumen: 'Qué convierte WolfCore Dev solo y qué suma LibreOffice',
+      necesitaMotor: 'Necesita LibreOffice',
+      aproximada: 'El diseño puede cambiar',
+      variasPaginas: 'Un PDF de varias páginas se guarda como un .zip con una imagen por página.',
+      avisoMotor:
+        'Esta conversión necesita LibreOffice. Descárguelo más abajo (motor opcional) o elija otra conversión.',
+      cancelar: 'Cancelar conversión',
+      pdfTitulo: 'Operaciones de PDF',
+      pdfAyuda:
+        'Todo se hace en este equipo y siempre se crea un archivo nuevo: los originales no se tocan.',
+      unir: 'Unir PDF',
+      unirAyuda: 'Junta varios PDF en uno, en el orden de la lista.',
+      dividir: 'Dividir PDF',
+      dividirAyuda: 'Separa un PDF por páginas o rangos; si salen varias partes, van en un .zip.',
+      comprimir: 'Comprimir PDF',
+      comprimirAyuda: 'Lo vuelve a guardar más liviano; si no pesa menos, no crea nada.',
+      rotar: 'Girar PDF',
+      rotarAyuda: 'Gira todas las páginas o solo las que indique.',
+      agregarPdf: 'Agregar PDF',
+      subir: 'Subir',
+      bajar: 'Bajar',
+      paginas: 'Páginas (opcional)',
+      paginasAyuda:
+        'Por ejemplo 1-3, 5. Vacío: todas las páginas (en Dividir, una parte por página).',
+      grados: 'Giro',
+      unirBoton: 'Unir y guardar…',
+      dividirBoton: 'Dividir y guardar…',
+      rotarBoton: 'Girar y guardar…',
+      motorTitulo: 'Motor LibreOffice (opcional)',
+      motorSistema: 'Usando el LibreOffice instalado en este equipo.',
+      motorPropio: (v: string) => `Usando el LibreOffice que descargó WolfCore Dev (${v}).`,
+      motorNinguno:
+        'No hay un motor de LibreOffice: solo están las conversiones que WolfCore Dev hace por sí solo.',
+      motorAyuda:
+        'Sin el motor, WolfCore Dev convierte por sí solo: Word a HTML, Markdown y texto; Excel y CSV entre sí; Markdown y HTML a PDF; PDF a texto, JPG y PNG; e imágenes entre sí. Con LibreOffice se suman Word a PDF y ODT, Excel a PDF, ODS y HTML, PowerPoint a PDF, ODS a Excel, PDF y CSV, y PDF a Word (el diseño puede cambiar).',
+      motorOficial:
+        'Se descarga el MSI oficial de The Document Foundation, se verifica su huella SHA-256 y se extrae sin instalarlo (sin administrador).',
+      motorDescargar: (mb: number) => `Descargar LibreOffice (${mb} MB)`,
+      motorDescargando: 'Descargando y preparando… puede tardar varios minutos.',
+      motorQuitar: 'Quitar el motor descargado',
+      motorListo: 'LibreOffice listo para convertir.',
+      motorQuitado: 'Motor quitado.',
+      cuadriculaGrados90: '90° a la derecha',
+      cuadriculaGrados180: '180°',
+      cuadriculaGrados270: '90° a la izquierda',
+      avisoLibreOfficeResumen: 'Esta conversión usa el LibreOffice ya instalado',
       ayuda:
         'Se convierte en este equipo: el documento no se sube a ningún sitio. El original no se modifica; el resultado es un archivo nuevo y nunca se sobrescribe uno existente.',
       elegir: 'Elegir documento',
@@ -4471,7 +7824,6 @@ export const es = {
     },
     contrasenas: {
       pestanaFortaleza: 'Fortaleza',
-      pestanaAuditar: 'Auditar una base',
       fortaleza: {
         etiqueta: 'Contraseña a medir',
         marcador: 'Escriba una contraseña',
@@ -4509,104 +7861,128 @@ export const es = {
           noNeed: 'Se puede ser seguro sin símbolos ni números: lo que cuenta es el largo.',
         },
       },
-      auditar: {
-        limite:
-          'Esto detecta solo contraseñas muy comunes: compara cada hash con una lista corta de unas 200. No es un ataque ni una prueba de fuerza bruta. Que una cuenta no salga marcada no quiere decir que su contraseña sea buena.',
-        privacidad:
-          'Nunca se muestra cuál contraseña coincidió, y se lee con un usuario temporal solo de lectura (en PostgreSQL, con la sesión en solo lectura). Úsela solo en sus propias bases.',
-        motor: 'Motor',
-        base: 'Base de datos',
-        tabla: 'Tabla',
-        columnaUsuario: 'Columna del usuario',
-        columnaHash: 'Columna del hash',
-        tablaMarcador: 'users',
-        usuarioMarcador: 'email',
-        hashMarcador: 'password',
-        apagado: 'Encienda el servidor desde Bases de datos para revisar sus bases.',
-        sinBases: 'No hay bases en este servidor.',
-        sinMotores: 'No hay un servidor de MySQL, MariaDB o PostgreSQL propio.',
-        revisar: 'Revisar',
-        revisando: 'Revisando…',
-        resumen: (r: number, d: number) =>
-          `${r} ${r === 1 ? 'cuenta revisada' : 'cuentas revisadas'} · ${d} ${d === 1 ? 'débil' : 'débiles'}`,
-        sinDebiles: 'Ninguna cuenta revisada coincide con una contraseña muy común.',
-        noRevisables: (n: number) =>
-          `${n} ${n === 1 ? 'cuenta no se pudo revisar' : 'cuentas no se pudieron revisar'}:`,
-        truncado:
-          'La revisión se cortó por el tope de 10 000 filas o de 60 segundos: quedaron cuentas sin revisar.',
-        usuario: 'Usuario',
-        motivo: 'Motivo',
-        accion: 'Acción',
-        motivos: {
-          comun: 'Contraseña muy común',
-          formato_debil: 'Formato débil (md5 o sha1 sin sal)',
-        },
-        restablecer: 'Restablecer',
-        mas: (n: number) => `y ${n} más (se muestran las primeras 200)`,
-        esquema: 'Esquema (PostgreSQL)',
-        esquemaMarcador: 'public',
-        cancelar: 'Cancelar',
-        cancelando: 'Cancelando…',
-        cancelada: 'Auditoría cancelada.',
-        progreso: (a: number, b: number) => `Revisadas ${a} de ${b}`,
-        tiposNoRevisables: {
-          vacio: 'hash vacío',
-          md5crypt: 'md5crypt ($1$)',
-          sha256crypt: 'sha256crypt ($5$)',
-          sha512crypt: 'sha512crypt ($6$)',
-          scrypt: 'scrypt',
-          argon2: 'Argon2 (no disponible en este equipo o con parámetros fuera del tope)',
-          bcrypt_otro: 'bcrypt con costo fuera de rango o variante $2x$',
-          pbkdf2_otro: 'PBKDF2 con parámetros fuera del tope',
-          ldap: 'formato LDAP ({SHA}…)',
-          otro: 'formato desconocido',
-        },
-        rlsActiva:
-          'La tabla tiene seguridad por filas (RLS): la auditoría ve solo las filas que la política permite al rol limitado, así que puede faltar alguna cuenta.',
-        falsoPositivo:
-          'Un valor de 32 o 40 caracteres hexadecimales se toma por md5 o sha1, pero podría ser otra cosa (un token, por ejemplo). Si la columna no guarda contraseñas, el resultado no sirve.',
+      pestanaGenerar: 'Generar',
+    },
+    nit: {
+      explicacionResumen: 'Cómo se calcula el dígito de verificación',
+      explicacion:
+        'La DIAN multiplica cada cifra del NIT, de derecha a izquierda, por 3, 7, 13, 17, 19, 23, 29, 37, 41, 43, 47, 53, 59, 67 y 71, suma los productos y divide entre 11. Si el residuo es 0 o 1, ese es el dígito; si no, el dígito es 11 menos el residuo. Se calcula aquí mismo: no se consulta el RUT.',
+      etiqueta: 'NIT (sin el dígito de verificación)',
+      marcador: 'Ej.: 800.197.268',
+      formatos:
+        'Puede escribirlo con puntos, comas o espacios. Si añade un guion y un dígito (800197268-4), se comprueba ese dígito.',
+      dv: 'Dígito de verificación',
+      completo: 'NIT completo',
+      copiar: 'Copiar NIT',
+      copiarSinPuntos: (nit: string) => `Copiar ${nit}`,
+      dvCorrecto: (dv: string) => `El dígito escrito (${dv}) es correcto.`,
+      dvIncorrecto: (escrito: string, correcto: string) =>
+        `El dígito escrito (${escrito}) no coincide: el correcto es ${correcto}.`,
+      errores: {
+        caracteres:
+          'Escriba solo cifras (se admiten puntos, comas, espacios y un guion antes del dígito).',
+        largo: 'Un NIT tiene como mucho 15 cifras.',
+        dv: 'Después del guion va un solo dígito.',
       },
-      restablecer: {
-        titulo: (u: string) => `Restablecer la contraseña de ${u}`,
-        ayuda:
-          'No se puede recuperar una contraseña: se pone una nueva. Antes se toma una instantánea de la base y se guarda una copia de la fila.',
-        cargando: 'Preparando la vista previa…',
-        sentencia: 'Se ejecutará (los valores van aparte y no se muestran)',
-        formatoActual: (f: string) => `Formato actual: ${f}`,
-        cambiaFormato:
-          'La cuenta pasará a bcrypt: la aplicación debe poder verificarlo (por ejemplo con password_verify); si no, nadie podrá entrar con esa cuenta.',
-        nueva: 'Contraseña nueva',
-        generar: 'Generar una',
-        mostrar: 'Mostrar',
-        ocultar: 'Ocultar',
-        anotar: 'Anótela ahora: no se vuelve a mostrar ni se guarda.',
-        escribaUsuario: (u: string) => `Para confirmar, escriba el usuario: ${u}`,
-        confirmar: 'Restablecer contraseña',
-        cancelar: 'Cancelar',
-        cerrar: 'Cerrar',
-        hecho: 'Contraseña restablecida.',
-        copiaFila: 'Copia de la fila (identificación y hash anterior, se conserva 30 días):',
-        instantanea: 'Instantánea previa de la base:',
-        instantaneaAyuda: 'Se puede volver a ella desde Bases de datos › Instantáneas.',
-        aBcrypt: 'Pasar a bcrypt: solo si la aplicación usa password_verify o algo equivalente',
-        avisoLegado:
-          'Este hash es md5 o sha1 sin sal y se conserva en ese formato. Si la aplicación guarda la sal aparte (en otra columna o en una constante), el hash no se puede reproducir y la contraseña nueva no serviría para entrar.',
-        datosReales: {
-          titulo: 'Base con datos reales',
-          texto:
-            'Esta base es de un sitio marcado con datos reales de clientes: restablecer una contraseña cambia una cuenta de verdad.',
-          casilla: 'Entiendo que son datos reales y quiero restablecer esta contraseña',
-        },
-        rlsActiva:
-          'La tabla tiene seguridad por filas (RLS): si la política oculta esta cuenta al rol limitado, no se podrá restablecer.',
-        copiaSinRestringir:
-          'No se pudo limitar esa copia al usuario de este equipo: revise los permisos de la carpeta.',
+      calculoTitulo: 'Ver el cálculo',
+      calculo: (productos: string, suma: string, residuo: string, dv: string) =>
+        `${productos} = ${suma}. ${suma} entre 11 deja un residuo de ${residuo}, así que el dígito es ${dv}.`,
+      cedulaTitulo: 'La cédula no tiene dígito de verificación.',
+      cedula:
+        'El DV solo existe para el NIT. Aunque una persona natural use su número de cédula como NIT, el dígito es del NIT (se ve en el RUT), no de la cédula.',
+      privacidad: 'Nada de lo que escribe sale del equipo ni se guarda.',
+    },
+    listaComas: {
+      explicacionResumen: 'Para qué sirve',
+      explicacion:
+        'Pegue una columna de Excel (una por línea) y obtendrá los valores separados por comas, listos para una consulta SQL (WHERE id IN (…)) o para una celda. Si pega un texto separado por comas, punto y coma o tabuladores, lo vuelve una lista, uno por línea. La dirección se detecta sola y todo se convierte aquí mismo, sin conexión.',
+      ejemplo:
+        'Ejemplo: una columna con 101, 102 y 103 se convierte en «101,102,103»; con «Envolver en IN ( … )», en «IN (101,102,103)», listo para pegar en un WHERE.',
+      probarEjemplo: 'Probar con un ejemplo',
+      entrada: 'Texto de entrada',
+      marcador: 'Pegue aquí una columna de Excel o un texto separado por comas',
+      salida: 'Resultado',
+      formas: {
+        lineas: 'una por línea',
+        tabulador: 'separado por tabuladores',
+        puntoComa: 'separado por punto y coma',
+        punto: 'separado por puntos',
+        coma: 'separado por comas',
+        uno: 'un solo elemento',
+        vacio: 'vacío',
       },
+      direcciones: {
+        aComas: 'lista → separado por comas',
+        aLista: 'separado → lista (una por línea)',
+      },
+      estado: (forma: string, direccion: string) => `Entrada: ${forma}. Conversión: ${direccion}.`,
+      forzada: '(elegida a mano)',
+      invertir: 'Invertir dirección',
+      automatica: 'Dirección automática',
+      intercambiar: 'Intercambiar',
+      opciones: {
+        separador: 'Separador',
+        comillas: 'Comillas',
+        escapar: "Escapar comillas internas (O'Brien → 'O''Brien')",
+        quitarDuplicados: 'Quitar duplicados',
+        quitarVacios: 'Quitar vacíos',
+        recortar: 'Recortar espacios',
+        ordenar: 'Ordenar',
+        envolverIn: 'Envolver en IN ( … ) para SQL',
+      },
+      separadores: {
+        coma: 'Coma (,)',
+        comaEspacio: 'Coma y espacio (, )',
+        puntoComa: 'Punto y coma (;)',
+        punto: 'Punto (.)',
+        tabulador: 'Tabulador',
+        saltoLinea: 'Salto de línea',
+      },
+      comillasOpciones: {
+        auto: 'Automáticas',
+        ninguna: 'Ninguna',
+        simples: "Simples ('SQL')",
+        dobles: 'Dobles (")',
+      },
+      numeros:
+        'Todos los elementos son números: con «Automáticas» y en modo SQL van sin comillas. Elija «Simples» si la columna es de texto.',
+      elementos: (n: number) => (n === 1 ? '1 elemento' : `${n} elementos`),
+      duplicados: (n: number) => `Duplicados quitados: ${n}`,
+      vacios: (n: number) => `Vacíos quitados: ${n}`,
+      copiar: 'Copiar resultado',
+      sinResultado: 'Escriba o pegue un texto arriba.',
+      privacidad: 'Todo se convierte en el equipo: nada sale ni se guarda.',
+    },
+    aparienciaTerm: {
+      titulo: 'Efecto acrílico y opacidad',
+      ayuda:
+        'Se cambia en los valores por defecto de todos los perfiles de Windows Terminal (useAcrylic y opacity). Verá el cambio antes de escribir, se guarda una copia con fecha y solo se tocan esas dos claves.',
+      sinTerminal:
+        'No se encontró la configuración de Windows Terminal: instálelo desde Microsoft Store y ábralo una vez.',
+      acrilico: 'Efecto acrílico (fondo translúcido y desenfocado)',
+      opacidad: (n: number) => `Opacidad: ${n} %`,
+      muestraNota:
+        'Muestra aproximada: la terminal real depende de Windows y de su fondo de escritorio.',
+      actual: (acrilico: string, opacidad: string) =>
+        `Ahora: acrílico ${acrilico}, opacidad ${opacidad} %`,
+      si: 'sí',
+      no: 'no',
+      sinArchivo: 'No está instalado o nunca se abrió.',
+      noEditable: 'Su settings.json no se puede editar con seguridad: no se modifica.',
+      aplicar: (nombre: string) => `Aplicar en ${nombre}`,
     },
   },
   doctor: {
+    revisandoLento: (s: number): string =>
+      `Revisando desde hace ${s} s. El cortafuegos y el antivirus pueden tardar hasta 15 segundos.`,
+    perfilesFirewall: {
+      Private: 'privado',
+      Public: 'público',
+      Domain: 'de dominio',
+      Any: 'cualquiera',
+    },
     descripcion:
-      'Revisa puertos, certificados, el archivo hosts, el PATH, Visual C++, el antivirus y los servicios, y propone cómo repararlos.',
+      'Busca problemas habituales (puertos ocupados, certificados, el archivo hosts, el antivirus…) y le propone cómo arreglarlos.',
     revisarAhora: 'Revisar ahora',
     revisando: 'Revisando…',
     sinRevision: 'Todavía no hay una revisión. Pulse «Revisar ahora».',
@@ -4614,6 +7990,8 @@ export const es = {
     gravedades: { error: 'Errores', aviso: 'Avisos', info: 'Información' },
     evidencia: 'Lo que se vio',
     evidencias: {
+      proceso_aislado: 'Paquete: {paquete}',
+      copia_aislada: 'Copia aislada: {ruta}',
       texto: '{texto}',
       puerto_dueno: 'Puerto {puerto}: {proceso} (PID {pid})',
       puerto_dueno_exe: 'Puerto {puerto}: {proceso} (PID {pid}) — {ejecutable}',
@@ -4640,6 +8018,14 @@ export const es = {
       antivirus_sin_exclusion:
         'El antivirus está activo y la carpeta de datos de WolfCore Dev no está excluida.',
       enlazador_ausente: 'No se encontraron las herramientas de C++ de Visual Studio Build Tools.',
+      disco_modelo: '{modelo} (disco {numero})',
+      disco_estado: 'Windows informa el estado {estado}.',
+      disco_operacional: 'Estado operativo: {estado}.',
+      disco_errores: 'Errores sin corregir: {lectura} de lectura y {escritura} de escritura.',
+      disco_prediccion: 'El disco predice un fallo (SMART).',
+      disco_desgaste: 'Desgaste del {desgaste} % (umbral: {umbral} %).',
+      disco_temperatura: 'Temperatura de {temperatura} °C (límite: {limite} °C).',
+      disco_corregidos: 'Los errores de lectura corregidos subieron ({cantidad} en total).',
       vcredist_ausente: 'No está instalado Microsoft Visual C++ 2015-2022 (x64).',
       firewall_no_comprobado:
         'No se pudieron leer las reglas del cortafuegos (puede hacer falta administrador).',
@@ -4652,9 +8038,141 @@ export const es = {
     comandoManual: 'Comando para una consola de administrador (no se ejecuta solo):',
     copiar: 'Copiar comando',
     copiado: 'Comando copiado.',
-    reparar: 'Reparar',
+    reparar: 'Corregir',
     ver: 'Ver',
     verPuertos: 'Ver puertos',
+    detalle: {
+      encontrado: 'Qué se encontró',
+      significa: 'Qué significa',
+      arreglo: 'Cómo arreglarlo',
+      sinDetalle: 'El diagnóstico no guardó más detalle que el aviso de arriba.',
+      accesos: 'Accesos directos',
+    },
+    guia: {
+      puertoOcupado: {
+        significa:
+          'Otro programa ya escucha en el puerto que usa este servicio de WolfCore Dev, así que el servicio no puede usar ese puerto.',
+        arreglo:
+          'Cierre ese programa si no lo necesita o, si lo necesita, mueva el puerto de WolfCore Dev a uno libre con la reparación de este aviso (el otro programa no se toca).',
+      },
+      puertoMismo: {
+        significa:
+          'El servicio ya está abierto fuera de WolfCore Dev (lo inició usted u otra herramienta): funciona, pero WolfCore Dev no lo gestiona. No es una avería.',
+        arreglo: 'Puede usarlo tal cual o cerrarlo para que lo gestione WolfCore Dev.',
+      },
+      puertoReservado: {
+        significa:
+          'Windows reservó un rango de puertos (Hyper-V, WSL o Docker) y el puerto de este servicio cae dentro: ningún programa puede usarlo mientras dure la reserva.',
+        arreglo:
+          'Mueva el puerto de WolfCore Dev fuera del rango con la reparación de este aviso; liberar el rango lo decide usted con el comando que se muestra.',
+      },
+      ca: {
+        significa:
+          'La autoridad de certificados de WolfCore Dev firma los certificados HTTPS de sus sitios locales: si vence, los navegadores dejan de confiar en ellos.',
+        arreglo:
+          'Use la reparación para crear una autoridad nueva, confiarla en Windows y volver a emitir los certificados (antes se guarda una copia).',
+      },
+      certificado: {
+        significa:
+          'El certificado HTTPS de un sitio local vence o ya venció: el navegador mostrará una advertencia de seguridad al abrirlo.',
+        arreglo:
+          'Use la reparación para volver a emitir los certificados de los sitios y recargar Nginx.',
+      },
+      hosts: {
+        significa:
+          'WolfCore Dev registra los dominios de sus sitios en el archivo hosts de Windows para que el navegador los encuentre: si el bloque falta, está dañado o no se puede escribir, esos dominios dejan de abrirse.',
+        arreglo:
+          'Use la reparación, si aparece: reescribe solo el bloque de WolfCore Dev, con una copia previa, y no toca las líneas ajenas.',
+      },
+      firefox: {
+        significa:
+          'Firefox usa su propio almacén de certificados y no confía en la autoridad de WolfCore Dev, así que mostrará una advertencia en los sitios HTTPS.',
+        arreglo:
+          'Active la confianza en los perfiles de Firefox con la reparación de este aviso; cierre Firefox antes, porque los perfiles abiertos se saltan.',
+      },
+      pathDuplicados: {
+        significa:
+          'El PATH del usuario repite entradas de WolfCore Dev: no rompe nada, pero lo desordena.',
+        arreglo:
+          'Use la reparación: quita solo las entradas repetidas de WolfCore Dev, con una copia del valor anterior; las de otros programas no se tocan.',
+      },
+      pathAjeno: {
+        significa:
+          'Otra carpeta con el mismo programa está antes que la de WolfCore Dev en el PATH, así que las terminales usan esa versión y no la de WolfCore Dev.',
+        arreglo:
+          'WolfCore Dev no cambia esto por su cuenta: si prefiere la suya, mueva o quite esa entrada en las variables de entorno de Windows.',
+      },
+      disco: {
+        significa:
+          'Windows o el propio disco informan señales de fallo o de desgaste (estado, errores sin corregir, predicción de fallo, desgaste o temperatura). WolfCore Dev solo informa: nunca toca el disco.',
+        arreglo:
+          'Haga un respaldo de lo importante cuanto antes, sobre todo si el estado es crítico, y revise cada señal en la herramienta de salud de discos. WolfCore Dev no repara discos.',
+      },
+      entornoVirtualizado: {
+        significa:
+          'WolfCore Dev se ejecuta dentro de una copia aislada (paquete MSIX), por ejemplo lanzado desde la terminal de otra aplicación: sus datos se guardan en esa copia y no en la carpeta real.',
+        arreglo: 'Ciérrelo y ábralo desde el menú Inicio de Windows.',
+      },
+      copiaAislada: {
+        significa:
+          'Quedó una copia aislada de los datos de WolfCore Dev, de una vez que se ejecutó dentro de un paquete MSIX: no es la carpeta real y puede traer datos viejos.',
+        arreglo:
+          'Revise la carpeta indicada arriba y bórrela a mano si no la necesita; WolfCore Dev no la borra por su cuenta.',
+      },
+      vcredist: {
+        significa:
+          'Falta Microsoft Visual C++ 2015-2022 (x64), que PHP y otros servicios necesitan para arrancar.',
+        arreglo:
+          'Use la reparación para instalarlo con winget (el instalador de Microsoft pide su propio permiso) o instálelo a mano desde la página de Microsoft.',
+      },
+      enlazador: {
+        significa:
+          'Rust está instalado, pero faltan las herramientas de C++ de Visual Studio Build Tools (enlazador MSVC): cargo no podrá enlazar los programas que compile.',
+        arreglo:
+          'Instale las Build Tools con las herramientas de C++ usando el comando que se muestra; pesan varios GB y piden permiso de administrador, por eso lo decide usted.',
+      },
+      antivirus: {
+        significa:
+          'El antivirus revisa cada archivo que PHP y los servicios leen en la carpeta de datos de WolfCore Dev, y por eso pueden arrancar más lento.',
+        arreglo:
+          'Agregue la carpeta de datos a las exclusiones del antivirus con el comando que se muestra; WolfCore Dev no lo hace por su cuenta.',
+      },
+      fwReglas: {
+        significa:
+          'Windows creó reglas que dejan entrar desde la red a programas de WolfCore Dev (nginx, PHP o bases de datos) cuando se aceptó su aviso del cortafuegos: esos programas quedan abiertos a otros equipos.',
+        arreglo:
+          'Use la reparación para quitar las reglas que marque, una por una; se guarda una copia protegida para recrearlas y las de otros programas nunca se tocan. Pide permiso de administrador.',
+      },
+      fwNoComprobado: {
+        significa:
+          'No se pudieron leer las reglas del cortafuegos de Windows, así que no se sabe si algún programa de WolfCore Dev está abierto a la red.',
+        arreglo:
+          'Vuelva a revisar; si sigue igual, puede hacer falta permiso de administrador para leerlas. Mientras tanto, puede verlas en el Firewall de Windows con seguridad avanzada.',
+      },
+      fwAjenas: {
+        significa:
+          'Hay reglas de entrada de otros programas (FlyEnv, Laragon, XAMPP u otros) con nginx, PHP o bases de datos: no son de WolfCore Dev.',
+        arreglo:
+          'Solo se muestran: WolfCore Dev nunca las quita. Si no las necesita, quítelas usted desde el Firewall de Windows con seguridad avanzada.',
+      },
+      fwAcotadas: {
+        significa:
+          'Estas reglas de WolfCore Dev están limitadas a la red local (perfil privado, subred local y puertos concretos), como las que la aplicación recomienda para compartir un sitio.',
+        arreglo:
+          'No hace falta hacer nada: solo se muestran. Para dejar de compartir, use la herramienta de compartir.',
+      },
+      fwQuitadas: {
+        significa:
+          'WolfCore Dev quitó antes reglas del cortafuegos y guardó una copia protegida: si un programa dejó de recibir conexiones de la red, puede ser por eso.',
+        arreglo:
+          'Use la reparación para volver a crear solo las reglas que marque, con los mismos datos que se muestran; si todo funciona, no hace falta hacer nada.',
+      },
+      servicio: {
+        significa: 'El servicio se detuvo con un error y no está atendiendo a sus proyectos.',
+        arreglo:
+          'Use la reparación para volver a iniciarlo; si falla otra vez, el final de su registro (arriba y en la pantalla de registros) dice por qué, por ejemplo un puerto ocupado.',
+      },
+    },
     alternativa: 'Mover el puerto de WolfCore Dev',
     soloInforma: 'WolfCore Dev no cambia esto por su cuenta: siga las indicaciones.',
     dialogo: {
@@ -4675,6 +8193,7 @@ export const es = {
       fallida: 'No se pudo reparar.',
     },
     revisiones: {
+      virtualizacion: 'Entorno aislado',
       puertos: 'Puertos',
       'rangos-reservados': 'Rangos reservados',
       ca: 'Autoridad de certificados',
@@ -4683,6 +8202,7 @@ export const es = {
       hosts: 'Archivo hosts',
       path: 'PATH del usuario',
       vcredist: 'Visual C++',
+      discos: 'Salud de los discos',
       'enlazador-msvc': 'Enlazador de C++',
       antivirus: 'Antivirus',
       firewall: 'Cortafuegos',
@@ -4711,7 +8231,7 @@ export const es = {
       antivirus:
         'Agregar la carpeta de datos a las exclusiones del antivirus lo decide usted, con el comando que se muestra.',
       firewall:
-        'Quitar esas reglas de entrada del cortafuegos, una por una y por su nombre exacto. Antes se guarda una copia en etc/cortafuegos-quitadas.json para poder recrearlas. Las reglas de otros programas nunca se tocan.',
+        'Quitar esas reglas de entrada del cortafuegos, una por una y por su nombre exacto. Antes se guarda una copia en el registro protegido HKLM\\SOFTWARE\\WolfCoreDev\\Cortafuegos para poder recrearlas. Las reglas de otros programas nunca se tocan.',
       firewall_restaurar:
         'Volver a crear las reglas que marque, con los mismos programa, perfil, protocolo, puertos y direcciones que se muestran, a partir de la copia protegida (no del archivo de etc/). Esos programas volverán a poder recibir conexiones de la red.',
       reintentar_servicio: 'Volver a iniciar el servicio.',
@@ -4722,7 +8242,8 @@ export const es = {
       titulo: 'Confianza de la CA',
       texto:
         'Windows ya confía en la autoridad de WolfCore Dev; Node, Python y Firefox usan su propio almacén.',
-      sinCa: 'Todavía no hay autoridad de certificados. Créela desde HTTPS para usar esta sección.',
+      sinCa:
+        'Todavía no hay un certificado raíz de WolfCore Dev para HTTPS. Créelo en Ajustes › HTTPS para usar esta sección.',
       node: {
         titulo: 'Node',
         proyectos:
@@ -4770,9 +8291,47 @@ export const es = {
     descripcion:
       'php.ini y extensiones de cada versión de PHP instalada. Antes de guardar se muestra el diff, se prueba con php -v y se guarda una copia con fecha; si PHP no vuelve a arrancar, se restaura el anterior.',
     rama: 'Versión de PHP',
-    sinPhp: 'No hay PHP instalado. Instálelo desde Servicios.',
-    irServicios: 'Ir a Servicios',
-    pestanas: { ini: 'php.ini', extensiones: 'Extensiones' },
+    sinPhp: 'Todavía no hay PHP. Instálelo en la pestaña Versiones.',
+    pestanas: { ini: 'php.ini', extensiones: 'Extensiones', xdebug: 'Xdebug' },
+    xdebugRama: {
+      ayuda:
+        'Activa Xdebug en el php.ini de esta versión: lo usan todos los sitios con este PHP que no tienen un PHP propio. Al cambiarlo se prueba el php.ini, se guarda una copia con fecha y se reinician sus php-cgi.',
+      cargando: 'Leyendo Xdebug…',
+      titulo: (rama: string) => `Xdebug en PHP ${rama}`,
+      interruptor: (rama: string) => `Activar Xdebug en PHP ${rama}`,
+      activo: 'Activo: los sitios de esta versión se pueden depurar.',
+      apagado: 'Apagado.',
+      aMano: 'Escrito a mano en el php.ini',
+      rendimientoTitulo: 'PHP va más lento con Xdebug',
+      expuestosTitulo: 'Sitios de esta versión a la vista de otros',
+      expuestos: (lista: string) =>
+        `${lista} tiene un túnel abierto o se comparte en la red local: con Xdebug activo, cualquier visitante puede abrir una sesión de depuración en su editor. Apague Xdebug o deje de compartirlo mientras depura.`,
+      expuestosYes: 'Con «En cada petición» basta con visitar cualquier página.',
+      rendimiento: (rama: string) =>
+        `Con Xdebug activo, cada petición de PHP ${rama} tarda más (sobre todo con «develop», «profile» o «trace»). Apáguelo cuando termine de depurar.`,
+      sinHuellaTitulo: 'No hay una DLL oficial verificable',
+      sinHuella: (rama: string) =>
+        `xdebug.org no publica una DLL con huella SHA-256 para esta compilación de PHP ${rama}, así que WolfCore Dev no la descarga. Si copia usted php_xdebug.dll en la carpeta ext de esta versión, el interruptor funcionará.`,
+      descarga: (version: string) =>
+        `Al activarlo se descargará Xdebug ${version} de xdebug.org y se comprobará su huella SHA-256 publicada.`,
+      descargaDesconocida:
+        'Al activarlo se comprobará cómo está compilado PHP para elegir la DLL oficial.',
+      apagadaRama: (rama: string) =>
+        `PHP ${rama} está apagado: el cambio se aplicará al encenderlo.`,
+      ajustesTitulo: 'Ajustes',
+      modo: 'Modos (xdebug.mode)',
+      inicio: 'Inicio de la depuración',
+      puerto: 'Puerto del editor (xdebug.client_port)',
+      ajustesAyuda:
+        'Xdebug solo se conecta a 127.0.0.1. Con XDEBUG_TRIGGER, inicie la depuración con la extensión del navegador o con ?XDEBUG_TRIGGER=1.',
+      aplicarAjustes: 'Aplicar ajustes',
+      ajustesAplicados: 'Ajustes de Xdebug aplicados.',
+      activado: (rama: string) => `Xdebug activado en PHP ${rama}.`,
+      desactivado: (rama: string) => `Xdebug desactivado en PHP ${rama}.`,
+      copiarLaunch: 'Copiar launch.json de VS Code',
+      launchCopiado: 'launch.json copiado al portapapeles.',
+      launchAyuda: 'Péguelo en .vscode/launch.json del proyecto (necesita la extensión PHP Debug).',
+    },
     rapidosTitulo: 'Valores rápidos',
     rapidosAyuda: 'Se aplican al texto de abajo; nada se guarda hasta confirmar el diff.',
     aplicarRapidos: 'Aplicar al texto',
@@ -4820,7 +8379,71 @@ export const es = {
       vacio: 'No hay extensiones que coincidan.',
     },
   },
+  asistentes: {
+    soloConfiguracion: 'Configuración encontrada; programa no detectado',
+    conectadoPuente:
+      'Conectado por el puente wolf mcp: funciona mientras WolfCore Dev esté abierto',
+    motivoSinCli:
+      'Necesita el comando wolf: agréguelo al PATH desde Ajustes (sección del comando wolf) y vuelva a detectar.',
+    notaPuente:
+      'Se conecta por el puente «wolf mcp»: el archivo solo lleva el comando que lo lanza, nunca el token, y funciona aunque abra el programa por fuera. WolfCore Dev debe estar abierto, con el servidor MCP encendido.',
+    pestana: 'Conectar asistentes',
+    explicacion:
+      'Conectar permite que su asistente de IA (Claude, Codex…) vea y maneje sus servicios de WolfCore Dev; lo delicado siempre pide su confirmación.',
+    alcance:
+      'WolfCore Dev solo añade o quita su propia entrada «wolfcore» en la configuración de cada programa, guarda antes una copia con fecha y nunca escribe su token en esos archivos.',
+    notaVariable:
+      'Para que funcione, abra el asistente desde WolfCore Dev (IA › Agentes › Abrir en un proyecto).',
+    recargar: 'Volver a detectar',
+    conectado: 'Conectado: ábralo desde WolfCore Dev (IA › Agentes)',
+    conectadoAppGrafica: 'Ábralo desde WolfCore Dev (IA › Agentes) para que pueda conectarse',
+    noSePudoLeer: 'No se pudo leer',
+    instalado: 'Instalado, sin conectar',
+    noInstalado: 'No instalado',
+    noCompatible: 'No compatible todavía',
+    motivoLocales: 'Obligaría a guardar el token en claro; llegará con un puente seguro.',
+    motivoAppGrafica:
+      'Es una aplicación gráfica y IA › Agentes todavía no sabe abrirla con el token: «Conectar» queda desactivado hasta que pueda.',
+    motivoIlegible: {
+      invalido:
+        'Su configuración no es válida; WolfCore Dev no la toca. Corríjala o restáurela desde una copia.',
+      demasiado_grande:
+        'El archivo supera los 5 MB y no parece una configuración; WolfCore Dev no lo toca.',
+      sin_acceso: 'No se pudo abrir el archivo (permisos, o no es un archivo normal).',
+    },
+    conectar: 'Conectar',
+    quitar: 'Desconectar',
+    copiar: 'Copiar configuración',
+    carpeta: 'Abrir carpeta de configuración',
+    archivo: 'Archivo de configuración',
+    cambios: 'Esto es lo que cambiará en el archivo:',
+    omitidas: (n: number) => `… ${n} líneas sin cambios …`,
+    titulo: (n: string) => `Conectar ${n}`,
+    tituloQuitar: (n: string) => `Quitar la conexión de ${n}`,
+    aceptarConectar: 'Conectar',
+    aceptarQuitar: 'Quitar conexión',
+    preparando: 'Preparando la vista previa…',
+    archivoNuevo: 'El archivo todavía no existe: se creará.',
+    sinCambios: 'No hay nada que cambiar: ya está así.',
+    copiaPrevia:
+      'Antes de escribir se guarda una copia con fecha junto al archivo (se conservan las últimas 5).',
+    comentarios:
+      'Atención: se perderán los comentarios que haya dentro de la entrada «wolfcore». El resto del archivo no cambia.',
+    finalesMezclados:
+      'Atención: el archivo mezcla finales de línea (CRLF y LF) y, al reescribirse entero, quedarán unificados.',
+    hConectado: (n: string) => `${n} conectado.`,
+    hQuitado: (n: string) => `Conexión quitada de ${n}.`,
+    hSinCambios: 'No cambió nada.',
+    hCopia: (n: string) => `Copia guardada: ${n}`,
+    hTokenEscrito:
+      'El archivo tenía el token escrito en claro: la copia lo oculta y el archivo ya no lo tiene.',
+    hTokenSigue: (donde: string) =>
+      `El token sigue escrito en claro en otra parte del archivo («${donde}») y no se tocó: bórrelo a mano. La copia previa lo guarda enmascarado (***).`,
+    hCopiada: 'Configuración copiada (sin el token).',
+  },
   agentes: {
+    conectado: 'Conectado',
+    desconectar: 'Desconectar',
     descripcion:
       'Claude Code, Codex CLI, Hermes Agent, Opencode, Gemini CLI, Qwen Code, GitHub Copilot CLI y Antigravity CLI: detéctelos o instálelos y ábralos en un proyecto. Los que lo permiten se conectan al MCP de WolfCore Dev. Ninguno se abre solo.',
     recargar: 'Volver a detectar',
@@ -4840,8 +8463,7 @@ export const es = {
     },
     mcpRegistrado: 'MCP registrado',
     mcpSinRegistrar: 'MCP sin registrar',
-    tokenEscrito:
-      'El archivo del agente traía el token del MCP escrito: ya no lo tiene y la copia previa lo guarda enmascarado (***). Considere regenerar el token del servidor MCP.',
+    conectadoSinPrograma: 'MCP registrado, pero el programa no está instalado en este equipo',
     mcpNoSoportado:
       'Su documentación no permite tomar el token de una variable de entorno: WolfCore Dev no le registra el MCP (el token nunca se escribe en archivos).',
     instalar: 'Instalar',
@@ -4849,9 +8471,8 @@ export const es = {
     guia: 'Guía de instalación',
     soloGuia:
       'WolfCore Dev no lo instala (su instalador no tiene huella fija): siga la guía oficial.',
-    registrar: 'Registrar MCP',
-    quitar: 'Quitar MCP',
     abrir: 'Abrir en un proyecto',
+    conectarEn: 'Conectar al MCP',
     confirmarInstalar: {
       titulo: (nombre: string) => `¿Instalar ${nombre}?`,
       texto: (paquete: string) =>
@@ -4860,22 +8481,6 @@ export const es = {
       aceptar: 'Instalar',
       hecho: (nombre: string) => `${nombre} quedó instalado.`,
     },
-    confirmarRegistrar: {
-      titulo: (nombre: string) => `¿Registrar el MCP en ${nombre}?`,
-      texto:
-        'Se agrega (o actualiza) solo la entrada «wolfcore» de este archivo; lo demás queda igual:',
-      aceptar: 'Registrar',
-      hecho: (nombre: string) => `MCP registrado en ${nombre}.`,
-    },
-    confirmarQuitar: {
-      titulo: (nombre: string) => `¿Quitar el MCP de ${nombre}?`,
-      texto: 'Se quita solo la entrada «wolfcore» de este archivo; lo demás queda igual:',
-      aceptar: 'Quitar',
-      hecho: (nombre: string) => `MCP quitado de ${nombre}.`,
-    },
-    copiaPrevia:
-      'Antes de tocarlo se guarda una copia con fecha junto al archivo (<archivo>.wolfcore-AAAAMMDD-HHmmss.bak); se conservan las 5 más nuevas. Si el agente está abierto, ciérrelo antes.',
-    copiaHecha: (ruta: string) => `Copia previa: ${ruta}`,
     dialogoAbrir: {
       titulo: (nombre: string) => `Abrir ${nombre}`,
       proyecto: 'Proyecto',
@@ -4895,11 +8500,13 @@ export const es = {
         'WolfCore Dev nunca abre un agente por su cuenta: siempre lo pide usted. Este aviso se muestra una sola vez.',
       aceptar: 'Entendido, abrir',
     },
+    notaMcpTitulo: 'Cómo se autentica el MCP de los agentes',
   },
   depuracion: {
+    elegirPhp: (dominio: string): string => `Elegir PHP de ${dominio} →`,
     descripcion:
-      'Vea aquí los dump(), dd() y wd() de sus sitios PHP y los wolfdump de sus procesos Python, con archivo y línea. La página sigue respondiendo igual.',
-    receptor: 'Captura de dumps',
+      'Vea aquí los dump(), dd() y wd() de sus sitios PHP y los wolfdump de sus procesos Python, con archivo y línea. Su sitio no se detiene ni se ralentiza.',
+    receptor: 'Recibir volcados',
     escuchando: (direccion: string, puerto: number) => `Escuchando en ${direccion}:${puerto}`,
     apagado: 'Apagada',
     memoria:
@@ -4921,7 +8528,7 @@ export const es = {
     activar: 'Activar captura',
     cancelar: 'Cancelar',
     filtroSitio: 'Todos los sitios',
-    filtroOrigen: 'Todo origen',
+    filtroOrigen: 'Todos los orígenes',
     buscar: 'Buscar en el texto, archivo o URL',
     limpiar: 'Limpiar',
     confirmarLimpiar: '¿Borrar todos los volcados de la memoria?',
@@ -4951,8 +8558,108 @@ export const es = {
     sinTraza: 'Sin traza.',
   },
   contenedores: {
+    errorDetectar: 'No se pudo comprobar si hay Docker o Podman',
+    compose: {
+      avisoMontajeFuera:
+        'El archivo monta una carpeta de su equipo que está fuera de la carpeta del proyecto: el contenedor podrá leer y cambiar esos archivos.',
+      avisoCapAdd:
+        'El archivo añade capacidades del sistema (cap_add): el contenedor tendrá permisos extra sobre su equipo.',
+      avisoDispositivos: 'El archivo da acceso a dispositivos de su equipo (devices).',
+      avisoSecurityOpt:
+        'El archivo desactiva protecciones del contenedor (security_opt: unconfined, AppArmor o seccomp).',
+      avisoIpcHost: 'El archivo comparte la memoria entre procesos de su equipo (ipc: host).',
+      avisoUsernsHost:
+        'El archivo usa los usuarios de su equipo (userns_mode: host): el contenedor no queda aislado de ellos.',
+      avisoBuildSsh: 'La construcción usa su agente SSH (build.ssh): podría usar sus claves.',
+      avisoBuildFuera:
+        'La construcción usa archivos de fuera de la carpeta del proyecto (build.context o contextos adicionales).',
+      avisoArchivoFuera:
+        'El archivo lee env_file, secretos o configuraciones que están fuera de la carpeta del proyecto.',
+      bloqueadoProveedor:
+        'Este archivo declara un proveedor (provider): Compose ejecutaría en su equipo un programa de la carpeta del proyecto. Por seguridad no se levanta ni se baja desde aquí.',
+      explicacion:
+        'Docker Compose levanta varios contenedores a la vez a partir del archivo compose.yaml o docker-compose.yml de la carpeta de un proyecto. «Bajar» detiene y quita esos contenedores, pero nunca borra los volúmenes (sus datos).',
+      vacioTitulo: 'Ningún proyecto usa Compose',
+      vacioTexto:
+        'Aquí aparecen los proyectos de WolfCore Dev que tengan un archivo compose.yaml o docker-compose.yml en su carpeta.',
+      servicios: 'Servicios',
+      estadoCorriendo: 'En marcha',
+      estadoDetenido: 'Detenido',
+      estadoSinCrear: 'Sin crear',
+      resumen: (en: number, total: number) => `${en} de ${total} en marcha`,
+      levantar: 'Levantar',
+      bajar: 'Bajar',
+      registros: 'Registros',
+      archivo: (a: string) => `Archivo: ${a}`,
+      sinCompose: (m: string) =>
+        `${m} no tiene Compose disponible. Instale el complemento de Compose del motor (Docker Desktop ya lo incluye).`,
+      errorArchivo: 'Compose no pudo leer el archivo:',
+      confirmarLevantarTitulo: '¿Levantar el proyecto?',
+      confirmarLevantar: (n: string, a: string) =>
+        `Se ejecutará «docker compose up -d» con el archivo ${a} del proyecto «${n}». Hará lo que ese archivo indique: puede descargar imágenes de Internet y crear contenedores. Revise el archivo si no lo escribió usted.`,
+      confirmarBajarTitulo: '¿Bajar el proyecto?',
+      confirmarBajar: (n: string) =>
+        `Se detendrán y quitarán los contenedores del proyecto «${n}» («docker compose down»). Los volúmenes y las imágenes no se borran: los datos se conservan.`,
+      avisoSocket:
+        'El archivo monta el socket de Docker o Podman: ese contenedor podrá controlar todos los demás.',
+      avisoPrivilegiado:
+        'El archivo pide un contenedor privilegiado (privileged): tendrá casi los mismos permisos que su equipo.',
+      avisoRedHost:
+        'El archivo usa la red de su equipo (network_mode: host): el contenedor no queda aislado de la red.',
+      avisoPidHost:
+        'El archivo comparte los procesos de su equipo (pid: host): el contenedor puede ver los demás procesos.',
+      hechoLevantar: (n: string) => `Proyecto «${n}» levantado.`,
+      hechoBajar: (n: string) => `Proyecto «${n}» bajado.`,
+    },
+    volumenes: {
+      aviso:
+        'Los volúmenes guardan los datos de los contenedores (por ejemplo, una base de datos). Aquí solo se listan: WolfCore Dev no los borra, para que no pierda datos sin querer.',
+      vacio: 'No hay volúmenes.',
+      columnaNombre: 'Nombre',
+      columnaDriver: 'Controlador',
+    },
+    imagenes: {
+      vacioTitulo: 'No hay imágenes',
+      vacioTexto:
+        'Las imágenes son las plantillas de las que nacen los contenedores. Aparecen aquí cuando Docker o Podman descargan o construyen una.',
+      columnaNombre: 'Nombre',
+      columnaEtiqueta: 'Etiqueta',
+      columnaTamano: 'Tamaño',
+      columnaEstado: 'Uso',
+      enUso: 'En uso',
+      sinUso: 'Sin uso',
+      sinNombre: '(sin nombre)',
+      quitar: 'Quitar',
+      quitarEnUso: 'Un contenedor la usa: no se puede quitar',
+      confirmarTitulo: '¿Quitar la imagen?',
+      confirmar: (n: string) =>
+        `Se quitará la imagen «${n}» de este equipo. Si la necesita de nuevo, habrá que descargarla otra vez. Los contenedores y volúmenes no se tocan.`,
+      hecho: (n: string) => `Imagen «${n}» quitada.`,
+    },
+    queSon:
+      'Un contenedor es una aplicación empaquetada que corre aislada en su equipo (una base de datos, un servidor de pruebas…). Para usarlos hace falta Docker o Podman.',
+    pestanaContenedores: 'Contenedores',
+    pestanaImagenes: 'Imágenes',
+    pestanaVolumenes: 'Volúmenes',
+    pestanaCompose: 'Compose',
+    abrir: 'Abrir',
+    abrirEn: (u: string) => `Abrir ${u} en el navegador`,
+    columnaUso: 'CPU y memoria',
+    usoCelda: (cpu: string, mem: string) => `CPU ${cpu} · ${mem}`,
+    borrar: 'Borrar',
+    borrarSoloDetenido: 'Solo se puede borrar un contenedor detenido',
+    confirmarBorrarTitulo: '¿Borrar el contenedor?',
+    confirmarBorrar: (n: string) =>
+      `Se borrará el contenedor «${n}». Los volúmenes (los datos guardados) no se tocan. No se puede deshacer.`,
+    hechoBorrado: (n: string) => `«${n}» borrado.`,
+    registroPausar: 'Pausar',
+    registroSeguir: 'Seguir',
+    registroCopiar: 'Copiar',
+    registroCopiado: 'Registro copiado.',
+    registroPausado: (n: number) => `En pausa: ${n} líneas nuevas esperan.`,
+    registroTope: (n: number) => `Se muestran como mucho las últimas ${n} líneas.`,
     descripcion:
-      'Vea y controle los contenedores de Docker o Podman de este equipo. WolfCore Dev no crea, borra ni descarga contenedores, imágenes ni volúmenes.',
+      'Vea y controle los contenedores de Docker o Podman de este equipo, sus imágenes y los proyectos con Compose. WolfCore Dev no crea contenedores sueltos ni borra volúmenes, y nunca instala Docker o Podman por su cuenta.',
     motor: 'Motor',
     refrescar: 'Refrescar',
     detectando: 'Buscando Docker y Podman…',
@@ -5007,6 +8714,7 @@ export const es = {
     cerrar: 'Cerrar',
   },
   versiones: {
+    soloUltima: 'Composer se instala siempre en su última versión.',
     pestana: 'Versiones',
     avisoMaven:
       'WolfCore Dev lanza Maven directamente con el JDK y, por seguridad, no lee .mvn/jvm.config ni la variable MAVEN_OPTS. Si su proyecto las necesita, ejecute Maven desde una terminal.',
@@ -5036,6 +8744,7 @@ export const es = {
       ollama: 'Ollama',
       meilisearch: 'Meilisearch',
       cloudflared: 'cloudflared',
+      ngrok: 'ngrok',
       java: 'Java',
       dotnet: '.NET',
       go: 'Go',
@@ -5120,6 +8829,48 @@ export const es = {
       instalarVerificada: (v: string) => `Instalar ${v} (verificada)`,
       instalarIgual: 'Instalar sin verificar',
     },
+    parchePhp: {
+      noBorrada: (version: string) =>
+        `No se pudo borrar la copia ${version} (quizá un archivo en uso): sigue ocupando espacio en la carpeta de parches.`,
+      titulo: (rama: string, nueva: string) => `Actualizar PHP ${rama} a ${nueva}`,
+      tituloVolver: (rama: string) => `PHP ${rama}: volver a la versión anterior`,
+      cargando: 'Comprobando el parche…',
+      fallaPlan: 'No se pudo comprobar el parche de PHP',
+      versiones: (actual: string, nueva: string) =>
+        `Versión actual ${actual}; disponible ${nueva}.`,
+      preparaTexto:
+        'Se descarga con la huella verificada y se deja al lado. No cambia nada todavía.',
+      preparar: 'Preparar',
+      prepararFallo: 'No se pudo preparar el parche',
+      preparado: (actual: string) =>
+        `Parche preparado al lado. Sus sitios siguen usando PHP ${actual} hasta que usted confirme el cambio.`,
+      copiaHecha:
+        'Se hizo una copia de su php.ini y de sus extensiones antes de preparar la actualización.',
+      extensionesCopiadas: (lista: string) =>
+        `Extensiones de terceros trasladadas al parche: ${lista}.`,
+      avisosTitulo: 'Extensiones que pueden no cargar',
+      avisoApi: (archivo: string, api: string, apiPhp: string) =>
+        `${archivo} está compilada para ${api} y este PHP es ${apiPhp}: puede no cargar. No se activa ni se desactiva nada por su cuenta.`,
+      sitiosAfectados: (rama: string, n: number) =>
+        `Estos sitios usan PHP ${rama} y se reiniciarán: ${n}`,
+      sitiosMas: (n: number) => `y ${n} más`,
+      sinSitios: (rama: string) => `Ningún sitio usa PHP ${rama}.`,
+      enUso: 'PHP en uso: se detendrá y volverá a arrancar.',
+      noEnUso: 'PHP está apagado: no hay nada que reiniciar.',
+      comprobacion:
+        'Antes de cambiar se comprueba que no quede en marcha ningún php.exe ni php-cgi.exe de esta versión, ni siquiera de un proyecto; si queda alguno, no se cambia nada.',
+      unaAnterior: (version: string) =>
+        `Solo se conserva una versión anterior: al cambiar se borra la copia ${version}.`,
+      cambiar: (nueva: string) => `Cambiar a ${nueva}`,
+      confirmarCambio: 'Confirmar el cambio',
+      deshacer: 'Si algo falla a mitad, se deshace todo y la versión actual sigue funcionando.',
+      cambiado: (rama: string, nueva: string) => `PHP ${rama} ahora es ${nueva}.`,
+      volver: (anterior: string) => `Volver a la versión anterior (${anterior})`,
+      confirmarVolver: 'Confirmar la vuelta atrás',
+      cambioFallo: 'No se pudo cambiar PHP',
+      seccionTitulo: 'Volver a la versión anterior de PHP',
+      seccionFila: (rama: string, actual: string) => `PHP ${rama} (actual ${actual})`,
+    },
     dialogoActualizar: {
       titulo: (n: string) => `Actualizar ${n}`,
       tituloRama: (v: string) => `Versión nueva: ${v}`,
@@ -5184,7 +8935,7 @@ export const es = {
         sitio: 'La usa un proyecto',
         instancia: 'La usa una instancia (aunque esté apagada)',
         plantilla: 'La usa una plantilla',
-        workspace: 'La usa un workspace',
+        workspace: 'La usa un grupo',
         runtime: 'La usa un proyecto',
         tarea: 'La usa un proyecto con tareas programadas',
         duda: 'No se pudo comprobar: no se toca',
@@ -5274,6 +9025,8 @@ export const es = {
     utilidades: 'Utilidades',
   },
   avisos: {
+    verSaludDiscos: 'Ver salud de discos',
+    hacerRespaldo: 'Hacer respaldo ahora',
     campana: 'Avisos',
     campanaConNuevos: (n: number) => `Avisos: ${n} sin leer`,
     titulo: 'Centro de avisos',
@@ -5281,6 +9034,8 @@ export const es = {
       'No hay avisos. Aquí aparecerán las caídas de servicios, los puertos ocupados y los certificados por vencer.',
     marcarTodos: 'Marcar todo como leído',
     limpiar: 'Limpiar historial',
+    limpiarConfirmar:
+      '¿Borrar los avisos de la lista? No se puede deshacer; los avisos nuevos seguirán llegando.',
     ver: 'Ver',
     actualizar: 'Actualizar',
     verVersiones: 'Ver versiones',
@@ -5289,72 +9044,225 @@ export const es = {
     sinLeer: 'Sin leer',
   },
   memoria: {
-    boton: 'Memoria',
-    tituloBoton: 'Optimizar la memoria',
-    titulo: 'Optimizador de memoria',
-    intro:
-      'Elige un modo y revisa la lista. No se cierra ni se detiene nada hasta que lo confirmes, y nunca se ejecuta solo.',
-    modo: 'Modo',
-    modos: { liviano: 'Liviano', moderado: 'Moderado', profundo: 'Profundo' },
-    descripciones: {
+    subtitulos: {
+      liviano: 'Solo WolfCore Dev y sus servicios',
+      moderado: 'También los programas abiertos que no son críticos',
+      profundo: 'Además, la caché de archivos de Windows',
+    },
+    etiqueta: 'Liberar memoria',
+    tituloEtiqueta: 'Liberar memoria RAM',
+    liberando: 'Liberando…',
+    niveles: {
+      liviano: 'Liviano',
+      moderado: 'Moderado',
+      profundo: 'Profundo',
+    },
+    queHace: {
       liviano:
-        'Solo vacía la caché de la sesión de la aplicación: libera disco, no RAM. No detiene ni cierra nada.',
+        'Recorta la memoria de trabajo de WolfCore Dev y sus servicios; Windows la recarga cuando haga falta.',
       moderado:
-        'Además propone dejar un solo trabajador de PHP y detener servicios de WolfCore Dev sin actividad ni conexiones. Los servicios salen desmarcados.',
-      profundo:
-        'Además lista programas tuyos que usan mucha memoria para pedirles que cierren su ventana. Salen desmarcados.',
+        'Lo anterior, y además la de los programas abiertos que no son críticos; Windows la recarga cuando haga falta. No cierra ninguno.',
+      profundo: 'Lo anterior, y además vacía la caché de archivos y la lista de espera de Windows.',
     },
-    ver: 'Ver la lista',
-    revisando: 'Revisando…',
-    vacio: 'No hay nada que liberar en este modo.',
-    tipos: {
-      'cache-app': 'Vaciar caché',
-      'reducir-pool': 'Dejar un solo trabajador',
-      'detener-inactivo': 'Detener (sin actividad)',
-      'cerrar-programa': 'Pedir que cierre su ventana',
-    },
-    caches: {
-      sesion: 'Caché HTTP de la sesión de la aplicación',
-    },
-    estimado: (cantidad: string) => `Se liberarían unos ${cantidad} de RAM`,
-    estimadoDisco: (cantidad: string) => `Y unos ${cantidad} de disco (la caché no es RAM)`,
-    marcadas: (n: number, total: number) => `${n} de ${total} marcadas`,
-    sinDatos:
-      'Aún no hay datos de actividad suficientes para proponer detener servicios o reducir PHP. Deja abierto Inicio unos minutos y vuelve a mirar.',
-    listadoFallido:
-      'No se pudo leer la lista de programas abiertos: esta lista puede estar incompleta. Inténtalo de nuevo.',
-    avisoDetener:
-      'Los servicios sin actividad salen desmarcados: detener uno corta lo que lo use. Solo aparecen los que no tienen conexiones ahora.',
-    avisoCerrar:
-      'A los programas solo se les pide cerrar su ventana, como al pulsar la X: pueden preguntarte si guardas. Nunca se fuerza ni se termina un programa.',
-    protegidos:
-      'Nunca aparecen programas del sistema, servicios de Windows, programas elevados, de otros usuarios, FlyEnv, PhpWebStudy ni WolfCore Dev (ni lo que ellos lanzan).',
-    aplicar: 'Aplicar lo marcado',
-    confirmarTitulo: '¿Aplicar estas acciones?',
-    confirmarTexto: (n: number) =>
-      n === 1 ? 'Se hará 1 acción de la lista.' : `Se harán ${n} acciones de la lista.`,
-    confirmarCerrar: (nombres: string) => `Se pedirá cerrar la ventana de: ${nombres}.`,
-    confirmarDetener: (nombres: string) => `Se detendrán estos servicios: ${nombres}.`,
-    confirmar: 'Sí, aplicar',
+    requiereAdmin: 'Pide permiso de administrador',
+    calculando: 'Calculando…',
+    noDisponible: 'No disponible',
+    sugerencia: 'Pase el ratón por un nivel o enfóquelo para ver qué hace y cuánto liberaría.',
+    liberaria: (cantidad: string) => `Liberaría ≈ ${cantidad}`,
+    liberariaHasta: (cantidad: string) => `Liberaría hasta ≈ ${cantidad}`,
+    procesosCifra: (cantidad: string) => `≈ ${cantidad} de procesos`,
+    procesosCifraHasta: (cantidad: string) => `Hasta ≈ ${cantidad} de procesos`,
+    listaEsperaCifra: (cantidad: string) => `La lista de espera (${cantidad}) pasa a memoria libre`,
+    avisoPantallaTitulo: 'Pantalla completa detectada',
+    avisoPantalla:
+      'Hay un juego o una aplicación a pantalla completa: liberar memoria puede causar tirones.',
+    notaEstimacion:
+      'Es una estimación con la memoria de este momento: lo real puede variar. No se cierra ningún programa ni se pierde nada.',
+    notaProfundo:
+      'Los programas pueden tardar un instante más la próxima vez que se usen, mientras vuelven a cargar lo que necesitan.',
+    profundoTitulo: 'Liberar memoria en modo Profundo',
+    profundoTexto:
+      'Se vaciará la memoria de los procesos, la lista de espera y la caché de archivos de Windows. No se cierra ningún programa y no se pierde nada.',
+    confirmarUac:
+      'Windows mostrará una ventana de permiso de administrador (UAC) que deberá aceptar para continuar. Si la cancela, solo se vaciarán los procesos.',
+    continuar: 'Continuar',
     cancelar: 'Cancelar',
-    resultadoTitulo: 'Resultado',
-    liberado: (cantidad: string) => `Calculado: unos ${cantidad} de RAM liberados`,
-    liberadoDisco: (cantidad: string) => `Además, unos ${cantidad} de disco`,
-    notaPedido:
-      'Esperando al usuario: se pidió cerrar la ventana y el programa sigue abierto (quizá pregunta si guardas). No se cuenta como liberado.',
-    estados: { hecho: 'Hecho', pedido: 'Esperando al usuario', saltado: 'Omitido', error: 'Falló' },
-    motivos: {
-      no_en_plan: 'No estaba en la lista',
-      protegido: 'Es un programa protegido',
-      cambio: 'Cambió desde que se mostró la lista',
-      sin_ventana: 'Ya no tiene una ventana que cerrar',
-      ya_apagado: 'Ya no había nada que reducir',
-      ocupado: 'Estaba ocupado (tiene conexiones)',
-      no_se_pudo: 'No se pudo pedir el cierre (el programa tiene permisos elevados)',
+    aumentoTitulo: 'Aumento medido ahora',
+    nivelAplicado: (nivel: string) => `Nivel aplicado: ${nivel}.`,
+    antes: 'Memoria disponible antes',
+    despues: 'Memoria disponible después',
+    aumentoDisponible: 'Aumento de la memoria disponible',
+    aumentoLibre: 'Aumento de la memoria libre',
+    procesos: (vaciados: number, omitidos: number) =>
+      `Procesos vaciados: ${vaciados}. Omitidos: ${omitidos}.`,
+    purga: {
+      hecha: 'La lista de espera y la caché de archivos se vaciaron.',
+      cancelada: 'Se canceló el permiso de administrador: solo se vaciaron los procesos.',
+      tiempo:
+        'No hubo respuesta al permiso de administrador a tiempo: solo se vaciaron los procesos.',
+      sinCache: 'La lista de espera se vació, pero Windows no pudo vaciar la caché de archivos.',
+      error: 'No se pudo vaciar la lista de espera: solo se vaciaron los procesos.',
     },
-    otraVez: 'Volver a empezar',
+    notaResultado:
+      '«Disponible» es la memoria libre más la lista de espera de Windows. Es lo medido ahora: Windows reutiliza esa memoria enseguida, así que puede volver a bajar en cuanto otro programa la pida.',
+    cerrar: 'Cerrar',
   },
   guias: {
+    tunelesManuales: {
+      carpetaAviso:
+        'Quien tenga el enlace verá todo lo de la carpeta. No comparta nada con contraseñas, claves o archivos .env. Para algo seguro y con vencimiento use Herramientas › Compartir.',
+      ftpTitulo: 'Exponer un servidor FTP (TCP)',
+      ftpTcp:
+        'FTP no es web: funciona sobre TCP. El túnel gratuito de cloudflared (trycloudflare.com) solo reenvía HTTP, así que NO sirve para FTP. Con ngrok hace falta una cuenta con TCP habilitado (puede pedir una tarjeta de verificación). Con cloudflared haría falta un túnel con su propio dominio y, en el otro extremo, cloudflared access tcp.',
+      ftpClaro:
+        'FTP va sin cifrar: el usuario y la contraseña viajan en claro por Internet. Use una cuenta de prueba que borre después, nunca la de su servidor real.',
+      ftpPasivo:
+        'Además FTP abre puertos de datos aparte (modo pasivo): un solo puerto por el túnel casi nunca basta. Si puede, use SFTP o comparta la carpeta por la web.',
+      ftpEjemplo: 'Ejemplo con ngrok (puerto 2121 de su FTP de prueba):',
+      titulo: 'Túneles a mano: órdenes por herramienta',
+      intro:
+        'Para lo que WolfCore Dev no abre por usted, elija la herramienta y copie la orden del caso que necesita. Cada orden publica algo de su equipo en Internet: úsela solo el tiempo necesario y ciérrela al terminar. WolfCore Dev no ejecuta ninguna.',
+      datos: 'Datos de las órdenes',
+      puerto: 'Puerto local',
+      sitio: 'Sitio (.test)',
+      carpeta: 'Carpeta',
+      herramienta: 'Herramienta de túnel',
+      herramientas: {
+        cloudflared:
+          'cloudflared (Cloudflare): gratis y sin cuenta para un túnel rápido; la dirección cambia cada vez.',
+        ngrok:
+          'ngrok 3: necesita una cuenta gratuita y su token; trae inspector de peticiones y servidor de archivos.',
+        expose:
+          'Expose (Beyond Code): pensado para sitios .test de PHP y Laravel; necesita cuenta.',
+        tailscale:
+          'Tailscale: «serve» comparte solo con los equipos de su red privada; «funnel» lo publica en Internet.',
+      },
+      casos: {
+        puerto: {
+          titulo: 'Compartir un puerto local',
+          texto:
+            'Una aplicación que ya escucha en 127.0.0.1 (Vite, Laravel con artisan serve, Node…).',
+        },
+        sitio: {
+          titulo: 'Compartir un sitio .test',
+          texto:
+            'Un sitio de Apache o Nginx con su dominio .test: el servidor necesita recibir la cabecera Host con ese nombre.',
+        },
+        carpeta: {
+          titulo: 'Compartir una carpeta o un archivo',
+          texto:
+            'Para dejar descargar archivos. Para algo con vencimiento y solo lectura use Herramientas › Compartir.',
+        },
+        clave: {
+          titulo: 'Con contraseña',
+          texto: 'Que quien abra el enlace tenga que identificarse antes.',
+        },
+        prueba: {
+          titulo: 'Abrir un puerto de prueba rápido',
+          texto: 'Un servidor mínimo para comprobar que el túnel funciona, y su túnel.',
+        },
+        estado: {
+          titulo: 'Ver el estado o el inspector',
+          texto: 'Qué túneles hay abiertos y qué peticiones llegan.',
+        },
+        cerrar: {
+          titulo: 'Cerrar',
+          texto: 'Al terminar, cierre el túnel para que deje de estar accesible.',
+        },
+      },
+      notas: {
+        cfUrl: 'Imprime una dirección *.trycloudflare.com que cambia en cada arranque.',
+        cfHost:
+          '--http-host-header reescribe la cabecera Host para que Apache o Nginx sirvan ese sitio.',
+        servidorLocal:
+          '1. Sirva la carpeta en un puerto local (solo en 127.0.0.1; necesita Node.js). 2. Abra el túnel a ese puerto:',
+        cfCorreo:
+          'cloudflared no tiene contraseña básica: con --allowed-mail pide al visitante un código que recibe en ese correo.',
+        claveServidor: 'O ponga la contraseña en el propio servidor local: el navegador la pedirá.',
+        servidorPrueba: 'Servidor mínimo con Python (sirve la carpeta actual en ese puerto):',
+        cfHola: 'O el servidor de prueba que trae cloudflared:',
+        cfMetricas: 'Métricas en http://127.0.0.1:20241/metrics mientras el túnel está abierto.',
+        cfNombre: 'Para túneles con nombre (los de su cuenta de Cloudflare):',
+        ctrlC: 'Pulse en la consola donde corre:',
+        ngrokToken: 'Una sola vez: guarde su token de ngrok (lo ve en dashboard.ngrok.com).',
+        ngrokArchivoPolitica: 'Guarde esto en un archivo .yml (política de tráfico de ngrok):',
+        ngrokPolitica:
+          'Y abra el túnel con esa política (ngrok 3 marca como obsoletos --host-header y --basic-auth):',
+        ngrokArchivos:
+          'ngrok trae servidor de archivos: ruta absoluta con dos barras tras «file:».',
+        ngrokInspector:
+          'Abre el inspector web de ngrok: cada petición, con su respuesta, y «Replay» para repetirla.',
+        exposeInstalar: 'Una sola vez: inicie sesión con su cuenta de Expose.',
+        exposeSitio: 'Expose comparte el sitio .test por su nombre.',
+        exposeClave: 'Contraseña básica de Expose (usuario:clave):',
+        exposePanel:
+          'Abre el panel de Expose con las peticiones (usa el puerto 4040, el mismo que ngrok).',
+        tsFunnel:
+          'Público en https://<equipo>.<red>.ts.net (Funnel solo usa los puertos 443, 8443 y 10000).',
+        tsServe: 'Solo para los equipos de su red de Tailscale:',
+        tsHost:
+          'Tailscale no reescribe la cabecera Host: añada el nombre *.ts.net como alias del sitio en Apache o Nginx, o use un puerto propio para ese sitio.',
+        tsArchivos:
+          'En una consola de administrador y con ruta absoluta; una carpeta muestra su listado.',
+        tsSinClave:
+          'Funnel es público y no tiene contraseña: compártalo solo dentro de su red con serve…',
+        tsEstado: 'Qué se está publicando:',
+        tsCerrar:
+          'Con --bg sigue activo tras reiniciar: apáguelo con reset (o repitiendo la orden con off).',
+      },
+      probar: (url: string) => `Probar ${url} en el Cliente HTTP`,
+      nota: 'Órdenes comprobadas en la documentación oficial de cloudflared, ngrok, Expose y Tailscale en diciembre de 2026. Si algo no funciona, consulte su documentación: pueden cambiar.',
+      avisoPuerto:
+        'El puerto debe ser un número entero de 1 a 65535: las órdenes usan 8080 hasta que lo corrija.',
+      avisoSitio:
+        'El sitio solo puede tener letras, cifras, puntos y guiones (por ejemplo, miapp.test): las órdenes usan miapp.test hasta que lo corrija.',
+      avisoCarpeta:
+        'La carpeta debe ser una ruta como C:\\ruta\\carpeta, sin comillas ni los caracteres $ ` % ! & | ; < > ^: las órdenes usan la ruta de ejemplo hasta que la corrija.',
+    },
+    plantillasTuneles: {
+      plantillas: {
+        tcpAviso:
+          'Aviso: mientras el túnel esté abierto, ese puerto queda accesible desde internet. Ciérrelo en cuanto termine.',
+        httpTitulo: 'Página web (HTTP)',
+        http: 'Es lo que WolfCore Dev hace por usted: abra su sitio y use «Compartir». Sirve cualquier proveedor; Cloudflare rápido es el más sencillo.',
+        tcpTitulo: 'Un puerto cualquiera (TCP)',
+        tcp: 'Para un servicio propio que no es web. Solo lo ofrecen los proveedores con túneles TCP (ngrok con cuenta verificada, según su plan; Tailscale en su red privada). Cambie 8080 por su puerto.',
+        ftpTitulo: 'FTP de prueba',
+        ftp: 'FTP usa un segundo canal para los datos: por un túnel TCP solo funciona en modo pasivo y con un puerto de datos fijo, y la contraseña viaja sin cifrar. Para pruebas, use un sitio vacío; si puede, prefiera SFTP (SSH).',
+        bdTitulo: 'Base de datos',
+        bd: 'Útil para enseñar datos a alguien de confianza un rato. Una base abierta a internet recibe intentos de acceso enseguida: use una contraseña fuerte, un usuario de solo lectura y cierre el túnel al terminar. Mejor aún, una red privada.',
+        sshTitulo: 'SSH',
+        ssh: 'Permite entrar a este equipo desde fuera. Úselo solo con claves o contraseñas fuertes y cierre el túnel al acabar. En Cloudflare, quien se conecta necesita cloudflared; en ngrok, el TCP pide cuenta verificada.',
+      },
+      proveedores: {
+        cloudflareRapido:
+          'Cloudflare rápido: solo HTTP/HTTPS y sin cuenta. La dirección cambia en cada uso y no hay garantía de disponibilidad. No sirve para TCP, FTP, bases de datos ni SSH.',
+        cloudflareNombre:
+          'Cloudflare con nombre: necesita cuenta y un dominio en Cloudflare. Publica HTTP; para SSH o TCP, quien se conecta debe usar cloudflared (o WARP) con Cloudflare Access: no es un puerto público que abra cualquier cliente.',
+        ngrok:
+          'ngrok: HTTP funciona con la cuenta gratuita. Los túneles TCP (SSH, base de datos, FTP) piden una cuenta verificada y sus límites dependen del plan. La dirección y el puerto pueden cambiar.',
+        expose:
+          'Expose: HTTP funciona con su cuenta. Los túneles TCP dependen del plan: compruebe su documentación antes de contar con ellos.',
+        tailscale:
+          'Tailscale: Serve comparte solo con los equipos de su red privada (vale para SSH, bases de datos y FTP si el otro equipo también tiene Tailscale). Funnel publica en internet y está pensado sobre todo para HTTPS.',
+      },
+      valores: {
+        si: 'Sí',
+        no: 'No',
+        cond: 'Con condiciones',
+      },
+      titulo: 'Compartir algo que no es una página web',
+      ahora:
+        'Hoy WolfCore Dev abre túneles HTTP de sus sitios. Para TCP, FTP, bases de datos y SSH, esta guía le da el comando que usted ejecuta en su terminal: WolfCore Dev no lo ejecuta ni abre ningún puerto por usted.',
+      matrizTitulo: '¿Qué permite cada proveedor?',
+      colProveedor: 'Proveedor',
+      colBd: 'Base de datos',
+      leyenda:
+        'Con condiciones: depende de su plan o cuenta, o de que quien se conecta use también un programa o esté en su red privada. Lea la nota de cada proveedor.',
+      comandoNota: 'Ejecútelo usted en su terminal; WolfCore Dev no lo lanza.',
+      seguridad:
+        'No comparta una base de datos, SSH o FTP en internet sin contraseñas fuertes ni lo deje abierto: ciérrelo al terminar. Si puede, use una red privada como Tailscale.',
+    },
     tuneles: { titulo: 'Guía de túneles', copiar: 'Copiar el comando' },
     http: {
       buscar: 'Buscar por número, nombre o texto',
@@ -5388,6 +9296,43 @@ export const es = {
       },
     },
     git: {
+      sim: {
+        retos: {
+          init: 'Cree un repositorio vacío.',
+          primerCommit:
+            'Haga su primer commit: cree un archivo, prepárelo con git add y guárdelo con git commit -m.',
+          rama: 'Cree una rama nueva y cámbiese a ella.',
+          commitEnRama:
+            'Haga un commit en la rama nueva (cree otro archivo, prepárelo y confírmelo).',
+          fusionar: 'Vuelva a main y fusione la rama nueva con git merge.',
+          deshacer:
+            'Deshaga el último commit de main conservando sus cambios (git reset --soft HEAD~1).',
+        },
+        intro:
+          'Practique git sin riesgo: este simulador vive solo en memoria y no toca ningún repositorio ni archivo de su equipo. Escriba un comando y vea cómo cambia el diagrama.',
+        prompt: 'Escriba un comando, por ejemplo: git init',
+        ejecutar: 'Ejecutar',
+        reiniciar: 'Empezar de cero',
+        terminal: 'Terminal de práctica',
+        salidaVacia: 'Aquí aparecerá lo que imprimiría git. Pruebe con git init.',
+        ayudaTitulo: 'Comandos que entiende',
+        ayudaTexto:
+          'git init, add, commit, branch, switch, checkout, merge, log, status y reset; y touch, echo texto > archivo, cat, ls y rm para tener archivos con los que trabajar. Escriba help para ver la lista.',
+        diagrama: 'Diagrama de commits y ramas',
+        diagramaVacio:
+          'Todavía no hay commits. Cree un archivo, prepárelo con git add y haga su primer commit.',
+        diagramaAyuda:
+          'Cada círculo es un commit; las etiquetas muestran las ramas y dónde está HEAD (el punto en el que trabaja).',
+        retosTitulo: 'Retos guiados',
+        retoNumero: 'Reto {n} de {total}',
+        retoHecho: '¡Reto superado!',
+        todosHechos:
+          '¡Ha completado todos los retos! Siga probando por su cuenta o empiece de cero.',
+        verPista: 'Ver la pista',
+        ocultarPista: 'Ocultar la pista',
+        saltar: 'Saltar este reto',
+      },
+      verSimulador: 'Simulador',
       buscar: 'Buscar un tema o comando',
       verGuia: 'Guía',
       verLaboratorio: 'Laboratorio',
@@ -5415,7 +9360,7 @@ export const es = {
         sinGit: {
           titulo: 'Git no está instalado',
           texto:
-            'El laboratorio usa el git de su sistema y no se puede abrir sin él. Instale Git y vuelva a abrir esta pestaña; WolfCore Dev no instala nada por usted.',
+            'El laboratorio usa el git de su sistema. Instálelo con el botón (winget, solo para su usuario) y se detectará sin reiniciar WolfCore Dev.',
         },
         cargando: 'Preparando el laboratorio…',
         reiniciar: 'Reiniciar laboratorio',
@@ -5428,6 +9373,37 @@ export const es = {
         rama: 'Rama',
         etiqueta: 'Etiqueta',
         archivo: 'Archivo',
+        descripciones: {
+          init: 'crea el repositorio',
+          status: 'muestra qué cambió',
+          add: 'prepara ese archivo para el commit',
+          addTodo: 'prepara todos los cambios',
+          commit: 'guarda lo preparado con su mensaje',
+          log: 'muestra el historial en forma de árbol',
+          diff: 'muestra los cambios aún sin preparar',
+          diffStaged: 'muestra los cambios ya preparados',
+          branch: 'lista las ramas',
+          branchN: 'crea una rama sin cambiarse a ella',
+          switch: 'cambia a esa rama',
+          switchC: 'crea la rama y cambia a ella',
+          merge: 'une esa rama con la actual',
+          mergeAbort: 'cancela la fusión en curso',
+          stash: 'aparta los cambios sin guardarlos',
+          stashList: 'lista lo apartado',
+          stashPop: 'recupera lo último apartado',
+          restore: 'descarta los cambios de ese archivo',
+          restoreStaged: 'saca el archivo de lo preparado',
+          resetSoft: 'deshace el último commit y conserva los cambios',
+          revert: 'crea un commit que anula el último',
+          remoteAdd: 'conecta el remoto local «origin»',
+          remoteV: 'muestra los remotos configurados',
+          fetch: 'descarga novedades sin mezclarlas',
+          pull: 'descarga y une las novedades',
+          push: 'sube la rama al remoto',
+          pushTags: 'sube las etiquetas al remoto',
+          tag: 'lista las etiquetas',
+          tagN: 'marca el commit actual con esa etiqueta',
+        },
         grupos: {
           basico: 'Lo básico',
           ramas: 'Ramas',
@@ -5491,24 +9467,57 @@ export const es = {
               texto: 'Se prepara colores.txt (add) y se hace el commit que cierra el merge.',
             },
           ],
+          progreso: (n: number, total: number) => `${n} de ${total} pasos hechos`,
+          queHace: 'Qué hace',
+          porQueTitulo: 'Por qué',
+          porQue: [
+            'Para practicar hace falta un repositorio con al menos un commit: es el punto de partida común de las dos ramas.',
+            'Una rama es una línea de trabajo aparte: lo que cambie aquí no toca main hasta que se fusione.',
+            'Mientras tanto main también avanza y cambia la MISMA línea: así se prepara el choque.',
+            'git merge intenta juntar las dos historias. Como las dos cambiaron la misma línea, no puede decidir solo y se detiene.',
+            'Resolver un conflicto es editar el archivo y dejar el texto final: quitar las marcas <<<<<<<, ======= y >>>>>>>.',
+            'git add marca el conflicto como resuelto y el commit termina el merge: el historial muestra las dos ramas unidas.',
+          ],
+          ordenes: 'Órdenes de este paso',
+          escribe: (archivo: string, texto: string) => `Escribe en ${archivo}: «${texto}»`,
+          reinicia: 'Reinicia el laboratorio (borra solo la carpeta de práctica)',
+          eligeAntes: 'Elija primero una versión de la línea.',
+          resultado: 'Lo que respondió git',
+          sinResultado:
+            'Pulse «Ejecutar este paso» y verá aquí, junto al paso, lo que responde git.',
+          fallo: 'Una orden falló de forma inesperada: lea la salida y pruebe «Empezar de nuevo».',
+          anterior: 'Anterior',
+          siguiente: 'Siguiente',
         },
+        modos: 'Modo del laboratorio',
+        modoGuiado: 'Ejercicio guiado',
+        modoLibre: 'Práctica libre',
       },
+    },
+    exportar: {
+      boton: 'Exportar',
+      pdf: 'PDF',
+      word: 'Word (.docx)',
+      preparando: 'Preparando el documento…',
+      hecho: 'Guía exportada',
+      tituloHttp: 'Guía de códigos y métodos HTTP',
+      tituloGit: 'Guía de Git y GitHub',
     },
   },
   editorCodigo: {
     intro: (mb: number) =>
-      `Editor ligero con resaltado para archivos de texto de hasta ${mb} MB. Elige el archivo en el diálogo del sistema; guardar siempre pide confirmación y deja antes una copia en la carpeta de datos de WolfCore Dev.`,
+      `Editor ligero con resaltado para archivos de texto de hasta ${mb} MB. Elija el archivo en el diálogo del sistema; guardar siempre pide confirmación y deja antes una copia en la carpeta de datos de WolfCore Dev.`,
     abrir: 'Abrir archivo…',
     abriendo: 'Abriendo…',
     guardar: 'Guardar',
     guardando: 'Guardando…',
     recargar: 'Recargar del disco',
-    vacio: 'Abre un archivo para empezar a editar.',
+    vacio: 'Abra un archivo para empezar a editar.',
     sinCambios: 'Sin cambios',
     conCambios: 'Cambios sin guardar',
     posicion: (linea: number, columna: number) => `Línea ${linea}, columna ${columna}`,
     areaTexto: (nombre: string) => `Editor de código: ${nombre}`,
-    salirTeclado: 'Para salir del editor con el teclado, pulsa Esc y después Tab.',
+    salirTeclado: 'Para salir del editor con el teclado, pulse Esc y después Tab.',
     guardado: 'Archivo guardado.',
     copiaPrevia: (ruta: string) => `Copia previa: ${ruta}`,
     cancelar: 'Cancelar',
@@ -5556,7 +9565,7 @@ export const es = {
     },
     descartar: {
       titulo: 'Cambios sin guardar',
-      texto: 'Hay cambios sin guardar en el editor. Si continúas, se pierden.',
+      texto: 'Hay cambios sin guardar en el editor. Si continúa, se pierden.',
       confirmar: 'Descartar cambios',
       seguir: 'Seguir editando',
     },
@@ -5586,11 +9595,20 @@ export const es = {
     },
   },
   limpiezaDisco: {
+    analizandoLargo:
+      'Analizando el disco: puede tardar medio minuto. Puede cancelar cuando quiera.',
+    nadaQueLiberar: 'Lo marcado no libera espacio (0 B): no hay nada que limpiar ahí.',
     intro:
-      'Primero se analiza y se ve cuánto ocupa cada cosa. No se borra nada hasta que lo confirmes, y nunca corre sola ni en segundo plano.',
+      'Primero se analiza y se ve cuánto ocupa cada cosa. No se borra nada hasta que usted lo confirme, y nunca corre sola ni en segundo plano.',
     analizar: 'Analizar',
     analizando: 'Analizando…',
     cancelarAnalisis: 'Cancelar',
+    analisisCancelado:
+      'Análisis cancelado: solo se muestran las categorías que llegaron a terminar.',
+    ilegibles: (n: number) =>
+      n === 1
+        ? '1 elemento no se pudo leer (sin permiso o en uso): se saltó.'
+        : `${n} elementos no se pudieron leer (sin permiso o en uso): se saltaron.`,
     vacio: 'No hay nada que limpiar.',
     categorias: {
       temp: {
@@ -5633,7 +9651,7 @@ export const es = {
     },
     bloqueos: {
       'navegador-abierto':
-        'Navegador abierto o en segundo plano: ciérralo del todo para limpiar su caché (en Edge, desactiva también el inicio rápido y las extensiones en segundo plano)',
+        'Navegador abierto o en segundo plano: ciérrelo del todo para limpiar su caché (en Edge, desactive también el inicio rápido y las extensiones en segundo plano)',
       'requiere-admin': 'Requiere ejecutar WolfCore Dev como administrador',
       'ruta-vetada': 'Ruta protegida: no se limpia',
       'temp-no-seguro':
@@ -5643,9 +9661,13 @@ export const es = {
     borradoPapelera: 'Van a la papelera del sistema',
     archivos: (n: number) => (n === 1 ? '1 archivo' : `${n} archivos`),
     carpetas: 'Por carpeta',
-    truncado: 'El análisis se cortó en el tope de archivos: hay más de lo que se muestra.',
+    truncado:
+      'El análisis se cortó en un tope (de archivos, de carpetas recorridas o de tiempo) para no tardar demasiado: hay más de lo que se muestra.',
     marcadas: (n: number, t: number) => `${n} de ${t} categorías marcadas`,
     total: (b: string) => `Se liberarían unos ${b}`,
+    limpiando: 'Limpiando…',
+    progresoArchivos: (a: number, b: number) => `Procesados ${a} de ${b} archivos`,
+    progresoBytes: (a: string, b: string) => `Liberados ${a} de unos ${b}`,
     limpiar: 'Limpiar lo marcado',
     confirmarTitulo: '¿Limpiar estas categorías?',
     confirmarTexto: (n: number) => `Se limpiarán ${n} categorías.`,
@@ -5663,7 +9685,7 @@ export const es = {
     saltados: (n: number) => `Se saltaron ${n} archivos`,
     cancelado: 'Limpieza cancelada: lo ya borrado se queda borrado.',
     topeEjecucion:
-      'Se llegó al tope de archivos de una ejecución: analice y limpie de nuevo para seguir.',
+      'Se llegó a un tope de esta ejecución (de archivos o de tiempo): analice y limpie de nuevo para seguir.',
     registroFallido:
       'No se pudo seguir escribiendo el registro de la limpieza, así que se paró: lo ya borrado está anotado hasta ese punto.',
     motivos: {
@@ -5680,20 +9702,167 @@ export const es = {
     otraVez: 'Volver a empezar',
     protegidas:
       'Nunca se toca: datos, respaldos, proyectos, bases ni archivos .env. Tampoco se siguen enlaces ni se sale de las rutas de esta lista.',
+    analizandoProgreso: (hechas: number, total: number) =>
+      `Categorías analizadas: ${hechas} de ${total}. Cada una aparece abajo en cuanto termina.`,
   },
   barra: {
+    contraerBuscador: 'Contraer el buscador a la lupa',
+    expandirBuscador: 'Mostrar el buscador completo',
+    plegarMenu: 'Plegar menú',
+    desplegarMenu: 'Desplegar menú',
+    memoriaAyuda: 'Elija cuánto: liviano, moderado o profundo',
+    discoEtiqueta: 'Liberar espacio en disco',
+    discoAyuda:
+      'Busca temporales y cachés que se pueden borrar; le enseña la lista antes de borrar nada',
+    atras: 'Atrás (Alt+←)',
+    adelante: 'Adelante (Alt+→)',
+    volverA: (pantalla: string) => `Volver a ${pantalla}`,
     paleta: 'Buscar o ejecutar un comando',
     atajoPaleta: 'Ctrl+K',
     tema: 'Cambiar tema',
     idioma: 'Cambiar idioma',
   },
+  temasUi: {
+    modo: 'Cómo se elige el tema',
+    modoFijo: 'Elegir un tema',
+    modoSistema: 'Seguir al sistema',
+    modoSistemaAyuda:
+      'El tema cambia con el modo claro u oscuro de su sistema. Pulse un tema claro para el modo claro y uno oscuro para el modo oscuro.',
+    paraClaro: 'Modo claro',
+    paraOscuro: 'Modo oscuro',
+    buscar: 'Buscar un tema',
+    sinResultados: 'Ningún tema coincide con la búsqueda.',
+    grupos: { claro: 'Claros', oscuro: 'Oscuros', degradado: 'Con degradado' },
+    grupoDegradadoAyuda:
+      'Un degradado suave en el fondo y tarjetas sólidas encima, para que el texto se lea nítido.',
+    nombres: {
+      claro: 'WolfCore claro',
+      oscuro: 'WolfCore oscuro',
+      aurora: 'Aurora',
+      atardecer: 'Atardecer',
+      oceano: 'Océano',
+      bosque: 'Bosque',
+      lavanda: 'Lavanda',
+      medianoche: 'Medianoche',
+    },
+    elegir: (nombre: string) => `Usar el tema ${nombre}`,
+    activo: 'En uso',
+    origen: (nombre: string, licencia: string) => `Paleta ${nombre} · ${licencia}`,
+    propio: 'Tema de WolfCore',
+    acentoDelTema: 'Del tema',
+    cristalSoloWolfcore: 'Solo está disponible en los temas WolfCore claro y oscuro.',
+    masTemas: 'Más temas…',
+    personalizar: 'Personalizar lista',
+    personalizarAyuda:
+      'Marque los temas que quiere ver. Los ocultos desaparecen de la galería y de los menús; puede volver a mostrarlos cuando quiera.',
+    listo: 'Listo',
+    conteo: (visibles: number, total: number) => `${visibles} de ${total} visibles`,
+    mostrarTodos: 'Mostrar todos',
+    enLista: (nombre: string) => `Mostrar el tema ${nombre} en la lista`,
+    oculto: 'Oculto',
+    fijo: 'Fijo',
+    fijoBase: 'Los temas base de WolfCore siempre se muestran.',
+    fijoActivo: 'Es el tema en uso: no se puede ocultar.',
+    fijoSistema: 'Se usa con «Seguir al sistema»: no se puede ocultar.',
+  },
+  grabacionExtra: {
+    resolucion: 'Resolución de salida',
+    resoluciones: {
+      original: 'Original',
+      '2160': '4K (2160p)',
+      '1440': '1440p',
+      '1080': '1080p',
+      '720': '720p',
+      '480': '480p',
+    },
+    esquinas: {
+      'inf-der': 'Abajo a la derecha',
+      'inf-izq': 'Abajo a la izquierda',
+      'sup-der': 'Arriba a la derecha',
+      'sup-izq': 'Arriba a la izquierda',
+    },
+    tamanos: { pequena: 'Pequeña', mediana: 'Mediana', grande: 'Grande' },
+    agrandar: 'Agrandar si el origen es más pequeño',
+    agrandarAyuda:
+      'Sin esto, un origen más pequeño que la resolución elegida se graba a su tamaño (agrandar no añade detalle).',
+    estimacionSinOrigen: 'Elija qué grabar para ver el tamaño estimado por minuto.',
+    formato: 'Formato',
+    mp4NoDisponible: 'MP4 no está disponible en este equipo: se graba en WebM.',
+    formatoAyuda:
+      'WebM (VP9 con Opus) funciona siempre. MP4 (H.264 con AAC) lo codifica la propia aplicación, sin programas externos, y se abre en casi cualquier reproductor.',
+    camara: 'Cámara web superpuesta',
+    camaraAyuda:
+      'Usa la cámara predeterminada; el sistema puede pedir permiso. Solo se enciende mientras graba.',
+    camaraEsquina: 'Esquina de la cámara',
+    camaraTamano: 'Tamaño de la cámara',
+    soloWindows: 'Solo Windows',
+    windowsMac: 'Windows y macOS',
+    clicsNota:
+      'Resaltar los clics y mostrar las teclas no está disponible: fuera de la aplicación el sistema no deja leerlos de forma fiable sin un programa aparte.',
+    formatoNota:
+      'Se guarda en WebM o, si su equipo lo admite, en MP4. En la vista previa puede recortar el inicio y el final y exportar un GIF corto. Todo ocurre en este equipo: nada se sube.',
+    alternativaNota: 'Si lo prefiere, su sistema también trae una grabadora propia:',
+    editar: 'Recortar y exportar',
+    inicio: 'Inicio (s)',
+    fin: 'Fin (s)',
+    marcarInicio: 'Inicio aquí',
+    marcarFin: 'Fin aquí',
+    rangoInvalido: 'Elija un inicio anterior al fin, con al menos medio segundo entre ambos.',
+    recortar: 'Recortar',
+    recortarAyuda:
+      'Se vuelve a grabar el tramo elegido (tarda lo que dura) y reemplaza la grabación sin guardar.',
+    recortada: 'Listo: la grabación quedó recortada.',
+    cancelar: 'Cancelar',
+    gif: 'GIF',
+    gifFps: 'Cuadros por segundo',
+    gifAncho: 'Ancho',
+    gifExportar: 'Exportar GIF…',
+    gifGuardado: 'GIF guardado en',
+    errorEdicion: 'No se pudo completar. Pruebe con un tramo más corto.',
+    vistaFormatoNota: 'WebM se abre en navegadores y en VLC; MP4, en casi cualquier reproductor.',
+    estimacion: (ancho: number, alto: number, fps: number, tamano: string) =>
+      `Saldrá a ${ancho}×${alto} a ${fps} fps: unos ${tamano} por minuto.`,
+    recortando: (pct: number) => `Recortando… ${pct} %`,
+    gifAyuda: (max: number) => `Del tramo elegido, como mucho ${max} s y sin sonido.`,
+    gifProgreso: (n: number, total: number) => `Cuadro ${n} de ${total}…`,
+    gifRecortado: (max: number) =>
+      `El tramo pasa de ${max} s: el GIF usa solo los primeros ${max} s.`,
+  },
   preferencias: {
+    efectoCristal: 'Efecto de cristal',
+    efectoCristalAyuda:
+      'Fondo con un degradado suave y superficies ligeramente translúcidas, sin desenfoque para que el texto se vea nítido. Se desactiva solo si su equipo pide menos transparencia.',
     titulo: 'Apariencia e idioma',
     descripcion: 'Los cambios se aplican al instante y se guardan en este equipo.',
     tema: 'Tema',
     temas: { sistema: 'Sistema', claro: 'Claro', oscuro: 'Oscuro' },
     idioma: 'Idioma',
-    idiomas: { es: 'Español', en: 'English', pt: 'Português', fr: 'Français' },
+    idiomas: {
+      es: 'Español',
+      en: 'English',
+      pt: 'Português',
+      fr: 'Français',
+      de: 'Deutsch',
+      it: 'Italiano',
+      ru: 'Русский',
+      zh: '简体中文',
+      ja: '日本語',
+      ko: '한국어',
+      hi: 'हिन्दी',
+      tr: 'Türkçe',
+      id: 'Bahasa Indonesia',
+      pl: 'Polski',
+      nl: 'Nederlands',
+      uk: 'Українська',
+      vi: 'Tiếng Việt',
+      th: 'ไทย',
+      sv: 'Svenska',
+      cs: 'Čeština',
+      ro: 'Română',
+      el: 'Ελληνικά',
+    },
+    /** Aviso junto a los idiomas que no son es, en, pt ni fr (la traducción es automática y revisada). */
+    traduccionParcial: 'Traducción parcial',
     acento: 'Color de acento',
     acentos: {
       indigo: 'Índigo',
@@ -5712,6 +9881,9 @@ export const es = {
     avanzadas: 'Mostrar secciones avanzadas',
     avanzadasAyuda:
       'Añade a la barra lateral las pantallas que casi no se usan, como Contenedores. También se llega a ellas con Ctrl+K.',
+    animacionInicio: 'Animación de inicio',
+    animacionInicioAyuda:
+      'Dibuja el logo con un trazo luminoso al abrir la aplicación. Se salta con un clic. Si Windows pide reducir el movimiento, solo se muestra un fundido corto.',
   },
   paleta: {
     titulo: 'Paleta de comandos',
@@ -5731,8 +9903,8 @@ export const es = {
     apagar: (servicio: string) => `Apagar ${servicio}`,
     iniciarTodo: 'Iniciar todos los servicios',
     detenerTodo: 'Detener todos los servicios',
-    iniciarWorkspace: (n: string) => `Encender el workspace ${n}`,
-    detenerWorkspace: (n: string) => `Apagar el workspace ${n}`,
+    iniciarWorkspace: (n: string) => `Encender el grupo ${n}`,
+    detenerWorkspace: (n: string) => `Apagar el grupo ${n}`,
     abrirSitio: (nombre: string) => `Abrir ${nombre} en el navegador`,
     traerCambios: (nombre: string) => `Traer cambios en ${nombre}`,
     irAServicio: (nombre: string) => `Ir al servicio ${nombre}`,
@@ -5740,19 +9912,115 @@ export const es = {
     versionesDe: (nombre: string) => `Versiones de ${nombre}`,
     abrirHerramienta: (nombre: string) => `Abrir ${nombre}`,
     clonar: 'Clonar un repositorio desde GitHub',
-    agregarProyecto: 'Agregar un proyecto',
+    agregarProyecto: 'Usar carpeta o repositorio existente',
     nuevoProyecto: 'Crear un proyecto nuevo',
     tema: (tema: string) => `Tema: ${tema}`,
     idioma: (idioma: string) => `Idioma: ${idioma}`,
     asistente: 'Ver el recorrido de bienvenida',
   },
   nuevoProyecto: {
+    requisitos: {
+      titulo: 'Lo que necesita este proyecto',
+      comprobando: 'Comprobando lo que hace falta…',
+      instalado: (v: string): string => (v ? `Instalado (${v})` : 'Instalado'),
+      seInstalara: (v: string, tam: string | null): string =>
+        `Falta: se instalará la versión ${v}${tam ? ` (${tam})` : ''}`,
+      sinVersion:
+        'Falta, y no se pudo consultar el catálogo de versiones (¿sin conexión a Internet?).',
+      manual: 'Falta: instálelo desde Servicios › Versiones.',
+      instalarFalta: 'Instalar lo que falta',
+      explicacion: 'Se descarga de la fuente oficial y se verifica su huella antes de instalarlo.',
+      reintentar: 'Reintentar',
+      volverAComprobar: 'Volver a comprobar',
+      todoListo: 'Todo listo: ya puede crear el proyecto.',
+      faltanAntes: 'Instale lo que falta antes de crear el proyecto.',
+      seInstalaraEnResumen: (n: string): string =>
+        `${n} no está instalado: en el resumen podrá instalarlo en un solo paso, antes de crear el proyecto.`,
+      errorComprobar: 'No se pudo comprobar lo que hace falta.',
+    },
+    final: {
+      listoEn: (url: string): string => `Proyecto listo en ${url}`,
+      abrirCarpeta: 'Abrir la carpeta',
+    },
+    terminal: {
+      abrir: 'Abrir una terminal en la carpeta al terminar',
+      cual: 'Terminal',
+    },
+    faltaRuntime: (n: string) =>
+      `Falta ${n}: instálelo desde Servicios antes de crear el proyecto.`,
+    categorias: {
+      frontend: 'Frontend',
+      backend: 'Backend',
+      estatico: 'Estático',
+    },
     titulo: 'Nuevo proyecto',
-    boton: 'Nuevo proyecto',
+    boton: 'Crear proyecto nuevo',
     descripcion:
       'Cree un proyecto desde cero: la carpeta, el sitio con HTTPS, la base de datos y su conexión.',
     pasos: { tipo: 'Tipo', datos: 'Datos', resumen: 'Resumen', crear: 'Creando' },
     tipos: {
+      php: { nombre: 'Página PHP', descripcion: 'Un index.php listo, sin descargas.' },
+      node: { nombre: 'Node.js mínimo', descripcion: 'Un server.js sin paquetes que descargar.' },
+      rails: {
+        nombre: 'Ruby on Rails',
+        descripcion: 'Ruby · rails new',
+      },
+      dotnet: {
+        nombre: '.NET',
+        descripcion: '.NET · dotnet new web',
+      },
+      go: {
+        nombre: 'Go',
+        descripcion: 'Go · net/http',
+      },
+      rust: {
+        nombre: 'Rust',
+        descripcion: 'Rust · Axum 0.8',
+      },
+      flask: {
+        nombre: 'Flask',
+        descripcion: 'Python · pip install flask',
+      },
+      django: {
+        nombre: 'Django',
+        descripcion: 'Python · django-admin startproject',
+      },
+      nest: {
+        nombre: 'NestJS',
+        descripcion: 'Node · nest new',
+      },
+      express: {
+        nombre: 'Express',
+        descripcion: 'Node · Express 5',
+      },
+      nuxt: {
+        nombre: 'Nuxt',
+        descripcion: 'Node · nuxi init',
+      },
+      next: {
+        nombre: 'Next.js',
+        descripcion: 'Node · Next.js 16',
+      },
+      astro: {
+        nombre: 'Astro',
+        descripcion: 'Node · create-astro',
+      },
+      angular: {
+        nombre: 'Angular',
+        descripcion: 'Node · ng new',
+      },
+      svelte: {
+        nombre: 'Svelte',
+        descripcion: 'Node · sv create',
+      },
+      vue: {
+        nombre: 'Vue',
+        descripcion: 'Node · create-vue',
+      },
+      react: {
+        nombre: 'React',
+        descripcion: 'Node · create-vite',
+      },
       laravel: {
         nombre: 'Laravel',
         descripcion: 'Con Composer; clave de aplicación, base y migraciones.',
@@ -5777,6 +10045,9 @@ export const es = {
       },
     },
     campos: {
+      nombreNormalizado: (nombre: string): string =>
+        `Se creará como «${nombre}» (sin tildes, en minúsculas y con guiones).`,
+      irAVersiones: 'Ir a Versiones',
       nombre: 'Nombre del proyecto',
       nombrePlaceholder: 'mi-tienda',
       nombreAyuda: (dominio: string) => `Será ${dominio}: minúsculas, números y guiones.`,
@@ -5841,6 +10112,7 @@ export const es = {
       huellaDebil: 'Confirme que entiende que la huella de WordPress es débil.',
     },
     acciones: {
+      requisitos: 'Instalar lo que falta',
       cambiarCarpeta: 'Elegir otra carpeta',
       cambiarBase: 'Cambiar el nombre de la base',
       cambiarNombre: 'Cambiar el nombre',
@@ -5874,14 +10146,22 @@ export const es = {
     },
   },
   importar: {
-    boton: 'Importar…',
-    titulo: 'Importar desde Laragon, XAMPP o Herd',
+    boton: 'Importar de otro programa',
+    titulo: 'Importar desde otros programas',
     intro:
       'Los sitios se vinculan donde están: no se mueve, copia ni modifica ninguna carpeta. Si quiere, también se copian sus bases de datos. WolfCore Dev solo lee las instalaciones de los otros programas.',
     buscando: 'Buscando instalaciones…',
-    nada: 'No se encontró Laragon, XAMPP ni Herd en las carpetas habituales.',
+    nada: 'No se encontró Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay ni EnvKit en las carpetas habituales.',
     errorVista: 'No se pudo buscar lo que se puede importar',
-    programas: { laragon: 'Laragon', xampp: 'XAMPP', herd: 'Herd' },
+    programas: {
+      laragon: 'Laragon',
+      xampp: 'XAMPP',
+      herd: 'Herd',
+      flyenv: 'FlyEnv',
+      wampserver: 'WampServer',
+      servbay: 'ServBay',
+      envkit: 'EnvKit',
+    },
     sitios: {
       titulo: 'Sitios',
       todos: 'Elegir todos',
@@ -5969,6 +10249,19 @@ export const es = {
     },
   },
   plantillas: {
+    renombrar: {
+      titulo: 'Cambiar el nombre de la plantilla',
+      hecha: (nombre: string) => `Plantilla renombrada a «${nombre}».`,
+      error: 'No se pudo cambiar el nombre de la plantilla',
+    },
+    carpeta: {
+      titulo: 'Plantilla desde una carpeta',
+      intro:
+        'Elija la carpeta de un proyecto: se guarda una copia de sus archivos como plantilla para empezar proyectos nuevos. Nunca se incluyen .env, vendor, node_modules, .git, claves ni archivos que parezcan contener un secreto.',
+      elegir: 'Elegir carpeta',
+      cambiar: 'Cambiar carpeta',
+      sinElegir: 'Aún no eligió ninguna carpeta.',
+    },
     guardarComo: 'Guardar como plantilla…',
     dialogo: {
       titulo: (nombre: string) => `Guardar «${nombre}» como plantilla`,
@@ -6001,11 +10294,13 @@ export const es = {
       cancelar: 'Cancelar',
     },
     lista: {
+      desdeCarpeta: 'Crear desde una carpeta',
+      editarEtiqueta: (nombre: string) => `Cambiar el nombre de la plantilla ${nombre}`,
       titulo: 'Mis plantillas',
       ayuda:
         'Empiece un proyecto nuevo con la receta, los ajustes y el esquema (sin datos) de uno que ya tiene.',
       vacia:
-        'Aún no hay plantillas. Guarde un proyecto como plantilla desde el menú de su tarjeta.',
+        'Aún no hay plantillas. Cree una desde una carpeta o guarde un proyecto desde el menú de su tarjeta.',
       conArchivosEtiqueta: 'con archivos',
       soloEsquema: 'receta y esquema',
       conBase: (motor: string) => `base ${motor} sin datos`,
@@ -6136,6 +10431,8 @@ export const es = {
       texto:
         'Instale MySQL, MariaDB, PostgreSQL o MongoDB desde Servicios para crear y administrar las bases de sus proyectos.',
       accion: 'Ir a Servicios',
+      externos: (n: string) =>
+        `Su equipo ya tiene ${n} de otro programa, pero WolfCore Dev no administra motores externos. Instale uno propio desde Servicios para crear, respaldar y restaurar bases aquí.`,
     },
     serviciosVacio: {
       titulo: 'Todavía no hay servicios instalados',
@@ -6221,7 +10518,7 @@ export const es = {
       titulo: 'Aún no hay proveedores de IA',
       texto:
         'Un proveedor (OpenAI, Anthropic, OpenRouter y otros) permite usar modelos en la nube desde sus agentes. La clave se guarda cifrada en este equipo.',
-      accion: 'Agregar proveedor',
+      accion: 'Agregar proveedor propio',
     },
     iaSinModelos: {
       titulo: 'Todavía no hay modelos locales',
@@ -6240,7 +10537,242 @@ export const es = {
       accion: '',
     },
   },
+  primerosPasos: {
+    titulo: 'Asistente de primeros pasos',
+    pasoDe: (n: number, total: number) => `Paso ${n} de ${total}`,
+    etiquetas: {
+      bienvenida: 'Bienvenida',
+      empezar: 'Empezar',
+      servidor: 'Servidor web',
+      stack: 'Tecnología',
+      https: 'HTTPS',
+      sitio: 'Primer sitio',
+    },
+    hecho: 'Hecho',
+    atras: 'Atrás',
+    omitir: 'Omitir este paso',
+    luego: 'Lo haré más tarde',
+    continuar: 'Continuar',
+    cerrar: 'Cerrar el asistente',
+    recomendado: 'Recomendado',
+    tardaMas: 'Tarda más',
+    yaHecho: 'Ya está hecho',
+    salir: {
+      titulo: '¿Dejar el asistente?',
+      texto: 'Lo ya instalado se queda. Puede volver a abrirlo desde Ajustes › General.',
+      seguir: 'Seguir aquí',
+      salir: 'Salir',
+    },
+    bienvenida: {
+      titulo: 'Bienvenido a WolfCore Dev',
+      texto:
+        'En unos minutos tendrá un servidor web, su lenguaje y, si quiere, una base de datos, con su primer sitio en https://mi-sitio.test. Puede saltarse cualquier paso.',
+      idioma: 'Idioma',
+      tema: 'Tema',
+      nota: 'Nada se instala ni cambia hasta que pulse el botón de cada paso.',
+      empezar: 'Empezar',
+    },
+    empezar: {
+      titulo: '¿Cómo quiere empezar?',
+      cero: 'Empezar desde cero',
+      ceroTexto: 'Instalamos solo lo que elija.',
+      importar: 'Traer mis proyectos',
+      importarTexto:
+        'De Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay o EnvKit. Verá la lista antes de importar.',
+      encontrado: (programa: string, n: number) =>
+        `Encontrado: ${programa} · ${n} ${n === 1 ? 'proyecto' : 'proyectos'}`,
+      ninguno:
+        'No encontramos Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay ni EnvKit en este equipo.',
+      abrirImportador: 'Abrir el importador',
+      perfil: 'Restaurar un perfil',
+      perfilTexto: 'Un archivo .wolfperfil exportado en otro equipo.',
+      abrirPerfil: 'Elegir el perfil',
+      otraPila: (programa: string) =>
+        `${programa} puede usar los puertos 80 y 3306. WolfCore Dev no lo detendrá: ciérrelo usted o use otro puerto en el paso siguiente.`,
+    },
+    servidor: {
+      titulo: 'Servidor web',
+      texto: 'Sirve sus sitios .test. Solo escucha en este equipo (127.0.0.1).',
+      nginx: 'Rápido y ligero. Sirve la mayoría de los proyectos.',
+      apache: 'Para sitios con .htaccess. Va detrás de Nginx.',
+      puertoOcupado: (puerto: number, programa: string) =>
+        `El puerto ${puerto} lo usa ${programa}. WolfCore Dev no lo detendrá.`,
+      usarOtroPuerto: 'Usar otro puerto',
+      sinArreglo: 'No hay un arreglo automático: cierre ese programa o revíselo en Doctor.',
+      puertoCambiado: 'Listo: WolfCore Dev usará otro puerto.',
+      carpeta: 'Carpeta de proyectos',
+      cambiar: 'Cambiar…',
+      vigilar: 'Añadir solos los proyectos nuevos de esta carpeta',
+      instalar: (nombre: string) => `Instalar ${nombre}`,
+    },
+    stack: {
+      titulo: 'Elija su tecnología',
+      texto: 'Un perfil marca lo habitual. Puede cambiar cualquier casilla.',
+      perfiles: {
+        php: 'PHP / Laravel',
+        wordpress: 'WordPress',
+        node: 'Node / JS',
+        python: 'Python',
+        go: 'Go',
+        rust: 'Rust',
+        personalizado: 'Personalizado',
+      },
+      lenguajes: 'Lenguajes y herramientas',
+      base: 'Base de datos',
+      ninguna: 'Ninguna',
+      componentes: {
+        php: 'Laravel, WordPress y PHP',
+        composer: 'Paquetes de PHP',
+        node: 'JavaScript y TypeScript',
+        python: 'Scripts, Django y FastAPI',
+        go: 'Servidores y herramientas con Go',
+        rust: 'Servidores rápidos y seguros con Rust',
+        mailpit: 'Correo de prueba',
+        redis: 'Caché y colas',
+      },
+      bases: {
+        mysql: 'La más compatible (8.4 LTS)',
+        mariadb: 'Compatible con MySQL',
+        postgresql: 'Para datos complejos',
+      },
+      sinVersion: 'Sin versión con huella oficial: no se ofrece.',
+      total: (tamano: string) =>
+        `Se descargarán ≈ ${tamano} desde las fuentes oficiales. Cada archivo se verifica con su huella SHA-256.`,
+      totalSinTamano:
+        'Se descarga desde las fuentes oficiales. Cada archivo se verifica con su huella SHA-256.',
+      nada: 'Todo lo marcado ya está instalado.',
+      instalar: (n: number) => `Instalar (${n})`,
+    },
+    plan: {
+      listo: 'Listo',
+      seInstalara: 'Se instalará',
+      cargando: 'Leyendo el catálogo…',
+    },
+    progreso: {
+      fases: {
+        esperando: 'En espera',
+        descargando: 'Descargando',
+        verificando: 'Verificando la huella',
+        extrayendo: 'Extrayendo',
+        compilando: 'Compilando',
+        listo: 'Listo',
+        error: 'Error',
+        cancelado: 'Cancelado',
+      },
+      cancelar: 'Cancelar',
+      reintentar: 'Reintentar',
+      reintentarFallidos: 'Reintentar lo que falló',
+      anuncio: (nombre: string, fase: string) => `${nombre}: ${fase}`,
+    },
+    https: {
+      titulo: 'Dominios .test y HTTPS',
+      texto:
+        'WolfCore Dev crea una autoridad de certificados solo para este equipo, limitada a nombres .test.',
+      instalada: 'De confianza en este equipo',
+      noInstalada: 'Aún no es de confianza',
+      instalar: 'Instalar autoridad local',
+      confirmarTitulo: 'Instalar la autoridad local',
+      confirmarTexto:
+        'Windows le mostrará un aviso de seguridad: confirme que confía en «WolfCore Dev». Solo sirve para nombres .test.',
+      firefox: 'También en Firefox (ciérrelo antes)',
+      node: 'También en Node.js (todas las terminales)',
+      hosts:
+        'Cada sitio añade la línea «127.0.0.1 nombre.test» al archivo hosts. Windows pide permiso de administrador cuando cambia.',
+      omitido:
+        'Sin ella, los sitios abren con un aviso del navegador. Puede hacerlo luego en Ajustes › HTTPS.',
+    },
+    sitio: {
+      titulo: 'Su primer sitio',
+      texto: 'Lo creamos ahora y lo abrimos en su navegador.',
+      opciones: {
+        php: {
+          titulo: 'Página PHP de inicio',
+          texto: 'Un index.php que muestra la versión de PHP.',
+          coste: 'Sin descargas · segundos',
+        },
+        laravel: {
+          titulo: 'Laravel',
+          texto: 'Una aplicación Laravel nueva.',
+          coste: 'Descarga paquetes · unos minutos',
+        },
+        node: {
+          titulo: 'Node.js',
+          texto: 'Un servidor mínimo en server.js.',
+          coste: 'Sin descargas · segundos',
+        },
+        react: {
+          titulo: 'Vite + React',
+          texto: 'Un proyecto React con Vite.',
+          coste: 'Descarga paquetes · unos minutos',
+        },
+      },
+      existente: 'Ya tengo un proyecto',
+      existenteTexto: 'Elija su carpeta en Proyectos: se sirve donde está, no se copia nada.',
+      elegirCarpeta: 'Elegir mi carpeta',
+      nombre: 'Nombre',
+      url: (url: string) => `Se abrirá en ${url}`,
+      nombreInvalido: 'Use minúsculas, números y guiones (hasta 40).',
+      nombreUsado: 'Ya hay un sitio con ese nombre.',
+      antes: 'Antes de crear',
+      sinCarpeta: 'Elija primero la carpeta de proyectos en el paso Servidor web.',
+      crear: (dominio: string) => `Crear ${dominio}`,
+      creando: 'Creando el sitio…',
+      fallo: 'No se pudo crear el sitio.',
+      deshacer: 'Deshacer lo creado',
+      deshacerTitulo: 'Deshacer lo creado',
+      deshacerTexto:
+        'Se quitará el sitio y su línea del archivo hosts. Si la carpeta solo tiene lo que creó el asistente, irá a la Papelera de reciclaje.',
+      deshecho: 'Se quitó el sitio.',
+      deshechoCarpeta: 'Se quitó el sitio y su carpeta está en la Papelera de reciclaje.',
+    },
+    final: {
+      titulo: 'Todo listo',
+      comprobando: 'Comprobando el sitio…',
+      ok: (url: string) => `${url} responde.`,
+      abrir: 'Abrir en el navegador',
+      irProyectos: 'Ir a Proyectos',
+      bloqueado: 'Algo impide abrir el sitio:',
+      bloqueos: {
+        servicio: (nombre: string) => `${nombre} está apagado.`,
+        puerto: (puerto: number, programa: string) => `El puerto ${puerto} lo usa ${programa}.`,
+        ca: 'El navegador aún no confía en la autoridad local.',
+        noResponde: (puerto: number) => `Nada responde en el puerto ${puerto}.`,
+      },
+      encender: 'Encender',
+      encenderTitulo: (nombre: string) => `Encender ${nombre}`,
+      encenderTexto: 'Se enciende solo en este equipo (127.0.0.1).',
+      comprobar: 'Volver a comprobar',
+      sinSitio: 'No creó un sitio: puede hacerlo cuando quiera desde Proyectos.',
+      cambios: 'Esto es lo que se cambió en su equipo',
+      sinCambios: 'No se cambió nada en su equipo.',
+      cambio: {
+        instalado: (nombre: string, version: string) =>
+          `${nombre} ${version}, en la carpeta de datos de WolfCore Dev`,
+        phpDefecto: (rama: string) => `PHP ${rama} es el de la terminal`,
+        carpeta: (ruta: string) => `Carpeta de proyectos: ${ruta}`,
+        ca: 'Autoridad local en los certificados de su usuario',
+        firefox: 'Firefox confía en la autoridad local',
+        node: 'Variable NODE_EXTRA_CA_CERTS de su usuario',
+        sitio: (dominio: string) => `Sitio ${dominio} y su línea en el archivo hosts`,
+        puerto: 'Un puerto de WolfCore Dev cambió para no chocar con otro programa',
+      },
+      recorrido: '¿Le enseñamos dónde está cada cosa?',
+      verRecorrido: 'Ver el recorrido (1 min)',
+      terminar: 'Terminar',
+    },
+    reabrir: {
+      ajustes: 'Asistente de primeros pasos',
+      ajustesAyuda:
+        'Prepara servidor web, lenguajes, HTTPS y un primer sitio. Marca lo que ya está hecho.',
+      abrir: 'Abrir',
+      paleta: 'Abrir el asistente de primeros pasos',
+      vacio: '¿Primera vez? Prepare su entorno en unos minutos.',
+      vacioBoton: 'Preparar mi entorno',
+    },
+  },
   asistenteInicio: {
+    animacionNota:
+      'Si no desea la animación del logo al abrir la aplicación, desactívela en Ajustes › Apariencia.',
     titulo: 'Recorrido de bienvenida',
     paso: (n: number, total: number) => `Paso ${n} de ${total}`,
     anterior: 'Anterior',
@@ -6287,6 +10819,267 @@ export const es = {
           'Empiece por encender un servicio o por crear su primer proyecto. Puede volver a ver este recorrido desde Ajustes › Apariencia.',
       },
     },
+  },
+  /** Respaldo cifrado en una carpeta sincronizada (F9). */
+  lobo: {
+    abrirEnChat: 'Abrir en el Chat',
+    abrirEnChatAyuda:
+      'Zen-Pas solo contesta sobre WolfCore Dev. Puede hacer esta pregunta en el Chat, que no ve el programa ni sus proyectos.',
+    fijas: {
+      saludo:
+        '¡Hola! Soy Zen-Pas, el asistente de WolfCore Dev. Puedo explicarle cómo usar la app, qué significa un error o un aviso, y sugerirle mejoras. ¿En qué le ayudo?',
+      gracias: '¡Con gusto! Si necesita algo más sobre WolfCore Dev, aquí estoy.',
+      despedida: '¡Hasta pronto! Cuando me necesite, ábrame desde el icono del lobo.',
+      ayuda:
+        'Soy Zen-Pas, el asistente de WolfCore Dev. Puede conversar conmigo de lo que quiera: la app, programación o cualquier duda. No tengo herramientas: no cambio ni ejecuto nada por mi cuenta, solo le explico cómo hacerlo.',
+      sinModelo:
+        'Para responder necesito un modelo de IA y ahora no hay ninguno disponible. Opción 1 (local y privada): encienda Ollama en Servicios e instale un modelo en IA › Modelos locales (por ejemplo, llama3.2). Opción 2: elija un proveedor de la nube en el selector de abajo.',
+    },
+    titulo: 'Zen-Pas, asistente de WolfCore Dev',
+    abrir: 'Abrir a Zen-Pas, el asistente',
+    cerrar: 'Cerrar a Zen-Pas',
+    ayudaMover: 'Arrástrelo o use las flechas para moverlo; Esc cierra el panel',
+    soloLectura:
+      'Solo lectura: Zen-Pas consulta el manual y el estado de la app, pero no cambia ni ejecuta nada.',
+    conversacion: 'Conversación con Zen-Pas',
+    vacio:
+      'Pregúnteme lo que quiera: cómo usar WolfCore Dev, qué significa un error, una duda de programación o cualquier otra cosa.',
+    rechazo: 'Solo puedo ayudarle con WolfCore Dev. Pruebe con una pregunta sobre la app.',
+    irA: (pantalla: string) => `Ir a ${pantalla}`,
+    fuentes: 'Fuentes del manual',
+    viaLocal: (modelo: string) => `Respondió ${modelo} en este equipo`,
+    viaNube: (nombre: string) => `Respondió ${nombre} (la pregunta salió del equipo)`,
+    nuevaConversacion: 'Nueva conversación',
+    pensando: 'Pensando…',
+    dondeSeProcesa: 'Dónde se procesa',
+    local: 'En este equipo (Ollama)',
+    saleDelEquipo: 'sale del equipo',
+    sinModeloLocal:
+      'Ollama no tiene ningún modelo instalado: instale uno en IA › Modelos locales o elija un proveedor de la nube.',
+    avisoNube: (nombre: string) =>
+      `Su pregunta, algunos fragmentos del manual y un resumen del estado sin nombres saldrán de este equipo hacia ${nombre}. Zen-Pas nunca envía claves ni archivos .env.`,
+    aceptoNube: 'Entiendo que mi pregunta sale de este equipo',
+    pregunta: 'Su pregunta',
+    ejemplo: 'Por ejemplo: ¿cómo creo una base de datos?',
+    cancelar: 'Cancelar',
+    preguntar: 'Preguntar',
+    enmascarado: 'Se ocultó una parte de la respuesta porque parecía un secreto.',
+  },
+  /** Copias de seguridad (G3d): Ajustes, asistente, restaurar y accesos. */
+  copias: {
+    titulo: 'Copias de seguridad',
+    integra:
+      'Copia íntegra: cada archivo coincide con su huella SHA-256. Sin cifrar, no se puede comprobar su origen.',
+    sinCifrarTitulo: 'Copia sin cifrar',
+    sinCifrarTexto:
+      'Sin cifrar: no se puede comprobar su origen. Cualquiera que pueda escribir en el destino pudo dejarla ahí. Ábrala solo si sabe que es suya.',
+    sinCifrarAbrir: 'Abrir de todos modos',
+    soloNube: (n: number) =>
+      n === 1
+        ? '1 archivo solo en la nube no se copió (está en OneDrive sin descargar).'
+        : `${n} archivos solo en la nube no se copiaron (están en OneDrive sin descargar).`,
+    configuracion: 'Configuración',
+    descripcion:
+      'Copias de sus proyectos, de las bases de WolfCore Dev y de su configuración en una carpeta sincronizada (OneDrive, Google Drive, Dropbox) o en un almacenamiento compatible con S3. Nunca llevan .env, claves ni node_modules.',
+    sinConfigurar:
+      'Todavía no hay copias configuradas. Elija dónde guardarlas, qué incluir y cuándo hacerlas.',
+    configurar: 'Configurar copias',
+    estados: {
+      ok: 'Al día',
+      error: 'Falló la última',
+      sin: 'Sin configurar',
+      curso: 'Copiando…',
+      nunca: 'Sin copias aún',
+    },
+    estado: 'Estado',
+    ultima: 'Última copia',
+    proxima: 'Próxima copia',
+    nunca: 'Todavía ninguna',
+    soloManual: 'Solo cuando usted la pida',
+    correcta: 'Correcta',
+    fallida: (motivo: string) => `Falló: ${motivo}`,
+    hacerAhora: 'Hacer copia ahora',
+    copiando: 'Haciendo la copia…',
+    hecha: (n: number) =>
+      n === 1
+        ? 'Copia guardada. Se conserva 1 copia.'
+        : `Copia guardada. Se conservan ${n} copias.`,
+    omitidos: (n: number) =>
+      n === 1
+        ? '1 elemento no entró (por ejemplo, una base con su servicio apagado).'
+        : `${n} elementos no entraron (por ejemplo, una base con su servicio apagado).`,
+    destino: 'Destino',
+    incluir: 'Qué incluir',
+    cuando: 'Cuándo',
+    cifrado: 'Cifrado',
+    cambiar: 'Cambiar',
+    probar: 'Probar conexión',
+    probarOk: 'Conexión correcta: se puede escribir en el destino.',
+    servicios: {
+      onedrive: 'OneDrive',
+      'google-drive': 'Google Drive',
+      dropbox: 'Dropbox',
+      otra: 'Otra carpeta',
+      s3: 'Compatible con S3',
+    },
+    opciones: {
+      proyectos: 'Proyectos',
+      git: 'Carpeta .git de cada proyecto',
+      bases: 'Bases de datos de WolfCore Dev',
+      config: 'Configuración de WolfCore Dev',
+    },
+    ayudas: {
+      proyectos: 'Sin node_modules ni vendor. Nunca .env ni archivos de claves.',
+      git: 'El historial de Git de cada proyecto (ocupa más).',
+      bases:
+        'Volcados de las instancias de WolfCore Dev encendidas. Nunca se toca un MySQL o PostgreSQL de otro programa.',
+      config: 'Sitios, versiones y ajustes, sin claves ni secretos.',
+    },
+    nadaIncluido: 'Nada elegido',
+    frecuencias: { manual: 'Manual', diaria: 'Cada día', semanal: 'Cada semana' },
+    frecuencia: 'Frecuencia',
+    hora: 'Hora',
+    dia: 'Día',
+    dias: ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'],
+    conservar: 'Copias que se conservan',
+    conservarAyuda: 'Las más antiguas de este equipo se borran solas (de 1 a 100).',
+    resumenCuando: (frecuencia: string, hora: string, conservar: number) =>
+      `${frecuencia} a las ${hora} · se conservan ${conservar}`,
+    resumenManual: (conservar: number) => `Manual · se conservan ${conservar}`,
+    programaAyuda:
+      'La copia se hace con WolfCore Dev abierto; si a esa hora estaba cerrado, se hace al abrirlo.',
+    cifrar: 'Cifrar con contraseña',
+    cifrarAyuda:
+      'AES-256-GCM con una clave derivada de su contraseña. Sin la contraseña no se puede restaurar: guárdela en un lugar seguro.',
+    sinCifrar: 'Sin cifrar',
+    cifradaRecordada: 'Cifradas · contraseña recordada en este equipo',
+    cifradaSinRecordar: 'Cifradas · se pide la contraseña en cada copia',
+    contrasena: 'Contraseña',
+    contrasenaRepetir: 'Repita la contraseña',
+    recordar: 'Recordar en este equipo (cifrada por el sistema)',
+    recordarAyuda: 'Las copias programadas solo pueden hacerse con la contraseña recordada.',
+    contrasenaGuardada: 'Contraseña recordada ✓',
+    olvidar: 'Olvidar',
+    problemaCorta: (n: number) => `La contraseña debe tener al menos ${n} caracteres.`,
+    problemaDistinta: 'Las dos contraseñas no coinciden.',
+    pedirTitulo: 'Contraseña de las copias',
+    pedirTexto: 'Escriba la contraseña con la que se cifran las copias. Se usa solo esta vez.',
+    continuar: 'Continuar',
+    lista: 'Copias guardadas',
+    listaVacia: 'Todavía no hay copias en este destino.',
+    actualizar: 'Actualizar',
+    alcances: { completa: 'Completa', proyecto: 'Proyecto', base: 'Base de datos' },
+    cifradaEtiqueta: 'Cifrada',
+    deOtroEquipo: 'De otro equipo',
+    restaurar: 'Restaurar…',
+    asistente: {
+      titulo: 'Configurar copias de seguridad',
+      pasos: ['Destino', 'Qué incluir', 'Cuándo y cifrado'],
+      atras: 'Atrás',
+      siguiente: 'Siguiente',
+      guardar: 'Guardar',
+      destinoAyuda:
+        'WolfCore Dev escribe un archivo por copia en el destino; en una carpeta sincronizada, el programa de la nube lo sube.',
+      detectadas: 'Carpetas sincronizadas de este equipo',
+      ningunaDetectada:
+        'No se encontró OneDrive, Google Drive ni Dropbox en este equipo. Elija otra carpeta o un almacenamiento S3.',
+      otraCarpeta: 'Otra carpeta…',
+      carpetaElegida: 'Carpeta elegida',
+      s3: 'Almacenamiento compatible con S3',
+      s3Ayuda: 'AWS S3, Cloudflare R2, Backblaze B2, Wasabi, MinIO… Solo con HTTPS.',
+      endpoint: 'Endpoint',
+      region: 'Región',
+      bucket: 'Bucket',
+      prefijo: 'Prefijo (opcional)',
+      estiloRuta: 'Direcciones de estilo ruta',
+      estiloRutaAyuda:
+        'Déjelo activo para MinIO y la mayoría de servicios compatibles; desactívelo si su proveedor pide bucket.dominio.',
+      clave: 'Clave de acceso',
+      secreta: 'Clave secreta',
+      guardada: 'Guardada ✓',
+      clavesAyuda: 'Se guardan cifradas por el sistema y nunca vuelven a mostrarse.',
+      oauth:
+        'La conexión directa con una cuenta de Google Drive, OneDrive o Dropbox (sin carpeta sincronizada) llegará más adelante.',
+      elegirDestino: 'Elija un destino para seguir.',
+      faltanClaves: 'Escriba la clave de acceso y la clave secreta.',
+      incluirAyuda:
+        'Lo que nunca entra: .env, claves privadas, credenciales de herramientas, node_modules y vendor.',
+      guardado: 'Copias de seguridad configuradas.',
+    },
+    restaurarTitulo: (fecha: string) => `Restaurar la copia del ${fecha}`,
+    abrir: 'Abrir la copia',
+    abriendo: 'Descargando y verificando la copia…',
+    contrasenaCopia: 'Esta copia está cifrada: escriba su contraseña.',
+    verificada: 'Copia verificada: cada archivo coincide con su huella SHA-256.',
+    proyectos: 'Proyectos',
+    archivos: (n: number, tamano: string) =>
+      n === 1 ? `1 archivo · ${tamano}` : `${n} archivos · ${tamano}`,
+    bases: 'Bases de datos',
+    baseReemplaza: 'Ya existe: se reemplaza (antes se guarda una instantánea).',
+    baseNueva: 'Se crea en su instancia de WolfCore Dev.',
+    baseApagada: 'Encienda su instancia de WolfCore Dev para restaurarla.',
+    config: 'Configuración de WolfCore Dev',
+    configAyuda:
+      'Se guarda como un perfil .wolfperfil: impórtelo desde Perfiles para ver qué cambia antes de aplicarlo.',
+    carpeta: 'Carpeta donde restaurar',
+    elegirCarpeta: 'Elegir carpeta…',
+    sinCarpeta: 'Ninguna carpeta elegida',
+    carpetaAyuda: 'Cada proyecto va a una subcarpeta nueva: nunca se sobrescribe nada.',
+    nadaElegido: 'Elija qué restaurar.',
+    confirmarTitulo: '¿Restaurar ahora?',
+    confirmarProyectos: (n: number) =>
+      n === 1 ? '1 proyecto irá a una carpeta nueva.' : `${n} proyectos irán a carpetas nuevas.`,
+    confirmarBases: (n: number) =>
+      n === 1
+        ? '1 base se restaura en su instancia de WolfCore Dev; si ya existe, se guarda antes una instantánea.'
+        : `${n} bases se restauran en sus instancias de WolfCore Dev; las que ya existen guardan antes una instantánea.`,
+    confirmarConfig: 'La configuración se guarda como un perfil para importarlo después.',
+    confirmar: 'Restaurar',
+    restaurado: 'Restauración terminada.',
+    restauradoProyecto: (nombre: string, carpeta: string) => `${nombre} → ${carpeta}`,
+    restauradoBase: (base: string) => `Base ${base} restaurada.`,
+    restauradoConfig: (archivo: string) => `Perfil de configuración: ${archivo}`,
+    inicio: {
+      ok: (hace: string) => `Copias: última ${hace}`,
+      error: (hace: string) => `Copias: falló la última (${hace})`,
+      nunca: 'Copias: todavía ninguna',
+      curso: 'Copias: haciendo una copia…',
+      sin: 'Copias de seguridad sin configurar',
+    },
+    menuProyecto: 'Copia en la nube ahora',
+    menuSinConfigurar: 'Primero configure las copias de seguridad en Ajustes.',
+    menuHecha: (nombre: string) => `Copia de ${nombre} guardada en la nube.`,
+    respaldarNube: 'Guardar también en la nube',
+    respaldarNubeAyuda: (destino: string) => `Además, una copia de esta base en: ${destino}`,
+    respaldarNubeHecha: 'Copia en la nube guardada.',
+    respaldarNubeFallo: 'El respaldo local está hecho, pero la copia en la nube falló.',
+  },
+  respaldoNube: {
+    titulo: 'Respaldo cifrado en la nube',
+    descripcion:
+      'WolfCore Dev guarda un archivo cifrado en una carpeta que sincroniza Google Drive, OneDrive o Dropbox. No inicia sesión en ninguna nube y no guarda su frase: sin ella nadie puede abrir el respaldo.',
+    aviso: 'Guarde la frase en un lugar seguro. Si la pierde, el respaldo no se puede recuperar.',
+    carpeta: 'Carpeta sincronizada',
+    sinCarpeta: 'Aún no ha elegido ninguna carpeta.',
+    elegir: 'Elegir carpeta…',
+    sugeridas: 'Carpetas detectadas',
+    copias: 'Copias que se conservan',
+    incluirBases: 'Incluir las bases de datos',
+    incluirCa: 'Incluir la CA y los certificados',
+    frase: 'Frase de cifrado',
+    fraseRepetida: 'Repita la frase',
+    problemas: {
+      frase_corta: (min: number) => `La frase debe tener al menos ${min} caracteres.`,
+      distinta: 'Las dos frases no coinciden.',
+    },
+    respaldar: 'Respaldar ahora',
+    hecho: (copias: number) => `Respaldo guardado y verificado. Copias en la carpeta: ${copias}.`,
+    listaTitulo: 'Respaldos en la carpeta',
+    vacia: 'No hay respaldos en esta carpeta.',
+    verificar: 'Verificar',
+    restaurar: 'Restaurar…',
+    verificado: 'El respaldo se abre con esa frase y está íntegro.',
+    pideFrase: 'Escriba la frase para verificar o restaurar.',
   },
   /** Resultado de importar o exportar un perfil (D26). */
   perfiles: {
@@ -6430,7 +11223,7 @@ export const es = {
         nueva: 'Nueva',
       },
       workspaces: {
-        titulo: 'Workspaces',
+        titulo: 'Grupos de arranque',
         texto:
           'Solo llevan referencias a bases de datos y servicios (los procesos de proyectos no viajan). Se validan contra lo que existe aquí y nunca arrancan solos.',
         existe: 'Ya tiene uno con el mismo id: se conserva el suyo',
@@ -6518,7 +11311,7 @@ export const es = {
           instancias: 'Instancias',
           bases: 'Bases',
           plantillas: 'Plantillas',
-          workspaces: 'Workspaces',
+          workspaces: 'Grupos de arranque',
           env: 'Archivos .env',
           ca: 'CA',
         },
@@ -6549,7 +11342,7 @@ export const es = {
           hecho: 'CA anterior quitada de la confianza.',
         },
         descartadosWorkspace: (lista: string) => `No existe aquí y se quitó: ${lista}`,
-        workspacesInvalidos: (n: number) => `${n} workspaces no válidos no se importaron.`,
+        workspacesInvalidos: (n: number) => `${n} grupos no válidos no se importaron.`,
         sustituida: (v: string) => `Se instaló ${v} en lugar de la versión del perfil.`,
         puerto: (de: number, a: number) => `Puerto ${de} → ${a}`,
         copiaEnv: (ruta: string) => `Copia del .env: ${ruta}`,
@@ -6560,6 +11353,10 @@ export const es = {
       'Esta CA puede firmar cualquier sitio web; impórtela solo si es la suya, compare la huella.',
     motivos: {
       procesos_quitados: 'Sus procesos (comandos de otro equipo) no se importaron.',
+      subdominios_quitados:
+        'Sus subdominios no viajan en un perfil: vuelva a activarlos en su tarjeta (se le pedirá confirmar el archivo hosts).',
+      bajo_demanda_quitado:
+        'Su arranque bajo demanda no viaja en un perfil: vuelva a configurarlo en su tarjeta.',
       tareas_quitadas:
         'Sus tareas programadas (comandos de otro equipo) no se importaron. Vuelva a crearlas o adóptelas desde wolfcore.yml.',
       tunel_con_nombre: 'Su túnel con nombre no viaja: vuelve al túnel rápido.',
@@ -6594,6 +11391,7 @@ export const es = {
     avisos: {
       ca_reemplazada:
         'La CA anterior de este equipo sigue en el almacén de confianza del sistema y ya no se usa. Puede quitarla desde aquí.',
+      instancia_no_incluida: p11cEs.ui.respaldo.instanciaNoIncluida,
       base_no_incluida: 'No se incluyó la base {base} ({instancia}).',
       sin_ca: 'No hay una CA en este equipo: el perfil va sin ella.',
       ca_no_importada: 'La CA del perfil no se importó: se usa la de este equipo o una nueva.',
@@ -6609,6 +11407,179 @@ export const es = {
     },
   },
 
+  inspectorHttp: {
+    intro:
+      'Reciba webhooks y peticiones de prueba en una dirección de este equipo y véalas al instante. Todo queda en memoria: nada se escribe en disco salvo que lo exporte.',
+    control: 'Control del inspector',
+    escuchando: 'Escuchando solo en este equipo (127.0.0.1)',
+    detenido: 'Detenido',
+    puerto: 'Puerto',
+    puertoAuto: 'Automático',
+    iniciar: 'Iniciar',
+    detener: 'Detener',
+    urlCubo: 'Envíe a',
+    copiarUrl: 'Copiar dirección',
+    tunelActivo: 'Expuesto en internet:',
+    tunel: 'Exponer con un túnel',
+    respuestaBoton: (codigo: number) => `Respuesta: ${codigo}`,
+    exportar: 'Exportar',
+    exportarJson: 'JSON',
+    exportarHar: 'HAR (herramientas del navegador)',
+    exportado: 'Archivo guardado. Las cabeceras sensibles van ocultas.',
+    limpiar: 'Limpiar',
+    recuento: (n: number, tam: string) => `${n} ${n === 1 ? 'petición' : 'peticiones'} · ${tam}`,
+    tope: 'Se guardan como mucho 200 peticiones o 20 MB (las más antiguas salen primero) y 1 MB de cuerpo por petición. Se detiene al cerrar la herramienta o la app.',
+    vacioTitulo: 'Todavía no ha llegado nada',
+    vacioTextoActivo: 'Envíe una petición a la dirección de arriba: aparecerá aquí al instante.',
+    vacioTextoApagado: 'Pulse «Iniciar» para recibir peticiones en una dirección local.',
+    ejemplo: 'Pruebe desde una terminal',
+    lista: 'Peticiones recibidas',
+    detalle: 'Detalle de la petición',
+    seleccione: 'Elija una petición para ver su detalle.',
+    desde: (ip: string, hora: string) => `desde ${ip} · ${hora}`,
+    copiarCurl: 'Copiar como cURL',
+    curlCopiado: 'cURL copiado; los valores sensibles van como <secreto>.',
+    curlConSecretos: 'cURL copiado con los valores sensibles que usted mostró.',
+    pestanas: {
+      cuerpo: 'Cuerpo',
+      cabeceras: 'Cabeceras',
+      consulta: 'Consulta',
+      firma: 'Firma',
+      reenviar: 'Reenviar',
+    },
+    sinCuerpo: 'La petición no trae cuerpo.',
+    sinConsulta: 'La petición no trae parámetros de consulta.',
+    verComo: 'Ver como',
+    vistas: { json: 'JSON', form: 'Formulario', texto: 'Texto', hex: 'Hex' },
+    tamanoCuerpo: (tam: string, tipo: string) => `${tam} · ${tipo}`,
+    truncado: (tam: string) => `Cuerpo truncado: se guardó el primer MB de ${tam}.`,
+    hexRecortado: (tam: string) => `Se muestran los primeros ${tam}.`,
+    oculta: 'Oculta por ser sensible',
+    mostrar: 'Mostrar',
+    ocultar: 'Ocultar',
+    firma: {
+      esquema: 'Proveedor de la firma',
+      github: 'GitHub',
+      stripe: 'Stripe',
+      generica: 'HMAC-SHA256',
+      cabecera: 'Cabecera con la firma',
+      secreto: 'Secreto del webhook',
+      verificar: 'Verificar',
+      ayuda:
+        'GitHub firma en X-Hub-Signature-256 y Stripe en Stripe-Signature. El secreto solo se usa para esta comprobación: no se guarda ni se registra.',
+      ok: 'Firma válida: el cuerpo no se alteró y lo envió quien conoce el secreto.',
+      noCoincide: 'La firma no coincide con ese secreto.',
+      sinCabecera: (c: string) => `La petición no trae la cabecera ${c}.`,
+      truncado: 'No se puede comprobar: el cuerpo está truncado.',
+      formato: 'La cabecera de la firma no tiene el formato esperado.',
+      antigua: (s: number) =>
+        `La marca de tiempo firmada tiene ${s} s: Stripe rechaza las de más de 300 s.`,
+    },
+    reenviarAyuda:
+      'Se envía con el mismo método, cabeceras y cuerpo a la URL que escriba (solo http y https; 10 s como mucho).',
+    incluirSensibles: (n: number) => `Incluir las cabeceras sensibles (${n})`,
+    incluirSensiblesAviso:
+      'Authorization, Cookie y las firmas viajarán tal cual a la URL de destino: hágalo solo si es suya.',
+    cabeceraNoValida: (n: string) =>
+      `Cabecera no válida: ${n}. El valor solo admite caracteres latinos (sin «€», «✓» ni emojis).`,
+    noReenviable: 'Esta petición no se puede reenviar: su cuerpo está truncado o es binario.',
+    urlDestino: 'URL de destino',
+    urlDestinoEj: 'Ej.: http://localhost:8000/webhook',
+    reenviar: 'Reenviar',
+    respuestaTitulo: 'Respuesta para el emisor',
+    respuestaAyuda:
+      'Lo que recibe quien envía la petición: código, cabeceras y cuerpo (hasta 64 KB).',
+    codigo: 'Código de estado',
+    cabeceras: 'Cabeceras',
+    cuerpo: 'Cuerpo',
+    guardarRespuesta: 'Guardar respuesta',
+    respuestaGuardada: 'Respuesta guardada.',
+    tuneles: {
+      titulo: 'Inspector de webhooks',
+      inactivo:
+        'El inspector no está escuchando. Inícielo en Herramientas › Cliente HTTP › Inspector y vuelva a pulsar «Exponer con un túnel».',
+      texto: (p: number) =>
+        `Escucha en el puerto ${p} de este equipo. Un túnel le da una dirección pública para recibir webhooks reales de GitHub, Stripe u otros servicios.`,
+      puerto: 'Puerto local',
+      publica: 'Dirección pública',
+      proveedor: 'Proveedor',
+      abrir: 'Abrir túnel',
+      abriendo: 'Abriendo…',
+      cerrar: 'Cerrar túnel',
+      volver: 'Volver al inspector',
+      detener: 'Detener inspector',
+      nota: 'El túnel se cierra al detener el inspector o al cerrar la app.',
+      confirmarTitulo: '¿Exponer el inspector en internet?',
+      confirmarTexto: (p: number) =>
+        `Cualquiera que tenga la dirección podrá enviar peticiones al puerto ${p} de este equipo y recibirá la respuesta configurada. Nada más del equipo queda expuesto.`,
+    },
+  },
+  registroSql: {
+    boton: 'Registro de consultas',
+    titulo: (nombre: string) => `Registro de consultas · ${nombre}`,
+    descripcion:
+      'Anota todas las consultas que recibe el servidor para ver en vivo qué hace su aplicación. Es un cambio de todo el servidor y solo se puede usar en los que gestiona WolfCore Dev.',
+    cargando: 'Leyendo el estado del registro…',
+    estadoTitulo: 'Estado del registro',
+    estadoActivo: 'Registrando todas las consultas',
+    estadoApagado: 'Registro apagado',
+    apagaEn: (min: number) => `Se apaga solo en ${min} min.`,
+    fines: {
+      usuario: 'Lo apagó usted.',
+      plazo: 'Se apagó solo al cumplirse el tiempo.',
+      tope: 'Se apagó solo al llegar al tope de tamaño.',
+      arranque: 'Se apagó solo: había quedado encendido de una sesión anterior.',
+      cierre: 'Se apagó al cerrar la app.',
+    },
+    noGestionada:
+      'Este servidor no lo gestiona WolfCore Dev: encender su registro cambiaría la configuración de otro programa, así que aquí no se ofrece.',
+    avisoSensible:
+      'El registro guarda cada consulta con sus valores (correos, contraseñas cifradas, datos personales) y crece deprisa: úselo solo mientras lo necesite. Se apaga solo, tiene tope de tamaño y se guarda en la carpeta de registros de WolfCore Dev.',
+    avisoSinValores:
+      'Este servidor tiene bases con datos reales: las consultas se muestran sin sus valores. El registro se apaga solo y tiene tope de tamaño.',
+    minutos: 'Apagar solo a los (min)',
+    activar: 'Encender registro',
+    desactivar: 'Apagar registro',
+    borrar: 'Borrar registro',
+    tamano: (actual: string, tope: string) => `Archivo: ${actual} de ${tope} como mucho`,
+    confirmarTitulo: '¿Cambiar el registro de todo el servidor?',
+    confirmarBorrarTitulo: '¿Borrar el archivo del registro?',
+    confirmarActivar: (nombre: string, min: number) =>
+      `${nombre} anotará todas las consultas de todas sus bases durante ${min} min; después se apagará solo.`,
+    confirmarDesactivar: (nombre: string) => `${nombre} dejará de anotar las consultas.`,
+    confirmarBorrar: 'Se borrará el archivo con las consultas registradas. No se puede deshacer.',
+    confirmarBorrarPg:
+      'En PostgreSQL las consultas van al registro del propio servicio: se vaciará entero, también sus mensajes de arranque. No se puede deshacer.',
+    confirmarBoton: 'Sí, cambiar',
+    activado: 'Registro encendido.',
+    desactivado: 'Registro apagado.',
+    borrado: 'Archivo del registro borrado.',
+    filtroTexto: 'Filtrar por texto',
+    filtroBase: 'Base',
+    filtroTipo: 'Tipo de sentencia',
+    umbral: 'Lenta desde (ms)',
+    pausar: 'Pausar',
+    seguir: 'Seguir',
+    limpiarVista: 'Limpiar vista',
+    sinDuracion:
+      'MySQL y MariaDB no anotan la duración en este registro: para las lentas, use Consultas lentas.',
+    sinCoincidencias: 'Ninguna consulta coincide con el filtro',
+    vacioTitulo: 'Todavía no hay consultas',
+    vacioActivo: 'Use su aplicación: las consultas aparecerán aquí en unos segundos.',
+    vacioApagado: 'Encienda el registro para ver las consultas en vivo.',
+    columnas: { hora: 'Hora', base: 'Base', tipo: 'Tipo', duracion: 'Duración', sql: 'SQL' },
+    tipos: {
+      select: 'Lectura',
+      insert: 'Inserción',
+      update: 'Actualización',
+      delete: 'Borrado',
+      ddl: 'Estructura',
+      transaccion: 'Transacción',
+      otra: 'Otra',
+    },
+    lenta: 'Lenta',
+    sqlOculto: 'SQL oculto (no se puede mostrar sin valores)',
+  },
   consultasLentas: {
     boton: 'Consultas lentas',
     titulo: (motor: string) => `Consultas lentas de ${motor}`,
@@ -6699,7 +11670,894 @@ export const es = {
     vacioTitulo: 'Esta base no tiene tablas',
     vacioTexto:
       'Cuando cree tablas (por ejemplo, con las migraciones de su proyecto) aparecerán aquí.',
+    volverAlDiagrama: 'Volver al diagrama',
   },
+  diagramaBd: {
+    boton: 'Ver diagrama',
+    titulo: (base: string) => `Diagrama de ${base}`,
+    descripcion:
+      'Solo lectura: tablas, claves y relaciones dibujadas, con zoom y arrastre. No se lee ningún dato de sus tablas.',
+    ayuda:
+      'Arrastre el fondo para moverse y use la rueda del ratón para acercar o alejar. Pulse una tabla para resaltar sus relaciones.',
+    calculando: 'Calculando el diagrama…',
+    error: 'No se pudo dibujar el diagrama de la base.',
+    recortado: (mostradas: number, total: number) =>
+      `Se dibujan ${mostradas} de ${total} tablas: las más cercanas a la elegida. Elija otra tabla para verla con sus relaciones.`,
+    fueraDeVista: (n: number) => `Relaciones con tablas fuera de la vista: ${n}`,
+    enfocar: 'Tabla de enfoque',
+    buscar: 'Buscar una tabla…',
+    acercar: 'Acercar',
+    alejar: 'Alejar',
+    ajustar: 'Ajustar a la ventana',
+    lienzo: 'Diagrama de las tablas de la base y sus relaciones',
+    tabla: (nombre: string, columnas: number) => `Tabla ${nombre} (${columnas} columnas)`,
+    otrasColumnas: (n: number) => `Otras columnas: ${n}`,
+    fk: 'FK',
+    leyenda:
+      'PK: clave primaria. FK: clave foránea. Cada línea une un campo con el campo al que apunta; 1:N significa que una fila de la tabla de destino puede tener muchas filas relacionadas, y 1:1 que solo una.',
+    esquema: 'Esquema',
+    todosEsquemas: 'Todos los esquemas',
+    exportarSvg: 'Exportar SVG',
+    exportarPng: 'Exportar PNG',
+    exportado: 'Diagrama guardado.',
+    errorExportar: 'No se pudo exportar el diagrama.',
+    topeAlcanzado: (n: number) =>
+      `Se alcanzó el límite de ${n} tablas leídas: la base tiene más y no aparecen en el diagrama.`,
+  },
+  tarjetaProyecto: {
+    detalles: 'Detalles',
+    compartir: 'Compartir',
+  },
+  clienteHttpUi: {
+    regionIdioma: 'Idioma por país (Accept-Language)',
+    regionPlaceholder: 'Elegir un país…',
+    respuesta: 'Respuesta',
+  },
+  guiaVideo: {
+    noDisponible: 'Este vídeo no está disponible en esta versión.',
+  },
+  avisoPlegable: {
+    verDetalles: 'Ver detalles',
+    ocultarDetalles: 'Ocultar detalles',
+    tunelesRapidos: 'Cómo funcionan los túneles rápidos',
+    seguridadBuzones: 'Notas sobre captadores y seguridad',
+    sinProveedores: 'Aún no hay proveedores SMTP remotos',
+  },
+  actualizaciones: {
+    titulo: 'Actualizaciones',
+    dialogoTitulo: 'Hay una versión nueva de WolfCore Dev',
+    versiones: (actual: string, nueva: string) =>
+      `Versión instalada: ${actual}. Versión nueva: ${nueva}.`,
+    notas: 'Novedades',
+    smartscreen:
+      'Windows puede mostrar una advertencia de SmartScreen porque WolfCore Dev todavía no está firmado con un certificado de código. La descarga se verifica con una huella (sha512) antes de instalarse.',
+    respaldoSinBases:
+      'Antes de instalar se guarda un respaldo de su configuración. No incluye las bases de datos ni las contraseñas: haga su propio respaldo de las bases si lo necesita. Nada se instala sin su confirmación.',
+    masTarde: 'Más tarde',
+    omitir: 'Omitir esta versión',
+    actualizarAhora: 'Actualizar ahora',
+    instalar: 'Instalar y reiniciar',
+    descargando: (porcentaje: number) => `Descargando… ${porcentaje} %`,
+    lista:
+      'La actualización está descargada y verificada. Al instalar, WolfCore Dev se cierra, se instala sin asistente (Windows puede pedirle permiso de administrador) y se vuelve a abrir solo.',
+    ajustes: {
+      sinClave:
+        'Las actualizaciones están desactivadas: esta versión no trae una clave de publicación configurada, así que no puede comprobar que una versión nueva sea auténtica. Puede ver las versiones publicadas en GitHub e instalarlas a mano.',
+      abrirPagina: 'Abrir la página de versiones',
+      reportar: 'Reportar un problema o pedir una función',
+      descripcion:
+        'WolfCore Dev busca versiones nuevas solo entre las publicadas oficialmente en GitHub y nunca instala una sin que usted lo confirme.',
+      buscarAlAbrir: 'Buscar actualizaciones al abrir',
+      buscarAhora: 'Buscar ahora',
+      alDia: 'WolfCore Dev está al día.',
+      ultima: (fecha: string) => `Última comprobación: ${fecha}`,
+      nunca: 'Todavía no se ha comprobado.',
+      omitida: (version: string) => `Versión omitida: ${version}`,
+      volverAvisar: 'Volver a avisar',
+    },
+  },
+  ayuda: {
+    descripcion:
+      'El manual de WolfCore Dev, con búsqueda. Pulse F1 en cualquier pantalla para abrir su capítulo.',
+    buscar: 'Busque en el manual… (p. ej. «cambiar el puerto», «crear una base»)',
+    capitulos: 'Capítulos',
+    resultados: (n: number) => (n === 1 ? '1 resultado' : `${n} resultados`),
+    sinResultados: (q: string) =>
+      `No encontramos «${q}» en el manual. Pruebe con otras palabras o pregúntele a Zen-Pas.`,
+    preguntarLobo: 'Preguntarle a Zen-Pas',
+    soloEspanol: 'El manual solo está disponible en español por ahora.',
+    exportar: {
+      boton: 'Exportar',
+      capituloPdf: 'Este capítulo en PDF',
+      capituloWord: 'Este capítulo en Word (.docx)',
+      completoPdf: 'Manual completo en PDF',
+      completoWord: 'Manual completo en Word (.docx)',
+      preparando: 'Preparando el documento…',
+      hecho: 'Documento guardado',
+    },
+    masEnManual: 'Más en el manual →',
+    capituloNoExiste: 'Ese capítulo no existe. Elija uno de la lista.',
+    grupoManual: 'Manual',
+  },
+  selectorModelo: {
+    vision: 'visión',
+    grupoCombos: 'Combos (varios proveedores con respaldo)',
+    comboEtiqueta: 'Combo',
+    etiqueta: 'Modelo',
+    automatico: 'Automático (primer modelo local disponible)',
+    grupoLocal: 'En este equipo',
+    grupoNube: 'Nube (la pregunta sale del equipo)',
+    nubeEtiqueta: 'Nube',
+    local: 'local',
+    nube: 'nube',
+    usando: 'Usando: {modelo} ({donde})',
+    ollamaApagado: 'Ollama no está encendido.',
+    encender: '¿Encender? (IA › Local)',
+    sinModelos: 'No hay modelos locales instalados.',
+    instalar: '¿Instalar uno? (IA › Local)',
+    buscar: 'Buscar de nuevo',
+  },
+  acercaDe: {
+    queEs:
+      'WolfCore Dev administra su entorno de desarrollo local en Windows: servicios, sitios .test con HTTPS, bases de datos, túneles, herramientas e IA, todo desde una sola aplicación.',
+    licenciaPrograma: 'WolfCore Dev se distribuye bajo la licencia MIT.',
+    notasTitulo: (v: string) => `Novedades de la versión ${v}`,
+    sinNotas: 'Esta versión no trae notas.',
+    anteriores: 'Versiones anteriores',
+    creditosTitulo: 'Créditos y licencias de terceros',
+    creditosTexto:
+      'WolfCore Dev se apoya en software libre. Esta lista se genera a partir de las dependencias de producción que viajan en la aplicación, con la licencia de cada una.',
+    verLicencias: (n: number) => `Ver las ${n} dependencias`,
+    ocultarLicencias: 'Ocultar la lista',
+    buscarLicencia: 'Buscar una dependencia…',
+    sinCoincidencias: 'Ninguna coincide.',
+    abrirManual: 'Abrir el manual',
+    abrirRepositorio: 'Repositorio y versiones',
+  },
+  // Etiquetas de capacidades de los modelos locales (D2b): ficha de Ollama o estimación por nombre.
+  capacidadesModelo: {
+    aria: 'Capacidades del modelo',
+    detalle: 'Familia, tamaño, cuantización y contexto según Ollama',
+    segunOllama: 'Según Ollama.',
+    estimada: 'Estimado por el nombre del modelo: Ollama no lo confirma.',
+    contexto: (n: string) => `${n} de contexto`,
+    ayuda: (nombre: string, descripcion: string, origen: string) =>
+      `${nombre}: ${descripcion}. ${origen}`,
+    nombres: {
+      vision: 'Visión',
+      audio: 'Audio',
+      herramientas: 'Herramientas',
+      codigo: 'Código',
+      razonamiento: 'Razonamiento',
+      embeddings: 'Embeddings',
+      contextoLargo: 'Contexto largo',
+    },
+    descripciones: {
+      vision: 'entiende imágenes',
+      audio: 'entiende audio',
+      herramientas: 'puede llamar a herramientas (funciones) de su aplicación',
+      codigo: 'pensado para programar y completar código',
+      razonamiento: 'razona paso a paso antes de responder',
+      embeddings: 'convierte texto en vectores para búsquedas; no sirve para conversar',
+      contextoLargo: 'admite textos largos de una vez',
+    },
+  },
+  // Gráfico de IA › Uso (D2b): barras apiladas por proveedor, tokens o coste.
+  graficoUso: {
+    titulo: (tokens: boolean): string =>
+      tokens ? 'Tokens por día y proveedor' : 'Coste estimado por día y proveedor',
+    metrica: 'Qué mostrar',
+    tokens: 'Tokens',
+    coste: 'Coste',
+    unidadTokens: 'tokens',
+    dias90: '90 días',
+    totalPeriodo: (tokens: string, coste: string) =>
+      `En el período: ${tokens} · ${coste} estimados`,
+    otros: 'Otros',
+    sinUso: 'Sin solicitudes este día',
+    solicitudes: (n: number) => (n === 1 ? '1 solicitud' : `${n} solicitudes`),
+    vacioTitulo: 'Sin uso en este período',
+    cargando: 'Cargando el historial de uso…',
+  },
+  panelDisco: {
+    limpiezaCompleta: 'Más opciones de limpieza',
+    buscando: 'Buscando qué se puede limpiar…',
+    nada: 'No hay nada seguro que limpiar ahora.',
+    recientes: 'No se tocan los temporales de menos de 24 horas ni lo que está en uso.',
+    limpiarX: (x: string) => `Limpiar ${x}`,
+    todoEnUso:
+      'No se liberó nada: los archivos están en uso. Cierre esos programas y pruebe de nuevo.',
+    soloPapelera: 'Todo fue a la papelera: el espacio vuelve al vaciarla.',
+    ahoraLibres: (x: string) => `Ahora hay ${x} libres.`,
+    usados: (u: string, t: string) => `${u} usados de ${t}`,
+  },
+  chat: {
+    pestana: 'Chat',
+    lista: 'Conversaciones',
+    nueva: 'Nueva conversación',
+    listaVacia: 'Todavía no hay conversaciones. Escriba su primer mensaje.',
+    sinTitulo: 'Conversación sin título',
+    renombrar: 'Cambiar nombre',
+    renombrarTitulo: 'Nombre de la conversación',
+    borrar: 'Borrar',
+    borrarTitulo: '¿Borrar esta conversación?',
+    borrarTexto: 'Se borrará «{titulo}» de este equipo. No se puede deshacer.',
+    borrarTodo: 'Borrar todo',
+    borrarTodoTitulo: '¿Borrar todo el historial del Chat?',
+    borrarTodoTexto: 'Se borrarán todas las conversaciones de este equipo. No se puede deshacer.',
+    cancelar: 'Cancelar',
+    cerrar: 'Cerrar',
+    exportar: 'Exportar a .md',
+    exportado: 'Conversación exportada.',
+    exportadoEl: 'Exportada desde WolfCore Dev el',
+    con: 'con',
+    usted: 'Usted',
+    modelo: 'Modelo',
+    sinAcceso:
+      'Este chat no ve su programa, sus proyectos ni sus archivos: solo lo que usted escriba, pegue o adjunte aquí.',
+    vacioTitulo: 'Converse de lo que quiera',
+    vacioTexto:
+      'Elija un modelo arriba y escriba su mensaje. Puede pegar texto o adjuntar un documento (PDF, Word, Excel, texto o código) y, con un modelo con visión, una imagen.',
+    sug1: 'Explícame un concepto con un ejemplo sencillo',
+    sug2: 'Ayúdame a redactar un correo formal',
+    sug3: 'Revisa y mejora este texto:',
+    sug4: 'Dame ideas para un proyecto pequeño',
+    escribir: 'Escriba su mensaje…',
+    enviar: 'Enviar',
+    detener: 'Detener',
+    reintentar: 'Reintentar',
+    copiar: 'Copiar',
+    copiado: 'Copiado',
+    copiarCodigo: 'Copiar el código',
+    codigo: 'código',
+    atajo: 'Intro envía · Mayús+Intro hace un salto de línea',
+    pensando: 'Pensando…',
+    razonamiento: 'Razonamiento del modelo',
+    incompleta: 'La respuesta se detuvo antes de terminar.',
+    cortada: 'La respuesta se cortó por el límite de longitud del proveedor.',
+    respondioRespaldo: 'Respondió el respaldo del combo.',
+    enEsteEquipo: 'En este equipo',
+    saleDelEquipo: 'Nube: el texto sale del equipo',
+    adjuntar: 'Adjuntar imagen',
+    sinVision:
+      'Este modelo no admite imágenes. Elija uno con visión (etiqueta «visión») para adjuntarlas.',
+    imagenTipo: 'Solo se admiten imágenes PNG, JPEG, WebP o GIF.',
+    imagenTamano: 'La imagen pesa más de {mb} MB.',
+    imagenMaximo: 'Se admiten hasta {n} imágenes por mensaje.',
+    imagenesMax: 'Hasta {n} imágenes de {mb} (PNG, JPEG, WebP o GIF).',
+    imagenesEnviadas: 'Imágenes enviadas: {n} (no se guardan en el historial).',
+    quitarImagen: 'Quitar imagen',
+    secretosTitulo: 'Parece que hay claves o secretos en su mensaje',
+    secretosTexto:
+      'Lo que sale de su equipo no se puede recuperar. Puede quitarlo del mensaje antes de enviarlo o enviarlo tal cual a sabiendas.',
+    secretosNota:
+      'Puede ser un falso positivo (por ejemplo, un identificador largo). El historial nunca guarda claves: se tapan al guardar.',
+    secretoClave: 'Clave o token',
+    secretoRotulado: 'Contraseña o valor secreto',
+    secretoPrivada: 'Clave privada',
+    secretoOpaca: 'Cadena larga sospechosa',
+    secretoLargo: '{n} caracteres',
+    quitarYEnviar: 'Quitar y enviar',
+    enviarAsi: 'Enviar así',
+    nubeTitulo: 'Este mensaje saldrá de su equipo',
+    nubeTexto:
+      'Lo que escriba en este chat (y las imágenes) se enviará por internet a {proveedores}. El proveedor puede conservarlo y su uso puede tener un coste según su plan. Si no quiere eso, elija un modelo local.',
+    nubeNota: 'Se le pregunta una sola vez por proveedor. Puede revocar el aviso cuando quiera.',
+    nubeAceptar: 'Entiendo, continuar',
+    nubeRevocar: 'Revocar aviso de la nube',
+  },
+  grabadora: {
+    vista: {
+      titulo: 'Grabación terminada',
+      recuperada: 'Esta grabación quedó de una sesión anterior que se cerró sin terminar.',
+      topeDuracion: 'Se detuvo al llegar al límite de duración.',
+      topeTamano: 'Se detuvo al llegar al límite de tamaño.',
+      cortadaPorError: 'Se cortó por un error; se conservó lo grabado hasta ahí.',
+      reproductor: 'Reproductor de la grabación',
+      sinVideo: 'No se pudo cargar el vídeo.',
+      duracion: 'Duración',
+      tamano: 'Tamaño',
+      formato: 'Formato',
+      guardadaEn: 'Guardada en',
+      rutaCopiada: 'Ruta copiada.',
+      errorAccion:
+        'No se pudo completar. Si era guardar, elija otro nombre o carpeta y compruebe el espacio libre.',
+      confirmarDescartar: '¿Descartar la grabación? Se borra y no se puede recuperar.',
+      descartarSi: 'Sí, descartar',
+      no: 'No',
+      guardar: 'Guardar como…',
+      copiarRuta: 'Copiar la ruta',
+      abrirCarpeta: 'Abrir la carpeta',
+      descartar: 'Descartar',
+      cerrar: 'Cerrar',
+      formatoNota:
+        'WebM se abre en navegadores y en VLC. Convertirlo a MP4 necesita ffmpeg, que aún no está en el catálogo de WolfCore Dev.',
+    },
+    titulo: 'Grabación de pantalla',
+    empiezaEn: 'Empieza en',
+    enPausa: 'En pausa',
+    grabando: 'Grabando',
+    guardando: 'Guardando…',
+    preparando: 'Preparando…',
+    pausar: 'Pausar',
+    reanudar: 'Reanudar',
+    detener: 'Detener',
+    cancelar: 'Cancelar',
+    atajo: 'Atajo para detener',
+    atajoOcupado: 'Otro programa usa el atajo: use Detener',
+    cercaDuracion: 'Cerca del límite de duración',
+    cercaTamano: 'Cerca del límite de tamaño',
+    audioSistema: 'Audio del sistema',
+    microfono: 'Micrófono',
+    pantalla: 'Pantalla',
+    ventana: 'Ventana',
+    area: 'Área',
+  },
+  iaUso: {
+    titulo: 'Historial de uso de IA',
+    descripcion:
+      'Cada solicitud que WolfCore Dev hace a un modelo: Zen-Pas, Chat, Telegram, pruebas y mensajes de commit.',
+    privacidad:
+      'Se guarda solo en este equipo y nunca incluye el texto de sus preguntas ni de las respuestas, ni claves. Nada sale de aquí.',
+    periodo: 'Período',
+    dias7: '7 días',
+    dias30: '30 días',
+    origen: 'Origen',
+    origenTodos: 'Todos los orígenes',
+    origenZenpas: 'Zen-Pas',
+    origenChat: 'Chat',
+    origenTelegram: 'Telegram',
+    origenCombo: 'Prueba de combo',
+    origenPrueba: 'Prueba de proveedor',
+    origenCommit: 'Mensaje de commit',
+    actualizar: 'Actualizar',
+    exportar: 'Exportar CSV',
+    borrar: 'Borrar historial',
+    solicitudes: 'Solicitudes',
+    conError: 'Con error: {n}',
+    tokens: 'Tokens',
+    tokensEntrada: 'Entrada',
+    tokensSalida: 'Salida',
+    tokensEstimados: 'Estimados (≈ 4 caracteres por token) en {n} solicitudes',
+    coste: 'Coste',
+    costeEstimado: 'estimado',
+    sinPrecioN: 'Sin precio en la tabla: {n} (no suman)',
+    duracion: 'Duración media',
+    vacio: 'Todavía no hay solicitudes en este período.',
+    graficaTitulo: 'Tokens por día',
+    graficaAria: 'Gráfico de tokens de entrada y de salida por día',
+    graficaDia: '{dia}: {solicitudes} solicitudes, {entrada} de entrada y {salida} de salida',
+    tablaTitulo: 'Por proveedor y modelo',
+    colProveedor: 'Proveedor',
+    colModelo: 'Modelo',
+    colSolicitudes: 'Solicitudes',
+    colErrores: 'Errores',
+    colEntrada: 'Entrada',
+    colSalida: 'Salida',
+    colCoste: 'Coste estimado',
+    local: 'local',
+    sinPrecio: 'sin precio',
+    notaPrecios:
+      'El coste es una estimación con una tabla de precios incluida en la aplicación (fecha: {fecha}), en dólares por millón de tokens. Los precios pueden variar y su cuenta puede tener otras tarifas: no es una factura. Los modelos locales cuestan 0.',
+    retencion: 'Se conservan {dias} días; lo más antiguo se borra solo.',
+    borrarTitulo: '¿Borrar el historial de uso de IA?',
+    borrarTexto: 'Se borran todas las solicitudes guardadas. No se puede deshacer.',
+    borrarConfirmar: 'Borrar historial',
+    borrado: 'Historial borrado',
+    exportado: 'Archivo CSV guardado',
+    errorLeer: 'No se pudo leer el historial de uso de IA',
+  },
+  multimedia: {
+    pestana: 'Voz',
+    adjuntar: 'Adjuntar imagen',
+    sinVision: 'Este modelo no admite imágenes: elija uno con visión (etiqueta «visión»).',
+    imagenesSinVision:
+      'El modelo elegido no admite imágenes: elija uno con visión o quítelas para preguntar.',
+    imagenTipo: 'Ese archivo no es una imagen PNG, JPEG, WebP o GIF.',
+    imagenTamano: 'La imagen pesa más de {mb} MB.',
+    imagenMaximo: 'Se admiten hasta {n} imágenes por mensaje.',
+    imagenPixeles: 'La imagen tiene demasiados píxeles (más de {mp} megapíxeles).',
+    quitarImagen: 'Quitar imagen',
+    imagenAdjunta: 'Imagen adjunta',
+    preguntaImagen: '¿Qué muestra esta imagen y qué significa en WolfCore Dev?',
+    dictar: 'Dictar con el micrófono',
+    dictadoParar: 'Parar y transcribir',
+    dictadoCancelar: 'Cancelar el dictado',
+    grabando: 'Grabando',
+    transcribiendo: 'Transcribiendo…',
+    muyCorto: 'La grabación fue demasiado corta.',
+    sinMicrofono:
+      'No se pudo usar el micrófono. Compruebe que esté conectado y que Windows permita usarlo a las aplicaciones de escritorio.',
+    configurarVoz: 'Configurar en IA › Voz',
+    motivos: {
+      desactivado: 'El dictado por voz está desactivado en IA › Voz.',
+      sinMotor:
+        'Falta el programa de transcripción local: instálelo en Herramientas › Voz a texto o elija un proveedor en IA › Voz.',
+      sinModeloLocal: 'Falta un modelo de transcripción: instálelo en Herramientas › Voz a texto.',
+      sinProveedor: 'Elija en IA › Voz el proveedor que transcribe.',
+      proveedorSinAudio: 'El proveedor elegido no ofrece transcripción de audio.',
+      sinModelo: 'Indique en IA › Voz el modelo de transcripción del proveedor.',
+      sinClave: 'El proveedor elegido no tiene clave guardada: añádala en IA › Nube.',
+      nubeSinAceptar: 'Acepte en IA › Voz que el audio sale de su equipo hacia ese proveedor.',
+      desconocido: 'No se pudo comprobar el dictado por voz.',
+    },
+    leer: 'Leer en voz alta',
+    pausar: 'Pausar',
+    seguir: 'Seguir',
+    parar: 'Parar',
+    bloqueCodigo: 'Bloque de código',
+    /** Lo que se dice con la voz de un proveedor en lugar de una ruta o una clave. */
+    marcadoresLectura: { ruta: 'una ruta', clave: 'una clave' },
+    ajustes: {
+      titulo: 'Voz',
+      intro:
+        'Dicte sus preguntas a Zen-Pas y al Chat, y escuche las respuestas. El audio nunca se guarda.',
+      dictadoTitulo: 'Dictado por voz',
+      dictadoIntro:
+        'Cómo se pasa a texto lo que dice al micrófono (y las notas de voz del bot de Telegram).',
+      viaLocal: 'En este equipo',
+      viaProveedor: 'Con un proveedor',
+      viaNinguna: 'Desactivado',
+      localExplica: 'whisper.cpp transcribe en su equipo: el audio no sale de él.',
+      faltaMotor:
+        'Falta el programa de transcripción (whisper.cpp). Se instala, con su huella oficial, en Herramientas › Voz a texto.',
+      faltaModelo: 'Falta un modelo de transcripción. Instale uno en Herramientas › Voz a texto.',
+      abrirVozATexto: 'Abrir Voz a texto',
+      modeloLocal: 'Modelo',
+      automatico: 'Automático (el mejor instalado)',
+      proveedorExplica:
+        'Un proveedor de IA › Nube que transcriba audio (OpenAI, Groq u otro compatible). Si su dirección no es de este equipo, el audio sale de él.',
+      sinProveedores:
+        'No hay ningún proveedor que transcriba audio. Añada uno de tipo OpenAI o compatible (por ejemplo, Groq) en IA › Nube.',
+      proveedor: 'Proveedor',
+      modelo: 'Modelo de transcripción',
+      modeloEjemplo: 'p. ej., whisper-1',
+      nube: 'nube',
+      enEsteEquipo: 'en este equipo',
+      avisoNube:
+        'Con {proveedor}, el audio que dicte y las notas de voz del bot de Telegram salen de su equipo hacia ese servicio.',
+      aceptoNube: 'Entiendo que el audio sale de mi equipo',
+      coste:
+        'Si el proveedor cobra la transcripción, cada dictado aparece en IA › Uso como «sin precio»: la tabla de la app no tiene precios por minuto de audio.',
+      idioma: 'Idioma del dictado',
+      idiomaApp: 'Idioma de la app ({idioma})',
+      idiomaAuto: 'Detectarlo',
+      listo: 'Listo para dictar con {quien}.',
+      guardar: 'Guardar',
+      guardado: 'Ajustes de voz guardados',
+      sinGuardar: 'Hay cambios sin guardar.',
+      lecturaTitulo: 'Lectura en voz alta',
+      lecturaIntroNatural:
+        'Las respuestas se leen con voces naturales o del sistema, sin conexión. Los bloques de código no se leen.',
+      lecturaIntro:
+        'Las respuestas se leen con las voces de Windows, sin conexión. Los bloques de código no se leen.',
+      lecturaAuto: 'Leer las respuestas automáticamente (Zen-Pas y Chat)',
+      voz: 'Voz',
+      vocesNaturales: 'Voces naturales',
+      vocesSistema: 'Voces del sistema',
+      descargarNaturales: 'Descargar voces naturales',
+      naturalesAyuda:
+        'Las voces naturales se generan en este equipo y suenan mucho mejor que las del sistema. Si no hay ninguna instalada, se usa la del sistema.',
+      vozAutomatica: 'Automática (idioma de la app)',
+      probar: 'Probar la voz',
+      muestra: 'Hola, soy Zen-Pas. Así sonarán las respuestas.',
+      sinVoces:
+        'Windows no tiene voces para este idioma: se usará la predeterminada. Puede añadir voces en Configuración › Hora e idioma › Voz.',
+      sinSintesis: 'Este equipo no ofrece síntesis de voz.',
+      comoTranscribe: 'Cómo se transcribe',
+      agregarProveedor: 'Agregar proveedor',
+      guardarSinProveedor: 'Agregue un proveedor para poder guardar.',
+      guardarSinModelo: 'Escriba el nombre del modelo para poder guardar.',
+      guardarSinAviso: 'Marque que entiende que el audio sale de su equipo para poder guardar.',
+      agregarAyudaDictado:
+        'OpenAI y Groq transcriben con Whisper: en «Agregar proveedor» elija OpenAI, o «Compatible» con la plantilla de Groq.',
+      sinAudioEtiqueta: 'no transcribe audio',
+      sinAudioNota: 'No transcriben audio: {nombres}.',
+      nubeLecturaTitulo: 'Voz de un proveedor (opcional)',
+      nubeLecturaIntro:
+        'Por omisión las respuestas se leen en este equipo. Si prefiere una voz de OpenAI u otro proveedor compatible, elíjala aquí. El bot de Telegram sigue respondiendo con las voces de este equipo.',
+      modeloVoz: 'Modelo de voz',
+      modeloVozEjemplo: 'p. ej., gpt-4o-mini-tts',
+      vozNube: 'Voz del proveedor',
+      vozNubeEjemplo: 'p. ej., alloy',
+      sinVozEtiqueta: 'sin voces',
+      sinVozNota: 'No ofrecen voces: {nombres}.',
+      sinProveedoresLectura:
+        'No hay ningún proveedor con voces. Agregue uno de tipo OpenAI (o uno compatible que ofrezca /audio/speech).',
+      agregarAyudaLectura:
+        'OpenAI ofrece voces (gpt-4o-mini-tts, tts-1): en «Agregar proveedor» elija OpenAI.',
+      avisoNubeLectura:
+        'Con {proveedor}, el texto de las respuestas que se lean en voz alta sale de su equipo hacia ese servicio: las de Zen-Pas y del Chat, también cuando las escribe un modelo local, incluido lo que tomen de los documentos adjuntos. Las rutas y lo que parezca una clave no se envían.',
+      aceptoNubeLectura: 'Entiendo que el texto sale de mi equipo',
+      costeLectura: 'Si el proveedor cobra las voces, cada lectura queda anotada en IA › Uso.',
+      guardarVozNube: 'Guardar la voz del proveedor',
+      quitarVozNube: 'Quitar la voz del proveedor',
+      vozNubeGuardada: 'Voz del proveedor guardada',
+      vozNubeQuitada: 'Se quitó la voz del proveedor: las respuestas se leen en este equipo.',
+      vocesNube: 'Voz de un proveedor',
+      listoLectura: 'Lista para leer con {quien}.',
+      motivosLectura: {
+        sinConfigurar: 'Sin voz de proveedor: las respuestas se leen en este equipo.',
+        sinProveedor: 'El proveedor elegido ya no existe.',
+        proveedorSinVoz: 'El proveedor elegido no ofrece voces.',
+        sinModelo: 'Indique el modelo de voz del proveedor.',
+        sinVoz: 'Indique la voz del proveedor.',
+        sinClave: 'El proveedor elegido no tiene clave guardada: añádala en IA › Nube.',
+        nubeSinAceptar: 'Acepte que el texto sale de su equipo hacia ese proveedor.',
+      },
+    },
+  },
+  panelDiagrama: {
+    ayuda:
+      'Arrastre el fondo para moverse y use la rueda del ratón para acercar o alejar. Pulse una tabla (o búsquela) para centrarla, resaltar sus relaciones y ver sus detalles a la derecha.',
+    cerrar: 'Cerrar el panel',
+    clavePrimaria: 'Clave primaria',
+    claveForanea: (destino: string) => `Clave foránea hacia ${destino}`,
+    admiteNulo: 'admite NULL',
+    noNulo: 'NOT NULL',
+    porDefecto: (valor: string) => `por defecto ${valor}`,
+    referenciaA: 'Referencia a…',
+    laReferencian: 'La referencian…',
+    ninguna: 'Ninguna.',
+    verEnEsquema: 'Ver en Esquema',
+  },
+  maquinaPodman: {
+    sinMaquinaTitulo: 'Podman no tiene una máquina',
+    sinMaquina:
+      'En Windows, Podman ejecuta los contenedores dentro de una máquina virtual ligera (WSL 2). Este equipo todavía no tiene ninguna; por eso Podman no responde.',
+    avisoCrear:
+      'Se descarga la imagen oficial de la máquina de Podman (alrededor de 1 GB) y se crea con WSL 2. Si WSL no está instalado, Podman intentará instalarlo y Windows puede pedir permisos de administrador o reiniciar.',
+    crear: 'Crear y encender la máquina de Podman',
+    confirmarCrearTitulo: '¿Crear la máquina de Podman?',
+    confirmarCrear:
+      'Se ejecutará «podman machine init --now» con la configuración por omisión de Podman. Puede tardar varios minutos y se puede cancelar.',
+    apagadaTitulo: (nombre: string) => `La máquina de Podman «${nombre}» está apagada`,
+    apagada: 'Mientras esté apagada, Podman no puede listar ni ejecutar contenedores.',
+    encender: 'Encender máquina',
+    encendida: 'Máquina encendida',
+    apagar: 'Apagar máquina',
+    confirmarApagarTitulo: '¿Apagar la máquina de Podman?',
+    confirmarApagar: (nombre: string) =>
+      `Se apagará la máquina «${nombre}» y se detendrán todos los contenedores que corren en ella.`,
+    encendidaSinRespuesta:
+      'La máquina está encendida, pero Podman todavía no responde. Espere unos segundos y pulse «Refrescar».',
+    desconocidoTitulo: 'No se pudo leer el estado de la máquina de Podman',
+    desconocido:
+      'Podman no respondió a «podman machine list». Compruebe su instalación y vuelva a intentarlo.',
+    reintentar: 'Reintentar',
+    cancelar: 'Cancelar',
+    paciencia: 'La primera vez descarga alrededor de 1 GB: puede tardar varios minutos.',
+    operacion: {
+      crear: 'Creando la máquina de Podman…',
+      encender: 'Encendiendo la máquina de Podman…',
+      apagar: 'Apagando la máquina de Podman…',
+    },
+    hecho: {
+      crear: 'Máquina de Podman creada y encendida.',
+      encender: 'Máquina de Podman encendida.',
+      apagar: 'Máquina de Podman apagada.',
+    },
+    cpus: (n: number) => `${n} CPU`,
+    memoria: (gb: number) => `${gb} GB de memoria`,
+    disco: (gb: number) => `${gb} GB de disco`,
+  },
+  versionesAntiguas: {
+    compilacion: {
+      ts: 'TS',
+      nts: 'NTS',
+      ayuda: {
+        ts: 'Thread Safe: para cargar PHP como módulo de Apache. WolfCore Dev usa PHP por FastCGI (php-cgi): si no sabe cuál elegir, instale la NTS. Las dos van en la misma carpeta: instalar una reemplaza a la otra.',
+        nts: 'Non Thread Safe: la que usa WolfCore Dev (FastCGI con php-cgi). Las dos van en la misma carpeta: instalar una reemplaza a la otra.',
+      },
+    },
+    notas: {
+      php74:
+        'PHP 7.4 dejó de recibir parches de seguridad el 28-11-2022. Necesita el Visual C++ 2015–2022 de 64 bits (VC15) instalado en Windows. Úsela solo para mantener un proyecto antiguo en este equipo.',
+    },
+    mostrar: 'Mostrar versiones antiguas',
+    aviso:
+      'Se muestran también las versiones sin soporte: ya no reciben parches de seguridad. Úselas solo para probar o mantener un proyecto que las necesite, nunca en algo expuesto.',
+  },
+  insigniaCalidad: {
+    baja: 'Calidad baja',
+    media: 'Calidad media',
+    alta: 'Calidad alta',
+  },
+  vocesTts: {
+    licencias: {
+      'public-domain': 'Dominio público',
+      'no-card': 'sin ficha publicada',
+      'see-card': 'ver la ficha de la voz',
+      'all-rights-reserved': 'Todos los derechos reservados',
+    },
+    retirada: 'retirada del catálogo',
+    noComercial: 'solo uso no comercial',
+    niveles: {
+      natural: 'Natural',
+      alta: 'Alta',
+      media: 'Media',
+      basica: 'Básica',
+    },
+    generos: {
+      f: 'Voz femenina',
+      m: 'Voz masculina',
+    },
+    licencia: 'Licencia: {licencia}',
+    kokoroTitulo: 'Voces Kokoro',
+    masNatural: 'Las más naturales',
+    kokoroNombre: 'Paquete de voces Kokoro',
+    kokoroDetalle: '{n} voces en {idiomas}. Una sola descarga para todas.',
+    vocesIncluidas: 'Voces incluidas',
+    piperTitulo: 'Voces Piper',
+    piperAyuda:
+      'Una descarga por voz. La etiqueta de color indica la calidad: verde alta, naranja media y rojo baja.',
+    filtroIdioma: 'Idioma de las voces',
+    todos: 'Todos los idiomas',
+  },
+  exploradorIa: {
+    nube: {
+      gratis: 'Gratis',
+      creditos: 'Con créditos',
+      urlBase: 'Dirección',
+      modelo: 'Modelo',
+      crearClave: 'Crear la clave',
+      cuenta:
+        'Sustituya ID_DE_CUENTA en la dirección por el identificador de su cuenta de Cloudflare.',
+      verificado: (fecha: string) =>
+        `Dirección comprobada en su documentación oficial el ${fecha}.`,
+      limites: {
+        gemini:
+          'Capa gratuita en AI Studio, sin tarjeta, con límites por minuto y por día que cambian según el modelo.',
+        groq: 'Plan gratuito, sin tarjeta, con límites por minuto y por día para cada modelo.',
+        openrouter:
+          'Modelos con «:free»: 20 peticiones por minuto y 50 al día (1000 al día si compra al menos 10 créditos).',
+        mistral: 'Plan gratuito con límites de uso bajos; consulte los vigentes en su consola.',
+        cerebras:
+          'Capa gratuita con límites de peticiones y de tokens; consulte los vigentes en su panel.',
+        huggingface: 'Pago por uso; las cuentas PRO y de equipo incluyen créditos mensuales.',
+        cloudflare:
+          '10 000 neuronas gratis al día (se reinician a las 00:00 UTC); algunos modelos piden un método de pago.',
+        nvidia:
+          'Créditos de prueba para desarrolladores y límite de peticiones por minuto; consulte el vigente en build.nvidia.com.',
+      },
+    },
+    explorador: {
+      equipo: 'Su equipo',
+      libre: 'Libre para modelos',
+      discoModelos: 'Disco de modelos',
+      discoLibre: '{libre} libres',
+      queSignifica: 'Qué significa cada etiqueta',
+      significados: {
+        conversar: 'Modelos con los que se puede hablar: preguntar, redactar, resumir o traducir.',
+        codigo: 'Entrenados para programar: escriben, explican y corrigen código.',
+        vision: 'Además de texto, entienden imágenes: fotos, capturas o documentos escaneados.',
+        herramientas:
+          'Pueden llamar a funciones o programas (buscar, leer archivos…); lo necesitan los agentes.',
+        razonamiento:
+          'Piensan paso a paso antes de responder: tardan más, pero aciertan más en problemas difíciles.',
+        embeddings:
+          'No conversan: convierten texto en números para buscar por significado (búsqueda semántica, RAG).',
+      },
+      recomendados: 'Recomendado para su equipo',
+      recomendadosAyuda:
+        'Cabe con holgura en la memoria de su equipo: irán fluidos. Una etiqueta de cada tipo.',
+      campoOllama: 'Nombre del modelo',
+      placeholderOllama: 'Escriba un nombre, por ejemplo llama3.2:3b',
+      campoLmStudio: 'Buscar en Hugging Face',
+      placeholderLmStudio: 'Por ejemplo qwen3 o gemma',
+      autores: 'Autores (separados por comas)',
+      ordenar: 'Ordenar por',
+      orden: {
+        popularidad: 'Popularidad',
+        tamano: 'Tamaño',
+      },
+      filtrar: 'Filtrar modelos',
+      filtros: {
+        conversar: 'Para conversar',
+        codigo: 'Código',
+        vision: 'Visión',
+        herramientas: 'Herramientas',
+        razonamiento: 'Razonamiento',
+        embeddings: 'Embeddings',
+        cabe: 'Cabe en mi equipo',
+      },
+      veredicto: {
+        fluido: 'Va fluido',
+        lento: 'Va, pero lento',
+        no: 'No recomendado',
+        desconocido: 'Sin datos',
+      },
+      descripcionOriginal: 'Descripción original (inglés)',
+      tamanos: (n: number) => (n === 1 ? '1 tamaño' : `${n} tamaños`),
+      sinTamano: 'Tamaño desconocido',
+      aprox: '≈',
+      cuantizacion: 'Cuantización',
+      descargar: 'Descargar',
+      confirmarGrande: (tam: string) => `Pesa ${tam}: ¿descargarlo?`,
+      confirmarDisco: (tam: string, libre: string) =>
+        `Pesa ${tam} y le quedarían solo ${libre} libres: ¿descargarlo?`,
+      mostrando: (n: number, total: number) => `Mostrando ${n} de ${total}`,
+      sinResultadosTitulo: 'No se encontraron resultados',
+      sinResultados: 'Ningún modelo coincide con los filtros.',
+      mostrarMas: 'Mostrar más',
+      cargando: 'Preparando el catálogo…',
+      errorBusqueda: 'No se pudo buscar en Hugging Face. Revise la conexión e inténtelo de nuevo.',
+      reintentar: 'Reintentar',
+      catalogoIncluido: (fecha: string, dias: number) =>
+        `Catálogo incluido en la aplicación, consultado el ${fecha} (hace ${dias} d).`,
+      catalogoActualizado: (fecha: string, dias: number) =>
+        `Catálogo actualizado el ${fecha} (hace ${dias} d).`,
+      actualizarCatalogo: 'Actualizar catálogo',
+      catalogoListo: 'Catálogo actualizado.',
+      catalogoFallo: 'No se pudo actualizar el catálogo.',
+      archivoDescartado: 'El catálogo guardado no era válido y se descartó.',
+    },
+  },
+  sugerenciasIa: {
+    titulo: 'Sugerencias',
+    capacidades: 'Capacidades',
+    categorias: {
+      general: 'Para conversar',
+      codigo: 'Para programar',
+      vision: 'Entiende imágenes',
+      razonamiento: 'Razona paso a paso',
+      embeddings: 'Embeddings: búsquedas y RAG (no conversa)',
+    },
+    datos: (tam: string, ram: string) => `Descarga ≈ ${tam} · RAM recomendada ≈ ${ram}`,
+    instalado: 'Instalado',
+    descargando: 'Descargando…',
+    elegir: 'Elegir',
+    elegirDe: (n: string) => `Elegir ${n} para descargarlo`,
+    fueraDeLista:
+      'Este modelo no está en las sugerencias: sus capacidades se conocerán al descargarlo.',
+  },
+  lmStudio: {
+    titulo: 'LM Studio',
+    encendido: 'Detectado',
+    apagado: 'No detectado',
+    local: 'En este equipo',
+    comprobar: 'Volver a comprobar',
+    descripcionEncendido:
+      'El servidor local de LM Studio responde en 127.0.0.1:1234. Sus modelos ya se pueden usar en el Chat y en Zen-Pas; para usarlos en los combos, añádalo como proveedor local.',
+    descripcionApagado: 'El servidor local de LM Studio no responde en 127.0.0.1:1234.',
+    sinModelos: 'LM Studio no tiene modelos disponibles: descárguelos o cárguelos desde LM Studio.',
+    modelos: (n: number) => (n === 1 ? '1 modelo de LM Studio' : `${n} modelos de LM Studio`),
+    embedding: 'Embeddings',
+    usarEnCombos: 'Usar en combos',
+    anadido: 'LM Studio se añadió como proveedor local: ya puede elegirlo en Combos.',
+    yaEstaba: 'LM Studio ya está entre sus proveedores.',
+    irACombos: 'Ir a Combos',
+    soloLectura:
+      'Los modelos se descargan desde aquí con la CLI de LM Studio (lms); para cargarlos o borrarlos, use LM Studio.',
+  },
+  reglasIa: {
+    explicacion:
+      'WolfCore añade a su proyecto un bloque de instrucciones para asistentes de IA como Claude o Cursor; su propio texto no se toca.',
+    estado: 'Estado',
+    estados: {
+      sin: 'Sin reglas',
+      alDia: 'Reglas al día',
+      nueva: 'Hay una versión nueva',
+      rotas: 'Marcas rotas',
+    },
+    anadir: 'Añadir reglas de WolfCore',
+    actualizar: 'Actualizar reglas',
+    quitar: 'Quitar reglas de WolfCore',
+    abrirEditor: 'Abrir el archivo en el editor',
+    cerrarEditor: 'Cerrar el editor',
+    ayudaAlDia: 'Las reglas de este archivo ya son las de esta versión de WolfCore Dev.',
+    ayudaRotas:
+      'Las marcas del bloque de WolfCore Dev están incompletas o repetidas: arréglelas en el editor antes de añadir o quitar reglas.',
+  },
+  terminalRemota: terminalRemotaEs.ui,
+  agenda: agendaEs.ui.agenda,
+  reloj: agendaEs.ui.reloj,
+  editorPdf: editoresEs.pdf,
+  editorCodigoExt: editoresEs.codigo,
+  instalaciones: instalacionesEs.ui,
+  exportarProyecto: exportarProyectoEs.ui,
+  piezasTerminal: {
+    ui: piezasTerminalEs.ui,
+    piezas: piezasTerminalEs.piezas,
+    integraciones: piezasTerminalEs.integraciones,
+  },
+  adjuntos: {
+    adjuntar: 'Adjuntar imágenes o documentos',
+    adjuntarDocumentos: 'Adjuntar documentos (este modelo no admite imágenes)',
+    leyendo: 'Leyendo el documento…',
+    quitar: 'Quitar',
+    paginasUsadas: 'Se usaron las primeras {n} de {total} páginas',
+    caracteresUsados: 'Se usaron los primeros {n} caracteres',
+    maximo: 'Puede adjuntar hasta {n} documentos por mensaje.',
+    tipoNoAdmitido: '«{nombre}» no se puede adjuntar: use PDF, DOCX, XLSX, texto o código.',
+    grande: '«{nombre}» pesa demasiado: hasta {tamano}.',
+    ayuda: 'Documentos: PDF, DOCX, XLSX, texto o código (hasta {n}), leídos en este equipo.',
+    soltar: 'Suelte aquí sus imágenes o documentos',
+    enviados: 'Documentos adjuntos',
+    nubeTitulo: 'Enviar documentos a la nube',
+    nubeUno: 'El contenido de «{nombre}» se enviará a {proveedor}.',
+    nubeVarios: 'El contenido de estos documentos se enviará a {proveedor}:',
+    nubeNota:
+      'El texto se extrajo en este equipo. El proveedor lo recibirá y lo tratará según sus propias condiciones.',
+    recordar: 'Recordar mi decisión en esta conversación',
+    enviar: 'Enviar',
+    cancelar: 'Cancelar',
+    preguntaDocumento: 'Resume este documento.',
+  },
+  p6: {
+    grabacion: {
+      nombrePantalla: (nombre: string, ancho: number, alto: number, principal: boolean) =>
+        `${nombre} · ${ancho}×${alto}${principal ? ' · principal' : ''}`,
+      pantallaAyuda:
+        'Se graba el monitor completo, con todo lo que se vea en él. Con varios monitores, elija el que quiera por su miniatura.',
+      ventanaAyuda:
+        'Se graba solo la ventana elegida, sin el resto del escritorio. Para grabar un monitor entero, elija la opción de pantalla completa.',
+      sinMiniatura: 'Sin vista previa',
+    },
+    captura: {
+      seleccionar: 'Seleccionar',
+      seleccionarAyuda:
+        'Seleccionar: elija una anotación para moverla, cambiar su tamaño o borrarla',
+      pincel: 'Pincel',
+      pincelAyuda: 'Pincel: dibuje a mano alzada',
+      resaltarZona: 'Resaltar zona',
+      eliminar: 'Borrar la anotación elegida (Supr)',
+      ayudaSeleccion: 'Arrastre para mover · asas para cambiar el tamaño · Supr para borrar',
+    },
+    wsl: {
+      reqHyperV: 'Hyper-V (no hace falta para WSL 2)',
+      reqHipervisor: 'Plataforma del hipervisor de Windows (no hace falta para WSL 2)',
+      guiaTitulo: 'Primera instalación de WSL, paso a paso',
+      guiaPaso1:
+        'Marque «Subsistema de Windows para Linux» y «Plataforma de máquina virtual»: WSL 2 necesita las dos.',
+      guiaPaso2:
+        'Hyper-V y «Plataforma del hipervisor de Windows» no hacen falta para WSL 2: solo sirven para Docker con Hyper-V o para máquinas virtuales, y Windows Home no trae Hyper-V.',
+      guiaPaso3: 'Pulse Aceptar y reinicie el equipo cuando Windows se lo pida.',
+      guiaUac:
+        'Al abrir esa ventana, Windows le pedirá permiso de administrador: es normal y lo gestiona Windows, no WolfCore Dev.',
+      guiaAlternativa:
+        'Alternativa de un solo paso, en PowerShell como administrador (Windows pedirá permiso):',
+    },
+    apariencia: {
+      forzarTitulo: 'Mostrar animaciones aunque Windows las tenga apagadas',
+      forzarAyuda:
+        'Por omisión se respeta a Windows: con los «Efectos de animación» desactivados (Accesibilidad › Efectos visuales), la animación de inicio es solo un fundido breve. Es habitual en equipos nuevos y por escritorio remoto o AnyDesk. Actívelo para ver la animación de inicio completa.',
+    },
+  },
+  topologia: topologiaEs,
+  q5b: q5bEs,
+  q10: q10Es,
+  q8: q8Es,
+  q11: q11Es,
+  qa022: qa022Es,
+  r11: r11Es,
+  p10: p10Es,
+  p4voz: p4vozEs,
+  p4: p4Es,
+  p5: p5Es,
+  p11a: p11aEs,
+  p11d: p11dEs,
+  p11c: p11cEs.ui,
+  p2: p2Es,
+  p3: p3Es,
+  prepararIa: p6Es,
+  p7: p7Es.ui,
+  p11b: p11bEs,
+  p11e: p11eEs,
+  telegramPantalla: telegramPantallaEs,
+  github: githubEs.ui,
 };
 
 export type Textos = typeof es;
+
+/** Un nodo del diccionario con todo opcional: los idiomas sin traducción completa lo usan. */
+export type ParcialProfundo<T> = T extends (...args: never[]) => unknown
+  ? T
+  : T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? { [K in keyof T]?: ParcialProfundo<T[K]> }
+      : T;
+
+/** Diccionario que puede dejar claves sin traducir: lo que falte sale en inglés (ver `index.ts`). */
+export type TextosParciales = ParcialProfundo<Textos>;

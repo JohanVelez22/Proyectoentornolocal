@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   comandoNuevoProyecto,
+  agruparComandos,
   filtrarComandos,
   moverSeleccion,
   normalizar,
@@ -54,6 +55,20 @@ describe('paleta de comandos', () => {
     expect(s[0]).toBe('ir-servicios');
   });
 
+  it('«doc» no encuentra «Idioma: Français»: la abreviatura vale solo dentro de una palabra (G7)', () => {
+    const idiomas = [
+      c('idioma-fr', 'Idioma: Français'),
+      c('idioma-cs', 'Idioma: Čeština'),
+      c('idioma-de', 'Idioma: Deutsch'),
+      c('doctor', 'Ir a Doctor'),
+      c('docs', 'Conversor de documentos'),
+    ];
+    expect(ids(filtrarComandos(idiomas, 'doc'))).toEqual(['doctor', 'docs']);
+    // Una abreviatura de una sola palabra sigue valiendo, y dos letras ya no son difusas.
+    expect(ids(filtrarComandos(COMANDOS, 'ngx'))).toEqual(['enc-nginx']);
+    expect(filtrarComandos(COMANDOS, 'ix')).toEqual([]);
+  });
+
   it('el comienzo de una palabra gana a una coincidencia en medio', () => {
     const a = puntuar({ titulo: 'Encender PHP' }, 'php')!;
     const b = puntuar({ titulo: 'Abrir aphpx' }, 'php')!;
@@ -90,5 +105,23 @@ describe('comando «Nuevo proyecto»', () => {
     expect(ids(filtrarComandos(todos, 'nuevo proyecto'))[0]).toBe('nuevo-proyecto');
     void nuevo.ejecutar();
     expect(llamado).toBe(1);
+  });
+});
+
+describe('paleta agrupada (F2, M2)', () => {
+  it('agruparComandos reúne cada grupo en su orden fijo sin cambiar el orden dentro del grupo', () => {
+    const l: Comando[] = [
+      c('a', 'A', { grupo: 'general' }),
+      c('b', 'B', { grupo: 'proyectos' }),
+      c('c', 'C', { grupo: 'navegacion' }),
+      c('d', 'D', { grupo: 'proyectos' }),
+      c('e', 'E', { grupo: 'servicios' }),
+    ];
+    expect(ids(agruparComandos(l))).toEqual(['c', 'e', 'b', 'd', 'a']);
+  });
+
+  it('agruparComandos no pierde ni repite comandos', () => {
+    const r = agruparComandos(COMANDOS);
+    expect(ids(r).sort()).toEqual(ids(COMANDOS).sort());
   });
 });
