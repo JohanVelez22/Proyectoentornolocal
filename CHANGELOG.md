@@ -50,6 +50,7 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 - Comprimir y Descomprimir, rehechas: más formatos, contraseña, partes, comprobación del archivo y tres pasos claros.
 - Área de juego: ejecuta también SQL, Go, Java y Bash, y trae 44 retos guiados con pistas e insignias.
 - Buscar ofrece «Abrir ubicación» en cada resultado, también en las carpetas.
+- WSL: «Volver al aspecto anterior» devuelve el tema que tenía la terminal sin tocar lo que usted haya escrito en su archivo.
 - Historial con buscador en el Chat y en Zen-Pas, y temas favoritos.
 - El menú lateral se pliega con un botón en el borde o con Ctrl+B.
 
@@ -68,6 +69,7 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 - Compartir en la red local y los códigos QR ya no ofrecen la dirección de una VPN. Si el equipo está en varias redes, usted elige, y conectar una VPN no corta lo que comparte.
 - Contenedores, Túneles y Depuración muestran todas sus acciones y los mensajes completos también en una ventana estrecha.
 - Reanudar una subida por FTP conserva lo que ya se había enviado.
+- Terminal remota por Telnet: se ve lo que escribe cuando el servidor no lo muestra, y nunca la contraseña cuando el servidor la oculta.
 - La Terminal remota no pierde la grabación si se cae la conexión.
 - Imagen a texto y Voz a texto nunca muestran el resultado de un archivo anterior, y cancelar ya no aparece como un error.
 - Los recordatorios mensuales antiguos no se saltan meses, y Hora mundial acierta el día de cada ciudad.
@@ -76,6 +78,8 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 - Un dato dañado en la configuración ya no hace perder el resto de sus ajustes.
 - Importar de XAMPP, Laragon, FlyEnv y otros programas respeta los dominios que no terminan en .test y no confunde proyectos de Node, Java, Go o Python con sitios PHP.
 - Un .env existente se respeta: se usa su base de datos y solo se ajusta la URL si apunta a otro servidor local.
+- El Doctor explica qué pasa, qué significa y cómo arreglarlo antes de mostrar los botones.
+- Los mensajes sobre proyectos sin confianza nombran el botón real, «Confiar en este proyecto», y el botón está también en Pruebas, Tareas y la fila del `.env`.
 - Limpiar disco responde enseguida y no se queda pensando.
 
 ### Seguridad
