@@ -3,6 +3,7 @@ import { NDialogProvider, NMessageProvider } from 'naive-ui';
 import { createApp, h, nextTick, type App } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import LaboratorioGit from '../src/renderer/componentes/herramientas/LaboratorioGit.vue';
+import { es } from '../src/renderer/i18n/es';
 import { textoOrden, vistaDelPaso } from '../src/renderer/utilidades/conflictoGuiado';
 
 /**
@@ -61,7 +62,7 @@ async function montar() {
   app.mount(el);
   montados.push({ app, el });
   await esperar();
-  return { el, ejecutadas };
+  return { el, ejecutadas, laboratorioGit };
 }
 
 const texto = (el: HTMLElement, sel: string): string => el.querySelector(sel)?.textContent ?? '';
@@ -95,6 +96,25 @@ describe('Laboratorio de Git: ejercicio guiado paso a paso', () => {
     await esperar();
     expect(texto(el, '[data-testid="lab-salida-paso"]')).toContain('$ git init');
     expect(el.querySelector('[data-testid="lab-paso-0"]')).toBeNull();
+  });
+
+  it('«Reiniciar» quita el aviso de fallo del paso que no salió', async () => {
+    const { el, laboratorioGit } = await montar();
+    laboratorioGit.ejecutar.mockImplementation(async (o: Parameters<typeof textoOrden>[0]) => ({
+      orden: textoOrden(o),
+      codigo: 1,
+      salida: 'fatal: algo salió mal',
+      truncada: false,
+      grafo: '',
+    }));
+    (el.querySelector('[data-testid="lab-paso-0"]') as HTMLButtonElement).click();
+    await esperar();
+    expect(el.textContent).toContain(es.guias.git.lab.conflicto.fallo);
+    (el.querySelector('[data-testid="lab-reiniciar"]') as HTMLButtonElement).click();
+    await esperar();
+    // El laboratorio vuelve a estar vacío: el aviso del intento anterior ya no corresponde.
+    expect(laboratorioGit.reiniciar).toHaveBeenCalled();
+    expect(el.textContent).not.toContain(es.guias.git.lab.conflicto.fallo);
   });
 
   it('«Práctica libre» muestra los botones y la salida fija a la vista', async () => {
