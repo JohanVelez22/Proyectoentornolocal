@@ -201,6 +201,11 @@ export interface EstadoTerminal {
   /** Error que cerró la sesión (código del catálogo y sus datos permitidos). */
   error?: { codigo: string; datos?: Record<string, string | number> };
   grabando: boolean;
+  /**
+   * Solo Telnet (RFC 857): `true` si lo que se escribe lo muestra esta terminal porque el servidor
+   * no hace eco; `false` si el servidor lo asumió (WILL ECHO), que es como oculta una contraseña.
+   */
+  ecoLocal?: boolean;
   /** La grabación se detuvo sola por llegar al tope. */
   grabacionLlena?: boolean;
 }
