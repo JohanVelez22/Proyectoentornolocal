@@ -166,6 +166,7 @@ const combinaciones = computed(() => {
             />
             <NButton
               v-if="hayCuentagotas"
+              type="info"
               ghost
               :aria-label="`${t.cuentagotas}: ${t[campo]}`"
               :title="t.cuentagotasAyuda"
@@ -218,7 +219,13 @@ const combinaciones = computed(() => {
           </template>
         </div>
         <div class="herr-fila">
-          <NButton ghost size="small" data-testid="color-intercambiar" @click="intercambiar">
+          <NButton
+            type="info"
+            ghost
+            size="small"
+            data-testid="color-intercambiar"
+            @click="intercambiar"
+          >
             <template #icon
               ><NIcon><SwapVertical /></NIcon
             ></template>
@@ -267,6 +274,7 @@ const combinaciones = computed(() => {
               <span class="punto" :style="{ background: sugerencia.hex }" aria-hidden="true"></span>
               <p>{{ t.sugerencia(sugerencia.nivel, sugerencia.hex, sugerencia.razon) }}</p>
               <NButton
+                type="primary"
                 ghost
                 size="small"
                 data-testid="color-usar-sugerencia"

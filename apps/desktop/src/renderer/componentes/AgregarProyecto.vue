@@ -275,6 +275,7 @@ function alCambiarVisible(v: boolean): void {
             <NButton
               v-if="proyectos.carpetaProyectos"
               size="small"
+              type="error"
               ghost
               :disabled="ocupado('vigilar')"
               @click="dejarDeVigilar"
@@ -414,7 +415,7 @@ function alCambiarVisible(v: boolean): void {
 }
 .vigilada {
   padding-top: 12px;
-  border-top: 1px solid rgba(128, 128, 128, 0.16);
+  border-top: 1px solid rgba(var(--wc-tinte-rgb), 0.16);
 }
 .vigilada-fila {
   display: flex;
@@ -436,7 +437,7 @@ function alCambiarVisible(v: boolean): void {
   gap: 8px;
   margin-top: 14px;
   padding-top: 12px;
-  border-top: 1px solid rgba(128, 128, 128, 0.16);
+  border-top: 1px solid rgba(var(--wc-tinte-rgb), 0.16);
 }
 .rejilla {
   display: grid;
@@ -458,7 +459,7 @@ function alCambiarVisible(v: boolean): void {
   font-size: 12px;
   padding: 4px 8px;
   border-radius: 6px;
-  background: rgba(128, 128, 128, 0.08);
+  background: rgba(var(--wc-tinte-rgb), 0.08);
 }
 .progreso {
   display: flex;

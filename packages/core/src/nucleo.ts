@@ -4141,6 +4141,8 @@ export class Nucleo {
   private appsWinget(): AppsWinget {
     this.appsWingetServ ??= new AppsWinget({
       winget: () => rutaWinget(process.env),
+      // Como mucho de hace 5 s: quien acaba de instalar desde la web y vuelve, lo ve.
+      registrados: async () => (await this.plataforma.programasInstalados?.(5_000)) ?? [],
       // Con avance (`alAvance`), winget se lee mientras corre; las consultas siguen siendo cortas.
       ejecutar: (archivo, args, plazoMs, alAvance) =>
         alAvance

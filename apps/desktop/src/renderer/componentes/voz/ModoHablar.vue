@@ -540,7 +540,7 @@ defineExpose({ empezar, parar, estado });
   border-radius: var(--wc-radio-md);
   border: 1px solid currentColor;
   color: var(--texto-aviso);
-  background: rgba(128, 128, 128, 0.08);
+  background: rgba(var(--wc-tinte-rgb), 0.08);
 }
 .guia p {
   margin: 0 0 var(--wc-esp-2);

@@ -97,6 +97,7 @@ const abrirRepositorio = (): void => void ejecutar('repo', () => api().actualiza
           <p class="ayuda">{{ a.creditosTexto }} {{ a.licenciaPrograma }}</p>
           <NButton
             size="small"
+            type="info"
             ghost
             class="ver-lista"
             :aria-expanded="verLista"

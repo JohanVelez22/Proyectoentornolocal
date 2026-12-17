@@ -985,6 +985,7 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
               <NButton
                 v-if="b.tipo === 'servicio_apagado'"
                 size="tiny"
+                type="primary"
                 ghost
                 :loading="encendiendo === b.servicio"
                 @click="encender(b.servicio)"
@@ -1035,7 +1036,7 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
             <NButton type="primary" ghost data-abrir-carpeta @click="abrirCarpeta">{{
               t.final.abrirCarpeta
             }}</NButton>
-            <NButton ghost :loading="ocupado('sitio')" @click="verSitio">{{
+            <NButton type="info" ghost :loading="ocupado('sitio')" @click="verSitio">{{
               t.botones.verSitio
             }}</NButton>
             <NButton type="primary" ghost :loading="ocupado('editor')" @click="abrirEditor">{{
@@ -1097,7 +1098,7 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
   font-size: 12px;
   padding: 4px 8px;
   border-radius: 6px;
-  background: rgba(128, 128, 128, 0.08);
+  background: rgba(var(--wc-tinte-rgb), 0.08);
 }
 .aviso-resultado,
 .final {

@@ -259,7 +259,13 @@ const perfilTexto = (p: string | null): string =>
     <section class="bloque" data-testid="mi-red-carpetas">
       <div class="cabecera">
         <strong>{{ t.carpetas.titulo }}</strong>
-        <NButton size="small" ghost :loading="ocupado('carpetas')" @click="cargarCarpetas">
+        <NButton
+          size="small"
+          type="info"
+          ghost
+          :loading="ocupado('carpetas')"
+          @click="cargarCarpetas"
+        >
           <template #icon
             ><NIcon><Refresh /></NIcon
           ></template>
@@ -326,6 +332,7 @@ const perfilTexto = (p: string | null): string =>
         <div class="herr-fila">
           <NButton
             size="small"
+            type="info"
             ghost
             :loading="ocupado('leer')"
             data-testid="mi-red-leer"
@@ -456,6 +463,7 @@ const perfilTexto = (p: string | null): string =>
                   <NButton
                     v-if="!e.esteEquipo"
                     size="small"
+                    type="info"
                     ghost
                     :disabled="!escaneo?.permitido"
                     :loading="ocupado(`ping-${e.ip}`)"
@@ -466,6 +474,7 @@ const perfilTexto = (p: string | null): string =>
                   <NButton
                     v-if="!e.esteEquipo"
                     size="small"
+                    type="info"
                     ghost
                     :disabled="!escaneo?.permitido"
                     :loading="ocupado(`carpetas-${e.ip}`)"
@@ -708,7 +717,7 @@ const perfilTexto = (p: string | null): string =>
   flex-direction: column;
   gap: 8px;
   padding: 12px;
-  border: 1px solid rgba(128, 128, 128, 0.25);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.25);
   border-radius: 8px;
 }
 .cabecera {
@@ -733,7 +742,7 @@ const perfilTexto = (p: string | null): string =>
 .tabla td {
   text-align: left;
   padding: 5px 8px;
-  border-bottom: 1px solid rgba(128, 128, 128, 0.15);
+  border-bottom: 1px solid rgba(var(--wc-tinte-rgb), 0.15);
   vertical-align: middle;
 }
 .tabla .num {
@@ -754,7 +763,7 @@ const perfilTexto = (p: string | null): string =>
   flex-wrap: nowrap;
 }
 .tabla .propio {
-  background: rgba(128, 128, 128, 0.08);
+  background: rgba(var(--wc-tinte-rgb), 0.08);
 }
 .etiquetas {
   display: flex;
@@ -777,7 +786,7 @@ const perfilTexto = (p: string | null): string =>
   gap: 6px;
   padding: 10px 12px;
   border-radius: 8px;
-  background: rgba(128, 128, 128, 0.1);
+  background: rgba(var(--wc-tinte-rgb), 0.1);
 }
 .lista-recursos {
   list-style: none;
@@ -826,7 +835,7 @@ const perfilTexto = (p: string | null): string =>
   margin-bottom: 8px;
   padding: 8px 10px;
   border-radius: 6px;
-  background: rgba(128, 128, 128, 0.14);
+  background: rgba(var(--wc-tinte-rgb), 0.14);
   word-break: break-all;
   overflow-wrap: anywhere;
   font-size: 13px;

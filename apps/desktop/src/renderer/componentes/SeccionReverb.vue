@@ -119,6 +119,7 @@ async function proponer(): Promise<void> {
       <NButton
         v-if="estado.activo"
         size="tiny"
+        type="info"
         ghost
         :loading="ocupado(`reverb-variables-${sitio.id}`)"
         @click="proponer"

@@ -126,7 +126,7 @@ async function confirmar(): Promise<void> {
   gap: var(--wc-esp-2);
   align-self: stretch;
   padding: var(--wc-esp-3);
-  border: 1px solid rgba(128, 128, 128, 0.25);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.25);
   border-radius: var(--wc-radio-md);
 }
 .texto,
@@ -147,7 +147,7 @@ async function confirmar(): Promise<void> {
   padding: var(--wc-esp-2) var(--wc-esp-3);
   overflow: auto;
   border-radius: var(--wc-radio-md);
-  background: rgba(128, 128, 128, 0.12);
+  background: rgba(var(--wc-tinte-rgb), 0.12);
   font-family: var(--fuente-mono);
   font-size: var(--wc-texto-xs);
   white-space: pre-wrap;

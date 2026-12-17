@@ -396,7 +396,7 @@ onBeforeUnmount(() => {
 .vista :deep(code) {
   font-family: var(--fuente-mono);
   font-size: var(--wc-texto-sm);
-  background: rgba(128, 128, 128, 0.12);
+  background: rgba(var(--wc-tinte-rgb), 0.12);
   border-radius: var(--wc-radio-sm);
 }
 .vista :deep(pre) {

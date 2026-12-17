@@ -43,8 +43,8 @@ const arbol = computed<TreeOption[]>(() =>
         />
         <div class="herr-fila acciones">
           <NButton type="primary" @click="aplicar('formatear')">{{ t.formatear }}</NButton>
-          <NButton ghost @click="aplicar('minificar')">{{ t.minificar }}</NButton>
-          <NButton ghost @click="aplicar('validar')">{{ t.validar }}</NButton>
+          <NButton type="info" ghost @click="aplicar('minificar')">{{ t.minificar }}</NButton>
+          <NButton type="info" ghost @click="aplicar('validar')">{{ t.validar }}</NButton>
         </div>
       </div>
       <div>

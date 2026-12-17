@@ -203,7 +203,9 @@ function cambiarNiveles(v: (string | number)[]): void {
 
     <div v-if="registros.ocultas" class="mas">
       <span>{{ t.ocultas(registros.ocultas) }}</span>
-      <NButton size="tiny" ghost @click="registros.mostrarMas()">{{ t.mostrarMas }}</NButton>
+      <NButton size="tiny" type="info" ghost @click="registros.mostrarMas()">{{
+        t.mostrarMas
+      }}</NButton>
     </div>
 
     <div class="visor-envoltura">
@@ -306,8 +308,8 @@ function cambiarNiveles(v: (string | number)[]): void {
   overflow: auto;
   padding: 12px 14px;
   border-radius: 10px;
-  border: 1px solid rgba(128, 128, 128, 0.22);
-  background: rgba(128, 128, 128, 0.06);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.22);
+  background: rgba(var(--wc-tinte-rgb), 0.06);
   font-family: var(--fuente-mono);
   font-size: 12px;
   line-height: 1.55;

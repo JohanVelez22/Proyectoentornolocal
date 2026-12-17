@@ -244,6 +244,7 @@ function cerrar(): void {
       <NButton
         v-if="!sesion.grabando"
         size="small"
+        type="info"
         ghost
         :disabled="sesion.fase !== 'conectado'"
         data-testid="tr-grabar"
@@ -261,10 +262,10 @@ function cerrar(): void {
       >
         {{ t.detener }}
       </NButton>
-      <NButton size="small" ghost @click="busqueda.visible = !busqueda.visible">
+      <NButton size="small" type="info" ghost @click="busqueda.visible = !busqueda.visible">
         {{ t.buscar }}
       </NButton>
-      <NButton size="small" ghost @click="copiar">{{ t.copiar }}</NButton>
+      <NButton size="small" type="info" ghost @click="copiar">{{ t.copiar }}</NButton>
       <NButton
         size="small"
         ghost
@@ -276,6 +277,7 @@ function cerrar(): void {
       <NButton
         v-if="sesion.fase === 'cerrado'"
         size="small"
+        type="primary"
         ghost
         data-testid="tr-reconectar"
         :disabled="sesion.grabacionPendiente"
@@ -284,7 +286,7 @@ function cerrar(): void {
       >
         {{ t.reconectar }}
       </NButton>
-      <NButton size="small" ghost data-testid="tr-cerrar" @click="cerrar">
+      <NButton size="small" type="error" ghost data-testid="tr-cerrar" @click="cerrar">
         {{ t.cerrarSesion }}
       </NButton>
     </div>
@@ -405,6 +407,7 @@ function cerrar(): void {
           </template>
           <template v-else>
             <NButton
+              type="primary"
               ghost
               @click="
                 resultado.visible = false;

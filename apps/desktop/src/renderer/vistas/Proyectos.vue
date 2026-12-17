@@ -253,7 +253,13 @@ onMounted(() => {
           ></template>
           {{ textos.nuevoProyecto.boton }}
         </NButton>
-        <NButton size="small" ghost :title="textos.importar.titulo" @click="importando = true">
+        <NButton
+          size="small"
+          type="success"
+          ghost
+          :title="textos.importar.titulo"
+          @click="importando = true"
+        >
           <template #icon
             ><NIcon><DownloadOutline /></NIcon
           ></template>
@@ -261,6 +267,7 @@ onMounted(() => {
         </NButton>
         <NButton
           size="small"
+          type="success"
           ghost
           :title="tw.soltar"
           data-importar-wolfcore
@@ -271,7 +278,7 @@ onMounted(() => {
           ></template>
           {{ tw.boton }}
         </NButton>
-        <NButton v-if="sitios.lista.length" size="small" ghost @click="nuevo">
+        <NButton v-if="sitios.lista.length" size="small" type="success" ghost @click="nuevo">
           <template #icon
             ><NIcon><FolderOpen /></NIcon
           ></template>
@@ -296,7 +303,7 @@ onMounted(() => {
         ></template>
         {{ textos.nuevoProyecto.boton }}
       </NButton>
-      <NButton ghost @click="nuevo">
+      <NButton type="success" ghost @click="nuevo">
         <template #icon
           ><NIcon><FolderOpen /></NIcon
         ></template>

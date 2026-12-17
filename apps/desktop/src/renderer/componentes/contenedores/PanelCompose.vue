@@ -222,7 +222,7 @@ function registros(p: ProyectoCompose): void {
   flex-direction: column;
   gap: var(--wc-esp-3);
   padding: var(--wc-esp-4);
-  border: 1px solid rgba(128, 128, 128, 0.3);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.3);
   border-radius: var(--wc-radio-md);
 }
 .cabecera {

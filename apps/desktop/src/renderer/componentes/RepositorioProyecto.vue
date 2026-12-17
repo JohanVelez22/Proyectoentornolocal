@@ -175,6 +175,7 @@ async function verDiff(c: CambioArchivo): Promise<void> {
       <NButton
         v-if="pestana !== 'novedades'"
         size="small"
+        type="info"
         ghost
         :loading="cargando"
         @click="cargar"

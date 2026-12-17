@@ -116,8 +116,8 @@ function icono(d: { nombre: string; tipo: TipoDocumentoChat }): Component {
   max-width: min(100%, 320px);
   padding: var(--wc-esp-1) var(--wc-esp-1) var(--wc-esp-1) var(--wc-esp-2);
   border-radius: var(--wc-radio-md);
-  border: 1px solid rgba(128, 128, 128, 0.35);
-  background: rgba(128, 128, 128, 0.08);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.35);
+  background: rgba(var(--wc-tinte-rgb), 0.08);
   font-size: var(--wc-texto-xs);
   line-height: 1.35;
 }
@@ -187,7 +187,7 @@ function icono(d: { nombre: string; tipo: TipoDocumentoChat }): Component {
 .quitar:hover,
 .quitar:focus-visible {
   opacity: 1;
-  background: rgba(128, 128, 128, 0.18);
+  background: rgba(var(--wc-tinte-rgb), 0.18);
 }
 .quitar:focus-visible {
   outline: 2px solid var(--acento);

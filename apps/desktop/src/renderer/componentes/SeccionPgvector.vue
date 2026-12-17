@@ -205,6 +205,7 @@ function instalar(): void {
         <NButton
           v-else
           size="small"
+          type="warning"
           ghost
           :disabled="bloqueado"
           :loading="tarea === 'compilar'"
@@ -241,7 +242,13 @@ function instalar(): void {
         <div class="multibase">
           <p class="tenue ayuda-vector" data-testid="ayuda-vector">{{ t.ayuda }}</p>
           <div class="botones">
-            <NButton size="small" ghost :disabled="bloqueado" @click="variasAbierto = true">
+            <NButton
+              size="small"
+              type="primary"
+              ghost
+              :disabled="bloqueado"
+              @click="variasAbierto = true"
+            >
               {{ t.variasBoton }}
             </NButton>
           </div>
@@ -261,6 +268,7 @@ function instalar(): void {
               <NButton
                 v-if="!plantilla"
                 size="small"
+                type="primary"
                 ghost
                 :disabled="bloqueado || ocupado('plantilla')"
                 :loading="ocupado('plantilla')"
@@ -313,8 +321,8 @@ function instalar(): void {
   margin-top: 18px;
   padding: 16px;
   border-radius: 12px;
-  border: 1px solid rgba(128, 128, 128, 0.2);
-  background: rgba(128, 128, 128, 0.045);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.2);
+  background: rgba(var(--wc-tinte-rgb), 0.045);
 }
 .cabeza {
   display: flex;
@@ -368,7 +376,7 @@ function instalar(): void {
   flex-direction: column;
   gap: 10px;
   padding-top: 12px;
-  border-top: 1px solid rgba(128, 128, 128, 0.18);
+  border-top: 1px solid rgba(var(--wc-tinte-rgb), 0.18);
 }
 .ayuda-vector {
   max-width: 70ch;

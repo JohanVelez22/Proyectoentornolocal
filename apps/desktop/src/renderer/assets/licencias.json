@@ -481,7 +481,7 @@
   },
   {
     "n": "@types/node",
-    "v": "22.20.5",
+    "v": "26.6.11",
     "l": "MIT",
     "u": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/node"
   },
@@ -1291,13 +1291,13 @@
   },
   {
     "n": "entities",
-    "v": "8.1.0",
+    "v": "7.0.1",
     "l": "BSD-2-Clause",
     "u": "https://github.com/fb55/entities"
   },
   {
     "n": "entities",
-    "v": "7.0.1",
+    "v": "8.1.0",
     "l": "BSD-2-Clause",
     "u": "https://github.com/fb55/entities"
   },
@@ -3103,7 +3103,7 @@
   },
   {
     "n": "undici-types",
-    "v": "6.21.0",
+    "v": "8.9.0",
     "l": "MIT",
     "u": "https://undici.nodejs.org"
   },

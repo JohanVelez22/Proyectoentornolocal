@@ -943,7 +943,7 @@ watch(host, (h) => {
       >
         {{ ocupado === 'abrir' ? t.abriendo : t.abrir }}
       </NButton>
-      <NButton size="small" ghost :disabled="ocupado !== null" @click="nuevoArchivo">
+      <NButton size="small" type="success" ghost :disabled="ocupado !== null" @click="nuevoArchivo">
         {{ x.nuevo }}
       </NButton>
       <NButton
@@ -970,6 +970,7 @@ watch(host, (h) => {
       <NButton
         v-if="activa?.ruta"
         size="small"
+        type="info"
         ghost
         :disabled="ocupado !== null"
         @click="recargar"
@@ -996,10 +997,10 @@ watch(host, (h) => {
       role="toolbar"
       :aria-label="x.herramientas"
     >
-      <NButton size="small" ghost @click="buscar">{{ x.buscar }}</NButton>
-      <NButton size="small" ghost @click="irALinea">{{ x.irALinea }}</NButton>
-      <NButton size="small" ghost @click="plegarTodo">{{ x.plegarTodo }}</NButton>
-      <NButton size="small" ghost @click="desplegarTodo">{{ x.desplegarTodo }}</NButton>
+      <NButton size="small" type="info" ghost @click="buscar">{{ x.buscar }}</NButton>
+      <NButton size="small" type="primary" ghost @click="irALinea">{{ x.irALinea }}</NButton>
+      <NButton size="small" type="info" ghost @click="plegarTodo">{{ x.plegarTodo }}</NButton>
+      <NButton size="small" type="info" ghost @click="desplegarTodo">{{ x.desplegarTodo }}</NButton>
       <NButton
         size="small"
         ghost
@@ -1419,7 +1420,7 @@ watch(host, (h) => {
   flex-direction: column;
   gap: var(--wc-esp-2);
   padding: var(--wc-esp-3) var(--wc-esp-4);
-  border: 1px solid rgba(128, 128, 128, 0.3);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.3);
   border-radius: var(--wc-radio-md);
 }
 .panel p {
@@ -1498,7 +1499,7 @@ watch(host, (h) => {
 }
 .cerrar:hover,
 .pestana-nueva:hover {
-  background: rgba(128, 128, 128, 0.22);
+  background: rgba(var(--wc-tinte-rgb), 0.22);
 }
 .cerrar:focus-visible,
 .pestana-nueva:focus-visible {
@@ -1507,7 +1508,7 @@ watch(host, (h) => {
 .area {
   display: flex;
   min-height: 0;
-  border: 1px solid rgba(128, 128, 128, 0.3);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.3);
   border-radius: var(--wc-radio-md);
   overflow: hidden;
 }

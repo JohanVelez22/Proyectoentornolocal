@@ -307,7 +307,13 @@ function pedirEscritura(): void {
           />
         </label>
         <div class="acciones">
-          <NButton ghost :loading="ocupado('vista')" data-ver-cambios @click="verCambiosEdicion">
+          <NButton
+            type="info"
+            ghost
+            :loading="ocupado('vista')"
+            data-ver-cambios
+            @click="verCambiosEdicion"
+          >
             {{ t.vistaPrevia }}
           </NButton>
         </div>
@@ -432,7 +438,7 @@ h2 {
   max-height: 320px;
   overflow: auto;
   border-radius: var(--wc-radio-md);
-  background: rgba(128, 128, 128, 0.1);
+  background: rgba(var(--wc-tinte-rgb), 0.1);
   font-family: var(--fuente-mono);
   font-size: var(--wc-texto-xs);
   line-height: 1.5;

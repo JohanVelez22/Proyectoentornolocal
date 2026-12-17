@@ -129,7 +129,7 @@ const estado = computed(() => (props.captador.encendido ? 'encendido' : 'apagado
             ></template>
             {{ t.abrirBuzon }}
           </NButton>
-          <NButton size="small" ghost :loading="ocupado" @click="emit('apagar')">
+          <NButton size="small" type="warning" ghost :loading="ocupado" @click="emit('apagar')">
             {{ t.captador.apagar }}
           </NButton>
         </template>

@@ -416,7 +416,7 @@ ${textos.barra.memoriaAyuda}`
 }
 .previa {
   padding: var(--wc-esp-2) var(--wc-esp-3) var(--wc-esp-3);
-  border-top: 1px solid var(--n-border-color, rgba(128, 128, 128, 0.25));
+  border-top: 1px solid var(--n-border-color, rgba(var(--wc-tinte-rgb), 0.25));
   min-height: 112px;
 }
 .previa p {
@@ -466,7 +466,7 @@ ${textos.barra.memoriaAyuda}`
 }
 .medidas .total {
   padding-top: var(--wc-esp-2);
-  border-top: 1px solid var(--n-border-color, rgba(128, 128, 128, 0.25));
+  border-top: 1px solid var(--n-border-color, rgba(var(--wc-tinte-rgb), 0.25));
   font-weight: 700;
 }
 </style>

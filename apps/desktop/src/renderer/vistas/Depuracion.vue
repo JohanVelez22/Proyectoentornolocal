@@ -339,6 +339,7 @@ function limpiar(): void {
           />
           <NButton
             size="small"
+            type="info"
             ghost
             :loading="ocupado('errores')"
             @click="ejecutar('errores', () => dep.refrescarErrores())"
@@ -490,7 +491,7 @@ function limpiar(): void {
   flex-direction: column;
   min-height: 0;
   min-width: 0;
-  border: 1px solid rgba(128, 128, 128, 0.2);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.2);
   border-radius: 8px;
   padding: 8px;
 }

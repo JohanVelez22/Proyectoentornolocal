@@ -299,7 +299,12 @@ async function escribir(): Promise<void> {
           <p class="alerta-texto">{{ versionado ? t.versionadoTexto : t.desconocidoTexto }}</p>
           <div class="comando">
             <pre class="mono">{{ versionado ? COMANDO_GIT : COMANDO_REVISAR }}</pre>
-            <NButton size="tiny" ghost @click="copiar(versionado ? COMANDO_GIT : COMANDO_REVISAR)">
+            <NButton
+              size="tiny"
+              type="info"
+              ghost
+              @click="copiar(versionado ? COMANDO_GIT : COMANDO_REVISAR)"
+            >
               <template #icon
                 ><NIcon><Copy /></NIcon
               ></template>
@@ -359,7 +364,7 @@ async function escribir(): Promise<void> {
   padding: 10px 12px;
   min-height: 60px;
   border-radius: 8px;
-  background: rgba(128, 128, 128, 0.1);
+  background: rgba(var(--wc-tinte-rgb), 0.1);
   font-family: var(--fuente-mono);
   font-size: 12.5px;
   white-space: pre-wrap;
@@ -383,7 +388,7 @@ async function escribir(): Promise<void> {
   margin: 0;
   padding: 6px 10px;
   border-radius: 6px;
-  background: rgba(128, 128, 128, 0.12);
+  background: rgba(var(--wc-tinte-rgb), 0.12);
   font-size: 12px;
   white-space: pre-wrap;
   user-select: text;

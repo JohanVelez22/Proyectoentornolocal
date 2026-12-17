@@ -212,6 +212,7 @@ async function elegir(s: SeleccionModeloIa): Promise<void> {
           <NButton
             v-else
             size="small"
+            type="warning"
             ghost
             :disabled="ocupado"
             data-testid="telegram-nube-retirar"
@@ -249,7 +250,7 @@ async function elegir(s: SeleccionModeloIa): Promise<void> {
         </p>
         <div v-else class="nota" role="note" data-testid="telegram-voz-sin-natural">
           <span>{{ tq.voz.sinNeuronal }}</span>
-          <NButton size="small" ghost @click="router.push(destinoIa('voz'))">
+          <NButton size="small" type="primary" ghost @click="router.push(destinoIa('voz'))">
             {{ tq.voz.irVoz }}
           </NButton>
         </div>
@@ -270,7 +271,7 @@ async function elegir(s: SeleccionModeloIa): Promise<void> {
       <div v-if="lenta" class="nota lenta" role="note" data-testid="telegram-lenta">
         <strong>{{ t.lentaTitulo }}</strong>
         <span>{{ t.lenta.replace('{segundos}', segundos(ultima.duracionMs)) }}</span>
-        <NButton size="small" ghost @click="router.push(destinoIa('local'))">
+        <NButton size="small" type="primary" ghost @click="router.push(destinoIa('local'))">
           {{ t.irIa }}
         </NButton>
       </div>

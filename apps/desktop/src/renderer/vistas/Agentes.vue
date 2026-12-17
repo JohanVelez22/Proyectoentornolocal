@@ -143,6 +143,7 @@ function abrir(): void {
     <div class="wc-cabecera-vista">
       <p class="wc-descripcion-vista">{{ t.descripcion }} <EnlaceManual /></p>
       <NButton
+        type="info"
         ghost
         :loading="agentes.cargando"
         @click="ejecutar('cargar', () => agentes.cargar())"
@@ -265,7 +266,7 @@ function abrir(): void {
   margin: 4px 0 8px;
   padding: 6px 10px;
   border-radius: 8px;
-  background: rgba(128, 128, 128, 0.1);
+  background: rgba(var(--wc-tinte-rgb), 0.1);
   font-family: var(--fuente-mono);
   font-size: 12px;
   word-break: break-all;

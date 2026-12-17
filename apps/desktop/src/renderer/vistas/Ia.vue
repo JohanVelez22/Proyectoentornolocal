@@ -528,7 +528,13 @@ const filasConexion = computed(() => [
           >
             {{ tn.plantillas.exportar }}
           </NButton>
-          <NButton size="small" ghost data-importar @click="dialogoPlantillas = true">
+          <NButton
+            size="small"
+            type="success"
+            ghost
+            data-importar
+            @click="dialogoPlantillas = true"
+          >
             {{ tn.plantillas.importar }}
           </NButton>
           <!-- Sin proveedores, el estado vacío ya ofrece «Agregar proveedor»: un solo botón (F09). -->
@@ -599,7 +605,7 @@ const filasConexion = computed(() => [
       <DialogoEnvIa v-if="paraEnv" v-model:show="dialogoEnv" :proveedor="paraEnv" />
     </template>
 
-    <template v-else>
+    <div v-else class="wc-apartado-motor" :data-marca="motorActivo ?? undefined">
       <h2 class="titulo-local">{{ tn.local.titulo }}</h2>
       <p class="wc-descripcion-vista">{{ t.descripcion }} <EnlaceManual /></p>
 
@@ -722,7 +728,9 @@ const filasConexion = computed(() => [
               ></template>
               {{ t.encender }}
             </NButton>
-            <NButton size="small" ghost @click="irAServicios">{{ t.verServicios }}</NButton>
+            <NButton size="small" type="info" ghost @click="irAServicios">{{
+              t.verServicios
+            }}</NButton>
           </div>
         </div>
 
@@ -968,7 +976,13 @@ const filasConexion = computed(() => [
           </dl>
           <div class="env-cabeza">
             <span>{{ t.conexion.env }}</span>
-            <NButton size="tiny" ghost :disabled="!bloque" @click="bloque && copiar(bloque)">
+            <NButton
+              size="tiny"
+              type="info"
+              ghost
+              :disabled="!bloque"
+              @click="bloque && copiar(bloque)"
+            >
               <template #icon
                 ><NIcon><Copy /></NIcon
               ></template>
@@ -979,7 +993,7 @@ const filasConexion = computed(() => [
           <small class="tenue">{{ t.conexion.envAyuda }}</small>
         </section>
       </template>
-    </template>
+    </div>
   </div>
 </template>
 
@@ -1114,7 +1128,7 @@ const filasConexion = computed(() => [
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  background: rgba(128, 128, 128, 0.1);
+  background: rgba(var(--wc-tinte-rgb), 0.1);
   flex: none;
 }
 .apagado-texto {
@@ -1187,7 +1201,7 @@ const filasConexion = computed(() => [
   align-items: center;
   gap: 12px;
   padding: 10px 0;
-  border-top: 1px solid rgba(128, 128, 128, 0.14);
+  border-top: 1px solid rgba(var(--wc-tinte-rgb), 0.14);
 }
 .modelos li:first-child {
   border-top: 0;
@@ -1305,7 +1319,7 @@ const filasConexion = computed(() => [
   overflow: auto;
   padding: 10px 12px;
   border-radius: 8px;
-  background: rgba(128, 128, 128, 0.08);
+  background: rgba(var(--wc-tinte-rgb), 0.08);
   font-family: inherit;
   font-size: 13px;
   line-height: 1.55;
@@ -1349,7 +1363,7 @@ const filasConexion = computed(() => [
   margin: 0;
   padding: 10px 12px;
   border-radius: 8px;
-  background: rgba(128, 128, 128, 0.1);
+  background: rgba(var(--wc-tinte-rgb), 0.1);
   font-family: var(--fuente-mono);
   font-size: 12.5px;
   white-space: pre-wrap;

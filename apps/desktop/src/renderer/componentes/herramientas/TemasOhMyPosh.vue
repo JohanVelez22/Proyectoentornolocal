@@ -210,7 +210,7 @@ function estiloSegmento(s: SegmentoTema): Record<string, string> {
   padding: var(--wc-esp-1);
   overflow-y: auto;
   list-style: none;
-  border: 1px solid var(--borde, rgba(128, 128, 128, 0.3));
+  border: 1px solid var(--borde, rgba(var(--wc-tinte-rgb), 0.3));
   border-radius: var(--wc-radio-md);
 }
 .tema {
@@ -226,7 +226,7 @@ function estiloSegmento(s: SegmentoTema): Record<string, string> {
   cursor: pointer;
 }
 .tema:hover {
-  background: rgba(128, 128, 128, 0.14);
+  background: rgba(var(--wc-tinte-rgb), 0.14);
 }
 .tema:focus-visible {
   outline: 2px solid currentColor;

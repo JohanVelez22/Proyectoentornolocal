@@ -371,7 +371,7 @@ function abrir(url: string): void {
 
     <NCard :title="tw.titulo" size="small" class="tarjeta workspaces">
       <template #header-extra>
-        <NButton size="small" ghost @click="nuevoWorkspace">
+        <NButton size="small" type="success" ghost @click="nuevoWorkspace">
           <template #icon
             ><NIcon><Add /></NIcon
           ></template>
@@ -413,7 +413,7 @@ function abrir(url: string): void {
                 ></template>
                 {{ textos.acciones.abrir }}
               </NButton>
-              <NButton size="tiny" ghost @click="copiar(tun.url)">
+              <NButton size="tiny" type="info" ghost @click="copiar(tun.url)">
                 <template #icon
                   ><NIcon><Copy /></NIcon
                 ></template>
@@ -587,7 +587,7 @@ function abrir(url: string): void {
   align-items: center;
   gap: var(--wc-esp-3);
   padding: var(--wc-esp-2) 0;
-  border-top: 1px solid rgba(128, 128, 128, 0.14);
+  border-top: 1px solid rgba(var(--wc-tinte-rgb), 0.14);
 }
 .lista li:first-child {
   border-top: 0;

@@ -316,7 +316,13 @@ function confirmarRestaurar(v: VersionVhost): void {
         </section>
 
         <div class="acciones">
-          <NButton size="small" ghost :loading="ocupado('historial')" @click="abrirHistorial">
+          <NButton
+            size="small"
+            type="info"
+            ghost
+            :loading="ocupado('historial')"
+            @click="abrirHistorial"
+          >
             <template #icon
               ><NIcon><Time /></NIcon
             ></template>
@@ -340,7 +346,13 @@ function confirmarRestaurar(v: VersionVhost): void {
         <li v-for="v in versiones" :key="v.version">
           <span>{{ fechaLegible(v.fecha) }}</span>
           <span class="tenue">{{ v.modo === 'manual' ? t.modoManual : t.modoReglas }}</span>
-          <NButton size="tiny" ghost :loading="ocupado('restaurar')" @click="confirmarRestaurar(v)">
+          <NButton
+            size="tiny"
+            type="warning"
+            ghost
+            :loading="ocupado('restaurar')"
+            @click="confirmarRestaurar(v)"
+          >
             {{ t.restaurar }}
           </NButton>
         </li>
@@ -393,7 +405,7 @@ function confirmarRestaurar(v: VersionVhost): void {
   margin: 8px 0 4px;
   padding: 12px 14px;
   border-radius: 10px;
-  background: rgba(128, 128, 128, 0.06);
+  background: rgba(var(--wc-tinte-rgb), 0.06);
 }
 .bloque {
   display: flex;
@@ -434,7 +446,7 @@ function confirmarRestaurar(v: VersionVhost): void {
   margin: 6px 0 0;
   padding: 8px 10px;
   border-radius: 8px;
-  background: rgba(128, 128, 128, 0.08);
+  background: rgba(var(--wc-tinte-rgb), 0.08);
   max-height: 360px;
   overflow: auto;
 }

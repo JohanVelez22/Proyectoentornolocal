@@ -435,7 +435,7 @@ async function abrirRegistro(v: VistaTarea): Promise<void> {
           </li>
         </ul>
 
-        <NButton size="small" ghost class="nueva" @click="abrirDialogo('nueva')">
+        <NButton size="small" type="success" ghost class="nueva" @click="abrirDialogo('nueva')">
           <template #icon
             ><NIcon><Add /></NIcon
           ></template>
@@ -468,6 +468,7 @@ async function abrirRegistro(v: VistaTarea): Promise<void> {
                 </NTag>
                 <NButton
                   size="tiny"
+                  type="info"
                   ghost
                   :disabled="!!p.error || p.estado === 'adoptada'"
                   @click="abrirDialogo('adoptar', null, p)"
@@ -570,7 +571,7 @@ async function abrirRegistro(v: VistaTarea): Promise<void> {
 .tarea {
   padding: 8px 10px;
   border-radius: 10px;
-  border: 1px solid rgba(128, 128, 128, 0.2);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.2);
 }
 .fila-principal {
   display: flex;
@@ -648,7 +649,7 @@ async function abrirRegistro(v: VistaTarea): Promise<void> {
   overflow: auto;
   padding: 8px 10px;
   border-radius: 8px;
-  background: rgba(128, 128, 128, 0.12);
+  background: rgba(var(--wc-tinte-rgb), 0.12);
   font-size: 12px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;

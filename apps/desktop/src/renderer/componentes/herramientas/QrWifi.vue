@@ -106,7 +106,7 @@ onBeforeUnmount(() => {
           :input-props="{ spellcheck: false, autocomplete: 'off' }"
           class="campo"
         />
-        <NButton ghost @click="verClave = !verClave">{{
+        <NButton type="info" ghost @click="verClave = !verClave">{{
           verClave ? t.ocultar : t.mostrar
         }}</NButton>
       </div>
@@ -143,7 +143,7 @@ onBeforeUnmount(() => {
 }
 .qr img {
   border-radius: 8px;
-  border: 1px solid rgba(128, 128, 128, 0.25);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.25);
   image-rendering: pixelated;
 }
 </style>

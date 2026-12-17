@@ -174,7 +174,14 @@ function aplicar(): void {
             >
               {{ verVista ? t.ocultarVista : t.verVista }}
             </NButton>
-            <NButton v-if="verVista" size="tiny" ghost :loading="ocupado('copiar')" @click="copiar">
+            <NButton
+              v-if="verVista"
+              size="tiny"
+              type="info"
+              ghost
+              :loading="ocupado('copiar')"
+              @click="copiar"
+            >
               <template #icon
                 ><NIcon><CopyOutline /></NIcon
               ></template>
@@ -254,7 +261,7 @@ function aplicar(): void {
   padding: var(--wc-esp-3) var(--wc-esp-4);
   border-radius: var(--wc-radio-md);
   /* El mismo fondo que los paneles de PHP y Nginx de la tarjeta. */
-  background: rgba(128, 128, 128, 0.06);
+  background: rgba(var(--wc-tinte-rgb), 0.06);
 }
 .panel > small {
   max-width: 72ch;

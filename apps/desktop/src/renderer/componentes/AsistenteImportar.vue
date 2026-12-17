@@ -478,7 +478,7 @@ code {
   gap: 2px;
   padding: 8px 10px;
   border-radius: 8px;
-  border: 1px solid rgba(128, 128, 128, 0.25);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.25);
   font-size: 13px;
 }
 .filas-resultado li.mal {

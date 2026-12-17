@@ -149,6 +149,7 @@ const claseLinea = (tipo: 'igual' | 'mas' | 'menos' | 'omitido'): string =>
         <p class="tenue">{{ t.alcance }}</p>
       </div>
       <NButton
+        type="info"
         ghost
         :loading="asistentes.cargando"
         @click="ejecutar('cargar', () => asistentes.cargar())"
@@ -230,6 +231,7 @@ const claseLinea = (tipo: 'igual' | 'mas' | 'menos' | 'omitido'): string =>
               puedeConectar(a)
             "
             size="small"
+            type="primary"
             ghost
             data-prueba="conectar-http"
             @click="pedir(a, 'conectar', 'http')"
@@ -238,6 +240,7 @@ const claseLinea = (tipo: 'igual' | 'mas' | 'menos' | 'omitido'): string =>
           </NButton>
           <NButton
             size="small"
+            type="info"
             ghost
             :disabled="!a.compatible || a.estado === 'no-instalado'"
             @click="copiar(a)"
@@ -249,6 +252,7 @@ const claseLinea = (tipo: 'igual' | 'mas' | 'menos' | 'omitido'): string =>
           </NButton>
           <NButton
             size="small"
+            type="primary"
             ghost
             :disabled="a.estado === 'no-instalado'"
             @click="ejecutar(`carpeta:${a.id}`, () => asistentes.abrirCarpeta(a.id))"
@@ -361,7 +365,7 @@ const claseLinea = (tipo: 'igual' | 'mas' | 'menos' | 'omitido'): string =>
   gap: 8px 16px;
   align-items: center;
   padding: 12px 14px;
-  border: 1px solid rgba(128, 128, 128, 0.28);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.28);
   border-radius: 12px;
 }
 .nombre {
@@ -394,7 +398,7 @@ const claseLinea = (tipo: 'igual' | 'mas' | 'menos' | 'omitido'): string =>
   display: block;
   padding: 6px 10px;
   border-radius: 8px;
-  background: rgba(128, 128, 128, 0.1);
+  background: rgba(var(--wc-tinte-rgb), 0.1);
   font-family: var(--fuente-mono);
   font-size: 12px;
   word-break: break-all;
@@ -407,7 +411,7 @@ const claseLinea = (tipo: 'igual' | 'mas' | 'menos' | 'omitido'): string =>
   max-height: 280px;
   overflow: auto;
   border-radius: 8px;
-  background: rgba(128, 128, 128, 0.1);
+  background: rgba(var(--wc-tinte-rgb), 0.1);
   font-family: var(--fuente-mono);
   font-size: 12px;
   line-height: 1.5;

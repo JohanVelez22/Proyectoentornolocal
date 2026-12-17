@@ -534,7 +534,7 @@ const textoSinMotor = computed(() =>
       <NSkeleton :height="180" :sharp="false" class="esqueleto" />
     </div>
 
-    <template v-else>
+    <div v-else class="wc-apartado-motor" :data-marca="activo">
       <div class="cabeza">
         <NTabs
           v-model:value="activo"
@@ -575,6 +575,7 @@ const textoSinMotor = computed(() =>
               <span>
                 <NButton
                   size="small"
+                  type="warning"
                   ghost
                   :disabled="!motorSql || !encendido || ocupadaBd"
                   @click="abrirRestaurar(null)"
@@ -599,6 +600,7 @@ const textoSinMotor = computed(() =>
               <span>
                 <NButton
                   size="small"
+                  type="success"
                   ghost
                   :disabled="!motorSql || !encendido || ocupadaBd"
                   @click="dlgImportar = true"
@@ -623,6 +625,7 @@ const textoSinMotor = computed(() =>
               <span>
                 <NButton
                   size="small"
+                  type="info"
                   ghost
                   :disabled="!motorSql || !encendido"
                   @click="dlgLentas = true"
@@ -641,6 +644,7 @@ const textoSinMotor = computed(() =>
               <span>
                 <NButton
                   size="small"
+                  type="info"
                   ghost
                   :disabled="!motorSql || !encendido"
                   data-testid="bd-registro-sql"
@@ -712,7 +716,7 @@ const textoSinMotor = computed(() =>
             ></template>
             {{ t.apagado.encender(nombre(activo)) }}
           </NButton>
-          <NButton size="small" ghost @click="irAServicios">
+          <NButton size="small" type="info" ghost @click="irAServicios">
             {{ t.apagado.verServicios }}
           </NButton>
         </div>
@@ -911,7 +915,7 @@ const textoSinMotor = computed(() =>
       </SeccionPlegable>
 
       <SeccionPgvector v-if="activo === 'postgresql'" />
-    </template>
+    </div>
 
     <!-- Diálogos -->
     <DialogoNuevaBase v-if="activo" v-model:show="dlgNueva" :motor="activo" @creada="cargarBases" />
@@ -1097,7 +1101,7 @@ const textoSinMotor = computed(() =>
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  background: rgba(128, 128, 128, 0.1);
+  background: rgba(var(--wc-tinte-rgb), 0.1);
   flex: none;
 }
 .apagado-texto {
@@ -1156,18 +1160,18 @@ const textoSinMotor = computed(() =>
   text-align: left;
   font-size: var(--wc-texto-xs);
   font-weight: 600;
-  border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+  border-bottom: 1px solid rgba(var(--wc-tinte-rgb), 0.2);
   color: var(--wc-etiqueta-seccion);
 }
 .tabla td {
   padding: 6px;
-  border-bottom: 1px solid rgba(128, 128, 128, 0.12);
+  border-bottom: 1px solid rgba(var(--wc-tinte-rgb), 0.12);
 }
 .tabla tbody tr:last-child td {
   border-bottom: none;
 }
 .tabla tbody tr:hover td {
-  background: rgba(128, 128, 128, 0.05);
+  background: rgba(var(--wc-tinte-rgb), 0.05);
 }
 .nombre {
   font-family: var(--fuente-mono);

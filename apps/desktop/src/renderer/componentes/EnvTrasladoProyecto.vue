@@ -101,6 +101,7 @@ function cancelar(): void {
       <NButton
         v-if="!plan && !hecho"
         size="small"
+        type="primary"
         ghost
         :loading="leyendo"
         data-testid="env-traslado-apuntar"

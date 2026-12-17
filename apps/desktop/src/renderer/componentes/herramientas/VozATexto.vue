@@ -292,7 +292,7 @@ const mmss = (s: number): string =>
     <div v-if="!estado" class="cargando-estado" data-testid="stt-cargando">
       <p v-if="falloEstado" class="herr-fila">
         <span class="herr-error">{{ textos.qa022.vozATexto.falloEstado }}</span>
-        <NButton size="small" ghost :loading="ocupado('estado')" @click="cargar">{{
+        <NButton size="small" type="info" ghost :loading="ocupado('estado')" @click="cargar">{{
           textos.acciones.reintentar
         }}</NButton>
       </p>
@@ -426,7 +426,9 @@ const mmss = (s: number): string =>
           </template>
         </p>
         <div class="herr-fila">
-          <NButton ghost :disabled="texto === ''" @click="copiar">{{ t.copiar }}</NButton>
+          <NButton type="info" ghost :disabled="texto === ''" @click="copiar">{{
+            t.copiar
+          }}</NButton>
           <NButton type="success" ghost :disabled="texto === ''" @click="guardar('txt')">{{
             t.guardarTxt
           }}</NButton>

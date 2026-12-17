@@ -153,7 +153,13 @@ const temas = computed(() =>
           <ul>
             <li v-for="(e, i) in textoEn(x, idioma).texto.erroresComunes" :key="i">{{ e }}</li>
           </ul>
-          <NButton v-if="x.grupo !== 'github'" size="small" ghost @click="modo = 'laboratorio'">
+          <NButton
+            v-if="x.grupo !== 'github'"
+            size="small"
+            type="primary"
+            ghost
+            @click="modo = 'laboratorio'"
+          >
             {{ t.irLaboratorio }}
           </NButton>
         </div>
@@ -168,7 +174,7 @@ const temas = computed(() =>
 
 <style scoped>
 .item {
-  border: 1px solid rgba(128, 128, 128, 0.2);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.2);
   border-radius: 10px;
   padding: 0 12px;
 }

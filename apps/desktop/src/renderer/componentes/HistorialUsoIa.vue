@@ -470,7 +470,7 @@ h3 {
 .tabla td {
   padding: var(--wc-esp-1) var(--wc-esp-2);
   text-align: start;
-  border-bottom: 1px solid rgba(128, 128, 128, 0.25);
+  border-bottom: 1px solid rgba(var(--wc-tinte-rgb), 0.25);
   white-space: nowrap;
   max-width: 260px;
   overflow: hidden;

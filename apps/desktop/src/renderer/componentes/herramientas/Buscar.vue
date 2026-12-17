@@ -479,7 +479,9 @@ function partes(r: ResultadoBusqueda): { antes: string; mid: string; despues: st
         data-testid="buscar-filtros-activos"
       >
         <span class="herr-tenue">{{ ta.filtrosActivos }}</span>
-        <NButton size="small" ghost @click="limpiarFiltros">{{ ta.buscarSinFiltros }}</NButton>
+        <NButton size="small" type="info" ghost @click="limpiarFiltros">{{
+          ta.buscarSinFiltros
+        }}</NButton>
       </div>
       <p v-else class="herr-ok">
         {{ t.coincidencias(resumen.coincidencias) }}
@@ -721,7 +723,7 @@ function partes(r: ResultadoBusqueda): { antes: string; mid: string; despues: st
   font-family: inherit;
   font-size: var(--wc-texto-xs);
   opacity: 0.8;
-  border: 1px solid rgba(128, 128, 128, 0.4);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.4);
   border-radius: 4px;
   padding: 0 4px;
 }

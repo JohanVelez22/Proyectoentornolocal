@@ -104,7 +104,7 @@ const probar = (): void => void reproducir(sonido.value);
         <NButton type="primary" :loading="ocupado('tmp-crear')" @click="iniciarMedida">{{
           t.iniciar
         }}</NButton>
-        <NButton ghost @click="probar">{{ textos.reloj.alarmas.probar }}</NButton>
+        <NButton type="info" ghost @click="probar">{{ textos.reloj.alarmas.probar }}</NButton>
       </div>
       <p v-if="error" class="herr-error">{{ error }}</p>
       <p class="herr-tenue">{{ t.nota }}</p>
@@ -132,6 +132,7 @@ const probar = (): void => void reproducir(sonido.value);
         <div class="herr-fila acciones">
           <NButton
             v-if="x.estado === 'corriendo'"
+            type="warning"
             ghost
             size="small"
             @click="accion('tmp', () => api().reloj.pausarTemporizador(x.id))"
@@ -139,12 +140,14 @@ const probar = (): void => void reproducir(sonido.value);
           >
           <NButton
             v-else-if="x.estado === 'pausado'"
+            type="warning"
             ghost
             size="small"
             @click="accion('tmp', () => api().reloj.reanudarTemporizador(x.id))"
             >{{ t.reanudar }}</NButton
           >
           <NButton
+            type="warning"
             ghost
             size="small"
             @click="accion('tmp', () => api().reloj.reiniciarTemporizador(x.id))"

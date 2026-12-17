@@ -43,7 +43,7 @@ const url = computed(() => urlVideoGuia(props.nombre));
 .video-guia-falta {
   margin: 0;
   padding: var(--wc-esp-2) var(--wc-esp-3);
-  border: 1px dashed rgba(128, 128, 128, 0.4);
+  border: 1px dashed rgba(var(--wc-tinte-rgb), 0.4);
   border-radius: var(--wc-radio-md);
   opacity: 0.8;
   font-size: var(--wc-texto-sm);

@@ -214,7 +214,7 @@ function respaldar(): void {
         >
           {{ t.acciones.respaldar }}
         </NButton>
-        <NButton size="small" ghost data-testid="base-ver" @click="verEnBases">
+        <NButton size="small" type="info" ghost data-testid="base-ver" @click="verEnBases">
           {{ t.acciones.verEnBases }}
         </NButton>
       </template>

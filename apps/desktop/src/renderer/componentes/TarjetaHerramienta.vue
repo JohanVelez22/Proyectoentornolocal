@@ -303,6 +303,7 @@ watch(
         <NButton
           v-else-if="esComposer"
           size="small"
+          type="info"
           ghost
           :loading="ocupado('actualizar')"
           @click="actualizar"

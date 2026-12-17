@@ -33,7 +33,13 @@ async function confiar(): Promise<void> {
       @positive-click="confiar"
     >
       <template #trigger>
-        <NButton size="tiny" ghost :loading="ocupado('confiar')" data-testid="confiar-proyecto">
+        <NButton
+          size="tiny"
+          type="primary"
+          ghost
+          :loading="ocupado('confiar')"
+          data-testid="confiar-proyecto"
+        >
           {{ t.confiar }}
         </NButton>
       </template>

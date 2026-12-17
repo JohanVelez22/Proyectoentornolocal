@@ -271,8 +271,8 @@ onBeforeUnmount(() => {
 }
 .microfono:hover:not(:disabled),
 .microfono:focus-visible {
-  border-color: rgba(128, 128, 128, 0.5);
-  background: rgba(128, 128, 128, 0.12);
+  border-color: rgba(var(--wc-tinte-rgb), 0.5);
+  background: rgba(var(--wc-tinte-rgb), 0.12);
 }
 .microfono.apagado {
   opacity: 0.55;
@@ -332,7 +332,7 @@ onBeforeUnmount(() => {
 }
 .cancelar:hover,
 .cancelar:focus-visible {
-  background: rgba(128, 128, 128, 0.18);
+  background: rgba(var(--wc-tinte-rgb), 0.18);
 }
 .aviso p {
   margin: 0;

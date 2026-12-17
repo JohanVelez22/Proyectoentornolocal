@@ -171,7 +171,7 @@ async function elegirAcento(color: string | null): Promise<void> {
             <span class="nombre">{{ t.asistente }}</span>
             <small class="ayuda">{{ t.asistenteAyuda }}</small>
           </div>
-          <NButton ghost size="small" @click="solicitudes.asistente = true">
+          <NButton type="primary" ghost size="small" @click="solicitudes.asistente = true">
             <template #icon
               ><NIcon><RocketOutline /></NIcon
             ></template>

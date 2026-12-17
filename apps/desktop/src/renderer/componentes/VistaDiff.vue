@@ -40,7 +40,7 @@ const recortado = computed(() => props.diff.split('\n').length > MAX_LINEAS);
   max-height: 55vh;
   overflow: auto;
   border-radius: 8px;
-  border: 1px solid rgba(128, 128, 128, 0.25);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.25);
   padding: 6px 0;
 }
 .linea {

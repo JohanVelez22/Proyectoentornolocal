@@ -273,6 +273,7 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
       <div class="herr-fila">
         <NButton
           v-if="estado.fase === 'grabando' || estado.fase === 'pausada'"
+          type="warning"
           ghost
           :loading="ocupado('grab-orden')"
           @click="orden(estado.fase === 'pausada' ? 'reanudar' : 'pausar')"
@@ -561,7 +562,7 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
           <span>{{ t.atajoDetener }}</span>
           <span class="atajo">
             <kbd>{{ cambiandoAtajo ? t.pulseAtajo : config.atajoDetener }}</kbd>
-            <NButton size="small" ghost @click="cambiandoAtajo = !cambiandoAtajo">
+            <NButton size="small" type="warning" ghost @click="cambiandoAtajo = !cambiandoAtajo">
               {{ t.cambiar }}
             </NButton>
           </span>
@@ -699,7 +700,7 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
   flex-direction: column;
   gap: 8px;
   padding: 8px;
-  border: 1px solid rgba(128, 128, 128, 0.28);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.28);
   border-radius: 10px;
   background: transparent;
   color: inherit;
@@ -779,8 +780,8 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
 kbd {
   padding: 4px 8px;
   border-radius: 6px;
-  border: 1px solid rgba(128, 128, 128, 0.4);
-  background: rgba(128, 128, 128, 0.12);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.4);
+  background: rgba(var(--wc-tinte-rgb), 0.12);
   font: 12px var(--fuente-mono);
 }
 .fila-estado {

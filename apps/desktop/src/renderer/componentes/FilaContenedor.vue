@@ -175,10 +175,10 @@ const botones = computed<Boton[]>(() => [
 td {
   padding: var(--wc-esp-2);
   vertical-align: top;
-  border-bottom: 1px solid var(--n-border-color, rgba(128, 128, 128, 0.2));
+  border-bottom: 1px solid var(--n-border-color, rgba(var(--wc-tinte-rgb), 0.2));
 }
 tr.elegido td {
-  background: rgba(128, 128, 128, 0.08);
+  background: rgba(var(--wc-tinte-rgb), 0.08);
 }
 .nombre strong {
   display: block;

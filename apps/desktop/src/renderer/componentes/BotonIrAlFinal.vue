@@ -50,7 +50,7 @@ const etiqueta = computed(() =>
   align-items: center;
   gap: var(--wc-esp-1);
   padding: var(--wc-esp-1) var(--wc-esp-3);
-  border: 1px solid rgba(128, 128, 128, 0.35);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.35);
   border-radius: 999px;
   background: var(--wc-superficie-tarjeta, Canvas);
   color: inherit;

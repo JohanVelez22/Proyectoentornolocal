@@ -116,7 +116,7 @@ const duracion = (ms: number | null): string =>
     <header class="cabeza">
       <h2 class="titulo"><TituloSeccion :icono="ListOutline" :texto="t.titulo" /></h2>
       <div class="acciones">
-        <NButton size="small" ghost :disabled="ocupado" @click="verEnRegistros">
+        <NButton size="small" type="info" ghost :disabled="ocupado" @click="verEnRegistros">
           {{ t.verEnRegistros }}
         </NButton>
         <NButton

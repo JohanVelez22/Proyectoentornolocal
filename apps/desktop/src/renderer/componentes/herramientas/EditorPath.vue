@@ -226,7 +226,7 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
       <NButton type="primary" size="small" ghost @click="abrirVariables">{{
         t.abrirVariables
       }}</NButton>
-      <NButton size="small" ghost :loading="ocupado('cargar')" @click="cargar">{{
+      <NButton size="small" type="info" ghost :loading="ocupado('cargar')" @click="cargar">{{
         t.recargar
       }}</NButton>
     </div>
@@ -239,7 +239,9 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
     </NAlert>
 
     <div v-if="!soloLectura" class="herr-fila">
-      <NButton size="small" ghost @click="anadirCarpeta">{{ t.anadirCarpeta }}</NButton>
+      <NButton size="small" type="success" ghost @click="anadirCarpeta">{{
+        t.anadirCarpeta
+      }}</NButton>
       <NInput
         v-model:value="nueva"
         size="small"
@@ -399,6 +401,7 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
       <NButton :disabled="!sucio" @click="cancelar">{{ t.cancelar }}</NButton>
       <NButton
         v-if="respaldoDirecto"
+        type="warning"
         ghost
         :disabled="!respaldo || sucio || soloLectura"
         :loading="ocupado('deshacer')"
@@ -508,7 +511,7 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
   padding: var(--wc-esp-1) var(--wc-esp-2);
   text-align: start;
   vertical-align: middle;
-  border-bottom: 1px solid var(--borde, rgba(128, 128, 128, 0.25));
+  border-bottom: 1px solid var(--borde, rgba(var(--wc-tinte-rgb), 0.25));
 }
 .tabla .col-n {
   width: 32px;
@@ -563,7 +566,7 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
   overflow: auto;
   padding: var(--wc-esp-2);
   border-radius: 6px;
-  background: rgba(128, 128, 128, 0.12);
+  background: rgba(var(--wc-tinte-rgb), 0.12);
   font-family: var(--fuente-mono);
   font-size: 12px;
   overflow-wrap: anywhere;

@@ -788,6 +788,12 @@ export interface Plataforma extends Partial<CapacidadesPlataforma> {
    */
   carpetasNube?(): Promise<CarpetaNubeDetectada[]>;
   /**
+   * Programas registrados como instalados en el sistema, cada uno con sus valores tal cual
+   * (`DisplayName`, `DisplayVersion`…). Solo lectura. Vale lo ya leído si no pasa de `antiguedadMs`
+   * (un minuto si no se dice).
+   */
+  programasInstalados?(antiguedadMs?: number): Promise<Record<string, string>[]>;
+  /**
    * Salida de `reg query` de las sesiones guardadas de PuTTY (terminal remota). Solo lectura;
    * '' si no hay o no aplica en este sistema.
    */

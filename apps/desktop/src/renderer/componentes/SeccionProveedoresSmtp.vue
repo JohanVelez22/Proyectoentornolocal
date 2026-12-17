@@ -227,7 +227,7 @@ const estadoClave = (p: ProveedorSmtpPublico): string =>
           </span>
           <strong>{{ p.nombre }}</strong>
           <span class="espacio" />
-          <NButton size="tiny" ghost @click="usar(p)">{{ t.tarjeta.usar }}</NButton>
+          <NButton size="tiny" type="primary" ghost @click="usar(p)">{{ t.tarjeta.usar }}</NButton>
           <NButton size="tiny" quaternary :aria-label="t.tarjeta.editar" @click="editar(p)">
             <template #icon
               ><NIcon><CreateOutline /></NIcon
@@ -288,7 +288,13 @@ const estadoClave = (p: ProveedorSmtpPublico): string =>
         }}</small>
         <div v-if="hostLocal[p.id]" class="resultado mal" role="alert">
           {{ t.tarjeta.hostLocal }}
-          <NButton size="tiny" ghost :loading="ocupado('red-local')" @click="confirmarRedLocal(p)">
+          <NButton
+            size="tiny"
+            type="primary"
+            ghost
+            :loading="ocupado('red-local')"
+            @click="confirmarRedLocal(p)"
+          >
             {{ t.tarjeta.confirmarRed }}
           </NButton>
         </div>
@@ -323,7 +329,7 @@ const estadoClave = (p: ProveedorSmtpPublico): string =>
   gap: 10px;
   padding: 16px 18px;
   border-radius: 12px;
-  border: 1px solid rgba(128, 128, 128, 0.2);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.2);
 }
 .cabeza {
   display: flex;

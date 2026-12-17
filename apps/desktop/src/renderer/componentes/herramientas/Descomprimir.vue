@@ -344,7 +344,9 @@ const MOTIVO: Record<string, string> = {
           destino ? destino : rellenar(t.destinoNueva, { nombre: nombreNueva })
         }}</strong>
         <NButton size="small" ghost @click="elegirCarpeta">{{ t.elegirCarpeta }}</NButton>
-        <NButton v-if="destino" size="small" ghost @click="usarNueva">{{ t.usarNueva }}</NButton>
+        <NButton v-if="destino" size="small" type="primary" ghost @click="usarNueva">{{
+          t.usarNueva
+        }}</NButton>
       </div>
 
       <dl class="herr-datos">
@@ -499,6 +501,7 @@ const MOTIVO: Record<string, string> = {
           </BotonConMotivo>
           <BotonConMotivo :motivo="motivoProbar">
             <NButton
+              type="info"
               ghost
               :disabled="motivoProbar !== null"
               data-testid="descomprimir-probar"
@@ -658,7 +661,7 @@ const MOTIVO: Record<string, string> = {
 .tabla td {
   padding: var(--wc-esp-1) var(--wc-esp-2);
   text-align: start;
-  border-bottom: 1px solid var(--borde, rgba(128, 128, 128, 0.25));
+  border-bottom: 1px solid var(--borde, rgba(var(--wc-tinte-rgb), 0.25));
 }
 .tabla .num {
   text-align: end;

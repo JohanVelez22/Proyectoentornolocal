@@ -150,6 +150,7 @@ function pedirMensaje(): void {
         <template #trigger>
           <NButton
             size="small"
+            type="info"
             ghost
             :disabled="!modelo || necesitaClave"
             :loading="enviando"
@@ -182,6 +183,7 @@ function pedirMensaje(): void {
         <template #trigger>
           <NButton
             size="small"
+            type="info"
             ghost
             :loading="probando"
             :disabled="necesitaClave"
@@ -195,14 +197,14 @@ function pedirMensaje(): void {
         </template>
         {{ t.probarConexionAyuda }}
       </NTooltip>
-      <NButton size="small" ghost :disabled="necesitaClave" @click="emit('usar')">
+      <NButton size="small" type="primary" ghost :disabled="necesitaClave" @click="emit('usar')">
         <template #icon
           ><NIcon><DocumentText /></NIcon
         ></template>
         {{ t.usar }}
       </NButton>
       <span class="separador" />
-      <NButton size="small" ghost @click="emit('editar')">
+      <NButton size="small" type="warning" ghost @click="emit('editar')">
         <template #icon
           ><NIcon><CreateOutline /></NIcon
         ></template>
@@ -236,7 +238,7 @@ function pedirMensaje(): void {
   width: 32px;
   height: 32px;
   border-radius: var(--wc-radio-md);
-  background: rgba(128, 128, 128, 0.1);
+  background: rgba(var(--wc-tinte-rgb), 0.1);
   flex: none;
 }
 .titulo {
@@ -302,7 +304,7 @@ function pedirMensaje(): void {
   padding: var(--wc-esp-2) var(--wc-esp-2);
   list-style: none;
   border-radius: var(--wc-radio-md);
-  background: rgba(128, 128, 128, 0.08);
+  background: rgba(var(--wc-tinte-rgb), 0.08);
   font-size: var(--wc-texto-xs);
 }
 .mensaje {
@@ -318,7 +320,7 @@ function pedirMensaje(): void {
   margin: 0;
   padding: var(--wc-esp-2) var(--wc-esp-2);
   border-radius: var(--wc-radio-md);
-  background: rgba(128, 128, 128, 0.08);
+  background: rgba(var(--wc-tinte-rgb), 0.08);
   font-family: inherit;
   white-space: pre-wrap;
   word-break: break-word;

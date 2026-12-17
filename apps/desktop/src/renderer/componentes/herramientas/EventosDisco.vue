@@ -56,13 +56,14 @@ onMounted(() => void cargar());
     <h3 class="titulo">{{ t.titulo }}</h3>
     <p class="herr-tenue intro">{{ rellenar(t.intro, { dias: DIAS_EVENTOS }) }}</p>
     <div class="herr-fila acciones">
-      <NButton ghost size="small" :loading="ocupado('eventos')" @click="cargar">
+      <NButton type="info" ghost size="small" :loading="ocupado('eventos')" @click="cargar">
         <template #icon
           ><NIcon><Refresh /></NIcon
         ></template>
         {{ t.actualizar }}
       </NButton>
       <NButton
+        type="info"
         ghost
         size="small"
         :disabled="!eventos || eventos.length === 0"
@@ -128,7 +129,7 @@ onMounted(() => void cargar());
   overflow: auto;
 }
 .evento {
-  border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+  border-bottom: 1px solid rgba(var(--wc-tinte-rgb), 0.2);
   padding: 4px 0 6px;
 }
 .cabecera {

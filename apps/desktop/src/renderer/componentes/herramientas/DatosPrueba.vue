@@ -108,7 +108,7 @@ const error = computed(() => {
       <p v-if="columnas.length >= MAX_COLUMNAS_PRUEBA" class="herr-tenue intro">
         {{ t.maxColumnas(MAX_COLUMNAS_PRUEBA) }}
       </p>
-      <NButton v-else size="small" ghost data-testid="datos-anadir" @click="anadir">
+      <NButton v-else size="small" type="success" ghost data-testid="datos-anadir" @click="anadir">
         <template #icon
           ><NIcon><Add /></NIcon
         ></template>
@@ -170,7 +170,7 @@ const error = computed(() => {
           ></template>
           {{ textos.acciones.copiar }}
         </NButton>
-        <NButton ghost data-testid="datos-otros" @click="semilla++">
+        <NButton type="warning" ghost data-testid="datos-otros" @click="semilla++">
           <template #icon
             ><NIcon><Refresh /></NIcon
           ></template>

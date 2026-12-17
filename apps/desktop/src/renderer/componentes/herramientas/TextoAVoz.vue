@@ -476,6 +476,7 @@ onBeforeUnmount(() => {
               <NButton
                 v-if="v.instalado && motorListo"
                 size="tiny"
+                type="info"
                 ghost
                 :loading="ocupado('muestra-' + v.id)"
                 @click="probar(v.id)"
@@ -522,6 +523,7 @@ onBeforeUnmount(() => {
             <template v-if="v.instalado && motorListo" #acciones>
               <NButton
                 size="small"
+                type="info"
                 ghost
                 :loading="ocupado('muestra-' + v.id)"
                 @click="probar(v.id)"

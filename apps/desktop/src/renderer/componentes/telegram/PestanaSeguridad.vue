@@ -322,7 +322,13 @@ function quitarCorreo(): void {
         <!-- Con PIN: cambiarlo o quitarlo, siempre con el actual. -->
         <template v-else>
           <div class="acciones">
-            <NButton size="small" ghost :disabled="ocupado" @click="abrir('cambiar')">
+            <NButton
+              size="small"
+              type="warning"
+              ghost
+              :disabled="ocupado"
+              @click="abrir('cambiar')"
+            >
               {{ t.cambiar }}
             </NButton>
             <NButton type="error" size="small" ghost :disabled="ocupado" @click="abrir('quitar')">
@@ -420,6 +426,7 @@ function quitarCorreo(): void {
           <div class="acciones">
             <NButton
               size="small"
+              type="primary"
               ghost
               :disabled="ocupado || seg.solicitudesRestantes === 0"
               @click="enviarCodigoOlvido"
@@ -503,7 +510,13 @@ function quitarCorreo(): void {
               }}
             </p>
             <div class="acciones">
-              <NButton size="small" ghost :disabled="ocupado" @click="abrirCorreo('cambiar')">
+              <NButton
+                size="small"
+                type="warning"
+                ghost
+                :disabled="ocupado"
+                @click="abrirCorreo('cambiar')"
+              >
                 {{ t.cambiarCorreo }}
               </NButton>
               <NButton
@@ -539,6 +552,7 @@ function quitarCorreo(): void {
             <div class="acciones">
               <NButton
                 size="small"
+                type="primary"
                 ghost
                 :disabled="ocupado || seg.solicitudesRestantes === 0"
                 @click="enviarCodigoActual"
@@ -568,7 +582,7 @@ function quitarCorreo(): void {
           <template v-if="(!seg.correo || cambiandoCorreo) && conClave.length === 0">
             <div class="nota" role="note">
               <span>{{ t.sinProveedores }}</span>
-              <NButton size="small" ghost @click="router.push({ name: 'correo' })">
+              <NButton size="small" type="primary" ghost @click="router.push({ name: 'correo' })">
                 {{ t.irCorreo }}
               </NButton>
             </div>

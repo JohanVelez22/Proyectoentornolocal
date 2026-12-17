@@ -362,6 +362,7 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
       <div class="herr-fila">
         <NButton
           size="small"
+          type="warning"
           ghost
           :disabled="ocupado"
           :title="t.reiniciarAyuda"
@@ -703,7 +704,7 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
   width: 100%;
   box-sizing: border-box;
   padding: 8px;
-  border: 1px solid rgba(128, 128, 128, 0.35);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.35);
   border-radius: 8px;
   background: transparent;
   color: inherit;
@@ -718,7 +719,7 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
   max-height: 260px;
   overflow: auto;
   border-radius: 8px;
-  background: rgba(128, 128, 128, 0.12);
+  background: rgba(var(--wc-tinte-rgb), 0.12);
   font-family: var(--fuente-mono);
   font-size: 12.5px;
   white-space: pre;
@@ -737,7 +738,7 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
   align-self: start;
 }
 .conflicto {
-  border: 1px solid rgba(128, 128, 128, 0.25);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.25);
   border-radius: 10px;
   padding: 12px 16px;
   display: flex;
@@ -771,7 +772,7 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  border: 2px solid rgba(128, 128, 128, 0.45);
+  border: 2px solid rgba(var(--wc-tinte-rgb), 0.45);
   background: transparent;
   color: inherit;
   font: inherit;
@@ -797,7 +798,7 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
   gap: 12px;
   padding: 12px 16px;
   border-radius: 8px;
-  background: rgba(128, 128, 128, 0.06);
+  background: rgba(var(--wc-tinte-rgb), 0.06);
 }
 .paso h5 {
   margin: 0;
@@ -857,7 +858,7 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
   margin: 0 0 6px;
   padding: 8px 10px;
   border-radius: 8px;
-  background: rgba(128, 128, 128, 0.12);
+  background: rgba(var(--wc-tinte-rgb), 0.12);
   font-family: var(--fuente-mono);
   font-size: 12.5px;
 }

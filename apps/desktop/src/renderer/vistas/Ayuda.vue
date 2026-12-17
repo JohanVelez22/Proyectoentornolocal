@@ -184,6 +184,7 @@ onMounted(() => {
         </NButton>
         <NButton
           size="small"
+          type="info"
           ghost
           data-testid="ayuda-reportar"
           @click="solicitudes.reporte = { paso: '' }"
@@ -385,7 +386,7 @@ onMounted(() => {
   gap: var(--wc-esp-1);
   width: 100%;
   padding: var(--wc-esp-3);
-  border: 1px solid rgba(128, 128, 128, 0.25);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.25);
   border-radius: var(--wc-radio-md);
   background: transparent;
   color: inherit;

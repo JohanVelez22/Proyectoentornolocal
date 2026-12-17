@@ -59,6 +59,7 @@ import { usePreferencias } from './stores/preferencias';
 import { traducirBotonesCerrar, vigilarBotonesCerrar } from './utilidades/etiquetaCerrar';
 import { TEMA_LOGO } from './utilidades/logosTecnologia';
 import { admiteCristal, cristalEfectivo, mezclar, resolverTema, temaDe, variablesDe } from './tema';
+import { fundir, tripleta } from './utilidades/colores';
 
 const preferencias = usePreferencias();
 const osTheme = useOsTheme();
@@ -163,12 +164,13 @@ watch(
 watchEffect(() => {
   const r = resuelto.value;
   const p = r.primario;
-  const n = Number.parseInt(p.slice(1), 16);
   const raiz = document.documentElement.style;
   for (const [k, v] of Object.entries(variablesDe(r, cristal.value, material.value)))
     raiz.setProperty(k, v);
   raiz.setProperty('--acento', p);
-  raiz.setProperty('--acento-rgb', `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`);
+  raiz.setProperty('--acento-rgb', tripleta(p));
+  // Fondos y filos discretos (recuadros, fichas, líneas): gris con algo más de la mitad de acento.
+  raiz.setProperty('--wc-tinte-rgb', tripleta(fundir(p, 0.6, '#808080')));
   raiz.setProperty('--sobre-acento', r.sobrePrimario);
   raiz.setProperty('--acento-claro', mezclar(p, 0.15));
   raiz.setProperty('--acento-oscuro', mezclar(p, -0.2));

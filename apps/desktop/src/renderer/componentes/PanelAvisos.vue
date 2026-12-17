@@ -126,7 +126,14 @@ function ver(a: Aviso): void {
             <AvisoHosts v-if="p.clave === 'hosts'" fila />
             <template v-else>
               <span class="problema-texto">{{ p.texto }}</span>
-              <NButton v-if="p.alerta" size="small" ghost data-ver-puertos @click="verPuertos">
+              <NButton
+                v-if="p.alerta"
+                size="small"
+                type="info"
+                ghost
+                data-ver-puertos
+                @click="verPuertos"
+              >
                 {{ textos.panel.alertas.verPuertos }}
               </NButton>
             </template>
@@ -250,7 +257,7 @@ function ver(a: Aviso): void {
 }
 .aviso {
   padding: 10px 12px;
-  border: 1px solid var(--n-border-color, rgba(128, 128, 128, 0.25));
+  border: 1px solid var(--n-border-color, rgba(var(--wc-tinte-rgb), 0.25));
   border-radius: 8px;
   display: flex;
   flex-direction: column;

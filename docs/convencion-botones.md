@@ -1,18 +1,21 @@
 # Convención de los botones
 
 El color y el relleno de un botón dicen qué va a pasar antes de pulsarlo, igual en toda la
-aplicación (ronda del 11 de diciembre, P2; sustituye a la regla de verde relleno de Q10/QA 0.2.2).
+aplicación (ronda del 11 de diciembre, P2; el 17 de diciembre se sumaron el azul y el ámbar sin relleno
+para que casi ninguna acción quede gris).
 
-| Función                                           | `NButton`                      | Aspecto         | Ejemplos                                                               |
-| ------------------------------------------------- | ------------------------------ | --------------- | ---------------------------------------------------------------------- |
-| Principal (una por bloque)                        | `type="primary"`               | Relleno acento  | Crear proyecto, Iniciar todo, Enviar, el Guardar/Instalar que confirma |
-| Secundaria                                        | sin `type` + `ghost`           | Contorno neutro | Cancelar, Cerrar, Copiar, Limpiar, Probar, Escuchar                    |
-| Guardar, respaldar, exportar, descargar, instalar | `type="success" ghost`         | Contorno verde  | Guardar de una barra, Instalar de una fila, Descargar un modelo        |
-| Destructiva o detener                             | `type="error" ghost`           | Contorno rojo   | Detener, Quitar, Desinstalar, Desconectar, Finalizar proceso           |
-| Abrir o enlazar                                   | `type="primary" ghost`         | Contorno acento | Abrir sitio, Abrir carpeta, phpMyAdmin, Ir a Versiones                 |
-| Confirmación destructiva (dentro del diálogo)     | `type="error"`                 | Relleno rojo    | Eliminar definitivamente, Volver a la instantánea                      |
-| Confirmación delicada pero reversible             | `type="warning"`               | Relleno ámbar   | Reiniciar ahora, Sobrescribir, Cambiar la política                     |
-| Desactivado                                       | `:disabled` + `BotonConMotivo` | Gris + globo    | «Guardar» → «No hay cambios que guardar.»                              |
+| Función                                                          | `NButton`                      | Aspecto         | Ejemplos                                                                |
+| ---------------------------------------------------------------- | ------------------------------ | --------------- | ----------------------------------------------------------------------- |
+| Principal (una por bloque)                                       | `type="primary"`               | Relleno acento  | Crear proyecto, Iniciar todo, Enviar, el Guardar/Instalar que confirma  |
+| Neutra (cerrar el paso o elegir)                                 | sin `type` + `ghost`           | Contorno neutro | Cancelar, Cerrar, Volver, Elegir archivo, Descartar, Más                |
+| Consultar, comprobar o copiar (no cambia nada)                   | `type="info" ghost`            | Contorno azul   | Probar, Comprobar, Actualizar, Ver…, Copiar, Consultas lentas, Registro |
+| Cambiar o volver atrás algo que ya existe                        | `type="warning" ghost`         | Contorno ámbar  | Restaurar, Reiniciar, Editar, Deshacer, Reinstalar, Pausar              |
+| Guardar, respaldar, exportar, instalar, importar, añadir o crear | `type="success" ghost`         | Contorno verde  | Guardar de una barra, Instalar de una fila, Importar, Agregar, Generar  |
+| Destructiva o detener                                            | `type="error" ghost`           | Contorno rojo   | Detener, Quitar, Desinstalar, Desconectar, Finalizar proceso            |
+| Abrir, ir o poner en uso                                         | `type="primary" ghost`         | Contorno acento | Abrir sitio, Ir a Versiones, Usar, Activar, Confiar, Vincular           |
+| Confirmación destructiva (dentro del diálogo)                    | `type="error"`                 | Relleno rojo    | Eliminar definitivamente, Volver a la instantánea                       |
+| Confirmación delicada pero reversible                            | `type="warning"`               | Relleno ámbar   | Reiniciar ahora, Sobrescribir, Cambiar la política                      |
+| Desactivado                                                      | `:disabled` + `BotonConMotivo` | Gris + globo    | «Guardar» → «No hay cambios que guardar.»                               |
 
 Reglas:
 
@@ -21,7 +24,7 @@ Reglas:
 - **El verde nunca va relleno.** El botón que CONFIRMA un diálogo (el «Guardar» o «Instalar» del
   pie) es la acción principal: `primary`. El que solo abre ese paso, o el de una fila o lista de
   piezas, es verde sin relleno (`success` + `ghost`).
-- **Probar, escuchar y reproducir** no guardan nada: secundaria (contorno neutro). Si es lo que
+- **Probar, escuchar y reproducir** no guardan nada: consulta (contorno azul). Si es lo que
   hace la pantalla (el reproductor de una grabación), puede ser la principal.
 - **`ghost` es la variante sin relleno.** `secondary` (fondo teñido) ya no se usa en acciones; solo
   queda, enlazado (`:secondary`), para marcar la opción elegida de un grupo de selección.

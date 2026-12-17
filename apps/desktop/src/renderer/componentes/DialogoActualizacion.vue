@@ -110,7 +110,7 @@ const ocupadoDescarga = computed(
   margin: 0 0 12px;
   padding: 8px 12px;
   border-radius: 6px;
-  background: var(--n-color-embedded, rgba(127, 127, 127, 0.1));
+  background: var(--n-color-embedded, rgba(var(--wc-tinte-rgb), 0.1));
 }
 .notas-texto {
   white-space: pre-wrap;

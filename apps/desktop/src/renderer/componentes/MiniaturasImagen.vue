@@ -65,8 +65,8 @@ const emit = defineEmits<{ quitar: [indice: number] }>();
   height: var(--lado);
   object-fit: cover;
   border-radius: var(--wc-radio-md);
-  border: 1px solid rgba(128, 128, 128, 0.4);
-  background: rgba(128, 128, 128, 0.12);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.4);
+  background: rgba(var(--wc-tinte-rgb), 0.12);
 }
 .quitar {
   position: absolute;

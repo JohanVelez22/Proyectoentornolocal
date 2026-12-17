@@ -803,6 +803,7 @@ function abrirCarpeta(): void {
         <NButton
           v-if="receta.estado !== 'inactiva'"
           size="tiny"
+          type="info"
           ghost
           @click="emit('verPreparacion', sitio)"
         >
@@ -822,6 +823,7 @@ function abrirCarpeta(): void {
         <NButton
           v-else
           size="tiny"
+          type="warning"
           ghost
           :disabled="receta.estado === 'corriendo'"
           :loading="ocupado('resumen')"
@@ -1048,7 +1050,7 @@ function abrirCarpeta(): void {
   flex-direction: column;
   gap: var(--wc-esp-2);
   padding-top: var(--wc-esp-2);
-  border-top: 1px solid rgba(128, 128, 128, 0.14);
+  border-top: 1px solid rgba(var(--wc-tinte-rgb), 0.14);
 }
 .compartir-titulo {
   font-size: var(--wc-texto-xs);
@@ -1065,7 +1067,7 @@ function abrirCarpeta(): void {
   flex-direction: column;
   gap: var(--wc-esp-2);
   padding: var(--wc-esp-2) var(--wc-esp-4) var(--wc-esp-2) var(--wc-esp-8);
-  border-top: 1px solid rgba(128, 128, 128, 0.14);
+  border-top: 1px solid rgba(var(--wc-tinte-rgb), 0.14);
 }
 /*
  * Filas del detalle (Preparación, Procesos, Tareas, Pruebas, PHP, Servidor web, Nginx,

@@ -916,6 +916,7 @@ const textoAvisosPdf = computed(() => {
         <NButton
           v-if="fuentes[0]?.ruta"
           size="small"
+          type="warning"
           ghost
           :disabled="!modificado"
           @click="panelReemplazar = true"
@@ -1145,6 +1146,7 @@ const textoAvisosPdf = computed(() => {
         <NButton
           v-if="puedeEditarTexto"
           size="small"
+          type="warning"
           ghost
           :title="tr.editarTextoAyuda"
           data-testid="pdf-editar-texto"
@@ -1277,6 +1279,7 @@ const textoAvisosPdf = computed(() => {
           v-for="r in RELACIONADAS"
           :key="r"
           size="small"
+          type="primary"
           ghost
           :data-relacionada="r"
           @click="irARelacionada(r)"

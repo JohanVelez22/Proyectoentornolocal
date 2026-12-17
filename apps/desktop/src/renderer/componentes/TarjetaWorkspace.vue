@@ -141,6 +141,7 @@ function confirmarBorrar(): void {
       </NButton>
       <NButton
         size="small"
+        type="warning"
         ghost
         :disabled="ocupado(workspace.id)"
         @click="emit('editar', workspace)"
@@ -196,7 +197,7 @@ function confirmarBorrar(): void {
 .resultado {
   padding: var(--wc-esp-2) var(--wc-esp-3);
   border-radius: var(--wc-radio-md);
-  background: rgba(128, 128, 128, 0.08);
+  background: rgba(var(--wc-tinte-rgb), 0.08);
 }
 .resultado-titulo {
   margin: 0 0 var(--wc-esp-2);

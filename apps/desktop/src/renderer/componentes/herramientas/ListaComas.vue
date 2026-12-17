@@ -120,7 +120,14 @@ function probarEjemplo(): void {
     </div>
 
     <div class="herr-fila barra">
-      <NButton ghost size="small" :disabled="vacio" data-testid="lista-invertir" @click="invertir">
+      <NButton
+        type="info"
+        ghost
+        size="small"
+        :disabled="vacio"
+        data-testid="lista-invertir"
+        @click="invertir"
+      >
         <template #icon
           ><NIcon><SwapVertical /></NIcon
         ></template>
@@ -136,6 +143,7 @@ function probarEjemplo(): void {
         {{ t.automatica }}
       </NButton>
       <NButton
+        type="info"
         ghost
         size="small"
         :disabled="resultado.salida === ''"

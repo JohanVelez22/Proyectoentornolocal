@@ -68,7 +68,7 @@ li {
 }
 li:hover,
 li:focus-visible {
-  background: rgba(128, 128, 128, 0.1);
+  background: rgba(var(--wc-tinte-rgb), 0.1);
 }
 li.elegido {
   background: color-mix(in srgb, var(--acento) 14%, transparent);

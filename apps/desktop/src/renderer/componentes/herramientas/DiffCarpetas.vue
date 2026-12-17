@@ -449,7 +449,7 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  border-top: 1px solid rgba(128, 128, 128, 0.25);
+  border-top: 1px solid rgba(var(--wc-tinte-rgb), 0.25);
   padding-top: 10px;
 }
 .herr-aviso {
@@ -459,7 +459,7 @@ onBeforeUnmount(() => {
 .tabla {
   max-height: 46vh;
   overflow: auto;
-  border: 1px solid rgba(128, 128, 128, 0.25);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.25);
   border-radius: 8px;
 }
 table {

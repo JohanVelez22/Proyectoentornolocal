@@ -1096,6 +1096,7 @@ const tituloPaso = computed(() => {
             <span>{{ t.servidor.puertoOcupado(p.puerto, p.ocupadoPor!.nombre) }}</span>
             <NButton
               size="small"
+              type="primary"
               ghost
               :loading="arreglandoPuerto === p.puerto"
               @click="usarOtroPuerto(p.puerto)"
@@ -1109,9 +1110,14 @@ const tituloPaso = computed(() => {
               <code class="ruta" :title="carpeta?.ruta ?? ''" data-carpeta>{{
                 carpeta?.ruta ?? '—'
               }}</code>
-              <NButton size="small" ghost :disabled="instalando" @click="cambiarCarpeta">{{
-                t.servidor.cambiar
-              }}</NButton>
+              <NButton
+                size="small"
+                type="warning"
+                ghost
+                :disabled="instalando"
+                @click="cambiarCarpeta"
+                >{{ t.servidor.cambiar }}</NButton
+              >
             </div>
             <NCheckbox v-model:checked="vigilar" :disabled="instalando">{{
               t.servidor.vigilar
@@ -1311,9 +1317,15 @@ const tituloPaso = computed(() => {
             </p>
             <div v-if="errorSitio" class="error con-accion" role="alert" data-error-sitio>
               <span>{{ errorSitio }}</span>
-              <NButton v-if="fallido" size="small" ghost data-deshacer @click="deshacer">{{
-                t.sitio.deshacer
-              }}</NButton>
+              <NButton
+                v-if="fallido"
+                size="small"
+                type="warning"
+                ghost
+                data-deshacer
+                @click="deshacer"
+                >{{ t.sitio.deshacer }}</NButton
+              >
             </div>
             <p v-if="avisoDeshacer" class="nota" aria-live="polite" data-deshecho>
               {{ avisoDeshacer }}
@@ -1358,7 +1370,7 @@ const tituloPaso = computed(() => {
                           : t.https.instalar
                     }}</NButton
                   >
-                  <NButton v-else size="small" ghost @click="comprobar">{{
+                  <NButton v-else size="small" type="info" ghost @click="comprobar">{{
                     t.final.comprobar
                   }}</NButton>
                 </div>
@@ -1374,10 +1386,12 @@ const tituloPaso = computed(() => {
           <p v-else class="nota" data-sin-cambios>{{ t.final.sinCambios }}</p>
           <div class="recorrido">
             <span>{{ t.final.recorrido }}</span>
-            <NButton size="small" ghost data-ver-recorrido @click="verRecorrido">{{
+            <NButton size="small" type="info" ghost data-ver-recorrido @click="verRecorrido">{{
               t.final.verRecorrido
             }}</NButton>
-            <NButton size="small" ghost @click="irAProyectos">{{ t.final.irProyectos }}</NButton>
+            <NButton size="small" type="primary" ghost @click="irAProyectos">{{
+              t.final.irProyectos
+            }}</NButton>
           </div>
         </section>
 
@@ -1411,6 +1425,7 @@ const tituloPaso = computed(() => {
             <NButton
               v-else-if="f.fase === 'error' || f.fase === 'cancelado'"
               size="tiny"
+              type="info"
               ghost
               data-reintentar
               @click="reintentarFila(f)"

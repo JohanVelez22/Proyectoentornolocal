@@ -45,7 +45,7 @@ describe('Versiones en cuadrícula (D41, compacta en D38a)', () => {
   it('las tarjetas se ven en tema claro y oscuro: bordes y fondos translúcidos, sin colores fijos', () => {
     const css = tarjeta.slice(tarjeta.indexOf('<style'));
     expect(css).not.toMatch(/#[0-9a-f]{3,6}\b/i);
-    expect(css).toContain('rgba(128, 128, 128');
+    expect(css).toContain('rgba(var(--wc-tinte-rgb)');
     expect(css).toContain('var(--acento-rgb)');
   });
 

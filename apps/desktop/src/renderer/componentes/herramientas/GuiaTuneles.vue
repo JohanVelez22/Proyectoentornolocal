@@ -80,7 +80,7 @@ function alPulsar(e: MouseEvent): void {
 }
 .md :deep(hr) {
   border: 0;
-  border-top: 1px solid rgba(128, 128, 128, 0.25);
+  border-top: 1px solid rgba(var(--wc-tinte-rgb), 0.25);
 }
 .bloque {
   position: relative;

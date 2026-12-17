@@ -117,8 +117,8 @@ onBeforeUnmount(() => {
 .accion-voz:hover,
 .accion-voz:focus-visible {
   opacity: 1;
-  border-color: rgba(128, 128, 128, 0.45);
-  background: rgba(128, 128, 128, 0.12);
+  border-color: rgba(var(--wc-tinte-rgb), 0.45);
+  background: rgba(var(--wc-tinte-rgb), 0.12);
 }
 .accion-voz.activa {
   opacity: 1;

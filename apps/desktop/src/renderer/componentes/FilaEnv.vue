@@ -104,6 +104,7 @@ function empezarCambio(): void {
         <NButton
           v-if="revelado === null"
           size="tiny"
+          type="info"
           ghost
           :loading="cargandoRevelar"
           :aria-label="t.mostrarEtiqueta(fila.clave)"
@@ -114,19 +115,21 @@ function empezarCambio(): void {
         <NButton
           v-else
           size="tiny"
+          type="info"
           ghost
           :aria-label="t.ocultarEtiqueta(fila.clave)"
           @click="emit('ocultar')"
         >
           {{ t.ocultar }}
         </NButton>
-        <NButton v-if="!fila.soloLectura" size="tiny" ghost @click="empezarCambio">
+        <NButton v-if="!fila.soloLectura" size="tiny" type="warning" ghost @click="empezarCambio">
           {{ t.cambiar }}
         </NButton>
       </template>
       <NButton
         v-if="cambio !== undefined"
         size="tiny"
+        type="warning"
         ghost
         :aria-label="t.deshacerEtiqueta(fila.clave)"
         @click="emit('deshacer')"
@@ -154,7 +157,7 @@ function empezarCambio(): void {
   align-items: center;
   gap: 8px;
   padding: 4px 0;
-  border-bottom: 1px solid rgba(128, 128, 128, 0.15);
+  border-bottom: 1px solid rgba(var(--wc-tinte-rgb), 0.15);
 }
 .clave {
   font-family: var(--fuente-mono);

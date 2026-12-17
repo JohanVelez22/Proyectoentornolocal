@@ -170,6 +170,7 @@ async function copiar(abrir: boolean): Promise<void> {
         <NButton size="small" @click="cerrar">{{ textos.acciones.cancelar }}</NButton>
         <NButton
           size="small"
+          type="info"
           ghost
           :disabled="vacio || ocupado('copiar-abrir')"
           :loading="ocupado('copiar')"

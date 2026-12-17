@@ -67,6 +67,7 @@ function reportar(): void {
         <NButton
           v-if="reintentar"
           size="small"
+          type="info"
           ghost
           :loading="reintentando"
           data-testid="error-reintentar"
@@ -77,7 +78,7 @@ function reportar(): void {
           ></template>
           {{ textos.acciones.reintentar }}
         </NButton>
-        <NButton size="small" ghost data-testid="pedir-ayuda-zenpas" @click="pedir">
+        <NButton size="small" type="info" ghost data-testid="pedir-ayuda-zenpas" @click="pedir">
           <template #icon
             ><NIcon><ChatbubbleEllipsesOutline /></NIcon
           ></template>

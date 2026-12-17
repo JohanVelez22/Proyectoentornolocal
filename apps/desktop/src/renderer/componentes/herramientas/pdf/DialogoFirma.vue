@@ -305,7 +305,9 @@ async function borrarGuardada(f: FirmaGuardada): Promise<void> {
           <li v-for="f in guardadas" :key="f.id">
             <img :src="`data:image/png;base64,${f.png}`" alt="" class="miniatura" />
             <span class="nombre">{{ f.nombre }}</span>
-            <NButton size="small" ghost @click="usarGuardada(f)">{{ t.usarGuardada }}</NButton>
+            <NButton size="small" type="primary" ghost @click="usarGuardada(f)">{{
+              t.usarGuardada
+            }}</NButton>
             <NButton type="error" size="small" ghost @click="borrarGuardada(f)">{{
               t.borrarGuardada
             }}</NButton>

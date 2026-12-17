@@ -19,9 +19,9 @@ import { usePreferencias, type TemaUi } from '../stores/preferencias';
 import { nombreTema } from '../utilidades/nombreTema';
 
 /**
- * Cambio rápido de tema en la barra superior: seguir al sistema, el tema claro o el oscuro que el
- * usuario eligió para cada modo, y «Más temas…», que abre la galería de Ajustes › Apariencia.
- * P4b: cada tema lleva una estrella; los marcados (hasta 6) quedan arriba y se cambian con un clic.
+ * Cambio rápido de tema en la barra superior: seguir al sistema, WolfCore claro y WolfCore oscuro
+ * (siempre), los favoritos, los que el usuario eligió para cada modo y «Más temas…», que abre la
+ * galería de Ajustes › Apariencia. P4b: cada tema lleva una estrella para marcarlo (hasta 6).
  */
 /**
  * `compacto` se conserva por compatibilidad con la barra superior (siempre es el botón).
@@ -92,12 +92,13 @@ const opciones = computed(() => {
   // En el asistente de primeros pasos el menú es el de siempre (sin estrellas).
   const etiqueta = (id: IdTema) => (props.etiquetado ? nombreTema(id) : etiquetaConEstrella(id));
   const tema = (id: IdTema) => ({ key: id as string, label: etiqueta(id), icon: iconoDe(id) });
-  // Los favoritos van arriba, en el orden en que se marcaron; después, los demás sin repetir.
+  // Los dos de WolfCore están siempre, aunque se hayan elegido otros para el modo claro y el oscuro.
+  // Después, los favoritos en el orden en que se marcaron y los demás, sin repetir.
   const favoritos: IdTema[] = props.etiquetado ? [] : [...preferencias.temasFavoritos];
   const resto: IdTema[] = [claro, oscuro];
   // Un tema fijo que no es ninguno de los dos también se ve (marcado) en la lista.
   if (fijo !== 'sistema') resto.push(fijo);
-  const ids = [...new Set<IdTema>([...favoritos, ...resto])];
+  const ids = [...new Set<IdTema>(['claro', 'oscuro', ...favoritos, ...resto])];
   const lista: Record<string, unknown>[] = [
     { key: 'sistema', label: textos.temasUi.modoSistema, icon: iconoDe('sistema') },
     ...ids.map(tema),

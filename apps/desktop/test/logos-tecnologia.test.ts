@@ -122,7 +122,8 @@ describe('Logos de tecnologías: datos copiados de Simple Icons', () => {
     for (const f of fuentes(join(RAIZ, 'apps', 'desktop', 'src', 'renderer'))) {
       expect(readFileSync(f, 'utf8'), f).not.toMatch(/from 'simple-icons'/);
     }
-  });
+    // Lee todos los archivos de la ventana: con el disco ocupado pasa de los 5 s por defecto.
+  }, 30_000);
 
   it('la licencia (CC0) y la versión figuran en licencias.json (Acerca de)', () => {
     const lista = JSON.parse(

@@ -112,6 +112,7 @@ onMounted(cargar);
           }}</span>
         </div>
         <NButton
+          type="info"
           ghost
           size="small"
           :loading="cargando"

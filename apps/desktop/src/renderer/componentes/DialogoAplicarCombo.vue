@@ -152,7 +152,7 @@ async function aplicar(): Promise<void> {
   margin: 0 0 var(--wc-esp-3);
   padding: var(--wc-esp-3);
   border-radius: var(--wc-radio-md);
-  background: rgba(128, 128, 128, 0.1);
+  background: rgba(var(--wc-tinte-rgb), 0.1);
   font-family: var(--fuente-mono);
   font-size: var(--wc-texto-xs);
   white-space: pre-wrap;

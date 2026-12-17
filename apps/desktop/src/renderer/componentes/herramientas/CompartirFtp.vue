@@ -343,7 +343,12 @@ async function abrirRecibidos(): Promise<void> {
                 :aria-label="tf.direccion"
                 data-testid="compartir-ftp-url"
               />
-              <NButton ghost :aria-label="tf.copiarDireccion" @click="copiar(estado?.url)">
+              <NButton
+                type="info"
+                ghost
+                :aria-label="tf.copiarDireccion"
+                @click="copiar(estado?.url)"
+              >
                 <template #icon
                   ><NIcon><Copy /></NIcon
                 ></template>
@@ -373,6 +378,7 @@ async function abrirRecibidos(): Promise<void> {
                 }}</code>
                 <NButton
                   size="small"
+                  type="info"
                   ghost
                   data-testid="compartir-ftp-ver-clave"
                   @click="verClave = !verClave"
@@ -384,6 +390,7 @@ async function abrirRecibidos(): Promise<void> {
                 </NButton>
                 <NButton
                   size="small"
+                  type="info"
                   ghost
                   data-testid="compartir-ftp-copiar-clave"
                   :aria-label="`${textos.acciones.copiar}: ${tf.clave}`"
@@ -588,7 +595,7 @@ async function abrirRecibidos(): Promise<void> {
   flex-direction: column;
   gap: var(--wc-esp-2);
   padding: var(--wc-esp-3);
-  border: 1px solid rgba(128, 128, 128, 0.25);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.25);
   border-radius: var(--wc-radio-md);
 }
 .cabecera {
@@ -638,7 +645,7 @@ async function abrirRecibidos(): Promise<void> {
   font-size: 13px;
   padding: var(--wc-esp-1) var(--wc-esp-2);
   border-radius: var(--wc-radio-sm);
-  background: rgba(128, 128, 128, 0.14);
+  background: rgba(var(--wc-tinte-rgb), 0.14);
   word-break: break-all;
 }
 .qr-caja {
@@ -673,7 +680,7 @@ async function abrirRecibidos(): Promise<void> {
   display: block;
   padding: var(--wc-esp-2) var(--wc-esp-3);
   border-radius: 6px;
-  background: rgba(128, 128, 128, 0.14);
+  background: rgba(var(--wc-tinte-rgb), 0.14);
   word-break: break-all;
   overflow-wrap: anywhere;
   font-size: 13px;
@@ -695,7 +702,7 @@ async function abrirRecibidos(): Promise<void> {
 .registro td {
   text-align: left;
   padding: 4px 8px;
-  border-bottom: 1px solid rgba(128, 128, 128, 0.15);
+  border-bottom: 1px solid rgba(var(--wc-tinte-rgb), 0.15);
 }
 .registro .num {
   text-align: right;

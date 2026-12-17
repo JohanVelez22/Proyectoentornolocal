@@ -44,7 +44,7 @@ const SIGNO = { igual: ' ', quita: '−', agrega: '+', salto: '' } as const;
   max-height: 280px;
   overflow: auto;
   padding: var(--wc-esp-2) 0;
-  border: 1px solid var(--borde, rgba(128, 128, 128, 0.3));
+  border: 1px solid var(--borde, rgba(var(--wc-tinte-rgb), 0.3));
   border-radius: var(--wc-radio-md);
   font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
   font-size: var(--wc-texto-xs);

@@ -130,7 +130,7 @@ const cancelar = (): void => void api().herramientas.motoresCancelarInstalacion(
   flex-wrap: wrap;
   gap: var(--wc-esp-2) var(--wc-esp-3);
   padding: var(--wc-esp-2) var(--wc-esp-3);
-  border: 1px solid var(--borde, rgba(128, 128, 128, 0.25));
+  border: 1px solid var(--borde, rgba(var(--wc-tinte-rgb), 0.25));
   border-radius: var(--wc-radio-md);
 }
 .motor-datos {

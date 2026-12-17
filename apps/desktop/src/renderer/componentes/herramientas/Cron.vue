@@ -384,6 +384,7 @@ watch(
             <div v-for="l in lineasVisibles" :key="l" class="linea">
               <pre class="herr-salida" data-testid="cron-laravel">{{ l }}</pre>
               <NButton
+                type="info"
                 ghost
                 size="small"
                 :aria-label="`${t.copiarLinea}: ${l}`"

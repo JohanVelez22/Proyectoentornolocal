@@ -522,6 +522,7 @@ onBeforeUnmount(() => {
         <span v-if="imagen" class="herr-tenue">{{ imagen.ancho }}×{{ imagen.alto }} px</span>
         <div class="herr-fila">
           <NButton
+            type="info"
             ghost
             :loading="ocupado('capturar')"
             data-testid="ocr-capturar"
@@ -613,6 +614,7 @@ onBeforeUnmount(() => {
       <NButton v-if="ocupado('leer')" ghost @click="cancelar">{{ t.cancelar }}</NButton>
       <NButton
         v-if="imagen && prefs.preprocesar"
+        type="info"
         ghost
         :disabled="preparando"
         data-testid="ocr-ver-procesada"
@@ -673,7 +675,9 @@ onBeforeUnmount(() => {
         <template v-if="resultado.corregido"> · {{ t.corregido }}</template>
       </p>
       <div class="herr-fila">
-        <NButton ghost :disabled="texto === ''" @click="copiar()">{{ t.copiar }}</NButton>
+        <NButton type="info" ghost :disabled="texto === ''" @click="copiar()">{{
+          t.copiar
+        }}</NButton>
         <NButton type="success" ghost :disabled="texto === ''" @click="guardar">{{
           t.guardar
         }}</NButton>
@@ -687,7 +691,9 @@ onBeforeUnmount(() => {
           <span class="etiqueta-tipo">{{ c.formato }}</span>
           <span class="valor herr-mono" :title="c.texto">{{ c.texto }}</span>
           <span class="acciones">
-            <NButton size="small" ghost @click="copiar(c.texto)">{{ t.copiar }}</NButton>
+            <NButton size="small" type="info" ghost @click="copiar(c.texto)">{{
+              t.copiar
+            }}</NButton>
             <NButton
               v-if="urlDeCodigo(c)"
               type="primary"
@@ -708,7 +714,9 @@ onBeforeUnmount(() => {
           <span class="etiqueta-tipo">{{ t.tipos[e.tipo] }}</span>
           <span class="valor" :title="e.valor">{{ e.valor }}</span>
           <span class="acciones">
-            <NButton size="small" ghost @click="copiar(e.valor)">{{ t.copiar }}</NButton>
+            <NButton size="small" type="info" ghost @click="copiar(e.valor)">{{
+              t.copiar
+            }}</NButton>
             <NButton v-if="enlaceAbrible(e)" type="primary" size="small" ghost @click="abrir(e)">{{
               t.abrir
             }}</NButton>
@@ -736,7 +744,9 @@ onBeforeUnmount(() => {
           <span class="etiqueta-tipo">{{ h.fecha.toLocaleTimeString(interfaz) }}</span>
           <span class="valor" :title="h.texto">{{ resumenOcr(h.texto) }}</span>
           <span class="acciones">
-            <NButton size="small" ghost @click="restaurar(h)">{{ t.restaurar }}</NButton>
+            <NButton size="small" type="warning" ghost @click="restaurar(h)">{{
+              t.restaurar
+            }}</NButton>
           </span>
         </li>
       </ul>

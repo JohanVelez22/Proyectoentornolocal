@@ -398,6 +398,7 @@ const opcionesDia = computed<SelectOption[]>(() =>
       <div class="acciones">
         <NButton
           size="small"
+          type="info"
           ghost
           :disabled="!destino || !s3Completo"
           :loading="ocupado('probar') || ocupado('claves')"

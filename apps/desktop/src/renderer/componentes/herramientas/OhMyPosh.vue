@@ -293,7 +293,7 @@ function abrirTerminal(): void {
               {{ ocupado('fuente') ? t.fuenteInstalando : t.fuenteInstalar }}
             </NButton>
             <small v-if="estado && !listo" class="herr-tenue">{{ faltaPrograma }}</small>
-            <NButton ghost data-testid="omp-nerdfonts" @click="abrirNerdFonts">
+            <NButton type="primary" ghost data-testid="omp-nerdfonts" @click="abrirNerdFonts">
               {{ t.fuenteSitio }}
             </NButton>
             <NButton type="primary" ghost data-testid="omp-terminal" @click="abrirTerminal">

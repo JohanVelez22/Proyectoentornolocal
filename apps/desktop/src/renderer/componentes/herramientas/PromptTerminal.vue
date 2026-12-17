@@ -134,7 +134,13 @@ function abrirSitio(url: string): void {
         </NRadioGroup>
         <NTooltip>
           <template #trigger>
-            <NButton size="small" ghost data-testid="prompt-detectar" @click="sistema = detectado">
+            <NButton
+              size="small"
+              type="info"
+              ghost
+              data-testid="prompt-detectar"
+              @click="sistema = detectado"
+            >
               {{ t.detectar }}
             </NButton>
           </template>
@@ -275,7 +281,7 @@ function abrirSitio(url: string): void {
   flex-direction: column;
   gap: var(--wc-esp-2);
   padding: var(--wc-esp-3);
-  border: 1px solid rgba(128, 128, 128, 0.25);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.25);
   border-radius: var(--wc-radio-md);
 }
 .paso .titulo {
@@ -292,7 +298,7 @@ function abrirSitio(url: string): void {
   padding: var(--wc-esp-3) var(--wc-esp-8) var(--wc-esp-3) var(--wc-esp-3);
   overflow: auto;
   border-radius: var(--wc-radio-md);
-  background: rgba(128, 128, 128, 0.12);
+  background: rgba(var(--wc-tinte-rgb), 0.12);
   font-family: var(--fuente-mono);
   font-size: var(--wc-texto-xs);
 }

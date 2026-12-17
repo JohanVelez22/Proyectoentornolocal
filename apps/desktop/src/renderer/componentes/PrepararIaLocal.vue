@@ -742,6 +742,7 @@ function reintentar(id: string): void {
           </NButton>
           <NButton
             v-if="!descargando"
+            type="warning"
             ghost
             data-testid="ia-guia-cambiar"
             @click="seleccionConfirmada = false"

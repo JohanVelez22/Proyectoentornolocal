@@ -226,6 +226,7 @@ onBeforeUnmount(detener);
       <div class="filtro accion">
         <NButton
           size="small"
+          type="info"
           ghost
           :loading="voces.estado.cargando"
           data-testid="voces-actualizar"
@@ -293,6 +294,7 @@ onBeforeUnmount(detener);
             <NButton
               v-else
               size="small"
+              type="info"
               ghost
               :loading="ocupado(`escuchar-${v.clave}`)"
               data-testid="voz-escuchar-fila"
@@ -345,7 +347,7 @@ onBeforeUnmount(detener);
     <p v-else-if="voces.estado.cargado" class="tenue" data-testid="voces-vacia">{{ t.vacia }}</p>
 
     <div v-if="restantes > 0" class="mas">
-      <NButton size="small" ghost data-testid="voces-mas" @click="limite += PASO">
+      <NButton size="small" type="info" ghost data-testid="voces-mas" @click="limite += PASO">
         {{ rellenar(t.mostrarMas, { n: Math.min(PASO, restantes) }) }}
       </NButton>
     </div>

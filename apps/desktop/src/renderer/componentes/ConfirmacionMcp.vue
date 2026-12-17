@@ -183,8 +183,8 @@ async function responder(aprobado: boolean): Promise<void> {
   max-height: 240px;
   overflow: auto;
   border-radius: 8px;
-  border: 1px solid rgba(128, 128, 128, 0.22);
-  background: rgba(128, 128, 128, 0.06);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.22);
+  background: rgba(var(--wc-tinte-rgb), 0.06);
   font-family: var(--fuente-mono);
   font-size: 12px;
   line-height: 1.5;

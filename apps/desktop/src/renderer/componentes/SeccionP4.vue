@@ -203,6 +203,7 @@ onBeforeUnmount(() => baja?.());
             @update:value="(v: number) => guardar({ remotos: { minutos: v } })"
           />
           <NButton
+            type="info"
             ghost
             :loading="comprobando"
             data-testid="p4-remotos-comprobar"
@@ -293,6 +294,7 @@ onBeforeUnmount(() => baja?.());
           </div>
           <div class="fila-campo">
             <NButton
+              type="info"
               ghost
               :loading="probando"
               :disabled="falta !== null"

@@ -74,11 +74,11 @@ const grupos = CATEGORIAS.map((c) => ({
   color: inherit;
   cursor: pointer;
   border-radius: var(--wc-radio-md);
-  border: 1px solid rgba(128, 128, 128, 0.25);
-  background: rgba(128, 128, 128, 0.045);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.25);
+  background: rgba(var(--wc-tinte-rgb), 0.045);
 }
 .tipo:hover {
-  border-color: rgba(128, 128, 128, 0.5);
+  border-color: rgba(var(--wc-tinte-rgb), 0.5);
 }
 .tipo.activo {
   border-color: var(--acento);

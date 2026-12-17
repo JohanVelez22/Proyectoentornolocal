@@ -208,7 +208,7 @@ function argumentos(f: Fila) {
 
 <style scoped>
 .rama {
-  border: 1px solid rgba(128, 128, 128, 0.2);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.2);
   border-radius: 12px;
   padding: 10px 12px;
 }

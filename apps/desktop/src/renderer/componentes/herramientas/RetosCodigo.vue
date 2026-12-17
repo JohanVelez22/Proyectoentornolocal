@@ -261,7 +261,7 @@ const claseOpcion = (i: number): Record<string, boolean> => ({
   flex-direction: column;
   gap: 4px;
   padding: var(--wc-esp-2) var(--wc-esp-3);
-  border: 1px solid rgba(128, 128, 128, 0.25);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.25);
   border-radius: var(--wc-radio-md);
 }
 .dato strong {
@@ -290,7 +290,7 @@ const claseOpcion = (i: number): Record<string, boolean> => ({
   margin: 0;
   padding: var(--wc-esp-3) var(--wc-esp-3) var(--wc-esp-3) var(--wc-esp-8);
   border-radius: var(--wc-radio-md);
-  background: rgba(128, 128, 128, 0.12);
+  background: rgba(var(--wc-tinte-rgb), 0.12);
   font-family: var(--fuente-mono);
   font-size: var(--wc-texto-sm);
   overflow-x: auto;
@@ -313,7 +313,7 @@ const claseOpcion = (i: number): Record<string, boolean> => ({
 .tabla-reto th,
 .tabla-reto td {
   padding: 4px 8px;
-  border: 1px solid rgba(128, 128, 128, 0.3);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.3);
   text-align: left;
 }
 .opciones {
@@ -324,7 +324,7 @@ const claseOpcion = (i: number): Record<string, boolean> => ({
 .opcion {
   min-height: 40px;
   padding: var(--wc-esp-2) var(--wc-esp-3);
-  border: 1px solid rgba(128, 128, 128, 0.4);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.4);
   border-radius: var(--wc-radio-md);
   background: transparent;
   color: inherit;
@@ -361,7 +361,7 @@ const claseOpcion = (i: number): Record<string, boolean> => ({
   padding: var(--wc-esp-3);
   border-left: 4px solid var(--wc-calidad-baja);
   border-radius: var(--wc-radio-sm);
-  background: rgba(128, 128, 128, 0.08);
+  background: rgba(var(--wc-tinte-rgb), 0.08);
 }
 .resultado.bien {
   border-left-color: var(--wc-calidad-alta);

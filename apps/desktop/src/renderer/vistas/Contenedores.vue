@@ -155,7 +155,7 @@ function registros(c: Contenedor): void {
         >
           {{ mostrarGuia ? tg.cerrarGuia : tg.abrirGuia }}
         </NButton>
-        <NButton size="small" ghost :loading="ocupado('refrescar')" @click="refrescar">
+        <NButton size="small" type="info" ghost :loading="ocupado('refrescar')" @click="refrescar">
           <template #icon
             ><NIcon><Refresh /></NIcon
           ></template>
@@ -318,6 +318,6 @@ th {
   text-align: left;
   padding: var(--wc-esp-2);
   font-weight: 600;
-  border-bottom: 1px solid rgba(128, 128, 128, 0.35);
+  border-bottom: 1px solid rgba(var(--wc-tinte-rgb), 0.35);
 }
 </style>

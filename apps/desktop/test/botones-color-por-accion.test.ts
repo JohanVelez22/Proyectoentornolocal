@@ -181,6 +181,30 @@ describe('color de los botones por acción (Q10)', () => {
     }
   });
 
+  it('consultar, cambiar o añadir llevan su color: un neutro sin relleno queda para cancelar, cerrar o elegir', () => {
+    const conColor =
+      /\.(copiar|probar|comprobar|verificar|analizar|actualizar|recargar|reintentar|ver[A-Z]|restaurar|reiniciar|editar|deshacer|importar|agregar|anadir|generar|cerrarSesion)\w*/;
+    const neutros: string[] = [];
+    for (const archivo of archivos(RAIZ)) {
+      const { descriptor } = parse(readFileSync(archivo, 'utf8'));
+      const visitar = (n: Nodo): void => {
+        // Las etiquetas con condición («Elegir» o «Cambiar») quedan neutras: valen para las dos.
+        const etiqueta = esBoton(n) ? etiquetaDe(n) : '';
+        if (
+          conColor.test(etiqueta) &&
+          !/[?·]/.test(etiqueta) &&
+          tiene(n, 'ghost') &&
+          tiposDe(n).size === 0
+        ) {
+          neutros.push(`${relative(RAIZ, archivo).replace(/\\/g, '/')} :: ${etiqueta}`);
+        }
+        (n.children ?? []).filter((x) => x.type === ELEMENTO).forEach(visitar);
+      };
+      if (descriptor.template) visitar(descriptor.template.ast as unknown as Nodo);
+    }
+    expect(neutros, 'póngale su type (ver docs/convencion-botones.md)').toEqual([]);
+  });
+
   it('el clasificador distingue las dos clases', () => {
     expect(clase('{{ t.quitar }}')).toBe('rojo');
     expect(clase('{{ t.desinstalarYBorrar }}')).toBe('rojo');

@@ -151,7 +151,7 @@ watch(pestana, (p) => {
   <template v-else-if="pestana === 'versiones'">
     <VersionesServicio :servicio="servicioVersiones" @elegir="elegirServicioVersiones" />
     <div class="limpieza">
-      <NButton size="small" ghost @click="limpiando = true">
+      <NButton size="small" type="warning" ghost @click="limpiando = true">
         {{ textos.versiones.limpieza.boton }}
       </NButton>
     </div>

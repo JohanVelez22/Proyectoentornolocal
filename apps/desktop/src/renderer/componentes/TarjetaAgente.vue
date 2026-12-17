@@ -97,6 +97,7 @@ const versionDesconocida = computed(() => a.value.instalado && a.value.version =
                 <template #trigger>
                   <NButton
                     size="small"
+                    type="info"
                     ghost
                     :loading="ocupadoVersion"
                     class="ver-version"

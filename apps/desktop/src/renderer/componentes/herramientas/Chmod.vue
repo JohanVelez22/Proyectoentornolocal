@@ -200,7 +200,7 @@ function copiar(texto: string): void {
       <div class="herr-etiqueta">{{ t.ejemplo }}</div>
       <div class="herr-fila">
         <code class="chmod-comando" data-testid="chmod-comando">{{ comando }}</code>
-        <NButton ghost size="small" @click="copiar(comando)">
+        <NButton type="info" ghost size="small" @click="copiar(comando)">
           {{ textos.herramientas.copiar }}
         </NButton>
       </div>
@@ -231,7 +231,7 @@ function copiar(texto: string): void {
   font-family: var(--fuente-mono);
   padding: 6px 10px;
   border-radius: 6px;
-  background: var(--color-fondo-codigo, rgba(127, 127, 127, 0.14));
+  background: var(--color-fondo-codigo, rgba(var(--wc-tinte-rgb), 0.14));
   word-break: break-all;
 }
 </style>

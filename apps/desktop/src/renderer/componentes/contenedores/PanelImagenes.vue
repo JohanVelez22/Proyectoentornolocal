@@ -124,12 +124,12 @@ th {
   text-align: left;
   padding: var(--wc-esp-2);
   font-weight: 600;
-  border-bottom: 1px solid rgba(128, 128, 128, 0.35);
+  border-bottom: 1px solid rgba(var(--wc-tinte-rgb), 0.35);
 }
 td {
   padding: var(--wc-esp-2);
   vertical-align: top;
-  border-bottom: 1px solid var(--n-border-color, rgba(128, 128, 128, 0.2));
+  border-bottom: 1px solid var(--n-border-color, rgba(var(--wc-tinte-rgb), 0.2));
 }
 .nombre strong,
 .nombre .tenue {

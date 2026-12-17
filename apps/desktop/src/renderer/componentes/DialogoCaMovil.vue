@@ -152,7 +152,7 @@ onBeforeUnmount(() => {
         <p class="tenue">{{ t.firewallAviso(abierta.puerto) }}</p>
         <div class="comando">
           <code>{{ comando }}</code>
-          <NButton size="tiny" ghost :disabled="!comando" @click="copiar">
+          <NButton size="tiny" type="info" ghost :disabled="!comando" @click="copiar">
             {{ textos.lan.copiarComando }}
           </NButton>
         </div>
@@ -186,7 +186,7 @@ onBeforeUnmount(() => {
 }
 .qr {
   border-radius: 8px;
-  border: 1px solid rgba(128, 128, 128, 0.25);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.25);
   image-rendering: pixelated;
 }
 .texto {

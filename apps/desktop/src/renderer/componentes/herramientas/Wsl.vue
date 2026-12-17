@@ -683,7 +683,7 @@ async function abrir(nombre: string): Promise<void> {
   flex-direction: column;
   gap: var(--wc-esp-3);
   padding-top: var(--wc-esp-3);
-  border-top: 1px solid var(--borde, rgba(128, 128, 128, 0.3));
+  border-top: 1px solid var(--borde, rgba(var(--wc-tinte-rgb), 0.3));
 }
 .wsl-titulo-opciones {
   margin: 0;
@@ -700,7 +700,7 @@ async function abrir(nombre: string): Promise<void> {
 .wsl-tabla td {
   text-align: left;
   padding: var(--wc-esp-2) var(--wc-esp-3);
-  border-bottom: 1px solid var(--borde, rgba(128, 128, 128, 0.3));
+  border-bottom: 1px solid var(--borde, rgba(var(--wc-tinte-rgb), 0.3));
 }
 .wsl-tabla tbody th {
   font-weight: normal;

@@ -26,7 +26,12 @@ import { detectarCarpetasNubeWin } from './carpetasNubeWin';
 import { leerSesionesPuttyWin } from './terminalRemota';
 import { crearDetectorSoloNubeWin } from './soloNubeWin';
 import { ajenasDeRegistro, candidatasAjenasWin } from './ajenasWin';
-import { bloquesDeRegistro, CLAVES_UNINSTALL, editoresPorRegistro } from './editoresRegistroWin';
+import {
+  bloquesDeRegistro,
+  CLAVES_UNINSTALL,
+  editoresDeBloques,
+  programasRegistrados,
+} from './editoresRegistroWin';
 import { editoresWindows, NOMBRES_EDITOR } from './editoresWin';
 import {
   bloquesPem,
@@ -899,23 +904,26 @@ export class PlataformaWindows implements PlataformaCompleta {
   }
 
   /** Lo último leído del registro (lo mira cada menú de «Abrir en» y cada botón de editor). */
-  private editoresReg: { valor: Promise<EditorDisponible[]>; hasta: number } | null = null;
+  private programasReg: { valor: Promise<Record<string, string>[]>; leido: number } | null = null;
+
+  async programasInstalados(antiguedadMs = 60_000): Promise<Record<string, string>[]> {
+    if (!this.programasReg || Date.now() - this.programasReg.leido > antiguedadMs) {
+      const valor = programasRegistrados(
+        this.entorno,
+        async (archivo, args, plazoMs) =>
+          (await this.ejecutar(archivo, args, { timeoutMs: plazoMs })).stdout,
+      ).catch(() => []);
+      this.programasReg = { valor, leido: Date.now() };
+    }
+    return this.programasReg.valor;
+  }
 
   async editoresInstalados(): Promise<EditorDisponible[]> {
     const conocidos = editoresWindows(this.entorno, { existe: this.existeRuta });
     // Lo que las rutas conocidas no ven (otra unidad, otra carpeta, un derivado de VS Code): el
     // registro, solo lectura. Si falla, queda lo conocido.
-    if (!this.editoresReg || Date.now() > this.editoresReg.hasta) {
-      const valor = editoresPorRegistro(
-        this.entorno,
-        async (archivo, args, plazoMs) =>
-          (await this.ejecutar(archivo, args, { timeoutMs: plazoMs })).stdout,
-        this.existeRuta,
-      ).catch(() => []);
-      this.editoresReg = { valor, hasta: Date.now() + 60_000 };
-    }
     // Lo recordado un minuto se comprueba: un editor desinstalado entretanto no se ofrece.
-    const delRegistro = (await this.editoresReg.valor).filter((e) => this.existeRuta(e.ruta));
+    const delRegistro = editoresDeBloques(await this.programasInstalados(), this.existeRuta);
     const ids = new Set(conocidos.map((e) => e.id));
     const orden = Object.keys(NOMBRES_EDITOR);
     return [...conocidos, ...delRegistro.filter((e) => !ids.has(e.id))].sort(

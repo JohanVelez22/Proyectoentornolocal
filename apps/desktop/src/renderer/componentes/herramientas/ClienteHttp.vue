@@ -756,7 +756,7 @@ function etiquetaHistorial(e: EstadoClienteHttp['historial'][number]): string {
   gap: var(--wc-esp-2);
   min-width: 0;
   padding-right: var(--wc-esp-4);
-  border-right: 1px solid rgba(128, 128, 128, 0.2);
+  border-right: 1px solid rgba(var(--wc-tinte-rgb), 0.2);
 }
 .principal-http {
   display: flex;
@@ -819,7 +819,7 @@ function etiquetaHistorial(e: EstadoClienteHttp['historial'][number]): string {
   gap: var(--wc-esp-2);
   min-height: 45vh;
   padding-top: var(--wc-esp-3);
-  border-top: 1px solid rgba(128, 128, 128, 0.25);
+  border-top: 1px solid rgba(var(--wc-tinte-rgb), 0.25);
 }
 .zona-titulo {
   margin: 0;
@@ -839,7 +839,7 @@ function etiquetaHistorial(e: EstadoClienteHttp['historial'][number]): string {
   flex-direction: column;
   gap: var(--wc-esp-1);
   padding: var(--wc-esp-2) var(--wc-esp-3);
-  border: 1px solid rgba(128, 128, 128, 0.2);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.2);
   border-radius: var(--wc-radio-md);
   font-size: var(--wc-texto-xs);
   min-width: 0;
@@ -866,7 +866,7 @@ function etiquetaHistorial(e: EstadoClienteHttp['historial'][number]): string {
     padding-right: 0;
     padding-bottom: var(--wc-esp-3);
     border-right: 0;
-    border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+    border-bottom: 1px solid rgba(var(--wc-tinte-rgb), 0.2);
     max-height: 260px;
     overflow: auto;
   }

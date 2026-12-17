@@ -143,6 +143,7 @@ function pedirAyuda(): void {
         </NButton>
         <NButton
           v-if="hallazgo.alternativa && !hallazgo.alternativa.soloInforma"
+          type="info"
           ghost
           size="small"
           :disabled="aplicando"
@@ -152,6 +153,7 @@ function pedirAyuda(): void {
         </NButton>
         <NButton
           v-if="rep.comandoManual"
+          type="info"
           ghost
           size="small"
           @click="emit('copiar', rep.comandoManual)"
@@ -178,6 +180,7 @@ function pedirAyuda(): void {
       <NButton
         v-if="pedirVisible"
         size="small"
+        type="info"
         ghost
         data-testid="hallazgo-pedir-ayuda"
         @click="pedirAyuda"
@@ -297,7 +300,7 @@ function pedirAyuda(): void {
   margin: 0;
   padding: var(--wc-esp-2) var(--wc-esp-2);
   border-radius: var(--wc-radio-md);
-  background: rgba(128, 128, 128, 0.12);
+  background: rgba(var(--wc-tinte-rgb), 0.12);
   font-size: var(--wc-texto-xs);
   white-space: pre-wrap;
   overflow-wrap: anywhere;

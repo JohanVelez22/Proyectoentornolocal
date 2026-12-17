@@ -260,7 +260,7 @@ const todasMarcadas = computed(
   border-radius: 6px;
 }
 .base:hover {
-  background: rgba(128, 128, 128, 0.08);
+  background: rgba(var(--wc-tinte-rgb), 0.08);
 }
 .nombre {
   font-family: var(--fuente-mono);

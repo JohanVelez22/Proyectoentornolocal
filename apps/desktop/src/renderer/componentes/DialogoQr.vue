@@ -93,7 +93,7 @@ const descargar = (): Promise<unknown> => guardarQr(imagen.value, 'qr.png');
 }
 .qr {
   border-radius: 8px;
-  border: 1px solid rgba(128, 128, 128, 0.25);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.25);
   image-rendering: pixelated;
 }
 .texto {

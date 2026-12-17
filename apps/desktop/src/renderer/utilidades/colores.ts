@@ -31,6 +31,11 @@ export function fundir(color: string, alfa: number, fondo: string): string {
   return aHex(a.map((c, i) => c * alfa + f[i]! * (1 - alfa)));
 }
 
+/** `r, g, b` de un `#rrggbb`, para usarlo en CSS como `rgba(var(--…-rgb), opacidad)`. */
+export function tripleta(hex: string): string {
+  return rgb(hex).join(', ');
+}
+
 /** `rgba(r, g, b, a)` de un `#rrggbb`. */
 export function rgba(hex: string, alfa: number): string {
   const [r, g, b] = rgb(hex);

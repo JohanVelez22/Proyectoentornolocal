@@ -172,7 +172,7 @@ onBeforeUnmount(() => {
           }}
         </span>
         <span class="hueco" />
-        <NButton v-if="ruta" size="small" ghost @click="emit('subir', ruta)">
+        <NButton v-if="ruta" size="small" type="primary" ghost @click="emit('subir', ruta)">
           {{ t.subir }}
         </NButton>
       </template>
@@ -192,7 +192,7 @@ onBeforeUnmount(() => {
       >
         {{ estado.reproduciendo ? t.pausa : t.reproducirBoton }}
       </NButton>
-      <NButton size="small" ghost @click="irA(0)">{{ t.desdeElPrincipio }}</NButton>
+      <NButton size="small" type="info" ghost @click="irA(0)">{{ t.desdeElPrincipio }}</NButton>
       <span class="tiempo herr-mono" data-testid="tr-tiempo">
         {{ formatoTiempo(estado.posicion) }} / {{ formatoTiempo(estado.duracion) }}
       </span>

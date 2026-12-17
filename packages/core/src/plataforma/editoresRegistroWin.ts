@@ -104,16 +104,27 @@ export function editoresDeBloques(
 
 export type EjecutarReg = (archivo: string, args: string[], plazoMs: number) => Promise<string>;
 
-/** Lee las tres claves «Uninstall» (solo lectura) y devuelve los editores que describen. */
+/**
+ * Programas que Windows tiene registrados como instalados: las tres claves «Uninstall», solo
+ * lectura. Se leen a la vez: una detrás de otra, el menú de editores tardaba segundos en abrirse.
+ * Una clave que falta o no se deja leer cuenta como vacía.
+ */
+export async function programasRegistrados(
+  entorno: NodeJS.ProcessEnv,
+  ejecutar: EjecutarReg,
+): Promise<Valores[]> {
+  const reg = rutaSistema32(entorno, 'reg.exe');
+  const salidas = await Promise.all(
+    CLAVES_UNINSTALL.map((clave) => ejecutar(reg, ['query', clave, '/s'], 15_000).catch(() => '')),
+  );
+  return salidas.flatMap(bloquesDeRegistro);
+}
+
+/** Editores que describen las claves «Uninstall» (solo los que existen como archivo). */
 export async function editoresPorRegistro(
   entorno: NodeJS.ProcessEnv,
   ejecutar: EjecutarReg,
   existe: (ruta: string) => boolean,
 ): Promise<EditorDisponible[]> {
-  const reg = rutaSistema32(entorno, 'reg.exe');
-  // Las tres a la vez (son solo lecturas): una detrás de otra, el menú tardaba segundos en abrirse.
-  const salidas = await Promise.all(
-    CLAVES_UNINSTALL.map((clave) => ejecutar(reg, ['query', clave, '/s'], 15_000).catch(() => '')),
-  );
-  return editoresDeBloques(salidas.flatMap(bloquesDeRegistro), existe);
+  return editoresDeBloques(await programasRegistrados(entorno, ejecutar), existe);
 }

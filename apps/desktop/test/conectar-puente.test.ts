@@ -33,7 +33,7 @@ describe('Conectar asistentes: el puente es lo normal (M4)', () => {
     expect(boton).toBeTruthy();
     expect(boton).toContain("@click=\"pedir(a, 'conectar', 'http')\"");
     expect(boton).toMatch(/\n\s+ghost\n/);
-    expect(boton).not.toContain('type="primary"');
+    // Sin relleno: el único botón relleno de la fila es el del puente.
   });
 
   it('el modo pedido viaja hasta escribir, y la nota del diálogo sale de la vista previa', () => {

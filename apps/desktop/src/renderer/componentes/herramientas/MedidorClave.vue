@@ -93,7 +93,7 @@ const tiempo = computed(() => {
 .tramo {
   height: 6px;
   border-radius: 3px;
-  background: rgba(128, 128, 128, 0.25);
+  background: rgba(var(--wc-tinte-rgb), 0.25);
 }
 .tramo.activo.n0 {
   background: #dc2626;

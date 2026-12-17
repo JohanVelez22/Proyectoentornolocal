@@ -79,6 +79,7 @@ const marcar = (ids: string[] | null): Promise<void> =>
       <p class="nota">{{ t.descripcion }}</p>
       <NButton
         size="small"
+        type="info"
         ghost
         :loading="cargando"
         data-testid="novedades-actualizar"

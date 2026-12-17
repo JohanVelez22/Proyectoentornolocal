@@ -69,9 +69,13 @@ const alDia = computed(
           a.abrirPagina
         }}</NButton>
         <!-- Abre el reporte guiado (qué hacía, qué esperaba, qué pasó); nada se envía solo. -->
-        <NButton ghost data-testid="ajustes-reportar" @click="solicitudes.reporte = { paso: '' }">{{
-          a.reportar
-        }}</NButton>
+        <NButton
+          type="info"
+          ghost
+          data-testid="ajustes-reportar"
+          @click="solicitudes.reporte = { paso: '' }"
+          >{{ a.reportar }}</NButton
+        >
       </div>
       <NAlert v-if="act.errorTexto" type="error" class="aviso">{{ act.errorTexto }}</NAlert>
     </NCard>

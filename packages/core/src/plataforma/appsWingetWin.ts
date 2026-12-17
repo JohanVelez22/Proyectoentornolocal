@@ -124,6 +124,16 @@ export const APPS_AGENTES_GUI: readonly IdAppWinget[] = [
   'antigravity',
 ];
 
+/**
+ * Cómo se llaman en «Aplicaciones instaladas» de Windows las apps que también se bajan de su web.
+ * Los nombres van acotados: «Antigravity CLI» y «Claude Code» son otros programas.
+ */
+const NOMBRE_REGISTRADO: Partial<Record<IdAppWinget, RegExp>> = {
+  antigravity: /^(?:Google )?Antigravity(?: IDE)?(?: \(User\))?$/i,
+  opencodeDesktop: /^OpenCode(?: Desktop)?(?: \d[\w.-]*)?$/i,
+  claudeDesktop: /^Claude(?: Desktop)?$/i,
+};
+
 export const ID_WINGET_VALIDO = /^[A-Za-z0-9][A-Za-z0-9.+_-]{0,80}$/;
 
 export const esIdAppWinget = (x: unknown): x is IdAppWinget =>
@@ -224,6 +234,11 @@ export type EjecutarWinget = (
 ) => Promise<{ codigo: number; salida: string }>;
 
 export interface DepsAppsWinget {
+  /**
+   * Programas registrados en Windows (`programasRegistrados`): encuentra lo que se instaló con el
+   * instalador de su web, que `winget list` no siempre reconoce. Sin él, solo cuenta winget.
+   */
+  registrados?: () => Promise<Record<string, string>[]>;
   /** winget por ruta absoluta, o null si no está. */
   winget: () => string | null;
   ejecutar: EjecutarWinget;
@@ -280,29 +295,42 @@ export class AppsWinget {
     return comandoAppWinget(this.validar(appBruta), accion);
   }
 
-  /** Estado según winget (`winget list`). Sin winget, «no instalado» y `winget: false`. */
+  /**
+   * Estado de una app: primero `winget list` y, si no la ve, los programas registrados en Windows
+   * (Google Antigravity instalado desde su web figura como «Antigravity IDE» y winget no lo asocia).
+   */
   async estado(appBruta: unknown): Promise<EstadoAppWinget> {
     const id = this.validar(appBruta);
     const a = APPS_WINGET[id];
+    const w = this.d.winget();
     const base: EstadoAppWinget = {
       app: id,
       nombre: a.nombre,
       idWinget: a.winget,
       web: a.web,
-      winget: false,
+      winget: w !== null,
       instalado: false,
       version: null,
       disponible: null,
     };
-    const w = this.d.winget();
-    if (!w) return base;
+    const fila = w ? await this.filaDeWinget(w, a.winget) : null;
+    if (fila) return { ...base, instalado: true, ...fila };
+    const version = await this.versionRegistrada(id);
+    return version === undefined ? base : { ...base, instalado: true, version };
+  }
+
+  /** Fila de `winget list` de un paquete; null si no está o winget falla. */
+  private async filaDeWinget(
+    winget: string,
+    paquete: string,
+  ): Promise<ReturnType<typeof leerListaWinget>> {
     try {
       const r = await this.d.ejecutar(
-        w,
+        winget,
         [
           'list',
           '--id',
-          a.winget,
+          paquete,
           '--exact',
           '--source',
           'winget',
@@ -311,11 +339,19 @@ export class AppsWinget {
         ],
         PLAZO_LISTA_MS,
       );
-      const fila = r.codigo === 0 ? leerListaWinget(r.salida, a.winget) : null;
-      return { ...base, winget: true, instalado: fila !== null, ...(fila ?? {}) };
+      return r.codigo === 0 ? leerListaWinget(r.salida, paquete) : null;
     } catch {
-      return { ...base, winget: true };
+      return null;
     }
+  }
+
+  /** Versión con que Windows registró la app (null si no la dice); undefined si no está. */
+  private async versionRegistrada(id: IdAppWinget): Promise<string | null | undefined> {
+    const nombre = NOMBRE_REGISTRADO[id];
+    if (!nombre || !this.d.registrados) return undefined;
+    const programas = await this.d.registrados().catch(() => []);
+    const p = programas.find((x) => nombre.test(x.DisplayName ?? ''));
+    return p ? p.DisplayVersion || null : undefined;
   }
 
   /** Instala (o actualiza) con winget. Exige `confirmado === true`; una a la vez. */

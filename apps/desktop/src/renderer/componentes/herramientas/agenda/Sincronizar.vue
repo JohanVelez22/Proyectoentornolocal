@@ -73,7 +73,7 @@ const mensajeError = computed(() => {
           <NButton type="success" ghost :loading="ocupado('ics-exportar')" @click="exportar">{{
             t.exportar
           }}</NButton>
-          <NButton ghost :loading="ocupado('ics-importar')" @click="importar">{{
+          <NButton type="success" ghost :loading="ocupado('ics-importar')" @click="importar">{{
             t.importar
           }}</NButton>
         </div>
@@ -129,9 +129,13 @@ const mensajeError = computed(() => {
           <p v-if="mensajeError" class="herr-error" role="alert">{{ mensajeError }}</p>
           <div class="herr-fila acciones">
             <template v-if="!confirmandoQuitar">
-              <NButton ghost :loading="ocupado('google-actualizar')" @click="actualizar">{{
-                t.actualizar
-              }}</NButton>
+              <NButton
+                type="info"
+                ghost
+                :loading="ocupado('google-actualizar')"
+                @click="actualizar"
+                >{{ t.actualizar }}</NButton
+              >
               <NButton ghost type="error" @click="confirmandoQuitar = true">{{ t.quitar }}</NButton>
             </template>
             <template v-else>

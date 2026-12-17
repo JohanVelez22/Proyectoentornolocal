@@ -752,7 +752,7 @@ onBeforeUnmount(() => {
 }
 .menu-pie {
   flex: none;
-  border-top: 1px solid rgba(128, 128, 128, 0.22);
+  border-top: 1px solid rgba(var(--wc-tinte-rgb), 0.22);
   padding-block: var(--wc-esp-1);
 }
 /*
@@ -774,8 +774,10 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: var(--wc-esp-2);
-  padding: var(--wc-esp-4) var(--wc-esp-3) var(--wc-esp-3);
-  min-height: 40px;
+  box-sizing: border-box;
+  flex: none;
+  height: var(--wc-marca-alto);
+  padding: 0 var(--wc-esp-3);
 }
 .logo {
   display: grid;
@@ -840,7 +842,7 @@ onBeforeUnmount(() => {
 }
 :deep(.n-menu .n-menu-item-group + .n-menu-item-group) {
   margin-top: var(--wc-esp-2);
-  border-top: 1px solid var(--wc-borde-suave, rgba(128, 128, 128, 0.22));
+  border-top: 1px solid var(--wc-borde-suave, rgba(var(--wc-tinte-rgb), 0.22));
 }
 /* La entrada activa se ubica por una barra del acento, no solo por el color del texto. */
 :deep(.n-menu .n-menu-item-content--selected::before) {
@@ -1006,7 +1008,7 @@ onBeforeUnmount(() => {
 .buscador-plegar:hover,
 .buscador-plegar:focus-visible {
   opacity: 1;
-  background: rgba(128, 128, 128, 0.18);
+  background: rgba(var(--wc-tinte-rgb), 0.18);
 }
 .buscador {
   display: flex;
@@ -1016,9 +1018,9 @@ onBeforeUnmount(() => {
   min-width: 0;
   height: 30px;
   padding: 0 var(--wc-esp-3);
-  border: 1px solid rgba(128, 128, 128, 0.28);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.28);
   border-radius: var(--wc-radio-completo);
-  background: rgba(128, 128, 128, 0.07);
+  background: rgba(var(--wc-tinte-rgb), 0.07);
   color: inherit;
   font: inherit;
   font-size: var(--wc-texto-sm);
@@ -1122,8 +1124,8 @@ onBeforeUnmount(() => {
   font-size: var(--wc-texto-xs);
   color: inherit;
   cursor: pointer;
-  border: 1px solid rgba(128, 128, 128, 0.22);
-  background: rgba(128, 128, 128, 0.07);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.22);
+  background: rgba(var(--wc-tinte-rgb), 0.07);
 }
 .pastilla:hover {
   border-color: rgba(var(--acento-rgb), 0.6);

@@ -19,15 +19,18 @@ function resolverDir(desde: string, nombre: string): string | null {
   }
 }
 
-/** Carpetas de primer nivel de `node_modules` que hay que desempaquetar (sin dependencias opcionales). */
+/** Paquetes que hay que desempaquetar (sin dependencias opcionales). */
 function cierre(raices: string[]): string[] {
   const vistos = new Set<string>();
   const tops = new Set<string>();
   const visitar = (dir: string): void => {
     if (vistos.has(dir)) return;
     vistos.add(dir);
+    // El nombre, no la carpeta: electron-builder sube al primer nivel la copia que aquí está anidada
+    // (la de `exceljs/node_modules/uuid`) si ningún otro paquete que viaje pide otra versión.
     const rel = path.relative(modulos, dir).split(path.sep);
-    if (rel[0] !== '..') tops.add(rel[0]!.startsWith('@') ? `${rel[0]}/${rel[1]}` : rel[0]!);
+    const hoja = rel.slice(rel.lastIndexOf('node_modules') + 1);
+    if (rel[0] !== '..') tops.add(hoja[0]!.startsWith('@') ? `${hoja[0]}/${hoja[1]}` : hoja[0]!);
     const j = JSON.parse(readFileSync(path.join(dir, 'package.json'), 'utf8')) as {
       dependencies?: Record<string, string>;
     };
@@ -37,7 +40,8 @@ function cierre(raices: string[]): string[] {
     }
   };
   for (const r of raices) visitar(path.join(modulos, r));
-  return [...tops].sort();
+  // Los que solo traen tipos de TypeScript no se cargan nunca.
+  return [...tops].filter((n) => !n.startsWith('@types/') && n !== 'type-fest').sort();
 }
 
 describe('empaquetado del conversor', () => {
@@ -116,5 +120,44 @@ describe('empaquetado de koffi (F8, Job Object)', () => {
     expect(
       existsSync(path.join(modulos, 'koffi', 'build', 'koffi', 'win32_x64', 'koffi.node')),
     ).toBe(true);
+  });
+});
+
+describe('instalación rápida y con icono nítido (17 dic)', () => {
+  const pkg = JSON.parse(readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8')) as {
+    dependencies: Record<string, string>;
+    devDependencies: Record<string, string>;
+  };
+
+  it('lo que usa solo la ventana no viaja suelto: ya va compilado dentro de ella', () => {
+    for (const n of [
+      'vue',
+      'naive-ui',
+      'pinia',
+      '@vicons/ionicons5',
+      '@xterm/xterm',
+      '@pel/core',
+    ]) {
+      expect(pkg.devDependencies[n], n).toBeDefined();
+      expect(pkg.dependencies[n], n).toBeUndefined();
+    }
+  });
+
+  it('@napi-rs/canvas, que se carga por su ruta, sigue siendo dependencia de la app', () => {
+    expect(pkg.dependencies['@napi-rs/canvas']).toMatch(/^\d+\.\d+\.\d+$/);
+  });
+
+  it('los mapas y los tipos de TypeScript se quedan fuera', () => {
+    const yml = readFileSync(path.join(__dirname, '..', 'electron-builder.yml'), 'utf8');
+    expect(yml).toMatch(/!node_modules\/\*\*\/\*\.\{map,d\.ts,/);
+  });
+
+  it('el icono trae los tamaños que Windows pide al 125, 150 y 200 %', () => {
+    const ico = readFileSync(path.join(__dirname, '..', 'resources', 'icono.ico'));
+    const tamanos = Array.from(
+      { length: ico.readUInt16LE(4) },
+      (_, i) => ico.readUInt8(6 + i * 16) || 256,
+    );
+    expect(tamanos).toEqual([16, 20, 24, 32, 40, 48, 60, 64, 72, 96, 128, 256]);
   });
 });

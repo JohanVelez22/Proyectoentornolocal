@@ -219,7 +219,7 @@ async function alternarFirewall(): Promise<void> {
       <p>{{ t.firewallTexto }}</p>
       <div class="comando">
         <code>{{ comando }}</code>
-        <NButton size="tiny" ghost :disabled="!comando" @click="copiar(comando)">
+        <NButton size="tiny" type="info" ghost :disabled="!comando" @click="copiar(comando)">
           {{ t.copiarComando }}
         </NButton>
       </div>
@@ -322,7 +322,7 @@ async function alternarFirewall(): Promise<void> {
 }
 .firewall {
   border-radius: 8px;
-  border: 1px solid rgba(128, 128, 128, 0.25);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.25);
   padding: 8px 10px;
 }
 .firewall p {

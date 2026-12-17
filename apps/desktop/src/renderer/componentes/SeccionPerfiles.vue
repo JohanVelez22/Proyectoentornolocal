@@ -207,7 +207,7 @@ const fecha = (iso: string): string => new Date(iso).toLocaleString();
         <h3 class="subtitulo">{{ t.importar.titulo }}</h3>
         <p class="ayuda">{{ t.importar.texto }}</p>
         <div class="acciones">
-          <NButton size="small" ghost @click="mostrarAsistente = true">{{
+          <NButton size="small" type="success" ghost @click="mostrarAsistente = true">{{
             t.importar.boton
           }}</NButton>
         </div>
@@ -224,9 +224,14 @@ const fecha = (iso: string): string => new Date(iso).toLocaleString();
         </ul>
         <p v-else class="ayuda">{{ t.instantaneas.vacia }}</p>
         <div class="acciones">
-          <NButton size="small" ghost :loading="ocupado('instantanea')" @click="tomarInstantanea">{{
-            t.instantaneas.tomar
-          }}</NButton>
+          <NButton
+            size="small"
+            type="success"
+            ghost
+            :loading="ocupado('instantanea')"
+            @click="tomarInstantanea"
+            >{{ t.instantaneas.tomar }}</NButton
+          >
         </div>
       </section>
 

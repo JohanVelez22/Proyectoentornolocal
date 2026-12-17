@@ -233,7 +233,7 @@ const textoOperacion = computed(() => t.operacion[operacion.value ?? 'encender']
 }
 .barra {
   padding: var(--wc-esp-2) var(--wc-esp-3);
-  border: 1px solid rgba(128, 128, 128, 0.25);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.25);
   border-radius: var(--wc-radio-sm);
   font-size: var(--wc-texto-sm);
 }
@@ -261,7 +261,7 @@ const textoOperacion = computed(() => t.operacion[operacion.value ?? 'encender']
   max-height: 160px;
   overflow: auto;
   border-radius: var(--wc-radio-sm);
-  background: rgba(128, 128, 128, 0.12);
+  background: rgba(var(--wc-tinte-rgb), 0.12);
   font-family: var(--fuente-mono);
   font-size: var(--wc-texto-xs);
   white-space: pre-wrap;

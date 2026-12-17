@@ -22,9 +22,21 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 - Los primeros pasos de Inicio son cuatro recuadros iguales, con su icono, para qué sirven y en qué van.
 - Home a Pro muestra de un vistazo su edición, la de destino y lo que añade, con los pasos numerados.
 - OmniRoute va al lado de Free LLM API, con la misma tarjeta.
+- Cada motor tiene su color: MySQL naranja, PostgreSQL azul, MariaDB rosado; Ollama turquesa y LM Studio violeta. Se sabe en cuál está sin leer.
+- Los botones llevan el color de lo que hacen: azul para consultar o copiar, ámbar para cambiar o restaurar, verde para guardar, instalar o añadir, rojo para detener o quitar. Cancelar y cerrar siguen neutros.
+- Las etiquetas (marco, puerto, rama, «Sin preparar»), los recuadros y las pestañas dejan el gris oscuro y toman el tono de su tema, con mejor contraste.
+- El botón de tema ofrece siempre WolfCore claro y WolfCore oscuro, aunque use otros.
+- Zen-Pas vuelve a ponerse translúcido cuando tapa algo, sin encogerse ni moverse.
+- El botón que contrae el menú queda centrado con el logo.
+
+### Instalador
+
+- Instala menos de la mitad de archivos (de 7.106 a 3.285) y la descarga baja de 204 a 170 MB.
+- Icono más nítido: incluye los tamaños que Windows usa con la pantalla al 125, 150 y 200 %.
 
 ### Correcciones
 
+- Google Antigravity, OpenCode y Claude aparecen como instalados aunque se hayan instalado desde su web y no con winget.
 - Los menús ya no se cortan contra el borde: se abren hacia donde caben.
 - En la tarjeta del proyecto, los botones de base de datos y de código vuelven a la fila de los demás.
 - «Sandbox» en un proyecto se abre al momento y dice que está comprobando; antes parecía bloqueado hasta entrar a Herramientas.

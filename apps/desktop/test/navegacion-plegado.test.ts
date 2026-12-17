@@ -65,10 +65,16 @@ describe('medidas del menú lateral', () => {
   it('la columna de iconos queda centrada en el carril plegado', () => {
     expect(SANGRIA_MENU + ICONO_MENU / 2).toBe(ANCHO_MENU_PLEGADO / 2);
     // El logotipo (32 px) también: su relleno lateral es de 12 px.
-    expect(estilo(marco)).toMatch(
-      /\.marca \{[^}]*padding: var\(--wc-esp-4\) var\(--wc-esp-3\) var\(--wc-esp-3\);/,
-    );
+    expect(estilo(marco)).toMatch(/\.marca \{[^}]*padding: 0 var\(--wc-esp-3\);/);
     expect(12 + 32 / 2).toBe(ANCHO_MENU_PLEGADO / 2);
+  });
+});
+
+describe('el botón que pliega el menú va a la altura del logotipo (17 dic)', () => {
+  it('los dos salen del mismo alto del bloque de marca, con el logotipo centrado en él', () => {
+    expect(estilo(marco)).toMatch(/\.marca \{[^}]*align-items: center;/);
+    expect(estilo(marco)).toMatch(/\.marca \{[^}]*height: var\(--wc-marca-alto\);/);
+    expect(boton).toMatch(/top: calc\([^;]*var\(--wc-marca-alto\) - 24px\) \/ 2\);/);
   });
 });
 

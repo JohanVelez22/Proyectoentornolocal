@@ -91,7 +91,7 @@ const clase: Record<HallazgoSecreto['tipo'], string> = {
   font-family: var(--fuente-mono);
   padding: 0 var(--wc-esp-1);
   border-radius: var(--wc-radio-sm);
-  background: rgba(128, 128, 128, 0.2);
+  background: rgba(var(--wc-tinte-rgb), 0.2);
 }
 .largo {
   margin-left: auto;

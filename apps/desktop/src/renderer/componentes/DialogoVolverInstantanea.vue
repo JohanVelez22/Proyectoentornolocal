@@ -271,7 +271,7 @@ function cerrar(): void {
 .previa td {
   text-align: left;
   padding: 5px 8px;
-  border-bottom: 1px solid rgba(128, 128, 128, 0.18);
+  border-bottom: 1px solid rgba(var(--wc-tinte-rgb), 0.18);
 }
 .previa thead th {
   font-size: 12px;

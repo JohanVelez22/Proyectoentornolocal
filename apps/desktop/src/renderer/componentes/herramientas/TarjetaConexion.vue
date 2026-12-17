@@ -70,6 +70,7 @@ const asignacion = (i: InterfazConexion): string | null => {
       <div class="herr-fila">
         <NButton
           size="small"
+          type="info"
           ghost
           :disabled="!ip"
           data-testid="mi-red-conexion-copiar"
@@ -82,6 +83,7 @@ const asignacion = (i: InterfazConexion): string | null => {
         </NButton>
         <NButton
           size="small"
+          type="info"
           ghost
           :loading="ocupado('leer')"
           data-testid="mi-red-conexion-actualizar"
@@ -189,6 +191,7 @@ const asignacion = (i: InterfazConexion): string | null => {
           <NButton
             v-else
             size="tiny"
+            type="info"
             ghost
             :loading="ocupado('publica')"
             data-testid="mi-red-ver-ip-publica"

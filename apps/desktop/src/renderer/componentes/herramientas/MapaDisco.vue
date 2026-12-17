@@ -319,6 +319,7 @@ const hayAlgo = computed(() => bloques.value.length > 0);
       <NButton
         v-if="foco && puedeEntrar(foco)"
         size="tiny"
+        type="primary"
         ghost
         data-testid="mapa-entrar"
         @click="entrar(foco)"
@@ -394,7 +395,7 @@ const hayAlgo = computed(() => bloques.value.length > 0);
   width: 100%;
   aspect-ratio: 1000 / 340;
   min-height: 240px;
-  background: rgba(128, 128, 128, 0.14);
+  background: rgba(var(--wc-tinte-rgb), 0.14);
 }
 .bloque {
   position: absolute;
@@ -487,7 +488,7 @@ const hayAlgo = computed(() => bloques.value.length > 0);
   list-style: none;
   margin: 0;
   padding: 0;
-  border: 1px solid rgba(128, 128, 128, 0.2);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.2);
   border-radius: var(--wc-radio-md);
   overflow: hidden;
 }
@@ -495,7 +496,7 @@ const hayAlgo = computed(() => bloques.value.length > 0);
   display: grid;
   grid-template-columns: minmax(0, 1fr) 36px;
   align-items: center;
-  border-bottom: 1px solid rgba(128, 128, 128, 0.12);
+  border-bottom: 1px solid rgba(var(--wc-tinte-rgb), 0.12);
 }
 .barra-fila:last-child {
   border-bottom: 0;
@@ -517,7 +518,7 @@ const hayAlgo = computed(() => bloques.value.length > 0);
 }
 .barra-boton:hover,
 .barra-boton.activo {
-  background: rgba(128, 128, 128, 0.1);
+  background: rgba(var(--wc-tinte-rgb), 0.1);
 }
 .barra-boton:focus-visible {
   outline: 2px solid var(--acento);
@@ -531,7 +532,7 @@ const hayAlgo = computed(() => bloques.value.length > 0);
 .barra-pista {
   height: 10px;
   border-radius: 6px;
-  background: rgba(128, 128, 128, 0.18);
+  background: rgba(var(--wc-tinte-rgb), 0.18);
   overflow: hidden;
 }
 .barra-relleno {

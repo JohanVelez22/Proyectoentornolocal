@@ -231,8 +231,10 @@ const motivos = computed(() =>
       </NAlert>
       <p class="herr-tenue registro">{{ t.registroEn(resultado.registro) }}</p>
       <div class="acciones">
-        <NButton size="small" ghost @click="abrirRegistros">{{ t.verRegistros }}</NButton>
-        <NButton size="small" ghost @click="reiniciar">{{ t.otraVez }}</NButton>
+        <NButton size="small" type="info" ghost @click="abrirRegistros">{{
+          t.verRegistros
+        }}</NButton>
+        <NButton size="small" type="info" ghost @click="reiniciar">{{ t.otraVez }}</NButton>
       </div>
     </section>
 
@@ -444,7 +446,7 @@ const motivos = computed(() =>
 .categoria {
   flex-direction: column;
   padding: 10px 12px;
-  border: 1px solid var(--n-border-color, rgba(128, 128, 128, 0.25));
+  border: 1px solid var(--n-border-color, rgba(var(--wc-tinte-rgb), 0.25));
   border-radius: 8px;
 }
 .fila {
@@ -487,7 +489,7 @@ const motivos = computed(() =>
 }
 .confirmar {
   padding: 10px 12px;
-  border: 1px solid var(--n-border-color, rgba(128, 128, 128, 0.35));
+  border: 1px solid var(--n-border-color, rgba(var(--wc-tinte-rgb), 0.35));
   border-radius: 8px;
 }
 .confirmar p {

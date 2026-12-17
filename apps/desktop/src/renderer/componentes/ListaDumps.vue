@@ -54,12 +54,12 @@ const nombreArchivo = (a: string | null): string => (a ? nombreDeRuta(a) || a : 
 }
 li {
   padding: 8px;
-  border-bottom: 1px solid var(--n-border-color, rgba(128, 128, 128, 0.2));
+  border-bottom: 1px solid var(--n-border-color, rgba(var(--wc-tinte-rgb), 0.2));
   cursor: pointer;
 }
 li:hover,
 li:focus-visible {
-  background: rgba(128, 128, 128, 0.08);
+  background: rgba(var(--wc-tinte-rgb), 0.08);
 }
 li:focus-visible {
   outline: 2px solid var(--acento);

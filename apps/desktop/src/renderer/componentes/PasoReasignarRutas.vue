@@ -33,7 +33,7 @@ const motivos = textos.perfiles.motivos as Record<string, string>;
     <h3 class="titulo">{{ t.titulo }}</h3>
     <p class="texto">{{ t.texto }}</p>
     <p v-if="prefijoSugerido" class="prefijo">
-      <NButton size="small" ghost :disabled="ocupado" @click="emit('usarPrefijo')">{{
+      <NButton size="small" type="warning" ghost :disabled="ocupado" @click="emit('usarPrefijo')">{{
         t.prefijo(prefijoSugerido.viejo, prefijoSugerido.nuevo)
       }}</NButton>
     </p>
@@ -102,7 +102,7 @@ const motivos = textos.perfiles.motivos as Record<string, string>;
   gap: 4px;
   padding: 10px 12px;
   border-radius: 8px;
-  border: 1px solid var(--borde, rgba(128, 128, 128, 0.25));
+  border: 1px solid var(--borde, rgba(var(--wc-tinte-rgb), 0.25));
 }
 .cabecera,
 .acciones {

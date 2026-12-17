@@ -578,9 +578,9 @@ onBeforeUnmount(() => {
   line-height: 1.5;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  border: 1px solid rgba(128, 128, 128, 0.3);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.3);
   border-radius: var(--wc-radio-md);
-  background: rgba(128, 128, 128, 0.08);
+  background: rgba(var(--wc-tinte-rgb), 0.08);
 }
 .salida.error pre {
   border-color: rgba(192, 57, 43, 0.45);

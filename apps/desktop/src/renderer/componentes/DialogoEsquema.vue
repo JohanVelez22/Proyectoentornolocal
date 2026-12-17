@@ -325,7 +325,7 @@ const lista = (c: string[]): string => c.join(', ');
   cursor: pointer;
 }
 .fila-tabla:hover {
-  background: rgba(128, 128, 128, 0.14);
+  background: rgba(var(--wc-tinte-rgb), 0.14);
 }
 .fila-tabla:focus-visible {
   outline: 2px solid var(--acento);
@@ -380,12 +380,12 @@ const lista = (c: string[]): string => c.join(', ');
   padding: 5px 8px;
   text-align: left;
   font-size: var(--wc-texto-xs);
-  border-bottom: 1px solid rgba(128, 128, 128, 0.3);
+  border-bottom: 1px solid rgba(var(--wc-tinte-rgb), 0.3);
   color: var(--wc-etiqueta-seccion);
 }
 .tabla td {
   padding: 5px 8px;
-  border-bottom: 1px solid rgba(128, 128, 128, 0.16);
+  border-bottom: 1px solid rgba(var(--wc-tinte-rgb), 0.16);
   vertical-align: top;
 }
 .mono {
@@ -400,7 +400,7 @@ const lista = (c: string[]): string => c.join(', ');
   display: inline-block;
   padding: 0 6px;
   margin: 0 4px;
-  border: 1px solid rgba(128, 128, 128, 0.5);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.5);
   border-radius: 999px;
   font-size: var(--wc-texto-xs);
   font-weight: 600;

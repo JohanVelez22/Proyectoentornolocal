@@ -97,6 +97,14 @@ describe('Lobo sobre contenido: mismo tamaño y sitio, solo translúcido (ronda 
     );
     expect(v).not.toContain('translateX(${aparte}px)');
     expect(v).not.toContain('ESCALA_APARTADO');
+    // Volvió a encogerse una vez (15 dic) y el usuario lo rechazó dos: ninguna regla lo transforma.
+    const reglas = [
+      ...v.matchAll(
+        /^\.lobo(?:\.[\w-]+)*(?::[\w-]+(?:\([^)]*\))?)*[,\s]*(?:\.lobo[^{]*)?\{([^}]*)\}/gm,
+      ),
+    ];
+    expect(reglas.length).toBeGreaterThan(3);
+    for (const [todo, cuerpo] of reglas) expect(cuerpo, todo).not.toMatch(/transform|scale\s*:/);
     expect(v).toMatch(/\.lobo\.apartado\s*\{\s*opacity: 0\.4;/);
     expect(v).toMatch(/\.lobo\.tapa\s*\{[^}]*pointer-events: none/s);
     expect(v).toContain('aparte.value = solapa && !sobreControl ? 1 : 0;');

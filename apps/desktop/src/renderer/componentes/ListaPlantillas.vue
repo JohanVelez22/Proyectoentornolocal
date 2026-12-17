@@ -25,7 +25,7 @@ const fecha = (iso: string): string => iso.slice(0, 10);
   <section class="plantillas" :aria-label="t.titulo">
     <div class="cabeza">
       <h4 class="titulo">{{ t.titulo }}</h4>
-      <NButton size="tiny" ghost @click="emit('desdeCarpeta')">
+      <NButton size="tiny" type="success" ghost @click="emit('desdeCarpeta')">
         <template #icon
           ><NIcon><FolderOpen /></NIcon
         ></template>
@@ -111,11 +111,11 @@ const fecha = (iso: string): string => iso.slice(0, 10);
   color: inherit;
   cursor: pointer;
   border-radius: 10px;
-  border: 1px solid rgba(128, 128, 128, 0.25);
-  background: rgba(128, 128, 128, 0.045);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.25);
+  background: rgba(var(--wc-tinte-rgb), 0.045);
 }
 .opcion:hover {
-  border-color: rgba(128, 128, 128, 0.5);
+  border-color: rgba(var(--wc-tinte-rgb), 0.5);
 }
 .opcion.activa {
   border-color: var(--texto-ok, #16a34a);

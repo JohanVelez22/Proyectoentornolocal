@@ -163,7 +163,7 @@ const destinoFk = computed(() => {
     </div>
 
     <footer class="pie">
-      <NButton size="small" ghost block @click="emit('esquema', propia)">
+      <NButton size="small" type="info" ghost block @click="emit('esquema', propia)">
         <template #icon
           ><NIcon><OpenOutline /></NIcon
         ></template>
@@ -226,7 +226,7 @@ ul {
 }
 .columna {
   padding: var(--wc-esp-1) 0;
-  border-bottom: 1px solid rgba(128, 128, 128, 0.18);
+  border-bottom: 1px solid rgba(var(--wc-tinte-rgb), 0.18);
 }
 .columna:last-child {
   border-bottom: none;

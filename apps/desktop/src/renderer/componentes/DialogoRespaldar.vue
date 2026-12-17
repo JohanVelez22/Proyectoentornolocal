@@ -116,7 +116,7 @@ function cerrar(): void {
           <NButton size="small" :loading="ocupado('elegir')" @click="elegirCarpeta">
             {{ t.cambiar }}
           </NButton>
-          <NButton v-if="carpeta" size="small" ghost @click="carpeta = null">
+          <NButton v-if="carpeta" size="small" type="warning" ghost @click="carpeta = null">
             {{ t.porDefectoVolver }}
           </NButton>
         </div>
@@ -198,7 +198,7 @@ function cerrar(): void {
   gap: 8px;
   padding: 8px 10px;
   border-radius: 8px;
-  background: rgba(128, 128, 128, 0.08);
+  background: rgba(var(--wc-tinte-rgb), 0.08);
 }
 .ruta .n-icon {
   opacity: 0.72;

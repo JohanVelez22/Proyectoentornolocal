@@ -191,6 +191,7 @@ async function importar(): Promise<void> {
         }}</NButton>
         <NButton
           v-if="!revision"
+          type="info"
           ghost
           :disabled="!puedeRevisar"
           :loading="ocupado === 'revisar'"

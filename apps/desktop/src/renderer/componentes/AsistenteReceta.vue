@@ -665,6 +665,7 @@ function alCambiarVisible(v: boolean): void {
           <div class="respaldo">
             <NButton
               size="small"
+              type="warning"
               ghost
               :disabled="!hayMotor"
               :loading="ocupado('respaldo')"
@@ -763,6 +764,7 @@ function alCambiarVisible(v: boolean): void {
               estado?.estado !== 'error' &&
               estado?.estado !== 'inactiva'
             "
+            type="info"
             ghost
             @click="reintentar(primeroSinHacer)"
           >
@@ -872,7 +874,7 @@ function alCambiarVisible(v: boolean): void {
   gap: 10px;
   padding: 6px 10px;
   border-radius: 8px;
-  background: rgba(128, 128, 128, 0.05);
+  background: rgba(var(--wc-tinte-rgb), 0.05);
   font-size: 13px;
 }
 .paso-config.apagado .etiqueta {

@@ -359,7 +359,13 @@ function abrir(): void {
                   t.quitarTodo
                 }}</NButton>
               </template>
-              <NButton size="tiny" ghost :loading="ocupado('analizar')" @click="analizar">
+              <NButton
+                size="tiny"
+                type="info"
+                ghost
+                :loading="ocupado('analizar')"
+                @click="analizar"
+              >
                 <template #icon
                   ><NIcon><Refresh /></NIcon
                 ></template>

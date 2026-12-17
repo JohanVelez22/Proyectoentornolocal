@@ -201,7 +201,9 @@ const descartar = (id?: string): Promise<unknown> =>
         </div>
         <div class="herr-fila acciones">
           <template v-if="borrando !== r.id">
-            <NButton ghost size="small" @click="abrirForm(r)">{{ c.editar }}</NButton>
+            <NButton type="warning" ghost size="small" @click="abrirForm(r)">{{
+              c.editar
+            }}</NButton>
             <NButton ghost size="small" type="error" @click="borrando = r.id">{{
               c.eliminar
             }}</NButton>
@@ -271,7 +273,7 @@ const descartar = (id?: string): Promise<unknown> =>
               :options="opcionesSonido"
               :filterable="false"
             />
-            <NButton ghost data-testid="rec-probar-tono" @click="probarTono">{{
+            <NButton type="info" ghost data-testid="rec-probar-tono" @click="probarTono">{{
               tp.probarTono
             }}</NButton>
           </div>

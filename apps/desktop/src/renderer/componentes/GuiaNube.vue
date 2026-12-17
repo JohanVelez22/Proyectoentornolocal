@@ -366,6 +366,7 @@ async function anadirYProbar(): Promise<void> {
               <NButton
                 v-if="instalado && !escuchando && !gestionado"
                 size="small"
+                type="primary"
                 ghost
                 :loading="ocupado('omniroute-terminal')"
                 data-testid="omniroute-terminal"
@@ -389,9 +390,14 @@ async function anadirYProbar(): Promise<void> {
             <p v-if="gestionado" data-testid="omniroute-clave-wolfcore">{{ to.claveWolf }}</p>
             <p v-else>{{ to.panelAyuda }}</p>
             <div class="acciones">
-              <NButton size="small" ghost data-testid="omniroute-panel" @click="abrirPanel">{{
-                to.panel
-              }}</NButton>
+              <NButton
+                size="small"
+                type="primary"
+                ghost
+                data-testid="omniroute-panel"
+                @click="abrirPanel"
+                >{{ to.panel }}</NButton
+              >
             </div>
           </li>
 
@@ -458,6 +464,7 @@ async function anadirYProbar(): Promise<void> {
           <!-- Con fondo, como «Usar esta plantilla»: se ve que es un botón. -->
           <NButton
             size="small"
+            type="info"
             ghost
             :loading="comprobando"
             :disabled="comprobando"
@@ -494,7 +501,7 @@ async function anadirYProbar(): Promise<void> {
   gap: var(--wc-esp-2);
   margin-bottom: var(--wc-esp-4);
   padding: var(--wc-esp-3) var(--wc-esp-4);
-  border: 1px solid rgba(128, 128, 128, 0.25);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.25);
   border-radius: var(--wc-radio-md);
   font-size: var(--wc-texto-sm);
 }
@@ -542,7 +549,7 @@ async function anadirYProbar(): Promise<void> {
   flex-direction: column;
   gap: var(--wc-esp-2);
   padding-inline-start: var(--wc-esp-3);
-  border-inline-start: 2px solid rgba(128, 128, 128, 0.3);
+  border-inline-start: 2px solid rgba(var(--wc-tinte-rgb), 0.3);
 }
 .paso.hecho {
   border-inline-start-color: var(--texto-ok);
@@ -559,7 +566,7 @@ async function anadirYProbar(): Promise<void> {
   padding: var(--wc-esp-2);
   overflow: auto;
   border-radius: var(--wc-radio-sm);
-  background: rgba(128, 128, 128, 0.08);
+  background: rgba(var(--wc-tinte-rgb), 0.08);
   font-family: var(--fuente-mono);
   font-size: var(--wc-texto-xs);
   white-space: pre-wrap;

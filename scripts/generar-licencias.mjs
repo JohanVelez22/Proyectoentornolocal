@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /**
  * Genera `apps/desktop/src/renderer/assets/licencias.json`: nombre, versión, licencia y dirección
- * de cada dependencia de PRODUCCIÓN (las `dependencies` de la app y del núcleo y, de forma
- * recursiva, las suyas), más lo que viaja dentro del instalador sin ser un paquete npm (Electron,
+ * de cada dependencia que VIAJA en la app y, de forma recursiva, las suyas: las `dependencies` de la
+ * app y del núcleo y las bibliotecas que importa la ventana (van compiladas dentro de ella, por eso
+ * están en `devDependencies`: así el instalador no las copia otra vez sueltas), más lo que viaja dentro del instalador sin ser un paquete npm (Electron,
  * Chromium y Node.js). Las herramientas de desarrollo no entran. Lo muestra Ajustes › Acerca de.
  *
  *   node scripts/generar-licencias.mjs            # escribe el archivo
@@ -11,7 +12,7 @@
  * Solo lee `package.json` de `node_modules`: no ejecuta nada ni usa la red.
  */
 /* global process, console */
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -68,6 +69,23 @@ function direccionDe(p) {
   return /^https:\/\//.test(candidata ?? '') ? candidata : '';
 }
 
+/** `devDependencies` de la app que su ventana importa: se reparten compiladas y hay que citarlas. */
+export function bibliotecasDeLaVentana() {
+  const ventana = path.join(RAICES[0], 'src', 'renderer');
+  const codigo = readdirSync(ventana, { recursive: true })
+    .filter((f) => /\.(ts|vue|css)$/.test(f))
+    .map((f) => readFileSync(path.join(ventana, f), 'utf8'))
+    .join('\n');
+  const importados = new Set(
+    [...codigo.matchAll(/(?:from|import|import\()\s*['"]((?:@[\w.-]+\/)?[\w.-]+)/g)].map(
+      (m) => m[1],
+    ),
+  );
+  return Object.keys(leer(path.join(RAICES[0], 'package.json')).devDependencies ?? {}).filter((n) =>
+    importados.has(n),
+  );
+}
+
 export function generar() {
   const vistos = new Map();
   const pendientes = [];
@@ -76,6 +94,7 @@ export function generar() {
       pendientes.push([n, raiz]);
     }
   }
+  for (const n of bibliotecasDeLaVentana()) pendientes.push([n, RAICES[0]]);
   while (pendientes.length > 0) {
     const [nombre, desde] = pendientes.pop();
     if (nombre.startsWith('@pel/')) continue;

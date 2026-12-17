@@ -650,7 +650,7 @@ function confirmar(): void {
   flex-direction: column;
   gap: var(--wc-esp-3);
   padding-top: var(--wc-esp-3);
-  border-top: 1px solid var(--borde, rgba(128, 128, 128, 0.3));
+  border-top: 1px solid var(--borde, rgba(var(--wc-tinte-rgb), 0.3));
 }
 .wsb-titulo-opciones {
   margin: 0;
@@ -692,7 +692,7 @@ function confirmar(): void {
   align-items: flex-start;
   gap: var(--wc-esp-2);
   padding: var(--wc-esp-3);
-  border: 1px solid var(--borde, rgba(128, 128, 128, 0.3));
+  border: 1px solid var(--borde, rgba(var(--wc-tinte-rgb), 0.3));
   border-radius: var(--wc-radio-md);
   cursor: pointer;
 }
@@ -723,7 +723,7 @@ function confirmar(): void {
   font-size: var(--wc-texto-xs);
   padding: var(--wc-esp-1) var(--wc-esp-2);
   border-radius: var(--wc-radio-sm);
-  background: rgba(128, 128, 128, 0.15);
+  background: rgba(var(--wc-tinte-rgb), 0.15);
   overflow-wrap: anywhere;
 }
 .wsb-orden {

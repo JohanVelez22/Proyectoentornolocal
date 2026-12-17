@@ -163,7 +163,7 @@ async function cambiar(): Promise<void> {
       </NTag>
       <NTag v-else-if="edicion" size="small" data-testid="edw-clase">{{ t.otra }}</NTag>
       <span v-if="edicion" class="herr-tenue">{{ edicion.id }}</span>
-      <NButton size="small" ghost :loading="ocupado('edicion')" @click="leer">
+      <NButton size="small" type="info" ghost :loading="ocupado('edicion')" @click="leer">
         {{ t.releer }}
       </NButton>
     </div>
@@ -231,6 +231,7 @@ async function cambiar(): Promise<void> {
           }}</NTag>
           <NButton
             size="small"
+            type="info"
             ghost
             :loading="ocupado('proteccion')"
             data-testid="edw-prot-releer"
@@ -249,6 +250,7 @@ async function cambiar(): Promise<void> {
           </ol>
           <div class="herr-fila">
             <NButton
+              type="primary"
               ghost
               :loading="ocupado('abrirProteccion')"
               data-testid="edw-prot-abrir"
@@ -273,6 +275,7 @@ async function cambiar(): Promise<void> {
         </header>
         <div class="herr-fila">
           <NButton
+            type="primary"
             ghost
             :loading="ocupado('punto')"
             :disabled="protegidoApagado"
@@ -609,7 +612,7 @@ async function cambiar(): Promise<void> {
   font-size: var(--wc-texto-xs);
   padding: var(--wc-esp-1) var(--wc-esp-2);
   border-radius: var(--wc-radio-sm);
-  background: rgba(128, 128, 128, 0.15);
+  background: rgba(var(--wc-tinte-rgb), 0.15);
   overflow-wrap: anywhere;
 }
 .edw-botones {

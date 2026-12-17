@@ -13,6 +13,8 @@
   /* Acento (App.vue los cambia según el tema y la preferencia). */
   --acento: #4f5bd5;
   --acento-rgb: 79, 91, 213;
+  /* Tono de los fondos y filos discretos: gris teñido del acento (App.vue lo ajusta al tema). */
+  --wc-tinte-rgb: 99, 106, 179;
   --acento-claro: #6470e0;
   --acento-oscuro: #3d48b8;
   /* Texto sobre un fondo del color del acento (blanco u oscuro según el contraste): lo fija App.vue. */
@@ -80,7 +82,7 @@
   --wc-superficie-elevada: #fdfdfe;
   --wc-superficie-hundida: #f0f2f5;
   --wc-borde: #e1e4ea;
-  --wc-borde-suave: rgba(128, 128, 128, 0.18);
+  --wc-borde-suave: rgba(var(--wc-tinte-rgb), 0.18);
   --wc-texto-principal: #1d2129;
   --wc-texto-secundario: #4f5661;
   /* Sombras: tarjeta en reposo y superficie flotante. */
@@ -107,6 +109,9 @@
   --wc-fondo-degradado: none;
   /* Borde de los menús flotantes: valor de respaldo; App.vue pone el del tema activo en <html>. */
   --wc-popup-borde: var(--wc-borde);
+  /* Color del apartado: el acento, salvo dentro de un bloque con `data-marca` (más abajo). */
+  --wc-marca-rgb: var(--acento-rgb);
+  --wc-marca: rgb(var(--wc-marca-rgb));
   /* Tarjeta con tema (`.wc-tarjeta-tema`, más abajo). */
   /* Opacidades del acento en las tres paradas del degradado (reposo y hover). */
   --wc-tarjeta-tinte-a: 0.05;
@@ -170,6 +175,8 @@
    * recorta. La transición dura 200 ms con la curva estándar; el texto se desvanece antes.
    */
   --wc-nav-ancho: 216px;
+  /* Alto del bloque de marca: de aquí sale también la altura del botón que pliega el menú. */
+  --wc-marca-alto: 82px;
   --wc-nav-plegado: 56px;
   --wc-nav-icono: 18px;
   --wc-nav-dur: 200ms;
@@ -486,7 +493,7 @@ p.wc-descripcion-vista:not(.wc-cabecera-vista *) {
   height: 10px;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(128, 128, 128, 0.35);
+  background: rgba(var(--wc-tinte-rgb), 0.35);
   border-radius: 8px;
   border: 2px solid transparent;
   background-clip: padding-box;
@@ -810,8 +817,17 @@ p.wc-descripcion-vista:not(.wc-cabecera-vista *) {
 .n-tag.n-tag--success-type {
   color: var(--wc-etiqueta-ok, #1d6b3f);
 }
+/*
+ * Un filo fino del propio color en las etiquetas sin borde: se separan de la tarjeta en cualquier
+ * tema, también las neutras (su fondo y su texto salen de `etiquetasNeutras`, tema.ts).
+ */
+.n-tag:not(.n-tag--checkable) {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 24%, transparent);
+}
 /* Un botón verde desactivado parecía activo (verde lavado): se ve gris, como desactivado. */
 .n-button.n-button--disabled.n-button--success-type,
+.n-button.n-button--disabled.n-button--info-type,
+.n-button.n-button--disabled.n-button--warning-type,
 .n-button.n-button--disabled.n-button--primary-type {
   filter: grayscale(0.9);
 }
@@ -1006,6 +1022,72 @@ html.cambiando-tema *::after {
   .n-switch.n-switch .n-switch__rail {
     transition: none;
   }
+}
+
+/*
+ * Selectores de apartado (`NTabs type="segment"`): carril y cápsula con un tinte del acento en vez
+ * del gris fijo de Naive. El texto es siempre el principal del tema, así el contraste no depende
+ * del color elegido.
+ */
+.n-tabs.n-tabs--segment-type .n-tabs-rail {
+  background: color-mix(in srgb, var(--acento) 7%, var(--wc-superficie-hundida));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acento) 18%, transparent);
+}
+.n-tabs.n-tabs--segment-type .n-tabs-capsule {
+  background: color-mix(in srgb, var(--wc-marca, var(--acento)) 24%, var(--wc-superficie-tarjeta));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wc-marca, var(--acento)) 62%, transparent);
+}
+.n-tabs.n-tabs--segment-type .n-tabs-tab.n-tabs-tab--active {
+  color: var(--wc-texto-principal);
+  font-weight: 600;
+}
+
+/*
+ * Color propio de cada motor: dice de un vistazo en qué apartado se está (MySQL o PostgreSQL,
+ * Ollama o LM Studio). Se pone con `data-marca` en el bloque; solo tiñe fondos y bordes, nunca
+ * texto, para no tocar el contraste. Los tonos parten del logotipo de cada uno, separados entre sí.
+ */
+[data-marca='mysql'] {
+  --wc-marca-rgb: 232, 145, 45;
+}
+[data-marca='mariadb'] {
+  --wc-marca-rgb: 192, 112, 138;
+}
+[data-marca='postgresql'] {
+  --wc-marca-rgb: 74, 144, 217;
+}
+[data-marca='mongodb'] {
+  --wc-marca-rgb: 63, 166, 90;
+}
+[data-marca='ollama'] {
+  --wc-marca-rgb: 31, 163, 184;
+}
+[data-marca='lmstudio'] {
+  --wc-marca-rgb: 139, 92, 246;
+}
+[data-marca] {
+  --wc-marca: rgb(var(--wc-marca-rgb));
+}
+/* Envoltorio del apartado: lleva el color sin crear una caja nueva en la disposición. */
+.wc-apartado-motor {
+  display: contents;
+}
+/* Las tarjetas del apartado se tiñen y bordean con su motor, con las mismas opacidades del tema. */
+[data-marca] .wc-tarjeta-tema {
+  --acento-rgb: var(--wc-marca-rgb);
+}
+
+/* Selector de botones (Ollama o LM Studio): el elegido toma el color de su motor. */
+[data-marca] .n-radio-group .n-radio-button.n-radio-button--checked {
+  background: color-mix(in srgb, var(--wc-marca) 26%, var(--wc-superficie-tarjeta));
+  border-color: var(--wc-marca);
+  color: var(--wc-texto-principal);
+  font-weight: 600;
+}
+
+/* La raya que separa los dos botones seguía en el acento del tema. */
+[data-marca] .n-radio-group .n-radio-group__splitor--checked {
+  background-color: var(--wc-marca);
 }
 
 /*
@@ -1227,8 +1309,9 @@ html.cambiando-tema *::after {
 /*
  * Color de los botones: la regla única está en docs/convencion-botones.md y la vigila
  * test/botones-color-por-accion.test.ts (ronda del 11 dic, P2). En resumen: una sola acción
- * rellena por bloque (la principal, en el acento); el resto sin relleno (`ghost`): neutro para lo
- * secundario, verde para guardar o instalar, rojo para detener o quitar y acento para abrir. El
+ * rellena por bloque (la principal, en el acento); el resto sin relleno (`ghost`): azul para consultar
+ * o copiar, ámbar para cambiar o restaurar, verde para guardar, instalar o añadir, rojo para detener o
+ * quitar, acento para abrir y neutro solo para cancelar, cerrar o elegir. El
  * verde nunca va relleno; un botón desactivado dice por qué (BotonConMotivo).
  */
 

@@ -223,7 +223,13 @@ function copiarLaunch(): void {
           >
             {{ t.aplicarAjustes }}
           </NButton>
-          <NButton size="small" ghost :loading="ocupado('launch')" @click="copiarLaunch">
+          <NButton
+            size="small"
+            type="info"
+            ghost
+            :loading="ocupado('launch')"
+            @click="copiarLaunch"
+          >
             <template #icon
               ><NIcon><Copy /></NIcon
             ></template>

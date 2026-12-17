@@ -127,7 +127,7 @@ const recortar = (s: string, max = 16): string => (s.length > max ? `${s.slice(0
           {{ t.retos[actual.id as keyof typeof t.retos] }}
         </p>
         <div class="herr-fila">
-          <NButton size="tiny" ghost @click="mostrarPista = !mostrarPista">{{
+          <NButton size="tiny" type="info" ghost @click="mostrarPista = !mostrarPista">{{
             mostrarPista ? t.ocultarPista : t.verPista
           }}</NButton>
           <NButton size="tiny" ghost @click="saltar">{{ t.saltar }}</NButton>
@@ -169,7 +169,9 @@ const recortar = (s: string, max = 16): string => (s.length > max ? `${s.slice(0
         <NButton type="primary" attr-type="submit" data-testid="sim-ejecutar">{{
           t.ejecutar
         }}</NButton>
-        <NButton ghost data-testid="sim-reiniciar" @click="reiniciar">{{ t.reiniciar }}</NButton>
+        <NButton type="warning" ghost data-testid="sim-reiniciar" @click="reiniciar">{{
+          t.reiniciar
+        }}</NButton>
       </form>
       <details class="ayuda">
         <summary>{{ t.ayudaTitulo }}</summary>
@@ -305,7 +307,7 @@ h3 {
   border-radius: var(--wc-radio-md);
 }
 .arista {
-  stroke: rgba(128, 128, 128, 0.7);
+  stroke: rgba(var(--wc-tinte-rgb), 0.7);
   stroke-width: 2;
 }
 .nodo {

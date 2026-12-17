@@ -189,6 +189,7 @@ function cambiarModo(m: 'fijo' | 'sistema'): void {
       </span>
       <NButton
         size="small"
+        type="info"
         ghost
         :disabled="preferencias.temasOcultos.length === 0"
         data-mostrar-todos-temas

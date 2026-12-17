@@ -274,7 +274,7 @@ function cerrar(): void {
   width: 100%;
   padding: 8px 10px;
   border-radius: 8px;
-  border: 1px dashed rgba(128, 128, 128, 0.35);
+  border: 1px dashed rgba(var(--wc-tinte-rgb), 0.35);
 }
 .archivo-icono {
   opacity: 0.72;

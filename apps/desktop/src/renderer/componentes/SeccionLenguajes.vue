@@ -131,7 +131,13 @@ onMounted(() => {
             }}
           </p>
           <footer class="pie">
-            <NButton v-if="h.versiones.length" size="small" ghost @click="irAVersiones(h.servicio)">
+            <NButton
+              v-if="h.versiones.length"
+              size="small"
+              type="warning"
+              ghost
+              @click="irAVersiones(h.servicio)"
+            >
               {{ t.cambiar }}
             </NButton>
             <!-- Solo en el sistema: acción secundaria (verde sin relleno), nunca cambia lo del sistema. -->

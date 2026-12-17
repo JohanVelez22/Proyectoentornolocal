@@ -64,7 +64,7 @@ onMounted(() => void bd.cargarCarpetaRespaldos());
   font-size: 12px;
   padding: 1px 6px;
   border-radius: 4px;
-  background: rgba(128, 128, 128, 0.15);
+  background: rgba(var(--wc-tinte-rgb), 0.15);
 }
 .otra {
   opacity: 0.75;

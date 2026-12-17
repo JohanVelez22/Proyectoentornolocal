@@ -218,7 +218,7 @@ onMounted(() => {
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 10px 20px;
   padding: 14px 0;
-  border-top: 1px solid rgba(128, 128, 128, 0.14);
+  border-top: 1px solid rgba(var(--wc-tinte-rgb), 0.14);
 }
 .fila:first-child {
   border-top: 0;

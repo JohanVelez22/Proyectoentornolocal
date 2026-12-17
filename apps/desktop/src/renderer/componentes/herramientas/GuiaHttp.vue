@@ -162,6 +162,7 @@ const total = computed(() =>
           <div v-if="true" class="probar">
             <NButton
               size="small"
+              type="info"
               ghost
               :loading="servidorEjemplo.iniciando"
               :title="t.probarTitulo"
@@ -209,6 +210,7 @@ const total = computed(() =>
           <div v-if="tienePrueba(m.nombre)" class="probar">
             <NButton
               size="small"
+              type="info"
               ghost
               :loading="servidorEjemplo.iniciando"
               :title="t.probarTitulo"

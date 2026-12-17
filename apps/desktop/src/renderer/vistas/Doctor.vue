@@ -233,7 +233,12 @@ const firefoxActivos = computed(() => conf.value?.firefox.some((p) => p.activo) 
       <p class="wc-descripcion-vista">{{ t.descripcion }} <EnlaceManual /></p>
       <div class="wc-acciones-vista">
         <!-- Si el Doctor no lo resuelve: el reporte guiado (no envía nada, solo copia y abre). -->
-        <NButton ghost data-testid="doctor-reportar" @click="solicitudes.reporte = { paso: '' }">
+        <NButton
+          type="info"
+          ghost
+          data-testid="doctor-reportar"
+          @click="solicitudes.reporte = { paso: '' }"
+        >
           {{ textos.reporte.boton }}
         </NButton>
         <NButton
@@ -472,7 +477,7 @@ h3 {
 .confianza {
   margin-top: 24px;
   padding-top: 16px;
-  border-top: 1px solid rgba(128, 128, 128, 0.2);
+  border-top: 1px solid rgba(var(--wc-tinte-rgb), 0.2);
 }
 .bloque {
   margin: 12px 0;
@@ -503,7 +508,7 @@ h3 {
   margin-top: 10px;
   padding: 10px 12px;
   border-radius: 8px;
-  background: rgba(128, 128, 128, 0.1);
+  background: rgba(var(--wc-tinte-rgb), 0.1);
 }
 .fuera p {
   margin: 0 0 6px;
@@ -520,7 +525,7 @@ h3 {
   margin: 0 0 8px;
   padding: 8px 10px;
   border-radius: 8px;
-  background: rgba(128, 128, 128, 0.14);
+  background: rgba(var(--wc-tinte-rgb), 0.14);
   color: inherit;
   font-size: 12px;
   line-height: 1.5;

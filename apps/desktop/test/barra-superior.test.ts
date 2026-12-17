@@ -67,7 +67,7 @@ describe('buscador general centrado en la barra superior (D41)', () => {
   it('se ve en tema claro y oscuro: solo grises translúcidos y el acento del tema', () => {
     const r = regla('.buscador');
     expect(r).not.toMatch(/#[0-9a-f]{3,6}\b/i);
-    expect(r).toContain('rgba(128, 128, 128');
+    expect(r).toContain('rgba(var(--wc-tinte-rgb)');
     expect(r).toContain('color: inherit');
   });
 

@@ -148,6 +148,7 @@ onBeforeUnmount(() => {
       </strong>
       <NButton
         size="small"
+        type="info"
         ghost
         :loading="comprobando"
         data-asistente-comprobar
@@ -234,9 +235,14 @@ onBeforeUnmount(() => {
                   >{{ textos.acciones.reintentar }}</NButton
                 >
                 <!-- Errores con ayuda (15 dic): la pregunta queda escrita en Zen-Pas, sin enviarla. -->
-                <NButton size="small" ghost :data-paso-ayuda="p.id" @click="pedirAyuda(p)">{{
-                  textos.p11a.ayuda.pedir
-                }}</NButton>
+                <NButton
+                  size="small"
+                  type="info"
+                  ghost
+                  :data-paso-ayuda="p.id"
+                  @click="pedirAyuda(p)"
+                  >{{ textos.p11a.ayuda.pedir }}</NButton
+                >
               </div>
             </div>
             <div class="paso-contenido" :data-paso-contenido="p.id">

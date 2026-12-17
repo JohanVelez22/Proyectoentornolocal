@@ -398,7 +398,7 @@ const enlaces = [
             >
               {{ tp.limpiarX(formatoBytes(totalMarcado)) }}
             </NButton>
-            <NButton size="small" ghost @click="analizar({ forzar: true })">{{
+            <NButton size="small" type="info" ghost @click="analizar({ forzar: true })">{{
               t.analizar
             }}</NButton>
           </div>
@@ -420,7 +420,7 @@ const enlaces = [
           </p>
           <p v-for="m in sinNada.motivos" :key="m" class="nada-motivo">{{ textoMotivo(m) }}</p>
           <div class="acciones">
-            <NButton size="small" ghost @click="analizar({ forzar: true })">{{
+            <NButton size="small" type="info" ghost @click="analizar({ forzar: true })">{{
               t.analizar
             }}</NButton>
           </div>
@@ -459,7 +459,9 @@ const enlaces = [
           {{ tp.ahoraLibres(formatoBytes(libreAhora)) }}
         </p>
         <div class="acciones">
-          <NButton size="small" ghost @click="analizar({ forzar: true })">{{ t.otraVez }}</NButton>
+          <NButton size="small" type="info" ghost @click="analizar({ forzar: true })">{{
+            t.otraVez
+          }}</NButton>
         </div>
       </div>
 
@@ -537,7 +539,7 @@ const enlaces = [
   width: 100%;
   margin: 0;
   border: 0;
-  border-top: 1px solid rgba(128, 128, 128, 0.22);
+  border-top: 1px solid rgba(var(--wc-tinte-rgb), 0.22);
 }
 .limpiando,
 .buscando {
@@ -577,7 +579,7 @@ const enlaces = [
   grid-column: 1 / -1;
   height: 4px;
   border-radius: 2px;
-  background: rgba(128, 128, 128, 0.18);
+  background: rgba(var(--wc-tinte-rgb), 0.18);
   overflow: hidden;
 }
 .cat-barra i {
@@ -633,7 +635,7 @@ const enlaces = [
 }
 .confirmar {
   padding: var(--wc-esp-3);
-  border: 1px solid rgba(128, 128, 128, 0.32);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.32);
   border-radius: var(--wc-radio-md);
 }
 .confirmar p,

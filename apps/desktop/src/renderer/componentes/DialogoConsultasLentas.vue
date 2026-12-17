@@ -176,6 +176,7 @@ const MAX = 500;
           <NButton
             v-if="estado.activo"
             size="small"
+            type="warning"
             ghost
             :disabled="ocupado('cambiar')"
             @click="pedirCambio('desactivar')"
@@ -283,6 +284,7 @@ const MAX = 500;
                   <NButton
                     v-if="e.literalPermitido && literales[e.id] === undefined"
                     size="tiny"
+                    type="info"
                     ghost
                     :loading="ocupado(`literal:${e.id}`)"
                     @click="verLiteral(e.id)"
@@ -295,6 +297,7 @@ const MAX = 500;
                   <NButton
                     v-else-if="literales[e.id] !== undefined"
                     size="tiny"
+                    type="info"
                     ghost
                     @click="ocultarLiteral(e.id)"
                   >
@@ -343,7 +346,7 @@ const MAX = 500;
   gap: 10px;
   padding: 12px 14px;
   border-radius: 10px;
-  background: rgba(128, 128, 128, 0.1);
+  background: rgba(var(--wc-tinte-rgb), 0.1);
 }
 .estado {
   margin: 0;
@@ -371,7 +374,7 @@ const MAX = 500;
 }
 .confirmar {
   padding: 10px 12px;
-  border: 1px solid rgba(128, 128, 128, 0.4);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.4);
   border-radius: 8px;
   font-size: 13px;
 }
@@ -408,13 +411,13 @@ const MAX = 500;
   font-size: var(--wc-texto-xs);
   font-weight: 600;
   background: var(--n-color, Canvas);
-  border-bottom: 1px solid rgba(128, 128, 128, 0.3);
+  border-bottom: 1px solid rgba(var(--wc-tinte-rgb), 0.3);
   color: var(--wc-etiqueta-seccion);
 }
 .tabla td {
   padding: 8px;
   vertical-align: top;
-  border-bottom: 1px solid rgba(128, 128, 128, 0.18);
+  border-bottom: 1px solid rgba(var(--wc-tinte-rgb), 0.18);
 }
 .num {
   text-align: right;

@@ -45,7 +45,14 @@ function alPulsar(e: MouseEvent): void {
         <div class="cabecera-vista">
           <div class="herr-etiqueta">{{ t.vista }}</div>
           <!-- El mismo HTML saneado que se ve: listo para pegar en una página o un correo. -->
-          <NButton size="tiny" ghost :disabled="!html" :title="t.copiarHtml" @click="copiar(html)">
+          <NButton
+            size="tiny"
+            type="info"
+            ghost
+            :disabled="!html"
+            :title="t.copiarHtml"
+            @click="copiar(html)"
+          >
             {{ t.copiarHtml }}
           </NButton>
         </div>
@@ -80,7 +87,7 @@ function alPulsar(e: MouseEvent): void {
   box-sizing: border-box;
   padding: 4px 14px;
   border-radius: 8px;
-  border: 1px solid rgba(128, 128, 128, 0.2);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.2);
   min-height: 300px;
   max-height: 640px;
   overflow: auto;
@@ -101,7 +108,7 @@ function alPulsar(e: MouseEvent): void {
 .vista :deep(code) {
   font-family: var(--fuente-mono);
   font-size: 12.5px;
-  background: rgba(128, 128, 128, 0.12);
+  background: rgba(var(--wc-tinte-rgb), 0.12);
   border-radius: 4px;
 }
 .vista :deep(pre) {
@@ -117,7 +124,7 @@ function alPulsar(e: MouseEvent): void {
 .vista :deep(blockquote) {
   margin: 0;
   padding-left: 12px;
-  border-left: 3px solid rgba(128, 128, 128, 0.35);
+  border-left: 3px solid rgba(var(--wc-tinte-rgb), 0.35);
   opacity: 0.85;
 }
 .vista :deep(a) {
@@ -128,7 +135,7 @@ function alPulsar(e: MouseEvent): void {
 }
 .vista :deep(th),
 .vista :deep(td) {
-  border: 1px solid rgba(128, 128, 128, 0.3);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.3);
   padding: 4px 8px;
 }
 .vista :deep(img) {

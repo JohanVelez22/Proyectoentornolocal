@@ -57,12 +57,13 @@ const copiarVueltas = (): Promise<void> =>
         >{{ t.vuelta }}</NButton
       >
       <NButton
+        type="warning"
         ghost
         :disabled="!hayTiempo && e.vueltas.length === 0"
         @click="reloj.reiniciarCronometro()"
         >{{ t.reiniciar }}</NButton
       >
-      <NButton ghost :disabled="e.vueltas.length === 0" @click="copiarVueltas">{{
+      <NButton type="info" ghost :disabled="e.vueltas.length === 0" @click="copiarVueltas">{{
         t.copiar
       }}</NButton>
     </div>

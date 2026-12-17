@@ -133,6 +133,7 @@ onMounted(() => void cargar());
     <p class="herr-tenue intro">{{ t.intro }}</p>
     <div class="herr-fila acciones">
       <NButton
+        type="info"
         ghost
         size="small"
         :loading="ocupado('discos')"
@@ -146,6 +147,7 @@ onMounted(() => void cargar());
         {{ t.actualizar }}
       </NButton>
       <NButton
+        type="info"
         ghost
         size="small"
         :loading="ocupado('discosAdmin')"
@@ -379,7 +381,7 @@ onMounted(() => void cargar());
 .eventos-bajo {
   margin: 12px 0;
   padding-top: 12px;
-  border-top: 1px solid rgba(128, 128, 128, 0.25);
+  border-top: 1px solid rgba(var(--wc-tinte-rgb), 0.25);
 }
 .lista {
   list-style: none;
@@ -390,7 +392,7 @@ onMounted(() => void cargar());
   gap: 10px;
 }
 .disco {
-  border: 1px solid rgba(128, 128, 128, 0.25);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.25);
   border-left-width: 4px;
   border-radius: 10px;
   padding: 10px 12px;
@@ -485,7 +487,7 @@ onMounted(() => void cargar());
   height: 10px;
   margin: 4px 0;
   border-radius: 6px;
-  background: rgba(128, 128, 128, 0.22);
+  background: rgba(var(--wc-tinte-rgb), 0.22);
   overflow: hidden;
 }
 .relleno {
@@ -555,7 +557,7 @@ onMounted(() => void cargar());
 .atributos td {
   padding: 4px 8px;
   text-align: start;
-  border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+  border-bottom: 1px solid rgba(var(--wc-tinte-rgb), 0.2);
 }
 .atributos td.sin {
   font-style: italic;

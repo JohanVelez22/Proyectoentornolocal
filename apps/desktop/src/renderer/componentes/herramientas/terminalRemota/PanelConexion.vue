@@ -339,7 +339,7 @@ const opcionesAgente = computed(() => [
     <section class="guardados" :aria-label="t.guardados">
       <div class="cabecera">
         <h3>{{ t.guardados }}</h3>
-        <NButton size="small" ghost data-testid="tr-putty" @click="abrirPutty">
+        <NButton size="small" type="success" ghost data-testid="tr-putty" @click="abrirPutty">
           {{ t.importarPutty }}
         </NButton>
       </div>

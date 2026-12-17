@@ -66,7 +66,7 @@ const tipo = (r: RegistroPaso['resultado']): 'success' | 'error' | 'default' | '
   font-size: var(--wc-texto-xs);
   padding: var(--wc-esp-1) var(--wc-esp-2);
   border-radius: var(--wc-radio-sm);
-  background: rgba(128, 128, 128, 0.15);
+  background: rgba(var(--wc-tinte-rgb), 0.15);
   overflow-wrap: anywhere;
 }
 </style>

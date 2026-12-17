@@ -9,6 +9,22 @@ files:
   # plataformas (26 MB) no se empaquetan. El código de koffi lo carga con `import('koffi')`.
   - '!node_modules/koffi/build/koffi/!(win32_x64)/**'
   - '!node_modules/koffi/{doc,src,vendor}/**'
+  # Nada de esto se carga al usar la app: mapas de depuración, tipos de TypeScript, restos de
+  # compilación y documentación de las bibliotecas (las licencias se conservan). Cada archivo suelto lo
+  # revisa el antivirus al instalar, así que menos archivos es una instalación más rápida.
+  - '!node_modules/**/*.{map,d.ts,d.cts,d.mts,tsbuildinfo,ilk,pdb,obj,lib,iobj,ipdb,tlog}'
+  - '!node_modules/**/{CHANGELOG,HISTORY,CHANGES,README,readme,Readme}.md'
+  - '!node_modules/**/{test,tests,__tests__,example,examples,.github}/**'
+  # Copias de la misma biblioteca para otros sistemas de módulos o años que aquí no se cargan. Lo
+  # comprueba `scripts/comprobar-paquete.mjs` sobre la app empaquetada.
+  - '!node_modules/es-abstract/{5,2015,2016,2017,2018,2019,2020,2021,2022,2023,operations}/**'
+  - '!node_modules/underscore/{amd,cjs,modules}/**'
+  - '!node_modules/pdf-lib/{es,src,ts3.4,dist}/**'
+  - '!node_modules/@pdf-lib/*/{es,src,dist}/**'
+  - '!node_modules/dayjs/esm/**'
+  - '!node_modules/exceljs/dist/**'
+  - '!node_modules/pdfjs-dist/{types,web,image_decoders}/**'
+  - '!node_modules/**/{.nycrc,.editorconfig,.eslintrc,.npmignore,.travis.yml,tsconfig.json,yarn.lock}'
 # El hilo de trabajo de la auditoría de contraseñas carga bcryptjs por su ruta absoluta desde un
 # `Worker` con `eval`: fuera del .asar para que la ruta sea la de un archivo real.
 asarUnpack:
@@ -19,6 +35,15 @@ asarUnpack:
   # El conversor de documentos (D34) corre en un `Worker` con `eval` que carga mammoth, exceljs y
   # pdfjs-dist por su ruta absoluta: ellos y TODAS sus dependencias fuera del .asar. Lo exige
   # `test/empaquetado.test.ts` (calcula la lista desde node_modules).
+  # Copias anidadas en desarrollo que el empaquetado sube al primer nivel.
+  - node_modules/argparse/**
+  - node_modules/bluebird/**
+  - node_modules/buffer-crc32/**
+  - node_modules/sprintf-js/**
+  - node_modules/tslib/**
+  - node_modules/unzipper/**
+  - node_modules/uuid/**
+  - node_modules/xmlbuilder/**
   - node_modules/@fast-csv/format/**
   - node_modules/@fast-csv/parse/**
   # PDF a imagen y conversión de imágenes (G1d): @napi-rs/canvas y su binario de Windows x64 (el .node

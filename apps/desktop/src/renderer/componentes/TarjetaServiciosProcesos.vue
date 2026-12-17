@@ -63,7 +63,7 @@ const resto = computed(() => servicios.visibles.filter((s) => !enTabla.value.has
 .resto {
   margin-top: var(--wc-esp-4);
   padding-top: var(--wc-esp-3);
-  border-top: 1px solid rgba(128, 128, 128, 0.14);
+  border-top: 1px solid rgba(var(--wc-tinte-rgb), 0.14);
 }
 .resto-titulo {
   margin: 0 0 var(--wc-esp-2);
@@ -84,7 +84,7 @@ const resto = computed(() => servicios.visibles.filter((s) => !enTabla.value.has
   align-items: center;
   gap: var(--wc-esp-3);
   min-height: 36px;
-  border-top: 1px solid rgba(128, 128, 128, 0.1);
+  border-top: 1px solid rgba(var(--wc-tinte-rgb), 0.1);
 }
 .enlace {
   flex: 1;

@@ -159,6 +159,7 @@ function pedirPrueba(c: ComboIa): void {
           <NButton size="small" type="primary" ghost @click="aplicar(c)">{{ t.aplicar }}</NButton>
           <NButton
             size="small"
+            type="info"
             ghost
             :loading="ocupado(`probar-${c.id}`)"
             @click="pedirPrueba(c)"
@@ -166,6 +167,7 @@ function pedirPrueba(c: ComboIa): void {
           >
           <NButton
             size="small"
+            type="info"
             ghost
             :loading="ocupado(`medir-${c.id}`)"
             data-medir
@@ -173,7 +175,7 @@ function pedirPrueba(c: ComboIa): void {
             @click="medirCadena(c)"
             >{{ t.salud.medir }}</NButton
           >
-          <NButton size="small" ghost @click="editar(c)">{{ t.editar }}</NButton>
+          <NButton size="small" type="warning" ghost @click="editar(c)">{{ t.editar }}</NButton>
           <NButton type="error" size="small" ghost @click="pedirBorrado(c)">{{ t.borrar }}</NButton>
         </div>
         <div v-if="resultados[c.id]" class="resultado" aria-live="polite">
@@ -246,7 +248,7 @@ h2 {
   gap: var(--wc-esp-2) var(--wc-esp-3);
   align-items: center;
   padding: var(--wc-esp-3);
-  border: 1px solid rgba(128, 128, 128, 0.25);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.25);
   border-radius: var(--wc-radio-md);
 }
 .resumen {

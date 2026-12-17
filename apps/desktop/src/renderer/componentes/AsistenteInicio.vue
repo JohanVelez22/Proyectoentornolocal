@@ -178,7 +178,14 @@ const estiloTarjeta = computed(() => {
             t.anterior
           }}</NButton>
           <span class="espacio" />
-          <NButton v-if="destino && !esUltimo" size="small" ghost data-ir @click="ir">
+          <NButton
+            v-if="destino && !esUltimo"
+            size="small"
+            type="primary"
+            ghost
+            data-ir
+            @click="ir"
+          >
             {{ t.ir(destino.nombre) }}
           </NButton>
           <NButton v-if="!esUltimo" type="primary" size="small" data-principal @click="actual++">
@@ -200,7 +207,7 @@ const estiloTarjeta = computed(() => {
   --rec-fondo: #ffffff;
   --rec-texto: #1b1e2b;
   --rec-suave: #4a5063;
-  --rec-borde: rgba(128, 128, 128, 0.3);
+  --rec-borde: rgba(var(--wc-tinte-rgb), 0.3);
   position: fixed;
   inset: 0;
   z-index: 4000;
@@ -263,7 +270,7 @@ const estiloTarjeta = computed(() => {
   cursor: pointer;
 }
 .cerrar:hover {
-  background: rgba(128, 128, 128, 0.16);
+  background: rgba(var(--wc-tinte-rgb), 0.16);
 }
 .cerrar:focus-visible {
   outline: 2px solid var(--acento);
@@ -291,7 +298,7 @@ h2 {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: rgba(128, 128, 128, 0.4);
+  background: rgba(var(--wc-tinte-rgb), 0.4);
 }
 .puntos li.activo {
   width: 20px;

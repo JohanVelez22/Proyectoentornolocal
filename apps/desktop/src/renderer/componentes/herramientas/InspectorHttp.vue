@@ -409,7 +409,7 @@ const claseMetodo = (m: string): string => `metodo-${m.toLowerCase()}`;
       </template>
 
       <div class="herr-fila acciones">
-        <NButton size="small" ghost :disabled="!activo" @click="irATuneles">
+        <NButton size="small" type="primary" ghost :disabled="!activo" @click="irATuneles">
           <template #icon
             ><NIcon><CloudUploadOutline /></NIcon
           ></template>
@@ -501,7 +501,7 @@ const claseMetodo = (m: string): string => `metodo-${m.toLowerCase()}`;
           <code class="ruta-detalle">{{ detalle.ruta }}</code>
           <span class="herr-tenue">{{ t.desde(detalle.ip, hora(detalle.hora)) }}</span>
           <span class="separador" />
-          <NButton size="small" ghost :loading="ocupado('curl')" @click="copiarCurl">
+          <NButton size="small" type="info" ghost :loading="ocupado('curl')" @click="copiarCurl">
             <template #icon
               ><NIcon><Copy /></NIcon
             ></template>

@@ -117,7 +117,7 @@ const plantillas = computed(() => [
   gap: var(--wc-esp-2);
   margin-top: var(--wc-esp-6);
   padding-top: var(--wc-esp-4);
-  border-top: 1px solid rgba(128, 128, 128, 0.25);
+  border-top: 1px solid rgba(var(--wc-tinte-rgb), 0.25);
   font-size: var(--wc-texto-md);
 }
 .plantillas h2,
@@ -143,7 +143,7 @@ const plantillas = computed(() => [
 .matriz td {
   padding: var(--wc-esp-1) var(--wc-esp-2);
   text-align: start;
-  border-bottom: 1px solid rgba(128, 128, 128, 0.25);
+  border-bottom: 1px solid rgba(var(--wc-tinte-rgb), 0.25);
 }
 .celda {
   font-weight: 600;

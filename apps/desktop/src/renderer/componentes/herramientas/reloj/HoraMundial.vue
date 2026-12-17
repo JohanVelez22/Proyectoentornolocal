@@ -86,7 +86,9 @@ async function agregar(): Promise<void> {
           :aria-label="t.agregar"
         />
       </div>
-      <NButton ghost :disabled="!nueva" @click="agregar">{{ t.agregarBoton }}</NButton>
+      <NButton type="success" ghost :disabled="!nueva" @click="agregar">{{
+        t.agregarBoton
+      }}</NButton>
     </div>
 
     <p v-if="elegidas.length === 0" class="herr-tenue">{{ t.vacio }}</p>

@@ -66,7 +66,7 @@ function copiar(): void {
       <NButton type="warning" :loading="ocupado('hosts')" @click="corregir">
         {{ fallo ? t.reintentarPermiso : t.corregir }}
       </NButton>
-      <NButton v-if="fallo?.comandoManual" ghost @click="verInstrucciones = true">
+      <NButton v-if="fallo?.comandoManual" type="info" ghost @click="verInstrucciones = true">
         {{ t.verInstrucciones }}
       </NButton>
     </NSpace>
@@ -122,7 +122,7 @@ function copiar(): void {
   max-height: 220px;
   overflow: auto;
   border-radius: 8px;
-  background: rgba(128, 128, 128, 0.1);
+  background: rgba(var(--wc-tinte-rgb), 0.1);
   font-family: var(--fuente-mono);
   font-size: 12px;
   white-space: pre-wrap;

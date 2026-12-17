@@ -172,7 +172,7 @@ onBeforeUnmount(() => {
   overflow: auto;
   padding: 8px 10px;
   border-radius: 8px;
-  border: 1px solid rgba(128, 128, 128, 0.2);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.2);
   font-family: var(--fuente-mono);
   font-size: 12px;
 }

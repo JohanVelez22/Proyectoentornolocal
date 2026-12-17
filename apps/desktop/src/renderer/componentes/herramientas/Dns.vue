@@ -152,6 +152,7 @@ const todo = computed(() => (resultado.value ? textoZona(resultado.value) : ''))
         </div>
         <NButton
           v-if="todo !== ''"
+          type="info"
           ghost
           size="small"
           data-testid="dns-copiar-todo"

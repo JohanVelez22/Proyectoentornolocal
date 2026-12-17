@@ -233,6 +233,7 @@ const fecha = (iso: string): string => new Date(iso).toLocaleString();
           <span class="botones">
             <NButton
               size="tiny"
+              type="info"
               ghost
               :disabled="!puedeUsarFrase"
               :loading="ocupado('nube-verificar')"
@@ -241,6 +242,7 @@ const fecha = (iso: string): string => new Date(iso).toLocaleString();
             >
             <NButton
               size="tiny"
+              type="warning"
               ghost
               :disabled="!puedeUsarFrase"
               :loading="ocupado('nube-restaurar')"

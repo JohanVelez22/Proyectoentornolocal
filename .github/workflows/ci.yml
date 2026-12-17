@@ -67,6 +67,9 @@ jobs:
       - name: Comprobar el empaquetado de koffi (solo Windows)
         if: runner.os == 'Windows'
         run: node apps/desktop/scripts/comprobar-koffi.mjs
+      - name: Comprobar que el paquete lleva todas sus bibliotecas (solo Windows)
+        if: runner.os == 'Windows'
+        run: node apps/desktop/scripts/comprobar-paquete.mjs
       - name: Prueba de humo del empaquetado (solo Windows)
         if: runner.os == 'Windows'
         run: npm run humo -w @pel/desktop

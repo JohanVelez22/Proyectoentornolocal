@@ -380,7 +380,7 @@ const columnas: DataTableColumns<Fila> = [
   gap: var(--wc-esp-3);
   margin: var(--wc-esp-3) 0;
   padding: var(--wc-esp-3) var(--wc-esp-4);
-  border: 1px solid rgba(128, 128, 128, 0.3);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.3);
   border-radius: var(--wc-radio-md);
 }
 .compartido .dominio,

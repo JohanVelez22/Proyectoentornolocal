@@ -140,7 +140,7 @@ const fecha = (iso: string): string => formatearFecha(iso, { dateStyle: 'medium'
   cursor: pointer;
 }
 .repo:hover {
-  background: rgba(128, 128, 128, 0.08);
+  background: rgba(var(--wc-tinte-rgb), 0.08);
 }
 .repo:focus-visible {
   outline: 2px solid #6470e0;

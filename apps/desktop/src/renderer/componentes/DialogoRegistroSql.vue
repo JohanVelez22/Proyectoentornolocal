@@ -234,7 +234,7 @@ const hora = (f: string | null): string => {
               @click="confirmando = 'activar'"
               >{{ t.activar }}</NButton
             >
-            <NButton v-else size="small" ghost @click="confirmando = 'desactivar'">{{
+            <NButton v-else size="small" type="warning" ghost @click="confirmando = 'desactivar'">{{
               t.desactivar
             }}</NButton>
             <NButton
@@ -338,6 +338,7 @@ const hora = (f: string | null): string => {
           <span class="separador" />
           <NButton
             size="small"
+            type="warning"
             ghost
             :aria-pressed="pausado"
             data-testid="registro-pausa"

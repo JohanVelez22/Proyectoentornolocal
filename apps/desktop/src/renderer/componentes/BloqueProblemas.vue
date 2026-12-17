@@ -158,7 +158,7 @@ function finalizar(a: AlertaPanel): void {
   justify-content: space-between;
   gap: var(--wc-esp-3);
   min-height: 40px;
-  border-top: 1px solid rgba(128, 128, 128, 0.16);
+  border-top: 1px solid rgba(var(--wc-tinte-rgb), 0.16);
   font-size: var(--wc-texto-sm);
 }
 .problema-texto {

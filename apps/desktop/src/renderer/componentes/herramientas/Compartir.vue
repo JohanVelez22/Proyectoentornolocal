@@ -420,7 +420,9 @@ const recientes = computed(() => [...accesos.value].reverse());
               :placeholder="t.clave.clave"
               :maxlength="128"
             />
-            <NButton ghost @click="clave = generarClave()">{{ t.clave.generar }}</NButton>
+            <NButton type="success" ghost @click="clave = generarClave()">{{
+              t.clave.generar
+            }}</NButton>
           </div>
           <p v-if="conClave" class="herr-tenue">{{ t.clave.ayuda }}</p>
 
@@ -570,7 +572,7 @@ const recientes = computed(() => [...accesos.value].reverse());
                   :aria-label="t.enlace"
                   data-testid="compartir-url"
                 />
-                <NButton ghost data-testid="compartir-copiar" @click="copiar">
+                <NButton type="info" ghost data-testid="compartir-copiar" @click="copiar">
                   <template #icon
                     ><NIcon><Copy /></NIcon
                   ></template>
@@ -582,7 +584,9 @@ const recientes = computed(() => [...accesos.value].reverse());
                 <code>{{ estado.acceso.usuario }}</code>
                 <span class="herr-tenue">{{ t.clave.clave }}:</span>
                 <code>{{ estado.acceso.clave }}</code>
-                <NButton size="small" ghost @click="copiarClave">{{ t.clave.copiar }}</NButton>
+                <NButton size="small" type="info" ghost @click="copiarClave">{{
+                  t.clave.copiar
+                }}</NButton>
               </div>
               <div class="herr-fila">
                 <NButton
@@ -784,7 +788,7 @@ const recientes = computed(() => [...accesos.value].reverse());
   flex-direction: column;
   gap: 8px;
   padding: 12px;
-  border: 1px solid rgba(128, 128, 128, 0.25);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.25);
   border-radius: 8px;
 }
 .cabecera {
@@ -822,7 +826,7 @@ const recientes = computed(() => [...accesos.value].reverse());
   display: block;
   padding: 8px 10px;
   border-radius: 6px;
-  background: rgba(128, 128, 128, 0.14);
+  background: rgba(var(--wc-tinte-rgb), 0.14);
   word-break: break-all;
   overflow-wrap: anywhere;
   font-size: 13px;
@@ -849,7 +853,7 @@ const recientes = computed(() => [...accesos.value].reverse());
 .registro td {
   text-align: left;
   padding: 4px 8px;
-  border-bottom: 1px solid rgba(128, 128, 128, 0.15);
+  border-bottom: 1px solid rgba(var(--wc-tinte-rgb), 0.15);
 }
 .registro .num {
   text-align: right;

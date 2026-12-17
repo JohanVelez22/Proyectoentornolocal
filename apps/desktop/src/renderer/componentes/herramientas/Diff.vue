@@ -168,7 +168,7 @@ function comparar(): void {
 .tabla {
   max-height: 480px;
   overflow: auto;
-  border: 1px solid rgba(128, 128, 128, 0.2);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.2);
   border-radius: 8px;
 }
 table {

@@ -264,17 +264,25 @@ function decodificar(): void {
         </table>
         <p v-else class="herr-tenue">{{ t.ninguno }}</p>
       </div>
-      <NButton class="anadir" size="small" ghost @click="anadir">{{ t.anadir }}</NButton>
+      <NButton class="anadir" size="small" type="success" ghost @click="anadir">{{
+        t.anadir
+      }}</NButton>
 
       <h4 class="titulo">{{ t.resultado }}</h4>
       <div class="resultado">
         <code class="url-final" data-testid="url-final">{{ urlVisible }}</code>
-        <NButton size="small" ghost data-testid="copiar-url" @click="copiar(urlFinal)">{{
-          ok?.tieneClave ? t.copiarConClave : textos.acciones.copiar
-        }}</NButton>
+        <NButton
+          size="small"
+          type="info"
+          ghost
+          data-testid="copiar-url"
+          @click="copiar(urlFinal)"
+          >{{ ok?.tieneClave ? t.copiarConClave : textos.acciones.copiar }}</NButton
+        >
         <NButton
           v-if="ok?.tieneClave"
           size="small"
+          type="info"
           ghost
           data-testid="copiar-sin-clave"
           @click="copiar(urlVisible)"
@@ -293,8 +301,8 @@ function decodificar(): void {
       :aria-label="t.componente"
     />
     <div class="herr-fila">
-      <NButton size="small" ghost @click="codificar">{{ t.codificar }}</NButton>
-      <NButton size="small" ghost @click="decodificar">{{ t.decodificar }}</NButton>
+      <NButton size="small" type="info" ghost @click="codificar">{{ t.codificar }}</NButton>
+      <NButton size="small" type="info" ghost @click="decodificar">{{ t.decodificar }}</NButton>
     </div>
     <div v-if="componenteSalida" class="resultado">
       <code
@@ -306,6 +314,7 @@ function decodificar(): void {
       <NButton
         v-if="!componenteSalida.error"
         size="small"
+        type="info"
         ghost
         @click="copiar(componenteSalida.texto)"
         >{{ textos.acciones.copiar }}</NButton
@@ -406,9 +415,9 @@ function decodificar(): void {
   flex: 1;
   min-width: 0;
   padding: var(--wc-esp-2) var(--wc-esp-3);
-  border: 1px solid rgba(128, 128, 128, 0.3);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.3);
   border-radius: var(--wc-radio-md);
-  background: rgba(128, 128, 128, 0.08);
+  background: rgba(var(--wc-tinte-rgb), 0.08);
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }

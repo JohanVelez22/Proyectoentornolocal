@@ -349,7 +349,7 @@ const quien = (c: { nombre: string; usuario: string | null; id: number }): strin
                   </template>
                   {{ tq.pasos.abrirTelegram }}
                 </NButton>
-                <NButton size="small" ghost @click="copiarStart">
+                <NButton size="small" type="info" ghost @click="copiarStart">
                   {{ copiado ? tq.pasos.copiado : tq.pasos.copiarStart }}
                 </NButton>
               </span>
@@ -529,8 +529,12 @@ const quien = (c: { nombre: string; usuario: string | null; id: number }): strin
           textos.telegramPantalla.comandos.sinPin
         }}</small>
         <div class="acciones">
-          <NButton size="small" ghost @click="irA('comandos')">{{ tc.comandos }}</NButton>
-          <NButton size="small" ghost @click="irA('seguridad')">{{ tc.seguridad }}</NButton>
+          <NButton size="small" type="primary" ghost @click="irA('comandos')">{{
+            tc.comandos
+          }}</NButton>
+          <NButton size="small" type="primary" ghost @click="irA('seguridad')">{{
+            tc.seguridad
+          }}</NButton>
         </div>
       </template>
     </template>

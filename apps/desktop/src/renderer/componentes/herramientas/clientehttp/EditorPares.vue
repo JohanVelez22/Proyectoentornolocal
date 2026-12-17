@@ -55,7 +55,7 @@ function quitar(i: number): void {
       </NButton>
     </div>
     <div>
-      <NButton size="small" ghost @click="agregar">
+      <NButton size="small" type="success" ghost @click="agregar">
         <template #icon
           ><NIcon><Add /></NIcon
         ></template>

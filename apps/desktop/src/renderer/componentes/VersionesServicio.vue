@@ -264,7 +264,7 @@ function pedirBorrarRespaldo(r: RespaldoDatos): void {
           ></template>
           {{ textoOrigen }}
         </NTag>
-        <NButton size="small" ghost :loading="ocupado('cargar')" @click="cargar(true)">
+        <NButton size="small" type="info" ghost :loading="ocupado('cargar')" @click="cargar(true)">
           <template #icon
             ><NIcon><Refresh /></NIcon
           ></template>
@@ -291,7 +291,7 @@ function pedirBorrarRespaldo(r: RespaldoDatos): void {
       :titulo="textos.estadosVacios.versiones.titulo"
       :texto="textos.estadosVacios.versiones.texto"
     >
-      <NButton size="small" ghost :loading="ocupado('cargar')" @click="cargar(true)">
+      <NButton size="small" type="primary" ghost :loading="ocupado('cargar')" @click="cargar(true)">
         {{ textos.estadosVacios.versiones.accion }}
       </NButton>
     </EstadoVacio>
@@ -460,7 +460,7 @@ function pedirBorrarRespaldo(r: RespaldoDatos): void {
   flex-wrap: wrap;
   gap: var(--wc-esp-2);
   padding: var(--wc-esp-2) 0;
-  border-top: 1px solid rgba(128, 128, 128, 0.16);
+  border-top: 1px solid rgba(var(--wc-tinte-rgb), 0.16);
   font-size: var(--wc-texto-sm);
 }
 .tipo {

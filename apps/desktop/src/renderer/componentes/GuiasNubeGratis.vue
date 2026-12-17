@@ -87,6 +87,7 @@ const abrirFree = (): void => {
         <div class="acciones">
           <NButton
             size="small"
+            type="success"
             ghost
             :data-testid="`guia-${g.id}-plantilla`"
             @click="emit('plantilla', g.preset)"
@@ -121,6 +122,7 @@ const abrirFree = (): void => {
         <div class="acciones">
           <NButton
             size="small"
+            type="success"
             ghost
             data-testid="guia-free-llm-api-plantilla"
             @click="emit('plantilla', FREE_LLM_API.preset)"
@@ -150,6 +152,7 @@ const abrirFree = (): void => {
         <div class="acciones">
           <NButton
             size="small"
+            type="info"
             ghost
             :aria-expanded="omniAbierto"
             aria-controls="omniroute-pasos"

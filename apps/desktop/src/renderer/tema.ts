@@ -111,14 +111,30 @@ function textoBotones(r: TemaResuelto): Record<string, string> {
   return res;
 }
 
+/** El color de la tarjeta como sólido: en los temas con cristal es translúcida y se usa su base. */
+const tarjetaSolida = (r: TemaResuelto): string =>
+  r.tarjeta.startsWith('#') ? r.tarjeta : r.oscuro ? '#1b1c23' : '#fcfcfd';
+
+/**
+ * Azul de los botones de consultar, comprobar o copiar: el de información del tema, aclarado u
+ * oscurecido lo justo para leerse (4,5:1) sobre la tarjeta. No es el acento, que es para abrir e ir.
+ */
+function azulLegible(r: TemaResuelto): string {
+  const fondo = tarjetaSolida(r);
+  let c = r.estado.info;
+  for (let i = 0; i < 20 && contraste(c, fondo) < 4.6; i++) c = mezclar(c, r.oscuro ? 0.06 : -0.06);
+  return c;
+}
+
 /**
  * Texto de los botones sin relleno (`ghost`, la variante de toda acción secundaria desde la ronda
- * del 11 dic): verde, rojo y ámbar usan el color de texto de estado del tema, que ya llega a 4,5:1
+ * del 11 dic): verde, rojo y ámbar usan el color de texto de estado del tema (y el azul, `azulLegible`), que ya llega a 4,5:1
  * sobre la tarjeta en los 31 temas (el color vivo del tipo se queda en el borde).
  */
 export function textoBotonesSinRelleno(r: TemaResuelto): Record<string, string> {
   const res: Record<string, string> = {};
   const tipos: Record<string, string> = {
+    Info: azulLegible(r),
     Success: r.textoEstado.ok,
     Warning: r.textoEstado.aviso,
     Error: r.textoEstado.error,
@@ -127,6 +143,28 @@ export function textoBotonesSinRelleno(r: TemaResuelto): Record<string, string> 
     for (const e of ['', 'Hover', 'Pressed', 'Focus']) res[`textColorGhost${e}${t}`] = c;
   }
   return res;
+}
+
+/**
+ * Etiquetas neutras (`NTag` sin tipo: el marco, el puerto, la rama, «Sin preparar»…). Naive les pone
+ * un gris fijo casi negro, igual en los 31 temas; aquí llevan un tinte del acento sobre la tarjeta,
+ * un borde fino del mismo tono y el texto principal del tema, que sigue en AA
+ * (`etiquetas-neutras.test.ts`).
+ */
+export function etiquetasNeutras(r: TemaResuelto): {
+  color: string;
+  colorBordered: string;
+  textColor: string;
+  border: string;
+} {
+  const base = tarjetaSolida(r);
+  const fondo = fundir(r.primario, r.oscuro ? 0.14 : 0.08, base);
+  return {
+    color: fondo,
+    colorBordered: fondo,
+    textColor: r.texto,
+    border: `1px solid ${fundir(r.primario, r.oscuro ? 0.4 : 0.32, base)}`,
+  };
 }
 
 /**
@@ -266,6 +304,7 @@ export function temaDe(
       colorOpacitySecondaryPressed: oscuro ? '0.15' : '0.13',
     },
     Empty: { textColor: r.textoVacio },
+    Tag: etiquetasNeutras(r),
     // Esqueletos de carga (revisión de diseño): la superficie hundida del tema y el radio de tarjeta,
     // no un gris fijo con esquinas de 8 px.
     Skeleton: {

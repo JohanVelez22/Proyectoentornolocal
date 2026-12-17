@@ -85,7 +85,7 @@ function abrirCarpeta(): void {
             :aria-label="t.fuente"
             class="selector"
           />
-          <NButton size="small" ghost :loading="ocupado('leer')" @click="leer">
+          <NButton size="small" type="info" ghost :loading="ocupado('leer')" @click="leer">
             <template #icon
               ><NIcon><Refresh /></NIcon
             ></template>

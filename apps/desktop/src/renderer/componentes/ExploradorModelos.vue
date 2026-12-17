@@ -334,7 +334,7 @@ async function actualizarCatalogo(): Promise<void> {
     <!-- Lista -->
     <NAlert v-if="errorCarga" type="error" data-testid="explorador-error">
       <p class="error-texto">{{ esOllama ? errorCarga : t.errorBusqueda }}</p>
-      <NButton size="small" ghost @click="cargar">{{ t.reintentar }}</NButton>
+      <NButton size="small" type="info" ghost @click="cargar">{{ t.reintentar }}</NButton>
     </NAlert>
     <p v-else-if="cargando && !entradas.length" class="tenue" role="status">
       <NSpin :size="14" /> {{ t.cargando }}
@@ -371,7 +371,7 @@ async function actualizarCatalogo(): Promise<void> {
         />
       </div>
       <div v-if="lista.length > visibles.length" class="mas">
-        <NButton ghost data-testid="explorador-mas" @click="mostrados += POR_PAGINA">{{
+        <NButton type="info" ghost data-testid="explorador-mas" @click="mostrados += POR_PAGINA">{{
           t.mostrarMas
         }}</NButton>
       </div>
@@ -382,6 +382,7 @@ async function actualizarCatalogo(): Promise<void> {
       <span class="tenue">{{ textoCatalogo }}</span>
       <NButton
         size="small"
+        type="info"
         ghost
         :loading="actualizando"
         :disabled="actualizando"

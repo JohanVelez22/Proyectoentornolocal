@@ -184,7 +184,7 @@ th {
 }
 td {
   padding: 7px 8px;
-  border-top: 1px solid rgba(128, 128, 128, 0.14);
+  border-top: 1px solid rgba(var(--wc-tinte-rgb), 0.14);
   white-space: nowrap;
 }
 .num {

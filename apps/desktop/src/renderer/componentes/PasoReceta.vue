@@ -105,8 +105,8 @@ watch(
   list-style: none;
   padding: 8px 10px;
   border-radius: 8px;
-  border: 1px solid rgba(128, 128, 128, 0.16);
-  background: rgba(128, 128, 128, 0.035);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.16);
+  background: rgba(var(--wc-tinte-rgb), 0.035);
 }
 .paso.e-error {
   border-color: rgba(220, 38, 38, 0.4);

@@ -38,7 +38,7 @@ const t = textos.piezasTerminal.ui;
   padding: var(--wc-esp-2);
   overflow-x: auto;
   border-radius: var(--wc-radio-sm);
-  background: rgba(128, 128, 128, 0.08);
+  background: rgba(var(--wc-tinte-rgb), 0.08);
   font-family: var(--fuente-mono);
   font-size: var(--wc-texto-xs);
   white-space: pre-wrap;

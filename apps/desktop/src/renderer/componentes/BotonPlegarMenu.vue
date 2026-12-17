@@ -56,8 +56,8 @@ const foco = ref(false);
 <style scoped>
 .plegar-menu {
   position: absolute;
-  /* Centrado sobre el borde del menú y a la altura del logotipo. */
-  top: 20px;
+  /* Centrado sobre el borde del menú y, en vertical, con el logotipo (que va centrado en su bloque). */
+  top: calc(var(--wc-marco-margen) + 1px + (var(--wc-marca-alto) - 24px) / 2);
   left: calc(var(--wc-nav-ancho) + var(--wc-marco-margen) - 12px);
   z-index: 2;
   display: grid;

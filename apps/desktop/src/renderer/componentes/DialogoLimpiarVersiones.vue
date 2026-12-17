@@ -249,6 +249,7 @@ const saltadas = computed(() =>
           <span class="nombre">{{ nombre(v) }}</span>
           <NButton
             size="tiny"
+            type="warning"
             ghost
             :loading="ocupado('recuperarVersion')"
             :disabled="ocupado('limpiarVersiones') || ocupado('recuperarVersion')"

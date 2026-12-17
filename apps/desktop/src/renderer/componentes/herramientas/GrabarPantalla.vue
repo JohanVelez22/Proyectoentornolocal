@@ -59,9 +59,9 @@ async function abrir(): Promise<void> {
 <style scoped>
 .guia {
   padding: 10px 14px;
-  border: 1px solid rgba(128, 128, 128, 0.2);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.2);
   border-radius: 10px;
-  background: rgba(128, 128, 128, 0.045);
+  background: rgba(var(--wc-tinte-rgb), 0.045);
 }
 .guia h3 {
   margin: 0 0 6px;

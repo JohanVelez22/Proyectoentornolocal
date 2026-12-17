@@ -129,7 +129,7 @@ function instalar(e: ExtensionPhp): void {
   gap: 8px;
   padding: 8px 12px;
   border-radius: 8px;
-  background: rgba(128, 128, 128, 0.08);
+  background: rgba(var(--wc-tinte-rgb), 0.08);
 }
 .nombre {
   flex: 1;

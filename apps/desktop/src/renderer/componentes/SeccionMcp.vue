@@ -146,7 +146,7 @@ function reconectar(): void {
           <div class="fila-estado">
             <span v-if="errorCarga && !estado" class="ayuda error con-boton">
               {{ errorCarga }}
-              <NButton size="small" ghost :loading="cargando" @click="cargar">
+              <NButton size="small" type="info" ghost :loading="cargando" @click="cargar">
                 {{ textos.acciones.reintentar }}
               </NButton>
             </span>
@@ -229,13 +229,19 @@ function reconectar(): void {
                 ></template>
                 {{ t.copiarConfig }}
               </NButton>
-              <NButton size="small" ghost :loading="ocupado('mcp-token')" @click="regenerar">
+              <NButton
+                size="small"
+                type="warning"
+                ghost
+                :loading="ocupado('mcp-token')"
+                @click="regenerar"
+              >
                 <template #icon
                   ><NIcon><Key /></NIcon
                 ></template>
                 {{ t.regenerar }}
               </NButton>
-              <NButton size="small" ghost @click="reconectar">
+              <NButton size="small" type="primary" ghost @click="reconectar">
                 <template #icon
                   ><NIcon><LinkOutline /></NIcon
                 ></template>

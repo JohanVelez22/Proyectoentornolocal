@@ -161,7 +161,7 @@ const ALTO_TABLA = 'calc(100vh - 160px)';
   <div class="herr">
     <div class="herr-fila">
       <NInput v-model:value="filtro" clearable :placeholder="t.filtro" class="filtro" />
-      <NButton ghost :loading="ocupado('cargar')" @click="cargar">
+      <NButton type="info" ghost :loading="ocupado('cargar')" @click="cargar">
         <template #icon
           ><NIcon><Refresh /></NIcon
         ></template>

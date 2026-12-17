@@ -428,7 +428,7 @@ function textoVolver(v: VistaTemaWsl | VistaDeshacerWsl): string {
   gap: var(--wc-esp-2);
   max-width: 760px;
   padding-top: var(--wc-esp-4);
-  border-top: 1px solid rgba(128, 128, 128, 0.25);
+  border-top: 1px solid rgba(var(--wc-tinte-rgb), 0.25);
 }
 .titulo {
   margin: 0;

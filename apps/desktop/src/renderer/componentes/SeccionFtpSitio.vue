@@ -385,6 +385,7 @@ const filas = computed(() => {
       <div class="acciones">
         <NButton
           size="small"
+          type="warning"
           ghost
           :loading="ocupado('regenerar')"
           :disabled="!credenciales"
@@ -472,7 +473,7 @@ const filas = computed(() => {
   margin: 8px 0 4px;
   padding: 12px 14px;
   border-radius: 10px;
-  background: rgba(128, 128, 128, 0.06);
+  background: rgba(var(--wc-tinte-rgb), 0.06);
 }
 .aviso {
   display: flex;

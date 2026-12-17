@@ -443,6 +443,7 @@ function quitarMotor(): void {
       <NButton v-if="ocupado('motor')" ghost @click="cancelar">{{ t.cancelar }}</NButton>
       <NButton
         v-else-if="motor?.instalado === 'propio'"
+        type="error"
         ghost
         :disabled="ocupado('motor')"
         @click="quitarMotor"
@@ -466,7 +467,7 @@ function quitarMotor(): void {
   align-items: center;
   gap: var(--wc-esp-3);
   padding: var(--wc-esp-3);
-  border: 1px solid rgba(128, 128, 128, 0.25);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.25);
   border-radius: var(--wc-radio-md);
 }
 .archivo-datos {
@@ -492,12 +493,12 @@ function quitarMotor(): void {
   color: inherit;
   text-align: left;
   cursor: pointer;
-  background: rgba(128, 128, 128, 0.045);
-  border: 1px solid rgba(128, 128, 128, 0.25);
+  background: rgba(var(--wc-tinte-rgb), 0.045);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.25);
   border-radius: var(--wc-radio-md);
 }
 .destino:hover {
-  border-color: rgba(128, 128, 128, 0.5);
+  border-color: rgba(var(--wc-tinte-rgb), 0.5);
 }
 .destino.activo {
   border-color: var(--acento);
@@ -549,12 +550,12 @@ function quitarMotor(): void {
   color: inherit;
   text-align: left;
   cursor: pointer;
-  background: rgba(128, 128, 128, 0.045);
-  border: 1px solid rgba(128, 128, 128, 0.25);
+  background: rgba(var(--wc-tinte-rgb), 0.045);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.25);
   border-radius: var(--wc-radio-md);
 }
 .operacion:hover {
-  border-color: rgba(128, 128, 128, 0.5);
+  border-color: rgba(var(--wc-tinte-rgb), 0.5);
 }
 .operacion.activa {
   border-color: var(--acento);
@@ -574,7 +575,7 @@ function quitarMotor(): void {
   gap: var(--wc-esp-2);
   margin-top: var(--wc-esp-3);
   padding: var(--wc-esp-3);
-  border: 1px solid rgba(128, 128, 128, 0.2);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.2);
   border-radius: var(--wc-radio-md);
 }
 .lista-pdf {

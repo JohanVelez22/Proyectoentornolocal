@@ -238,6 +238,7 @@ async function quitarToken(): Promise<void> {
         <NButton
           v-if="proyectos.conexion === 'gh'"
           size="small"
+          type="error"
           ghost
           :loading="ocupado('cerrar')"
           data-testid="cerrar-sesion-gh"
@@ -255,7 +256,14 @@ async function quitarToken(): Promise<void> {
         >
           {{ tg.quitarToken }}
         </NButton>
-        <NButton v-if="!enCurso" size="small" ghost :loading="conectando" @click="cargarConexion">
+        <NButton
+          v-if="!enCurso"
+          size="small"
+          type="info"
+          ghost
+          :loading="conectando"
+          @click="cargarConexion"
+        >
           {{ tg.comprobar }}
         </NButton>
       </div>
@@ -336,7 +344,7 @@ async function quitarToken(): Promise<void> {
   padding: var(--wc-esp-2) var(--wc-esp-3);
   border-radius: var(--wc-radio-md);
   border: 1px solid var(--wc-borde);
-  background: rgba(128, 128, 128, 0.045);
+  background: rgba(var(--wc-tinte-rgb), 0.045);
 }
 .conexion.gh,
 .conexion.token {

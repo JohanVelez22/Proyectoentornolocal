@@ -212,7 +212,7 @@ function abrirRemoto(): void {
     <span class="espacio" />
     <NTooltip v-if="estado.cambiosLocales > 0">
       <template #trigger>
-        <NButton size="tiny" ghost @click="commitIa = true">
+        <NButton size="tiny" type="info" ghost @click="commitIa = true">
           <template #icon
             ><NIcon><Sparkles /></NIcon
           ></template>
@@ -223,7 +223,7 @@ function abrirRemoto(): void {
     </NTooltip>
     <NTooltip>
       <template #trigger>
-        <NButton size="tiny" ghost :loading="ocupado('traer')" @click="traer">
+        <NButton size="tiny" type="info" ghost :loading="ocupado('traer')" @click="traer">
           <template #icon
             ><NIcon><CloudDownload /></NIcon
           ></template>
@@ -234,7 +234,13 @@ function abrirRemoto(): void {
     </NTooltip>
     <NTooltip v-if="remotoWeb">
       <template #trigger>
-        <NButton size="tiny" ghost :aria-label="tt.abrirRemoto(remotoWeb)" @click="abrirRemoto">
+        <NButton
+          size="tiny"
+          type="primary"
+          ghost
+          :aria-label="tt.abrirRemoto(remotoWeb)"
+          @click="abrirRemoto"
+        >
           <template #icon
             ><NIcon><LogoGithub /></NIcon
           ></template>
@@ -275,6 +281,7 @@ function abrirRemoto(): void {
     <NButton
       v-if="!estado.remoto"
       size="tiny"
+      type="primary"
       ghost
       data-testid="publicar-github"
       @click="publicar = true"
@@ -431,7 +438,7 @@ function abrirRemoto(): void {
     <NIcon :size="16" aria-hidden="true"><LogoGithub /></NIcon>
     <span class="dato">{{ tp.sugerencia }}</span>
     <span class="espacio" />
-    <NButton size="tiny" ghost @click="publicar = true">
+    <NButton size="tiny" type="primary" ghost @click="publicar = true">
       <template #icon
         ><NIcon><CloudUpload /></NIcon
       ></template>

@@ -179,3 +179,43 @@ describe('AppsWinget.estado (winget list)', () => {
     expect(sin.ejecutar).not.toHaveBeenCalled();
   });
 });
+
+describe('AppsWinget.estado: lo instalado fuera de winget', () => {
+  const con = (programas: Record<string, string>[], winget: string | null = WINGET) =>
+    new AppsWinget({
+      winget: () => winget,
+      ejecutar: vi.fn(async () => ({ codigo: 1, salida: '' })),
+      registrados: async () => programas,
+    });
+
+  it('Antigravity instalado desde su web («Antigravity IDE (User)») sale instalado, con su versión', async () => {
+    const apps = con([{ DisplayName: 'Antigravity IDE (User)', DisplayVersion: '2.10.0' }]);
+    expect(await apps.estado('antigravity')).toMatchObject({
+      winget: true,
+      instalado: true,
+      version: '2.10.0',
+      disponible: null,
+    });
+  });
+
+  it('también sin winget en el equipo', async () => {
+    const apps = con([{ DisplayName: 'OpenCode 2.5.1' }], null);
+    expect(await apps.estado('opencodeDesktop')).toMatchObject({
+      winget: false,
+      instalado: true,
+      version: null,
+    });
+  });
+
+  it('un programa parecido no cuenta, y si el registro falla queda «no instalado»', async () => {
+    const otros = con([{ DisplayName: 'Antigravity CLI' }, { DisplayName: 'Claude Code' }]);
+    expect((await otros.estado('antigravity')).instalado).toBe(false);
+    expect((await otros.estado('claudeDesktop')).instalado).toBe(false);
+    const roto = new AppsWinget({
+      winget: () => null,
+      ejecutar: vi.fn(),
+      registrados: () => Promise.reject(new Error('sin permiso')),
+    });
+    expect((await roto.estado('antigravity')).instalado).toBe(false);
+  });
+});

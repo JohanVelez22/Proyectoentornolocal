@@ -85,7 +85,7 @@ const t = textos.ajustes;
   opacity: 0.8;
 }
 .entrada:hover {
-  background: rgba(128, 128, 128, 0.12);
+  background: rgba(var(--wc-tinte-rgb), 0.12);
   opacity: 1;
 }
 .entrada:focus-visible {
@@ -118,7 +118,7 @@ const t = textos.ajustes;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 0 var(--wc-esp-1);
-  border-bottom: 1px solid rgba(128, 128, 128, 0.25);
+  border-bottom: 1px solid rgba(var(--wc-tinte-rgb), 0.25);
 }
 .pestana {
   /* Ocupa su celda: sin esto las de una línea quedaban a la izquierda y las de dos centradas. */

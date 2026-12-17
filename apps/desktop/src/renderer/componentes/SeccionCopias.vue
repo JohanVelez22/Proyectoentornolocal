@@ -241,7 +241,7 @@ const fecha = (iso: string): string =>
             <span class="rotulo">{{ t.destino }}</span>
             <code class="valor ruta">{{ destino }}</code>
             <span class="botones">
-              <NButton size="small" ghost :loading="ocupado('probar')" @click="probar">
+              <NButton size="small" type="info" ghost :loading="ocupado('probar')" @click="probar">
                 {{ t.probar }}
               </NButton>
               <NButton size="small" @click="abrirAsistente(1)">{{ t.cambiar }}</NButton>
@@ -264,6 +264,7 @@ const fecha = (iso: string): string =>
               <NButton
                 v-if="c.cifrar && e?.contrasenaRecordada"
                 size="small"
+                type="error"
                 ghost
                 :loading="ocupado('olvidar')"
                 @click="olvidar"
@@ -305,7 +306,9 @@ const fecha = (iso: string): string =>
                 <small class="ayuda">{{ tamanoCopia(x.bytes, localeIntl) }}</small>
               </span>
             </span>
-            <NButton size="small" ghost @click="abrirRestaurar(x)">{{ t.restaurar }}</NButton>
+            <NButton size="small" type="warning" ghost @click="abrirRestaurar(x)">{{
+              t.restaurar
+            }}</NButton>
           </li>
         </ul>
       </template>

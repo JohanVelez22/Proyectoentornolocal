@@ -269,6 +269,7 @@ function copiarPhpStorm(): void {
           <div class="acciones">
             <NButton
               size="small"
+              type="success"
               ghost
               :disabled="filas.length >= 40"
               @click="filas.push({ clave: '', valor: '' })"
@@ -378,6 +379,7 @@ function copiarPhpStorm(): void {
             <NButton
               v-if="xdebugRama.activo"
               size="small"
+              type="info"
               ghost
               :loading="ocupado('launchRama')"
               @click="copiarLaunchRama"
@@ -393,7 +395,13 @@ function copiarPhpStorm(): void {
         <section v-if="estado.xdebug" class="bloque" :aria-label="t.ide">
           <h4>{{ t.ide }}</h4>
           <div class="acciones">
-            <NButton size="small" ghost :loading="ocupado('vista')" @click="abrirLaunch">
+            <NButton
+              size="small"
+              type="success"
+              ghost
+              :loading="ocupado('vista')"
+              @click="abrirLaunch"
+            >
               <template #icon
                 ><NIcon><Code /></NIcon
               ></template>
@@ -402,6 +410,7 @@ function copiarPhpStorm(): void {
             <NButton
               v-if="estado.phpStorm"
               size="small"
+              type="info"
               ghost
               :aria-label="t.copiarPhpStorm"
               @click="copiarPhpStorm"
@@ -497,7 +506,7 @@ function copiarPhpStorm(): void {
   margin: 8px 0 4px;
   padding: 12px 14px;
   border-radius: 10px;
-  background: rgba(128, 128, 128, 0.06);
+  background: rgba(var(--wc-tinte-rgb), 0.06);
 }
 .panel p {
   margin: 0;
@@ -562,7 +571,7 @@ function copiarPhpStorm(): void {
   margin: 6px 0 0;
   padding: 8px 10px;
   border-radius: 8px;
-  background: rgba(128, 128, 128, 0.08);
+  background: rgba(var(--wc-tinte-rgb), 0.08);
 }
 .pie {
   display: flex;

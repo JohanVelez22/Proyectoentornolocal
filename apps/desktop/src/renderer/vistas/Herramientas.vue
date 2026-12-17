@@ -476,7 +476,7 @@ onBeforeUnmount(() => {
           ><NIcon><Search /></NIcon
         ></template>
       </NInput>
-      <NButton ghost data-mostrar-ocultar @click="eligiendoTarjetas = true">
+      <NButton type="info" ghost data-mostrar-ocultar @click="eligiendoTarjetas = true">
         <template #icon
           ><NIcon><OptionsOutline /></NIcon
         ></template>
@@ -732,8 +732,8 @@ onBeforeUnmount(() => {
   margin: 0;
   padding: 10px 12px;
   border-radius: 8px;
-  border: 1px solid rgba(128, 128, 128, 0.2);
-  background: rgba(128, 128, 128, 0.06);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.2);
+  background: rgba(var(--wc-tinte-rgb), 0.06);
   font-family: var(--fuente-mono);
   font-size: 12.5px;
   white-space: pre-wrap;

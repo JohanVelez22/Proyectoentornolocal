@@ -67,7 +67,7 @@ onBeforeUnmount(() => {
           <NButton type="primary" data-testid="contrasenas-nueva" @click="generar">{{
             tc.generar
           }}</NButton>
-          <NButton ghost :disabled="!generada" @click="copiar(generada)">{{
+          <NButton type="info" ghost :disabled="!generada" @click="copiar(generada)">{{
             textos.acciones.copiar
           }}</NButton>
         </div>

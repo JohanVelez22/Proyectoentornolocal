@@ -304,10 +304,10 @@ async function optimizar(): Promise<void> {
         >
           <span>{{ tp.zona }}</span>
           <div class="herr-fila">
-            <NButton ghost :loading="ocupado('elegir')" @click="agregarArchivos">{{
+            <NButton type="success" ghost :loading="ocupado('elegir')" @click="agregarArchivos">{{
               t.agregarArchivos
             }}</NButton>
-            <NButton ghost :loading="ocupado('elegir')" @click="agregarCarpeta">{{
+            <NButton type="success" ghost :loading="ocupado('elegir')" @click="agregarCarpeta">{{
               t.agregarCarpeta
             }}</NButton>
           </div>

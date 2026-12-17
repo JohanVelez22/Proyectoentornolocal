@@ -577,7 +577,9 @@ async function aplicar(): Promise<void> {
             >
               {{ t.probar }}
             </NButton>
-            <NButton size="small" ghost @click="abrirWeb(p.web)">{{ t.paginaOficial }}</NButton>
+            <NButton size="small" type="info" ghost @click="abrirWeb(p.web)">{{
+              t.paginaOficial
+            }}</NButton>
           </div>
           <ComandoPieza
             v-if="comando?.pieza === p.id"
@@ -721,7 +723,7 @@ async function aplicar(): Promise<void> {
             >
               {{ t.probar }}
             </NButton>
-            <NButton size="small" ghost @click="abrirWeb(p.web)">
+            <NButton size="small" type="info" ghost @click="abrirWeb(p.web)">
               {{ t.paginaOficial }}
             </NButton>
           </div>
@@ -771,7 +773,7 @@ async function aplicar(): Promise<void> {
   align-items: stretch;
   padding: var(--wc-esp-3);
   border-radius: var(--wc-radio-md);
-  background: rgba(128, 128, 128, 0.06);
+  background: rgba(var(--wc-tinte-rgb), 0.06);
 }
 .piezas-texto {
   margin: 0;
@@ -804,7 +806,7 @@ async function aplicar(): Promise<void> {
   flex-direction: column;
   gap: var(--wc-esp-2);
   padding: var(--wc-esp-3);
-  border: 1px solid rgba(128, 128, 128, 0.25);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.25);
   border-radius: var(--wc-radio-md);
 }
 .pieza-cabeza {
@@ -818,7 +820,7 @@ async function aplicar(): Promise<void> {
   padding: var(--wc-esp-2) var(--wc-esp-3);
   overflow: auto;
   border-radius: var(--wc-radio-md);
-  background: rgba(128, 128, 128, 0.12);
+  background: rgba(var(--wc-tinte-rgb), 0.12);
   font-family: var(--fuente-mono);
   font-size: var(--wc-texto-xs);
   white-space: pre-wrap;

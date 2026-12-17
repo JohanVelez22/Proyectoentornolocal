@@ -83,7 +83,13 @@ onMounted(() => void leer());
         <span>{{ t.paso2 }}</span>
         <div v-if="estado.configurada && !cambiando" class="botones">
           <code data-testid="ngrok-mascara">••••{{ estado.final ?? '' }}</code>
-          <NButton size="small" ghost data-testid="ngrok-cambiar" @click="cambiando = true">
+          <NButton
+            size="small"
+            type="warning"
+            ghost
+            data-testid="ngrok-cambiar"
+            @click="cambiando = true"
+          >
             {{ textos.tunel.tokenCambiar }}
           </NButton>
         </div>
@@ -138,7 +144,7 @@ onMounted(() => void leer());
 .paso {
   grid-column: 1 / -1;
   padding: 12px 14px;
-  border: 1px solid rgba(128, 128, 128, 0.22);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.22);
   border-radius: 8px;
 }
 h4 {

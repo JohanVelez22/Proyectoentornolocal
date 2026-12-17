@@ -150,6 +150,7 @@ const huellaTexto = computed(() =>
           <NButton
             v-if="puertoCambiado"
             size="small"
+            type="warning"
             ghost
             :disabled="ocupada"
             @click="emit('puerto', puerto!)"
@@ -180,7 +181,7 @@ const huellaTexto = computed(() =>
         </NButton>
         <NTooltip v-if="!f.instancia && instanciaDeRama">
           <template #trigger>
-            <NButton size="small" ghost :disabled="ocupada" @click="emit('usar')">{{
+            <NButton size="small" type="primary" ghost :disabled="ocupada" @click="emit('usar')">{{
               t.usarEsta
             }}</NButton>
           </template>
@@ -272,7 +273,7 @@ const huellaTexto = computed(() =>
   gap: var(--wc-esp-2);
   min-width: 0;
   padding: var(--wc-esp-2) var(--wc-esp-2);
-  border: 1px solid rgba(128, 128, 128, 0.2);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.2);
   border-radius: var(--wc-radio-md);
 }
 .tarjeta.resaltada {

@@ -94,6 +94,7 @@ const restablecer = (): Promise<void> => guardar(() => preferencias.restablecerP
       <NButton
         v-if="preferencias.perfilUso === 'personalizado'"
         size="small"
+        type="warning"
         ghost
         :title="t.restablecerAyuda(t.perfiles[preferencias.perfilUsoBase].nombre)"
         data-restablecer-perfil

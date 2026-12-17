@@ -143,7 +143,7 @@ const COMANDOS_FTP = { ngrokTcp: 'ngrok tcp 127.0.0.1:2121' } as const;
           </div>
         </template>
         <div v-if="CON_PRUEBA.includes(c.caso)" class="herr-fila">
-          <NButton size="small" ghost data-testid="tunel-probar" @click="probarLocal">
+          <NButton size="small" type="info" ghost data-testid="tunel-probar" @click="probarLocal">
             <template #icon
               ><NIcon><Globe /></NIcon
             ></template>
@@ -185,7 +185,7 @@ const COMANDOS_FTP = { ngrokTcp: 'ngrok tcp 127.0.0.1:2121' } as const;
   gap: var(--wc-esp-2);
   margin-top: var(--wc-esp-6);
   padding-top: var(--wc-esp-4);
-  border-top: 1px solid rgba(128, 128, 128, 0.25);
+  border-top: 1px solid rgba(var(--wc-tinte-rgb), 0.25);
 }
 h2 {
   margin: 0;
@@ -225,7 +225,7 @@ p {
   flex-direction: column;
   gap: var(--wc-esp-2);
   padding: var(--wc-esp-3) var(--wc-esp-4);
-  border: 1px solid rgba(128, 128, 128, 0.25);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.25);
   border-radius: var(--wc-radio-md);
 }
 .caso h3 {
@@ -236,7 +236,7 @@ p {
 }
 .tecla kbd {
   padding: 0 4px;
-  border: 1px solid rgba(128, 128, 128, 0.45);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.45);
   border-bottom-width: 2px;
   border-radius: var(--wc-radio-sm);
   font-family: var(--fuente-mono);

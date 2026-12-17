@@ -207,6 +207,7 @@ async function recuperar(id: string): Promise<void> {
           </div>
           <NButton
             size="small"
+            type="warning"
             ghost
             :loading="ocupado(`recuperar:${i.id}`)"
             @click="recuperar(i.id)"
@@ -267,7 +268,7 @@ async function recuperar(id: string): Promise<void> {
   justify-content: space-between;
   gap: 12px;
   padding: 8px 4px;
-  border-bottom: 1px solid rgba(128, 128, 128, 0.18);
+  border-bottom: 1px solid rgba(var(--wc-tinte-rgb), 0.18);
 }
 .datos {
   display: flex;

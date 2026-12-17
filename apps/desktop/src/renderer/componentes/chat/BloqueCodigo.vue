@@ -60,6 +60,7 @@ onBeforeUnmount(() => {
       <div class="codigo-acciones">
         <NButton
           size="tiny"
+          type="info"
           ghost
           data-testid="bloque-codigo-copiar"
           :aria-label="copiado ? t.copiado : t.copiarCodigo"
@@ -92,8 +93,8 @@ onBeforeUnmount(() => {
 .codigo {
   margin: var(--wc-esp-2) 0;
   border-radius: var(--wc-radio-md);
-  border: 1px solid rgba(128, 128, 128, 0.3);
-  background: rgba(128, 128, 128, 0.1);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.3);
+  background: rgba(var(--wc-tinte-rgb), 0.1);
   overflow: hidden;
 }
 .codigo-cabeza {
@@ -102,7 +103,7 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   gap: var(--wc-esp-2);
   padding: var(--wc-esp-1) var(--wc-esp-3);
-  background: rgba(128, 128, 128, 0.14);
+  background: rgba(var(--wc-tinte-rgb), 0.14);
   font-size: var(--wc-texto-xs);
 }
 .codigo-lenguaje {

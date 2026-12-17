@@ -87,6 +87,7 @@ function detalle(f: FilaRequisito): string {
             <NButton
               v-if="f.fase === 'error'"
               size="tiny"
+              type="info"
               ghost
               :disabled="instalando"
               data-reintentar-requisito
@@ -142,7 +143,7 @@ function detalle(f: FilaRequisito): string {
   margin: 0 0 var(--wc-esp-3);
   padding: var(--wc-esp-3);
   border-radius: var(--wc-radio-md);
-  background: rgba(128, 128, 128, 0.06);
+  background: rgba(var(--wc-tinte-rgb), 0.06);
 }
 .titulo {
   margin: 0 0 var(--wc-ritmo-par);

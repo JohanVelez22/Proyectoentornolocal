@@ -133,6 +133,7 @@ const fecha = (iso: string): string => new Date(iso).toLocaleString();
       </div>
       <NButton
         class="aplicar"
+        type="primary"
         ghost
         :disabled="!cargado || Object.keys(cambiosRapidos).length === 0"
         :loading="ocupado('rapidos')"
@@ -177,6 +178,7 @@ const fecha = (iso: string): string => new Date(iso).toLocaleString();
           <span class="tenue">{{ fecha(r.fecha) }}</span>
           <NButton
             size="small"
+            type="warning"
             ghost
             :loading="ocupado(`restaurar:${r.nombre}`)"
             @click="pedirRestaurar(r.nombre)"

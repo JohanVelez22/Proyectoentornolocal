@@ -155,7 +155,7 @@ const suena = (a: Alarma): string =>
         <span class="herr-tenue">{{ suena(a) }}</span>
         <div class="herr-fila acciones">
           <template v-if="borrando !== a.id">
-            <NButton ghost size="small" @click="abrirForm(a)">{{
+            <NButton type="warning" ghost size="small" @click="abrirForm(a)">{{
               textos.agenda.comunes.editar
             }}</NButton>
             <NButton ghost size="small" type="error" @click="borrando = a.id">{{
@@ -249,7 +249,9 @@ const suena = (a: Alarma): string =>
           </div>
         </div>
         <div class="herr-fila">
-          <NButton ghost size="small" @click="reproducir(sonido)">{{ t.probar }}</NButton>
+          <NButton type="info" ghost size="small" @click="reproducir(sonido)">{{
+            t.probar
+          }}</NButton>
         </div>
         <p v-if="error" class="herr-error">{{ error }}</p>
       </div>

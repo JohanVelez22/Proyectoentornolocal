@@ -256,7 +256,7 @@ function cancelarNombre(): void {
 }
 .item:hover,
 .item:focus-within {
-  background: rgba(128, 128, 128, 0.12);
+  background: rgba(var(--wc-tinte-rgb), 0.12);
 }
 .item.activa {
   background: rgba(var(--acento-rgb), 0.16);
@@ -303,7 +303,7 @@ function cancelarNombre(): void {
   width: 100%;
   min-height: 32px;
   padding: var(--wc-esp-1) var(--wc-esp-3);
-  border: 1px solid var(--wc-borde, rgba(128, 128, 128, 0.4));
+  border: 1px solid var(--wc-borde, rgba(var(--wc-tinte-rgb), 0.4));
   border-radius: var(--wc-radio-sm);
   background: transparent;
   color: inherit;
@@ -349,7 +349,7 @@ function cancelarNombre(): void {
 }
 .mini:hover,
 .mini:focus-visible {
-  background: rgba(128, 128, 128, 0.25);
+  background: rgba(var(--wc-tinte-rgb), 0.25);
 }
 .borrar-todo {
   display: inline-flex;
@@ -368,6 +368,6 @@ function cancelarNombre(): void {
 }
 .borrar-todo:hover,
 .borrar-todo:focus-visible {
-  background: rgba(128, 128, 128, 0.18);
+  background: rgba(var(--wc-tinte-rgb), 0.18);
 }
 </style>

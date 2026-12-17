@@ -129,7 +129,7 @@ function copiar(texto: string): void {
     <section v-if="elegido?.instalado" class="env wc-tarjeta-tema wc-tarjeta-tema--fija">
       <div class="env-cabeza">
         <span>{{ t.env }}</span>
-        <NButton size="small" ghost @click="copiar(bloque)">
+        <NButton size="small" type="info" ghost @click="copiar(bloque)">
           <template #icon
             ><NIcon><Copy /></NIcon
           ></template>
@@ -194,7 +194,7 @@ function copiar(texto: string): void {
   margin: 0 0 6px;
   padding: 10px 12px;
   border-radius: 8px;
-  background: rgba(128, 128, 128, 0.1);
+  background: rgba(var(--wc-tinte-rgb), 0.1);
   font-family: var(--fuente-mono);
   font-size: 12.5px;
   white-space: pre-wrap;

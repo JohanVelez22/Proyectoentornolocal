@@ -266,6 +266,7 @@ function irAVersiones(): void {
       {{ t.sinUnidades }}
       <NButton
         size="tiny"
+        type="info"
         ghost
         :loading="leyendoUnidades"
         data-testid="disco-reintentar-unidades"
@@ -624,7 +625,7 @@ function irAVersiones(): void {
 }
 .unidad-espacio {
   padding-left: 12px;
-  border-left: 1px solid rgba(128, 128, 128, 0.35);
+  border-left: 1px solid rgba(var(--wc-tinte-rgb), 0.35);
   font-size: 13px;
   opacity: 0.85;
 }
@@ -649,7 +650,7 @@ function irAVersiones(): void {
 }
 .raiz-espacio {
   padding-left: var(--wc-esp-3);
-  border-left: 1px solid rgba(128, 128, 128, 0.35);
+  border-left: 1px solid rgba(var(--wc-tinte-rgb), 0.35);
   font-size: var(--wc-texto-sm);
 }
 .resumen {
@@ -664,7 +665,7 @@ function irAVersiones(): void {
   list-style: none;
   margin: 0;
   padding: 0;
-  border: 1px solid rgba(128, 128, 128, 0.2);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.2);
   border-radius: 8px;
   overflow: hidden;
 }
@@ -675,7 +676,7 @@ function irAVersiones(): void {
   gap: 10px;
   padding: 4px 8px;
   font-size: 12.5px;
-  border-bottom: 1px solid rgba(128, 128, 128, 0.12);
+  border-bottom: 1px solid rgba(var(--wc-tinte-rgb), 0.12);
 }
 .fila:last-child {
   border-bottom: 0;
@@ -710,7 +711,7 @@ function irAVersiones(): void {
 .barra {
   height: 8px;
   border-radius: 4px;
-  background: rgba(128, 128, 128, 0.18);
+  background: rgba(var(--wc-tinte-rgb), 0.18);
   overflow: hidden;
 }
 .relleno {

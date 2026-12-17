@@ -24,7 +24,7 @@ const t = textos.depuracion;
       <span class="fecha">{{
         formatearFecha(dump.fecha, { dateStyle: 'short', timeStyle: 'medium' })
       }}</span>
-      <NButton size="small" ghost :loading="copiando" @click="emit('copiar')">
+      <NButton size="small" type="info" ghost :loading="copiando" @click="emit('copiar')">
         <template #icon
           ><NIcon><Copy /></NIcon
         ></template>
@@ -94,7 +94,7 @@ dd {
   line-height: 1.45;
   white-space: pre;
   border-radius: 6px;
-  background: rgba(128, 128, 128, 0.08);
+  background: rgba(var(--wc-tinte-rgb), 0.08);
   user-select: text;
 }
 </style>

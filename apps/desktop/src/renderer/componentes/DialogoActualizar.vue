@@ -164,6 +164,7 @@ async function confirmar(): Promise<void> {
           </strong>
           <NButton
             size="tiny"
+            type="info"
             ghost
             :loading="ocupado('copiar')"
             data-testid="rama-copiar-avisos"

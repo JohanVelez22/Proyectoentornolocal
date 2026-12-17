@@ -337,7 +337,7 @@ function cancelar(): void {
   padding: var(--wc-esp-3) var(--wc-esp-4);
   border-radius: var(--wc-radio-md);
   /* El mismo fondo que los paneles de PHP y Nginx de la tarjeta. */
-  background: rgba(128, 128, 128, 0.06);
+  background: rgba(var(--wc-tinte-rgb), 0.06);
 }
 .fila {
   display: flex;

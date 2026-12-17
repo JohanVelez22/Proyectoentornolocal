@@ -179,9 +179,10 @@ describe('Convertir formato: reglas de la interfaz', () => {
   });
   it('gifenc está fijado con versión exacta y figura en las licencias', () => {
     const pkg = JSON.parse(readFileSync(join(__dirname, '..', 'package.json'), 'utf8')) as {
-      dependencies: Record<string, string>;
+      devDependencies: Record<string, string>;
     };
-    expect(pkg.dependencies['gifenc']).toBe('1.0.3');
+    // La usa solo la ventana: va compilada dentro de ella.
+    expect(pkg.devDependencies['gifenc']).toBe('1.0.3');
     const lic = JSON.parse(
       readFileSync(join(__dirname, '..', 'src', 'renderer', 'assets', 'licencias.json'), 'utf8'),
     ) as { n: string; v: string; l: string }[];

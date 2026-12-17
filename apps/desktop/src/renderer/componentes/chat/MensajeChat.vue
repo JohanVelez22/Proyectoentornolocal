@@ -149,8 +149,8 @@ onBeforeUnmount(() => {
 .del-modelo {
   align-self: flex-start;
   width: 100%;
-  background: rgba(128, 128, 128, 0.08);
-  border: 1px solid rgba(128, 128, 128, 0.22);
+  background: rgba(var(--wc-tinte-rgb), 0.08);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.22);
 }
 .mensaje-cabeza {
   display: flex;
@@ -185,7 +185,7 @@ onBeforeUnmount(() => {
   margin: var(--wc-esp-1) 0;
   padding: var(--wc-esp-2) var(--wc-esp-3);
   border-radius: var(--wc-radio-md);
-  background: rgba(128, 128, 128, 0.1);
+  background: rgba(var(--wc-tinte-rgb), 0.1);
   font-size: var(--wc-texto-sm);
 }
 .razonamiento summary {
@@ -221,7 +221,7 @@ onBeforeUnmount(() => {
 .accion:hover,
 .accion:focus-visible {
   opacity: 1;
-  background: rgba(128, 128, 128, 0.2);
+  background: rgba(var(--wc-tinte-rgb), 0.2);
 }
 
 /* El Markdown lo dibuja MarkdownChat con nodos de Vue: se le da estilo desde aquí. */
@@ -266,19 +266,19 @@ onBeforeUnmount(() => {
 .mensaje :deep(.md .md-codigo) {
   padding: 0 var(--wc-esp-1);
   border-radius: var(--wc-radio-sm);
-  background: rgba(128, 128, 128, 0.18);
+  background: rgba(var(--wc-tinte-rgb), 0.18);
   font-family: var(--fuente-mono);
   font-size: 0.92em;
 }
 .mensaje :deep(.md blockquote) {
   margin: 0 0 var(--wc-esp-2);
   padding: 0 var(--wc-esp-3);
-  border-left: 3px solid rgba(128, 128, 128, 0.5);
+  border-left: 3px solid rgba(var(--wc-tinte-rgb), 0.5);
   opacity: 0.9;
 }
 .mensaje :deep(.md hr) {
   border: 0;
-  border-top: 1px solid rgba(128, 128, 128, 0.35);
+  border-top: 1px solid rgba(var(--wc-tinte-rgb), 0.35);
   margin: var(--wc-esp-3) 0;
 }
 .mensaje :deep(.md .md-tabla) {
@@ -292,11 +292,11 @@ onBeforeUnmount(() => {
 .mensaje :deep(.md th),
 .mensaje :deep(.md td) {
   padding: var(--wc-esp-1) var(--wc-esp-3);
-  border: 1px solid rgba(128, 128, 128, 0.35);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.35);
   text-align: left;
 }
 .mensaje :deep(.md th) {
-  background: rgba(128, 128, 128, 0.14);
+  background: rgba(var(--wc-tinte-rgb), 0.14);
 }
 .mensaje :deep(.md .md-enlace) {
   color: var(--texto-enlace);

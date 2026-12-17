@@ -159,17 +159,14 @@ function iniciarOjos(): void {
  */
 const raizLobo = ref<HTMLElement | null>(null);
 const tapa = ref(false);
-/**
- * Desplazamiento hacia el borde derecho cuando tapa contenido (ronda usuario): Lobo se aparta y
- * deja asomar un poco su cabeza en el relleno lateral; al pasar el ratón o enfocarlo, vuelve.
- */
+/** Distinto de cero si tapa contenido que no es un control: se vuelve translúcido, sin moverse. */
 const aparte = ref(0);
 /**
  * Lo que tapa es TEXTO (QA 0.2.2, G-02: la descripción de una tarjeta, el % de Disco): entonces
  * se queda casi transparente para que se lea; sobre un fondo sin texto basta con translúcido.
  */
 const sobreTexto = ref(false);
-/** El puntero o el foco están en Lobo: no se aparta mientras se usa. */
+/** El puntero o el foco están en Lobo: no se vuelve translúcido mientras se usa. */
 const enUso = ref(false);
 function revisarSolape(): void {
   const r = raizLobo.value;
@@ -1132,23 +1129,11 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
 }
 /* Encima de un botón del contenido: casi transparente y el clic pasa al botón (I5). */
 /*
- * Sobre contenido (ronda usuario): mismo tamaño y mismo sitio, pero translúcido; al pasar el
- * ratón o enfocarlo recupera su color. Sin animación si se pide reducir el movimiento.
+ * Sobre contenido: mismo tamaño y mismo sitio, pero translúcido; al pasar el ratón o enfocarlo
+ * recupera su color. Decisión del usuario (7 y 17 dic): NUNCA se encoge, se pliega ni se aparta. Sin animación si se pide reducir el movimiento.
  */
 .lobo {
-  transition:
-    opacity var(--transicion) ease,
-    transform 160ms ease;
-  transform-origin: bottom right;
-}
-/*
- * Plegado (segunda pasada del 15 dic): sobre contenido, además de aclararse, se encoge hacia la
- * esquina y deja libre casi todo lo que tapaba (el dato de «Disco» en Inicio). Al pasar el ratón,
- * enfocarlo o abrir su panel vuelve a su tamaño.
- */
-.lobo.apartado:not(:hover):not(:focus-within):not(:has(.panel)),
-.lobo.tapa {
-  transform: translate(14px, 14px) scale(0.6);
+  transition: opacity var(--transicion) ease;
 }
 .lobo.apartado {
   opacity: 0.4;
@@ -1242,7 +1227,7 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
   gap: var(--wc-esp-2);
   padding: var(--wc-esp-3);
   border-radius: var(--wc-radio-lg);
-  border: 1px solid var(--wc-popup-borde, rgba(128, 128, 128, 0.35));
+  border: 1px solid var(--wc-popup-borde, rgba(var(--wc-tinte-rgb), 0.35));
   /* Los colores de la página (los fija Naive en el body): el panel siempre es opaco y legible. */
   background: var(--lobo-fondo, Canvas);
   color: var(--lobo-texto, CanvasText);
@@ -1338,7 +1323,7 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
 }
 .nueva:not(:disabled):hover,
 .cerrar:hover {
-  background: rgba(128, 128, 128, 0.16);
+  background: rgba(var(--wc-tinte-rgb), 0.16);
 }
 .cerrar {
   border: 0;
@@ -1445,7 +1430,7 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
   min-height: 32px;
   padding: 0 var(--wc-esp-2);
   border-radius: var(--wc-radio-sm);
-  border: 1px solid rgba(128, 128, 128, 0.5);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.5);
   /* Con los colores del tema (la lista nativa no los hereda sola en el tema oscuro). */
   background-color: var(--lobo-fondo, Canvas);
   color: var(--lobo-texto, CanvasText);
@@ -1481,7 +1466,7 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
   font: inherit;
   padding: var(--wc-esp-2);
   border-radius: var(--wc-radio-sm);
-  border: 1px solid rgba(128, 128, 128, 0.5);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.5);
   background: transparent;
   color: inherit;
 }
@@ -1512,8 +1497,8 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
 }
 .icono:hover:not(:disabled),
 .icono:focus-visible {
-  border-color: rgba(128, 128, 128, 0.5);
-  background: rgba(128, 128, 128, 0.12);
+  border-color: rgba(var(--wc-tinte-rgb), 0.5);
+  background: rgba(var(--wc-tinte-rgb), 0.12);
 }
 .icono.apagado {
   opacity: 0.55;

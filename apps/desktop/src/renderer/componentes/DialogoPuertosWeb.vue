@@ -183,6 +183,7 @@ const estilo = { width: '460px', maxWidth: 'calc(100vw - 32px)' };
             <NButton
               v-if="propuesta(campoHttp) !== null"
               size="tiny"
+              type="primary"
               ghost
               data-testid="usar-http"
               @click="usar(campoHttp, propuesta(campoHttp)!)"
@@ -210,6 +211,7 @@ const estilo = { width: '460px', maxWidth: 'calc(100vw - 32px)' };
             <NButton
               v-if="propuesta('nginx-https') !== null"
               size="tiny"
+              type="primary"
               ghost
               data-testid="usar-https"
               @click="usar('nginx-https', propuesta('nginx-https')!)"

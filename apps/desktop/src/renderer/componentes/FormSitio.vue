@@ -400,7 +400,7 @@ function alCambiarVisible(v: boolean): void {
             <div class="campo">
               <NInputGroup>
                 <NInput :value="datos.carpeta" readonly class="mono" :title="datos.carpeta" />
-                <NButton ghost :loading="detectando" @click="elegirCarpeta">
+                <NButton type="warning" ghost :loading="detectando" @click="elegirCarpeta">
                   {{ t.cambiarCarpeta }}
                 </NButton>
               </NInputGroup>
@@ -678,7 +678,7 @@ function alCambiarVisible(v: boolean): void {
   text-align: center;
   gap: 8px;
   padding: 48px 24px;
-  border: 1px dashed rgba(128, 128, 128, 0.35);
+  border: 1px dashed rgba(var(--wc-tinte-rgb), 0.35);
   border-radius: 12px;
 }
 .paso-icono {
@@ -767,7 +767,7 @@ function alCambiarVisible(v: boolean): void {
   padding: 12px 14px;
   margin-bottom: 18px;
   border-radius: 10px;
-  border: 1px solid rgba(128, 128, 128, 0.2);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.2);
   transition:
     border-color 0.15s ease,
     background-color 0.15s ease;
@@ -792,7 +792,7 @@ function alCambiarVisible(v: boolean): void {
   padding: 12px 14px;
   margin-bottom: 18px;
   border-radius: 10px;
-  border: 1px solid rgba(128, 128, 128, 0.2);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.2);
   transition:
     border-color 0.15s ease,
     background-color 0.15s ease;
@@ -815,7 +815,7 @@ function alCambiarVisible(v: boolean): void {
   width: 28px;
   height: 28px;
   border-radius: 8px;
-  background: rgba(128, 128, 128, 0.12);
+  background: rgba(var(--wc-tinte-rgb), 0.12);
   flex: none;
 }
 .https.activo .https-icono:not(.vacio) {

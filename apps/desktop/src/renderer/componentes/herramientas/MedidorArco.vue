@@ -58,7 +58,7 @@ const texto = computed(() => (props.valor === null ? '—' : String(props.valor)
   min-width: 0;
 }
 .fondo {
-  stroke: rgba(128, 128, 128, 0.25);
+  stroke: rgba(var(--wc-tinte-rgb), 0.25);
 }
 .relleno {
   stroke: var(--acento, #18a058);

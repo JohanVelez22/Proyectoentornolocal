@@ -66,13 +66,13 @@ const error = computed(() => {
         </div>
       </div>
       <div class="herr-fila">
-        <NButton ghost data-testid="nit-copiar" @click="copiar(resultado.formateado)">
+        <NButton type="info" ghost data-testid="nit-copiar" @click="copiar(resultado.formateado)">
           <template #icon
             ><NIcon><Copy /></NIcon
           ></template>
           {{ t.copiar }}
         </NButton>
-        <NButton ghost data-testid="nit-copiar-plano" @click="copiar(resultado.plano)">
+        <NButton type="info" ghost data-testid="nit-copiar-plano" @click="copiar(resultado.plano)">
           <template #icon
             ><NIcon><Copy /></NIcon
           ></template>
@@ -121,7 +121,7 @@ const error = computed(() => {
   flex-direction: column;
   gap: var(--wc-esp-3);
   padding: var(--wc-esp-3) var(--wc-esp-4);
-  border: 1px solid rgba(128, 128, 128, 0.25);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.25);
   border-radius: var(--wc-radio-md);
 }
 .fila-dv {

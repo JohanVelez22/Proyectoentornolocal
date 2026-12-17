@@ -673,8 +673,8 @@ const donde = computed(() => chat.uso.usando);
   min-height: 0;
   padding: var(--wc-esp-3);
   border-radius: var(--wc-radio-lg);
-  border: 1px solid rgba(128, 128, 128, 0.25);
-  background: rgba(128, 128, 128, 0.06);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.25);
+  background: rgba(var(--wc-tinte-rgb), 0.06);
 }
 .principal {
   display: flex;
@@ -708,7 +708,7 @@ const donde = computed(() => chat.uso.usando);
   min-height: 28px;
   border-radius: var(--wc-radio-completo);
   font-size: var(--wc-texto-xs);
-  border: 1px solid rgba(128, 128, 128, 0.4);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.4);
 }
 .pastilla.local {
   color: var(--texto-ok);
@@ -796,7 +796,7 @@ const donde = computed(() => chat.uso.usando);
 .sugerencia {
   padding: var(--wc-esp-2) var(--wc-esp-3);
   border-radius: var(--wc-radio-completo);
-  border: 1px solid rgba(128, 128, 128, 0.4);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.4);
   background: transparent;
   color: inherit;
   font: inherit;
@@ -829,8 +829,8 @@ const donde = computed(() => chat.uso.usando);
   gap: var(--wc-esp-2);
   padding: var(--wc-esp-3);
   border-radius: var(--wc-radio-lg);
-  border: 1px solid rgba(128, 128, 128, 0.4);
-  background: rgba(128, 128, 128, 0.06);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.4);
+  background: rgba(var(--wc-tinte-rgb), 0.06);
 }
 .compositor {
   position: relative;

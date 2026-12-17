@@ -206,6 +206,7 @@ onMounted(() => void comprobar());
           <NButton
             v-if="enProveedores"
             size="small"
+            type="primary"
             ghost
             @click="router.push(destinoIa('combos'))"
           >
@@ -395,7 +396,7 @@ onMounted(() => void comprobar());
   padding: var(--wc-esp-2) var(--wc-esp-3);
   overflow: auto;
   border-radius: var(--wc-radio-md);
-  background: rgba(128, 128, 128, 0.12);
+  background: rgba(var(--wc-tinte-rgb), 0.12);
   font-size: var(--wc-texto-xs);
   white-space: pre-wrap;
   overflow-wrap: anywhere;

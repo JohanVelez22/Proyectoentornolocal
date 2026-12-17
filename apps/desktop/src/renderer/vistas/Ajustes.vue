@@ -708,7 +708,13 @@ async function aplicarPath(activar: boolean): Promise<void> {
                         {{ th.instalar }}
                       </NButton>
                       <template v-else>
-                        <NButton size="small" ghost :loading="ocupado('ca')" @click="instalarCA">
+                        <NButton
+                          size="small"
+                          type="warning"
+                          ghost
+                          :loading="ocupado('ca')"
+                          @click="instalarCA"
+                        >
                           {{ th.reinstalar }}
                         </NButton>
                         <NButton
@@ -858,6 +864,7 @@ async function aplicarPath(activar: boolean): Promise<void> {
                       </NButton>
                       <NButton
                         size="small"
+                        type="primary"
                         ghost
                         data-testid="path-variables"
                         @click="abrirVariables"

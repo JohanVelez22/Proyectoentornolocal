@@ -432,7 +432,7 @@ async function aceptar(): Promise<void> {
 .arg {
   padding: 1px 6px;
   border-radius: 6px;
-  background: rgba(128, 128, 128, 0.16);
+  background: rgba(var(--wc-tinte-rgb), 0.16);
 }
 .tiempo :deep(.n-form-item-blank) {
   gap: 8px;

@@ -332,7 +332,7 @@ function cerrar(): void {
 .grupo {
   margin: 0 0 6px;
   padding: 8px 12px 0;
-  border: 1px solid rgba(128, 128, 128, 0.22);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.22);
   border-radius: 10px;
 }
 .grupo legend {

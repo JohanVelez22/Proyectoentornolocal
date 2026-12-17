@@ -224,7 +224,7 @@ function pedirQuitar(id: string, nombre: string, verificada = true): void {
   justify-content: space-between;
   gap: var(--wc-esp-3);
   padding: var(--wc-esp-2) var(--wc-esp-3);
-  border: 1px solid rgba(128, 128, 128, 0.2);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.2);
   border-radius: var(--wc-radio-md);
 }
 .datos {
