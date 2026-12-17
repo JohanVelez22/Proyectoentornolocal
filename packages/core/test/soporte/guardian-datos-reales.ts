@@ -9,9 +9,10 @@
  *    nunca en la real. El valor original queda en `WOLFCORE_LOCALAPPDATA_ORIGINAL` por si una prueba
  *    lo necesita leer (no escribir).
  */
-import { mkdtempSync, realpathSync } from 'node:fs';
+import { mkdtempSync, realpathSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { afterAll } from 'vitest';
 
 const NOMBRE = 'WolfCoreDev';
 
@@ -65,6 +66,19 @@ if (!process.env.WOLFCORE_GUARDIAN_SANDBOX) {
   process.env.LOCALAPPDATA = path.join(sandbox, 'Local');
   process.env.XDG_DATA_HOME = path.join(sandbox, 'share');
   process.env.WOLFCORE_GUARDIAN_SANDBOX = sandbox;
+}
+
+// Se borra al terminar cada archivo de pruebas: sin esto quedaba una carpeta por archivo y corrida, y
+// el TEMP del equipo llegó a más de 300 000. Solo se borra lo que creó este guardián.
+const propia = process.env.WOLFCORE_GUARDIAN_SANDBOX;
+if (propia && path.basename(propia).startsWith('pel-guardian-datos-')) {
+  afterAll(() => {
+    try {
+      rmSync(propia, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+    } catch {
+      // Un proceso hijo todavía la usa: no es motivo para fallar.
+    }
+  });
 }
 
 export const CARPETAS_DATOS_REALES = reales;

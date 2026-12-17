@@ -3554,7 +3554,7 @@ export interface ApiEntorno {
      * Mide lo que se limpiaría (solo lee): por categoría, archivos, bytes y tamaño por carpeta.
      * Sin categorías, todas. Las cachés de un navegador abierto vienen bloqueadas.
      */
-    analizar(categorias?: CategoriaLimpieza[]): Promise<ResumenCategoria[]>;
+    analizar(categorias?: CategoriaLimpieza[], breve?: boolean): Promise<ResumenCategoria[]>;
     /**
      * Limpia las categorías elegidas, ya analizadas. `confirmado` debe ser `true`. Solo toca rutas
      * seguras conocidas; nunca sigue enlaces ni toca datos, respaldos ni proyectos.

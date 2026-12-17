@@ -4249,9 +4249,10 @@ const TABLA: Record<RutaIpc, Manejador> = {
     );
   },
   // ---- Limpieza de disco (D37): análisis visible primero, y solo se limpia con confirmación ----
-  'limpiezaDisco.analizar': (n, _s, categorias) =>
+  'limpiezaDisco.analizar': (n, _s, categorias, breve) =>
     n.analizarLimpieza(
       categorias === undefined ? [] : listaTextos(categorias, 8, 40, 'categorias'),
+      { breve: breve === true },
     ),
   'limpiezaDisco.limpiar': (n, _s, categorias, confirmacion) =>
     n.limpiarDisco(listaTextos(categorias, 8, 40, 'categorias'), confirmado(confirmacion)),

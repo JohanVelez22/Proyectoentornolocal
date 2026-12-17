@@ -144,7 +144,7 @@ async function analizar(opciones: { forzar?: boolean } = {}): Promise<void> {
   tope = setTimeout(detenerBusqueda, TOPE_ANALISIS_PANEL_MS);
   let r: ResumenCategoria[] | undefined;
   try {
-    r = await ejecutar('disco-analizar', () => api().limpiezaDisco.analizar());
+    r = await ejecutar('disco-analizar', () => api().limpiezaDisco.analizar(undefined, true));
   } finally {
     analizandoAqui = false;
     quitarTope();
@@ -155,6 +155,8 @@ async function analizar(opciones: { forzar?: boolean } = {}): Promise<void> {
   // Los eventos de avance cambian `progreso` durante el await (TS lo da por null tras asignarlo).
   const avance = progreso.value as { hechas: number; total: number } | null;
   if (r && avance && r.length < avance.total) incompleto.value = true;
+  // El análisis breve llegó a su tope en alguna: lo que se ve es «al menos» eso.
+  if (lista.some((c) => c.truncado)) incompleto.value = true;
   resumen.value = lista;
   marcas.value = marcasIniciales(lista);
   horaAnalisis.value = lista.length > 0 ? Date.now() : null;

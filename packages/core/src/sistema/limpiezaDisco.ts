@@ -1,5 +1,5 @@
 import type { Dirent, Stats } from 'node:fs';
-import { lstat, mkdir, readdir, realpath, rmdir, unlink } from 'node:fs/promises';
+import { lstat, mkdir, opendir, readdir, realpath, rmdir, unlink } from 'node:fs/promises';
 import path from 'node:path';
 import { ErrorWolf } from '../errores';
 import { abrirNuevo } from '../herramientas/salidaNueva';
@@ -89,12 +89,15 @@ export interface LimitesRecorrido {
   entradasPorCategoria: number;
   /** Tiempo máximo del análisis de una categoría. */
   msAnalisisPorCategoria: number;
+  /** Lo mismo en el análisis breve (el panel de la cabecera): enseña pronto lo que haya contado. */
+  msAnalisisBreve: number;
   /** Tiempo máximo de la limpieza de una categoría. */
   msLimpiezaPorCategoria: number;
 }
 export const LIMITES_RECORRIDO: LimitesRecorrido = {
   entradasPorCategoria: 400_000,
   msAnalisisPorCategoria: 45_000,
+  msAnalisisBreve: 8_000,
   msLimpiezaPorCategoria: 180_000,
 };
 
@@ -107,6 +110,31 @@ export const VIGENCIA_NAVEGADORES_MS = 5_000;
 
 /** Cada cuánto se avisa del avance de una categoría que todavía se está analizando. */
 export const INTERVALO_AVANCE_ANALISIS_MS = 250;
+
+/**
+ * Entradas que se leen de una vez de una carpeta. `readdir` devuelve la carpeta ENTERA y Node crea
+ * todos los objetos de golpe: con un TEMP de 317 000 elementos eso paraba el proceso principal (y
+ * con él la ventana: «No responde») entre 2 y 3 segundos. Por lotes nunca se para más que un lote.
+ */
+export const LOTE_LECTURA = 512;
+
+/** Deja que el proceso atienda lo demás (la ventana) antes de seguir. */
+const cederTurno = (): Promise<void> => new Promise((r) => setImmediate(r));
+
+/** Lee una carpeta por lotes, sin retener el proceso. El descriptor se cierra siempre. */
+async function* leerPorLotes(dir: string): AsyncGenerator<Dirent[]> {
+  const abierta = await opendir(dir, { bufferSize: LOTE_LECTURA });
+  let lote: Dirent[] = [];
+  // Recorrer el `Dir` hasta el final, cortarlo o un error lo cierran solos.
+  for await (const e of abierta) {
+    lote.push(e);
+    if (lote.length >= LOTE_LECTURA) {
+      yield lote;
+      lote = [];
+    }
+  }
+  if (lote.length > 0) yield lote;
+}
 
 /** Únicas carpetas de un perfil de navegador que se limpian. */
 const CARPETAS_CACHE = new Set(['cache', 'code cache', 'gpucache', 'cache2']);
@@ -718,17 +746,30 @@ export class LimpiezaDisco {
     while (pila.length > 0) {
       if (senal.aborted) throw new Cancelada();
       const dir = pila.pop()!;
-      let entradas: Dirent[];
+      // La lista se completa antes de borrar nada de la carpeta (no se borra lo que se está leyendo).
+      const entradas: Dirent[] = [];
+      gastar(presupuesto, 1);
       try {
-        entradas = await readdir(dir, { withFileTypes: true });
+        for await (const lote of leerPorLotes(dir)) {
+          if (senal.aborted) throw new Cancelada();
+          gastar(presupuesto, lote.length);
+          for (const e of lote) entradas.push(e);
+        }
       } catch (err) {
+        if (err instanceof Cancelada || err instanceof Corte) throw err;
         if (codigoDe(err) !== 'ENOENT') saltar('ilegible');
         continue;
       }
-      gastar(presupuesto, entradas.length + 1);
       const archivos: Candidato[] = [];
       const subcarpetas: string[] = [];
-      for (const e of entradas) {
+      for (const [i, e] of entradas.entries()) {
+        // Clasificar carpetas no toca el disco: sin esta pausa, cientos de miles seguidas
+        // dejarían la ventana sin responder.
+        if (i > 0 && i % LOTE_LECTURA === 0) {
+          await cederTurno();
+          if (senal.aborted) throw new Cancelada();
+          gastar(presupuesto, 0);
+        }
         const c = await this.clasificar(dir, e, regla, vetos, referencia, excluir, saltar);
         if (c === null) continue;
         if ('subcarpeta' in c) subcarpetas.push(c.subcarpeta);
@@ -741,8 +782,8 @@ export class LimpiezaDisco {
 
   /**
    * Igual que `recorrer` pero para MEDIR (el análisis, que no borra): lee varias carpetas a la vez
-   * (`concurrencia.carpetas`) y, dentro de cada una, clasifica sus entradas por lotes
-   * (`concurrencia.entradas`). El orden no importa: solo cuentan los totales, y `porCarpeta` se
+   * (`concurrencia.carpetas`) y, dentro de cada una, lee y clasifica sus entradas por lotes
+   * (`concurrencia.entradas`); `porCarpeta` llega una vez por lote leído. El orden no importa: solo cuentan los totales, y `porCarpeta` se
    * ejecuta de una en una (JavaScript no la interrumpe), así que el tope de archivos se respeta
    * exacto. Las mismas comprobaciones de seguridad que `recorrer` (mismo `clasificar`).
    */
@@ -763,17 +804,9 @@ export class LimpiezaDisco {
     let parar = false;
     let fallo: unknown = null;
 
-    const procesar = async (dir: string): Promise<void> => {
-      if (senal.aborted) throw new Cancelada();
-      let entradas: Dirent[];
-      try {
-        entradas = await readdir(dir, { withFileTypes: true });
-      } catch (err) {
-        if (codigoDe(err) !== 'ENOENT') saltar('ilegible');
-        return;
-      }
-      if (senal.aborted) throw new Cancelada();
-      gastar(presupuesto, entradas.length + 1);
+    let lanzar = (): void => undefined;
+
+    const clasificarLote = async (dir: string, entradas: readonly Dirent[]): Promise<void> => {
       const archivos: Candidato[] = [];
       const subcarpetas: string[] = [];
       for (let i = 0; i < entradas.length; i += concurrencia.entradas) {
@@ -797,10 +830,36 @@ export class LimpiezaDisco {
       // Sin `push(...subcarpetas)`: con decenas de miles de subcarpetas (un %TEMP% real) el
       // spread agota la pila («Maximum call stack size exceeded») y el análisis entero fallaba.
       for (const s of subcarpetas) pendientes.push(s);
+      // Las subcarpetas de un lote se van leyendo mientras llega el siguiente.
+      lanzar();
+    };
+
+    const procesar = async (dir: string): Promise<void> => {
+      if (senal.aborted) throw new Cancelada();
+      gastar(presupuesto, 1);
+      const lotes = leerPorLotes(dir);
+      try {
+        for (;;) {
+          let n: IteratorResult<Dirent[]>;
+          try {
+            n = await lotes.next();
+          } catch (err) {
+            if (codigoDe(err) !== 'ENOENT') saltar('ilegible');
+            return;
+          }
+          if (n.done === true || parar || fallo !== null) return;
+          if (senal.aborted) throw new Cancelada();
+          gastar(presupuesto, n.value.length);
+          await clasificarLote(dir, n.value);
+        }
+      } finally {
+        // Cierra la carpeta si se sale a mitad (tope, cancelar o un fallo).
+        await lotes.return(undefined).catch(() => undefined);
+      }
     };
 
     await new Promise<void>((resolver, rechazar) => {
-      const lanzar = (): void => {
+      lanzar = (): void => {
         while (
           activas < concurrencia.carpetas &&
           pendientes.length > 0 &&
@@ -862,9 +921,13 @@ export class LimpiezaDisco {
   /**
    * Lista qué se limpiaría y cuánto pesa. Solo lee: no borra ni cambia nada. Las categorías se
    * analizan a la vez (con un tope) y cada una se avisa al terminar (`avanceAnalisis`); el
-   * resultado conserva el orden pedido.
+   * resultado conserva el orden pedido. `breve` baja el tope de tiempo de cada categoría: lo
+   * contado hasta ahí vale (`truncado`), en vez de perderse al cancelar.
    */
-  async analizar(categorias: readonly string[] = []): Promise<ResumenCategoria[]> {
+  async analizar(
+    categorias: readonly string[] = [],
+    opciones: { breve?: boolean } = {},
+  ): Promise<ResumenCategoria[]> {
     const pedidas = this.validarCategorias(
       categorias.length === 0 ? CATEGORIAS_LIMPIEZA : categorias,
     );
@@ -893,7 +956,14 @@ export class LimpiezaDisco {
           if (i >= pedidas.length) return;
           let resumen: ResumenCategoria | null;
           try {
-            resumen = await this.analizarCategoria(pedidas[i]!, vetos, senal, conc, parcial);
+            resumen = await this.analizarCategoria(
+              pedidas[i]!,
+              vetos,
+              senal,
+              conc,
+              opciones.breve === true,
+              parcial,
+            );
           } catch (e) {
             fallo ??= e;
             return;
@@ -924,6 +994,7 @@ export class LimpiezaDisco {
     vetos: string[],
     senal: AbortSignal,
     conc: ConcurrenciaAnalisis,
+    breve: boolean,
     parcial: (r: ResumenCategoria) => void = () => undefined,
   ): Promise<ResumenCategoria | null> {
     const regla = REGLAS[categoria];
@@ -958,7 +1029,9 @@ export class LimpiezaDisco {
     const saltar: Saltar = (m, n = 1) => {
       if (m === 'ilegible') base.ilegibles += n;
     };
-    const presupuesto = this.presupuesto(this.limites().msAnalisisPorCategoria);
+    const presupuesto = this.presupuesto(
+      breve ? this.limites().msAnalisisBreve : this.limites().msAnalisisPorCategoria,
+    );
     let ultimoAviso = this.reloj();
     try {
       for (const raiz of raices) {

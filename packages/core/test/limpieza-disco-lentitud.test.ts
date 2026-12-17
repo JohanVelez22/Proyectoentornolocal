@@ -13,6 +13,7 @@ import { PlataformaWindows } from '../src/plataforma/win';
 import type { NavegadorLimpieza, RutasCategoriaLimpieza } from '../src/plataforma/tipos';
 import {
   LimpiezaDisco,
+  LOTE_LECTURA,
   VIGENCIA_NAVEGADORES_MS,
   type AvanceAnalisisLimpieza,
   type DepsLimpiezaDisco,
@@ -27,7 +28,7 @@ import { carpetaTemporal } from './temporales';
 
 // Fallos de lectura simulados (EPERM / EBUSY) sin tocar permisos reales del sistema.
 const fallos = vi.hoisted(() => ({
-  readdir: null as ((ruta: string) => string | null) | null,
+  abrir: null as ((ruta: string) => string | null) | null,
   lstat: null as ((ruta: string) => string | null) | null,
 }));
 vi.mock('node:fs/promises', async (original) => {
@@ -35,11 +36,11 @@ vi.mock('node:fs/promises', async (original) => {
   const error = (codigo: string): Error => Object.assign(new Error(codigo), { code: codigo });
   return {
     ...real,
-    readdir: ((ruta: string, ...resto: unknown[]) => {
-      const c = fallos.readdir?.(String(ruta));
+    opendir: ((ruta: string, ...resto: unknown[]) => {
+      const c = fallos.abrir?.(String(ruta));
       if (c) return Promise.reject(error(c));
-      return (real.readdir as (...a: unknown[]) => unknown)(ruta, ...resto);
-    }) as typeof real.readdir,
+      return (real.opendir as (...a: unknown[]) => unknown)(ruta, ...resto);
+    }) as typeof real.opendir,
     lstat: ((ruta: string, ...resto: unknown[]) => {
       const c = fallos.lstat?.(String(ruta));
       if (c) return Promise.reject(error(c));
@@ -48,7 +49,7 @@ vi.mock('node:fs/promises', async (original) => {
   };
 });
 afterEach(() => {
-  fallos.readdir = null;
+  fallos.abrir = null;
   fallos.lstat = null;
 });
 
@@ -295,13 +296,57 @@ describe('Limpiar disco: topes para no quedarse pensando', () => {
   });
 });
 
+describe('Limpiar disco: una sola carpeta con muchísimos elementos', () => {
+  it('se lee por lotes: al llegar al tope vale lo contado, en vez de leerla entera antes de contar', async () => {
+    const m = await montar();
+    arbol(m.temp, 1, LOTE_LECTURA * 2 + 100);
+    const [temp] = await m
+      .crear({ limites: { entradasPorCategoria: LOTE_LECTURA + 50 } })
+      .analizar(['temp']);
+    expect(temp!.truncado).toBe(true);
+    expect(temp!.archivos).toBe(LOTE_LECTURA);
+  });
+
+  it('varios lotes cuentan todo una vez y la limpieza los borra todos', async () => {
+    const m = await montar();
+    const total = LOTE_LECTURA * 2 + 7;
+    arbol(m.temp, 1, total);
+    const l = m.crear();
+    const [temp] = await l.analizar(['temp']);
+    expect(temp).toMatchObject({ archivos: total, truncado: false });
+    const r = await l.limpiar(['temp'], true);
+    expect(r.archivos).toBe(total);
+    expect(existsSync(path.join(m.temp, 'c0'))).toBe(false);
+  });
+});
+
+describe('Limpiar disco: análisis breve (panel de la cabecera)', () => {
+  it('al llegar a su tope conserva lo contado y se puede limpiar; el normal llega al final', async () => {
+    const m = await montar();
+    arbol(m.temp, 40, 3);
+    let t = 0;
+    const l = m.crear({
+      reloj: () => (t += 10),
+      limites: { msAnalisisBreve: 900, msAnalisisPorCategoria: 1e9 },
+    });
+    const [breve] = await l.analizar(['temp'], { breve: true });
+    expect(breve!.truncado).toBe(true);
+    expect(breve!.archivos).toBeGreaterThan(0);
+    expect(breve!.archivos).toBeLessThan(120);
+    const [normal] = await l.analizar(['temp']);
+    expect(normal).toMatchObject({ truncado: false, archivos: 120 });
+    await l.analizar(['temp'], { breve: true });
+    expect((await l.limpiar(['temp'], true)).archivos).toBeGreaterThan(0);
+  });
+});
+
 describe('Limpiar disco: permisos y archivos en uso', () => {
   it('una carpeta sin permiso (EPERM) y un archivo en uso (EBUSY) se saltan y se cuentan', async () => {
     const m = await montar();
     const buenos = arbol(m.temp, 2, 3);
     archivo(path.join(m.temp, 'cerrada', 'secreto.tmp'));
     const ocupado = archivo(path.join(m.temp, 'c0', 'enuso.tmp'));
-    fallos.readdir = (r) => (r.endsWith('cerrada') ? 'EPERM' : null);
+    fallos.abrir = (r) => (r.endsWith('cerrada') ? 'EPERM' : null);
     fallos.lstat = (r) => (r === ocupado ? 'EBUSY' : null);
     const [temp] = await m.crear().analizar(['temp']);
     expect(temp!.bloqueada).toBeNull();

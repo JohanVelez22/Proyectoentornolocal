@@ -1112,7 +1112,7 @@ const api: ApiEntorno = {
     liberar: (nivel, confirmado) => invocar('memoria.liberar', nivel, confirmado),
   },
   limpiezaDisco: {
-    analizar: (categorias) => invocar('limpiezaDisco.analizar', categorias),
+    analizar: (categorias, breve) => invocar('limpiezaDisco.analizar', categorias, breve),
     limpiar: (categorias, confirmado) => invocar('limpiezaDisco.limpiar', categorias, confirmado),
     cancelar: () => invocar('limpiezaDisco.cancelar'),
     abrirRegistros: () => invocar('limpiezaDisco.abrirRegistros'),

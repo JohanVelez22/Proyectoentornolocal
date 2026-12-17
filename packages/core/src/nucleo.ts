@@ -7074,8 +7074,11 @@ export class Nucleo {
   }
 
   /** Lista qué se limpiaría y cuánto pesa (solo lee). Sin categorías = todas. */
-  analizarLimpieza(categorias: readonly string[] = []): Promise<ResumenCategoria[]> {
-    return this.limpiezaDisco.analizar(categorias);
+  analizarLimpieza(
+    categorias: readonly string[] = [],
+    opciones: { breve?: boolean } = {},
+  ): Promise<ResumenCategoria[]> {
+    return this.limpiezaDisco.analizar(categorias, opciones);
   }
 
   /** Limpia las categorías elegidas tras un análisis; exige `confirmado === true`. */

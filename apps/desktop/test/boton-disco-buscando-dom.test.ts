@@ -176,6 +176,18 @@ describe('Disco de la cabecera: buscar qué limpiar sin quedarse colgado', () =>
     expect(panel()!.querySelector('[data-categoria="cache-brave"]')).not.toBeNull();
   });
 
+  it('pide el análisis breve; si una categoría llegó a su tope, enseña lo contado y avisa', async () => {
+    const el = await montar();
+    await abrir(el);
+    expect(analizar).toHaveBeenCalledWith(undefined, true);
+    resolverAnalisis!([{ ...cat('temp', 7 * 1024 ** 3), truncado: true }]);
+    await esperar();
+    const p = panel()!;
+    expect(p.querySelector('[data-incompleto]')).not.toBeNull();
+    expect(p.querySelector('[data-categoria="temp"]')).not.toBeNull();
+    expect(p.querySelector<HTMLButtonElement>('[data-limpiar]')!.disabled).toBe(false);
+  });
+
   it('al volver a abrir en menos de un minuto reutiliza el resultado; «Analizar» busca de nuevo', async () => {
     const el = await montar();
     await abrir(el);

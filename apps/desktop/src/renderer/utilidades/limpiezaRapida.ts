@@ -56,6 +56,7 @@ export function analisisVigente(hora: number | null, ahora: number): boolean {
 /**
  * Panel del disco (P1, 11-dic): tope del análisis desde la cabecera. Al llegar se detiene y se
  * muestra lo encontrado (las categorías terminadas); la herramienta completa no tiene este tope.
+ * Es el último recurso: el panel pide el análisis breve, que termina antes y conserva lo contado.
  */
 export const TOPE_ANALISIS_PANEL_MS = 15_000;
 
