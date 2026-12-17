@@ -473,4 +473,13 @@ describe('IPC del Chat: documentos adjuntos (P3b)', () => {
     await llamar('chat.revisar', 'hola', [DOC]);
     expect(chat.revisar).toHaveBeenLastCalledWith('hola', [DOC]);
   });
+
+  it('«Pensar más» llega al núcleo solo como booleano', async () => {
+    const { chat, llamar } = montar();
+    expect((await llamar('chat.enviar', { ...PET, pensar: true })).ok).toBe(true);
+    expect(chat.enviar.mock.calls[0]![0]).toMatchObject({ pensar: true });
+    expect((await llamar('chat.enviar', { ...PET, pensar: false })).ok).toBe(true);
+    expect(chat.enviar.mock.calls[1]![0]).not.toHaveProperty('pensar');
+    expect((await llamar('chat.enviar', { ...PET, pensar: 'si' })).ok).toBe(false);
+  });
 });

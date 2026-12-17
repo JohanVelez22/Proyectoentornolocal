@@ -3933,6 +3933,7 @@ export function peticionChat(v: unknown): PeticionChat {
     'regenerar',
     'documentos',
     'documentosNubeOk',
+    'pensar',
   ];
   for (const k of Object.keys(o)) if (!permitidas.includes(k)) throw argumentoChat('peticion');
   const id = idPeticionChat(o['id']);
@@ -3960,6 +3961,8 @@ export function peticionChat(v: unknown): PeticionChat {
   if (docsNube !== undefined && typeof docsNube !== 'boolean') {
     throw argumentoChat('documentosNubeOk');
   }
+  const pensar = o['pensar'];
+  if (pensar !== undefined && typeof pensar !== 'boolean') throw argumentoChat('peticion');
   return {
     id,
     conversacionId,
@@ -3971,6 +3974,7 @@ export function peticionChat(v: unknown): PeticionChat {
     ...(regenerar === true ? { regenerar: true } : {}),
     ...(documentos.length > 0 ? { documentos } : {}),
     ...(docsNube === true ? { documentosNubeOk: true } : {}),
+    ...(pensar === true ? { pensar: true } : {}),
   };
 }
 

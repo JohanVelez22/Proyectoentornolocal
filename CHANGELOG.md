@@ -14,6 +14,7 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 - En el selector de modelo, «Usar una clave gratis…» lleva a las guías de claves gratuitas (Gemini, Groq, OpenRouter…). Las suscripciones de Claude, ChatGPT o Gemini se usan con sus programas oficiales, en IA › Agentes.
 - Voces Supertonic en Texto a voz: naturales, gratis y locales, en 15 idiomas (también turco, japonés, coreano e indonesio, que no tenían voz local).
 - Lectura en voz alta con las voces de Google Gemini, gratis con una clave de Google AI Studio.
+- Nuevo proyecto: propone su carpeta de proyectos, el botón desactivado dice qué falta y lo que aún no está instalado sale en ámbar («pendiente»), no en rojo.
 
 ### Cambios
 

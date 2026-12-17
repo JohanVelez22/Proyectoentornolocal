@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Checkmark, CloseOutline } from '@vicons/ionicons5';
+import { Checkmark, CloseOutline, TimeOutline } from '@vicons/ionicons5';
 import { NButton, NIcon, NProgress, NSpin } from 'naive-ui';
 import { computed } from 'vue';
 import { textos } from '../i18n';
@@ -16,7 +16,7 @@ import {
 
 /**
  * «Lo que necesita este proyecto» (resumen de Nuevo proyecto): servidor web, PHP, Composer, Node…
- * con ✓ o ✗, la versión que se instalaría y un solo botón «Instalar lo que falta». Cada fila se
+ * con ✓, ⏲ (falta) o ✗ (falló), la versión que se instalaría y un solo botón «Instalar lo que falta». Cada fila se
  * pone en verde al terminar; la que falla muestra la causa y su «Reintentar».
  */
 const props = defineProps<{
@@ -79,7 +79,8 @@ function detalle(f: FilaRequisito): string {
           <span class="icono" aria-hidden="true">
             <NSpin v-if="enCurso(f)" :size="14" />
             <NIcon v-else-if="filaLista(f)" :size="16"><Checkmark /></NIcon>
-            <NIcon v-else :size="16"><CloseOutline /></NIcon>
+            <NIcon v-else-if="f.fase === 'error'" :size="16"><CloseOutline /></NIcon>
+            <NIcon v-else :size="16"><TimeOutline /></NIcon>
           </span>
           <span class="nombre">{{ nombreRequisito(f.servicio) }}</span>
           <span class="detalle">{{ detalle(f) }}</span>
@@ -167,6 +168,10 @@ function detalle(f: FilaRequisito): string {
 .icono {
   display: inline-flex;
   align-items: center;
+  /* Lo que falta aún no es un fallo: ámbar de «pendiente»; el rojo queda para un error real. */
+  color: var(--texto-aviso);
+}
+.fila.mal .icono {
   color: var(--texto-error);
 }
 .fila.ok .icono {

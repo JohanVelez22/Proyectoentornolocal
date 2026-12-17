@@ -295,7 +295,11 @@ export async function sintetizarConProveedor(p: PeticionSintesisIa): Promise<Uin
     }
     let cuerpo: Uint8Array | null;
     try {
-      cuerpo = await leerBytesAcotado(r, MAX_AUDIO_SINTESIS);
+      // Gemini manda el audio en base64 dentro de un JSON: ocupa 4/3 del WAV.
+      cuerpo = await leerBytesAcotado(
+        r,
+        gemini ? Math.ceil((MAX_AUDIO_SINTESIS * 4) / 3) + 64 * 1024 : MAX_AUDIO_SINTESIS,
+      );
     } catch {
       if (ctl.signal.aborted) throw abortado();
       throw errorIa('ia.sin_red');

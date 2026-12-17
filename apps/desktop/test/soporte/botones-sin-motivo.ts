@@ -8,7 +8,7 @@ export const BASE_SIN_MOTIVO: Record<string, number> = {
   'componentes/AsistenteCopias.vue': 2,
   'componentes/AsistenteImportar.vue': 1,
   'componentes/AsistenteImportarPerfil.vue': 3,
-  'componentes/AsistenteNuevoProyecto.vue': 3,
+  'componentes/AsistenteNuevoProyecto.vue': 1,
   'componentes/AsistentePrimerosPasos.vue': 4,
   'componentes/AsistenteReceta.vue': 1,
   'componentes/BotonDisco.vue': 1,

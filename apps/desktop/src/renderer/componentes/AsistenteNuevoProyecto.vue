@@ -424,6 +424,13 @@ watch(
     abrirTerminalAlFinal.value = false;
     void cargarPlantillas();
     void cargarTerminales();
+    // La carpeta de proyectos de Primeros pasos (o C:\Proyectos), si ya existe: un paso menos.
+    void Promise.resolve()
+      .then(() => api().primerosPasos.carpeta())
+      .then((c) => {
+        if (c.existe && form.carpetaPadre === null) form.carpetaPadre = c.ruta;
+      })
+      .catch(() => undefined);
   },
   { immediate: true },
 );
@@ -917,6 +924,7 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
           v-if="errorCreacion.accion"
           size="small"
           type="primary"
+          ghost
           @click="hacerAccion(errorCreacion.accion)"
         >
           {{ t.acciones[errorCreacion.accion] }}
@@ -959,6 +967,7 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
             v-if="errorCreacion.accion === 'reintentarPaso' || errorCreacion.accion === 'servicios'"
             size="small"
             type="primary"
+            ghost
             @click="hacerAccion(errorCreacion.accion)"
           >
             {{ t.acciones[errorCreacion.accion] }}
@@ -1016,11 +1025,18 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
             v-if="paso < 2"
             type="primary"
             :disabled="paso === 1 && !!errorDatos"
+            :title="paso === 1 && errorDatos ? errorDatos : undefined"
             @click="siguiente"
           >
             {{ t.botones.siguiente }}
           </NButton>
-          <NButton v-else type="primary" :disabled="!!errorTotal" @click="crear">
+          <NButton
+            v-else
+            type="primary"
+            :disabled="!!errorTotal"
+            :title="errorTotal ?? undefined"
+            @click="crear"
+          >
             {{ t.botones.crear }}
           </NButton>
         </template>
