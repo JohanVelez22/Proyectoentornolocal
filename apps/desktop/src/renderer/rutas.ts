@@ -53,6 +53,8 @@ export const PANTALLAS: readonly PantallaRuta[] = [
   { path: '/', name: 'inicio', seccion: 'inicio' },
   { path: '/proyectos', name: 'proyectos', seccion: 'proyectos' },
   { path: '/servicios', name: 'servicios', seccion: 'servicios' },
+  // Pestaña «Sin instalar» (17-dic: antes, al final de la lista de servicios).
+  { path: '/servicios/sin-instalar', name: 'servicios.sinInstalar', seccion: 'servicios' },
   // Pestaña "Versiones" de un servicio (el nombre coincide con la acción de los avisos).
   { path: '/servicios/versiones/:servicio?', name: 'servicios.versiones', seccion: 'servicios' },
   // Pestaña "PHP" de Servicios (era la pantalla PHP de la barra lateral).

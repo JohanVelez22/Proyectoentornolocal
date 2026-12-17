@@ -898,16 +898,24 @@ export class PlataformaWindows implements PlataformaCompleta {
     return terminalesWindows(this.entorno, this.existeRuta, await this.rutaGit());
   }
 
+  /** Lo último leído del registro (lo mira cada menú de «Abrir en» y cada botón de editor). */
+  private editoresReg: { valor: Promise<EditorDisponible[]>; hasta: number } | null = null;
+
   async editoresInstalados(): Promise<EditorDisponible[]> {
     const conocidos = editoresWindows(this.entorno, { existe: this.existeRuta });
     // Lo que las rutas conocidas no ven (otra unidad, otra carpeta, un derivado de VS Code): el
     // registro, solo lectura. Si falla, queda lo conocido.
-    const delRegistro = await editoresPorRegistro(
-      this.entorno,
-      async (archivo, args, plazoMs) =>
-        (await this.ejecutar(archivo, args, { timeoutMs: plazoMs })).stdout,
-      this.existeRuta,
-    ).catch(() => []);
+    if (!this.editoresReg || Date.now() > this.editoresReg.hasta) {
+      const valor = editoresPorRegistro(
+        this.entorno,
+        async (archivo, args, plazoMs) =>
+          (await this.ejecutar(archivo, args, { timeoutMs: plazoMs })).stdout,
+        this.existeRuta,
+      ).catch(() => []);
+      this.editoresReg = { valor, hasta: Date.now() + 60_000 };
+    }
+    // Lo recordado un minuto se comprueba: un editor desinstalado entretanto no se ofrece.
+    const delRegistro = (await this.editoresReg.valor).filter((e) => this.existeRuta(e.ruta));
     const ids = new Set(conocidos.map((e) => e.id));
     const orden = Object.keys(NOMBRES_EDITOR);
     return [...conocidos, ...delRegistro.filter((e) => !ids.has(e.id))].sort(

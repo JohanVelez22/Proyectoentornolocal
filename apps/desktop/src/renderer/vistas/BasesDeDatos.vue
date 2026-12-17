@@ -1144,9 +1144,7 @@ const textoSinMotor = computed(() =>
 .total {
   font-size: 12px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  opacity: 0.72;
+  color: var(--wc-etiqueta-seccion);
 }
 .tabla {
   width: 100%;
@@ -1158,10 +1156,8 @@ const textoSinMotor = computed(() =>
   text-align: left;
   font-size: var(--wc-texto-xs);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  opacity: 0.72;
   border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+  color: var(--wc-etiqueta-seccion);
 }
 .tabla td {
   padding: 6px;

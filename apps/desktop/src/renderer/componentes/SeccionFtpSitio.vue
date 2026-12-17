@@ -497,9 +497,7 @@ const filas = computed(() => {
 }
 .dato dt {
   font-size: var(--wc-texto-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  opacity: 0.72;
+  color: var(--wc-etiqueta-seccion);
 }
 .dato dd {
   display: flex;
@@ -524,10 +522,8 @@ const filas = computed(() => {
 }
 .url-etiqueta {
   font-size: var(--wc-texto-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  opacity: 0.72;
   margin-right: 4px;
+  color: var(--wc-etiqueta-seccion);
 }
 .url {
   font-family: var(--fuente-mono);

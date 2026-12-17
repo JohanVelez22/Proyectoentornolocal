@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import type { CapacidadModelo } from '../equipo/etiquetasModelo';
+import { capacidadesModelo, ORDEN_CAPACIDADES } from './fichaModelo';
+import { nombreComoOllama } from './lmStudioModelos';
 import { errorIa } from './errores';
 import { HOSTS_HUGGINGFACE, pedirTextoCatalogo } from './catalogoRed';
 import type { FetchIa } from './http';
@@ -116,6 +118,8 @@ function capacidadesDeRepo(
   tags: readonly string[],
 ): { categoria: CategoriaSugerencia; capacidades: CapacidadModelo[] } {
   const n = repo.toLowerCase();
+  // La tabla de familias sabe más que las etiquetas del repositorio (p. ej. qué modelos razonan).
+  const conocidas = capacidadesModelo(nombreComoOllama(repo), null).capacidades;
   const caps: CapacidadModelo[] = [];
   if (pipeline === 'image-text-to-text' || /(^|[-_/])(vl|vision|llava|pixtral)([-_.]|$)/.test(n)) {
     caps.push('vision');
@@ -124,6 +128,8 @@ function capacidadesDeRepo(
   if (/(thinking|reasoning|[-_/]r1[-_]|qwq|magistral)/.test(n)) caps.push('razonamiento');
   if (/(coder|code|devstral|codestral)/.test(n)) caps.push('codigo');
   if (/embed/.test(n) || pipeline === 'feature-extraction') caps.push('embeddings');
+  for (const c of conocidas) if (!caps.includes(c)) caps.push(c);
+  caps.sort((a, b) => ORDEN_CAPACIDADES.indexOf(a) - ORDEN_CAPACIDADES.indexOf(b));
   const categoria: CategoriaSugerencia = caps.includes('embeddings')
     ? 'embeddings'
     : caps.includes('codigo')

@@ -812,6 +812,7 @@ const filasConexion = computed(() => [
                   :capacidades="marcas[m.nombre]!.capacidades"
                   :estimadas="marcas[m.nombre]!.estimadas"
                   :detalle="marcas[m.nombre]!.detalle"
+                  con-nombre
               /></span>
               <NTooltip v-if="marcas[m.nombre]">
                 <template #trigger>
@@ -1320,9 +1321,7 @@ const filasConexion = computed(() => [
 }
 .dato dt {
   font-size: var(--wc-texto-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  opacity: 0.72;
+  color: var(--wc-etiqueta-seccion);
 }
 .dato dd {
   display: flex;

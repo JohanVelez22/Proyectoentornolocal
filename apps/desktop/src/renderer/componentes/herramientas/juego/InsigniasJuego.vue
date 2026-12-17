@@ -111,9 +111,7 @@ const ICONOS: Record<InsigniaJuego, Component> = {
 .estado {
   font-family: var(--fuente-mono);
   font-size: var(--wc-texto-xs);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--wc-texto-secundario);
+  color: var(--wc-etiqueta-seccion);
 }
 .ganada .estado {
   color: var(--texto-ok);

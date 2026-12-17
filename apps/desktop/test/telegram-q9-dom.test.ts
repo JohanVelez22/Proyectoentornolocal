@@ -255,8 +255,8 @@ describe('Conversación: vista de chat', () => {
     ] as EntradaRegistroTelegram[];
     const el = await montar(PestanaConversacion, estado({ chat: CHAT }));
     await vi.waitFor(() => expect(el.textContent).toContain('hola'));
-    // Cambiar a la vista de chat.
-    el.querySelector<HTMLElement>('[role="switch"]')!.click();
+    // Se abre ya como chat (17-dic), con el bot en la cabecera.
+    expect(el.querySelector('.barra-chat')!.textContent).toContain('@mi_bot');
     await vi.waitFor(() =>
       expect(el.querySelector('[data-testid="telegram-chat"]')).not.toBeNull(),
     );

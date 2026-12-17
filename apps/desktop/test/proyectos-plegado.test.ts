@@ -80,7 +80,7 @@ describe('tarjeta de proyecto plegada', () => {
     expect(tarjeta).toMatch(/<div v-if="abierta"[^>]*:id="idDetalle"/);
   });
 
-  it('en la cabecera quedan Abrir, Carpeta y Terminal; Base de datos y editor pasan al detalle', () => {
+  it('en la cabecera van en fila Abrir, Carpeta, Base de datos, Editor y Terminal (17-dic)', () => {
     const principal = tarjeta.slice(
       tarjeta.indexOf('class="acciones"'),
       tarjeta.indexOf('<div v-if="abierta"'),
@@ -88,11 +88,11 @@ describe('tarjeta de proyecto plegada', () => {
     expect(principal).toContain('abrirSitio');
     expect(principal).toContain('abrirCarpeta');
     expect(principal).toContain('abrirTerminal');
-    expect(principal).not.toContain('abrirBaseDatos');
-    expect(principal).not.toContain('abrirEditor');
+    expect(principal).toContain('abrirBaseDatos');
+    expect(principal).toContain('abrirEditor');
     const detalle = tarjeta.slice(tarjeta.indexOf('<div v-if="abierta"'));
-    expect(detalle).toContain('abrirBaseDatos');
-    expect(detalle).toContain('abrirEditor');
+    expect(detalle).not.toContain('abrirBaseDatos()');
+    expect(detalle).not.toContain('abrirEditor()');
   });
 
   it('Túnel, Red local y FTP van juntos en una fila «Compartir»', () => {

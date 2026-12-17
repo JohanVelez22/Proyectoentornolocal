@@ -2,26 +2,15 @@
 import { Cube, Refresh } from '@vicons/ionicons5';
 import ErrorConAyuda from '../componentes/comun/ErrorConAyuda.vue';
 import EstadoVacio from '../componentes/EstadoVacio.vue';
-import {
-  NAlert,
-  NButton,
-  NIcon,
-  NModal,
-  NRadioButton,
-  NRadioGroup,
-  NSpace,
-  NSpin,
-  NTab,
-  NTabs,
-  NTag,
-} from 'naive-ui';
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { NAlert, NButton, NIcon, NModal, NSpace, NSpin, NTab, NTabs } from 'naive-ui';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { AccionContenedor, Contenedor, MotorContenedores } from '../../shared/api';
 import { api } from '../api';
 import FilaContenedor from '../componentes/FilaContenedor.vue';
 import AsistenteContenedores from '../componentes/contenedores/AsistenteContenedores.vue';
 import PanelCompose from '../componentes/contenedores/PanelCompose.vue';
 import PanelMaquinaPodman from '../componentes/contenedores/PanelMaquinaPodman.vue';
+import PanelMotores from '../componentes/contenedores/PanelMotores.vue';
 import PanelImagenes from '../componentes/contenedores/PanelImagenes.vue';
 import PanelVolumenes from '../componentes/contenedores/PanelVolumenes.vue';
 import VisorRegistro from '../componentes/contenedores/VisorRegistro.vue';
@@ -35,8 +24,6 @@ const tv = textos.estadosVacios;
 const tg = textos.p3.contenedores;
 const tienda = useContenedores();
 const { ejecutar, ocupado } = useAccion();
-
-const NOMBRES: Record<MotorContenedores, string> = { docker: 'Docker', podman: 'Podman' };
 
 const PESTANAS = ['contenedores', 'imagenes', 'volumenes', 'compose'] as const;
 type Pestana = (typeof PESTANAS)[number];
@@ -66,6 +53,18 @@ const guiaAbierta = ref<boolean | null>(null);
 const guiaEnSesion = ref(false);
 watch(necesitaGuia, (v) => v && (guiaEnSesion.value = true), { immediate: true });
 const mostrarGuia = computed(() => necesitaGuia.value || (guiaAbierta.value ?? guiaEnSesion.value));
+/** «Instalar» o «Poner en marcha» de una tarjeta: abre la guía en ese motor y la trae a la vista. */
+const preferido = ref<MotorContenedores | null>(null);
+const guia = ref<InstanceType<typeof AsistenteContenedores> | null>(null);
+async function preparar(m: MotorContenedores): Promise<void> {
+  preferido.value = m;
+  guiaAbierta.value = true;
+  await nextTick();
+  (guia.value?.$el as HTMLElement | undefined)?.scrollIntoView?.({
+    behavior: 'smooth',
+    block: 'start',
+  });
+}
 const remoto = computed(() => tienda.motores?.some((m) => m.hostRemotoIgnorado) ?? false);
 
 function refrescar(): void {
@@ -145,19 +144,6 @@ function registros(c: Contenedor): void {
     <div class="wc-cabecera-vista">
       <p class="wc-descripcion-vista">{{ t.descripcion }} <EnlaceManual /></p>
       <NSpace align="center">
-        <NRadioGroup
-          v-if="tienda.instalados.length > 1"
-          :value="tienda.motor"
-          size="small"
-          @update:value="(m: MotorContenedores) => ejecutar('motor', () => tienda.elegirMotor(m))"
-        >
-          <NRadioButton v-for="m in tienda.instalados" :key="m.motor" :value="m.motor">
-            {{ NOMBRES[m.motor] }}
-          </NRadioButton>
-        </NRadioGroup>
-        <NTag v-if="estado?.version" size="small" :bordered="false">
-          {{ NOMBRES[estado.motor] }} · {{ t.version(estado.version) }}
-        </NTag>
         <NButton
           v-if="!necesitaGuia && tienda.motores !== null"
           size="small"
@@ -184,14 +170,25 @@ function registros(c: Contenedor): void {
       class="cargando"
     />
 
+    <PanelMotores
+      v-if="tienda.motores !== null"
+      :motores="tienda.motores"
+      :motor="tienda.motor"
+      :ocupado="ocupado('motor')"
+      @elegir="(m) => ejecutar('motor', () => tienda.elegirMotor(m))"
+      @preparar="preparar"
+    />
+
     <!--
       P3: sin motor, o con el motor apagado o sin máquina, la guía paso a paso dice qué falta y qué
       pulsar. Con todo en marcha no estorba: se abre desde «Guía de instalación».
     -->
     <AsistenteContenedores
       v-if="mostrarGuia"
+      ref="guia"
       :motores="tienda.motores"
       :motor="tienda.motor"
+      :preferido="preferido"
       :comprobando="ocupado('refrescar')"
       @comprobar="refrescar"
     />

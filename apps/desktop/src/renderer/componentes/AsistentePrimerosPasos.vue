@@ -1603,9 +1603,7 @@ const tituloPaso = computed(() => {
 .numero {
   margin: 0;
   font-size: var(--wc-texto-xs);
-  color: var(--wc-texto-secundario);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  color: var(--wc-etiqueta-seccion);
 }
 h2 {
   margin: var(--wc-esp-1) 0 var(--wc-esp-2);

@@ -13,6 +13,7 @@ import { q11Ja } from '../q11/ja';
 import { qa022Ja } from '../qa022/ja';
 import { r11Ja } from '../r11/ja';
 import { textosP8 } from '../p8';
+import { r17Ja } from '../r17';
 import { trasladoJa } from '../traslado/ja';
 import { p10Ja } from '../p10/ja';
 import { p4vozJa } from '../p4voz/ja';
@@ -6974,6 +6975,7 @@ export const jaExtra: TextosParciales = {
   qa022: { ...qa022Ja, palabrasClave: { ...qa022Ja.palabrasClave, ...p8Ja.palabrasClave } },
   r11: r11Ja,
   p8: p8Ja,
+  r17: r17Ja,
   traslado: trasladoJa,
   p10: p10Ja,
   p4voz: p4vozJa,

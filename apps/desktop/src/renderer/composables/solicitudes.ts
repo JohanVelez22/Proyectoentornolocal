@@ -9,6 +9,8 @@ import { reactive } from 'vue';
 export const solicitudes = reactive({
   /** Herramienta que debe abrir la pantalla Herramientas (p. ej. 'puertos'). */
   herramienta: null as string | null,
+  /** Pestaña de la Agenda o del Reloj que debe verse al abrirlos (la pide Zen-Pas). */
+  pestanaHerramienta: null as string | null,
   /** Petición que el cliente HTTP debe cargar (la pide `abrirConPeticion`, D49). */
   peticionHttp: null as Partial<PeticionHttp> | null,
   /**

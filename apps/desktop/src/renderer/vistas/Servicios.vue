@@ -35,13 +35,15 @@ const route = useRoute();
 const router = useRouter();
 const versiones = useVersiones();
 
-/** Pestaña activa: Servicios, Versiones (ruta `servicios.versiones`) o PHP (ruta `servicios.php`). */
+/** Pestaña activa, según la ruta: Servicios, Sin instalar, Versiones o PHP. */
 const pestana = computed(() =>
   route.name === 'servicios.versiones'
     ? 'versiones'
     : route.name === 'servicios.php'
       ? 'php'
-      : 'servicios',
+      : route.name === 'servicios.sinInstalar'
+        ? 'sinInstalar'
+        : 'servicios',
 );
 /** Servicio de la pestaña Versiones: el de la ruta o el último elegido. */
 const servicioVersiones = computed<ServicioVersiones>(() => {
@@ -55,6 +57,7 @@ function cambiarPestana(p: string): void {
       params: { servicio: servicioVersiones.value },
     });
   } else if (p === 'php') void router.push({ name: 'servicios.php' });
+  else if (p === 'sinInstalar') void router.push({ name: 'servicios.sinInstalar' });
   else void router.push({ name: 'servicios' });
 }
 function elegirServicioVersiones(s: ServicioVersiones): void {
@@ -66,7 +69,6 @@ function claveGrupo(c: CategoriaUi): Exclude<CategoriaUi, 'herramientas'> | 'com
   return c === 'herramientas' ? 'complementos' : c;
 }
 
-const seccionInstalar = ref<HTMLElement | null>(null);
 const limpiando = ref(false);
 
 /**
@@ -117,7 +119,7 @@ function recargarVersiones(): void {
   void ejecutar('recargarVersiones', () => versiones.cargar());
 }
 function irAInstalar(): void {
-  seccionInstalar.value?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  cambiarPestana('sinInstalar');
 }
 
 onMounted(() => {
@@ -137,6 +139,7 @@ watch(pestana, (p) => {
     :model-value="pestana"
     :opciones="[
       { value: 'servicios', label: textos.versiones.pestanaServicios },
+      { value: 'sinInstalar', label: tp.sinInstalar.titulo },
       { value: 'versiones', label: textos.versiones.pestana },
       { value: 'php', label: textos.nav.php },
     ]"
@@ -144,6 +147,7 @@ watch(pestana, (p) => {
     @update:model-value="cambiarPestana"
   />
   <Php v-if="pestana === 'php'" />
+  <SeccionSinInstalar v-else-if="pestana === 'sinInstalar'" @versiones="irAVersiones" />
   <template v-else-if="pestana === 'versiones'">
     <VersionesServicio :servicio="servicioVersiones" @elegir="elegirServicioVersiones" />
     <div class="limpieza">
@@ -298,11 +302,6 @@ watch(pestana, (p) => {
     <SeccionLenguajes class="grupo-pantalla">
       <template #composer><TarjetaHerramienta herramienta="composer" /></template>
     </SeccionLenguajes>
-
-    <!-- 3. Sin instalar: tarjetas compactas; «Instalar» lleva a la pantalla exacta. -->
-    <div ref="seccionInstalar" class="grupo-pantalla instalar">
-      <SeccionSinInstalar @versiones="irAVersiones" />
-    </div>
   </div>
 </template>
 
@@ -360,9 +359,7 @@ watch(pestana, (p) => {
   margin: 0;
   font-size: var(--wc-texto-xs);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  opacity: 0.75;
+  color: var(--wc-etiqueta-seccion);
 }
 .cabeza-grupo small {
   font-size: var(--wc-texto-xs);
@@ -391,8 +388,5 @@ watch(pestana, (p) => {
 
 .esqueleto-titulo {
   margin-bottom: var(--wc-esp-2);
-}
-.instalar {
-  scroll-margin-top: var(--wc-esp-3);
 }
 </style>

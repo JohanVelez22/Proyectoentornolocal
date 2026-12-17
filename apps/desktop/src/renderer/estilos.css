@@ -67,6 +67,8 @@
    * escrituras con signos encima o debajo de la línea (devanagari, tailandés) piden más aire.
    */
   --wc-interlineado: 1.5;
+  /* Rótulos pequeños (grupos, campos, cabeceras de tabla): un tono del acento, nunca gris apagado. */
+  --wc-etiqueta-seccion: color-mix(in srgb, var(--texto-enlace) 70%, var(--wc-texto-principal));
   --wc-interlineado-compacto: 1.3;
   /*
    * Superficies y texto (D2): escalonadas suaves, sin blanco puro ni negro puro. Son las mismas de
@@ -959,6 +961,50 @@ html.cambiando-tema *::after {
   }
   .wc-tarjeta-tema:hover {
     transform: none;
+  }
+}
+
+/* Cabeceras de tabla: todas con el mismo tono que los demás rótulos, sin el gris atenuado. */
+:root:root thead th {
+  color: var(--wc-etiqueta-seccion);
+  opacity: 1;
+}
+
+/*
+ * Interruptores (17-dic): vidrio teñido del acento en vez del carril gris. El aro interior da el
+ * contraste de 3:1 del control apagado (WCAG 1.4.11); encendido, acento pleno con un brillo arriba.
+ */
+.n-switch.n-switch .n-switch__rail {
+  background-color: color-mix(in srgb, var(--acento) 14%, var(--wc-superficie-hundida));
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--wc-texto-principal) 8%, transparent),
+    transparent 60%
+  );
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acento) 30%, var(--wc-borde-control));
+  transition:
+    background-color 220ms ease,
+    box-shadow 220ms ease;
+}
+.n-switch.n-switch--active .n-switch__rail {
+  background-color: var(--acento);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.28), transparent 55%);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--acento) 80%, #000),
+    0 2px 8px -2px rgba(var(--acento-rgb), 0.55);
+}
+.n-switch.n-switch .n-switch__button {
+  background-image: linear-gradient(180deg, #fff, #eceef5);
+  box-shadow:
+    0 0 0 0.5px rgba(16, 20, 40, 0.18),
+    0 2px 5px rgba(16, 20, 40, 0.32);
+}
+.n-switch.n-switch:not(.n-switch--disabled):hover .n-switch__rail {
+  filter: brightness(1.06);
+}
+@media (prefers-reduced-motion: reduce) {
+  .n-switch.n-switch .n-switch__rail {
+    transition: none;
   }
 }
 

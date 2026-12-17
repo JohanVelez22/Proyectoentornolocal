@@ -836,7 +836,7 @@ onBeforeUnmount(() => {
   overflow-x: clip;
 }
 :deep(.grupo-texto) {
-  opacity: 0.7;
+  color: var(--wc-etiqueta-seccion);
 }
 :deep(.n-menu .n-menu-item-group + .n-menu-item-group) {
   margin-top: var(--wc-esp-2);

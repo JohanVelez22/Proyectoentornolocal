@@ -13,6 +13,7 @@ import { q11Hi } from '../q11/hi';
 import { qa022Hi } from '../qa022/hi';
 import { r11Hi } from '../r11/hi';
 import { textosP8 } from '../p8';
+import { r17Hi } from '../r17';
 import { trasladoHi } from '../traslado/hi';
 import { p10Hi } from '../p10/hi';
 import { p4vozHi } from '../p4voz/hi';
@@ -6667,6 +6668,7 @@ export const hiExtra: TextosParciales = {
   qa022: { ...qa022Hi, palabrasClave: { ...qa022Hi.palabrasClave, ...p8Hi.palabrasClave } },
   r11: r11Hi,
   p8: p8Hi,
+  r17: r17Hi,
   traslado: trasladoHi,
   p10: p10Hi,
   p4voz: p4vozHi,

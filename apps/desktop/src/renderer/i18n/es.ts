@@ -11,6 +11,7 @@ import { q11Es } from './q11/es';
 import { qa022Es } from './qa022/es';
 import { r11Es } from './r11/es';
 import { textosP8 } from './p8';
+import { r17Es } from './r17';
 import { trasladoEs } from './traslado/es';
 import { p10Es } from './p10/es';
 import { p4vozEs } from './p4voz/es';
@@ -12546,6 +12547,7 @@ export const es = {
   qa022: { ...qa022Es, palabrasClave: { ...qa022Es.palabrasClave, ...p8Es.palabrasClave } },
   r11: r11Es,
   p8: p8Es,
+  r17: r17Es,
   traslado: trasladoEs,
   p10: p10Es,
   p4voz: p4vozEs,

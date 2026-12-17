@@ -8,6 +8,7 @@ export const CAPITULO_DE_PANTALLA: Readonly<Record<string, string>> = {
   inicio: '02-panel-y-servicios',
   proyectos: '04-proyectos-y-sitios',
   servicios: '02-panel-y-servicios',
+  'servicios.sinInstalar': '03-versiones',
   'servicios.versiones': '03-versiones',
   'servicios.php': '02-panel-y-servicios',
   basesDeDatos: '05-bases-de-datos',

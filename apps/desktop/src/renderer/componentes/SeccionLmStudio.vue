@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Refresh } from '@vicons/ionicons5';
-import { NButton, NIcon, NSpin, NTag, NTooltip, useMessage } from 'naive-ui';
+import { NButton, NIcon, NSpin, NTooltip, useMessage } from 'naive-ui';
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import type { EstadoLmStudioLocal } from '../../shared/api';
@@ -11,6 +11,7 @@ import { textos } from '../i18n';
 import { destinoIa } from '../rutas';
 import { useIa } from '../stores/ia';
 import AjustesLocalIa from './AjustesLocalIa.vue';
+import CapacidadesModelo from './CapacidadesModelo.vue';
 import EstadoPunto from './EstadoPunto.vue';
 import ExploradorModelos from './ExploradorModelos.vue';
 import InstalarConWinget from './InstalarConWinget.vue';
@@ -182,7 +183,13 @@ onMounted(() => void comprobar());
         <ul v-else class="modelos" :aria-label="t.modelos(estado.modelos.length)">
           <li v-for="m in estado.modelos" :key="m.modelo" class="modelo">
             <span class="mono nombre" :title="m.modelo">{{ m.modelo }}</span>
-            <NTag v-if="m.embedding" size="tiny" :bordered="false">{{ t.embedding }}</NTag>
+            <CapacidadesModelo
+              :capacidades="m.capacidades"
+              :estimadas="m.estimadas"
+              :detalle="m.detalle"
+              origen="lmstudio"
+              con-nombre
+            />
           </li>
         </ul>
         <div class="acciones">
@@ -345,26 +352,29 @@ onMounted(() => void comprobar());
 }
 .modelos {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--wc-esp-2);
+  flex-direction: column;
   margin: 0;
   padding: 0;
   list-style: none;
 }
+/* Una fila por modelo: nombre a la izquierda y sus etiquetas alineadas a la derecha. */
 .modelo {
-  display: inline-flex;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--wc-esp-1);
-  max-width: 100%;
-  padding: 2px var(--wc-esp-2);
-  border: 1px solid var(--wc-borde-suave);
-  border-radius: var(--wc-radio-sm);
+  justify-content: space-between;
+  gap: var(--wc-esp-1) var(--wc-esp-3);
+  padding: var(--wc-esp-2) 0;
+  border-bottom: 1px solid var(--wc-borde-suave);
+}
+.modelo:last-child {
+  border-bottom: 0;
 }
 .nombre {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: var(--wc-texto-xs);
+  font-size: var(--wc-texto-sm);
 }
 .mono {
   font-family: var(--fuente-mono);

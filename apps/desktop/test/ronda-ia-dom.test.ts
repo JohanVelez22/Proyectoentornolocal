@@ -70,8 +70,20 @@ describe('LM Studio en Modelos locales', () => {
         estado: 'encendido',
         puerto: 1234,
         modelos: [
-          { modelo: 'qwen2.5-7b-instruct', embedding: false },
-          { modelo: 'text-embedding-nomic-embed-text-v1.5', embedding: true },
+          {
+            modelo: 'qwen2.5-7b-instruct',
+            embedding: false,
+            capacidades: ['herramientas'],
+            estimadas: [],
+            detalle: null,
+          },
+          {
+            modelo: 'text-embedding-nomic-embed-text-v1.5',
+            embedding: true,
+            capacidades: ['embeddings'],
+            estimadas: ['embeddings'],
+            detalle: null,
+          },
         ],
       })),
       lmStudioProveedor: vi.fn(async () => ({ id: 'lmstudio', creado: true })),
@@ -81,7 +93,10 @@ describe('LM Studio en Modelos locales', () => {
     const s = q(el, 'ia-lmstudio')!;
     expect(q(el, 'ia-lmstudio-estado')!.textContent).toContain(diccionarios.es.estado.encendido);
     expect(s.textContent).toContain('qwen2.5-7b-instruct');
-    expect(s.textContent).toContain(tl.embedding);
+    // Las mismas etiquetas que en Ollama, con su nombre escrito (17-dic).
+    const capacidades = diccionarios.es.capacidadesModelo.nombres;
+    expect(s.textContent).toContain(capacidades.herramientas);
+    expect(s.textContent).toContain(capacidades.embeddings);
     expect(s.textContent).toContain(tl.local);
     expect(s.textContent).toContain(tl.soloLectura);
     // Solo lectura: ni descargar ni borrar modelos de LM Studio.

@@ -7885,6 +7885,25 @@ export class Nucleo {
         });
       },
       borrar: (id) => this.agenda.borrarRecordatorio(id),
+      crearNota: async (texto) => {
+        await this.agenda.crearNota({
+          titulo: texto.split('\n')[0]!.trim().slice(0, 60),
+          cuerpo: texto,
+          etiquetas: [],
+          fijada: false,
+          proyectoId: null,
+        });
+      },
+      crearAlarma: async (hora, etiqueta) => {
+        await this.reloj.crearAlarma({
+          etiqueta,
+          hora,
+          dias: [],
+          activa: true,
+          sonido: 'campana',
+          posponerMin: 5,
+        });
+      },
       instante: (a, m, d, h, mi) => instanteDeLocal(a, m, d, h, mi, zona()),
       fecha: (ms) => {
         const x = partesEnZona(ms, zona());

@@ -15,6 +15,7 @@ const VISTAS: Record<string, RouteRecordRaw['component']> = {
   inicio: Inicio,
   proyectos: () => import('./vistas/Proyectos.vue'),
   servicios: () => import('./vistas/Servicios.vue'),
+  'servicios.sinInstalar': () => import('./vistas/Servicios.vue'),
   'servicios.versiones': () => import('./vistas/Servicios.vue'),
   'servicios.php': () => import('./vistas/Servicios.vue'),
   basesDeDatos: () => import('./vistas/BasesDeDatos.vue'),

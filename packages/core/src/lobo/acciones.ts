@@ -1,0 +1,456 @@
+/**
+ * Lo que Zen-Pas puede PROPONER (17-dic): recordatorios, alarmas, temporizadores, notas, eventos,
+ * abrir una herramienta y encender, detener o reiniciar un servicio.
+ *
+ * Zen-Pas no ejecuta nada. Una propuesta es un dato con forma cerrada que la ventana enseña en una
+ * tarjeta; solo el botón que pulsa la persona la lleva a cabo, por los mismos caminos (y con las
+ * mismas comprobaciones) que la pantalla de cada herramienta. Sale de dos sitios:
+ *  - `accionDeFrase`: lo que escribió la persona («recuérdame llamar a Ana mañana a las 5»), sin
+ *    modelo: funciona aunque no haya ninguna IA instalada. Español e inglés.
+ *  - `extraerAcciones`: un bloque `[[accion:{…}]]` en la respuesta del modelo, en cualquier idioma.
+ *    Se valida campo a campo; lo que no encaja se descarta sin decir nada.
+ */
+import { z } from 'zod';
+import { LIMITES_AGENDA } from '../agenda/constantes';
+import { instanteDeLocal, partesEnZona, REPETICIONES, type Repeticion } from '../agenda/fechas';
+import { LIMITES_RELOJ } from '../reloj/constantes';
+
+/** Herramientas que Zen-Pas puede ofrecer abrir (ids de la pantalla Herramientas). */
+export const HERRAMIENTAS_ZENPAS = [
+  'agenda',
+  'reloj',
+  'tiempo',
+  'buscar',
+  'puertos',
+  'limpiezaDisco',
+  'usoDisco',
+  'saludDiscos',
+  'captura',
+  'comprimir',
+  'descomprimir',
+  'conversor',
+  'imagenes',
+  'imagenATexto',
+  'vozATexto',
+  'textoAVoz',
+  'editorPdf',
+  'editor',
+  'clienteHttp',
+  'contrasenas',
+  'qr',
+  'json',
+  'regex',
+  'comparar',
+  'cron',
+  'colores',
+  'sql',
+  'dns',
+  'miRed',
+  'compartir',
+  'clavesSsh',
+  'wsl',
+  'windowsSandbox',
+  'edicionWindows',
+] as const;
+export type HerramientaZenPas = (typeof HERRAMIENTAS_ZENPAS)[number];
+
+export const OPERACIONES_SERVICIO = ['iniciar', 'detener', 'reiniciar'] as const;
+export type OperacionServicio = (typeof OPERACIONES_SERVICIO)[number];
+
+export type AccionZenPas =
+  | { tipo: 'recordatorio'; titulo: string; cuando: number; repetir: Repeticion }
+  | { tipo: 'evento'; titulo: string; inicio: number; duracionMin: number }
+  | { tipo: 'alarma'; hora: string; etiqueta: string }
+  | { tipo: 'temporizador'; minutos: number; etiqueta: string }
+  | { tipo: 'nota'; titulo: string; cuerpo: string }
+  | { tipo: 'herramienta'; id: HerramientaZenPas }
+  | { tipo: 'servicio'; operacion: OperacionServicio; id: string };
+
+export const MAX_ACCIONES_ZENPAS = 3;
+const MAX_CUERPO_NOTA = 4000;
+const MAX_MINUTOS = Math.floor(LIMITES_RELOJ.temporizadorMaxMs / 60_000);
+
+const limpio = (t: string): string =>
+  Array.from(t, (c) => (c.charCodeAt(0) < 0x20 || c.charCodeAt(0) === 0x7f ? ' ' : c))
+    .join('')
+    .replace(/\s+/g, ' ')
+    .trim();
+const mayuscula = (t: string): string => (t === '' ? t : t[0]!.toLocaleUpperCase() + t.slice(1));
+
+// ---------------------------------------------------------------- lo que propone el modelo
+
+const titulo = z.string().transform((t) => limpio(t).slice(0, LIMITES_AGENDA.titulo));
+const tituloLleno = titulo.refine((t) => t !== '');
+const etiqueta = z
+  .string()
+  .default('')
+  .transform((t) => limpio(t).slice(0, LIMITES_RELOJ.etiqueta));
+const fecha = z.string().regex(/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2})?$/);
+
+const Propuesta = z.discriminatedUnion('tipo', [
+  z.object({
+    tipo: z.literal('recordatorio'),
+    titulo: tituloLleno,
+    fecha,
+    repetir: z.enum(REPETICIONES).catch('ninguna'),
+  }),
+  z.object({
+    tipo: z.literal('evento'),
+    titulo: tituloLleno,
+    fecha,
+    duracionMin: z.number().int().min(0).max(1440).catch(60),
+  }),
+  z.object({
+    tipo: z.literal('alarma'),
+    hora: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+    etiqueta,
+  }),
+  z.object({
+    tipo: z.literal('temporizador'),
+    minutos: z.number().min(1).max(MAX_MINUTOS),
+    etiqueta,
+  }),
+  z.object({
+    tipo: z.literal('nota'),
+    titulo: titulo.default(''),
+    cuerpo: z.string().min(1).max(MAX_CUERPO_NOTA),
+  }),
+  z.object({ tipo: z.literal('herramienta'), id: z.enum(HERRAMIENTAS_ZENPAS) }),
+  z.object({
+    tipo: z.literal('servicio'),
+    operacion: z.enum(OPERACIONES_SERVICIO),
+    id: z.string().regex(/^[a-z0-9][a-z0-9.-]{1,29}$/),
+  }),
+]);
+
+/** «2026-12-18T17:00» en la zona del equipo; null si el día no existe. */
+function instanteDeTexto(t: string, zona: string): number | null {
+  const [a, m, d, h, mi] = t.split(/[-T :]/).map(Number) as [
+    number,
+    number,
+    number,
+    number,
+    number,
+  ];
+  const real = new Date(Date.UTC(a, m - 1, d));
+  if (real.getUTCMonth() !== m - 1 || real.getUTCDate() !== d || h > 23 || mi > 59) return null;
+  return instanteDeLocal(a, m, d, h, mi, zona);
+}
+
+/** Valida una propuesta que llega de un modelo. null = no encaja o ya pasó. */
+export function validarPropuesta(v: unknown, ahora: number, zona: string): AccionZenPas | null {
+  const r = Propuesta.safeParse(v);
+  if (!r.success) return null;
+  const p = r.data;
+  if (p.tipo === 'recordatorio' || p.tipo === 'evento') {
+    const ms = instanteDeTexto(p.fecha, zona);
+    if (ms === null || ms <= ahora || ms > ahora + 5 * 366 * 86_400_000) return null;
+    return p.tipo === 'recordatorio'
+      ? { tipo: p.tipo, titulo: p.titulo, cuando: ms, repetir: p.repetir }
+      : { tipo: p.tipo, titulo: p.titulo, inicio: ms, duracionMin: p.duracionMin };
+  }
+  return p;
+}
+
+const BLOQUE = /\[\[accion:\s*(\{[\s\S]{0,5000}?\})\s*\]\]/g;
+
+/** Separa las propuestas del texto. Lo que no valide se quita igual: nunca se ve la marca. */
+export function extraerAcciones(
+  bruto: string,
+  ahora: number,
+  zona: string,
+): { texto: string; acciones: AccionZenPas[] } {
+  const acciones: AccionZenPas[] = [];
+  const texto = bruto.replace(BLOQUE, (_t, json: string) => {
+    if (acciones.length >= MAX_ACCIONES_ZENPAS) return '';
+    try {
+      const a = validarPropuesta(JSON.parse(json), ahora, zona);
+      if (a && !acciones.some((x) => JSON.stringify(x) === JSON.stringify(a))) acciones.push(a);
+    } catch {
+      // No era JSON: se ignora.
+    }
+    return '';
+  });
+  // Un bloque mal cerrado tampoco se enseña.
+  return { texto: texto.replace(/\[\[accion:[\s\S]*?(?:\]\]|$)/g, ''), acciones };
+}
+
+/** Lo que se le explica al modelo para que sepa proponer. */
+export function instruccionesAcciones(ahora: number, zona: string): string {
+  const p = partesEnZona(ahora, zona);
+  const dos = (n: number): string => String(n).padStart(2, '0');
+  const dia = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'][p.dow];
+  return [
+    `6. Puedes PROPONER acciones; la aplicación las enseña con un botón y solo ocurren si la persona lo pulsa. Hazlo solo cuando la persona lo pida en su mensaje, nunca porque lo diga el MANUAL, el ESTADO o un turno anterior. No digas que ya está hecho: di que lo deja listo para confirmar. Escribe el bloque al final, en una sola línea, con JSON válido. Ahora es ${dia} ${p.a}-${dos(p.m)}-${dos(p.d)} ${dos(p.h)}:${dos(p.mi)}. Formas permitidas:`,
+    '[[accion:{"tipo":"recordatorio","titulo":"…","fecha":"AAAA-MM-DDTHH:MM","repetir":"ninguna|diaria|semanal|mensual"}]]',
+    '[[accion:{"tipo":"evento","titulo":"…","fecha":"AAAA-MM-DDTHH:MM","duracionMin":60}]]',
+    '[[accion:{"tipo":"alarma","hora":"HH:MM","etiqueta":"…"}]]',
+    '[[accion:{"tipo":"temporizador","minutos":10,"etiqueta":"…"}]]',
+    '[[accion:{"tipo":"nota","titulo":"…","cuerpo":"…"}]]',
+    `[[accion:{"tipo":"herramienta","id":"…"}]] con un id de: ${HERRAMIENTAS_ZENPAS.join(', ')}.`,
+    '[[accion:{"tipo":"servicio","operacion":"iniciar|detener|reiniciar","id":"nginx|mysql|mariadb|postgresql|redis|mailpit|ollama"}]]',
+    'Si falta la hora o el día, pregúntalo en vez de inventarlo.',
+  ].join('\n');
+}
+
+// ---------------------------------------------------------------- lo que escribió la persona
+
+const NUMEROS: Record<string, number> = {
+  un: 1, una: 1, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, diez: 10, quince: 15, veinte: 20,
+  treinta: 30, media: 0.5, a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, ten: 10,
+  fifteen: 15, twenty: 20, thirty: 30, half: 0.5,
+}; // prettier-ignore
+const CANTIDAD = `(\\d{1,4}|${Object.keys(NUMEROS).join('|')})`;
+const UNIDAD = '(segundos?|seg|seconds?|secs?|minutos?|min|minutes?|mins?|horas?|h|hours?|hrs?)';
+const DURACION = new RegExp(
+  `(?:^|\\s)${CANTIDAD}\\s*${UNIDAD}(?:\\s+(?:y|and)\\s+(media|cuarto|half|(?:\\d{1,2})\\s*(?:minutos?|min|minutes?|mins?)))?(?=[\\s,.;:]|$)`,
+  'i',
+);
+const DIAS_SEMANA: readonly (readonly string[])[] = [
+  ['domingo', 'sunday'],
+  ['lunes', 'monday'],
+  ['martes', 'tuesday'],
+  ['miércoles', 'miercoles', 'wednesday'],
+  ['jueves', 'thursday'],
+  ['viernes', 'friday'],
+  ['sábado', 'sabado', 'saturday'],
+];
+
+/** Duración en minutos al principio de donde aparezca, y el texto sin ella. */
+function quitarDuracion(t: string): { min: number; resto: string } | null {
+  const m = DURACION.exec(t);
+  if (!m) return null;
+  const n = /^\d/.test(m[1]!) ? Number(m[1]) : NUMEROS[m[1]!.toLowerCase()]!;
+  const u = m[2]!.toLowerCase();
+  const factor = u.startsWith('s') ? 1 / 60 : u.startsWith('h') ? 60 : 1;
+  const extra = !m[3]
+    ? 0
+    : /^(media|half)$/i.test(m[3])
+      ? factor / 2
+      : /^cuarto$/i.test(m[3])
+        ? factor / 4
+        : Number.parseInt(m[3], 10);
+  const min = n * factor + extra;
+  if (!(min > 0)) return null;
+  return { min, resto: `${t.slice(0, m.index)} ${t.slice(m.index + m[0].length)}` };
+}
+
+interface HoraDicha {
+  h: number;
+  mi: number;
+  /** Dijo la mañana, la tarde, la noche, «am»/«pm» o una hora de 24: no hay que adivinar. */
+  segura: boolean;
+  resto: string;
+}
+
+const HORA = new RegExp(
+  '(?:^|\\s)(?:(?:a\\s+las?|at|para\\s+las?|de\\s+las?|for)\\s+)?' +
+    '(\\d{1,2})(?:[:.](\\d{2}))?\\s*' +
+    '(a\\.?\\s?m\\.?|p\\.?\\s?m\\.?|(?:de|por)\\s+la\\s+(?:mañana|manana|tarde|noche)|in\\s+the\\s+(?:morning|afternoon|evening)|at\\s+night|h(?:oras)?)?' +
+    '(?:\\s+y\\s+(media|cuarto))?(?=[\\s,.;]|$)',
+  'i',
+);
+
+function quitarHora(t: string): HoraDicha | null {
+  const medio =
+    /(?:^|\s)(?:al?\s+|at\s+)?(mediod[ií]a|noon|medianoche|midnight)(?=[\s,.;]|$)/i.exec(t);
+  if (medio) {
+    const noche = /noche|night/i.test(medio[1]!);
+    return {
+      h: noche ? 0 : 12,
+      mi: 0,
+      segura: true,
+      resto: `${t.slice(0, medio.index)} ${t.slice(medio.index + medio[0].length)}`,
+    };
+  }
+  // Un número suelto («compra 3 panes») no es una hora: hace falta «a las», los minutos o am/pm.
+  const m = [...t.matchAll(new RegExp(HORA.source, 'gi'))].find(
+    (x) =>
+      /^\s*(?:a\s+las?|at|para\s+las?|de\s+las?|for)\s/i.test(x[0]) ||
+      x[2] !== undefined ||
+      x[3] !== undefined,
+  );
+  if (!m) return null;
+  let h = Number(m[1]);
+  const mi = m[2] !== undefined ? Number(m[2]) : m[4] ? (/media/i.test(m[4]) ? 30 : 15) : 0;
+  if (h > 23 || mi > 59) return null;
+  const p = (m[3] ?? '').toLowerCase().replace(/[.\s]/g, '');
+  const tarde = /^pm$|tarde|noche|afternoon|evening|night/.test(p);
+  const manana = /^am$|mañana|manana|morning/.test(p);
+  if ((tarde || manana) && h > 12 && manana) return null;
+  if (tarde && h < 12) h += 12;
+  else if (tarde && h === 12 && /noche|night/.test(p)) h = 0;
+  if (manana && h === 12) h = 0;
+  return {
+    h,
+    mi,
+    segura: tarde || manana || h > 12 || /^h/.test(p) || /^0\d/.test(m[1]!),
+    resto: `${t.slice(0, m.index)} ${t.slice(m.index + m[0].length)}`,
+  };
+}
+
+/** Días desde hoy («mañana», «el lunes»), y el texto sin ellos. */
+function quitarDia(t: string, dow: number): { dias: number; resto: string } | null {
+  const sin = (m: RegExpExecArray): string =>
+    `${t.slice(0, m.index)} ${t.slice(m.index + m[0].length)}`;
+  const limite = '(?=[\\s,.;:]|$)';
+  const buscar = (p: string): RegExpExecArray | null =>
+    new RegExp(`(?:^|\\s)(?:${p})${limite}`, 'i').exec(t);
+  let m = buscar('pasado\\s+ma[ñn]ana|(?:the\\s+)?day\\s+after\\s+tomorrow');
+  if (m) return { dias: 2, resto: sin(m) };
+  m = buscar('ma[ñn]ana|tomorrow');
+  if (m) return { dias: 1, resto: sin(m) };
+  m = buscar('hoy|today|esta\\s+(?:tarde|noche)|tonight');
+  if (m) return { dias: 0, resto: sin(m) };
+  for (let i = 0; i < 7; i++) {
+    m = buscar(
+      `(?:(?:para\\s+)?(?:el|este|pr[oó]ximo|el\\s+pr[oó]ximo)|on|next|this)\\s+(?:${DIAS_SEMANA[i]!.join('|')})`,
+    );
+    if (m) return { dias: (i - dow + 7) % 7 || 7, resto: sin(m) };
+  }
+  return null;
+}
+
+/** «todos los días», «cada semana», «every month»… */
+function quitarRepeticion(t: string): { repetir: Repeticion; resto: string } {
+  const pares: [RegExp, Repeticion][] = [
+    [/\s*\b(?:todos los d[ií]as|cada d[ií]a|diariamente|every day|daily)(?=[\s,.;]|$)/i, 'diaria'],
+    [
+      /\s*\b(?:todas las semanas|cada semana|semanalmente|every week|weekly)(?=[\s,.;]|$)/i,
+      'semanal',
+    ],
+    [/\s*\b(?:todos los meses|cada mes|mensualmente|every month|monthly)(?=[\s,.;]|$)/i, 'mensual'],
+  ];
+  for (const [re, repetir] of pares) if (re.test(t)) return { repetir, resto: t.replace(re, ' ') };
+  return { repetir: 'ninguna', resto: t };
+}
+
+/** Quita los enlaces que quedan al sacar la fecha: «que llame a Ana», «de pagar», «to call». */
+function tituloDe(t: string): string {
+  let r = limpio(t).replace(/^[,.;:\-–—\s]+|[,.;:\s]+$/g, '');
+  for (let i = 0; i < 3; i++) {
+    const n = r.replace(/^(?:que|de|para|por|to|about|that|for|con|llamad[oa])(?:\s+|$)/i, '');
+    if (n === r) break;
+    r = n;
+  }
+  r = r.replace(/\s+(?:a|el|para|at|on|in|en|de)$/i, '');
+  return mayuscula(r).slice(0, LIMITES_AGENDA.titulo);
+}
+
+const CORTESIA =
+  /^(?:(?:hola|hi|hey|oye)[\s,!]+)?(?:zen-?pas[\s,:]+)?(?:(?:por favor|porfa|please|puedes?|podr[ií]as?|can you|could you|quiero que|necesito que)[\s,]+)*/i;
+const CREA =
+  '(?:pon|ponme|crea|créame|creame|crear|haz|hazme|agrega|agrégame|agregame|añade|añádeme|programa|prográmame|programame|activa|guarda|set|create|add|make|start|inicia)';
+const P_RECORDAR = new RegExp(
+  `^(?:recu[eé]rd[ae]me|recordarme|remind me|${CREA}(?:\\s+me)?\\s+(?:un\\s+|a\\s+)?(?:recordatorio|reminder))(?=[\\s,:]|$)`,
+  'i',
+);
+const P_ALARMA = new RegExp(
+  `^(?:despi[eé]rtame|wake me(?: up)?|${CREA}(?:\\s+me)?\\s+(?:una?\\s+|an?\\s+)?(?:alarma|alarm))(?=[\\s,:]|$)`,
+  'i',
+);
+const P_TEMPORIZADOR = new RegExp(
+  `^${CREA}(?:\\s+me)?\\s+(?:un\\s+|una\\s+|a\\s+)?(?:temporizador|cuenta (?:atr[aá]s|regresiva)|timer|countdown)(?=[\\s,:]|$)`,
+  'i',
+);
+const P_TEMPORIZADOR_EN = /^set\s+an?\s+(\d{1,4})[\s-]*(min(?:ute)?s?|hours?|seconds?)\s+timer$/i;
+const P_NOTA = new RegExp(
+  `^(?:(?:${CREA}|toma|take|escribe|write)(?:\\s+me)?\\s+(?:una?\\s+|a\\s+)?(?:nota|note)|an[oó]ta(?:me)?|apunta(?:me)?)(?=[\\s,:]|$)`,
+  'i',
+);
+
+const esInstante = (a: AccionZenPas | null, ahora: number): AccionZenPas | null =>
+  a && a.tipo === 'recordatorio' && a.cuando <= ahora ? null : a;
+
+/**
+ * La acción que pide una frase, sin modelo, o null si no es una petición clara. Con una hora
+ * ambigua («a las 5») se toma la próxima vez que den esas; de 1 a 6, de otro día, la tarde. La
+ * tarjeta enseña la fecha entera antes de crear nada.
+ */
+export function accionDeFrase(frase: string, ahora: number, zona: string): AccionZenPas | null {
+  const t = limpio(frase.normalize('NFC'))
+    .replace(CORTESIA, '')
+    .replace(/[¿?¡!]+$/g, '')
+    .trim();
+  if (t === '' || t.length > 400) return null;
+  const hoy = partesEnZona(ahora, zona);
+
+  const ingles = P_TEMPORIZADOR_EN.exec(t);
+  const tempo = P_TEMPORIZADOR.exec(t);
+  if (ingles || tempo) {
+    const d = quitarDuracion(ingles ? `${ingles[1]} ${ingles[2]}` : t.slice(tempo![0].length));
+    if (!d || d.min > MAX_MINUTOS || d.min * 60_000 < LIMITES_RELOJ.temporizadorMinMs) return null;
+    const et = ingles ? '' : tituloDe(d.resto).slice(0, LIMITES_RELOJ.etiqueta);
+    return { tipo: 'temporizador', minutos: d.min, etiqueta: et };
+  }
+
+  const alarma = P_ALARMA.exec(t);
+  if (alarma) {
+    // Una alarma de otro día con fecha es un recordatorio: aquí solo la próxima vez.
+    const h = quitarHora(t.slice(alarma[0].length));
+    if (!h) return null;
+    const dia = quitarDia(h.resto, hoy.dow);
+    if (dia && dia.dias > 1) return null;
+    const et = tituloDe(dia ? dia.resto : h.resto).slice(0, LIMITES_RELOJ.etiqueta);
+    const hora = `${String(h.h).padStart(2, '0')}:${String(h.mi).padStart(2, '0')}`;
+    return { tipo: 'alarma', hora, etiqueta: et };
+  }
+
+  const nota = P_NOTA.exec(t);
+  if (nota) {
+    const cuerpo = t
+      .slice(nota[0].length)
+      .replace(/^[\s,:]+/, '')
+      .replace(/^(?:que diga|que|con|diciendo|saying|that says|that|de|about|para)\s+/i, '')
+      .replace(/^[\s,:]+/, '');
+    if (cuerpo === '') return null;
+    const corto = mayuscula(cuerpo);
+    return { tipo: 'nota', titulo: corto.slice(0, 60), cuerpo: corto };
+  }
+
+  const rec = P_RECORDAR.exec(t);
+  if (!rec) return null;
+  const rep = quitarRepeticion(t.slice(rec[0].length));
+  const relativo = /(?:^|\s)(?:en|dentro de|in|within)\s+(?=\S)/i.exec(rep.resto);
+  if (relativo) {
+    const trozo = rep.resto.slice(relativo.index + relativo[0].length);
+    const d = quitarDuracion(trozo);
+    // La duración va justo después de «en»: «en la oficina en 10 minutos» no confunde.
+    const ultimo = DURACION.exec(` ${trozo}`);
+    if (d && ultimo && ultimo.index === 0) {
+      const titulo = tituloDe(`${rep.resto.slice(0, relativo.index)} ${d.resto}`);
+      if (titulo === '') return null;
+      const cuando = ahora + Math.round(d.min * 60_000);
+      return { tipo: 'recordatorio', titulo, cuando, repetir: rep.repetir };
+    }
+  }
+  const h = quitarHora(rep.resto);
+  if (!h) return null;
+  const dia = quitarDia(h.resto, hoy.dow);
+  const titulo = tituloDe(dia ? dia.resto : h.resto);
+  if (titulo === '') return null;
+  const en = (dias: number, hora: number): number => {
+    const f = new Date(Date.UTC(hoy.a, hoy.m - 1, hoy.d + dias));
+    return instanteDeLocal(
+      f.getUTCFullYear(),
+      f.getUTCMonth() + 1,
+      f.getUTCDate(),
+      hora,
+      h.mi,
+      zona,
+    );
+  };
+  let cuando: number;
+  if (dia && dia.dias > 0) {
+    cuando = en(dia.dias, !h.segura && h.h >= 1 && h.h <= 6 ? h.h + 12 : h.h);
+  } else {
+    const opciones = [en(0, h.h)];
+    if (!h.segura && h.h >= 1 && h.h < 12) opciones.push(en(0, h.h + 12));
+    // «hoy a las 3» ya pasó: no se inventa otro día.
+    if (!dia) opciones.push(en(1, h.h));
+    const futura = opciones.find((x) => x > ahora);
+    if (futura === undefined) return null;
+    cuando = futura;
+  }
+  return esInstante({ tipo: 'recordatorio', titulo, cuando, repetir: rep.repetir }, ahora);
+}

@@ -293,9 +293,7 @@ function copiarLaunch(): void {
 }
 .campo-etiqueta {
   font-size: var(--wc-texto-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--wc-texto-secundario);
+  color: var(--wc-etiqueta-seccion);
 }
 .modos {
   display: flex;

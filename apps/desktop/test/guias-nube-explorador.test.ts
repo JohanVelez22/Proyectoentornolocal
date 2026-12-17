@@ -146,7 +146,12 @@ describe('guías de la nube', () => {
         h(NNotificationProvider, null, () =>
           h(NMessageProvider, null, () =>
             h(NDialogProvider, null, () =>
-              h(GuiasNubeGratis, { onPlantilla: (n: string) => elegidas.push(n) }),
+              h(GuiasNubeGratis, {
+                omniUrl: 'http://127.0.0.1:20128/v1',
+                omniAbierto: false,
+                omniEstado: 'No instalado',
+                onPlantilla: (n: string) => elegidas.push(n),
+              }),
             ),
           ),
         ),
@@ -155,8 +160,8 @@ describe('guías de la nube', () => {
     montados.push({ app, el });
     await nextTick();
     const tarjetas = el.querySelectorAll('.guia-tarjeta');
-    // Las ocho de la nube y «Free LLM API» (P11), con la misma forma.
-    expect(tarjetas).toHaveLength(9);
+    // Las ocho de la nube, «Free LLM API» (P11) y OmniRoute (17-dic), con la misma forma.
+    expect(tarjetas).toHaveLength(10);
     for (const t of tarjetas) {
       expect(t.classList.contains('wc-tarjeta-tema')).toBe(true);
       expect(t.querySelector('h4')).not.toBeNull();

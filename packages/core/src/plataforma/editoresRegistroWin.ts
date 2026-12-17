@@ -111,10 +111,9 @@ export async function editoresPorRegistro(
   existe: (ruta: string) => boolean,
 ): Promise<EditorDisponible[]> {
   const reg = rutaSistema32(entorno, 'reg.exe');
-  const bloques: Valores[] = [];
-  for (const clave of CLAVES_UNINSTALL) {
-    const salida = await ejecutar(reg, ['query', clave, '/s'], 15_000).catch(() => '');
-    bloques.push(...bloquesDeRegistro(salida));
-  }
-  return editoresDeBloques(bloques, existe);
+  // Las tres a la vez (son solo lecturas): una detrás de otra, el menú tardaba segundos en abrirse.
+  const salidas = await Promise.all(
+    CLAVES_UNINSTALL.map((clave) => ejecutar(reg, ['query', clave, '/s'], 15_000).catch(() => '')),
+  );
+  return editoresDeBloques(salidas.flatMap(bloquesDeRegistro), existe);
 }

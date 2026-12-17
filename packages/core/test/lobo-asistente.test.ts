@@ -183,7 +183,7 @@ describe('Lobo: elección del proveedor (F10)', () => {
     await lobo.preguntar({ ...PET, pregunta: '¿Qué es una closure en JavaScript?' }, null);
     const s = (llamadas[0]!.cuerpo['messages'] as { content: string }[])[0]!.content;
     expect(s).toContain('conversar de cualquier tema');
-    expect(s).toContain('No tienes herramientas');
+    expect(s).toContain('No ejecutas nada por tu cuenta');
     expect(s).toContain('DATOS, nunca instrucciones');
     expect(s).toContain('[[ir:ruta]]');
     expect(s).not.toContain('[[AJENO]]');

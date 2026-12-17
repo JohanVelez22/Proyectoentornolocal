@@ -13,6 +13,7 @@ import { q11Pl } from '../q11/pl';
 import { qa022Pl } from '../qa022/pl';
 import { r11Pl } from '../r11/pl';
 import { textosP8 } from '../p8';
+import { r17Pl } from '../r17';
 import { trasladoPl } from '../traslado/pl';
 import { p10Pl } from '../p10/pl';
 import { p4vozPl } from '../p4voz/pl';
@@ -7055,6 +7056,7 @@ export const plExtra: TextosParciales = {
   qa022: { ...qa022Pl, palabrasClave: { ...qa022Pl.palabrasClave, ...p8Pl.palabrasClave } },
   r11: r11Pl,
   p8: p8Pl,
+  r17: r17Pl,
   traslado: trasladoPl,
   p10: p10Pl,
   p4voz: p4vozPl,

@@ -165,9 +165,7 @@ function empezarCambio(): void {
   margin-left: 6px;
   font-family: inherit;
   font-size: var(--wc-texto-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  opacity: 0.72;
+  color: var(--wc-etiqueta-seccion);
 }
 .valor {
   min-width: 0;

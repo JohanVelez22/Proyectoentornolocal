@@ -21,7 +21,9 @@
  * Los botones «Sí»/«No» (id aleatorio de un solo uso, 60 s) quedan para el aviso de la nube.
  */
 import {
+  analizarAlarma,
   analizarBorrar,
+  analizarNota,
   analizarEditar,
   analizarRecordar,
   lineaRecordatorio,
@@ -181,7 +183,14 @@ export interface DepsOrdenes {
 }
 
 /** P4b: órdenes de la Agenda (la primera es una consulta; las demás, acciones con PIN). */
-const ORDENES_AGENDA = ['agenda', 'recordar', 'editar_recordatorio', 'borrar_recordatorio'];
+const ORDENES_AGENDA = [
+  'agenda',
+  'recordar',
+  'editar_recordatorio',
+  'borrar_recordatorio',
+  'nota',
+  'alarma',
+];
 
 interface Confirmacion {
   chatId: number;
@@ -631,6 +640,30 @@ export class Ordenes {
             cuando,
           });
           return ta.editado;
+        };
+      } else if (nombre === 'nota') {
+        const texto = analizarNota(argumento);
+        if (texto === null) {
+          await enviar(ta.formatoNota);
+          return;
+        }
+        titulo = texto.split('\n')[0]!;
+        pregunta = conDatos(ta.confirmarNota, titulo, null);
+        ejecutar = async () => {
+          await ag.crearNota(texto);
+          return ta.notaCreada;
+        };
+      } else if (nombre === 'alarma') {
+        const a = analizarAlarma(argumento);
+        if (a === null) {
+          await enviar(ta.formatoAlarma);
+          return;
+        }
+        titulo = a.etiqueta || a.hora;
+        pregunta = poner(ta.confirmarAlarma, { hora: a.hora });
+        ejecutar = async () => {
+          await ag.crearAlarma(a.hora, a.etiqueta);
+          return ta.alarmaCreada;
         };
       } else {
         const codigo = analizarBorrar(argumento);

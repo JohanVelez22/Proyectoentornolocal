@@ -1,5 +1,12 @@
 <script setup lang="ts">
-import { ArrowForward, Checkmark } from '@vicons/ionicons5';
+import {
+  ArrowForward,
+  Checkmark,
+  GlobeOutline,
+  LayersOutline,
+  LockClosedOutline,
+  ServerOutline,
+} from '@vicons/ionicons5';
 import { NButton, NIcon } from 'naive-ui';
 import { computed, onMounted, ref, watch } from 'vue';
 import { api } from '../api';
@@ -15,7 +22,14 @@ import type { EstadoPrimerosPasos } from '@pel/core';
  * asistente de primeros pasos, que es quien pregunta y confirma.
  */
 const PASOS = ['servidor', 'stack', 'https', 'sitio'] as const;
+const ICONOS = {
+  servidor: ServerOutline,
+  stack: LayersOutline,
+  https: LockClosedOutline,
+  sitio: GlobeOutline,
+};
 const t = textos.primerosPasos;
+const t17 = textos.r17.inicio;
 const tg = textos.p11e.inicio;
 
 /** `hechos`: estado ya conocido (pruebas y muestras); sin él se pregunta al núcleo. */
@@ -81,12 +95,20 @@ const avance = computed(() =>
         :data-guia-paso="p"
         :data-hecho="listos[i] ? 'si' : 'no'"
       >
-        <span class="guia-marca" aria-hidden="true">
-          <NIcon v-if="listos[i]" :size="14"><Checkmark /></NIcon>
-          <template v-else>{{ i + 1 }}</template>
-        </span>
+        <div class="guia-alto" aria-hidden="true">
+          <span class="guia-icono"
+            ><NIcon :size="20"><component :is="ICONOS[p]" /></NIcon
+          ></span>
+          <span class="guia-marca">
+            <NIcon v-if="listos[i]" :size="14"><Checkmark /></NIcon>
+            <template v-else>{{ i + 1 }}</template>
+          </span>
+        </div>
         <span class="guia-nombre">{{ t.etiquetas[p] }}</span>
-        <span v-if="listos[i]" class="wc-solo-lector">{{ t.hecho }}</span>
+        <span class="guia-que">{{ t17.pasos[p] }}</span>
+        <span class="guia-estado">{{
+          listos[i] ? t.hecho : i === siguiente ? t17.siguiente : t17.pendiente
+        }}</span>
       </li>
     </ol>
     <p class="guia-leer">
@@ -157,13 +179,48 @@ const avance = computed(() =>
   padding: 0;
   list-style: none;
 }
+/* Cuatro recuadros iguales: icono y número arriba, nombre, para qué sirve y en qué va. */
 .guia-pasos li {
+  --tono: var(--wc-texto-secundario);
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-1);
+  min-width: 0;
+  padding: var(--wc-esp-4);
+  border: 1px solid var(--wc-borde-suave);
+  border-radius: var(--wc-radio-md);
+  background: var(--wc-superficie-elevada);
+  color: var(--wc-texto-secundario);
+  transition:
+    border-color var(--wc-hecho-dur) ease,
+    background-color var(--wc-hecho-dur) ease;
+}
+.guia-alto {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: var(--wc-esp-2);
-  min-width: 0;
-  font-size: var(--wc-texto-md);
-  color: var(--wc-texto-secundario);
+  margin-bottom: var(--wc-esp-2);
+}
+.guia-icono {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--wc-radio-md);
+  color: var(--tono);
+  background: color-mix(in srgb, var(--tono) 12%, transparent);
+}
+.guia-que {
+  font-size: var(--wc-texto-sm);
+  line-height: 1.45;
+}
+.guia-estado {
+  margin-top: auto;
+  padding-top: var(--wc-esp-2);
+  color: var(--tono);
+  font-size: var(--wc-texto-xs);
+  font-weight: 600;
 }
 .guia-marca {
   display: grid;
@@ -181,21 +238,27 @@ const avance = computed(() =>
     border-color var(--wc-hecho-dur) ease;
 }
 .guia-nombre {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  color: var(--wc-texto-principal);
+  font-size: var(--wc-texto-md);
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
 .guia-pasos li.siguiente {
-  color: var(--wc-texto-principal);
-  font-weight: 600;
+  --tono: var(--acento);
+  border-color: rgba(var(--acento-rgb), 0.55);
+  background: color-mix(in srgb, var(--acento) 6%, var(--wc-superficie-elevada));
+}
+.guia-pasos li.siguiente .guia-estado {
+  color: var(--texto-enlace);
 }
 .guia-pasos li.siguiente .guia-marca {
   border-color: var(--acento);
   color: var(--acento);
 }
 .guia-pasos li.hecho {
-  color: var(--wc-hecho);
-  font-weight: 600;
+  --tono: var(--wc-hecho);
+  border-color: color-mix(in srgb, var(--wc-hecho) 45%, transparent);
+  background: color-mix(in srgb, var(--wc-hecho) 6%, var(--wc-superficie-elevada));
 }
 .guia-pasos li.hecho .guia-marca {
   border-color: var(--wc-hecho);
@@ -222,8 +285,14 @@ const avance = computed(() =>
     flex-wrap: wrap;
   }
 }
+@media (max-width: 560px) {
+  .guia-pasos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .guia-barra span,
+  .guia-pasos li,
   .guia-marca {
     transition: none;
   }

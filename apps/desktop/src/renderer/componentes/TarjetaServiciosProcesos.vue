@@ -69,9 +69,7 @@ const resto = computed(() => servicios.visibles.filter((s) => !enTabla.value.has
   margin: 0 0 var(--wc-esp-2);
   font-size: var(--wc-texto-xs);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  opacity: 0.75;
+  color: var(--wc-etiqueta-seccion);
 }
 .lista {
   list-style: none;

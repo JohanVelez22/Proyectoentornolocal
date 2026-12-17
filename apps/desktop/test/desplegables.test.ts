@@ -22,12 +22,13 @@ describe('desplegables', () => {
     expect(fallos).toEqual([]);
   });
 
-  it('los envoltorios fijan bottom-start', () => {
+  it('los envoltorios abren hacia abajo; el de acciones, además, mide para no cortarse', () => {
     const base = join(RAIZ, 'componentes');
     const d = readFileSync(join(base, 'Desplegable.vue'), 'utf8');
     const m = readFileSync(join(base, 'MenuDesplegable.vue'), 'utf8');
     expect(d).toContain('placement="bottom-start"');
-    expect(m).toContain('placement="bottom-start"');
+    expect(m).toContain(':placement="sitio.colocacion"');
+    expect(m).toContain("'bottom-start'");
     expect(m).toContain(':flip="false"');
   });
 });

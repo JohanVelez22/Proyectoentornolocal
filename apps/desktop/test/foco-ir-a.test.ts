@@ -7,10 +7,10 @@ const fuente = (...r: string[]): string =>
   readFileSync(join(__dirname, '..', 'src', 'renderer', ...r), 'utf8');
 
 describe('«Ir a…» con foco: cada botón cae sobre su elemento', () => {
-  it('destinoInstalar lleva a Servicios con el foco de la fila «Instalar» del servicio', () => {
+  it('destinoInstalar lleva a Servicios › Sin instalar con el foco de la fila «Instalar» del servicio', () => {
     expect(focoInstalar('ollama')).toBe('instalar:ollama');
     expect(destinoInstalar('ollama')).toEqual({
-      name: 'servicios',
+      name: 'servicios.sinInstalar',
       query: { foco: 'instalar:ollama' },
     });
   });

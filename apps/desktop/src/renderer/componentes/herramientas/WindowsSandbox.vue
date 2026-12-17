@@ -24,6 +24,7 @@ import { PASOS_SANDBOX, estadosSandbox } from '../../utilidades/pasosAsistentes'
 import { olvidarDisponibilidadSandbox } from '../SeccionSandboxSitio.vue';
 import ProgresoInstalacion from '../ProgresoInstalacion.vue';
 import AsistentePasos from '../comun/AsistentePasos.vue';
+import Callout from '../Callout.vue';
 import BotonConMotivo from '../comun/BotonConMotivo.vue';
 import RegistroPasos from './RegistroPasos.vue';
 
@@ -44,6 +45,8 @@ import RegistroPasos from './RegistroPasos.vue';
 const t = textos.r11.sandbox;
 const ts = textos.sandbox;
 const tp = textos.p3.sandbox;
+const tw = textos.herramientas.wsl;
+const t17 = textos.r17.sandbox;
 const { ejecutar, ocupado } = useAccion();
 const segundosActivar = useCronometroSegun(() => ocupado('activar'));
 
@@ -191,6 +194,14 @@ async function cancelarReinicio(): Promise<void> {
 
 function abrirHomeAPro(): void {
   solicitudes.herramienta = 'edicionWindows';
+}
+
+// ---- Características de Windows (la misma ventana y la misma guía que en WSL) ----
+
+const caracteristicasNo = ref(false);
+async function abrirCaracteristicas(): Promise<void> {
+  const ok = await ejecutar('caracteristicas', () => api().herramientas.wslAbrirCaracteristicas());
+  caracteristicasNo.value = ok === false;
 }
 
 // ---- Usar ----
@@ -478,6 +489,46 @@ function confirmar(): void {
       </template>
     </AsistentePasos>
 
+    <!-- Siempre a mano, igual que en WSL. En Home la opción no existe: no se ofrece. -->
+    <section
+      v-if="motivo !== 'edicion-home' && motivo !== 'no-windows'"
+      class="wsb-windows"
+      data-testid="sandbox-windows"
+    >
+      <h3 class="wsb-titulo-opciones">{{ tw.windowsTitulo }}</h3>
+      <p class="herr-tenue">{{ t17.windowsTexto }}</p>
+      <div class="herr-fila">
+        <NButton
+          type="primary"
+          ghost
+          :loading="ocupado('caracteristicas')"
+          data-testid="sandbox-caracteristicas"
+          @click="abrirCaracteristicas"
+        >
+          {{ tw.abrirCaracteristicas }}
+        </NButton>
+      </div>
+      <div
+        class="wsb-guia wc-articulo wc-articulo--en-tarjeta wc-tarjeta-tema wc-tarjeta-tema--fija"
+      >
+        <strong>{{ t17.guiaTitulo }}</strong>
+        <ol>
+          <li>{{ t17.guiaMarque }}</li>
+          <li>{{ t17.guiaSiGris }}</li>
+          <li>{{ textos.p6.wsl.guiaPaso3 }}</li>
+        </ol>
+        <Callout nivel="aviso">{{ textos.p6.wsl.guiaUac }}</Callout>
+      </div>
+      <p
+        v-if="caracteristicasNo"
+        class="herr-error"
+        role="alert"
+        data-testid="sandbox-caracteristicas-no"
+      >
+        {{ tw.caracteristicasNo }}
+      </p>
+    </section>
+
     <!-- Activar: confirmación firme -->
     <NModal
       :show="dialogoActivar"
@@ -594,6 +645,29 @@ function confirmar(): void {
 </template>
 
 <style scoped>
+.wsb-windows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-3);
+  padding-top: var(--wc-esp-3);
+  border-top: 1px solid var(--borde, rgba(128, 128, 128, 0.3));
+}
+.wsb-titulo-opciones {
+  margin: 0;
+  font-size: var(--wc-texto-md);
+}
+.wsb-guia {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-2);
+}
+.wsb-guia ol {
+  margin: 0;
+  padding-inline-start: 1.4em;
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-1);
+}
 .wsb-herr {
   max-width: 720px;
 }

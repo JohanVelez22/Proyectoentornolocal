@@ -26,8 +26,12 @@ const props = withDefaults(
     detalle?: DetalleModelo | null;
     /** Sin la ficha corta (p. ej. dentro de un desplegable estrecho). */
     soloIconos?: boolean;
+    /** Cada capacidad con su icono y su nombre (listas de modelos instalados). */
+    conNombre?: boolean;
+    /** Quién lo confirma, si no es Ollama. */
+    origen?: 'ollama' | 'lmstudio';
   }>(),
-  { estimadas: () => [], detalle: null, soloIconos: false },
+  { estimadas: () => [], detalle: null, soloIconos: false, conNombre: false, origen: 'ollama' },
 );
 
 const ICONOS: Record<CapacidadModelo, Component> = {
@@ -49,7 +53,7 @@ const iconos = computed(() =>
       c,
       icono: ICONOS[c],
       estimada,
-      ayuda: ayudaCapacidad(c, estimada, props.detalle?.contexto ?? null),
+      ayuda: ayudaCapacidad(c, estimada, props.detalle?.contexto ?? null, props.origen),
     };
   }),
 );
@@ -62,9 +66,13 @@ const iconos = computed(() =>
     :aria-label="t.aria"
     data-testid="capacidades-modelo"
   >
-    <span v-if="ficha" class="ficha" :title="t.detalle" data-testid="capacidades-ficha">{{
-      ficha
-    }}</span>
+    <span
+      v-if="ficha"
+      class="ficha"
+      :title="origen === 'ollama' ? t.detalle : undefined"
+      data-testid="capacidades-ficha"
+      >{{ ficha }}</span
+    >
     <!-- Dentro de un desplegable: el globo del sistema (un globo de Naive se cerraría con el menú). -->
     <template v-if="soloIconos">
       <span
@@ -84,13 +92,14 @@ const iconos = computed(() =>
         <template #trigger>
           <span
             class="icono"
-            :class="{ estimada: i.estimada }"
+            :class="{ estimada: i.estimada, nombrada: conNombre }"
             :aria-label="i.ayuda"
             role="img"
             tabindex="0"
             :data-capacidad="i.c"
             ><NIcon :size="14"><component :is="i.icono" /></NIcon
-          ></span>
+            ><span v-if="conNombre">{{ t.nombres[i.c] }}</span></span
+          >
         </template>
         {{ i.ayuda }}
       </NTooltip>
@@ -124,6 +133,13 @@ const iconos = computed(() =>
   background: rgba(var(--acento-rgb), 0.1);
   color: var(--texto-enlace);
   cursor: help;
+}
+.icono.nombrada {
+  width: auto;
+  gap: var(--wc-esp-1);
+  padding: 0 var(--wc-esp-2);
+  font-size: var(--wc-texto-xs);
+  white-space: nowrap;
 }
 .icono:focus-visible {
   outline: 2px solid var(--acento);

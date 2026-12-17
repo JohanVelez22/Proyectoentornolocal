@@ -407,10 +407,9 @@ const MAX = 500;
   text-align: left;
   font-size: var(--wc-texto-xs);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   background: var(--n-color, Canvas);
   border-bottom: 1px solid rgba(128, 128, 128, 0.3);
+  color: var(--wc-etiqueta-seccion);
 }
 .tabla td {
   padding: 8px;

@@ -33,7 +33,8 @@ const notification = useNotification();
 const telegram = useTelegram();
 
 const registro = ref<EntradaRegistroTelegram[]>([]);
-const comoChat = ref(false);
+/** Se abre como en Telegram; la lista con fechas completas queda a un toque. */
+const comoChat = ref(true);
 const ocupado = ref(false);
 
 /** El registro viene del más nuevo al más viejo; el chat se lee de arriba abajo. */
@@ -159,6 +160,14 @@ watch(
   },
 );
 
+/** Trozos de un mensaje: las órdenes (`/estado`) van en el color de los enlaces, como en Telegram. */
+const trozos = (texto: string): { orden: boolean; texto: string }[] =>
+  texto
+    .split(/(?<=^|\s)(\/[a-z_]{2,32})(?=\s|$|[.,:;])/)
+    .map((x, i) => ({ orden: i % 2 === 1, texto: x }))
+    .filter((x) => x.texto !== '');
+const bot = computed(() => telegram.estado?.bot ?? null);
+
 /** Duración de una nota: «0:07», «1:42». */
 const duracionNota = (s: number): string =>
   `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
@@ -211,6 +220,13 @@ function barras(r: EntradaRegistroTelegram): number[] {
 
     <!-- Q9: como en Telegram: lo propio a la derecha, el bot (el lobo) a la izquierda. -->
     <div v-else class="zona-pegada">
+      <div class="barra-chat">
+        <span class="avatar-barra" aria-hidden="true"><LoboCabeza :tamano="38" /></span>
+        <span class="quien"
+          ><strong>{{ bot?.nombre || 'Zen-Pas' }}</strong
+          ><small>{{ bot?.usuario ? `@${bot.usuario} · bot` : 'bot' }}</small></span
+        >
+      </div>
       <ol
         ref="listaChat"
         class="chat"
@@ -264,9 +280,12 @@ function barras(r: EntradaRegistroTelegram): number[] {
                   <summary>{{ tc.transcripcion }}</summary>
                   <span class="cuerpo" dir="auto">{{ f.r.texto }}</span>
                 </details>
-                <span v-else-if="f.r.voz === undefined" class="cuerpo" dir="auto">{{
-                  f.r.texto
-                }}</span>
+                <span v-else-if="f.r.voz === undefined" class="cuerpo con-hora" dir="auto"
+                  ><template v-for="(x, j) in trozos(f.r.texto)" :key="j"
+                    ><span v-if="x.orden" class="orden">{{ x.texto }}</span
+                    ><template v-else>{{ x.texto }}</template></template
+                  ></span
+                >
                 <span class="pie">
                   <time class="hora" :datetime="f.r.fecha">{{ hora(f.r.fecha) }}</time>
                   <NIcon
@@ -381,37 +400,100 @@ function barras(r: EntradaRegistroTelegram): number[] {
   }
 }
 /*
- * Q9: el chat con el aspecto de Telegram y los colores del tema: fondo con un patrón suave,
- * burbujas propias (verde WolfCore) a la derecha y del bot (superficie) a la izquierda, con colita.
+ * El chat con los colores de Telegram (claro, y el azul noche en oscuro): cabecera con el bot,
+ * fondo con dibujos, burbuja propia a la derecha y la del bot a la izquierda, con su colita y la
+ * hora dentro del globo. Colores propios a propósito: se tiene que reconocer de un vistazo.
  */
 /* Envuelve la conversación para colocar «Ir al final» encima (P1). */
 .zona-pegada {
+  --tg-barra: #ffffff;
+  --tg-fondo: linear-gradient(160deg, #dbddbb 0%, #b5d0a4 38%, #8fc1a4 70%, #d5d88d 100%);
+  --tg-dibujos: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22148%22 height=%22132%22 fill=%22none%22 stroke=%22%233d6b4a%22 stroke-width=%221.5%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M14 18l22-9-7 22-5-8z%22/%3E%3Cpath d=%22M70 12l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z%22/%3E%3Crect x=%22112%22 y=%2212%22 width=%2220%22 height=%2215%22 rx=%224%22/%3E%3Cpath d=%22M117 27v5l6-5%22/%3E%3Cpath d=%22M24 62c-7-6-4-13 1-13 3 0 4 3 4 3s1-3 4-3c5 0 8 7-9 17%22/%3E%3Ccircle cx=%2276%22 cy=%2262%22 r=%229%22/%3E%3Cpath d=%22M76 57v5l4 3%22/%3E%3Cpath d=%22M112 70V54l14-3v15%22/%3E%3Ccircle cx=%22109%22 cy=%2270%22 r=%223%22/%3E%3Ccircle cx=%22123%22 cy=%2266%22 r=%223%22/%3E%3Cpath d=%22M14 104h18v13H14z%22/%3E%3Cpath d=%22M14 104l9 7 9-7%22/%3E%3Cpath d=%22M66 114l6-16 14 10z%22/%3E%3Cpath d=%22M112 100l5-6 4 6 5-6v12a7 7 0 0 1-14 0z%22/%3E%3C/svg%3E');
+  --tg-dibujos-a: 0.2;
+  --tg-propia: #eeffde;
+  --tg-bot: #ffffff;
+  --tg-texto: #0f1419;
+  --tg-hora-propia: #35743a;
+  --tg-hora-bot: #5f6b76;
+  --tg-checks: #2f8f36;
+  --tg-enlace: #1c6fb8;
+  --tg-pastilla: rgba(42, 78, 50, 0.72);
+  --tg-voz: #3390ec;
   position: relative;
+  overflow: hidden;
+  background: var(--tg-fondo);
+  border: 1px solid var(--wc-borde-suave);
+  border-radius: var(--wc-radio-lg);
+  color: var(--tg-texto);
+}
+:root[data-tema='oscuro'] .zona-pegada {
+  --tg-barra: #17212b;
+  --tg-fondo: linear-gradient(160deg, #0e1621 0%, #12202f 55%, #0e1621 100%);
+  --tg-dibujos: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22148%22 height=%22132%22 fill=%22none%22 stroke=%22%237fa6cc%22 stroke-width=%221.5%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M14 18l22-9-7 22-5-8z%22/%3E%3Cpath d=%22M70 12l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z%22/%3E%3Crect x=%22112%22 y=%2212%22 width=%2220%22 height=%2215%22 rx=%224%22/%3E%3Cpath d=%22M117 27v5l6-5%22/%3E%3Cpath d=%22M24 62c-7-6-4-13 1-13 3 0 4 3 4 3s1-3 4-3c5 0 8 7-9 17%22/%3E%3Ccircle cx=%2276%22 cy=%2262%22 r=%229%22/%3E%3Cpath d=%22M76 57v5l4 3%22/%3E%3Cpath d=%22M112 70V54l14-3v15%22/%3E%3Ccircle cx=%22109%22 cy=%2270%22 r=%223%22/%3E%3Ccircle cx=%22123%22 cy=%2266%22 r=%223%22/%3E%3Cpath d=%22M14 104h18v13H14z%22/%3E%3Cpath d=%22M14 104l9 7 9-7%22/%3E%3Cpath d=%22M66 114l6-16 14 10z%22/%3E%3Cpath d=%22M112 100l5-6 4 6 5-6v12a7 7 0 0 1-14 0z%22/%3E%3C/svg%3E');
+  --tg-dibujos-a: 0.1;
+  --tg-propia: #2b5278;
+  --tg-bot: #182533;
+  --tg-texto: #f5f7fa;
+  --tg-hora-propia: #a9cbea;
+  --tg-hora-bot: #93a5b5;
+  --tg-checks: #7cc4ff;
+  --tg-enlace: #7cc0ff;
+  --tg-pastilla: rgba(24, 37, 51, 0.88);
+  --tg-voz: #5aa9ee;
+}
+.barra-chat {
+  display: flex;
+  align-items: center;
+  gap: var(--wc-esp-3);
+  padding: var(--wc-esp-2) var(--wc-esp-4);
+  background: var(--tg-barra);
+  border-bottom: 1px solid color-mix(in srgb, var(--tg-texto) 12%, transparent);
+}
+.avatar-barra {
+  display: inline-flex;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  overflow: hidden;
+}
+.quien {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+.quien strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.quien small {
+  color: var(--tg-hora-bot);
+  font-size: var(--wc-texto-xs);
 }
 .chat {
-  --burbuja-propia: color-mix(in srgb, var(--texto-ok) 18%, var(--wc-superficie-tarjeta));
-  --burbuja-bot: var(--wc-superficie-tarjeta);
-  --patron: color-mix(in srgb, currentColor 7%, transparent);
+  --burbuja-propia: var(--tg-propia);
+  --burbuja-bot: var(--tg-bot);
+  position: relative;
   list-style: none;
   margin: 0;
   padding: var(--wc-esp-3) var(--wc-esp-4);
-  max-height: max(360px, calc(100vh - 360px));
+  min-height: 280px;
+  max-height: max(360px, calc(100vh - 400px));
   overflow: auto;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  border-radius: var(--wc-radio-md);
-  border: 1px solid color-mix(in srgb, currentColor 10%, transparent);
-  background-color: color-mix(in srgb, var(--texto-ok) 4%, var(--wc-superficie-hundida));
-  background-image:
-    radial-gradient(var(--patron) 1.2px, transparent 1.6px),
-    radial-gradient(var(--patron) 1px, transparent 1.4px);
-  background-size:
-    22px 22px,
-    22px 22px;
-  background-position:
-    0 0,
-    11px 11px;
+  gap: var(--wc-esp-1);
+}
+/* Los dibujos van detrás de los mensajes y no se desplazan con ellos, como en Telegram. */
+.zona-pegada::before {
+  content: '';
+  position: absolute;
+  inset: 55px 0 0;
+  background-image: var(--tg-dibujos);
+  opacity: var(--tg-dibujos-a);
+  pointer-events: none;
 }
 .separador {
   align-self: center;
@@ -421,9 +503,8 @@ function barras(r: EntradaRegistroTelegram): number[] {
   display: inline-block;
   padding: 2px var(--wc-esp-3);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--wc-superficie-tarjeta) 85%, transparent);
-  border: 1px solid color-mix(in srgb, currentColor 10%, transparent);
-  color: var(--wc-texto-secundario);
+  background: var(--tg-pastilla);
+  color: #fff;
   font-size: var(--wc-texto-xs);
   font-weight: 600;
 }
@@ -458,9 +539,9 @@ function barras(r: EntradaRegistroTelegram): number[] {
   max-width: min(74%, 540px);
   padding: var(--wc-esp-2) var(--wc-esp-3) 4px;
   border-radius: 14px;
-  color: var(--wc-texto-principal);
-  font-size: var(--wc-texto-sm);
-  line-height: var(--wc-interlineado);
+  color: var(--tg-texto);
+  font-size: var(--wc-texto-md);
+  line-height: 1.4;
   box-shadow: 0 1px 1.5px color-mix(in srgb, #000 16%, transparent);
 }
 .burbuja.recibido {
@@ -494,13 +575,30 @@ function barras(r: EntradaRegistroTelegram): number[] {
 }
 .burbuja.sistema {
   max-width: 100%;
-  background: color-mix(in srgb, var(--wc-superficie-tarjeta) 80%, transparent);
+  padding-bottom: var(--wc-esp-2);
+  background: var(--tg-pastilla);
   box-shadow: none;
-  border: 1px dashed color-mix(in srgb, currentColor 18%, transparent);
 }
 .cuerpo {
   overflow-wrap: anywhere;
   white-space: pre-wrap;
+}
+/* Hueco al final del texto para la hora: si no cabe en esa línea, baja a la siguiente. */
+.cuerpo.con-hora::after {
+  content: '';
+  display: inline-block;
+  width: 86px;
+}
+.cuerpo.con-hora + .pie {
+  position: absolute;
+  right: var(--wc-esp-3);
+  bottom: 5px;
+}
+.orden {
+  color: var(--tg-enlace);
+}
+.recibido .hora {
+  color: var(--tg-hora-propia);
 }
 .pie {
   display: inline-flex;
@@ -511,11 +609,11 @@ function barras(r: EntradaRegistroTelegram): number[] {
 }
 .hora {
   font-size: var(--wc-texto-xs);
-  color: var(--wc-texto-secundario);
+  color: var(--tg-hora-bot);
   font-variant-numeric: tabular-nums;
 }
 .checks {
-  color: var(--texto-ok);
+  color: var(--tg-checks);
 }
 .nota-voz {
   display: grid;
@@ -531,8 +629,8 @@ function barras(r: EntradaRegistroTelegram): number[] {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: var(--texto-ok);
-  color: var(--wc-superficie-tarjeta);
+  background: var(--tg-voz);
+  color: #fff;
 }
 .onda {
   display: flex;
@@ -545,17 +643,16 @@ function barras(r: EntradaRegistroTelegram): number[] {
   min-width: 2px;
   max-width: 3px;
   border-radius: 2px;
-  background: color-mix(in srgb, var(--texto-ok) 70%, currentColor);
-  opacity: 0.75;
+  background: var(--tg-voz);
 }
 .duracion {
   font-size: var(--wc-texto-xs);
-  color: var(--wc-texto-secundario);
+  color: inherit;
   font-variant-numeric: tabular-nums;
 }
 .transcripcion summary {
   cursor: pointer;
-  color: var(--texto-enlace);
+  color: var(--tg-enlace);
   font-size: var(--wc-texto-xs);
   font-weight: 600;
 }
@@ -575,7 +672,7 @@ function barras(r: EntradaRegistroTelegram): number[] {
   display: inline-flex;
   align-items: center;
   gap: var(--wc-esp-1);
-  color: var(--wc-texto-secundario);
+  color: #fff;
   font-size: var(--wc-texto-xs);
   overflow-wrap: anywhere;
 }

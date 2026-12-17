@@ -1,0 +1,101 @@
+import type { TextosR17 } from './es';
+
+export const r17Hi: TextosR17 = {
+  zenpas: {
+    ayuda:
+      'मैं Zen-Pas हूँ, WolfCore Dev का सहायक। आप मुझसे किसी भी विषय पर बात कर सकते हैं और काम कह सकते हैं: “कल 5 बजे Ana को फ़ोन करने की याद दिलाओ”, “10 मिनट का टाइमर लगाओ”, “कॉफ़ी खरीदना नोट करो”। मैं तैयार करता हूँ और आप बटन से पुष्टि करते हैं।',
+    nota: 'रिमाइंडर, अलार्म, नोट और सेवाएँ तैयार करता है; आपकी पुष्टि के बिना कुछ नहीं होता।',
+    listo: 'यह तैयार है। जाँचें और पुष्टि करें:',
+    grupo: 'Zen-Pas द्वारा सुझाया गया काम',
+    tipos: {
+      recordatorio: 'रिमाइंडर',
+      evento: 'कैलेंडर कार्यक्रम',
+      alarma: 'अलार्म',
+      temporizador: 'टाइमर',
+      nota: 'नोट',
+      herramienta: 'उपकरण खोलें',
+      servicio: 'सेवा',
+    },
+    hacer: {
+      recordatorio: 'रिमाइंडर बनाएँ',
+      evento: 'कार्यक्रम बनाएँ',
+      alarma: 'अलार्म बनाएँ',
+      temporizador: 'टाइमर शुरू करें',
+      nota: 'नोट सहेजें',
+      herramienta: 'खोलें',
+    },
+    operaciones: {
+      iniciar: 'शुरू करें',
+      detener: 'रोकें',
+      reiniciar: 'फिर से शुरू करें',
+    },
+    repite: {
+      diaria: 'हर दिन',
+      semanal: 'हर हफ़्ते',
+      mensual: 'हर महीने',
+    },
+    proximaVez: 'एक बार बजेगा, अगली बार वह समय होने पर',
+    duracion: (minutos: number) => `${minutos} मिनट`,
+    haciendo: 'एक क्षण…',
+    hecho: 'हो गया',
+    estaEn: 'यह यहाँ है:',
+    ver: 'देखें',
+    descartar: 'रद्द करें',
+    descartada: 'रद्द किया गया: कुछ नहीं किया गया।',
+    paso: 'वह समय बीत चुका है। आगे के समय के साथ फिर से कहें।',
+    servicioAusente: 'यह सेवा इंस्टॉल नहीं है।',
+    instalar: 'देखें क्या इंस्टॉल करना बाकी है',
+  },
+  sandbox: {
+    windowsTexto: 'अगर आप खुद चालू करना चाहें, तो Windows Features विंडो खोलें और यह विकल्प चुनें:',
+    guiaTitulo: 'क्या चुनना है, चरण दर चरण',
+    guiaMarque: '“Windows Sandbox” ढूँढें और उसका बॉक्स चुनें। और कुछ चुनने की ज़रूरत नहीं है।',
+    guiaSiGris: 'अगर बॉक्स धूसर है, तो पहले कंप्यूटर के BIOS या UEFI में वर्चुअलाइज़ेशन चालू करें।',
+  },
+  ia: {
+    configurarPasos: 'चरण दर चरण सेट करें',
+    ocultarPasos: 'चरण छिपाएँ',
+    pasosOmni: 'OmniRoute सेट करें, चरण दर चरण',
+    segunLmStudio: 'LM Studio के अनुसार।',
+    estimadoNombre: 'मॉडल के नाम से अनुमानित।',
+  },
+  motores: {
+    titulo: 'कंटेनर इंजन',
+    descripcion: {
+      docker:
+        'सबसे ज़्यादा इस्तेमाल होने वाला और सबसे अधिक दस्तावेज़ों वाला। Docker Desktop में Compose शामिल है।',
+      podman: 'मुक्त और हल्का। इसे न खाता चाहिए, न हमेशा चलती सेवा।',
+    },
+    enUso: 'आप इसे इस्तेमाल कर रहे हैं',
+    usar: (motor: string) => `${motor} इस्तेमाल करें`,
+    instalar: (motor: string) => `${motor} को चरण दर चरण इंस्टॉल करें`,
+    ponerEnMarcha: 'चालू करें',
+  },
+  inicio: {
+    pasos: {
+      servidor: 'वह प्रोग्राम जो इस कंप्यूटर पर आपके पेज दिखाता है।',
+      stack: 'आपके प्रोजेक्ट की भाषा और डेटाबेस।',
+      https: 'ब्राउज़र का ताला, आपके कंप्यूटर पर भी।',
+      sitio: 'सब कुछ चल रहा है, यह जाँचने के लिए आपका अपना पेज।',
+    },
+    siguiente: 'अगला चरण',
+    pendiente: 'बाकी',
+  },
+  edicion: {
+    titulo: 'Windows Home से Windows Pro तक',
+    actual: 'जो अभी आपके पास है',
+    paraCasa: 'घर के लिए',
+    paraTrabajar: 'काम और प्रोग्रामिंग के लिए',
+    queGana: 'Windows Pro क्या जोड़ता है',
+    yaTiene: 'Windows Pro में आप अभी क्या इस्तेमाल कर सकते हैं',
+    ventajas: {
+      bitlocker: 'डिस्क को एन्क्रिप्ट करता है: चोरी होने पर फ़ाइलें पढ़ी नहीं जा सकतीं।',
+      hyperv: 'Windows में शामिल वर्चुअल मशीनें।',
+      sandbox: 'बिना जोखिम प्रोग्राम आज़माने के लिए अस्थायी Windows।',
+      remoto: 'दूसरे कंप्यूटर से इस कंप्यूटर में आना।',
+    },
+    pasoCambiar: 'संस्करण बदलें',
+    pasoActivar: 'Windows Pro सक्रिय करें',
+  },
+  telegramAgenda: 'रिमाइंडर, नोट और अलार्म: बनाना, बदलना और हटाना',
+};

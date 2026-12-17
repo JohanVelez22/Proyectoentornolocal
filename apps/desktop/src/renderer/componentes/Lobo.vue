@@ -18,6 +18,7 @@ import { useMovimiento } from '../composables/useMovimiento';
 import { useDesplazamientoPegado } from '../composables/useDesplazamientoPegado';
 import { useChat } from '../stores/chat';
 import { useDictado } from '../stores/dictado';
+import TarjetaAccionZenPas from './TarjetaAccionZenPas.vue';
 import { useLobo, type MensajeLobo } from '../stores/lobo';
 import { renderizarRespuestaLobo } from '../utilidades/loboMarkdown';
 import { pareceImagen, type MotivoImagen } from '../utilidades/imagenesAdjuntas';
@@ -64,6 +65,7 @@ import DialogoDocumentosNube from './chat/DialogoDocumentosNube.vue';
  * (markdown sin HTML, sin enlaces): lo único que navega son los botones «Ir a…», y solo al pulsarlos.
  */
 const t = textos.lobo;
+const t17 = textos.r17.zenpas;
 const tm = textos.multimedia;
 const ta = textos.adjuntos;
 const lobo = useLobo();
@@ -500,11 +502,20 @@ watch(
 const dictado = useDictado();
 const lectura = useLectura();
 const modoHablar = useModoHablar();
+/** Zen-Pas ya sabe hacer cosas: lo que cuenta de sí mismo y lo que dice al preparar una acción. */
+const textoFija = (f: NonNullable<MensajeLobo['fija']>): string =>
+  f === 'accion' ? t17.listo : f === 'ayuda' ? t17.ayuda : t.fijas[f];
+async function hacerPropuesta(mensaje: number, indice: number): Promise<void> {
+  const p = lobo.mensajes.find((m) => m.id === mensaje)?.propuestas?.[indice];
+  await lobo.confirmarPropuesta(mensaje, indice);
+  // Abrir una herramienta es ir a ella: el pedido ya está puesto, falta la pantalla.
+  if (p?.accion.tipo === 'herramienta') void router.push({ name: 'herramientas' });
+}
 /** Lo que se lee de una respuesta (la del modelo o la fija que pone la interfaz). */
 function textoLeer(m: MensajeLobo): string {
   if (m.rol !== 'lobo') return '';
   if (m.rechazada) return t.rechazo;
-  if (m.fija) return t.fijas[m.fija];
+  if (m.fija) return textoFija(m.fija);
   return m.texto;
 }
 function alDictar(dicho: string): void {
@@ -832,7 +843,7 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
             ×
           </button>
         </header>
-        <p id="lobo-solo-lectura" class="nota">{{ t.soloLectura }}</p>
+        <p id="lobo-solo-lectura" class="nota">{{ t17.nota }}</p>
 
         <HistorialZenpas
           v-if="verHistorial"
@@ -891,7 +902,14 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
                 </div>
               </template>
               <template v-else-if="m.fija">
-                <p class="texto-fija" :data-fija="m.fija">{{ t.fijas[m.fija] }}</p>
+                <p class="texto-fija" :data-fija="m.fija">{{ textoFija(m.fija) }}</p>
+                <TarjetaAccionZenPas
+                  v-for="(p, i) in m.propuestas ?? []"
+                  :key="i"
+                  :propuesta="p"
+                  @hacer="hacerPropuesta(m.id, i)"
+                  @descartar="lobo.descartarPropuesta(m.id, i)"
+                />
                 <div class="acciones-voz">
                   <BotonLeer
                     :id="`lobo-${m.id}`"
@@ -916,6 +934,13 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
                     {{ t.irA(nombrePantalla(r)) }}
                   </button>
                 </div>
+                <TarjetaAccionZenPas
+                  v-for="(p, i) in m.propuestas ?? []"
+                  :key="i"
+                  :propuesta="p"
+                  @hacer="hacerPropuesta(m.id, i)"
+                  @descartar="lobo.descartarPropuesta(m.id, i)"
+                />
                 <details v-if="m.fuentes?.length" class="fuentes">
                   <summary>{{ t.fuentes }}</summary>
                   <ul>
@@ -1352,7 +1377,7 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
 .mensaje {
   padding: var(--wc-esp-2) var(--wc-esp-3);
   border-radius: var(--wc-radio-md);
-  background: rgba(128, 128, 128, 0.12);
+  background: color-mix(in srgb, var(--acento) 7%, var(--wc-superficie-elevada));
   word-break: break-word;
 }
 .rol-usuario {

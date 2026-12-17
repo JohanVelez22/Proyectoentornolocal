@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { NMessageProvider, NNotificationProvider } from 'naive-ui';
 import { createApp, h, nextTick, type App } from 'vue';
+import { createMemoryHistory, createRouter } from 'vue-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import SeccionSandboxSitio, {
   olvidarDisponibilidadSandbox,
@@ -24,6 +25,7 @@ afterEach(() => {
   olvidarDisponibilidadSandbox();
 });
 
+let router: ReturnType<typeof createRouter>;
 async function montar(disp: Record<string, unknown>) {
   olvidarDisponibilidadSandbox();
   (window as unknown as { entorno: unknown }).entorno = {
@@ -38,6 +40,15 @@ async function montar(disp: Record<string, unknown>) {
         h(NMessageProvider, null, () => h(SeccionSandboxSitio, { sitio })),
       ),
   });
+  const vacia = { render: () => null };
+  router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      { path: '/', component: vacia },
+      { path: '/herramientas', name: 'herramientas', component: vacia },
+    ],
+  });
+  app.use(router);
   app.mount(el);
   montados.push({ app, el });
   await vi.waitFor(() => expect(el.querySelector('.desplegar')).not.toBeNull());
@@ -54,6 +65,15 @@ describe('tarjeta del proyecto: Windows Sandbox sin activar', () => {
     );
     (el.querySelector('[data-testid="sandbox-ir-activar"]') as HTMLButtonElement).click();
     expect(solicitudes.herramienta).toBe('windowsSandbox');
+    // Y va a la pantalla: antes solo quedaba pedido hasta entrar a Herramientas a mano.
+    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('herramientas'));
+  });
+
+  it('se abre al momento, aunque Windows aún no haya contestado', async () => {
+    const el = await montar(new Promise(() => undefined) as never);
+    expect(el.querySelector('[data-testid="sandbox-comprobando"]')!.textContent).toContain(
+      textos.r11.sandbox.comprobando,
+    );
   });
 
   it('Home: explica sin ofrecer activar', async () => {

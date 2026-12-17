@@ -9,7 +9,6 @@ import { textos } from '../i18n';
 import { useIa } from '../stores/ia';
 import {
   COMANDO_INSTALAR_OMNIROUTE,
-  DOC_OMNIROUTE,
   GUIAS_NUBE,
   idDeNombre,
   URL_BASE_OMNIROUTE,
@@ -158,11 +157,6 @@ function abrirTerminal(): void {
   void ejecutar('omniroute-terminal', () => api().ia.terminalOmniRoute(true));
 }
 
-/** Abre la documentación en el navegador externo (el mismo camino que otros enlaces). */
-function abrirDocumentacion(): void {
-  void ejecutar('omniroute-doc', () => api().sistema.abrirUrl(DOC_OMNIROUTE));
-}
-
 function abrirPanel(): void {
   const url = estado.value?.urlClaves ?? estado.value?.urlPanel;
   if (url) void ejecutar('omniroute-panel', () => api().sistema.abrirUrl(url));
@@ -176,6 +170,16 @@ const registro = computed(() => estado.value?.registro ?? []);
 const arrancando = computed(
   () => esperando.value || ocupado('omniroute-iniciar') || estado.value?.proceso === 'iniciando',
 );
+
+/** Los pasos se abren con su botón: hasta entonces la tarjeta es igual a la de Free LLM API. */
+const pasosAbiertos = ref(false);
+const estadoOmni = computed(() => {
+  const e = estado.value;
+  if (!e) return comprobando.value ? t.comprobando : undefined;
+  if (e.escuchando) return rellenar(to.responde, destino.value);
+  if (!e.instalado) return t.noInstalado;
+  return e.version ? rellenar(t.instalado, { version: e.version }) : t.instaladoSinVersion;
+});
 
 /** URL del OmniRoute con el puerto configurado (siempre 127.0.0.1). */
 const urlOmni = computed(() => estado.value?.urlBase ?? URL_BASE_OMNIROUTE);
@@ -246,12 +250,20 @@ async function anadirYProbar(): Promise<void> {
       <Callout nivel="info">{{ t.apiKey }}</Callout>
     </div>
 
-    <GuiasNubeGratis @plantilla="(n) => emit('plantilla', n)" />
-
-    <div class="wc-rejilla-tarjetas wc-rejilla-tarjetas--ancha">
-      <article class="opcion opcion-omni wc-tarjeta-tema" data-testid="guia-omniroute">
-        <h4>OmniRoute</h4>
-        <p>{{ t.omniroute }}</p>
+    <GuiasNubeGratis
+      :omni-url="urlOmni"
+      :omni-abierto="pasosAbiertos"
+      :omni-estado="estadoOmni"
+      @plantilla="(n) => emit('plantilla', n)"
+      @omni="pasosAbiertos = !pasosAbiertos"
+    >
+      <article
+        v-show="pasosAbiertos"
+        id="omniroute-pasos"
+        class="opcion opcion-omni wc-tarjeta-tema wc-tarjeta-tema--fija"
+        data-testid="guia-omniroute"
+      >
+        <h4>{{ textos.r17.ia.pasosOmni }}</h4>
 
         <p v-if="comprobando && !estado" class="herr-tenue" role="status">
           <NSpin :size="12" /> {{ t.comprobando }}
@@ -453,10 +465,9 @@ async function anadirYProbar(): Promise<void> {
             @click="comprobar(true)"
             >{{ t.comprobar }}</NButton
           >
-          <a :href="DOC_OMNIROUTE" @click.prevent="abrirDocumentacion">{{ t.documentacion }}</a>
         </div>
       </article>
-    </div>
+    </GuiasNubeGratis>
 
     <h4>{{ t.cuandoTitulo }}</h4>
     <table class="cuando" data-testid="guia-cuando">
@@ -594,7 +605,6 @@ async function anadirYProbar(): Promise<void> {
   vertical-align: top;
 }
 .cuando thead th {
-  color: var(--wc-texto-secundario);
   font-size: var(--wc-texto-xs);
   font-weight: 600;
 }

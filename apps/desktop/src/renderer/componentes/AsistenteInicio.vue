@@ -249,9 +249,7 @@ const estiloTarjeta = computed(() => {
 }
 .numero {
   font-size: var(--wc-texto-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--rec-suave);
+  color: var(--wc-etiqueta-seccion);
 }
 .cerrar {
   width: 28px;

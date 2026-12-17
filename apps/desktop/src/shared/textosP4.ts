@@ -49,7 +49,7 @@ const ordenes = (t: string, m: string, c: string, f = 'YYYY-MM-DD HH:MM'): strin
 const TEXTOS: Record<IdiomaP4, TextosP4Main> = {
   es: {
     agenda: {
-      ayuda: `Agenda:\n/agenda: sus próximos recordatorios, con su código\n\nAcciones de la Agenda (piden su PIN y se activan en la app):\n${ordenes('título', 'motivo', 'código', 'AAAA-MM-DD HH:MM')}`,
+      ayuda: `Agenda:\n/agenda: sus próximos recordatorios, con su código\n\nAcciones de la Agenda (piden su PIN y se activan en la app):\n${ordenes('título', 'motivo', 'código', 'AAAA-MM-DD HH:MM')}\n\nTambién:\n/nota texto: guarda una nota\n/alarma HH:MM nombre: suena la próxima vez que sea esa hora`,
       agendaTitulo: 'Próximos recordatorios:',
       agendaVacia: 'No tiene recordatorios próximos.',
       formatoRecordar:
@@ -62,9 +62,16 @@ const TEXTOS: Record<IdiomaP4, TextosP4Main> = {
       confirmarCrear: '¿Crear el recordatorio «{titulo}» para el {fecha}?',
       confirmarEditar: '¿Cambiar el recordatorio «{titulo}» al {fecha}?',
       confirmarBorrar: '¿Borrar el recordatorio «{titulo}» ({fecha})?',
-      creado: 'Recordatorio creado.',
+      creado: 'Recordatorio creado. Está en Herramientas › Agenda › Recordatorios.',
       editado: 'Recordatorio cambiado.',
       borrado: 'Recordatorio borrado.',
+      formatoNota: 'Escríbalo así:\n/nota el texto de la nota',
+      formatoAlarma:
+        'Escríbalo así:\n/alarma HH:MM nombre\nEl nombre es opcional. Ejemplo:\n/alarma 06:30 Gimnasio',
+      confirmarNota: '¿Guardar la nota «{titulo}»?',
+      confirmarAlarma: '¿Crear una alarma para las {hora}?',
+      notaCreada: 'Nota guardada. Está en Herramientas › Agenda › Notas.',
+      alarmaCreada: 'Alarma creada. Está en Herramientas › Reloj › Alarmas.',
     },
     previoTitulo: 'Recordatorio próximo',
     previoDia: 'Falta 1 día',
@@ -78,7 +85,7 @@ const TEXTOS: Record<IdiomaP4, TextosP4Main> = {
   },
   en: {
     agenda: {
-      ayuda: `Agenda:\n/agenda: your upcoming reminders, with their code\n\nAgenda actions (they ask for your PIN and are turned on in the app):\n${ordenes('title', 'reason', 'code')}`,
+      ayuda: `Agenda:\n/agenda: your upcoming reminders, with their code\n\nAgenda actions (they ask for your PIN and are turned on in the app):\n${ordenes('title', 'reason', 'code')}\n\nAlso:\n/nota text: saves a note\n/alarma HH:MM name: rings the next time it is that hour`,
       agendaTitulo: 'Upcoming reminders:',
       agendaVacia: 'You have no upcoming reminders.',
       formatoRecordar:
@@ -92,9 +99,16 @@ const TEXTOS: Record<IdiomaP4, TextosP4Main> = {
       confirmarCrear: 'Create the reminder “{titulo}” for {fecha}?',
       confirmarEditar: 'Move the reminder “{titulo}” to {fecha}?',
       confirmarBorrar: 'Delete the reminder “{titulo}” ({fecha})?',
-      creado: 'Reminder created.',
+      creado: 'Reminder created. It is in Tools › Agenda › Reminders.',
       editado: 'Reminder changed.',
       borrado: 'Reminder deleted.',
+      formatoNota: 'Write it like this:\n/nota the text of the note',
+      formatoAlarma:
+        'Write it like this:\n/alarma HH:MM name\nThe name is optional. Example:\n/alarma 06:30 Gym',
+      confirmarNota: 'Save the note “{titulo}”?',
+      confirmarAlarma: 'Create an alarm for {hora}?',
+      notaCreada: 'Note saved. It is in Tools › Agenda › Notes.',
+      alarmaCreada: 'Alarm created. It is in Tools › Clock › Alarms.',
     },
     previoTitulo: 'Upcoming reminder',
     previoDia: '1 day left',
@@ -108,7 +122,7 @@ const TEXTOS: Record<IdiomaP4, TextosP4Main> = {
   },
   fr: {
     agenda: {
-      ayuda: `Agenda :\n/agenda : vos prochains rappels, avec leur code\n\nActions de l’Agenda (elles demandent votre PIN et s’activent dans l’application) :\n${ordenes('titre', 'motif', 'code', 'AAAA-MM-JJ HH:MM')}`,
+      ayuda: `Agenda :\n/agenda : vos prochains rappels, avec leur code\n\nActions de l’Agenda (elles demandent votre PIN et s’activent dans l’application) :\n${ordenes('titre', 'motif', 'code', 'AAAA-MM-JJ HH:MM')}\n\nAussi :\n/nota texte : enregistre une note\n/alarma HH:MM nom : sonne la prochaine fois qu’il est cette heure`,
       agendaTitulo: 'Prochains rappels :',
       agendaVacia: 'Vous n’avez aucun rappel à venir.',
       formatoRecordar:
@@ -121,9 +135,16 @@ const TEXTOS: Record<IdiomaP4, TextosP4Main> = {
       confirmarCrear: 'Créer le rappel « {titulo} » pour le {fecha} ?',
       confirmarEditar: 'Déplacer le rappel « {titulo} » au {fecha} ?',
       confirmarBorrar: 'Supprimer le rappel « {titulo} » ({fecha}) ?',
-      creado: 'Rappel créé.',
+      creado: 'Rappel créé. Il est dans Outils › Agenda › Rappels.',
       editado: 'Rappel modifié.',
       borrado: 'Rappel supprimé.',
+      formatoNota: 'Écrivez-le ainsi :\n/nota le texte de la note',
+      formatoAlarma:
+        'Écrivez-le ainsi :\n/alarma HH:MM nom\nLe nom est facultatif. Exemple :\n/alarma 06:30 Sport',
+      confirmarNota: 'Enregistrer la note « {titulo} » ?',
+      confirmarAlarma: 'Créer une alarme à {hora} ?',
+      notaCreada: 'Note enregistrée. Elle est dans Outils › Agenda › Notes.',
+      alarmaCreada: 'Alarme créée. Elle est dans Outils › Horloge › Alarmes.',
     },
     previoTitulo: 'Rappel à venir',
     previoDia: 'Dans 1 jour',
@@ -137,7 +158,7 @@ const TEXTOS: Record<IdiomaP4, TextosP4Main> = {
   },
   pt: {
     agenda: {
-      ayuda: `Agenda:\n/agenda: os seus próximos lembretes, com o código\n\nAções da Agenda (pedem o seu PIN e são ativadas no app):\n${ordenes('título', 'motivo', 'código', 'AAAA-MM-DD HH:MM')}`,
+      ayuda: `Agenda:\n/agenda: os seus próximos lembretes, com o código\n\nAções da Agenda (pedem o seu PIN e são ativadas no app):\n${ordenes('título', 'motivo', 'código', 'AAAA-MM-DD HH:MM')}\n\nTambém:\n/nota texto: guarda uma nota\n/alarma HH:MM nome: toca na próxima vez que for essa hora`,
       agendaTitulo: 'Próximos lembretes:',
       agendaVacia: 'Não há lembretes próximos.',
       formatoRecordar:
@@ -150,9 +171,16 @@ const TEXTOS: Record<IdiomaP4, TextosP4Main> = {
       confirmarCrear: 'Criar o lembrete «{titulo}» para {fecha}?',
       confirmarEditar: 'Mudar o lembrete «{titulo}» para {fecha}?',
       confirmarBorrar: 'Apagar o lembrete «{titulo}» ({fecha})?',
-      creado: 'Lembrete criado.',
+      creado: 'Lembrete criado. Está em Ferramentas › Agenda › Lembretes.',
       editado: 'Lembrete alterado.',
       borrado: 'Lembrete apagado.',
+      formatoNota: 'Escreva assim:\n/nota o texto da nota',
+      formatoAlarma:
+        'Escreva assim:\n/alarma HH:MM nome\nO nome é opcional. Exemplo:\n/alarma 06:30 Academia',
+      confirmarNota: 'Guardar a nota «{titulo}»?',
+      confirmarAlarma: 'Criar um alarme para as {hora}?',
+      notaCreada: 'Nota guardada. Está em Ferramentas › Agenda › Notas.',
+      alarmaCreada: 'Alarme criado. Está em Ferramentas › Relógio › Alarmes.',
     },
     previoTitulo: 'Lembrete próximo',
     previoDia: 'Falta 1 dia',
@@ -166,7 +194,7 @@ const TEXTOS: Record<IdiomaP4, TextosP4Main> = {
   },
   de: {
     agenda: {
-      ayuda: `Agenda:\n/agenda: Ihre nächsten Erinnerungen mit ihrem Code\n\nAktionen der Agenda (sie fragen nach Ihrer PIN und werden in der App aktiviert):\n${ordenes('Titel', 'Grund', 'Code')}`,
+      ayuda: `Agenda:\n/agenda: Ihre nächsten Erinnerungen mit ihrem Code\n\nAktionen der Agenda (sie fragen nach Ihrer PIN und werden in der App aktiviert):\n${ordenes('Titel', 'Grund', 'Code')}\n\nAußerdem:\n/nota Text: speichert eine Notiz\n/alarma HH:MM Name: klingelt, sobald es das nächste Mal so spät ist`,
       agendaTitulo: 'Nächste Erinnerungen:',
       agendaVacia: 'Sie haben keine anstehenden Erinnerungen.',
       formatoRecordar:
@@ -180,9 +208,16 @@ const TEXTOS: Record<IdiomaP4, TextosP4Main> = {
       confirmarCrear: 'Erinnerung „{titulo}“ für {fecha} anlegen?',
       confirmarEditar: 'Erinnerung „{titulo}“ auf {fecha} verschieben?',
       confirmarBorrar: 'Erinnerung „{titulo}“ ({fecha}) löschen?',
-      creado: 'Erinnerung angelegt.',
+      creado: 'Erinnerung angelegt. Sie steht unter Werkzeuge › Agenda › Erinnerungen.',
       editado: 'Erinnerung geändert.',
       borrado: 'Erinnerung gelöscht.',
+      formatoNota: 'So schreiben:\n/nota Text der Notiz',
+      formatoAlarma:
+        'So schreiben:\n/alarma HH:MM Name\nDer Name ist optional. Beispiel:\n/alarma 06:30 Sport',
+      confirmarNota: 'Notiz „{titulo}“ speichern?',
+      confirmarAlarma: 'Wecker für {hora} Uhr erstellen?',
+      notaCreada: 'Notiz gespeichert. Sie steht unter Werkzeuge › Agenda › Notizen.',
+      alarmaCreada: 'Wecker erstellt. Er steht unter Werkzeuge › Uhr › Wecker.',
     },
     previoTitulo: 'Anstehende Erinnerung',
     previoDia: 'Noch 1 Tag',
@@ -196,7 +231,7 @@ const TEXTOS: Record<IdiomaP4, TextosP4Main> = {
   },
   it: {
     agenda: {
-      ayuda: `Agenda:\n/agenda: i suoi prossimi promemoria, con il codice\n\nAzioni dell’Agenda (chiedono il suo PIN e si attivano nell’app):\n${ordenes('titolo', 'motivo', 'codice')}`,
+      ayuda: `Agenda:\n/agenda: i suoi prossimi promemoria, con il codice\n\nAzioni dell’Agenda (chiedono il suo PIN e si attivano nell’app):\n${ordenes('titolo', 'motivo', 'codice')}\n\nInoltre:\n/nota testo: salva una nota\n/alarma HH:MM nome: suona la prossima volta che è quell’ora`,
       agendaTitulo: 'Prossimi promemoria:',
       agendaVacia: 'Non ha promemoria in arrivo.',
       formatoRecordar:
@@ -209,9 +244,16 @@ const TEXTOS: Record<IdiomaP4, TextosP4Main> = {
       confirmarCrear: 'Creare il promemoria «{titulo}» per il {fecha}?',
       confirmarEditar: 'Spostare il promemoria «{titulo}» al {fecha}?',
       confirmarBorrar: 'Eliminare il promemoria «{titulo}» ({fecha})?',
-      creado: 'Promemoria creato.',
+      creado: 'Promemoria creato. È in Strumenti › Agenda › Promemoria.',
       editado: 'Promemoria modificato.',
       borrado: 'Promemoria eliminato.',
+      formatoNota: 'Scriva così:\n/nota il testo della nota',
+      formatoAlarma:
+        'Scriva così:\n/alarma HH:MM nome\nIl nome è facoltativo. Esempio:\n/alarma 06:30 Palestra',
+      confirmarNota: 'Salvare la nota «{titulo}»?',
+      confirmarAlarma: 'Creare una sveglia per le {hora}?',
+      notaCreada: 'Nota salvata. È in Strumenti › Agenda › Note.',
+      alarmaCreada: 'Sveglia creata. È in Strumenti › Orologio › Sveglie.',
     },
     previoTitulo: 'Promemoria in arrivo',
     previoDia: 'Manca 1 giorno',
@@ -225,7 +267,7 @@ const TEXTOS: Record<IdiomaP4, TextosP4Main> = {
   },
   ru: {
     agenda: {
-      ayuda: `Ежедневник:\n/agenda: ближайшие напоминания с их кодом\n\nДействия ежедневника (запрашивают ваш PIN и включаются в приложении):\n${ordenes('название', 'причина', 'код')}`,
+      ayuda: `Ежедневник:\n/agenda: ближайшие напоминания с их кодом\n\nДействия ежедневника (запрашивают ваш PIN и включаются в приложении):\n${ordenes('название', 'причина', 'код')}\n\nТакже:\n/nota текст: сохраняет заметку\n/alarma ЧЧ:ММ название: прозвонит, когда в следующий раз наступит это время`,
       agendaTitulo: 'Ближайшие напоминания:',
       agendaVacia: 'Ближайших напоминаний нет.',
       formatoRecordar:
@@ -238,9 +280,16 @@ const TEXTOS: Record<IdiomaP4, TextosP4Main> = {
       confirmarCrear: 'Создать напоминание «{titulo}» на {fecha}?',
       confirmarEditar: 'Перенести напоминание «{titulo}» на {fecha}?',
       confirmarBorrar: 'Удалить напоминание «{titulo}» ({fecha})?',
-      creado: 'Напоминание создано.',
+      creado: 'Напоминание создано. Оно в разделе Инструменты › Ежедневник › Напоминания.',
       editado: 'Напоминание изменено.',
       borrado: 'Напоминание удалено.',
+      formatoNota: 'Напишите так:\n/nota текст заметки',
+      formatoAlarma:
+        'Напишите так:\n/alarma ЧЧ:ММ название\nНазвание необязательно. Пример:\n/alarma 06:30 Спортзал',
+      confirmarNota: 'Сохранить заметку «{titulo}»?',
+      confirmarAlarma: 'Создать будильник на {hora}?',
+      notaCreada: 'Заметка сохранена. Она в разделе Инструменты › Ежедневник › Заметки.',
+      alarmaCreada: 'Будильник создан. Он в разделе Инструменты › Часы › Будильники.',
     },
     previoTitulo: 'Скоро напоминание',
     previoDia: 'Остался 1 день',
@@ -254,7 +303,7 @@ const TEXTOS: Record<IdiomaP4, TextosP4Main> = {
   },
   zh: {
     agenda: {
-      ayuda: `日程：\n/agenda：即将到来的提醒及其代码\n\n日程操作（需要您的 PIN，并在应用中启用）：\n${ordenes('标题', '原因', '代码')}`,
+      ayuda: `日程：\n/agenda：即将到来的提醒及其代码\n\n日程操作（需要您的 PIN，并在应用中启用）：\n${ordenes('标题', '原因', '代码')}\n\n另外：\n/nota 内容：保存笔记\n/alarma HH:MM 名称：下次到该时间时响铃`,
       agendaTitulo: '即将到来的提醒：',
       agendaVacia: '没有即将到来的提醒。',
       formatoRecordar:
@@ -267,9 +316,15 @@ const TEXTOS: Record<IdiomaP4, TextosP4Main> = {
       confirmarCrear: '要创建 {fecha} 的提醒“{titulo}”吗？',
       confirmarEditar: '要把提醒“{titulo}”改到 {fecha} 吗？',
       confirmarBorrar: '要删除提醒“{titulo}”（{fecha}）吗？',
-      creado: '提醒已创建。',
+      creado: '提醒已创建。 位于 工具 › 日程 › 提醒。',
       editado: '提醒已修改。',
       borrado: '提醒已删除。',
+      formatoNota: '请这样写：\n/nota 笔记内容',
+      formatoAlarma: '请这样写：\n/alarma HH:MM 名称\n名称可不填。例如：\n/alarma 06:30 健身',
+      confirmarNota: '保存笔记“{titulo}”？',
+      confirmarAlarma: '创建 {hora} 的闹钟？',
+      notaCreada: '笔记已保存，位于 工具 › 日程 › 笔记。',
+      alarmaCreada: '闹钟已创建，位于 工具 › 时钟 › 闹钟。',
     },
     previoTitulo: '提醒即将到来',
     previoDia: '还有 1 天',
@@ -282,7 +337,7 @@ const TEXTOS: Record<IdiomaP4, TextosP4Main> = {
   },
   ja: {
     agenda: {
-      ayuda: `予定表：\n/agenda：今後のリマインダーとそのコード\n\n予定表の操作（PIN が必要で、アプリで有効にします）：\n${ordenes('タイトル', '理由', 'コード')}`,
+      ayuda: `予定表：\n/agenda：今後のリマインダーとそのコード\n\n予定表の操作（PIN が必要で、アプリで有効にします）：\n${ordenes('タイトル', '理由', 'コード')}\n\nほかに:\n/nota 本文: メモを保存します\n/alarma HH:MM 名前: 次にその時刻になったら鳴ります`,
       agendaTitulo: '今後のリマインダー：',
       agendaVacia: '今後のリマインダーはありません。',
       formatoRecordar:
@@ -296,9 +351,16 @@ const TEXTOS: Record<IdiomaP4, TextosP4Main> = {
       confirmarCrear: '{fecha} のリマインダー「{titulo}」を作成しますか？',
       confirmarEditar: 'リマインダー「{titulo}」を {fecha} に変更しますか？',
       confirmarBorrar: 'リマインダー「{titulo}」（{fecha}）を削除しますか？',
-      creado: 'リマインダーを作成しました。',
+      creado: 'リマインダーを作成しました。 場所: ツール › スケジュール › リマインダー',
       editado: 'リマインダーを変更しました。',
       borrado: 'リマインダーを削除しました。',
+      formatoNota: '次のように書いてください:\n/nota メモの本文',
+      formatoAlarma:
+        '次のように書いてください:\n/alarma HH:MM 名前\n名前は省略できます。例:\n/alarma 06:30 ジム',
+      confirmarNota: 'メモ「{titulo}」を保存しますか？',
+      confirmarAlarma: '{hora} のアラームを作成しますか？',
+      notaCreada: 'メモを保存しました。場所: ツール › スケジュール › メモ',
+      alarmaCreada: 'アラームを作成しました。場所: ツール › 時計 › アラーム',
     },
     previoTitulo: 'まもなくリマインダー',
     previoDia: 'あと 1 日',
@@ -312,7 +374,7 @@ const TEXTOS: Record<IdiomaP4, TextosP4Main> = {
   },
   ko: {
     agenda: {
-      ayuda: `일정:\n/agenda: 다가오는 알림과 코드\n\n일정 작업(PIN을 묻고 앱에서 켭니다):\n${ordenes('제목', '사유', '코드')}`,
+      ayuda: `일정:\n/agenda: 다가오는 알림과 코드\n\n일정 작업(PIN을 묻고 앱에서 켭니다):\n${ordenes('제목', '사유', '코드')}\n\n추가 명령:\n/nota 내용: 메모를 저장합니다\n/alarma HH:MM 이름: 다음에 그 시각이 되면 울립니다`,
       agendaTitulo: '다가오는 알림:',
       agendaVacia: '다가오는 알림이 없습니다.',
       formatoRecordar:
@@ -325,9 +387,16 @@ const TEXTOS: Record<IdiomaP4, TextosP4Main> = {
       confirmarCrear: '{fecha}에 알림 “{titulo}”을(를) 만들까요?',
       confirmarEditar: '알림 “{titulo}”을(를) {fecha}(으)로 바꿀까요?',
       confirmarBorrar: '알림 “{titulo}”({fecha})을(를) 삭제할까요?',
-      creado: '알림을 만들었습니다.',
+      creado: '알림을 만들었습니다. 위치: 도구 › 일정 › 알림',
       editado: '알림을 변경했습니다.',
       borrado: '알림을 삭제했습니다.',
+      formatoNota: '다음과 같이 쓰세요:\n/nota 메모 내용',
+      formatoAlarma:
+        '다음과 같이 쓰세요:\n/alarma HH:MM 이름\n이름은 생략할 수 있습니다. 예:\n/alarma 06:30 운동',
+      confirmarNota: '메모 “{titulo}”을(를) 저장할까요?',
+      confirmarAlarma: '{hora} 알람을 만들까요?',
+      notaCreada: '메모를 저장했습니다. 위치: 도구 › 일정 › 메모',
+      alarmaCreada: '알람을 만들었습니다. 위치: 도구 › 시계 › 알람',
     },
     previoTitulo: '곧 알림',
     previoDia: '1일 남음',
@@ -341,7 +410,7 @@ const TEXTOS: Record<IdiomaP4, TextosP4Main> = {
   },
   hi: {
     agenda: {
-      ayuda: `एजेंडा:\n/agenda: आपके आने वाले रिमाइंडर, उनके कोड के साथ\n\nएजेंडा की कार्रवाइयाँ (ये आपका PIN माँगती हैं और ऐप में चालू की जाती हैं):\n${ordenes('शीर्षक', 'कारण', 'कोड')}`,
+      ayuda: `एजेंडा:\n/agenda: आपके आने वाले रिमाइंडर, उनके कोड के साथ\n\nएजेंडा की कार्रवाइयाँ (ये आपका PIN माँगती हैं और ऐप में चालू की जाती हैं):\n${ordenes('शीर्षक', 'कारण', 'कोड')}\n\nसाथ ही:\n/nota पाठ: नोट सहेजता है\n/alarma HH:MM नाम: अगली बार वह समय होने पर बजता है`,
       agendaTitulo: 'आने वाले रिमाइंडर:',
       agendaVacia: 'कोई आने वाला रिमाइंडर नहीं है।',
       formatoRecordar:
@@ -354,9 +423,15 @@ const TEXTOS: Record<IdiomaP4, TextosP4Main> = {
       confirmarCrear: '{fecha} के लिए रिमाइंडर “{titulo}” बनाएँ?',
       confirmarEditar: 'रिमाइंडर “{titulo}” को {fecha} पर ले जाएँ?',
       confirmarBorrar: 'रिमाइंडर “{titulo}” ({fecha}) हटाएँ?',
-      creado: 'रिमाइंडर बन गया।',
+      creado: 'रिमाइंडर बन गया। यह उपकरण › एजेंडा › रिमाइंडर में है।',
       editado: 'रिमाइंडर बदल दिया गया।',
       borrado: 'रिमाइंडर हटा दिया गया।',
+      formatoNota: 'इस तरह लिखें:\n/nota नोट का पाठ',
+      formatoAlarma: 'इस तरह लिखें:\n/alarma HH:MM नाम\nनाम वैकल्पिक है। उदाहरण:\n/alarma 06:30 जिम',
+      confirmarNota: 'नोट “{titulo}” सहेजें?',
+      confirmarAlarma: '{hora} का अलार्म बनाएँ?',
+      notaCreada: 'नोट सहेजा गया। यह उपकरण › एजेंडा › नोट्स में है।',
+      alarmaCreada: 'अलार्म बन गया। यह उपकरण › घड़ी › अलार्म में है।',
     },
     previoTitulo: 'रिमाइंडर आने वाला है',
     previoDia: '1 दिन बाकी',
@@ -370,7 +445,7 @@ const TEXTOS: Record<IdiomaP4, TextosP4Main> = {
   },
   tr: {
     agenda: {
-      ayuda: `Ajanda:\n/agenda: yaklaşan hatırlatıcılarınız ve kodları\n\nAjanda işlemleri (PIN’inizi ister ve uygulamadan açılır):\n${ordenes('başlık', 'neden', 'kod')}`,
+      ayuda: `Ajanda:\n/agenda: yaklaşan hatırlatıcılarınız ve kodları\n\nAjanda işlemleri (PIN’inizi ister ve uygulamadan açılır):\n${ordenes('başlık', 'neden', 'kod')}\n\nAyrıca:\n/nota metin: bir not kaydeder\n/alarma SS:DD ad: saat bir sonraki kez bu olduğunda çalar`,
       agendaTitulo: 'Yaklaşan hatırlatıcılar:',
       agendaVacia: 'Yaklaşan hatırlatıcınız yok.',
       formatoRecordar:
@@ -383,9 +458,16 @@ const TEXTOS: Record<IdiomaP4, TextosP4Main> = {
       confirmarCrear: '{fecha} için “{titulo}” hatırlatıcısı oluşturulsun mu?',
       confirmarEditar: '“{titulo}” hatırlatıcısı {fecha} tarihine alınsın mı?',
       confirmarBorrar: '“{titulo}” hatırlatıcısı ({fecha}) silinsin mi?',
-      creado: 'Hatırlatıcı oluşturuldu.',
+      creado: 'Hatırlatıcı oluşturuldu. Yeri: Araçlar › Ajanda › Hatırlatıcılar.',
       editado: 'Hatırlatıcı değiştirildi.',
       borrado: 'Hatırlatıcı silindi.',
+      formatoNota: 'Şöyle yazın:\n/nota notun metni',
+      formatoAlarma:
+        'Şöyle yazın:\n/alarma SS:DD ad\nAd isteğe bağlıdır. Örnek:\n/alarma 06:30 Spor',
+      confirmarNota: '“{titulo}” notu kaydedilsin mi?',
+      confirmarAlarma: '{hora} için alarm oluşturulsun mu?',
+      notaCreada: 'Not kaydedildi. Yeri: Araçlar › Ajanda › Notlar.',
+      alarmaCreada: 'Alarm oluşturuldu. Yeri: Araçlar › Saat › Alarmlar.',
     },
     previoTitulo: 'Yaklaşan hatırlatıcı',
     previoDia: '1 gün kaldı',
@@ -399,7 +481,7 @@ const TEXTOS: Record<IdiomaP4, TextosP4Main> = {
   },
   id: {
     agenda: {
-      ayuda: `Agenda:\n/agenda: pengingat Anda berikutnya, beserta kodenya\n\nTindakan Agenda (meminta PIN Anda dan diaktifkan di aplikasi):\n${ordenes('judul', 'alasan', 'kode')}`,
+      ayuda: `Agenda:\n/agenda: pengingat Anda berikutnya, beserta kodenya\n\nTindakan Agenda (meminta PIN Anda dan diaktifkan di aplikasi):\n${ordenes('judul', 'alasan', 'kode')}\n\nJuga:\n/nota teks: menyimpan catatan\n/alarma HH:MM nama: berbunyi saat jam itu tiba berikutnya`,
       agendaTitulo: 'Pengingat berikutnya:',
       agendaVacia: 'Tidak ada pengingat berikutnya.',
       formatoRecordar:
@@ -412,9 +494,16 @@ const TEXTOS: Record<IdiomaP4, TextosP4Main> = {
       confirmarCrear: 'Buat pengingat “{titulo}” untuk {fecha}?',
       confirmarEditar: 'Pindahkan pengingat “{titulo}” ke {fecha}?',
       confirmarBorrar: 'Hapus pengingat “{titulo}” ({fecha})?',
-      creado: 'Pengingat dibuat.',
+      creado: 'Pengingat dibuat. Ada di Alat › Agenda › Pengingat.',
       editado: 'Pengingat diubah.',
       borrado: 'Pengingat dihapus.',
+      formatoNota: 'Tulis seperti ini:\n/nota isi catatan',
+      formatoAlarma:
+        'Tulis seperti ini:\n/alarma HH:MM nama\nNama opsional. Contoh:\n/alarma 06:30 Olahraga',
+      confirmarNota: 'Simpan catatan “{titulo}”?',
+      confirmarAlarma: 'Buat alarm untuk pukul {hora}?',
+      notaCreada: 'Catatan disimpan. Ada di Alat › Agenda › Catatan.',
+      alarmaCreada: 'Alarm dibuat. Ada di Alat › Jam › Alarm.',
     },
     previoTitulo: 'Pengingat segera tiba',
     previoDia: 'Tinggal 1 hari',
@@ -428,7 +517,7 @@ const TEXTOS: Record<IdiomaP4, TextosP4Main> = {
   },
   pl: {
     agenda: {
-      ayuda: `Terminarz:\n/agenda: najbliższe przypomnienia wraz z kodem\n\nDziałania terminarza (proszą o PIN i włącza się je w aplikacji):\n${ordenes('tytuł', 'powód', 'kod')}`,
+      ayuda: `Terminarz:\n/agenda: najbliższe przypomnienia wraz z kodem\n\nDziałania terminarza (proszą o PIN i włącza się je w aplikacji):\n${ordenes('tytuł', 'powód', 'kod')}\n\nPonadto:\n/nota tekst: zapisuje notatkę\n/alarma GG:MM nazwa: zadzwoni, gdy następnym razem będzie ta godzina`,
       agendaTitulo: 'Najbliższe przypomnienia:',
       agendaVacia: 'Nie ma najbliższych przypomnień.',
       formatoRecordar:
@@ -441,9 +530,16 @@ const TEXTOS: Record<IdiomaP4, TextosP4Main> = {
       confirmarCrear: 'Utworzyć przypomnienie „{titulo}” na {fecha}?',
       confirmarEditar: 'Przenieść przypomnienie „{titulo}” na {fecha}?',
       confirmarBorrar: 'Usunąć przypomnienie „{titulo}” ({fecha})?',
-      creado: 'Przypomnienie utworzone.',
+      creado: 'Przypomnienie utworzone. Jest w Narzędzia › Kalendarz › Przypomnienia.',
       editado: 'Przypomnienie zmienione.',
       borrado: 'Przypomnienie usunięte.',
+      formatoNota: 'Proszę napisać tak:\n/nota treść notatki',
+      formatoAlarma:
+        'Proszę napisać tak:\n/alarma GG:MM nazwa\nNazwa jest opcjonalna. Przykład:\n/alarma 06:30 Siłownia',
+      confirmarNota: 'Zapisać notatkę „{titulo}”?',
+      confirmarAlarma: 'Utworzyć budzik na {hora}?',
+      notaCreada: 'Notatka zapisana. Jest w Narzędzia › Kalendarz › Notatki.',
+      alarmaCreada: 'Budzik utworzony. Jest w Narzędzia › Zegar › Budziki.',
     },
     previoTitulo: 'Zbliża się przypomnienie',
     previoDia: 'Został 1 dzień',
@@ -457,7 +553,7 @@ const TEXTOS: Record<IdiomaP4, TextosP4Main> = {
   },
   nl: {
     agenda: {
-      ayuda: `Agenda:\n/agenda: uw komende herinneringen, met hun code\n\nAgenda-acties (ze vragen om uw pincode en worden in de app ingeschakeld):\n${ordenes('titel', 'reden', 'code')}`,
+      ayuda: `Agenda:\n/agenda: uw komende herinneringen, met hun code\n\nAgenda-acties (ze vragen om uw pincode en worden in de app ingeschakeld):\n${ordenes('titel', 'reden', 'code')}\n\nOok:\n/nota tekst: bewaart een notitie\n/alarma UU:MM naam: gaat af zodra het weer zo laat is`,
       agendaTitulo: 'Komende herinneringen:',
       agendaVacia: 'U hebt geen komende herinneringen.',
       formatoRecordar:
@@ -470,9 +566,16 @@ const TEXTOS: Record<IdiomaP4, TextosP4Main> = {
       confirmarCrear: 'De herinnering “{titulo}” voor {fecha} aanmaken?',
       confirmarEditar: 'De herinnering “{titulo}” verplaatsen naar {fecha}?',
       confirmarBorrar: 'De herinnering “{titulo}” ({fecha}) verwijderen?',
-      creado: 'Herinnering aangemaakt.',
+      creado: 'Herinnering aangemaakt. Ze staat in Hulpmiddelen › Agenda › Herinneringen.',
       editado: 'Herinnering gewijzigd.',
       borrado: 'Herinnering verwijderd.',
+      formatoNota: 'Schrijf het zo:\n/nota de tekst van de notitie',
+      formatoAlarma:
+        'Schrijf het zo:\n/alarma UU:MM naam\nDe naam is optioneel. Voorbeeld:\n/alarma 06:30 Sporten',
+      confirmarNota: 'De notitie “{titulo}” bewaren?',
+      confirmarAlarma: 'Een wekker voor {hora} maken?',
+      notaCreada: 'Notitie bewaard. Ze staat in Hulpmiddelen › Agenda › Notities.',
+      alarmaCreada: 'Wekker gemaakt. Hij staat in Hulpmiddelen › Klok › Wekkers.',
     },
     previoTitulo: 'Herinnering komt eraan',
     previoDia: 'Nog 1 dag',
@@ -486,7 +589,7 @@ const TEXTOS: Record<IdiomaP4, TextosP4Main> = {
   },
   uk: {
     agenda: {
-      ayuda: `Щоденник:\n/agenda: найближчі нагадування з їхнім кодом\n\nДії щоденника (запитують ваш PIN і вмикаються в програмі):\n${ordenes('назва', 'причина', 'код')}`,
+      ayuda: `Щоденник:\n/agenda: найближчі нагадування з їхнім кодом\n\nДії щоденника (запитують ваш PIN і вмикаються в програмі):\n${ordenes('назва', 'причина', 'код')}\n\nТакож:\n/nota текст: зберігає нотатку\n/alarma ГГ:ХХ назва: задзвонить, коли наступного разу настане цей час`,
       agendaTitulo: 'Найближчі нагадування:',
       agendaVacia: 'Найближчих нагадувань немає.',
       formatoRecordar:
@@ -499,9 +602,16 @@ const TEXTOS: Record<IdiomaP4, TextosP4Main> = {
       confirmarCrear: 'Створити нагадування «{titulo}» на {fecha}?',
       confirmarEditar: 'Перенести нагадування «{titulo}» на {fecha}?',
       confirmarBorrar: 'Видалити нагадування «{titulo}» ({fecha})?',
-      creado: 'Нагадування створено.',
+      creado: 'Нагадування створено. Воно в розділі Інструменти › Агенда › Нагадування.',
       editado: 'Нагадування змінено.',
       borrado: 'Нагадування видалено.',
+      formatoNota: 'Напишіть так:\n/nota текст нотатки',
+      formatoAlarma:
+        'Напишіть так:\n/alarma ГГ:ХХ назва\nНазва необов’язкова. Приклад:\n/alarma 06:30 Спортзал',
+      confirmarNota: 'Зберегти нотатку «{titulo}»?',
+      confirmarAlarma: 'Створити будильник на {hora}?',
+      notaCreada: 'Нотатку збережено. Вона в розділі Інструменти › Агенда › Нотатки.',
+      alarmaCreada: 'Будильник створено. Він у розділі Інструменти › Годинник › Будильники.',
     },
     previoTitulo: 'Незабаром нагадування',
     previoDia: 'Залишився 1 день',

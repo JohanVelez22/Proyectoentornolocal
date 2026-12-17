@@ -258,9 +258,7 @@ async function fijarEnBandeja(v: boolean): Promise<void> {
   margin: var(--wc-esp-3) 0 var(--wc-esp-1);
   font-size: var(--wc-texto-xs);
   font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: var(--wc-texto-secundario);
+  color: var(--wc-etiqueta-seccion);
 }
 /*
  * Cada interruptor junto a su servicio (ronda del 11 dic, P2, §2.8): columnas estrechas (240–280

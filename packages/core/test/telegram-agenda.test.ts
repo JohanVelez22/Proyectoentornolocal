@@ -31,6 +31,12 @@ const TEXTOS: TextosAgendaTelegram = {
   creado: 'CREADO',
   editado: 'EDITADO',
   borrado: 'BORRADO',
+  formatoNota: 'FORMATO_NOTA',
+  formatoAlarma: 'FORMATO_ALARMA',
+  confirmarNota: 'NOTA {titulo}?',
+  confirmarAlarma: 'ALARMA {hora}?',
+  notaCreada: 'NOTA_CREADA',
+  alarmaCreada: 'ALARMA_CREADA',
 };
 
 interface AgendaFalsa extends AgendaTelegram {
@@ -54,6 +60,14 @@ function agendaFalsa(): AgendaFalsa {
     },
     editar: (id, e) => {
       a.llamadas.push(`editar ${id} ${e.titulo}|${e.motivo}|${e.cuando}`);
+      return Promise.resolve();
+    },
+    crearNota: (t) => {
+      a.llamadas.push(`nota ${t}`);
+      return Promise.resolve();
+    },
+    crearAlarma: (h, e) => {
+      a.llamadas.push(`alarma ${h}|${e}`);
       return Promise.resolve();
     },
     borrar: (id) => {
@@ -210,6 +224,27 @@ describe('órdenes de la Agenda en el bot', () => {
     expect(agenda.llamadas).toEqual([
       `crear Llamar a Ana|Presupuesto|${Date.UTC(2026, 11, 11, 9, 30)}`,
     ]);
+    await m.svc.detener();
+  });
+
+  it('/nota y /alarma: formato fijo, PIN y solo entonces se guardan', async () => {
+    const { m, agenda } = montarConAgenda();
+    await conPin(m);
+    await vinculado(m);
+    await decir(m, '/nota', 3);
+    expect(ultimo(m).texto).toBe('FORMATO_NOTA');
+    await decir(m, '/alarma 25:00 x', 4);
+    expect(ultimo(m).texto).toBe('FORMATO_ALARMA');
+    await decir(m, '/nota Revisar el dominio', 5);
+    expect(ultimo(m).texto).toBe('PEDIR_PIN NOTA Revisar el dominio?');
+    expect(agenda.llamadas).toEqual([]);
+    m.tg.escribir(55, PIN);
+    await hasta(() => ultimo(m).texto === 'NOTA_CREADA');
+    m.tg.escribir(55, '/alarma 6:30 Gimnasio');
+    await hasta(() => ultimo(m).texto === 'PEDIR_PIN ALARMA 06:30?');
+    m.tg.escribir(55, PIN);
+    await hasta(() => ultimo(m).texto === 'ALARMA_CREADA');
+    expect(agenda.llamadas).toEqual(['nota Revisar el dominio', 'alarma 06:30|Gimnasio']);
     await m.svc.detener();
   });
 

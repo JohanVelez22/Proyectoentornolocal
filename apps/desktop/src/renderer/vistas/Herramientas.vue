@@ -608,9 +608,7 @@ onBeforeUnmount(() => {
   margin: 0 0 10px;
   font-size: 12px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  opacity: 0.75;
+  color: var(--wc-etiqueta-seccion);
 }
 .pestanas {
   margin-bottom: 12px;

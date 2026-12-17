@@ -84,9 +84,7 @@ const descripcion = (r: RetoTablero): string =>
 .nivel {
   font-family: var(--fuente-mono);
   font-size: var(--wc-texto-xs);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--wc-texto-secundario);
+  color: var(--wc-etiqueta-seccion);
 }
 .camino {
   display: flex;

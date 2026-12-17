@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { NTabPane, NTabs } from 'naive-ui';
 import { onMounted } from 'vue';
+import { usePestanaPedida } from '../../composables/pestanaPedida';
 import { textos } from '../../i18n';
 import { useAgenda } from '../../stores/agenda';
 import { useSitios } from '../../stores/sitios';
@@ -12,6 +13,7 @@ import Sincronizar from './agenda/Sincronizar.vue';
 import VistaCalendario from './agenda/VistaCalendario.vue';
 
 const t = textos.agenda.pestanas;
+const pestana = usePestanaPedida('calendario', Object.keys(t));
 const agenda = useAgenda();
 const sitios = useSitios();
 const { ejecutar } = useAccion();
@@ -28,7 +30,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <NTabs type="line" size="small" animated>
+  <NTabs v-model:value="pestana" type="line" size="small" animated>
     <NTabPane name="calendario" :tab="t.calendario" display-directive="show:lazy"
       ><VistaCalendario
     /></NTabPane>

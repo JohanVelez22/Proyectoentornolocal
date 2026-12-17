@@ -119,7 +119,6 @@ const copiarVueltas = (): Promise<void> =>
 .tabla th {
   font-family: var(--fuente);
   font-size: var(--wc-texto-xs);
-  color: var(--wc-texto-secundario);
 }
 .marca {
   font-family: var(--fuente);

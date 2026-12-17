@@ -35,12 +35,15 @@ const ACCIONES: { clave: AccionRemota; orden: string }[] = [
   { clave: 'apagar', orden: '/apagar <servicio>' },
   { clave: 'reiniciar', orden: '/reiniciar <servicio>' },
   { clave: 'detener_proceso', orden: '/detener_proceso <id>' },
-  // P4b: crear, cambiar y borrar recordatorios (un solo interruptor para las tres órdenes).
-  { clave: 'agenda', orden: '/recordar · /editar_recordatorio · /borrar_recordatorio' },
+  // P4b: crear, cambiar y borrar recordatorios, notas y alarmas (un solo interruptor).
+  {
+    clave: 'agenda',
+    orden: '/recordar · /editar_recordatorio · /borrar_recordatorio · /nota · /alarma',
+  },
 ];
 /** El texto de cada acción (la de la Agenda vive en los textos de P4). */
 const textoAccion = (clave: AccionRemota): string =>
-  clave === 'agenda' ? textos.p4.telegram.accionAgenda : t.acciones[clave];
+  clave === 'agenda' ? textos.r17.telegramAgenda : t.acciones[clave];
 /** Igual que `MAX_ACCIONES_MINUTO` del núcleo (solo se muestra). */
 const MAX_ACCIONES_MINUTO = 5;
 

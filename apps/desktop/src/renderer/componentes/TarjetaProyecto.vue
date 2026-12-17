@@ -334,7 +334,8 @@ const opcionesEditor = computed<DropdownOption[]>(() =>
 );
 const menuEditor = ref(false);
 async function cambiarMenuEditor(mostrar: boolean): Promise<void> {
-  if (mostrar) {
+  // Ya leídos una vez: se abre al momento.
+  if (mostrar && !editores.value?.length) {
     const r = await ejecutar('editores', () => api().editor.disponibles());
     if (r) {
       editores.value = r.disponibles;
@@ -652,68 +653,6 @@ function abrirCarpeta(): void {
         />
         <div class="grupo">
           <BotonIcono
-            :icono="Terminal"
-            :etiqueta="textos.terminalSitio.boton"
-            :ayuda="textos.terminalSitio.ayuda"
-            :cargando="ocupado('terminal')"
-            pegado
-            @click="abrirTerminal()"
-          />
-          <MenuDesplegable
-            trigger="click"
-            :options="opcionesTerminal"
-            alinear-fin
-            :show="menuTerminal"
-            @update:show="cambiarMenuTerminal"
-            @select="elegirTerminal"
-          >
-            <NButton
-              size="small"
-              ghost
-              class="grupo-der"
-              :loading="ocupado('terminales')"
-              :aria-label="textos.terminalSitio.elegir"
-              :title="textos.terminalSitio.elegir"
-            >
-              <template #icon
-                ><NIcon aria-hidden="true"><ChevronDown /></NIcon
-              ></template>
-            </NButton>
-          </MenuDesplegable>
-        </div>
-        <NButton
-          size="small"
-          quaternary
-          class="detalles"
-          :aria-expanded="abierta"
-          :aria-controls="idDetalle"
-          @click="alternar"
-        >
-          {{ textos.tarjetaProyecto.detalles }}
-          <template #icon
-            ><NIcon class="flecha" :class="{ girada: abierta }" aria-hidden="true"
-              ><ChevronDown /></NIcon
-          ></template>
-        </NButton>
-        <MenuDesplegable trigger="click" :options="opciones" alinear-fin @select="elegir">
-          <NButton
-            size="small"
-            quaternary
-            :aria-label="textos.acciones.masAcciones"
-            :title="textos.acciones.masAcciones"
-          >
-            <template #icon
-              ><NIcon><EllipsisHorizontal /></NIcon
-            ></template>
-          </NButton>
-        </MenuDesplegable>
-      </div>
-    </div>
-
-    <div v-if="abierta" :id="idDetalle" class="pie">
-      <div class="herramientas">
-        <div class="grupo">
-          <BotonIcono
             :icono="Server"
             :etiqueta="tp.tarjeta.baseDatos"
             :ayuda="ayudaBd"
@@ -774,7 +713,67 @@ function abrirCarpeta(): void {
             </NButton>
           </MenuDesplegable>
         </div>
+        <div class="grupo">
+          <BotonIcono
+            :icono="Terminal"
+            :etiqueta="textos.terminalSitio.boton"
+            :ayuda="textos.terminalSitio.ayuda"
+            :cargando="ocupado('terminal')"
+            pegado
+            @click="abrirTerminal()"
+          />
+          <MenuDesplegable
+            trigger="click"
+            :options="opcionesTerminal"
+            alinear-fin
+            :show="menuTerminal"
+            @update:show="cambiarMenuTerminal"
+            @select="elegirTerminal"
+          >
+            <NButton
+              size="small"
+              ghost
+              class="grupo-der"
+              :loading="ocupado('terminales')"
+              :aria-label="textos.terminalSitio.elegir"
+              :title="textos.terminalSitio.elegir"
+            >
+              <template #icon
+                ><NIcon aria-hidden="true"><ChevronDown /></NIcon
+              ></template>
+            </NButton>
+          </MenuDesplegable>
+        </div>
+        <NButton
+          size="small"
+          quaternary
+          class="detalles"
+          :aria-expanded="abierta"
+          :aria-controls="idDetalle"
+          @click="alternar"
+        >
+          {{ textos.tarjetaProyecto.detalles }}
+          <template #icon
+            ><NIcon class="flecha" :class="{ girada: abierta }" aria-hidden="true"
+              ><ChevronDown /></NIcon
+          ></template>
+        </NButton>
+        <MenuDesplegable trigger="click" :options="opciones" alinear-fin @select="elegir">
+          <NButton
+            size="small"
+            quaternary
+            :aria-label="textos.acciones.masAcciones"
+            :title="textos.acciones.masAcciones"
+          >
+            <template #icon
+              ><NIcon><EllipsisHorizontal /></NIcon
+            ></template>
+          </NButton>
+        </MenuDesplegable>
       </div>
+    </div>
+
+    <div v-if="abierta" :id="idDetalle" class="pie">
       <GitProyecto :sitio="sitio" />
       <div class="receta">
         <span class="receta-titulo">{{ tp.tarjeta.receta }}</span>
@@ -953,11 +952,24 @@ function abrirCarpeta(): void {
   font-size: var(--wc-texto-xs);
   opacity: 0.75;
 }
+/* Todos los accesos en una sola fila; con poco ancho pasan enteros debajo del nombre. */
 .acciones {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: var(--wc-esp-2);
   flex: none;
+}
+@media (max-width: 1080px) {
+  .principal {
+    flex-wrap: wrap;
+  }
+  .cuerpo {
+    flex-basis: calc(100% - var(--wc-esp-8));
+  }
+  .acciones {
+    margin-left: auto;
+  }
 }
 /* Terminal + elegir terminal: un solo control partido. */
 .grupo {
@@ -1030,12 +1042,6 @@ function abrirCarpeta(): void {
 }
 .detalles .flecha.girada {
   transform: rotate(180deg);
-}
-.herramientas {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--wc-esp-2);
 }
 .compartir {
   display: flex;

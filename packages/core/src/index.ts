@@ -244,6 +244,12 @@ export {
 export * from './ia/sintesisIa';
 export * from './ia/transcripcionIa';
 export * from './lobo/asistente';
+export {
+  HERRAMIENTAS_ZENPAS,
+  type AccionZenPas,
+  type HerramientaZenPas,
+  type OperacionServicio,
+} from './lobo/acciones';
 export * from './lobo/localesIa';
 export type { EstadoLmStudioLocal } from './ia/lmStudioLocal';
 export * from './ia/puertosLocalesIa';

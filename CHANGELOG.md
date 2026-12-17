@@ -6,7 +6,30 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 
 ## [Sin publicar]
 
+### Novedades
+
+- Zen-Pas ya hace cosas: pídale un recordatorio, un evento, una alarma, un temporizador o una nota, que abra una herramienta o que inicie o detenga un servicio. Lo deja preparado y solo lo hace cuando usted pulsa el botón; después le dice dónde quedó y le lleva allí.
+- Por Telegram, `/nota` y `/alarma` crean notas y alarmas, con su permiso y su PIN. La respuesta dice dónde se guardaron.
+- La conversación de Telegram se ve como en Telegram: sus colores en claro y en oscuro, fondo con dibujos, la hora dentro del globo y las órdenes resaltadas.
+- Contenedores muestra Docker y Podman cada uno en su tarjeta, con su estado y el botón para usarlo o instalarlo paso a paso.
+- Servicios tiene una pestaña «Sin instalar» propia, entre Servicios y Versiones.
+- LM Studio muestra qué sabe hacer cada modelo (visión, código, razonamiento, herramientas), como Ollama. Lo que se deduce del nombre se marca como estimado.
+- Windows Sandbox abre las Características de Windows y explica qué casilla marcar, igual que WSL.
+
+### Aspecto
+
+- Interruptores nuevos, de vidrio y con el color del tema, en vez del gris de antes. Los rótulos de los grupos, las tablas y el menú también llevan color.
+- Los primeros pasos de Inicio son cuatro recuadros iguales, con su icono, para qué sirven y en qué van.
+- Home a Pro muestra de un vistazo su edición, la de destino y lo que añade, con los pasos numerados.
+- OmniRoute va al lado de Free LLM API, con la misma tarjeta.
+
 ### Correcciones
+
+- Los menús ya no se cortan contra el borde: se abren hacia donde caben.
+- En la tarjeta del proyecto, los botones de base de datos y de código vuelven a la fila de los demás.
+- «Sandbox» en un proyecto se abre al momento y dice que está comprobando; antes parecía bloqueado hasta entrar a Herramientas.
+- Los botones del disco y de la memoria miden lo mismo.
+- La lista de editores de un proyecto se abre más rápido.
 
 - El botón del disco ya no congela la ventana en equipos con muchísimos archivos temporales: la carpeta se lee por partes. Limpiar tampoco la bloquea.
 - Ese panel ya no dice «No hay nada seguro que limpiar» cuando la búsqueda se corta por tiempo: muestra lo encontrado hasta ese momento y permite limpiarlo.

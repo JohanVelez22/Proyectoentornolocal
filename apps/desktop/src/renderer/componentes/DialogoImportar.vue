@@ -339,9 +339,7 @@ function cerrar(): void {
   padding: 0 6px;
   font-size: var(--wc-texto-xs);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  opacity: 0.75;
+  color: var(--wc-etiqueta-seccion);
 }
 .fila {
   display: flex;

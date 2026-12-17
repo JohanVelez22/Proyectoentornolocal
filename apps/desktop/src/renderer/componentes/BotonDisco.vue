@@ -488,6 +488,15 @@ const enlaces = [
 </template>
 
 <style scoped>
+/* Mismo tamaño y mismo aro que el botón de memoria: van juntos en la cabecera. */
+.boton-disco {
+  width: 30px;
+  padding: 0;
+}
+.boton-disco:focus-visible {
+  outline: 2px solid rgba(var(--acento-rgb), 0.6);
+  outline-offset: 2px;
+}
 .disco-panel {
   display: flex;
   flex-direction: column;

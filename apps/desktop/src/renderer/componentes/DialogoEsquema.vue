@@ -355,8 +355,7 @@ const lista = (c: string[]): string => c.join(', ');
 .detalle h4 {
   margin: 14px 0 6px;
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  color: var(--wc-etiqueta-seccion);
 }
 .elegir,
 .vacio-seccion {
@@ -381,9 +380,8 @@ const lista = (c: string[]): string => c.join(', ');
   padding: 5px 8px;
   text-align: left;
   font-size: var(--wc-texto-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   border-bottom: 1px solid rgba(128, 128, 128, 0.3);
+  color: var(--wc-etiqueta-seccion);
 }
 .tabla td {
   padding: 5px 8px;

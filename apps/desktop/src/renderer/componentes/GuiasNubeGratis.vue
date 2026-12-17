@@ -4,6 +4,7 @@ import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
 import { formatearFecha, textos } from '../i18n';
 import {
+  DOC_OMNIROUTE,
   FREE_LLM_API,
   GUIAS_NUBE,
   PRESETS_COMPATIBLES,
@@ -18,7 +19,13 @@ import Callout from './Callout.vue';
  * modelo recomendado, sus límites en una línea y el botón que rellena el formulario. Todo el texto
  * se muestra como texto plano; el enlace se abre en el navegador externo.
  */
-const emit = defineEmits<{ plantilla: [nombre: string] }>();
+defineProps<{
+  /** OmniRoute va al lado de Free LLM API, con la misma tarjeta; sus pasos, debajo (ranura). */
+  omniUrl: string;
+  omniAbierto: boolean;
+  omniEstado?: string | undefined;
+}>();
+const emit = defineEmits<{ plantilla: [nombre: string]; omni: [] }>();
 const t = textos.exploradorIa.nube;
 const tf = textos.p11d.ia;
 const { ejecutar } = useAccion();
@@ -31,6 +38,9 @@ const abrir = (g: GuiaNubeProveedor): void => {
 
 /** «Free LLM API» (P11): la dirección sale de su plantilla, como en las demás tarjetas. */
 const urlFree = PRESETS_COMPATIBLES.find((p) => p.nombre === FREE_LLM_API.preset)?.urlBase ?? '';
+const abrirOmni = (): void => {
+  void ejecutar('guia-omniroute-doc', () => api().sistema.abrirUrl(DOC_OMNIROUTE));
+};
 const abrirFree = (): void => {
   void ejecutar('guia-free-llm-api', () => api().sistema.abrirUrl(FREE_LLM_API.repositorio));
 };
@@ -125,6 +135,33 @@ const abrirFree = (): void => {
           >
         </div>
       </article>
+
+      <article class="guia-tarjeta guia-free wc-tarjeta-tema" data-testid="guia-omniroute-tarjeta">
+        <header class="cab">
+          <h4>OmniRoute</h4>
+          <NTag size="small" round :bordered="false" type="info">{{ tf.enSuEquipo }}</NTag>
+        </header>
+        <p class="limites">{{ textos.ia.guia.omniroute }}</p>
+        <dl class="datos">
+          <dt>{{ t.urlBase }}</dt>
+          <dd class="mono">{{ omniUrl }}</dd>
+        </dl>
+        <small v-if="omniEstado" class="tenue" role="status">{{ omniEstado }}</small>
+        <div class="acciones">
+          <NButton
+            size="small"
+            ghost
+            :aria-expanded="omniAbierto"
+            aria-controls="omniroute-pasos"
+            data-testid="omniroute-configurar"
+            @click="emit('omni')"
+          >
+            {{ omniAbierto ? textos.r17.ia.ocultarPasos : textos.r17.ia.configurarPasos }}
+          </NButton>
+          <a :href="DOC_OMNIROUTE" @click.prevent="abrirOmni">{{ textos.ia.guia.documentacion }}</a>
+        </div>
+      </article>
+      <slot />
     </div>
   </div>
 </template>
@@ -137,7 +174,7 @@ const abrirFree = (): void => {
 .aviso-gratis {
   margin: 0 0 var(--wc-esp-3);
 }
-/* «Free LLM API» explica más que las demás: ocupa el ancho de dos tarjetas (o la fila entera). */
+/* Los dos enrutadores locales llevan la misma tarjeta, de media fila cada uno. */
 .guia-free {
   grid-column: span 2;
 }
@@ -152,6 +189,9 @@ const abrirFree = (): void => {
 @container (max-width: 1040px) {
   .guias-rejilla {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .guia-free {
+    grid-column: auto;
   }
 }
 @container (max-width: 560px) {

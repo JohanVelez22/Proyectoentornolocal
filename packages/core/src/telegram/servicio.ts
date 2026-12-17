@@ -209,7 +209,8 @@ export interface TextosTelegram extends TextosOrdenes {
 /** Lo que el asistente (Zen-Pas) devuelve; coincide con `ResultadoLobo`. */
 export interface RespuestaAsistenteTelegram {
   estado: 'ok' | 'rechazada' | 'fija';
-  fija?: 'saludo' | 'gracias' | 'despedida' | 'ayuda' | 'sinModelo';
+  /** «accion» solo existe en la ventana: por Telegram Zen-Pas no propone nada. */
+  fija?: 'saludo' | 'gracias' | 'despedida' | 'ayuda' | 'sinModelo' | 'accion';
   texto: string;
   /** Quién respondió: «Ollama», «LM Studio» o el nombre del proveedor, y si es de este equipo. */
   proveedor?: { nombre: string; local: boolean };

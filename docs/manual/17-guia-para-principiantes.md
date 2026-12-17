@@ -114,7 +114,7 @@ Abra **Servicios** en el menú. La pantalla tiene estas partes:
 - **Complementos:** el servidor FTP y los administradores de bases de datos (**Adminer** y **phpMyAdmin**).
 - **Detectados en su equipo:** programas que instaló por otro lado, como un MySQL de otra herramienta. WolfCore Dev solo los muestra: no los enciende ni los apaga.
 - **Lenguajes y herramientas:** Node.js, Python, Composer y similares. No se encienden ni se detienen: quedan listos al instalarlos.
-- **Sin instalar:** todo lo que puede añadir cuando lo necesite, con una línea que explica para qué sirve cada cosa. Pulse **Instalar** en la que quiera y elija la versión.
+- **Sin instalar** (en su propia pestaña, entre **Servicios** y **Versiones**): todo lo que puede añadir cuando lo necesite, con una línea que explica para qué sirve cada cosa. Pulse **Instalar** en la que quiera y elija la versión.
 
 Un servicio aparece como **Encendido** solo cuando su programa está funcionando y su puerto responde. Si todavía no instaló el servidor web ni PHP, arriba verá el botón **Instalar Nginx y PHP**.
 
@@ -125,7 +125,8 @@ Más información en [02 · Panel e Inicio y Servicios](02-panel-y-servicios.md)
 **Zen-Pas** es el asistente de WolfCore Dev. Está en el icono del lobo, abajo a la derecha de la ventana.
 
 - Puede preguntarle cómo usar la aplicación, qué significa un error o una duda de programación.
-- Es de **solo lectura**: consulta el manual y el estado de la aplicación, pero no cambia ni ejecuta nada. Le explica cómo hacerlo usted.
+- También puede pedirle recordatorios, alarmas, temporizadores y notas: «recuérdame llamar a Ana mañana a las 5». Lo deja preparado y **no hace nada hasta que usted pulse el botón**; después le dice dónde quedó.
+- El resto no lo cambia ni lo ejecuta: le explica cómo hacerlo usted.
 - Para responder necesita un modelo de IA. Puede ser uno local (instale **Ollama** desde **Servicios** y un modelo en **IA**) o un proveedor en la nube que usted configure. Con un modelo en la nube, su pregunta sale del equipo y el panel lo indica.
 - Cuando una acción falla, el aviso de error trae el botón **Pedir ayuda a Zen-Pas**: abre el asistente con la pregunta ya escrita, sin enviarla, para que usted la revise. Antes se le quitan las claves y su nombre de usuario.
 

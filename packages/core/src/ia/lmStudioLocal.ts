@@ -1,6 +1,7 @@
 import { ErrorWolf } from '../errores';
 import { detectarLmStudio, PUERTO_LMSTUDIO, type EstadoLmStudio } from '../lobo/localesIa';
 import type { FetchIa } from './http';
+import { etiquetarLmStudio, fichasLmStudio, type ModeloLmStudio } from './lmStudioModelos';
 
 /**
  * LM Studio en IA › Local, igual que Ollama: se detecta (aplicación y su CLI `lms`), se instala con
@@ -31,6 +32,8 @@ export const comandoServidorLmStudio = (puerto: number): string =>
 const PLAZO_SERVIDOR_MS = 90_000;
 
 export interface EstadoLmStudioLocal extends EstadoLmStudio {
+  /** Con sus etiquetas (visión, código, razonamiento…), como los de Ollama. */
+  modelos: ModeloLmStudio[];
   /** La aplicación (o su CLI) está en este equipo. */
   instalado: boolean;
   /** La CLI `lms` existe (aparece tras abrir LM Studio una vez). */
@@ -74,11 +77,15 @@ export class LmStudioLocal {
   async estado(): Promise<EstadoLmStudioLocal> {
     const puerto = await this.puerto();
     const servidor = await detectarLmStudio({ fetch: this.d.fetch, puerto });
+    const fichas = servidor.modelos.length
+      ? await fichasLmStudio(this.d.fetch, puerto)
+      : new Map<string, never>();
     const lms = await this.lms();
     let app = false;
     for (const a of this.d.rutas().apps) if (!app && (await this.d.existe(a))) app = true;
     return {
       ...servidor,
+      modelos: servidor.modelos.map((m) => etiquetarLmStudio(m, fichas.get(m.modelo))),
       instalado: app || lms !== null || servidor.estado === 'encendido',
       cli: lms !== null,
       comando: comandoServidorLmStudio(puerto),

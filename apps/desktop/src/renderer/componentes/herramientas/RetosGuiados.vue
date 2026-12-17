@@ -616,9 +616,7 @@ onBeforeUnmount(() => {
   font-family: var(--fuente-mono);
   font-size: var(--wc-texto-xs);
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--wc-texto-secundario);
+  color: var(--wc-etiqueta-seccion);
 }
 .panel {
   display: flex;
@@ -813,9 +811,7 @@ onBeforeUnmount(() => {
 .logro-titulo {
   font-family: var(--fuente-mono);
   font-size: var(--wc-texto-md);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--texto-ok);
+  color: var(--wc-etiqueta-seccion);
 }
 .logro-puntos {
   font-family: var(--fuente-mono);

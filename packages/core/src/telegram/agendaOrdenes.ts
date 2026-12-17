@@ -1,7 +1,7 @@
 /**
  * Órdenes de la Agenda por Telegram (P4b). Siguen las reglas del bot:
  *  - lista cerrada: `/agenda` (consulta) y `/recordar`, `/editar_recordatorio`,
- *    `/borrar_recordatorio` (acciones). Nada más;
+ *    `/borrar_recordatorio`, `/nota` y `/alarma` (acciones). Nada más;
  *  - las acciones vienen apagadas (`agenda` en Telegram › Comandos) y piden el PIN cada vez;
  *  - un recordatorio se crea solo con la orden explícita y su formato fijo
  *    (`/recordar AAAA-MM-DD HH:MM título | motivo`). El texto libre que responde la IA nunca llega
@@ -18,6 +18,10 @@ export interface AgendaTelegram {
   crear(e: EntradaRecordatorioTelegram): Promise<void>;
   editar(id: string, e: EntradaRecordatorioTelegram): Promise<void>;
   borrar(id: string): Promise<void>;
+  /** Guarda una nota en la Agenda. */
+  crearNota(texto: string): Promise<void>;
+  /** Una alarma del Reloj que suena una vez, la próxima vez que sea esa hora. */
+  crearAlarma(hora: string, etiqueta: string): Promise<void>;
   /** Instante de una fecha y hora de pared en la zona de la Agenda. */
   instante(a: number, m: number, d: number, h: number, mi: number): number;
   /** `AAAA-MM-DD HH:MM` de un instante en la zona de la Agenda. */
@@ -58,6 +62,15 @@ export interface TextosAgendaTelegram {
   creado: string;
   editado: string;
   borrado: string;
+  formatoNota: string;
+  formatoAlarma: string;
+  /** `{titulo}`. */
+  confirmarNota: string;
+  /** `{hora}`. */
+  confirmarAlarma: string;
+  /** Dicen también dónde está en la app. */
+  notaCreada: string;
+  alarmaCreada: string;
 }
 
 export const MAX_TITULO_RECORDATORIO = 200;
@@ -138,6 +151,31 @@ export function analizarEditar(
   return {
     ok: true,
     valor: { codigo: m[1]!.toLowerCase(), cuando: f.cuando, texto: tituloYMotivo(f.resto) },
+  };
+}
+
+export const MAX_NOTA_TELEGRAM = 3000;
+export const MAX_ETIQUETA_ALARMA = 80;
+
+/** `/nota <texto>`: el texto tal cual (se conservan los saltos de línea), o null si está vacío. */
+export function analizarNota(argumento: string): string | null {
+  const t = Array.from(argumento, (c) => {
+    const n = c.charCodeAt(0);
+    return (n < 0x20 && c !== '\n') || n === 0x7f ? ' ' : c;
+  })
+    .join('')
+    .trim()
+    .slice(0, MAX_NOTA_TELEGRAM);
+  return t === '' ? null : t;
+}
+
+/** `/alarma HH:MM [etiqueta]`, o null. */
+export function analizarAlarma(argumento: string): { hora: string; etiqueta: string } | null {
+  const m = /^(\d{1,2}):(\d{2})(?:\s+([\s\S]*))?$/.exec(argumento.trim());
+  if (!m || Number(m[1]) > 23 || Number(m[2]) > 59) return null;
+  return {
+    hora: `${m[1]!.padStart(2, '0')}:${m[2]}`,
+    etiqueta: limpio(m[3] ?? '').slice(0, MAX_ETIQUETA_ALARMA),
   };
 }
 

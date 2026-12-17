@@ -217,9 +217,7 @@ h4 {
   margin: 0 0 var(--wc-esp-1);
   font-size: var(--wc-texto-xs);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  opacity: 0.75;
+  color: var(--wc-etiqueta-seccion);
 }
 ul {
   margin: 0;

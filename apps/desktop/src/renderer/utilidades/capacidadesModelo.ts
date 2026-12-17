@@ -35,12 +35,17 @@ export function ayudaCapacidad(
   c: CapacidadModelo,
   estimada: boolean,
   contexto: number | null = null,
+  origen: 'ollama' | 'lmstudio' = 'ollama',
 ): string {
   const t = textos.capacidadesModelo;
+  const fuente =
+    origen === 'lmstudio'
+      ? { segun: textos.r17.ia.segunLmStudio, estimada: textos.r17.ia.estimadoNombre }
+      : { segun: t.segunOllama, estimada: t.estimada };
   const extra = c === 'contextoLargo' && contexto ? ` (${formatoContexto(contexto)})` : '';
   return t.ayuda(
     t.nombres[c],
     `${t.descripciones[c]}${extra}`,
-    estimada ? t.estimada : t.segunOllama,
+    estimada ? fuente.estimada : fuente.segun,
   );
 }

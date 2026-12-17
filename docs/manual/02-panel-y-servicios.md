@@ -50,7 +50,7 @@ Los grupos de arranque le evitan encender 3 o 4 servicios uno por uno cada maña
    - **Complementos:** el servidor **FTP** y los administradores de bases de datos **Adminer** y **phpMyAdmin**. En la tarjeta de **phpMyAdmin**, **Abrir phpMyAdmin** pide elegir un proyecto con base MySQL o MariaDB y entra ya autenticado.
    - **Detectados en su equipo:** motores que corren fuera de WolfCore Dev (por ejemplo, un MySQL o un Nginx de otro programa). No se mezclan con los suyos: llevan la nota *Los gestiona otro programa; WolfCore Dev solo los muestra* y el estado **Externo** (*Administrado fuera de WolfCore Dev*), no cuentan en **Servicios encendidos** ni los afecta **Iniciar todo**.
    - **Lenguajes y herramientas:** Node.js, Python, Composer, Go y similares. No se encienden ni se apagan: quedan listos al instalarlos.
-   - **Sin instalar:** lo que puede añadir cuando lo necesite, agrupado (**Web y PHP**, **Bases de datos**, **Correo, IA y túneles** y **Lenguajes y herramientas**), cada cosa con una línea de para qué sirve. **Instalar** le lleva a elegir la versión. Lo ya instalado no se repite: para otra versión use **Ir a Versiones**.
+   - **Sin instalar** (pestaña propia, entre **Servicios** y **Versiones**): lo que puede añadir cuando lo necesite, agrupado (**Web y PHP**, **Bases de datos**, **Correo, IA y túneles** y **Lenguajes y herramientas**), cada cosa con una línea de para qué sirve. **Instalar** le lleva a elegir la versión. Lo ya instalado no se repite: para otra versión use **Ir a Versiones**.
 4. Si todavía no instaló ni el servidor web ni PHP, arriba aparece el aviso **Aún no instaló el servidor web ni PHP.** con el botón **Instalar Nginx y PHP**.
 
 #### Meilisearch (búsqueda para Laravel Scout y similares)

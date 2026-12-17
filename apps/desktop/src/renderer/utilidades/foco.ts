@@ -181,7 +181,7 @@ export function destinoServicio(id: string): RouteLocationRaw {
 
 /** Servicios → fila «Instalar» del servicio (el que falta), resaltada. */
 export function destinoInstalar(id: string): RouteLocationRaw {
-  return rutaConFoco('servicios', focoInstalar(id));
+  return rutaConFoco('servicios.sinInstalar', focoInstalar(id));
 }
 
 /** Proyectos → tarjeta del proyecto. */

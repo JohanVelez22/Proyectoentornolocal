@@ -104,7 +104,18 @@ describe('GuiaNube: OmniRoute en pasos', () => {
     expect(guia.querySelector('[data-testid="guia-nvidia"]')!.textContent).toContain(
       'https://integrate.api.nvidia.com/v1',
     );
-    expect(texto()).toContain('http://127.0.0.1:20128/v1');
+    // OmniRoute es una tarjeta más, al lado de Free LLM API; sus pasos se abren con su botón.
+    const tarjeta = guia.querySelector('[data-testid="guia-omniroute-tarjeta"]')!;
+    expect(tarjeta.textContent).toContain('http://127.0.0.1:20128/v1');
+    expect(tarjeta.previousElementSibling!.getAttribute('data-testid')).toBe('guia-free-llm-api');
+    const pasos = guia.querySelector<HTMLElement>('[data-testid="guia-omniroute"]')!;
+    const abrir = q('omniroute-configurar')!;
+    expect(pasos.style.display).toBe('none');
+    expect(abrir.getAttribute('aria-expanded')).toBe('false');
+    abrir.click();
+    await nextTick();
+    expect(pasos.style.display).toBe('');
+    expect(abrir.getAttribute('aria-expanded')).toBe('true');
   });
 
   it('sin instalar: solo el paso 1 con el comando de instalación, sin iniciar ni añadir', async () => {

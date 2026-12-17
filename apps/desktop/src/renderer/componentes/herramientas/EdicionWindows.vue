@@ -1,6 +1,14 @@
 <script setup lang="ts">
 import type { EdicionWindows, ProteccionSistema, RegistroPaso } from '@pel/core';
-import { NAlert, NButton, NCheckbox, NModal, NTag } from 'naive-ui';
+import {
+  ArrowForward,
+  Checkmark,
+  CubeOutline,
+  DesktopOutline,
+  LockClosedOutline,
+  ServerOutline,
+} from '@vicons/ionicons5';
+import { NAlert, NButton, NCheckbox, NIcon, NModal, NTag } from 'naive-ui';
 import { computed, onMounted, ref } from 'vue';
 import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
@@ -16,6 +24,14 @@ import RegistroPasos from './RegistroPasos.vue';
  * Nada se manda sin ese diálogo, y la ventana solo manda confirmaciones exactas (`true`).
  */
 const t = textos.herramientas.edicionWindows;
+const t17 = textos.r17.edicion;
+/** Nombres de producto: no se traducen (son los que enseña Windows en sus ajustes). */
+const VENTAJAS = [
+  { id: 'bitlocker', nombre: 'BitLocker', icono: LockClosedOutline },
+  { id: 'hyperv', nombre: 'Hyper-V', icono: ServerOutline },
+  { id: 'sandbox', nombre: 'Windows Sandbox', icono: CubeOutline },
+  { id: 'remoto', nombre: 'Remote Desktop', icono: DesktopOutline },
+] as const;
 const { ejecutar, ocupado } = useAccion();
 
 const edicion = ref<EdicionWindows | null>(null);
@@ -95,6 +111,43 @@ async function cambiar(): Promise<void> {
   <div class="herr edw wc-articulo">
     <p class="herr-tenue">{{ t.intro }}</p>
 
+    <!-- De un vistazo: en qué edición está, a cuál va y qué gana con el cambio. -->
+    <section class="edw-portada" :aria-label="t17.titulo">
+      <div class="edw-camino">
+        <div
+          class="edw-edicion"
+          :class="{ actual: edicion?.clase === 'home' }"
+          data-testid="edw-tarjeta-home"
+        >
+          <span class="edw-logo" aria-hidden="true"><i /><i /><i /><i /></span>
+          <strong>Windows Home</strong>
+          <small>{{ edicion?.clase === 'home' ? t17.actual : t17.paraCasa }}</small>
+        </div>
+        <NIcon class="edw-flecha" :size="22" aria-hidden="true"><ArrowForward /></NIcon>
+        <div
+          class="edw-edicion pro"
+          :class="{ actual: edicion?.clase === 'pro' }"
+          data-testid="edw-tarjeta-pro"
+        >
+          <span class="edw-logo" aria-hidden="true"><i /><i /><i /><i /></span>
+          <strong>Windows Pro</strong>
+          <small>{{ edicion?.clase === 'pro' ? t17.actual : t17.paraTrabajar }}</small>
+        </div>
+      </div>
+      <p class="edw-que">{{ edicion?.clase === 'pro' ? t17.yaTiene : t17.queGana }}</p>
+      <ul class="edw-ventajas">
+        <li v-for="v in VENTAJAS" :key="v.id">
+          <span class="edw-ventaja-icono" aria-hidden="true"
+            ><NIcon :size="18"><component :is="v.icono" /></NIcon
+          ></span>
+          <span
+            ><strong>{{ v.nombre }}</strong
+            ><small>{{ t17.ventajas[v.id] }}</small></span
+          >
+        </li>
+      </ul>
+    </section>
+
     <div class="herr-fila">
       <span class="herr-etiqueta">{{ t.edicion }}</span>
       <NTag v-if="edicion?.clase === 'home'" type="warning" size="small" data-testid="edw-clase">
@@ -136,13 +189,25 @@ async function cambiar(): Promise<void> {
         </ul>
       </NAlert>
 
-      <section class="edw-bloque">
-        <h4 class="edw-titulo">{{ t.antesTitulo }}</h4>
-        <p class="herr-tenue">{{ t.antesTexto }}</p>
+      <section class="edw-paso">
+        <header class="edw-paso-cab">
+          <span class="edw-num" aria-hidden="true">1</span>
+          <h4 class="edw-titulo">{{ t.antesTitulo }}</h4>
+        </header>
+        <p class="edw-p herr-tenue">{{ t.antesTexto }}</p>
       </section>
 
-      <section class="edw-bloque" data-testid="edw-proteccion">
-        <h4 class="edw-titulo">{{ t.proteccionTitulo }}</h4>
+      <section class="edw-paso" data-testid="edw-proteccion">
+        <header class="edw-paso-cab">
+          <span
+            class="edw-num"
+            :class="{ hecho: proteccion?.estado === 'activa' }"
+            aria-hidden="true"
+            ><NIcon v-if="proteccion?.estado === 'activa'" :size="15"><Checkmark /></NIcon
+            ><template v-else>2</template></span
+          >
+          <h4 class="edw-titulo">{{ t.proteccionTitulo }}</h4>
+        </header>
         <p class="edw-p">{{ t.proteccionQue }}</p>
         <p class="edw-p herr-tenue">{{ t.proteccionPorque }}</p>
         <div class="herr-fila">
@@ -198,8 +263,14 @@ async function cambiar(): Promise<void> {
         </template>
       </section>
 
-      <section class="edw-bloque">
-        <h4 class="edw-titulo">{{ t.puntoTitulo }}</h4>
+      <section class="edw-paso">
+        <header class="edw-paso-cab">
+          <span class="edw-num" :class="{ hecho: punto === 'creado' }" aria-hidden="true"
+            ><NIcon v-if="punto === 'creado'" :size="15"><Checkmark /></NIcon
+            ><template v-else>3</template></span
+          >
+          <h4 class="edw-titulo">{{ t.puntoTitulo }}</h4>
+        </header>
         <div class="herr-fila">
           <NButton
             ghost
@@ -235,44 +306,59 @@ async function cambiar(): Promise<void> {
         }}</NAlert>
       </section>
 
-      <div class="herr-fila">
-        <NButton
-          type="warning"
-          :loading="ocupado('cambiar')"
-          data-testid="edw-cambiar"
-          @click="pedirCambio"
-        >
-          {{ t.cambiar }}
-        </NButton>
-      </div>
+      <section class="edw-paso">
+        <header class="edw-paso-cab">
+          <span class="edw-num" :class="{ hecho: resultado === 'hecho' }" aria-hidden="true"
+            ><NIcon v-if="resultado === 'hecho'" :size="15"><Checkmark /></NIcon
+            ><template v-else>4</template></span
+          >
+          <h4 class="edw-titulo">{{ t17.pasoCambiar }}</h4>
+        </header>
+        <div class="herr-fila">
+          <NButton
+            type="warning"
+            :loading="ocupado('cambiar')"
+            data-testid="edw-cambiar"
+            @click="pedirCambio"
+          >
+            {{ t.cambiar }}
+          </NButton>
+        </div>
 
-      <NAlert v-if="resultado === 'hecho'" type="success" data-testid="edw-res">{{
-        t.resHecho
-      }}</NAlert>
-      <NAlert v-else-if="resultado === 'cancelado'" type="info" data-testid="edw-res">{{
-        t.resCancelado
-      }}</NAlert>
-      <NAlert v-else-if="resultado === 'tiempo'" type="warning" data-testid="edw-res">{{
-        t.resTiempo
-      }}</NAlert>
-      <NAlert v-else-if="resultado === 'fallo'" type="error" data-testid="edw-res">{{
-        t.resFallo
-      }}</NAlert>
-      <RegistroPasos :pasos="pasos" />
+        <NAlert v-if="resultado === 'hecho'" type="success" data-testid="edw-res">{{
+          t.resHecho
+        }}</NAlert>
+        <NAlert v-else-if="resultado === 'cancelado'" type="info" data-testid="edw-res">{{
+          t.resCancelado
+        }}</NAlert>
+        <NAlert v-else-if="resultado === 'tiempo'" type="warning" data-testid="edw-res">{{
+          t.resTiempo
+        }}</NAlert>
+        <NAlert v-else-if="resultado === 'fallo'" type="error" data-testid="edw-res">{{
+          t.resFallo
+        }}</NAlert>
+        <RegistroPasos :pasos="pasos" />
+      </section>
 
-      <p class="herr-tenue">{{ t.pasos }}</p>
-      <div class="herr-fila">
-        <NButton
-          type="primary"
-          ghost
-          :loading="ocupado('activacion')"
-          data-testid="edw-abrir"
-          @click="abrirActivacion"
-        >
-          {{ t.abrir }}
-        </NButton>
-      </div>
-      <p v-if="noAbrio" class="herr-tenue" role="status">{{ t.noAbrio }}</p>
+      <section class="edw-paso">
+        <header class="edw-paso-cab">
+          <span class="edw-num" aria-hidden="true">5</span>
+          <h4 class="edw-titulo">{{ t17.pasoActivar }}</h4>
+        </header>
+        <p class="edw-p herr-tenue">{{ t.pasos }}</p>
+        <div class="herr-fila">
+          <NButton
+            type="primary"
+            ghost
+            :loading="ocupado('activacion')"
+            data-testid="edw-abrir"
+            @click="abrirActivacion"
+          >
+            {{ t.abrir }}
+          </NButton>
+        </div>
+        <p v-if="noAbrio" class="herr-tenue" role="status">{{ t.noAbrio }}</p>
+      </section>
     </template>
     <p v-else-if="edicion?.clase === 'pro'" class="herr-tenue" data-testid="edw-ya-pro">
       {{ t.yaPro }}
@@ -349,14 +435,142 @@ async function cambiar(): Promise<void> {
 .edw {
   max-width: 720px;
 }
-.edw-bloque {
+.edw-portada {
   display: flex;
   flex-direction: column;
-  gap: var(--wc-esp-2);
+  gap: var(--wc-esp-4);
+  padding: var(--wc-esp-6);
+  border: 1px solid var(--wc-borde-suave);
+  border-radius: var(--wc-radio-lg);
+  background:
+    radial-gradient(110% 150% at 100% 0%, rgba(var(--acento-rgb), 0.16), transparent 62%),
+    var(--wc-superficie-tarjeta);
+  box-shadow: inset 0 1px 0 var(--wc-cristal-filo);
 }
-.edw-titulo {
+.edw-camino {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--wc-esp-3);
+}
+.edw-edicion {
+  --tono: var(--wc-texto-secundario);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--wc-esp-1);
+  padding: var(--wc-esp-4) var(--wc-esp-3);
+  border: 1px solid var(--wc-borde-suave);
+  border-radius: var(--wc-radio-md);
+  background: var(--wc-superficie-elevada);
+  text-align: center;
+}
+.edw-edicion.pro {
+  --tono: var(--acento);
+}
+.edw-edicion.actual {
+  border-color: color-mix(in srgb, var(--wc-hecho) 60%, transparent);
+}
+.edw-edicion strong {
+  font-size: var(--wc-texto-lg);
+}
+.edw-edicion small,
+.edw-ventajas small {
+  color: var(--wc-texto-secundario);
+  font-size: var(--wc-texto-xs);
+}
+.edw-edicion.actual small {
+  color: var(--wc-hecho);
+  font-weight: 600;
+}
+.edw-logo {
+  display: grid;
+  grid-template-columns: repeat(2, 13px);
+  gap: 2px;
+  margin-bottom: var(--wc-esp-1);
+}
+.edw-logo i {
+  height: 13px;
+  border-radius: 2px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--tono) 72%, #fff), var(--tono));
+}
+.edw-flecha {
+  color: var(--acento);
+}
+.edw .edw-que {
   margin: 0;
   font-size: var(--wc-texto-sm);
+  font-weight: 600;
+}
+.edw .edw-ventajas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--wc-esp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.edw-ventajas li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--wc-esp-3);
+  margin: 0;
+}
+.edw-ventajas li > span:last-child {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: var(--wc-texto-sm);
+  line-height: 1.4;
+}
+.edw-ventaja-icono {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--wc-radio-md);
+  color: var(--texto-enlace);
+  background: rgba(var(--acento-rgb), 0.12);
+}
+.edw-paso {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-3);
+  padding: var(--wc-esp-4);
+  border: 1px solid var(--wc-borde-suave);
+  border-radius: var(--wc-radio-md);
+  background: var(--wc-superficie-elevada);
+}
+.edw-paso-cab {
+  display: flex;
+  align-items: center;
+  gap: var(--wc-esp-2);
+}
+.edw-num {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--wc-radio-completo);
+  background: rgba(var(--acento-rgb), 0.14);
+  color: var(--texto-enlace);
+  font-size: var(--wc-texto-sm);
+  font-weight: 600;
+}
+.edw-num.hecho {
+  background: var(--wc-hecho);
+  color: var(--wc-sobre-hecho);
+}
+@media (max-width: 560px) {
+  .edw .edw-ventajas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.edw .edw-titulo {
+  margin: 0;
+  font-size: var(--wc-texto-md);
 }
 .edw-subtitulo {
   margin: var(--wc-esp-2) 0 0;

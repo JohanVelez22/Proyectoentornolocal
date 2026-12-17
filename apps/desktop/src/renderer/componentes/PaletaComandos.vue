@@ -584,9 +584,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', atajo));
   padding: 0 var(--wc-esp-3);
   font-size: var(--wc-texto-xs);
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  opacity: 0.72;
+  color: var(--wc-etiqueta-seccion);
 }
 .encabezado-grupo:first-child {
   margin-top: 0;

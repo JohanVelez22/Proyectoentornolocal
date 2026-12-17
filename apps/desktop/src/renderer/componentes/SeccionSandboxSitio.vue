@@ -24,6 +24,7 @@ export function olvidarDisponibilidadSandbox(): void {
 import { ChevronDown, CubeOutline, Warning } from '@vicons/ionicons5';
 import { NButton, NCheckbox, NIcon, NModal, NSwitch } from 'naive-ui';
 import { computed, onMounted, ref, watch } from 'vue';
+import { useRouter } from 'vue-router';
 import type { DisponibilidadSandbox, Sitio, VistaSandbox } from '../../shared/api';
 import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
@@ -39,6 +40,7 @@ import { textos } from '../i18n';
 const props = defineProps<{ sitio: Sitio }>();
 
 const t = textos.sandbox;
+const router = useRouter();
 const { ejecutar, ocupado } = useAccion();
 
 const estado = ref<DisponibilidadSandbox | null>(null);
@@ -60,7 +62,11 @@ const puedeAbrir = computed(() => {
 });
 
 const resumen = computed(() =>
-  estado.value === null ? '' : estado.value.disponible ? t.resumen : t.noDisponible,
+  estado.value === null
+    ? textos.r11.sandbox.comprobando
+    : estado.value.disponible
+      ? t.resumen
+      : t.noDisponible,
 );
 const motivo = computed(() => {
   const m = estado.value?.motivo;
@@ -71,6 +77,7 @@ const activable = computed(
 );
 function irActivar(): void {
   solicitudes.herramienta = 'windowsSandbox';
+  void router.push({ name: 'herramientas' });
 }
 
 function verConfiguracion(): void {
@@ -114,7 +121,6 @@ function confirmar(): void {
       <div class="detalle">
         <span class="tenue">{{ resumen }}</span>
         <NButton
-          v-if="estado"
           text
           size="tiny"
           type="primary"
@@ -131,8 +137,12 @@ function confirmar(): void {
       </div>
     </div>
 
-    <div v-if="abierto && estado" :id="idPanel" class="panel">
-      <template v-if="estado.disponible">
+    <div v-if="abierto" :id="idPanel" class="panel">
+      <!-- Windows tarda en contestar la primera vez: el panel se abre igual y lo dice. -->
+      <small v-if="estado === null" class="tenue" role="status" data-testid="sandbox-comprobando">
+        {{ textos.r11.sandbox.comprobando }}
+      </small>
+      <template v-else-if="estado.disponible">
         <small class="tenue">{{ t.explicacion }} {{ t.dondeEsta }}</small>
         <label class="fila">
           <NSwitch v-model:value="red" size="small" :aria-label="t.red" />

@@ -13,6 +13,7 @@ import { q11De } from '../q11/de';
 import { qa022De } from '../qa022/de';
 import { r11De } from '../r11/de';
 import { textosP8 } from '../p8';
+import { r17De } from '../r17';
 import { trasladoDe } from '../traslado/de';
 import { p10De } from '../p10/de';
 import { p4vozDe } from '../p4voz/de';
@@ -7197,6 +7198,7 @@ export const deExtra: TextosParciales = {
   qa022: { ...qa022De, palabrasClave: { ...qa022De.palabrasClave, ...p8De.palabrasClave } },
   r11: r11De,
   p8: p8De,
+  r17: r17De,
   traslado: trasladoDe,
   p10: p10De,
   p4voz: p4vozDe,

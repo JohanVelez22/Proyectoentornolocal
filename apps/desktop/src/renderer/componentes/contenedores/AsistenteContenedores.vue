@@ -42,6 +42,8 @@ const props = defineProps<{
   /** Motor que la pantalla tiene elegido, si hay alguno instalado. */
   motor: MotorContenedores | null;
   comprobando?: boolean;
+  /** Motor pedido desde su tarjeta: la guía pasa a ese. */
+  preferido?: MotorContenedores | null;
 }>();
 const emit = defineEmits<{ comprobar: [] }>();
 
@@ -111,6 +113,12 @@ function elegir(m: MotorContenedores): void {
   pruebaFallo.value = false;
   salida.value = [];
 }
+
+watch(
+  () => props.preferido,
+  (m) => m && elegir(m),
+  { immediate: true },
+);
 
 function abrirPagina(m: MotorContenedores): void {
   void ejecutar('pagina', () => api().sistema.abrirUrl(URL_OFICIAL[m]));
