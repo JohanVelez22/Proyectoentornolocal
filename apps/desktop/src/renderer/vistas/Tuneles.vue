@@ -168,6 +168,7 @@ const columnas: DataTableColumns<Fila> = [
     key: 'estado',
     title: t.columnas.estado,
     width: 112,
+    align: 'center',
     render: (f) => h(EstadoPunto, { estado: f.estado }),
   },
   {
@@ -211,7 +212,7 @@ const columnas: DataTableColumns<Fila> = [
     key: 'acciones',
     title: t.columnas.acciones,
     width: 160,
-    align: 'right',
+    align: 'center',
     render: (f) => {
       const url = f.url;
       const ocupadoFila = trabajando(f.sitioId);

@@ -9,6 +9,7 @@ import {
   type MensajeChatIa,
   type ModeloIa,
 } from './proveedores';
+import { camposRazonar } from './razonamiento';
 
 /**
  * OpenAI y compatibles (Hermes de Nous Research, OpenRouter, Groq, Mistral, DeepSeek, LM
@@ -129,6 +130,7 @@ export function clienteOpenAi(ctx: ContextoCliente): ClienteIa {
           // Solo OpenAI garantiza entender `stream_options`; los compatibles pueden rechazarlo.
           ...(ctx.tipo === 'openai' ? { stream_options: { include_usage: true } } : {}),
           ...limite,
+          ...camposRazonar(ctx.tipo, modelo, o?.razonar),
         },
         clave: k,
         ...(o?.senal ? { senal: o.senal } : {}),

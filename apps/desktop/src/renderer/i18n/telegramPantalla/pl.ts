@@ -92,7 +92,6 @@ export const telegramPantallaPl: TextosTelegramPantalla = {
     seguridad: 'Bezpieczeństwo (PIN)',
   },
   indicador: {
-    bloqueado: 'Telegram: akcje zdalne zablokowane',
     notificacionTitulo: 'Akcje zdalne Telegram zablokowane',
     notificacion:
       'Podano 5 błędnych PIN-ów. Akcje z czatu są zablokowane do {hora}. Telegram też został powiadomiony.',

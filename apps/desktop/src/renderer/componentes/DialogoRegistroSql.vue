@@ -380,14 +380,14 @@ const hora = (f: string | null): string => {
           :texto="activo ? t.vacioActivo : t.vacioApagado"
         />
         <div v-else class="tabla-caja">
-          <table class="tabla" data-testid="registro-tabla">
+          <table class="wc-tabla wc-tabla--alta tabla" data-testid="registro-tabla">
             <thead>
               <tr>
                 <th scope="col">{{ t.columnas.hora }}</th>
                 <th scope="col">{{ t.columnas.base }}</th>
                 <th scope="col">{{ t.columnas.tipo }}</th>
                 <th v-if="estado.conDuracion" scope="col" class="num">{{ t.columnas.duracion }}</th>
-                <th scope="col">{{ t.columnas.sql }}</th>
+                <th class="larga" scope="col">{{ t.columnas.sql }}</th>
               </tr>
             </thead>
             <tbody>
@@ -401,7 +401,7 @@ const hora = (f: string | null): string => {
                   {{ duracion(f.duracionMs) }}
                   <span v-if="lenta(f)" class="marca-lenta">{{ t.lenta }}</span>
                 </td>
-                <td class="sql-celda">
+                <td class="larga sql-celda">
                   <code v-if="f.sql !== null" class="sql">{{ f.sql }}</code>
                   <code v-else class="sql oculto-sql">{{ t.sqlOculto }}</code>
                 </td>

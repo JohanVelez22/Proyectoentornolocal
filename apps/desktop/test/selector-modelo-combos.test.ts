@@ -154,7 +154,7 @@ const planasDe = (o: OpcionSel[]): OpcionSel[] =>
 describe('SelectorModeloIa con el estado del Chat', () => {
   it('añade el grupo de combos y marca nube y visión donde corresponde', async () => {
     const { opciones: ops } = montar(ESTADO);
-    expect(gruposDe(ops())).toHaveLength(3);
+    expect(gruposDe(ops())).toHaveLength(4);
     const opciones = planasDe(ops()).map((o) => o.label?.replace(/\s+/g, ' ').trim());
     const openai = opciones.find((t) => t?.startsWith('OpenAI'))!;
     expect(openai).toMatch(/Nube|Cloud/);
@@ -181,6 +181,6 @@ describe('SelectorModeloIa con el estado del Chat', () => {
 
   it('sin combos (el estado de Zen-Pas) no aparece el grupo', () => {
     const { opciones } = montar({ ...ESTADO, combos: [] });
-    expect(gruposDe(opciones())).toHaveLength(2);
+    expect(gruposDe(opciones())).toHaveLength(3);
   });
 });

@@ -257,6 +257,7 @@ function pedirEscritura(): void {
       <div class="acciones">
         <NButton
           type="primary"
+          ghost
           :disabled="!sitioId || nadaQuePoner || actual?.bloque === 'roto'"
           :loading="ocupado('vista') && abierto !== 'quitar'"
           data-poner

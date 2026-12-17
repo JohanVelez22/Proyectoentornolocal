@@ -1678,10 +1678,6 @@ export const nlExtra: TextosParciales = {
       sentidoRecibido: 'Ontvangen',
       sentidoEnviado: 'Verstuurd',
       sentidoSistema: 'Systeem',
-      indicadorSin: 'Telegram: niet ingesteld. Klik om in te stellen.',
-      indicadorConectado: 'Telegram: verbonden. Klik om de instellingen te openen.',
-      indicadorDesconectado: 'Telegram: niet verbonden. Klik om de instellingen te openen.',
-      indicadorError: 'Telegram: fout. Klik om te zien wat er aan de hand is.',
       errorGuardar: 'De Telegram-wijziging kon niet worden opgeslagen',
       titulo: 'Telegram',
       descripcion:
@@ -5795,7 +5791,7 @@ export const nlExtra: TextosParciales = {
       sinModelo:
         'Om te antwoorden heb ik een AI-model nodig en er is er nu geen beschikbaar. Optie 1 (lokaal en privé): schakel Ollama in bij Services en installeer een model bij AI › Lokale modellen (bijvoorbeeld llama3.2). Optie 2: kies hieronder een cloudprovider.',
     },
-    titulo: 'Zen-Pas, de assistent van WolfCore Dev',
+    titulo: 'Assistent',
     abrir: 'Zen-Pas, de assistent, openen',
     cerrar: 'Zen-Pas sluiten',
     ayudaMover:
@@ -6676,18 +6672,12 @@ export const nlExtra: TextosParciales = {
       sinAudioEtiqueta: 'transcribeert geen audio',
       sinAudioNota: 'Transcriberen geen audio: {nombres}.',
       nubeLecturaTitulo: 'Stem van een aanbieder (optioneel)',
-      nubeLecturaIntro:
-        'Standaard worden antwoorden op deze computer voorgelezen. Wilt u liever een stem van OpenAI of een andere compatibele aanbieder, kies die dan hier. De Telegram-bot blijft antwoorden met de stemmen van deze computer.',
       modeloVoz: 'Stemmodel',
       modeloVozEjemplo: 'bijv. gpt-4o-mini-tts',
       vozNube: 'Stem van de aanbieder',
       vozNubeEjemplo: 'bijv. alloy',
       sinVozEtiqueta: 'geen stemmen',
       sinVozNota: 'Bieden geen stemmen: {nombres}.',
-      sinProveedoresLectura:
-        'Geen enkele aanbieder biedt stemmen. Voeg er een van het type OpenAI toe (of een compatibele met /audio/speech).',
-      agregarAyudaLectura:
-        'OpenAI biedt stemmen (gpt-4o-mini-tts, tts-1): kies bij „Aanbieder toevoegen” OpenAI.',
       avisoNubeLectura:
         'Met {proveedor} verlaat de tekst van de voorgelezen antwoorden uw computer en gaat naar die dienst: antwoorden van Zen-Pas en de Chat, ook als een lokaal model ze schrijft, inclusief tekst uit bijgevoegde documenten. Paden en alles wat op een sleutel lijkt, worden niet verzonden.',
       aceptoNubeLectura: 'Ik begrijp dat de tekst mijn computer verlaat',

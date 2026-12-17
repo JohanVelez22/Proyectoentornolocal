@@ -96,11 +96,15 @@ export interface AvisoNormasChat {
  * visión de las imágenes, historial) lo decide y lo guarda el núcleo; aquí solo se muestra y se
  * piden las decisiones a la persona. La clave del proveedor nunca pasa por la ventana.
  */
+const CLAVE_PENSAR = 'wolfcore.chat.pensar';
+
 export const useChat = defineStore('chat', () => {
   const estado = ref<EstadoChat | null>(null);
   const seleccion = ref<SeleccionModeloIa>(
     cargarSeleccion(almacenLocal(), CLAVE_ALMACEN_CHAT, true),
   );
+  /** «Pensar más»: el modelo razona antes de contestar. Se recuerda. */
+  const pensar = ref(almacenLocal()?.getItem(CLAVE_PENSAR) === '1');
   const lista = ref<ResumenConversacion[]>([]);
   /** La conversación abierta (null = una nueva, aún sin guardar). */
   const actual = ref<Conversacion | null>(null);
@@ -222,6 +226,15 @@ export const useChat = defineStore('chat', () => {
       lista.value = await api().chat.conversaciones();
     } catch {
       lista.value = [];
+    }
+  }
+
+  function alternarPensar(): void {
+    pensar.value = !pensar.value;
+    try {
+      almacenLocal()?.setItem(CLAVE_PENSAR, pensar.value ? '1' : '0');
+    } catch {
+      /* sin almacén: vale solo para esta sesión */
     }
   }
 
@@ -544,6 +557,7 @@ export const useChat = defineStore('chat', () => {
       idioma: idioma.value,
       ...(p.secretos ? { secretos: p.secretos } : {}),
       ...(p.regenerar ? { regenerar: true as const } : {}),
+      ...(pensar.value ? { pensar: true as const } : {}),
     };
     let convId = actual.value?.id ?? null;
     try {
@@ -832,6 +846,8 @@ export const useChat = defineStore('chat', () => {
   return {
     estado,
     seleccion,
+    pensar,
+    alternarPensar,
     lista,
     actual,
     borrador,

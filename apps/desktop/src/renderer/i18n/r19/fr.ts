@@ -143,4 +143,26 @@ export const r19Fr: TextosR19 = {
       "Ce que d'autres écrivent sur GitHub est affiché tel quel ; rien ne s'ouvre tout seul.",
     archivos: 'Fichiers',
   },
+  ia: {
+    pensar: 'Réfléchir davantage',
+    pensarSi:
+      'Réfléchir davantage est activé : le modèle raisonne avant de répondre et prend plus de temps. Cliquez pour des réponses directes.',
+    pensarNo:
+      'Le modèle répond directement (le plus rapide). Cliquez pour qu’il réfléchisse davantage aux questions difficiles.',
+    masModelos: 'Plus de modèles',
+    claveGratis: 'Utiliser une clé gratuite…',
+    respaldo: (p: string): string => `Le modèle de cet ordinateur a répondu, car ${p} n’a pas pu.`,
+    suscripcion: (donde: string): string =>
+      `Vous payez déjà Claude, ChatGPT ou Gemini ? Ces abonnements s’utilisent avec leurs programmes officiels, dans ${donde}. Le chat et l’assistant utilisent des clés d’API (certaines gratuites) ou un modèle de cet ordinateur.`,
+    supertonic: (i: string): string =>
+      `4 voix qui parlent ${i}. Moins de la moitié de la taille de Kokoro, et plus rapide.`,
+    geminiGratis:
+      'Des voix très naturelles et gratuites avec une clé Google AI Studio, avec une limite quotidienne. Dans l’offre gratuite, Google peut utiliser les textes pour améliorer ses produits.',
+    lecturaIntro:
+      'Par défaut, les réponses sont lues sur cet ordinateur. Si vous préférez une voix de Google Gemini (gratuite avec votre clé), d’OpenAI ou d’un autre fournisseur compatible, choisissez-la ici. Le bot Telegram continue de répondre avec les voix de cet ordinateur.',
+    lecturaSinProveedor:
+      'Aucun fournisseur ne propose de voix. Ajoutez Google Gemini (gratuit avec une clé AI Studio), OpenAI ou un fournisseur compatible qui offre /audio/speech.',
+    lecturaAgregar:
+      'Google Gemini propose des voix gratuites et OpenAI les siennes (gpt-4o-mini-tts) : dans « Ajouter un fournisseur », choisissez l’un des deux.',
+  },
 };

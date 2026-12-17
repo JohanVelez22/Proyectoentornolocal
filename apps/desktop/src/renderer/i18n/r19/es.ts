@@ -137,5 +137,27 @@ export const r19Es = {
       'Lo que escriben otras personas en GitHub se muestra tal cual, sin abrir nada por su cuenta.',
     archivos: 'Archivos',
   },
+  ia: {
+    pensar: 'Pensar más',
+    pensarSi:
+      'Pensar más está activado: el modelo razona antes de contestar y tarda más. Pulse para que conteste directo.',
+    pensarNo:
+      'El modelo contesta directo (lo más rápido). Pulse para que piense más en preguntas difíciles.',
+    masModelos: 'Más modelos',
+    claveGratis: 'Usar una clave gratis…',
+    respaldo: (p: string): string => `Respondió el modelo de este equipo porque ${p} no pudo.`,
+    suscripcion: (donde: string): string =>
+      `¿Ya paga Claude, ChatGPT o Gemini? Esas suscripciones se usan con sus programas oficiales, en ${donde}. El chat y el asistente usan claves de API (hay gratuitas) o un modelo de este equipo.`,
+    supertonic: (i: string): string =>
+      `4 voces que hablan ${i}. Pesa menos de la mitad que Kokoro y responde más rápido.`,
+    geminiGratis:
+      'Voces muy naturales y gratis con una clave de Google AI Studio, con un límite diario. En el nivel gratuito, Google puede usar los textos para mejorar sus productos.',
+    lecturaIntro:
+      'Por omisión las respuestas se leen en este equipo. Si prefiere una voz de Google Gemini (gratis con su clave), de OpenAI o de otro proveedor compatible, elíjala aquí. El bot de Telegram sigue respondiendo con las voces de este equipo.',
+    lecturaSinProveedor:
+      'No hay ningún proveedor con voces. Agregue Google Gemini (gratis con una clave de AI Studio), OpenAI o uno compatible que ofrezca /audio/speech.',
+    lecturaAgregar:
+      'Google Gemini tiene voces gratis y OpenAI ofrece las suyas (gpt-4o-mini-tts): en «Agregar proveedor» elija uno de los dos.',
+  },
 };
 export type TextosR19 = typeof r19Es;

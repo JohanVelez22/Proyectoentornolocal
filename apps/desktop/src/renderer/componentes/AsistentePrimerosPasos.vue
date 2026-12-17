@@ -1720,8 +1720,8 @@ h2 {
   opacity: 0.7;
 }
 .opcion[aria-checked='true'] {
-  border-color: var(--acento);
-  box-shadow: 0 0 0 1px var(--acento);
+  border-color: color-mix(in srgb, var(--acento) 70%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--acento) 12%, transparent);
 }
 .opcion:not(:disabled):hover {
   border-color: var(--acento);

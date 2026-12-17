@@ -138,7 +138,7 @@ const textoOperacion = computed(() => t.operacion[operacion.value ?? 'encender']
       >
         <p class="parrafo">{{ t.sinMaquina }}</p>
         <p class="nota">{{ t.avisoCrear }}</p>
-        <NButton size="small" type="primary" @click="pedir = 'crear'">
+        <NButton size="small" type="primary" ghost @click="pedir = 'crear'">
           <template #icon
             ><NIcon><PlayOutline /></NIcon
           ></template>
@@ -154,7 +154,7 @@ const textoOperacion = computed(() => t.operacion[operacion.value ?? 'encender']
       >
         <p class="parrafo">{{ t.apagada }}</p>
         <div class="fila">
-          <NButton size="small" type="primary" @click="correr('encender')">
+          <NButton size="small" type="primary" ghost @click="correr('encender')">
             <template #icon
               ><NIcon><PlayOutline /></NIcon
             ></template>

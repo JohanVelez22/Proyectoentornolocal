@@ -92,7 +92,6 @@ export const telegramPantallaEn: TextosTelegramPantalla = {
     seguridad: 'Security (PIN)',
   },
   indicador: {
-    bloqueado: 'Telegram: remote actions locked',
     notificacionTitulo: 'Telegram remote actions locked',
     notificacion:
       'There were 5 wrong PINs. Actions from the chat are locked until {hora}. Telegram was notified too.',

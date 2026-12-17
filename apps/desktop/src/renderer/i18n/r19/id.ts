@@ -138,4 +138,26 @@ export const r19Id: TextosR19 = {
     deOtros: 'Tulisan orang lain di GitHub ditampilkan apa adanya; tidak ada yang terbuka sendiri.',
     archivos: 'Berkas',
   },
+  ia: {
+    pensar: 'Berpikir lebih dalam',
+    pensarSi:
+      'Berpikir lebih dalam aktif: model bernalar sebelum menjawab dan lebih lama. Klik agar menjawab langsung.',
+    pensarNo:
+      'Model menjawab langsung (tercepat). Klik agar berpikir lebih dalam untuk pertanyaan sulit.',
+    masModelos: 'Model lainnya',
+    claveGratis: 'Gunakan kunci gratis…',
+    respaldo: (p: string): string => `Model di komputer ini menjawab karena ${p} tidak bisa.`,
+    suscripcion: (donde: string): string =>
+      `Sudah berlangganan Claude, ChatGPT, atau Gemini? Langganan itu dipakai dengan program resminya, di ${donde}. Obrolan dan asisten memakai kunci API (ada yang gratis) atau model di komputer ini.`,
+    supertonic: (i: string): string =>
+      `4 suara dalam ${i}. Kurang dari separuh ukuran Kokoro dan lebih cepat.`,
+    geminiGratis:
+      'Suara sangat alami dan gratis dengan kunci Google AI Studio, dengan batas harian. Di paket gratis, Google dapat memakai teks untuk meningkatkan produknya.',
+    lecturaIntro:
+      'Secara bawaan, jawaban dibacakan di komputer ini. Jika Anda lebih suka suara Google Gemini (gratis dengan kunci Anda), OpenAI, atau penyedia kompatibel lain, pilih di sini. Bot Telegram tetap menjawab dengan suara komputer ini.',
+    lecturaSinProveedor:
+      'Belum ada penyedia dengan suara. Tambahkan Google Gemini (gratis dengan kunci AI Studio), OpenAI, atau penyedia kompatibel yang menawarkan /audio/speech.',
+    lecturaAgregar:
+      'Google Gemini punya suara gratis dan OpenAI menawarkan suaranya sendiri (gpt-4o-mini-tts): di «Tambah penyedia» pilih salah satunya.',
+  },
 };

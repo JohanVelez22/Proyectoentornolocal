@@ -1634,10 +1634,6 @@ export const jaExtra: TextosParciales = {
       sentidoRecibido: '受信',
       sentidoEnviado: '送信',
       sentidoSistema: 'システム',
-      indicadorSin: 'Telegram：未設定。クリックして設定します。',
-      indicadorConectado: 'Telegram：接続済み。クリックして設定を開きます。',
-      indicadorDesconectado: 'Telegram：未接続。クリックして設定を開きます。',
-      indicadorError: 'Telegram：エラー。クリックして内容を確認します。',
       errorGuardar: 'Telegram の変更を保存できませんでした',
       titulo: 'Telegram',
       descripcion:
@@ -5683,7 +5679,7 @@ export const jaExtra: TextosParciales = {
       sinModelo:
         'ご回答するには AI モデルが必要ですが、現在利用できるものがありません。方法 1（ローカル・非公開）：「サービス」で Ollama を起動し、「AI › ローカルモデル」でモデル（例：llama3.2）をインストールしてください。方法 2：下の選択欄でクラウドのプロバイダーを選んでください。',
     },
-    titulo: 'Zen-Pas（WolfCore Dev のアシスタント）',
+    titulo: 'アシスタント',
     abrir: 'アシスタントの Zen-Pas を開く',
     cerrar: 'Zen-Pas を閉じる',
     ayudaMover: 'ドラッグするか矢印キーで移動できます。Esc でパネルを閉じます',
@@ -6544,18 +6540,12 @@ export const jaExtra: TextosParciales = {
       sinAudioEtiqueta: '音声の文字起こし不可',
       sinAudioNota: '音声を文字起こしできません: {nombres}。',
       nubeLecturaTitulo: 'プロバイダーの音声（任意）',
-      nubeLecturaIntro:
-        '既定では、回答はこのパソコンで読み上げます。OpenAI や他の互換プロバイダーの音声を使いたい場合は、ここで選んでください。Telegram ボットは引き続きこのパソコンの音声で応答します。',
       modeloVoz: '音声モデル',
       modeloVozEjemplo: '例: gpt-4o-mini-tts',
       vozNube: 'プロバイダーの音声',
       vozNubeEjemplo: '例: alloy',
       sinVozEtiqueta: '音声なし',
       sinVozNota: '音声を提供していません: {nombres}。',
-      sinProveedoresLectura:
-        '音声を提供するプロバイダーがありません。OpenAI タイプ（または /audio/speech に対応した互換プロバイダー）を追加してください。',
-      agregarAyudaLectura:
-        'OpenAI は音声を提供しています（gpt-4o-mini-tts、tts-1）。「プロバイダーを追加」で OpenAI を選んでください。',
       avisoNubeLectura:
         '{proveedor} を使うと、読み上げる回答のテキストがこのパソコンからそのサービスへ送られます。Zen-Pas とチャットの回答が対象で、ローカルモデルが書いた回答や、添付した文書から取った内容も含まれます。パスやキーに見えるものは送られません。',
       aceptoNubeLectura: 'テキストがこのパソコンの外に送られることを理解しました',

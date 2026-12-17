@@ -10,7 +10,7 @@ import { diccionarios } from '../src/renderer/i18n';
 import { useMetricas } from '../src/renderer/stores/metricas';
 import {
   serieDisco,
-  unidadDiscoElegida,
+  columnasMetricas,
   unidadesConActividad,
 } from '../src/renderer/utilidades/metricas';
 
@@ -47,13 +47,8 @@ describe('utilidades de la tarjeta Disco', () => {
     expect(unidadesConActividad(muestra(1, [d('C:', 1), d('D:', 2)]))).toEqual(['C:', 'D:']);
   });
 
-  it('unidad elegida: la guardada, la de los datos, C: o la primera', () => {
-    const hay = ['C:', 'D:', 'E:'];
-    expect(unidadDiscoElegida(hay, 'e:', 'D:\\WolfCore')).toBe('E:');
-    expect(unidadDiscoElegida(hay, 'Z:', 'd:\\WolfCore')).toBe('D:');
-    expect(unidadDiscoElegida(hay, null, '/home/x')).toBe('C:');
-    expect(unidadDiscoElegida(['F:', 'G:'], null, null)).toBe('F:');
-    expect(unidadDiscoElegida([], 'C:', 'C:\\x')).toBeNull();
+  it('tarjetas por fila: nunca queda una suelta con hueco', () => {
+    expect([4, 5, 6, 7, 8, 9].map(columnasMetricas)).toEqual([4, 5, 3, 4, 4, 3]);
   });
 
   it('serie de una unidad: 0 donde falta, alineada con las muestras', () => {
@@ -95,12 +90,15 @@ describe('TarjetaActividadDisco (DOM)', () => {
     vi.unstubAllGlobals();
   });
 
-  async function montar(serie: MuestraSistema[]): Promise<HTMLElement> {
+  async function montar(
+    serie: MuestraSistema[],
+    unidad: string | null = 'C:',
+  ): Promise<HTMLElement> {
     const m = useMetricas();
     for (const s of serie) m.recibir(s);
     const el = document.createElement('div');
     document.body.appendChild(el);
-    const app = createApp(TarjetaActividadDisco);
+    const app = createApp(TarjetaActividadDisco, { unidad });
     app.use(pinia);
     app.mount(el);
     montada = { app, el };
@@ -111,7 +109,7 @@ describe('TarjetaActividadDisco (DOM)', () => {
   }
 
   it('sin contadores dice «no disponible» y no dibuja gráficas vacías', async () => {
-    const el = await montar([muestra(1, null)]);
+    const el = await montar([muestra(1, null)], null);
     expect(el.querySelector('[data-testid="tarjeta-disco-no-disponible"]')?.textContent).toContain(
       t.noDisponible,
     );
@@ -134,27 +132,24 @@ describe('TarjetaActividadDisco (DOM)', () => {
     expect(el.querySelector('[data-testid="tarjeta-disco-unidad"]')).toBeNull();
   });
 
-  it('varias unidades: selector, y la de los datos de WolfCore por omisión', async () => {
-    const el = await montar([muestra(1, [d('C:', 5), d('D:', 80)])]);
-    await new Promise((r) => setTimeout(r, 0));
-    await nextTick();
-    expect(el.querySelector('[data-testid="tarjeta-disco-unidad"]')).not.toBeNull();
+  it('varias unidades: cada tarjeta enseña la suya, sin desplegable', async () => {
+    const el = await montar([muestra(1, [d('C:', 5), d('D:', 80)])], 'D:');
+    expect(el.querySelector('.unidad-fija')?.textContent).toBe('D:');
     expect(el.querySelector('.valor')?.textContent).toMatch(/80/);
-    useMetricas().elegirUnidadDisco('C:');
-    await nextTick();
-    expect(el.querySelector('.valor')?.textContent).toMatch(/5/);
-    expect(localStorage.getItem('wc.rendimiento.unidadDisco')).toBe('C:');
+    expect(el.querySelector('[data-testid="tarjeta-disco-unidad"]')).toBeNull();
   });
 
   it('el panel de Rendimiento incluye la tarjeta junto a CPU, memoria y red', () => {
-    expect(fuente('componentes/PanelRendimiento.vue')).toContain('<TarjetaActividadDisco />');
+    expect(fuente('componentes/PanelRendimiento.vue')).toContain(
+      '<TarjetaActividadDisco v-for="u in discos"',
+    );
   });
 
-  it('con cuatro tarjetas las filas van completas (4, 2×2 o 1): nunca tres y una suelta', () => {
+  it('las filas van completas a cualquier ancho y con cualquier número de discos', () => {
     const src = fuente('componentes/PanelRendimiento.vue');
     expect(src).toContain('container-type: inline-size');
-    expect(src).toContain('repeat(4, minmax(0, 1fr))');
-    expect(src).toContain('repeat(2, minmax(0, 1fr))');
+    expect(src).toContain('--por-fila: var(--columnas)');
+    expect(src).toContain('--por-fila: 2');
     expect(src).not.toMatch(/\.metricas\s*\{[^}]*auto-fit/);
   });
 });

@@ -91,7 +91,6 @@ export const telegramPantallaUk: TextosTelegramPantalla = {
     seguridad: 'Безпека (PIN)',
   },
   indicador: {
-    bloqueado: 'Telegram: віддалені дії заблоковано',
     notificacionTitulo: 'Віддалені дії Telegram заблоковано',
     notificacion:
       'Було 5 неправильних PIN. Дії з чату заблоковано до {hora}. Telegram теж повідомлено.',

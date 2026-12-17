@@ -281,13 +281,13 @@ onBeforeUnmount(() => senal?.abort());
     <template v-if="resultados.length">
       <p class="herr-ok">{{ t.loteResumen(correctas.length, falladas.length) }}</p>
       <div class="tabla-marco">
-        <table class="tabla" data-testid="convertir-resultados">
+        <table class="wc-tabla tabla" data-testid="convertir-resultados">
           <thead>
             <tr>
               <th>{{ tc.archivo }}</th>
               <th class="num">{{ t.antes }}</th>
               <th class="num">{{ t.despues }}</th>
-              <th>{{ tc.notas }}</th>
+              <th class="larga">{{ tc.notas }}</th>
             </tr>
           </thead>
           <tbody>
@@ -295,7 +295,7 @@ onBeforeUnmount(() => senal?.abort());
               <td class="dato">{{ nombreDe(r.copia!.archivo) }}</td>
               <td class="num">{{ formatoBytes(r.copia!.antes) }}</td>
               <td class="num">{{ formatoBytes(r.copia!.despues) }}</td>
-              <td class="herr-tenue">
+              <td class="larga herr-tenue">
                 {{ r.copia!.avisos.map((a) => tc.avisosCortos[a]).join(' · ') }}
               </td>
             </tr>

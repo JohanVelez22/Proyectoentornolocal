@@ -242,6 +242,7 @@ const motivos = computed(() =>
       <div class="acciones">
         <NButton
           type="primary"
+          ghost
           size="small"
           :loading="ocupado('disco-analizar')"
           :disabled="limpiando"
@@ -348,17 +349,24 @@ const motivos = computed(() =>
           <p v-if="marcadas.length > 0 && total === 0" class="herr-tenue" data-nada-que-liberar>
             {{ t.nadaQueLiberar }}
           </p>
-          <div v-if="!confirmando" class="acciones">
+          <!-- Mientras limpia, el avance ocupa el sitio del botón: nada salta de lugar. -->
+          <div v-if="!confirmando && !limpiando" class="acciones">
             <NButton
               type="warning"
+              ghost
               size="small"
-              :disabled="marcadas.length === 0 || total === 0 || limpiando"
+              :disabled="marcadas.length === 0 || total === 0"
               @click="confirmando = true"
             >
               {{ t.limpiar }}
             </NButton>
           </div>
-          <div v-else class="confirmar" role="alertdialog" :aria-label="t.confirmarTitulo">
+          <div
+            v-else-if="confirmando"
+            class="confirmar"
+            role="alertdialog"
+            :aria-label="t.confirmarTitulo"
+          >
             <strong>{{ t.confirmarTitulo }}</strong>
             <p>{{ t.confirmarTexto(marcadas.length) }}</p>
             <p v-if="hayDefinitivo">{{ t.confirmarDefinitivo }}</p>
@@ -428,7 +436,27 @@ const motivos = computed(() =>
 
 <style scoped>
 .progreso {
-  margin: 8px 0 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--wc-esp-3);
+  margin: var(--wc-esp-3) 0;
+}
+.progreso > .n-progress,
+.progreso > .lista {
+  width: 100%;
+  margin: 0;
+}
+/* El porcentaje con sitio fijo: la barra no se encoge al pasar de 9 a 10 ni de 99 a 100. */
+.progreso :deep(.n-progress-icon) {
+  min-width: 48px;
+  font-variant-numeric: tabular-nums;
+}
+/* Cifras del mismo ancho y alto reservado: al cambiar los números la línea no se mueve. */
+.progreso > p {
+  min-height: 1.5em;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
 }
 .lista {
   list-style: none;
@@ -486,6 +514,10 @@ const motivos = computed(() =>
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
+}
+.resultado .acciones,
+.confirmar .acciones {
+  margin-top: var(--wc-esp-3);
 }
 .confirmar {
   padding: 10px 12px;

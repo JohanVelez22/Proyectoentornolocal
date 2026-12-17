@@ -4,7 +4,7 @@ import { SUPERFICIES } from '../shared/superficies';
 import { materialDe, variablesMaterial } from './material';
 import { popupDe, popupsNaive, variablesPopup } from './popups';
 import { resolverTema, type TemaResuelto } from './temas';
-import { contraste, fundir, mezclar, textoSobre } from './utilidades/colores';
+import { contraste, fundir, mezclar, rgba, textoSobre } from './utilidades/colores';
 
 export { SUPERFICIES };
 export { contraste, mezclar, rgba, textoSobre } from './utilidades/colores';
@@ -66,7 +66,7 @@ function pasosLegibles(texto: string): Record<string, string> {
 
 /** Fondo de cajones y diálogos, y de menús y globos flotantes, en el tema oscuro (WolfCore). */
 export const SUPERFICIE_OSCURA = SUPERFICIES.oscuro.elevada;
-export const FLOTANTE_OSCURO = '#24262f';
+export const FLOTANTE_OSCURO = '#1f2238';
 
 /**
  * ¿Se pinta el cristal? Solo si el usuario lo tiene activado, el equipo sabe difuminar el fondo
@@ -113,7 +113,7 @@ function textoBotones(r: TemaResuelto): Record<string, string> {
 
 /** El color de la tarjeta como sólido: en los temas con cristal es translúcida y se usa su base. */
 const tarjetaSolida = (r: TemaResuelto): string =>
-  r.tarjeta.startsWith('#') ? r.tarjeta : r.oscuro ? '#1b1c23' : '#fcfcfd';
+  r.tarjeta.startsWith('#') ? r.tarjeta : r.oscuro ? '#171a2a' : '#fcfcfd';
 
 /**
  * Azul de los botones de consultar, comprobar o copiar: el de información del tema, aclarado u
@@ -178,8 +178,16 @@ export function fondosDeCampo(r: TemaResuelto): {
   colorFocus: string;
   colorDisabled: string;
 } {
-  const base = r.tarjeta.startsWith('#') ? r.tarjeta : r.oscuro ? '#1e2029' : '#ffffff';
-  const t = r.oscuro ? [0.07, 0.12, 0.03] : [0.04, 0.075, 0.02];
+  // WolfCore oscuro (17 dic): un azul noche hundido, más oscuro que la tarjeta, en vez del gris.
+  const base =
+    r.id === 'oscuro'
+      ? '#0e101c'
+      : r.tarjeta.startsWith('#')
+        ? r.tarjeta
+        : r.oscuro
+          ? '#1e2029'
+          : '#ffffff';
+  const t = r.oscuro ? [0.08, 0.14, 0.03] : [0.04, 0.075, 0.02];
   return {
     color: fundir(r.primario, t[0]!, base),
     colorFocus: fundir(r.primario, t[1]!, base),
@@ -190,8 +198,9 @@ export function fondosDeCampo(r: TemaResuelto): {
 /** Borde de los campos: el del tema, reforzado lo justo si sobre el fondo teñido bajara de 3:1. */
 export function bordeDeCampo(r: TemaResuelto): string {
   const { color, colorFocus } = fondosDeCampo(r);
-  let b = r.bordeControl;
-  if (!b.startsWith('#')) return b;
+  if (!r.bordeControl.startsWith('#')) return r.bordeControl;
+  // Con algo del acento del tema: el borde acompaña al campo en vez de quedar gris encima.
+  let b = fundir(r.primario, 0.35, r.bordeControl);
   for (let i = 0; i < 12; i++) {
     if (Math.min(contraste(b, color), contraste(b, colorFocus)) >= 3.05) break;
     b = mezclar(b, r.oscuro ? 0.05 : -0.05);
@@ -244,7 +253,7 @@ export function temaDe(
   const layout = conCristal
     ? oscuro
       ? {
-          siderColor: 'rgba(22, 23, 30, 0.58)',
+          siderColor: 'rgba(20, 22, 38, 0.58)',
           headerColor: 'rgba(18, 19, 26, 0.5)',
           color: 'transparent',
         }
@@ -259,7 +268,7 @@ export function temaDe(
   const tarjeta = conCristal
     ? oscuro
       ? {
-          color: 'rgba(30, 32, 44, 0.55)',
+          color: 'rgba(28, 31, 52, 0.55)',
           borderColor: 'rgba(255, 255, 255, 0.1)',
           actionColor: 'rgba(10, 11, 16, 0.3)',
         }
@@ -290,6 +299,12 @@ export function temaDe(
       popoverColor: popup.fondo,
       boxShadow2: popup.sombra,
       tableColor: r.tarjeta,
+      // Cabeceras y filas de tabla: un velo del acento sobre la superficie, no el gris de Naive.
+      tableHeaderColor: rgba(r.primario, oscuro ? 0.1 : 0.06),
+      tableColorHover: rgba(r.primario, oscuro ? 0.08 : 0.05),
+      hoverColor: rgba(r.primario, oscuro ? 0.12 : 0.08),
+      actionColor: rgba(r.primario, oscuro ? 0.06 : 0.04),
+      codeColor: rgba(r.primario, oscuro ? 0.12 : 0.07),
       borderColor: r.borde,
       dividerColor: r.divisor,
       placeholderColor: r.marcador,
@@ -322,6 +337,7 @@ export function temaDe(
       ...(oscuro ? { border: `1px solid ${r.borde}` } : {}),
     },
     ...popupsNaive(popup, r),
+    DataTable: tablasTema(r),
     Steps: pasosLegibles(r.texto3),
     // Avisos con el mismo gesto en los 31 temas: tinte tenue, franja, icono y texto en AA.
     Alert: avisosTema(r),
@@ -342,7 +358,7 @@ export function temaDe(
  * `avisos-contraste.test.ts` en los 31 temas × 4 tipos.
  */
 export function avisosTema(r: TemaResuelto): Record<string, string> {
-  const tarjeta = r.tarjeta.startsWith('#') ? r.tarjeta : r.oscuro ? '#1b1c23' : '#fcfcfd';
+  const tarjeta = r.tarjeta.startsWith('#') ? r.tarjeta : r.oscuro ? '#171a2a' : '#fcfcfd';
   const alfa = r.oscuro ? 0.14 : 0.08;
   const tipos = {
     Info: [r.estado.info, r.textoEstado.enlace],
@@ -366,6 +382,27 @@ export function avisosTema(r: TemaResuelto): Record<string, string> {
     salida['iconColor' + tipo] = icono;
     salida['titleTextColor' + tipo] = titulo;
     salida['contentTextColor' + tipo] = r.texto;
+  }
+  return salida;
+}
+
+/**
+ * Tablas de Naive (Puertos, Túneles): cabecera y fila señalada con un tinte sólido del acento sobre
+ * la superficie donde está la tabla (tarjeta, cajón o diálogo, o menú), en los 31 temas.
+ */
+export function tablasTema(r: TemaResuelto): Record<string, string> {
+  const salida: Record<string, string> = {};
+  const bases = { '': tarjetaSolida(r), Modal: r.elevada, Popover: r.flotante };
+  for (const [sufijo, base] of Object.entries(bases)) {
+    const tinte = (a: number): string => fundir(r.primario, r.oscuro ? a : a * 0.6, base);
+    salida[`thColor${sufijo}`] = tinte(0.1);
+    salida[`thColorHover${sufijo}`] = tinte(0.16);
+    salida[`thColorSorting${sufijo}`] = tinte(0.13);
+    salida[`tdColor${sufijo}`] = base;
+    salida[`tdColorHover${sufijo}`] = tinte(0.08);
+    salida[`tdColorSorting${sufijo}`] = tinte(0.03);
+    salida[`tdColorStriped${sufijo}`] = tinte(0.04);
+    salida[`borderColor${sufijo}`] = r.borde;
   }
   return salida;
 }

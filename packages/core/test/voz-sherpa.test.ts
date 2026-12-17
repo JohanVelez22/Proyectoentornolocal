@@ -1,7 +1,7 @@
 import { readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { VOCES_DISPONIBLES } from '../src/catalogo/fuentes/sherpa';
+import { ARCHIVOS_SUPERTONIC, VOCES_DISPONIBLES } from '../src/catalogo/fuentes/sherpa';
 import {
   argumentoUtf8,
   carpetaTemporalVoz,
@@ -168,6 +168,39 @@ describe('TextoAVoz', () => {
     ).rejects.toMatchObject({ codigo: 'herramientas.voz_fallo' });
     expect(sinVoces.llamadas).toHaveLength(0);
     expect(raro.llamadas).toHaveLength(0);
+  });
+
+  it('Supertonic: sus siete archivos, el idioma, el hablante y la velocidad tal cual', async () => {
+    const voz = VOCES_DISPONIBLES.find((v) => v.id === 'supertonic-es-nora')!;
+    const supertonic = Object.fromEntries(
+      Object.entries(ARCHIVOS_SUPERTONIC).map(([o, n]) => [o, path.join(datos, n)]),
+    );
+    const archivosVoz = async () => ({ modelo: path.join(datos, 'voice.bin'), supertonic });
+    const { v, llamadas } = crear(sherpaOk(1), { voces: [voz], archivosVoz });
+    await v.sintetizar({ texto: 'Buenos días', voz: voz.id, velocidad: 1.25 });
+    expect(llamadas[0]!.args).toEqual([
+      ...Object.entries(supertonic).map(([o, r]) => `--${o}=${r}`),
+      '--lang=es',
+      '--sid=4',
+      '--speed=1.250',
+      '--num-threads=2',
+      '--output-filename=salida.wav',
+      argumentoUtf8('Buenos días', 1252),
+    ]);
+    // Le falta un archivo, o un idioma raro: no se lanza nada.
+    const faltaUno = { ...supertonic };
+    delete faltaUno['supertonic-vocoder'];
+    for (const malo of [
+      { voces: [voz], archivosVoz: async () => ({ modelo: 'x', supertonic: faltaUno }) },
+      { voces: [{ ...voz, lang: 'es --x' }], archivosVoz },
+      { voces: [{ ...voz, sid: 10 }], archivosVoz },
+    ]) {
+      const c = crear(sherpaOk(), malo);
+      await expect(
+        c.v.sintetizar({ texto: 'hola', voz: voz.id, velocidad: 1 }),
+      ).rejects.toMatchObject({ codigo: 'herramientas.voz_fallo' });
+      expect(c.llamadas).toHaveLength(0);
+    }
   });
 
   it('P4a: el hindi de Kokoro va por espeak-ng; el chino, con el léxico y las reglas de su paquete y sin --kokoro-lang', async () => {

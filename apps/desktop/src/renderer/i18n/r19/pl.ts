@@ -140,4 +140,27 @@ export const r19Pl: TextosR19 = {
     deOtros: 'Treści innych osób z GitHub są pokazane bez zmian; nic nie otwiera się samo.',
     archivos: 'Pliki',
   },
+  ia: {
+    pensar: 'Myśl dłużej',
+    pensarSi:
+      'Tryb „Myśl dłużej” jest włączony: model rozumuje przed odpowiedzią i potrzebuje więcej czasu. Kliknij, aby odpowiadał od razu.',
+    pensarNo:
+      'Model odpowiada od razu (najszybciej). Kliknij, aby dłużej myślał nad trudnymi pytaniami.',
+    masModelos: 'Więcej modeli',
+    claveGratis: 'Użyj bezpłatnego klucza…',
+    respaldo: (p: string): string =>
+      `Odpowiedział model na tym komputerze, ponieważ ${p} nie mógł.`,
+    suscripcion: (donde: string): string =>
+      `Płacisz już za Claude, ChatGPT lub Gemini? Te subskrypcje działają z ich oficjalnymi programami, w ${donde}. Czat i asystent używają kluczy API (są bezpłatne) lub modelu na tym komputerze.`,
+    supertonic: (i: string): string =>
+      `4 głosy, języki: ${i}. Ponad dwa razy mniejszy niż Kokoro i szybszy.`,
+    geminiGratis:
+      'Bardzo naturalne głosy za darmo z kluczem Google AI Studio, z dziennym limitem. W bezpłatnym planie Google może używać tekstów do ulepszania swoich produktów.',
+    lecturaIntro:
+      'Domyślnie odpowiedzi są czytane na tym komputerze. Jeśli wolisz głos Google Gemini (bezpłatny z Twoim kluczem), OpenAI lub innego zgodnego dostawcy, wybierz go tutaj. Bot Telegram nadal odpowiada głosami tego komputera.',
+    lecturaSinProveedor:
+      'Brak dostawcy z głosami. Dodaj Google Gemini (bezpłatnie z kluczem AI Studio), OpenAI lub zgodnego dostawcę z /audio/speech.',
+    lecturaAgregar:
+      'Google Gemini ma darmowe głosy, a OpenAI oferuje własne (gpt-4o-mini-tts): w «Dodaj dostawcę» wybierz jednego z nich.',
+  },
 };

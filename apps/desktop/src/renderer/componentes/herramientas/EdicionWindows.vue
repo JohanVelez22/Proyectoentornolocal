@@ -376,6 +376,7 @@ async function cambiar(): Promise<void> {
         <div class="herr-fila">
           <NButton
             type="warning"
+            ghost
             :loading="ocupado('cambiar')"
             data-testid="edw-cambiar"
             @click="pedirCambio"
@@ -544,8 +545,8 @@ async function cambiar(): Promise<void> {
   border-color: color-mix(in srgb, var(--wc-hecho) 60%, transparent);
 }
 .edw-edicion.elegida {
-  border-color: var(--acento);
-  box-shadow: 0 0 0 1px var(--acento);
+  border-color: color-mix(in srgb, var(--acento) 70%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--acento) 12%, transparent);
 }
 .edw .edw-comparar {
   margin: 0;

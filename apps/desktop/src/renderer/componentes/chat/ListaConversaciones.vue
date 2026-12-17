@@ -113,6 +113,7 @@ function cancelarNombre(): void {
   <nav class="lista" :aria-label="t.lista" data-testid="chat-lista">
     <NButton
       type="primary"
+      ghost
       block
       :disabled="deshabilitado"
       data-testid="chat-nueva"

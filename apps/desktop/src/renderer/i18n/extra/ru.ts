@@ -1626,10 +1626,6 @@ export const ruExtra: TextosParciales = {
       sentidoRecibido: 'Получено',
       sentidoEnviado: 'Отправлено',
       sentidoSistema: 'Система',
-      indicadorSin: 'Telegram: не настроен. Нажмите, чтобы настроить.',
-      indicadorConectado: 'Telegram: подключён. Нажмите, чтобы открыть настройки.',
-      indicadorDesconectado: 'Telegram: отключён. Нажмите, чтобы открыть настройки.',
-      indicadorError: 'Telegram: ошибка. Нажмите, чтобы посмотреть, что случилось.',
       errorGuardar: 'Не удалось сохранить изменение Telegram',
       titulo: 'Telegram',
       descripcion:
@@ -5719,7 +5715,7 @@ export const ruExtra: TextosParciales = {
       sinModelo:
         'Чтобы ответить, мне нужна модель ИИ, а сейчас ни одной нет. Вариант 1 (локально и приватно): включите Ollama в разделе «Службы» и установите модель в ИИ › Локальные модели (например, llama3.2). Вариант 2: выберите облачного провайдера в списке ниже.',
     },
-    titulo: 'Zen-Pas, ассистент WolfCore Dev',
+    titulo: 'Ассистент',
     abrir: 'Открыть Zen-Pas, ассистента',
     cerrar: 'Закрыть Zen-Pas',
     ayudaMover: 'Перетащите его или используйте стрелки; Esc закрывает панель',
@@ -6574,18 +6570,12 @@ export const ruExtra: TextosParciales = {
       sinAudioEtiqueta: 'не распознаёт аудио',
       sinAudioNota: 'Не распознают аудио: {nombres}.',
       nubeLecturaTitulo: 'Голос провайдера (необязательно)',
-      nubeLecturaIntro:
-        'По умолчанию ответы зачитываются на этом компьютере. Если вы предпочитаете голос OpenAI или другого совместимого провайдера, выберите его здесь. Бот Telegram по-прежнему отвечает голосами этого компьютера.',
       modeloVoz: 'Модель голоса',
       modeloVozEjemplo: 'напр., gpt-4o-mini-tts',
       vozNube: 'Голос провайдера',
       vozNubeEjemplo: 'напр., alloy',
       sinVozEtiqueta: 'без голосов',
       sinVozNota: 'Не предлагают голоса: {nombres}.',
-      sinProveedoresLectura:
-        'Ни один провайдер не предлагает голоса. Добавьте провайдера типа OpenAI (или совместимого с /audio/speech).',
-      agregarAyudaLectura:
-        'OpenAI предлагает голоса (gpt-4o-mini-tts, tts-1): в «Добавить провайдера» выберите OpenAI.',
       avisoNubeLectura:
         'С {proveedor} текст ответов, читаемых вслух, покидает ваш компьютер и отправляется в этот сервис: ответы Zen-Pas и чата, даже если их пишет локальная модель, включая текст из прикреплённых документов. Пути и всё, что похоже на ключ, не отправляются.',
       aceptoNubeLectura: 'Я понимаю, что текст покидает мой компьютер',

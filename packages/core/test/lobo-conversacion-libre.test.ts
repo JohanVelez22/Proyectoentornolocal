@@ -266,7 +266,12 @@ describe('Zen-Pas: calentar el modelo local', () => {
     expect(llamadas).toEqual([
       {
         url: 'http://127.0.0.1:11434/api/generate',
-        cuerpo: { model: 'llava:7b', keep_alive: KEEP_ALIVE_LOBO },
+        cuerpo: {
+          model: 'llava:7b',
+          keep_alive: KEEP_ALIVE_LOBO,
+          // La misma ventana que al preguntar: si no, Ollama recargaría el modelo.
+          options: { num_ctx: 8192 },
+        },
       },
     ]);
     expect(await lobo.calentar()).toBe(false);
@@ -296,3 +301,26 @@ describe('Zen-Pas: vista parcial', () => {
 /** PNG de 1×1 (firma válida para `validarImagenes`). */
 const PNG_1X1 =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
+describe('Zen-Pas: respaldo del equipo', () => {
+  const nube = { ...PET, proveedorId: 'nube', confirmadoNube: true };
+  it('si la nube no puede, contesta el modelo local y dice por qué', async () => {
+    const { lobo, llamadas } = montar((l) =>
+      l.url.includes('127.0.0.1')
+        ? flujoOllama(['Desde su equipo'])
+        : new Response('{}', { status: 429 }),
+    );
+    const r = await lobo.preguntar(nube, 'k'.repeat(30));
+    expect(r.texto).toBe('Desde su equipo');
+    expect(r.proveedor.local).toBe(true);
+    expect(r.respaldo).toEqual({ proveedor: 'Nube', codigo: 'ia.limite' });
+    expect(JSON.stringify(llamadas[1])).not.toContain('k'.repeat(30));
+  });
+  it('una clave mala se dice, no se tapa', async () => {
+    const { lobo, llamadas } = montar(() => new Response('{}', { status: 401 }));
+    await expect(lobo.preguntar(nube, 'k'.repeat(30))).rejects.toMatchObject({
+      codigo: 'ia.clave_invalida',
+    });
+    expect(llamadas).toHaveLength(1);
+  });
+});

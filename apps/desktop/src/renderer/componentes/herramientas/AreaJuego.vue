@@ -310,8 +310,8 @@ onBeforeUnmount(() => {
     <p class="herr-tenue">{{ t.ayuda }}</p>
     <NRadioGroup v-model:value="modo" size="small" :aria-label="t.modos" data-testid="juego-modo">
       <NRadioButton value="editor">{{ tp.modos.editor }}</NRadioButton>
-      <NRadioButton value="guiados">{{ tp.modos.guiados }}</NRadioButton>
-      <NRadioButton value="repaso">{{ tp.modos.repaso }}</NRadioButton>
+      <NRadioButton value="guiados" data-tono="ok">{{ tp.modos.guiados }}</NRadioButton>
+      <NRadioButton value="repaso" data-tono="info">{{ tp.modos.repaso }}</NRadioButton>
     </NRadioGroup>
 
     <!-- El editor sigue montado (v-show) para no perder el código al ir a los retos y volver. -->

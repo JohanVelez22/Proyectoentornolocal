@@ -80,7 +80,7 @@ const botones = computed<Boton[]>(() => [
         >{{ t.columnas.compose }}: {{ contenedor.proyectoCompose }}</span
       >
     </td>
-    <td class="imagen">{{ contenedor.imagen }}</td>
+    <td class="larga imagen">{{ contenedor.imagen }}</td>
     <td>
       <NTag size="small" :type="TIPO_ESTADO[contenedor.estado]" :bordered="false">
         {{ t.estados[contenedor.estado] }}

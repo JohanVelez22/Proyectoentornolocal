@@ -91,7 +91,6 @@ export const telegramPantallaRu: TextosTelegramPantalla = {
     seguridad: 'Безопасность (PIN)',
   },
   indicador: {
-    bloqueado: 'Telegram: удалённые действия заблокированы',
     notificacionTitulo: 'Удалённые действия Telegram заблокированы',
     notificacion:
       'Было 5 неверных PIN. Действия из чата заблокированы до {hora}. Telegram тоже уведомлён.',

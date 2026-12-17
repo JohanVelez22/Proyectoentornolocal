@@ -139,4 +139,27 @@ export const r19It: TextosR19 = {
     deOtros: "Ciò che altri scrivono su GitHub è mostrato così com'è; nulla si apre da solo.",
     archivos: 'File',
   },
+  ia: {
+    pensar: 'Rifletti di più',
+    pensarSi:
+      'Rifletti di più è attivo: il modello ragiona prima di rispondere e impiega più tempo. Faccia clic per risposte dirette.',
+    pensarNo:
+      'Il modello risponde direttamente (più veloce). Faccia clic perché rifletta di più sulle domande difficili.',
+    masModelos: 'Altri modelli',
+    claveGratis: 'Usa una chiave gratuita…',
+    respaldo: (p: string): string =>
+      `Ha risposto il modello di questo computer perché ${p} non ha potuto.`,
+    suscripcion: (donde: string): string =>
+      `Paga già Claude, ChatGPT o Gemini? Questi abbonamenti si usano con i programmi ufficiali, in ${donde}. La chat e l’assistente usano chiavi API (alcune gratuite) o un modello di questo computer.`,
+    supertonic: (i: string): string =>
+      `4 voci che parlano ${i}. Meno della metà del peso di Kokoro e più veloce.`,
+    geminiGratis:
+      'Voci molto naturali e gratuite con una chiave di Google AI Studio, con un limite giornaliero. Nel livello gratuito, Google può usare i testi per migliorare i suoi prodotti.',
+    lecturaIntro:
+      'Per impostazione predefinita le risposte vengono lette su questo computer. Se preferisce una voce di Google Gemini (gratis con la sua chiave), di OpenAI o di un altro fornitore compatibile, la scelga qui. Il bot di Telegram continua a rispondere con le voci di questo computer.',
+    lecturaSinProveedor:
+      'Nessun fornitore ha voci. Aggiunga Google Gemini (gratis con una chiave di AI Studio), OpenAI o uno compatibile che offra /audio/speech.',
+    lecturaAgregar:
+      'Google Gemini ha voci gratuite e OpenAI offre le sue (gpt-4o-mini-tts): in «Aggiungi fornitore» scelga uno dei due.',
+  },
 };

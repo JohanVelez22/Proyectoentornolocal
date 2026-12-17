@@ -118,7 +118,7 @@ function nuevoProyecto(): void {
         <NTag size="small" type="info" :bordered="false" class="marca">{{ tp.prototipo }}</NTag>
         {{ tp.nota }} <EnlaceManual />
       </p>
-      <NButton size="small" type="primary" class="nuevo-proyecto" @click="nuevoProyecto">
+      <NButton size="small" type="primary" ghost class="nuevo-proyecto" @click="nuevoProyecto">
         <template #icon
           ><NIcon><Add /></NIcon
         ></template>

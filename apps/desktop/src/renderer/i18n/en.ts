@@ -2900,10 +2900,6 @@ export const en: Textos = {
       sentidoRecibido: 'Received',
       sentidoEnviado: 'Sent',
       sentidoSistema: 'System',
-      indicadorSin: 'Telegram: not set up. Click to set it up.',
-      indicadorConectado: 'Telegram: connected. Click to open the settings.',
-      indicadorDesconectado: 'Telegram: disconnected. Click to open the settings.',
-      indicadorError: 'Telegram: error. Click to see what is wrong.',
       errorGuardar: 'Could not save the Telegram change',
       titulo: 'Telegram',
       descripcion:
@@ -10806,7 +10802,7 @@ export const en: Textos = {
       sinModelo:
         'To answer I need an AI model, and none is available right now. Option 1 (local and private): turn on Ollama in Services and install a model in AI › Local models (for example, llama3.2). Option 2: choose a cloud provider in the selector below.',
     },
-    titulo: 'Zen-Pas, the WolfCore Dev assistant',
+    titulo: 'Assistant',
     abrir: 'Open Zen-Pas, the assistant',
     cerrar: 'Close Zen-Pas',
     ayudaMover: 'Drag it or use the arrow keys to move it; Esc closes the panel',
@@ -12116,18 +12112,12 @@ export const en: Textos = {
       sinAudioEtiqueta: 'does not transcribe audio',
       sinAudioNota: 'These do not transcribe audio: {nombres}.',
       nubeLecturaTitulo: 'Voice from a provider (optional)',
-      nubeLecturaIntro:
-        'By default, answers are read aloud on this computer. If you prefer a voice from OpenAI or another compatible provider, choose it here. The Telegram bot keeps answering with the voices on this computer.',
       modeloVoz: 'Voice model',
       modeloVozEjemplo: 'e.g. gpt-4o-mini-tts',
       vozNube: 'Provider voice',
       vozNubeEjemplo: 'e.g. alloy',
       sinVozEtiqueta: 'no voices',
       sinVozNota: 'These do not offer voices: {nombres}.',
-      sinProveedoresLectura:
-        'No provider offers voices. Add an OpenAI one (or a compatible one that offers /audio/speech).',
-      agregarAyudaLectura:
-        'OpenAI offers voices (gpt-4o-mini-tts, tts-1): in “Add provider” choose OpenAI.',
       avisoNubeLectura:
         'With {proveedor}, the text of the answers read aloud leaves your computer and goes to that service: answers from Zen-Pas and the Chat, even when a local model writes them, including text taken from attached documents. Paths and anything that looks like a key are not sent.',
       aceptoNubeLectura: 'I understand the text leaves my computer',

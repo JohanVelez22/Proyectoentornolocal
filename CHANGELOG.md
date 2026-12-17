@@ -4,6 +4,38 @@ WolfCore Dev sigue [SemVer](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`. 
 
 Para preparar una versión nueva: suba el número en los tres `package.json` (raíz, `apps/desktop` y `packages/core`), agregue su sección arriba de esta lista y corra las pruebas (`versionado.test.ts` exige que coincidan).
 
+## Sin publicar
+
+### Novedades
+
+- Zen-Pas y el Chat responden antes: los modelos que «piensan» (como Qwen 3.5) contestan directo, el modelo local no se recarga entre preguntas y la conversación ya no se corta por falta de memoria. En el Chat, el botón de la bombilla («Pensar más») deja que razone en las preguntas difíciles.
+- Respuestas más claras: primero la respuesta, pasos numerados con el botón exacto y, si no lo sabe, lo dice.
+- Si el proveedor de la nube se queda sin cuota gratuita o sin conexión, contesta el modelo de su equipo y se avisa. Una clave rechazada no se tapa: se dice para que la arregle.
+- En el selector de modelo, «Usar una clave gratis…» lleva a las guías de claves gratuitas (Gemini, Groq, OpenRouter…). Las suscripciones de Claude, ChatGPT o Gemini se usan con sus programas oficiales, en IA › Agentes.
+- Voces Supertonic en Texto a voz: naturales, gratis y locales, en 15 idiomas (también turco, japonés, coreano e indonesio, que no tenían voz local).
+- Lectura en voz alta con las voces de Google Gemini, gratis con una clave de Google AI Studio.
+
+### Cambios
+
+- «Encender» y los demás botones principales de tarjetas y barras van en contorno, como «Apagar», «Actualizar» o «Cambiar versión». Cada uno conserva el color de su acción.
+- Los selectores («Elegir un tema» o «Seguir al sistema», cómo se transcribe el dictado, formatos, duraciones) tienen el mismo diseño que los botones y siguen el color del tema. Las opciones con un significado propio llevan su color.
+- Telegram en azul, WhatsApp en verde, Docker en azul y Podman en morado, también en sus botones. MariaDB pasa a celeste: el rojizo parecía un error.
+- Los perfiles Novato, Intermedio, Experto y Personalizado tienen cada uno su color y su dibujo.
+- Rendimiento enseña una tarjeta por cada disco del equipo, y los títulos van en mayúsculas.
+- El filtro del centro de avisos es un menú junto a «Limpiar historial», con cada clase en el color de su etiqueta.
+- Windows Sandbox ofrece también abrir las Características de Windows y dice qué casilla marcar.
+- En el Chat, los botones de adjuntar, dictar y hablar van juntos y del mismo tamaño.
+- El marco que señala una fila al llegar desde otra pantalla es más fino.
+- Al cambiar de tema, la ventana pasa de uno a otro con un fundido suave. El borde de lo que queda elegido es más tenue en toda la aplicación.
+- Tablas: cada título queda centrado sobre sus datos (CPU, RAM, PID, puerto, tiempos, tamaños, estados y acciones), con la misma regla en todo el programa. La línea entre filas de «Servicios y procesos» ya no se parte.
+- Tema oscuro: ventanas, tarjetas, campos, desplegables y cabeceras de tabla pasan del gris al azul noche de la interfaz. En los demás temas, las tablas toman el color del tema.
+- El icono de Telegram sale de la barra superior; se entra por **Control remoto**. El aviso de acciones bloqueadas sigue llegando.
+- El panel de Zen-Pas se titula «Asistente».
+
+### Correcciones
+
+- Limpieza de disco: «Detener», «Ver registros» y «Volver a empezar» ya no quedan pegados al texto, y las cifras no mueven la pantalla mientras cambian.
+
 ## [0.3.2] - 2026-12-17
 
 ### Novedades

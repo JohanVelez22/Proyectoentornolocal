@@ -125,6 +125,7 @@ function registros(p: ProyectoCompose): void {
           <NButton
             size="small"
             type="primary"
+            ghost
             :disabled="!listo(p)"
             :loading="ocupado(`compose-${p.id}`)"
             @click="pedir(p, 'levantar')"

@@ -124,7 +124,7 @@ const suena = (a: Alarma): string =>
 <template>
   <div class="herr">
     <div class="herr-fila">
-      <NButton type="primary" @click="abrirForm(null)">{{ t.nueva }}</NButton>
+      <NButton type="primary" ghost @click="abrirForm(null)">{{ t.nueva }}</NButton>
     </div>
     <p class="herr-tenue">{{ t.nota }}</p>
     <EstadoVacio

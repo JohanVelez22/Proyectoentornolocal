@@ -243,6 +243,7 @@ const firefoxActivos = computed(() => conf.value?.firefox.some((p) => p.activo) 
         </NButton>
         <NButton
           type="primary"
+          ghost
           :loading="doctor.revisando"
           @click="ejecutar('revisar', () => doctor.revisar())"
         >

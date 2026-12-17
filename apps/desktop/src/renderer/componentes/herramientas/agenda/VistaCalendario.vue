@@ -119,7 +119,7 @@ const VISTAS: Vista[] = ['mes', 'semana', 'dia'];
           @click="vista = v"
           >{{ t[v] }}</NButton
         >
-        <NButton type="primary" @click="nuevo()">{{ t.nuevoEvento }}</NButton>
+        <NButton type="primary" ghost @click="nuevo()">{{ t.nuevoEvento }}</NButton>
       </div>
     </div>
 

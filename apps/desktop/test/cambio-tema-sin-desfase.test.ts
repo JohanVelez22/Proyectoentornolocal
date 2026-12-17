@@ -9,7 +9,7 @@ describe('cambio de tema sin desfases', () => {
   it('App.vue marca html.cambiando-tema antes de pintar y la quita dos fotogramas después', () => {
     const app = readFileSync(join(raiz, 'App.vue'), 'utf8');
     const bloque = app.slice(app.indexOf('let finCambioTema'), app.indexOf("{ flush: 'pre' }"));
-    expect(bloque).toContain('[temaId, () => preferencias.acento, cristal]');
+    expect(bloque).toContain('[temaId, acento, cristal]');
     expect(bloque).toContain("html.classList.add('cambiando-tema')");
     expect(bloque).toContain("html.classList.remove('cambiando-tema')");
     expect(bloque.match(/requestAnimationFrame\(/g)?.length).toBe(2);

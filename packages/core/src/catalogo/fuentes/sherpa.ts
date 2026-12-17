@@ -62,8 +62,15 @@ import type { FuenteVersiones } from './tipos';
  *    IndicTTS (un PDF, no un SPDX que permita redistribuir sin más) → fuera. El hindi va por Kokoro.
  *  - id_ID-news_tts-medium: la ficha solo dice «See URL» y enlaza un corpus de malabar → fuera.
  *  - Coreano: no hay voz de Piper.
- * Así que NO hay voz local de turco, japonés, coreano ni indonesio (`IDIOMAS_SIN_VOZ_LOCAL`): la
- * interfaz lo dice y ofrece las voces de Windows o un proveedor (Azure AI Speech, ElevenLabs).
+ * Esos cuatro idiomas (turco, japonés, coreano e indonesio) los cubre Supertonic.
+ *
+ * SUPERTONIC 3 (17-dic-2026): `sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2` de la misma
+ * release, con su `digest`. UN paquete (129 MB, menos de la mitad que Kokoro) con 10 hablantes que
+ * hablan 31 idiomas sin espeak-ng ni léxicos; la v1.13.8 lo admite (`--supertonic-*`, `--lang`,
+ * `--speed`). Comprobado con el programa real: 10 hablantes (`sid` 0 a 9; del 0 al 4, voces agudas de
+ * mujer, y del 5 al 9, de hombre, por su tono medido) y 0,5 s de cálculo por segundo de audio. No
+ * habla chino. Los nombres de las voces los pone WolfCore Dev (el paquete solo las numera). Licencia:
+ * el código es MIT (el LICENSE del paquete) y los pesos del modelo, OpenRAIL-M.
  *
  * RETIRADAS: las de licencia solo no comercial (en_US-ryan-high, en_US-hfc_female-medium,
  * en_GB-alan-medium) y la AGPL (fr_FR-tom-medium) ya no se ofrecen (`retirada`); una copia ya
@@ -763,18 +770,61 @@ export const VOCES_KOKORO: readonly VozKokoro[] = [
  * uso no comercial o no tienen licencia comprobable), `motor` (el programa no fonetiza ese idioma)
  * o `ninguna` (no existe voz). La interfaz lo dice y propone las voces de Windows o un proveedor.
  */
-export const IDIOMAS_SIN_VOZ_LOCAL: Readonly<Record<string, 'licencia' | 'motor' | 'ninguna'>> = {
-  tr: 'licencia',
-  ja: 'motor',
-  ko: 'ninguna',
-  id: 'licencia',
+export const IDIOMAS_SIN_VOZ_LOCAL: Readonly<Record<string, 'licencia' | 'motor' | 'ninguna'>> =
+  // Desde Supertonic 3, los 16 idiomas de la app tienen alguna.
+  {};
+
+/** Paquete de Supertonic 3: un modelo con 10 hablantes que hablan todos los idiomas. */
+export const PAQUETE_SUPERTONIC: PaqueteKokoro = {
+  id: 'supertonic-3-int8',
+  bytes: 128_774_318,
+  sha256: '82fa96f91c4ef8abaae3a14a3f4153facf88bed821d1f7331cec2700f432c427',
 };
+const URL_SUPERTONIC =
+  'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2';
+export const LICENCIA_SUPERTONIC = 'OpenRAIL-M';
+/** Archivos del paquete, con la opción del programa que los recibe. */
+export const ARCHIVOS_SUPERTONIC: Readonly<Record<string, string>> = {
+  'supertonic-duration-predictor': 'duration_predictor.int8.onnx',
+  'supertonic-text-encoder': 'text_encoder.int8.onnx',
+  'supertonic-vector-estimator': 'vector_estimator.int8.onnx',
+  'supertonic-vocoder': 'vocoder.int8.onnx',
+  'supertonic-tts-json': 'tts.json',
+  'supertonic-unicode-indexer': 'unicode_indexer.bin',
+  'supertonic-voice-style': 'voice.bin',
+};
+/** Cuatro de los diez hablantes, bien distintos entre sí: dos de mujer y dos de hombre. */
+const HABLANTES_SUPERTONIC: readonly { nombre: string; sid: number; genero: GeneroVoz }[] = [
+  { nombre: 'Alba', sid: 0, genero: 'f' },
+  { nombre: 'Nora', sid: 4, genero: 'f' },
+  { nombre: 'Leo', sid: 8, genero: 'm' },
+  { nombre: 'Hugo', sid: 6, genero: 'm' },
+];
+/** Los idiomas de la app que habla (todos menos el chino). */
+const IDIOMAS_SUPERTONIC: readonly string[] = [
+  'es_ES',
+  'en_US',
+  'fr_FR',
+  'pt_BR',
+  'de_DE',
+  'it_IT',
+  'ru_RU',
+  'uk_UA',
+  'ja_JP',
+  'ko_KR',
+  'hi_IN',
+  'tr_TR',
+  'id_ID',
+  'pl_PL',
+  'nl_NL',
+];
+export const esPaqueteSupertonic = (id: string): boolean => id === PAQUETE_SUPERTONIC.id;
 
 /** ¿Es un paquete de Kokoro (y no una voz de Piper)? */
 export const esPaqueteKokoro = (id: string): boolean => id.startsWith('kokoro-');
 
 /** Motor con que suena una voz. */
-export type MotorVoz = 'piper' | 'kokoro';
+export type MotorVoz = 'piper' | 'kokoro' | 'supertonic';
 
 /** Una voz que se puede elegir, sea de Piper o de Kokoro, con el paquete del catálogo que la trae. */
 export interface VozDisponible {
@@ -804,9 +854,9 @@ export interface VozDisponible {
 
 export type NivelVoz = 'natural' | 'alta' | 'media' | 'basica';
 
-/** Nivel de una voz: Kokoro es «natural»; en Piper, según su calidad (`high`, `medium`, `low`, `x_low`). */
+/** Nivel de una voz: Kokoro y Supertonic son «natural»; en Piper, según su calidad (`high`, `medium`, `low`, `x_low`). */
 export const nivelDeVoz = (motor: MotorVoz, calidad: string): NivelVoz =>
-  motor === 'kokoro'
+  motor !== 'piper'
     ? 'natural'
     : calidad === 'high'
       ? 'alta'
@@ -814,7 +864,7 @@ export const nivelDeVoz = (motor: MotorVoz, calidad: string): NivelVoz =>
         ? 'media'
         : 'basica';
 
-/** Todas las voces: primero las de Kokoro (más naturales), luego las de Piper. */
+/** Todas las voces: primero las más naturales (Kokoro y Supertonic), luego las de Piper. */
 export const VOCES_DISPONIBLES: readonly VozDisponible[] = [
   ...VOCES_KOKORO.map((v): VozDisponible => ({
     id: v.id,
@@ -833,6 +883,26 @@ export const VOCES_DISPONIBLES: readonly VozDisponible[] = [
     genero: v.genero,
     retirada: false,
   })),
+  ...IDIOMAS_SUPERTONIC.flatMap((idioma) =>
+    HABLANTES_SUPERTONIC.map((h): VozDisponible => {
+      const lang = idioma.split('_')[0]!;
+      return {
+        id: `supertonic-${lang}-${h.nombre.toLowerCase()}`,
+        idioma,
+        nombre: h.nombre,
+        calidad: 'high',
+        motor: 'supertonic',
+        paquete: PAQUETE_SUPERTONIC.id,
+        sid: h.sid,
+        lang,
+        nivel: 'natural',
+        licencia: LICENCIA_SUPERTONIC,
+        noComercial: false,
+        genero: h.genero,
+        retirada: false,
+      };
+    }),
+  ),
   ...VOCES_SHERPA.map((v): VozDisponible => ({
     id: v.id,
     idioma: v.idioma,
@@ -875,13 +945,16 @@ export const VOCES_RECOMENDADAS: Readonly<Record<string, string>> = (() => {
 export const PAQUETES_VOZ: readonly string[] = [
   ...VOCES_SHERPA.map((v) => v.id),
   ...PAQUETES_KOKORO.map((p) => p.id),
+  PAQUETE_SUPERTONIC.id,
 ];
 
 export const claveVozSherpa = (id: string): string => `${VERSION_VOCES_SHERPA}-${id}`;
 
 /** URL de una voz de Piper o de un paquete de Kokoro (`kokoro-…`). */
 export const urlVozSherpa = (v: Pick<VozSherpa, 'id'>): string =>
-  `https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/${esPaqueteKokoro(v.id) ? v.id : `vits-piper-${v.id}`}.tar.bz2`;
+  esPaqueteSupertonic(v.id)
+    ? URL_SUPERTONIC
+    : `https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/${esPaqueteKokoro(v.id) ? v.id : `vits-piper-${v.id}`}.tar.bz2`;
 
 export const fuenteSherpa: FuenteVersiones = {
   servicio: 'sherpatts',
@@ -928,7 +1001,7 @@ export const fuenteVocesSherpa: FuenteVersiones = {
       origen: 'fija',
       bytes: v.bytes,
     }));
-    const kokoro = PAQUETES_KOKORO.map((p): VersionDisponible => ({
+    const kokoro = [...PAQUETES_KOKORO, PAQUETE_SUPERTONIC].map((p): VersionDisponible => ({
       servicio: 'vocessherpa',
       version: claveVozSherpa(p.id),
       rama: '1.0',
@@ -936,8 +1009,8 @@ export const fuenteVocesSherpa: FuenteVersiones = {
       sha256: p.sha256,
       huella: { algoritmo: 'sha256', valor: p.sha256 },
       formato: 'tbz2',
-      // La carpeta `kokoro-…/` se busca por `voices.bin` (solo lo traen los paquetes de Kokoro).
-      ejecutable: 'voices.bin',
+      // La carpeta del archivo se busca por sus voces (`voices.bin` en Kokoro, `voice.bin` en Supertonic).
+      ejecutable: esPaqueteSupertonic(p.id) ? 'voice.bin' : 'voices.bin',
       soporte: 'actual',
       finSoporte: null,
       origen: 'fija',

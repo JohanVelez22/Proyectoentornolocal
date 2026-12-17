@@ -63,7 +63,7 @@ function copiar(): void {
       {{ textoMotivo }}
     </NAlert>
     <NSpace size="small">
-      <NButton type="warning" :loading="ocupado('hosts')" @click="corregir">
+      <NButton type="warning" ghost :loading="ocupado('hosts')" @click="corregir">
         {{ fallo ? t.reintentarPermiso : t.corregir }}
       </NButton>
       <NButton v-if="fallo?.comandoManual" type="info" ghost @click="verInstrucciones = true">

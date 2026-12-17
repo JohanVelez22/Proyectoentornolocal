@@ -5,11 +5,11 @@ import { api } from '../api';
 import { mensajeDeError } from '../composables/useAccion';
 import EstadoVacio from './EstadoVacio.vue';
 import type { Aviso } from '../../shared/api';
-import { computed, ref, watch } from 'vue';
+import { computed, h, ref, watch, type VNodeChild } from 'vue';
 import { useRouter } from 'vue-router';
 import { solicitudes } from '../composables/solicitudes';
 import AvisoHosts from './AvisoHosts.vue';
-import Segmentos from './Segmentos.vue';
+import Desplegable from './Desplegable.vue';
 import { formatearFecha, idioma, textos } from '../i18n';
 import { textoAviso } from '../../shared/textosAvisos';
 import { useAvisos } from '../stores/avisos';
@@ -41,13 +41,21 @@ const pasa = (a: Aviso, f: FiltroAvisos): boolean =>
 /** Solo las clases que hay ahora, con cuántas son; una clase vacía no ocupa sitio. */
 const filtros = computed(() =>
   (['todos', 'error', 'aviso', 'info', 'sinLeer'] as const)
-    .map((valor) => ({
-      valor,
-      etiqueta: tf[valor],
-      conteo: avisos.lista.filter((a) => pasa(a, valor)).length,
+    .map((value) => ({
+      value,
+      label: tf[value],
+      conteo: avisos.lista.filter((a) => pasa(a, value)).length,
     }))
-    .filter((f) => f.conteo > 0 || f.valor === filtro.value),
+    .filter((f) => f.conteo > 0 || f.value === filtro.value),
 );
+/** Cada clase con el color de su etiqueta en la lista: un punto, el nombre y cuántas hay. */
+function pintarFiltro(o: { value?: unknown; label?: unknown; conteo?: unknown }): VNodeChild {
+  return h('span', { class: 'opcion-filtro', 'data-nivel': String(o.value) }, [
+    h('span', { class: 'punto-filtro', 'aria-hidden': 'true' }),
+    h('span', { class: 'nombre-filtro' }, String(o.label)),
+    h('span', { class: 'conteo-filtro' }, String(o.conteo)),
+  ]);
+}
 const visibles = computed(() => filas.value.filter((f) => pasa(f.aviso, filtro.value)));
 // Cada vez que se abre se ve todo: un filtro olvidado no esconde un error nuevo.
 watch(visible, (v) => {
@@ -165,6 +173,20 @@ function ver(a: Aviso): void {
       </section>
       <!-- Sin avisos no hay nada que marcar ni limpiar: los botones no se muestran. -->
       <div v-if="avisos.lista.length > 0" class="acciones">
+        <Desplegable
+          v-if="filas.length > 1"
+          v-model:value="filtro"
+          size="small"
+          class="filtro"
+          :options="filtros"
+          :filterable="false"
+          :render-label="pintarFiltro"
+          :aria-label="tf.filtrar"
+          data-testid="avisos-filtro"
+        />
+        <NButton size="small" ghost data-limpiar-avisos @click="pedirLimpiar">
+          {{ t.limpiar }}
+        </NButton>
         <NButton
           v-if="avisos.noLeidos > 0"
           size="small"
@@ -173,18 +195,7 @@ function ver(a: Aviso): void {
         >
           {{ t.marcarTodos }}
         </NButton>
-        <NButton size="small" ghost data-limpiar-avisos @click="pedirLimpiar">
-          {{ t.limpiar }}
-        </NButton>
       </div>
-      <Segmentos
-        v-if="filas.length > 1"
-        v-model="filtro"
-        class="filtro"
-        :opciones="filtros"
-        :etiqueta="tf.filtrar"
-        data-testid="avisos-filtro"
-      />
       <EstadoVacio
         v-if="filas.length === 0 && problemas.total === 0"
         pequena
@@ -201,6 +212,7 @@ function ver(a: Aviso): void {
           :key="f.aviso.id"
           class="aviso"
           :class="{ nuevo: !f.aviso.leido }"
+          :data-nivel="f.aviso.nivel"
         >
           <div class="cabecera">
             <NTag size="small" :type="TONO[f.aviso.nivel]" :bordered="false">
@@ -245,7 +257,9 @@ function ver(a: Aviso): void {
   margin-bottom: 12px;
 }
 .filtro {
-  margin-bottom: 12px;
+  flex: 1 1 170px;
+  width: auto;
+  min-width: 0;
 }
 .nada {
   margin: 0;
@@ -304,8 +318,17 @@ function ver(a: Aviso): void {
   flex-direction: column;
   gap: 4px;
 }
+.aviso[data-nivel='error'] {
+  --tono-nivel: var(--texto-error);
+}
+.aviso[data-nivel='aviso'] {
+  --tono-nivel: var(--texto-aviso);
+}
+.aviso[data-nivel='info'] {
+  --tono-nivel: var(--texto-info);
+}
 .aviso.nuevo {
-  border-inline-start: 3px solid var(--n-color-target, #2080f0);
+  border-inline-start: 3px solid var(--tono-nivel, var(--acento));
 }
 .cabecera {
   display: flex;
@@ -321,5 +344,42 @@ function ver(a: Aviso): void {
 }
 .vacio {
   margin-top: 40px;
+}
+</style>
+
+<!-- Sin `scoped`: el menú del desplegable se pinta fuera del componente. -->
+<style>
+.opcion-filtro[data-nivel='error'] {
+  --tono-nivel: var(--texto-error);
+}
+.opcion-filtro[data-nivel='aviso'] {
+  --tono-nivel: var(--texto-aviso);
+}
+.opcion-filtro[data-nivel='info'] {
+  --tono-nivel: var(--texto-info);
+}
+.opcion-filtro[data-nivel='sinLeer'] {
+  --tono-nivel: var(--acento);
+}
+.opcion-filtro {
+  display: flex;
+  align-items: center;
+  gap: var(--wc-esp-2);
+  color: var(--tono-nivel, inherit);
+}
+.punto-filtro {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--wc-radio-completo);
+  background: currentColor;
+}
+.nombre-filtro {
+  flex: 1;
+  min-width: 0;
+}
+.conteo-filtro {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
 }
 </style>

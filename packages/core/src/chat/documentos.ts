@@ -398,6 +398,17 @@ export const REGLA_DOCUMENTOS =
  * justo para el texto (≈ 3 caracteres por token, a lo seguro) más la respuesta, en múltiplos de
  * 2048, entre 8.192 y 32.768. Sin esto Ollama usa su ventana por omisión y corta el documento.
  */
+/**
+ * Ventana de una conversación normal con un Ollama local. El valor de fábrica (4096) se queda corto
+ * con unos pocos turnos y Ollama olvida el principio sin avisar. Va en tres escalones: cambiar de
+ * ventana obliga a recargar el modelo, así que no puede crecer con cada mensaje.
+ */
+export const CONTEXTO_MINIMO_OLLAMA = 8_192;
+export function contextoConversacion(caracteres: number, maxRespuesta: number): number {
+  const necesarios = Math.ceil(caracteres / 3) + maxRespuesta + 512;
+  return [CONTEXTO_MINIMO_OLLAMA, 16_384].find((n) => necesarios <= n) ?? 32_768;
+}
+
 export function contextoParaDocumentos(caracteres: number, maxRespuesta: number): number {
   const necesarios = Math.ceil(caracteres / 3) + maxRespuesta + 512;
   const redondeo = Math.ceil(necesarios / 2048) * 2048;

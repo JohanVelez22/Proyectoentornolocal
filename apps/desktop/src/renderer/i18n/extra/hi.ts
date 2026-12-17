@@ -1512,10 +1512,6 @@ export const hiExtra: TextosParciales = {
       sentidoRecibido: 'प्राप्त',
       sentidoEnviado: 'भेजा',
       sentidoSistema: 'सिस्टम',
-      indicadorSin: 'Telegram: सेट नहीं है। सेट करने के लिए क्लिक करें।',
-      indicadorConectado: 'Telegram: जुड़ा हुआ। सेटिंग खोलने के लिए क्लिक करें।',
-      indicadorDesconectado: 'Telegram: डिस्कनेक्ट। सेटिंग खोलने के लिए क्लिक करें।',
-      indicadorError: 'Telegram: त्रुटि। क्या हुआ देखने के लिए क्लिक करें।',
       errorGuardar: 'Telegram परिवर्तन सहेजा नहीं जा सका',
       titulo: 'Telegram',
       descripcion:
@@ -5416,7 +5412,7 @@ export const hiExtra: TextosParciales = {
       sinModelo:
         'जवाब देने के लिए मुझे एक AI मॉडल चाहिए, और अभी कोई उपलब्ध नहीं है। विकल्प 1 (स्थानीय, निजी): सेवाएँ में Ollama चालू करें और AI › स्थानीय मॉडल में कोई मॉडल इंस्टॉल करें (जैसे llama3.2)। विकल्प 2: नीचे दिए चयनकर्ता में कोई क्लाउड प्रदाता चुनें।',
     },
-    titulo: 'Zen-Pas, WolfCore Dev सहायक',
+    titulo: 'सहायक',
     abrir: 'सहायक Zen-Pas खोलें',
     cerrar: 'Zen-Pas बंद करें',
     ayudaMover: 'इसे खींचें या तीर कुंजियों से हिलाएँ; Esc पैनल बंद करता है',
@@ -6254,17 +6250,12 @@ export const hiExtra: TextosParciales = {
       sinAudioEtiqueta: 'ऑडियो का लिप्यंतरण नहीं करता',
       sinAudioNota: 'ऑडियो का लिप्यंतरण नहीं करते: {nombres}।',
       nubeLecturaTitulo: 'किसी प्रदाता की आवाज़ (वैकल्पिक)',
-      nubeLecturaIntro:
-        'डिफ़ॉल्ट रूप से जवाब इसी कंप्यूटर पर पढ़े जाते हैं। अगर आप OpenAI या किसी अन्य संगत प्रदाता की आवाज़ पसंद करते हैं, तो उसे यहाँ चुनें। Telegram बॉट इसी कंप्यूटर की आवाज़ों से जवाब देता रहेगा।',
       modeloVoz: 'आवाज़ मॉडल',
       modeloVozEjemplo: 'जैसे gpt-4o-mini-tts',
       vozNube: 'प्रदाता की आवाज़',
       vozNubeEjemplo: 'जैसे alloy',
       sinVozEtiqueta: 'आवाज़ नहीं',
       sinVozNota: 'आवाज़ें नहीं देते: {nombres}।',
-      sinProveedoresLectura:
-        'कोई भी प्रदाता आवाज़ें नहीं देता। OpenAI प्रकार का प्रदाता जोड़ें (या /audio/speech देने वाला कोई संगत प्रदाता)।',
-      agregarAyudaLectura: 'OpenAI आवाज़ें देता है (gpt-4o-mini-tts, tts-1): “प्रदाता जोड़ें” में OpenAI चुनें।',
       avisoNubeLectura:
         '{proveedor} के साथ, ज़ोर से पढ़े जाने वाले जवाबों का टेक्स्ट आपके कंप्यूटर से उस सेवा को जाता है: Zen-Pas और चैट के जवाब, तब भी जब उन्हें कोई लोकल मॉडल लिखे, संलग्न दस्तावेज़ों से लिया गया टेक्स्ट भी। पाथ और कुंजी जैसी दिखने वाली कोई चीज़ नहीं भेजी जाती।',
       aceptoNubeLectura: 'मैं समझता हूँ कि टेक्स्ट मेरे कंप्यूटर से बाहर जाता है',

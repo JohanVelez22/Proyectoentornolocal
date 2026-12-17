@@ -1571,10 +1571,6 @@ export const koExtra: TextosParciales = {
       sentidoRecibido: '수신',
       sentidoEnviado: '송신',
       sentidoSistema: '시스템',
-      indicadorSin: 'Telegram: 설정되지 않음. 클릭하여 설정하십시오.',
-      indicadorConectado: 'Telegram: 연결됨. 클릭하여 설정을 여십시오.',
-      indicadorDesconectado: 'Telegram: 연결 끊김. 클릭하여 설정을 여십시오.',
-      indicadorError: 'Telegram: 오류. 클릭하여 원인을 확인하십시오.',
       errorGuardar: 'Telegram 변경 사항을 저장할 수 없습니다',
       titulo: 'Telegram',
       descripcion:
@@ -5538,7 +5534,7 @@ export const koExtra: TextosParciales = {
       sinModelo:
         '답변하려면 AI 모델이 필요한데 지금은 사용할 수 있는 모델이 없습니다. 방법 1(로컬, 비공개): 서비스에서 Ollama를 켜고 AI › 로컬 모델에서 모델(예: llama3.2)을 설치하십시오. 방법 2: 아래 선택 상자에서 클라우드 공급자를 선택하십시오.',
     },
-    titulo: 'Zen-Pas, WolfCore Dev 어시스턴트',
+    titulo: '어시스턴트',
     abrir: '어시스턴트 Zen-Pas 열기',
     cerrar: 'Zen-Pas 닫기',
     ayudaMover: '끌어서 옮기거나 화살표 키로 이동하세요. Esc로 패널을 닫습니다',
@@ -6385,18 +6381,12 @@ export const koExtra: TextosParciales = {
       sinAudioEtiqueta: '오디오 받아쓰기 불가',
       sinAudioNota: '오디오를 받아쓰지 않음: {nombres}.',
       nubeLecturaTitulo: '공급자 음성(선택 사항)',
-      nubeLecturaIntro:
-        '기본적으로 답변은 이 컴퓨터에서 읽어 줍니다. OpenAI 또는 다른 호환 공급자의 음성을 원하면 여기서 선택하세요. 텔레그램 봇은 계속 이 컴퓨터의 음성으로 답합니다.',
       modeloVoz: '음성 모델',
       modeloVozEjemplo: '예: gpt-4o-mini-tts',
       vozNube: '공급자 음성',
       vozNubeEjemplo: '예: alloy',
       sinVozEtiqueta: '음성 없음',
       sinVozNota: '음성을 제공하지 않음: {nombres}.',
-      sinProveedoresLectura:
-        '음성을 제공하는 공급자가 없습니다. OpenAI 유형(또는 /audio/speech를 제공하는 호환 공급자)을 추가하세요.',
-      agregarAyudaLectura:
-        'OpenAI는 음성을 제공합니다(gpt-4o-mini-tts, tts-1). “공급자 추가”에서 OpenAI를 선택하세요.',
       avisoNubeLectura:
         '{proveedor}를 사용하면 소리 내어 읽는 답변의 텍스트가 컴퓨터를 떠나 해당 서비스로 전송됩니다. Zen-Pas와 채팅의 답변이 대상이며, 로컬 모델이 쓴 답변과 첨부 문서에서 가져온 내용도 포함됩니다. 경로와 키처럼 보이는 것은 전송되지 않습니다.',
       aceptoNubeLectura: '텍스트가 내 컴퓨터를 떠난다는 것을 이해합니다',

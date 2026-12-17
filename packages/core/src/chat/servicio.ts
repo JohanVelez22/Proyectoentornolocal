@@ -13,7 +13,7 @@
  *  - las imágenes solo se envían a modelos con visión y con tipo, firma y tamaño comprobados;
  *  - la clave del proveedor la pone quien llama, solo viaja en la cabecera y se quita de lo que vuelve.
  */
-import { ErrorWolf } from '../errores';
+import { ErrorWolf, esErrorWolf } from '../errores';
 import { tieneVision } from '../equipo/etiquetasModelo';
 import type { GestorIa } from '../ia/gestorIa';
 import { quitarClave, errorIa, esClaveCorta } from '../ia/errores';
@@ -28,7 +28,13 @@ import {
   type ImagenChatIa,
   type MensajeChatIa,
 } from '../ia/proveedores';
-import { elegirModeloLocal, NOMBRES_IDIOMA_IA } from '../lobo/asistente';
+import {
+  elegirModeloLocal,
+  ESTILO_RESPUESTA,
+  FALLOS_CON_RESPALDO,
+  KEEP_ALIVE_LOBO,
+  NOMBRES_IDIOMA_IA,
+} from '../lobo/asistente';
 import type { EstadoLocales, LocalDetectado } from '../lobo/localesIa';
 import { MAX_BYTES_IMAGEN, MAX_IMAGENES_CHAT, MAX_TEXTO_CHAT } from './limites';
 import type { DocumentoChat } from './limitesDocumentos';
@@ -51,6 +57,7 @@ import {
 import { preguntaReservada } from '../lobo/reservado';
 import { zonaLocal, zonaValida } from '../agenda/fechas';
 import {
+  contextoConversacion,
   contextoParaDocumentos,
   notaDocumentosAnteriores,
   prepararDocumentos,
@@ -65,6 +72,8 @@ export const MAX_CONTEXTO_CHAT = 120_000;
 export { MAX_BYTES_IMAGEN, MAX_IMAGENES_CHAT, MAX_TEXTO_CHAT };
 export const MAX_SIMULTANEAS_CHAT = 3;
 const MAX_TOKENS_CHAT = 4096;
+/** Con «Pensar más», lo pensado también gasta: se deja el doble. */
+const MAX_TOKENS_PENSANDO = 8192;
 const PLAZO_LOCAL_MS = 120_000;
 const PLAZO_NUBE_MS = 60_000;
 /** Cada cuánto se entregan los trozos de texto a la ventana (agrupa lo que llega más seguido). */
@@ -97,6 +106,8 @@ export interface PeticionChat {
    * (además del aviso general de la nube). Sin esto, un envío con documentos a la nube se detiene.
    */
   documentosNubeOk?: boolean;
+  /** «Pensar más»: el modelo razona antes de contestar (tarda más). Sin él, contesta directo. */
+  pensar?: boolean;
 }
 
 export interface ViaChat {
@@ -218,12 +229,14 @@ export function instruccionChat(
     'Eres un asistente de conversación general: contestas sobre cualquier tema con claridad, sin rodeos y con amabilidad.',
     'No lees el equipo de la persona, sus archivos ni sus proyectos; no ejecutas código ni abres enlaces. Trabajas solo con lo que la persona escribe o adjunta en esta conversación; si algo exigiera ese acceso, dilo.',
     'Puedes CREAR ARCHIVOS. Cuando pidan una página, un programa, un script, una hoja de datos o varios archivos, escribe cada uno completo en su propio bloque de código y pon su nombre detrás del lenguaje, así: ```html index.html. La persona lo guarda con un botón; no digas que no puedes crear archivos ni le pidas copiar y pegar. Para un documento (informe, carta, contrato, guía) escríbelo en Markdown: puede guardarlo como Word, PDF o web; una tabla, también como Excel.',
-    ...(acciones === null ? [] : [acciones]),
     'Nunca pidas contraseñas, claves ni tokens.',
+    ESTILO_RESPUESTA,
     REGLA_SISTEMA_CHAT,
     // P3b: la regla de los documentos solo cuando los hay (la instrucción sigue corta sin ellos).
     ...(conDocumentos ? [REGLA_DOCUMENTOS] : []),
     `Responde en ${lengua} (salvo que la persona use otro idioma) y en Markdown simple, sin HTML.`,
+    // Al final: termina con la hora, que cambia cada minuto (ver `instruccionesAcciones`).
+    ...(acciones === null ? [] : [acciones]),
   ].join('\n');
 }
 
@@ -489,6 +502,18 @@ export class ServicioChat {
     const deOllama = chat.filter((l) => l.motor === 'ollama');
     const nombre = elegirModeloLocal(deOllama.map((l) => l.modelo));
     return deOllama.find((l) => l.modelo === nombre) ?? chat[0] ?? null;
+  }
+
+  /**
+   * El proveedor de la nube no pudo (cuota gratuita agotada, sin internet…): el modelo de este
+   * equipo contesta en su lugar. Nunca al revés. Con imágenes, solo si las entiende.
+   */
+  private async paraRespaldo(historial: readonly MensajeChatIa[]): Promise<Intento | null> {
+    const l = this.autoLocal(await this.d.detectarLocales().catch(() => null));
+    if (!l) return null;
+    const intento = this.intentoLocal(l);
+    const conImagenes = historial.some((m) => (m.imagenes?.length ?? 0) > 0);
+    return conImagenes && !(await this.todosConVision([intento])) ? null : intento;
   }
 
   private intentoLocal(l: LocalDetectado): Intento {
@@ -818,14 +843,12 @@ export class ServicioChat {
         combo,
         idioma,
         o,
-        ...(conDocumentos
-          ? {
-              contextoTokens: contextoParaDocumentos(
-                historial.reduce((s, m) => s + m.texto.length, 0) + 2000,
-                MAX_TOKENS_CHAT,
-              ),
-            }
-          : {}),
+        pensar: pet.pensar === true,
+        conDocumentos,
+        contextoTokens: (conDocumentos ? contextoParaDocumentos : contextoConversacion)(
+          historial.reduce((s, m) => s + m.texto.length, 0) + 4000,
+          pet.pensar === true ? MAX_TOKENS_PENSANDO : MAX_TOKENS_CHAT,
+        ),
       });
     } finally {
       this.activas--;
@@ -842,8 +865,11 @@ export class ServicioChat {
     combo: ComboIa | null;
     idioma: string;
     o: OpcionesEnviarChat;
-    /** P3b: hay documentos; es también la ventana que se pide a un Ollama local. */
-    contextoTokens?: number;
+    pensar: boolean;
+    /** P3b: hay documentos en la conversación. */
+    conDocumentos: boolean;
+    /** La ventana que se pide a un Ollama local. */
+    contextoTokens: number;
   }): Promise<ResultadoChat> {
     const { peticion, conv, historial, intentos, combo, o } = a;
     const intervalo = this.d.intervaloFlujoMs ?? INTERVALO_FLUJO_MS;
@@ -871,13 +897,13 @@ export class ServicioChat {
 
     // Con documentos o imágenes no se proponen acciones: uno de ellos podría haberlas pedido.
     const zona = zonaValida(zonaLocal()) ? zonaLocal() : 'UTC';
-    const conAcciones =
-      a.contextoTokens === undefined && !historial.some((m) => (m.imagenes?.length ?? 0) > 0);
+    const conAcciones = !a.conDocumentos && !historial.some((m) => (m.imagenes?.length ?? 0) > 0);
     const proponer = conAcciones ? instruccionesAccionesChat(Date.now(), zona) : null;
     const inicio = this.ahora();
     const tope = combo ? combo.topeSeg * 1000 : Number.POSITIVE_INFINITY;
     let huboRespaldo = false;
     let ultimoError: unknown = null;
+    let respaldoLocal: Intento | null = null;
     let intentoActual: Intento = intentos[0]!;
     let exito: {
       intento: Intento;
@@ -888,6 +914,7 @@ export class ServicioChat {
     let cancelada = false;
 
     try {
+      // Un `for…of` sigue con lo que se añada a la lista por el camino (el respaldo local).
       for (const [i, it] of intentos.entries()) {
         if (o.senal?.aborted) {
           cancelada = true;
@@ -912,14 +939,15 @@ export class ServicioChat {
             plazoMs: inactivo,
             ...(this.d.ia.opcionesUso?.('chat') ?? {}),
           }).chat(it.clave, it.modelo, historial, {
-            sistema: instruccionChat(a.idioma, a.contextoTokens !== undefined, proponer),
-            maxTokens: MAX_TOKENS_CHAT,
+            sistema: instruccionChat(a.idioma, a.conDocumentos, proponer),
+            maxTokens: a.pensar ? MAX_TOKENS_PENSANDO : MAX_TOKENS_CHAT,
+            razonar: a.pensar,
             ...(o.senal ? { senal: o.senal } : {}),
             ...(combo
               ? { plazoInicialMs: Math.max(1000, Math.min(combo.plazoSeg * 1000, restante)) }
               : {}),
-            ...(a.contextoTokens && it.local && it.proveedor.tipo === 'ollama'
-              ? { contextoTokens: a.contextoTokens }
+            ...(it.local && it.proveedor.tipo === 'ollama'
+              ? { contextoTokens: a.contextoTokens, keepAlive: KEEP_ALIVE_LOBO }
               : {}),
             alTexto: (t) => {
               marca.primero ??= this.ahora();
@@ -940,10 +968,21 @@ export class ServicioChat {
             cancelada = true;
             break;
           }
-          ultimoError = e;
+          // Si el respaldo local también falla, cuenta el fallo de lo que eligió la persona.
+          if (it !== respaldoLocal) ultimoError = e;
           if (combo) this.d.ia.registrarMuestra(it.proveedor.id, false, this.ahora() - t0);
           // Con texto ya entregado no se cambia de proveedor a mitad de una respuesta.
           if (acumulado !== '') break;
+          if (
+            !combo &&
+            !it.local &&
+            !a.conDocumentos &&
+            esErrorWolf(e) &&
+            FALLOS_CON_RESPALDO.has(e.codigo)
+          ) {
+            respaldoLocal = await this.paraRespaldo(historial);
+            if (respaldoLocal) intentos.push(respaldoLocal);
+          }
           if (i < intentos.length - 1) huboRespaldo = true;
         }
       }

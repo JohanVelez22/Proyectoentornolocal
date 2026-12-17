@@ -1719,10 +1719,6 @@ export const deExtra: TextosParciales = {
       sentidoRecibido: 'Empfangen',
       sentidoEnviado: 'Gesendet',
       sentidoSistema: 'System',
-      indicadorSin: 'Telegram: nicht eingerichtet. Klicken zum Einrichten.',
-      indicadorConectado: 'Telegram: verbunden. Klicken, um die Einstellungen zu öffnen.',
-      indicadorDesconectado: 'Telegram: getrennt. Klicken, um die Einstellungen zu öffnen.',
-      indicadorError: 'Telegram: Fehler. Klicken, um nachzusehen.',
       errorGuardar: 'Die Telegram-Änderung konnte nicht gespeichert werden',
       titulo: 'Telegram',
       descripcion:
@@ -5874,7 +5870,7 @@ export const deExtra: TextosParciales = {
       sinModelo:
         'Zum Antworten brauche ich ein KI-Modell, und derzeit ist keines verfügbar. Option 1 (lokal und privat): Starten Sie Ollama unter Dienste und installieren Sie ein Modell unter KI › Lokale Modelle (zum Beispiel llama3.2). Option 2: Wählen Sie unten in der Auswahl einen Cloud-Anbieter.',
     },
-    titulo: 'Zen-Pas, der Assistent von WolfCore Dev',
+    titulo: 'Assistent',
     abrir: 'Zen-Pas, den Assistenten, öffnen',
     cerrar: 'Zen-Pas schließen',
     ayudaMover:
@@ -6760,18 +6756,12 @@ export const deExtra: TextosParciales = {
       sinAudioEtiqueta: 'transkribiert kein Audio',
       sinAudioNota: 'Transkribieren kein Audio: {nombres}.',
       nubeLecturaTitulo: 'Stimme eines Anbieters (optional)',
-      nubeLecturaIntro:
-        'Standardmäßig werden Antworten auf diesem Computer vorgelesen. Wenn Sie eine Stimme von OpenAI oder einem anderen kompatiblen Anbieter bevorzugen, wählen Sie sie hier. Der Telegram-Bot antwortet weiterhin mit den Stimmen dieses Computers.',
       modeloVoz: 'Sprachmodell',
       modeloVozEjemplo: 'z. B. gpt-4o-mini-tts',
       vozNube: 'Stimme des Anbieters',
       vozNubeEjemplo: 'z. B. alloy',
       sinVozEtiqueta: 'keine Stimmen',
       sinVozNota: 'Bieten keine Stimmen: {nombres}.',
-      sinProveedoresLectura:
-        'Kein Anbieter bietet Stimmen. Fügen Sie einen vom Typ OpenAI hinzu (oder einen kompatiblen mit /audio/speech).',
-      agregarAyudaLectura:
-        'OpenAI bietet Stimmen (gpt-4o-mini-tts, tts-1): Wählen Sie unter „Anbieter hinzufügen“ OpenAI.',
       avisoNubeLectura:
         'Mit {proveedor} verlässt der Text der vorgelesenen Antworten Ihren Computer und geht an diesen Dienst: Antworten von Zen-Pas und aus dem Chat, auch wenn ein lokales Modell sie schreibt, einschließlich Text aus angehängten Dokumenten. Pfade und alles, was wie ein Schlüssel aussieht, werden nicht gesendet.',
       aceptoNubeLectura: 'Ich verstehe, dass der Text meinen Computer verlässt',

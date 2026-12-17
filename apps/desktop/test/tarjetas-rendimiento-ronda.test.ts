@@ -75,7 +75,11 @@ const filas = (el: HTMLElement, id: string): string[] =>
   );
 
 describe('leyendas de las tarjetas de Rendimiento', () => {
-  async function montarCon(c: Component, serie: MuestraSistema[]): Promise<HTMLElement> {
+  async function montarCon(
+    c: Component,
+    serie: MuestraSistema[],
+    props: Record<string, unknown> = {},
+  ): Promise<HTMLElement> {
     const pinia = createPinia();
     setActivePinia(pinia);
     const m = useMetricas();
@@ -86,7 +90,7 @@ describe('leyendas de las tarjetas de Rendimiento', () => {
     const app = createApp({
       render: () =>
         h(NNotificationProvider, null, () =>
-          h(NMessageProvider, null, () => h(NDialogProvider, null, () => h(c))),
+          h(NMessageProvider, null, () => h(NDialogProvider, null, () => h(c, props))),
         ),
     });
     app.use(pinia);
@@ -99,7 +103,7 @@ describe('leyendas de las tarjetas de Rendimiento', () => {
   }
 
   it('disco: «Lectura», «Escritura» y el tipo de unidad, sin «Activo» (el % ya está en la esquina)', async () => {
-    const el = await montarCon(TarjetaActividadDisco, [muestra(1), muestra(2)]);
+    const el = await montarCon(TarjetaActividadDisco, [muestra(1), muestra(2)], { unidad: 'C:' });
     const f = filas(el, 'leyenda-disco');
     expect(f).toHaveLength(3);
     expect(f[2]).toContain(t.actividadDisco.tipo);

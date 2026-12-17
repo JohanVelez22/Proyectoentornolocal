@@ -245,6 +245,7 @@ onMounted(() => {
         <NButton
           v-if="sitios.lista.length"
           type="primary"
+          ghost
           size="small"
           @click="creandoProyecto = true"
         >

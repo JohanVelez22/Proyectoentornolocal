@@ -40,6 +40,7 @@ import {
 } from 'naive-ui';
 import type { Aviso } from '../../shared/api';
 import { computed, h, onBeforeUnmount, onMounted, ref, watch, type Component } from 'vue';
+import { useBloqueoTelegram } from '../composables/useBloqueoTelegram';
 import { useRoute, useRouter } from 'vue-router';
 import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
@@ -64,7 +65,6 @@ import BotonIcono from './BotonIcono.vue';
 import BotonPlegarMenu from './BotonPlegarMenu.vue';
 import BotonMemoria from './BotonMemoria.vue';
 import CampanaAvisos from './CampanaAvisos.vue';
-import IndicadorTelegram from './IndicadorTelegram.vue';
 import ConfirmacionMcp from './ConfirmacionMcp.vue';
 import AvisosAgenda from './AvisosAgenda.vue';
 import DialogoActualizacion from './DialogoActualizacion.vue';
@@ -115,6 +115,7 @@ const dialog = useDialog();
 
 const avisos = useAvisos();
 const telegram = useTelegram();
+useBloqueoTelegram();
 const problemas = useProblemas();
 const metricas = useMetricas();
 const panelAvisos = ref(false);
@@ -642,15 +643,6 @@ onBeforeUnmount(() => {
             <BotonMemoria />
             <BotonDisco />
             <CampanaAvisos @abrir="panelAvisos = true" />
-            <IndicadorTelegram
-              @abrir="
-                router.push({
-                  name: 'telegram',
-                  params: { pestana: 'conexion' },
-                  query: { foco: 'telegram' },
-                })
-              "
-            />
             <!-- Tema Sistema / Claro / Oscuro (G2b). La Ayuda vive en el pie de la barra lateral (con
                  texto) y en F1: la cabecera ya no repite su icono. -->
             <SelectorTema compacto />

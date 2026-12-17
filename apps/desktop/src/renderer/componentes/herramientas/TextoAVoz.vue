@@ -17,6 +17,7 @@ import {
 } from '../../utilidades/colaLecturaNeuronal';
 import { rellenar } from '../../utilidades/equipo';
 import { nombreIdioma } from '../../utilidades/nombresIdioma';
+import { NOMBRE_MOTOR_VOZ } from '../../utilidades/listaVoces';
 import Desplegable from '../Desplegable.vue';
 import InsigniaCalidad from '../InsigniaCalidad.vue';
 import ListaVoces from '../voz/ListaVoces.vue';
@@ -52,8 +53,8 @@ const interfaz = computed(() => document.documentElement.lang || 'es');
 
 const calidad = (c: string): string => (t.calidades as Record<string, string>)[c] ?? c;
 const etiqueta = (v: VozLocal): string =>
-  v.tipo === 'kokoro'
-    ? `${nombreIdioma(v.idioma, interfaz.value)} · ${v.nombre} · Kokoro`
+  v.tipo !== 'piper'
+    ? `${nombreIdioma(v.idioma, interfaz.value)} · ${v.nombre} · ${NOMBRE_MOTOR_VOZ[v.tipo]}`
     : `${nombreIdioma(v.idioma, interfaz.value)} · ${v.nombre} · ${calidad(v.calidad)}`;
 
 /** Licencia de una voz traducida (un código SPDX se deja tal cual). */
@@ -134,12 +135,23 @@ const puedeEscuchar = computed(
     !ocupado('sintetizar'),
 );
 
-// ---- Kokoro: un paquete, varias voces ----
-const vocesKokoro = computed(() => estado.value?.voces.filter((v) => v.tipo === 'kokoro') ?? []);
+// ---- Kokoro y Supertonic: un paquete, varias voces ----
+/** Los textos nombran «Kokoro», un nombre propio igual en todos los idiomas: se pone el del paquete. */
+const deMotor = (texto: string, p: PaqueteKokoroLocal): string =>
+  texto.replace('Kokoro', NOMBRE_MOTOR_VOZ[p.motor ?? 'kokoro']);
+const vocesKokoro = computed(() => estado.value?.voces.filter((v) => v.tipo !== 'piper') ?? []);
 const idiomasDe = (p: PaqueteKokoroLocal): string =>
   p.idiomas.map((i) => nombreIdioma(i, interfaz.value)).join(', ');
 const vocesDe = (p: PaqueteKokoroLocal): VozLocal[] =>
   vocesKokoro.value.filter((v) => v.paquete === p.id);
+/** Supertonic repite sus voces en cada idioma: se enseñan las del idioma de la interfaz. */
+const vocesVisibles = (p: PaqueteKokoroLocal): VozLocal[] => {
+  const todas = vocesDe(p);
+  if (p.motor !== 'supertonic') return todas;
+  const de = (base: string): VozLocal[] => todas.filter((v) => v.idioma.startsWith(`${base}_`));
+  const suyas = de(interfaz.value.slice(0, 2));
+  return suyas.length > 0 ? suyas : de('en');
+};
 
 // ---- Piper: una descarga por voz, filtradas por idioma ----
 const TODOS = '*';
@@ -335,11 +347,11 @@ async function quitarPaquete(id: string, nombre: string, voces: string[]): Promi
 const instalarVoz = (v: VozLocal): Promise<void> => instalarPaquete(v.id, v.nombre, v.id);
 const quitarVoz = (v: VozLocal): Promise<void> => quitarPaquete(v.id, v.nombre, [v.id]);
 const instalarKokoro = (p: PaqueteKokoroLocal): Promise<void> =>
-  instalarPaquete(p.id, tv.kokoroNombre, vocesDe(p)[0]?.id ?? null);
+  instalarPaquete(p.id, deMotor(tv.kokoroNombre, p), vocesVisibles(p)[0]?.id ?? null);
 const quitarKokoro = (p: PaqueteKokoroLocal): Promise<void> =>
   quitarPaquete(
     p.id,
-    tv.kokoroNombre,
+    deMotor(tv.kokoroNombre, p),
     vocesDe(p).map((v) => v.id),
   );
 
@@ -441,16 +453,21 @@ onBeforeUnmount(() => {
     <p v-if="estado && !motorListo" class="aviso-local">{{ t.primeroPrograma }}</p>
 
     <template v-if="estado">
-      <!-- Kokoro: un solo paquete con varias voces, las más naturales. -->
-      <h4 class="subtitulo">
-        {{ tv.kokoroTitulo }}
-        <InsigniaCalidad nivel="alta" :texto="tv.masNatural" />
-      </h4>
-      <div class="lista-motores" data-testid="voz-kokoro">
-        <div v-for="p in estado.kokoro" :key="p.id" class="paquete">
+      <!-- Kokoro y Supertonic: un solo paquete con varias voces, las más naturales. -->
+      <div
+        v-for="p in estado.kokoro"
+        :key="p.id"
+        class="lista-motores"
+        :data-testid="`voz-${p.motor ?? 'kokoro'}`"
+      >
+        <h4 class="subtitulo">
+          {{ deMotor(tv.kokoroTitulo, p) }}
+          <InsigniaCalidad nivel="alta" :texto="tv.masNatural" />
+        </h4>
+        <div class="paquete">
           <MotorLocal
             servicio="vocessherpa"
-            :nombre="tv.kokoroNombre"
+            :nombre="deMotor(tv.kokoroNombre, p)"
             :bytes="p.bytes"
             :instalado="p.instalado"
             :deshabilitado="!motorListo"
@@ -460,12 +477,14 @@ onBeforeUnmount(() => {
           >
             <template #detalle>
               <span class="herr-tenue">{{
-                rellenar(tv.kokoroDetalle, { n: p.voces, idiomas: idiomasDe(p) })
+                p.motor === 'supertonic'
+                  ? textos.r19.ia.supertonic(idiomasDe(p))
+                  : rellenar(tv.kokoroDetalle, { n: p.voces, idiomas: idiomasDe(p) })
               }}</span>
             </template>
           </MotorLocal>
           <ul class="voces-kokoro" :aria-label="tv.vocesIncluidas">
-            <li v-for="v in vocesDe(p)" :key="v.id" class="voz-kokoro">
+            <li v-for="v in vocesVisibles(p)" :key="v.id" class="voz-kokoro">
               <span
                 >{{ v.nombre }}
                 <span class="herr-tenue"

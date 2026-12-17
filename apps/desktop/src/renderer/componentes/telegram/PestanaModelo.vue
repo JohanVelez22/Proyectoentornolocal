@@ -192,6 +192,7 @@ async function elegir(s: SeleccionModeloIa): Promise<void> {
           @update:model-value="elegir"
           @buscar="cargarIa"
           @ir-a-local="router.push(destinoIa('local'))"
+          @ir-a-gratis="router.push(destinoIa('nube'))"
         />
 
         <div v-if="saleDelEquipo" class="nota nube" role="note" data-testid="telegram-nota-nube">
@@ -239,9 +240,9 @@ async function elegir(s: SeleccionModeloIa): Promise<void> {
         data-testid="telegram-respuesta-voz"
         @update:value="elegirModoVoz"
       >
-        <NRadioButton value="nunca">{{ tq.voz.modos.nunca }}</NRadioButton>
-        <NRadioButton value="voz">{{ tq.voz.modos.voz }}</NRadioButton>
-        <NRadioButton value="siempre">{{ tq.voz.modos.siempre }}</NRadioButton>
+        <NRadioButton value="nunca" data-tono="neutro">{{ tq.voz.modos.nunca }}</NRadioButton>
+        <NRadioButton value="voz" data-tono="info">{{ tq.voz.modos.voz }}</NRadioButton>
+        <NRadioButton value="siempre" data-tono="ok">{{ tq.voz.modos.siempre }}</NRadioButton>
       </NRadioGroup>
       <template v-if="modoVoz !== 'nunca'">
         <p v-if="vozNatural" class="exacto" data-testid="telegram-voz-usada">

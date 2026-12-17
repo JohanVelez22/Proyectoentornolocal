@@ -130,7 +130,7 @@ function cerrar(): void {
     </div>
 
     <template v-else-if="previa && !hecho">
-      <table class="previa">
+      <table class="wc-tabla previa">
         <thead>
           <tr>
             <th scope="col">

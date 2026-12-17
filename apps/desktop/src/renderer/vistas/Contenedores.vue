@@ -234,11 +234,11 @@ function registros(c: Contenedor): void {
           </NButton>
         </EstadoVacio>
         <div v-else class="tabla">
-          <table>
+          <table class="wc-tabla">
             <thead>
               <tr>
                 <th>{{ t.columnas.nombre }}</th>
-                <th>{{ t.columnas.imagen }}</th>
+                <th class="larga">{{ t.columnas.imagen }}</th>
                 <th>{{ t.columnas.estado }}</th>
                 <th>{{ t.columnaUso }}</th>
                 <th>{{ t.columnas.puertos }}</th>

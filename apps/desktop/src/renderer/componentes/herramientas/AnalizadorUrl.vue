@@ -230,11 +230,11 @@ function decodificar(): void {
 
       <h4 class="titulo">{{ t.parametros }}</h4>
       <div class="tabla-caja">
-        <table v-if="parametros.length > 0" class="tabla" :aria-label="t.parametros">
+        <table v-if="parametros.length > 0" class="wc-tabla tabla" :aria-label="t.parametros">
           <thead>
             <tr>
               <th>{{ t.colClave }}</th>
-              <th>{{ t.colValor }}</th>
+              <th class="larga">{{ t.colValor }}</th>
               <th class="accion"></th>
             </tr>
           </thead>
@@ -247,7 +247,7 @@ function decodificar(): void {
               <td>
                 <NInput v-model:value="p.clave" size="small" :aria-label="t.colClave" />
               </td>
-              <td>
+              <td class="larga">
                 <NInput v-model:value="p.valor" size="small" :aria-label="t.colValor" />
               </td>
               <td class="accion">

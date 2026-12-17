@@ -18,7 +18,7 @@ onMounted(() => void ejecutar('volumenes', () => tienda.cargarVolumenes()));
     <NAlert type="info">{{ t.aviso }}</NAlert>
     <p v-if="tienda.volumenes.length === 0" class="tenue">{{ t.vacio }}</p>
     <div v-else class="tabla">
-      <table>
+      <table class="wc-tabla">
         <thead>
           <tr>
             <th>{{ t.columnaNombre }}</th>

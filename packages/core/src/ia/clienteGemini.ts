@@ -9,6 +9,7 @@ import {
   type MensajeChatIa,
   type ModeloIa,
 } from './proveedores';
+import { camposRazonar } from './razonamiento';
 
 /** `models/gemini-x` → `gemini-x`; sin barras ni `..` (no puede armar otra ruta). */
 function idModelo(modelo: string): string {
@@ -121,7 +122,10 @@ export function clienteGemini(ctx: ContextoCliente): ClienteIa {
         cuerpo: {
           ...(o?.sistema ? { systemInstruction: { parts: [{ text: o.sistema }] } } : {}),
           contents: mensajes.map(aGemini),
-          generationConfig: { maxOutputTokens: ctx.maxTokens(o) },
+          generationConfig: {
+            maxOutputTokens: ctx.maxTokens(o),
+            ...camposRazonar(ctx.tipo, id, o?.razonar),
+          },
         },
         clave: k,
         ...(o?.senal ? { senal: o.senal } : {}),

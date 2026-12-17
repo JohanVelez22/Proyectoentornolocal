@@ -459,18 +459,18 @@ async function abrirRecibidos(): Promise<void> {
 
     <template v-if="recepcion && recibidos.length > 0">
       <div class="herr-etiqueta">{{ tr.recibidos }}</div>
-      <table class="registro" data-testid="compartir-ftp-recibidos">
+      <table class="wc-tabla registro" data-testid="compartir-ftp-recibidos">
         <thead>
           <tr>
             <th>{{ tr.col.hora }}</th>
-            <th>{{ tr.col.nombre }}</th>
+            <th class="larga">{{ tr.col.nombre }}</th>
             <th class="num">{{ tr.col.tamano }}</th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="(a, i) in recibidos" :key="`${a.hora}-${i}`">
             <td>{{ hora(a.hora) }}</td>
-            <td class="mono ruta">
+            <td class="larga mono ruta">
               {{ a.nombre }}
               <NTag
                 v-if="a.ejecutable"
@@ -508,12 +508,12 @@ async function abrirRecibidos(): Promise<void> {
       <div class="herr-etiqueta">{{ t.registro.titulo }}</div>
       <p class="herr-tenue">{{ tf.registroAyuda }}</p>
       <p v-if="recientes.length === 0" class="herr-tenue">{{ tf.registroVacio }}</p>
-      <table v-else class="registro" data-testid="compartir-ftp-registro">
+      <table v-else class="wc-tabla registro" data-testid="compartir-ftp-registro">
         <thead>
           <tr>
             <th>{{ t.registro.col.hora }}</th>
             <th>{{ t.registro.col.ip }}</th>
-            <th>{{ t.registro.col.ruta }}</th>
+            <th class="larga">{{ t.registro.col.ruta }}</th>
             <th class="num">{{ t.registro.col.codigo }}</th>
           </tr>
         </thead>
@@ -521,7 +521,7 @@ async function abrirRecibidos(): Promise<void> {
           <tr v-for="(a, i) in recientes" :key="`${a.hora}-${i}`">
             <td>{{ hora(a.hora) }}</td>
             <td class="mono">{{ a.ip }}</td>
-            <td class="mono ruta">
+            <td class="larga mono ruta">
               <template v-if="a.metodo === 'USER'">{{
                 a.codigo === 230
                   ? tf.entrada

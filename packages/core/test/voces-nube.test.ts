@@ -90,13 +90,8 @@ describe('proveedores de voz en la nube: estado y aviso', () => {
     expect(azure.destacadas.map((v) => v.id)).toEqual(
       expect.arrayContaining(['es-CO-GonzaloNeural', 'es-CO-SalomeNeural']),
     );
-    // «Recomendada» solo donde no hay voz local: turco, japonés, coreano e indonesio.
-    expect(azure.destacadas.filter((v) => v.recomendada).map((v) => v.idioma)).toEqual([
-      'tr-TR',
-      'ja-JP',
-      'ko-KR',
-      'id-ID',
-    ]);
+    // «Recomendada» solo donde no hay voz local: desde Supertonic, ningún idioma de la app.
+    expect(azure.destacadas.filter((v) => v.recomendada)).toEqual([]);
     expect(e.proveedores[1]!.destacadas).toEqual([]);
     expect(VOCES_AZURE_DESTACADAS.every((v) => /Neural$/.test(v.id))).toBe(true);
   });
@@ -188,7 +183,7 @@ describe('Azure AI Speech (API oficial)', () => {
         genero: 'f',
         recomendada: false,
       },
-      { id: 'tr-TR-EmelNeural', nombre: 'Emel', idioma: 'tr-TR', genero: 'f', recomendada: true },
+      { id: 'tr-TR-EmelNeural', nombre: 'Emel', idioma: 'tr-TR', genero: 'f', recomendada: false },
     ]);
     const r = recibidos[0]!;
     expect(r.url).toBe('https://eastus.tts.speech.microsoft.com/cognitiveservices/voices/list');

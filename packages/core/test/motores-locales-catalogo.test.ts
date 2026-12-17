@@ -23,6 +23,7 @@ import {
   PAQUETES_KOKORO,
   VERSION_SHERPA,
   IDIOMAS_SIN_VOZ_LOCAL,
+  PAQUETE_SUPERTONIC,
   VOCES_RECOMENDADAS,
   VOCES_DISPONIBLES,
   VOCES_KOKORO,
@@ -176,19 +177,35 @@ describe('huellas fijadas = huellas oficiales (fixtures)', () => {
     expect(sidDe('kokoro-zh-xiaoyi')).toBe(f.hablantes['zf_xiaoyi']);
     expect(sidDe('kokoro-zh-yunxi')).toBe(f.hablantes['zm_yunxi']);
     expect(sidDe('kokoro-zh-yunjian')).toBe(f.hablantes['zm_yunjian']);
-    expect(VOCES_DISPONIBLES.some((v) => v.idioma.startsWith('ja'))).toBe(false);
-    expect(IDIOMAS_SIN_VOZ_LOCAL).toEqual({
-      tr: 'licencia',
-      ja: 'motor',
-      ko: 'ninguna',
-      id: 'licencia',
-    });
+    expect(VOCES_KOKORO.some((v) => v.idioma.startsWith('ja'))).toBe(false);
+    // Desde Supertonic 3, los 16 idiomas de la app tienen alguna voz local.
+    expect(IDIOMAS_SIN_VOZ_LOCAL).toEqual({});
+    for (const base of 'es en fr pt de it ru uk zh ja ko hi tr id pl nl'.split(' ')) {
+      expect(
+        VOCES_DISPONIBLES.some((v) => !v.retirada && v.idioma.startsWith(`${base}_`)),
+        base,
+      ).toBe(true);
+    }
     for (const base of Object.keys(IDIOMAS_SIN_VOZ_LOCAL)) {
       expect(VOCES_DISPONIBLES.some((v) => v.idioma.startsWith(`${base}_`))).toBe(false);
     }
     // Cada idioma de la lista de voces tiene su frase de muestra; los ids no se repiten.
     for (const v of VOCES_DISPONIBLES) expect(MUESTRAS_VOZ[v.idioma], v.id).toBeTruthy();
     expect(new Set(VOCES_DISPONIBLES.map((v) => v.id)).size).toBe(VOCES_DISPONIBLES.length);
+  });
+
+  it('Supertonic 3: el digest que GitHub publica, sus hablantes y sin chino', async () => {
+    const f = json<{ name: string; size: number; digest: string; url: string }>(
+      'sherpa-supertonic.json',
+    );
+    expect(f.digest).toBe(`sha256:${PAQUETE_SUPERTONIC.sha256}`);
+    expect(f.size).toBe(PAQUETE_SUPERTONIC.bytes);
+    expect(f.url).toBe(urlVozSherpa(PAQUETE_SUPERTONIC));
+    const suyas = VOCES_DISPONIBLES.filter((v) => v.motor === 'supertonic');
+    expect(suyas).toHaveLength(15 * 4);
+    expect(suyas.every((v) => v.sid! >= 0 && v.sid! <= 9 && v.nivel === 'natural')).toBe(true);
+    expect(suyas.some((v) => v.idioma.startsWith('zh'))).toBe(false);
+    expect(ejecutableDe('vocessherpa', `1.0.0-${PAQUETE_SUPERTONIC.id}`)).toBe('voice.bin');
   });
 
   it('datos de idioma de Tesseract: el SHA-512 del dist.integrity del registro de npm', () => {
@@ -375,10 +392,9 @@ describe('entradas del catálogo', () => {
     expect(VOCES_RECOMENDADAS['es']).toBe('kokoro-es-dora');
     expect(VOCES_RECOMENDADAS['hi']).toBe('kokoro-hi-alpha');
     expect(VOCES_RECOMENDADAS['zh']).toBe('kokoro-zh-xiaoxiao');
-    expect(VOCES_RECOMENDADAS['de']).toBe(
-      VOCES_SHERPA.find((v) => v.idioma === 'de_DE' && v.calidad === 'high' && !v.retirada)?.id ??
-        VOCES_SHERPA.find((v) => v.idioma === 'de_DE' && !v.retirada)!.id,
-    );
+    for (const l of ['de', 'ru', 'ja', 'ko', 'tr', 'id']) {
+      expect(VOCES_RECOMENDADAS[l]).toBe(`supertonic-${l}-alba`);
+    }
     for (const id of Object.values(VOCES_RECOMENDADAS)) {
       expect(VOCES_DISPONIBLES.find((v) => v.id === id)?.retirada, id).toBe(false);
     }

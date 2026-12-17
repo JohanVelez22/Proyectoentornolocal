@@ -167,7 +167,7 @@ onBeforeUnmount(() => {
 <template>
   <div class="notas">
     <aside class="lista">
-      <NButton type="primary" @click="nueva">{{ t.nueva }}</NButton>
+      <NButton type="primary" ghost @click="nueva">{{ t.nueva }}</NButton>
       <NInput v-model:value="consulta" clearable :placeholder="t.buscar" :aria-label="t.buscar" />
       <div v-if="etiquetas.length > 0" class="etiquetas">
         <NButton

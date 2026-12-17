@@ -99,7 +99,7 @@ function copiar(texto: string): void {
 
     <div>
       <div class="herr-etiqueta">{{ t.permisos }}</div>
-      <table class="chmod-tabla">
+      <table class="wc-tabla chmod-tabla">
         <thead>
           <tr>
             <td></td>

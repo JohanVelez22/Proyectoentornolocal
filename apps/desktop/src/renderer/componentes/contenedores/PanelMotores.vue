@@ -44,7 +44,8 @@ const tarjetas = computed(() =>
     <article
       v-for="m in tarjetas"
       :key="m.motor"
-      class="motor wc-tarjeta-tema wc-tarjeta-tema--fija"
+      class="motor wc-tarjeta-tema wc-tarjeta-tema--fija wc-seccion-marca"
+      :data-marca="m.motor"
       :class="{ 'en-uso': m.enUso }"
       :data-testid="`motor-${m.motor}`"
     >
@@ -101,7 +102,7 @@ const tarjetas = computed(() =>
   padding: var(--wc-esp-4);
 }
 .motor.en-uso {
-  border-color: color-mix(in srgb, var(--wc-hecho) 55%, transparent);
+  border-color: color-mix(in srgb, var(--wc-marca) 70%, transparent);
 }
 .cab {
   display: flex;
@@ -133,7 +134,7 @@ const tarjetas = computed(() =>
   margin-top: auto;
 }
 .usando {
-  color: var(--wc-hecho);
+  color: var(--wc-marca-texto);
   font-size: var(--wc-texto-sm);
   font-weight: 600;
 }

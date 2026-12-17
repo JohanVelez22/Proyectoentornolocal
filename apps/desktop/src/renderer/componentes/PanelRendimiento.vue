@@ -5,10 +5,12 @@ import { formatearNumero, textos } from '../i18n';
 import { useMetricas } from '../stores/metricas';
 import { useProblemas } from '../stores/problemas';
 import {
+  columnasMetricas,
   formatoBps,
   formatoBytes,
   formatoDuracion,
   formatoPorcentaje,
+  unidadesConActividad,
 } from '../utilidades/metricas';
 import GraficaLinea from './GraficaLinea.vue';
 import LeyendaMetrica from './LeyendaMetrica.vue';
@@ -87,6 +89,13 @@ const filasRed = computed(() => [
   },
 ]);
 
+/** Las unidades del equipo; sin contadores (o antes de la primera muestra), una sola tarjeta. */
+const discos = computed<(string | null)[]>(() => {
+  const u = unidadesConActividad(m.value);
+  return u.length ? u : [null];
+});
+const columnas = computed(() => columnasMetricas(3 + discos.value.length));
+
 const ramPct = computed(() =>
   m.value && m.value.ramTotal > 0 ? (m.value.ramUsada / m.value.ramTotal) * 100 : 0,
 );
@@ -105,7 +114,7 @@ const memoriaAlta = computed(() => problemas.alertas.find((a) => a.tipo === 'ram
       <span class="nota">{{ metricas.muestreando ? t.ventana : t.pausado }}</span>
     </header>
 
-    <div class="metricas">
+    <div class="metricas" :style="{ '--columnas': columnas }">
       <NCard size="small" class="metrica">
         <div class="metrica-cabeza">
           <span class="etiqueta">{{ t.cpu }}</span>
@@ -161,7 +170,8 @@ const memoriaAlta = computed(() => problemas.alertas.find((a) => a.tipo === 'ram
         <LeyendaMetrica :filas="filasRed" data-testid="leyenda-red" />
       </NCard>
 
-      <TarjetaActividadDisco />
+      <!-- Una tarjeta por disco: todos a la vista, sin tener que elegirlos. -->
+      <TarjetaActividadDisco v-for="u in discos" :key="u ?? 'sin-datos'" :unidad="u" />
     </div>
     <p v-if="!m" class="nota esperando">{{ t.esperando }}</p>
 
@@ -201,23 +211,29 @@ const memoriaAlta = computed(() => problemas.alertas.find((a) => a.tipo === 'ram
   min-width: 0;
 }
 /*
- * Las tarjetas llenan la fila a cualquier ancho, sin hueco a la derecha (F07). Con cuatro (D2b:
- * CPU, memoria, red y disco) las filas son siempre completas: 4, 2×2 o una debajo de otra, nunca
- * tres arriba y una sola abajo (lo que daba `auto-fit` a 1024 px).
+ * Las tarjetas llenan la fila a cualquier ancho, sin hueco a la derecha (F07). Son CPU, memoria, red
+ * y una por disco: `columnasMetricas` dice cuántas caben por fila y las de la última fila crecen
+ * hasta completarla, así nunca queda una suelta con un hueco al lado.
  */
 .metricas {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  --por-fila: 1;
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--wc-esp-3);
+}
+.metricas > * {
+  flex: 1 1 calc((100% - (var(--por-fila) - 1) * var(--wc-esp-3)) / var(--por-fila) - 1px);
+  width: auto;
+  min-width: 0;
 }
 @container (min-width: 400px) {
   .metricas {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    --por-fila: 2;
   }
 }
 @container (min-width: 720px) {
   .metricas {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    --por-fila: var(--columnas);
   }
 }
 .metrica {
@@ -240,9 +256,12 @@ const memoriaAlta = computed(() => problemas.alertas.find((a) => a.tipo === 'ram
   justify-content: space-between;
   margin-bottom: var(--wc-esp-2);
 }
-.etiqueta {
+.metrica-cabeza .etiqueta {
   font-size: var(--wc-texto-sm);
-  opacity: 0.76;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.8;
 }
 .valor {
   font-size: var(--wc-texto-xl);

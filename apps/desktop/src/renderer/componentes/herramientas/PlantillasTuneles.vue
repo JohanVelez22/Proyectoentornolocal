@@ -67,7 +67,7 @@ const plantillas = computed(() => [
 
     <h3>{{ t.matrizTitulo }}</h3>
     <div class="tabla-envoltura">
-      <table class="matriz" data-testid="matriz-tuneles">
+      <table class="wc-tabla matriz" data-testid="matriz-tuneles">
         <thead>
           <tr>
             <th scope="col">{{ t.colProveedor }}</th>

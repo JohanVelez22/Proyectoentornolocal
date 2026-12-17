@@ -448,7 +448,7 @@ function cambiarRedLocal(valor: boolean): void {
         <NButton
           size="tiny"
           :type="vistaServicio.principal === 'usarPuerto' ? 'primary' : 'warning'"
-          :ghost="vistaServicio.principal !== 'usarPuerto'"
+          ghost
           :loading="ocupado('puerto')"
           :disabled="!ocupado('puerto') && tarjetaOcupada"
           class="conflicto-boton"
@@ -539,7 +539,7 @@ function cambiarRedLocal(valor: boolean): void {
         v-else-if="vistaServicio.principal !== 'usarPuerto'"
         size="small"
         :type="vistaServicio.principal === 'detener' ? 'error' : 'primary'"
-        :ghost="vistaServicio.principal === 'detener'"
+        ghost
         :disabled="iniciando"
         :loading="trabajando || iniciando"
         data-accion-servicio

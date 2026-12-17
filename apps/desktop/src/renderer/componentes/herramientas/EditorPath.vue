@@ -221,7 +221,7 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
     <div class="herr-fila">
       <NRadioGroup v-model:value="ambito" size="small" :disabled="ocupado('guardar')">
         <NRadioButton value="usuario">{{ t.ambitoUsuario }}</NRadioButton>
-        <NRadioButton value="sistema">{{ t.ambitoSistema }}</NRadioButton>
+        <NRadioButton value="sistema" data-tono="aviso">{{ t.ambitoSistema }}</NRadioButton>
       </NRadioGroup>
       <NButton type="primary" size="small" ghost @click="abrirVariables">{{
         t.abrirVariables
@@ -267,7 +267,7 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
       }}</NButton>
     </div>
 
-    <table v-if="filas.length" class="tabla" :aria-label="t.ayuda">
+    <table v-if="filas.length" class="wc-tabla tabla" :aria-label="t.ayuda">
       <colgroup>
         <col class="col-n" />
         <col />
@@ -278,8 +278,8 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
       <thead>
         <tr>
           <th class="n">#</th>
-          <th>{{ t.colValor }}</th>
-          <th>{{ t.colReal }}</th>
+          <th class="larga">{{ t.colValor }}</th>
+          <th class="larga">{{ t.colReal }}</th>
           <th class="estados">{{ t.colEstado }}</th>
           <th v-if="!soloLectura" class="acciones"></th>
         </tr>
@@ -287,7 +287,7 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
       <tbody>
         <tr v-for="(f, i) in filas" :key="i" :class="{ mala: !f.existe || !!f.invalida }">
           <td class="n">{{ i + 1 }}</td>
-          <td class="mono ruta" :title="f.valor">
+          <td class="larga mono ruta" :title="f.valor">
             <template v-if="filaEnEdicion === i">
               <NInput
                 v-model:value="textoEdicion"
@@ -298,7 +298,7 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
             </template>
             <template v-else>{{ f.valor }}</template>
           </td>
-          <td class="mono ruta" :title="f.real">{{ f.real }}</td>
+          <td class="larga mono ruta" :title="f.real">{{ f.real }}</td>
           <td class="estados">
             <span v-if="f.invalida" class="rojo">{{
               rellenar(t.invalida, { razon: razon(f.invalida) })

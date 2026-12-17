@@ -145,7 +145,7 @@ const duracion = (ms: number | null): string =>
     <p class="ayuda">{{ t.tope.replace('{n}', String(TOPE_GUARDADO)) }}</p>
     <p v-if="eventos.length === 0" class="ayuda">{{ t.vacio }}</p>
     <div v-else class="envoltorio" tabindex="0">
-      <table class="tabla" data-testid="telegram-eventos">
+      <table class="wc-tabla tabla" data-testid="telegram-eventos">
         <colgroup>
           <col class="c-hora" />
           <col class="c-tipo" />
@@ -160,7 +160,7 @@ const duracion = (ms: number | null): string =>
             <th scope="col">{{ t.columnas.hora }}</th>
             <th scope="col">{{ t.columnas.tipo }}</th>
             <th scope="col">{{ t.columnas.chat }}</th>
-            <th scope="col">{{ t.columnas.resumen }}</th>
+            <th class="larga" scope="col">{{ t.columnas.resumen }}</th>
             <th scope="col">{{ t.columnas.resultado }}</th>
             <th scope="col">{{ t.columnas.duracion }}</th>
             <th scope="col">{{ t.columnas.id }}</th>
@@ -174,7 +174,7 @@ const duracion = (ms: number | null): string =>
               <span class="num">{{ e.chat ?? '' }}</span>
               <small v-if="e.usuario" class="usuario"> @{{ e.usuario }}</small>
             </td>
-            <td class="corta resumen" :title="resumenCompleto(e)">
+            <td class="larga corta resumen" :title="resumenCompleto(e)">
               {{ e.resumen }}
               <small v-if="e.modelo" class="modelo"> · {{ e.modelo }}</small>
               <small v-if="e.repeticiones > 1" class="modelo"> ×{{ e.repeticiones }}</small>

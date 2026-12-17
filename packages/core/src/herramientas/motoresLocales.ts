@@ -11,7 +11,10 @@ import {
   claveVozSherpa,
   IDIOMAS_SIN_VOZ_LOCAL,
   VOCES_RECOMENDADAS,
+  ARCHIVOS_SUPERTONIC,
   esPaqueteKokoro,
+  esPaqueteSupertonic,
+  PAQUETE_SUPERTONIC,
   PAQUETES_KOKORO,
   PAQUETES_VOZ,
   VOCES_DISPONIBLES,
@@ -83,7 +86,7 @@ export interface VozLocal extends PaqueteLocal {
   nombre: string;
   /** `x_low`, `low`, `medium` o `high`. */
   calidad: string;
-  /** `kokoro` (más natural, varias voces en un paquete) o `piper` (una voz por paquete). */
+  /** `kokoro` o `supertonic` (más naturales, varias voces en un paquete) o `piper` (una por paquete). */
   tipo: MotorVoz;
   /** Paquete del catálogo que la trae: instalar o quitar una voz de Kokoro es su paquete entero. */
   paquete: string;
@@ -99,8 +102,9 @@ export interface VozLocal extends PaqueteLocal {
   /** La voz local más natural de su idioma (P4a): lleva la insignia «Recomendada». */
   recomendada?: boolean;
 }
-/** Paquete de Kokoro: un solo archivo con varias voces e idiomas. */
+/** Paquete de Kokoro o de Supertonic: un solo archivo con varias voces e idiomas. */
 export interface PaqueteKokoroLocal extends PaqueteLocal {
+  motor: 'kokoro' | 'supertonic';
   /** Idiomas de sus voces (`es_ES`, `en_US`…), sin repetir. */
   idiomas: string[];
   voces: number;
@@ -211,6 +215,14 @@ export class MotoresLocales {
           ...(voz?.lexico ? { lexico: voz.lexico.map((n) => path.join(carpeta, n)) } : {}),
           ...(voz?.reglas ? { reglas: voz.reglas.map((n) => path.join(carpeta, n)) } : {}),
         };
+        if (esPaqueteSupertonic(paquete)) {
+          return {
+            modelo: path.join(carpeta, 'voice.bin'),
+            supertonic: Object.fromEntries(
+              Object.entries(ARCHIVOS_SUPERTONIC).map(([o, n]) => [o, path.join(carpeta, n)]),
+            ),
+          };
+        }
         if (esPaqueteKokoro(paquete)) {
           return {
             modelo: path.join(carpeta, 'model.onnx'),
@@ -445,11 +457,12 @@ export class MotoresLocales {
         };
       }),
       sinVozLocal: { ...IDIOMAS_SIN_VOZ_LOCAL },
-      kokoro: PAQUETES_KOKORO.map((k) => {
+      kokoro: [...PAQUETES_KOKORO, PAQUETE_SUPERTONIC].map((k) => {
         const p = paquetes.get(k.id);
         const suyas = VOCES_DISPONIBLES.filter((v) => v.paquete === k.id);
         return {
           id: k.id,
+          motor: esPaqueteSupertonic(k.id) ? ('supertonic' as const) : ('kokoro' as const),
           instalado: p?.instalado ?? false,
           bytes: p?.bytes ?? null,
           idiomas: [...new Set(suyas.map((v) => v.idioma))],

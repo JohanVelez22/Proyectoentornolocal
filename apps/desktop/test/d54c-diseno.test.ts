@@ -70,7 +70,7 @@ describe('Segunda pasada de diseño (D54c): estructura', () => {
   it('Doctor: los accesos son botones aparte de «Ver detalles» y «Reparar» no es pequeño', () => {
     const h = fuente('componentes', 'TarjetaHallazgo.vue');
     expect(h).toMatch(/:data-acceso="a\.id"/);
-    expect(h).toMatch(/v-if="!rep\.soloInforma"\s+type="primary"\s+:loading/);
+    expect(h).toMatch(/v-if="!rep\.soloInforma"\s+type="primary"\s+ghost\s+:loading/);
   });
 
   it('la paleta no repite «Ir a» y el Centro de avisos vacío no tiene botones desactivados', () => {
@@ -82,9 +82,9 @@ describe('Segunda pasada de diseño (D54c): estructura', () => {
 
   it('Proyectos vacío no repite «Nuevo proyecto» arriba', () => {
     const v = fuente('vistas', 'Proyectos.vue');
-    // F7: «Nuevo proyecto» es la única acción con relleno (type="primary").
+    // F7: «Nuevo proyecto» es la acción principal, en contorno como las demás (17 dic).
     expect(v).toMatch(
-      /v-if="sitios\.lista\.length"\s+type="primary"\s+size="small"\s+@click="creandoProyecto = true"/,
+      /v-if="sitios\.lista\.length"\s+type="primary"\s+ghost\s+size="small"\s+@click="creandoProyecto = true"/,
     );
   });
 

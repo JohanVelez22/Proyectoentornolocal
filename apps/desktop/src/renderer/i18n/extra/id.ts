@@ -1598,10 +1598,6 @@ export const idExtra: TextosParciales = {
       sentidoRecibido: 'Diterima',
       sentidoEnviado: 'Dikirim',
       sentidoSistema: 'Sistem',
-      indicadorSin: 'Telegram: belum diatur. Klik untuk mengaturnya.',
-      indicadorConectado: 'Telegram: terhubung. Klik untuk membuka pengaturan.',
-      indicadorDesconectado: 'Telegram: terputus. Klik untuk membuka pengaturan.',
-      indicadorError: 'Telegram: galat. Klik untuk melihat penyebabnya.',
       errorGuardar: 'Perubahan Telegram tidak dapat disimpan',
       titulo: 'Telegram',
       descripcion:
@@ -5649,7 +5645,7 @@ export const idExtra: TextosParciales = {
       sinModelo:
         'Untuk menjawab, saya memerlukan model AI dan saat ini belum ada yang tersedia. Opsi 1 (lokal dan privat): aktifkan Ollama di Layanan lalu pasang model di AI › Model lokal (misalnya llama3.2). Opsi 2: pilih penyedia cloud pada pemilih di bawah.',
     },
-    titulo: 'Zen-Pas, asisten WolfCore Dev',
+    titulo: 'Asisten',
     abrir: 'Buka Zen-Pas, sang asisten',
     cerrar: 'Tutup Zen-Pas',
     ayudaMover: 'Seret atau gunakan tombol panah untuk memindahkannya; Esc menutup panel',
@@ -6510,18 +6506,12 @@ export const idExtra: TextosParciales = {
       sinAudioEtiqueta: 'tidak mentranskripsi audio',
       sinAudioNota: 'Tidak mentranskripsi audio: {nombres}.',
       nubeLecturaTitulo: 'Suara dari penyedia (opsional)',
-      nubeLecturaIntro:
-        'Secara bawaan, jawaban dibacakan di komputer ini. Jika Anda lebih suka suara dari OpenAI atau penyedia kompatibel lain, pilih di sini. Bot Telegram tetap menjawab dengan suara di komputer ini.',
       modeloVoz: 'Model suara',
       modeloVozEjemplo: 'mis. gpt-4o-mini-tts',
       vozNube: 'Suara penyedia',
       vozNubeEjemplo: 'mis. alloy',
       sinVozEtiqueta: 'tanpa suara',
       sinVozNota: 'Tidak menyediakan suara: {nombres}.',
-      sinProveedoresLectura:
-        'Tidak ada penyedia yang menyediakan suara. Tambahkan penyedia jenis OpenAI (atau yang kompatibel dengan /audio/speech).',
-      agregarAyudaLectura:
-        'OpenAI menyediakan suara (gpt-4o-mini-tts, tts-1): di “Tambah penyedia” pilih OpenAI.',
       avisoNubeLectura:
         'Dengan {proveedor}, teks jawaban yang dibacakan keluar dari komputer Anda menuju layanan itu: jawaban Zen-Pas dan Chat, juga saat ditulis oleh model lokal, termasuk teks yang diambil dari dokumen lampiran. Jalur dan apa pun yang tampak seperti kunci tidak dikirim.',
       aceptoNubeLectura: 'Saya mengerti bahwa teks keluar dari komputer saya',

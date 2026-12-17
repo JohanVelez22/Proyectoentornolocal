@@ -115,7 +115,7 @@ Otros accesos: en el menú **⋯** de un proyecto, **Copia en la nube ahora** co
 
 ## Telegram: avisos y órdenes desde el teléfono
 
-En **Ajustes → Avisos**, la tarjeta **Telegram** conecta WolfCore Dev con un bot propio. No abre puertos: la app solo se conecta a Telegram. Junto a la campana hay un indicador (conectado, desconectado o error) que abre esa tarjeta.
+En **Ajustes → Avisos**, la tarjeta **Telegram** conecta WolfCore Dev con un bot propio. No abre puertos: la app solo se conecta a Telegram. El estado de la conexión se ve en **Control remoto**, en el menú.
 
 1. En Telegram busque a **@BotFather** y escríbale `/newbot`. Elija un nombre y un usuario que termine en «bot».
 2. @BotFather le da un **token** (algo como `123456789:AAH…`). Péguelo en la tarjeta y pulse **Guardar y probar**. Se guarda cifrado en el equipo; la ventana solo muestra los cuatro últimos caracteres.

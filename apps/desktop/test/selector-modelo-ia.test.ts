@@ -167,7 +167,9 @@ describe('componente SelectorModeloIa', () => {
     // G2i: el desplegable de Naive UI (con grupos), no un <select> nativo del sistema.
     expect(el.querySelector('select')).toBeNull();
     expect(el.querySelector('.n-select')).not.toBeNull();
-    expect(gruposDe(opciones())).toHaveLength(2);
+    // En este equipo, en la nube y «Usar una clave gratis…».
+    expect(gruposDe(opciones())).toHaveLength(3);
+    expect(planasDe(opciones()).at(-1)?.value).toBe('gratis');
     const textos = planasDe(opciones()).map((o) => o.label?.trim());
     expect(textos.some((t) => t?.includes('llama3.2:latest') && t.includes('Ollama'))).toBe(true);
     expect(textos.some((t) => t?.includes('qwen2.5-7b-instruct') && t.includes('LM Studio'))).toBe(

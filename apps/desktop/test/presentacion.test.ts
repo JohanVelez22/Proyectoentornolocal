@@ -59,7 +59,7 @@ describe('opciones de la ventana de presentación', () => {
 
 describe('fondo de la ventana principal', () => {
   it('sigue el tema para que no destelle en blanco ni en negro', () => {
-    expect(fondoVentanaPrincipal(true)).toBe('#14151a');
+    expect(fondoVentanaPrincipal(true)).toBe('#11131f');
     expect(fondoVentanaPrincipal(false)).toBe('#f5f6f8');
   });
 

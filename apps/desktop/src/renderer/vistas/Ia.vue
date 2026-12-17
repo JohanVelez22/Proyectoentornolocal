@@ -645,6 +645,7 @@ const filasConexion = computed(() => [
           :key="m"
           :value="m"
           :data-motor="m"
+          :data-marca="m"
           :data-estado="estadosMotor[m] ?? 'cargando'"
         >
           <span class="motor-opcion">
@@ -719,6 +720,7 @@ const filasConexion = computed(() => [
             <NButton
               size="small"
               type="primary"
+              ghost
               :loading="ocupado('encender') || servicio?.estado === 'iniciando'"
               :disabled="servicio?.estado === 'iniciando'"
               @click="encender"

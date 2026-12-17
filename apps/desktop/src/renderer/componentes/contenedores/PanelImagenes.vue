@@ -45,7 +45,7 @@ function confirmar(): void {
       :texto="ti.vacioTexto"
     />
     <div v-else class="tabla">
-      <table>
+      <table class="wc-tabla">
         <thead>
           <tr>
             <th>{{ ti.columnaNombre }}</th>

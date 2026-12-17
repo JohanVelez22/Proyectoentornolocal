@@ -104,8 +104,14 @@ async function finalizar(): Promise<boolean> {
 }
 
 const columnas: DataTableColumns<PuertoEnUso> = [
-  { key: 'puerto', title: t.columnas.puerto, width: 90, sorter: (a, b) => a.puerto - b.puerto },
-  { key: 'protocolo', title: t.columnas.protocolo, width: 90 },
+  {
+    key: 'puerto',
+    title: t.columnas.puerto,
+    width: 90,
+    align: 'center',
+    sorter: (a, b) => a.puerto - b.puerto,
+  },
+  { key: 'protocolo', title: t.columnas.protocolo, width: 100, align: 'center' },
   {
     key: 'nombre',
     title: t.columnas.proceso,
@@ -119,7 +125,7 @@ const columnas: DataTableColumns<PuertoEnUso> = [
           : null,
       ]),
   },
-  { key: 'pid', title: t.columnas.pid, width: 80 },
+  { key: 'pid', title: t.columnas.pid, width: 80, align: 'center' },
   {
     key: 'direcciones',
     title: t.columnas.direcciones,
@@ -131,7 +137,7 @@ const columnas: DataTableColumns<PuertoEnUso> = [
     key: 'acciones',
     title: t.columnas.acciones,
     width: 110,
-    align: 'right',
+    align: 'center',
     render: (f) =>
       finalizable(f)
         ? h(

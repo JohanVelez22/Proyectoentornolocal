@@ -92,7 +92,6 @@ export const telegramPantallaJa: TextosTelegramPantalla = {
     seguridad: 'セキュリティ（PIN）',
   },
   indicador: {
-    bloqueado: 'Telegram: リモート操作がロック中',
     notificacionTitulo: 'Telegram のリモート操作をロックしました',
     notificacion:
       'PIN の誤りが 5 回ありました。チャットからの操作は {hora} までロックされます。Telegram にも通知しました。',

@@ -55,7 +55,7 @@ const hex = (c: string, respaldo: string): string => (c.startsWith('#') ? c : re
 
 /** Fondos sólidos sobre los que se lee el estado «bien hecho» en un tema. */
 export function fondosHecho(r: TemaResuelto): { tarjeta: string; elevada: string; tinte: string } {
-  const tarjeta = hex(r.tarjeta, r.oscuro ? '#1b1c23' : '#fcfcfd');
+  const tarjeta = hex(r.tarjeta, r.oscuro ? '#171a2a' : '#fcfcfd');
   const elevada = hex(r.elevada, tarjeta);
   const base = r.oscuro ? ESMERALDA.oscuro : ESMERALDA.claro;
   return { tarjeta, elevada, tinte: fundir(base, r.oscuro ? 0.14 : 0.08, tarjeta) };

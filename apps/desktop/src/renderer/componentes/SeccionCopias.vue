@@ -225,6 +225,7 @@ const fecha = (iso: string): string =>
           <NButton
             size="small"
             type="primary"
+            ghost
             :loading="ocupado('hacer') || !!e?.enCurso"
             :disabled="!!e?.enCurso"
             data-testid="copias-hacer-ahora"

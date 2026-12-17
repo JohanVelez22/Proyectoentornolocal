@@ -22,6 +22,7 @@ import {
 import InstalarConWinget from '../InstalarConWinget.vue';
 import AsistentePasos from '../comun/AsistentePasos.vue';
 import BloqueComando from '../comun/BloqueComando.vue';
+import LogoTecnologia from '../LogoTecnologia.vue';
 import PanelMaquinaPodman from './PanelMaquinaPodman.vue';
 
 /**
@@ -195,7 +196,11 @@ const pasos = computed<PasoAsistente[]>(() => {
 </script>
 
 <template>
-  <div class="guia" data-testid="contenedores-guia">
+  <div
+    class="guia wc-seccion-marca"
+    :data-marca="elegido ?? undefined"
+    data-testid="contenedores-guia"
+  >
     <p class="guia-intro">{{ textos.contenedores.queSon }}</p>
     <AsistentePasos
       :pasos="pasos"
@@ -215,11 +220,13 @@ const pasos = computed<PasoAsistente[]>(() => {
           <div
             v-for="m in MOTORES"
             :key="m"
-            class="guia-motor wc-tarjeta-tema wc-tarjeta--anidada"
+            class="guia-motor wc-tarjeta-tema wc-tarjeta--anidada wc-seccion-marca"
+            :data-marca="m"
             :class="{ elegido: elegido === m }"
             :data-motor="m"
           >
             <div class="guia-motor-cabeza">
+              <LogoTecnologia :id="m" />
               <strong>{{ NOMBRES[m] }}</strong>
               <NTag v-if="estadoDe(m)?.ruta" size="small" type="success">{{
                 t.motor.yaInstalado
@@ -234,8 +241,8 @@ const pasos = computed<PasoAsistente[]>(() => {
             <div class="guia-fila">
               <NButton
                 size="small"
-                :type="elegido === m ? 'primary' : 'default'"
-                :ghost="elegido !== m"
+                type="primary"
+                ghost
                 :aria-pressed="elegido === m"
                 :data-testid="`contenedores-elegir-${m}`"
                 @click="elegir(m)"
@@ -358,7 +365,13 @@ const pasos = computed<PasoAsistente[]>(() => {
   padding: var(--wc-esp-4);
 }
 .guia-motor.elegido {
-  border-color: var(--acento);
+  border-color: color-mix(in srgb, var(--wc-marca) 70%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--wc-marca) 12%, transparent);
+}
+/* La guía toma el color del motor elegido: azul la de Docker, morado la de Podman. */
+.guia[data-marca] {
+  --wc-hecho: var(--wc-marca);
+  --wc-sobre-hecho: #fff;
 }
 .guia-motor-cabeza,
 .guia-fila {

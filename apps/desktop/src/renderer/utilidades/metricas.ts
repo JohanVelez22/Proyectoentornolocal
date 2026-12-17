@@ -78,21 +78,12 @@ export function unidadesConActividad(m: MuestraSistema | null): string[] {
 }
 
 /**
- * Unidad que muestra la tarjeta «Disco» (D2b): la elegida si sigue existiendo; si no, la de la
- * carpeta de datos de WolfCore, luego C: y por último la primera. null si no hay ninguna.
+ * Cuántas tarjetas de Rendimiento van por fila con la ventana ancha: hasta cinco en una sola; con
+ * más, de tres en tres o de cuatro en cuatro, la que deje menos hueco al final.
  */
-export function unidadDiscoElegida(
-  disponibles: readonly string[],
-  preferida: string | null,
-  carpetaDatos: string | null,
-): string | null {
-  const norma = (u: string | null | undefined): string => (u ?? '').slice(0, 2).toUpperCase();
-  const hay = (u: string): boolean => disponibles.includes(u);
-  if (preferida && hay(norma(preferida))) return norma(preferida);
-  const deDatos = norma(carpetaDatos);
-  if (/^[A-Z]:$/.test(deDatos) && hay(deDatos)) return deDatos;
-  if (hay('C:')) return 'C:';
-  return disponibles[0] ?? null;
+export function columnasMetricas(total: number): number {
+  if (total <= 5) return Math.max(1, total);
+  return total % 3 === 0 ? 3 : 4;
 }
 
 /**

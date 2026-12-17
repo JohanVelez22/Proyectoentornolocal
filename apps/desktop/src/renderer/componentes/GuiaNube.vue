@@ -39,6 +39,7 @@ const props = defineProps<{
 const emit = defineEmits<{ plantilla: [nombre: string] }>();
 
 const t = textos.ia.guia;
+const t2 = textos.ia.pestanas;
 /** Una fila por cada guía de proveedor, OmniRoute y los modelos locales (sin nombre propio: se traduce). */
 const FILAS_CUANDO: readonly { id: keyof typeof t.cuandoFilas; nombre?: string }[] = [
   ...GUIAS_NUBE.map((g) => ({ id: g.id as keyof typeof t.cuandoFilas, nombre: g.preset })),
@@ -248,6 +249,9 @@ async function anadirYProbar(): Promise<void> {
       <h3 v-if="!sinTitulo">{{ t.titulo }}</h3>
       <p>{{ t.queEs }}</p>
       <Callout nivel="info">{{ t.apiKey }}</Callout>
+      <p data-testid="guia-suscripcion">
+        {{ textos.r19.ia.suscripcion(`${textos.nav.ia} › ${t2.agentes}`) }}
+      </p>
     </div>
 
     <GuiasNubeGratis
@@ -477,17 +481,17 @@ async function anadirYProbar(): Promise<void> {
     </GuiasNubeGratis>
 
     <h4>{{ t.cuandoTitulo }}</h4>
-    <table class="cuando" data-testid="guia-cuando">
+    <table class="wc-tabla wc-tabla--alta cuando" data-testid="guia-cuando">
       <thead>
         <tr>
           <th scope="col">{{ t.cuandoOpcion }}</th>
-          <th scope="col">{{ t.cuandoSi }}</th>
+          <th class="larga" scope="col">{{ t.cuandoSi }}</th>
         </tr>
       </thead>
       <tbody>
         <tr v-for="f in FILAS_CUANDO" :key="f.id" :data-testid="`cuando-${f.id}`">
           <th scope="row">{{ f.nombre ?? t.cuandoLocalNombre }}</th>
-          <td>{{ t.cuandoFilas[f.id] }}</td>
+          <td class="larga">{{ t.cuandoFilas[f.id] }}</td>
         </tr>
       </tbody>
     </table>

@@ -113,16 +113,16 @@ describe('tarjeta de proyecto plegada', () => {
 
 describe('Proyectos: una sola acción principal', () => {
   const vista = fuente('vistas', 'Proyectos.vue');
-  it('«Nuevo proyecto» es el botón con relleno y Agregar e Importar son secundarios', () => {
+  it('«Nuevo proyecto» es la principal por su color, en contorno como Agregar e Importar', () => {
     const barra = vista.slice(vista.indexOf('acciones-barra"'), vista.indexOf('<AvisoHosts'));
     const nuevo = barra.slice(
       barra.indexOf('creandoProyecto = true') - 200,
       barra.indexOf('creandoProyecto = true') + 20,
     );
     expect(nuevo).toContain('type="primary"');
-    // Con relleno solo hay uno; los demás son contornos, cada uno con su color.
+    // Todos en contorno (17 dic): se distinguen por el color de su acción.
     const botones = barra.match(/<NButton[^>]*>/g) ?? [];
-    expect(botones.filter((b) => !/\bghost\b/.test(b))).toHaveLength(1);
+    expect(botones.filter((b) => !/\bghost\b/.test(b))).toHaveLength(0);
     const agregar = barra.slice(
       barra.indexOf('@click="nuevo"') - 120,
       barra.indexOf('@click="nuevo"'),

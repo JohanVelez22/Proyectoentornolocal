@@ -102,14 +102,14 @@ function verRegistros(f: Fila): void {
 
 <template>
   <div class="tabla-envoltura">
-    <table v-if="filas.length" class="tabla">
+    <table v-if="filas.length" class="wc-tabla tabla">
       <thead>
         <tr>
           <th>{{ t.nombre }}</th>
           <th class="num">{{ t.cpu }}</th>
           <th class="num">{{ t.ram }}</th>
           <th class="num">{{ t.pid }}</th>
-          <th>{{ t.puerto }}</th>
+          <th class="num">{{ t.puerto }}</th>
           <th class="num">{{ t.encendido }}</th>
           <th class="acciones">
             <span class="oculto">{{ t.acciones }}</span>
@@ -118,16 +118,23 @@ function verRegistros(f: Fila): void {
       </thead>
       <tbody>
         <tr v-for="f in filas" :key="f.id" :data-foco="`servicio:${servicioDeProceso(f.id)}`">
-          <td class="nombre">
-            <span>{{ f.nombre }}</span>
-            <NTag size="tiny" :bordered="false" :type="f.tipo === 'proyecto' ? 'info' : 'default'">
-              {{ f.tipo === 'proyecto' ? t.proyecto : t.servicio }}
-            </NTag>
+          <!-- El hueco flexible va dentro: en la propia celda partía la línea entre filas. -->
+          <td>
+            <div class="nombre">
+              <span>{{ f.nombre }}</span>
+              <NTag
+                size="tiny"
+                :bordered="false"
+                :type="f.tipo === 'proyecto' ? 'info' : 'default'"
+              >
+                {{ f.tipo === 'proyecto' ? t.proyecto : t.servicio }}
+              </NTag>
+            </div>
           </td>
           <td class="num">{{ formatoPorcentaje(f.cpu) }}</td>
           <td class="num">{{ formatoBytes(f.ram) }}</td>
-          <td class="num mono">{{ f.pid }}</td>
-          <td class="mono">{{ f.puertos.join(' · ') || '—' }}</td>
+          <td class="num">{{ f.pid }}</td>
+          <td class="num">{{ f.puertos.join(' · ') || '—' }}</td>
           <td class="num">{{ formatoDuracion(f.uptime) }}</td>
           <td class="acciones">
             <NTooltip>
@@ -190,10 +197,6 @@ td {
 .num {
   text-align: right;
   font-variant-numeric: tabular-nums;
-}
-.mono {
-  font-family: var(--fuente-mono);
-  font-size: 12px;
 }
 .nombre {
   display: flex;

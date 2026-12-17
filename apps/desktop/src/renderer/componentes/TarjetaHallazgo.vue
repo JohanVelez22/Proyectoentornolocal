@@ -133,6 +133,7 @@ function pedirAyuda(): void {
         <NButton
           v-if="!rep.soloInforma"
           type="primary"
+          ghost
           :loading="aplicando"
           @click="emit('pedir', false)"
         >

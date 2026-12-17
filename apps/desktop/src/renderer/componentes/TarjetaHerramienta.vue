@@ -282,6 +282,7 @@ watch(
           v-if="!instalada && sinPhp"
           size="small"
           type="primary"
+          ghost
           @click="router.push({ name: 'servicios.versiones', params: { servicio: 'php' } })"
         >
           {{ tx.acciones.irA(tx.versiones.pestana) }}
@@ -317,6 +318,7 @@ watch(
           v-else-if="motorParaPma"
           size="small"
           type="primary"
+          ghost
           :loading="ocupado('encender-motor')"
           data-testid="pma-encender-motor"
           @click="encenderMotorPma"

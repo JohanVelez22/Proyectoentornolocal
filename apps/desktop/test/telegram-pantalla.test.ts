@@ -58,10 +58,8 @@ describe('pantalla Telegram: ruta y navegación', () => {
     expect(diccionarios['es'].nav.telegram).toBe('Control remoto');
   });
 
-  it('el indicador llega en un solo clic: ruta con pestaña explícita y foco, y la vista lo aplica', () => {
-    // Con la pestaña explícita no se hereda la que estuviera abierta (otra no tiene la tarjeta).
-    expect(MARCO).toMatch(/params: \{ pestana: 'conexion' \}/);
-    expect(MARCO).toMatch(/query: \{ foco: 'telegram' \}/);
+  it('la barra superior no lleva el avión, y la vista aplica el foco que le piden', () => {
+    expect(MARCO).not.toMatch(/IndicadorTelegram/);
     expect(VISTA).toMatch(/useFoco\(\)/);
     expect(PESTANAS[0]).toMatch(/data-foco="telegram"/);
   });
@@ -190,7 +188,7 @@ describe('textos de la pantalla Telegram en los 16 idiomas', () => {
   const base = hojas(diccionarios['es'].telegramPantalla as unknown as Hoja);
 
   it('todos tienen las mismas claves y marcadores que el español, sin vacíos', () => {
-    expect(Object.keys(base).length).toBe(188);
+    expect(Object.keys(base).length).toBe(187);
     for (const id of IDIOMAS) {
       const t = hojas(
         (diccionarios as unknown as Record<string, { telegramPantalla: Hoja }>)[id]!

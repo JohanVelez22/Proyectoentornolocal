@@ -50,7 +50,7 @@ describe('Chat: lo que se envía al modelo', () => {
     expect(msgs[0]!.role).toBe('system');
     expect(msgs[1]).toEqual({ role: 'user', content: '¿Qué es un closure?' });
     const s = String(msgs[0]!.content);
-    expect(s.length).toBeLessThan(2900);
+    expect(s.length).toBeLessThan(3000);
     expect(s).toContain('español');
     expect(s).toMatch(/no lees el equipo/i);
     // Q11: del programa solo va la regla del Chat (su nombre, una vez, para negarse a hablar de él).
@@ -504,6 +504,50 @@ describe('Chat: aviso de la nube', () => {
     expect(JSON.stringify(m.vistos[0]!.cuerpo)).not.toContain(CLAVE_OPENAI);
     expect(texto(m)).not.toContain(CLAVE_OPENAI);
     expect(JSON.stringify(r)).not.toContain(CLAVE_OPENAI);
+  });
+});
+
+describe('Chat: respaldo del equipo cuando el proveedor no puede', () => {
+  const pedir = { texto: 'hola', seleccion: { tipo: 'proveedor' as const, id: 'openai' } };
+  it('sin cuota, contesta el modelo local y lo avisa', async () => {
+    const m = montar();
+    await m.svc.aceptarNube(['openai'], true);
+    m.responder = (v) =>
+      v.url.includes('api.openai.com')
+        ? new Response('{}', { status: 429 })
+        : ollamaTexto('Desde su equipo');
+    const r = await m.enviar(pedir);
+    expect(r.huboRespaldo).toBe(true);
+    expect(r.proveedor?.local).toBe(true);
+    expect(r.conversacion.mensajes[1]).toMatchObject({ texto: 'Desde su equipo' });
+    // Lo que va al modelo local no lleva la clave del proveedor.
+    expect(JSON.stringify(m.vistos[1])).not.toContain(CLAVE_OPENAI);
+  });
+  it('una clave mala no se tapa con el respaldo: la persona tiene que arreglarla', async () => {
+    const m = montar();
+    await m.svc.aceptarNube(['openai'], true);
+    m.responder = () => new Response('{}', { status: 401 });
+    expect((await fallo(m.enviar(pedir))).codigo).toBe('ia.clave_invalida');
+    expect(m.vistos).toHaveLength(1);
+  });
+  it('si el local también falla, cuenta el fallo del proveedor elegido', async () => {
+    const m = montar();
+    await m.svc.aceptarNube(['openai'], true);
+    m.responder = (v) => new Response('{}', { status: v.url.includes('openai') ? 429 : 500 });
+    expect((await fallo(m.enviar(pedir))).codigo).toBe('ia.limite');
+  });
+  it('un fallo del modelo local nunca sale a la nube', async () => {
+    const m = montar();
+    await m.svc.aceptarNube(['openai'], true);
+    m.responder = () => new Response('{}', { status: 429 });
+    await fallo(m.enviar({ texto: 'hola' }));
+    expect(m.vistos).toHaveLength(1);
+  });
+  it('«Pensar más» llega al modelo y sin él se contesta directo', async () => {
+    const m = montar();
+    await m.enviar({ texto: 'hola' });
+    await m.enviar({ texto: 'hola', pensar: true });
+    expect(m.vistos.map((v) => v.cuerpo['think'])).toEqual([false, true]);
   });
 });
 

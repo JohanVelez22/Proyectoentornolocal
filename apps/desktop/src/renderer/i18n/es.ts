@@ -2924,10 +2924,6 @@ export const es = {
       sentidoRecibido: 'Recibido',
       sentidoEnviado: 'Enviado',
       sentidoSistema: 'Sistema',
-      indicadorSin: 'Telegram: sin configurar. Clic para configurarlo.',
-      indicadorConectado: 'Telegram: conectado. Clic para abrir los ajustes.',
-      indicadorDesconectado: 'Telegram: desconectado. Clic para abrir los ajustes.',
-      indicadorError: 'Telegram: con error. Clic para ver qué pasa.',
       errorGuardar: 'No se pudo guardar el cambio de Telegram',
       titulo: 'Telegram',
       descripcion:
@@ -10854,7 +10850,7 @@ export const es = {
       sinModelo:
         'Para responder necesito un modelo de IA y ahora no hay ninguno disponible. Opción 1 (local y privada): encienda Ollama en Servicios e instale un modelo en IA › Modelos locales (por ejemplo, llama3.2). Opción 2: elija un proveedor de la nube en el selector de abajo.',
     },
-    titulo: 'Zen-Pas, asistente de WolfCore Dev',
+    titulo: 'Asistente',
     abrir: 'Abrir a Zen-Pas, el asistente',
     cerrar: 'Cerrar a Zen-Pas',
     ayudaMover: 'Arrástrelo o use las flechas para moverlo; Esc cierra el panel',
@@ -12173,18 +12169,12 @@ export const es = {
       sinAudioEtiqueta: 'no transcribe audio',
       sinAudioNota: 'No transcriben audio: {nombres}.',
       nubeLecturaTitulo: 'Voz de un proveedor (opcional)',
-      nubeLecturaIntro:
-        'Por omisión las respuestas se leen en este equipo. Si prefiere una voz de OpenAI u otro proveedor compatible, elíjala aquí. El bot de Telegram sigue respondiendo con las voces de este equipo.',
       modeloVoz: 'Modelo de voz',
       modeloVozEjemplo: 'p. ej., gpt-4o-mini-tts',
       vozNube: 'Voz del proveedor',
       vozNubeEjemplo: 'p. ej., alloy',
       sinVozEtiqueta: 'sin voces',
       sinVozNota: 'No ofrecen voces: {nombres}.',
-      sinProveedoresLectura:
-        'No hay ningún proveedor con voces. Agregue uno de tipo OpenAI (o uno compatible que ofrezca /audio/speech).',
-      agregarAyudaLectura:
-        'OpenAI ofrece voces (gpt-4o-mini-tts, tts-1): en «Agregar proveedor» elija OpenAI.',
       avisoNubeLectura:
         'Con {proveedor}, el texto de las respuestas que se lean en voz alta sale de su equipo hacia ese servicio: las de Zen-Pas y del Chat, también cuando las escribe un modelo local, incluido lo que tomen de los documentos adjuntos. Las rutas y lo que parezca una clave no se envían.',
       aceptoNubeLectura: 'Entiendo que el texto sale de mi equipo',

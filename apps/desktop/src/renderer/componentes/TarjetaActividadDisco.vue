@@ -8,19 +8,20 @@ import {
   formatoPorcentaje,
   serieDisco,
   textoTipoUnidad,
-  unidadDiscoElegida,
   unidadesConActividad,
 } from '../utilidades/metricas';
-import Desplegable from './Desplegable.vue';
 import GraficaLinea from './GraficaLinea.vue';
 import LeyendaMetrica from './LeyendaMetrica.vue';
 
 /**
- * Tarjeta «Disco» de Rendimiento (D2b), como la del Administrador de tareas: tiempo activo de la
- * unidad elegida con su gráfica y, debajo, las velocidades de lectura y escritura en el tiempo.
+ * Tarjeta «Disco» de Rendimiento (D2b), como la del Administrador de tareas: tiempo activo de su
+ * unidad con su gráfica y, debajo, las velocidades de lectura y escritura en el tiempo.
  * Los datos llegan en la misma muestra que la CPU y la red (sin otra consulta al sistema). Si el
  * sistema no da los contadores, lo dice en una línea y no dibuja gráficas vacías.
  */
+/** Letra de la unidad («C:»); null si el sistema no da ninguna. */
+const props = defineProps<{ unidad: string | null }>();
+
 const t = textos.panel.actividadDisco;
 const metricas = useMetricas();
 
@@ -30,21 +31,16 @@ const COLORES = { actividad: '#8b5cf6', lectura: '#0d9488', escritura: '#d97706'
 onMounted(() => void metricas.cargarUnidades());
 
 const ultima = computed(() => metricas.ultima);
-const disponibles = computed(() => unidadesConActividad(ultima.value));
-const unidad = computed(() =>
-  unidadDiscoElegida(disponibles.value, metricas.unidadDisco, metricas.carpetaDatos),
-);
-const sinDatos = computed(() => !!ultima.value && disponibles.value.length === 0);
-const actual = computed(() => ultima.value?.discos?.find((d) => d.unidad === unidad.value) ?? null);
-const series = computed(() => serieDisco(metricas.serie, unidad.value));
-const opciones = computed(() => disponibles.value.map((u) => ({ label: u, value: u })));
+const sinDatos = computed(() => !!ultima.value && unidadesConActividad(ultima.value).length === 0);
+const actual = computed(() => ultima.value?.discos?.find((d) => d.unidad === props.unidad) ?? null);
+const series = computed(() => serieDisco(metricas.serie, props.unidad));
 
 const pct = computed(() => (actual.value ? formatoPorcentaje(actual.value.actividad) : '—'));
 const lectura = computed(() => (actual.value ? formatoBps(actual.value.lecturaBps) : '—'));
 const escritura = computed(() => (actual.value ? formatoBps(actual.value.escrituraBps) : '—'));
 /** Tipo de la unidad elegida («SSD NVMe», «HDD»…), de la lectura de «Salud de discos». */
 const tipo = computed(() => {
-  const d = unidad.value ? metricas.tiposUnidad[unidad.value.toUpperCase()] : undefined;
+  const d = props.unidad ? metricas.tiposUnidad[props.unidad.toUpperCase()] : undefined;
   const texto = d ? textoTipoUnidad(d.medio, d.bus) : null;
   return texto ?? (metricas.tiposLeidos ? textos.panel.noDisponible : '—');
 });
@@ -64,18 +60,7 @@ const filas = computed(() => [
     <div class="metrica-cabeza">
       <span class="titulo-metrica">
         <span class="etiqueta">{{ t.titulo }}</span>
-        <Desplegable
-          v-if="opciones.length > 1"
-          :value="unidad"
-          :options="opciones"
-          size="tiny"
-          :consistent-menu-width="false"
-          :aria-label="t.unidad"
-          class="unidad"
-          data-testid="tarjeta-disco-unidad"
-          @update:value="(u: string) => metricas.elegirUnidadDisco(u)"
-        />
-        <span v-else-if="unidad" class="unidad-fija">{{ unidad }}</span>
+        <span v-if="unidad" class="unidad-fija">{{ unidad }}</span>
       </span>
       <strong v-if="!sinDatos" class="valor" :title="t.ayudaActivo">{{ pct }}</strong>
     </div>
@@ -121,18 +106,13 @@ const filas = computed(() => [
   gap: var(--wc-esp-2);
   min-width: 0;
 }
-.etiqueta {
-  font-size: var(--wc-texto-sm);
-  opacity: 0.76;
-}
-.unidad {
-  width: auto;
-  min-width: 64px;
-}
+.etiqueta,
 .unidad-fija {
-  font-size: var(--wc-texto-xs);
-  font-variant-numeric: tabular-nums;
-  opacity: 0.76;
+  font-size: var(--wc-texto-sm);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.8;
 }
 .valor {
   font-size: var(--wc-texto-xl);

@@ -64,10 +64,7 @@ describe('El Chat nunca recibe estado, manual ni contexto de Zen-Pas (auditoría
     const msgs = ultimo.cuerpo['messages'] as { role: string; content: string }[];
     expect(msgs.map((x) => x.role)).toEqual(['system', 'user', 'assistant', 'user']);
     // Además de la instrucción, solo cómo proponer un recordatorio, una nota… (17-dic).
-    const sinAcciones = msgs[0]!.content.replace(
-      /Puedes PROPONER acciones;[\s\S]*?inventarlo\.\n/,
-      '',
-    );
+    const sinAcciones = msgs[0]!.content.replace(/\nPuedes PROPONER acciones;[\s\S]*$/, '');
     expect(sinAcciones).toBe(instruccionChat('es'));
     expect(msgs[0]!.content).not.toMatch(/"tipo":"(?:servicio|herramienta)"/);
     expect(msgs.slice(1).map((x) => x.content)).toEqual([

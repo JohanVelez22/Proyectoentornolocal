@@ -81,7 +81,6 @@ export const telegramPantallaZh: TextosTelegramPantalla = {
     seguridad: '安全（PIN）',
   },
   indicador: {
-    bloqueado: 'Telegram：远程操作已锁定',
     notificacionTitulo: 'Telegram 远程操作已锁定',
     notificacion: 'PIN 已连续错误 5 次。来自聊天的操作锁定至 {hora}。Telegram 中也已提醒。',
   },

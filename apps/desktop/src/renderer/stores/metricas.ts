@@ -22,17 +22,6 @@ export const CADUCIDAD_IP_MS = 60_000;
 /** El tipo de unidad casi no cambia (un USB nuevo): se relee a los 30 minutos. */
 export const CADUCIDAD_TIPOS_MS = 30 * 60_000;
 
-const CLAVE_UNIDAD_DISCO = 'wc.rendimiento.unidadDisco';
-
-function leerUnidadGuardada(): string | null {
-  try {
-    const v = localStorage.getItem(CLAVE_UNIDAD_DISCO);
-    return v && /^[A-Za-z]:$/.test(v) ? v.toUpperCase() : null;
-  } catch {
-    return null;
-  }
-}
-
 /**
  * Métricas del panel de Inicio. El muestreo corre solo mientras la pantalla está abierta y la
  * ventana visible (`entrar`/`salir`); el proceso principal además lo pausa con la ventana oculta.
@@ -108,17 +97,6 @@ export const useMetricas = defineStore('metricas', () => {
       }
     })();
     return tiposEnCurso;
-  }
-
-  /** Unidad elegida en la tarjeta «Disco» (D2b): una comodidad de este equipo, no un ajuste. */
-  const unidadDisco = ref<string | null>(leerUnidadGuardada());
-  function elegirUnidadDisco(u: string): void {
-    unidadDisco.value = u;
-    try {
-      localStorage.setItem(CLAVE_UNIDAD_DISCO, u);
-    } catch {
-      // Sin almacenamiento (modo privado o bloqueado): se recuerda solo en esta sesión.
-    }
   }
 
   let control: ControlMuestreo | null = null;
@@ -236,8 +214,6 @@ export const useMetricas = defineStore('metricas', () => {
     carpetaDatos,
     unidadesLeidas,
     cargarUnidades,
-    unidadDisco,
-    elegirUnidadDisco,
     ipLocal,
     nombreConexion,
     ipLeida,

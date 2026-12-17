@@ -22,7 +22,7 @@ describe.each(IDS_TEMAS as readonly IdTema[])('etiquetas neutras en el tema %s',
   it('el botón azul sin relleno se lee sobre la tarjeta', () => {
     const r = resolverTema(id, null);
     const texto = textoBotonesSinRelleno(r).textColorGhostInfo!;
-    const tarjeta = r.tarjeta.startsWith('#') ? r.tarjeta : r.oscuro ? '#1b1c23' : '#fcfcfd';
+    const tarjeta = r.tarjeta.startsWith('#') ? r.tarjeta : r.oscuro ? '#171a2a' : '#fcfcfd';
     expect(contraste(texto, tarjeta)).toBeGreaterThanOrEqual(4.5);
   });
 });

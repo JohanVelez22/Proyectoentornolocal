@@ -336,6 +336,7 @@ async function abrir(nombre: string): Promise<void> {
           <div class="herr-fila">
             <NButton
               type="primary"
+              ghost
               :loading="ocupado('instalar')"
               data-testid="wsl-instalar"
               @click="pedirInstalar"
@@ -368,6 +369,7 @@ async function abrir(nombre: string): Promise<void> {
             >
             <NButton
               type="warning"
+              ghost
               :loading="ocupado('reiniciar')"
               data-testid="wsl-reinicio-ahora"
               @click="dialogoReiniciar = true"
@@ -461,7 +463,11 @@ async function abrir(nombre: string): Promise<void> {
           data-testid="wsl-listo"
           >{{ t.listoTexto }}</NAlert
         >
-        <table v-if="estado?.lista.distribuciones.length" class="wsl-tabla" data-testid="wsl-tabla">
+        <table
+          v-if="estado?.lista.distribuciones.length"
+          class="wc-tabla wsl-tabla"
+          data-testid="wsl-tabla"
+        >
           <thead>
             <tr>
               <th scope="col">{{ t.distribucion }}</th>

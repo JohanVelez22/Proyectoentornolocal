@@ -978,6 +978,9 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
                   :class="{ escribiendo: m.enCurso }"
                   v-html="html(m.texto)"
                 ></div>
+                <p v-if="m.respaldo" class="meta" data-testid="lobo-respaldo">
+                  {{ textos.r19.ia.respaldo(m.respaldo.proveedor) }} {{ m.respaldo.motivo }}
+                </p>
                 <p v-if="m.enmascarado" class="meta">{{ t.enmascarado }}</p>
                 <div v-if="m.rutas?.length" class="acciones">
                   <button v-for="r in m.rutas" :key="r" type="button" class="ir" @click="irA(r)">
@@ -1030,6 +1033,7 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
             @update:model-value="lobo.elegirSeleccion($event)"
             @buscar="lobo.cargarEstado()"
             @ir-a-local="router.push(destinoIa('local'))"
+            @ir-a-gratis="router.push(destinoIa('nube'))"
           />
         </div>
         <div v-if="lobo.saleDelEquipo" class="aviso nube" role="note">

@@ -285,12 +285,12 @@ const perfilTexto = (p: string | null): string =>
         :texto="t.carpetas.vacioTexto"
       />
       <div v-else-if="visibles.length > 0" class="tabla-marco">
-        <table class="tabla" data-testid="mi-red-tabla-carpetas">
+        <table class="wc-tabla tabla" data-testid="mi-red-tabla-carpetas">
           <thead>
             <tr>
               <th>{{ t.carpetas.col.nombre }}</th>
-              <th>{{ t.carpetas.col.ruta }}</th>
-              <th>{{ t.carpetas.col.descripcion }}</th>
+              <th class="larga">{{ t.carpetas.col.ruta }}</th>
+              <th class="larga">{{ t.carpetas.col.descripcion }}</th>
               <th class="num">{{ t.carpetas.col.usuarios }}</th>
               <th class="acc">{{ t.carpetas.col.acciones }}</th>
             </tr>
@@ -303,8 +303,8 @@ const perfilTexto = (p: string | null): string =>
                   t.carpetas.administrativa
                 }}</NTag>
               </td>
-              <td class="mono ruta dato">{{ c.ruta }}</td>
-              <td class="dato">{{ c.descripcion }}</td>
+              <td class="larga mono ruta dato">{{ c.ruta }}</td>
+              <td class="larga dato">{{ c.descripcion }}</td>
               <td class="num">{{ numero(c.usuarios) }}</td>
               <td class="acc">
                 <NButton
@@ -393,7 +393,7 @@ const perfilTexto = (p: string | null): string =>
         :texto="t.equipos.vacioTexto"
       />
       <div v-else class="tabla-marco">
-        <table class="tabla" data-testid="mi-red-tabla-equipos">
+        <table class="wc-tabla tabla" data-testid="mi-red-tabla-equipos">
           <thead>
             <tr>
               <th>{{ t.equipos.col.ip }}</th>

@@ -92,7 +92,6 @@ export const telegramPantallaId: TextosTelegramPantalla = {
     seguridad: 'Keamanan (PIN)',
   },
   indicador: {
-    bloqueado: 'Telegram: tindakan jarak jauh dikunci',
     notificacionTitulo: 'Tindakan jarak jauh Telegram dikunci',
     notificacion:
       'Ada 5 PIN salah. Tindakan dari chat dikunci sampai {hora}. Telegram juga diberi tahu.',

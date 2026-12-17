@@ -401,11 +401,11 @@ const MOTIVO: Record<string, string> = {
       </div>
 
       <div class="tabla-caja">
-        <table class="tabla" :aria-label="t.contenido">
+        <table class="wc-tabla tabla" :aria-label="t.contenido">
           <thead>
             <tr>
               <th v-if="soloMarcado" class="marca">{{ td.colMarca }}</th>
-              <th>{{ t.colNombre }}</th>
+              <th class="larga">{{ t.colNombre }}</th>
               <th class="num">{{ t.colTam }}</th>
             </tr>
           </thead>
@@ -419,7 +419,7 @@ const MOTIVO: Record<string, string> = {
                   @update:checked="(v: boolean) => marcar(e.nombre, v)"
                 />
               </td>
-              <td :title="e.nombre">
+              <td class="larga" :title="e.nombre">
                 {{ e.nombre }}{{ e.carpeta ? '/' : '' }}
                 <em v-if="e.estado !== 'ok'" class="estado">{{ t.estados[e.estado] }}</em>
                 <em v-else-if="e.cifrada" class="estado candado">{{ td.conCandado }}</em>

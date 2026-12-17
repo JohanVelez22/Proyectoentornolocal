@@ -322,13 +322,26 @@ function confirmar(): void {
           <div v-if="puedeActivar" class="herr-fila">
             <NButton
               type="primary"
+              ghost
               :loading="ocupado('activar')"
               data-testid="sandbox-activar"
               @click="pedirActivar"
             >
               {{ t.activar }}
             </NButton>
+            <NButton
+              type="primary"
+              ghost
+              :loading="ocupado('caracteristicas')"
+              data-testid="sandbox-activar-a-mano"
+              @click="abrirCaracteristicas"
+            >
+              {{ tw.abrirCaracteristicas }}
+            </NButton>
           </div>
+          <p v-if="puedeActivar" class="herr-tenue" data-testid="sandbox-que-marcar">
+            {{ t17.guiaMarque }}
+          </p>
           <ProgresoInstalacion
             v-if="ocupado('activar')"
             fase="instalando"
@@ -364,6 +377,7 @@ function confirmar(): void {
               >
               <NButton
                 type="warning"
+                ghost
                 :loading="ocupado('reiniciar')"
                 data-testid="sandbox-reinicio-ahora"
                 @click="dialogoReiniciar = true"
@@ -470,6 +484,7 @@ function confirmar(): void {
             <BotonConMotivo :motivo="faltaCarpeta ? t.faltaCarpeta : null">
               <NButton
                 type="primary"
+                ghost
                 :disabled="faltaCarpeta"
                 :loading="ocupado('abrir')"
                 data-testid="sandbox-abrir-herramienta"
@@ -542,6 +557,22 @@ function confirmar(): void {
       <p>{{ t.dlgOrden }}</p>
       <code class="wsb-ruta wsb-orden" data-testid="sandbox-dlg-orden">{{ ORDEN_DISM }}</code>
       <p>{{ t.dlgEfecto }}</p>
+      <!-- La otra forma, como en WSL: la ventana de Windows y qué casilla marcar. -->
+      <div class="wsb-a-mano" data-testid="sandbox-dlg-a-mano">
+        <p>{{ t17.windowsTexto }}</p>
+        <p class="herr-tenue">{{ t17.guiaMarque }}</p>
+        <NButton
+          size="small"
+          type="primary"
+          ghost
+          :loading="ocupado('caracteristicas')"
+          data-testid="sandbox-dlg-caracteristicas"
+          @click="abrirCaracteristicas"
+        >
+          {{ tw.abrirCaracteristicas }}
+        </NButton>
+        <p v-if="caracteristicasNo" class="herr-error" role="alert">{{ tw.caracteristicasNo }}</p>
+      </div>
       <NCheckbox v-model:checked="entiendeActivar" data-testid="sandbox-entiendo">{{
         t.dlgEntiendo
       }}</NCheckbox>
@@ -645,6 +676,19 @@ function confirmar(): void {
 </template>
 
 <style scoped>
+.wsb-a-mano {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--wc-esp-2);
+  margin-bottom: var(--wc-esp-4);
+  padding: var(--wc-esp-3) var(--wc-esp-4);
+  border: 1px solid var(--wc-borde);
+  border-radius: var(--wc-radio-md);
+}
+.wsb-a-mano p {
+  margin: 0;
+}
 .wsb-windows {
   display: flex;
   flex-direction: column;

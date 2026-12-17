@@ -138,4 +138,25 @@ export const r19Ko: TextosR19 = {
     deOtros: '다른 사람이 GitHub에 쓴 내용은 그대로 표시되며 자동으로 열리는 것은 없습니다.',
     archivos: '파일',
   },
+  ia: {
+    pensar: '더 깊이 생각하기',
+    pensarSi:
+      '더 깊이 생각하기가 켜져 있습니다. 모델이 추론한 뒤 답하므로 더 오래 걸립니다. 바로 답하게 하려면 클릭하세요.',
+    pensarNo: '모델이 바로 답합니다(가장 빠름). 어려운 질문을 더 깊이 생각하게 하려면 클릭하세요.',
+    masModelos: '더 많은 모델',
+    claveGratis: '무료 키 사용…',
+    respaldo: (p: string): string => `${p}이(가) 답하지 못해 이 컴퓨터의 모델이 답했습니다.`,
+    suscripcion: (donde: string): string =>
+      `이미 Claude, ChatGPT, Gemini를 구독 중이신가요? 해당 구독은 ${donde}의 공식 프로그램에서 사용합니다. 채팅과 도우미는 API 키(무료도 있음) 또는 이 컴퓨터의 모델을 사용합니다.`,
+    supertonic: (i: string): string =>
+      `음성 4개, 지원 언어: ${i}. Kokoro의 절반도 안 되는 크기에 더 빠릅니다.`,
+    geminiGratis:
+      'Google AI Studio 키로 매우 자연스러운 음성을 무료로 사용할 수 있으며 일일 한도가 있습니다. 무료 등급에서는 Google이 제품 개선에 텍스트를 사용할 수 있습니다.',
+    lecturaIntro:
+      '기본적으로 답변은 이 컴퓨터에서 읽습니다. Google Gemini(본인 키로 무료), OpenAI 또는 다른 호환 제공업체의 음성을 원하면 여기에서 고르세요. Telegram 봇은 계속 이 컴퓨터의 음성으로 답합니다.',
+    lecturaSinProveedor:
+      '음성을 제공하는 제공업체가 없습니다. Google Gemini(AI Studio 키로 무료), OpenAI 또는 /audio/speech를 지원하는 호환 제공업체를 추가하세요.',
+    lecturaAgregar:
+      'Google Gemini에는 무료 음성이 있고 OpenAI도 음성(gpt-4o-mini-tts)을 제공합니다. «제공업체 추가»에서 둘 중 하나를 고르세요.',
+  },
 };

@@ -179,6 +179,7 @@ watch(pestana, (p) => {
             :disabled="ocupado('detenerTodo')"
             :loading="ocupado('iniciarTodo')"
             type="primary"
+            ghost
             @click="iniciarTodo"
           >
             <template #icon
@@ -247,7 +248,7 @@ watch(pestana, (p) => {
       <div v-if="soloExternos" class="franja" role="note">
         <NIcon :size="18" aria-hidden="true"><Server /></NIcon>
         <span class="franja-texto">{{ t.franjaExternos.texto }}</span>
-        <NButton size="small" type="primary" @click="irAInstalarWeb">
+        <NButton size="small" type="primary" ghost @click="irAInstalarWeb">
           {{ t.franjaExternos.accion }}
         </NButton>
       </div>

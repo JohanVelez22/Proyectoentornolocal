@@ -238,6 +238,13 @@ describe('MotoresLocales', () => {
         bytes: 349_886_476,
         voces: 22,
       }),
+      expect.objectContaining({
+        id: 'supertonic-3-int8',
+        motor: 'supertonic',
+        instalado: false,
+        bytes: 128_774_318,
+        voces: 60,
+      }),
     ]);
     expect(e.kokoro[0]!.idiomas).toEqual(
       expect.arrayContaining(['es_ES', 'en_US', 'pt_BR', 'hi_IN', 'zh_CN']),
@@ -246,7 +253,7 @@ describe('MotoresLocales', () => {
     expect(
       e.voces.filter((v) => v.recomendada && v.idioma.startsWith('es')).map((v) => v.id),
     ).toEqual(['kokoro-es-dora']);
-    expect(e.sinVozLocal).toEqual({ tr: 'licencia', ja: 'motor', ko: 'ninguna', id: 'licencia' });
+    expect(e.sinVozLocal).toEqual({});
     // Kokoro va primero en la lista y cuenta como calidad alta.
     expect(e.voces[0]).toMatchObject({
       tipo: 'kokoro',

@@ -84,7 +84,6 @@ export const telegramPantallaHi: TextosTelegramPantalla = {
     seguridad: 'सुरक्षा (PIN)',
   },
   indicador: {
-    bloqueado: 'Telegram: रिमोट कार्रवाइयाँ लॉक',
     notificacionTitulo: 'Telegram की रिमोट कार्रवाइयाँ लॉक हुईं',
     notificacion:
       '5 बार गलत PIN डाला गया। चैट से कार्रवाइयाँ {hora} तक लॉक हैं। Telegram में भी सूचना दी गई।',

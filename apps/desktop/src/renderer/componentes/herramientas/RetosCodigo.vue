@@ -158,7 +158,7 @@ const claseOpcion = (i: number): Record<string, boolean> => ({
 
       <div v-for="tb in reto.tablas ?? []" :key="tb.nombre" class="tabla-reto">
         <span class="herr-etiqueta">{{ t.tabla(tb.nombre) }}</span>
-        <table>
+        <table class="wc-tabla">
           <thead>
             <tr>
               <th v-for="c in tb.columnas" :key="c" scope="col">{{ c }}</th>

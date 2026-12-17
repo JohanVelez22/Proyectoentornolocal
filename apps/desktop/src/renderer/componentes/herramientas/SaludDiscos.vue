@@ -289,7 +289,7 @@ onMounted(() => void cargar());
           </dl>
           <NCollapse>
             <NCollapseItem :title="t.ficha.atributos" name="atributos">
-              <table class="atributos">
+              <table class="wc-tabla atributos">
                 <thead>
                   <tr>
                     <th>{{ t.ficha.colAtributo }}</th>

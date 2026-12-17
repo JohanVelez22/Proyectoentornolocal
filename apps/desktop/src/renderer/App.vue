@@ -54,6 +54,7 @@ import {
 } from 'naive-ui';
 import { computed, onBeforeUnmount, onMounted, provide, ref, watch, watchEffect } from 'vue';
 import Marco from './componentes/Marco.vue';
+import { useTemaSuave } from './composables/useTemaSuave';
 import { idioma, textos } from './i18n';
 import { usePreferencias } from './stores/preferencias';
 import { traducirBotonesCerrar, vigilarBotonesCerrar } from './utilidades/etiquetaCerrar';
@@ -64,8 +65,11 @@ import { fundir, tripleta } from './utilidades/colores';
 const preferencias = usePreferencias();
 const osTheme = useOsTheme();
 /** Tema que se pinta: el elegido o, con «Seguir al sistema», el del modo actual del sistema. */
-const temaId = computed(() => preferencias.temaActivo(osTheme.value === 'dark'));
-const resuelto = computed(() => resolverTema(temaId.value, preferencias.acento));
+const { tema: temaId, acento } = useTemaSuave(
+  computed(() => preferencias.temaActivo(osTheme.value === 'dark')),
+  computed(() => preferencias.acento),
+);
+const resuelto = computed(() => resolverTema(temaId.value, acento.value));
 const oscuro = computed(() => resuelto.value.oscuro);
 // Los logos de tecnologías calculan su color contra los fondos del tema activo.
 provide(TEMA_LOGO, resuelto);
@@ -88,7 +92,7 @@ const cristal = computed(
 const material = computed(() =>
   cristalEfectivo(preferencias.efectoCristal, soportaDifuminado, reducirTransparencia.value),
 );
-const ajustesTema = computed(() => temaDe(temaId.value, preferencias.acento, cristal.value));
+const ajustesTema = computed(() => temaDe(temaId.value, acento.value, cristal.value));
 const LOCALES_NAIVE = {
   es: [esAR, dateEsAR],
   en: [enUS, dateEnUS],
@@ -147,7 +151,7 @@ watch(idioma, () => traducirBotonesCerrar(document.body, textos.acciones.cerrar)
  */
 let finCambioTema = 0;
 watch(
-  [temaId, () => preferencias.acento, cristal],
+  [temaId, acento, cristal],
   () => {
     const html = document.documentElement;
     html.classList.add('cambiando-tema');

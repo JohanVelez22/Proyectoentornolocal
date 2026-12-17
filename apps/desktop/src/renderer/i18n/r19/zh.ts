@@ -134,4 +134,23 @@ export const r19Zh: TextosR19 = {
     deOtros: '他人在 GitHub 上写的内容按原样显示，不会自动打开任何东西。',
     archivos: '文件',
   },
+  ia: {
+    pensar: '深入思考',
+    pensarSi: '深入思考已开启：模型会先推理再回答，耗时更长。点击可改为直接回答。',
+    pensarNo: '模型直接回答（最快）。点击可让它对难题深入思考。',
+    masModelos: '更多模型',
+    claveGratis: '使用免费密钥…',
+    respaldo: (p: string): string => `${p} 无法回答，已由本机模型回答。`,
+    suscripcion: (donde: string): string =>
+      `已经订阅 Claude、ChatGPT 或 Gemini？这些订阅需配合其官方程序使用，见${donde}。聊天和助手使用 API 密钥（有免费的）或本机模型。`,
+    supertonic: (i: string): string => `4 种语音，支持 ${i}。体积不到 Kokoro 的一半，速度更快。`,
+    geminiGratis:
+      '使用 Google AI Studio 密钥即可免费使用非常自然的语音，每日有限额。在免费层级，Google 可能会使用文本改进其产品。',
+    lecturaIntro:
+      '默认在这台电脑上朗读回答。如果您更喜欢 Google Gemini（用您的密钥免费）、OpenAI 或其他兼容服务商的语音，请在这里选择。Telegram 机器人仍使用这台电脑的语音回答。',
+    lecturaSinProveedor:
+      '没有提供语音的服务商。请添加 Google Gemini（用 AI Studio 密钥免费）、OpenAI 或支持 /audio/speech 的兼容服务商。',
+    lecturaAgregar:
+      'Google Gemini 有免费语音，OpenAI 也提供语音（gpt-4o-mini-tts）：在“添加服务商”中选择其一。',
+  },
 };

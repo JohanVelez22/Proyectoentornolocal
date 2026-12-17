@@ -337,10 +337,9 @@ defineExpose({ empezar, parar, estado });
   <div class="hablar" :class="{ compacto, activo }" :data-origen="origen">
     <NButton
       v-if="!activo"
-      size="small"
-      :quaternary="!compacto"
+      :size="compacto ? 'medium' : 'small'"
+      quaternary
       :circle="compacto"
-      :secondary="compacto"
       :disabled="deshabilitado || preparando"
       :loading="preparando"
       :aria-label="t.abrir"

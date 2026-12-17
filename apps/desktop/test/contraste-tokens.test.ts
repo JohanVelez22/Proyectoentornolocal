@@ -54,11 +54,12 @@ function vues(d: string): string[] {
 
 describe('contraste AA de los tokens de color (F2)', () => {
   for (const [tema, { tokens, fondos, tintados }] of Object.entries(TEMAS)) {
-    it(`${tema}: los cinco textos de estado llegan a 4,5:1 sobre página, tarjeta y campo`, () => {
+    it(`${tema}: los seis textos de estado llegan a 4,5:1 sobre página, tarjeta y campo`, () => {
       expect(Object.keys(tokens).sort()).toEqual([
         'texto-aviso',
         'texto-enlace',
         'texto-error',
+        'texto-info',
         'texto-ok',
         'texto-peligro',
       ]);

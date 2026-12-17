@@ -95,7 +95,6 @@ export const telegramPantallaEs = {
     seguridad: 'Seguridad (PIN)',
   },
   indicador: {
-    bloqueado: 'Telegram: acciones remotas bloqueadas',
     notificacionTitulo: 'Acciones remotas de Telegram bloqueadas',
     notificacion:
       'Hubo 5 PIN incorrectos. Las acciones desde el chat quedan bloqueadas hasta las {hora}. Se avisó también en Telegram.',

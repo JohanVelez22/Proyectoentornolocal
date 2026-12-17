@@ -1130,7 +1130,7 @@ function wolfcore(oscuro: boolean, acento: string | null): TemaResuelto {
   if (oscuro) {
     return {
       ...comun,
-      flotante: '#24262f',
+      flotante: '#1f2238',
       divisor: SO.borde,
       bordeControl: '#6b6f7c',
       texto2: 'rgba(227, 229, 234, 0.86)',

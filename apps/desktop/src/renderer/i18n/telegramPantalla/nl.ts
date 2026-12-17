@@ -93,7 +93,6 @@ export const telegramPantallaNl: TextosTelegramPantalla = {
     seguridad: 'Beveiliging (pincode)',
   },
   indicador: {
-    bloqueado: 'Telegram: acties op afstand geblokkeerd',
     notificacionTitulo: 'Acties op afstand van Telegram geblokkeerd',
     notificacion:
       'Er waren 5 onjuiste pincodes. Acties vanuit de chat zijn geblokkeerd tot {hora}. Telegram is ook gewaarschuwd.',

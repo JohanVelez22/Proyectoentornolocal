@@ -69,7 +69,7 @@ const copiarVueltas = (): Promise<void> =>
     </div>
     <p v-if="e.vueltas.length >= MAX_VUELTAS" class="herr-tenue">{{ t.maxVueltas }}</p>
     <p v-if="e.vueltas.length === 0" class="herr-tenue">{{ t.sinVueltas }}</p>
-    <table v-else class="tabla">
+    <table v-else class="wc-tabla tabla">
       <thead>
         <tr>
           <th scope="col">{{ t.numero }}</th>

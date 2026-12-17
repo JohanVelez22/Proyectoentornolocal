@@ -358,11 +358,11 @@ describe('Chat con documentos: lo que se envía (P3b)', () => {
     ).toBeGreaterThanOrEqual(8192);
   });
 
-  it('sin documentos la instrucción sigue corta y sin num_ctx', async () => {
+  it('sin documentos la instrucción sigue corta y la ventana es la de conversar', async () => {
     const m = montar({ documentos: new DocumentosChat({ ejecutor: ejecutarEnProceso }) });
     await m.enviar({ texto: 'hola' });
     expect(String(mensajes(m)[0]!.content)).not.toContain('DOCUMENTO');
-    expect((m.vistos[0]!.cuerpo['options'] as Record<string, unknown>)['num_ctx']).toBeUndefined();
+    expect((m.vistos[0]!.cuerpo['options'] as Record<string, unknown>)['num_ctx']).toBe(8192);
   });
 
   it('el historial guarda nombre, tipo, tamaño y recorte, nunca el contenido', async () => {

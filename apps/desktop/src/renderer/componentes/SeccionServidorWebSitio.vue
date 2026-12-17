@@ -135,8 +135,12 @@ function aplicar(): void {
 
     <div v-if="abierto" :id="idPanel" class="panel">
       <NRadioGroup v-model:value="elegido" size="small" :aria-label="t.elegir">
-        <NRadioButton value="nginx" data-testid="servidor-web-nginx">{{ t.nginx }}</NRadioButton>
-        <NRadioButton value="apache" data-testid="servidor-web-apache">{{ t.apache }}</NRadioButton>
+        <NRadioButton value="nginx" data-tono="ok" data-testid="servidor-web-nginx">{{
+          t.nginx
+        }}</NRadioButton>
+        <NRadioButton value="apache" data-tono="aviso" data-testid="servidor-web-apache">{{
+          t.apache
+        }}</NRadioButton>
       </NRadioGroup>
       <small class="tenue">{{
         elegido === 'apache' ? t.explicacionApache : t.explicacionNginx

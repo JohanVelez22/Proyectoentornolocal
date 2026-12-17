@@ -126,8 +126,8 @@ function volver(): void {
           :aria-label="t.proveedor"
           :disabled="fase !== 'inactivo'"
         >
-          <NRadioButton value="cloudflare-rapido">Cloudflare</NRadioButton>
-          <NRadioButton value="ngrok">ngrok</NRadioButton>
+          <NRadioButton value="cloudflare-rapido" data-tono="aviso">Cloudflare</NRadioButton>
+          <NRadioButton value="ngrok" data-tono="info">ngrok</NRadioButton>
         </NRadioGroup>
       </div>
       <div class="acciones">
@@ -135,6 +135,7 @@ function volver(): void {
           v-if="fase !== 'activo'"
           size="small"
           type="primary"
+          ghost
           :loading="fase === 'abriendo' || ocupado('abrir')"
           @click="confirmar"
           >{{ fase === 'abriendo' ? t.abriendo : t.abrir }}</NButton

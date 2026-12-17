@@ -1,7 +1,7 @@
 /**
  * Lectura en voz alta con un proveedor (opcional), en IA › Voz. Por omisión las respuestas se leen
  * en este equipo (voces naturales de sherpa-onnx o las del sistema); esto añade una voz de un
- * proveedor configurado que ofrezca `/audio/speech` (OpenAI o un compatible).
+ * proveedor configurado que las ofrezca (OpenAI, un compatible con `/audio/speech` o Google Gemini).
  *
  * Si la dirección del proveedor no es de este equipo, el TEXTO que se lee sale de él: hay que
  * aceptarlo al guardar (`confirmadoNube === true`) y el aviso queda ligado al tipo y al host (si
@@ -25,6 +25,7 @@ import {
   sintetizarConProveedor,
   TIPOS_CON_SINTESIS,
   validarVozSintesis,
+  vocesPublicadas,
   VOCES_SINTESIS_OPENAI,
   vozSintesisSugerida,
 } from '../ia/sintesisIa';
@@ -49,6 +50,8 @@ export interface ProveedorLecturaNube {
   sale: boolean;
   modeloSugerido: string | null;
   vozSugerida: string | null;
+  /** Las voces que publica; null si se escribe a mano. */
+  voces: string[] | null;
 }
 
 export interface EstadoLecturaNube {
@@ -137,6 +140,7 @@ export class ServicioLecturaNube {
         sale: !proveedorEnEsteEquipo(p),
         modeloSugerido: modeloSintesisSugerido(p),
         vozSugerida: vozSintesisSugerida(p),
+        voces: vocesPublicadas(p),
       }));
     const sinVoz = todos
       .filter((p) => !TIPOS_CON_SINTESIS.has(p.tipo))

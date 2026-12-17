@@ -139,4 +139,27 @@ export const r19Tr: TextosR19 = {
       "Başkalarının GitHub'da yazdıkları olduğu gibi gösterilir; kendiliğinden hiçbir şey açılmaz.",
     archivos: 'Dosyalar',
   },
+  ia: {
+    pensar: 'Daha çok düşün',
+    pensarSi:
+      'Daha çok düşün açık: model yanıtlamadan önce akıl yürütür ve daha uzun sürer. Doğrudan yanıt için tıklayın.',
+    pensarNo:
+      'Model doğrudan yanıtlar (en hızlısı). Zor sorularda daha çok düşünmesi için tıklayın.',
+    masModelos: 'Daha fazla model',
+    claveGratis: 'Ücretsiz anahtar kullan…',
+    respaldo: (p: string): string =>
+      `${p} yanıt veremediği için bu bilgisayardaki model yanıtladı.`,
+    suscripcion: (donde: string): string =>
+      `Claude, ChatGPT veya Gemini için zaten ödeme mi yapıyorsunuz? Bu abonelikler ${donde} bölümündeki resmi programlarıyla kullanılır. Sohbet ve asistan API anahtarlarını (ücretsizleri var) veya bu bilgisayardaki bir modeli kullanır.`,
+    supertonic: (i: string): string =>
+      `4 ses, diller: ${i}. Kokoro'nun yarısından küçük ve daha hızlı.`,
+    geminiGratis:
+      'Google AI Studio anahtarıyla çok doğal sesler ücretsizdir; günlük sınır vardır. Ücretsiz katmanda Google, metinleri ürünlerini geliştirmek için kullanabilir.',
+    lecturaIntro:
+      'Varsayılan olarak yanıtlar bu bilgisayarda okunur. Google Gemini (anahtarınızla ücretsiz), OpenAI veya başka uyumlu bir sağlayıcının sesini tercih ederseniz burada seçin. Telegram botu bu bilgisayarın sesleriyle yanıt vermeye devam eder.',
+    lecturaSinProveedor:
+      'Sesi olan bir sağlayıcı yok. Google Gemini (AI Studio anahtarıyla ücretsiz), OpenAI veya /audio/speech sunan uyumlu bir sağlayıcı ekleyin.',
+    lecturaAgregar:
+      "Google Gemini'de ücretsiz sesler var, OpenAI de kendi seslerini (gpt-4o-mini-tts) sunuyor: «Sağlayıcı ekle» bölümünde ikisinden birini seçin.",
+  },
 };

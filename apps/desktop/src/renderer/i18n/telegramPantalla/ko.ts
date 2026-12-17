@@ -83,7 +83,6 @@ export const telegramPantallaKo: TextosTelegramPantalla = {
     seguridad: '보안(PIN)',
   },
   indicador: {
-    bloqueado: 'Telegram: 원격 작업 잠김',
     notificacionTitulo: 'Telegram 원격 작업이 잠겼습니다',
     notificacion:
       'PIN이 5번 틀렸습니다. 채팅에서의 작업이 {hora}까지 잠깁니다. Telegram에도 알렸습니다.',

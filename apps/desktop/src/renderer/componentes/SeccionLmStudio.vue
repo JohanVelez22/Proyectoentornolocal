@@ -232,6 +232,7 @@ onMounted(() => void comprobar());
             <NButton
               size="small"
               type="primary"
+              ghost
               :loading="ocupado('abrir')"
               data-testid="ia-lmstudio-abrir"
               @click="abrirLmStudio"
@@ -248,6 +249,7 @@ onMounted(() => void comprobar());
             <NButton
               size="small"
               type="primary"
+              ghost
               data-testid="ia-lmstudio-iniciar"
               @click="confirmandoServidor = true"
             >

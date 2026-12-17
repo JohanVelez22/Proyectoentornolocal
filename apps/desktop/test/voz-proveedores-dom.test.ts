@@ -45,6 +45,7 @@ const LECTURA: EstadoLecturaNube = {
       sale: true,
       modeloSugerido: 'gpt-4o-mini-tts',
       vozSugerida: 'alloy',
+      voces: ['alloy', 'nova'],
     },
   ],
   sinVoz: [{ id: 'claude', nombre: 'Claude' }],

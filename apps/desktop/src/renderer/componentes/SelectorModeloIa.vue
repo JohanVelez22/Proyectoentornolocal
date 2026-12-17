@@ -32,6 +32,7 @@ const emit = defineEmits<{
   'update:modelValue': [SeleccionModeloIa];
   buscar: [];
   irALocal: [];
+  irAGratis: [];
 }>();
 
 const t = textos.selectorModelo;
@@ -121,7 +122,13 @@ const textoUso = computed(() => {
   return t.usando.replace('{modelo}', quien).replace('{donde}', u.local ? t.local : t.nube);
 });
 
+/** No es un modelo: lleva a las guías para conseguir una clave gratis. */
+const GRATIS = 'gratis';
 function alElegir(valor: string): void {
+  if (valor === GRATIS) {
+    emit('irAGratis');
+    return;
+  }
   emit('update:modelValue', leerOpcion(valor));
 }
 
@@ -169,6 +176,12 @@ const opciones = computed<(SelectOption | SelectGroupOption)[]>(() => {
       })),
     });
   }
+  lista.push({
+    type: 'group',
+    label: textos.r19.ia.masModelos,
+    key: 'grupo-gratis',
+    children: [{ label: textos.r19.ia.claveGratis, value: GRATIS }],
+  });
   return lista;
 });
 
@@ -208,6 +221,14 @@ defineExpose({ opciones, elegir: alElegir });
         @click="emit('irALocal')"
       >
         {{ uso.problema === 'ollamaApagado' ? t.encender : t.instalar }}
+      </button>
+      <button
+        type="button"
+        class="enlace"
+        data-testid="selector-modelo-gratis"
+        @click="emit('irAGratis')"
+      >
+        {{ textos.r19.ia.claveGratis }}
       </button>
       <button
         type="button"

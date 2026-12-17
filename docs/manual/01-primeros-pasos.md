@@ -113,7 +113,7 @@ En la barra superior encontrará, de izquierda a derecha:
 2. El buscador central (**Buscar o ejecutar un comando**, atajo `Ctrl+K`). También encuentra secciones de este manual.
 3. El botón **Liberar memoria** (solo el icono de una memoria RAM; abre un menú con tres niveles: **Liviano**, **Moderado** y **Profundo**; ver [13 · Perfiles y ajustes](13-perfiles-y-ajustes.md)) y, a su lado, el botón **Liberar espacio en disco** (el icono de un disco), que abre la herramienta **Limpieza de disco** y le enseña la lista antes de borrar nada. Con el teclado, el texto de cada botón aparece al llegar con `Tab`.
 4. La campana de **Avisos** (abre el **Centro de avisos**).
-5. El indicador de **Control remoto** (un avión de papel), que abre esa pantalla, y el botón de tema, que cambia entre claro y oscuro.
+5. El botón de tema, que cambia entre claro y oscuro.
 6. La **pastilla de estado** global, siempre visible con un texto corto:
    - **Conectando…** mientras carga y **Sin conexión** si no hay conexión con el núcleo.
    - **Todo apagado** si no hay ningún servicio encendido.

@@ -209,6 +209,63 @@ describe('texto a voz con un proveedor (/audio/speech)', () => {
   });
 });
 
+describe('texto a voz con Google Gemini (gratis)', () => {
+  const GEMINI: ConfigProveedorIa = {
+    id: 'gemini',
+    tipo: 'gemini',
+    nombre: 'Gemini',
+    urlBase: null,
+    modelo: null,
+  };
+  const respuesta = (data: string, mime?: string): Response =>
+    Response.json({
+      steps: [
+        { type: 'user_input', content: [{ type: 'text', text: 'hola' }] },
+        {
+          type: 'model_output',
+          content: [{ type: 'audio', data, ...(mime ? { mime_type: mime } : {}) }],
+        },
+      ],
+    });
+  const pedir = (fetchImpl: typeof fetch | ReturnType<typeof fetchFalso>['fetchImpl']) =>
+    sintetizarConProveedor({
+      proveedor: GEMINI,
+      clave: CLAVE,
+      modelo: modeloSintesisSugerido(GEMINI)!,
+      voz: vozSintesisSugerida(GEMINI)!,
+      texto: 'hola',
+      local: false,
+      fetchImpl: fetchImpl as ReturnType<typeof fetchFalso>['fetchImpl'],
+    });
+
+  it('va a la API de Gemini con la clave en su cabecera y devuelve el WAV', async () => {
+    const { fetchImpl, recibidos } = fetchFalso(() =>
+      respuesta(Buffer.from(wav(0.5)).toString('base64'), 'audio/wav'),
+    );
+    expect(Buffer.from(await pedir(fetchImpl)).equals(Buffer.from(wav(0.5)))).toBe(true);
+    const { url, init } = recibidos[0]!;
+    expect(url).toBe('https://generativelanguage.googleapis.com/v1beta/interactions');
+    const cabeceras = init.headers as Record<string, string>;
+    expect(cabeceras['x-goog-api-key']).toBe(CLAVE);
+    expect(cabeceras['authorization']).toBeUndefined();
+    expect(String(init.body)).not.toContain(CLAVE);
+    expect(JSON.parse(String(init.body))).toMatchObject({
+      response_format: { type: 'audio' },
+      generation_config: { speech_config: [{ voice: 'Kore' }] },
+    });
+  });
+
+  it('si llega PCM crudo, le pone la cabecera; sin audio, lo dice', async () => {
+    const pcm = Buffer.alloc(24_000).toString('base64');
+    const a = await pedir(fetchFalso(() => respuesta(pcm, 'audio/L16;rate=24000')).fetchImpl);
+    expect(Buffer.from(a.slice(0, 4)).toString()).toBe('RIFF');
+    expect(a.byteLength).toBe(24_044);
+    await expect(
+      pedir(fetchFalso(() => Response.json({ steps: [] })).fetchImpl),
+    ).rejects.toMatchObject({ codigo: 'ia.respuesta_rara' });
+  });
+});
+
 describe('servicio de lectura en la nube', () => {
   function servicio(o: { proveedores?: ConfigProveedorIa[]; respuesta?: () => Response } = {}) {
     const caja: { lecturaNube: ConfigLecturaNube } = {

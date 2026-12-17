@@ -112,6 +112,7 @@
   /* Color del apartado: el acento, salvo dentro de un bloque con `data-marca` (más abajo). */
   --wc-marca-rgb: var(--acento-rgb);
   --wc-marca: rgb(var(--wc-marca-rgb));
+  --wc-marca-texto: var(--acento);
   /* Tarjeta con tema (`.wc-tarjeta-tema`, más abajo). */
   /* Opacidades del acento en las tres paradas del degradado (reposo y hover). */
   --wc-tarjeta-tinte-a: 0.05;
@@ -232,12 +233,12 @@
   --wc-hecho-dur: 220ms;
 }
 :root[data-tema='oscuro'] {
-  --wc-superficie-pagina: #14151a;
-  --wc-superficie-lateral: #17181e;
-  --wc-superficie-tarjeta: #1b1c23;
-  --wc-superficie-elevada: #1e2028;
-  --wc-superficie-hundida: #101115;
-  --wc-borde: #2c2e37;
+  --wc-superficie-pagina: #11131f;
+  --wc-superficie-lateral: #141624;
+  --wc-superficie-tarjeta: #171a2a;
+  --wc-superficie-elevada: #191c2f;
+  --wc-superficie-hundida: #0d0f19;
+  --wc-borde: #2b2f47;
   --wc-borde-suave: rgba(255, 255, 255, 0.08);
   --wc-texto-principal: #e3e5ea;
   --wc-texto-secundario: #a9aeb8;
@@ -256,9 +257,9 @@
   --wc-cristal-halo-a: 0.1;
   --wc-cristal-halo-b: 0.07;
   --wc-hecho: #34d399;
-  --wc-hecho-fondo: #1f3634;
-  --wc-hecho-borde: #256552;
-  --wc-sobre-hecho: #1b1c23;
+  --wc-hecho-fondo: #1b343a;
+  --wc-hecho-borde: #236456;
+  --wc-sobre-hecho: #171a2a;
 }
 :root:is(:lang(hi), :lang(th)) {
   --wc-interlineado: 1.7;
@@ -321,6 +322,7 @@ body {
   --texto-ok: #16733a;
   --texto-aviso: #a14a07;
   --texto-error: #c22020;
+  --texto-info: #0b6694;
   --texto-enlace: #4f5bd5;
   --texto-peligro: #b91c1c;
 }
@@ -328,6 +330,7 @@ body {
   --texto-ok: #4ade80;
   --texto-aviso: #fbbf24;
   --texto-error: #f87171;
+  --texto-info: #7cc8f5;
   --texto-enlace: #8b93ff;
   --texto-peligro: #fca5a5;
 }
@@ -534,13 +537,13 @@ p.wc-descripcion-vista:not(.wc-cabecera-vista *) {
   0%,
   60% {
     box-shadow:
-      0 0 0 3px rgba(var(--acento-rgb), 0.85),
-      0 0 18px 4px rgba(var(--acento-rgb), 0.4);
+      0 0 0 1.5px rgba(var(--acento-rgb), 0.7),
+      0 0 12px 1px rgba(var(--acento-rgb), 0.22);
   }
   100% {
     box-shadow:
-      0 0 0 3px rgba(var(--acento-rgb), 0),
-      0 0 18px 4px rgba(var(--acento-rgb), 0);
+      0 0 0 1.5px rgba(var(--acento-rgb), 0),
+      0 0 12px 1px rgba(var(--acento-rgb), 0);
   }
 }
 .foco-halo {
@@ -549,8 +552,8 @@ p.wc-descripcion-vista:not(.wc-cabecera-vista *) {
 }
 .foco-estatico {
   border-radius: 8px;
-  outline: 3px solid var(--acento);
-  outline-offset: 2px;
+  outline: 1.5px solid var(--acento);
+  outline-offset: 1px;
 }
 /* Sin animación al plegar el menú lateral: el cambio de ancho es inmediato. */
 @media (prefers-reduced-motion: reduce) {
@@ -561,8 +564,8 @@ p.wc-descripcion-vista:not(.wc-cabecera-vista *) {
 @media (prefers-reduced-motion: reduce) {
   .foco-halo {
     animation: none;
-    outline: 3px solid var(--acento);
-    outline-offset: 2px;
+    outline: 1.5px solid var(--acento);
+    outline-offset: 1px;
   }
 }
 
@@ -865,6 +868,24 @@ html.cambiando-tema *::before,
 html.cambiando-tema *::after {
   transition: none !important;
 }
+/*
+ * Fundido entre temas (`useTemaSuave`): la ventana con el tema anterior se funde con la nueva. Solo
+ * cambia la opacidad, nada se mueve. No tapa los clics; con «menos movimiento», más corto.
+ */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 180ms;
+  }
+}
 
 /*
  * Tarjeta con tema (`.wc-tarjeta-tema`): superficie de acrílico mate para las rejillas de tarjetas
@@ -988,6 +1009,34 @@ html.cambiando-tema *::after {
 }
 
 /*
+ * Tablas (`wc-tabla`, 17 dic): el título y sus datos comparten eje en todo el programa. La primera
+ * columna, que nombra la fila, y las de texto largo (`larga`: rutas, SQL, descripciones) van al
+ * inicio; las demás (cifras, PID, puertos, fechas, estados, acciones), centradas.
+ */
+:root:root .wc-tabla :is(th, td) {
+  text-align: center;
+  vertical-align: middle;
+}
+:root:root .wc-tabla :is(th, td):is(:first-child, .larga) {
+  text-align: start;
+}
+:root:root .wc-tabla :is(th, td):is(.num, .n, .marca):first-child {
+  text-align: center;
+}
+:root:root .wc-tabla--alta td {
+  vertical-align: top;
+}
+.wc-tabla td {
+  font-variant-numeric: tabular-nums;
+}
+:root:root
+  .wc-tabla
+  td:not(:first-child, .larga)
+  > :is(.acciones, .herr-fila, .proyectos, .etiquetas, .n-space, .estado) {
+  justify-content: center !important;
+}
+
+/*
  * Interruptores (17-dic): vidrio teñido del acento en vez del carril gris. El aro interior da el
  * contraste de 3:1 del control apagado (WCAG 1.4.11); encendido, acento pleno con un brillo arriba.
  */
@@ -1052,10 +1101,10 @@ html.cambiando-tema *::after {
   --wc-marca-rgb: 22, 178, 170;
 }
 [data-marca='mariadb'] {
-  --wc-marca-rgb: 192, 112, 138;
+  --wc-marca-rgb: 34, 158, 226;
 }
 [data-marca='postgresql'] {
-  --wc-marca-rgb: 72, 132, 232;
+  --wc-marca-rgb: 98, 112, 235;
 }
 [data-marca='mongodb'] {
   --wc-marca-rgb: 63, 166, 90;
@@ -1066,8 +1115,45 @@ html.cambiando-tema *::after {
 [data-marca='lmstudio'] {
   --wc-marca-rgb: 139, 92, 246;
 }
+[data-marca='telegram'] {
+  --wc-marca-rgb: 42, 159, 224;
+}
+[data-marca='whatsapp'] {
+  --wc-marca-rgb: 37, 190, 98;
+}
+[data-marca='docker'] {
+  --wc-marca-rgb: 36, 138, 237;
+}
+[data-marca='podman'] {
+  --wc-marca-rgb: 160, 92, 220;
+}
 [data-marca] {
   --wc-marca: rgb(var(--wc-marca-rgb));
+  /* Para letra y bordes: la marca acercada al texto del tema, legible en claro y en oscuro. */
+  --wc-marca-texto: color-mix(in srgb, var(--wc-marca) 62%, var(--wc-texto-principal));
+}
+/*
+ * Una sección entera de una marca (Telegram, WhatsApp, Docker, Podman): su acento y sus botones
+ * principales son de ese color, en contorno. Naive pone sus variables en el `style` del botón, de
+ * ahí los `!important`.
+ */
+.wc-seccion-marca[data-marca] {
+  --acento: var(--wc-marca-texto);
+}
+.wc-seccion-marca[data-marca] .n-button--primary-type:not(.n-button--disabled) {
+  --n-color: transparent !important;
+  --n-color-hover: rgba(var(--wc-marca-rgb), 0.12) !important;
+  --n-color-focus: rgba(var(--wc-marca-rgb), 0.12) !important;
+  --n-color-pressed: rgba(var(--wc-marca-rgb), 0.2) !important;
+  --n-text-color: var(--wc-marca-texto) !important;
+  --n-text-color-hover: var(--wc-marca-texto) !important;
+  --n-text-color-focus: var(--wc-marca-texto) !important;
+  --n-text-color-pressed: var(--wc-marca-texto) !important;
+  --n-border: 1px solid var(--wc-marca-texto) !important;
+  --n-border-hover: 1px solid var(--wc-marca-texto) !important;
+  --n-border-focus: 1px solid var(--wc-marca-texto) !important;
+  --n-border-pressed: 1px solid var(--wc-marca-texto) !important;
+  --n-ripple-color: var(--wc-marca) !important;
 }
 /* Envoltorio del apartado: lleva el color sin crear una caja nueva en la disposición. */
 .wc-apartado-motor {
@@ -1078,17 +1164,73 @@ html.cambiando-tema *::after {
   --acento-rgb: var(--wc-marca-rgb);
 }
 
-/* Selector de botones (Ollama o LM Studio): el elegido toma el color de su motor. */
-[data-marca] .n-radio-group .n-radio-button.n-radio-button--checked {
-  background: color-mix(in srgb, var(--wc-marca) 26%, var(--wc-superficie-tarjeta));
-  border-color: var(--wc-marca);
-  color: var(--wc-texto-principal);
-  font-weight: 600;
+/*
+ * Selectores de una opción entre varias (`NRadioButton`), iguales en toda la aplicación: botones
+ * sueltos en contorno, como los demás, y el elegido teñido de su color. El color sale del tema; una
+ * opción con significado propio lo dice con `data-tono`, y la de una marca, con `data-marca`.
+ */
+.n-radio-group--button-group {
+  display: inline-flex !important;
+  flex-wrap: wrap;
+  gap: var(--wc-esp-2);
+  height: auto !important;
+  max-width: 100%;
+  white-space: normal;
 }
-
-/* La raya que separa los dos botones seguía en el acento del tema. */
-[data-marca] .n-radio-group .n-radio-group__splitor--checked {
-  background-color: var(--wc-marca);
+.n-radio-group--button-group > .n-radio-group__splitor {
+  display: none;
+}
+.n-radio-group--button-group > .n-radio-button.n-radio-button {
+  --tono-opcion: var(--acento);
+  border: 1px solid var(--wc-borde-control);
+  border-radius: var(--wc-radio-sm);
+  background: transparent;
+  color: var(--wc-texto-principal);
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    box-shadow 200ms ease,
+    color 200ms ease;
+}
+.n-radio-group--button-group > .n-radio-button[data-tono='ok'] {
+  --tono-opcion: var(--texto-ok);
+}
+.n-radio-group--button-group > .n-radio-button[data-tono='info'] {
+  --tono-opcion: var(--texto-info);
+}
+.n-radio-group--button-group > .n-radio-button[data-tono='aviso'] {
+  --tono-opcion: var(--texto-aviso);
+}
+.n-radio-group--button-group > .n-radio-button[data-tono='neutro'] {
+  --tono-opcion: var(--wc-texto-secundario);
+}
+.n-radio-group--button-group > .n-radio-button[data-marca] {
+  --tono-opcion: var(--wc-marca-texto);
+}
+/* Con significado propio, el color se ve también antes de elegirla, como en un botón en contorno. */
+.n-radio-group--button-group > .n-radio-button.n-radio-button:is([data-tono], [data-marca]) {
+  border-color: color-mix(in srgb, var(--tono-opcion) 55%, transparent);
+  color: color-mix(in srgb, var(--tono-opcion) 80%, var(--wc-texto-principal));
+}
+.n-radio-group--button-group
+  > .n-radio-button.n-radio-button:not(.n-radio-button--disabled, .n-radio-button--checked):hover {
+  border-color: var(--tono-opcion);
+  background: color-mix(in srgb, var(--tono-opcion) 10%, transparent);
+}
+/* Elegida: fondo teñido, borde fino y un halo muy tenue; el ancho no cambia y nada se mueve. */
+.n-radio-group--button-group > .n-radio-button.n-radio-button--checked.n-radio-button--checked {
+  border-color: color-mix(in srgb, var(--tono-opcion) 70%, transparent);
+  background: color-mix(in srgb, var(--tono-opcion) 20%, var(--wc-superficie-tarjeta));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tono-opcion) 12%, transparent);
+  color: var(--wc-texto-principal);
+}
+.n-radio-group--button-group > .n-radio-button .n-radio-button__state-border {
+  border-radius: inherit;
+  box-shadow: none !important;
+}
+.n-radio-group--button-group > .n-radio-button:has(:focus-visible) {
+  outline: 2px solid var(--tono-opcion);
+  outline-offset: 2px;
 }
 
 /*

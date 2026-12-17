@@ -148,7 +148,9 @@ function cambiarModo(m: 'fijo' | 'sistema'): void {
     <div class="cabecera">
       <NRadioGroup :value="modo" size="small" :aria-label="t.modo" @update:value="cambiarModo">
         <NRadioButton value="fijo" data-modo-tema="fijo">{{ t.modoFijo }}</NRadioButton>
-        <NRadioButton value="sistema" data-modo-tema="sistema">{{ t.modoSistema }}</NRadioButton>
+        <NRadioButton value="sistema" data-modo-tema="sistema" data-tono="info">{{
+          t.modoSistema
+        }}</NRadioButton>
       </NRadioGroup>
       <div class="acciones-cabecera">
         <NButton
@@ -422,8 +424,8 @@ function cambiarModo(m: 'fijo' | 'sistema'): void {
   border-color: var(--acento);
 }
 .tema.elegido {
-  border-color: var(--acento);
-  box-shadow: 0 0 0 1px var(--acento);
+  border-color: color-mix(in srgb, var(--acento) 70%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--acento) 12%, transparent);
 }
 .muestra {
   display: flex;

@@ -78,6 +78,8 @@ export interface MensajeLobo {
   /** Lo que propone hacer (recordatorio, nota…). */
   propuestas?: PropuestaZenPas[];
   enmascarado?: boolean;
+  /** Contestó el modelo del equipo porque el proveedor elegido no pudo (nombre y motivo). */
+  respaldo?: { proveedor: string; motivo: string };
   /** G4: miniaturas de las imágenes que llevaba la pregunta (solo en memoria; nunca se guardan). */
   miniaturas?: string[];
   /** P3b: documentos que llevaba la pregunta (nombre, tipo, tamaño y cuánto se usó). */
@@ -479,6 +481,14 @@ export const useLobo = defineStore('lobo', () => {
           fuentes: r.fuentes,
           via: { nombre: r.proveedor.nombre, local: r.proveedor.local, modelo: r.modelo },
           enmascarado: r.enmascarado,
+          ...(r.respaldo
+            ? {
+                respaldo: {
+                  proveedor: r.respaldo.proveedor,
+                  motivo: mensajeDeError({ codigo: r.respaldo.codigo, mensaje: '' }),
+                },
+              }
+            : {}),
         });
         guardarTurno(deSesion, pregunta, r.texto);
       }

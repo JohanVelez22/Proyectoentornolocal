@@ -269,11 +269,11 @@ onBeforeUnmount(() => {
   border-radius: var(--wc-radio-md);
 }
 .alarma.oscuro {
-  --al-fondo: #1e2028;
-  --al-borde: #2c2e37;
+  --al-fondo: #191c2f;
+  --al-borde: #2b2f47;
   --al-texto: #e3e5ea;
   --al-secundario: #a9aeb8;
-  --al-hundida: #101115;
+  --al-hundida: #0d0f19;
   --al-error: #f97066;
 }
 .cabecera {

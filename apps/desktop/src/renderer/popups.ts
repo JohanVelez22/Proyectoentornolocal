@@ -7,7 +7,7 @@
  * aspecto de las tarjetas. Ahora comparten el mismo criterio que las tarjetas (`temaDe`): en los
  * temas WolfCore con efecto de cristal el fondo es translúcido y teñido; en los demás, la
  * superficie flotante del tema. Sin `backdrop-filter` (ver `estilos.css`: en Windows quitaba el
- * suavizado ClearType del texto): la translucidez es la del propio color, tan alta (92 %) que el
+ * suavizado ClearType del texto): la translucidez es la del propio color, tan alta (98,5 %) que el
  * texto que quede detrás no estorba al leer, y la prueba `popups-contraste` lo comprueba con el
  * peor caso detrás (texto a pleno color, blanco y negro).
  *
@@ -21,7 +21,7 @@ import { FONDO_CRISTAL } from './temas';
 import { asegurar, contraste, fundir, rgba } from './utilidades/colores';
 
 /** Opacidad del fondo de un menú flotante con cristal (las tarjetas usan 0,55 sobre el degradado). */
-export const ALFA_POPUP_CRISTAL = 0.92;
+export const ALFA_POPUP_CRISTAL = 0.985;
 
 export interface TokensPopup {
   /** Fondo tal como se pinta: `#rrggbb` o, con cristal, `rgba()`. */

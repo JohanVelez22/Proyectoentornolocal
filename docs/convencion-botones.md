@@ -6,7 +6,8 @@ para que casi ninguna acción quede gris).
 
 | Función                                                          | `NButton`                      | Aspecto         | Ejemplos                                                                |
 | ---------------------------------------------------------------- | ------------------------------ | --------------- | ----------------------------------------------------------------------- |
-| Principal (una por bloque)                                       | `type="primary"`               | Relleno acento  | Crear proyecto, Iniciar todo, Enviar, el Guardar/Instalar que confirma  |
+| Encender o poner en marcha, en tarjetas y barras                 | `type="primary" ghost`         | Contorno acento | Encender, Iniciar todo, Nuevo proyecto, Levantar                        |
+| Principal que confirma o envía (una por bloque)                  | `type="primary"`               | Relleno acento  | Siguiente, Enviar, el Guardar/Instalar del pie de un diálogo            |
 | Neutra (cerrar el paso o elegir)                                 | sin `type` + `ghost`           | Contorno neutro | Cancelar, Cerrar, Volver, Elegir archivo, Descartar, Más                |
 | Consultar, comprobar o copiar (no cambia nada)                   | `type="info" ghost`            | Contorno azul   | Probar, Comprobar, Actualizar, Ver…, Copiar, Consultas lentas, Registro |
 | Cambiar o volver atrás algo que ya existe                        | `type="warning" ghost`         | Contorno ámbar  | Restaurar, Reiniciar, Editar, Deshacer, Reinstalar, Pausar              |
@@ -21,6 +22,13 @@ Reglas:
 
 - **Una sola acción rellena por fila o bloque.** Las demás van con `ghost`. Los botones de una
   cadena `v-if` / `v-else-if` / `v-else` cuentan como uno (nunca se ven a la vez).
+- **En tarjetas y barras, todos en contorno** (17 de diciembre): «Encender» se ve como «Apagar»,
+  «Actualizar» o «Cambiar versión», y se distingue por su color. El relleno queda para confirmar un
+  diálogo, avanzar en un asistente, enviar o la única acción de una pantalla vacía.
+- **Selectores de una opción entre varias** (`NRadioButton`): botones en contorno y el elegido
+  teñido, con el estilo común de `estilos.css`. Una opción con significado propio lleva `data-tono`
+  (`ok` en este equipo, `info` por internet o automático, `aviso` con cuidado, `neutro` apagado) y
+  la de una marca, `data-marca`.
 - **El verde nunca va relleno.** El botón que CONFIRMA un diálogo (el «Guardar» o «Instalar» del
   pie) es la acción principal: `primary`. El que solo abre ese paso, o el de una fila o lista de
   piezas, es verde sin relleno (`success` + `ghost`).

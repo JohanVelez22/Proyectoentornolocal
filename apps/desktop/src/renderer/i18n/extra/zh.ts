@@ -1419,10 +1419,6 @@ export const zhExtra: TextosParciales = {
       sentidoRecibido: '接收',
       sentidoEnviado: '发送',
       sentidoSistema: '系统',
-      indicadorSin: 'Telegram：未设置。点击进行设置。',
-      indicadorConectado: 'Telegram：已连接。点击打开设置。',
-      indicadorDesconectado: 'Telegram：未连接。点击打开设置。',
-      indicadorError: 'Telegram：出错。点击查看原因。',
       errorGuardar: '无法保存 Telegram 的更改',
       titulo: 'Telegram',
       descripcion:
@@ -5176,7 +5172,7 @@ export const zhExtra: TextosParciales = {
       sinModelo:
         '要回答问题，我需要一个 AI 模型，但目前没有可用的模型。方案一（本地、私密）：在“服务”中启动 Ollama，并在“AI › 本地模型”中安装模型（例如 llama3.2）。方案二：在下方的选择框中选择云端提供商。',
     },
-    titulo: 'Zen-Pas，WolfCore Dev 助手',
+    titulo: '助手',
     abrir: '打开助手 Zen-Pas',
     cerrar: '关闭 Zen-Pas',
     ayudaMover: '可拖动或用方向键移动；按 Esc 关闭面板',
@@ -5985,18 +5981,12 @@ export const zhExtra: TextosParciales = {
       sinAudioEtiqueta: '不支持音频转写',
       sinAudioNota: '不支持音频转写：{nombres}。',
       nubeLecturaTitulo: '提供商的语音（可选）',
-      nubeLecturaIntro:
-        '默认情况下，回答在这台电脑上朗读。如果您更喜欢 OpenAI 或其他兼容提供商的语音，请在这里选择。Telegram 机器人仍使用这台电脑上的语音回复。',
       modeloVoz: '语音模型',
       modeloVozEjemplo: '例如 gpt-4o-mini-tts',
       vozNube: '提供商的语音',
       vozNubeEjemplo: '例如 alloy',
       sinVozEtiqueta: '无语音',
       sinVozNota: '不提供语音：{nombres}。',
-      sinProveedoresLectura:
-        '没有提供语音的提供商。请添加一个 OpenAI 类型的提供商（或支持 /audio/speech 的兼容提供商）。',
-      agregarAyudaLectura:
-        'OpenAI 提供语音（gpt-4o-mini-tts、tts-1）：在“添加提供商”中选择 OpenAI。',
       avisoNubeLectura:
         '使用 {proveedor} 时，朗读的回答文本会离开您的电脑，发送到该服务：包括 Zen-Pas 和聊天的回答，即使由本地模型生成，也包括取自附加文档的内容。路径和看起来像密钥的内容不会发送。',
       aceptoNubeLectura: '我了解文本会离开我的电脑',

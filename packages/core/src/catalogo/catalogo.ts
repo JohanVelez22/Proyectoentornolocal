@@ -130,7 +130,12 @@ export const EJECUTABLE_POR_SERVICIO: Record<ServicioInstalable, string> = {
 const EJECUTABLE_DE_VERSION: Partial<Record<ServicioInstalable, (id: string) => string>> = {
   ocrdatos: (id) => `${id}.traineddata.gz`,
   whispermodelos: (id) => `ggml-${id}.bin`,
-  vocessherpa: (id) => (id.startsWith('kokoro-') ? 'voices.bin' : `${id}.onnx`),
+  vocessherpa: (id) =>
+    id.startsWith('kokoro-')
+      ? 'voices.bin'
+      : id.startsWith('supertonic-')
+        ? 'voice.bin'
+        : `${id}.onnx`,
 };
 
 export function ejecutableDe(servicio: string, version?: string): string | undefined {

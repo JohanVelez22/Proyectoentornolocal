@@ -1,13 +1,17 @@
 import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { ErrorWolf } from '../errores';
-import { VOCES_DISPONIBLES, type VozDisponible } from '../catalogo/fuentes/sherpa';
+import {
+  ARCHIVOS_SUPERTONIC,
+  VOCES_DISPONIBLES,
+  type VozDisponible,
+} from '../catalogo/fuentes/sherpa';
 import { leerCabeceraWav } from './audioWav';
 import { ejecutarProcesoLocal, ProcesoTerminado, type LanzarProceso } from './procesoLocal';
 import { paginaAnsiDe, rutaRepresentableEnAnsi } from './rutaAnsi';
 
 /**
- * Texto a voz con sherpa-onnx y voces neuronales de Piper o de Kokoro, todo LOCAL: nada sale del equipo. El
+ * Texto a voz con sherpa-onnx y voces neuronales de Piper, Kokoro o Supertonic, todo LOCAL: nada sale del equipo. El
  * programa y cada voz son paquetes opcionales del catálogo con huella oficial (el `digest` de
  * GitHub, ver `catalogo/fuentes/sherpa.ts`).
  *
@@ -71,6 +75,13 @@ export const MUESTRAS_VOZ: Record<string, string> = {
   nl_NL:
     'Hallo, ik ben een neurale stem die op uw computer draait, zonder iets naar internet te sturen.',
   hi_IN: 'नमस्ते, मैं एक न्यूरल आवाज़ हूँ जो आपके कंप्यूटर पर चलती है और इंटरनेट पर कुछ नहीं भेजती।',
+  tr_TR: 'Merhaba, bilgisayarınızda çalışan ve internete hiçbir şey göndermeyen bir nöral sesim.',
+  ja_JP:
+    'こんにちは。お使いのパソコンで動くニューラル音声です。インターネットには何も送信しません。',
+  ko_KR:
+    '안녕하세요. 저는 이 컴퓨터에서 작동하는 신경망 음성이며 인터넷으로 아무것도 보내지 않습니다.',
+  id_ID:
+    'Halo, saya suara neural yang berjalan di komputer Anda, tanpa mengirim apa pun ke internet.',
   zh_CN: '您好，我是在您的电脑上运行的神经网络语音，不会向互联网发送任何内容。',
 };
 
@@ -79,8 +90,10 @@ export interface ArchivosVoz {
   modelo: string;
   /** Solo Kokoro: ruta absoluta de `voices.bin` del mismo paquete. */
   voces?: string;
-  /** Ruta absoluta de `tokens.txt` de la misma voz. */
-  tokens: string;
+  /** Ruta absoluta de `tokens.txt` de la misma voz (Supertonic no lo usa). */
+  tokens?: string;
+  /** Solo Supertonic: opción del programa → ruta absoluta del archivo del paquete. */
+  supertonic?: Readonly<Record<string, string>>;
   /** Ruta absoluta de la carpeta `espeak-ng-data` de la misma voz (las de Piper con léxico no la traen). */
   datosEspeak?: string;
   /** Rutas absolutas de los léxicos de la voz (chino: los ideogramas no pasan por espeak-ng). */
@@ -308,6 +321,7 @@ export class TextoAVoz {
       throw new ErrorWolf('herramientas.voz_no_instalada', 'Esa voz no está instalada.');
     }
     const kokoro = voz.motor === 'kokoro';
+    const supertonic = voz.motor === 'supertonic';
     // Con léxico (chino): los archivos que pide la voz del catálogo tienen que estar todos.
     const lexico = voz.lexico ? (archivos.lexico ?? []) : [];
     const reglas = voz.reglas ? (archivos.reglas ?? []) : [];
@@ -328,11 +342,24 @@ export class TextoAVoz {
     ) {
       throw fallo();
     }
+    const deSupertonic = Object.keys(ARCHIVOS_SUPERTONIC).map((o) => archivos.supertonic?.[o]);
+    if (
+      supertonic &&
+      (deSupertonic.some((r) => typeof r !== 'string') ||
+        !Number.isInteger(voz.sid) ||
+        voz.sid! < 0 ||
+        voz.sid! > 9 ||
+        !/^[a-z]{2}$/.test(voz.lang ?? ''))
+    ) {
+      throw fallo();
+    }
+    if (!supertonic && typeof archivos.tokens !== 'string') throw fallo();
     // Piper: o fonetiza con espeak-ng o trae su léxico.
-    if (!kokoro && typeof archivos.datosEspeak !== 'string' && lexico.length === 0) throw fallo();
+    if (!kokoro && !supertonic && typeof archivos.datosEspeak !== 'string' && lexico.length === 0)
+      throw fallo();
     const rutas = [
       archivos.modelo,
-      archivos.tokens,
+      ...(supertonic ? (deSupertonic as string[]) : [archivos.tokens!]),
       ...(typeof archivos.datosEspeak === 'string' ? [archivos.datosEspeak] : []),
       ...(kokoro ? [archivos.voces!] : []),
       ...lexico,
@@ -361,25 +388,32 @@ export class TextoAVoz {
       // Mayor escala = más lento: la velocidad pedida es su inverso.
       const escala = (1 / o.velocidad).toFixed(3);
       const args = [
-        ...(kokoro
+        ...(supertonic
           ? [
-              `--kokoro-model=${archivos.modelo}`,
-              `--kokoro-voices=${archivos.voces!}`,
-              `--kokoro-tokens=${archivos.tokens}`,
-              `--kokoro-data-dir=${archivos.datosEspeak!}`,
-              ...(voz.lang ? [`--kokoro-lang=${voz.lang}`] : []),
-              ...(lexico.length > 0 ? [`--kokoro-lexicon=${lexico.join(',')}`] : []),
-              `--kokoro-length-scale=${escala}`,
+              ...Object.keys(ARCHIVOS_SUPERTONIC).map((o, i) => `--${o}=${deSupertonic[i]!}`),
+              `--lang=${voz.lang!}`,
               `--sid=${voz.sid!}`,
+              `--speed=${o.velocidad.toFixed(3)}`,
             ]
-          : [
-              `--vits-model=${archivos.modelo}`,
-              `--vits-tokens=${archivos.tokens}`,
-              ...(lexico.length > 0
-                ? [`--vits-lexicon=${lexico[0]!}`]
-                : [`--vits-data-dir=${archivos.datosEspeak!}`]),
-              `--vits-length-scale=${escala}`,
-            ]),
+          : kokoro
+            ? [
+                `--kokoro-model=${archivos.modelo}`,
+                `--kokoro-voices=${archivos.voces!}`,
+                `--kokoro-tokens=${archivos.tokens}`,
+                `--kokoro-data-dir=${archivos.datosEspeak!}`,
+                ...(voz.lang ? [`--kokoro-lang=${voz.lang}`] : []),
+                ...(lexico.length > 0 ? [`--kokoro-lexicon=${lexico.join(',')}`] : []),
+                `--kokoro-length-scale=${escala}`,
+                `--sid=${voz.sid!}`,
+              ]
+            : [
+                `--vits-model=${archivos.modelo}`,
+                `--vits-tokens=${archivos.tokens}`,
+                ...(lexico.length > 0
+                  ? [`--vits-lexicon=${lexico[0]!}`]
+                  : [`--vits-data-dir=${archivos.datosEspeak!}`]),
+                `--vits-length-scale=${escala}`,
+              ]),
         ...(reglas.length > 0 ? [`--tts-rule-fsts=${reglas.join(',')}`] : []),
         `--num-threads=${hilos}`,
         `--output-filename=${salida}`,

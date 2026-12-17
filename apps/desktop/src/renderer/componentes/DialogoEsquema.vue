@@ -173,7 +173,7 @@ const lista = (c: string[]): string => c.join(', ');
 
           <h4>{{ t.columnas }}</h4>
           <div class="caja">
-            <table class="tabla">
+            <table class="wc-tabla tabla">
               <thead>
                 <tr>
                   <th scope="col">{{ t.col.nombre }}</th>

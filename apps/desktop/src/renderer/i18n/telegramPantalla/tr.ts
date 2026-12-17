@@ -91,7 +91,6 @@ export const telegramPantallaTr: TextosTelegramPantalla = {
     seguridad: 'Güvenlik (PIN)',
   },
   indicador: {
-    bloqueado: 'Telegram: uzaktan işlemler kilitli',
     notificacionTitulo: 'Telegram uzaktan işlemleri kilitlendi',
     notificacion:
       '5 kez yanlış PIN girildi. Sohbetten işlemler {hora} saatine kadar kilitli. Telegram’a da bildirildi.',

@@ -1596,10 +1596,6 @@ export const trExtra: TextosParciales = {
       sentidoRecibido: 'Alındı',
       sentidoEnviado: 'Gönderildi',
       sentidoSistema: 'Sistem',
-      indicadorSin: 'Telegram: kurulmadı. Kurmak için tıklayın.',
-      indicadorConectado: 'Telegram: bağlı. Ayarları açmak için tıklayın.',
-      indicadorDesconectado: 'Telegram: bağlı değil. Ayarları açmak için tıklayın.',
-      indicadorError: 'Telegram: hata. Ne olduğunu görmek için tıklayın.',
       errorGuardar: 'Telegram değişikliği kaydedilemedi',
       titulo: 'Telegram',
       descripcion:
@@ -5624,7 +5620,7 @@ export const trExtra: TextosParciales = {
       sinModelo:
         "Yanıt verebilmem için bir yapay zekâ modeline ihtiyacım var ve şu an hiçbiri yok. Seçenek 1 (yerel ve özel): Hizmetler bölümünde Ollama'yı açın ve YZ › Yerel modeller bölümünden bir model kurun (örneğin llama3.2). Seçenek 2: Aşağıdaki seçiciden bir bulut sağlayıcısı seçin.",
     },
-    titulo: 'Zen-Pas, WolfCore Dev asistanı',
+    titulo: 'Asistan',
     abrir: 'Asistan Zen-Pas’yu aç',
     cerrar: 'Zen-Pas’yu kapat',
     ayudaMover: 'Taşımak için sürükleyin veya ok tuşlarını kullanın; Esc paneli kapatır',
@@ -6480,18 +6476,12 @@ export const trExtra: TextosParciales = {
       sinAudioEtiqueta: 'ses yazıya dökmez',
       sinAudioNota: 'Ses yazıya dökmeyenler: {nombres}.',
       nubeLecturaTitulo: 'Bir sağlayıcının sesi (isteğe bağlı)',
-      nubeLecturaIntro:
-        'Varsayılan olarak yanıtlar bu bilgisayarda sesli okunur. OpenAI’nin ya da başka bir uyumlu sağlayıcının sesini tercih ederseniz buradan seçin. Telegram botu bu bilgisayarın sesleriyle yanıt vermeye devam eder.',
       modeloVoz: 'Ses modeli',
       modeloVozEjemplo: 'örn. gpt-4o-mini-tts',
       vozNube: 'Sağlayıcının sesi',
       vozNubeEjemplo: 'örn. alloy',
       sinVozEtiqueta: 'ses yok',
       sinVozNota: 'Ses sunmayanlar: {nombres}.',
-      sinProveedoresLectura:
-        'Ses sunan sağlayıcı yok. OpenAI türünde bir sağlayıcı (ya da /audio/speech sunan uyumlu bir sağlayıcı) ekleyin.',
-      agregarAyudaLectura:
-        'OpenAI ses sunar (gpt-4o-mini-tts, tts-1): “Sağlayıcı ekle”de OpenAI’yi seçin.',
       avisoNubeLectura:
         '{proveedor} ile sesli okunan yanıtların metni bilgisayarınızdan çıkar ve bu hizmete gider: Zen-Pas ve Sohbet yanıtları, yerel bir model yazsa bile, ekli belgelerden alınan metin dahil. Yollar ve anahtara benzeyen her şey gönderilmez.',
       aceptoNubeLectura: 'Metnin bilgisayarımdan çıktığını anlıyorum',

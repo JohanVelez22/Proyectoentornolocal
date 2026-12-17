@@ -132,7 +132,7 @@ function confirmarBorrar(): void {
       <NButton
         size="small"
         :type="accion === 'iniciar' ? 'primary' : accion === 'detener' ? 'error' : 'default'"
-        :ghost="accion !== 'iniciar'"
+        ghost
         :loading="ocupado(workspace.id)"
         :disabled="ocupado(workspace.id) || (accion === 'iniciar' && !workspace.elementos.length)"
         @click="operar(workspace, accion)"

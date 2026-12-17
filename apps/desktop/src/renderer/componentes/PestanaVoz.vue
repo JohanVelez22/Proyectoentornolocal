@@ -396,11 +396,13 @@ function probar(): void {
         class="vias"
         aria-labelledby="voz-como-transcribe"
       >
-        <NRadioButton value="local" data-testid="voz-via-local">{{ t.viaLocal }}</NRadioButton>
-        <NRadioButton value="proveedor" data-testid="voz-via-proveedor">{{
+        <NRadioButton value="local" data-tono="ok" data-testid="voz-via-local">{{
+          t.viaLocal
+        }}</NRadioButton>
+        <NRadioButton value="proveedor" data-tono="info" data-testid="voz-via-proveedor">{{
           t.viaProveedor
         }}</NRadioButton>
-        <NRadioButton value="ninguna" data-testid="voz-via-ninguna">{{
+        <NRadioButton value="ninguna" data-tono="neutro" data-testid="voz-via-ninguna">{{
           t.viaNinguna
         }}</NRadioButton>
       </NRadioGroup>

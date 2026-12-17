@@ -502,7 +502,7 @@ function quitarMotor(): void {
 }
 .destino.activo {
   border-color: var(--acento);
-  box-shadow: 0 0 0 1px var(--acento);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--acento) 12%, transparent);
 }
 .destino:focus-visible {
   outline: 2px solid var(--acento);
@@ -559,7 +559,7 @@ function quitarMotor(): void {
 }
 .operacion.activa {
   border-color: var(--acento);
-  box-shadow: 0 0 0 1px var(--acento);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--acento) 12%, transparent);
 }
 .operacion:focus-visible {
   outline: 2px solid var(--acento);

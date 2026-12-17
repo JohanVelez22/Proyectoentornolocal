@@ -299,10 +299,10 @@ const recientes = computed(() => [...accesos.value].reverse());
 <template>
   <div class="herr compartir">
     <NRadioGroup v-model:value="modo" name="compartir-modo" data-testid="compartir-modo">
-      <NRadioButton value="enlace" data-testid="compartir-modo-enlace">{{
+      <NRadioButton value="enlace" data-tono="info" data-testid="compartir-modo-enlace">{{
         t.modo.enlace
       }}</NRadioButton>
-      <NRadioButton value="ftp" data-testid="compartir-modo-ftp"
+      <NRadioButton value="ftp" data-tono="ok" data-testid="compartir-modo-ftp"
         >{{ t.modo.ftp }}<span v-if="ftpActivo" class="punto" :title="t.modo.activo"
       /></NRadioButton>
     </NRadioGroup>
@@ -401,10 +401,12 @@ const recientes = computed(() => [...accesos.value].reverse());
 
           <div class="herr-etiqueta">{{ t.tunel }}</div>
           <NRadioGroup v-model:value="proveedor" name="compartir-tunel">
-            <NRadioButton value="cloudflare-rapido">{{
+            <NRadioButton value="cloudflare-rapido" data-tono="aviso">{{
               t.tuneles['cloudflare-rapido']
             }}</NRadioButton>
-            <NRadioButton value="ngrok" :disabled="!ngrokListo">{{ t.tuneles.ngrok }}</NRadioButton>
+            <NRadioButton value="ngrok" data-tono="info" :disabled="!ngrokListo">{{
+              t.tuneles.ngrok
+            }}</NRadioButton>
           </NRadioGroup>
           <p v-if="!ngrokListo" class="herr-tenue">{{ t.ngrokSinToken }}</p>
 
@@ -460,18 +462,18 @@ const recientes = computed(() => [...accesos.value].reverse());
         <template v-if="recepcion">
           <div class="herr-etiqueta">{{ tr.recibidos }}</div>
           <p v-if="recibidos.length === 0" class="herr-tenue">{{ tr.vacioRecibidos }}</p>
-          <table v-else class="registro" data-testid="compartir-recibidos">
+          <table v-else class="wc-tabla registro" data-testid="compartir-recibidos">
             <thead>
               <tr>
                 <th>{{ tr.col.hora }}</th>
-                <th>{{ tr.col.nombre }}</th>
+                <th class="larga">{{ tr.col.nombre }}</th>
                 <th class="num">{{ tr.col.tamano }}</th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="(a, i) in recibidos" :key="`${a.hora}-${i}`">
                 <td>{{ hora(a.hora) }}</td>
-                <td class="mono ruta">
+                <td class="larga mono ruta">
                   {{ a.nombre }}
                   <NTag
                     v-if="a.ejecutable"
@@ -610,18 +612,18 @@ const recientes = computed(() => [...accesos.value].reverse());
         <template v-if="recibiendo && recepcion">
           <div class="herr-etiqueta">{{ tr.recibidos }}</div>
           <p v-if="recibidos.length === 0" class="herr-tenue">{{ tr.vacioRecibidos }}</p>
-          <table v-else class="registro" data-testid="compartir-recibidos">
+          <table v-else class="wc-tabla registro" data-testid="compartir-recibidos">
             <thead>
               <tr>
                 <th>{{ tr.col.hora }}</th>
-                <th>{{ tr.col.nombre }}</th>
+                <th class="larga">{{ tr.col.nombre }}</th>
                 <th class="num">{{ tr.col.tamano }}</th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="(a, i) in recibidos" :key="`${a.hora}-${i}`">
                 <td>{{ hora(a.hora) }}</td>
-                <td class="mono ruta">
+                <td class="larga mono ruta">
                   {{ a.nombre }}
                   <NTag
                     v-if="a.ejecutable"
@@ -669,12 +671,12 @@ const recientes = computed(() => [...accesos.value].reverse());
           :titulo="t.registro.vacioTitulo"
           :texto="t.registro.vacioTexto"
         />
-        <table v-else class="registro" data-testid="compartir-registro">
+        <table v-else class="wc-tabla registro" data-testid="compartir-registro">
           <thead>
             <tr>
               <th>{{ t.registro.col.hora }}</th>
               <th>{{ t.registro.col.ip }}</th>
-              <th>{{ t.registro.col.ruta }}</th>
+              <th class="larga">{{ t.registro.col.ruta }}</th>
               <th class="num">{{ t.registro.col.codigo }}</th>
             </tr>
           </thead>
@@ -682,7 +684,7 @@ const recientes = computed(() => [...accesos.value].reverse());
             <tr v-for="(a, i) in recientes" :key="`${a.hora}-${i}`">
               <td>{{ hora(a.hora) }}</td>
               <td class="mono">{{ a.ip }}</td>
-              <td class="mono ruta">
+              <td class="larga mono ruta">
                 <template v-if="a.ruta !== null"
                   >{{ a.metodo !== 'GET' ? `${a.metodo} ` : '' }}{{ a.ruta }}</template
                 >

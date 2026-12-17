@@ -82,7 +82,7 @@ const grupos = CATEGORIAS.map((c) => ({
 }
 .tipo.activo {
   border-color: var(--acento);
-  box-shadow: 0 0 0 1px var(--acento);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--acento) 12%, transparent);
   background: rgba(var(--acento-rgb), 0.06);
 }
 .marca {

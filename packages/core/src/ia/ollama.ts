@@ -11,6 +11,7 @@ import {
   type ContextoCliente,
   type ModeloIa,
 } from './proveedores';
+import { camposRazonar } from './razonamiento';
 
 export const SUGERIDOS = ['llama3.2', 'qwen2.5-coder', 'mistral', 'nomic-embed-text'];
 
@@ -620,9 +621,11 @@ export function clienteIaOllama(ctx: ContextoCliente): ClienteIa {
             })),
           ],
           stream: true,
+          ...camposRazonar('ollama', modelo, o?.razonar),
           options: {
             num_predict: ctx.maxTokens(o),
             ...(o?.contextoTokens ? { num_ctx: o.contextoTokens } : {}),
+            ...(o?.temperatura !== undefined ? { temperature: o.temperatura } : {}),
           },
           ...(o?.keepAlive && /^\d{1,4}[smh]$/.test(o.keepAlive)
             ? { keep_alive: o.keepAlive }

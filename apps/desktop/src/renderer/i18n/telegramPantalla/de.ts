@@ -93,7 +93,6 @@ export const telegramPantallaDe: TextosTelegramPantalla = {
     seguridad: 'Sicherheit (PIN)',
   },
   indicador: {
-    bloqueado: 'Telegram: Fernaktionen gesperrt',
     notificacionTitulo: 'Telegram-Fernaktionen gesperrt',
     notificacion:
       'Es gab 5 falsche PINs. Aktionen aus dem Chat sind bis {hora} gesperrt. Telegram wurde ebenfalls benachrichtigt.',

@@ -140,4 +140,26 @@ export const r19En: TextosR19 = {
     deOtros: 'What other people write on GitHub is shown as is; nothing opens by itself.',
     archivos: 'Files',
   },
+  ia: {
+    pensar: 'Think harder',
+    pensarSi:
+      'Think harder is on: the model reasons before answering and takes longer. Click for direct answers.',
+    pensarNo:
+      'The model answers directly (fastest). Click to make it think harder on difficult questions.',
+    masModelos: 'More models',
+    claveGratis: 'Use a free key…',
+    respaldo: (p: string): string => `This computer’s model answered because ${p} could not.`,
+    suscripcion: (donde: string): string =>
+      `Already paying for Claude, ChatGPT or Gemini? Those subscriptions work with their official programs, in ${donde}. The chat and the assistant use API keys (some are free) or a model on this computer.`,
+    supertonic: (i: string): string =>
+      `4 voices that speak ${i}. Less than half the size of Kokoro, and faster.`,
+    geminiGratis:
+      'Very natural voices, free with a Google AI Studio key, with a daily limit. On the free tier, Google may use the texts to improve its products.',
+    lecturaIntro:
+      "By default, answers are read aloud on this computer. If you prefer a voice from Google Gemini (free with your key), OpenAI or another compatible provider, choose it here. The Telegram bot keeps answering with this computer's voices.",
+    lecturaSinProveedor:
+      'There is no provider with voices. Add Google Gemini (free with an AI Studio key), OpenAI or a compatible one that offers /audio/speech.',
+    lecturaAgregar:
+      'Google Gemini has free voices and OpenAI offers its own (gpt-4o-mini-tts): in “Add provider” choose either one.',
+  },
 };

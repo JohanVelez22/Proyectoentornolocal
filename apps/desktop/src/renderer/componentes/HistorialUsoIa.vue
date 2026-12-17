@@ -305,11 +305,11 @@ function pedirBorrar(): void {
 
         <h3>{{ t.tablaTitulo }}</h3>
         <div class="tabla-caja">
-          <table class="tabla" data-testid="uso-tabla">
+          <table class="wc-tabla tabla" data-testid="uso-tabla">
             <thead>
               <tr>
                 <th>{{ t.colProveedor }}</th>
-                <th>{{ t.colModelo }}</th>
+                <th class="larga">{{ t.colModelo }}</th>
                 <th class="num">{{ t.colSolicitudes }}</th>
                 <th class="num">{{ t.colErrores }}</th>
                 <th class="num">{{ t.colEntrada }}</th>
@@ -320,7 +320,7 @@ function pedirBorrar(): void {
             <tbody>
               <tr v-for="f in resumen.porModelo" :key="`${f.proveedor}|${f.modelo}`">
                 <td :title="f.proveedor">{{ f.proveedor }}</td>
-                <td class="mono" :title="f.modelo">{{ f.modelo }}</td>
+                <td class="larga mono" :title="f.modelo">{{ f.modelo }}</td>
                 <td class="num">{{ num(f.solicitudes) }}</td>
                 <td class="num">{{ f.errores ? num(f.errores) : '—' }}</td>
                 <td class="num">{{ f.estimadas ? '≈ ' : '' }}{{ num(f.entrada) }}</td>

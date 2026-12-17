@@ -8,6 +8,7 @@ import { clienteOpenAi } from './clienteOpenAi';
 import { errorIa } from './errores';
 import { PLAZO_IA_MS, type FetchIa } from './http';
 import { clienteIaOllama } from './ollama';
+import { conRazonamiento } from './razonamiento';
 import { envolverUsoIa, type OpcionesUsoIa } from './usoIa';
 
 export const TIPOS_PROVEEDOR_IA = [
@@ -375,6 +376,13 @@ export interface OpcionesChatIa {
    * demás proveedores lo ignoran.
    */
   keepAlive?: string;
+  /**
+   * `false`: contestar directo, sin pensar antes (lo rápido, para conversar); `true`: pensar más.
+   * Sin él, lo que haga el modelo por omisión. Ver `razonamiento.ts`.
+   */
+  razonar?: boolean;
+  /** Solo un Ollama: menos temperatura = respuestas más firmes y menos inventadas. */
+  temperatura?: number;
 }
 
 export interface ClienteIa {
@@ -409,6 +417,8 @@ export interface OpcionesClienteIa {
   uso?: OpcionesUsoIa;
 }
 
+/** Tope de cualquier respuesta (con «Pensar más», lo pensado también cuenta). */
+export const MAX_TOKENS_RESPUESTA = 8192;
 /** Tope de la respuesta de un mensaje de prueba. */
 export const MAX_TOKENS_PRUEBA = 16;
 
@@ -447,7 +457,7 @@ export function crearClienteIa(
     },
     maxTokens(op) {
       const n = op?.maxTokens ?? MAX_TOKENS_PRUEBA;
-      return Number.isInteger(n) && n >= 1 ? Math.min(n, 4096) : MAX_TOKENS_PRUEBA;
+      return Number.isInteger(n) && n >= 1 ? Math.min(n, MAX_TOKENS_RESPUESTA) : MAX_TOKENS_PRUEBA;
     },
   };
   const cliente = ((): ClienteIa => {
@@ -462,9 +472,10 @@ export function crearClienteIa(
         return clienteOpenAi(ctx);
     }
   })();
+  const listo = conRazonamiento(cliente, ctx.base, c.tipo);
   return o.uso
-    ? envolverUsoIa(cliente, { proveedor: c.nombre, local: esProveedorLocal(c) }, o.uso)
-    : cliente;
+    ? envolverUsoIa(listo, { proveedor: c.nombre, local: esProveedorLocal(c) }, o.uso)
+    : listo;
 }
 
 /** Un Ollama en este equipo (127.0.0.1 o [::1]) no saca nada de él. */

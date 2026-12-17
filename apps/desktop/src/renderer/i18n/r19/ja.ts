@@ -139,4 +139,25 @@ export const r19Ja: TextosR19 = {
     deOtros: 'GitHub で他の人が書いた内容はそのまま表示され、自動で何かが開くことはありません。',
     archivos: 'ファイル',
   },
+  ia: {
+    pensar: 'じっくり考える',
+    pensarSi:
+      '「じっくり考える」がオンです。モデルは推論してから答えるため時間がかかります。クリックすると直接答えます。',
+    pensarNo: 'モデルは直接答えます（最速）。難しい質問をじっくり考えさせるにはクリックします。',
+    masModelos: 'その他のモデル',
+    claveGratis: '無料のキーを使う…',
+    respaldo: (p: string): string => `${p} が応答できなかったため、このPCのモデルが答えました。`,
+    suscripcion: (donde: string): string =>
+      `Claude、ChatGPT、Gemini を契約済みですか？その契約は「${donde}」にある公式プログラムで使います。チャットとアシスタントは API キー（無料のものもあります）かこのPCのモデルを使います。`,
+    supertonic: (i: string): string =>
+      `4 種類の音声。対応言語: ${i}。Kokoro の半分以下のサイズで、より高速です。`,
+    geminiGratis:
+      'Google AI Studio のキーがあれば、とても自然な音声を無料で使えます（1日の上限あり）。無料枠では、Google が製品改善のためにテキストを使うことがあります。',
+    lecturaIntro:
+      '既定では、回答はこのパソコンで読み上げます。Google Gemini（ご自身のキーで無料）、OpenAI、その他の互換プロバイダーの音声を使いたい場合は、ここで選んでください。Telegram ボットは引き続きこのパソコンの音声で答えます。',
+    lecturaSinProveedor:
+      '音声のあるプロバイダーがありません。Google Gemini（AI Studio のキーで無料）、OpenAI、または /audio/speech に対応した互換プロバイダーを追加してください。',
+    lecturaAgregar:
+      'Google Gemini には無料の音声があり、OpenAI も音声（gpt-4o-mini-tts）を提供しています。「プロバイダーを追加」でどちらかを選んでください。',
+  },
 };

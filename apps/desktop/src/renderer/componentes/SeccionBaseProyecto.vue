@@ -176,6 +176,7 @@ function respaldar(): void {
         v-if="estado === 'apagado'"
         size="small"
         type="primary"
+        ghost
         :loading="ocupado('encender')"
         data-testid="base-encender"
         @click="encender"

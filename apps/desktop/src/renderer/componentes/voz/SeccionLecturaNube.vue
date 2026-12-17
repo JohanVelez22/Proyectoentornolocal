@@ -75,11 +75,9 @@ const opcionesProveedor = computed(() => [
 const nombresSinVoz = computed(() => (estado.value?.sinVoz ?? []).map((p) => p.nombre).join(', '));
 const modeloSugerido = computed(() => proveedor.value?.modeloSugerido ?? '');
 const vozSugerida = computed(() => proveedor.value?.vozSugerida ?? '');
-/** OpenAI publica su lista de voces: se elige de ella. Un compatible la escribe a mano. */
-const opcionesVoz = computed(() =>
-  proveedor.value?.tipo === 'openai'
-    ? (estado.value?.vocesOpenAi ?? []).map((v) => ({ label: v, value: v }))
-    : null,
+/** OpenAI y Gemini publican su lista de voces: se elige de ella. Un compatible la escribe a mano. */
+const opcionesVoz = computed(
+  () => proveedor.value?.voces?.map((v) => ({ label: v, value: v })) ?? null,
 );
 const vozElegida = computed({
   get: () => voz.value || vozSugerida.value,
@@ -155,14 +153,14 @@ async function quitar(): Promise<void> {
 <template>
   <section class="lectura-nube" data-testid="voz-lectura-nube">
     <h4>{{ t.nubeLecturaTitulo }}</h4>
-    <p class="tenue">{{ t.nubeLecturaIntro }}</p>
+    <p class="tenue">{{ textos.r19.ia.lecturaIntro }}</p>
 
     <NAlert
       v-if="estado && estado.proveedores.length === 0"
       type="info"
       data-testid="voz-lectura-sin-proveedores"
     >
-      {{ t.sinProveedoresLectura }}
+      {{ textos.r19.ia.lecturaSinProveedor }}
     </NAlert>
     <template v-else-if="estado">
       <div class="campos tres">
@@ -213,7 +211,9 @@ async function quitar(): Promise<void> {
           {{ t.aceptoNubeLectura }}
         </NCheckbox>
       </div>
-      <p class="tenue">{{ t.costeLectura }}</p>
+      <p class="tenue">
+        {{ proveedor?.tipo === 'gemini' ? textos.r19.ia.geminiGratis : t.costeLectura }}
+      </p>
     </template>
 
     <div class="agregar">
@@ -229,7 +229,7 @@ async function quitar(): Promise<void> {
         ></template>
         {{ t.agregarProveedor }}
       </NButton>
-      <span class="tenue">{{ t.agregarAyudaLectura }}</span>
+      <span class="tenue">{{ textos.r19.ia.lecturaAgregar }}</span>
     </div>
 
     <div class="pie">

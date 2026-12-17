@@ -136,7 +136,7 @@ const descartar = (id?: string): Promise<unknown> =>
 <template>
   <div class="herr">
     <div class="herr-fila">
-      <NButton type="primary" @click="abrirForm(null)">{{ t.nuevo }}</NButton>
+      <NButton type="primary" ghost @click="abrirForm(null)">{{ t.nuevo }}</NButton>
     </div>
     <p class="herr-tenue">{{ t.nota }}</p>
 

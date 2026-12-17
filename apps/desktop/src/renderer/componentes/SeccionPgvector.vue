@@ -193,6 +193,7 @@ function instalar(): void {
           v-if="!estado.instalado"
           size="small"
           type="primary"
+          ghost
           :disabled="bloqueado"
           :loading="tarea === 'compilar'"
           @click="instalar"

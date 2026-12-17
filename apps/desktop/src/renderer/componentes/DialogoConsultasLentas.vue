@@ -244,14 +244,14 @@ const MAX = 500;
 
       <div v-else-if="leidas" class="tabla-caja">
         <p v-if="leidas.truncado" class="nota" role="note">{{ t.truncado(MAX) }}</p>
-        <table class="tabla">
+        <table class="wc-tabla wc-tabla--alta tabla">
           <thead>
             <tr>
               <th scope="col" class="num">{{ t.columnas.duracion }}</th>
               <th scope="col" class="num">{{ t.columnas.filas }}</th>
               <th scope="col">{{ t.columnas.base }}</th>
               <th scope="col">{{ t.columnas.fecha }}</th>
-              <th scope="col">{{ t.columnas.sql }}</th>
+              <th class="larga" scope="col">{{ t.columnas.sql }}</th>
               <th scope="col" class="acc">
                 <span class="oculto">{{ t.columnas.acciones }}</span>
               </th>
@@ -265,7 +265,7 @@ const MAX = 500;
               </td>
               <td>{{ e.base ?? t.sinBase }}</td>
               <td class="fecha">{{ fecha(e.fecha) }}</td>
-              <td class="sql-celda">
+              <td class="larga sql-celda">
                 <NTooltip v-if="literales[e.id] === undefined && e.sqlNormalizado === null">
                   <template #trigger>
                     <code class="sql oculto-sql">{{ t.sqlOculto }}</code>

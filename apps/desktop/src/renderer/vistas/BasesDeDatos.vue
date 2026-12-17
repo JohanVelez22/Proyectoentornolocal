@@ -562,6 +562,7 @@ const textoSinMotor = computed(() =>
           <NButton
             size="small"
             type="primary"
+            ghost
             :disabled="!encendido || ocupadaBd"
             @click="dlgNueva = true"
           >
@@ -707,6 +708,7 @@ const textoSinMotor = computed(() =>
           <NButton
             size="small"
             type="primary"
+            ghost
             :loading="ocupado('encender') || servicio?.estado === 'iniciando'"
             :disabled="servicio?.estado === 'iniciando'"
             @click="encender"
@@ -759,6 +761,7 @@ const textoSinMotor = computed(() =>
             v-if="vistaGestor.principal && vistaGestor.principal !== 'abrir'"
             size="small"
             type="primary"
+            ghost
             :loading="ocupado('encender-php') || ocupado('encender')"
             data-testid="desbloquear-gestor"
             @click="desbloquearGestor(vistaGestor.principal)"
@@ -791,7 +794,7 @@ const textoSinMotor = computed(() =>
             {{ textos.estadosVacios.basesSinBases.accion }}
           </NButton>
         </EstadoVacio>
-        <table v-else class="tabla">
+        <table v-else class="wc-tabla tabla">
           <thead>
             <tr>
               <th scope="col">{{ t.columnas.nombre }}</th>
@@ -1184,7 +1187,7 @@ const textoSinMotor = computed(() =>
   gap: var(--wc-esp-1) var(--wc-esp-2);
 }
 .num {
-  text-align: right !important;
+  text-align: center;
   font-family: var(--fuente-mono);
   font-size: 12.5px;
   white-space: nowrap;

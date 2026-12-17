@@ -277,6 +277,7 @@ function abrir(url: string): void {
       <NButton
         size="small"
         :type="sitios.lista.length === 0 ? 'default' : 'primary'"
+        :ghost="sitios.lista.length > 0"
         :quaternary="sitios.lista.length === 0"
         class="nuevo-proyecto"
         @click="nuevoProyecto"

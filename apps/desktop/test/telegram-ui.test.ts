@@ -11,7 +11,7 @@ const RENDERER = join(__dirname, '..', 'src', 'renderer');
 const leer = (...r: string[]): string => readFileSync(join(RENDERER, ...r), 'utf8');
 const TARJETA = leer('componentes', 'telegram', 'PestanaConexion.vue');
 const MODELO = leer('componentes', 'telegram', 'PestanaModelo.vue');
-const INDICADOR = leer('componentes', 'IndicadorTelegram.vue');
+const BLOQUEO = leer('composables', 'useBloqueoTelegram.ts');
 const MARCO = leer('componentes', 'Marco.vue');
 
 function estado(extra: Partial<EstadoTelegram> = {}): EstadoTelegram {
@@ -101,26 +101,17 @@ describe('store de Telegram: el indicador junto a la campana', () => {
   });
 });
 
-describe('tarjeta e indicador de Telegram (código)', () => {
-  it('el indicador va junto a la campana y abre la pantalla Telegram con foco, en un solo clic', () => {
-    expect(MARCO).toMatch(/<CampanaAvisos[^>]*\/>\s*<IndicadorTelegram/);
-    expect(MARCO).toMatch(
-      /name: 'telegram',\s*params: \{ pestana: 'conexion' \},\s*query: \{ foco: 'telegram' \}/,
-    );
+describe('tarjeta de Telegram (código)', () => {
+  it('sin icono en la barra superior: se llega por el menú y la vista aplica el foco', () => {
+    expect(MARCO).not.toMatch(/<IndicadorTelegram/);
     expect(TARJETA).toMatch(/data-foco="telegram"/);
     expect(leer('vistas', 'Telegram.vue')).toMatch(/useFoco\(\)/);
   });
 
-  it('el indicador distingue sus cuatro estados con etiqueta propia, sin depender del color', () => {
-    for (const k of [
-      'indicadorConectado',
-      'indicadorDesconectado',
-      'indicadorError',
-      'indicadorSin',
-    ]) {
-      expect(INDICADOR).toContain(k);
-    }
-    expect(INDICADOR).toMatch(/:aria-label="etiqueta"/);
+  it('quitar el icono no quita el aviso de acciones bloqueadas por PIN incorrectos', () => {
+    expect(MARCO).toMatch(/useBloqueoTelegram\(\)/);
+    expect(BLOQUEO).toMatch(/telegram\.bloqueadoHasta/);
+    expect(BLOQUEO).toMatch(/notification\.error/);
   });
 
   it('el token se pega en un campo enmascarado y la ventana nunca lo lee de vuelta', () => {
@@ -175,7 +166,7 @@ describe('tarjeta e indicador de Telegram (código)', () => {
   });
 
   it('ni la tarjeta ni el indicador usan Node ni el token', () => {
-    for (const f of [TARJETA, INDICADOR, leer('stores', 'telegram.ts')]) {
+    for (const f of [TARJETA, BLOQUEO, leer('stores', 'telegram.ts')]) {
       expect(f).not.toMatch(/from 'node:|require\(|process\./);
     }
   });

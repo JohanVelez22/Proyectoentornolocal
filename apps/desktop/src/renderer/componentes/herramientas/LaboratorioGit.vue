@@ -375,8 +375,8 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
       </div>
 
       <NRadioGroup v-model:value="modo" size="small" :aria-label="t.modos" data-testid="lab-modo">
-        <NRadioButton value="guiado">{{ t.modoGuiado }}</NRadioButton>
-        <NRadioButton value="libre">{{ t.modoLibre }}</NRadioButton>
+        <NRadioButton value="guiado" data-tono="ok">{{ t.modoGuiado }}</NRadioButton>
+        <NRadioButton value="libre" data-tono="info">{{ t.modoLibre }}</NRadioButton>
       </NRadioGroup>
 
       <section v-if="modo === 'guiado'" class="conflicto" data-testid="lab-conflicto">

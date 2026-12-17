@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { NRadioButton, NRadioGroup } from 'naive-ui';
+import { LogoWhatsapp, PaperPlaneOutline } from '@vicons/ionicons5';
+import { NIcon, NRadioButton, NRadioGroup } from 'naive-ui';
 import SubPestanas from '../componentes/SubPestanas.vue';
 import { computed, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -57,7 +58,11 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="telegram" :class="{ ancho: pestana === 'eventos' }">
+  <div
+    class="telegram wc-seccion-marca"
+    :class="{ ancho: pestana === 'eventos' }"
+    :data-marca="canal"
+  >
     <NRadioGroup
       :value="canal"
       size="medium"
@@ -66,8 +71,16 @@ onMounted(() => {
       data-testid="remoto-canales"
       @update:value="cambiarCanal"
     >
-      <NRadioButton value="telegram" data-canal="telegram">Telegram</NRadioButton>
-      <NRadioButton value="whatsapp" data-canal="whatsapp">WhatsApp</NRadioButton>
+      <NRadioButton value="telegram" data-canal="telegram" data-marca="telegram">
+        <span class="canal"
+          ><NIcon aria-hidden="true"><PaperPlaneOutline /></NIcon>Telegram</span
+        >
+      </NRadioButton>
+      <NRadioButton value="whatsapp" data-canal="whatsapp" data-marca="whatsapp">
+        <span class="canal"
+          ><NIcon aria-hidden="true"><LogoWhatsapp /></NIcon>WhatsApp</span
+        >
+      </NRadioButton>
     </NRadioGroup>
 
     <template v-if="canal === 'whatsapp'">
@@ -103,6 +116,15 @@ onMounted(() => {
 .canales {
   align-self: flex-start;
   margin-bottom: var(--wc-esp-4);
+}
+/* Cada canal lleva siempre su color en el icono, también cuando no es el elegido. */
+.canal {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wc-esp-2);
+}
+.canal .n-icon {
+  color: var(--wc-marca-texto);
 }
 /* Q9: Eventos es una tabla: ocupa todo el ancho de la ventana. */
 .telegram.ancho {

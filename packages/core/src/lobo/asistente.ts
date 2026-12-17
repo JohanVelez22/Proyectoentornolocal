@@ -12,6 +12,7 @@
  */
 import { validarImagenes } from '../chat/imagenes';
 import {
+  CONTEXTO_MINIMO_OLLAMA,
   contextoParaDocumentos,
   prepararDocumentos,
   REGLA_DOCUMENTOS,
@@ -20,10 +21,9 @@ import {
 import { quitarSecretos } from '../chat/guardia';
 import { MAX_DOCUMENTOS_CHAT, PRESUPUESTO_DOCUMENTOS_LOBO } from '../chat/limitesDocumentos';
 import { esModeloEmbeddings, tieneVision } from '../equipo/etiquetasModelo';
-import { ErrorWolf } from '../errores';
+import { ErrorWolf, esErrorWolf, type CodigoError } from '../errores';
 import { errorIa } from '../ia/errores';
 import type { FetchIa } from '../ia/http';
-import { SUGERIDOS } from '../ia/ollama';
 import {
   crearClienteIa,
   esProveedorLocal,
@@ -202,7 +202,18 @@ export interface ResultadoLobo {
   tokens?: { entrada: number; salida: number };
   /** Se tapó algo con aspecto de secreto en la respuesta. */
   enmascarado: boolean;
+  /** Contestó el modelo de este equipo porque el proveedor elegido no pudo (y por qué). */
+  respaldo?: { proveedor: string; codigo: CodigoError };
 }
+
+/** Fallos del proveedor que no dependen de la pregunta: el modelo local puede contestar igual. */
+export const FALLOS_CON_RESPALDO: ReadonlySet<CodigoError> = new Set<CodigoError>([
+  'ia.limite',
+  'ia.sin_saldo',
+  'ia.sin_red',
+  'ia.plazo',
+  'ia.modelo_no_disponible',
+]);
 
 export interface OpcionLobo {
   id: string;
@@ -228,14 +239,33 @@ export interface EstadoLobo {
   proveedores: OpcionLobo[];
 }
 
-/** El modelo local a usar: el primero sugerido que esté instalado y, si no, cualquiera que no sea de embeddings. */
+/**
+ * Familias para conversar, de mejor a peor para este papel: siguen bien las instrucciones, hablan
+ * los idiomas de la app y responden rápido en un equipo normal. Los de programar y los que solo
+ * saben pensar en voz alta van al final: sirven, pero conversan peor o tardan más.
+ */
+const PARA_CONVERSAR = [
+  'qwen3.5',
+  'gemma4',
+  'gemma3',
+  'qwen3',
+  'llama3.2',
+  'llama3.1',
+  'ministral',
+  'mistral',
+  'phi4-mini',
+  'qwen2.5',
+] as const;
+const PEOR_PARA_CONVERSAR = /coder|code|-r1|thinking|reasoning|qwq|math|-vl\b/i;
+
+/** El modelo local a usar: el mejor para conversar de los instalados (nunca uno de embeddings). */
 export function elegirModeloLocal(instalados: readonly string[]): string | null {
   const chat = instalados.filter((m) => !esModeloEmbeddings(m));
-  for (const s of SUGERIDOS) {
+  for (const s of PARA_CONVERSAR) {
     const hallado = chat.find((m) => m === s || m.startsWith(`${s}:`));
     if (hallado) return hallado;
   }
-  return chat[0] ?? null;
+  return chat.find((m) => !PEOR_PARA_CONVERSAR.test(m)) ?? chat[0] ?? null;
 }
 
 /** Acota y limpia el historial que manda la ventana: lo último que quepa, alternado y sin secretos. */
@@ -273,6 +303,15 @@ export function historialLobo(v: unknown, o: { nube: boolean }): MensajeChatIa[]
   return salida;
 }
 
+/**
+ * Cómo contestar (Zen-Pas y el Chat). Corto a propósito: un modelo pequeño sigue mejor pocas reglas
+ * concretas que una página de consejos, y cada línea de más retrasa la primera palabra.
+ */
+export const ESTILO_RESPUESTA =
+  'Cómo contestar: empieza por la respuesta, sin repetir la pregunta ni presentarte. Si hay que hacer algo, da pasos numerados, cada uno con una sola acción y el nombre exacto del botón o del comando. Ante un error, di primero la causa más probable, luego cómo arreglarlo y cómo comprobar que quedó bien. Si falta un dato imprescindible, haz una sola pregunta. Si no lo sabes o no estás seguro, dilo: nunca inventes nombres, cifras ni funciones.';
+/** Temperatura de un modelo local: respuestas firmes y con pocas invenciones. */
+export const TEMPERATURA_CHARLA = 0.4;
+
 function instrucciones(idioma: string, acciones: string | null): string {
   const lengua = NOMBRES_IDIOMA_IA[idioma] ?? 'English';
   return [
@@ -289,6 +328,7 @@ function instrucciones(idioma: string, acciones: string | null): string {
     '3. Sobre WolfCore Dev, si el manual no contiene la respuesta, dilo con claridad y no inventes funciones.',
     `4. Puedes sugerir ir a una pantalla de la app con [[ir:ruta]], como máximo una, y solo con una de estas rutas: ${RUTAS_LOBO.join(', ')}.`,
     `5. Responde en ${lengua}, en Markdown simple y sin HTML. Sé conciso por omisión (unas 150 palabras); extiéndete solo si te piden detalle o código.`,
+    ESTILO_RESPUESTA,
     ...(acciones === null ? [] : [acciones]),
   ].join('\n');
 }
@@ -465,7 +505,12 @@ export class AsistenteLobo {
       const r = await f(`http://127.0.0.1:${l.puerto}/api/generate`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ model: l.modelo, keep_alive: KEEP_ALIVE_LOBO }),
+        body: JSON.stringify({
+          model: l.modelo,
+          keep_alive: KEEP_ALIVE_LOBO,
+          // La misma ventana que al preguntar: con otra, Ollama volvería a cargar el modelo.
+          options: { num_ctx: CONTEXTO_MINIMO_OLLAMA },
+        }),
         redirect: 'manual',
         signal: ctl.signal,
       });
@@ -697,18 +742,43 @@ export class AsistenteLobo {
           ...(senal ? { senal } : {}),
           ...(alTexto ? { alTexto } : {}),
           // El modelo de un Ollama local se queda cargado: la siguiente pregunta no espera.
-          ...(local && proveedor.tipo === 'ollama' ? { keepAlive: KEEP_ALIVE_LOBO } : {}),
-          // Un Ollama local con documentos necesita una ventana mayor que la de por omisión.
-          ...(conDocumentos && local && proveedor.tipo === 'ollama'
+          ...(local && proveedor.tipo === 'ollama'
             ? {
-                contextoTokens: contextoParaDocumentos(
-                  usuario.length + sistema.length,
-                  MAX_TOKENS_LOBO,
-                ),
+                keepAlive: KEEP_ALIVE_LOBO,
+                temperatura: TEMPERATURA_CHARLA,
+                // La ventana de fábrica (4096) no da para el manual, el historial y la respuesta.
+                contextoTokens: conDocumentos
+                  ? contextoParaDocumentos(usuario.length + sistema.length, MAX_TOKENS_LOBO)
+                  : CONTEXTO_MINIMO_OLLAMA,
               }
             : {}),
+          // Contestar directo: un modelo que piensa primero haría esperar por un saludo.
+          razonar: false,
         },
       );
+    } catch (e) {
+      // El proveedor de la nube no pudo (cuota gratuita agotada, sin internet…) y aquí hay un modelo:
+      // contesta él y se dice. Nunca al revés: lo que se preguntó en local no sale del equipo.
+      if (
+        !local &&
+        bruto === '' &&
+        !senal?.aborted &&
+        esErrorWolf(e) &&
+        FALLOS_CON_RESPALDO.has(e.codigo) &&
+        this.autoLocal(await this.detectar()) !== null
+      ) {
+        const resto = { ...pet };
+        delete resto.modeloLocal;
+        try {
+          const otra = await this.preguntar({ ...resto, proveedorId: null }, null, senal, o);
+          if (otra.estado === 'ok') {
+            return { ...otra, respaldo: { proveedor: proveedor.nombre, codigo: e.codigo } };
+          }
+        } catch {
+          // El modelo local tampoco pudo: se cuenta el fallo del proveedor que eligió la persona.
+        }
+      }
+      throw e;
     } finally {
       if (temporizador) clearTimeout(temporizador);
       temporizador = null;

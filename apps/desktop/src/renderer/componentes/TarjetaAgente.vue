@@ -56,7 +56,6 @@ const vista = computed(() =>
   }),
 );
 const ve = (x: AccionAgente): boolean => accionesDe(vista.value).includes(x);
-const principal = (x: AccionAgente): boolean => vista.value.principal === x;
 const tp = textos.p2.agentes;
 /** Qué significa el estado y qué hacer, en una frase. */
 const explicacion = computed(() => {
@@ -160,11 +159,12 @@ const versionDesconocida = computed(() => a.value.instalado && a.value.version =
       data-testid="agente-progreso"
     />
 
-    <!-- Lo pinta la tabla de estados: una principal (rellena) y sus secundarias (sin relleno). -->
+    <!-- Lo pinta la tabla de estados: una principal y sus secundarias, todas en contorno. -->
     <footer class="acciones" role="group" :aria-label="a.nombre">
       <NButton
         v-if="ve('instalar')"
         type="primary"
+        ghost
         size="small"
         :loading="instalando"
         @click="emit('instalar')"
@@ -185,6 +185,7 @@ const versionDesconocida = computed(() => a.value.instalado && a.value.version =
         v-else-if="ve('conectar')"
         size="small"
         type="primary"
+        ghost
         data-conectar
         @click="emit('conectar')"
       >
@@ -193,13 +194,7 @@ const versionDesconocida = computed(() => a.value.instalado && a.value.version =
         ></template>
         {{ t.conectarEn }}
       </NButton>
-      <NButton
-        v-if="ve('abrir')"
-        size="small"
-        type="primary"
-        :ghost="!principal('abrir')"
-        @click="emit('abrir')"
-      >
+      <NButton v-if="ve('abrir')" size="small" type="primary" ghost @click="emit('abrir')">
         <template #icon
           ><NIcon><Play /></NIcon
         ></template>

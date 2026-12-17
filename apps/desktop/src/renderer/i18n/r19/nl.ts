@@ -140,4 +140,27 @@ export const r19Nl: TextosR19 = {
     deOtros: 'Wat anderen op GitHub schrijven wordt ongewijzigd getoond; niets opent vanzelf.',
     archivos: 'Bestanden',
   },
+  ia: {
+    pensar: 'Langer nadenken',
+    pensarSi:
+      'Langer nadenken staat aan: het model redeneert voordat het antwoordt en doet er langer over. Klik voor directe antwoorden.',
+    pensarNo:
+      'Het model antwoordt direct (het snelst). Klik om het langer te laten nadenken over moeilijke vragen.',
+    masModelos: 'Meer modellen',
+    claveGratis: 'Een gratis sleutel gebruiken…',
+    respaldo: (p: string): string =>
+      `Het model op deze computer antwoordde omdat ${p} dat niet kon.`,
+    suscripcion: (donde: string): string =>
+      `Betaalt u al voor Claude, ChatGPT of Gemini? Die abonnementen werken met hun officiële programma’s, in ${donde}. De chat en de assistent gebruiken API-sleutels (er zijn gratis) of een model op deze computer.`,
+    supertonic: (i: string): string =>
+      `4 stemmen die ${i} spreken. Minder dan de helft van Kokoro en sneller.`,
+    geminiGratis:
+      'Zeer natuurlijke stemmen, gratis met een sleutel van Google AI Studio, met een daglimiet. In de gratis versie mag Google de teksten gebruiken om zijn producten te verbeteren.',
+    lecturaIntro:
+      'Standaard worden antwoorden op deze computer voorgelezen. Wilt u een stem van Google Gemini (gratis met uw sleutel), OpenAI of een andere compatibele aanbieder, kies die dan hier. De Telegram-bot blijft antwoorden met de stemmen van deze computer.',
+    lecturaSinProveedor:
+      'Er is geen aanbieder met stemmen. Voeg Google Gemini (gratis met een AI Studio-sleutel), OpenAI of een compatibele aanbieder met /audio/speech toe.',
+    lecturaAgregar:
+      'Google Gemini heeft gratis stemmen en OpenAI biedt eigen stemmen (gpt-4o-mini-tts): kies bij ‘Aanbieder toevoegen’ een van beide.',
+  },
 };

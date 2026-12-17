@@ -47,6 +47,13 @@ export interface DatosListaVoces {
   vocesNube: Partial<Record<'azure' | 'elevenlabs', readonly VozNube[]>>;
 }
 
+/** Nombre propio de cada motor de voz local. */
+export const NOMBRE_MOTOR_VOZ = {
+  kokoro: 'Kokoro',
+  supertonic: 'Supertonic',
+  piper: 'Piper',
+} as const;
+
 const baseDe = (idioma: string): string =>
   idioma === '*' ? '*' : (idioma.toLowerCase().split(/[-_]/)[0] ?? '');
 
@@ -67,7 +74,7 @@ export function construirListaVoces(d: DatosListaVoces): FilaVoz[] {
       idioma: v.idioma.replace('_', '-'),
       base: baseDe(v.idioma),
       genero: genero(v.genero),
-      motor: v.tipo === 'kokoro' ? 'Kokoro' : 'Piper',
+      motor: NOMBRE_MOTOR_VOZ[v.tipo],
       recomendada: v.recomendada === true,
       falta: !motorListo ? 'programa' : v.instalado ? null : 'descarga',
     });

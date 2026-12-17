@@ -2,6 +2,8 @@
 import { COLORES_PANEL_TEMA } from '../utilidades/coloresPanel';
 import {
   AttachOutline,
+  Bulb,
+  BulbOutline,
   ChatbubblesOutline,
   CloudOutline,
   DownloadOutline,
@@ -370,6 +372,7 @@ const donde = computed(() => chat.uso.usando);
             @update:model-value="chat.elegirSeleccion"
             @buscar="chat.cargarEstado()"
             @ir-a-local="router.push(destinoIa('local'))"
+            @ir-a-gratis="router.push(destinoIa('nube'))"
           />
         </div>
         <div class="barra-estado">
@@ -551,40 +554,59 @@ const donde = computed(() => chat.uso.usando);
         </div>
 
         <div class="escribir">
-          <NTooltip placement="top-start">
-            <template #trigger>
-              <NButton
-                quaternary
-                circle
-                :disabled="chat.enCurso"
-                :aria-label="textoAdjuntar"
-                data-testid="chat-adjuntar"
-                @click="selectorArchivo?.click()"
-              >
-                <template #icon><NIcon :component="AttachOutline" /></template>
-              </NButton>
-            </template>
-            {{ textoAdjuntar }}
-          </NTooltip>
-          <input
-            ref="selectorArchivo"
-            type="file"
-            class="oculto"
-            :accept="aceptaArchivos"
-            multiple
-            tabindex="-1"
-            data-testid="chat-archivo"
-            @change="alElegirArchivo"
-          />
-          <BotonDictado origen="chat" :deshabilitado="chat.enCurso" @texto="alDictar" />
-          <ModoHablar
-            origen="chat"
-            compacto
-            destino="#chat-zona-hablar"
-            :conector="conectorHablar"
-            :sin-nube="() => conversacionConDocumentos(mensajes, chat.documentos.length)"
-            :deshabilitado="chat.enCurso && !modoHablar.estado.activo"
-          />
+          <div class="herramientas-escribir">
+            <NTooltip placement="top-start">
+              <template #trigger>
+                <NButton
+                  quaternary
+                  circle
+                  :disabled="chat.enCurso"
+                  :aria-label="textoAdjuntar"
+                  data-testid="chat-adjuntar"
+                  @click="selectorArchivo?.click()"
+                >
+                  <template #icon><NIcon :component="AttachOutline" /></template>
+                </NButton>
+              </template>
+              {{ textoAdjuntar }}
+            </NTooltip>
+            <input
+              ref="selectorArchivo"
+              type="file"
+              class="oculto"
+              :accept="aceptaArchivos"
+              multiple
+              tabindex="-1"
+              data-testid="chat-archivo"
+              @change="alElegirArchivo"
+            />
+            <NTooltip placement="top-start">
+              <template #trigger>
+                <NButton
+                  quaternary
+                  circle
+                  class="pensar"
+                  :class="{ activo: chat.pensar }"
+                  :aria-label="textos.r19.ia.pensar"
+                  :aria-pressed="chat.pensar"
+                  data-testid="chat-pensar"
+                  @click="chat.alternarPensar()"
+                >
+                  <template #icon><NIcon :component="chat.pensar ? Bulb : BulbOutline" /></template>
+                </NButton>
+              </template>
+              {{ chat.pensar ? textos.r19.ia.pensarSi : textos.r19.ia.pensarNo }}
+            </NTooltip>
+            <BotonDictado origen="chat" :deshabilitado="chat.enCurso" @texto="alDictar" />
+            <ModoHablar
+              origen="chat"
+              compacto
+              destino="#chat-zona-hablar"
+              :conector="conectorHablar"
+              :sin-nube="() => conversacionConDocumentos(mensajes, chat.documentos.length)"
+              :deshabilitado="chat.enCurso && !modoHablar.estado.activo"
+            />
+          </div>
           <textarea
             ref="entrada"
             v-model="chat.borrador"
@@ -853,6 +875,17 @@ const donde = computed(() => chat.uso.usando);
   display: flex;
   align-items: flex-end;
   gap: var(--wc-esp-2);
+}
+/* Adjuntar, dictar y hablar: un solo grupo, del mismo tamaño y a la misma altura. */
+.pensar.activo {
+  color: var(--texto-aviso);
+  background: color-mix(in srgb, var(--texto-aviso) 14%, transparent);
+}
+.herramientas-escribir {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--wc-esp-1);
 }
 .campo {
   box-sizing: border-box;

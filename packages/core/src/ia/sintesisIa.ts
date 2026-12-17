@@ -1,6 +1,8 @@
 /**
  * Texto a voz con un proveedor configurado (lectura en voz alta en la nube, opcional):
  * `POST {base}/audio/speech` con JSON, el que publican OpenAI y los compatibles que lo ofrecen.
+ * Google Gemini tiene su propia forma (`POST {base}/v1beta/interactions`, con el audio en base64 dentro
+ * del JSON) y voces muy naturales en su nivel gratuito.
  * Se pide `response_format: 'wav'` para que la ventana lo reproduzca igual que una voz local.
  * Las mismas reglas que el resto de peticiones de IA:
  *  - sin redirecciones (la clave iría en la cabecera a otro sitio), plazo y cuerpo acotado;
@@ -10,7 +12,7 @@
 import { ErrorWolf } from '../errores';
 import { leerCabeceraWav } from '../herramientas/audioWav';
 import { errorIa } from './errores';
-import { errorHttpIa, leerAcotado, type FetchIa } from './http';
+import { errorHttpIa, leerAcotado, objeto, type FetchIa } from './http';
 import {
   TIPOS_CON_CLAVE,
   urlBaseDe,
@@ -20,8 +22,12 @@ import {
 } from './proveedores';
 import { estimarTokens, nombreParaUsoIa, type OpcionesUsoIa } from './usoIa';
 
-/** Tipos de proveedor que hablan `/audio/speech`. */
-export const TIPOS_CON_SINTESIS: ReadonlySet<TipoProveedorIa> = new Set(['openai', 'compatible']);
+/** Tipos de proveedor con voces: `/audio/speech` y la API de Gemini. */
+export const TIPOS_CON_SINTESIS: ReadonlySet<TipoProveedorIa> = new Set([
+  'openai',
+  'compatible',
+  'gemini',
+]);
 
 /** Voces publicadas por OpenAI para `/audio/speech` (un compatible puede tener otras). */
 export const VOCES_SINTESIS_OPENAI = [
@@ -38,6 +44,46 @@ export const VOCES_SINTESIS_OPENAI = [
   'verse',
 ] as const;
 
+/** Voces publicadas por Google para Gemini; todas hablan los idiomas de la app (lo detectan solas). */
+export const VOCES_SINTESIS_GEMINI = [
+  'Kore',
+  'Puck',
+  'Zephyr',
+  'Charon',
+  'Fenrir',
+  'Leda',
+  'Orus',
+  'Aoede',
+  'Callirrhoe',
+  'Autonoe',
+  'Enceladus',
+  'Iapetus',
+  'Umbriel',
+  'Algieba',
+  'Despina',
+  'Erinome',
+  'Algenib',
+  'Rasalgethi',
+  'Laomedeia',
+  'Achernar',
+  'Alnilam',
+  'Schedar',
+  'Gacrux',
+  'Pulcherrima',
+  'Achird',
+  'Zubenelgenubi',
+  'Vindemiatrix',
+  'Sadachbia',
+  'Sadaltager',
+  'Sulafat',
+] as const;
+
+/** Las voces que publica el proveedor; null si hay que escribirla a mano (un compatible). */
+export function vocesPublicadas(p: Pick<ConfigProveedorIa, 'tipo'>): string[] | null {
+  if (p.tipo === 'openai') return [...VOCES_SINTESIS_OPENAI];
+  return p.tipo === 'gemini' ? [...VOCES_SINTESIS_GEMINI] : null;
+}
+
 /** Nombre de una voz: letras, números, guion, punto y guion bajo (va en el JSON, nunca en la URL). */
 export const NOMBRE_VOZ_SINTESIS = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
 
@@ -51,11 +97,13 @@ const MAX_ERROR_SINTESIS = 64 * 1024;
 
 /** Modelo sugerido (el publicado por OpenAI); para el resto, null (se escribe a mano). */
 export function modeloSintesisSugerido(p: ConfigProveedorIa): string | null {
+  if (p.tipo === 'gemini') return 'gemini-3.8-flash-lite-tts';
   return p.tipo === 'openai' ? 'gpt-4o-mini-tts' : null;
 }
 
 /** Voz sugerida: `alloy` en OpenAI; para el resto, null (se escribe a mano). */
 export function vozSintesisSugerida(p: ConfigProveedorIa): string | null {
+  if (p.tipo === 'gemini') return 'Kore';
   return p.tipo === 'openai' ? 'alloy' : null;
 }
 
@@ -98,6 +146,47 @@ export async function leerBytesAcotado(r: Response, max: number): Promise<Uint8A
   return new Uint8Array(Buffer.concat(trozos));
 }
 
+/** Cabecera WAV (PCM de 16 bits, un canal) delante de las muestras crudas. */
+function wavDePcm(pcm: Uint8Array, hz: number): Uint8Array {
+  const c = Buffer.alloc(44);
+  c.write('RIFF', 0, 'latin1');
+  c.writeUInt32LE(36 + pcm.byteLength, 4);
+  c.write('WAVEfmt ', 8, 'latin1');
+  c.writeUInt32LE(16, 16);
+  c.writeUInt16LE(1, 20);
+  c.writeUInt16LE(1, 22);
+  c.writeUInt32LE(hz, 24);
+  c.writeUInt32LE(hz * 2, 28);
+  c.writeUInt16LE(2, 32);
+  c.writeUInt16LE(16, 34);
+  c.write('data', 36, 'latin1');
+  c.writeUInt32LE(pcm.byteLength, 40);
+  return new Uint8Array(Buffer.concat([c, pcm]));
+}
+
+/** El audio de una respuesta de Gemini: un WAV en base64 (o PCM crudo, si lo dice su tipo). */
+function audioDeGemini(cuerpo: Uint8Array): Uint8Array | null {
+  let d: Record<string, unknown> | null;
+  try {
+    d = objeto(JSON.parse(Buffer.from(cuerpo).toString('utf8')));
+  } catch {
+    return null;
+  }
+  for (const paso of Array.isArray(d?.['steps']) ? d['steps'] : []) {
+    const contenido = objeto(paso)?.['content'];
+    for (const c of Array.isArray(contenido) ? contenido : []) {
+      const parte = objeto(c);
+      if (parte?.['type'] !== 'audio' || typeof parte['data'] !== 'string') continue;
+      const audio = new Uint8Array(Buffer.from(parte['data'], 'base64'));
+      const tipo = typeof parte['mime_type'] === 'string' ? parte['mime_type'] : '';
+      if (!/^audio\/(?:l16|pcm)/i.test(tipo)) return audio;
+      const hz = Number(/rate=(\d{4,6})/i.exec(tipo)?.[1] ?? 24_000);
+      return wavDePcm(audio, hz);
+    }
+  }
+  return null;
+}
+
 /** Sintetiza el texto y devuelve un WAV (16 bits) listo para reproducir. */
 export async function sintetizarConProveedor(p: PeticionSintesisIa): Promise<Uint8Array> {
   const prov = p.proveedor;
@@ -118,6 +207,7 @@ export async function sintetizarConProveedor(p: PeticionSintesisIa): Promise<Uin
     if (!/^[\x21-\x7e]{1,4096}$/.test(p.clave)) throw errorIa('ia.clave_mal_formada');
     clave = p.clave;
   }
+  const gemini = prov.tipo === 'gemini';
   const fetchImpl = p.fetchImpl ?? ((u, i) => fetch(u, i));
   const plazoMs = p.plazoMs ?? PLAZO_SINTESIS_IA_MS;
 
@@ -160,19 +250,27 @@ export async function sintetizarConProveedor(p: PeticionSintesisIa): Promise<Uin
   try {
     let r: Response;
     try {
-      r = await fetchImpl(`${base}/audio/speech`, {
+      r = await fetchImpl(gemini ? `${base}/v1beta/interactions` : `${base}/audio/speech`, {
         method: 'POST',
         headers: {
-          accept: 'audio/wav',
+          accept: gemini ? 'application/json' : 'audio/wav',
           'content-type': 'application/json',
-          ...(clave ? { authorization: `Bearer ${clave}` } : {}),
+          ...(clave
+            ? gemini
+              ? { 'x-goog-api-key': clave }
+              : { authorization: `Bearer ${clave}` }
+            : {}),
         },
-        body: JSON.stringify({
-          model: p.modelo,
-          voice: p.voz,
-          input: texto,
-          response_format: 'wav',
-        }),
+        body: JSON.stringify(
+          gemini
+            ? {
+                model: p.modelo,
+                input: [{ type: 'user_input', content: [{ type: 'text', text: texto }] }],
+                response_format: { type: 'audio' },
+                generation_config: { speech_config: [{ voice: p.voz }] },
+              }
+            : { model: p.modelo, voice: p.voz, input: texto, response_format: 'wav' },
+        ),
         redirect: 'manual',
         signal: ctl.signal,
       });
@@ -205,7 +303,8 @@ export async function sintetizarConProveedor(p: PeticionSintesisIa): Promise<Uin
     if (cuerpo === null) {
       throw errorIa('ia.respuesta_rara', { estado: r.status }, 'La respuesta es demasiado grande.');
     }
-    if (!leerCabeceraWav(cuerpo)) {
+    if (gemini) cuerpo = audioDeGemini(cuerpo);
+    if (!cuerpo || !leerCabeceraWav(cuerpo)) {
       throw errorIa('ia.respuesta_rara', { estado: r.status }, 'La respuesta no es un WAV.');
     }
     anotar(true);
