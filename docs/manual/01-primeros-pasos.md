@@ -28,7 +28,7 @@ La huella SHA-256 es un texto largo de letras y números que cambia por completo
 2. Escriba esta orden, cambiando la ruta por la de su descarga, y pulse `Enter`:
 
    ```
-   Get-FileHash "$env:USERPROFILE\Downloads\WolfCore-Dev-Setup-0.3.0.exe" -Algorithm SHA256
+   Get-FileHash "$env:USERPROFILE\Downloads\WolfCore-Dev-Setup-0.3.1.exe" -Algorithm SHA256
    ```
 
 3. Compare el texto de la columna `Hash` con la huella `sha256` que aparece junto al archivo en la página de versiones. Las mayúsculas y minúsculas no importan.

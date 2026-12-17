@@ -4,7 +4,7 @@ WolfCore Dev sigue [SemVer](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`. 
 
 Para preparar una versión nueva: suba el número en los tres `package.json` (raíz, `apps/desktop` y `packages/core`), agregue su sección arriba de esta lista y corra las pruebas (`versionado.test.ts` exige que coincidan).
 
-## [Sin publicar]
+## [0.3.1] - 2026-12-17
 
 ### Novedades
 
@@ -30,7 +30,6 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 - «Sandbox» en un proyecto se abre al momento y dice que está comprobando; antes parecía bloqueado hasta entrar a Herramientas.
 - Los botones del disco y de la memoria miden lo mismo.
 - La lista de editores de un proyecto se abre más rápido.
-
 - El botón del disco ya no congela la ventana en equipos con muchísimos archivos temporales: la carpeta se lee por partes. Limpiar tampoco la bloquea.
 - Ese panel ya no dice «No hay nada seguro que limpiar» cuando la búsqueda se corta por tiempo: muestra lo encontrado hasta ese momento y permite limpiarlo.
 
