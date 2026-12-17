@@ -6,6 +6,18 @@ export const githubJa = {
     'git.sin_seguir_pisados':
       '更新によって上書きされる未追跡ファイルがあります。変更を取得する前に、移動するか削除してください。何も変更していません。',
     'git.ruta_sin_cambios': 'このファイルには変更がなくなりました。一覧を更新してください。',
+    'github.repo_invalido':
+      'リポジトリを 所有者/名前 の形で入力するか、github.com のアドレスを貼り付けてください。',
+    'github.limite': 'GitHub の利用制限に達しました。数分後にもう一度お試しください。',
+    'github.repo_no_encontrado':
+      'GitHub でそのリポジトリが見つかりません。名前と、アカウントに閲覧権限があるかを確認してください。',
+    'github.sin_permiso': 'このリポジトリでは、あなたのアカウントにその操作が許可されていません。',
+    'github.sin_respuesta':
+      'GitHub から応答がありません。インターネット接続を確認して、もう一度お試しください。',
+    'github.demasiados_repos':
+      'フォローできる上限の {maximo} 件に達しています。先にどれかを解除してください。',
+    'github.respuesta_invalida': '投稿する前に返信を入力してください（20,000 文字まで）。',
+    'github.confirmar_respuesta': 'GitHub に返信を投稿することを確認してください。',
     'github.gh_no_instalado':
       'GitHub CLI（gh）がインストールされていません。先にインストールしてください。',
     'github.sesion_en_curso': 'GitHub へのサインインはすでに進行中です。',

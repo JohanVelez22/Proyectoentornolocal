@@ -461,7 +461,7 @@ describe('Q11 · bloque de código: «Guardar como archivo»', () => {
     expect(b.className).toMatch(/success/);
     b.click();
     await hueco();
-    expect(guardarCodigo).toHaveBeenCalledWith('const a = 1;\n', 'ts');
+    expect(guardarCodigo).toHaveBeenCalledWith('const a = 1;\n', 'ts', undefined);
     expect(b.textContent).toContain(t11.chat.archivoGuardado);
   });
 
@@ -476,7 +476,7 @@ describe('Q11 · bloque de código: «Guardar como archivo»', () => {
     const b = el.querySelector<HTMLButtonElement>('[data-testid="bloque-codigo-guardar"]')!;
     b.click();
     await hueco();
-    expect(guardarCodigo).toHaveBeenCalledWith('x', '');
+    expect(guardarCodigo).toHaveBeenCalledWith('x', '', undefined);
     expect(b.textContent).toContain(t11.chat.guardarArchivo);
   });
 });

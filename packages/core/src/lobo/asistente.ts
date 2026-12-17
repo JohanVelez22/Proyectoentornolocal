@@ -40,6 +40,8 @@ import {
   instruccionesAcciones,
   type AccionZenPas,
 } from './acciones';
+import { consultaDeFrase, type ConsultaZenPas } from './parecidas';
+import { preguntaReservada, REGLA_RESERVADO } from './reservado';
 import { zonaLocal, zonaValida } from '../agenda/fechas';
 import { clasificarCharla, type RespuestaFija } from './conversacion';
 import { resumenEstado, sanearRutas, type EntradaEstado } from './estado';
@@ -177,7 +179,7 @@ export interface FuenteLobo {
 }
 
 /** Lo que Lobo contesta sin modelo: charla corta o «no hay modelo» (el texto lo pone la interfaz). */
-export type RespuestaFijaLobo = RespuestaFija | 'sinModelo' | 'accion';
+export type RespuestaFijaLobo = RespuestaFija | 'sinModelo' | 'accion' | 'reservado' | 'consulta';
 
 export interface ResultadoLobo {
   /**
@@ -191,6 +193,8 @@ export interface ResultadoLobo {
   rutas: RutaLobo[];
   /** Lo que propone hacer (recordatorio, nota…). Nada ocurre sin el botón de la ventana. */
   acciones?: AccionZenPas[];
+  /** Con `fija: 'consulta'`: qué parte de la Agenda o el Reloj enseña la ventana. */
+  consulta?: ConsultaZenPas;
   fuentes: FuenteLobo[];
   proveedor: { id: string; nombre: string; local: boolean };
   modelo: string | null;
@@ -281,6 +285,7 @@ function instrucciones(idioma: string, acciones: string | null): string {
       ? '2. No tienes herramientas y no ejecutas nada: no puedes hacer cambios en la app ni en el equipo. Si te piden una acción, explica cómo hacerla.'
       : '2. No ejecutas nada por tu cuenta: lo más que puedes hacer es proponer una acción de la regla 6. Para lo demás, explica cómo hacerlo.',
     'Nunca pidas ni repitas claves, tokens, contraseñas ni contenido de archivos .env. No escribas enlaces ni direcciones web.',
+    REGLA_RESERVADO,
     '3. Sobre WolfCore Dev, si el manual no contiene la respuesta, dilo con claridad y no inventes funciones.',
     `4. Puedes sugerir ir a una pantalla de la app con [[ir:ruta]], como máximo una, y solo con una de estas rutas: ${RUTAS_LOBO.join(', ')}.`,
     `5. Responde en ${lengua}, en Markdown simple y sin HTML. Sé conciso por omisión (unas 150 palabras); extiéndete solo si te piden detalle o código.`,
@@ -501,21 +506,28 @@ export class AsistenteLobo {
     const conAcciones = (pet.origen ?? 'zenpas') === 'zenpas' && !conImagenes && !conDocumentos;
     const zona = this.zona();
     const pedida = conAcciones ? accionDeFrase(pregunta, this.ahora(), zona) : null;
-    if (pedida) {
-      // Una petición clara no necesita modelo: no espera, no gasta y no sale del equipo.
-      return {
-        estado: 'fija',
-        fija: 'accion',
-        texto: '',
-        rutas: [],
-        acciones: [pedida],
-        fuentes: [],
-        proveedor: { id: 'zen-pas', nombre: 'Zen-Pas', local: true },
-        modelo: null,
-        latenciaMs: Date.now() - inicio,
-        enmascarado: false,
-      };
-    }
+    // Una petición clara no necesita modelo: no espera, no gasta y no sale del equipo.
+    const sinModelo = (
+      fija: RespuestaFijaLobo,
+      mas: Pick<ResultadoLobo, 'acciones' | 'consulta'> = {},
+    ): ResultadoLobo => ({
+      estado: 'fija',
+      fija,
+      texto: '',
+      rutas: [],
+      fuentes: [],
+      proveedor: { id: 'zen-pas', nombre: 'Zen-Pas', local: true },
+      modelo: null,
+      latenciaMs: Date.now() - inicio,
+      enmascarado: false,
+      ...mas,
+    });
+    if (pedida) return sinModelo('accion', { acciones: [pedida] });
+    // Cómo está hecho el programa no se cuenta, pregunte quien pregunte y con cualquier modelo.
+    if (preguntaReservada(pregunta)) return sinModelo('reservado');
+    // «¿Qué recordatorios tengo?» se contesta con lo que hay aquí: la agenda nunca va a un modelo.
+    const consulta = conAcciones ? consultaDeFrase(pregunta) : null;
+    if (consulta) return sinModelo('consulta', { consulta });
 
     let proveedor: ConfigProveedorIa;
     /** Modelo local ya elegido (o el automático) cuando la pregunta no sale del equipo. */

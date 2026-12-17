@@ -48,6 +48,10 @@ const falsa = (): Plataforma => ({
   },
   quienUsaPuerto: async () => null,
   duenosDePuertos: async () => new Map(),
+  // Sin esto se usaba el respaldo real: leía el registro y abría PowerShell para listar procesos,
+  // y con el equipo cargado la prueba pasaba de su plazo.
+  instalacionesAjenas: async () => [],
+  descendientes: async () => new Map(),
   instalarCertificadoUsuario: async () => ({ ok: true as const }),
   quitarCertificadoUsuario: async () => ({ ok: true as const }),
   certificadoInstalado: async () => false,
@@ -1548,6 +1552,7 @@ describe('Nucleo (Etapa B)', () => {
       perfilUso: 'intermedio',
       perfilUsoBase: 'intermedio',
       modulosOcultos: [],
+      formatoHora: 'sistema',
       herramientasOcultas: [],
     });
     expect(await n.guardarPreferenciasUi({ avisoCostoAgentes: true })).toMatchObject({

@@ -346,3 +346,7 @@ export const INTEGRACIONES: Record<IdIntegracion, Integracion> = {
     seccion: 'utilidades',
   },
 };
+
+/** «Formato de hora»: el del idioma de la interfaz, 12 horas (a. m./p. m.) o 24 horas. */
+export const FORMATOS_HORA = ['sistema', '12', '24'] as const;
+export type FormatoHora = (typeof FORMATOS_HORA)[number];

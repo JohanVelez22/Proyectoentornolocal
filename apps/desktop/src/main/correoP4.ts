@@ -63,7 +63,8 @@ export function mensajeCorreoAlarma(
   t: TextosP4Main,
   idioma: IdiomaUi | null,
 ): MensajeCorreo | null {
-  if (a.perdido) return null;
+  // Los «lo tiene mañana» se ven en el equipo: por correo llegarían varias veces al día.
+  if (a.perdido || a.insistente) return null;
   const titulo = a.titulo.replace(/\s+/g, ' ').trim().slice(0, 200);
   let fecha: string;
   try {

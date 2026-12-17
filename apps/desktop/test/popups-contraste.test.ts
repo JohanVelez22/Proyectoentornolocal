@@ -88,7 +88,8 @@ describe.each(temas)('popups del tema %s', (id) => {
       expect(t['TreeSelect']!['menuColor']).toBe(p.fondo);
       expect(t['ColorPicker']!['color']).toBe(p.fondo);
       expect(t['Message']!['colorInfo']).toBe(p.fondo);
-      expect(t['Notification']!['color']).toBe(p.fondo);
+      // La notificación es sólida: tapa texto y no puede dejarlo ver a través.
+      expect(t['Notification']!['color']).toBe(p.base);
       expect((t['common'] as unknown as Record<string, string>)['popoverColor']).toBe(p.fondo);
       expect(popupsNaive(p, r)).toBeTruthy();
     });

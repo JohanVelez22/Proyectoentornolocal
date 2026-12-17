@@ -54,7 +54,7 @@ const arbol = computed<TreeOption[]>(() =>
           <NTabs v-if="resultado.ok" type="line" size="small">
             <NTabPane name="texto" :tab="t.resultado">
               <pre class="herr-salida">{{ resultado.texto }}</pre>
-              <NButton size="small" quaternary @click="copiar(resultado.texto)">{{
+              <NButton size="small" type="info" ghost @click="copiar(resultado.texto)">{{
                 textos.herramientas.copiar
               }}</NButton>
             </NTabPane>
@@ -69,12 +69,19 @@ const arbol = computed<TreeOption[]>(() =>
             </NTabPane>
           </NTabs>
         </template>
+        <template v-else>
+          <div class="herr-etiqueta">{{ t.resultado }}</div>
+          <p class="herr-salida herr-tenue vacio">{{ textos.p8.sql.formato.sinResultado }}</p>
+        </template>
       </div>
     </div>
   </div>
 </template>
 
 <style scoped>
+.vacio {
+  margin: 0;
+}
 .acciones {
   margin-top: 8px;
 }

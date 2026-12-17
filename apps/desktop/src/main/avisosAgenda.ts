@@ -17,6 +17,8 @@ export interface DepsAvisosAgenda {
   textos: () => TextosMain;
   /** P4b: textos de los avisos previos («Falta 1 hora»). Sin ellos, el previo no se notifica. */
   textosP4?: () => TextosP4Main;
+  /** Idioma de la interfaz, para «dentro de 5 horas». */
+  locale?: () => string;
   /** Clic en la notificación: trae la ventana al frente. */
   alClic: () => void;
 }
@@ -26,6 +28,16 @@ function limpio(t: string, max = 200): string {
   // eslint-disable-next-line no-control-regex
   const sinControl = t.replace(/[\u0000-\u001f\u007f]+/g, ' ');
   return sinControl.trim().slice(0, max);
+}
+
+/** «dentro de 5 horas», «mañana»… en el idioma dado. */
+export function faltaRelativa(minutos: number, locale: string): string {
+  const f = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
+  return minutos < 60
+    ? f.format(Math.max(1, minutos), 'minute')
+    : minutos < 48 * 60
+      ? f.format(Math.round(minutos / 60), 'hour')
+      : f.format(Math.round(minutos / 1440), 'day');
 }
 
 export class AvisosAgenda {
@@ -66,7 +78,10 @@ export class AvisosAgenda {
     if (a.previoMin !== undefined) {
       const p = this.d.textosP4?.();
       if (!p) return false;
-      return this.mostrar(`${p.previoTitulo} · ${textoPrevio(p, a.previoMin)}`, cuerpo);
+      const falta = a.insistente
+        ? faltaRelativa(a.previoMin, this.d.locale?.() ?? 'es')
+        : textoPrevio(p, a.previoMin);
+      return this.mostrar(`${p.previoTitulo} · ${falta}`, cuerpo);
     }
     return this.mostrar(
       a.perdido ? t.recordatorioPerdidoTitulo : t.recordatorioTitulo,

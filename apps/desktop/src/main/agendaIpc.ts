@@ -73,6 +73,7 @@ function entradaEvento(v: unknown): unknown {
     todoElDia: o['todoElDia'] === true,
     notas: texto(o['notas'] ?? '', LIMITES_AGENDA.notasEvento, 'notas'),
     proyectoId: proyecto(o['proyectoId']),
+    avisar: o['avisar'] !== false,
   };
 }
 
@@ -97,6 +98,7 @@ function entradaRecordatorio(v: unknown): unknown {
     motivo: texto(o['motivo'] ?? '', LIMITES_AGENDA.motivo, 'motivo'),
     avisosPrevios: avisosPrevios(o['avisosPrevios']),
     sonido: texto(o['sonido'] ?? 'suave', 20, 'sonido'),
+    insistir: o['insistir'] !== false,
   };
 }
 
@@ -171,6 +173,10 @@ export const MANEJADORES_AGENDA = {
   'agenda.aplazar': (n, _s, i, hasta) => {
     const ahora = Date.now();
     return n.agenda.aplazar(id(i), entero(hasta, ahora + 1, ahora + APLAZAR_MAX_MS, 'hora'));
+  },
+  'agenda.callar': (n, _s, i, modo) => {
+    if (modo !== 'tarde' && modo !== 'hora') throw invalido('modo');
+    return n.agenda.callar(id(i), modo);
   },
   'agenda.descartar': (n, _s, i) => n.agenda.descartar(i === undefined ? undefined : id(i)),
   'agenda.crearNota': (n, _s, x) => n.agenda.crearNota(entradaNota(x)),

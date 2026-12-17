@@ -13,6 +13,18 @@ export const githubPl = {
     'git.sin_seguir_pisados':
       'Są nieśledzone pliki, które aktualizacja by nadpisała: przenieś je lub usuń przed pobraniem zmian. Niczego nie zmieniono.',
     'git.ruta_sin_cambios': 'Ten plik nie ma już zmian: odśwież listę.',
+    'github.repo_invalido':
+      'Wpisz repozytorium jako właściciel/nazwa lub wklej jego adres github.com.',
+    'github.limite': 'GitHub prosi o chwilę przerwy. Spróbuj ponownie za kilka minut.',
+    'github.repo_no_encontrado':
+      'GitHub nie znajduje tego repozytorium: sprawdź nazwę i czy Twoje konto ma do niego dostęp.',
+    'github.sin_permiso': 'GitHub nie pozwala na to Twojemu kontu w tym repozytorium.',
+    'github.sin_respuesta':
+      'GitHub nie odpowiedział. Sprawdź połączenie z internetem i spróbuj ponownie.',
+    'github.demasiados_repos':
+      'Obserwujesz już {maximo} repozytoriów, czyli maksimum: najpierw usuń jedno.',
+    'github.respuesta_invalida': 'Napisz odpowiedź przed opublikowaniem (do 20 000 znaków).',
+    'github.confirmar_respuesta': 'Potwierdź, że chcesz opublikować odpowiedź w GitHub.',
     'github.gh_no_instalado': 'GitHub CLI (gh) nie jest zainstalowany: zainstaluj go najpierw.',
     'github.sesion_en_curso': 'Logowanie do GitHub już trwa.',
     'github.sesion_fallo': 'Nie udało się dokończyć logowania do GitHub. Spróbuj ponownie.',

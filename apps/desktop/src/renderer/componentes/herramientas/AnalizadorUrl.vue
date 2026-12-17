@@ -298,7 +298,7 @@ function decodificar(): void {
       type="textarea"
       :autosize="{ minRows: 2, maxRows: 4 }"
       spellcheck="false"
-      :aria-label="t.componente"
+      :input-props="{ 'aria-label': t.componente }"
     />
     <div class="herr-fila">
       <NButton size="small" type="info" ghost @click="codificar">{{ t.codificar }}</NButton>

@@ -59,7 +59,12 @@ function bloque(b: Bloque, i: number): VNode {
     case 'encabezado':
       return h(`h${b.nivel}`, { key: i, class: `md-h md-h${b.nivel}` }, enlinea(b.h));
     case 'codigo':
-      return h(BloqueCodigo, { key: i, codigo: b.v, lenguaje: b.lenguaje });
+      return h(BloqueCodigo, {
+        key: i,
+        codigo: b.v,
+        lenguaje: b.lenguaje,
+        archivo: b.archivo,
+      });
     case 'cita':
       return h('blockquote', { key: i }, b.h.map(bloque));
     case 'lista':

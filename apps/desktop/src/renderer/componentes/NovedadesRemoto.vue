@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { CloudDownload, Refresh } from '@vicons/ionicons5';
+import { CloudDownload, Refresh, StarOutline } from '@vicons/ionicons5';
 import { NAlert, NButton, NIcon, NSpin, NTag } from 'naive-ui';
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, inject, onBeforeUnmount, onMounted, ref } from 'vue';
+import { routerKey } from 'vue-router';
 import type { NovedadesRemoto, Sitio } from '../../shared/api';
 import { api } from '../api';
+import { solicitudes } from '../composables/solicitudes';
 import { mensajeDeError } from '../composables/useAccion';
 import { formatearFecha, textos } from '../i18n';
 import ConexionGithub from './ConexionGithub.vue';
@@ -66,6 +68,13 @@ async function accion(fn: () => Promise<void>): Promise<void> {
   } catch (e) {
     error.value = `${t.errorAccion}: ${mensajeDeError(e)}`;
   }
+}
+/** Estrellas, ramas y versiones de este repositorio, en la herramienta GitHub. */
+const router = inject(routerKey, null);
+function verEnGithub(repositorio: string): void {
+  solicitudes.repoGithub = repositorio;
+  solicitudes.herramienta = 'github';
+  void router?.push('/herramientas');
 }
 const abrir = (id: string): Promise<void> =>
   accion(() => api().remotos.abrirNovedad(props.sitio.id, id));
@@ -150,15 +159,30 @@ const marcar = (ids: string[] | null): Promise<void> =>
             {{ t.githubTitulo }}
             <span v-if="github.repo" class="meta">· {{ github.repo }}</span>
           </h4>
-          <NButton
-            v-if="github.sinLeer > 0"
-            size="small"
-            ghost
-            data-testid="novedades-marcar-todo"
-            @click="marcar(null)"
-          >
-            {{ t.marcarTodo }}
-          </NButton>
+          <div class="acciones-bloque">
+            <NButton
+              v-if="github.repo && github.estado !== 'sin_sesion'"
+              size="small"
+              type="primary"
+              ghost
+              data-testid="novedades-ver-github"
+              @click="verEnGithub(github.repo)"
+            >
+              <template #icon
+                ><NIcon><StarOutline /></NIcon
+              ></template>
+              {{ textos.r19.github.verTodo }}
+            </NButton>
+            <NButton
+              v-if="github.sinLeer > 0"
+              size="small"
+              ghost
+              data-testid="novedades-marcar-todo"
+              @click="marcar(null)"
+            >
+              {{ t.marcarTodo }}
+            </NButton>
+          </div>
         </div>
         <template v-if="github.estado === 'sin_sesion'">
           <p class="nota">{{ t.githubSinSesion }}</p>
@@ -219,6 +243,12 @@ const marcar = (ids: string[] | null): Promise<void> =>
   display: flex;
   flex-direction: column;
   gap: var(--wc-esp-4);
+}
+.acciones-bloque {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--wc-esp-2);
 }
 .cabecera,
 .titulo-bloque {

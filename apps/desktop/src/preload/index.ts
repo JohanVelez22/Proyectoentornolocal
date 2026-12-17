@@ -362,6 +362,7 @@ const api: ApiEntorno = {
     preguntar: (peticion) => invocar('lobo.preguntar', peticion),
     cancelar: (id) => invocar('lobo.cancelar', id),
     calentar: (modeloLocal) => invocar('lobo.calentar', modeloLocal),
+    entender: (frase) => invocar('lobo.entender', frase),
   },
   chat: {
     estado: () => invocar('chat.estado'),
@@ -379,7 +380,11 @@ const api: ApiEntorno = {
     aceptarNube: (ids, confirmado) => invocar('chat.aceptarNube', ids, confirmado),
     revocarNube: (id) => invocar('chat.revocarNube', id),
     exportar: (id, etiquetas) => invocar('chat.exportar', id, etiquetas),
-    guardarCodigo: (codigo, lenguaje) => invocar('chat.guardarCodigo', codigo, lenguaje),
+    guardarCodigo: (codigo, lenguaje, nombre) =>
+      invocar('chat.guardarCodigo', codigo, lenguaje, nombre),
+    guardarArchivos: (archivos) => invocar('chat.guardarArchivos', archivos),
+    guardarRespuesta: (texto, formato, titulo) =>
+      invocar('chat.guardarRespuesta', texto, formato, titulo),
   },
   dictado: {
     estado: () => invocar('dictado.estado'),
@@ -825,6 +830,13 @@ const api: ApiEntorno = {
     configurarAvisos: (activo) => invocar('github.configurarAvisos', activo),
     abrirAviso: (avisoId) => invocar('github.abrirAviso', avisoId),
     marcarAvisoLeido: (avisoId) => invocar('github.marcarAvisoLeido', avisoId),
+    tablero: (forzar) => invocar('github.tablero', forzar === true),
+    seguir: (repo) => invocar('github.seguir', repo),
+    dejarDeSeguir: (repo) => invocar('github.dejarDeSeguir', repo),
+    detalle: (repo, forzar) => invocar('github.detalle', repo, forzar === true),
+    hilo: (repo, numero) => invocar('github.hilo', repo, numero),
+    responder: (repo, numero, texto, confirmado) =>
+      invocar('github.responder', repo, numero, texto, confirmado),
   },
   runtimes: {
     instalados: (tipo) => invocar('runtimes.instalados', tipo),
@@ -1217,6 +1229,7 @@ const api: ApiEntorno = {
     descartar: (id) =>
       id === undefined ? invocar('agenda.descartar') : invocar('agenda.descartar', id),
     aplazar: (id, hasta) => invocar('agenda.aplazar', id, hasta),
+    callar: (id, modo) => invocar('agenda.callar', id, modo),
     crearNota: (n) => invocar('agenda.crearNota', n),
     editarNota: (id, n) => invocar('agenda.editarNota', id, n),
     borrarNota: (id) => invocar('agenda.borrarNota', id),

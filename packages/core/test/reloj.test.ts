@@ -198,7 +198,7 @@ describe('Reloj: alarmas', () => {
     await expect(r.crearAlarma(alarma({ dias: [7] }))).rejects.toMatchObject({
       codigo: 'reloj.alarma_invalida',
     });
-    await expect(r.crearAlarma(alarma({ sonido: 'sirena' }))).rejects.toMatchObject({
+    await expect(r.crearAlarma(alarma({ sonido: 'no-existe' }))).rejects.toMatchObject({
       codigo: 'reloj.alarma_invalida',
     });
     await expect(r.crearAlarma(alarma({ posponerMin: 0 }))).rejects.toMatchObject({

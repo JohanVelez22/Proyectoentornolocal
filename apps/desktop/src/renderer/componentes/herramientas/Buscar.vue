@@ -409,7 +409,7 @@ function partes(r: ResultadoBusqueda): { antes: string; mid: string; despues: st
         }}</NButton>
       </div>
       <p v-if="rutaElegida" class="herr-tenue ruta" :title="origenTexto">{{ origenTexto }}</p>
-      <p v-else-if="sitioId === null" class="herr-tenue">{{ t.sinOrigen }}</p>
+      <p v-else-if="sitioId === null" class="herr-tenue ruta">{{ t.sinOrigen }}</p>
     </div>
 
     <NInput

@@ -15,7 +15,7 @@ La pantalla **Herramientas** reúne utilidades diarias pensadas para desarrollad
 
 ### Catálogo completo por sección
 
-Hay **49 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **SQL**, **Texto**, **Mi red**, **QR** y **Guías** reúnen varias herramientas en pestañas). Cada sección se lista en el orden en que aparece en pantalla.
+Hay **50 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **SQL**, **Texto**, **Mi red**, **QR** y **Guías** reúnen varias herramientas en pestañas). Cada sección se lista en el orden en que aparece en pantalla.
 
 #### Código
 
@@ -46,6 +46,7 @@ Hay **49 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **
   - **Bases:** un número entero en decimal, hexadecimal, binario y octal.
   - **Lista ↔ comas:** pegue una columna de Excel (una por línea) y obtendrá los valores separados por comas, listos para una consulta SQL o una celda; si pega un texto separado por comas, punto y coma o tabuladores (una fila de Excel), lo vuelve una lista, uno por línea. La dirección se detecta sola (**Invertir dirección** la fuerza y **Dirección automática** la devuelve) e **Intercambiar** pasa el resultado arriba para convertirlo de vuelta. Se quitan los retornos de carro (`\r`) que añade Excel; con varias filas y columnas, cada celda es un elemento. Opciones: separador de salida (coma, coma y espacio, punto y coma, tabulador o salto de línea), comillas (**Automáticas**, ninguna, simples o dobles), **Escapar comillas internas** (`O'Brien` → `'O''Brien'`), **Quitar duplicados**, **Quitar vacíos**, **Recortar espacios**, **Ordenar** y **Envolver en IN ( … ) para SQL**. Con **Automáticas**, en modo SQL se ponen comillas simples salvo que todos los elementos sean números (un código con ceros a la izquierda, como `007`, no cuenta como número). Muestra cuántos elementos hay (y cuántos duplicados o vacíos se quitaron) y **Copiar resultado**. También convierte de vuelta su propio resultado (`IN ('a', 'b')` → lista). Todo ocurre en el equipo, sin conexión.
   - **NIT:** escriba un NIT de Colombia (con o sin puntos, comas o espacios) y verá su dígito de verificación (DV) según la fórmula de la DIAN (pesos 3, 7, 13, 17, 19, 23, 29, 37, 41, 43, 47, 53, 59, 67 y 71 de derecha a izquierda, módulo 11) y el NIT completo formateado (`800.197.268-4`), con botones para copiarlo con o sin puntos. Si escribe el NIT con guion y dígito, comprueba si ese dígito es el correcto; **Ver el cálculo** muestra la suma y el residuo. La **cédula no tiene dígito de verificación**: el DV solo existe para el NIT, aunque una persona natural use su cédula como NIT. Todo se calcula en el equipo, sin consultar el RUT.
+- **GitHub:** cómo van sus repositorios sin abrir la página (ver más abajo).
 
 #### Red
 
@@ -283,6 +284,16 @@ Windows Sandbox ya se abre desde WolfCore Dev, pero no está en Herramientas: es
 
 - **Requisitos:** Windows 10/11 **Pro, Enterprise o Education** (no Home), virtualización activada en el BIOS o UEFI y la característica «Windows Sandbox» **activada con permisos de administrador y un reinicio**. WolfCore Dev no la activa por usted; en Windows Home la tarjeta explica que no está disponible.
 - **Qué hace:** genera un archivo `.wsb` con la carpeta del proyecto en **solo lectura**, sin red (salvo que usted la permita), sin GPU virtual, sin portapapeles compartido ni impresoras, y lo abre tras mostrarle el archivo exacto. Al cerrar la ventana de Sandbox todo lo que hubo dentro se descarta.
+
+### GitHub (Código)
+
+Necesita GitHub CLI y su cuenta conectada; si falta, la propia herramienta le deja conectarla.
+
+1. La lista muestra sus repositorios y los que siga, con sus estrellas, problemas y propuestas abiertas. Para seguir otro, escriba `dueño/nombre` o pegue su dirección y pulse **Seguir**. Seguirlo aquí no cambia nada en GitHub. Puede seguir hasta 20.
+2. Pulse uno para ver sus cifras: estrellas, descargas, problemas, propuestas, copias, observadores y, si es suyo, las visitas de 14 días. Las pestañas llevan a **Problemas y propuestas**, **Cambios**, **Ramas**, **Versiones** y **Últimas estrellas**.
+3. Pulse un problema o una propuesta para leer la conversación. Para contestar, escriba su respuesta y pulse **Publicar respuesta**: antes de publicarla se le pide confirmación, porque la verá cualquiera que vea el repositorio.
+
+Todo lo demás es solo lectura. Lo consultado se guarda un minuto; **Actualizar** vuelve a preguntar. Desde las **Novedades** de un proyecto, **Ver estrellas, ramas y versiones** abre su repositorio aquí.
 
 ### Cron (Código)
 

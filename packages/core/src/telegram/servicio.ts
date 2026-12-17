@@ -180,6 +180,8 @@ export interface TextosTelegram extends TextosOrdenes {
   datosSensibles: string;
   errorPregunta: string;
   sinModelo: string;
+  /** Preguntan cómo está hecho WolfCore Dev. */
+  reservado: string;
   ocupado: string;
   saludo: string;
   gracias: string;
@@ -210,7 +212,15 @@ export interface TextosTelegram extends TextosOrdenes {
 export interface RespuestaAsistenteTelegram {
   estado: 'ok' | 'rechazada' | 'fija';
   /** «accion» solo existe en la ventana: por Telegram Zen-Pas no propone nada. */
-  fija?: 'saludo' | 'gracias' | 'despedida' | 'ayuda' | 'sinModelo' | 'accion';
+  fija?:
+    | 'saludo'
+    | 'gracias'
+    | 'despedida'
+    | 'ayuda'
+    | 'sinModelo'
+    | 'accion'
+    | 'reservado'
+    | 'consulta';
   texto: string;
   /** Quién respondió: «Ollama», «LM Studio» o el nombre del proveedor, y si es de este equipo. */
   proveedor?: { nombre: string; local: boolean };
@@ -1757,6 +1767,7 @@ export class ServicioTelegram {
       if (r.estado === 'ok') salida = textoParaMensaje(r.texto);
       else if (r.estado === 'rechazada') salida = t.preguntaRechazada;
       else if (r.fija === 'sinModelo') salida = t.sinModelo;
+      else if (r.fija === 'reservado') salida = t.reservado;
       else if (r.fija === 'saludo') salida = t.saludo;
       else if (r.fija === 'gracias') salida = t.gracias;
       else if (r.fija === 'despedida') salida = t.despedida;

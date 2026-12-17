@@ -2,7 +2,7 @@
 /**
  * Ventana emergente de la alarma (P4b): el nombre y el motivo del recordatorio que venció, con
  * «Posponer 5 o 10 min», «Otra hora» y «Hecho». Suena con el tono elegido (Web Audio, sin
- * archivos) hasta que se atiende o pasa un minuto. Cerrarla no descarta nada: el aviso sigue
+ * archivos) hasta que se atiende o pasan tres minutos. Cerrarla no descarta nada: el aviso sigue
  * pendiente en la Agenda.
  */
 import { AlarmOutline, CloseOutline, VolumeMuteOutline } from '@vicons/ionicons5';
@@ -15,10 +15,10 @@ import {
   type AlarmaVisible,
   type EstadoVentanaAlarma,
 } from '../../shared/alarma';
-import { cambiarIdioma, localeIntl, textos } from '../i18n';
+import { cambiarFormatoHora, cambiarIdioma, localeIntl, textos } from '../i18n';
 import { temaClaro, temaOscuro } from '../tema';
 import { horaLocalAInstante, instanteAHoraLocal } from '../utilidades/alarma';
-import { duracionDe, reproducir, type Reproduccion } from '../utilidades/sonidos';
+import { reproducir, vecesPara, type Reproduccion } from '../utilidades/sonidos';
 
 const t = textos.p4.alarma;
 const alarmas = ref<AlarmaVisible[]>([]);
@@ -55,12 +55,12 @@ function sonar(lista: AlarmaVisible[]): void {
   sonando = primera.id;
   silenciada.value = false;
   callar();
-  const veces = Math.max(1, Math.floor(MAX_SEGUNDOS_TONO / (duracionDe(primera.sonido) + 0.6)));
-  tono = reproducir(primera.sonido, veces);
+  tono = reproducir(primera.sonido, vecesPara(primera.sonido, MAX_SEGUNDOS_TONO));
 }
 
 function aplicar(e: EstadoVentanaAlarma): void {
   cambiarIdioma(e.idioma as Parameters<typeof cambiarIdioma>[0]);
+  cambiarFormatoHora(e.formatoHora ?? 'sistema');
   alarmas.value = e.alarmas;
   mas.value = e.mas;
   if (aplazando.value && !e.alarmas.some((a) => a.id === aplazando.value)) aplazando.value = null;

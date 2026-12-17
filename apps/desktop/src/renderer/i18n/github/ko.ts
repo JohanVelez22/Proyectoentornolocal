@@ -6,6 +6,17 @@ export const githubKo = {
     'git.sin_seguir_pisados':
       '업데이트로 덮어써질 추적되지 않는 파일이 있습니다. 변경 사항을 가져오기 전에 이동하거나 삭제해 주세요. 아무것도 변경하지 않았습니다.',
     'git.ruta_sin_cambios': '이 파일에는 더 이상 변경 사항이 없습니다. 목록을 새로 고쳐 주세요.',
+    'github.repo_invalido':
+      '저장소를 소유자/이름 형식으로 입력하거나 github.com 주소를 붙여 넣으세요.',
+    'github.limite': 'GitHub에서 잠시 기다려 달라고 합니다. 몇 분 후에 다시 시도하세요.',
+    'github.repo_no_encontrado':
+      'GitHub에서 해당 저장소를 찾을 수 없습니다. 이름이나 계정의 접근 권한을 확인하세요.',
+    'github.sin_permiso': '이 저장소에서는 회원님의 계정으로 그 작업을 할 수 없습니다.',
+    'github.sin_respuesta': 'GitHub가 응답하지 않습니다. 인터넷 연결을 확인하고 다시 시도하세요.',
+    'github.demasiados_repos':
+      '이미 최대치인 저장소 {maximo}개를 팔로우하고 있습니다. 먼저 하나를 취소하세요.',
+    'github.respuesta_invalida': '게시하기 전에 답글을 작성하세요(최대 20,000자).',
+    'github.confirmar_respuesta': 'GitHub에 답글을 게시할지 확인하세요.',
     'github.gh_no_instalado': 'GitHub CLI(gh)가 설치되어 있지 않습니다. 먼저 설치해 주세요.',
     'github.sesion_en_curso': 'GitHub 로그인이 이미 진행 중입니다.',
     'github.sesion_fallo': 'GitHub 로그인을 완료하지 못했습니다. 다시 시도해 주세요.',

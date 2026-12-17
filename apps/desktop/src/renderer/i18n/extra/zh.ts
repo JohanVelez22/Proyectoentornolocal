@@ -15,6 +15,7 @@ import { r11Zh } from '../r11/zh';
 import { textosP8 } from '../p8';
 import { r17Zh } from '../r17';
 import { r18Zh } from '../r18';
+import { r19Zh } from '../r19';
 import { trasladoZh } from '../traslado/zh';
 import { p10Zh } from '../p10/zh';
 import { p4vozZh } from '../p4voz/zh';
@@ -207,6 +208,9 @@ export const zhExtra: TextosParciales = {
       'chat.imagen_invalida': '图片无效：请使用不超过 5 MB 的 PNG、JPEG 或 WebP。',
       'chat.imagen_grande': '图片像素过多：最多 {megapixeles} 百万像素。',
       'chat.demasiadas_imagenes': '每条消息最多可添加 {maximo} 张图片。',
+      'chat.reservado':
+        '为尊重项目的完整性，不允许提供此信息。我很乐意说明如何使用 WolfCore Dev 的任何功能。',
+      'chat.nombre_archivo': '某个文件名无法在此电脑上使用。请让模型给出更简单的名称。',
       'chat.fuera_de_normas':
         '这个问题超出了聊天的规则范围。如需 WolfCore Dev 的帮助，请询问 Zen-Pas。',
       'chat.ocupado': '此对话正在等待回复。',
@@ -2641,6 +2645,7 @@ export const zhExtra: TextosParciales = {
       reloj: agendaZh.lista.reloj,
       editorPdf: editoresZh.lista,
       utilidadesTerminal: piezasTerminalZh.lista,
+      github: r19Zh.githubFicha,
       saludDiscos: { nombre: '磁盘健康', descripcion: '每个磁盘的状态、事件以及结论的判定方式。' },
       analizadorUrl: {
         nombre: 'URL 分析器',
@@ -5642,7 +5647,8 @@ export const zhExtra: TextosParciales = {
     con: '使用',
     usted: '您',
     modelo: '模型',
-    sinAcceso: '此聊天看不到您的程序、项目或文件，只能看到您在这里输入、粘贴或添加的内容。',
+    sinAcceso:
+      '此聊天看不到您的程序、项目或文件，只能看到您在这里输入、粘贴或添加的内容。它可以创建文件和文档，并准备提醒或笔记，由您确认。',
     vacioTitulo: '想聊什么都可以',
     vacioTexto:
       '在上方选择一个模型并输入消息。您可以粘贴文本或添加文档（PDF、Word、Excel、文本或代码），使用具备视觉的模型时还可以添加图片。',
@@ -6389,6 +6395,7 @@ export const zhExtra: TextosParciales = {
   p8: p8Zh,
   r17: r17Zh,
   r18: r18Zh,
+  r19: r19Zh,
   traslado: trasladoZh,
   p10: p10Zh,
   p4voz: p4vozZh,

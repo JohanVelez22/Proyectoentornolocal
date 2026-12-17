@@ -223,7 +223,8 @@ export function popupsNaive(p: TokensPopup, r: TemaResuelto): GlobalThemeOverrid
       textColorError: p.texto,
       textColorLoading: p.texto,
     },
-    Notification: { color: p.fondo, textColor: p.texto },
+    // Sólida: es grande y tapa texto, que se vería mezclado a través de un fondo translúcido.
+    Notification: { color: p.base, textColor: p.texto },
   } as GlobalThemeOverrides;
 }
 

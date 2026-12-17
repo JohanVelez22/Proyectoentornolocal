@@ -23,12 +23,13 @@ import {
   type IdTemaClaro,
   type IdTemaOscuro,
   type EstadoPerfilUso,
+  type FormatoHora,
   type PerfilBase,
   type PerfilUso,
   type PreferenciasUi,
 } from '@pel/core';
 import { api } from '../api';
-import { cambiarIdioma, idioma, type Idioma } from '../i18n';
+import { cambiarFormatoHora, cambiarIdioma, idioma, type Idioma } from '../i18n';
 
 export type TemaUi = PreferenciasUi['tema'];
 
@@ -68,6 +69,8 @@ export const usePreferencias = defineStore('preferencias', () => {
   const efectoCristal = ref(true);
   /** Listas de versiones: mostrar también las que ya no tienen soporte (G5a). */
   const versionesAntiguas = ref(false);
+  /** Cómo se lee la hora en todo el programa: la del idioma, 12 horas o 24 horas. */
+  const formatoHora = ref<FormatoHora>('sistema');
   /**
    * Perfil de uso (P5): qué módulos del menú y qué tarjetas de Herramientas se ven. Hasta leer las
    * preferencias vale Experto (todo a la vista): nunca se esconde algo por no haber cargado aún.
@@ -98,6 +101,8 @@ export const usePreferencias = defineStore('preferencias', () => {
     animacionesForzadas.value = p.animacionesForzadas === true;
     efectoCristal.value = p.efectoCristal !== false;
     versionesAntiguas.value = p.versionesAntiguas === true;
+    formatoHora.value = p.formatoHora ?? 'sistema';
+    cambiarFormatoHora(formatoHora.value);
     perfilUso.value = esPerfilUso(p.perfilUso) ? p.perfilUso : 'experto';
     perfilUsoBase.value = esPerfilBase(p.perfilUsoBase) ? p.perfilUsoBase : 'intermedio';
     modulosOcultos.value = [...(p.modulosOcultos ?? [])];
@@ -130,6 +135,7 @@ export const usePreferencias = defineStore('preferencias', () => {
       animacionInicio: animacionInicio.value,
       animacionesForzadas: animacionesForzadas.value,
       efectoCristal: efectoCristal.value,
+      formatoHora: formatoHora.value,
       versionesAntiguas: versionesAntiguas.value,
       perfilUso: perfilUso.value,
       perfilUsoBase: perfilUsoBase.value,
@@ -271,6 +277,7 @@ export const usePreferencias = defineStore('preferencias', () => {
     animacionInicio,
     animacionesForzadas,
     efectoCristal,
+    formatoHora,
     versionesAntiguas,
     cargado,
     cargar,
@@ -291,6 +298,7 @@ export const usePreferencias = defineStore('preferencias', () => {
     cambiarAnimacionInicio: (v: boolean) => guardar({ animacionInicio: v }),
     cambiarAnimacionesForzadas: (v: boolean) => guardar({ animacionesForzadas: v }),
     cambiarEfectoCristal: (v: boolean) => guardar({ efectoCristal: v }),
+    cambiarFormatoHora: (v: FormatoHora) => guardar({ formatoHora: v }),
     cambiarVersionesAntiguas: (v: boolean) => guardar({ versionesAntiguas: v }),
     marcarAvisoCostoAgentes: () => guardar({ avisoCostoAgentes: true }),
   };

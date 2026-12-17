@@ -15,6 +15,7 @@ import { r11Pl } from '../r11/pl';
 import { textosP8 } from '../p8';
 import { r17Pl } from '../r17';
 import { r18Pl } from '../r18';
+import { r19Pl } from '../r19';
 import { trasladoPl } from '../traslado/pl';
 import { p10Pl } from '../p10/pl';
 import { p4vozPl } from '../p4voz/pl';
@@ -246,6 +247,10 @@ export const plExtra: TextosParciales = {
       'chat.imagen_grande': 'Obraz ma zbyt wiele pikseli: maksymalnie {megapixeles} megapikseli.',
       'chat.demasiadas_imagenes':
         'W jednej wiadomości można dołączyć maksymalnie {maximo} obrazów.',
+      'chat.reservado':
+        'Ta informacja jest zastrzeżona, aby chronić integralność projektu. Chętnie wyjaśnię, jak korzystać z dowolnej części WolfCore Dev.',
+      'chat.nombre_archivo':
+        'Nazwy pliku nie można użyć na tym komputerze. Poproś model o prostszą nazwę.',
       'chat.fuera_de_normas':
         'To pytanie wykracza poza zasady Czatu. Po pomoc z WolfCore Dev zwróć się do Zen-Pas.',
       'chat.ocupado': 'Ta rozmowa już czeka na odpowiedź.',
@@ -2959,6 +2964,7 @@ export const plExtra: TextosParciales = {
       reloj: agendaPl.lista.reloj,
       editorPdf: editoresPl.lista,
       utilidadesTerminal: piezasTerminalPl.lista,
+      github: r19Pl.githubFicha,
       saludDiscos: {
         nombre: 'Kondycja dysków',
         descripcion: 'Stan każdego dysku, jego zdarzenia i sposób ustalania werdyktu.',
@@ -6251,7 +6257,7 @@ export const plExtra: TextosParciales = {
     usted: 'Ty',
     modelo: 'Model',
     sinAcceso:
-      'Ten czat nie widzi programu, projektów ani plików: tylko to, co tutaj wpiszesz, wkleisz lub dołączysz.',
+      'Ten czat nie widzi programu, projektów ani plików: tylko to, co tutaj wpiszesz, wkleisz lub dołączysz. Może tworzyć pliki i dokumenty oraz przygotowywać przypomnienia lub notatki, które potwierdzasz.',
     vacioTitulo: 'Rozmawiaj o czym chcesz',
     vacioTexto:
       'Wybierz model powyżej i napisz wiadomość. Możesz wkleić tekst lub dołączyć dokument (PDF, Word, Excel, tekst lub kod) oraz, z modelem z widzeniem, obraz.',
@@ -7059,6 +7065,7 @@ export const plExtra: TextosParciales = {
   p8: p8Pl,
   r17: r17Pl,
   r18: r18Pl,
+  r19: r19Pl,
   traslado: trasladoPl,
   p10: p10Pl,
   p4voz: p4vozPl,

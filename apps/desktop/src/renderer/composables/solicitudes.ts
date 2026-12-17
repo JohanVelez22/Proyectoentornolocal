@@ -11,6 +11,8 @@ export const solicitudes = reactive({
   herramienta: null as string | null,
   /** Pestaña de la Agenda o del Reloj que debe verse al abrirlos (la pide Zen-Pas). */
   pestanaHerramienta: null as string | null,
+  /** Repositorio (`dueño/nombre`) que la herramienta GitHub debe abrir al llegar. */
+  repoGithub: null as string | null,
   /** Petición que el cliente HTTP debe cargar (la pide `abrirConPeticion`, D49). */
   peticionHttp: null as Partial<PeticionHttp> | null,
   /**

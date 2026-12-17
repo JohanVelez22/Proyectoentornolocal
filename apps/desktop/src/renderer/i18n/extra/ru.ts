@@ -15,6 +15,7 @@ import { r11Ru } from '../r11/ru';
 import { textosP8 } from '../p8';
 import { r17Ru } from '../r17';
 import { r18Ru } from '../r18';
+import { r19Ru } from '../r19';
 import { trasladoRu } from '../traslado/ru';
 import { p10Ru } from '../p10/ru';
 import { p4vozRu } from '../p4voz/ru';
@@ -243,6 +244,10 @@ export const ruExtra: TextosParciales = {
       'chat.imagen_grande':
         'В изображении слишком много пикселей: не более {megapixeles} мегапикселей.',
       'chat.demasiadas_imagenes': 'В одном сообщении допускается не более {maximo} изображений.',
+      'chat.reservado':
+        'Эта информация не раскрывается, чтобы сохранить целостность проекта. С удовольствием объясню, как пользоваться любой частью WolfCore Dev.',
+      'chat.nombre_archivo':
+        'Имя файла нельзя использовать на этом компьютере. Попросите модель дать имя попроще.',
       'chat.fuera_de_normas':
         'Этот вопрос выходит за правила Чата. За помощью по WolfCore Dev обратитесь к Zen-Pas.',
       'chat.ocupado': 'Этот разговор уже ждёт ответа.',
@@ -2926,6 +2931,7 @@ export const ruExtra: TextosParciales = {
       reloj: agendaRu.lista.reloj,
       editorPdf: editoresRu.lista,
       utilidadesTerminal: piezasTerminalRu.lista,
+      github: r19Ru.githubFicha,
       saludDiscos: {
         nombre: 'Состояние дисков',
         descripcion: 'Состояние каждого диска, его события и как выносится вердикт.',
@@ -6205,7 +6211,7 @@ export const ruExtra: TextosParciales = {
     usted: 'Вы',
     modelo: 'Модель',
     sinAcceso:
-      'Этот чат не видит ни программу, ни проекты, ни файлы: только то, что вы вводите, вставляете или прикрепляете здесь.',
+      'Этот чат не видит ни программу, ни проекты, ни файлы: только то, что вы вводите, вставляете или прикрепляете здесь. Он может создавать файлы и документы и готовить напоминания или заметки, которые вы подтверждаете.',
     vacioTitulo: 'Говорите о чём угодно',
     vacioTexto:
       'Выберите модель выше и напишите сообщение. Можно вставить текст или прикрепить документ (PDF, Word, Excel, текст или код) и, с моделью со зрением, изображение.',
@@ -7012,6 +7018,7 @@ export const ruExtra: TextosParciales = {
   p8: p8Ru,
   r17: r17Ru,
   r18: r18Ru,
+  r19: r19Ru,
   traslado: trasladoRu,
   p10: p10Ru,
   p4voz: p4vozRu,

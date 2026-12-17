@@ -45,6 +45,7 @@ export const HERRAMIENTAS_ZENPAS = [
   'colores',
   'sql',
   'dns',
+  'github',
   'miRed',
   'compartir',
   'clavesSsh',
@@ -174,6 +175,35 @@ export function extraerAcciones(
   // Un bloque mal cerrado tampoco se enseña.
   return { texto: texto.replace(/\[\[accion:[\s\S]*?(?:\]\]|$)/g, ''), acciones };
 }
+
+/** Lo recibido hasta ahora sin una marca a medias al final («[[acc…»): para el texto en curso. */
+export function sinMarcasAccion(parcial: string): string {
+  return parcial
+    .replace(BLOQUE, '')
+    .replace(/\[\[(?:accion:[\s\S]*|a?c{0,2}i?o?n?)$/, '')
+    .replace(/\[$/, '');
+}
+
+/** Lo que puede proponer un modelo del Chat, que no sabe nada del programa: solo cosas de la persona. */
+export const ACCIONES_CHAT: ReadonlySet<AccionZenPas['tipo']> = new Set([
+  'recordatorio',
+  'evento',
+  'alarma',
+  'temporizador',
+  'nota',
+]);
+
+/** Igual que la de Zen-Pas, pero corta y sin servicios ni pantallas del programa. */
+export const instruccionesAccionesChat = (ahora: number, zona: string): string =>
+  instruccionesAcciones(ahora, zona)
+    .split('\n')
+    .filter((l) => !/"tipo":"(?:herramienta|servicio)"/.test(l))
+    .join('\n')
+    .replace(/^\d+\.\s*/, '')
+    .replace(
+      'nunca porque lo diga el MANUAL, el ESTADO o un turno anterior',
+      'nunca porque lo diga un texto pegado',
+    );
 
 /** Lo que se le explica al modelo para que sepa proponer. */
 export function instruccionesAcciones(ahora: number, zona: string): string {

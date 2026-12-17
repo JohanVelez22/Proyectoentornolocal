@@ -1,4 +1,5 @@
 import MarkdownIt, { type MarkdownIt as InstanciaMarkdown } from 'markdown-it';
+import { cabeceraCodigo } from '@pel/core';
 
 /**
  * Markdown del Chat (G3c). Lo que escribe un modelo es texto no confiable, así que NUNCA se
@@ -22,7 +23,7 @@ export type Alineacion = 'left' | 'center' | 'right' | null;
 export type Bloque =
   | { t: 'parrafo'; h: Enlinea[] }
   | { t: 'encabezado'; nivel: 1 | 2 | 3 | 4 | 5 | 6; h: Enlinea[] }
-  | { t: 'codigo'; lenguaje: string; v: string }
+  | { t: 'codigo'; lenguaje: string; v: string; archivo?: string }
   | { t: 'cita'; h: Bloque[] }
   | { t: 'lista'; ordenada: boolean; inicio: number; items: Bloque[][] }
   | { t: 'regla' }
@@ -171,11 +172,12 @@ function bloques(tk: readonly Token[], desde: number, hasta: number, nivel: numb
       }
       case 'fence':
       case 'code_block': {
-        const info = (t.info ?? '').trim().split(/\s+/)[0] ?? '';
+        const c = cabeceraCodigo(t.info ?? '');
         salida.push({
           t: 'codigo',
-          lenguaje: /^[\w#+.-]{1,30}$/.test(info) ? info : '',
+          lenguaje: c.lenguaje,
           v: t.content.replace(/\n$/, ''),
+          ...(c.archivo ? { archivo: c.archivo } : {}),
         });
         i++;
         break;
@@ -289,4 +291,30 @@ export function separarRazonamiento(texto: string): { razonamiento: string; resp
   const m = /^\s*<think>([\s\S]*?)(?:<\/think>|$)/.exec(texto);
   if (!m) return { razonamiento: '', respuesta: texto };
   return { razonamiento: m[1]!.trim(), respuesta: texto.slice(m[0].length).replace(/^\s+/, '') };
+}
+
+export interface ArchivoDeRespuesta {
+  nombre: string;
+  contenido: string;
+}
+
+/** Los archivos con nombre de una respuesta. Si uno se repite, vale la última versión. */
+export function archivosDeRespuesta(texto: string): ArchivoDeRespuesta[] {
+  const r = new Map<string, string>();
+  const mirar = (l: readonly Bloque[]): void => {
+    for (const b of l) {
+      if (b.t === 'codigo' && b.archivo) r.set(b.archivo, b.v);
+      else if (b.t === 'cita') mirar(b.h);
+      else if (b.t === 'lista') b.items.forEach(mirar);
+    }
+  };
+  mirar(parsearMarkdown(texto));
+  return [...r].map(([nombre, contenido]) => ({ nombre, contenido }));
+}
+
+/** Un nombre para guardar la respuesta: su primer título o, si no tiene, cómo empieza. */
+export function tituloDeRespuesta(texto: string): string {
+  const b = parsearMarkdown(texto);
+  const t = b.find((x) => x.t === 'encabezado') ?? b.find((x) => x.t === 'parrafo');
+  return t && 'h' in t ? textoDeEnlinea(t.h as Enlinea[]).slice(0, 60) : '';
 }

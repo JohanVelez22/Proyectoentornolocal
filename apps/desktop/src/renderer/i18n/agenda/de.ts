@@ -134,7 +134,7 @@ export const agendaDe = {
         confirmarEliminar: 'Diese Erinnerung löschen?',
         fechaPasada:
           'Datum und Uhrzeit sind bereits vergangen: Wählen Sie einen zukünftigen Zeitpunkt.',
-        nota: 'Sie ertönt aus dem Hauptprozess: Das funktioniert bei im Infobereich ausgeblendetem Fenster, aber nicht, wenn Sie WolfCore Dev vollständig beenden; Verpasstes erscheint beim nächsten Öffnen.',
+        nota: 'Sie ertönt auch bei im Infobereich ausgeblendetem Fenster, aber nicht, wenn Sie WolfCore Dev vollständig beenden; Verpasstes erscheint beim nächsten Öffnen.',
       },
       notas: {
         nueva: 'Neue Notiz',
@@ -304,6 +304,13 @@ export const agendaDe = {
         pulso: 'Puls',
         digital: 'Digital',
         suave: 'Sanft',
+        marimba: 'Marimba',
+        amanecer: 'Sonnenaufgang',
+        radar: 'Radar',
+        movil: 'Klassisches Handy',
+        telefono: 'Telefon',
+        despertador: 'Wecker',
+        sirena: 'Sirene',
       },
     },
   },

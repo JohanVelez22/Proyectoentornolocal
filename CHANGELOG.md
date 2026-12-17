@@ -8,14 +8,26 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 
 ### Novedades
 
+- Herramienta nueva: GitHub. Muestra sus repositorios y los que siga, con estrellas, descargas, visitas, ramas, cambios, versiones y problemas reportados. Los comentarios se leen ahí mismo y se responden con su confirmación, sin abrir la página.
+- Chat: el modelo entrega archivos que se guardan de una vez, y cualquier respuesta se guarda como Word, PDF, Excel, página web o Markdown. También prepara recordatorios, eventos, alarmas, temporizadores y notas, que usted confirma.
+- «Lo que viene»: al abrir el programa, y de vez en cuando, se ven los recordatorios y eventos que se acercan. Cada uno se puede recordar más tarde o no mostrar hasta su hora.
+- Zen-Pas y el Chat miran lo que ya existe antes de crear algo: si el recordatorio ya está, lo dicen y lo abren. También responden «¿qué recordatorios tengo?».
+- El centro de avisos se filtra por errores, avisos, información o sin leer.
+- Alarmas con once tonos, varios largos y más fuertes, como los de un móvil.
+- Reloj en 12 h, 24 h o automático, para toda la agenda.
 - Servicios › Sin instalar instala ahí mismo: «Instalar la última» descarga la versión estable más nueva con su barra de avance y «Cancelar»; «Elegir versión» lleva a la lista completa.
 - Temas favoritos: marque con la estrella hasta cinco y son los que salen en el botón de tema, junto a «Seguir al sistema».
 - Home a Pro: al pulsar la tarjeta de Home se ve qué incluía, y con Pro, qué cambia.
 - Ajustes › Control remoto reúne Telegram y WhatsApp: si están conectados y cómo abrirlos.
 - En Linux y macOS, donde no existe Windows Sandbox, la herramienta ofrece máquinas virtuales de ese sistema: GNOME Boxes, virt-manager (QEMU/KVM), UTM, VirtualBox, VMware Fusion y Parallels. Queda preparada para cuando WolfCore Dev salga en esos sistemas.
 
+### Cambios
+
+- Zen-Pas y el Chat no dan detalles internos de cómo está hecho WolfCore Dev.
+
 ### Aspecto
 
+- JSON reserva el sitio del resultado desde el principio, como SQL.
 - En cada proyecto, HTTPS, «Datos reales» y las demás etiquetas van juntas arriba, al lado del nombre.
 - MySQL pasa de naranja a verde azulado, como su logotipo.
 - Más botones con el color de lo que hacen, para no confundir dos seguidos: abrir, copiar, marcar, pausar o reanudar ya no comparten color.

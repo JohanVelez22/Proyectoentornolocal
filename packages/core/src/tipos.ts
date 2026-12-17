@@ -1,3 +1,4 @@
+import { FORMATOS_HORA } from './constantesUi';
 import { z } from 'zod';
 import { ConfigTerminalRemotaSchema } from './terminalRemota/tipos';
 import {
@@ -660,6 +661,8 @@ export const PreferenciasUiSchema = z
      * Apagado por omisión: lo antiguo no recibe parches de seguridad.
      */
     versionesAntiguas: z.boolean().default(false).catch(false),
+    /** Cómo se lee la hora en todo el programa: la del idioma, 12 horas o 24 horas. */
+    formatoHora: z.enum(FORMATOS_HORA).default('sistema').catch('sistema'),
     /**
      * Perfil de uso (P5): qué módulos del menú y qué tarjetas de Herramientas se ven. Una
      * instalación nueva empieza en Intermedio; una configuración anterior sin el campo recibe
@@ -702,6 +705,7 @@ export const CambiosPreferenciasUiSchema = z.strictObject({
   animacionesForzadas: z.boolean().optional(),
   efectoCristal: z.boolean().optional(),
   versionesAntiguas: z.boolean().optional(),
+  formatoHora: z.enum(FORMATOS_HORA).optional(),
   perfilUso: z.enum(PERFILES_USO).optional(),
   perfilUsoBase: z.enum(PERFILES_BASE).optional(),
   modulosOcultos: z.array(z.enum(MODULOS_OPCIONALES)).max(MODULOS_OPCIONALES.length).optional(),

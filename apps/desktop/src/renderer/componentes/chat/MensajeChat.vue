@@ -1,14 +1,29 @@
 <script setup lang="ts">
-import { Checkmark, CopyOutline, Refresh } from '@vicons/ionicons5';
+import {
+  Checkmark,
+  CopyOutline,
+  DownloadOutline,
+  FolderOpenOutline,
+  Refresh,
+} from '@vicons/ionicons5';
 import { NIcon } from 'naive-ui';
 import { computed, onBeforeUnmount, ref } from 'vue';
 import { api } from '../../api';
 import { textos } from '../../i18n';
-import { separarRazonamiento } from '../../utilidades/chatMarkdown';
+import { FORMATOS_RESPUESTA_CHAT, type FormatoRespuestaChat } from '../../../shared/chatArchivos';
+import {
+  archivosDeRespuesta,
+  separarRazonamiento,
+  tituloDeRespuesta,
+} from '../../utilidades/chatMarkdown';
+import { mensajeDeError } from '../../utilidades/errores';
+import type { PropuestaZenPas } from '../../utilidades/propuestas';
+import MenuDesplegable from '../MenuDesplegable.vue';
+import TarjetaAccionZenPas from '../TarjetaAccionZenPas.vue';
 import MarkdownChat from './MarkdownChat';
 import BotonLeer from '../BotonLeer.vue';
 import ChipsDocumento from './ChipsDocumento.vue';
-import type { DocumentoMensaje } from '@pel/core';
+import { tablasACsv, type DocumentoMensaje } from '@pel/core';
 
 /**
  * Un mensaje del Chat: lo de la persona va como texto y lo del modelo como Markdown dibujado sin
@@ -34,8 +49,10 @@ const props = defineProps<{
   idLectura?: string | undefined;
   /** La respuesta pudo salir de documentos: «Leer» nunca usa la voz de un proveedor. */
   sinNubeLectura?: boolean | undefined;
+  /** Lo que el modelo propone hacer (recordatorio, nota…): solo lo mueven los botones. */
+  propuestas?: readonly PropuestaZenPas[] | undefined;
 }>();
-const emit = defineEmits<{ reintentar: [] }>();
+const emit = defineEmits<{ reintentar: []; hacer: [number]; descartar: [number] }>();
 
 const t = textos.chat;
 const partes = computed(() =>
@@ -56,7 +73,54 @@ async function copiar(): Promise<void> {
   if (temporizador) clearTimeout(temporizador);
   temporizador = setTimeout(() => (copiado.value = false), 1600);
 }
+
+// ---- Archivos que trae la respuesta y la respuesta como documento ----
+const t19 = textos.r19.chat;
+const archivos = computed(() =>
+  props.rol === 'asistente' && !props.generando ? archivosDeRespuesta(partes.value.respuesta) : [],
+);
+const formatos = computed(() =>
+  FORMATOS_RESPUESTA_CHAT.filter(
+    (f) => f !== 'xlsx' || tablasACsv(partes.value.respuesta) !== null,
+  ).map((f) => ({ key: f, label: t19.formatos[f] })),
+);
+const guardando = ref<'todos' | 'respuesta' | null>(null);
+/** Lo que se acaba de guardar (se borra solo) y lo que falló. */
+const guardado = ref('');
+const fallo = ref('');
+let quitarGuardado: ReturnType<typeof setTimeout> | null = null;
+async function guardar(cual: 'todos' | 'respuesta', hacer: () => Promise<string>): Promise<void> {
+  if (guardando.value) return;
+  guardando.value = cual;
+  guardado.value = '';
+  fallo.value = '';
+  try {
+    guardado.value = await hacer();
+    if (quitarGuardado) clearTimeout(quitarGuardado);
+    quitarGuardado = setTimeout(() => (guardado.value = ''), 6000);
+  } catch (e) {
+    fallo.value = mensajeDeError(e);
+  } finally {
+    guardando.value = null;
+  }
+}
+const guardarTodos = (): Promise<void> =>
+  guardar('todos', async () => {
+    const r = await api().chat.guardarArchivos(archivos.value);
+    return r ? `${t19.guardados(r.guardados.length)} · ${r.carpeta}` : '';
+  });
+const guardarRespuesta = (f: string): Promise<void> =>
+  guardar('respuesta', async () => {
+    const { respuesta } = partes.value;
+    const r = await api().chat.guardarRespuesta(
+      respuesta,
+      f as FormatoRespuestaChat,
+      tituloDeRespuesta(respuesta),
+    );
+    return r.guardado ? t19.guardado : '';
+  });
 onBeforeUnmount(() => {
+  if (quitarGuardado) clearTimeout(quitarGuardado);
   if (temporizador) clearTimeout(temporizador);
 });
 </script>
@@ -101,8 +165,16 @@ onBeforeUnmount(() => {
     </p>
     <p v-if="cortada" class="nota aviso" data-testid="mensaje-cortada">{{ t.cortada }}</p>
 
+    <TarjetaAccionZenPas
+      v-for="(p, i) in propuestas ?? []"
+      :key="i"
+      :propuesta="p"
+      @hacer="emit('hacer', i)"
+      @descartar="emit('descartar', i)"
+    />
+
     <footer v-if="!generando && texto" class="mensaje-acciones">
-      <button type="button" class="accion" data-testid="mensaje-copiar" @click="copiar">
+      <button type="button" class="accion-mensaje" data-testid="mensaje-copiar" @click="copiar">
         <NIcon :component="copiado ? Checkmark : CopyOutline" />
         <span>{{ copiado ? t.copiado : t.copiar }}</span>
       </button>
@@ -113,10 +185,35 @@ onBeforeUnmount(() => {
         :sin-nube="sinNubeLectura === true"
         con-texto
       />
+      <template v-if="rol === 'asistente' && partes.respuesta">
+        <button
+          v-if="archivos.length > 1"
+          type="button"
+          class="accion-mensaje guardar"
+          data-testid="mensaje-guardar-todos"
+          :title="t19.guardarTodosAyuda"
+          :disabled="guardando !== null"
+          @click="guardarTodos"
+        >
+          <NIcon :component="FolderOpenOutline" />
+          <span>{{ t19.guardarTodos(archivos.length) }}</span>
+        </button>
+        <MenuDesplegable trigger="click" :options="formatos" @select="guardarRespuesta">
+          <button
+            type="button"
+            class="accion-mensaje guardar"
+            data-testid="mensaje-guardar-como"
+            :disabled="guardando !== null"
+          >
+            <NIcon :component="DownloadOutline" />
+            <span>{{ t19.guardarRespuesta }}</span>
+          </button>
+        </MenuDesplegable>
+      </template>
       <button
         v-if="reintentable"
         type="button"
-        class="accion"
+        class="accion-mensaje"
         data-testid="mensaje-reintentar"
         @click="emit('reintentar')"
       >
@@ -124,6 +221,8 @@ onBeforeUnmount(() => {
         <span>{{ t.reintentar }}</span>
       </button>
     </footer>
+    <p v-if="guardado" class="nota hecho" role="status">{{ guardado }}</p>
+    <p v-if="fallo" class="nota aviso" role="alert">{{ fallo }}</p>
   </article>
 </template>
 
@@ -203,7 +302,7 @@ onBeforeUnmount(() => {
   gap: var(--wc-esp-2);
   margin-top: var(--wc-esp-1);
 }
-.accion {
+.accion-mensaje {
   display: inline-flex;
   align-items: center;
   gap: var(--wc-esp-1);
@@ -218,10 +317,24 @@ onBeforeUnmount(() => {
   cursor: pointer;
   opacity: 0.8;
 }
-.accion:hover,
-.accion:focus-visible {
+.accion-mensaje:hover,
+.accion-mensaje:focus-visible {
   opacity: 1;
   background: rgba(var(--wc-tinte-rgb), 0.2);
+}
+
+.accion-mensaje.guardar {
+  color: var(--wc-hecho);
+  opacity: 1;
+}
+.accion-mensaje:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+.nota.hecho {
+  color: var(--wc-hecho);
+  opacity: 1;
+  overflow-wrap: anywhere;
 }
 
 /* El Markdown lo dibuja MarkdownChat con nodos de Vue: se le da estilo desde aquí. */

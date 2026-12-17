@@ -15,6 +15,7 @@ import { r11Nl } from '../r11/nl';
 import { textosP8 } from '../p8';
 import { r17Nl } from '../r17';
 import { r18Nl } from '../r18';
+import { r19Nl } from '../r19';
 import { trasladoNl } from '../traslado/nl';
 import { p10Nl } from '../p10/nl';
 import { p4vozNl } from '../p4voz/nl';
@@ -243,6 +244,10 @@ export const nlExtra: TextosParciales = {
       'chat.imagen_grande':
         'De afbeelding heeft te veel pixels: hoogstens {megapixeles} megapixel.',
       'chat.demasiadas_imagenes': 'Per bericht zijn maximaal {maximo} afbeeldingen toegestaan.',
+      'chat.reservado':
+        'Die informatie is niet toegestaan: ik houd haar voor me uit respect voor de integriteit van het project. Ik leg u graag uit hoe u elk onderdeel van WolfCore Dev gebruikt.',
+      'chat.nombre_archivo':
+        'Een bestandsnaam kan op deze computer niet worden gebruikt. Vraag het model om een eenvoudigere naam.',
       'chat.fuera_de_normas':
         'Deze vraag valt buiten de regels van de Chat. Vraag Zen-Pas om hulp met WolfCore Dev.',
       'chat.ocupado': 'Dit gesprek wacht al op een antwoord.',
@@ -2997,6 +3002,7 @@ export const nlExtra: TextosParciales = {
       reloj: agendaNl.lista.reloj,
       editorPdf: editoresNl.lista,
       utilidadesTerminal: piezasTerminalNl.lista,
+      github: r19Nl.githubFicha,
       saludDiscos: {
         nombre: 'Schijfgezondheid',
         descripcion: 'Status van elke schijf, de gebeurtenissen en hoe het oordeel wordt bepaald.',
@@ -6300,7 +6306,7 @@ export const nlExtra: TextosParciales = {
     usted: 'U',
     modelo: 'Model',
     sinAcceso:
-      'Deze chat ziet je programma, projecten of bestanden niet: alleen wat je hier typt, plakt of bijvoegt.',
+      'Deze chat ziet je programma, projecten of bestanden niet: alleen wat je hier typt, plakt of bijvoegt. Hij kan bestanden en documenten maken en herinneringen of notities klaarzetten die jij bevestigt.',
     vacioTitulo: 'Praat over alles wat je wilt',
     vacioTexto:
       'Kies hierboven een model en schrijf je bericht. Je kunt tekst plakken of een document bijvoegen (PDF, Word, Excel, tekst of code) en, met een model met beeldherkenning, een afbeelding.',
@@ -7117,6 +7123,7 @@ export const nlExtra: TextosParciales = {
   p8: p8Nl,
   r17: r17Nl,
   r18: r18Nl,
+  r19: r19Nl,
   traslado: trasladoNl,
   p10: p10Nl,
   p4voz: p4vozNl,

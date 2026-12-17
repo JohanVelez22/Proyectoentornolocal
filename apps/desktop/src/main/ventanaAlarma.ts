@@ -10,7 +10,7 @@
  *  - cerrar la ventana no descarta nada: la alarma sigue pendiente en la Agenda;
  *  - cada acción se valida aquí (ids, minutos de la lista, hora futura) y otra vez en el núcleo.
  */
-import { APLAZAR_MAX_MS, type AvisoAgenda } from '@pel/core';
+import { APLAZAR_MAX_MS, type AvisoAgenda, type FormatoHora } from '@pel/core';
 import {
   CANALES_ALARMA,
   MAX_ALARMAS_VISIBLES,
@@ -98,6 +98,8 @@ export interface DepsGestorAlarmas {
     pendientes(): Promise<string[]>;
   };
   idioma: () => string;
+  /** 12 o 24 horas, según las preferencias. */
+  formatoHora?: () => FormatoHora;
   /** «Abrir»: trae la ventana principal y la lleva a la Agenda. */
   abrirAgenda: () => void;
   ahora?: () => number;
@@ -154,6 +156,7 @@ export class GestorAlarmas {
       })),
       mas: Math.max(0, this.alarmas.length - MAX_ALARMAS_VISIBLES),
       idioma: this.d.idioma(),
+      formatoHora: this.d.formatoHora?.() ?? 'sistema',
     };
   }
 

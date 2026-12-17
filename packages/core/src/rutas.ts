@@ -250,6 +250,11 @@ export class Rutas {
     return path.join(this.base, 'run', 'novedades-github.json');
   }
 
+  /** Repositorios de GitHub que se siguen (solo nombres públicos): etc/github-seguidos.json. */
+  githubSeguidos(): string {
+    return path.join(this.base, 'etc', 'github-seguidos.json');
+  }
+
   /** Agenda (P10): eventos, recordatorios y notas, sin secretos: etc/agenda.json. */
   agenda(): string {
     return path.join(this.base, 'etc', 'agenda.json');

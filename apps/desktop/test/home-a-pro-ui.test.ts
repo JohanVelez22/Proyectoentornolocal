@@ -99,7 +99,14 @@ describe(
         .filter((f) => !/[\\/]i18n[\\/]/.test(f))
         // `crackTimes` es el nombre del campo de zxcvbn-ts (tiempo estimado para adivinar una
         // contraseña, QA 0.2.2 H-07), no un activador: solo ese identificador exacto se ignora.
-        .filter((f) => PROHIBIDO.test(readFileSync(f, 'utf8').replace(/\bcrackTimes\b/g, '')))
+        // `crack\\p{L}*` es una palabra que Zen-Pas reconoce para negarse a copiar el programa.
+        .filter((f) =>
+          PROHIBIDO.test(
+            readFileSync(f, 'utf8')
+              .replace(/\bcrackTimes\b/g, '')
+              .replace('|crack\\\\p{L}*|', '|'),
+          ),
+        )
         .map((f) => f.slice(RAIZ.length));
       expect(malos).toEqual([]);
     });

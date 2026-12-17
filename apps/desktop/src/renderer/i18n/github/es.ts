@@ -14,6 +14,20 @@ export const githubEs = {
     'git.sin_seguir_pisados':
       'Hay archivos sin seguir que el avance sobrescribiría: muévalos o bórrelos antes de traer cambios. No se tocó nada.',
     'git.ruta_sin_cambios': 'Ese archivo ya no tiene cambios: actualice la lista.',
+    'github.repo_invalido':
+      'Escriba el repositorio como dueño/nombre o pegue su dirección de github.com.',
+    'github.limite':
+      'GitHub pide esperar un poco antes de seguir consultando. Vuelva a intentarlo en unos minutos.',
+    'github.repo_no_encontrado':
+      'GitHub no encuentra ese repositorio: revise el nombre o si su cuenta puede verlo.',
+    'github.sin_permiso': 'GitHub no permite hacer eso con su cuenta en este repositorio.',
+    'github.sin_respuesta':
+      'GitHub no respondió. Revise su conexión a internet e inténtelo de nuevo.',
+    'github.demasiados_repos':
+      'Ya sigue {maximo} repositorios, el máximo: deje de seguir alguno primero.',
+    'github.respuesta_invalida':
+      'Escriba la respuesta antes de publicarla (hasta 20.000 caracteres).',
+    'github.confirmar_respuesta': 'Confirme que quiere publicar la respuesta en GitHub.',
     'github.gh_no_instalado': 'GitHub CLI (gh) no está instalado: instálelo primero.',
     'github.sesion_en_curso': 'Ya hay un inicio de sesión de GitHub en curso.',
     'github.sesion_fallo':

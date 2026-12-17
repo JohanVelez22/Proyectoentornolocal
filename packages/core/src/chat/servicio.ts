@@ -42,6 +42,15 @@ import {
 import { buscarSecretos, quitarSecretos, type HallazgoSecreto } from './guardia';
 import { clasificarPreguntaChat, REGLA_SISTEMA_CHAT } from './reglaChat';
 import {
+  ACCIONES_CHAT,
+  extraerAcciones,
+  instruccionesAccionesChat,
+  sinMarcasAccion,
+  type AccionZenPas,
+} from '../lobo/acciones';
+import { preguntaReservada } from '../lobo/reservado';
+import { zonaLocal, zonaValida } from '../agenda/fechas';
+import {
   contextoParaDocumentos,
   notaDocumentosAnteriores,
   prepararDocumentos,
@@ -116,6 +125,8 @@ export interface ResultadoChat {
   proveedor: ViaChat | null;
   modelo: string | null;
   huboRespaldo: boolean;
+  /** Lo que el modelo propone hacer. Nada ocurre sin el botón de la ventana; no se guarda. */
+  acciones?: AccionZenPas[];
 }
 
 export interface LocalChat extends LocalDetectado {
@@ -197,11 +208,17 @@ const argumento = (campo: string): ErrorWolf =>
  * Instrucción de sistema: neutra y corta. Del programa solo lleva la regla del Chat (Q11: no habla
  * de él ni de cómo se usa; eso es de Zen-Pas), nunca su manual, su estado ni sus datos.
  */
-export function instruccionChat(idioma: string, conDocumentos = false): string {
+export function instruccionChat(
+  idioma: string,
+  conDocumentos = false,
+  acciones: string | null = null,
+): string {
   const lengua = NOMBRES_IDIOMA_IA[idioma] ?? 'English';
   return [
     'Eres un asistente de conversación general: contestas sobre cualquier tema con claridad, sin rodeos y con amabilidad.',
-    'No tienes acceso al equipo de la persona, a sus archivos, a sus proyectos ni a ningún programa; no ejecutas código ni abres enlaces. Trabajas solo con lo que la persona escribe o adjunta en esta conversación; si algo exigiera ese acceso, dilo.',
+    'No lees el equipo de la persona, sus archivos ni sus proyectos; no ejecutas código ni abres enlaces. Trabajas solo con lo que la persona escribe o adjunta en esta conversación; si algo exigiera ese acceso, dilo.',
+    'Puedes CREAR ARCHIVOS. Cuando pidan una página, un programa, un script, una hoja de datos o varios archivos, escribe cada uno completo en su propio bloque de código y pon su nombre detrás del lenguaje, así: ```html index.html. La persona lo guarda con un botón; no digas que no puedes crear archivos ni le pidas copiar y pegar. Para un documento (informe, carta, contrato, guía) escríbelo en Markdown: puede guardarlo como Word, PDF o web; una tabla, también como Excel.',
+    ...(acciones === null ? [] : [acciones]),
     'Nunca pidas contraseñas, claves ni tokens.',
     REGLA_SISTEMA_CHAT,
     // P3b: la regla de los documentos solo cuando los hay (la instrucción sigue corta sin ellos).
@@ -622,6 +639,12 @@ export class ServicioChat {
     }
     // Q11: una pregunta sobre WolfCore Dev (su uso o lo interno) no sale hacia ningún modelo ni se
     // guarda; la ventana muestra el aviso fijo y ofrece Zen-Pas. Va antes que todo lo demás.
+    if (!regenerar && preguntaReservada(texto)) {
+      throw new ErrorWolf(
+        'chat.reservado',
+        'Esa información no se permite, por respeto a la integridad del proyecto WolfCore Dev.',
+      );
+    }
     if (!regenerar && clasificarPreguntaChat(texto).bloqueada) {
       throw new ErrorWolf(
         'chat.fuera_de_normas',
@@ -832,7 +855,11 @@ export class ServicioChat {
       temporizador = null;
       if (pendiente) {
         pendiente = false;
-        o.alEvento({ tipo: 'trozo', peticion, texto: quitarSecretos(acumulado) });
+        o.alEvento({
+          tipo: 'trozo',
+          peticion,
+          texto: quitarSecretos(sinMarcasAccion(acumulado)),
+        });
       }
     };
     const trozo = (t: string): void => {
@@ -842,6 +869,11 @@ export class ServicioChat {
       else if (!temporizador) temporizador = setTimeout(vaciar, intervalo);
     };
 
+    // Con documentos o imágenes no se proponen acciones: uno de ellos podría haberlas pedido.
+    const zona = zonaValida(zonaLocal()) ? zonaLocal() : 'UTC';
+    const conAcciones =
+      a.contextoTokens === undefined && !historial.some((m) => (m.imagenes?.length ?? 0) > 0);
+    const proponer = conAcciones ? instruccionesAccionesChat(Date.now(), zona) : null;
     const inicio = this.ahora();
     const tope = combo ? combo.topeSeg * 1000 : Number.POSITIVE_INFINITY;
     let huboRespaldo = false;
@@ -880,7 +912,7 @@ export class ServicioChat {
             plazoMs: inactivo,
             ...(this.d.ia.opcionesUso?.('chat') ?? {}),
           }).chat(it.clave, it.modelo, historial, {
-            sistema: instruccionChat(a.idioma, a.contextoTokens !== undefined),
+            sistema: instruccionChat(a.idioma, a.contextoTokens !== undefined, proponer),
             maxTokens: MAX_TOKENS_CHAT,
             ...(o.senal ? { senal: o.senal } : {}),
             ...(combo
@@ -933,7 +965,12 @@ export class ServicioChat {
     };
 
     if (exito) {
-      const textoFinal = limpiar(exito.texto);
+      const bruto = limpiar(exito.texto);
+      const visto = extraerAcciones(bruto, Date.now(), zona);
+      if (visto.texto !== bruto) visto.texto = visto.texto.trimEnd();
+      const acciones = conAcciones ? visto.acciones.filter((x) => ACCIONES_CHAT.has(x.tipo)) : [];
+      // Solo la marca, sin una palabra: la tarjeta habla por sí misma.
+      const textoFinal = visto.texto.trim() === '' && acciones.length > 0 ? '…' : visto.texto;
       if (textoFinal.trim() === '') {
         throw new ErrorWolf('chat.sin_respuesta', 'El modelo no respondió nada.');
       }
@@ -951,11 +988,12 @@ export class ServicioChat {
         proveedor: quien(exito.intento),
         modelo: exito.intento.modelo,
         huboRespaldo,
+        ...(acciones.length > 0 ? { acciones } : {}),
       };
     }
 
     // Sin respuesta completa: lo recibido hasta aquí queda guardado como incompleto.
-    const parcial = limpiar(acumulado);
+    const parcial = sinMarcasAccion(limpiar(acumulado));
     const conParcial =
       parcial.trim() !== ''
         ? await this.d.almacen.agregarMensaje(conv.id, {

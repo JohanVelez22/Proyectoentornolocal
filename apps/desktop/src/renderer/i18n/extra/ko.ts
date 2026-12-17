@@ -15,6 +15,7 @@ import { r11Ko } from '../r11/ko';
 import { textosP8 } from '../p8';
 import { r17Ko } from '../r17';
 import { r18Ko } from '../r18';
+import { r19Ko } from '../r19';
 import { trasladoKo } from '../traslado/ko';
 import { p10Ko } from '../p10/ko';
 import { p4vozKo } from '../p4voz/ko';
@@ -229,6 +230,10 @@ export const koExtra: TextosParciales = {
         '이미지가 올바르지 않습니다. 5MB 이하의 PNG, JPEG 또는 WebP를 사용하십시오.',
       'chat.imagen_grande': '이미지의 픽셀이 너무 많습니다(최대 {megapixeles}메가픽셀).',
       'chat.demasiadas_imagenes': '메시지 하나에 이미지를 최대 {maximo}개까지 첨부할 수 있습니다.',
+      'chat.reservado':
+        '프로젝트를 보호하기 위해 그 정보는 알려 드릴 수 없습니다. WolfCore Dev의 사용법은 얼마든지 설명해 드리겠습니다.',
+      'chat.nombre_archivo':
+        '이 컴퓨터에서 사용할 수 없는 파일 이름이 있습니다. 모델에 더 간단한 이름을 요청하세요.',
       'chat.fuera_de_normas':
         '이 질문은 채팅 규칙에서 벗어납니다. WolfCore Dev 도움말은 Zen-Pas에게 물어보십시오.',
       'chat.ocupado': '이 대화는 이미 응답을 기다리고 있습니다.',
@@ -2853,6 +2858,7 @@ export const koExtra: TextosParciales = {
       reloj: agendaKo.lista.reloj,
       editorPdf: editoresKo.lista,
       utilidadesTerminal: piezasTerminalKo.lista,
+      github: r19Ko.githubFicha,
       saludDiscos: { nombre: '디스크 상태', descripcion: '각 디스크의 상태, 이벤트, 판정 기준.' },
       analizadorUrl: {
         nombre: 'URL 분석기',
@@ -6018,7 +6024,7 @@ export const koExtra: TextosParciales = {
     usted: '사용자',
     modelo: '모델',
     sinAcceso:
-      '이 채팅은 프로그램, 프로젝트, 파일을 볼 수 없습니다. 여기에 입력하거나 붙여 넣거나 첨부한 내용만 사용합니다.',
+      '이 채팅은 프로그램, 프로젝트, 파일을 볼 수 없습니다. 여기에 입력하거나 붙여 넣거나 첨부한 내용만 사용합니다. 파일과 문서를 만들고, 직접 확인하실 알림이나 메모를 준비할 수 있습니다.',
     vacioTitulo: '원하는 주제로 대화하세요',
     vacioTexto:
       '위에서 모델을 선택하고 메시지를 입력하십시오. 텍스트를 붙여 넣거나 문서(PDF, Word, Excel, 텍스트, 코드)를 첨부할 수 있으며, 비전 모델이라면 이미지도 첨부할 수 있습니다.',
@@ -6807,6 +6813,7 @@ export const koExtra: TextosParciales = {
   p8: p8Ko,
   r17: r17Ko,
   r18: r18Ko,
+  r19: r19Ko,
   traslado: trasladoKo,
   p10: p10Ko,
   p4voz: p4vozKo,

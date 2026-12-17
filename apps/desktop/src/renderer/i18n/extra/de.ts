@@ -15,6 +15,7 @@ import { r11De } from '../r11/de';
 import { textosP8 } from '../p8';
 import { r17De } from '../r17';
 import { r18De } from '../r18';
+import { r19De } from '../r19';
 import { trasladoDe } from '../traslado/de';
 import { p10De } from '../p10/de';
 import { p4vozDe } from '../p4voz/de';
@@ -249,6 +250,10 @@ export const deExtra: TextosParciales = {
       'chat.imagen_invalida': 'Das Bild ist ungültig: Verwenden Sie PNG, JPEG oder WebP bis 5 MB.',
       'chat.imagen_grande': 'Das Bild hat zu viele Pixel: höchstens {megapixeles} Megapixel.',
       'chat.demasiadas_imagenes': 'Pro Nachricht sind bis zu {maximo} Bilder erlaubt.',
+      'chat.reservado':
+        'Diese Information ist nicht erlaubt: Ich behalte sie für mich, um die Integrität des Projekts zu schützen. Gern erkläre ich Ihnen, wie Sie jeden Teil von WolfCore Dev nutzen.',
+      'chat.nombre_archivo':
+        'Ein Dateiname kann auf diesem Computer nicht verwendet werden. Bitten Sie das Modell um einen einfacheren Namen.',
       'chat.fuera_de_normas':
         'Diese Frage liegt außerhalb der Chat-Regeln. Hilfe zu WolfCore Dev erhalten Sie bei Zen-Pas.',
       'chat.ocupado': 'Diese Unterhaltung wartet bereits auf eine Antwort.',
@@ -3050,6 +3055,7 @@ export const deExtra: TextosParciales = {
       reloj: agendaDe.lista.reloj,
       editorPdf: editoresDe.lista,
       utilidadesTerminal: piezasTerminalDe.lista,
+      github: r19De.githubFicha,
       saludDiscos: {
         nombre: 'Laufwerkszustand',
         descripcion: 'Zustand jedes Laufwerks, seine Ereignisse und wie das Urteil zustande kommt.',
@@ -6380,7 +6386,7 @@ export const deExtra: TextosParciales = {
     usted: 'Sie',
     modelo: 'Modell',
     sinAcceso:
-      'Dieser Chat sieht weder Ihr Programm noch Ihre Projekte oder Dateien: nur das, was Sie hier eingeben, einfügen oder anhängen.',
+      'Dieser Chat sieht weder Ihr Programm noch Ihre Projekte oder Dateien: nur das, was Sie hier eingeben, einfügen oder anhängen. Er kann Dateien und Dokumente erstellen und Erinnerungen oder Notizen vorbereiten, die Sie bestätigen.',
     vacioTitulo: 'Sprechen Sie über alles, was Sie möchten',
     vacioTexto:
       'Wählen Sie oben ein Modell und schreiben Sie Ihre Nachricht. Sie können Text einfügen oder ein Dokument anhängen (PDF, Word, Excel, Text oder Code) und, mit einem Modell mit Bildverständnis, ein Bild.',
@@ -7201,6 +7207,7 @@ export const deExtra: TextosParciales = {
   p8: p8De,
   r17: r17De,
   r18: r18De,
+  r19: r19De,
   traslado: trasladoDe,
   p10: p10De,
   p4voz: p4vozDe,

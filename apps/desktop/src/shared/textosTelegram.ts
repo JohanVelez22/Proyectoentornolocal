@@ -44,6 +44,8 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     datosSensibles:
       'Su mensaje parece contener una clave o un secreto, así que no lo envié a ningún modelo. Quítelo y vuelva a escribirlo.',
     errorPregunta: 'No pude responder ahora. Intente de nuevo en un momento.',
+    reservado:
+      'Esa información no está permitida: la reservo para respetar la integridad del proyecto. Con gusto le explico cómo usar cualquier parte de WolfCore Dev.',
     sinModelo: 'No hay un modelo de IA disponible. En WolfCore Dev, abra IA y configure uno.',
     ocupado: 'Todavía estoy respondiendo la pregunta anterior. Espere un momento.',
     saludo:
@@ -145,6 +147,8 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     datosSensibles:
       'Your message looks like it contains a key or a secret, so I did not send it to any model. Remove it and write it again.',
     errorPregunta: 'I could not answer right now. Try again in a moment.',
+    reservado:
+      "That information isn't allowed: I keep it private to respect the integrity of the project. I'll gladly explain how to use any part of WolfCore Dev.",
     sinModelo: 'No AI model is available. In WolfCore Dev, open AI and set one up.',
     ocupado: 'I am still answering the previous question. Please wait a moment.',
     saludo: 'Hello! I am Zen-Pas, the WolfCore Dev assistant. Type /ayuda to see what I can do.',
@@ -243,6 +247,8 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     datosSensibles:
       'Sua mensagem parece conter uma chave ou um segredo, por isso não a enviei a nenhum modelo. Remova-o e escreva novamente.',
     errorPregunta: 'Não consegui responder agora. Tente novamente em instantes.',
+    reservado:
+      'Essa informação não é permitida: eu a reservo para respeitar a integridade do projeto. Explico com prazer como usar qualquer parte do WolfCore Dev.',
     sinModelo: 'Não há um modelo de IA disponível. No WolfCore Dev, abra IA e configure um.',
     ocupado: 'Ainda estou respondendo à pergunta anterior. Aguarde um instante.',
     saludo:
@@ -348,6 +354,8 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     datosSensibles:
       'Votre message semble contenir une clé ou un secret, je ne l’ai donc envoyé à aucun modèle. Retirez-le et réécrivez-le.',
     errorPregunta: 'Je n’ai pas pu répondre maintenant. Réessayez dans un instant.',
+    reservado:
+      "Cette information n'est pas autorisée : je la garde privée pour respecter l'intégrité du projet. Je vous explique volontiers comment utiliser n'importe quelle partie de WolfCore Dev.",
     sinModelo:
       'Aucun modèle d’IA n’est disponible. Dans WolfCore Dev, ouvrez IA et configurez-en un.',
     ocupado: 'Je réponds encore à la question précédente. Patientez un instant.',
@@ -457,6 +465,8 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     datosSensibles:
       'Ihre Nachricht scheint einen Schlüssel oder ein Geheimnis zu enthalten, deshalb habe ich sie an kein Modell gesendet. Entfernen Sie es und schreiben Sie erneut.',
     errorPregunta: 'Ich konnte gerade nicht antworten. Versuchen Sie es gleich noch einmal.',
+    reservado:
+      'Diese Information ist nicht erlaubt: Ich behalte sie für mich, um die Integrität des Projekts zu schützen. Gern erkläre ich Ihnen, wie Sie jeden Teil von WolfCore Dev nutzen.',
     sinModelo:
       'Es ist kein KI-Modell verfügbar. Öffnen Sie in WolfCore Dev den Bereich KI und richten Sie eines ein.',
     ocupado: 'Ich beantworte noch die vorige Frage. Einen Moment bitte.',
@@ -562,6 +572,8 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     datosSensibles:
       'Il suo messaggio sembra contenere una chiave o un segreto, quindi non l’ho inviato a nessun modello. Lo tolga e riscriva.',
     errorPregunta: 'Non sono riuscito a rispondere ora. Riprovi tra un momento.',
+    reservado:
+      "Questa informazione non è consentita: la tengo riservata per rispettare l'integrità del progetto. Le spiego volentieri come usare qualsiasi parte di WolfCore Dev.",
     sinModelo: 'Nessun modello di IA è disponibile. In WolfCore Dev apra IA e ne configuri uno.',
     ocupado: 'Sto ancora rispondendo alla domanda precedente. Attenda un momento.',
     saludo:
@@ -664,6 +676,8 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     datosSensibles:
       'Похоже, в вашем сообщении есть ключ или секрет, поэтому я не отправил его ни одной модели. Удалите его и напишите снова.',
     errorPregunta: 'Сейчас я не смог ответить. Повторите чуть позже.',
+    reservado:
+      'Эта информация не раскрывается, чтобы сохранить целостность проекта. С удовольствием объясню, как пользоваться любой частью WolfCore Dev.',
     sinModelo: 'Нет доступной модели ИИ. В WolfCore Dev откройте раздел ИИ и настройте её.',
     ocupado: 'Я ещё отвечаю на предыдущий вопрос. Подождите немного.',
     saludo:
@@ -763,6 +777,8 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     datosSensibles:
       '您的消息似乎包含密钥或机密信息，因此我没有把它发送给任何模型。请删除后重新发送。',
     errorPregunta: '我现在无法回答。请稍后再试。',
+    reservado:
+      '为尊重项目的完整性，不允许提供此信息。我很乐意说明如何使用 WolfCore Dev 的任何功能。',
     sinModelo: '没有可用的 AI 模型。请在 WolfCore Dev 中打开 AI 并进行配置。',
     ocupado: '我还在回答上一个问题。请稍等。',
     saludo: '您好！我是 Zen-Pas，WolfCore Dev 的助手。发送 /ayuda 查看我能做什么。',
@@ -851,6 +867,8 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     datosSensibles:
       'メッセージにキーや秘密情報が含まれているようなので、どのモデルにも送信しませんでした。削除してからもう一度送ってください。',
     errorPregunta: '今は答えられませんでした。しばらくしてからもう一度お試しください。',
+    reservado:
+      'プロジェクトの保護のため、その情報はお伝えできません。WolfCore Dev の使い方なら喜んでご説明します。',
     sinModelo: '利用できる AI モデルがありません。WolfCore Dev の AI を開いて設定してください。',
     ocupado: '前の質問に回答中です。少しお待ちください。',
     saludo:
@@ -951,6 +969,8 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     datosSensibles:
       '메시지에 키나 비밀 정보가 포함된 것 같아 어떤 모델에도 보내지 않았습니다. 삭제한 뒤 다시 보내십시오.',
     errorPregunta: '지금은 답변할 수 없습니다. 잠시 후 다시 시도하십시오.',
+    reservado:
+      '프로젝트를 보호하기 위해 그 정보는 알려 드릴 수 없습니다. WolfCore Dev의 사용법은 얼마든지 설명해 드리겠습니다.',
     sinModelo: '사용할 수 있는 AI 모델이 없습니다. WolfCore Dev에서 AI를 열어 설정하십시오.',
     ocupado: '이전 질문에 아직 답변 중입니다. 잠시만 기다려 주십시오.',
     saludo:
@@ -1047,6 +1067,8 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     datosSensibles:
       'आपके संदेश में कोई कुंजी या गोपनीय जानकारी लगती है, इसलिए मैंने उसे किसी मॉडल को नहीं भेजा। उसे हटाकर फिर से लिखें।',
     errorPregunta: 'अभी मैं उत्तर नहीं दे सका। थोड़ी देर में फिर प्रयास करें।',
+    reservado:
+      'परियोजना की सुरक्षा के लिए यह जानकारी देने की अनुमति नहीं है। WolfCore Dev का कोई भी भाग कैसे इस्तेमाल करें, यह मैं खुशी से बताऊँगा।',
     sinModelo: 'कोई AI मॉडल उपलब्ध नहीं है। WolfCore Dev में AI खोलकर एक सेट करें।',
     ocupado: 'मैं अभी पिछले प्रश्न का उत्तर दे रहा हूँ। कृपया थोड़ा रुकें।',
     saludo: 'नमस्ते! मैं Zen-Pas हूँ, WolfCore Dev का सहायक। मैं क्या कर सकता हूँ, यह देखने के लिए /ayuda लिखें।',
@@ -1138,6 +1160,8 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     datosSensibles:
       'Mesajınız bir anahtar veya gizli bilgi içeriyor gibi görünüyor, bu yüzden hiçbir modele göndermedim. Onu çıkarıp yeniden yazın.',
     errorPregunta: 'Şu anda yanıt veremedim. Biraz sonra tekrar deneyin.',
+    reservado:
+      "Projenin bütünlüğüne saygı gereği bu bilgiye izin verilmiyor. WolfCore Dev'in herhangi bir bölümünü nasıl kullanacağınızı memnuniyetle açıklarım.",
     sinModelo:
       'Kullanılabilir bir yapay zekâ modeli yok. WolfCore Dev’de Yapay Zekâ bölümünü açıp bir tane ayarlayın.',
     ocupado: 'Önceki soruyu hâlâ yanıtlıyorum. Lütfen biraz bekleyin.',
@@ -1242,6 +1266,8 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     datosSensibles:
       'Pesan Anda tampaknya berisi kunci atau rahasia, jadi tidak saya kirim ke model mana pun. Hapus lalu tulis ulang.',
     errorPregunta: 'Saya tidak bisa menjawab sekarang. Coba lagi sebentar lagi.',
+    reservado:
+      'Informasi itu tidak diizinkan demi menjaga keutuhan proyek. Dengan senang hati saya jelaskan cara memakai bagian mana pun dari WolfCore Dev.',
     sinModelo: 'Tidak ada model AI yang tersedia. Di WolfCore Dev, buka AI lalu atur satu.',
     ocupado: 'Saya masih menjawab pertanyaan sebelumnya. Mohon tunggu sebentar.',
     saludo:
@@ -1342,6 +1368,8 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     datosSensibles:
       'Wiadomość wygląda na zawierającą klucz lub sekret, więc nie wysłałem jej do żadnego modelu. Proszę go usunąć i napisać ponownie.',
     errorPregunta: 'Nie mogłem teraz odpowiedzieć. Proszę spróbować za chwilę.',
+    reservado:
+      'Ta informacja jest zastrzeżona, aby chronić integralność projektu. Chętnie wyjaśnię, jak korzystać z dowolnej części WolfCore Dev.',
     sinModelo:
       'Brak dostępnego modelu AI. W WolfCore Dev proszę otworzyć AI i skonfigurować jeden.',
     ocupado: 'Wciąż odpowiadam na poprzednie pytanie. Proszę chwilę poczekać.',
@@ -1445,6 +1473,8 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     datosSensibles:
       'Je bericht lijkt een sleutel of geheim te bevatten, dus ik heb het naar geen enkel model gestuurd. Haal het weg en schrijf opnieuw.',
     errorPregunta: 'Ik kon nu niet antwoorden. Probeer het zo opnieuw.',
+    reservado:
+      'Die informatie is niet toegestaan: ik houd haar voor me uit respect voor de integriteit van het project. Ik leg u graag uit hoe u elk onderdeel van WolfCore Dev gebruikt.',
     sinModelo: 'Er is geen AI-model beschikbaar. Open in WolfCore Dev AI en stel er een in.',
     ocupado: 'Ik ben nog bezig met de vorige vraag. Een ogenblik geduld.',
     saludo:
@@ -1547,6 +1577,8 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     datosSensibles:
       'Схоже, у вашому повідомленні є ключ або секрет, тому я не надіслав його жодній моделі. Приберіть його й напишіть знову.',
     errorPregunta: 'Зараз я не зміг відповісти. Спробуйте трохи пізніше.',
+    reservado:
+      'Ця інформація не розголошується, щоб зберегти цілісність проєкту. Залюбки поясню, як користуватися будь-якою частиною WolfCore Dev.',
     sinModelo: 'Немає доступної моделі ШІ. У WolfCore Dev відкрийте розділ ШІ та налаштуйте її.',
     ocupado: 'Я ще відповідаю на попереднє запитання. Зачекайте трохи.',
     saludo: 'Вітаю! Я Zen-Pas, помічник WolfCore Dev. Напишіть /ayuda, щоб побачити, що я вмію.',

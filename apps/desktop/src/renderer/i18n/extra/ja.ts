@@ -15,6 +15,7 @@ import { r11Ja } from '../r11/ja';
 import { textosP8 } from '../p8';
 import { r17Ja } from '../r17';
 import { r18Ja } from '../r18';
+import { r19Ja } from '../r19';
 import { trasladoJa } from '../traslado/ja';
 import { p10Ja } from '../p10/ja';
 import { p4vozJa } from '../p4voz/ja';
@@ -235,6 +236,10 @@ export const jaExtra: TextosParciales = {
       'chat.imagen_invalida': '画像が無効です。5 MB までの PNG、JPEG、WebP を使用してください。',
       'chat.imagen_grande': '画像のピクセル数が多すぎます（最大 {megapixeles} メガピクセル）。',
       'chat.demasiadas_imagenes': '1 件のメッセージに添付できる画像は最大 {maximo} 枚です。',
+      'chat.reservado':
+        'プロジェクトの保護のため、その情報はお伝えできません。WolfCore Dev の使い方なら喜んでご説明します。',
+      'chat.nombre_archivo':
+        'このコンピューターでは使えないファイル名があります。モデルにもっと簡単な名前を頼んでください。',
       'chat.fuera_de_normas':
         'この質問はチャットのルールの対象外です。WolfCore Dev についてのヘルプは Zen-Pas に聞いてください。',
       'chat.ocupado': 'この会話はすでに返信を待っています。',
@@ -2939,6 +2944,7 @@ export const jaExtra: TextosParciales = {
       reloj: agendaJa.lista.reloj,
       editorPdf: editoresJa.lista,
       utilidadesTerminal: piezasTerminalJa.lista,
+      github: r19Ja.githubFicha,
       saludDiscos: {
         nombre: 'ディスクの状態',
         descripcion: '各ディスクの状態、イベント、判定の仕組み。',
@@ -6170,7 +6176,7 @@ export const jaExtra: TextosParciales = {
     usted: 'あなた',
     modelo: 'モデル',
     sinAcceso:
-      'このチャットはプログラム、プロジェクト、ファイルを見ることができません。ここに入力、貼り付け、添付したものだけが対象です。',
+      'このチャットはプログラム、プロジェクト、ファイルを見ることができません。ここに入力、貼り付け、添付したものだけが対象です。ファイルや文書を作成し、リマインダーやメモを準備できます（確定するのはあなたです）。',
     vacioTitulo: '何でも話しかけてください',
     vacioTexto:
       '上でモデルを選んでメッセージを入力してください。テキストの貼り付けや、文書（PDF、Word、Excel、テキスト、コード）の添付ができます。画像対応モデルなら画像も添付できます。',
@@ -6978,6 +6984,7 @@ export const jaExtra: TextosParciales = {
   p8: p8Ja,
   r17: r17Ja,
   r18: r18Ja,
+  r19: r19Ja,
   traslado: trasladoJa,
   p10: p10Ja,
   p4voz: p4vozJa,

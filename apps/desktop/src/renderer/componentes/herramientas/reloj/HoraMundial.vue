@@ -8,6 +8,7 @@ import { rellenar } from '../../../utilidades/equipo';
 import { desfaseRespectoLocal, diaRespectoLocal, textoDesfase } from '../../../utilidades/reloj';
 import { useReloj } from '../../../stores/agenda';
 import Desplegable from '../../Desplegable.vue';
+import SelectorFormatoHora from '../../SelectorFormatoHora.vue';
 
 const t = textos.reloj.zonas;
 const reloj = useReloj();
@@ -69,6 +70,7 @@ async function agregar(): Promise<void> {
 <template>
   <div class="herr">
     <div class="wc-tarjeta-tema wc-tarjeta-tema--fija principal">
+      <SelectorFormatoHora class="formato" />
       <span class="herr-tenue">{{ t.local }}</span>
       <time class="hora-grande" :datetime="new Date(ahora).toISOString()">{{
         fmt(undefined, { timeStyle: 'medium' })
@@ -114,13 +116,27 @@ async function agregar(): Promise<void> {
 
 <style scoped>
 .principal {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--wc-esp-1);
 }
+/* Arriba a la derecha de la hora; en estrecho, encima. */
+.formato {
+  margin-bottom: var(--wc-esp-2);
+}
+@media (min-width: 720px) {
+  .formato {
+    position: absolute;
+    top: var(--wc-esp-4);
+    right: var(--wc-esp-4);
+    margin: 0;
+  }
+}
 .hora-grande {
-  font-size: var(--wc-texto-2xl);
+  font-size: calc(var(--wc-texto-2xl) * 1.4);
+  line-height: 1.15;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }

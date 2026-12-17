@@ -103,6 +103,7 @@ describe('Almacen', () => {
       perfilUso: 'experto',
       perfilUsoBase: 'intermedio',
       modulosOcultos: [],
+      formatoHora: 'sistema',
       herramientasOcultas: [],
     });
     const archivos = await readdir(join(rutas.config(), '..'));
@@ -139,6 +140,7 @@ describe('Almacen', () => {
       perfilUso: 'experto',
       perfilUsoBase: 'intermedio',
       modulosOcultos: [],
+      formatoHora: 'sistema',
       herramientasOcultas: [],
     });
     await writeFile(rutas.config(), JSON.stringify({ ui: 'texto', https: { puerto: 8443 } }));

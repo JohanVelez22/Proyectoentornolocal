@@ -15,6 +15,7 @@ import { z } from 'zod';
 import { ErrorWolf, esErrorWolf } from '../errores';
 import { escribirAtomico } from '../sitios/urlbase';
 import { proximaOcurrencia, REPETICIONES, sinBom, zonaLocal, zonaValida } from './fechas';
+import { CERCANO_TARDE_MS, cercanoDeEvento, tocaInsistir } from './cercanos';
 import { bajarIcal, validarUrlGoogleIcal, type FetchIcal } from './google';
 import { analizarIcs, generarIcs } from './ics';
 import { SONIDOS_RELOJ } from '../reloj/constantes';
@@ -26,6 +27,7 @@ import {
   AVISOS_PREVIOS_MIN,
   GOOGLE_REFRESCO_MS,
   LIMITES_AGENDA,
+  PREVIOS_EVENTO_MIN,
   type ArchivoAgenda,
   type AvisoAgenda,
   type EstadoAgenda,
@@ -78,6 +80,7 @@ const EntradaEvento = z.object({
   todoElDia: z.boolean(),
   notas: z.string().max(LIMITES_AGENDA.notasEvento),
   proyectoId: idProyecto,
+  avisar: z.boolean().default(true),
 });
 export type EntradaEvento = z.infer<typeof EntradaEvento>;
 
@@ -94,6 +97,7 @@ const EntradaRecordatorio = z.object({
     .default([])
     .transform((l) => AVISOS_PREVIOS_MIN.filter((m) => l.includes(m))),
   sonido: z.enum(SONIDOS_RELOJ).default('suave'),
+  insistir: z.boolean().default(true),
 });
 export type EntradaRecordatorio = z.infer<typeof EntradaRecordatorio>;
 
@@ -118,6 +122,16 @@ function leerEntrada<T>(
   return r.data;
 }
 
+/** Los avisos de un evento recién puesto: lo que ya pasó se da por dado. */
+const avisosDeEvento = (
+  inicio: number,
+  ahora: number,
+): Pick<Evento, 'previosDados' | 'ultimoInsistir' | 'callarHasta'> => ({
+  previosDados: PREVIOS_EVENTO_MIN.filter((m) => inicio - m * 60_000 <= ahora),
+  ultimoInsistir: ahora,
+  callarHasta: null,
+});
+
 const idNuevo = (): string => randomBytes(8).toString('hex');
 
 /**
@@ -126,14 +140,29 @@ const idNuevo = (): string => randomBytes(8).toString('hex');
  * varios pendientes vale el más cercano a la hora.
  */
 export function previoQueToca(
-  r: Pick<Recordatorio, 'proximo' | 'avisosPrevios' | 'previosDados'>,
+  r: Pick<Recordatorio, 'proximo' | 'previosDados'> & {
+    avisosPrevios: readonly number[];
+    callarHasta?: number | null;
+  },
   ahora: number,
 ): number | null {
   if (r.proximo === null || r.proximo <= ahora) return null;
+  // «No mostrar hasta la hora» también calla los avisos previos.
+  if ((r.callarHasta ?? 0) >= r.proximo) return null;
   const falta = r.proximo - ahora;
   const tocan = r.avisosPrevios.filter((m) => !r.previosDados.includes(m) && falta <= m * 60_000);
   return tocan.length === 0 ? null : Math.min(...tocan);
 }
+
+/** Los avisos previos de un evento, con la misma forma que los de un recordatorio. */
+const previosDeEvento = (
+  e: Evento,
+): Parameters<typeof previoQueToca>[0] & { avisosPrevios: readonly number[] } => ({
+  proximo: e.inicio,
+  avisosPrevios: e.avisar && !e.todoElDia ? PREVIOS_EVENTO_MIN : [],
+  previosDados: e.previosDados,
+  callarHasta: e.callarHasta,
+});
 
 export interface ResultadoImportacion {
   importados: number;
@@ -274,13 +303,21 @@ export class Agenda {
     try {
       const actual = await this.cargar();
       const ahora = this.ahora();
+      const zona = this.zona();
       // Sin nada vencido no se escribe el archivo (el programador pasa cada pocos segundos).
-      const vence = actual.recordatorios.some(
-        (r) =>
-          (r.proximo !== null && r.proximo <= ahora) ||
-          (r.aplazadoHasta !== null && r.aplazadoHasta <= ahora) ||
-          previoQueToca(r, ahora) !== null,
-      );
+      const vence =
+        actual.recordatorios.some(
+          (r) =>
+            (r.proximo !== null && r.proximo <= ahora) ||
+            (r.aplazadoHasta !== null && r.aplazadoHasta <= ahora) ||
+            previoQueToca(r, ahora) !== null ||
+            tocaInsistir(r, ahora),
+        ) ||
+        actual.eventos.some(
+          (e) =>
+            previoQueToca(previosDeEvento(e), ahora) !== null ||
+            tocaInsistir(cercanoDeEvento(e, zona), ahora),
+        );
       const avisos = vence ? await this.mutar((a) => this.dispararVencidos(a, alIniciar)) : [];
       for (const av of avisos) {
         try {
@@ -342,6 +379,8 @@ export class Agenda {
           ...nuevo,
           proximo: proximaOcurrencia(r.cuando, r.repetir, r.zona, ahora),
           previosDados: [],
+          ultimoInsistir: null,
+          callarHasta: null,
         };
       }
       // P4b: aviso previo. Si se juntaron varios (la app estuvo cerrada), se da uno solo, el más
@@ -364,9 +403,48 @@ export class Agenda {
           previosDados: nuevo.avisosPrevios.filter(
             (m) => m >= previo || nuevo.previosDados.includes(m),
           ),
+          ultimoInsistir: ahora,
         };
+      } else if (tocaInsistir(nuevo, ahora) && nuevo.proximo !== null) {
+        avisos.push({
+          id: idNuevo(),
+          recordatorioId: r.id,
+          titulo: r.titulo,
+          programado: nuevo.proximo,
+          disparado: ahora,
+          perdido: false,
+          motivo: r.motivo,
+          sonido: r.sonido,
+          previoMin: Math.round((nuevo.proximo - ahora) / 60_000),
+          insistente: true,
+        });
+        nuevo = { ...nuevo, ultimoInsistir: ahora };
       }
       return nuevo;
+    });
+    const zona = this.zona();
+    a.eventos = a.eventos.map((e) => {
+      const previo = previoQueToca(previosDeEvento(e), ahora);
+      if (previo === null && !tocaInsistir(cercanoDeEvento(e, zona), ahora)) return e;
+      avisos.push({
+        id: idNuevo(),
+        recordatorioId: e.id,
+        titulo: e.titulo,
+        programado: e.inicio,
+        disparado: ahora,
+        perdido: false,
+        motivo: '',
+        sonido: 'suave',
+        previoMin: previo ?? Math.max(1, Math.round((e.inicio - ahora) / 60_000)),
+        ...(previo === null ? { insistente: true as const } : {}),
+        evento: true,
+      });
+      return {
+        ...e,
+        previosDados:
+          previo === null ? e.previosDados : PREVIOS_EVENTO_MIN.filter((m) => m >= previo),
+        ultimoInsistir: ahora,
+      };
     });
     return avisos;
   }
@@ -415,7 +493,14 @@ export class Agenda {
   async crearEvento(entrada: unknown): Promise<Evento> {
     const e = leerEntrada(EntradaEvento, entrada, 'agenda.evento_invalido');
     const ahora = this.ahora();
-    const nuevo: Evento = { id: idNuevo(), ...e, uidIcs: null, creado: ahora, modificado: ahora };
+    const nuevo: Evento = {
+      id: idNuevo(),
+      ...e,
+      uidIcs: null,
+      creado: ahora,
+      modificado: ahora,
+      ...avisosDeEvento(e.inicio, ahora),
+    };
     await this.mutar((a) => {
       if (a.eventos.length >= LIMITES_AGENDA.eventos) throw limite(LIMITES_AGENDA.eventos);
       a.eventos.push(nuevo);
@@ -430,7 +515,14 @@ export class Agenda {
       const i = a.eventos.findIndex((x) => x.id === id);
       const previo = a.eventos[i];
       if (!previo) throw noExiste();
-      const nuevo: Evento = { ...previo, ...e, modificado: this.ahora() };
+      const ahora = this.ahora();
+      const nuevo: Evento = {
+        ...previo,
+        ...e,
+        modificado: ahora,
+        // Con otra fecha, los avisos vuelven a empezar.
+        ...(previo.inicio === e.inicio ? {} : avisosDeEvento(e.inicio, ahora)),
+      };
       a.eventos[i] = nuevo;
       return nuevo;
     });
@@ -470,6 +562,10 @@ export class Agenda {
       // Un aviso previo cuya hora ya pasó al crear o editar no suena con retraso: se da por dado.
       previosDados: entrada.avisosPrevios.filter((m) => proximo - m * 60_000 <= ahora),
       sonido: entrada.sonido,
+      insistir: entrada.insistir,
+      // Acaba de escribirlo: el primer «lo tiene mañana» llega horas después, no al guardar.
+      ultimoInsistir: ahora,
+      callarHasta: null,
     };
   }
 
@@ -543,6 +639,32 @@ export class Agenda {
       const i = a.recordatorios.findIndex((x) => x.id === p.recordatorioId);
       const r = a.recordatorios[i];
       if (r) a.recordatorios[i] = { ...r, aplazadoHasta: hasta };
+    });
+    this.cambio();
+  }
+
+  /**
+   * 17-dic: respuesta a «lo que viene», de un recordatorio o de un evento: `tarde` lo vuelve a
+   * enseñar en 3 horas; `hora` no lo enseña más hasta que llegue su momento.
+   */
+  async callar(id: string, modo: 'tarde' | 'hora'): Promise<void> {
+    const ahora = this.ahora();
+    // Sin último aviso, al terminar el silencio se vuelve a enseñar sin esperar las 4 horas.
+    const callado = (llega: number): { callarHasta: number; ultimoInsistir: null } => ({
+      callarHasta: modo === 'hora' ? llega : Math.min(llega - 1, ahora + CERCANO_TARDE_MS),
+      ultimoInsistir: null,
+    });
+    await this.mutar((a) => {
+      const i = a.recordatorios.findIndex((x) => x.id === id);
+      const r = a.recordatorios[i];
+      if (r) {
+        if (r.proximo !== null) a.recordatorios[i] = { ...r, ...callado(r.proximo) };
+        return;
+      }
+      const j = a.eventos.findIndex((x) => x.id === id);
+      const e = a.eventos[j];
+      if (!e) throw noExiste();
+      a.eventos[j] = { ...e, ...callado(cercanoDeEvento(e, this.zona()).proximo!) };
     });
     this.cambio();
   }
@@ -650,6 +772,8 @@ export class Agenda {
           uidIcs: e.uid,
           creado: ahora,
           modificado: ahora,
+          avisar: true,
+          ...avisosDeEvento(e.inicio, ahora),
         });
         if (clave) existentes.add(clave);
         importados++;

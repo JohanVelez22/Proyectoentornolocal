@@ -41,7 +41,9 @@ import BotonDictado from './BotonDictado.vue';
 import DialogoNubeChat from './chat/DialogoNubeChat.vue';
 import DialogoSecretosChat from './chat/DialogoSecretosChat.vue';
 import ListaConversaciones from './chat/ListaConversaciones.vue';
+import AvisoChat from './chat/AvisoChat.vue';
 import MensajeChat from './chat/MensajeChat.vue';
+import { confirmar, descartar } from '../utilidades/propuestas';
 import {
   conversacionConDocumentos,
   respuestaChatConDocumentos,
@@ -174,7 +176,6 @@ function alDictar(dicho: string): void {
 
 // ---- Q11: modo «Hablar» y la regla del Chat ----
 
-const t11 = textos.q11;
 const lobo = useLobo();
 /** El Chat responde por voz con la misma regla, guardia y avisos que lo escrito. */
 const conectorHablar: ConectorHablar = {
@@ -191,6 +192,11 @@ const avisosAlFinal = computed(() =>
   avisosNormas.value.filter((a) => a.despuesDe >= mensajes.value.length),
 );
 /** «Abrir Zen-Pas»: el panel se abre con la pregunta escrita (sin enviarla). */
+async function hacerPropuesta(id: string, i: number): Promise<void> {
+  const p = chat.propuestas[id]?.[i];
+  await confirmar(p);
+  if (p?.accion.tipo === 'herramienta') void router.push({ name: 'herramientas' });
+}
 function abrirZenPas(pregunta: string): void {
   lobo.borrador = pregunta;
 }
@@ -440,25 +446,13 @@ const donde = computed(() => chat.uso.usando);
 
           <template v-else>
             <template v-for="(m, i) in mensajes" :key="m.id">
-              <div
+              <AvisoChat
                 v-for="a in avisosEn(i)"
                 :key="a.id"
-                class="aviso-normas"
-                role="note"
-                data-testid="chat-aviso-normas"
-              >
-                <p class="aviso-pregunta">{{ a.pregunta }}</p>
-                <p>{{ t11.chat.fueraDeNormas }}</p>
-                <NButton
-                  size="small"
-                  type="primary"
-                  ghost
-                  data-testid="chat-abrir-zenpas"
-                  @click="abrirZenPas(a.pregunta)"
-                >
-                  {{ t11.chat.abrirZenPas }}
-                </NButton>
-              </div>
+                :aviso="a"
+                @abrir-zen-pas="abrirZenPas"
+                @al-modelo="chat.avisoAlModelo($event.id)"
+              />
               <MensajeChat
                 :rol="m.rol"
                 :texto="m.texto"
@@ -471,6 +465,9 @@ const donde = computed(() => chat.uso.usando);
                 :reintentable="m.id === ultimoAsistente && !chat.enCurso"
                 :id-lectura="`chat-${m.id}`"
                 :sin-nube-lectura="respuestaChatConDocumentos(mensajes, m.id)"
+                :propuestas="chat.propuestas[m.id]"
+                @hacer="hacerPropuesta(m.id, $event)"
+                @descartar="descartar(chat.propuestas[m.id]?.[$event])"
                 @reintentar="chat.reintentar()"
               />
             </template>
@@ -489,25 +486,13 @@ const donde = computed(() => chat.uso.usando);
               :respaldo="chat.viva?.respaldo"
               generando
             />
-            <div
+            <AvisoChat
               v-for="a in avisosAlFinal"
               :key="a.id"
-              class="aviso-normas"
-              role="note"
-              data-testid="chat-aviso-normas"
-            >
-              <p class="aviso-pregunta">{{ a.pregunta }}</p>
-              <p>{{ t11.chat.fueraDeNormas }}</p>
-              <NButton
-                size="small"
-                type="primary"
-                ghost
-                data-testid="chat-abrir-zenpas"
-                @click="abrirZenPas(a.pregunta)"
-              >
-                {{ t11.chat.abrirZenPas }}
-              </NButton>
-            </div>
+              :aviso="a"
+              @abrir-zen-pas="abrirZenPas"
+              @al-modelo="chat.avisoAlModelo($event.id)"
+            />
             <div
               v-if="!chat.enCurso && chat.actual && !ultimoAsistente && mensajes.length > 0"
               class="sin-respuesta"
@@ -837,25 +822,6 @@ const donde = computed(() => chat.uso.usando);
 }
 .zona-hablar:empty {
   display: none;
-}
-.aviso-normas {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--wc-esp-2);
-  padding: var(--wc-esp-3);
-  border-radius: var(--wc-radio-md);
-  border: 1px solid rgba(var(--acento-rgb), 0.45);
-  background: rgba(var(--acento-rgb), 0.08);
-  font-size: var(--wc-texto-sm);
-}
-.aviso-normas p {
-  margin: 0;
-}
-.aviso-normas .aviso-pregunta {
-  font-style: italic;
-  opacity: 0.8;
-  overflow-wrap: anywhere;
 }
 .compositor:focus-within,
 .compositor.arrastrando {

@@ -4,16 +4,22 @@
  * del proceso principal (que además muestra la notificación del sistema) y aquí se ven y se oyen.
  * Al abrir la app se muestran los recordatorios que se perdieron mientras estaba cerrada.
  * P4b: un recordatorio que vence abre además la ventana emergente de la alarma, que es la que
- * suena con el tono elegido: aquí el aviso queda en silencio. Los avisos previos («falta 1 hora»)
- * solo informan.
+ * suena con el tono elegido: aquí el aviso queda en silencio.
+ * 17-dic: lo que está por llegar (hoy y mañana) sale en una sola tarjeta, al abrir el programa y
+ * cada vez que el programador vuelve a avisar, hasta que la persona responde o llega la hora.
  */
 import { NButton, useNotification } from 'naive-ui';
-import { h, onBeforeUnmount, onMounted } from 'vue';
+import { computed, h, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { useRouter } from 'vue-router';
 import type { AvisoAgenda, AvisoReloj } from '@pel/core';
 import { api } from '../api';
 import { localeIntl, textos } from '../i18n';
+import { useAgenda } from '../stores/agenda';
+import { pedirHerramienta } from '../utilidades/accionesZenPas';
+import { filasCercanas, type FilaCercana } from '../utilidades/cercanos';
 import { rellenar } from '../utilidades/equipo';
-import { reproducir, type Reproduccion } from '../utilidades/sonidos';
+import { reproducir, vecesPara, type Reproduccion } from '../utilidades/sonidos';
+import RecordatoriosCercanos from './RecordatoriosCercanos.vue';
 
 const notificacion = useNotification();
 const bajas: (() => void)[] = [];
@@ -27,6 +33,48 @@ function boton(texto: string, alPulsar: () => void): ReturnType<typeof h> {
   return h(NButton, { size: 'small', ghost: true, onClick: alPulsar }, () => texto);
 }
 
+// ---- lo que viene: una sola tarjeta con todo lo que está por llegar
+const agenda = useAgenda();
+const router = useRouter();
+const ahora = ref(Date.now());
+const reloj = setInterval(() => (ahora.value = Date.now()), 30_000);
+/** Lo que se está enseñando: al abrir, todo lo cercano; después, lo que el programador avise. */
+const pedidos = ref<ReadonlySet<string>>(new Set());
+const cercanas = computed(() => filasCercanas(agenda.estado, ahora.value, pedidos.value));
+let tarjeta: { destroy: () => void } | null = null;
+
+function ver(f: FilaCercana): void {
+  pedirHerramienta({ id: 'agenda', pestana: f.evento ? 'calendario' : 'recordatorios' });
+  void router.push({ name: 'herramientas' });
+}
+function cerrarTarjeta(): void {
+  tarjeta?.destroy();
+  tarjeta = null;
+}
+watch(
+  () => cercanas.value.length,
+  (n) => {
+    if (n === 0) return cerrarTarjeta();
+    if (tarjeta) return;
+    const esta = notificacion.create({
+      title: textos.r19.cercanos.titulo,
+      content: () =>
+        h(RecordatoriosCercanos, { filas: cercanas.value, ahora: ahora.value, onVer: ver }),
+      closable: true,
+      // Un minuto a la vista (más si el puntero está encima): no estorba a quien trabaja debajo.
+      duration: 60_000,
+      keepAliveOnHover: true,
+      // Cerrarla solo la quita por ahora: vuelve con el próximo aviso o al abrir el programa.
+      onLeave: () => {
+        if (tarjeta !== esta) return;
+        tarjeta = null;
+        pedidos.value = new Set();
+      },
+    });
+    tarjeta = esta;
+  },
+);
+
 function mostrarRecordatorio(a: AvisoAgenda): void {
   const t = textos.agenda.avisos;
   const r = textos.agenda.recordatorios;
@@ -35,14 +83,8 @@ function mostrarRecordatorio(a: AvisoAgenda): void {
     const clave = `${a.id}:${a.previoMin}`;
     if (vistos.has(clave)) return;
     vistos.add(clave);
-    const tp = textos.p4.recordatorio;
-    notificacion.info({
-      title: `${tp.previoTitulo} · ${tp.falta(a.previoMin)}`,
-      content: `${a.titulo}${motivo}\n${rellenar(r.programadoPara, { fecha: fecha(a.programado) })}`,
-      closable: true,
-      duration: 15_000,
-      keepAliveOnHover: true,
-    });
+    ahora.value = Date.now();
+    pedidos.value = new Set([...pedidos.value, a.recordatorioId]);
     return;
   }
   if (vistos.has(a.id)) return;
@@ -84,8 +126,8 @@ function mostrarRecordatorio(a: AvisoAgenda): void {
 function mostrarReloj(a: AvisoReloj): void {
   const t = textos.agenda.avisos;
   const alarma = a.tipo === 'alarma';
-  // Una alarma suena en bucle (hasta 20 repeticiones) hasta que se detiene; un temporizador, 3 veces.
-  const sonido: Reproduccion = reproducir(a.sonido, alarma ? 20 : 3);
+  // Suena en bucle hasta que se detiene: una alarma, hasta 3 minutos; un temporizador, medio.
+  const sonido: Reproduccion = reproducir(a.sonido, vecesPara(a.sonido, alarma ? 180 : 30));
   const cerrar = (n: { destroy: () => void }): void => {
     sonido.detener();
     n.destroy();
@@ -116,6 +158,16 @@ function mostrarReloj(a: AvisoReloj): void {
 }
 
 onMounted(() => {
+  void agenda
+    .iniciar()
+    .then(() => {
+      ahora.value = Date.now();
+      pedidos.value = new Set([
+        ...pedidos.value,
+        ...filasCercanas(agenda.estado, ahora.value).map((f) => f.id),
+      ]);
+    })
+    .catch(() => undefined);
   bajas.push(api().on('agenda:aviso', mostrarRecordatorio), api().on('reloj:aviso', mostrarReloj));
   // Lo que se perdió con la app cerrada (y lo que sonó sin que nadie lo atendiera).
   void api()
@@ -134,6 +186,8 @@ onMounted(() => {
     .catch(() => undefined);
 });
 onBeforeUnmount(() => {
+  clearInterval(reloj);
+  cerrarTarjeta();
   for (const b of bajas) b();
 });
 </script>

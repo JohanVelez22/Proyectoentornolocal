@@ -20,6 +20,7 @@ import { r11Fr } from './r11/fr';
 import { textosP8 } from './p8';
 import { r17Fr } from './r17';
 import { r18Fr } from './r18';
+import { r19Fr } from './r19';
 import { trasladoFr } from './traslado/fr';
 import { p10Fr } from './p10/fr';
 import { p4vozFr } from './p4voz/fr';
@@ -318,6 +319,10 @@ export const fr: Textos = {
         'L’image n’est pas valide : utilisez PNG, JPEG ou WebP, 5 Mo au maximum.',
       'chat.imagen_grande': 'L’image a trop de pixels : {megapixeles} mégapixels au maximum.',
       'chat.demasiadas_imagenes': 'Jusqu’à {maximo} images sont acceptées par message.',
+      'chat.reservado':
+        "Cette information n'est pas autorisée : je la garde privée pour respecter l'intégrité du projet. Je vous explique volontiers comment utiliser n'importe quelle partie de WolfCore Dev.",
+      'chat.nombre_archivo':
+        'Un nom de fichier ne peut pas être utilisé sur cet ordinateur. Demandez au modèle un nom plus simple.',
       'chat.fuera_de_normas':
         'Cette question sort des règles du Chat. Pour de l’aide sur WolfCore Dev, demandez à Zen-Pas.',
       'chat.ocupado': 'Cette conversation attend déjà une réponse.',
@@ -6167,6 +6172,7 @@ export const fr: Textos = {
       reloj: agendaFr.lista.reloj,
       editorPdf: editoresFr.lista,
       utilidadesTerminal: piezasTerminalFr.lista,
+      github: r19Fr.githubFicha,
       saludDiscos: {
         nombre: 'Santé des disques',
         descripcion: 'État de chaque disque, ses événements et comment le verdict est établi.',
@@ -12194,7 +12200,7 @@ export const fr: Textos = {
     usted: 'Vous',
     modelo: 'Modèle',
     sinAcceso:
-      'Ce chat ne voit ni votre programme, ni vos projets, ni vos fichiers : seulement ce que vous saisissez, collez ou joignez ici.',
+      'Ce chat ne voit ni votre programme, ni vos projets, ni vos fichiers : seulement ce que vous saisissez, collez ou joignez ici. Il peut créer des fichiers et des documents, et préparer des rappels ou des notes que vous confirmez.',
     vacioTitulo: 'Parlez de ce que vous voulez',
     vacioTexto:
       'Choisissez un modèle ci-dessus et écrivez votre message. Vous pouvez coller du texte ou joindre un document (PDF, Word, Excel, texte ou code) et, avec un modèle de vision, une image.',
@@ -12852,6 +12858,7 @@ export const fr: Textos = {
   p8: p8Fr,
   r17: r17Fr,
   r18: r18Fr,
+  r19: r19Fr,
   traslado: trasladoFr,
   p10: p10Fr,
   p4voz: p4vozFr,

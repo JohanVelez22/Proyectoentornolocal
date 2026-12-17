@@ -18,7 +18,9 @@ import { useMovimiento } from '../composables/useMovimiento';
 import { useDesplazamientoPegado } from '../composables/useDesplazamientoPegado';
 import { useChat } from '../stores/chat';
 import { useDictado } from '../stores/dictado';
+import ListaZenPas from './ListaZenPas.vue';
 import TarjetaAccionZenPas from './TarjetaAccionZenPas.vue';
+import { useLoQueHay } from '../composables/useLoQueHay';
 import { useLobo, type MensajeLobo } from '../stores/lobo';
 import { renderizarRespuestaLobo } from '../utilidades/loboMarkdown';
 import { pareceImagen, type MotivoImagen } from '../utilidades/imagenesAdjuntas';
@@ -532,8 +534,27 @@ const dictado = useDictado();
 const lectura = useLectura();
 const modoHablar = useModoHablar();
 /** Zen-Pas ya sabe hacer cosas: lo que cuenta de sí mismo y lo que dice al preparar una acción. */
-const textoFija = (f: NonNullable<MensajeLobo['fija']>): string =>
-  f === 'accion' ? t17.listo : f === 'ayuda' ? t17.ayuda : t.fijas[f];
+const { parecida } = useLoQueHay();
+const t19 = textos.r19.bot;
+function textoFija(m: MensajeLobo): string {
+  switch (m.fija) {
+    case 'accion':
+      // Antes de repetir: si ya existe algo muy parecido, lo primero es decirlo.
+      return m.propuestas?.some((p) => p.estado === 'pendiente' && parecida(p.accion))
+        ? t19.yaTieneAntes
+        : t17.listo;
+    case 'ayuda':
+      return t17.ayuda;
+    case 'reservado':
+      return t19.reservado;
+    case 'consulta':
+      return t19.esto;
+    case undefined:
+      return '';
+    default:
+      return t.fijas[m.fija];
+  }
+}
 async function hacerPropuesta(mensaje: number, indice: number): Promise<void> {
   const p = lobo.mensajes.find((m) => m.id === mensaje)?.propuestas?.[indice];
   await lobo.confirmarPropuesta(mensaje, indice);
@@ -544,7 +565,7 @@ async function hacerPropuesta(mensaje: number, indice: number): Promise<void> {
 function textoLeer(m: MensajeLobo): string {
   if (m.rol !== 'lobo') return '';
   if (m.rechazada) return t.rechazo;
-  if (m.fija) return textoFija(m.fija);
+  if (m.fija) return textoFija(m);
   return m.texto;
 }
 function alDictar(dicho: string): void {
@@ -930,7 +951,8 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
                 </div>
               </template>
               <template v-else-if="m.fija">
-                <p class="texto-fija" :data-fija="m.fija">{{ textoFija(m.fija) }}</p>
+                <p class="texto-fija" :data-fija="m.fija">{{ textoFija(m) }}</p>
+                <ListaZenPas v-if="m.consulta" :consulta="m.consulta" />
                 <TarjetaAccionZenPas
                   v-for="(p, i) in m.propuestas ?? []"
                   :key="i"

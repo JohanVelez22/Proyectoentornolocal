@@ -11,7 +11,12 @@ import { textos } from '../../i18n';
  * «Guardar como» del sistema con un nombre según el lenguaje (`codigo.ts`); la ruta la elige la
  * persona en ese cuadro, nunca la ventana.
  */
-const props = defineProps<{ codigo: string; lenguaje: string }>();
+const props = defineProps<{
+  codigo: string;
+  lenguaje: string;
+  /** El nombre que el modelo le dio («index.html»), ya limpio. */
+  archivo?: string | undefined;
+}>();
 const t = textos.chat;
 const t11 = textos.q11.chat;
 
@@ -36,7 +41,7 @@ async function guardar(): Promise<void> {
   if (guardando.value) return;
   guardando.value = true;
   try {
-    const r = await api().chat.guardarCodigo(props.codigo, props.lenguaje);
+    const r = await api().chat.guardarCodigo(props.codigo, props.lenguaje, props.archivo);
     if (!r.guardado) return;
   } catch {
     return;
@@ -56,7 +61,7 @@ onBeforeUnmount(() => {
 <template>
   <div class="codigo" data-testid="bloque-codigo">
     <div class="codigo-cabeza">
-      <span class="codigo-lenguaje">{{ lenguaje || t.codigo }}</span>
+      <span class="codigo-lenguaje">{{ archivo || lenguaje || t.codigo }}</span>
       <div class="codigo-acciones">
         <NButton
           size="tiny"
@@ -107,6 +112,8 @@ onBeforeUnmount(() => {
   font-size: var(--wc-texto-xs);
 }
 .codigo-lenguaje {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-family: var(--fuente-mono);
   opacity: 0.85;
 }

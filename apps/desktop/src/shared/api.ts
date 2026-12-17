@@ -1,4 +1,6 @@
+import type { FormatoRespuestaChat } from './chatArchivos';
 import type {
+  FraseEntendida,
   Alarma,
   EntradaAlarma,
   EntradaTemporizador,
@@ -180,6 +182,10 @@ import type {
   AnalisisPublicacion,
   ResultadoPublicar,
   EstadoSondeoGithub,
+  TableroGithub,
+  RepoTablero,
+  DetalleGithub,
+  HiloGithub,
   EntornoSistema,
   EstadoMcp,
   EstadoProcesoPublico,
@@ -782,6 +788,10 @@ export type {
   AnalisisPublicacion,
   ResultadoPublicar,
   EstadoSondeoGithub,
+  TableroGithub,
+  RepoTablero,
+  DetalleGithub,
+  HiloGithub,
   EntornoSistema,
   EstadoMcp,
   EstadoProcesoPublico,
@@ -2054,6 +2064,8 @@ export interface ApiEntorno {
     cancelar(id: string): Promise<void>;
     /** Carga en memoria el modelo local de Ollama (sin texto) para que la primera respuesta no espere. */
     calentar(modeloLocal?: { motor: 'ollama' | 'lmstudio'; modelo: string }): Promise<void>;
+    /** 17-dic: lo que una frase del Chat pide a las herramientas, sin modelo. */
+    entender(frase: string): Promise<FraseEntendida>;
   };
   /**
    * Chat libre (G3c): conversar de cualquier tema con un modelo configurado, SIN acceso al programa ni a
@@ -2100,7 +2112,21 @@ export interface ApiEntorno {
      * Q11: abre «Guardar como» con un nombre sugerido por el lenguaje del bloque (`codigo.ts`) y
      * escribe el código; `guardado: false` si se canceló. La ventana no elige la ruta.
      */
-    guardarCodigo(codigo: string, lenguaje: string): Promise<{ guardado: boolean }>;
+    guardarCodigo(
+      codigo: string,
+      lenguaje: string,
+      nombre?: string,
+    ): Promise<{ guardado: boolean }>;
+    /** 17-dic: varios archivos de una respuesta a la carpeta que elige la persona (sin pisar nada). */
+    guardarArchivos(
+      archivos: { nombre: string; contenido: string }[],
+    ): Promise<{ carpeta: string; guardados: string[] } | null>;
+    /** 17-dic: la respuesta entera como documento. */
+    guardarRespuesta(
+      texto: string,
+      formato: FormatoRespuestaChat,
+      titulo: string,
+    ): Promise<{ guardado: boolean }>;
   };
   /**
    * Dictado por voz (G4): whisper.cpp local (catálogo con huella) o un proveedor con
@@ -2917,6 +2943,21 @@ export interface ApiEntorno {
     abrirAviso(avisoId: string): Promise<void>;
     /** «Marcar como leído» en GitHub (la única escritura) y en el centro de avisos. */
     marcarAvisoLeido(avisoId: string): Promise<void>;
+    /** Repositorios de la cuenta y los que sigue, con sus cifras (se guarda un minuto). */
+    tablero(forzar?: boolean): Promise<TableroGithub>;
+    /** Sigue un repositorio (solo en este equipo); devuelve su nombre tal como lo escribe GitHub. */
+    seguir(repo: string): Promise<string>;
+    dejarDeSeguir(repo: string): Promise<void>;
+    detalle(repo: string, forzar?: boolean): Promise<DetalleGithub>;
+    /** Un problema o una propuesta con sus últimos comentarios. */
+    hilo(repo: string, numero: number): Promise<HiloGithub>;
+    /** Publica un comentario en GitHub: solo con `confirmado` en true. */
+    responder(
+      repo: string,
+      numero: number,
+      texto: string,
+      confirmado: boolean,
+    ): Promise<HiloGithub>;
   };
   runtimes: {
     instalados(tipo: TipoRuntime): Promise<string[]>;
@@ -3786,6 +3827,8 @@ export interface ApiEntorno {
     borrarRecordatorio(id: string): Promise<void>;
     /** Pospone un aviso 5, 10 o 60 minutos. */
     posponer(pendienteId: string, minutos: number): Promise<void>;
+    /** «Recordar más tarde» (3 h) o «No mostrar hasta la hora» de lo que está por llegar. */
+    callar(id: string, modo: 'tarde' | 'hora'): Promise<void>;
     /** Cierra un aviso (o todos, sin id) sin posponerlo. */
     descartar(pendienteId?: string): Promise<void>;
     /** P4b: «Otra hora»: el aviso vuelve a sonar en ese instante (futuro, como mucho a un año). */
@@ -4652,6 +4695,7 @@ export const RUTAS_IPC = [
   'lobo.preguntar',
   'lobo.cancelar',
   'lobo.calentar',
+  'lobo.entender',
   'chat.estado',
   'chat.revisar',
   'chat.extraerDocumento',
@@ -4667,6 +4711,8 @@ export const RUTAS_IPC = [
   'chat.revocarNube',
   'chat.exportar',
   'chat.guardarCodigo',
+  'chat.guardarArchivos',
+  'chat.guardarRespuesta',
   'dictado.estado',
   'dictado.guardar',
   'dictado.transcribir',
@@ -4830,6 +4876,12 @@ export const RUTAS_IPC = [
   'github.configurarAvisos',
   'github.abrirAviso',
   'github.marcarAvisoLeido',
+  'github.tablero',
+  'github.seguir',
+  'github.dejarDeSeguir',
+  'github.detalle',
+  'github.hilo',
+  'github.responder',
   'git.previaTraer',
   'git.grafo',
   'git.cambios',
@@ -5076,6 +5128,7 @@ export const RUTAS_IPC = [
   'agenda.descartar',
   'chat.buscar',
   'agenda.aplazar',
+  'agenda.callar',
   'zenpas.conversaciones',
   'zenpas.buscar',
   'zenpas.obtener',

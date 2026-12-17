@@ -77,6 +77,7 @@ export const TEXTOS: TextosTelegram = {
   datosSensibles: 'DATOS_SENSIBLES',
   errorPregunta: 'ERROR_PREGUNTA',
   sinModelo: 'SIN_MODELO',
+  reservado: 'RESERVADO',
   ocupado: 'OCUPADO',
   saludo: 'SALUDO',
   gracias: 'GRACIAS',

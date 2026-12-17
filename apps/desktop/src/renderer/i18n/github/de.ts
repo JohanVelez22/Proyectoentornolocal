@@ -8,6 +8,20 @@ export const githubDe = {
     'git.sin_seguir_pisados':
       'Es gibt nicht verfolgte Dateien, die durch die Aktualisierung überschrieben würden: Verschieben oder löschen Sie sie, bevor Sie Änderungen abrufen. Es wurde nichts verändert.',
     'git.ruta_sin_cambios': 'Diese Datei hat keine Änderungen mehr: Aktualisieren Sie die Liste.',
+    'github.repo_invalido':
+      'Geben Sie das Repository als Besitzer/Name ein oder fügen Sie seine github.com-Adresse ein.',
+    'github.limite': 'GitHub bittet um etwas Geduld. Versuchen Sie es in einigen Minuten erneut.',
+    'github.repo_no_encontrado':
+      'GitHub findet dieses Repository nicht: Prüfen Sie den Namen oder ob Ihr Konto es sehen darf.',
+    'github.sin_permiso': 'GitHub erlaubt Ihrem Konto das in diesem Repository nicht.',
+    'github.sin_respuesta':
+      'GitHub hat nicht geantwortet. Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.',
+    'github.demasiados_repos':
+      'Sie folgen bereits {maximo} Repositorys, dem Maximum: Entfernen Sie zuerst eines.',
+    'github.respuesta_invalida':
+      'Schreiben Sie die Antwort, bevor Sie sie veröffentlichen (bis zu 20.000 Zeichen).',
+    'github.confirmar_respuesta':
+      'Bestätigen Sie, dass Sie die Antwort auf GitHub veröffentlichen möchten.',
     'github.gh_no_instalado': 'GitHub CLI (gh) ist nicht installiert: Installieren Sie es zuerst.',
     'github.sesion_en_curso': 'Eine GitHub-Anmeldung läuft bereits.',
     'github.sesion_fallo':

@@ -63,8 +63,9 @@ export async function hacerAccion(a: AccionZenPas, ahora = Date.now()): Promise<
         motivo: '',
         cuando: a.cuando,
         repetir: a.repetir,
-        avisosPrevios: [],
-        sonido: 'suave',
+        avisosPrevios: [60, 10],
+        sonido: 'marimba',
+        insistir: true,
         proyectoId: null,
       });
       return;
@@ -76,6 +77,7 @@ export async function hacerAccion(a: AccionZenPas, ahora = Date.now()): Promise<
         duracionMin: a.duracionMin,
         todoElDia: false,
         notas: '',
+        avisar: true,
         proyectoId: null,
       });
       return;
@@ -94,7 +96,7 @@ export async function hacerAccion(a: AccionZenPas, ahora = Date.now()): Promise<
         hora: a.hora,
         dias: [],
         activa: true,
-        sonido: 'campana',
+        sonido: 'marimba',
         posponerMin: 5,
       });
       return;
@@ -102,7 +104,7 @@ export async function hacerAccion(a: AccionZenPas, ahora = Date.now()): Promise<
       await api().reloj.crearTemporizador({
         etiqueta: a.etiqueta,
         duracionMs: Math.round(a.minutos * 60_000),
-        sonido: 'campana',
+        sonido: 'marimba',
       });
       return;
     case 'servicio':

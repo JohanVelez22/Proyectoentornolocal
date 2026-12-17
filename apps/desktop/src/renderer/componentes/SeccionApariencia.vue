@@ -19,6 +19,7 @@ import { textos } from '../i18n';
 import { usePreferencias } from '../stores/preferencias';
 import { ACENTOS, acentoDe, admiteCristal, resolverTema } from '../tema';
 import GaleriaTemas from './GaleriaTemas.vue';
+import SelectorFormatoHora from './SelectorFormatoHora.vue';
 import SelectorIdioma from './SelectorIdioma.vue';
 
 /** Ajustes → Apariencia e idioma: tema, idioma, acento y el asistente de primer uso. */
@@ -141,6 +142,13 @@ async function elegirAcento(color: string | null): Promise<void> {
             data-efecto-cristal-interruptor
             @update:value="cambiarCristal"
           />
+        </div>
+        <div class="fila-opcion">
+          <div>
+            <span class="nombre">{{ textos.r19.hora.formato }}</span>
+            <small class="ayuda">{{ textos.r19.hora.formatoAyuda }}</small>
+          </div>
+          <SelectorFormatoHora />
         </div>
         <div class="fila-opcion">
           <div>

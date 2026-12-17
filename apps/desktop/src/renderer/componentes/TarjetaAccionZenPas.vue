@@ -17,11 +17,12 @@ import { NIcon } from 'naive-ui';
 import { computed, type Component } from 'vue';
 import { useRouter } from 'vue-router';
 import type { AccionZenPas } from '@pel/core';
-import { formatearFecha, textos } from '../i18n';
+import { formatearFecha, formatearHora, textos } from '../i18n';
+import { useLoQueHay } from '../composables/useLoQueHay';
 import { useServicios } from '../stores/servicios';
-import type { PropuestaZenPas } from '../stores/lobo';
 import { destinoDe, pedirHerramienta } from '../utilidades/accionesZenPas';
 import { destinoInstalar, destinoServicio } from '../utilidades/foco';
+import type { PropuestaZenPas } from '../utilidades/propuestas';
 
 const props = defineProps<{ propuesta: PropuestaZenPas }>();
 defineEmits<{ hacer: []; descartar: [] }>();
@@ -52,6 +53,39 @@ const falta = computed(
     a.value.tipo === 'servicio' && servicio.value === null && props.propuesta.estado !== 'hecho',
 );
 
+/** Lo que ya existe y es casi lo mismo: se enseña antes de crear otro. */
+const t19 = textos.r19.bot;
+const { parecida } = useLoQueHay();
+const repetida = computed(() =>
+  ['pendiente', 'error'].includes(props.propuesta.estado) ? parecida(a.value) : null,
+);
+const detalleRepetida = computed(() => {
+  const r = repetida.value;
+  if (!r) return '';
+  if (r.cuando !== undefined) return `${r.titulo} · ${fecha(r.cuando)}`;
+  return [r.hora ? formatearHora(r.hora) : '', r.titulo].filter(Boolean).join(' · ');
+});
+/** El servicio ya está como se pide: se dice, sin quitar el botón. */
+const yaEsta = computed(() => {
+  if (a.value.tipo !== 'servicio' || props.propuesta.estado !== 'pendiente') return '';
+  const e = servicio.value?.estado;
+  if (a.value.operacion === 'iniciar' && e === 'encendido') return t19.yaEnMarcha;
+  if (a.value.operacion === 'detener' && e === 'apagado') return t19.yaDetenido;
+  return '';
+});
+function verRepetida(): void {
+  const r = repetida.value;
+  if (!r) return;
+  const [id, pestana] = {
+    recordatorio: ['agenda', 'recordatorios'],
+    evento: ['agenda', 'calendario'],
+    nota: ['agenda', 'notas'],
+    alarma: ['reloj', 'alarmas'],
+  }[r.tipo] as [string, string];
+  pedirHerramienta({ id, pestana });
+  void router.push({ name: 'herramientas' });
+}
+
 const titulo = computed(() => {
   const x = a.value;
   switch (x.tipo) {
@@ -59,7 +93,7 @@ const titulo = computed(() => {
     case 'evento':
       return x.titulo;
     case 'alarma':
-      return x.etiqueta ? `${x.hora} · ${x.etiqueta}` : x.hora;
+      return [formatearHora(x.hora), x.etiqueta].filter(Boolean).join(' · ');
     case 'temporizador': {
       const d = t.duracion(Math.round(x.minutos * 100) / 100);
       return x.etiqueta ? `${d} · ${x.etiqueta}` : d;
@@ -127,6 +161,11 @@ function instalar(): void {
         <p v-else-if="propuesta.estado === 'descartada'" class="detalle">{{ t.descartada }}</p>
         <p v-else-if="falta" class="detalle">{{ t.servicioAusente }}</p>
       </div>
+      <p v-if="yaEsta" class="detalle">{{ yaEsta }}</p>
+      <div v-if="repetida" class="repetida" data-testid="zenpas-ya-existe">
+        <strong>{{ t19.yaTiene }}</strong>
+        <span>{{ detalleRepetida }}</span>
+      </div>
       <p v-if="propuesta.estado === 'error'" class="fallo" role="alert">{{ propuesta.error }}</p>
 
       <div v-if="propuesta.estado !== 'descartada'" class="botones">
@@ -144,13 +183,22 @@ function instalar(): void {
         </button>
         <template v-else>
           <button
+            v-if="repetida"
             type="button"
             class="si"
+            data-testid="zenpas-ver-existente"
+            @click="verRepetida"
+          >
+            {{ t.ver }}
+          </button>
+          <button
+            type="button"
+            :class="repetida ? 'no' : 'si'"
             data-testid="zenpas-hacer"
             :disabled="propuesta.estado === 'haciendo'"
             @click="$emit('hacer')"
           >
-            {{ propuesta.estado === 'haciendo' ? t.haciendo : boton }}
+            {{ propuesta.estado === 'haciendo' ? t.haciendo : repetida ? t19.deTodosModos : boton }}
           </button>
           <button
             type="button"
@@ -229,6 +277,17 @@ function instalar(): void {
 }
 .fallo {
   color: var(--wc-etiqueta-error);
+}
+.repetida {
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--wc-esp-2);
+  padding: var(--wc-esp-2) var(--wc-esp-3);
+  border-left: 3px solid var(--wc-etiqueta-aviso);
+  border-radius: var(--wc-radio-sm);
+  background: color-mix(in srgb, var(--wc-etiqueta-aviso) 10%, transparent);
+  font-size: var(--wc-texto-xs);
+  overflow-wrap: anywhere;
 }
 .botones {
   display: flex;

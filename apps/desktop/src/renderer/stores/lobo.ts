@@ -5,11 +5,12 @@ import {
   MAX_IMAGENES_CHAT,
   PRESUPUESTO_DOCUMENTOS_LOBO,
   type AccionZenPas,
+  type ConsultaZenPas,
   type ConversacionHallada,
   type DocumentoMensaje,
 } from '@pel/core';
 import { api } from '../api';
-import { hacerAccion } from '../utilidades/accionesZenPas';
+import { confirmar, descartar, proponer, type PropuestaZenPas } from '../utilidades/propuestas';
 import { mensajeDeError } from '../utilidades/errores';
 import {
   prepararImagen,
@@ -34,7 +35,9 @@ import {
 } from '../utilidades/selectorModelo';
 
 const propuestasDe = (l?: readonly AccionZenPas[]): { propuestas?: PropuestaZenPas[] } =>
-  l && l.length > 0 ? { propuestas: l.map((accion) => ({ accion, estado: 'pendiente' })) } : {};
+  l && l.length > 0 ? { propuestas: proponer(l) } : {};
+
+export type { PropuestaZenPas };
 
 const almacenLocal = (): Storage | null => {
   try {
@@ -49,13 +52,6 @@ export const MAX_MENSAJES_LOBO = 30;
 export const MAX_TURNOS_HISTORIAL_LOBO = 12;
 export const MAX_CARACTERES_HISTORIAL_LOBO = 4000;
 
-/** Algo que Zen-Pas propone hacer y en qué va: solo lo mueve la persona con los botones. */
-export interface PropuestaZenPas {
-  accion: AccionZenPas;
-  estado: 'pendiente' | 'haciendo' | 'hecho' | 'descartada' | 'error';
-  error?: string;
-}
-
 export interface MensajeLobo {
   id: number;
   rol: 'usuario' | 'lobo' | 'error';
@@ -68,7 +64,17 @@ export interface MensajeLobo {
   /** La respuesta aún está llegando (el texto crece con cada trozo del flujo). */
   enCurso?: boolean;
   /** Respuesta sin modelo (saludo, gracias, ayuda, «no hay modelo»): el texto lo pone la interfaz. */
-  fija?: 'saludo' | 'gracias' | 'despedida' | 'ayuda' | 'sinModelo' | 'accion';
+  fija?:
+    | 'saludo'
+    | 'gracias'
+    | 'despedida'
+    | 'ayuda'
+    | 'sinModelo'
+    | 'accion'
+    | 'reservado'
+    | 'consulta';
+  /** «¿Qué recordatorios tengo?»: lo que hay que enseñar, leído aquí de la Agenda y el Reloj. */
+  consulta?: ConsultaZenPas;
   /** Lo que propone hacer (recordatorio, nota…). */
   propuestas?: PropuestaZenPas[];
   enmascarado?: boolean;
@@ -457,7 +463,13 @@ export const useLobo = defineStore('lobo', () => {
       if (r.estado === 'rechazada') {
         cerrarVivo({ rol: 'lobo', texto: '', rechazada: true });
       } else if (r.estado === 'fija' && r.fija) {
-        cerrarVivo({ rol: 'lobo', texto: '', fija: r.fija, ...propuestasDe(r.acciones) });
+        cerrarVivo({
+          rol: 'lobo',
+          texto: '',
+          fija: r.fija,
+          ...propuestasDe(r.acciones),
+          ...(r.consulta ? { consulta: r.consulta } : {}),
+        });
       } else {
         cerrarVivo({
           rol: 'lobo',
@@ -490,21 +502,10 @@ export const useLobo = defineStore('lobo', () => {
 
   /** La persona pulsó el botón de una propuesta: se hace una sola vez, aunque pulse dos. */
   async function confirmarPropuesta(mensajeId: number, indice: number): Promise<void> {
-    const p = mensajes.value.find((m) => m.id === mensajeId)?.propuestas?.[indice];
-    if (!p || (p.estado !== 'pendiente' && p.estado !== 'error')) return;
-    p.estado = 'haciendo';
-    delete p.error;
-    try {
-      await hacerAccion(p.accion);
-      p.estado = 'hecho';
-    } catch (e) {
-      p.error = mensajeDeError(e);
-      p.estado = 'error';
-    }
+    await confirmar(mensajes.value.find((m) => m.id === mensajeId)?.propuestas?.[indice]);
   }
   function descartarPropuesta(mensajeId: number, indice: number): void {
-    const p = mensajes.value.find((m) => m.id === mensajeId)?.propuestas?.[indice];
-    if (p && p.estado !== 'haciendo' && p.estado !== 'hecho') p.estado = 'descartada';
+    descartar(mensajes.value.find((m) => m.id === mensajeId)?.propuestas?.[indice]);
   }
 
   async function cancelar(): Promise<void> {

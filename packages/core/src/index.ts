@@ -221,7 +221,11 @@ export * from './chat/servicio';
 export * from './chat/imagenes';
 export * from './chat/limitesDocumentos';
 export * from './chat/documentos';
+export * from './chat/archivos';
 export * from './chat/reglaChat';
+export { docxDeMarkdown } from './conversor/docxDeMarkdown';
+export * from './lobo/parecidas';
+export * from './lobo/reservado';
 export * from './chat/codigo';
 export * from './voz/servicio';
 export * from './voz/lecturaNube';
@@ -338,6 +342,7 @@ export * from './git/sesionGithub';
 export * from './git/avisosGithub';
 export * from './git/remotos';
 export * from './git/novedadesGithub';
+export * from './git/tableroGithub';
 export * from './avisos/correoAvisos';
 export * from './git/publicarGithub';
 export * from './monitor/metricas';
@@ -609,7 +614,9 @@ export {
 } from './agenda/tipos';
 export { validarUrlGoogleIcal } from './agenda/google';
 export { analizarIcs, generarIcs } from './agenda/ics';
-export { REPETICIONES, type Repeticion } from './agenda/fechas';
+export { FORMATOS_HORA, type FormatoHora } from './constantesUi';
+export { REPETICIONES, zonaValida, type Repeticion } from './agenda/fechas';
+export * from './agenda/cercanos';
 export {
   LIMITES_RELOJ,
   Reloj,

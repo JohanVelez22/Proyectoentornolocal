@@ -15,6 +15,7 @@ import { r11Id } from '../r11/id';
 import { textosP8 } from '../p8';
 import { r17Id } from '../r17';
 import { r18Id } from '../r18';
+import { r19Id } from '../r19';
 import { trasladoId } from '../traslado/id';
 import { p10Id } from '../p10/id';
 import { p4vozId } from '../p4voz/id';
@@ -239,6 +240,10 @@ export const idExtra: TextosParciales = {
       'chat.imagen_grande':
         'Gambar memiliki terlalu banyak piksel: paling banyak {megapixeles} megapiksel.',
       'chat.demasiadas_imagenes': 'Maksimal {maximo} gambar per pesan.',
+      'chat.reservado':
+        'Informasi itu tidak diizinkan demi menjaga keutuhan proyek. Dengan senang hati saya jelaskan cara memakai bagian mana pun dari WolfCore Dev.',
+      'chat.nombre_archivo':
+        'Nama sebuah file tidak bisa dipakai di komputer ini. Minta model memberi nama yang lebih sederhana.',
       'chat.fuera_de_normas':
         'Pertanyaan ini di luar aturan Chat. Untuk bantuan dengan WolfCore Dev, tanyakan kepada Zen-Pas.',
       'chat.ocupado': 'Percakapan ini sedang menunggu balasan.',
@@ -2900,6 +2905,7 @@ export const idExtra: TextosParciales = {
       reloj: agendaId.lista.reloj,
       editorPdf: editoresId.lista,
       utilidadesTerminal: piezasTerminalId.lista,
+      github: r19Id.githubFicha,
       saludDiscos: {
         nombre: 'Kesehatan disk',
         descripcion: 'Status setiap disk, peristiwanya, dan cara putusan ditentukan.',
@@ -6140,7 +6146,7 @@ export const idExtra: TextosParciales = {
     usted: 'Anda',
     modelo: 'Model',
     sinAcceso:
-      'Chat ini tidak dapat melihat program, proyek, atau berkas Anda: hanya yang Anda ketik, tempel, atau lampirkan di sini.',
+      'Chat ini tidak dapat melihat program, proyek, atau berkas Anda: hanya yang Anda ketik, tempel, atau lampirkan di sini. Chat dapat membuat berkas dan dokumen, serta menyiapkan pengingat atau catatan yang Anda konfirmasi.',
     vacioTitulo: 'Bicarakan apa saja',
     vacioTexto:
       'Pilih model di atas dan tulis pesan Anda. Anda dapat menempel teks atau melampirkan dokumen (PDF, Word, Excel, teks, atau kode) dan, dengan model visual, gambar.',
@@ -6943,6 +6949,7 @@ export const idExtra: TextosParciales = {
   p8: p8Id,
   r17: r17Id,
   r18: r18Id,
+  r19: r19Id,
   traslado: trasladoId,
   p10: p10Id,
   p4voz: p4vozId,

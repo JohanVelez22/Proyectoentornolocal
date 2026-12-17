@@ -42,6 +42,7 @@ export type TarjetaConPestanas = keyof typeof PESTANAS_TARJETA;
 export const TARJETAS_POR_SECCION: Record<SeccionHerramientas, readonly string[]> = {
   codigo: [
     'editor',
+    'github',
     'buscar',
     'comparar',
     'regex',
@@ -141,6 +142,7 @@ export function resolverHerramienta(id: string): DestinoHerramienta | null {
  * «grabar»…) van traducidas en `textos.qa022.palabrasClave`.
  */
 export const CLAVES_TECNICAS: Readonly<Record<string, string>> = {
+  github: 'git stars issues pull request fork release commit',
   cripto: 'md5 sha1 sha256 sha512 bcrypt base64 jwt uuid hmac url',
   infoArchivo: 'md5 sha1 sha256 checksum mime',
   editorPdf: 'pdf',
@@ -230,6 +232,7 @@ export const HERRAMIENTAS_MUY_ANCHAS: readonly string[] = ['editorPdf', 'editor'
  * texto y Voz a texto (listas largas de piezas que instalar) pasan al mediano.
  */
 export const HERRAMIENTAS_ANCHAS: readonly string[] = [
+  'github',
   'editorPdf',
   'diff',
   'diffCarpetas',

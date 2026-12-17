@@ -1,4 +1,4 @@
-import type { SonidoReloj } from '@pel/core';
+import type { FormatoHora, SonidoReloj } from '@pel/core';
 
 /**
  * Ventana emergente de la alarma (P4b): lo que comparten el proceso principal, su puente y la
@@ -16,7 +16,7 @@ export const MAX_ALARMAS_VISIBLES = 3;
 /** Minutos de «Posponer» que ofrece la ventana. */
 export const POSPONER_ALARMA_MIN = [5, 10] as const;
 /** El tono se repite como mucho este tiempo (después queda la ventana, en silencio). */
-export const MAX_SEGUNDOS_TONO = 60;
+export const MAX_SEGUNDOS_TONO = 180;
 
 export interface AlarmaVisible {
   /** Id del aviso pendiente en la Agenda. */
@@ -34,6 +34,8 @@ export interface EstadoVentanaAlarma {
   mas: number;
   /** Idioma de la interfaz (el de la app). */
   idioma: string;
+  /** Cómo se lee la hora (el de la app). */
+  formatoHora?: FormatoHora;
 }
 
 export type AccionAlarma =

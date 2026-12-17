@@ -25,6 +25,8 @@ export const LIMITES_AGENDA = {
 export const AVISOS_POSPONER_MIN = [5, 10, 60] as const;
 /** P4b: avisos previos que se pueden pedir en un recordatorio: 1 día, 1 hora y 10 minutos antes. */
 export const AVISOS_PREVIOS_MIN = [1440, 60, 10] as const;
+/** 17-dic: un evento con hora avisa 1 hora y 10 minutos antes. */
+export const PREVIOS_EVENTO_MIN = [60, 10] as const;
 /** P4b: «Aplazar a otra hora» llega, como mucho, a un año. */
 export const APLAZAR_MAX_MS = 366 * 86_400_000;
 /** Cada cuánto se vuelve a bajar el calendario de Google (30 min). */

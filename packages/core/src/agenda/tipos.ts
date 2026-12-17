@@ -13,16 +13,20 @@ export {
   AVISOS_PREVIOS_MIN,
   GOOGLE_REFRESCO_MS,
   LIMITES_AGENDA,
+  PREVIOS_EVENTO_MIN,
 } from './constantes';
 
 /** P4b: motivo, avisos previos y tono. Un archivo anterior no los trae: valen lo de siempre. */
 const motivo = z.string().max(LIMITES_AGENDA.motivo).default('');
 const sonido = z.enum(SONIDOS_RELOJ).default('suave').catch('suave');
+/** 17-dic: avisar desde la víspera, cuándo se avisó por última vez y hasta cuándo callar. */
+const insistir = z.boolean().default(true).catch(true);
 const minutosPrevios = z.array(z.number().int().min(1).max(10_080)).max(8).default([]).catch([]);
 
 const id = z.string().regex(/^[a-f0-9]{16,32}$/);
 const instante = z.number().int().min(0).max(8_640_000_000_000_000);
 const titulo = z.string().min(1).max(LIMITES_AGENDA.titulo);
+const instanteONada = instante.nullable().default(null).catch(null);
 
 export const EventoSchema = z.object({
   id,
@@ -37,6 +41,10 @@ export const EventoSchema = z.object({
   uidIcs: z.string().max(256).nullable(),
   creado: instante,
   modificado: instante,
+  avisar: insistir,
+  previosDados: minutosPrevios,
+  ultimoInsistir: instanteONada,
+  callarHasta: instanteONada,
 });
 export type Evento = z.infer<typeof EventoSchema>;
 
@@ -62,6 +70,9 @@ export const RecordatorioSchema = z.object({
   previosDados: minutosPrevios,
   /** P4b: tono con el que suena. */
   sonido,
+  insistir,
+  ultimoInsistir: instanteONada,
+  callarHasta: instanteONada,
 });
 export type Recordatorio = z.infer<typeof RecordatorioSchema>;
 
@@ -167,4 +178,8 @@ export interface AvisoAgenda {
    * deja nada pendiente ni abre la ventana de la alarma.
    */
   previoMin?: number;
+  /** 17-dic: no es uno de los avisos previos elegidos, sino «lo tiene mañana» de vez en cuando. */
+  insistente?: true;
+  /** Es de un evento del calendario (`recordatorioId` es entonces el id del evento). */
+  evento?: true;
 }

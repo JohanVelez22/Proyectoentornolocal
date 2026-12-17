@@ -1,6 +1,19 @@
 /** Constantes del Reloj (P10). Sin importaciones: la ventana también las usa. */
 
-export const SONIDOS_RELOJ = ['campana', 'pulso', 'digital', 'suave'] as const;
+export const SONIDOS_RELOJ = [
+  'campana',
+  'pulso',
+  'digital',
+  'suave',
+  // 17-dic: melodías largas; las cuatro últimas, fuertes.
+  'marimba',
+  'amanecer',
+  'radar',
+  'movil',
+  'telefono',
+  'despertador',
+  'sirena',
+] as const;
 export type SonidoReloj = (typeof SONIDOS_RELOJ)[number];
 
 export const LIMITES_RELOJ = {

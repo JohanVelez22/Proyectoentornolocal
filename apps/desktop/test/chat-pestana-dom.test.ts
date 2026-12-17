@@ -176,7 +176,7 @@ async function montar(o: Opciones = {}) {
     t.dispatchEvent(
       new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true, ...extra }),
     );
-    for (let i = 0; i < 4; i++) await nextTick();
+    for (let i = 0; i < 10; i++) await nextTick();
   };
   const emitir = (e: EventoChat): void => manejadores.forEach((m) => m(e));
   const hueco = async (): Promise<void> => {

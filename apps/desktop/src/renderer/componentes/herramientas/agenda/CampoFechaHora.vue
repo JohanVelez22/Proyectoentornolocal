@@ -6,6 +6,7 @@
 import { computed } from 'vue';
 import { aCampoFecha, aCampoHora, desdeCampos } from '../../../utilidades/agenda';
 import { textos } from '../../../i18n';
+import CampoHora from '../../CampoHora.vue';
 
 const props = withDefaults(
   defineProps<{ modelValue: number | null; soloFecha?: boolean; deshabilitado?: boolean }>(),
@@ -37,16 +38,14 @@ function cambiar(nuevaFecha: string, nuevaHora: string): void {
         @input="cambiar(($event.target as HTMLInputElement).value, hora)"
       />
     </label>
-    <label v-if="!soloFecha" class="campo">
+    <div v-if="!soloFecha" class="campo">
       <span class="etiqueta">{{ t.hora }}</span>
-      <input
-        class="nativo"
-        type="time"
-        :value="hora"
-        :disabled="deshabilitado"
-        @input="cambiar(fecha, ($event.target as HTMLInputElement).value)"
+      <CampoHora
+        :model-value="hora || '00:00'"
+        :deshabilitado="deshabilitado"
+        @update:model-value="(v) => cambiar(fecha, v)"
       />
-    </label>
+    </div>
   </div>
 </template>
 

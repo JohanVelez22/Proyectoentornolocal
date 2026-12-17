@@ -15,6 +15,7 @@ import { r11Hi } from '../r11/hi';
 import { textosP8 } from '../p8';
 import { r17Hi } from '../r17';
 import { r18Hi } from '../r18';
+import { r19Hi } from '../r19';
 import { trasladoHi } from '../traslado/hi';
 import { p10Hi } from '../p10/hi';
 import { p4vozHi } from '../p4voz/hi';
@@ -220,6 +221,9 @@ export const hiExtra: TextosParciales = {
       'chat.imagen_invalida': 'छवि मान्य नहीं है: 5 MB तक की PNG, JPEG या WebP का उपयोग करें।',
       'chat.imagen_grande': 'छवि में बहुत अधिक पिक्सेल हैं: अधिकतम {megapixeles} मेगापिक्सेल।',
       'chat.demasiadas_imagenes': 'एक संदेश में अधिकतम {maximo} छवियाँ संलग्न की जा सकती हैं।',
+      'chat.reservado':
+        'परियोजना की सुरक्षा के लिए यह जानकारी देने की अनुमति नहीं है। WolfCore Dev का कोई भी भाग कैसे इस्तेमाल करें, यह मैं खुशी से बताऊँगा।',
+      'chat.nombre_archivo': 'एक फ़ाइल का नाम इस कंप्यूटर पर इस्तेमाल नहीं हो सकता। मॉडल से सरल नाम माँगें।',
       'chat.fuera_de_normas': 'यह प्रश्न चैट के नियमों से बाहर है। WolfCore Dev में मदद के लिए Zen-Pas से पूछें।',
       'chat.ocupado': 'यह बातचीत पहले से उत्तर की प्रतीक्षा कर रही है।',
       'chat.demasiadas': 'बहुत सारे उत्तर चल रहे हैं। प्रतीक्षा करें या किसी एक को रोकें।',
@@ -2778,6 +2782,7 @@ export const hiExtra: TextosParciales = {
       reloj: agendaHi.lista.reloj,
       editorPdf: editoresHi.lista,
       utilidadesTerminal: piezasTerminalHi.lista,
+      github: r19Hi.githubFicha,
       saludDiscos: {
         nombre: 'डिस्क की सेहत',
         descripcion: 'हर डिस्क की स्थिति, उसकी घटनाएँ और निर्णय कैसे तय होता है।',
@@ -5893,7 +5898,7 @@ export const hiExtra: TextosParciales = {
     usted: 'आप',
     modelo: 'मॉडल',
     sinAcceso:
-      'यह चैट आपका प्रोग्राम, प्रोजेक्ट या फ़ाइलें नहीं देख सकती: केवल वही जो आप यहाँ लिखें, चिपकाएँ या संलग्न करें।',
+      'यह चैट आपका प्रोग्राम, प्रोजेक्ट या फ़ाइलें नहीं देख सकती: केवल वही जो आप यहाँ लिखें, चिपकाएँ या संलग्न करें। यह फ़ाइलें और दस्तावेज़ बना सकती है, और अनुस्मारक या नोट तैयार कर सकती है जिन्हें आप पुष्टि करते हैं।',
     vacioTitulo: 'जो चाहें उस पर बात करें',
     vacioTexto:
       'ऊपर कोई मॉडल चुनें और अपना संदेश लिखें। आप पाठ चिपका सकते हैं या कोई दस्तावेज़ (PDF, Word, Excel, पाठ या कोड) संलग्न कर सकते हैं, और दृष्टि वाले मॉडल के साथ छवि भी।',
@@ -6671,6 +6676,7 @@ export const hiExtra: TextosParciales = {
   p8: p8Hi,
   r17: r17Hi,
   r18: r18Hi,
+  r19: r19Hi,
   traslado: trasladoHi,
   p10: p10Hi,
   p4voz: p4vozHi,

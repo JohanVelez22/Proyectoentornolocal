@@ -6,6 +6,17 @@ export const githubId = {
     'git.sin_seguir_pisados':
       'Ada berkas yang belum dilacak dan akan tertimpa oleh pembaruan: pindahkan atau hapus sebelum menarik perubahan. Tidak ada yang diubah.',
     'git.ruta_sin_cambios': 'Berkas itu sudah tidak memiliki perubahan: muat ulang daftar.',
+    'github.repo_invalido':
+      'Ketik repositori sebagai pemilik/nama atau tempel alamat github.com-nya.',
+    'github.limite': 'GitHub meminta menunggu sebentar. Coba lagi dalam beberapa menit.',
+    'github.repo_no_encontrado':
+      'GitHub tidak menemukan repositori itu: periksa namanya atau apakah akun Anda dapat melihatnya.',
+    'github.sin_permiso': 'GitHub tidak mengizinkan akun Anda melakukan itu di repositori ini.',
+    'github.sin_respuesta': 'GitHub tidak merespons. Periksa koneksi internet Anda dan coba lagi.',
+    'github.demasiados_repos':
+      'Anda sudah mengikuti {maximo} repositori, batas maksimum: berhentilah mengikuti salah satunya dulu.',
+    'github.respuesta_invalida': 'Tulis balasan sebelum mengirimnya (maksimal 20.000 karakter).',
+    'github.confirmar_respuesta': 'Konfirmasikan bahwa Anda ingin mengirim balasan di GitHub.',
     'github.gh_no_instalado': 'GitHub CLI (gh) belum terpasang: pasang terlebih dahulu.',
     'github.sesion_en_curso': 'Proses masuk ke GitHub sedang berlangsung.',
     'github.sesion_fallo': 'Proses masuk ke GitHub tidak dapat diselesaikan. Silakan coba lagi.',

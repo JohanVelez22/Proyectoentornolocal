@@ -8,6 +8,19 @@ export const githubPt = {
     'git.sin_seguir_pisados':
       'Há arquivos não rastreados que a atualização sobrescreveria: mova-os ou apague-os antes de trazer alterações. Nada foi alterado.',
     'git.ruta_sin_cambios': 'Esse arquivo já não tem alterações: atualize a lista.',
+    'github.repo_invalido':
+      'Escreva o repositório como dono/nome ou cole o endereço do github.com.',
+    'github.limite':
+      'O GitHub pede para esperar um pouco antes de continuar. Tente novamente em alguns minutos.',
+    'github.repo_no_encontrado':
+      'O GitHub não encontra esse repositório: confira o nome ou se sua conta pode vê-lo.',
+    'github.sin_permiso': 'O GitHub não permite que sua conta faça isso neste repositório.',
+    'github.sin_respuesta':
+      'O GitHub não respondeu. Verifique sua conexão com a internet e tente novamente.',
+    'github.demasiados_repos':
+      'Você já segue {maximo} repositórios, o máximo: deixe de seguir um primeiro.',
+    'github.respuesta_invalida': 'Escreva a resposta antes de publicá-la (até 20.000 caracteres).',
+    'github.confirmar_respuesta': 'Confirme que deseja publicar a resposta no GitHub.',
     'github.gh_no_instalado': 'O GitHub CLI (gh) não está instalado: instale-o primeiro.',
     'github.sesion_en_curso': 'Já há um login do GitHub em andamento.',
     'github.sesion_fallo': 'Não foi possível concluir o login no GitHub. Tente novamente.',

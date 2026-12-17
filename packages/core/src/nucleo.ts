@@ -786,6 +786,7 @@ import { Agenda, type SecretoGoogle } from './agenda/servicio';
 import { instanteDeLocal, partesEnZona, zonaLocal, zonaValida } from './agenda/fechas';
 import type { AgendaTelegram } from './telegram/agendaOrdenes';
 import { VigilanteRemotos, type RepoRemoto } from './git/remotos';
+import { ServicioTableroGithub } from './git/tableroGithub';
 import { NovedadesGithub, type EstadoNovedadesGithub } from './git/novedadesGithub';
 import { Reloj } from './reloj/servicio';
 import { rutaAgenteSsh } from './plataforma/terminalRemota';
@@ -7897,6 +7898,7 @@ export class Nucleo {
                 proyectoId: previo.proyectoId,
                 avisosPrevios: previo.avisosPrevios,
                 sonido: previo.sonido,
+                insistir: previo.insistir,
               }
             : {}),
         });
@@ -7958,6 +7960,17 @@ export class Nucleo {
         await this.novedadesGithub.consultar({ id: r.id, nombre: r.nombre }, remoto);
       },
       alCambio: () => this.eventos.emit('remotos:cambio', { en: Date.now() }),
+    }));
+  }
+
+  private tableroGithubServ?: ServicioTableroGithub;
+  /** «GitHub» en Herramientas: cómo van los repositorios propios y los que se siguen. */
+  get tableroGithub(): ServicioTableroGithub {
+    return (this.tableroGithubServ ??= new ServicioTableroGithub({
+      archivo: this.rutas.githubSeguidos(),
+      exec: this.exec,
+      rutaGh: () => this.git.buscar('gh'),
+      sesion: () => this.github.estadoSesion(),
     }));
   }
 

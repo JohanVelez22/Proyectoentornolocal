@@ -50,9 +50,9 @@ describe('Chat: lo que se envía al modelo', () => {
     expect(msgs[0]!.role).toBe('system');
     expect(msgs[1]).toEqual({ role: 'user', content: '¿Qué es un closure?' });
     const s = String(msgs[0]!.content);
-    expect(s.length).toBeLessThan(1600);
+    expect(s.length).toBeLessThan(2900);
     expect(s).toContain('español');
-    expect(s).toMatch(/sin acceso|no tienes acceso/i);
+    expect(s).toMatch(/no lees el equipo/i);
     // Q11: del programa solo va la regla del Chat (su nombre, una vez, para negarse a hablar de él).
     expect(s).toContain(REGLA_SISTEMA_CHAT);
     const sinRegla = JSON.stringify(v.cuerpo).replace(

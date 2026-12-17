@@ -6,6 +6,17 @@ export const githubTr = {
     'git.sin_seguir_pisados':
       'Güncellemenin üzerine yazacağı izlenmeyen dosyalar var: değişiklikleri çekmeden önce bunları taşıyın veya silin. Hiçbir şey değiştirilmedi.',
     'git.ruta_sin_cambios': 'Bu dosyada artık değişiklik yok: listeyi yenileyin.',
+    'github.repo_invalido': 'Depoyu sahip/ad biçiminde yazın veya github.com adresini yapıştırın.',
+    'github.limite': 'GitHub biraz beklemenizi istiyor. Birkaç dakika sonra yeniden deneyin.',
+    'github.repo_no_encontrado':
+      'GitHub bu depoyu bulamıyor: adını veya hesabınızın görüp göremediğini kontrol edin.',
+    'github.sin_permiso': 'GitHub bu depoda hesabınızın bunu yapmasına izin vermiyor.',
+    'github.sin_respuesta':
+      'GitHub yanıt vermedi. İnternet bağlantınızı kontrol edip yeniden deneyin.',
+    'github.demasiados_repos':
+      'Zaten en fazla sayı olan {maximo} depoyu takip ediyorsunuz: önce birini bırakın.',
+    'github.respuesta_invalida': 'Yayımlamadan önce yanıtı yazın (en fazla 20.000 karakter).',
+    'github.confirmar_respuesta': "Yanıtı GitHub'da yayımlamak istediğinizi onaylayın.",
     'github.gh_no_instalado': 'GitHub CLI (gh) kurulu değil: önce kurun.',
     'github.sesion_en_curso': 'Zaten devam eden bir GitHub girişi var.',
     'github.sesion_fallo': 'GitHub girişi tamamlanamadı. Lütfen yeniden deneyin.',

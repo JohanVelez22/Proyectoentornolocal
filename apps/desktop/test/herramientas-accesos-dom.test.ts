@@ -63,6 +63,7 @@ vi.mock('../src/renderer/componentes/herramientas/DiffCarpetas.vue', doble('Diff
 vi.mock('../src/renderer/componentes/herramientas/EdicionWindows.vue', doble('EdicionWindows'));
 vi.mock('../src/renderer/componentes/herramientas/EditorCodigo.vue', doble('EditorCodigo'));
 vi.mock('../src/renderer/componentes/herramientas/Entorno.vue', doble('Entorno'));
+vi.mock('../src/renderer/componentes/herramientas/Github.vue', doble('Github'));
 vi.mock('../src/renderer/componentes/herramientas/GuiaGit.vue', doble('GuiaGit'));
 vi.mock('../src/renderer/componentes/herramientas/GuiaHttp.vue', doble('GuiaHttp'));
 vi.mock('../src/renderer/componentes/herramientas/GuiaTuneles.vue', doble('GuiaTuneles'));

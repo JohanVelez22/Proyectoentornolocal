@@ -894,7 +894,7 @@ function abrirCarpeta(): void {
 /* A la altura del nombre, también cuando las etiquetas ocupan dos líneas. */
 .principal > .punto {
   align-self: start;
-  margin-top: 7px;
+  margin-top: var(--wc-esp-2);
 }
 .datos {
   grid-column: 2;

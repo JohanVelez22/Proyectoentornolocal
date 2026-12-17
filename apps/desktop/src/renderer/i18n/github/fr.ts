@@ -8,6 +8,20 @@ export const githubFr = {
     'git.sin_seguir_pisados':
       'Des fichiers non suivis seraient écrasés par la mise à jour : déplacez-les ou supprimez-les avant de récupérer les modifications. Rien n’a été modifié.',
     'git.ruta_sin_cambios': 'Ce fichier n’a plus de modifications : actualisez la liste.',
+    'github.repo_invalido':
+      'Saisissez le dépôt sous la forme propriétaire/nom ou collez son adresse github.com.',
+    'github.limite':
+      "GitHub demande d'attendre un peu avant de continuer. Réessayez dans quelques minutes.",
+    'github.repo_no_encontrado':
+      'GitHub ne trouve pas ce dépôt : vérifiez le nom ou si votre compte peut le voir.',
+    'github.sin_permiso': 'GitHub ne permet pas à votre compte de faire cela dans ce dépôt.',
+    'github.sin_respuesta':
+      "GitHub n'a pas répondu. Vérifiez votre connexion internet et réessayez.",
+    'github.demasiados_repos':
+      "Vous suivez déjà {maximo} dépôts, le maximum : cessez d'abord d'en suivre un.",
+    'github.respuesta_invalida':
+      'Rédigez la réponse avant de la publier (20 000 caractères au maximum).',
+    'github.confirmar_respuesta': 'Confirmez que vous voulez publier la réponse sur GitHub.',
     'github.gh_no_instalado': 'GitHub CLI (gh) n’est pas installé : installez-le d’abord.',
     'github.sesion_en_curso': 'Une connexion à GitHub est déjà en cours.',
     'github.sesion_fallo': 'La connexion à GitHub n’a pas pu aboutir. Veuillez réessayer.',

@@ -100,6 +100,7 @@ describe('ventana emergente de la alarma: qué se muestra', () => {
       ],
       mas: 0,
       idioma: 'es',
+      formatoHora: 'sistema',
     });
   });
 

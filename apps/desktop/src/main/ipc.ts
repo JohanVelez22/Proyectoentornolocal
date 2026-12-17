@@ -7,6 +7,10 @@ import { dirname, join, resolve } from 'node:path';
 import {
   IDS_MAQUINAS_VIRTUALES,
   archivoParaCodigo,
+  entenderFrase,
+  zonaLocal,
+  zonaValida,
+  nombreArchivoChat,
   CLAVES_RAPIDAS,
   launchJsonXdebug,
   ClienteHttp,
@@ -102,6 +106,12 @@ import type { ServicioGrabacion } from './grabacion';
 import { manualEmbebido } from './manualLobo';
 import { SECRETOS_NO_DISPONIBLES, type AlmacenSecretos } from './secretos';
 import { MANEJADORES_TERMINAL_REMOTA } from './terminalRemotaIpc';
+import {
+  archivosGuardarChat,
+  documentoDeRespuesta,
+  escribirArchivosChat,
+  respuestaGuardarChat,
+} from './chatArchivos';
 import { MANEJADORES_AGENDA } from './agendaIpc';
 import { MANEJADORES_P4 } from './p4Ipc';
 import { MANEJADORES_WHATSAPP } from './whatsappIpc';
@@ -2442,6 +2452,12 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'lobo.calentar': async (_n, s, modeloLocal) => {
     await s.lobo().calentar(calentarLobo(modeloLocal));
   },
+  // Lo que pide una frase del Chat (recordatorio, nota…): se entiende aquí, sin modelo ni red.
+  'lobo.entender': (_n, _s, frase) => {
+    const z = zonaLocal();
+    const t = textoChat(frase, MAX_TEXTO_CHAT * 2, 'frase');
+    return entenderFrase(t, Date.now(), zonaValida(z) ? z : 'UTC');
+  },
   'lobo.cancelar': (_n, s, id) => {
     s.peticionesLobo.get(idPeticionLobo(id))?.abort();
   },
@@ -2663,12 +2679,32 @@ const TABLA: Record<RutaIpc, Manejador> = {
   },
   // Q11: un bloque de código del Chat a un archivo. La ruta la elige la persona en «Guardar como»;
   // el nombre y la extensión sugeridos salen de la lista cerrada del núcleo.
-  'chat.guardarCodigo': async (_n, s, codigo, lenguaje) => {
+  'chat.guardarCodigo': async (_n, s, codigo, lenguaje, nombre) => {
     const c = codigoGuardarChat(codigo, lenguaje);
-    const a = archivoParaCodigo(c.lenguaje);
+    const propio = nombreArchivoChat(nombre)?.split('/').pop();
+    const a = propio
+      ? { nombre: propio, extension: /\.([A-Za-z0-9]{1,10})$/.exec(propio)?.[1] ?? '' }
+      : archivoParaCodigo(c.lenguaje);
     const ruta = await s.guardarArchivo(a.nombre, a.extension ? [a.extension] : []);
     if (!ruta) return { guardado: false };
     await escribirDiagrama(ruta, Buffer.from(c.codigo, 'utf8'));
+    return { guardado: true };
+  },
+  'chat.guardarArchivos': async (_n, s, archivos) => {
+    const lista = archivosGuardarChat(archivos);
+    const carpeta = await s.elegirCarpeta();
+    if (!carpeta) return null;
+    return { carpeta, guardados: await escribirArchivosChat(carpeta, lista) };
+  },
+  'chat.guardarRespuesta': async (n, s, texto, formato, titulo) => {
+    const r = respuestaGuardarChat(texto, formato, titulo);
+    const ruta = await s.guardarArchivo(`${r.nombre}.${r.formato}`, [r.formato]);
+    if (!ruta) return { guardado: false };
+    const final = ruta.toLowerCase().endsWith(`.${r.formato}`) ? ruta : `${ruta}.${r.formato}`;
+    await escribirDiagrama(
+      final,
+      await documentoDeRespuesta(r.texto, r.formato, (o, a, d) => n.convertirDocumento(o, a, d)),
+    );
     return { guardado: true };
   },
   'ia.comboAplicar': (n, _s, sitioId, comboId, opciones) =>
@@ -3399,6 +3435,30 @@ const TABLA: Record<RutaIpc, Manejador> = {
     await n.marcarAvisoGithubLeido(String(a.datos['hilo'] ?? ''));
     n.avisos.marcarLeidos([a.id]);
   },
+  // ---- «GitHub» en Herramientas: solo lectura, salvo `responder`, que el núcleo exige confirmar ----
+  'github.tablero': (n, _s, forzar) =>
+    n.tableroGithub.lista(booleano(forzar ?? false, 'actualizar')),
+  'github.seguir': (n, _s, repo) =>
+    n.tableroGithub.seguir(textoAcotado(repo, 1, 300, 'repositorio')),
+  'github.dejarDeSeguir': (n, _s, repo) =>
+    n.tableroGithub.dejarDeSeguir(textoAcotado(repo, 1, 300, 'repositorio')),
+  'github.detalle': (n, _s, repo, forzar) =>
+    n.tableroGithub.detalle(
+      textoAcotado(repo, 1, 300, 'repositorio'),
+      booleano(forzar ?? false, 'actualizar'),
+    ),
+  'github.hilo': (n, _s, repo, numero) =>
+    n.tableroGithub.hilo(
+      textoAcotado(repo, 1, 300, 'repositorio'),
+      enteroEn(numero, 1, 1e9, 'número'),
+    ),
+  'github.responder': (n, _s, repo, numero, textoRespuesta, confirmado) =>
+    n.tableroGithub.responder(
+      textoAcotado(repo, 1, 300, 'repositorio'),
+      enteroEn(numero, 1, 1e9, 'número'),
+      textoLibre(textoRespuesta, 1, 20_000, 'respuesta'),
+      confirmado === true,
+    ),
 
   // ---- Runtimes y procesos de proyecto ----
   'runtimes.instalados': (n, _s, tipo) => n.runtimesInstalados(tipoRuntime(tipo)),

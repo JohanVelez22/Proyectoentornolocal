@@ -1,18 +1,18 @@
 <script setup lang="ts">
 import { Notifications } from '@vicons/ionicons5';
-import { NButton, NCheckbox, NInput, NModal, NTag } from 'naive-ui';
-import { computed, onBeforeUnmount, ref } from 'vue';
-import { AVISOS_PREVIOS_MIN, LIMITES_AGENDA, SONIDOS_RELOJ, type SonidoReloj } from '@pel/core';
+import { NButton, NCheckbox, NInput, NModal, NSwitch, NTag } from 'naive-ui';
+import { computed, ref } from 'vue';
+import { AVISOS_PREVIOS_MIN, LIMITES_AGENDA, type SonidoReloj } from '@pel/core';
 import type { Recordatorio } from '../../../../shared/api';
 import { api } from '../../../api';
 import { useAccion } from '../../../composables/useAccion';
 import { localeIntl, textos } from '../../../i18n';
 import { rellenar } from '../../../utilidades/equipo';
-import { reproducir, type Reproduccion } from '../../../utilidades/sonidos';
 import { useAgenda } from '../../../stores/agenda';
 import { useSitios } from '../../../stores/sitios';
 import Desplegable from '../../Desplegable.vue';
 import EstadoVacio from '../../EstadoVacio.vue';
+import SelectorTono from '../reloj/SelectorTono.vue';
 import CampoFechaHora from './CampoFechaHora.vue';
 
 const t = textos.agenda.recordatorios;
@@ -46,24 +46,16 @@ const proyectoId = ref<string | null>(null);
 const motivo = ref('');
 type AvisoPrevio = (typeof AVISOS_PREVIOS_MIN)[number];
 const avisosPrevios = ref<AvisoPrevio[]>([]);
-const sonido = ref<SonidoReloj>('suave');
+const sonido = ref<SonidoReloj>('marimba');
+/** 17-dic: enseñarlo desde la víspera, al abrir el programa y cada pocas horas. */
+const insistir = ref(true);
 const error = ref<string | null>(null);
 
-const opcionesSonido = computed(() =>
-  SONIDOS_RELOJ.map((s) => ({ label: textos.reloj.sonidos[s], value: s })),
-);
 function alternarPrevio(min: AvisoPrevio, marcado: boolean): void {
   avisosPrevios.value = marcado
     ? [...new Set([...avisosPrevios.value, min])]
     : avisosPrevios.value.filter((m) => m !== min);
 }
-let prueba: Reproduccion | null = null;
-function probarTono(): void {
-  prueba?.detener();
-  prueba = reproducir(sonido.value);
-}
-onBeforeUnmount(() => prueba?.detener());
-
 const opcionesRepetir = computed(() =>
   (['ninguna', 'diaria', 'semanal', 'mensual'] as const).map((v) => ({
     label: t.repeticion[v],
@@ -83,9 +75,11 @@ function abrirForm(r: Recordatorio | null): void {
   repetir.value = r?.repetir ?? 'ninguna';
   proyectoId.value = r?.proyectoId ?? null;
   motivo.value = r?.motivo ?? '';
-  const previos = r?.avisosPrevios ?? [];
+  // Uno nuevo avisa 1 hora y 10 minutos antes; la persona quita lo que no quiera.
+  const previos = r?.avisosPrevios ?? [60, 10];
   avisosPrevios.value = AVISOS_PREVIOS_MIN.filter((m) => previos.includes(m));
-  sonido.value = r?.sonido ?? 'suave';
+  sonido.value = r?.sonido ?? 'marimba';
+  insistir.value = r?.insistir ?? true;
   error.value = null;
   abierto.value = true;
 }
@@ -112,6 +106,7 @@ async function guardar(): Promise<void> {
     motivo: motivo.value.trim(),
     avisosPrevios: [...avisosPrevios.value],
     sonido: sonido.value,
+    insistir: insistir.value,
   };
   const id = editando.value?.id;
   const r = await ejecutar('rec-guardar', () =>
@@ -264,19 +259,22 @@ const descartar = (id?: string): Promise<unknown> =>
             </NCheckbox>
           </div>
         </div>
+        <div v-if="repetir !== 'diaria'" class="insistir">
+          <div>
+            <span id="rec-insistir" class="insistir-nombre">{{
+              textos.r19.cercanos.insistir
+            }}</span>
+            <p class="herr-tenue">{{ textos.r19.cercanos.insistirAyuda }}</p>
+          </div>
+          <NSwitch
+            v-model:value="insistir"
+            aria-labelledby="rec-insistir"
+            data-testid="rec-insistir"
+          />
+        </div>
         <div>
           <div class="herr-etiqueta">{{ tp.tono }}</div>
-          <div class="herr-fila tono">
-            <Desplegable
-              v-model:value="sonido"
-              class="tono-lista"
-              :options="opcionesSonido"
-              :filterable="false"
-            />
-            <NButton type="info" ghost data-testid="rec-probar-tono" @click="probarTono">{{
-              tp.probarTono
-            }}</NButton>
-          </div>
+          <SelectorTono v-model="sonido" />
         </div>
         <div>
           <div class="herr-etiqueta">{{ t.repetir }}</div>
@@ -334,12 +332,17 @@ const descartar = (id?: string): Promise<unknown> =>
 .acciones {
   margin-top: auto;
 }
-.tono {
-  flex-wrap: nowrap;
+.insistir {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wc-esp-3);
 }
-.tono-lista {
-  flex: 1;
-  min-width: 0;
+.insistir p {
+  margin: 0;
+}
+.insistir-nombre {
+  font-weight: 600;
 }
 .form {
   display: flex;

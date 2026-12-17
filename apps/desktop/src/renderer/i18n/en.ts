@@ -15,6 +15,7 @@ import { r11En } from './r11/en';
 import { textosP8 } from './p8';
 import { r17En } from './r17';
 import { r18En } from './r18';
+import { r19En } from './r19';
 import { trasladoEn } from './traslado/en';
 import { p10En } from './p10/en';
 import { p4vozEn } from './p4voz/en';
@@ -302,6 +303,10 @@ export const en: Textos = {
       'chat.imagen_invalida': 'The image is not valid: use PNG, JPEG or WebP up to 5 MB.',
       'chat.imagen_grande': 'The image has too many pixels: {megapixeles} megapixels at most.',
       'chat.demasiadas_imagenes': 'Up to {maximo} images are allowed per message.',
+      'chat.reservado':
+        "That information isn't allowed: I keep it private to respect the integrity of the project. I'll gladly explain how to use any part of WolfCore Dev.",
+      'chat.nombre_archivo':
+        "A file name can't be used on this computer. Ask the model for a simpler name.",
       'chat.fuera_de_normas':
         'This question is outside the Chat rules. For help with WolfCore Dev, ask Zen-Pas.',
       'chat.ocupado': 'This conversation is already waiting for a reply.',
@@ -5965,6 +5970,7 @@ export const en: Textos = {
       reloj: agendaEn.lista.reloj,
       editorPdf: editoresEn.lista,
       utilidadesTerminal: piezasTerminalEn.lista,
+      github: r19En.githubFicha,
       saludDiscos: {
         nombre: 'Disk health',
         descripcion: 'Status of each disk, its events and how the verdict is decided.',
@@ -11849,7 +11855,7 @@ export const en: Textos = {
     usted: 'You',
     modelo: 'Model',
     sinAcceso:
-      'This chat cannot see your program, projects or files: only what you type, paste or attach here.',
+      'This chat cannot see your program, projects or files: only what you type, paste or attach here. It can create files and documents, and prepare reminders or notes that you confirm.',
     vacioTitulo: 'Talk about anything',
     vacioTexto:
       'Choose a model above and write your message. You can paste text or attach a document (PDF, Word, Excel, text or code) and, with a vision model, an image.',
@@ -12490,6 +12496,7 @@ export const en: Textos = {
   p8: p8En,
   r17: r17En,
   r18: r18En,
+  r19: r19En,
   traslado: trasladoEn,
   p10: p10En,
   p4voz: p4vozEn,

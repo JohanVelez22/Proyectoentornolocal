@@ -100,6 +100,16 @@ export {
   type TipoImagenChat,
 } from './chat/limites';
 export * from './chat/limitesDocumentos';
+export { cabeceraCodigo, tablasACsv } from './chat/archivos';
+export { preguntaReservada } from './lobo/reservado';
+export {
+  buscarParecida,
+  palabrasClave,
+  type ConsultaZenPas,
+  type FraseEntendida,
+  type LoQueHay,
+  type Parecida,
+} from './lobo/parecidas';
 export { clasificarPreguntaChat, type ResultadoReglaChat } from './chat/reglaChat';
 export { MAX_CODIGO_GUARDAR, archivoParaCodigo, lenguajeCodigo } from './chat/codigo';
 export { ancla as anclaManual, buscarSecciones, trocearManual } from './lobo/manual';
@@ -127,7 +137,9 @@ export {
   GOOGLE_REFRESCO_MS,
   LIMITES_AGENDA,
 } from './agenda/constantes';
+export { FORMATOS_HORA, type FormatoHora } from './constantesUi';
 export { REPETICIONES, type Repeticion } from './agenda/fechas';
+export { cercanoDeEvento, esCercano, sinAtender, type Cercano } from './agenda/cercanos';
 export { LIMITES_RELOJ, SONIDOS_RELOJ, type SonidoReloj } from './reloj/constantes';
 export * from './sitios/sufijos';
 export * from './perfilUso/perfilUso';

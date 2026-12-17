@@ -85,7 +85,7 @@ describe('Agenda (P4b): motivo y tono', () => {
     await expect(
       a.crearRecordatorio(recordatorio({ motivo: 'x'.repeat(501) })),
     ).rejects.toMatchObject({ codigo: 'agenda.recordatorio_invalido' });
-    await expect(a.crearRecordatorio(recordatorio({ sonido: 'sirena' }))).rejects.toMatchObject({
+    await expect(a.crearRecordatorio(recordatorio({ sonido: 'claxon' }))).rejects.toMatchObject({
       codigo: 'agenda.recordatorio_invalido',
     });
   });

@@ -1,16 +1,17 @@
 <script setup lang="ts">
 import { Alarm } from '@vicons/ionicons5';
 import { NButton, NInput, NModal, NSwitch } from 'naive-ui';
-import { SONIDOS_RELOJ, type SonidoReloj } from '@pel/core';
+import type { SonidoReloj } from '@pel/core';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import type { Alarma } from '../../../../shared/api';
 import { api } from '../../../api';
 import { useAccion } from '../../../composables/useAccion';
-import { localeIntl, textos } from '../../../i18n';
+import { formatearHora, localeIntl, textos } from '../../../i18n';
 import { rellenar } from '../../../utilidades/equipo';
 import { faltaTexto } from '../../../utilidades/reloj';
-import { reproducir } from '../../../utilidades/sonidos';
 import { useReloj } from '../../../stores/agenda';
+import CampoHora from '../../CampoHora.vue';
+import SelectorTono from './SelectorTono.vue';
 import Desplegable from '../../Desplegable.vue';
 import EstadoVacio from '../../EstadoVacio.vue';
 
@@ -38,13 +39,10 @@ const editando = ref<Alarma | null>(null);
 const hora = ref('07:00');
 const etiqueta = ref('');
 const dias = ref<number[]>([]);
-const sonido = ref<SonidoReloj>('campana');
+const sonido = ref<SonidoReloj>('marimba');
 const posponerMin = ref(10);
 const error = ref<string | null>(null);
 
-const opcionesSonido = computed(() =>
-  SONIDOS_RELOJ.map((s) => ({ label: textos.reloj.sonidos[s], value: s })),
-);
 const opcionesPosponer = computed(() =>
   [5, 10, 15, 30].map((n) => ({ label: rellenar(t.posponerMinutos, { n }), value: n })),
 );
@@ -54,7 +52,7 @@ function abrirForm(a: Alarma | null): void {
   hora.value = a?.hora ?? '07:00';
   etiqueta.value = a?.etiqueta ?? '';
   dias.value = [...(a?.dias ?? [])];
-  sonido.value = a?.sonido ?? 'campana';
+  sonido.value = a?.sonido ?? 'marimba';
   posponerMin.value = a?.posponerMin ?? 10;
   error.value = null;
   abierto.value = true;
@@ -143,7 +141,7 @@ const suena = (a: Alarma): string =>
         :class="{ apagada: !a.activa }"
       >
         <div class="cabeza">
-          <span class="hora">{{ a.hora }}</span>
+          <span class="hora">{{ formatearHora(a.hora) }}</span>
           <NSwitch
             :value="a.activa"
             :aria-label="t.activa"
@@ -188,10 +186,10 @@ const suena = (a: Alarma): string =>
       :bordered="false"
     >
       <div class="form">
-        <label class="campo-hora">
-          <span class="herr-etiqueta">{{ t.hora }}</span>
-          <input v-model="hora" class="nativo" type="time" required />
-        </label>
+        <div>
+          <div class="herr-etiqueta">{{ t.hora }}</div>
+          <CampoHora v-model="hora" />
+        </div>
         <div>
           <div class="herr-etiqueta">{{ t.etiqueta }}</div>
           <NInput v-model:value="etiqueta" :placeholder="t.etiquetaMarcador" maxlength="80" />
@@ -234,24 +232,17 @@ const suena = (a: Alarma): string =>
             >
           </div>
         </div>
-        <div class="herr-fila">
-          <div class="mitad">
-            <div class="herr-etiqueta">{{ t.sonido }}</div>
-            <Desplegable v-model:value="sonido" :options="opcionesSonido" :filterable="false" />
-          </div>
-          <div class="mitad">
-            <div class="herr-etiqueta">{{ t.posponer }}</div>
-            <Desplegable
-              v-model:value="posponerMin"
-              :options="opcionesPosponer"
-              :filterable="false"
-            />
-          </div>
+        <div>
+          <div class="herr-etiqueta">{{ t.sonido }}</div>
+          <SelectorTono v-model="sonido" />
         </div>
-        <div class="herr-fila">
-          <NButton type="info" ghost size="small" @click="reproducir(sonido)">{{
-            t.probar
-          }}</NButton>
+        <div>
+          <div class="herr-etiqueta">{{ t.posponer }}</div>
+          <Desplegable
+            v-model:value="posponerMin"
+            :options="opcionesPosponer"
+            :filterable="false"
+          />
         </div>
         <p v-if="error" class="herr-error">{{ error }}</p>
       </div>

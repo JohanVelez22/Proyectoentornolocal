@@ -16,6 +16,7 @@ import {
   ColorPalette,
   Desktop,
   Globe,
+  LogoGithub,
   DocumentText,
   GitCompare,
   Image,
@@ -169,6 +170,7 @@ const componentes: Record<Clave, Component> = {
   edicionWindows: defineAsyncComponent(
     () => import('../componentes/herramientas/EdicionWindows.vue'),
   ),
+  github: defineAsyncComponent(() => import('../componentes/herramientas/Github.vue')),
   cron: defineAsyncComponent(() => import('../componentes/herramientas/Cron.vue')),
   colores: defineAsyncComponent(() => import('../componentes/herramientas/Colores.vue')),
 };
@@ -176,6 +178,7 @@ const componentes: Record<Clave, Component> = {
 /** Icono de cada tarjeta (las unificadas, `comparar` y `guias`, tienen el suyo). */
 const iconos: Record<string, Component> = {
   clienteHttp: Globe,
+  github: LogoGithub,
   qr: QrCode,
   json: CodeSlash,
   regex: Text,

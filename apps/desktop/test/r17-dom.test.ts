@@ -111,6 +111,39 @@ describe('Zen-Pas: la tarjeta de lo que propone', () => {
     expect(el.textContent).toContain(t.zenpas.servicioAusente);
   });
 
+  it('si ya existe algo muy parecido lo dice, lleva a verlo y solo crea otro si se insiste', async () => {
+    const estado = {
+      recordatorios: [{ id: 'r1', titulo: 'llamar a ana', proximo: MANANA - 3_600_000 }],
+      eventos: [],
+      notas: [],
+    };
+    (window as unknown as { entorno: unknown }).entorno = {
+      on: () => () => undefined,
+      agenda: {
+        ...agenda,
+        estado: vi.fn().mockResolvedValue(estado),
+        googleEventos: vi.fn().mockResolvedValue([]),
+      },
+      reloj: { ...reloj, estado: vi.fn().mockRejectedValue(new Error('sin reloj')) },
+      servicios,
+    };
+    const hacer = vi.fn();
+    const el = montar(TarjetaAccionZenPas, {
+      propuesta: { accion: recordatorio, estado: 'pendiente' },
+      onHacer: hacer,
+    });
+    await vi.waitFor(() =>
+      expect(el.querySelector('[data-testid="zenpas-ya-existe"]')).not.toBeNull(),
+    );
+    expect(el.textContent).toContain('llamar a ana');
+    expect(el.querySelector('[data-testid="zenpas-hacer"]')!.textContent).toContain(
+      textos.r19.bot.deTodosModos,
+    );
+    expect(hacer).not.toHaveBeenCalled();
+    clic(el, 'zenpas-ver-existente');
+    expect(solicitudes.pestanaHerramienta).toBe('recordatorios');
+  });
+
   it('cada acción dice dónde queda', () => {
     const alarma: AccionZenPas = { tipo: 'alarma', hora: '07:00', etiqueta: '' };
     expect(destinoDe(alarma).ruta.split(' › ')).toHaveLength(3);

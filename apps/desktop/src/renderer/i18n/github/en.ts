@@ -8,6 +8,17 @@ export const githubEn = {
     'git.sin_seguir_pisados':
       'There are untracked files that the update would overwrite: move or delete them before pulling changes. Nothing was touched.',
     'git.ruta_sin_cambios': 'That file no longer has changes: refresh the list.',
+    'github.repo_invalido': 'Type the repository as owner/name or paste its github.com address.',
+    'github.limite':
+      'GitHub asks to wait a little before checking again. Try again in a few minutes.',
+    'github.repo_no_encontrado':
+      'GitHub cannot find that repository: check the name or whether your account can see it.',
+    'github.sin_permiso': 'GitHub does not allow your account to do that in this repository.',
+    'github.sin_respuesta': 'GitHub did not respond. Check your internet connection and try again.',
+    'github.demasiados_repos':
+      'You already follow {maximo} repositories, the maximum: unfollow one first.',
+    'github.respuesta_invalida': 'Write the reply before posting it (up to 20,000 characters).',
+    'github.confirmar_respuesta': 'Confirm that you want to post the reply on GitHub.',
     'github.gh_no_instalado': 'GitHub CLI (gh) is not installed: install it first.',
     'github.sesion_en_curso': 'A GitHub sign-in is already in progress.',
     'github.sesion_fallo': 'The GitHub sign-in could not be completed. Please try again.',

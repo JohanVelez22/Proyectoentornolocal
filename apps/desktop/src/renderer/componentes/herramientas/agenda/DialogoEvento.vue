@@ -24,6 +24,7 @@ const todoElDia = ref(false);
 const duracionMin = ref(60);
 const dias = ref(1);
 const notas = ref('');
+const avisar = ref(true);
 const proyectoId = ref<string | null>(null);
 const confirmando = ref(false);
 const errorTexto = ref<string | null>(null);
@@ -43,6 +44,7 @@ watch(
     duracionMin.value = e ? (e.todoElDia ? 60 : e.duracionMin) : 60;
     dias.value = e?.todoElDia ? Math.max(1, Math.round(e.duracionMin / 1440)) : 1;
     notas.value = e?.notas ?? '';
+    avisar.value = e?.avisar ?? true;
     proyectoId.value = e?.proyectoId ?? null;
   },
   { immediate: true },
@@ -95,6 +97,7 @@ async function guardar(): Promise<void> {
     todoElDia: todoElDia.value,
     notas: notas.value,
     proyectoId: proyectoId.value || null,
+    avisar: avisar.value,
   };
   const id = props.evento?.id;
   const r = await ejecutar('evento-guardar', () =>
@@ -141,6 +144,17 @@ async function eliminar(): Promise<void> {
       <div v-else>
         <div class="herr-etiqueta">{{ t.duracion }}</div>
         <Desplegable v-model:value="duracionMin" :options="opcionesDuracion" :filterable="false" />
+      </div>
+      <div class="avisar">
+        <div>
+          <span id="evento-avisar" class="avisar-nombre">{{ textos.r19.cercanos.evento }}</span>
+          <p class="herr-tenue">{{ textos.r19.cercanos.eventoAyuda }}</p>
+        </div>
+        <NSwitch
+          v-model:value="avisar"
+          aria-labelledby="evento-avisar"
+          data-testid="evento-avisar"
+        />
       </div>
       <div>
         <div class="herr-etiqueta">{{ c.proyecto }}</div>
@@ -193,6 +207,18 @@ async function eliminar(): Promise<void> {
   display: flex;
   flex-direction: column;
   gap: var(--wc-esp-3);
+}
+.avisar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wc-esp-3);
+}
+.avisar p {
+  margin: 0;
+}
+.avisar-nombre {
+  font-weight: 600;
 }
 .pie {
   display: flex;

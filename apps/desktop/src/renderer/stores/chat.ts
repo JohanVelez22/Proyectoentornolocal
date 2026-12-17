@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia';
 import { computed, ref, toRaw, watch } from 'vue';
-import type { DocumentoMensaje } from '@pel/core';
+import type { ConsultaZenPas, DocumentoMensaje } from '@pel/core';
 import type {
   Conversacion,
   EstadoChat,
@@ -20,7 +20,8 @@ import {
   usoDelModelo,
   type SeleccionModeloIa,
 } from '../utilidades/selectorModelo';
-import { clasificarPreguntaChat, MAX_IMAGENES_CHAT } from '@pel/core';
+import { clasificarPreguntaChat, MAX_IMAGENES_CHAT, preguntaReservada } from '@pel/core';
+import { proponer, type PropuestaZenPas } from '../utilidades/propuestas';
 import type { RespuestaHablar } from '../utilidades/conversacionVoz';
 import {
   prepararImagen,
@@ -84,6 +85,10 @@ export interface AvisoNormasChat {
   conversacionId: string | null;
   /** Cuántos mensajes tenía entonces la conversación (para verlo en su sitio). */
   despuesDe: number;
+  /** Por qué contesta la ventana: normas del Chat, algo reservado, una acción o lo ya apuntado. */
+  motivo: 'normas' | 'reservado' | 'accion' | 'consulta';
+  propuesta?: PropuestaZenPas;
+  consulta?: ConsultaZenPas;
 }
 
 /**
@@ -126,6 +131,10 @@ export const useChat = defineStore('chat', () => {
   let pendiente: EnvioPendiente | null = null;
   /** Q11: preguntas fuera de las normas del Chat (aviso fijo + «Abrir Zen-Pas»). */
   const avisosNormas = ref<AvisoNormasChat[]>([]);
+  /** Lo que el modelo propone hacer, por mensaje. Solo en memoria: no se guarda en el historial. */
+  const propuestas = ref<Record<string, PropuestaZenPas[]>>({});
+  /** Se está mirando si la frase pide algo a las herramientas (para no enviarla dos veces). */
+  let entendiendo = false;
   /** La petición en curso llegó por voz: al empezar no se vacía la caja de escribir. */
   let envioPorVoz = false;
   /** Las imágenes del último envío de cada conversación, para reintentar con ellas (nunca con las de otra). */
@@ -287,7 +296,47 @@ export const useChat = defineStore('chat', () => {
     registrarAvisoNormas(texto);
     return true;
   }
-  function registrarAvisoNormas(texto: string): void {
+  /**
+   * 17-dic: lo que se contesta aquí, sin modelo. Por orden: cómo está hecho el programa (reservado),
+   * lo que pide a las herramientas («recuérdame…», «¿qué alarmas tengo?») y lo ajeno a sus normas.
+   */
+  async function contestaLaVentana(texto: string, adjuntos = false): Promise<boolean> {
+    if (preguntaReservada(texto)) {
+      registrarAvisoNormas(texto, { motivo: 'reservado' });
+      return true;
+    }
+    if (!adjuntos && texto.trim() !== '') {
+      const e = await (async () => api().lobo.entender(texto))().catch(() => null);
+      if (e?.accion) {
+        registrarAvisoNormas(texto, { motivo: 'accion', propuesta: proponer([e.accion])[0]! });
+        return true;
+      }
+      if (e?.consulta) {
+        registrarAvisoNormas(texto, { motivo: 'consulta', consulta: e.consulta });
+        return true;
+      }
+    }
+    return fueraDeNormas(texto);
+  }
+  /** «No era eso»: la frase se quita de los avisos y va al modelo. */
+  async function avisoAlModelo(id: string): Promise<void> {
+    const a = avisosNormas.value.find((x) => x.id === id);
+    if (!a || enCurso.value || cargando.value) return;
+    avisosNormas.value = avisosNormas.value.filter((x) => x.id !== id);
+    await seguir({
+      texto: a.pregunta,
+      imagenes: [],
+      documentos: [],
+      nubeOk: false,
+      docsNubeOk: false,
+      regenerar: false,
+      voz: true,
+    });
+  }
+  function registrarAvisoNormas(
+    texto: string,
+    que: Pick<AvisoNormasChat, 'motivo' | 'propuesta' | 'consulta'> = { motivo: 'normas' },
+  ): void {
     avisosNormas.value = [
       ...avisosNormas.value,
       {
@@ -295,6 +344,7 @@ export const useChat = defineStore('chat', () => {
         pregunta: texto.trim().slice(0, 2000),
         conversacionId: actual.value?.id ?? null,
         despuesDe: actual.value?.mensajes.length ?? 0,
+        ...que,
       },
     ].slice(-20);
   }
@@ -306,9 +356,15 @@ export const useChat = defineStore('chat', () => {
     const docs = documentos.value.filter((d) => d.doc !== null);
     if (texto.trim() === '' && imagenes.value.length === 0 && docs.length === 0) return;
     error.value = null;
-    if (fueraDeNormas(texto)) {
-      borrador.value = '';
-      return;
+    if (entendiendo) return;
+    entendiendo = true;
+    try {
+      if (await contestaLaVentana(texto, imagenes.value.length + docs.length > 0)) {
+        if (borrador.value === texto) borrador.value = '';
+        return;
+      }
+    } finally {
+      entendiendo = false;
     }
     await seguir({
       texto,
@@ -494,6 +550,8 @@ export const useChat = defineStore('chat', () => {
       const r = await api().chat.enviar(pet);
       convId = r.conversacion.id;
       actual.value = r.conversacion;
+      const ultimo = r.conversacion.mensajes[r.conversacion.mensajes.length - 1];
+      if (r.acciones && ultimo) propuestas.value[ultimo.id] = proponer(r.acciones);
       // Lo recordado para la conversación nueva pasa a la que se acaba de crear.
       if (documentosNubeRecordados.delete(CONVERSACION_NUEVA)) documentosNubeRecordados.add(convId);
       recordarImagenes(convId, p);
@@ -518,8 +576,10 @@ export const useChat = defineStore('chat', () => {
     } catch (e) {
       const codigo = (e as { codigo?: string } | null)?.codigo;
       // La regla del Chat también la aplica el núcleo: se muestra como su aviso, no como un error.
-      if (codigo === 'chat.fuera_de_normas') {
-        registrarAvisoNormas(p.texto);
+      if (codigo === 'chat.fuera_de_normas' || codigo === 'chat.reservado') {
+        registrarAvisoNormas(p.texto, {
+          motivo: codigo === 'chat.reservado' ? 'reservado' : 'normas',
+        });
         if (!p.voz) borrador.value = '';
       } else {
         error.value = mensajeDeError(e);
@@ -707,6 +767,20 @@ export const useChat = defineStore('chat', () => {
     }
   }
 
+  /** Lo que se lee en voz alta del último aviso. */
+  function dichoDelAviso(): string {
+    switch (avisosNormas.value[avisosNormas.value.length - 1]?.motivo) {
+      case 'reservado':
+        return textos.r19.bot.reservado;
+      case 'accion':
+        return textos.r17.zenpas.listo;
+      case 'consulta':
+        return textos.r19.bot.esto;
+      default:
+        return textos.q11.chat.fueraDeNormas;
+    }
+  }
+
   /**
    * Q11, modo «Hablar»: envía lo dicho por voz (sin tocar lo escrito ni los adjuntos de la caja),
    * con la misma regla, guardia de secretos y avisos que lo escrito. `alTexto` recibe la respuesta
@@ -718,7 +792,7 @@ export const useChat = defineStore('chat', () => {
   ): Promise<RespuestaHablar> {
     if (enCurso.value || cargando.value) return { tipo: 'pausa' };
     error.value = null;
-    if (fueraDeNormas(texto)) return { tipo: 'aviso', texto: textos.q11.chat.fueraDeNormas };
+    if (await contestaLaVentana(texto)) return { tipo: 'aviso', texto: dichoDelAviso() };
     const antes = avisosNormas.value.length;
     const parar = watch(
       () => viva.value?.texto,
@@ -740,7 +814,7 @@ export const useChat = defineStore('chat', () => {
       parar();
     }
     if (avisosNormas.value.length > antes) {
-      return { tipo: 'aviso', texto: textos.q11.chat.fueraDeNormas };
+      return { tipo: 'aviso', texto: dichoDelAviso() };
     }
     if (secretos.value || avisoNube.value || documentosNube.value) return { tipo: 'pausa' };
     if (error.value) return { tipo: 'error', texto: error.value };
@@ -807,5 +881,7 @@ export const useChat = defineStore('chat', () => {
     prepararPregunta,
     avisosNormas,
     responderVoz,
+    avisoAlModelo,
+    propuestas,
   };
 });

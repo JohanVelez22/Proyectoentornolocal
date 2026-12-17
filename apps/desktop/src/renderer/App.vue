@@ -194,7 +194,8 @@ watchEffect(() => {
   >
     <NGlobalStyle />
     <NMessageProvider placement="bottom">
-      <NNotificationProvider placement="bottom-right">
+      <!-- Arriba, bajo la cabecera: abajo taparían a Zen-Pas y la caja de escribir del Chat. -->
+      <NNotificationProvider placement="top-right" :container-style="{ top: '76px' }">
         <NDialogProvider>
           <!-- Marco vive dentro de los proveedores para poder notificar errores al arrancar. -->
           <Marco />

@@ -27,6 +27,7 @@ import {
   rutaCsc,
   VARIABLE_DATOS,
   type AsistenteLobo,
+  type FormatoHora,
   type IdiomaUi,
   type PreferenciasUi,
   type Rutas,
@@ -123,6 +124,8 @@ let cierreSistema: Promise<void> | null = null;
 /** La ventana avisa si el editor de código tiene cambios sin guardar (D44, M-A). */
 let editorSinGuardar = false;
 let idioma: IdiomaUi | null = null;
+/** «Formato de hora» de la interfaz, para la ventana de la alarma. */
+let formatoHora: FormatoHora = 'sistema';
 /** Telegram (G3t): se apaga limpio al cerrar la app. */
 let telegram: ServicioTelegram | null = null;
 let whatsapp: ServicioWhatsApp | null = null;
@@ -231,6 +234,7 @@ function aplicarPreferencias(p: PreferenciasUi): void {
   aplicarTema(p.tema);
   const cambio = p.idioma !== idioma;
   idioma = p.idioma;
+  formatoHora = p.formatoHora;
   if (cambio && bandeja && accionesBandeja) {
     menuBandeja(bandeja, accionesBandeja, textosMain(idioma), workspacesBandeja);
     // El texto del icono también va en el idioma elegido.
@@ -582,6 +586,7 @@ if (errorCarpetaDatos !== null) {
       const p = await n.preferenciasUi();
       aplicarTema(p.tema);
       idioma = p.idioma;
+      formatoHora = p.formatoHora;
       animacionInicio = p.animacionInicio;
       animacionesForzadas = p.animacionesForzadas;
     } catch {
@@ -727,6 +732,7 @@ if (errorCarpetaDatos !== null) {
       crear: (o) => new Notification(o),
       textos: () => textosMain(idioma),
       textosP4: () => textosP4Main(idioma),
+      locale: () => idioma ?? 'es',
       alClic: mostrarVentana,
     });
     // Ventana emergente de la alarma (P4b): propia de la app y siempre encima; sale también con la
@@ -746,6 +752,7 @@ if (errorCarpetaDatos !== null) {
         pendientes: async () => (await n.agenda.estado()).pendientes.map((x) => x.id),
       },
       idioma: () => idioma ?? 'es',
+      formatoHora: () => formatoHora,
       abrirAgenda: mostrarVentana,
     });
     registrarIpcAlarma(ipcMain, gestorAlarmas, (emisor) => ventanaAlarma.esDe(emisor));

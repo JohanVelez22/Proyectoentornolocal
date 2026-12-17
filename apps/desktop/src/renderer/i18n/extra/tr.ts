@@ -15,6 +15,7 @@ import { r11Tr } from '../r11/tr';
 import { textosP8 } from '../p8';
 import { r17Tr } from '../r17';
 import { r18Tr } from '../r18';
+import { r19Tr } from '../r19';
 import { trasladoTr } from '../traslado/tr';
 import { p10Tr } from '../p10/tr';
 import { p4vozTr } from '../p4voz/tr';
@@ -232,6 +233,10 @@ export const trExtra: TextosParciales = {
         'Görsel geçerli değil: en fazla 5 MB’lık PNG, JPEG veya WebP kullanın.',
       'chat.imagen_grande': 'Görselde çok fazla piksel var: en fazla {megapixeles} megapiksel.',
       'chat.demasiadas_imagenes': 'Her iletiye en fazla {maximo} görsel eklenebilir.',
+      'chat.reservado':
+        "Projenin bütünlüğüne saygı gereği bu bilgiye izin verilmiyor. WolfCore Dev'in herhangi bir bölümünü nasıl kullanacağınızı memnuniyetle açıklarım.",
+      'chat.nombre_archivo':
+        'Bir dosya adı bu bilgisayarda kullanılamıyor. Modelden daha basit bir ad isteyin.',
       'chat.fuera_de_normas':
         'Bu soru Sohbet kurallarının dışında. WolfCore Dev ile ilgili yardım için Zen-Pas’a sorun.',
       'chat.ocupado': 'Bu konuşma zaten bir yanıt bekliyor.',
@@ -2894,6 +2899,7 @@ export const trExtra: TextosParciales = {
       reloj: agendaTr.lista.reloj,
       editorPdf: editoresTr.lista,
       utilidadesTerminal: piezasTerminalTr.lista,
+      github: r19Tr.githubFicha,
       saludDiscos: {
         nombre: 'Disk sağlığı',
         descripcion: 'Her diskin durumu, olayları ve kararın nasıl verildiği.',
@@ -6109,7 +6115,7 @@ export const trExtra: TextosParciales = {
     usted: 'Siz',
     modelo: 'Model',
     sinAcceso:
-      'Bu sohbet programınızı, projelerinizi veya dosyalarınızı göremez: yalnızca burada yazdığınızı, yapıştırdığınızı veya eklediğinizi görür.',
+      'Bu sohbet programınızı, projelerinizi veya dosyalarınızı göremez: yalnızca burada yazdığınızı, yapıştırdığınızı veya eklediğinizi görür. Dosya ve belge oluşturabilir, onayladığınız hatırlatıcıları veya notları hazırlayabilir.',
     vacioTitulo: 'İstediğiniz konuda konuşun',
     vacioTexto:
       'Yukarıdan bir model seçin ve iletinizi yazın. Metin yapıştırabilir veya bir belge (PDF, Word, Excel, metin ya da kod) ekleyebilirsiniz; görsel destekli bir modelle görsel de ekleyebilirsiniz.',
@@ -6912,6 +6918,7 @@ export const trExtra: TextosParciales = {
   p8: p8Tr,
   r17: r17Tr,
   r18: r18Tr,
+  r19: r19Tr,
   traslado: trasladoTr,
   p10: p10Tr,
   p4voz: p4vozTr,

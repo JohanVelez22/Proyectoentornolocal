@@ -8,6 +8,19 @@ export const githubIt = {
     'git.sin_seguir_pisados':
       'Ci sono file non tracciati che l’aggiornamento sovrascriverebbe: li sposti o li elimini prima di scaricare le modifiche. Non è stato toccato nulla.',
     'git.ruta_sin_cambios': 'Questo file non ha più modifiche: aggiorni l’elenco.',
+    'github.repo_invalido':
+      'Scriva il repository come proprietario/nome o incolli il suo indirizzo di github.com.',
+    'github.limite':
+      "GitHub chiede di attendere un po' prima di continuare. Riprovi tra qualche minuto.",
+    'github.repo_no_encontrado':
+      'GitHub non trova quel repository: controlli il nome o se il suo account può vederlo.',
+    'github.sin_permiso': 'GitHub non consente al suo account di farlo in questo repository.',
+    'github.sin_respuesta':
+      'GitHub non ha risposto. Controlli la connessione a internet e riprovi.',
+    'github.demasiados_repos': 'Segue già {maximo} repository, il massimo: ne tolga prima uno.',
+    'github.respuesta_invalida':
+      'Scriva la risposta prima di pubblicarla (fino a 20.000 caratteri).',
+    'github.confirmar_respuesta': 'Confermi di voler pubblicare la risposta su GitHub.',
     'github.gh_no_instalado': 'GitHub CLI (gh) non è installato: lo installi prima.',
     'github.sesion_en_curso': 'È già in corso un accesso a GitHub.',
     'github.sesion_fallo': 'Non è stato possibile completare l’accesso a GitHub. Riprovi.',

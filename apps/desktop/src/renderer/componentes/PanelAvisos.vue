@@ -5,10 +5,11 @@ import { api } from '../api';
 import { mensajeDeError } from '../composables/useAccion';
 import EstadoVacio from './EstadoVacio.vue';
 import type { Aviso } from '../../shared/api';
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { solicitudes } from '../composables/solicitudes';
 import AvisoHosts from './AvisoHosts.vue';
+import Segmentos from './Segmentos.vue';
 import { formatearFecha, idioma, textos } from '../i18n';
 import { textoAviso } from '../../shared/textosAvisos';
 import { useAvisos } from '../stores/avisos';
@@ -30,6 +31,28 @@ const TONO = { info: 'info', aviso: 'warning', error: 'error' } as const;
 const filas = computed(() =>
   avisos.lista.map((a) => ({ aviso: a, texto: textoAviso(idioma.value, a) })),
 );
+
+// ---- filtro: qué clase de notificaciones se ven
+type FiltroAvisos = 'todos' | Aviso['nivel'] | 'sinLeer';
+const tf = textos.r19.avisos;
+const filtro = ref<FiltroAvisos>('todos');
+const pasa = (a: Aviso, f: FiltroAvisos): boolean =>
+  f === 'todos' || (f === 'sinLeer' ? !a.leido : a.nivel === f);
+/** Solo las clases que hay ahora, con cuántas son; una clase vacía no ocupa sitio. */
+const filtros = computed(() =>
+  (['todos', 'error', 'aviso', 'info', 'sinLeer'] as const)
+    .map((valor) => ({
+      valor,
+      etiqueta: tf[valor],
+      conteo: avisos.lista.filter((a) => pasa(a, valor)).length,
+    }))
+    .filter((f) => f.conteo > 0 || f.valor === filtro.value),
+);
+const visibles = computed(() => filas.value.filter((f) => pasa(f.aviso, filtro.value)));
+// Cada vez que se abre se ve todo: un filtro olvidado no esconde un error nuevo.
+watch(visible, (v) => {
+  if (v) filtro.value = 'todos';
+});
 
 /**
  * Texto del botón: "Actualizar" en un aviso de versión nueva con huella fuerte (abre el diálogo
@@ -154,6 +177,14 @@ function ver(a: Aviso): void {
           {{ t.limpiar }}
         </NButton>
       </div>
+      <Segmentos
+        v-if="filas.length > 1"
+        v-model="filtro"
+        class="filtro"
+        :opciones="filtros"
+        :etiqueta="tf.filtrar"
+        data-testid="avisos-filtro"
+      />
       <EstadoVacio
         v-if="filas.length === 0 && problemas.total === 0"
         pequena
@@ -161,8 +192,16 @@ function ver(a: Aviso): void {
         :titulo="textos.estadosVacios.avisos.titulo"
         :texto="textos.estadosVacios.avisos.texto"
       />
+      <p v-else-if="filas.length && visibles.length === 0" class="nada" role="status">
+        {{ tf.nada }}
+      </p>
       <ul v-else-if="filas.length" class="lista">
-        <li v-for="f in filas" :key="f.aviso.id" class="aviso" :class="{ nuevo: !f.aviso.leido }">
+        <li
+          v-for="f in visibles"
+          :key="f.aviso.id"
+          class="aviso"
+          :class="{ nuevo: !f.aviso.leido }"
+        >
           <div class="cabecera">
             <NTag size="small" :type="TONO[f.aviso.nivel]" :bordered="false">
               {{ t.niveles[f.aviso.nivel] }}
@@ -204,6 +243,14 @@ function ver(a: Aviso): void {
   flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 12px;
+}
+.filtro {
+  margin-bottom: 12px;
+}
+.nada {
+  margin: 0;
+  color: var(--wc-texto-secundario);
+  font-size: var(--wc-texto-sm);
 }
 .problemas {
   margin-bottom: 12px;

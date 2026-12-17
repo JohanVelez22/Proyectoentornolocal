@@ -15,6 +15,7 @@ import { r11It } from '../r11/it';
 import { textosP8 } from '../p8';
 import { r17It } from '../r17';
 import { r18It } from '../r18';
+import { r19It } from '../r19';
 import { trasladoIt } from '../traslado/it';
 import { p10It } from '../p10/it';
 import { p4vozIt } from '../p4voz/it';
@@ -240,6 +241,10 @@ export const itExtra: TextosParciales = {
       'chat.imagen_invalida': 'L’immagine non è valida: usi PNG, JPEG o WebP fino a 5 MB.',
       'chat.imagen_grande': 'L’immagine ha troppi pixel: al massimo {megapixeles} megapixel.',
       'chat.demasiadas_imagenes': 'Sono ammesse fino a {maximo} immagini per messaggio.',
+      'chat.reservado':
+        "Questa informazione non è consentita: la tengo riservata per rispettare l'integrità del progetto. Le spiego volentieri come usare qualsiasi parte di WolfCore Dev.",
+      'chat.nombre_archivo':
+        'Il nome di un file non può essere usato su questo computer. Chieda al modello un nome più semplice.',
       'chat.fuera_de_normas':
         'Questa domanda è fuori dalle regole della Chat. Per aiuto con WolfCore Dev, chieda a Zen-Pas.',
       'chat.ocupado': 'Questa conversazione è già in attesa di una risposta.',
@@ -2969,6 +2974,7 @@ export const itExtra: TextosParciales = {
       reloj: agendaIt.lista.reloj,
       editorPdf: editoresIt.lista,
       utilidadesTerminal: piezasTerminalIt.lista,
+      github: r19It.githubFicha,
       saludDiscos: {
         nombre: 'Salute dei dischi',
         descripcion: 'Stato di ogni disco, i suoi eventi e come si decide il verdetto.',
@@ -6253,7 +6259,7 @@ export const itExtra: TextosParciales = {
     usted: 'Lei',
     modelo: 'Modello',
     sinAcceso:
-      'Questa chat non vede il programma, i progetti né i file: solo ciò che scrive, incolla o allega qui.',
+      'Questa chat non vede il programma, i progetti né i file: solo ciò che scrive, incolla o allega qui. Può creare file e documenti e preparare promemoria o note che lei conferma.',
     vacioTitulo: 'Parli di ciò che vuole',
     vacioTexto:
       'Scelga un modello qui sopra e scriva il suo messaggio. Può incollare testo o allegare un documento (PDF, Word, Excel, testo o codice) e, con un modello con visione, un’immagine.',
@@ -7063,6 +7069,7 @@ export const itExtra: TextosParciales = {
   p8: p8It,
   r17: r17It,
   r18: r18It,
+  r19: r19It,
   traslado: trasladoIt,
   p10: p10It,
   p4voz: p4vozIt,

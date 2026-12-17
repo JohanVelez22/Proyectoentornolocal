@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { NButton, NInput, NInputNumber, NProgress } from 'naive-ui';
-import { SONIDOS_RELOJ, type SonidoReloj } from '@pel/core';
+import type { SonidoReloj } from '@pel/core';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import type { Temporizador } from '../../../../shared/api';
 import { api } from '../../../api';
@@ -8,9 +8,8 @@ import { useAccion } from '../../../composables/useAccion';
 import { textos } from '../../../i18n';
 import { rellenar } from '../../../utilidades/equipo';
 import { duracionDe, formatoTemporizador } from '../../../utilidades/reloj';
-import { reproducir } from '../../../utilidades/sonidos';
 import { useReloj } from '../../../stores/agenda';
-import Desplegable from '../../Desplegable.vue';
+import SelectorTono from './SelectorTono.vue';
 
 const t = textos.reloj.temporizador;
 const reloj = useReloj();
@@ -26,12 +25,9 @@ const horas = ref(0);
 const minutos = ref(10);
 const segundos = ref(0);
 const etiqueta = ref('');
-const sonido = ref<SonidoReloj>('campana');
+const sonido = ref<SonidoReloj>('marimba');
 const error = ref<string | null>(null);
 
-const opcionesSonido = computed(() =>
-  SONIDOS_RELOJ.map((s) => ({ label: textos.reloj.sonidos[s], value: s })),
-);
 const lista = computed(() => reloj.estado?.temporizadores ?? []);
 
 const crear = (duracionMs: number, nombre = etiqueta.value): Promise<unknown> =>
@@ -55,7 +51,6 @@ const porcentaje = (x: Temporizador): number =>
   Math.round(((x.duracionMs - restante(x)) / x.duracionMs) * 100);
 
 const accion = (clave: string, fn: () => Promise<unknown>): Promise<unknown> => ejecutar(clave, fn);
-const probar = (): void => void reproducir(sonido.value);
 </script>
 
 <template>
@@ -97,14 +92,13 @@ const probar = (): void => void reproducir(sonido.value);
         </div>
         <div class="campo">
           <div class="herr-etiqueta">{{ t.sonido }}</div>
-          <Desplegable v-model:value="sonido" :options="opcionesSonido" :filterable="false" />
+          <SelectorTono v-model="sonido" />
         </div>
       </div>
       <div class="herr-fila">
         <NButton type="primary" :loading="ocupado('tmp-crear')" @click="iniciarMedida">{{
           t.iniciar
         }}</NButton>
-        <NButton type="info" ghost @click="probar">{{ textos.reloj.alarmas.probar }}</NButton>
       </div>
       <p v-if="error" class="herr-error">{{ error }}</p>
       <p class="herr-tenue">{{ t.nota }}</p>
@@ -178,7 +172,7 @@ const probar = (): void => void reproducir(sonido.value);
   width: 120px;
 }
 .campo {
-  width: 240px;
+  flex: 1 1 240px;
   max-width: 100%;
 }
 .tarjeta {

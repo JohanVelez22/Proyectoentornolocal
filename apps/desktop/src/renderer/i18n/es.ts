@@ -13,6 +13,7 @@ import { r11Es } from './r11/es';
 import { textosP8 } from './p8';
 import { r17Es } from './r17';
 import { r18Es } from './r18';
+import { r19Es } from './r19';
 import { trasladoEs } from './traslado/es';
 import { p10Es } from './p10/es';
 import { p4vozEs } from './p4voz/es';
@@ -303,6 +304,10 @@ export const es = {
       'chat.imagen_grande':
         'La imagen tiene demasiados píxeles: como mucho {megapixeles} megapíxeles.',
       'chat.demasiadas_imagenes': 'Se admiten hasta {maximo} imágenes por mensaje.',
+      'chat.reservado':
+        'Esa información no está permitida: la reservo para respetar la integridad del proyecto. Con gusto le explico cómo usar cualquier parte de WolfCore Dev.',
+      'chat.nombre_archivo':
+        'El nombre de un archivo no se puede usar en este equipo. Pida al modelo un nombre más sencillo.',
       'chat.fuera_de_normas':
         'Esta pregunta está fuera de las normas del Chat. Para ayuda con WolfCore Dev, pregunte a Zen-Pas.',
       'chat.ocupado': 'Esta conversación ya está esperando una respuesta.',
@@ -6011,6 +6016,7 @@ export const es = {
       reloj: agendaEs.lista.reloj,
       editorPdf: editoresEs.lista,
       utilidadesTerminal: piezasTerminalEs.lista,
+      github: r19Es.githubFicha,
       saludDiscos: {
         nombre: 'Salud de discos',
         descripcion: 'Estado de cada disco, sus eventos y cómo se decide el veredicto.',
@@ -11907,7 +11913,7 @@ export const es = {
     usted: 'Usted',
     modelo: 'Modelo',
     sinAcceso:
-      'Este chat no ve su programa, sus proyectos ni sus archivos: solo lo que usted escriba, pegue o adjunte aquí.',
+      'Este chat no ve su programa, sus proyectos ni sus archivos: solo lo que usted escriba, pegue o adjunte aquí. Puede crear archivos y documentos, y preparar recordatorios o notas que usted confirma.',
     vacioTitulo: 'Converse de lo que quiera',
     vacioTexto:
       'Elija un modelo arriba y escriba su mensaje. Puede pegar texto o adjuntar un documento (PDF, Word, Excel, texto o código) y, con un modelo con visión, una imagen.',
@@ -12550,6 +12556,7 @@ export const es = {
   p8: p8Es,
   r17: r17Es,
   r18: r18Es,
+  r19: r19Es,
   traslado: trasladoEs,
   p10: p10Es,
   p4voz: p4vozEs,

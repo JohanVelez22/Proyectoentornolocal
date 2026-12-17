@@ -15,6 +15,7 @@ import { r11Uk } from '../r11/uk';
 import { textosP8 } from '../p8';
 import { r17Uk } from '../r17';
 import { r18Uk } from '../r18';
+import { r19Uk } from '../r19';
 import { trasladoUk } from '../traslado/uk';
 import { p10Uk } from '../p10/uk';
 import { p4vozUk } from '../p4voz/uk';
@@ -242,6 +243,10 @@ export const ukExtra: TextosParciales = {
         'У зображенні забагато пікселів: щонайбільше {megapixeles} мегапікселів.',
       'chat.demasiadas_imagenes':
         'В одному повідомленні можна додати не більше {maximo} зображень.',
+      'chat.reservado':
+        'Ця інформація не розголошується, щоб зберегти цілісність проєкту. Залюбки поясню, як користуватися будь-якою частиною WolfCore Dev.',
+      'chat.nombre_archivo':
+        'Назву файлу не можна використати на цьому комп’ютері. Попросіть модель дати простішу назву.',
       'chat.fuera_de_normas':
         'Це запитання виходить за правила Чату. По допомогу з WolfCore Dev зверніться до Zen-Pas.',
       'chat.ocupado': 'Ця розмова вже чекає на відповідь.',
@@ -2924,6 +2929,7 @@ export const ukExtra: TextosParciales = {
       reloj: agendaUk.lista.reloj,
       editorPdf: editoresUk.lista,
       utilidadesTerminal: piezasTerminalUk.lista,
+      github: r19Uk.githubFicha,
       saludDiscos: {
         nombre: 'Стан дисків',
         descripcion: 'Стан кожного диска, його події та як ухвалюється вердикт.',
@@ -6204,7 +6210,7 @@ export const ukExtra: TextosParciales = {
     usted: 'Ви',
     modelo: 'Модель',
     sinAcceso:
-      'Цей чат не бачить ні програму, ні проєкти, ні файли: лише те, що ви вводите, вставляєте або додаєте тут.',
+      'Цей чат не бачить ні програму, ні проєкти, ні файли: лише те, що ви вводите, вставляєте або додаєте тут. Він може створювати файли й документи та готувати нагадування чи нотатки, які ви підтверджуєте.',
     vacioTitulo: 'Розмовляйте про що завгодно',
     vacioTexto:
       'Виберіть модель угорі та напишіть повідомлення. Можна вставити текст або додати документ (PDF, Word, Excel, текст чи код) і, з моделлю із зором, зображення.',
@@ -7014,6 +7020,7 @@ export const ukExtra: TextosParciales = {
   p8: p8Uk,
   r17: r17Uk,
   r18: r18Uk,
+  r19: r19Uk,
   traslado: trasladoUk,
   p10: p10Uk,
   p4voz: p4vozUk,

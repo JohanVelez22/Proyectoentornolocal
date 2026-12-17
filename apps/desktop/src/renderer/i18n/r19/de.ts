@@ -1,0 +1,145 @@
+/** Textos de la ronda de avisos, reloj, chat y GitHub (17 de diciembre). */
+import type { TextosR19 } from './es';
+
+export const r19De: TextosR19 = {
+  avisos: {
+    filtrar: 'Benachrichtigungen filtern',
+    todos: 'Alle',
+    error: 'Fehler',
+    aviso: 'Warnungen',
+    info: 'Information',
+    sinLeer: 'Ungelesen',
+    nada: 'Keine Benachrichtigungen dieser Art.',
+  },
+  tonos: {
+    elegir: 'Klingelton wählen',
+    fuerte: 'laut',
+    probar: 'Anhören',
+    detener: 'Stoppen',
+  },
+  hora: {
+    formato: 'Zeitformat',
+    formatoAyuda: 'So werden Uhrzeiten im ganzen Programm angezeigt: 5:00 PM oder 17:00.',
+    automatico: 'Automatisch',
+    doce: '12 Std.',
+    veinticuatro: '24 Std.',
+    horas: 'Stunden',
+    minutos: 'Minuten',
+  },
+  cercanos: {
+    titulo: 'Demnächst',
+    ver: 'In der Agenda ansehen',
+    tarde: 'Später erinnern',
+    hora: 'Bis dahin ausblenden',
+    insistir: 'Schon vorher daran erinnern',
+    insistirAyuda:
+      'In den zwei Tagen davor erscheint es beim Öffnen des Programms und alle vier Stunden, nur tagsüber, bis Sie reagieren oder es so weit ist.',
+    evento: 'An diesen Termin erinnern',
+    eventoAyuda: 'An den zwei Tagen davor und, mit Uhrzeit, auch 1 Stunde und 10 Minuten vorher.',
+  },
+  bot: {
+    reservado:
+      'Diese Information ist nicht erlaubt: Ich behalte sie für mich, um die Integrität des Projekts zu schützen. Gern erkläre ich Ihnen, wie Sie jeden Teil von WolfCore Dev nutzen.',
+    esto: 'Das haben Sie notiert:',
+    nada: 'Sie haben im Moment nichts notiert.',
+    mas: (n: number): string => `und ${n} weitere`,
+    abrir: 'Öffnen',
+    apagada: 'aus',
+    yaTieneAntes: 'Bevor ich es anlege, habe ich nachgesehen: Es gibt schon etwas sehr Ähnliches:',
+    yaTiene: 'Schon vorhanden',
+    deTodosModos: 'Trotzdem anlegen',
+    yaEnMarcha: 'Läuft bereits.',
+    yaDetenido: 'Ist bereits gestoppt.',
+    alModelo: 'Nicht gemeint: an das Modell senden',
+  },
+  chat: {
+    guardarTodos: (n: number): string => `Alle ${n} Dateien speichern`,
+    guardarTodosAyuda:
+      'Wählen Sie einen Ordner: Alle werden mit ihrem Namen gespeichert, nichts wird ersetzt.',
+    guardados: (n: number): string => `${n} Dateien gespeichert`,
+    guardarRespuesta: 'Speichern unter…',
+    guardado: 'Gespeichert',
+    formatos: {
+      docx: 'Word-Dokument',
+      pdf: 'PDF',
+      xlsx: 'Excel (die Tabellen)',
+      html: 'Webseite (HTML)',
+      md: 'Markdown',
+    },
+  },
+  githubFicha: {
+    nombre: 'GitHub',
+    descripcion:
+      'Sterne, gemeldete Probleme, Kommentare, Änderungen, Branches und Downloads Ihrer Repositorys, ohne die Website zu öffnen.',
+  },
+  github: {
+    conectar:
+      'Verbinden Sie Ihr Konto, um zu sehen, wie es Ihren Repositorys geht. Es wird nur gelesen: Nichts wird ohne Ihre Bestätigung veröffentlicht.',
+    buscar: 'Repositorys durchsuchen',
+    seguir: 'Folgen',
+    seguirAyuda:
+      'Folgen Sie einem beliebigen Repository: Besitzer/Name eingeben oder Adresse einfügen.',
+    dejar: 'Nicht mehr folgen',
+    siguiendo: 'Gefolgt',
+    perdido: (repo: string): string =>
+      `GitHub findet ${repo} nicht mehr: vielleicht umbenannt, privat gemacht oder gelöscht.`,
+    vacio:
+      'Noch keine Repositorys. Veröffentlichen Sie ein Projekt unter Projekte oder folgen Sie einem.',
+    volver: 'Alle Repositorys',
+    privado: 'Privat',
+    publico: 'Öffentlich',
+    abrir: 'Auf GitHub öffnen',
+    consultado: (cuando: string): string => `Abgefragt: ${cuando}`,
+    cifras: {
+      estrellas: 'Sterne',
+      descargas: 'Downloads',
+      problemas: 'Offene Probleme',
+      propuestas: 'Offene Vorschläge',
+      copias: 'Kopien (Forks)',
+      observadores: 'Beobachter',
+      visitas: 'Besuche (14 Tage)',
+    },
+    visitantes: (n: number): string => `${n} verschiedene Personen`,
+    pestanas: {
+      conversaciones: 'Probleme und Vorschläge',
+      cambios: 'Änderungen',
+      ramas: 'Branches',
+      versiones: 'Versionen',
+      estrellas: 'Neueste Sterne',
+    },
+    filtro: {
+      titulo: 'Was anzeigen',
+      abiertos: 'Offen',
+      cerrados: 'Geschlossen',
+      todos: 'Alle',
+    },
+    tipo: {
+      problema: 'Problem',
+      propuesta: 'Vorschlag',
+    },
+    estado: {
+      abierto: 'Offen',
+      cerrado: 'Geschlossen',
+      fusionado: 'Übernommen',
+    },
+    sinConversaciones: 'Hier ist nichts: Niemand hat so etwas gemeldet.',
+    sinVersiones: 'Dieses Repository hat keine Versionen veröffentlicht.',
+    sinEstrellas: 'Noch niemand hat einen Stern vergeben, oder GitHub zeigt nicht, wer.',
+    principal: 'Haupt',
+    previa: 'Vorabversion',
+    descargas: (n: string): string => `${n} Downloads`,
+    comentarios: (n: number): string => `${n} Kommentare`,
+    anteriores: (n: number): string => `Es gibt ${n} frühere Kommentare: auf GitHub ansehen.`,
+    sinTexto: 'Keine Beschreibung.',
+    responder: 'Ihre Antwort',
+    publicar: 'Antwort veröffentlichen',
+    confirmar: (repo: string, usuario: string): string =>
+      `Sie wird in ${repo} mit Ihrem Konto (${usuario}) veröffentlicht und ist für alle sichtbar, die das Repository sehen können.`,
+    publicada: 'Antwort veröffentlicht',
+    bloqueada: 'Diese Unterhaltung ist für Kommentare gesperrt.',
+    verTodo: 'Sterne, Branches und Versionen ansehen',
+    deOtros:
+      'Was andere auf GitHub schreiben, wird unverändert angezeigt; nichts öffnet sich von selbst.',
+    archivos: 'Dateien',
+  },
+};

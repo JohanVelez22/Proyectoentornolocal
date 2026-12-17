@@ -20,6 +20,7 @@ import { r11Pt } from './r11/pt';
 import { textosP8 } from './p8';
 import { r17Pt } from './r17';
 import { r18Pt } from './r18';
+import { r19Pt } from './r19';
 import { trasladoPt } from './traslado/pt';
 import { p10Pt } from './p10/pt';
 import { p4vozPt } from './p4voz/pt';
@@ -306,6 +307,10 @@ export const pt: Textos = {
       'chat.imagen_invalida': 'A imagem não é válida: use PNG, JPEG ou WebP de até 5 MB.',
       'chat.imagen_grande': 'A imagem tem pixels demais: no máximo {megapixeles} megapixels.',
       'chat.demasiadas_imagenes': 'São aceitas até {maximo} imagens por mensagem.',
+      'chat.reservado':
+        'Essa informação não é permitida: eu a reservo para respeitar a integridade do projeto. Explico com prazer como usar qualquer parte do WolfCore Dev.',
+      'chat.nombre_archivo':
+        'O nome de um arquivo não pode ser usado neste computador. Peça ao modelo um nome mais simples.',
       'chat.fuera_de_normas':
         'Esta pergunta está fora das regras do Chat. Para ajuda com o WolfCore Dev, pergunte ao Zen-Pas.',
       'chat.ocupado': 'Esta conversa já está aguardando uma resposta.',
@@ -6014,6 +6019,7 @@ export const pt: Textos = {
       reloj: agendaPt.lista.reloj,
       editorPdf: editoresPt.lista,
       utilidadesTerminal: piezasTerminalPt.lista,
+      github: r19Pt.githubFicha,
       saludDiscos: {
         nombre: 'Saúde dos discos',
         descripcion: 'Estado de cada disco, seus eventos e como o veredito é decidido.',
@@ -11907,7 +11913,7 @@ export const pt: Textos = {
     usted: 'Você',
     modelo: 'Modelo',
     sinAcceso:
-      'Este chat não vê seu programa, seus projetos nem seus arquivos: apenas o que você digitar, colar ou anexar aqui.',
+      'Este chat não vê seu programa, seus projetos nem seus arquivos: apenas o que você digitar, colar ou anexar aqui. Ele pode criar arquivos e documentos, e preparar lembretes ou notas que você confirma.',
     vacioTitulo: 'Converse sobre o que quiser',
     vacioTexto:
       'Escolha um modelo acima e escreva sua mensagem. Você pode colar texto ou anexar um documento (PDF, Word, Excel, texto ou código) e, com um modelo com visão, uma imagem.',
@@ -12550,6 +12556,7 @@ export const pt: Textos = {
   p8: p8Pt,
   r17: r17Pt,
   r18: r18Pt,
+  r19: r19Pt,
   traslado: trasladoPt,
   p10: p10Pt,
   p4voz: p4vozPt,

@@ -8,6 +8,18 @@ export const githubNl = {
     'git.sin_seguir_pisados':
       'Er zijn niet-gevolgde bestanden die door de update zouden worden overschreven: verplaats of verwijder ze voordat u wijzigingen ophaalt. Er is niets gewijzigd.',
     'git.ruta_sin_cambios': 'Dat bestand heeft geen wijzigingen meer: vernieuw de lijst.',
+    'github.repo_invalido': 'Typ de repository als eigenaar/naam of plak het github.com-adres.',
+    'github.limite': 'GitHub vraagt om even te wachten. Probeer het over enkele minuten opnieuw.',
+    'github.repo_no_encontrado':
+      'GitHub vindt die repository niet: controleer de naam of of uw account deze mag zien.',
+    'github.sin_permiso': 'GitHub staat dat uw account niet toe in deze repository.',
+    'github.sin_respuesta':
+      'GitHub reageerde niet. Controleer uw internetverbinding en probeer het opnieuw.',
+    'github.demasiados_repos':
+      "U volgt al {maximo} repository's, het maximum: stop eerst met het volgen van één ervan.",
+    'github.respuesta_invalida':
+      'Schrijf het antwoord voordat u het plaatst (maximaal 20.000 tekens).',
+    'github.confirmar_respuesta': 'Bevestig dat u het antwoord op GitHub wilt plaatsen.',
     'github.gh_no_instalado': 'GitHub CLI (gh) is niet geïnstalleerd: installeer het eerst.',
     'github.sesion_en_curso': 'Er is al een GitHub-aanmelding bezig.',
     'github.sesion_fallo':

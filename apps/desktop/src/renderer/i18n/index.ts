@@ -5,7 +5,7 @@
  * proxy, no una copia). Lo único que no se actualiza es un texto ya copiado a una variable; por
  * eso las vistas se vuelven a montar al cambiar de idioma (ver Marco.vue).
  */
-import { IDIOMAS_UI, type IdiomaUi } from '@pel/core';
+import { IDIOMAS_UI, type FormatoHora, type IdiomaUi } from '@pel/core';
 import { computed, ref } from 'vue';
 import { IDIOMAS, esIdiomaBase } from '../../shared/idiomas';
 import { de } from './de';
@@ -162,10 +162,36 @@ export const diccionarios: Record<IdiomaUi, Textos> = perezoso<Textos>(
 /** Idioma activo (lo fija la tienda de preferencias). */
 export const idioma = ref<Idioma>('es');
 
+/** «Formato de hora» (Reloj y Ajustes): el del idioma, 12 horas o 24 horas. */
+export const formatoHora = ref<FormatoHora>('sistema');
+
 /** Locale de `Intl` para fechas y números del idioma activo. */
-export const localeIntl = computed(
-  () => IDIOMAS.find((i) => i.id === idioma.value)?.localeIntl ?? 'es-AR',
+export const localeIntl = computed(() => {
+  const base = IDIOMAS.find((i) => i.id === idioma.value)?.localeIntl ?? 'es-AR';
+  // La extensión «hc» hace que toda fecha con hora de la app obedezca a «Formato de hora».
+  if (formatoHora.value === 'sistema') return base;
+  return `${base}-u-hc-${formatoHora.value === '12' ? 'h12' : 'h23'}`;
+});
+
+/** ¿La hora se lee con a. m. y p. m.? (lo elegido o, en automático, la costumbre del idioma). */
+export const usa12Horas = computed(
+  () =>
+    new Intl.DateTimeFormat(localeIntl.value, { hour: 'numeric' }).resolvedOptions().hour12 ===
+    true,
 );
+
+export function cambiarFormatoHora(f: FormatoHora): void {
+  formatoHora.value = f;
+}
+
+/** «07:30» como se lee con el formato elegido («7:30 a. m.» o «07:30»). */
+export function formatearHora(hhmm: string): string {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm);
+  if (!m) return hhmm;
+  return new Intl.DateTimeFormat(localeIntl.value, { timeStyle: 'short' }).format(
+    new Date(2026, 0, 5, Number(m[1]), Number(m[2])),
+  );
+}
 
 export function cambiarIdioma(i: Idioma): void {
   idioma.value = i;
