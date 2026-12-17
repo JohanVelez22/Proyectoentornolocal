@@ -25,16 +25,15 @@ import { pareceImagen, type MotivoImagen } from '../utilidades/imagenesAdjuntas'
 import { esDocumento } from '../utilidades/documentosAdjuntos';
 import {
   anguloReposo,
-  esContenido,
-  esTexto,
+  esControl,
   fraccionAgarre,
   huecoLobo,
   pasoPendulo,
   PENDULO,
   puntoDeMirada,
+  puntosDeMuestra,
+  queTapa,
   reposado,
-  SELECTOR_CONTROLES,
-  tapaAlgunControl,
   type EstadoPendulo,
 } from '../utilidades/arrastreLobo';
 import { OJOS_LOBO, crearSeguidorOjos, type SeguidorOjos } from '../utilidades/ojosLobo';
@@ -137,6 +136,7 @@ function iniciarOjos(): void {
   seguidor = s;
   const alRaton = (e: PointerEvent): void => {
     if (!arrastre?.movido) s.mover(e.clientX, e.clientY);
+    alMoverPuntero(e);
   };
   const alSalir = (): void => s.salir();
   const alCambiarMovimiento = (): void => s.revisar();
@@ -153,12 +153,17 @@ function iniciarOjos(): void {
 }
 
 /**
- * Si Lobo (cerrado) queda encima de un botón del contenido, se vuelve casi transparente y deja
- * pasar el clic a lo de debajo (QA final, I5). Se revisa al desplazar, al redimensionar, al
- * soltarlo y cada poco (la pantalla cambia sola: listas que cargan, pestañas…).
+ * Lobo (cerrado) encima de algo: se vuelve translúcido, en cualquier zona de la ventana (contenido,
+ * menú lateral o barra superior) y también mientras se arrastra. Sobre un control, además, el clic
+ * pasa a lo de debajo (QA final, I5), pero solo en el punto exacto donde está el control: el resto
+ * de Lobo sigue respondiendo (antes se quedaba muerto entero). Se revisa al desplazar, al
+ * redimensionar, al cambiar lo que hay en pantalla y cada poco.
  */
 const raizLobo = ref<HTMLElement | null>(null);
+/** Tapa algún control. */
 const tapa = ref(false);
+/** El puntero (o nadie) está sobre la parte que tapa un control: el clic pasa. */
+const pasaClic = ref(true);
 /** Distinto de cero si tapa contenido que no es un control: se vuelve translúcido, sin moverse. */
 const aparte = ref(0);
 /**
@@ -166,109 +171,131 @@ const aparte = ref(0);
  * se queda casi transparente para que se lea; sobre un fondo sin texto basta con translúcido.
  */
 const sobreTexto = ref(false);
-/** El puntero o el foco están en Lobo: no se vuelve translúcido mientras se usa. */
+/** El puntero o el foco del teclado están en Lobo: no se vuelve translúcido mientras se usa. */
 const enUso = ref(false);
+
+function verEntero(): void {
+  tapa.value = false;
+  aparte.value = 0;
+  sobreTexto.value = false;
+}
+/** Lo que se ve bajo ese punto, sin contar a Lobo. */
+function bajoPunto(x: number, y: number): Element | null {
+  const r = raizLobo.value;
+  if (!r || typeof document.elementsFromPoint !== 'function') return null;
+  return document.elementsFromPoint(x, y).find((el) => !r.contains(el)) ?? null;
+}
 function revisarSolape(): void {
   const r = raizLobo.value;
-  if (!r || lobo.abierto || arrastre || enUso.value) {
-    tapa.value = false;
-    aparte.value = 0;
-    sobreTexto.value = false;
-    return;
-  }
-  // Caja en su sitio (sin el desplazamiento): es donde estaría si volviera.
+  if (!r || document.hidden) return;
+  if (lobo.abierto || (enUso.value && !arrastre)) return verEntero();
   const izquierda = ancho.value - derecha.value - TAMANO;
   const arriba = alto.value - abajo.value - TAMANO;
-  const caja = {
-    left: izquierda,
-    top: arriba,
-    right: izquierda + TAMANO,
-    bottom: arriba + TAMANO,
-    width: TAMANO,
-    height: TAMANO,
-  };
-  const controles = [...document.querySelectorAll(SELECTOR_CONTROLES)]
-    .filter((el) => !r.contains(el))
-    .map((el) => el.getBoundingClientRect());
-  const solapa = tapaAlgunControl(caja, controles) || tapaContenido(r, caja);
-  // Ronda usuario: no se encoge ni se mueve. Sobre un control, casi transparente y el clic pasa al
-  // control (I5); sobre otro contenido, translúcido y vuelve a su color al pasar el ratón.
-  const sobreControl = tapaAlgunControl(caja, controles);
-  aparte.value = solapa && !sobreControl ? 1 : 0;
-  tapa.value = sobreControl;
-  sobreTexto.value = aparte.value > 0 && tapaContenido(r, caja, esTexto);
+  const q = queTapa(puntosDeMuestra(izquierda, arriba, TAMANO).map(([x, y]) => bajoPunto(x, y)));
+  // Al arrastrar no se suelta el puntero: solo cambia la transparencia.
+  tapa.value = q.control && !arrastre;
+  aparte.value = q.contenido && !tapa.value ? 1 : 0;
+  sobreTexto.value = q.texto && !tapa.value && !arrastre;
 }
-/** ¿Queda contenido debajo de Lobo? Mira el centro y cerca de las cuatro esquinas. */
-function tapaContenido(
-  r: HTMLElement,
-  c: { left: number; top: number; right: number; bottom: number },
-  criterio: (el: Element, raiz: Element) => boolean = esContenido,
-): boolean {
-  const area = document.querySelector('.contenido-interno');
-  if (!area || typeof document.elementsFromPoint !== 'function') return false;
-  const m = 6;
-  const puntos: [number, number][] = [
-    [(c.left + c.right) / 2, (c.top + c.bottom) / 2],
-    [c.left + m, c.top + m],
-    [c.right - m, c.top + m],
-    [c.left + m, c.bottom - m],
-    [c.right - m, c.bottom - m],
-  ];
-  return puntos.some(([x, y]) => {
-    const debajo = document.elementsFromPoint(x, y).find((el) => !r.contains(el));
-    return !!debajo && area.contains(debajo) && criterio(debajo, area);
-  });
-}
+
 const alEntrarUso = (): void => {
   enUso.value = true;
-  aparte.value = 0;
-  tapa.value = false;
-  sobreTexto.value = false;
+  verEntero();
 };
-const alSalirUso = (e: FocusEvent | PointerEvent): void => {
-  const r = raizLobo.value;
-  if (
-    e instanceof FocusEvent &&
-    r &&
-    e.relatedTarget instanceof Node &&
-    r.contains(e.relatedTarget)
-  )
-    return;
-  if (
-    e instanceof PointerEvent &&
-    r &&
-    document.activeElement &&
-    r.contains(document.activeElement)
-  )
-    return;
+/**
+ * Sobre un control el clic pasa, pero Lobo no puede quedarse inalcanzable (entero sobre el menú
+ * lateral no tendría ni un punto libre): si el puntero se detiene encima, despierta y se puede
+ * abrir o arrastrar. Pulsar o seguir de largo usa el control, como siempre.
+ */
+const ESPERA_DESPERTAR_MS = 800;
+let despertar: ReturnType<typeof setTimeout> | null = null;
+let despierto = false;
+const noDespertar = (): void => {
+  if (despertar) clearTimeout(despertar);
+  despertar = null;
+};
+const dejarDeUsar = (): void => {
+  noDespertar();
+  despierto = false;
   enUso.value = false;
+  pasaClic.value = true;
   programarSolape();
+};
+/**
+ * El foco cuenta como uso solo si se llegó con el teclado. Al cerrar el panel con el ratón el foco
+ * vuelve al botón: contarlo dejaba a Lobo opaco hasta pulsar en otro sitio.
+ */
+let conTeclado = false;
+const alTeclaGlobal = (): void => {
+  conTeclado = true;
+};
+const alEnfocar = (): void => {
+  if (conTeclado) alEntrarUso();
+};
+const alDesenfocar = (e: FocusEvent): void => {
+  if (e.relatedTarget instanceof Node && raizLobo.value?.contains(e.relatedTarget)) return;
+  dejarDeUsar();
+};
+/** Sigue al puntero (la llama el listener único de los ojos): sobre Lobo lo muestra entero, salvo donde tapa un control (ahí, el clic pasa). */
+const alMoverPuntero = (e: PointerEvent): void => {
+  conTeclado = false;
+  if (lobo.abierto || arrastre) return;
+  const x = e.clientX - (ancho.value - derecha.value - TAMANO);
+  const y = e.clientY - (alto.value - abajo.value - TAMANO);
+  if (x < 0 || y < 0 || x > TAMANO || y > TAMANO) {
+    if (enUso.value || despertar) dejarDeUsar();
+    return;
+  }
+  if (despierto) return;
+  noDespertar();
+  if (esControl(bajoPunto(e.clientX, e.clientY))) {
+    enUso.value = false;
+    pasaClic.value = true;
+    revisarSolape();
+    despertar = setTimeout(() => {
+      despierto = true;
+      pasaClic.value = false;
+      alEntrarUso();
+    }, ESPERA_DESPERTAR_MS);
+  } else {
+    pasaClic.value = false;
+    if (!enUso.value) alEntrarUso();
+  }
 };
 watch(
   () => lobo.abierto,
   (a) => {
-    if (a) {
-      tapa.value = false;
-      aparte.value = 0;
-      sobreTexto.value = false;
-    } else programarSolape();
+    if (a) verEntero();
+    else dejarDeUsar();
   },
 );
 let relojSolape: ReturnType<typeof setInterval> | null = null;
 let esperaSolape: ReturnType<typeof setTimeout> | null = null;
+let cambiosPantalla: MutationObserver | null = null;
 const programarSolape = (): void => {
   if (esperaSolape) return;
   esperaSolape = setTimeout(() => {
     esperaSolape = null;
     revisarSolape();
-  }, 120);
+  }, 80);
 };
+// Al arrastrarlo o moverlo con las flechas se vuelve a mirar qué hay debajo.
+watch([derecha, abajo], programarSolape);
 
 onMounted(() => {
   window.addEventListener('resize', alRedimensionar);
   window.addEventListener('resize', programarSolape);
   document.addEventListener('scroll', programarSolape, { capture: true, passive: true });
-  relojSolape = setInterval(revisarSolape, 1500);
+  document.addEventListener('keydown', alTeclaGlobal, { capture: true, passive: true });
+  document.addEventListener('pointerdown', noDespertar, { capture: true, passive: true });
+  document.documentElement.addEventListener('pointerleave', dejarDeUsar);
+  // Cambiar de pantalla, abrir un grupo o cargar una lista: se revisa enseguida, no al rato.
+  cambiosPantalla = new MutationObserver((m) => {
+    if (m.some((x) => !raizLobo.value?.contains(x.target))) programarSolape();
+  });
+  cambiosPantalla.observe(document.body, { childList: true, subtree: true });
+  relojSolape = setInterval(revisarSolape, 1000);
+  programarSolape();
   void lobo.cargarEstado();
   iniciarOjos();
 });
@@ -276,6 +303,11 @@ onBeforeUnmount(() => {
   window.removeEventListener('resize', alRedimensionar);
   window.removeEventListener('resize', programarSolape);
   document.removeEventListener('scroll', programarSolape, { capture: true });
+  document.removeEventListener('keydown', alTeclaGlobal, { capture: true });
+  document.removeEventListener('pointerdown', noDespertar, { capture: true });
+  noDespertar();
+  document.documentElement.removeEventListener('pointerleave', dejarDeUsar);
+  cambiosPantalla?.disconnect();
   if (relojSolape) clearInterval(relojSolape);
   if (esperaSolape) clearTimeout(esperaSolape);
   quitarOjos.splice(0).forEach((q) => q());
@@ -780,6 +812,7 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
       'panel-abajo': panelDebajo,
       'panel-izquierda': panelAlaIzquierda,
       tapa,
+      'pasa-clic': tapa && pasaClic,
       apartado: aparte > 0,
       'sobre-texto': sobreTexto,
     }"
@@ -789,10 +822,8 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
       ...colores,
     }"
     @keydown="alTeclaRaiz"
-    @pointerenter="alEntrarUso"
-    @pointerleave="alSalirUso"
-    @focusin="alEntrarUso"
-    @focusout="alSalirUso"
+    @focusin="alEnfocar"
+    @focusout="alDesenfocar"
   >
     <!-- Nace del botón del lobo y vuelve a él; sin animaciones (`css` apagado) aparece y se va al instante. -->
     <Transition name="lobo-panel" :css="animar">
@@ -1144,6 +1175,8 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
 }
 .lobo.tapa {
   opacity: 0.25;
+}
+.lobo.pasa-clic {
   pointer-events: none;
 }
 /* Sin círculo: la cabeza entera flota con un brillo cian suave alrededor (filtro, no un aro). */

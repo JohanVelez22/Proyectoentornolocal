@@ -74,15 +74,18 @@ import {
   SECCIONES_HERRAMIENTAS,
   TARJETAS,
   TARJETAS_POR_SECCION,
+  tarjetaDelSistema,
   pajarTarjeta,
   pestanasDe,
   resolverHerramienta,
 } from '../utilidades/herramientasSecciones';
 import EnlaceManual from '../componentes/EnlaceManual.vue';
+import { enWindows } from '../utilidades/grabadora';
 import { cajonHerramienta } from '../utilidades/soltarEnHerramienta';
 
 const t = textos.herramientas;
 type Clave = keyof typeof t.lista;
+const EN_WINDOWS = enWindows();
 
 /** Componente de cada herramienta (las de una pestaña se muestran dentro de su tarjeta). */
 const componentes: Record<Clave, Component> = {
@@ -157,8 +160,11 @@ const componentes: Record<Clave, Component> = {
     () => import('../componentes/herramientas/UtilidadesTerminal.vue'),
   ),
   wsl: defineAsyncComponent(() => import('../componentes/herramientas/Wsl.vue')),
-  windowsSandbox: defineAsyncComponent(
-    () => import('../componentes/herramientas/WindowsSandbox.vue'),
+  // Windows Sandbox solo existe en Windows: en Linux y macOS, las máquinas virtuales de ese sistema.
+  windowsSandbox: defineAsyncComponent(() =>
+    EN_WINDOWS
+      ? import('../componentes/herramientas/WindowsSandbox.vue')
+      : import('../componentes/herramientas/MaquinasVirtuales.vue'),
   ),
   edicionWindows: defineAsyncComponent(
     () => import('../componentes/herramientas/EdicionWindows.vue'),
@@ -225,6 +231,7 @@ const iconos: Record<string, Component> = {
 /** Nombre y descripción de una tarjeta: las unificadas tienen los suyos; el resto, los de su herramienta. */
 function textoDe(tarjeta: string): { nombre: string; descripcion: string } {
   if (tarjeta in t.tarjetas) return t.tarjetas[tarjeta as keyof typeof t.tarjetas];
+  if (tarjeta === 'windowsSandbox' && !EN_WINDOWS) return textos.r18.aislado;
   return t.lista[tarjeta as Clave];
 }
 
@@ -269,7 +276,9 @@ const pajar = (tarjeta: string): string =>
 const preferencias = usePreferencias();
 const t5 = textos.p5;
 const eligiendoTarjetas = ref(false);
-const ocultas = computed(() => TARJETAS.filter((c) => !preferencias.herramientaVisible(c)));
+const ocultas = computed(() =>
+  TARJETAS.filter((c) => tarjetaDelSistema(c) && !preferencias.herramientaVisible(c)),
+);
 
 /**
  * Secciones con las tarjetas visibles que coinciden con la búsqueda (las vacías no se muestran).
@@ -283,7 +292,7 @@ const secciones = computed(() => {
       id,
       titulo: t.secciones[id],
       tarjetas: TARJETAS_POR_SECCION[id].filter(
-        (c) => preferencias.herramientaVisible(c) && coincide(c),
+        (c) => tarjetaDelSistema(c) && preferencias.herramientaVisible(c) && coincide(c),
       ),
     }));
   if (q) {

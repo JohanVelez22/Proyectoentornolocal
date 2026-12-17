@@ -9,7 +9,7 @@ import {
   ServerOutline,
 } from '@vicons/ionicons5';
 import { NAlert, NButton, NCheckbox, NIcon, NModal, NTag } from 'naive-ui';
-import { computed, onMounted, ref } from 'vue';
+import { computed, nextTick, onMounted, ref } from 'vue';
 import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
 import { textos } from '../../i18n';
@@ -25,6 +25,7 @@ import RegistroPasos from './RegistroPasos.vue';
  */
 const t = textos.herramientas.edicionWindows;
 const t17 = textos.r17.edicion;
+const t18 = textos.r18.edicion;
 /** Nombres de producto: no se traducen (son los que enseña Windows en sus ajustes). */
 const VENTAJAS = [
   { id: 'bitlocker', nombre: 'BitLocker', icono: LockClosedOutline },
@@ -33,6 +34,24 @@ const VENTAJAS = [
   { id: 'remoto', nombre: 'Remote Desktop', icono: DesktopOutline },
 ] as const;
 const { ejecutar, ocupado } = useAccion();
+
+/** Edición que se compara: al elegir Home se ve qué incluía, y con Pro, qué cambia. */
+const vista = ref<'home' | 'pro'>('pro');
+/** Qué trae Windows Home de cada ventaja (en Pro vienen todas completas). */
+const EN_HOME = { bitlocker: 'parte', hyperv: 'no', sandbox: 'no', remoto: 'parte' } as const;
+const ventajas = computed(() =>
+  VENTAJAS.map((v) => ({
+    ...v,
+    trae: vista.value === 'pro' ? ('si' as const) : EN_HOME[v.id],
+    texto: vista.value === 'pro' ? t17.ventajas[v.id] : t18.home[v.id],
+  })),
+);
+const TIPO_TRAE = { si: 'success', parte: 'warning', no: 'default' } as const;
+const tituloVentajas = computed(() => {
+  const esPro = edicion.value?.clase === 'pro';
+  if (vista.value === 'home') return esPro ? t18.teniaHome : t18.incluyeHome;
+  return esPro ? t17.yaTiene : t17.queGana;
+});
 
 const edicion = ref<EdicionWindows | null>(null);
 const leida = ref(false);
@@ -91,6 +110,12 @@ async function crearPunto(): Promise<void> {
   if (r?.estado === 'proteccion-apagada') await leerProteccion();
 }
 
+function cambiarVista(e: KeyboardEvent): void {
+  vista.value = vista.value === 'home' ? 'pro' : 'home';
+  const grupo = e.currentTarget as HTMLElement | null;
+  void nextTick(() => grupo?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus());
+}
+
 function pedirCambio(): void {
   entiende.value = false;
   dialogo.value = true;
@@ -113,63 +138,94 @@ async function cambiar(): Promise<void> {
 
     <!-- De un vistazo: en qué edición está, a cuál va y qué gana con el cambio. -->
     <section class="edw-portada" :aria-label="t17.titulo">
-      <div class="edw-camino">
-        <div
+      <div
+        class="edw-camino"
+        role="radiogroup"
+        :aria-label="t18.comparar"
+        @keydown.left.prevent="cambiarVista"
+        @keydown.right.prevent="cambiarVista"
+      >
+        <button
+          type="button"
+          role="radio"
           class="edw-edicion"
-          :class="{ actual: edicion?.clase === 'home' }"
+          :class="{ actual: edicion?.clase === 'home', elegida: vista === 'home' }"
+          :aria-checked="vista === 'home'"
+          :tabindex="vista === 'home' ? 0 : -1"
           data-testid="edw-tarjeta-home"
+          @click="vista = 'home'"
         >
           <span class="edw-logo" aria-hidden="true"><i /><i /><i /><i /></span>
           <strong>Windows Home</strong>
           <small>{{ edicion?.clase === 'home' ? t17.actual : t17.paraCasa }}</small>
-        </div>
+        </button>
         <NIcon class="edw-flecha" :size="22" aria-hidden="true"><ArrowForward /></NIcon>
-        <div
+        <button
+          type="button"
+          role="radio"
           class="edw-edicion pro"
-          :class="{ actual: edicion?.clase === 'pro' }"
+          :class="{ actual: edicion?.clase === 'pro', elegida: vista === 'pro' }"
+          :aria-checked="vista === 'pro'"
+          :tabindex="vista === 'pro' ? 0 : -1"
           data-testid="edw-tarjeta-pro"
+          @click="vista = 'pro'"
         >
           <span class="edw-logo" aria-hidden="true"><i /><i /><i /><i /></span>
           <strong>Windows Pro</strong>
           <small>{{ edicion?.clase === 'pro' ? t17.actual : t17.paraTrabajar }}</small>
-        </div>
+        </button>
       </div>
-      <p class="edw-que">{{ edicion?.clase === 'pro' ? t17.yaTiene : t17.queGana }}</p>
-      <ul class="edw-ventajas">
-        <li v-for="v in VENTAJAS" :key="v.id">
+      <p class="herr-tenue edw-comparar">{{ t18.comparar }}</p>
+      <p class="edw-que" aria-live="polite" data-testid="edw-que">{{ tituloVentajas }}</p>
+      <ul class="edw-ventajas" :data-vista="vista">
+        <li v-for="v in ventajas" :key="v.id" :class="`trae-${v.trae}`">
           <span class="edw-ventaja-icono" aria-hidden="true"
             ><NIcon :size="18"><component :is="v.icono" /></NIcon
           ></span>
           <span
-            ><strong>{{ v.nombre }}</strong
-            ><small>{{ t17.ventajas[v.id] }}</small></span
+            ><span class="edw-ventaja-nombre"
+              ><strong>{{ v.nombre }}</strong
+              ><NTag size="small" :bordered="false" :type="TIPO_TRAE[v.trae]">{{
+                t18[v.trae]
+              }}</NTag></span
+            ><small>{{ v.texto }}</small></span
           >
         </li>
       </ul>
     </section>
 
-    <div class="herr-fila">
-      <span class="herr-etiqueta">{{ t.edicion }}</span>
-      <NTag v-if="edicion?.clase === 'home'" type="warning" size="small" data-testid="edw-clase">
-        {{ t.home }}
-      </NTag>
-      <NTag
-        v-else-if="edicion?.clase === 'pro'"
-        type="success"
-        size="small"
-        data-testid="edw-clase"
-      >
-        {{ t.pro }}
-      </NTag>
-      <NTag v-else-if="edicion" size="small" data-testid="edw-clase">{{ t.otra }}</NTag>
-      <span v-if="edicion" class="herr-tenue">{{ edicion.id }}</span>
+    <!-- Ficha del equipo: las dos etiquetas y los dos valores en las mismas columnas. -->
+    <div class="edw-ficha">
+      <dl class="edw-datos">
+        <dt>{{ t.edicion }}</dt>
+        <dd>
+          <NTag
+            v-if="edicion?.clase === 'home'"
+            type="warning"
+            size="small"
+            data-testid="edw-clase"
+          >
+            {{ t.home }}
+          </NTag>
+          <NTag
+            v-else-if="edicion?.clase === 'pro'"
+            type="success"
+            size="small"
+            data-testid="edw-clase"
+          >
+            {{ t.pro }}
+          </NTag>
+          <NTag v-else-if="edicion" size="small" data-testid="edw-clase">{{ t.otra }}</NTag>
+          <span v-if="edicion" class="herr-tenue">{{ edicion.id }}</span>
+        </dd>
+        <template v-if="lineaVersion">
+          <dt>{{ t.version }}</dt>
+          <dd class="edw-version" data-testid="edw-version">{{ lineaVersion }}</dd>
+        </template>
+      </dl>
       <NButton size="small" type="info" ghost :loading="ocupado('edicion')" @click="leer">
         {{ t.releer }}
       </NButton>
-    </div>
-    <div v-if="lineaVersion" class="herr-fila">
-      <span class="herr-etiqueta">{{ t.version }}</span>
-      <span class="edw-version" data-testid="edw-version">{{ lineaVersion }}</span>
     </div>
     <NAlert v-if="leida && !edicion" type="warning">{{ t.noLeida }}</NAlert>
 
@@ -466,13 +522,73 @@ async function cambiar(): Promise<void> {
   border: 1px solid var(--wc-borde-suave);
   border-radius: var(--wc-radio-md);
   background: var(--wc-superficie-elevada);
+  color: inherit;
+  font: inherit;
   text-align: center;
+  cursor: pointer;
+  transition:
+    border-color var(--transicion) ease,
+    box-shadow var(--transicion) ease;
+}
+.edw-edicion:hover {
+  border-color: var(--acento);
+}
+.edw-edicion:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
 }
 .edw-edicion.pro {
   --tono: var(--acento);
 }
 .edw-edicion.actual {
   border-color: color-mix(in srgb, var(--wc-hecho) 60%, transparent);
+}
+.edw-edicion.elegida {
+  border-color: var(--acento);
+  box-shadow: 0 0 0 1px var(--acento);
+}
+.edw .edw-comparar {
+  margin: 0;
+  text-align: center;
+  font-size: var(--wc-texto-xs);
+}
+.edw-ventaja-nombre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wc-esp-1) var(--wc-esp-2);
+}
+.trae-no .edw-ventaja-icono {
+  color: var(--wc-texto-secundario);
+  background: rgba(var(--wc-tinte-rgb), 0.12);
+}
+.edw-ficha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wc-esp-4);
+  padding: var(--wc-esp-3) var(--wc-esp-4);
+  border: 1px solid var(--wc-borde-suave);
+  border-radius: var(--wc-radio-md);
+  background: var(--wc-superficie-elevada);
+}
+.edw-datos {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--wc-esp-2) var(--wc-esp-4);
+  margin: 0;
+}
+.edw-datos dt {
+  color: var(--wc-texto-secundario);
+  font-size: var(--wc-texto-sm);
+}
+.edw-datos dd {
+  display: flex;
+  align-items: center;
+  gap: var(--wc-esp-2);
+  min-width: 0;
+  margin: 0;
 }
 .edw-edicion strong {
   font-size: var(--wc-texto-lg);

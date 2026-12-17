@@ -29,7 +29,7 @@ export const p4Fr: TextosP4 = {
   temas: {
     marcar: 'Marquer comme favori',
     quitar: 'Retirer des favoris',
-    lleno: 'Vous avez déjà 6 favoris : retirez-en un pour en marquer un autre',
+    lleno: 'Vous avez déjà 5 favoris : retirez-en un pour en marquer un autre',
   },
   recordatorio: {
     previoTitulo: 'Rappel à venir',

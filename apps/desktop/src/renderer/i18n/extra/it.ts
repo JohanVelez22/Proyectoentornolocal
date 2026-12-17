@@ -14,6 +14,7 @@ import { qa022It } from '../qa022/it';
 import { r11It } from '../r11/it';
 import { textosP8 } from '../p8';
 import { r17It } from '../r17';
+import { r18It } from '../r18';
 import { trasladoIt } from '../traslado/it';
 import { p10It } from '../p10/it';
 import { p4vozIt } from '../p4voz/it';
@@ -7061,6 +7062,7 @@ export const itExtra: TextosParciales = {
   r11: r11It,
   p8: p8It,
   r17: r17It,
+  r18: r18It,
   traslado: trasladoIt,
   p10: p10It,
   p4voz: p4vozIt,

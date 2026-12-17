@@ -34,10 +34,8 @@ export const p11bId: TextosP11b = {
   },
   sinInstalar: {
     titulo: 'Belum terpasang',
-    ayuda: 'Yang dapat Anda tambahkan saat diperlukan. “Pasang” membawa Anda ke pemilihan versi.',
     contador: (n: number) => `Tersedia: ${n}`,
     lenguajes: 'Bahasa dan alat',
-    instalando: (porcentaje: number) => `Memasang… ${porcentaje}%`,
     fallo: 'Pemasangan tidak selesai.',
     dialogo: (nombre: string) => `Pasang ${nombre}`,
     paraQue: {

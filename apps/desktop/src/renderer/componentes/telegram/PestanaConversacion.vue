@@ -40,7 +40,15 @@ const ocupado = ref(false);
 /** El registro viene del más nuevo al más viejo; el chat se lee de arriba abajo. */
 const MAX_MOSTRADAS = 100;
 const lista = computed(() => registro.value.slice(0, MAX_MOSTRADAS));
-const cronologica = computed(() => [...lista.value].reverse());
+/** El chat es la conversación: los fallos de conexión se ven en la lista y en Eventos, no aquí. */
+const cronologica = computed(() =>
+  registro.value
+    .filter((r) => r.sentido !== 'sistema' || r.tipo !== 'error')
+    .slice(0, MAX_MOSTRADAS)
+    .reverse(),
+);
+/** Un PIN o una confirmación se anotan sin su texto: se ve que se escribió algo, nunca qué. */
+const OCULTO = '••••';
 
 const ignorados = computed(() => telegram.estado?.ignorados ?? 0);
 
@@ -152,10 +160,11 @@ watch(
   { immediate: true },
 );
 watch(
-  () => registro.value[0]?.fecha,
+  () => cronologica.value.at(-1)?.fecha,
   (fecha, antes) => {
     if (!comoChat.value || fecha === undefined) return;
-    const llegaron = antes === undefined ? 0 : registro.value.filter((r) => r.fecha > antes).length;
+    const llegaron =
+      antes === undefined ? 0 : cronologica.value.filter((r) => r.fecha > antes).length;
     void desplazamiento.seguir({ forzar: antes === undefined, nuevos: llegaron });
   },
 );
@@ -200,7 +209,9 @@ function barras(r: EntradaRegistroTelegram): number[] {
     <p class="ayuda" data-testid="telegram-ignorados">
       {{ ts.ignorados.replace('{n}', String(ignorados)) }}
     </p>
-    <p v-if="registro.length === 0" class="ayuda">{{ ts.registroVacio }}</p>
+    <p v-if="registro.length === 0 || (comoChat && cronologica.length === 0)" class="ayuda">
+      {{ ts.registroVacio }}
+    </p>
 
     <!-- Lista con colores e iconos por sentido. -->
     <ul v-else-if="!comoChat" class="registro" tabindex="0" data-testid="telegram-lista">
@@ -281,7 +292,7 @@ function barras(r: EntradaRegistroTelegram): number[] {
                   <span class="cuerpo" dir="auto">{{ f.r.texto }}</span>
                 </details>
                 <span v-else-if="f.r.voz === undefined" class="cuerpo con-hora" dir="auto"
-                  ><template v-for="(x, j) in trozos(f.r.texto)" :key="j"
+                  ><template v-for="(x, j) in trozos(f.r.texto || OCULTO)" :key="j"
                     ><span v-if="x.orden" class="orden">{{ x.texto }}</span
                     ><template v-else>{{ x.texto }}</template></template
                   ></span

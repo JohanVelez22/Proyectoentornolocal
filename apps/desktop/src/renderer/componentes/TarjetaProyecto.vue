@@ -65,6 +65,7 @@ import {
   usaProxy,
 } from '../utilidades/sitios';
 import { avanceReceta, resumenReinstalar } from '../utilidades/proyectos';
+import { enWindows } from '../utilidades/grabadora';
 import BotonIcono from './BotonIcono.vue';
 import EstadoPunto from './EstadoPunto.vue';
 import LogoTecnologia from './LogoTecnologia.vue';
@@ -108,6 +109,8 @@ const emit = defineEmits<{
   proponerEnv: [sitio: Sitio, variables: Record<string, string>];
 }>();
 
+/** Windows Sandbox solo existe en Windows: en Linux y macOS su fila no aparece. */
+const EN_WINDOWS = enWindows();
 const t = textos.sitios;
 const tp = textos.proyectos;
 const proyectos = useProyectos();
@@ -514,7 +517,7 @@ function abrirCarpeta(): void {
     <div class="principal">
       <EstadoPunto :estado="estado.punto" :etiqueta="estado.etiqueta" solo-punto class="punto" />
       <div class="cuerpo" @click="clicCuerpo">
-        <div class="linea">
+        <div class="linea titulo">
           <h3 class="nombre"><TextoLargo :texto="nombre" :cola="10" :copiable="false" /></h3>
           <NTag size="small" :bordered="false" class="etiqueta" data-testid="tipo-proyecto">
             <template #icon><LogoTecnologia :id="sitio.tipo" :tamano="14" /></template>
@@ -537,16 +540,17 @@ function abrirCarpeta(): void {
           >
             {{ t.puerto(sitio.puertoProxy) }}
           </NTag>
-          <NTooltip v-if="sitio.confiado">
+          <NTooltip v-if="sitio.https && !estadoHttps.pendiente">
             <template #trigger>
               <NTag size="small" type="success" :bordered="false" class="etiqueta" tabindex="0">
                 <template #icon
-                  ><NIcon><ShieldCheckmark /></NIcon
+                  ><NIcon><LockClosed /></NIcon
                 ></template>
-                {{ tp.tarjeta.confiado }}
+                {{ th.etiqueta }}
               </NTag>
             </template>
-            {{ tp.tarjeta.confiadoAyuda }}
+            {{ th.candadoAyuda
+            }}<template v-if="sitio.redirigirHttps"> {{ th.redirige }}.</template>
           </NTooltip>
           <NTooltip v-if="sitio.datosReales">
             <template #trigger>
@@ -559,6 +563,17 @@ function abrirCarpeta(): void {
             </template>
             {{ t.datosRealesAyuda }}
           </NTooltip>
+          <NTooltip v-if="sitio.confiado">
+            <template #trigger>
+              <NTag size="small" type="success" :bordered="false" class="etiqueta" tabindex="0">
+                <template #icon
+                  ><NIcon><ShieldCheckmark /></NIcon
+                ></template>
+                {{ tp.tarjeta.confiado }}
+              </NTag>
+            </template>
+            {{ tp.tarjeta.confiadoAyuda }}
+          </NTooltip>
           <NTooltip v-if="estado.faltanEnHosts.length">
             <template #trigger>
               <NTag size="small" type="warning" :bordered="false" class="etiqueta">
@@ -569,18 +584,6 @@ function abrirCarpeta(): void {
               </NTag>
             </template>
             {{ t.faltaHostsAyuda(estado.faltanEnHosts.join(', ')) }}
-          </NTooltip>
-          <NTooltip v-if="sitio.https && !estadoHttps.pendiente">
-            <template #trigger>
-              <NTag size="small" type="success" :bordered="false" class="etiqueta" tabindex="0">
-                <template #icon
-                  ><NIcon><LockClosed /></NIcon
-                ></template>
-                {{ th.etiqueta }}
-              </NTag>
-            </template>
-            {{ th.candadoAyuda
-            }}<template v-if="sitio.redirigirHttps"> {{ th.redirige }}.</template>
           </NTooltip>
           <NTooltip v-if="estadoHttps.sinConfianza">
             <template #trigger>
@@ -594,46 +597,50 @@ function abrirCarpeta(): void {
             {{ th.sinConfianzaAyuda }}
           </NTooltip>
         </div>
-        <div class="linea secundaria">
-          <a
-            class="dominio"
-            :href="url"
-            :title="sitio.https ? th.abrirHttp(sitio.dominio) : t.abrirSitio(sitio.dominio)"
-            @click.prevent="abrirSitio"
-          >
-            {{ sitio.https ? url : sitio.dominio }}
-          </a>
-          <a
-            v-if="sitio.https && !estadoHttps.pendiente"
-            class="dominio seguro"
-            :href="urlSegura"
-            :title="th.abrirHttps(urlSegura)"
-            @click.prevent="abrirSitioHttps"
-          >
-            <NIcon class="candado" aria-hidden="true"><LockClosed /></NIcon>
-            {{ urlSegura }}
-          </a>
-          <NTooltip v-if="sitio.alias.length">
-            <template #trigger>
-              <span class="alias" tabindex="0">{{ t.alias(sitio.alias.length) }}</span>
-            </template>
-            {{ sitio.alias.join(', ') }}
-          </NTooltip>
-          <span v-if="estado.punto !== 'aviso'" class="estado-texto">· {{ estado.etiqueta }}</span>
+        <div class="datos">
+          <div class="linea secundaria">
+            <a
+              class="dominio"
+              :href="url"
+              :title="sitio.https ? th.abrirHttp(sitio.dominio) : t.abrirSitio(sitio.dominio)"
+              @click.prevent="abrirSitio"
+            >
+              {{ sitio.https ? url : sitio.dominio }}
+            </a>
+            <a
+              v-if="sitio.https && !estadoHttps.pendiente"
+              class="dominio seguro"
+              :href="urlSegura"
+              :title="th.abrirHttps(urlSegura)"
+              @click.prevent="abrirSitioHttps"
+            >
+              <NIcon class="candado" aria-hidden="true"><LockClosed /></NIcon>
+              {{ urlSegura }}
+            </a>
+            <NTooltip v-if="sitio.alias.length">
+              <template #trigger>
+                <span class="alias" tabindex="0">{{ t.alias(sitio.alias.length) }}</span>
+              </template>
+              {{ sitio.alias.join(', ') }}
+            </NTooltip>
+            <span v-if="estado.punto !== 'aviso'" class="estado-texto"
+              >· {{ estado.etiqueta }}</span
+            >
+          </div>
+          <p v-if="estadoHttps.pendiente" class="https-pendiente" role="status">
+            <NIcon aria-hidden="true"><Warning /></NIcon>
+            <span>
+              {{ estadoHttps.pendiente }}
+              <span class="tenue">{{ th.pendienteAyuda }}</span>
+            </span>
+          </p>
+          <p v-if="sitio.nota" class="nota">{{ sitio.nota }}</p>
+          <ul v-if="avisosRuntimes.length" class="avisos" :aria-label="tp.tarjeta.runtimes">
+            <li v-for="(a, i) in avisosRuntimes" :key="i">
+              <NIcon aria-hidden="true"><Warning /></NIcon>{{ a }}
+            </li>
+          </ul>
         </div>
-        <p v-if="estadoHttps.pendiente" class="https-pendiente" role="status">
-          <NIcon aria-hidden="true"><Warning /></NIcon>
-          <span>
-            {{ estadoHttps.pendiente }}
-            <span class="tenue">{{ th.pendienteAyuda }}</span>
-          </span>
-        </p>
-        <p v-if="sitio.nota" class="nota">{{ sitio.nota }}</p>
-        <ul v-if="avisosRuntimes.length" class="avisos" :aria-label="tp.tarjeta.runtimes">
-          <li v-for="(a, i) in avisosRuntimes" :key="i">
-            <NIcon aria-hidden="true"><Warning /></NIcon>{{ a }}
-          </li>
-        </ul>
       </div>
 
       <div class="acciones">
@@ -846,7 +853,7 @@ function abrirCarpeta(): void {
       <EditorVhost :sitio="sitio" />
       <SeccionSubdominiosSitio :sitio="sitio" @aplicado="(r) => emit('aplicado', r)" />
       <SeccionBajoDemandaSitio :sitio="sitio" />
-      <SeccionSandboxSitio :sitio="sitio" />
+      <SeccionSandboxSitio v-if="EN_WINDOWS" :sitio="sitio" />
       <section class="compartir" :aria-label="textos.tarjetaProyecto.compartir">
         <span class="compartir-titulo">{{ textos.tarjetaProyecto.compartir }}</span>
         <InterruptorTunel :sitio="sitio" />
@@ -865,21 +872,40 @@ function abrirCarpeta(): void {
 .fila.reales {
   box-shadow: inset 3px 0 0 rgba(220, 38, 38, 0.55);
 }
+/*
+ * Dos filas: arriba el nombre y TODAS las etiquetas, a lo ancho de la tarjeta; debajo las direcciones
+ * y, a la derecha, los accesos. Así HTTPS o «Datos reales» nunca caen a una fila suelta.
+ */
 .principal {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--wc-esp-3);
-  padding: var(--wc-esp-3) var(--wc-esp-4) var(--wc-esp-3);
-}
-.punto {
-  margin-top: var(--wc-esp-2);
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--wc-esp-2) var(--wc-esp-3);
+  min-height: var(--wc-alto-tarjeta-plegada);
+  padding: var(--wc-esp-3) var(--wc-esp-4);
 }
 .cuerpo {
-  flex: 1;
-  min-width: 0;
+  display: contents;
+}
+.titulo {
+  grid-column: 2 / -1;
+}
+/* A la altura del nombre, también cuando las etiquetas ocupan dos líneas. */
+.principal > .punto {
+  align-self: start;
+  margin-top: 7px;
+}
+.datos {
+  grid-column: 2;
   display: flex;
   flex-direction: column;
   gap: var(--wc-esp-1);
+  min-width: 0;
+}
+.titulo,
+.datos {
+  cursor: pointer;
 }
 .linea {
   display: flex;
@@ -954,7 +980,7 @@ function abrirCarpeta(): void {
   font-size: var(--wc-texto-xs);
   opacity: 0.75;
 }
-/* Todos los accesos en una sola fila; con poco ancho pasan enteros debajo del nombre. */
+/* Todos los accesos en una sola fila; con poco ancho pasan enteros debajo. */
 .acciones {
   display: flex;
   align-items: center;
@@ -962,15 +988,13 @@ function abrirCarpeta(): void {
   gap: var(--wc-esp-2);
   flex: none;
 }
-@media (max-width: 1080px) {
-  .principal {
-    flex-wrap: wrap;
-  }
-  .cuerpo {
-    flex-basis: calc(100% - var(--wc-esp-8));
-  }
+@media (max-width: 900px) {
   .acciones {
-    margin-left: auto;
+    grid-column: 2 / -1;
+    justify-self: end;
+  }
+  .datos {
+    grid-column: 2 / -1;
   }
 }
 /* Terminal + elegir terminal: un solo control partido. */
@@ -1027,18 +1051,7 @@ function abrirCarpeta(): void {
 .espacio {
   flex: 1;
 }
-/* Plegada (F7): una fila de 72 px con lo esencial; el detalle se abre con «Detalles». */
-.principal {
-  box-sizing: border-box;
-  min-height: var(--wc-alto-tarjeta-plegada);
-  align-items: center;
-}
-.principal .punto {
-  margin-top: 0;
-}
-.cuerpo {
-  cursor: pointer;
-}
+/* Plegada (F7): solo lo esencial; el detalle se abre con «Detalles». */
 .detalles .flecha {
   transition: transform 0.15s ease;
 }

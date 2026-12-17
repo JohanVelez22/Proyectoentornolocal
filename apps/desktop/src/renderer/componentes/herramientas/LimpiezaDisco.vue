@@ -234,7 +234,7 @@ const motivos = computed(() =>
         <NButton size="small" type="info" ghost @click="abrirRegistros">{{
           t.verRegistros
         }}</NButton>
-        <NButton size="small" type="info" ghost @click="reiniciar">{{ t.otraVez }}</NButton>
+        <NButton size="small" type="primary" ghost @click="reiniciar">{{ t.otraVez }}</NButton>
       </div>
     </section>
 

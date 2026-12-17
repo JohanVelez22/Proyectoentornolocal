@@ -29,7 +29,7 @@ export const p4Ko: TextosP4 = {
   temas: {
     marcar: '즐겨찾기에 추가',
     quitar: '즐겨찾기에서 제거',
-    lleno: '즐겨찾기가 이미 6개입니다. 하나를 제거한 뒤 추가하세요',
+    lleno: '즐겨찾기가 이미 5개입니다. 하나를 제거한 뒤 추가하세요',
   },
   recordatorio: {
     previoTitulo: '곧 알림',

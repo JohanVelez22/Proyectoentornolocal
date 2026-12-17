@@ -5,6 +5,7 @@ import { GUIAS_EXPORTABLES, MAX_MARKDOWN_GUIA, type PedidoExportarGuia } from '.
 import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import {
+  IDS_MAQUINAS_VIRTUALES,
   archivoParaCodigo,
   CLAVES_RAPIDAS,
   launchJsonXdebug,
@@ -1643,6 +1644,12 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'pruebas.cancelar': async (n, _s, sitioId) => n.pruebas.cancelar(idSitioTarea(sitioId)),
   // Windows Sandbox (G5c): red y confirmado estrictamente booleanos; abrir exige confirmado === true.
   'sandbox.disponibilidad': (n) => n.sandboxDisponibilidad(),
+  'sandbox.maquinasVirtuales': async (n) => n.maquinasVirtuales(),
+  'sandbox.abrirMaquinaVirtual': (n, _s, id) => {
+    const conocida = IDS_MAQUINAS_VIRTUALES.find((x) => x === id);
+    if (!conocida) throw new Error('Programa desconocido');
+    return n.abrirMaquinaVirtual(conocida);
+  },
   'sandbox.vistaPrevia': (n, _s, sitioId, red) =>
     n.sandboxVistaPrevia(idSitioTarea(sitioId), booleano(red, 'red')),
   'sandbox.abrir': (n, _s, sitioId, red, huella, confirmado, confirmadoExternas) =>

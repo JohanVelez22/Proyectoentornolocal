@@ -573,6 +573,7 @@ export {
   temasProtegidos,
   alternarTemaFavorito,
   MAX_TEMAS_FAVORITOS,
+  TEMAS_FAVORITOS_INICIALES,
   MIN_MINUTOS_REMOTOS,
   type IdiomaUi,
   type IdTema,

@@ -66,10 +66,10 @@ describe('pantalla Telegram: ruta y navegación', () => {
     expect(PESTANAS[0]).toMatch(/data-foco="telegram"/);
   });
 
-  it('Ajustes › Telegram es una tarjeta corta que enlaza y conserva su entrada del índice', () => {
+  it('Ajustes › Control remoto (Telegram y WhatsApp) es una tarjeta corta que enlaza y conserva su entrada del índice', () => {
     const tarjeta = leer('componentes', 'SeccionTelegram.vue');
     expect(tarjeta).toMatch(/name: 'telegram'/);
-    expect(tarjeta.split('\n').length).toBeLessThan(80);
+    expect(tarjeta.split('\n').length).toBeLessThan(140);
     expect(leer('componentes', 'SeccionAvisos.vue')).toMatch(/id="ajustes-telegram"/);
   });
 

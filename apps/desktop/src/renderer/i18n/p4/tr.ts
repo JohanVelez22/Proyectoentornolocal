@@ -29,7 +29,7 @@ export const p4Tr: TextosP4 = {
   temas: {
     marcar: 'Favori olarak işaretle',
     quitar: 'Favorilerden çıkar',
-    lleno: 'Zaten 6 favoriniz var: başka birini işaretlemek için birini çıkarın',
+    lleno: 'Zaten 5 favoriniz var: başka birini işaretlemek için birini çıkarın',
   },
   recordatorio: {
     previoTitulo: 'Yaklaşan hatırlatıcı',

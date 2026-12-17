@@ -5,9 +5,10 @@ import {
   LockClosedOutline,
   MoonOutline,
   SearchOutline,
+  Star,
   SunnyOutline,
 } from '@vicons/ionicons5';
-import { IDS_TEMAS, TEMAS_BASE, temaEsOscuro, type IdTema } from '@pel/core';
+import { IDS_TEMAS, MAX_TEMAS_FAVORITOS, TEMAS_BASE, temaEsOscuro, type IdTema } from '@pel/core';
 import {
   NButton,
   NIcon,
@@ -22,6 +23,7 @@ import { mensajeDeError } from '../composables/useAccion';
 import { textos } from '../i18n';
 import { usePreferencias } from '../stores/preferencias';
 import { degradadoCss } from '../tema';
+import EstrellaTema from './EstrellaTema.vue';
 import { resolverTema, type GrupoTema, type TemaResuelto } from '../temas';
 import { nombreTema } from '../utilidades/nombreTema';
 
@@ -198,6 +200,13 @@ function cambiarModo(m: 'fijo' | 'sistema'): void {
         {{ t.mostrarTodos }}
       </NButton>
     </div>
+    <p v-else class="wc-ayuda favoritos" data-ayuda-favoritos>
+      <NIcon :size="14" aria-hidden="true"><Star /></NIcon>
+      <span>{{ textos.r18.temas.ayuda }}</span>
+      <strong aria-live="polite">{{
+        textos.r18.temas.conteo(preferencias.temasFavoritos.length, MAX_TEMAS_FAVORITOS)
+      }}</strong>
+    </p>
     <p v-if="modo === 'sistema'" class="wc-ayuda sistema" data-ayuda-sistema>
       {{ t.modoSistemaAyuda }}
       <span class="asignados">
@@ -226,77 +235,78 @@ function cambiarModo(m: 'fijo' | 'sistema'): void {
         <small v-if="g.id === 'degradado'" class="wc-ayuda">{{ t.grupoDegradadoAyuda }}</small>
       </h4>
       <div class="rejilla">
-        <button
-          v-for="c in g.tarjetas"
-          :key="c.id"
-          type="button"
-          class="tema"
-          :class="{
-            elegido: !editando && elegido(c.id),
-            activo: activo === c.id,
-            'en-edicion': editando,
-            'oculto-tema': editando && oculto(c.id),
-          }"
-          :role="editando ? 'checkbox' : undefined"
-          :aria-pressed="editando ? undefined : elegido(c.id)"
-          :aria-checked="editando ? !oculto(c.id) : undefined"
-          :aria-disabled="editando && motivoFijo(c.id) ? true : undefined"
-          :aria-label="editando ? t.enLista(c.nombre) : t.elegir(c.nombre)"
-          :title="editando ? (motivoFijo(c.id) ?? undefined) : undefined"
-          :data-tema-tarjeta="c.id"
-          @click="pulsar(c.id)"
-        >
-          <span
-            class="muestra"
-            aria-hidden="true"
-            :style="{ background: c.fondo, borderColor: c.r.borde }"
+        <div v-for="c in g.tarjetas" :key="c.id" class="celda">
+          <button
+            type="button"
+            class="tema"
+            :class="{
+              elegido: !editando && elegido(c.id),
+              activo: activo === c.id,
+              'en-edicion': editando,
+              'oculto-tema': editando && oculto(c.id),
+            }"
+            :role="editando ? 'checkbox' : undefined"
+            :aria-pressed="editando ? undefined : elegido(c.id)"
+            :aria-checked="editando ? !oculto(c.id) : undefined"
+            :aria-disabled="editando && motivoFijo(c.id) ? true : undefined"
+            :aria-label="editando ? t.enLista(c.nombre) : t.elegir(c.nombre)"
+            :title="editando ? (motivoFijo(c.id) ?? undefined) : undefined"
+            :data-tema-tarjeta="c.id"
+            @click="pulsar(c.id)"
           >
-            <span class="m-lateral" :style="{ background: c.r.lateral }">
-              <i class="m-punto" :style="{ background: c.r.primario }" />
-              <i class="m-raya" :style="{ background: c.r.texto3 }" />
-              <i class="m-raya" :style="{ background: c.r.texto3 }" />
-            </span>
-            <span class="m-tarjeta" :style="{ background: c.r.tarjeta, borderColor: c.r.borde }">
-              <i class="m-linea" :style="{ background: c.r.texto }" />
-              <i class="m-linea corta" :style="{ background: c.r.texto3 }" />
-              <span class="m-pie">
-                <i class="m-estado" :style="{ background: c.r.estado.ok }" />
-                <i class="m-boton" :style="{ background: c.r.primario }" />
+            <span
+              class="muestra"
+              aria-hidden="true"
+              :style="{ background: c.fondo, borderColor: c.r.borde }"
+            >
+              <span class="m-lateral" :style="{ background: c.r.lateral }">
+                <i class="m-punto" :style="{ background: c.r.primario }" />
+                <i class="m-raya" :style="{ background: c.r.texto3 }" />
+                <i class="m-raya" :style="{ background: c.r.texto3 }" />
+              </span>
+              <span class="m-tarjeta" :style="{ background: c.r.tarjeta, borderColor: c.r.borde }">
+                <i class="m-linea" :style="{ background: c.r.texto }" />
+                <i class="m-linea corta" :style="{ background: c.r.texto3 }" />
+                <span class="m-pie">
+                  <i class="m-estado" :style="{ background: c.r.estado.ok }" />
+                  <i class="m-boton" :style="{ background: c.r.primario }" />
+                </span>
               </span>
             </span>
-          </span>
-          <span v-if="editando" class="marca-visible" :class="{ apagada: oculto(c.id) }">
-            <NIcon :size="12">
-              <LockClosedOutline v-if="motivoFijo(c.id)" />
-              <EyeOffOutline v-else-if="oculto(c.id)" />
-              <EyeOutline v-else />
-            </NIcon>
-          </span>
-          <span class="pie">
-            <span class="nombre">{{ c.nombre }}</span>
-            <small v-if="c.r.origen" class="origen">
-              {{ t.origen(c.r.origen.nombre, c.r.origen.licencia) }}
-            </small>
-            <small v-else class="origen">{{ t.propio }}</small>
-            <span v-if="editando && oculto(c.id)" class="insignia" data-tema-oculto>
-              {{ t.oculto }}
-            </span>
-            <span v-else-if="modo === 'sistema' && elegido(c.id)" class="insignia">
-              <NIcon :size="12" aria-hidden="true">
-                <component :is="temaEsOscuro(c.id) ? MoonOutline : SunnyOutline" />
+            <span v-if="editando" class="marca-visible" :class="{ apagada: oculto(c.id) }">
+              <NIcon :size="12">
+                <LockClosedOutline v-if="motivoFijo(c.id)" />
+                <EyeOffOutline v-else-if="oculto(c.id)" />
+                <EyeOutline v-else />
               </NIcon>
-              {{ temaEsOscuro(c.id) ? t.paraOscuro : t.paraClaro }}
             </span>
-            <span v-else-if="activo === c.id" class="insignia" data-tema-en-uso>
-              <NIcon v-if="editando" :size="12" aria-hidden="true"><LockClosedOutline /></NIcon>
-              {{ t.activo }}
+            <span class="pie">
+              <span class="nombre">{{ c.nombre }}</span>
+              <small v-if="c.r.origen" class="origen">
+                {{ t.origen(c.r.origen.nombre, c.r.origen.licencia) }}
+              </small>
+              <small v-else class="origen">{{ t.propio }}</small>
+              <span v-if="editando && oculto(c.id)" class="insignia" data-tema-oculto>
+                {{ t.oculto }}
+              </span>
+              <span v-else-if="modo === 'sistema' && elegido(c.id)" class="insignia">
+                <NIcon :size="12" aria-hidden="true">
+                  <component :is="temaEsOscuro(c.id) ? MoonOutline : SunnyOutline" />
+                </NIcon>
+                {{ temaEsOscuro(c.id) ? t.paraOscuro : t.paraClaro }}
+              </span>
+              <span v-else-if="activo === c.id" class="insignia" data-tema-en-uso>
+                <NIcon v-if="editando" :size="12" aria-hidden="true"><LockClosedOutline /></NIcon>
+                {{ t.activo }}
+              </span>
+              <span v-else-if="editando && motivoFijo(c.id)" class="insignia" data-tema-fijo>
+                <NIcon :size="12" aria-hidden="true"><LockClosedOutline /></NIcon>
+                {{ t.fijo }}
+              </span>
             </span>
-            <span v-else-if="editando && motivoFijo(c.id)" class="insignia" data-tema-fijo>
-              <NIcon :size="12" aria-hidden="true"><LockClosedOutline /></NIcon>
-              {{ t.fijo }}
-            </span>
-          </span>
-        </button>
+          </button>
+          <EstrellaTema v-if="!editando" :tema="c.id" class="estrella-tema" />
+        </div>
       </div>
     </section>
   </div>
@@ -359,6 +369,37 @@ function cambiarModo(m: 'fijo' | 'sistema'): void {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
   gap: var(--wc-esp-3);
+}
+.favoritos {
+  display: flex;
+  align-items: center;
+  gap: var(--wc-esp-2);
+  margin: 0;
+}
+.favoritos > :first-child,
+.favoritos strong {
+  flex: none;
+}
+.favoritos strong {
+  margin-left: auto;
+  color: var(--wc-texto-principal);
+}
+.celda {
+  position: relative;
+  display: flex;
+}
+.celda .tema {
+  flex: 1;
+  min-width: 0;
+}
+/* En la esquina de abajo, junto al nombre: no tapa la miniatura. */
+.estrella-tema {
+  position: absolute;
+  right: var(--wc-esp-1);
+  top: calc(72px + var(--wc-esp-4));
+}
+.celda .nombre {
+  padding-right: var(--wc-esp-6);
 }
 .tema {
   position: relative;

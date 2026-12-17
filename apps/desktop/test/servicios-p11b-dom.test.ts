@@ -350,17 +350,72 @@ describe('Servicios › Sin instalar', () => {
     expect(el.textContent).toContain(t.sinInstalar.lenguajes);
   });
 
-  it('«Instalar» lleva a la pestaña Versiones exacta de ese servicio o lenguaje', async () => {
+  const v = (version: string, o: object = {}) => ({
+    servicio: 'python',
+    version,
+    url: 'https://www.python.org/x.zip',
+    sha256: 'a'.repeat(64),
+    formato: 'zip',
+    ...o,
+  });
+  const t18 = es.r18.sinInstalar;
+  const conCatalogo = (versiones: object[], instalar = vi.fn(async () => undefined)) => {
+    const api = (window as unknown as { entorno: { instalador: Record<string, unknown> } }).entorno;
+    const cancelar = vi.fn(async () => true);
+    Object.assign(api.instalador, {
+      listarVersiones: vi.fn(async () => ({ versiones, origen: 'vivo', fecha: null })),
+      instalar,
+      cancelar,
+    });
+    return { instalar, cancelar };
+  };
+
+  it('«Elegir versión» lleva a la pestaña Versiones exacta de ese servicio o lenguaje', async () => {
     const { el, router } = await montar(SeccionSinInstalar);
-    boton(el.querySelector('[data-foco="instalar:python"]')!, es.acciones.instalar).click();
+    boton(el.querySelector('[data-foco="instalar:python"]')!, t18.elegir).click();
     await esperar();
     expect(router.currentRoute.value.name).toBe('servicios.versiones');
     expect(router.currentRoute.value.params['servicio']).toBe('python');
   });
 
-  it('Apache no tiene pestaña de Versiones: «Instalar» abre su diálogo, sin cambiar de pantalla', async () => {
+  it('«Instalar la última» instala aquí mismo la estable más nueva con huella y lo deja dicho', async () => {
     const { el, router } = await montar(SeccionSinInstalar);
-    boton(el.querySelector('[data-foco="instalar:apache"]')!, es.acciones.instalar).click();
+    let terminar!: () => void;
+    const { instalar } = conCatalogo(
+      [
+        v('3.9.20'),
+        v('3.15.0', { soporte: 'preview' }),
+        v('3.14.2', { sha256: null }),
+        v('3.13.1'),
+      ],
+      vi.fn(() => new Promise<undefined>((r) => (terminar = () => r(undefined)))),
+    );
+    const python = () => el.querySelector('[data-foco="instalar:python"]')!;
+    boton(python(), t18.ultima).click();
+    await esperar();
+    expect(instalar).toHaveBeenCalledWith({ servicio: 'python', version: '3.13.1' });
+    expect(python().querySelector('[data-testid="barra-instalar"]')).not.toBeNull();
+    expect(python().querySelector('[data-testid="instalar"]')).toBeNull();
+    terminar();
+    await esperar();
+    expect(python().querySelector('[data-testid="instalado-ahora"]')!.textContent).toContain(
+      t18.hecha('3.13.1'),
+    );
+    expect(router.currentRoute.value.name).toBe('servicios');
+  });
+
+  it('si ninguna versión trae una huella segura, no instala nada y lleva a elegirla', async () => {
+    const { el, router } = await montar(SeccionSinInstalar);
+    const { instalar } = conCatalogo([v('3.13.1', { sha256: null })]);
+    boton(el.querySelector('[data-foco="instalar:python"]')!, t18.ultima).click();
+    await esperar();
+    expect(instalar).not.toHaveBeenCalled();
+    expect(router.currentRoute.value.name).toBe('servicios.versiones');
+  });
+
+  it('Apache no tiene pestaña de Versiones: «Elegir versión» abre su diálogo, sin cambiar de pantalla', async () => {
+    const { el, router } = await montar(SeccionSinInstalar);
+    boton(el.querySelector('[data-foco="instalar:apache"]')!, t18.elegir).click();
     await esperar();
     expect(router.currentRoute.value.name).toBe('servicios');
     await vi.waitFor(() =>
@@ -368,8 +423,8 @@ describe('Servicios › Sin instalar', () => {
     );
   });
 
-  it('una instalación que falló lo dice en una línea y ofrece «Reintentar»', async () => {
-    const { el, router } = await montar(SeccionSinInstalar, {
+  it('un fallo se dice en una línea con «Reintentar»; una descarga, con barra y «Cancelar»', async () => {
+    const { el } = await montar(SeccionSinInstalar, {
       preparar: () => {
         const s = useServicios();
         s.progreso['python@3.12.4'] = {
@@ -387,18 +442,22 @@ describe('Servicios › Sin instalar', () => {
         } as never;
       },
     });
+    const { instalar, cancelar } = conCatalogo([v('3.12.4')]);
     const python = el.querySelector('[data-foco="instalar:python"]')!;
     const fallo = python.querySelector('[data-testid="fallo-instalar"]')!;
     expect(fallo.getAttribute('role')).toBe('alert');
     expect(fallo.textContent).toContain('No hay conexión con python.org.');
     expect(python.querySelector('[data-testid="instalar"]')).toBeNull();
     const bun = el.querySelector('[data-foco="instalar:bun"]')!;
-    expect(bun.querySelector('[data-testid="instalando"]')!.textContent).toContain(
-      t.sinInstalar.instalando(42),
-    );
+    const avance = bun.querySelector('[data-testid="instalando"]')!;
+    expect(avance.textContent).toContain(es.instalar.fases.descargando);
+    expect(avance.textContent).toContain('42 %');
+    boton(bun, es.acciones.cancelar).click();
+    await esperar();
+    expect(cancelar).toHaveBeenCalledWith({ servicio: 'bun', version: '1.1.0' });
     boton(python, es.acciones.reintentar).click();
     await esperar();
-    expect(router.currentRoute.value.params['servicio']).toBe('python');
+    expect(instalar).toHaveBeenCalledWith({ servicio: 'python', version: '3.12.4' });
   });
 
   it('con todo instalado queda una línea amable y el enlace a Versiones avisa a la vista', async () => {

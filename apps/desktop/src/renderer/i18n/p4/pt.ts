@@ -29,7 +29,7 @@ export const p4Pt: TextosP4 = {
   temas: {
     marcar: 'Marcar como favorito',
     quitar: 'Remover dos favoritos',
-    lleno: 'Já tem 6 favoritos: remova um para marcar outro',
+    lleno: 'Já tem 5 favoritos: remova um para marcar outro',
   },
   recordatorio: {
     previoTitulo: 'Lembrete próximo',

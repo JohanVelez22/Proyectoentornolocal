@@ -326,6 +326,51 @@ const ID_VOZ = /^[A-Za-z0-9_-]{1,80}$/;
 export const MAX_ACUSES = 5;
 export const VENTANA_ACUSES_MS = 600_000;
 export const MAX_REGISTRO = 200;
+/**
+ * Avisos del sistema (fallos de red, vinculación…) que se guardan como mucho. Van aparte de los
+ * mensajes: una conexión inestable anota decenas de fallos y, con un tope común, borraba la
+ * conversación de la persona (pasó de verdad: 184 de 200 entradas eran «sin red»).
+ */
+export const MAX_REGISTRO_SISTEMA = 20;
+
+/** Del más nuevo al más viejo: hasta `MAX_REGISTRO` mensajes y `MAX_REGISTRO_SISTEMA` avisos. */
+export function recortarRegistro(
+  lista: readonly EntradaRegistroTelegram[],
+): EntradaRegistroTelegram[] {
+  let mensajes = 0;
+  let sistema = 0;
+  return lista.filter((e) =>
+    e.sentido === 'sistema' ? ++sistema <= MAX_REGISTRO_SISTEMA : ++mensajes <= MAX_REGISTRO,
+  );
+}
+
+/**
+ * Recupera de los eventos la conversación que los fallos repetidos sacaron del registro. Solo lo
+ * del chat aprobado y atendido; lo que ya está en el registro (mismo lado y texto, con unos
+ * segundos de margen) no se repite.
+ */
+export function recuperarConversacion(
+  lista: readonly EntradaRegistroTelegram[],
+  eventos: readonly EventoTelegram[],
+  chat: number,
+): EntradaRegistroTelegram[] {
+  const perdidos = eventos.flatMap((ev): EntradaRegistroTelegram[] => {
+    if (ev.chat !== chat || ev.resumen === '') return [];
+    if (ev.resultado === 'ignorado' || ev.resultado === 'limitado') return [];
+    if (ev.tipo !== 'mensaje' && ev.tipo !== 'comando' && ev.tipo !== 'respuesta') return [];
+    const sentido = ev.tipo === 'respuesta' ? 'enviado' : 'recibido';
+    const ya = lista.some(
+      (e) =>
+        e.sentido === sentido &&
+        e.texto === ev.resumen &&
+        Math.abs(Date.parse(e.fecha) - Date.parse(ev.fecha)) < 5000,
+    );
+    if (ya) return [];
+    const tipo = ev.tipo === 'mensaje' ? 'pregunta' : ev.tipo;
+    return [{ fecha: ev.fecha, sentido, tipo, chat, texto: ev.resumen }];
+  });
+  return [...lista, ...perdidos].sort((a, b) => Date.parse(b.fecha) - Date.parse(a.fecha));
+}
 export const ESPERA_SONDEO_SEG = 25;
 export const ESPERA_MIN_MS = 1000;
 export const ESPERA_MAX_MS = 60_000;
@@ -581,7 +626,18 @@ export class ServicioTelegram {
             },
           ];
         });
-        this.registroLista = this.registroLista.slice(0, MAX_REGISTRO);
+        // Lleno y casi todo fallos: es el registro de antes de separar los topes. Como se guarda ya
+        // recortado, esto ocurre una sola vez (y nunca tras «Borrar el registro»).
+        const fallos = this.registroLista.filter((e) => e.sentido === 'sistema').length;
+        const c = this.config.chat;
+        if (c && fallos > MAX_REGISTRO_SISTEMA) {
+          this.registroLista = recuperarConversacion(
+            this.registroLista,
+            this.almacenEventos.lista(),
+            c.id,
+          );
+        }
+        this.registroLista = recortarRegistro(this.registroLista);
       }
     } catch {
       // sin registro o dañado: vacío
@@ -758,6 +814,19 @@ export class ServicioTelegram {
     texto = '',
     extra: { voz?: number } = {},
   ): void {
+    const ultima = this.registroLista[0];
+    if (
+      sentido === 'sistema' &&
+      ultima?.sentido === 'sistema' &&
+      ultima.tipo === tipo &&
+      ultima.chat === chat &&
+      ultima.texto === textoParaRegistro(texto)
+    ) {
+      // El mismo aviso otra vez seguido (reintentos sin red): se actualiza su hora, no se repite.
+      ultima.fecha = new Date(this.ahora()).toISOString();
+      this.guardarRegistro();
+      return;
+    }
     this.registroLista.unshift({
       fecha: new Date(this.ahora()).toISOString(),
       sentido,
@@ -766,7 +835,7 @@ export class ServicioTelegram {
       texto: textoParaRegistro(texto),
       ...(extra.voz !== undefined ? { voz: Math.max(0, Math.round(extra.voz)) } : {}),
     });
-    if (this.registroLista.length > MAX_REGISTRO) this.registroLista.length = MAX_REGISTRO;
+    this.registroLista = recortarRegistro(this.registroLista);
     this.guardarRegistro();
   }
 

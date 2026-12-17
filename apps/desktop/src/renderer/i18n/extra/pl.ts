@@ -14,6 +14,7 @@ import { qa022Pl } from '../qa022/pl';
 import { r11Pl } from '../r11/pl';
 import { textosP8 } from '../p8';
 import { r17Pl } from '../r17';
+import { r18Pl } from '../r18';
 import { trasladoPl } from '../traslado/pl';
 import { p10Pl } from '../p10/pl';
 import { p4vozPl } from '../p4voz/pl';
@@ -7057,6 +7058,7 @@ export const plExtra: TextosParciales = {
   r11: r11Pl,
   p8: p8Pl,
   r17: r17Pl,
+  r18: r18Pl,
   traslado: trasladoPl,
   p10: p10Pl,
   p4voz: p4vozPl,

@@ -212,7 +212,7 @@ function abrirRemoto(): void {
     <span class="espacio" />
     <NTooltip v-if="estado.cambiosLocales > 0">
       <template #trigger>
-        <NButton size="tiny" type="info" ghost @click="commitIa = true">
+        <NButton size="tiny" type="success" ghost @click="commitIa = true">
           <template #icon
             ><NIcon><Sparkles /></NIcon
           ></template>
@@ -252,7 +252,13 @@ function abrirRemoto(): void {
 
     <NTooltip>
       <template #trigger>
-        <NButton size="tiny" ghost data-testid="ver-repositorio" @click="abrirRepositorio('grafo')">
+        <NButton
+          size="tiny"
+          type="info"
+          ghost
+          data-testid="ver-repositorio"
+          @click="abrirRepositorio('grafo')"
+        >
           <template #icon
             ><NIcon><GitNetwork /></NIcon
           ></template>
@@ -266,7 +272,7 @@ function abrirRemoto(): void {
         <NButton
           size="tiny"
           ghost
-          :type="novedades > 0 ? 'primary' : 'default'"
+          :type="novedades > 0 ? 'warning' : 'info'"
           data-testid="ver-novedades"
           @click="abrirRepositorio('novedades')"
         >

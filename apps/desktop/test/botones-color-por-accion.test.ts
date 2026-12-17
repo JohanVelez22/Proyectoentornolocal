@@ -27,6 +27,10 @@ const RAIZ = join(__dirname, '..', 'src', 'renderer');
 
 /** Clave `archivo :: etiqueta` (etiqueta normalizada) → motivo. */
 const EXCEPCIONES: Record<string, string> = {
+  'componentes/herramientas/agenda/Sincronizar.vue :: {{ t.quitarNo }}':
+    'Es el «No» de la confirmación: cancela, no quita nada; va en neutro como los demás.',
+  'componentes/ResumenProyectos.vue :: {{ datos.atencion.length > 1 ? `${t.abrirRegistro} · ${n.nombre}` : t.abrirRegistro }}':
+    'Muestra el registro (consultar) al lado de «Abrir servicio»: en info para que no se confundan.',
   'componentes/TarjetaAgente.vue :: {{ tp.quitarRegistro }}':
     'Quitar el registro huérfano de una instalación anterior solo limpia la configuración (no borra datos ni detiene nada): secundaria neutra, como pide la tabla de estados de P2.',
   "componentes/AsistentePrimerosPasos.vue :: {{ b.tipo === 'servicio_apagado' ? t.final.encender : b.tipo === 'puerto' ? t.servidor.usarOtroPuerto : t.https.instalar }}":

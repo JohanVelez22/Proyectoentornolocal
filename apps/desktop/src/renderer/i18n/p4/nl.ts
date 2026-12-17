@@ -30,7 +30,7 @@ export const p4Nl: TextosP4 = {
   temas: {
     marcar: 'Als favoriet markeren',
     quitar: 'Uit favorieten verwijderen',
-    lleno: 'U hebt al 6 favorieten: verwijder er een om een andere te markeren',
+    lleno: 'U hebt al 5 favorieten: verwijder er een om een andere te markeren',
   },
   recordatorio: {
     previoTitulo: 'Herinnering komt eraan',

@@ -1,6 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import type { EventoTelegram } from '../src/telegram/eventos';
+import { MAX_REGISTRO_SISTEMA, recuperarConversacion } from '../src/telegram/servicio';
 import { TelegramFalso, hasta, TOKEN_PRUEBA } from './telegram-falso';
 import {
   carpeta,
@@ -399,9 +401,65 @@ describe('registro local', () => {
 
   it('se limita a 200 entradas', async () => {
     const m = montar();
-    for (let i = 0; i < 250; i++) m.svc['registrar']('sistema', 'error', null, `e${i}`);
+    for (let i = 0; i < 250; i++) m.svc['registrar']('enviado', 'aviso', 55, `e${i}`);
     expect(m.svc.registro()).toHaveLength(200);
     expect(m.svc.registro()[0]!.texto).toBe('e249');
     await m.svc.guardado();
+  });
+
+  it('los fallos de red no borran la conversación: tope propio y sin repetir los seguidos', async () => {
+    const m = montar();
+    m.svc['registrar']('recibido', 'pregunta', 55, 'hola');
+    for (let i = 0; i < 300; i++) m.svc['registrar']('sistema', 'error', null, 'telegram.sin_red');
+    expect(m.svc.registro().filter((e) => e.sentido === 'sistema')).toHaveLength(1);
+    for (let i = 0; i < 300; i++) {
+      m.svc['registrar']('sistema', 'error', null, i % 2 ? 'telegram.sin_red' : 'telegram.plazo');
+    }
+    const r = m.svc.registro();
+    expect(r.filter((e) => e.sentido === 'sistema')).toHaveLength(MAX_REGISTRO_SISTEMA);
+    expect(r.at(-1)).toMatchObject({ sentido: 'recibido', texto: 'hola' });
+    await m.svc.guardado();
+  });
+
+  it('recupera de los eventos lo que los fallos habían sacado, sin repetir ni colar a otros chats', () => {
+    const ev = (o: Partial<EventoTelegram>): EventoTelegram => ({
+      id: 'tg-000000000000',
+      fecha: '2026-12-10T10:00:00.000Z',
+      chat: 55,
+      usuario: null,
+      tipo: 'mensaje',
+      resumen: 'hola',
+      resultado: 'ok',
+      duracionMs: null,
+      modelo: null,
+      local: null,
+      repeticiones: 1,
+      pin: null,
+      ...o,
+    });
+    const aviso = {
+      fecha: '2026-12-10T10:00:02.000Z',
+      sentido: 'enviado',
+      tipo: 'aviso',
+      chat: 55,
+      texto: 'MySQL se detuvo',
+    } as const;
+    const r = recuperarConversacion(
+      [aviso],
+      [
+        ev({ tipo: 'respuesta', resumen: 'MySQL se detuvo' }),
+        ev({ tipo: 'respuesta', resumen: 'Buenas', fecha: '2026-12-10T10:00:05.000Z' }),
+        ev({}),
+        ev({ tipo: 'pin', resumen: '' }),
+        ev({ resultado: 'ignorado', resumen: 'limitado' }),
+        ev({ chat: 7, resumen: 'intruso' }),
+      ],
+      55,
+    );
+    expect(r.map((e) => [e.sentido, e.texto])).toEqual([
+      ['enviado', 'Buenas'],
+      ['enviado', 'MySQL se detuvo'],
+      ['recibido', 'hola'],
+    ]);
   });
 });

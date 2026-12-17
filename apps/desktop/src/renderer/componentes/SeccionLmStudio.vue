@@ -195,7 +195,7 @@ onMounted(() => void comprobar());
         <div class="acciones">
           <NButton
             size="small"
-            type="primary"
+            type="success"
             ghost
             :loading="ocupado('proveedor')"
             data-testid="ia-lmstudio-combos"

@@ -132,7 +132,6 @@ const probar = (): void => void reproducir(sonido.value);
         <div class="herr-fila acciones">
           <NButton
             v-if="x.estado === 'corriendo'"
-            type="warning"
             ghost
             size="small"
             @click="accion('tmp', () => api().reloj.pausarTemporizador(x.id))"
@@ -140,7 +139,7 @@ const probar = (): void => void reproducir(sonido.value);
           >
           <NButton
             v-else-if="x.estado === 'pausado'"
-            type="warning"
+            type="primary"
             ghost
             size="small"
             @click="accion('tmp', () => api().reloj.reanudarTemporizador(x.id))"

@@ -696,6 +696,12 @@ import {
   type DisponibilidadSandbox,
 } from './plataforma/sandboxWin';
 import {
+  abrirMaquinaVirtual,
+  maquinasVirtuales,
+  type IdMaquinaVirtual,
+  type ProgramaMaquinaVirtual,
+} from './plataforma/maquinasVirtuales';
+import {
   SandboxGuiado,
   type EstadoSandboxGuiado,
   type ResultadoActivacionSandbox,
@@ -4406,6 +4412,15 @@ export class Nucleo {
   /** ¿Se puede abrir un proyecto en Windows Sandbox? (G5c; solo consulta, nunca la activa). */
   sandboxDisponibilidad(): Promise<DisponibilidadSandbox> {
     return this.plataforma.windowsSandbox();
+  }
+
+  /** Linux y macOS: programas de máquinas virtuales de ese sistema ([] en Windows). Solo lectura. */
+  maquinasVirtuales(): ProgramaMaquinaVirtual[] {
+    return maquinasVirtuales();
+  }
+
+  abrirMaquinaVirtual(id: IdMaquinaVirtual): Promise<void> {
+    return abrirMaquinaVirtual(id);
   }
 
   private sandboxGuiadoServ?: SandboxGuiado;

@@ -14,6 +14,7 @@ import { qa022Uk } from '../qa022/uk';
 import { r11Uk } from '../r11/uk';
 import { textosP8 } from '../p8';
 import { r17Uk } from '../r17';
+import { r18Uk } from '../r18';
 import { trasladoUk } from '../traslado/uk';
 import { p10Uk } from '../p10/uk';
 import { p4vozUk } from '../p4voz/uk';
@@ -7012,6 +7013,7 @@ export const ukExtra: TextosParciales = {
   r11: r11Uk,
   p8: p8Uk,
   r17: r17Uk,
+  r18: r18Uk,
   traslado: trasladoUk,
   p10: p10Uk,
   p4voz: p4vozUk,

@@ -34,10 +34,8 @@ export const p11bUk: TextosP11b = {
   },
   sinInstalar: {
     titulo: 'Не встановлено',
-    ayuda: 'Те, що можна додати за потреби. «Встановити» веде до вибору версії.',
     contador: (n: number) => `Доступно: ${n}`,
     lenguajes: 'Мови та інструменти',
-    instalando: (porcentaje: number) => `Встановлення… ${porcentaje} %`,
     fallo: 'Встановлення не завершилося.',
     dialogo: (nombre: string) => `Встановити ${nombre}`,
     paraQue: {

@@ -118,8 +118,9 @@ const fuente = (...p: string[]): string =>
 /** Archivo .vue de cada id de herramienta, leído de la propia vista (sin copiar la tabla). */
 const ARCHIVO: Record<string, string> = Object.fromEntries(
   [
+    // «EN_WINDOWS ?» deja el componente de Windows: es el que se monta en estas pruebas.
     ...fuente('vistas/Herramientas.vue').matchAll(
-      /(\w+): defineAsyncComponent\(\s*\(\) => import\('\.\.\/componentes\/herramientas\/(\w+)\.vue'\)/g,
+      /(\w+): defineAsyncComponent\(\s*\(\) =>\s*(?:EN_WINDOWS\s*\?\s*)?import\('\.\.\/componentes\/herramientas\/(\w+)\.vue'\)/g,
     ),
   ].map((m) => [m[1]!, m[2]!]),
 );

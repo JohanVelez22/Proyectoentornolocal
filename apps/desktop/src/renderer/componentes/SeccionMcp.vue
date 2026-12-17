@@ -219,7 +219,7 @@ function reconectar(): void {
             <div class="botones">
               <NButton
                 size="small"
-                type="primary"
+                type="info"
                 ghost
                 :loading="ocupado('mcp-copiar')"
                 @click="copiarConfiguracion"

@@ -104,33 +104,53 @@ export function reposado(e: EstadoPendulo, objetivo = 0): boolean {
   return Math.abs(e.angulo - objetivo) < 0.05 && Math.abs(e.velocidad) < 0.5;
 }
 
-/** Un rectángulo de pantalla (lo que da `getBoundingClientRect`). */
-export interface CajaPantalla {
-  left: number;
-  top: number;
-  right: number;
-  bottom: number;
-  width: number;
-  height: number;
-}
+/** Controles de la ventana que Lobo no debe tapar. */
+export const SELECTOR_CONTROLES =
+  'button, a[href], input, select, textarea, summary, label, [role="button"], [role="switch"], [role="tab"], [role="menuitem"], [role="checkbox"], [role="radio"]';
+
+/** ¿Ese elemento es un control o está dentro de uno? */
+export const esControl = (el: Element | null): boolean => !!el?.closest(SELECTOR_CONTROLES);
 
 /**
- * ¿Tapa Lobo algún control de la pantalla? (QA final, I5: a 1024 px tapaba el «⋯» de un problema
- * en Inicio o «Encender» de un servicio). Cuenta solo controles visibles que se cruzan con él.
+ * Puntos en los que se mira qué hay debajo de Lobo: una rejilla de 5 × 5 (uno cada 11 px), más
+ * fina que el control más pequeño. Mirar puntos, y no cajas, solo cuenta lo que se ve: un botón
+ * desplazado fuera de su lista o bajo la barra superior no está realmente debajo.
  */
-export function tapaAlgunControl(lobo: CajaPantalla, controles: Iterable<CajaPantalla>): boolean {
-  for (const c of controles) {
-    if (c.width <= 0 || c.height <= 0) continue;
-    if (c.left < lobo.right && c.right > lobo.left && c.top < lobo.bottom && c.bottom > lobo.top) {
-      return true;
-    }
-  }
-  return false;
+export function puntosDeMuestra(
+  izquierda: number,
+  arriba: number,
+  tamano: number,
+  n = 5,
+): [number, number][] {
+  const m = 6;
+  const paso = (tamano - 2 * m) / (n - 1);
+  return Array.from({ length: n * n }, (_, i) => [
+    izquierda + m + (i % n) * paso,
+    arriba + m + Math.floor(i / n) * paso,
+  ]);
 }
 
-/** Controles del contenido de la pantalla que Lobo no debe tapar. */
-export const SELECTOR_CONTROLES =
-  '.contenido-interno :is(button, a[href], input, select, textarea, [role="button"], [role="switch"], [role="tab"])';
+/** Qué hay debajo de Lobo, dados los elementos de los puntos de muestra. */
+export function queTapa(elementos: readonly (Element | null)[]): {
+  control: boolean;
+  contenido: boolean;
+  texto: boolean;
+} {
+  const vistos = [...new Set(elementos)].filter((e): e is Element => e !== null);
+  // Dentro de la pantalla cuenta cualquier tarjeta; fuera (menú, barra), lo que tenga algo escrito.
+  const raiz = (e: Element): Element => e.closest('.contenido-interno') ?? document.body;
+  const enPantalla = (e: Element): boolean => e.closest('.contenido-interno') !== null;
+  const control = vistos.some(esControl);
+  const texto = vistos.some((e) => esTexto(e, raiz(e)));
+  return {
+    control,
+    texto,
+    contenido:
+      control ||
+      texto ||
+      vistos.some((e) => (enPantalla(e) ? esContenido(e, raiz(e)) : e.closest('svg') !== null)),
+  };
+}
 
 /** Hueco mínimo bajo el contenido (`--wc-hueco-lobo` de estilos.css): Lobo en su sitio de siempre. */
 export const HUECO_LOBO_BASE = 56;
@@ -147,24 +167,6 @@ export function huecoLobo(abajo: number, altoVentana: number, tamano = 56): numb
   return Math.max(HUECO_LOBO_BASE, Math.round(abajo + tamano + 16 - 32));
 }
 
-/** Lo que asoma Lobo por el borde derecho cuando se aparta: cabe en el relleno lateral (24 px). */
-export const ASOMA_LOBO = 20;
-
-/**
- * Cuánto se desplaza Lobo hacia el borde derecho para no tapar contenido (ronda usuario: tapaba el
- * estado de la última tarjeta de Servicios). Solo si está en la mitad derecha de la ventana (si lo
- * dejaron a la izquierda, se queda y solo se vuelve transparente). Devuelve 0 si no hace falta.
- */
-export function apartarLobo(izquierda: number, tamano: number, anchoVentana: number): number {
-  if (izquierda + tamano / 2 < anchoVentana / 2) return 0;
-  return Math.max(0, Math.round(anchoVentana - ASOMA_LOBO - izquierda));
-}
-
-/**
- * ¿Hay contenido (texto, una tarjeta, una imagen, un control) en este elemento, que es el que queda
- * debajo de Lobo? Sube hasta el área de contenido: un hueco de la rejilla o el relleno de la página
- * (sin fondo, borde ni texto propio) no cuenta.
- */
 /**
  * ¿Hay TEXTO legible (o una imagen) en ese punto? Como `esContenido` pero sin contar fondos ni
  * bordes: sirve para saber si Lobo, aun translúcido, impide leer algo (QA 0.2.2, G-02).
@@ -179,6 +181,11 @@ export function esTexto(el: Element | null, raiz: Element): boolean {
   return false;
 }
 
+/**
+ * ¿Hay contenido (texto, una tarjeta, una imagen, un control) en este elemento, que es el que queda
+ * debajo de Lobo? Sube hasta el área de contenido: un hueco de la rejilla o el relleno de la página
+ * (sin fondo, borde ni texto propio) no cuenta.
+ */
 export function esContenido(el: Element | null, raiz: Element): boolean {
   for (let e = el; e && e !== raiz; e = e.parentElement) {
     if (/^(IMG|SVG|CANVAS|VIDEO|BUTTON|INPUT|SELECT|TEXTAREA|A|svg)$/.test(e.tagName)) return true;

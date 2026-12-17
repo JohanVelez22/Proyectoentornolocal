@@ -37,10 +37,8 @@ export const p11bEs = {
   },
   sinInstalar: {
     titulo: 'Sin instalar',
-    ayuda: 'Lo que puede añadir cuando lo necesite. «Instalar» le lleva a elegir la versión.',
     contador: (n: number) => `Disponibles: ${n}`,
     lenguajes: 'Lenguajes y herramientas',
-    instalando: (porcentaje: number) => `Instalando… ${porcentaje} %`,
     fallo: 'La instalación no terminó.',
     dialogo: (nombre: string) => `Instalar ${nombre}`,
     paraQue: {

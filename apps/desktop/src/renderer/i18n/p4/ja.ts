@@ -29,7 +29,7 @@ export const p4Ja: TextosP4 = {
   temas: {
     marcar: 'お気に入りに追加',
     quitar: 'お気に入りから外す',
-    lleno: 'お気に入りはすでに 6 件あります。1 件外してから追加してください',
+    lleno: 'お気に入りはすでに 5 件あります。1 件外してから追加してください',
   },
   recordatorio: {
     previoTitulo: 'まもなくリマインダー',

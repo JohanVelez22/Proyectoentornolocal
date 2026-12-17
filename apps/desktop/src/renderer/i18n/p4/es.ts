@@ -32,7 +32,7 @@ export const p4Es = {
   temas: {
     marcar: 'Marcar como favorito',
     quitar: 'Quitar de favoritos',
-    lleno: 'Ya tiene 6 favoritos: quite uno para marcar otro',
+    lleno: 'Ya tiene 5 favoritos: quite uno para marcar otro',
   },
   recordatorio: {
     previoTitulo: 'Recordatorio próximo',

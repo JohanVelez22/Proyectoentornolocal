@@ -141,6 +141,8 @@ const api: ApiEntorno = {
   },
   sandbox: {
     disponibilidad: () => invocar('sandbox.disponibilidad'),
+    maquinasVirtuales: () => invocar('sandbox.maquinasVirtuales'),
+    abrirMaquinaVirtual: (id) => invocar('sandbox.abrirMaquinaVirtual', id),
     estadoGuiado: () => invocar('sandbox.estadoGuiado'),
     activar: (confirmado) => invocar('sandbox.activar', confirmado),
     reiniciar: (confirmado) => invocar('sandbox.reiniciar', confirmado),

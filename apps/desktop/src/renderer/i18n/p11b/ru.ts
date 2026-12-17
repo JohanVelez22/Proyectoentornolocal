@@ -34,10 +34,8 @@ export const p11bRu: TextosP11b = {
   },
   sinInstalar: {
     titulo: 'Не установлено',
-    ayuda: 'То, что можно добавить при необходимости. «Установить» ведёт к выбору версии.',
     contador: (n: number) => `Доступно: ${n}`,
     lenguajes: 'Языки и инструменты',
-    instalando: (porcentaje: number) => `Установка… ${porcentaje} %`,
     fallo: 'Установка не завершилась.',
     dialogo: (nombre: string) => `Установить ${nombre}`,
     paraQue: {

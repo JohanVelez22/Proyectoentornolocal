@@ -170,8 +170,10 @@ export function temasOcultosValidos(
   return [...new Set(ocultos)].filter((id) => !prot.has(id));
 }
 
-/** P4b: cuántos temas favoritos caben en el selector rápido. */
-export const MAX_TEMAS_FAVORITOS = 6;
+/** Cuántos temas favoritos caben en el botón de tema, sin contar «Seguir al sistema». */
+export const MAX_TEMAS_FAVORITOS = 5;
+/** Los que trae el botón hasta que la persona elija los suyos: los dos de WolfCore. */
+export const TEMAS_FAVORITOS_INICIALES: readonly IdTema[] = ['claro', 'oscuro'];
 /** P4b: cada cuánto, como mínimo, se consultan los remotos de los repositorios (minutos). */
 export const MIN_MINUTOS_REMOTOS = 30;
 

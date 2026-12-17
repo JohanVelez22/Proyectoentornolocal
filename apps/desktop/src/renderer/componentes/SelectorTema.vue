@@ -4,14 +4,13 @@ import {
   ColorPaletteOutline,
   ContrastOutline,
   MoonOutline,
-  Star,
-  StarOutline,
   SunnyOutline,
 } from '@vicons/ionicons5';
 import { temaEsOscuro, type IdTema } from '@pel/core';
 import { NButton, NIcon, useNotification, useOsTheme } from 'naive-ui';
 import { computed, h, type Component } from 'vue';
 import { useRouter } from 'vue-router';
+import EstrellaTema from './EstrellaTema.vue';
 import MenuDesplegable from './MenuDesplegable.vue';
 import { mensajeDeError } from '../composables/useAccion';
 import { textos } from '../i18n';
@@ -19,9 +18,9 @@ import { usePreferencias, type TemaUi } from '../stores/preferencias';
 import { nombreTema } from '../utilidades/nombreTema';
 
 /**
- * Cambio rápido de tema en la barra superior: seguir al sistema, WolfCore claro y WolfCore oscuro
- * (siempre), los favoritos, los que el usuario eligió para cada modo y «Más temas…», que abre la
- * galería de Ajustes › Apariencia. P4b: cada tema lleva una estrella para marcarlo (hasta 6).
+ * Cambio rápido de tema en la barra superior: seguir al sistema, los favoritos (hasta cinco; de
+ * entrada, WolfCore claro y oscuro), el que está en uso aunque no lo sea y «Más temas…», que abre la
+ * galería de Ajustes › Apariencia. Cada tema lleva su estrella para marcarlo o quitarlo.
  */
 /**
  * `compacto` se conserva por compatibilidad con la barra superior (siempre es el botón).
@@ -40,50 +39,12 @@ const icono = (k: TemaUi): Component =>
   k === 'sistema' ? ContrastOutline : temaEsOscuro(k) ? MoonOutline : SunnyOutline;
 const iconoDe = (k: TemaUi) => () => h(NIcon, null, { default: () => h(icono(k)) });
 
-const tf = textos.p4.temas;
-
-async function alternarFavorito(id: IdTema): Promise<void> {
-  try {
-    await preferencias.alternarFavorito(id);
-  } catch (e) {
-    notification.error({ title: t.errorGuardar, content: mensajeDeError(e), duration: 6000 });
-  }
-}
-
 /** Nombre del tema con su estrella: marcarla no cambia de tema ni cierra el menú. */
-function etiquetaConEstrella(id: IdTema) {
-  return () => {
-    const marcado = preferencias.temasFavoritos.includes(id);
-    const lleno = !marcado && preferencias.favoritosLlenos;
-    const rotulo = marcado ? tf.quitar : lleno ? tf.lleno : tf.marcar;
-    const alternar = (e: Event): void => {
-      e.stopPropagation();
-      e.preventDefault();
-      if (!lleno) void alternarFavorito(id);
-    };
-    return h('span', { style: 'display:flex;align-items:center;gap:var(--wc-esp-3);width:100%' }, [
-      h('span', { style: 'flex:1' }, nombreTema(id)),
-      h(
-        'span',
-        {
-          role: 'button',
-          tabindex: 0,
-          'aria-pressed': marcado,
-          'aria-disabled': lleno,
-          'aria-label': `${rotulo}: ${nombreTema(id)}`,
-          title: rotulo,
-          'data-testid': `tema-favorito-${id}`,
-          style: `display:inline-flex;padding:var(--wc-esp-1);border-radius:var(--wc-radio-sm);cursor:${lleno ? 'default' : 'pointer'};opacity:${lleno ? 0.4 : 1};color:${marcado ? 'var(--acento)' : 'inherit'}`,
-          onClick: alternar,
-          onKeydown: (e: KeyboardEvent) => {
-            if (e.key === 'Enter' || e.key === ' ') alternar(e);
-          },
-        },
-        [h(NIcon, { size: 16 }, { default: () => h(marcado ? Star : StarOutline) })],
-      ),
-    ]);
-  };
-}
+const etiquetaConEstrella = (id: IdTema) => () =>
+  h('span', { style: 'display:flex;align-items:center;gap:var(--wc-esp-3);width:100%' }, [
+    h('span', { style: 'flex:1' }, nombreTema(id)),
+    h(EstrellaTema, { tema: id }),
+  ]);
 
 const opciones = computed(() => {
   const claro: IdTema = preferencias.temaSistemaClaro;
@@ -92,13 +53,12 @@ const opciones = computed(() => {
   // En el asistente de primeros pasos el menú es el de siempre (sin estrellas).
   const etiqueta = (id: IdTema) => (props.etiquetado ? nombreTema(id) : etiquetaConEstrella(id));
   const tema = (id: IdTema) => ({ key: id as string, label: etiqueta(id), icon: iconoDe(id) });
-  // Los dos de WolfCore están siempre, aunque se hayan elegido otros para el modo claro y el oscuro.
-  // Después, los favoritos en el orden en que se marcaron y los demás, sin repetir.
-  const favoritos: IdTema[] = props.etiquetado ? [] : [...preferencias.temasFavoritos];
-  const resto: IdTema[] = [claro, oscuro];
-  // Un tema fijo que no es ninguno de los dos también se ve (marcado) en la lista.
-  if (fijo !== 'sistema') resto.push(fijo);
-  const ids = [...new Set<IdTema>(['claro', 'oscuro', ...favoritos, ...resto])];
+  // En el asistente, los dos de WolfCore y los del sistema; en la barra, los favoritos elegidos.
+  const base: IdTema[] = props.etiquetado
+    ? ['claro', 'oscuro', claro, oscuro]
+    : [...preferencias.temasFavoritos];
+  // Un tema fijo que no es ninguno de ellos también se ve (marcado) en la lista.
+  const ids = [...new Set<IdTema>(fijo === 'sistema' ? base : [...base, fijo])];
   const lista: Record<string, unknown>[] = [
     { key: 'sistema', label: textos.temasUi.modoSistema, icon: iconoDe('sistema') },
     ...ids.map(tema),

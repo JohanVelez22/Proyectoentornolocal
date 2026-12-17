@@ -34,10 +34,8 @@ export const p11bTr: TextosP11b = {
   },
   sinInstalar: {
     titulo: 'Kurulu değil',
-    ayuda: 'İhtiyaç duyduğunuzda ekleyebilecekleriniz. “Kur” sizi sürüm seçimine götürür.',
     contador: (n: number) => `Kullanılabilir: ${n}`,
     lenguajes: 'Diller ve araçlar',
-    instalando: (porcentaje: number) => `Kuruluyor… %${porcentaje}`,
     fallo: 'Kurulum tamamlanmadı.',
     dialogo: (nombre: string) => `${nombre} kur`,
     paraQue: {

@@ -30,10 +30,8 @@ export const p11bZh: TextosP11b = {
   },
   sinInstalar: {
     titulo: '未安装',
-    ayuda: '需要时可以添加的内容。“安装”会带您选择版本。',
     contador: (n: number) => `可用：${n}`,
     lenguajes: '语言和工具',
-    instalando: (porcentaje: number) => `正在安装… ${porcentaje}%`,
     fallo: '安装未完成。',
     dialogo: (nombre: string) => `安装 ${nombre}`,
     paraQue: {

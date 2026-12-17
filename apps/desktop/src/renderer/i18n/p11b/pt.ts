@@ -34,10 +34,8 @@ export const p11bPt: TextosP11b = {
   },
   sinInstalar: {
     titulo: 'Não instalados',
-    ayuda: 'O que você pode adicionar quando precisar. «Instalar» leva à escolha da versão.',
     contador: (n: number) => `Disponíveis: ${n}`,
     lenguajes: 'Linguagens e ferramentas',
-    instalando: (porcentaje: number) => `Instalando… ${porcentaje}%`,
     fallo: 'A instalação não terminou.',
     dialogo: (nombre: string) => `Instalar ${nombre}`,
     paraQue: {

@@ -19,6 +19,7 @@ import { qa022Fr } from './qa022/fr';
 import { r11Fr } from './r11/fr';
 import { textosP8 } from './p8';
 import { r17Fr } from './r17';
+import { r18Fr } from './r18';
 import { trasladoFr } from './traslado/fr';
 import { p10Fr } from './p10/fr';
 import { p4vozFr } from './p4voz/fr';
@@ -12850,6 +12851,7 @@ export const fr: Textos = {
   r11: r11Fr,
   p8: p8Fr,
   r17: r17Fr,
+  r18: r18Fr,
   traslado: trasladoFr,
   p10: p10Fr,
   p4voz: p4vozFr,

@@ -6,7 +6,11 @@ import { computed } from 'vue';
 import { mensajeDeError } from '../composables/useAccion';
 import { textos } from '../i18n';
 import { usePreferencias } from '../stores/preferencias';
-import { SECCIONES_HERRAMIENTAS, TARJETAS_POR_SECCION } from '../utilidades/herramientasSecciones';
+import {
+  SECCIONES_HERRAMIENTAS,
+  TARJETAS_POR_SECCION,
+  tarjetaDelSistema,
+} from '../utilidades/herramientasSecciones';
 
 /**
  * Casillas del perfil de uso (P5): una por módulo opcional del menú y una por tarjeta de
@@ -78,7 +82,7 @@ const restablecer = (): Promise<void> => guardar(() => preferencias.restablecerP
         <span class="titulo-subgrupo">{{ th.secciones[s] }}</span>
         <div class="rejilla">
           <NCheckbox
-            v-for="c in TARJETAS_POR_SECCION[s]"
+            v-for="c in TARJETAS_POR_SECCION[s].filter((x) => tarjetaDelSistema(x))"
             :key="c"
             :checked="preferencias.herramientaVisible(c)"
             :data-tarjeta="c"

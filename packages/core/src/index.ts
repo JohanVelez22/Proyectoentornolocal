@@ -469,6 +469,8 @@ export type { DistroWsl, EstadoWsl, ResultadoWsl } from './plataforma/wslWin';
 export type { ClaseEdicion, EdicionWindows } from './plataforma/edicionWin';
 export type { EstadoProteccion, ProteccionSistema } from './plataforma/proteccionSistemaWin';
 export type { DisponibilidadSandbox, MotivoSinSandbox } from './plataforma/sandboxWin';
+export { IDS_MAQUINAS_VIRTUALES } from './plataforma/maquinasVirtuales';
+export type { IdMaquinaVirtual, ProgramaMaquinaVirtual } from './plataforma/maquinasVirtuales';
 export type {
   EstadoSandboxGuiado,
   EstadoActivacionSandbox,

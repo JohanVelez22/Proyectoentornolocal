@@ -1,16 +1,19 @@
 <script setup lang="ts">
 /**
  * Servicios › «Sin instalar»: todo lo que falta, en tarjetas compactas con una línea de para qué
- * sirve y un «Instalar» que lleva a la pantalla exacta (la pestaña Versiones de ese servicio o
- * lenguaje). Apache y mongosh no tienen pestaña de Versiones: se instalan en un diálogo con el
- * mismo selector de siempre. Lo ya instalado no se repite aquí, tampoco lo que está en el sistema.
+ * sirve. «Instalar la última» busca la versión estable más nueva con huella segura y la instala aquí
+ * mismo, con su barra y «Cancelar»; «Elegir versión» lleva a la pestaña Versiones de ese servicio o
+ * lenguaje (Apache y mongosh no la tienen: abren un diálogo con el selector de siempre). Lo ya instalado no se repite aquí, tampoco lo que está en el sistema.
  */
-import { CloudDownloadOutline } from '@vicons/ionicons5';
-import { NButton, NIcon, NModal, NSkeleton } from 'naive-ui';
+import { CheckmarkCircle, CloudDownloadOutline, ListOutline } from '@vicons/ionicons5';
+import { NButton, NIcon, NModal, NProgress, NSkeleton, useMessage } from 'naive-ui';
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import type { ProgresoInstalacion } from '../../shared/api';
+import { api } from '../api';
+import { useAccion } from '../composables/useAccion';
 import { textos as tx } from '../i18n';
+import { useInstalarUltima } from '../stores/instalarUltima';
 import { useServicios, type InstalableCatalogo } from '../stores/servicios';
 import { esServicioConVersiones } from '../stores/versiones';
 import { instaladosCargados, TODOS_INSTALABLES } from '../utilidades/agregarServicio';
@@ -23,8 +26,15 @@ import LogoTecnologia from './LogoTecnologia.vue';
 const emit = defineEmits<{ versiones: [] }>();
 
 const t = tx.p11b.sinInstalar;
+const t18 = tx.r18.sinInstalar;
 const servicios = useServicios();
 const router = useRouter();
+const ultima = useInstalarUltima();
+const { ejecutar } = useAccion();
+const message = useMessage();
+
+/** Instalado desde esta pantalla: la tarjeta lo dice hasta que se sale de ella. */
+const recien = ref(new Set<string>());
 
 /**
  * Listo cuando se sabe qué servicios hay, qué lenguajes gestiona la app (o que falló la lectura)
@@ -40,11 +50,16 @@ const candidatos = computed<string[]>(() => [
   ...TODOS_INSTALABLES,
   ...(servicios.herramientas ?? []).map((h) => h.servicio),
 ]);
-/** Lo que se está descargando o falló ahora mismo sigue a la vista hasta que termine. */
+/** Lo que se descarga, falló o se acaba de instalar aquí sigue a la vista, con su resultado. */
 const enCurso = computed(
   () =>
     new Set<string>(
-      candidatos.value.filter((s) => servicios.progresoDe(s).some((p) => p.fase !== 'listo')),
+      candidatos.value.filter(
+        (s) =>
+          ultima.enMarcha.has(s) ||
+          recien.value.has(s) ||
+          servicios.progresoDe(s).some((p) => p.fase !== 'listo'),
+      ),
     ),
 );
 const grupos = computed(() =>
@@ -55,7 +70,7 @@ const grupos = computed(() =>
     servicios.lenguajesSistema,
   ),
 );
-const total = computed(() => totalSinInstalar(grupos.value));
+const total = computed(() => totalSinInstalar(grupos.value) - recien.value.size);
 
 const tituloGrupo = (clave: (typeof grupos.value)[number]['clave']): string =>
   clave === 'lenguajes' ? t.lenguajes : tx.instalar.grupos[clave];
@@ -78,13 +93,39 @@ const fallo = (id: string): ProgresoInstalacion | null =>
 /** Sin pestaña de Versiones (Apache, mongosh): se instala aquí, en un diálogo. */
 const enDialogo = ref<InstalableCatalogo | null>(null);
 
-function instalar(id: string): void {
+function elegirVersion(id: string): void {
   if (esServicioConVersiones(id)) {
     void router.push({ name: 'servicios.versiones', params: { servicio: id } });
   } else {
     enDialogo.value = id as InstalableCatalogo;
   }
 }
+
+async function instalar(id: string): Promise<void> {
+  const version = await ejecutar(`ultima-${id}`, () => ultima.instalar(id));
+  if (version === undefined) return;
+  if (version === null) {
+    message.warning(t18.sinHuella, { duration: 8000 });
+    elegirVersion(id);
+    return;
+  }
+  recien.value = new Set([...recien.value, id]);
+  if ((TODOS_INSTALABLES as readonly string[]).includes(id)) {
+    await ejecutar(`leer-${id}`, () => servicios.cargarInstalados(id as InstalableCatalogo));
+  }
+  void servicios.cargarHerramientas();
+  // ngrok no abre túneles sin la cuenta: su diálogo trae ese paso.
+  if (id === 'ngrok') enDialogo.value = 'ngrok';
+}
+
+type Seleccion = Parameters<ReturnType<typeof api>['instalador']['cancelar']>[0];
+const cancelar = (p: ProgresoInstalacion): Promise<unknown> =>
+  ejecutar(`cancelar-${p.servicio}`, () =>
+    api().instalador.cancelar({
+      servicio: p.servicio as Seleccion['servicio'],
+      version: p.version,
+    }),
+  );
 
 onMounted(() => {
   for (const s of TODOS_INSTALABLES) {
@@ -102,13 +143,13 @@ onMounted(() => {
     <CabeceraGrupo
       id="grupo-sin-instalar"
       :titulo="t.titulo"
-      :ayuda="t.ayuda"
+      :ayuda="t18.ayuda"
       :contador="listo ? t.contador(total) : undefined"
     />
 
     <div
       v-if="!listo"
-      class="wc-rejilla-tarjetas wc-rejilla-tarjetas--estrecha"
+      class="wc-rejilla-tarjetas wc-rejilla-tarjetas--ancha"
       aria-busy="true"
       data-testid="sin-instalar-cargando"
     >
@@ -123,7 +164,7 @@ onMounted(() => {
     <template v-else>
       <div v-for="g in grupos" :key="g.clave" class="bloque" :data-foco="g.foco">
         <h3 class="subtitulo">{{ tituloGrupo(g.clave) }}</h3>
-        <div class="wc-rejilla-tarjetas wc-rejilla-tarjetas--estrecha">
+        <div class="wc-rejilla-tarjetas wc-rejilla-tarjetas--ancha">
           <article
             v-for="s in g.servicios"
             :key="s"
@@ -136,18 +177,73 @@ onMounted(() => {
               <h4 :title="nombre(s)">{{ nombre(s) }}</h4>
             </header>
             <p class="para-que" data-testid="para-que">{{ paraQue(s) }}</p>
-            <p v-if="descarga(s)" class="avance" role="status" data-testid="instalando">
-              {{ t.instalando(Math.round(descarga(s)!.porcentaje)) }}
+            <!-- Con cifras, barra y porcentaje; mientras se busca la versión, barra en movimiento. -->
+            <div
+              v-if="descarga(s) || ultima.enMarcha.has(s)"
+              class="avance"
+              role="status"
+              data-testid="instalando"
+            >
+              <span class="avance-texto">
+                <span>{{
+                  descarga(s)
+                    ? `${tx.instalar.fases[descarga(s)!.fase]} · ${descarga(s)!.version}`
+                    : s === 'composer'
+                      ? tx.instalaciones.progreso.fases.instalando
+                      : t18.buscando
+                }}</span>
+                <span v-if="descarga(s)" class="porcentaje"
+                  >{{ Math.round(descarga(s)!.porcentaje) }} %</span
+                >
+              </span>
+              <NProgress
+                type="line"
+                :percentage="descarga(s) ? Math.round(descarga(s)!.porcentaje) : 100"
+                :class="{ buscando: !descarga(s) }"
+                :show-indicator="false"
+                :height="6"
+                processing
+                data-testid="barra-instalar"
+              />
+            </div>
+            <p v-else-if="recien.has(s)" class="hecho" role="status" data-testid="instalado-ahora">
+              <NIcon :size="16" aria-hidden="true"><CheckmarkCircle /></NIcon>
+              {{ ultima.hechas[s] ? t18.hecha(ultima.hechas[s]!) : tx.instalar.instalados }}
             </p>
             <!-- Un fallo se explica en una línea y trae su acción: volver a intentarlo. -->
             <p v-else-if="fallo(s)" class="fallo" role="alert" data-testid="fallo-instalar">
               {{ fallo(s)!.mensaje || t.fallo }}
             </p>
-            <footer class="pie">
+            <footer v-if="descarga(s)?.fase === 'descargando'" class="pie">
+              <NButton
+                size="small"
+                ghost
+                data-testid="cancelar-instalar"
+                @click="cancelar(descarga(s)!)"
+              >
+                {{ tx.acciones.cancelar }}
+              </NButton>
+            </footer>
+            <footer
+              v-else-if="!descarga(s) && !ultima.enMarcha.has(s) && !recien.has(s)"
+              class="pie"
+            >
+              <NButton
+                size="small"
+                type="primary"
+                ghost
+                data-testid="elegir-version"
+                @click="elegirVersion(s)"
+              >
+                <template #icon
+                  ><NIcon><ListOutline /></NIcon
+                ></template>
+                {{ t18.elegir }}
+              </NButton>
               <NButton
                 v-if="fallo(s)"
                 size="small"
-                type="primary"
+                type="success"
                 ghost
                 data-testid="reintentar-instalar"
                 @click="instalar(s)"
@@ -159,14 +255,13 @@ onMounted(() => {
                 size="small"
                 type="success"
                 ghost
-                :loading="!!descarga(s)"
                 data-testid="instalar"
                 @click="instalar(s)"
               >
                 <template #icon
                   ><NIcon><CloudDownloadOutline /></NIcon
                 ></template>
-                {{ tx.acciones.instalar }}
+                {{ t18.ultima }}
               </NButton>
             </footer>
           </article>
@@ -235,9 +330,35 @@ onMounted(() => {
   color: var(--wc-texto-secundario);
 }
 .avance {
-  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-1);
+  margin-top: auto;
   font-size: var(--wc-texto-xs);
+}
+.avance-texto {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--wc-esp-3);
+  color: var(--wc-texto-secundario);
+}
+.porcentaje {
+  flex: none;
   font-variant-numeric: tabular-nums;
+}
+/* Sin cifras todavía: la barra llena y suave dice «en marcha», no un porcentaje inventado. */
+.buscando {
+  opacity: 0.45;
+}
+.hecho {
+  display: flex;
+  align-items: center;
+  gap: var(--wc-esp-2);
+  min-height: 28px;
+  margin: auto 0 0;
+  font-size: var(--wc-texto-sm);
+  font-weight: 600;
+  color: var(--texto-ok);
 }
 .fallo {
   margin: 0;
@@ -247,6 +368,8 @@ onMounted(() => {
 }
 .pie {
   display: flex;
+  flex-wrap: wrap;
+  gap: var(--wc-esp-2);
   align-items: center;
   justify-content: flex-end;
   min-height: 28px;

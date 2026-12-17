@@ -163,7 +163,7 @@ const huellaTexto = computed(() =>
           v-if="f.bloqueada"
           size="small"
           ghost
-          type="error"
+          type="warning"
           :disabled="ocupada"
           @click="emit('resolver')"
         >

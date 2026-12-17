@@ -255,7 +255,7 @@ onMounted(() => {
         </NButton>
         <NButton
           size="small"
-          type="success"
+          type="info"
           ghost
           :title="textos.importar.titulo"
           @click="importando = true"
@@ -278,7 +278,7 @@ onMounted(() => {
           ></template>
           {{ tw.boton }}
         </NButton>
-        <NButton v-if="sitios.lista.length" size="small" type="success" ghost @click="nuevo">
+        <NButton v-if="sitios.lista.length" size="small" type="primary" ghost @click="nuevo">
           <template #icon
             ><NIcon><FolderOpen /></NIcon
           ></template>
@@ -303,7 +303,7 @@ onMounted(() => {
         ></template>
         {{ textos.nuevoProyecto.boton }}
       </NButton>
-      <NButton type="success" ghost @click="nuevo">
+      <NButton type="primary" ghost @click="nuevo">
         <template #icon
           ><NIcon><FolderOpen /></NIcon
         ></template>

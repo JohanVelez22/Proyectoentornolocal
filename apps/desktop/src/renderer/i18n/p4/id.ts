@@ -29,7 +29,7 @@ export const p4Id: TextosP4 = {
   temas: {
     marcar: 'Tandai sebagai favorit',
     quitar: 'Hapus dari favorit',
-    lleno: 'Anda sudah punya 6 favorit: hapus satu untuk menandai yang lain',
+    lleno: 'Anda sudah punya 5 favorit: hapus satu untuk menandai yang lain',
   },
   recordatorio: {
     previoTitulo: 'Pengingat segera tiba',

@@ -129,6 +129,8 @@ import type {
   EstadoPhpSitio,
   EstadoServidorWebSitio,
   EstadoPruebas,
+  IdMaquinaVirtual,
+  ProgramaMaquinaVirtual,
   DisponibilidadSandbox,
   EstadoSandboxGuiado,
   ResultadoActivacionSandbox,
@@ -1569,6 +1571,9 @@ export interface ApiEntorno {
   };
   sandbox: {
     disponibilidad(): Promise<DisponibilidadSandbox>;
+    /** Linux y macOS: programas de máquinas virtuales de ese sistema ([] en Windows). */
+    maquinasVirtuales(): Promise<ProgramaMaquinaVirtual[]>;
+    abrirMaquinaVirtual(id: IdMaquinaVirtual): Promise<void>;
     /** Estado para el asistente (sin administrador), con el reinicio programado si lo hay. */
     estadoGuiado(): Promise<EstadoSandboxGuiado>;
     /** Activa la característica (DISM, un UAC, sin reiniciar). */
@@ -4434,6 +4439,8 @@ export const RUTAS_IPC = [
   'pruebas.ejecutar',
   'pruebas.cancelar',
   'sandbox.disponibilidad',
+  'sandbox.maquinasVirtuales',
+  'sandbox.abrirMaquinaVirtual',
   'sandbox.vistaPrevia',
   'sandbox.abrir',
   'sandbox.estadoGuiado',

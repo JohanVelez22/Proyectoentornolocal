@@ -10,3 +10,7 @@ export function sistemaDe(plataforma: string): SistemaGrabacion {
   if (/^mac/i.test(plataforma)) return 'macos';
   return 'linux';
 }
+
+/** ¿La ventana corre en Windows? Solo un Linux o un macOS reconocidos dicen que no. */
+export const enWindows = (plataforma: string = navigator.platform): boolean =>
+  !/^(linux|mac|freebsd)/i.test(plataforma);

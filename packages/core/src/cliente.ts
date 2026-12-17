@@ -53,6 +53,7 @@ export {
   temasProtegidos,
   alternarTemaFavorito,
   MAX_TEMAS_FAVORITOS,
+  TEMAS_FAVORITOS_INICIALES,
   MIN_MINUTOS_REMOTOS,
   ARCHIVOS_SHELL,
   IDS_INTEGRACION,

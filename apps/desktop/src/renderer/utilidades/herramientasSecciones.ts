@@ -6,6 +6,8 @@
  * unificada en la pestaña correcta (`resolverHerramienta`).
  */
 
+import { enWindows } from './grabadora';
+
 export const SECCIONES_HERRAMIENTAS = [
   'codigo',
   'red',
@@ -94,6 +96,13 @@ export const TARJETAS_POR_SECCION: Record<SeccionHerramientas, readonly string[]
   ],
 };
 
+/** Tarjetas que solo tienen sentido en Windows (la de Windows Sandbox cambia de contenido). */
+const SOLO_WINDOWS: readonly string[] = ['wsl', 'edicionWindows'];
+
+/** ¿Se ofrece esta tarjeta en el sistema en que corre la ventana? */
+export const tarjetaDelSistema = (tarjeta: string, windows: boolean = enWindows()): boolean =>
+  windows || !SOLO_WINDOWS.includes(tarjeta);
+
 /** Todas las tarjetas en el orden en que se ven. */
 export const TARJETAS: readonly string[] = SECCIONES_HERRAMIENTAS.flatMap(
   (s) => TARJETAS_POR_SECCION[s],
@@ -156,7 +165,8 @@ export const CLAVES_TECNICAS: Readonly<Record<string, string>> = {
   entorno: 'path',
   json: 'jwt yaml',
   wsl: 'linux ubuntu',
-  windowsSandbox: 'sandbox wsb vm maquina virtual desechable aislado',
+  windowsSandbox:
+    'sandbox wsb vm maquina virtual desechable aislado qemu kvm boxes virtualbox utm parallels vmware',
   cron: 'crontab cronjob laravel schedule scheduler',
   colores: 'hex rgb hsl oklch wcag aa aaa css eyedropper',
   texto: 'camelcase pascalcase snake_case kebab-case slug uppercase lowercase utf-8 bytes',

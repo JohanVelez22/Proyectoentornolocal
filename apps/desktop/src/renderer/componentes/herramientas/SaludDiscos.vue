@@ -147,7 +147,7 @@ onMounted(() => void cargar());
         {{ t.actualizar }}
       </NButton>
       <NButton
-        type="info"
+        type="warning"
         ghost
         size="small"
         :loading="ocupado('discosAdmin')"

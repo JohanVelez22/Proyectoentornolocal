@@ -120,12 +120,13 @@ describe('Proyectos: una sola acción principal', () => {
       barra.indexOf('creandoProyecto = true') + 20,
     );
     expect(nuevo).toContain('type="primary"');
-    expect(barra.match(/type="primary"/g)).toHaveLength(1);
+    // Con relleno solo hay uno; los demás son contornos, cada uno con su color.
+    const botones = barra.match(/<NButton[^>]*>/g) ?? [];
+    expect(botones.filter((b) => !/\bghost\b/.test(b))).toHaveLength(1);
     const agregar = barra.slice(
       barra.indexOf('@click="nuevo"') - 120,
       barra.indexOf('@click="nuevo"'),
     );
     expect(agregar).toContain('ghost');
-    expect(agregar).not.toContain('type="primary"');
   });
 });

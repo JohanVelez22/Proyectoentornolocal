@@ -33,10 +33,8 @@ export const p11bJa: TextosP11b = {
   },
   sinInstalar: {
     titulo: '未インストール',
-    ayuda: '必要になったときに追加できるものです。「インストール」でバージョンの選択に進みます。',
     contador: (n: number) => `利用可能: ${n}`,
     lenguajes: '言語とツール',
-    instalando: (porcentaje: number) => `インストール中… ${porcentaje}%`,
     fallo: 'インストールが完了しませんでした。',
     dialogo: (nombre: string) => `${nombre} をインストール`,
     paraQue: {

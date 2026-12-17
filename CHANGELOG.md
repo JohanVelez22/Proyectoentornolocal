@@ -4,6 +4,27 @@ WolfCore Dev sigue [SemVer](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`. 
 
 Para preparar una versión nueva: suba el número en los tres `package.json` (raíz, `apps/desktop` y `packages/core`), agregue su sección arriba de esta lista y corra las pruebas (`versionado.test.ts` exige que coincidan).
 
+## Sin publicar
+
+### Novedades
+
+- Servicios › Sin instalar instala ahí mismo: «Instalar la última» descarga la versión estable más nueva con su barra de avance y «Cancelar»; «Elegir versión» lleva a la lista completa.
+- Temas favoritos: marque con la estrella hasta cinco y son los que salen en el botón de tema, junto a «Seguir al sistema».
+- Home a Pro: al pulsar la tarjeta de Home se ve qué incluía, y con Pro, qué cambia.
+- Ajustes › Control remoto reúne Telegram y WhatsApp: si están conectados y cómo abrirlos.
+- En Linux y macOS, donde no existe Windows Sandbox, la herramienta ofrece máquinas virtuales de ese sistema: GNOME Boxes, virt-manager (QEMU/KVM), UTM, VirtualBox, VMware Fusion y Parallels. Queda preparada para cuando WolfCore Dev salga en esos sistemas.
+
+### Aspecto
+
+- En cada proyecto, HTTPS, «Datos reales» y las demás etiquetas van juntas arriba, al lado del nombre.
+- MySQL pasa de naranja a verde azulado, como su logotipo.
+- Más botones con el color de lo que hacen, para no confundir dos seguidos: abrir, copiar, marcar, pausar o reanudar ya no comparten color.
+
+### Correcciones
+
+- La conversación de Telegram muestra siempre lo que usted escribió: los avisos de red repetidos la llenaban y borraban sus mensajes.
+- Zen-Pas se pone translúcido en cualquier zona, también sobre el menú y la barra superior. Si tapa un botón, el clic llega al botón; al detener el puntero encima, despierta y se puede abrir o mover.
+
 ## [0.3.1] - 2026-12-17
 
 ### Novedades

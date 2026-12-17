@@ -34,10 +34,8 @@ export const p11bHi: TextosP11b = {
   },
   sinInstalar: {
     titulo: 'इंस्टॉल नहीं',
-    ayuda: 'जो आप ज़रूरत पड़ने पर जोड़ सकते हैं। «इंस्टॉल करें» आपको संस्करण चुनने पर ले जाता है।',
     contador: (n: number) => `उपलब्ध: ${n}`,
     lenguajes: 'भाषाएँ और टूल',
-    instalando: (porcentaje: number) => `इंस्टॉल हो रहा है… ${porcentaje}%`,
     fallo: 'इंस्टॉलेशन पूरा नहीं हुआ।',
     dialogo: (nombre: string) => `${nombre} इंस्टॉल करें`,
     paraQue: {

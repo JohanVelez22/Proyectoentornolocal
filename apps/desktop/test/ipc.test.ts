@@ -919,6 +919,8 @@ describe('registrarIpc', () => {
         'pruebas.ejecutar',
         'pruebas.cancelar',
         'sandbox.disponibilidad',
+        'sandbox.maquinasVirtuales',
+        'sandbox.abrirMaquinaVirtual',
         'sandbox.vistaPrevia',
         'sandbox.abrir',
         'sandbox.estadoGuiado',

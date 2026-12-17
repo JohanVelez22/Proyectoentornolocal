@@ -1,62 +1,121 @@
 <script setup lang="ts">
-import { PaperPlaneOutline } from '@vicons/ionicons5';
-import { NButton, NCard, NSkeleton } from 'naive-ui';
-import { computed, onMounted } from 'vue';
+import { LogoWhatsapp, PaperPlaneOutline, PhonePortraitOutline } from '@vicons/ionicons5';
+import type { EstadoWhatsApp } from '@pel/core';
+import { NButton, NCard, NIcon, NSkeleton } from 'naive-ui';
+import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
+import { api } from '../api';
 import { textos } from '../i18n';
 import { useTelegram } from '../stores/telegram';
 import EstadoPunto from './EstadoPunto.vue';
 import TituloSeccion from './TituloSeccion.vue';
 
 /**
- * Ajustes › Telegram (P9a): una tarjeta corta con el estado y un acceso a la pantalla Telegram,
- * donde viven la conexión, la conversación, el modelo y los eventos. El índice de Ajustes sigue
- * llevando aquí (`#ajustes-telegram`).
+ * Ajustes › Control remoto: los dos canales (Telegram y WhatsApp) con su estado y el acceso a su
+ * pantalla, donde se configuran. El índice de Ajustes sigue llevando aquí (`#ajustes-telegram`).
  */
 const t = textos.ajustes.telegram;
-const tp = textos.telegramPantalla;
+const t18 = textos.r18.remoto;
 const router = useRouter();
 const telegram = useTelegram();
+const whatsapp = ref<EstadoWhatsApp | null>(null);
 
-onMounted(() => {
+onMounted(async () => {
   telegram.iniciar();
   void telegram.cargar().catch(() => undefined);
+  whatsapp.value = await api()
+    .whatsapp.estado()
+    .catch(() => null);
 });
 
-const estadoPunto = computed<'encendido' | 'apagado' | 'error'>(() => {
-  const x = telegram.indicador;
-  return x === 'conectado' ? 'encendido' : x === 'error' ? 'error' : 'apagado';
-});
-const textoEstado = computed(() => {
+const estadoTelegram = computed(() => {
   switch (telegram.indicador) {
     case 'conectado':
-      return t.estadoConectado;
+      return { punto: 'encendido', texto: t.estadoConectado } as const;
     case 'error':
-      return t.estadoError;
+      return { punto: 'error', texto: t.estadoError } as const;
     case 'desconectado':
-      return t.estadoDesconectado;
+      return { punto: 'apagado', texto: t.estadoDesconectado } as const;
     default:
-      return t.estadoSinConfigurar;
+      return { punto: 'apagado', texto: t.estadoSinConfigurar } as const;
   }
 });
+const estadoWhatsapp = computed(() => {
+  const e = whatsapp.value;
+  if (e?.config.activo) return { punto: 'encendido', texto: t18.waActivo } as const;
+  if (e?.token.configurada) return { punto: 'apagado', texto: t18.waApagado } as const;
+  return { punto: 'apagado', texto: t18.waSinConfigurar } as const;
+});
 
-function abrir(): void {
-  void router.push({ name: 'telegram', params: { pestana: 'conexion' } });
-}
+const abrir = (pestana: string): void => {
+  void router.push({ name: 'telegram', params: { pestana } });
+};
 </script>
 
 <template>
   <NCard size="small" class="tarjeta" data-foco="telegram-ajustes">
-    <template #header><TituloSeccion :icono="PaperPlaneOutline" :texto="t.titulo" /></template>
-    <template #header-extra>
-      <EstadoPunto v-if="telegram.estado" :estado="estadoPunto" :etiqueta="textoEstado" />
-    </template>
+    <template #header
+      ><TituloSeccion :icono="PhonePortraitOutline" :texto="textos.nav.telegram"
+    /></template>
+    <p class="ayuda-tarjeta">{{ t18.texto }}</p>
     <NSkeleton v-if="!telegram.estado" text :repeat="2" />
-    <template v-else>
-      <p class="ayuda-tarjeta">{{ tp.tarjetaAjustes.texto }}</p>
-      <NButton type="primary" data-testid="telegram-abrir" @click="abrir">
-        {{ tp.tarjetaAjustes.abrir }}
-      </NButton>
-    </template>
+    <ul v-else class="canales">
+      <li class="canal" data-canal-ajustes="telegram">
+        <NIcon :size="20" class="logo" aria-hidden="true"><PaperPlaneOutline /></NIcon>
+        <span class="info">
+          <strong>Telegram</strong><small>{{ t18.telegram }}</small>
+        </span>
+        <EstadoPunto :estado="estadoTelegram.punto" :etiqueta="estadoTelegram.texto" />
+        <NButton type="primary" ghost data-testid="telegram-abrir" @click="abrir('conexion')">
+          {{ textos.telegramPantalla.tarjetaAjustes.abrir }}
+        </NButton>
+      </li>
+      <li class="canal" data-canal-ajustes="whatsapp">
+        <NIcon :size="20" class="logo" aria-hidden="true"><LogoWhatsapp /></NIcon>
+        <span class="info">
+          <strong>WhatsApp</strong><small>{{ t18.whatsapp }}</small>
+        </span>
+        <EstadoPunto :estado="estadoWhatsapp.punto" :etiqueta="estadoWhatsapp.texto" />
+        <NButton type="primary" ghost data-testid="whatsapp-abrir" @click="abrir('whatsapp')">
+          {{ t18.abrirWhatsapp }}
+        </NButton>
+      </li>
+    </ul>
   </NCard>
 </template>
+
+<style scoped>
+.canales {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Nombre, estado y botón en columnas fijas: los dos canales quedan alineados entre sí. */
+.canal {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto minmax(150px, auto);
+  align-items: center;
+  gap: var(--wc-esp-2) var(--wc-esp-4);
+  padding: var(--wc-esp-3) 0;
+}
+.canal + .canal {
+  border-top: 1px solid var(--wc-borde-suave);
+}
+.canal:last-child {
+  padding-bottom: 0;
+}
+.logo {
+  color: var(--texto-enlace);
+}
+.info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.info small {
+  color: var(--wc-texto-secundario);
+  font-size: var(--wc-texto-xs);
+}
+</style>

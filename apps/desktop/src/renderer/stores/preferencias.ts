@@ -4,6 +4,7 @@ import {
   alternarTemaFavorito,
   IDS_TEMAS,
   MAX_TEMAS_FAVORITOS,
+  TEMAS_FAVORITOS_INICIALES,
   conVisibilidad,
   esPerfilBase,
   esPerfilUso,
@@ -46,7 +47,7 @@ export const usePreferencias = defineStore('preferencias', () => {
   const temaSistemaClaro = ref<IdTemaClaro>('claro');
   const temaSistemaOscuro = ref<IdTemaOscuro>('oscuro');
   /** Temas escondidos de la galería y de los menús (Personalizar lista). */
-  const temasOcultos = ref<IdTema[]>([]);
+  const temasOcultos = ref<IdTema[]>([...TEMAS_FAVORITOS_INICIALES]);
   /** P4b: temas marcados con la estrella en el selector rápido (arriba del menú, hasta 6). */
   const temasFavoritos = ref<IdTema[]>([]);
   const acento = ref<string | null>(null);
@@ -83,7 +84,10 @@ export const usePreferencias = defineStore('preferencias', () => {
     temaSistemaClaro.value = p.temaSistemaClaro ?? 'claro';
     temaSistemaOscuro.value = p.temaSistemaOscuro ?? 'oscuro';
     temasOcultos.value = [...(p.temasOcultos ?? [])];
-    temasFavoritos.value = [...(p.temasFavoritos ?? [])];
+    // Vacía = todavía no eligió: salen WolfCore claro y oscuro. La última estrella no se quita.
+    temasFavoritos.value = p.temasFavoritos?.length
+      ? [...p.temasFavoritos]
+      : [...TEMAS_FAVORITOS_INICIALES];
     acento.value = p.acento;
     asistenteVisto.value = p.asistenteVisto;
     asistenteConfigVisto.value = p.asistenteConfigVisto !== false;
@@ -178,8 +182,11 @@ export const usePreferencias = defineStore('preferencias', () => {
     });
   }
 
+  const esUltimoFavorito = (id: IdTema): boolean =>
+    temasFavoritos.value.length === 1 && temasFavoritos.value[0] === id;
   /** Marca o desmarca un tema como favorito (con el tope lleno, marcar otro no cambia nada). */
-  function alternarFavorito(id: IdTema): Promise<void> {
+  async function alternarFavorito(id: IdTema): Promise<void> {
+    if (esUltimoFavorito(id)) return;
     return guardar({ temasFavoritos: alternarTemaFavorito(temasFavoritos.value, id) });
   }
   const favoritosLlenos = computed(() => temasFavoritos.value.length >= MAX_TEMAS_FAVORITOS);
@@ -246,6 +253,7 @@ export const usePreferencias = defineStore('preferencias', () => {
     temasOcultos,
     temasFavoritos,
     favoritosLlenos,
+    esUltimoFavorito,
     alternarFavorito,
     protegidos,
     temasVisibles,

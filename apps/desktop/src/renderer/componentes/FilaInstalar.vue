@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { CloudDownloadOutline } from '@vicons/ionicons5';
-import { fuenteFirmaDe } from '@pel/core';
 import { NButton, NIcon, NProgress, NTag, type SelectOption } from 'naive-ui';
 import Desplegable from './Desplegable.vue';
 import LogoTecnologia from './LogoTecnologia.vue';
@@ -10,6 +9,7 @@ import type { ListadoVersiones, ProgresoInstalacion, VersionDisponible } from '.
 import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
 import { textos as tx } from '../i18n';
+import { conHuella } from '../stores/instalarUltima';
 import { useServicios, type InstalableCatalogo } from '../stores/servicios';
 import { useRouter } from 'vue-router';
 import { esServicioConVersiones, origenCatalogo, useVersiones } from '../stores/versiones';
@@ -38,13 +38,6 @@ const avisoCatalogo = computed(() => {
   return o.tipo === 'cache' ? t.catalogoCache(o.horas) : t.catalogoFijo;
 });
 
-/** Huella fuerte (SHA-256/512, o se pide a la fuente al instalar) o firma PGP de la fuente. */
-const conHuella = (v: VersionDisponible): boolean =>
-  fuenteFirmaDe(v) !== null ||
-  v.huellaDiferida === true ||
-  v.huella?.algoritmo === 'sha256' ||
-  v.huella?.algoritmo === 'sha512' ||
-  (!v.huella && !!v.sha256);
 const elegida = ref<string | null>(null);
 
 const instalados = computed(() => servicios.instalados[props.servicio] ?? []);

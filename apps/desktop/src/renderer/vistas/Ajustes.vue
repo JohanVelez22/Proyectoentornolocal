@@ -92,7 +92,7 @@ const etiquetas = computed<Record<SeccionAjustes, string>>(() => ({
   apariencia: textos.preferencias.titulo,
   perfilUso: textos.p5.titulo,
   avisos: t.avisos.titulo,
-  telegram: t.telegram.titulo,
+  telegram: textos.nav.telegram,
   funciones: textos.p11d.git.ajustesIndice,
   general: t.general,
   arranque: t.arranque.titulo,

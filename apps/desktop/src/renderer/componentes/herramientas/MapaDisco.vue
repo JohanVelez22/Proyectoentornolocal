@@ -319,7 +319,7 @@ const hayAlgo = computed(() => bloques.value.length > 0);
       <NButton
         v-if="foco && puedeEntrar(foco)"
         size="tiny"
-        type="primary"
+        type="info"
         ghost
         data-testid="mapa-entrar"
         @click="entrar(foco)"

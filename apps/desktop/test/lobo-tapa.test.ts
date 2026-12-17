@@ -1,43 +1,34 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import {
-  apartarLobo,
-  ASOMA_LOBO,
-  HUECO_LOBO_BASE,
-  huecoLobo,
-  SELECTOR_CONTROLES,
-  tapaAlgunControl,
-} from '../src/renderer/utilidades/arrastreLobo';
+import { HUECO_LOBO_BASE, huecoLobo } from '../src/renderer/utilidades/arrastreLobo';
 
 // QA final (I5): a 1024 px Lobo tapaba el «⋯» de un problema en Inicio y «Encender» de
 // Meilisearch. Si queda encima de un control, se vuelve casi transparente y deja pasar el clic.
-const caja = (left: number, top: number, w: number, h: number) => ({
-  left,
-  top,
-  right: left + w,
-  bottom: top + h,
-  width: w,
-  height: h,
-});
+const leerLobo = (): string =>
+  readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'componentes', 'Lobo.vue'), 'utf8');
 
 describe('Lobo no tapa controles', () => {
-  const lobo = caja(950, 780, 56, 56);
-  it('detecta un botón debajo y no cuenta los que no se cruzan ni los ocultos', () => {
-    expect(tapaAlgunControl(lobo, [caja(960, 790, 80, 28)])).toBe(true);
-    expect(tapaAlgunControl(lobo, [caja(800, 790, 100, 28)])).toBe(false);
-    expect(tapaAlgunControl(lobo, [caja(960, 790, 0, 0)])).toBe(false);
-    expect(tapaAlgunControl(lobo, [])).toBe(false);
+  it('el clic pasa al control, pero solo donde está el control: el resto de Lobo responde', () => {
+    const vue = leerLobo();
+    expect(vue).toMatch(/\.lobo\.pasa-clic\s*\{[^}]*pointer-events:\s*none/);
+    expect(vue).toContain("'pasa-clic': tapa && pasaClic");
+    expect(vue).toContain('if (esControl(bajoPunto(e.clientX, e.clientY)))');
+    // Todo Lobo sin responder mientras tapa algo es justo lo que se corrigió.
+    expect(vue).not.toMatch(/\.lobo\.tapa\s*\{[^}]*pointer-events/);
   });
 
-  it('solo mira controles del contenido y, al taparlos, deja pasar el clic', () => {
-    expect(SELECTOR_CONTROLES.startsWith('.contenido-interno')).toBe(true);
-    const vue = readFileSync(
-      path.join(__dirname, '..', 'src', 'renderer', 'componentes', 'Lobo.vue'),
-      'utf8',
-    );
-    expect(vue).toMatch(/\.lobo\.tapa\s*\{[^}]*pointer-events:\s*none/);
-    expect(vue).toContain('tapaAlgunControl(caja, controles)');
+  it('entero sobre un control no queda inalcanzable: al detenerse encima, despierta', () => {
+    const vue = leerLobo();
+    expect(vue).toContain('}, ESPERA_DESPERTAR_MS);');
+    expect(vue).toContain("addEventListener('pointerdown', noDespertar");
+  });
+
+  it('el foco que deja el ratón no lo mantiene opaco, y mira también al arrastrarlo', () => {
+    const vue = leerLobo();
+    expect(vue).toContain('if (conTeclado) alEntrarUso();');
+    expect(vue).toContain('watch([derecha, abajo], programarSolape);');
+    expect(vue).toContain('(enUso.value && !arrastre)');
   });
 });
 
@@ -67,28 +58,6 @@ describe('Hueco al final del contenido según dónde esté Lobo', () => {
   });
 });
 
-describe('Lobo se aparta al borde cuando tapa contenido', () => {
-  it('en la mitad derecha se desplaza hasta asomar 20 px por el borde (cabe en el relleno de 24)', () => {
-    // Ventana de 1280: Lobo en su sitio (16 px del borde) empieza en x = 1208.
-    const d = apartarLobo(1208, 56, 1280);
-    expect(d).toBe(1280 - ASOMA_LOBO - 1208);
-    expect(1208 + d).toBe(1280 - ASOMA_LOBO);
-    expect(ASOMA_LOBO).toBeLessThan(24);
-  });
-
-  it('si lo dejaron en la mitad izquierda no se mueve (solo se vuelve transparente)', () => {
-    expect(apartarLobo(100, 56, 1280)).toBe(0);
-  });
-
-  it('Lobo.vue mira también el contenido (no solo los controles) y vuelve al pasar el ratón o enfocarlo', () => {
-    const lobo = readFileSync(path.join(__dirname, '../src/renderer/componentes/Lobo.vue'), 'utf8');
-    expect(lobo).toContain('tapaContenido(r, caja)');
-    expect(lobo).toContain('@pointerenter="alEntrarUso"');
-    expect(lobo).toContain('@focusin="alEntrarUso"');
-    expect(lobo).toMatch(/prefers-reduced-motion: reduce\) \{\s*\.lobo,/);
-  });
-});
-
 describe('Lobo sobre contenido: mismo tamaño y sitio, solo translúcido (ronda usuario)', () => {
   it('no se encoge ni se desliza; se vuelve translúcido y el clic pasa solo sobre controles', () => {
     const v = readFileSync(
@@ -106,7 +75,7 @@ describe('Lobo sobre contenido: mismo tamaño y sitio, solo translúcido (ronda 
     expect(reglas.length).toBeGreaterThan(3);
     for (const [todo, cuerpo] of reglas) expect(cuerpo, todo).not.toMatch(/transform|scale\s*:/);
     expect(v).toMatch(/\.lobo\.apartado\s*\{\s*opacity: 0\.4;/);
-    expect(v).toMatch(/\.lobo\.tapa\s*\{[^}]*pointer-events: none/s);
-    expect(v).toContain('aparte.value = solapa && !sobreControl ? 1 : 0;');
+    expect(v).toContain('aparte.value = q.contenido && !tapa.value ? 1 : 0;');
+    expect(v).toMatch(/prefers-reduced-motion: reduce\) \{\s*\.lobo,/);
   });
 });

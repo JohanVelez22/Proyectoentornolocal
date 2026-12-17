@@ -33,10 +33,8 @@ export const p11bKo: TextosP11b = {
   },
   sinInstalar: {
     titulo: '설치되지 않음',
-    ayuda: '필요할 때 추가할 수 있는 항목입니다. «설치»를 누르면 버전 선택으로 이동합니다.',
     contador: (n: number) => `사용 가능: ${n}`,
     lenguajes: '언어 및 도구',
-    instalando: (porcentaje: number) => `설치 중… ${porcentaje}%`,
     fallo: '설치가 완료되지 않았습니다.',
     dialogo: (nombre: string) => `${nombre} 설치`,
     paraQue: {

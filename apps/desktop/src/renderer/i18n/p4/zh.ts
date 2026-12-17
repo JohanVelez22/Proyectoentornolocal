@@ -29,7 +29,7 @@ export const p4Zh: TextosP4 = {
   temas: {
     marcar: '标记为收藏',
     quitar: '取消收藏',
-    lleno: '已有 6 个收藏：请先取消一个再标记其他主题',
+    lleno: '已有 5 个收藏：请先取消一个再标记其他主题',
   },
   recordatorio: {
     previoTitulo: '提醒即将到来',

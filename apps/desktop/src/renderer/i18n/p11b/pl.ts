@@ -34,10 +34,8 @@ export const p11bPl: TextosP11b = {
   },
   sinInstalar: {
     titulo: 'Niezainstalowane',
-    ayuda: 'To, co można dodać w razie potrzeby. „Zainstaluj” prowadzi do wyboru wersji.',
     contador: (n: number) => `Dostępne: ${n}`,
     lenguajes: 'Języki i narzędzia',
-    instalando: (porcentaje: number) => `Instalowanie… ${porcentaje}%`,
     fallo: 'Instalacja nie została ukończona.',
     dialogo: (nombre: string) => `Zainstaluj ${nombre}`,
     paraQue: {

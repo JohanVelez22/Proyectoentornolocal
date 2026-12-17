@@ -12,6 +12,7 @@ import { qa022Es } from './qa022/es';
 import { r11Es } from './r11/es';
 import { textosP8 } from './p8';
 import { r17Es } from './r17';
+import { r18Es } from './r18';
 import { trasladoEs } from './traslado/es';
 import { p10Es } from './p10/es';
 import { p4vozEs } from './p4voz/es';
@@ -12548,6 +12549,7 @@ export const es = {
   r11: r11Es,
   p8: p8Es,
   r17: r17Es,
+  r18: r18Es,
   traslado: trasladoEs,
   p10: p10Es,
   p4voz: p4vozEs,

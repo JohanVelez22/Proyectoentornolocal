@@ -443,10 +443,11 @@ p.wc-descripcion-vista:not(.wc-cabecera-vista *) {
   align-items: center;
   gap: var(--wc-esp-3);
 }
+/* Junto al texto quedan a la derecha (las empuja la cabecera); si no caben y bajan, empiezan a la izquierda. */
 .wc-acciones-vista {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
+  justify-content: flex-start;
   gap: var(--wc-esp-2);
   min-width: 0;
   max-width: 100%;
@@ -1048,13 +1049,13 @@ html.cambiando-tema *::after {
  * texto, para no tocar el contraste. Los tonos parten del logotipo de cada uno, separados entre sí.
  */
 [data-marca='mysql'] {
-  --wc-marca-rgb: 232, 145, 45;
+  --wc-marca-rgb: 22, 178, 170;
 }
 [data-marca='mariadb'] {
   --wc-marca-rgb: 192, 112, 138;
 }
 [data-marca='postgresql'] {
-  --wc-marca-rgb: 74, 144, 217;
+  --wc-marca-rgb: 72, 132, 232;
 }
 [data-marca='mongodb'] {
   --wc-marca-rgb: 63, 166, 90;
