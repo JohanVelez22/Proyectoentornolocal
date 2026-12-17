@@ -4,7 +4,7 @@ WolfCore Dev sigue [SemVer](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`. 
 
 Para preparar una versión nueva: suba el número en los tres `package.json` (raíz, `apps/desktop` y `packages/core`), agregue su sección arriba de esta lista y corra las pruebas (`versionado.test.ts` exige que coincidan).
 
-## Sin publicar
+## [0.3.2] - 2026-12-17
 
 ### Novedades
 
@@ -27,6 +27,7 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 
 ### Aspecto
 
+- Las notificaciones salen arriba a la derecha, con fondo sólido: ya no tapan a Zen-Pas ni el botón de enviar del Chat.
 - JSON reserva el sitio del resultado desde el principio, como SQL.
 - En cada proyecto, HTTPS, «Datos reales» y las demás etiquetas van juntas arriba, al lado del nombre.
 - MySQL pasa de naranja a verde azulado, como su logotipo.
