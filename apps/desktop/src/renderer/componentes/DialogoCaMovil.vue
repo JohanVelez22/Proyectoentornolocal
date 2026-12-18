@@ -124,7 +124,7 @@ onBeforeUnmount(() => {
         <p v-else class="tenue" role="status">{{ t.abriendo }}</p>
         <code v-if="abierta && !vencida" class="texto">{{ abierta.url }}</code>
         <p v-if="abierta && !vencida" class="tenue">{{ t.expira(minutos) }}</p>
-        <NButton type="primary" ghost v-if="vencida" size="small" @click="abrir">{{
+        <NButton v-if="vencida" type="primary" ghost size="small" @click="abrir">{{
           t.reabrir
         }}</NButton>
       </div>

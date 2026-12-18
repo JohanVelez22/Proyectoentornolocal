@@ -570,9 +570,9 @@ async function aplicar(): Promise<void> {
               <small v-if="p.gestores.length === 0" class="herr-tenue">{{ t.sinGestor }}</small>
             </template>
             <NButton
+              v-if="p.probar && p.instalado"
               type="info"
               ghost
-              v-if="p.probar && p.instalado"
               size="small"
               :data-testid="`piezas-probar-${p.id}`"
               @click="probar(p)"
@@ -720,9 +720,9 @@ async function aplicar(): Promise<void> {
               <small v-if="p.gestores.length === 0" class="herr-tenue">{{ t.sinGestor }}</small>
             </template>
             <NButton
+              v-if="p.probar && p.instalado"
               type="info"
               ghost
-              v-if="p.probar && p.instalado"
               size="small"
               :data-testid="`piezas-probar-${p.id}`"
               @click="probar(p)"

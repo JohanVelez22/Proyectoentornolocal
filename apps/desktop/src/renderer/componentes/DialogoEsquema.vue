@@ -102,8 +102,8 @@ const lista = (c: string[]): string => c.join(', ');
     :style="{ width: '1100px', maxWidth: 'calc(100vw - 32px)' }"
   >
     <NButton
-      ghost
       v-if="desdeDiagrama"
+      ghost
       size="small"
       class="volver"
       data-testid="esquema-volver-diagrama"

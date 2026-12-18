@@ -222,9 +222,9 @@ async function ejecutar(cual: 'cambiar' | 'volver'): Promise<void> {
 
         <template v-else-if="paso === 'volver' && plan?.anteriorGuardado">
           <NButton
+            v-if="confirmando !== 'volver'"
             type="warning"
             ghost
-            v-if="confirmando !== 'volver'"
             :disabled="ocupado"
             @click="pedir('volver')"
           >

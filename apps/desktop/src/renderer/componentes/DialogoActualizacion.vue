@@ -77,8 +77,8 @@ const ocupadoDescarga = computed(
           >{{ t.omitir }}</NButton
         >
         <NButton
-          ghost
           v-if="e?.fase !== 'descargando'"
+          ghost
           :disabled="act.ocupado !== null"
           @click="act.masTarde()"
         >

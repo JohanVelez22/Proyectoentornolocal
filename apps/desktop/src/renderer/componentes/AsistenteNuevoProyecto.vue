@@ -953,7 +953,7 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
       <div class="pie">
         <template v-if="fase === 'asistente'">
           <NButton ghost @click="emit('cerrar')">{{ textos.acciones.cancelar }}</NButton>
-          <NButton ghost v-if="paso > 0" @click="atras">{{ t.botones.atras }}</NButton>
+          <NButton v-if="paso > 0" ghost @click="atras">{{ t.botones.atras }}</NButton>
           <NButton
             v-if="paso < 2"
             type="primary"

@@ -625,8 +625,8 @@ const perfilTexto = (p: string | null): string =>
       <template #footer>
         <div class="botones">
           <NButton
-            ghost
             ref="botonCancelarQuitar"
+            ghost
             data-testid="mi-red-quitar-cancelar"
             @click="quitando = null"
             >{{ textos.acciones.cancelar }}</NButton
@@ -664,8 +664,8 @@ const perfilTexto = (p: string | null): string =>
       <template #footer>
         <div class="botones">
           <NButton
-            ghost
             ref="botonCancelarEscaneo"
+            ghost
             data-testid="mi-red-escaneo-cancelar"
             @click="confirmandoEscaneo = false"
             >{{ textos.acciones.cancelar }}</NButton
@@ -699,8 +699,8 @@ const perfilTexto = (p: string | null): string =>
       <template #footer>
         <div class="botones">
           <NButton
-            ghost
             ref="botonCancelarVelocidad"
+            ghost
             data-testid="mi-red-velocidad-cancelar"
             @click="confirmandoVelocidad = false"
             >{{ textos.acciones.cancelar }}</NButton

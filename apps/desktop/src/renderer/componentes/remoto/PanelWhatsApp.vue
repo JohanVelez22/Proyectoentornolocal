@@ -493,9 +493,9 @@ watch(
               >{{ t.comprobarPlantilla }}</NButton
             >
             <NButton
+              v-if="c.plantillaEstado === 'APPROVED'"
               type="info"
               ghost
-              v-if="c.plantillaEstado === 'APPROVED'"
               size="small"
               :loading="ocupado('probar')"
               data-testid="whatsapp-probar-plantilla"

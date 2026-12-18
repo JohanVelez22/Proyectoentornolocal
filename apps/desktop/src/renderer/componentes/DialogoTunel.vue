@@ -445,7 +445,7 @@ async function guardar(): Promise<void> {
         >
           {{ t.guardarToken }}
         </NButton>
-        <NButton ghost v-if="cambiandoToken" @click="cambiandoToken = false">
+        <NButton v-if="cambiandoToken" ghost @click="cambiandoToken = false">
           {{ textos.acciones.cancelar }}
         </NButton>
       </div>

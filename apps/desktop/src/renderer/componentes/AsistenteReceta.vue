@@ -869,7 +869,7 @@ function alCambiarVisible(v: boolean): void {
           </NButton>
         </template>
         <template v-else>
-          <NButton ghost v-if="corriendo" :loading="ocupado('cancelar')" @click="cancelar">
+          <NButton v-if="corriendo" ghost :loading="ocupado('cancelar')" @click="cancelar">
             {{ ocupado('cancelar') ? t.cancelando : t.cancelar }}
           </NButton>
           <NButton

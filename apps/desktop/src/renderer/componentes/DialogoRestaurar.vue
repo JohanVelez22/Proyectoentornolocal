@@ -236,9 +236,9 @@ function cerrar(): void {
         </template>
         <template v-else>
           <NButton
+            v-if="operacion?.estado === 'error' && !operacion.trasReemplazo"
             type="info"
             ghost
-            v-if="operacion?.estado === 'error' && !operacion.trasReemplazo"
             size="small"
             @click="volverADatos"
           >

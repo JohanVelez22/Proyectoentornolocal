@@ -37,7 +37,8 @@ export const r19Zh: TextosR19 = {
     eventoAyuda: '提前两天提醒；如有具体时间，还会提前 1 小时和 10 分钟提醒。',
   },
   bot: {
-    reservado: '为尊重项目的完整性，不允许提供此信息。我很乐意说明如何使用 WolfCore Dev 的任何功能。',
+    reservado:
+      '为尊重项目的完整性，不允许提供此信息。我很乐意说明如何使用 WolfCore Dev 的任何功能。',
     esto: '这是您已记录的内容：',
     nada: '目前没有任何记录。',
     mas: (n: number): string => `还有 ${n} 项`,
@@ -125,7 +126,8 @@ export const r19Zh: TextosR19 = {
     sinTexto: '无描述。',
     responder: '您的回复',
     publicar: '发布回复',
-    confirmar: (repo: string, usuario: string): string => `将以您的账户（${usuario}）发布到 ${repo}，任何能看到该仓库的人都能看到。`,
+    confirmar: (repo: string, usuario: string): string =>
+      `将以您的账户（${usuario}）发布到 ${repo}，任何能看到该仓库的人都能看到。`,
     publicada: '回复已发布',
     bloqueada: '此对话已锁定，无法评论。',
     verTodo: '查看星标、分支和版本',
@@ -139,18 +141,24 @@ export const r19Zh: TextosR19 = {
     masModelos: '更多模型',
     claveGratis: '使用免费密钥…',
     respaldo: (p: string): string => `${p} 无法回答，已由本机模型回答。`,
-    suscripcion: (donde: string): string => `已经订阅 Claude、ChatGPT 或 Gemini？这些订阅需配合其官方程序使用，见${donde}。聊天和助手使用 API 密钥（有免费的）或本机模型。`,
+    suscripcion: (donde: string): string =>
+      `已经订阅 Claude、ChatGPT 或 Gemini？这些订阅需配合其官方程序使用，见${donde}。聊天和助手使用 API 密钥（有免费的）或本机模型。`,
     supertonic: (i: string): string => `4 种语音，支持 ${i}。体积不到 Kokoro 的一半，速度更快。`,
-    geminiGratis: '使用 Google AI Studio 密钥即可免费使用非常自然的语音，每日有限额。在免费层级，Google 可能会使用文本改进其产品。',
-    lecturaIntro: '默认在这台电脑上朗读回答。如果您更喜欢 Google Gemini（用您的密钥免费）、OpenAI 或其他兼容服务商的语音，请在这里选择。Telegram 机器人仍使用这台电脑的语音回答。',
-    lecturaSinProveedor: '没有提供语音的服务商。请添加 Google Gemini（用 AI Studio 密钥免费）、OpenAI 或支持 /audio/speech 的兼容服务商。',
-    lecturaAgregar: 'Google Gemini 有免费语音，OpenAI 也提供语音（gpt-4o-mini-tts）：在“添加服务商”中选择其一。',
+    geminiGratis:
+      '使用 Google AI Studio 密钥即可免费使用非常自然的语音，每日有限额。在免费层级，Google 可能会使用文本改进其产品。',
+    lecturaIntro:
+      '默认在这台电脑上朗读回答。如果您更喜欢 Google Gemini（用您的密钥免费）、OpenAI 或其他兼容服务商的语音，请在这里选择。Telegram 机器人仍使用这台电脑的语音回答。',
+    lecturaSinProveedor:
+      '没有提供语音的服务商。请添加 Google Gemini（用 AI Studio 密钥免费）、OpenAI 或支持 /audio/speech 的兼容服务商。',
+    lecturaAgregar:
+      'Google Gemini 有免费语音，OpenAI 也提供语音（gpt-4o-mini-tts）：在“添加服务商”中选择其一。',
   },
   raiz: {
     etiqueta: '在浏览器中打开的文件夹',
     misma: '项目文件夹',
     ayuda: '会自动识别。仅当页面空白或出现 404 时才更改。',
-    subio: (carpeta: string): string => `您选择了项目的公共文件夹。将使用整个项目的文件夹：${carpeta}`,
+    subio: (carpeta: string): string =>
+      `您选择了项目的公共文件夹。将使用整个项目的文件夹：${carpeta}`,
     bajo: (carpeta: string): string => `项目位于所选文件夹内。将使用：${carpeta}`,
   },
   permiso: {
@@ -159,7 +167,8 @@ export const r19Zh: TextosR19 = {
     falta: 'Windows 每次都会询问',
     dar: '不再询问',
     quitar: '恢复询问',
-    ayuda: '添加域名时 Windows 会请求权限。只需接受一次，之后创建站点不再弹窗。仅适用于 .test 等本地域名。',
+    ayuda:
+      '添加域名时 Windows 会请求权限。只需接受一次，之后创建站点不再弹窗。仅适用于 .test 等本地域名。',
     hecho: '完成：之后创建站点不会再弹出 Windows 窗口。',
     retirado: '添加域名时 Windows 将再次请求权限。',
     fallo: '未授予权限。没关系：需要时 Windows 会询问。',
@@ -171,7 +180,8 @@ export const r19Zh: TextosR19 = {
     causas: {
       carpeta: '所选文件夹没有首页。请选择项目文件夹或其 public 文件夹。',
       sitio_desconocido: 'Web 服务器还不认识此站点。请用“编辑”打开并保存，以重新登记。',
-      host_rechazado: '项目不接受此域名。请在其设置的允许主机中加入 .test（Django 中为 settings.py 的 ALLOWED_HOSTS）。',
+      host_rechazado:
+        '项目不接受此域名。请在其设置的允许主机中加入 .test（Django 中为 settings.py 的 ALLOWED_HOSTS）。',
       proceso: '项目的服务器已关闭或仍在启动。请启动后再次检查。',
       php: 'PHP 没有响应。请在“服务”中重启。',
       dependencias: '缺少项目依赖。请重新执行准备步骤来安装。',

@@ -486,9 +486,9 @@ onBeforeUnmount(() => {
               >{{ t.reto.detener }}</NButton
             >
             <NButton
+              v-else
               type="warning"
               ghost
-              v-else
               data-testid="restablecer-reto"
               @click="restablecer"
               >{{ t.reto.restablecer }}</NButton

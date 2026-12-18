@@ -348,7 +348,7 @@ const textoCodigo = (codigo: string | undefined, datos?: Record<string, string |
         >
           {{ motivoNo }}
         </p>
-        <NButton ghost v-if="fase === 'importando'" :loading="cancelando" @click="cancelar">{{
+        <NButton v-if="fase === 'importando'" ghost :loading="cancelando" @click="cancelar">{{
           t.resultado.cancelar
         }}</NButton>
         <NButton v-else-if="fase === 'fin'" type="primary" @click="emit('cerrar')">{{

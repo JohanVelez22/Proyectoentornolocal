@@ -722,8 +722,8 @@ const recientes = computed(() => [...accesos.value].reverse());
         <template #footer>
           <div class="botones">
             <NButton
-              ghost
               ref="botonCancelar"
+              ghost
               data-testid="compartir-cancelar"
               @click="confirmando = false"
               >{{ textos.acciones.cancelar }}</NButton

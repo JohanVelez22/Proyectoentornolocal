@@ -1467,8 +1467,8 @@ const tituloPaso = computed(() => {
         >
         <span class="espacio" />
         <NButton
-          ghost
           v-if="actual > 0"
+          ghost
           size="medium"
           data-atras
           :disabled="ocupado"

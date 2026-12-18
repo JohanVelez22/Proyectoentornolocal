@@ -32,12 +32,14 @@ export const r19Ja: TextosR19 = {
     tarde: '後で通知',
     hora: '時刻まで表示しない',
     insistir: '事前にも知らせる',
-    insistirAyuda: '2日前から、プログラムを開いたときと日中の4時間ごとに、応答するか時刻になるまで表示します。',
+    insistirAyuda:
+      '2日前から、プログラムを開いたときと日中の4時間ごとに、応答するか時刻になるまで表示します。',
     evento: 'この予定を知らせる',
     eventoAyuda: '2日前から。時刻がある場合は1時間前と10分前にも知らせます。',
   },
   bot: {
-    reservado: 'プロジェクトの保護のため、その情報はお伝えできません。WolfCore Dev の使い方なら喜んでご説明します。',
+    reservado:
+      'プロジェクトの保護のため、その情報はお伝えできません。WolfCore Dev の使い方なら喜んでご説明します。',
     esto: '登録されている内容です：',
     nada: '今のところ何も登録されていません。',
     mas: (n: number): string => `ほか ${n} 件`,
@@ -52,7 +54,8 @@ export const r19Ja: TextosR19 = {
   },
   chat: {
     guardarTodos: (n: number): string => `${n} 個のファイルを保存`,
-    guardarTodosAyuda: 'フォルダーを選ぶと、すべて名前付きで保存されます。既存のものは置き換えません。',
+    guardarTodosAyuda:
+      'フォルダーを選ぶと、すべて名前付きで保存されます。既存のものは置き換えません。',
     guardados: (n: number): string => `${n} 個のファイルを保存しました`,
     guardarRespuesta: '名前を付けて保存…',
     guardado: '保存しました',
@@ -66,16 +69,19 @@ export const r19Ja: TextosR19 = {
   },
   githubFicha: {
     nombre: 'GitHub',
-    descripcion: 'サイトを開かずに、リポジトリのスター、報告された問題、コメント、変更、ブランチ、ダウンロード数を確認できます。',
+    descripcion:
+      'サイトを開かずに、リポジトリのスター、報告された問題、コメント、変更、ブランチ、ダウンロード数を確認できます。',
   },
   github: {
-    conectar: 'アカウントを接続すると、リポジトリの状況を確認できます。閲覧のみで、確認なしに公開されることはありません。',
+    conectar:
+      'アカウントを接続すると、リポジトリの状況を確認できます。閲覧のみで、確認なしに公開されることはありません。',
     buscar: 'リポジトリを検索',
     seguir: 'フォロー',
     seguirAyuda: '任意のリポジトリをフォロー：所有者/名前 を入力するか、アドレスを貼り付けます。',
     dejar: 'フォロー解除',
     siguiendo: 'フォロー中',
-    perdido: (repo: string): string => `GitHub で ${repo} が見つかりません。名前の変更、非公開化、または削除の可能性があります。`,
+    perdido: (repo: string): string =>
+      `GitHub で ${repo} が見つかりません。名前の変更、非公開化、または削除の可能性があります。`,
     vacio: 'リポジトリはまだありません。「プロジェクト」から公開するか、フォローしてください。',
     volver: 'すべてのリポジトリ',
     privado: '非公開',
@@ -125,7 +131,8 @@ export const r19Ja: TextosR19 = {
     sinTexto: '説明はありません。',
     responder: '返信',
     publicar: '返信を投稿',
-    confirmar: (repo: string, usuario: string): string => `${repo} にあなたのアカウント（${usuario}）で投稿され、リポジトリを見られる人全員に表示されます。`,
+    confirmar: (repo: string, usuario: string): string =>
+      `${repo} にあなたのアカウント（${usuario}）で投稿され、リポジトリを見られる人全員に表示されます。`,
     publicada: '返信を投稿しました',
     bloqueada: 'この会話にはコメントできません。',
     verTodo: 'スター・ブランチ・リリースを見る',
@@ -134,24 +141,33 @@ export const r19Ja: TextosR19 = {
   },
   ia: {
     pensar: 'じっくり考える',
-    pensarSi: '「じっくり考える」がオンです。モデルは推論してから答えるため時間がかかります。クリックすると直接答えます。',
+    pensarSi:
+      '「じっくり考える」がオンです。モデルは推論してから答えるため時間がかかります。クリックすると直接答えます。',
     pensarNo: 'モデルは直接答えます（最速）。難しい質問をじっくり考えさせるにはクリックします。',
     masModelos: 'その他のモデル',
     claveGratis: '無料のキーを使う…',
     respaldo: (p: string): string => `${p} が応答できなかったため、このPCのモデルが答えました。`,
-    suscripcion: (donde: string): string => `Claude、ChatGPT、Gemini を契約済みですか？その契約は「${donde}」にある公式プログラムで使います。チャットとアシスタントは API キー（無料のものもあります）かこのPCのモデルを使います。`,
-    supertonic: (i: string): string => `4 種類の音声。対応言語: ${i}。Kokoro の半分以下のサイズで、より高速です。`,
-    geminiGratis: 'Google AI Studio のキーがあれば、とても自然な音声を無料で使えます（1日の上限あり）。無料枠では、Google が製品改善のためにテキストを使うことがあります。',
-    lecturaIntro: '既定では、回答はこのパソコンで読み上げます。Google Gemini（ご自身のキーで無料）、OpenAI、その他の互換プロバイダーの音声を使いたい場合は、ここで選んでください。Telegram ボットは引き続きこのパソコンの音声で答えます。',
-    lecturaSinProveedor: '音声のあるプロバイダーがありません。Google Gemini（AI Studio のキーで無料）、OpenAI、または /audio/speech に対応した互換プロバイダーを追加してください。',
-    lecturaAgregar: 'Google Gemini には無料の音声があり、OpenAI も音声（gpt-4o-mini-tts）を提供しています。「プロバイダーを追加」でどちらかを選んでください。',
+    suscripcion: (donde: string): string =>
+      `Claude、ChatGPT、Gemini を契約済みですか？その契約は「${donde}」にある公式プログラムで使います。チャットとアシスタントは API キー（無料のものもあります）かこのPCのモデルを使います。`,
+    supertonic: (i: string): string =>
+      `4 種類の音声。対応言語: ${i}。Kokoro の半分以下のサイズで、より高速です。`,
+    geminiGratis:
+      'Google AI Studio のキーがあれば、とても自然な音声を無料で使えます（1日の上限あり）。無料枠では、Google が製品改善のためにテキストを使うことがあります。',
+    lecturaIntro:
+      '既定では、回答はこのパソコンで読み上げます。Google Gemini（ご自身のキーで無料）、OpenAI、その他の互換プロバイダーの音声を使いたい場合は、ここで選んでください。Telegram ボットは引き続きこのパソコンの音声で答えます。',
+    lecturaSinProveedor:
+      '音声のあるプロバイダーがありません。Google Gemini（AI Studio のキーで無料）、OpenAI、または /audio/speech に対応した互換プロバイダーを追加してください。',
+    lecturaAgregar:
+      'Google Gemini には無料の音声があり、OpenAI も音声（gpt-4o-mini-tts）を提供しています。「プロバイダーを追加」でどちらかを選んでください。',
   },
   raiz: {
     etiqueta: 'ブラウザーで開くフォルダー',
     misma: 'プロジェクトのフォルダー',
     ayuda: '自動で認識されます。ページが空白または 404 になる場合だけ変更してください。',
-    subio: (carpeta: string): string => `プロジェクトの公開フォルダーが選ばれました。プロジェクト全体のフォルダーを使います: ${carpeta}`,
-    bajo: (carpeta: string): string => `プロジェクトは選んだフォルダーの中にあります。使用するフォルダー: ${carpeta}`,
+    subio: (carpeta: string): string =>
+      `プロジェクトの公開フォルダーが選ばれました。プロジェクト全体のフォルダーを使います: ${carpeta}`,
+    bajo: (carpeta: string): string =>
+      `プロジェクトは選んだフォルダーの中にあります。使用するフォルダー: ${carpeta}`,
   },
   permiso: {
     titulo: 'ドメインの許可',
@@ -159,7 +175,8 @@ export const r19Ja: TextosR19 = {
     falta: 'Windows が毎回確認します',
     dar: '今後確認しない',
     quitar: '再び確認する',
-    ayuda: 'ドメインを追加すると Windows が許可を求めます。一度承認すれば、以後のサイトはウィンドウなしで作成されます。.test などのローカルドメインだけが対象です。',
+    ayuda:
+      'ドメインを追加すると Windows が許可を求めます。一度承認すれば、以後のサイトはウィンドウなしで作成されます。.test などのローカルドメインだけが対象です。',
     hecho: '完了しました。以後のサイトは Windows の確認なしで作成されます。',
     retirado: 'ドメインの追加時に Windows が再び許可を求めます。',
     fallo: '許可されませんでした。問題ありません。必要なときに Windows が確認します。',
@@ -169,22 +186,35 @@ export const r19Ja: TextosR19 = {
     titulo: (sitio: string): string => `${sitio} は開けますか？`,
     codigo: (codigo: number): string => `ブラウザーにエラー ${codigo} が表示されます。`,
     causas: {
-      carpeta: '選択したフォルダーにトップページがありません。プロジェクトのフォルダーか公開フォルダーを選んでください。',
-      sitio_desconocido: 'Web サーバーはまだこのサイトを認識していません。「編集」で開いて保存すると再登録されます。',
-      host_rechazado: 'プロジェクトがこのドメインを受け付けません。設定の許可ホストに .test を追加してください（Django では settings.py の ALLOWED_HOSTS）。',
+      carpeta:
+        '選択したフォルダーにトップページがありません。プロジェクトのフォルダーか公開フォルダーを選んでください。',
+      sitio_desconocido:
+        'Web サーバーはまだこのサイトを認識していません。「編集」で開いて保存すると再登録されます。',
+      host_rechazado:
+        'プロジェクトがこのドメインを受け付けません。設定の許可ホストに .test を追加してください（Django では settings.py の ALLOWED_HOSTS）。',
       proceso: 'プロジェクトのサーバーが停止中か起動中です。起動してから再確認してください。',
       php: 'PHP が応答しません。「サービス」で再起動してください。',
-      dependencias: 'プロジェクトの依存関係がありません。準備をやり直してインストールしてください。',
+      dependencias:
+        'プロジェクトの依存関係がありません。準備をやり直してインストールしてください。',
       clave_app: 'アプリケーションキー (APP_KEY) がありません。準備をやり直して生成してください。',
-      base_apagada: 'データベースが停止中か、別のポートを使っています。「サービス」で起動し、.env の DB_PORT を確認してください。',
-      base_falta: '.env のデータベースがありません。準備をやり直すと、作成するかバックアップを復元します。',
-      base_clave: 'データベースがユーザー名かパスワードを拒否しました。.env の DB_USERNAME と DB_PASSWORD を確認してください。',
-      base_tablas: 'データベースにテーブルがありません。準備をやり直すと、テーブルを作成するかバックアップを復元します。',
-      base_controlador: 'PHP にこのデータベース用の拡張がありません。「サービス」の PHP 設定で有効にしてください。',
-      compilar: 'ビルド済みのスタイルとスクリプトがありません。準備をやり直してビルドしてください。',
-      sin_portada: 'プロジェクトは動作していますが、トップのアドレスにページがありません。/admin や /api など別のアドレスをお試しください。',
-      tarda: 'プロジェクトの応答に時間がかかっています。初回は正常な場合もあります。1 分待ってから再確認してください。',
-      error_proyecto: 'サーバーは動作していますが、プロジェクトのコードでエラーが起きています。正確な原因はログにあります。',
+      base_apagada:
+        'データベースが停止中か、別のポートを使っています。「サービス」で起動し、.env の DB_PORT を確認してください。',
+      base_falta:
+        '.env のデータベースがありません。準備をやり直すと、作成するかバックアップを復元します。',
+      base_clave:
+        'データベースがユーザー名かパスワードを拒否しました。.env の DB_USERNAME と DB_PASSWORD を確認してください。',
+      base_tablas:
+        'データベースにテーブルがありません。準備をやり直すと、テーブルを作成するかバックアップを復元します。',
+      base_controlador:
+        'PHP にこのデータベース用の拡張がありません。「サービス」の PHP 設定で有効にしてください。',
+      compilar:
+        'ビルド済みのスタイルとスクリプトがありません。準備をやり直してビルドしてください。',
+      sin_portada:
+        'プロジェクトは動作していますが、トップのアドレスにページがありません。/admin や /api など別のアドレスをお試しください。',
+      tarda:
+        'プロジェクトの応答に時間がかかっています。初回は正常な場合もあります。1 分待ってから再確認してください。',
+      error_proyecto:
+        'サーバーは動作していますが、プロジェクトのコードでエラーが起きています。正確な原因はログにあります。',
     },
     acciones: {
       editar: 'サイトを編集',
