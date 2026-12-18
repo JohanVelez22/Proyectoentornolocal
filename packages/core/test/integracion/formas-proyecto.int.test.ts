@@ -33,6 +33,8 @@ const D = Number(process.env.WOLF_DESFASE ?? 0);
 const PUERTOS = { nginx: 18389 + D, https: 18743 + D, postgresql: 15632 + D, mcp: 17990 + D };
 const base = path.join(os.tmpdir(), `pel-formas-${randomBytes(4).toString('hex')}`);
 const proyectos = `${base}-proyectos`;
+// Importar rechaza AppData (y con razón): su carpeta va en el perfil, como la de un usuario.
+const importados = path.join(os.homedir(), `${path.basename(base)}-importados`);
 const hostsCopia = path.join(base, 'hosts-copia');
 const log = (...a: unknown[]): void => console.log('[formas]', ...a);
 const ENV_PRUEBA: Record<string, string> = {
@@ -233,7 +235,9 @@ describe.skipIf(!esWindows)('Las demás formas de tener un proyecto (real)', () 
     if (esWindows) {
       limpiarBase(base, log);
       limpiarBase(proyectos, log);
-      rmSync(proyectos, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 });
+      limpiarBase(importados, log);
+      for (const d of [proyectos, importados])
+        rmSync(d, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 });
     }
     for (const [k, v] of Object.entries(envPrevio)) {
       if (v === undefined) delete process.env[k];
@@ -295,6 +299,13 @@ describe.skipIf(!esWindows)('Las demás formas de tener un proyecto (real)', () 
         conArchivos: true,
         excluirExtra: [],
       });
+      // «Instalar lo que falta», como el asistente.
+      for (const f of await x.requisitosProyecto({ tipo: 'laravel', plantilla: p.id })) {
+        if (f.estado === 'listo') continue;
+        expect(f.estado, f.servicio).toBe('instalar');
+        log('falta', f.servicio, f.version);
+        await x.instalador.instalar((await x.buscarVersion(f.servicio as never, f.version!))!);
+      }
       const r = await x.crearProyecto(
         {
           tipo: 'laravel',
@@ -328,9 +339,10 @@ describe.skipIf(!esWindows)('Las demás formas de tener un proyecto (real)', () 
         destino: archivo,
         clave: 'Clave-de-prueba-1',
       });
+      mkdirSync(importados, { recursive: true });
       const r = await x.importarProyecto(archivo, {
         origen: 'paquete',
-        carpeta: proyectos,
+        carpeta: importados,
         nombreCarpeta: 'importado',
         dominio: 'importado.test',
         restaurarBase: false,
