@@ -1,5 +1,6 @@
 import type { HallazgoRevision, ResultadoRevision, TipoHallazgo } from '../../shared/api';
 import { textos } from '../i18n';
+import { sinDatosPersonales } from './ayudaError';
 
 /** Textos y cuentas de «Revisar mi proyecto». */
 
@@ -41,4 +42,23 @@ export function informeTexto(r: ResultadoRevision, fecha: string): string {
     lineas.push('');
   }
   return lineas.join('\n').trimEnd();
+}
+
+/** Tope de la pregunta: el panel admite 800 caracteres. */
+const MAX_PREGUNTA = 780;
+
+/** Pregunta a Zen-Pas con todos los problemas, los graves primero, sin claves ni nombres de usuario. */
+export function preguntaConTodo(r: ResultadoRevision, nombre: string): string {
+  const t = textos.r19.revision;
+  const lineas = r.hallazgos.map(
+    (h) =>
+      `- [${t.nivel[h.nivel]}] ${tituloHallazgo(h.tipo)} (${h.total}): ${h.casos
+        .slice(0, 1)
+        .map((c) => textoCaso(c).slice(0, 130))
+        .join('; ')}`,
+  );
+  const texto = sinDatosPersonales(`${t.pregunta(nombre)}\n${lineas.join('\n')}`)
+    // Una ruta muy larga seguida parece una clave, y el panel no la dejaría enviar.
+    .replace(/[A-Za-z0-9+/_=-]{32,}/g, (m) => `${m.slice(0, 24)}…`);
+  return texto.length > MAX_PREGUNTA ? `${texto.slice(0, MAX_PREGUNTA)}…` : texto;
 }

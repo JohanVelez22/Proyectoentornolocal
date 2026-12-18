@@ -99,6 +99,9 @@ export const id: TextosParciales = {
       'pruebas.en_curso': 'Pengujian proyek ini sudah berjalan.',
       'pruebas.sin_gestor':
         'Node proyek ini tidak menyertakan corepack untuk menjalankan {gestor}: gunakan npm atau pasang versi Node lain.',
+      'revision.sin_confirmar': 'Perbaikan harus dikonfirmasi dulu.',
+      'revision.sin_copia':
+        'Basis data tidak dapat disalin, jadi tidak ada yang diubah. Pastikan menyala di Layanan dan ruang disk cukup.',
       'revision.opcion_invalida': 'Opsi pemeriksaan tidak valid.',
       'revision.no_disponible':
         'Pemeriksaan belum tersedia. Tutup dan buka lagi WolfCore Dev, lalu coba lagi.',

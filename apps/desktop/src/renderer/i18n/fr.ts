@@ -169,6 +169,9 @@ export const fr: Textos = {
       'pruebas.en_curso': 'Les tests de ce projet sont déjà en cours.',
       'pruebas.sin_gestor':
         'Le Node de ce projet n’inclut pas corepack pour lancer {gestor} : utilisez npm ou installez une autre version de Node.',
+      'revision.sin_confirmar': 'La correction doit d’abord être confirmée.',
+      'revision.sin_copia':
+        'La base n’a pas pu être copiée, rien n’a donc été modifié. Vérifiez qu’elle est démarrée dans Services et qu’il reste de l’espace disque.',
       'revision.opcion_invalida': 'Les options de vérification ne sont pas valides.',
       'revision.no_disponible':
         'La vérification n’est pas disponible. Fermez et rouvrez WolfCore Dev, puis réessayez.',

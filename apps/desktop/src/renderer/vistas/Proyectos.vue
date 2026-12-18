@@ -223,6 +223,7 @@ watch(
     if (p.accion === 'editar') editar(s);
     else if (p.accion === 'preparar') revisarReceta(s);
     else if (p.accion === 'env') envDe.value = s;
+    else if (p.accion === 'revisar') revisandoDe.value = s;
     else registros.value = s;
   },
   { immediate: true },

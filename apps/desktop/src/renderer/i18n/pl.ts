@@ -105,6 +105,9 @@ export const pl: TextosParciales = {
       'pruebas.en_curso': 'Testy tego projektu są już uruchomione.',
       'pruebas.sin_gestor':
         'Node tego projektu nie zawiera corepack do uruchomienia {gestor}: użyj npm lub zainstaluj inną wersję Node.',
+      'revision.sin_confirmar': 'Najpierw potwierdź naprawę.',
+      'revision.sin_copia':
+        'Nie udało się skopiować bazy, więc nic nie zmieniono. Sprawdź w Usługach, czy działa, i czy jest miejsce na dysku.',
       'revision.opcion_invalida': 'Opcje kontroli są nieprawidłowe.',
       'revision.no_disponible':
         'Kontrola jest teraz niedostępna. Uruchom ponownie WolfCore Dev i spróbuj jeszcze raz.',

@@ -339,5 +339,28 @@ export const r19Ja: TextosR19 = {
     },
     reales:
       'このプロジェクトは実データを使っています。点検はページを開くだけですが、開くとデータが変わるページに備え、先にデータベースをバックアップしてください。',
+    arreglo: {
+      encender_base: 'データベースを起動',
+      dependencias: '足りないものを入れる',
+      clave_app: 'プロジェクトキーを作成',
+      base: 'データベースを作成',
+      tablas: '足りないテーブルを作成',
+      compilar: 'スタイルをビルド',
+      imagenes: 'アップロード画像をリンク',
+    },
+    arreglarTodo: (n: number): string => `直せるものを直す（${n}）`,
+    arreglar: '直す',
+    confirmar: (nombre: string): string => `${nombre} を直しますか？`,
+    seHara: 'プロジェクトで次の操作を行います。コードは変更しません。',
+    conCopia: '先にデータベースのコピーを保存します。失敗した場合は何も変更しません。',
+    arreglando: '修正中… 数分かかることがあります。',
+    hecho: '修正しました。確認のためもう一度点検します。',
+    sinArreglar: '修正を完了できませんでした。',
+    copiaEn: (ruta: string): string => `データベースのコピー：${ruta}`,
+    preguntarTodo: 'すべて Zen-Pas に聞く',
+    pregunta: (nombre: string): string =>
+      `プロジェクト ${nombre} を点検した結果です。何から、どう直せばよいか順に教えてください。`,
+    doctorTitulo: '修正が必要なプロジェクト',
+    verYArreglar: '確認して直す',
   },
 };

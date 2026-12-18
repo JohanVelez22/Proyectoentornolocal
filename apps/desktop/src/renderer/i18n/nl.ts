@@ -101,6 +101,9 @@ export const nl: TextosParciales = {
       'pruebas.en_curso': 'De tests van dit project lopen al.',
       'pruebas.sin_gestor':
         'De Node van dit project bevat geen corepack om {gestor} uit te voeren: gebruik npm of installeer een andere Node-versie.',
+      'revision.sin_confirmar': 'Het herstel moet eerst worden bevestigd.',
+      'revision.sin_copia':
+        'De database kon niet worden gekopieerd, dus er is niets veranderd. Controleer bij Services of die draait en of er schijfruimte is.',
       'revision.opcion_invalida': 'De controleopties zijn ongeldig.',
       'revision.no_disponible':
         'De controle is nu niet beschikbaar. Sluit en open WolfCore Dev en probeer het opnieuw.',

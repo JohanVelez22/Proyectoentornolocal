@@ -111,7 +111,9 @@ import {
   PATRON_COPIA,
   type ConfigCopias,
   EJECUTORES_PRUEBAS,
+  ARREGLOS_REVISION,
   PAGINAS_REVISION,
+  type ArregloRevision,
   type OpcionesRevision,
   type EjecutorPruebas,
   MAX_BYTES_DOCUMENTO,
@@ -1542,6 +1544,16 @@ export function servidorWebSitio(v: unknown): 'nginx' | 'apache' {
 }
 
 /** «Revisar mi proyecto»: solo estas tres opciones, con su tipo exacto. */
+export function arreglosRevision(v: unknown): ArregloRevision[] {
+  if (!Array.isArray(v) || !v.length || v.length > ARREGLOS_REVISION.length)
+    throw new Error('Arreglos no válidos');
+  return v.map((x) => {
+    const a = ARREGLOS_REVISION.find((y) => y === x);
+    if (!a) throw new Error('Arreglo desconocido');
+    return a;
+  });
+}
+
 export function opcionesRevision(v: unknown): OpcionesRevision {
   const o = v !== null && typeof v === 'object' && !Array.isArray(v) ? (v as object) : {};
   const { maxPaginas, externos, conSesion, ...resto } = o as Record<string, unknown>;

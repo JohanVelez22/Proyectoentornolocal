@@ -343,5 +343,28 @@ export const r19Pt: TextosR19 = {
     },
     reales:
       'Este projeto usa dados reais. A revisão só abre páginas, mas faça antes uma cópia do banco, caso alguma altere dados ao abrir.',
+    arreglo: {
+      encender_base: 'Ligar o banco de dados',
+      dependencias: 'Instalar o que falta',
+      clave_app: 'Criar a chave do projeto',
+      base: 'Criar o banco de dados',
+      tablas: 'Criar as tabelas que faltam',
+      compilar: 'Compilar os estilos',
+      imagenes: 'Vincular as imagens enviadas',
+    },
+    arreglarTodo: (n: number): string => `Corrigir o possível (${n})`,
+    arreglar: 'Corrigir',
+    confirmar: (nombre: string): string => `Corrigir ${nombre}?`,
+    seHara: 'Isto é o que será feito no seu projeto. Seu código não é alterado.',
+    conCopia: 'Antes é salva uma cópia do banco. Se a cópia falhar, nada é alterado.',
+    arreglando: 'Corrigindo… Pode levar alguns minutos.',
+    hecho: 'Correção aplicada. Revisando de novo para confirmar.',
+    sinArreglar: 'Não foi possível concluir a correção.',
+    copiaEn: (ruta: string): string => `Cópia do banco: ${ruta}`,
+    preguntarTodo: 'Perguntar tudo ao Zen-Pas',
+    pregunta: (nombre: string): string =>
+      `Revisei meu projeto ${nombre} e saiu isto. O que corrijo primeiro e como, passo a passo?`,
+    doctorTitulo: 'Projetos com algo a corrigir',
+    verYArreglar: 'Ver e corrigir',
   },
 };

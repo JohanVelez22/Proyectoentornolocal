@@ -100,6 +100,9 @@ export const ja: TextosParciales = {
       'pruebas.en_curso': 'このプロジェクトのテストはすでに実行中です。',
       'pruebas.sin_gestor':
         'このプロジェクトの Node には {gestor} を実行する corepack がありません。npm を使うか、別の Node バージョンをインストールしてください。',
+      'revision.sin_confirmar': '修正の確認が必要です。',
+      'revision.sin_copia':
+        'データベースをコピーできなかったため、何も変更していません。「サービス」で起動しているか、ディスクに空きがあるか確認してください。',
       'revision.opcion_invalida': '点検の設定が正しくありません。',
       'revision.no_disponible':
         '点検は現在利用できません。WolfCore Dev を開き直してお試しください。',

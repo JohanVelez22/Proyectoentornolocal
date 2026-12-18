@@ -159,6 +159,22 @@ Antes de publicar, o cuando algo no va bien, pulse **Revisar mi proyecto** en **
 
 Cada problema trae **Pedir ayuda a Zen-Pas** con la pregunta ya escrita, y los errores internos, **Ver registros**. **Copiar el informe** deja todo en texto para pegarlo en un correo. Al repetir la revisión se dice cuántos problemas quedaron arreglados.
 
+### Arreglar lo que encontró
+
+Cuando la causa es conocida, el problema trae un botón ámbar que lo arregla, y **Arreglar lo posible** los aplica todos en orden:
+
+- **Encender la base de datos**, si está apagada.
+- **Crear la base de datos** o **Crear las tablas que faltan**. Antes se guarda una copia en **Documentos › WolfCore Dev › Respaldos**; si la copia falla, no se cambia nada.
+- **Instalar lo que falta**, **Compilar los estilos**, **Crear la clave del proyecto** y **Enlazar las imágenes subidas**.
+
+Primero se le enseña exactamente qué se va a ejecutar, y no se hace nada sin su permiso. Al terminar, el proyecto se revisa otra vez para confirmar que quedó resuelto. Si la base está en otro servidor, no se toca.
+
+Los fallos de su propio código (un enlace mal escrito, un cálculo) no se arreglan solos. **Preguntar por todo a Zen-Pas** le deja escrito el informe para que le diga por dónde empezar, y usted decide.
+
+**Doctor** enseña arriba los proyectos cuya última revisión dejó algo por arreglar, con **Ver y arreglar**.
+
+### Opciones
+
 - **Páginas que revisar:** hasta 10, 30 o 100. De las páginas iguales (como `/productos/1`, `/productos/2`…) se abren unas pocas y del resto se comprueba que existan.
 - **Iniciar sesión antes de revisar:** abre una ventana para que entre con su usuario; al cerrarla se revisan también las páginas privadas. La sesión se olvida al terminar.
 - **Comprobar también los enlaces a otros sitios:** pregunta a esos sitios si la página existe. Necesita Internet.

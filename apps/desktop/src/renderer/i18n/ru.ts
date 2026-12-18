@@ -104,6 +104,9 @@ export const ru: TextosParciales = {
       'pruebas.en_curso': 'Тесты этого проекта уже выполняются.',
       'pruebas.sin_gestor':
         'В Node этого проекта нет corepack для запуска {gestor}: используйте npm или установите другую версию Node.',
+      'revision.sin_confirmar': 'Исправление нужно подтвердить.',
+      'revision.sin_copia':
+        'Не удалось скопировать базу, поэтому ничего не изменено. Проверьте, что она включена в «Службах» и на диске есть место.',
       'revision.opcion_invalida': 'Недопустимые параметры проверки.',
       'revision.no_disponible':
         'Проверка сейчас недоступна. Перезапустите WolfCore Dev и повторите попытку.',

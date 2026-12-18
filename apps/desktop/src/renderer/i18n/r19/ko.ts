@@ -334,5 +334,28 @@ export const r19Ko: TextosR19 = {
     },
     reales:
       '이 프로젝트는 실제 데이터를 사용합니다. 점검은 페이지만 열지만, 열 때 데이터가 바뀌는 경우에 대비해 먼저 DB를 백업하세요.',
+    arreglo: {
+      encender_base: '데이터베이스 켜기',
+      dependencias: '누락된 것 설치',
+      clave_app: '프로젝트 키 만들기',
+      base: '데이터베이스 만들기',
+      tablas: '누락된 테이블 만들기',
+      compilar: '스타일 빌드',
+      imagenes: '업로드한 이미지 연결',
+    },
+    arreglarTodo: (n: number): string => `가능한 것 고치기 (${n})`,
+    arreglar: '고치기',
+    confirmar: (nombre: string): string => `${nombre}을(를) 고칠까요?`,
+    seHara: '프로젝트에서 다음 작업을 합니다. 코드는 바꾸지 않습니다.',
+    conCopia: '먼저 데이터베이스 사본을 저장합니다. 실패하면 아무것도 바꾸지 않습니다.',
+    arreglando: '고치는 중… 몇 분 걸릴 수 있습니다.',
+    hecho: '고쳤습니다. 확인을 위해 다시 점검합니다.',
+    sinArreglar: '고치기를 마치지 못했습니다.',
+    copiaEn: (ruta: string): string => `데이터베이스 사본: ${ruta}`,
+    preguntarTodo: '전부 Zen-Pas에게 묻기',
+    pregunta: (nombre: string): string =>
+      `프로젝트 ${nombre}을(를) 점검한 결과입니다. 무엇부터 어떻게 고치면 되나요? 단계별로 알려 주세요.`,
+    doctorTitulo: '고칠 것이 있는 프로젝트',
+    verYArreglar: '보고 고치기',
   },
 };

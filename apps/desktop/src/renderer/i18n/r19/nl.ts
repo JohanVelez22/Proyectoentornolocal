@@ -347,5 +347,29 @@ export const r19Nl: TextosR19 = {
     },
     reales:
       'Dit project gebruikt echte gegevens. De controle opent alleen pagina’s, maar maak eerst een back-up van de database voor het geval er een gegevens wijzigt.',
+    arreglo: {
+      encender_base: 'Database starten',
+      dependencias: 'Ontbrekende installeren',
+      clave_app: 'Projectsleutel maken',
+      base: 'Database aanmaken',
+      tablas: 'Ontbrekende tabellen maken',
+      compilar: 'Stijlen bouwen',
+      imagenes: 'Geüploade afbeeldingen koppelen',
+    },
+    arreglarTodo: (n: number): string => `Herstel wat kan (${n})`,
+    arreglar: 'Herstellen',
+    confirmar: (nombre: string): string => `${nombre} herstellen?`,
+    seHara: 'Dit wordt in uw project gedaan. Uw code verandert niet.',
+    conCopia:
+      'Eerst wordt een kopie van de database bewaard. Lukt dat niet, dan verandert er niets.',
+    arreglando: 'Bezig met herstellen… Dit kan enkele minuten duren.',
+    hecho: 'Herstel toegepast. Er wordt opnieuw gecontroleerd ter bevestiging.',
+    sinArreglar: 'Het herstel kon niet worden voltooid.',
+    copiaEn: (ruta: string): string => `Databasekopie: ${ruta}`,
+    preguntarTodo: 'Alles aan Zen-Pas vragen',
+    pregunta: (nombre: string): string =>
+      `Ik controleerde mijn project ${nombre} en dit kwam eruit. Wat herstel ik eerst en hoe, stap voor stap?`,
+    doctorTitulo: 'Projecten met iets te herstellen',
+    verYArreglar: 'Bekijken en herstellen',
   },
 };

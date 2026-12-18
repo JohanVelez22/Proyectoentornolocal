@@ -1,11 +1,14 @@
 import { mkdtempSync, rmSync } from 'node:fs';
 import os from 'node:os';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { analizarVisita } from '../src/revision/analizar';
+import { causaDelRegistro } from '../src/revision/arreglos';
 import { formaDe, normalizar, puedeCambiarAlgo } from '../src/revision/enlaces';
 import { agrupar, contarResueltos, recorrerProyecto } from '../src/revision/motor';
-import { RevisionSitios } from '../src/revision/revision';
+import type { PasoReceta } from '../src/proyectos/config';
+import { RevisionSitios, type BaseRevision } from '../src/revision/revision';
 import {
   ResultadoRevisionSchema,
   type DomPagina,
@@ -384,13 +387,46 @@ describe('RevisionSitios', () => {
     base = mkdtempSync(path.join(os.tmpdir(), 'pel-revision-'));
   });
   afterEach(() => rmSync(base, { recursive: true, force: true }));
+  let confiado = true;
+  let phpSitio: string | null = null;
+  let laBase: BaseRevision | null = null;
+  const correr = vi.fn<(s: Sitio, p: PasoReceta[]) => Promise<{ estado: 'lista' }>>();
+  const RECETA: PasoReceta[] = (
+    [
+      'composer-install',
+      'key-generate',
+      'bd-crear',
+      'migrar',
+      'storage-link',
+      'npm-ci',
+      'npm-build',
+    ] as const
+  ).map((tipo) => ({
+    id: tipo,
+    tipo,
+    titulo: tipo,
+    ...(tipo === 'migrar' ? { args: { semilla: true } } : {}),
+  }));
   const crear = (n: NavegadorRevision | null) => {
     const emitidos: string[] = [];
     const s = new RevisionSitios({
       rutas: { resultadoRevision: (id) => path.join(base, 'run', `${id}.json`) },
-      leerSitios: async () => [{ id: 's1', dominio: 'demo.test' } as Sitio],
+      leerSitios: async () => [
+        {
+          id: 's1',
+          nombre: 'Demo',
+          dominio: 'demo.test',
+          carpeta: base,
+          confiado,
+          php: phpSitio,
+          puertoProxy: null,
+        } as Sitio,
+      ],
       urlDe: async () => `${O}/`,
       secretos: async () => ['clavesupersecreta'],
+      receta: async () => RECETA,
+      correr,
+      base: async () => laBase,
       emitir: (e) => emitidos.push(e.tipo),
     });
     if (n) s.fijarNavegador(() => n);
@@ -431,5 +467,130 @@ describe('RevisionSitios', () => {
     });
     await expect(s.iniciar('nada', OPC)).rejects.toMatchObject({ codigo: 'proyectos.no_existe' });
     await expect(s.iniciar('s1', OPC)).rejects.toMatchObject({ codigo: 'revision.no_disponible' });
+  });
+
+  describe('arreglos de un clic', () => {
+    const SIN_TABLA = 'SQLSTATE[42S02]: Base table or view not found: 1146 Table';
+    const fallando = (texto: string): NavegadorRevision =>
+      navegador({ '/': con('/x'), '/x': { codigo: 500, dom: dom({ texto }) } });
+    beforeEach(() => {
+      confiado = true;
+      laBase = { apagada: null, copiar: async () => 'C:/copia.sql' };
+      correr.mockReset();
+      correr.mockResolvedValue({ estado: 'lista' });
+    });
+
+    it.each([
+      [SIN_TABLA, 'tablas', ['migrar']],
+      // SQLite sin su archivo: las migraciones lo crean.
+      ['Database file at path [C:/x/database.sqlite] does not exist.', 'tablas', ['migrar']],
+      ["SQLSTATE[HY000] [1049] Unknown database 'x'", 'base', ['bd-crear', 'migrar']],
+      ['No application encryption key has been specified.', 'clave_app', ['key-generate']],
+      ['Vite manifest not found at: x', 'compilar', ['npm-ci', 'npm-build']],
+      [
+        "Uncaught Error: Failed opening required 'C:/x/vendor/autoload.php'",
+        'dependencias',
+        ['composer-install', 'npm-ci'],
+      ],
+    ])('%s → %s', async (texto, arreglo, pasos) => {
+      const { s } = crear(fallando(texto));
+      await s.iniciar('s1', OPC);
+      expect((await s.estado('s1')).arreglos).toMatchObject([
+        { arreglo, tipos: ['error_servidor'] },
+      ]);
+      expect(await s.arreglar('s1', [arreglo as 'tablas'], true)).toMatchObject({
+        ok: true,
+        hechos: [arreglo],
+      });
+      const dados = correr.mock.calls[0]![1];
+      expect(dados.map((p) => p.tipo)).toEqual(pasos);
+      expect(dados.every((p) => p.args?.['semilla'] === undefined)).toBe(true);
+    });
+
+    it('con los errores ocultos, lo que falta en la carpeta da la causa', async () => {
+      await mkdir(base, { recursive: true });
+      await writeFile(path.join(base, 'composer.json'), '{}');
+      phpSitio = '8.4';
+      const { s } = crear(fallando('Server Error'));
+      await s.iniciar('s1', OPC);
+      expect((await s.estado('s1')).arreglos).toMatchObject([{ arreglo: 'dependencias' }]);
+      phpSitio = null;
+      await rm(path.join(base, 'composer.json'));
+    });
+
+    it('lee la causa del registro de Laravel y no hace caso de errores viejos', async () => {
+      const dir = path.join(base, 'storage', 'logs');
+      await mkdir(dir, { recursive: true });
+      const log = path.join(dir, 'laravel.log');
+      const linea = (hora: string, texto: string): string =>
+        `[2026-12-18 ${hora}] local.ERROR: ${texto}\n`;
+      const clave = 'No application encryption key has been specified. {"exception":"x"}';
+      const hace = new Date(Date.now() - 20_000);
+      // Reconocida aunque después se escriba otro error que no dice nada.
+      await writeFile(log, linea('10:00:00', clave) + linea('10:00:02', 'Cannot modify header'));
+      expect(await causaDelRegistro(base, hace)).toBe('clave_app');
+      await writeFile(log, linea('09:00:00', clave) + linea('10:00:02', 'Cannot modify header'));
+      expect(await causaDelRegistro(base, hace)).toBeNull();
+      await writeFile(log, linea('10:00:00', clave));
+      expect(await causaDelRegistro(base, new Date(Date.now() + 60_000))).toBeNull();
+      expect(await causaDelRegistro(path.join(base, 'nada'), hace)).toBeNull();
+    });
+
+    it('un fallo del código propio no tiene arreglo automático', async () => {
+      const { s } = crear(fallando('Undefined variable $total'));
+      await s.iniciar('s1', OPC);
+      expect((await s.estado('s1')).arreglos).toEqual([]);
+      expect(await s.resumen()).toMatchObject([{ sitioId: 's1', nombre: 'Demo', graves: 1 }]);
+    });
+
+    it('sin copia de la base no se cambia nada', async () => {
+      laBase = { apagada: null, copiar: async () => Promise.reject(new Error('apagada')) };
+      const { s } = crear(fallando(SIN_TABLA));
+      await s.iniciar('s1', OPC);
+      await expect(s.arreglar('s1', ['tablas'], true)).rejects.toMatchObject({
+        codigo: 'revision.sin_copia',
+      });
+      expect(correr).not.toHaveBeenCalled();
+    });
+
+    it('la base de otro servidor no se toca', async () => {
+      laBase = null;
+      const { s } = crear(fallando(SIN_TABLA));
+      await s.iniciar('s1', OPC);
+      expect((await s.estado('s1')).arreglos).toEqual([]);
+      expect((await s.arreglar('s1', ['tablas'], true)).ok).toBe(false);
+      expect(correr).not.toHaveBeenCalled();
+    });
+
+    it('enciende la base apagada', async () => {
+      const encender = vi.fn(async () => undefined);
+      laBase = { apagada: { nombre: 'mysql', encender }, copiar: async () => null };
+      const { s } = crear(fallando('SQLSTATE[HY000] [2002] Connection refused'));
+      await s.iniciar('s1', OPC);
+      expect((await s.arreglar('s1', ['encender_base'], true)).ok).toBe(true);
+      expect(encender).toHaveBeenCalledOnce();
+    });
+
+    it('exige el sí, la confianza y un arreglo conocido; y dice por qué se detuvo', async () => {
+      const { s } = crear(fallando(SIN_TABLA));
+      await s.iniciar('s1', OPC);
+      await expect(s.arreglar('s1', ['tablas'], false)).rejects.toMatchObject({
+        codigo: 'revision.sin_confirmar',
+      });
+      await expect(s.arreglar('s1', ['borrar' as never], true)).rejects.toMatchObject({
+        codigo: 'revision.opcion_invalida',
+      });
+      correr.mockResolvedValue({ estado: 'error', mensaje: 'no pudo' } as never);
+      expect(await s.arreglar('s1', ['tablas'], true)).toEqual({
+        ok: false,
+        hechos: [],
+        mensaje: 'no pudo',
+        copia: 'C:/copia.sql',
+      });
+      confiado = false;
+      await expect(s.arreglar('s1', ['tablas'], true)).rejects.toMatchObject({
+        codigo: 'proyectos.no_confiado',
+      });
+    });
   });
 });

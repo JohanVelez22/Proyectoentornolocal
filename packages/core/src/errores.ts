@@ -681,6 +681,8 @@ export const PARAMETROS_ERROR = {
   'revision.opcion_invalida': [],
   'revision.no_disponible': [],
   'revision.en_curso': [],
+  'revision.sin_confirmar': [],
+  'revision.sin_copia': [],
   // workspaces de arranque (D28)
   'workspaces.no_existe': [],
   'workspaces.invalido': [],

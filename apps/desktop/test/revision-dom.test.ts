@@ -4,11 +4,16 @@ import { createPinia, setActivePinia } from 'pinia';
 import { NDialogProvider, NMessageProvider, NNotificationProvider } from 'naive-ui';
 import { createApp, h, type App } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { TIPOS_HALLAZGO, type EventoRevision } from '@pel/core';
+import { comprobarPregunta } from '../../../packages/core/src/lobo/seguridad';
+import { TIPOS_HALLAZGO, type ArregloPropuesto, type EventoRevision } from '@pel/core';
 import DialogoRevision from '../src/renderer/componentes/DialogoRevision.vue';
 import { textos } from '../src/renderer/i18n';
 import { useLobo } from '../src/renderer/stores/lobo';
-import { informeTexto, resumenRevision } from '../src/renderer/utilidades/revision';
+import {
+  informeTexto,
+  preguntaConTodo,
+  resumenRevision,
+} from '../src/renderer/utilidades/revision';
 import { peticionPermitida, subeAHttps } from '../src/main/revisionPagina';
 import type { ResultadoRevision } from '../src/shared/api';
 
@@ -45,6 +50,9 @@ const resultado = (x: Partial<ResultadoRevision> = {}): ResultadoRevision => ({
   ...x,
 });
 
+let arreglos: ArregloPropuesto[] = [];
+const arreglar = vi.fn(async () => ({ ok: true, hechos: ['tablas'], copia: 'C:/c.sql' }));
+
 async function montar(
   ultimo: ResultadoRevision | null,
   iniciar = vi.fn(),
@@ -60,7 +68,12 @@ async function montar(
       return () => undefined;
     }),
     sitios: { alAbrir: vi.fn(async () => undefined) },
-    revision: { estado: vi.fn(async () => ({ enCurso: null, ultimo })), iniciar, cancelar },
+    revision: {
+      estado: vi.fn(async () => ({ enCurso: null, ultimo, arreglos })),
+      iniciar,
+      cancelar,
+      arreglar,
+    },
     sistema: { abrirUrl, copiar },
   };
   const pinia = createPinia();
@@ -132,6 +145,55 @@ describe('Revisar mi proyecto', () => {
     acabar(resultado({ hallazgos: [] }));
     await vi.waitFor(() => expect(q('revision-bien')).not.toBeNull());
     expect(q('revision-marcha')).toBeNull();
+  });
+
+  it('arregla solo tras enseñar los comandos y confirmar, y vuelve a revisar', async () => {
+    arreglos = [
+      {
+        arreglo: 'tablas',
+        tipos: ['error_servidor'],
+        comandos: ['[migrar] php artisan migrate --force'],
+        copia: true,
+      },
+    ];
+    const iniciar = vi.fn(async () => resultado({ hallazgos: [] }));
+    const r = resultado({
+      hallazgos: [
+        { tipo: 'error_servidor', nivel: 'grave', total: 1, casos: [{ pagina: '/pedidos' }] },
+      ],
+    });
+    await montar(r, iniciar);
+    await vi.waitFor(() =>
+      expect(document.querySelector('[data-arreglo="tablas"]')).not.toBeNull(),
+    );
+    expect(q('revision-arreglar-todo')).not.toBeNull();
+    document.querySelector<HTMLElement>('[data-arreglo="tablas"]')!.click();
+    await vi.waitFor(() => expect(document.querySelector('.n-dialog')).not.toBeNull());
+    const d = document.querySelector('.n-dialog')!;
+    expect(d.textContent).toContain('php artisan migrate --force');
+    expect(d.textContent).toContain(textos.r19.revision.conCopia);
+    expect(arreglar).not.toHaveBeenCalled();
+    [...d.querySelectorAll('button')]
+      .find((b) => b.textContent === textos.r19.revision.arreglar)!
+      .click();
+    await vi.waitFor(() => expect(arreglar).toHaveBeenCalledWith('s1', ['tablas'], true));
+    await vi.waitFor(() => expect(iniciar).toHaveBeenCalledOnce());
+    await vi.waitFor(() => expect(q('revision-parte')!.textContent).toContain('C:/c.sql'));
+    arreglos = [];
+  });
+
+  it('la pregunta con todo cabe en el panel del bot y la acepta su guardia', () => {
+    const r = resultado();
+    r.hallazgos = TIPOS_HALLAZGO.map((tipo) => ({
+      tipo,
+      nivel: 'grave' as const,
+      total: 3,
+      casos: [{ pagina: `/carpeta/${'muy-larga/'.repeat(9)}`, detalle: 'C:\\Users\\ana\\x.php' }],
+    }));
+    const p = preguntaConTodo(r, 'Tienda');
+    expect(p.length).toBeLessThanOrEqual(800);
+    expect(p).not.toContain('ana');
+    expect(() => comprobarPregunta(p)).not.toThrow();
   });
 
   it('con datos reales recomienda una copia antes', async () => {

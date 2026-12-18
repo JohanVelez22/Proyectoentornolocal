@@ -340,6 +340,29 @@ export const r19Es = {
     },
     reales:
       'Este proyecto usa datos reales. La revisión solo abre páginas, pero haga antes una copia de la base por si alguna cambia datos al abrirse.',
+    arreglo: {
+      encender_base: 'Encender la base de datos',
+      dependencias: 'Instalar lo que falta',
+      clave_app: 'Crear la clave del proyecto',
+      base: 'Crear la base de datos',
+      tablas: 'Crear las tablas que faltan',
+      compilar: 'Compilar los estilos',
+      imagenes: 'Enlazar las imágenes subidas',
+    },
+    arreglarTodo: (n: number): string => `Arreglar lo posible (${n})`,
+    arreglar: 'Arreglar',
+    confirmar: (nombre: string): string => `¿Arreglar ${nombre}?`,
+    seHara: 'Esto es lo que se hará en su proyecto. Su código no se cambia.',
+    conCopia: 'Antes se guarda una copia de la base. Si la copia falla, no se cambia nada.',
+    arreglando: 'Arreglando… Puede tardar unos minutos.',
+    hecho: 'Arreglo aplicado. Se revisa otra vez para confirmarlo.',
+    sinArreglar: 'No se pudo terminar el arreglo.',
+    copiaEn: (ruta: string): string => `Copia de la base: ${ruta}`,
+    preguntarTodo: 'Preguntar por todo a Zen-Pas',
+    pregunta: (nombre: string): string =>
+      `Revisé mi proyecto ${nombre} y salió esto. ¿Qué arreglo primero y cómo, paso a paso?`,
+    doctorTitulo: 'Proyectos con algo por arreglar',
+    verYArreglar: 'Ver y arreglar',
   },
 };
 export type TextosR19 = typeof r19Es;

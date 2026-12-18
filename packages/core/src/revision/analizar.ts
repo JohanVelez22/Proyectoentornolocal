@@ -1,3 +1,4 @@
+import { causaDeTexto } from '../primerosPasos/respuesta';
 import { rutaVisible } from './enlaces';
 import type { CasoHallazgo, TipoHallazgo, VisitaPagina } from './tipos';
 
@@ -31,6 +32,9 @@ export function mensajeDelError(v: VisitaPagina): string | undefined {
     const m = p.exec(d.texto);
     if (m) return m[0].trim();
   }
+  // Un mensaje de causa conocida dice más que el título de la página de error.
+  const conocida = d.texto.split('\n').find((l) => causaDeTexto(l) !== null);
+  if (conocida) return conocida.trim().slice(0, 300);
   const t = d.encabezado || d.titulo || d.texto.split('\n').find((l) => l.trim()) || '';
   return t.trim().slice(0, 300) || undefined;
 }

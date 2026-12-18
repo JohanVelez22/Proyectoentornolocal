@@ -168,6 +168,9 @@ export const pt: Textos = {
       'pruebas.en_curso': 'Os testes deste projeto já estão em execução.',
       'pruebas.sin_gestor':
         'O Node deste projeto não traz o corepack para executar {gestor}: use o npm ou instale outra versão do Node.',
+      'revision.sin_confirmar': 'Falta confirmar a correção.',
+      'revision.sin_copia':
+        'Não foi possível copiar o banco, então nada foi alterado. Verifique se está ligado em Serviços e se há espaço em disco.',
       'revision.opcion_invalida': 'As opções da revisão não são válidas.',
       'revision.no_disponible':
         'A revisão não está disponível agora. Feche e abra o WolfCore Dev e tente de novo.',

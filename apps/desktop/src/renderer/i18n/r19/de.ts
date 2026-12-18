@@ -351,5 +351,28 @@ export const r19De: TextosR19 = {
     },
     reales:
       'Dieses Projekt nutzt echte Daten. Die Prüfung öffnet nur Seiten; sichern Sie trotzdem vorher die Datenbank, falls eine beim Öffnen Daten ändert.',
+    arreglo: {
+      encender_base: 'Datenbank starten',
+      dependencias: 'Fehlendes installieren',
+      clave_app: 'Projektschlüssel erstellen',
+      base: 'Datenbank erstellen',
+      tablas: 'Fehlende Tabellen erstellen',
+      compilar: 'Stile kompilieren',
+      imagenes: 'Hochgeladene Bilder verknüpfen',
+    },
+    arreglarTodo: (n: number): string => `Mögliches beheben (${n})`,
+    arreglar: 'Beheben',
+    confirmar: (nombre: string): string => `${nombre} beheben?`,
+    seHara: 'Das wird in Ihrem Projekt getan. Ihr Code wird nicht geändert.',
+    conCopia: 'Zuerst wird die Datenbank gesichert. Schlägt das fehl, wird nichts geändert.',
+    arreglando: 'Wird behoben… Das kann einige Minuten dauern.',
+    hecho: 'Behoben. Es wird zur Bestätigung erneut geprüft.',
+    sinArreglar: 'Die Behebung konnte nicht abgeschlossen werden.',
+    copiaEn: (ruta: string): string => `Datenbankkopie: ${ruta}`,
+    preguntarTodo: 'Zen-Pas zu allem fragen',
+    pregunta: (nombre: string): string =>
+      `Ich habe mein Projekt ${nombre} geprüft, mit diesem Ergebnis. Was behebe ich zuerst und wie, Schritt für Schritt?`,
+    doctorTitulo: 'Projekte mit Problemen',
+    verYArreglar: 'Ansehen und beheben',
   },
 };

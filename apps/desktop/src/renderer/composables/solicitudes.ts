@@ -39,7 +39,7 @@ export const solicitudes = reactive({
   /** Abrir algo de un proyecto en Proyectos (el arreglo de «¿Abre el sitio?»). */
   proyecto: null as {
     id: string;
-    accion: 'editar' | 'preparar' | 'env' | 'registros';
+    accion: 'editar' | 'preparar' | 'env' | 'registros' | 'revisar';
   } | null,
   /** Proyecto (id) cuyo gestor de variables .env debe abrir Proyectos (lo pide el editor de código). */
   verEnv: null as string | null,

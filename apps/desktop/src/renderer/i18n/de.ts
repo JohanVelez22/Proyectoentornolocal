@@ -103,6 +103,9 @@ export const de: TextosParciales = {
       'pruebas.en_curso': 'Die Tests dieses Projekts laufen bereits.',
       'pruebas.sin_gestor':
         'Das Node dieses Projekts enthält kein corepack, um {gestor} auszuführen: Verwenden Sie npm oder installieren Sie eine andere Node-Version.',
+      'revision.sin_confirmar': 'Die Behebung muss erst bestätigt werden.',
+      'revision.sin_copia':
+        'Die Datenbank konnte nicht gesichert werden, daher wurde nichts geändert. Prüfen Sie unter Dienste, ob sie läuft, und ob Speicherplatz frei ist.',
       'revision.opcion_invalida': 'Die Prüfoptionen sind ungültig.',
       'revision.no_disponible':
         'Die Prüfung ist gerade nicht verfügbar. Starten Sie WolfCore Dev neu und versuchen Sie es erneut.',

@@ -4,6 +4,7 @@ import {
   BulbOutline,
   ChatbubbleEllipsesOutline,
   CheckmarkCircle,
+  Construct,
   CopyOutline,
   DocumentText,
   OpenOutline,
@@ -21,9 +22,12 @@ import {
   NProgress,
   NRadioButton,
   NRadioGroup,
+  NSpin,
+  useDialog,
 } from 'naive-ui';
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, h as crear, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type {
+  ArregloPropuesto,
   HallazgoRevision,
   ProgresoRevision,
   ResultadoRevision,
@@ -35,7 +39,13 @@ import { localeIntl, textos } from '../i18n';
 import { useLobo } from '../stores/lobo';
 import { prepararPregunta } from '../utilidades/ayudaError';
 import { irADoctor } from '../utilidades/irADoctor';
-import { ayudaHallazgo, informeTexto, textoCaso, tituloHallazgo } from '../utilidades/revision';
+import {
+  ayudaHallazgo,
+  informeTexto,
+  preguntaConTodo,
+  textoCaso,
+  tituloHallazgo,
+} from '../utilidades/revision';
 import AperturaSitio from './AperturaSitio.vue';
 import BotonIcono from './BotonIcono.vue';
 
@@ -49,6 +59,7 @@ const emit = defineEmits<{ cerrar: []; verRegistros: [sitio: Sitio] }>();
 const t = textos.r19.revision;
 const { ejecutar, ocupado } = useAccion();
 const lobo = useLobo();
+const dialogo = useDialog();
 
 /** Casos que se ven sin desplegar. */
 const CASOS_VISTOS = 3;
@@ -58,6 +69,10 @@ const externos = ref(false);
 const conSesion = ref(false);
 const progreso = ref<ProgresoRevision | null>(null);
 const resultado = ref<ResultadoRevision | null>(null);
+const arreglos = ref<ArregloPropuesto[]>([]);
+const arreglando = ref(false);
+/** Cómo terminó el último arreglo (la copia que se guardó, o por qué se detuvo). */
+const parte = ref<{ ok: boolean; mensaje: string; copia: string } | null>(null);
 const desplegados = ref(new Set<string>());
 const verPaginas = ref(false);
 
@@ -88,6 +103,8 @@ async function cargar(): Promise<void> {
   const id = props.sitio?.id;
   progreso.value = null;
   resultado.value = null;
+  arreglos.value = [];
+  parte.value = null;
   desplegados.value = new Set();
   verPaginas.value = false;
   if (!id) return;
@@ -96,6 +113,14 @@ async function cargar(): Promise<void> {
   // Un avance que llegó mientras tanto es más nuevo que lo leído.
   progreso.value ??= e.enCurso;
   resultado.value = e.ultimo;
+  arreglos.value = e.arreglos;
+}
+/** Tras revisar: qué se puede arreglar de lo nuevo. */
+async function cargarArreglos(): Promise<void> {
+  const id = props.sitio?.id;
+  if (!id) return;
+  const e = await ejecutar('arreglos', () => api().revision.estado(id));
+  if (e && props.sitio?.id === id) arreglos.value = e.arreglos;
 }
 watch(() => props.sitio?.id, cargar, { immediate: true });
 
@@ -107,6 +132,7 @@ onMounted(() => {
     else {
       progreso.value = null;
       resultado.value = e.resultado;
+      if (e.resultado.estado !== 'cancelada') void cargarArreglos();
     }
   });
 });
@@ -122,6 +148,7 @@ async function revisar(): Promise<void> {
     actual: '/',
   };
   desplegados.value = new Set();
+  arreglos.value = [];
   const r = await ejecutar('revisar', async () => {
     // Con «Encender al abrir», lo que el proyecto necesita se enciende como al abrirlo.
     await api()
@@ -171,6 +198,56 @@ function copiar(): void {
     exito: t.copiado,
   });
 }
+const arreglosDe = (h: HallazgoRevision): ArregloPropuesto[] =>
+  arreglos.value.filter((a) => a.tipos.includes(h.tipo));
+
+/** Enseña lo que se va a ejecutar y, solo con el sí, lo hace y revisa otra vez. */
+function pedirArreglo(lista: ArregloPropuesto[]): void {
+  const s = props.sitio;
+  if (!s || !lista.length) return;
+  dialogo.warning({
+    title: t.confirmar(s.nombre || s.dominio),
+    content: () =>
+      crear('div', { class: 'revision-arreglos' }, [
+        crear('p', t.seHara),
+        crear(
+          'ul',
+          lista.map((a) =>
+            crear('li', { key: a.arreglo }, [
+              crear('strong', t.arreglo[a.arreglo]),
+              ...a.comandos.map((c) => crear('code', c.replace(/^\[[\w-]+\] /, ''))),
+            ]),
+          ),
+        ),
+        ...(lista.some((a) => a.copia) ? [crear('p', t.conCopia)] : []),
+      ]),
+    positiveText: t.arreglar,
+    negativeText: textos.acciones.cancelar,
+    autoFocus: false,
+    onPositiveClick: () => void arreglar(s.id, lista),
+  });
+}
+async function arreglar(id: string, lista: ArregloPropuesto[]): Promise<void> {
+  arreglando.value = true;
+  parte.value = null;
+  const r = await ejecutar('arreglar', () =>
+    api().revision.arreglar(
+      id,
+      lista.map((a) => a.arreglo),
+      true,
+    ),
+  );
+  arreglando.value = false;
+  if (!r || props.sitio?.id !== id) return;
+  parte.value = { ok: r.ok, mensaje: r.mensaje ?? '', copia: r.copia ?? '' };
+  // Lo que se llegó a arreglar se comprueba siempre mirándolo otra vez.
+  if (r.hechos.length) await revisar();
+}
+function preguntarTodo(): void {
+  const r = resultado.value;
+  const s = props.sitio;
+  if (r && s) lobo.borrador = preguntaConTodo(r, s.nombre || s.dominio);
+}
 function verRegistros(): void {
   const s = props.sitio;
   if (!s) return;
@@ -198,7 +275,16 @@ function instalarCertificado(): void {
     <div v-if="sitio" class="revision">
       <p class="intro">{{ t.intro }} {{ t.limite }}</p>
 
-      <div v-if="!corriendo" class="opciones">
+      <NAlert v-if="parte" :type="parte.ok ? 'success' : 'error'" data-testid="revision-parte">
+        {{ parte.ok ? t.hecho : t.sinArreglar }}
+        <span v-if="parte.mensaje" class="parte">{{ parte.mensaje }}</span>
+        <span v-if="parte.copia" class="parte">{{ t.copiaEn(parte.copia) }}</span>
+      </NAlert>
+
+      <p v-if="arreglando" class="arreglando" role="status" data-testid="revision-arreglando">
+        <NSpin :size="14" /> {{ t.arreglando }}
+      </p>
+      <div v-else-if="!corriendo" class="opciones">
         <div class="opcion">
           <span id="revision-paginas" class="rotulo">{{ t.paginas }}</span>
           <NRadioGroup v-model:value="maxPaginas" size="small" aria-labelledby="revision-paginas">
@@ -225,11 +311,35 @@ function instalarCertificado(): void {
             ></template>
             {{ resultado ? t.otraVez : t.empezar }}
           </NButton>
+          <NButton
+            v-if="arreglos.length"
+            type="warning"
+            ghost
+            data-testid="revision-arreglar-todo"
+            @click="pedirArreglo(arreglos)"
+          >
+            <template #icon
+              ><NIcon><Construct /></NIcon
+            ></template>
+            {{ t.arreglarTodo(arreglos.length) }}
+          </NButton>
           <NButton v-if="resultado" type="info" ghost data-testid="revision-copiar" @click="copiar">
             <template #icon
               ><NIcon><CopyOutline /></NIcon
             ></template>
             {{ t.copiar }}
+          </NButton>
+          <NButton
+            v-if="resultado?.hallazgos.length"
+            type="info"
+            ghost
+            data-testid="revision-preguntar-todo"
+            @click="preguntarTodo"
+          >
+            <template #icon
+              ><NIcon><ChatbubbleEllipsesOutline /></NIcon
+            ></template>
+            {{ t.preguntarTodo }}
           </NButton>
         </div>
       </div>
@@ -267,7 +377,11 @@ function instalarCertificado(): void {
         </div>
       </div>
 
-      <div v-if="resultado && !corriendo" class="resultado" data-testid="revision-resultado">
+      <div
+        v-if="resultado && !corriendo && !arreglando"
+        class="resultado"
+        data-testid="revision-resultado"
+      >
         <p class="datos">
           <span>{{ t.ultima(fecha) }}</span>
           <span>{{ t.vistas(resultado.paginas.length) }}</span>
@@ -320,6 +434,20 @@ function instalarCertificado(): void {
               <span v-else-if="h.total > h.casos.length" class="tenue">{{
                 t.mas(h.total - h.casos.length)
               }}</span>
+              <NButton
+                v-for="a in arreglosDe(h)"
+                :key="a.arreglo"
+                size="small"
+                type="warning"
+                ghost
+                :data-arreglo="a.arreglo"
+                @click="pedirArreglo([a])"
+              >
+                <template #icon
+                  ><NIcon><Construct /></NIcon
+                ></template>
+                {{ t.arreglo[a.arreglo] }}
+              </NButton>
               <NButton
                 v-if="h.tipo === 'error_servidor' || h.tipo === 'error_visible'"
                 size="small"
@@ -460,6 +588,15 @@ ul {
   flex-wrap: wrap;
   gap: var(--wc-esp-2);
 }
+.arreglando {
+  display: flex;
+  align-items: center;
+  gap: var(--wc-esp-2);
+}
+.parte {
+  display: block;
+  overflow-wrap: anywhere;
+}
 .mirando {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -576,5 +713,26 @@ code {
 }
 .ver-paginas {
   align-self: flex-start;
+}
+</style>
+
+<!-- El contenido de la confirmación vive en el diálogo de Naive, fuera de este componente. -->
+<style>
+.revision-arreglos p,
+.revision-arreglos ul {
+  margin: 0 0 var(--wc-esp-3);
+  padding: 0;
+  list-style: none;
+}
+.revision-arreglos li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-1);
+  margin-bottom: var(--wc-esp-2);
+}
+.revision-arreglos code {
+  font-family: var(--fuente-mono);
+  font-size: var(--wc-texto-xs);
+  overflow-wrap: anywhere;
 }
 </style>

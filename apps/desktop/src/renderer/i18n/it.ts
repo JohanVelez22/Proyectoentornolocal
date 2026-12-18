@@ -100,6 +100,9 @@ export const it: TextosParciales = {
       'pruebas.en_curso': 'I test di questo progetto sono già in esecuzione.',
       'pruebas.sin_gestor':
         'Il Node di questo progetto non include corepack per eseguire {gestor}: usa npm o installa un’altra versione di Node.',
+      'revision.sin_confirmar': 'Manca la conferma della correzione.',
+      'revision.sin_copia':
+        'Non è stato possibile copiare il database, quindi non è cambiato nulla. Controlli che sia acceso in Servizi e che ci sia spazio su disco.',
       'revision.opcion_invalida': 'Le opzioni del controllo non sono valide.',
       'revision.no_disponible':
         'Il controllo non è disponibile ora. Chiuda e riapra WolfCore Dev e riprovi.',

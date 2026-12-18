@@ -923,6 +923,8 @@ describe('registrarIpc', () => {
         'revision.iniciar',
         'revision.continuar',
         'revision.cancelar',
+        'revision.arreglar',
+        'revision.resumen',
         'sandbox.disponibilidad',
         'sandbox.maquinasVirtuales',
         'sandbox.abrirMaquinaVirtual',

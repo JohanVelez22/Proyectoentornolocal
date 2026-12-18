@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { NIVELES_REVISION } from './constantes';
+import { ARREGLOS_REVISION, NIVELES_REVISION } from './constantes';
 
 export * from './constantes';
 
@@ -101,9 +101,42 @@ export interface ProgresoRevision {
   actual: string;
 }
 
+export type ArregloRevision = (typeof ARREGLOS_REVISION)[number];
+
+export interface ArregloPropuesto {
+  arreglo: ArregloRevision;
+  /** Los problemas que resuelve. */
+  tipos: TipoHallazgo[];
+  /** Lo que se ejecutará, tal cual. */
+  comandos: string[];
+  /** Antes se guarda una copia de la base. */
+  copia: boolean;
+}
+
+export interface ResultadoArreglo {
+  ok: boolean;
+  /** Lo que se llegó a arreglar. */
+  hechos: ArregloRevision[];
+  /** Por qué se detuvo (texto del paso). */
+  mensaje?: string;
+  /** Copia de la base que se guardó antes de cambiarla. */
+  copia?: string;
+}
+
+/** Proyecto con problemas graves en su última revisión (lo enseña Doctor). */
+export interface ResumenRevision {
+  sitioId: string;
+  nombre: string;
+  inicio: string;
+  graves: number;
+  avisos: number;
+}
+
 export interface EstadoRevision {
   enCurso: ProgresoRevision | null;
   ultimo: ResultadoRevision | null;
+  /** Lo que se puede arreglar con un clic de la última revisión. */
+  arreglos: ArregloPropuesto[];
 }
 
 export type EventoRevision =

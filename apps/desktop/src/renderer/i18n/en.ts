@@ -163,6 +163,9 @@ export const en: Textos = {
       'pruebas.en_curso': "This project's tests are already running.",
       'pruebas.sin_gestor':
         "This project's Node doesn't include corepack to run {gestor}: use npm or install another Node version.",
+      'revision.sin_confirmar': 'The fix must be confirmed first.',
+      'revision.sin_copia':
+        'The database could not be copied, so nothing was changed. Check that it is running in Services and that the disk has free space.',
       'revision.opcion_invalida': 'The check options are not valid.',
       'revision.no_disponible':
         'The check is not available right now. Close and reopen WolfCore Dev and try again.',

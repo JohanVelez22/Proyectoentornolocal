@@ -343,5 +343,28 @@ export const r19It: TextosR19 = {
     },
     reales:
       'Questo progetto usa dati reali. Il controllo apre solo le pagine, ma faccia prima una copia del database, nel caso una modifichi i dati all’apertura.',
+    arreglo: {
+      encender_base: 'Avvia il database',
+      dependencias: 'Installa ciò che manca',
+      clave_app: 'Crea la chiave del progetto',
+      base: 'Crea il database',
+      tablas: 'Crea le tabelle mancanti',
+      compilar: 'Compila gli stili',
+      imagenes: 'Collega le immagini caricate',
+    },
+    arreglarTodo: (n: number): string => `Sistema il possibile (${n})`,
+    arreglar: 'Sistema',
+    confirmar: (nombre: string): string => `Sistemare ${nombre}?`,
+    seHara: 'Ecco cosa verrà fatto nel progetto. Il suo codice non viene modificato.',
+    conCopia: 'Prima si salva una copia del database. Se fallisce, non si cambia nulla.',
+    arreglando: 'Sistemazione in corso… Può richiedere alcuni minuti.',
+    hecho: 'Correzione applicata. Si ricontrolla per confermare.',
+    sinArreglar: 'Non è stato possibile completare la correzione.',
+    copiaEn: (ruta: string): string => `Copia del database: ${ruta}`,
+    preguntarTodo: 'Chiedi tutto a Zen-Pas',
+    pregunta: (nombre: string): string =>
+      `Ho controllato il mio progetto ${nombre} e ho ottenuto questo. Cosa sistemo prima e come, passo dopo passo?`,
+    doctorTitulo: 'Progetti da sistemare',
+    verYArreglar: 'Vedi e sistema',
   },
 };

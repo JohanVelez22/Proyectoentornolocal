@@ -1,7 +1,16 @@
 import type * as childProcess from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
-import { existsSync, realpathSync } from 'node:fs';
-import { mkdir, readdir, readFile, realpath, rm, stat, writeFile } from 'node:fs/promises';
+import { constants, existsSync, realpathSync } from 'node:fs';
+import {
+  copyFile,
+  mkdir,
+  readdir,
+  readFile,
+  realpath,
+  rm,
+  stat,
+  writeFile,
+} from 'node:fs/promises';
 import { NOMBRE_EXE } from './plataforma/lanzadorWin';
 import path from 'node:path';
 import {
@@ -226,6 +235,7 @@ import type {
 } from './plataforma/tipos';
 import {
   baseDelProyecto,
+  archivoSqlite,
   leerBaseDelProyecto,
   leerEnvAcotado,
   type BaseProyecto,
@@ -383,7 +393,7 @@ import {
 } from './tipos';
 import { VhostsAuxiliares } from './nginx/auxiliares';
 import { PruebasSitios, secretosEnvProyecto } from './proyectos/pruebas';
-import { RevisionSitios } from './revision/revision';
+import { RevisionSitios, type BaseRevision } from './revision/revision';
 import {
   GestorLan,
   ipLocal,
@@ -499,6 +509,7 @@ import { asignarPuertoProxy, datosAlCrear } from './proyectos/pasos/sitio';
 import {
   EjecutorRecetas,
   recetaEfectiva,
+  recetaPorDefecto,
   type EstadoReceta,
   type OpcionesReceta,
   type ResultadoReceta,
@@ -1611,6 +1622,9 @@ export class Nucleo {
         return puerto === (seguro ? 443 : 80) ? `${base}/` : `${base}:${puerto}/`;
       },
       secretos: (sitio) => secretosEnvProyecto(sitio.carpeta),
+      receta: async (sitio) => recetaPorDefecto(await detectarProyectoB(sitio.carpeta)),
+      correr: (sitio, pasos) => this.ejecutarReceta(sitio.id, { receta: pasos, suelta: true }),
+      base: (sitio) => this.baseParaRevision(sitio),
       emitir: (e) => this.eventos.emit('revision:evento', e),
     });
     this.tareas = new GestorTareas({
@@ -9326,6 +9340,44 @@ export class Nucleo {
       (x) => x.nombre,
     );
     return bases.includes(b.base) ? { instancia: inst.id, base: b.base } : null;
+  }
+
+  /** La base de un proyecto para arreglarlo tras una revisión: solo si está en este equipo. */
+  private async baseParaRevision(sitio: Sitio): Promise<BaseRevision | null> {
+    const sqlite = await archivoSqlite(sitio.carpeta);
+    if (sqlite)
+      return {
+        apagada: null,
+        copiar: async () => {
+          if (!(await stat(sqlite).catch(() => null))?.size) return null;
+          const dir = await this.respaldos.carpetaRespaldos();
+          await mkdir(dir, { recursive: true });
+          const sello = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15);
+          const destino = path.join(dir, `${sitio.id}-${sello}.sqlite`);
+          await copyFile(sqlite, destino, constants.COPYFILE_EXCL);
+          return destino;
+        },
+      };
+    const b = await leerBaseDelProyecto(sitio.carpeta).catch(() => null);
+    if (!b || (b.host && !/^(127\.0\.0\.1|localhost|\[?::1\]?)$/i.test(b.host))) return null;
+    const propias = (await this.instanciasSqlPropias()).filter((i) => i.servicio === b.motor);
+    const inst = b.puerto
+      ? propias.find((i) => i.puerto === b.puerto)
+      : propias.find((i) => i.predeterminada);
+    if (!inst) return null;
+    return {
+      apagada: inst.encendida
+        ? null
+        : {
+            nombre: inst.id,
+            encender: async () => void (await this.servicios.iniciar(inst.id as IdInstancia)),
+          },
+      copiar: async () => {
+        const bases = await this.bd.listar(inst.id as IdInstancia);
+        if (!bases.some((x) => x.nombre === b.base)) return null;
+        return (await this.respaldos.respaldar(inst.id as IdInstancia, b.base)).archivo;
+      },
+    };
   }
 
   get copias(): ServicioCopias {

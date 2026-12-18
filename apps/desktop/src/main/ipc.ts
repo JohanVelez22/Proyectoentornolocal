@@ -269,6 +269,7 @@ import {
   idServicioDatos,
   idWorkspace,
   idSitioTarea,
+  arreglosRevision,
   opcionesRevision,
   tituloRevision,
   idTarea,
@@ -1671,6 +1672,9 @@ const TABLA: Record<RutaIpc, Manejador> = {
     return n.revision.iniciar(id, o);
   },
   'revision.continuar': async (_n, s) => s.ventanaRevision.continuar(),
+  'revision.arreglar': (n, _s, sitioId, arreglos, confirmado) =>
+    n.revision.arreglar(idSitioTarea(sitioId), arreglosRevision(arreglos), confirmado === true),
+  'revision.resumen': (n) => n.revision.resumen(),
   'revision.cancelar': async (n, _s, sitioId) => n.revision.cancelar(idSitioTarea(sitioId)),
   // Windows Sandbox (G5c): red y confirmado estrictamente booleanos; abrir exige confirmado === true.
   'sandbox.disponibilidad': (n) => n.sandboxDisponibilidad(),

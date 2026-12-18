@@ -16,6 +16,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router';
 import type { Hallazgo, Reparacion } from '../../shared/api';
 import { api } from '../api';
+import ProyectosPorArreglar from '../componentes/ProyectosPorArreglar.vue';
 import AvisoAcuerdosWinget from '../componentes/AvisoAcuerdosWinget.vue';
 import EstadoVacio from '../componentes/EstadoVacio.vue';
 import SubPestanas from '../componentes/SubPestanas.vue';
@@ -273,6 +274,8 @@ const firefoxActivos = computed(() => conf.value?.firefox.some((p) => p.activo) 
       :etiqueta="tq.pestanas"
       @update:model-value="(v: string) => (subpestana = v as 'revision' | 'confianza')"
     />
+
+    <ProyectosPorArreglar v-if="subpestana === 'revision'" />
 
     <!-- Mientras revisa no se afirma nada: «Todo en orden» solo tras una revisión terminada. -->
     <EstadoVacio

@@ -101,6 +101,9 @@ export const tr: TextosParciales = {
       'pruebas.en_curso': 'Bu projenin testleri zaten çalışıyor.',
       'pruebas.sin_gestor':
         'Bu projenin Node’u {gestor} çalıştırmak için corepack içermiyor: npm kullanın veya başka bir Node sürümü yükleyin.',
+      'revision.sin_confirmar': 'Düzeltme önce onaylanmalı.',
+      'revision.sin_copia':
+        'Veritabanı kopyalanamadı, bu yüzden hiçbir şey değişmedi. Hizmetler’de çalıştığını ve diskte yer olduğunu denetleyin.',
       'revision.opcion_invalida': 'Denetim seçenekleri geçerli değil.',
       'revision.no_disponible':
         'Denetim şu an kullanılamıyor. WolfCore Dev’i kapatıp açın ve yeniden deneyin.',

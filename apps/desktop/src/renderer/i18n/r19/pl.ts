@@ -343,5 +343,28 @@ export const r19Pl: TextosR19 = {
     },
     reales:
       'Ten projekt używa prawdziwych danych. Kontrola tylko otwiera strony, ale najpierw zrób kopię bazy, na wypadek gdyby któraś zmieniała dane przy otwarciu.',
+    arreglo: {
+      encender_base: 'Uruchom bazę danych',
+      dependencias: 'Zainstaluj brakujące',
+      clave_app: 'Utwórz klucz projektu',
+      base: 'Utwórz bazę danych',
+      tablas: 'Utwórz brakujące tabele',
+      compilar: 'Skompiluj style',
+      imagenes: 'Podłącz przesłane obrazy',
+    },
+    arreglarTodo: (n: number): string => `Napraw, co się da (${n})`,
+    arreglar: 'Napraw',
+    confirmar: (nombre: string): string => `Naprawić ${nombre}?`,
+    seHara: 'Oto co zostanie zrobione w projekcie. Twój kod się nie zmieni.',
+    conCopia: 'Najpierw zapisywana jest kopia bazy. Jeśli się nie uda, nic się nie zmieni.',
+    arreglando: 'Naprawianie… Może potrwać kilka minut.',
+    hecho: 'Poprawka zastosowana. Ponowna kontrola dla potwierdzenia.',
+    sinArreglar: 'Nie udało się dokończyć naprawy.',
+    copiaEn: (ruta: string): string => `Kopia bazy: ${ruta}`,
+    preguntarTodo: 'Zapytaj Zen-Pas o wszystko',
+    pregunta: (nombre: string): string =>
+      `Oto wynik kontroli projektu ${nombre}. Co naprawić najpierw i jak, krok po kroku?`,
+    doctorTitulo: 'Projekty do naprawy',
+    verYArreglar: 'Zobacz i napraw',
   },
 };

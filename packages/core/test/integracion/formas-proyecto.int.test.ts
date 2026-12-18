@@ -14,6 +14,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Nucleo } from '../../src/nucleo';
+import type { NavegadorRevision, VisitaPagina } from '../../src/revision/tipos';
 import { versionPrimerosPasos } from '../../src/primerosPasos/perfiles';
 import type { PasoReceta } from '../../src/proyectos/config';
 import { puertoLibreAhora } from '../../src/proyectos/resumen';
@@ -157,6 +158,61 @@ function copiar(nombre: string): string {
       !/^(vendor|node_modules|\.env|database[\\/]database\.sqlite)$/.test(path.relative(de, o)),
   });
   return destino;
+}
+
+/** El navegador de la revisión, por HTTP: basta para páginas sin JavaScript. */
+function navegadorHttp(dominio: string): NavegadorRevision {
+  const ruta = (u: string): string => new URL(u).pathname;
+  return {
+    pedirSesion: async () => undefined,
+    cerrar: async () => undefined,
+    consultar: async (u) => {
+      const r = await pedir(dominio, ruta(u));
+      return { codigo: r.status, texto: r.cuerpo.slice(0, 2000), fallo: null };
+    },
+    visitar: async (u): Promise<VisitaPagina> => {
+      const r = await pedir(dominio, ruta(u));
+      const de = (patron: RegExp): string[] =>
+        [...r.cuerpo.matchAll(patron)].map((m) => new URL(m[1]!, u).href);
+      const recursos: VisitaPagina['recursos'] = [];
+      for (const i of de(/<img[^>]+src="([^"]+)"/g)) {
+        const c = (await pedir(dominio, ruta(i))).status;
+        if (c >= 400) recursos.push({ url: i, tipo: 'image', codigo: c, fallo: null });
+      }
+      const texto = r.cuerpo
+        .replace(/<(script|style)[\s\S]*?<\/\1>/g, '')
+        .replace(/<[^>]+>/g, '\n');
+      return {
+        urlFinal: u,
+        codigo: r.status,
+        fallo: null,
+        saleFuera: false,
+        ms: 10,
+        certificadoInvalido: false,
+        consola: [],
+        recursos,
+        enviosCortados: false,
+        desborde: null,
+        dom: {
+          titulo: 'x',
+          idioma: 'es',
+          viewport: true,
+          texto: texto.slice(0, 20_000),
+          largoTexto: texto.trim().length,
+          medios: 0,
+          encabezado: '',
+          enlaces: de(/<a[^>]+href="([^"]+)"/g),
+          imagenesRotas: [],
+          imagenesSinTexto: [],
+          sinNombre: [],
+          inseguros: [],
+          pideClave: false,
+          pesados: [],
+          bytes: r.cuerpo.length,
+        },
+      };
+    },
+  };
 }
 
 const rutaWolf = "\nRoute::get('/wolf', fn () => 'hola wolf');\n";
@@ -414,5 +470,112 @@ describe.skipIf(!esWindows)('Las demás formas de tener un proyecto (real)', () 
       }
     },
     15 * MIN,
+  );
+
+  it(
+    'lo que encuentra «Revisar mi proyecto» se arregla con un clic',
+    async () => {
+      const x = n();
+      const s = origen!;
+      const en = (...p: string[]): string => path.join(s.carpeta, ...p);
+      x.revision.fijarNavegador(() => navegadorHttp(s.dominio));
+      const revisar = () =>
+        x.revision.iniciar(s.id, { maxPaginas: 10, externos: false, conSesion: false });
+      const propuestos = async () => {
+        const e = await x.revision.estado(s.id);
+        log(JSON.stringify(e.ultimo?.hallazgos), JSON.stringify(e.arreglos));
+        return e.arreglos.map((a) => a.arreglo);
+      };
+
+      // Faltan una tabla (con su migración sin correr) y el enlace de las imágenes subidas.
+      const web = en('routes', 'web.php');
+      writeFileSync(
+        web,
+        readFileSync(web, 'utf8').replace(/Route::get\('\/', [\s\S]*?\}\);/, '') +
+          '\nRoute::get(\'/\', fn () => \'<h1>Hola</h1><a href="/pedidos">p</a><img src="/storage/foto.txt">\');' +
+          "\nRoute::get('/pedidos', fn () => 'pedidos: '.\\Illuminate\\Support\\Facades\\DB::table('pedidos')->count());\n",
+      );
+      const migracion = (n: number, tabla: string): void =>
+        writeFileSync(
+          en('database', 'migrations', `2026_01_01_00000${n}_crear_${tabla}.php`),
+          '<?php\nuse Illuminate\\Database\\Migrations\\Migration; use Illuminate\\Support\\Facades\\Schema;\n' +
+            `return new class extends Migration { public function up(): void { Schema::create('${tabla}', fn ($t) => $t->id()); } };\n`,
+        );
+      /** Otra ruta cuya tabla solo existe en una migración que aún no se ha ejecutado. */
+      const otraTabla = (n: number, tabla: string): void => {
+        migracion(n, tabla);
+        writeFileSync(
+          web,
+          readFileSync(web, 'utf8').replace(
+            '<h1>Hola</h1>',
+            `<h1>Hola</h1><a href="/${tabla}">x</a>`,
+          ) +
+            `Route::get('/${tabla}', fn () => 'van '.\\Illuminate\\Support\\Facades\\DB::table('${tabla}')->count());\n`,
+        );
+      };
+      const arreglar = async (...que: Parameters<typeof x.revision.arreglar>[1][]) => {
+        const r = await x.revision.arreglar(s.id, que.flat(), true);
+        log(JSON.stringify(r));
+        expect(r).toMatchObject({ ok: true, hechos: que.flat() });
+        expect((await revisar()).hallazgos).toEqual([]);
+        return r;
+      };
+      migracion(0, 'pedidos');
+      mkdirSync(en('storage', 'app', 'public'), { recursive: true });
+      writeFileSync(en('storage', 'app', 'public', 'foto.txt'), 'foto');
+      rmSync(en('public', 'storage'), { recursive: true, force: true });
+
+      const antes = await revisar();
+      log(JSON.stringify(antes.hallazgos));
+      expect(await propuestos()).toEqual(['tablas', 'imagenes']);
+      await expect(x.revision.arreglar(s.id, ['tablas'], false)).rejects.toMatchObject({
+        codigo: 'revision.sin_confirmar',
+      });
+      // SQLite todavía sin archivo: no hay nada que copiar y las migraciones lo crean.
+      expect((await arreglar(['tablas', 'imagenes'])).copia).toBeUndefined();
+      otraTabla(1, 'clientes');
+      await revisar();
+      expect(await propuestos()).toEqual(['tablas']);
+      expect(readFileSync((await arreglar(['tablas'])).copia!).length).toBeGreaterThan(0);
+
+      // Con los errores ocultos la página no dice nada: la causa sale del registro.
+      const env = en('.env');
+      writeFileSync(
+        env,
+        readFileSync(env, 'utf8')
+          .replace(/^APP_DEBUG=.*$/m, 'APP_DEBUG=false')
+          .replace(/^APP_KEY=.*$/m, 'APP_KEY='),
+      );
+      writeFileSync(web, readFileSync(web, 'utf8') + "Route::get('/c', fn () => encrypt('x'));\n");
+      await revisar();
+      expect(await propuestos()).toEqual(['clave_app']);
+      await arreglar(['clave_app']);
+
+      // PostgreSQL: la base del .env no existe; después, le falta una tabla; después, está apagado.
+      writeFileSync(
+        env,
+        readFileSync(env, 'utf8').replace(/^#?\s*DB_.*\r?\n?/gm, '') +
+          `\nDB_CONNECTION=pgsql\nDB_HOST=127.0.0.1\nDB_PORT=${PUERTOS.postgresql}\n` +
+          'DB_DATABASE=tienda_nueva\nDB_USERNAME=postgres\nDB_PASSWORD=\n',
+      );
+      await revisar();
+      expect(await propuestos()).toEqual(['base']);
+      expect((await arreglar(['base'])).copia).toBeUndefined();
+      otraTabla(2, 'facturas');
+      await revisar();
+      expect(await propuestos()).toEqual(['tablas']);
+      expect(readFileSync((await arreglar(['tablas'])).copia!).length).toBeGreaterThan(0);
+      await x.servicios.detener('postgresql');
+      await revisar();
+      expect(await propuestos()).toEqual(['encender_base']);
+      await arreglar(['encender_base']);
+
+      rmSync(en('vendor'), { recursive: true, force: true, maxRetries: 5 });
+      await revisar();
+      expect(await propuestos()).toEqual(['dependencias']);
+      await arreglar(['dependencias']);
+      expect(ventanasDeBase(base), 'quedó una ventana a la vista').toEqual([]);
+    },
+    25 * MIN,
   );
 });

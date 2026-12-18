@@ -100,6 +100,16 @@ export async function baseDelProyecto(carpeta: string): Promise<BaseProyecto | n
   return texto === null ? null : baseDeVariables(leerVariablesEnv(texto));
 }
 
+/** Archivo SQLite de un proyecto Laravel (null si no usa SQLite). */
+export async function archivoSqlite(carpeta: string): Promise<string | null> {
+  const texto = await leerEnvAcotado(path.join(carpeta, '.env'));
+  if (texto === null) return null;
+  const v = leerVariablesEnv(texto);
+  if ((v.get('DB_CONNECTION') ?? '').trim().toLowerCase() !== 'sqlite') return null;
+  const nombre = (v.get('DB_DATABASE') ?? '').trim();
+  return nombre ? path.resolve(carpeta, nombre) : path.join(carpeta, 'database', 'database.sqlite');
+}
+
 /** Base del proyecto más el servidor al que apunta (para elegir la instancia correcta). */
 export interface BaseConServidor extends BaseProyecto {
   host: string | null;

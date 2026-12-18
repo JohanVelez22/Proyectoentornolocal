@@ -98,6 +98,9 @@ export const zh: TextosParciales = {
       'pruebas.en_curso': '此项目的测试已在运行。',
       'pruebas.sin_gestor':
         '此项目的 Node 不包含用于运行 {gestor} 的 corepack：请使用 npm 或安装其他 Node 版本。',
+      'revision.sin_confirmar': '需要先确认修复。',
+      'revision.sin_copia':
+        '无法备份数据库，因此未做任何更改。请在“服务”中确认其已启动，并确保磁盘空间充足。',
       'revision.opcion_invalida': '检查选项无效。',
       'revision.no_disponible': '检查暂不可用。请重新打开 WolfCore Dev 后重试。',
       'revision.en_curso': '已有检查正在进行。请等待完成或将其停止。',

@@ -337,5 +337,28 @@ export const r19Tr: TextosR19 = {
     },
     reales:
       'Bu proje gerçek veri kullanıyor. Denetim yalnızca sayfa açar; yine de açılınca veri değiştiren bir sayfa olabilir diye önce veritabanını yedekleyin.',
+    arreglo: {
+      encender_base: 'Veritabanını başlat',
+      dependencias: 'Eksikleri yükle',
+      clave_app: 'Proje anahtarı oluştur',
+      base: 'Veritabanı oluştur',
+      tablas: 'Eksik tabloları oluştur',
+      compilar: 'Stilleri derle',
+      imagenes: 'Yüklenen görselleri bağla',
+    },
+    arreglarTodo: (n: number): string => `Mümkün olanı düzelt (${n})`,
+    arreglar: 'Düzelt',
+    confirmar: (nombre: string): string => `${nombre} düzeltilsin mi?`,
+    seHara: 'Projenizde yapılacaklar bunlar. Kodunuz değişmez.',
+    conCopia: 'Önce veritabanının kopyası alınır. Kopya başarısız olursa hiçbir şey değişmez.',
+    arreglando: 'Düzeltiliyor… Birkaç dakika sürebilir.',
+    hecho: 'Düzeltme uygulandı. Doğrulamak için yeniden denetleniyor.',
+    sinArreglar: 'Düzeltme tamamlanamadı.',
+    copiaEn: (ruta: string): string => `Veritabanı kopyası: ${ruta}`,
+    preguntarTodo: 'Hepsini Zen-Pas’a sor',
+    pregunta: (nombre: string): string =>
+      `${nombre} projemi denetledim, sonuç bu. Önce neyi, nasıl düzeltmeliyim, adım adım?`,
+    doctorTitulo: 'Düzeltilecek projeler',
+    verYArreglar: 'Gör ve düzelt',
   },
 };

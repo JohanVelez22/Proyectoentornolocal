@@ -342,5 +342,28 @@ export const r19En: TextosR19 = {
     },
     reales:
       'This project uses real data. The check only opens pages, but back up the database first in case one changes data when opened.',
+    arreglo: {
+      encender_base: 'Start the database',
+      dependencias: 'Install what is missing',
+      clave_app: 'Create the project key',
+      base: 'Create the database',
+      tablas: 'Create the missing tables',
+      compilar: 'Build the styles',
+      imagenes: 'Link uploaded images',
+    },
+    arreglarTodo: (n: number): string => `Fix what is possible (${n})`,
+    arreglar: 'Fix',
+    confirmar: (nombre: string): string => `Fix ${nombre}?`,
+    seHara: 'This is what will be done in your project. Your code is not changed.',
+    conCopia: 'A copy of the database is saved first. If the copy fails, nothing is changed.',
+    arreglando: 'Fixing… This may take a few minutes.',
+    hecho: 'Fix applied. Checking again to confirm it.',
+    sinArreglar: 'The fix could not be completed.',
+    copiaEn: (ruta: string): string => `Database copy: ${ruta}`,
+    preguntarTodo: 'Ask Zen-Pas about everything',
+    pregunta: (nombre: string): string =>
+      `I checked my project ${nombre} and got this. What should I fix first and how, step by step?`,
+    doctorTitulo: 'Projects with something to fix',
+    verYArreglar: 'See and fix',
   },
 };

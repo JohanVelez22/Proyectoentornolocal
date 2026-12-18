@@ -338,5 +338,28 @@ export const r19Id: TextosR19 = {
     },
     reales:
       'Proyek ini memakai data nyata. Pemeriksaan hanya membuka halaman, tetapi cadangkan basis data dulu kalau-kalau ada yang mengubah data saat dibuka.',
+    arreglo: {
+      encender_base: 'Nyalakan basis data',
+      dependencias: 'Pasang yang kurang',
+      clave_app: 'Buat kunci proyek',
+      base: 'Buat basis data',
+      tablas: 'Buat tabel yang kurang',
+      compilar: 'Bangun gaya tampilan',
+      imagenes: 'Tautkan gambar unggahan',
+    },
+    arreglarTodo: (n: number): string => `Perbaiki yang bisa (${n})`,
+    arreglar: 'Perbaiki',
+    confirmar: (nombre: string): string => `Perbaiki ${nombre}?`,
+    seHara: 'Inilah yang akan dilakukan di proyek Anda. Kode Anda tidak diubah.',
+    conCopia: 'Salinan basis data disimpan dulu. Jika gagal, tidak ada yang diubah.',
+    arreglando: 'Memperbaiki… Bisa memakan beberapa menit.',
+    hecho: 'Perbaikan diterapkan. Diperiksa lagi untuk memastikan.',
+    sinArreglar: 'Perbaikan tidak dapat diselesaikan.',
+    copiaEn: (ruta: string): string => `Salinan basis data: ${ruta}`,
+    preguntarTodo: 'Tanyakan semuanya ke Zen-Pas',
+    pregunta: (nombre: string): string =>
+      `Saya memeriksa proyek ${nombre} dan hasilnya ini. Apa yang diperbaiki dulu dan bagaimana, langkah demi langkah?`,
+    doctorTitulo: 'Proyek yang perlu diperbaiki',
+    verYArreglar: 'Lihat dan perbaiki',
   },
 };

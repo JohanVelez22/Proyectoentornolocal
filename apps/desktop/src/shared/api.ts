@@ -131,6 +131,10 @@ import type {
   EstadoPhpSitio,
   EstadoServidorWebSitio,
   EstadoPruebas,
+  ArregloPropuesto,
+  ArregloRevision,
+  ResultadoArreglo,
+  ResumenRevision,
   EstadoRevision,
   HallazgoRevision,
   ProgresoRevision,
@@ -718,6 +722,10 @@ export type {
   EstadoPhpSitio,
   EstadoServidorWebSitio,
   EstadoPruebas,
+  ArregloPropuesto,
+  ArregloRevision,
+  ResultadoArreglo,
+  ResumenRevision,
   EstadoRevision,
   HallazgoRevision,
   OpcionesRevision,
@@ -1585,6 +1593,17 @@ export interface ApiEntorno {
     /** Cierra la ventana de inicio de sesión y empieza a recorrer. */
     continuar(): Promise<void>;
     cancelar(sitioId: string): Promise<boolean>;
+    /**
+     * Aplica arreglos conocidos (los de `estado().arreglos`). `confirmado` sale SOLO del diálogo que
+     * mostró los comandos. Antes de cambiar una base se guarda su copia.
+     */
+    arreglar(
+      sitioId: string,
+      arreglos: ArregloRevision[],
+      confirmado: true,
+    ): Promise<ResultadoArreglo>;
+    /** Proyectos cuya última revisión dejó algo grave. */
+    resumen(): Promise<ResumenRevision[]>;
   };
   /**
    * Windows Sandbox (G5c y P1): por proyecto, la carpeta del proyecto en SOLO LECTURA, sin otras
@@ -4525,6 +4544,8 @@ export const RUTAS_IPC = [
   'revision.iniciar',
   'revision.continuar',
   'revision.cancelar',
+  'revision.arreglar',
+  'revision.resumen',
   'sandbox.disponibilidad',
   'sandbox.maquinasVirtuales',
   'sandbox.abrirMaquinaVirtual',

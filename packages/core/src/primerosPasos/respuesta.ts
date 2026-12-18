@@ -121,7 +121,7 @@ const PISTAS: readonly [CausaRespuesta, RegExp][] = [
   ],
   [
     'base_tablas',
-    /Base table or view not found|relation (?:"|&quot;)[^"&]+(?:"|&quot;) does not exist|no such table|Table '[^']+' doesn't exist/i,
+    /Base table or view not found|relation (?:"|&quot;)[^"&]+(?:"|&quot;) does not exist|no such table|Database file at path|Table '[^']+' doesn't exist/i,
   ],
   ['clave_app', /No application encryption key|MissingAppKeyException/i],
   ['compilar', /Vite manifest not found|ViteManifestNotFound|Unable to locate file in Vite/i],
@@ -130,6 +130,12 @@ const PISTAS: readonly [CausaRespuesta, RegExp][] = [
     /vendor[\\/]autoload(?:_runtime)?\.php|Cannot find (?:module|package)|ModuleNotFoundError/i,
   ],
 ];
+
+/** Causa conocida de un mensaje de error suelto (sin la página entera). */
+export function causaDeTexto(texto: string): CausaRespuesta | null {
+  for (const [causa, patron] of PISTAS) if (patron.test(texto)) return causa;
+  return null;
+}
 
 /** `null` si la página está bien (o pide entrar, o lleva a otra dirección). */
 export async function diagnosticarRespuesta(
@@ -156,7 +162,8 @@ export async function diagnosticarRespuesta(
   return (await faltanDependencias(sitio)) ? 'dependencias' : 'error_proyecto';
 }
 
-async function faltanDependencias(s: SitioRespuesta): Promise<boolean> {
+/** ¿La carpeta no tiene instalado lo que pide su composer.json o package.json? */
+export async function faltanDependencias(s: SitioRespuesta): Promise<boolean> {
   const hay = (n: string): Promise<boolean> => existe(path.join(s.carpeta, n));
   if (s.php && (await hay('composer.json')) && !(await hay('vendor'))) return true;
   return s.conProceso && (await hay('package.json')) && !(await hay('node_modules'));

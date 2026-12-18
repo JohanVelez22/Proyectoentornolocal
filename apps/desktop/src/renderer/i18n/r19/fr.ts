@@ -353,5 +353,28 @@ export const r19Fr: TextosR19 = {
     },
     reales:
       'Ce projet utilise des données réelles. La vérification ouvre seulement des pages, mais sauvegardez d’abord la base au cas où l’une modifierait des données.',
+    arreglo: {
+      encender_base: 'Démarrer la base de données',
+      dependencias: 'Installer ce qui manque',
+      clave_app: 'Créer la clé du projet',
+      base: 'Créer la base de données',
+      tablas: 'Créer les tables manquantes',
+      compilar: 'Compiler les styles',
+      imagenes: 'Lier les images envoyées',
+    },
+    arreglarTodo: (n: number): string => `Corriger le possible (${n})`,
+    arreglar: 'Corriger',
+    confirmar: (nombre: string): string => `Corriger ${nombre} ?`,
+    seHara: 'Voici ce qui sera fait dans votre projet. Votre code n’est pas modifié.',
+    conCopia: 'Une copie de la base est enregistrée avant. Si elle échoue, rien n’est modifié.',
+    arreglando: 'Correction en cours… Cela peut prendre quelques minutes.',
+    hecho: 'Correction appliquée. Nouvelle vérification pour confirmer.',
+    sinArreglar: 'La correction n’a pas pu être terminée.',
+    copiaEn: (ruta: string): string => `Copie de la base : ${ruta}`,
+    preguntarTodo: 'Tout demander à Zen-Pas',
+    pregunta: (nombre: string): string =>
+      `J’ai vérifié mon projet ${nombre} et voici le résultat. Que corriger d’abord et comment, étape par étape ?`,
+    doctorTitulo: 'Projets à corriger',
+    verYArreglar: 'Voir et corriger',
   },
 };
