@@ -9347,6 +9347,7 @@ export class Nucleo {
     const sqlite = await archivoSqlite(sitio.carpeta);
     if (sqlite)
       return {
+        destino: null,
         apagada: null,
         copiar: async () => {
           if (!(await stat(sqlite).catch(() => null))?.size) return null;
@@ -9366,6 +9367,7 @@ export class Nucleo {
       : propias.find((i) => i.predeterminada);
     if (!inst) return null;
     return {
+      destino: { instancia: inst.id, base: b.base },
       apagada: inst.encendida
         ? null
         : {

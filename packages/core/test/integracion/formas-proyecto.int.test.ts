@@ -552,11 +552,12 @@ describe.skipIf(!esWindows)('Las demás formas de tener un proyecto (real)', () 
       await arreglar(['clave_app']);
 
       // PostgreSQL: la base del .env no existe; después, le falta una tabla; después, está apagado.
+      const pg = (await x.credenciales('postgresql'))!;
       writeFileSync(
         env,
         readFileSync(env, 'utf8').replace(/^#?\s*DB_.*\r?\n?/gm, '') +
           `\nDB_CONNECTION=pgsql\nDB_HOST=127.0.0.1\nDB_PORT=${PUERTOS.postgresql}\n` +
-          'DB_DATABASE=tienda_nueva\nDB_USERNAME=postgres\nDB_PASSWORD=\n',
+          `DB_DATABASE=tienda_nueva\nDB_USERNAME=${pg.usuario}\nDB_PASSWORD="${pg.clave}"\n`,
       );
       await revisar();
       expect(await propuestos()).toEqual(['base']);

@@ -76,12 +76,32 @@ export async function pasosDeArreglo(
   arreglo: ArregloRevision,
   carpeta: string,
   receta: readonly PasoReceta[],
+  destino: { instancia: string; base: string } | null = null,
 ): Promise<PasoReceta[]> {
   const pasos: PasoReceta[] = [];
+  // La receta sale del `.env.example`, que puede nombrar otro motor: manda el `.env` en uso.
+  if (arreglo === 'base' && destino)
+    pasos.push({
+      id: 'bd-crear',
+      tipo: 'bd-crear',
+      titulo: 'Crear la base de datos',
+      // La instancia predeterminada se nombra solo con su motor.
+      args: {
+        [destino.instancia.includes('@') ? 'instancia' : 'motor']: destino.instancia,
+        base: destino.base,
+      },
+    });
   for (const p of receta) {
-    if (!PASOS[arreglo].includes(p.tipo)) continue;
+    if (!PASOS[arreglo].includes(p.tipo) || p.tipo === 'bd-crear') continue;
     const sub = typeof p.args?.['carpeta'] === 'string' ? p.args['carpeta'] : '';
     if (p.tipo === 'npm-ci' && (await existe(path.join(carpeta, 'node_modules')))) continue;
+    if (
+      p.tipo === 'composer-install' &&
+      (await existe(path.join(carpeta, 'vendor', 'autoload.php')))
+    )
+      continue;
+    // Si faltaba lo de PHP, era eso; lo de Node se pide aparte, al compilar los estilos.
+    if (arreglo === 'dependencias' && pasos.some((x) => x.tipo === 'composer-install')) continue;
     if (p.tipo === 'env-crear' && (await existe(path.join(carpeta, sub, '.env')))) continue;
     const args = { ...p.args };
     delete args['semilla'];

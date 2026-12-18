@@ -392,15 +392,7 @@ describe('RevisionSitios', () => {
   let laBase: BaseRevision | null = null;
   const correr = vi.fn<(s: Sitio, p: PasoReceta[]) => Promise<{ estado: 'lista' }>>();
   const RECETA: PasoReceta[] = (
-    [
-      'composer-install',
-      'key-generate',
-      'bd-crear',
-      'migrar',
-      'storage-link',
-      'npm-ci',
-      'npm-build',
-    ] as const
+    ['composer-install', 'key-generate', 'migrar', 'storage-link', 'npm-ci', 'npm-build'] as const
   ).map((tipo) => ({
     id: tipo,
     tipo,
@@ -473,9 +465,10 @@ describe('RevisionSitios', () => {
     const SIN_TABLA = 'SQLSTATE[42S02]: Base table or view not found: 1146 Table';
     const fallando = (texto: string): NavegadorRevision =>
       navegador({ '/': con('/x'), '/x': { codigo: 500, dom: dom({ texto }) } });
+    const DESTINO = { instancia: 'postgresql', base: 'tienda' };
     beforeEach(() => {
       confiado = true;
-      laBase = { apagada: null, copiar: async () => 'C:/copia.sql' };
+      laBase = { destino: DESTINO, apagada: null, copiar: async () => 'C:/copia.sql' };
       correr.mockReset();
       correr.mockResolvedValue({ estado: 'lista' });
     });
@@ -490,7 +483,7 @@ describe('RevisionSitios', () => {
       [
         "Uncaught Error: Failed opening required 'C:/x/vendor/autoload.php'",
         'dependencias',
-        ['composer-install', 'npm-ci'],
+        ['composer-install'],
       ],
     ])('%s → %s', async (texto, arreglo, pasos) => {
       const { s } = crear(fallando(texto));
@@ -536,6 +529,26 @@ describe('RevisionSitios', () => {
       expect(await causaDelRegistro(path.join(base, 'nada'), hace)).toBeNull();
     });
 
+    it('con lo de PHP puesto, instala lo de Node', async () => {
+      await mkdir(path.join(base, 'vendor'), { recursive: true });
+      await writeFile(path.join(base, 'vendor', 'autoload.php'), '');
+      const { s } = crear(fallando("Error: Cannot find module 'express'"));
+      await s.iniciar('s1', OPC);
+      await s.arreglar('s1', ['dependencias'], true);
+      expect(correr.mock.calls[0]![1].map((p) => p.tipo)).toEqual(['npm-ci']);
+    });
+
+    it('crea la base que usa el proyecto, aunque la receta no la conozca', async () => {
+      const { s } = crear(fallando('FATAL: database "tienda" does not exist'));
+      await s.iniciar('s1', OPC);
+      expect((await s.estado('s1')).arreglos[0]!.comandos[0]).toBe('CREATE DATABASE tienda');
+      await s.arreglar('s1', ['base'], true);
+      expect(correr.mock.calls[0]![1][0]).toMatchObject({
+        tipo: 'bd-crear',
+        args: { motor: 'postgresql', base: 'tienda' },
+      });
+    });
+
     it('un fallo del código propio no tiene arreglo automático', async () => {
       const { s } = crear(fallando('Undefined variable $total'));
       await s.iniciar('s1', OPC);
@@ -544,7 +557,11 @@ describe('RevisionSitios', () => {
     });
 
     it('sin copia de la base no se cambia nada', async () => {
-      laBase = { apagada: null, copiar: async () => Promise.reject(new Error('apagada')) };
+      laBase = {
+        destino: DESTINO,
+        apagada: null,
+        copiar: async () => Promise.reject(new Error('apagada')),
+      };
       const { s } = crear(fallando(SIN_TABLA));
       await s.iniciar('s1', OPC);
       await expect(s.arreglar('s1', ['tablas'], true)).rejects.toMatchObject({
@@ -564,7 +581,11 @@ describe('RevisionSitios', () => {
 
     it('enciende la base apagada', async () => {
       const encender = vi.fn(async () => undefined);
-      laBase = { apagada: { nombre: 'mysql', encender }, copiar: async () => null };
+      laBase = {
+        destino: DESTINO,
+        apagada: { nombre: 'mysql', encender },
+        copiar: async () => null,
+      };
       const { s } = crear(fallando('SQLSTATE[HY000] [2002] Connection refused'));
       await s.iniciar('s1', OPC);
       expect((await s.arreglar('s1', ['encender_base'], true)).ok).toBe(true);

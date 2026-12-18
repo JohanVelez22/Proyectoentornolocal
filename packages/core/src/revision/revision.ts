@@ -45,6 +45,8 @@ export interface DepsRevision {
 }
 
 export interface BaseRevision {
+  /** Dónde crearla si falta: la del `.env` que usa el proyecto. null: es un archivo (SQLite). */
+  destino: { instancia: string; base: string } | null;
   /** Servicio apagado que hay que encender (null: ya está encendida o es un archivo). */
   apagada: { nombre: string; encender: () => Promise<void> } | null;
   /** Guarda una copia y dice dónde. null si la base todavía no existe. */
@@ -116,15 +118,17 @@ export class RevisionSitios {
       }
       // Una base de otro servidor no se toca desde aquí.
       if (cambiaLaBase(arreglo) && !base) continue;
-      const pasos = await pasosDeArreglo(arreglo, sitio.carpeta, receta);
+      const pasos = await pasosDeArreglo(arreglo, sitio.carpeta, receta, base?.destino ?? null);
       if (pasos.length)
         res.push({
           arreglo,
           tipos,
           comandos: pasos.map((p) =>
-            p.tipo === 'migrar' && sitio.tipo === 'codeigniter4'
-              ? 'php spark migrate'
-              : comandoDePaso(p).replace(/ \(CodeIgniter 4:[^)]*\)/, ''),
+            p.tipo === 'bd-crear'
+              ? `CREATE DATABASE ${String(p.args?.['base'])}`
+              : p.tipo === 'migrar' && sitio.tipo === 'codeigniter4'
+                ? 'php spark migrate'
+                : comandoDePaso(p).replace(/ \(CodeIgniter 4:[^)]*\)/, ''),
           ),
           copia: cambiaLaBase(arreglo),
           pasos,
