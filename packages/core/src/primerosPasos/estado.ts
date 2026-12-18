@@ -6,6 +6,7 @@
  *
  * Nada aquí escribe, arranca ni detiene: cada lectura que falla cae a un valor neutro.
  */
+import type { CausaRespuesta } from './respuesta';
 import type { VersionDisponible } from '../catalogo/catalogo';
 import type { ProgramaAjeno } from '../importar/detectar';
 import type { ServidorWeb } from '../tipos';
@@ -181,7 +182,9 @@ export type BloqueoSitio =
   | { tipo: 'servicio_apagado'; servicio: string }
   | { tipo: 'puerto'; puerto: number; programa: string }
   | { tipo: 'ca' }
-  | { tipo: 'no_responde'; puerto: number };
+  | { tipo: 'no_responde'; puerto: number }
+  /** Contesta, pero con un error: qué lo causa y el código que ve el navegador (0: no contestó). */
+  | { tipo: 'respuesta'; causa: CausaRespuesta; estado: number };
 
 export interface ComprobacionSitio {
   /** Dirección que se abre en el navegador (https si el sitio lo usa y la CA es de confianza). */
@@ -199,11 +202,13 @@ export interface DepsComprobarSitio {
   ocupantes(puertos: number[]): Promise<Map<number, string>>;
   /** ¿Responde algo en ese puerto de 127.0.0.1? (conexión TCP, solo lectura). */
   responde(puerto: number): Promise<boolean>;
+  /** Qué tiene de malo la página de inicio (null: abre bien). Sin él solo se mira el puerto. */
+  portada?(puerto: number): Promise<{ causa: CausaRespuesta; estado: number } | null>;
 }
 
 /**
  * Comprobación final del asistente: qué falta para que el primer sitio abra. Solo lee (y abre una
- * conexión TCP a 127.0.0.1); los arreglos los ofrece la ventana, cada uno con su confirmación.
+ * petición a 127.0.0.1); los arreglos los ofrece la ventana, cada uno con su confirmación.
  */
 export async function comprobarSitio(d: DepsComprobarSitio): Promise<ComprobacionSitio> {
   const [encendidos, ca, puertos] = await Promise.all([
@@ -224,8 +229,15 @@ export async function comprobarSitio(d: DepsComprobarSitio): Promise<Comprobacio
     bloqueos.push({ tipo: 'servicio_apagado', servicio: `php-${d.sitio.php}` });
   }
   if (d.sitio.https && !ca) bloqueos.push({ tipo: 'ca' });
-  if (bloqueos.length === 0 && !(await seguro(() => d.responde(puerto), false))) {
-    bloqueos.push({ tipo: 'no_responde', puerto });
+  // La autoridad sin instalar no impide leer la página: un error del proyecto se dice igual.
+  if (!bloqueos.some((b) => b.tipo !== 'ca')) {
+    const real = d.sitio.https ? puertos.https : puertos.http;
+    if (!(await seguro(() => d.responde(real), false))) {
+      bloqueos.push({ tipo: 'no_responde', puerto: real });
+    } else {
+      const mala = d.portada ? await seguro(() => d.portada!(real), null) : null;
+      if (mala) bloqueos.push({ tipo: 'respuesta', ...mala });
+    }
   }
   const esquema = conHttps ? 'https' : 'http';
   const defecto = conHttps ? 443 : 80;

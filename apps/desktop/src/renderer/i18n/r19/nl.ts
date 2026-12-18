@@ -163,4 +163,71 @@ export const r19Nl: TextosR19 = {
     lecturaAgregar:
       'Google Gemini heeft gratis stemmen en OpenAI biedt eigen stemmen (gpt-4o-mini-tts): kies bij ‘Aanbieder toevoegen’ een van beide.',
   },
+  raiz: {
+    etiqueta: 'Map die in de browser opent',
+    misma: 'De projectmap',
+    ayuda: 'Wordt automatisch herkend. Wijzig deze alleen als de pagina leeg is of 404 geeft.',
+    subio: (carpeta: string): string =>
+      `U koos de openbare map van het project. De volledige projectmap wordt gebruikt: ${carpeta}`,
+    bajo: (carpeta: string): string =>
+      `Het project zit in de gekozen map. Gebruikt wordt: ${carpeta}`,
+  },
+  permiso: {
+    titulo: 'Toestemming voor domeinen',
+    dado: 'Windows vraagt er niet meer om',
+    falta: 'Windows vraagt er elke keer om',
+    dar: 'Niet meer vragen',
+    quitar: 'Weer vragen',
+    ayuda:
+      'Windows vraagt toestemming bij het toevoegen van een domein. Accepteer dit één keer en volgende sites worden zonder vensters gemaakt. Geldt alleen voor lokale domeinen zoals .test.',
+    hecho: 'Klaar: volgende sites worden zonder Windows-vensters gemaakt.',
+    retirado: 'Windows vraagt weer toestemming bij het toevoegen van een domein.',
+    fallo:
+      'De toestemming is niet gegeven. Geen probleem: Windows vraagt erom wanneer dat nodig is.',
+  },
+  abre: {
+    menu: 'Controleren of het opent',
+    titulo: (sitio: string): string => `Opent ${sitio}?`,
+    codigo: (codigo: number): string => `De browser toont fout ${codigo}.`,
+    causas: {
+      carpeta:
+        'De gekozen map heeft geen startpagina. Kies de projectmap of de publieke map ervan.',
+      sitio_desconocido:
+        'De webserver kent deze site nog niet. Open hem met Bewerken en sla op om hem opnieuw te registreren.',
+      host_rechazado:
+        'Het project accepteert dit domein niet. Voeg .test toe aan de toegestane hosts in de instellingen (in Django: ALLOWED_HOSTS in settings.py).',
+      proceso:
+        'De server van het project staat uit of start nog. Zet hem aan en controleer opnieuw.',
+      php: 'PHP reageert niet. Herstart het bij Services.',
+      dependencias:
+        'De afhankelijkheden van het project ontbreken. Herhaal de voorbereiding om ze te installeren.',
+      clave_app:
+        'De applicatiesleutel (APP_KEY) ontbreekt. Herhaal de voorbereiding om hem te maken.',
+      base_apagada:
+        'De database staat uit of gebruikt een andere poort. Zet hem aan bij Services en controleer DB_PORT in de .env.',
+      base_falta:
+        'De database uit de .env bestaat niet. Herhaal de voorbereiding: die maakt hem aan of zet uw back-up terug.',
+      base_clave:
+        'De database weigert de gebruiker of het wachtwoord. Controleer DB_USERNAME en DB_PASSWORD in de .env.',
+      base_tablas:
+        'In de database ontbreken tabellen. Herhaal de voorbereiding: die maakt de tabellen of zet uw back-up terug.',
+      base_controlador:
+        'PHP mist de extensie voor deze database. Zet die aan bij Services, in de PHP-instellingen.',
+      compilar:
+        'De gebouwde stijlen en scripts ontbreken. Herhaal de voorbereiding om ze te bouwen.',
+      sin_portada:
+        'Het project werkt, maar heeft geen pagina op het hoofdadres. Probeer een ander adres, zoals /admin of /api.',
+      tarda:
+        'Het project doet er te lang over om te reageren. De eerste keer kan dat normaal zijn: wacht een minuut en controleer opnieuw.',
+      error_proyecto:
+        'De server werkt, maar de code van het project faalt. De precieze reden staat in de logboeken.',
+    },
+    acciones: {
+      editar: 'Site bewerken',
+      preparar: 'Voorbereiding herhalen',
+      env: '.env openen',
+      registros: 'Logboeken bekijken',
+      servicios: 'Naar Services',
+    },
+  },
 };

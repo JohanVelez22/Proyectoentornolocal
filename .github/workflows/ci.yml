@@ -109,6 +109,12 @@ jobs:
       - name: Descargas oficiales del catálogo
         run: npx vitest run descargas-oficiales
         working-directory: packages/core
+      # La máquina es desechable: aquí sí se registra la tarea y se escribe el hosts del sistema.
+      - name: Permiso único de los dominios (tarea real)
+        run: npx vitest run -c vitest.int.config.ts permiso-hosts
+        working-directory: packages/core
+        env:
+          WOLFCORE_PRUEBA_TAREA: '1'
       - name: Preparar los servidores
         run: node packages/core/scripts/preparar-bd-prueba.mjs
       - name: Respaldos y cambio de versión (MySQL y MariaDB)

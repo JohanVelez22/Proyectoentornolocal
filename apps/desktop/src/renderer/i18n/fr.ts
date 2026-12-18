@@ -2800,7 +2800,6 @@ export const fr: Textos = {
       'D’autres domaines .test qui ouvrent le même site. Saisissez puis appuyez sur Entrée.',
     aliasAgregar: 'Ajouter un alias',
     carpeta: 'Dossier du projet',
-    raizLaravel: 'Nginx servira le sous-dossier public/.',
     tipo: 'Type de projet',
     php: 'Version de PHP',
     phpElegir: 'Choisissez une version',

@@ -6,6 +6,7 @@ import {
   IDS_TEMAS,
   MAX_TEMAS_FAVORITOS,
   MIN_MINUTOS_REMOTOS,
+  raizWebDeTipo,
   TEMAS_BASE,
   TEMAS_CLAROS,
   TEMAS_OSCUROS,
@@ -265,6 +266,11 @@ export const BajoDemandaSitioSchema = z.object({
 });
 export type BajoDemandaSitio = z.infer<typeof BajoDemandaSitioSchema>;
 
+/** Carpeta que se abre en el navegador, relativa a la del proyecto (`public`, `apps/web/dist`). */
+const RAIZ_WEB = /^[A-Za-z0-9_-]{1,40}(?:\/[A-Za-z0-9_-]{1,40}){0,3}$/;
+/** Solo subcarpetas del proyecto: ni `..`, ni rutas absolutas, ni carpetas ocultas. */
+export const raizWebValida = (v: string): boolean => RAIZ_WEB.test(v);
+
 export const SitioSchema = z.object({
   id: z.string(),
   nombre: z.string(),
@@ -275,6 +281,11 @@ export const SitioSchema = z.object({
   php: z.string().nullable().default(null),
   puertoProxy: z.number().int().nullable().default(null),
   reglasExtra: z.string().default(''),
+  /**
+   * Carpeta que se abre en el navegador, relativa a `carpeta`. Ausente o null = la del tipo
+   * (`public` en Laravel y CodeIgniter 4; la propia carpeta en el resto).
+   */
+  raizWeb: z.string().refine(raizWebValida).nullable().optional().catch(null),
   urlBaseVar: z.string().nullable().default(null),
   datosReales: z.boolean().default(false),
   nota: z.string().default(''),
@@ -1375,10 +1386,9 @@ export function puertoDelProxy(s: Pick<Sitio, 'puertoProxy' | 'procesos'>): numb
   return s.puertoProxy ?? procesoDelProxy(s.procesos)?.puerto ?? null;
 }
 
-export function raizDeSitio(s: Sitio): string {
-  return s.tipo === 'laravel' || s.tipo === 'codeigniter4'
-    ? `${s.carpeta.replace(/[\\/]+$/, '')}/public`
-    : s.carpeta;
+export function raizDeSitio(s: Pick<Sitio, 'tipo' | 'carpeta' | 'raizWeb'>): string {
+  const propia = s.raizWeb && raizWebValida(s.raizWeb) ? s.raizWeb : raizWebDeTipo(s.tipo);
+  return propia ? `${s.carpeta.replace(/[\\/]+$/, '')}/${propia}` : s.carpeta;
 }
 
 export type CategoriaServicio = 'web' | 'php' | 'bd' | 'herramienta' | 'ia' | 'proyecto';

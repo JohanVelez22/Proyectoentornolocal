@@ -105,6 +105,7 @@ const ID_PROCESO_ARRANQUE: Partial<Record<Deteccion['tipo'], string>> = {
   springboot: 'spring',
   aspnet: 'dotnet',
   node: 'servidor',
+  fastapi: 'servidor',
   go: 'go',
   rust: 'cargo',
   bun: 'bun',
@@ -214,7 +215,8 @@ export function recetaPorDefecto(det: Deteccion): PasoReceta[] {
       env();
       bdCrear();
       if (det.pgvector) paso('pgvector-activar', 'Activar pgvector en la base');
-      sitio({ procesos: [procesoUvicorn(det)] });
+      // Django y Flask traen su propio comando; FastAPI va con uvicorn.
+      sitio(det.arranque ? procesosDe(det) : { procesos: [procesoUvicorn(det)] });
       break;
     case 'rails':
       // Las gemas con extensiones nativas piden el Devkit (MSYS2): paso manual, ver Versiones.

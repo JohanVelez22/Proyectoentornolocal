@@ -3,6 +3,7 @@ import {
   modoTailscaleDe,
   normalizarSufijo,
   problemaDominio,
+  raizWebDeTipo,
   type ProblemaDominio,
 } from '@pel/core';
 import type {
@@ -397,9 +398,28 @@ export function limpiarDatos(d: DatosSitio): DatosSitio {
     php: usaPhp(d.tipo) ? d.php : null,
     puertoProxy: usaProxy(d.tipo) ? d.puertoProxy : null,
     urlBaseVar: d.urlBaseVar?.trim() || null,
+    ...(d.raizWeb === undefined ? {} : { raizWeb: usaProxy(d.tipo) ? null : d.raizWeb || null }),
     redirigirHttps: d.https && d.redirigirHttps,
     nota: d.nota.trim(),
   };
+}
+
+/**
+ * Opciones de «Carpeta que se abre en el navegador»: la del tipo (valor vacío), las carpetas
+ * públicas que hay en el proyecto y la que ya tenga el sitio.
+ */
+export function opcionesRaizWeb(
+  tipo: Sitio['tipo'],
+  raices: readonly string[],
+  actual: string | null | undefined,
+): { value: string; label: string }[] {
+  const propia = raizWebDeTipo(tipo);
+  const otras = new Set([...raices, ...(actual ? [actual] : [])]);
+  otras.delete(propia);
+  return [
+    { value: '', label: propia || textos.r19.raiz.misma },
+    ...[...otras].map((c) => ({ value: c, label: c })),
+  ];
 }
 
 /** Mensaje traducido de un problema de dominio (mismas reglas que el núcleo). */

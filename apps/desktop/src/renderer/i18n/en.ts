@@ -2673,7 +2673,6 @@ export const en: Textos = {
     aliasAyuda: 'Other .test domains that open the same site. Type one and press Enter.',
     aliasAgregar: 'Add alias',
     carpeta: 'Project folder',
-    raizLaravel: 'Nginx will serve the public/ subfolder.',
     tipo: 'Project type',
     php: 'PHP version',
     phpElegir: 'Choose a version',

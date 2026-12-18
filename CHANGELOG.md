@@ -16,6 +16,11 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 - Lectura en voz alta con las voces de Google Gemini, gratis con una clave de Google AI Studio.
 - Nuevo proyecto: propone su carpeta de proyectos, el botón desactivado dice qué falta y lo que aún no está instalado sale en ámbar («pendiente»), no en rojo.
 
+- Crear sitios sin ventanas de Windows: acepte el permiso de dominios una sola vez («No volver a pedirlo») y los siguientes proyectos se crean sin interrupciones. Se da o se retira en Ajustes › HTTPS y solo vale para dominios locales, como `.test`.
+- «Comprobar si abre», en el menú de cada proyecto y al terminar de crearlo: pide la página de verdad y, si da 404, 500 o 502, dice la causa (carpeta equivocada, base de datos que falta, servidor apagado, dependencias sin instalar…), ofrece el botón que lo arregla y deja preguntarle a Zen-Pas.
+- Al agregar un proyecto que ya existe, se revisa qué necesita (PHP, Composer, Node, la base de datos…) y se instala ahí mismo antes de empezar.
+- La carpeta que se abre en el navegador se reconoce sola (`public`, `web`, `dist`…), aunque se elija `public` o la carpeta que quedó al descomprimir un zip.
+
 ### Cambios
 
 - «Encender» y los demás botones principales de tarjetas y barras van en contorno, como «Apagar», «Actualizar» o «Cambiar versión». Cada uno conserva el color de su acción.
@@ -35,6 +40,12 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 
 ### Correcciones
 
+- Composer se instala en su versión más reciente: la antigua que se proponía hacía fallar Laravel.
+- React, Vue, Svelte, Angular y Astro abren en su dominio `.test` (antes daban «Blocked request»). Django también lo acepta.
+- Nuxt y Django se crean de principio a fin; .NET y Ruby se instalan desde el asistente.
+- Los proyectos de Node y Python ya existentes quedan con su servidor listo para encender.
+- Al borrar un sitio local, Windows ya no pide permiso.
+- Si un paso largo se queda callado, el registro avisa de que sigue trabajando.
 - Limpieza de disco: «Detener», «Ver registros» y «Volver a empezar» ya no quedan pegados al texto, y las cifras no mueven la pantalla mientras cambian.
 
 ## [0.3.2] - 2026-12-17

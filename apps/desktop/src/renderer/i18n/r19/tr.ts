@@ -162,4 +162,63 @@ export const r19Tr: TextosR19 = {
     lecturaAgregar:
       "Google Gemini'de ücretsiz sesler var, OpenAI de kendi seslerini (gpt-4o-mini-tts) sunuyor: «Sağlayıcı ekle» bölümünde ikisinden birini seçin.",
   },
+  raiz: {
+    etiqueta: 'Tarayıcıda açılan klasör',
+    misma: 'Proje klasörü',
+    ayuda: 'Kendiliğinden tanınır. Yalnızca sayfa boşsa veya 404 veriyorsa değiştirin.',
+    subio: (carpeta: string): string =>
+      `Projenin genel klasörünü seçtiniz. Tüm projenin klasörü kullanılıyor: ${carpeta}`,
+    bajo: (carpeta: string): string => `Proje, seçilen klasörün içinde. Kullanılan: ${carpeta}`,
+  },
+  permiso: {
+    titulo: 'Alan adları izni',
+    dado: 'Windows artık sormuyor',
+    falta: 'Windows her seferinde soruyor',
+    dar: 'Bir daha sorma',
+    quitar: 'Yeniden sor',
+    ayuda:
+      'Alan adı eklenirken Windows izin ister. Bir kez kabul edin, sonraki siteler pencere açılmadan oluşturulur. Yalnızca .test gibi yerel alan adları için geçerlidir.',
+    hecho: 'Tamam: sonraki siteler Windows penceresi açılmadan oluşturulur.',
+    retirado: 'Alan adı eklenirken Windows yeniden izin isteyecek.',
+    fallo: 'İzin verilmedi. Sorun değil: gerektiğinde Windows sorar.',
+  },
+  abre: {
+    menu: 'Açılıyor mu denetle',
+    titulo: (sitio: string): string => `${sitio} açılıyor mu?`,
+    codigo: (codigo: number): string => `Tarayıcı ${codigo} hatasını gösteriyor.`,
+    causas: {
+      carpeta: 'Seçilen klasörde ana sayfa yok. Proje klasörünü veya genel klasörünü seçin.',
+      sitio_desconocido:
+        'Web sunucusu bu siteyi henüz tanımıyor. Düzenle ile açıp kaydederek yeniden tanımlayın.',
+      host_rechazado:
+        "Proje bu alan adını kabul etmiyor. Ayarlarındaki izinli ana bilgisayarlara .test ekleyin (Django'da settings.py içindeki ALLOWED_HOSTS).",
+      proceso: 'Projenin sunucusu kapalı veya hâlâ başlıyor. Açın ve yeniden denetleyin.',
+      php: 'PHP yanıt vermiyor. Hizmetler bölümünden yeniden başlatın.',
+      dependencias: 'Projenin bağımlılıkları eksik. Yüklemek için hazırlığı yineleyin.',
+      clave_app: 'Uygulama anahtarı (APP_KEY) eksik. Oluşturmak için hazırlığı yineleyin.',
+      base_apagada:
+        "Veritabanı kapalı veya başka bir bağlantı noktası kullanıyor. Hizmetler'den açın ve .env içindeki DB_PORT değerini denetleyin.",
+      base_falta:
+        '.env içindeki veritabanı yok. Hazırlığı yineleyin: onu oluşturur veya yedeğinizi geri yükler.',
+      base_clave:
+        'Veritabanı kullanıcıyı veya parolayı reddediyor. .env içindeki DB_USERNAME ve DB_PASSWORD değerlerini denetleyin.',
+      base_tablas:
+        'Veritabanında tablolar eksik. Hazırlığı yineleyin: tabloları oluşturur veya yedeğinizi geri yükler.',
+      base_controlador:
+        "PHP'de bu veritabanının uzantısı eksik. Hizmetler'deki PHP ayarlarından açın.",
+      compilar: 'Derlenmiş stiller ve betikler eksik. Derlemek için hazırlığı yineleyin.',
+      sin_portada:
+        'Proje çalışıyor ama ana adreste sayfası yok. /admin veya /api gibi başka bir adresini deneyin.',
+      tarda:
+        'Proje çok geç yanıt veriyor. İlk seferde bu normal olabilir: bir dakika bekleyip yeniden denetleyin.',
+      error_proyecto: 'Sunucu çalışıyor ama projenin kodu hata veriyor. Kesin neden günlüklerde.',
+    },
+    acciones: {
+      editar: 'Siteyi düzenle',
+      preparar: 'Hazırlığı yinele',
+      env: '.env dosyasını aç',
+      registros: 'Günlükleri gör',
+      servicios: "Hizmetler'e git",
+    },
+  },
 };

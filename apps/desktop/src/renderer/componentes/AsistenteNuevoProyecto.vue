@@ -9,7 +9,6 @@ import {
   NInput,
   NModal,
   NProgress,
-  NSpin,
   NSteps,
   NStep,
   useDialog,
@@ -55,7 +54,9 @@ import {
 import { REGLA_NOMBRE } from '../utilidades/bd';
 import { avanceReceta, etiquetaPaso, pasoConError } from '../utilidades/proyectos';
 import { urlLocal } from '../utilidades/sitios';
+import AperturaSitio from './AperturaSitio.vue';
 import Desplegable from './Desplegable.vue';
+import PermisoDominios from './PermisoDominios.vue';
 import SelectorSufijo from './SelectorSufijo.vue';
 import DialogoPlantillaCarpeta from './DialogoPlantillaCarpeta.vue';
 import DialogoRenombrarPlantilla from './DialogoRenombrarPlantilla.vue';
@@ -65,8 +66,7 @@ import PasoTipoProyecto from './PasoTipoProyecto.vue';
 import ResumenNuevoProyecto from './ResumenNuevoProyecto.vue';
 import RequisitosProyecto from './RequisitosProyecto.vue';
 import { useRequisitosProyecto } from '../composables/requisitosProyecto';
-import { nombreRequisito, seInstalara, todoListo } from '../utilidades/requisitosProyecto';
-import type { BloqueoSitio, ComprobacionSitio } from '@pel/core';
+import { seInstalara, todoListo } from '../utilidades/requisitosProyecto';
 
 /**
  * Asistente "Nuevo proyecto": tipo → datos → resumen, y después el avance de la receta. La carpeta
@@ -561,61 +561,6 @@ async function hacerAccion(a: AccionError): Promise<void> {
 
 const nginx = computed(() => servicios.porId['nginx']);
 
-/**
- * Al terminar bien se comprueba que el sitio abre de verdad (servidor web y PHP encendidos,
- * puertos libres, autoridad local): «Proyecto listo en https://x.test» solo si no hay nada que lo
- * impida; si lo hay, se dice qué y se ofrece encenderlo.
- */
-const comprobacion = ref<ComprobacionSitio | null>(null);
-const comprobando = ref(false);
-const encendiendo = ref<string | null>(null);
-const tf = textos.primerosPasos.final;
-
-async function comprobarSitio(): Promise<void> {
-  const id = sitioId.value;
-  if (!id) return;
-  comprobando.value = true;
-  try {
-    comprobacion.value = await api().primerosPasos.comprobarSitio(id);
-  } catch {
-    comprobacion.value = null;
-  } finally {
-    comprobando.value = false;
-  }
-}
-watch(
-  () => [exito.value, fase.value] as const,
-  ([ok, f]) => {
-    if (f === 'fin' && ok && !comprobacion.value && !comprobando.value) void comprobarSitio();
-    if (f !== 'fin') comprobacion.value = null;
-  },
-);
-
-const textoBloqueo = (b: BloqueoSitio): string => {
-  switch (b.tipo) {
-    case 'servicio_apagado':
-      return tf.bloqueos.servicio(nombreServicio(b.servicio));
-    case 'puerto':
-      return tf.bloqueos.puerto(b.puerto, b.programa);
-    case 'ca':
-      return tf.bloqueos.ca;
-    case 'no_responde':
-      return tf.bloqueos.noResponde(b.puerto);
-  }
-};
-const nombreServicio = (s: string): string =>
-  s.startsWith('php-') ? `PHP ${s.slice(4)}` : nombreRequisito(s);
-
-async function encender(servicio: string): Promise<void> {
-  encendiendo.value = servicio;
-  try {
-    await ejecutar('encender', () => api().servicios.iniciar(servicio));
-  } finally {
-    encendiendo.value = null;
-  }
-  await comprobarSitio();
-}
-
 function abrirCarpeta(): void {
   const s = resultado.value?.sitio;
   if (s) void ejecutar('carpeta-proyecto', () => api().sistema.abrirCarpeta(s.carpeta));
@@ -900,6 +845,11 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
           @comprobar="requisitos.cargar"
           @versiones="irAVersiones"
         />
+        <PermisoDominios solo-falta class="permiso-unico" />
+        <!-- Rails compila extensiones: sin Devkit fallaría a la mitad, así que se avisa antes. -->
+        <NAlert v-if="form.tipo === 'rails' && !form.plantilla" type="warning" class="aviso-devkit">
+          {{ textos.versiones.avisoRuby }}
+        </NAlert>
         <ResumenNuevoProyecto
           v-model:confirmada="confirmada"
           :form="form"
@@ -973,38 +923,8 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
             {{ t.acciones[errorCreacion.accion] }}
           </NButton>
         </NAlert>
-        <div v-if="exito" class="final" data-final-proyecto aria-live="polite">
-          <p v-if="comprobando" class="nota"><NSpin :size="12" /> {{ tf.comprobando }}</p>
-          <NAlert
-            v-else-if="comprobacion && comprobacion.bloqueos.length === 0"
-            type="success"
-            data-proyecto-listo
-          >
-            {{ t.final.listoEn(comprobacion.url) }}
-          </NAlert>
-          <NAlert v-else-if="comprobacion" type="warning" data-bloqueos>
-            <p>{{ tf.bloqueado }}</p>
-            <div
-              v-for="b in comprobacion.bloqueos"
-              :key="b.tipo + ('servicio' in b ? b.servicio : '') + ('puerto' in b ? b.puerto : '')"
-              class="bloqueo"
-              :data-bloqueo="b.tipo"
-            >
-              <span>{{ textoBloqueo(b) }}</span>
-              <NButton
-                v-if="b.tipo === 'servicio_apagado'"
-                size="tiny"
-                type="primary"
-                ghost
-                :loading="encendiendo === b.servicio"
-                @click="encender(b.servicio)"
-                >{{ tf.encender }}</NButton
-              >
-            </div>
-            <NButton size="tiny" text type="primary" @click="comprobarSitio">{{
-              tf.comprobar
-            }}</NButton>
-          </NAlert>
+        <div v-if="exito && sitioId" class="final" data-final-proyecto>
+          <AperturaSitio :sitio-id="sitioId" @ir="emit('cerrar')" />
         </div>
         <NAlert v-if="resultado?.sinUsuarioPropio" type="warning" class="aviso-resultado">
           {{ t.progreso.sinUsuarioPropio }}
@@ -1120,13 +1040,8 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
 .final {
   margin-top: var(--wc-esp-3);
 }
-.bloqueo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin: 0 0 var(--wc-ritmo-par);
-  font-size: var(--wc-texto-sm);
+.permiso-unico {
+  margin: var(--wc-esp-3) 0;
 }
 .error-creacion {
   margin-top: 12px;

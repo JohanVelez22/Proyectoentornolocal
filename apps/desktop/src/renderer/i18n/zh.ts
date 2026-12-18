@@ -1606,7 +1606,6 @@ export const zh: TextosParciales = {
     aliasAyuda: '指向同一站点的其他 .test 域名。输入后按 Enter 添加。',
     aliasAgregar: '添加别名',
     carpeta: '项目文件夹',
-    raizLaravel: 'Nginx 将托管 public/ 子文件夹。',
     tipo: '项目类型',
     php: 'PHP 版本',
     phpElegir: '选择版本',

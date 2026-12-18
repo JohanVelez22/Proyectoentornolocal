@@ -159,4 +159,64 @@ export const r19Ko: TextosR19 = {
     lecturaAgregar:
       'Google Gemini에는 무료 음성이 있고 OpenAI도 음성(gpt-4o-mini-tts)을 제공합니다. «제공업체 추가»에서 둘 중 하나를 고르세요.',
   },
+  raiz: {
+    etiqueta: '브라우저에서 열리는 폴더',
+    misma: '프로젝트 폴더',
+    ayuda: '자동으로 인식됩니다. 페이지가 비어 있거나 404가 나올 때만 바꾸세요.',
+    subio: (carpeta: string): string =>
+      `프로젝트의 공개 폴더를 선택했습니다. 프로젝트 전체 폴더를 사용합니다: ${carpeta}`,
+    bajo: (carpeta: string): string =>
+      `프로젝트가 선택한 폴더 안에 있습니다. 사용할 폴더: ${carpeta}`,
+  },
+  permiso: {
+    titulo: '도메인 권한',
+    dado: 'Windows가 더 이상 묻지 않음',
+    falta: 'Windows가 매번 물음',
+    dar: '다시 묻지 않기',
+    quitar: '다시 묻기',
+    ayuda:
+      '도메인을 추가하면 Windows가 권한을 요청합니다. 한 번만 수락하면 이후 사이트는 창 없이 만들어집니다. .test 같은 로컬 도메인에만 적용됩니다.',
+    hecho: '완료: 이후 사이트는 Windows 창 없이 만들어집니다.',
+    retirado: '도메인을 추가할 때 Windows가 다시 권한을 요청합니다.',
+    fallo: '권한이 부여되지 않았습니다. 괜찮습니다. 필요할 때 Windows가 묻습니다.',
+  },
+  abre: {
+    menu: '열리는지 확인',
+    titulo: (sitio: string): string => `${sitio}이(가) 열리나요?`,
+    codigo: (codigo: number): string => `브라우저에 오류 ${codigo}이(가) 표시됩니다.`,
+    causas: {
+      carpeta: '선택한 폴더에 시작 페이지가 없습니다. 프로젝트 폴더나 공개 폴더를 선택하세요.',
+      sitio_desconocido:
+        '웹 서버가 아직 이 사이트를 모릅니다. 편집으로 열고 저장하면 다시 등록됩니다.',
+      host_rechazado:
+        '프로젝트가 이 도메인을 허용하지 않습니다. 설정의 허용 호스트에 .test를 추가하세요(Django는 settings.py의 ALLOWED_HOSTS).',
+      proceso: '프로젝트 서버가 꺼져 있거나 아직 시작 중입니다. 켠 뒤 다시 확인하세요.',
+      php: 'PHP가 응답하지 않습니다. 서비스에서 다시 시작하세요.',
+      dependencias: '프로젝트 의존성이 없습니다. 준비를 다시 실행해 설치하세요.',
+      clave_app: '애플리케이션 키(APP_KEY)가 없습니다. 준비를 다시 실행해 생성하세요.',
+      base_apagada:
+        '데이터베이스가 꺼져 있거나 다른 포트를 사용합니다. 서비스에서 켜고 .env의 DB_PORT를 확인하세요.',
+      base_falta:
+        '.env의 데이터베이스가 없습니다. 준비를 다시 실행하면 새로 만들거나 백업을 복원합니다.',
+      base_clave:
+        '데이터베이스가 사용자나 비밀번호를 거부합니다. .env의 DB_USERNAME과 DB_PASSWORD를 확인하세요.',
+      base_tablas:
+        '데이터베이스에 테이블이 없습니다. 준비를 다시 실행하면 테이블을 만들거나 백업을 복원합니다.',
+      base_controlador: 'PHP에 이 데이터베이스용 확장이 없습니다. 서비스의 PHP 설정에서 켜세요.',
+      compilar: '빌드된 스타일과 스크립트가 없습니다. 준비를 다시 실행해 빌드하세요.',
+      sin_portada:
+        '프로젝트는 작동하지만 기본 주소에 페이지가 없습니다. /admin이나 /api 같은 다른 주소를 시도하세요.',
+      tarda:
+        '프로젝트 응답이 너무 오래 걸립니다. 처음에는 정상일 수 있습니다. 1분 기다린 뒤 다시 확인하세요.',
+      error_proyecto:
+        '서버는 작동하지만 프로젝트 코드에 오류가 있습니다. 정확한 이유는 로그에 있습니다.',
+    },
+    acciones: {
+      editar: '사이트 편집',
+      preparar: '준비 다시 실행',
+      env: '.env 열기',
+      registros: '로그 보기',
+      servicios: '서비스로 이동',
+    },
+  },
 };

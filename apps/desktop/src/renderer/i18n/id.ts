@@ -1819,7 +1819,6 @@ export const id: TextosParciales = {
     aliasAyuda: 'Domain .test lain yang membuka situs yang sama. Ketik lalu tekan Enter.',
     aliasAgregar: 'Tambah alias',
     carpeta: 'Folder proyek',
-    raizLaravel: 'Nginx akan melayani subfolder public/.',
     tipo: 'Jenis proyek',
     php: 'Versi PHP',
     phpElegir: 'Pilih versi',

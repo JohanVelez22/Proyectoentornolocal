@@ -162,4 +162,68 @@ export const r19It: TextosR19 = {
     lecturaAgregar:
       'Google Gemini ha voci gratuite e OpenAI offre le sue (gpt-4o-mini-tts): in «Aggiungi fornitore» scelga uno dei due.',
   },
+  raiz: {
+    etiqueta: 'Cartella aperta nel browser',
+    misma: 'La cartella del progetto',
+    ayuda: 'Viene riconosciuta da sola. La cambi solo se la pagina è vuota o dà 404.',
+    subio: (carpeta: string): string =>
+      `Ha scelto la cartella pubblica del progetto. Si usa quella del progetto completo: ${carpeta}`,
+    bajo: (carpeta: string): string =>
+      `Il progetto è dentro la cartella scelta. Si usa: ${carpeta}`,
+  },
+  permiso: {
+    titulo: 'Autorizzazione per i domini',
+    dado: 'Windows non lo chiede più',
+    falta: 'Windows lo chiede ogni volta',
+    dar: 'Non chiedere più',
+    quitar: 'Chiedi di nuovo',
+    ayuda:
+      "Windows chiede l'autorizzazione quando si aggiunge un dominio. La accetti una sola volta e i siti successivi si creano senza finestre. Vale solo per i domini locali, come .test.",
+    hecho: 'Fatto: i prossimi siti si creano senza finestre di Windows.',
+    retirado: "Windows chiederà di nuovo l'autorizzazione quando si aggiunge un dominio.",
+    fallo: "L'autorizzazione non è stata data. Nessun problema: Windows la chiederà quando serve.",
+  },
+  abre: {
+    menu: 'Controlla se si apre',
+    titulo: (sitio: string): string => `${sitio} si apre?`,
+    codigo: (codigo: number): string => `Il browser mostra l'errore ${codigo}.`,
+    causas: {
+      carpeta:
+        'La cartella scelta non ha una pagina iniziale. Scelga la cartella del progetto o la sua cartella pubblica.',
+      sitio_desconocido:
+        'Il server web non conosce ancora questo sito. Lo apra con Modifica e salvi per registrarlo di nuovo.',
+      host_rechazado:
+        'Il progetto non accetta questo dominio. Aggiunga .test agli host consentiti nella configurazione (in Django, ALLOWED_HOSTS in settings.py).',
+      proceso:
+        'Il server del progetto è spento o si sta ancora avviando. Lo accenda e controlli di nuovo.',
+      php: 'PHP non risponde. Lo riavvii in Servizi.',
+      dependencias: 'Mancano le dipendenze del progetto. Ripeta la preparazione per installarle.',
+      clave_app:
+        "Manca la chiave dell'applicazione (APP_KEY). Ripeta la preparazione per generarla.",
+      base_apagada:
+        "Il database è spento o usa un'altra porta. Lo accenda in Servizi e controlli DB_PORT nel .env.",
+      base_falta:
+        'Il database del .env non esiste. Ripeta la preparazione: lo crea o ripristina il suo backup.',
+      base_clave:
+        "Il database rifiuta l'utente o la password. Controlli DB_USERNAME e DB_PASSWORD nel .env.",
+      base_tablas:
+        'Nel database mancano tabelle. Ripeta la preparazione: crea le tabelle o ripristina il suo backup.',
+      base_controlador:
+        "A PHP manca l'estensione di questo database. La attivi in Servizi, nelle impostazioni di PHP.",
+      compilar: 'Mancano gli stili e gli script compilati. Ripeta la preparazione per compilarli.',
+      sin_portada:
+        "Il progetto funziona, ma non ha una pagina all'indirizzo principale. Provi un altro suo indirizzo, come /admin o /api.",
+      tarda:
+        'Il progetto impiega troppo a rispondere. La prima volta può essere normale: attenda un minuto e controlli di nuovo.',
+      error_proyecto:
+        'Il server funziona, ma il codice del progetto fallisce. Il motivo esatto è nei registri.',
+    },
+    acciones: {
+      editar: 'Modifica il sito',
+      preparar: 'Ripeti la preparazione',
+      env: 'Apri il .env',
+      registros: 'Vedi i registri',
+      servicios: 'Vai a Servizi',
+    },
+  },
 };

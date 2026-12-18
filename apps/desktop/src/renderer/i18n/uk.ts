@@ -1810,7 +1810,6 @@ export const uk: TextosParciales = {
     aliasAyuda: 'Інші домени .test, які відкривають цей самий сайт. Введіть і натисніть Enter.',
     aliasAgregar: 'Додати псевдонім',
     carpeta: 'Папка проєкту',
-    raizLaravel: 'Nginx обслуговуватиме підпапку public/.',
     tipo: 'Тип проєкту',
     php: 'Версія PHP',
     phpElegir: 'Виберіть версію',

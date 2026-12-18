@@ -534,7 +534,7 @@ describe('D47: detección y recetas (proyectos temporales)', () => {
     expect(consola.tipo).not.toBe('aspnet');
   });
 
-  it('Express y Nest: node con npm run start o start:dev; Vite sin comando', async () => {
+  it('Express y Nest: node con npm run start o start:dev; Vite con su puerto', async () => {
     const pkg = (deps: object, scripts: object): string =>
       JSON.stringify({ dependencies: deps, scripts });
     const ex = await detectar({ 'package.json': pkg({ express: '^5' }, { start: 'node app.js' }) });
@@ -550,12 +550,21 @@ describe('D47: detección y recetas (proyectos temporales)', () => {
       puerto: null,
       proxy: true,
     });
-    // Express sin script de arranque: sin proceso. Vite: tampoco trae comando.
+    // Express sin script de arranque: sin proceso. Vite: su servidor, en el puerto del sitio.
     const sin = await detectar({ 'package.json': pkg({ express: '^5' }, {}) });
     expect(sin.tipo).toBe('node');
     expect(sin.arranque ?? null).toBeNull();
     const vite = await detectar({ 'package.json': pkg({ vite: '^6' }, { dev: 'vite' }) });
     expect(vite.tipo).toBe('node');
-    expect(vite.arranque ?? null).toBeNull();
+    expect(vite.arranque).toEqual([
+      'npm',
+      'run',
+      'dev',
+      '--',
+      '--port',
+      '{puerto}',
+      '--host',
+      '127.0.0.1',
+    ]);
   });
 });

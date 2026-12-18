@@ -32,6 +32,10 @@ describe('detectarProyecto', () => {
       php: '8.4',
       sugerenciaDominio: 'wolfcore-system.test',
       urlBaseVar: 'APP_URL',
+      carpeta: d,
+      motivoCarpeta: null,
+      raizWeb: null,
+      raices: [],
     });
   });
 
@@ -79,6 +83,10 @@ describe('detectarProyecto', () => {
       php: null,
       sugerenciaDominio: 'sitio-web.test',
       urlBaseVar: null,
+      carpeta: d,
+      motivoCarpeta: null,
+      raizWeb: null,
+      raices: [],
     });
     const p = await carpeta('legacy');
     await writeFile(join(p, 'index.php'), '');

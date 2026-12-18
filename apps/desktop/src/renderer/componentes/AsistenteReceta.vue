@@ -17,14 +17,19 @@ import {
   useDialog,
   type SelectOption,
 } from 'naive-ui';
+import AperturaSitio from './AperturaSitio.vue';
 import Desplegable from './Desplegable.vue';
+import PermisoDominios from './PermisoDominios.vue';
+import RequisitosProyecto from './RequisitosProyecto.vue';
 import EstadoHecho from './comun/EstadoHecho.vue';
 import SelectorSufijo from './SelectorSufijo.vue';
 import { conSufijo, problemaDominio, sufijoDe, sufijoPideConfirmacion } from '@pel/core';
 import { computed, ref, watch } from 'vue';
+import { useRouter } from 'vue-router';
 import type { RecetaPropuesta, ResultadoAplicar, ResultadoReceta } from '../../shared/api';
 import { api, plano } from '../api';
 import { mensajeDeError, useAccion } from '../composables/useAccion';
+import { useRequisitosProyecto } from '../composables/requisitosProyecto';
 import { textos } from '../i18n';
 import { useHttps } from '../stores/https';
 import { useProyectos } from '../stores/proyectos';
@@ -59,10 +64,13 @@ import {
   baseDominio,
   elegirPhp,
   nombreDeCarpeta,
+  opcionesRaizWeb,
   urlHttps,
   urlLocal,
   usaPhp,
+  usaProxy,
 } from '../utilidades/sitios';
+import { filaLista } from '../utilidades/requisitosProyecto';
 import PasoReceta from './PasoReceta.vue';
 
 const props = defineProps<{ objetivo: ObjetivoAsistente | null }>();
@@ -75,6 +83,7 @@ const sitios = useSitios();
 const servicios = useServicios();
 const https = useHttps();
 const dialog = useDialog();
+const router = useRouter();
 const { ejecutar, ocupado } = useAccion();
 
 /** Objetivo vigente (puede pasar de `ver` a `revisar` sin cerrar el diálogo). */
@@ -89,6 +98,8 @@ const sobrescribir = ref(false);
 const montando = ref(false);
 const errorTexto = ref<string | null>(null);
 const avisoPhp = ref<string | null>(null);
+/** Aviso cuando la raíz del proyecto no es la carpeta elegida. */
+const avisoCarpeta = ref<string | null>(null);
 const nodes = ref<string[]>([]);
 const pythons = ref<string[]>([]);
 /** Versiones instaladas de Java, .NET, Go y Rust (D5). */
@@ -141,6 +152,7 @@ async function abrir(o: ObjetivoAsistente): Promise<void> {
   det.value = null;
   pasos.value = [];
   avisoPhp.value = null;
+  avisoCarpeta.value = null;
   sitioId.value = o.modo === 'nuevo' ? null : o.sitioId;
   if (o.modo === 'ver') {
     await ejecutar('estado', () => proyectos.cargarReceta(o.sitioId));
@@ -172,6 +184,14 @@ async function cargarPropuesta(): Promise<void> {
     pythons.value = py;
     LENGUAJES_RUNTIME.forEach((l, i) => (lenguajes.value[l] = otros[i] ?? []));
     propuesta.value = p;
+    const o = actual.value;
+    if (o?.modo === 'nuevo' && p.motivoCarpeta) {
+      // Se eligió `public` o la carpeta que envuelve al proyecto: se prepara la del proyecto.
+      actual.value = { ...o, carpeta: p.carpeta };
+      const aviso = textos.r19.raiz;
+      avisoCarpeta.value =
+        p.motivoCarpeta === 'publica' ? aviso.subio(p.carpeta) : aviso.bajo(p.carpeta);
+    }
     const d = deteccionEditable(p.deteccion);
     const s = sitio.value;
     if (s) {
@@ -183,6 +203,7 @@ async function cargarPropuesta(): Promise<void> {
       d.python = s.runtimes.python ?? null;
       for (const l of LENGUAJES_RUNTIME) d[l] = s.runtimes[l] ?? null;
       d.puertoProxy = s.puertoProxy;
+      d.raizWeb = s.raizWeb ?? null;
     }
     if (usaPhp(d.tipo)) {
       const e = elegirPhp(d.php, phps);
@@ -208,6 +229,12 @@ async function cargarPropuesta(): Promise<void> {
 }
 
 /* ───── Configuración ───── */
+
+const opcionesRaiz = computed(() =>
+  det.value
+    ? opcionesRaizWeb(det.value.tipo, propuesta.value?.raices ?? [], det.value.raizWeb)
+    : [],
+);
 
 const opcionesTipo: SelectOption[] = TIPOS.map((v) => ({
   value: v,
@@ -298,6 +325,52 @@ const sinPuertoProxy = computed(
  * (se cambian en Editar): la receta no los pisa.
  */
 const soloLectura = computed(() => actual.value?.modo === 'revisar');
+
+/* ───── Lo que necesita el proyecto y falta en este equipo ───── */
+
+const pedidoRequisitos = computed(() => {
+  const d = det.value;
+  if (!d || fase.value !== 'configurar') return null;
+  return {
+    receta: plano(recetaElegida(aplicados.value)),
+    tipo: d.tipo,
+    motores: [...d.servicios],
+  };
+});
+const requisitos = useRequisitosProyecto(
+  () => pedidoRequisitos.value,
+  (p) => api().proyectos.requisitosReceta(p),
+);
+const faltanRequisitos = computed(
+  () => requisitos.instalando.value || requisitos.filas.value.some((f) => !filaLista(f)),
+);
+const verRequisitos = computed(() => faltanRequisitos.value || !!requisitos.error.value);
+
+/** Con lo nuevo instalado se vuelven a ofrecer las versiones (y se elige el PHP que faltaba). */
+async function trasInstalar(): Promise<void> {
+  const [phps, n, py] = await Promise.all([
+    servicios.cargarInstalados('php').catch(() => [] as string[]),
+    api()
+      .runtimes.instalados('node')
+      .catch(() => [] as string[]),
+    api()
+      .runtimes.instalados('python')
+      .catch(() => [] as string[]),
+  ]);
+  nodes.value = n;
+  pythons.value = py;
+  const d = det.value;
+  if (d && usaPhp(d.tipo) && !d.php) d.php = elegirPhp(d.php, phps).php;
+}
+async function instalarRequisitos(): Promise<void> {
+  await requisitos.instalarFalta();
+  await trasInstalar();
+}
+function irAVersiones(servicio: string): void {
+  emit('cerrar');
+  void router.push({ name: 'servicios.versiones', params: { servicio } });
+}
+
 const faltaPhp = computed(() => !!det.value && usaPhp(det.value.tipo) && !det.value.php);
 const puedeMontar = computed(
   () =>
@@ -307,6 +380,7 @@ const puedeMontar = computed(
     !problemaDelDominio.value &&
     !sinPuertoProxy.value &&
     !faltaPhp.value &&
+    !faltanRequisitos.value &&
     !montando.value,
 );
 
@@ -462,6 +536,7 @@ function alCambiarVisible(v: boolean): void {
   >
     <p class="carpeta mono" :title="carpeta">{{ carpeta }}</p>
 
+    <NAlert v-if="avisoCarpeta" type="info" class="alerta">{{ avisoCarpeta }}</NAlert>
     <NAlert v-if="errorTexto" type="error" class="alerta" closable @close="errorTexto = null">
       {{ errorTexto }}
     </NAlert>
@@ -497,6 +572,16 @@ function alCambiarVisible(v: boolean): void {
                 :placeholder="t.phpNinguno"
                 :disabled="soloLectura"
                 :status="faltaPhp ? 'error' : undefined"
+              />
+            </label>
+            <label v-if="!usaProxy(det.tipo)" class="campo">
+              <span>{{ textos.r19.raiz.etiqueta }}</span>
+              <Desplegable
+                :value="det.raizWeb ?? ''"
+                size="small"
+                :options="opcionesRaiz"
+                :disabled="soloLectura"
+                @update:value="(v: string) => det && (det.raizWeb = v || null)"
               />
             </label>
             <label v-if="pidePuerto" class="campo">
@@ -577,8 +662,12 @@ function alCambiarVisible(v: boolean): void {
             </div>
           </div>
           <p v-if="avisoPhp" class="aviso">{{ avisoPhp }}</p>
-          <p v-if="usaNode && !nodes.length" class="aviso">{{ t.nodeInstalar }}</p>
-          <p v-if="usaPython && !pythons.length" class="aviso">{{ t.pythonInstalar }}</p>
+          <p v-if="usaNode && !nodes.length && !verRequisitos" class="aviso">
+            {{ t.nodeInstalar }}
+          </p>
+          <p v-if="usaPython && !pythons.length && !verRequisitos" class="aviso">
+            {{ t.pythonInstalar }}
+          </p>
           <p
             v-for="l in lenguajesUsados.filter((x) => !lenguajes[x].length)"
             :key="l"
@@ -588,6 +677,20 @@ function alCambiarVisible(v: boolean): void {
           </p>
           <p v-if="soloLectura" class="ayuda">{{ t.soloLectura }}</p>
         </section>
+
+        <section v-if="verRequisitos" class="bloque" data-requisitos-receta>
+          <RequisitosProyecto
+            :filas="requisitos.filas.value"
+            :cargando="requisitos.cargando.value"
+            :error="requisitos.error.value"
+            :instalando="requisitos.instalando.value"
+            @instalar="instalarRequisitos"
+            @reintentar="(f) => void requisitos.reintentar(f).then(trasInstalar)"
+            @comprobar="requisitos.cargar"
+            @versiones="irAVersiones"
+          />
+        </section>
+        <PermisoDominios solo-falta />
 
         <section class="bloque">
           <h4>{{ t.receta }}</h4>
@@ -736,6 +839,12 @@ function alCambiarVisible(v: boolean): void {
         variante="linea"
         class="final ok"
       />
+      <AperturaSitio
+        v-if="estado.estado === 'lista' && sitioId"
+        :sitio-id="sitioId"
+        class="apertura"
+        @ir="emit('cerrar')"
+      />
       <p v-else-if="estado.estado === 'error' && fallido" class="final mal">
         {{ t.fallo(etiquetaPaso(fallido)) }}
       </p>
@@ -796,6 +905,9 @@ function alCambiarVisible(v: boolean): void {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.apertura {
+  margin-top: var(--wc-esp-3);
 }
 .mono {
   font-family: var(--fuente-mono);

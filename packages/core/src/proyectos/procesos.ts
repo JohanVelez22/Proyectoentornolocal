@@ -33,6 +33,9 @@ import { nodeOptionsConEscuchaLocal } from './escuchaLocal';
 import { MENSAJE_NO_CONFIADO, sanear } from './recetas';
 import type { GuardiaRamaPhp } from '../php/guardiaCambio';
 
+/** Variable con la que Vite acepta un dominio más, sin cambiar `vite.config`. */
+const VITE_DOMINIO = '__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS';
+
 /**
  * Ruta relativa de wolfcore.json con los separadores de esta plataforma: el archivo se escribe a
  * menudo en Windows (`bin\srv.exe`) y en POSIX la `\` sería parte del nombre.
@@ -746,6 +749,12 @@ export class ProcesosProyecto {
         // Sin la precarga, la vigilancia de escuchas sigue protegiendo.
         console.error('No se pudo preparar la precarga de escucha local:', mensajeDe(e));
       }
+    }
+    // Vite (React, Vue, Svelte, Astro, Angular…) contesta «Blocked request» a un dominio que no
+    // conoce: se le dice el del sitio (con el punto, también sus subdominios) sin tocar el proyecto.
+    if (['node', 'npm', 'npx', 'bun', 'deno'].includes(nombrePrograma(p.comando[0]!))) {
+      const previo = (this.d.entorno ?? process.env)[VITE_DOMINIO];
+      cambios[VITE_DOMINIO] = cambios[VITE_DOMINIO] ?? (previo || `.${sitio.dominio}`);
     }
     const avisos = entorno.avisos.map((a) => sanear(a));
     this.avisos.set(id, avisos);

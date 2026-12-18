@@ -350,3 +350,7 @@ export const INTEGRACIONES: Record<IdIntegracion, Integracion> = {
 /** «Formato de hora»: el del idioma de la interfaz, 12 horas (a. m./p. m.) o 24 horas. */
 export const FORMATOS_HORA = ['sistema', '12', '24'] as const;
 export type FormatoHora = (typeof FORMATOS_HORA)[number];
+
+/** Carpeta web de cada tipo de sitio, relativa a la del proyecto; vacío = la propia carpeta. */
+export const raizWebDeTipo = (tipo: string): string =>
+  tipo === 'laravel' || tipo === 'codeigniter4' ? 'public' : '';

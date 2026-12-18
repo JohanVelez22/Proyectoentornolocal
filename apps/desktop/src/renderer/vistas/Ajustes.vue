@@ -23,6 +23,8 @@ import {
   useThemeVars,
   type SelectOption,
 } from 'naive-ui';
+import PermisoDominios from '../componentes/PermisoDominios.vue';
+import { useHosts } from '../stores/hosts';
 import Desplegable from '../componentes/Desplegable.vue';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
@@ -414,6 +416,9 @@ function avisarCA(r: ResultadoCA | undefined, exito: string): void {
 }
 
 /** Instala (o reinstala) la autoridad en el almacén del usuario; Windows pide confirmar. */
+const hosts = useHosts();
+onMounted(() => void hosts.cargarPermiso());
+
 async function instalarCA(): Promise<void> {
   const r = await ejecutar('ca', async () => {
     const res = await api().https.instalarCA();
@@ -731,6 +736,13 @@ async function aplicarPath(activar: boolean): Promise<void> {
                   </div>
                   <small class="ayuda">{{ th.autoridadAyuda }}</small>
                 </div>
+              </NFormItem>
+              <NFormItem
+                v-if="hosts.permiso?.disponible"
+                :label="textos.r19.permiso.titulo"
+                class="separado"
+              >
+                <PermisoDominios data-foco="https:permiso" />
               </NFormItem>
               <NFormItem :label="th.puerto" class="separado">
                 <div class="campo">

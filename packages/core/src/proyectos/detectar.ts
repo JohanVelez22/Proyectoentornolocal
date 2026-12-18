@@ -3,8 +3,10 @@ import { readdir, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pedidosLenguajes, type LenguajeProyecto } from '../runtimes/lenguajes';
 import { pistasArchivos } from '../runtimes/runtimes';
+import { nombreEjecutable } from '../plataforma/sistema';
 import { TIPOS_CON_PHP, type TipoSitio } from '../tipos';
 import { existe, leerTexto } from './archivos';
+import { raizWebDe } from './raizWeb';
 import { motorBdDe, type ServicioProyecto } from './config';
 
 /** Lo que se sabe de una carpeta de proyecto; la receta por defecto (Task 3) parte de aquí. */
@@ -41,6 +43,8 @@ export interface Deteccion {
    * FastAPI en `admin/`); null si está en la raíz. Opcional para las detecciones guardadas.
    */
   subcarpeta?: string | null;
+  /** Carpeta que se abre en el navegador si no es la del tipo (`web`, `public_html`, `dist`). */
+  raizWeb?: string | null;
   /** Módulo ASGI para uvicorn (`app.main:app`, `main:app`…); null si no se encontró. */
   moduloAsgi?: string | null;
   /**
@@ -580,6 +584,68 @@ function arranqueNpm(pkg: Record<string, unknown> | null): string[] | null {
   return nombre ? ['npm', 'run', nombre] : null;
 }
 
+const EN_PUERTO = ['--port', '{puerto}', '--host', '127.0.0.1'];
+/**
+ * Servidores de desarrollo que aceptan puerto y dirección por argumentos: dependencia que los
+ * delata, cómo empieza su script y los argumentos. Los demás scripts (con `concurrently`, `&&`…)
+ * no se tocan: pasarles argumentos los rompería.
+ */
+const SERVIDORES_DESARROLLO: { dep: string; script: RegExp; args: string[] }[] = [
+  { dep: 'next', script: /^next\s+dev\b/, args: ['-p', '{puerto}', '-H', '127.0.0.1'] },
+  { dep: 'nuxt', script: /^nuxi?t?\s+dev\b/, args: EN_PUERTO },
+  { dep: 'astro', script: /^astro(?:\s+dev)?(?:\s+--|\s*$)/, args: EN_PUERTO },
+  { dep: '@angular/core', script: /^ng\s+serve\b/, args: EN_PUERTO },
+  { dep: 'vite', script: /^vite(?:\s+(?:dev|serve))?(?:\s+--|\s*$)/, args: EN_PUERTO },
+];
+
+/** `npm run dev -- --port {puerto}…` de React, Vue, Next, Nuxt, Astro o Angular; null si no se reconoce. */
+function arranqueDesarrollo(
+  pkg: Record<string, unknown> | null,
+  deps: Set<string>,
+): string[] | null {
+  const scripts = pkg?.scripts;
+  if (!scripts || typeof scripts !== 'object') return null;
+  for (const s of SERVIDORES_DESARROLLO) {
+    if (!deps.has(s.dep)) continue;
+    for (const nombre of ['dev', 'start']) {
+      const texto = Object.hasOwn(scripts, nombre)
+        ? (scripts as Record<string, unknown>)[nombre]
+        : null;
+      if (typeof texto !== 'string' || /[&|;<>]/.test(texto) || !s.script.test(texto.trim())) {
+        continue;
+      }
+      return ['npm', 'run', nombre, '--', ...s.args];
+    }
+  }
+  return null;
+}
+
+/** Django (`manage.py`) o Flask (`app.py`/`wsgi.py` con `Flask(`), con su servidor de desarrollo. */
+async function arranquePython(carpeta: string): Promise<string[] | null> {
+  const python = `.venv\\Scripts\\${nombreEjecutable('python')}`;
+  const manage = await leerTexto(join(carpeta, 'manage.py'));
+  if (manage !== null && /DJANGO_SETTINGS_MODULE/.test(manage)) {
+    return [python, 'manage.py', 'runserver', '127.0.0.1:{puerto}', '--noreload'];
+  }
+  for (const modulo of ['app', 'wsgi', 'main']) {
+    const t = await leerTexto(join(carpeta, `${modulo}.py`));
+    if (t === null || !/^(?:from|import)\s+flask\b/m.test(t) || !/\bFlask\s*\(/.test(t)) continue;
+    return [
+      python,
+      '-m',
+      'flask',
+      '--app',
+      modulo,
+      'run',
+      '--host',
+      '127.0.0.1',
+      '--port',
+      '{puerto}',
+    ];
+  }
+  return null;
+}
+
 /** Subcarpetas (un nivel) que se miran cuando la raíz no dice qué es; tope para repos grandes. */
 const MAX_SUBCARPETAS = 40;
 
@@ -611,6 +677,7 @@ interface TipoDetectado {
   /** Motor de la base leído de la configuración del framework (CI3: database.php). */
   motor?: ServicioProyecto | null;
   subcarpeta?: string | null;
+  raizWeb?: string | null;
 }
 
 export type FrameworkPublico = 'symfony' | 'php-public';
@@ -660,10 +727,30 @@ async function tipoDe(
       };
     }
   }
+  // El mismo reparto con otra carpeta pública (`web/` en Craft y Symfony antiguos, `webroot/`…).
+  if (composer !== null && !(await hay('index.php'))) {
+    for (const c of ['web', 'webroot', 'public_html', 'htdocs', 'www', 'pub']) {
+      if (!(await hay(c, 'index.php'))) continue;
+      // Drupal y otros ejecutan más archivos .php que index.php (su instalador, por ejemplo).
+      const varios = await hay(c, 'core', 'install.php');
+      return varios
+        ? { tipo: 'personalizado', urlBaseVar: null, php: versionPhp(composer), raizWeb: c }
+        : {
+            tipo: 'laravel',
+            urlBaseVar: null,
+            php: versionPhp(composer),
+            framework: 'php-public',
+            raizWeb: c,
+          };
+    }
+  }
   if (await pideFastapi(carpeta)) return { tipo: 'fastapi', urlBaseVar: null, php: null };
   const web = await frameworkConProceso(carpeta);
   if (web) return { tipo: web.tipo, urlBaseVar: null, php: null, arranque: web.arranque };
   const indexPhp = await hay('index.php');
+  // Django y Flask: un proceso de Python detrás del proxy, como FastAPI pero con su comando.
+  const python = indexPhp ? null : await arranquePython(carpeta);
+  if (python) return { tipo: 'fastapi', urlBaseVar: null, php: null, arranque: python };
   const deps = dependencias(pkg);
   // Bun (F5): package.json con start o dev y una marca de Bun, sin ser un proyecto de PHP.
   if (!indexPhp && !(await hay('composer.json')) && pkg) {
@@ -679,15 +766,17 @@ async function tipoDe(
   if (
     !indexPhp &&
     !(await hay('composer.json')) &&
-    ['vite', 'next', 'nuxt', 'express', '@nestjs/core'].some((d) => deps.has(d))
+    ['vite', 'next', 'nuxt', 'astro', '@angular/core', 'express', '@nestjs/core'].some((d) =>
+      deps.has(d),
+    )
   ) {
-    // Solo Express y Nest traen comando de arranque (Vite, Next y Nuxt se arrancan a mano).
+    const desarrollo = arranqueDesarrollo(pkg, deps);
     const servidor = ['express', '@nestjs/core'].some((d) => deps.has(d));
     return {
       tipo: 'node',
       urlBaseVar: null,
       php: null,
-      ...(servidor ? { arranque: arranqueNpm(pkg) } : {}),
+      ...(desarrollo ? { arranque: desarrollo } : servidor ? { arranque: arranqueNpm(pkg) } : {}),
     };
   }
   if (!indexPhp && !pkg) {
@@ -695,7 +784,9 @@ async function tipoDe(
     const sub = await subcarpetaFastapi(carpeta);
     if (sub) return { tipo: 'fastapi', urlBaseVar: null, php: null, subcarpeta: sub };
   }
-  return { tipo: indexPhp ? 'personalizado' : 'estatico', urlBaseVar: null, php: null };
+  const raizWeb = indexPhp ? null : await raizWebDe(carpeta);
+  const conPhp = indexPhp || (raizWeb !== null && (await hay(raizWeb, 'index.php')));
+  return { tipo: conPhp ? 'personalizado' : 'estatico', urlBaseVar: null, php: null, raizWeb };
 }
 
 /**
@@ -718,6 +809,7 @@ export async function detectarProyecto(
     subcarpeta = null,
     arranque = null,
     framework = null,
+    raizWeb = null,
   } = await tipoDe(carpeta, composer, pkg);
   const app = subcarpeta ? join(carpeta, subcarpeta) : carpeta;
   const pistas = await pistasArchivos(app);
@@ -748,6 +840,7 @@ export async function detectarProyecto(
     moduloAsgi: tipo === 'fastapi' ? await moduloAsgi(app) : null,
     ...(arranque ? { arranque } : {}),
     ...(framework ? { framework } : {}),
+    ...(raizWeb ? { raizWeb } : {}),
     baseEnv: await baseDelEnv(app),
   };
 }

@@ -289,7 +289,7 @@ describe('paso generar-con-comando (G2e)', () => {
       a.contexto({ plantilla: 'django', indice: 1, nombre: 'mi-app' }),
     );
     const t = await readFile(path.join(a.carpeta, 'mi_app', 'settings.py'), 'utf8');
-    expect(t).toContain("ALLOWED_HOSTS = ['mi-app.test', 'localhost', '127.0.0.1']");
+    expect(t).toContain("ALLOWED_HOSTS = ['.test', '.localhost', 'localhost', '127.0.0.1']");
   });
 
   it('Django y Flask sin .venv fallan con un error de catálogo en vez de usar el Python del runtime', async () => {

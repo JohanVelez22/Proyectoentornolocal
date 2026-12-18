@@ -171,9 +171,10 @@ export const PLANTILLAS_CLI = {
         'nuxi@latest',
         'init',
         '.',
+        '--template',
+        'minimal',
         '--no-install',
-        '--gitInit',
-        'false',
+        '--no-gitInit',
         '--packageManager',
         'npm',
         '--force',
@@ -380,13 +381,13 @@ export function generadorCli(id: TipoPlantillaCli): Generador {
       if (def.runtime === 'python')
         pasos.push(paso('python-venv', 'Crear el entorno virtual (.venv)'));
       def.comandos.forEach((_c, i) => {
-        pasos.push(
-          paso('generar-con-comando', def.titulos[i] ?? def.titulos[0]!, {
-            plantilla: id,
-            indice: i,
-            nombre: p.nombre,
-          }),
-        );
+        const generar = paso('generar-con-comando', def.titulos[i] ?? def.titulos[0]!, {
+          plantilla: id,
+          indice: i,
+          nombre: p.nombre,
+        });
+        // Django y Rails traen varios: cada paso de una receta lleva su propio id.
+        pasos.push(i === 0 ? generar : { ...generar, id: `${generar.id}-${i + 1}` });
       });
       if (def.interna) {
         pasos.push(

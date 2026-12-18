@@ -105,11 +105,11 @@ async function parchear(
       ruta,
       t.replace(
         'ALLOWED_HOSTS = []',
-        `ALLOWED_HOSTS = ['${nombre}.test', 'localhost', '127.0.0.1']`,
+        `ALLOWED_HOSTS = ['.test', '.localhost', 'localhost', '127.0.0.1']`,
       ),
       'utf8',
     );
-    ctx.linea(`Se permitió ${nombre}.test en ALLOWED_HOSTS.`);
+    ctx.linea('Se permitieron los dominios .test y .localhost en ALLOWED_HOSTS.');
   } else if (def.parche === 'nest-host') {
     await reemplazarFijo(
       ctx,
@@ -205,7 +205,16 @@ export function pasoGenerarConComando(d: DepsPasos): ImplementacionPaso {
     if (def.runtime === 'ruby') Object.assign(h.env, entornoGemas(h.env, ctx.carpeta));
     const { cmd, args: argv } = await resolverPrograma(comando, ctx.carpeta, d, h);
     ctx.marcar?.('generado');
-    await lanzar(ctx, d, h, cmd, argv, comando.join(' '));
+    try {
+      await lanzar(ctx, d, h, cmd, argv, comando.join(' '));
+    } catch (e) {
+      if (def.runtime === 'ruby') {
+        ctx.linea(
+          'Si el error habla de «extconf» o «native extensions», faltan las herramientas de compilación (Devkit): abra una terminal desde el proyecto, ejecute «ridk install» y reintente este paso.',
+        );
+      }
+      throw e;
+    }
     if (indice === def.comandos.length - 1) await parchear(ctx, def, nombre);
   };
 }

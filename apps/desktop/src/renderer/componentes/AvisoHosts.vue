@@ -6,6 +6,7 @@ import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
 import { useHosts } from '../stores/hosts';
+import PermisoDominios from './PermisoDominios.vue';
 import type { FalloHosts } from '../utilidades/sitios';
 
 /**
@@ -70,6 +71,7 @@ function copiar(): void {
         {{ t.verInstrucciones }}
       </NButton>
     </NSpace>
+    <PermisoDominios solo-falta class="permiso-unico" />
 
     <NModal
       v-model:show="verInstrucciones"
@@ -115,6 +117,9 @@ function copiar(): void {
 }
 .fallo {
   margin-bottom: 12px;
+}
+.permiso-unico {
+  margin-top: var(--wc-esp-3);
 }
 .comando {
   margin: 0;

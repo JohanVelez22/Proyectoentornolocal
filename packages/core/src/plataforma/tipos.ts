@@ -736,6 +736,13 @@ export interface Plataforma extends Partial<CapacidadesPlataforma> {
     contenido: string,
     o?: OpcionesEscrituraAdmin,
   ): Promise<ResultadoEscritura>;
+  /**
+   * Permiso único para los dominios locales (solo Windows): ¿está dado?, darlo (un solo UAC) y
+   * quitarlo. Con él, `escribirComoAdmin` sobre el hosts del sistema no muestra ninguna ventana.
+   */
+  permisoHosts?(): Promise<boolean>;
+  darPermisoHosts?(): Promise<ResultadoEscritura>;
+  quitarPermisoHosts?(): Promise<ResultadoEscritura>;
   /** Corta las escrituras elevadas en curso (UAC abierto) al cerrar la app. */
   cancelarEscriturasAdmin?(): void;
   /** Borra los temporales de escrituras elevadas de ejecuciones anteriores. */

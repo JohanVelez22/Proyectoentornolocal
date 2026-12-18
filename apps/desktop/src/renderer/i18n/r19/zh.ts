@@ -153,4 +153,55 @@ export const r19Zh: TextosR19 = {
     lecturaAgregar:
       'Google Gemini 有免费语音，OpenAI 也提供语音（gpt-4o-mini-tts）：在“添加服务商”中选择其一。',
   },
+  raiz: {
+    etiqueta: '在浏览器中打开的文件夹',
+    misma: '项目文件夹',
+    ayuda: '会自动识别。仅当页面空白或出现 404 时才更改。',
+    subio: (carpeta: string): string =>
+      `您选择了项目的公共文件夹。将使用整个项目的文件夹：${carpeta}`,
+    bajo: (carpeta: string): string => `项目位于所选文件夹内。将使用：${carpeta}`,
+  },
+  permiso: {
+    titulo: '域名权限',
+    dado: 'Windows 不再询问',
+    falta: 'Windows 每次都会询问',
+    dar: '不再询问',
+    quitar: '恢复询问',
+    ayuda:
+      '添加域名时 Windows 会请求权限。只需接受一次，之后创建站点不再弹窗。仅适用于 .test 等本地域名。',
+    hecho: '完成：之后创建站点不会再弹出 Windows 窗口。',
+    retirado: '添加域名时 Windows 将再次请求权限。',
+    fallo: '未授予权限。没关系：需要时 Windows 会询问。',
+  },
+  abre: {
+    menu: '检查能否打开',
+    titulo: (sitio: string): string => `${sitio} 能打开吗？`,
+    codigo: (codigo: number): string => `浏览器显示错误 ${codigo}。`,
+    causas: {
+      carpeta: '所选文件夹没有首页。请选择项目文件夹或其 public 文件夹。',
+      sitio_desconocido: 'Web 服务器还不认识此站点。请用“编辑”打开并保存，以重新登记。',
+      host_rechazado:
+        '项目不接受此域名。请在其设置的允许主机中加入 .test（Django 中为 settings.py 的 ALLOWED_HOSTS）。',
+      proceso: '项目的服务器已关闭或仍在启动。请启动后再次检查。',
+      php: 'PHP 没有响应。请在“服务”中重启。',
+      dependencias: '缺少项目依赖。请重新执行准备步骤来安装。',
+      clave_app: '缺少应用密钥 (APP_KEY)。请重新执行准备步骤来生成。',
+      base_apagada: '数据库已关闭或使用其他端口。请在“服务”中启动，并检查 .env 中的 DB_PORT。',
+      base_falta: '.env 中的数据库不存在。请重新执行准备步骤：它会创建数据库或恢复您的备份。',
+      base_clave: '数据库拒绝了用户名或密码。请检查 .env 中的 DB_USERNAME 和 DB_PASSWORD。',
+      base_tablas: '数据库缺少数据表。请重新执行准备步骤：它会创建数据表或恢复您的备份。',
+      base_controlador: 'PHP 缺少此数据库的扩展。请在“服务”的 PHP 设置中启用。',
+      compilar: '缺少已编译的样式和脚本。请重新执行准备步骤来编译。',
+      sin_portada: '项目运行正常，但主地址没有页面。请尝试其他地址，例如 /admin 或 /api。',
+      tarda: '项目响应时间过长。首次可能属正常：请等待一分钟后再次检查。',
+      error_proyecto: '服务器正常，但项目代码出错。具体原因见日志。',
+    },
+    acciones: {
+      editar: '编辑站点',
+      preparar: '重新准备',
+      env: '打开 .env',
+      registros: '查看日志',
+      servicios: '前往服务',
+    },
+  },
 };

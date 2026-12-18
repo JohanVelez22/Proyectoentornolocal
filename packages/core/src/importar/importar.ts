@@ -352,6 +352,7 @@ export class Importador {
         php,
         puertoProxy: null,
         urlBaseVar: det.urlBaseVar,
+        ...(det.raizWeb ? { raizWeb: det.raizWeb } : {}),
         nota: `Importado desde ${NOMBRE_PROGRAMA[c.programa]}`,
         // Lo importado nunca se confía solo: ninguna receta de la carpeta se ejecuta.
         confiado: false,

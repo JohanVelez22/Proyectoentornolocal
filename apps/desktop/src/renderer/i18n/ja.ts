@@ -1847,7 +1847,6 @@ export const ja: TextosParciales = {
     aliasAyuda: '同じサイトを開く追加の .test ドメイン。入力して Enter を押します。',
     aliasAgregar: 'エイリアスを追加',
     carpeta: 'プロジェクトフォルダ',
-    raizLaravel: 'Nginx は public/ サブフォルダを配信します。',
     tipo: 'プロジェクト種別',
     php: 'PHP バージョン',
     phpElegir: 'バージョンを選択',

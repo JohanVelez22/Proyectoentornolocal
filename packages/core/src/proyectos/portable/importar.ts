@@ -28,7 +28,15 @@ import {
   sufijoDe,
   sufijoPideConfirmacion,
 } from '../../sitios/sufijos';
-import { SitioSchema, TIPOS_CON_APACHE, TIPOS_CON_PHP, TIPOS_PROXY, type Sitio } from '../../tipos';
+import { raizWebDeTipo } from '../../constantesUi';
+import {
+  raizWebValida,
+  SitioSchema,
+  TIPOS_CON_APACHE,
+  TIPOS_CON_PHP,
+  TIPOS_PROXY,
+  type Sitio,
+} from '../../tipos';
 import { leerEnv } from '../env/leer';
 import type { RequisitoProyecto } from '../requisitos';
 import { leerArchivoEnv, NOMBRES_EJEMPLO_ENV } from './envPortable';
@@ -505,6 +513,9 @@ export async function importarProyecto(
         php,
         puertoProxy: p.puertoProxy,
         urlBaseVar: p.urlBaseVar,
+        ...(p.docroot !== raizWebDeTipo(p.tipo) && raizWebValida(p.docroot)
+          ? { raizWeb: p.docroot }
+          : {}),
         https: p.https,
         redirigirHttps: p.https && p.redirigirHttps,
         ...(o.dominioPublico === true && sufijoPideConfirmacion(dominio)

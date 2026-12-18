@@ -122,9 +122,9 @@ describe('requisitosProyecto (equipo limpio: qué está listo y qué se instalar
     ]);
   });
 
-  it('.NET o Ruby que faltan quedan «manual» (se instalan desde Servicios)', async () => {
+  it('.NET o Ruby que faltan también se instalan desde el asistente', async () => {
     const r = await requisitosProyecto(['dotnet'], deps({ nginx: ['1.27'] }));
-    expect(r.find((x) => x.servicio === 'dotnet')?.estado).toBe('manual');
+    expect(r.find((x) => x.servicio === 'dotnet')?.estado).toBe('instalar');
   });
 
   it('sin conexión el catálogo no ofrece versión: sin_version (nunca un éxito falso)', async () => {

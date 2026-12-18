@@ -247,6 +247,7 @@ import {
   tipoRuntime,
   validarPedidoProyecto,
   validarPedidoRequisitos,
+  validarPedidoRequisitosReceta,
   validarExportarPerfil,
   validarVistaPreviaPerfil,
   validarAbrirEditor,
@@ -3168,6 +3169,11 @@ const TABLA: Record<RutaIpc, Manejador> = {
       reintentar: true,
     });
   },
+  'hosts.permiso': (n) => n.permisoHosts(),
+  'hosts.cambiarPermiso': (n, _s, dar) => {
+    if (typeof dar !== 'boolean') throw new Error('Argumento no válido: dar');
+    return n.cambiarPermisoHosts(dar);
+  },
   detectarProyecto: (n, _s, carpeta) => n.detectarProyecto(texto(carpeta, 'carpeta')),
   'config.leer': (n) => n.config.leer(),
   'ajustes.guardar': (n, _s, a) => {
@@ -3265,6 +3271,10 @@ const TABLA: Record<RutaIpc, Manejador> = {
       );
     }
     return r;
+  },
+  'proyectos.requisitosReceta': async (n, s, pedido) => {
+    const { receta, ...resto } = validarPedidoRequisitosReceta(pedido);
+    return n.requisitosReceta({ ...resto, receta: await recetaObligatoria(receta, s.elegidas) });
   },
   'proyectos.requisitos': (n, _s, pedido) => n.requisitosProyecto(validarPedidoRequisitos(pedido)),
   'proyectos.huellaWordpress': (n, _s, version) =>

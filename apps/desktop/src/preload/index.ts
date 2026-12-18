@@ -572,7 +572,11 @@ const api: ApiEntorno = {
     guardarToken: (proveedor, token) => invocar('tuneles.guardarToken', proveedor, token),
     borrarToken: (proveedor) => invocar('tuneles.borrarToken', proveedor),
   },
-  hosts: { sincronizar: () => invocar('hosts.sincronizar') },
+  hosts: {
+    sincronizar: () => invocar('hosts.sincronizar'),
+    permiso: () => invocar('hosts.permiso'),
+    cambiarPermiso: (dar) => invocar('hosts.cambiarPermiso', dar),
+  },
   detectarProyecto: (carpeta) => invocar('detectarProyecto', carpeta),
   config: {
     leer: () => invocar('config.leer'),
@@ -715,6 +719,7 @@ const api: ApiEntorno = {
     crearSitio: (datos, receta) => invocar('proyectos.crearSitio', datos, receta),
     crear: (pedido) => invocar('proyectos.crear', pedido),
     requisitos: (pedido) => invocar('proyectos.requisitos', pedido),
+    requisitosReceta: (pedido) => invocar('proyectos.requisitosReceta', pedido),
     huellaWordpress: (version) => invocar('proyectos.huellaWordpress', version),
     confiar: (sitioId) => invocar('proyectos.confiar', sitioId),
   },

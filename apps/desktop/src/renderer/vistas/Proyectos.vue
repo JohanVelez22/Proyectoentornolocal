@@ -7,7 +7,7 @@ import {
   FolderOpen,
   Search,
 } from '@vicons/ionicons5';
-import { NButton, NIcon, NInput } from 'naive-ui';
+import { NButton, NIcon, NInput, NModal } from 'naive-ui';
 import { computed, onMounted, ref, watch } from 'vue';
 import type { ResultadoAplicar, Sitio } from '../../shared/api';
 import AgregarProyecto from '../componentes/AgregarProyecto.vue';
@@ -15,6 +15,7 @@ import AsistenteImportar from '../componentes/AsistenteImportar.vue';
 import AsistenteImportarProyecto from '../componentes/AsistenteImportarProyecto.vue';
 import DialogoExportarProyecto from '../componentes/DialogoExportarProyecto.vue';
 import AsistenteNuevoProyecto from '../componentes/AsistenteNuevoProyecto.vue';
+import AperturaSitio from '../componentes/AperturaSitio.vue';
 import AsistenteReceta from '../componentes/AsistenteReceta.vue';
 import AvisoHosts from '../componentes/AvisoHosts.vue';
 import ResumenProyectos from '../componentes/ResumenProyectos.vue';
@@ -126,6 +127,8 @@ async function alSoltar(e: DragEvent): Promise<void> {
 
 /** Proyecto cuyo .env se está viendo (null: el gestor está cerrado). */
 const envDe = ref<Sitio | null>(null);
+/** Proyecto del que se comprueba si abre (null: cerrado). */
+const comprobandoDe = ref<Sitio | null>(null);
 /** Variables propuestas (Reverb) que el gestor de .env carga y enseña en su vista previa. */
 const propuestaEnv = ref<Record<string, string> | null>(null);
 
@@ -202,6 +205,22 @@ watch(
     if (!s) return;
     solicitudes.verEnv = null;
     envDe.value = s;
+  },
+  { immediate: true },
+);
+
+// El arreglo de «¿Abre el sitio?» está en una de las pantallas de aquí.
+watch(
+  [() => solicitudes.proyecto, () => sitios.lista],
+  () => {
+    const p = solicitudes.proyecto;
+    const s = p && sitios.lista.find((x) => x.id === p.id);
+    if (!p || !s) return;
+    solicitudes.proyecto = null;
+    if (p.accion === 'editar') editar(s);
+    else if (p.accion === 'preparar') revisarReceta(s);
+    else if (p.accion === 'env') envDe.value = s;
+    else registros.value = s;
   },
   { immediate: true },
 );
@@ -335,6 +354,7 @@ onMounted(() => {
             @aplicado="alAplicar"
             @ver-preparacion="verPreparacion"
             @revisar-receta="revisarReceta"
+            @comprobar="(x: Sitio) => (comprobandoDe = x)"
             @ver-registros="(x: Sitio) => (registros = x)"
             @guardar-plantilla="(x: Sitio) => (plantillaDe = x)"
             @exportar="(x: Sitio) => (exportando = x)"
@@ -348,6 +368,15 @@ onMounted(() => {
       </section>
     </template>
 
+    <NModal
+      :show="comprobandoDe !== null"
+      preset="card"
+      :title="comprobandoDe ? textos.r19.abre.titulo(comprobandoDe.dominio) : ''"
+      :style="{ width: '560px', maxWidth: '92vw' }"
+      @update:show="(v: boolean) => !v && (comprobandoDe = null)"
+    >
+      <AperturaSitio v-if="comprobandoDe" :sitio-id="comprobandoDe.id" @ir="comprobandoDe = null" />
+    </NModal>
     <FormSitio :objetivo="objetivo" @cerrar="objetivo = null" @aplicado="alAplicar" />
     <AgregarProyecto
       :show="agregando"

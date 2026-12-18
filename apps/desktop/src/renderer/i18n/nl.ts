@@ -1865,7 +1865,6 @@ export const nl: TextosParciales = {
     aliasAyuda: 'Andere .test-domeinen die dezelfde site openen. Typ en druk op Enter.',
     aliasAgregar: 'Alias toevoegen',
     carpeta: 'Projectmap',
-    raizLaravel: 'Nginx serveert de submap public/.',
     tipo: 'Projecttype',
     php: 'PHP-versie',
     phpElegir: 'Kies een versie',

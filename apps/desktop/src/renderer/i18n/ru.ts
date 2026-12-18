@@ -1824,7 +1824,6 @@ export const ru: TextosParciales = {
     aliasAyuda: 'Другие домены .test, открывающие этот же сайт. Введите и нажмите Enter.',
     aliasAgregar: 'Добавить псевдоним',
     carpeta: 'Папка проекта',
-    raizLaravel: 'Nginx будет обслуживать подпапку public/.',
     tipo: 'Тип проекта',
     php: 'Версия PHP',
     phpElegir: 'Выберите версию',

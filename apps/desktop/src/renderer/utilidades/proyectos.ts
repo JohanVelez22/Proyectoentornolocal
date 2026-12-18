@@ -470,6 +470,8 @@ export interface DeteccionEditable {
   dominio: string;
   /** Solo para el tipo proxy. */
   puertoProxy: number | null;
+  /** Carpeta que se abre en el navegador; null = la del tipo. */
+  raizWeb: string | null;
 }
 
 export function deteccionEditable(d: Deteccion): DeteccionEditable {
@@ -495,6 +497,7 @@ export function deteccionEditable(d: Deteccion): DeteccionEditable {
     servicios: [...d.servicios],
     dominio: d.dominioSugerido,
     puertoProxy: null,
+    raizWeb: d.raizWeb ?? null,
   };
 }
 
@@ -554,6 +557,7 @@ export function datosSitioInicial(
     tipo,
     php: usaPhp(tipo) ? d.php : null,
     puertoProxy: usaProxy(tipo) ? d.puertoProxy : null,
+    ...(d.raizWeb && !usaProxy(tipo) ? { raizWeb: d.raizWeb } : {}),
     confiado: true,
     git: remoto ? { remoto, rama: null } : null,
     runtimes,

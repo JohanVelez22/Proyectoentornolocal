@@ -42,6 +42,9 @@ export const SERVICIOS_PRIMEROS_PASOS = [
   'mysql',
   'mariadb',
   'postgresql',
+  // Solo los pide «Nuevo proyecto» (.NET y Rails): los primeros pasos no los ofrecen.
+  'dotnet',
+  'ruby',
 ] as const;
 export type ServicioPrimerosPasos = (typeof SERVICIOS_PRIMEROS_PASOS)[number];
 
@@ -136,5 +139,7 @@ export function versionPrimerosPasos(
     const v = validas.find((x) => rama(x) === preferida);
     if (v) return v;
   }
+  // La «LTS» de Composer (2.2) es la rama para PHP 5.3–7.1: con un PHP actual va la más nueva.
+  if (servicio === 'composer') return validas[0] ?? null;
   return validas.find((v) => v.soporte === 'lts') ?? validas[0] ?? null;
 }

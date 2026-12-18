@@ -163,4 +163,67 @@ export const r19Pl: TextosR19 = {
     lecturaAgregar:
       'Google Gemini ma darmowe głosy, a OpenAI oferuje własne (gpt-4o-mini-tts): w «Dodaj dostawcę» wybierz jednego z nich.',
   },
+  raiz: {
+    etiqueta: 'Folder otwierany w przeglądarce',
+    misma: 'Folder projektu',
+    ayuda: 'Rozpoznawany automatycznie. Zmień go tylko, gdy strona jest pusta lub zwraca 404.',
+    subio: (carpeta: string): string =>
+      `Wybrano publiczny folder projektu. Używany jest folder całego projektu: ${carpeta}`,
+    bajo: (carpeta: string): string =>
+      `Projekt jest wewnątrz wybranego folderu. Używany: ${carpeta}`,
+  },
+  permiso: {
+    titulo: 'Uprawnienie do domen',
+    dado: 'Windows już nie pyta',
+    falta: 'Windows pyta za każdym razem',
+    dar: 'Nie pytaj więcej',
+    quitar: 'Pytaj ponownie',
+    ayuda:
+      'Windows prosi o zgodę przy dodawaniu domeny. Zaakceptuj ją raz, a kolejne witryny powstaną bez okien. Dotyczy tylko domen lokalnych, takich jak .test.',
+    hecho: 'Gotowe: kolejne witryny powstaną bez okien Windows.',
+    retirado: 'Windows znów poprosi o zgodę przy dodawaniu domeny.',
+    fallo: 'Nie udzielono zgody. Nic nie szkodzi: Windows zapyta w razie potrzeby.',
+  },
+  abre: {
+    menu: 'Sprawdź, czy się otwiera',
+    titulo: (sitio: string): string => `Czy ${sitio} się otwiera?`,
+    codigo: (codigo: number): string => `Przeglądarka pokazuje błąd ${codigo}.`,
+    causas: {
+      carpeta:
+        'Wybrany folder nie ma strony głównej. Wybierz folder projektu lub jego folder publiczny.',
+      sitio_desconocido:
+        'Serwer WWW nie zna jeszcze tej witryny. Otwórz ją przez Edytuj i zapisz, aby zarejestrować ją ponownie.',
+      host_rechazado:
+        'Projekt nie akceptuje tej domeny. Dodaj .test do dozwolonych hostów w jego ustawieniach (w Django: ALLOWED_HOSTS w settings.py).',
+      proceso:
+        'Serwer projektu jest wyłączony lub jeszcze się uruchamia. Włącz go i sprawdź ponownie.',
+      php: 'PHP nie odpowiada. Uruchom je ponownie w Usługach.',
+      dependencias: 'Brakuje zależności projektu. Powtórz przygotowanie, aby je zainstalować.',
+      clave_app: 'Brakuje klucza aplikacji (APP_KEY). Powtórz przygotowanie, aby go wygenerować.',
+      base_apagada:
+        'Baza danych jest wyłączona lub używa innego portu. Włącz ją w Usługach i sprawdź DB_PORT w .env.',
+      base_falta:
+        'Baza danych z pliku .env nie istnieje. Powtórz przygotowanie: utworzy ją lub przywróci kopię zapasową.',
+      base_clave:
+        'Baza danych odrzuca użytkownika lub hasło. Sprawdź DB_USERNAME i DB_PASSWORD w .env.',
+      base_tablas:
+        'W bazie danych brakuje tabel. Powtórz przygotowanie: utworzy tabele lub przywróci kopię zapasową.',
+      base_controlador:
+        'W PHP brakuje rozszerzenia dla tej bazy danych. Włącz je w Usługach, w ustawieniach PHP.',
+      compilar: 'Brakuje skompilowanych stylów i skryptów. Powtórz przygotowanie, aby je zbudować.',
+      sin_portada:
+        'Projekt działa, ale nie ma strony pod adresem głównym. Wypróbuj inny jego adres, np. /admin lub /api.',
+      tarda:
+        'Projekt odpowiada zbyt długo. Za pierwszym razem może to być normalne: odczekaj minutę i sprawdź ponownie.',
+      error_proyecto:
+        'Serwer działa, ale kod projektu zgłasza błąd. Dokładny powód jest w dziennikach.',
+    },
+    acciones: {
+      editar: 'Edytuj witrynę',
+      preparar: 'Powtórz przygotowanie',
+      env: 'Otwórz .env',
+      registros: 'Zobacz dzienniki',
+      servicios: 'Przejdź do Usług',
+    },
+  },
 };

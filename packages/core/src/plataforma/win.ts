@@ -62,6 +62,13 @@ import {
   sha256,
 } from './hostsAdmin';
 import {
+  admiteSinPermiso,
+  ARCHIVO_PETICION,
+  rutaTareaHosts,
+  scriptInstalarPermiso,
+  scriptQuitarPermiso,
+} from './permisoHosts';
+import {
   interpretarPerfilRed,
   interpretarReglasEntrada,
   NOMBRE_REGLA_LISTA,
@@ -614,6 +621,9 @@ export function scriptDuenoDeRuta(ruta: string): string {
     "if ($o -eq $yo) { [Console]::Out.Write('SI') } else { [Console]::Out.Write('NO') }",
   ].join('\n');
 }
+
+/** Lo que se espera a la tarea del permiso único antes de pedir el permiso normal. */
+const PLAZO_TAREA_HOSTS_MS = 12_000;
 
 export class PlataformaWindows implements PlataformaCompleta {
   private contador = 0;
@@ -1277,16 +1287,8 @@ export class PlataformaWindows implements PlataformaCompleta {
     // carpeta del sistema validada (una SystemRoot rara no elige qué ejecutable corre).
     const sistema32 = path.win32.join(raizSistema(this.entorno), 'System32');
     try {
-      this.sidLeido ??= this.ejecutar(
-        path.win32.join(sistema32, 'whoami.exe'),
-        ['/user', '/fo', 'csv', '/nh'],
-        { timeoutMs: 15_000 },
-      ).then((r) => (r.codigo === 0 ? (/"(S-1-\d+(?:-\d+)+)"/.exec(r.stdout)?.[1] ?? null) : null));
-      const sid = await this.sidLeido;
-      if (!sid) {
-        this.sidLeido = null;
-        return false;
-      }
+      const sid = await this.sidUsuario();
+      if (!sid) return false;
       const r = await this.ejecutar(
         path.win32.join(sistema32, 'icacls.exe'),
         [ruta, '/inheritance:r', '/grant:r', `*${sid}:${o.carpeta ? '(OI)(CI)' : ''}(F)`],
@@ -2136,6 +2138,101 @@ export class PlataformaWindows implements PlataformaCompleta {
       .join('');
   }
 
+  /** SID del usuario actual; null si whoami falla (se vuelve a intentar la próxima vez). */
+  private async sidUsuario(): Promise<string | null> {
+    this.sidLeido ??= this.ejecutar(
+      rutaSistema32(this.entorno, 'whoami.exe'),
+      ['/user', '/fo', 'csv', '/nh'],
+      { timeoutMs: 15_000 },
+    ).then((r) => (r.codigo === 0 ? (/"(S-1-\d+(?:-\d+)+)"/.exec(r.stdout)?.[1] ?? null) : null));
+    try {
+      const sid = await this.sidLeido;
+      if (!sid) this.sidLeido = null;
+      return sid;
+    } catch {
+      this.sidLeido = null;
+      return null;
+    }
+  }
+
+  /* ───────────── Permiso único para los dominios (ver permisoHosts.ts) ───────────── */
+
+  /** ¿Está puesta la tarea? Se recuerda el sí; el no se vuelve a mirar. */
+  private permisoHostsPuesto = false;
+  private rutaPeticionHosts(): string {
+    return path.join(this.carpetaTemporal, ARCHIVO_PETICION);
+  }
+
+  async permisoHosts(): Promise<boolean> {
+    if (this.permisoHostsPuesto) return true;
+    const sid = await this.sidUsuario();
+    if (!sid) return false;
+    const r = await this.ejecutar(
+      rutaSistema32(this.entorno, 'schtasks.exe'),
+      ['/Query', '/TN', rutaTareaHosts(sid, this.rutaPeticionHosts())],
+      { timeoutMs: 15_000 },
+    ).catch(() => null);
+    return (this.permisoHostsPuesto = r?.codigo === 0);
+  }
+
+  async darPermisoHosts(): Promise<ResultadoEscritura> {
+    const sid = await this.sidUsuario();
+    if (!sid) return { ok: false, motivo: 'error', detalle: 'no se pudo identificar al usuario' };
+    this.permisoHostsPuesto = false;
+    const r = await this.elevar(scriptInstalarPermiso(sid, this.rutaPeticionHosts()));
+    if (!r.ok) return r;
+    return (await this.permisoHosts())
+      ? r
+      : { ok: false, motivo: 'error', detalle: 'Windows no guardó la tarea' };
+  }
+
+  async quitarPermisoHosts(): Promise<ResultadoEscritura> {
+    const sid = await this.sidUsuario();
+    if (!sid) return { ok: false, motivo: 'error', detalle: 'no se pudo identificar al usuario' };
+    if (!(await this.permisoHosts())) return { ok: true };
+    this.permisoHostsPuesto = false;
+    // La tarea deja que su usuario la borre: normalmente no hace falta pedir nada.
+    const r = await this.ejecutar(
+      rutaSistema32(this.entorno, 'schtasks.exe'),
+      ['/Delete', '/F', '/TN', rutaTareaHosts(sid, this.rutaPeticionHosts())],
+      { timeoutMs: 15_000 },
+    ).catch(() => null);
+    return r?.codigo === 0 ? { ok: true } : this.elevar(scriptQuitarPermiso(sid));
+  }
+
+  /** Escribe hosts con la tarea, sin ventanas. `false`: no se pudo y toca pedir el permiso normal. */
+  private async escribirConPermisoHosts(datos: Buffer, senal: AbortSignal): Promise<boolean> {
+    const destino = this.rutaHosts();
+    const peticion = this.rutaPeticionHosts();
+    const actual = await readFile(destino).catch(() => null);
+    if (!actual || !admiteSinPermiso(actual.toString('utf8'), datos.toString('utf8'))) return false;
+    const sid = await this.sidUsuario();
+    if (!sid || !(await this.permisoHosts())) return false;
+    try {
+      await this.escribirTemporal(peticion, datos);
+      const r = await this.ejecutar(
+        rutaSistema32(this.entorno, 'schtasks.exe'),
+        ['/Run', '/TN', rutaTareaHosts(sid, peticion)],
+        { timeoutMs: 15_000, senal },
+      );
+      if (r.codigo !== 0) {
+        this.permisoHostsPuesto = false;
+        return false;
+      }
+      const limite = Date.now() + PLAZO_TAREA_HOSTS_MS;
+      while (Date.now() < limite && !senal.aborted) {
+        if ((await readFile(destino).catch(() => null))?.equals(datos)) return true;
+        await new Promise((ok) => setTimeout(ok, 100));
+      }
+      return false;
+    } catch {
+      return false;
+    } finally {
+      // Sin la petición, una tarea que arranque tarde no escribe nada.
+      await rm(peticion, { force: true }).catch(() => undefined);
+    }
+  }
+
   rutaHosts(): string {
     return rutaSistema32(this.entorno, 'drivers', 'etc', 'hosts');
   }
@@ -2173,6 +2270,12 @@ export class PlataformaWindows implements PlataformaCompleta {
     this.elevaciones.add(ctl);
     try {
       const datos = Buffer.from(contenido, 'utf8');
+      if (
+        destino.toLowerCase() === this.rutaHosts().toLowerCase() &&
+        (await this.escribirConPermisoHosts(datos, ctl.signal))
+      ) {
+        return { ok: true };
+      }
       await this.escribirTemporal(tmp, datos);
       // Cancelada mientras se preparaba el temporal (la app se cierra): no se abre ningún UAC.
       if (ctl.signal.aborted) return { ok: false, motivo: 'tiempo' };

@@ -161,4 +161,67 @@ export const r19Pt: TextosR19 = {
     lecturaAgregar:
       'O Google Gemini tem vozes grátis e a OpenAI oferece as suas (gpt-4o-mini-tts): em «Adicionar provedor» escolha um dos dois.',
   },
+  raiz: {
+    etiqueta: 'Pasta que abre no navegador',
+    misma: 'A pasta do projeto',
+    ayuda: 'É reconhecida sozinha. Mude apenas se a página aparecer em branco ou der 404.',
+    subio: (carpeta: string): string =>
+      `Você escolheu a pasta pública do projeto. Usa-se a do projeto completo: ${carpeta}`,
+    bajo: (carpeta: string): string =>
+      `O projeto está dentro da pasta escolhida. Usa-se: ${carpeta}`,
+  },
+  permiso: {
+    titulo: 'Permissão para os domínios',
+    dado: 'O Windows não pede mais',
+    falta: 'O Windows pede sempre',
+    dar: 'Não pedir de novo',
+    quitar: 'Voltar a pedir',
+    ayuda:
+      'O Windows pede permissão ao adicionar um domínio. Aceite uma única vez e os próximos sites são criados sem janelas. Vale só para domínios locais, como .test.',
+    hecho: 'Pronto: os próximos sites são criados sem janelas do Windows.',
+    retirado: 'O Windows voltará a pedir permissão ao adicionar um domínio.',
+    fallo: 'A permissão não foi dada. Tudo bem: o Windows vai pedi-la quando for preciso.',
+  },
+  abre: {
+    menu: 'Verificar se abre',
+    titulo: (sitio: string): string => `${sitio} abre?`,
+    codigo: (codigo: number): string => `O navegador mostra o erro ${codigo}.`,
+    causas: {
+      carpeta:
+        'A pasta escolhida não tem página inicial. Escolha a pasta do projeto ou a pasta pública dele.',
+      sitio_desconocido:
+        'O servidor web ainda não conhece este site. Abra-o em Editar e salve para registrá-lo de novo.',
+      host_rechazado:
+        'O projeto não aceita este domínio. Adicione .test aos hosts permitidos na configuração (no Django, ALLOWED_HOSTS em settings.py).',
+      proceso:
+        'O servidor do projeto está desligado ou ainda iniciando. Ligue-o e verifique de novo.',
+      php: 'O PHP não responde. Reinicie-o em Serviços.',
+      dependencias: 'Faltam as dependências do projeto. Repita a preparação para instalá-las.',
+      clave_app: 'Falta a chave da aplicação (APP_KEY). Repita a preparação para gerá-la.',
+      base_apagada:
+        'O banco de dados está desligado ou usa outra porta. Ligue-o em Serviços e confira DB_PORT no .env.',
+      base_falta:
+        'O banco de dados do .env não existe. Repita a preparação: ela o cria ou restaura seu backup.',
+      base_clave:
+        'O banco de dados recusa o usuário ou a senha. Confira DB_USERNAME e DB_PASSWORD no .env.',
+      base_tablas:
+        'Faltam tabelas no banco de dados. Repita a preparação: ela cria as tabelas ou restaura seu backup.',
+      base_controlador:
+        'Falta ao PHP a extensão deste banco de dados. Ative-a em Serviços, na configuração do PHP.',
+      compilar: 'Faltam os estilos e scripts compilados. Repita a preparação para compilá-los.',
+      sin_portada:
+        'O projeto funciona, mas não tem página no endereço principal. Tente outro endereço dele, como /admin ou /api.',
+      tarda:
+        'O projeto demora demais para responder. Na primeira vez pode ser normal: espere um minuto e verifique de novo.',
+      error_proyecto:
+        'O servidor funciona, mas o código do projeto falha. O motivo exato está nos registros.',
+    },
+    acciones: {
+      editar: 'Editar o site',
+      preparar: 'Repetir a preparação',
+      env: 'Abrir o .env',
+      registros: 'Ver registros',
+      servicios: 'Ir para Serviços',
+    },
+  },
 };

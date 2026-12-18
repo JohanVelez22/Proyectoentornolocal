@@ -46,6 +46,9 @@ export interface OperacionesCli {
     php: string | null;
     sugerenciaDominio: string;
     urlBaseVar: string | null;
+    /** La raíz del proyecto, si no es la carpeta pedida, y la carpeta que se abre. */
+    carpeta?: string;
+    raizWeb?: string | null;
   }>;
   guardarSitio(
     datos: Omit<Sitio, 'id'>,
@@ -333,7 +336,8 @@ const vincular: Orden<'vincular'> = async (ops, a) => {
   const datos = SitioSchema.omit({ id: true }).parse({
     nombre: a.nombre ?? (path.basename(real) || 'sitio'),
     dominio: a.dominio ?? det.sugerenciaDominio,
-    carpeta: real,
+    carpeta: det.carpeta ?? real,
+    ...(det.raizWeb ? { raizWeb: det.raizWeb } : {}),
     tipo: det.tipo,
     php: TIPOS_CON_PHP.includes(det.tipo) ? det.php : null,
     urlBaseVar: det.urlBaseVar,

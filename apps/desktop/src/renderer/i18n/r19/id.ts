@@ -160,4 +160,65 @@ export const r19Id: TextosR19 = {
     lecturaAgregar:
       'Google Gemini punya suara gratis dan OpenAI menawarkan suaranya sendiri (gpt-4o-mini-tts): di «Tambah penyedia» pilih salah satunya.',
   },
+  raiz: {
+    etiqueta: 'Folder yang dibuka di browser',
+    misma: 'Folder proyek',
+    ayuda: 'Dikenali otomatis. Ubah hanya jika halaman kosong atau muncul 404.',
+    subio: (carpeta: string): string =>
+      `Anda memilih folder publik proyek. Folder proyek lengkap yang dipakai: ${carpeta}`,
+    bajo: (carpeta: string): string =>
+      `Proyek ada di dalam folder yang dipilih. Yang dipakai: ${carpeta}`,
+  },
+  permiso: {
+    titulo: 'Izin untuk domain',
+    dado: 'Windows tidak lagi bertanya',
+    falta: 'Windows bertanya setiap kali',
+    dar: 'Jangan tanya lagi',
+    quitar: 'Tanya lagi',
+    ayuda:
+      'Windows meminta izin saat domain ditambahkan. Terima sekali saja dan situs berikutnya dibuat tanpa jendela. Hanya berlaku untuk domain lokal seperti .test.',
+    hecho: 'Selesai: situs berikutnya dibuat tanpa jendela Windows.',
+    retirado: 'Windows akan meminta izin lagi saat domain ditambahkan.',
+    fallo: 'Izin tidak diberikan. Tidak apa-apa: Windows akan bertanya bila perlu.',
+  },
+  abre: {
+    menu: 'Periksa apakah terbuka',
+    titulo: (sitio: string): string => `Apakah ${sitio} terbuka?`,
+    codigo: (codigo: number): string => `Browser menampilkan kesalahan ${codigo}.`,
+    causas: {
+      carpeta:
+        'Folder yang dipilih tidak punya halaman utama. Pilih folder proyek atau folder publiknya.',
+      sitio_desconocido:
+        'Server web belum mengenal situs ini. Buka lewat Edit lalu simpan untuk mendaftarkannya lagi.',
+      host_rechazado:
+        'Proyek tidak menerima domain ini. Tambahkan .test ke host yang diizinkan di pengaturannya (di Django, ALLOWED_HOSTS pada settings.py).',
+      proceso: 'Server proyek mati atau masih memulai. Nyalakan lalu periksa lagi.',
+      php: 'PHP tidak merespons. Mulai ulang di Layanan.',
+      dependencias: 'Dependensi proyek belum ada. Ulangi persiapan untuk memasangnya.',
+      clave_app: 'Kunci aplikasi (APP_KEY) belum ada. Ulangi persiapan untuk membuatnya.',
+      base_apagada:
+        'Basis data mati atau memakai port lain. Nyalakan di Layanan dan periksa DB_PORT di .env.',
+      base_falta:
+        'Basis data di .env tidak ada. Ulangi persiapan: basis data dibuat atau cadangan Anda dipulihkan.',
+      base_clave:
+        'Basis data menolak pengguna atau kata sandi. Periksa DB_USERNAME dan DB_PASSWORD di .env.',
+      base_tablas:
+        'Ada tabel yang kurang di basis data. Ulangi persiapan: tabel dibuat atau cadangan Anda dipulihkan.',
+      base_controlador:
+        'PHP tidak memiliki ekstensi untuk basis data ini. Aktifkan di Layanan, pada pengaturan PHP.',
+      compilar: 'Gaya dan skrip hasil kompilasi belum ada. Ulangi persiapan untuk membuatnya.',
+      sin_portada:
+        'Proyek berjalan, tetapi tidak punya halaman di alamat utama. Coba alamat lain, seperti /admin atau /api.',
+      tarda:
+        'Proyek terlalu lama merespons. Pertama kali ini bisa wajar: tunggu satu menit lalu periksa lagi.',
+      error_proyecto: 'Server berjalan, tetapi kode proyek gagal. Alasan tepatnya ada di log.',
+    },
+    acciones: {
+      editar: 'Edit situs',
+      preparar: 'Ulangi persiapan',
+      env: 'Buka .env',
+      registros: 'Lihat log',
+      servicios: 'Ke Layanan',
+    },
+  },
 };

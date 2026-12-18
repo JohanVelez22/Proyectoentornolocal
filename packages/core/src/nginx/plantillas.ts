@@ -267,6 +267,11 @@ export function generarVhost(s: Sitio, o: OpcionesVhost): string {
           ...(s.php && !/(^|\n)\s*index\s/.test(s.reglasExtra)
             ? ['index index.php index.html;']
             : []),
+          // Rutas propias (`/clientes/3`) al index.php, como hacen los .htaccess de estos
+          // proyectos; si las reglas propias ya dicen qué hacer con `/`, mandan ellas.
+          ...(s.php && !/(^|\n)\s*(location\s+(\^~\s+)?\/\s*\{|try_files\s)/.test(s.reglasExtra)
+            ? ['location / { try_files $uri $uri/ /index.php?$query_string; }']
+            : []),
           OCULTOS,
           ...(s.php ? ['location ~* \\.php$ {', ...bloqueFastcgi(up), '}'] : []),
         ];

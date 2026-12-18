@@ -162,4 +162,65 @@ export const r19En: TextosR19 = {
     lecturaAgregar:
       'Google Gemini has free voices and OpenAI offers its own (gpt-4o-mini-tts): in “Add provider” choose either one.',
   },
+  raiz: {
+    etiqueta: 'Folder opened in the browser',
+    misma: 'The project folder',
+    ayuda: 'It is recognized automatically. Change it only if the page is blank or gives a 404.',
+    subio: (carpeta: string): string =>
+      `You chose the project's public folder. The whole project folder is used: ${carpeta}`,
+    bajo: (carpeta: string): string => `The project is inside the chosen folder. Using: ${carpeta}`,
+  },
+  permiso: {
+    titulo: 'Permission for domains',
+    dado: 'Windows no longer asks',
+    falta: 'Windows asks every time',
+    dar: "Don't ask again",
+    quitar: 'Ask again',
+    ayuda:
+      'Windows asks for permission when a domain is added. Accept it once and later sites are created without pop-ups. It only covers local domains such as .test.',
+    hecho: 'Done: the next sites are created without Windows pop-ups.',
+    retirado: 'Windows will ask for permission again when a domain is added.',
+    fallo: "Permission was not given. That's fine: Windows will ask when needed.",
+  },
+  abre: {
+    menu: 'Check if it opens',
+    titulo: (sitio: string): string => `Does ${sitio} open?`,
+    codigo: (codigo: number): string => `The browser shows error ${codigo}.`,
+    causas: {
+      carpeta:
+        'The chosen folder has no home page. Choose the project folder or its public folder.',
+      sitio_desconocido:
+        'The web server does not know this site yet. Open it with Edit and press Save to register it again.',
+      host_rechazado:
+        'The project does not accept this domain. Add .test to the allowed hosts in its settings (in Django, ALLOWED_HOSTS in settings.py).',
+      proceso: "The project's server is off or still starting. Turn it on and check again.",
+      php: 'PHP is not responding. Restart it in Services.',
+      dependencias: "The project's dependencies are missing. Run the setup again to install them.",
+      clave_app: 'The application key (APP_KEY) is missing. Run the setup again to generate it.',
+      base_apagada:
+        'The database is off or uses another port. Turn it on in Services and check DB_PORT in the .env.',
+      base_falta:
+        'The database in the .env does not exist. Run the setup again: it creates it or restores your backup.',
+      base_clave:
+        'The database rejects the user or password. Check DB_USERNAME and DB_PASSWORD in the .env.',
+      base_tablas:
+        'The database is missing tables. Run the setup again: it creates the tables or restores your backup.',
+      base_controlador:
+        'PHP is missing the extension for this database. Turn it on in Services, in the PHP settings.',
+      compilar: 'The compiled styles and scripts are missing. Run the setup again to build them.',
+      sin_portada:
+        'The project works, but has no page at the main address. Try another of its addresses, such as /admin or /api.',
+      tarda:
+        'The project takes too long to respond. The first time this can be normal: wait a minute and check again.',
+      error_proyecto:
+        "The server works, but the project's code fails. The exact reason is in the logs.",
+    },
+    acciones: {
+      editar: 'Edit the site',
+      preparar: 'Run the setup again',
+      env: 'Open the .env',
+      registros: 'View logs',
+      servicios: 'Go to Services',
+    },
+  },
 };

@@ -53,6 +53,8 @@ import EstadoHecho from './comun/EstadoHecho.vue';
 import AsistenteImportarPerfil from './AsistenteImportarPerfil.vue';
 import LogoTecnologia from './LogoTecnologia.vue';
 import OpcionIaLocal from './OpcionIaLocal.vue';
+import { textoBloqueo as textoRespuesta } from '../utilidades/aperturaSitio';
+import PermisoDominios from './PermisoDominios.vue';
 import ProgresoIaAuto from './ProgresoIaAuto.vue';
 import SelectorIdioma from './SelectorIdioma.vue';
 import SelectorTema from './SelectorTema.vue';
@@ -712,6 +714,8 @@ const textoBloqueo = (b: BloqueoSitio): string => {
       return t.final.bloqueos.ca;
     case 'no_responde':
       return t.final.bloqueos.noResponde(b.puerto);
+    case 'respuesta':
+      return textoRespuesta(b);
   }
 };
 const claveBloqueo = (b: BloqueoSitio): string =>
@@ -1242,6 +1246,7 @@ const tituloPaso = computed(() => {
           <!-- «Sin ella…» habla de la autoridad: va con ella, antes de la nota del archivo hosts. -->
           <p v-if="!caInstalada" class="nota">{{ t.https.omitido }}</p>
           <p class="nota">{{ t.https.hosts }}</p>
+          <PermisoDominios solo-falta />
         </section>
 
         <!-- 5 · Primer sitio -->
@@ -1357,7 +1362,7 @@ const tituloPaso = computed(() => {
                 >
                   <span>{{ textoBloqueo(b) }}</span>
                   <NButton
-                    v-if="b.tipo !== 'no_responde'"
+                    v-if="b.tipo !== 'no_responde' && b.tipo !== 'respuesta'"
                     size="small"
                     ghost
                     :loading="arreglando === claveBloqueo(b)"

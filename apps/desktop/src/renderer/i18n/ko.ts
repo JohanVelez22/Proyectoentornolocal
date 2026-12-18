@@ -1804,7 +1804,6 @@ export const ko: TextosParciales = {
     aliasAyuda: '동일한 사이트를 여는 추가 .test 도메인입니다. 입력 후 Enter 키를 누르십시오.',
     aliasAgregar: '별칭 추가',
     carpeta: '프로젝트 폴더',
-    raizLaravel: 'Nginx가 public/ 하위 폴더를 제공합니다.',
     tipo: '프로젝트 유형',
     php: 'PHP 버전',
     phpElegir: '버전 선택',

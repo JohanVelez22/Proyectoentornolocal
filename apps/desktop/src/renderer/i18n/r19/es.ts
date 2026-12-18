@@ -159,5 +159,68 @@ export const r19Es = {
     lecturaAgregar:
       'Google Gemini tiene voces gratis y OpenAI ofrece las suyas (gpt-4o-mini-tts): en «Agregar proveedor» elija uno de los dos.',
   },
+  raiz: {
+    etiqueta: 'Carpeta que se abre en el navegador',
+    misma: 'La carpeta del proyecto',
+    ayuda: 'Se reconoce sola. Cámbiela solo si la página sale en blanco o da 404.',
+    subio: (carpeta: string): string =>
+      `Eligió la carpeta pública del proyecto. Se usa la del proyecto completo: ${carpeta}`,
+    bajo: (carpeta: string): string =>
+      `El proyecto está dentro de la carpeta elegida. Se usa: ${carpeta}`,
+  },
+  permiso: {
+    titulo: 'Permiso para los dominios',
+    dado: 'Windows ya no lo pide',
+    falta: 'Windows lo pide cada vez',
+    dar: 'No volver a pedirlo',
+    quitar: 'Volver a pedirlo',
+    ayuda:
+      'Windows pide permiso al agregar un dominio. Acéptelo una sola vez y los siguientes sitios se crean sin ventanas. Solo vale para dominios locales, como .test.',
+    hecho: 'Listo: los próximos sitios se crean sin ventanas de Windows.',
+    retirado: 'Windows volverá a pedir permiso al agregar un dominio.',
+    fallo: 'No se dio el permiso. No pasa nada: Windows lo pedirá cuando haga falta.',
+  },
+  abre: {
+    menu: 'Comprobar si abre',
+    titulo: (sitio: string): string => `¿Abre ${sitio}?`,
+    codigo: (codigo: number): string => `El navegador muestra el error ${codigo}.`,
+    causas: {
+      carpeta:
+        'La carpeta elegida no tiene una página de inicio. Elija la carpeta del proyecto o su carpeta pública.',
+      sitio_desconocido:
+        'El servidor web aún no conoce este sitio. Ábralo con Editar y pulse Guardar para darlo de alta otra vez.',
+      host_rechazado:
+        'El proyecto no acepta este dominio. Agregue .test a los dominios permitidos de su configuración (en Django, ALLOWED_HOSTS en settings.py).',
+      proceso:
+        'El servidor del proyecto está apagado o aún arranca. Enciéndalo y vuelva a comprobar.',
+      php: 'PHP no responde. Reinícielo en Servicios.',
+      dependencias: 'Faltan las dependencias del proyecto. Repita la preparación para instalarlas.',
+      clave_app: 'Falta la clave de la aplicación (APP_KEY). Repita la preparación para generarla.',
+      base_apagada:
+        'La base de datos está apagada o usa otro puerto. Enciéndala en Servicios y revise DB_PORT en el .env.',
+      base_falta:
+        'La base de datos del .env no existe. Repita la preparación: la crea o restaura su copia de seguridad.',
+      base_clave:
+        'La base de datos rechaza el usuario o la contraseña. Revise DB_USERNAME y DB_PASSWORD en el .env.',
+      base_tablas:
+        'A la base de datos le faltan tablas. Repita la preparación: crea las tablas o restaura su copia de seguridad.',
+      base_controlador:
+        'A PHP le falta la extensión de esta base de datos. Actívela en Servicios, en la configuración de PHP.',
+      compilar: 'Faltan los estilos y scripts compilados. Repita la preparación para compilarlos.',
+      sin_portada:
+        'El proyecto funciona, pero no tiene página en la dirección principal. Pruebe otra dirección suya, como /admin o /api.',
+      tarda:
+        'El proyecto tarda demasiado en responder. La primera vez puede ser normal: espere un minuto y vuelva a comprobar.',
+      error_proyecto:
+        'El servidor funciona, pero el código del proyecto falla. El motivo exacto está en los registros.',
+    },
+    acciones: {
+      editar: 'Editar el sitio',
+      preparar: 'Repetir la preparación',
+      env: 'Abrir el .env',
+      registros: 'Ver registros',
+      servicios: 'Ir a Servicios',
+    },
+  },
 };
 export type TextosR19 = typeof r19Es;

@@ -2143,6 +2143,28 @@ export function validarPedidoProyecto(v: unknown, elegidas: RutasElegidas): Pedi
 
 const STARTER_KITS_PEDIDO = ['ninguno', 'react', 'vue', 'livewire'] as const;
 
+/** Requisitos de un proyecto que ya existe: tipo, motores y su receta (esta la valida el llamador). */
+export function validarPedidoRequisitosReceta(v: unknown): {
+  tipo: TipoSitio;
+  motores: string[];
+  receta: unknown;
+} {
+  const o = objetoPlano<Record<string, unknown>>(v, 'requisitos');
+  const tipo = o['tipo'];
+  if (typeof tipo !== 'string' || !(TIPOS_SITIO as readonly string[]).includes(tipo)) {
+    throw new Error('Argumento no válido: tipo');
+  }
+  const motores = o['motores'];
+  if (
+    !Array.isArray(motores) ||
+    motores.length > 20 ||
+    !motores.every((m): m is string => typeof m === 'string' && m.length <= 40)
+  ) {
+    throw new Error('Argumento no válido: motores');
+  }
+  return { tipo: tipo as TipoSitio, motores, receta: o['receta'] };
+}
+
 /**
  * Consulta de requisitos de "Nuevo proyecto": solo el tipo (o la plantilla) y el starter kit de
  * Laravel, que cambia lo que hace falta (Node). No lleva rutas ni nombres.

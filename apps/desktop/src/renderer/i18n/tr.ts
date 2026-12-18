@@ -1796,7 +1796,6 @@ export const tr: TextosParciales = {
     aliasAyuda: 'Aynı siteyi açan diğer .test alan adları. Yazıp Enter’a basın.',
     aliasAgregar: 'Takma ad ekle',
     carpeta: 'Proje klasörü',
-    raizLaravel: 'Nginx, public/ alt klasörünü sunacaktır.',
     tipo: 'Proje türü',
     php: 'PHP sürümü',
     phpElegir: 'Bir sürüm seçin',

@@ -1872,7 +1872,6 @@ export const pl: TextosParciales = {
     aliasAyuda: 'Inne domeny .test otwierające tę samą stronę. Proszę wpisać i nacisnąć Enter.',
     aliasAgregar: 'Dodać alias',
     carpeta: 'Folder projektu',
-    raizLaravel: 'Nginx będzie obsługiwać podfolder public/.',
     tipo: 'Typ projektu',
     php: 'Wersja PHP',
     phpElegir: 'Proszę wybrać wersję',

@@ -165,4 +165,71 @@ export const r19De: TextosR19 = {
     lecturaAgregar:
       'Google Gemini hat kostenlose Stimmen, OpenAI bietet eigene (gpt-4o-mini-tts): Wählen Sie unter „Anbieter hinzufügen“ einen der beiden.',
   },
+  raiz: {
+    etiqueta: 'Im Browser geöffneter Ordner',
+    misma: 'Der Projektordner',
+    ayuda:
+      'Er wird automatisch erkannt. Ändern Sie ihn nur, wenn die Seite leer ist oder 404 zeigt.',
+    subio: (carpeta: string): string =>
+      `Sie haben den öffentlichen Ordner des Projekts gewählt. Verwendet wird der ganze Projektordner: ${carpeta}`,
+    bajo: (carpeta: string): string =>
+      `Das Projekt liegt im gewählten Ordner. Verwendet wird: ${carpeta}`,
+  },
+  permiso: {
+    titulo: 'Berechtigung für Domains',
+    dado: 'Windows fragt nicht mehr',
+    falta: 'Windows fragt jedes Mal',
+    dar: 'Nicht mehr fragen',
+    quitar: 'Wieder fragen',
+    ayuda:
+      'Windows fragt beim Hinzufügen einer Domain nach. Bestätigen Sie einmal, und weitere Websites entstehen ohne Fenster. Das gilt nur für lokale Domains wie .test.',
+    hecho: 'Fertig: Weitere Websites entstehen ohne Windows-Fenster.',
+    retirado: 'Windows fragt beim Hinzufügen einer Domain wieder nach.',
+    fallo: 'Die Berechtigung wurde nicht erteilt. Kein Problem: Windows fragt bei Bedarf.',
+  },
+  abre: {
+    menu: 'Prüfen, ob es öffnet',
+    titulo: (sitio: string): string => `Öffnet ${sitio}?`,
+    codigo: (codigo: number): string => `Der Browser zeigt den Fehler ${codigo}.`,
+    causas: {
+      carpeta:
+        'Der gewählte Ordner hat keine Startseite. Wählen Sie den Projektordner oder seinen öffentlichen Ordner.',
+      sitio_desconocido:
+        'Der Webserver kennt diese Website noch nicht. Öffnen Sie sie mit Bearbeiten und speichern Sie, um sie neu anzulegen.',
+      host_rechazado:
+        'Das Projekt akzeptiert diese Domain nicht. Fügen Sie .test zu den erlaubten Hosts hinzu (in Django: ALLOWED_HOSTS in settings.py).',
+      proceso:
+        'Der Server des Projekts ist aus oder startet noch. Schalten Sie ihn ein und prüfen Sie erneut.',
+      php: 'PHP antwortet nicht. Starten Sie es unter Dienste neu.',
+      dependencias:
+        'Die Abhängigkeiten des Projekts fehlen. Wiederholen Sie die Einrichtung, um sie zu installieren.',
+      clave_app:
+        'Der Anwendungsschlüssel (APP_KEY) fehlt. Wiederholen Sie die Einrichtung, um ihn zu erzeugen.',
+      base_apagada:
+        'Die Datenbank ist aus oder nutzt einen anderen Port. Schalten Sie sie unter Dienste ein und prüfen Sie DB_PORT in der .env.',
+      base_falta:
+        'Die Datenbank aus der .env existiert nicht. Wiederholen Sie die Einrichtung: Sie legt sie an oder stellt Ihre Sicherung wieder her.',
+      base_clave:
+        'Die Datenbank lehnt Benutzer oder Passwort ab. Prüfen Sie DB_USERNAME und DB_PASSWORD in der .env.',
+      base_tablas:
+        'In der Datenbank fehlen Tabellen. Wiederholen Sie die Einrichtung: Sie legt sie an oder stellt Ihre Sicherung wieder her.',
+      base_controlador:
+        'PHP fehlt die Erweiterung für diese Datenbank. Aktivieren Sie sie unter Dienste in den PHP-Einstellungen.',
+      compilar:
+        'Die kompilierten Stile und Skripte fehlen. Wiederholen Sie die Einrichtung, um sie zu erstellen.',
+      sin_portada:
+        'Das Projekt läuft, hat aber keine Seite unter der Hauptadresse. Versuchen Sie eine andere Adresse, etwa /admin oder /api.',
+      tarda:
+        'Das Projekt braucht zu lange zum Antworten. Beim ersten Mal kann das normal sein: Warten Sie eine Minute und prüfen Sie erneut.',
+      error_proyecto:
+        'Der Server läuft, aber der Code des Projekts schlägt fehl. Der genaue Grund steht in den Protokollen.',
+    },
+    acciones: {
+      editar: 'Website bearbeiten',
+      preparar: 'Einrichtung wiederholen',
+      env: '.env öffnen',
+      registros: 'Protokolle ansehen',
+      servicios: 'Zu Dienste',
+    },
+  },
 };

@@ -58,7 +58,8 @@ import type {
 } from './proyectos/portable/tipos';
 import { pasoComposerInstall } from './proyectos/pasos/composer';
 import { pasoNpmCi } from './proyectos/pasos/node';
-import { tieneHuellaOficial } from './primerosPasos/perfiles';
+import { tieneHuellaOficial, versionPrimerosPasos } from './primerosPasos/perfiles';
+import { raicesWeb, ubicarProyecto, type UbicacionProyecto } from './proyectos/raizWeb';
 import { subdominiosCompletos } from './sitios/subdominios';
 import {
   comprobarCarpetaNube,
@@ -378,6 +379,7 @@ import {
   type CapturaConfig,
   type CambiosPreferenciasUi,
   type PreferenciasUi,
+  puertoDelProxy,
 } from './tipos';
 import { VhostsAuxiliares } from './nginx/auxiliares';
 import { PruebasSitios, secretosEnvProyecto } from './proyectos/pruebas';
@@ -476,6 +478,7 @@ import {
 import {
   HERRAMIENTAS_PROYECTO,
   herramientasDeReceta,
+  MOTORES_PROYECTO,
   requisitosProyecto,
   type HerramientaProyecto,
   type RequisitoProyecto,
@@ -808,6 +811,7 @@ import {
   type ElementoPlan,
   type EstadoPrimerosPasos,
 } from './primerosPasos/estado';
+import { diagnosticarRespuesta, pedirPortada } from './primerosPasos/respuesta';
 import { SERVICIOS_PRIMEROS_PASOS, type ServicioPrimerosPasos } from './primerosPasos/perfiles';
 
 export interface OpcionesNucleo {
@@ -939,6 +943,11 @@ export interface RecetaPropuesta {
   receta: PasoReceta[];
   origen: 'wolfcore.yml' | 'defecto';
   deteccion: Deteccion;
+  /** La raíz del proyecto: no siempre es la carpeta elegida (ver `ubicarProyecto`). */
+  carpeta: string;
+  motivoCarpeta: UbicacionProyecto['motivo'];
+  /** Carpetas públicas del proyecto con página de inicio. */
+  raices: string[];
 }
 
 export interface EstadoGeneral {
@@ -5699,8 +5708,10 @@ export class Nucleo {
   }
 
   /** Instala Composer y regenera los shims de tools/bin. */
-  instalarComposer(): Promise<void> {
-    return this.composer.instalar();
+  /** La misma versión que anuncian los asistentes; sin índice, la del catálogo fijo. */
+  async instalarComposer(): Promise<void> {
+    const lista = await this.listarVersiones('composer').catch(() => []);
+    return this.composer.instalar(versionPrimerosPasos('composer', lista));
   }
 
   versionComposer(): Promise<string | null> {
@@ -6450,13 +6461,17 @@ export class Nucleo {
   }
 
   /** Receta que correría la carpeta (la de wolfcore.yml o la de por defecto) y su detección. */
-  async recetaPropuesta(carpeta: string): Promise<RecetaPropuesta> {
+  async recetaPropuesta(elegida: string): Promise<RecetaPropuesta> {
+    const { carpeta, motivo } = await ubicarProyecto(elegida);
     const deteccion = await detectarProyectoB(carpeta);
     const config = await leerConfigProyecto(carpeta);
     return {
       receta: await recetaEfectiva(carpeta, deteccion),
       origen: config && config.receta.length > 0 ? 'wolfcore.yml' : 'defecto',
       deteccion,
+      carpeta,
+      motivoCarpeta: motivo,
+      raices: await raicesWeb(carpeta),
     };
   }
 
@@ -6896,6 +6911,23 @@ export class Nucleo {
         return res;
       },
       responde: (p) => this.sondaPuerto(p),
+      portada: async (puerto) => {
+        const propio = {
+          carpeta: sitio.carpeta,
+          php: sitio.php,
+          conProceso: puertoDelProxy(sitio) !== null,
+        };
+        // Un servidor recién arrancado (Next, Django…) tarda unos segundos en contestar.
+        const limite = Date.now() + 12_000;
+        for (;;) {
+          const r = await pedirPortada({ dominio: sitio.dominio, puerto, seguro: sitio.https });
+          if (!r) return null;
+          const causa = await diagnosticarRespuesta(r, propio);
+          if (!causa) return null;
+          if (causa !== 'proceso' || Date.now() > limite) return { causa, estado: r.estado };
+          await new Promise((ok) => setTimeout(ok, 1_000));
+        }
+      },
     });
   }
 
@@ -8553,6 +8585,49 @@ export class Nucleo {
         instalados: (s) => this.instalador.instalados(s),
       },
     );
+  }
+
+  /**
+   * Lo mismo para un proyecto que ya existe (carpeta, clon o plantilla): lo que usan los pasos
+   * elegidos de su receta, más el motor de su base. Sin esto la preparación se cortaba a la mitad
+   * («No hay Node instalado…») en un equipo con solo una parte de los servicios. Solo lee.
+   */
+  requisitosReceta(p: {
+    receta: readonly PasoReceta[];
+    tipo: TipoSitio;
+    motores?: readonly string[];
+  }): Promise<RequisitoProyecto[]> {
+    const usadas = new Set<HerramientaProyecto>(herramientasDeReceta(p.receta));
+    if (TIPOS_CON_PHP.includes(p.tipo)) usadas.add('php');
+    if (p.tipo === 'fastapi') usadas.add('python');
+    if (p.tipo === 'node') usadas.add('node');
+    return requisitosProyecto(
+      [
+        ...HERRAMIENTAS_PROYECTO.filter((h) => usadas.has(h)),
+        ...MOTORES_PROYECTO.filter((m) => p.motores?.includes(m)),
+      ],
+      {
+        plan: (s) => this.planPrimerosPasos(s),
+        instalados: (s) => this.instalador.instalados(s),
+      },
+    );
+  }
+
+  /**
+   * Permiso único para los dominios locales: con él, crear o quitar sitios no abre ventanas de
+   * Windows. `disponible` es false donde el sistema no lo admite.
+   */
+  async permisoHosts(): Promise<{ disponible: boolean; dado: boolean }> {
+    const p = this.plataforma;
+    if (!p.permisoHosts || !p.darPermisoHosts) return { disponible: false, dado: false };
+    return { disponible: true, dado: await p.permisoHosts().catch(() => false) };
+  }
+
+  /** Lo da (Windows pregunta una vez) o lo retira. `false`: no se dio. */
+  async cambiarPermisoHosts(dar: boolean): Promise<boolean> {
+    const p = this.plataforma;
+    const r = await (dar ? p.darPermisoHosts?.() : p.quitarPermisoHosts?.());
+    return r?.ok === true;
   }
 
   /**

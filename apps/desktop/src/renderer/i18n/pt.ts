@@ -2700,7 +2700,6 @@ export const pt: Textos = {
     aliasAyuda: 'Outros domínios .test que abrem o mesmo site. Digite e pressione Enter.',
     aliasAgregar: 'Adicionar alias',
     carpeta: 'Pasta do projeto',
-    raizLaravel: 'O Nginx vai servir a subpasta public/.',
     tipo: 'Tipo de projeto',
     php: 'Versão do PHP',
     phpElegir: 'Escolha uma versão',

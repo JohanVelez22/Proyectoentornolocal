@@ -42,6 +42,7 @@ import {
   elegirPhp,
   limpiarDatos,
   nombreDeCarpeta,
+  opcionesRaizWeb,
   normalizarAlias,
   redirigirHabilitado,
   sitioVacio,
@@ -80,6 +81,24 @@ const detectado = ref<string | null>(null);
 const avisoPhp = ref<string | null>(null);
 /** Al editar, la carpeta cambió y no se volvió a detectar el proyecto. */
 const carpetaCambiada = ref(false);
+/** Carpetas públicas del proyecto con página de inicio. */
+const raices = ref<string[]>([]);
+/** Aviso cuando la raíz del proyecto no es la carpeta elegida. */
+const avisoCarpeta = ref<string | null>(null);
+const opcionesRaiz = computed(() =>
+  opcionesRaizWeb(datos.value.tipo, raices.value, datos.value.raizWeb),
+);
+
+/** Las carpetas públicas de un sitio que ya existe (solo para poder elegir otra). */
+async function cargarRaices(): Promise<void> {
+  const c = datos.value.carpeta;
+  raices.value = [];
+  if (!c || usaProxy(datos.value.tipo)) return;
+  const r = await api()
+    .detectarProyecto(c)
+    .catch(() => null);
+  if (r && datos.value.carpeta === c) raices.value = r.raices ?? [];
+}
 /** Nombre puesto automáticamente desde la carpeta (se reemplaza si cambia la carpeta). */
 let nombreAuto = '';
 
@@ -148,6 +167,7 @@ function reiniciar(o: ObjetivoForm): void {
   detectado.value = null;
   avisoPhp.value = null;
   carpetaCambiada.value = false;
+  avisoCarpeta.value = null;
   if (o.modo === 'editar') {
     const { id: idSitio, ...resto } = o.sitio;
     id.value = idSitio;
@@ -165,6 +185,7 @@ function reiniciar(o: ObjetivoForm): void {
         (s) => (sufijo.value = s),
         () => undefined,
       );
+  void cargarRaices();
   void cargarFueraDeCa();
   void ejecutar('php', () => servicios.cargarInstalados('php'));
   void https.cargar();
@@ -199,10 +220,25 @@ async function elegirCarpeta(): Promise<void> {
   // Al editar solo se cambia la ruta: el resto ya lo eligió el usuario.
   if (modo.value === 'editar') {
     carpetaCambiada.value = true;
+    avisoCarpeta.value = null;
+    void cargarRaices();
     return;
   }
   const r = await ejecutar('detectar', () => api().detectarProyecto(carpeta));
   if (!r) return;
+  avisoCarpeta.value = null;
+  if (r.motivoCarpeta) {
+    datos.value.carpeta = r.carpeta;
+    const aviso = textos.r19.raiz;
+    avisoCarpeta.value =
+      r.motivoCarpeta === 'publica' ? aviso.subio(r.carpeta) : aviso.bajo(r.carpeta);
+    if (datos.value.nombre === nombreAuto) {
+      nombreAuto = nombreDeCarpeta(r.carpeta);
+      datos.value.nombre = nombreAuto;
+    }
+  }
+  raices.value = r.raices ?? [];
+  datos.value.raizWeb = r.raizWeb ?? null;
   datos.value.tipo = r.tipo;
   datos.value.urlBaseVar = r.urlBaseVar;
   if (modo.value === 'nuevo' || !datos.value.dominio) {
@@ -411,7 +447,7 @@ function alCambiarVisible(v: boolean): void {
                   ></template>
                   {{ t.detectado(detectado) }}
                 </NTag>
-                <small v-if="datos.tipo === 'laravel'" class="ayuda">{{ t.raizLaravel }}</small>
+                <small v-if="avisoCarpeta" class="ayuda aviso-carpeta">{{ avisoCarpeta }}</small>
                 <small v-if="carpetaCambiada" class="ayuda aviso-carpeta">
                   {{ t.sinDeteccionAlEditar }}
                 </small>
@@ -468,6 +504,17 @@ function alCambiarVisible(v: boolean): void {
           <div class="dos">
             <NFormItem :label="t.tipo">
               <Desplegable v-model:value="datos.tipo" :options="opcionesTipo" />
+            </NFormItem>
+
+            <NFormItem v-if="!usaProxy(datos.tipo)" :label="textos.r19.raiz.etiqueta">
+              <div class="campo">
+                <Desplegable
+                  :value="datos.raizWeb ?? ''"
+                  :options="opcionesRaiz"
+                  @update:value="(v: string) => (datos.raizWeb = v || null)"
+                />
+                <small class="ayuda">{{ textos.r19.raiz.ayuda }}</small>
+              </div>
             </NFormItem>
 
             <NFormItem

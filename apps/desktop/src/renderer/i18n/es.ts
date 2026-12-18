@@ -2698,7 +2698,6 @@ export const es = {
     aliasAyuda: 'Otros dominios .test que abren el mismo sitio. Escriba y pulse Enter.',
     aliasAgregar: 'Agregar alias',
     carpeta: 'Carpeta del proyecto',
-    raizLaravel: 'Nginx servirá la subcarpeta public/.',
     tipo: 'Tipo de proyecto',
     php: 'Versión de PHP',
     phpElegir: 'Elija una versión',

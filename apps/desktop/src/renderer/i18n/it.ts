@@ -1853,7 +1853,6 @@ export const it: TextosParciales = {
     aliasAyuda: 'Altri domini .test che aprono lo stesso sito. Digiti e prema Invio.',
     aliasAgregar: 'Aggiungi alias',
     carpeta: 'Cartella del progetto',
-    raizLaravel: 'Nginx servirà la sottocartella public/.',
     tipo: 'Tipo di progetto',
     php: 'Versione di PHP',
     phpElegir: 'Scelga una versione',

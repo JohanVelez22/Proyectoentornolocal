@@ -10,6 +10,11 @@ import {
   scriptCargador,
 } from '../src/plataforma/firewallCambiosWin';
 import { codificarComando, scriptCopiaHosts } from '../src/plataforma/hostsAdmin';
+import {
+  scriptInstalarPermiso,
+  scriptQuitarPermiso,
+  scriptTareaHosts,
+} from '../src/plataforma/permisoHosts';
 import { scriptPurgarListaEspera, scriptVaciarWorkingSets } from '../src/plataforma/memoriaWin';
 import { FIRMAS, lineasPInvoke } from '../src/plataforma/pinvokeWin';
 import { scriptQuitarCarpeta } from '../src/plataforma/redWin';
@@ -64,6 +69,9 @@ async function cuerposElevados(): Promise<Record<string, string>> {
       hashTemporal: 'A'.repeat(64),
       hashPrevio: null,
     }),
+    'dar el permiso de dominios': scriptInstalarPermiso('S-1-5-21-1-2-3-1001', 'C:\\Temp\\p.txt'),
+    'quitar el permiso de dominios': scriptQuitarPermiso('S-1-5-21-1-2-3-1001'),
+    'tarea del permiso de dominios (SYSTEM)': scriptTareaHosts('C:\\Temp\\p.txt'),
     'purga de memoria': scriptPurgarListaEspera(),
     'quitar carpeta compartida': scriptQuitarCarpeta('Datos', 'C:\\Datos', 1_800_000_000_000),
     'cargador del cortafuegos': scriptCargador('C:\\Temp\\pel-fw-1.txt', 'c'.repeat(64)),
@@ -155,6 +163,8 @@ describe('I3: ningún script elevado compila ni carga código de disco', () => {
       ['dejarDeCompartir', 'quitar carpeta compartida'],
       ['elevarConCuerpo (reglas del cortafuegos)', 'quitar reglas del cortafuegos'],
       ['escribirComoAdmin (copia de hosts)', 'copia de hosts (sistema)'],
+      ['darPermisoHosts', 'dar el permiso de dominios'],
+      ['quitarPermisoHosts', 'quitar el permiso de dominios'],
       ['elevarPasos (WSL y Home a Pro)', 'Home a Pro'],
       ['crearPuntoRestauracion', 'punto de restauración'],
       ['instalarMsiElevado (PowerShell 7 sin winget)', 'MSI de PowerShell 7'],

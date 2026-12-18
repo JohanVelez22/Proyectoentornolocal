@@ -1265,6 +1265,8 @@ describe('registrarIpc', () => {
         'tuneles.guardarToken',
         'tuneles.borrarToken',
         'hosts.sincronizar',
+        'hosts.permiso',
+        'hosts.cambiarPermiso',
         'detectarProyecto',
         'config.leer',
         'ajustes.guardar',
@@ -1378,6 +1380,7 @@ describe('registrarIpc', () => {
         'proyectos.crearSitio',
         'proyectos.crear',
         'proyectos.requisitos',
+        'proyectos.requisitosReceta',
         'proyectos.huellaWordpress',
         'proyectos.confiar',
         'plantillas.lista',
@@ -3732,6 +3735,31 @@ describe('IPC de la Etapa B', () => {
       expect((await llamar('proyectos.requisitos', malo)).ok).toBe(false);
     }
     expect(f['requisitosProyecto']).toHaveBeenCalledTimes(1);
+  });
+
+  it('proyectos.requisitosReceta y hosts.cambiarPermiso validan y llegan al núcleo', async () => {
+    const { f, llamar } = montar();
+    f['requisitosReceta'] = vi.fn(async () => []);
+    f['cambiarPermisoHosts'] = vi.fn(async () => true);
+    const receta = [{ id: 'npm-ci', tipo: 'npm-ci', titulo: 'Instalar' }];
+    const bueno = { receta, tipo: 'laravel', motores: ['mysql'] };
+    expect((await llamar('proyectos.requisitosReceta', bueno)).ok).toBe(true);
+    expect(f['requisitosReceta']).toHaveBeenLastCalledWith(
+      expect.objectContaining({ tipo: 'laravel', motores: ['mysql'] }),
+    );
+    for (const malo of [
+      undefined,
+      { ...bueno, tipo: 'x' },
+      { ...bueno, motores: 'mysql' },
+      { ...bueno, receta: 'x' },
+    ]) {
+      expect((await llamar('proyectos.requisitosReceta', malo)).ok).toBe(false);
+    }
+    expect(f['requisitosReceta']).toHaveBeenCalledTimes(1);
+
+    expect(await llamar('hosts.cambiarPermiso', true)).toEqual({ ok: true, valor: true });
+    expect((await llamar('hosts.cambiarPermiso', 'si')).ok).toBe(false);
+    expect(f['cambiarPermisoHosts']).toHaveBeenCalledTimes(1);
   });
 
   it('proyectos.huellaWordpress valida la versión y llega al núcleo', async () => {

@@ -4,12 +4,14 @@ import { copiaConFecha } from '../herramientas/copiaConFecha';
 import type { Eventos, EventosNucleo } from '../eventos';
 import { ErrorWolf } from '../errores';
 import { literal } from '../plataforma/hostsAdmin';
+import { esDominioLocal } from '../plataforma/permisoHosts';
 import type { Plataforma, ResultadoEscritura } from '../plataforma/tipos';
 import type { EstadoHosts } from '../tipos';
 import {
   analizarHosts,
   aplicarBloque,
   decodificarHosts,
+  diagnosticarBloques,
   normalizarDominios,
   quitarMarcasRotas,
 } from './bloque';
@@ -105,6 +107,19 @@ const RAZONES: Record<'cancelado' | 'denegado' | 'tiempo', string> = {
   denegado: 'Windows negó el acceso.',
   tiempo: 'no hubo respuesta al permiso de administrador a tiempo.',
 };
+
+/** ¿El único cambio es quitar del bloque nombres de extensión local que ya no usa ningún sitio? */
+function soloSobranLocales(actual: string, dominios: string[]): boolean {
+  const { enBloque } = analizarHosts(actual);
+  const pedidos = new Set(normalizarDominios(dominios));
+  const sobran = enBloque.filter((d) => !pedidos.has(d));
+  return (
+    sobran.length > 0 &&
+    sobran.every(esDominioLocal) &&
+    [...pedidos].every((d) => enBloque.includes(d)) &&
+    diagnosticarBloques(actual).bloques === 1
+  );
+}
 
 export class GestorHosts {
   private readonly tiempoLimiteMs: number;
@@ -245,6 +260,17 @@ export class GestorHosts {
     const igual = reparar ? Buffer.from(nuevo, 'utf8').equals(bytes) : nuevo === actual;
     if (igual) {
       this.ultimoFallo = null;
+      await this.estado(dominios);
+      return { ok: true };
+    }
+    // Al borrar un sitio solo sobran nombres: si son locales (`.test`…) no molestan a nadie, así que
+    // no se pide el permiso por eso; se limpian con la próxima escritura.
+    if (
+      !reparar &&
+      !reintentar &&
+      soloSobranLocales(actual, dominios) &&
+      !(await this.p.permisoHosts?.().catch(() => false))
+    ) {
       await this.estado(dominios);
       return { ok: true };
     }

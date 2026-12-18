@@ -20,6 +20,7 @@ import {
   ShareOutline,
   TrashOutline,
   Warning,
+  PulseOutline,
 } from '@vicons/ionicons5';
 import {
   NButton,
@@ -100,6 +101,8 @@ const emit = defineEmits<{
   /** Volver a revisar la receta (cambió desde que se confió en el proyecto). */
   revisarReceta: [sitio: Sitio];
   verRegistros: [sitio: Sitio];
+  /** Abrir «¿Abre el sitio?»: qué lo impide y cómo arreglarlo. */
+  comprobar: [sitio: Sitio];
   guardarPlantilla: [sitio: Sitio];
   /** Abrir «Exportar proyecto…» (un archivo .wolfcore). */
   exportar: [sitio: Sitio];
@@ -150,6 +153,7 @@ const icono = (c: Component) => () => h(NIcon, null, { default: () => h(c) });
 const opciones: DropdownOption[] = [
   { key: 'editar', label: textos.acciones.editar, icon: icono(CreateOutline) },
   { key: 'duplicar', label: textos.acciones.duplicar, icon: icono(CopyOutline) },
+  { key: 'comprobar', label: textos.r19.abre.menu, icon: icono(PulseOutline) },
   { key: 'registros', label: tp.tarjeta.verRegistros, icon: icono(DocumentText) },
   // Receta, ajustes y esquema de la base sin datos (nunca .env ni claves).
   { key: 'env', label: textos.env.accion, icon: icono(KeyOutline) },
@@ -171,6 +175,7 @@ const opciones: DropdownOption[] = [
 function elegir(clave: string | number): void {
   if (clave === 'editar') emit('editar', props.sitio);
   else if (clave === 'duplicar') emit('duplicar', props.sitio);
+  else if (clave === 'comprobar') emit('comprobar', props.sitio);
   else if (clave === 'registros') emit('verRegistros', props.sitio);
   else if (clave === 'env') emit('verEnv', props.sitio);
   else if (clave === 'plantilla') emit('guardarPlantilla', props.sitio);

@@ -1,17 +1,12 @@
 import { z } from 'zod';
+import { raizWebDeTipo } from '../../constantesUi';
 import { ErrorWolf } from '../../errores';
 import { DOMINIO_VALIDO } from '../../hosts/bloque';
 import { VALORES_RAPIDOS } from '../../php/ini';
 import { validarPhpIni } from '../../php/poolSitio';
 import { validarXdebug } from '../../php/xdebug';
 import { problemaDominio, sufijoDe } from '../../sitios/sufijos';
-import {
-  MODOS_XDEBUG,
-  SERVIDORES_WEB,
-  TIPOS_SITIO,
-  type TipoSitio,
-  type XdebugSitio,
-} from '../../tipos';
+import { MODOS_XDEBUG, SERVIDORES_WEB, TIPOS_SITIO, type XdebugSitio } from '../../tipos';
 import { CLAVE_ENV_VALIDA } from '../env/escribir';
 
 /**
@@ -83,7 +78,7 @@ const ProyectoSchema = z
     /** Versión de Node fijada o pedida por el proyecto; solo informa. */
     node: z.string().max(40).regex(SIN_CONTROL).nullable(),
     servidorWeb: z.enum(SERVIDORES_WEB),
-    /** Carpeta que se sirve, relativa a la del proyecto (`public`); vacío = la raíz. Solo informa. */
+    /** Carpeta que se sirve, relativa a la del proyecto (`public`); vacío = la raíz. */
     docroot: z.string().max(170).regex(DOCROOT),
     https: z.boolean(),
     redirigirHttps: z.boolean(),
@@ -252,10 +247,8 @@ export function leerManifiestoProyecto(bruto: unknown): ManifiestoProyecto {
 
 /* ───────────── Lo que se aplica del manifiesto al crear el sitio ───────────── */
 
-/** Carpeta que sirve cada tipo de sitio, relativa a la del proyecto. Solo informa. */
-export function docrootDeTipo(tipo: TipoSitio): string {
-  return tipo === 'laravel' || tipo === 'codeigniter4' ? 'public' : '';
-}
+/** Carpeta que sirve cada tipo de sitio, relativa a la del proyecto. */
+export const docrootDeTipo = raizWebDeTipo;
 
 export interface AjustesImportados {
   phpIni: Record<string, string>;

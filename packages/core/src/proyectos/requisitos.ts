@@ -104,10 +104,14 @@ export function herramientasDeReceta(
   return HERRAMIENTAS_PROYECTO.filter((h) => n.has(h));
 }
 
+/** Motores de base de datos que un proyecto puede pedir y la instalación guiada sabe poner. */
+export const MOTORES_PROYECTO = ['mysql', 'mariadb', 'postgresql'] as const;
+export type MotorProyecto = (typeof MOTORES_PROYECTO)[number];
+
 /** Un requisito de un proyecto nuevo: listo, se instala desde el catálogo, o hay que ir a instalarlo. */
 export interface RequisitoProyecto {
   /** Una herramienta, el servidor web o (al importar un proyecto) el motor de su base. */
-  servicio: HerramientaProyecto | ServidorWeb | 'mysql' | 'mariadb' | 'postgresql';
+  servicio: HerramientaProyecto | ServidorWeb | MotorProyecto;
   /**
    * `listo`: hay una versión instalada; `instalar`: se instalará `version` (con huella oficial);
    * `sin_version`: el catálogo no responde o no tiene una versión con huella (sin conexión);
@@ -130,13 +134,13 @@ export interface DepsRequisitos {
  * hay ninguno), PHP antes que Composer, y luego los runtimes. Solo lee: no descarga nada.
  */
 export async function requisitosProyecto(
-  herramientas: readonly HerramientaProyecto[],
+  herramientas: readonly (HerramientaProyecto | MotorProyecto)[],
   d: DepsRequisitos,
 ): Promise<RequisitoProyecto[]> {
   const ver = (s: string): Promise<string[]> => d.instalados(s).catch(() => [] as string[]);
   const [nginx, apache] = await Promise.all([ver('nginx'), ver('apache')]);
   const servidor: ServidorWeb = nginx.length === 0 && apache.length > 0 ? 'apache' : 'nginx';
-  const lista: (HerramientaProyecto | ServidorWeb)[] = [servidor, ...herramientas];
+  const lista: RequisitoProyecto['servicio'][] = [servidor, ...herramientas];
   const guiados: ServicioPrimerosPasos[] = [];
   for (const s of lista) if (esServicioPrimerosPasos(s)) guiados.push(s);
   const plan = new Map((await d.plan(guiados)).map((e) => [e.servicio as string, e]));

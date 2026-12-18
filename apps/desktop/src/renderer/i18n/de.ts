@@ -1894,7 +1894,6 @@ export const de: TextosParciales = {
     aliasAyuda: 'Weitere .test-Domains, die dieselbe Website öffnen. Eingeben und Enter drücken.',
     aliasAgregar: 'Alias hinzufügen',
     carpeta: 'Projektordner',
-    raizLaravel: 'Nginx stellt den Unterordner public/ bereit.',
     tipo: 'Projekttyp',
     php: 'PHP-Version',
     phpElegir: 'Version wählen',

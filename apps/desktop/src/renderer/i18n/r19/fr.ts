@@ -165,4 +165,72 @@ export const r19Fr: TextosR19 = {
     lecturaAgregar:
       'Google Gemini propose des voix gratuites et OpenAI les siennes (gpt-4o-mini-tts) : dans « Ajouter un fournisseur », choisissez l’un des deux.',
   },
+  raiz: {
+    etiqueta: 'Dossier ouvert dans le navigateur',
+    misma: 'Le dossier du projet',
+    ayuda:
+      'Il est reconnu automatiquement. Ne le changez que si la page est vide ou renvoie une erreur 404.',
+    subio: (carpeta: string): string =>
+      `Vous avez choisi le dossier public du projet. Le dossier complet du projet est utilisé : ${carpeta}`,
+    bajo: (carpeta: string): string =>
+      `Le projet se trouve dans le dossier choisi. Dossier utilisé : ${carpeta}`,
+  },
+  permiso: {
+    titulo: 'Autorisation pour les domaines',
+    dado: 'Windows ne la demande plus',
+    falta: 'Windows la demande à chaque fois',
+    dar: 'Ne plus demander',
+    quitar: 'Demander à nouveau',
+    ayuda:
+      'Windows demande une autorisation à chaque ajout de domaine. Acceptez-la une seule fois et les sites suivants se créent sans fenêtre. Elle ne vaut que pour les domaines locaux, comme .test.',
+    hecho: "C'est fait : les prochains sites se créent sans fenêtre Windows.",
+    retirado: "Windows demandera à nouveau l'autorisation à l'ajout d'un domaine.",
+    fallo:
+      "L'autorisation n'a pas été donnée. Ce n'est pas grave : Windows la demandera au besoin.",
+  },
+  abre: {
+    menu: "Vérifier s'il s'ouvre",
+    titulo: (sitio: string): string => `${sitio} s'ouvre-t-il ?`,
+    codigo: (codigo: number): string => `Le navigateur affiche l'erreur ${codigo}.`,
+    causas: {
+      carpeta:
+        "Le dossier choisi n'a pas de page d'accueil. Choisissez le dossier du projet ou son dossier public.",
+      sitio_desconocido:
+        'Le serveur web ne connaît pas encore ce site. Ouvrez-le avec Modifier et enregistrez pour le déclarer à nouveau.',
+      host_rechazado:
+        "Le projet n'accepte pas ce domaine. Ajoutez .test aux hôtes autorisés de sa configuration (dans Django, ALLOWED_HOSTS dans settings.py).",
+      proceso:
+        'Le serveur du projet est arrêté ou démarre encore. Allumez-le et vérifiez à nouveau.',
+      php: 'PHP ne répond pas. Redémarrez-le dans Services.',
+      dependencias:
+        'Les dépendances du projet manquent. Relancez la préparation pour les installer.',
+      clave_app:
+        "La clé de l'application (APP_KEY) manque. Relancez la préparation pour la générer.",
+      base_apagada:
+        'La base de données est arrêtée ou utilise un autre port. Allumez-la dans Services et vérifiez DB_PORT dans le .env.',
+      base_falta:
+        "La base de données du .env n'existe pas. Relancez la préparation : elle la crée ou restaure votre sauvegarde.",
+      base_clave:
+        "La base de données refuse l'utilisateur ou le mot de passe. Vérifiez DB_USERNAME et DB_PASSWORD dans le .env.",
+      base_tablas:
+        'Il manque des tables dans la base de données. Relancez la préparation : elle crée les tables ou restaure votre sauvegarde.',
+      base_controlador:
+        "Il manque à PHP l'extension de cette base de données. Activez-la dans Services, dans les réglages de PHP.",
+      compilar:
+        'Les styles et scripts compilés manquent. Relancez la préparation pour les compiler.',
+      sin_portada:
+        "Le projet fonctionne, mais n'a pas de page à l'adresse principale. Essayez une autre de ses adresses, comme /admin ou /api.",
+      tarda:
+        'Le projet met trop de temps à répondre. La première fois, cela peut être normal : attendez une minute et vérifiez à nouveau.',
+      error_proyecto:
+        'Le serveur fonctionne, mais le code du projet échoue. Le motif exact est dans les journaux.',
+    },
+    acciones: {
+      editar: 'Modifier le site',
+      preparar: 'Relancer la préparation',
+      env: 'Ouvrir le .env',
+      registros: 'Voir les journaux',
+      servicios: 'Aller à Services',
+    },
+  },
 };

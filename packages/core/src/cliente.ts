@@ -58,6 +58,7 @@ export {
   ARCHIVOS_SHELL,
   IDS_INTEGRACION,
   INTEGRACIONES,
+  raizWebDeTipo,
 } from './constantesUi';
 export {
   MAX_COLECCION_HTTP,

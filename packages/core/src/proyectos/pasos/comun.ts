@@ -476,6 +476,9 @@ export async function resolverPrograma(
   }
 }
 
+/** Tanto tiempo sin decir nada y el registro avisa de que el comando sigue vivo. */
+const SILENCIO_MS = 45_000;
+
 /**
  * Lanza un comando del paso sin shell, en la carpeta del proyecto y con la señal de la receta.
  * Cada línea de salida va (saneada) al registro. Falla si se canceló o si el código no es 0.
@@ -492,12 +495,32 @@ export async function lanzar(
 ): Promise<void> {
   comprobarSenal(ctx);
   ctx.linea(sanear(`> ${descripcion}`));
-  const r = await d.lanzar(cmd, args, {
-    cwd,
-    env: h.env,
-    senal: ctx.senal,
-    alLinea: (l) => ctx.linea(sanear(l)),
-  });
+  // Composer y npm callan mientras Windows revisa los miles de archivos nuevos: sin una señal de
+  // vida parece que se colgó.
+  const desde = Date.now();
+  let ultima = desde;
+  const vida = setInterval(() => {
+    if (Date.now() - ultima < SILENCIO_MS) return;
+    ultima = Date.now();
+    const min = Math.max(1, Math.round((ultima - desde) / 60_000));
+    ctx.linea(
+      `Sigue trabajando (${min} min). La primera vez Windows revisa cada archivo nuevo y puede tardar varios minutos; no hace falta hacer nada.`,
+    );
+  }, 5_000);
+  let r: Awaited<ReturnType<DepsPasos['lanzar']>>;
+  try {
+    r = await d.lanzar(cmd, args, {
+      cwd,
+      env: h.env,
+      senal: ctx.senal,
+      alLinea: (l) => {
+        ultima = Date.now();
+        ctx.linea(sanear(l));
+      },
+    });
+  } finally {
+    clearInterval(vida);
+  }
   comprobarSenal(ctx);
   if (FALTA_DLL.has(r.codigo)) {
     throw new Error(

@@ -1740,7 +1740,6 @@ export const hi: TextosParciales = {
     aliasAyuda: 'अन्य .test डोमेन जो इसी साइट को खोलते हैं। लिखें और Enter दबाएँ।',
     aliasAgregar: 'एलियास जोड़ें',
     carpeta: 'प्रोजेक्ट फ़ोल्डर',
-    raizLaravel: 'Nginx public/ सबफ़ोल्डर को सर्व करेगा।',
     tipo: 'प्रोजेक्ट का प्रकार',
     php: 'PHP संस्करण',
     phpElegir: 'एक संस्करण चुनें',

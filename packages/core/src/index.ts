@@ -310,6 +310,7 @@ export { VERSION_ANTHROPIC } from './ia/clienteAnthropic';
 export * from './runtimes/runtimes';
 export * from './primerosPasos/perfiles';
 export * from './primerosPasos/estado';
+export * from './primerosPasos/respuesta';
 export * from './proyectos/config';
 export * from './proyectos/crear';
 export * from './proyectos/requisitos';
@@ -614,7 +615,7 @@ export {
 } from './agenda/tipos';
 export { validarUrlGoogleIcal } from './agenda/google';
 export { analizarIcs, generarIcs } from './agenda/ics';
-export { FORMATOS_HORA, type FormatoHora } from './constantesUi';
+export { FORMATOS_HORA, raizWebDeTipo, type FormatoHora } from './constantesUi';
 export { REPETICIONES, zonaValida, type Repeticion } from './agenda/fechas';
 export * from './agenda/cercanos';
 export {

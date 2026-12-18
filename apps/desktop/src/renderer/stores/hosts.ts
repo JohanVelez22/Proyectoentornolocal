@@ -5,6 +5,8 @@ import { api } from '../api';
 
 export const useHosts = defineStore('hosts', () => {
   const estado = ref<EstadoHosts>({ pendientes: [], duplicadosFuera: [] });
+  /** Permiso único de dominios (null: aún no se sabe). */
+  const permiso = ref<{ disponible: boolean; dado: boolean } | null>(null);
   let recibidoPorEvento = false;
   let baja: (() => void) | null = null;
 
@@ -26,6 +28,23 @@ export const useHosts = defineStore('hosts', () => {
     return api().hosts.sincronizar();
   }
 
+  async function cargarPermiso(): Promise<void> {
+    try {
+      permiso.value = await api().hosts.permiso();
+    } catch {
+      permiso.value = null;
+    }
+  }
+
+  /** Darlo (Windows pregunta esa vez) o retirarlo; se relee siempre, pase lo que pase. */
+  async function cambiarPermiso(dar: boolean): Promise<boolean> {
+    try {
+      return await api().hosts.cambiarPermiso(dar);
+    } finally {
+      await cargarPermiso();
+    }
+  }
+
   function iniciar(): void {
     if (baja) return;
     baja = api().on('hosts:estado', aplicar);
@@ -36,5 +55,17 @@ export const useHosts = defineStore('hosts', () => {
     baja = null;
   }
 
-  return { estado, pendientes, duplicadosFuera, aplicar, hidratar, sincronizar, iniciar, detener };
+  return {
+    estado,
+    pendientes,
+    duplicadosFuera,
+    permiso,
+    cargarPermiso,
+    cambiarPermiso,
+    aplicar,
+    hidratar,
+    sincronizar,
+    iniciar,
+    detener,
+  };
 });

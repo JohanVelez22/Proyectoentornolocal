@@ -2603,6 +2603,10 @@ export interface ApiEntorno {
   };
   hosts: {
     sincronizar(): Promise<ResultadoSync>;
+    /** Permiso único de dominios: con él Windows no vuelve a preguntar al crear sitios locales. */
+    permiso(): Promise<{ disponible: boolean; dado: boolean }>;
+    /** `true` lo pide (Windows pregunta esa vez); `false` lo retira. Devuelve si se pudo. */
+    cambiarPermiso(dar: boolean): Promise<boolean>;
   };
   detectarProyecto(carpeta: string): Promise<ProyectoDetectado>;
   config: {
@@ -2645,6 +2649,12 @@ export interface ApiEntorno {
      * dice qué quedó creado.
      */
     crear(pedido: PedidoProyectoIpc): Promise<ResultadoCrearProyecto>;
+    /** Qué necesita la receta de un proyecto que ya existe y qué falta por instalar. Solo lee. */
+    requisitosReceta(pedido: {
+      receta: PasoReceta[];
+      tipo: TipoSitio;
+      motores: string[];
+    }): Promise<RequisitoProyecto[]>;
     /**
      * Qué necesita un proyecto nuevo de ese tipo (servidor web, PHP, Composer, Node…) y qué
      * falta, con la versión con huella oficial que se instalaría. Solo lee.
@@ -4809,6 +4819,8 @@ export const RUTAS_IPC = [
   'tuneles.guardarToken',
   'tuneles.borrarToken',
   'hosts.sincronizar',
+  'hosts.permiso',
+  'hosts.cambiarPermiso',
   'detectarProyecto',
   'config.leer',
   'ajustes.guardar',
@@ -4833,6 +4845,7 @@ export const RUTAS_IPC = [
   'proyectos.crearSitio',
   'proyectos.crear',
   'proyectos.requisitos',
+  'proyectos.requisitosReceta',
   'proyectos.huellaWordpress',
   'proyectos.confiar',
   'plantillas.lista',

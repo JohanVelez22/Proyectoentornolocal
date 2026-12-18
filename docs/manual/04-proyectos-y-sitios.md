@@ -30,6 +30,10 @@ La pantalla **Proyectos** centraliza todos sus sitios locales `.test`: crear pro
    - **Carpeta:** elija la carpeta del proyecto en su disco, o pulse la opción para **agregar sin receta** con el formulario manual.
 3. Si activó una **carpeta vigilada** (por ejemplo `C:\Proyectos`), las subcarpetas nuevas que parezcan proyectos aparecen como sugerencias arriba de la lista para vincularlas con un clic.
 
+Si elige una carpeta, WolfCore Dev reconoce cuál se abre en el navegador (`public`, `web`, `dist`…), aunque haya señalado `public` o la carpeta que envuelve al proyecto. Antes de montar revisa **Lo que necesita este proyecto** y ofrece **Instalar lo que falta**.
+
+La primera vez Windows pide permiso para agregar el dominio. Pulse **No volver a pedirlo** y los siguientes sitios se crean sin ventanas (se cambia en **Ajustes → HTTPS**; solo vale para dominios locales, como `.test`).
+
 ### 3. Recetas, confianza en el repositorio y `wolfcore.yml`
 
 Al agregar una carpeta, WolfCore Dev detecta el tipo de proyecto y propone una **receta** de pasos editable. Desde la tarjeta del proyecto, el botón **Preparar…** abre el asistente **Preparar <nombre>**, donde puede revisar lo detectado (**Tipo**, versiones de PHP, Node, Python, Java, .NET, Go, Rust, Bun, Deno, Zig, Kotlin, Dart, Ruby, Maven y Gradle, **Servicios**, **Dominio** y **Puerto local**) y los **Pasos**, y pulsar **Montar proyecto**. El estado de la preparación aparece en la tarjeta (**Sin preparar**, **Preparando…**, **Preparado**, **Un paso falló**, **Preparación cancelada** o **Preparación incompleta**) y puede repetirla con **Reinstalar dependencias** o consultarla con **Ver preparación**.
@@ -147,6 +151,9 @@ Quiere migrar un proyecto existente en `C:\Proyectos\mi-portal` desde Laragon y 
 
 ## Si algo falla
 
+- **El sitio da 404, 500 o 502, o no carga:** en el menú de la tarjeta pulse **Comprobar si abre**. Dice la causa, ofrece el botón que la arregla y **Pedir ayuda a Zen-Pas** deja escrita la pregunta.
+- **Restauró una copia y la página falla:** use **Comprobar si abre**. Si falta la base o sus tablas, **Repetir la preparación** la crea o restaura la copia que elija.
+- **Laravel tarda varios minutos la primera vez:** Windows revisa cada archivo nuevo. El registro del paso avisa de que sigue trabajando.
 - **El dominio `.test` no resuelve en el navegador:** revise si hay un aviso de **Archivo hosts** arriba de **Proyectos** y pulse **Reintentar** aceptando el permiso de administrador, o copie el comando manual que se ofrece si canceló el aviso UAC.
 - **Aparece «HTTPS pendiente» en la tarjeta:** otro programa ocupa el puerto `443`. Cierre ese programa o cambie el **Puerto HTTPS** en **Ajustes → HTTPS**.
 - **Una regla propia de Nginx no se aplica:** revise el error de `nginx -t` que muestra el editor. Además, por seguridad se rechazan directivas que salgan de la carpeta del sitio (`..`, `root`/`alias` externos, `include` ajenos o `proxy_pass` hacia servicios internos de WolfCore Dev).

@@ -36,6 +36,11 @@ export const solicitudes = reactive({
   pdfOperacion: null as 'unir' | 'dividir' | null,
   /** El editor de código (o el de PDF) tiene cambios sin guardar (para avisar al cerrar o salir). */
   editorSinGuardar: false,
+  /** Abrir algo de un proyecto en Proyectos (el arreglo de «¿Abre el sitio?»). */
+  proyecto: null as {
+    id: string;
+    accion: 'editar' | 'preparar' | 'env' | 'registros';
+  } | null,
   /** Proyecto (id) cuyo gestor de variables .env debe abrir Proyectos (lo pide el editor de código). */
   verEnv: null as string | null,
   /** Abrir "Agregar proyecto" (en la pestaña de GitHub) en Proyectos. */

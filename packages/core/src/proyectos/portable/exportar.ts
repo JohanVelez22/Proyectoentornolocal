@@ -153,7 +153,7 @@ async function reunir(d: DepsExportarProyecto, sitioId: string): Promise<Reunido
       .sort(),
     node: (sitio.runtimes.node ?? det?.node ?? null)?.slice(0, 40) ?? null,
     servidorWeb: usaApache(sitio) ? 'apache' : 'nginx',
-    docroot: docrootDeTipo(sitio.tipo),
+    docroot: sitio.raizWeb ?? docrootDeTipo(sitio.tipo),
     https: sitio.https,
     redirigirHttps: sitio.redirigirHttps,
     subdominios:

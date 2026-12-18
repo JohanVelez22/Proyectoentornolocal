@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { catalogo } from '../catalogo/catalogo';
+import { catalogo, type VersionDisponible } from '../catalogo/catalogo';
 import type { Instalador } from '../catalogo/instalador';
 import type { Ejecutor, Plataforma } from '../plataforma/tipos';
 import type { Rutas } from '../rutas';
@@ -42,10 +42,11 @@ export class Composer {
   constructor(private readonly d: DepsComposer) {}
 
   /** Descarga composer.phar (SHA-256 verificado) y regenera los shims si ya hay PHP. */
-  async instalar(): Promise<void> {
-    const v = catalogo.composer[0];
+  async instalar(viva: VersionDisponible | null = null): Promise<void> {
+    const fija = catalogo.composer[0];
+    const v = viva ?? (fija ? { servicio: 'composer' as const, ...fija } : null);
     if (!v) throw new Error('Composer no está en el catálogo');
-    await this.d.instalador.instalar({ servicio: 'composer', ...v });
+    await this.d.instalador.instalar(v);
     const php = await this.phpPorDefecto();
     if (php) await this.crearShims(php);
   }
