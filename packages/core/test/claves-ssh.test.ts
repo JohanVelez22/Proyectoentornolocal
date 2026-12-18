@@ -8,6 +8,7 @@ import {
   ClavesSsh,
   comentarioDeClaveValido,
   fraseDeClaveValida,
+  generarParQueAbre,
   interpretarPublica,
   nombreDeClaveValido,
   type EjecutarGenerador,
@@ -223,6 +224,21 @@ describe('Claves SSH: crear una ed25519', () => {
     }
     expect(JSON.stringify(r)).not.toContain(FRASE);
     if (r.ok) expect(r.clave.publica).toMatch(/^ssh-ed25519 \S+ ana$/);
+  });
+
+  it('si la biblioteca da una clave que no se abre, genera otra (pasa 1 de cada 256 veces)', () => {
+    let veces = 0;
+    const par = generarParQueAbre('ana', '', ((tipo: 'ed25519', o: object) => {
+      const bueno = utilidadesSsh.generateKeyPairSync(tipo, o);
+      return ++veces === 1 ? { ...bueno, private: bueno.private.slice(0, 120) } : bueno;
+    }) as never);
+    expect(veces).toBeGreaterThanOrEqual(2);
+    expect(utilidadesSsh.parseKey(par.private)).not.toBeInstanceOf(Error);
+    for (let i = 0; i < 1500; i++) {
+      const p = generarParQueAbre('', '');
+      const abierta = utilidadesSsh.parseKey(p.private);
+      if (abierta instanceof Error) expect.fail(`clave ${i}: ${abierta.message}`);
+    }
   });
 
   it('sin generador del sistema la crea la biblioteca, también sin frase', async () => {

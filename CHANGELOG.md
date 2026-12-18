@@ -44,6 +44,7 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 - React, Vue, Svelte, Angular y Astro abren en su dominio `.test` (antes daban «Blocked request»). Django también lo acepta.
 - Nuxt y Django se crean de principio a fin; .NET y Ruby se instalan desde el asistente.
 - Los proyectos de Node y Python ya existentes quedan con su servidor listo para encender.
+- Claves SSH: cada clave nueva se comprueba antes de guardarla; una de cada 256 quedaba ilegible.
 - Al borrar un sitio local, Windows ya no pide permiso.
 - Si un paso largo se queda callado, el registro avisa de que sigue trabajando.
 - Limpieza de disco: «Detener», «Ver registros» y «Volver a empezar» ya no quedan pegados al texto, y las cifras no mueven la pantalla mientras cambian.

@@ -190,6 +190,34 @@ const existe = async (ruta: string): Promise<boolean> => {
   }
 };
 
+/**
+ * Par ed25519 comprobado. La biblioteca crea una clave ilegible de cada 256 (pierde los ceros del
+ * principio): sin esta revisión, al usuario le quedaba una clave que no abría nunca.
+ */
+export function generarParQueAbre(
+  comentario: string,
+  frase: string,
+  generar: typeof utilidadesSsh.generateKeyPairSync = utilidadesSsh.generateKeyPairSync,
+): { private: string; public: string } {
+  for (let i = 0; i < 10; i++) {
+    const par = generar('ed25519', {
+      comment: comentario,
+      ...(frase !== '' ? { passphrase: frase, cipher: 'aes256-ctr', rounds: 16 } : {}),
+    });
+    const privada = utilidadesSsh.parseKey(par.private, frase === '' ? undefined : frase);
+    const publica = utilidadesSsh.parseKey(par.public);
+    if (privada instanceof Error || publica instanceof Error) continue;
+    try {
+      const prueba = Buffer.from('wolfcore');
+      const firma = privada.sign(prueba);
+      if (publica.verify(prueba, firma) === true) return par;
+    } catch {
+      // No firma: se genera otra.
+    }
+  }
+  throw new Error('No se pudo generar una clave SSH válida');
+}
+
 export class ClavesSsh {
   private creando = false;
 
@@ -293,10 +321,7 @@ export class ClavesSsh {
         ]);
         metodo = 'sistema';
       } else {
-        const par = utilidadesSsh.generateKeyPairSync('ed25519', {
-          comment: comentario,
-          ...(frase !== '' ? { passphrase: frase, cipher: 'aes256-ctr', rounds: 16 } : {}),
-        });
+        const par = generarParQueAbre(comentario, frase);
         await fs.writeFile(
           privadaTemporal,
           par.private.endsWith('\n') ? par.private : `${par.private}\n`,
