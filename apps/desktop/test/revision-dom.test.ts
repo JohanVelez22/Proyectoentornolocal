@@ -1,0 +1,179 @@
+// @vitest-environment happy-dom
+import { readFileSync } from 'node:fs';
+import { createPinia, setActivePinia } from 'pinia';
+import { NDialogProvider, NMessageProvider, NNotificationProvider } from 'naive-ui';
+import { createApp, h, type App } from 'vue';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { TIPOS_HALLAZGO, type EventoRevision } from '@pel/core';
+import DialogoRevision from '../src/renderer/componentes/DialogoRevision.vue';
+import { textos } from '../src/renderer/i18n';
+import { useLobo } from '../src/renderer/stores/lobo';
+import { informeTexto, resumenRevision } from '../src/renderer/utilidades/revision';
+import { peticionPermitida, subeAHttps } from '../src/main/revisionPagina';
+import type { ResultadoRevision } from '../src/shared/api';
+
+const montados: { app: App; el: HTMLElement }[] = [];
+afterEach(() => {
+  for (const { app, el } of montados.splice(0)) {
+    app.unmount();
+    el.remove();
+  }
+  document.body.replaceChildren();
+});
+
+const resultado = (x: Partial<ResultadoRevision> = {}): ResultadoRevision => ({
+  inicio: '2026-12-18T20:00:00.000Z',
+  duracionMs: 900,
+  estado: 'lista',
+  url: 'http://tienda.test/',
+  conSesion: false,
+  externos: false,
+  paginas: [{ ruta: '/', titulo: 'Tienda', codigo: 200, ms: 90, problemas: 1 }],
+  hallazgos: [
+    {
+      tipo: 'enlace_roto',
+      nivel: 'grave',
+      total: 5,
+      casos: [1, 2, 3, 4, 5].map((n) => ({ pagina: '/', detalle: `/roto-${n} · 404` })),
+    },
+  ],
+  pendientes: 0,
+  omitidos: [],
+  totalOmitidos: 0,
+  pidenSesion: 0,
+  resueltos: null,
+  ...x,
+});
+
+async function montar(
+  ultimo: ResultadoRevision | null,
+  iniciar = vi.fn(),
+  sitio: Record<string, unknown> = {},
+) {
+  let emitir!: (e: EventoRevision) => void;
+  const abrirUrl = vi.fn(async () => undefined);
+  const copiar = vi.fn<(texto: string) => Promise<void>>(async () => undefined);
+  const cancelar = vi.fn(async () => true);
+  (window as unknown as { entorno: unknown }).entorno = {
+    on: vi.fn((c: string, f: (e: EventoRevision) => void) => {
+      if (c === 'revision:evento') emitir = f;
+      return () => undefined;
+    }),
+    sitios: { alAbrir: vi.fn(async () => undefined) },
+    revision: { estado: vi.fn(async () => ({ enCurso: null, ultimo })), iniciar, cancelar },
+    sistema: { abrirUrl, copiar },
+  };
+  const pinia = createPinia();
+  setActivePinia(pinia);
+  const el = document.createElement('div');
+  document.body.append(el);
+  const app = createApp({
+    render: () =>
+      h(NNotificationProvider, null, () =>
+        h(NMessageProvider, null, () =>
+          h(NDialogProvider, null, () =>
+            h(DialogoRevision, {
+              sitio: { id: 's1', nombre: 'Tienda', dominio: 'tienda.test', ...sitio } as never,
+            }),
+          ),
+        ),
+      ),
+  });
+  app.use(pinia).mount(el);
+  montados.push({ app, el });
+  await vi.waitFor(() => expect(q('revision-empezar')).not.toBeNull());
+  return { pinia, abrirUrl, copiar, cancelar, emitir: (e: EventoRevision) => emitir(e) };
+}
+const q = (id: string): HTMLElement | null => document.querySelector(`[data-testid="${id}"]`);
+
+describe('Revisar mi proyecto', () => {
+  it('cada problema tiene su título y su explicación', () => {
+    for (const t of TIPOS_HALLAZGO) {
+      expect(textos.r19.revision.tipo[t].length, t).toBeGreaterThan(5);
+      expect(textos.r19.revision.ayuda[t].length, t).toBeGreaterThan(20);
+    }
+  });
+
+  it('enseña el último resultado, abre la página y pregunta al bot con el problema escrito', async () => {
+    const { pinia, abrirUrl, copiar } = await montar(resultado());
+    await vi.waitFor(() =>
+      expect(document.querySelector('[data-hallazgo="enlace_roto"]')).not.toBeNull(),
+    );
+    const art = document.querySelector('[data-hallazgo="enlace_roto"]')!;
+    expect(art.querySelectorAll('li')).toHaveLength(3);
+    art.querySelector<HTMLElement>('li button')!.click();
+    await vi.waitFor(() => expect(abrirUrl).toHaveBeenCalledWith('http://tienda.test/'));
+    q('revision-ayuda')!.click();
+    expect(useLobo(pinia).borrador).toContain('/roto-1');
+    q('revision-copiar')!.click();
+    await vi.waitFor(() => expect(copiar).toHaveBeenCalled());
+    expect(copiar.mock.calls[0]![0]).toContain('/roto-5');
+  });
+
+  it('muestra el avance, se puede detener y termina con el resultado', async () => {
+    let acabar!: (r: ResultadoRevision) => void;
+    const iniciar = vi.fn(() => new Promise<ResultadoRevision>((r) => (acabar = r)));
+    const { emitir, cancelar } = await montar(null, iniciar);
+    q('revision-empezar')!.click();
+    await vi.waitFor(() => expect(iniciar).toHaveBeenCalled());
+    expect(iniciar).toHaveBeenCalledWith(
+      's1',
+      { maxPaginas: 30, externos: false, conSesion: false },
+      textos.r19.revision.ventanaSesion,
+    );
+    emitir({
+      tipo: 'progreso',
+      sitioId: 's1',
+      progreso: { fase: 'paginas', hechas: 2, total: 8, actual: '/pedidos' },
+    });
+    await vi.waitFor(() => expect(q('revision-marcha')!.textContent).toContain('/pedidos'));
+    q('revision-detener')!.click();
+    await vi.waitFor(() => expect(cancelar).toHaveBeenCalledWith('s1'));
+    acabar(resultado({ hallazgos: [] }));
+    await vi.waitFor(() => expect(q('revision-bien')).not.toBeNull());
+    expect(q('revision-marcha')).toBeNull();
+  });
+
+  it('con datos reales recomienda una copia antes', async () => {
+    await montar(null, vi.fn(), { datosReales: true });
+    expect(document.body.textContent).toContain(textos.r19.revision.reales);
+  });
+
+  it('resume e informa en texto', () => {
+    expect(resumenRevision(null)).toBe(textos.r19.revision.sinHacer);
+    expect(resumenRevision(resultado())).toContain('1');
+    expect(informeTexto(resultado({ hallazgos: [] }), 'hoy')).toContain(textos.r19.revision.bien);
+  });
+});
+
+describe('límites de la ventana oculta', () => {
+  it('no se envía nada: solo lecturas', () => {
+    const pedir = (method: string, url: string, resourceType = 'xhr'): string =>
+      peticionPermitida({ method, url, resourceType }, 'http://a.test');
+    expect(pedir('GET', 'http://a.test/', 'mainFrame')).toBe('si');
+    expect(pedir('GET', 'https://otro.com/', 'mainFrame')).toBe('fuera');
+    expect(pedir('GET', 'file:///C:/x', 'mainFrame')).toBe('fuera');
+    for (const m of ['POST', 'PUT', 'PATCH', 'DELETE'])
+      expect(pedir(m, 'http://a.test/x'), m).toBe('envio');
+  });
+  it('solo el paso a https del mismo dominio cuenta como el mismo proyecto', () => {
+    const i = new URL('http://a.test/');
+    expect(subeAHttps('https://a.test/', i)).toBe(true);
+    expect(subeAHttps('https://otro.com/', i)).toBe(false);
+    expect(subeAHttps('http://a.test:81/', i)).toBe(false);
+  });
+  it('aislada: sin Node, sin permisos, sin ventanas nuevas y con sesión propia', () => {
+    const c = readFileSync('src/main/revisionElectron.ts', 'utf8');
+    for (const x of [
+      'sandbox: true',
+      'contextIsolation: true',
+      'nodeIntegration: false',
+      'setPermissionRequestHandler',
+      'setWindowOpenHandler',
+      'will-download',
+    ])
+      expect(c, x).toContain(x);
+    expect(c).not.toContain('persist:');
+    expect(c).not.toMatch(/preload:/);
+  });
+});

@@ -101,6 +101,10 @@ export const tr: TextosParciales = {
       'pruebas.en_curso': 'Bu projenin testleri zaten çalışıyor.',
       'pruebas.sin_gestor':
         'Bu projenin Node’u {gestor} çalıştırmak için corepack içermiyor: npm kullanın veya başka bir Node sürümü yükleyin.',
+      'revision.opcion_invalida': 'Denetim seçenekleri geçerli değil.',
+      'revision.no_disponible':
+        'Denetim şu an kullanılamıyor. WolfCore Dev’i kapatıp açın ve yeniden deneyin.',
+      'revision.en_curso': 'Zaten bir denetim sürüyor. Bitmesini bekleyin ya da durdurun.',
       'git.cambios_locales':
         'Klasörde kaydedilmemiş değişiklikler var: değişiklikleri çekmeden önce commit edin veya geri alın. Hiçbir şeye dokunulmadı.',
       'git.divergencia':

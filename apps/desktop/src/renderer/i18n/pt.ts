@@ -168,6 +168,10 @@ export const pt: Textos = {
       'pruebas.en_curso': 'Os testes deste projeto já estão em execução.',
       'pruebas.sin_gestor':
         'O Node deste projeto não traz o corepack para executar {gestor}: use o npm ou instale outra versão do Node.',
+      'revision.opcion_invalida': 'As opções da revisão não são válidas.',
+      'revision.no_disponible':
+        'A revisão não está disponível agora. Feche e abra o WolfCore Dev e tente de novo.',
+      'revision.en_curso': 'Já há uma revisão em andamento. Espere terminar ou pare-a.',
       'contenedores.compose_proyecto_ajeno':
         'Já existem contêineres com o nome deste projeto do Compose iniciados a partir de outra pasta. Nada é alterado, para não misturar projetos.',
       'contenedores.compose_proveedor':

@@ -100,6 +100,10 @@ export const it: TextosParciales = {
       'pruebas.en_curso': 'I test di questo progetto sono già in esecuzione.',
       'pruebas.sin_gestor':
         'Il Node di questo progetto non include corepack per eseguire {gestor}: usa npm o installa un’altra versione di Node.',
+      'revision.opcion_invalida': 'Le opzioni del controllo non sono valide.',
+      'revision.no_disponible':
+        'Il controllo non è disponibile ora. Chiuda e riapra WolfCore Dev e riprovi.',
+      'revision.en_curso': 'C’è già un controllo in corso. Attenda la fine o lo fermi.',
       'git.cambios_locales':
         'Ci sono modifiche non salvate nella cartella: le salvi (commit) o le scarti prima di scaricare gli aggiornamenti. Non è stato modificato nulla.',
       'git.divergencia':

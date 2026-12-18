@@ -269,6 +269,8 @@ import {
   idServicioDatos,
   idWorkspace,
   idSitioTarea,
+  opcionesRevision,
+  tituloRevision,
   idTarea,
   huellaDeTarea,
   motorBd,
@@ -862,6 +864,13 @@ export interface OpcionesIpc {
    * que lo contiene (P11a). Solo lo llama este proceso, con una ruta que entregó el núcleo.
    */
   mostrarEnCarpeta?: (ruta: string) => void;
+  /** «Revisar mi proyecto»: la ventana de inicio de sesión (sin ella, nada que continuar). */
+  ventanaRevision?: VentanaRevision;
+}
+
+export interface VentanaRevision {
+  titular(titulo: string): void;
+  continuar(): void;
 }
 
 /** Lo que ve cada manejador además del núcleo: el sistema, las rutas elegidas y el emisor. */
@@ -894,6 +903,7 @@ type Contexto = ApiSistema & {
   exportarAyuda: (p: PedidoExportarAyuda) => Promise<{ ruta: string } | null>;
   exportarGuia: (p: PedidoExportarGuia) => Promise<{ ruta: string } | null>;
   mostrarEnCarpeta: (ruta: string) => void;
+  ventanaRevision: VentanaRevision;
   alCambiarEditorSinGuardar: (sinGuardar: boolean) => void;
   /** Lobo (F10): asistente de solo lectura; se crea la primera vez que se usa. */
   lobo: () => AsistenteLobo;
@@ -1653,6 +1663,15 @@ const TABLA: Record<RutaIpc, Manejador> = {
       confirmadoExacto(confirmado),
     ),
   'pruebas.cancelar': async (n, _s, sitioId) => n.pruebas.cancelar(idSitioTarea(sitioId)),
+  'revision.estado': (n, _s, sitioId) => n.revision.estado(idSitioTarea(sitioId)),
+  'revision.iniciar': (n, s, sitioId, opciones, tituloSesion) => {
+    const id = idSitioTarea(sitioId);
+    const o = opcionesRevision(opciones);
+    s.ventanaRevision.titular(tituloRevision(tituloSesion));
+    return n.revision.iniciar(id, o);
+  },
+  'revision.continuar': async (_n, s) => s.ventanaRevision.continuar(),
+  'revision.cancelar': async (n, _s, sitioId) => n.revision.cancelar(idSitioTarea(sitioId)),
   // Windows Sandbox (G5c): red y confirmado estrictamente booleanos; abrir exige confirmado === true.
   'sandbox.disponibilidad': (n) => n.sandboxDisponibilidad(),
   'sandbox.maquinasVirtuales': async (n) => n.maquinasVirtuales(),
@@ -5225,6 +5244,10 @@ export function registrarIpc(
     exportarGuia:
       opciones.exportarGuia ??
       (() => Promise.reject(new Error('La exportación de guías no está disponible.'))),
+    ventanaRevision: opciones.ventanaRevision ?? {
+      titular: () => undefined,
+      continuar: () => undefined,
+    },
     mostrarEnCarpeta:
       opciones.mostrarEnCarpeta ??
       (() => {

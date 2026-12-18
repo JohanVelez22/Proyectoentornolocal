@@ -101,6 +101,10 @@ export const nl: TextosParciales = {
       'pruebas.en_curso': 'De tests van dit project lopen al.',
       'pruebas.sin_gestor':
         'De Node van dit project bevat geen corepack om {gestor} uit te voeren: gebruik npm of installeer een andere Node-versie.',
+      'revision.opcion_invalida': 'De controleopties zijn ongeldig.',
+      'revision.no_disponible':
+        'De controle is nu niet beschikbaar. Sluit en open WolfCore Dev en probeer het opnieuw.',
+      'revision.en_curso': 'Er loopt al een controle. Wacht tot die klaar is of stop hem.',
       'git.cambios_locales':
         'Er zijn niet-opgeslagen wijzigingen in de map: sla ze op (commit) of verwerp ze voordat u wijzigingen ophaalt. Er is niets gewijzigd.',
       'git.divergencia':

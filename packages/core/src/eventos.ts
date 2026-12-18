@@ -27,6 +27,7 @@ import type { MuestraSistema } from './monitor/metricas';
 import type { ProgresoPerfil } from './perfiles/tipos';
 import type { SugerenciaProyecto } from './proyectos/vigilar';
 import type { EventoPruebas } from './proyectos/pruebas';
+import type { EventoRevision } from './revision/tipos';
 import type { EstadoDispositivo } from './git/sesionGithub';
 import type { EstadoSondeoGithub } from './git/avisosGithub';
 import type { PasoPublicar } from './git/publicarGithub';
@@ -132,6 +133,8 @@ export type EventosNucleo = {
   };
   /** Pruebas de un sitio (G5b): una línea de la salida (enmascarada) o el resultado final. */
   'pruebas:evento': EventoPruebas;
+  /** «Revisar mi proyecto»: por dónde va o el resultado. */
+  'revision:evento': EventoRevision;
   /** Una línea de progreso (saneada, sin tokens) del clon de `destino`. */
   'git:progreso': { destino: string; linea: string };
   /** Inicio de sesión de GitHub por dispositivo (P5): el código de un solo uso, nunca el token. */

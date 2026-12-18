@@ -111,6 +111,8 @@ import {
   PATRON_COPIA,
   type ConfigCopias,
   EJECUTORES_PRUEBAS,
+  PAGINAS_REVISION,
+  type OpcionesRevision,
   type EjecutorPruebas,
   MAX_BYTES_DOCUMENTO,
   MAX_DOCUMENTOS_CHAT,
@@ -1537,6 +1539,26 @@ export function datosBajoDemanda(v: unknown): Record<string, unknown> {
 export function servidorWebSitio(v: unknown): 'nginx' | 'apache' {
   if (v === 'nginx' || v === 'apache') return v;
   throw new ErrorWolf('sitios.servidor_web_invalido', 'Servidor web no válido.');
+}
+
+/** «Revisar mi proyecto»: solo estas tres opciones, con su tipo exacto. */
+export function opcionesRevision(v: unknown): OpcionesRevision {
+  const o = v !== null && typeof v === 'object' && !Array.isArray(v) ? (v as object) : {};
+  const { maxPaginas, externos, conSesion, ...resto } = o as Record<string, unknown>;
+  if (
+    Object.keys(resto).length > 0 ||
+    !(PAGINAS_REVISION as readonly unknown[]).includes(maxPaginas) ||
+    typeof externos !== 'boolean' ||
+    typeof conSesion !== 'boolean'
+  )
+    throw new ErrorWolf('revision.opcion_invalida', 'Las opciones de la revisión no son válidas.');
+  return { maxPaginas: maxPaginas as number, externos, conSesion };
+}
+
+/** Título de la ventana de inicio de sesión: una línea corta. */
+export function tituloRevision(v: unknown): string {
+  // eslint-disable-next-line no-control-regex
+  return typeof v === 'string' ? v.replace(/[\x00-\x1f]+/g, ' ').slice(0, 200) : '';
 }
 
 /** Ejecutor de pruebas (G5b): uno de la lista cerrada. */

@@ -162,6 +162,10 @@ export const es = {
       'pruebas.en_curso': 'Las pruebas de este proyecto ya están en marcha.',
       'pruebas.sin_gestor':
         'El Node de este proyecto no trae corepack para ejecutar {gestor}: use npm o instale otra versión de Node.',
+      'revision.opcion_invalida': 'Las opciones de la revisión no son válidas.',
+      'revision.no_disponible':
+        'La revisión no está disponible ahora. Cierre y abra WolfCore Dev e inténtelo otra vez.',
+      'revision.en_curso': 'Ya hay una revisión en marcha. Espere a que termine o deténgala.',
       'contenedores.compose_proyecto_ajeno':
         'Ya hay contenedores con el nombre de este proyecto de Compose levantados desde otra carpeta. No se toca nada para no mezclar proyectos.',
       'contenedores.compose_proveedor':

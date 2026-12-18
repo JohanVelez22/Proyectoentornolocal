@@ -11,6 +11,7 @@ import {
   FolderOpen,
   LockClosed,
   Open,
+  Search,
   ShieldCheckmark,
   CodeSlash,
   Chatbubbles,
@@ -84,6 +85,7 @@ import SeccionSubdominiosSitio from './SeccionSubdominiosSitio.vue';
 import SeccionBajoDemandaSitio from './SeccionBajoDemandaSitio.vue';
 import SeccionServidorWebSitio from './SeccionServidorWebSitio.vue';
 import SeccionPruebasSitio from './SeccionPruebasSitio.vue';
+import SeccionRevisionSitio from './SeccionRevisionSitio.vue';
 import SeccionSandboxSitio from './SeccionSandboxSitio.vue';
 import SeccionTopologiaSitio from './SeccionTopologiaSitio.vue';
 import SeccionBaseProyecto from './SeccionBaseProyecto.vue';
@@ -103,6 +105,8 @@ const emit = defineEmits<{
   verRegistros: [sitio: Sitio];
   /** Abrir «¿Abre el sitio?»: qué lo impide y cómo arreglarlo. */
   comprobar: [sitio: Sitio];
+  /** Abrir «Revisar mi proyecto». */
+  revisar: [sitio: Sitio];
   guardarPlantilla: [sitio: Sitio];
   /** Abrir «Exportar proyecto…» (un archivo .wolfcore). */
   exportar: [sitio: Sitio];
@@ -154,6 +158,7 @@ const opciones: DropdownOption[] = [
   { key: 'editar', label: textos.acciones.editar, icon: icono(CreateOutline) },
   { key: 'duplicar', label: textos.acciones.duplicar, icon: icono(CopyOutline) },
   { key: 'comprobar', label: textos.r19.abre.menu, icon: icono(PulseOutline) },
+  { key: 'revisar', label: textos.r19.revision.menu, icon: icono(Search) },
   { key: 'registros', label: tp.tarjeta.verRegistros, icon: icono(DocumentText) },
   // Receta, ajustes y esquema de la base sin datos (nunca .env ni claves).
   { key: 'env', label: textos.env.accion, icon: icono(KeyOutline) },
@@ -176,6 +181,7 @@ function elegir(clave: string | number): void {
   if (clave === 'editar') emit('editar', props.sitio);
   else if (clave === 'duplicar') emit('duplicar', props.sitio);
   else if (clave === 'comprobar') emit('comprobar', props.sitio);
+  else if (clave === 'revisar') emit('revisar', props.sitio);
   else if (clave === 'registros') emit('verRegistros', props.sitio);
   else if (clave === 'env') emit('verEnv', props.sitio);
   else if (clave === 'plantilla') emit('guardarPlantilla', props.sitio);
@@ -851,6 +857,7 @@ function abrirCarpeta(): void {
       <ProcesosProyecto :sitio="sitio" @aplicado="(r) => emit('aplicado', r)" />
       <SeccionReverb :sitio="sitio" @proponer="(s, v) => emit('proponerEnv', s, v)" />
       <SeccionTareasSitio :sitio="sitio" />
+      <SeccionRevisionSitio :sitio="sitio" @revisar="(s) => emit('revisar', s)" />
       <SeccionPruebasSitio :sitio="sitio" />
       <SeccionPhpSitio :sitio="sitio" @aplicado="(r) => emit('aplicado', r)" />
       <SeccionServidorWebSitio :sitio="sitio" @aplicado="(r) => emit('aplicado', r)" />

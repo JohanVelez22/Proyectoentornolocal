@@ -92,6 +92,7 @@ import { imprimirHtmlAPdf, imprimirHtmlAPdfConOpciones } from './conversorPdf';
 import { crearEjecutorUtilityProcess } from './conversorProceso';
 import { crearEjecutorOcrUtilityProcess } from './ocrProceso';
 import { instalarPermisosPrincipal } from './permisosPrincipal';
+import { prepararRevision } from './revisionElectron';
 import { crearUrlPropia, urlRendererDev } from './urlPropia';
 import { crearEjecutorDiffUtilityProcess } from './diffProceso';
 import { carpetaDeHumo, esModoHumo } from './carpetaHumo';
@@ -922,6 +923,7 @@ if (errorCarpetaDatos !== null) {
         // «Abrir ubicación» de un resultado de Buscar (P11a): el explorador con el elemento
         // seleccionado. La ruta la entrega el núcleo; la ventana nunca aporta una.
         mostrarEnCarpeta: (ruta) => shell.showItemInFolder(ruta),
+        ventanaRevision: prepararRevision(n, () => ventana),
         // Exportar una guía de Herramientas (HTTP, túneles, Git) con la misma maquinaria que la Ayuda.
         exportarGuia: (p) =>
           exportarGuia(

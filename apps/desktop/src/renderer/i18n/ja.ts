@@ -100,6 +100,10 @@ export const ja: TextosParciales = {
       'pruebas.en_curso': 'このプロジェクトのテストはすでに実行中です。',
       'pruebas.sin_gestor':
         'このプロジェクトの Node には {gestor} を実行する corepack がありません。npm を使うか、別の Node バージョンをインストールしてください。',
+      'revision.opcion_invalida': '点検の設定が正しくありません。',
+      'revision.no_disponible':
+        '点検は現在利用できません。WolfCore Dev を開き直してお試しください。',
+      'revision.en_curso': 'すでに点検中です。終了を待つか停止してください。',
       'git.cambios_locales':
         'フォルダー内に未保存の変更があります。変更を取り込む前にコミットするか破棄してください。ファイルは変更されていません。',
       'git.divergencia':

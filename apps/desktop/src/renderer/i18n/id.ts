@@ -99,6 +99,10 @@ export const id: TextosParciales = {
       'pruebas.en_curso': 'Pengujian proyek ini sudah berjalan.',
       'pruebas.sin_gestor':
         'Node proyek ini tidak menyertakan corepack untuk menjalankan {gestor}: gunakan npm atau pasang versi Node lain.',
+      'revision.opcion_invalida': 'Opsi pemeriksaan tidak valid.',
+      'revision.no_disponible':
+        'Pemeriksaan belum tersedia. Tutup dan buka lagi WolfCore Dev, lalu coba lagi.',
+      'revision.en_curso': 'Sudah ada pemeriksaan berjalan. Tunggu selesai atau hentikan.',
       'git.cambios_locales':
         'Ada perubahan yang belum disimpan di folder: simpan (commit) atau buang sebelum menarik perubahan. Tidak ada yang diubah.',
       'git.divergencia':

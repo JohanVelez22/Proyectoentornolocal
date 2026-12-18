@@ -226,4 +226,113 @@ export const r19Ko: TextosR19 = {
     sinConexion:
       '서버에 연결할 수 없습니다. 인터넷 연결을 확인하고 다시 시도하세요. 연결에 문제가 없다면 잠시 기다려 주세요. 서비스가 중단되었거나 백신, VPN 또는 프록시가 차단하고 있을 수 있습니다.',
   },
+  revision: {
+    titulo: (dominio: string): string => `${dominio} 점검`,
+    menu: '내 프로젝트 점검',
+    etiqueta: '점검',
+    sinHacer: '아직 점검하지 않음',
+    intro:
+      'WolfCore가 방문자처럼 프로젝트를 둘러보고 무엇이 잘못되었는지, 어떻게 고치는지 알려 줍니다. 보기만 하며 양식을 보내거나 삭제하지 않습니다.',
+    limite: '결제, 계산, 양식은 점검하지 않습니다. 게시하기 전에 직접 시험해 보세요.',
+    paginas: '점검할 페이지',
+    hasta: (n: number): string => `최대 ${n}`,
+    externos: '다른 사이트 링크도 점검',
+    externosAyuda: '해당 사이트에 페이지가 있는지 확인합니다. 인터넷이 필요합니다.',
+    sesion: '점검 전에 로그인',
+    sesionAyuda:
+      '프로젝트 창이 열리면 로그인하세요. 비공개 페이지도 함께 점검합니다. 세션은 끝나면 지워집니다.',
+    empezar: '지금 점검',
+    otraVez: '다시 점검',
+    detener: '중지',
+    continuar: '로그인했습니다. 계속',
+    ventanaSesion: '로그인한 뒤 이 창을 닫으면 점검이 시작됩니다',
+    esperandoSesion: '열린 창에서 로그인하세요. 창을 닫으면 점검이 시작됩니다.',
+    mirando: (ruta: string): string => `${ruta} 확인 중`,
+    comprobando: '링크와 파일 확인 중…',
+    bien: '모두 정상입니다. 고칠 것이 없습니다.',
+    nivel: {
+      grave: '고쳐야 함',
+      aviso: '살펴볼 것',
+      sugerencia: '개선할 것',
+    },
+    vistas: (n: number): string => `점검한 페이지: ${n}`,
+    ultima: (fecha: string): string => `마지막 점검: ${fecha}`,
+    resueltos: (n: number): string => `지난번 이후 해결: ${n}`,
+    pendientes: (n: number): string =>
+      `한도로 방문하지 않은 페이지: ${n}. 페이지 수를 늘리면 포함됩니다.`,
+    omitidos: (n: number): string => `삭제, 전송, 로그아웃 가능성이 있어 열지 않은 링크: ${n}`,
+    pidenSesion: (n: number): string =>
+      `로그인이 필요한 페이지: ${n}. ‘점검 전에 로그인’을 선택하면 포함됩니다.`,
+    cancelada: '점검을 중지했습니다. 일부 결과입니다.',
+    verPaginas: '점검한 페이지 보기',
+    mas: (n: number): string => `외 ${n}개`,
+    copiar: '보고서 복사',
+    copiado: '보고서를 복사했습니다',
+    abrir: '페이지 열기',
+    sinProblemas: '문제 없음',
+    tipo: {
+      no_abre: '페이지가 열리지 않음',
+      error_servidor: '페이지 내부 오류',
+      error_visible: '페이지에 오류가 보임',
+      archivo_expuesto: '비공개 파일이 웹에 노출됨',
+      enlace_roto: '끊어진 링크',
+      pagina_vacia: '페이지가 비어 있음',
+      recurso_falta: '페이지에 필요한 파일이 없음',
+      imagen_rota: '보이지 않는 이미지',
+      error_js: 'JavaScript 오류',
+      lenta: '로딩이 너무 느림',
+      movil_desborda: '휴대폰에서 화면을 벗어남',
+      movil_sin_ajuste: '휴대폰에 맞지 않음',
+      contenido_mixto: '보안 페이지에 안전하지 않은 콘텐츠',
+      certificado: '브라우저가 자물쇠를 신뢰하지 않음',
+      externo_roto: '없어진 다른 사이트 링크',
+      pesada: '너무 무거운 파일',
+      sin_titulo: '제목 없는 페이지',
+      imagen_sin_texto: '설명 없는 이미지',
+      sin_nombre: '이름 없는 입력란 또는 버튼',
+      sin_idioma: '언어가 지정되지 않음',
+    },
+    ayuda: {
+      no_abre:
+        '프로젝트가 제대로 응답하지 않았습니다. 서비스에서 실행 중인지 확인하거나 Doctor가 원인을 찾게 하세요.',
+      error_servidor:
+        '프로젝트 코드가 오류로 멈춰 방문자가 페이지를 볼 수 없습니다. 로그의 첫 줄에 원인이 있습니다. 대개 데이터베이스나 .env 값 문제입니다.',
+      error_visible:
+        '페이지는 열리지만 코드 오류 메시지가 보입니다. 문제가 있는 파일과 줄이 적혀 있으니 그곳을 고치세요.',
+      archivo_expuesto:
+        '그 주소를 열면 누구나 내부 데이터와 키까지 볼 수 있습니다. 공개 폴더(Laravel은 public)만 제공하고 고칠 때까지 게시하지 마세요.',
+      enlace_roto:
+        '누르면 ‘찾을 수 없음’이 나옵니다. 그 페이지의 주소를 고치거나 없는 페이지를 만드세요.',
+      pagina_vacia:
+        '응답은 했지만 아무것도 보이지 않습니다. 대개 JavaScript 오류나 빌드 누락입니다. npm run build를 실행하거나 개발 프로세스를 켜세요.',
+      recurso_falta:
+        '없으면 페이지 스타일이 깨지거나 작동하지 않을 수 있습니다. 파일 이름을 확인하고, Vite를 쓰면 npm run build를 실행하세요.',
+      imagen_rota:
+        '파일이 있는지, 대소문자까지 이름이 맞는지 확인하세요. Laravel에서 사용자가 올린 이미지라면 php artisan storage:link를 실행하세요.',
+      error_js:
+        '겉으로는 보이지 않지만 버튼, 메뉴, 목록이 반응하지 않을 수 있습니다. 메시지에 원인이 나와 있습니다.',
+      lenta:
+        '다시 시도해도 3초가 넘었습니다. 대개 페이지를 나누지 않은 긴 목록, 많은 DB 조회, 무거운 이미지가 원인입니다.',
+      movil_desborda:
+        '옆으로 밀어야 읽을 수 있습니다. 세부 정보의 요소에 최대 너비 100%를 주거나, 표라면 스크롤되는 상자에 넣으세요.',
+      movil_sin_ajuste:
+        '휴대폰에서 아주 작게 보입니다. <head> 안에 추가하세요: <meta name="viewport" content="width=device-width, initial-scale=1">',
+      contenido_mixto:
+        '브라우저가 차단할 수 있습니다. 주소의 http://를 https://로 바꾸고, Laravel이면 APP_URL도 확인하세요.',
+      certificado:
+        '프로젝트를 열면 ‘안전하지 않음’이 나옵니다. HTTPS에서 WolfCore의 로컬 인증서를 설치하세요.',
+      externo_roto: '대상 페이지가 없습니다. 주소를 바꾸거나 링크를 제거하세요.',
+      pesada:
+        '느린 연결에서는 오래 걸립니다. 이미지라면 도구 › 이미지에서 줄이거나 WebP로 바꾸세요.',
+      sin_titulo: '탭과 Google에 표시되는 이름입니다. <head> 안의 <title>에 넣으세요.',
+      imagen_sin_texto:
+        '시각 장애인과 Google은 내용을 알 수 없습니다. alt="보이는 내용"을, 장식이면 alt=""를 넣으세요.',
+      sin_nombre:
+        '무엇을 묻거나 하는지 알 수 없습니다. 입력란에는 <label>을, 아이콘만 있는 버튼에는 aria-label="하는 일"을 넣으세요.',
+      sin_idioma:
+        '브라우저가 잘못된 번역을 권할 수 있습니다. 맨 앞에 언어를 적으세요: <html lang="ko">',
+    },
+    reales:
+      '이 프로젝트는 실제 데이터를 사용합니다. 점검은 페이지만 열지만, 열 때 데이터가 바뀌는 경우에 대비해 먼저 DB를 백업하세요.',
+  },
 };

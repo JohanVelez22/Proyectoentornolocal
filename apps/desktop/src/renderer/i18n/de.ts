@@ -103,6 +103,10 @@ export const de: TextosParciales = {
       'pruebas.en_curso': 'Die Tests dieses Projekts laufen bereits.',
       'pruebas.sin_gestor':
         'Das Node dieses Projekts enthält kein corepack, um {gestor} auszuführen: Verwenden Sie npm oder installieren Sie eine andere Node-Version.',
+      'revision.opcion_invalida': 'Die Prüfoptionen sind ungültig.',
+      'revision.no_disponible':
+        'Die Prüfung ist gerade nicht verfügbar. Starten Sie WolfCore Dev neu und versuchen Sie es erneut.',
+      'revision.en_curso': 'Es läuft bereits eine Prüfung. Warten Sie oder stoppen Sie sie.',
       'git.cambios_locales':
         'Es gibt ungespeicherte Änderungen im Ordner: Committen oder verwerfen Sie sie, bevor Sie Änderungen abrufen. Es wurde nichts geändert.',
       'git.divergencia':

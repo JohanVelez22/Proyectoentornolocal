@@ -231,4 +231,117 @@ export const r19Pt: TextosR19 = {
     sinConexion:
       'Não foi possível conectar ao servidor. Verifique sua conexão com a Internet e tente de novo. Se ela estiver boa, aguarde um momento: o serviço pode estar fora do ar, ou bloqueado por um antivírus, uma VPN ou um proxy.',
   },
+  revision: {
+    titulo: (dominio: string): string => `Revisar ${dominio}`,
+    menu: 'Revisar meu projeto',
+    etiqueta: 'Revisão',
+    sinHacer: 'Ainda não revisado',
+    intro:
+      'O WolfCore percorre seu projeto como um visitante e diz o que falha e como corrigir. Ele só olha: não envia formulários nem apaga nada.',
+    limite:
+      'Não verifica pagamentos, cálculos nem formulários: teste isso você mesmo antes de publicar.',
+    paginas: 'Páginas a revisar',
+    hasta: (n: number): string => `Até ${n}`,
+    externos: 'Verificar também os links para outros sites',
+    externosAyuda: 'Pergunta a esses sites se a página existe. Precisa de Internet.',
+    sesion: 'Entrar antes de revisar',
+    sesionAyuda:
+      'Abre-se uma janela com seu projeto para você entrar e revisar também as páginas privadas. A sessão é esquecida ao terminar.',
+    empezar: 'Revisar agora',
+    otraVez: 'Revisar de novo',
+    detener: 'Parar',
+    continuar: 'Já entrei, continuar',
+    ventanaSesion: 'Entre e feche esta janela para começar a revisão',
+    esperandoSesion: 'Entre na janela que se abriu. A revisão começa quando você a fechar.',
+    mirando: (ruta: string): string => `Olhando ${ruta}`,
+    comprobando: 'Verificando links e arquivos…',
+    bien: 'Tudo em ordem: não encontrei nada a corrigir.',
+    nivel: {
+      grave: 'A corrigir',
+      aviso: 'Vale olhar',
+      sugerencia: 'Para melhorar',
+    },
+    vistas: (n: number): string => `Páginas revisadas: ${n}`,
+    ultima: (fecha: string): string => `Última revisão: ${fecha}`,
+    resueltos: (n: number): string => `Corrigido desde a última vez: ${n}`,
+    pendientes: (n: number): string =>
+      `Páginas não visitadas pelo limite: ${n}. Escolha mais páginas para incluí-las.`,
+    omitidos: (n: number): string =>
+      `Links que não abri porque poderiam apagar, enviar ou encerrar a sessão: ${n}`,
+    pidenSesion: (n: number): string =>
+      `Páginas que pedem para entrar: ${n}. Marque «Entrar antes de revisar» para incluí-las.`,
+    cancelada: 'Revisão parada: isto é só uma parte.',
+    verPaginas: 'Ver as páginas revisadas',
+    mas: (n: number): string => `e mais ${n}`,
+    copiar: 'Copiar o relatório',
+    copiado: 'Relatório copiado',
+    abrir: 'Abrir a página',
+    sinProblemas: 'Sem problemas',
+    tipo: {
+      no_abre: 'A página não abre',
+      error_servidor: 'A página falha por dentro',
+      error_visible: 'Um erro aparece na página',
+      archivo_expuesto: 'Um arquivo privado está visível na web',
+      enlace_roto: 'Link que não leva a lugar nenhum',
+      pagina_vacia: 'A página aparece em branco',
+      recurso_falta: 'Falta um arquivo que a página precisa',
+      imagen_rota: 'Imagem que não aparece',
+      error_js: 'Erro de JavaScript',
+      lenta: 'Demora demais para carregar',
+      movil_desborda: 'Sai da tela no celular',
+      movil_sin_ajuste: 'Não se adapta ao celular',
+      contenido_mixto: 'Conteúdo sem cadeado numa página segura',
+      certificado: 'O navegador desconfia do cadeado',
+      externo_roto: 'Link para outro site que não existe mais',
+      pesada: 'Arquivos muito pesados',
+      sin_titulo: 'Página sem título',
+      imagen_sin_texto: 'Imagem sem descrição',
+      sin_nombre: 'Campo ou botão sem nome',
+      sin_idioma: 'Não diz em que idioma está',
+    },
+    ayuda: {
+      no_abre:
+        'O projeto não respondeu como devia. Verifique se os serviços estão ligados em Serviços ou deixe o Doctor procurar a causa.',
+      error_servidor:
+        'O código do projeto parou com um erro e o visitante não vê a página. Veja os registros: a primeira linha diz o que falta. Muitas vezes é o banco de dados ou um dado do .env.',
+      error_visible:
+        'A página abre, mas mostra uma mensagem de erro do código. Ela diz o arquivo e a linha do problema: corrija ali.',
+      archivo_expuesto:
+        'Quem abrir esse endereço veria dados internos, até chaves. Faça o projeto servir só a pasta pública (no Laravel, public) e não publique até corrigir.',
+      enlace_roto:
+        'Quem clicar verá «não encontrado». Corrija o endereço nessa página ou crie a que falta.',
+      pagina_vacia:
+        'Respondeu, mas não mostra nada. Costuma ser um erro de JavaScript ou falta compilar: execute npm run build ou ligue o processo de desenvolvimento.',
+      recurso_falta:
+        'Sem ele, a página pode aparecer sem estilos ou não funcionar. Confira o nome do arquivo; se usa Vite, execute npm run build.',
+      imagen_rota:
+        'Verifique se o arquivo existe e se o nome coincide, inclusive maiúsculas. No Laravel, se um usuário a enviou, execute php artisan storage:link.',
+      error_js:
+        'Não se nota à primeira vista, mas algum botão, menu ou lista pode não responder. A mensagem diz o que falhou.',
+      lenta:
+        'Demorou mais de 3 segundos também ao repetir. Costuma ser uma lista muito longa sem paginação, muitas consultas ao banco ou imagens pesadas.',
+      movil_desborda:
+        'É preciso deslizar para o lado para ler. O detalhe diz qual peça é: dê a ela largura máxima de 100% ou, se for tabela, coloque-a numa caixa com rolagem.',
+      movil_sin_ajuste:
+        'No celular ficará minúscula. Adicione dentro de <head>: <meta name="viewport" content="width=device-width, initial-scale=1">',
+      contenido_mixto:
+        'O navegador pode bloqueá-lo. Troque http:// por https:// nesse endereço; no Laravel, confira também APP_URL.',
+      certificado:
+        'Ao abrir o projeto aparecerá «não é seguro». Vá a HTTPS e instale o certificado local do WolfCore.',
+      externo_roto:
+        'A página de destino respondeu que não existe. Atualize o endereço ou remova o link.',
+      pesada:
+        'Com conexão lenta vai demorar muito. Se forem imagens, reduza-as ou converta para WebP em Ferramentas › Imagens.',
+      sin_titulo:
+        'É o nome que aparece na aba e no Google. Coloque-o em <title>, dentro de <head>.',
+      imagen_sin_texto:
+        'Pessoas cegas e o Google não sabem o que ela mostra. Adicione alt="o que se vê", ou alt="" se for só enfeite.',
+      sin_nombre:
+        'Não se sabe o que pede ou faz. Dê um <label> ao campo, ou aria-label="o que faz" se o botão só tiver um ícone.',
+      sin_idioma:
+        'Os navegadores podem oferecer uma tradução errada. Escreva o idioma no início: <html lang="pt">.',
+    },
+    reales:
+      'Este projeto usa dados reais. A revisão só abre páginas, mas faça antes uma cópia do banco, caso alguma altere dados ao abrir.',
+  },
 };

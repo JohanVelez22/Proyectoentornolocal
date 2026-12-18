@@ -13,6 +13,7 @@ import type { ResultadoAplicar, Sitio } from '../../shared/api';
 import AgregarProyecto from '../componentes/AgregarProyecto.vue';
 import AsistenteImportar from '../componentes/AsistenteImportar.vue';
 import AsistenteImportarProyecto from '../componentes/AsistenteImportarProyecto.vue';
+import DialogoRevision from '../componentes/DialogoRevision.vue';
 import DialogoExportarProyecto from '../componentes/DialogoExportarProyecto.vue';
 import AsistenteNuevoProyecto from '../componentes/AsistenteNuevoProyecto.vue';
 import AperturaSitio from '../componentes/AperturaSitio.vue';
@@ -129,6 +130,8 @@ async function alSoltar(e: DragEvent): Promise<void> {
 const envDe = ref<Sitio | null>(null);
 /** Proyecto del que se comprueba si abre (null: cerrado). */
 const comprobandoDe = ref<Sitio | null>(null);
+/** Proyecto que se está revisando por completo (null: cerrado). */
+const revisandoDe = ref<Sitio | null>(null);
 /** Variables propuestas (Reverb) que el gestor de .env carga y enseña en su vista previa. */
 const propuestaEnv = ref<Record<string, string> | null>(null);
 
@@ -355,6 +358,7 @@ onMounted(() => {
             @ver-preparacion="verPreparacion"
             @revisar-receta="revisarReceta"
             @comprobar="(x: Sitio) => (comprobandoDe = x)"
+            @revisar="(x: Sitio) => (revisandoDe = x)"
             @ver-registros="(x: Sitio) => (registros = x)"
             @guardar-plantilla="(x: Sitio) => (plantillaDe = x)"
             @exportar="(x: Sitio) => (exportando = x)"
@@ -401,6 +405,11 @@ onMounted(() => {
       @cerrar="((envDe = null), (propuestaEnv = null))"
     />
     <AsistenteReceta :objetivo="asistente" @cerrar="asistente = null" @aplicado="alAplicar" />
+    <DialogoRevision
+      :sitio="revisandoDe"
+      @cerrar="revisandoDe = null"
+      @ver-registros="(x: Sitio) => (registros = x)"
+    />
     <RegistrosProyecto :sitio="registros" @cerrar="registros = null" />
   </div>
 </template>

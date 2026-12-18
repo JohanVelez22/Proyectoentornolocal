@@ -228,4 +228,114 @@ export const r19Tr: TextosR19 = {
     sinConexion:
       'Sunucuya bağlanılamadı. İnternet bağlantınızı kontrol edip yeniden deneyin. Bağlantınız iyiyse biraz bekleyin: hizmet kapalı olabilir veya bir antivirüs, VPN ya da proxy engelliyor olabilir.',
   },
+  revision: {
+    titulo: (dominio: string): string => `${dominio} denetimi`,
+    menu: 'Projemi denetle',
+    etiqueta: 'Denetim',
+    sinHacer: 'Henüz denetlenmedi',
+    intro:
+      'WolfCore projenizi bir ziyaretçi gibi gezer, neyin çalışmadığını ve nasıl düzeltileceğini söyler. Yalnızca bakar: form göndermez, hiçbir şeyi silmez.',
+    limite:
+      'Ödemeleri, hesaplamaları ve formları denetlemez: yayımlamadan önce bunları kendiniz deneyin.',
+    paginas: 'Denetlenecek sayfalar',
+    hasta: (n: number): string => `En çok ${n}`,
+    externos: 'Başka sitelere giden bağlantıları da denetle',
+    externosAyuda: 'O sitelere sayfanın var olup olmadığını sorar. İnternet gerekir.',
+    sesion: 'Denetlemeden önce oturum aç',
+    sesionAyuda:
+      'Oturum açmanız ve özel sayfaların da denetlenmesi için projenizin penceresi açılır. Oturum, bitince unutulur.',
+    empezar: 'Şimdi denetle',
+    otraVez: 'Yeniden denetle',
+    detener: 'Durdur',
+    continuar: 'Oturum açtım, devam et',
+    ventanaSesion: 'Oturum açın ve denetimi başlatmak için bu pencereyi kapatın',
+    esperandoSesion: 'Açılan pencerede oturum açın. Kapattığınızda denetim başlar.',
+    mirando: (ruta: string): string => `${ruta} inceleniyor`,
+    comprobando: 'Bağlantılar ve dosyalar denetleniyor…',
+    bien: 'Her şey yolunda: düzeltilecek bir şey bulamadım.',
+    nivel: {
+      grave: 'Düzeltilecek',
+      aviso: 'Bakmaya değer',
+      sugerencia: 'İyileştirilebilir',
+    },
+    vistas: (n: number): string => `Denetlenen sayfa: ${n}`,
+    ultima: (fecha: string): string => `Son denetim: ${fecha}`,
+    resueltos: (n: number): string => `Geçen seferden beri düzeltilen: ${n}`,
+    pendientes: (n: number): string =>
+      `Sınır nedeniyle gezilmeyen sayfa: ${n}. Dahil etmek için daha fazla sayfa seçin.`,
+    omitidos: (n: number): string =>
+      `Silebileceği, gönderebileceği veya oturumu kapatabileceği için açmadığım bağlantılar: ${n}`,
+    pidenSesion: (n: number): string =>
+      `Oturum isteyen sayfa: ${n}. Dahil etmek için «Denetlemeden önce oturum aç»ı işaretleyin.`,
+    cancelada: 'Denetim durduruldu: bu yalnızca bir kısmı.',
+    verPaginas: 'Denetlenen sayfaları gör',
+    mas: (n: number): string => `ve ${n} tane daha`,
+    copiar: 'Raporu kopyala',
+    copiado: 'Rapor kopyalandı',
+    abrir: 'Sayfayı aç',
+    sinProblemas: 'Sorun yok',
+    tipo: {
+      no_abre: 'Sayfa açılmıyor',
+      error_servidor: 'Sayfa içeriden hata veriyor',
+      error_visible: 'Sayfada bir hata görünüyor',
+      archivo_expuesto: 'Özel bir dosya web’den görünüyor',
+      enlace_roto: 'Hiçbir yere gitmeyen bağlantı',
+      pagina_vacia: 'Sayfa boş geliyor',
+      recurso_falta: 'Sayfanın gereksindiği bir dosya eksik',
+      imagen_rota: 'Görünmeyen görsel',
+      error_js: 'JavaScript hatası',
+      lenta: 'Yüklenmesi çok uzun sürüyor',
+      movil_desborda: 'Telefonda ekrandan taşıyor',
+      movil_sin_ajuste: 'Telefona uyarlanmamış',
+      contenido_mixto: 'Güvenli sayfada güvensiz içerik',
+      certificado: 'Tarayıcı kilide güvenmiyor',
+      externo_roto: 'Artık var olmayan başka site bağlantısı',
+      pesada: 'Çok ağır dosyalar',
+      sin_titulo: 'Başlıksız sayfa',
+      imagen_sin_texto: 'Açıklamasız görsel',
+      sin_nombre: 'Adsız alan veya düğme',
+      sin_idioma: 'Dili belirtilmemiş',
+    },
+    ayuda: {
+      no_abre:
+        'Proje gerektiği gibi yanıt vermedi. Hizmetler bölümünde çalıştıklarını denetleyin ya da nedeni Doctor bulsun.',
+      error_servidor:
+        'Projenin kodu hatayla durdu ve ziyaretçi sayfayı göremiyor. Kayıtlara bakın: ilk satır neyin eksik olduğunu söyler, çoğu zaman veritabanı ya da .env içindeki bir değerdir.',
+      error_visible:
+        'Sayfa açılıyor ama kod hatası gösteriyor. Sorunun dosyasını ve satırını yazıyor: orada düzeltin.',
+      archivo_expuesto:
+        'O adresi açan herkes iç verileri, hatta anahtarları görür. Yalnızca genel klasörü sunun (Laravel’de public) ve düzeltmeden yayımlamayın.',
+      enlace_roto:
+        'Tıklayan «bulunamadı» görür. O sayfadaki adresi düzeltin ya da eksik sayfayı oluşturun.',
+      pagina_vacia:
+        'Yanıt verdi ama bir şey göstermiyor. Genelde JavaScript hatası ya da eksik derlemedir: npm run build çalıştırın veya geliştirme sürecini başlatın.',
+      recurso_falta:
+        'Onsuz sayfa biçimsiz görünebilir ya da çalışmayabilir. Dosya adını denetleyin; Vite kullanıyorsanız npm run build çalıştırın.',
+      imagen_rota:
+        'Dosyanın var olduğunu ve adının büyük harfler dahil eşleştiğini denetleyin. Laravel’de kullanıcı yüklediyse php artisan storage:link çalıştırın.',
+      error_js:
+        'İlk bakışta belli olmaz ama bir düğme, menü veya liste yanıt vermeyebilir. İleti neyin başarısız olduğunu söyler.',
+      lenta:
+        'İkinci denemede de 3 saniyeyi aştı. Genelde sayfalara bölünmemiş uzun liste, çok sayıda sorgu ya da ağır görsellerdir.',
+      movil_desborda:
+        'Okumak için yana kaydırmak gerekiyor. Ayrıntıda hangi parça olduğu yazıyor: en fazla %100 genişlik verin ya da tabloysa kaydırılabilir bir kutuya koyun.',
+      movil_sin_ajuste:
+        'Telefonda çok küçük görünür. <head> içine ekleyin: <meta name="viewport" content="width=device-width, initial-scale=1">',
+      contenido_mixto:
+        'Tarayıcı engelleyebilir. O adreste http:// yerine https:// yazın; Laravel’de APP_URL’yi de denetleyin.',
+      certificado:
+        'Proje açılınca «güvenli değil» yazar. HTTPS bölümüne gidip WolfCore’un yerel sertifikasını kurun.',
+      externo_roto: 'Hedef sayfa yok. Adresi güncelleyin ya da bağlantıyı kaldırın.',
+      pesada:
+        'Yavaş bağlantıda uzun sürer. Görsellerse Araçlar › Görseller’de küçültün ya da WebP’ye çevirin.',
+      sin_titulo: 'Sekmede ve Google’da görünen addır. <head> içindeki <title> etiketine yazın.',
+      imagen_sin_texto:
+        'Görme engelliler ve Google ne gösterdiğini bilemez. alt="görünen şey" ekleyin, yalnızca süsse alt="" yazın.',
+      sin_nombre:
+        'Ne istediği ya da ne yaptığı belli değil. Alana <label> verin, düğmede yalnızca simge varsa aria-label="ne yaptığı" ekleyin.',
+      sin_idioma: 'Tarayıcılar yanlış çeviri önerebilir. Dili en başa yazın: <html lang="tr">',
+    },
+    reales:
+      'Bu proje gerçek veri kullanıyor. Denetim yalnızca sayfa açar; yine de açılınca veri değiştiren bir sayfa olabilir diye önce veritabanını yedekleyin.',
+  },
 };

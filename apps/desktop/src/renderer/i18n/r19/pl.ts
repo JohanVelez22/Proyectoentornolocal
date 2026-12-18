@@ -233,4 +233,115 @@ export const r19Pl: TextosR19 = {
     sinConexion:
       'Nie udało się połączyć z serwerem. Sprawdź połączenie z Internetem i spróbuj ponownie. Jeśli działa, odczekaj chwilę: usługa może być niedostępna albo blokuje ją antywirus, VPN lub proxy.',
   },
+  revision: {
+    titulo: (dominio: string): string => `Sprawdź ${dominio}`,
+    menu: 'Sprawdź mój projekt',
+    etiqueta: 'Kontrola',
+    sinHacer: 'Jeszcze nie sprawdzono',
+    intro:
+      'WolfCore przechodzi przez projekt jak odwiedzający i mówi, co nie działa i jak to naprawić. Tylko patrzy: nie wysyła formularzy i niczego nie usuwa.',
+    limite:
+      'Nie sprawdza płatności, obliczeń ani formularzy: przetestuj je samodzielnie przed publikacją.',
+    paginas: 'Strony do sprawdzenia',
+    hasta: (n: number): string => `Do ${n}`,
+    externos: 'Sprawdź też linki do innych witryn',
+    externosAyuda: 'Pyta te witryny, czy strona istnieje. Wymaga Internetu.',
+    sesion: 'Zaloguj się przed sprawdzeniem',
+    sesionAyuda:
+      'Otworzy się okno projektu, aby się zalogować i sprawdzić też strony prywatne. Po zakończeniu sesja jest zapominana.',
+    empezar: 'Sprawdź teraz',
+    otraVez: 'Sprawdź ponownie',
+    detener: 'Zatrzymaj',
+    continuar: 'Zalogowano, kontynuuj',
+    ventanaSesion: 'Zaloguj się i zamknij to okno, aby rozpocząć kontrolę',
+    esperandoSesion: 'Zaloguj się w otwartym oknie. Kontrola ruszy po jego zamknięciu.',
+    mirando: (ruta: string): string => `Sprawdzam ${ruta}`,
+    comprobando: 'Sprawdzanie linków i plików…',
+    bien: 'Wszystko w porządku: nic do naprawy.',
+    nivel: {
+      grave: 'Do naprawy',
+      aviso: 'Warto sprawdzić',
+      sugerencia: 'Do ulepszenia',
+    },
+    vistas: (n: number): string => `Sprawdzone strony: ${n}`,
+    ultima: (fecha: string): string => `Ostatnia kontrola: ${fecha}`,
+    resueltos: (n: number): string => `Naprawione od ostatniego razu: ${n}`,
+    pendientes: (n: number): string =>
+      `Strony pominięte przez limit: ${n}. Wybierz więcej stron, aby je objąć.`,
+    omitidos: (n: number): string =>
+      `Nieotwarte linki, które mogłyby coś usunąć, wysłać lub wylogować: ${n}`,
+    pidenSesion: (n: number): string =>
+      `Strony wymagające logowania: ${n}. Zaznacz „Zaloguj się przed sprawdzeniem”, aby je objąć.`,
+    cancelada: 'Kontrola zatrzymana: to tylko część.',
+    verPaginas: 'Zobacz sprawdzone strony',
+    mas: (n: number): string => `i jeszcze ${n}`,
+    copiar: 'Skopiuj raport',
+    copiado: 'Raport skopiowany',
+    abrir: 'Otwórz stronę',
+    sinProblemas: 'Bez problemów',
+    tipo: {
+      no_abre: 'Strona się nie otwiera',
+      error_servidor: 'Strona ma błąd wewnętrzny',
+      error_visible: 'Na stronie widać błąd',
+      archivo_expuesto: 'Prywatny plik widać w sieci',
+      enlace_roto: 'Link prowadzący donikąd',
+      pagina_vacia: 'Strona jest pusta',
+      recurso_falta: 'Brakuje pliku potrzebnego stronie',
+      imagen_rota: 'Niewidoczny obraz',
+      error_js: 'Błąd JavaScript',
+      lenta: 'Ładuje się zbyt długo',
+      movil_desborda: 'Wychodzi poza ekran telefonu',
+      movil_sin_ajuste: 'Niedostosowana do telefonu',
+      contenido_mixto: 'Niezabezpieczona treść na bezpiecznej stronie',
+      certificado: 'Przeglądarka nie ufa kłódce',
+      externo_roto: 'Link do nieistniejącej już strony',
+      pesada: 'Bardzo ciężkie pliki',
+      sin_titulo: 'Strona bez tytułu',
+      imagen_sin_texto: 'Obraz bez opisu',
+      sin_nombre: 'Pole lub przycisk bez nazwy',
+      sin_idioma: 'Nie podaje języka',
+    },
+    ayuda: {
+      no_abre:
+        'Projekt nie odpowiedział prawidłowo. Sprawdź w Usługach, czy wszystko działa, albo pozwól Doctorowi znaleźć przyczynę.',
+      error_servidor:
+        'Kod projektu zatrzymał się z błędem i odwiedzający nie widzi strony. Zajrzyj do dzienników: pierwsza linia mówi, czego brakuje, często to baza danych lub wartość w .env.',
+      error_visible:
+        'Strona się otwiera, ale pokazuje błąd kodu. Podaje plik i linię z problemem: popraw go tam.',
+      archivo_expuesto:
+        'Każdy, kto otworzy ten adres, zobaczy dane wewnętrzne, nawet klucze. Udostępniaj tylko folder publiczny (w Laravelu public) i nie publikuj przed poprawką.',
+      enlace_roto:
+        'Kto kliknie, zobaczy „nie znaleziono”. Popraw adres na tej stronie albo utwórz brakującą.',
+      pagina_vacia:
+        'Odpowiada, ale nic nie pokazuje. Zwykle to błąd JavaScript lub brak kompilacji: uruchom npm run build albo proces deweloperski.',
+      recurso_falta:
+        'Bez niego strona może być bez stylów lub nie działać. Sprawdź nazwę pliku; przy Vite uruchom npm run build.',
+      imagen_rota:
+        'Sprawdź, czy plik istnieje i nazwa się zgadza, także wielkość liter. W Laravelu dla obrazów od użytkowników uruchom php artisan storage:link.',
+      error_js:
+        'Na pierwszy rzut oka nie widać, ale przycisk, menu lub lista mogą nie reagować. Komunikat mówi, co zawiodło.',
+      lenta:
+        'Ponad 3 sekundy także przy powtórce. Zwykle to długa lista bez stronicowania, wiele zapytań do bazy lub ciężkie obrazy.',
+      movil_desborda:
+        'Trzeba przewijać w bok. Szczegół wskazuje element: nadaj mu maksymalną szerokość 100% albo tabelę umieść w przewijanym polu.',
+      movil_sin_ajuste:
+        'Na telefonie będzie maleńka. Dodaj w <head>: <meta name="viewport" content="width=device-width, initial-scale=1">',
+      contenido_mixto:
+        'Przeglądarka może ją zablokować. Zmień http:// na https://; w Laravelu sprawdź też APP_URL.',
+      certificado:
+        'Przy otwarciu pojawi się „niezabezpieczona”. Przejdź do HTTPS i zainstaluj lokalny certyfikat WolfCore.',
+      externo_roto: 'Strona docelowa nie istnieje. Zaktualizuj adres lub usuń link.',
+      pesada:
+        'Przy wolnym łączu potrwa to długo. Obrazy zmniejsz lub zamień na WebP w Narzędzia › Obrazy.',
+      sin_titulo: 'To nazwa widoczna na karcie i w Google. Wpisz ją w <title> wewnątrz <head>.',
+      imagen_sin_texto:
+        'Osoby niewidome i Google nie wiedzą, co pokazuje. Dodaj alt="co widać" lub alt="", jeśli to ozdoba.',
+      sin_nombre:
+        'Nie wiadomo, o co pyta lub co robi. Dodaj polu <label>, a przyciskowi z samą ikoną aria-label="co robi".',
+      sin_idioma:
+        'Przeglądarki mogą proponować błędne tłumaczenie. Podaj język na początku: <html lang="pl">',
+    },
+    reales:
+      'Ten projekt używa prawdziwych danych. Kontrola tylko otwiera strony, ale najpierw zrób kopię bazy, na wypadek gdyby któraś zmieniała dane przy otwarciu.',
+  },
 };

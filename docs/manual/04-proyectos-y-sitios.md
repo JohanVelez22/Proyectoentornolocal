@@ -149,6 +149,22 @@ Quiere migrar un proyecto existente en `C:\Proyectos\mi-portal` desde Laragon y 
 2. En la tarjeta de `mi-portal.test`, abra la sección de **PHP**, active **Xdebug** en modo `debug` y pulse la opción para escribir `.vscode/launch.json`.
 3. Pulse **Editor** para abrir el proyecto en VS Code y empiece a depurar en `https://mi-portal.test`.
 
+## Revisar mi proyecto
+
+Antes de publicar, o cuando algo no va bien, pulse **Revisar mi proyecto** en **Detalles** (fila **Revisión**) o en el menú de la tarjeta. WolfCore Dev recorre el proyecto como un visitante, con una ventana oculta, y le dice en palabras sencillas qué falla, en qué página y cómo arreglarlo:
+
+- **Por arreglar:** páginas que no abren o fallan por dentro, errores a la vista, páginas en blanco, enlaces rotos y archivos privados (como `.env`) que cualquiera podría ver.
+- **Conviene mirar:** archivos o imágenes que faltan, errores de JavaScript, páginas lentas, páginas que no caben en el celular y problemas con el candado.
+- **Para mejorar:** archivos muy pesados, páginas sin título o sin idioma, imágenes sin descripción y botones sin nombre.
+
+Cada problema trae **Pedir ayuda a Zen-Pas** con la pregunta ya escrita, y los errores internos, **Ver registros**. **Copiar el informe** deja todo en texto para pegarlo en un correo. Al repetir la revisión se dice cuántos problemas quedaron arreglados.
+
+- **Páginas que revisar:** hasta 10, 30 o 100. De las páginas iguales (como `/productos/1`, `/productos/2`…) se abren unas pocas y del resto se comprueba que existan.
+- **Iniciar sesión antes de revisar:** abre una ventana para que entre con su usuario; al cerrarla se revisan también las páginas privadas. La sesión se olvida al terminar.
+- **Comprobar también los enlaces a otros sitios:** pregunta a esos sitios si la página existe. Necesita Internet.
+
+La revisión solo mira: no envía formularios, no descarga nada y no abre los enlaces que podrían borrar, enviar o cerrar la sesión (le dice cuántos omitió). No comprueba cobros, cálculos ni formularios: eso pruébelo usted. Todo ocurre en su equipo, sin IA.
+
 ## Si algo falla
 
 - **El sitio da 404, 500 o 502, o no carga:** en el menú de la tarjeta pulse **Comprobar si abre**. Dice la causa, ofrece el botón que la arregla y **Pedir ayuda a Zen-Pas** deja escrita la pregunta.

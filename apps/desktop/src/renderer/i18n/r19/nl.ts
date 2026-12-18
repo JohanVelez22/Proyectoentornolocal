@@ -237,4 +237,115 @@ export const r19Nl: TextosR19 = {
     sinConexion:
       'Kan geen verbinding maken met de server. Controleer uw internetverbinding en probeer het opnieuw. Werkt die goed, wacht dan even: de dienst kan uit de lucht zijn, of een virusscanner, VPN of proxy blokkeert hem.',
   },
+  revision: {
+    titulo: (dominio: string): string => `${dominio} controleren`,
+    menu: 'Mijn project controleren',
+    etiqueta: 'Controle',
+    sinHacer: 'Nog niet gecontroleerd',
+    intro:
+      'WolfCore loopt als een bezoeker door uw project en vertelt wat er misgaat en hoe u het oplost. Het kijkt alleen: het verstuurt geen formulieren en verwijdert niets.',
+    limite:
+      'Betalingen, berekeningen en formulieren worden niet gecontroleerd: test die zelf voordat u publiceert.',
+    paginas: 'Te controleren pagina’s',
+    hasta: (n: number): string => `Tot ${n}`,
+    externos: 'Ook links naar andere sites controleren',
+    externosAyuda: 'Vraagt die sites of de pagina bestaat. Internet vereist.',
+    sesion: 'Eerst inloggen, dan controleren',
+    sesionAyuda:
+      'Er opent een venster met uw project zodat u kunt inloggen en ook privépagina’s worden gecontroleerd. De sessie wordt daarna vergeten.',
+    empezar: 'Nu controleren',
+    otraVez: 'Opnieuw controleren',
+    detener: 'Stoppen',
+    continuar: 'Ik ben ingelogd, doorgaan',
+    ventanaSesion: 'Log in en sluit dit venster om de controle te starten',
+    esperandoSesion: 'Log in in het geopende venster. De controle begint zodra u het sluit.',
+    mirando: (ruta: string): string => `Bekijkt ${ruta}`,
+    comprobando: 'Links en bestanden controleren…',
+    bien: 'Alles in orde: niets te herstellen.',
+    nivel: {
+      grave: 'Te herstellen',
+      aviso: 'Het bekijken waard',
+      sugerencia: 'Te verbeteren',
+    },
+    vistas: (n: number): string => `Gecontroleerde pagina’s: ${n}`,
+    ultima: (fecha: string): string => `Laatste controle: ${fecha}`,
+    resueltos: (n: number): string => `Opgelost sinds de vorige keer: ${n}`,
+    pendientes: (n: number): string =>
+      `Niet bezocht door de limiet: ${n}. Kies meer pagina’s om ze mee te nemen.`,
+    omitidos: (n: number): string =>
+      `Niet geopende links die iets konden verwijderen, versturen of uitloggen: ${n}`,
+    pidenSesion: (n: number): string =>
+      `Pagina’s die om inloggen vragen: ${n}. Vink ‘Eerst inloggen, dan controleren’ aan om ze mee te nemen.`,
+    cancelada: 'Controle gestopt: dit is maar een deel.',
+    verPaginas: 'Gecontroleerde pagina’s bekijken',
+    mas: (n: number): string => `en nog ${n}`,
+    copiar: 'Rapport kopiëren',
+    copiado: 'Rapport gekopieerd',
+    abrir: 'Pagina openen',
+    sinProblemas: 'Geen problemen',
+    tipo: {
+      no_abre: 'De pagina opent niet',
+      error_servidor: 'De pagina heeft een interne fout',
+      error_visible: 'Er staat een fout op de pagina',
+      archivo_expuesto: 'Een privébestand is zichtbaar op het web',
+      enlace_roto: 'Link die nergens heen gaat',
+      pagina_vacia: 'De pagina is leeg',
+      recurso_falta: 'Een benodigd bestand ontbreekt',
+      imagen_rota: 'Afbeelding wordt niet getoond',
+      error_js: 'JavaScript-fout',
+      lenta: 'Laadt te langzaam',
+      movil_desborda: 'Valt buiten het scherm op een telefoon',
+      movil_sin_ajuste: 'Niet aangepast aan telefoons',
+      contenido_mixto: 'Onveilige inhoud op een beveiligde pagina',
+      certificado: 'De browser vertrouwt het slotje niet',
+      externo_roto: 'Link naar een site die niet meer bestaat',
+      pesada: 'Zeer zware bestanden',
+      sin_titulo: 'Pagina zonder titel',
+      imagen_sin_texto: 'Afbeelding zonder beschrijving',
+      sin_nombre: 'Veld of knop zonder naam',
+      sin_idioma: 'Vermeldt de taal niet',
+    },
+    ayuda: {
+      no_abre:
+        'Het project reageerde niet zoals het hoort. Controleer bij Services of alles draait, of laat Doctor de oorzaak zoeken.',
+      error_servidor:
+        'De code van het project stopte met een fout en bezoekers zien de pagina niet. Bekijk de logs: de eerste regel zegt wat ontbreekt, vaak de database of een waarde in .env.',
+      error_visible:
+        'De pagina opent, maar toont een codefout. Daarin staan het bestand en de regel: herstel het daar.',
+      archivo_expuesto:
+        'Iedereen die dat adres opent, ziet interne gegevens, zelfs sleutels. Bied alleen de openbare map aan (bij Laravel public) en publiceer pas na herstel.',
+      enlace_roto:
+        'Wie klikt, ziet ‘niet gevonden’. Verbeter het adres op die pagina of maak de ontbrekende aan.',
+      pagina_vacia:
+        'De pagina reageert maar toont niets. Meestal een JavaScript-fout of een ontbrekende build: voer npm run build uit of start het ontwikkelproces.',
+      recurso_falta:
+        'Zonder dit bestand kan de pagina stijlloos zijn of niet werken. Controleer de bestandsnaam; gebruikt u Vite, voer dan npm run build uit.',
+      imagen_rota:
+        'Controleer of het bestand bestaat en de naam klopt, ook hoofdletters. Bij Laravel en geüploade afbeeldingen: voer php artisan storage:link uit.',
+      error_js:
+        'U ziet het niet meteen, maar een knop, menu of lijst reageert mogelijk niet. De melding zegt wat er misging.',
+      lenta:
+        'Ook de tweede keer meer dan 3 seconden. Meestal een lange lijst zonder pagina’s, veel databasevragen of zware afbeeldingen.',
+      movil_desborda:
+        'U moet opzij schuiven om te lezen. Het detail noemt het onderdeel: geef het maximaal 100% breedte of zet een tabel in een schuifbaar vak.',
+      movil_sin_ajuste:
+        'Op een telefoon wordt ze piepklein. Voeg toe binnen <head>: <meta name="viewport" content="width=device-width, initial-scale=1">',
+      contenido_mixto:
+        'De browser kan dit blokkeren. Wijzig http:// in https://; controleer bij Laravel ook APP_URL.',
+      certificado:
+        'Bij het openen verschijnt ‘niet beveiligd’. Ga naar HTTPS en installeer het lokale certificaat van WolfCore.',
+      externo_roto: 'De doelpagina bestaat niet. Werk het adres bij of verwijder de link.',
+      pesada:
+        'Bij een trage verbinding duurt het lang. Verklein afbeeldingen of zet ze om naar WebP via Gereedschap › Afbeeldingen.',
+      sin_titulo: 'Dit is de naam op het tabblad en in Google. Zet die in <title>, binnen <head>.',
+      imagen_sin_texto:
+        'Blinden en Google weten niet wat erop staat. Voeg alt="wat te zien is" toe, of alt="" als het alleen versiering is.',
+      sin_nombre:
+        'Het is onduidelijk wat het vraagt of doet. Geef het veld een <label>, of aria-label="wat het doet" als de knop alleen een pictogram heeft.',
+      sin_idioma:
+        'Browsers kunnen een verkeerde vertaling aanbieden. Zet de taal vooraan: <html lang="nl">',
+    },
+    reales:
+      'Dit project gebruikt echte gegevens. De controle opent alleen pagina’s, maar maak eerst een back-up van de database voor het geval er een gegevens wijzigt.',
+  },
 };

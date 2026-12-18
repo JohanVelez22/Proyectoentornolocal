@@ -678,6 +678,9 @@ export const PARAMETROS_ERROR = {
   'pruebas.comando_cambio': [],
   'pruebas.en_curso': [],
   'pruebas.sin_gestor': ['gestor'],
+  'revision.opcion_invalida': [],
+  'revision.no_disponible': [],
+  'revision.en_curso': [],
   // workspaces de arranque (D28)
   'workspaces.no_existe': [],
   'workspaces.invalido': [],

@@ -231,4 +231,113 @@ export const r19Ja: TextosR19 = {
     sinConexion:
       'サーバーに接続できませんでした。インターネット接続を確認して、もう一度お試しください。接続に問題がない場合は少しお待ちください。サービスが停止しているか、ウイルス対策ソフト、VPN、プロキシに遮断されている可能性があります。',
   },
+  revision: {
+    titulo: (dominio: string): string => `${dominio} を点検`,
+    menu: 'プロジェクトを点検',
+    etiqueta: '点検',
+    sinHacer: 'まだ点検していません',
+    intro:
+      'WolfCore が訪問者のようにプロジェクトを巡回し、問題点と直し方をお知らせします。見るだけで、フォームの送信や削除は行いません。',
+    limite: '支払い、計算、フォームは点検しません。公開前にご自身でお試しください。',
+    paginas: '点検するページ数',
+    hasta: (n: number): string => `最大 ${n}`,
+    externos: '他サイトへのリンクも点検する',
+    externosAyuda: '相手のサイトにページがあるか確認します。インターネットが必要です。',
+    sesion: '点検の前にログインする',
+    sesionAyuda:
+      'プロジェクトのウィンドウが開くのでログインしてください。非公開ページも点検します。セッションは終了時に破棄されます。',
+    empezar: '今すぐ点検',
+    otraVez: 'もう一度点検',
+    detener: '停止',
+    continuar: 'ログインしました。続ける',
+    ventanaSesion: 'ログインしてこのウィンドウを閉じると点検が始まります',
+    esperandoSesion: '開いたウィンドウでログインしてください。閉じると点検が始まります。',
+    mirando: (ruta: string): string => `${ruta} を確認中`,
+    comprobando: 'リンクとファイルを確認中…',
+    bien: '問題ありません。直すところは見つかりませんでした。',
+    nivel: {
+      grave: '要修正',
+      aviso: '確認推奨',
+      sugerencia: '改善点',
+    },
+    vistas: (n: number): string => `点検したページ：${n}`,
+    ultima: (fecha: string): string => `前回の点検：${fecha}`,
+    resueltos: (n: number): string => `前回から解決：${n}`,
+    pendientes: (n: number): string =>
+      `上限のため未訪問のページ：${n}。ページ数を増やすと含められます。`,
+    omitidos: (n: number): string => `削除・送信・ログアウトのおそれがあり開かなかったリンク：${n}`,
+    pidenSesion: (n: number): string =>
+      `ログインが必要なページ：${n}。「点検の前にログインする」を選ぶと含められます。`,
+    cancelada: '点検を停止しました。これは一部の結果です。',
+    verPaginas: '点検したページを見る',
+    mas: (n: number): string => `ほか ${n} 件`,
+    copiar: 'レポートをコピー',
+    copiado: 'レポートをコピーしました',
+    abrir: 'ページを開く',
+    sinProblemas: '問題なし',
+    tipo: {
+      no_abre: 'ページが開きません',
+      error_servidor: 'ページ内部でエラーが発生',
+      error_visible: 'ページにエラーが表示されています',
+      archivo_expuesto: '非公開ファイルがウェブから見えています',
+      enlace_roto: 'リンク切れ',
+      pagina_vacia: 'ページが空白です',
+      recurso_falta: 'ページに必要なファイルがありません',
+      imagen_rota: '表示されない画像',
+      error_js: 'JavaScript エラー',
+      lenta: '読み込みが遅すぎます',
+      movil_desborda: 'スマホで画面からはみ出す',
+      movil_sin_ajuste: 'スマホ向けに調整されていません',
+      contenido_mixto: '安全なページに安全でないコンテンツ',
+      certificado: 'ブラウザーが鍵マークを信頼していません',
+      externo_roto: '存在しない他サイトへのリンク',
+      pesada: '重すぎるファイル',
+      sin_titulo: 'タイトルのないページ',
+      imagen_sin_texto: '説明のない画像',
+      sin_nombre: '名前のない入力欄やボタン',
+      sin_idioma: '言語が指定されていません',
+    },
+    ayuda: {
+      no_abre:
+        'プロジェクトが正しく応答しませんでした。「サービス」で起動しているか確認するか、Doctor に原因を調べさせてください。',
+      error_servidor:
+        'プロジェクトのコードがエラーで停止し、訪問者にページが表示されません。ログの最初の行に原因があります。多くはデータベースか .env の値です。',
+      error_visible:
+        'ページは開きますが、コードのエラーが表示されています。ファイルと行が書かれているので、そこを直してください。',
+      archivo_expuesto:
+        'そのアドレスを開けば、鍵を含む内部データが誰にでも見えます。公開フォルダー（Laravel では public）だけを配信し、直るまで公開しないでください。',
+      enlace_roto:
+        'クリックすると「見つかりません」と表示されます。そのページのアドレスを直すか、足りないページを作ってください。',
+      pagina_vacia:
+        '応答はありますが何も表示されません。多くは JavaScript のエラーかビルド不足です。npm run build を実行するか、開発プロセスを起動してください。',
+      recurso_falta:
+        'これがないと、スタイルが崩れたり動かなかったりします。ファイル名を確認し、Vite を使う場合は npm run build を実行してください。',
+      imagen_rota:
+        'ファイルがあり、大文字小文字も含めて名前が合っているか確認してください。Laravel でユーザーがアップロードした画像なら php artisan storage:link を実行します。',
+      error_js:
+        '見た目では分かりませんが、ボタンやメニュー、リストが反応しないことがあります。メッセージに原因が書かれています。',
+      lenta:
+        '2回目でも3秒を超えました。ページ分けのない長い一覧、多すぎるデータベース照会、重い画像が主な原因です。',
+      movil_desborda:
+        '横スクロールしないと読めません。詳細に該当する要素があります。最大幅を 100% にするか、表ならスクロールできる枠に入れてください。',
+      movil_sin_ajuste:
+        'スマホではとても小さく表示されます。<head> に追加してください：<meta name="viewport" content="width=device-width, initial-scale=1">',
+      contenido_mixto:
+        'ブラウザーに遮断されることがあります。そのアドレスの http:// を https:// に変え、Laravel では APP_URL も確認してください。',
+      certificado:
+        '開くと「保護されていない通信」と表示されます。HTTPS で WolfCore のローカル証明書をインストールしてください。',
+      externo_roto: 'リンク先は存在しません。アドレスを更新するか、リンクを外してください。',
+      pesada:
+        '回線が遅いと時間がかかります。画像なら「ツール › 画像」で縮小するか WebP に変換してください。',
+      sin_titulo: 'タブや Google に表示される名前です。<head> 内の <title> に書いてください。',
+      imagen_sin_texto:
+        '目の不自由な方や Google には内容が伝わりません。alt="写っている内容" を、飾りなら alt="" を付けてください。',
+      sin_nombre:
+        '何を入力するのか、何をするのか分かりません。入力欄には <label> を、アイコンだけのボタンには aria-label="動作" を付けてください。',
+      sin_idioma:
+        'ブラウザーが誤った翻訳を勧めることがあります。先頭に言語を書いてください：<html lang="ja">',
+    },
+    reales:
+      'このプロジェクトは実データを使っています。点検はページを開くだけですが、開くとデータが変わるページに備え、先にデータベースをバックアップしてください。',
+  },
 };

@@ -131,6 +131,12 @@ import type {
   EstadoPhpSitio,
   EstadoServidorWebSitio,
   EstadoPruebas,
+  EstadoRevision,
+  HallazgoRevision,
+  ProgresoRevision,
+  TipoHallazgo,
+  OpcionesRevision,
+  ResultadoRevision,
   IdMaquinaVirtual,
   ProgramaMaquinaVirtual,
   DisponibilidadSandbox,
@@ -712,6 +718,12 @@ export type {
   EstadoPhpSitio,
   EstadoServidorWebSitio,
   EstadoPruebas,
+  EstadoRevision,
+  HallazgoRevision,
+  OpcionesRevision,
+  ProgresoRevision,
+  ResultadoRevision,
+  TipoHallazgo,
   DisponibilidadSandbox,
   EstadoSandboxGuiado,
   ResultadoActivacionSandbox,
@@ -1556,6 +1568,22 @@ export interface ApiEntorno {
       huella: string,
       confirmado: boolean,
     ): Promise<ResultadoPruebas>;
+    cancelar(sitioId: string): Promise<boolean>;
+  };
+  /**
+   * «Revisar mi proyecto»: lo recorre como un visitante, en una ventana oculta que solo lee, y dice
+   * qué falla. El avance llega por `revision:evento`.
+   */
+  revision: {
+    estado(sitioId: string): Promise<EstadoRevision>;
+    /** `tituloSesion`: título de la ventana en la que la persona inicia sesión, si lo pidió. */
+    iniciar(
+      sitioId: string,
+      opciones: OpcionesRevision,
+      tituloSesion: string,
+    ): Promise<ResultadoRevision>;
+    /** Cierra la ventana de inicio de sesión y empieza a recorrer. */
+    continuar(): Promise<void>;
     cancelar(sitioId: string): Promise<boolean>;
   };
   /**
@@ -4493,6 +4521,10 @@ export const RUTAS_IPC = [
   'pruebas.estado',
   'pruebas.ejecutar',
   'pruebas.cancelar',
+  'revision.estado',
+  'revision.iniciar',
+  'revision.continuar',
+  'revision.cancelar',
   'sandbox.disponibilidad',
   'sandbox.maquinasVirtuales',
   'sandbox.abrirMaquinaVirtual',
@@ -5409,6 +5441,7 @@ export const EVENTOS_IPC = [
   'receta:progreso',
   'tarea:terminada',
   'pruebas:evento',
+  'revision:evento',
   'git:progreso',
   'github:sesion',
   'github:avisos',

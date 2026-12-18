@@ -228,4 +228,115 @@ export const r19Id: TextosR19 = {
     sinConexion:
       'Tidak dapat terhubung ke server. Periksa koneksi Internet Anda lalu coba lagi. Jika koneksi baik, tunggu sebentar: layanan mungkin sedang mati, atau diblokir antivirus, VPN, atau proxy.',
   },
+  revision: {
+    titulo: (dominio: string): string => `Periksa ${dominio}`,
+    menu: 'Periksa proyek saya',
+    etiqueta: 'Pemeriksaan',
+    sinHacer: 'Belum diperiksa',
+    intro:
+      'WolfCore menelusuri proyek Anda seperti pengunjung lalu memberi tahu apa yang gagal dan cara memperbaikinya. Ia hanya melihat: tidak mengirim formulir atau menghapus apa pun.',
+    limite:
+      'Tidak memeriksa pembayaran, perhitungan, atau formulir: uji sendiri sebelum menerbitkan.',
+    paginas: 'Halaman yang diperiksa',
+    hasta: (n: number): string => `Hingga ${n}`,
+    externos: 'Periksa juga tautan ke situs lain',
+    externosAyuda: 'Menanyakan ke situs itu apakah halamannya ada. Perlu Internet.',
+    sesion: 'Masuk sebelum memeriksa',
+    sesionAyuda:
+      'Jendela proyek Anda terbuka agar Anda dapat masuk dan halaman privat ikut diperiksa. Sesi dilupakan setelah selesai.',
+    empezar: 'Periksa sekarang',
+    otraVez: 'Periksa lagi',
+    detener: 'Hentikan',
+    continuar: 'Saya sudah masuk, lanjutkan',
+    ventanaSesion: 'Masuk lalu tutup jendela ini untuk memulai pemeriksaan',
+    esperandoSesion: 'Masuk di jendela yang terbuka. Pemeriksaan dimulai saat Anda menutupnya.',
+    mirando: (ruta: string): string => `Melihat ${ruta}`,
+    comprobando: 'Memeriksa tautan dan berkas…',
+    bien: 'Semua beres: tidak ada yang perlu diperbaiki.',
+    nivel: {
+      grave: 'Perlu diperbaiki',
+      aviso: 'Sebaiknya dilihat',
+      sugerencia: 'Bisa ditingkatkan',
+    },
+    vistas: (n: number): string => `Halaman diperiksa: ${n}`,
+    ultima: (fecha: string): string => `Pemeriksaan terakhir: ${fecha}`,
+    resueltos: (n: number): string => `Diperbaiki sejak terakhir: ${n}`,
+    pendientes: (n: number): string =>
+      `Halaman tak dikunjungi karena batas: ${n}. Pilih lebih banyak halaman.`,
+    omitidos: (n: number): string =>
+      `Tautan yang tidak dibuka karena bisa menghapus, mengirim, atau keluar: ${n}`,
+    pidenSesion: (n: number): string =>
+      `Halaman yang meminta masuk: ${n}. Centang “Masuk sebelum memeriksa” untuk menyertakannya.`,
+    cancelada: 'Pemeriksaan dihentikan: ini baru sebagian.',
+    verPaginas: 'Lihat halaman yang diperiksa',
+    mas: (n: number): string => `dan ${n} lagi`,
+    copiar: 'Salin laporan',
+    copiado: 'Laporan disalin',
+    abrir: 'Buka halaman',
+    sinProblemas: 'Tanpa masalah',
+    tipo: {
+      no_abre: 'Halaman tidak terbuka',
+      error_servidor: 'Halaman gagal di dalam',
+      error_visible: 'Galat terlihat di halaman',
+      archivo_expuesto: 'Berkas privat terlihat dari web',
+      enlace_roto: 'Tautan yang tidak mengarah ke mana pun',
+      pagina_vacia: 'Halaman kosong',
+      recurso_falta: 'Berkas yang diperlukan halaman tidak ada',
+      imagen_rota: 'Gambar tidak tampil',
+      error_js: 'Galat JavaScript',
+      lenta: 'Terlalu lama dimuat',
+      movil_desborda: 'Keluar dari layar di ponsel',
+      movil_sin_ajuste: 'Tidak menyesuaikan ponsel',
+      contenido_mixto: 'Konten tidak aman di halaman aman',
+      certificado: 'Peramban tidak memercayai gembok',
+      externo_roto: 'Tautan ke situs lain yang sudah tidak ada',
+      pesada: 'Berkas terlalu besar',
+      sin_titulo: 'Halaman tanpa judul',
+      imagen_sin_texto: 'Gambar tanpa deskripsi',
+      sin_nombre: 'Kolom atau tombol tanpa nama',
+      sin_idioma: 'Tidak menyebut bahasanya',
+    },
+    ayuda: {
+      no_abre:
+        'Proyek tidak merespons semestinya. Pastikan layanannya menyala di Layanan, atau biarkan Doctor mencari penyebabnya.',
+      error_servidor:
+        'Kode proyek berhenti karena galat dan pengunjung tidak melihat halaman. Lihat lognya: baris pertama menyebut yang kurang, sering kali basis data atau nilai di .env.',
+      error_visible:
+        'Halaman terbuka tetapi menampilkan galat kode. Di situ tertulis berkas dan barisnya: perbaiki di sana.',
+      archivo_expuesto:
+        'Siapa pun yang membuka alamat itu akan melihat data internal, bahkan kunci. Sajikan hanya folder publiknya (public di Laravel) dan jangan terbitkan sebelum diperbaiki.',
+      enlace_roto:
+        'Yang mengeklik akan melihat “tidak ditemukan”. Perbaiki alamat di halaman itu atau buat halaman yang kurang.',
+      pagina_vacia:
+        'Halaman merespons tetapi tidak menampilkan apa pun. Biasanya galat JavaScript atau belum di-build: jalankan npm run build atau nyalakan proses pengembangannya.',
+      recurso_falta:
+        'Tanpanya halaman bisa tampil tanpa gaya atau tidak berfungsi. Periksa nama berkas; jika memakai Vite, jalankan npm run build.',
+      imagen_rota:
+        'Pastikan berkasnya ada dan namanya cocok, termasuk huruf besar. Di Laravel, jika diunggah pengguna, jalankan php artisan storage:link.',
+      error_js:
+        'Tidak langsung terlihat, tetapi tombol, menu, atau daftar mungkin tidak merespons. Pesannya menyebut apa yang gagal.',
+      lenta:
+        'Lebih dari 3 detik meski diulang. Biasanya daftar sangat panjang tanpa halaman, banyak kueri basis data, atau gambar berat.',
+      movil_desborda:
+        'Harus digeser ke samping untuk membacanya. Detail menyebut elemennya: beri lebar maksimum 100% atau, jika tabel, taruh di kotak yang bisa digulir.',
+      movil_sin_ajuste:
+        'Di ponsel akan tampak sangat kecil. Tambahkan di dalam <head>: <meta name="viewport" content="width=device-width, initial-scale=1">',
+      contenido_mixto:
+        'Peramban bisa memblokirnya. Ganti http:// menjadi https:// di alamat itu; di Laravel, periksa juga APP_URL.',
+      certificado:
+        'Saat dibuka akan muncul “tidak aman”. Buka HTTPS dan pasang sertifikat lokal WolfCore.',
+      externo_roto: 'Halaman tujuannya tidak ada. Perbarui alamatnya atau hapus tautan.',
+      pesada:
+        'Dengan koneksi lambat akan lama. Jika gambar, perkecil atau ubah ke WebP di Alat › Gambar.',
+      sin_titulo: 'Ini nama yang tampil di tab dan Google. Tulis di <title>, di dalam <head>.',
+      imagen_sin_texto:
+        'Tunanetra dan Google tidak tahu isinya. Tambahkan alt="yang terlihat", atau alt="" jika hanya hiasan.',
+      sin_nombre:
+        'Tidak jelas apa yang diminta atau dilakukannya. Beri <label> pada kolom, atau aria-label="fungsinya" jika tombol hanya berikon.',
+      sin_idioma:
+        'Peramban bisa menawarkan terjemahan yang salah. Tulis bahasanya di awal: <html lang="id">',
+    },
+    reales:
+      'Proyek ini memakai data nyata. Pemeriksaan hanya membuka halaman, tetapi cadangkan basis data dulu kalau-kalau ada yang mengubah data saat dibuka.',
+  },
 };

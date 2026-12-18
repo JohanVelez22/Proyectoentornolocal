@@ -163,6 +163,10 @@ export const en: Textos = {
       'pruebas.en_curso': "This project's tests are already running.",
       'pruebas.sin_gestor':
         "This project's Node doesn't include corepack to run {gestor}: use npm or install another Node version.",
+      'revision.opcion_invalida': 'The check options are not valid.',
+      'revision.no_disponible':
+        'The check is not available right now. Close and reopen WolfCore Dev and try again.',
+      'revision.en_curso': 'A check is already running. Wait for it to finish or stop it.',
       'contenedores.compose_proyecto_ajeno':
         'There are already containers with this Compose project name started from another folder. Nothing is touched, to avoid mixing projects.',
       'contenedores.compose_proveedor':

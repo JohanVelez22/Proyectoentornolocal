@@ -4,10 +4,11 @@ WolfCore Dev sigue [SemVer](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`. 
 
 Para preparar una versión nueva: suba el número en los tres `package.json` (raíz, `apps/desktop` y `packages/core`), agregue su sección arriba de esta lista y corra las pruebas (`versionado.test.ts` exige que coincidan).
 
-## Sin publicar
+## [0.3.3] - 2026-12-18
 
 ### Novedades
 
+- «Revisar mi proyecto», en cada proyecto: lo recorre como un visitante y dice en palabras sencillas qué falla, en qué página y cómo arreglarlo. Encuentra páginas que no abren o dan error, enlaces rotos, imágenes y archivos que faltan, errores de JavaScript, páginas lentas o que no caben en el celular y archivos privados a la vista. Puede iniciar sesión antes para revisar también lo privado. Solo mira: no envía formularios ni borra nada, y no usa IA ni Internet.
 - Zen-Pas y el Chat responden antes: los modelos que «piensan» (como Qwen 3.5) contestan directo, el modelo local no se recarga entre preguntas y la conversación ya no se corta por falta de memoria. En el Chat, el botón de la bombilla («Pensar más») deja que razone en las preguntas difíciles.
 - Respuestas más claras: primero la respuesta, pasos numerados con el botón exacto y, si no lo sabe, lo dice.
 - Si el proveedor de la nube se queda sin cuota gratuita o sin conexión, contesta el modelo de su equipo y se avisa. Una clave rechazada no se tapa: se dice para que la arregle.

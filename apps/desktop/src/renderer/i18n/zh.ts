@@ -98,6 +98,9 @@ export const zh: TextosParciales = {
       'pruebas.en_curso': '此项目的测试已在运行。',
       'pruebas.sin_gestor':
         '此项目的 Node 不包含用于运行 {gestor} 的 corepack：请使用 npm 或安装其他 Node 版本。',
+      'revision.opcion_invalida': '检查选项无效。',
+      'revision.no_disponible': '检查暂不可用。请重新打开 WolfCore Dev 后重试。',
+      'revision.en_curso': '已有检查正在进行。请等待完成或将其停止。',
       'git.cambios_locales':
         '文件夹中存在未保存的更改：拉取前请先提交（commit）或放弃更改。未做任何修改。',
       'git.divergencia':

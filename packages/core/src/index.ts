@@ -546,6 +546,8 @@ export {
   type ResultadoPruebas,
 } from './proyectos/pruebas';
 export * from './proyectos/reverb';
+export * from './revision/tipos';
+export { RevisionSitios } from './revision/revision';
 export * from './clientehttp/tipos';
 export { ClienteHttp, type DepsClienteHttp, type SecretosHttp } from './clientehttp/cliente';
 export {

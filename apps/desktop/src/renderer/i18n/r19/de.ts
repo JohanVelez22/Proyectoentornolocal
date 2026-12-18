@@ -239,4 +239,117 @@ export const r19De: TextosR19 = {
     sinConexion:
       'Keine Verbindung zum Server. Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut. Funktioniert sie, warten Sie kurz: Der Dienst ist eventuell gestört oder wird von Virenschutz, VPN oder Proxy blockiert.',
   },
+  revision: {
+    titulo: (dominio: string): string => `${dominio} prüfen`,
+    menu: 'Mein Projekt prüfen',
+    etiqueta: 'Prüfung',
+    sinHacer: 'Noch nicht geprüft',
+    intro:
+      'WolfCore geht Ihr Projekt wie ein Besucher durch und sagt, was nicht klappt und wie Sie es beheben. Es schaut nur: Es sendet keine Formulare und löscht nichts.',
+    limite:
+      'Zahlungen, Berechnungen und Formulare werden nicht geprüft: Testen Sie diese vor dem Veröffentlichen selbst.',
+    paginas: 'Zu prüfende Seiten',
+    hasta: (n: number): string => `Bis zu ${n}`,
+    externos: 'Auch Links zu anderen Websites prüfen',
+    externosAyuda: 'Fragt diese Websites, ob die Seite existiert. Benötigt Internet.',
+    sesion: 'Vor der Prüfung anmelden',
+    sesionAyuda:
+      'Ein Fenster mit Ihrem Projekt öffnet sich, damit Sie sich anmelden und auch private Seiten geprüft werden. Die Sitzung wird danach vergessen.',
+    empezar: 'Jetzt prüfen',
+    otraVez: 'Erneut prüfen',
+    detener: 'Stoppen',
+    continuar: 'Angemeldet, weiter',
+    ventanaSesion: 'Melden Sie sich an und schließen Sie dieses Fenster, um die Prüfung zu starten',
+    esperandoSesion:
+      'Melden Sie sich im geöffneten Fenster an. Die Prüfung beginnt, wenn Sie es schließen.',
+    mirando: (ruta: string): string => `Sehe mir ${ruta} an`,
+    comprobando: 'Links und Dateien werden geprüft…',
+    bien: 'Alles in Ordnung: nichts zu beheben.',
+    nivel: {
+      grave: 'Zu beheben',
+      aviso: 'Sollten Sie ansehen',
+      sugerencia: 'Verbesserungen',
+    },
+    vistas: (n: number): string => `Geprüfte Seiten: ${n}`,
+    ultima: (fecha: string): string => `Letzte Prüfung: ${fecha}`,
+    resueltos: (n: number): string => `Seit dem letzten Mal behoben: ${n}`,
+    pendientes: (n: number): string =>
+      `Wegen des Limits nicht besucht: ${n}. Wählen Sie mehr Seiten, um sie einzuschließen.`,
+    omitidos: (n: number): string =>
+      `Nicht geöffnete Links, die löschen, senden oder abmelden könnten: ${n}`,
+    pidenSesion: (n: number): string =>
+      `Seiten mit Anmeldung: ${n}. Aktivieren Sie „Vor der Prüfung anmelden“, um sie einzuschließen.`,
+    cancelada: 'Prüfung gestoppt: Dies ist nur ein Teil.',
+    verPaginas: 'Geprüfte Seiten ansehen',
+    mas: (n: number): string => `und ${n} weitere`,
+    copiar: 'Bericht kopieren',
+    copiado: 'Bericht kopiert',
+    abrir: 'Seite öffnen',
+    sinProblemas: 'Keine Probleme',
+    tipo: {
+      no_abre: 'Die Seite öffnet sich nicht',
+      error_servidor: 'Die Seite hat einen internen Fehler',
+      error_visible: 'Auf der Seite ist ein Fehler zu sehen',
+      archivo_expuesto: 'Eine private Datei ist im Web sichtbar',
+      enlace_roto: 'Link führt ins Leere',
+      pagina_vacia: 'Die Seite ist leer',
+      recurso_falta: 'Eine benötigte Datei fehlt',
+      imagen_rota: 'Bild wird nicht angezeigt',
+      error_js: 'JavaScript-Fehler',
+      lenta: 'Lädt zu langsam',
+      movil_desborda: 'Ragt auf dem Handy über den Rand',
+      movil_sin_ajuste: 'Nicht für Handys angepasst',
+      contenido_mixto: 'Unsicherer Inhalt auf einer sicheren Seite',
+      certificado: 'Der Browser vertraut dem Schloss nicht',
+      externo_roto: 'Link zu einer nicht mehr vorhandenen Seite',
+      pesada: 'Sehr große Dateien',
+      sin_titulo: 'Seite ohne Titel',
+      imagen_sin_texto: 'Bild ohne Beschreibung',
+      sin_nombre: 'Feld oder Knopf ohne Namen',
+      sin_idioma: 'Sprache nicht angegeben',
+    },
+    ayuda: {
+      no_abre:
+        'Das Projekt hat nicht richtig geantwortet. Prüfen Sie unter Dienste, ob alles läuft, oder lassen Sie Doctor die Ursache suchen.',
+      error_servidor:
+        'Der Code brach mit einem Fehler ab und Besucher sehen die Seite nicht. Sehen Sie in die Protokolle: Die erste Zeile nennt den Grund, oft die Datenbank oder ein Wert in der .env.',
+      error_visible:
+        'Die Seite öffnet sich, zeigt aber eine Fehlermeldung des Codes. Sie nennt Datei und Zeile: Beheben Sie es dort.',
+      archivo_expuesto:
+        'Wer diese Adresse öffnet, sähe interne Daten, sogar Schlüssel. Lassen Sie nur den öffentlichen Ordner ausliefern (bei Laravel public) und veröffentlichen Sie erst danach.',
+      enlace_roto:
+        'Beim Klick erscheint „nicht gefunden“. Korrigieren Sie die Adresse auf dieser Seite oder legen Sie die fehlende an.',
+      pagina_vacia:
+        'Sie antwortet, zeigt aber nichts. Meist ein JavaScript-Fehler oder ein fehlender Build: Führen Sie npm run build aus oder starten Sie den Entwicklungsprozess.',
+      recurso_falta:
+        'Ohne sie fehlen eventuell Stile oder Funktionen. Prüfen Sie den Dateinamen; mit Vite führen Sie npm run build aus.',
+      imagen_rota:
+        'Prüfen Sie, ob die Datei existiert und der Name stimmt, auch Großbuchstaben. Bei Laravel und hochgeladenen Bildern: php artisan storage:link.',
+      error_js:
+        'Man sieht es nicht sofort, aber ein Knopf, Menü oder eine Liste reagiert eventuell nicht. Die Meldung sagt, was fehlschlug.',
+      lenta:
+        'Auch beim zweiten Versuch über 3 Sekunden. Meist eine lange Liste ohne Seitenaufteilung, viele Datenbankabfragen oder große Bilder.',
+      movil_desborda:
+        'Man muss seitlich scrollen. Das Detail nennt das Element: Geben Sie ihm höchstens 100 % Breite oder setzen Sie eine Tabelle in einen scrollbaren Kasten.',
+      movil_sin_ajuste:
+        'Auf dem Handy erscheint sie winzig. Fügen Sie in <head> ein: <meta name="viewport" content="width=device-width, initial-scale=1">',
+      contenido_mixto:
+        'Der Browser kann ihn blockieren. Ersetzen Sie http:// durch https://; bei Laravel prüfen Sie auch APP_URL.',
+      certificado:
+        'Beim Öffnen erscheint „nicht sicher“. Öffnen Sie HTTPS und installieren Sie das lokale WolfCore-Zertifikat.',
+      externo_roto:
+        'Die Zielseite existiert nicht. Aktualisieren Sie die Adresse oder entfernen Sie den Link.',
+      pesada:
+        'Bei langsamer Verbindung dauert es lange. Verkleinern Sie Bilder oder wandeln Sie sie unter Werkzeuge › Bilder in WebP um.',
+      sin_titulo: 'Er steht im Tab und bei Google. Setzen Sie ihn in <title> innerhalb von <head>.',
+      imagen_sin_texto:
+        'Blinde Menschen und Google wissen nicht, was zu sehen ist. Ergänzen Sie alt="was man sieht" oder alt="" bei reiner Zierde.',
+      sin_nombre:
+        'Es ist unklar, wozu es dient. Geben Sie dem Feld ein <label> oder einem Symbolknopf aria-label="was er tut".',
+      sin_idioma:
+        'Browser bieten eventuell eine falsche Übersetzung an. Geben Sie die Sprache am Anfang an: <html lang="de">.',
+    },
+    reales:
+      'Dieses Projekt nutzt echte Daten. Die Prüfung öffnet nur Seiten; sichern Sie trotzdem vorher die Datenbank, falls eine beim Öffnen Daten ändert.',
+  },
 };

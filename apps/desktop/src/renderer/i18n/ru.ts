@@ -104,6 +104,10 @@ export const ru: TextosParciales = {
       'pruebas.en_curso': 'Тесты этого проекта уже выполняются.',
       'pruebas.sin_gestor':
         'В Node этого проекта нет corepack для запуска {gestor}: используйте npm или установите другую версию Node.',
+      'revision.opcion_invalida': 'Недопустимые параметры проверки.',
+      'revision.no_disponible':
+        'Проверка сейчас недоступна. Перезапустите WolfCore Dev и повторите попытку.',
+      'revision.en_curso': 'Проверка уже идёт. Дождитесь окончания или остановите её.',
       'git.cambios_locales':
         'В папке есть несохранённые изменения: зафиксируйте их (commit) или отмените перед загрузкой изменений. Ничего не изменено.',
       'git.divergencia':

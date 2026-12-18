@@ -99,6 +99,9 @@ export const ko: TextosParciales = {
       'pruebas.en_curso': '이 프로젝트의 테스트가 이미 실행 중입니다.',
       'pruebas.sin_gestor':
         '이 프로젝트의 Node에는 {gestor}을(를) 실행할 corepack이 없습니다. npm을 사용하거나 다른 Node 버전을 설치하세요.',
+      'revision.opcion_invalida': '점검 옵션이 올바르지 않습니다.',
+      'revision.no_disponible': '지금은 점검할 수 없습니다. WolfCore Dev를 다시 열고 시도하세요.',
+      'revision.en_curso': '이미 점검 중입니다. 끝날 때까지 기다리거나 중지하세요.',
       'git.cambios_locales':
         '폴더에 저장되지 않은 변경 사항이 있습니다. 변경 사항을 가져오기 전에 커밋하거나 취소하십시오. 아무것도 변경되지 않았습니다.',
       'git.divergencia':

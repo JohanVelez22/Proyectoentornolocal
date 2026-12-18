@@ -383,6 +383,7 @@ import {
 } from './tipos';
 import { VhostsAuxiliares } from './nginx/auxiliares';
 import { PruebasSitios, secretosEnvProyecto } from './proyectos/pruebas';
+import { RevisionSitios } from './revision/revision';
 import {
   GestorLan,
   ipLocal,
@@ -1288,6 +1289,8 @@ export class Nucleo {
   readonly tareas: GestorTareas;
   /** Pruebas por sitio (G5b): detección del ejecutor, corrida a pedido y último resultado. */
   readonly pruebas: PruebasSitios;
+  /** «Revisar mi proyecto»: lo recorre como un visitante y dice qué falla. */
+  readonly revision: RevisionSitios;
   /** Limpieza de versiones sin uso: solo `bin/<servicio>/<versión>`, nunca `data/` (D30). */
   readonly limpiezaVersiones: Limpieza;
   private readonly almacenCredenciales: AlmacenCredenciales;
@@ -1595,6 +1598,20 @@ export class Nucleo {
           (await this.almacenCredenciales.leer(`ftp:${sitio.id}`).catch(() => null))?.clave,
         ].filter((v): v is string => typeof v === 'string'),
       ],
+    });
+    this.revision = new RevisionSitios({
+      rutas: this.rutas,
+      leerSitios: () => this.sitios.listar(),
+      urlDe: async (sitio) => {
+        const c = await this.config.leer();
+        const seguro =
+          sitio.https && (sitio.redirigirHttps || (await this.https.estado()).caInstalada);
+        const puerto = seguro ? c.https.puerto : c.servicios.nginx.puerto;
+        const base = `${seguro ? 'https' : 'http'}://${sitio.dominio}`;
+        return puerto === (seguro ? 443 : 80) ? `${base}/` : `${base}:${puerto}/`;
+      },
+      secretos: (sitio) => secretosEnvProyecto(sitio.carpeta),
+      emitir: (e) => this.eventos.emit('revision:evento', e),
     });
     this.tareas = new GestorTareas({
       leerSitios: () => this.sitios.listar(),
@@ -10290,6 +10307,7 @@ export class Nucleo {
     for (const s of await this.sitios.listar().catch(() => [] as Sitio[])) {
       this.recetas.cancelar(s.id);
     }
+    await this.revision.cerrar().catch(() => undefined);
     // Las pruebas y las tareas en curso se cancelan (solo el árbol de cada una) antes de apagar nada más.
     if (!(await this.pruebas.cancelarTodas().catch(() => false))) {
       console.error('Unas pruebas no terminaron a tiempo al cerrar.');

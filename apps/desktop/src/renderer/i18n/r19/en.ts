@@ -230,4 +230,117 @@ export const r19En: TextosR19 = {
     sinConexion:
       'Could not connect to the server. Check your Internet connection and try again. If your connection is fine, wait a moment: the service may be down, or an antivirus, VPN or proxy may be blocking it.',
   },
+  revision: {
+    titulo: (dominio: string): string => `Check ${dominio}`,
+    menu: 'Check my project',
+    etiqueta: 'Check',
+    sinHacer: 'Not checked yet',
+    intro:
+      'WolfCore walks through your project like a visitor and tells you what fails and how to fix it. It only looks: it never submits forms or deletes anything.',
+    limite:
+      'It does not check payments, calculations or forms: test those yourself before publishing.',
+    paginas: 'Pages to check',
+    hasta: (n: number): string => `Up to ${n}`,
+    externos: 'Also check links to other sites',
+    externosAyuda: 'It asks those sites whether the page exists. Needs Internet.',
+    sesion: 'Sign in before checking',
+    sesionAyuda:
+      'A window opens with your project so you can sign in and private pages are checked too. The session is forgotten when it ends.',
+    empezar: 'Check now',
+    otraVez: 'Check again',
+    detener: 'Stop',
+    continuar: 'I have signed in, continue',
+    ventanaSesion: 'Sign in and close this window to start the check',
+    esperandoSesion: 'Sign in in the window that opened. The check starts when you close it.',
+    mirando: (ruta: string): string => `Looking at ${ruta}`,
+    comprobando: 'Checking links and files…',
+    bien: 'All good: I found nothing to fix.',
+    nivel: {
+      grave: 'To fix',
+      aviso: 'Worth a look',
+      sugerencia: 'To improve',
+    },
+    vistas: (n: number): string => `Pages checked: ${n}`,
+    ultima: (fecha: string): string => `Last check: ${fecha}`,
+    resueltos: (n: number): string => `Fixed since last time: ${n}`,
+    pendientes: (n: number): string =>
+      `Pages not visited because of the limit: ${n}. Choose more pages to include them.`,
+    omitidos: (n: number): string =>
+      `Links I did not open because they could delete, send or sign out: ${n}`,
+    pidenSesion: (n: number): string =>
+      `Pages that ask to sign in: ${n}. Tick “Sign in before checking” to include them.`,
+    cancelada: 'Check stopped: this is only part of it.',
+    verPaginas: 'See the pages checked',
+    mas: (n: number): string => `and ${n} more`,
+    copiar: 'Copy the report',
+    copiado: 'Report copied',
+    abrir: 'Open the page',
+    sinProblemas: 'No problems',
+    tipo: {
+      no_abre: 'The page does not open',
+      error_servidor: 'The page fails internally',
+      error_visible: 'An error shows on the page',
+      archivo_expuesto: 'A private file is visible on the web',
+      enlace_roto: 'Link that goes nowhere',
+      pagina_vacia: 'The page is blank',
+      recurso_falta: 'A file the page needs is missing',
+      imagen_rota: 'Image that does not show',
+      error_js: 'JavaScript error',
+      lenta: 'Takes too long to load',
+      movil_desborda: 'Overflows on a phone',
+      movil_sin_ajuste: 'Not adapted to phones',
+      contenido_mixto: 'Insecure content on a secure page',
+      certificado: 'The browser does not trust the padlock',
+      externo_roto: 'Link to another site that no longer exists',
+      pesada: 'Very heavy files',
+      sin_titulo: 'Page without a title',
+      imagen_sin_texto: 'Image without a description',
+      sin_nombre: 'Field or button without a name',
+      sin_idioma: 'Does not say its language',
+    },
+    ayuda: {
+      no_abre:
+        'The project did not respond as it should. Check that its services are running in Services, or let Doctor find the cause.',
+      error_servidor:
+        'The project’s code stopped with an error and visitors cannot see the page. Look at its logs: the first line says what is missing. It is often the database or a value in .env.',
+      error_visible:
+        'The page opens but shows a code error message. It names the file and line with the problem: fix it there.',
+      archivo_expuesto:
+        'Anyone opening that address would see internal data, even keys. Make the project serve only its public folder (public in Laravel) and do not publish it until this is fixed.',
+      enlace_roto:
+        'Whoever clicks it will see “not found”. Fix the address on that page or create the missing one.',
+      pagina_vacia:
+        'It responded but shows nothing. Usually a JavaScript error or a missing build: run npm run build, or start its development process.',
+      recurso_falta:
+        'Without it the page may look unstyled or not work. Check the file name; if you use Vite, run npm run build.',
+      imagen_rota:
+        'Check that the file exists and its name matches, including capitals. In Laravel, if a user uploaded it, run php artisan storage:link.',
+      error_js:
+        'It is not obvious, but a button, menu or list on the page may not respond. The message says what failed.',
+      lenta:
+        'It took over 3 seconds even on a second try. Usually a very long list without paging, many database queries or heavy images.',
+      movil_desborda:
+        'You have to scroll sideways to read it. The detail names the piece: give it a maximum width of 100% or, if it is a table, put it in a scrolling box.',
+      movil_sin_ajuste:
+        'On a phone it will look tiny. Add inside <head>: <meta name="viewport" content="width=device-width, initial-scale=1">',
+      contenido_mixto:
+        'The browser may block it. Change http:// to https:// in that address; in Laravel, also check APP_URL.',
+      certificado:
+        'Opening the project will show “not secure”. Go to HTTPS and install WolfCore’s local certificate.',
+      externo_roto:
+        'The destination said it does not exist. Update the address or remove the link.',
+      pesada:
+        'On a slow connection it will take long. If they are images, shrink them or convert them to WebP in Tools › Images.',
+      sin_titulo:
+        'It is the name shown on the tab and in Google. Put it in <title>, inside <head>.',
+      imagen_sin_texto:
+        'Blind people and Google cannot tell what it shows. Add alt="what is shown", or alt="" if it is only decoration.',
+      sin_nombre:
+        'It is unclear what it asks for or does. Give the field a <label>, or aria-label="what it does" if the button only has an icon.',
+      sin_idioma:
+        'Browsers may offer a wrong translation. State the language at the start: <html lang="en">.',
+    },
+    reales:
+      'This project uses real data. The check only opens pages, but back up the database first in case one changes data when opened.',
+  },
 };

@@ -99,6 +99,9 @@ export const hi: TextosParciales = {
       'pruebas.en_curso': 'इस प्रोजेक्ट के टेस्ट पहले से चल रहे हैं।',
       'pruebas.sin_gestor':
         'इस प्रोजेक्ट के Node में {gestor} चलाने के लिए corepack नहीं है: npm का उपयोग करें या Node का दूसरा संस्करण इंस्टॉल करें।',
+      'revision.opcion_invalida': 'जाँच के विकल्प मान्य नहीं हैं।',
+      'revision.no_disponible': 'जाँच अभी उपलब्ध नहीं है। WolfCore Dev बंद करके फिर खोलें और कोशिश करें।',
+      'revision.en_curso': 'एक जाँच पहले से चल रही है। उसके पूरा होने तक रुकें या उसे रोकें।',
       'git.cambios_locales':
         'फ़ोल्डर में बिना सहेजे बदलाव हैं: बदलाव खींचने से पहले उन्हें commit करें या हटाएँ। कुछ भी बदला नहीं गया।',
       'git.divergencia':
