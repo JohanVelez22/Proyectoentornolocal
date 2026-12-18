@@ -101,7 +101,7 @@ async function desinstalar(): Promise<void> {
     />
     <template #footer>
       <div class="pie">
-        <NButton size="small" :disabled="ocupado('desinstalar')" @click="mostrar = false">
+        <NButton ghost size="small" :disabled="ocupado('desinstalar')" @click="mostrar = false">
           {{ textos.acciones.cancelar }}
         </NButton>
         <NButton

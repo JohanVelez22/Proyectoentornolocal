@@ -350,6 +350,14 @@ export interface DepsServiciosDatos {
   /** Copia en frío (para pruebas). */
   fsCopia?: FsCopia;
   reloj?: () => Date;
+  /** Un servicio recién instalado cambió solo de puerto porque otro programa usaba el suyo. */
+  alCambiarPuerto?: (x: {
+    id: string;
+    nombre: string;
+    anterior: number;
+    puerto: number;
+    programa: string;
+  }) => void;
   /** Cuánto se espera a que la instancia quede encendida tras arrancarla (por defecto 60 s). */
   plazoSaludMs?: number;
 }
@@ -870,6 +878,56 @@ export class ServiciosDatos {
     }
   }
 
+  /**
+   * Otro programa (el PostgreSQL o el MySQL que el usuario ya tenía) usa el puerto. Si el servicio
+   * todavía no se ha encendido nunca, ningún proyecto depende de su puerto: pasa a uno libre y lo
+   * avisa. Con datos ya creados no se mueve solo (los `.env` apuntan al puerto): se relanza el
+   * error, que trae el puerto libre para el botón «Usar el puerto…».
+   */
+  private async moverSiEsNuevo(
+    def: DefServicio,
+    inst: InstanciaResuelta,
+    cfg: Config,
+    e: unknown,
+  ): Promise<InstanciaResuelta> {
+    if (
+      !(e instanceof ErrorPuertoOcupado) ||
+      e.puerto !== inst.puerto ||
+      def.puertoAlternativo === undefined ||
+      existsSync(path.join(this.carpetaInstancia(def.id, inst.clave), MARCA_INICIALIZADO))
+    ) {
+      throw e;
+    }
+    const puerto = await this.puertoLibre(def, cfg);
+    await this.fijarPuerto(def, inst, puerto);
+    this.d.alCambiarPuerto?.({
+      id: inst.implicita ? def.id : inst.id,
+      nombre: this.nombreDe(def, inst),
+      anterior: inst.puerto,
+      puerto,
+      programa: e.nombre,
+    });
+    return { ...inst, puerto };
+  }
+
+  private fijarPuerto(
+    def: DefServicio | undefined,
+    inst: InstanciaResuelta,
+    puerto: number,
+  ): Promise<void> {
+    return this.d.modificarConfig((c) => {
+      if (inst.implicita) {
+        c.servicios.datos[inst.servicio].puerto = puerto;
+        // Los captadores de correo comparten un solo puerto SMTP.
+        if (def?.grupoExclusivo === GRUPO_CORREO) c.correo.puertoSmtp = puerto;
+      } else {
+        const i = c.servicios.datos[inst.servicio].instancias?.[inst.clave];
+        if (i) i.puerto = puerto;
+        reflejarPredeterminada(c, inst.servicio);
+      }
+    });
+  }
+
   private async iniciarSinCola(
     def: DefServicio,
     inst: InstanciaResuelta,
@@ -880,7 +938,13 @@ export class ServiciosDatos {
     await this.exigirNoBloqueada(inst);
     const version = await this.binariosDe(def, inst);
     this.cacheDuenos = null;
-    await this.verificarPuertos(def, inst, cfg);
+    try {
+      await this.verificarPuertos(def, inst, cfg);
+    } catch (e) {
+      inst = await this.moverSiEsNuevo(def, inst, cfg, e);
+      this.cacheDuenos = null;
+      await this.verificarPuertos(def, inst, await this.d.leerConfig());
+    }
     const ctx = await this.contexto(def, inst, version);
     await this.prepararDatos(def, ctx);
     const proceso = await def.proceso(ctx);
@@ -969,18 +1033,7 @@ export class ServiciosDatos {
         throw new ErrorPuertoOcupado(puerto, uso.pid, uso.nombre);
       }
       const estaba = this.vivo(inst.proceso);
-      const fijarPuerto = (p: number): Promise<void> =>
-        this.d.modificarConfig((c) => {
-          if (inst.implicita) {
-            c.servicios.datos[inst.servicio].puerto = p;
-            // Los captadores de correo comparten un solo puerto SMTP.
-            if (objetivo.def?.grupoExclusivo === GRUPO_CORREO) c.correo.puertoSmtp = p;
-          } else {
-            const i = c.servicios.datos[inst.servicio].instancias?.[inst.clave];
-            if (i) i.puerto = p;
-            reflejarPredeterminada(c, inst.servicio);
-          }
-        });
+      const fijarPuerto = (p: number): Promise<void> => this.fijarPuerto(objetivo.def, inst, p);
       await fijarPuerto(puerto);
       this.cacheDuenos = null;
       if (estaba && objetivo.def) {

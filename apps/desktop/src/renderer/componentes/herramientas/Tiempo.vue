@@ -159,7 +159,7 @@ const datos = computed(() => {
 }
 .copiable:focus-visible {
   outline: 2px solid rgba(var(--acento-rgb), 0.6);
-  outline-offset: 2px;
+  outline-offset: -1px;
   border-radius: var(--wc-radio-sm);
 }
 .obsoletos .copiable {

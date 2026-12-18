@@ -259,7 +259,7 @@ const fecha = (iso: string): string =>
           <div class="ruta-destino">
             <NIcon :size="18"><Folder /></NIcon>
             <code>{{ carpeta ?? t.sinCarpeta }}</code>
-            <NButton size="small" :loading="ocupado('carpeta')" @click="elegirCarpeta">
+            <NButton ghost size="small" :loading="ocupado('carpeta')" @click="elegirCarpeta">
               {{ t.elegirCarpeta }}
             </NButton>
           </div>
@@ -270,7 +270,7 @@ const fecha = (iso: string): string =>
     </div>
     <template #action>
       <div class="pie">
-        <NButton size="small" :disabled="ocupado('restaurar')" @click="mostrar = false">
+        <NButton ghost size="small" :disabled="ocupado('restaurar')" @click="mostrar = false">
           {{ resultado ? textos.acciones.cerrar : textos.acciones.cancelar }}
         </NButton>
         <NButton

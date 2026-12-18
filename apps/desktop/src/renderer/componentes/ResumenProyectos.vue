@@ -87,7 +87,10 @@ function abrirRegistro(n: NodoTopologia): void {
 const otrosProblemas = computed(
   () =>
     problemas.lista.filter(
-      (p) => !datos.value.atencion.some((n) => p.clave.startsWith(`conflicto-${n.servicioId}-`)),
+      // Los dominios sin registrar ya salen justo encima, con su botón «Corregir»: no se repiten.
+      (p) =>
+        p.clave !== 'hosts' &&
+        !datos.value.atencion.some((n) => p.clave.startsWith(`conflicto-${n.servicioId}-`)),
     ).length,
 );
 
@@ -136,16 +139,16 @@ const colores = computed(() => ({
       <span v-else-if="grave" class="atencion-nombres">{{ t.problemas(otrosProblemas) }}</span>
       <span class="espacio" />
       <template v-for="n in datos.atencion.slice(0, 3)" :key="n.id">
-        <NButton type="info" size="tiny" ghost data-accion="registro" @click="abrirRegistro(n)">
+        <NButton type="info" size="small" ghost data-accion="registro" @click="abrirRegistro(n)">
           {{ datos.atencion.length > 1 ? `${t.abrirRegistro} · ${n.nombre}` : t.abrirRegistro }}
         </NButton>
-        <NButton type="primary" size="tiny" ghost data-accion="servicio" @click="abrir(n)">
+        <NButton type="primary" size="small" ghost data-accion="servicio" @click="abrir(n)">
           {{ t.abrirServicio(titulo(n)) }}
         </NButton>
       </template>
       <NButton
         v-if="otrosProblemas && datos.atencion.length"
-        size="tiny"
+        size="small"
         ghost
         @click="router.push({ name: 'inicio' })"
       >
@@ -153,7 +156,7 @@ const colores = computed(() => ({
       </NButton>
       <NButton
         v-else-if="otrosProblemas"
-        size="tiny"
+        size="small"
         type="info"
         ghost
         @click="router.push({ name: 'inicio' })"

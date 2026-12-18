@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ErrorConAyuda from './comun/ErrorConAyuda.vue';
 import { NAlert, NButton, NModal, NSpace } from 'naive-ui';
 import { computed, ref, watch } from 'vue';
 import type { ParchePreparado, PlanParchePhp, ResultadoCambioParche } from '../../shared/api';
@@ -124,7 +125,7 @@ async function ejecutar(cual: 'cambiar' | 'volver'): Promise<void> {
     @update:show="(v: boolean) => (mostrar = v)"
   >
     <p v-if="cargando && !plan" class="texto" role="status">{{ t.cargando }}</p>
-    <NAlert v-if="error" type="error" class="bloque" role="alert">{{ error }}</NAlert>
+    <ErrorConAyuda v-if="error" :mensaje="error" :herramienta="titulo" class="bloque" />
     <NAlert v-if="resultado?.noBorrada" type="warning" class="bloque" role="status">{{
       t.noBorrada(resultado.noBorrada)
     }}</NAlert>
@@ -185,7 +186,9 @@ async function ejecutar(cual: 'cambiar' | 'volver'): Promise<void> {
 
     <template #footer>
       <NSpace justify="end" :size="8">
-        <NButton :disabled="ocupado" @click="mostrar = false">{{ textos.acciones.cerrar }}</NButton>
+        <NButton ghost :disabled="ocupado" @click="mostrar = false">{{
+          textos.acciones.cerrar
+        }}</NButton>
 
         <NButton
           v-if="paso === 'preparar'"
@@ -218,7 +221,13 @@ async function ejecutar(cual: 'cambiar' | 'volver'): Promise<void> {
         </template>
 
         <template v-else-if="paso === 'volver' && plan?.anteriorGuardado">
-          <NButton v-if="confirmando !== 'volver'" :disabled="ocupado" @click="pedir('volver')">
+          <NButton
+            type="warning"
+            ghost
+            v-if="confirmando !== 'volver'"
+            :disabled="ocupado"
+            @click="pedir('volver')"
+          >
             {{ t.volver(plan.anteriorGuardado) }}
           </NButton>
           <NButton

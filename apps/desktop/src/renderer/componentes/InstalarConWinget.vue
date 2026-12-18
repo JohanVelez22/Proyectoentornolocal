@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BotonPedirAyuda from './comun/BotonPedirAyuda.vue';
 import { CloudDownloadOutline } from '@vicons/ionicons5';
 import { NAlert, NButton, NIcon } from 'naive-ui';
 import { ref } from 'vue';
@@ -98,9 +99,10 @@ async function confirmar(): Promise<void> {
         >
           {{ t.confirmar }}
         </NButton>
-        <NButton size="small" @click="comando = null">{{ textos.acciones.cancelar }}</NButton>
+        <NButton ghost size="small" @click="comando = null">{{ textos.acciones.cancelar }}</NButton>
       </div>
       <p v-if="fallo" class="error" role="alert">{{ t.fallo }}</p>
+      <BotonPedirAyuda v-if="fallo" :error="t.fallo" :herramienta="app" size="small" />
     </section>
 
     <NAlert v-if="resultado" type="success" role="status" :data-testid="`winget-${app}-resultado`">

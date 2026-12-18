@@ -495,7 +495,7 @@ h3 {
 }
 .filtro:focus-visible {
   outline: 2px solid rgba(var(--acento-rgb), 0.6);
-  outline-offset: 2px;
+  outline-offset: -1px;
 }
 .filtro.activo {
   border-color: var(--acento);

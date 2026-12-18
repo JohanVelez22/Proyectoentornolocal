@@ -646,7 +646,7 @@ onBeforeUnmount(() => {
 }
 .barra-volver:focus-visible {
   outline: 2px solid var(--acento);
-  outline-offset: 2px;
+  outline-offset: -1px;
 }
 .cabeza-herramienta {
   display: flex;
@@ -673,7 +673,7 @@ onBeforeUnmount(() => {
 }
 .tarjeta:focus-visible {
   outline: 2px solid var(--acento);
-  outline-offset: 2px;
+  outline-offset: -1px;
 }
 .texto {
   display: flex;

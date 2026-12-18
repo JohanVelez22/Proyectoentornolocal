@@ -67,7 +67,7 @@ async function guardar(): Promise<void> {
     </label>
     <template #footer>
       <div class="pie">
-        <NButton :disabled="ocupado('renombrar')" @click="emit('cerrar')">{{
+        <NButton ghost :disabled="ocupado('renombrar')" @click="emit('cerrar')">{{
           td.cancelar
         }}</NButton>
         <NButton

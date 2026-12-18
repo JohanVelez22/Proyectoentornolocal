@@ -4380,6 +4380,8 @@ export interface ApiEntorno {
     solicitarRestablecer(): Promise<void>;
   };
   doctor: {
+    /** ¿Ya terminó una revisión completa (también la de segundo plano al iniciar)? */
+    revisado(): Promise<boolean>;
     /** Corre las revisiones pedidas (todas por defecto). */
     revisar(ids?: IdRevision[]): Promise<Hallazgo[]>;
     /**
@@ -5324,6 +5326,7 @@ export const RUTAS_IPC = [
   'doctor.revisar',
   'doctor.reparar',
   'doctor.ultimo',
+  'doctor.revisado',
   'confianza.estado',
   'confianza.nodeGlobal',
   'confianza.firefox',

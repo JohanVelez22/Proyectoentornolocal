@@ -333,7 +333,7 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
         >
           {{ t.guardar }}
         </NButton>
-        <NButton :loading="ocupado('grab-descartar')" @click="nueva">
+        <NButton ghost :loading="ocupado('grab-descartar')" @click="nueva">
           {{ estado.resultado.guardadoEn ? t.nueva : t.descartar }}
         </NButton>
       </div>
@@ -667,7 +667,7 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
       </dl>
       <p class="herr-tenue">{{ t.privacidad }}</p>
       <div class="pie-modal">
-        <NButton @click="confirmar = false">{{ t.cancelar }}</NButton>
+        <NButton ghost @click="confirmar = false">{{ t.cancelar }}</NButton>
         <NButton type="primary" @click="empezar">{{ t.empezar }}</NButton>
       </div>
     </NModal>

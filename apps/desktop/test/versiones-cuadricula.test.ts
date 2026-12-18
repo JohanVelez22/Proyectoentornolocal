@@ -39,7 +39,9 @@ describe('Versiones en cuadrícula (D41, compacta en D38a)', () => {
   it('cada versión es una tarjeta (listitem) y no una fila de tabla', () => {
     expect(tarjeta).toContain('role="listitem"');
     expect(tarjeta).not.toContain('role="row"');
-    expect(tarjeta).toMatch(/\.tarjeta\s*\{[^}]*border:/);
+    // Fondo propio y sin borde: va dentro de la tarjeta de su rama, y dos contornos se veían dobles.
+    expect(tarjeta).toMatch(/\.tarjeta\s*\{[^}]*background:/);
+    expect(tarjeta).not.toMatch(/\.tarjeta\s*\{[^}]*\sborder:/);
   });
 
   it('las tarjetas se ven en tema claro y oscuro: bordes y fondos translúcidos, sin colores fijos', () => {

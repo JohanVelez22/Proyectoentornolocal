@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ErrorConAyuda from './comun/ErrorConAyuda.vue';
 import { NAlert, NButton, NCheckbox, NInput, NModal, NSpin } from 'naive-ui';
 import { computed, ref, watch } from 'vue';
 import type { ObjetivoSqlIpc, ResultadoImportar, VistaPreviaImportar } from '../../shared/api';
@@ -188,7 +189,7 @@ const textoCodigo = (codigo: string | undefined, datos?: Record<string, string |
     <template v-if="fase === 'vista'">
       <p class="intro">{{ t.intro }}</p>
       <div v-if="cargando && !vista" class="estado"><NSpin :size="16" /> {{ t.buscando }}</div>
-      <NAlert v-else-if="errorVista" type="error">{{ errorVista }}</NAlert>
+      <ErrorConAyuda v-else-if="errorVista" :mensaje="errorVista" :herramienta="t.titulo" />
       <p v-else-if="vista && filas.length === 0" class="nada">{{ t.nada }}</p>
       <template v-else-if="vista">
         <div class="titulo-lista">
@@ -304,9 +305,12 @@ const textoCodigo = (codigo: string | undefined, datos?: Record<string, string |
     <!-- Resultado -->
     <template v-else>
       <h3 class="subtitulo">{{ t.resultado.titulo }}</h3>
-      <NAlert v-if="errorImportar" type="error" :title="t.resultado.errorImportar">{{
-        errorImportar
-      }}</NAlert>
+      <ErrorConAyuda
+        v-if="errorImportar"
+        :mensaje="errorImportar"
+        :herramienta="t.titulo"
+        :titulo="t.resultado.errorImportar"
+      />
       <template v-else-if="resultado">
         <p v-if="resumen">{{ t.resultado.resumen(resumen.sitios, resumen.bases) }}</p>
         <NAlert v-if="resultado.aplicado === false" type="warning">{{
@@ -344,14 +348,14 @@ const textoCodigo = (codigo: string | undefined, datos?: Record<string, string |
         >
           {{ motivoNo }}
         </p>
-        <NButton v-if="fase === 'importando'" :loading="cancelando" @click="cancelar">{{
+        <NButton ghost v-if="fase === 'importando'" :loading="cancelando" @click="cancelar">{{
           t.resultado.cancelar
         }}</NButton>
         <NButton v-else-if="fase === 'fin'" type="primary" @click="emit('cerrar')">{{
           t.cerrar
         }}</NButton>
         <template v-else>
-          <NButton @click="fase === 'confirmar' ? (fase = 'vista') : emit('cerrar')">{{
+          <NButton ghost @click="fase === 'confirmar' ? (fase = 'vista') : emit('cerrar')">{{
             fase === 'confirmar' ? t.volver : t.cancelar
           }}</NButton>
           <NButton

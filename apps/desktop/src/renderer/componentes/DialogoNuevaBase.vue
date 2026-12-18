@@ -163,7 +163,7 @@ async function crear(): Promise<void> {
     </NForm>
     <template #action>
       <div class="acciones">
-        <NButton size="small" :disabled="ocupado('crear')" @click="mostrar = false">
+        <NButton ghost size="small" :disabled="ocupado('crear')" @click="mostrar = false">
           {{ textos.acciones.cancelar }}
         </NButton>
         <NButton

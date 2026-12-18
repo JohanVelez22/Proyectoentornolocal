@@ -148,7 +148,7 @@ function nuevoProyecto(): void {
         <p v-else class="vacio">{{ tp.sinServicios }}</p>
         <footer class="pie">
           <NButton
-            size="tiny"
+            size="small"
             quaternary
             icon-placement="right"
             @click="router.push({ name: 'servicios' })"
@@ -181,7 +181,7 @@ function nuevoProyecto(): void {
         <p v-else class="vacio">{{ tp.sinProyectos }}</p>
         <footer class="pie">
           <NButton
-            size="tiny"
+            size="small"
             quaternary
             icon-placement="right"
             @click="router.push({ name: 'proyectos' })"
@@ -379,7 +379,7 @@ function nuevoProyecto(): void {
 }
 .fila:focus-visible {
   outline: 2px solid var(--acento);
-  outline-offset: 1px;
+  outline-offset: -1px;
 }
 .nombre {
   flex: 1;

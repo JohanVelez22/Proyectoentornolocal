@@ -150,7 +150,7 @@ function cerrar(): void {
           <NIcon :size="18" class="archivo-icono"><DocumentAttach /></NIcon>
           <span v-if="archivo" class="archivo-nombre" :title="archivo">{{ nombreArchivo }}</span>
           <span v-else class="archivo-vacio">{{ t.sinArchivo }}</span>
-          <NButton size="small" :loading="ocupado('elegir')" @click="elegirArchivo">
+          <NButton ghost size="small" :loading="ocupado('elegir')" @click="elegirArchivo">
             {{ archivo ? t.cambiar : t.elegir }}
           </NButton>
         </div>
@@ -210,7 +210,7 @@ function cerrar(): void {
     <template #action>
       <div class="acciones">
         <template v-if="paso === 'datos'">
-          <NButton size="small" @click="cerrar">{{ textos.acciones.cancelar }}</NButton>
+          <NButton ghost size="small" @click="cerrar">{{ textos.acciones.cancelar }}</NButton>
           <NButton
             size="small"
             type="primary"
@@ -222,7 +222,9 @@ function cerrar(): void {
           </NButton>
         </template>
         <template v-else-if="paso === 'confirmar'">
-          <NButton size="small" @click="paso = 'datos'">{{ textos.bd.reemplazo.volver }}</NButton>
+          <NButton ghost size="small" @click="paso = 'datos'">{{
+            textos.bd.reemplazo.volver
+          }}</NButton>
           <NButton
             size="small"
             type="error"
@@ -234,6 +236,8 @@ function cerrar(): void {
         </template>
         <template v-else>
           <NButton
+            type="info"
+            ghost
             v-if="operacion?.estado === 'error' && !operacion.trasReemplazo"
             size="small"
             @click="volverADatos"

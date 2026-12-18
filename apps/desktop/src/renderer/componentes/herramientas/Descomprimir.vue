@@ -332,7 +332,12 @@ const MOTIVO: Record<string, string> = {
           <span v-if="lista" class="herr-tenue">{{ formatoBytes(lista.tamArchivo) }}</span>
         </div>
       </template>
-      <NButton ghost :loading="ocupado('elegir')" @click="elegir">
+      <NButton
+        :type="ruta ? 'default' : 'primary'"
+        :ghost="!!ruta"
+        :loading="ocupado('elegir')"
+        @click="elegir"
+      >
         {{ ruta ? t.cambiar : t.elegir }}
       </NButton>
     </div>

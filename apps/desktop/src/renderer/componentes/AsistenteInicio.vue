@@ -174,7 +174,7 @@ const estiloTarjeta = computed(() => {
           <!-- Orden habitual (QA 0.2.2, R-07): «Saltar» y «Anterior» a la izquierda; «Ir a X»
                (secundario, misma variante que la fila) y «Siguiente» (primario) a la derecha. -->
           <NButton v-if="!esUltimo" ghost size="small" @click="cerrar">{{ t.saltar }}</NButton>
-          <NButton v-if="actual > 0" size="small" data-anterior @click="actual--">{{
+          <NButton ghost v-if="actual > 0" size="small" data-anterior @click="actual--">{{
             t.anterior
           }}</NButton>
           <span class="espacio" />
@@ -274,7 +274,7 @@ const estiloTarjeta = computed(() => {
 }
 .cerrar:focus-visible {
   outline: 2px solid var(--acento);
-  outline-offset: 1px;
+  outline-offset: -1px;
 }
 h2 {
   margin: 4px 0 6px;

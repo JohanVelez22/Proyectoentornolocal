@@ -191,6 +191,6 @@ function icono(d: { nombre: string; tipo: TipoDocumentoChat }): Component {
 }
 .quitar:focus-visible {
   outline: 2px solid var(--acento);
-  outline-offset: 1px;
+  outline-offset: -1px;
 }
 </style>

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import BotonPedirAyuda from './comun/BotonPedirAyuda.vue';
+import ErrorConAyuda from './comun/ErrorConAyuda.vue';
 import { conEj } from '../utilidades/ejemplo';
 import { CodeSlash, FolderOpen, LockClosed, Sparkles } from '@vicons/ionicons5';
 import {
@@ -402,12 +404,18 @@ function alCambiarVisible(v: boolean): void {
       <NAlert v-if="modo === 'duplicar' && usaProxy(datos.tipo)" type="warning" class="alerta">
         {{ t.duplicarProxy }}
       </NAlert>
-      <NAlert v-if="errorServidor" type="error" :title="t.errorGuardar" class="alerta" closable>
-        {{ errorServidor }}
-      </NAlert>
+      <ErrorConAyuda
+        v-if="errorServidor"
+        :mensaje="errorServidor"
+        :herramienta="titulo"
+        :titulo="t.errorGuardar"
+        class="alerta"
+        closable
+      />
       <NAlert v-if="salidaNginx" type="error" :title="t.nginxFallo" class="alerta">
         <p class="ayuda-alerta">{{ t.nginxFalloAyuda }}</p>
         <pre class="salida">{{ salidaNginx }}</pre>
+        <BotonPedirAyuda :error="salidaNginx" :herramienta="t.nginxFallo" size="small" />
       </NAlert>
 
       <!-- Paso 1: sin carpeta todavía. -->
@@ -682,7 +690,7 @@ function alCambiarVisible(v: boolean): void {
 
       <template #footer>
         <div class="pie">
-          <NButton :disabled="guardando" @click="emit('cerrar')">{{
+          <NButton ghost :disabled="guardando" @click="emit('cerrar')">{{
             textos.acciones.cancelar
           }}</NButton>
           <NButton

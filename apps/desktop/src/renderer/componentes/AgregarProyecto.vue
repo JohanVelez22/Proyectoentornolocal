@@ -354,7 +354,7 @@ function alCambiarVisible(v: boolean): void {
 
     <template #footer>
       <div class="pie">
-        <NButton :disabled="clonando" @click="emit('cerrar')">{{
+        <NButton ghost :disabled="clonando" @click="emit('cerrar')">{{
           textos.acciones.cancelar
         }}</NButton>
         <NButton

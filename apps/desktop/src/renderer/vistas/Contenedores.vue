@@ -229,7 +229,13 @@ function registros(c: Contenedor): void {
           :titulo="tv.contenedoresVacio.titulo"
           :texto="tv.contenedoresVacio.texto"
         >
-          <NButton size="small" :loading="ocupado('refrescar')" @click="refrescar">
+          <NButton
+            type="primary"
+            ghost
+            size="small"
+            :loading="ocupado('refrescar')"
+            @click="refrescar"
+          >
             {{ tv.contenedoresVacio.accion }}
           </NButton>
         </EstadoVacio>

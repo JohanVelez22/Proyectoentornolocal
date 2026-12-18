@@ -259,7 +259,9 @@ onBeforeUnmount(() => {
       <NButton type="primary" :disabled="!estado" :loading="ocupado('mejorar')" @click="mejorar">
         {{ ocupado('mejorar') ? t.mejorando : t.mejorar }}
       </NButton>
-      <NButton v-if="ocupado('mejorar') && usaIa" @click="cancelar">{{ t.cancelarMejora }}</NButton>
+      <NButton ghost v-if="ocupado('mejorar') && usaIa" @click="cancelar">{{
+        t.cancelarMejora
+      }}</NButton>
     </div>
 
     <p v-if="error" class="herr-error" role="alert">{{ error }}</p>

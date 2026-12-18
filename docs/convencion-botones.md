@@ -53,6 +53,10 @@ Reglas:
 - Desinstalar y borrar con avance (Q10): las desinstalaciones y borrados largos muestran
   `ProgresoInstalacion` con `tipo="desinstalar"` (barra roja, fases reales). Si el núcleo no informa
   de avance real, la barra es indeterminada; nunca se inventan porcentajes.
+- **Todo `NButton` declara su estilo** (18 de diciembre): `type` según la acción o `ghost` si es
+  neutro. Sin nada, Naive lo pinta con otro aspecto y desentona con su fila.
+- **El primer paso de una herramienta vacía va relleno** («Elegir documento», «Abrir PDF»); una vez
+  elegido pasa a neutro, porque la acción principal ya es otra.
 
 Vigilancia:
 

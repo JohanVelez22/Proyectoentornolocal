@@ -281,9 +281,39 @@ describe('Servicios con definiciones', () => {
     expect(existsSync(path.join(datos, '.pel-inicializado'))).toBe(false);
   });
 
-  it('con el puerto ocupado lanza ErrorPuertoOcupado con alternativo 3308', async () => {
+  /** Deja la instancia como si ya se hubiera encendido alguna vez (tiene datos). */
+  const conDatos = (d: DefServicio): void => {
+    const datos = crear([d]).datos.carpetaDatos(d, '8.4.13');
+    mkdirSync(datos, { recursive: true });
+    writeFileSync(path.join(datos, '.pel-inicializado'), '');
+  };
+
+  it('recién instalado y con el puerto de otro programa: pasa a uno libre, lo guarda y avisa', async () => {
+    ocupados.set(3306, { pid: 4321, nombre: 'mysqld.exe' });
+    ocupados.set(3307, { pid: 4322, nombre: 'otro.exe' });
+    const d = defFalsa();
+    const avisos: unknown[] = [];
+    await crear([d], { avisar: (a) => avisos.push(a) }).iniciar('mysql');
+    expect(cfg.servicios.datos.mysql.puerto).toBe(3308);
+    expect(d.procesos[0]?.puerto).toBe(3308);
+    expect(avisos).toEqual([
+      expect.objectContaining({
+        nivel: 'info',
+        codigo: 'avisos.puerto_cambiado',
+        datos: expect.objectContaining({
+          servicio: 'MySQL',
+          anterior: 3306,
+          puerto: 3308,
+          programa: 'mysqld.exe',
+        }),
+      }),
+    ]);
+  });
+
+  it('con datos ya creados y el puerto ocupado no se mueve: propone el 3308', async () => {
     ocupados.set(3306, { pid: 4321, nombre: 'mysqld.exe' });
     const d = defFalsa();
+    conDatos(d);
     const err = await crear([d])
       .iniciar('mysql')
       .catch((e: unknown) => e);
@@ -297,6 +327,7 @@ describe('Servicios con definiciones', () => {
   });
 
   it('no ofrece alternativo si también está ocupado o si ya se usa el alternativo', async () => {
+    conDatos(defFalsa());
     ocupados.set(3306, { pid: 1, nombre: 'a.exe' });
     ocupados.set(3308, { pid: 2, nombre: 'b.exe' });
     const err = await crear([defFalsa()])

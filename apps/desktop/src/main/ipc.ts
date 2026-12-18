@@ -4968,6 +4968,7 @@ const TABLA: Record<RutaIpc, Manejador> = {
       : n.doctor.reparar(hallazgo, conf, alternativa, marcadas);
   },
   'doctor.ultimo': (n) => n.doctor.ultimo(),
+  'doctor.revisado': (n) => n.doctor.revisado(),
   'confianza.estado': (n) => n.estadoConfianza(),
   'confianza.nodeGlobal': (n, _s, activar, confirmacion) => {
     confirmado(confirmacion);

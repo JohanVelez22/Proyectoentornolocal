@@ -163,7 +163,7 @@ async function copiarEnlace(): Promise<void> {
     </div>
     <template #footer>
       <div class="herr-fila fin">
-        <NButton @click="emit('cerrar')">{{ estado.url ? t.aceptar : t.cancelar }}</NButton>
+        <NButton ghost @click="emit('cerrar')">{{ estado.url ? t.aceptar : t.cancelar }}</NButton>
         <NButton
           v-if="!estado.url"
           type="primary"

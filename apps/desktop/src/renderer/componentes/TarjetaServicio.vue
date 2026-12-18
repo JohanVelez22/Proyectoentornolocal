@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import BotonDoctor from './comun/BotonDoctor.vue';
+import BotonPedirAyuda from './comun/BotonPedirAyuda.vue';
 import {
   EllipsisHorizontal,
   KeyOutline,
@@ -373,7 +375,7 @@ function cambiarRedLocal(valor: boolean): void {
       <NButton
         v-if="servicioVersiones"
         text
-        size="tiny"
+        size="small"
         type="primary"
         :aria-label="t.versionesDe(nombreServicio(servicio.nombre))"
         @click="abrirVersiones"
@@ -388,7 +390,7 @@ function cambiarRedLocal(valor: boolean): void {
         @select="elegir"
       >
         <NButton
-          size="tiny"
+          size="small"
           quaternary
           circle
           :aria-label="`${textos.acciones.masAcciones}: ${nombreServicio(servicio.nombre)}`"
@@ -415,7 +417,7 @@ function cambiarRedLocal(valor: boolean): void {
           <NButton
             v-if="conPuerto"
             text
-            size="tiny"
+            size="small"
             type="primary"
             class="enlace"
             :aria-label="
@@ -446,7 +448,7 @@ function cambiarRedLocal(valor: boolean): void {
         <strong>{{ t.conflicto }}</strong>
         <span>{{ servicio.mensaje }}</span>
         <NButton
-          size="tiny"
+          size="small"
           :type="vistaServicio.principal === 'usarPuerto' ? 'primary' : 'warning'"
           ghost
           :loading="ocupado('puerto')"
@@ -466,6 +468,14 @@ function cambiarRedLocal(valor: boolean): void {
           <pre>{{ servicio.mensaje }}</pre>
         </NCollapseItem>
       </NCollapse>
+      <div class="error-salidas">
+        <BotonDoctor />
+        <BotonPedirAyuda
+          :error="servicio.mensaje"
+          :herramienta="nombreServicio(servicio.nombre)"
+          size="small"
+        />
+      </div>
     </div>
     <p v-else-if="servicio.mensaje" class="mensaje">
       {{ servicio.mensaje === MENSAJE_TERMINADO ? t.terminado : servicio.mensaje }}
@@ -599,7 +609,7 @@ function cambiarRedLocal(valor: boolean): void {
       <p class="ayuda">{{ t.dialogoPuerto.ayuda }}</p>
       <template #action>
         <div class="acciones-dialogo">
-          <NButton size="small" @click="dialogoPuerto = false">{{
+          <NButton ghost size="small" @click="dialogoPuerto = false">{{
             textos.acciones.cancelar
           }}</NButton>
           <NButton
@@ -654,7 +664,7 @@ function cambiarRedLocal(valor: boolean): void {
       />
       <template #action>
         <div class="acciones-dialogo">
-          <NButton size="small" @click="dialogoBorrar = false">{{
+          <NButton ghost size="small" @click="dialogoBorrar = false">{{
             textos.acciones.cancelar
           }}</NButton>
           <NButton
@@ -681,6 +691,12 @@ function cambiarRedLocal(valor: boolean): void {
 </template>
 
 <style scoped>
+.error-salidas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wc-esp-2);
+  margin-top: var(--wc-esp-2);
+}
 .instancias {
   margin: 0 0 var(--wc-esp-2);
   font-size: var(--wc-texto-xs);

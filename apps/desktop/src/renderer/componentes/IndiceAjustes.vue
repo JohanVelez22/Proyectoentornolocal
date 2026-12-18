@@ -90,7 +90,7 @@ const t = textos.ajustes;
 }
 .entrada:focus-visible {
   outline: 2px solid rgba(var(--acento-rgb), 0.9);
-  outline-offset: 1px;
+  outline-offset: -1px;
 }
 .entrada.activa {
   background: rgba(var(--acento-rgb), 0.12);

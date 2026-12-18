@@ -236,6 +236,20 @@ export class Servicios {
       ...(d.fsCopia ? { fsCopia: d.fsCopia } : {}),
       ...(d.reloj ? { reloj: d.reloj } : {}),
       ...(d.plazoSaludMs !== undefined ? { plazoSaludMs: d.plazoSaludMs } : {}),
+      alCambiarPuerto: (x) =>
+        d.avisar?.({
+          nivel: 'info',
+          tipo: 'puerto-ocupado',
+          codigo: 'avisos.puerto_cambiado',
+          datos: {
+            fuente: x.id,
+            servicio: x.nombre,
+            anterior: x.anterior,
+            puerto: x.puerto,
+            programa: x.programa,
+          },
+          accion: { ruta: 'servicios', foco: `servicio:${x.id}` },
+        }),
       sonda: this.sonda,
       exec: d.exec ?? ejecutorPorDefecto,
       definiciones: () => definiciones ?? DEFINICIONES,

@@ -290,7 +290,7 @@ onBeforeUnmount(() => {
 }
 .microfono.grabando:focus-visible {
   outline: 2px solid var(--acento);
-  outline-offset: 2px;
+  outline-offset: -1px;
 }
 .indicador {
   display: inline-flex;

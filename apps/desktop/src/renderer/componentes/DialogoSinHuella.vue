@@ -58,7 +58,7 @@ async function instalar(version: string, sinHuella: boolean): Promise<void> {
     <NCheckbox v-model:checked="entiendo" class="casilla">{{ t.casilla }}</NCheckbox>
     <template #footer>
       <div class="pie">
-        <NButton size="small" :disabled="ocupado('instalar')" @click="mostrar = false">
+        <NButton ghost size="small" :disabled="ocupado('instalar')" @click="mostrar = false">
           {{ textos.acciones.cancelar }}
         </NButton>
         <NButton

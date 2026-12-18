@@ -156,7 +156,9 @@ const fecha = (iso: string): string => new Date(iso).toLocaleString();
         :input-props="{ spellcheck: false }"
       />
       <div class="acciones">
-        <NButton :disabled="!cambiado" @click="borrador = guardado">{{ t.descartar }}</NButton>
+        <NButton ghost :disabled="!cambiado" @click="borrador = guardado">{{
+          t.descartar
+        }}</NButton>
         <NButton
           type="primary"
           :disabled="!cargado || !cambiado"
@@ -201,7 +203,9 @@ const fecha = (iso: string): string => new Date(iso).toLocaleString();
       <VistaDiff :diff="diff ?? ''" />
       <template #footer>
         <div class="acciones">
-          <NButton :disabled="ocupado('guardar')" @click="diff = null">{{ t.cancelar }}</NButton>
+          <NButton ghost :disabled="ocupado('guardar')" @click="diff = null">{{
+            t.cancelar
+          }}</NButton>
           <NButton type="primary" :loading="ocupado('guardar')" @click="guardar">
             {{ t.guardar }}
           </NButton>

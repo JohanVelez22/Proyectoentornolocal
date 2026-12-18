@@ -495,7 +495,9 @@ const opcionesDia = computed<SelectOption[]>(() =>
 
     <template #action>
       <div class="pie">
-        <NButton size="small" :disabled="actual === 1" @click="mover(-1)">{{ ta.atras }}</NButton>
+        <NButton ghost size="small" :disabled="actual === 1" @click="mover(-1)">{{
+          ta.atras
+        }}</NButton>
         <span class="derecha">
           <NButton
             v-if="!primeraVez && actual < 3"
@@ -593,7 +595,7 @@ const opcionesDia = computed<SelectOption[]>(() =>
 }
 .opcion:focus-visible {
   outline: 2px solid var(--acento);
-  outline-offset: 2px;
+  outline-offset: -1px;
 }
 .opcion.elegida {
   border-color: var(--acento);

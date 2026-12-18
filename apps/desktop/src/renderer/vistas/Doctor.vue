@@ -48,11 +48,19 @@ const message = useMessage();
 const { ejecutar, ocupado } = useAccion();
 useFoco();
 
+// Desde un error («Buscar la causa con Doctor»): llega ya con la revisión pedida.
+function revisarSiSePidio(): void {
+  if (!router.currentRoute?.value?.query?.['revisar']) return;
+  void router.replace({ name: 'doctor' });
+  if (!doctor.revisando) void ejecutar('revisar', () => doctor.revisar());
+}
+
 onMounted(() => {
   // Al volver de un acceso («Volver a Doctor»): el mismo desplazamiento y el elemento desde el que
   // se salió a la vista (su detalle sigue abierto: el estado vive en el store).
   const retorno = tomarRetorno('doctor');
   void ejecutar('cargar', () => doctor.cargar()).then(() => {
+    revisarSiSePidio();
     if (!retorno) return;
     restaurarDesplazamiento(retorno.scroll);
     if (retorno.scroll <= 0 && retorno.foco) {
@@ -266,20 +274,27 @@ const firefoxActivos = computed(() => conf.value?.firefox.some((p) => p.activo) 
       @update:model-value="(v: string) => (subpestana = v as 'revision' | 'confianza')"
     />
 
+    <!-- Mientras revisa no se afirma nada: «Todo en orden» solo tras una revisión terminada. -->
     <EstadoVacio
-      v-if="subpestana === 'revision' && doctor.hallazgos.length === 0"
+      v-if="subpestana === 'revision' && doctor.hallazgos.length === 0 && doctor.revisando"
       marco
-      :icono="doctor.cargado ? ShieldCheckmark : Medkit"
-      :titulo="doctor.cargado ? tv.doctorSinHallazgos.titulo : tv.doctorSinRevision.titulo"
-      :texto="doctor.cargado ? tv.doctorSinHallazgos.texto : tv.doctorSinRevision.texto"
+      :icono="Medkit"
+      :titulo="t.revisando"
+      :texto="t.descripcion"
+    />
+    <EstadoVacio
+      v-else-if="subpestana === 'revision' && doctor.hallazgos.length === 0"
+      marco
+      :icono="doctor.revisado ? ShieldCheckmark : Medkit"
+      :titulo="doctor.revisado ? tv.doctorSinHallazgos.titulo : tv.doctorSinRevision.titulo"
+      :texto="doctor.revisado ? tv.doctorSinHallazgos.texto : tv.doctorSinRevision.texto"
     >
       <NButton
-        :type="doctor.cargado ? 'default' : 'primary'"
+        :type="doctor.revisado ? 'default' : 'primary'"
         size="small"
-        :loading="doctor.revisando"
         @click="ejecutar('revisar', () => doctor.revisar())"
       >
-        {{ doctor.cargado ? tv.doctorSinHallazgos.accion : tv.doctorSinRevision.accion }}
+        {{ doctor.revisado ? tv.doctorSinHallazgos.accion : tv.doctorSinRevision.accion }}
       </NButton>
     </EstadoVacio>
     <section
@@ -414,7 +429,7 @@ const firefoxActivos = computed(() => conf.value?.firefox.some((p) => p.activo) 
       </template>
       <template #footer>
         <NSpace justify="end">
-          <NButton @click="pedido = null">{{ t.dialogo.cancelar }}</NButton>
+          <NButton ghost @click="pedido = null">{{ t.dialogo.cancelar }}</NButton>
           <NButton type="primary" :disabled="sinSeleccion" @click="aplicar">
             {{ t.dialogo.aplicar }}
           </NButton>
@@ -436,7 +451,7 @@ const firefoxActivos = computed(() => conf.value?.firefox.some((p) => p.activo) 
       </div>
       <template #footer>
         <NSpace justify="end">
-          <NButton @click="confirmacion = null">{{ tc.cancelar }}</NButton>
+          <NButton ghost @click="confirmacion = null">{{ tc.cancelar }}</NButton>
           <NButton type="primary" @click="confirmarConfianza">{{ tc.confirmar }}</NButton>
         </NSpace>
       </template>

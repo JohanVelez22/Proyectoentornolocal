@@ -101,11 +101,10 @@ async function elegir(p: PerfilUso): Promise<void> {
 }
 .perfil[aria-checked='true'] {
   background: color-mix(in srgb, rgb(var(--perfil-rgb)) 18%, var(--wc-superficie-tarjeta));
-  box-shadow: 0 0 0 3px rgba(var(--perfil-rgb), 0.12);
 }
 .perfil:focus-visible {
   outline: 2px solid var(--acento);
-  outline-offset: 2px;
+  outline-offset: -1px;
 }
 .perfil-nombre {
   display: inline-flex;

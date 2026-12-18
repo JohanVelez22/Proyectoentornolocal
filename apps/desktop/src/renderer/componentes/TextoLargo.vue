@@ -141,7 +141,7 @@ async function copiar(): Promise<void> {
 }
 .cuerpo:focus-visible {
   outline: 2px solid var(--acento);
-  outline-offset: 2px;
+  outline-offset: -1px;
 }
 .inicio {
   min-width: 0;

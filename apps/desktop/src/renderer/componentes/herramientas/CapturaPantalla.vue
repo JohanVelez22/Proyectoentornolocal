@@ -126,7 +126,7 @@ async function capturar(modo: ModoCaptura): Promise<void> {
         </div>
         <div v-if="cuenta !== null" class="cuenta" role="alert" data-cuenta>
           <span>{{ t.cuentaPantalla(cuenta) }}</span>
-          <NButton size="small" data-cancelar-cuenta @click="pararCuenta">{{
+          <NButton ghost size="small" data-cancelar-cuenta @click="pararCuenta">{{
             textos.acciones.cancelar
           }}</NButton>
         </div>

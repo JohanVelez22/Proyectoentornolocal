@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ErrorConAyuda from './comun/ErrorConAyuda.vue';
 import { CloudDownload, Refresh, StarOutline } from '@vicons/ionicons5';
 import { NAlert, NButton, NIcon, NSpin, NTag } from 'naive-ui';
 import { computed, inject, onBeforeUnmount, onMounted, ref } from 'vue';
@@ -100,9 +101,14 @@ const marcar = (ids: string[] | null): Promise<void> =>
         {{ t.actualizar }}
       </NButton>
     </div>
-    <NAlert v-if="error" type="error" closable class="bloque" @close="error = null">{{
-      error
-    }}</NAlert>
+    <ErrorConAyuda
+      v-if="error"
+      :mensaje="error"
+      :herramienta="'Git'"
+      class="bloque"
+      closable
+      @close="error = null"
+    />
     <div v-if="!datos" class="vacio"><NSpin :size="18" /></div>
     <template v-else>
       <section class="bloque" data-testid="novedades-commits">

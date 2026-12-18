@@ -245,18 +245,24 @@ const fecha = (iso: string): string =>
               <NButton size="small" type="info" ghost :loading="ocupado('probar')" @click="probar">
                 {{ t.probar }}
               </NButton>
-              <NButton size="small" @click="abrirAsistente(1)">{{ t.cambiar }}</NButton>
+              <NButton type="warning" ghost size="small" @click="abrirAsistente(1)">{{
+                t.cambiar
+              }}</NButton>
             </span>
           </div>
           <div class="fila">
             <span class="rotulo">{{ t.incluir }}</span>
             <span class="valor">{{ textoIncluir }}</span>
-            <NButton size="small" @click="abrirAsistente(2)">{{ t.cambiar }}</NButton>
+            <NButton type="warning" ghost size="small" @click="abrirAsistente(2)">{{
+              t.cambiar
+            }}</NButton>
           </div>
           <div class="fila">
             <span class="rotulo">{{ t.cuando }}</span>
             <span class="valor">{{ textoCuando }}</span>
-            <NButton size="small" @click="abrirAsistente(3)">{{ t.cambiar }}</NButton>
+            <NButton type="warning" ghost size="small" @click="abrirAsistente(3)">{{
+              t.cambiar
+            }}</NButton>
           </div>
           <div class="fila">
             <span class="rotulo">{{ t.cifrado }}</span>
@@ -272,7 +278,9 @@ const fecha = (iso: string): string =>
               >
                 {{ t.olvidar }}
               </NButton>
-              <NButton size="small" @click="abrirAsistente(3)">{{ t.cambiar }}</NButton>
+              <NButton type="warning" ghost size="small" @click="abrirAsistente(3)">{{
+                t.cambiar
+              }}</NButton>
             </span>
           </div>
         </div>

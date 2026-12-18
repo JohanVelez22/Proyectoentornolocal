@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import IconoPdf from '../iconos/IconoPdf.vue';
 import { useSoltarEnCajon } from '../../composables/useSoltarEnCajon';
 import { LIMITES_EDITOR_PDF } from '@pel/core';
 import {
@@ -1284,6 +1285,9 @@ const textoAvisosPdf = computed(() => {
           :data-relacionada="r"
           @click="irARelacionada(r)"
         >
+          <template v-if="r === 'unir' || r === 'dividir'" #icon
+            ><NIcon><IconoPdf :op="r" /></NIcon
+          ></template>
           {{ t.relacionadas[r] }}
         </NButton>
       </div>
@@ -1373,11 +1377,11 @@ const textoAvisosPdf = computed(() => {
 }
 .color.activo {
   outline: 2px solid var(--acento);
-  outline-offset: 2px;
+  outline-offset: -1px;
 }
 .color:focus-visible {
   outline: 2px solid var(--acento);
-  outline-offset: 2px;
+  outline-offset: -1px;
 }
 .campo-pequeno {
   display: flex;

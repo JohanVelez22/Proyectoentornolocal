@@ -428,7 +428,7 @@ function barras(r: EntradaRegistroTelegram): number[] {
   --tg-hora-bot: #5f6b76;
   --tg-checks: #2f8f36;
   --tg-enlace: #1c6fb8;
-  --tg-pastilla: rgba(42, 78, 50, 0.72);
+  --tg-pastilla: rgba(42, 78, 50, 0.86);
   --tg-voz: #3390ec;
   position: relative;
   overflow: hidden;
@@ -448,7 +448,7 @@ function barras(r: EntradaRegistroTelegram): number[] {
   --tg-hora-propia: #a9cbea;
   --tg-hora-bot: #93a5b5;
   --tg-checks: #7cc4ff;
-  --tg-enlace: #7cc0ff;
+  --tg-enlace: #a9d6ff;
   --tg-pastilla: rgba(24, 37, 51, 0.88);
   --tg-voz: #5aa9ee;
 }

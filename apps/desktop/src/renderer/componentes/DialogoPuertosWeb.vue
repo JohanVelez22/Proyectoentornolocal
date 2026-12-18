@@ -226,7 +226,7 @@ const estilo = { width: '460px', maxWidth: 'calc(100vw - 32px)' };
     <p class="ayuda">{{ rellenar(t.ayudaCambio, { nombre }) }}</p>
     <template #action>
       <div class="acciones-dialogo">
-        <NButton size="small" @click="emit('update:show', false)">{{
+        <NButton ghost size="small" @click="emit('update:show', false)">{{
           textos.acciones.cancelar
         }}</NButton>
         <NButton

@@ -397,7 +397,7 @@ const columnas: DataTableColumns<Fila> = [
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: var(--wc-texto-xs);
-  opacity: 0.6;
+  opacity: 0.8;
 }
 .tabla :deep(.dominio) {
   font-family: var(--fuente-mono);

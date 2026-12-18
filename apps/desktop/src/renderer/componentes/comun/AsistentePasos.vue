@@ -271,7 +271,9 @@ onBeforeUnmount(() => {
             <template v-if="motivoBloqueo(i)">
               <div v-if="p.accion" class="paso-acciones">
                 <BotonConMotivo :motivo="motivoBloqueo(i)">
-                  <NButton disabled :data-paso-accion="p.id">{{ p.accion }}</NButton>
+                  <NButton type="primary" ghost disabled :data-paso-accion="p.id">{{
+                    p.accion
+                  }}</NButton>
                 </BotonConMotivo>
               </div>
               <p class="paso-motivo" aria-hidden="true" :data-paso-motivo="p.id">
@@ -427,7 +429,7 @@ onBeforeUnmount(() => {
 .paso-abrir:focus-visible {
   border-radius: var(--wc-radio-sm);
   outline: 2px solid var(--acento);
-  outline-offset: 2px;
+  outline-offset: -1px;
 }
 .paso-explicacion,
 .paso-resumen,

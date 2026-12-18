@@ -15,6 +15,7 @@ WolfCore Dev incluye tres pantallas en el grupo **Utilidades** para diagnosticar
    - **Confianza de la CA** en Node, Python y Firefox.
    - **Archivo hosts** (bloques duplicados o sin cierre, codificación UTF-16, solo lectura, dominios faltantes).
    - **PATH del usuario**, **Visual C++** (`vcredist`), **Enlazador de C++** (para Rust/pgvector), **Antivirus**, **Cortafuegos** (reglas de entrada que dejan programas abiertos a la red; ver el paso 2) y **Servicios** en error.
+   Cuando algo falla en otra pantalla, el propio error trae **Buscar la causa con Doctor** (lo abre ya revisando) y **Pedir ayuda a Zen-Pas** (abre el asistente con la pregunta escrita, sin enviarla; también por delante de un asistente abierto).
 3. Los hallazgos se agrupan en **Errores**, **Avisos** e **Información**, cada uno con **Lo que se vio** (evidencia).
 4. En cada hallazgo reparable, pulse **Reparar** (o **Mover el puerto de WolfCore Dev** si prefiere no tocar un programa externo): se abre **Confirmar la reparación** mostrando exactamente qué se hará y si Windows pedirá administrador. Nada cambia hasta que pulse **Aplicar**.
 5. En hallazgos que WolfCore Dev nunca cambia solo (exclusiones de antivirus, rangos reservados o Build Tools), pulse **Copiar comando** para ejecutarlo usted mismo en una consola de administrador si lo decide.

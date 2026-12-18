@@ -153,13 +153,21 @@ function cambiarNiveles(v: (string | number)[]): void {
     <!-- Sin origen elegido no hay nada que pausar, copiar ni limpiar: la barra aparece con los datos. -->
     <div v-if="registros.actual" class="acciones">
       <NSpace :size="8">
-        <NButton size="small" :disabled="!registros.actual" @click="alternarPausa">
+        <NButton
+          type="warning"
+          ghost
+          size="small"
+          :disabled="!registros.actual"
+          @click="alternarPausa"
+        >
           <template #icon
             ><NIcon><component :is="registros.pausado ? Play : Pause" /></NIcon
           ></template>
           {{ registros.pausado ? t.reanudar : t.pausar }}
         </NButton>
         <NButton
+          type="info"
+          ghost
           size="small"
           :disabled="!registros.visibles.length"
           :loading="ocupado('copiar')"
@@ -170,7 +178,13 @@ function cambiarNiveles(v: (string | number)[]): void {
           ></template>
           {{ t.copiar }}
         </NButton>
-        <NButton size="small" :disabled="!registros.lineas.length" @click="registros.limpiar()">
+        <NButton
+          type="error"
+          ghost
+          size="small"
+          :disabled="!registros.lineas.length"
+          @click="registros.limpiar()"
+        >
           <template #icon
             ><NIcon><Trash /></NIcon
           ></template>
@@ -318,7 +332,7 @@ function cambiarNiveles(v: (string | number)[]): void {
 }
 .visor:focus-visible {
   outline: 2px solid #6470e0;
-  outline-offset: 2px;
+  outline-offset: -1px;
 }
 .nivel-error {
   color: var(--color-error);

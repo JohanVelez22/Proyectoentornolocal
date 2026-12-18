@@ -428,7 +428,7 @@ const claseLinea = (tipo: 'igual' | 'mas' | 'menos' | 'omitido'): string =>
 }
 .enfocada {
   outline: 2px solid var(--acento);
-  outline-offset: 2px;
+  outline-offset: -1px;
 }
 .omitido {
   opacity: 0.7;

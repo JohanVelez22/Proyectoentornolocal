@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BotonPedirAyuda from './comun/BotonPedirAyuda.vue';
 import {
   CheckmarkCircle,
   ChevronDown,
@@ -27,6 +28,10 @@ const emit = defineEmits<{ reintentar: [pasoId: string]; omitir: [pasoId: string
 const t = textos.proyectos;
 const abierto = ref(false);
 const etiqueta = computed(() => etiquetaPaso(props.paso));
+/** Para pedir ayuda: lo que dijo el paso y el final de su registro, que es donde está la causa. */
+const detalleError = computed(() =>
+  [props.paso.mensaje ?? '', ...props.paso.log.slice(-6)].filter(Boolean).join(' · '),
+);
 const lineas = computed(() => props.paso.log.map((texto, n) => ({ n, texto })));
 
 // El registro se abre solo cuando el paso empieza a correr o falla.
@@ -74,6 +79,11 @@ watch(
             {{ t.asistente.omitir }}
           </NButton>
         </template>
+        <BotonPedirAyuda
+          v-if="paso.estado === 'error'"
+          :error="detalleError"
+          :herramienta="etiqueta"
+        />
         <NButton
           v-if="paso.log.length"
           size="tiny"

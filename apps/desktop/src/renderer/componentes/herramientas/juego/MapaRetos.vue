@@ -131,7 +131,7 @@ const descripcion = (r: RetoTablero): string =>
 }
 .nodo:focus-visible {
   outline: 2px solid var(--acento);
-  outline-offset: 2px;
+  outline-offset: -1px;
 }
 .nodo.superado {
   border-color: var(--texto-ok);

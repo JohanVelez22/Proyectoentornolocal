@@ -563,7 +563,7 @@ async function abrirRecibidos(): Promise<void> {
       }}</NAlert>
       <template #footer>
         <div class="botones">
-          <NButton ref="botonCancelar" @click="confirmando = false">{{
+          <NButton ghost ref="botonCancelar" @click="confirmando = false">{{
             textos.acciones.cancelar
           }}</NButton>
           <NButton type="warning" data-testid="compartir-ftp-confirmar" @click="compartir">{{

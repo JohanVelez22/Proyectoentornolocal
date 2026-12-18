@@ -137,7 +137,7 @@ async function hacerCommit(): Promise<void> {
     <template #footer>
       <div class="pie">
         <span class="tenue">{{ t.commitAyuda }}</span>
-        <NButton @click="mostrar = false">{{ textos.acciones.cancelar }}</NButton>
+        <NButton ghost @click="mostrar = false">{{ textos.acciones.cancelar }}</NButton>
         <NButton
           type="primary"
           :loading="ocupado('commit')"

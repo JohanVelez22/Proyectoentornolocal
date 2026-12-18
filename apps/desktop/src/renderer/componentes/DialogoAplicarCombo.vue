@@ -121,7 +121,7 @@ async function aplicar(): Promise<void> {
     </template>
     <template #footer>
       <div class="pie">
-        <NButton :disabled="ocupado('aplicar')" @click="mostrar = false">
+        <NButton ghost :disabled="ocupado('aplicar')" @click="mostrar = false">
           {{ textos.acciones.cancelar }}
         </NButton>
         <NButton

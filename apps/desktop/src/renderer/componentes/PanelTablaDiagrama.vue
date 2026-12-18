@@ -307,7 +307,7 @@ ul {
 }
 .salto:focus-visible {
   outline: 2px solid var(--acento);
-  outline-offset: 2px;
+  outline-offset: -1px;
 }
 .pie {
   padding: var(--wc-esp-2) var(--wc-esp-3);

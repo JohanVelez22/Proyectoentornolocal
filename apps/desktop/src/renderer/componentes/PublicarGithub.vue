@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ErrorConAyuda from './comun/ErrorConAyuda.vue';
 import { CheckmarkCircle, CloudUpload, Refresh, Warning } from '@vicons/ionicons5';
 import {
   NAlert,
@@ -227,7 +228,13 @@ function abrir(): void {
     data-testid="publicar-github-dialogo"
   >
     <div class="publicar">
-      <NAlert v-if="error" type="error" closable @close="error = null">{{ error }}</NAlert>
+      <ErrorConAyuda
+        v-if="error"
+        :mensaje="error"
+        :herramienta="t.titulo"
+        closable
+        @close="error = null"
+      />
 
       <!-- 1. Revisar: conexión, nombre, visibilidad, .gitignore y archivos. -->
       <template v-if="paso === 'revisar'">

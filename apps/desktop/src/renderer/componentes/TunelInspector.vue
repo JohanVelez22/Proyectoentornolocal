@@ -172,7 +172,7 @@ function volver(): void {
 }
 .tarjeta-inspector.resaltada {
   border-color: rgba(var(--acento-rgb), 0.55);
-  box-shadow: 0 0 0 3px rgba(var(--acento-rgb), 0.12);
+  background: rgba(var(--acento-rgb), 0.08);
 }
 .cabeza {
   display: flex;

@@ -209,7 +209,7 @@ async function elegirAcento(color: string | null): Promise<void> {
   background: var(--muestra);
   color: #fff;
   cursor: pointer;
-  outline-offset: 2px;
+  outline-offset: -1px;
   transition:
     transform var(--transicion) ease,
     box-shadow var(--transicion) ease;

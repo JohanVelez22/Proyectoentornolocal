@@ -221,6 +221,10 @@ const ES: Diccionario = {
           ? `PHP ${limpio(d['rama'], '?')}: el cambio ya estaba hecho y se dio por bueno. Abra Servicios para comprobar que todo funciona.`
           : `PHP ${limpio(d['rama'], '?')}: el cambio no había terminado y se volvió a la versión que tenía. Abra Servicios para comprobar que todo funciona.`,
     }),
+    'avisos.puerto_cambiado': (d) => ({
+      titulo: `${limpio(d['servicio'], '?')} usará el puerto ${limpio(d['puerto'], '?')}`,
+      cuerpo: `${limpio(d['programa'], 'otro programa')} ya usa el puerto ${limpio(d['anterior'], '?')}. No se tocó: ${limpio(d['servicio'], '?')} quedó en el ${limpio(d['puerto'], '?')} y los proyectos nuevos lo toman solos.`,
+    }),
     'avisos.puerto_ocupado': (d) => ({
       titulo: 'Puerto ocupado',
       cuerpo: `El puerto ${limpio(d['puerto'], '?')} lo usa ${limpio(d['nombre'], 'otro programa')}: no se pudo iniciar el servicio.`,
@@ -468,6 +472,10 @@ const EN: Diccionario = {
         d['accion'] === 'terminado'
           ? `PHP ${limpio(d['rama'], '?')}: the change was already done and was kept. Open Services to check that everything works.`
           : `PHP ${limpio(d['rama'], '?')}: the change had not finished and the previous version was restored. Open Services to check that everything works.`,
+    }),
+    'avisos.puerto_cambiado': (d) => ({
+      titulo: `${limpio(d['servicio'], '?')} will use port ${limpio(d['puerto'], '?')}`,
+      cuerpo: `${limpio(d['programa'], 'another program')} already uses port ${limpio(d['anterior'], '?')}. It was left alone: ${limpio(d['servicio'], '?')} now uses ${limpio(d['puerto'], '?')}, and new projects pick it up on their own.`,
     }),
     'avisos.puerto_ocupado': (d) => ({
       titulo: 'Port in use',
@@ -717,6 +725,10 @@ const PT: Diccionario = {
         d['accion'] === 'terminado'
           ? `PHP ${limpio(d['rama'], '?')}: a mudança já estava feita e foi aceite. Abra Serviços para verificar que tudo funciona.`
           : `PHP ${limpio(d['rama'], '?')}: a mudança não tinha terminado e voltou-se à versão anterior. Abra Serviços para verificar que tudo funciona.`,
+    }),
+    'avisos.puerto_cambiado': (d) => ({
+      titulo: `${limpio(d['servicio'], '?')} usará a porta ${limpio(d['puerto'], '?')}`,
+      cuerpo: `${limpio(d['programa'], 'outro programa')} já usa a porta ${limpio(d['anterior'], '?')}. Não foi alterado: ${limpio(d['servicio'], '?')} ficou na ${limpio(d['puerto'], '?')} e os projetos novos a usam automaticamente.`,
     }),
     'avisos.puerto_ocupado': (d) => ({
       titulo: 'Porta ocupada',
@@ -974,6 +986,10 @@ const FR: Diccionario = {
           ? `PHP ${limpio(d['rama'], '?')}: le changement était déjà fait et a été conservé. Ouvrez Services pour vérifier que tout fonctionne.`
           : `PHP ${limpio(d['rama'], '?')}: le changement n’était pas terminé et la version précédente a été rétablie. Ouvrez Services pour vérifier que tout fonctionne.`,
     }),
+    'avisos.puerto_cambiado': (d) => ({
+      titulo: `${limpio(d['servicio'], '?')} utilisera le port ${limpio(d['puerto'], '?')}`,
+      cuerpo: `${limpio(d['programa'], 'un autre programme')} utilise déjà le port ${limpio(d['anterior'], '?')}. Il n’a pas été modifié : ${limpio(d['servicio'], '?')} est passé au ${limpio(d['puerto'], '?')} et les nouveaux projets l’utilisent automatiquement.`,
+    }),
     'avisos.puerto_ocupado': (d) => ({
       titulo: 'Port occupé',
       cuerpo: `Le port ${limpio(d['puerto'], '?')} est utilisé par ${limpio(d['nombre'], 'un autre programme')} : le service n’a pas pu démarrer.`,
@@ -1230,6 +1246,10 @@ const DE: Diccionario = {
           ? `PHP ${limpio(d['rama'], '?')}: die Änderung war bereits abgeschlossen und wurde beibehalten. Öffnen Sie Dienste, um zu prüfen, ob alles funktioniert.`
           : `PHP ${limpio(d['rama'], '?')}: die Änderung war nicht abgeschlossen und die vorherige Version wurde wiederhergestellt. Öffnen Sie Dienste, um zu prüfen, ob alles funktioniert.`,
     }),
+    'avisos.puerto_cambiado': (d) => ({
+      titulo: `${limpio(d['servicio'], '?')} verwendet Port ${limpio(d['puerto'], '?')}`,
+      cuerpo: `${limpio(d['programa'], 'einem anderen Programm')} verwendet bereits Port ${limpio(d['anterior'], '?')}. Daran wurde nichts geändert: ${limpio(d['servicio'], '?')} nutzt jetzt ${limpio(d['puerto'], '?')}, neue Projekte übernehmen ihn automatisch.`,
+    }),
     'avisos.puerto_ocupado': (d) => ({
       titulo: 'Port belegt',
       cuerpo: `Port ${limpio(d['puerto'], '?')} wird von ${limpio(d['nombre'], 'einem anderen Programm')} verwendet: Der Dienst konnte nicht starten.`,
@@ -1484,6 +1504,10 @@ const IT: Diccionario = {
           ? `PHP ${limpio(d['rama'], '?')}: il cambio era già completo ed è stato mantenuto. Apra Servizi per verificare che tutto funzioni.`
           : `PHP ${limpio(d['rama'], '?')}: il cambio non era terminato ed è stata ripristinata la versione precedente. Apra Servizi per verificare che tutto funzioni.`,
     }),
+    'avisos.puerto_cambiado': (d) => ({
+      titulo: `${limpio(d['servicio'], '?')} userà la porta ${limpio(d['puerto'], '?')}`,
+      cuerpo: `${limpio(d['programa'], 'un altro programma')} usa già la porta ${limpio(d['anterior'], '?')}. Non è stato modificato: ${limpio(d['servicio'], '?')} ora usa la ${limpio(d['puerto'], '?')} e i nuovi progetti la prendono da soli.`,
+    }),
     'avisos.puerto_ocupado': (d) => ({
       titulo: 'Porta occupata',
       cuerpo: `La porta ${limpio(d['puerto'], '?')} è usata da ${limpio(d['nombre'], 'un altro programma')}: impossibile avviare il servizio.`,
@@ -1736,6 +1760,10 @@ const RU: Diccionario = {
           ? `PHP ${limpio(d['rama'], '?')}: смена уже была выполнена и принята. Откройте «Службы», чтобы убедиться, что всё работает.`
           : `PHP ${limpio(d['rama'], '?')}: смена не завершилась, и возвращена предыдущая версия. Откройте «Службы», чтобы убедиться, что всё работает.`,
     }),
+    'avisos.puerto_cambiado': (d) => ({
+      titulo: `${limpio(d['servicio'], '?')} будет использовать порт ${limpio(d['puerto'], '?')}`,
+      cuerpo: `${limpio(d['programa'], 'другой программой')} уже использует порт ${limpio(d['anterior'], '?')}. Его не трогали: ${limpio(d['servicio'], '?')} теперь на порту ${limpio(d['puerto'], '?')}, новые проекты подхватят его сами.`,
+    }),
     'avisos.puerto_ocupado': (d) => ({
       titulo: 'Порт занят',
       cuerpo: `Порт ${limpio(d['puerto'], '?')} используется ${limpio(d['nombre'], 'другой программой')}: не удалось запустить службу.`,
@@ -1979,6 +2007,10 @@ const ZH: Diccionario = {
         d['accion'] === 'terminado'
           ? `PHP ${limpio(d['rama'], '?')}：切换已完成并予以保留. 请打开“服务”确认一切正常。`
           : `PHP ${limpio(d['rama'], '?')}：切换未完成，已还原为之前的版本. 请打开“服务”确认一切正常。`,
+    }),
+    'avisos.puerto_cambiado': (d) => ({
+      titulo: `${limpio(d['servicio'], '?')} 将使用端口 ${limpio(d['puerto'], '?')}`,
+      cuerpo: `${limpio(d['programa'], '其他程序')} 已占用端口 ${limpio(d['anterior'], '?')}，未作改动。${limpio(d['servicio'], '?')} 改用 ${limpio(d['puerto'], '?')}，新项目会自动使用它。`,
     }),
     'avisos.puerto_ocupado': (d) => ({
       titulo: '端口被占用',
@@ -2230,6 +2262,10 @@ const JA: Diccionario = {
           ? `PHP ${limpio(d['rama'], '?')}：切り替えはすでに完了しており、そのまま採用しました. サービスを開いて、すべて正常に動作しているかご確認ください。`
           : `PHP ${limpio(d['rama'], '?')}：切り替えが完了していなかったため、以前のバージョンに戻しました. サービスを開いて、すべて正常に動作しているかご確認ください。`,
     }),
+    'avisos.puerto_cambiado': (d) => ({
+      titulo: `${limpio(d['servicio'], '?')} はポート ${limpio(d['puerto'], '?')} を使います`,
+      cuerpo: `${limpio(d['programa'], '別のプログラム')} がすでにポート ${limpio(d['anterior'], '?')} を使っています。そちらは変更していません。${limpio(d['servicio'], '?')} は ${limpio(d['puerto'], '?')} を使い、新しいプロジェクトにも自動で反映されます。`,
+    }),
     'avisos.puerto_ocupado': (d) => ({
       titulo: 'ポートが使用中です',
       cuerpo: `ポート ${limpio(d['puerto'], '?')} は ${limpio(d['nombre'], '別のプログラム')} が使用しているため、サービスを起動できませんでした。`,
@@ -2478,6 +2514,10 @@ const KO: Diccionario = {
           ? `PHP ${limpio(d['rama'], '?')}: 전환이 이미 끝나 있어 그대로 유지했습니다. 서비스를 열어 모든 것이 정상인지 확인해 주세요.`
           : `PHP ${limpio(d['rama'], '?')}: 전환이 끝나지 않아 이전 버전으로 되돌렸습니다. 서비스를 열어 모든 것이 정상인지 확인해 주세요.`,
     }),
+    'avisos.puerto_cambiado': (d) => ({
+      titulo: `${limpio(d['servicio'], '?')}에서 포트 ${limpio(d['puerto'], '?')} 사용`,
+      cuerpo: `${limpio(d['programa'], '다른 프로그램')}에서 이미 포트 ${limpio(d['anterior'], '?')}을(를) 사용 중이며 변경하지 않았습니다. ${limpio(d['servicio'], '?')}은(는) ${limpio(d['puerto'], '?')}을(를) 사용하고 새 프로젝트에도 자동으로 적용됩니다.`,
+    }),
     'avisos.puerto_ocupado': (d) => ({
       titulo: '포트가 사용 중입니다',
       cuerpo: `${limpio(d['puerto'], '?')} 포트를 ${limpio(d['nombre'], '다른 프로그램')}에서 사용 중이어서 서비스를 시작할 수 없습니다.`,
@@ -2724,6 +2764,10 @@ const HI: Diccionario = {
         d['accion'] === 'terminado'
           ? `PHP ${limpio(d['rama'], '?')}: बदलाव पहले ही हो चुका था और उसे रखा गया. सब कुछ ठीक चल रहा है यह देखने के लिए सेवाएँ खोलें।`
           : `PHP ${limpio(d['rama'], '?')}: बदलाव पूरा नहीं हुआ था और पिछला संस्करण बहाल किया गया. सब कुछ ठीक चल रहा है यह देखने के लिए सेवाएँ खोलें।`,
+    }),
+    'avisos.puerto_cambiado': (d) => ({
+      titulo: `${limpio(d['servicio'], '?')} पोर्ट ${limpio(d['puerto'], '?')} का उपयोग करेगा`,
+      cuerpo: `${limpio(d['programa'], 'किसी अन्य प्रोग्राम')} पहले से पोर्ट ${limpio(d['anterior'], '?')} का उपयोग कर रहा है। उसे नहीं बदला गया: ${limpio(d['servicio'], '?')} अब ${limpio(d['puerto'], '?')} पर है और नए प्रोजेक्ट इसे अपने आप लेते हैं।`,
     }),
     'avisos.puerto_ocupado': (d) => ({
       titulo: 'पोर्ट व्यस्त है',
@@ -2976,6 +3020,10 @@ const TR: Diccionario = {
           ? `PHP ${limpio(d['rama'], '?')}: değişiklik zaten tamamlanmıştı ve korundu. Her şeyin çalıştığını denetlemek için Hizmetler’i açın.`
           : `PHP ${limpio(d['rama'], '?')}: değişiklik tamamlanmamıştı ve önceki sürüm geri yüklendi. Her şeyin çalıştığını denetlemek için Hizmetler’i açın.`,
     }),
+    'avisos.puerto_cambiado': (d) => ({
+      titulo: `${limpio(d['servicio'], '?')} ${limpio(d['puerto'], '?')} bağlantı noktasını kullanacak`,
+      cuerpo: `${limpio(d['programa'], 'başka bir program')} zaten ${limpio(d['anterior'], '?')} bağlantı noktasını kullanıyor. Ona dokunulmadı: ${limpio(d['servicio'], '?')} artık ${limpio(d['puerto'], '?')} kullanıyor ve yeni projeler bunu kendiliğinden alır.`,
+    }),
     'avisos.puerto_ocupado': (d) => ({
       titulo: 'Bağlantı noktası kullanımda',
       cuerpo: `${limpio(d['puerto'], '?')} bağlantı noktasını ${limpio(d['nombre'], 'başka bir program')} kullanıyor: hizmet başlatılamadı.`,
@@ -3226,6 +3274,10 @@ const ID: Diccionario = {
           ? `PHP ${limpio(d['rama'], '?')}: perubahan sudah selesai dan dipertahankan. Buka Layanan untuk memastikan semuanya berfungsi.`
           : `PHP ${limpio(d['rama'], '?')}: perubahan belum selesai dan versi sebelumnya dipulihkan. Buka Layanan untuk memastikan semuanya berfungsi.`,
     }),
+    'avisos.puerto_cambiado': (d) => ({
+      titulo: `${limpio(d['servicio'], '?')} akan memakai port ${limpio(d['puerto'], '?')}`,
+      cuerpo: `${limpio(d['programa'], 'program lain')} sudah memakai port ${limpio(d['anterior'], '?')}. Itu tidak diubah: ${limpio(d['servicio'], '?')} kini memakai ${limpio(d['puerto'], '?')} dan proyek baru mengambilnya otomatis.`,
+    }),
     'avisos.puerto_ocupado': (d) => ({
       titulo: 'Port sedang digunakan',
       cuerpo: `Port ${limpio(d['puerto'], '?')} digunakan oleh ${limpio(d['nombre'], 'program lain')}: layanan tidak dapat dimulai.`,
@@ -3475,6 +3527,10 @@ const PL: Diccionario = {
         d['accion'] === 'terminado'
           ? `PHP ${limpio(d['rama'], '?')}: zmiana była już wykonana i została zachowana. Proszę otworzyć Usługi, aby sprawdzić, czy wszystko działa.`
           : `PHP ${limpio(d['rama'], '?')}: zmiana nie została ukończona i przywrócono poprzednią wersję. Proszę otworzyć Usługi, aby sprawdzić, czy wszystko działa.`,
+    }),
+    'avisos.puerto_cambiado': (d) => ({
+      titulo: `${limpio(d['servicio'], '?')} użyje portu ${limpio(d['puerto'], '?')}`,
+      cuerpo: `${limpio(d['programa'], 'inny program')} używa już portu ${limpio(d['anterior'], '?')}. Nic w nim nie zmieniono: ${limpio(d['servicio'], '?')} działa teraz na ${limpio(d['puerto'], '?')}, a nowe projekty przejmą go same.`,
     }),
     'avisos.puerto_ocupado': (d) => ({
       titulo: 'Port jest zajęty',
@@ -3727,6 +3783,10 @@ const NL: Diccionario = {
           ? `PHP ${limpio(d['rama'], '?')}: de wijziging was al klaar en is behouden. Open Services om te controleren of alles werkt.`
           : `PHP ${limpio(d['rama'], '?')}: de wijziging was niet voltooid en de vorige versie is hersteld. Open Services om te controleren of alles werkt.`,
     }),
+    'avisos.puerto_cambiado': (d) => ({
+      titulo: `${limpio(d['servicio'], '?')} gebruikt poort ${limpio(d['puerto'], '?')}`,
+      cuerpo: `${limpio(d['programa'], 'een ander programma')} gebruikt poort ${limpio(d['anterior'], '?')} al. Daar is niets aan veranderd: ${limpio(d['servicio'], '?')} gebruikt nu ${limpio(d['puerto'], '?')} en nieuwe projecten nemen dat vanzelf over.`,
+    }),
     'avisos.puerto_ocupado': (d) => ({
       titulo: 'Poort in gebruik',
       cuerpo: `Poort ${limpio(d['puerto'], '?')} wordt gebruikt door ${limpio(d['nombre'], 'een ander programma')}: de dienst kon niet worden gestart.`,
@@ -3978,6 +4038,10 @@ const UK: Diccionario = {
         d['accion'] === 'terminado'
           ? `PHP ${limpio(d['rama'], '?')}: зміну вже було виконано, і її збережено. Відкрийте «Служби», щоб переконатися, що все працює.`
           : `PHP ${limpio(d['rama'], '?')}: зміну не було завершено, і повернуто попередню версію. Відкрийте «Служби», щоб переконатися, що все працює.`,
+    }),
+    'avisos.puerto_cambiado': (d) => ({
+      titulo: `${limpio(d['servicio'], '?')} використовуватиме порт ${limpio(d['puerto'], '?')}`,
+      cuerpo: `${limpio(d['programa'], 'інша програма')} уже використовує порт ${limpio(d['anterior'], '?')}. Його не змінювали: ${limpio(d['servicio'], '?')} тепер на порту ${limpio(d['puerto'], '?')}, нові проєкти підхоплять його самі.`,
     }),
     'avisos.puerto_ocupado': (d) => ({
       titulo: 'Порт зайнято',

@@ -699,9 +699,14 @@ export class ServidorMcp {
       }
       if (!this.tokenValido(req.headers.authorization)) {
         this.avisarTokenRechazado(req.headers.authorization);
-        responder(res, 401, 'Falta el token o no es válido.', {
-          'WWW-Authenticate': 'Bearer realm="wolfcore"',
-        });
+        responder(
+          res,
+          401,
+          'Falta el token o no es válido. Abra el asistente desde WolfCore Dev (IA › Agentes › Abrir en un proyecto) para que reciba el token.',
+          {
+            'WWW-Authenticate': 'Bearer realm="wolfcore"',
+          },
+        );
         return;
       }
       // Sin sesiones: no hay flujo SSE por GET ni cierre de sesión por DELETE.

@@ -363,7 +363,7 @@ const hayNodos = computed(() => (diagrama.value?.nodos.length ?? 0) > 0);
 
     <div v-else-if="error" class="error" role="alert">
       <span>{{ d.error }}</span>
-      <NButton size="small" @click="cargar">{{ t.reintentar }}</NButton>
+      <NButton type="info" ghost size="small" @click="cargar">{{ t.reintentar }}</NButton>
     </div>
 
     <EstadoVacio
@@ -565,7 +565,7 @@ const hayNodos = computed(() => (diagrama.value?.nodos.length ?? 0) > 0);
 }
 .lienzo :deep(.vue-flow__node:focus-visible) {
   outline: 2px solid var(--acento);
-  outline-offset: 2px;
+  outline-offset: -1px;
 }
 </style>
 

@@ -578,7 +578,7 @@ function confirmar(): void {
       }}</NCheckbox>
       <template #footer>
         <div class="wsb-botones">
-          <NButton data-testid="sandbox-activar-cancelar" @click="dialogoActivar = false">{{
+          <NButton ghost data-testid="sandbox-activar-cancelar" @click="dialogoActivar = false">{{
             textos.acciones.cancelar
           }}</NButton>
           <NButton
@@ -605,7 +605,7 @@ function confirmar(): void {
       <p>{{ t.dlgReinicioTexto }}</p>
       <template #footer>
         <div class="wsb-botones">
-          <NButton @click="dialogoReiniciar = false">{{ textos.acciones.cancelar }}</NButton>
+          <NButton ghost @click="dialogoReiniciar = false">{{ textos.acciones.cancelar }}</NButton>
           <NButton
             type="warning"
             data-testid="sandbox-reinicio-confirmar"
@@ -654,7 +654,7 @@ function confirmar(): void {
       </template>
       <template #footer>
         <div class="wsb-botones">
-          <NButton :disabled="ocupado('abrir')" @click="confirmacion = null">{{
+          <NButton ghost :disabled="ocupado('abrir')" @click="confirmacion = null">{{
             textos.acciones.cancelar
           }}</NButton>
           <NButton

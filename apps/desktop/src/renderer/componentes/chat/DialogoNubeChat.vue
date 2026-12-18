@@ -36,7 +36,7 @@ const nombres = computed(() => (props.proveedores ?? []).map((p) => p.nombre).jo
     </div>
     <template #footer>
       <div class="pie">
-        <NButton data-testid="nube-cancelar" @click="emit('decidir', false)">
+        <NButton ghost data-testid="nube-cancelar" @click="emit('decidir', false)">
           {{ t.cancelar }}
         </NButton>
         <NButton type="primary" data-testid="nube-aceptar" @click="emit('decidir', true)">

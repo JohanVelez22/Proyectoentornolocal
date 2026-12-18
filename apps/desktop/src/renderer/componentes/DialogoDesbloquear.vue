@@ -116,7 +116,7 @@ async function resolver(): Promise<void> {
     />
     <template #footer>
       <div class="pie">
-        <NButton size="small" :disabled="ocupado('resolver')" @click="mostrar = false">
+        <NButton ghost size="small" :disabled="ocupado('resolver')" @click="mostrar = false">
           {{ textos.acciones.cancelar }}
         </NButton>
         <NButton

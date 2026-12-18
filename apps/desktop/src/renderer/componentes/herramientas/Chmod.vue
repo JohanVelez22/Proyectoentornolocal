@@ -220,7 +220,7 @@ function copiar(texto: string): void {
 }
 .chmod-tabla thead th {
   font-size: 12px;
-  opacity: 0.72;
+  opacity: 0.85;
 }
 .chmod-especiales {
   display: flex;

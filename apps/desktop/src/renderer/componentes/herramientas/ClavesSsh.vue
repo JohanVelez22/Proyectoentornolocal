@@ -151,7 +151,13 @@ onMounted(cargar);
                 >{{ c.tipo }} · {{ c.comentario === '' ? t.sinEtiqueta : c.comentario }}</span
               >
             </div>
-            <NButton size="small" data-testid="ssh-copiar" @click="copiar(c.publica)">
+            <NButton
+              type="info"
+              ghost
+              size="small"
+              data-testid="ssh-copiar"
+              @click="copiar(c.publica)"
+            >
               <template #icon
                 ><NIcon><Copy /></NIcon
               ></template>
@@ -244,6 +250,8 @@ onMounted(cargar);
         <p class="parrafo">{{ t.hecho.texto(creada.archivo) }}</p>
         <p class="parrafo">{{ t.hecho.privada }}</p>
         <NButton
+          type="info"
+          ghost
           class="copiar-nueva"
           size="small"
           data-testid="ssh-copiar-nueva"

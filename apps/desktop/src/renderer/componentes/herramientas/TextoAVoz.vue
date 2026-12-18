@@ -399,6 +399,8 @@ onBeforeUnmount(() => {
 
       <div class="herr-fila">
         <NButton
+          type="info"
+          ghost
           :disabled="!puedeEscuchar"
           :loading="ocupado('sintetizar')"
           data-testid="voz-escuchar"

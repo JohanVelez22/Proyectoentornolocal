@@ -67,6 +67,7 @@ describe('IPC del Doctor y de la confianza', () => {
       'doctor.revisar',
       'doctor.reparar',
       'doctor.ultimo',
+      'doctor.revisado',
       'confianza.estado',
       'confianza.nodeGlobal',
       'confianza.firefox',
@@ -215,6 +216,17 @@ describe('store del Doctor', () => {
       },
     };
     (globalThis as unknown as { window: unknown }).window = { entorno: api };
+  });
+
+  it('sin hallazgos solo es «todo en orden» si hubo una revisión completa', async () => {
+    const d = useDoctor();
+    api['doctor']!['ultimo'] = vi.fn(async () => []);
+    api['doctor']!['revisado'] = vi.fn(async () => false);
+    await d.cargar();
+    expect(d.revisado).toBe(false);
+    api['doctor']!['revisado'] = vi.fn(async () => true);
+    await d.cargar();
+    expect(d.revisado).toBe(true);
   });
 
   it('revisar agrupa por gravedad (errores primero)', async () => {

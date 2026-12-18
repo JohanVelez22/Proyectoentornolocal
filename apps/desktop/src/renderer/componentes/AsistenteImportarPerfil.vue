@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ErrorConAyuda from './comun/ErrorConAyuda.vue';
 import { nombreDeRuta } from '@pel/core';
 import {
   NAlert,
@@ -346,17 +347,27 @@ const tipoDe = (e: string): 'success' | 'warning' | 'error' | 'default' =>
       <div class="archivo">
         <span v-if="archivo" class="nombre" :title="archivo">{{ nombreArchivo }}</span>
         <span v-else class="vacio">{{ t.archivo.ninguno }}</span>
-        <NButton :loading="cargando" @click="elegirArchivo">{{
+        <NButton ghost :loading="cargando" @click="elegirArchivo">{{
           archivo ? t.archivo.cambiar : t.archivo.elegir
         }}</NButton>
       </div>
       <p v-if="cargando" class="estado"><NSpin :size="16" /> {{ t.archivo.leyendo }}</p>
-      <NAlert v-if="errorVista" type="error" class="bloque">{{ errorVista }}</NAlert>
+      <ErrorConAyuda
+        v-if="errorVista"
+        :mensaje="errorVista"
+        :herramienta="t.titulo"
+        class="bloque"
+      />
     </template>
 
     <!-- 2 · Revisar -->
     <template v-else-if="fase === 'revisar' && vista">
-      <NAlert v-if="errorVista" type="error" class="bloque">{{ errorVista }}</NAlert>
+      <ErrorConAyuda
+        v-if="errorVista"
+        :mensaje="errorVista"
+        :herramienta="t.titulo"
+        class="bloque"
+      />
       <p class="intro">
         {{ t.origen(fechaLegible(vista.creado), vista.origen.sistema) }}
         <template v-if="vista.ignoradas > 0"> {{ t.ignoradas(vista.ignoradas) }}</template>
@@ -564,9 +575,12 @@ const tipoDe = (e: string): 'success' | 'warning' | 'error' | 'default' =>
     <!-- 4 · Resultado -->
     <template v-else-if="fase === 'fin'">
       <h3 class="subtitulo">{{ t.resultado.titulo }}</h3>
-      <NAlert v-if="errorImportar" type="error" :title="t.resultado.error">{{
-        errorImportar
-      }}</NAlert>
+      <ErrorConAyuda
+        v-if="errorImportar"
+        :mensaje="errorImportar"
+        :herramienta="t.titulo"
+        :titulo="t.resultado.error"
+      />
       <template v-else-if="resultado && resumen">
         <p class="intro">
           {{
@@ -705,11 +719,11 @@ const tipoDe = (e: string): 'success' | 'warning' | 'error' | 'default' =>
     <template #footer>
       <div class="pie">
         <template v-if="fase === 'archivo'">
-          <NButton @click="cerrar">{{ textos.acciones.cancelar }}</NButton>
+          <NButton ghost @click="cerrar">{{ textos.acciones.cancelar }}</NButton>
         </template>
         <template v-else-if="fase === 'revisar'">
-          <NButton @click="cerrar">{{ textos.acciones.cancelar }}</NButton>
-          <NButton :disabled="cargando" @click="reiniciar">{{ t.archivo.cambiar }}</NButton>
+          <NButton ghost @click="cerrar">{{ textos.acciones.cancelar }}</NButton>
+          <NButton ghost :disabled="cargando" @click="reiniciar">{{ t.archivo.cambiar }}</NButton>
           <NButton
             type="primary"
             :disabled="!puedeConfirmarRevision({ cargando, hayVista: !!vista, errorVista })"
@@ -718,7 +732,7 @@ const tipoDe = (e: string): 'success' | 'warning' | 'error' | 'default' =>
           >
         </template>
         <template v-else-if="fase === 'confirmar'">
-          <NButton @click="fase = 'revisar'">{{ t.confirmar.volver }}</NButton>
+          <NButton ghost @click="fase = 'revisar'">{{ t.confirmar.volver }}</NButton>
           <NButton type="primary" :disabled="bloqueos.length > 0" @click="importar">{{
             t.confirmar.importar
           }}</NButton>

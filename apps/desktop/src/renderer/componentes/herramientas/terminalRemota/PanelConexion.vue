@@ -519,7 +519,7 @@ const opcionesAgente = computed(() => [
       <p v-if="frase.error" class="herr-error">{{ frase.error }}</p>
       <template #footer>
         <div class="herr-fila fin">
-          <NButton @click="cerrarFrase(null)">{{ t.cancelar }}</NButton>
+          <NButton ghost @click="cerrarFrase(null)">{{ t.cancelar }}</NButton>
           <NButton type="primary" :disabled="!frase.valor" @click="cerrarFrase(frase.valor)">
             {{ t.aceptar }}
           </NButton>
@@ -557,7 +557,7 @@ const opcionesAgente = computed(() => [
       </template>
       <template #footer>
         <div class="herr-fila fin">
-          <NButton @click="putty.visible = false">{{ t.cancelar }}</NButton>
+          <NButton ghost @click="putty.visible = false">{{ t.cancelar }}</NButton>
           <NButton type="primary" :disabled="!putty.elegidas.length" @click="importarPutty">
             {{ t.puttyImportar(putty.elegidas.length) }}
           </NButton>

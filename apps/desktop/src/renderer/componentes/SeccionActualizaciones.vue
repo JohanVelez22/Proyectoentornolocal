@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ErrorConAyuda from './comun/ErrorConAyuda.vue';
 import { CloudDownloadOutline } from '@vicons/ionicons5';
 import { NAlert, NButton, NCard, NSwitch } from 'naive-ui';
 import { computed } from 'vue';
@@ -49,6 +50,8 @@ const alDia = computed(
         <div class="fila-opcion">
           <span class="estado">{{ alDia ? `${a.alDia} ` : '' }}{{ ultima }}</span>
           <NButton
+            type="info"
+            ghost
             :loading="act.ocupado === 'comprobar'"
             :disabled="act.ocupado !== null"
             @click="act.comprobarAhora()"
@@ -77,7 +80,12 @@ const alDia = computed(
           >{{ a.reportar }}</NButton
         >
       </div>
-      <NAlert v-if="act.errorTexto" type="error" class="aviso">{{ act.errorTexto }}</NAlert>
+      <ErrorConAyuda
+        v-if="act.errorTexto"
+        :mensaje="act.errorTexto"
+        :herramienta="t.dialogoTitulo"
+        class="aviso"
+      />
     </NCard>
   </section>
 </template>

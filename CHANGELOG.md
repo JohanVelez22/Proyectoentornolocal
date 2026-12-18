@@ -19,6 +19,12 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 - Crear sitios sin ventanas de Windows: acepte el permiso de dominios una sola vez («No volver a pedirlo») y los siguientes proyectos se crean sin interrupciones. Se da o se retira en Ajustes › HTTPS y solo vale para dominios locales, como `.test`.
 - «Comprobar si abre», en el menú de cada proyecto y al terminar de crearlo: pide la página de verdad y, si da 404, 500 o 502, dice la causa (carpeta equivocada, base de datos que falta, servidor apagado, dependencias sin instalar…), ofrece el botón que lo arregla y deja preguntarle a Zen-Pas.
 - Al agregar un proyecto que ya existe, se revisa qué necesita (PHP, Composer, Node, la base de datos…) y se instala ahí mismo antes de empezar.
+- Ayuda cuando algo falla, en todas partes: los errores de asistentes, instalaciones, importaciones, GitHub y servicios traen «Pedir ayuda a Zen-Pas» con la pregunta ya escrita y, fuera de los diálogos, «Buscar la causa con Doctor», que lo abre ya revisando.
+- Conversor: Unir, Dividir, Comprimir y Girar PDF tienen cada uno su dibujo y su color.
+- Cada botón lleva el color de lo que hace (verde guarda o crea, azul consulta, ámbar cambia, rojo quita): quedaban más de 150 en gris o sin clasificar.
+- Se acabaron los bordes dobles al elegir una herramienta, una opción o un campo.
+- Todos los botones, campos y listas de una misma fila miden lo mismo en todas las pantallas. El aviso de dominios sin registrar ya no sale dos veces en Proyectos y los avisos ámbar del tema oscuro casan con el resto.
+- Si ya tiene PostgreSQL, MySQL u otra base instalada por su cuenta, la de WolfCore Dev elige sola un puerto libre al encenderse por primera vez y lo avisa. La suya no se toca.
 - La carpeta que se abre en el navegador se reconoce sola (`public`, `web`, `dist`…), aunque se elija `public` o la carpeta que quedó al descomprimir un zip.
 
 ### Cambios

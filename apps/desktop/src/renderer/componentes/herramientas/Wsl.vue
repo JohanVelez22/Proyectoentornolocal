@@ -619,7 +619,7 @@ async function abrir(nombre: string): Promise<void> {
       }}</NCheckbox>
       <template #footer>
         <div class="wsl-botones">
-          <NButton data-testid="wsl-instalar-cancelar" @click="dialogoInstalar = false">{{
+          <NButton ghost data-testid="wsl-instalar-cancelar" @click="dialogoInstalar = false">{{
             textos.acciones.cancelar
           }}</NButton>
           <NButton
@@ -647,9 +647,12 @@ async function abrir(nombre: string): Promise<void> {
       <p>{{ t.rebDlgTexto }}</p>
       <template #footer>
         <div class="wsl-botones">
-          <NButton data-testid="wsl-reinicio-dlg-cancelar" @click="dialogoReiniciar = false">{{
-            textos.acciones.cancelar
-          }}</NButton>
+          <NButton
+            ghost
+            data-testid="wsl-reinicio-dlg-cancelar"
+            @click="dialogoReiniciar = false"
+            >{{ textos.acciones.cancelar }}</NButton
+          >
           <NButton type="warning" data-testid="wsl-reinicio-confirmar" @click="reiniciarAhora">{{
             t.rebDlgBoton
           }}</NButton>

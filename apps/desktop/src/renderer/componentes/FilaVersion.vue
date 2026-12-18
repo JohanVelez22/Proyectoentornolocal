@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BotonPedirAyuda from './comun/BotonPedirAyuda.vue';
 import {
   CloudDownloadOutline,
   LockClosed,
@@ -261,6 +262,7 @@ const huellaTexto = computed(() =>
       />
       <p v-if="avance.fase === 'error' && avance.mensaje" class="error" role="alert">
         {{ avance.mensaje }}
+        <BotonPedirAyuda :error="avance.mensaje" :herramienta="`${servicio} ${f.version}`" />
       </p>
     </div>
   </article>
@@ -273,8 +275,9 @@ const huellaTexto = computed(() =>
   gap: var(--wc-esp-2);
   min-width: 0;
   padding: var(--wc-esp-2) var(--wc-esp-2);
-  border: 1px solid rgba(var(--wc-tinte-rgb), 0.2);
+  /* Sin borde: ya va dentro de la tarjeta de su rama, y dos contornos seguidos se ven dobles. */
   border-radius: var(--wc-radio-md);
+  background: rgba(var(--wc-tinte-rgb), 0.07);
 }
 .tarjeta.resaltada {
   background: rgba(var(--acento-rgb), 0.12);
@@ -310,10 +313,9 @@ const huellaTexto = computed(() =>
   outline: 2px solid var(--acento);
   outline-offset: 1px;
 }
-/* Lo instalado va destacado: fondo y borde de acento; lo disponible, discreto. */
+/* Lo instalado va destacado: fondo de acento; lo disponible, discreto. */
 .tarjeta.instalada {
-  background: rgba(var(--acento-rgb), 0.07);
-  border-color: rgba(var(--acento-rgb), 0.45);
+  background: rgba(var(--acento-rgb), 0.12);
 }
 .linea {
   flex-wrap: wrap;

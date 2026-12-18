@@ -230,7 +230,7 @@ function estiloSegmento(s: SegmentoTema): Record<string, string> {
 }
 .tema:focus-visible {
   outline: 2px solid currentColor;
-  outline-offset: 1px;
+  outline-offset: -1px;
 }
 .tema.activo {
   font-weight: 600;

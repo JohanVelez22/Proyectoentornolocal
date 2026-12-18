@@ -350,8 +350,8 @@ function cerrar(): void {
         :placeholder="t.buscarPlaceholder"
         @keyup.enter="buscar(true)"
       />
-      <NButton size="small" @click="buscar(false)">{{ t.anterior }}</NButton>
-      <NButton size="small" @click="buscar(true)">{{ t.siguiente }}</NButton>
+      <NButton ghost size="small" @click="buscar(false)">{{ t.anterior }}</NButton>
+      <NButton ghost size="small" @click="buscar(true)">{{ t.siguiente }}</NButton>
     </div>
 
     <div ref="contenedor" class="terminal" data-testid="tr-terminal" />
@@ -370,7 +370,7 @@ function cerrar(): void {
       <p class="herr-tenue">{{ t.grabarEntradaAviso }}</p>
       <template #footer>
         <div class="herr-fila fin">
-          <NButton @click="grabar.visible = false">{{ t.cancelar }}</NButton>
+          <NButton ghost @click="grabar.visible = false">{{ t.cancelar }}</NButton>
           <NButton type="primary" data-testid="tr-grabar-empezar" @click="empezarGrabacion">
             {{ t.grabarEmpezar }}
           </NButton>
@@ -400,7 +400,7 @@ function cerrar(): void {
       <template #footer>
         <div class="herr-fila fin">
           <template v-if="!resultado.ruta">
-            <NButton @click="descartarGrabacion">{{ t.descartar }}</NButton>
+            <NButton ghost @click="descartarGrabacion">{{ t.descartar }}</NButton>
             <NButton type="primary" data-testid="tr-guardar-cast" @click="guardarGrabacion">
               {{ t.guardarCast }}
             </NButton>
@@ -445,7 +445,7 @@ function cerrar(): void {
       />
       <template #footer>
         <div class="herr-fila fin">
-          <NButton @click="contrasena.visible = false">{{ t.cancelar }}</NButton>
+          <NButton ghost @click="contrasena.visible = false">{{ t.cancelar }}</NButton>
           <NButton type="primary" :disabled="!contrasena.valor" @click="enviarContrasena">
             {{ t.conectar }}
           </NButton>
@@ -472,7 +472,7 @@ function cerrar(): void {
       <p v-if="frase.error" class="herr-error">{{ frase.error }}</p>
       <template #footer>
         <div class="herr-fila fin">
-          <NButton @click="frase.visible = false">{{ t.cancelar }}</NButton>
+          <NButton ghost @click="frase.visible = false">{{ t.cancelar }}</NButton>
           <NButton
             type="primary"
             :disabled="!frase.valor"

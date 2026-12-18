@@ -326,7 +326,12 @@ const mmss = (s: number): string =>
             rellenar(t.formatos, { formatos: estado.formatos.join(', ').toUpperCase() })
           }}</span>
         </div>
-        <NButton ghost :loading="ocupado('abrir')" @click="elegir">
+        <NButton
+          :type="fuente?.tipo === 'archivo' ? 'default' : 'primary'"
+          ghost
+          :loading="ocupado('abrir')"
+          @click="elegir"
+        >
           {{ fuente?.tipo === 'archivo' ? t.cambiar : t.elegir }}
         </NButton>
       </div>
@@ -595,7 +600,7 @@ const mmss = (s: number): string =>
 }
 .mic-boton:focus-visible {
   outline: 3px solid var(--acento);
-  outline-offset: 2px;
+  outline-offset: -1px;
 }
 .mic-boton.grabando {
   border-color: var(--texto-error);

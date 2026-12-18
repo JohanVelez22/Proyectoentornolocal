@@ -136,6 +136,8 @@ function registros(p: ProyectoCompose): void {
             {{ tc.levantar }}
           </NButton>
           <NButton
+            type="error"
+            ghost
             size="small"
             :disabled="!listo(p) || !hayContenedores(p)"
             :loading="ocupado(`compose-${p.id}`)"

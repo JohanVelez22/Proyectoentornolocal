@@ -397,7 +397,7 @@ function textoVolver(v: VistaTemaWsl | VistaDeshacerWsl): string {
               >
                 {{ panel.modo === 'deshacer' ? tv.volver : ta.escribir }}
               </NButton>
-              <NButton @click="panel = null">{{ textos.acciones.cancelar }}</NButton>
+              <NButton ghost @click="panel = null">{{ textos.acciones.cancelar }}</NButton>
             </div>
           </div>
         </template>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ErrorConAyuda from './comun/ErrorConAyuda.vue';
 import { NAlert, NButton, NCheckbox, NInput, NModal, NSpin, useDialog, useMessage } from 'naive-ui';
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue';
 import type { PedidoEnv, Sitio, VistaEnv } from '../../shared/api';
@@ -342,7 +343,11 @@ async function usarUsuarioPropio(sitioId: string, compartir: boolean): Promise<b
     <p class="intro">{{ t.intro }}</p>
 
     <NSpin v-if="cargando && !vista" :size="18" />
-    <NAlert v-else-if="errorCarga" type="error">{{ errorCarga }}</NAlert>
+    <ErrorConAyuda
+      v-else-if="errorCarga"
+      :mensaje="errorCarga"
+      :herramienta="sitio ? t.titulo(sitio.nombre || sitio.dominio) : ''"
+    />
 
     <template v-else-if="vista">
       <NAlert v-if="!vista.existe" type="info" class="aviso">
@@ -388,7 +393,13 @@ async function usarUsuarioPropio(sitioId: string, compartir: boolean): Promise<b
             :input-props="{ spellcheck: false, 'aria-label': t.agregarValor }"
             @keydown.enter="agregarVariable"
           />
-          <NButton size="small" :disabled="!nuevoValido" @click="agregarVariable">
+          <NButton
+            type="success"
+            ghost
+            size="small"
+            :disabled="!nuevoValido"
+            @click="agregarVariable"
+          >
             {{ t.agregar }}
           </NButton>
         </div>
@@ -410,7 +421,13 @@ async function usarUsuarioPropio(sitioId: string, compartir: boolean): Promise<b
           <div v-if="vista.diff.faltan.length" class="lista">
             <strong>{{ t.comparar.faltan(vista.diff.faltan.length) }}</strong>
             <code>{{ vista.diff.faltan.join(', ') }}</code>
-            <NButton size="tiny" :disabled="desdeEjemplo.length > 0" @click="agregarFaltantes">
+            <NButton
+              type="success"
+              ghost
+              size="tiny"
+              :disabled="desdeEjemplo.length > 0"
+              @click="agregarFaltantes"
+            >
               {{ t.comparar.agregarFaltantes }}
             </NButton>
           </div>
@@ -445,7 +462,13 @@ async function usarUsuarioPropio(sitioId: string, compartir: boolean): Promise<b
       <section class="bloque">
         <h4>{{ t.usuarioPropio.titulo }}</h4>
         <p class="nota">{{ t.usuarioPropio.ayuda }}</p>
-        <NButton size="small" :loading="ocupado('usuario-propio')" @click="pedirUsuarioPropio">
+        <NButton
+          type="primary"
+          ghost
+          size="small"
+          :loading="ocupado('usuario-propio')"
+          @click="pedirUsuarioPropio"
+        >
           {{ t.usuarioPropio.titulo }}
         </NButton>
       </section>
@@ -455,7 +478,13 @@ async function usarUsuarioPropio(sitioId: string, compartir: boolean): Promise<b
         <p v-if="!copias.length" class="nota">{{ t.copias.ninguna }}</p>
         <div v-else class="agregar">
           <Desplegable v-model:value="copiaElegida" size="small" :options="opcionesCopias" />
-          <NButton size="small" :loading="ocupado('volver')" @click="pedirVolver">
+          <NButton
+            type="warning"
+            ghost
+            size="small"
+            :loading="ocupado('volver')"
+            @click="pedirVolver"
+          >
             {{ t.copias.volver }}
           </NButton>
         </div>
@@ -468,7 +497,7 @@ async function usarUsuarioPropio(sitioId: string, compartir: boolean): Promise<b
           pendientes ? t.cambiosPendientes(pendientes) : ''
         }}</span>
         <BotonConMotivo :motivo="pendientes === 0 ? textos.p2.motivos.sinCambios : null">
-          <NButton :disabled="pendientes === 0" @click="descartar">{{ t.descartar }}</NButton>
+          <NButton ghost :disabled="pendientes === 0" @click="descartar">{{ t.descartar }}</NButton>
         </BotonConMotivo>
         <BotonConMotivo :motivo="pendientes === 0 ? textos.p2.motivos.sinCambios : null">
           <NButton
@@ -480,7 +509,7 @@ async function usarUsuarioPropio(sitioId: string, compartir: boolean): Promise<b
             {{ t.guardar }}
           </NButton>
         </BotonConMotivo>
-        <NButton @click="pedirCerrar">{{ t.cerrar }}</NButton>
+        <NButton ghost @click="pedirCerrar">{{ t.cerrar }}</NButton>
       </div>
     </template>
   </NModal>
@@ -507,7 +536,7 @@ async function usarUsuarioPropio(sitioId: string, compartir: boolean): Promise<b
     </div>
     <template #footer>
       <div class="pie">
-        <NButton :disabled="ocupado('guardar')" @click="confirmando = false">
+        <NButton ghost :disabled="ocupado('guardar')" @click="confirmando = false">
           {{ textos.acciones.cancelar }}
         </NButton>
         <NButton

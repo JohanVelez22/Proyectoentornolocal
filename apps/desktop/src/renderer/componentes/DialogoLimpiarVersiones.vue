@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ErrorConAyuda from './comun/ErrorConAyuda.vue';
 import { Warning } from '@vicons/ionicons5';
 import { NAlert, NButton, NCheckbox, NIcon, NModal, NRadio, NRadioGroup, NSpin } from 'naive-ui';
 import { computed, ref, watch } from 'vue';
@@ -186,7 +187,12 @@ const saltadas = computed(() =>
     <div v-if="lista === null && errorLista === null" class="cargando">
       <NSpin size="small" /> {{ t.cargando }}
     </div>
-    <NAlert v-else-if="errorLista" type="error"> {{ t.fallaLista }}: {{ errorLista }} </NAlert>
+    <ErrorConAyuda
+      v-else-if="errorLista"
+      :mensaje="errorLista"
+      :herramienta="t.titulo"
+      :titulo="t.fallaLista"
+    />
     <p v-else-if="lista !== null && lista.length === 0" class="texto nota">{{ t.vacia }}</p>
     <template v-else-if="lista !== null">
       <p v-if="libres.length === 0" class="texto nota">{{ t.sinLibres }}</p>
@@ -269,7 +275,12 @@ const saltadas = computed(() =>
         <span v-if="elegidas.length > 0" class="resumen">{{
           t.marcadas(elegidas.length, formatearTamano(bytesElegidos))
         }}</span>
-        <NButton size="small" :disabled="ocupado('limpiarVersiones')" @click="mostrar = false">
+        <NButton
+          ghost
+          size="small"
+          :disabled="ocupado('limpiarVersiones')"
+          @click="mostrar = false"
+        >
           {{ textos.acciones.cerrar }}
         </NButton>
         <NButton

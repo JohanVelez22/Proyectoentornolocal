@@ -497,7 +497,7 @@ const enlaces = [
 }
 .boton-disco:focus-visible {
   outline: 2px solid rgba(var(--acento-rgb), 0.6);
-  outline-offset: 2px;
+  outline-offset: -1px;
 }
 .disco-panel {
   display: flex;

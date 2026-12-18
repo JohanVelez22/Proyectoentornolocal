@@ -340,11 +340,11 @@ function abrir(url: string): void {
     <div v-if="invitaIa" class="invita-ia" data-testid="inicio-invita-ia">
       <NIcon :size="16" aria-hidden="true"><Sparkles /></NIcon>
       <span>{{ textos.p11e.inicio.iaInvitacion }}</span>
-      <NButton size="tiny" type="primary" ghost @click="solicitudes.prepararIa = true">
+      <NButton size="small" type="primary" ghost @click="solicitudes.prepararIa = true">
         {{ textos.prepararIa.titulo }}
       </NButton>
       <NButton
-        size="tiny"
+        size="small"
         quaternary
         circle
         :aria-label="textos.prepararIa.ahoraNo"
@@ -408,13 +408,13 @@ function abrir(url: string): void {
               <a class="url" href="#" @click.prevent="abrir(tun.url)">{{ tun.url }}</a>
             </span>
             <NSpace size="small" :wrap="false">
-              <NButton type="primary" size="tiny" ghost @click="abrir(tun.url)">
+              <NButton type="primary" size="small" ghost @click="abrir(tun.url)">
                 <template #icon
                   ><NIcon><Open /></NIcon
                 ></template>
                 {{ textos.acciones.abrir }}
               </NButton>
-              <NButton size="tiny" type="info" ghost @click="copiar(tun.url)">
+              <NButton size="small" type="info" ghost @click="copiar(tun.url)">
                 <template #icon
                   ><NIcon><Copy /></NIcon
                 ></template>
@@ -469,7 +469,7 @@ function abrir(url: string): void {
 }
 .linea-copias:focus-visible {
   outline: 2px solid var(--acento);
-  outline-offset: 2px;
+  outline-offset: -1px;
 }
 .linea-copias.tono-ok .n-icon {
   color: var(--texto-ok);
@@ -504,7 +504,7 @@ function abrir(url: string): void {
 }
 .tile.clicable:focus-visible {
   outline: 2px solid var(--acento);
-  outline-offset: 2px;
+  outline-offset: -1px;
 }
 /* Todos los iconos con el tinte del acento (revisión de diseño): el verde y el ámbar son solo para un estado real. */
 .tile-cuerpo {

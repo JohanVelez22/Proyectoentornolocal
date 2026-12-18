@@ -255,7 +255,7 @@ async function alternarFirewall(): Promise<void> {
       </div>
       <template #footer>
         <div class="pie">
-          <NButton @click="confirmando = false">{{ textos.acciones.cancelar }}</NButton>
+          <NButton ghost @click="confirmando = false">{{ textos.acciones.cancelar }}</NButton>
           <NButton type="warning" :disabled="!puedeConfirmar" @click="compartir">
             {{ t.compartir }}
           </NButton>

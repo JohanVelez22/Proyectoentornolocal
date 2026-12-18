@@ -119,7 +119,7 @@ const VISTAS: Vista[] = ['mes', 'semana', 'dia'];
           @click="vista = v"
           >{{ t[v] }}</NButton
         >
-        <NButton type="primary" ghost @click="nuevo()">{{ t.nuevoEvento }}</NButton>
+        <NButton type="success" ghost @click="nuevo()">{{ t.nuevoEvento }}</NButton>
       </div>
     </div>
 
@@ -259,7 +259,7 @@ const VISTAS: Vista[] = ['mes', 'semana', 'dia'];
   background: var(--wc-superficie-hundida);
 }
 .celda.fuera .num {
-  opacity: 0.55;
+  opacity: 0.75;
 }
 .num {
   align-self: flex-end;
@@ -275,7 +275,7 @@ const VISTAS: Vista[] = ['mes', 'semana', 'dia'];
 }
 .celda.hoy .num {
   background: var(--acento);
-  color: #fff;
+  color: var(--wc-superficie-tarjeta);
   font-weight: 600;
 }
 .chip {

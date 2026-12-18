@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { hayDialogo } from '../utilidades/irADoctor';
 import { COLORES_PANEL_TEMA } from '../utilidades/coloresPanel';
 import { AttachOutline, CreateOutline, TimeOutline } from '@vicons/ionicons5';
 import {
@@ -320,6 +321,27 @@ const lista = ref<HTMLElement | null>(null);
 /** P1: sigue al final solo si la persona ya estaba abajo; si subió a leer, «Ir al final». */
 const desplazamiento = useDesplazamientoPegado(lista);
 const texto = ref('');
+/**
+ * «Pedir ayuda» pulsado dentro de un diálogo o un asistente: el panel se pone por delante de él (si
+ * no, se abría detrás y quien estaba atascado no lo veía). El diálogo sigue abierto y, al cerrar el
+ * panel, Lobo vuelve a su sitio, por debajo.
+ */
+const delante = ref(false);
+/** Los diálogos retienen el foco: sin esto, no se podría escribir en el panel que está delante. */
+const soltarFoco = (e: FocusEvent): void => {
+  if (e.target instanceof Node && raizLobo.value?.contains(e.target)) e.stopImmediatePropagation();
+};
+watch(delante, (si) => {
+  if (si) window.addEventListener('focus', soltarFoco, { capture: true });
+  else window.removeEventListener('focus', soltarFoco, { capture: true });
+});
+onBeforeUnmount(() => window.removeEventListener('focus', soltarFoco, { capture: true }));
+watch(
+  () => lobo.abierto,
+  (si) => {
+    if (!si) delante.value = false;
+  },
+);
 // Otra pantalla (Ayuda sin resultados) deja una pregunta escrita y abre el panel.
 watch(
   () => lobo.borrador,
@@ -327,6 +349,7 @@ watch(
     if (!b) return;
     texto.value = b;
     lobo.borrador = '';
+    delante.value = hayDialogo();
     lobo.abierto = true;
   },
   { immediate: true },
@@ -836,6 +859,7 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
       'pasa-clic': tapa && pasaClic,
       apartado: aparte > 0,
       'sobre-texto': sobreTexto,
+      delante,
     }"
     :style="{
       right: `${derecha}px`,
@@ -1184,6 +1208,10 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
   width: 56px;
   height: 56px;
 }
+/* Se pidió ayuda desde un diálogo: por delante de él y por debajo de los avisos (6000). */
+.lobo.delante {
+  z-index: 5900;
+}
 /* Encima de un botón del contenido: casi transparente y el clic pasa al botón (I5). */
 /*
  * Sobre contenido: mismo tamaño y mismo sitio, pero translúcido; al pasar el ratón o enfocarlo
@@ -1227,7 +1255,7 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
 }
 .lobito:focus-visible {
   outline: 2px solid var(--acento);
-  outline-offset: 2px;
+  outline-offset: -1px;
 }
 .lobito:active {
   cursor: grabbing;

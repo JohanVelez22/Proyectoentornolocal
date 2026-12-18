@@ -526,7 +526,7 @@ async function aplicar(): Promise<void> {
           >
             {{ tpasos.confirmar }}
           </NButton>
-          <NButton size="small" @click="lote = null">{{
+          <NButton ghost size="small" @click="lote = null">{{
             lote.terminado ? textos.acciones.cerrar : textos.acciones.cancelar
           }}</NButton>
         </div>
@@ -570,6 +570,8 @@ async function aplicar(): Promise<void> {
               <small v-if="p.gestores.length === 0" class="herr-tenue">{{ t.sinGestor }}</small>
             </template>
             <NButton
+              type="info"
+              ghost
               v-if="p.probar && p.instalado"
               size="small"
               :data-testid="`piezas-probar-${p.id}`"
@@ -670,7 +672,9 @@ async function aplicar(): Promise<void> {
               >
                 {{ accionVista === 'quitar' ? t.aplicarQuitar : t.aplicarPoner }}
               </NButton>
-              <NButton size="small" @click="vista = null">{{ textos.acciones.cancelar }}</NButton>
+              <NButton ghost size="small" @click="vista = null">{{
+                textos.acciones.cancelar
+              }}</NButton>
             </div>
           </section>
           <NAlert v-if="aviso?.en === i.id" type="success" role="status" data-testid="piezas-aviso">
@@ -716,6 +720,8 @@ async function aplicar(): Promise<void> {
               <small v-if="p.gestores.length === 0" class="herr-tenue">{{ t.sinGestor }}</small>
             </template>
             <NButton
+              type="info"
+              ghost
               v-if="p.probar && p.instalado"
               size="small"
               :data-testid="`piezas-probar-${p.id}`"
@@ -744,7 +750,9 @@ async function aplicar(): Promise<void> {
     </template>
 
     <div v-if="!otroSistema" class="herr-fila">
-      <NButton size="small" :loading="ocupado('estado')" @click="cargar">{{ t.comprobar }}</NButton>
+      <NButton type="info" ghost size="small" :loading="ocupado('estado')" @click="cargar">{{
+        t.comprobar
+      }}</NButton>
     </div>
     <p v-if="!otroSistema" class="herr-tenue piezas-texto">{{ t.nota }}</p>
   </div>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ErrorConAyuda from './comun/ErrorConAyuda.vue';
 import { NAlert, NButton, NCheckbox, NInput, NModal, NSpin, useMessage } from 'naive-ui';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import type { Sitio, VistaPreviaPlantilla } from '../../shared/api';
@@ -180,7 +181,11 @@ async function guardar(): Promise<void> {
       <div class="vista" aria-live="polite">
         <strong>{{ t.vista }}</strong>
         <NSpin v-if="calculando" :size="14" />
-        <NAlert v-else-if="errorVista" type="error">{{ errorVista }}</NAlert>
+        <ErrorConAyuda
+          v-else-if="errorVista"
+          :mensaje="errorVista"
+          :herramienta="sitio ? t.titulo(sitio.nombre || sitio.dominio) : ''"
+        />
         <template v-else-if="vista">
           <p>{{ t.resumen(vista.archivos, tamanoLegible(vista.bytes)) }}</p>
           <details v-if="vista.totalExcluidos > 0">
@@ -207,7 +212,9 @@ async function guardar(): Promise<void> {
 
     <template #footer>
       <div class="pie">
-        <NButton :disabled="ocupado('guardar')" @click="emit('cerrar')">{{ t.cancelar }}</NButton>
+        <NButton ghost :disabled="ocupado('guardar')" @click="emit('cerrar')">{{
+          t.cancelar
+        }}</NButton>
         <NButton
           type="primary"
           :loading="ocupado('guardar')"

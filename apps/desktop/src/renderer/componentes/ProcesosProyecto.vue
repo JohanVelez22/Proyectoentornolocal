@@ -437,7 +437,7 @@ function quitar(p: ProcesoProyectoPublico): void {
       </form>
       <template #footer>
         <div class="pie">
-          <NButton :disabled="guardando" @click="editando = null">{{
+          <NButton ghost :disabled="guardando" @click="editando = null">{{
             textos.acciones.cancelar
           }}</NButton>
           <NButton type="primary" :loading="guardando" @click="guardarProceso">

@@ -184,7 +184,7 @@ const textoOperacion = computed(() => t.operacion[operacion.value ?? 'encender']
         class="caja"
       >
         <p class="parrafo">{{ t.desconocido }}</p>
-        <NButton size="small" :loading="ocupado('leer')" @click="leer">
+        <NButton type="info" ghost size="small" :loading="ocupado('leer')" @click="leer">
           <template #icon
             ><NIcon><Refresh /></NIcon
           ></template>

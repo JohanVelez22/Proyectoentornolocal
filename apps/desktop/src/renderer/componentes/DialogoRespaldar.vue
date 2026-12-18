@@ -113,7 +113,7 @@ function cerrar(): void {
           }}</code>
         </div>
         <div class="botones">
-          <NButton size="small" :loading="ocupado('elegir')" @click="elegirCarpeta">
+          <NButton ghost size="small" :loading="ocupado('elegir')" @click="elegirCarpeta">
             {{ t.cambiar }}
           </NButton>
           <NButton v-if="carpeta" size="small" type="warning" ghost @click="carpeta = null">
@@ -143,7 +143,7 @@ function cerrar(): void {
     <template #action>
       <div class="acciones">
         <template v-if="!lanzado">
-          <NButton size="small" @click="cerrar">{{ textos.acciones.cancelar }}</NButton>
+          <NButton ghost size="small" @click="cerrar">{{ textos.acciones.cancelar }}</NButton>
           <NButton size="small" type="primary" :disabled="bd.enCurso" @click="respaldar">
             {{ t.boton }}
           </NButton>

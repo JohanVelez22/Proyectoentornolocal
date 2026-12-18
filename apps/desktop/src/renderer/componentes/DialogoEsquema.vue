@@ -102,6 +102,7 @@ const lista = (c: string[]): string => c.join(', ');
     :style="{ width: '1100px', maxWidth: 'calc(100vw - 32px)' }"
   >
     <NButton
+      ghost
       v-if="desdeDiagrama"
       size="small"
       class="volver"
@@ -122,7 +123,7 @@ const lista = (c: string[]): string => c.join(', ');
     <div v-else-if="error" class="error" role="alert">
       <Warning class="icono-error" />
       <span>{{ t.error }}</span>
-      <NButton size="small" @click="cargar">{{ t.reintentar }}</NButton>
+      <NButton type="info" ghost size="small" @click="cargar">{{ t.reintentar }}</NButton>
     </div>
 
     <EstadoVacio
@@ -329,7 +330,7 @@ const lista = (c: string[]): string => c.join(', ');
 }
 .fila-tabla:focus-visible {
   outline: 2px solid var(--acento);
-  outline-offset: 1px;
+  outline-offset: -1px;
 }
 .fila-tabla.activa {
   background: rgba(var(--acento-rgb), 0.2);

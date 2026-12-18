@@ -414,6 +414,8 @@ onBeforeUnmount(() => {
             <div class="herr-fila">
               <BotonConMotivo :motivo="quedanPistas ? null : t.reto.sinPistas">
                 <NButton
+                  type="info"
+                  ghost
                   size="small"
                   :disabled="!quedanPistas"
                   :loading="ocupado('pista')"
@@ -429,6 +431,8 @@ onBeforeUnmount(() => {
               </BotonConMotivo>
               <BotonConMotivo :motivo="motivoSolucion">
                 <NButton
+                  type="info"
+                  ghost
                   size="small"
                   :disabled="motivoSolucion !== null"
                   :loading="ocupado('solucion')"
@@ -447,7 +451,9 @@ onBeforeUnmount(() => {
             <h4 class="rotulo">{{ t.reto.solucion }}</h4>
             <pre class="salida">{{ solucion }}</pre>
             <div class="herr-fila">
-              <NButton size="small" @click="usarSolucion">{{ t.reto.usarSolucion }}</NButton>
+              <NButton type="primary" ghost size="small" @click="usarSolucion">{{
+                t.reto.usarSolucion
+              }}</NButton>
             </div>
           </div>
         </article>
@@ -479,9 +485,14 @@ onBeforeUnmount(() => {
               @click="detener"
               >{{ t.reto.detener }}</NButton
             >
-            <NButton v-else data-testid="restablecer-reto" @click="restablecer">{{
-              t.reto.restablecer
-            }}</NButton>
+            <NButton
+              type="warning"
+              ghost
+              v-else
+              data-testid="restablecer-reto"
+              @click="restablecer"
+              >{{ t.reto.restablecer }}</NButton
+            >
             <span class="herr-tenue">{{ t.reto.atajo }}</span>
             <span v-if="vacio" class="herr-error" role="alert">{{ t.reto.vacio }}</span>
           </div>
@@ -696,7 +707,7 @@ onBeforeUnmount(() => {
 }
 .lenguaje:focus-visible {
   outline: 2px solid var(--acento);
-  outline-offset: 2px;
+  outline-offset: -1px;
 }
 .lenguaje.activo {
   border-color: var(--acento);

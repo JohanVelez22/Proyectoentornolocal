@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ErrorConAyuda from './comun/ErrorConAyuda.vue';
 import { conEj } from '../utilidades/ejemplo';
 import { ArrowDown, ArrowUp, DocumentText, Open, TrashOutline } from '@vicons/ionicons5';
 import {
@@ -537,9 +538,14 @@ function alCambiarVisible(v: boolean): void {
     <p class="carpeta mono" :title="carpeta">{{ carpeta }}</p>
 
     <NAlert v-if="avisoCarpeta" type="info" class="alerta">{{ avisoCarpeta }}</NAlert>
-    <NAlert v-if="errorTexto" type="error" class="alerta" closable @close="errorTexto = null">
-      {{ errorTexto }}
-    </NAlert>
+    <ErrorConAyuda
+      v-if="errorTexto"
+      :mensaje="errorTexto"
+      :herramienta="titulo"
+      class="alerta"
+      closable
+      @close="errorTexto = null"
+    />
 
     <!-- 1-4: detección, pasos, confianza y "Montar proyecto". -->
     <template v-if="fase === 'configurar'">
@@ -855,7 +861,7 @@ function alCambiarVisible(v: boolean): void {
     <template #footer>
       <div class="pie">
         <template v-if="fase === 'configurar'">
-          <NButton :disabled="montando" @click="emit('cerrar')">{{
+          <NButton ghost :disabled="montando" @click="emit('cerrar')">{{
             textos.acciones.cancelar
           }}</NButton>
           <NButton type="primary" :disabled="!puedeMontar" :loading="montando" @click="montar">
@@ -863,7 +869,7 @@ function alCambiarVisible(v: boolean): void {
           </NButton>
         </template>
         <template v-else>
-          <NButton v-if="corriendo" :loading="ocupado('cancelar')" @click="cancelar">
+          <NButton ghost v-if="corriendo" :loading="ocupado('cancelar')" @click="cancelar">
             {{ ocupado('cancelar') ? t.cancelando : t.cancelar }}
           </NButton>
           <NButton
@@ -879,7 +885,9 @@ function alCambiarVisible(v: boolean): void {
           >
             {{ t.reintentar }}
           </NButton>
-          <NButton @click="emit('cerrar')">{{ corriendo ? t.cerrarCorriendo : t.cerrar }}</NButton>
+          <NButton ghost @click="emit('cerrar')">{{
+            corriendo ? t.cerrarCorriendo : t.cerrar
+          }}</NButton>
           <NButton
             v-if="estado?.estado === 'lista' && urlSitio"
             type="primary"

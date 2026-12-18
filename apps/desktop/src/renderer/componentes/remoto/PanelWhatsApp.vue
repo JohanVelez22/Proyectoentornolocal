@@ -440,9 +440,14 @@ watch(
             }}</code>
             <small class="ayuda">{{ t.plantillaEjemplos }}</small>
             <div class="fila">
-              <NButton size="small" data-testid="whatsapp-copiar" @click="copiarCuerpo">{{
-                copiado ? textos.acciones.copiado : textos.acciones.copiar
-              }}</NButton>
+              <NButton
+                type="info"
+                ghost
+                size="small"
+                data-testid="whatsapp-copiar"
+                @click="copiarCuerpo"
+                >{{ copiado ? textos.acciones.copiado : textos.acciones.copiar }}</NButton
+              >
             </div>
           </div>
           <div class="campos">
@@ -488,6 +493,8 @@ watch(
               >{{ t.comprobarPlantilla }}</NButton
             >
             <NButton
+              type="info"
+              ghost
               v-if="c.plantillaEstado === 'APPROVED'"
               size="small"
               :loading="ocupado('probar')"

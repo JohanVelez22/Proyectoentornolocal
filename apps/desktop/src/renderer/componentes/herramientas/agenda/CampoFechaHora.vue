@@ -81,7 +81,7 @@ function cambiar(nuevaFecha: string, nuevaHora: string): void {
 }
 .nativo:focus-visible {
   outline: 2px solid var(--acento);
-  outline-offset: 1px;
+  outline-offset: -1px;
 }
 .nativo:disabled {
   opacity: 0.55;

@@ -147,7 +147,7 @@ async function guardar(): Promise<void> {
     </NFormItem>
     <template #footer>
       <div class="pie">
-        <NButton :disabled="ocupado('guardar')" @click="mostrar = false">
+        <NButton ghost :disabled="ocupado('guardar')" @click="mostrar = false">
           {{ textos.acciones.cancelar }}
         </NButton>
         <NButton

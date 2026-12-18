@@ -193,6 +193,8 @@ const todasMarcadas = computed(
         {{ t.realesTexto(conAviso.length) }}
         <div class="aviso-accion">
           <NButton
+            type="warning"
+            ghost
             size="small"
             :disabled="trabajando"
             :loading="ocupado('vectorReales')"
@@ -207,7 +209,7 @@ const todasMarcadas = computed(
 
     <template #action>
       <div class="acciones">
-        <NButton size="small" :disabled="trabajando" @click="emit('update:show', false)">
+        <NButton ghost size="small" :disabled="trabajando" @click="emit('update:show', false)">
           {{ t.cerrar }}
         </NButton>
         <NButton

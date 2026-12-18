@@ -37,6 +37,9 @@ const comunes = {
  * Objetivos de clic (D54a, I9): cerrar de 32 px, interruptor de 24 px de alto. Los botones de
  * solo icono y las casillas se resuelven en `estilos.css`.
  */
+/** Alto de los controles de una fila: botones, campos, listas y fechas. */
+export const ALTO_CONTROL = '28px';
+
 const objetivosDeClic = {
   Drawer: { closeSize: '32px', closeIconSize: '18px' },
   Dialog: { closeSize: '32px', closeIconSize: '18px' },
@@ -215,14 +218,26 @@ export function bordeDeCampo(r: TemaResuelto): string {
 function bordesDeControl(r: TemaResuelto): GlobalThemeOverrides {
   const b = `1px solid ${bordeDeCampo(r)}`;
   const f = fondosDeCampo(r);
+  // Con el foco, el borde se engrosa a 2 px del mismo color, sin el halo aparte de Naive (doble borde).
+  const foco = `0 0 0 1px ${r.primario}`;
   return {
-    Input: { border: b, borderDisabled: b, ...f },
+    Input: {
+      border: b,
+      borderDisabled: b,
+      borderFocus: `1px solid ${r.primario}`,
+      boxShadowFocus: foco,
+      ...f,
+    },
     InternalSelection: {
       border: b,
       borderDisabled: b,
       color: f.color,
       colorActive: f.colorFocus,
       colorDisabled: f.colorDisabled,
+      borderFocus: `1px solid ${r.primario}`,
+      borderActive: `1px solid ${r.primario}`,
+      boxShadowFocus: foco,
+      boxShadowActive: foco,
     },
     Checkbox: { border: b, borderDisabled: b },
     Radio: {
@@ -308,8 +323,12 @@ export function temaDe(
       borderColor: r.borde,
       dividerColor: r.divisor,
       placeholderColor: r.marcador,
+      // Un solo alto para botones, campos y listas: «medium» (el que sale sin indicar tamaño) mide lo
+      // mismo que «small». Convivían 28 y 34 px en la misma barra según cómo se escribió cada botón.
+      heightMedium: ALTO_CONTROL,
     },
     Button: {
+      paddingMedium: '0 10px',
       ...textoBotones(r),
       ...textoBotonesSinRelleno(r),
       // Los botones "secundarios" y las etiquetas tiñen su fondo con el color del tipo: con menos
@@ -351,7 +370,7 @@ export function temaDe(
 /**
  * Avisos (`NAlert`) de los 31 temas, también WolfCore claro y oscuro (ronda del 11 dic, P2, §10.3):
  * «tinte + franja + icono». El fondo es el color del tipo fundido con la tarjeta con un tinte FIJO
- * y tenue (claro 8 %, oscuro 14 %), así el texto principal del tema llega siempre a AA; un borde fino
+ * y tenue (claro 8 %, oscuro 14 %; el ámbar oscuro, 7 %), así el texto principal del tema llega siempre a AA; un borde fino
  * del color al 30 %; el icono, siempre visible, en el color del tipo (≥ 3:1 con la tarjeta, si no el
  * texto de estado) y la franja lateral de 3 px la pinta `estilos.css` con ese mismo color. El título
  * va en el texto de estado del tema (≥ 4,5:1; si no llegara, el texto principal). Lo comprueba
@@ -374,7 +393,9 @@ export function avisosTema(r: TemaResuelto): Record<string, string> {
     iconMarginRtl: '11px 14px 0 8px',
   };
   for (const [tipo, [color, texto]] of Object.entries(tipos)) {
-    const fondo = fundir(color, alfa, tarjeta);
+    // Ámbar sobre fondo oscuro: al 14 % da un pardo grisáceo que no casa con el azul noche.
+    const tinte = tipo === 'Warning' && r.oscuro ? 0.07 : alfa;
+    const fondo = fundir(color, tinte, tarjeta);
     const titulo = contraste(texto, fondo) >= 4.5 ? texto : r.texto;
     const icono = contraste(color, tarjeta) >= 3 && contraste(color, fondo) >= 3 ? color : titulo;
     salida['color' + tipo] = fondo;

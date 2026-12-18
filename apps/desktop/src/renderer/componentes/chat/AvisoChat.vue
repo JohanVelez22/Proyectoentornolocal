@@ -117,6 +117,6 @@ async function hacer(): Promise<void> {
 }
 .al-modelo:focus-visible {
   outline: 2px solid var(--acento);
-  outline-offset: 2px;
+  outline-offset: -1px;
 }
 </style>

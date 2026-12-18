@@ -264,7 +264,7 @@ function cerrar(): void {
     <template #action>
       <div class="acciones">
         <template v-if="paso === 'datos'">
-          <NButton size="small" @click="cerrar">{{ textos.acciones.cancelar }}</NButton>
+          <NButton ghost size="small" @click="cerrar">{{ textos.acciones.cancelar }}</NButton>
           <NButton
             size="small"
             type="primary"
@@ -276,7 +276,9 @@ function cerrar(): void {
           </NButton>
         </template>
         <template v-else-if="paso === 'confirmar'">
-          <NButton size="small" @click="paso = 'datos'">{{ textos.bd.reemplazo.volver }}</NButton>
+          <NButton ghost size="small" @click="paso = 'datos'">{{
+            textos.bd.reemplazo.volver
+          }}</NButton>
           <NButton
             size="small"
             type="error"
@@ -288,6 +290,8 @@ function cerrar(): void {
         </template>
         <template v-else>
           <NButton
+            type="info"
+            ghost
             v-if="operacion?.estado === 'error' && !operacion.trasReemplazo"
             size="small"
             @click="volverADatos"

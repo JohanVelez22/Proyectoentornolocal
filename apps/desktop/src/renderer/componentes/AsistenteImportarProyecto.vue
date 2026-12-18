@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ErrorConAyuda from './comun/ErrorConAyuda.vue';
 import { nombreDeRuta, normalizarSufijo, sufijoPideConfirmacion } from '@pel/core';
 import {
   NAlert,
@@ -318,14 +319,14 @@ function abrirSitio(): void {
         <div class="fila">
           <span v-if="archivo" class="ruta" :title="archivo">{{ nombreDeRuta(archivo) }}</span>
           <span v-else class="ayuda">{{ t.archivo.ninguno }}</span>
-          <NButton :loading="cargando" data-elegir-archivo @click="elegirArchivo">{{
+          <NButton ghost :loading="cargando" data-elegir-archivo @click="elegirArchivo">{{
             archivo ? t.archivo.cambiar : t.archivo.elegir
           }}</NButton>
         </div>
         <p v-if="cargando" class="ayuda" aria-live="polite">
           <NSpin :size="12" /> {{ t.archivo.leyendo }}
         </p>
-        <NAlert v-if="error" type="error" data-error>{{ error }}</NAlert>
+        <ErrorConAyuda v-if="error" :mensaje="error" :herramienta="t.titulo" data-error />
         <section v-if="vista && m" class="grupo wc-callout" data-trae>
           <strong class="wc-callout-titulo">{{ t.archivo.trae }}</strong>
           <ul class="lista">
@@ -380,7 +381,7 @@ function abrirSitio(): void {
           <div class="fila">
             <span v-if="form.carpeta" class="ruta" :title="form.carpeta">{{ form.carpeta }}</span>
             <span v-else class="ayuda">{{ t.archivos.sinCarpeta }}</span>
-            <NButton data-elegir-carpeta @click="elegirCarpeta">{{
+            <NButton ghost data-elegir-carpeta @click="elegirCarpeta">{{
               t.archivos.elegirCarpeta
             }}</NButton>
           </div>
@@ -450,7 +451,7 @@ function abrirSitio(): void {
       <!-- 5 · Opciones y confirmación -->
       <template v-else-if="paso === 'opciones' && vista && m">
         <h4 class="titulo">{{ t.opciones.titulo }}</h4>
-        <NAlert v-if="error" type="error" data-error>{{ error }}</NAlert>
+        <ErrorConAyuda v-if="error" :mensaje="error" :herramienta="t.titulo" data-error />
 
         <div v-if="traeBase(vista)" class="opcion">
           <NCheckbox v-model:checked="form.restaurarBase" data-casilla="base">{{
@@ -563,7 +564,7 @@ function abrirSitio(): void {
     <template #footer>
       <div class="pie">
         <template v-if="paso === 'archivo'">
-          <NButton @click="cerrar">{{ textos.acciones.cancelar }}</NButton>
+          <NButton ghost @click="cerrar">{{ textos.acciones.cancelar }}</NButton>
           <NButton
             type="primary"
             :disabled="!vista || cargando"
@@ -574,7 +575,7 @@ function abrirSitio(): void {
           >
         </template>
         <template v-else-if="paso === 'archivos'">
-          <NButton @click="paso = 'archivo'">{{ t.atras }}</NButton>
+          <NButton ghost @click="paso = 'archivo'">{{ t.atras }}</NButton>
           <NButton
             type="primary"
             :disabled="bloqueoPasoArchivos !== null"
@@ -585,7 +586,7 @@ function abrirSitio(): void {
           >
         </template>
         <template v-else-if="paso === 'dominio'">
-          <NButton @click="paso = 'archivos'">{{ t.atras }}</NButton>
+          <NButton ghost @click="paso = 'archivos'">{{ t.atras }}</NButton>
           <NButton
             type="primary"
             :disabled="bloqueoPasoDominio !== null"
@@ -597,6 +598,7 @@ function abrirSitio(): void {
         </template>
         <template v-else-if="paso === 'requisitos'">
           <NButton
+            ghost
             :disabled="requisitos.instalando.value"
             :title="requisitos.instalando.value ? t.progreso.noCierre : undefined"
             @click="paso = 'dominio'"
@@ -612,7 +614,7 @@ function abrirSitio(): void {
           >
         </template>
         <template v-else-if="paso === 'opciones'">
-          <NButton @click="paso = 'requisitos'">{{ t.atras }}</NButton>
+          <NButton ghost @click="paso = 'requisitos'">{{ t.atras }}</NButton>
           <NButton
             type="primary"
             :disabled="bloqueoPasoOpciones !== null"

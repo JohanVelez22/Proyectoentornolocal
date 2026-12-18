@@ -303,7 +303,7 @@ async function anadirYProbar(): Promise<void> {
                   @click="instalarOmni"
                   >{{ tw.confirmar }}</NButton
                 >
-                <NButton size="small" @click="confirmandoInstalar = false">{{
+                <NButton ghost size="small" @click="confirmandoInstalar = false">{{
                   textos.acciones.cancelar
                 }}</NButton>
               </div>

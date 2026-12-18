@@ -238,7 +238,7 @@ async function guardar(): Promise<void> {
       </div>
       <template #footer>
         <div class="pie">
-          <NButton @click="verConfirmar = false">{{ textos.acciones.cancelar }}</NButton>
+          <NButton ghost @click="verConfirmar = false">{{ textos.acciones.cancelar }}</NButton>
           <NButton
             type="primary"
             :loading="ocupado('guardar')"

@@ -340,7 +340,7 @@ onBeforeUnmount(() => {
           ({{ t.archivos }}: {{ formatearNumero(progreso.archivos) }})</template
         >
       </span>
-      <NButton size="small" @click="cancelar">{{ t.cancelar }}</NButton>
+      <NButton ghost size="small" @click="cancelar">{{ t.cancelar }}</NButton>
     </div>
     <div v-if="info?.tipo === 'carpeta'" class="herr-fila">
       <NButton type="primary" size="small" ghost :disabled="analizando" @click="abrirEnDisco">
@@ -365,7 +365,7 @@ onBeforeUnmount(() => {
 }
 .boton:focus-within {
   outline: 2px solid rgba(var(--acento-rgb), 0.5);
-  outline-offset: 2px;
+  outline-offset: -1px;
 }
 .boton input {
   position: absolute;
@@ -419,7 +419,7 @@ onBeforeUnmount(() => {
 }
 .copiable:focus-visible {
   outline: 2px solid rgba(var(--acento-rgb), 0.6);
-  outline-offset: 2px;
+  outline-offset: -1px;
   border-radius: 4px;
 }
 </style>

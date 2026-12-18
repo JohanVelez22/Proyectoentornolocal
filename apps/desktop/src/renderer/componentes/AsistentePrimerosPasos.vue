@@ -15,6 +15,7 @@
  *   paso y el progreso de instalación se anuncian con `aria-live`, y el botón principal está
  *   siempre a la derecha con el mismo tamaño.
  */
+import ErrorConAyuda from './comun/ErrorConAyuda.vue';
 import {
   BASE_POR_OMISION,
   BASES_STACK,
@@ -1242,7 +1243,7 @@ const tituloPaso = computed(() => {
             <NCheckbox v-model:checked="confiarFirefox">{{ t.https.firefox }}</NCheckbox>
             <NCheckbox v-model:checked="confiarNode">{{ t.https.node }}</NCheckbox>
           </div>
-          <p v-if="errorCa" class="error" role="alert">{{ errorCa }}</p>
+          <ErrorConAyuda v-if="errorCa" :mensaje="errorCa" :herramienta="tituloPaso" />
           <!-- «Sin ella…» habla de la autoridad: va con ella, antes de la nota del archivo hosts. -->
           <p v-if="!caInstalada" class="nota">{{ t.https.omitido }}</p>
           <p class="nota">{{ t.https.hosts }}</p>
@@ -1448,7 +1449,7 @@ const tituloPaso = computed(() => {
           <strong id="pp-salir">{{ t.salir.titulo }}</strong>
           <span class="nota">{{ t.salir.texto }}</span>
         </div>
-        <NButton size="small" data-seguir @click="alEsc">{{ t.salir.seguir }}</NButton>
+        <NButton ghost size="small" data-seguir @click="alEsc">{{ t.salir.seguir }}</NButton>
         <NButton size="small" type="primary" data-salir @click="cerrar">{{
           t.salir.salir
         }}</NButton>
@@ -1465,9 +1466,15 @@ const tituloPaso = computed(() => {
           >{{ t.luego }}</NButton
         >
         <span class="espacio" />
-        <NButton v-if="actual > 0" size="medium" data-atras :disabled="ocupado" @click="atras">{{
-          t.atras
-        }}</NButton>
+        <NButton
+          ghost
+          v-if="actual > 0"
+          size="medium"
+          data-atras
+          :disabled="ocupado"
+          @click="atras"
+          >{{ t.atras }}</NButton
+        >
         <NButton
           v-if="actual > 0 && actual < FINAL"
           size="medium"
@@ -1559,7 +1566,7 @@ const tituloPaso = computed(() => {
 .opcion:focus-visible,
 .chip:focus-visible {
   outline: 2px solid var(--acento);
-  outline-offset: 1px;
+  outline-offset: -1px;
 }
 .circulo {
   display: inline-flex;
@@ -1726,7 +1733,7 @@ h2 {
 }
 .opcion[aria-checked='true'] {
   border-color: color-mix(in srgb, var(--acento) 70%, transparent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--acento) 12%, transparent);
+  background: color-mix(in srgb, var(--acento) 10%, var(--wc-superficie-tarjeta));
 }
 .opcion:not(:disabled):hover {
   border-color: var(--acento);

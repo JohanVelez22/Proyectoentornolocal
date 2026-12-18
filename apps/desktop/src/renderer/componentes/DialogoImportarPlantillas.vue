@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import ErrorConAyuda from './comun/ErrorConAyuda.vue';
 import { DocumentOutline } from '@vicons/ionicons5';
-import { NAlert, NButton, NIcon, NInput, NModal, useMessage } from 'naive-ui';
+import { NButton, NIcon, NInput, NModal, useMessage } from 'naive-ui';
 import { computed, ref, watch } from 'vue';
 import type { RevisionPlantillas } from '../../shared/api';
 import { api } from '../api';
@@ -144,9 +145,7 @@ async function importar(): Promise<void> {
         data-texto
       />
 
-      <NAlert v-if="error" type="error" :show-icon="true" role="alert" data-error>
-        {{ error }}
-      </NAlert>
+      <ErrorConAyuda v-if="error" :mensaje="error" :herramienta="t.titulo" data-error />
 
       <section v-if="revision" class="vista" aria-live="polite" data-revisadas>
         <strong class="vista-titulo">{{ t.vistaPrevia(revision.plantillas.length) }}</strong>
@@ -186,7 +185,7 @@ async function importar(): Promise<void> {
     </div>
     <template #footer>
       <div class="pie">
-        <NButton :disabled="ocupado === 'importar'" @click="mostrar = false">{{
+        <NButton ghost :disabled="ocupado === 'importar'" @click="mostrar = false">{{
           textos.acciones.cancelar
         }}</NButton>
         <NButton

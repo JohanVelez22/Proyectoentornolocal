@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import ErrorConAyuda from './comun/ErrorConAyuda.vue';
 import { Add, CreateOutline, PaperPlaneOutline, TrashOutline } from '@vicons/ionicons5';
-import { NAlert, NButton, NIcon, NInput, NSkeleton, useDialog, useMessage } from 'naive-ui';
+import { NButton, NIcon, NInput, NSkeleton, useDialog, useMessage } from 'naive-ui';
 import { computed, onMounted, ref } from 'vue';
 import type { PresetSmtp, ProveedorSmtpPublico } from '../../shared/api';
 import { api } from '../api';
@@ -193,7 +194,12 @@ const estadoClave = (p: ProveedorSmtpPublico): string =>
     </div>
     <p class="tenue">{{ t.descripcion }}</p>
 
-    <NAlert v-if="errorLista" type="error" :title="t.errorLista">{{ errorLista }}</NAlert>
+    <ErrorConAyuda
+      v-if="errorLista"
+      :mensaje="errorLista"
+      :herramienta="textos.correo.seccionProveedores"
+      :titulo="t.errorLista"
+    />
     <NSkeleton v-else-if="proveedores === null" height="90px" class="esqueleto" />
     <EstadoVacio
       v-else-if="!proveedores.length"
@@ -272,6 +278,8 @@ const estadoClave = (p: ProveedorSmtpPublico): string =>
             :input-props="{ type: 'email', spellcheck: false, autocomplete: 'off' }"
           />
           <NButton
+            type="info"
+            ghost
             size="small"
             attr-type="submit"
             :disabled="!p.clave.configurada || !(destinos[p.id] ?? '').trim()"

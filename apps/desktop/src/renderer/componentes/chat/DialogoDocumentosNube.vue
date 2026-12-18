@@ -60,7 +60,11 @@ const texto = computed(() => {
     </div>
     <template #footer>
       <div class="pie">
-        <NButton data-testid="documentos-nube-cancelar" @click="emit('decidir', false, false)">
+        <NButton
+          ghost
+          data-testid="documentos-nube-cancelar"
+          @click="emit('decidir', false, false)"
+        >
           {{ t.cancelar }}
         </NButton>
         <NButton

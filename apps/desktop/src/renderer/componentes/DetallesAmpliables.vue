@@ -92,7 +92,7 @@ const idCuerpo = `detalles-ampliables-${useId()}`;
 }
 .mas:focus-visible {
   outline: 2px solid var(--acento);
-  outline-offset: 2px;
+  outline-offset: -1px;
   border-radius: var(--wc-radio-sm);
 }
 </style>

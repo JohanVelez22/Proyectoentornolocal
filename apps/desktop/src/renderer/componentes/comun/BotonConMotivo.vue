@@ -43,6 +43,6 @@ defineProps<{ motivo?: string | null }>();
 .boton-con-motivo:focus-visible {
   border-radius: var(--wc-radio-sm);
   outline: 2px solid var(--acento);
-  outline-offset: 2px;
+  outline-offset: -1px;
 }
 </style>

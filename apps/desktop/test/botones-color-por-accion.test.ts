@@ -222,11 +222,16 @@ describe('color de los botones por acción (Q10)', () => {
 });
 
 /** Revisa la variante, el relleno por fila y los desactivados sin motivo de todos los botones. */
+/** Lo que decide el aspecto: con alguno de estos, el botón está clasificado. */
+const ESTILOS = ['type', 'ghost', 'quaternary', 'text', 'dashed', 'tertiary', 'secondary'];
+
 function revisarForma(): {
+  sinEstilo: string[];
   secundarios: string[];
   filas: string[];
   sinMotivo: Record<string, number>;
 } {
+  const sinEstilo: string[] = [];
   const secundarios: string[] = [];
   const filas: string[] = [];
   const sinMotivo: Record<string, number> = {};
@@ -248,6 +253,7 @@ function revisarForma(): {
       if (rellenos.length > 1)
         filas.push(`${rel}:${rellenos.map((b) => b.loc.start.line).join(',')}`);
       for (const b of botones) {
+        if (!ESTILOS.some((e) => tiene(b, e))) sinEstilo.push(`${rel}:${b.loc.start.line}`);
         if (b.props.some((p) => p.type === 6 && p.name === 'secondary')) {
           secundarios.push(`${rel}:${b.loc.start.line}`);
         }
@@ -263,11 +269,15 @@ function revisarForma(): {
     };
     visitar(descriptor.template.ast as unknown as Nodo, null);
   }
-  return { secundarios, filas, sinMotivo };
+  return { sinEstilo, secundarios, filas, sinMotivo };
 }
 
 describe('forma de los botones (ronda del 11 dic, P2)', () => {
-  const { secundarios, filas, sinMotivo } = revisarForma();
+  const { sinEstilo, secundarios, filas, sinMotivo } = revisarForma();
+
+  it('todo NButton declara su estilo: sin él quedaba gris y distinto a los de su fila', () => {
+    expect(sinEstilo, 'ponga `type` según la acción, o `ghost` si es neutro').toEqual([]);
+  });
 
   it('ningún NButton usa `secondary` estático: la variante sin relleno es `ghost`', () => {
     expect(secundarios).toEqual([]);

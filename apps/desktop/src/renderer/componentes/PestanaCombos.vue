@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ErrorConAyuda from './comun/ErrorConAyuda.vue';
 import { Add, Sparkles } from '@vicons/ionicons5';
 import { NAlert, NButton, NIcon, NSkeleton, NTag, useDialog } from 'naive-ui';
 import { computed, onMounted, ref } from 'vue';
@@ -106,7 +107,7 @@ function pedirPrueba(c: ComboIa): void {
     </header>
     <p v-if="ia.combos && ia.combos.length" class="intro">{{ t.intro }}</p>
 
-    <NAlert v-if="ia.errorCombos" type="error">{{ ia.errorCombos }}</NAlert>
+    <ErrorConAyuda v-if="ia.errorCombos" :mensaje="ia.errorCombos" :herramienta="t.titulo" />
     <NSkeleton v-else-if="ia.combos === null" height="96px" />
     <EstadoVacio
       v-else-if="!ia.combos.length"

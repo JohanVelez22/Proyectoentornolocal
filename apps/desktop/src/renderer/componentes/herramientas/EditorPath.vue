@@ -234,7 +234,9 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
     <NAlert v-if="ambito === 'sistema'" type="warning">
       {{ t.sistemaAviso }}
       <div v-if="!editando" class="herr-fila">
-        <NButton size="small" @click="editando = true">{{ t.editarSistema }}</NButton>
+        <NButton type="warning" ghost size="small" @click="editando = true">{{
+          t.editarSistema
+        }}</NButton>
       </div>
     </NAlert>
 
@@ -249,7 +251,7 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
         :placeholder="t.anadirEscrita"
         @keydown.enter="anadirEscrita"
       />
-      <NButton size="small" :disabled="!nueva.trim()" @click="anadirEscrita">{{
+      <NButton type="success" ghost size="small" :disabled="!nueva.trim()" @click="anadirEscrita">{{
         t.anadir
       }}</NButton>
     </div>
@@ -310,7 +312,9 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
           </td>
           <td v-if="!soloLectura" class="acciones">
             <template v-if="filaEnEdicion === i">
-              <NButton size="tiny" @click="aceptarEdicion">{{ t.aceptar }}</NButton>
+              <NButton type="success" ghost size="tiny" @click="aceptarEdicion">{{
+                t.aceptar
+              }}</NButton>
             </template>
             <template v-else>
               <NButton
@@ -398,7 +402,7 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
         @click="guardar"
         >{{ t.guardar }}</NButton
       >
-      <NButton :disabled="!sucio" @click="cancelar">{{ t.cancelar }}</NButton>
+      <NButton ghost :disabled="!sucio" @click="cancelar">{{ t.cancelar }}</NButton>
       <NButton
         v-if="respaldoDirecto"
         type="warning"
@@ -483,7 +487,7 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
           <NButton type="warning" data-testid="path-deshacer-si" @click="deshacer">{{
             t.deshacerSi
           }}</NButton>
-          <NButton @click="confirmarDeshacer = false">{{ textos.acciones.cancelar }}</NButton>
+          <NButton ghost @click="confirmarDeshacer = false">{{ textos.acciones.cancelar }}</NButton>
         </div>
       </template>
     </NModal>

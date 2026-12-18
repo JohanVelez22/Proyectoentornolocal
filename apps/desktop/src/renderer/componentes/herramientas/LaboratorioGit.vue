@@ -786,7 +786,7 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
 }
 .punto-paso.visto {
   outline: 2px solid var(--acento);
-  outline-offset: 2px;
+  outline-offset: -1px;
 }
 .punto-paso:disabled {
   opacity: 0.45;

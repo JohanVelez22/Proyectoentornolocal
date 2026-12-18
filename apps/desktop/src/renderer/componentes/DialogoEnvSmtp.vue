@@ -270,7 +270,7 @@ async function volverAlCaptador(): Promise<void> {
     </template>
     <template #footer>
       <div class="pie">
-        <NButton :disabled="ocupado('escribir')" @click="mostrar = false">
+        <NButton ghost :disabled="ocupado('escribir')" @click="mostrar = false">
           {{ textos.acciones.cancelar }}
         </NButton>
         <NButton

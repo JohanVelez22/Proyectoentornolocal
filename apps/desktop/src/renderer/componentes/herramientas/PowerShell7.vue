@@ -128,7 +128,9 @@ async function confirmar(): Promise<void> {
         <NButton type="primary" size="small" data-testid="pwsh7-confirmar" @click="confirmar">
           {{ tw.confirmar }}
         </NButton>
-        <NButton size="small" @click="confirmando = false">{{ textos.acciones.cancelar }}</NButton>
+        <NButton ghost size="small" @click="confirmando = false">{{
+          textos.acciones.cancelar
+        }}</NButton>
       </div>
       <Callout v-if="fallo" nivel="peligro" class="texto error">{{ tw.fallo }}</Callout>
     </section>

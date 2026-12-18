@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BotonPedirAyuda from './comun/BotonPedirAyuda.vue';
 import { CloudDownloadOutline } from '@vicons/ionicons5';
 import { NButton, NIcon, NProgress, NTag, type SelectOption } from 'naive-ui';
 import Desplegable from './Desplegable.vue';
@@ -200,6 +201,7 @@ onMounted(() => {
       />
       <p v-if="progreso.fase === 'error' && progreso.mensaje" class="error">
         {{ progreso.mensaje }}
+        <BotonPedirAyuda :error="progreso.mensaje" :herramienta="textos.nombre" />
       </p>
     </div>
   </div>

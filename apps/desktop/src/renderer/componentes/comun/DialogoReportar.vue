@@ -167,7 +167,7 @@ async function copiar(abrir: boolean): Promise<void> {
     <template #footer>
       <div class="pie">
         <small v-if="vacio" class="ayuda falta" role="status">{{ t.faltaTexto }}</small>
-        <NButton size="small" @click="cerrar">{{ textos.acciones.cancelar }}</NButton>
+        <NButton ghost size="small" @click="cerrar">{{ textos.acciones.cancelar }}</NButton>
         <NButton
           size="small"
           type="info"
@@ -235,7 +235,7 @@ async function copiar(abrir: boolean): Promise<void> {
 }
 .vista:focus-visible {
   outline: 2px solid var(--acento);
-  outline-offset: 2px;
+  outline-offset: -1px;
 }
 .pie {
   display: flex;

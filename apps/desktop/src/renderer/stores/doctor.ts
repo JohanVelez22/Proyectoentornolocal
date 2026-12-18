@@ -31,6 +31,8 @@ export const useDoctor = defineStore('doctor', () => {
   const hallazgos = ref<Hallazgo[]>([]);
   const revisando = ref(false);
   const cargado = ref(false);
+  /** Se sabe de una revisión terminada: solo entonces «sin hallazgos» significa «todo en orden». */
+  const revisado = ref(false);
   const reparaciones = ref<Record<string, EstadoReparacion>>({});
   const confianza = ref<EstadoConfianza | null>(null);
   const enCurso = new Map<string, Promise<void>>();
@@ -51,6 +53,11 @@ export const useDoctor = defineStore('doctor', () => {
   async function cargar(): Promise<void> {
     hallazgos.value = await api().doctor.ultimo();
     cargado.value = true;
+    revisado.value =
+      hallazgos.value.length > 0 ||
+      (await api()
+        .doctor.revisado()
+        .catch(() => false));
   }
 
   async function revisar(): Promise<void> {
@@ -59,6 +66,7 @@ export const useDoctor = defineStore('doctor', () => {
       // Sin ids revisa todas las áreas: el resultado ya es el estado completo.
       hallazgos.value = await api().doctor.revisar();
       cargado.value = true;
+      revisado.value = true;
       reparaciones.value = {};
     } finally {
       revisando.value = false;
@@ -133,6 +141,7 @@ export const useDoctor = defineStore('doctor', () => {
     hallazgos,
     revisando,
     cargado,
+    revisado,
     reparaciones,
     confianza,
     porGravedad,

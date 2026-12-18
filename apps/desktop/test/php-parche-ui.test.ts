@@ -87,7 +87,7 @@ describe('DialogoActualizarPhp (estructura)', () => {
 
   it('los errores se muestran siempre a la vista, nunca dentro de un aviso plegable', () => {
     expect(vue).not.toContain('AvisoPlegable');
-    expect(vue).toContain('type="error"');
+    expect(vue).toMatch(/<ErrorConAyuda\s+v-if="error"\s+:mensaje="error"/);
   });
 
   it('VersionesServicio monta el diálogo y ofrece «Volver a la versión anterior»', () => {

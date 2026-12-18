@@ -310,7 +310,7 @@ button:hover {
 }
 button:focus-visible {
   outline: 2px solid var(--tono);
-  outline-offset: 2px;
+  outline-offset: -1px;
 }
 button:disabled {
   opacity: 0.6;

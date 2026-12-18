@@ -129,6 +129,7 @@ async function responder(aprobado: boolean): Promise<void> {
     <template #footer>
       <div class="pie">
         <NButton
+          ghost
           ref="botonRechazar"
           :disabled="enviando || mcp.bloqueada"
           @click="responder(false)"

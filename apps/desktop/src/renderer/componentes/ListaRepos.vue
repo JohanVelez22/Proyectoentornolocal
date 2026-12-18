@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import ErrorConAyuda from './comun/ErrorConAyuda.vue';
 import { GitBranchOutline, LockClosed, Search } from '@vicons/ionicons5';
-import { NAlert, NButton, NEmpty, NIcon, NInput, NSpin, NTag, NTooltip } from 'naive-ui';
+import { NButton, NEmpty, NIcon, NInput, NSpin, NTag, NTooltip } from 'naive-ui';
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { mensajeDeError } from '../composables/useAccion';
 import { formatearFecha, textos } from '../i18n';
@@ -54,7 +55,13 @@ const fecha = (iso: string): string => formatearFecha(iso, { dateStyle: 'medium'
         ><NIcon><Search /></NIcon
       ></template>
     </NInput>
-    <NAlert v-if="error" type="error" :title="t.errorRepos" class="alerta">{{ error }}</NAlert>
+    <ErrorConAyuda
+      v-if="error"
+      :mensaje="error"
+      :herramienta="'GitHub'"
+      :titulo="t.errorRepos"
+      class="alerta"
+    />
     <NSpin :show="cargando && !proyectos.reposMarcados.length" :description="t.cargando">
       <ul class="lista" role="listbox" :aria-label="t.buscar">
         <li
@@ -144,7 +151,7 @@ const fecha = (iso: string): string => formatearFecha(iso, { dateStyle: 'medium'
 }
 .repo:focus-visible {
   outline: 2px solid #6470e0;
-  outline-offset: 1px;
+  outline-offset: -1px;
 }
 .repo.activo {
   border-color: rgba(100, 112, 224, 0.55);

@@ -366,7 +366,7 @@ const pasos = computed<PasoAsistente[]>(() => {
 }
 .guia-motor.elegido {
   border-color: color-mix(in srgb, var(--wc-marca) 70%, transparent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--wc-marca) 12%, transparent);
+  background: color-mix(in srgb, var(--wc-marca) 8%, var(--wc-superficie-tarjeta));
 }
 /* La guía toma el color del motor elegido: azul la de Docker, morado la de Podman. */
 .guia[data-marca] {

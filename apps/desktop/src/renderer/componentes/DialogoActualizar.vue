@@ -271,7 +271,7 @@ async function confirmar(): Promise<void> {
           {{ textos.acciones.cerrar }}
         </NButton>
         <template v-else>
-          <NButton size="small" :disabled="ocupado('actualizar')" @click="mostrar = false">
+          <NButton ghost size="small" :disabled="ocupado('actualizar')" @click="mostrar = false">
             {{ textos.acciones.cancelar }}
           </NButton>
           <NButton
@@ -420,7 +420,7 @@ async function confirmar(): Promise<void> {
 }
 .avisos-lista:focus-visible {
   outline: 2px solid var(--acento);
-  outline-offset: 2px;
+  outline-offset: -1px;
 }
 .avisos-lista li + li {
   margin-top: var(--wc-esp-2);

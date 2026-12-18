@@ -272,7 +272,7 @@ onMounted(() => void comprobar());
               >
                 {{ tl.iniciar }}
               </NButton>
-              <NButton size="small" @click="confirmandoServidor = false">{{
+              <NButton ghost size="small" @click="confirmandoServidor = false">{{
                 textos.acciones.cancelar
               }}</NButton>
             </div>

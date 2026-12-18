@@ -177,7 +177,7 @@ const destinoHuella = computed(() => {
       </dl>
       <template #footer>
         <div class="herr-fila fin">
-          <NButton data-testid="tr-no-confiar" @click="responderHuella(false)">
+          <NButton ghost data-testid="tr-no-confiar" @click="responderHuella(false)">
             {{ t.noConfiar }}
           </NButton>
           <NButton type="primary" data-testid="tr-confiar" @click="responderHuella(true)">
@@ -200,7 +200,7 @@ const destinoHuella = computed(() => {
       </p>
       <template #footer>
         <div class="herr-fila fin">
-          <NButton @click="responderPegado(false)">{{ t.cancelar }}</NButton>
+          <NButton ghost @click="responderPegado(false)">{{ t.cancelar }}</NButton>
           <NButton type="primary" data-testid="tr-pegar-si" @click="responderPegado(true)">
             {{ t.pegarConfirmar }}
           </NButton>
@@ -219,7 +219,7 @@ const destinoHuella = computed(() => {
       <p class="herr-mono url-enlace" data-testid="tr-enlace-url">{{ enlace.url }}</p>
       <template #footer>
         <div class="herr-fila fin">
-          <NButton @click="responderEnlace(false)">{{ t.cancelar }}</NButton>
+          <NButton ghost @click="responderEnlace(false)">{{ t.cancelar }}</NButton>
           <NButton type="primary" data-testid="tr-enlace-abrir" @click="responderEnlace(true)">
             {{ t.enlaceAbrir }}
           </NButton>

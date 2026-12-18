@@ -73,6 +73,14 @@ const idCuerpo = `aviso-plegable-${useId()}`;
   background: rgba(var(--aviso-rgb), 0.08);
   border: 1px solid rgba(var(--aviso-rgb), 0.25);
 }
+/* El icono, a la altura del título: la cabecera mide 28 px y el margen de Naive lo dejaba más arriba. */
+.aviso-plegable :deep(.n-alert__icon) {
+  margin-top: var(--wc-esp-4);
+}
+/* Naive dibuja su propio borde en una capa aparte: con el de arriba salían dos. */
+.aviso-plegable :deep(.n-alert__border) {
+  display: none;
+}
 .cabeza {
   display: flex;
   align-items: center;
@@ -90,7 +98,7 @@ const idCuerpo = `aviso-plegable-${useId()}`;
 }
 .cabeza:focus-visible {
   outline: 2px solid var(--acento);
-  outline-offset: 2px;
+  outline-offset: -1px;
   border-radius: var(--wc-radio-sm);
 }
 .titulo {

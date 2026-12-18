@@ -447,7 +447,7 @@ function copiarPhpStorm(): void {
       </template>
       <template #footer>
         <div class="pie">
-          <NButton @click="verLaunch = false">{{ textos.acciones.cancelar }}</NButton>
+          <NButton ghost @click="verLaunch = false">{{ textos.acciones.cancelar }}</NButton>
           <NButton
             type="primary"
             :loading="ocupado('launch')"

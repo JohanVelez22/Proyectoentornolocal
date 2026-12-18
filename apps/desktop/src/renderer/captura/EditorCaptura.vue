@@ -331,7 +331,7 @@ const HERRAMIENTAS: {
 .boton:focus-visible,
 .color:focus-visible {
   outline: 2px solid #818cf8;
-  outline-offset: 1px;
+  outline-offset: -1px;
 }
 .boton.activo {
   background: rgba(129, 140, 248, 0.28);

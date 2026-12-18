@@ -11,6 +11,7 @@ import {
 } from '@vicons/ionicons5';
 import { nombreDeRuta } from '@pel/core';
 import AvisoPlegable from '../AvisoPlegable.vue';
+import IconoPdf from '../iconos/IconoPdf.vue';
 import { NButton, NIcon, NInput, NRadioButton, NRadioGroup, useDialog, useMessage } from 'naive-ui';
 import { computed, onMounted, ref, type Component } from 'vue';
 import type { ConversionOfrecida, EstadoConversor, Formato } from '../../../shared/api';
@@ -247,7 +248,13 @@ function quitarMotor(): void {
     <p class="herr-tenue">{{ t.ayuda }}</p>
 
     <div class="herr-fila">
-      <NButton ghost :loading="ocupado('elegir')" @click="elegir">{{ t.elegir }}</NButton>
+      <NButton
+        :type="origen ? 'default' : 'primary'"
+        :ghost="!!origen"
+        :loading="ocupado('elegir')"
+        @click="elegir"
+        >{{ t.elegir }}</NButton
+      >
     </div>
 
     <div
@@ -328,9 +335,7 @@ function quitarMotor(): void {
         :data-testid="`pdf-${o}`"
         @click="abrirOp(o)"
       >
-        <NIcon :size="26" class="icono-tipo" data-tipo="pdf" aria-hidden="true"
-          ><DocumentOutline
-        /></NIcon>
+        <span class="icono-op" :data-op="o"><IconoPdf :op="o" /></span>
         <strong>{{ TITULO_PDF[o] }}</strong>
         <span>{{ AYUDA_PDF[o] }}</span>
       </button>
@@ -502,11 +507,11 @@ function quitarMotor(): void {
 }
 .destino.activo {
   border-color: var(--acento);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--acento) 12%, transparent);
+  background: color-mix(in srgb, var(--acento) 10%, var(--wc-superficie-tarjeta));
 }
 .destino:focus-visible {
   outline: 2px solid var(--acento);
-  outline-offset: 2px;
+  outline-offset: -1px;
 }
 .etiqueta {
   padding: 0 var(--wc-esp-2);
@@ -559,13 +564,41 @@ function quitarMotor(): void {
 }
 .operacion.activa {
   border-color: var(--acento);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--acento) 12%, transparent);
+  background: color-mix(in srgb, var(--acento) 10%, var(--wc-superficie-tarjeta));
 }
 .operacion:focus-visible {
   outline: 2px solid var(--acento);
-  outline-offset: 2px;
+  outline-offset: -1px;
 }
-.operacion span {
+/* Cada acción, su dibujo y su color, para reconocerla sin leer. */
+.operacion .icono-op {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: var(--wc-esp-1);
+  border-radius: var(--wc-radio-md);
+  background: color-mix(in srgb, var(--tono-op) 14%, transparent);
+  color: var(--tono-op);
+  opacity: 1;
+}
+.icono-op svg {
+  width: 26px;
+  height: 26px;
+}
+.icono-op[data-op='unir'] {
+  --tono-op: var(--acento);
+}
+.icono-op[data-op='dividir'] {
+  --tono-op: var(--texto-ok);
+}
+.icono-op[data-op='comprimir'] {
+  --tono-op: var(--texto-peligro);
+}
+.icono-op[data-op='rotar'] {
+  --tono-op: var(--texto-aviso);
+}
+.operacion > span:not(.icono-op) {
   font-size: var(--wc-texto-xs);
   opacity: 0.76;
 }

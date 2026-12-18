@@ -890,7 +890,7 @@ const claseMetodo = (m: string): string => `metodo-${m.toLowerCase()}`;
 }
 .item:focus-visible {
   outline: 2px solid var(--acento);
-  outline-offset: 1px;
+  outline-offset: -1px;
 }
 .item-cabeza {
   display: flex;

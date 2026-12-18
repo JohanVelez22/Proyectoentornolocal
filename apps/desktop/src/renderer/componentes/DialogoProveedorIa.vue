@@ -335,7 +335,7 @@ function borrarClave(): void {
           {{ t.borrarClave }}
         </NButton>
         <span class="separador" />
-        <NButton :disabled="ocupado('guardar')" @click="mostrar = false">
+        <NButton ghost :disabled="ocupado('guardar')" @click="mostrar = false">
           {{ textos.acciones.cancelar }}
         </NButton>
         <NButton type="primary" :loading="ocupado('guardar')" @click="guardar">

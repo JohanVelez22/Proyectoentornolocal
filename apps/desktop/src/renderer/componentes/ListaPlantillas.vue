@@ -123,7 +123,7 @@ const fecha = (iso: string): string => iso.slice(0, 10);
 }
 .opcion:focus-visible {
   outline: 2px solid var(--texto-ok, #16a34a);
-  outline-offset: 2px;
+  outline-offset: -1px;
 }
 .opcion strong {
   font-size: 13px;

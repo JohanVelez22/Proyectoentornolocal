@@ -685,6 +685,7 @@ const api: ApiEntorno = {
         ? invocar('doctor.reparar', id, confirmacion, reparacionId)
         : invocar('doctor.reparar', id, confirmacion, reparacionId, seleccion),
     ultimo: () => invocar('doctor.ultimo'),
+    revisado: () => invocar('doctor.revisado'),
   },
   confianza: {
     estado: () => invocar('confianza.estado'),

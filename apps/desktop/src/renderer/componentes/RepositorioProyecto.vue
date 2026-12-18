@@ -4,6 +4,7 @@ export type PestanaRepositorio = 'grafo' | 'cambios' | 'novedades';
 </script>
 
 <script setup lang="ts">
+import ErrorConAyuda from './comun/ErrorConAyuda.vue';
 import { GitBranch, Refresh } from '@vicons/ionicons5';
 import { NAlert, NButton, NIcon, NModal, NSpin, NTabPane, NTabs, NTag } from 'naive-ui';
 import { computed, ref, watch } from 'vue';
@@ -186,9 +187,14 @@ async function verDiff(c: CambioArchivo): Promise<void> {
         {{ t.actualizar }}
       </NButton>
     </div>
-    <NAlert v-if="error" type="error" closable class="error" @close="error = null">{{
-      error
-    }}</NAlert>
+    <ErrorConAyuda
+      v-if="error"
+      :mensaje="error"
+      :herramienta="t.titulo(nombre)"
+      class="error"
+      closable
+      @close="error = null"
+    />
     <NTabs v-model:value="pestana" type="line" animated>
       <NTabPane name="grafo" :tab="t.pestanaGrafo">
         <div v-if="cargando && !grafo" class="vacio"><NSpin :size="18" /> {{ t.cargando }}</div>
@@ -613,7 +619,7 @@ async function verDiff(c: CambioArchivo): Promise<void> {
 }
 .archivo:focus-visible {
   outline: 2px solid var(--acento);
-  outline-offset: 1px;
+  outline-offset: -1px;
 }
 .archivo .ruta {
   flex: 1;

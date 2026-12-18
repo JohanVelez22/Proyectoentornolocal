@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ErrorConAyuda from './comun/ErrorConAyuda.vue';
 import { NAlert, NButton, NCheckbox, NInput, NModal, NSpin } from 'naive-ui';
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import type { ResultadoExportarProyecto, Sitio, VistaExportarProyecto } from '../../shared/api';
@@ -293,7 +294,11 @@ function cerrar(): void {
         <p v-if="exportando" class="ayuda" aria-live="polite">
           <NSpin :size="12" /> {{ fase ? t.fases[fase] : t.exportando }}
         </p>
-        <NAlert v-if="error" type="error">{{ error }}</NAlert>
+        <ErrorConAyuda
+          v-if="error"
+          :mensaje="error"
+          :herramienta="sitio ? t.titulo(sitio.nombre || sitio.dominio) : ''"
+        />
       </template>
     </div>
 
@@ -304,6 +309,7 @@ function cerrar(): void {
         }}</NButton>
         <template v-else>
           <NButton
+            ghost
             :disabled="exportando"
             :title="exportando ? t.exportando : undefined"
             @click="cerrar"

@@ -55,6 +55,8 @@ function publico(h: HallazgoInterno): Hallazgo {
  */
 export class Doctor {
   private hallazgos: HallazgoInterno[] = [];
+  /** Terminó al menos una revisión completa: sin hallazgos significa «todo en orden». */
+  private completa = false;
   /** Revisiones en curso: una a la vez por área. */
   private readonly enCurso = new Map<IdRevision, Promise<HallazgoInterno[]>>();
   /** Reparaciones en curso por hallazgo: un segundo pedido espera a la primera. */
@@ -98,6 +100,7 @@ export class Doctor {
     }
     const nuevos = (await Promise.all(lista.map((id) => this.correr(id)))).flat();
     this.guardar(lista, nuevos);
+    if (lista.length === IDS_REVISION.length) this.completa = true;
     const errores = nuevos.filter((h) => h.gravedad === 'error').length;
     if (errores > 0) {
       this.d.avisos?.publicar({
@@ -109,6 +112,11 @@ export class Doctor {
       });
     }
     return nuevos.map(publico);
+  }
+
+  /** ¿Ya hubo una revisión completa desde que se abrió el programa? */
+  revisado(): boolean {
+    return this.completa;
   }
 
   /** Último resultado conocido de cada área. */

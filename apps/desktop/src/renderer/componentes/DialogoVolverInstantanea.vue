@@ -227,7 +227,7 @@ function cerrar(): void {
           </NButton>
         </template>
         <template v-else>
-          <NButton size="small" :disabled="trabajando" @click="cerrar">
+          <NButton ghost size="small" :disabled="trabajando" @click="cerrar">
             {{ textos.acciones.cancelar }}
           </NButton>
           <NButton

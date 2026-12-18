@@ -63,6 +63,8 @@ onMounted(() => {
       <template #icon><IlustracionVacia :icono="CodeSlashOutline" pequena /></template>
       <template #extra>
         <NButton
+          type="primary"
+          ghost
           @click="router.push({ name: 'servicios.versiones', params: { servicio: 'php' } })"
           >{{ textos.acciones.irA(textos.versiones.pestana) }}</NButton
         >

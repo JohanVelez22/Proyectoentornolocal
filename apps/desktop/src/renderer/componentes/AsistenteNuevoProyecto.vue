@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ErrorConAyuda from './comun/ErrorConAyuda.vue';
 import { conEj } from '../utilidades/ejemplo';
 import { FolderOpen } from '@vicons/ionicons5';
 import {
@@ -868,18 +869,23 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
         </div>
       </section>
 
-      <NAlert v-if="errorCreacion" type="error" class="error-creacion">
-        <p>{{ errorCreacion.mensaje }}</p>
-        <NButton
-          v-if="errorCreacion.accion"
-          size="small"
-          type="primary"
-          ghost
-          @click="hacerAccion(errorCreacion.accion)"
-        >
-          {{ t.acciones[errorCreacion.accion] }}
-        </NButton>
-      </NAlert>
+      <ErrorConAyuda
+        v-if="errorCreacion"
+        :mensaje="errorCreacion.mensaje"
+        :herramienta="t.titulo"
+        class="error-creacion"
+        ><template #solucion>
+          <NButton
+            v-if="errorCreacion.accion"
+            size="small"
+            type="primary"
+            ghost
+            @click="hacerAccion(errorCreacion.accion)"
+          >
+            {{ t.acciones[errorCreacion.accion] }}
+          </NButton>
+        </template></ErrorConAyuda
+      >
     </template>
 
     <!-- Avance de la receta -->
@@ -911,18 +917,25 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
           <p>{{ t.progreso.fallo(etiquetaPaso(pasoFallido)) }}</p>
           <p>{{ quedo }}</p>
         </NAlert>
-        <NAlert v-if="errorCreacion" type="error" class="error-creacion">
-          <p>{{ errorCreacion.mensaje }}</p>
-          <NButton
-            v-if="errorCreacion.accion === 'reintentarPaso' || errorCreacion.accion === 'servicios'"
-            size="small"
-            type="primary"
-            ghost
-            @click="hacerAccion(errorCreacion.accion)"
-          >
-            {{ t.acciones[errorCreacion.accion] }}
-          </NButton>
-        </NAlert>
+        <ErrorConAyuda
+          v-if="errorCreacion"
+          :mensaje="errorCreacion.mensaje"
+          :herramienta="t.titulo"
+          class="error-creacion"
+          ><template #solucion>
+            <NButton
+              v-if="
+                errorCreacion.accion === 'reintentarPaso' || errorCreacion.accion === 'servicios'
+              "
+              size="small"
+              type="primary"
+              ghost
+              @click="hacerAccion(errorCreacion.accion)"
+            >
+              {{ t.acciones[errorCreacion.accion] }}
+            </NButton>
+          </template></ErrorConAyuda
+        >
         <div v-if="exito && sitioId" class="final" data-final-proyecto>
           <AperturaSitio :sitio-id="sitioId" @ir="emit('cerrar')" />
         </div>
@@ -939,8 +952,8 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
     <template #footer>
       <div class="pie">
         <template v-if="fase === 'asistente'">
-          <NButton @click="emit('cerrar')">{{ textos.acciones.cancelar }}</NButton>
-          <NButton v-if="paso > 0" @click="atras">{{ t.botones.atras }}</NButton>
+          <NButton ghost @click="emit('cerrar')">{{ textos.acciones.cancelar }}</NButton>
+          <NButton ghost v-if="paso > 0" @click="atras">{{ t.botones.atras }}</NButton>
           <NButton
             v-if="paso < 2"
             type="primary"
@@ -961,13 +974,13 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
           </NButton>
         </template>
         <template v-else-if="fase === 'creando' || corriendo">
-          <NButton :disabled="!sitioActivo" @click="cancelar">{{
+          <NButton ghost :disabled="!sitioActivo" @click="cancelar">{{
             textos.acciones.cancelar
           }}</NButton>
           <NButton type="primary" loading disabled>{{ t.botones.creando }}</NButton>
         </template>
         <template v-else>
-          <NButton @click="emit('cerrar')">{{ t.botones.cerrar }}</NButton>
+          <NButton ghost @click="emit('cerrar')">{{ t.botones.cerrar }}</NButton>
           <template v-if="resultado">
             <NButton type="primary" ghost data-abrir-carpeta @click="abrirCarpeta">{{
               t.final.abrirCarpeta

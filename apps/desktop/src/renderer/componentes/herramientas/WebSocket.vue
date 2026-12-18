@@ -144,7 +144,7 @@ onBeforeUnmount(() => {
         :disabled="estado !== 'conectado'"
         @keydown.enter.exact.prevent="enviar"
       />
-      <NButton :disabled="estado !== 'conectado' || !mensaje" @click="enviar">{{
+      <NButton type="primary" :disabled="estado !== 'conectado' || !mensaje" @click="enviar">{{
         t.enviar
       }}</NButton>
     </div>

@@ -236,7 +236,7 @@ onBeforeUnmount(() => {
     <div class="herr-fila">
       <NButton
         :type="origen ? 'default' : 'primary'"
-        :secondary="!!origen"
+        :ghost="!!origen"
         :loading="ocupado('elegir')"
         @click="elegir"
         >{{ t.elegir }}</NButton

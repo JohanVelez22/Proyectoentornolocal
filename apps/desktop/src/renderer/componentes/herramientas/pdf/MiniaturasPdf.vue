@@ -229,7 +229,7 @@ function alTerminar(): void {
 }
 .mini:focus-visible {
   outline: 2px solid var(--acento);
-  outline-offset: 1px;
+  outline-offset: -1px;
 }
 .mini.arrastrada {
   opacity: 0.45;

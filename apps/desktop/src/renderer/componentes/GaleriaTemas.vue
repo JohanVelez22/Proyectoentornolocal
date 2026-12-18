@@ -425,7 +425,7 @@ function cambiarModo(m: 'fijo' | 'sistema'): void {
 }
 .tema.elegido {
   border-color: color-mix(in srgb, var(--acento) 70%, transparent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--acento) 12%, transparent);
+  background: color-mix(in srgb, var(--acento) 10%, var(--wc-superficie-tarjeta));
 }
 .muestra {
   display: flex;

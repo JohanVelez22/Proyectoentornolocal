@@ -176,7 +176,7 @@ function pedirBorrar(): void {
         />
       </div>
       <span class="acciones">
-        <NButton size="small" :loading="ocupado('uso')" @click="cargar">
+        <NButton type="info" ghost size="small" :loading="ocupado('uso')" @click="cargar">
           <template #icon
             ><NIcon><Refresh /></NIcon
           ></template>

@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { ChatbubbleEllipsesOutline, RefreshOutline } from '@vicons/ionicons5';
 import { NAlert, NButton, NIcon } from 'naive-ui';
-import { computed } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { solicitudes } from '../../composables/solicitudes';
 import { textos } from '../../i18n';
 import { useLobo } from '../../stores/lobo';
 import { prepararPregunta } from '../../utilidades/ayudaError';
+import { ofrecerDoctor } from '../../utilidades/irADoctor';
 import { pasoDesdeError } from '../../utilidades/reporte';
+import BotonDoctor from './BotonDoctor.vue';
 
 /**
  * Un error con salida (P11a, ampliado el 15 dic): el mensaje claro del núcleo, qué se puede hacer
@@ -16,6 +18,7 @@ import { pasoDesdeError } from '../../utilidades/reporte';
  *  3. «Pedir ayuda a Zen-Pas», que abre el asistente con la pregunta ya ESCRITA, sin enviarla:
  *     la persona la lee, la cambia si quiere y decide. Antes se le quitan las claves y el nombre
  *     de usuario de las rutas (`prepararPregunta`), y la nota de abajo lo dice.
+ *  4. «Buscar la causa con Doctor», que lo abre ya revisando (si no hay un diálogo abierto).
  * Debajo, como enlace y no como un botón más: «Reportar este problema», que abre el reporte guiado
  * con el error ya escrito (y limpio) en «¿Qué pasó?». Tampoco envía nada.
  */
@@ -45,6 +48,10 @@ const lobo = useLobo();
 const pregunta = computed(() =>
   prepararPregunta(ta.pregunta, { herramienta: props.herramienta, error: props.mensaje }),
 );
+
+// Dentro de un diálogo no: salir de él perdería lo que la persona ya escribió.
+const conDoctor = ref(false);
+onMounted(() => (conDoctor.value = ofrecerDoctor()));
 
 function pedir(): void {
   lobo.borrador = pregunta.value.texto;
@@ -84,6 +91,7 @@ function reportar(): void {
           ></template>
           {{ ta.pedir }}
         </NButton>
+        <BotonDoctor v-if="conDoctor" />
       </div>
       <small class="nota" data-testid="error-nota-privacidad">
         {{ t.nota }}

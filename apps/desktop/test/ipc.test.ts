@@ -1325,6 +1325,7 @@ describe('registrarIpc', () => {
         'doctor.revisar',
         'doctor.reparar',
         'doctor.ultimo',
+        'doctor.revisado',
         'confianza.estado',
         'confianza.nodeGlobal',
         'confianza.firefox',

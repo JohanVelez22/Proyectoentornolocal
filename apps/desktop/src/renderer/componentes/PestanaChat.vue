@@ -501,6 +501,8 @@ const donde = computed(() => chat.uso.usando);
               class="sin-respuesta"
             >
               <NButton
+                type="info"
+                ghost
                 size="small"
                 data-testid="chat-reintentar-sin-respuesta"
                 @click="chat.reintentar()"

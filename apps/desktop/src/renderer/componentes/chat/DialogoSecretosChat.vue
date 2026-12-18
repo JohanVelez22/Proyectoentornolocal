@@ -43,10 +43,15 @@ const clase: Record<HallazgoSecreto['tipo'], string> = {
     </div>
     <template #footer>
       <div class="pie">
-        <NButton data-testid="secretos-cancelar" @click="emit('decidir', null)">
+        <NButton ghost data-testid="secretos-cancelar" @click="emit('decidir', null)">
           {{ t.cancelar }}
         </NButton>
-        <NButton data-testid="secretos-enviar" @click="emit('decidir', 'enviar')">
+        <NButton
+          type="warning"
+          ghost
+          data-testid="secretos-enviar"
+          @click="emit('decidir', 'enviar')"
+        >
           {{ t.enviarAsi }}
         </NButton>
         <NButton type="primary" data-testid="secretos-quitar" @click="emit('decidir', 'quitar')">

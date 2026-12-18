@@ -86,6 +86,6 @@ const emit = defineEmits<{ quitar: [indice: number] }>();
 }
 .quitar:focus-visible {
   outline: 2px solid var(--acento);
-  outline-offset: 1px;
+  outline-offset: -1px;
 }
 </style>

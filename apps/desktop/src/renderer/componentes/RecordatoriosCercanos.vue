@@ -110,7 +110,7 @@ async function callar(id: string, modo: 'tarde' | 'hora'): Promise<void> {
 }
 .titulo:focus-visible {
   outline: 2px solid var(--acento);
-  outline-offset: 2px;
+  outline-offset: -1px;
 }
 .motivo,
 .cuando {

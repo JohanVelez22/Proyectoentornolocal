@@ -5,6 +5,7 @@ import { textos } from '../i18n';
 import { useLobo } from '../stores/lobo';
 import { prepararPregunta } from '../utilidades/ayudaError';
 import { pasoDesdeError } from '../utilidades/reporte';
+import { irADoctor, ofrecerDoctor } from '../utilidades/irADoctor';
 import { solicitudes } from './solicitudes';
 import { mensajeDeError } from '../utilidades/errores';
 
@@ -82,6 +83,7 @@ export function useAccion() {
               NButton,
               {
                 size: 'small',
+                type: 'info',
                 ghost: true,
                 'data-testid': 'pedir-ayuda-zenpas',
                 onClick: () => {
@@ -95,6 +97,22 @@ export function useAccion() {
               },
               { default: () => textos.p11a.ayuda.pedir },
             ),
+            ofrecerDoctor()
+              ? h(
+                  NButton,
+                  {
+                    size: 'small',
+                    type: 'primary',
+                    ghost: true,
+                    'data-testid': 'ir-a-doctor',
+                    onClick: () => {
+                      irADoctor();
+                      aviso.destroy();
+                    },
+                  },
+                  { default: () => textos.r19.doctor.buscarCausa },
+                )
+              : null,
             // Como enlace, no como otro botón: abre el reporte guiado con el error ya escrito.
             h(
               NButton,

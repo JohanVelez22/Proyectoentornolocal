@@ -332,7 +332,7 @@ watch(pestana, (p) => {
 }
 .aviso-nada:focus-visible {
   outline: 2px solid var(--acento);
-  outline-offset: 2px;
+  outline-offset: -1px;
 }
 /* Con poco ancho las acciones bajan bajo la descripción: todo a la izquierda, como el resto de la cabecera. */
 @media (max-width: 1100px) {

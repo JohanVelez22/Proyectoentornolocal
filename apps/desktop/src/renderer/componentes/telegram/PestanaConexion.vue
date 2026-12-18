@@ -426,10 +426,15 @@ const quien = (c: { nombre: string; usuario: string | null; id: number }): strin
             </small>
           </span>
           <span class="acciones">
-            <NButton size="small" :disabled="ocupado" @click="cambiando = true">{{
-              t.cambiar
-            }}</NButton>
-            <NButton size="small" :disabled="ocupado" @click="probar">{{
+            <NButton
+              type="warning"
+              ghost
+              size="small"
+              :disabled="ocupado"
+              @click="cambiando = true"
+              >{{ t.cambiar }}</NButton
+            >
+            <NButton type="info" ghost size="small" :disabled="ocupado" @click="probar">{{
               tq.comprobarToken
             }}</NButton>
             <NButton
@@ -467,7 +472,7 @@ const quien = (c: { nombre: string; usuario: string | null; id: number }): strin
         <template v-if="e.chat">
           <div class="fila">
             <span class="nombre">{{ quien(e.chat) }}</span>
-            <NButton size="small" :disabled="ocupado" @click="desvincular">{{
+            <NButton type="error" ghost size="small" :disabled="ocupado" @click="desvincular">{{
               t.desvincular
             }}</NButton>
           </div>

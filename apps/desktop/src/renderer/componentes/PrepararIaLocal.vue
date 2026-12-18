@@ -894,7 +894,7 @@ function reintentar(id: string): void {
 }
 .guia-nivel:focus-visible {
   outline: 2px solid var(--acento);
-  outline-offset: 2px;
+  outline-offset: -1px;
 }
 .guia-nivel-cabeza,
 .guia-fila,

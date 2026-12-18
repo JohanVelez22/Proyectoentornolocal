@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ErrorConAyuda from './comun/ErrorConAyuda.vue';
 import { InformationCircleOutline } from '@vicons/ionicons5';
 import { NAlert, NButton, NIcon, NModal, NProgress } from 'naive-ui';
 import { computed, onBeforeUnmount, onMounted } from 'vue';
@@ -59,9 +60,12 @@ const ocupadoDescarga = computed(
         <span>{{ t.descargando(e.progreso) }}</span>
       </div>
       <p v-else-if="e.fase === 'lista'" class="nota">{{ t.lista }}</p>
-      <NAlert v-if="act.errorTexto" type="error" class="aviso">
-        {{ act.errorTexto }}
-      </NAlert>
+      <ErrorConAyuda
+        v-if="act.errorTexto"
+        :mensaje="act.errorTexto"
+        :herramienta="t.dialogoTitulo"
+        class="aviso"
+      />
     </template>
     <template #footer>
       <div class="pie">
@@ -73,6 +77,7 @@ const ocupadoDescarga = computed(
           >{{ t.omitir }}</NButton
         >
         <NButton
+          ghost
           v-if="e?.fase !== 'descargando'"
           :disabled="act.ocupado !== null"
           @click="act.masTarde()"

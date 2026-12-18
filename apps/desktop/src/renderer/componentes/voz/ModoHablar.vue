@@ -424,7 +424,7 @@ defineExpose({ empezar, parar, estado });
           <p>{{ guia }}</p>
           <p class="guia-detalle">{{ t.sinTranscripcionTexto }}</p>
           <div class="guia-acciones">
-            <NButton size="small" @click="guia = null">{{ t.cerrar }}</NButton>
+            <NButton ghost size="small" @click="guia = null">{{ t.cerrar }}</NButton>
             <NButton size="small" type="primary" data-testid="hablar-configurar" @click="irAVoz">
               {{ t.configurar }}
             </NButton>

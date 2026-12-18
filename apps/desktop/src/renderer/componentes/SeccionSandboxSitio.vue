@@ -245,7 +245,7 @@ function confirmar(): void {
       </template>
       <template #footer>
         <div class="pie-modal">
-          <NButton size="small" :disabled="ocupado('abrir')" @click="confirmacion = null">{{
+          <NButton ghost size="small" :disabled="ocupado('abrir')" @click="confirmacion = null">{{
             textos.acciones.cancelar
           }}</NButton>
           <NButton

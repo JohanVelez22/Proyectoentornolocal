@@ -596,6 +596,18 @@ p.wc-descripcion-vista:not(.wc-cabecera-vista *) {
   outline: 2px solid var(--acento);
   outline-offset: 2px;
 }
+/* Campos nativos (el del asistente): sin esto, Windows pinta el anillo con su propio color. */
+:where(textarea, input, select):focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: -1px;
+}
+/*
+ * Lo que ya tiene borde: el anillo del foco va encima de él. Separado se veían dos contornos, por
+ * ejemplo al cerrar una herramienta con Esc y volver el foco a su tarjeta.
+ */
+:is(button, .n-button, .tarjeta, .wc-tarjeta-tema, [role='radio']):focus-visible {
+  outline-offset: -1px;
+}
 
 /*
  * Objetivos de clic (D54a, I9; WCAG 2.5.8): los botones de solo icono (sin etiqueta dentro) llegan
@@ -790,11 +802,11 @@ p.wc-descripcion-vista:not(.wc-cabecera-vista *) {
 }
 
 /*
- * Botones de texto (D54b, C2): al menos 14 px de letra y ~32 px de zona de clic. Naive UI no marca
+ * Botones de texto (D54b, C2): al menos 14 px de letra y los mismos 28 px de alto que el resto. Naive UI no marca
  * los botones de texto con una clase; se reconocen por su borde `none` en el estilo en línea.
  */
 .n-button.n-button[style*='--n-border: none'] {
-  min-height: 32px;
+  min-height: 28px;
   font-size: 14px;
 }
 
@@ -937,7 +949,6 @@ html.cambiando-tema *::after {
   );
   box-shadow:
     inset 0 1px 0 var(--wc-tarjeta-brillo),
-    0 0 0 1px rgba(var(--acento-rgb), 0.18),
     0 10px 24px -8px rgba(var(--acento-rgb), 0.32),
     var(--wc-sombra-1);
 }
@@ -1217,11 +1228,10 @@ html.cambiando-tema *::after {
   border-color: var(--tono-opcion);
   background: color-mix(in srgb, var(--tono-opcion) 10%, transparent);
 }
-/* Elegida: fondo teñido, borde fino y un halo muy tenue; el ancho no cambia y nada se mueve. */
+/* Elegida: fondo teñido y un solo borde fino (el halo se veía como un doble borde); nada se mueve. */
 .n-radio-group--button-group > .n-radio-button.n-radio-button--checked.n-radio-button--checked {
   border-color: color-mix(in srgb, var(--tono-opcion) 70%, transparent);
   background: color-mix(in srgb, var(--tono-opcion) 20%, var(--wc-superficie-tarjeta));
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tono-opcion) 12%, transparent);
   color: var(--wc-texto-principal);
 }
 .n-radio-group--button-group > .n-radio-button .n-radio-button__state-border {
@@ -1230,7 +1240,7 @@ html.cambiando-tema *::after {
 }
 .n-radio-group--button-group > .n-radio-button:has(:focus-visible) {
   outline: 2px solid var(--tono-opcion);
-  outline-offset: 2px;
+  outline-offset: -1px;
 }
 
 /*

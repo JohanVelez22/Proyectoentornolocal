@@ -174,7 +174,7 @@ const tarde = computed(() => partes.value.h >= 12);
 }
 .periodo:focus-visible {
   outline: 2px solid var(--acento);
-  outline-offset: 1px;
+  outline-offset: -1px;
 }
 .campo-hora :disabled {
   opacity: 0.55;

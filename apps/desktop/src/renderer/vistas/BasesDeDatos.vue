@@ -1007,7 +1007,7 @@ const textoSinMotor = computed(() =>
       </NForm>
       <template #action>
         <div class="acciones-dialogo">
-          <NButton size="small" :disabled="ocupado('borrar')" @click="dlgBorrar = false">
+          <NButton ghost size="small" :disabled="ocupado('borrar')" @click="dlgBorrar = false">
             {{ textos.acciones.cancelar }}
           </NButton>
           <NButton
@@ -1192,6 +1192,11 @@ const textoSinMotor = computed(() =>
   font-size: 12.5px;
   white-space: nowrap;
   width: 110px;
+}
+/* La cabecera lleva la letra de las demás columnas; la monoespaciada es para las cifras. */
+th.num {
+  font-family: inherit;
+  font-size: var(--wc-texto-xs);
 }
 .acc {
   width: 1%;

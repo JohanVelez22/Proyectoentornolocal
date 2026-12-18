@@ -83,7 +83,7 @@ function copiar(): void {
       <pre class="comando">{{ fallo?.comandoManual }}</pre>
       <template #footer>
         <NSpace justify="end">
-          <NButton @click="verInstrucciones = false">{{ textos.acciones.cerrar }}</NButton>
+          <NButton ghost @click="verInstrucciones = false">{{ textos.acciones.cerrar }}</NButton>
           <NButton type="primary" :loading="ocupado('copiar')" @click="copiar">
             <template #icon
               ><NIcon><Copy /></NIcon

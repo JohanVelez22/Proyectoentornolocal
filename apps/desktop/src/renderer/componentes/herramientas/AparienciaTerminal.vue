@@ -202,7 +202,7 @@ const estiloMuestra = computed(() => ({
               >
                 {{ panel.modo === 'deshacer' ? ta.volverCopia : ta.escribir }}
               </NButton>
-              <NButton @click="cancelar">{{ textos.acciones.cancelar }}</NButton>
+              <NButton ghost @click="cancelar">{{ textos.acciones.cancelar }}</NButton>
             </div>
           </div>
         </li>

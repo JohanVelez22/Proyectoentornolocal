@@ -440,7 +440,7 @@ async function cambiar(): Promise<void> {
       <p>{{ t.puntoDlgTexto }}</p>
       <template #footer>
         <div class="edw-botones">
-          <NButton data-testid="edw-punto-cancelar" @click="dialogoPunto = false">{{
+          <NButton ghost data-testid="edw-punto-cancelar" @click="dialogoPunto = false">{{
             textos.acciones.cancelar
           }}</NButton>
           <NButton type="primary" data-testid="edw-punto-confirmar" @click="crearPunto">{{
@@ -475,7 +475,7 @@ async function cambiar(): Promise<void> {
       }}</NCheckbox>
       <template #footer>
         <div class="edw-botones">
-          <NButton data-testid="edw-cancelar" @click="dialogo = false">{{
+          <NButton ghost data-testid="edw-cancelar" @click="dialogo = false">{{
             textos.acciones.cancelar
           }}</NButton>
           <NButton
@@ -536,7 +536,7 @@ async function cambiar(): Promise<void> {
 }
 .edw-edicion:focus-visible {
   outline: 2px solid var(--acento);
-  outline-offset: 2px;
+  outline-offset: -1px;
 }
 .edw-edicion.pro {
   --tono: var(--acento);
@@ -546,7 +546,7 @@ async function cambiar(): Promise<void> {
 }
 .edw-edicion.elegida {
   border-color: color-mix(in srgb, var(--acento) 70%, transparent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--acento) 12%, transparent);
+  background: color-mix(in srgb, var(--acento) 10%, var(--wc-superficie-tarjeta));
 }
 .edw .edw-comparar {
   margin: 0;

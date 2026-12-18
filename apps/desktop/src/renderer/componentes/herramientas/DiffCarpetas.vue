@@ -406,7 +406,7 @@ onBeforeUnmount(() => {
 }
 .cuerpo:focus-visible {
   outline: 2px solid var(--acento);
-  outline-offset: 3px;
+  outline-offset: -1px;
 }
 .grupo-titulo {
   margin: 0 0 4px;
