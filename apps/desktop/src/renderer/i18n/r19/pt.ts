@@ -227,4 +227,8 @@ export const r19Pt: TextosR19 = {
   doctor: {
     buscarCausa: 'Encontrar a causa com o Doctor',
   },
+  red: {
+    sinConexion:
+      'Não foi possível conectar ao servidor. Verifique sua conexão com a Internet e tente de novo. Se ela estiver boa, aguarde um momento: o serviço pode estar fora do ar, ou bloqueado por um antivírus, uma VPN ou um proxy.',
+  },
 };

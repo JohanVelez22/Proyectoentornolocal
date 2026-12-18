@@ -235,4 +235,8 @@ export const r19De: TextosR19 = {
   doctor: {
     buscarCausa: 'Ursache mit Doctor suchen',
   },
+  red: {
+    sinConexion:
+      'Keine Verbindung zum Server. Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut. Funktioniert sie, warten Sie kurz: Der Dienst ist eventuell gestört oder wird von Virenschutz, VPN oder Proxy blockiert.',
+  },
 };

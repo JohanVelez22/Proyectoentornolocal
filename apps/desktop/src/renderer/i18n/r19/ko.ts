@@ -222,4 +222,8 @@ export const r19Ko: TextosR19 = {
   doctor: {
     buscarCausa: 'Doctor로 원인 찾기',
   },
+  red: {
+    sinConexion:
+      '서버에 연결할 수 없습니다. 인터넷 연결을 확인하고 다시 시도하세요. 연결에 문제가 없다면 잠시 기다려 주세요. 서비스가 중단되었거나 백신, VPN 또는 프록시가 차단하고 있을 수 있습니다.',
+  },
 };

@@ -43,6 +43,13 @@ function codigoDeTexto(e: ErrorIpc): string | undefined {
   return e.codigo;
 }
 
+/**
+ * Lo que dice Node cuando no hay conexión («fetch failed», «getaddrinfo ENOTFOUND…»): a una persona
+ * no le dice nada. Los rechazos de un servicio local (ECONNREFUSED) traen su propio código o texto.
+ */
+const SIN_RED =
+  /^(TypeError: )?(fetch failed|failed to fetch|terminated|network ?error)\.?$|\b(ENOTFOUND|EAI_AGAIN|ENETUNREACH|UND_ERR_CONNECT_TIMEOUT)\b/i;
+
 function traducirErrorBase(e: ErrorIpc, t: Textos): string {
   const codigos = t.errores.codigos as Record<string, string | undefined>;
   const codigo = codigoDeTexto(e);
@@ -64,7 +71,9 @@ function traducirErrorBase(e: ErrorIpc, t: Textos): string {
       },
     );
   }
-  return e.message || e.mensaje || t.errores.desconocido;
+  const crudo = e.message || e.mensaje || '';
+  if (SIN_RED.test(crudo.trim())) return t.r19.red.sinConexion;
+  return crudo || t.errores.desconocido;
 }
 
 /** Texto claro de cualquier cosa que se haya lanzado (nunca una traza). */

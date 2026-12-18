@@ -20,6 +20,7 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 - «Comprobar si abre», en el menú de cada proyecto y al terminar de crearlo: pide la página de verdad y, si da 404, 500 o 502, dice la causa (carpeta equivocada, base de datos que falta, servidor apagado, dependencias sin instalar…), ofrece el botón que lo arregla y deja preguntarle a Zen-Pas.
 - Al agregar un proyecto que ya existe, se revisa qué necesita (PHP, Composer, Node, la base de datos…) y se instala ahí mismo antes de empezar.
 - Ayuda cuando algo falla, en todas partes: los errores de asistentes, instalaciones, importaciones, GitHub y servicios traen «Pedir ayuda a Zen-Pas» con la pregunta ya escrita y, fuera de los diálogos, «Buscar la causa con Doctor», que lo abre ya revisando.
+- Sin Internet, o si un servidor no responde, los errores dicen qué comprobar en lugar de «fetch failed».
 - Conversor: Unir, Dividir, Comprimir y Girar PDF tienen cada uno su dibujo y su color.
 - Cada botón lleva el color de lo que hace (verde guarda o crea, azul consulta, ámbar cambia, rojo quita): quedaban más de 150 en gris o sin clasificar.
 - Se acabaron los bordes dobles al elegir una herramienta, una opción o un campo.

@@ -47,4 +47,17 @@ describe('traducirError', () => {
       }
     }
   });
+
+  it('sin Internet no enseña «fetch failed»: dice qué comprobar', () => {
+    for (const message of [
+      'fetch failed',
+      'TypeError: fetch failed',
+      'getaddrinfo ENOTFOUND x.org',
+    ])
+      expect(traducirError({ message }, es)).toBe(es.r19.red.sinConexion);
+    expect(traducirError({ message: 'fetch failed' }, en)).toContain('Internet connection');
+    // Un fallo con su propia explicación no se tapa.
+    const local = 'No se pudo conectar a MySQL (ECONNREFUSED)';
+    expect(traducirError({ message: local }, es)).toBe(local);
+  });
 });

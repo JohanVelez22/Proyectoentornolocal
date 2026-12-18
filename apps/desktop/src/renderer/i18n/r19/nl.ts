@@ -233,4 +233,8 @@ export const r19Nl: TextosR19 = {
   doctor: {
     buscarCausa: 'Zoek de oorzaak met Doctor',
   },
+  red: {
+    sinConexion:
+      'Kan geen verbinding maken met de server. Controleer uw internetverbinding en probeer het opnieuw. Werkt die goed, wacht dan even: de dienst kan uit de lucht zijn, of een virusscanner, VPN of proxy blokkeert hem.',
+  },
 };

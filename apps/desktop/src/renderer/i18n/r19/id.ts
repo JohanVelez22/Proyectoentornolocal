@@ -224,4 +224,8 @@ export const r19Id: TextosR19 = {
   doctor: {
     buscarCausa: 'Cari penyebab dengan Doctor',
   },
+  red: {
+    sinConexion:
+      'Tidak dapat terhubung ke server. Periksa koneksi Internet Anda lalu coba lagi. Jika koneksi baik, tunggu sebentar: layanan mungkin sedang mati, atau diblokir antivirus, VPN, atau proxy.',
+  },
 };

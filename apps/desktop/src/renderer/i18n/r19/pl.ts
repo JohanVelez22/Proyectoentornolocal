@@ -229,4 +229,8 @@ export const r19Pl: TextosR19 = {
   doctor: {
     buscarCausa: 'Znajdź przyczynę z Doctor',
   },
+  red: {
+    sinConexion:
+      'Nie udało się połączyć z serwerem. Sprawdź połączenie z Internetem i spróbuj ponownie. Jeśli działa, odczekaj chwilę: usługa może być niedostępna albo blokuje ją antywirus, VPN lub proxy.',
+  },
 };

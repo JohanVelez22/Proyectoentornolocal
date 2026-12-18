@@ -224,4 +224,8 @@ export const r19Tr: TextosR19 = {
   doctor: {
     buscarCausa: 'Nedeni Doctor ile bul',
   },
+  red: {
+    sinConexion:
+      'Sunucuya bağlanılamadı. İnternet bağlantınızı kontrol edip yeniden deneyin. Bağlantınız iyiyse biraz bekleyin: hizmet kapalı olabilir veya bir antivirüs, VPN ya da proxy engelliyor olabilir.',
+  },
 };

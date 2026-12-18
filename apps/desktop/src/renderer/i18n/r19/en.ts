@@ -226,4 +226,8 @@ export const r19En: TextosR19 = {
   doctor: {
     buscarCausa: 'Find the cause with Doctor',
   },
+  red: {
+    sinConexion:
+      'Could not connect to the server. Check your Internet connection and try again. If your connection is fine, wait a moment: the service may be down, or an antivirus, VPN or proxy may be blocking it.',
+  },
 };

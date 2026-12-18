@@ -225,5 +225,9 @@ export const r19Es = {
   doctor: {
     buscarCausa: 'Buscar la causa con Doctor',
   },
+  red: {
+    sinConexion:
+      'No se pudo conectar con el servidor. Compruebe su conexión a Internet y vuelva a intentarlo. Si la conexión va bien, espere un momento: el servicio puede estar caído, o un antivirus, una VPN o un proxy puede estar bloqueándolo.',
+  },
 };
 export type TextosR19 = typeof r19Es;

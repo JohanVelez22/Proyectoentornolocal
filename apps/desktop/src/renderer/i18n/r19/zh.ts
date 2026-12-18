@@ -207,4 +207,8 @@ export const r19Zh: TextosR19 = {
   doctor: {
     buscarCausa: '用 Doctor 查找原因',
   },
+  red: {
+    sinConexion:
+      '无法连接到服务器。请检查网络连接后重试。如果网络正常，请稍候：服务可能暂时中断，或被杀毒软件、VPN 或代理拦截。',
+  },
 };
