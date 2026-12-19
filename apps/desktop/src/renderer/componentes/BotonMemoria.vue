@@ -358,8 +358,9 @@ ${textos.barra.memoriaAyuda}`
   overflow-wrap: anywhere;
 }
 .memoria-panel {
-  display: flex;
-  flex-direction: column;
+  box-sizing: border-box;
+  max-height: var(--wc-alto-desplegable);
+  overflow-y: auto;
 }
 .niveles {
   display: flex;

@@ -500,8 +500,11 @@ const enlaces = [
   outline-offset: -1px;
 }
 .disco-panel {
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
+  max-height: var(--wc-alto-desplegable);
+  overflow-y: auto;
   gap: var(--wc-esp-3);
   padding: var(--wc-esp-3) var(--wc-esp-4);
   font-size: var(--wc-texto-sm);
@@ -514,6 +517,20 @@ const enlaces = [
   display: flex;
   flex-direction: column;
   gap: var(--wc-esp-3);
+}
+/*
+ * En ventanas bajas solo se desplaza la lista: el espacio libre, «Limpiar» y los accesos siguen a
+ * la vista. Si ni así cabe, se desplaza el panel entero.
+ */
+.disco-panel > * {
+  flex-shrink: 0;
+}
+.disco-panel > .categorias {
+  flex-shrink: 1;
+  min-height: 88px;
+  margin-inline-end: calc(var(--wc-esp-2) * -1);
+  padding-inline-end: var(--wc-esp-2);
+  overflow-y: auto;
 }
 .unidad {
   display: grid;

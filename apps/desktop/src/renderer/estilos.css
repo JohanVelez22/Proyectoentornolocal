@@ -188,6 +188,8 @@
   --wc-fila-ajuste-min: 52px;
   /* Ítem de los menús emergentes de acciones (disco, «⋯»): lista limpia con icono. */
   --wc-menu-item: 32px;
+  /* Alto máximo de un desplegable de la cabecera: hasta 16 px del borde de abajo de la ventana. */
+  --wc-alto-desplegable: calc(100vh - 72px);
   /*
    * Bloques de comando y código (BloqueComando.vue): un tinte del acento sobre la tarjeta, nunca la
    * superficie hundida, que en el tema oscuro es casi negra («cajas negras»). El prompt se atenúa.
