@@ -248,7 +248,7 @@ watch(pestana, (p) => {
       <div v-if="soloExternos" class="franja" role="note">
         <NIcon :size="18" aria-hidden="true"><Server /></NIcon>
         <span class="franja-texto">{{ t.franjaExternos.texto }}</span>
-        <NButton size="small" type="primary" ghost @click="irAInstalarWeb">
+        <NButton size="small" type="success" ghost @click="irAInstalarWeb">
           {{ t.franjaExternos.accion }}
         </NButton>
       </div>

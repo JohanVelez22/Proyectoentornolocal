@@ -27,7 +27,7 @@ export const SUPERFICIES = {
     lateral: '#141624',
     tarjeta: '#171a2a',
     elevada: '#191c2f',
-    hundida: '#0d0f19',
+    hundida: '#131626',
     borde: '#2b2f47',
     texto: '#e3e5ea',
     textoSecundario: '#a9aeb8',

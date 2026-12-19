@@ -2398,8 +2398,6 @@ export const deExtra: TextosParciales = {
       queInstalar: 'Was installieren',
       soloMotor: 'Nur WSL, ohne Distribution (ich wähle später)',
       abrirCaracteristicas: 'Windows-Features öffnen',
-      caracteristicasAyuda:
-        'Dort können Sie „Plattform für virtuelle Maschinen“ und „Windows-Subsystem für Linux“ anhaken; danach fordert Windows zum Neustart auf.',
       instalar: 'WSL installieren …',
       dlgTitulo: 'WSL installieren',
       dlgInstalara: 'Wird installiert:',
@@ -7178,8 +7176,6 @@ export const deExtra: TextosParciales = {
         'Klicken Sie auf OK und starten Sie den Computer neu, wenn Windows Sie dazu auffordert.',
       guiaUac:
         'Beim Öffnen dieses Fensters fragt Windows nach Administratorrechten: Das ist normal und wird von Windows verwaltet, nicht von WolfCore Dev.',
-      guiaAlternativa:
-        'Alternative in einem Schritt, in PowerShell als Administrator (Windows fragt nach der Berechtigung):',
     },
     apariencia: {
       forzarTitulo: 'Animationen auch anzeigen, wenn Windows sie ausgeschaltet hat',

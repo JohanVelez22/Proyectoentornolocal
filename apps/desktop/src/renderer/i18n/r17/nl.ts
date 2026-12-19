@@ -64,10 +64,6 @@ export const r17Nl: TextosR17 = {
   },
   motores: {
     titulo: 'Container-engines',
-    descripcion: {
-      docker: 'De meest gebruikte, met de meeste documentatie. Docker Desktop bevat Compose al.',
-      podman: 'Vrij en licht. Geen account en geen altijd draaiende service nodig.',
-    },
     enUso: 'Deze gebruikt u nu',
     usar: (motor: string) => `${motor} gebruiken`,
     instalar: (motor: string) => `${motor} stap voor stap installeren`,

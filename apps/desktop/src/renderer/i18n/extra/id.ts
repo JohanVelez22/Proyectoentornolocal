@@ -2261,8 +2261,6 @@ export const idExtra: TextosParciales = {
       queInstalar: 'Apa yang dipasang',
       soloMotor: 'Hanya WSL, tanpa distribusi (saya pilih nanti)',
       abrirCaracteristicas: 'Buka Fitur Windows',
-      caracteristicasAyuda:
-        'Di sana Anda dapat mencentang “Platform Mesin Virtual” dan “Subsistem Windows untuk Linux”; setelah itu Windows meminta mulai ulang.',
       instalar: 'Pasang WSL…',
       dlgTitulo: 'Pasang WSL',
       dlgInstalara: 'Yang akan dipasang:',
@@ -6920,8 +6918,6 @@ export const idExtra: TextosParciales = {
       guiaPaso3: 'Klik OK dan mulai ulang komputer saat Windows memintanya.',
       guiaUac:
         'Saat jendela itu terbuka, Windows akan meminta izin administrator: ini normal dan ditangani Windows, bukan WolfCore Dev.',
-      guiaAlternativa:
-        'Alternatif satu langkah, di PowerShell sebagai administrator (Windows akan meminta izin):',
     },
     apariencia: {
       forzarTitulo: 'Tampilkan animasi meskipun Windows menonaktifkannya',

@@ -17,6 +17,7 @@ import VisorRegistro from '../componentes/contenedores/VisorRegistro.vue';
 import { useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
 import { useContenedores } from '../stores/contenedores';
+import { motorDetectado } from '../utilidades/pasosAsistentes';
 import EnlaceManual from '../componentes/EnlaceManual.vue';
 
 const t = textos.contenedores;
@@ -56,6 +57,21 @@ const mostrarGuia = computed(() => necesitaGuia.value || (guiaAbierta.value ?? g
 /** «Instalar» o «Poner en marcha» de una tarjeta: abre la guía en ese motor y la trae a la vista. */
 const preferido = ref<MotorContenedores | null>(null);
 const guia = ref<InstanceType<typeof AsistenteContenedores> | null>(null);
+/** La tarjeta marcada: la que se pulsó o, si no, el motor en uso o el que ya está instalado. */
+const seleccionado = computed(
+  () => preferido.value ?? tienda.motor ?? motorDetectado(tienda.motores),
+);
+/** Un clic en la tarjeta: si el motor responde pasa a usarse; si no, la guía cambia a ese motor. */
+function seleccionar(m: MotorContenedores): void {
+  preferido.value = m;
+  if (!tienda.motores?.find((x) => x.motor === m)?.responde) {
+    guiaAbierta.value = true;
+    return;
+  }
+  if (tienda.motor !== m && !ocupado('motor')) {
+    void ejecutar('motor', () => tienda.elegirMotor(m));
+  }
+}
 async function preparar(m: MotorContenedores): Promise<void> {
   preferido.value = m;
   guiaAbierta.value = true;
@@ -174,8 +190,10 @@ function registros(c: Contenedor): void {
       v-if="tienda.motores !== null"
       :motores="tienda.motores"
       :motor="tienda.motor"
+      :seleccionado="seleccionado"
       :ocupado="ocupado('motor')"
-      @elegir="(m) => ejecutar('motor', () => tienda.elegirMotor(m))"
+      @seleccionar="seleccionar"
+      @elegir="seleccionar"
       @preparar="preparar"
     />
 
@@ -191,6 +209,7 @@ function registros(c: Contenedor): void {
       :preferido="preferido"
       :comprobando="ocupado('refrescar')"
       @comprobar="refrescar"
+      @elegir="seleccionar"
     />
 
     <!-- La detección falló (no es «no hay motor»): sin esto la pantalla quedaba en blanco. -->

@@ -38,7 +38,7 @@ const t = textos.piezasTerminal.ui;
     <div v-else class="fila">
       <NButton
         v-if="comando.modo !== 'copiar'"
-        :type="comando.modo === 'app' ? 'success' : 'primary'"
+        type="primary"
         size="small"
         data-testid="piezas-confirmar"
         @click="emit('confirmar')"

@@ -2222,8 +2222,6 @@ export const koExtra: TextosParciales = {
       queInstalar: '설치할 항목',
       soloMotor: 'WSL만 설치(배포판은 나중에 선택)',
       abrirCaracteristicas: 'Windows 기능 열기',
-      caracteristicasAyuda:
-        '그곳에서 “가상 머신 플랫폼”과 “Linux용 Windows 하위 시스템”을 선택하면 Windows가 다시 시작하라고 안내합니다.',
       instalar: 'WSL 설치…',
       dlgTitulo: 'WSL 설치',
       dlgInstalara: '설치 항목:',
@@ -6784,8 +6782,6 @@ export const koExtra: TextosParciales = {
       guiaPaso3: '확인을 누르고 Windows가 요청하면 컴퓨터를 다시 시작하세요.',
       guiaUac:
         '이 창을 열면 Windows가 관리자 권한을 요청합니다. 정상이며 WolfCore Dev가 아니라 Windows가 처리합니다.',
-      guiaAlternativa:
-        '한 번에 끝내는 방법: 관리자 권한 PowerShell에서 실행합니다(Windows가 권한을 요청합니다):',
     },
     apariencia: {
       forzarTitulo: 'Windows에서 애니메이션을 꺼 두어도 애니메이션 표시',

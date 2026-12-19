@@ -355,7 +355,7 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
       data-testid="lab-sin-git"
     >
       <!-- Git con un botón (winget, solo para el usuario); después se vuelve a detectar sin reiniciar. -->
-      <InstalarConWinget app="git" primario @instalado="volverADetectar" />
+      <InstalarConWinget app="git" @instalado="volverADetectar" />
     </EstadoVacio>
 
     <template v-else>

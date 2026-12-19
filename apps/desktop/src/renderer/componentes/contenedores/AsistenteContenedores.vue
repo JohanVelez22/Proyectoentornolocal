@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { IMAGEN_PRUEBA } from '@pel/core';
 import { Open, PlayOutline } from '@vicons/ionicons5';
-import { NButton, NIcon, NModal, NTag } from 'naive-ui';
+import { NButton, NIcon, NModal } from 'naive-ui';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type {
   EstadoMaquinaPodman,
@@ -22,7 +22,6 @@ import {
 import InstalarConWinget from '../InstalarConWinget.vue';
 import AsistentePasos from '../comun/AsistentePasos.vue';
 import BloqueComando from '../comun/BloqueComando.vue';
-import LogoTecnologia from '../LogoTecnologia.vue';
 import PanelMaquinaPodman from './PanelMaquinaPodman.vue';
 
 /**
@@ -46,7 +45,7 @@ const props = defineProps<{
   /** Motor pedido desde su tarjeta: la guía pasa a ese. */
   preferido?: MotorContenedores | null;
 }>();
-const emit = defineEmits<{ comprobar: [] }>();
+const emit = defineEmits<{ comprobar: []; elegir: [m: MotorContenedores] }>();
 
 const t = textos.p3.contenedores;
 const tm = textos.maquinaPodman;
@@ -113,6 +112,12 @@ function elegir(m: MotorContenedores): void {
   eleccion.value = m;
   pruebaFallo.value = false;
   salida.value = [];
+}
+
+/** Elegido desde la guía: la pantalla marca también su tarjeta. */
+function pedir(m: MotorContenedores): void {
+  elegir(m);
+  emit('elegir', m);
 }
 
 watch(
@@ -211,46 +216,24 @@ const pasos = computed<PasoAsistente[]>(() => {
       @comprobar="emit('comprobar')"
       @reintentar="(id) => (id === 'prueba' ? (confirmarPrueba = true) : emit('comprobar'))"
     >
-      <!-- 1. Elegir el motor: la diferencia en dos líneas y cuál se recomienda. -->
+      <!-- 1. Elegir el motor. La diferencia entre los dos está en sus tarjetas, justo encima. -->
       <template #motor>
         <p class="guia-nota" data-testid="contenedores-recomendacion">
           {{ recomendado === 'docker' ? t.motor.recomendacionDocker : t.motor.recomendacionPodman }}
         </p>
-        <div class="guia-motores" role="group" :aria-label="t.motor.titulo">
-          <div
+        <div class="guia-fila" role="group" :aria-label="t.motor.titulo">
+          <NButton
             v-for="m in MOTORES"
             :key="m"
-            class="guia-motor wc-tarjeta-tema wc-tarjeta--anidada wc-seccion-marca"
-            :data-marca="m"
-            :class="{ elegido: elegido === m }"
-            :data-motor="m"
+            size="small"
+            type="primary"
+            ghost
+            :aria-pressed="elegido === m"
+            :data-testid="`contenedores-elegir-${m}`"
+            @click="pedir(m)"
           >
-            <div class="guia-motor-cabeza">
-              <LogoTecnologia :id="m" />
-              <strong>{{ NOMBRES[m] }}</strong>
-              <NTag v-if="estadoDe(m)?.ruta" size="small" type="success">{{
-                t.motor.yaInstalado
-              }}</NTag>
-              <NTag v-else-if="recomendado === m" size="small" type="info">{{
-                t.motor.recomendado
-              }}</NTag>
-            </div>
-            <p class="guia-nota">
-              {{ m === 'podman' ? t.motor.podmanTexto : t.motor.dockerTexto }}
-            </p>
-            <div class="guia-fila">
-              <NButton
-                size="small"
-                type="primary"
-                ghost
-                :aria-pressed="elegido === m"
-                :data-testid="`contenedores-elegir-${m}`"
-                @click="elegir(m)"
-              >
-                {{ t.motor.elegir(NOMBRES[m]) }}
-              </NButton>
-            </div>
-          </div>
+            {{ t.motor.elegir(NOMBRES[m]) }}
+          </NButton>
         </div>
       </template>
 
@@ -260,7 +243,6 @@ const pasos = computed<PasoAsistente[]>(() => {
           <InstalarConWinget
             :key="elegido"
             :app="APP_WINGET[elegido]"
-            primario
             :etiqueta="t.instalar.accion(NOMBRES[elegido])"
             @instalado="emit('comprobar')"
           />
@@ -353,27 +335,11 @@ const pasos = computed<PasoAsistente[]>(() => {
   color: var(--wc-texto-secundario);
   font-size: var(--wc-tipo-secundario);
 }
-.guia-motores {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: var(--wc-ritmo-grupo);
-}
-.guia-motor {
-  display: flex;
-  flex-direction: column;
-  gap: var(--wc-ritmo-par);
-  padding: var(--wc-esp-4);
-}
-.guia-motor.elegido {
-  border-color: color-mix(in srgb, var(--wc-marca) 70%, transparent);
-  background: color-mix(in srgb, var(--wc-marca) 8%, var(--wc-superficie-tarjeta));
-}
 /* La guía toma el color del motor elegido: azul la de Docker, morado la de Podman. */
 .guia[data-marca] {
   --wc-hecho: var(--wc-marca);
   --wc-sobre-hecho: #fff;
 }
-.guia-motor-cabeza,
 .guia-fila {
   display: flex;
   flex-wrap: wrap;

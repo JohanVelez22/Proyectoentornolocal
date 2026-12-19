@@ -62,11 +62,6 @@ export const r17Id: TextosR17 = {
   },
   motores: {
     titulo: 'Mesin kontainer',
-    descripcion: {
-      docker:
-        'Paling banyak dipakai dan paling lengkap dokumentasinya. Docker Desktop sudah menyertakan Compose.',
-      podman: 'Bebas dan ringan. Tidak perlu akun maupun layanan yang selalu aktif.',
-    },
     enUso: 'Yang sedang Anda pakai',
     usar: (motor: string) => `Pakai ${motor}`,
     instalar: (motor: string) => `Pasang ${motor} langkah demi langkah`,

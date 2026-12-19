@@ -2300,8 +2300,6 @@ export const jaExtra: TextosParciales = {
       queInstalar: 'インストールする内容',
       soloMotor: 'WSL のみ（ディストリビューションなし。後で選びます）',
       abrirCaracteristicas: '「Windows の機能」を開く',
-      caracteristicasAyuda:
-        'そこで「仮想マシン プラットフォーム」と「Linux 用 Windows サブシステム」にチェックを入れると、Windows が再起動を求めます。',
       instalar: 'WSL をインストール…',
       dlgTitulo: 'WSL のインストール',
       dlgInstalara: 'インストール内容：',
@@ -6955,8 +6953,6 @@ export const jaExtra: TextosParciales = {
       guiaPaso3: '［OK］をクリックし、Windows から求められたらコンピューターを再起動します。',
       guiaUac:
         'このウィンドウを開くと、Windows が管理者の許可を求めます。これは通常の動作で、WolfCore Dev ではなく Windows が処理します。',
-      guiaAlternativa:
-        '1 ステップで済む方法：管理者として開いた PowerShell で実行します（Windows が許可を求めます）：',
     },
     apariencia: {
       forzarTitulo: 'Windows でアニメーションがオフでも表示する',

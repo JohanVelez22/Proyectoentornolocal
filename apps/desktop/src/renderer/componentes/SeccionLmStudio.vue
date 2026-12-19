@@ -220,7 +220,7 @@ onMounted(() => void comprobar());
         <!-- Sin instalar: con un botón, por winget (comando y acuerdos a la vista). -->
         <template v-if="!estado.instalado">
           <p class="texto">{{ tl.instalarAyuda }}</p>
-          <InstalarConWinget app="lmstudio" primario @instalado="comprobar" />
+          <InstalarConWinget app="lmstudio" @instalado="comprobar" />
         </template>
         <template v-else-if="!estado.cli">
           <p class="texto" data-testid="ia-lmstudio-sin-cli">{{ tl.sinCli }}</p>

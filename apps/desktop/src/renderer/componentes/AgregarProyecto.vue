@@ -295,7 +295,7 @@ function alCambiarVisible(v: boolean): void {
         ></template>
         <p class="sin-git">{{ ta.sinGit }}</p>
         <!-- Git con un botón (winget); al terminar se vuelve a detectar sin cerrar el diálogo. -->
-        <InstalarConWinget app="git" primario @instalado="cargarConexion" />
+        <InstalarConWinget app="git" @instalado="cargarConexion" />
       </NAlert>
       <div class="rejilla">
         <label class="campo">

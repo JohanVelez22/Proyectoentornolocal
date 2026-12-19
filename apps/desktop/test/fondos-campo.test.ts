@@ -23,6 +23,10 @@ describe.each(IDS_TEMAS as readonly IdTema[])('fondos de campo del tema %s', (id
     }
   });
 
+  it('deshabilitado lleva el mismo fondo que activo (19 dic)', () => {
+    expect(f.colorDisabled).toBe(f.color);
+  });
+
   it('se aplica a Input y a Select (InternalSelection) y no es el gris por defecto', () => {
     const t = temaDe(id, null);
     expect(t.Input?.color).toBe(f.color);

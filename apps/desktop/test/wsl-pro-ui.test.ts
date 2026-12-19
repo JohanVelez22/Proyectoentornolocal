@@ -126,7 +126,6 @@ const TEXTOS_WSL = [
   'queInstalar',
   'soloMotor',
   'abrirCaracteristicas',
-  'caracteristicasAyuda',
   'instalar',
   'dlgTitulo',
   'dlgInstalara',

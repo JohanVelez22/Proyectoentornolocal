@@ -64,10 +64,6 @@ export const r17Fr: TextosR17 = {
   },
   motores: {
     titulo: 'Moteurs de conteneurs',
-    descripcion: {
-      docker: 'Le plus utilisé et le mieux documenté. Docker Desktop inclut Compose.',
-      podman: 'Libre et léger. Il ne demande ni compte ni service toujours actif.',
-    },
     enUso: 'Celui que vous utilisez',
     usar: (motor: string) => `Utiliser ${motor}`,
     instalar: (motor: string) => `Installer ${motor} pas à pas`,

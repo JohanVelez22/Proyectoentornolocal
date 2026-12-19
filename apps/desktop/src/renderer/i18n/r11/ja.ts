@@ -62,8 +62,6 @@ export const r11Ja: TextosR11 = {
       'Microsoft は Windows Pro、Enterprise、Education にのみ搭載しています。Home には有効にできるものがありません。使用するには Windows Pro へ移行する必要があります。',
     verHomeAPro: '「Home から Pro へ」を見る',
     activarTitulo: 'Windows Sandbox を有効にする',
-    activarIntro:
-      'お使いの Windows には含まれていますが、無効になっています。WolfCore Dev は Windows 公式のツールである DISM で有効にします。Windows が管理者権限を一度求め、その後に再起動が必要です。',
     activar: 'Windows Sandbox を有効にする',
     activando: '機能を有効にしています（数分かかることがあります）…',
     dlgTitulo: 'Windows Sandbox を有効にしますか？',

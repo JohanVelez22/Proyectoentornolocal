@@ -60,8 +60,6 @@ export const r11Nl: TextosR11 = {
       'Microsoft levert het alleen mee met Windows Pro, Enterprise en Education. Op Home valt niets in te schakelen: om het te gebruiken moet u overstappen op Windows Pro.',
     verHomeAPro: 'Bekijk «Home naar Pro»',
     activarTitulo: 'Windows Sandbox inschakelen',
-    activarIntro:
-      'Uw Windows bevat het, maar het staat uit. WolfCore Dev schakelt het in met DISM, het officiële Windows-hulpprogramma: Windows vraagt eenmalig om beheerdersrechten en daarna is een herstart nodig.',
     activar: 'Windows Sandbox inschakelen',
     activando: 'De functie wordt ingeschakeld (dit kan enkele minuten duren)…',
     dlgTitulo: 'Windows Sandbox inschakelen?',

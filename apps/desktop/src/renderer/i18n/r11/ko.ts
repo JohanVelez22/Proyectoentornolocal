@@ -61,8 +61,6 @@ export const r11Ko: TextosR11 = {
       'Microsoft는 Windows Pro, Enterprise, Education에만 포함합니다. Home에서는 활성화할 것이 없으며, 사용하려면 Windows Pro로 전환해야 합니다.',
     verHomeAPro: '“Home에서 Pro로” 보기',
     activarTitulo: 'Windows Sandbox 활성화',
-    activarIntro:
-      '사용 중인 Windows에 포함되어 있지만 꺼져 있습니다. WolfCore Dev는 Windows 공식 도구인 DISM으로 활성화합니다. Windows가 관리자 권한을 한 번 요청하며, 이후 다시 시작해야 합니다.',
     activar: 'Windows Sandbox 활성화',
     activando: '기능을 활성화하는 중입니다(몇 분 걸릴 수 있습니다)…',
     dlgTitulo: 'Windows Sandbox를 활성화하시겠습니까?',

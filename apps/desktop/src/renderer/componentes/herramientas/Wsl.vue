@@ -335,7 +335,7 @@ async function abrir(nombre: string): Promise<void> {
           </div>
           <div class="herr-fila">
             <NButton
-              type="primary"
+              type="success"
               ghost
               :loading="ocupado('instalar')"
               data-testid="wsl-instalar"
@@ -414,7 +414,8 @@ async function abrir(nombre: string): Promise<void> {
           <div class="herr-fila">
             <BotonConMotivo :motivo="eleccion === SOLO_MOTOR ? tg.distro.elija : null">
               <NButton
-                type="primary"
+                type="success"
+                ghost
                 :disabled="eleccion === SOLO_MOTOR"
                 :loading="ocupado('instalar')"
                 data-testid="wsl-instalar-distro"
@@ -560,7 +561,6 @@ async function abrir(nombre: string): Promise<void> {
         :segundos="segundosInstalar"
         data-testid="wsl-progreso-ps"
       />
-      <p class="herr-tenue">{{ t.caracteristicasAyuda }}</p>
       <div
         class="wsl-primera wc-articulo wc-articulo--en-tarjeta wc-tarjeta-tema wc-tarjeta-tema--fija"
         data-testid="wsl-primera"
@@ -572,7 +572,6 @@ async function abrir(nombre: string): Promise<void> {
           <li>{{ tw.guiaPaso3 }}</li>
         </ol>
         <Callout nivel="aviso">{{ tw.guiaUac }}</Callout>
-        <p class="herr-tenue">{{ tw.guiaAlternativa }} <code>wsl --install</code></p>
       </div>
       <p
         v-if="caracteristicasNo"

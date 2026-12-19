@@ -64,10 +64,6 @@ export const r17Pl: TextosR17 = {
   },
   motores: {
     titulo: 'Silniki kontenerów',
-    descripcion: {
-      docker: 'Najpopularniejszy i najlepiej udokumentowany. Docker Desktop zawiera już Compose.',
-      podman: 'Wolny i lekki. Nie wymaga konta ani stale działającej usługi.',
-    },
     enUso: 'Ten jest używany',
     usar: (motor: string) => `Użyj ${motor}`,
     instalar: (motor: string) => `Zainstaluj ${motor} krok po kroku`,

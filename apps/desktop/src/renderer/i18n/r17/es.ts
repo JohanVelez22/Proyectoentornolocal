@@ -58,10 +58,6 @@ export const r17Es = {
   },
   motores: {
     titulo: 'Motores de contenedores',
-    descripcion: {
-      docker: 'El más usado y con más documentación. Docker Desktop trae Compose incluido.',
-      podman: 'Libre y ligero. No necesita una cuenta ni un servicio siempre abierto.',
-    },
     enUso: 'Es el que está usando',
     usar: (motor: string) => `Usar ${motor}`,
     instalar: (motor: string) => `Instalar ${motor} paso a paso`,

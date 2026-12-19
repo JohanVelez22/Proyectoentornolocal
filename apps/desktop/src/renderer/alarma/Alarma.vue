@@ -273,7 +273,7 @@ onBeforeUnmount(() => {
   --al-borde: #2b2f47;
   --al-texto: #e3e5ea;
   --al-secundario: #a9aeb8;
-  --al-hundida: #0d0f19;
+  --al-hundida: #131626;
   --al-error: #f97066;
 }
 .cabecera {

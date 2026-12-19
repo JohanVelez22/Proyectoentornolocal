@@ -744,7 +744,6 @@ onBeforeUnmount(() => {
 }
 .menu-pie {
   flex: none;
-  border-top: 1px solid rgba(var(--wc-tinte-rgb), 0.22);
   padding-block: var(--wc-esp-1);
 }
 /*
@@ -754,7 +753,7 @@ onBeforeUnmount(() => {
  *    el logotipo (12 px + 32 px). Los títulos de grupo empiezan en esa misma línea.
  *  - Textos: todos empiezan en la misma X, tienen ancho fijo y no saltan de línea; al estrecharse
  *    el lateral los recorta, no los reacomoda.
- *  - Títulos de grupo: plegados conservan su alto y quedan como un hueco bajo el filete del grupo.
+ *  - Títulos de grupo: plegados conservan su alto y quedan como un hueco: los grupos se separan con aire, sin líneas.
  *  - Animación: el ancho (--wc-nav-dur, --wc-nav-curva) y la opacidad del texto, que se desvanece
  *    antes de plegar y aparece al final del despliegue. Con «reducir movimiento» dura 0 ms.
  */
@@ -806,7 +805,7 @@ onBeforeUnmount(() => {
 }
 /*
  * Menú compacto (ronda del 11 dic, P2, §2.1): entradas de 34 px con 2 px entre ellas, títulos de
- * grupo de 24 px y 8 px + filete entre grupos. Así las 14 entradas y las 2 del pie caben sin
+ * grupo de 24 px y 12 px de aire entre grupos, sin líneas. Así las 14 entradas y las 2 del pie caben sin
  * desplazarse en una ventana de 768 px de alto; por debajo de 760 px, 32 px.
  */
 :deep(.n-menu) {
@@ -833,8 +832,7 @@ onBeforeUnmount(() => {
   color: var(--wc-etiqueta-seccion);
 }
 :deep(.n-menu .n-menu-item-group + .n-menu-item-group) {
-  margin-top: var(--wc-esp-2);
-  border-top: 1px solid var(--wc-borde-suave, rgba(var(--wc-tinte-rgb), 0.22));
+  margin-top: var(--wc-esp-3);
 }
 /* La entrada activa se ubica por una barra del acento, no solo por el color del texto. */
 :deep(.n-menu .n-menu-item-content--selected::before) {

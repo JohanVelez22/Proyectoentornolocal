@@ -61,11 +61,6 @@ export const r17Hi: TextosR17 = {
   },
   motores: {
     titulo: 'कंटेनर इंजन',
-    descripcion: {
-      docker:
-        'सबसे ज़्यादा इस्तेमाल होने वाला और सबसे अधिक दस्तावेज़ों वाला। Docker Desktop में Compose शामिल है।',
-      podman: 'मुक्त और हल्का। इसे न खाता चाहिए, न हमेशा चलती सेवा।',
-    },
     enUso: 'आप इसे इस्तेमाल कर रहे हैं',
     usar: (motor: string) => `${motor} इस्तेमाल करें`,
     instalar: (motor: string) => `${motor} को चरण दर चरण इंस्टॉल करें`,

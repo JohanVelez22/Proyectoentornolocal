@@ -1196,8 +1196,13 @@ export function resolverTema(id: IdTema, acento: string | null = null): TemaResu
 
 function resolverSinCache(id: IdTema, acento: string | null): TemaResuelto {
   if (id === 'claro' || id === 'oscuro') return wolfcore(id === 'oscuro', acento);
-  const p = PALETAS[id];
   const oscuro = temaEsOscuro(id);
+  // Pozos (código, segmentos, listas) más suaves en los temas oscuros (19 dic): a medio camino de
+  // la tarjeta, para que se distingan sin parecer un agujero negro.
+  const original = PALETAS[id];
+  const p = oscuro
+    ? { ...original, hundida: fundir(original.tarjeta, 0.45, original.hundida) }
+    : original;
   const ajustes: { token: string; de: string; a: string }[] = [];
   const anotar = (token: string, de: string, a: string): string => {
     if (de !== a) ajustes.push({ token, de, a });

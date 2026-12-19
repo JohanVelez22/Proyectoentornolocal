@@ -519,7 +519,8 @@ function reintentar(id: string): void {
             <div class="guia-fila">
               <BotonConMotivo :motivo="versionOllama ? null : t.cargando">
                 <NButton
-                  type="primary"
+                  type="success"
+                  ghost
                   :disabled="!versionOllama"
                   :loading="ocupado('instalar')"
                   data-testid="ia-guia-instalar"

@@ -8,10 +8,10 @@ import type { ITheme } from '@xterm/xterm';
 export function temaXterm(oscuro: boolean): ITheme {
   return oscuro
     ? {
-        background: '#0d0f19',
+        background: '#131626',
         foreground: '#e3e5ea',
         cursor: '#e3e5ea',
-        cursorAccent: '#0d0f19',
+        cursorAccent: '#131626',
         selectionBackground: '#3a4a6b',
         black: '#2b2f47',
         red: '#f87171',

@@ -250,7 +250,9 @@ const firefoxActivos = computed(() => conf.value?.firefox.some((p) => p.activo) 
         >
           {{ textos.reporte.boton }}
         </NButton>
+        <!-- Sin hallazgos, el botón está en el centro de la pantalla: aquí sería el mismo dos veces. -->
         <NButton
+          v-if="doctor.revisando || doctor.hallazgos.length > 0 || subpestana !== 'revision'"
           type="primary"
           ghost
           :loading="doctor.revisando"

@@ -2042,8 +2042,6 @@ export const zhExtra: TextosParciales = {
       queInstalar: '安装内容',
       soloMotor: '仅安装 WSL，不含发行版（稍后再选）',
       abrirCaracteristicas: '打开“Windows 功能”',
-      caracteristicasAyuda:
-        '您可在其中勾选“虚拟机平台”和“适用于 Linux 的 Windows 子系统”，之后 Windows 会提示重启。',
       instalar: '安装 WSL…',
       dlgTitulo: '安装 WSL',
       dlgInstalara: '将安装：',
@@ -6366,8 +6364,6 @@ export const zhExtra: TextosParciales = {
       guiaPaso3: '点击“确定”，并在 Windows 提示时重新启动电脑。',
       guiaUac:
         '打开该窗口时，Windows 会请求管理员权限：这是正常的，由 Windows 处理，而不是 WolfCore Dev。',
-      guiaAlternativa:
-        '一步完成的替代方法，在以管理员身份运行的 PowerShell 中（Windows 会请求权限）：',
     },
     apariencia: {
       forzarTitulo: '即使 Windows 已关闭动画也显示动画',

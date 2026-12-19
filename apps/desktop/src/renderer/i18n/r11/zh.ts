@@ -57,8 +57,6 @@ export const r11Zh: TextosR11 = {
       'Microsoft 仅在 Windows Pro、Enterprise 和 Education 中提供它。Home 中没有可启用的内容：要使用它，需要升级到 Windows Pro。',
     verHomeAPro: '查看“家庭版升级专业版”',
     activarTitulo: '启用 Windows Sandbox',
-    activarIntro:
-      '您的 Windows 已包含它，但目前处于关闭状态。WolfCore Dev 通过 Windows 官方工具 DISM 来启用：Windows 会请求一次管理员权限，之后需要重启。',
     activar: '启用 Windows Sandbox',
     activando: '正在启用该功能（可能需要几分钟）…',
     dlgTitulo: '启用 Windows Sandbox？',

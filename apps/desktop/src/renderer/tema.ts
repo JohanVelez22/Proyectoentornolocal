@@ -173,7 +173,7 @@ export function etiquetasNeutras(r: TemaResuelto): {
 /**
  * Fondo de los campos (inputs, selectores, número, fecha, hora, menciones): la superficie de la
  * tarjeta con un toque del acento, para que cada tema se vea propio (Naive pone un gris blanco
- * translúcido que desentona). Con foco el tinte sube un poco; deshabilitado se apaga hacia la tarjeta.
+ * translúcido que desentona). Con foco el tinte sube un poco; deshabilitado conserva el mismo fondo.
  * El texto del tema sobre estos fondos conserva ≥ 4.5:1 (lo comprueba `tema.test.ts`).
  */
 export function fondosDeCampo(r: TemaResuelto): {
@@ -190,12 +190,11 @@ export function fondosDeCampo(r: TemaResuelto): {
         : r.oscuro
           ? '#1e2029'
           : '#ffffff';
-  const t = r.oscuro ? [0.08, 0.14, 0.03] : [0.04, 0.075, 0.02];
-  return {
-    color: fundir(r.primario, t[0]!, base),
-    colorFocus: fundir(r.primario, t[1]!, base),
-    colorDisabled: fundir(r.primario, t[2]!, base),
-  };
+  const t = r.oscuro ? [0.08, 0.14] : [0.04, 0.075];
+  const color = fundir(r.primario, t[0]!, base);
+  // Deshabilitado: el mismo fondo que los demás (19 dic). Que no se puede escribir lo dice el texto
+  // apagado; con otro fondo, los campos de una misma tarjeta parecían de dos programas distintos.
+  return { color, colorFocus: fundir(r.primario, t[1]!, base), colorDisabled: color };
 }
 
 /** Borde de los campos: el del tema, reforzado lo justo si sobre el fondo teñido bajara de 3:1. */

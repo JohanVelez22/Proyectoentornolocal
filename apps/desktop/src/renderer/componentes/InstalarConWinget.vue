@@ -23,8 +23,8 @@ import ProgresoInstalacion from './ProgresoInstalacion.vue';
  * Aquí solo se manda el id: el comando lo arma y lo valida el núcleo.
  */
 const props = withDefaults(
-  defineProps<{ app: IdAppWinget; accion?: AccionWinget; etiqueta?: string; primario?: boolean }>(),
-  { accion: 'install', etiqueta: undefined, primario: false },
+  defineProps<{ app: IdAppWinget; accion?: AccionWinget; etiqueta?: string }>(),
+  { accion: 'install', etiqueta: undefined },
 );
 const emit = defineEmits<{ instalado: [r: ResultadoInstalacionApp] }>();
 
@@ -68,8 +68,8 @@ async function confirmar(): Promise<void> {
     <NButton
       v-if="!comando && !ocupado('instalar')"
       size="small"
-      :type="primario ? 'primary' : 'success'"
-      :ghost="!primario"
+      type="success"
+      ghost
       :loading="ocupado('comando')"
       :data-testid="`winget-${app}-pedir`"
       @click="pedir"

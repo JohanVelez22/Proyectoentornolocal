@@ -62,11 +62,6 @@ export const r17Ko: TextosR17 = {
   },
   motores: {
     titulo: '컨테이너 엔진',
-    descripcion: {
-      docker:
-        '가장 널리 쓰이고 문서도 가장 많습니다. Docker Desktop에는 Compose가 포함되어 있습니다.',
-      podman: '자유롭고 가볍습니다. 계정도 상시 실행 서비스도 필요 없습니다.',
-    },
     enUso: '현재 사용 중',
     usar: (motor: string) => `${motor} 사용`,
     instalar: (motor: string) => `${motor} 단계별 설치`,

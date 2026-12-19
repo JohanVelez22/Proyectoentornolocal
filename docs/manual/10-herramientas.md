@@ -279,12 +279,13 @@ WolfCore Dev **no integra ninguna VPN ni Tor**: es una guía para que la haga us
 - WolfCore Dev **no incluye claves, activadores KMS ni herramientas de terceros, y nunca pide ni guarda claves de producto.** No ejecuta nada más.
 - Pasar a Pro es lo que habilita Windows Sandbox (siguiente apartado). WSL funciona también en Home.
 
-### Windows Sandbox (en la tarjeta de cada proyecto)
+### Windows Sandbox
 
-Windows Sandbox ya se abre desde WolfCore Dev, pero no está en Herramientas: está en la **tarjeta de cada proyecto**, botón **Abrir en Windows Sandbox**. Todo el detalle (qué carpeta se ve dentro, red apagada por omisión, enlaces a carpetas de fuera y carpetas que nunca se abren) está en [04 · Proyectos y sitios](04-proyectos-y-sitios.md), apartado «7. Windows Sandbox del proyecto».
+**Herramientas → Windows Sandbox** abre un Windows desechable, vacío o con una carpeta suya: pruebe un instalador, un script o un archivo dudoso y, al cerrarlo, todo lo que pasó dentro se borra. Para abrir un proyecto, use **Abrir en Windows Sandbox** en su tarjeta; el detalle está en [04 · Proyectos y sitios](04-proyectos-y-sitios.md), apartado «7. Windows Sandbox del proyecto».
 
-- **Requisitos:** Windows 10/11 **Pro, Enterprise o Education** (no Home), virtualización activada en el BIOS o UEFI y la característica «Windows Sandbox» **activada con permisos de administrador y un reinicio**. WolfCore Dev no la activa por usted; en Windows Home la tarjeta explica que no está disponible.
-- **Qué hace:** genera un archivo `.wsb` con la carpeta del proyecto en **solo lectura**, sin red (salvo que usted la permita), sin GPU virtual, sin portapapeles compartido ni impresoras, y lo abre tras mostrarle el archivo exacto. Al cerrar la ventana de Sandbox todo lo que hubo dentro se descarta.
+- **Requisitos:** Windows 10/11 **Pro, Enterprise o Education** (no Home) y la virtualización activada en el BIOS o UEFI. En Windows Home la herramienta explica que no está disponible.
+- **Activarlo:** si viene apagado, pulse **Activar Windows Sandbox**: se le enseña la orden exacta, Windows pide permiso de administrador una vez y después hay que reiniciar. El equipo nunca se reinicia solo. Si prefiere hacerlo usted, abajo está **Abrir Características de Windows**, con la casilla que debe marcar; esa guía desaparece cuando ya está activado.
+- **Qué hace:** genera un archivo `.wsb` y lo abre tras mostrárselo. La carpeta va en **solo lectura** y sin red, salvo que usted lo cambie; sin GPU virtual, portapapeles compartido ni impresoras.
 
 ### GitHub (Código)
 

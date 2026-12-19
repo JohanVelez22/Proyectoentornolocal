@@ -31,7 +31,8 @@ const accion = computed(() => accionSoloWsl(props.distros));
       </NButton>
       <NButton
         v-else
-        type="primary"
+        type="success"
+        ghost
         size="small"
         :data-testid="`piezas-solo-wsl-primero-${pieza}`"
         @click="emit('instalarWsl')"

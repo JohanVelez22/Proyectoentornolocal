@@ -2354,8 +2354,6 @@ export const nlExtra: TextosParciales = {
       queInstalar: 'Wat installeren',
       soloMotor: 'Alleen WSL, zonder distributie (ik kies later)',
       abrirCaracteristicas: 'Windows-onderdelen openen',
-      caracteristicasAyuda:
-        'Daar kun je “Platform voor virtuele machines” en “Windows-subsysteem voor Linux” aanvinken; daarna vraagt Windows om opnieuw op te starten.',
       instalar: 'WSL installeren…',
       dlgTitulo: 'WSL installeren',
       dlgInstalara: 'Wordt geïnstalleerd:',
@@ -7094,8 +7092,6 @@ export const nlExtra: TextosParciales = {
       guiaPaso3: 'Klik op OK en start de computer opnieuw op wanneer Windows daarom vraagt.',
       guiaUac:
         'Bij het openen van dat venster vraagt Windows om beheerdersrechten: dat is normaal en wordt door Windows afgehandeld, niet door WolfCore Dev.',
-      guiaAlternativa:
-        'Alternatief in één stap, in PowerShell als beheerder (Windows vraagt om toestemming):',
     },
     apariencia: {
       forzarTitulo: 'Animaties tonen, ook als Windows ze heeft uitgezet',

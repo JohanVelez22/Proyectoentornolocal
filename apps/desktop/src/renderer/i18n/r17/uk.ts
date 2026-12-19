@@ -63,10 +63,6 @@ export const r17Uk: TextosR17 = {
   },
   motores: {
     titulo: 'Рушії контейнерів',
-    descripcion: {
-      docker: 'Найпоширеніший і найкраще задокументований. Docker Desktop уже містить Compose.',
-      podman: 'Вільний і легкий. Не потребує ані облікового запису, ані постійно запущеної служби.',
-    },
     enUso: 'Ви використовуєте цей',
     usar: (motor: string) => `Використати ${motor}`,
     instalar: (motor: string) => `Встановити ${motor} покроково`,

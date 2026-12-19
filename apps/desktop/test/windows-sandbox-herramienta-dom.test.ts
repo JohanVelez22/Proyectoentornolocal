@@ -144,6 +144,31 @@ describe('Windows Sandbox en Herramientas', () => {
     expect(sandbox.reiniciar).not.toHaveBeenCalled();
   });
 
+  it('«Abrir Características de Windows» sale una sola vez, también con el diálogo abierto', async () => {
+    await montar(PRO_SIN_ACTIVAR);
+    const veces = (texto: string): number => document.body.textContent!.split(texto).length - 1;
+    const boton = textos.herramientas.wsl.abrirCaracteristicas;
+    const marque = textos.r17.sandbox.guiaMarque;
+    expect([veces(boton), veces(marque)]).toEqual([1, 1]);
+    await pulsar('[data-testid="sandbox-activar"]');
+    expect(q('[data-testid="sandbox-dlg-orden"]')).not.toBeNull();
+    expect([veces(boton), veces(marque)]).toEqual([1, 1]);
+  });
+
+  it.each([
+    ['disponible', LISTO, false],
+    ['reinicio-pendiente', { ...HOME, motivo: 'reinicio-pendiente' }, false],
+    ['edicion-home', HOME, false],
+    ['virtualizacion-apagada', { ...HOME, motivo: 'virtualizacion-apagada' }, true],
+    ['no-activada', PRO_SIN_ACTIVAR, true],
+  ] as const)(
+    '%s: la guía para activarlo a mano solo se ve si falta activarlo',
+    async (_n, estado, seVe) => {
+      await montar(estado);
+      expect(q('[data-testid="sandbox-windows"]') !== null).toBe(seVe);
+    },
+  );
+
   it('reiniciar pide su propia confirmación y se puede cancelar', async () => {
     const { sandbox } = await montar({
       disponible: false,

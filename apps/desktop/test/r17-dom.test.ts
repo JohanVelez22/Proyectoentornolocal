@@ -254,6 +254,28 @@ describe('contenedores: Docker y Podman, cada uno con su tarjeta', () => {
     expect(preparar).toHaveBeenCalledWith('podman');
   });
 
+  it('un clic en cualquier parte de la tarjeta la elige, y la marcada es la elegida (19 dic)', () => {
+    const seleccionar = vi.fn();
+    const preparar = vi.fn();
+    const el = montar(PanelMotores, {
+      motores: [docker, podman],
+      motor: 'docker',
+      seleccionado: 'podman',
+      onSeleccionar: seleccionar,
+      onPreparar: preparar,
+    });
+    const tarjeta = (m: string) => el.querySelector<HTMLElement>(`[data-testid="motor-${m}"]`)!;
+    expect(tarjeta('podman').getAttribute('aria-current')).toBe('true');
+    expect(tarjeta('docker').getAttribute('aria-current')).toBeNull();
+    expect(tarjeta('podman').textContent).toContain(textos.p3.contenedores.motor.podmanTexto);
+    tarjeta('docker').querySelector('p')!.click();
+    expect(seleccionar).toHaveBeenCalledWith('docker');
+    // El botón de dentro hace lo suyo una sola vez: no se cuenta también como clic en la tarjeta.
+    clic(el, 'motor-preparar-podman');
+    expect(preparar).toHaveBeenCalledTimes(1);
+    expect(seleccionar).toHaveBeenCalledTimes(1);
+  });
+
   it('con los dos en marcha se elige el otro', () => {
     const elegir = vi.fn();
     const el = montar(PanelMotores, {

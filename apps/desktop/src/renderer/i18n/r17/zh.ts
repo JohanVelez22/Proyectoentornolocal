@@ -61,10 +61,6 @@ export const r17Zh: TextosR17 = {
   },
   motores: {
     titulo: '容器引擎',
-    descripcion: {
-      docker: '使用最广、文档最多。Docker Desktop 已包含 Compose。',
-      podman: '自由且轻量，不需要账号，也不需要常驻服务。',
-    },
     enUso: '您正在使用',
     usar: (motor: string) => `使用 ${motor}`,
     instalar: (motor: string) => `逐步安装 ${motor}`,

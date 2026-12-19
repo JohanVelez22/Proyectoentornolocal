@@ -64,10 +64,6 @@ export const r17Ja: TextosR17 = {
   },
   motores: {
     titulo: 'コンテナエンジン',
-    descripcion: {
-      docker: '最も広く使われ、資料も豊富です。Docker Desktop には Compose が含まれています。',
-      podman: '自由で軽量です。アカウントも常駐サービスも必要ありません。',
-    },
     enUso: '現在使用中',
     usar: (motor: string) => `${motor} を使う`,
     instalar: (motor: string) => `${motor} を手順に沿ってインストール`,

@@ -628,7 +628,13 @@ function alCambiarVisible(v: boolean): void {
               class="https-alerta"
             >
               <p class="https-alerta-texto">{{ th.sinAutoridadTexto }}</p>
-              <NButton size="small" type="primary" :loading="ocupado('ca')" @click="instalarCA">
+              <NButton
+                size="small"
+                type="success"
+                ghost
+                :loading="ocupado('ca')"
+                @click="instalarCA"
+              >
                 {{ th.instalar }}
               </NButton>
             </NAlert>

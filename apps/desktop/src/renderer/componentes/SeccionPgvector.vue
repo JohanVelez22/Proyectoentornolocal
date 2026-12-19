@@ -192,7 +192,7 @@ function instalar(): void {
         <NButton
           v-if="!estado.instalado"
           size="small"
-          type="primary"
+          type="success"
           ghost
           :disabled="bloqueado"
           :loading="tarea === 'compilar'"

@@ -2156,8 +2156,6 @@ export const hiExtra: TextosParciales = {
       queInstalar: 'क्या स्थापित करें',
       soloMotor: 'केवल WSL, बिना वितरण के (बाद में चुनूँगा)',
       abrirCaracteristicas: 'Windows सुविधाएँ खोलें',
-      caracteristicasAyuda:
-        'वहाँ आप “वर्चुअल मशीन प्लेटफ़ॉर्म” और “Linux के लिए Windows सबसिस्टम” चुन सकते हैं; फिर Windows पुनः प्रारंभ करने को कहेगा।',
       instalar: 'WSL स्थापित करें…',
       dlgTitulo: 'WSL स्थापित करें',
       dlgInstalara: 'स्थापित होगा:',
@@ -6649,7 +6647,6 @@ export const hiExtra: TextosParciales = {
       guiaPaso3: 'ठीक है पर क्लिक करें और Windows कहे तो कंप्यूटर रीस्टार्ट करें।',
       guiaUac:
         'वह विंडो खुलने पर Windows व्यवस्थापक की अनुमति माँगेगा: यह सामान्य है और इसे Windows संभालता है, WolfCore Dev नहीं।',
-      guiaAlternativa: 'एक ही चरण का विकल्प, व्यवस्थापक के रूप में PowerShell में (Windows अनुमति माँगेगा):',
     },
     apariencia: {
       forzarTitulo: 'Windows में बंद होने पर भी एनिमेशन दिखाएँ',

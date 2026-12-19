@@ -61,8 +61,6 @@ export const r11Tr: TextosR11 = {
       'Microsoft bunu yalnızca Windows Pro, Enterprise ve Education sürümlerine ekler. Home’da etkinleştirilecek bir şey yok: kullanmak için Windows Pro’ya geçmeniz gerekir.',
     verHomeAPro: '«Home’dan Pro’ya» aracını gör',
     activarTitulo: 'Windows Sandbox’ı etkinleştir',
-    activarIntro:
-      'Windows’unuz bunu içeriyor, ancak kapalı. WolfCore Dev, Windows’un resmî aracı olan DISM ile etkinleştirir: Windows bir kez yönetici izni isteyecek, ardından yeniden başlatmanız gerekecek.',
     activar: 'Windows Sandbox’ı etkinleştir',
     activando: 'Özellik etkinleştiriliyor (birkaç dakika sürebilir)…',
     dlgTitulo: 'Windows Sandbox etkinleştirilsin mi?',

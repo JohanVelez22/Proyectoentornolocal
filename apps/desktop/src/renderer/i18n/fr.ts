@@ -5953,8 +5953,6 @@ export const fr: Textos = {
       queInstalar: 'Que installer',
       soloMotor: 'WSL seul, sans distribution (je choisirai plus tard)',
       abrirCaracteristicas: 'Ouvrir Fonctionnalités de Windows',
-      caracteristicasAyuda:
-        'Vous pouvez y cocher « Plateforme de machine virtuelle » et « Sous-système Windows pour Linux » ; Windows demande ensuite de redémarrer.',
       instalar: 'Installer WSL…',
       dlgTitulo: 'Installer WSL',
       dlgInstalara: 'Sera installé :',
@@ -12835,8 +12833,6 @@ export const fr: Textos = {
       guiaPaso3: 'Cliquez sur OK et redémarrez l’ordinateur quand Windows vous le demande.',
       guiaUac:
         'À l’ouverture de cette fenêtre, Windows demandera l’autorisation d’administrateur : c’est normal et c’est Windows qui la gère, pas WolfCore Dev.',
-      guiaAlternativa:
-        'Alternative en une seule étape, dans PowerShell en tant qu’administrateur (Windows demandera l’autorisation) :',
     },
     apariencia: {
       forzarTitulo: 'Afficher les animations même si Windows les a désactivées',

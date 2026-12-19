@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CubeOutline, FolderOpenOutline, ShieldCheckmarkOutline, Warning } from '@vicons/ionicons5';
+import { CubeOutline, FolderOpenOutline, Warning } from '@vicons/ionicons5';
 import {
   NAlert,
   NButton,
@@ -198,6 +198,12 @@ function abrirHomeAPro(): void {
 
 // ---- Características de Windows (la misma ventana y la misma guía que en WSL) ----
 
+/** En Home la opción no existe; ya activado (o a falta de reiniciar) no hay nada que marcar. */
+const mostrarAMano = computed(
+  () =>
+    motivo.value !== null &&
+    !['edicion-home', 'no-windows', 'reinicio-pendiente'].includes(motivo.value),
+);
 const caracteristicasNo = ref(false);
 async function abrirCaracteristicas(): Promise<void> {
   const ok = await ejecutar('caracteristicas', () => api().herramientas.wslAbrirCaracteristicas());
@@ -315,10 +321,6 @@ function confirmar(): void {
       <!-- 2. Activar la característica (DISM, un permiso de administrador). -->
       <template #activar>
         <div data-testid="sandbox-activar-paso" class="wsb-bloque">
-          <p v-if="puedeActivar" class="wsb-aviso" role="note">
-            <NIcon aria-hidden="true"><ShieldCheckmarkOutline /></NIcon>
-            <span>{{ t.activarIntro }}</span>
-          </p>
           <div v-if="puedeActivar" class="herr-fila">
             <NButton
               type="primary"
@@ -329,19 +331,7 @@ function confirmar(): void {
             >
               {{ t.activar }}
             </NButton>
-            <NButton
-              type="primary"
-              ghost
-              :loading="ocupado('caracteristicas')"
-              data-testid="sandbox-activar-a-mano"
-              @click="abrirCaracteristicas"
-            >
-              {{ tw.abrirCaracteristicas }}
-            </NButton>
           </div>
-          <p v-if="puedeActivar" class="herr-tenue" data-testid="sandbox-que-marcar">
-            {{ t17.guiaMarque }}
-          </p>
           <ProgresoInstalacion
             v-if="ocupado('activar')"
             fase="instalando"
@@ -504,12 +494,8 @@ function confirmar(): void {
       </template>
     </AsistentePasos>
 
-    <!-- Siempre a mano, igual que en WSL. En Home la opción no existe: no se ofrece. -->
-    <section
-      v-if="motivo !== 'edicion-home' && motivo !== 'no-windows'"
-      class="wsb-windows"
-      data-testid="sandbox-windows"
-    >
+    <!-- Activarlo a mano: una sola vez en toda la herramienta, y solo mientras falte activarlo. -->
+    <section v-if="mostrarAMano" class="wsb-windows" data-testid="sandbox-windows">
       <h3 class="wsb-titulo-opciones">{{ tw.windowsTitulo }}</h3>
       <p class="herr-tenue">{{ t17.windowsTexto }}</p>
       <div class="herr-fila">
@@ -557,22 +543,6 @@ function confirmar(): void {
       <p>{{ t.dlgOrden }}</p>
       <code class="wsb-ruta wsb-orden" data-testid="sandbox-dlg-orden">{{ ORDEN_DISM }}</code>
       <p>{{ t.dlgEfecto }}</p>
-      <!-- La otra forma, como en WSL: la ventana de Windows y qué casilla marcar. -->
-      <div class="wsb-a-mano" data-testid="sandbox-dlg-a-mano">
-        <p>{{ t17.windowsTexto }}</p>
-        <p class="herr-tenue">{{ t17.guiaMarque }}</p>
-        <NButton
-          size="small"
-          type="primary"
-          ghost
-          :loading="ocupado('caracteristicas')"
-          data-testid="sandbox-dlg-caracteristicas"
-          @click="abrirCaracteristicas"
-        >
-          {{ tw.abrirCaracteristicas }}
-        </NButton>
-        <p v-if="caracteristicasNo" class="herr-error" role="alert">{{ tw.caracteristicasNo }}</p>
-      </div>
       <NCheckbox v-model:checked="entiendeActivar" data-testid="sandbox-entiendo">{{
         t.dlgEntiendo
       }}</NCheckbox>
@@ -676,19 +646,6 @@ function confirmar(): void {
 </template>
 
 <style scoped>
-.wsb-a-mano {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--wc-esp-2);
-  margin-bottom: var(--wc-esp-4);
-  padding: var(--wc-esp-3) var(--wc-esp-4);
-  border: 1px solid var(--wc-borde);
-  border-radius: var(--wc-radio-md);
-}
-.wsb-a-mano p {
-  margin: 0;
-}
 .wsb-windows {
   display: flex;
   flex-direction: column;

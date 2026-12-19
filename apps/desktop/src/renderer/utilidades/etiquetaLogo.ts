@@ -12,7 +12,7 @@ export function etiquetaConLogo(o: SelectOption): VNodeChild {
     'span',
     {
       class: 'etiqueta-logo',
-      style: { display: 'inline-flex', alignItems: 'center', gap: 'var(--wc-esp-2)' },
+      style: { display: 'flex', alignItems: 'center', gap: 'var(--wc-esp-2)' },
     },
     [h(LogoTecnologia, { id: String(o.value) }), String(o.label ?? '')],
   );

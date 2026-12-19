@@ -239,7 +239,7 @@
   --wc-superficie-lateral: #141624;
   --wc-superficie-tarjeta: #171a2a;
   --wc-superficie-elevada: #191c2f;
-  --wc-superficie-hundida: #0d0f19;
+  --wc-superficie-hundida: #131626;
   --wc-borde: #2b2f47;
   --wc-borde-suave: rgba(255, 255, 255, 0.08);
   --wc-texto-principal: #e3e5ea;
@@ -813,6 +813,19 @@ p.wc-descripcion-vista:not(.wc-cabecera-vista *) {
 }
 
 /*
+ * Centro óptico: en las letras del sistema (Segoe UI) la altura de las mayúsculas queda por debajo
+ * del centro de su línea, y el texto de los botones se veía 1 px bajo. Medido en píxeles de pantalla.
+ */
+.n-button:not([style*='--n-border: none']) > .n-button__content,
+.n-radio-button > .n-radio__label,
+.n-base-selection .n-base-selection-input__content,
+.n-base-selection .n-base-selection-overlay__wrapper,
+.n-input:not(.n-input--textarea, .mono, .mono *, .herr-mono, .herr-mono *)
+  :is(.n-input__input-el, .n-input__placeholder) {
+  padding-bottom: 1px;
+}
+
+/*
  * Ejemplos de los campos monoespaciados (F2, M4): en cursiva y con «Ej.:» delante, para que no se
  * lean como un valor ya escrito.
  */
@@ -1195,6 +1208,11 @@ html.cambiando-tema *::after {
 }
 .n-radio-group--button-group > .n-radio-button.n-radio-button {
   --tono-opcion: var(--acento);
+  /* Naive centra el texto con un interlineado igual al alto, sin contar el borde: quedaba bajo. */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.25;
   border: 1px solid var(--wc-borde-control);
   border-radius: var(--wc-radio-sm);
   background: transparent;

@@ -63,8 +63,6 @@ export const r11De: TextosR11 = {
       'Microsoft liefert es nur in Windows Pro, Enterprise und Education mit. Unter Home gibt es nichts zu aktivieren: Um es zu nutzen, müssten Sie auf Windows Pro wechseln.',
     verHomeAPro: '„Home zu Pro“ ansehen',
     activarTitulo: 'Windows Sandbox aktivieren',
-    activarIntro:
-      'Ihr Windows enthält es, aber es ist ausgeschaltet. WolfCore Dev aktiviert es mit DISM, dem offiziellen Windows-Werkzeug: Windows fragt einmal nach der Administratorberechtigung, danach ist ein Neustart nötig.',
     activar: 'Windows Sandbox aktivieren',
     activando: 'Feature wird aktiviert (das kann einige Minuten dauern)…',
     dlgTitulo: 'Windows Sandbox aktivieren?',

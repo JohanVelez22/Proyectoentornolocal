@@ -2256,8 +2256,6 @@ export const trExtra: TextosParciales = {
       queInstalar: 'Neyi kuracaksınız',
       soloMotor: 'Yalnızca WSL, dağıtım olmadan (sonra seçeceğim)',
       abrirCaracteristicas: 'Windows Özellikleri’ni aç',
-      caracteristicasAyuda:
-        'Orada “Sanal Makine Platformu” ve “Linux için Windows Alt Sistemi” kutularını işaretleyebilirsiniz; ardından Windows yeniden başlatmanızı ister.',
       instalar: 'WSL’yi kur…',
       dlgTitulo: 'WSL kurulumu',
       dlgInstalara: 'Kurulacak olan:',
@@ -6889,8 +6887,6 @@ export const trExtra: TextosParciales = {
       guiaPaso3: 'Tamam’a tıklayın ve Windows isteyince bilgisayarı yeniden başlatın.',
       guiaUac:
         'Bu pencere açılırken Windows yönetici izni isteyecektir: bu normaldir ve WolfCore Dev değil Windows tarafından yönetilir.',
-      guiaAlternativa:
-        'Tek adımlık alternatif, yönetici olarak PowerShell’de (Windows izin isteyecektir):',
     },
     apariencia: {
       forzarTitulo: 'Windows’ta kapalı olsa bile animasyonları göster',

@@ -119,10 +119,9 @@ describe('Guía de Contenedores', () => {
     expect(q('[data-testid="contenedores-recomendacion"]')!.textContent).toContain(
       t.motor.recomendacionPodman,
     );
-    expect(q('[data-motor="podman"]')!.textContent).toContain(t.motor.recomendado);
-    // La diferencia entre los dos, en dos líneas.
-    expect(q('[data-motor="podman"]')!.textContent).toContain(t.motor.podmanTexto);
-    expect(q('[data-motor="docker"]')!.textContent).toContain(t.motor.dockerTexto);
+    // La diferencia entre los dos vive en las tarjetas de arriba: aquí no se repite (19 dic).
+    expect(el.textContent).not.toContain(t.motor.podmanTexto);
+    expect(el.textContent).not.toContain(t.motor.dockerTexto);
     expect(contenedores.pruebaHecha).not.toHaveBeenCalled();
   });
 
@@ -148,7 +147,6 @@ describe('Guía de Contenedores', () => {
     expect(q('[data-testid="contenedores-recomendacion"]')!.textContent).toContain(
       t.motor.recomendacionDocker,
     );
-    expect(q('[data-motor="docker"]')!.textContent).toContain(t.motor.yaInstalado);
   });
 
   it('Podman instalado y sin máquina: toca crearla y la prueba sigue bloqueada con motivo', async () => {

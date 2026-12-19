@@ -84,38 +84,36 @@ const versionDesconocida = computed(() => a.value.instalado && a.value.version =
       </NTag>
     </header>
 
-    <dl class="datos">
-      <template v-if="a.instalado">
-        <div>
-          <dt>{{ textos.app.version }}</dt>
-          <dd>
-            <span v-if="!versionDesconocida" class="mono">{{ t.version(a.version!) }}</span>
-            <template v-else>
-              <span class="tenue">{{ t.versionDesconocida }}</span>
-              <NTooltip>
-                <template #trigger>
-                  <NButton
-                    size="small"
-                    type="info"
-                    ghost
-                    :loading="ocupadoVersion"
-                    class="ver-version"
-                    @click="emit('version')"
-                  >
-                    {{ t.verVersion }}
-                  </NButton>
-                </template>
-                {{ t.verVersionAyuda }}
-              </NTooltip>
-            </template>
-          </dd>
-        </div>
-        <!-- Origen a la vista; la ruta del programa, con la del archivo de configuración, en
-             «Detalles» (QA 0.2.2, R-04: las rutas completas saturaban cada tarjeta). -->
-        <div v-if="a.origen" class="ancho">
-          <dd class="tenue">{{ t.origen[a.origen] }}</dd>
-        </div>
-      </template>
+    <dl v-if="a.instalado" class="datos">
+      <div>
+        <dt>{{ textos.app.version }}</dt>
+        <dd>
+          <span v-if="!versionDesconocida" class="mono">{{ t.version(a.version!) }}</span>
+          <template v-else>
+            <span class="tenue">{{ t.versionDesconocida }}</span>
+            <NTooltip>
+              <template #trigger>
+                <NButton
+                  size="small"
+                  type="info"
+                  ghost
+                  :loading="ocupadoVersion"
+                  class="ver-version"
+                  @click="emit('version')"
+                >
+                  {{ t.verVersion }}
+                </NButton>
+              </template>
+              {{ t.verVersionAyuda }}
+            </NTooltip>
+          </template>
+        </dd>
+      </div>
+      <!-- Origen a la vista; la ruta del programa, con la del archivo de configuración, en
+           «Detalles» (QA 0.2.2, R-04: las rutas completas saturaban cada tarjeta). -->
+      <div v-if="a.origen" class="ancho">
+        <dd class="tenue">{{ t.origen[a.origen] }}</dd>
+      </div>
     </dl>
     <p v-if="explicacion" class="nota explicacion" data-estado-agente :data-estado="vista.estado">
       {{ explicacion }}
@@ -163,7 +161,7 @@ const versionDesconocida = computed(() => a.value.instalado && a.value.version =
     <footer class="acciones" role="group" :aria-label="a.nombre">
       <NButton
         v-if="ve('instalar')"
-        type="primary"
+        type="success"
         ghost
         size="small"
         :loading="instalando"
@@ -178,7 +176,6 @@ const versionDesconocida = computed(() => a.value.instalado && a.value.version =
       <InstalarConWinget
         v-if="ve('instalarWinget') && a.winget"
         :app="a.winget"
-        primario
         @instalado="emit('instalado')"
       />
       <NButton
@@ -251,8 +248,12 @@ const versionDesconocida = computed(() => a.value.instalado && a.value.version =
 .titulo {
   display: flex;
   flex-direction: column;
+  justify-content: center;
   flex: 1;
   min-width: 0;
+  /* El alto de dos líneas (nombre y paquete) aunque no haya paquete: los textos de todas las
+     tarjetas de una fila empiezan a la misma altura. */
+  min-height: 42px;
 }
 .titulo strong {
   font-size: var(--wc-texto-md);

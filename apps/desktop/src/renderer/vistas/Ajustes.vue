@@ -705,7 +705,8 @@ async function aplicarPath(activar: boolean): Promise<void> {
                       <NButton
                         v-if="!ca?.caInstalada"
                         size="small"
-                        type="primary"
+                        type="success"
+                        ghost
                         :disabled="!ca"
                         :loading="ocupado('ca')"
                         @click="instalarCA"

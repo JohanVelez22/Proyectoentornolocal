@@ -22,6 +22,8 @@ Reglas:
 
 - **Una sola acción rellena por fila o bloque.** Las demás van con `ghost`. Los botones de una
   cadena `v-if` / `v-else-if` / `v-else` cuentan como uno (nunca se ven a la vez).
+- **«Instalar» y «Descargar» sueltos son siempre verdes y en contorno** (19 de diciembre), venga el
+  programa de npm, de winget o de una descarga propia. Solo la confirmación del diálogo va rellena.
 - **En tarjetas y barras, todos en contorno** (17 de diciembre): «Encender» se ve como «Apagar»,
   «Actualizar» o «Cambiar versión», y se distingue por su color. El relleno queda para confirmar un
   diálogo, avanzar en un asistente, enviar o la única acción de una pantalla vacía.

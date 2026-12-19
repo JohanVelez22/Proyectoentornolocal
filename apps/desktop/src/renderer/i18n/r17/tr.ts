@@ -63,10 +63,6 @@ export const r17Tr: TextosR17 = {
   },
   motores: {
     titulo: 'Konteyner motorları',
-    descripcion: {
-      docker: 'En yaygın ve en çok belgelenmiş olanı. Docker Desktop, Compose’u içerir.',
-      podman: 'Özgür ve hafif. Ne hesap ne de sürekli açık bir hizmet ister.',
-    },
     enUso: 'Kullandığınız bu',
     usar: (motor: string) => `${motor} kullan`,
     instalar: (motor: string) => `${motor} için adım adım kurulum`,

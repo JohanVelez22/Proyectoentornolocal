@@ -63,11 +63,6 @@ export const r17Ru: TextosR17 = {
   },
   motores: {
     titulo: 'Движки контейнеров',
-    descripcion: {
-      docker:
-        'Самый распространённый и лучше всего документированный. Docker Desktop уже включает Compose.',
-      podman: 'Свободный и лёгкий. Не требует ни учётной записи, ни постоянно работающей службы.',
-    },
     enUso: 'Вы используете этот',
     usar: (motor: string) => `Использовать ${motor}`,
     instalar: (motor: string) => `Установить ${motor} по шагам`,

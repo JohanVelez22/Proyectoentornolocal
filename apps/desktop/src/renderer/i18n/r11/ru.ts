@@ -63,8 +63,6 @@ export const r11Ru: TextosR11 = {
       'Microsoft включает его только в Windows Pro, Enterprise и Education. В Home включать нечего: чтобы им пользоваться, нужно перейти на Windows Pro.',
     verHomeAPro: 'Открыть «Из Home в Pro»',
     activarTitulo: 'Включить Windows Sandbox',
-    activarIntro:
-      'Ваша Windows его содержит, но он выключен. WolfCore Dev включает его через DISM, официальное средство Windows: система один раз запросит права администратора, после чего потребуется перезагрузка.',
     activar: 'Включить Windows Sandbox',
     activando: 'Включение компонента (это может занять несколько минут)…',
     dlgTitulo: 'Включить Windows Sandbox?',

@@ -2288,8 +2288,6 @@ export const ukExtra: TextosParciales = {
       queInstalar: 'Що встановити',
       soloMotor: 'Лише WSL, без дистрибутива (оберу пізніше)',
       abrirCaracteristicas: 'Відкрити «Компоненти Windows»',
-      caracteristicasAyuda:
-        'Там можна позначити «Платформа віртуальної машини» та «Підсистема Windows для Linux»; потім Windows попросить перезавантажитися.',
       instalar: 'Встановити WSL…',
       dlgTitulo: 'Встановлення WSL',
       dlgInstalara: 'Буде встановлено:',
@@ -6991,8 +6989,6 @@ export const ukExtra: TextosParciales = {
       guiaPaso3: 'Натисніть «OK» і перезавантажте комп’ютер, коли Windows попросить.',
       guiaUac:
         'Під час відкриття цього вікна Windows запитає дозвіл адміністратора: це нормально, запит показує Windows, а не WolfCore Dev.',
-      guiaAlternativa:
-        'Варіант в один крок — у PowerShell від імені адміністратора (Windows запросить дозвіл):',
     },
     apariencia: {
       forzarTitulo: 'Показувати анімації, навіть якщо Windows їх вимкнула',
