@@ -239,7 +239,7 @@ export const r19Pl: TextosR19 = {
     etiqueta: 'Kontrola',
     sinHacer: 'Jeszcze nie sprawdzono',
     intro:
-      'WolfCore przechodzi przez projekt jak odwiedzający i mówi, co nie działa i jak to naprawić. Tylko patrzy: nie wysyła formularzy i niczego nie usuwa.',
+      'WolfCore przechodzi przez projekt jak odwiedzający i mówi, co nie działa i jak to naprawić. Znane problemy naprawia za Twoją zgodą. Podczas kontroli nie wysyła formularzy i niczego nie usuwa.',
     limite:
       'Nie sprawdza płatności, obliczeń ani formularzy: przetestuj je samodzielnie przed publikacją.',
     paginas: 'Strony do sprawdzenia',
@@ -366,5 +366,6 @@ export const r19Pl: TextosR19 = {
       `Oto wynik kontroli projektu ${nombre}. Co naprawić najpierw i jak, krok po kroku?`,
     doctorTitulo: 'Projekty do naprawy',
     verYArreglar: 'Zobacz i napraw',
+    aplicado: 'Poprawka zastosowana.',
   },
 };

@@ -234,7 +234,7 @@ export const r19Id: TextosR19 = {
     etiqueta: 'Pemeriksaan',
     sinHacer: 'Belum diperiksa',
     intro:
-      'WolfCore menelusuri proyek Anda seperti pengunjung lalu memberi tahu apa yang gagal dan cara memperbaikinya. Ia hanya melihat: tidak mengirim formulir atau menghapus apa pun.',
+      'WolfCore menelusuri proyek Anda seperti pengunjung lalu memberi tahu apa yang gagal dan cara memperbaikinya. Dengan izin Anda, masalah yang dikenal diperbaiki. Saat memeriksa, ia tidak mengirim formulir atau menghapus apa pun.',
     limite:
       'Tidak memeriksa pembayaran, perhitungan, atau formulir: uji sendiri sebelum menerbitkan.',
     paginas: 'Halaman yang diperiksa',
@@ -361,5 +361,6 @@ export const r19Id: TextosR19 = {
       `Saya memeriksa proyek ${nombre} dan hasilnya ini. Apa yang diperbaiki dulu dan bagaimana, langkah demi langkah?`,
     doctorTitulo: 'Proyek yang perlu diperbaiki',
     verYArreglar: 'Lihat dan perbaiki',
+    aplicado: 'Perbaikan diterapkan.',
   },
 };

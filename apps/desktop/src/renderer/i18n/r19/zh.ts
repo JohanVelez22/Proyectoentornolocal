@@ -217,7 +217,7 @@ export const r19Zh: TextosR19 = {
     etiqueta: '检查',
     sinHacer: '尚未检查',
     intro:
-      'WolfCore 会像访客一样浏览您的项目，告诉您哪里有问题以及如何修复。它只查看：不会提交表单，也不会删除任何内容。',
+      'WolfCore 会像访客一样浏览您的项目，告诉您哪里有问题以及如何修复。经您允许，它会修复已知问题。检查时不会提交表单，也不会删除任何内容。',
     limite: '不检查付款、计算和表单：发布前请自行测试。',
     paginas: '检查页数',
     hasta: (n: number): string => `最多 ${n}`,
@@ -330,5 +330,6 @@ export const r19Zh: TextosR19 = {
       `我检查了项目 ${nombre}，结果如下。应该先修复什么，具体怎么做？`,
     doctorTitulo: '有待修复的项目',
     verYArreglar: '查看并修复',
+    aplicado: '已应用修复。',
   },
 };

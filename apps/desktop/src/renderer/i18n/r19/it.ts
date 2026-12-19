@@ -239,7 +239,7 @@ export const r19It: TextosR19 = {
     etiqueta: 'Controllo',
     sinHacer: 'Non ancora controllato',
     intro:
-      'WolfCore percorre il progetto come un visitatore e le dice cosa non va e come risolverlo. Guarda soltanto: non invia moduli e non cancella nulla.',
+      'WolfCore percorre il progetto come un visitatore e le dice cosa non va e come risolverlo. Con il suo permesso risolve i problemi noti. Durante il controllo non invia moduli e non cancella nulla.',
     limite: 'Non controlla pagamenti, calcoli o moduli: li provi lei prima di pubblicare.',
     paginas: 'Pagine da controllare',
     hasta: (n: number): string => `Fino a ${n}`,
@@ -366,5 +366,6 @@ export const r19It: TextosR19 = {
       `Ho controllato il mio progetto ${nombre} e ho ottenuto questo. Cosa sistemo prima e come, passo dopo passo?`,
     doctorTitulo: 'Progetti da sistemare',
     verYArreglar: 'Vedi e sistema',
+    aplicado: 'Correzione applicata.',
   },
 };

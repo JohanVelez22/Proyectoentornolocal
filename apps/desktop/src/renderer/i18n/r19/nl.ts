@@ -243,7 +243,7 @@ export const r19Nl: TextosR19 = {
     etiqueta: 'Controle',
     sinHacer: 'Nog niet gecontroleerd',
     intro:
-      'WolfCore loopt als een bezoeker door uw project en vertelt wat er misgaat en hoe u het oplost. Het kijkt alleen: het verstuurt geen formulieren en verwijdert niets.',
+      'WolfCore loopt als een bezoeker door uw project en vertelt wat er misgaat en hoe u het oplost. Bekende problemen herstelt het met uw toestemming. Tijdens de controle verstuurt het geen formulieren en verwijdert het niets.',
     limite:
       'Betalingen, berekeningen en formulieren worden niet gecontroleerd: test die zelf voordat u publiceert.',
     paginas: 'Te controleren pagina’s',
@@ -371,5 +371,6 @@ export const r19Nl: TextosR19 = {
       `Ik controleerde mijn project ${nombre} en dit kwam eruit. Wat herstel ik eerst en hoe, stap voor stap?`,
     doctorTitulo: 'Projecten met iets te herstellen',
     verYArreglar: 'Bekijken en herstellen',
+    aplicado: 'Herstel toegepast.',
   },
 };

@@ -245,7 +245,7 @@ export const r19De: TextosR19 = {
     etiqueta: 'Prüfung',
     sinHacer: 'Noch nicht geprüft',
     intro:
-      'WolfCore geht Ihr Projekt wie ein Besucher durch und sagt, was nicht klappt und wie Sie es beheben. Es schaut nur: Es sendet keine Formulare und löscht nichts.',
+      'WolfCore geht Ihr Projekt wie ein Besucher durch und sagt, was nicht klappt und wie Sie es beheben. Bekannte Fehler behebt es mit Ihrer Erlaubnis. Beim Prüfen sendet es keine Formulare und löscht nichts.',
     limite:
       'Zahlungen, Berechnungen und Formulare werden nicht geprüft: Testen Sie diese vor dem Veröffentlichen selbst.',
     paginas: 'Zu prüfende Seiten',
@@ -374,5 +374,6 @@ export const r19De: TextosR19 = {
       `Ich habe mein Projekt ${nombre} geprüft, mit diesem Ergebnis. Was behebe ich zuerst und wie, Schritt für Schritt?`,
     doctorTitulo: 'Projekte mit Problemen',
     verYArreglar: 'Ansehen und beheben',
+    aplicado: 'Behoben.',
   },
 };

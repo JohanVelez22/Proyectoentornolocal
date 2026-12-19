@@ -276,7 +276,7 @@ function instalarCertificado(): void {
       <p class="intro">{{ t.intro }} {{ t.limite }}</p>
 
       <NAlert v-if="parte" :type="parte.ok ? 'success' : 'error'" data-testid="revision-parte">
-        {{ parte.ok ? t.hecho : t.sinArreglar }}
+        {{ parte.ok ? (corriendo ? t.hecho : t.aplicado) : t.sinArreglar }}
         <span v-if="parte.mensaje" class="parte">{{ parte.mensaje }}</span>
         <span v-if="parte.copia" class="parte">{{ t.copiaEn(parte.copia) }}</span>
       </NAlert>

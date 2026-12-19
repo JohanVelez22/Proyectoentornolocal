@@ -236,7 +236,7 @@ export const r19En: TextosR19 = {
     etiqueta: 'Check',
     sinHacer: 'Not checked yet',
     intro:
-      'WolfCore walks through your project like a visitor and tells you what fails and how to fix it. It only looks: it never submits forms or deletes anything.',
+      'WolfCore walks through your project like a visitor and tells you what fails and how to fix it. With your permission it fixes known problems. While checking it never submits forms or deletes anything.',
     limite:
       'It does not check payments, calculations or forms: test those yourself before publishing.',
     paginas: 'Pages to check',
@@ -365,5 +365,6 @@ export const r19En: TextosR19 = {
       `I checked my project ${nombre} and got this. What should I fix first and how, step by step?`,
     doctorTitulo: 'Projects with something to fix',
     verYArreglar: 'See and fix',
+    aplicado: 'Fix applied.',
   },
 };

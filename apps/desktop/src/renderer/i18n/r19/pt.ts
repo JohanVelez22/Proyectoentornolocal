@@ -237,7 +237,7 @@ export const r19Pt: TextosR19 = {
     etiqueta: 'Revisão',
     sinHacer: 'Ainda não revisado',
     intro:
-      'O WolfCore percorre seu projeto como um visitante e diz o que falha e como corrigir. Ele só olha: não envia formulários nem apaga nada.',
+      'O WolfCore percorre seu projeto como um visitante e diz o que falha e como corrigir. Com sua permissão, corrige as falhas conhecidas. Ao revisar, não envia formulários nem apaga nada.',
     limite:
       'Não verifica pagamentos, cálculos nem formulários: teste isso você mesmo antes de publicar.',
     paginas: 'Páginas a revisar',
@@ -366,5 +366,6 @@ export const r19Pt: TextosR19 = {
       `Revisei meu projeto ${nombre} e saiu isto. O que corrijo primeiro e como, passo a passo?`,
     doctorTitulo: 'Projetos com algo a corrigir',
     verYArreglar: 'Ver e corrigir',
+    aplicado: 'Correção aplicada.',
   },
 };

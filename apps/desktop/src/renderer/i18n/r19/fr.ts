@@ -246,7 +246,7 @@ export const r19Fr: TextosR19 = {
     etiqueta: 'Vérification',
     sinHacer: 'Pas encore vérifié',
     intro:
-      'WolfCore parcourt votre projet comme un visiteur et vous dit ce qui échoue et comment le corriger. Il ne fait que regarder : il n’envoie aucun formulaire et ne supprime rien.',
+      'WolfCore parcourt votre projet comme un visiteur et vous dit ce qui échoue et comment le corriger. Avec votre accord, il corrige les problèmes connus. Pendant la vérification, il n’envoie aucun formulaire et ne supprime rien.',
     limite:
       'Elle ne vérifie ni les paiements, ni les calculs, ni les formulaires : testez-les vous-même avant de publier.',
     paginas: 'Pages à vérifier',
@@ -376,5 +376,6 @@ export const r19Fr: TextosR19 = {
       `J’ai vérifié mon projet ${nombre} et voici le résultat. Que corriger d’abord et comment, étape par étape ?`,
     doctorTitulo: 'Projets à corriger',
     verYArreglar: 'Voir et corriger',
+    aplicado: 'Correction appliquée.',
   },
 };

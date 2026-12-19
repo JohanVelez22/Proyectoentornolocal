@@ -234,7 +234,7 @@ export const r19Tr: TextosR19 = {
     etiqueta: 'Denetim',
     sinHacer: 'Henüz denetlenmedi',
     intro:
-      'WolfCore projenizi bir ziyaretçi gibi gezer, neyin çalışmadığını ve nasıl düzeltileceğini söyler. Yalnızca bakar: form göndermez, hiçbir şeyi silmez.',
+      'WolfCore projenizi bir ziyaretçi gibi gezer, neyin çalışmadığını ve nasıl düzeltileceğini söyler. Bilinen sorunları izninizle düzeltir. Denetlerken form göndermez, hiçbir şeyi silmez.',
     limite:
       'Ödemeleri, hesaplamaları ve formları denetlemez: yayımlamadan önce bunları kendiniz deneyin.',
     paginas: 'Denetlenecek sayfalar',
@@ -360,5 +360,6 @@ export const r19Tr: TextosR19 = {
       `${nombre} projemi denetledim, sonuç bu. Önce neyi, nasıl düzeltmeliyim, adım adım?`,
     doctorTitulo: 'Düzeltilecek projeler',
     verYArreglar: 'Gör ve düzelt',
+    aplicado: 'Düzeltme uygulandı.',
   },
 };

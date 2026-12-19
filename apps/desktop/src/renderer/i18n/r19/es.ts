@@ -235,7 +235,7 @@ export const r19Es = {
     etiqueta: 'Revisión',
     sinHacer: 'Sin revisar todavía',
     intro:
-      'WolfCore recorre su proyecto como un visitante, le dice qué falla y cómo arreglarlo. Solo mira: no envía formularios ni borra nada.',
+      'WolfCore recorre su proyecto como un visitante, le dice qué falla y cómo arreglarlo. Los fallos conocidos los arregla con su permiso. Al revisar no envía formularios ni borra nada.',
     limite: 'No comprueba cobros, cálculos ni formularios: eso pruébelo usted antes de publicar.',
     paginas: 'Páginas que revisar',
     hasta: (n: number): string => `Hasta ${n}`,
@@ -363,6 +363,7 @@ export const r19Es = {
       `Revisé mi proyecto ${nombre} y salió esto. ¿Qué arreglo primero y cómo, paso a paso?`,
     doctorTitulo: 'Proyectos con algo por arreglar',
     verYArreglar: 'Ver y arreglar',
+    aplicado: 'Arreglo aplicado.',
   },
 };
 export type TextosR19 = typeof r19Es;
