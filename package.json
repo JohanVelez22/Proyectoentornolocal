@@ -1,6 +1,6 @@
 {
   "name": "proyectoentornolocal",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "private": true,
   "description": "WolfCore Dev: gestor propio de entorno de desarrollo local",
   "license": "MIT",

@@ -4,6 +4,25 @@ WolfCore Dev sigue [SemVer](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`. 
 
 Para preparar una versión nueva: suba el número en los tres `package.json` (raíz, `apps/desktop` y `packages/core`), agregue su sección arriba de esta lista y corra las pruebas (`versionado.test.ts` exige que coincidan).
 
+## [0.3.4] - 2026-12-19
+
+### Novedades
+
+- Temas personalizados, en Ajustes › Apariencia › «Crear un tema»: parta de cualquier tema y cambie el fondo (con degradado, si quiere), las tarjetas y el menú, el color principal y el texto, con una vista previa al momento. Si un color no se leería bien, se ajusta un poco y se dice cuál. Los suyos se editan y se borran, sirven de favoritos y también con «Seguir al sistema».
+
+### Cambios
+
+- «Instalar» y «Descargar» se ven igual en todas las pantallas, y las tarjetas de los agentes de IA quedan alineadas.
+- El menú lateral ya no lleva líneas entre Trabajo, Entorno y Utilidades.
+- Contenedores: un clic en cualquier parte de la tarjeta de Docker o de Podman la elige y muestra sus pasos.
+- Tema oscuro más suave: los campos desactivados (como el subdominio), el formato de hora y los demás fondos casi negros toman el tono del resto.
+
+### Correcciones
+
+- Los desplegables de disco y memoria de la barra superior ya no se cortan en ventanas bajas.
+- Textos de botones, etiquetas y recuadros centrados de verdad.
+- Windows Sandbox, WSL, Contenedores y Doctor ya no repiten la misma información.
+
 ## [0.3.3] - 2026-12-18
 
 ### Novedades
