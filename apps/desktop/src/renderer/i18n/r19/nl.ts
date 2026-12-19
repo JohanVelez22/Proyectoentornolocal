@@ -373,4 +373,37 @@ export const r19Nl: TextosR19 = {
     verYArreglar: 'Bekijken en herstellen',
     aplicado: 'Herstel toegepast.',
   },
+  temas: {
+    propios: "Uw thema's",
+    crear: 'Thema maken',
+    editar: (nombre: string): string => `‘${nombre}’ bewerken`,
+    tituloNuevo: 'Nieuw thema',
+    tituloEditar: 'Thema bewerken',
+    ayuda: 'Wijzig de kleuren en zie meteen het resultaat. Er wordt niets toegepast tot u opslaat.',
+    nombre: 'Naam van het thema',
+    nombreInicial: 'Mijn thema',
+    nombreFalta: 'Voer een naam in voor het thema.',
+    partir: 'Beginnen met de kleuren van',
+    fondo: 'Achtergrond',
+    degradado: 'Achtergrond met verloop',
+    fondo2: 'Tweede achtergrondkleur',
+    tarjeta: 'Kaarten en menu',
+    acento: 'Hoofdkleur',
+    texto: 'Tekst',
+    vista: 'Zo gaat het eruitzien',
+    modoClaro: 'Licht thema',
+    modoOscuro: 'Donker thema',
+    legible: 'Met deze kleuren is alles goed leesbaar.',
+    ajustado: (colores: string): string =>
+      `Om alles goed leesbaar te houden, wordt dit bij het tonen licht aangepast: ${colores}.`,
+    guardar: 'Opslaan en gebruiken',
+    borrar: 'Thema verwijderen',
+    borrarAviso: (nombre: string): string =>
+      `‘${nombre}’ verwijderen? Dit kan niet ongedaan worden gemaakt. Als u het gebruikt, komt het WolfCore-thema terug.`,
+    lleno: (max: number): string =>
+      `U hebt al ${max} thema's van deze soort. Verwijder er één om een ander op te slaan.`,
+    creado: 'Door u gemaakt',
+    acentoAqui:
+      'Dit thema gebruikt zijn eigen hoofdkleur: u kunt die wijzigen door het te bewerken.',
+  },
 };

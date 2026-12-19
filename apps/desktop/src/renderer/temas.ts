@@ -13,11 +13,15 @@
  * comprobaban y siguen comprobándose en las pruebas de contraste.
  */
 // Directo de las constantes (sin imports): el índice de @pel/core arrastra todo el núcleo.
+import { shallowRef } from 'vue';
 import {
+  esTemaPropio,
   IDS_TEMAS,
   TEMAS_DEGRADADO,
   temaEsOscuro,
   type IdTema,
+  type IdTemaIntegrado,
+  type TemaPropio,
 } from '../../../../packages/core/src/constantesUi';
 import { SUPERFICIES } from '../shared/superficies';
 import { COLORES_EDITOR, type ColoresEditor } from './utilidades/coloresEditor';
@@ -25,8 +29,10 @@ import {
   asegurar,
   contraste,
   contrasteMinimo,
+  esColorOscuro,
   fundir,
   mezclar,
+  rgb,
   textoSobre,
 } from './utilidades/colores';
 
@@ -171,7 +177,7 @@ const SINTAXIS_OSCURA: Sintaxis = {
 };
 
 /** Paletas de los temas que no son WolfCore. */
-const PALETAS: Record<Exclude<IdTema, 'claro' | 'oscuro'>, Paleta> = {
+const PALETAS: Record<Exclude<IdTemaIntegrado, 'claro' | 'oscuro'>, Paleta> = {
   // ---------------------------------------------------------------- Claros
   'catppuccin-latte': {
     nombre: 'Catppuccin Latte',
@@ -1186,6 +1192,17 @@ function acentoBase(p: Paleta, oscuro: boolean, acento: string | null): string {
 const cache = new Map<string, TemaResuelto>();
 
 export function resolverTema(id: IdTema, acento: string | null = null): TemaResuelto {
+  if (esTemaPropio(id)) {
+    const p = propios.value.find((x) => x.id === id);
+    // Ya no existe: se pinta el de WolfCore de la misma base.
+    if (!p) return resolverTema(temaEsOscuro(id) ? 'oscuro' : 'claro', acento);
+    const clavePropio = JSON.stringify(p);
+    const listo = cache.get(clavePropio);
+    if (listo) return listo;
+    const r = { ...resolverPropio(p, temaEsOscuro(id)), id };
+    cache.set(clavePropio, r);
+    return r;
+  }
   const clave = `${id}|${acento ?? ''}`;
   const previo = cache.get(clave);
   if (previo) return previo;
@@ -1194,12 +1211,115 @@ export function resolverTema(id: IdTema, acento: string | null = null): TemaResu
   return r;
 }
 
-function resolverSinCache(id: IdTema, acento: string | null): TemaResuelto {
+function resolverSinCache(id: IdTemaIntegrado, acento: string | null): TemaResuelto {
   if (id === 'claro' || id === 'oscuro') return wolfcore(id === 'oscuro', acento);
-  const oscuro = temaEsOscuro(id);
+  return resolverPaleta(id, PALETAS[id], temaEsOscuro(id), grupoDe(id), acento);
+}
+
+/** Temas creados por la persona, tal como están guardados (los pone `stores/preferencias`). */
+const propios = shallowRef<readonly TemaPropio[]>([]);
+export function registrarTemasPropios(lista: readonly TemaPropio[]): void {
+  propios.value = lista;
+}
+
+export type ColoresPropios = Omit<TemaPropio, 'id'>;
+export type CampoTemaPropio = 'fondo' | 'fondo2' | 'tarjeta' | 'acento' | 'texto';
+
+/**
+ * Contraste que el fondo y las tarjetas deben dejar con el blanco (tema oscuro) o el negro (claro):
+ * con menos no cabría un texto, un estado y un acento legibles encima, por mucho que se ajusten.
+ */
+const HOLGURA = { oscuro: 11, claro: 14 } as const;
+const encajar = (c: string, oscuro: boolean): string =>
+  oscuro
+    ? asegurar(c, ['#ffffff'], HOLGURA.oscuro, false)
+    : asegurar(c, ['#000000'], HOLGURA.claro, true);
+
+/**
+ * Un tema propio: de sus pocos colores salen todas las superficies, bordes y textos, y pasa por el
+ * mismo ajuste de contraste que los demás temas. Claro u oscuro lo decide el fondo.
+ */
+export function resolverPropio(
+  p: ColoresPropios,
+  oscuro: boolean = esColorOscuro(p.fondo),
+): TemaResuelto {
+  const s = (c: string): string => encajar(c, oscuro);
+  const pagina = s(p.fondo);
+  const tarjeta = s(p.tarjeta);
+  const fin = p.fondo2 === null ? null : s(p.fondo2);
+  // Bordes y textos tenues salen del texto ya legible: con uno casi igual a la tarjeta no se verían.
+  const texto = asegurar(p.texto, [pagina, tarjeta], 7, oscuro);
+  let borde = fundir(texto, 0.16, tarjeta);
+  for (let k = 0.18; contraste(borde, tarjeta) < 1.2 && k <= 1; k += 0.02)
+    borde = fundir(texto, k, tarjeta);
+  const wolf = wolfcore(oscuro, null);
+  const paleta: Paleta = {
+    nombre: p.nombre,
+    ...(fin === null ? {} : { degradado: [pagina, s(fundir(pagina, 0.5, fin)), fin] as const }),
+    pagina,
+    lateral: s(fundir(tarjeta, 0.6, pagina)),
+    tarjeta,
+    elevada: oscuro ? s(mezclar(tarjeta, 0.04)) : s(mezclar(tarjeta, 0.4)),
+    flotante: oscuro ? s(mezclar(tarjeta, 0.07)) : s(mezclar(tarjeta, 0.4)),
+    hundida: oscuro ? mezclar(pagina, -0.15) : s(mezclar(pagina, -0.03)),
+    borde,
+    texto,
+    texto2: fundir(texto, 0.85, tarjeta),
+    texto3: fundir(texto, 0.7, tarjeta),
+    acento: p.acento,
+    ...wolf.estado,
+    sintaxis: oscuro ? SINTAXIS_OSCURA : SINTAXIS_CLARA,
+  };
+  const grupo: GrupoTema = fin === null ? (oscuro ? 'oscuro' : 'claro') : 'degradado';
+  return resolverPaleta(oscuro ? 'oscuro' : 'claro', paleta, oscuro, grupo, null);
+}
+
+/** Diferencia (por canal, 0–255) que ya se nota a simple vista. */
+const SE_NOTA = 24;
+const distinto = (a: string, b: string): boolean => {
+  const y = rgb(b);
+  return rgb(a).some((v, i) => Math.abs(v - y[i]!) > SE_NOTA);
+};
+
+/** Qué colores de los elegidos se pintan distintos, y se nota, para que todo se lea. */
+export function coloresAjustados(p: ColoresPropios): CampoTemaPropio[] {
+  const r = resolverPropio(p);
+  const pintado: Record<CampoTemaPropio, string | null> = {
+    fondo: r.pagina,
+    fondo2: r.degradado?.[2] ?? null,
+    tarjeta: r.tarjeta,
+    acento: r.primario,
+    texto: r.texto,
+  };
+  return (Object.keys(pintado) as CampoTemaPropio[]).filter((k) => {
+    const [a, b] = [pintado[k], p[k]];
+    return a !== null && b !== null && distinto(a, b);
+  });
+}
+
+/** Los colores de un tema cualquiera como punto de partida de uno propio (sin nombre). */
+export function borradorDesde(id: IdTema, acento: string | null = null): ColoresPropios {
+  const r = resolverTema(id, acento);
+  return {
+    nombre: '',
+    fondo: r.degradado?.[0] ?? r.pagina,
+    fondo2: r.degradado?.[2] ?? null,
+    tarjeta: r.tarjeta,
+    acento: r.primario,
+    texto: r.texto,
+  };
+}
+
+/** Lleva una paleta a los tokens finales, ya en AA. */
+function resolverPaleta(
+  id: IdTema,
+  original: Paleta,
+  oscuro: boolean,
+  grupo: GrupoTema,
+  acento: string | null,
+): TemaResuelto {
   // Pozos (código, segmentos, listas) más suaves en los temas oscuros (19 dic): a medio camino de
   // la tarjeta, para que se distingan sin parecer un agujero negro.
-  const original = PALETAS[id];
   const p = oscuro
     ? { ...original, hundida: fundir(original.tarjeta, 0.45, original.hundida) }
     : original;
@@ -1274,7 +1394,7 @@ function resolverSinCache(id: IdTema, acento: string | null): TemaResuelto {
   return {
     id,
     oscuro,
-    grupo: grupoDe(id),
+    grupo,
     nombre: p.nombre ?? null,
     origen: p.origen ?? null,
     degradado: p.degradado ?? null,

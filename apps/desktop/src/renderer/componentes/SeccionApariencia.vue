@@ -12,6 +12,7 @@ import {
   useNotification,
   useOsTheme,
 } from 'naive-ui';
+import { esTemaPropio } from '@pel/core';
 import { computed } from 'vue';
 import { mensajeDeError } from '../composables/useAccion';
 import { solicitudes } from '../composables/solicitudes';
@@ -57,6 +58,8 @@ const osTheme = useOsTheme();
 const temaVisto = computed(() => preferencias.temaActivo(osTheme.value === 'dark'));
 /** El acento propio del tema que se ve (la muestra de «Del tema»). */
 const acentoDelTema = computed(() => resolverTema(temaVisto.value, null).primario);
+/** Un tema propio trae su color principal: aquí no se elige otro. */
+const temaPropio = computed(() => esTemaPropio(temaVisto.value));
 /** El efecto de cristal solo existe en los temas WolfCore. */
 const cristalDisponible = computed(() => admiteCristal(temaVisto.value));
 
@@ -87,7 +90,10 @@ async function elegirAcento(color: string | null): Promise<void> {
           <GaleriaTemas />
         </NFormItem>
         <NFormItem :label="t.acento" class="separado">
-          <div class="acentos" role="radiogroup" :aria-label="t.acento">
+          <p v-if="temaPropio" class="wc-ayuda acento-propio" data-acento-en-el-tema>
+            {{ textos.r19.temas.acentoAqui }}
+          </p>
+          <div v-else class="acentos" role="radiogroup" :aria-label="t.acento">
             <button
               type="button"
               role="radio"
@@ -224,6 +230,9 @@ async function elegirAcento(color: string | null): Promise<void> {
 }
 .acento:focus-visible {
   outline: 2px solid var(--muestra);
+}
+.acento-propio {
+  margin: 0;
 }
 .etiqueta-del-tema {
   margin-right: var(--wc-esp-2);

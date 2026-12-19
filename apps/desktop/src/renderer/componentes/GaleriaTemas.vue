@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import {
+  AddOutline,
+  CreateOutline,
   EyeOffOutline,
   EyeOutline,
   LockClosedOutline,
@@ -8,7 +10,15 @@ import {
   Star,
   SunnyOutline,
 } from '@vicons/ionicons5';
-import { IDS_TEMAS, MAX_TEMAS_FAVORITOS, TEMAS_BASE, temaEsOscuro, type IdTema } from '@pel/core';
+import {
+  esTemaPropio,
+  IDS_TEMAS,
+  MAX_TEMAS_FAVORITOS,
+  TEMAS_BASE,
+  temaEsOscuro,
+  type IdTema,
+  type TemaPropio,
+} from '@pel/core';
 import {
   NButton,
   NIcon,
@@ -23,6 +33,7 @@ import { mensajeDeError } from '../composables/useAccion';
 import { textos } from '../i18n';
 import { usePreferencias } from '../stores/preferencias';
 import { degradadoCss } from '../tema';
+import EditorTemaPropio from './EditorTemaPropio.vue';
 import EstrellaTema from './EstrellaTema.vue';
 import { resolverTema, type GrupoTema, type TemaResuelto } from '../temas';
 import { nombreTema } from '../utilidades/nombreTema';
@@ -46,7 +57,17 @@ const activo = computed(() => preferencias.temaActivo(osTheme.value === 'dark'))
 const busqueda = ref('');
 const editando = ref(false);
 
-const GRUPOS: GrupoTema[] = ['claro', 'oscuro', 'degradado'];
+/** «Sus temas» (los creados por la persona) va primero y solo se ve cuando hay alguno. */
+type Seccion = 'propios' | GrupoTema;
+const GRUPOS: Seccion[] = ['propios', 'claro', 'oscuro', 'degradado'];
+const tituloDe = (g: Seccion): string => (g === 'propios' ? textos.r19.temas.propios : t.grupos[g]);
+
+/** Editor de temas propios: abierto para crear (`tema` null) o para editar uno. */
+const editor = ref<{ abierto: boolean; tema: TemaPropio | null }>({ abierto: false, tema: null });
+function editarPropio(id: IdTema | null): void {
+  const tema = preferencias.temasPropios.find((p) => p.id === id) ?? null;
+  editor.value = { abierto: true, tema };
+}
 
 interface Tarjeta {
   id: IdTema;
@@ -56,7 +77,7 @@ interface Tarjeta {
 }
 
 const tarjetas = computed<Tarjeta[]>(() =>
-  (IDS_TEMAS as readonly IdTema[]).map((id) => {
+  [...preferencias.temasPropios.map((p) => p.id), ...IDS_TEMAS].map((id: IdTema) => {
     const r = resolverTema(id, preferencias.acento);
     return { id, nombre: nombreTema(id), r, fondo: r.degradado ? degradadoCss(r) : r.pagina };
   }),
@@ -77,8 +98,8 @@ function motivoFijo(id: IdTema): string | null {
   return null;
 }
 const oculto = (id: IdTema): boolean =>
-  !preferencias.protegidos.has(id) && preferencias.temasOcultos.includes(id);
-const visibles = computed(() => preferencias.temasVisibles.length);
+  !esTemaPropio(id) && !preferencias.protegidos.has(id) && preferencias.temasOcultos.includes(id);
+const visibles = computed(() => preferencias.integradosVisibles.length);
 
 const grupos = computed(() => {
   const q = normalizar(busqueda.value.trim());
@@ -86,10 +107,11 @@ const grupos = computed(() => {
     id: g,
     tarjetas: tarjetas.value.filter(
       (c) =>
-        c.r.grupo === g &&
+        // «Personalizar lista» es para los que vienen con la app: los propios se borran.
+        (esTemaPropio(c.id) ? g === 'propios' && !editando.value : c.r.grupo === g) &&
         (editando.value || !oculto(c.id)) &&
         (q === '' ||
-          normalizar(`${c.nombre} ${c.r.origen?.nombre ?? ''} ${t.grupos[g]}`).includes(q)),
+          normalizar(`${c.nombre} ${c.r.origen?.nombre ?? ''} ${tituloDe(g)}`).includes(q)),
     ),
   })).filter((g) => g.tarjetas.length > 0);
 });
@@ -118,7 +140,7 @@ function elegir(id: IdTema): void {
 }
 
 function alternarVisible(id: IdTema): void {
-  if (motivoFijo(id)) return;
+  if (esTemaPropio(id) || motivoFijo(id)) return;
   const ocultos = preferencias.temasOcultos;
   void guardar(() =>
     preferencias.cambiarTemasOcultos(
@@ -153,6 +175,19 @@ function cambiarModo(m: 'fijo' | 'sistema'): void {
         }}</NRadioButton>
       </NRadioGroup>
       <div class="acciones-cabecera">
+        <NButton
+          v-if="!editando"
+          size="small"
+          type="success"
+          ghost
+          data-crear-tema
+          @click="editarPropio(null)"
+        >
+          <template #icon>
+            <NIcon><AddOutline /></NIcon>
+          </template>
+          {{ textos.r19.temas.crear }}
+        </NButton>
         <NButton
           v-if="!editando"
           size="small"
@@ -233,7 +268,7 @@ function cambiarModo(m: 'fijo' | 'sistema'): void {
       :data-grupo-tema="g.id"
     >
       <h4 :id="`grupo-tema-${g.id}`" class="titulo-grupo">
-        {{ t.grupos[g.id] }}
+        {{ tituloDe(g.id) }}
         <small v-if="g.id === 'degradado'" class="wc-ayuda">{{ t.grupoDegradadoAyuda }}</small>
       </h4>
       <div class="rejilla">
@@ -287,7 +322,9 @@ function cambiarModo(m: 'fijo' | 'sistema'): void {
               <small v-if="c.r.origen" class="origen">
                 {{ t.origen(c.r.origen.nombre, c.r.origen.licencia) }}
               </small>
-              <small v-else class="origen">{{ t.propio }}</small>
+              <small v-else class="origen">{{
+                esTemaPropio(c.id) ? textos.r19.temas.creado : t.propio
+              }}</small>
               <span v-if="editando && oculto(c.id)" class="insignia" data-tema-oculto>
                 {{ t.oculto }}
               </span>
@@ -307,10 +344,22 @@ function cambiarModo(m: 'fijo' | 'sistema'): void {
               </span>
             </span>
           </button>
+          <NButton
+            v-if="esTemaPropio(c.id)"
+            text
+            class="editar-tema"
+            :aria-label="textos.r19.temas.editar(c.nombre)"
+            :title="textos.r19.temas.editar(c.nombre)"
+            :data-editar-tema="c.id"
+            @click="editarPropio(c.id)"
+          >
+            <NIcon :size="16"><CreateOutline /></NIcon>
+          </NButton>
           <EstrellaTema v-if="!editando" :tema="c.id" class="estrella-tema" />
         </div>
       </div>
     </section>
+    <EditorTemaPropio :show="editor.abierto" :tema="editor.tema" @cerrar="editor.abierto = false" />
   </div>
 </template>
 
@@ -329,7 +378,7 @@ function cambiarModo(m: 'fijo' | 'sistema'): void {
   gap: var(--wc-esp-3);
 }
 .buscar {
-  flex: 0 1 260px;
+  flex: 1 1 260px;
   min-width: 180px;
 }
 .sistema,
@@ -401,7 +450,15 @@ function cambiarModo(m: 'fijo' | 'sistema'): void {
   top: calc(72px + var(--wc-esp-4));
 }
 .celda .nombre {
-  padding-right: var(--wc-esp-6);
+  padding: 0 var(--wc-esp-6);
+  overflow-wrap: anywhere;
+}
+/* Simétrico a la estrella: lápiz a la izquierda del nombre. */
+.editar-tema {
+  position: absolute;
+  left: var(--wc-esp-1);
+  top: calc(72px + var(--wc-esp-4));
+  padding: var(--wc-esp-1);
 }
 .tema {
   position: relative;

@@ -375,6 +375,7 @@ import {
   CambiosGrabacionSchema,
   CambiosPreferenciasUiSchema,
   type CambiosP4,
+  sinTemasHuerfanos,
   temasOcultosValidos,
   MAX_TEMAS_FAVORITOS,
   motivoAtajoCaptura,
@@ -7036,10 +7037,12 @@ export class Nucleo {
     if (!p.success) throw new Error('Preferencias no válidas.');
     let res: PreferenciasUi | null = null;
     await this.sitios.modificarConfig((c) => {
-      const nuevas: PreferenciasUi = { ...c.ui };
+      let nuevas: PreferenciasUi = { ...c.ui };
       for (const [k, v] of Object.entries(p.data)) {
         if (v !== undefined) (nuevas as Record<string, unknown>)[k] = v;
       }
+      // Borrar un tema propio en uso vuelve al de WolfCore de la misma base.
+      nuevas = sinTemasHuerfanos(nuevas);
       // Lo elegido y lo de «Seguir al sistema» nunca se esconde (ni lo piden de más ni se cambia
       // el tema a uno oculto): se descuenta de la lista aquí, no solo en la interfaz.
       nuevas.temasOcultos = temasOcultosValidos(nuevas.temasOcultos ?? [], nuevas);

@@ -363,4 +363,37 @@ export const r19Id: TextosR19 = {
     verYArreglar: 'Lihat dan perbaiki',
     aplicado: 'Perbaikan diterapkan.',
   },
+  temas: {
+    propios: 'Tema Anda',
+    crear: 'Buat tema',
+    editar: (nombre: string): string => `Edit “${nombre}”`,
+    tituloNuevo: 'Tema baru',
+    tituloEditar: 'Edit tema',
+    ayuda:
+      'Ubah warna dan lihat hasilnya seketika. Tidak ada yang diterapkan sebelum Anda menyimpan.',
+    nombre: 'Nama tema',
+    nombreInicial: 'Tema saya',
+    nombreFalta: 'Tulis nama untuk tema.',
+    partir: 'Mulai dari warna',
+    fondo: 'Latar',
+    degradado: 'Latar bergradasi',
+    fondo2: 'Warna latar kedua',
+    tarjeta: 'Kartu dan menu',
+    acento: 'Warna utama',
+    texto: 'Teks',
+    vista: 'Beginilah tampilannya',
+    modoClaro: 'Tema terang',
+    modoOscuro: 'Tema gelap',
+    legible: 'Semuanya mudah dibaca dengan warna ini.',
+    ajustado: (colores: string): string =>
+      `Agar semuanya mudah dibaca, ini sedikit disesuaikan saat ditampilkan: ${colores}.`,
+    guardar: 'Simpan dan gunakan',
+    borrar: 'Hapus tema',
+    borrarAviso: (nombre: string): string =>
+      `Hapus “${nombre}”? Tema ini tidak dapat dipulihkan. Jika sedang dipakai, tema WolfCore akan kembali.`,
+    lleno: (max: number): string =>
+      `Anda sudah punya ${max} tema jenis ini. Hapus satu untuk menyimpan yang lain.`,
+    creado: 'Buatan Anda',
+    acentoAqui: 'Tema ini memakai warna utamanya sendiri: Anda dapat mengubahnya saat mengedit.',
+  },
 };

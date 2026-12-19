@@ -99,6 +99,7 @@ describe('Almacen', () => {
       versionesAntiguas: false,
       temasOcultos: [],
       temasFavoritos: [],
+      temasPropios: [],
       // Un config que ya existía sin perfil de uso es de un usuario anterior: Experto (P5).
       perfilUso: 'experto',
       perfilUsoBase: 'intermedio',
@@ -136,6 +137,7 @@ describe('Almacen', () => {
       versionesAntiguas: false,
       temasOcultos: [],
       temasFavoritos: [],
+      temasPropios: [],
       // Un config que ya existía sin perfil de uso es de un usuario anterior: Experto (P5).
       perfilUso: 'experto',
       perfilUsoBase: 'intermedio',

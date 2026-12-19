@@ -376,4 +376,38 @@ export const r19De: TextosR19 = {
     verYArreglar: 'Ansehen und beheben',
     aplicado: 'Behoben.',
   },
+  temas: {
+    propios: 'Ihre Designs',
+    crear: 'Design erstellen',
+    editar: (nombre: string): string => `„${nombre}“ bearbeiten`,
+    tituloNuevo: 'Neues Design',
+    tituloEditar: 'Design bearbeiten',
+    ayuda:
+      'Ändern Sie die Farben und sehen Sie sofort das Ergebnis. Nichts wird übernommen, bevor Sie speichern.',
+    nombre: 'Name des Designs',
+    nombreInicial: 'Mein Design',
+    nombreFalta: 'Geben Sie dem Design einen Namen.',
+    partir: 'Ausgehen von den Farben von',
+    fondo: 'Hintergrund',
+    degradado: 'Hintergrund mit Verlauf',
+    fondo2: 'Zweite Hintergrundfarbe',
+    tarjeta: 'Karten und Menü',
+    acento: 'Hauptfarbe',
+    texto: 'Text',
+    vista: 'So wird es aussehen',
+    modoClaro: 'Helles Design',
+    modoOscuro: 'Dunkles Design',
+    legible: 'Mit diesen Farben ist alles gut lesbar.',
+    ajustado: (colores: string): string =>
+      `Damit alles gut lesbar ist, wird beim Anzeigen leicht angepasst: ${colores}.`,
+    guardar: 'Speichern und verwenden',
+    borrar: 'Design löschen',
+    borrarAviso: (nombre: string): string =>
+      `„${nombre}“ löschen? Es lässt sich nicht wiederherstellen. Wenn Sie es gerade verwenden, kehrt das WolfCore-Design zurück.`,
+    lleno: (max: number): string =>
+      `Sie haben bereits ${max} Designs dieser Art. Löschen Sie eines, um ein weiteres zu speichern.`,
+    creado: 'Von Ihnen erstellt',
+    acentoAqui:
+      'Dieses Design nutzt seine eigene Hauptfarbe: Sie können sie beim Bearbeiten ändern.',
+  },
 };

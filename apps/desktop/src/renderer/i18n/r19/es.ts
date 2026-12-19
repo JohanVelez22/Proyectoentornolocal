@@ -365,5 +365,37 @@ export const r19Es = {
     verYArreglar: 'Ver y arreglar',
     aplicado: 'Arreglo aplicado.',
   },
+  temas: {
+    propios: 'Sus temas',
+    crear: 'Crear un tema',
+    editar: (nombre: string): string => `Editar «${nombre}»`,
+    tituloNuevo: 'Nuevo tema',
+    tituloEditar: 'Editar tema',
+    ayuda: 'Cambie los colores y vea el resultado al momento. Nada se aplica hasta que guarde.',
+    nombre: 'Nombre del tema',
+    nombreInicial: 'Mi tema',
+    nombreFalta: 'Escriba un nombre para el tema.',
+    partir: 'Partir de los colores de',
+    fondo: 'Fondo',
+    degradado: 'Fondo con degradado',
+    fondo2: 'Segundo color del fondo',
+    tarjeta: 'Tarjetas y menú',
+    acento: 'Color principal',
+    texto: 'Texto',
+    vista: 'Así se verá',
+    modoClaro: 'Tema claro',
+    modoOscuro: 'Tema oscuro',
+    legible: 'Todo se lee bien con estos colores.',
+    ajustado: (colores: string): string =>
+      `Para que todo se lea bien, al pintarlo se ajusta un poco: ${colores}.`,
+    guardar: 'Guardar y usar',
+    borrar: 'Borrar tema',
+    borrarAviso: (nombre: string): string =>
+      `¿Borrar «${nombre}»? No se puede recuperar. Si lo está usando, vuelve el tema de WolfCore.`,
+    lleno: (max: number): string =>
+      `Ya tiene ${max} temas de este tipo. Borre uno para guardar otro.`,
+    creado: 'Creado por usted',
+    acentoAqui: 'Este tema usa su propio color principal: puede cambiarlo al editarlo.',
+  },
 };
 export type TextosR19 = typeof r19Es;

@@ -138,9 +138,91 @@ export const TEMAS_DEGRADADO = [
   'medianoche',
 ] as const;
 export const IDS_TEMAS = [...TEMAS_CLAROS, ...TEMAS_OSCUROS] as const;
-export type IdTemaClaro = (typeof TEMAS_CLAROS)[number];
-export type IdTemaOscuro = (typeof TEMAS_OSCUROS)[number];
-export type IdTema = (typeof IDS_TEMAS)[number];
+export type IdTemaIntegrado = (typeof IDS_TEMAS)[number];
+
+/**
+ * Temas creados por la persona (19 dic). Sus ids son huecos fijos que ya dicen la base (clara u
+ * oscura): así la ventana, la bandeja y `temaEsOscuro` no necesitan leer los colores.
+ */
+export const PROPIOS_CLAROS = [
+  'propio-claro-1',
+  'propio-claro-2',
+  'propio-claro-3',
+  'propio-claro-4',
+  'propio-claro-5',
+  'propio-claro-6',
+] as const;
+export const PROPIOS_OSCUROS = [
+  'propio-oscuro-1',
+  'propio-oscuro-2',
+  'propio-oscuro-3',
+  'propio-oscuro-4',
+  'propio-oscuro-5',
+  'propio-oscuro-6',
+] as const;
+export const IDS_TEMAS_PROPIOS = [...PROPIOS_CLAROS, ...PROPIOS_OSCUROS] as const;
+export type IdTemaPropio = (typeof IDS_TEMAS_PROPIOS)[number];
+/** Cuántos temas propios caben de cada base. */
+export const MAX_TEMAS_PROPIOS = PROPIOS_CLAROS.length;
+export const MAX_NOMBRE_TEMA = 32;
+
+/** Un tema propio: solo los colores que se eligen; el resto lo calcula la interfaz. */
+export interface TemaPropio {
+  id: IdTemaPropio;
+  nombre: string;
+  fondo: string;
+  /** Segundo color del fondo (degradado) o null: fondo liso. */
+  fondo2: string | null;
+  tarjeta: string;
+  acento: string;
+  texto: string;
+}
+
+export type IdTemaClaro = (typeof TEMAS_CLAROS)[number] | (typeof PROPIOS_CLAROS)[number];
+export type IdTemaOscuro = (typeof TEMAS_OSCUROS)[number] | (typeof PROPIOS_OSCUROS)[number];
+export type IdTema = IdTemaIntegrado | IdTemaPropio;
+
+export const esTemaPropio = (id: string): id is IdTemaPropio =>
+  (IDS_TEMAS_PROPIOS as readonly string[]).includes(id);
+
+/** Primer hueco libre para un tema propio de esa base; null si están todos ocupados. */
+export function huecoTemaPropio(
+  propios: readonly { id: IdTemaPropio }[],
+  oscuro: boolean,
+): IdTemaPropio | null {
+  const usados = new Set(propios.map((p) => p.id));
+  const ids: readonly IdTemaPropio[] = oscuro ? PROPIOS_OSCUROS : PROPIOS_CLAROS;
+  return ids.find((id) => !usados.has(id)) ?? null;
+}
+
+/**
+ * Nada apunta a un tema propio que ya no existe (borrado, o un config editado a mano): se vuelve
+ * al tema de WolfCore de la misma base y sale de los favoritos.
+ */
+export function sinTemasHuerfanos<
+  T extends {
+    tema: 'sistema' | IdTema;
+    temaSistemaClaro: IdTemaClaro;
+    temaSistemaOscuro: IdTemaOscuro;
+    temasFavoritos: IdTema[];
+    temasPropios: TemaPropio[];
+  },
+>(ui: T): T {
+  const hay = new Set<string>(ui.temasPropios.map((p) => p.id));
+  const falta = (id: string): boolean => esTemaPropio(id) && !hay.has(id);
+  return {
+    ...ui,
+    tema:
+      ui.tema !== 'sistema' && falta(ui.tema)
+        ? temaEsOscuro(ui.tema)
+          ? 'oscuro'
+          : 'claro'
+        : ui.tema,
+    temaSistemaClaro: falta(ui.temaSistemaClaro) ? 'claro' : ui.temaSistemaClaro,
+    temaSistemaOscuro: falta(ui.temaSistemaOscuro) ? 'oscuro' : ui.temaSistemaOscuro,
+    temasFavoritos: ui.temasFavoritos.filter((id) => !falta(id)),
+  };
+}
 
 /** Temas base de WolfCore: siempre se muestran, primero, y no se pueden ocultar. */
 export const TEMAS_BASE = ['claro', 'oscuro'] as const;
@@ -162,10 +244,10 @@ export function temasProtegidos(p: {
 }
 
 /** Lista de temas ocultos sin repetidos ni protegidos (lo que de verdad se puede esconder). */
-export function temasOcultosValidos(
-  ocultos: readonly IdTema[],
+export function temasOcultosValidos<T extends IdTema>(
+  ocultos: readonly T[],
   p: Parameters<typeof temasProtegidos>[0],
-): IdTema[] {
+): T[] {
   const prot = temasProtegidos(p);
   return [...new Set(ocultos)].filter((id) => !prot.has(id));
 }
@@ -189,7 +271,7 @@ export function alternarTemaFavorito(favoritos: readonly IdTema[], id: IdTema): 
 
 /** ¿El tema tiene base oscura? */
 export function temaEsOscuro(id: IdTema): boolean {
-  return (TEMAS_OSCUROS as readonly string[]).includes(id);
+  return ([...TEMAS_OSCUROS, ...PROPIOS_OSCUROS] as readonly string[]).includes(id);
 }
 
 /**

@@ -1,8 +1,11 @@
 import { defineStore } from 'pinia';
-import { computed, ref } from 'vue';
+import { computed, ref, shallowRef } from 'vue';
 import {
   alternarTemaFavorito,
+  huecoTemaPropio,
   IDS_TEMAS,
+  MAX_TEMAS_PROPIOS,
+  sinTemasHuerfanos,
   MAX_TEMAS_FAVORITOS,
   TEMAS_FAVORITOS_INICIALES,
   conVisibilidad,
@@ -21,15 +24,19 @@ import {
   type CambiosPreferenciasUi,
   type IdTema,
   type IdTemaClaro,
+  type IdTemaIntegrado,
+  type IdTemaPropio,
   type IdTemaOscuro,
   type EstadoPerfilUso,
   type FormatoHora,
   type PerfilBase,
   type PerfilUso,
   type PreferenciasUi,
+  type TemaPropio,
 } from '@pel/core';
 import { api } from '../api';
-import { cambiarFormatoHora, cambiarIdioma, idioma, type Idioma } from '../i18n';
+import { cambiarFormatoHora, cambiarIdioma, idioma, textos, type Idioma } from '../i18n';
+import { registrarTemasPropios, resolverPropio } from '../temas';
 
 export type TemaUi = PreferenciasUi['tema'];
 
@@ -48,7 +55,9 @@ export const usePreferencias = defineStore('preferencias', () => {
   const temaSistemaClaro = ref<IdTemaClaro>('claro');
   const temaSistemaOscuro = ref<IdTemaOscuro>('oscuro');
   /** Temas escondidos de la galería y de los menús (Personalizar lista). */
-  const temasOcultos = ref<IdTema[]>([...TEMAS_FAVORITOS_INICIALES]);
+  const temasOcultos = ref<IdTemaIntegrado[]>([]);
+  /** Temas creados por la persona (shallow: se envían tal cual al guardar). */
+  const temasPropios = shallowRef<TemaPropio[]>([]);
   /** P4b: temas marcados con la estrella en el selector rápido (arriba del menú, hasta 6). */
   const temasFavoritos = ref<IdTema[]>([]);
   const acento = ref<string | null>(null);
@@ -82,7 +91,14 @@ export const usePreferencias = defineStore('preferencias', () => {
   const herramientasOcultas = ref<string[]>([]);
   const cargado = ref(false);
 
-  function aplicar(p: PreferenciasUi): void {
+  function aplicar(leidas: PreferenciasUi): void {
+    const p = sinTemasHuerfanos({
+      ...leidas,
+      temasFavoritos: leidas.temasFavoritos ?? [],
+      temasPropios: leidas.temasPropios ?? [],
+    });
+    temasPropios.value = p.temasPropios;
+    registrarTemasPropios(p.temasPropios);
     tema.value = p.tema;
     temaSistemaClaro.value = p.temaSistemaClaro ?? 'claro';
     temaSistemaOscuro.value = p.temaSistemaOscuro ?? 'oscuro';
@@ -125,6 +141,7 @@ export const usePreferencias = defineStore('preferencias', () => {
       temaSistemaOscuro: temaSistemaOscuro.value,
       temasOcultos: [...temasOcultos.value],
       temasFavoritos: [...temasFavoritos.value],
+      temasPropios: temasPropios.value,
       idioma: idioma.value,
       acento: acento.value,
       asistenteVisto: asistenteVisto.value,
@@ -172,13 +189,51 @@ export const usePreferencias = defineStore('preferencias', () => {
     }),
   );
   /** Temas que se ofrecen en la galería y en los menús (todos menos los ocultos), en su orden. */
-  const temasVisibles = computed<IdTema[]>(() =>
-    (IDS_TEMAS as readonly IdTema[]).filter(
-      (id) => protegidos.value.has(id) || !temasOcultos.value.includes(id),
-    ),
+  const integradosVisibles = computed<IdTemaIntegrado[]>(() =>
+    IDS_TEMAS.filter((id) => protegidos.value.has(id) || !temasOcultos.value.includes(id)),
   );
+  /** Los propios van primero y no se ocultan (se borran). */
+  const temasVisibles = computed<IdTema[]>(() => [
+    ...temasPropios.value.map((p) => p.id),
+    ...integradosVisibles.value,
+  ]);
 
-  function cambiarTemasOcultos(ids: readonly IdTema[]): Promise<void> {
+  /** ¿Cabe guardar un tema de esa base? Editar uno sin cambiarle la base siempre cabe. */
+  const hayHuecoTemaPropio = (oscuro: boolean, id: IdTemaPropio | null): boolean =>
+    (id !== null && temaEsOscuro(id) === oscuro) ||
+    huecoTemaPropio(temasPropios.value, oscuro) !== null;
+
+  /**
+   * Guarda un tema nuevo (`id` null) o los cambios de uno y lo pone en uso. Si al editarlo pasa de
+   * claro a oscuro (o al revés) cambia de id, y conserva su sitio y su estrella.
+   */
+  async function guardarTemaPropio(
+    datos: Omit<TemaPropio, 'id'>,
+    id: IdTemaPropio | null,
+  ): Promise<void> {
+    const oscuro = resolverPropio(datos).oscuro;
+    const nuevo =
+      id !== null && temaEsOscuro(id) === oscuro ? id : huecoTemaPropio(temasPropios.value, oscuro);
+    if (nuevo === null) throw new Error(textos.r19.temas.lleno(MAX_TEMAS_PROPIOS));
+    const listo: TemaPropio = { ...datos, id: nuevo };
+    const cambios: CambiosPreferenciasUi = {
+      temasPropios:
+        id === null
+          ? [...temasPropios.value, listo]
+          : temasPropios.value.map((p) => (p.id === id ? listo : p)),
+    };
+    if (id !== null && id !== nuevo && temasFavoritos.value.includes(id))
+      cambios.temasFavoritos = temasFavoritos.value.map((f) => (f === id ? nuevo : f));
+    if (tema.value !== 'sistema') cambios.tema = nuevo;
+    else if (oscuro) cambios.temaSistemaOscuro = nuevo as IdTemaOscuro;
+    else cambios.temaSistemaClaro = nuevo as IdTemaClaro;
+    return guardar(cambios);
+  }
+  /** Borra un tema propio; si estaba en uso, vuelve el de WolfCore de la misma base. */
+  const borrarTemaPropio = (id: IdTemaPropio): Promise<void> =>
+    guardar({ temasPropios: temasPropios.value.filter((p) => p.id !== id) });
+
+  function cambiarTemasOcultos(ids: readonly IdTemaIntegrado[]): Promise<void> {
     return guardar({
       temasOcultos: temasOcultosValidos(ids, {
         tema: tema.value,
@@ -263,6 +318,12 @@ export const usePreferencias = defineStore('preferencias', () => {
     alternarFavorito,
     protegidos,
     temasVisibles,
+    integradosVisibles,
+    temasPropios,
+    maxTemasPropios: MAX_TEMAS_PROPIOS,
+    hayHuecoTemaPropio,
+    guardarTemaPropio,
+    borrarTemaPropio,
     cambiarTemasOcultos,
     temaSistemaClaro,
     temaSistemaOscuro,

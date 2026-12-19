@@ -378,4 +378,38 @@ export const r19Fr: TextosR19 = {
     verYArreglar: 'Voir et corriger',
     aplicado: 'Correction appliquée.',
   },
+  temas: {
+    propios: 'Vos thèmes',
+    crear: 'Créer un thème',
+    editar: (nombre: string): string => `Modifier « ${nombre} »`,
+    tituloNuevo: 'Nouveau thème',
+    tituloEditar: 'Modifier le thème',
+    ayuda:
+      "Changez les couleurs et voyez le résultat aussitôt. Rien n'est appliqué avant l'enregistrement.",
+    nombre: 'Nom du thème',
+    nombreInicial: 'Mon thème',
+    nombreFalta: 'Saisissez un nom pour le thème.',
+    partir: 'Partir des couleurs de',
+    fondo: 'Fond',
+    degradado: 'Fond en dégradé',
+    fondo2: 'Deuxième couleur du fond',
+    tarjeta: 'Cartes et menu',
+    acento: 'Couleur principale',
+    texto: 'Texte',
+    vista: 'Voici le résultat',
+    modoClaro: 'Thème clair',
+    modoOscuro: 'Thème sombre',
+    legible: 'Tout se lit bien avec ces couleurs.',
+    ajustado: (colores: string): string =>
+      `Pour que tout se lise bien, ces couleurs sont légèrement ajustées à l'affichage : ${colores}.`,
+    guardar: 'Enregistrer et utiliser',
+    borrar: 'Supprimer le thème',
+    borrarAviso: (nombre: string): string =>
+      `Supprimer « ${nombre} » ? Il ne pourra pas être récupéré. Si vous l'utilisez, le thème WolfCore revient.`,
+    lleno: (max: number): string =>
+      `Vous avez déjà ${max} thèmes de ce type. Supprimez-en un pour en enregistrer un autre.`,
+    creado: 'Créé par vous',
+    acentoAqui:
+      'Ce thème utilise sa propre couleur principale : vous pouvez la changer en le modifiant.',
+  },
 };

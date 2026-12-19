@@ -3,6 +3,13 @@ import { z } from 'zod';
 import { ConfigTerminalRemotaSchema } from './terminalRemota/tipos';
 import {
   IDIOMAS_UI,
+  IDS_TEMAS_PROPIOS,
+  MAX_NOMBRE_TEMA,
+  PROPIOS_CLAROS,
+  PROPIOS_OSCUROS,
+  sinTemasHuerfanos,
+  type IdTemaPropio,
+  type TemaPropio,
   IDS_TEMAS,
   MAX_TEMAS_FAVORITOS,
   MIN_MINUTOS_REMOTOS,
@@ -569,8 +576,19 @@ export type ArchivoCredenciales = Partial<Record<ClaveCredencial, Credenciales>>
  * que el usuario eligió para cada modo) y el resto es un tema con nombre (ver `IDS_TEMAS`).
  */
 export const TEMAS_UI = ['sistema', ...IDS_TEMAS] as const;
-export type TemaUi = (typeof TEMAS_UI)[number];
+export type TemaUi = (typeof TEMAS_UI)[number] | IdTemaPropio;
 export {
+  IDS_TEMAS_PROPIOS,
+  PROPIOS_CLAROS,
+  PROPIOS_OSCUROS,
+  MAX_NOMBRE_TEMA,
+  MAX_TEMAS_PROPIOS,
+  esTemaPropio,
+  huecoTemaPropio,
+  sinTemasHuerfanos,
+  type IdTemaIntegrado,
+  type IdTemaPropio,
+  type TemaPropio,
   IDIOMAS_UI,
   ATAJO_CAPTURA_POR_DEFECTO,
   ATAJO_TEXTO_POR_DEFECTO,
@@ -595,19 +613,56 @@ export {
 /** Acento de la interfaz: un color #rrggbb. */
 export const ACENTO_UI = /^#[0-9a-f]{6}$/i;
 
+const ColorTema = z
+  .string()
+  .regex(ACENTO_UI)
+  .transform((c) => c.toLowerCase());
+/** Un tema creado por la persona: nombre corto sin caracteres de control y colores `#rrggbb`. */
+export const TemaPropioSchema = z.strictObject({
+  id: z.enum(IDS_TEMAS_PROPIOS),
+  nombre: z
+    .string()
+    .trim()
+    .min(1)
+    .max(MAX_NOMBRE_TEMA)
+    .regex(/^\P{Cc}+$/u),
+  fondo: ColorTema,
+  fondo2: ColorTema.nullable(),
+  tarjeta: ColorTema,
+  acento: ColorTema,
+  texto: ColorTema,
+});
+const TemaElegible = z.enum([...TEMAS_UI, ...IDS_TEMAS_PROPIOS]);
+const TemaConNombre = z.enum([...IDS_TEMAS, ...IDS_TEMAS_PROPIOS]);
+const TemaClaroElegible = z.enum([...TEMAS_CLAROS, ...PROPIOS_CLAROS]);
+const TemaOscuroElegible = z.enum([...TEMAS_OSCUROS, ...PROPIOS_OSCUROS]);
+
 /**
  * Preferencias de la interfaz (`config.json` → `ui`). Cada campo cae a su valor por defecto si
  * viene mal (`catch`): un valor raro aquí nunca debe mandar todo el config a `corrupto`.
  */
 export const PreferenciasUiSchema = z
   .object({
-    tema: z.enum(TEMAS_UI).default('sistema').catch('sistema'),
+    tema: TemaElegible.default('sistema').catch('sistema'),
     /**
      * Con «Seguir al sistema»: el tema que se pinta cuando el sistema está en claro y en oscuro. Una
      * configuración anterior no los trae y recibe los de siempre (esa es la migración).
      */
-    temaSistemaClaro: z.enum(TEMAS_CLAROS).default('claro').catch('claro'),
-    temaSistemaOscuro: z.enum(TEMAS_OSCUROS).default('oscuro').catch('oscuro'),
+    temaSistemaClaro: TemaClaroElegible.default('claro').catch('claro'),
+    temaSistemaOscuro: TemaOscuroElegible.default('oscuro').catch('oscuro'),
+    /** Temas creados por la persona. Uno mal escrito se descarta solo, sin llevarse a los demás. */
+    temasPropios: z
+      .array(z.unknown())
+      .default([])
+      .catch([])
+      .transform((l) => {
+        const r = new Map<IdTemaPropio, TemaPropio>();
+        for (const x of l) {
+          const p = TemaPropioSchema.safeParse(x);
+          if (p.success && !r.has(p.data.id)) r.set(p.data.id, p.data);
+        }
+        return [...r.values()];
+      }),
     /**
      * Temas que el usuario escondió de la galería y de los menús (Personalizar lista). Los dos base
      * (claro y oscuro) no se pueden ocultar. Una configuración anterior no lo trae: `[]` (todos).
@@ -624,7 +679,7 @@ export const PreferenciasUiSchema = z
      * orden en que se marcaron. Se cambia a uno con un clic, sin pasar por Apariencia.
      */
     temasFavoritos: z
-      .array(z.enum(IDS_TEMAS))
+      .array(TemaConNombre)
       .default([])
       .catch([])
       .transform((l) => [...new Set(l)].slice(0, MAX_TEMAS_FAVORITOS)),
@@ -695,16 +750,22 @@ export const PreferenciasUiSchema = z
       .catch([])
       .transform((l) => herramientasOcultasValidas(l)),
   })
+  .transform((ui) => sinTemasHuerfanos(ui))
   .prefault({});
 export type PreferenciasUi = z.infer<typeof PreferenciasUiSchema>;
 
 /** Cambios que pide la interfaz: estrictos (un valor no válido es un error, no un reinicio). */
 export const CambiosPreferenciasUiSchema = z.strictObject({
-  tema: z.enum(TEMAS_UI).optional(),
-  temaSistemaClaro: z.enum(TEMAS_CLAROS).optional(),
-  temaSistemaOscuro: z.enum(TEMAS_OSCUROS).optional(),
+  tema: TemaElegible.optional(),
+  temaSistemaClaro: TemaClaroElegible.optional(),
+  temaSistemaOscuro: TemaOscuroElegible.optional(),
+  temasPropios: z
+    .array(TemaPropioSchema)
+    .max(IDS_TEMAS_PROPIOS.length)
+    .refine((l) => new Set(l.map((p) => p.id)).size === l.length)
+    .optional(),
   temasOcultos: z.array(z.enum(IDS_TEMAS)).optional(),
-  temasFavoritos: z.array(z.enum(IDS_TEMAS)).max(MAX_TEMAS_FAVORITOS).optional(),
+  temasFavoritos: z.array(TemaConNombre).max(MAX_TEMAS_FAVORITOS).optional(),
   idioma: z.enum(IDIOMAS_UI).optional(),
   acento: z.string().regex(ACENTO_UI).nullable().optional(),
   asistenteVisto: z.boolean().optional(),

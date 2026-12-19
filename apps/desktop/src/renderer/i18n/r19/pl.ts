@@ -368,4 +368,37 @@ export const r19Pl: TextosR19 = {
     verYArreglar: 'Zobacz i napraw',
     aplicado: 'Poprawka zastosowana.',
   },
+  temas: {
+    propios: 'Twoje motywy',
+    crear: 'Utwórz motyw',
+    editar: (nombre: string): string => `Edytuj „${nombre}”`,
+    tituloNuevo: 'Nowy motyw',
+    tituloEditar: 'Edytuj motyw',
+    ayuda:
+      'Zmień kolory i od razu zobacz wynik. Nic nie zostanie zastosowane, dopóki nie zapiszesz.',
+    nombre: 'Nazwa motywu',
+    nombreInicial: 'Mój motyw',
+    nombreFalta: 'Wpisz nazwę motywu.',
+    partir: 'Zacznij od kolorów motywu',
+    fondo: 'Tło',
+    degradado: 'Tło z gradientem',
+    fondo2: 'Drugi kolor tła',
+    tarjeta: 'Karty i menu',
+    acento: 'Kolor główny',
+    texto: 'Tekst',
+    vista: 'Tak to będzie wyglądać',
+    modoClaro: 'Motyw jasny',
+    modoOscuro: 'Motyw ciemny',
+    legible: 'Z tymi kolorami wszystko dobrze się czyta.',
+    ajustado: (colores: string): string =>
+      `Aby wszystko dobrze się czytało, przy wyświetlaniu lekko dostosowujemy: ${colores}.`,
+    guardar: 'Zapisz i użyj',
+    borrar: 'Usuń motyw',
+    borrarAviso: (nombre: string): string =>
+      `Usunąć „${nombre}”? Nie da się go odzyskać. Jeśli go używasz, wróci motyw WolfCore.`,
+    lleno: (max: number): string =>
+      `Masz już ${max} motywów tego rodzaju. Usuń jeden, aby zapisać kolejny.`,
+    creado: 'Utworzony przez Ciebie',
+    acentoAqui: 'Ten motyw używa własnego koloru głównego: możesz go zmienić, edytując motyw.',
+  },
 };
