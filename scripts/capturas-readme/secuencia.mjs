@@ -19,6 +19,9 @@ const TEMA_CLARO = {
   },
 };
 
+/** La barra de arriba flota sobre el contenido: lo que se sube tiene que quedar por debajo. */
+const ALTO_CABECERA = 76;
+
 export const CAPTURAS = [
   { archivo: 'inicio', ruta: '/' },
   { archivo: 'proyectos-claro', ruta: '/proyectos', claro: true, datos: TEMA_CLARO },
@@ -32,7 +35,7 @@ export const CAPTURAS = [
       await pag.getByRole('button', { name: 'Ver diagrama' }).click();
       await pag.waitForTimeout(900);
       // Sube el contenido para que la tarjeta abierta quede arriba y se vea entera con su diagrama.
-      await pag.evaluate(() => {
+      await pag.evaluate((CABECERA) => {
         const tarjeta = document.querySelector('section.lista')?.lastElementChild;
         let cont = tarjeta?.parentElement ?? null;
         while (
@@ -46,9 +49,9 @@ export const CAPTURAS = [
         }
         if (cont && tarjeta) {
           cont.scrollTop +=
-            tarjeta.getBoundingClientRect().top - cont.getBoundingClientRect().top - 12;
+            tarjeta.getBoundingClientRect().top - cont.getBoundingClientRect().top - CABECERA;
         }
-      });
+      }, ALTO_CABECERA);
     },
   },
   {
@@ -56,7 +59,7 @@ export const CAPTURAS = [
     ruta: '/servicios',
     // Sube hasta el grupo de PHP para que se vean también las bases de datos y el correo.
     antes: async (pag) => {
-      await pag.evaluate(() => {
+      await pag.evaluate((CABECERA) => {
         const rotulo = [...document.querySelectorAll('*')].find(
           (e) =>
             e.children.length === 0 &&
@@ -74,8 +77,8 @@ export const CAPTURAS = [
         }
         if (cont && rotulo)
           cont.scrollTop +=
-            rotulo.getBoundingClientRect().top - cont.getBoundingClientRect().top - 16;
-      });
+            rotulo.getBoundingClientRect().top - cont.getBoundingClientRect().top - CABECERA;
+      }, ALTO_CABECERA);
     },
   },
   { archivo: 'bases-de-datos', ruta: '/bases-de-datos' },
@@ -108,4 +111,27 @@ export const CAPTURAS = [
   { archivo: 'telegram', ruta: '/telegram' },
   { archivo: 'herramientas', ruta: '/herramientas' },
   { archivo: 'doctor', ruta: '/doctor' },
+  {
+    archivo: 'temas',
+    ruta: '/ajustes?foco=apariencia',
+    // Abre «Crear un tema»: el editor con sus colores y la vista previa.
+    antes: async (pag) => {
+      await pag.locator('[data-crear-tema]').click();
+      await pag.waitForTimeout(700);
+      await pag.locator('[data-testid="tema-propio-nombre"] input').fill('Café de noche');
+      for (const [campo, color] of [
+        ['fondo', '#1b1410'],
+        ['tarjeta', '#2a1f18'],
+        ['acento', '#e0a458'],
+        ['texto', '#f3e9dc'],
+      ]) {
+        await pag.click(`[data-color="${campo}"] .campo-color`);
+        const entrada = pag.locator('.n-color-picker-panel input').last();
+        await entrada.fill(color);
+        await entrada.press('Enter');
+        await pag.click('.editor-tema .lado-titulo');
+        await pag.waitForTimeout(300);
+      }
+    },
+  },
 ];

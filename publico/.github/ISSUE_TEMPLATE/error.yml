@@ -6,22 +6,22 @@ body:
   - type: markdown
     attributes:
       value: |
-        Gracias por avisar. Cuantos más datos des, más rápido se arregla.
-        **No pegues contraseñas, claves ni datos privados.** Si es una vulnerabilidad, no uses este
-        formulario: lee `SECURITY.md`.
+        Gracias por avisar. Cuantos más datos dé, más rápido se arregla.
+        **No pegue contraseñas, claves ni datos privados.** Si es una vulnerabilidad, no use este
+        formulario: lea `SECURITY.md`.
   - type: input
     id: version
     attributes:
       label: Versión de WolfCore Dev
-      description: La ves en Ajustes > Actualizaciones o en el nombre del instalador.
-      placeholder: '0.1.0'
+      description: Está en Ajustes › Actualizaciones o en el nombre del instalador.
+      placeholder: '0.3.4'
     validations:
       required: true
   - type: input
     id: windows
     attributes:
       label: Versión de Windows
-      description: 'Pulsa Win + R, escribe winver y copia la versión.'
+      description: 'Pulse Win + R, escriba winver y copie la versión.'
       placeholder: 'Windows 11 23H2 (64 bits)'
     validations:
       required: true
@@ -29,7 +29,7 @@ body:
     id: que-paso
     attributes:
       label: Qué pasó
-      description: Describe el problema y qué esperabas que ocurriera.
+      description: Describa el problema y qué esperaba que ocurriera.
     validations:
       required: true
   - type: textarea
@@ -46,7 +46,7 @@ body:
     id: captura
     attributes:
       label: Captura o mensaje de error
-      description: Arrastra aquí una captura de pantalla o pega el texto del error.
+      description: Arrastre aquí una captura de pantalla o pegue el texto del error.
   - type: textarea
     id: extra
     attributes:

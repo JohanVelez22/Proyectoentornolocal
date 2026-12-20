@@ -22,6 +22,7 @@ Se tomaron como referencia varias herramientas actuales y se construyó una apli
 - Cada proyecto es una carpeta con su sitio `.test`. Se crea desde cero (Laravel, CodeIgniter 3 y 4, Symfony, FastAPI, WordPress o sitio estático), se clona desde GitHub o una URL de git, o se vincula una carpeta que ya existe.
 - Detecta el tipo de proyecto y propone una receta editable (Composer, `.env`, base de datos, migraciones, `npm` o `pip`, sitio con HTTPS). La receta solo corre si usted marca **Confío en este repositorio**.
 - Un archivo `wolfcore.yml` en la raíz del proyecto fija el tipo, el dominio, las versiones y los procesos.
+- **Revisar mi proyecto** lo recorre como un visitante, dice en palabras sencillas qué falla y arregla con un clic lo que tiene una causa conocida. **Comprobar si abre** explica los errores 404, 500 y 502.
 - Cada proyecto muestra un **diagrama** del camino completo: servidor web, PHP y los servicios que usa según su `.env`.
 - Procesos de proyecto supervisados (`npm run dev`, `queue:work`, `uvicorn`…), tareas programadas, editor de `.env` con secretos ocultos y plantillas para crear proyectos nuevos.
 - **Importar desde otras herramientas:** vincula los sitios de Laragon, XAMPP, Herd, WampServer y otras instalaciones donde están, sin mover ni modificar sus carpetas.
@@ -56,10 +57,10 @@ Se tomaron como referencia varias herramientas actuales y se construyó una apli
 
 - IA local con Ollama (o LM Studio): modelos que corren en su equipo y que sus proyectos pueden usar sin enviar datos a internet.
 - IA en la nube con sus propias cuentas: OpenAI, Anthropic, Gemini, Hermes y cualquier servicio compatible con OpenAI. Las claves se guardan cifradas.
-- **Zen-Pas**, el asistente de la aplicación (el lobo de la esquina): responde dudas sobre WolfCore Dev con el manual y el estado de la app. Es de solo lectura: no cambia nada por su cuenta.
+- **Zen-Pas**, el asistente de la aplicación (el lobo de la esquina): responde dudas sobre WolfCore Dev con el manual y el estado de la app. Puede preparar recordatorios, notas o encender servicios, pero nada se hace sin que usted lo confirme.
 - Chat, voz, reglas de IA por proyecto, mensajes de commit sugeridos y registro de agentes de programación con el servidor MCP.
 
-### Telegram
+### Control remoto (Telegram)
 
 - Conecte un bot propio para recibir avisos de la aplicación en el teléfono y consultar el estado de sus servicios desde un chat privado.
 - No abre puertos: la aplicación solo sale hacia Telegram, y el bot solo responde al chat que usted vincule.
@@ -67,10 +68,10 @@ Se tomaron como referencia varias herramientas actuales y se construyó una apli
 
 ### Herramientas y diagnóstico
 
-- **Herramientas** sin conexión: editor de código, buscador, comparador, expresiones regulares, JSON, Markdown, cliente HTTP y WebSocket, puertos y procesos, certificados, terminal remota, uso del disco y más.
+- **Herramientas** sin conexión: editor de código, buscador, comparador, expresiones regulares, JSON, Markdown, cliente HTTP y WebSocket, puertos y procesos, certificados, terminal remota, editor de PDF, conversor de documentos, texto a voz, captura de pantalla, uso del disco y más.
 - **Doctor:** revisa puertos ocupados, certificados, el archivo `hosts`, el PATH, el antivirus y el cortafuegos, y propone reparaciones guiadas que solo corren con su confirmación.
 - **Registros** en vivo de Nginx, PHP, servicios, sitios y procesos; **Depuración** de `dump()` y `dd()`; avisos en la campana y notificaciones de Windows.
-- Línea de órdenes `wolf` (`wolf status`, `wolf secure`, `wolf share`…), tema claro u oscuro, paleta de comandos con `Ctrl+K` y la interfaz en español, inglés y más de una docena de idiomas.
+- Línea de órdenes `wolf` (`wolf status`, `wolf secure`, `wolf share`…), temas claros y oscuros, temas creados por usted, paleta de comandos con `Ctrl+K` y la interfaz en 16 idiomas.
 
 ## Capturas
 
@@ -85,7 +86,7 @@ Se tomaron como referencia varias herramientas actuales y se construyó una apli
   </tr>
   <tr>
     <td align="center"><img src="docs/capturas/zen-pas.png" alt="Panel de Zen-Pas, el asistente, respondiendo cómo activar HTTPS en un sitio" width="440" /><br /><sub>Zen-Pas, el asistente</sub></td>
-    <td align="center"><img src="docs/capturas/telegram.png" alt="Telegram: bot conectado y chat vinculado" width="440" /><br /><sub>Telegram</sub></td>
+    <td align="center"><img src="docs/capturas/telegram.png" alt="Control remoto: bot de Telegram conectado y chat vinculado" width="440" /><br /><sub>Control remoto</sub></td>
   </tr>
   <tr>
     <td align="center"><img src="docs/capturas/herramientas.png" alt="Herramientas: tarjetas de utilidades de código y red" width="440" /><br /><sub>Herramientas</sub></td>
@@ -93,10 +94,11 @@ Se tomaron como referencia varias herramientas actuales y se construyó una apli
   </tr>
 </table>
 
-La aplicación también tiene tema claro:
+También hay temas claros, y puede crear los suyos:
 
 <p align="center">
-  <img src="docs/capturas/proyectos-claro.png" alt="Pantalla de Proyectos con el tema claro" width="620" />
+  <img src="docs/capturas/proyectos-claro.png" alt="Pantalla de Proyectos con el tema claro" width="440" />
+  <img src="docs/capturas/temas.png" alt="Editor para crear un tema propio, con vista previa" width="440" />
 </p>
 
 > Las capturas muestran datos de prueba inventados (sitios `.test` de ejemplo, un bot y claves que no existen).

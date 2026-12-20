@@ -320,6 +320,7 @@ export const DATOS = {
       mongodb: ['8.0.4'],
       mailpit: ['1.27.8'],
       ollama: ['0.12.9'],
+      adminer: ['5.4.1'],
       default: [],
     },
   },
@@ -488,6 +489,22 @@ export const DATOS = {
   'mailpit.noLeidos': 3,
   'composer.version': '2.8.12',
   'adminer.disponibilidad': { instalado: true, version: '5.4.1', puerto: 8090, disponible: true },
+  // Ajustes: sin envío de avisos por correo.
+  'p4.leer': { correo: { activo: false, para: '', proveedorId: null } },
+  'avisosCorreo.estado': { pausado: false },
+  // Qué proyecto usa cada base (la columna «Proyecto» de Bases de datos).
+  'adminer.relacion': [
+    ['tienda-demo', 'mysql', 'tienda_demo', 3306, '8.4', 86],
+    ['panel-demo', 'mysql', 'panel_demo', 3306, '8.4', 12],
+    ['blog-demo', 'mysql', 'blog_demo', 3306, '8.4', 41],
+    ['api-demo', 'postgresql', 'api_demo', 5432, '17', 28],
+  ].map(([sitioId, motor, nombre, puerto, rama, mb]) => ({
+    sitioId,
+    base: { motor, nombre, host: '127.0.0.1', puerto, origen: '.env' },
+    instancia: { id: `${motor}@${rama}`, servicio: motor, puerto, predeterminada: true },
+    estado: 'existe',
+    tamanoBytes: mb * MB,
+  })),
   'bd.listar': {
     __porArg: {
       'mysql@8.4': [
