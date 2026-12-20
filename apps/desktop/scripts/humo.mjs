@@ -655,7 +655,7 @@ try {
           '-NoProfile',
           '-NonInteractive',
           '-Command',
-          `$todos = Get-CimInstance Win32_Process; $ids = @(${proc.pid}); do { $n = @($todos | Where-Object { $ids -contains $_.ParentProcessId -and $ids -notcontains $_.ProcessId } | ForEach-Object { $_.ProcessId }); $ids += $n } while ($n.Count -gt 0); Get-Process -Id $ids -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 -and $_.Id -ne ${proc.pid} } | ForEach-Object { $_.ProcessName + '|' + $_.MainWindowTitle }; $ini = (Get-Process -Id ${proc.pid} -ErrorAction SilentlyContinue).StartTime; if ($ini) { Get-Process -Name WindowsTerminal,conhost -ErrorAction SilentlyContinue | Where-Object { $_.StartTime -ge $ini -and $_.MainWindowHandle -ne 0 } | ForEach-Object { $_.ProcessName + '|' + $_.MainWindowTitle } }`,
+          `$todos = Get-CimInstance Win32_Process; $ids = @(${proc.pid}); do { $n = @($todos | Where-Object { $ids -contains $_.ParentProcessId -and $ids -notcontains $_.ProcessId } | ForEach-Object { $_.ProcessId }); $ids += $n } while ($n.Count -gt 0); Get-Process -Id $ids -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 -and $_.Id -ne ${proc.pid} } | ForEach-Object { $_.ProcessName + '|' + $_.MainWindowTitle }; $ini = (Get-Process -Id ${proc.pid} -ErrorAction SilentlyContinue).StartTime; if ($ini) { Get-Process -Name WindowsTerminal,conhost -ErrorAction SilentlyContinue | Where-Object { $_.StartTime -ge $ini -and $_.MainWindowHandle -ne 0 } | ForEach-Object { $_.ProcessName + '|' + $_.MainWindowTitle } }; 'FIN'; exit 0`,
         ],
         {
           encoding: 'utf8',
@@ -667,6 +667,9 @@ try {
         .split(String.fromCharCode(10))
         .map((l) => l.trim())
         .filter(Boolean);
+      // Sin ningún Windows Terminal abierto, `Get-Process` deja un código de error aunque todo vaya
+      // bien: se sale con 0 y la marca final dice si la comprobación llegó hasta el final.
+      if (salida.pop() !== 'FIN') throw new Error('la comprobación no terminó');
       if (salida.length > 0)
         falla(`Hay ventanas visibles de procesos hijos (consolas): ${salida.join(', ')}`);
       else registro('ok   sin consolas: ningún proceso hijo tiene ventana visible');
