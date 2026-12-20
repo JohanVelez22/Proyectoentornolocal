@@ -79,6 +79,9 @@ const boton = (el: HTMLElement, texto: string): HTMLButtonElement => {
 const hayBoton = (el: HTMLElement, texto: string): boolean =>
   [...el.querySelectorAll('button')].some((x) => x.textContent?.trim() === texto);
 const textoEditor = (el: HTMLElement): string => el.querySelector('.cm-content')?.textContent ?? '';
+/** El editor se carga aparte la primera vez: en un equipo lento tarda más que unas vueltas. */
+const conTexto = (el: HTMLElement, texto: string): Promise<void> =>
+  vi.waitFor(() => expect(textoEditor(el)).toContain(texto), { timeout: 10_000 });
 
 async function escribirNombre(el: HTMLElement, nombre: string): Promise<void> {
   const campo = el.querySelector<HTMLInputElement>('[role="alertdialog"] input')!;
@@ -112,7 +115,7 @@ describe('Editor de código: flujos sin salida', { timeout: 30_000 }, () => {
       confirmadoRiesgo: true,
       codificacion: 'windows-1252',
     });
-    expect(textoEditor(el)).toContain('contenido ansi');
+    await conTexto(el, 'contenido ansi');
   });
 
   it('«Recargar» de un archivo ANSI trae el contenido nuevo a la misma pestaña', async () => {
@@ -126,14 +129,14 @@ describe('Editor de código: flujos sin salida', { timeout: 30_000 }, () => {
     await esperar();
     boton(el, x.ansi.boton).click();
     await esperar();
-    expect(textoEditor(el)).toContain('primera version');
+    await conTexto(el, 'primera version');
 
     enDisco = 'segunda version';
     boton(el, t.recargar).click();
     await esperar();
     boton(el, x.ansi.boton).click();
     await esperar();
-    expect(textoEditor(el)).toContain('segunda version');
+    await conTexto(el, 'segunda version');
     expect(el.querySelectorAll('[role="tab"]')).toHaveLength(1);
   });
 
