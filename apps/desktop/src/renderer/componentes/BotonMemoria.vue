@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { ProgresoLiberacion } from '@pel/core';
 import { ShieldCheckmark as IconoAdmin } from '@vicons/ionicons5';
 import {
   NAlert,
@@ -6,11 +7,12 @@ import {
   NIcon,
   NModal,
   NPopover,
+  NProgress,
   NSpin,
   NTooltip,
   useNotification,
 } from 'naive-ui';
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { NivelMemoria, ResultadoLiberacion } from '../../shared/api';
 import { api } from '../api';
 import { mensajeDeError, useAccion } from '../composables/useAccion';
@@ -61,6 +63,28 @@ const disparador = ref<{ $el?: HTMLElement } | null>(null);
 
 const trabajando = computed(() => ocupado('memoria-liberar'));
 
+/**
+ * Avance por pasos (evento `memoria:progreso`): Windows no dice qué parte lleva de cada uno, así
+ * que la barra avanza al terminar un paso y nunca enseña un porcentaje inventado.
+ */
+const ta = textos.r19.avance;
+const avance = ref<ProgresoLiberacion | null>(null);
+const pctAvance = computed(() =>
+  avance.value ? Math.round(((avance.value.paso - 0.5) / avance.value.total) * 100) : 0,
+);
+const textoFase = computed(() => {
+  const a = avance.value;
+  if (!a) return t.liberando;
+  return a.fase === 'vaciar' ? ta.memoria.vaciar(a.procesos) : ta.memoria[a.fase];
+});
+let bajaAvance: (() => void) | null = null;
+onMounted(() => {
+  bajaAvance = api().on('memoria:progreso', (p) => {
+    if (trabajando.value) avance.value = p;
+  });
+});
+onBeforeUnmount(() => bajaAvance?.());
+
 /** Cada vez que se abre, se vuelve a calcular con los conjuntos de trabajo y la lista de espera de ahora. */
 async function alAbrir(visible: boolean): Promise<void> {
   abierto.value = visible;
@@ -69,6 +93,8 @@ async function alAbrir(visible: boolean): Promise<void> {
     cerrar();
     return;
   }
+  // Con una liberación en marcha se enseña su avance: no hay nada que estimar ni elegir.
+  if (trabajando.value) return;
   if (!(await abrir())) return;
   await nextTick();
   items.value[0]?.focus();
@@ -144,7 +170,12 @@ function seguir(n: NivelMemoria): void {
 
 async function liberar(n: NivelMemoria): Promise<void> {
   confirmando.value = false;
-  const r = await ejecutar('memoria-liberar', () => api().memoria.liberar(n, n === 'profundo'));
+  avance.value = null;
+  // El desplegable se queda a la vista con el avance; se puede cerrar y la liberación sigue.
+  const tarea = ejecutar('memoria-liberar', () => api().memoria.liberar(n, n === 'profundo'));
+  abierto.value = true;
+  const r = await tarea;
+  abierto.value = false;
   if (r) resultado.value = r;
 }
 
@@ -204,7 +235,23 @@ ${textos.barra.memoriaAyuda}`
       </NTooltip>
     </template>
 
-    <div class="memoria-panel" @keydown.esc="abierto = false">
+    <div v-if="trabajando" class="marcha" role="status" data-testid="memoria-avance">
+      <div class="marcha-cabeza">
+        <strong>{{ t.liberando }}</strong>
+        <span v-if="avance" class="marcha-paso">{{ ta.paso(avance.paso, avance.total) }}</span>
+      </div>
+      <NProgress
+        type="line"
+        :percentage="pctAvance"
+        :show-indicator="false"
+        :height="8"
+        processing
+        status="success"
+        :aria-label="t.liberando"
+      />
+      <span v-if="avance" class="marcha-fase">{{ textoFase }}</span>
+    </div>
+    <div v-else class="memoria-panel" @keydown.esc="abierto = false">
       <div role="menu" :aria-label="t.tituloEtiqueta" class="niveles">
         <button
           v-for="(n, i) in NIVELES"
@@ -361,6 +408,25 @@ ${textos.barra.memoriaAyuda}`
   box-sizing: border-box;
   max-height: var(--wc-alto-desplegable);
   overflow-y: auto;
+}
+/* Mismas medidas que el avance del disco: los dos van juntos en la cabecera. */
+.marcha {
+  display: grid;
+  gap: var(--wc-esp-2);
+  padding: var(--wc-esp-3) var(--wc-esp-4);
+  font-size: var(--wc-texto-sm);
+}
+.marcha-cabeza {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--wc-esp-2);
+}
+.marcha-paso,
+.marcha-fase {
+  color: var(--wc-texto-secundario);
+  font-size: var(--wc-texto-xs);
+  font-variant-numeric: tabular-nums;
 }
 .niveles {
   display: flex;

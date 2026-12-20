@@ -578,6 +578,7 @@ describe('registrarIpc', () => {
       'lobo:flujo',
       'mcp:confirmacion-cerrada',
       'mcp:confirmar',
+      'memoria:progreso',
       'metricas:muestra',
       'perfil:progreso',
       'podman:maquina',

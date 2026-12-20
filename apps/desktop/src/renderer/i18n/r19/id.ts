@@ -396,6 +396,19 @@ export const r19Id: TextosR19 = {
     creado: 'Buatan Anda',
     acentoAqui: 'Tema ini memakai warna utamanya sendiri: Anda dapat mengubahnya saat mengedit.',
   },
+  avance: {
+    corregir: (nombre: string): string =>
+      `Perbaiki di kode “${nombre}” masalah yang ditemukan pemeriksaan ini, tanpa mengubah hal lain:`,
+    restante: (x: string): string => `Sekitar ${x} lagi`,
+    paso: (a: number, b: number): string => `Langkah ${a} dari ${b}`,
+    memoria: {
+      medir: 'Mengukur memori',
+      elegir: 'Memilih program',
+      vaciar: (n: number): string => `Membebaskan memori ${n} program`,
+      cache: 'Mengosongkan cache: setujui permintaan Windows',
+      comprobar: 'Memeriksa hasil',
+    },
+  },
   revisarFicha: {
     nombre: 'Periksa proyek',
     descripcion:

@@ -401,6 +401,19 @@ export const r19Pl: TextosR19 = {
     creado: 'Utworzony przez Ciebie',
     acentoAqui: 'Ten motyw używa własnego koloru głównego: możesz go zmienić, edytując motyw.',
   },
+  avance: {
+    corregir: (nombre: string): string =>
+      `Napraw w kodzie „${nombre}” te błędy znalezione podczas sprawdzania, nie zmieniając niczego innego:`,
+    restante: (x: string): string => `Pozostało około ${x}`,
+    paso: (a: number, b: number): string => `Krok ${a} z ${b}`,
+    memoria: {
+      medir: 'Mierzenie pamięci',
+      elegir: 'Wybieranie programów',
+      vaciar: (n: number): string => `Zwalnianie pamięci programów: ${n}`,
+      cache: 'Opróżnianie pamięci podręcznej: zaakceptuj monit systemu Windows',
+      comprobar: 'Sprawdzanie wyniku',
+    },
+  },
   revisarFicha: {
     nombre: 'Sprawdź projekt',
     descripcion:

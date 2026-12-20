@@ -89,6 +89,19 @@ export interface ResultadoLiberacion {
   detallePurga: string | null;
 }
 
+/**
+ * Pasos de una liberación en curso (evento `memoria:progreso`). Windows no dice cuánto lleva cada
+ * uno, así que se cuenta lo que sí se sabe: en qué paso va y cuántos son.
+ */
+export interface ProgresoLiberacion {
+  fase: 'medir' | 'elegir' | 'vaciar' | 'cache' | 'comprobar';
+  /** El paso que empieza (desde 1) y cuántos hay en este nivel. */
+  paso: number;
+  total: number;
+  /** Programas elegidos (0 mientras no se sabe). */
+  procesos: number;
+}
+
 export interface DepsLiberarMemoria {
   plataforma: Pick<
     PlataformaCompleta,
@@ -111,6 +124,8 @@ export interface DepsLiberarMemoria {
   esperar?: (ms: number) => Promise<void>;
   /** Cuánto esperar a que Windows reparta las páginas antes de medir (por defecto, 1500 ms). */
   esperaMedirMs?: number;
+  /** Cada paso al empezar (solo informa: nunca frena ni altera la liberación). */
+  progreso?: (p: ProgresoLiberacion) => void;
 }
 
 /** Procesos elegidos para un nivel: lo propio y lo del usuario no crítico. */
@@ -146,10 +161,12 @@ export class LiberadorMemoria {
    * de procesos de WolfCore Dev (sin el árbol se protegería de menos: si falla, el error sube).
    */
   private async contexto(procesos: ProcesoUsuario[]): Promise<ContextoProteccion> {
-    const yo = await this.d.plataforma.identidadActual();
     const raices = [this.d.pidApp, ...this.d.pidsSupervisados()];
     const propios = new Set<number>(raices);
-    const desc = await this.d.plataforma.descendientes(raices);
+    const [yo, desc] = await Promise.all([
+      this.d.plataforma.identidadActual(),
+      this.d.plataforma.descendientes(raices),
+    ]);
     for (const r of raices) for (const h of desc.get(r) ?? []) propios.add(h);
     // FlyEnv y PhpWebStudy (y lo que lanzan) quedan protegidos por `motivoProtegido`.
     const fly = new Set<number>();
@@ -265,17 +282,40 @@ export class LiberadorMemoria {
   }
 
   private async ejecutar(nivel: NivelMemoria): Promise<ResultadoLiberacion> {
-    const antes = await this.medir();
+    const fases: ProgresoLiberacion['fase'][] = [
+      'medir',
+      'elegir',
+      'vaciar',
+      ...(nivel === 'profundo' ? (['cache'] as const) : []),
+      'comprobar',
+    ];
+    const avisar = (fase: ProgresoLiberacion['fase'], procesos: number): void => {
+      try {
+        this.d.progreso?.({ fase, paso: fases.indexOf(fase) + 1, total: fases.length, procesos });
+      } catch {
+        // El avance es solo informativo.
+      }
+    };
+    avisar('medir', 0);
+    // Medir y elegir van a la vez: ninguna toca nada y la lista de procesos es lo que más tarda.
     // La selección es de AHORA (no de la estimación que vio la persona): procesos nuevos o que
     // cambiaron de dueño no entran, y la plataforma lo vuelve a comprobar por PID al actuar.
-    const sel = await this.seleccionar();
+    const [antes, sel] = await Promise.all([
+      this.medir().then((m) => {
+        avisar('elegir', 0);
+        return m;
+      }),
+      this.seleccionar(),
+    ]);
     const elegidos = nivel === 'liviano' ? sel.propios : [...sel.propios, ...sel.usuario];
     const objetivos: ObjetivoVaciado[] = elegidos.map((p) => ({ pid: p.pid, inicio: p.inicio! }));
+    avisar('vaciar', objetivos.length);
     const vaciados =
       objetivos.length > 0 ? await this.d.plataforma.vaciarWorkingSets(objetivos) : [];
     let purga: EstadoPurga = 'no-aplica';
     let detallePurga: string | null = null;
     if (nivel === 'profundo') {
+      avisar('cache', objetivos.length);
       // Tras vaciar los conjuntos de trabajo, para que sus páginas también salgan de la lista (y
       // dentro de la purga, la caché de archivos antes que la lista de espera).
       const p = await this.d.plataforma.purgarListaEspera();
@@ -285,6 +325,7 @@ export class LiberadorMemoria {
         detallePurga = p.detalle ?? null;
       }
     }
+    avisar('comprobar', objetivos.length);
     await (this.d.esperar ?? ((ms) => new Promise<void>((r) => setTimeout(r, ms))))(
       this.d.esperaMedirMs ?? 1500,
     );

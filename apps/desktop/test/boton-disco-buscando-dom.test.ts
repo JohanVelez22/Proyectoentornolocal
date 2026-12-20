@@ -26,6 +26,8 @@ type Oyente = (d: unknown) => void;
 let oyentes: Map<string, Oyente[]>;
 let analizar: ReturnType<typeof vi.fn>;
 let cancelar: ReturnType<typeof vi.fn>;
+let limpiar: ReturnType<typeof vi.fn>;
+let resolverLimpieza: ((r: unknown) => void) | null;
 let resolverAnalisis: ((r: ResumenCategoria[]) => void) | null;
 const terminadas: ResumenCategoria[] = [];
 
@@ -55,6 +57,7 @@ beforeEach(() => {
         resolverAnalisis = r;
       }),
   );
+  limpiar = vi.fn(() => new Promise((r) => (resolverLimpieza = r)));
   // Como el núcleo: al cancelar, el análisis devuelve las categorías ya terminadas.
   cancelar = vi.fn(async () => {
     resolverAnalisis?.([...terminadas]);
@@ -71,7 +74,7 @@ beforeEach(() => {
     // La lista de unidades (PowerShell) no responde: el panel no debe esperarla.
     discoUso: { unidades: () => new Promise(() => undefined) },
     carpetaDatos: () => new Promise(() => undefined),
-    limpiezaDisco: { analizar, cancelar, limpiar: vi.fn() },
+    limpiezaDisco: { analizar, cancelar, limpiar },
   };
 });
 afterEach(() => {
@@ -186,6 +189,45 @@ describe('Disco de la cabecera: buscar qué limpiar sin quedarse colgado', () =>
     expect(p.querySelector('[data-incompleto]')).not.toBeNull();
     expect(p.querySelector('[data-categoria="temp"]')).not.toBeNull();
     expect(p.querySelector<HTMLButtonElement>('[data-limpiar]')!.disabled).toBe(false);
+  });
+
+  it('al limpiar enseña cuánto lleva de verdad, y sin total no inventa un porcentaje', async () => {
+    const el = await montar();
+    await abrir(el);
+    resolverAnalisis!([{ ...cat('temp', 4096), archivos: 10 }]);
+    await esperar();
+    panel()!.querySelector<HTMLButtonElement>('[data-limpiar]')!.click();
+    await esperar();
+    panel()!.querySelector<HTMLButtonElement>('[data-confirmar]')!.click();
+    await esperar();
+    const ver = (id: string): string | undefined =>
+      panel()!.querySelector(`[data-testid="${id}"]`)?.textContent?.trim();
+    const barra = (): string | null =>
+      panel()!
+        .querySelector('[data-testid="limpieza-progreso"] [role="progressbar"]')!
+        .getAttribute('aria-valuenow');
+    expect(barra()).toBe('0');
+    emitir('limpieza:progreso', { archivos: 3, saltados: 1, bytes: 1024, categoria: 'temp' });
+    await esperar();
+    expect(ver('limpieza-porcentaje')).toBe('40 %');
+    expect(barra()).toBe('40');
+    expect(ver('limpieza-progreso')).toContain('Procesados 4 de 10 archivos');
+    // El análisis breve contó de menos: se dice lo hecho, sin porcentaje.
+    emitir('limpieza:progreso', { archivos: 14, saltados: 1, bytes: 8192, categoria: 'temp' });
+    await esperar();
+    expect(ver('limpieza-porcentaje')).toBeUndefined();
+    expect(ver('limpieza-progreso')).toContain('15 archivos');
+    panel()!.querySelector<HTMLButtonElement>('[data-testid="limpieza-detener"]')!.click();
+    expect(cancelar).toHaveBeenCalledTimes(1);
+    resolverLimpieza!({
+      liberados: 8192,
+      enPapelera: 0,
+      archivos: 14,
+      saltados: 1,
+      categorias: [],
+    });
+    await esperar();
+    expect(ver('limpieza-progreso')).toBeUndefined();
   });
 
   it('al volver a abrir en menos de un minuto reutiliza el resultado; «Analizar» busca de nuevo', async () => {

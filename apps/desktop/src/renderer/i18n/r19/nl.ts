@@ -406,6 +406,19 @@ export const r19Nl: TextosR19 = {
     acentoAqui:
       'Dit thema gebruikt zijn eigen hoofdkleur: u kunt die wijzigen door het te bewerken.',
   },
+  avance: {
+    corregir: (nombre: string): string =>
+      `Los in de code van “${nombre}” deze problemen op die de controle vond, zonder iets anders te wijzigen:`,
+    restante: (x: string): string => `Nog ongeveer ${x}`,
+    paso: (a: number, b: number): string => `Stap ${a} van ${b}`,
+    memoria: {
+      medir: 'Geheugen meten',
+      elegir: 'Programma’s kiezen',
+      vaciar: (n: number): string => `Geheugen van ${n} programma’s vrijmaken`,
+      cache: 'Cache legen: accepteer de vraag van Windows',
+      comprobar: 'Resultaat controleren',
+    },
+  },
   revisarFicha: {
     nombre: 'Project controleren',
     descripcion:

@@ -394,6 +394,19 @@ export const r19Uk: TextosR19 = {
     creado: 'Створено вами',
     acentoAqui: 'Ця тема має власний основний колір: його можна змінити під час редагування.',
   },
+  avance: {
+    corregir: (nombre: string): string =>
+      `Виправте в коді «${nombre}» ці помилки, знайдені перевіркою, і більше нічого не змінюйте:`,
+    restante: (x: string): string => `Залишилося близько ${x}`,
+    paso: (a: number, b: number): string => `Крок ${a} з ${b}`,
+    memoria: {
+      medir: 'Вимірювання пам’яті',
+      elegir: 'Вибір програм',
+      vaciar: (n: number): string => `Звільнення пам’яті програм: ${n}`,
+      cache: 'Очищення кешу: підтвердьте запит Windows',
+      comprobar: 'Перевірка результату',
+    },
+  },
   revisarFicha: {
     nombre: 'Перевірити проєкт',
     descripcion:

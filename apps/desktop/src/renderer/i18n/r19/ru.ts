@@ -393,6 +393,19 @@ export const r19Ru: TextosR19 = {
     creado: 'Создано вами',
     acentoAqui: 'У этой темы свой основной цвет: его можно изменить при редактировании.',
   },
+  avance: {
+    corregir: (nombre: string): string =>
+      `Исправьте в коде «${nombre}» эти ошибки, найденные проверкой, и больше ничего не меняйте:`,
+    restante: (x: string): string => `Осталось около ${x}`,
+    paso: (a: number, b: number): string => `Шаг ${a} из ${b}`,
+    memoria: {
+      medir: 'Измерение памяти',
+      elegir: 'Выбор программ',
+      vaciar: (n: number): string => `Освобождение памяти программ: ${n}`,
+      cache: 'Очистка кэша: подтвердите запрос Windows',
+      comprobar: 'Проверка результата',
+    },
+  },
   revisarFicha: {
     nombre: 'Проверить проект',
     descripcion:

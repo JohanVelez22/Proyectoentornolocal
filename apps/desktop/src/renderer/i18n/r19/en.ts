@@ -399,6 +399,19 @@ export const r19En: TextosR19 = {
     creado: 'Created by you',
     acentoAqui: 'This theme uses its own main colour: you can change it by editing the theme.',
   },
+  avance: {
+    corregir: (nombre: string): string =>
+      `Fix these problems the review found in the code of “${nombre}”, without changing anything else:`,
+    restante: (x: string): string => `About ${x} left`,
+    paso: (a: number, b: number): string => `Step ${a} of ${b}`,
+    memoria: {
+      medir: 'Measuring memory',
+      elegir: 'Choosing the programs',
+      vaciar: (n: number): string => `Freeing memory from ${n} programs`,
+      cache: 'Emptying the cache: accept the Windows prompt',
+      comprobar: 'Checking the result',
+    },
+  },
   revisarFicha: {
     nombre: 'Check project',
     descripcion:

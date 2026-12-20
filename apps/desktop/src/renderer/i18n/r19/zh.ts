@@ -362,6 +362,19 @@ export const r19Zh: TextosR19 = {
     creado: '由您创建',
     acentoAqui: '此主题使用自己的主色：编辑主题即可更改。',
   },
+  avance: {
+    corregir: (nombre: string): string =>
+      `请修复检查在“${nombre}”的代码中发现的以下问题，不要改动其他内容：`,
+    restante: (x: string): string => `大约还需 ${x}`,
+    paso: (a: number, b: number): string => `第 ${a} 步，共 ${b} 步`,
+    memoria: {
+      medir: '正在测量内存',
+      elegir: '正在选择程序',
+      vaciar: (n: number): string => `正在释放 ${n} 个程序的内存`,
+      cache: '正在清空缓存：请接受 Windows 的权限提示',
+      comprobar: '正在检查结果',
+    },
+  },
   revisarFicha: {
     nombre: '检查项目',
     descripcion: '像访客一样测试您的项目：找出损坏的页面、错误和安全问题，并告诉您如何修复。',

@@ -9715,7 +9715,7 @@ export const pt: Textos = {
     resultadoTitulo: 'Resultado',
     liberado: (b: string) => `Liberado: ${b}`,
     enPapelera: (b: string) => `Disso, ${b} estão na lixeira (o espaço volta ao esvaziá-la).`,
-    saltados: (n: number) => `${n} arquivos foram ignorados`,
+    saltados: (n: number) => `Arquivos ignorados: ${n}`,
     cancelado: 'Limpeza cancelada: o que já foi apagado continua apagado.',
     topeEjecucion:
       'Foi atingido um limite desta execução (arquivos ou tempo): analise e limpe de novo para continuar.',

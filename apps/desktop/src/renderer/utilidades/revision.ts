@@ -48,7 +48,8 @@ export function informeTexto(r: ResultadoRevision, fecha: string): string {
 const MAX_PREGUNTA = 780;
 
 /** Pregunta a Zen-Pas con todos los problemas, los graves primero, sin claves ni nombres de usuario. */
-export function preguntaConTodo(r: ResultadoRevision, nombre: string): string {
+/** Todos los hallazgos en un texto: como pregunta para Zen-Pas o, con `encabezado`, como encargo. */
+export function preguntaConTodo(r: ResultadoRevision, nombre: string, encabezado?: string): string {
   const t = textos.r19.revision;
   const lineas = r.hallazgos.map(
     (h) =>
@@ -57,7 +58,7 @@ export function preguntaConTodo(r: ResultadoRevision, nombre: string): string {
         .map((c) => textoCaso(c).slice(0, 130))
         .join('; ')}`,
   );
-  const texto = sinDatosPersonales(`${t.pregunta(nombre)}\n${lineas.join('\n')}`)
+  const texto = sinDatosPersonales(`${encabezado ?? t.pregunta(nombre)}\n${lineas.join('\n')}`)
     // Una ruta muy larga seguida parece una clave, y el panel no la dejaría enviar.
     .replace(/[A-Za-z0-9+/_=-]{32,}/g, (m) => `${m.slice(0, 24)}…`);
   return texto.length > MAX_PREGUNTA ? `${texto.slice(0, MAX_PREGUNTA)}…` : texto;

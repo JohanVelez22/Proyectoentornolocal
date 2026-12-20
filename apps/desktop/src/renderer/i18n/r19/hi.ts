@@ -377,6 +377,19 @@ export const r19Hi: TextosR19 = {
     creado: 'आपका बनाया हुआ',
     acentoAqui: 'यह थीम अपना मुख्य रंग इस्तेमाल करती है: इसे संपादित करके बदल सकते हैं।',
   },
+  avance: {
+    corregir: (nombre: string): string =>
+      `जाँच में “${nombre}” के कोड में मिली ये समस्याएँ ठीक करें, और कुछ न बदलें:`,
+    restante: (x: string): string => `लगभग ${x} शेष`,
+    paso: (a: number, b: number): string => `चरण ${a} / ${b}`,
+    memoria: {
+      medir: 'मेमोरी मापी जा रही है',
+      elegir: 'प्रोग्राम चुने जा रहे हैं',
+      vaciar: (n: number): string => `${n} प्रोग्रामों की मेमोरी खाली की जा रही है`,
+      cache: 'कैश खाली हो रहा है: Windows की अनुमति स्वीकार करें',
+      comprobar: 'परिणाम जाँचा जा रहा है',
+    },
+  },
   revisarFicha: {
     nombre: 'प्रोजेक्ट जाँचें',
     descripcion:

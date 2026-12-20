@@ -5098,7 +5098,7 @@ export const deExtra: TextosParciales = {
     liberado: (b) => `Freigegeben: ${b}`,
     enPapelera: (b) =>
       `Davon liegen ${b} im Papierkorb (der Platz wird frei, wenn Sie ihn leeren).`,
-    saltados: (n) => `${n} Dateien wurden übersprungen`,
+    saltados: (n) => `Übersprungene Dateien: ${n}`,
     cancelado: 'Bereinigung abgebrochen: Bereits Gelöschtes bleibt gelöscht.',
     topeEjecucion:
       'Eine Grenze dieses Durchlaufs wurde erreicht (Dateien oder Zeit): Analysieren und bereinigen Sie erneut, um fortzufahren.',

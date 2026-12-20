@@ -397,6 +397,19 @@ export const r19Es = {
     creado: 'Creado por usted',
     acentoAqui: 'Este tema usa su propio color principal: puede cambiarlo al editarlo.',
   },
+  avance: {
+    corregir: (nombre: string): string =>
+      `Corrija en el código de «${nombre}» estos fallos que encontró la revisión, sin cambiar nada más:`,
+    restante: (x: string): string => `Faltan unos ${x}`,
+    paso: (a: number, b: number): string => `Paso ${a} de ${b}`,
+    memoria: {
+      medir: 'Midiendo la memoria',
+      elegir: 'Eligiendo los programas',
+      vaciar: (n: number): string => `Liberando la memoria de ${n} programas`,
+      cache: 'Vaciando la caché: acepte el permiso de Windows',
+      comprobar: 'Comprobando el resultado',
+    },
+  },
   revisarFicha: {
     nombre: 'Revisar proyecto',
     descripcion:

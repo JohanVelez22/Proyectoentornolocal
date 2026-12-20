@@ -410,6 +410,19 @@ export const r19De: TextosR19 = {
     acentoAqui:
       'Dieses Design nutzt seine eigene Hauptfarbe: Sie können sie beim Bearbeiten ändern.',
   },
+  avance: {
+    corregir: (nombre: string): string =>
+      `Beheben Sie im Code von „${nombre}“ diese bei der Prüfung gefundenen Fehler, ohne sonst etwas zu ändern:`,
+    restante: (x: string): string => `Noch etwa ${x}`,
+    paso: (a: number, b: number): string => `Schritt ${a} von ${b}`,
+    memoria: {
+      medir: 'Speicher wird gemessen',
+      elegir: 'Programme werden ausgewählt',
+      vaciar: (n: number): string => `Speicher von ${n} Programmen wird freigegeben`,
+      cache: 'Cache wird geleert: Bestätigen Sie die Windows-Abfrage',
+      comprobar: 'Ergebnis wird geprüft',
+    },
+  },
   revisarFicha: {
     nombre: 'Projekt prüfen',
     descripcion:

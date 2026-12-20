@@ -5578,6 +5578,7 @@ export const EVENTOS_IPC = [
   'busqueda:resultado',
   'busqueda:fin',
   'disco:progreso',
+  'memoria:progreso',
   'limpieza:progreso',
   'limpieza:analisis',
   'descomprimir:progreso',

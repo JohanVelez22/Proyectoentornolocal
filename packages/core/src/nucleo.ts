@@ -1497,6 +1497,7 @@ export class Nucleo {
       rutasPropias: () => [this.rutas.base, path.dirname(process.execPath)],
       pidApp: process.pid,
       pidsSupervisados: () => this.pidsSupervisados(),
+      progreso: (p) => this.eventos.emit('memoria:progreso', p),
     });
     this.limpiezaDisco = new LimpiezaDisco({
       plataforma: this.plataforma,

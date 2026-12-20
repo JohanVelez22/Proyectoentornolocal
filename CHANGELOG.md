@@ -20,9 +20,11 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 - Todos los botones siguen un solo estilo, sin rellenos fuertes, y los que van juntos tienen colores distintos según lo que hacen. Las opciones y pestañas se ven igual en todas las pantallas.
 - La X de cerrar queda limpia; el círculo aparece al pasar el ratón o al llegar con el teclado.
 - Cualquier error trae la ayuda de Zen-Pas o de Doctor, también los mensajes breves.
+- Liberar memoria enseña en qué paso va (medir, elegir, liberar y comprobar) y tarda menos.
 
 ### Correcciones
 
+- Al limpiar el disco desde la barra superior, la barra enseña el avance de verdad: porcentaje, archivos, espacio liberado y lo que falta aproximadamente. Antes salía llena desde el principio.
 - Las fuentes, los espacios y los bordes usan las mismas medidas en todo el programa.
 
 ## [0.3.4] - 2026-12-19

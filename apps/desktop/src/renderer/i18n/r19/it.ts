@@ -400,6 +400,19 @@ export const r19It: TextosR19 = {
     creado: 'Creato da lei',
     acentoAqui: 'Questo tema usa il proprio colore principale: può cambiarlo modificandolo.',
   },
+  avance: {
+    corregir: (nombre: string): string =>
+      `Corregga nel codice di «${nombre}» questi problemi trovati dalla revisione, senza cambiare altro:`,
+    restante: (x: string): string => `Mancano circa ${x}`,
+    paso: (a: number, b: number): string => `Passaggio ${a} di ${b}`,
+    memoria: {
+      medir: 'Misurazione della memoria',
+      elegir: 'Scelta dei programmi',
+      vaciar: (n: number): string => `Liberazione della memoria di ${n} programmi`,
+      cache: 'Svuotamento della cache: accetti la richiesta di Windows',
+      comprobar: 'Verifica del risultato',
+    },
+  },
   revisarFicha: {
     nombre: 'Controlla progetto',
     descripcion:

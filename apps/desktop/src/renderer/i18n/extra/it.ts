@@ -4995,7 +4995,7 @@ export const itExtra: TextosParciales = {
     resultadoTitulo: 'Risultato',
     liberado: (b) => `Liberati: ${b}`,
     enPapelera: (b) => `Di questi, ${b} sono nel cestino (lo spazio torna quando lo svuota).`,
-    saltados: (n) => `${n} file sono stati saltati`,
+    saltados: (n) => `File saltati: ${n}`,
     cancelado: 'Pulizia annullata: ciò che è già stato eliminato resta eliminato.',
     topeEjecucion:
       'È stato raggiunto un limite di questa esecuzione (file o tempo): analizzi e pulisca di nuovo per continuare.',

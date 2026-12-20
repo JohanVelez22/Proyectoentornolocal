@@ -400,6 +400,19 @@ export const r19Pt: TextosR19 = {
     creado: 'Criado por você',
     acentoAqui: 'Este tema usa a própria cor principal: você pode mudá-la ao editá-lo.',
   },
+  avance: {
+    corregir: (nombre: string): string =>
+      `Corrija no código de “${nombre}” estas falhas que a revisão encontrou, sem mudar mais nada:`,
+    restante: (x: string): string => `Faltam cerca de ${x}`,
+    paso: (a: number, b: number): string => `Passo ${a} de ${b}`,
+    memoria: {
+      medir: 'Medindo a memória',
+      elegir: 'Escolhendo os programas',
+      vaciar: (n: number): string => `Liberando a memória de ${n} programas`,
+      cache: 'Esvaziando o cache: aceite a permissão do Windows',
+      comprobar: 'Verificando o resultado',
+    },
+  },
   revisarFicha: {
     nombre: 'Revisar projeto',
     descripcion:

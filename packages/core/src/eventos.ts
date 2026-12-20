@@ -16,6 +16,7 @@ import type { AccesoCompartido } from './compartir/servidor';
 import type { EstadoInspector } from './inspector/inspector';
 import type { ResumenPeticionInspector } from './inspector/captura';
 import type { ProgresoUsoDisco } from './herramientas/usoDisco';
+import type { ProgresoLiberacion } from './sistema/liberarMemoria';
 import type { AvanceAnalisisLimpieza, ProgresoLimpiezaDisco } from './sistema/limpiezaDisco';
 import type { ProgresoDescompresion } from './herramientas/descomprimir';
 import type { ProgresoCompresion } from './herramientas/comprimir';
@@ -199,6 +200,8 @@ export type EventosNucleo = {
   'busqueda:fin': FinBusqueda;
   /** Avance del análisis de «Uso del disco» en curso (archivos, carpetas y bytes vistos). */
   'disco:progreso': ProgresoUsoDisco;
+  /** Paso en el que va la liberación de memoria en curso. */
+  'memoria:progreso': ProgresoLiberacion;
   /** Avance de la limpieza de disco en curso (archivos y bytes ya procesados). */
   'limpieza:progreso': ProgresoLimpiezaDisco;
   /** Una categoría del análisis de limpieza terminó (llega apenas acaba, sin esperar a las demás). */

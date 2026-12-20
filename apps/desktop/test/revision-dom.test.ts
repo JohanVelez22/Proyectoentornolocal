@@ -122,6 +122,9 @@ describe('Revisar mi proyecto', () => {
     q('revision-editar-ia')!.click();
     expect(solicitudes.editarIa).toMatchObject({ sitioId: 's1' });
     expect(solicitudes.editarIa!.texto).toContain('/roto-1');
+    // Un encargo, no la pregunta de Zen-Pas.
+    expect(solicitudes.editarIa!.texto).toMatch(/^Corrija /);
+    expect(solicitudes.editarIa!.texto).not.toContain('?');
     expect(solicitudes.herramienta).toBe('editarIa');
     q('revision-copiar')!.click();
     await vi.waitFor(() => expect(copiar).toHaveBeenCalled());

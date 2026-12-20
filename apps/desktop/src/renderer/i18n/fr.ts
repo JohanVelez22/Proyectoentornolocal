@@ -9950,7 +9950,7 @@ export const fr: Textos = {
     liberado: (b: string) => `Libéré : ${b}`,
     enPapelera: (b: string) =>
       `Dont ${b} dans la corbeille (l’espace revient quand vous la videz).`,
-    saltados: (n: number) => `${n} fichiers ont été ignorés`,
+    saltados: (n: number) => `Fichiers ignorés : ${n}`,
     cancelado: 'Nettoyage annulé : ce qui a déjà été supprimé reste supprimé.',
     topeEjecucion:
       'Une limite de cette exécution a été atteinte (fichiers ou durée) : analysez et nettoyez à nouveau pour continuer.',

@@ -412,6 +412,19 @@ export const r19Fr: TextosR19 = {
     acentoAqui:
       'Ce thème utilise sa propre couleur principale : vous pouvez la changer en le modifiant.',
   },
+  avance: {
+    corregir: (nombre: string): string =>
+      `Corrigez dans le code de « ${nombre} » ces problèmes trouvés par l’analyse, sans rien changer d’autre :`,
+    restante: (x: string): string => `Environ ${x} restantes`,
+    paso: (a: number, b: number): string => `Étape ${a} sur ${b}`,
+    memoria: {
+      medir: 'Mesure de la mémoire',
+      elegir: 'Choix des programmes',
+      vaciar: (n: number): string => `Libération de la mémoire de ${n} programmes`,
+      cache: 'Vidage du cache : acceptez la demande de Windows',
+      comprobar: 'Vérification du résultat',
+    },
+  },
   revisarFicha: {
     nombre: 'Vérifier un projet',
     descripcion:

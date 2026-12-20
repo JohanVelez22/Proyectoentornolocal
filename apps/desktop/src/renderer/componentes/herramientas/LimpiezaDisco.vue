@@ -14,10 +14,10 @@ import { textos } from '../../i18n';
 import { formatoBytes } from '../../utilidades/metricas';
 import {
   porcentajeAnalisis,
-  porcentajeLimpieza,
   sesionLimpieza,
   totalDeMarcadas,
 } from '../../utilidades/progresoLimpieza';
+import AvanceLimpieza from '../AvanceLimpieza.vue';
 import IlustracionVacia from '../IlustracionVacia.vue';
 
 /**
@@ -49,7 +49,6 @@ const esperado = ref({ archivos: 0, bytes: 0 });
 const retomada = ref(false);
 let montado = true;
 const limpiando = computed(() => ocupado('disco-limpiar') || retomada.value);
-const porcentaje = computed(() => porcentajeLimpieza(avance.value, esperado.value));
 let bajaAvance: (() => void) | null = null;
 let bajaAnalisis: (() => void) | null = null;
 
@@ -396,37 +395,13 @@ const motivos = computed(() =>
             </div>
           </div>
           <!-- Avance real de la limpieza: archivos procesados sobre los del análisis. -->
-          <div
+          <AvanceLimpieza
             v-if="limpiando"
-            class="progreso"
-            role="status"
-            aria-live="polite"
-            data-testid="limpieza-progreso"
-          >
-            <NProgress
-              type="line"
-              :percentage="porcentaje"
-              :processing="avance === null"
-              :height="10"
-              :aria-label="t.limpiando"
-            />
-            <p class="herr-tenue">
-              {{ t.limpiando }}
-              <template v-if="avance !== null">
-                {{ t.progresoArchivos(avance.archivos + avance.saltados, esperado.archivos) }} ·
-                {{ t.progresoBytes(formatoBytes(avance.bytes), formatoBytes(esperado.bytes)) }}
-              </template>
-            </p>
-            <NButton
-              type="error"
-              size="small"
-              ghost
-              data-testid="limpieza-detener"
-              @click="cancelar"
-            >
-              {{ t.detener }}
-            </NButton>
-          </div>
+            class="en-marcha"
+            :avance="avance"
+            :esperado="esperado"
+            @detener="cancelar"
+          />
         </template>
       </template>
       <p class="herr-tenue protegidas">{{ t.protegidas }}</p>
@@ -440,6 +415,9 @@ const motivos = computed(() =>
   flex-direction: column;
   align-items: flex-start;
   gap: var(--wc-esp-3);
+  margin: var(--wc-esp-3) 0;
+}
+.en-marcha {
   margin: var(--wc-esp-3) 0;
 }
 .progreso > .n-progress,

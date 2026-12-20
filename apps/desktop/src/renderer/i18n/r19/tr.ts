@@ -394,6 +394,19 @@ export const r19Tr: TextosR19 = {
     creado: 'Siz oluşturdunuz',
     acentoAqui: 'Bu tema kendi ana rengini kullanır: düzenleyerek değiştirebilirsiniz.',
   },
+  avance: {
+    corregir: (nombre: string): string =>
+      `İncelemenin “${nombre}” kodunda bulduğu şu hataları düzeltin, başka hiçbir şeyi değiştirmeyin:`,
+    restante: (x: string): string => `Yaklaşık ${x} kaldı`,
+    paso: (a: number, b: number): string => `Adım ${a}/${b}`,
+    memoria: {
+      medir: 'Bellek ölçülüyor',
+      elegir: 'Programlar seçiliyor',
+      vaciar: (n: number): string => `${n} programın belleği boşaltılıyor`,
+      cache: 'Önbellek boşaltılıyor: Windows iznini onaylayın',
+      comprobar: 'Sonuç denetleniyor',
+    },
+  },
   revisarFicha: {
     nombre: 'Projeyi denetle',
     descripcion:

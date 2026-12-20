@@ -257,7 +257,10 @@ function corregirConIa(): void {
   const r = resultado.value;
   const s = props.sitio;
   if (!r || !s) return;
-  solicitudes.editarIa = { sitioId: s.id, texto: preguntaConTodo(r, s.nombre || s.dominio) };
+  const nombre = s.nombre || s.dominio;
+  // Un encargo («corrija»), no la pregunta de Zen-Pas: con una pregunta la IA solo daría consejos.
+  const texto = preguntaConTodo(r, nombre, textos.r19.avance.corregir(nombre));
+  solicitudes.editarIa = { sitioId: s.id, texto };
   solicitudes.herramienta = 'editarIa';
   emit('cerrar');
   void router?.push({ name: 'herramientas' });

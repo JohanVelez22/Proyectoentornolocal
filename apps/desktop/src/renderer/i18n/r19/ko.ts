@@ -390,6 +390,19 @@ export const r19Ko: TextosR19 = {
     creado: '직접 만듦',
     acentoAqui: '이 테마는 자체 기본 색을 사용합니다. 테마를 편집해 바꿀 수 있습니다.',
   },
+  avance: {
+    corregir: (nombre: string): string =>
+      `검사에서 찾은 “${nombre}” 코드의 다음 문제만 고치고 다른 것은 바꾸지 마세요:`,
+    restante: (x: string): string => `약 ${x} 남음`,
+    paso: (a: number, b: number): string => `${b}단계 중 ${a}단계`,
+    memoria: {
+      medir: '메모리 측정 중',
+      elegir: '프로그램 선택 중',
+      vaciar: (n: number): string => `프로그램 ${n}개의 메모리 확보 중`,
+      cache: '캐시 비우는 중: Windows 권한 요청을 수락하세요',
+      comprobar: '결과 확인 중',
+    },
+  },
   revisarFicha: {
     nombre: '프로젝트 점검',
     descripcion:

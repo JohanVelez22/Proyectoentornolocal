@@ -104,6 +104,33 @@ const PROPIOS = [220, 221, 222];
 const DEL_USUARIO = [100, 101, 103];
 const pidsDe = (l: { pid: number }[]): number[] => l.map((x) => x.pid).sort((a, b) => a - b);
 
+describe('liberar memoria: avance por pasos', () => {
+  it('avisa de cada paso en orden; solo Profundo pasa por la caché, y un fallo al avisar no importa', async () => {
+    const vistos: string[] = [];
+    const l = liberador(escenario(), {
+      progreso: (p) => {
+        vistos.push(`${p.paso}/${p.total} ${p.fase} ${p.procesos}`);
+        throw new Error('la ventana se cerró');
+      },
+    });
+    await l.liberar('moderado', false);
+    expect(vistos.splice(0)).toEqual([
+      '1/4 medir 0',
+      '2/4 elegir 0',
+      '3/4 vaciar 6',
+      '4/4 comprobar 6',
+    ]);
+    await l.liberar('profundo', true);
+    expect(vistos).toEqual([
+      '1/5 medir 0',
+      '2/5 elegir 0',
+      '3/5 vaciar 6',
+      '4/5 cache 6',
+      '5/5 comprobar 6',
+    ]);
+  });
+});
+
 describe('liberar memoria: estimación (D54b)', () => {
   it('Liviano suma lo de WolfCore y sus servicios; Moderado añade lo del usuario; Profundo la lista de espera', async () => {
     const falsa = escenario();

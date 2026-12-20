@@ -396,6 +396,19 @@ export const r19Ja: TextosR19 = {
     creado: '自分で作成',
     acentoAqui: 'このテーマは独自のメインの色を使います。テーマの編集で変更できます。',
   },
+  avance: {
+    corregir: (nombre: string): string =>
+      `チェックで見つかった「${nombre}」のコードの次の問題だけを直してください。ほかは変更しないでください：`,
+    restante: (x: string): string => `残り約 ${x}`,
+    paso: (a: number, b: number): string => `ステップ ${a}/${b}`,
+    memoria: {
+      medir: 'メモリを測定中',
+      elegir: 'プログラムを選択中',
+      vaciar: (n: number): string => `${n} 個のプログラムのメモリを解放中`,
+      cache: 'キャッシュを空にしています：Windows の確認を許可してください',
+      comprobar: '結果を確認中',
+    },
+  },
   revisarFicha: {
     nombre: 'プロジェクトを点検',
     descripcion:

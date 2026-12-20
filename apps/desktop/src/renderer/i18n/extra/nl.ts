@@ -5030,7 +5030,7 @@ export const nlExtra: TextosParciales = {
     liberado: (b) => `Vrijgemaakt: ${b}`,
     enPapelera: (b) =>
       `Daarvan staat ${b} in de prullenbak (de ruimte komt vrij wanneer u hem leegt).`,
-    saltados: (n) => `${n} bestanden zijn overgeslagen`,
+    saltados: (n) => `Overgeslagen bestanden: ${n}`,
     cancelado: 'Opruimen geannuleerd: wat al is verwijderd, blijft verwijderd.',
     topeEjecucion:
       'Er is een limiet van deze uitvoering bereikt (bestanden of tijd): analyseer en ruim opnieuw op om verder te gaan.',

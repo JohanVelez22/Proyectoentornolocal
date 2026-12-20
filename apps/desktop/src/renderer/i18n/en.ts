@@ -9650,7 +9650,7 @@ export const en: Textos = {
     liberado: (b: string) => `Freed: ${b}`,
     enPapelera: (b: string) =>
       `Of that, ${b} is in the recycle bin (the space returns when you empty it).`,
-    saltados: (n: number) => `${n} files were skipped`,
+    saltados: (n: number) => `Files skipped: ${n}`,
     cancelado: 'Cleanup cancelled: what was already deleted stays deleted.',
     topeEjecucion:
       'A limit for this run was reached (files or time): analyze and clean again to continue.',

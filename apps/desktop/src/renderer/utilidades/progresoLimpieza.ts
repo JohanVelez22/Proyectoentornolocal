@@ -1,4 +1,5 @@
 import type { ProgresoLimpiezaDisco, ResultadoLimpiezaDisco, ResumenCategoria } from '@pel/core';
+import { localeIntl } from '../i18n';
 
 /** Lo que se espera procesar: los archivos y bytes del análisis, de las categorías marcadas. */
 export interface TotalLimpieza {
@@ -22,6 +23,34 @@ export function porcentajeLimpieza(p: ProgresoLimpiezaDisco | null, total: Total
   if (p === null || total.archivos <= 0) return 0;
   const hechos = p.archivos + p.saltados;
   return Math.max(0, Math.min(99, Math.floor((hechos / total.archivos) * 100)));
+}
+
+/** Menos que esto es muy poco para medir el ritmo: no se enseña una cifra que bailaría. */
+const MINIMO_RITMO_MS = 2000;
+
+/**
+ * Milisegundos que faltan al ritmo medido entre dos momentos; null si todavía no se puede saber.
+ */
+export function restanteMs(
+  desde: { hora: number; hechos: number },
+  ahora: { hora: number; hechos: number },
+  total: number,
+): number | null {
+  const ms = ahora.hora - desde.hora;
+  const hechos = ahora.hechos - desde.hechos;
+  if (ms < MINIMO_RITMO_MS || hechos <= 0 || total <= 0) return null;
+  return (Math.max(0, total - ahora.hechos) * ms) / hechos;
+}
+
+/** «25 s» o «3 min», redondeado (es aproximado) y en el idioma de la aplicación. */
+export function textoRestante(ms: number): string {
+  const s = Math.max(5, Math.ceil(ms / 5000) * 5);
+  const [n, unit] = s < 60 ? [s, 'second'] : [Math.ceil(s / 60), 'minute'];
+  return new Intl.NumberFormat(localeIntl.value, {
+    style: 'unit',
+    unit,
+    unitDisplay: 'short',
+  }).format(n);
 }
 
 /** Avance del análisis: categorías ya terminadas sobre las que se analizan (0 a 100). */

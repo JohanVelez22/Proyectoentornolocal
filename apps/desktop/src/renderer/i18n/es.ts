@@ -9704,7 +9704,7 @@ export const es = {
     liberado: (b: string) => `Liberado: ${b}`,
     enPapelera: (b: string) =>
       `De ello, ${b} están en la papelera (el espacio vuelve al vaciarla).`,
-    saltados: (n: number) => `Se saltaron ${n} archivos`,
+    saltados: (n: number) => `Archivos saltados: ${n}`,
     cancelado: 'Limpieza cancelada: lo ya borrado se queda borrado.',
     topeEjecucion:
       'Se llegó a un tope de esta ejecución (de archivos o de tiempo): analice y limpie de nuevo para seguir.',

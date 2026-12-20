@@ -7,6 +7,8 @@ import { diccionarios } from '../src/renderer/i18n';
 import {
   porcentajeAnalisis,
   porcentajeLimpieza,
+  restanteMs,
+  textoRestante,
   totalDeMarcadas,
 } from '../src/renderer/utilidades/progresoLimpieza';
 
@@ -86,12 +88,24 @@ describe('Limpieza de disco: barra de progreso con porcentaje', () => {
     await vi.waitFor(() =>
       expect(progreso()!.textContent).toContain('Procesados 5 de 10 archivos'),
     );
-    expect(progreso()!.querySelector('.n-progress')!.textContent).toContain('50');
+    expect(progreso()!.querySelector('[data-testid="limpieza-porcentaje"]')!.textContent).toBe(
+      '50 %',
+    );
     expect(progreso()!.textContent).toContain('Liberados');
     expect(el.querySelector('[data-testid="limpieza-detener"]')).not.toBeNull();
 
     terminar(final);
     await vi.waitFor(() => expect(progreso()).toBeNull());
+  });
+
+  it('lo que falta sale del ritmo medido; sin ritmo no se inventa', () => {
+    const d = { hora: 1000, hechos: 10 };
+    expect(restanteMs(d, { hora: 2000, hechos: 50 }, 100)).toBeNull();
+    expect(restanteMs(d, { hora: 9000, hechos: 10 }, 100)).toBeNull();
+    expect(restanteMs(d, { hora: 5000, hechos: 50 }, 100)).toBe(5000);
+    expect(restanteMs(d, { hora: 5000, hechos: 120 }, 100)).toBe(0);
+    expect(textoRestante(21_000)).toMatch(/^25\s/);
+    expect(textoRestante(150_000)).toMatch(/^3\s/);
   });
 
   it('el porcentaje no pasa de 99 mientras corre y no falla sin total', () => {

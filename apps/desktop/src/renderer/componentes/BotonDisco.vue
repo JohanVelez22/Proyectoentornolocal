@@ -3,7 +3,7 @@ import { NAlert, NButton, NCheckbox, NIcon, NPopover, NProgress, NTooltip } from
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { LayersOutline, PieChartOutline, PulseOutline, SparklesOutline } from '@vicons/ionicons5';
-import type { AvanceAnalisisLimpieza } from '@pel/core';
+import type { AvanceAnalisisLimpieza, ProgresoLimpiezaDisco } from '@pel/core';
 import type { CategoriaLimpieza, ResultadoLimpiezaDisco, ResumenCategoria } from '../../shared/api';
 import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
@@ -20,6 +20,8 @@ import {
   veredictoLimpieza,
 } from '../utilidades/limpiezaRapida';
 import { formatoBytes } from '../utilidades/metricas';
+import { totalDeMarcadas, type TotalLimpieza } from '../utilidades/progresoLimpieza';
+import AvanceLimpieza from './AvanceLimpieza.vue';
 import CifraAnimada from './CifraAnimada.vue';
 import Cargando from './comun/Cargando.vue';
 import DialogoLimpiarVersiones from './DialogoLimpiarVersiones.vue';
@@ -81,6 +83,11 @@ const veredicto = computed(() => (resultado.value ? veredictoLimpieza(resultado.
 const libreAhora = computed(() => entradas.value[0]?.libre ?? null);
 const trabajando = computed(() => ocupado('disco-limpiar'));
 
+/** Avance real de la limpieza (evento `limpieza:progreso`) sobre lo que contó el análisis. */
+const avance = ref<ProgresoLimpiezaDisco | null>(null);
+const esperado = ref<TotalLimpieza>({ archivos: 0, bytes: 0 });
+let bajaAvance: (() => void) | null = null;
+
 /*
  * P1 (11-dic): «Buscando qué se puede limpiar…» se quedaba colgado. El panel esperaba la lista de
  * unidades (PowerShell, hasta 40 s) ANTES de empezar a analizar, y después el análisis completo
@@ -115,6 +122,9 @@ function recibirAnalisis(a: AvanceAnalisisLimpieza): void {
 }
 onMounted(() => {
   bajaAnalisis = api().on('limpieza:analisis', recibirAnalisis);
+  bajaAvance = api().on('limpieza:progreso', (p) => {
+    if (trabajando.value) avance.value = p;
+  });
 });
 
 function quitarTope(): void {
@@ -193,6 +203,8 @@ async function limpiar(): Promise<void> {
     fase.value = 'lista';
     return;
   }
+  esperado.value = totalDeMarcadas(marcadas.value);
+  avance.value = null;
   fase.value = 'limpiando';
   const r = await ejecutar('disco-limpiar', () => api().limpiezaDisco.limpiar(ids, true));
   // Tras limpiar (o si falló) lo que se veía ya no vale: la próxima vez se busca de nuevo.
@@ -229,6 +241,7 @@ watch(abierto, (v) => {
 onBeforeUnmount(() => {
   document.removeEventListener('keydown', alTeclaEscape);
   bajaAnalisis?.();
+  bajaAvance?.();
   quitarTope();
 });
 
@@ -427,19 +440,13 @@ const enlaces = [
         </template>
       </template>
 
-      <!-- Limpiando: barra animada -->
-      <div v-else-if="fase === 'limpiando'" class="limpiando" aria-live="polite">
-        <span>{{ t.limpiar }}…</span>
-        <NProgress
-          type="line"
-          :percentage="100"
-          :show-indicator="false"
-          :height="8"
-          processing
-          status="success"
-        />
-        <NButton type="error" size="tiny" ghost @click="detener">{{ t.detener }}</NButton>
-      </div>
+      <!-- Limpiando: cuánto lleva de verdad y lo que falta. -->
+      <AvanceLimpieza
+        v-else-if="fase === 'limpiando'"
+        :avance="avance"
+        :esperado="esperado"
+        @detener="detener"
+      />
 
       <!-- Resumen de lo liberado -->
       <div v-else-if="fase === 'hecho' && resultado" class="resumen" aria-live="polite">
@@ -558,7 +565,6 @@ const enlaces = [
   border: 0;
   border-top: 1px solid rgba(var(--wc-tinte-rgb), 0.22);
 }
-.limpiando,
 .buscando {
   display: grid;
   gap: var(--wc-esp-2);
