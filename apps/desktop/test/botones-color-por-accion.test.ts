@@ -43,6 +43,8 @@ const EXCEPCIONES: Record<string, string> = {
     '«Quitar selección» solo desmarca casillas; no borra nada.',
   'componentes/herramientas/AnalizadorUrl.vue :: {{ t.quitarRastreo }}':
     'Limpia los parámetros de rastreo del texto de una URL; es la acción principal de la herramienta y no borra datos.',
+  'componentes/herramientas/GrabadorVoz.vue :: {{ g.quitarRuido }}':
+    'Limpia el ruido de fondo del audio en edición; se deshace y no borra ningún archivo.',
   'componentes/herramientas/EditorPath.vue :: {{ rellenar(t.quitarRepetidas, { n: repetidas }) }}':
     'Limpia entradas repetidas de la lista en edición (se deshace y no se guarda solo) y va junto a otro rojo.',
   'componentes/herramientas/EditorCodigo.vue :: {{ t.refuerzo.guardarBoton }}':

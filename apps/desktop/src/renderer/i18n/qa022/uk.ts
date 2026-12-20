@@ -1,3 +1,4 @@
+import { r21Uk } from '../r21/uk';
 import type { TextosQa022 } from './es';
 
 /** Ronda de QA 0.2.2 (uk). Misma forma que `es.ts`. */
@@ -42,6 +43,8 @@ export const qa022Uk: TextosQa022 = {
     terminalRemota: 'сервер підключитися віддалений консоль',
     compartir: 'поділитися надіслати публічне посилання передати файли',
     editor: 'редагувати відкрити файл текст код',
+    grabadorTerminal: r21Uk.terminal.claves,
+    grabadorVoz: r21Uk.voz.claves,
   },
   servicios: {
     integrado: 'вбудований у WolfCore Dev',

@@ -95,7 +95,7 @@ export class Terminal {
     }
     nuevo.push(this.d.rutas.herramientas('bin'));
     if (env[clave]) nuevo.push(env[clave]!);
-    env[clave] = nuevo.join(';');
+    env[clave] = nuevo.join(path.delimiter);
     return env;
   }
 
@@ -113,10 +113,18 @@ export class Terminal {
         `La carpeta del sitio no existe: ${sitio.carpeta}`,
       );
     }
-    const env = {
+    const env = await this.entornoDe(sitio);
+    await this.plataforma.abrirTerminal(sitio.carpeta, { env, terminal });
+  }
+
+  /** Entorno de una consola: el del proyecto o, sin él, el de la app con sus herramientas. */
+  async entornoDe(
+    sitio: (Pick<Sitio, 'carpeta' | 'php'> & SitioConRuntimes) | null,
+  ): Promise<NodeJS.ProcessEnv> {
+    if (!sitio) return this.entornoConPath(null);
+    return {
       ...(await this.entornoConPath(sitio.php, sitio)),
       ...(this.d.confianza ? await this.d.confianza.envProyecto(sitio).catch(() => ({})) : {}),
     };
-    await this.plataforma.abrirTerminal(sitio.carpeta, { env, terminal });
   }
 }

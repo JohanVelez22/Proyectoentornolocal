@@ -107,6 +107,7 @@ import type { ServicioCaptura } from './captura';
 import type { ServicioGrabacion } from './grabacion';
 import { manualEmbebido } from './manualLobo';
 import { SECRETOS_NO_DISPONIBLES, type AlmacenSecretos } from './secretos';
+import { MANEJADORES_GRABADOR_TERMINAL } from './grabadorTerminalIpc';
 import { MANEJADORES_TERMINAL_REMOTA } from './terminalRemotaIpc';
 import {
   archivosGuardarChat,
@@ -4146,10 +4147,10 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'herramientas.transcripcionCancelar': (n) => n.transcripcionCancelar(),
   'herramientas.motoresCancelarInstalacion': (n) => n.motoresCancelarInstalacion(),
   'herramientas.guardarSalidaVoz': (n, s, destino, datos, tipo) => {
-    const t = unoDe(tipo, ['txt', 'srt', 'wav'] as const, 'tipo');
+    const t = unoDe(tipo, ['txt', 'srt', 'wav', 'ogg'] as const, 'tipo');
     return n.guardarSalidaVoz(
       s.elegidas.exigir(destino, 'archivo', 'guardar'),
-      t === 'wav'
+      t === 'wav' || t === 'ogg'
         ? bytesAcotados(datos, MAX_WAV_SALIDA, 'audio')
         : textoLibre(datos, 1, MAX_TEXTO_SALIDA, 'texto'),
       t,
@@ -4628,6 +4629,7 @@ const TABLA: Record<RutaIpc, Manejador> = {
       confirmado(confirmacion),
     ),
   ...MANEJADORES_TERMINAL_REMOTA,
+  ...MANEJADORES_GRABADOR_TERMINAL,
   ...MANEJADORES_AGENDA,
   ...MANEJADORES_P4,
   ...MANEJADORES_WHATSAPP,

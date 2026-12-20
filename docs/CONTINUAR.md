@@ -656,6 +656,8 @@ La lista completa de pedidos y requisitos de QA está en `C:\Proyectos\instalado
 
 ### 4.3 Etapa E (multiplataforma, al final)
 
+Plan de paridad pedido el 2026-12-20, con el entorno aislado de QEMU: [2026-12-20-linux-y-mac-paridad.md](superpowers/plans/2026-12-20-linux-y-mac-paridad.md).
+
 Aplazada por decisión del usuario (2026-11-26). El desglose está en el plan de etapas:
 
 - **Beta (unas 12–15 h):**

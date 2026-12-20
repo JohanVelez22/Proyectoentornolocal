@@ -57,7 +57,7 @@ const noCoincide = (): ErrorWolf =>
 
 const invalido = (nombre: string): Error => new Error(`Argumento no válido: ${nombre}`);
 
-function idSesion(v: unknown): string {
+export function idSesion(v: unknown): string {
   if (typeof v !== 'string' || !ID_SESION.test(v)) throw invalido('sesión');
   return v;
 }
@@ -67,16 +67,16 @@ function idHost(v: unknown): string {
   return v;
 }
 
-function texto(v: unknown, max: number, nombre: string): string {
+export function texto(v: unknown, max: number, nombre: string): string {
   if (typeof v !== 'string' || v.length > max) throw invalido(nombre);
   return v;
 }
 
-function textoOpcional(v: unknown, max: number, nombre: string): string | null {
+export function textoOpcional(v: unknown, max: number, nombre: string): string | null {
   return v === undefined || v === null || v === '' ? null : texto(v, max, nombre);
 }
 
-function entero(v: unknown, min: number, max: number, nombre: string): number {
+export function entero(v: unknown, min: number, max: number, nombre: string): number {
   if (typeof v !== 'number' || !Number.isInteger(v) || v < min || v > max) throw invalido(nombre);
   return v;
 }
@@ -86,12 +86,12 @@ function de<T extends string>(v: unknown, lista: readonly T[], nombre: string): 
   return v as T;
 }
 
-function confirmado(v: unknown): true {
+export function confirmado(v: unknown): true {
   if (v !== true) throw invalido('confirmación');
   return true;
 }
 
-function objeto(v: unknown, nombre: string): Record<string, unknown> {
+export function objeto(v: unknown, nombre: string): Record<string, unknown> {
   if (v === null || typeof v !== 'object' || Array.isArray(v)) throw invalido(nombre);
   return v as Record<string, unknown>;
 }

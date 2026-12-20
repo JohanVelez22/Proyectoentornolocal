@@ -806,6 +806,7 @@ import { UsoDisco } from './herramientas/usoDiscoServicio';
 import { MiRed, type DepsMiRed } from './miRed/servicio';
 import { ClavesSsh } from './clavesSsh/clavesSsh';
 import { TerminalRemota } from './terminalRemota/servicio';
+import type { OpcionesConsolaLocal } from './terminalRemota/tipos';
 import { Agenda, type SecretoGoogle } from './agenda/servicio';
 import { instanteDeLocal, partesEnZona, zonaLocal, zonaValida } from './agenda/fechas';
 import type { AgendaTelegram } from './telegram/agendaOrdenes';
@@ -813,6 +814,7 @@ import { VigilanteRemotos, type RepoRemoto } from './git/remotos';
 import { ServicioTableroGithub } from './git/tableroGithub';
 import { NovedadesGithub, type EstadoNovedadesGithub } from './git/novedadesGithub';
 import { Reloj } from './reloj/servicio';
+import { consolasLocales } from './plataforma/terminalLocal';
 import { rutaAgenteSsh } from './plataforma/terminalRemota';
 import { Compartir } from './compartir/compartir';
 import { CompartirFtp } from './compartir/ftpLocal';
@@ -8217,6 +8219,8 @@ export class Nucleo {
   get terminalRemota(): TerminalRemota {
     return (this.terminalRemotaServ ??= new TerminalRemota({
       rutaHuellas: this.rutas.huellasSsh(),
+      rutaGrabaciones: this.rutas.grabacionesTerminal(),
+      consolas: async () => consolasLocales(await this.plataforma.terminalesInstaladas()),
       leerConfig: () => this.config.leer(),
       modificarConfig: (fn) => this.sitios.modificarConfig(fn),
       alDatos: (d) => this.eventos.emit('terminal:datos', d),
@@ -8224,6 +8228,29 @@ export class Nucleo {
       agenteSsh: (tipo) => rutaAgenteSsh(tipo),
       sesionesPutty: () => this.plataforma.sesionesPutty?.() ?? Promise.resolve(''),
     }));
+  }
+
+  /**
+   * Abre una consola de este equipo para grabarla: en un proyecto (con su PHP, Node y herramientas),
+   * en una carpeta elegida o, sin nada, en la personal.
+   */
+  async abrirConsolaLocal(
+    o: Omit<OpcionesConsolaLocal, 'carpeta' | 'env'> & {
+      sitioId?: string | null;
+      carpeta?: string | null;
+    },
+    confirmado: unknown,
+  ): Promise<{ id: string }> {
+    const sitio = o.sitioId ? await this.sitioPorId(o.sitioId) : null;
+    if (sitio) await this.composer.sincronizarShims();
+    return this.terminalRemota.abrirLocal(
+      {
+        ...o,
+        carpeta: sitio?.carpeta ?? o.carpeta ?? this.plataforma.carpetaInicio(),
+        env: await this.terminal.entornoDe(sitio),
+      },
+      confirmado,
+    );
   }
 
   /** La ventana se recargó o su proceso cayó: corta las sesiones de la terminal remota. */
@@ -10402,7 +10429,7 @@ export class Nucleo {
     // El escaneo, los pings y la prueba de velocidad no sobreviven a la app.
     this.miRedServ?.cancelarTodo();
     // Las sesiones SSH y Telnet no sobreviven a la app.
-    this.terminalRemotaServ?.cerrarTodo();
+    await this.terminalRemotaServ?.cerrarTodo();
     // Los programadores de la Agenda y del Reloj se paran (lo pendiente sigue en disco).
     this.agendaServ?.detener();
     this.relojServ?.detener();

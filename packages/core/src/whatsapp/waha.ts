@@ -71,6 +71,10 @@ export class Waha implements TransporteWhatsApp {
   private espera = 1000;
   private generacion = 0;
   private readonly lids = new Map<string, string | null>();
+  /** El `@lid` propio, si WAHA lo dice: «Mensajes conmigo» puede llegar dirigido a él. */
+  private miLid: string | null = null;
+  /** El chat por el que escribió la persona: WAHA pide contestar al mismo identificador. */
+  private chat: { tel: string; jid: string } | null = null;
 
   constructor(private readonly d: DepsWaha) {}
 
@@ -193,6 +197,8 @@ export class Waha implements TransporteWhatsApp {
           yo = digitos(cadena(objeto(s?.['me'])?.['id']));
         }
         if (this.cerrado) return;
+        const lid = cadena(me?.['lid']).replace(/:\d+@/, '@');
+        if (/^\d{5,20}@lid$/.test(lid)) this.miLid = lid;
         this.yo = yo;
         return this.poner('conectado');
       }
@@ -256,8 +262,11 @@ export class Waha implements TransporteWhatsApp {
       if (p['source'] !== 'app') return;
       // «Mensajes conmigo»: solo si el número vinculado es el de la persona y se escribe a sí misma.
       const dueno = this.yo ?? digitos(cadena(objeto(o['me'])?.['id']));
-      if (dueno !== tel || (await this.numero(cadena(p['to']))) !== tel) return;
+      const para = cadena(p['to']).replace(/:\d+@/, '@');
+      if (dueno !== tel) return;
+      if (para !== this.miLid && (await this.numero(para)) !== tel) return;
     } else if ((await this.numero(cadena(p['from']))) !== tel) return;
+    this.recordarChat(tel, cadena(p[p['fromMe'] === true ? 'to' : 'from']));
     const media = objeto(p['media']);
     const mime = cadena(media?.['mimetype']).split(';')[0]!.trim().toLowerCase();
     const ref = this.rutaMedia(cadena(media?.['url']));
@@ -308,10 +317,20 @@ export class Waha implements TransporteWhatsApp {
     }
   }
 
+  private recordarChat(tel: string, jid: string): void {
+    const limpio = jid.replace(/:\d+@/, '@').replace('@s.whatsapp.net', '@c.us');
+    this.chat = /^\d{5,20}@(?:lid|c\.us)$/.test(limpio) ? { tel, jid: limpio } : null;
+  }
+
+  /** Siempre el chat de la persona: por el identificador con que escribió o, si no, por su número. */
+  private chatDe(para: string): string {
+    return this.chat?.tel === para ? this.chat.jid : `${para}@c.us`;
+  }
+
   async enviarTexto(para: string, texto: string): Promise<void> {
     await this.exigir('POST', '/api/sendText', {
       session: SESION,
-      chatId: `${para}@c.us`,
+      chatId: this.chatDe(para),
       text: texto,
     });
   }
@@ -324,7 +343,7 @@ export class Waha implements TransporteWhatsApp {
   ): Promise<void> {
     await this.exigir('POST', '/api/sendImage', {
       session: SESION,
-      chatId: `${para}@c.us`,
+      chatId: this.chatDe(para),
       file: {
         mimetype: `image/${tipo}`,
         data: Buffer.from(imagen).toString('base64'),
@@ -337,7 +356,7 @@ export class Waha implements TransporteWhatsApp {
   async enviarVoz(para: string, ogg: Uint8Array): Promise<void> {
     await this.exigir('POST', '/api/sendVoice', {
       session: SESION,
-      chatId: `${para}@c.us`,
+      chatId: this.chatDe(para),
       file: {
         mimetype: 'audio/ogg; codecs=opus',
         data: Buffer.from(ogg).toString('base64'),
@@ -361,7 +380,7 @@ export class Waha implements TransporteWhatsApp {
   }
 
   async borrar(para: string, id: string): Promise<void> {
-    const chat = encodeURIComponent(`${para}@c.us`);
+    const chat = encodeURIComponent(this.chatDe(para));
     await this.exigir('DELETE', `/api/${SESION}/chats/${chat}/messages/${encodeURIComponent(id)}`);
   }
 

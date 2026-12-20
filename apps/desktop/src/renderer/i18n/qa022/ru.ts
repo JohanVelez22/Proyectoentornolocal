@@ -1,3 +1,4 @@
+import { r21Ru } from '../r21/ru';
 import type { TextosQa022 } from './es';
 
 /** Ronda de QA 0.2.2 (ru). Misma forma que `es.ts`. */
@@ -43,6 +44,8 @@ export const qa022Ru: TextosQa022 = {
     terminalRemota: 'сервер подключиться удаленный консоль',
     compartir: 'поделиться отправить публичная ссылка передать файлы',
     editor: 'редактировать открыть файл текст код',
+    grabadorTerminal: r21Ru.terminal.claves,
+    grabadorVoz: r21Ru.voz.claves,
   },
   servicios: {
     integrado: 'встроен в WolfCore Dev',

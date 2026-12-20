@@ -73,6 +73,7 @@ function banco(extra: Partial<ConstructorParameters<typeof TerminalRemota>[0]> =
   const rutaHuellas = path.join(carpeta, `huellas-${++nBanco}.json`);
   const t = new TerminalRemota({
     rutaHuellas,
+    rutaGrabaciones: path.join(carpeta, 'grabaciones'),
     leerConfig: async () => structuredClone(config),
     modificarConfig: async (fn) => {
       const c = structuredClone(config);

@@ -24,6 +24,7 @@ import { p5De } from '../p5/de';
 import { p11aDe } from '../p11a/de';
 import { p11dDe } from '../p11d/de';
 import { r20De } from '../r20/de';
+import { r21De } from '../r21/de';
 import { p11cDe } from '../p11c/de';
 import { p2De } from '../p2/de';
 import { p3De } from '../p3/de';
@@ -97,6 +98,7 @@ export const deExtra: TextosParciales = {
       ...githubDe.codigos,
       ...p11dDe.codigos,
       ...r20De.codigos,
+      ...r21De.codigos,
       ...piezasTerminalDe.codigos,
       ...instalacionesDe.codigos,
       ...exportarProyectoDe.codigos,
@@ -3047,6 +3049,8 @@ export const deExtra: TextosParciales = {
     lista: {
       ...p8De.lista,
       terminalRemota: terminalRemotaDe.lista,
+      grabadorTerminal: r21De.terminal.lista,
+      grabadorVoz: r21De.voz.lista,
       agenda: agendaDe.lista.agenda,
       reloj: agendaDe.lista.reloj,
       editorPdf: editoresDe.lista,
@@ -7206,6 +7210,7 @@ export const deExtra: TextosParciales = {
   p11a: p11aDe,
   p11d: p11dDe,
   r20: r20De,
+  r21: r21De,
   p11c: p11cDe.ui,
   p2: p2De,
   p3: p3De,

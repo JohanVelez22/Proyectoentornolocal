@@ -12,8 +12,8 @@ import Desplegable from '../../Desplegable.vue';
 import { textos } from '../../../i18n';
 import { mensajeDeError } from '../../../utilidades/errores';
 
-const props = defineProps<{ ruta: string | null }>();
-const emit = defineEmits<{ cerrar: [] }>();
+const props = defineProps<{ ruta: string | null; tituloInicial?: string | null }>();
+const emit = defineEmits<{ cerrar: []; subida: [] }>();
 
 const t = textos.terminalRemota;
 const mensaje = useMessage();
@@ -41,10 +41,12 @@ watch(
     });
     if (!ruta) return;
     estado.titulo =
-      ruta
+      props.tituloInicial ||
+      (ruta
         .split(/[\\/]/)
         .pop()
-        ?.replace(/\.cast$/i, '') ?? '';
+        ?.replace(/\.cast$/i, '') ??
+        '');
     estado.revisando = true;
     try {
       const [srv, rev] = await Promise.all([
@@ -84,6 +86,7 @@ async function subir(): Promise<void> {
       true,
     );
     estado.url = r.url;
+    emit('subida');
   } catch (e) {
     estado.error = mensajeDeError(e);
   } finally {

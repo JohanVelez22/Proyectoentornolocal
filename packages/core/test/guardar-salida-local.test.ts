@@ -2,6 +2,7 @@ import { readFile, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { guardarSalidaLocal, MAX_TEXTO_SALIDA } from '../src/herramientas/guardarSalidaLocal';
+import { decodificarOggOpus, wavDePcm } from '../src/voz/oggOpus';
 import { carpetaTemporal } from './temporales';
 
 /** WAV mínimo de 16 kHz, mono, 16 bits. */
@@ -17,6 +18,24 @@ function wav(): Uint8Array {
 }
 
 describe('guardarSalidaLocal (G2d)', () => {
+  it('un WAV se guarda como OGG/Opus y se vuelve a leer con la misma duración', async () => {
+    const dir = await carpetaTemporal('pel-salida-ogg-');
+    const hz = 48_000;
+    const pcm = Int16Array.from({ length: hz * 2 }, (_, i) =>
+      Math.round(9000 * Math.sin((2 * Math.PI * 440 * i) / hz)),
+    );
+    const r = await guardarSalidaLocal(path.join(dir, 'nota.ogg'), wavDePcm(pcm, hz), 'ogg');
+    const ogg = await readFile(r.archivo);
+    expect(ogg.subarray(0, 4).toString('latin1')).toBe('OggS');
+    expect(r.bytes).toBeLessThan((pcm.byteLength / 5) | 0);
+    // Se lee a 16 kHz mono: dos segundos son 32 000 muestras.
+    const leido = await decodificarOggOpus(ogg, { maxSegundos: 5 });
+    expect(leido.length / 16_000).toBeCloseTo(2, 1);
+    await expect(
+      guardarSalidaLocal(path.join(dir, 'mal.ogg'), new Uint8Array(100), 'ogg'),
+    ).rejects.toMatchObject({ codigo: 'herramientas.salida_invalida' });
+  });
+
   it('guarda texto, subtítulos y audio en archivos nuevos y no pisa nada', async () => {
     const dir = await carpetaTemporal('pel-salida-');
     const txt = path.join(dir, 'nota.txt');

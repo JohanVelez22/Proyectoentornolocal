@@ -1,3 +1,5 @@
+import { r21Es } from '../r21/es';
+
 /**
  * Textos de la ronda de QA 0.2.2 (es, forma de referencia): soltar archivos en una herramienta,
  * palabras clave del buscador, avisos del Analizador de URL, motivos de la fortaleza de una
@@ -45,6 +47,8 @@ export const qa022Es = {
     terminalRemota: 'servidor conectar remoto consola',
     compartir: 'compartir enviar enlace público pasar archivos',
     editor: 'editar abrir archivo texto código',
+    grabadorTerminal: r21Es.terminal.claves,
+    grabadorVoz: r21Es.voz.claves,
   },
   servicios: {
     integrado: 'incluido en WolfCore Dev',

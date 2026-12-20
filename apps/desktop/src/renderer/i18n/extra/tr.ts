@@ -24,6 +24,7 @@ import { p5Tr } from '../p5/tr';
 import { p11aTr } from '../p11a/tr';
 import { p11dTr } from '../p11d/tr';
 import { r20Tr } from '../r20/tr';
+import { r21Tr } from '../r21/tr';
 import { p11cTr } from '../p11c/tr';
 import { p2Tr } from '../p2/tr';
 import { p3Tr } from '../p3/tr';
@@ -95,6 +96,7 @@ export const trExtra: TextosParciales = {
       ...githubTr.codigos,
       ...p11dTr.codigos,
       ...r20Tr.codigos,
+      ...r21Tr.codigos,
       ...piezasTerminalTr.codigos,
       ...instalacionesTr.codigos,
       ...exportarProyectoTr.codigos,
@@ -2891,6 +2893,8 @@ export const trExtra: TextosParciales = {
     lista: {
       ...p8Tr.lista,
       terminalRemota: terminalRemotaTr.lista,
+      grabadorTerminal: r21Tr.terminal.lista,
+      grabadorVoz: r21Tr.voz.lista,
       agenda: agendaTr.lista.agenda,
       reloj: agendaTr.lista.reloj,
       editorPdf: editoresTr.lista,
@@ -6917,6 +6921,7 @@ export const trExtra: TextosParciales = {
   p11a: p11aTr,
   p11d: p11dTr,
   r20: r20Tr,
+  r21: r21Tr,
   p11c: p11cTr.ui,
   p2: p2Tr,
   p3: p3Tr,

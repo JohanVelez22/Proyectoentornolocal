@@ -24,6 +24,7 @@ import { p5Uk } from '../p5/uk';
 import { p11aUk } from '../p11a/uk';
 import { p11dUk } from '../p11d/uk';
 import { r20Uk } from '../r20/uk';
+import { r21Uk } from '../r21/uk';
 import { p11cUk } from '../p11c/uk';
 import { p2Uk } from '../p2/uk';
 import { p3Uk } from '../p3/uk';
@@ -102,6 +103,7 @@ export const ukExtra: TextosParciales = {
       ...githubUk.codigos,
       ...p11dUk.codigos,
       ...r20Uk.codigos,
+      ...r21Uk.codigos,
       ...piezasTerminalUk.codigos,
       ...instalacionesUk.codigos,
       ...exportarProyectoUk.codigos,
@@ -2921,6 +2923,8 @@ export const ukExtra: TextosParciales = {
     lista: {
       ...p8Uk.lista,
       terminalRemota: terminalRemotaUk.lista,
+      grabadorTerminal: r21Uk.terminal.lista,
+      grabadorVoz: r21Uk.voz.lista,
       agenda: agendaUk.lista.agenda,
       reloj: agendaUk.lista.reloj,
       editorPdf: editoresUk.lista,
@@ -7019,6 +7023,7 @@ export const ukExtra: TextosParciales = {
   p11a: p11aUk,
   p11d: p11dUk,
   r20: r20Uk,
+  r21: r21Uk,
   p11c: p11cUk.ui,
   p2: p2Uk,
   p3: p3Uk,

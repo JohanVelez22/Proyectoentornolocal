@@ -6,20 +6,15 @@
  */
 import '@xterm/xterm/css/xterm.css';
 import { NButton, NModal, NTab, NTabs } from 'naive-ui';
-import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
+import { computed, ref } from 'vue';
 import { api } from '../../api';
 import { textos } from '../../i18n';
-import { lineasDePegado } from '../../utilidades/terminalRemota';
+import DialogosTerminal from './terminalRemota/DialogosTerminal.vue';
 import DialogoSubirAsciinema from './terminalRemota/DialogoSubirAsciinema.vue';
 import PanelConexion from './terminalRemota/PanelConexion.vue';
 import ReproductorCast from './terminalRemota/ReproductorCast.vue';
 import VistaSesion from './terminalRemota/VistaSesion.vue';
-import {
-  alAbrirEnlace,
-  alPegarVariasLineas,
-  cerrarSesion,
-  estadoTerminales,
-} from './terminalRemota/sesiones';
+import { cerrarSesion, estadoTerminales } from './terminalRemota/sesiones';
 
 const t = textos.terminalRemota;
 const vista = ref<'sesiones' | 'reproductor'>('sesiones');
@@ -38,44 +33,6 @@ async function responderHuella(aceptar: boolean): Promise<void> {
     .terminalRemota.confirmarHuella(s.id, aceptar)
     .catch(() => undefined);
   if (!aceptar) s.huella = null;
-}
-
-const pegado = reactive({ visible: false, lineas: 0, quitados: 0 });
-const enlace = reactive({ visible: false, url: '' });
-let abrirConfirmado: (() => void) | null = null;
-let pegarConfirmado: (() => void) | null = null;
-onMounted(() =>
-  alPegarVariasLineas((texto, pegar, quitados) => {
-    pegado.lineas = lineasDePegado(texto);
-    pegado.quitados = quitados;
-    pegarConfirmado = pegar;
-    pegado.visible = true;
-  }),
-);
-onMounted(() =>
-  alAbrirEnlace((url, abrir) => {
-    enlace.url = url;
-    abrirConfirmado = abrir;
-    enlace.visible = true;
-  }),
-);
-onBeforeUnmount(() => {
-  alPegarVariasLineas(null);
-  alAbrirEnlace(null);
-});
-
-function responderEnlace(si: boolean): void {
-  enlace.visible = false;
-  const f = abrirConfirmado;
-  abrirConfirmado = null;
-  if (si) f?.();
-}
-
-function responderPegado(si: boolean): void {
-  pegado.visible = false;
-  const f = pegarConfirmado;
-  pegarConfirmado = null;
-  if (si) f?.();
 }
 
 function reproducir(ruta: string): void {
@@ -187,45 +144,7 @@ const destinoHuella = computed(() => {
       </template>
     </NModal>
 
-    <NModal
-      :show="pegado.visible"
-      preset="card"
-      style="width: min(520px, 92vw)"
-      :title="t.pegarTitulo"
-      @update:show="(v: boolean) => !v && responderPegado(false)"
-    >
-      <p v-if="pegado.lineas > 1">{{ t.pegarTexto(pegado.lineas) }}</p>
-      <p v-if="pegado.quitados > 0" class="herr-error" data-testid="tr-pegar-control">
-        {{ t.pegarControl(pegado.quitados) }}
-      </p>
-      <template #footer>
-        <div class="herr-fila fin">
-          <NButton ghost @click="responderPegado(false)">{{ t.cancelar }}</NButton>
-          <NButton type="primary" data-testid="tr-pegar-si" @click="responderPegado(true)">
-            {{ t.pegarConfirmar }}
-          </NButton>
-        </div>
-      </template>
-    </NModal>
-    <NModal
-      :show="enlace.visible"
-      preset="card"
-      style="width: min(520px, 92vw)"
-      :title="t.enlaceTitulo"
-      data-testid="tr-enlace"
-      @update:show="(v: boolean) => !v && responderEnlace(false)"
-    >
-      <p>{{ t.enlaceTexto }}</p>
-      <p class="herr-mono url-enlace" data-testid="tr-enlace-url">{{ enlace.url }}</p>
-      <template #footer>
-        <div class="herr-fila fin">
-          <NButton ghost @click="responderEnlace(false)">{{ t.cancelar }}</NButton>
-          <NButton type="primary" data-testid="tr-enlace-abrir" @click="responderEnlace(true)">
-            {{ t.enlaceAbrir }}
-          </NButton>
-        </div>
-      </template>
-    </NModal>
+    <DialogosTerminal />
   </div>
 </template>
 
@@ -298,8 +217,5 @@ const destinoHuella = computed(() => {
 }
 .fin {
   justify-content: flex-end;
-}
-.url-enlace {
-  word-break: break-all;
 }
 </style>

@@ -17,7 +17,8 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 - Conversar por WhatsApp, en Control remoto: las mismas órdenes que por Telegram y preguntas a Zen-Pas, también con notas de voz. Se conecta con un código QR (WAHA, gratis, en un contenedor de su equipo) o por la vía oficial de Meta. Solo responde a su número.
 - Órdenes nuevas en los dos chats: `/proyectos`, `/captura` (la pantalla del equipo), `/tunel` y `/cerrar_tunel` (el enlace público de un proyecto) y `/git` (sus cambios y últimos commits). Las tres últimas acciones vienen apagadas y piden el PIN.
 - Código de recuperación del PIN: se muestra una sola vez al crearlo y sirve si lo olvida.
-- Entorno aislado para cada proyecto en Linux y macOS: una consola en un contenedor desechable, sin red y con la carpeta en solo lectura.
+- «Grabar terminal», en Herramientas: abra una consola de este equipo, grabe lo que hace y guárdelo en «Mis grabaciones». Desde ahí puede verlo, exportarlo o subirlo a asciinema para compartir un enlace, con su cuenta o sin ella. También se guardan ahí las sesiones de la terminal remota.
+- «Grabador de voz», en Herramientas: grabe o abra un audio, corte sobre la onda, quite el ruido de fondo, ecualice mientras escucha y guarde en WAV u OGG. Todo se queda en este equipo.
 
 ### Cambios
 
@@ -26,12 +27,14 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 - La pregunta al salir («¿Apagar los servicios?») aparece en la ventana, con los colores de su tema.
 - La X de cerrar queda limpia; el círculo aparece al pasar el ratón o al llegar con el teclado.
 - Cualquier error trae la ayuda de Zen-Pas o de Doctor, también los mensajes breves.
+- Crear, cambiar o recuperar el PIN y vincular el correo solo se dan por hechos cuando quedan guardados en el disco. Si el guardado falla, se dice y todo sigue como estaba.
 - Liberar memoria enseña en qué paso va (medir, elegir, liberar y comprobar) y tarda menos.
 
 ### Correcciones
 
 - Al limpiar el disco desde la barra superior, la barra enseña el avance de verdad: porcentaje, archivos, espacio liberado y lo que falta aproximadamente. Antes salía llena desde el principio.
 - Las fuentes, los espacios y los bordes usan las mismas medidas en todo el programa.
+- Actualizadas tres bibliotecas con avisos de seguridad.
 
 ## [0.3.4] - 2026-12-19
 

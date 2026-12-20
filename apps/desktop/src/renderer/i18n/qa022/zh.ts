@@ -1,3 +1,4 @@
+import { r21Zh } from '../r21/zh';
 import type { TextosQa022 } from './es';
 
 /** Ronda de QA 0.2.2 (zh). Misma forma que `es.ts`. */
@@ -39,6 +40,8 @@ export const qa022Zh: TextosQa022 = {
     terminalRemota: '服务器 连接 远程 控制台',
     compartir: '共享 分享 发送 公开链接 传输 文件',
     editor: '编辑 打开 文件 文本 代码',
+    grabadorTerminal: r21Zh.terminal.claves,
+    grabadorVoz: r21Zh.voz.claves,
   },
   servicios: {
     integrado: 'WolfCore Dev 内置',

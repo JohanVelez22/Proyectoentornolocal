@@ -295,6 +295,11 @@ export class Rutas {
     return path.join(this.base, 'etc', 'ssh-huellas.json');
   }
 
+  /** «Mis grabaciones» de la terminal (`.cast` y su índice): data/grabaciones-terminal/. */
+  grabacionesTerminal(): string {
+    return path.join(this.base, 'data', 'grabaciones-terminal');
+  }
+
   /** Secretos cifrados con safeStorage (token de GitHub, claves de IA): etc/secretos/. */
   secretos(): string {
     return path.join(this.base, 'etc', 'secretos');

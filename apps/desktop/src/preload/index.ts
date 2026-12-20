@@ -1269,6 +1269,18 @@ const api: ApiEntorno = {
     subirAsciinema: (r, o, c) => invocar('terminalRemota.subirAsciinema', r, o, c),
     vincularAsciinema: (s, c) => invocar('terminalRemota.vincularAsciinema', s, c),
   },
+  grabadorTerminal: {
+    consolas: () => invocar('grabadorTerminal.consolas'),
+    elegirCarpeta: () => invocar('grabadorTerminal.elegirCarpeta'),
+    abrir: (o, c) => invocar('grabadorTerminal.abrir', o, c),
+    grabaciones: () => invocar('grabadorTerminal.grabaciones'),
+    guardar: (id) => invocar('grabadorTerminal.guardar', id),
+    renombrar: (a, t) => invocar('grabadorTerminal.renombrar', a, t),
+    borrar: (a, c) => invocar('grabadorTerminal.borrar', a, c),
+    importar: () => invocar('grabadorTerminal.importar'),
+    exportar: (a) => invocar('grabadorTerminal.exportar', a),
+    abrirCarpeta: () => invocar('grabadorTerminal.abrirCarpeta'),
+  },
   agenda: {
     estado: () => invocar('agenda.estado'),
     crearEvento: (e) => invocar('agenda.crearEvento', e),

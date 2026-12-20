@@ -22,6 +22,7 @@ import { p5Es } from './p5/es';
 import { p11aEs } from './p11a/es';
 import { p11dEs } from './p11d/es';
 import { r20Es } from './r20/es';
+import { r21Es } from './r21/es';
 import { p11cEs } from './p11c/es';
 import { p2Es } from './p2/es';
 import { p3Es } from './p3/es';
@@ -149,6 +150,7 @@ export const es = {
       ...githubEs.codigos,
       ...p11dEs.codigos,
       ...r20Es.codigos,
+      ...r21Es.codigos,
       ...piezasTerminalEs.codigos,
       ...instalacionesEs.codigos,
       ...exportarProyectoEs.codigos,
@@ -6014,6 +6016,8 @@ export const es = {
     lista: {
       ...p8Es.lista,
       terminalRemota: terminalRemotaEs.lista,
+      grabadorTerminal: r21Es.terminal.lista,
+      grabadorVoz: r21Es.voz.lista,
       agenda: agendaEs.lista.agenda,
       reloj: agendaEs.lista.reloj,
       editorPdf: editoresEs.lista,
@@ -12561,6 +12565,7 @@ export const es = {
   p11a: p11aEs,
   p11d: p11dEs,
   r20: r20Es,
+  r21: r21Es,
   p11c: p11cEs.ui,
   p2: p2Es,
   p3: p3Es,

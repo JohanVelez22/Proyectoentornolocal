@@ -24,6 +24,7 @@ import { p5Nl } from '../p5/nl';
 import { p11aNl } from '../p11a/nl';
 import { p11dNl } from '../p11d/nl';
 import { r20Nl } from '../r20/nl';
+import { r21Nl } from '../r21/nl';
 import { p11cNl } from '../p11c/nl';
 import { p2Nl } from '../p2/nl';
 import { p3Nl } from '../p3/nl';
@@ -97,6 +98,7 @@ export const nlExtra: TextosParciales = {
       ...githubNl.codigos,
       ...p11dNl.codigos,
       ...r20Nl.codigos,
+      ...r21Nl.codigos,
       ...piezasTerminalNl.codigos,
       ...instalacionesNl.codigos,
       ...exportarProyectoNl.codigos,
@@ -2994,6 +2996,8 @@ export const nlExtra: TextosParciales = {
     lista: {
       ...p8Nl.lista,
       terminalRemota: terminalRemotaNl.lista,
+      grabadorTerminal: r21Nl.terminal.lista,
+      grabadorVoz: r21Nl.voz.lista,
       agenda: agendaNl.lista.agenda,
       reloj: agendaNl.lista.reloj,
       editorPdf: editoresNl.lista,
@@ -7122,6 +7126,7 @@ export const nlExtra: TextosParciales = {
   p11a: p11aNl,
   p11d: p11dNl,
   r20: r20Nl,
+  r21: r21Nl,
   p11c: p11cNl.ui,
   p2: p2Nl,
   p3: p3Nl,

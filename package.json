@@ -31,5 +31,10 @@
     "typescript-eslint": "^8",
     "vitest": "^5.1.0",
     "vue-eslint-parser": "^10.4.2"
+  },
+  "overrides": {
+    "electron-updater": {
+      "semver": "^7.8.6"
+    }
   }
 }

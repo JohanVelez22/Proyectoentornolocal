@@ -15,7 +15,7 @@ La pantalla **Herramientas** reúne utilidades diarias pensadas para desarrollad
 
 ### Catálogo completo por sección
 
-Hay **52 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **SQL**, **Texto**, **Mi red**, **QR** y **Guías** reúnen varias herramientas en pestañas). Cada sección se lista en el orden en que aparece en pantalla.
+Hay **54 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **SQL**, **Texto**, **Mi red**, **QR** y **Guías** reúnen varias herramientas en pestañas). Cada sección se lista en el orden en que aparece en pantalla.
 
 #### Código
 
@@ -115,7 +115,7 @@ Hay **52 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **
   - **QR:** genera códigos QR descargables en PNG desde cualquier texto o enlace de túnel.
   - **Wi-Fi:** genera un QR para conectar dispositivos a su Wi-Fi (advierte que el QR contiene la clave; usted la escribe, WolfCore Dev nunca lee las contraseñas guardadas en el sistema).
 - **Captura de pantalla:** captura **Región**, **Ventana** o **Pantalla completa** con editor rápido (**Recuadro**, **Flecha**, **Línea**, **Resaltador**, **Texto**, **Pixelar** y **Ocultar** con relleno sólido; use **Ocultar** para datos sensibles, porque **Pixelar** no es seguro), copiar, **Guardar…** en PNG/JPG o **Enviar al conversor de imágenes**. El atajo global se configura en **Ajustes → Captura de pantalla**.
-- **Grabar pantalla (pestaña Grabación de Captura de pantalla):** grabadora propia, que funciona igual en Windows, macOS y Linux. Elija **Pantalla completa**, **Una ventana** o **Un área**, y ajuste:
+- **Grabar pantalla (pestaña Grabación de Captura de pantalla):** grabadora propia. Elija **Pantalla completa**, **Una ventana** o **Un área**, y ajuste:
   - **Resolución de salida:** **Original**, **4K (2160p)**, **1440p**, **1080p**, **720p** o **480p**. Se escala manteniendo la proporción y nunca por encima del origen, salvo que active **Agrandar si el origen es más pequeño**.
   - **Cuadros por segundo** (15, 24, 30 o 60) y **Calidad**: la tasa de bits sale de la calidad y del tamaño de salida, y la pestaña muestra el **tamaño estimado por minuto** antes de empezar.
   - **Formato:** **WebM** (VP9/Opus) siempre; **MP4** (H.264/AAC) cuando el motor de la aplicación lo codifica (en Windows sí, sin ffmpeg ni descargas). Si no está disponible, la opción aparece desactivada.
@@ -217,9 +217,30 @@ Qué debe saber:
 - Si el dominio no existe, lo dice y no lista nada. Un dominio recién creado o cambiado puede tardar en verse: su servidor DNS guarda las respuestas el tiempo que marca el TTL.
 - No hay consulta de **WHOIS** (quién registró el dominio): quedó fuera de esta versión.
 
+### Grabar terminal (Sistema)
+
+**Herramientas → Sistema → Grabar terminal** graba lo que hace en una consola de este equipo, para un tutorial o para enseñar un fallo. No es un vídeo: guarda el texto y los tiempos (formato `.cast` de [asciinema](https://asciinema.org)), así que pesa muy poco y se lee nítido a cualquier tamaño.
+
+1. En **Grabar** elija la **Consola** (PowerShell, CMD, Git Bash…), un **Título** y dónde abrirla: **Mi carpeta**, **Un proyecto** u **Otra carpeta**. Pulse **Abrir y grabar**.
+2. Escriba sus órdenes. **Detener y guardar**, o escribir `exit`, guarda la grabación sola. Si el disco falla, no se pierde: pulse **Reintentar**.
+3. **Mis grabaciones** las reúne: **Reproducir**, **Subir a asciinema…**, **Guardar copia**, **Cambiar nombre** y **Borrar**. **Importar .cast** añade las que tenga de otro lado.
+4. **Cuenta** vincula su cuenta de asciinema. No hace falta para grabar ni para guardar; sirve para que los enlaces no caduquen y pueda administrarlos.
+
+**Se graba todo lo que aparezca en la consola, también las claves que se impriman.** Queda en este equipo y nada se sube solo. Antes de subir, WolfCore Dev busca posibles secretos y avisa.
+
+### Grabador de voz (Archivos)
+
+**Herramientas → Archivos → Grabador de voz** graba su voz y la deja lista para usar, sin enviarla a ningún sitio.
+
+- **Grabar** usa el micrófono que elija, hasta 20 minutos. La barra de nivel se pone roja si el sonido satura. **Abrir audio**, o soltar un archivo, carga uno que ya tenga. Cerrar el panel mientras graba detiene la grabación, apaga el micrófono y conserva lo grabado.
+- **Cortar:** arrastre sobre la onda y pulse **Dejar solo esto**, **Quitar esto** o **Silenciar**. **Entrada suave** y **Salida suave** suben y bajan el volumen poco a poco.
+- **Quitar ruido de fondo** atenúa zumbidos y soplidos constantes; **Ajustar volumen** lleva la voz a un nivel normal. Todo se puede **Deshacer**.
+- **Ecualizador:** elija un estilo (Voz clara, Pódcast, Radio, Cálida, Teléfono) o mueva las seis bandas mientras escucha. Lo que oye es lo que se guarda.
+- **Guardar…** crea un archivo **WAV** (sin pérdida, para seguir editando) u **OGG** (unas ocho veces más ligero, para enviar).
+
 ### Terminal remota: SSH y Telnet (Red)
 
-**Herramientas → Red → Terminal remota (SSH y Telnet)** abre una terminal contra un servidor, al estilo de PuTTY. La conexión la hace WolfCore Dev (no hace falta tener PuTTY ni OpenSSH instalados) y nunca abre una consola de su propio equipo.
+**Herramientas → Red → Terminal remota (SSH y Telnet)** abre una terminal contra un servidor, al estilo de PuTTY. La conexión la hace WolfCore Dev (no hace falta tener PuTTY ni OpenSSH instalados) y nunca abre una consola de su propio equipo: para eso está **Grabar terminal**.
 
 **Conectar**
 
@@ -242,7 +263,7 @@ Qué debe saber:
 
 **Servidores guardados:** **Guardar servidor** guarda el nombre, el servidor, el puerto, el usuario, el tipo de autenticación y la ruta de la clave (nunca contraseñas ni frases). **Importar de PuTTY** lee (solo lee) las sesiones SSH y Telnet guardadas en PuTTY y le deja elegir cuáles copiar.
 
-**Grabar la sesión (formato asciinema):** **Grabar** guarda en formato **asciicast v2** (`.cast`, el de [asciinema](https://asciinema.org)) todo lo que aparece en pantalla desde ese momento. Antes se avisa de que **lo que se vea en pantalla, incluidos secretos impresos** (claves, tokens, variables de entorno), quedará en el archivo. La opción **Grabar también lo que escribo** (eventos de entrada) está **desactivada por omisión** porque capturaría lo que escribe sin eco, como las contraseñas. **Detener** muestra la duración y el tamaño; **Guardar .cast…** abre el diálogo de Windows y nunca sobrescribe un archivo (si ya existe, añade « (1)»). Una grabación tiene un tope de 32 MB: al llegar, se detiene sola y lo grabado se puede guardar igual. Si la conexión se cae mientras graba, lo grabado se conserva para guardarlo.
+**Grabar la sesión (formato asciinema):** **Grabar** guarda en formato **asciicast v2** (`.cast`, el de [asciinema](https://asciinema.org)) todo lo que aparece en pantalla desde ese momento. Antes se avisa de que **lo que se vea en pantalla, incluidos secretos impresos** (claves, tokens, variables de entorno), quedará en el archivo. La opción **Grabar también lo que escribo** (eventos de entrada) está **desactivada por omisión** porque capturaría lo que escribe sin eco, como las contraseñas. **Detener** muestra la duración y el tamaño; **Guardar .cast…** abre el diálogo de Windows, **Guardar en Mis grabaciones** la deja en **Grabar terminal**, y nunca se sobrescribe un archivo (si ya existe, añade « (1)»). Una grabación tiene un tope de 32 MB: al llegar, se detiene sola y lo grabado se puede guardar igual. Si la conexión se cae mientras graba, lo grabado se conserva para guardarlo.
 
 **Reproductor:** en la pestaña **Reproductor**, **Abrir .cast…** abre una grabación (asciicast v1, v2 o v3, también las hechas con asciinema) con **Reproducir/Pausa**, la barra de **Progreso** para saltar a cualquier punto, **Velocidad** de 0,5× a 4× y **Saltar silencios largos** (las pausas de más de 2 segundos se acortan a 2). Tras guardar una grabación, **Reproducir** la abre aquí directamente.
 

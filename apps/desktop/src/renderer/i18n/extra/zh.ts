@@ -24,6 +24,7 @@ import { p5Zh } from '../p5/zh';
 import { p11aZh } from '../p11a/zh';
 import { p11dZh } from '../p11d/zh';
 import { r20Zh } from '../r20/zh';
+import { r21Zh } from '../r21/zh';
 import { p11cZh } from '../p11c/zh';
 import { p2Zh } from '../p2/zh';
 import { p3Zh } from '../p3/zh';
@@ -91,6 +92,7 @@ export const zhExtra: TextosParciales = {
       ...githubZh.codigos,
       ...p11dZh.codigos,
       ...r20Zh.codigos,
+      ...r21Zh.codigos,
       ...piezasTerminalZh.codigos,
       ...instalacionesZh.codigos,
       ...exportarProyectoZh.codigos,
@@ -2637,6 +2639,8 @@ export const zhExtra: TextosParciales = {
     lista: {
       ...p8Zh.lista,
       terminalRemota: terminalRemotaZh.lista,
+      grabadorTerminal: r21Zh.terminal.lista,
+      grabadorVoz: r21Zh.voz.lista,
       agenda: agendaZh.lista.agenda,
       reloj: agendaZh.lista.reloj,
       editorPdf: editoresZh.lista,
@@ -6394,6 +6398,7 @@ export const zhExtra: TextosParciales = {
   p11a: p11aZh,
   p11d: p11dZh,
   r20: r20Zh,
+  r21: r21Zh,
   p11c: p11cZh.ui,
   p2: p2Zh,
   p3: p3Zh,

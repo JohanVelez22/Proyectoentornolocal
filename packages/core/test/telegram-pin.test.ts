@@ -247,6 +247,59 @@ describe('B3: el intento se guarda antes de comprobar (falla cerrado)', () => {
     expect((await s.verificarPin(PIN)).resultado).toBe('bloqueado');
   });
 
+  it('un cambio que no queda en el disco no se da por hecho: vale lo anterior y se puede repetir', async () => {
+    const disco = { fallar: false };
+    const enviados: string[] = [];
+    const s = new SeguridadTelegram({
+      archivo: 'no-se-escribe.json',
+      ahora: () => 1_000_000,
+      monotono: () => 1,
+      scrypt: SCRYPT_PRUEBA,
+      enviarCodigo: async ({ codigo }) => void enviados.push(codigo),
+      escribirArchivo: () =>
+        disco.fallar ? Promise.reject(new Error('ENOSPC')) : Promise.resolve(),
+    });
+    disco.fallar = true;
+    expect((await fallo(s.crearPin(PIN))).codigo).toBe('telegram.cambio_no_guardado');
+    expect(s.tienePin()).toBe(false);
+    disco.fallar = false;
+    const recuperacion = await s.crearPin(PIN);
+    const autorizacion = { pin: PIN };
+    await s.solicitarVinculoCorreo({
+      direccion: 'ana@example.com',
+      proveedor: 'gmail',
+      confirmado: true,
+      autorizacion,
+    });
+    // El código comprobado sigue sirviendo si lo que falló fue el disco.
+    disco.fallar = true;
+    const e = await fallo(s.confirmarVinculoCorreo(enviados[0]!));
+    expect(e.codigo).toBe('telegram.cambio_no_guardado');
+    expect(s.correo()).toBeNull();
+    disco.fallar = false;
+    await s.confirmarVinculoCorreo(enviados[0]!);
+    expect(s.correo()?.direccion).toBe('ana@example.com');
+
+    await s.solicitarRestablecer();
+    const nuevo = '73519284';
+    disco.fallar = true;
+    const r = { nuevo, codigo: enviados[1]!, confirmado: true };
+    expect((await fallo(s.restablecerPin(r))).codigo).toBe('telegram.cambio_no_guardado');
+    const conRecuperacion = { nuevo, recuperacion, confirmado: true };
+    expect((await fallo(s.restablecerPin(conRecuperacion))).codigo).toBe(
+      'telegram.cambio_no_guardado',
+    );
+    disco.fallar = false;
+    expect((await s.verificarPin(PIN)).resultado).toBe('correcto');
+    await s.restablecerPin(r);
+    expect((await s.verificarPin(nuevo)).resultado).toBe('correcto');
+    // Ya usados, ni el código del correo ni el de recuperación valen otra vez.
+    expect((await fallo(s.restablecerPin(r))).codigo).toBe('telegram.codigo_caducado');
+    expect((await fallo(s.restablecerPin(conRecuperacion))).codigo).toBe(
+      'telegram.recuperacion_incorrecta',
+    );
+  });
+
   it('desde Telegram, sin poder guardar el intento no se ejecuta la acción', async () => {
     const disco = { fallar: false };
     const m = montar({

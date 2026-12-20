@@ -24,6 +24,7 @@ import { p5Hi } from '../p5/hi';
 import { p11aHi } from '../p11a/hi';
 import { p11dHi } from '../p11d/hi';
 import { r20Hi } from '../r20/hi';
+import { r21Hi } from '../r21/hi';
 import { p11cHi } from '../p11c/hi';
 import { p2Hi } from '../p2/hi';
 import { p3Hi } from '../p3/hi';
@@ -93,6 +94,7 @@ export const hiExtra: TextosParciales = {
       ...githubHi.codigos,
       ...p11dHi.codigos,
       ...r20Hi.codigos,
+      ...r21Hi.codigos,
       ...piezasTerminalHi.codigos,
       ...instalacionesHi.codigos,
       ...exportarProyectoHi.codigos,
@@ -2774,6 +2776,8 @@ export const hiExtra: TextosParciales = {
     lista: {
       ...p8Hi.lista,
       terminalRemota: terminalRemotaHi.lista,
+      grabadorTerminal: r21Hi.terminal.lista,
+      grabadorVoz: r21Hi.voz.lista,
       agenda: agendaHi.lista.agenda,
       reloj: agendaHi.lista.reloj,
       editorPdf: editoresHi.lista,
@@ -6677,6 +6681,7 @@ export const hiExtra: TextosParciales = {
   p11a: p11aHi,
   p11d: p11dHi,
   r20: r20Hi,
+  r21: r21Hi,
   p11c: p11cHi.ui,
   p2: p2Hi,
   p3: p3Hi,

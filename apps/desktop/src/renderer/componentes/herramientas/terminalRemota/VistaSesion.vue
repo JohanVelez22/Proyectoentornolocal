@@ -139,6 +139,19 @@ async function guardarGrabacion(): Promise<void> {
   }
 }
 
+/** La deja en «Mis grabaciones» (Herramientas → Grabar terminal) sin elegir carpeta. */
+async function guardarEnMias(): Promise<void> {
+  const s = sesion.value;
+  if (!s?.id) return;
+  try {
+    resultado.ruta = (await api().grabadorTerminal.guardar(s.id)).ruta;
+    s.grabacionPendiente = false;
+    s.grabacionLlena = false;
+  } catch (e) {
+    error.value = mensajeDeError(e);
+  }
+}
+
 async function descartarGrabacion(): Promise<void> {
   const s = sesion.value;
   resultado.visible = false;
@@ -403,6 +416,9 @@ function cerrar(): void {
             <NButton ghost @click="descartarGrabacion">{{ t.descartar }}</NButton>
             <NButton ghost type="success" data-testid="tr-guardar-cast" @click="guardarGrabacion">
               {{ t.guardarCast }}
+            </NButton>
+            <NButton type="primary" data-testid="tr-guardar-mias" @click="guardarEnMias">
+              {{ textos.r21.terminal.guardarEnMias }}
             </NButton>
           </template>
           <template v-else>

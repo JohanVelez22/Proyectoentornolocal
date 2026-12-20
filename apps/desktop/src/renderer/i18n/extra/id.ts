@@ -24,6 +24,7 @@ import { p5Id } from '../p5/id';
 import { p11aId } from '../p11a/id';
 import { p11dId } from '../p11d/id';
 import { r20Id } from '../r20/id';
+import { r21Id } from '../r21/id';
 import { p11cId } from '../p11c/id';
 import { p2Id } from '../p2/id';
 import { p3Id } from '../p3/id';
@@ -94,6 +95,7 @@ export const idExtra: TextosParciales = {
       ...githubId.codigos,
       ...p11dId.codigos,
       ...r20Id.codigos,
+      ...r21Id.codigos,
       ...piezasTerminalId.codigos,
       ...instalacionesId.codigos,
       ...exportarProyectoId.codigos,
@@ -2897,6 +2899,8 @@ export const idExtra: TextosParciales = {
     lista: {
       ...p8Id.lista,
       terminalRemota: terminalRemotaId.lista,
+      grabadorTerminal: r21Id.terminal.lista,
+      grabadorVoz: r21Id.voz.lista,
       agenda: agendaId.lista.agenda,
       reloj: agendaId.lista.reloj,
       editorPdf: editoresId.lista,
@@ -6948,6 +6952,7 @@ export const idExtra: TextosParciales = {
   p11a: p11aId,
   p11d: p11dId,
   r20: r20Id,
+  r21: r21Id,
   p11c: p11cId.ui,
   p2: p2Id,
   p3: p3Id,

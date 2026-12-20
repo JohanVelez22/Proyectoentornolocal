@@ -56,6 +56,10 @@ function banco() {
   const pantalla = new Map<string, string>();
   const t = new TerminalRemota({
     rutaHuellas: path.join(carpeta, `huellas-${++n}.json`),
+    rutaGrabaciones: path.join(
+      path.dirname(path.join(carpeta, `huellas-${++n}.json`)),
+      'grabaciones',
+    ),
     leerConfig: async () => ConfigSchema.parse({}),
     modificarConfig: async () => undefined,
     alDatos: (d) => pantalla.set(d.id, (pantalla.get(d.id) ?? '') + d.datos),

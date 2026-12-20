@@ -1,3 +1,4 @@
+import { r21Id } from '../r21/id';
 import type { TextosQa022 } from './es';
 
 /** Ronda de QA 0.2.2 (id). Misma forma que `es.ts`. */
@@ -41,6 +42,8 @@ export const qa022Id: TextosQa022 = {
     terminalRemota: 'server sambung jarak jauh konsol',
     compartir: 'bagikan kirim tautan publik transfer file',
     editor: 'sunting edit buka file teks kode',
+    grabadorTerminal: r21Id.terminal.claves,
+    grabadorVoz: r21Id.voz.claves,
   },
   servicios: {
     integrado: 'bawaan WolfCore Dev',

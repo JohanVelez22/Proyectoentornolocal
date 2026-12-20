@@ -1,20 +1,21 @@
 import { rm } from 'node:fs/promises';
 import path from 'node:path';
 import { ErrorWolf } from '../errores';
+import { codificarOggOpus, pcmDeWav } from '../voz/oggOpus';
 import { leerCabeceraWav } from './audioWav';
 import { abrirNuevo } from './salidaNueva';
 
 /**
  * Guarda lo que producen las herramientas de voz (G2d) en un archivo NUEVO: el texto de una imagen
- * o de una transcripción (`.txt`), los subtítulos (`.srt`) o el audio de una voz (`.wav`). El
+ * o de una transcripción (`.txt`), los subtítulos (`.srt`) o el audio de una voz (`.wav`, o `.ogg` con Opus: llega como WAV y se comprime aquí). El
  * destino sale de «Guardar como» (el proceso principal ya lo validó); aquí se exige la extensión
  * que corresponde al tipo, un tamaño acotado y, para el audio, un WAV de verdad. Nunca pisa un
  * archivo: si existe, usa `nombre (1).ext`.
  */
-export type TipoSalidaLocal = 'txt' | 'srt' | 'wav';
+export type TipoSalidaLocal = 'txt' | 'srt' | 'wav' | 'ogg';
 
 export const MAX_TEXTO_SALIDA = 10 * 1024 * 1024;
-export const MAX_WAV_SALIDA = 100 * 1024 * 1024;
+export const MAX_WAV_SALIDA = 120 * 1024 * 1024;
 
 const invalido = (): ErrorWolf =>
   new ErrorWolf('herramientas.salida_invalida', 'Eso no se puede guardar con ese tipo de archivo.');
@@ -24,12 +25,12 @@ export async function guardarSalidaLocal(
   datos: unknown,
   tipo: unknown,
 ): Promise<{ archivo: string; bytes: number }> {
-  if (tipo !== 'txt' && tipo !== 'srt' && tipo !== 'wav') throw invalido();
+  if (tipo !== 'txt' && tipo !== 'srt' && tipo !== 'wav' && tipo !== 'ogg') throw invalido();
   if (typeof destino !== 'string' || path.extname(destino).toLowerCase() !== `.${tipo}`) {
     throw invalido();
   }
   let bytes: Buffer;
-  if (tipo === 'wav') {
+  if (tipo === 'wav' || tipo === 'ogg') {
     if (
       !(datos instanceof Uint8Array) ||
       datos.byteLength > MAX_WAV_SALIDA ||
@@ -37,7 +38,12 @@ export async function guardarSalidaLocal(
     ) {
       throw invalido();
     }
-    bytes = Buffer.from(datos);
+    if (tipo === 'ogg') {
+      const audio = pcmDeWav(datos);
+      if (!audio) throw invalido();
+      const { ogg } = await codificarOggOpus(audio.pcm, audio.hz, { calidad: 'alta' });
+      bytes = Buffer.from(ogg);
+    } else bytes = Buffer.from(datos);
   } else {
     if (typeof datos !== 'string' || datos.length > MAX_TEXTO_SALIDA) throw invalido();
     // Un NUL en un texto no es texto; se quita en vez de guardarlo.

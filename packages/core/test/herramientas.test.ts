@@ -207,7 +207,9 @@ describe('Terminal', () => {
     expect(llamadas[0]!.cmd).toBe(PS_SISTEMA);
     expect(llamadas[0]!.cwd).toBe(carpeta);
     expect(llamadas[0]!.env.Path).toBe(
-      [rutas.bin('php', '8.4'), path.join(base, 'tools', 'bin'), 'C:\\Windows'].join(';'),
+      [rutas.bin('php', '8.4'), path.join(base, 'tools', 'bin'), 'C:\\Windows'].join(
+        path.delimiter,
+      ),
     );
     expect(llamadas[0]!.env.WOLFCORE_PHP).toBe(path.join(rutas.bin('php', '8.4'), 'php.exe'));
     expect(llamadas[0]!.env.WOLFCORE_PHPINI).toBe(rutas.phpIni('8.4'));

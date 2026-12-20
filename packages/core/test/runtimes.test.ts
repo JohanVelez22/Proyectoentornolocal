@@ -253,7 +253,7 @@ describe('Terminal con runtimes', () => {
         path.join(p, 'Scripts'),
         path.join(base, 'tools', 'bin'),
         'C:\\Windows',
-      ].join(';'),
+      ].join(path.delimiter),
     );
   });
 });

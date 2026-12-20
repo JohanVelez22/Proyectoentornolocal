@@ -8,10 +8,11 @@ import { FitAddon } from '@xterm/addon-fit';
 import { SearchAddon } from '@xterm/addon-search';
 import { WebLinksAddon } from '@xterm/addon-web-links';
 import { Terminal } from '@xterm/xterm';
-import { reactive } from 'vue';
+import { nextTick, reactive } from 'vue';
 import type {
   EstadoTerminal,
   FaseTerminal,
+  Grabacion,
   HuellaServidor,
   OpcionesConexionTerminal,
   ProtocoloTerminal,
@@ -24,12 +25,12 @@ import {
   temaXterm,
 } from '../../../utilidades/terminalRemota';
 
-export interface SesionVista {
+/** Lo común a una sesión remota y a la consola de este equipo. */
+interface SesionBase {
   /** Clave estable de la pestaña (el id del núcleo cambia al reconectar). */
   clave: number;
   id: string | null;
   titulo: string;
-  protocolo: ProtocoloTerminal;
   fase: FaseTerminal;
   error: { codigo: string; datos?: Record<string, string | number> } | null;
   huella: HuellaServidor | null;
@@ -40,9 +41,25 @@ export interface SesionVista {
   grabacionLlena: boolean;
   /** Hay una grabación detenida sin guardar ni descartar. */
   grabacionPendiente: boolean;
+}
+
+export interface SesionVista extends SesionBase {
+  protocolo: ProtocoloTerminal;
   /** Para reconectar (sin secretos). */
   conexion: OpcionesConexionTerminal;
   usarGuardada: boolean;
+}
+
+/** La consola de este equipo que se está grabando (Grabar terminal): una a la vez. */
+export interface SesionLocal extends SesionBase {
+  /** Cuándo se abrió (ms). */
+  desde: number;
+  /** Ya está en «Mis grabaciones». */
+  guardada: Grabacion | null;
+  /** Código del fallo al guardarla (lo grabado sigue en memoria para reintentar). */
+  noGuardada: string | null;
+  /** Se detuvo sin que la consola mostrara nada. */
+  vacia: boolean;
 }
 
 interface Xterm {
@@ -55,6 +72,8 @@ export const estadoTerminales = reactive({
   sesiones: [] as SesionVista[],
   /** Pestaña visible; null = «Nueva conexión». */
   activa: null as number | null,
+  /** Nunca se mezcla con las pestañas de la terminal remota. */
+  local: null as SesionLocal | null,
 });
 
 const terminales = new Map<number, Xterm>();
@@ -84,6 +103,22 @@ export function abrirEnlace(uri: string): void {
   pedirEnlace(uri, () => void api().sistema.abrirUrl(uri));
 }
 
+/** Cualquier sesión: remota o de este equipo. */
+function cualquiera(prueba: (s: SesionBase) => boolean): SesionBase | undefined {
+  const l = estadoTerminales.local;
+  return l && prueba(l) ? l : estadoTerminales.sesiones.find(prueba);
+}
+
+/**
+ * Una consola de este equipo escribe antes de que la ventana conozca su id: lo que llegue en ese
+ * momento se guarda (acotado) y se aplica al saberlo.
+ */
+let tempranos: { estado?: EstadoTerminal; datos?: { id: string; datos: string } }[] = [];
+let esperandoId = false;
+function guardarTemprano(x: (typeof tempranos)[number]): void {
+  if (esperandoId && tempranos.length < 500) tempranos.push(x);
+}
+
 const oscuro = (): boolean =>
   typeof document !== 'undefined' && document.documentElement.dataset['tema'] === 'oscuro';
 
@@ -100,8 +135,11 @@ export function terminalDe(clave: number): Xterm | undefined {
 }
 
 function aplicarEstado(e: EstadoTerminal): void {
-  const s = sesionPorId(e.id);
-  if (!s) return;
+  const s = cualquiera((x) => x.id === e.id);
+  if (!s) {
+    guardarTemprano({ estado: e });
+    return;
+  }
   // Al caerse la conexión el núcleo ya informa «sin grabar»: se mira si se estaba grabando ANTES.
   const grababa = s.grabando;
   s.fase = e.fase;
@@ -123,14 +161,23 @@ function aplicarEstado(e: EstadoTerminal): void {
     if (grababa || s.grabando) s.grabacionPendiente = true;
     s.grabando = false;
   }
+  const l = estadoTerminales.local;
+  if (!l || l.id !== e.id) return;
+  if (e.guardada) {
+    l.guardada = e.guardada;
+    l.noGuardada = null;
+    l.grabacionPendiente = false;
+  }
+  if (e.noGuardada) l.noGuardada = e.noGuardada.codigo;
 }
 
 function suscribir(): void {
   if (suscrito) return;
   suscrito = true;
   api().on('terminal:datos', (d) => {
-    const s = sesionPorId(d.id);
+    const s = cualquiera((x) => x.id === d.id);
     if (s) terminales.get(s.clave)?.term.write(d.datos);
+    else guardarTemprano({ datos: d });
   });
   api().on('terminal:estado', aplicarEstado);
   if (typeof MutationObserver !== 'undefined' && typeof document !== 'undefined') {
@@ -159,7 +206,7 @@ async function leerFuente(): Promise<void> {
 
 /** Lo que la ventana manda al servidor, en trozos que respetan el tope de cada llamada. */
 async function enviar(clave: number, datos: string): Promise<void> {
-  const s = sesionPorClave(clave);
+  const s = cualquiera((x) => x.clave === clave);
   if (!s?.id || s.fase !== 'conectado') return;
   const id = s.id;
   for (let i = 0; i < datos.length; i += 32 * 1024) {
@@ -186,7 +233,7 @@ function crearXterm(clave: number): Xterm {
   term.loadAddon(new WebLinksAddon((_e, uri) => abrirEnlace(uri)));
   term.onData((d) => void enviar(clave, d).catch(() => undefined));
   term.onResize(({ cols, rows }) => {
-    const s = sesionPorClave(clave);
+    const s = cualquiera((x) => x.clave === clave);
     if (s?.id)
       void api()
         .terminalRemota.redimensionar(s.id, cols, rows)
@@ -359,12 +406,104 @@ export async function cerrarSesion(clave: number): Promise<void> {
   }
 }
 
+/** Abre una consola de este equipo y la graba desde lo primero que muestra. */
+export async function abrirLocal(
+  o: { consola: string; sitioId: string | null; carpeta: string | null; entrada: boolean },
+  titulo: string,
+): Promise<void> {
+  await cerrarLocal();
+  suscribir();
+  await leerFuente();
+  const clave = siguienteClave++;
+  const x = crearXterm(clave);
+  estadoTerminales.local = {
+    clave,
+    id: null,
+    titulo,
+    desde: Date.now(),
+    fase: 'conectando',
+    error: null,
+    huella: null,
+    huellaAnterior: null,
+    grabando: false,
+    ecoLocal: false,
+    grabacionLlena: false,
+    grabacionPendiente: false,
+    guardada: null,
+    noGuardada: null,
+    vacia: false,
+  };
+  // La vista se cuelga y ajusta su tamaño antes de abrir: se graba desde el principio con el bueno.
+  await nextTick();
+  esperandoId = true;
+  try {
+    const { id } = await api().grabadorTerminal.abrir(
+      { ...o, columnas: x.term.cols, filas: x.term.rows, titulo: titulo || null, grabar: true },
+      true,
+    );
+    const l = estadoTerminales.local;
+    if (!l || l.clave !== clave) {
+      // Se cerró mientras se abría.
+      await api().terminalRemota.cerrar(id);
+      return;
+    }
+    l.id = id;
+    l.fase = 'conectado';
+    l.grabando = true;
+    for (const t of tempranos) {
+      if (t.datos?.id === id) x.term.write(t.datos.datos);
+      if (t.estado?.id === id) aplicarEstado(t.estado);
+    }
+    x.term.focus();
+  } catch (e) {
+    if (estadoTerminales.local?.clave === clave) estadoTerminales.local = null;
+    terminales.delete(clave);
+    x.term.dispose();
+    throw e;
+  } finally {
+    esperandoId = false;
+    tempranos = [];
+  }
+}
+
+/** Detiene la grabación local: el núcleo la guarda solo y avisa con `terminal:estado`. */
+export async function detenerLocal(): Promise<void> {
+  const l = estadoTerminales.local;
+  if (!l?.id) return;
+  const r = await api().terminalRemota.detenerGrabacion(l.id);
+  l.grabando = false;
+  l.vacia = r.eventos === 0;
+}
+
+/** Vuelve a intentar el guardado que falló. */
+export async function reintentarLocal(): Promise<void> {
+  const l = estadoTerminales.local;
+  if (!l?.id) return;
+  l.guardada = await api().grabadorTerminal.guardar(l.id);
+  l.noGuardada = null;
+  l.grabacionPendiente = false;
+}
+
+/** Cierra la consola de este equipo (si se estaba grabando, el núcleo guarda lo grabado). */
+export async function cerrarLocal(): Promise<void> {
+  const l = estadoTerminales.local;
+  if (!l) return;
+  estadoTerminales.local = null;
+  if (l.id)
+    await api()
+      .terminalRemota.cerrar(l.id)
+      .catch(() => undefined);
+  terminales.get(l.clave)?.term.dispose();
+  terminales.delete(l.clave);
+}
+
 /** Solo pruebas: deja el módulo como recién cargado. */
 export function reiniciarParaPruebas(): void {
   for (const x of terminales.values()) x.term.dispose();
   terminales.clear();
   estadoTerminales.sesiones.splice(0);
   estadoTerminales.activa = null;
+  estadoTerminales.local = null;
   suscrito = false;
   fuenteLeida = false;
   observador?.disconnect();

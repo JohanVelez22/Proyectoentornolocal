@@ -1,3 +1,4 @@
+import { r21Tr } from '../r21/tr';
 import type { TextosQa022 } from './es';
 
 /** Ronda de QA 0.2.2 (tr). Misma forma que `es.ts`. */
@@ -42,6 +43,8 @@ export const qa022Tr: TextosQa022 = {
     terminalRemota: 'sunucu baglan uzak konsol',
     compartir: 'paylas gönder herkese açik baglanti aktar dosyalar',
     editor: 'düzenle aç dosya metin kod',
+    grabadorTerminal: r21Tr.terminal.claves,
+    grabadorVoz: r21Tr.voz.claves,
   },
   servicios: {
     integrado: 'WolfCore Dev ile birlikte gelir',

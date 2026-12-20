@@ -15,7 +15,8 @@ describe('terminal remota: aviso de eco local', () => {
   it('la sesión guarda el estado que manda el núcleo y lo olvida al reconectar', () => {
     const s = fuente('componentes', 'herramientas', 'terminalRemota', 'sesiones.ts');
     expect(s).toContain('s.ecoLocal = e.ecoLocal === true;');
-    expect(s.match(/ecoLocal = false|ecoLocal: false/g)?.length).toBe(2);
+    // Al nacer (remota y local) y al reconectar.
+    expect(s.match(/ecoLocal = false|ecoLocal: false/g)?.length).toBe(3);
   });
 
   it('el aviso va dentro del de Telnet y solo con la sesión conectada y eco local', () => {

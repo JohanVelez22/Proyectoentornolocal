@@ -358,7 +358,8 @@ class EscritorOgg {
 export async function codificarOggOpus(
   pcm: Int16Array,
   hz: number,
-  o: { senal?: AbortSignal } = {},
+  /** `alta`: para guardar un audio editado (96 kbit/s); sin ella, la de una nota de voz. */
+  o: { senal?: AbortSignal; calidad?: 'nota' | 'alta' } = {},
 ): Promise<{ ogg: Uint8Array; segundos: number }> {
   const muestras = remuestrear(pcm, hz, HZ_OPUS);
   const serie = (Math.random() * 0xffffffff) >>> 0;
@@ -382,9 +383,14 @@ export async function codificarOggOpus(
   vt.setUint32(12 + vendedor.length, 0, true);
   w.pagina(tags, 0n, 0);
 
-  const enc = new OpusScript(HZ_OPUS, 1, OpusScript.Application.VOIP);
+  const alta = o.calidad === 'alta';
+  const enc = new OpusScript(
+    HZ_OPUS,
+    1,
+    alta ? OpusScript.Application.AUDIO : OpusScript.Application.VOIP,
+  );
   try {
-    enc.setBitrate(32_000);
+    enc.setBitrate(alta ? 96_000 : 32_000);
     const tramas = Math.max(1, Math.ceil((muestras.length + PRE_SKIP) / MUESTRAS_TRAMA));
     const trama = new Int16Array(MUESTRAS_TRAMA);
     for (let i = 0; i < tramas; i++) {

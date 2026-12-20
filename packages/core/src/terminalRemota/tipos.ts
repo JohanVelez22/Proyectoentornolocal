@@ -8,6 +8,8 @@ import { z } from 'zod';
 
 export const PROTOCOLOS_TERMINAL = ['ssh', 'telnet'] as const;
 export type ProtocoloTerminal = (typeof PROTOCOLOS_TERMINAL)[number];
+/** Lo que hay al otro lado de una sesión: un servidor o una consola de este equipo. */
+export type ProtocoloSesion = ProtocoloTerminal | 'local';
 
 export const METODOS_AUTH_SSH = ['contrasena', 'clave', 'agente'] as const;
 export type MetodoAuthSsh = (typeof METODOS_AUTH_SSH)[number];
@@ -193,7 +195,7 @@ export interface HuellaServidor {
 export interface EstadoTerminal {
   id: string;
   fase: FaseTerminal;
-  protocolo: ProtocoloTerminal;
+  protocolo: ProtocoloSesion;
   /** Huella nueva por confirmar (fase `huella`) o la que se presentó al cambiar. */
   huella?: HuellaServidor;
   /** Con `ssh.huella_cambiada`: la huella que estaba guardada. */
@@ -208,6 +210,10 @@ export interface EstadoTerminal {
   ecoLocal?: boolean;
   /** La grabación se detuvo sola por llegar al tope. */
   grabacionLlena?: boolean;
+  /** Consola de este equipo: lo grabado ya quedó en «Mis grabaciones». */
+  guardada?: Grabacion;
+  /** Consola de este equipo: no se pudo guardar lo grabado (sigue en memoria para reintentar). */
+  noGuardada?: { codigo: string };
 }
 
 /** Salida de una sesión (evento `terminal:datos`): texto UTF-8 ya decodificado. */
@@ -229,6 +235,50 @@ export interface ResumenGrabacion {
   segundos: number;
   conEntrada: boolean;
   llena: boolean;
+}
+
+export const ORIGENES_GRABACION = ['local', 'remota', 'importada'] as const;
+export type OrigenGrabacion = (typeof ORIGENES_GRABACION)[number];
+
+/** Enlace de una grabación subida a asciinema. */
+export interface EnlaceGrabacion {
+  url: string;
+  visibilidad: VisibilidadAsciinema;
+  fecha: string;
+}
+
+/** Una grabación de «Mis grabaciones». */
+export interface Grabacion {
+  /** Nombre del archivo `.cast` en la carpeta de grabaciones (su identificador). */
+  archivo: string;
+  ruta: string;
+  titulo: string;
+  origen: OrigenGrabacion;
+  fecha: string;
+  segundos: number;
+  bytes: number;
+  conEntrada: boolean;
+  enlace: EnlaceGrabacion | null;
+}
+
+/** Consola de este equipo que se puede abrir para grabar. */
+export interface ConsolaDisponible {
+  id: string;
+  nombre: string;
+}
+
+/** Lo que hace falta para abrir una consola de este equipo. */
+export interface OpcionesConsolaLocal {
+  consola: string;
+  carpeta: string;
+  env: NodeJS.ProcessEnv;
+  columnas: number;
+  filas: number;
+  titulo?: string | null;
+  /** Empieza a grabar antes de lo primero que se ve. */
+  grabar?: boolean;
+  /** Graba también las teclas. */
+  entrada?: boolean;
 }
 
 /** Un .cast abierto para reproducir: solo salida (`o`) y cambios de tamaño (`r`). */

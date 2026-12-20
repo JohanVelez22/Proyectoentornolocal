@@ -459,6 +459,35 @@ export class SeguridadTelegram {
     return p;
   }
 
+  /**
+   * Cambia el PIN y lo que depende de él SOLO si queda en el disco: si no, la app diría «PIN
+   * cambiado» (o enseñaría un código de recuperación) y al reiniciar valdría el anterior. Con un
+   * fallo todo vuelve a como estaba, también el código del correo ya comprobado.
+   */
+  private async guardarCambio<T>(
+    cambiar: () => T,
+    codigoPrevio: CodigoPendiente | null = this.codigo,
+  ): Promise<T> {
+    const previo = structuredClone(this.datos);
+    const r = cambiar();
+    try {
+      await this.escribir();
+    } catch {
+      this.datos = previo;
+      this.codigo = codigoPrevio;
+      throw new ErrorWolf(
+        'telegram.cambio_no_guardado',
+        'No se pudo guardar el cambio: todo sigue como estaba.',
+      );
+    }
+    try {
+      this.d.alCambiar?.();
+    } catch {
+      // avisar a la interfaz nunca rompe la operación
+    }
+    return r;
+  }
+
   private enTurno<T>(f: () => Promise<T>): Promise<T> {
     const r = this.turno.then(f, f);
     this.turno = r.catch(() => undefined);
@@ -549,10 +578,7 @@ export class SeguridadTelegram {
   /** Crea (o renueva) el código de recuperación: exige el PIN actual. */
   async crearCodigoRecuperacion(actual: unknown): Promise<string> {
     await this.exigirPin(actual);
-    const codigo = this.renovarRecuperacion();
-    await this.escribir();
-    await this.cambio();
-    return codigo;
+    return this.guardarCambio(() => this.renovarRecuperacion());
   }
 
   private esperaCumplida(): boolean {
@@ -590,12 +616,13 @@ export class SeguridadTelegram {
       if (this.datos.pin !== null) {
         throw new ErrorWolf('telegram.pin_existe', 'Ya hay un PIN: cámbielo con el actual.');
       }
-      this.datos.pin = await hashDePin(pin, this.params);
-      this.datos.fallos = 0;
-      this.datos.espera = null;
-      const codigo = this.renovarRecuperacion();
-      await this.cambio();
-      return codigo;
+      const hash = await hashDePin(pin, this.params);
+      return this.guardarCambio(() => {
+        this.datos.pin = hash;
+        this.datos.fallos = 0;
+        this.datos.espera = null;
+        return this.renovarRecuperacion();
+      });
     });
   }
 
@@ -603,20 +630,23 @@ export class SeguridadTelegram {
   async cambiarPin(actual: unknown, nuevo: unknown): Promise<void> {
     const pin = validarPinNuevo(nuevo);
     await this.exigirPin(actual);
-    this.datos.pin = await hashDePin(pin, this.params);
-    // Quien sabe el PIN actual es quien manda: una espera de otra persona queda sin efecto.
-    this.datos.espera = null;
-    await this.cambio();
+    const hash = await hashDePin(pin, this.params);
+    await this.guardarCambio(() => {
+      this.datos.pin = hash;
+      // Quien sabe el PIN actual es quien manda: una espera de otra persona queda sin efecto.
+      this.datos.espera = null;
+    });
   }
 
   /** Quita el PIN (exige el actual): las acciones remotas quedan apagadas. */
   async quitarPin(actual: unknown): Promise<void> {
     await this.exigirPin(actual);
-    this.datos.pin = null;
-    this.datos.acciones = accionesApagadas();
-    this.datos.recuperacion = null;
-    this.datos.espera = null;
-    await this.cambio();
+    await this.guardarCambio(() => {
+      this.datos.pin = null;
+      this.datos.acciones = accionesApagadas();
+      this.datos.recuperacion = null;
+      this.datos.espera = null;
+    });
   }
 
   /**
@@ -641,6 +671,7 @@ export class SeguridadTelegram {
     const vacio = (v: unknown): boolean => v === undefined || v === null || v === '';
     return this.enTurno(async () => {
       let porEspera = false;
+      const codigoPrevio = this.codigo;
       if (!vacio(o.recuperacion)) this.comprobarRecuperacion(o.recuperacion);
       else if (!vacio(o.codigo)) this.comprobarCodigo(o.codigo, 'restablecer');
       else if (this.esperaCumplida()) porEspera = true;
@@ -655,16 +686,17 @@ export class SeguridadTelegram {
           'Para crear un PIN nuevo hace falta el código de recuperación, el del correo o la espera.',
         );
       }
-      this.datos.pin = await hashDePin(pin, this.params);
-      if (porEspera) this.datos.acciones = accionesApagadas();
-      this.datos.fallos = 0;
-      this.datos.nivel = 0;
-      this.datos.bloqueoDesde = null;
-      this.datos.bloqueoHasta = null;
-      this.datos.espera = null;
-      const codigo = this.renovarRecuperacion();
-      await this.cambio();
-      return codigo;
+      const hash = await hashDePin(pin, this.params);
+      return this.guardarCambio(() => {
+        this.datos.pin = hash;
+        if (porEspera) this.datos.acciones = accionesApagadas();
+        this.datos.fallos = 0;
+        this.datos.nivel = 0;
+        this.datos.bloqueoDesde = null;
+        this.datos.bloqueoHasta = null;
+        this.datos.espera = null;
+        return this.renovarRecuperacion();
+      }, codigoPrevio);
     });
   }
 
@@ -844,8 +876,9 @@ export class SeguridadTelegram {
   /** Confirma el correo con el código recibido: desde ahora es el de recuperación. */
   async confirmarVinculoCorreo(codigo: unknown): Promise<void> {
     const c = this.comprobarCodigo(codigo, 'vincular');
-    this.datos.correo = c.correo;
-    await this.cambio();
+    await this.guardarCambio(() => {
+      this.datos.correo = c.correo;
+    }, c);
   }
 
   /** Quita el correo de recuperación (solo la app, con confirmación y el PIN o un código, M1). */
@@ -854,9 +887,10 @@ export class SeguridadTelegram {
       throw new ErrorWolf('telegram.sin_confirmar', 'Confirme la acción en el diálogo.');
     }
     await this.autorizarCambioCorreo(o.autorizacion);
-    this.datos.correo = null;
-    if (this.codigo?.proposito === 'restablecer') this.codigo = null;
-    await this.cambio();
+    await this.guardarCambio(() => {
+      this.datos.correo = null;
+      if (this.codigo?.proposito === 'restablecer') this.codigo = null;
+    });
   }
 
   /**

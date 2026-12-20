@@ -13,8 +13,10 @@ import { TextDecoder } from 'node:util';
 import { ErrorWolf, datosPermitidos } from '../errores';
 import { abrirNuevo } from '../herramientas/salidaNueva';
 import type { Config } from '../tipos';
+import { abrirPty, type ConsolaLocal } from '../plataforma/terminalLocal';
 import { GrabadorCast, leerCast, revisarCast } from './asciicast';
 import { subirAsciinema, servidorAsciinemaValido } from './asciinema';
+import { GrabacionesTerminal, tituloGrabacion } from './grabaciones';
 import { HuellasConocidas } from './huellas';
 import { sesionesDePutty } from './putty';
 import { comprobarClavePrivada, conectarSsh, errorDeConexion, type AuthSsh } from './ssh';
@@ -32,14 +34,17 @@ import {
   VISIBILIDADES_ASCIINEMA,
   type AgenteSsh,
   type CastLeido,
+  type ConsolaDisponible,
   type DatosTerminal,
   type EstadoTerminal,
   type FaseTerminal,
+  type Grabacion,
   type HostGuardado,
   type HuellaConocida,
   type HuellaServidor,
   type OpcionesConexionTerminal,
-  type ProtocoloTerminal,
+  type OpcionesConsolaLocal,
+  type ProtocoloSesion,
   type ResultadoSubidaAsciinema,
   type ResumenGrabacion,
   type RevisionCast,
@@ -51,6 +56,10 @@ import {
 export interface DepsTerminalRemota {
   /** Ruta del known_hosts propio (`etc/ssh-huellas.json`). */
   rutaHuellas: string;
+  /** Carpeta de «Mis grabaciones». */
+  rutaGrabaciones: string;
+  /** Consolas de este equipo (capa de plataforma). */
+  consolas?(): Promise<ConsolaLocal[]>;
   leerConfig(): Promise<Config>;
   modificarConfig(fn: (c: Config) => void): Promise<void>;
   alDatos(d: DatosTerminal): void;
@@ -60,6 +69,7 @@ export interface DepsTerminalRemota {
   /** Salida de `reg query` de las sesiones de PuTTY (capa de plataforma); '' si no hay. */
   sesionesPutty?(): Promise<string>;
   /** Solo pruebas. */
+  abrirPty?: typeof abrirPty;
   fetch?: typeof fetch;
   reloj?: () => number;
   plazoConexionMs?: number;
@@ -77,7 +87,7 @@ interface Conexion {
 
 interface Sesion {
   id: string;
-  protocolo: ProtocoloTerminal;
+  protocolo: ProtocoloSesion;
   host: string;
   puerto: number;
   titulo: string;
@@ -123,9 +133,13 @@ export class TerminalRemota {
   private readonly sesiones = new Map<string, Sesion>();
   private readonly huellas: HuellasConocidas;
   private cerrandoTodo = false;
+  /** «Mis grabaciones». */
+  readonly grabaciones: GrabacionesTerminal;
+  private readonly guardando = new Set<Promise<unknown>>();
 
   constructor(private readonly d: DepsTerminalRemota) {
     this.huellas = new HuellasConocidas(d.rutaHuellas);
+    this.grabaciones = new GrabacionesTerminal(d.rutaGrabaciones);
   }
 
   // ------------------------------------------------------------------ hosts guardados
@@ -341,6 +355,28 @@ export class TerminalRemota {
     s.grabada = s.grabador;
     s.grabador = null;
     this.emitir(s, { grabacionLlena: true });
+    this.archivar(s);
+  }
+
+  /**
+   * Consola de este equipo: lo grabado va solo a «Mis grabaciones» en cuanto se detiene, por la
+   * razón que sea (Detener, `exit`, el tope, cerrar la pestaña o la app).
+   */
+  private archivar(s: Sesion): void {
+    const g = s.grabada;
+    if (s.protocolo !== 'local' || !g) return;
+    s.grabada = null;
+    if (g.eventos === 0) return;
+    const p = this.grabaciones.guardar(g.texto(), s.titulo, 'local').then(
+      (guardada) => this.emitir(s, { guardada }),
+      (e: unknown) => {
+        s.grabada ??= g;
+        const codigo = e instanceof ErrorWolf ? e.codigo : 'cast.no_guardada';
+        this.emitir(s, { noGuardada: { codigo } });
+      },
+    );
+    this.guardando.add(p);
+    void p.finally(() => this.guardando.delete(p));
   }
 
   private async leerClave(ruta: string | null | undefined): Promise<Buffer> {
@@ -354,6 +390,134 @@ export class TerminalRemota {
     } catch {
       throw new ErrorWolf('ssh.clave_ilegible', 'El archivo no es una clave privada válida.');
     }
+  }
+
+  private comprobarTope(): void {
+    if (this.abiertas < LIMITES_TERMINAL.sesiones) return;
+    throw new ErrorWolf('terminal.demasiadas_sesiones', 'Hay demasiadas sesiones abiertas.', {
+      maximo: LIMITES_TERMINAL.sesiones,
+    });
+  }
+
+  private crearSesion(
+    o: Pick<Sesion, 'protocolo' | 'host' | 'puerto' | 'titulo' | 'columnas' | 'filas'>,
+  ): Sesion {
+    const s: Sesion = {
+      ...o,
+      id: randomBytes(16).toString('hex'),
+      fase: 'conectando',
+      conexion: null,
+      decodificador: new TextDecoder('utf-8'),
+      ecoLocal: o.protocolo === 'telnet' ? true : null,
+      pendiente: '',
+      temporizador: null,
+      grabador: null,
+      grabada: null,
+      huellaPendiente: null,
+      esperas: [],
+      pausa: null,
+      cerradaEn: 0,
+      caducidad: null,
+    };
+    this.sesiones.set(s.id, s);
+    return s;
+  }
+
+  /** La conexión (o la consola) terminó: lo último que escribió, el aviso y su caducidad. */
+  private terminada(s: Sesion, error?: ErrorWolf, extra: Partial<EstadoTerminal> = {}): void {
+    // Una pestaña que la persona ya cerró no avisa de nada más.
+    if (s.fase === 'cerrado' || !this.sesiones.has(s.id)) return;
+    const resto = s.decodificador.decode();
+    if (resto) this.mostrar(s, resto, true);
+    this.vaciar(s);
+    s.fase = 'cerrado';
+    s.conexion = null;
+    s.cerradaEn = Date.now();
+    if (s.pausa) clearTimeout(s.pausa);
+    s.pausa = null;
+    this.resolverEsperas(s, false);
+    // Una sesión cerrada se conserva un tiempo (reconectar, guardar lo grabado) y luego se olvida.
+    s.caducidad = setTimeout(() => this.olvidar(s), LIMITES_TERMINAL.caducidadCerradaMs);
+    s.caducidad.unref?.();
+    if (s.huellaPendiente) {
+      clearTimeout(s.huellaPendiente.temporizador);
+      s.huellaPendiente.resolver(false);
+      s.huellaPendiente = null;
+    }
+    // Lo grabado no se pierde al caerse la conexión: queda para guardarlo.
+    if (s.grabador) {
+      s.grabada = s.grabador;
+      s.grabador = null;
+    }
+    const datos = error ? datosDe(error) : undefined;
+    const err = error ? { codigo: error.codigo, ...(datos ? { datos } : {}) } : undefined;
+    this.emitir(s, { ...(err ? { error: err } : {}), ...extra });
+    this.archivar(s);
+    this.podarCerradas();
+  }
+
+  // ------------------------------------------------------------------ consola de este equipo
+
+  /** Consolas de este equipo que se pueden abrir para grabar (la recomendada primero). */
+  async consolas(): Promise<ConsolaDisponible[]> {
+    return ((await this.d.consolas?.()) ?? []).map(({ id, nombre }) => ({ id, nombre }));
+  }
+
+  /**
+   * Abre una consola de ESTE equipo, con los permisos de la persona, en la carpeta indicada. Solo
+   * con `confirmado === true` (un clic en la ventana): ni la IA ni los chats llegan aquí.
+   */
+  async abrirLocal(o: OpcionesConsolaLocal, confirmado: unknown): Promise<{ id: string }> {
+    confirmacion(confirmado);
+    if (this.cerrandoTodo) throw sinSesion();
+    const consola = ((await this.d.consolas?.()) ?? []).find((c) => c.id === o.consola);
+    if (!consola) {
+      throw new ErrorWolf('terminal.no_instalada', 'Esa terminal no está instalada.', {
+        nombre: typeof o.consola === 'string' ? o.consola.slice(0, 40) : '?',
+      });
+    }
+    const carpeta = await stat(o.carpeta).catch(() => null);
+    if (!path.isAbsolute(o.carpeta) || !carpeta?.isDirectory()) {
+      throw new ErrorWolf('herramientas.carpeta_sitio_inexistente', 'La carpeta no existe.');
+    }
+    this.comprobarTope();
+    const { columnas: lc, filas: lf } = LIMITES_TERMINAL;
+    const s = this.crearSesion({
+      protocolo: 'local',
+      host: '',
+      puerto: 0,
+      titulo: tituloGrabacion(o.titulo) || `${consola.nombre} · ${path.basename(o.carpeta)}`,
+      columnas: entero(o.columnas, lc.min, lc.max) ?? 80,
+      filas: entero(o.filas, lf.min, lf.max) ?? 24,
+    });
+    if (o.grabar === true) this.empezarGrabador(s, o.entrada === true);
+    try {
+      s.conexion = await (this.d.abrirPty ?? abrirPty)({
+        programa: consola.programa,
+        args: consola.args,
+        cwd: o.carpeta,
+        // CHERE_INVOKING: Git Bash se queda en la carpeta en lugar de ir a la personal.
+        env: { ...o.env, ...(consola.id === 'git-bash' ? { CHERE_INVOKING: '1' } : {}) },
+        columnas: s.columnas,
+        filas: s.filas,
+        alDatos: (b) => {
+          if (this.sesiones.has(s.id)) this.recibir(s, b);
+        },
+        alCerrar: () => this.terminada(s),
+      });
+    } catch (e) {
+      this.olvidar(s);
+      throw e;
+    }
+    // La app se cerró mientras se abría.
+    if (!this.sesiones.has(s.id)) {
+      s.conexion.cerrar();
+      throw sinSesion();
+    }
+    s.fase = 'conectado';
+    this.emitir(s);
+    this.resolverEsperas(s, true);
+    return { id: s.id };
   }
 
   /**
@@ -380,12 +544,7 @@ export class TerminalRemota {
     const columnas =
       entero(o.columnas, LIMITES_TERMINAL.columnas.min, LIMITES_TERMINAL.columnas.max) ?? 80;
     const filas = entero(o.filas, LIMITES_TERMINAL.filas.min, LIMITES_TERMINAL.filas.max) ?? 24;
-    const activas = [...this.sesiones.values()].filter((s) => s.fase !== 'cerrado').length;
-    if (activas >= LIMITES_TERMINAL.sesiones) {
-      throw new ErrorWolf('terminal.demasiadas_sesiones', 'Hay demasiadas sesiones abiertas.', {
-        maximo: LIMITES_TERMINAL.sesiones,
-      });
-    }
+    this.comprobarTope();
 
     let auth: AuthSsh | null = null;
     let usuario = '';
@@ -414,62 +573,18 @@ export class TerminalRemota {
       }
     }
 
-    const id = randomBytes(16).toString('hex');
-    const s: Sesion = {
-      id,
+    const s = this.crearSesion({
       protocolo,
       host,
       puerto: o.puerto,
       titulo: protocolo === 'ssh' ? `${usuario}@${host}` : host,
-      fase: 'conectando',
       columnas,
       filas,
-      conexion: null,
-      decodificador: new TextDecoder('utf-8'),
-      ecoLocal: protocolo === 'telnet' ? true : null,
-      pendiente: '',
-      temporizador: null,
-      grabador: null,
-      grabada: null,
-      huellaPendiente: null,
-      esperas: [],
-      pausa: null,
-      cerradaEn: 0,
-      caducidad: null,
-    };
-    this.sesiones.set(id, s);
+    });
+    const id = s.id;
     this.emitir(s);
-
-    const alCerrar = (error?: ErrorWolf, extra: Partial<EstadoTerminal> = {}): void => {
-      if (s.fase === 'cerrado') return;
-      this.vaciar(s);
-      const resto = s.decodificador.decode();
-      if (resto) this.d.alDatos({ id, datos: resto });
-      s.fase = 'cerrado';
-      s.conexion = null;
-      s.cerradaEn = Date.now();
-      if (s.pausa) clearTimeout(s.pausa);
-      s.pausa = null;
-      this.resolverEsperas(s, false);
-      // Una sesión cerrada se conserva un tiempo (reconectar, guardar lo grabado) y luego se olvida.
-      s.caducidad = setTimeout(() => this.olvidar(s), LIMITES_TERMINAL.caducidadCerradaMs);
-      s.caducidad.unref?.();
-      if (s.huellaPendiente) {
-        clearTimeout(s.huellaPendiente.temporizador);
-        s.huellaPendiente.resolver(false);
-        s.huellaPendiente = null;
-      }
-      // Lo grabado no se pierde al caerse la conexión: queda para guardarlo.
-      if (s.grabador) {
-        s.grabada = s.grabador;
-        s.grabador = null;
-      }
-      const err = error
-        ? { codigo: error.codigo, ...(datosDe(error) ? { datos: datosDe(error)! } : {}) }
-        : undefined;
-      this.emitir(s, { ...(err ? { error: err } : {}), ...extra });
-      this.podarCerradas();
-    };
+    const alCerrar = (error?: ErrorWolf, extra: Partial<EstadoTerminal> = {}): void =>
+      this.terminada(s, error, extra);
 
     if (protocolo === 'telnet') {
       s.conexion = conectarTelnet({
@@ -586,6 +701,11 @@ export class TerminalRemota {
       s.huellaPendiente = null;
     }
     this.resolverEsperas(s, false);
+    if (s.protocolo === 'local') {
+      s.grabada = s.grabador ?? s.grabada;
+      s.grabador = null;
+      this.archivar(s);
+    }
     this.olvidar(s);
   }
 
@@ -603,8 +723,8 @@ export class TerminalRemota {
     }
   }
 
-  /** Al cerrar la app: corta todas las sesiones y no deja abrir más. */
-  cerrarTodo(): void {
+  /** Al cerrar la app: corta todas las sesiones, no deja abrir más y termina de guardar. */
+  async cerrarTodo(): Promise<void> {
     this.cerrandoTodo = true;
     for (const id of [...this.sesiones.keys()]) {
       try {
@@ -613,6 +733,7 @@ export class TerminalRemota {
         // sigue con las demás
       }
     }
+    await Promise.all([...this.guardando]);
   }
 
   get abiertas(): number {
@@ -625,15 +746,19 @@ export class TerminalRemota {
     const s = this.sesion(id);
     if (s.grabador) throw new ErrorWolf('cast.ya_grabando', 'Esta sesión ya se está grabando.');
     if (s.fase !== 'conectado') throw sinSesion();
+    this.empezarGrabador(s, o.entrada === true);
+    this.emitir(s);
+  }
+
+  private empezarGrabador(s: Sesion, entrada: boolean): void {
     s.grabada = null;
     s.grabador = new GrabadorCast({
       columnas: s.columnas,
       filas: s.filas,
       titulo: s.titulo,
-      entrada: o.entrada === true,
+      entrada,
       ...(this.d.reloj ? { reloj: this.d.reloj } : {}),
     });
-    this.emitir(s);
   }
 
   private resumen(g: GrabadorCast): ResumenGrabacion {
@@ -653,7 +778,19 @@ export class TerminalRemota {
     s.grabada = g;
     s.grabador = null;
     this.emitir(s);
+    this.archivar(s);
     return this.resumen(g);
+  }
+
+  /** Guarda la grabación detenida en «Mis grabaciones». */
+  async guardarEnGrabaciones(id: string): Promise<Grabacion> {
+    const s = this.sesion(id);
+    const g = s.grabada;
+    if (!g) throw new ErrorWolf('cast.sin_grabacion', 'No hay ninguna grabación.');
+    const origen = s.protocolo === 'local' ? 'local' : 'remota';
+    const r = await this.grabaciones.guardar(g.texto(), s.titulo, origen);
+    s.grabada = null;
+    return r;
   }
 
   /** Guarda la grabación detenida en un archivo NUEVO (nunca pisa uno existente). */
@@ -729,7 +866,7 @@ export class TerminalRemota {
         : null;
     const contenido = await this.leerArchivoCast(ruta);
     leerCast(contenido);
-    return subirAsciinema({
+    const r = await subirAsciinema({
       servidor,
       idInstalacion,
       contenido,
@@ -739,6 +876,9 @@ export class TerminalRemota {
       version,
       ...(this.d.fetch ? { fetch: this.d.fetch } : {}),
     });
+    // Si es una de «Mis grabaciones», su enlace queda a mano en la lista.
+    await this.grabaciones.anotarEnlace(ruta, { url: r.url, visibilidad }).catch(() => undefined);
+    return r;
   }
 }
 

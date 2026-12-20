@@ -1,3 +1,4 @@
+import { r21Hi } from '../r21/hi';
 import type { TextosQa022 } from './es';
 
 /** Ronda de QA 0.2.2 (hi). Misma forma que `es.ts`. */
@@ -39,6 +40,8 @@ export const qa022Hi: TextosQa022 = {
     terminalRemota: 'सर्वर कनेक्ट रिमोट कंसोल',
     compartir: 'साझा भेजें सार्वजनिक लिंक स्थानांतरण फ़ाइलें',
     editor: 'संपादित खोलें फ़ाइल टेक्स्ट कोड',
+    grabadorTerminal: r21Hi.terminal.claves,
+    grabadorVoz: r21Hi.voz.claves,
   },
   servicios: {
     integrado: 'WolfCore Dev में शामिल',

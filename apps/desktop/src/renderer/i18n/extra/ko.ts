@@ -24,6 +24,7 @@ import { p5Ko } from '../p5/ko';
 import { p11aKo } from '../p11a/ko';
 import { p11dKo } from '../p11d/ko';
 import { r20Ko } from '../r20/ko';
+import { r21Ko } from '../r21/ko';
 import { p11cKo } from '../p11c/ko';
 import { p2Ko } from '../p2/ko';
 import { p3Ko } from '../p3/ko';
@@ -91,6 +92,7 @@ export const koExtra: TextosParciales = {
       ...githubKo.codigos,
       ...p11dKo.codigos,
       ...r20Ko.codigos,
+      ...r21Ko.codigos,
       ...piezasTerminalKo.codigos,
       ...instalacionesKo.codigos,
       ...exportarProyectoKo.codigos,
@@ -2850,6 +2852,8 @@ export const koExtra: TextosParciales = {
     lista: {
       ...p8Ko.lista,
       terminalRemota: terminalRemotaKo.lista,
+      grabadorTerminal: r21Ko.terminal.lista,
+      grabadorVoz: r21Ko.voz.lista,
       agenda: agendaKo.lista.agenda,
       reloj: agendaKo.lista.reloj,
       editorPdf: editoresKo.lista,
@@ -6812,6 +6816,7 @@ export const koExtra: TextosParciales = {
   p11a: p11aKo,
   p11d: p11dKo,
   r20: r20Ko,
+  r21: r21Ko,
   p11c: p11cKo.ui,
   p2: p2Ko,
   p3: p3Ko,

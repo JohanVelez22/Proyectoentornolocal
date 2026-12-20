@@ -17,6 +17,8 @@ import type {
   EntradaNota as EntradaAgendaNota,
   EntradaRecordatorio as EntradaAgendaRecordatorio,
   CastLeido,
+  ConsolaDisponible,
+  Grabacion,
   HostGuardado,
   HuellaConocida,
   OpcionesConexionTerminal,
@@ -3510,11 +3512,14 @@ export interface ApiEntorno {
     transcripcionCancelar(): Promise<void>;
     /** Cancela la descarga de un idioma, un programa, un modelo o una voz en curso. */
     motoresCancelarInstalacion(): Promise<void>;
-    /** Guarda texto, subtítulos o audio en un archivo nuevo; el destino sale de «Guardar como». */
+    /**
+     * Guarda texto, subtítulos o audio en un archivo nuevo; el destino sale de «Guardar como». Con
+     * `ogg` los datos son un WAV que el núcleo comprime.
+     */
     guardarSalidaVoz(
       destino: string,
       datos: string | Uint8Array,
-      tipo: 'txt' | 'srt' | 'wav',
+      tipo: 'txt' | 'srt' | 'wav' | 'ogg',
     ): Promise<{ archivo: string; bytes: number }>;
     /**
      * Instala el programa de mejora desde el catálogo (release oficial, con huella). Mientras la
@@ -3952,6 +3957,39 @@ export interface ApiEntorno {
     ): Promise<ResultadoSubidaAsciinema>;
     /** Abre en el navegador del sistema la página para vincular este equipo a su cuenta. */
     vincularAsciinema(servidor: string | null, confirmado: true): Promise<void>;
+  };
+  /**
+   * Grabador de terminal: consolas de este equipo y «Mis grabaciones». La consola abierta es una
+   * sesión más (`terminalRemota.escribir`, `iniciarGrabacion`, `terminal:datos`…); al detenerse, lo
+   * grabado se guarda solo y llega en `terminal:estado` como `guardada`.
+   */
+  grabadorTerminal: {
+    consolas(): Promise<ConsolaDisponible[]>;
+    /** Diálogo para elegir la carpeta donde se abre la consola. */
+    elegirCarpeta(): Promise<string | null>;
+    /** Abre una consola de este equipo (en la carpeta personal si no hay proyecto ni carpeta). */
+    abrir(
+      o: {
+        consola: string;
+        sitioId?: string | null;
+        carpeta?: string | null;
+        columnas: number;
+        filas: number;
+        titulo?: string | null;
+        grabar?: boolean;
+        entrada?: boolean;
+      },
+      confirmado: true,
+    ): Promise<{ id: string }>;
+    grabaciones(): Promise<Grabacion[]>;
+    guardar(id: string): Promise<Grabacion>;
+    renombrar(archivo: string, titulo: string): Promise<Grabacion>;
+    borrar(archivo: string, confirmado: true): Promise<void>;
+    /** Diálogo para copiar un .cast a «Mis grabaciones»; null si se cancela. */
+    importar(): Promise<Grabacion | null>;
+    /** «Guardar como» de una copia; null si se cancela. */
+    exportar(archivo: string): Promise<{ ruta: string } | null>;
+    abrirCarpeta(): Promise<void>;
   };
   /**
    * Agenda (P10): calendario, recordatorios y notas locales, `.ics` y la vista de solo lectura de
@@ -5314,6 +5352,16 @@ export const RUTAS_IPC = [
   'terminalRemota.guardarServidorAsciinema',
   'terminalRemota.subirAsciinema',
   'terminalRemota.vincularAsciinema',
+  'grabadorTerminal.consolas',
+  'grabadorTerminal.elegirCarpeta',
+  'grabadorTerminal.abrir',
+  'grabadorTerminal.grabaciones',
+  'grabadorTerminal.guardar',
+  'grabadorTerminal.renombrar',
+  'grabadorTerminal.borrar',
+  'grabadorTerminal.importar',
+  'grabadorTerminal.exportar',
+  'grabadorTerminal.abrirCarpeta',
   'agenda.estado',
   'agenda.crearEvento',
   'agenda.editarEvento',
