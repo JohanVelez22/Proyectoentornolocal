@@ -71,6 +71,8 @@ export const TEXTOS: TextosTelegram = {
   soloPin: 'SOLO_PIN',
   avisoCorreoCambiado: 'AVISO_CORREO_CAMBIADO',
   avisoCorreoQuitado: 'AVISO_CORREO_QUITADO',
+  avisoEsperaPin: 'AVISO_ESPERA_PIN',
+  esperaCancelada: 'ESPERA_CANCELADA',
   nubeEnApp: 'NUBE_EN_APP',
   mensajePrueba: 'MENSAJE_PRUEBA',
   preguntaRechazada: 'RECHAZADA',

@@ -55,6 +55,7 @@ export type MetodoTelegram =
   | 'getFile'
   | 'deleteMessage'
   | 'sendVoice'
+  | 'sendPhoto'
   | 'getWebhookInfo'
   | 'deleteWebhook';
 
@@ -69,6 +70,7 @@ const METODOS: readonly MetodoTelegram[] = [
   'deleteMessage',
   // Respuesta con voz (solo al chat vinculado) y el arreglo del conflicto 409 con un webhook.
   'sendVoice',
+  'sendPhoto',
   'getWebhookInfo',
   'deleteWebhook',
 ];
@@ -126,6 +128,27 @@ export interface ActualizacionTelegram {
   pulsacion?: PulsacionTelegram;
 }
 
+/**
+ * Lo que el servicio de mensajería necesita de su cliente. Lo cumple el de Telegram y también el de
+ * WhatsApp (`whatsapp/chat.ts`): un solo servicio, las mismas órdenes y el mismo PIN.
+ */
+export type ClienteMensajeria = Pick<
+  ClienteTelegram,
+  | 'getMe'
+  | 'getUpdates'
+  | 'infoWebhook'
+  | 'quitarWebhook'
+  | 'enviar'
+  | 'enviarFoto'
+  | 'enviarVoz'
+  | 'escribiendo'
+  | 'borrarMensaje'
+  | 'quitarBotones'
+  | 'responderPulsacion'
+  | 'rutaArchivo'
+  | 'descargar'
+>;
+
 export interface BotonTelegram {
   texto: string;
   datos: string;
@@ -140,6 +163,16 @@ export interface OpcionesClienteTelegram {
 
 /** Tope de una nota de voz que se envía (Telegram admite hasta 50 MB; una respuesta pesa mucho menos). */
 export const MAX_VOZ_ENVIO = 10 * 1024 * 1024;
+
+/** Tope de una foto que se envía (el de Telegram para `sendPhoto`). */
+export const MAX_FOTO_ENVIO = 10 * 1024 * 1024;
+
+/** Formato de una imagen por sus primeros bytes; null si no es PNG ni JPEG. */
+export function tipoDeImagen(b: unknown): 'png' | 'jpeg' | null {
+  if (!(b instanceof Uint8Array) || b.byteLength < 8) return null;
+  if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return 'png';
+  return b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff ? 'jpeg' : null;
+}
 
 /** Tope de bytes de una foto que se elige de las que ofrece Telegram (la imagen se vuelve a medir). */
 export const MAX_BYTES_FOTO_TELEGRAM = 5 * 1024 * 1024;
@@ -610,6 +643,24 @@ export class ClienteTelegram {
     f.set('duration', String(Math.max(1, Math.round(duracion))));
     f.set('voice', new Blob([new Uint8Array(ogg)], { type: 'audio/ogg' }), 'respuesta.ogg');
     const r = objeto(await this.llamar('sendVoice', f, { extraMs: PLAZO_TELEGRAM_MS }));
+    return entero(r?.['message_id']);
+  }
+
+  /** Una imagen (la captura que pidió el chat aprobado), con su leyenda en texto plano. */
+  async enviarFoto(chatId: number, imagen: Uint8Array, leyenda = ''): Promise<number | null> {
+    const tipo = tipoDeImagen(imagen);
+    if (tipo === null || imagen.byteLength > MAX_FOTO_ENVIO) {
+      throw new ErrorWolf('telegram.argumento_invalido', 'Imagen no válida.', { campo: 'foto' });
+    }
+    const f = new FormData();
+    f.set('chat_id', String(chatId));
+    if (leyenda !== '') f.set('caption', leyenda.slice(0, 1000));
+    f.set(
+      'photo',
+      new Blob([new Uint8Array(imagen)], { type: `image/${tipo}` }),
+      `captura.${tipo === 'png' ? 'png' : 'jpg'}`,
+    );
+    const r = objeto(await this.llamar('sendPhoto', f, { extraMs: PLAZO_TELEGRAM_MS }));
     return entero(r?.['message_id']);
   }
 

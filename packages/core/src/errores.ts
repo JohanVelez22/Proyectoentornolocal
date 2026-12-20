@@ -1069,6 +1069,11 @@ export const PARAMETROS_ERROR = {
   'whatsapp.sin_red': [],
   'whatsapp.sin_confirmar': [],
   'whatsapp.incompleto': [],
+  // Conversar por WhatsApp: WAHA en un contenedor de este equipo, o la API oficial con webhook
+  'whatsapp.waha_fallo': [],
+  'whatsapp.waha_puerto': [],
+  'whatsapp.secreto_invalido': [],
+  'whatsapp.webhook_rechazado': [],
   // G3t: Telegram (avisos y órdenes desde un chat aprobado)
   'telegram.token_invalido': [],
   'telegram.token_rechazado': [],
@@ -1098,6 +1103,8 @@ export const PARAMETROS_ERROR = {
   'telegram.correo_envio': ['motivo'],
   'telegram.seguridad_no_guardada': [],
   'telegram.autorizacion_requerida': [],
+  'telegram.prueba_requerida': [],
+  'telegram.recuperacion_incorrecta': [],
   // El agente que propone cambios en los proyectos
   'agente.ruta': ['ruta'],
   'agente.secreto': ['ruta'],

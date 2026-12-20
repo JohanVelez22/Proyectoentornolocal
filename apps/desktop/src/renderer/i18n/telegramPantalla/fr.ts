@@ -128,7 +128,7 @@ export const telegramPantallaFr: TextosTelegramPantalla = {
   seguridad: {
     pinTitulo: 'PIN des actions à distance',
     pinAyuda:
-      'Les actions depuis Telegram demandent ce PIN. Il se crée et se modifie seulement ici, jamais depuis le chat. Seule une empreinte chiffrée (scrypt) est gardée : personne ne peut le lire.',
+      'Les actions depuis Telegram / WhatsApp demandent ce PIN. Il se crée et se modifie seulement ici, jamais depuis le chat. Seule une empreinte chiffrée (scrypt) est gardée : personne ne peut le lire.',
     sinPin: 'Il n’y a pas encore de PIN : les actions à distance ne peuvent pas être utilisées.',
     conPin: 'PIN créé. Il vous reste {n} essais avant le blocage.',
     pinNuevo: 'Nouveau PIN',
@@ -153,16 +153,13 @@ export const telegramPantallaFr: TextosTelegramPantalla = {
     comoFunciona:
       'Après 5 PIN incorrects, les actions sont bloquées {minutos} min (et le double à chaque fois). Le message contenant le PIN est effacé du chat dès son arrivée.',
     olvidoTitulo: 'PIN oublié ?',
-    olvidoAyuda: 'Il ne peut être réinitialisé qu’ici, sur cet ordinateur. Telegram sera averti.',
     olvidoConCorreo: 'Un code sera envoyé à {correo}. Saisissez-le ici avec le nouveau PIN.',
-    olvidoSinCorreo:
-      'Il n’y a pas d’e-mail de récupération : en confirmant, le nouveau PIN remplace l’ancien.',
     enviarCodigo: 'Envoyer le code',
     codigo: 'Code reçu par e-mail',
     restablecer: 'Réinitialiser le PIN',
     restablecerTitulo: 'Réinitialiser le PIN ?',
     restablecerTexto:
-      'L’ancien PIN ne fonctionnera plus, le blocage sera levé et Telegram sera averti.',
+      'L’ancien PIN ne fonctionnera plus, le blocage sera levé et Telegram / WhatsApp sera averti.',
     restablecido: 'PIN réinitialisé.',
     codigoEnviado: 'Code envoyé. Consultez votre e-mail : il est valable 10 minutes.',
     correoTitulo: 'E-mail de récupération (facultatif)',
@@ -182,7 +179,6 @@ export const telegramPantallaFr: TextosTelegramPantalla = {
     cambiarCorreo: 'Changer l’e-mail',
     quitarCorreo: 'Supprimer l’e-mail',
     quitarCorreoTitulo: 'Supprimer l’e-mail de récupération ?',
-    quitarCorreoTexto: 'Si vous oubliez le PIN, vous pourrez le réinitialiser ici sans code.',
     restantes: 'Vous pouvez demander encore {n} codes cette heure-ci.',
     autorizarAyuda:
       'Pour changer ou supprimer l’e-mail, saisissez votre PIN actuel ou le code qui sera envoyé à {correo}.',

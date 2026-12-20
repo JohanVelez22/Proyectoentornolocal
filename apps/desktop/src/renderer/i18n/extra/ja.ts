@@ -23,6 +23,7 @@ import { p4Ja } from '../p4/ja';
 import { p5Ja } from '../p5/ja';
 import { p11aJa } from '../p11a/ja';
 import { p11dJa } from '../p11d/ja';
+import { r20Ja } from '../r20/ja';
 import { p11cJa } from '../p11c/ja';
 import { p2Ja } from '../p2/ja';
 import { p3Ja } from '../p3/ja';
@@ -90,6 +91,7 @@ export const jaExtra: TextosParciales = {
       ...editoresJa.codigos,
       ...githubJa.codigos,
       ...p11dJa.codigos,
+      ...r20Ja.codigos,
       ...piezasTerminalJa.codigos,
       ...instalacionesJa.codigos,
       ...exportarProyectoJa.codigos,
@@ -6980,6 +6982,7 @@ export const jaExtra: TextosParciales = {
   p5: p5Ja,
   p11a: p11aJa,
   p11d: p11dJa,
+  r20: r20Ja,
   p11c: p11cJa.ui,
   p2: p2Ja,
   p3: p3Ja,

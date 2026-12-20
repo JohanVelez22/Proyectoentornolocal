@@ -61,6 +61,8 @@ const LISTO = {
 async function montar(inicial: unknown) {
   const whatsapp = {
     estado: vi.fn(async () => inicial),
+    // «Conversar» tiene sus pruebas aparte (ronda-20-dic-dom).
+    conversacion: vi.fn(() => new Promise(() => undefined)),
     configurar: vi.fn(async () => inicial),
     guardarToken: vi.fn(async () => inicial),
     borrarToken: vi.fn(async () => inicial),
@@ -68,7 +70,11 @@ async function montar(inicial: unknown) {
     probarEnvio: vi.fn(async () => inicial),
     desvincular: vi.fn(async () => inicial),
   };
-  const api = { whatsapp, sistema: { abrirUrl: vi.fn(async () => undefined) } };
+  const api = {
+    whatsapp,
+    on: () => () => undefined,
+    sistema: { abrirUrl: vi.fn(async () => undefined) },
+  };
   (window as unknown as { entorno: unknown }).entorno = api;
   const el = document.createElement('div');
   document.body.appendChild(el);
@@ -121,7 +127,7 @@ describe('Control remoto (P11)', () => {
     expect(v).toMatch(/<PanelWhatsApp \/>/);
     const panel = fuente('componentes', 'remoto', 'PanelWhatsApp.vue');
     expect(panel).toMatch(/<AsistentePasos/);
-    // Solo la API oficial de Meta: nada de bibliotecas que automatizan WhatsApp Web.
+    // La ventana no habla con WhatsApp: ninguna biblioteca que automatice WhatsApp Web.
     expect(panel).not.toMatch(/whatsapp-web|baileys|wppconnect|venom/i);
   });
 });
@@ -130,7 +136,7 @@ describe('Asistente de WhatsApp (P11)', () => {
   it('sin configurar: explica qué cuesta y qué necesita, y el primer paso es el que toca', async () => {
     const { el } = await montar(estado());
     expect(q(el, 'whatsapp-costes')?.textContent).toContain('Meta cobra');
-    expect(q(el, 'whatsapp-solo-avisos')?.textContent).toContain('solo se envían avisos');
+    expect(q(el, 'whatsapp-conversar')).not.toBeNull();
     expect(paso(el, 'cuenta')).toBe('pendiente');
     expect(el.querySelector('[data-paso="cuenta"]')?.getAttribute('aria-current')).toBe('step');
     expect(q(el, 'whatsapp-id-numero')).not.toBeNull();

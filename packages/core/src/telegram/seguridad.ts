@@ -12,6 +12,9 @@
  * - El código de recuperación por correo: 8 dígitos de `crypto.randomInt`, guardado solo como HMAC
  *   en memoria, vale 10 min, un solo uso y 5 intentos. Como mucho 3 códigos por hora (en disco).
  *   Se envía SIEMPRE al correo vinculado, nunca a Telegram.
+ * - PIN olvidado: estar sentado frente al equipo NO basta. Hace falta el código de recuperación (se
+ *   enseña una sola vez al crear el PIN y solo se guarda su HMAC), el código del correo vinculado o,
+ *   sin ninguno de los dos, una espera de 24 h que se avisa al chat y se puede cancelar.
  */
 import {
   createHmac,
@@ -35,6 +38,10 @@ export const ACCIONES_REMOTAS = [
   'detener_proceso',
   // P4b: crear, editar y borrar recordatorios de la Agenda (apagada por omisión, como las demás).
   'agenda',
+  // Proyectos por chat: abrir o cerrar su enlace público, ver su Git y la pantalla del equipo.
+  'tunel',
+  'git',
+  'captura',
 ] as const;
 export type AccionRemota = (typeof ACCIONES_REMOTAS)[number];
 
@@ -56,6 +63,12 @@ export const CADUCIDAD_CODIGO_MS = 10 * 60_000;
 export const MAX_INTENTOS_CODIGO = 5;
 export const MAX_SOLICITUDES_CODIGO_HORA = 3;
 const HORA_MS = 3_600_000;
+
+/** Espera de seguridad para quien no tiene ni el código de recuperación ni el correo. */
+export const ESPERA_RECUPERACION_MS = 24 * HORA_MS;
+/** Código de recuperación: 16 símbolos sin los que se confunden (0/O, 1/I/L): unos 79 bits. */
+const ALFABETO_RECUPERACION = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const LARGO_RECUPERACION = 16;
 
 const FORMATO_PIN = new RegExp(`^\\d{${PIN_MIN},${PIN_MAX}}$`);
 const FORMATO_CODIGO = new RegExp(`^\\d{${DIGITOS_CODIGO}}$`);
@@ -90,6 +103,10 @@ interface DatosSeguridad {
   correo: CorreoRecuperacion | null;
   /** Horas (ms) de las últimas solicitudes de código: el límite sobrevive a un reinicio. */
   solicitudes: number[];
+  /** HMAC del código de recuperación (nunca el código), o null si no se ha creado. */
+  recuperacion: { sal: string; hmac: string } | null;
+  /** Espera de 24 h en curso para crear un PIN nuevo sin otra prueba. */
+  espera: { desde: number; hasta: number } | null;
 }
 
 /** `autorizar`: código al correo ACTUAL que permite cambiarlo o quitarlo (M1). */
@@ -125,6 +142,10 @@ export interface EstadoSeguridadTelegram {
   codigoPendiente: PropositoCodigo | null;
   /** Códigos que todavía se pueden pedir en esta hora. */
   solicitudesRestantes: number;
+  /** Hay un código de recuperación guardado (su valor solo se enseñó una vez). */
+  codigoRecuperacion: boolean;
+  /** Espera de seguridad pedida: cuándo termina (ISO) y si ya se cumplió. */
+  espera: { hasta: string; cumplida: boolean } | null;
 }
 
 export type ResultadoPin =
@@ -171,6 +192,8 @@ const datosPorOmision = (): DatosSeguridad => ({
   bloqueoHasta: null,
   correo: null,
   solicitudes: [],
+  recuperacion: null,
+  espera: null,
 });
 
 const objeto = (v: unknown): Record<string, unknown> | null =>
@@ -228,8 +251,28 @@ function leerDatos(crudo: unknown): DatosSeguridad {
       .filter((x): x is number => enteroEn(x, 0, Number.MAX_SAFE_INTEGER) !== null)
       .slice(-MAX_SOLICITUDES_CODIGO_HORA);
   }
-  // Sin PIN no hay acción que valga.
-  if (d.pin === null) d.acciones = accionesApagadas();
+  const r = objeto(o['recuperacion']);
+  if (
+    typeof r?.['sal'] === 'string' &&
+    typeof r['hmac'] === 'string' &&
+    /^[A-Za-z0-9+/=]{16,64}$/.test(r['sal']) &&
+    /^[A-Za-z0-9+/=]{40,64}$/.test(r['hmac'])
+  ) {
+    d.recuperacion = { sal: r['sal'], hmac: r['hmac'] };
+  }
+  const es = objeto(o['espera']);
+  const desde = enteroEn(es?.['desde'], 0, Number.MAX_SAFE_INTEGER);
+  const hasta = enteroEn(es?.['hasta'], 0, Number.MAX_SAFE_INTEGER);
+  // Una espera más corta de lo debido en el archivo no se acepta.
+  if (desde !== null && hasta !== null && hasta - desde >= ESPERA_RECUPERACION_MS) {
+    d.espera = { desde, hasta };
+  }
+  // Sin PIN no hay acción que valga ni nada que recuperar.
+  if (d.pin === null) {
+    d.acciones = accionesApagadas();
+    d.recuperacion = null;
+    d.espera = null;
+  }
   return d;
 }
 
@@ -237,6 +280,27 @@ function leerDatos(crudo: unknown): DatosSeguridad {
 export function esFormatoPin(v: unknown): v is string {
   return typeof v === 'string' && FORMATO_PIN.test(v);
 }
+
+/** Un código de recuperación nuevo: «ABCD-EFGH-JKMN-PQRS». */
+function nuevoCodigoRecuperacion(): string {
+  const letras = Array.from(
+    { length: LARGO_RECUPERACION },
+    () => ALFABETO_RECUPERACION[randomInt(0, ALFABETO_RECUPERACION.length)]!,
+  ).join('');
+  return letras.match(/.{4}/g)!.join('-');
+}
+
+/** Lo escrito por la persona, sin guiones ni espacios y en mayúsculas. */
+const normalizarRecuperacion = (v: unknown): string =>
+  typeof v === 'string'
+    ? v
+        .toUpperCase()
+        .replace(/[^A-Z0-9]/g, '')
+        .slice(0, 64)
+    : '';
+
+const hmacRecuperacion = (codigo: string, sal: string): Buffer =>
+  createHmac('sha256', Buffer.from(sal, 'base64')).update(normalizarRecuperacion(codigo)).digest();
 
 function scryptAsync(clave: string, sal: Buffer, p: ParametrosScrypt): Promise<Buffer> {
   const opciones: ScryptOptions = {
@@ -313,6 +377,13 @@ export class SeguridadTelegram {
         0,
         MAX_SOLICITUDES_CODIGO_HORA - this.solicitudesRecientes().length,
       ),
+      codigoRecuperacion: this.datos.recuperacion !== null,
+      espera: this.datos.espera
+        ? {
+            hasta: new Date(this.datos.espera.hasta).toISOString(),
+            cumplida: this.esperaCumplida(),
+          }
+        : null,
     };
   }
 
@@ -467,16 +538,64 @@ export class SeguridadTelegram {
     });
   }
 
-  /** Crea el PIN (solo si no hay uno). */
-  async crearPin(nuevo: unknown): Promise<void> {
+  /** Pone un código de recuperación nuevo (el anterior deja de valer) y lo devuelve UNA vez. */
+  private renovarRecuperacion(): string {
+    const codigo = nuevoCodigoRecuperacion();
+    const sal = randomBytes(32).toString('base64');
+    this.datos.recuperacion = { sal, hmac: hmacRecuperacion(codigo, sal).toString('base64') };
+    return codigo;
+  }
+
+  /** Crea (o renueva) el código de recuperación: exige el PIN actual. */
+  async crearCodigoRecuperacion(actual: unknown): Promise<string> {
+    await this.exigirPin(actual);
+    const codigo = this.renovarRecuperacion();
+    await this.escribir();
+    await this.cambio();
+    return codigo;
+  }
+
+  private esperaCumplida(): boolean {
+    const e = this.datos.espera;
+    const t = this.d.ahora();
+    // Con el reloj atrasado por debajo del inicio no se da por cumplida.
+    return e !== null && t >= e.hasta && t >= e.desde;
+  }
+
+  /** Empieza la espera de 24 h (una ya empezada no se acorta ni se alarga). */
+  async pedirEspera(confirmado: unknown): Promise<{ hasta: number; nueva: boolean }> {
+    if (confirmado !== true) {
+      throw new ErrorWolf('telegram.sin_confirmar', 'Confirme la acción en el diálogo.');
+    }
+    if (this.datos.pin === null) throw new ErrorWolf('telegram.sin_pin', 'Primero cree un PIN.');
+    if (this.datos.espera) return { hasta: this.datos.espera.hasta, nueva: false };
+    const desde = this.d.ahora();
+    this.datos.espera = { desde, hasta: desde + ESPERA_RECUPERACION_MS };
+    await this.cambio();
+    return { hasta: this.datos.espera.hasta, nueva: true };
+  }
+
+  /** Cancela la espera (desde la app o desde el chat: quien la para siempre puede). */
+  async cancelarEspera(): Promise<boolean> {
+    if (!this.datos.espera) return false;
+    this.datos.espera = null;
+    await this.cambio();
+    return true;
+  }
+
+  /** Crea el PIN (solo si no hay uno). Devuelve el código de recuperación, que no se vuelve a ver. */
+  async crearPin(nuevo: unknown): Promise<string> {
     const pin = validarPinNuevo(nuevo);
-    await this.enTurno(async () => {
+    return this.enTurno(async () => {
       if (this.datos.pin !== null) {
         throw new ErrorWolf('telegram.pin_existe', 'Ya hay un PIN: cámbielo con el actual.');
       }
       this.datos.pin = await hashDePin(pin, this.params);
       this.datos.fallos = 0;
+      this.datos.espera = null;
+      const codigo = this.renovarRecuperacion();
       await this.cambio();
+      return codigo;
     });
   }
 
@@ -485,6 +604,8 @@ export class SeguridadTelegram {
     const pin = validarPinNuevo(nuevo);
     await this.exigirPin(actual);
     this.datos.pin = await hashDePin(pin, this.params);
+    // Quien sabe el PIN actual es quien manda: una espera de otra persona queda sin efecto.
+    this.datos.espera = null;
     await this.cambio();
   }
 
@@ -493,37 +614,78 @@ export class SeguridadTelegram {
     await this.exigirPin(actual);
     this.datos.pin = null;
     this.datos.acciones = accionesApagadas();
+    this.datos.recuperacion = null;
+    this.datos.espera = null;
     await this.cambio();
   }
 
   /**
-   * PIN olvidado: SOLO desde la app de este equipo. Con un correo vinculado exige el código que se
-   * le envió; sin correo basta la confirmación del diálogo. Quita el bloqueo y los fallos.
+   * PIN olvidado: SOLO desde la app de este equipo y con una prueba de que es la persona dueña:
+   *
+   * 1. el código de recuperación (de un solo uso), o
+   * 2. el código enviado al correo vinculado, o
+   * 3. la espera de 24 h ya cumplida. Es la prueba más débil: deja las acciones remotas apagadas.
+   *
+   * Quita el bloqueo y los fallos, y devuelve un código de recuperación nuevo.
    */
   async restablecerPin(o: {
     nuevo: unknown;
     codigo?: unknown;
+    recuperacion?: unknown;
     confirmado: unknown;
-  }): Promise<void> {
+  }): Promise<string> {
     if (o.confirmado !== true) {
       throw new ErrorWolf('telegram.sin_confirmar', 'Confirme la acción en el diálogo.');
     }
     const pin = validarPinNuevo(o.nuevo);
-    if (this.datos.correo !== null) {
-      if (o.codigo === undefined || o.codigo === null || o.codigo === '') {
+    const vacio = (v: unknown): boolean => v === undefined || v === null || v === '';
+    return this.enTurno(async () => {
+      let porEspera = false;
+      if (!vacio(o.recuperacion)) this.comprobarRecuperacion(o.recuperacion);
+      else if (!vacio(o.codigo)) this.comprobarCodigo(o.codigo, 'restablecer');
+      else if (this.esperaCumplida()) porEspera = true;
+      else if (this.datos.correo !== null) {
         throw new ErrorWolf(
           'telegram.codigo_requerido',
           'Escriba el código que se envió a su correo.',
         );
+      } else {
+        throw new ErrorWolf(
+          'telegram.prueba_requerida',
+          'Para crear un PIN nuevo hace falta el código de recuperación, el del correo o la espera.',
+        );
       }
-      this.comprobarCodigo(o.codigo, 'restablecer');
+      this.datos.pin = await hashDePin(pin, this.params);
+      if (porEspera) this.datos.acciones = accionesApagadas();
+      this.datos.fallos = 0;
+      this.datos.nivel = 0;
+      this.datos.bloqueoDesde = null;
+      this.datos.bloqueoHasta = null;
+      this.datos.espera = null;
+      const codigo = this.renovarRecuperacion();
+      await this.cambio();
+      return codigo;
+    });
+  }
+
+  /**
+   * Comprueba el código de recuperación. Sin límite de intentos a propósito: con casi 80 bits no se
+   * adivina, y así el bloqueo por PIN incorrectos no deja fuera a la persona dueña.
+   */
+  private comprobarRecuperacion(valor: unknown): void {
+    const r = this.datos.recuperacion;
+    if (!r) {
+      throw new ErrorWolf('telegram.prueba_requerida', 'No hay un código de recuperación creado.');
     }
-    this.datos.pin = await hashDePin(pin, this.params);
-    this.datos.fallos = 0;
-    this.datos.nivel = 0;
-    this.datos.bloqueoDesde = null;
-    this.datos.bloqueoHasta = null;
-    await this.cambio();
+    const texto = normalizarRecuperacion(valor);
+    const ok =
+      texto.length === LARGO_RECUPERACION &&
+      timingSafeEqual(hmacRecuperacion(texto, r.sal), Buffer.from(r.hmac, 'base64'));
+    if (ok) return;
+    throw new ErrorWolf(
+      'telegram.recuperacion_incorrecta',
+      'El código de recuperación no es correcto.',
+    );
   }
 
   /** Activa o apaga acciones remotas. Activar una exige tener PIN. */
@@ -627,13 +789,14 @@ export class SeguridadTelegram {
   /**
    * M1: con un correo ya vinculado, cambiarlo o quitarlo exige el PIN actual o un código enviado a
    * ESE correo (no basta el diálogo: un renderer comprometido o alguien en el equipo podría quitar
-   * el correo y después restablecer el PIN sin código). Sin correo vinculado no hace falta nada.
+   * el correo y después restablecer el PIN sin código). Sin correo pero con PIN, vincular el primero
+   * exige ese PIN: si no, quien se siente aquí pondría SU correo y lo restablecería. Sin nada, libre.
    */
   private async autorizarCambioCorreo(a: AutorizacionCorreo | undefined): Promise<void> {
-    if (this.datos.correo === null) return;
+    if (this.datos.correo === null && this.datos.pin === null) return;
     const vacio = (v: unknown): boolean => v === undefined || v === null || v === '';
     if (a && !vacio(a.pin)) return this.exigirPin(a.pin);
-    if (a && !vacio(a.codigo)) {
+    if (a && !vacio(a.codigo) && this.datos.correo !== null) {
       this.comprobarCodigo(a.codigo, 'autorizar');
       return;
     }

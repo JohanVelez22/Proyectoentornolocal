@@ -125,7 +125,7 @@ export const telegramPantallaTr: TextosTelegramPantalla = {
   seguridad: {
     pinTitulo: 'Uzaktan işlemlerin PIN’i',
     pinAyuda:
-      'Telegram’dan yapılan işlemler bu PIN’i ister. Yalnızca burada oluşturulur ve değiştirilir, asla sohbetten değil. Yalnızca şifreli bir parmak izi (scrypt) saklanır: kimse okuyamaz.',
+      'Telegram / WhatsApp’dan yapılan işlemler bu PIN’i ister. Yalnızca burada oluşturulur ve değiştirilir, asla sohbetten değil. Yalnızca şifreli bir parmak izi (scrypt) saklanır: kimse okuyamaz.',
     sinPin: 'Henüz PIN yok: uzaktan işlemler kullanılamaz.',
     conPin: 'PIN oluşturuldu. Kilitlenmeden önce {n} deneme hakkınız var.',
     pinNuevo: 'Yeni PIN',
@@ -149,14 +149,13 @@ export const telegramPantallaTr: TextosTelegramPantalla = {
     comoFunciona:
       '5 yanlış PIN’den sonra işlemler {minutos} dk kilitlenir (her seferinde iki katı). PIN içeren mesaj gelir gelmez sohbetten silinir.',
     olvidoTitulo: 'PIN’i mi unuttunuz?',
-    olvidoAyuda: 'Yalnızca burada, bu bilgisayarda sıfırlanabilir. Telegram’a bildirilir.',
     olvidoConCorreo: '{correo} adresine bir kod gönderilecek. Yeni PIN ile birlikte buraya yazın.',
-    olvidoSinCorreo: 'Kurtarma e-postası yok: onayladığınızda yeni PIN eskisinin yerini alır.',
     enviarCodigo: 'Kodu gönder',
     codigo: 'E-postadaki kod',
     restablecer: 'PIN’i sıfırla',
     restablecerTitulo: 'PIN sıfırlansın mı?',
-    restablecerTexto: 'Eski PIN geçersiz olacak, kilit kaldırılacak ve Telegram’a bildirilecek.',
+    restablecerTexto:
+      'Eski PIN geçersiz olacak, kilit kaldırılacak ve Telegram / WhatsApp’a bildirilecek.',
     restablecido: 'PIN sıfırlandı.',
     codigoEnviado: 'Kod gönderildi. E-postanızı kontrol edin: 10 dakika geçerlidir.',
     correoTitulo: 'Kurtarma e-postası (isteğe bağlı)',
@@ -175,7 +174,6 @@ export const telegramPantallaTr: TextosTelegramPantalla = {
     cambiarCorreo: 'E-postayı değiştir',
     quitarCorreo: 'E-postayı kaldır',
     quitarCorreoTitulo: 'Kurtarma e-postası kaldırılsın mı?',
-    quitarCorreoTexto: 'PIN’i unutursanız burada kodsuz sıfırlayabilirsiniz.',
     restantes: 'Bu saat içinde {n} kod daha isteyebilirsiniz.',
     autorizarAyuda:
       'E-postayı değiştirmek veya kaldırmak için mevcut PIN’inizi ya da {correo} adresine gönderilecek kodu yazın.',

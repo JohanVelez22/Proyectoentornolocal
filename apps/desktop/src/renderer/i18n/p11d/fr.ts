@@ -44,8 +44,6 @@ export const p11dFr: TextosP11d = {
     canalEtiqueta: 'Canal de contrôle à distance',
     telegramResumen:
       'Gratuit. Il faut un compte Telegram et un bot créé avec @BotFather (environ deux minutes). Il permet de recevoir des alertes et de donner des ordres depuis votre discussion.',
-    whatsappResumen:
-      'Alertes uniquement. Utilise l’API officielle de Meta (WhatsApp Cloud API) : il faut un compte développeur Meta et Meta facture chaque alerte remise.',
     necesitaTitulo: 'Ce qu’il vous faut',
     necesita1:
       'Un compte développeur Meta et une application avec le produit WhatsApp. Leur création est gratuite.',
@@ -58,8 +56,6 @@ export const p11dFr: TextosP11d = {
     cuesta2:
       'WolfCore Dev ne facture rien et n’utilise aucun intermédiaire : les messages vont de votre ordinateur à Meta. Pour limiter la dépense, dix alertes au plus sont envoyées par heure.',
     verTarifas: 'Voir les tarifs de Meta',
-    soloAvisos:
-      'WhatsApp ne sert qu’à envoyer des alertes. Recevoir des ordres exigerait de publier un serveur sur Internet ; pour donner des ordres depuis le téléphone, utilisez Telegram. Aucun outil automatisant WhatsApp Web n’est utilisé : Meta bloque les numéros qui le font.',
     asistenteTitulo: 'Configurer les alertes WhatsApp',
     p1Titulo: 'Créez l’application chez Meta et copiez ses identifiants',
     p1Texto:

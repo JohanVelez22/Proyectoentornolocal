@@ -115,7 +115,7 @@ Otros accesos: en el menú **⋯** de un proyecto, **Copia en la nube ahora** co
 
 > La conexión directa con una cuenta de Google Drive, OneDrive o Dropbox (OAuth, sin carpeta sincronizada) queda para más adelante: necesita registrar WolfCore Dev como aplicación en cada servicio. Mientras tanto use su carpeta sincronizada o S3.
 
-## Telegram: avisos y órdenes desde el teléfono
+## Telegram y WhatsApp: avisos y órdenes desde el teléfono
 
 En **Ajustes → Avisos**, la tarjeta **Telegram** conecta WolfCore Dev con un bot propio. No abre puertos: la app solo se conecta a Telegram. El estado de la conexión se ve en **Control remoto**, en el menú.
 
@@ -124,7 +124,36 @@ En **Ajustes → Avisos**, la tarjeta **Telegram** conecta WolfCore Dev con un b
 3. Desde su cuenta, escríbale `/start` a su bot. El chat aparece en la tarjeta (nombre, @usuario e id): pulse **Aprobar** y confirme. Solo un chat privado puede usar el bot; mientras no apruebe ninguno, el bot no hace nada. **Desvincular** lo quita.
 4. Marque qué avisos quiere recibir (servicio caído, error de proyecto, receta terminada, versión nueva, salud del disco…). Como mucho llega uno por minuto del mismo tipo y 20 por hora.
 
-Desde el chat aprobado: `/estado` muestra los servicios; `/encender <servicio>` y `/apagar <servicio>` piden confirmación con botones **Sí/No** (caduca a los 60 segundos y vale una sola vez); `/nota comprar café` guarda una nota y `/alarma 7:00 despertar` crea una alarma (piden el permiso de agenda y el PIN, y la respuesta dice dónde quedó); `/ayuda` lista las órdenes. Todo lo demás que escriba lo responde Zen-Pas con sus mismas reglas y su guardia de secretos; si el modelo elegido está en la nube, el bot avisa la primera vez de que el texto sale del equipo. No hay órdenes de administrador, borrar, instalar ni túneles públicos. La tarjeta guarda un registro local, que puede borrar.
+Desde el chat aprobado: `/estado` muestra los servicios; `/encender <servicio>` y `/apagar <servicio>` piden confirmación con botones **Sí/No** (caduca a los 60 segundos y vale una sola vez); `/nota comprar café` guarda una nota y `/alarma 7:00 despertar` crea una alarma (piden el permiso de agenda y el PIN, y la respuesta dice dónde quedó); `/ayuda` lista las órdenes. Todo lo demás que escriba lo responde Zen-Pas con sus mismas reglas y su guardia de secretos; si el modelo elegido está en la nube, el bot avisa la primera vez de que el texto sale del equipo. No hay órdenes de administrador, ni para borrar o instalar. La tarjeta guarda un registro local, que puede borrar.
+
+**Qué puede pedir.** Las mismas órdenes valen en Telegram y en WhatsApp:
+
+| Orden | Qué hace | ¿Pide el PIN? |
+| --- | --- | --- |
+| `/estado`, `/servicios`, `/disco`, `/eventos` | Consultar el equipo | No |
+| `/proyectos` | Sus proyectos y si están encendidos | No |
+| `/encender`, `/apagar`, `/reiniciar <servicio>` | Servicios | Sí |
+| `/git <proyecto>` | Rama, cambios sin guardar y últimos commits (solo lee) | Sí |
+| `/captura` | Una foto de la pantalla de este equipo | Sí |
+| `/tunel <proyecto>`, `/cerrar_tunel <proyecto>` | Abrir o cerrar el enlace público, para verlo en el teléfono | Sí |
+| `/recordar`, `/nota`, `/alarma` | Agenda | Sí |
+
+Las que piden PIN vienen **apagadas**: se encienden una a una en **Control remoto → Comandos y permisos**. Zen-Pas contesta preguntas, pero nunca ejecuta estas órdenes por su cuenta. La foto de la pantalla enseña lo que haya abierto en ese momento; las ventanas protegidas no salen.
+
+**El PIN y si lo olvida.** Al crear el PIN se muestra **una sola vez** un código de recuperación: guárdelo fuera de este equipo. En **Control remoto → Seguridad (PIN) → Olvidé el PIN** hay tres caminos, y los tres se avisan en sus chats:
+
+1. **Código de recuperación.**
+2. **Código al correo**, si vinculó uno (vincularlo pide el PIN). El código puede llegar a cualquier dirección, también de Outlook o Hotmail. Para *enviarlo* hace falta un proveedor en **Correo → Envío real**: con Gmail sirve una [contraseña de aplicación](https://myaccount.google.com/apppasswords). Outlook y Hotmail ya no aceptan enviar con contraseña, así que no valen como remitente.
+3. **Esperar 24 horas.** Durante la espera cualquiera de sus chats puede cancelarla con `/cancelar_espera`. Al cumplirse podrá crear otro PIN y las acciones remotas quedan apagadas.
+
+El PIN protege lo que se pide **desde el teléfono**. Quien pueda usar su sesión de Windows, macOS o Linux tiene los mismos permisos que usted: bloquee el equipo al levantarse.
+
+**Conversar por WhatsApp.** En **Control remoto → WhatsApp → Conversar por WhatsApp** elija cómo conectarse:
+
+- **Código QR (WAHA).** Gratis y sin cuenta de Meta. [WAHA](https://waha.devlike.pro/) funciona en un contenedor de Docker o Podman de este equipo (unos 760 MB, se descargan una vez y con su permiso) y escucha solo en `127.0.0.1`. Escriba su número, pulse **Encender** y escanee el código en WhatsApp › Dispositivos vinculados. **No es una vía oficial: WhatsApp puede suspender el número vinculado.** Lo más prudente es vincular un segundo número y escribirle desde el suyo; si vincula el suyo, hable en el chat con usted mismo.
+- **Oficial de Meta.** No pone en riesgo su número. Necesita los pasos 1 y 2 del asistente de avisos (la app de Meta y su token) y el **App Secret** (Configuración › Básica). Al encender se abre un enlace público que solo acepta mensajes firmados por Meta. La primera vez, pegue en Meta (WhatsApp › Configuración) la URL y el token que se muestran y active el campo `messages`; después la dirección se actualiza sola. Meta solo deja responder durante las 24 horas siguientes a su último mensaje.
+
+En los dos casos la app atiende **un solo número**, el suyo: los grupos y las demás personas se ignoran sin responder. El equipo debe estar encendido y con WolfCore Dev abierto.
 
 **Notas de voz y fotos.** Desde el chat aprobado también puede enviar:
 

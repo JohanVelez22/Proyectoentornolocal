@@ -675,6 +675,14 @@ const api: ApiEntorno = {
     probarEnvio: (cual, ejemplo, confirmado) =>
       invocar('whatsapp.probarEnvio', cual, ejemplo, confirmado),
     desvincular: (confirmado) => invocar('whatsapp.desvincular', confirmado),
+    conversacion: () => invocar('whatsapp.conversacion'),
+    configurarConversacion: (cambios) => invocar('whatsapp.configurarConversacion', cambios),
+    guardarSecreto: (secreto) => invocar('whatsapp.guardarSecreto', secreto),
+    encender: (confirmado) => invocar('whatsapp.encender', confirmado),
+    apagar: () => invocar('whatsapp.apagar'),
+    otroQr: () => invocar('whatsapp.otroQr'),
+    desvincularConversacion: (confirmado) =>
+      invocar('whatsapp.desvincularConversacion', confirmado),
   },
   telegram: {
     estado: () => invocar('telegram.estado'),
@@ -697,6 +705,9 @@ const api: ApiEntorno = {
     cambiarPin: (actual, nuevo) => invocar('telegram.cambiarPin', actual, nuevo),
     quitarPin: (actual) => invocar('telegram.quitarPin', actual),
     restablecerPin: (datos, confirmado) => invocar('telegram.restablecerPin', datos, confirmado),
+    crearCodigoRecuperacion: (actual) => invocar('telegram.crearCodigoRecuperacion', actual),
+    pedirEsperaPin: (confirmado) => invocar('telegram.pedirEsperaPin', confirmado),
+    cancelarEsperaPin: () => invocar('telegram.cancelarEsperaPin'),
     configurarAcciones: (cambios) => invocar('telegram.configurarAcciones', cambios),
     solicitarVinculoCorreo: (direccion, proveedor, autorizacion, confirmado) =>
       invocar('telegram.solicitarVinculoCorreo', direccion, proveedor, autorizacion, confirmado),
@@ -723,6 +734,7 @@ const api: ApiEntorno = {
   },
   sistema: {
     elegirCarpeta: () => invocar('sistema.elegirCarpeta'),
+    responderSalida: (id, r) => invocar('sistema.responderSalida', id, r),
     elegirArchivo: () => invocar('sistema.elegirArchivo'),
     abrirUrl: (url) => invocar('sistema.abrirUrl', url),
     abrirGrabadora: () => invocar('sistema.abrirGrabadora'),

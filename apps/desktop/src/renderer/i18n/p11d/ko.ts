@@ -42,8 +42,6 @@ export const p11dKo: TextosP11d = {
     canalEtiqueta: '원격 제어 채널',
     telegramResumen:
       '무료입니다. Telegram 계정과 @BotFather로 만든 봇(약 2분)이 필요합니다. 알림을 받고 채팅에서 명령을 내릴 수 있습니다.',
-    whatsappResumen:
-      '알림 전용입니다. Meta 공식 API(WhatsApp Cloud API)를 사용합니다. Meta 개발자 계정이 필요하며, 전달된 알림마다 Meta가 요금을 부과합니다.',
     necesitaTitulo: '필요한 것',
     necesita1: 'Meta 개발자 계정과 WhatsApp 제품이 추가된 앱. 만드는 것은 무료입니다.',
     necesita2:
@@ -55,8 +53,6 @@ export const p11dKo: TextosP11d = {
     cuesta2:
       'WolfCore Dev는 요금을 받지 않고 중개자도 쓰지 않습니다. 메시지는 사용자의 컴퓨터에서 Meta로 바로 전송됩니다. 과다 지출을 막기 위해 알림은 시간당 최대 10건만 보냅니다.',
     verTarifas: 'Meta 요금 보기',
-    soloAvisos:
-      'WhatsApp으로는 알림만 보냅니다. 명령을 받으려면 인터넷에 서버를 공개해야 하므로, 휴대폰에서 명령하려면 Telegram을 사용하세요. WhatsApp Web을 자동화하는 프로그램은 사용하지 않습니다. Meta가 그런 번호를 차단합니다.',
     asistenteTitulo: 'WhatsApp 알림 설정',
     p1Titulo: 'Meta에서 앱을 만들고 식별자 복사하기',
     p1Texto:

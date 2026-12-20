@@ -128,7 +128,7 @@ export const telegramPantallaNl: TextosTelegramPantalla = {
   seguridad: {
     pinTitulo: 'Pincode voor acties op afstand',
     pinAyuda:
-      'Acties vanuit Telegram vragen om deze pincode. Hij wordt alleen hier gemaakt en gewijzigd, nooit vanuit de chat. Alleen een versleutelde vingerafdruk (scrypt) wordt bewaard: niemand kan hem lezen.',
+      'Acties vanuit Telegram / WhatsApp vragen om deze pincode. Hij wordt alleen hier gemaakt en gewijzigd, nooit vanuit de chat. Alleen een versleutelde vingerafdruk (scrypt) wordt bewaard: niemand kan hem lezen.',
     sinPin: 'Er is nog geen pincode: acties op afstand kunnen niet worden gebruikt.',
     conPin: 'Pincode gemaakt. Nog {n} pogingen tot de blokkering.',
     pinNuevo: 'Nieuwe pincode',
@@ -152,17 +152,14 @@ export const telegramPantallaNl: TextosTelegramPantalla = {
     comoFunciona:
       'Na 5 onjuiste pincodes worden acties {minutos} min geblokkeerd (elke keer twee keer zo lang). Het bericht met de pincode wordt uit de chat verwijderd zodra het binnenkomt.',
     olvidoTitulo: 'Pincode vergeten?',
-    olvidoAyuda:
-      'Hij kan alleen hier, op deze computer, worden hersteld. Telegram wordt gewaarschuwd.',
     olvidoConCorreo:
       'Er wordt een code naar {correo} gestuurd. Typ hem hier samen met de nieuwe pincode.',
-    olvidoSinCorreo: 'Er is geen herstel-e-mail: na bevestigen vervangt de nieuwe pincode de oude.',
     enviarCodigo: 'Code sturen',
     codigo: 'Code uit de e-mail',
     restablecer: 'Pincode herstellen',
     restablecerTitulo: 'Pincode herstellen?',
     restablecerTexto:
-      'De oude pincode werkt niet meer, de blokkering wordt opgeheven en Telegram wordt gewaarschuwd.',
+      'De oude pincode werkt niet meer, de blokkering wordt opgeheven en Telegram / WhatsApp wordt gewaarschuwd.',
     restablecido: 'Pincode hersteld.',
     codigoEnviado: 'Code verstuurd. Controleer uw e-mail: hij is 10 minuten geldig.',
     correoTitulo: 'Herstel-e-mail (optioneel)',
@@ -182,7 +179,6 @@ export const telegramPantallaNl: TextosTelegramPantalla = {
     cambiarCorreo: 'E-mail wijzigen',
     quitarCorreo: 'E-mail verwijderen',
     quitarCorreoTitulo: 'Herstel-e-mail verwijderen?',
-    quitarCorreoTexto: 'Als u de pincode vergeet, kunt u hem hier zonder code herstellen.',
     restantes: 'U kunt dit uur nog {n} codes aanvragen.',
     autorizarAyuda:
       'Typ uw huidige pincode of de code die naar {correo} wordt gestuurd om de e-mail te wijzigen of te verwijderen.',

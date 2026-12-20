@@ -134,7 +134,7 @@ Los detalles están en [11 · Agentes e IA](11-agentes-ia.md).
 
 ### 7. Control remoto (opcional)
 
-**Control remoto** le permite recibir avisos de WolfCore Dev en su teléfono por **Telegram** o **WhatsApp** y, con Telegram, controlar sus servicios desde un chat privado. Se ve en el menú desde el perfil **Intermedio**; en **Novato** lo encuentra con `Ctrl+K`.
+**Control remoto** le permite recibir avisos de WolfCore Dev en su teléfono por **Telegram** o **WhatsApp** y controlar sus servicios y proyectos desde un chat privado, con un PIN para lo delicado. Se ve en el menú desde el perfil **Intermedio**; en **Novato** lo encuentra con `Ctrl+K`.
 
 No hace falta para trabajar y puede dejarlo para más adelante. Si lo configura, la pantalla de Telegram lo guía en cuatro pasos (pegar el token del bot, encenderlo, escribirle `/start` y confirmar el chat) y tiene una pestaña **Seguridad (PIN)**. No abre puertos en su equipo: la aplicación solo se conecta a Telegram.
 

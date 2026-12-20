@@ -44,8 +44,6 @@ export const p11dNl: TextosP11d = {
     canalEtiqueta: 'Kanaal voor afstandsbediening',
     telegramResumen:
       'Gratis. U hebt een Telegram-account nodig en een bot die met @BotFather is gemaakt (ongeveer twee minuten). Hiermee ontvangt u meldingen en geeft u opdrachten vanuit uw chat.',
-    whatsappResumen:
-      'Alleen meldingen. Gebruikt de officiële API van Meta (WhatsApp Cloud API): u hebt een Meta-ontwikkelaarsaccount nodig en Meta rekent kosten voor elke afgeleverde melding.',
     necesitaTitulo: 'Wat u nodig hebt',
     necesita1:
       'Een Meta-ontwikkelaarsaccount en een app met het product WhatsApp. Het aanmaken is gratis.',
@@ -58,8 +56,6 @@ export const p11dNl: TextosP11d = {
     cuesta2:
       'WolfCore Dev rekent niets en gebruikt geen tussenpersonen: berichten gaan van uw computer naar Meta. Om kosten te beperken worden hooguit tien meldingen per uur verzonden.',
     verTarifas: 'Tarieven van Meta bekijken',
-    soloAvisos:
-      'Via WhatsApp worden alleen meldingen verzonden. Opdrachten ontvangen zou een server op internet vereisen; gebruik Telegram om opdrachten vanaf uw telefoon te geven. Er worden geen programma’s gebruikt die WhatsApp Web automatiseren: Meta blokkeert nummers die dat doen.',
     asistenteTitulo: 'WhatsApp-meldingen instellen',
     p1Titulo: 'Maak de app bij Meta en kopieer de id’s',
     p1Texto:

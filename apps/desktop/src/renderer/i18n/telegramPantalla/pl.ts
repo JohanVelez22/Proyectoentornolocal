@@ -126,7 +126,7 @@ export const telegramPantallaPl: TextosTelegramPantalla = {
   seguridad: {
     pinTitulo: 'PIN akcji zdalnych',
     pinAyuda:
-      'Akcje z Telegram wymagają tego PIN-u. Tworzy się go i zmienia tylko tutaj, nigdy z czatu. Zapisywany jest tylko zaszyfrowany odcisk (scrypt): nikt nie może go odczytać.',
+      'Akcje z Telegram / WhatsApp wymagają tego PIN-u. Tworzy się go i zmienia tylko tutaj, nigdy z czatu. Zapisywany jest tylko zaszyfrowany odcisk (scrypt): nikt nie może go odczytać.',
     sinPin: 'Nie ma jeszcze PIN-u: akcji zdalnych nie można używać.',
     conPin: 'PIN utworzony. Do blokady zostało prób: {n}.',
     pinNuevo: 'Nowy PIN',
@@ -150,16 +150,13 @@ export const telegramPantallaPl: TextosTelegramPantalla = {
     comoFunciona:
       'Po 5 błędnych PIN-ach akcje są blokowane na {minutos} min (za każdym razem dwa razy dłużej). Wiadomość z PIN-em jest usuwana z czatu, gdy tylko dotrze.',
     olvidoTitulo: 'Nie pamiętasz PIN-u?',
-    olvidoAyuda:
-      'Można go zresetować tylko tutaj, na tym komputerze. Telegram zostanie powiadomiony.',
     olvidoConCorreo: 'Kod zostanie wysłany na {correo}. Wpisz go tutaj razem z nowym PIN-em.',
-    olvidoSinCorreo: 'Nie ma e-maila odzyskiwania: po potwierdzeniu nowy PIN zastąpi stary.',
     enviarCodigo: 'Wyślij kod',
     codigo: 'Kod z e-maila',
     restablecer: 'Zresetuj PIN',
     restablecerTitulo: 'Zresetować PIN?',
     restablecerTexto:
-      'Stary PIN przestanie działać, blokada zostanie zdjęta, a Telegram powiadomiony.',
+      'Stary PIN przestanie działać, blokada zostanie zdjęta, a Telegram / WhatsApp powiadomiony.',
     restablecido: 'PIN zresetowany.',
     codigoEnviado: 'Kod wysłany. Sprawdź e-mail: jest ważny 10 minut.',
     correoTitulo: 'E-mail odzyskiwania (opcjonalnie)',
@@ -179,7 +176,6 @@ export const telegramPantallaPl: TextosTelegramPantalla = {
     cambiarCorreo: 'Zmień e-mail',
     quitarCorreo: 'Usuń e-mail',
     quitarCorreoTitulo: 'Usunąć e-mail odzyskiwania?',
-    quitarCorreoTexto: 'Jeśli zapomnisz PIN, zresetujesz go tutaj bez kodu.',
     restantes: 'W tej godzinie możesz poprosić jeszcze o {n} kody.',
     autorizarAyuda:
       'Aby zmienić lub usunąć e-mail, wpisz obecny PIN albo kod, który zostanie wysłany na {correo}.',

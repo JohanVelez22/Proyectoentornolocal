@@ -68,6 +68,7 @@ import CampanaAvisos from './CampanaAvisos.vue';
 import ConfirmacionMcp from './ConfirmacionMcp.vue';
 import AvisosAgenda from './AvisosAgenda.vue';
 import DialogoActualizacion from './DialogoActualizacion.vue';
+import DialogoSalida from './DialogoSalida.vue';
 import DialogoReportar from './comun/DialogoReportar.vue';
 import PanelAvisos from './PanelAvisos.vue';
 import Lobo from './Lobo.vue';
@@ -686,6 +687,7 @@ onBeforeUnmount(() => {
     <AvisosAgenda />
     <DialogoActualizacion />
     <DialogoReportar />
+    <DialogoSalida />
     <PaletaComandos />
     <AsistenteInicio />
     <AsistentePrimerosPasos />

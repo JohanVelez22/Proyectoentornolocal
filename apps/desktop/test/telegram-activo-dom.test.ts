@@ -37,6 +37,9 @@ function estado(extra: Partial<EstadoTelegram> = {}): EstadoTelegram {
         apagar: false,
         reiniciar: false,
         detener_proceso: false,
+        git: false,
+        captura: false,
+        tunel: false,
         agenda: false,
       },
       restantes: 5,
@@ -45,6 +48,8 @@ function estado(extra: Partial<EstadoTelegram> = {}): EstadoTelegram {
       correo: null,
       codigoPendiente: null,
       solicitudesRestantes: 3,
+      codigoRecuperacion: false,
+      espera: null,
     },
     ...extra,
   };

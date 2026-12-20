@@ -53,7 +53,8 @@ function montar() {
       url,
       metodo: init.method,
       cabeceras: init.headers,
-      cuerpo: init.body ? (JSON.parse(init.body) as Record<string, unknown>) : null,
+      cuerpo:
+        typeof init.body === 'string' ? (JSON.parse(init.body) as Record<string, unknown>) : null,
     });
     const r = m.respuesta ?? {
       status: 200,
@@ -132,7 +133,7 @@ describe('cliente de WhatsApp Cloud API', () => {
           url,
           metodo: init.method,
           cabeceras: init.headers,
-          cuerpo: JSON.parse(init.body!),
+          cuerpo: JSON.parse(init.body as string),
         });
         return Promise.resolve({ status: 200, json: () => Promise.resolve({}) });
       },

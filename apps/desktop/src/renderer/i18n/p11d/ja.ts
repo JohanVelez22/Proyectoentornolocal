@@ -44,8 +44,6 @@ export const p11dJa: TextosP11d = {
     canalEtiqueta: 'リモート操作のチャンネル',
     telegramResumen:
       '無料。Telegram アカウントと、@BotFather で作成したボット（約 2 分）が必要です。通知の受信と、チャットからの指示に使えます。',
-    whatsappResumen:
-      '通知のみ。Meta の公式 API（WhatsApp Cloud API）を使います。Meta の開発者アカウントが必要で、配信された通知ごとに Meta の料金がかかります。',
     necesitaTitulo: '必要なもの',
     necesita1: 'Meta の開発者アカウントと、WhatsApp プロダクトを追加したアプリ。作成は無料です。',
     necesita2:
@@ -57,8 +55,6 @@ export const p11dJa: TextosP11d = {
     cuesta2:
       'WolfCore Dev は料金を取らず、仲介も使いません。メッセージはお使いのコンピューターから Meta へ直接送られます。使いすぎを防ぐため、通知は 1 時間に最大 10 件です。',
     verTarifas: 'Meta の料金を見る',
-    soloAvisos:
-      'WhatsApp では通知だけを送ります。指示を受け取るにはインターネットにサーバーを公開する必要があるため、電話から指示するときは Telegram をお使いください。WhatsApp Web を自動操作するプログラムは使いません。Meta はそのような番号をブロックします。',
     asistenteTitulo: 'WhatsApp 通知の設定',
     p1Titulo: 'Meta でアプリを作成し、ID をコピーする',
     p1Texto:

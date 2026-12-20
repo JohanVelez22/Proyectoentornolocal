@@ -43,8 +43,6 @@ export const p11dTr: TextosP11d = {
     canalEtiqueta: 'Uzaktan kontrol kanalı',
     telegramResumen:
       'Ücretsiz. Bir Telegram hesabı ve @BotFather ile oluşturulmuş bir bot gerekir (yaklaşık iki dakika). Bildirim almak ve sohbetinizden komut vermek için kullanılır.',
-    whatsappResumen:
-      'Yalnızca bildirimler. Meta’nın resmî API’sini (WhatsApp Cloud API) kullanır: Meta geliştirici hesabı gerekir ve Meta teslim edilen her bildirim için ücret alır.',
     necesitaTitulo: 'Gerekenler',
     necesita1:
       'Bir Meta geliştirici hesabı ve WhatsApp ürünü eklenmiş bir uygulama. Oluşturmak ücretsizdir.',
@@ -57,8 +55,6 @@ export const p11dTr: TextosP11d = {
     cuesta2:
       'WolfCore Dev ücret almaz ve aracı kullanmaz: mesajlar bilgisayarınızdan Meta’ya gider. Fazla harcamamak için saatte en çok on bildirim gönderilir.',
     verTarifas: 'Meta tarifelerini gör',
-    soloAvisos:
-      'WhatsApp üzerinden yalnızca bildirim gönderilir. Komut almak için İnternet’te bir sunucu yayımlamak gerekirdi; telefondan komut vermek için Telegram’ı kullanın. WhatsApp Web’i otomatikleştiren programlar kullanılmaz: Meta bunu yapan numaraları engeller.',
     asistenteTitulo: 'WhatsApp bildirimlerini ayarla',
     p1Titulo: 'Meta’da uygulamayı oluşturun ve kimliklerini kopyalayın',
     p1Texto:

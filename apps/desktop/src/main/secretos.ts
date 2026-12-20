@@ -30,6 +30,8 @@ export interface CifradoSeguro {
  * (credencial de un túnel, p. ej. `tunel:cloudflare-nombre:<nombre del túnel>`) o `http:<16 hex>`
  * (valor secreto del cliente HTTP de Herramientas: autenticación, cabeceras o variables) o
  * `telegram` (token del bot de Telegram, que viaja en la ruta de cada URL de su API) o
+ * `whatsapp` (token de Meta), `whatsapp:waha` (clave del WAHA de este equipo) y `whatsapp:secreto`
+ * (App Secret de Meta, con el que se comprueba la firma de cada mensaje) o
  * `copias:<s3-clave|s3-secreta|contrasena>` (claves de S3 y contraseña recordada de las copias
  * de seguridad, G3d) o `ssh:<16 hex>` (contraseña de un host de la terminal remota, solo si la
  * persona pidió recordarla) o `asciinema:<16 hex>` (install-id con el que se sube a un servidor de
@@ -42,6 +44,8 @@ export type IdSecreto =
   | 'github'
   | 'telegram'
   | 'whatsapp'
+  | 'whatsapp:waha'
+  | 'whatsapp:secreto'
   | 'omniroute'
   | 'agenda:google'
   | `asciinema:${string}`
@@ -108,6 +112,8 @@ function archivoDe(id: IdSecreto): string {
   if (id === 'omniroute') return 'omniroute.bin';
   if (id === 'telegram') return 'telegram.bin';
   if (id === 'whatsapp') return 'whatsapp.bin';
+  if (id === 'whatsapp:waha') return 'whatsapp-waha.bin';
+  if (id === 'whatsapp:secreto') return 'whatsapp-secreto.bin';
   if (id === 'agenda:google') return 'agenda-google.bin';
   if (typeof id === 'string' && id.startsWith('asciinema:') && ID_HOST_SSH.test(id.slice(10))) {
     return `asciinema-${id.slice(10)}.bin`;

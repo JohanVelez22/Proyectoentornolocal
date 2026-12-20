@@ -17,6 +17,7 @@ import {
   type RevisionCompose,
 } from './compose';
 import { MaquinaPodman, type ProgresoMaquinaPodman } from './maquinaPodman';
+import { IMAGEN_WAHA } from '../whatsapp/waha';
 import { IMAGEN_PRUEBA } from './imagenPrueba';
 import {
   entradasJson,
@@ -36,7 +37,8 @@ import {
  * Contenedores Docker y Podman (Etapa C y G3a): detectar el motor, listar contenedores, imágenes
  * y volúmenes, iniciar, detener, reiniciar, seguir los registros, quitar un contenedor detenido o
  * una imagen sin uso (siempre con `confirmado === true`) y, por proyecto, `compose up -d` y
- * `compose down` (sin `-v`: jamás se borra un volumen). Nunca hay `run`, `exec`, `--privileged`,
+ * `compose down` (sin `-v`: jamás se borra un volumen). `run` solo existe para tres casos con sus
+ * argumentos fijos: la prueba oficial, WAHA y el entorno aislado. Nunca hay `exec`, `--privileged`,
  * el socket del motor montado, `--force` ni `system prune`.
  *
  * Todo pasa por la CLI del motor, sin shell: el ejecutable sale primero de su carpeta de
@@ -178,6 +180,8 @@ export interface DepsContenedores {
   /** Cada cuánto se juntan las líneas antes de emitirlas (por defecto 200 ms). */
   intervaloLineasMs?: number;
   ahora?: () => number;
+  /** Procesador del equipo (`x64` o `arm64`): cada uno tiene su imagen de WAHA. */
+  arquitectura?: string;
 }
 
 /* ───────────── Validación ───────────── */
@@ -435,6 +439,9 @@ const VENTANA_PROPIA_MS = 2 * 60_000;
 /** La primera vez descarga la imagen (unos KB) y arranca el contenedor. */
 const PLAZO_PRUEBA_MS = 5 * 60_000;
 const MAX_LINEAS_PRUEBA = 12;
+/** WAHA pesa unos 760 MB: con una conexión lenta tarda. */
+const PLAZO_IMAGEN_WAHA_MS = 45 * 60_000;
+export const NOMBRE_WAHA = 'wolfcore-waha';
 
 export interface ResultadoPruebaContenedor {
   imagen: string;
@@ -935,6 +942,108 @@ export class Contenedores {
       .filter((l) => l !== '')
       .slice(0, MAX_LINEAS_PRUEBA);
     return { imagen: IMAGEN_PRUEBA[motor], lineas };
+  }
+
+  /* ───────────── WAHA: WhatsApp en un contenedor de este equipo ───────────── */
+
+  /** ¿Está ya descargada la imagen de WAHA? */
+  async imagenWaha(motorCrudo: MotorContenedores): Promise<boolean> {
+    const inv = await this.invocacion(exigirMotor(motorCrudo));
+    const r = await this.correr(
+      inv,
+      ['image', 'inspect', '--format', '{{.Id}}', this.referenciaWaha()],
+      PLAZO_LISTA_MS,
+    );
+    return r.codigo === 0 && r.stdout.trim() !== '';
+  }
+
+  private referenciaWaha(): string {
+    return IMAGEN_WAHA[this.d.arquitectura === 'arm64' ? 'arm64' : 'x64'];
+  }
+
+  /**
+   * Crea y arranca el contenedor de WAHA (descarga su imagen fijada por huella si falta). Solo en
+   * 127.0.0.1, sin privilegios añadidos, con un volumen propio para la sesión y la HUELLA de la
+   * clave, nunca la clave. Uno anterior con el mismo nombre se sustituye: la sesión está en el volumen.
+   */
+  async arrancarWaha(
+    motorCrudo: MotorContenedores,
+    o: { puerto: number; huellaClave: string },
+    confirmado: true,
+  ): Promise<void> {
+    const motor = exigirMotor(motorCrudo);
+    if (confirmado !== true) {
+      throw new ErrorWolf('contenedores.sin_confirmar', 'Falta confirmar la acción.');
+    }
+    if (!Number.isInteger(o.puerto) || o.puerto < 1024 || o.puerto > 65535) {
+      throw new ErrorWolf('contenedores.argumento_invalido', 'Puerto no válido.', {
+        campo: 'puerto',
+      });
+    }
+    if (!/^[a-f0-9]{128}$/.test(o.huellaClave)) {
+      throw new ErrorWolf('contenedores.argumento_invalido', 'Clave no válida.', {
+        campo: 'clave',
+      });
+    }
+    const inv = await this.invocacion(motor);
+    const imagen = this.referenciaWaha();
+    if (!(await this.imagenWaha(motor))) {
+      const baja = await this.correr(inv, ['pull', imagen], PLAZO_IMAGEN_WAHA_MS);
+      if (baja.codigo !== 0) throw this.fallo(baja, 'descargar WAHA');
+    }
+    await this.correr(inv, ['rm', '-f', NOMBRE_WAHA], PLAZO_ACCION_MS);
+    const entorno = {
+      WAHA_API_KEY: `sha512:${o.huellaClave}`,
+      WAHA_DASHBOARD_ENABLED: 'false',
+      WHATSAPP_SWAGGER_ENABLED: 'false',
+      WHATSAPP_DEFAULT_ENGINE: 'GOWS',
+      WHATSAPP_RESTART_ALL_SESSIONS: 'true',
+      WHATSAPP_FILES_LIFETIME: '180',
+      WAHA_LOG_LEVEL: 'warn',
+    };
+    const r = await this.correr(
+      inv,
+      [
+        'run',
+        '-d',
+        '--name',
+        NOMBRE_WAHA,
+        '--security-opt',
+        'no-new-privileges',
+        '-p',
+        `127.0.0.1:${o.puerto}:3000`,
+        '-v',
+        `${NOMBRE_WAHA}:/app/.sessions`,
+        ...Object.entries(entorno).flatMap(([k, v]) => ['-e', `${k}=${v}`]),
+        imagen,
+      ],
+      PLAZO_PRUEBA_MS,
+    );
+    if (r.codigo !== 0) throw this.fallo(r, 'arrancar WAHA');
+  }
+
+  /** Detiene WAHA (al apagar la conversación o cerrar la app). La sesión sigue en su volumen. */
+  async detenerWaha(motorCrudo: MotorContenedores): Promise<void> {
+    const motor = exigirMotor(motorCrudo);
+    const inv = await this.invocacion(motor);
+    for (const c of await this.lista(motor).catch(() => [])) {
+      if (c.nombre === NOMBRE_WAHA) this.propias.set(`${motor}:${c.id}`, this.ahora);
+    }
+    await this.correr(inv, ['stop', NOMBRE_WAHA], PLAZO_ACCION_MS);
+  }
+
+  /** Borra el contenedor de WAHA y su volumen (la sesión de WhatsApp). Nada más. */
+  async quitarWaha(motorCrudo: MotorContenedores, confirmado: true): Promise<void> {
+    const motor = exigirMotor(motorCrudo);
+    if (confirmado !== true) {
+      throw new ErrorWolf('contenedores.sin_confirmar', 'Falta confirmar la acción.');
+    }
+    const inv = await this.invocacion(motor);
+    await this.correr(inv, ['rm', '-f', NOMBRE_WAHA], PLAZO_ACCION_MS);
+    const r = await this.correr(inv, ['volume', 'rm', NOMBRE_WAHA], PLAZO_ACCION_MS);
+    if (r.codigo !== 0 && !/no such volume/i.test(r.stderr)) {
+      throw this.fallo(r, 'borrar la sesión de WAHA');
+    }
   }
 
   /* ───────────── Compose por proyecto (G3a) ───────────── */

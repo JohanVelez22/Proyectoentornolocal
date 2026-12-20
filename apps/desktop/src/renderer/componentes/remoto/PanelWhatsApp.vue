@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { LogoWhatsapp, OpenOutline } from '@vicons/ionicons5';
+import { NotificationsOutline, OpenOutline } from '@vicons/ionicons5';
 import { NButton, NCheckbox, NIcon, NInput, NSkeleton, NSwitch, useDialog } from 'naive-ui';
 import { computed, onMounted, ref, watch } from 'vue';
 import type { CambiosWhatsApp, EstadoWhatsApp, TipoAviso } from '@pel/core';
@@ -9,6 +9,7 @@ import { textos } from '../../i18n';
 import type { PasoAsistente } from '../../utilidades/asistentePasos';
 import AsistentePasos from '../comun/AsistentePasos.vue';
 import TituloSeccion from '../TituloSeccion.vue';
+import ConversarWhatsApp from './ConversarWhatsApp.vue';
 
 /**
  * Control remoto › WhatsApp (P11): avisos por la API oficial de Meta (WhatsApp Cloud API), con un
@@ -256,305 +257,309 @@ watch(
 </script>
 
 <template>
-  <section class="wc-tarjeta-tema tarjeta" data-testid="whatsapp-panel">
-    <header class="cabeza">
-      <h2 class="titulo"><TituloSeccion :icono="LogoWhatsapp" texto="WhatsApp" /></h2>
-    </header>
-    <p class="ayuda-tarjeta">{{ t.whatsappResumen }}</p>
+  <div class="pila" data-testid="whatsapp-panel">
+    <p class="ayuda-tarjeta">{{ textos.r20.wa.resumen }}</p>
+    <ConversarWhatsApp />
+    <section class="wc-tarjeta-tema tarjeta">
+      <header class="cabeza">
+        <h2 class="titulo">
+          <TituloSeccion :icono="NotificationsOutline" :texto="t.asistenteTitulo" />
+        </h2>
+      </header>
 
-    <div class="costes" data-testid="whatsapp-costes">
-      <div class="coste">
-        <strong>{{ t.necesitaTitulo }}</strong>
-        <ul>
-          <li>{{ t.necesita1 }}</li>
-          <li>{{ t.necesita2 }}</li>
-          <li>{{ t.necesita3 }}</li>
-        </ul>
-      </div>
-      <div class="coste">
-        <strong>{{ t.cuestaTitulo }}</strong>
-        <ul>
-          <li>{{ t.cuesta1 }}</li>
-          <li>{{ t.cuesta2 }}</li>
-        </ul>
-        <div class="fila">
-          <NButton
-            size="small"
-            type="primary"
-            ghost
-            data-testid="whatsapp-tarifas"
-            @click="abrir(URL_TARIFAS)"
-          >
-            <template #icon
-              ><NIcon><OpenOutline /></NIcon
-            ></template>
-            {{ t.verTarifas }}
-          </NButton>
+      <div class="costes" data-testid="whatsapp-costes">
+        <div class="coste">
+          <strong>{{ t.necesitaTitulo }}</strong>
+          <ul>
+            <li>{{ t.necesita1 }}</li>
+            <li>{{ t.necesita2 }}</li>
+            <li>{{ t.necesita3 }}</li>
+          </ul>
         </div>
-      </div>
-    </div>
-    <p class="nota" role="note" data-testid="whatsapp-solo-avisos">{{ t.soloAvisos }}</p>
-
-    <NSkeleton v-if="!e || !c" text :repeat="4" />
-    <template v-else>
-      <AsistentePasos
-        :pasos="pasos"
-        :titulo="t.asistenteTitulo"
-        :comprobando="ocupado('estado')"
-        :ocupado="ocupadoAlgo"
-        testid="whatsapp-asistente"
-        @comprobar="cargar"
-        @reintentar="comprobarPlantilla"
-      >
-        <!-- 1. Identificadores de la app de Meta. -->
-        <template #cuenta>
-          <div class="campos">
-            <label class="campo">
-              <span>{{ t.idNumero }}</span>
-              <NInput
-                v-model:value="idNumero"
-                size="small"
-                placeholder="106540352242922"
-                :maxlength="30"
-                :input-props="{ inputmode: 'numeric', autocomplete: 'off' }"
-                data-testid="whatsapp-id-numero"
-              />
-            </label>
-            <label class="campo">
-              <span>{{ t.idCuenta }}</span>
-              <NInput
-                v-model:value="idCuenta"
-                size="small"
-                placeholder="102290129340398"
-                :maxlength="30"
-                :input-props="{ inputmode: 'numeric', autocomplete: 'off' }"
-                data-testid="whatsapp-id-cuenta"
-              />
-            </label>
-          </div>
+        <div class="coste">
+          <strong>{{ t.cuestaTitulo }}</strong>
+          <ul>
+            <li>{{ t.cuesta1 }}</li>
+            <li>{{ t.cuesta2 }}</li>
+          </ul>
           <div class="fila">
             <NButton
               size="small"
               type="primary"
-              :disabled="!cuentaLista"
-              :loading="ocupado('cuenta')"
-              data-testid="whatsapp-guardar-cuenta"
-              @click="guardarCuenta"
-              >{{ textos.acciones.guardar }}</NButton
+              ghost
+              data-testid="whatsapp-tarifas"
+              @click="abrir(URL_TARIFAS)"
             >
-            <NButton type="info" size="small" ghost @click="abrir(URL_META)">
               <template #icon
                 ><NIcon><OpenOutline /></NIcon
               ></template>
-              {{ t.abrirMeta }}
+              {{ t.verTarifas }}
             </NButton>
           </div>
-        </template>
+        </div>
+      </div>
 
-        <!-- 2. Token: entra una vez y no vuelve a la ventana. -->
-        <template #token>
-          <p v-if="e.token.configurada" class="ok" data-testid="whatsapp-token-guardado">
-            {{ t.tokenGuardado(e.token.final ?? '') }}
-          </p>
-          <label class="campo">
-            <span>{{ t.token }}</span>
-            <NInput
-              v-model:value="token"
-              type="password"
-              size="small"
-              show-password-on="click"
-              :maxlength="1200"
-              :input-props="{ autocomplete: 'off', spellcheck: false }"
-              data-testid="whatsapp-token"
-            />
-          </label>
-          <div class="fila">
-            <NButton
-              size="small"
-              type="primary"
-              :disabled="token.trim() === ''"
-              :loading="ocupado('token')"
-              data-testid="whatsapp-guardar-token"
-              @click="guardarToken"
-              >{{ t.guardarComprobar }}</NButton
-            >
-            <NButton
-              v-if="e.token.configurada"
-              size="small"
-              type="error"
-              ghost
-              :loading="ocupado('quitar')"
-              data-testid="whatsapp-borrar-token"
-              @click="borrarToken"
-              >{{ t.borrarToken }}</NButton
-            >
-          </div>
-        </template>
-
-        <!-- 3. El número que recibe los avisos. -->
-        <template #destino>
-          <label class="campo">
-            <span>{{ t.destino }}</span>
-            <NInput
-              v-model:value="destino"
-              size="small"
-              placeholder="57 300 123 4567"
-              :maxlength="40"
-              :input-props="{ inputmode: 'tel', autocomplete: 'off' }"
-              data-testid="whatsapp-destino"
-            />
-          </label>
-          <div class="fila">
-            <NButton
-              size="small"
-              type="primary"
-              :disabled="!destinoListo"
-              :loading="ocupado('destino')"
-              data-testid="whatsapp-guardar-destino"
-              @click="guardarDestino"
-              >{{ textos.acciones.guardar }}</NButton
-            >
-          </div>
-        </template>
-
-        <!-- 4. Mensaje de prueba con la plantilla que Meta crea sola. -->
-        <template #prueba>
-          <div class="fila">
-            <NButton
-              size="small"
-              type="primary"
-              :loading="ocupado('probar')"
-              data-testid="whatsapp-probar"
-              @click="probar('meta')"
-              >{{ t.probar }}</NButton
-            >
-          </div>
-        </template>
-
-        <!-- 5. La plantilla de avisos, lista para copiar. -->
-        <template #plantilla>
-          <div class="plantilla">
-            <strong>{{ t.plantillaCuerpoTitulo }}</strong>
-            <code class="cuerpo" data-testid="whatsapp-plantilla-cuerpo">{{
-              t.plantillaCuerpo
-            }}</code>
-            <small class="ayuda">{{ t.plantillaEjemplos }}</small>
+      <NSkeleton v-if="!e || !c" text :repeat="4" />
+      <template v-else>
+        <AsistentePasos
+          :pasos="pasos"
+          :titulo="t.asistenteTitulo"
+          :comprobando="ocupado('estado')"
+          :ocupado="ocupadoAlgo"
+          testid="whatsapp-asistente"
+          @comprobar="cargar"
+          @reintentar="comprobarPlantilla"
+        >
+          <!-- 1. Identificadores de la app de Meta. -->
+          <template #cuenta>
+            <div class="campos">
+              <label class="campo">
+                <span>{{ t.idNumero }}</span>
+                <NInput
+                  v-model:value="idNumero"
+                  size="small"
+                  placeholder="106540352242922"
+                  :maxlength="30"
+                  :input-props="{ inputmode: 'numeric', autocomplete: 'off' }"
+                  data-testid="whatsapp-id-numero"
+                />
+              </label>
+              <label class="campo">
+                <span>{{ t.idCuenta }}</span>
+                <NInput
+                  v-model:value="idCuenta"
+                  size="small"
+                  placeholder="102290129340398"
+                  :maxlength="30"
+                  :input-props="{ inputmode: 'numeric', autocomplete: 'off' }"
+                  data-testid="whatsapp-id-cuenta"
+                />
+              </label>
+            </div>
             <div class="fila">
               <NButton
+                size="small"
+                type="primary"
+                :disabled="!cuentaLista"
+                :loading="ocupado('cuenta')"
+                data-testid="whatsapp-guardar-cuenta"
+                @click="guardarCuenta"
+                >{{ textos.acciones.guardar }}</NButton
+              >
+              <NButton type="info" size="small" ghost @click="abrir(URL_META)">
+                <template #icon
+                  ><NIcon><OpenOutline /></NIcon
+                ></template>
+                {{ t.abrirMeta }}
+              </NButton>
+            </div>
+          </template>
+
+          <!-- 2. Token: entra una vez y no vuelve a la ventana. -->
+          <template #token>
+            <p v-if="e.token.configurada" class="ok" data-testid="whatsapp-token-guardado">
+              {{ t.tokenGuardado(e.token.final ?? '') }}
+            </p>
+            <label class="campo">
+              <span>{{ t.token }}</span>
+              <NInput
+                v-model:value="token"
+                type="password"
+                size="small"
+                show-password-on="click"
+                :maxlength="1200"
+                :input-props="{ autocomplete: 'off', spellcheck: false }"
+                data-testid="whatsapp-token"
+              />
+            </label>
+            <div class="fila">
+              <NButton
+                size="small"
+                type="primary"
+                :disabled="token.trim() === ''"
+                :loading="ocupado('token')"
+                data-testid="whatsapp-guardar-token"
+                @click="guardarToken"
+                >{{ t.guardarComprobar }}</NButton
+              >
+              <NButton
+                v-if="e.token.configurada"
+                size="small"
+                type="error"
+                ghost
+                :loading="ocupado('quitar')"
+                data-testid="whatsapp-borrar-token"
+                @click="borrarToken"
+                >{{ t.borrarToken }}</NButton
+              >
+            </div>
+          </template>
+
+          <!-- 3. El número que recibe los avisos. -->
+          <template #destino>
+            <label class="campo">
+              <span>{{ t.destino }}</span>
+              <NInput
+                v-model:value="destino"
+                size="small"
+                placeholder="57 300 123 4567"
+                :maxlength="40"
+                :input-props="{ inputmode: 'tel', autocomplete: 'off' }"
+                data-testid="whatsapp-destino"
+              />
+            </label>
+            <div class="fila">
+              <NButton
+                size="small"
+                type="primary"
+                :disabled="!destinoListo"
+                :loading="ocupado('destino')"
+                data-testid="whatsapp-guardar-destino"
+                @click="guardarDestino"
+                >{{ textos.acciones.guardar }}</NButton
+              >
+            </div>
+          </template>
+
+          <!-- 4. Mensaje de prueba con la plantilla que Meta crea sola. -->
+          <template #prueba>
+            <div class="fila">
+              <NButton
+                size="small"
+                type="primary"
+                :loading="ocupado('probar')"
+                data-testid="whatsapp-probar"
+                @click="probar('meta')"
+                >{{ t.probar }}</NButton
+              >
+            </div>
+          </template>
+
+          <!-- 5. La plantilla de avisos, lista para copiar. -->
+          <template #plantilla>
+            <div class="plantilla">
+              <strong>{{ t.plantillaCuerpoTitulo }}</strong>
+              <code class="cuerpo" data-testid="whatsapp-plantilla-cuerpo">{{
+                t.plantillaCuerpo
+              }}</code>
+              <small class="ayuda">{{ t.plantillaEjemplos }}</small>
+              <div class="fila">
+                <NButton
+                  type="info"
+                  ghost
+                  size="small"
+                  data-testid="whatsapp-copiar"
+                  @click="copiarCuerpo"
+                  >{{ copiado ? textos.acciones.copiado : textos.acciones.copiar }}</NButton
+                >
+              </div>
+            </div>
+            <div class="campos">
+              <label class="campo">
+                <span>{{ t.plantillaNombre }}</span>
+                <NInput
+                  v-model:value="plantilla"
+                  size="small"
+                  :maxlength="512"
+                  :input-props="{ autocomplete: 'off', spellcheck: false }"
+                  data-testid="whatsapp-plantilla-nombre"
+                />
+              </label>
+              <label class="campo corto">
+                <span>{{ t.plantillaIdioma }}</span>
+                <NInput
+                  v-model:value="idioma"
+                  size="small"
+                  :maxlength="10"
+                  :input-props="{ autocomplete: 'off', spellcheck: false }"
+                  data-testid="whatsapp-plantilla-idioma"
+                />
+              </label>
+            </div>
+            <p
+              v-if="
+                textoPlantilla && c.plantillaEstado !== 'APPROVED' && pasos[4]?.estado !== 'error'
+              "
+              class="ayuda"
+              data-testid="whatsapp-plantilla-estado"
+            >
+              {{ textoPlantilla }}
+            </p>
+            <p v-if="c.plantillaEstado === 'APPROVED'" class="ok">{{ t.estadoAprobada }}</p>
+            <div class="fila">
+              <NButton
+                size="small"
+                type="primary"
+                :disabled="!plantillaLista"
+                :loading="ocupado('plantilla')"
+                data-testid="whatsapp-comprobar-plantilla"
+                @click="comprobarPlantilla"
+                >{{ t.comprobarPlantilla }}</NButton
+              >
+              <NButton
+                v-if="c.plantillaEstado === 'APPROVED'"
                 type="info"
                 ghost
                 size="small"
-                data-testid="whatsapp-copiar"
-                @click="copiarCuerpo"
-                >{{ copiado ? textos.acciones.copiado : textos.acciones.copiar }}</NButton
+                :loading="ocupado('probar')"
+                data-testid="whatsapp-probar-plantilla"
+                @click="probar('avisos')"
+                >{{ t.probarPlantilla }}</NButton
               >
             </div>
-          </div>
-          <div class="campos">
-            <label class="campo">
-              <span>{{ t.plantillaNombre }}</span>
-              <NInput
-                v-model:value="plantilla"
-                size="small"
-                :maxlength="512"
-                :input-props="{ autocomplete: 'off', spellcheck: false }"
-                data-testid="whatsapp-plantilla-nombre"
-              />
-            </label>
-            <label class="campo corto">
-              <span>{{ t.plantillaIdioma }}</span>
-              <NInput
-                v-model:value="idioma"
-                size="small"
-                :maxlength="10"
-                :input-props="{ autocomplete: 'off', spellcheck: false }"
-                data-testid="whatsapp-plantilla-idioma"
-              />
-            </label>
-          </div>
-          <p
-            v-if="
-              textoPlantilla && c.plantillaEstado !== 'APPROVED' && pasos[4]?.estado !== 'error'
-            "
-            class="ayuda"
-            data-testid="whatsapp-plantilla-estado"
-          >
-            {{ textoPlantilla }}
-          </p>
-          <p v-if="c.plantillaEstado === 'APPROVED'" class="ok">{{ t.estadoAprobada }}</p>
-          <div class="fila">
-            <NButton
-              size="small"
-              type="primary"
-              :disabled="!plantillaLista"
-              :loading="ocupado('plantilla')"
-              data-testid="whatsapp-comprobar-plantilla"
-              @click="comprobarPlantilla"
-              >{{ t.comprobarPlantilla }}</NButton
-            >
-            <NButton
-              v-if="c.plantillaEstado === 'APPROVED'"
-              type="info"
-              ghost
-              size="small"
-              :loading="ocupado('probar')"
-              data-testid="whatsapp-probar-plantilla"
-              @click="probar('avisos')"
-              >{{ t.probarPlantilla }}</NButton
-            >
-          </div>
-        </template>
+          </template>
 
-        <!-- 6. Encender y elegir qué avisos salen. -->
-        <template #activar>
-          <label class="interruptor">
-            <NSwitch
-              :value="c.activo"
-              :loading="ocupado('activar')"
-              :aria-label="t.activar"
-              data-testid="whatsapp-activar"
-              @update:value="activar"
-            />
-            <span>{{ t.activar }}</span>
-          </label>
-          <div class="tipos" data-testid="whatsapp-tipos">
-            <NCheckbox
-              v-for="tipo in tiposAviso"
-              :key="tipo"
-              :checked="c.avisos[tipo]"
-              :disabled="ocupado('activar')"
-              :data-tipo="tipo"
-              @update:checked="(v: boolean) => cambiarAviso(tipo, v)"
-              >{{ nombreTipo(tipo) }}</NCheckbox
-            >
-          </div>
-        </template>
-      </AsistentePasos>
+          <!-- 6. Encender y elegir qué avisos salen. -->
+          <template #activar>
+            <label class="interruptor">
+              <NSwitch
+                :value="c.activo"
+                :loading="ocupado('activar')"
+                :aria-label="t.activar"
+                data-testid="whatsapp-activar"
+                @update:value="activar"
+              />
+              <span>{{ t.activar }}</span>
+            </label>
+            <div class="tipos" data-testid="whatsapp-tipos">
+              <NCheckbox
+                v-for="tipo in tiposAviso"
+                :key="tipo"
+                :checked="c.avisos[tipo]"
+                :disabled="ocupado('activar')"
+                :data-tipo="tipo"
+                @update:checked="(v: boolean) => cambiarAviso(tipo, v)"
+                >{{ nombreTipo(tipo) }}</NCheckbox
+              >
+            </div>
+          </template>
+        </AsistentePasos>
 
-      <p
-        v-if="ultimo"
-        :class="ultimo.ok ? 'ok' : 'error'"
-        :role="ultimo.ok ? undefined : 'alert'"
-        data-testid="whatsapp-ultimo"
-      >
-        {{ ultimo.texto }}
-      </p>
-      <p v-if="e.omitidos > 0" class="ayuda" data-testid="whatsapp-omitidos">
-        {{ t.omitidos(e.omitidos) }}
-      </p>
-      <div v-if="hayAlgo" class="fila pie">
-        <NButton
-          size="small"
-          type="error"
-          ghost
-          :loading="ocupado('quitar')"
-          data-testid="whatsapp-desvincular"
-          @click="desvincular"
-          >{{ t.desvincular }}</NButton
+        <p
+          v-if="ultimo"
+          :class="ultimo.ok ? 'ok' : 'error'"
+          :role="ultimo.ok ? undefined : 'alert'"
+          data-testid="whatsapp-ultimo"
         >
-      </div>
-    </template>
-  </section>
+          {{ ultimo.texto }}
+        </p>
+        <p v-if="e.omitidos > 0" class="ayuda" data-testid="whatsapp-omitidos">
+          {{ t.omitidos(e.omitidos) }}
+        </p>
+        <div v-if="hayAlgo" class="fila pie">
+          <NButton
+            size="small"
+            type="error"
+            ghost
+            :loading="ocupado('quitar')"
+            data-testid="whatsapp-desvincular"
+            @click="desvincular"
+            >{{ t.desvincular }}</NButton
+          >
+        </div>
+      </template>
+    </section>
+  </div>
 </template>
 
 <style scoped>
@@ -574,8 +579,12 @@ watch(
   font-size: var(--wc-texto-lg);
   font-weight: 600;
 }
-.ayuda-tarjeta,
-.nota {
+.pila {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-rejilla-hueco);
+}
+.ayuda-tarjeta {
   margin: 0;
   color: var(--wc-texto-secundario);
   font-size: var(--wc-texto-sm);

@@ -109,6 +109,9 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     soloPin: 'Envíe solo el PIN, con dígitos. Por seguridad cancelé la acción: vuelva a pedirla.',
     avisoCorreoCambiado: 'El correo de recuperación del PIN se cambió desde WolfCore Dev.',
     avisoCorreoQuitado: 'El correo de recuperación del PIN se quitó desde WolfCore Dev.',
+    avisoEsperaPin:
+      '⚠️ Alguien pidió en WolfCore Dev crear un PIN nuevo sin saber el actual. Podrá hacerlo dentro de 24 horas. Si no fue usted, cancélelo ahora con /cancelar_espera.',
+    esperaCancelada: 'Espera cancelada: el PIN sigue siendo el mismo.',
   },
   en: {
     solicitudRecibida:
@@ -210,6 +213,9 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
       'Send only the PIN, in digits. For safety I cancelled the action: send the command again.',
     avisoCorreoCambiado: 'The PIN recovery email was changed from WolfCore Dev.',
     avisoCorreoQuitado: 'The PIN recovery email was removed from WolfCore Dev.',
+    avisoEsperaPin:
+      '⚠️ Someone asked in WolfCore Dev to create a new PIN without knowing the current one. They can do it in 24 hours. If it was not you, cancel it now with /cancelar_espera.',
+    esperaCancelada: 'Wait cancelled: the PIN has not changed.',
   },
   pt: {
     solicitudRecibida:
@@ -314,6 +320,9 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
       'Envie só o PIN, com dígitos. Por segurança cancelei a ação: envie o comando novamente.',
     avisoCorreoCambiado: 'O e-mail de recuperação do PIN foi alterado no WolfCore Dev.',
     avisoCorreoQuitado: 'O e-mail de recuperação do PIN foi removido no WolfCore Dev.',
+    avisoEsperaPin:
+      '⚠️ Alguém pediu no WolfCore Dev para criar um PIN novo sem saber o atual. Poderá fazê-lo em 24 horas. Se não foi você, cancele agora com /cancelar_espera.',
+    esperaCancelada: 'Espera cancelada: o PIN continua o mesmo.',
   },
   fr: {
     solicitudRecibida:
@@ -425,6 +434,9 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
       'Envoyez seulement le PIN, en chiffres. Par sécurité, j’ai annulé l’action : renvoyez la commande.',
     avisoCorreoCambiado: 'L’e-mail de récupération du PIN a été modifié depuis WolfCore Dev.',
     avisoCorreoQuitado: 'L’e-mail de récupération du PIN a été supprimé depuis WolfCore Dev.',
+    avisoEsperaPin:
+      '⚠️ Quelqu’un a demandé dans WolfCore Dev de créer un nouveau PIN sans connaître l’actuel. Ce sera possible dans 24 heures. Si ce n’est pas vous, annulez maintenant avec /cancelar_espera.',
+    esperaCancelada: 'Attente annulée : le PIN reste le même.',
   },
   de: {
     solicitudRecibida:
@@ -534,6 +546,9 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
       'Senden Sie nur die PIN als Ziffern. Zur Sicherheit habe ich die Aktion abgebrochen: Senden Sie den Befehl erneut.',
     avisoCorreoCambiado: 'Die Wiederherstellungs-E-Mail der PIN wurde in WolfCore Dev geändert.',
     avisoCorreoQuitado: 'Die Wiederherstellungs-E-Mail der PIN wurde in WolfCore Dev entfernt.',
+    avisoEsperaPin:
+      '⚠️ Jemand hat in WolfCore Dev eine neue PIN angefordert, ohne die aktuelle zu kennen. In 24 Stunden ist das möglich. Waren Sie es nicht, brechen Sie es jetzt mit /cancelar_espera ab.',
+    esperaCancelada: 'Wartezeit abgebrochen: Die PIN bleibt gleich.',
   },
   it: {
     solicitudRecibida:
@@ -640,6 +655,9 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
       'Invii solo il PIN, in cifre. Per sicurezza ho annullato l’azione: invii di nuovo il comando.',
     avisoCorreoCambiado: 'L’e-mail di recupero del PIN è stata cambiata da WolfCore Dev.',
     avisoCorreoQuitado: 'L’e-mail di recupero del PIN è stata rimossa da WolfCore Dev.',
+    avisoEsperaPin:
+      '⚠️ Qualcuno ha chiesto in WolfCore Dev di creare un nuovo PIN senza conoscere quello attuale. Potrà farlo tra 24 ore. Se non è stato lei, annulli subito con /cancelar_espera.',
+    esperaCancelada: 'Attesa annullata: il PIN resta lo stesso.',
   },
   ru: {
     solicitudRecibida:
@@ -741,6 +759,9 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
       'Отправьте только PIN цифрами. В целях безопасности я отменил действие: отправьте команду снова.',
     avisoCorreoCambiado: 'Резервная почта для PIN изменена в WolfCore Dev.',
     avisoCorreoQuitado: 'Резервная почта для PIN удалена в WolfCore Dev.',
+    avisoEsperaPin:
+      '⚠️ Кто-то запросил в WolfCore Dev новый PIN, не зная текущего. Это станет возможно через 24 часа. Если это не вы, отмените сейчас: /cancelar_espera.',
+    esperaCancelada: 'Ожидание отменено: PIN не изменился.',
   },
   zh: {
     solicitudRecibida:
@@ -829,6 +850,9 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     soloPin: '请只发送数字 PIN。为安全起见，我已取消该操作：请重新发送命令。',
     avisoCorreoCambiado: 'PIN 的恢复邮箱已在 WolfCore Dev 中更换。',
     avisoCorreoQuitado: 'PIN 的恢复邮箱已在 WolfCore Dev 中删除。',
+    avisoEsperaPin:
+      '⚠️ 有人在 WolfCore Dev 中请求在不知道当前 PIN 的情况下创建新 PIN。24 小时后即可完成。如果不是您本人，请立即用 /cancelar_espera 取消。',
+    esperaCancelada: '等待已取消：PIN 保持不变。',
   },
   ja: {
     solicitudRecibida:
@@ -932,6 +956,9 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
       'PIN を数字だけで送ってください。安全のため操作を取り消しました。コマンドをもう一度送ってください。',
     avisoCorreoCambiado: 'PIN の復旧用メールが WolfCore Dev で変更されました。',
     avisoCorreoQuitado: 'PIN の復旧用メールが WolfCore Dev で削除されました。',
+    avisoEsperaPin:
+      '⚠️ 現在の PIN を知らない人が WolfCore Dev で新しい PIN の作成を求めました。24 時間後に可能になります。ご本人でなければ、今すぐ /cancelar_espera で取り消してください。',
+    esperaCancelada: '待機を取り消しました。PIN は変わりません。',
   },
   ko: {
     solicitudRecibida:
@@ -1031,6 +1058,9 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     soloPin: 'PIN만 숫자로 보내세요. 안전을 위해 작업을 취소했습니다: 명령을 다시 보내세요.',
     avisoCorreoCambiado: 'PIN 복구 이메일이 WolfCore Dev에서 변경되었습니다.',
     avisoCorreoQuitado: 'PIN 복구 이메일이 WolfCore Dev에서 제거되었습니다.',
+    avisoEsperaPin:
+      '⚠️ 누군가 WolfCore Dev에서 현재 PIN을 모른 채 새 PIN 생성을 요청했습니다. 24시간 후에 가능합니다. 본인이 아니라면 지금 /cancelar_espera 로 취소하세요.',
+    esperaCancelada: '대기가 취소되었습니다. PIN은 그대로입니다.',
   },
   hi: {
     solicitudRecibida:
@@ -1123,6 +1153,9 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     soloPin: 'केवल PIN अंकों में भेजें। सुरक्षा के लिए मैंने कार्रवाई रद्द कर दी: कमांड फिर से भेजें।',
     avisoCorreoCambiado: 'PIN का रिकवरी ईमेल WolfCore Dev से बदला गया।',
     avisoCorreoQuitado: 'PIN का रिकवरी ईमेल WolfCore Dev से हटाया गया।',
+    avisoEsperaPin:
+      '⚠️ किसी ने WolfCore Dev में मौजूदा PIN जाने बिना नया PIN बनाने को कहा है। यह 24 घंटे बाद हो सकेगा। अगर यह आप नहीं थे, तो अभी /cancelar_espera से रद्द करें।',
+    esperaCancelada: 'इंतज़ार रद्द: PIN वही है।',
   },
   tr: {
     solicitudRecibida:
@@ -1227,6 +1260,9 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
       'Yalnızca PIN’i rakamlarla gönderin. Güvenlik için işlemi iptal ettim: komutu yeniden gönderin.',
     avisoCorreoCambiado: 'PIN kurtarma e-postası WolfCore Dev’den değiştirildi.',
     avisoCorreoQuitado: 'PIN kurtarma e-postası WolfCore Dev’den kaldırıldı.',
+    avisoEsperaPin:
+      '⚠️ Biri WolfCore Dev’de mevcut PIN’i bilmeden yeni bir PIN oluşturmak istedi. 24 saat sonra yapabilecek. Siz değilseniz şimdi /cancelar_espera ile iptal edin.',
+    esperaCancelada: 'Bekleme iptal edildi: PIN aynı kaldı.',
   },
   id: {
     solicitudRecibida:
@@ -1331,6 +1367,9 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
       'Kirim PIN saja, dalam angka. Demi keamanan, tindakan saya batalkan: kirim perintahnya lagi.',
     avisoCorreoCambiado: 'Email pemulihan PIN diubah dari WolfCore Dev.',
     avisoCorreoQuitado: 'Email pemulihan PIN dihapus dari WolfCore Dev.',
+    avisoEsperaPin:
+      '⚠️ Seseorang meminta membuat PIN baru di WolfCore Dev tanpa mengetahui PIN saat ini. Itu bisa dilakukan 24 jam lagi. Jika bukan Anda, batalkan sekarang dengan /cancelar_espera.',
+    esperaCancelada: 'Penantian dibatalkan: PIN tetap sama.',
   },
   pl: {
     solicitudRecibida:
@@ -1435,6 +1474,9 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
       'Wyślij sam PIN, cyframi. Dla bezpieczeństwa anulowałem akcję: wyślij polecenie ponownie.',
     avisoCorreoCambiado: 'E-mail odzyskiwania PIN-u został zmieniony w WolfCore Dev.',
     avisoCorreoQuitado: 'E-mail odzyskiwania PIN-u został usunięty w WolfCore Dev.',
+    avisoEsperaPin:
+      '⚠️ Ktoś poprosił w WolfCore Dev o utworzenie nowego PIN-u bez znajomości obecnego. Będzie to możliwe za 24 godziny. Jeśli to nie Ty, anuluj teraz przez /cancelar_espera.',
+    esperaCancelada: 'Oczekiwanie anulowane: PIN pozostaje taki sam.',
   },
   nl: {
     solicitudRecibida:
@@ -1541,6 +1583,9 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
       'Stuur alleen de pincode, in cijfers. Voor de veiligheid heb ik de actie geannuleerd: stuur de opdracht opnieuw.',
     avisoCorreoCambiado: 'De herstel-e-mail van de pincode is gewijzigd in WolfCore Dev.',
     avisoCorreoQuitado: 'De herstel-e-mail van de pincode is verwijderd in WolfCore Dev.',
+    avisoEsperaPin:
+      '⚠️ Iemand heeft in WolfCore Dev gevraagd om een nieuwe pincode zonder de huidige te kennen. Dat kan over 24 uur. Was u het niet, annuleer het dan nu met /cancelar_espera.',
+    esperaCancelada: 'Wachttijd geannuleerd: de pincode blijft hetzelfde.',
   },
   uk: {
     solicitudRecibida:
@@ -1641,6 +1686,9 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
       'Надішліть лише PIN цифрами. З міркувань безпеки я скасував дію: надішліть команду ще раз.',
     avisoCorreoCambiado: 'Резервну пошту для PIN змінено у WolfCore Dev.',
     avisoCorreoQuitado: 'Резервну пошту для PIN видалено у WolfCore Dev.',
+    avisoEsperaPin:
+      '⚠️ Хтось запросив у WolfCore Dev новий PIN, не знаючи поточного. Це стане можливо за 24 години. Якщо це не ви, скасуйте зараз: /cancelar_espera.',
+    esperaCancelada: 'Очікування скасовано: PIN не змінився.',
   },
 };
 

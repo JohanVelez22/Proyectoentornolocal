@@ -10,6 +10,7 @@ import {
   type DepsContenedores,
   type MotorContenedores,
 } from '../src/contenedores/contenedores';
+import { ErrorWolf } from '../src/errores';
 import { PlataformaFalsa } from '../src/plataforma/falsa';
 import type { Ejecutor, Lanzador, OpcionesLanzar } from '../src/plataforma/tipos';
 import { buscarEjecutableWindows, PlataformaWindows } from '../src/plataforma/win';
@@ -943,5 +944,53 @@ describe('Nucleo: contenedores', () => {
       await n.cerrar({ detenerServicios: false });
     }
     expect(n.contenedores.siguiendo()).toBe(0);
+  });
+});
+
+/* ───────────── WAHA (conversar por WhatsApp) ───────────── */
+
+describe('el contenedor de WAHA', () => {
+  const CLAVE = { puerto: 3977, huellaClave: 'a'.repeat(128) };
+  const hecho = { codigo: 0, stdout: 'ok\n' };
+  const base = { ...DOCKER_OK, rm: hecho, run: hecho, stop: hecho, pull: hecho };
+
+  it('solo en 127.0.0.1, sin privilegios, con la huella de la clave y la imagen fijada por huella', async () => {
+    const { c, docker } = montar({ docker: { ...base, 'image inspect': hecho } });
+    await c.arrancarWaha('docker', CLAVE, true);
+    const run = docker.llamadas.find((l) => l.args.includes('run'))!.args;
+    expect(run).toContain('127.0.0.1:3977:3000');
+    expect(run).toContain('no-new-privileges');
+    expect(run).toContain(`WAHA_API_KEY=sha512:${CLAVE.huellaClave}`);
+    expect(run.at(-1)).toMatch(/@sha256:[a-f0-9]{64}$/);
+    expect(run).not.toContain('--privileged');
+    // Con la imagen en el equipo no se descarga nada.
+    expect(docker.llamadas.some((l) => l.args.includes('pull'))).toBe(false);
+  });
+
+  it('descarga la imagen solo si falta, y un fallo no arranca nada', async () => {
+    const { c, docker } = montar({ docker: base });
+    expect(await c.imagenWaha('docker')).toBe(false);
+    await c.arrancarWaha('docker', CLAVE, true);
+    expect(docker.llamadas.some((l) => l.args.includes('pull'))).toBe(true);
+    const mal = montar({ docker: { ...base, pull: { codigo: 1, stderr: 'sin red' } } });
+    await expect(mal.c.arrancarWaha('docker', CLAVE, true)).rejects.toBeInstanceOf(ErrorWolf);
+    expect(mal.docker.llamadas.some((l) => l.args.includes('run'))).toBe(false);
+  });
+
+  it('sin confirmación o con datos raros no toca el motor', async () => {
+    const { c, docker } = montar({ docker: base });
+    await expect(c.arrancarWaha('docker', CLAVE, 'true' as never)).rejects.toThrow();
+    await expect(c.arrancarWaha('docker', { ...CLAVE, puerto: 80 }, true)).rejects.toThrow();
+    await expect(c.arrancarWaha('docker', { ...CLAVE, huellaClave: 'x' }, true)).rejects.toThrow();
+    await expect(c.quitarWaha('docker', undefined as never)).rejects.toThrow();
+    expect(docker.llamadas).toEqual([]);
+  });
+
+  it('quitar borra solo su contenedor y su volumen', async () => {
+    const { c, docker } = montar({ docker: { ...base, volume: hecho } });
+    await c.quitarWaha('docker', true);
+    const borrados = docker.llamadas.filter((l) => l.args.includes('rm')).map((l) => l.args);
+    expect(borrados).toHaveLength(2);
+    for (const a of borrados) expect(a.at(-1)).toBe('wolfcore-waha');
   });
 });

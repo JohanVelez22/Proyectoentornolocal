@@ -126,7 +126,7 @@ export const telegramPantallaEn: TextosTelegramPantalla = {
   seguridad: {
     pinTitulo: 'PIN for remote actions',
     pinAyuda:
-      'Actions from Telegram ask for this PIN. It is created and changed only here, never from the chat. Only an encrypted fingerprint (scrypt) is kept: nobody can read it.',
+      'Actions from Telegram / WhatsApp ask for this PIN. It is created and changed only here, never from the chat. Only an encrypted fingerprint (scrypt) is kept: nobody can read it.',
     sinPin: 'There is no PIN yet: remote actions cannot be used.',
     conPin: 'PIN created. You have {n} attempts left before the lock.',
     pinNuevo: 'New PIN',
@@ -150,16 +150,13 @@ export const telegramPantallaEn: TextosTelegramPantalla = {
     comoFunciona:
       'After 5 wrong PINs, actions are locked for {minutos} min (and twice as long each time). The message with the PIN is deleted from the chat as soon as it arrives.',
     olvidoTitulo: 'Forgot the PIN?',
-    olvidoAyuda: 'It can only be reset here, on this computer. Telegram will be notified.',
     olvidoConCorreo: 'A code will be sent to {correo}. Enter it here together with the new PIN.',
-    olvidoSinCorreo:
-      'There is no recovery email: when you confirm, the new PIN replaces the old one.',
     enviarCodigo: 'Send code',
     codigo: 'Code from the email',
     restablecer: 'Reset PIN',
     restablecerTitulo: 'Reset the PIN?',
     restablecerTexto:
-      'The old PIN will stop working, the lock will be removed and Telegram will be notified.',
+      'The old PIN will stop working, the lock will be removed and Telegram / WhatsApp will be notified.',
     restablecido: 'PIN reset.',
     codigoEnviado: 'Code sent. Check your email: it is valid for 10 minutes.',
     correoTitulo: 'Recovery email (optional)',
@@ -178,7 +175,6 @@ export const telegramPantallaEn: TextosTelegramPantalla = {
     cambiarCorreo: 'Change email',
     quitarCorreo: 'Remove email',
     quitarCorreoTitulo: 'Remove the recovery email?',
-    quitarCorreoTexto: 'If you forget the PIN, you can reset it here without a code.',
     restantes: 'You can request {n} more codes this hour.',
     autorizarAyuda:
       'To change or remove the email, enter your current PIN or the code that will be sent to {correo}.',

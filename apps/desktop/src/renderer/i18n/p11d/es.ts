@@ -45,8 +45,6 @@ export const p11dEs = {
     canalEtiqueta: 'Canal de control remoto',
     telegramResumen:
       'Gratis. Necesita una cuenta de Telegram y crear un bot con @BotFather (unos dos minutos). Sirve para recibir avisos y para dar órdenes desde su chat.',
-    whatsappResumen:
-      'Solo avisos. Usa la API oficial de Meta (WhatsApp Cloud API): necesita una cuenta de Meta para desarrolladores y Meta cobra por cada aviso entregado.',
     necesitaTitulo: 'Qué necesita',
     necesita1:
       'Una cuenta de Meta para desarrolladores y una app con el producto WhatsApp. Crearlas es gratis.',
@@ -59,8 +57,6 @@ export const p11dEs = {
     cuesta2:
       'WolfCore Dev no cobra nada ni usa intermediarios: los mensajes van de su equipo a Meta. Para no gastar de más, se envían como mucho diez avisos por hora.',
     verTarifas: 'Ver tarifas de Meta',
-    soloAvisos:
-      'Por WhatsApp solo se envían avisos. Recibir órdenes exigiría publicar un servidor en Internet; para dar órdenes desde el teléfono use Telegram. No se usan programas que automatizan WhatsApp Web: Meta bloquea los números que lo hacen.',
     asistenteTitulo: 'Configurar los avisos por WhatsApp',
     p1Titulo: 'Cree la app en Meta y copie sus identificadores',
     p1Texto:

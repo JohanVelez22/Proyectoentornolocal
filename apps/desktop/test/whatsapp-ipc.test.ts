@@ -1,8 +1,8 @@
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { EstadoWhatsApp, FetchWhatsApp, Nucleo } from '@pel/core';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ConversacionWhatsApp, EstadoWhatsApp, FetchWhatsApp, Nucleo } from '@pel/core';
 import { crearWhatsApp } from '../src/main/whatsapp';
 import {
   MANEJADORES_WHATSAPP,
@@ -26,7 +26,7 @@ function montar() {
   const secretos = new Map<string, string>();
   const enviados: unknown[] = [];
   const fetchDoble: FetchWhatsApp = (url, init) => {
-    if (init.method === 'POST') enviados.push(JSON.parse(init.body!));
+    if (init.method === 'POST') enviados.push(JSON.parse(init.body as string));
     return Promise.resolve({
       status: 200,
       json: () =>
@@ -49,7 +49,16 @@ function montar() {
     idioma: () => 'es',
     fetch: fetchDoble,
   });
-  const s: ContextoWhatsApp = { whatsapp: () => servicio };
+  const conversacion = {
+    configurar: vi.fn(),
+    guardarSecreto: vi.fn(),
+    encender: vi.fn(),
+    desvincular: vi.fn(),
+  };
+  const s: ContextoWhatsApp = {
+    whatsapp: () => servicio,
+    conversacion: () => conversacion as unknown as ConversacionWhatsApp,
+  };
   const n = {} as Nucleo;
   const ruta = <K extends keyof typeof MANEJADORES_WHATSAPP>(k: K, ...a: unknown[]) =>
     (MANEJADORES_WHATSAPP[k] as (n: Nucleo, s: ContextoWhatsApp, ...a: unknown[]) => unknown)(
@@ -57,7 +66,7 @@ function montar() {
       s,
       ...a,
     ) as Promise<EstadoWhatsApp>;
-  return { ruta, secretos, enviados, archivo };
+  return { ruta, secretos, enviados, archivo, conversacion };
 }
 
 describe('IPC de WhatsApp (P11)', () => {
@@ -119,5 +128,34 @@ describe('IPC de WhatsApp (P11)', () => {
     expect(() => ruta('whatsapp.probarEnvio', 'meta', { titulo: '', cuerpo: 'b' }, true)).toThrow(
       /no válido/,
     );
+  });
+
+  it('conversación: los cambios son una lista cerrada y la confirmación llega tal cual al núcleo', () => {
+    const { ruta, conversacion } = montar();
+    for (const mal of [
+      null,
+      [],
+      'x',
+      { clave: 'x' },
+      { activa: true },
+      { puerto: 80 },
+      { telefono: 5 },
+      { avisos: 'si' },
+      { telefono: 'x'.repeat(41) },
+    ]) {
+      expect(() => ruta('whatsapp.configurarConversacion', mal), JSON.stringify(mal)).toThrow();
+    }
+    expect(conversacion.configurar).not.toHaveBeenCalled();
+    void ruta('whatsapp.configurarConversacion', {
+      via: 'meta',
+      telefono: '+57 300',
+      avisos: true,
+    });
+    expect(conversacion.configurar).toHaveBeenCalledOnce();
+    expect(() => ruta('whatsapp.guardarSecreto', 'x'.repeat(101))).toThrow();
+    void ruta('whatsapp.encender');
+    expect(conversacion.encender).toHaveBeenCalledWith(undefined);
+    void ruta('whatsapp.desvincularConversacion', true);
+    expect(conversacion.desvincular).toHaveBeenCalledWith(true);
   });
 });

@@ -25,25 +25,36 @@ const ocupado = ref(false);
 const CONSULTAS = [
   { clave: 'estado', orden: '/estado' },
   { clave: 'servicios', orden: '/servicios' },
+  { clave: 'proyectos', orden: '/proyectos' },
   { clave: 'disco', orden: '/disco' },
   { clave: 'eventos', orden: '/eventos' },
   { clave: 'ayuda', orden: '/ayuda' },
   { clave: 'recuperar_pin', orden: '/recuperar_pin' },
+  { clave: 'cancelar_espera', orden: '/cancelar_espera' },
 ] as const;
 const ACCIONES: { clave: AccionRemota; orden: string }[] = [
   { clave: 'encender', orden: '/encender <servicio>' },
   { clave: 'apagar', orden: '/apagar <servicio>' },
   { clave: 'reiniciar', orden: '/reiniciar <servicio>' },
   { clave: 'detener_proceso', orden: '/detener_proceso <id>' },
+  { clave: 'git', orden: '/git <proyecto>' },
+  { clave: 'captura', orden: '/captura' },
+  { clave: 'tunel', orden: '/tunel <proyecto> · /cerrar_tunel <proyecto>' },
   // P4b: crear, cambiar y borrar recordatorios, notas y alarmas (un solo interruptor).
   {
     clave: 'agenda',
     orden: '/recordar · /editar_recordatorio · /borrar_recordatorio · /nota · /alarma',
   },
 ];
-/** El texto de cada acción (la de la Agenda vive en los textos de P4). */
-const textoAccion = (clave: AccionRemota): string =>
-  clave === 'agenda' ? textos.r17.telegramAgenda : t.acciones[clave];
+/** Los textos de cada orden, reunidos: la Agenda y los proyectos llegaron en otras rondas. */
+const tn = textos.r20.comandos;
+const textoConsulta = (clave: (typeof CONSULTAS)[number]['clave']): string =>
+  clave === 'proyectos' || clave === 'cancelar_espera' ? tn[clave] : t.consultas[clave];
+const textoAccion = (clave: AccionRemota): string => {
+  if (clave === 'agenda') return textos.r17.telegramAgenda;
+  if (clave === 'git' || clave === 'captura' || clave === 'tunel') return tn[clave];
+  return t.acciones[clave];
+};
 /** Igual que `MAX_ACCIONES_MINUTO` del núcleo (solo se muestra). */
 const MAX_ACCIONES_MINUTO = 5;
 
@@ -74,13 +85,13 @@ async function cambiar(a: AccionRemota, v: boolean): Promise<void> {
       <header class="cabeza">
         <h2 class="titulo"><TituloSeccion :icono="ListOutline" :texto="t.titulo" /></h2>
       </header>
-      <p class="ayuda">{{ t.ayuda }}</p>
+      <p class="ayuda">{{ t.ayuda }} {{ tn.compartidas }}</p>
 
       <h3 class="subtitulo">{{ t.consultasTitulo }}</h3>
       <ul class="lista" data-testid="telegram-consultas">
         <li v-for="c in CONSULTAS" :key="c.clave" class="fila">
           <code class="orden">{{ c.orden }}</code>
-          <span class="texto">{{ t.consultas[c.clave] }}</span>
+          <span class="texto">{{ textoConsulta(c.clave) }}</span>
         </li>
       </ul>
     </section>

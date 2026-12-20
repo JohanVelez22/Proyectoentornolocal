@@ -95,7 +95,12 @@ const MSG_CERRADO = 'El túnel se cerró. Use Renovar.';
  * un dominio no tiene: no choca con ningún sitio. Con el prefijo `tunel-`, `restaurar()` detiene
  * como huérfano el proceso que una caída de la app deje vivo.
  */
-const ID_EFIMERO = 'compartir_efimero';
+const ID_EFIMERO = {
+  compartir: 'compartir_efimero',
+  /** El webhook de WhatsApp (API de Meta): puede estar abierto a la vez que Compartir. */
+  whatsapp: 'whatsapp_webhook',
+} as const;
+export type UsoTunelPuerto = keyof typeof ID_EFIMERO;
 
 /** Un túnel abierto con `abrirPuerto`. */
 export interface TunelPuerto {
@@ -131,8 +136,8 @@ export class Tuneles {
   /** Cuenta y túneles de Cloudflare con nombre (solo si hay plataforma y ejecutor). */
   readonly cloudflareNombre: CloudflareNombre | null;
 
-  /** El túnel de Compartir (solo uno a la vez). */
-  private efimero: { cerrando: boolean; alCaer: () => void } | null = null;
+  /** Los túneles hacia un puerto (uno por uso a la vez). */
+  private readonly efimeros = new Map<string, { cerrando: boolean; alCaer: () => void }>();
 
   private secretos: (() => SecretosTunel | null) | undefined;
   private phpCli: (() => Promise<string | null>) | undefined;
@@ -190,11 +195,12 @@ export class Tuneles {
       this.proveedores.set('tailscale', this.tailscale);
     }
     d.supervisor.alSalir((id) => {
-      if (id === PREFIJO + ID_EFIMERO) {
-        const e = this.efimero;
+      const clave = Object.values(ID_EFIMERO).find((x) => id === PREFIJO + x);
+      if (clave) {
+        const e = this.efimeros.get(clave);
         if (e && !e.cerrando) {
-          this.efimero = null;
-          void this.limpiarProveedores(ID_EFIMERO);
+          this.efimeros.delete(clave);
+          void this.limpiarProveedores(clave);
           e.alCaer();
         }
         return;
@@ -246,15 +252,19 @@ export class Tuneles {
     idProveedor: 'cloudflare-rapido' | 'ngrok',
     alCaer: () => void,
     senal?: AbortSignal,
+    uso: UsoTunelPuerto = 'compartir',
   ): Promise<TunelPuerto> {
+    const clave = ID_EFIMERO[uso];
     if (senal?.aborted) throw new ErrorWolf('compartir.tunel_cerrado', 'El túnel se cerró.');
     if (!Number.isInteger(puerto) || puerto < 1 || puerto > 65535) {
       throw new ErrorWolf('compartir.fallo', 'Puerto no válido.');
     }
-    if (this.efimero) throw new ErrorWolf('compartir.ocupado', 'Ya hay algo compartido.');
+    if (this.efimeros.has(clave))
+      throw new ErrorWolf('compartir.ocupado', 'Ya hay algo compartido.');
     await this.trasBarrido();
     if (senal?.aborted) throw new ErrorWolf('compartir.tunel_cerrado', 'El túnel se cerró.');
-    if (this.efimero) throw new ErrorWolf('compartir.ocupado', 'Ya hay algo compartido.');
+    if (this.efimeros.has(clave))
+      throw new ErrorWolf('compartir.ocupado', 'Ya hay algo compartido.');
     const proveedor = this.proveedores.get(idProveedor);
     if (!proveedor) {
       throw new ErrorWolf(
@@ -264,7 +274,7 @@ export class Tuneles {
       );
     }
     const sitio = SitioSchema.parse({
-      id: ID_EFIMERO,
+      id: clave,
       nombre: 'Compartir',
       dominio: '127.0.0.1',
       carpeta: '.',
@@ -279,29 +289,30 @@ export class Tuneles {
       );
     }
     const cloudflared = proveedor.sinCloudflared ? '' : await this.rutaCloudflared();
-    const id = PREFIJO + ID_EFIMERO;
+    const id = PREFIJO + clave;
     const logCloudflared = this.d.rutas.logs('tuneles', `${id}.log`);
     const logSalida = this.d.rutas.logs('tuneles', `${id}.salida.log`);
     mkdirSync(path.dirname(logCloudflared), { recursive: true });
     rmSync(logCloudflared, { force: true });
     rmSync(logSalida, { force: true });
-    if (this.efimero) throw new ErrorWolf('compartir.ocupado', 'Ya hay algo compartido.');
+    if (this.efimeros.has(clave))
+      throw new ErrorWolf('compartir.ocupado', 'Ya hay algo compartido.');
     const estado = { cerrando: false, alCaer };
-    this.efimero = estado;
+    this.efimeros.set(clave, estado);
     const detener = async (): Promise<void> => {
       estado.cerrando = true;
       try {
         await this.d.supervisor.detener(id);
       } finally {
-        if (this.efimero === estado) this.efimero = null;
-        await this.limpiarProveedores(ID_EFIMERO);
+        if (this.efimeros.get(clave) === estado) this.efimeros.delete(clave);
+        await this.limpiarProveedores(clave);
       }
     };
     // Cancelar mientras se abre: detiene el proceso por su id y corta la espera de la URL.
     senal?.addEventListener('abort', () => void detener().catch(() => undefined), { once: true });
     try {
       const l = await proveedor.abrir(sitio, { cloudflared, puertoNginx: puerto, logCloudflared });
-      if (l.secretos?.length) this.secretosVivos.set(ID_EFIMERO, l.secretos);
+      if (l.secretos?.length) this.secretosVivos.set(clave, l.secretos);
       await this.d.supervisor.iniciar({
         id,
         comando: l.comando,
@@ -317,7 +328,7 @@ export class Tuneles {
       const limite = Date.now() + this.esperaMs;
       for (;;) {
         // Se cerró (o cayó) mientras esperaba la URL.
-        if (this.efimero !== estado || senal?.aborted) {
+        if (this.efimeros.get(clave) !== estado || senal?.aborted) {
           throw new ErrorWolf('compartir.tunel_cerrado', 'El túnel se cerró.');
         }
         const texto = [leerTexto(logCloudflared), leerTexto(logSalida)].join('\n');
@@ -349,7 +360,7 @@ export class Tuneles {
         await dormir(this.intervaloMs);
       }
     } catch (e) {
-      const mensaje = this.sinSecretos(ID_EFIMERO, e instanceof Error ? e.message : String(e));
+      const mensaje = this.sinSecretos(clave, e instanceof Error ? e.message : String(e));
       await detener().catch((x: unknown) => {
         console.error('No se pudo cerrar el túnel de Compartir:', x);
       });

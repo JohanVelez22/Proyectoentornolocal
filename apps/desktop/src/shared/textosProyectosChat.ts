@@ -1,0 +1,558 @@
+import type { IdiomaUi, TextosProyectosChat } from '@pel/core';
+
+/**
+ * Órdenes de proyectos del control por chat (Telegram y WhatsApp) en los 16 idiomas. Las órdenes
+ * (/proyectos, /git, /captura, /tunel y /cerrar_tunel) son las mismas en todos.
+ */
+const TEXTOS: Partial<Record<IdiomaUi, TextosProyectosChat>> & { en: TextosProyectosChat } = {
+  es: {
+    ayuda:
+      '/proyectos: sus proyectos y si están encendidos\n\nDe sus proyectos (con PIN):\n/captura: una foto de la pantalla\n/git <proyecto>: rama, cambios y últimos commits\n/tunel <proyecto>: abre su enlace público para verlo desde el teléfono\n/cerrar_tunel <proyecto>: cierra ese enlace',
+    titulo: 'Proyectos (use el id en las órdenes):',
+    vacio: 'Todavía no hay proyectos.',
+    encendido: 'encendido',
+    apagado: 'apagado',
+    conTunel: 'con enlace público',
+    faltaProyecto:
+      'Indique el proyecto, por ejemplo: /{orden} mi-tienda. Use /proyectos para ver la lista.',
+    desconocido:
+      'No conozco el proyecto «{nombre}», o hay varios con ese nombre. Use /proyectos para ver los ids.',
+    confirmarCaptura:
+      '¿Enviar una captura de la pantalla completa? Se verá todo lo que esté abierto en el equipo.',
+    confirmarTunel: '¿Publicar {nombre} en Internet? Cualquiera con el enlace podrá verlo.',
+    confirmarCerrarTunel: '¿Cerrar el enlace público de {nombre}?',
+    confirmarGit: '¿Mostrar aquí la rama, los cambios y los commits de {nombre}?',
+    abriendoTunel: 'Abriendo el enlace… tarda unos segundos.',
+    tunelListo:
+      '{nombre} ya se puede abrir aquí:\n{url}\n\nCiérrelo al terminar con /cerrar_tunel.',
+    tunelCerrado: 'El enlace público de {nombre} está cerrado.',
+    tunelSinAbrir: '{nombre} no tiene un enlace público abierto.',
+    tunelFallo:
+      'No se pudo abrir el enlace de {nombre}. Compruebe en WolfCore Dev que el proyecto está encendido y que su túnel está configurado.',
+    capturaLista: 'Pantalla del equipo.',
+    capturaFallo:
+      'No se pudo hacer la captura. Puede que la pantalla esté bloqueada o que falte un permiso.',
+    gitTitulo: '{nombre} · rama {rama}',
+    gitSinRama: 'sin rama',
+    gitNoRepo: '{nombre} todavía no usa Git.',
+    gitCambios: 'Archivos con cambios sin guardar en un commit: {n}',
+    gitLimpio: 'Sin cambios pendientes.',
+    gitPorSubir: 'Commits por subir: {n}',
+    gitPorTraer: 'Commits por traer: {n}',
+    gitCommits: 'Últimos commits:',
+  },
+  en: {
+    ayuda:
+      '/proyectos: your projects and whether they are on\n\nAbout your projects (with PIN):\n/captura: a picture of the screen\n/git <project>: branch, changes and latest commits\n/tunel <project>: opens its public link so you can see it on your phone\n/cerrar_tunel <project>: closes that link',
+    titulo: 'Projects (use the id in the commands):',
+    vacio: 'There are no projects yet.',
+    encendido: 'on',
+    apagado: 'off',
+    conTunel: 'with a public link',
+    faltaProyecto:
+      'Tell me the project, for example: /{orden} my-shop. Use /proyectos to see the list.',
+    desconocido:
+      'I do not know the project “{nombre}”, or several have that name. Use /proyectos to see the ids.',
+    confirmarCaptura:
+      'Send a picture of the whole screen? Everything open on the computer will be visible.',
+    confirmarTunel:
+      'Publish {nombre} on the Internet? Anyone with the link will be able to see it.',
+    confirmarCerrarTunel: 'Close the public link of {nombre}?',
+    confirmarGit: 'Show the branch, changes and commits of {nombre} here?',
+    abriendoTunel: 'Opening the link… it takes a few seconds.',
+    tunelListo:
+      'You can now open {nombre} here:\n{url}\n\nClose it when you finish with /cerrar_tunel.',
+    tunelCerrado: 'The public link of {nombre} is closed.',
+    tunelSinAbrir: '{nombre} has no public link open.',
+    tunelFallo:
+      'The link of {nombre} could not be opened. Check in WolfCore Dev that the project is on and its tunnel is set up.',
+    capturaLista: 'Computer screen.',
+    capturaFallo:
+      'The picture could not be taken. The screen may be locked or a permission may be missing.',
+    gitTitulo: '{nombre} · branch {rama}',
+    gitSinRama: 'no branch',
+    gitNoRepo: '{nombre} does not use Git yet.',
+    gitCambios: 'Files with changes not saved in a commit: {n}',
+    gitLimpio: 'No pending changes.',
+    gitPorSubir: 'Commits to push: {n}',
+    gitPorTraer: 'Commits to pull: {n}',
+    gitCommits: 'Latest commits:',
+  },
+  fr: {
+    ayuda:
+      '/proyectos: vos projets et leur état\n\nSur vos projets (avec PIN) :\n/captura: une image de l’écran\n/git <projet>: branche, modifications et derniers commits\n/tunel <projet>: ouvre son lien public pour le voir sur le téléphone\n/cerrar_tunel <projet>: ferme ce lien',
+    titulo: 'Projets (utilisez l’id dans les commandes) :',
+    vacio: 'Il n’y a pas encore de projets.',
+    encendido: 'allumé',
+    apagado: 'éteint',
+    conTunel: 'avec un lien public',
+    faltaProyecto:
+      'Indiquez le projet, par exemple : /{orden} ma-boutique. Utilisez /proyectos pour voir la liste.',
+    desconocido:
+      'Je ne connais pas le projet « {nombre} », ou plusieurs portent ce nom. Utilisez /proyectos pour voir les ids.',
+    confirmarCaptura:
+      'Envoyer une image de tout l’écran ? Tout ce qui est ouvert sur l’ordinateur sera visible.',
+    confirmarTunel: 'Publier {nombre} sur Internet ? Toute personne ayant le lien pourra le voir.',
+    confirmarCerrarTunel: 'Fermer le lien public de {nombre} ?',
+    confirmarGit: 'Afficher ici la branche, les modifications et les commits de {nombre} ?',
+    abriendoTunel: 'Ouverture du lien… cela prend quelques secondes.',
+    tunelListo:
+      'Vous pouvez ouvrir {nombre} ici :\n{url}\n\nFermez-le à la fin avec /cerrar_tunel.',
+    tunelCerrado: 'Le lien public de {nombre} est fermé.',
+    tunelSinAbrir: '{nombre} n’a pas de lien public ouvert.',
+    tunelFallo:
+      'Impossible d’ouvrir le lien de {nombre}. Vérifiez dans WolfCore Dev que le projet est allumé et que son tunnel est configuré.',
+    capturaLista: 'Écran de l’ordinateur.',
+    capturaFallo:
+      'Impossible de prendre l’image. L’écran est peut-être verrouillé ou une autorisation manque.',
+    gitTitulo: '{nombre} · branche {rama}',
+    gitSinRama: 'sans branche',
+    gitNoRepo: '{nombre} n’utilise pas encore Git.',
+    gitCambios: 'Fichiers modifiés non enregistrés dans un commit : {n}',
+    gitLimpio: 'Aucune modification en attente.',
+    gitPorSubir: 'Commits à envoyer : {n}',
+    gitPorTraer: 'Commits à récupérer : {n}',
+    gitCommits: 'Derniers commits :',
+  },
+  pt: {
+    ayuda:
+      '/proyectos: seus projetos e se estão ligados\n\nDos seus projetos (com PIN):\n/captura: uma foto da tela\n/git <projeto>: ramo, alterações e últimos commits\n/tunel <projeto>: abre o link público para ver no celular\n/cerrar_tunel <projeto>: fecha esse link',
+    titulo: 'Projetos (use o id nas ordens):',
+    vacio: 'Ainda não há projetos.',
+    encendido: 'ligado',
+    apagado: 'desligado',
+    conTunel: 'com link público',
+    faltaProyecto:
+      'Indique o projeto, por exemplo: /{orden} minha-loja. Use /proyectos para ver a lista.',
+    desconocido:
+      'Não conheço o projeto «{nombre}», ou há vários com esse nome. Use /proyectos para ver os ids.',
+    confirmarCaptura:
+      'Enviar uma captura da tela inteira? Tudo o que estiver aberto no computador será visível.',
+    confirmarTunel: 'Publicar {nombre} na Internet? Qualquer pessoa com o link poderá ver.',
+    confirmarCerrarTunel: 'Fechar o link público de {nombre}?',
+    confirmarGit: 'Mostrar aqui o ramo, as alterações e os commits de {nombre}?',
+    abriendoTunel: 'Abrindo o link… leva alguns segundos.',
+    tunelListo: '{nombre} já pode ser aberto aqui:\n{url}\n\nFeche ao terminar com /cerrar_tunel.',
+    tunelCerrado: 'O link público de {nombre} está fechado.',
+    tunelSinAbrir: '{nombre} não tem um link público aberto.',
+    tunelFallo:
+      'Não foi possível abrir o link de {nombre}. Verifique no WolfCore Dev se o projeto está ligado e se o túnel está configurado.',
+    capturaLista: 'Tela do computador.',
+    capturaFallo: 'Não foi possível capturar. A tela pode estar bloqueada ou faltar uma permissão.',
+    gitTitulo: '{nombre} · ramo {rama}',
+    gitSinRama: 'sem ramo',
+    gitNoRepo: '{nombre} ainda não usa Git.',
+    gitCambios: 'Arquivos com alterações sem commit: {n}',
+    gitLimpio: 'Sem alterações pendentes.',
+    gitPorSubir: 'Commits por enviar: {n}',
+    gitPorTraer: 'Commits por trazer: {n}',
+    gitCommits: 'Últimos commits:',
+  },
+  de: {
+    ayuda:
+      '/proyectos: Ihre Projekte und ob sie laufen\n\nZu Ihren Projekten (mit PIN):\n/captura: ein Bild des Bildschirms\n/git <Projekt>: Branch, Änderungen und letzte Commits\n/tunel <Projekt>: öffnet den öffentlichen Link, damit Sie es am Handy sehen\n/cerrar_tunel <Projekt>: schließt diesen Link',
+    titulo: 'Projekte (verwenden Sie die ID in den Befehlen):',
+    vacio: 'Es gibt noch keine Projekte.',
+    encendido: 'an',
+    apagado: 'aus',
+    conTunel: 'mit öffentlichem Link',
+    faltaProyecto:
+      'Nennen Sie das Projekt, zum Beispiel: /{orden} mein-shop. Mit /proyectos sehen Sie die Liste.',
+    desconocido:
+      'Das Projekt „{nombre}“ kenne ich nicht, oder mehrere heißen so. Mit /proyectos sehen Sie die IDs.',
+    confirmarCaptura:
+      'Ein Bild des ganzen Bildschirms senden? Alles, was auf dem Computer geöffnet ist, wird sichtbar.',
+    confirmarTunel: '{nombre} im Internet veröffentlichen? Jeder mit dem Link kann es sehen.',
+    confirmarCerrarTunel: 'Den öffentlichen Link von {nombre} schließen?',
+    confirmarGit: 'Branch, Änderungen und Commits von {nombre} hier zeigen?',
+    abriendoTunel: 'Der Link wird geöffnet… das dauert einige Sekunden.',
+    tunelListo:
+      '{nombre} lässt sich jetzt hier öffnen:\n{url}\n\nSchließen Sie ihn am Ende mit /cerrar_tunel.',
+    tunelCerrado: 'Der öffentliche Link von {nombre} ist geschlossen.',
+    tunelSinAbrir: '{nombre} hat keinen offenen öffentlichen Link.',
+    tunelFallo:
+      'Der Link von {nombre} ließ sich nicht öffnen. Prüfen Sie in WolfCore Dev, ob das Projekt läuft und sein Tunnel eingerichtet ist.',
+    capturaLista: 'Bildschirm des Computers.',
+    capturaFallo:
+      'Das Bild konnte nicht aufgenommen werden. Vielleicht ist der Bildschirm gesperrt oder es fehlt eine Berechtigung.',
+    gitTitulo: '{nombre} · Branch {rama}',
+    gitSinRama: 'kein Branch',
+    gitNoRepo: '{nombre} verwendet noch kein Git.',
+    gitCambios: 'Dateien mit Änderungen ohne Commit: {n}',
+    gitLimpio: 'Keine offenen Änderungen.',
+    gitPorSubir: 'Commits zum Hochladen: {n}',
+    gitPorTraer: 'Commits zum Holen: {n}',
+    gitCommits: 'Letzte Commits:',
+  },
+  it: {
+    ayuda:
+      '/proyectos: i suoi progetti e se sono accesi\n\nSui suoi progetti (con PIN):\n/captura: un’immagine dello schermo\n/git <progetto>: ramo, modifiche e ultimi commit\n/tunel <progetto>: apre il link pubblico per vederlo dal telefono\n/cerrar_tunel <progetto>: chiude quel link',
+    titulo: 'Progetti (usi l’id nei comandi):',
+    vacio: 'Non ci sono ancora progetti.',
+    encendido: 'acceso',
+    apagado: 'spento',
+    conTunel: 'con link pubblico',
+    faltaProyecto:
+      'Indichi il progetto, per esempio: /{orden} mio-negozio. Usi /proyectos per vedere l’elenco.',
+    desconocido:
+      'Non conosco il progetto «{nombre}», o più progetti hanno quel nome. Usi /proyectos per vedere gli id.',
+    confirmarCaptura:
+      'Inviare un’immagine di tutto lo schermo? Si vedrà tutto ciò che è aperto sul computer.',
+    confirmarTunel: 'Pubblicare {nombre} su Internet? Chiunque abbia il link potrà vederlo.',
+    confirmarCerrarTunel: 'Chiudere il link pubblico di {nombre}?',
+    confirmarGit: 'Mostrare qui il ramo, le modifiche e i commit di {nombre}?',
+    abriendoTunel: 'Apertura del link… servono alcuni secondi.',
+    tunelListo: '{nombre} si può aprire qui:\n{url}\n\nLo chiuda alla fine con /cerrar_tunel.',
+    tunelCerrado: 'Il link pubblico di {nombre} è chiuso.',
+    tunelSinAbrir: '{nombre} non ha un link pubblico aperto.',
+    tunelFallo:
+      'Non è stato possibile aprire il link di {nombre}. Controlli in WolfCore Dev che il progetto sia acceso e che il tunnel sia configurato.',
+    capturaLista: 'Schermo del computer.',
+    capturaFallo:
+      'Non è stato possibile catturare lo schermo. Potrebbe essere bloccato o mancare un permesso.',
+    gitTitulo: '{nombre} · ramo {rama}',
+    gitSinRama: 'nessun ramo',
+    gitNoRepo: '{nombre} non usa ancora Git.',
+    gitCambios: 'File con modifiche senza commit: {n}',
+    gitLimpio: 'Nessuna modifica in sospeso.',
+    gitPorSubir: 'Commit da inviare: {n}',
+    gitPorTraer: 'Commit da scaricare: {n}',
+    gitCommits: 'Ultimi commit:',
+  },
+  ru: {
+    ayuda:
+      '/proyectos: ваши проекты и их состояние\n\nО ваших проектах (с PIN):\n/captura: снимок экрана\n/git <проект>: ветка, изменения и последние коммиты\n/tunel <проект>: открывает публичную ссылку, чтобы посмотреть с телефона\n/cerrar_tunel <проект>: закрывает эту ссылку',
+    titulo: 'Проекты (используйте id в командах):',
+    vacio: 'Проектов пока нет.',
+    encendido: 'включён',
+    apagado: 'выключен',
+    conTunel: 'с публичной ссылкой',
+    faltaProyecto: 'Укажите проект, например: /{orden} my-shop. Список: /proyectos.',
+    desconocido: 'Я не знаю проект «{nombre}», или таких несколько. Список id: /proyectos.',
+    confirmarCaptura: 'Отправить снимок всего экрана? Будет видно всё, что открыто на компьютере.',
+    confirmarTunel: 'Опубликовать {nombre} в Интернете? Его увидит любой, у кого есть ссылка.',
+    confirmarCerrarTunel: 'Закрыть публичную ссылку {nombre}?',
+    confirmarGit: 'Показать здесь ветку, изменения и коммиты {nombre}?',
+    abriendoTunel: 'Открываю ссылку… это займёт несколько секунд.',
+    tunelListo:
+      '{nombre} теперь открывается здесь:\n{url}\n\nКогда закончите, закройте командой /cerrar_tunel.',
+    tunelCerrado: 'Публичная ссылка {nombre} закрыта.',
+    tunelSinAbrir: 'У {nombre} нет открытой публичной ссылки.',
+    tunelFallo:
+      'Не удалось открыть ссылку {nombre}. Проверьте в WolfCore Dev, что проект включён и его туннель настроен.',
+    capturaLista: 'Экран компьютера.',
+    capturaFallo:
+      'Не удалось сделать снимок. Возможно, экран заблокирован или не хватает разрешения.',
+    gitTitulo: '{nombre} · ветка {rama}',
+    gitSinRama: 'без ветки',
+    gitNoRepo: '{nombre} пока не использует Git.',
+    gitCambios: 'Файлов с изменениями без коммита: {n}',
+    gitLimpio: 'Незавершённых изменений нет.',
+    gitPorSubir: 'Коммитов для отправки: {n}',
+    gitPorTraer: 'Коммитов для получения: {n}',
+    gitCommits: 'Последние коммиты:',
+  },
+  uk: {
+    ayuda:
+      '/proyectos: ваші проєкти та їхній стан\n\nПро ваші проєкти (з PIN):\n/captura: знімок екрана\n/git <проєкт>: гілка, зміни й останні коміти\n/tunel <проєкт>: відкриває публічне посилання, щоб переглянути з телефона\n/cerrar_tunel <проєкт>: закриває це посилання',
+    titulo: 'Проєкти (використовуйте id у командах):',
+    vacio: 'Проєктів ще немає.',
+    encendido: 'увімкнено',
+    apagado: 'вимкнено',
+    conTunel: 'з публічним посиланням',
+    faltaProyecto: 'Вкажіть проєкт, наприклад: /{orden} my-shop. Список: /proyectos.',
+    desconocido: 'Я не знаю проєкт «{nombre}», або таких кілька. Список id: /proyectos.',
+    confirmarCaptura: 'Надіслати знімок усього екрана? Буде видно все, що відкрито на комп’ютері.',
+    confirmarTunel: 'Опублікувати {nombre} в Інтернеті? Його побачить кожен, хто має посилання.',
+    confirmarCerrarTunel: 'Закрити публічне посилання {nombre}?',
+    confirmarGit: 'Показати тут гілку, зміни та коміти {nombre}?',
+    abriendoTunel: 'Відкриваю посилання… це займе кілька секунд.',
+    tunelListo:
+      '{nombre} тепер відкривається тут:\n{url}\n\nКоли закінчите, закрийте командою /cerrar_tunel.',
+    tunelCerrado: 'Публічне посилання {nombre} закрито.',
+    tunelSinAbrir: '{nombre} не має відкритого публічного посилання.',
+    tunelFallo:
+      'Не вдалося відкрити посилання {nombre}. Перевірте у WolfCore Dev, що проєкт увімкнено і його тунель налаштовано.',
+    capturaLista: 'Екран комп’ютера.',
+    capturaFallo: 'Не вдалося зробити знімок. Можливо, екран заблоковано або бракує дозволу.',
+    gitTitulo: '{nombre} · гілка {rama}',
+    gitSinRama: 'без гілки',
+    gitNoRepo: '{nombre} ще не використовує Git.',
+    gitCambios: 'Файлів зі змінами без коміту: {n}',
+    gitLimpio: 'Незавершених змін немає.',
+    gitPorSubir: 'Комітів для надсилання: {n}',
+    gitPorTraer: 'Комітів для отримання: {n}',
+    gitCommits: 'Останні коміти:',
+  },
+  zh: {
+    ayuda:
+      '/proyectos: 您的项目及其是否开启\n\n关于您的项目（需要 PIN）：\n/captura: 屏幕截图\n/git <项目>: 分支、更改和最近的提交\n/tunel <项目>: 打开公开链接，方便在手机上查看\n/cerrar_tunel <项目>: 关闭该链接',
+    titulo: '项目（在命令中使用 id）：',
+    vacio: '还没有项目。',
+    encendido: '已开启',
+    apagado: '已关闭',
+    conTunel: '有公开链接',
+    faltaProyecto: '请指明项目，例如：/{orden} my-shop。使用 /proyectos 查看列表。',
+    desconocido: '我不认识项目“{nombre}”，或有多个同名项目。使用 /proyectos 查看 id。',
+    confirmarCaptura: '要发送整个屏幕的截图吗？电脑上打开的所有内容都会看到。',
+    confirmarTunel: '要在互联网上发布 {nombre} 吗？任何有链接的人都能看到。',
+    confirmarCerrarTunel: '要关闭 {nombre} 的公开链接吗？',
+    confirmarGit: '要在这里显示 {nombre} 的分支、更改和提交吗？',
+    abriendoTunel: '正在打开链接……需要几秒钟。',
+    tunelListo: '现在可以在这里打开 {nombre}：\n{url}\n\n用完后请用 /cerrar_tunel 关闭。',
+    tunelCerrado: '{nombre} 的公开链接已关闭。',
+    tunelSinAbrir: '{nombre} 没有打开的公开链接。',
+    tunelFallo: '无法打开 {nombre} 的链接。请在 WolfCore Dev 中确认项目已开启且隧道已配置。',
+    capturaLista: '电脑屏幕。',
+    capturaFallo: '无法截图。屏幕可能已锁定，或缺少权限。',
+    gitTitulo: '{nombre} · 分支 {rama}',
+    gitSinRama: '没有分支',
+    gitNoRepo: '{nombre} 还没有使用 Git。',
+    gitCambios: '有未提交更改的文件：{n}',
+    gitLimpio: '没有待处理的更改。',
+    gitPorSubir: '待推送的提交：{n}',
+    gitPorTraer: '待拉取的提交：{n}',
+    gitCommits: '最近的提交：',
+  },
+  ja: {
+    ayuda:
+      '/proyectos: プロジェクトと起動状態\n\nプロジェクトについて（PIN が必要）：\n/captura: 画面の画像\n/git <プロジェクト>: ブランチ、変更、最新のコミット\n/tunel <プロジェクト>: 公開リンクを開いてスマートフォンで確認できるようにします\n/cerrar_tunel <プロジェクト>: そのリンクを閉じます',
+    titulo: 'プロジェクト（コマンドでは id を使ってください）：',
+    vacio: 'プロジェクトはまだありません。',
+    encendido: '起動中',
+    apagado: '停止中',
+    conTunel: '公開リンクあり',
+    faltaProyecto:
+      'プロジェクトを指定してください。例：/{orden} my-shop。一覧は /proyectos で確認できます。',
+    desconocido:
+      'プロジェクト「{nombre}」が見つからないか、同じ名前が複数あります。id は /proyectos で確認できます。',
+    confirmarCaptura: '画面全体の画像を送りますか？パソコンで開いているものがすべて見えます。',
+    confirmarTunel:
+      '{nombre} をインターネットに公開しますか？リンクを知っている人は誰でも見られます。',
+    confirmarCerrarTunel: '{nombre} の公開リンクを閉じますか？',
+    confirmarGit: '{nombre} のブランチ、変更、コミットをここに表示しますか？',
+    abriendoTunel: 'リンクを開いています…数秒かかります。',
+    tunelListo: '{nombre} はここで開けます：\n{url}\n\n終わったら /cerrar_tunel で閉じてください。',
+    tunelCerrado: '{nombre} の公開リンクを閉じました。',
+    tunelSinAbrir: '{nombre} には開いている公開リンクがありません。',
+    tunelFallo:
+      '{nombre} のリンクを開けませんでした。WolfCore Dev でプロジェクトが起動していて、トンネルが設定されているか確認してください。',
+    capturaLista: 'パソコンの画面。',
+    capturaFallo:
+      '画像を取得できませんでした。画面がロックされているか、権限が不足している可能性があります。',
+    gitTitulo: '{nombre} · ブランチ {rama}',
+    gitSinRama: 'ブランチなし',
+    gitNoRepo: '{nombre} はまだ Git を使っていません。',
+    gitCambios: 'コミットされていない変更のあるファイル：{n}',
+    gitLimpio: '保留中の変更はありません。',
+    gitPorSubir: 'プッシュ待ちのコミット：{n}',
+    gitPorTraer: 'プル待ちのコミット：{n}',
+    gitCommits: '最新のコミット：',
+  },
+  ko: {
+    ayuda:
+      '/proyectos: 프로젝트와 켜짐 여부\n\n프로젝트 관련 (PIN 필요):\n/captura: 화면 사진\n/git <프로젝트>: 브랜치, 변경 사항, 최근 커밋\n/tunel <프로젝트>: 공개 링크를 열어 휴대폰에서 볼 수 있게 합니다\n/cerrar_tunel <프로젝트>: 그 링크를 닫습니다',
+    titulo: '프로젝트 (명령에는 id를 사용하세요):',
+    vacio: '아직 프로젝트가 없습니다.',
+    encendido: '켜짐',
+    apagado: '꺼짐',
+    conTunel: '공개 링크 있음',
+    faltaProyecto:
+      '프로젝트를 알려 주세요. 예: /{orden} my-shop. 목록은 /proyectos 에서 볼 수 있습니다.',
+    desconocido:
+      '프로젝트 “{nombre}”을(를) 모르거나 같은 이름이 여러 개입니다. id는 /proyectos 에서 볼 수 있습니다.',
+    confirmarCaptura: '전체 화면 사진을 보낼까요? 컴퓨터에 열려 있는 모든 것이 보입니다.',
+    confirmarTunel: '{nombre}을(를) 인터넷에 공개할까요? 링크가 있는 누구나 볼 수 있습니다.',
+    confirmarCerrarTunel: '{nombre}의 공개 링크를 닫을까요?',
+    confirmarGit: '{nombre}의 브랜치, 변경 사항, 커밋을 여기에 표시할까요?',
+    abriendoTunel: '링크를 여는 중… 몇 초 걸립니다.',
+    tunelListo:
+      '이제 여기에서 {nombre}을(를) 열 수 있습니다:\n{url}\n\n끝나면 /cerrar_tunel 로 닫으세요.',
+    tunelCerrado: '{nombre}의 공개 링크가 닫혔습니다.',
+    tunelSinAbrir: '{nombre}에 열려 있는 공개 링크가 없습니다.',
+    tunelFallo:
+      '{nombre}의 링크를 열 수 없습니다. WolfCore Dev에서 프로젝트가 켜져 있고 터널이 설정되어 있는지 확인하세요.',
+    capturaLista: '컴퓨터 화면.',
+    capturaFallo: '화면을 찍을 수 없습니다. 화면이 잠겨 있거나 권한이 없을 수 있습니다.',
+    gitTitulo: '{nombre} · 브랜치 {rama}',
+    gitSinRama: '브랜치 없음',
+    gitNoRepo: '{nombre}은(는) 아직 Git을 사용하지 않습니다.',
+    gitCambios: '커밋되지 않은 변경이 있는 파일: {n}',
+    gitLimpio: '대기 중인 변경 사항이 없습니다.',
+    gitPorSubir: '푸시할 커밋: {n}',
+    gitPorTraer: '가져올 커밋: {n}',
+    gitCommits: '최근 커밋:',
+  },
+  hi: {
+    ayuda:
+      '/proyectos: आपके प्रोजेक्ट और वे चालू हैं या नहीं\n\nआपके प्रोजेक्ट के बारे में (PIN के साथ):\n/captura: स्क्रीन की तस्वीर\n/git <प्रोजेक्ट>: ब्रांच, बदलाव और हाल के कमिट\n/tunel <प्रोजेक्ट>: फ़ोन पर देखने के लिए सार्वजनिक लिंक खोलता है\n/cerrar_tunel <प्रोजेक्ट>: वह लिंक बंद करता है',
+    titulo: 'प्रोजेक्ट (कमांड में id इस्तेमाल करें):',
+    vacio: 'अभी कोई प्रोजेक्ट नहीं है।',
+    encendido: 'चालू',
+    apagado: 'बंद',
+    conTunel: 'सार्वजनिक लिंक के साथ',
+    faltaProyecto: 'प्रोजेक्ट बताएँ, जैसे: /{orden} my-shop. सूची के लिए /proyectos लिखें।',
+    desconocido: 'मैं प्रोजेक्ट “{nombre}” नहीं जानता, या इस नाम के कई हैं। id के लिए /proyectos लिखें।',
+    confirmarCaptura: 'पूरी स्क्रीन की तस्वीर भेजें? कंप्यूटर पर खुला सब कुछ दिखेगा।',
+    confirmarTunel: '{nombre} को इंटरनेट पर प्रकाशित करें? लिंक वाला कोई भी इसे देख सकेगा।',
+    confirmarCerrarTunel: '{nombre} का सार्वजनिक लिंक बंद करें?',
+    confirmarGit: '{nombre} की ब्रांच, बदलाव और कमिट यहाँ दिखाएँ?',
+    abriendoTunel: 'लिंक खुल रहा है… कुछ सेकंड लगेंगे।',
+    tunelListo: 'अब {nombre} यहाँ खुल सकता है:\n{url}\n\nकाम के बाद /cerrar_tunel से बंद करें।',
+    tunelCerrado: '{nombre} का सार्वजनिक लिंक बंद है।',
+    tunelSinAbrir: '{nombre} का कोई सार्वजनिक लिंक खुला नहीं है।',
+    tunelFallo: '{nombre} का लिंक नहीं खुल सका। WolfCore Dev में देखें कि प्रोजेक्ट चालू है और उसकी टनल सेट है।',
+    capturaLista: 'कंप्यूटर की स्क्रीन।',
+    capturaFallo: 'तस्वीर नहीं ली जा सकी। स्क्रीन लॉक हो सकती है या अनुमति नहीं है।',
+    gitTitulo: '{nombre} · ब्रांच {rama}',
+    gitSinRama: 'कोई ब्रांच नहीं',
+    gitNoRepo: '{nombre} अभी Git इस्तेमाल नहीं करता।',
+    gitCambios: 'बिना कमिट वाले बदलावों की फ़ाइलें: {n}',
+    gitLimpio: 'कोई बाकी बदलाव नहीं।',
+    gitPorSubir: 'भेजने के लिए कमिट: {n}',
+    gitPorTraer: 'लाने के लिए कमिट: {n}',
+    gitCommits: 'हाल के कमिट:',
+  },
+  tr: {
+    ayuda:
+      '/proyectos: projeleriniz ve açık olup olmadıkları\n\nProjeleriniz hakkında (PIN ile):\n/captura: ekranın görüntüsü\n/git <proje>: dal, değişiklikler ve son commitler\n/tunel <proje>: telefondan görmeniz için herkese açık bağlantısını açar\n/cerrar_tunel <proje>: o bağlantıyı kapatır',
+    titulo: 'Projeler (komutlarda kimliği kullanın):',
+    vacio: 'Henüz proje yok.',
+    encendido: 'açık',
+    apagado: 'kapalı',
+    conTunel: 'herkese açık bağlantılı',
+    faltaProyecto: 'Projeyi belirtin, örneğin: /{orden} my-shop. Liste için /proyectos yazın.',
+    desconocido:
+      '“{nombre}” projesini bilmiyorum veya aynı adda birden çok proje var. Kimlikler için /proyectos yazın.',
+    confirmarCaptura:
+      'Tüm ekranın görüntüsü gönderilsin mi? Bilgisayarda açık olan her şey görünür.',
+    confirmarTunel: '{nombre} İnternet’te yayımlansın mı? Bağlantıya sahip herkes görebilir.',
+    confirmarCerrarTunel: '{nombre} projesinin herkese açık bağlantısı kapatılsın mı?',
+    confirmarGit: '{nombre} projesinin dalı, değişiklikleri ve commitleri burada gösterilsin mi?',
+    abriendoTunel: 'Bağlantı açılıyor… birkaç saniye sürer.',
+    tunelListo:
+      '{nombre} artık burada açılabilir:\n{url}\n\nİşiniz bitince /cerrar_tunel ile kapatın.',
+    tunelCerrado: '{nombre} projesinin herkese açık bağlantısı kapalı.',
+    tunelSinAbrir: '{nombre} projesinin açık bir bağlantısı yok.',
+    tunelFallo:
+      '{nombre} bağlantısı açılamadı. WolfCore Dev’de projenin açık ve tünelinin ayarlı olduğunu kontrol edin.',
+    capturaLista: 'Bilgisayar ekranı.',
+    capturaFallo: 'Görüntü alınamadı. Ekran kilitli olabilir veya bir izin eksik olabilir.',
+    gitTitulo: '{nombre} · dal {rama}',
+    gitSinRama: 'dal yok',
+    gitNoRepo: '{nombre} henüz Git kullanmıyor.',
+    gitCambios: 'Commit edilmemiş değişiklik içeren dosyalar: {n}',
+    gitLimpio: 'Bekleyen değişiklik yok.',
+    gitPorSubir: 'Gönderilecek commitler: {n}',
+    gitPorTraer: 'Alınacak commitler: {n}',
+    gitCommits: 'Son commitler:',
+  },
+  id: {
+    ayuda:
+      '/proyectos: proyek Anda dan apakah menyala\n\nTentang proyek Anda (dengan PIN):\n/captura: gambar layar\n/git <proyek>: cabang, perubahan, dan commit terakhir\n/tunel <proyek>: membuka tautan publiknya agar bisa dilihat dari ponsel\n/cerrar_tunel <proyek>: menutup tautan itu',
+    titulo: 'Proyek (gunakan id dalam perintah):',
+    vacio: 'Belum ada proyek.',
+    encendido: 'menyala',
+    apagado: 'mati',
+    conTunel: 'dengan tautan publik',
+    faltaProyecto:
+      'Sebutkan proyeknya, misalnya: /{orden} my-shop. Gunakan /proyectos untuk melihat daftar.',
+    desconocido:
+      'Saya tidak mengenal proyek “{nombre}”, atau ada beberapa dengan nama itu. Gunakan /proyectos untuk melihat id.',
+    confirmarCaptura: 'Kirim gambar seluruh layar? Semua yang terbuka di komputer akan terlihat.',
+    confirmarTunel:
+      'Publikasikan {nombre} di Internet? Siapa pun yang punya tautannya bisa melihatnya.',
+    confirmarCerrarTunel: 'Tutup tautan publik {nombre}?',
+    confirmarGit: 'Tampilkan cabang, perubahan, dan commit {nombre} di sini?',
+    abriendoTunel: 'Membuka tautan… butuh beberapa detik.',
+    tunelListo:
+      '{nombre} sekarang bisa dibuka di sini:\n{url}\n\nTutup setelah selesai dengan /cerrar_tunel.',
+    tunelCerrado: 'Tautan publik {nombre} sudah ditutup.',
+    tunelSinAbrir: '{nombre} tidak punya tautan publik yang terbuka.',
+    tunelFallo:
+      'Tautan {nombre} tidak bisa dibuka. Periksa di WolfCore Dev bahwa proyek menyala dan tunnelnya sudah diatur.',
+    capturaLista: 'Layar komputer.',
+    capturaFallo: 'Gambar tidak bisa diambil. Layar mungkin terkunci atau izin belum ada.',
+    gitTitulo: '{nombre} · cabang {rama}',
+    gitSinRama: 'tanpa cabang',
+    gitNoRepo: '{nombre} belum memakai Git.',
+    gitCambios: 'File dengan perubahan tanpa commit: {n}',
+    gitLimpio: 'Tidak ada perubahan tertunda.',
+    gitPorSubir: 'Commit untuk dikirim: {n}',
+    gitPorTraer: 'Commit untuk diambil: {n}',
+    gitCommits: 'Commit terakhir:',
+  },
+  pl: {
+    ayuda:
+      '/proyectos: Twoje projekty i czy są włączone\n\nO Twoich projektach (z PIN-em):\n/captura: obraz ekranu\n/git <projekt>: gałąź, zmiany i ostatnie commity\n/tunel <projekt>: otwiera publiczny link, aby zobaczyć projekt na telefonie\n/cerrar_tunel <projekt>: zamyka ten link',
+    titulo: 'Projekty (w poleceniach użyj id):',
+    vacio: 'Nie ma jeszcze projektów.',
+    encendido: 'włączony',
+    apagado: 'wyłączony',
+    conTunel: 'z publicznym linkiem',
+    faltaProyecto: 'Podaj projekt, na przykład: /{orden} my-shop. Lista: /proyectos.',
+    desconocido: 'Nie znam projektu „{nombre}” albo jest kilka o tej nazwie. Lista id: /proyectos.',
+    confirmarCaptura:
+      'Wysłać obraz całego ekranu? Będzie widać wszystko, co jest otwarte na komputerze.',
+    confirmarTunel: 'Opublikować {nombre} w Internecie? Zobaczy go każdy, kto ma link.',
+    confirmarCerrarTunel: 'Zamknąć publiczny link {nombre}?',
+    confirmarGit: 'Pokazać tutaj gałąź, zmiany i commity {nombre}?',
+    abriendoTunel: 'Otwieranie linku… potrwa kilka sekund.',
+    tunelListo:
+      '{nombre} można teraz otworzyć tutaj:\n{url}\n\nPo zakończeniu zamknij go przez /cerrar_tunel.',
+    tunelCerrado: 'Publiczny link {nombre} jest zamknięty.',
+    tunelSinAbrir: '{nombre} nie ma otwartego publicznego linku.',
+    tunelFallo:
+      'Nie udało się otworzyć linku {nombre}. Sprawdź w WolfCore Dev, czy projekt jest włączony i czy jego tunel jest skonfigurowany.',
+    capturaLista: 'Ekran komputera.',
+    capturaFallo:
+      'Nie udało się wykonać obrazu. Ekran może być zablokowany lub brakuje uprawnienia.',
+    gitTitulo: '{nombre} · gałąź {rama}',
+    gitSinRama: 'bez gałęzi',
+    gitNoRepo: '{nombre} nie używa jeszcze Gita.',
+    gitCambios: 'Pliki ze zmianami bez commita: {n}',
+    gitLimpio: 'Brak oczekujących zmian.',
+    gitPorSubir: 'Commity do wysłania: {n}',
+    gitPorTraer: 'Commity do pobrania: {n}',
+    gitCommits: 'Ostatnie commity:',
+  },
+  nl: {
+    ayuda:
+      '/proyectos: uw projecten en of ze aan staan\n\nOver uw projecten (met pincode):\n/captura: een afbeelding van het scherm\n/git <project>: branch, wijzigingen en laatste commits\n/tunel <project>: opent de openbare link zodat u het op uw telefoon ziet\n/cerrar_tunel <project>: sluit die link',
+    titulo: 'Projecten (gebruik de id in de opdrachten):',
+    vacio: 'Er zijn nog geen projecten.',
+    encendido: 'aan',
+    apagado: 'uit',
+    conTunel: 'met openbare link',
+    faltaProyecto:
+      'Noem het project, bijvoorbeeld: /{orden} mijn-winkel. Met /proyectos ziet u de lijst.',
+    desconocido:
+      'Ik ken het project “{nombre}” niet, of er zijn er meer met die naam. Met /proyectos ziet u de id’s.',
+    confirmarCaptura:
+      'Een afbeelding van het hele scherm sturen? Alles wat op de computer openstaat is dan zichtbaar.',
+    confirmarTunel: '{nombre} op internet publiceren? Iedereen met de link kan het zien.',
+    confirmarCerrarTunel: 'De openbare link van {nombre} sluiten?',
+    confirmarGit: 'De branch, wijzigingen en commits van {nombre} hier tonen?',
+    abriendoTunel: 'De link wordt geopend… dat duurt enkele seconden.',
+    tunelListo: '{nombre} is nu hier te openen:\n{url}\n\nSluit hem na afloop met /cerrar_tunel.',
+    tunelCerrado: 'De openbare link van {nombre} is gesloten.',
+    tunelSinAbrir: '{nombre} heeft geen openbare link open.',
+    tunelFallo:
+      'De link van {nombre} kon niet worden geopend. Controleer in WolfCore Dev of het project aan staat en de tunnel is ingesteld.',
+    capturaLista: 'Computerscherm.',
+    capturaFallo:
+      'De afbeelding kon niet worden gemaakt. Misschien is het scherm vergrendeld of ontbreekt een toestemming.',
+    gitTitulo: '{nombre} · branch {rama}',
+    gitSinRama: 'geen branch',
+    gitNoRepo: '{nombre} gebruikt nog geen Git.',
+    gitCambios: 'Bestanden met wijzigingen zonder commit: {n}',
+    gitLimpio: 'Geen openstaande wijzigingen.',
+    gitPorSubir: 'Commits om te pushen: {n}',
+    gitPorTraer: 'Commits om op te halen: {n}',
+    gitCommits: 'Laatste commits:',
+  },
+};
+
+export function textosProyectosChat(idioma: IdiomaUi | null): TextosProyectosChat {
+  return (idioma ? TEXTOS[idioma] : undefined) ?? TEXTOS.en;
+}

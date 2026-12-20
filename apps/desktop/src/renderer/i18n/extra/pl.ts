@@ -23,6 +23,7 @@ import { p4Pl } from '../p4/pl';
 import { p5Pl } from '../p5/pl';
 import { p11aPl } from '../p11a/pl';
 import { p11dPl } from '../p11d/pl';
+import { r20Pl } from '../r20/pl';
 import { p11cPl } from '../p11c/pl';
 import { p2Pl } from '../p2/pl';
 import { p3Pl } from '../p3/pl';
@@ -100,6 +101,7 @@ export const plExtra: TextosParciales = {
       ...editoresPl.codigos,
       ...githubPl.codigos,
       ...p11dPl.codigos,
+      ...r20Pl.codigos,
       ...piezasTerminalPl.codigos,
       ...instalacionesPl.codigos,
       ...exportarProyectoPl.codigos,
@@ -7061,6 +7063,7 @@ export const plExtra: TextosParciales = {
   p5: p5Pl,
   p11a: p11aPl,
   p11d: p11dPl,
+  r20: r20Pl,
   p11c: p11cPl.ui,
   p2: p2Pl,
   p3: p3Pl,

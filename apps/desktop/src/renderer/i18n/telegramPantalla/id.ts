@@ -127,7 +127,7 @@ export const telegramPantallaId: TextosTelegramPantalla = {
   seguridad: {
     pinTitulo: 'PIN tindakan jarak jauh',
     pinAyuda:
-      'Tindakan dari Telegram meminta PIN ini. PIN hanya dibuat dan diubah di sini, tidak pernah dari chat. Yang disimpan hanya sidik jari terenkripsi (scrypt): tidak ada yang bisa membacanya.',
+      'Tindakan dari Telegram / WhatsApp meminta PIN ini. PIN hanya dibuat dan diubah di sini, tidak pernah dari chat. Yang disimpan hanya sidik jari terenkripsi (scrypt): tidak ada yang bisa membacanya.',
     sinPin: 'Belum ada PIN: tindakan jarak jauh tidak bisa dipakai.',
     conPin: 'PIN dibuat. Tersisa {n} percobaan sebelum dikunci.',
     pinNuevo: 'PIN baru',
@@ -151,15 +151,13 @@ export const telegramPantallaId: TextosTelegramPantalla = {
     comoFunciona:
       'Setelah 5 PIN salah, tindakan dikunci {minutos} menit (dua kali lipat setiap kali). Pesan berisi PIN dihapus dari chat begitu tiba.',
     olvidoTitulo: 'Lupa PIN?',
-    olvidoAyuda: 'PIN hanya bisa direset di sini, di komputer ini. Telegram akan diberi tahu.',
     olvidoConCorreo: 'Kode akan dikirim ke {correo}. Ketikkan di sini bersama PIN baru.',
-    olvidoSinCorreo:
-      'Tidak ada email pemulihan: saat dikonfirmasi, PIN baru menggantikan yang lama.',
     enviarCodigo: 'Kirim kode',
     codigo: 'Kode dari email',
     restablecer: 'Reset PIN',
     restablecerTitulo: 'Reset PIN?',
-    restablecerTexto: 'PIN lama tidak berlaku lagi, penguncian dicabut, dan Telegram diberi tahu.',
+    restablecerTexto:
+      'PIN lama tidak berlaku lagi, penguncian dicabut, dan Telegram / WhatsApp diberi tahu.',
     restablecido: 'PIN direset.',
     codigoEnviado: 'Kode terkirim. Periksa email Anda: berlaku 10 menit.',
     correoTitulo: 'Email pemulihan (opsional)',
@@ -178,7 +176,6 @@ export const telegramPantallaId: TextosTelegramPantalla = {
     cambiarCorreo: 'Ubah email',
     quitarCorreo: 'Hapus email',
     quitarCorreoTitulo: 'Hapus email pemulihan?',
-    quitarCorreoTexto: 'Jika lupa PIN, Anda bisa meresetnya di sini tanpa kode.',
     restantes: 'Anda masih bisa meminta {n} kode lagi dalam jam ini.',
     autorizarAyuda:
       'Untuk mengubah atau menghapus email, ketik PIN saat ini atau kode yang akan dikirim ke {correo}.',

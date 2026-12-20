@@ -106,6 +106,9 @@ describe('acciones con PIN (P9b)', () => {
       reiniciar: false,
       detener_proceso: false,
       agenda: false,
+      tunel: false,
+      git: false,
+      captura: false,
     });
     expect(m.servicios.detenidos.concat(m.servicios.iniciados)).toEqual([]);
     await m.svc.detener();

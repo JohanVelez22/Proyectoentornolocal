@@ -4,10 +4,18 @@
  * el servicio) en lo que envía un mensaje real o borra el token. Aquí el token solo entra: nunca
  * vuelve a la ventana.
  */
-import { ErrorWolf, type CambiosWhatsApp, type Nucleo, type ServicioWhatsApp } from '@pel/core';
+import {
+  ErrorWolf,
+  type CambiosConversacion,
+  type CambiosWhatsApp,
+  type ConversacionWhatsApp,
+  type Nucleo,
+  type ServicioWhatsApp,
+} from '@pel/core';
 
 export interface ContextoWhatsApp {
   whatsapp: () => ServicioWhatsApp;
+  conversacion: () => ConversacionWhatsApp;
 }
 
 type Manejador = (n: Nucleo, s: ContextoWhatsApp, ...args: unknown[]) => unknown;
@@ -56,6 +64,19 @@ export function cambiosWhatsApp(v: unknown): CambiosWhatsApp {
   return c;
 }
 
+/** Los cambios de «Conversar por WhatsApp»: claves cerradas (los valores los valida el servicio). */
+export function cambiosConversacion(v: unknown): CambiosConversacion {
+  if (v === null || typeof v !== 'object' || Array.isArray(v)) throw invalido('cambios');
+  const o = v as Record<string, unknown>;
+  for (const [k, x] of Object.entries(o)) {
+    if (k === 'avisos') {
+      if (typeof x !== 'boolean') throw invalido(k);
+    } else if (k === 'via' || k === 'telefono' || k === 'motor' || k === 'tunel') texto(x, k, 40);
+    else throw invalido('cambios');
+  }
+  return o as CambiosConversacion;
+}
+
 export const MANEJADORES_WHATSAPP = {
   'whatsapp.estado': (_n, s) => s.whatsapp().estado(),
   'whatsapp.configurar': (_n, s, cambios) => s.whatsapp().configurar(cambiosWhatsApp(cambios)),
@@ -77,4 +98,16 @@ export const MANEJADORES_WHATSAPP = {
       );
   },
   'whatsapp.desvincular': (_n, s, confirmado) => s.whatsapp().desvincular(confirmado as boolean),
+  'whatsapp.conversacion': (_n, s) => s.conversacion().revisarImagen(),
+  'whatsapp.configurarConversacion': (_n, s, cambios) =>
+    s.conversacion().configurar(cambiosConversacion(cambios)),
+  /** El App Secret solo entra: la ventana no vuelve a verlo. */
+  'whatsapp.guardarSecreto': (_n, s, secreto) =>
+    s.conversacion().guardarSecreto(texto(secreto, 'secreto', 100)),
+  /** Puede descargar la imagen de WAHA o abrir un enlace público: exige `confirmado === true`. */
+  'whatsapp.encender': (_n, s, confirmado) => s.conversacion().encender(confirmado),
+  'whatsapp.apagar': (_n, s) => s.conversacion().apagarConversacion(),
+  'whatsapp.otroQr': (_n, s) => s.conversacion().otroQr(),
+  'whatsapp.desvincularConversacion': (_n, s, confirmado) =>
+    s.conversacion().desvincular(confirmado),
 } satisfies Record<string, Manejador>;

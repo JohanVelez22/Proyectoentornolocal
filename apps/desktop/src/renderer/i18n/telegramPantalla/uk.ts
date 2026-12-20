@@ -125,7 +125,7 @@ export const telegramPantallaUk: TextosTelegramPantalla = {
   seguridad: {
     pinTitulo: 'PIN віддалених дій',
     pinAyuda:
-      'Дії з Telegram вимагають цей PIN. Він створюється та змінюється лише тут, ніколи з чату. Зберігається лише зашифрований відбиток (scrypt): прочитати його ніхто не може.',
+      'Дії з Telegram / WhatsApp вимагають цей PIN. Він створюється та змінюється лише тут, ніколи з чату. Зберігається лише зашифрований відбиток (scrypt): прочитати його ніхто не може.',
     sinPin: 'PIN ще немає: віддалені дії недоступні.',
     conPin: 'PIN створено. До блокування залишилося спроб: {n}.',
     pinNuevo: 'Новий PIN',
@@ -149,15 +149,13 @@ export const telegramPantallaUk: TextosTelegramPantalla = {
     comoFunciona:
       'Після 5 неправильних PIN дії блокуються на {minutos} хв (щоразу вдвічі довше). Повідомлення з PIN видаляється з чату, щойно надійде.',
     olvidoTitulo: 'Забули PIN?',
-    olvidoAyuda: 'Скинути його можна лише тут, на цьому комп’ютері. Telegram отримає сповіщення.',
     olvidoConCorreo: 'Код буде надіслано на {correo}. Введіть його тут разом із новим PIN.',
-    olvidoSinCorreo: 'Резервної пошти немає: після підтвердження новий PIN замінить старий.',
     enviarCodigo: 'Надіслати код',
     codigo: 'Код із листа',
     restablecer: 'Скинути PIN',
     restablecerTitulo: 'Скинути PIN?',
     restablecerTexto:
-      'Старий PIN перестане діяти, блокування буде знято, а Telegram отримає сповіщення.',
+      'Старий PIN перестане діяти, блокування буде знято, а Telegram / WhatsApp отримає сповіщення.',
     restablecido: 'PIN скинуто.',
     codigoEnviado: 'Код надіслано. Перевірте пошту: він діє 10 хвилин.',
     correoTitulo: 'Резервна пошта (необов’язково)',
@@ -176,7 +174,6 @@ export const telegramPantallaUk: TextosTelegramPantalla = {
     cambiarCorreo: 'Змінити пошту',
     quitarCorreo: 'Видалити пошту',
     quitarCorreoTitulo: 'Видалити резервну пошту?',
-    quitarCorreoTexto: 'Якщо ви забудете PIN, його можна буде скинути тут без коду.',
     restantes: 'Цієї години можна запросити ще кодів: {n}.',
     autorizarAyuda:
       'Щоб змінити або видалити пошту, введіть поточний PIN або код, що надійде на {correo}.',

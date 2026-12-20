@@ -118,7 +118,7 @@ export const telegramPantallaHi: TextosTelegramPantalla = {
   seguridad: {
     pinTitulo: 'रिमोट कार्रवाइयों का PIN',
     pinAyuda:
-      'Telegram से कार्रवाइयाँ यह PIN माँगती हैं। यह केवल यहीं बनता और बदलता है, चैट से कभी नहीं। केवल एक एन्क्रिप्टेड फ़िंगरप्रिंट (scrypt) रखा जाता है: इसे कोई नहीं पढ़ सकता।',
+      'Telegram / WhatsApp से कार्रवाइयाँ यह PIN माँगती हैं। यह केवल यहीं बनता और बदलता है, चैट से कभी नहीं। केवल एक एन्क्रिप्टेड फ़िंगरप्रिंट (scrypt) रखा जाता है: इसे कोई नहीं पढ़ सकता।',
     sinPin: 'अभी कोई PIN नहीं है: रिमोट कार्रवाइयाँ इस्तेमाल नहीं हो सकतीं।',
     conPin: 'PIN बन गया। लॉक से पहले {n} प्रयास बचे हैं।',
     pinNuevo: 'नया PIN',
@@ -141,14 +141,13 @@ export const telegramPantallaHi: TextosTelegramPantalla = {
     comoFunciona:
       '5 गलत PIN के बाद कार्रवाइयाँ {minutos} मिनट लॉक होती हैं (हर बार दोगुना)। PIN वाला संदेश आते ही चैट से मिटा दिया जाता है।',
     olvidoTitulo: 'PIN भूल गए?',
-    olvidoAyuda: 'इसे केवल यहीं, इसी कंप्यूटर पर रीसेट किया जा सकता है। Telegram में सूचना दी जाएगी।',
     olvidoConCorreo: '{correo} पर एक कोड भेजा जाएगा। उसे यहाँ नए PIN के साथ लिखें।',
-    olvidoSinCorreo: 'कोई रिकवरी ईमेल नहीं है: पुष्टि करने पर नया PIN पुराने की जगह ले लेगा।',
     enviarCodigo: 'कोड भेजें',
     codigo: 'ईमेल का कोड',
     restablecer: 'PIN रीसेट करें',
     restablecerTitulo: 'PIN रीसेट करें?',
-    restablecerTexto: 'पुराना PIN काम नहीं करेगा, लॉक हट जाएगा और Telegram में सूचना दी जाएगी।',
+    restablecerTexto:
+      'पुराना PIN काम नहीं करेगा, लॉक हट जाएगा और Telegram / WhatsApp में सूचना दी जाएगी।',
     restablecido: 'PIN रीसेट हो गया।',
     codigoEnviado: 'कोड भेजा गया। अपना ईमेल देखें: यह 10 मिनट तक मान्य है।',
     correoTitulo: 'रिकवरी ईमेल (वैकल्पिक)',
@@ -167,7 +166,6 @@ export const telegramPantallaHi: TextosTelegramPantalla = {
     cambiarCorreo: 'ईमेल बदलें',
     quitarCorreo: 'ईमेल हटाएँ',
     quitarCorreoTitulo: 'रिकवरी ईमेल हटाएँ?',
-    quitarCorreoTexto: 'PIN भूलने पर आप उसे यहाँ बिना कोड के रीसेट कर सकेंगे।',
     restantes: 'इस घंटे आप {n} और कोड माँग सकते हैं।',
     autorizarAyuda: 'ईमेल बदलने या हटाने के लिए अपना मौजूदा PIN या {correo} पर भेजा जाने वाला कोड लिखें।',
     enviarCodigoActual: 'मेरे मौजूदा ईमेल पर कोड भेजें',

@@ -28,6 +28,7 @@ import { p4Fr } from './p4/fr';
 import { p5Fr } from './p5/fr';
 import { p11aFr } from './p11a/fr';
 import { p11dFr } from './p11d/fr';
+import { r20Fr } from './r20/fr';
 import { p11cFr } from './p11c/fr';
 import { p2Fr } from './p2/fr';
 import { p3Fr } from './p3/fr';
@@ -154,6 +155,7 @@ export const fr: Textos = {
       ...editoresFr.codigos,
       ...githubFr.codigos,
       ...p11dFr.codigos,
+      ...r20Fr.codigos,
       ...piezasTerminalFr.codigos,
       ...instalacionesFr.codigos,
       ...exportarProyectoFr.codigos,
@@ -12860,6 +12862,7 @@ export const fr: Textos = {
   p5: p5Fr,
   p11a: p11aFr,
   p11d: p11dFr,
+  r20: r20Fr,
   p11c: p11cFr.ui,
   p2: p2Fr,
   p3: p3Fr,

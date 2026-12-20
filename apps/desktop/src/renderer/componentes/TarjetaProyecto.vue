@@ -88,6 +88,7 @@ import SeccionBajoDemandaSitio from './SeccionBajoDemandaSitio.vue';
 import SeccionServidorWebSitio from './SeccionServidorWebSitio.vue';
 import SeccionPruebasSitio from './SeccionPruebasSitio.vue';
 import SeccionRevisionSitio from './SeccionRevisionSitio.vue';
+import SeccionAisladoSitio from './SeccionAisladoSitio.vue';
 import SeccionSandboxSitio from './SeccionSandboxSitio.vue';
 import SeccionTopologiaSitio from './SeccionTopologiaSitio.vue';
 import SeccionBaseProyecto from './SeccionBaseProyecto.vue';
@@ -118,7 +119,7 @@ const emit = defineEmits<{
   proponerEnv: [sitio: Sitio, variables: Record<string, string>];
 }>();
 
-/** Windows Sandbox solo existe en Windows: en Linux y macOS su fila no aparece. */
+/** Windows Sandbox solo existe en Windows: en Linux y macOS su lugar es un contenedor desechable. */
 const EN_WINDOWS = enWindows();
 const t = textos.sitios;
 const tp = textos.proyectos;
@@ -882,6 +883,7 @@ function abrirCarpeta(): void {
       <SeccionSubdominiosSitio :sitio="sitio" @aplicado="(r) => emit('aplicado', r)" />
       <SeccionBajoDemandaSitio :sitio="sitio" />
       <SeccionSandboxSitio v-if="EN_WINDOWS" :sitio="sitio" />
+      <SeccionAisladoSitio v-else :sitio="sitio" />
       <section class="compartir" :aria-label="textos.tarjetaProyecto.compartir">
         <span class="compartir-titulo">{{ textos.tarjetaProyecto.compartir }}</span>
         <InterruptorTunel :sitio="sitio" />

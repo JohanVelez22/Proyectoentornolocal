@@ -43,8 +43,6 @@ export const p11dEn: TextosP11d = {
     canalEtiqueta: 'Remote control channel',
     telegramResumen:
       'Free. You need a Telegram account and a bot created with @BotFather (about two minutes). It can receive notices and take commands from your chat.',
-    whatsappResumen:
-      'Notices only. It uses Meta’s official API (WhatsApp Cloud API): you need a Meta developer account and Meta charges for each delivered notice.',
     necesitaTitulo: 'What you need',
     necesita1:
       'A Meta developer account and an app with the WhatsApp product. Creating them is free.',
@@ -57,8 +55,6 @@ export const p11dEn: TextosP11d = {
     cuesta2:
       'WolfCore Dev charges nothing and uses no intermediaries: messages go from your computer to Meta. To avoid overspending, at most ten notices are sent per hour.',
     verTarifas: 'See Meta’s rates',
-    soloAvisos:
-      'Only notices are sent through WhatsApp. Receiving commands would require publishing a server on the Internet; to send commands from your phone use Telegram. No tools that automate WhatsApp Web are used: Meta blocks numbers that do so.',
     asistenteTitulo: 'Set up WhatsApp notices',
     p1Titulo: 'Create the app at Meta and copy its identifiers',
     p1Texto:

@@ -70,6 +70,7 @@ import {
   rutaAgente,
   MAX_BYTES_PLANTILLAS,
   type ServicioTelegram,
+  type ConversacionWhatsApp,
   type ServicioWhatsApp,
   type LimitesDescomprimir,
   FORMATOS_COMPRESION,
@@ -115,6 +116,7 @@ import {
 } from './chatArchivos';
 import { MANEJADORES_AGENDA } from './agendaIpc';
 import { MANEJADORES_P4 } from './p4Ipc';
+import type { RespuestaSalida } from './preguntaSalida';
 import { MANEJADORES_WHATSAPP } from './whatsappIpc';
 import { textosP4Main, type TextosP4Main } from '../shared/textosP4';
 import {
@@ -841,6 +843,8 @@ export interface OpcionesIpc {
   telegram?: ServicioTelegram;
   /** P11: avisos por WhatsApp (API oficial de Meta). */
   whatsapp?: ServicioWhatsApp;
+  /** Conversar por WhatsApp (WAHA o Meta). */
+  conversacionWhatsApp?: ConversacionWhatsApp;
   /** Captura de pantalla (D35); sin ella, la captura no está disponible. */
   captura?: CapturaIpc;
   /** Grabación de pantalla (G2g); sin ella, no se puede grabar. */
@@ -857,6 +861,8 @@ export interface OpcionesIpc {
   alCambiarWorkspaces?: () => void;
   /** La ventana avisa si el editor de código tiene cambios sin guardar (D44, M-A). */
   alCambiarEditorSinGuardar?: (sinGuardar: boolean) => void;
+  /** La respuesta de la ventana a la pregunta de «Salir». */
+  responderSalida?: (id: number, r: RespuestaSalida) => void;
   /** Versión de la app, para el resumen de estado de Lobo. */
   versionApp?: string;
   /** «Reportar un problema»: sistema, usuario y equipo (en pruebas, inventados). */
@@ -899,6 +905,7 @@ type Contexto = ApiSistema & {
   /** Telegram (G3t); lanza si no está disponible (pruebas). */
   telegram: () => ServicioTelegram;
   whatsapp: () => ServicioWhatsApp;
+  conversacion: () => ConversacionWhatsApp;
   captura: CapturaIpc;
   grabacion: GrabacionIpc;
   seguimientos: Seguimientos;
@@ -916,6 +923,7 @@ type Contexto = ApiSistema & {
   ventanaRevision: VentanaRevision;
   vistaViva: VistaViva;
   alCambiarEditorSinGuardar: (sinGuardar: boolean) => void;
+  responderSalida: (id: number, r: RespuestaSalida) => void;
   /** Lobo (F10): asistente de solo lectura; se crea la primera vez que se usa. */
   lobo: () => AsistenteLobo;
   /** Preguntas de Lobo en curso, por id, para poder cancelarlas. */
@@ -4479,6 +4487,13 @@ const TABLA: Record<RutaIpc, Manejador> = {
       throw e;
     }
   },
+  'sistema.responderSalida': (_n, s, id, r) => {
+    if (typeof id !== 'number' || !Number.isInteger(id)) throw new Error('Argumento no válido: id');
+    if (r !== 'visto' && (typeof r !== 'number' || !Number.isInteger(r) || r < 0 || r > 2)) {
+      throw new Error('Argumento no válido: respuesta');
+    }
+    s.responderSalida(id, r);
+  },
   // La ventana avisa de los cambios sin guardar para que «Salir» de la bandeja pregunte.
   'editorCodigo.avisarCambios': (_n, s, sinGuardar) =>
     s.alCambiarEditorSinGuardar(booleano(sinGuardar, 'sinGuardar')),
@@ -5017,7 +5032,7 @@ const TABLA: Record<RutaIpc, Manejador> = {
   },
   'telegram.restablecerPin': (_n, s, datos, confirmado) => {
     const o = objetoPlano<Record<string, unknown>>(datos, 'pin');
-    if (Object.keys(o).some((k) => k !== 'nuevo' && k !== 'codigo')) {
+    if (Object.keys(o).some((k) => k !== 'nuevo' && k !== 'codigo' && k !== 'recuperacion')) {
       throw new ErrorWolf('telegram.argumento_invalido', 'Argumento no válido: pin', {
         campo: 'pin',
       });
@@ -5025,10 +5040,27 @@ const TABLA: Record<RutaIpc, Manejador> = {
     const nuevo = argTelegram(o['nuevo'], 1, 32, 'pin');
     const codigo =
       o['codigo'] === undefined ? undefined : argTelegram(o['codigo'], 1, 16, 'codigo');
+    const recuperacion =
+      o['recuperacion'] === undefined
+        ? undefined
+        : argTelegram(o['recuperacion'], 1, 40, 'recuperacion');
     return sinClave(nuevo, () =>
-      s.telegram().restablecerPin({ nuevo, ...(codigo ? { codigo } : {}), confirmado }),
+      s.telegram().restablecerPin({
+        nuevo,
+        ...(codigo ? { codigo } : {}),
+        ...(recuperacion ? { recuperacion } : {}),
+        confirmado,
+      }),
     );
   },
+  // El código de recuperación se enseña una sola vez, en la respuesta: no queda en ningún registro.
+  'telegram.crearCodigoRecuperacion': (_n, s, actual) => {
+    const a = argTelegram(actual, 1, 32, 'pin');
+    return sinClave(a, () => s.telegram().crearCodigoRecuperacion(a));
+  },
+  // Sin ninguna prueba: 24 h de espera, avisada en los chats y cancelable desde ellos.
+  'telegram.pedirEsperaPin': (_n, s, confirmado) => s.telegram().pedirEsperaPin(confirmado),
+  'telegram.cancelarEsperaPin': (_n, s) => s.telegram().cancelarEsperaPin(),
   'telegram.configurarAcciones': (_n, s, cambios) =>
     s.telegram().configurarAcciones(objetoPlano<Record<string, unknown>>(cambios, 'acciones')),
   'telegram.solicitarVinculoCorreo': async (
@@ -5357,6 +5389,7 @@ export function registrarIpc(
         throw new Error('Mostrar en el explorador no está disponible.');
       }),
     alCambiarEditorSinGuardar: opciones.alCambiarEditorSinGuardar ?? (() => undefined),
+    responderSalida: opciones.responderSalida ?? (() => undefined),
     lobo: () => (lobo ??= nucleo.crearLobo(manualEmbebido(), opciones.versionApp ?? '')),
     peticionesLobo,
     instalaciones,
@@ -5375,6 +5408,12 @@ export function registrarIpc(
         throw new ErrorWolf('whatsapp.incompleto', 'WhatsApp no está disponible.');
       }
       return opciones.whatsapp;
+    },
+    conversacion: () => {
+      if (!opciones.conversacionWhatsApp) {
+        throw new ErrorWolf('whatsapp.incompleto', 'WhatsApp no está disponible.');
+      }
+      return opciones.conversacionWhatsApp;
     },
     peticionesChat,
     voz,

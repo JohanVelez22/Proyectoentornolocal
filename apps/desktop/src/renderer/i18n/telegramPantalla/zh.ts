@@ -114,7 +114,7 @@ export const telegramPantallaZh: TextosTelegramPantalla = {
   seguridad: {
     pinTitulo: '远程操作 PIN',
     pinAyuda:
-      '来自 Telegram 的操作需要此 PIN。它只能在这里创建和更改，绝不能通过聊天。只保存加密指纹（scrypt）：任何人都无法读取。',
+      '来自 Telegram / WhatsApp 的操作需要此 PIN。它只能在这里创建和更改，绝不能通过聊天。只保存加密指纹（scrypt）：任何人都无法读取。',
     sinPin: '尚未设置 PIN：无法使用远程操作。',
     conPin: 'PIN 已创建。锁定前还剩 {n} 次尝试。',
     pinNuevo: '新 PIN',
@@ -137,14 +137,12 @@ export const telegramPantallaZh: TextosTelegramPantalla = {
     comoFunciona:
       'PIN 错误 5 次后，操作将锁定 {minutos} 分钟（每次加倍）。包含 PIN 的消息一到就会从聊天中删除。',
     olvidoTitulo: '忘记 PIN？',
-    olvidoAyuda: '只能在这里、这台电脑上重置。Telegram 中会收到提醒。',
     olvidoConCorreo: '验证码将发送到 {correo}。请在此处与新 PIN 一起输入。',
-    olvidoSinCorreo: '没有恢复邮箱：确认后，新 PIN 将替换旧 PIN。',
     enviarCodigo: '发送验证码',
     codigo: '邮件中的验证码',
     restablecer: '重置 PIN',
     restablecerTitulo: '重置 PIN？',
-    restablecerTexto: '旧 PIN 将失效，锁定会解除，并在 Telegram 中提醒。',
+    restablecerTexto: '旧 PIN 将失效，锁定会解除，并在 Telegram / WhatsApp 中提醒。',
     restablecido: 'PIN 已重置。',
     codigoEnviado: '验证码已发送。请查看邮箱：10 分钟内有效。',
     correoTitulo: '恢复邮箱（可选）',
@@ -163,7 +161,6 @@ export const telegramPantallaZh: TextosTelegramPantalla = {
     cambiarCorreo: '更换邮箱',
     quitarCorreo: '删除邮箱',
     quitarCorreoTitulo: '删除恢复邮箱？',
-    quitarCorreoTexto: '如果忘记 PIN，可以在这里无需验证码重置。',
     restantes: '本小时还可以请求 {n} 个验证码。',
     autorizarAyuda: '要更换或删除邮箱，请输入当前 PIN，或输入将发送到 {correo} 的验证码。',
     enviarCodigoActual: '向我当前的邮箱发送验证码',

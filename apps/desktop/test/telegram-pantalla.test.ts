@@ -80,10 +80,26 @@ describe('pantalla Telegram: ruta y navegación', () => {
 
   it('Comandos: lista cerrada; las acciones solo se activan con PIN y vía configurarAcciones', () => {
     const c = PESTANAS[4]!;
-    for (const o of ['/estado', '/servicios', '/disco', '/eventos', '/ayuda', '/recuperar_pin']) {
+    for (const o of [
+      '/estado',
+      '/servicios',
+      '/disco',
+      '/eventos',
+      '/ayuda',
+      '/proyectos',
+      '/recuperar_pin',
+    ]) {
       expect(c).toContain(`'${o}'`);
     }
-    for (const o of ['/encender', '/apagar', '/reiniciar', '/detener_proceso'])
+    for (const o of [
+      '/encender',
+      '/apagar',
+      '/reiniciar',
+      '/detener_proceso',
+      '/git',
+      '/captura',
+      '/tunel',
+    ])
       expect(c).toContain(o);
     expect(c).toMatch(/:disabled="ocupado \|\| !seg\.pin"/);
     expect(c).toContain('api().telegram.configurarAcciones');
@@ -188,7 +204,7 @@ describe('textos de la pantalla Telegram en los 16 idiomas', () => {
   const base = hojas(diccionarios['es'].telegramPantalla as unknown as Hoja);
 
   it('todos tienen las mismas claves y marcadores que el español, sin vacíos', () => {
-    expect(Object.keys(base).length).toBe(187);
+    expect(Object.keys(base).length).toBe(184);
     for (const id of IDIOMAS) {
       const t = hojas(
         (diccionarios as unknown as Record<string, { telegramPantalla: Hoja }>)[id]!

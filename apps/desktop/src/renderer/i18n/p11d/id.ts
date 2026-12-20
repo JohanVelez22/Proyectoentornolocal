@@ -42,8 +42,6 @@ export const p11dId: TextosP11d = {
     canalEtiqueta: 'Saluran kendali jarak jauh',
     telegramResumen:
       'Gratis. Anda memerlukan akun Telegram dan bot yang dibuat dengan @BotFather (sekitar dua menit). Berguna untuk menerima pemberitahuan dan memberi perintah dari obrolan Anda.',
-    whatsappResumen:
-      'Hanya pemberitahuan. Menggunakan API resmi Meta (WhatsApp Cloud API): Anda memerlukan akun pengembang Meta dan Meta menagih setiap pemberitahuan yang terkirim.',
     necesitaTitulo: 'Yang Anda perlukan',
     necesita1: 'Akun pengembang Meta dan aplikasi dengan produk WhatsApp. Membuatnya gratis.',
     necesita2:
@@ -55,8 +53,6 @@ export const p11dId: TextosP11d = {
     cuesta2:
       'WolfCore Dev tidak memungut biaya dan tidak memakai perantara: pesan dikirim dari komputer Anda ke Meta. Agar tidak boros, paling banyak sepuluh pemberitahuan dikirim per jam.',
     verTarifas: 'Lihat tarif Meta',
-    soloAvisos:
-      'Lewat WhatsApp hanya dikirim pemberitahuan. Menerima perintah mengharuskan server dipublikasikan di Internet; untuk memberi perintah dari ponsel gunakan Telegram. Tidak ada program yang mengotomatiskan WhatsApp Web: Meta memblokir nomor yang melakukannya.',
     asistenteTitulo: 'Atur pemberitahuan WhatsApp',
     p1Titulo: 'Buat aplikasi di Meta dan salin pengenalnya',
     p1Texto:

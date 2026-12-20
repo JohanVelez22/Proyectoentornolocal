@@ -32,6 +32,7 @@ import {
   type PreferenciasUi,
   type Rutas,
   type ServicioTelegram,
+  type ConversacionWhatsApp,
   type ServicioWhatsApp,
   type TemaUi,
   temaEsOscuro,
@@ -69,7 +70,9 @@ import { ControlMetricas, registrarIpc } from './ipc';
 import { AlmacenSecretos } from './secretos';
 import { crearClaveOmniRoute } from './claveOmniRoute';
 import { crearTelegram } from './telegram';
-import { crearWhatsApp } from './whatsapp';
+import { capturarParaChat } from './capturaChat';
+import { crearPreguntaSalida } from './preguntaSalida';
+import { crearConversacionWhatsApp, crearWhatsApp } from './whatsapp';
 import { manualEmbebido } from './manualLobo';
 import { crearOrdenes, ordenDeArgs } from './ordenes';
 import { cerrarNucleoTrasTelegram } from './cierre';
@@ -131,6 +134,7 @@ let formatoHora: FormatoHora = 'sistema';
 /** Telegram (G3t): se apaga limpio al cerrar la app. */
 let telegram: ServicioTelegram | null = null;
 let whatsapp: ServicioWhatsApp | null = null;
+let conversacionWhatsApp: ConversacionWhatsApp | null = null;
 let accionesBandeja: AccionesBandeja | null = null;
 /** Captura de pantalla (D35): su atajo global se libera al cerrar. */
 let captura: ServicioCaptura | null = null;
@@ -404,7 +408,11 @@ function cerrarPorSistema(topeMs: number): Promise<void> {
   cierreSistema = (async () => {
     try {
       await Promise.race([
-        cerrarNucleoTrasTelegram(telegram, async () => nucleo?.cerrar({ detenerServicios: true })),
+        cerrarNucleoTrasTelegram(
+          telegram,
+          async () => nucleo?.cerrar({ detenerServicios: true }),
+          conversacionWhatsApp,
+        ),
         new Promise<void>((r) => setTimeout(r, topeMs)),
       ]);
     } catch (e) {
@@ -418,6 +426,26 @@ function cerrarPorSistema(topeMs: number): Promise<void> {
   return cierreSistema;
 }
 
+/** La pregunta va dentro de la ventana, con su tema; si la ventana no contesta, la del sistema. */
+const preguntaSalida = crearPreguntaSalida({
+  emitir: (p) => {
+    if (!nucleo) throw new Error('El núcleo aún no está listo.');
+    nucleo.eventos.emit('salida:preguntar', p);
+  },
+  alPerder: (fn) => {
+    const w = ventana && !ventana.isDestroyed() ? ventana.webContents : null;
+    w?.on('did-navigate', fn);
+    w?.on('render-process-gone', fn);
+    w?.on('unresponsive', fn);
+    return () => {
+      if (!w || w.isDestroyed()) return;
+      w.off('did-navigate', fn);
+      w.off('render-process-gone', fn);
+      w.off('unresponsive', fn);
+    };
+  },
+});
+
 const salida = crearSalida({
   ventana: () => ventana,
   saliendo: () => saliendo,
@@ -426,6 +454,13 @@ const salida = crearSalida({
   // (El cierre de sesión del sistema va por `cerrarPorSistema` y nunca se bloquea.)
   preguntarSinGuardar: async (padre) => {
     const t = textosMain(idioma);
+    const enVentana = await preguntaSalida.preguntar({
+      tipo: 'sin-guardar',
+      titulo: t.sinGuardarTitulo,
+      texto: t.sinGuardarTexto,
+      botones: [t.sinGuardarSalir, t.sinGuardarSeguir],
+    });
+    if (enVentana !== null) return enVentana === 0;
     const r = await dialog.showMessageBox(padre as BrowserWindow, {
       type: 'warning',
       title: t.sinGuardarTitulo,
@@ -440,6 +475,13 @@ const salida = crearSalida({
   },
   preguntar: async (padre) => {
     const t = textosMain(idioma);
+    const enVentana = await preguntaSalida.preguntar({
+      tipo: 'apagar',
+      titulo: t.preguntaApagar,
+      texto: null,
+      botones: [t.siApagar, t.noApagar, t.cancelar],
+    });
+    if (enVentana !== null) return enVentana;
     // Modal de la ventana (traída al frente y encima de todo por `crearSalida`): no puede quedar
     // escondido detrás de otra ventana.
     const r = await dialog.showMessageBox(padre as BrowserWindow, {
@@ -456,7 +498,11 @@ const salida = crearSalida({
   terminar: async (detenerServicios) => {
     saliendo = true;
     try {
-      await cerrarNucleoTrasTelegram(telegram, async () => nucleo?.cerrar({ detenerServicios }));
+      await cerrarNucleoTrasTelegram(
+        telegram,
+        async () => nucleo?.cerrar({ detenerServicios }),
+        conversacionWhatsApp,
+      );
     } catch (e) {
       console.error('Error al cerrar el núcleo:', e);
     }
@@ -695,12 +741,18 @@ if (errorCarpetaDatos !== null) {
     });
     // Telegram (G3t): otro canal de salida de los mismos avisos (solo con chat aprobado y tipo marcado).
     let loboTelegram: AsistenteLobo | null = null;
-    const tg = crearTelegram({
-      nucleo: n,
+    const mensajeria = {
       secretos,
       lobo: () => (loboTelegram ??= n.crearLobo(manualEmbebido(), app.getVersion())),
       idioma: () => idioma,
       dictado: () => n.dictado,
+      capturar: capturarParaChat,
+    };
+    const tg = crearTelegram({
+      ...mensajeria,
+      nucleo: n,
+      // El PIN es de los dos canales: sus avisos salen por los dos.
+      avisarOtros: async (texto) => conversacionWhatsApp?.avisarSeguridad(texto),
     });
     telegram = tg;
     n.eventos.on('aviso:nuevo', (a) => void tg.avisar(a).catch(() => undefined));
@@ -708,6 +760,21 @@ if (errorCarpetaDatos !== null) {
     const wa = crearWhatsApp({ nucleo: n, secretos, idioma: () => idioma });
     whatsapp = wa;
     n.eventos.on('aviso:nuevo', (a) => void wa.avisar(a).catch(() => undefined));
+    // Conversar por WhatsApp: las mismas órdenes y el mismo PIN que Telegram.
+    const conversacion = crearConversacionWhatsApp({
+      nucleo: n,
+      mensajeria,
+      whatsapp: wa,
+      telegram: tg,
+    });
+    conversacionWhatsApp = conversacion;
+    n.eventos.on('aviso:nuevo', (a) => {
+      // Si ya salen por la plantilla de Meta, no se repiten.
+      if (conversacion.recibeAvisos && !wa.avisosActivos) {
+        void conversacion.chat.avisar(a).catch(() => undefined);
+      }
+    });
+    void conversacion.iniciar().catch(() => undefined);
     // Copias de seguridad (G3d): claves de S3 y contraseña recordada en el almacén de secretos
     // (copias:<id>); el programador vive en la app (temporizador unref) y se para al cerrar.
     n.fijarSecretosCopias(() => ({
@@ -898,6 +965,7 @@ if (errorCarpetaDatos !== null) {
         secretos,
         telegram: tg,
         ...(whatsapp ? { whatsapp } : {}),
+        ...(conversacionWhatsApp ? { conversacionWhatsApp } : {}),
         metricas,
         actualizador,
         correoAvisos,
@@ -947,6 +1015,7 @@ if (errorCarpetaDatos !== null) {
           app,
           ejecutable: process.execPath,
         }),
+        responderSalida: (id, r) => preguntaSalida.responder(id, r),
         alCambiarEditorSinGuardar: (hay) => {
           editorSinGuardar = hay;
         },

@@ -277,6 +277,8 @@ function bordesDeControl(r: TemaResuelto): GlobalThemeOverrides {
     Radio: {
       boxShadow: `inset 0 0 0 1px ${r.bordeControl}`,
       boxShadowDisabled: `inset 0 0 0 1px ${r.bordeControl}`,
+      // La opción elegida se distingue también bloqueada (en oscuro el punto no se veía).
+      dotColorDisabled: r.bordeControl,
     },
     Switch: { ...objetivosDeClic.Switch, railColor: r.bordeControl },
   };

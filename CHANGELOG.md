@@ -14,10 +14,16 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 - GitHub en cada proyecto: elegir archivos, guardar el cambio con su nombre, subir y traer sin salir de WolfCore Dev. Si un archivo lleva una clave dentro, no lo deja subir y dice en qué línea está.
 - «Actividad» del proyecto: los cambios, las comprobaciones que fallaron, los problemas y los comentarios de GitHub, en una sola lista por fecha.
 - «Revisar mi proyecto» también está en Herramientas, y lo que encuentra en su código se puede corregir con «Editar con IA».
+- Conversar por WhatsApp, en Control remoto: las mismas órdenes que por Telegram y preguntas a Zen-Pas, también con notas de voz. Se conecta con un código QR (WAHA, gratis, en un contenedor de su equipo) o por la vía oficial de Meta. Solo responde a su número.
+- Órdenes nuevas en los dos chats: `/proyectos`, `/captura` (la pantalla del equipo), `/tunel` y `/cerrar_tunel` (el enlace público de un proyecto) y `/git` (sus cambios y últimos commits). Las tres últimas acciones vienen apagadas y piden el PIN.
+- Código de recuperación del PIN: se muestra una sola vez al crearlo y sirve si lo olvida.
+- Entorno aislado para cada proyecto en Linux y macOS: una consola en un contenedor desechable, sin red y con la carpeta en solo lectura.
 
 ### Cambios
 
 - Todos los botones siguen un solo estilo, sin rellenos fuertes, y los que van juntos tienen colores distintos según lo que hacen. Las opciones y pestañas se ven igual en todas las pantallas.
+- «Olvidé el PIN» exige una prueba de que es usted: el código de recuperación, el del correo o esperar 24 horas. La espera se avisa en sus chats y desde ellos se puede cancelar. Vincular el primer correo también pide el PIN. Antes, quien usara el equipo podía cambiarlo sin más.
+- La pregunta al salir («¿Apagar los servicios?») aparece en la ventana, con los colores de su tema.
 - La X de cerrar queda limpia; el círculo aparece al pasar el ratón o al llegar con el teclado.
 - Cualquier error trae la ayuda de Zen-Pas o de Doctor, también los mensajes breves.
 - Liberar memoria enseña en qué paso va (medir, elegir, liberar y comprobar) y tarda menos.

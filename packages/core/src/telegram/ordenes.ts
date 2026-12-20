@@ -12,6 +12,7 @@
  *
  * Acciones (cambian algo: PIN obligatorio y cada una se activa en la app; vienen apagadas):
  *   /encender <servicio>   /apagar <servicio>   /reiniciar <servicio>   /detener_proceso <id>
+ *   /git, /captura, /tunel y /cerrar_tunel (ver `ordenesProyecto.ts`)
  *
  * El argumento se compara con la lista REAL de servicios o procesos (lista de permitidos); lo que
  * no coincide exactamente se rechaza, y se vuelve a buscar en el momento de ejecutar. El PIN se
@@ -32,6 +33,18 @@ import {
   type AgendaTelegram,
   type TextosAgendaTelegram,
 } from './agendaOrdenes';
+import {
+  esOrdenProyecto,
+  nombreParaChat,
+  ponerDatos,
+  resolverProyecto,
+  textoGit,
+  textoPregunta,
+  textoProyectos,
+  type OrdenProyecto,
+  type ProyectosChat,
+  type TextosProyectosChat,
+} from './ordenesProyecto';
 import type { BotonTelegram } from './cliente';
 import type { EventoTelegram } from './eventos';
 import type { AccionRemota, ResultadoPin } from './seguridad';
@@ -141,6 +154,9 @@ export interface TextosOrdenes {
   /** M1: el correo de recuperación se cambió o se quitó desde la app. */
   avisoCorreoCambiado: string;
   avisoCorreoQuitado: string;
+  /** Alguien pidió la espera de 24 h para crear un PIN nuevo (se cancela con /cancelar_espera). */
+  avisoEsperaPin: string;
+  esperaCancelada: string;
 }
 
 /** Lo que las órdenes necesitan del chat aprobado (lo pone el servicio). */
@@ -151,12 +167,16 @@ export interface PuenteChat {
   registrar(tipo: 'comando' | 'confirmacion', texto: string): void;
   /** P9b: borra un mensaje del chat aprobado (el del PIN). Lanza si Telegram no lo borró. */
   borrarMensaje?(mensajeId: number): Promise<void>;
+  /** Envía una imagen al chat aprobado (la captura). Lanza si no salió. */
+  enviarFoto?(imagen: Uint8Array, leyenda: string): Promise<void>;
   /** P9b: anota en un evento si el PIN fue correcto o no (nada más del PIN). */
   marcarPin?(eventoId: string, r: 'correcto' | 'incorrecto'): void;
   /** P9b: los eventos para `/eventos` (más nuevos primero). */
   eventos?(): EventoTelegram[];
   /** P9b: `/recuperar_pin` (el servicio envía el código al correo y contesta en el chat). */
   recuperarPin?(): Promise<void>;
+  /** Cancela la espera de 24 h para crear un PIN nuevo (no hace falta el PIN: solo protege). */
+  cancelarEspera?(): Promise<void>;
 }
 
 /** P9b: lo que las órdenes consultan de la seguridad (PIN, bloqueo y acciones activadas). */
@@ -180,6 +200,9 @@ export interface DepsOrdenes {
   /** P4b: la Agenda (sin ella, sus órdenes no existen). */
   agenda?: AgendaTelegram;
   textosAgenda?: () => TextosAgendaTelegram;
+  /** Proyectos (sin ellos, sus órdenes no existen). */
+  proyectos?: ProyectosChat;
+  textosProyectos?: () => TextosProyectosChat;
 }
 
 /** P4b: órdenes de la Agenda (la primera es una consulta; las demás, acciones con PIN). */
@@ -207,8 +230,8 @@ interface PeticionPin {
   nombre: string;
   expira: number;
   eventoId: string | null;
-  /** P4b: lo que hace una acción de la Agenda tras el PIN; devuelve lo que se contesta. */
-  agenda?: () => Promise<string>;
+  /** Lo que hace una acción de la Agenda o de un proyecto tras el PIN; devuelve lo que se contesta. */
+  hacer?: () => Promise<string | null>;
 }
 
 const ACCIONES: Record<string, AccionRemota> = {
@@ -408,14 +431,20 @@ export class Ordenes {
       await this.ordenAgenda(nombre, argumento, chatId, eventoId);
       return true;
     }
+    if (esOrdenProyecto(nombre) && this.d.proyectos && this.d.textosProyectos) {
+      await this.ordenProyecto(nombre, argumento, chatId, eventoId);
+      return true;
+    }
     switch (nombre) {
       case 'start':
       case 'ayuda':
       case 'help':
         await this.d.puente.enviar(
-          this.d.agenda && this.d.textosAgenda
-            ? `${t.ayuda}\n\n${this.d.textosAgenda().ayuda}`
-            : t.ayuda,
+          [
+            t.ayuda,
+            ...(this.d.proyectos && this.d.textosProyectos ? [this.d.textosProyectos().ayuda] : []),
+            ...(this.d.agenda && this.d.textosAgenda ? [this.d.textosAgenda().ayuda] : []),
+          ].join('\n\n'),
         );
         return true;
       case 'estado':
@@ -432,6 +461,10 @@ export class Ordenes {
         return true;
       case 'recuperar_pin':
         if (this.d.puente.recuperarPin) await this.d.puente.recuperarPin();
+        else await this.d.puente.enviar(t.comandoDesconocido);
+        return true;
+      case 'cancelar_espera':
+        if (this.d.puente.cancelarEspera) await this.d.puente.cancelarEspera();
         else await this.d.puente.enviar(t.comandoDesconocido);
         return true;
       default:
@@ -696,9 +729,100 @@ export class Ordenes {
       nombre: titulo,
       expira: this.d.ahora() + CADUCIDAD_PIN_MS,
       eventoId,
-      agenda: ejecutar,
+      hacer: ejecutar,
     };
     await enviar(poner(t.pedirPin, { pregunta }));
+  }
+
+  /**
+   * Proyectos: `/proyectos` es una consulta; las demás enseñan o publican algo del equipo y piden el
+   * PIN. El proyecto se vuelve a buscar en la lista real al ejecutar.
+   */
+  private async ordenProyecto(
+    orden: OrdenProyecto,
+    argumento: string,
+    chatId: number,
+    eventoId: string | null,
+  ): Promise<void> {
+    const pr = this.d.proyectos!;
+    const tp = this.d.textosProyectos!();
+    const enviar = (x: string): Promise<number | null> => this.d.puente.enviar(x);
+    if (orden === 'proyectos') {
+      let lista;
+      try {
+        lista = await pr.lista();
+      } catch {
+        await enviar(plantilla(this.d.textos().accionFallo, ''));
+        return;
+      }
+      await enviar(textoProyectos(lista, tp));
+      return;
+    }
+    const accion: AccionRemota = orden === 'cerrar_tunel' ? 'tunel' : orden;
+    if (!(await this.puedeAccion(accion))) return;
+    let id = '';
+    let nombre = '';
+    if (orden !== 'captura') {
+      if (argumento.trim() === '') {
+        await enviar(ponerDatos(tp.faltaProyecto, { orden }));
+        return;
+      }
+      try {
+        const p = resolverProyecto(await pr.lista(), argumento);
+        if (!p) {
+          await enviar(ponerDatos(tp.desconocido, { nombre: nombreParaChat(argumento, 48) }));
+          return;
+        }
+        id = p.id;
+        nombre = nombreParaChat(p.nombre, 48);
+      } catch {
+        await enviar(plantilla(this.d.textos().accionFallo, ''));
+        return;
+      }
+    }
+    this.peticion = {
+      chatId,
+      accion,
+      id,
+      nombre,
+      expira: this.d.ahora() + CADUCIDAD_PIN_MS,
+      eventoId,
+      hacer: () => this.hacerDeProyecto(orden, id, nombre),
+    };
+    await enviar(poner(this.d.textos().pedirPin, { pregunta: textoPregunta(orden, nombre, tp) }));
+  }
+
+  private async hacerDeProyecto(
+    orden: OrdenProyecto,
+    id: string,
+    nombre: string,
+  ): Promise<string | null> {
+    const pr = this.d.proyectos!;
+    const tp = this.d.textosProyectos!();
+    if (orden === 'captura') {
+      try {
+        if (!this.d.puente.enviarFoto) throw new Error('sin fotos');
+        await this.d.puente.enviarFoto(await pr.captura(), tp.capturaLista);
+        return null;
+      } catch {
+        return tp.capturaFallo;
+      }
+    }
+    const vigente = (await pr.lista()).find((p) => p.id === id);
+    if (!vigente) return ponerDatos(tp.desconocido, { nombre });
+    if (orden === 'git') return textoGit(vigente.nombre, await pr.git(id), tp);
+    if (orden === 'cerrar_tunel') {
+      if (!vigente.tunel) return ponerDatos(tp.tunelSinAbrir, { nombre });
+      await pr.cerrarTunel(id);
+      return ponerDatos(tp.tunelCerrado, { nombre });
+    }
+    // Abrir tarda unos segundos: se dice, para que la persona no repita la orden.
+    if (!vigente.tunel) await this.d.puente.enviar(tp.abriendoTunel);
+    try {
+      return ponerDatos(tp.tunelListo, { nombre, url: await pr.abrirTunel(id) });
+    } catch {
+      return ponerDatos(tp.tunelFallo, { nombre });
+    }
   }
 
   /** Una acción: activada, con PIN, sin bloqueo, con argumento permitido. Entonces pide el PIN. */
@@ -846,9 +970,10 @@ export class Ordenes {
       await this.d.puente.enviar(poner(t.accionDesactivada, { orden: p.accion }));
       return;
     }
-    if (p.agenda) {
+    if (p.hacer) {
       try {
-        await this.d.puente.enviar(await p.agenda());
+        const texto = await p.hacer();
+        if (texto !== null) await this.d.puente.enviar(texto);
       } catch {
         await this.d.puente.enviar(plantilla(t.accionFallo, p.nombre));
       }

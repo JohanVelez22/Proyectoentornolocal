@@ -2691,6 +2691,7 @@ export class Nucleo {
         plataforma: plat,
         emitir: (d) => eventos.emit('contenedor:lineas', d),
         emitirMaquina: (p) => eventos.emit('podman:maquina', p),
+        arquitectura: plat.idCatalogo().endsWith('arm64') ? 'arm64' : 'x64',
         proyectos: async () =>
           (await sitios.listar()).map((x) => ({ id: x.id, nombre: x.nombre, carpeta: x.carpeta })),
         alDetenido: (d) =>

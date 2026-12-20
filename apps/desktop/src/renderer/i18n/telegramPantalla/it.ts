@@ -128,7 +128,7 @@ export const telegramPantallaIt: TextosTelegramPantalla = {
   seguridad: {
     pinTitulo: 'PIN delle azioni remote',
     pinAyuda:
-      'Le azioni da Telegram chiedono questo PIN. Si crea e si cambia solo qui, mai dalla chat. Si salva solo un’impronta cifrata (scrypt): nessuno può leggerlo.',
+      'Le azioni da Telegram / WhatsApp chiedono questo PIN. Si crea e si cambia solo qui, mai dalla chat. Si salva solo un’impronta cifrata (scrypt): nessuno può leggerlo.',
     sinPin: 'Non c’è ancora un PIN: le azioni remote non si possono usare.',
     conPin: 'PIN creato. Le restano {n} tentativi prima del blocco.',
     pinNuevo: 'Nuovo PIN',
@@ -152,16 +152,13 @@ export const telegramPantallaIt: TextosTelegramPantalla = {
     comoFunciona:
       'Dopo 5 PIN errati le azioni si bloccano per {minutos} min (e il doppio ogni volta). Il messaggio con il PIN viene cancellato dalla chat appena arriva.',
     olvidoTitulo: 'Ha dimenticato il PIN?',
-    olvidoAyuda: 'Si può reimpostare solo qui, su questo computer. Telegram verrà avvisato.',
     olvidoConCorreo: 'Verrà inviato un codice a {correo}. Lo scriva qui insieme al nuovo PIN.',
-    olvidoSinCorreo:
-      'Non c’è un’e-mail di recupero: confermando, il nuovo PIN sostituisce il precedente.',
     enviarCodigo: 'Invia codice',
     codigo: 'Codice dell’e-mail',
     restablecer: 'Reimposta PIN',
     restablecerTitulo: 'Reimpostare il PIN?',
     restablecerTexto:
-      'Il PIN precedente non varrà più, il blocco verrà tolto e Telegram verrà avvisato.',
+      'Il PIN precedente non varrà più, il blocco verrà tolto e Telegram / WhatsApp verrà avvisato.',
     restablecido: 'PIN reimpostato.',
     codigoEnviado: 'Codice inviato. Controlli la sua e-mail: vale 10 minuti.',
     correoTitulo: 'E-mail di recupero (facoltativa)',
@@ -180,7 +177,6 @@ export const telegramPantallaIt: TextosTelegramPantalla = {
     cambiarCorreo: 'Cambia e-mail',
     quitarCorreo: 'Rimuovi e-mail',
     quitarCorreoTitulo: 'Rimuovere l’e-mail di recupero?',
-    quitarCorreoTexto: 'Se dimentica il PIN, potrà reimpostarlo qui senza codice.',
     restantes: 'Può chiedere ancora {n} codici in quest’ora.',
     autorizarAyuda:
       'Per cambiare o rimuovere l’e-mail, scriva il PIN attuale o il codice che verrà inviato a {correo}.',

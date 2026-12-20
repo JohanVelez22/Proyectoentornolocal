@@ -503,6 +503,8 @@ describe('i18n', () => {
         'git/laboratorio.ts',
         // Lectura del repositorio del proyecto (P5): interpreta la salida de git (`# branch.head`).
         'git/lectura.ts',
+        // `/git` en los chats (20 dic): la rama es la del repositorio del proyecto.
+        'shared/textosProyectosChat.ts',
         'renderer/utilidades/conflictoGuiado.ts',
         'renderer/componentes/herramientas/LaboratorioGit.vue',
         // Simulador de Git (G1b): imprime los mensajes de git, que dicen «branch»; no es la palabra «rama» de la app.

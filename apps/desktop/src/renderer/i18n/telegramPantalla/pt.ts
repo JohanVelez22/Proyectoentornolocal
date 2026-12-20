@@ -126,7 +126,7 @@ export const telegramPantallaPt: TextosTelegramPantalla = {
   seguridad: {
     pinTitulo: 'PIN das ações remotas',
     pinAyuda:
-      'As ações pelo Telegram pedem este PIN. Ele é criado e alterado só aqui, nunca pelo chat. Só se guarda uma impressão cifrada (scrypt): ninguém pode lê-lo.',
+      'As ações pelo Telegram / WhatsApp pedem este PIN. Ele é criado e alterado só aqui, nunca pelo chat. Só se guarda uma impressão cifrada (scrypt): ninguém pode lê-lo.',
     sinPin: 'Ainda não há PIN: as ações remotas não podem ser usadas.',
     conPin: 'PIN criado. Restam {n} tentativas antes do bloqueio.',
     pinNuevo: 'PIN novo',
@@ -150,15 +150,13 @@ export const telegramPantallaPt: TextosTelegramPantalla = {
     comoFunciona:
       'Após 5 PIN incorretos as ações são bloqueadas por {minutos} min (e o dobro a cada vez). A mensagem com o PIN é apagada do chat assim que chega.',
     olvidoTitulo: 'Esqueceu o PIN?',
-    olvidoAyuda: 'Só pode ser redefinido aqui, neste computador. O Telegram será avisado.',
     olvidoConCorreo: 'Será enviado um código para {correo}. Digite-o aqui junto com o PIN novo.',
-    olvidoSinCorreo: 'Não há e-mail de recuperação: ao confirmar, o PIN novo substitui o anterior.',
     enviarCodigo: 'Enviar código',
     codigo: 'Código do e-mail',
     restablecer: 'Redefinir PIN',
     restablecerTitulo: 'Redefinir o PIN?',
     restablecerTexto:
-      'O PIN anterior deixará de valer, o bloqueio será removido e o Telegram será avisado.',
+      'O PIN anterior deixará de valer, o bloqueio será removido e o Telegram / WhatsApp será avisado.',
     restablecido: 'PIN redefinido.',
     codigoEnviado: 'Código enviado. Verifique o seu e-mail: vale 10 minutos.',
     correoTitulo: 'E-mail de recuperação (opcional)',
@@ -177,7 +175,6 @@ export const telegramPantallaPt: TextosTelegramPantalla = {
     cambiarCorreo: 'Alterar e-mail',
     quitarCorreo: 'Remover e-mail',
     quitarCorreoTitulo: 'Remover o e-mail de recuperação?',
-    quitarCorreoTexto: 'Se esquecer o PIN, poderá redefini-lo aqui sem código.',
     restantes: 'Pode pedir mais {n} códigos nesta hora.',
     autorizarAyuda:
       'Para alterar ou remover o e-mail, digite o seu PIN atual ou o código que será enviado para {correo}.',

@@ -2,6 +2,7 @@ import type { EstadoActualizador } from './actualizador/tipos';
 import type { EstadoGrabacion } from './grabacion/tipos';
 import type { Aviso } from './avisos/avisos';
 import type { EventoChat } from './chat/servicio';
+import type { EstadoConversacion } from './whatsapp/conversacion';
 import type { EstadoTelegram } from './telegram/servicio';
 import type { AvisoAgenda } from './agenda/tipos';
 import type { AvisoReloj } from './reloj/servicio';
@@ -174,6 +175,16 @@ export type EventosNucleo = {
   'lobo:flujo': { peticion: string; texto: string };
   /** Telegram (G3t): cambió la conexión, el chat, los pendientes o las preferencias (sin el token). */
   'telegram:estado': EstadoTelegram;
+  /** Conversar por WhatsApp: cambió la conexión (lleva el QR de vincular, nunca una clave). */
+  'whatsapp:conversacion': EstadoConversacion;
+  /** «Salir» de la bandeja: la ventana pregunta con los colores del tema y responde por IPC. */
+  'salida:preguntar': {
+    id: number;
+    tipo: 'apagar' | 'sin-guardar';
+    titulo: string;
+    texto: string | null;
+    botones: string[];
+  };
   /** Copias de seguridad (G3d): estado sin secretos (última, próxima, en curso). */
   'copias:estado': EstadoCopias;
   /** El usuario hizo clic en la notificación nativa de este aviso: la interfaz navega a su acción. */

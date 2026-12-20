@@ -23,6 +23,7 @@ import { p4De } from '../p4/de';
 import { p5De } from '../p5/de';
 import { p11aDe } from '../p11a/de';
 import { p11dDe } from '../p11d/de';
+import { r20De } from '../r20/de';
 import { p11cDe } from '../p11c/de';
 import { p2De } from '../p2/de';
 import { p3De } from '../p3/de';
@@ -95,6 +96,7 @@ export const deExtra: TextosParciales = {
       ...editoresDe.codigos,
       ...githubDe.codigos,
       ...p11dDe.codigos,
+      ...r20De.codigos,
       ...piezasTerminalDe.codigos,
       ...instalacionesDe.codigos,
       ...exportarProyectoDe.codigos,
@@ -7203,6 +7205,7 @@ export const deExtra: TextosParciales = {
   p5: p5De,
   p11a: p11aDe,
   p11d: p11dDe,
+  r20: r20De,
   p11c: p11cDe.ui,
   p2: p2De,
   p3: p3De,

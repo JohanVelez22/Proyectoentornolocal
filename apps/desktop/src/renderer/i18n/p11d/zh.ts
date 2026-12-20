@@ -37,8 +37,6 @@ export const p11dZh: TextosP11d = {
     canalEtiqueta: '远程控制渠道',
     telegramResumen:
       '免费。需要一个 Telegram 账户，并用 @BotFather 创建机器人（约两分钟）。可用于接收通知，也可在聊天中下达命令。',
-    whatsappResumen:
-      '仅通知。使用 Meta 官方 API（WhatsApp Cloud API）：需要 Meta 开发者账户，Meta 按每条送达的通知收费。',
     necesitaTitulo: '需要什么',
     necesita1: '一个 Meta 开发者账户和一个带 WhatsApp 产品的应用。创建它们是免费的。',
     necesita2:
@@ -49,8 +47,6 @@ export const p11dZh: TextosP11d = {
     cuesta2:
       'WolfCore Dev 不收取任何费用，也不经过中间方：消息从您的电脑直接发往 Meta。为避免多花钱，每小时最多发送十条通知。',
     verTarifas: '查看 Meta 费率',
-    soloAvisos:
-      'WhatsApp 只用于发送通知。接收命令需要在互联网上公开一台服务器；要从手机下达命令，请使用 Telegram。不使用任何自动化 WhatsApp Web 的程序：Meta 会封禁这样做的号码。',
     asistenteTitulo: '配置 WhatsApp 通知',
     p1Titulo: '在 Meta 创建应用并复制其标识符',
     p1Texto:

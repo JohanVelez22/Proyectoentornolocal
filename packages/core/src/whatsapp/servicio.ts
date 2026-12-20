@@ -2,7 +2,7 @@
  * Avisos por WhatsApp (P11) con la API oficial de Meta (WhatsApp Cloud API): los mismos avisos de
  * la campana, enviados al número de la persona con una plantilla aprobada.
  *
- * - Solo avisos salientes. Recibir órdenes exigiría un webhook público: no se ofrece aquí.
+ * - Aquí solo salen avisos. Conversar (recibir órdenes) está en `conversacion.ts`.
  * - El token lo guarda quien llama en el almacén cifrado; la configuración (`etc/whatsapp.json`)
  *   solo tiene identificadores, el número de destino y qué avisos se envían.
  * - Nada se envía sin estar activo. La prueba exige `confirmado === true`: es un mensaje real y
@@ -225,6 +225,21 @@ export class ServicioWhatsApp {
       version: this.config.version,
       ...(this.d.fetch ? { fetch: this.d.fetch } : {}),
     });
+  }
+
+  /** Para conversar por la API de Meta: el cliente con su token y los identificadores del asistente. */
+  async accesoMeta(): Promise<{ cliente: ClienteWhatsApp; idNumero: string; idCuenta: string }> {
+    const idNumero = this.idNumero();
+    const { idCuenta } = this.config;
+    if (!idCuenta) {
+      throw new ErrorWolf('whatsapp.incompleto', 'Falta el identificador de la cuenta.');
+    }
+    return { cliente: await this.cliente(), idNumero, idCuenta };
+  }
+
+  /** Los avisos de la app ya salen por la plantilla de Meta. */
+  get avisosActivos(): boolean {
+    return this.config.activo;
   }
 
   private idNumero(): string {

@@ -126,7 +126,7 @@ export const telegramPantallaJa: TextosTelegramPantalla = {
   seguridad: {
     pinTitulo: 'リモート操作の PIN',
     pinAyuda:
-      'Telegram からの操作にはこの PIN が必要です。作成と変更はここでのみ行え、チャットからはできません。保存されるのは暗号化された指紋（scrypt）だけで、誰にも読めません。',
+      'Telegram / WhatsApp からの操作にはこの PIN が必要です。作成と変更はここでのみ行え、チャットからはできません。保存されるのは暗号化された指紋（scrypt）だけで、誰にも読めません。',
     sinPin: 'まだ PIN がありません。リモート操作は使えません。',
     conPin: 'PIN を作成しました。ロックまであと {n} 回です。',
     pinNuevo: '新しい PIN',
@@ -150,14 +150,13 @@ export const telegramPantallaJa: TextosTelegramPantalla = {
     comoFunciona:
       'PIN を 5 回間違えると操作が {minutos} 分ロックされます（毎回 2 倍）。PIN を含むメッセージは届き次第チャットから削除されます。',
     olvidoTitulo: 'PIN を忘れましたか？',
-    olvidoAyuda: 'リセットはこのパソコンのここでのみ行えます。Telegram に通知されます。',
     olvidoConCorreo: '{correo} にコードを送ります。新しい PIN と一緒にここに入力してください。',
-    olvidoSinCorreo: '復旧用メールがありません。確認すると新しい PIN が古い PIN に置き換わります。',
     enviarCodigo: 'コードを送信',
     codigo: 'メールのコード',
     restablecer: 'PIN をリセット',
     restablecerTitulo: 'PIN をリセットしますか？',
-    restablecerTexto: '古い PIN は使えなくなり、ロックは解除され、Telegram に通知されます。',
+    restablecerTexto:
+      '古い PIN は使えなくなり、ロックは解除され、Telegram / WhatsApp に通知されます。',
     restablecido: 'PIN をリセットしました。',
     codigoEnviado: 'コードを送信しました。メールを確認してください（10 分間有効）。',
     correoTitulo: '復旧用メール（任意）',
@@ -176,7 +175,6 @@ export const telegramPantallaJa: TextosTelegramPantalla = {
     cambiarCorreo: 'メールを変更',
     quitarCorreo: 'メールを削除',
     quitarCorreoTitulo: '復旧用メールを削除しますか？',
-    quitarCorreoTexto: 'PIN を忘れても、ここでコードなしでリセットできます。',
     restantes: 'この 1 時間にあと {n} 件のコードを要求できます。',
     autorizarAyuda:
       'メールを変更または削除するには、現在の PIN か、{correo} に送られるコードを入力してください。',

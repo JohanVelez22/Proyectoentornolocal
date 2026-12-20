@@ -117,7 +117,7 @@ export const telegramPantallaKo: TextosTelegramPantalla = {
   seguridad: {
     pinTitulo: '원격 작업 PIN',
     pinAyuda:
-      'Telegram에서의 작업은 이 PIN을 요구합니다. 여기서만 만들고 바꿀 수 있으며 채팅에서는 안 됩니다. 암호화된 지문(scrypt)만 저장되어 아무도 읽을 수 없습니다.',
+      'Telegram / WhatsApp에서의 작업은 이 PIN을 요구합니다. 여기서만 만들고 바꿀 수 있으며 채팅에서는 안 됩니다. 암호화된 지문(scrypt)만 저장되어 아무도 읽을 수 없습니다.',
     sinPin: '아직 PIN이 없습니다: 원격 작업을 사용할 수 없습니다.',
     conPin: 'PIN을 만들었습니다. 잠금까지 {n}번 남았습니다.',
     pinNuevo: '새 PIN',
@@ -141,14 +141,13 @@ export const telegramPantallaKo: TextosTelegramPantalla = {
     comoFunciona:
       'PIN이 5번 틀리면 작업이 {minutos}분 동안 잠깁니다(매번 두 배). PIN이 담긴 메시지는 도착하는 즉시 채팅에서 삭제됩니다.',
     olvidoTitulo: 'PIN을 잊으셨나요?',
-    olvidoAyuda: '여기, 이 컴퓨터에서만 재설정할 수 있습니다. Telegram에 알립니다.',
     olvidoConCorreo: '{correo}(으)로 코드를 보냅니다. 새 PIN과 함께 여기에 입력하세요.',
-    olvidoSinCorreo: '복구 이메일이 없습니다: 확인하면 새 PIN이 이전 PIN을 대신합니다.',
     enviarCodigo: '코드 보내기',
     codigo: '이메일의 코드',
     restablecer: 'PIN 재설정',
     restablecerTitulo: 'PIN을 재설정할까요?',
-    restablecerTexto: '이전 PIN은 더 이상 쓸 수 없고, 잠금이 풀리며, Telegram에 알립니다.',
+    restablecerTexto:
+      '이전 PIN은 더 이상 쓸 수 없고, 잠금이 풀리며, Telegram / WhatsApp에 알립니다.',
     restablecido: 'PIN을 재설정했습니다.',
     codigoEnviado: '코드를 보냈습니다. 이메일을 확인하세요(10분 동안 유효).',
     correoTitulo: '복구 이메일(선택)',
@@ -167,7 +166,6 @@ export const telegramPantallaKo: TextosTelegramPantalla = {
     cambiarCorreo: '이메일 변경',
     quitarCorreo: '이메일 제거',
     quitarCorreoTitulo: '복구 이메일을 제거할까요?',
-    quitarCorreoTexto: 'PIN을 잊으면 여기서 코드 없이 재설정할 수 있습니다.',
     restantes: '이번 시간에 코드를 {n}개 더 요청할 수 있습니다.',
     autorizarAyuda:
       '이메일을 바꾸거나 제거하려면 현재 PIN이나 {correo}(으)로 보낼 코드를 입력하세요.',

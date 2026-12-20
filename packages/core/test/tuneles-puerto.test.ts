@@ -69,6 +69,31 @@ beforeEach(() => {
 afterEach(() => rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
 describe('Tuneles.abrirPuerto', () => {
+  it('el webhook de WhatsApp y Compartir pueden estar abiertos a la vez, y caen por separado', async () => {
+    const t = crear();
+    const caidos: string[] = [];
+    await t.abrirPuerto(54321, 'cloudflare-rapido', () => caidos.push('compartir'));
+    const w = await t.abrirPuerto(
+      54322,
+      'cloudflare-rapido',
+      () => caidos.push('whatsapp'),
+      undefined,
+      'whatsapp',
+    );
+    expect(iniciados.map((x) => x.id)).toEqual([
+      'tunel-compartir_efimero',
+      'tunel-whatsapp_webhook',
+    ]);
+    await expect(
+      t.abrirPuerto(54323, 'cloudflare-rapido', () => undefined, undefined, 'whatsapp'),
+    ).rejects.toBeDefined();
+    salidas.forEach((f) => f('tunel-compartir_efimero', 1));
+    expect(caidos).toEqual(['compartir']);
+    await w.cerrar();
+    expect(detenidos).toContain('tunel-whatsapp_webhook');
+    expect(caidos).toEqual(['compartir']);
+  });
+
   it('abre cloudflared hacia 127.0.0.1:puerto y devuelve la URL, sin tocar sitios', async () => {
     const t = crear();
     const r = await t.abrirPuerto(54321, 'cloudflare-rapido', () => undefined);

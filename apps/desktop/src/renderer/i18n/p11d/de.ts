@@ -44,8 +44,6 @@ export const p11dDe: TextosP11d = {
     canalEtiqueta: 'Kanal der Fernsteuerung',
     telegramResumen:
       'Kostenlos. Sie brauchen ein Telegram-Konto und einen mit @BotFather erstellten Bot (etwa zwei Minuten). Damit erhalten Sie Hinweise und geben Befehle aus Ihrem Chat.',
-    whatsappResumen:
-      'Nur Hinweise. Verwendet die offizielle API von Meta (WhatsApp Cloud API): Sie brauchen ein Meta-Entwicklerkonto, und Meta berechnet jeden zugestellten Hinweis.',
     necesitaTitulo: 'Was Sie brauchen',
     necesita1:
       'Ein Meta-Entwicklerkonto und eine App mit dem Produkt WhatsApp. Beides anzulegen ist kostenlos.',
@@ -58,8 +56,6 @@ export const p11dDe: TextosP11d = {
     cuesta2:
       'WolfCore Dev berechnet nichts und nutzt keine Zwischenstellen: Die Nachrichten gehen von Ihrem Computer an Meta. Damit es nicht teuer wird, werden höchstens zehn Hinweise pro Stunde gesendet.',
     verTarifas: 'Tarife von Meta ansehen',
-    soloAvisos:
-      'Über WhatsApp werden nur Hinweise gesendet. Befehle zu empfangen würde einen im Internet erreichbaren Server erfordern; für Befehle vom Telefon nutzen Sie Telegram. Es werden keine Programme verwendet, die WhatsApp Web automatisieren: Meta sperrt Nummern, die das tun.',
     asistenteTitulo: 'WhatsApp-Hinweise einrichten',
     p1Titulo: 'App bei Meta erstellen und Kennungen kopieren',
     p1Texto:

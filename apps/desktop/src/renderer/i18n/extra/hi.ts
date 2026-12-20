@@ -23,6 +23,7 @@ import { p4Hi } from '../p4/hi';
 import { p5Hi } from '../p5/hi';
 import { p11aHi } from '../p11a/hi';
 import { p11dHi } from '../p11d/hi';
+import { r20Hi } from '../r20/hi';
 import { p11cHi } from '../p11c/hi';
 import { p2Hi } from '../p2/hi';
 import { p3Hi } from '../p3/hi';
@@ -91,6 +92,7 @@ export const hiExtra: TextosParciales = {
       ...editoresHi.codigos,
       ...githubHi.codigos,
       ...p11dHi.codigos,
+      ...r20Hi.codigos,
       ...piezasTerminalHi.codigos,
       ...instalacionesHi.codigos,
       ...exportarProyectoHi.codigos,
@@ -6674,6 +6676,7 @@ export const hiExtra: TextosParciales = {
   p5: p5Hi,
   p11a: p11aHi,
   p11d: p11dHi,
+  r20: r20Hi,
   p11c: p11cHi.ui,
   p2: p2Hi,
   p3: p3Hi,

@@ -23,6 +23,7 @@ import { p4It } from '../p4/it';
 import { p5It } from '../p5/it';
 import { p11aIt } from '../p11a/it';
 import { p11dIt } from '../p11d/it';
+import { r20It } from '../r20/it';
 import { p11cIt } from '../p11c/it';
 import { p2It } from '../p2/it';
 import { p3It } from '../p3/it';
@@ -94,6 +95,7 @@ export const itExtra: TextosParciales = {
       ...editoresIt.codigos,
       ...githubIt.codigos,
       ...p11dIt.codigos,
+      ...r20It.codigos,
       ...piezasTerminalIt.codigos,
       ...instalacionesIt.codigos,
       ...exportarProyectoIt.codigos,
@@ -7065,6 +7067,7 @@ export const itExtra: TextosParciales = {
   p5: p5It,
   p11a: p11aIt,
   p11d: p11dIt,
+  r20: r20It,
   p11c: p11cIt.ui,
   p2: p2It,
   p3: p3It,

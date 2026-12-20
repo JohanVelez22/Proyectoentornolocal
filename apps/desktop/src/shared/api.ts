@@ -96,6 +96,8 @@ import type {
   AccionRemota,
   EventoTelegram,
   EstadoTelegram,
+  CambiosConversacion,
+  EstadoConversacion,
   EstadoWhatsApp,
   CambiosWhatsApp,
   TipoAviso,
@@ -1343,6 +1345,8 @@ export interface ApiSistema {
 
 /** Accesos del sistema que pasan por el núcleo (la ruta sale de la configuración del sitio). */
 export interface ApiSistemaNucleo {
+  /** La respuesta a la pregunta de «Salir» (`visto` = ya se está enseñando). */
+  responderSalida(id: number, r: number | 'visto'): Promise<void>;
   /**
    * Abre la carpeta del proyecto en el editor elegido o, sin él, en el predeterminado de Ajustes
    * (si ese ya no está instalado, en el primero detectado: `sustituyo` lo dice).
@@ -4445,6 +4449,18 @@ export interface ApiEntorno {
     ): Promise<EstadoWhatsApp>;
     /** Borra el token y toda la configuración: exige `confirmado: true`. */
     desvincular(confirmado: boolean): Promise<EstadoWhatsApp>;
+    /** «Conversar por WhatsApp»: su estado (lleva el QR de vincular; nunca una clave). */
+    conversacion(): Promise<EstadoConversacion>;
+    configurarConversacion(cambios: CambiosConversacion): Promise<EstadoConversacion>;
+    /** Guarda cifrado el App Secret de Meta (la ventana no vuelve a verlo). */
+    guardarSecreto(secreto: string): Promise<EstadoConversacion>;
+    /** Descarga WAHA si falta, o abre el enlace del webhook: exige `confirmado: true`. */
+    encender(confirmado: true): Promise<EstadoConversacion>;
+    apagar(): Promise<EstadoConversacion>;
+    /** Un QR nuevo cuando caducó. */
+    otroQr(): Promise<EstadoConversacion>;
+    /** Cierra la sesión y borra lo guardado: exige `confirmado: true`. */
+    desvincularConversacion(confirmado: true): Promise<EstadoConversacion>;
   };
   telegram: {
     estado(): Promise<EstadoTelegram>;
@@ -4481,14 +4497,28 @@ export interface ApiEntorno {
     borrarEventos(): Promise<void>;
     /** Elige dónde guardar y escribe el CSV (fórmulas neutralizadas). */
     exportarEventos(): Promise<{ guardado: boolean }>;
-    /** P9b: crea el PIN de las acciones remotas (6 a 12 dígitos; solo desde la app). */
-    crearPin(pin: string): Promise<void>;
+    /**
+     * P9b: crea el PIN de las acciones remotas (6 a 12 dígitos; solo desde la app). Devuelve el
+     * código de recuperación, que no se vuelve a ver.
+     */
+    crearPin(pin: string): Promise<string>;
     /** Cambia el PIN: exige el actual. */
     cambiarPin(actual: string, nuevo: string): Promise<void>;
     /** Quita el PIN (exige el actual): las acciones remotas quedan apagadas. */
     quitarPin(actual: string): Promise<void>;
-    /** PIN olvidado: con correo vinculado exige el código; `confirmado` sale SOLO del diálogo. */
-    restablecerPin(datos: { nuevo: string; codigo?: string }, confirmado: true): Promise<void>;
+    /**
+     * PIN olvidado: exige el código de recuperación, el del correo o la espera de 24 h cumplida;
+     * `confirmado` sale SOLO del diálogo. Devuelve el código de recuperación nuevo.
+     */
+    restablecerPin(
+      datos: { nuevo: string; codigo?: string; recuperacion?: string },
+      confirmado: true,
+    ): Promise<string>;
+    /** Código de recuperación nuevo (exige el PIN actual; el anterior deja de valer). */
+    crearCodigoRecuperacion(actual: string): Promise<string>;
+    /** Empieza la espera de 24 h para quien no tiene ninguna otra prueba. */
+    pedirEsperaPin(confirmado: true): Promise<void>;
+    cancelarEsperaPin(): Promise<void>;
     /** Activa o apaga acciones remotas (vienen apagadas; activar exige PIN). */
     configurarAcciones(cambios: Partial<Record<AccionRemota, boolean>>): Promise<void>;
     /** Envía un código a la dirección nueva por el proveedor SMTP elegido (de Correo). */
@@ -4973,6 +5003,7 @@ export const RUTAS_IPC = [
   'config.leer',
   'ajustes.guardar',
   'sistema.elegirCarpeta',
+  'sistema.responderSalida',
   'sistema.elegirArchivo',
   'sistema.abrirUrl',
   'sistema.abrirGrabadora',
@@ -5448,6 +5479,13 @@ export const RUTAS_IPC = [
   'whatsapp.comprobar',
   'whatsapp.probarEnvio',
   'whatsapp.desvincular',
+  'whatsapp.conversacion',
+  'whatsapp.configurarConversacion',
+  'whatsapp.guardarSecreto',
+  'whatsapp.encender',
+  'whatsapp.apagar',
+  'whatsapp.otroQr',
+  'whatsapp.desvincularConversacion',
   'telegram.estado',
   'telegram.guardarToken',
   'telegram.borrarToken',
@@ -5468,6 +5506,9 @@ export const RUTAS_IPC = [
   'telegram.cambiarPin',
   'telegram.quitarPin',
   'telegram.restablecerPin',
+  'telegram.crearCodigoRecuperacion',
+  'telegram.pedirEsperaPin',
+  'telegram.cancelarEsperaPin',
   'telegram.configurarAcciones',
   'telegram.solicitarVinculoCorreo',
   'telegram.confirmarVinculoCorreo',
@@ -5554,6 +5595,8 @@ export const EVENTOS_IPC = [
   'aviso:nuevo',
   'aviso:abrir',
   'telegram:estado',
+  'whatsapp:conversacion',
+  'salida:preguntar',
   'copias:estado',
   'chat:flujo',
   'lobo:flujo',

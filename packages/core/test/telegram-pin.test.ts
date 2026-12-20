@@ -45,9 +45,10 @@ function montarEnDisco(tg?: TelegramFalso): Montaje {
   );
 }
 
-async function conPin(m: Montaje): Promise<void> {
-  await m.svc.crearPin(PIN);
+async function conPin(m: Montaje): Promise<string> {
+  const codigo = await m.svc.crearPin(PIN);
   await m.svc.configurarAcciones({ apagar: true, encender: true });
+  return codigo;
 }
 
 /** Pide una acción y responde con `pin`; espera a que el bot conteste algo que cumpla `fin`. */
@@ -120,7 +121,7 @@ describe('PIN: formato, hash y gestión desde la app', () => {
     await m.svc.quitarPin('99998888');
     const s = (await m.svc.estado()).seguridad;
     expect(s.pin).toBe(false);
-    expect(Object.values(s.acciones)).toEqual([false, false, false, false, false]);
+    expect(Object.values(s.acciones).some(Boolean)).toBe(false);
   });
 
   it('cada cambio queda como evento de seguridad, sin el PIN', async () => {
@@ -446,7 +447,12 @@ describe('correo de recuperación', () => {
   it('/recuperar_pin desde el chat principal envía el código al CORREO, nunca a Telegram', async () => {
     const m = montar();
     await conPin(m);
-    await m.svc.solicitarVinculoCorreo({ direccion: DIR, proveedor: 'brevo', confirmado: true });
+    await m.svc.solicitarVinculoCorreo({
+      direccion: DIR,
+      proveedor: 'brevo',
+      confirmado: true,
+      autorizacion: { pin: PIN },
+    });
     await m.svc.confirmarVinculoCorreo(m.correo.enviados[0]!.codigo);
     await vinculado(m);
     m.tg.escribir(55, '/recuperar_pin');
@@ -475,16 +481,20 @@ describe('correo de recuperación', () => {
     await m.svc.detener();
   });
 
-  it('PIN olvidado sin correo: desde la app con confirmación; quita el bloqueo y avisa en Telegram', async () => {
+  it('PIN olvidado sin correo: con el código de recuperación; quita el bloqueo y avisa en Telegram', async () => {
     const m = montar();
-    await conPin(m);
+    const recuperacion = await conPin(m);
     await vinculado(m);
     for (let i = 0; i < 5; i++) await m.svc.seguridad.verificarPin(MALO);
     await hasta(() => textos(m).includes('BLOQUEADO_AHORA 15'));
     expect(
       (await fallo(m.svc.restablecerPin({ nuevo: '24682468', confirmado: false }))).codigo,
     ).toBe('telegram.sin_confirmar');
-    await m.svc.restablecerPin({ nuevo: '24682468', confirmado: true });
+    // Quien solo tiene delante la app, sin ninguna prueba, no puede poner otro PIN.
+    expect(
+      (await fallo(m.svc.restablecerPin({ nuevo: '24682468', confirmado: true }))).codigo,
+    ).toBe('telegram.prueba_requerida');
+    await m.svc.restablecerPin({ nuevo: '24682468', recuperacion, confirmado: true });
     expect((await m.svc.estado()).seguridad.bloqueadoHasta).toBeNull();
     await hasta(() => ultimo(m).texto === 'AVISO_PIN_RESTABLECIDO');
     await m.svc.detener();
@@ -507,7 +517,13 @@ describe('M1: cambiar o quitar el correo vinculado exige el PIN actual o un cód
   const OTRA = 'atacante@ejemplo.com';
 
   async function conCorreo(m: Montaje): Promise<void> {
-    await m.svc.solicitarVinculoCorreo({ direccion: DIR, proveedor: 'brevo', confirmado: true });
+    const { pin } = (await m.svc.estado()).seguridad;
+    await m.svc.solicitarVinculoCorreo({
+      direccion: DIR,
+      proveedor: 'brevo',
+      confirmado: true,
+      ...(pin ? { autorizacion: { pin: PIN } } : {}),
+    });
     await m.svc.confirmarVinculoCorreo(m.correo.enviados.at(-1)!.codigo);
   }
 
@@ -581,10 +597,127 @@ describe('M1: cambiar o quitar el correo vinculado exige el PIN actual o un cód
     await m.svc.detener();
   });
 
-  it('el primer vínculo (sin correo previo) no necesita autorización', async () => {
+  it('con PIN, el primer correo también exige el PIN: nadie pone el suyo para restablecerlo', async () => {
+    const m = montar();
+    await conPin(m);
+    const pedir = (autorizacion?: { pin?: string; codigo?: string }) =>
+      m.svc.solicitarVinculoCorreo({
+        direccion: OTRA,
+        proveedor: 'brevo',
+        confirmado: true,
+        ...(autorizacion ? { autorizacion } : {}),
+      });
+    expect((await fallo(pedir())).codigo).toBe('telegram.autorizacion_requerida');
+    expect((await fallo(pedir({ codigo: '12345678' }))).codigo).toBe(
+      'telegram.autorizacion_requerida',
+    );
+    expect((await fallo(pedir({ pin: MALO }))).codigo).toBe('telegram.pin_incorrecto');
+    expect(m.correo.enviados).toEqual([]);
+  });
+
+  it('el primer vínculo (sin PIN ni correo previo) no necesita autorización', async () => {
     const m = montar();
     await conCorreo(m);
     expect((await m.svc.estado()).seguridad.correo?.direccion).toBe(DIR);
+  });
+});
+
+describe('«Olvidé el PIN»: código de recuperación y espera de 24 horas', () => {
+  const NUEVO = '24682468';
+  const DIA = 24 * 60 * 60_000;
+
+  it('el código se ve una vez, se guarda solo su huella y sirve una vez', async () => {
+    const m = montar();
+    const codigo = await conPin(m);
+    expect(codigo).toMatch(/^[A-HJ-KMNP-Z2-9]{4}(?:-[A-HJ-KMNP-Z2-9]{4}){3}$/);
+    await m.svc.guardado();
+    const disco = await todoElDisco();
+    expect(disco).not.toContain(codigo);
+    expect(disco).not.toContain(codigo.replaceAll('-', ''));
+    expect((await m.svc.estado()).seguridad.codigoRecuperacion).toBe(true);
+    const mal = await fallo(
+      m.svc.restablecerPin({
+        nuevo: NUEVO,
+        recuperacion: 'AAAA-AAAA-AAAA-AAAA',
+        confirmado: true,
+      }),
+    );
+    expect(mal.codigo).toBe('telegram.recuperacion_incorrecta');
+    // Se puede escribir en minúsculas y sin guiones.
+    const otro = await m.svc.restablecerPin({
+      nuevo: NUEVO,
+      recuperacion: codigo.toLowerCase().replaceAll('-', ' '),
+      confirmado: true,
+    });
+    expect(otro).not.toBe(codigo);
+    expect((await m.svc.seguridad.verificarPin(NUEVO)).resultado).toBe('correcto');
+    // Con la prueba fuerte las acciones siguen como estaban.
+    expect((await m.svc.estado()).seguridad.acciones.apagar).toBe(true);
+    const gastado = await fallo(
+      m.svc.restablecerPin({ nuevo: PIN, recuperacion: codigo, confirmado: true }),
+    );
+    expect(gastado.codigo).toBe('telegram.recuperacion_incorrecta');
+  });
+
+  it('renovar el código exige el PIN y deja sin valor el anterior', async () => {
+    const m = montar();
+    const viejo = await conPin(m);
+    expect((await fallo(m.svc.crearCodigoRecuperacion(MALO))).codigo).toBe(
+      'telegram.pin_incorrecto',
+    );
+    const nuevo = await m.svc.crearCodigoRecuperacion(PIN);
+    expect(
+      (await fallo(m.svc.restablecerPin({ nuevo: NUEVO, recuperacion: viejo, confirmado: true })))
+        .codigo,
+    ).toBe('telegram.recuperacion_incorrecta');
+    await m.svc.restablecerPin({ nuevo: NUEVO, recuperacion: nuevo, confirmado: true });
+  });
+
+  it('la espera de 24 h avisa en el chat, sobrevive al reinicio y al cumplirse deja las acciones apagadas', async () => {
+    const m = montar();
+    await conPin(m);
+    await vinculado(m);
+    expect((await fallo(m.svc.pedirEsperaPin(false))).codigo).toBe('telegram.sin_confirmar');
+    await m.svc.pedirEsperaPin(true);
+    await hasta(() => textos(m).includes('AVISO_ESPERA_PIN'));
+    const { espera } = (await m.svc.estado()).seguridad;
+    expect(espera?.cumplida).toBe(false);
+    m.reloj.t += DIA - 60_000;
+    expect((await fallo(m.svc.restablecerPin({ nuevo: NUEVO, confirmado: true }))).codigo).toBe(
+      'telegram.prueba_requerida',
+    );
+    await m.svc.guardado();
+    await m.svc.detener();
+    const m2 = montar();
+    m2.reloj.t = m.reloj.t + 120_000;
+    expect((await m2.svc.estado()).seguridad.espera?.cumplida).toBe(true);
+    await m2.svc.restablecerPin({ nuevo: NUEVO, confirmado: true });
+    const s = (await m2.svc.estado()).seguridad;
+    expect(s.espera).toBeNull();
+    expect(Object.values(s.acciones).some(Boolean)).toBe(false);
+  });
+
+  it('desde el chat se cancela la espera sin PIN (/cancelar_espera)', async () => {
+    const m = montar();
+    await conPin(m);
+    await vinculado(m);
+    await m.svc.pedirEsperaPin(true);
+    m.tg.escribir(55, '/cancelar_espera');
+    await hasta(() => textos(m).includes('ESPERA_CANCELADA'));
+    expect((await m.svc.estado()).seguridad.espera).toBeNull();
+    m.reloj.t += 2 * DIA;
+    expect((await fallo(m.svc.restablecerPin({ nuevo: NUEVO, confirmado: true }))).codigo).toBe(
+      'telegram.prueba_requerida',
+    );
+    await m.svc.detener();
+  });
+
+  it('cambiar el PIN con el actual anula una espera pedida por otra persona', async () => {
+    const m = montar();
+    await conPin(m);
+    await m.svc.pedirEsperaPin(true);
+    await m.svc.cambiarPin(PIN, '97531864');
+    expect((await m.svc.estado()).seguridad.espera).toBeNull();
   });
 });
 

@@ -126,7 +126,7 @@ export const telegramPantallaRu: TextosTelegramPantalla = {
   seguridad: {
     pinTitulo: 'PIN удалённых действий',
     pinAyuda:
-      'Действия из Telegram требуют этот PIN. Он создаётся и меняется только здесь, никогда из чата. Хранится только зашифрованный отпечаток (scrypt): прочитать его никто не может.',
+      'Действия из Telegram / WhatsApp требуют этот PIN. Он создаётся и меняется только здесь, никогда из чата. Хранится только зашифрованный отпечаток (scrypt): прочитать его никто не может.',
     sinPin: 'PIN ещё нет: удалённые действия недоступны.',
     conPin: 'PIN создан. До блокировки осталось попыток: {n}.',
     pinNuevo: 'Новый PIN',
@@ -150,16 +150,13 @@ export const telegramPantallaRu: TextosTelegramPantalla = {
     comoFunciona:
       'После 5 неверных PIN действия блокируются на {minutos} мин (каждый раз вдвое дольше). Сообщение с PIN удаляется из чата сразу после получения.',
     olvidoTitulo: 'Забыли PIN?',
-    olvidoAyuda:
-      'Сбросить его можно только здесь, на этом компьютере. Telegram получит уведомление.',
     olvidoConCorreo: 'Код будет отправлен на {correo}. Введите его здесь вместе с новым PIN.',
-    olvidoSinCorreo: 'Резервной почты нет: после подтверждения новый PIN заменит старый.',
     enviarCodigo: 'Отправить код',
     codigo: 'Код из письма',
     restablecer: 'Сбросить PIN',
     restablecerTitulo: 'Сбросить PIN?',
     restablecerTexto:
-      'Старый PIN перестанет действовать, блокировка будет снята, а Telegram получит уведомление.',
+      'Старый PIN перестанет действовать, блокировка будет снята, а Telegram / WhatsApp получит уведомление.',
     restablecido: 'PIN сброшен.',
     codigoEnviado: 'Код отправлен. Проверьте почту: он действует 10 минут.',
     correoTitulo: 'Резервная почта (необязательно)',
@@ -178,7 +175,6 @@ export const telegramPantallaRu: TextosTelegramPantalla = {
     cambiarCorreo: 'Изменить почту',
     quitarCorreo: 'Удалить почту',
     quitarCorreoTitulo: 'Удалить резервную почту?',
-    quitarCorreoTexto: 'Если вы забудете PIN, его можно будет сбросить здесь без кода.',
     restantes: 'В этот час можно запросить ещё кодов: {n}.',
     autorizarAyuda:
       'Чтобы изменить или удалить почту, введите текущий PIN или код, который будет отправлен на {correo}.',

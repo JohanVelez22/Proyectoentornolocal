@@ -44,8 +44,6 @@ export const p11dPl: TextosP11d = {
     canalEtiqueta: 'Kanał zdalnego sterowania',
     telegramResumen:
       'Bezpłatnie. Potrzebne są konto Telegram i bot utworzony przez @BotFather (około dwóch minut). Służy do odbierania powiadomień i wydawania poleceń z czatu.',
-    whatsappResumen:
-      'Tylko powiadomienia. Używa oficjalnego API Mety (WhatsApp Cloud API): potrzebne jest konto dewelopera Meta, a Meta pobiera opłatę za każde dostarczone powiadomienie.',
     necesitaTitulo: 'Co jest potrzebne',
     necesita1:
       'Konto dewelopera Meta i aplikacja z produktem WhatsApp. Ich utworzenie jest bezpłatne.',
@@ -58,8 +56,6 @@ export const p11dPl: TextosP11d = {
     cuesta2:
       'WolfCore Dev nic nie pobiera i nie korzysta z pośredników: wiadomości idą z Twojego komputera do Mety. Aby nie wydawać za dużo, wysyłanych jest najwyżej dziesięć powiadomień na godzinę.',
     verTarifas: 'Zobacz cennik Mety',
-    soloAvisos:
-      'Przez WhatsApp wysyłane są tylko powiadomienia. Odbieranie poleceń wymagałoby wystawienia serwera w Internecie; do wydawania poleceń z telefonu użyj Telegrama. Nie są używane programy automatyzujące WhatsApp Web: Meta blokuje takie numery.',
     asistenteTitulo: 'Konfiguracja powiadomień WhatsApp',
     p1Titulo: 'Utwórz aplikację w Mecie i skopiuj jej identyfikatory',
     p1Texto:

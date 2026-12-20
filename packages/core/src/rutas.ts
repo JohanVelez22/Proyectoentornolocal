@@ -191,6 +191,21 @@ export class Rutas {
     return path.join(this.base, 'etc', 'whatsapp.json');
   }
 
+  /** Conversar por WhatsApp: vía, número y contenedor (sin claves): etc/whatsapp-conversacion.json. */
+  whatsappConversacion(): string {
+    return path.join(this.base, 'etc', 'whatsapp-conversacion.json');
+  }
+  /** El chat de WhatsApp (mismo formato que `telegram.json`): etc/whatsapp-chat.json. */
+  whatsappChat(): string {
+    return path.join(this.base, 'etc', 'whatsapp-chat.json');
+  }
+  whatsappRegistro(): string {
+    return path.join(this.base, 'run', 'whatsapp-registro.json');
+  }
+  whatsappEventos(): string {
+    return path.join(this.base, 'run', 'whatsapp-eventos.json');
+  }
+
   /** Registro local de lo recibido y enviado por Telegram (sin el token): run/telegram-registro.json. */
   telegramRegistro(): string {
     return path.join(this.base, 'run', 'telegram-registro.json');

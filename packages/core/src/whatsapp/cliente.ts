@@ -1,7 +1,6 @@
 /**
- * Cliente de la API oficial de WhatsApp de Meta (WhatsApp Cloud API, sobre la Graph API). Es la
- * ÚNICA vía que usa la app: nada de librerías que automaticen WhatsApp Web (Meta bloquea los
- * números que las usan).
+ * Cliente de la API oficial de WhatsApp de Meta (WhatsApp Cloud API, sobre la Graph API): la vía
+ * recomendada, sin riesgo para el número. La otra, WAHA, está en `waha.ts` y avisa de su riesgo.
  *
  * - El token viaja solo en la cabecera `Authorization`; nunca en la URL, en un error ni en un
  *   registro. Todo fallo sale como `ErrorWolf` `whatsapp.*` sin la URL ni el cuerpo original.
@@ -11,6 +10,7 @@
  * Referencia: https://developers.facebook.com/documentation/business-messaging/whatsapp
  */
 import { ErrorWolf, type CodigoError } from '../errores';
+import { leerConTope } from './chat';
 
 /**
  * Versión de la Graph API por omisión. La v25.0 (febrero de 2026) sigue disponible hasta julio de
@@ -31,12 +31,15 @@ const IDIOMA_PLANTILLA = /^[a-z]{2,3}(?:_[A-Z]{2})?$/;
 /** Los tokens de Meta son letras y números (los de usuario del sistema empiezan por «EAA»). */
 const TOKEN = /^[A-Za-z0-9_-]{40,1000}$/;
 
+/** Servidores de los que Meta deja descargar los archivos de WhatsApp. */
+const HOST_MEDIA = /^(?:[a-z0-9-]+\.)*(?:fbsbx\.com|facebook\.com|whatsapp\.net)$/;
+
 export type FetchWhatsApp = (
   url: string,
   init: {
     method: 'GET' | 'POST';
     headers: Record<string, string>;
-    body?: string;
+    body?: string | FormData;
     signal?: AbortSignal;
   },
 ) => Promise<{ status: number; json(): Promise<unknown> }>;
@@ -161,18 +164,26 @@ export class ClienteWhatsApp {
   private readonly version: string;
   private readonly fetchImpl: FetchWhatsApp;
   private readonly plazoMs: number;
+  private readonly descargaImpl: (url: string, init: RequestInit) => Promise<Response>;
 
   constructor(
     token: string,
-    o: { version?: string; fetch?: FetchWhatsApp; plazoMs?: number } = {},
+    o: {
+      version?: string;
+      fetch?: FetchWhatsApp;
+      plazoMs?: number;
+      descargar?: (url: string, init: RequestInit) => Promise<Response>;
+    } = {},
   ) {
     this.token = validarTokenWhatsApp(token);
     this.version = validarVersionApi(o.version ?? VERSION_API_WHATSAPP);
     this.fetchImpl = o.fetch ?? ((url, init) => fetch(url, init));
     this.plazoMs = o.plazoMs ?? 20_000;
+    this.descargaImpl = o.descargar ?? ((url, init) => fetch(url, init));
   }
 
   private async llamar(metodo: 'GET' | 'POST', ruta: string, cuerpo?: unknown): Promise<unknown> {
+    const json = cuerpo !== undefined && !(cuerpo instanceof FormData);
     const control = new AbortController();
     let t: NodeJS.Timeout | undefined;
     // El plazo cubre la petición entera, también la lectura del cuerpo: una respuesta que se queda
@@ -188,9 +199,9 @@ export class ClienteWhatsApp {
         method: metodo,
         headers: {
           Authorization: `Bearer ${this.token}`,
-          ...(cuerpo === undefined ? {} : { 'Content-Type': 'application/json' }),
+          ...(json ? { 'Content-Type': 'application/json' } : {}),
         },
-        ...(cuerpo === undefined ? {} : { body: JSON.stringify(cuerpo) }),
+        ...(json ? { body: JSON.stringify(cuerpo) } : cuerpo ? { body: cuerpo as FormData } : {}),
         signal: control.signal,
       });
       // Sin cuerpo legible: cuenta el estado.
@@ -239,6 +250,93 @@ export class ClienteWhatsApp {
         categoria: corto(p?.['category'], 40).toUpperCase(),
       }))
       .filter((p) => NOMBRE_PLANTILLA.test(p.nombre) && p.idioma !== '');
+  }
+
+  /** Un mensaje libre: Meta solo lo entrega 24 h desde el último mensaje de la persona. */
+  async enviarTexto(idNumero: string, para: string, texto: string): Promise<void> {
+    await this.llamar('POST', `${validarIdMeta(idNumero, 'idNumero')}/messages`, {
+      messaging_product: 'whatsapp',
+      recipient_type: 'individual',
+      to: validarTelefono(para),
+      type: 'text',
+      text: { body: texto.slice(0, 4096), preview_url: false },
+    });
+  }
+
+  async enviarMedia(
+    idNumero: string,
+    para: string,
+    tipo: 'image' | 'audio',
+    idMedia: string,
+    leyenda = '',
+  ): Promise<void> {
+    await this.llamar('POST', `${validarIdMeta(idNumero, 'idNumero')}/messages`, {
+      messaging_product: 'whatsapp',
+      recipient_type: 'individual',
+      to: validarTelefono(para),
+      type: tipo,
+      [tipo]: { id: idMedia, ...(leyenda && tipo === 'image' ? { caption: leyenda } : {}) },
+    });
+  }
+
+  /** Sube una imagen o una nota de voz y devuelve su id (Meta la borra a los 30 días). */
+  async subirMedia(idNumero: string, datos: Uint8Array, mime: string): Promise<string> {
+    const f = new FormData();
+    f.set('messaging_product', 'whatsapp');
+    f.set('type', mime);
+    f.set('file', new Blob([new Uint8Array(datos)], { type: mime }), 'archivo');
+    const id = validarIdMeta(idNumero, 'idNumero');
+    const r = (await this.llamar('POST', `${id}/media`, f)) as { id?: unknown } | null;
+    if (typeof r?.id !== 'string' || !/^\d{5,40}$/.test(r.id)) {
+      throw new ErrorWolf('whatsapp.fallo', 'Meta no devolvió el archivo.', { estado: 200 });
+    }
+    return r.id;
+  }
+
+  /** Descarga un archivo que mandó la persona. El token solo viaja a servidores de Meta. */
+  async descargarMedia(idMedia: string, max: number, senal?: AbortSignal): Promise<Uint8Array> {
+    const r = (await this.llamar('GET', validarIdMeta(idMedia, 'archivo'))) as {
+      url?: unknown;
+    } | null;
+    let url: URL | null;
+    try {
+      url = new URL(String(r?.url));
+    } catch {
+      url = null;
+    }
+    if (!url || url.protocol !== 'https:' || !HOST_MEDIA.test(url.hostname)) {
+      throw new ErrorWolf('whatsapp.fallo', 'Dirección de archivo no válida.', { estado: 200 });
+    }
+    const plazo = AbortSignal.timeout(60_000);
+    let res: Response;
+    try {
+      res = await this.descargaImpl(url.href, {
+        headers: { Authorization: `Bearer ${this.token}` },
+        redirect: 'error',
+        signal: senal ? AbortSignal.any([senal, plazo]) : plazo,
+      });
+    } catch {
+      throw new ErrorWolf('whatsapp.sin_red', 'No se pudo conectar con Meta.');
+    }
+    return leerConTope(res, max);
+  }
+
+  /** La app de Meta recibe los mensajes de la cuenta (se puede repetir sin efecto). */
+  async suscribirApp(idCuenta: string): Promise<void> {
+    await this.llamar('POST', `${validarIdMeta(idCuenta, 'idCuenta')}/subscribed_apps`, {});
+  }
+
+  /** Los mensajes de ESE número van a esta dirección; Meta la comprueba antes de aceptarla. */
+  async fijarWebhook(idNumero: string, url: string, verificacion: string): Promise<void> {
+    await this.llamar('POST', validarIdMeta(idNumero, 'idNumero'), {
+      webhook_configuration: { override_callback_uri: url, verify_token: verificacion },
+    });
+  }
+
+  async quitarWebhook(idNumero: string): Promise<void> {
+    await this.llamar('POST', validarIdMeta(idNumero, 'idNumero'), {
+      webhook_configuration: { override_callback_uri: '' },
+    });
   }
 
   /** Envía una plantilla aprobada (lo único que Meta deja enviar fuera de la ventana de 24 h). */

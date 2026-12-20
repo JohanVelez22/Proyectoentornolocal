@@ -128,7 +128,7 @@ export const telegramPantallaDe: TextosTelegramPantalla = {
   seguridad: {
     pinTitulo: 'PIN für Fernaktionen',
     pinAyuda:
-      'Aktionen aus Telegram verlangen diese PIN. Sie wird nur hier angelegt und geändert, nie aus dem Chat. Gespeichert wird nur ein verschlüsselter Fingerabdruck (scrypt): Niemand kann sie lesen.',
+      'Aktionen aus Telegram / WhatsApp verlangen diese PIN. Sie wird nur hier angelegt und geändert, nie aus dem Chat. Gespeichert wird nur ein verschlüsselter Fingerabdruck (scrypt): Niemand kann sie lesen.',
     sinPin: 'Noch keine PIN: Fernaktionen können nicht genutzt werden.',
     conPin: 'PIN angelegt. Noch {n} Versuche bis zur Sperre.',
     pinNuevo: 'Neue PIN',
@@ -153,18 +153,14 @@ export const telegramPantallaDe: TextosTelegramPantalla = {
     comoFunciona:
       'Nach 5 falschen PINs werden Aktionen {minutos} Min. gesperrt (jedes Mal doppelt so lange). Die Nachricht mit der PIN wird gelöscht, sobald sie ankommt.',
     olvidoTitulo: 'PIN vergessen?',
-    olvidoAyuda:
-      'Sie lässt sich nur hier auf diesem Computer zurücksetzen. Telegram wird benachrichtigt.',
     olvidoConCorreo:
       'Ein Code wird an {correo} gesendet. Geben Sie ihn hier zusammen mit der neuen PIN ein.',
-    olvidoSinCorreo:
-      'Es gibt keine Wiederherstellungs-E-Mail: Beim Bestätigen ersetzt die neue PIN die alte.',
     enviarCodigo: 'Code senden',
     codigo: 'Code aus der E-Mail',
     restablecer: 'PIN zurücksetzen',
     restablecerTitulo: 'PIN zurücksetzen?',
     restablecerTexto:
-      'Die alte PIN gilt nicht mehr, die Sperre wird aufgehoben und Telegram benachrichtigt.',
+      'Die alte PIN gilt nicht mehr, die Sperre wird aufgehoben und Telegram / WhatsApp benachrichtigt.',
     restablecido: 'PIN zurückgesetzt.',
     codigoEnviado: 'Code gesendet. Prüfen Sie Ihre E-Mail: Er gilt 10 Minuten.',
     correoTitulo: 'Wiederherstellungs-E-Mail (optional)',
@@ -184,7 +180,6 @@ export const telegramPantallaDe: TextosTelegramPantalla = {
     cambiarCorreo: 'E-Mail ändern',
     quitarCorreo: 'E-Mail entfernen',
     quitarCorreoTitulo: 'Wiederherstellungs-E-Mail entfernen?',
-    quitarCorreoTexto: 'Wenn Sie die PIN vergessen, können Sie sie hier ohne Code zurücksetzen.',
     restantes: 'Sie können in dieser Stunde noch {n} Codes anfordern.',
     autorizarAyuda:
       'Um die E-Mail zu ändern oder zu entfernen, geben Sie Ihre aktuelle PIN oder den Code ein, der an {correo} gesendet wird.',

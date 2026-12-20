@@ -21,6 +21,7 @@ import { p4Es } from './p4/es';
 import { p5Es } from './p5/es';
 import { p11aEs } from './p11a/es';
 import { p11dEs } from './p11d/es';
+import { r20Es } from './r20/es';
 import { p11cEs } from './p11c/es';
 import { p2Es } from './p2/es';
 import { p3Es } from './p3/es';
@@ -147,6 +148,7 @@ export const es = {
       ...editoresEs.codigos,
       ...githubEs.codigos,
       ...p11dEs.codigos,
+      ...r20Es.codigos,
       ...piezasTerminalEs.codigos,
       ...instalacionesEs.codigos,
       ...exportarProyectoEs.codigos,
@@ -12558,6 +12560,7 @@ export const es = {
   p5: p5Es,
   p11a: p11aEs,
   p11d: p11dEs,
+  r20: r20Es,
   p11c: p11cEs.ui,
   p2: p2Es,
   p3: p3Es,

@@ -24,6 +24,7 @@ import { enmascararSecretos } from '../patronesSecretos';
 import { codificarOggOpus, pcmDeWav } from '../voz/oggOpus';
 import {
   ClienteTelegram,
+  type ClienteMensajeria,
   MAX_BYTES_FOTO_TELEGRAM,
   validarTokenTelegram,
   type BotTelegram,
@@ -39,6 +40,7 @@ import {
   type TipoEventoTelegram,
 } from './eventos';
 import type { AgendaTelegram, TextosAgendaTelegram } from './agendaOrdenes';
+import type { ProyectosChat, TextosProyectosChat } from './ordenesProyecto';
 import { Ordenes, pareceUnPin, type ServiciosTelegram, type TextosOrdenes } from './ordenes';
 import {
   SeguridadTelegram,
@@ -262,6 +264,15 @@ export interface DepsServicioTelegram {
   /** P4b: recordatorios de la Agenda por órdenes explícitas (con PIN las que cambian algo). */
   agenda?: AgendaTelegram;
   textosAgenda?: () => TextosAgendaTelegram;
+  /** Proyectos: lista, Git, captura y enlace público (todo menos la lista, con PIN). */
+  proyectos?: ProyectosChat;
+  textosProyectos?: () => TextosProyectosChat;
+  /** Otro canal (WhatsApp) con el mismo servicio: su cliente en vez del de Telegram. */
+  crearCliente?: () => ClienteMensajeria;
+  /** El PIN de otro servicio: un solo PIN, un solo bloqueo y las mismas acciones en los dos canales. */
+  seguridad?: SeguridadTelegram;
+  /** Avisa también por los otros canales vinculados (WhatsApp) de un cambio de seguridad. */
+  avisarOtros?: (texto: string) => Promise<void>;
   /**
    * Pregunta al asistente con SUS reglas y su guardia de secretos. Con un proveedor en la nube y
    * `confirmadoNube` distinto de true lanza `lobo.nube_sin_confirmar`.
@@ -526,6 +537,12 @@ const esperaPorOmision = (ms: number, senal: AbortSignal): Promise<void> =>
     senal.addEventListener('abort', done, { once: true });
   });
 
+/** Lo que se elige una vez y vale para todos los canales de chat. */
+export type PreferenciasMensajeria = Pick<
+  ConfigTelegram,
+  'avisos' | 'proveedorIa' | 'modeloLocal' | 'nubeAceptada' | 'respuestaVoz' | 'vozRespuesta'
+>;
+
 export class ServicioTelegram {
   protected config: ConfigTelegram;
   protected registroLista: EntradaRegistroTelegram[] = [];
@@ -544,7 +561,7 @@ export class ServicioTelegram {
   private control: AbortController | null = null;
   /** Instante (ms) de los últimos mensajes atendidos del chat aprobado. */
   private recientes: number[] = [];
-  protected cliente: ClienteTelegram | null = null;
+  protected cliente: ClienteMensajeria | null = null;
   protected readonly ordenes: Ordenes;
   private preguntaEnCurso: AbortController | null = null;
   private readonly ultimoAviso = new Map<string, number>();
@@ -566,20 +583,25 @@ export class ServicioTelegram {
       ...(d.archivoLogEventos ? { archivoLog: d.archivoLogEventos } : {}),
       ahora: () => this.ahora(),
     });
-    this.seguridad = new SeguridadTelegram({
-      ...(d.archivoSeguridad ? { archivo: d.archivoSeguridad } : {}),
-      ...(d.enviarCodigo ? { enviarCodigo: d.enviarCodigo } : {}),
-      ...(d.scrypt ? { scrypt: d.scrypt } : {}),
-      ...(d.escribirArchivoSeguridad ? { escribirArchivo: d.escribirArchivoSeguridad } : {}),
-      ahora: () => this.ahora(),
-      monotono: () => this.monotono(),
-      alCambiar: () => void this.notificar(),
-      alBloquear: (hasta) => this.alBloquearse(hasta),
-    });
+    this.seguridad =
+      d.seguridad ??
+      new SeguridadTelegram({
+        ...(d.archivoSeguridad ? { archivo: d.archivoSeguridad } : {}),
+        ...(d.enviarCodigo ? { enviarCodigo: d.enviarCodigo } : {}),
+        ...(d.scrypt ? { scrypt: d.scrypt } : {}),
+        ...(d.escribirArchivoSeguridad ? { escribirArchivo: d.escribirArchivoSeguridad } : {}),
+        ahora: () => this.ahora(),
+        monotono: () => this.monotono(),
+        alCambiar: () => void this.notificar(),
+        alBloquear: (hasta) => this.alBloquearse(hasta),
+      });
     this.ordenes = new Ordenes({
       servicios: d.servicios,
       textos: () => d.textos(),
       ...(d.agenda && d.textosAgenda ? { agenda: d.agenda, textosAgenda: d.textosAgenda } : {}),
+      ...(d.proyectos && d.textosProyectos
+        ? { proyectos: d.proyectos, textosProyectos: d.textosProyectos }
+        : {}),
       ahora: () => this.monotono(),
       ahoraPared: () => this.ahora(),
       idAleatorio: () => this.idAleatorio(),
@@ -592,6 +614,12 @@ export class ServicioTelegram {
         },
         responderPulsacion: async (id) => {
           await this.cliente?.responderPulsacion(id);
+        },
+        enviarFoto: async (imagen, leyenda) => {
+          const c = this.config.chat;
+          if (!c || !this.cliente) throw new ErrorWolf('telegram.sin_red', 'Sin conexión.');
+          await this.cliente.enviarFoto(c.id, imagen, leyenda);
+          this.registrar('enviado', 'respuesta', c.id, leyenda);
         },
         registrar: (tipo, texto) =>
           this.registrar('recibido', tipo, this.config.chat?.id ?? null, texto),
@@ -606,6 +634,11 @@ export class ServicioTelegram {
         },
         eventos: () => this.almacenEventos.lista(),
         recuperarPin: () => this.recuperarPinDesdeTelegram(),
+        cancelarEspera: async () => {
+          await this.seguridad.cancelarEspera();
+          this.eventoSeguridad('espera para restablecer el PIN cancelada desde el chat');
+          await this.enviarAlChat(this.d.textos().esperaCancelada, 'respuesta');
+        },
       },
     });
     try {
@@ -863,7 +896,7 @@ export class ServicioTelegram {
   /** Valida el formato y el token con `getMe`; solo entonces lo guarda y empieza a escuchar. */
   async guardarToken(valor: unknown): Promise<BotTelegram> {
     const token = validarTokenTelegram(valor);
-    const bot = await new ClienteTelegram(token, this.optsCliente()).getMe();
+    const bot = await this.crearCliente(token).getMe();
     await this.detenerBucle();
     await this.d.guardarToken(token);
     this.config.bot = { usuario: bot.usuario, nombre: bot.nombre };
@@ -899,7 +932,7 @@ export class ServicioTelegram {
   async probar(): Promise<BotTelegram> {
     const token = await this.d.leerToken();
     if (!token) throw new ErrorWolf('telegram.sin_token', 'Primero guarde el token del bot.');
-    const cliente = new ClienteTelegram(token, this.optsCliente());
+    const cliente = this.crearCliente(token);
     const bot = await cliente.getMe();
     this.config.bot = { usuario: bot.usuario, nombre: bot.nombre };
     // De paso: un webhook configurado impide leer los mensajes (409); se avisa en la app.
@@ -922,7 +955,7 @@ export class ServicioTelegram {
     if (!chat) throw new ErrorWolf('telegram.sin_chat', 'Primero vincule un chat.');
     const token = await this.d.leerToken();
     if (!token) throw new ErrorWolf('telegram.sin_token', 'Primero guarde el token del bot.');
-    const cliente = this.cliente ?? new ClienteTelegram(token, this.optsCliente());
+    const cliente = this.cliente ?? this.crearCliente(token);
     const texto = textoParaMensaje(this.d.textos().mensajePrueba);
     const inicio = this.monotono();
     try {
@@ -953,7 +986,7 @@ export class ServicioTelegram {
     }
     const token = await this.d.leerToken();
     if (!token) throw new ErrorWolf('telegram.sin_token', 'Primero guarde el token del bot.');
-    await new ClienteTelegram(token, this.optsCliente()).quitarWebhook();
+    await this.crearCliente(token).quitarWebhook();
     this.webhook = false;
     this.registrar('sistema', 'vinculacion', null, 'webhook quitado');
     if (this.config.activo) {
@@ -1032,6 +1065,43 @@ export class ServicioTelegram {
     this.config.pendientes = this.config.pendientes.filter((p) => p.id !== chatId);
     await this.guardarConfig();
     await this.notificar();
+  }
+
+  /**
+   * WhatsApp: el chat no se aprueba con `/start`, es el número que la persona escribió en la app.
+   * Otro número empieza de cero (nada pendiente del anterior).
+   */
+  async conectarChat(c: { id: number; nombre: string }): Promise<void> {
+    if (!Number.isSafeInteger(c.id) || c.id <= 0) {
+      throw new ErrorWolf('telegram.argumento_invalido', 'Argumento no válido: chat', {
+        campo: 'chat',
+      });
+    }
+    if (this.config.chat?.id !== c.id) this.alDesvincular();
+    this.config.chat = { id: c.id, nombre: c.nombre, usuario: null };
+    this.config.activo = true;
+    await this.guardarConfig();
+    this.arrancarBucle();
+  }
+
+  /** El modelo, la voz y lo aceptado en «Telegram › Modelo» valen también para WhatsApp. */
+  preferencias(): PreferenciasMensajeria {
+    const { proveedorIa, modeloLocal, nubeAceptada, respuestaVoz, vozRespuesta } = this.config;
+    return {
+      avisos: { ...this.config.avisos },
+      proveedorIa,
+      modeloLocal: modeloLocal ? { ...modeloLocal } : null,
+      nubeAceptada,
+      respuestaVoz,
+      vozRespuesta,
+    };
+  }
+
+  /** Toma las preferencias de otro servicio (ya validadas allí). */
+  async adoptar(p: PreferenciasMensajeria): Promise<void> {
+    if (JSON.stringify(p) === JSON.stringify(this.preferencias())) return;
+    Object.assign(this.config, structuredClone(p));
+    await this.guardarConfig();
   }
 
   // ---------- preferencias ----------
@@ -1143,8 +1213,9 @@ export class ServicioTelegram {
     while (this.tareas.size > 0) await Promise.allSettled([...this.tareas]);
   }
 
-  private optsCliente(): { fetch?: FetchTelegram } {
-    return this.d.fetch ? { fetch: this.d.fetch } : {};
+  private crearCliente(token: string): ClienteMensajeria {
+    if (this.d.crearCliente) return this.d.crearCliente();
+    return new ClienteTelegram(token, this.d.fetch ? { fetch: this.d.fetch } : {});
   }
 
   private arrancarBucle(): void {
@@ -1191,7 +1262,7 @@ export class ServicioTelegram {
       this.fijarConexion('error', 'telegram.sin_token');
       return;
     }
-    const cliente = new ClienteTelegram(token, this.optsCliente());
+    const cliente = this.crearCliente(token);
     this.cliente = cliente;
     let comprobado = false;
     while (!senal.aborted) {
@@ -1918,9 +1989,8 @@ export class ServicioTelegram {
     const minutos = Math.max(1, Math.round((hasta - this.ahora()) / 60_000));
     this.eventoSeguridad(`acciones remotas bloqueadas ${minutos} min`, 'error');
     const t = this.d.textos();
-    const tarea: Promise<unknown> = this.enviarAlChat(
+    const tarea: Promise<unknown> = this.avisarAlChat(
       t.bloqueadoAhora.split('{minutos}').join(String(minutos)),
-      'respuesta',
     ).finally(() => this.tareas.delete(tarea));
     this.tareas.add(tarea);
   }
@@ -1928,13 +1998,36 @@ export class ServicioTelegram {
   /** Mensaje al chat vinculado sobre algo que se hizo desde la app (si hay chat y conexión). */
   private async avisarAlChat(texto: string): Promise<void> {
     if (this.config.chat && this.cliente) await this.enviarAlChat(texto, 'respuesta');
+    await this.d.avisarOtros?.(texto).catch(() => undefined);
   }
 
   /** Crea el PIN desde la app (6 a 12 dígitos). */
-  async crearPin(pin: unknown): Promise<void> {
-    await this.seguridad.crearPin(pin);
+  async crearPin(pin: unknown): Promise<string> {
+    const codigo = await this.seguridad.crearPin(pin);
     this.eventoSeguridad('PIN creado en la app');
     await this.avisarAlChat(this.d.textos().avisoPinCambiado);
+    return codigo;
+  }
+
+  /** Crea o renueva el código de recuperación (exige el PIN): se enseña una sola vez. */
+  async crearCodigoRecuperacion(pin: unknown): Promise<string> {
+    const codigo = await this.seguridad.crearCodigoRecuperacion(pin);
+    this.eventoSeguridad('código de recuperación creado en la app');
+    return codigo;
+  }
+
+  /** PIN olvidado sin ninguna otra prueba: espera de 24 h, avisada al chat y cancelable. */
+  async pedirEsperaPin(confirmado: unknown): Promise<void> {
+    const r = await this.seguridad.pedirEspera(confirmado);
+    if (!r.nueva) return;
+    this.eventoSeguridad('espera de 24 h para restablecer el PIN pedida en la app');
+    await this.avisarAlChat(this.d.textos().avisoEsperaPin);
+  }
+
+  async cancelarEsperaPin(): Promise<void> {
+    if (!(await this.seguridad.cancelarEspera())) return;
+    this.eventoSeguridad('espera para restablecer el PIN cancelada');
+    await this.avisarAlChat(this.d.textos().esperaCancelada);
   }
 
   /** Cambia el PIN desde la app: exige el actual. */
@@ -1956,12 +2049,18 @@ export class ServicioTelegram {
   async restablecerPin(o: {
     nuevo: unknown;
     codigo?: unknown;
+    recuperacion?: unknown;
     confirmado: unknown;
-  }): Promise<void> {
+  }): Promise<string> {
+    let codigo: string;
     try {
-      await this.seguridad.restablecerPin(o);
+      codigo = await this.seguridad.restablecerPin(o);
     } catch (e) {
-      if (esErrorWolf(e) && e.codigo === 'telegram.codigo_incorrecto') {
+      if (
+        esErrorWolf(e) &&
+        (e.codigo === 'telegram.codigo_incorrecto' ||
+          e.codigo === 'telegram.recuperacion_incorrecta')
+      ) {
         this.eventoSeguridad('código de recuperación incorrecto', 'error');
       }
       throw e;
@@ -1969,6 +2068,7 @@ export class ServicioTelegram {
     this.ordenes.anular();
     this.eventoSeguridad('PIN restablecido en la app');
     await this.avisarAlChat(this.d.textos().avisoPinRestablecido);
+    return codigo;
   }
 
   /** Activa o apaga acciones remotas (vienen apagadas; activarlas exige PIN). */

@@ -1,6 +1,14 @@
 <script setup lang="ts">
 import { KeyOutline } from '@vicons/ionicons5';
-import { NButton, NInput, NSkeleton, useDialog, useNotification } from 'naive-ui';
+import {
+  NButton,
+  NInput,
+  NRadio,
+  NRadioGroup,
+  NSkeleton,
+  useDialog,
+  useNotification,
+} from 'naive-ui';
 import { computed, onMounted, ref, watchEffect } from 'vue';
 import { useRouter } from 'vue-router';
 import type { ProveedorSmtpPublico } from '../../../shared/api';
@@ -8,6 +16,7 @@ import { api } from '../../api';
 import { mensajeDeError } from '../../composables/useAccion';
 import { textos } from '../../i18n';
 import { useTelegram } from '../../stores/telegram';
+import BloqueComando from '../comun/BloqueComando.vue';
 import Desplegable from '../Desplegable.vue';
 import SeccionPlegable from '../SeccionPlegable.vue';
 import TituloSeccion from '../TituloSeccion.vue';
@@ -19,6 +28,7 @@ import TituloSeccion from '../TituloSeccion.vue';
  * sigue cifrada en el almacén) y se verifica con un código antes de quedar vinculado.
  */
 const t = textos.telegramPantalla.seguridad;
+const tp = textos.r20.pin;
 const router = useRouter();
 const dialog = useDialog();
 const notification = useNotification();
@@ -32,7 +42,7 @@ const SOLO_DIGITOS = (v: string): boolean => /^\d*$/.test(v);
 const seg = computed(() => telegram.estado?.seguridad ?? null);
 const ocupado = ref(false);
 /** Qué formulario del PIN está abierto. */
-const modo = ref<'ninguno' | 'cambiar' | 'quitar'>('ninguno');
+const modo = ref<'ninguno' | 'cambiar' | 'quitar' | 'codigo'>('ninguno');
 const actual = ref('');
 const nuevo = ref('');
 const repetir = ref('');
@@ -40,6 +50,31 @@ const repetir = ref('');
 const olvNuevo = ref('');
 const olvRepetir = ref('');
 const olvCodigo = ref('');
+const olvRecuperacion = ref('');
+/** Cómo se demuestra quién es: sin alguna de estas tres pruebas no se restablece. */
+type Metodo = 'codigo' | 'correo' | 'espera';
+const elegido = ref<Metodo | null>(null);
+const metodo = computed<Metodo>({
+  get: () =>
+    elegido.value ??
+    (seg.value?.codigoPendiente === 'restablecer'
+      ? 'correo'
+      : seg.value?.codigoRecuperacion
+        ? 'codigo'
+        : seg.value?.correo
+          ? 'correo'
+          : 'espera'),
+  set: (v) => (elegido.value = v),
+});
+const pruebaLista = computed(() =>
+  metodo.value === 'codigo'
+    ? olvRecuperacion.value.replace(/[^a-z0-9]/gi, '').length === 16
+    : metodo.value === 'correo'
+      ? /^\d{8}$/.test(olvCodigo.value.trim())
+      : seg.value?.espera?.cumplida === true,
+);
+/** El código de recuperación recién creado: se ve una vez, hasta que la persona dice que lo guardó. */
+const codigoNuevo = ref<string | null>(null);
 /** Correo de recuperación. */
 const proveedores = ref<ProveedorSmtpPublico[] | null>(null);
 /** M1: qué se hace con el correo ya vinculado (pide el PIN actual o un código a ese correo). */
@@ -116,6 +151,7 @@ function limpiarPin(): void {
   olvNuevo.value = '';
   olvRepetir.value = '';
   olvCodigo.value = '';
+  olvRecuperacion.value = '';
 }
 
 /** Ejecuta la acción, avisa del resultado y SIEMPRE vacía los campos del PIN. */
@@ -136,7 +172,18 @@ async function envolver(accion: () => Promise<void>, ok?: string): Promise<boole
   }
 }
 
-const crear = () => envolver(() => api().telegram.crearPin(nuevo.value), t.creado);
+const crear = () =>
+  envolver(async () => {
+    codigoNuevo.value = await api().telegram.crearPin(nuevo.value);
+  }, t.creado);
+
+async function crearCodigo(): Promise<void> {
+  const a = actual.value;
+  const bien = await envolver(async () => {
+    codigoNuevo.value = await api().telegram.crearCodigoRecuperacion(a);
+  });
+  if (bien) modo.value = 'ninguno';
+}
 
 async function cambiar(): Promise<void> {
   const a = actual.value;
@@ -157,7 +204,10 @@ function quitar(): void {
   });
 }
 
-function abrir(m: 'cambiar' | 'quitar'): void {
+const enviarPin = (): unknown =>
+  modo.value === 'cambiar' ? cambiar() : modo.value === 'codigo' ? crearCodigo() : quitar();
+
+function abrir(m: 'cambiar' | 'quitar' | 'codigo'): void {
   limpiarPin();
   modo.value = modo.value === m ? 'ninguno' : m;
 }
@@ -168,7 +218,8 @@ const enviarCodigoOlvido = () =>
 function restablecer(): void {
   const datos = {
     nuevo: olvNuevo.value,
-    ...(seg.value?.correo ? { codigo: olvCodigo.value.trim() } : {}),
+    ...(metodo.value === 'correo' ? { codigo: olvCodigo.value.trim() } : {}),
+    ...(metodo.value === 'codigo' ? { recuperacion: olvRecuperacion.value.trim() } : {}),
   };
   dialog.warning({
     title: t.restablecerTitulo,
@@ -176,20 +227,38 @@ function restablecer(): void {
     positiveText: t.restablecer,
     negativeText: t.cancelar,
     onPositiveClick: () =>
-      envolver(() => api().telegram.restablecerPin(datos, true), t.restablecido),
+      envolver(async () => {
+        codigoNuevo.value = await api().telegram.restablecerPin(datos, true);
+        elegido.value = null;
+      }, t.restablecido),
   });
 }
 
-/** M1: la autorización escrita (el PIN actual o el código del correo actual), si la hay. */
+const fechaHora = (iso: string): string =>
+  new Date(iso).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+function pedirEspera(): void {
+  dialog.warning({
+    title: tp.porEspera,
+    content: tp.esperaTexto,
+    positiveText: tp.esperaPedir,
+    negativeText: t.cancelar,
+    onPositiveClick: () => envolver(() => api().telegram.pedirEsperaPin(true)),
+  });
+}
+const cancelarEspera = () => envolver(() => api().telegram.cancelarEsperaPin());
+
+/** M1: la autorización escrita (el PIN actual o el código del correo actual), si la hay. El primer
+ * correo se vincula con el PIN: si no, quien tuviera el equipo pondría el suyo. */
 function autorizacion(): { pin: string } | { codigo: string } | null {
-  if (!seg.value?.correo) return null;
+  if (!seg.value?.correo && !seg.value?.pin) return null;
   if (autPin.value !== '') return { pin: autPin.value };
   const c = autCodigo.value.trim();
   return c === '' ? null : { codigo: c };
 }
-const autorizado = computed(
-  () => formatoBien(autPin.value) || /^\d{8}$/.test(autCodigo.value.trim()),
-);
+const autorizado = computed(() => {
+  if (!seg.value?.correo) return !seg.value?.pin || formatoBien(autPin.value);
+  return formatoBien(autPin.value) || /^\d{8}$/.test(autCodigo.value.trim());
+});
 
 function abrirCorreo(m: 'cambiar' | 'quitar'): void {
   autPin.value = '';
@@ -239,7 +308,7 @@ function quitarCorreo(): void {
   const aut = autorizacion();
   dialog.warning({
     title: t.quitarCorreoTitulo,
-    content: t.quitarCorreoTexto,
+    content: tp.quitarCorreoTexto,
     positiveText: t.quitarCorreo,
     negativeText: t.cancelar,
     onPositiveClick: async () => {
@@ -274,6 +343,15 @@ function quitarCorreo(): void {
         <p class="estado" :data-pin="seg.pin ? 'si' : 'no'">
           {{ seg.pin ? t.conPin.replace('{n}', String(seg.restantes)) : t.sinPin }}
         </p>
+
+        <div v-if="codigoNuevo" class="nota" role="status" data-testid="telegram-codigo-nuevo">
+          <strong>{{ tp.recTitulo }}</strong>
+          <BloqueComando class="codigo" :comandos="codigoNuevo" />
+          <span>{{ tp.recTexto }}</span>
+          <NButton size="small" type="primary" ghost @click="codigoNuevo = null">
+            {{ tp.recGuardado }}
+          </NButton>
+        </div>
 
         <!-- Sin PIN: crearlo. -->
         <form v-if="!seg.pin" class="formulario" @submit.prevent="crear">
@@ -331,15 +409,25 @@ function quitarCorreo(): void {
             >
               {{ t.cambiar }}
             </NButton>
+            <NButton
+              type="success"
+              size="small"
+              ghost
+              :loading="ocupado"
+              data-testid="telegram-crear-codigo"
+              @click="abrir('codigo')"
+            >
+              {{ tp.recCrear }}
+            </NButton>
             <NButton type="error" size="small" ghost :disabled="ocupado" @click="abrir('quitar')">
               {{ t.quitar }}
             </NButton>
           </div>
-          <form
-            v-if="modo !== 'ninguno'"
-            class="formulario"
-            @submit.prevent="modo === 'cambiar' ? cambiar() : quitar()"
-          >
+          <p class="ayuda" :class="{ aviso: !seg.codigoRecuperacion }">
+            {{ seg.codigoRecuperacion ? tp.recHay : tp.recFalta }}
+          </p>
+          <form v-if="modo !== 'ninguno'" class="formulario" @submit.prevent="enviarPin">
+            <p v-if="modo === 'codigo'" class="ayuda">{{ tp.recCrearTexto }}</p>
             <label class="campo">
               <span class="nombre">{{ t.pinActual }}</span>
               <NInput
@@ -391,6 +479,16 @@ function quitarCorreo(): void {
                 {{ t.cambiar }}
               </NButton>
               <NButton
+                v-else-if="modo === 'codigo'"
+                type="success"
+                ghost
+                attr-type="submit"
+                :loading="ocupado"
+                :disabled="ocupado || !formatoBien(actual)"
+              >
+                {{ tp.recCrear }}
+              </NButton>
+              <NButton
                 v-else
                 type="error"
                 attr-type="submit"
@@ -399,7 +497,7 @@ function quitarCorreo(): void {
               >
                 {{ t.quitar }}
               </NButton>
-              <NButton ghost :disabled="ocupado" @click="abrir(modo as 'cambiar' | 'quitar')">
+              <NButton ghost :disabled="ocupado" @click="modo = 'ninguno'">
                 {{ t.cancelar }}
               </NButton>
             </div>
@@ -416,12 +514,55 @@ function quitarCorreo(): void {
     <SeccionPlegable
       v-if="seg?.pin"
       :titulo="t.olvidoTitulo"
-      :resumen="t.olvidoAyuda"
-      :abierto="seg.codigoPendiente === 'restablecer'"
+      :resumen="tp.olvidoAyuda"
+      :abierto="seg.codigoPendiente === 'restablecer' || seg.espera !== null"
       testid="telegram-olvido"
     >
       <div class="tarjeta">
-        <template v-if="seg.correo">
+        <NRadioGroup v-model:value="metodo" :aria-label="tp.como">
+          <div class="metodos">
+            <NRadio value="codigo" :disabled="!seg.codigoRecuperacion">{{ tp.porCodigo }}</NRadio>
+            <NRadio value="correo" :disabled="!seg.correo">{{ tp.porCorreo }}</NRadio>
+            <NRadio value="espera" data-testid="telegram-metodo-espera">{{ tp.porEspera }}</NRadio>
+          </div>
+        </NRadioGroup>
+        <template v-if="metodo === 'espera'">
+          <p v-if="!seg.espera" class="ayuda">{{ tp.esperaTexto }}</p>
+          <p v-else class="estado" data-testid="telegram-espera">
+            {{
+              seg.espera.cumplida
+                ? tp.esperaLista
+                : tp.esperaHasta
+                    .replace('{fecha}', fechaHora(seg.espera.hasta))
+                    // «9:28 a.m.» ya trae su punto.
+                    .replace(/\.\.$/, '.')
+            }}
+          </p>
+          <div class="acciones">
+            <NButton
+              v-if="!seg.espera"
+              size="small"
+              type="warning"
+              ghost
+              :loading="ocupado"
+              data-testid="telegram-pedir-espera"
+              @click="pedirEspera"
+            >
+              {{ tp.esperaPedir }}
+            </NButton>
+            <NButton
+              v-else
+              size="small"
+              type="error"
+              ghost
+              :loading="ocupado"
+              @click="cancelarEspera"
+            >
+              {{ tp.esperaCancelar }}
+            </NButton>
+          </div>
+        </template>
+        <template v-if="metodo === 'correo' && seg.correo">
           <p class="ayuda">{{ t.olvidoConCorreo.replace('{correo}', seg.correo.direccion) }}</p>
           <div class="acciones">
             <NButton
@@ -438,9 +579,23 @@ function quitarCorreo(): void {
             t.restantes.replace('{n}', String(seg.solicitudesRestantes))
           }}</small>
         </template>
-        <p v-else class="ayuda">{{ t.olvidoSinCorreo }}</p>
-        <form class="formulario" @submit.prevent="restablecer">
-          <label v-if="seg.correo" class="campo">
+        <form
+          v-if="metodo !== 'espera' || seg.espera?.cumplida"
+          class="formulario"
+          data-testid="telegram-restablecer"
+          @submit.prevent="restablecer"
+        >
+          <label v-if="metodo === 'codigo'" class="campo">
+            <span class="nombre">{{ tp.porCodigo }}</span>
+            <NInput
+              v-model:value="olvRecuperacion"
+              placeholder="XXXX-XXXX-XXXX-XXXX"
+              :maxlength="40"
+              :input-props="{ autocomplete: 'off', spellcheck: false }"
+              :aria-label="tp.porCodigo"
+            />
+          </label>
+          <label v-if="metodo === 'correo'" class="campo">
             <span class="nombre">{{ t.codigo }}</span>
             <NInput
               v-model:value="olvCodigo"
@@ -480,9 +635,7 @@ function quitarCorreo(): void {
             <NButton
               type="primary"
               attr-type="submit"
-              :disabled="
-                ocupado || !vOlvido.listo || (!!seg.correo && olvCodigo.trim().length !== 8)
-              "
+              :disabled="ocupado || !vOlvido.listo || !pruebaLista"
             >
               {{ t.restablecer }}
             </NButton>
@@ -588,7 +741,23 @@ function quitarCorreo(): void {
             </div>
           </template>
           <template v-else-if="!seg.correo || cambiandoCorreo">
+            <p class="ayuda">{{ tp.correoCuales }}</p>
             <form class="formulario" @submit.prevent="pedirVerificacion">
+              <template v-if="!seg.correo && seg.pin">
+                <small class="ayuda">{{ tp.correoPin }}</small>
+                <label class="campo">
+                  <span class="nombre">{{ t.pinActual }}</span>
+                  <NInput
+                    v-model:value="autPin"
+                    type="password"
+                    show-password-on="click"
+                    :maxlength="PIN_MAX"
+                    :allow-input="SOLO_DIGITOS"
+                    :input-props="{ inputmode: 'numeric', autocomplete: 'current-password' }"
+                    :aria-label="t.pinActual"
+                  />
+                </label>
+              </template>
               <label class="campo">
                 <span class="nombre">{{ t.direccion }}</span>
                 <NInput
@@ -615,7 +784,7 @@ function quitarCorreo(): void {
                     !correoValido ||
                     !proveedor ||
                     seg.solicitudesRestantes === 0 ||
-                    (!!seg.correo && !autorizado)
+                    !autorizado
                   "
                 >
                   {{ t.enviarVerificacion }}
@@ -717,6 +886,14 @@ small.ayuda {
   display: flex;
   flex-direction: column;
   gap: var(--wc-esp-1);
+}
+.metodos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wc-esp-2) var(--wc-esp-4);
+}
+.codigo {
+  align-self: stretch;
 }
 .nombre {
   font-weight: 500;

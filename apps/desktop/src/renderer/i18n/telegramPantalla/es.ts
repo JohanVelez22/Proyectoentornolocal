@@ -130,7 +130,7 @@ export const telegramPantallaEs = {
   seguridad: {
     pinTitulo: 'PIN de las acciones remotas',
     pinAyuda:
-      'Las acciones desde Telegram piden este PIN. Se crea y se cambia solo aquí, nunca desde el chat. Se guarda solo una huella cifrada (scrypt): nadie puede leerlo.',
+      'Las acciones desde Telegram / WhatsApp piden este PIN. Se crea y se cambia solo aquí, nunca desde el chat. Se guarda solo una huella cifrada (scrypt): nadie puede leerlo.',
     sinPin: 'Todavía no hay PIN: las acciones remotas no se pueden usar.',
     conPin: 'PIN creado. Le quedan {n} intentos antes del bloqueo.',
     pinNuevo: 'PIN nuevo',
@@ -154,16 +154,13 @@ export const telegramPantallaEs = {
     comoFunciona:
       'Tras 5 PIN incorrectos las acciones se bloquean {minutos} min (y el doble cada vez). El mensaje con el PIN se borra del chat en cuanto llega.',
     olvidoTitulo: '¿Olvidó el PIN?',
-    olvidoAyuda: 'Solo se puede restablecer aquí, en este equipo. Se avisará en Telegram.',
     olvidoConCorreo: 'Se enviará un código a {correo}. Escríbalo aquí junto al PIN nuevo.',
-    olvidoSinCorreo:
-      'No hay correo de recuperación: al confirmar, el PIN nuevo reemplaza al anterior.',
     enviarCodigo: 'Enviar código',
     codigo: 'Código del correo',
     restablecer: 'Restablecer PIN',
     restablecerTitulo: '¿Restablecer el PIN?',
     restablecerTexto:
-      'El PIN anterior dejará de valer, se quitará el bloqueo y se avisará en Telegram.',
+      'El PIN anterior dejará de valer, se quitará el bloqueo y se avisará en Telegram / WhatsApp.',
     restablecido: 'PIN restablecido.',
     codigoEnviado: 'Código enviado. Revise su correo: vale 10 minutos.',
     correoTitulo: 'Correo de recuperación (opcional)',
@@ -182,7 +179,6 @@ export const telegramPantallaEs = {
     cambiarCorreo: 'Cambiar correo',
     quitarCorreo: 'Quitar correo',
     quitarCorreoTitulo: '¿Quitar el correo de recuperación?',
-    quitarCorreoTexto: 'Si olvida el PIN, podrá restablecerlo aquí sin código.',
     restantes: 'Puede pedir {n} códigos más en esta hora.',
     autorizarAyuda:
       'Para cambiar o quitar el correo, escriba su PIN actual o el código que se enviará a {correo}.',
