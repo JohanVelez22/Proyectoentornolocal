@@ -4,6 +4,27 @@ WolfCore Dev sigue [SemVer](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`. 
 
 Para preparar una versión nueva: suba el número en los tres `package.json` (raíz, `apps/desktop` y `packages/core`), agregue su sección arriba de esta lista y corra las pruebas (`versionado.test.ts` exige que coincidan).
 
+## [0.4.0] - 2026-12-20
+
+### Novedades
+
+- «Editar con IA», en Herramientas y en el botón ✦ de cada proyecto: pida un cambio con sus palabras y la IA lo propone archivo por archivo, en rojo lo que se quita y en verde lo que se pone. Acepte o rechace todo, un archivo o un trozo suelto. Nada se escribe hasta que usted lo acepta, y siempre puede deshacerlo.
+- Vista en vivo: el proyecto funcionando al lado de los cambios, en tamaño completo, tableta o teléfono. Se actualiza al aceptar, dice los errores de la página y deja pedir que los corrija.
+- Trabaja con la IA de su equipo, con sus claves de la nube o con su suscripción (Claude Code, Codex, Gemini CLI o Qwen Code). Los `.env`, las claves y los certificados nunca se comparten.
+- GitHub en cada proyecto: elegir archivos, guardar el cambio con su nombre, subir y traer sin salir de WolfCore Dev. Si un archivo lleva una clave dentro, no lo deja subir y dice en qué línea está.
+- «Actividad» del proyecto: los cambios, las comprobaciones que fallaron, los problemas y los comentarios de GitHub, en una sola lista por fecha.
+- «Revisar mi proyecto» también está en Herramientas, y lo que encuentra en su código se puede corregir con «Editar con IA».
+
+### Cambios
+
+- Todos los botones siguen un solo estilo, sin rellenos fuertes, y los que van juntos tienen colores distintos según lo que hacen. Las opciones y pestañas se ven igual en todas las pantallas.
+- La X de cerrar queda limpia; el círculo aparece al pasar el ratón o al llegar con el teclado.
+- Cualquier error trae la ayuda de Zen-Pas o de Doctor, también los mensajes breves.
+
+### Correcciones
+
+- Las fuentes, los espacios y los bordes usan las mismas medidas en todo el programa.
+
 ## [0.3.4] - 2026-12-19
 
 ### Novedades

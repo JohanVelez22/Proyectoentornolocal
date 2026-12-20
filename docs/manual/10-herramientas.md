@@ -15,7 +15,7 @@ La pantalla **Herramientas** reúne utilidades diarias pensadas para desarrollad
 
 ### Catálogo completo por sección
 
-Hay **50 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **SQL**, **Texto**, **Mi red**, **QR** y **Guías** reúnen varias herramientas en pestañas). Cada sección se lista en el orden en que aparece en pantalla.
+Hay **52 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **SQL**, **Texto**, **Mi red**, **QR** y **Guías** reúnen varias herramientas en pestañas). Cada sección se lista en el orden en que aparece en pantalla.
 
 #### Código
 
@@ -26,6 +26,8 @@ Hay **50 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **
   - Si el archivo es un enlace duro, avisa de que al guardar se rompe ese enlace.
   - Si otro programa lo cambió mientras estaba abierto, aparece **El archivo cambió fuera del editor**: elija **Recargar y descartar mis cambios** o **Sobrescribir…**.
   - Al salir con cambios sin guardar, pide **Descartar cambios** o **Seguir editando**.
+- **Editar con IA:** pida un cambio en un proyecto, vea en rojo y verde lo que propone la IA y acéptelo o rechácelo con el proyecto funcionando al lado. Detalle en «Editar con IA (Código)», más abajo.
+- **Revisar mi proyecto:** recorre un proyecto como un visitante y dice qué falla y cómo arreglarlo. Detalle en el capítulo 4.
 - **Buscar:** busca texto literal o expresiones regulares en nombres y contenido de un proyecto, carpeta o archivo (omite `node_modules`, `vendor`, `.git` y binarios por defecto, sin seguir enlaces). Elija **Dónde buscar**, el modo (**Nombres**, **Contenido** o **Ambos**) y pulse **Buscar**; cada coincidencia se abre en la línea exacta con **Abrir en el editor** (el editor predeterminado). Los archivos sensibles indican que hay coincidencia pero no muestran su contenido.
 - **Comparar** (2 pestañas):
   - **Textos:** compara dos textos o dos archivos lado a lado (hasta 5 MB cada uno) con **Cargar archivo** y **Comparar**.
@@ -286,6 +288,24 @@ WolfCore Dev **no integra ninguna VPN ni Tor**: es una guía para que la haga us
 - **Requisitos:** Windows 10/11 **Pro, Enterprise o Education** (no Home) y la virtualización activada en el BIOS o UEFI. En Windows Home la herramienta explica que no está disponible.
 - **Activarlo:** si viene apagado, pulse **Activar Windows Sandbox**: se le enseña la orden exacta, Windows pide permiso de administrador una vez y después hay que reiniciar. El equipo nunca se reinicia solo. Si prefiere hacerlo usted, abajo está **Abrir Características de Windows**, con la casilla que debe marcar; esa guía desaparece cuando ya está activado.
 - **Qué hace:** genera un archivo `.wsb` y lo abre tras mostrárselo. La carpeta va en **solo lectura** y sin red, salvo que usted lo cambie; sin GPU virtual, portapapeles compartido ni impresoras.
+
+### Editar con IA (Código)
+
+Ábrala aquí o con el botón **✦** de la tarjeta del proyecto, que la abre ya en ese proyecto.
+
+1. Elija con qué trabajar: **Modelo de IA** (el de su equipo o uno de la nube con su clave) o **Suscripción** (Claude Code, Codex, Gemini CLI o Qwen Code, instalados y con la sesión iniciada).
+2. Escriba el cambio que quiere y pulse **Proponer cambios**. Si sabe qué archivos son, elíjalos en **Archivos en los que fijarse**: acierta más y tarda menos.
+3. En **Cambios** verá cada archivo: en rojo lo que se quita y en verde lo que se pone. Use **Aceptar** o **Rechazar** en un trozo, en un archivo o en todo. **Nada se escribe en el proyecto hasta que usted lo acepta.**
+4. Abra **Vista en vivo** para ver el proyecto funcionando, en tamaño completo, tableta o teléfono. Se recarga al aceptar un cambio. Si la página tiene errores, abajo se dice cuántos, y **Pedir que lo corrija** se los pasa a la IA.
+5. Si no le convence, pulse **Deshacer** o pida otro ajuste en la misma conversación. Las anteriores quedan en **Historial**.
+
+Lo que conviene saber:
+
+- Los `.env`, las claves, los certificados y las carpetas de dependencias nunca se leen ni se cambian. Con una IA de la nube, tampoco se comparte un archivo que lleve una clave escrita dentro.
+- Con la nube o una suscripción, los archivos que la IA consulta salen hacia ese proveedor; con un modelo de su equipo, nada sale. La primera vez que use un proveedor de la nube se le pide permiso.
+- Si otro programa cambia un archivo después de la propuesta, no se pisa: se le avisa y puede volver a pedirlo.
+- No ejecuta comandos ni instala nada. Un modelo pequeño sirve para cambios concretos; para cambios grandes use uno más capaz.
+- Solo trabaja con archivos de texto de hasta 400 KB.
 
 ### GitHub (Código)
 

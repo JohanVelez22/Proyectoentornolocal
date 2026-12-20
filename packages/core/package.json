@@ -1,6 +1,6 @@
 {
   "name": "@pel/core",
-  "version": "0.3.4",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "main": "src/index.ts",
@@ -25,6 +25,7 @@
     "@modelcontextprotocol/sdk": "1.32.2",
     "@napi-rs/canvas": "1.1.1",
     "bcryptjs": "3.0.3",
+    "diff": "9.0.0",
     "exceljs": "4.4.0",
     "ftp-srv": "4.6.3",
     "jsonc-parser": "3.3.1",

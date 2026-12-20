@@ -113,6 +113,7 @@ Cada tarjeta en **Proyectos** ofrece acciones rápidas y paneles desplegables:
 - **Abrir el sitio:** abre `http://` o `https://<dominio>.test` en el navegador.
 - **Editor / Abrir con…:** abre la carpeta en su editor predeterminado (VS Code, Cursor, Windsurf, PhpStorm, Sublime Text, Zed o Notepad++).
 - **Terminal:** abre una terminal en la carpeta del proyecto con la versión de PHP y Composer de ese proyecto primero en el PATH.
+- **Editar con IA (✦):** pida un cambio y acéptelo o rechácelo viéndolo en rojo y verde, con el proyecto funcionando al lado. Ver el capítulo 10.
 - **Base de datos:** abre Adminer o phpMyAdmin autenticado con un token de un solo uso (la contraseña nunca va en la URL).
 - **HTTPS y Redirigir a HTTPS:** emite un certificado local para el dominio y sus alias (renovado automáticamente 30 días antes de vencer). La redirección se omite cuando el tráfico llega por un túnel para evitar bucles.
 - **PHP por sitio y Xdebug:** permite fijar valores de `php.ini` exclusivos del sitio y activar Xdebug (`debug`, `develop`, `coverage`, `profile`, `trace`, puerto `9003` por defecto, `client_host=127.0.0.1`) en un pool propio, con opción de generar o fusionar `.vscode/launch.json`.
@@ -151,7 +152,7 @@ Quiere migrar un proyecto existente en `C:\Proyectos\mi-portal` desde Laragon y 
 
 ## Revisar mi proyecto
 
-Antes de publicar, o cuando algo no va bien, pulse **Revisar mi proyecto** en **Detalles** (fila **Revisión**) o en el menú de la tarjeta. WolfCore Dev recorre el proyecto como un visitante, con una ventana oculta, y le dice en palabras sencillas qué falla, en qué página y cómo arreglarlo:
+Antes de publicar, o cuando algo no va bien, pulse **Revisar mi proyecto** en **Herramientas**, en **Detalles** (fila **Revisión**) o en el menú de la tarjeta. WolfCore Dev recorre el proyecto como un visitante, con una ventana oculta, y le dice en palabras sencillas qué falla, en qué página y cómo arreglarlo:
 
 - **Por arreglar:** páginas que no abren o fallan por dentro, errores a la vista, páginas en blanco, enlaces rotos y archivos privados (como `.env`) que cualquiera podría ver.
 - **Conviene mirar:** archivos o imágenes que faltan, errores de JavaScript, páginas lentas, páginas que no caben en el celular y problemas con el candado.
@@ -169,7 +170,7 @@ Cuando la causa es conocida, el problema trae un botón ámbar que lo arregla, y
 
 Primero se le enseña exactamente qué se va a ejecutar, y no se hace nada sin su permiso. Al terminar, el proyecto se revisa otra vez para confirmar que quedó resuelto. Si la base está en otro servidor, no se toca.
 
-Los fallos de su propio código (un enlace mal escrito, un cálculo) no se arreglan solos. **Preguntar por todo a Zen-Pas** le deja escrito el informe para que le diga por dónde empezar, y usted decide.
+Los fallos de su propio código (un enlace mal escrito, un cálculo) no se arreglan solos. **Editar con IA** abre esa herramienta con los problemas ya escritos, para que la IA proponga la corrección y usted la acepte o no. **Preguntar por todo a Zen-Pas** le deja escrito el informe para que le diga por dónde empezar, y usted decide.
 
 **Doctor** enseña arriba los proyectos cuya última revisión dejó algo por arreglar, con **Ver y arreglar**.
 

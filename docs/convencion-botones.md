@@ -4,22 +4,29 @@ El color y el relleno de un botón dicen qué va a pasar antes de pulsarlo, igua
 aplicación (ronda del 11 de diciembre, P2; el 17 de diciembre se sumaron el azul y el ámbar sin relleno
 para que casi ninguna acción quede gris).
 
-| Función                                                          | `NButton`                      | Aspecto         | Ejemplos                                                                |
-| ---------------------------------------------------------------- | ------------------------------ | --------------- | ----------------------------------------------------------------------- |
-| Encender o poner en marcha, en tarjetas y barras                 | `type="primary" ghost`         | Contorno acento | Encender, Iniciar todo, Nuevo proyecto, Levantar                        |
-| Principal que confirma o envía (una por bloque)                  | `type="primary"`               | Relleno acento  | Siguiente, Enviar, el Guardar/Instalar del pie de un diálogo            |
-| Neutra (cerrar el paso o elegir)                                 | sin `type` + `ghost`           | Contorno neutro | Cancelar, Cerrar, Volver, Elegir archivo, Descartar, Más                |
-| Consultar, comprobar o copiar (no cambia nada)                   | `type="info" ghost`            | Contorno azul   | Probar, Comprobar, Actualizar, Ver…, Copiar, Consultas lentas, Registro |
-| Cambiar o volver atrás algo que ya existe                        | `type="warning" ghost`         | Contorno ámbar  | Restaurar, Reiniciar, Editar, Deshacer, Reinstalar, Pausar              |
-| Guardar, respaldar, exportar, instalar, importar, añadir o crear | `type="success" ghost`         | Contorno verde  | Guardar de una barra, Instalar de una fila, Importar, Agregar, Generar  |
-| Destructiva o detener                                            | `type="error" ghost`           | Contorno rojo   | Detener, Quitar, Desinstalar, Desconectar, Finalizar proceso            |
-| Abrir, ir o poner en uso                                         | `type="primary" ghost`         | Contorno acento | Abrir sitio, Ir a Versiones, Usar, Activar, Confiar, Vincular           |
-| Confirmación destructiva (dentro del diálogo)                    | `type="error"`                 | Relleno rojo    | Eliminar definitivamente, Volver a la instantánea                       |
-| Confirmación delicada pero reversible                            | `type="warning"`               | Relleno ámbar   | Reiniciar ahora, Sobrescribir, Cambiar la política                      |
-| Desactivado                                                      | `:disabled` + `BotonConMotivo` | Gris + globo    | «Guardar» → «No hay cambios que guardar.»                               |
+| Función                                                          | `NButton`                      | Aspecto                  | Ejemplos                                                                |
+| ---------------------------------------------------------------- | ------------------------------ | ------------------------ | ----------------------------------------------------------------------- |
+| Encender o poner en marcha, en tarjetas y barras                 | `type="primary" ghost`         | Contorno acento          | Encender, Iniciar todo, Nuevo proyecto, Levantar                        |
+| Principal que confirma o envía (una por bloque)                  | `type="primary"`               | Cristal teñido de acento | Siguiente, Enviar, el Guardar/Instalar del pie de un diálogo            |
+| Neutra (cerrar el paso o elegir)                                 | sin `type` + `ghost`           | Contorno neutro          | Cancelar, Cerrar, Volver, Elegir archivo, Descartar, Más                |
+| Consultar, comprobar o copiar (no cambia nada)                   | `type="info" ghost`            | Contorno azul            | Probar, Comprobar, Actualizar, Ver…, Copiar, Consultas lentas, Registro |
+| Cambiar o volver atrás algo que ya existe                        | `type="warning" ghost`         | Contorno ámbar           | Restaurar, Reiniciar, Editar, Deshacer, Reinstalar, Pausar              |
+| Guardar, respaldar, exportar, instalar, importar, añadir o crear | `type="success" ghost`         | Contorno verde           | Guardar de una barra, Instalar de una fila, Importar, Agregar, Generar  |
+| Destructiva o detener                                            | `type="error" ghost`           | Contorno rojo            | Detener, Quitar, Desinstalar, Desconectar, Finalizar proceso            |
+| Abrir, ir o poner en uso                                         | `type="primary" ghost`         | Contorno acento          | Abrir sitio, Ir a Versiones, Usar, Activar, Confiar, Vincular           |
+| Confirmación destructiva (dentro del diálogo)                    | `type="error"`                 | Cristal teñido de rojo   | Eliminar definitivamente, Volver a la instantánea                       |
+| Confirmación delicada pero reversible                            | `type="warning"`               | Cristal teñido de ámbar  | Reiniciar ahora, Sobrescribir, Cambiar la política                      |
+| Desactivado                                                      | `:disabled` + `BotonConMotivo` | Gris + globo             | «Guardar» → «No hay cambios que guardar.»                               |
 
 Reglas:
 
+- **Nada va de color sólido** (20 de diciembre). La acción principal es el mismo contorno con el
+  fondo apenas teñido de su color («cristal»); donde abajo se dice «rellena» se refiere a eso.
+- **Dos botones seguidos nunca llevan el mismo color.** Si coinciden por su función, uno pasa al
+  color siguiente que también le corresponda. Lo vigila `botones-vecinos-distintos.test.ts`.
+- **Elegir una opción entre varias se hace con `componentes/Segmentos.vue`**, también en las
+  pestañas hechas a mano; las de Naive (`NTabs`) toman el mismo aspecto en `estilos.css`.
+- **La X de cerrar va limpia** y enseña su círculo al pasar el ratón o con el foco del teclado.
 - **Una sola acción rellena por fila o bloque.** Las demás van con `ghost`. Los botones de una
   cadena `v-if` / `v-else-if` / `v-else` cuentan como uno (nunca se ven a la vez).
 - **«Instalar» y «Descargar» sueltos son siempre verdes y en contorno** (19 de diciembre), venga el
@@ -50,8 +57,7 @@ Reglas:
   sin vuelta atrás.
 - En las listas de piezas (`MotorLocal`) las acciones de la fila van DENTRO de la tarjeta, alineadas
   a la derecha y centradas en vertical, igual para lo instalado y lo no instalado.
-- El texto de los botones sobre cada color llega a AA en los 31 temas (`tema.ts`, `textoBotones` y
-  los textos de los botones sin relleno); no se fijan colores a mano.
+- El texto de los botones sobre cada color llega a AA en los 31 temas (`tema.ts`); no se fijan colores a mano.
 - Desinstalar y borrar con avance (Q10): las desinstalaciones y borrados largos muestran
   `ProgresoInstalacion` con `tipo="desinstalar"` (barra roja, fases reales). Si el núcleo no informa
   de avance real, la barra es indeterminada; nunca se inventan porcentajes.

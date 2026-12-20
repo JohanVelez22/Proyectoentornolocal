@@ -110,6 +110,107 @@ export const CAPTURAS = [
   },
   { archivo: 'telegram', ruta: '/telegram' },
   { archivo: 'herramientas', ruta: '/herramientas' },
+  {
+    archivo: 'editar-ia',
+    ruta: '/herramientas',
+    datos: {
+      'agente.asistentes': [],
+      'agente.archivos': ['resources/css/app.css', 'resources/views/inicio.blade.php'],
+      'agente.sesiones': [
+        {
+          id: '11111111-1111-4111-8111-111111111111',
+          sitioId: 'demo',
+          fecha: '2026-12-20T10:00:00Z',
+          titulo: 'Ponga verde el botón de comprar',
+          archivos: 2,
+          pendientes: 3,
+          aceptados: 0,
+        },
+      ],
+      'agente.sesion': {
+        id: '11111111-1111-4111-8111-111111111111',
+        sitioId: 'demo',
+        creada: '2026-12-20T10:00:00Z',
+        turnos: [
+          {
+            peticion:
+              'Ponga verde el botón de comprar, con esquinas redondeadas, y cambie el título',
+            respuesta:
+              'El botón queda en verde y redondeado, y el título de la portada es más claro para quien llega por primera vez.',
+            motor: 'qwen2.5-coder:7b',
+            fecha: '2026-12-20T10:00:00Z',
+            pasos: [
+              { que: 'leer', detalle: 'resources/css/app.css' },
+              { que: 'editar', detalle: 'resources/css/app.css' },
+              { que: 'editar', detalle: 'resources/views/inicio.blade.php' },
+            ],
+            archivos: ['resources/css/app.css', 'resources/views/inicio.blade.php'],
+            aMedias: false,
+          },
+        ],
+        archivos: [
+          {
+            ruta: 'resources/css/app.css',
+            tipo: 'cambia',
+            mas: 2,
+            menos: 1,
+            pendientes: 1,
+            aceptados: 0,
+            ajeno: false,
+            partes: [
+              { tipo: 'igual', texto: '.comprar {\n  color: white;\n' },
+              {
+                tipo: 'bloque',
+                n: 0,
+                quita: '  background: gray;\n',
+                pone: '  background: #15803d;\n  border-radius: 999px;\n',
+                estado: 'pendiente',
+              },
+              { tipo: 'igual', texto: '  padding: 12px 20px;\n}\n' },
+            ],
+          },
+          {
+            ruta: 'resources/views/inicio.blade.php',
+            tipo: 'cambia',
+            mas: 2,
+            menos: 2,
+            pendientes: 2,
+            aceptados: 0,
+            ajeno: false,
+            partes: [
+              { tipo: 'igual', texto: '<header>\n' },
+              {
+                tipo: 'bloque',
+                n: 0,
+                quita: '  <h1>Bienvenido</h1>\n',
+                pone: '  <h1>Café de altura, tostado cada semana</h1>\n',
+                estado: 'pendiente',
+              },
+              {
+                tipo: 'igual',
+                texto: '</header>\n<main>\n  @include("productos")\n</main>\n<footer>\n',
+              },
+              {
+                tipo: 'bloque',
+                n: 1,
+                quita: '  <p>Abierto de lunes a sábado</p>\n',
+                pone: '  <p>Abierto todos los días</p>\n',
+                estado: 'pendiente',
+              },
+              { tipo: 'igual', texto: '</footer>\n' },
+            ],
+          },
+        ],
+      },
+    },
+    antes: async (pag) => {
+      await pag.evaluate(() => {
+        const e = document.querySelector('[data-herramienta="editarIa"]');
+        (e.matches('button') ? e : (e.querySelector('button') ?? e)).click();
+      });
+      await pag.waitForSelector('[data-testid="cambio-archivo"]');
+    },
+  },
   { archivo: 'doctor', ruta: '/doctor' },
   {
     archivo: 'temas',

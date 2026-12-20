@@ -68,6 +68,7 @@ Se tomaron como referencia varias herramientas actuales y se construyó una apli
 
 ### Herramientas y diagnóstico
 
+- **Editar con IA:** pida un cambio en un proyecto, véalo en rojo y verde y acéptelo o rechácelo con el proyecto funcionando al lado. Con un modelo local, una clave de la nube o Claude Code, Codex, Gemini CLI o Qwen Code.
 - **Herramientas** sin conexión: editor de código, buscador, comparador, expresiones regulares, JSON, Markdown, cliente HTTP y WebSocket, puertos y procesos, certificados, terminal remota, editor de PDF, conversor de documentos, texto a voz, captura de pantalla, uso del disco y más.
 - **Doctor:** revisa puertos ocupados, certificados, el archivo `hosts`, el PATH, el antivirus y el cortafuegos, y propone reparaciones guiadas que solo corren con su confirmación.
 - **Registros** en vivo de Nginx, PHP, servicios, sitios y procesos; **Depuración** de `dump()` y `dd()`; avisos en la campana y notificaciones de Windows.
@@ -87,6 +88,9 @@ Se tomaron como referencia varias herramientas actuales y se construyó una apli
   <tr>
     <td align="center"><img src="docs/capturas/zen-pas.png" alt="Panel de Zen-Pas, el asistente, respondiendo cómo activar HTTPS en un sitio" width="440" /><br /><sub>Zen-Pas, el asistente</sub></td>
     <td align="center"><img src="docs/capturas/telegram.png" alt="Control remoto: bot de Telegram conectado y chat vinculado" width="440" /><br /><sub>Control remoto</sub></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2"><img src="docs/capturas/editar-ia.png" alt="Editar con IA: los cambios propuestos en rojo y verde, con botones para aceptar o rechazar" width="890" /><br /><sub>Editar con IA</sub></td>
   </tr>
   <tr>
     <td align="center"><img src="docs/capturas/herramientas.png" alt="Herramientas: tarjetas de utilidades de código y red" width="440" /><br /><sub>Herramientas</sub></td>
