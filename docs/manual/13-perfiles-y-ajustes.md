@@ -157,7 +157,7 @@ En los dos casos la app atiende **un solo número**, el suyo: los grupos y las d
 
 **Notas de voz y fotos.** Desde el chat aprobado también puede enviar:
 
-- una **nota de voz** (hasta 5 minutos): el bot la descarga de Telegram, la transcribe con la vía de **IA → Voz**, le muestra lo que entendió y responde a eso. Las notas de voz de Telegram van en Opus, que whisper.cpp local no lee: para usarlas elija un proveedor de transcripción; si no hay vía, el bot le dice por qué;
+- una **nota de voz** (hasta 5 minutos): el bot la descarga, la transcribe con la vía de **IA → Voz** (también con el modelo local, sin Internet), le muestra lo que entendió y responde a eso, por escrito y, si lo elige en **Control remoto**, también con voz. Si no hay con qué transcribir, el bot le dice por qué;
 - una **foto** con o sin texto: va a Zen-Pas con el modelo elegido para el bot, que debe tener visión (si no, el bot se lo dice). Se comprueba que sea una imagen de verdad y tiene un tope de 5 MB.
 
 Los archivos se descargan solo por HTTPS del servidor oficial de Telegram, nunca se guardan y el registro local solo anota «(voz)» o «(foto)» (con el texto que acompañe a la foto), nunca el audio, la imagen ni el token.
