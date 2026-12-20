@@ -96,7 +96,7 @@ export const r19Hi: TextosR19 = {
       observadores: 'देखने वाले',
       visitas: 'विज़िट (14 दिन)',
     },
-    visitantes: (n: number): string => `${n} अलग लोग`,
+    visitantes: (n: number): string => (n === 1 ? '1 व्यक्ति' : `${n} अलग लोग`),
     pestanas: {
       conversaciones: 'समस्याएँ और प्रस्ताव',
       cambios: 'बदलाव',
@@ -125,7 +125,7 @@ export const r19Hi: TextosR19 = {
     principal: 'मुख्य',
     previa: 'परीक्षण',
     descargas: (n: string): string => `${n} डाउनलोड`,
-    comentarios: (n: number): string => `${n} टिप्पणियाँ`,
+    comentarios: (n: number): string => (n === 1 ? '1 टिप्पणी' : `${n} टिप्पणियाँ`),
     anteriores: (n: number): string => `${n} पुरानी टिप्पणियाँ हैं: उन्हें GitHub पर देखें।`,
     sinTexto: 'कोई विवरण नहीं।',
     responder: 'आपका उत्तर',

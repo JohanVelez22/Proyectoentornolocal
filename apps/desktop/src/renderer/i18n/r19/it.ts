@@ -97,7 +97,7 @@ export const r19It: TextosR19 = {
       observadores: 'Osservatori',
       visitas: 'Visite (14 giorni)',
     },
-    visitantes: (n: number): string => `${n} persone diverse`,
+    visitantes: (n: number): string => (n === 1 ? '1 persona' : `${n} persone diverse`),
     pestanas: {
       conversaciones: 'Problemi e proposte',
       cambios: 'Modifiche',
@@ -126,7 +126,7 @@ export const r19It: TextosR19 = {
     principal: 'Principale',
     previa: 'Di prova',
     descargas: (n: string): string => `${n} download`,
-    comentarios: (n: number): string => `${n} commenti`,
+    comentarios: (n: number): string => (n === 1 ? '1 commento' : `${n} commenti`),
     anteriores: (n: number): string => `Ci sono ${n} commenti precedenti: li veda su GitHub.`,
     sinTexto: 'Senza descrizione.',
     responder: 'La sua risposta',

@@ -99,7 +99,7 @@ export const r19Fr: TextosR19 = {
       observadores: 'Observateurs',
       visitas: 'Visites (14 jours)',
     },
-    visitantes: (n: number): string => `${n} personnes différentes`,
+    visitantes: (n: number): string => (n === 1 ? '1 personne' : `${n} personnes différentes`),
     pestanas: {
       conversaciones: 'Problèmes et propositions',
       cambios: 'Changements',
@@ -127,8 +127,8 @@ export const r19Fr: TextosR19 = {
     sinEstrellas: "Personne ne lui a encore donné d'étoile, ou GitHub ne montre pas qui.",
     principal: 'Principale',
     previa: 'Préversion',
-    descargas: (n: string): string => `${n} téléchargements`,
-    comentarios: (n: number): string => `${n} commentaires`,
+    descargas: (n: string): string => (n === '1' ? '1 téléchargement' : `${n} téléchargements`),
+    comentarios: (n: number): string => (n === 1 ? '1 commentaire' : `${n} commentaires`),
     anteriores: (n: number): string =>
       `Il y a ${n} commentaires précédents : voyez-les sur GitHub.`,
     sinTexto: 'Sans description.',

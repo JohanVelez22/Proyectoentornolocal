@@ -292,7 +292,7 @@ WolfCore Dev **no integra ninguna VPN ni Tor**: es una guía para que la haga us
 Necesita GitHub CLI y su cuenta conectada; si falta, la propia herramienta le deja conectarla.
 
 1. La lista muestra sus repositorios y los que siga, con sus estrellas, problemas y propuestas abiertas. Para seguir otro, escriba `dueño/nombre` o pegue su dirección y pulse **Seguir**. Seguirlo aquí no cambia nada en GitHub. Puede seguir hasta 20.
-2. Pulse uno para ver sus cifras: estrellas, descargas, problemas, propuestas, copias, observadores y, si es suyo, las visitas de 14 días. Las pestañas llevan a **Problemas y propuestas**, **Cambios**, **Ramas**, **Versiones** y **Últimas estrellas**.
+2. Pulse uno para ver sus cifras: estrellas, descargas, problemas, propuestas, copias, observadores y, si es suyo, las visitas de 14 días. Las pestañas llevan a **Problemas y propuestas**, **Cambios**, **Ramas**, **Versiones** y **Últimas estrellas**. Las descargas cuentan solo los archivos que alguien baja para usar el programa, de las 100 últimas versiones: no suman las firmas, las huellas ni el archivo que cada aplicación lee al buscar actualizaciones. Son descargas, no personas.
 3. Pulse un problema o una propuesta para leer la conversación. Para contestar, escriba su respuesta y pulse **Publicar respuesta**: antes de publicarla se le pide confirmación, porque la verá cualquiera que vea el repositorio.
 
 Todo lo demás es solo lectura. Lo consultado se guarda un minuto; **Actualizar** vuelve a preguntar. Desde las **Novedades** de un proyecto, **Ver estrellas, ramas y versiones** abre su repositorio aquí.

@@ -4,6 +4,7 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   CACHE_TABLERO_MS,
+  descargasReales,
   MAX_REPOS_SEGUIDOS,
   repoGithubDicho,
   ServicioTableroGithub,
@@ -214,6 +215,7 @@ describe('un repositorio', () => {
             nodes: [
               { name: 'a.exe', downloadCount: 10 },
               { name: 'b.zip', downloadCount: 5 },
+              { name: 'latest.yml', downloadCount: 200 },
             ],
           },
         },
@@ -221,6 +223,35 @@ describe('un repositorio', () => {
       ],
     },
     stargazers: { edges: [{ starredAt: '2026-12-10T10:00:00Z', node: { login: 'sol' } }] },
+  });
+
+  it('las descargas no cuentan firmas, huellas ni lo que lee el actualizador', () => {
+    const suma = (...nombres: string[]): number =>
+      descargasReales(nombres.map((nombre) => ({ nombre, descargas: 1 })));
+    expect(
+      suma(
+        'WolfCore-Dev-Setup-0.3.4.exe',
+        'WolfCore-Dev-Setup-0.3.4.exe.blockmap',
+        'latest.yml',
+        'latest-mac.yml',
+        'latest.yml.sig',
+        'app.tar.gz.asc',
+        'app.zip.sha256',
+        'SHA256SUMS',
+        'SHA256SUMS.txt',
+        'checksums.txt',
+        'app_1.0_checksums.txt',
+        'latest.json',
+        'app.spdx.json',
+        'RELEASES',
+      ),
+    ).toBe(1);
+    expect(
+      suma('a.exe', 'b.dmg', 'c.AppImage', 'd.tar.gz', 'e.jar', 'datos.json', 'notas.txt'),
+    ).toBe(7);
+    // Una versión que solo publica un archivo de ese tipo sí muestra sus descargas.
+    expect(suma('compose.yml')).toBe(1);
+    expect(suma()).toBe(0);
   });
 
   it('trae ramas, cambios, conversaciones, versiones con descargas, estrellas y visitas', async () => {
@@ -244,6 +275,8 @@ describe('un repositorio', () => {
     expect(d.conversaciones[1]!.url).toBe('');
     expect(d.versiones).toHaveLength(1);
     expect(d.versiones[0]).toMatchObject({ nombre: 'v1', descargas: 15 });
+    // La lista de archivos sigue completa, también con los que no se suman.
+    expect(d.versiones[0]!.archivos).toHaveLength(3);
     expect(d.estrellasRecientes).toEqual([{ usuario: 'sol', fecha: '2026-12-10T10:00:00Z' }]);
     expect(d.trafico).toEqual({ visitas: 40, visitantes: 9, clones: 7 });
   });

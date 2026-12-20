@@ -62,6 +62,7 @@ export interface VersionGithub {
   etiqueta: string;
   fecha: string;
   previa: boolean;
+  /** Veces que se bajó algo instalable: sin firmas, huellas ni archivos del actualizador. */
   descargas: number;
   archivos: { nombre: string; descargas: number }[];
   url: string;
@@ -220,6 +221,21 @@ function conversacion(d: Json, tipo: ConversacionGithub['tipo']): ConversacionGi
     url: url(d['url']),
   };
 }
+/**
+ * Archivos que acompañan a una versión pero nadie «descarga» a propósito: firmas, huellas y lo que
+ * lee solo el actualizador de las aplicaciones (`latest.yml` se pide en cada búsqueda).
+ */
+const ACOMPANANTE =
+  /(?:\.(?:ya?ml|blockmap|sig|asc|minisig|sigstore|pem|sha\d*|sha\d+sums?|md5|sum|sbom|intoto\.jsonl|(?:spdx|cdx)\.json)|(?:^|[-_.])(?:checksums?|sha\d+sums?|md5sums?)(?:\.txt)?|(?:^|\/)(?:latest|releases)[\w.-]*\.json|^RELEASES)$/i;
+
+/** Suma de descargas sin los acompañantes; si la versión solo trae archivos así, cuentan todos. */
+export function descargasReales(
+  archivos: readonly { nombre: string; descargas: number }[],
+): number {
+  const propios = archivos.filter((a) => !ACOMPANANTE.test(a.nombre));
+  return (propios.length > 0 ? propios : archivos).reduce((n, a) => n + a.descargas, 0);
+}
+
 const autorCommit = (d: Json): string => {
   const a = obj(d['author']);
   return usuario(a['user']) || textoAjeno(a['name'], 60);
@@ -386,7 +402,7 @@ export class ServicioTableroGithub {
  refs(refPrefix: "refs/heads/", first: 30, orderBy: { field: TAG_COMMIT_DATE, direction: DESC }) { totalCount nodes { name target { ${COMMIT} } } }
  issues(first: 30, orderBy: { field: UPDATED_AT, direction: DESC }) { nodes { ${CONVERSACION} } }
  pullRequests(first: 20, orderBy: { field: UPDATED_AT, direction: DESC }) { nodes { ${CONVERSACION} } }
- releases(first: 10, orderBy: { field: CREATED_AT, direction: DESC }) { nodes { name tagName publishedAt isPrerelease isDraft url releaseAssets(first: 30) { nodes { name downloadCount } } } }
+ releases(first: 100, orderBy: { field: CREATED_AT, direction: DESC }) { nodes { name tagName publishedAt isPrerelease isDraft url releaseAssets(first: 30) { nodes { name downloadCount } } } }
  stargazers(first: 12, orderBy: { field: STARRED_AT, direction: DESC }) { edges { starredAt node { login } } } } }`,
           { o: dueno, n: nombre },
         ),
@@ -443,7 +459,7 @@ export class ServicioTableroGithub {
               etiqueta,
               fecha: fecha(x['publishedAt']),
               previa: x['isPrerelease'] === true,
-              descargas: archivos.reduce((n, a) => n + a.descargas, 0),
+              descargas: descargasReales(archivos),
               archivos,
               url: url(x['url']),
             };
