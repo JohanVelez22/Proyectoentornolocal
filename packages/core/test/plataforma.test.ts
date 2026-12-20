@@ -551,7 +551,7 @@ describe('PathUsuario y Terminal con PlataformaFalsa', () => {
     await t.abrir({ carpeta, php: null });
     expect(f.terminales).toHaveLength(1);
     expect(f.terminales[0]!.cwd).toBe(carpeta);
-    expect(f.terminales[0]!.env?.Path).toBe(`${rutas.herramientas('bin')};C:\\W`);
+    expect(f.terminales[0]!.env?.Path).toBe(`${rutas.herramientas('bin')}${path.delimiter}C:\\W`);
   });
 
   it('Terminal agrega las variables de confianza de la CA del sitio', async () => {

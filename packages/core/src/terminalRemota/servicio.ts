@@ -496,8 +496,7 @@ export class TerminalRemota {
         programa: consola.programa,
         args: consola.args,
         cwd: o.carpeta,
-        // CHERE_INVOKING: Git Bash se queda en la carpeta en lugar de ir a la personal.
-        env: { ...o.env, ...(consola.id === 'git-bash' ? { CHERE_INVOKING: '1' } : {}) },
+        env: { ...o.env, ...consola.env },
         columnas: s.columnas,
         filas: s.filas,
         alDatos: (b) => {

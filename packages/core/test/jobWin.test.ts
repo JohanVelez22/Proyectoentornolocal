@@ -124,6 +124,8 @@ describe('Job Object (F8): sin Windows no hace nada', () => {
     const b = infoLimiteAlCerrar('x64');
     expect(b.length).toBe(144);
     expect(b.readUInt32LE(16)).toBe(0x2000);
+    // La consola: solo muere ella, no lo que se abrió desde ella.
+    expect(infoLimiteAlCerrar('x64', true).readUInt32LE(16)).toBe(0x3000);
     expect(b.subarray(0, 16).every((x) => x === 0)).toBe(true);
   });
 });
@@ -223,6 +225,26 @@ describe.skipIf(!esWindows)('Job Object (F8): árbol de procesos real, solo Wind
     "console.log('listo=' + process.pid);",
     'setInterval(()=>{},1000);',
   ].join('\n');
+
+  it('con soloElProceso muere el asignado (la consola) y sigue lo que se abrió desde él', async () => {
+    const job = await crearJobDeLaApp({ soloElProceso: true });
+    // `detached`: Node ata a su propia vida los hijos que no lo son.
+    const suelto = hijo.replace("stdio: 'ignore'", "detached: true, stdio: 'ignore'");
+    const h = spawn(process.execPath, ['-e', suelto], { stdio: ['pipe', 'pipe', 'ignore'] });
+    let nietoPid = 0;
+    try {
+      const pidHijo = Number((await lineaDe(h, /listo=(\d+)/))[1]);
+      expect(job!.asignar(pidHijo)).toBe(true);
+      h.stdin!.write('go\n');
+      nietoPid = Number((await lineaDe(h, /nieto=(\d+)/))[1]);
+      job!.cerrar();
+      expect(await esperar(() => !vivo(pidHijo))).toBe(true);
+      expect(vivo(nietoPid)).toBe(true);
+    } finally {
+      h.kill();
+      if (nietoPid && vivo(nietoPid)) process.kill(nietoPid);
+    }
+  });
 
   it('al cerrar el Job muere todo el árbol (hijo y nieto), sin tocar procesos ajenos', async () => {
     const job = await crearJobDeLaApp();

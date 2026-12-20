@@ -4208,7 +4208,10 @@ export class Nucleo {
       ejecutar: (archivo, args, plazoMs, alAvance) =>
         alAvance
           ? ejecutarConProgreso(archivo, args, plazoMs, alAvance)
-          : ejecutarCorto(archivo, args, plazoMs),
+          : ejecutarCorto(archivo, args, plazoMs, (pid) => {
+              // Una consulta no debe sobrevivir a la app; una instalación en curso, sí.
+              if (args[0] === 'list') void this.plataforma.atarAlCicloDeVida?.(pid);
+            }),
       alAvance: (clave, a) => this.eventos.emit('herramienta:progreso', { clave, ...a }),
     });
     return this.appsWingetServ;

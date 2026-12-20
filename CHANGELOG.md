@@ -35,6 +35,7 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 - Al limpiar el disco desde la barra superior, la barra enseña el avance de verdad: porcentaje, archivos, espacio liberado y lo que falta aproximadamente. Antes salía llena desde el principio.
 - Las fuentes, los espacios y los bordes usan las mismas medidas en todo el programa.
 - Actualizadas tres bibliotecas con avisos de seguridad.
+- Ninguna consulta ni consola queda abierta al cerrar WolfCore Dev, así nada impide actualizarlo.
 
 ## [0.3.4] - 2026-12-19
 

@@ -113,9 +113,15 @@ export type EjecutarCorto = (
   plazoMs: number,
 ) => Promise<{ codigo: number; salida: string }>;
 
-export const ejecutarCorto: EjecutarCorto = (archivo, args, plazoMs) =>
+export const ejecutarCorto = (
+  archivo: string,
+  args: string[],
+  plazoMs: number,
+  /** El proceso ya nació: para atarlo a la vida de la app. */
+  alNacer?: (pid: number) => void,
+): ReturnType<EjecutarCorto> =>
   new Promise((resolver) => {
-    execFile(
+    const hijo = execFile(
       archivo,
       args,
       {
@@ -133,6 +139,7 @@ export const ejecutarCorto: EjecutarCorto = (archivo, args, plazoMs) =>
         });
       },
     );
+    if (hijo.pid !== undefined) alNacer?.(hijo.pid);
   });
 
 /**

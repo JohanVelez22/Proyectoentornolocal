@@ -1,4 +1,5 @@
 import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -165,6 +166,39 @@ describe('consola de este equipo', () => {
     expect(bloqueEntorno({ b: '2', A: '1' }).toString('utf16le')).toBe('A=1\0b=2\0\0');
   });
 
+  it.runIf(enWindows)('Git Bash cerrado mientras arranca no deja su proceso vivo', async (ctx) => {
+    const c = (await consolasReales()).find((x) => x.id === 'git-bash');
+    if (!c) return ctx.skip();
+    const vivos = (): Set<string> => {
+      const salida = execFileSync(
+        path.join(process.env['SystemRoot'] ?? 'C:\\Windows', 'System32', 'tasklist.exe'),
+        ['/FI', 'IMAGENAME eq bash.exe', '/FO', 'CSV', '/NH'],
+        { encoding: 'utf8', windowsHide: true },
+      );
+      return new Set([...salida.matchAll(/^"bash\.exe","(\d+)"/gm)].map((m) => m[1]!));
+    };
+    const antes = vivos();
+    const cerrada = vi.fn();
+    const pty = await abrirPty({
+      programa: c.programa,
+      args: c.args,
+      cwd: carpeta,
+      env: { ...process.env, ...c.env },
+      columnas: 80,
+      filas: 24,
+      alDatos: () => undefined,
+      alCerrar: cerrada,
+    });
+    const propios = [...vivos()].filter((p) => !antes.has(p));
+    expect(propios.length).toBeGreaterThan(0);
+    pty.cerrar();
+    await vi.waitFor(() => expect(propios.filter((p) => vivos().has(p))).toEqual([]), {
+      timeout: 15_000,
+      interval: 300,
+    });
+    await vi.waitFor(() => expect(cerrada).toHaveBeenCalledTimes(1), 5_000);
+  });
+
   it('en cada sistema ofrece sus consolas, la recomendada primero', () => {
     const win = consolasLocales(
       [
@@ -178,7 +212,8 @@ describe('consola de este equipo', () => {
       () => true,
     );
     expect(win.map((c) => c.id)).toEqual(['pwsh', 'cmd', 'git-bash']);
-    expect(win[2]!.programa).toBe('C:\\Git\\bin\\bash.exe');
+    expect(win[2]!.programa).toBe('C:\\Git\\usr\\bin\\bash.exe');
+    expect(win[2]!.env).toEqual({ MSYSTEM: 'UCRT64', CHERE_INVOKING: '1' });
     const mac = consolasLocales([], { SHELL: '/opt/homebrew/bin/fish' }, 'darwin', () => true);
     expect(mac.map((c) => c.programa)).toEqual(['/opt/homebrew/bin/fish', '/bin/zsh', '/bin/bash']);
     // Un SHELL raro no se usa.

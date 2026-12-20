@@ -41,7 +41,7 @@ export interface JobDeLaApp {
 /** Las llamadas a kernel32 que usa el Job (se sustituyen en las pruebas). */
 export interface Kernel32Job {
   crearJob(): unknown;
-  limitarAlCerrar(job: unknown): boolean;
+  limitarAlCerrar(job: unknown, soloElProceso?: boolean): boolean;
   abrirProceso(pid: number): unknown;
   /** Ruta del ejecutable y hora de creación (ms desde 1970) del proceso abierto; null si no se lee. */
   infoProceso(proceso: unknown): { ruta: string | null; creadoMs: number | null };
@@ -50,6 +50,8 @@ export interface Kernel32Job {
 }
 
 const JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 0x2000;
+/** Los hijos del proceso nacen fuera del Job: solo muere él (la consola, no lo que se abrió desde ella). */
+const JOB_OBJECT_LIMIT_SILENT_BREAKAWAY_OK = 0x1000;
 const JOB_OBJECT_EXTENDED_LIMIT_INFORMATION = 9;
 const PROCESS_SET_QUOTA = 0x0100;
 const PROCESS_TERMINATE = 0x0001;
@@ -64,9 +66,15 @@ export const tamanoInfoLimite = (arch: string = process.arch): number =>
   arch === 'ia32' || arch === 'arm' ? 112 : 144;
 
 /** La estructura con solo `LimitFlags` (desplazamiento 16 en ambas) puesto. */
-export function infoLimiteAlCerrar(arch: string = process.arch): Buffer {
+export function infoLimiteAlCerrar(
+  arch: string = process.arch,
+  soloElProceso: boolean = false,
+): Buffer {
   const b = Buffer.alloc(tamanoInfoLimite(arch));
-  b.writeUInt32LE(JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE, 16);
+  b.writeUInt32LE(
+    JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE | (soloElProceso ? JOB_OBJECT_LIMIT_SILENT_BREAKAWAY_OK : 0),
+    16,
+  );
   return b;
 }
 
@@ -94,11 +102,11 @@ export async function cargarKernel32(): Promise<Kernel32Job> {
   );
   return {
     crearJob: () => CreateJobObjectW(null, null),
-    limitarAlCerrar: (job) =>
+    limitarAlCerrar: (job, soloElProceso) =>
       SetInformationJobObject(
         job,
         JOB_OBJECT_EXTENDED_LIMIT_INFORMATION,
-        infoLimiteAlCerrar(),
+        infoLimiteAlCerrar(process.arch, soloElProceso),
         tamanoInfoLimite(),
       ) !== 0,
     abrirProceso: (pid) =>
@@ -146,6 +154,8 @@ export function esElProceso(
 }
 
 export interface OpcionesJob {
+  /** Solo muere el proceso asignado; lo que él lance queda fuera del Job. */
+  soloElProceso?: boolean;
   /** Solo para pruebas: el kernel32 falso o el que falla. */
   cargar?: () => Promise<Kernel32Job>;
   /** Solo para pruebas: fuerza el sistema. */
@@ -161,7 +171,7 @@ export async function crearJobDeLaApp(o: OpcionesJob = {}): Promise<JobDeLaApp |
     k = await (o.cargar ?? cargarKernel32)();
     job = k.crearJob();
     if (!job) return null;
-    if (!k.limitarAlCerrar(job)) {
+    if (!k.limitarAlCerrar(job, o.soloElProceso)) {
       k.cerrarHandle(job);
       return null;
     }

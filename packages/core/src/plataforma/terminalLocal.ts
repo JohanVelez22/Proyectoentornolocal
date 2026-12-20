@@ -17,6 +17,7 @@ import { createServer, type Server, type Socket } from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { ErrorWolf } from '../errores';
+import { crearJobDeLaApp, type JobDeLaApp } from './jobWin';
 import { citarArgWindows } from './terminalWin';
 import type { TerminalDisponible } from './tipos';
 
@@ -47,6 +48,8 @@ export interface ConsolaLocal {
   nombre: string;
   programa: string;
   args: string[];
+  /** Variables propias de esta consola. */
+  env?: Record<string, string>;
 }
 
 /** Las consolas de este equipo, la recomendada primero. Solo mira archivos. */
@@ -70,9 +73,21 @@ export function consolasLocales(
       res.push({ id: 'powershell', nombre, programa: powershell, args: sinLogo });
     }
     if (cmd) res.push({ id: 'cmd', nombre: 'CMD', programa: cmd, args: [] });
-    const bash = git ? path.win32.join(path.win32.dirname(git), 'bin', 'bash.exe') : null;
-    if (bash && existe(bash)) {
-      res.push({ id: 'git-bash', nombre: 'Git Bash', programa: bash, args: ['--login', '-i'] });
+    // El `bash` de verdad y no `bin\\bash.exe`, que solo lo lanza: al cerrar quedaría el de dentro.
+    const raiz = git ? path.win32.dirname(git) : null;
+    const bash = raiz ? path.win32.join(raiz, 'usr', 'bin', 'bash.exe') : null;
+    if (raiz && bash && existe(bash)) {
+      const sistema =
+        ['ucrt64', 'clangarm64', 'mingw64'].find((d) => existe(path.win32.join(raiz, d))) ??
+        'mingw32';
+      res.push({
+        id: 'git-bash',
+        nombre: 'Git Bash',
+        programa: bash,
+        args: ['--login', '-i'],
+        // CHERE_INVOKING: se queda en la carpeta en lugar de ir a la personal.
+        env: { MSYSTEM: sistema.toUpperCase(), CHERE_INVOKING: '1' },
+      });
     }
     return res;
   }
@@ -115,6 +130,9 @@ interface Koffi {
   address(x: unknown): bigint;
 }
 
+/** Si WolfCore Dev se cae, el sistema cierra sus consolas (no lo que se abrió desde ellas). */
+let jobConsolas: Promise<JobDeLaApp | null> | null = null;
+
 let biblioteca: Promise<{ koffi: Koffi; k: Record<string, Fn> }> | null = null;
 
 function kernel32(): Promise<{ koffi: Koffi; k: Record<string, Fn> }> {
@@ -144,6 +162,7 @@ function kernel32(): Promise<{ koffi: Koffi; k: Record<string, Fn> }> {
       WaitForSingleObject: dll.func('uint32 __stdcall WaitForSingleObject(void *h, uint32 ms)'),
       TerminateProcess: dll.func('int __stdcall TerminateProcess(void *h, uint32 c)'),
       CloseHandle: dll.func('int __stdcall CloseHandle(void *h)'),
+      GetProcessId: dll.func('uint32 __stdcall GetProcessId(void *h)'),
       GetLastError: dll.func('uint32 __stdcall GetLastError()'),
     };
     return { koffi, k };
@@ -187,6 +206,7 @@ async function abrirConPty(o: OpcionesPty): Promise<Pty> {
   const { koffi, k } = await kernel32().catch(() => {
     throw noAbrio('koffi');
   });
+  const job = await (jobConsolas ??= crearJobDeLaApp({ soloElProceso: true }));
   const entrada = await tuberia();
   const salida = await tuberia();
   const abiertos: unknown[] = [];
@@ -268,6 +288,7 @@ async function abrirConPty(o: OpcionesPty): Promise<Pty> {
   soltar();
   const [hProceso, hHilo] = proceso;
   k['CloseHandle']!(hHilo);
+  job?.asignar(Number(k['GetProcessId']!(hProceso)));
 
   let cerrado = false;
   const terminado = (): boolean => Number(k['WaitForSingleObject']!(hProceso, 0)) === 0;

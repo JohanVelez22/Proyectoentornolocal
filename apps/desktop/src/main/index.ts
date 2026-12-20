@@ -549,6 +549,16 @@ try {
   errorCarpetaDatos = e instanceof Error ? e.message : String(e);
 }
 
+// Lo que se lance hereda la carpeta de trabajo: si fuera la del programa, un proceso ajeno que tarde
+// en salir impediría actualizarlo.
+if (app.isPackaged) {
+  try {
+    process.chdir(app.getPath('home'));
+  } catch {
+    // sin carpeta personal: se queda donde está
+  }
+}
+
 if (errorCarpetaDatos !== null) {
   // Aún no hay preferencias: el idioma del sistema.
   const t = textosMain(idiomaDeLocale(Intl.DateTimeFormat().resolvedOptions().locale));
