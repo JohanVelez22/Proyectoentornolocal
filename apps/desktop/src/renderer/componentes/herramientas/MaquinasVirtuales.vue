@@ -49,8 +49,8 @@ onMounted(leer);
         </template>
         <footer>
           <NButton
+            type="info"
             size="small"
-            type="primary"
             ghost
             @click="ejecutar(`web-${p.id}`, () => api().sistema.abrirUrl(p.web))"
             >{{ t.web }}</NButton

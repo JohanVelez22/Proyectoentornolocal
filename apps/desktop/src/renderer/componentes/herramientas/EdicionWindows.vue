@@ -33,7 +33,7 @@ const VENTAJAS = [
   { id: 'sandbox', nombre: 'Windows Sandbox', icono: CubeOutline },
   { id: 'remoto', nombre: 'Remote Desktop', icono: DesktopOutline },
 ] as const;
-const { ejecutar, ocupado } = useAccion();
+const { ejecutar, leerDatos, ocupado } = useAccion();
 
 /** Edición que se compara: al elegir Home se ve qué incluía, y con Pro, qué cambia. */
 const vista = ref<'home' | 'pro'>('pro');
@@ -74,7 +74,7 @@ const protegidoApagado = computed(() => proteccion.value?.estado === 'apagada');
 
 async function leerProteccion(): Promise<void> {
   proteccion.value =
-    (await ejecutar('proteccion', () => api().herramientas.edicionProteccion())) ?? null;
+    (await leerDatos('proteccion', () => api().herramientas.edicionProteccion())) ?? null;
 }
 
 async function abrirProteccion(): Promise<void> {
@@ -84,7 +84,7 @@ async function abrirProteccion(): Promise<void> {
 }
 
 async function leer(): Promise<void> {
-  edicion.value = (await ejecutar('edicion', () => api().herramientas.edicionWindows())) ?? null;
+  edicion.value = (await leerDatos('edicion', () => api().herramientas.edicionWindows())) ?? null;
   leida.value = true;
   if (edicion.value?.clase === 'home') await leerProteccion();
 }

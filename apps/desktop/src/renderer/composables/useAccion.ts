@@ -1,12 +1,8 @@
-import { NButton, useMessage, useNotification } from 'naive-ui';
-import { h, inject, reactive } from 'vue';
+import { useMessage, useNotification } from 'naive-ui';
+import { inject, reactive, getCurrentScope, onScopeDispose } from 'vue';
 import { routeLocationKey } from 'vue-router';
 import { textos } from '../i18n';
-import { useLobo } from '../stores/lobo';
-import { prepararPregunta } from '../utilidades/ayudaError';
-import { pasoDesdeError } from '../utilidades/reporte';
-import { irADoctor, ofrecerDoctor } from '../utilidades/irADoctor';
-import { solicitudes } from './solicitudes';
+import { accionesError } from './accionesError';
 import { mensajeDeError } from '../utilidades/errores';
 
 export { mensajeDeError };
@@ -26,6 +22,8 @@ interface OpcionesAccion {
   exito?: string;
   /** Título de la notificación si falla. */
   tituloError?: string;
+  /** Si la pantalla que lo pidió ya se cerró, el fallo no se muestra encima de otra. */
+  soloAbierta?: boolean;
 }
 
 /**
@@ -44,6 +42,8 @@ export function useAccion() {
   // La pantalla actual da contexto a la pregunta. Sin router (pruebas, ventanas sueltas), el nombre de la app.
   const ruta = inject(routeLocationKey, null);
   const ocupadas = reactive(new Set<string>());
+  let abierta = true;
+  if (getCurrentScope()) onScopeDispose(() => (abierta = false));
 
   function donde(): string {
     const seccion = ruta?.meta?.['seccion'];
@@ -70,6 +70,7 @@ export function useAccion() {
         message.info(mensajeDeError(e));
         return undefined;
       }
+      if (opciones.soloAbierta && !abierta) return undefined;
       const mensaje = mensajeDeError(e);
       const titulo = opciones.tituloError ?? textos.errores.titulo;
       const aviso = notification.error({
@@ -77,58 +78,7 @@ export function useAccion() {
         content: mensaje,
         duration: 10000,
         keepAliveOnHover: true,
-        action: () =>
-          h('div', { class: 'wc-acciones-aviso' }, [
-            h(
-              NButton,
-              {
-                size: 'small',
-                type: 'info',
-                ghost: true,
-                'data-testid': 'pedir-ayuda-zenpas',
-                onClick: () => {
-                  // La tienda se pide al pulsar: quien use esta función sin Pinia no la necesita.
-                  useLobo().borrador = prepararPregunta(textos.p11a.ayuda.pregunta, {
-                    herramienta: donde(),
-                    error: mensaje,
-                  }).texto;
-                  aviso.destroy();
-                },
-              },
-              { default: () => textos.p11a.ayuda.pedir },
-            ),
-            ofrecerDoctor()
-              ? h(
-                  NButton,
-                  {
-                    size: 'small',
-                    type: 'primary',
-                    ghost: true,
-                    'data-testid': 'ir-a-doctor',
-                    onClick: () => {
-                      irADoctor();
-                      aviso.destroy();
-                    },
-                  },
-                  { default: () => textos.r19.doctor.buscarCausa },
-                )
-              : null,
-            // Como enlace, no como otro botón: abre el reporte guiado con el error ya escrito.
-            h(
-              NButton,
-              {
-                size: 'small',
-                text: true,
-                type: 'primary',
-                'data-testid': 'reportar-error',
-                onClick: () => {
-                  solicitudes.reporte = { paso: pasoDesdeError(donde(), mensaje) };
-                  aviso.destroy();
-                },
-              },
-              { default: () => textos.reporte.esteError },
-            ),
-          ]),
+        action: () => accionesError(mensaje, donde(), () => aviso.destroy()),
       });
       return undefined;
     } finally {
@@ -136,7 +86,14 @@ export function useAccion() {
     }
   }
 
+  /**
+   * Lectura que la pantalla hace sola al abrirse (nadie la pidió con un botón): falla con el mismo
+   * aviso, pero solo si la pantalla sigue abierta.
+   */
+  const leerDatos = <T>(clave: string, fn: () => Promise<T>): Promise<T | undefined> =>
+    ejecutar(clave, fn, { soloAbierta: true });
+
   const ocupado = (clave: string): boolean => ocupadas.has(clave);
 
-  return { ejecutar, ocupado };
+  return { ejecutar, leerDatos, ocupado };
 }

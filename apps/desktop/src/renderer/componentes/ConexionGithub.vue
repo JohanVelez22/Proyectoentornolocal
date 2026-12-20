@@ -228,7 +228,7 @@ async function quitarToken(): Promise<void> {
           >
             {{ tc.iniciarSesion }}
           </NButton>
-          <NButton size="small" type="primary" ghost @click="mostrarToken = !mostrarToken">
+          <NButton type="info" size="small" ghost @click="mostrarToken = !mostrarToken">
             <template #icon
               ><NIcon><Key /></NIcon
             ></template>
@@ -237,8 +237,8 @@ async function quitarToken(): Promise<void> {
         </template>
         <NButton
           v-if="proyectos.conexion === 'gh'"
+          type="warning"
           size="small"
-          type="error"
           ghost
           :loading="ocupado('cerrar')"
           data-testid="cerrar-sesion-gh"
@@ -283,7 +283,7 @@ async function quitarToken(): Promise<void> {
             ></template>
             {{ tc.copiarYAbrir }}
           </NButton>
-          <NButton type="primary" ghost :loading="ocupado('cancelar')" @click="cancelar">
+          <NButton ghost :loading="ocupado('cancelar')" @click="cancelar">
             {{ textos.acciones.cancelar }}
           </NButton>
         </div>

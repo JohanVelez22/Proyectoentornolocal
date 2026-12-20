@@ -67,6 +67,7 @@ import {
   type ServicioChat,
   MAX_SEGUNDOS_DICTADO,
   MAX_TEXTO_CHAT,
+  rutaAgente,
   MAX_BYTES_PLANTILLAS,
   type ServicioTelegram,
   type ServicioWhatsApp,
@@ -172,6 +173,11 @@ import {
   idPeticionChat,
   idsProveedorChat,
   peticionChat,
+  peticionAgente,
+  idSesionAgente,
+  decisionAgente,
+  bloquesAgente,
+  rectanguloVista,
   peticionDictado,
   configVozIpc,
   configLecturaNubeIpc,
@@ -352,6 +358,7 @@ import {
   documentoIpc,
   idsDocumentosChat,
 } from './validacion';
+import type { VistaViva } from './vistaViva';
 
 /** Topes de lo que la ventana puede mandar por los canales sin forma fija (ver `acotado`). */
 const TOPE_ID = { caracteres: 300, valores: 4, niveles: 1 } as const;
@@ -867,6 +874,8 @@ export interface OpcionesIpc {
   mostrarEnCarpeta?: (ruta: string) => void;
   /** «Revisar mi proyecto»: la ventana de inicio de sesión (sin ella, nada que continuar). */
   ventanaRevision?: VentanaRevision;
+  /** El sitio en vivo de «Editar con IA» (sin ella, no se dibuja nada). */
+  vistaViva?: VistaViva;
 }
 
 export interface VentanaRevision {
@@ -905,6 +914,7 @@ type Contexto = ApiSistema & {
   exportarGuia: (p: PedidoExportarGuia) => Promise<{ ruta: string } | null>;
   mostrarEnCarpeta: (ruta: string) => void;
   ventanaRevision: VentanaRevision;
+  vistaViva: VistaViva;
   alCambiarEditorSinGuardar: (sinGuardar: boolean) => void;
   /** Lobo (F10): asistente de solo lectura; se crea la primera vez que se usa. */
   lobo: () => AsistenteLobo;
@@ -1665,6 +1675,64 @@ const TABLA: Record<RutaIpc, Manejador> = {
     ),
   'pruebas.cancelar': async (n, _s, sitioId) => n.pruebas.cancelar(idSitioTarea(sitioId)),
   'revision.estado': (n, _s, sitioId) => n.revision.estado(idSitioTarea(sitioId)),
+  // ---- «Editar con IA»: proponer solo lee; escribe únicamente lo que la persona acepta ----
+  'agente.asistentes': (n) => n.agenteCodigo.asistentes(),
+  'agente.archivos': (n, _s, sitioId) => n.agenteCodigo.archivos(idSitioTarea(sitioId)),
+  'agente.sesiones': (n, _s, sitioId) => n.agenteCodigo.sesiones.lista(idSitioTarea(sitioId)),
+  'agente.sesion': async (n, _s, id) => {
+    const ss = n.agenteCodigo.sesiones;
+    return ss.publica(await ss.obtener(idSesionAgente(id)));
+  },
+  'agente.borrarSesion': (n, _s, id) => n.agenteCodigo.sesiones.borrar(idSesionAgente(id)),
+  'agente.proponer': async (n, s, peticion) => {
+    const p = peticionAgente(peticion);
+    const ctl = new AbortController();
+    if (s.peticionesChat.has(p.id))
+      throw new ErrorWolf('chat.argumento_invalido', 'Argumento no válido: id', { campo: 'id' });
+    s.peticionesChat.set(p.id, ctl);
+    const usadas: string[] = [];
+    try {
+      return await n.agenteCodigo.proponer(p, {
+        chat: s.chat(),
+        senal: ctl.signal,
+        clave: async (id) => {
+          if (IDS_LOCALES_CHAT.has(id)) return null;
+          const k = await claveIaGuardada(s, id);
+          if (k) usadas.push(k);
+          return k;
+        },
+        alEvento: (e) => n.eventos.emit('agente:evento', e),
+      });
+    } catch (e) {
+      throw errorSinClaves(e, usadas);
+    } finally {
+      s.peticionesChat.delete(p.id);
+    }
+  },
+  'agente.detener': (_n, s, id) => {
+    s.peticionesChat.get(idPeticionChat(id))?.abort();
+  },
+  'agente.decidir': (n, _s, id, ruta, decision, bloques) =>
+    n.agenteCodigo.sesiones.decidir(
+      idSesionAgente(id),
+      rutaAgente(ruta),
+      decisionAgente(decision),
+      bloquesAgente(bloques),
+    ),
+  'agente.decidirTodo': (n, _s, id, decision) =>
+    n.agenteCodigo.sesiones.decidirTodo(idSesionAgente(id), decisionAgente(decision)),
+  'vista.abrir': async (n, s, sitioId, hueco) => {
+    const r = rectanguloVista(hueco);
+    s.vistaViva.abrir(await n.direccionSitio(idSitioTarea(sitioId)), r);
+  },
+  'vista.colocar': (_n, s, hueco) =>
+    s.vistaViva.colocar(hueco === null ? null : rectanguloVista(hueco)),
+  'vista.mover': async (_n, s, a) => {
+    if (a !== 'recargar' && a !== 'atras' && a !== 'adelante' && a !== 'inicio')
+      throw new ErrorWolf('chat.argumento_invalido', 'Argumento no válido: a', { campo: 'a' });
+    s.vistaViva.mover(a);
+  },
+  'vista.cerrar': async (_n, s) => s.vistaViva.cerrar(),
   'revision.iniciar': (n, s, sitioId, opciones, tituloSesion) => {
     const id = idSitioTarea(sitioId);
     const o = opcionesRevision(opciones);
@@ -2759,6 +2827,31 @@ const TABLA: Record<RutaIpc, Manejador> = {
   // Solo lo preparado: el núcleo hace `git commit -F -` (nunca add ni push).
   'git.commitPreparado': (n, _s, sitioId, mensaje) =>
     n.agentes.commitPreparado(idSitioAgente(sitioId), mensajeCommit(mensaje)),
+  'git.preparar': (n, _s, sitioId, rutas, incluir) => {
+    if (!Array.isArray(rutas) || rutas.length === 0 || rutas.length > 2000) {
+      throw new ErrorWolf('git.ruta_sin_cambios', 'Lista de archivos no válida.');
+    }
+    return n.prepararGit(
+      idCorto(sitioId, 'sitio'),
+      rutas.map((r) => textoAcotado(r, 1, 4096, 'ruta')),
+      booleano(incluir, 'incluir'),
+    );
+  },
+  'git.movimientos': (n, _s, sitioId) => n.movimientosGit(idCorto(sitioId, 'sitio')),
+  'git.identidad': (n, _s, sitioId) => n.identidadGit(idCorto(sitioId, 'sitio')),
+  'git.guardarIdentidad': (n, _s, sitioId, nombre, correo) =>
+    n.guardarIdentidadGit(
+      idCorto(sitioId, 'sitio'),
+      textoAcotado(nombre, 1, 100, 'nombre'),
+      textoAcotado(correo, 3, 255, 'correo'),
+    ),
+  // Push normal: el token (si no hay sesión de gh) va por variables de entorno, nunca en la URL.
+  'git.subir': async (n, s, sitioId, confirmado) => {
+    const id = idCorto(sitioId, 'sitio');
+    const c = { confirmado: confirmado === true };
+    if ((await n.disponibilidadGit()).ghSesion) return n.subirGit(id, c);
+    return conToken(s, (token) => n.subirGit(id, { ...c, ...(token ? { token } : {}) }));
+  },
   // ---- Conectar asistentes: ids y huellas; las rutas salen de una lista cerrada en el núcleo ----
   'asistentes.estado': (n) => n.asistentes.estado(),
   // `modo` (opcional): `puente` (`wolf mcp`, el de por omisión) o `http`.
@@ -5248,6 +5341,12 @@ export function registrarIpc(
     exportarGuia:
       opciones.exportarGuia ??
       (() => Promise.reject(new Error('La exportación de guías no está disponible.'))),
+    vistaViva: opciones.vistaViva ?? {
+      abrir: () => undefined,
+      colocar: async () => null,
+      mover: () => undefined,
+      cerrar: () => undefined,
+    },
     ventanaRevision: opciones.ventanaRevision ?? {
       titular: () => undefined,
       continuar: () => undefined,

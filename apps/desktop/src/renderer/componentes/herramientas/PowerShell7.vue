@@ -20,7 +20,7 @@ import ProgresoInstalacion from '../ProgresoInstalacion.vue';
 const emit = defineEmits<{ cambio: [] }>();
 const t = textos.instalaciones.pwsh;
 const tw = textos.instalaciones.winget;
-const { ejecutar, ocupado } = useAccion();
+const { ejecutar, leerDatos, ocupado } = useAccion();
 const { segundos, empezar, parar } = useCronometro();
 
 const estado = ref<EstadoPowerShell7 | null>(null);
@@ -29,7 +29,7 @@ const resultado = ref<ResultadoPowerShell7 | null>(null);
 const fallo = ref(false);
 
 async function cargar(): Promise<void> {
-  const e = await ejecutar('estado', () => api().herramientas.pwsh7Estado());
+  const e = await leerDatos('estado', () => api().herramientas.pwsh7Estado());
   if (e) estado.value = e;
 }
 onMounted(() => void cargar());

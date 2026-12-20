@@ -315,7 +315,7 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
       <p v-else class="herr-tenue">{{ t.sinGuardar }}</p>
       <div class="herr-fila">
         <NButton
-          type="primary"
+          type="info"
           ghost
           :loading="ocupado('grab-vista')"
           @click="ejecutar('grab-vista', () => api().grabacion.verVistaPrevia())"
@@ -327,7 +327,8 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
         </NButton>
         <NButton
           v-if="!estado.resultado.guardadoEn"
-          type="primary"
+          ghost
+          type="success"
           :loading="ocupado('grab-guardar')"
           @click="guardar"
         >

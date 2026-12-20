@@ -71,6 +71,7 @@ const ocupadoDescarga = computed(
       <div class="pie">
         <NButton
           v-if="e?.fase === 'disponible'"
+          type="warning"
           ghost
           :disabled="act.ocupado !== null"
           @click="act.omitir()"

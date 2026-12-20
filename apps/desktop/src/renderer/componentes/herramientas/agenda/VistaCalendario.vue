@@ -18,6 +18,7 @@ import {
 } from '../../../utilidades/agenda';
 import { rellenar } from '../../../utilidades/equipo';
 import { useAgenda } from '../../../stores/agenda';
+import Segmentos from '../../Segmentos.vue';
 import DialogoEvento from './DialogoEvento.vue';
 
 const t = textos.agenda.calendario;
@@ -103,22 +104,18 @@ const VISTAS: Vista[] = ['mes', 'semana', 'dia'];
         <NButton ghost circle :aria-label="t.anterior" @click="mover(-1)">
           <template #icon><NIcon :component="ChevronBack" /></template>
         </NButton>
-        <NButton ghost @click="foco = hoy">{{ t.hoy }}</NButton>
+        <NButton type="info" ghost @click="foco = hoy">{{ t.hoy }}</NButton>
         <NButton ghost circle :aria-label="t.siguiente" @click="mover(1)">
           <template #icon><NIcon :component="ChevronForward" /></template>
         </NButton>
       </div>
       <strong class="titulo" aria-live="polite">{{ titulo }}</strong>
-      <div class="herr-fila" role="group" :aria-label="t.vistaAria">
-        <NButton
-          v-for="v in VISTAS"
-          :key="v"
-          ghost
-          :type="vista === v ? 'primary' : 'default'"
-          :aria-pressed="vista === v"
-          @click="vista = v"
-          >{{ t[v] }}</NButton
-        >
+      <div class="herr-fila">
+        <Segmentos
+          v-model="vista"
+          :opciones="VISTAS.map((v) => ({ valor: v, etiqueta: t[v] }))"
+          :etiqueta="t.vistaAria"
+        />
         <NButton type="success" ghost @click="nuevo()">{{ t.nuevoEvento }}</NButton>
       </div>
     </div>

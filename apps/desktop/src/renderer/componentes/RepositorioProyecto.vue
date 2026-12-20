@@ -1,23 +1,36 @@
 <script lang="ts">
 /** Pestañas del panel del repositorio de un proyecto. */
-export type PestanaRepositorio = 'grafo' | 'cambios' | 'novedades';
+export type PestanaRepositorio = 'grafo' | 'cambios' | 'actividad' | 'novedades';
 </script>
 
 <script setup lang="ts">
 import ErrorConAyuda from './comun/ErrorConAyuda.vue';
-import { GitBranch, Refresh } from '@vicons/ionicons5';
-import { NAlert, NButton, NIcon, NModal, NSpin, NTabPane, NTabs, NTag } from 'naive-ui';
+import { CloudDownload, CloudUpload, GitBranch, Refresh } from '@vicons/ionicons5';
+import {
+  NAlert,
+  NButton,
+  NCheckbox,
+  NIcon,
+  NModal,
+  NSpin,
+  NTabPane,
+  NTabs,
+  NTag,
+  useDialog,
+  useMessage,
+} from 'naive-ui';
 import { computed, ref, watch } from 'vue';
 import type {
   CambioArchivo,
   CambiosRepositorio,
   DiffArchivo,
   GrafoRepositorio,
+  HallazgoPublicar,
   Sitio,
   ZonaCambio,
 } from '../../shared/api';
 import { api } from '../api';
-import { mensajeDeError } from '../composables/useAccion';
+import { mensajeDeError, useAccion } from '../composables/useAccion';
 import { formatearFecha, textos } from '../i18n';
 import {
   disponerGrafo,
@@ -25,24 +38,30 @@ import {
   HALO_CABEZA,
   MARGEN_GRAFO,
 } from '../utilidades/grafoGit';
+import ActividadProyecto from './ActividadProyecto.vue';
+import GuardarCambiosGit from './GuardarCambiosGit.vue';
 import NovedadesRemoto from './NovedadesRemoto.vue';
 import VistaDiff from './VistaDiff.vue';
 
 /**
- * Repositorio de un proyecto (P5), solo lectura: diagrama de ramas (commits de todas las ramas,
- * fusiones, HEAD y ramas remotas), cambios del árbol de trabajo con su diff y novedades del remoto
- * (P11: commits entrantes y, con GitHub conectado, issues, pull requests y comentarios). No cambia
- * nada: «Traer cambios» lo pide a quien abrió el panel.
+ * Repositorio de un proyecto: diagrama de ramas, cambios del árbol de trabajo con su diff (se
+ * eligen, se guardan con un commit y se suben), actividad del proyecto y novedades del remoto
+ * (P11). «Traer cambios» lo hace quien abrió el panel, con su vista previa. Subir es un push normal
+ * que siempre se confirma; los archivos con claves nunca entran ni salen.
  */
 const props = defineProps<{
   sitio: Sitio;
   /** Pestaña con la que se abre (un aviso de «Ver en Git» abre «Novedades»). */
   inicio?: PestanaRepositorio;
 }>();
-const emit = defineEmits<{ traer: [] }>();
+const emit = defineEmits<{ traer: []; cambio: [] }>();
 const visible = defineModel<boolean>('show', { required: true });
 
 const t = textos.github.repositorio;
+const t2 = textos.r19.gitRepo;
+const { ejecutar, ocupado } = useAccion();
+const dialogo = useDialog();
+const message = useMessage();
 const pestana = ref<PestanaRepositorio>('grafo');
 const cargando = ref(false);
 const error = ref<string | null>(null);
@@ -78,6 +97,68 @@ watch(visible, (v) => {
   if (props.inicio) pestana.value = props.inicio;
   void cargar();
 });
+
+/* ───── Elegir, guardar y subir ───── */
+
+/** Archivos que se quedaron fuera, y si fue al elegirlos o al subir. */
+const bloqueo = ref<{ alSubir: boolean; archivos: HallazgoPublicar[] } | null>(null);
+/** Cambia en cada lectura: la actividad se vuelve a leer tras un commit o una subida. */
+const vuelta = ref(0);
+const preparados = computed(
+  () => (cambios.value?.cambios ?? []).filter((c) => c.zona === 'preparado').length,
+);
+const ramaActual = computed(() => grafo.value?.ramas.find((r) => r.actual) ?? null);
+const porSubir = computed(() => {
+  const r = ramaActual.value;
+  if (!r || !grafo.value?.commits.length) return false;
+  return !r.upstream || r.desaparecida || r.adelante > 0;
+});
+
+async function refrescar(): Promise<void> {
+  await cargar();
+  vuelta.value++;
+  emit('cambio');
+}
+
+async function elegir(archivos: CambioArchivo[], incluir: boolean): Promise<void> {
+  const rutas = [...new Set(archivos.map((a) => a.ruta))];
+  const fuera: HallazgoPublicar[] = [];
+  await ejecutar('elegir', async () => {
+    for (let i = 0; i < rutas.length; i += 1000) {
+      const r = await api().git.preparar(props.sitio.id, rutas.slice(i, i + 1000), incluir);
+      fuera.push(...r.bloqueados);
+    }
+  });
+  bloqueo.value = fuera.length ? { alSubir: false, archivos: fuera } : null;
+  // Elegir no cambia ramas ni commits: solo se vuelve a leer la lista, para que responda al momento.
+  await ejecutar('elegir', async () => {
+    cambios.value = await api().git.cambios(props.sitio.id);
+  });
+}
+
+function pedirSubir(): void {
+  const rama = ramaActual.value?.nombre;
+  if (!rama) return;
+  dialogo.info({
+    title: t2.subirTitulo,
+    content: t2.subirTexto(rama),
+    positiveText: t2.subir,
+    negativeText: textos.acciones.cancelar,
+    onPositiveClick: () => void subir(),
+  });
+}
+
+async function subir(): Promise<void> {
+  const r = await ejecutar('subir', () => api().git.subir(props.sitio.id, true));
+  if (!r) return;
+  bloqueo.value = r.estado === 'bloqueado' ? { alSubir: true, archivos: r.bloqueados } : null;
+  if (r.estado === 'subido') message.success(t2.subido(r.commits, r.destino ?? ''));
+  else if (r.estado === 'al_dia') message.success(t2.alDia);
+  else if (r.estado === 'traer_primero') message.warning(t2.traerPrimero, { duration: 8000 });
+  else if (r.estado === 'sin_remoto') message.warning(t2.sinRemoto, { duration: 8000 });
+  else if (r.estado === 'sin_rama') message.warning(textos.github.actualizar.sinRama);
+  await refrescar();
+}
 
 /** «Traer cambios» desde Novedades: se cierra el panel y lo hace la tarjeta, con su vista previa. */
 function traer(): void {
@@ -171,7 +252,7 @@ async function verDiff(c: CambioArchivo): Promise<void> {
     data-testid="repositorio-proyecto"
   >
     <div class="cabecera">
-      <p class="nota">{{ t.soloLectura }}</p>
+      <p class="nota">{{ t2.nota }}</p>
       <!-- En Novedades manda su propio «Actualizar» (consulta el remoto): aquí no se repite. -->
       <NButton
         v-if="pestana !== 'novedades'"
@@ -179,12 +260,39 @@ async function verDiff(c: CambioArchivo): Promise<void> {
         type="info"
         ghost
         :loading="cargando"
-        @click="cargar"
+        @click="refrescar"
       >
         <template #icon
           ><NIcon><Refresh /></NIcon
         ></template>
         {{ t.actualizar }}
+      </NButton>
+      <NButton
+        v-if="ramaActual?.upstream && pestana !== 'novedades'"
+        size="small"
+        type="primary"
+        ghost
+        data-testid="repo-traer"
+        @click="traer"
+      >
+        <template #icon
+          ><NIcon><CloudDownload /></NIcon
+        ></template>
+        {{ textos.proyectos.git.traer }}
+      </NButton>
+      <NButton
+        size="small"
+        type="success"
+        ghost
+        :disabled="!porSubir"
+        :loading="ocupado('subir')"
+        data-testid="repo-subir"
+        @click="pedirSubir"
+      >
+        <template #icon
+          ><NIcon><CloudUpload /></NIcon
+        ></template>
+        {{ t2.subir }}
       </NButton>
     </div>
     <ErrorConAyuda
@@ -195,6 +303,23 @@ async function verDiff(c: CambioArchivo): Promise<void> {
       closable
       @close="error = null"
     />
+    <NAlert
+      v-if="bloqueo"
+      type="warning"
+      class="error"
+      closable
+      :title="bloqueo.alSubir ? t2.bloqueadoSubir : t2.bloqueadoPreparar"
+      data-testid="repo-bloqueados"
+      @close="bloqueo = null"
+    >
+      <ul class="bloqueados">
+        <li v-for="h in bloqueo.archivos" :key="`${h.ruta}:${h.linea ?? 0}`">
+          <code>{{ h.ruta }}{{ h.linea ? `:${h.linea}` : '' }}</code>
+          {{ textos.github.publicar.motivos[h.motivo] }}
+        </li>
+      </ul>
+      {{ t2.consejoClaves }}
+    </NAlert>
     <NTabs v-model:value="pestana" type="line" animated>
       <NTabPane name="grafo" :tab="t.pestanaGrafo">
         <div v-if="cargando && !grafo" class="vacio"><NSpin :size="18" /> {{ t.cargando }}</div>
@@ -332,9 +457,25 @@ async function verDiff(c: CambioArchivo): Promise<void> {
         <div v-else-if="cambios" class="cambios">
           <div class="lista" data-testid="cambios-repositorio">
             <section v-for="g in grupos" :key="g.zona" class="grupo">
-              <h4 :class="g.zona">{{ t.zonas[g.zona] }} · {{ g.archivos.length }}</h4>
+              <h4 :class="g.zona">
+                <NCheckbox
+                  v-if="g.zona !== 'conflicto'"
+                  :checked="g.zona === 'preparado'"
+                  :disabled="ocupado('elegir')"
+                  :aria-label="t.zonas[g.zona]"
+                  @update:checked="(v: boolean) => elegir(g.archivos, v)"
+                />
+                {{ t.zonas[g.zona] }} · {{ g.archivos.length }}
+              </h4>
               <ul>
-                <li v-for="c in g.archivos" :key="`${c.zona}:${c.ruta}`">
+                <li v-for="c in g.archivos" :key="`${c.zona}:${c.ruta}`" class="linea">
+                  <NCheckbox
+                    v-if="c.zona !== 'conflicto'"
+                    :checked="c.zona === 'preparado'"
+                    :disabled="ocupado('elegir')"
+                    :aria-label="t2.incluir(c.ruta)"
+                    @update:checked="(v: boolean) => elegir([c], v)"
+                  />
                   <button
                     type="button"
                     class="archivo"
@@ -371,6 +512,21 @@ async function verDiff(c: CambioArchivo): Promise<void> {
             </template>
           </div>
         </div>
+        <GuardarCambiosGit
+          v-if="cambios?.cambios.length"
+          :sitio="sitio"
+          :preparados="preparados"
+          @hecho="refrescar"
+        />
+      </NTabPane>
+      <NTabPane name="actividad" :tab="t2.actividad">
+        <ActividadProyecto
+          v-if="visible && pestana === 'actividad'"
+          :key="vuelta"
+          :sitio="sitio"
+          :commits="grafo?.commits ?? []"
+          @cerrar="visible = false"
+        />
       </NTabPane>
       <NTabPane name="novedades" :tab="textos.p11d.git.pestana">
         <NovedadesRemoto v-if="visible && pestana === 'novedades'" :sitio="sitio" @traer="traer" />
@@ -386,6 +542,23 @@ async function verDiff(c: CambioArchivo): Promise<void> {
   justify-content: space-between;
   gap: var(--wc-esp-2);
   margin-bottom: var(--wc-esp-2);
+}
+.cabecera .nota {
+  flex: 1;
+  margin: 0;
+}
+.bloqueados {
+  margin: 0 0 var(--wc-esp-2);
+  padding-left: var(--wc-esp-4);
+}
+.linea {
+  display: flex;
+  align-items: center;
+  gap: var(--wc-esp-1);
+}
+.linea .archivo {
+  flex: 1;
+  min-width: 0;
 }
 .nota {
   margin: var(--wc-esp-1) 0 0;
@@ -590,6 +763,9 @@ async function verDiff(c: CambioArchivo): Promise<void> {
 }
 .grupo h4 {
   margin: var(--wc-esp-2) 0 var(--wc-esp-1);
+  display: flex;
+  align-items: center;
+  gap: var(--wc-esp-2);
   font-size: var(--wc-texto-sm);
   font-weight: 600;
 }

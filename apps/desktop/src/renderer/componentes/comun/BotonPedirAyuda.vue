@@ -24,7 +24,7 @@ function pedir(): void {
 </script>
 
 <template>
-  <NButton :size="size" type="info" ghost data-testid="pedir-ayuda-zenpas" @click="pedir">
+  <NButton type="primary" :size="size" ghost data-testid="pedir-ayuda-zenpas" @click="pedir">
     <template #icon
       ><NIcon><ChatbubbleEllipsesOutline /></NIcon
     ></template>

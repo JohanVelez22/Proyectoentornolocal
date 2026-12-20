@@ -131,7 +131,16 @@ describe.each(temas)('tema %s: AA en todas las combinaciones', (id) => {
     expect(t.common?.bodyColor).toBe(r.pagina);
     expect(t.common?.textColor2).toBe(r.texto2);
     expect(t.common?.primaryColor).toBe(r.primario);
-    expect(t.Button?.textColorPrimary).toBe(r.sobrePrimario);
+    // La principal es cristal teñido, nunca color sólido, y su texto se lee en todos sus estados.
+    const b = t.Button as Record<string, string>;
+    for (const tipo of ['Primary', 'Info', 'Success', 'Warning', 'Error'])
+      for (const e of ['', 'Hover', 'Focus', 'Pressed']) {
+        const fondo = b[`color${e}${tipo}`]!;
+        expect(contraste(b[`textColor${e}${tipo}`]!, fondo), `${tipo}${e}`).toBeGreaterThanOrEqual(
+          AA,
+        );
+        expect(contraste(fondo, r.tarjeta), `${tipo}${e} sólido`).toBeLessThan(3);
+      }
     expect(t.Input?.border).toBe(`1px solid ${bordeDeCampo(r)}`);
     const v = variablesDe(r);
     expect(v['--texto-enlace']).toBe(r.textoEstado.enlace);

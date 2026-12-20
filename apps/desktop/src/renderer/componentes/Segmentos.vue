@@ -1,12 +1,21 @@
 <script setup lang="ts" generic="T extends string">
 /**
- * Elegir una opción entre pocas, a la vista (filtros y ajustes cortos). Es un grupo de radio: con
- * Tab se entra una vez y las flechas cambian de opción. Puede llevar un conteo en cada una.
+ * Elegir una opción entre pocas, a la vista (vistas, filtros y ajustes cortos). Es un grupo de
+ * radio: con Tab se entra una vez y las flechas cambian de opción. Puede llevar un conteo en cada
+ * una. El aspecto es el de todos los selectores de la aplicación (`.wc-segmentos`, estilos.css).
  */
 import { ref } from 'vue';
 
 const props = defineProps<{
-  opciones: readonly { valor: T; etiqueta: string; conteo?: number }[];
+  opciones: readonly {
+    valor: T;
+    etiqueta: string;
+    conteo?: number;
+    /** Explicación al pasar el ratón. */
+    titulo?: string;
+    tono?: 'ok' | 'info' | 'aviso' | 'neutro';
+    prueba?: string;
+  }[];
   /** Qué se elige, para los lectores de pantalla. */
   etiqueta: string;
 }>();
@@ -24,23 +33,32 @@ function mover(e: KeyboardEvent): void {
   e.preventDefault();
   const n = props.opciones.length;
   const i = props.opciones.findIndex((o) => o.valor === valor.value);
-  const j = (i + paso + n) % n;
+  // Sin ninguna elegida todavía, la flecha entra por el principio o por el final.
+  const j = i < 0 ? (paso > 0 ? 0 : n - 1) : (i + paso + n) % n;
   valor.value = props.opciones[j]!.valor;
   grupo.value?.querySelectorAll<HTMLElement>('[role=radio]')[j]?.focus();
 }
+/** Se entra con Tab por la elegida; si no hay ninguna, por la primera. */
+const entrada = (i: number): boolean => {
+  const k = props.opciones.findIndex((o) => o.valor === valor.value);
+  return k < 0 ? i === 0 : i === k;
+};
 </script>
 
 <template>
-  <div ref="grupo" class="segmentos" role="radiogroup" :aria-label="etiqueta" @keydown="mover">
+  <div ref="grupo" class="wc-segmentos" role="radiogroup" :aria-label="etiqueta" @keydown="mover">
     <button
-      v-for="o in opciones"
+      v-for="(o, i) in opciones"
       :key="o.valor"
       type="button"
       role="radio"
-      class="segmento"
+      class="wc-segmento"
       :aria-checked="o.valor === valor"
-      :tabindex="o.valor === valor ? 0 : -1"
+      :tabindex="entrada(i) ? 0 : -1"
+      :title="o.titulo"
       :data-valor="o.valor"
+      :data-tono="o.tono"
+      :data-testid="o.prueba"
       @click="valor = o.valor"
     >
       {{ o.etiqueta }}
@@ -50,54 +68,9 @@ function mover(e: KeyboardEvent): void {
 </template>
 
 <style scoped>
-.segmentos {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 2px;
-  max-width: 100%;
-  padding: var(--wc-esp-1);
-  border: 1px solid var(--wc-borde-suave);
-  border-radius: var(--wc-radio-md);
-  background: var(--wc-superficie-hundida);
-}
-.segmento {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--wc-esp-2);
-  min-height: 28px;
-  padding: 0 var(--wc-esp-3);
-  border: 0;
-  border-radius: var(--wc-radio-sm);
-  background: transparent;
-  color: var(--wc-texto-secundario);
-  font: inherit;
-  font-size: var(--wc-texto-sm);
-  cursor: pointer;
-  transition:
-    background-color 160ms ease,
-    color 160ms ease;
-}
-.segmento:hover {
-  color: var(--wc-texto-principal);
-}
-.segmento[aria-checked='true'] {
-  background: color-mix(in srgb, var(--acento) 18%, var(--wc-superficie-tarjeta));
-  color: var(--wc-texto-principal);
-  font-weight: 600;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.18);
-}
-.segmento:focus-visible {
-  outline: 2px solid var(--acento);
-  outline-offset: -1px;
-}
 .conteo {
   font-size: var(--wc-texto-xs);
   font-variant-numeric: tabular-nums;
   opacity: 0.8;
-}
-@media (prefers-reduced-motion: reduce) {
-  .segmento {
-    transition: none;
-  }
 }
 </style>

@@ -33,6 +33,7 @@ import {
 } from '../../utilidades/conflictoGuiado';
 import { mensajeDeError } from '../../utilidades/errores';
 import EstadoVacio from '../EstadoVacio.vue';
+import Segmentos from '../Segmentos.vue';
 import InstalarConWinget from '../InstalarConWinget.vue';
 
 /**
@@ -285,6 +286,13 @@ const grupos = computed<Grupo[]>(() => [
 // ---- Ejercicio guiado: un conflicto ----
 const pasoHecho = ref(-1);
 const eleccion = ref<Eleccion | null>(null);
+const opcionesEleccion = computed(() =>
+  ELECCIONES.map((e) => ({
+    valor: e as Eleccion | '',
+    etiqueta: t.conflicto.elegir[e],
+    prueba: `lab-elegir-${e}`,
+  })),
+);
 const fallo = ref(false);
 const siguiente = computed(() => pasoHecho.value + 1);
 /** Paso que se está viendo (el siguiente por hacer o uno ya hecho que se repasa). */
@@ -437,20 +445,12 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
 
           <template v-if="vistoPaso === siguiente && vistoPaso === PASO_ELEGIR">
             <pre v-if="textoConflicto" class="marcas">{{ textoConflicto }}</pre>
-            <div class="botones">
-              <NButton
-                v-for="e in ELECCIONES"
-                :key="e"
-                size="small"
-                :type="eleccion === e ? 'primary' : 'default'"
-                :secondary="eleccion === e"
-                :aria-pressed="eleccion === e"
-                :data-testid="`lab-elegir-${e}`"
-                @click="eleccion = e"
-              >
-                {{ t.conflicto.elegir[e] }}
-              </NButton>
-            </div>
+            <Segmentos
+              :model-value="eleccion ?? ''"
+              :opciones="opcionesEleccion"
+              :etiqueta="t.conflicto.titulo"
+              @update:model-value="(e) => (eleccion = e as Eleccion)"
+            />
           </template>
 
           <span class="herr-etiqueta">{{ t.conflicto.ordenes }}</span>
@@ -578,19 +578,13 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
           <div class="grupo">
             <strong>{{ t.archivos.titulo }}</strong>
             <span class="herr-tenue">{{ t.archivos.ayuda }}</span>
-            <div class="botones">
-              <NButton
-                v-for="a in archivos"
-                :key="a.id"
-                size="tiny"
-                :type="archivo === a.id ? 'primary' : 'default'"
-                :secondary="archivo === a.id"
-                :aria-pressed="archivo === a.id"
-                @click="elegirArchivo(a.id)"
-              >
-                <code>{{ a.id }}</code>
-              </NButton>
-            </div>
+            <Segmentos
+              class="nombres"
+              :model-value="archivo"
+              :opciones="archivos.map((a) => ({ valor: a.id, etiqueta: a.id }))"
+              :etiqueta="t.archivos.titulo"
+              @update:model-value="elegirArchivo"
+            />
             <textarea
               v-model="texto"
               class="area"

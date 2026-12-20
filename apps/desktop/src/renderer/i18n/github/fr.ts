@@ -7,6 +7,28 @@ export const githubFr = {
       'Le dépôt distant a changé depuis la vérification : vérifiez à nouveau avant de récupérer les modifications.',
     'git.sin_seguir_pisados':
       'Des fichiers non suivis seraient écrasés par la mise à jour : déplacez-les ou supprimez-les avant de récupérer les modifications. Rien n’a été modifié.',
+    'git.subir_fallo': 'Envoi impossible : {detalle}',
+    'agente.ruta': 'Ce chemin n’est pas valide dans le projet : {ruta}',
+    'agente.secreto': '« {ruta} » contient des clés : l’IA ne le lit pas et ne le modifie pas.',
+    'agente.grande': '« {ruta} » est trop volumineux pour être modifié avec l’IA.',
+    'agente.binario': '« {ruta} » n’est pas un fichier texte UTF-8 et reste tel quel.',
+    'agente.no_existe': '« {ruta} » est introuvable dans le projet.',
+    'agente.no_se_pudo_escribir':
+      'Impossible d’écrire « {ruta} ». Vérifiez qu’il n’est pas ouvert ailleurs et que vous avez les droits.',
+    'agente.sesion_no_existe': 'Cette conversation n’existe plus. Commencez-en une nouvelle.',
+    'agente.cambio_fuera':
+      '« {ruta} » a changé ailleurs : rien n’a été écrasé. Redemandez la modification.',
+    'agente.peticion_vacia': 'Écrivez ce que vous voulez changer.',
+    'agente.ocupado':
+      'Une modification est déjà en cours dans ce projet. Attendez la fin ou arrêtez-la.',
+    'agente.proyecto_grande':
+      'Le projet est trop volumineux pour être copié. Utilisez un modèle d’IA au lieu de l’abonnement.',
+    'agente.asistente_cuota':
+      '{agente} indique que l’usage de votre abonnement est épuisé. Attendez le renouvellement ou choisissez-en un autre.',
+    'agente.asistente_sesion':
+      '{agente} demande une connexion. Ouvrez-le une fois dans IA › Agents, connectez-vous et revenez.',
+    'agente.asistente_fallo':
+      '{agente} n’a pas pu terminer. Vérifiez qu’il s’ouvre bien dans IA › Agents et réessayez.',
     'git.ruta_sin_cambios': 'Ce fichier n’a plus de modifications : actualisez la liste.',
     'github.repo_invalido':
       'Saisissez le dépôt sous la forme propriétaire/nom ou collez son adresse github.com.',
@@ -81,9 +103,7 @@ export const githubFr = {
     },
     repositorio: {
       boton: 'Voir le dépôt',
-      botonAyuda: 'Branches, historique et modifications de ce projet (lecture seule)',
       titulo: (nombre: string) => `Dépôt de ${nombre}`,
-      soloLectura: 'Lecture seule : cette vue ne modifie rien dans le dépôt.',
       pestanaGrafo: 'Branches et historique',
       pestanaCambios: 'Modifications',
       actualizar: 'Actualiser',

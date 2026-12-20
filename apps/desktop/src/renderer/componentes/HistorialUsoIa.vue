@@ -45,6 +45,7 @@ const NOMBRES_ORIGEN: Record<OrigenUsoIa, () => string> = {
   combo: () => t.origenCombo,
   prueba: () => t.origenPrueba,
   commit: () => t.origenCommit,
+  agente: () => textos.r19.editarIa.origen,
 };
 const nombreOrigen = (o: OrigenUsoIa): string => NOMBRES_ORIGEN[o]();
 

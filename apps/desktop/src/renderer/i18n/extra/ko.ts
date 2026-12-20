@@ -2853,6 +2853,8 @@ export const koExtra: TextosParciales = {
       editorPdf: editoresKo.lista,
       utilidadesTerminal: piezasTerminalKo.lista,
       github: r19Ko.githubFicha,
+      editarIa: r19Ko.editarIaFicha,
+      revisarProyecto: r19Ko.revisarFicha,
       saludDiscos: { nombre: '디스크 상태', descripcion: '각 디스크의 상태, 이벤트, 판정 기준.' },
       analizadorUrl: {
         nombre: 'URL 분석기',

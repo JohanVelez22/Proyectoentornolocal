@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { NDialogProvider, NMessageProvider, NNotificationProvider } from 'naive-ui';
 import { createApp, h, nextTick, ref, type App } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import RepositorioProyecto from '../src/renderer/componentes/RepositorioProyecto.vue';
@@ -65,10 +66,19 @@ async function montar() {
   const sitio = { id: 's1', nombre: 'Demo', dominio: 'demo.test' } as unknown as Sitio;
   const app = createApp({
     render: () =>
-      h(RepositorioProyecto, {
-        sitio,
-        show: show.value,
-        'onUpdate:show': (v: boolean) => (show.value = v),
+      h(NNotificationProvider, null, {
+        default: () =>
+          h(NMessageProvider, null, {
+            default: () =>
+              h(NDialogProvider, null, {
+                default: () =>
+                  h(RepositorioProyecto, {
+                    sitio,
+                    show: show.value,
+                    'onUpdate:show': (v: boolean) => (show.value = v),
+                  }),
+              }),
+          }),
       }),
   });
   app.mount(el);

@@ -34,7 +34,7 @@ import MotorLocal from './MotorLocal.vue';
 const t = textos.herramientas.textoAVoz;
 const tv = textos.vocesTts;
 const tm = textos.herramientas.motoresLocales;
-const { ejecutar, ocupado } = useAccion();
+const { ejecutar, leerDatos, ocupado } = useAccion();
 const message = useMessage();
 
 /** Tope de texto del núcleo (se repite aquí solo para el contador). */
@@ -181,7 +181,7 @@ function elegirFiltro(v: string | null): void {
 }
 
 async function cargar(): Promise<void> {
-  const e = await ejecutar('estado', () => api().herramientas.vozEstado());
+  const e = await leerDatos('estado', () => api().herramientas.vozEstado());
   if (!e) return;
   estado.value = e;
   // La lista única comparte este estado: una voz recién instalada o quitada se ve en ella.

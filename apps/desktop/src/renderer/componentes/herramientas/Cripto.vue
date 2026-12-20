@@ -220,7 +220,7 @@ const json = (v: unknown): string => JSON.stringify(v, null, 2);
           :placeholder="t.texto"
         />
         <div class="herr-fila">
-          <NButton type="info" ghost @click="codif(() => aBase64(textoCodif, variante))">{{
+          <NButton type="primary" ghost @click="codif(() => aBase64(textoCodif, variante))">{{
             t.codificarBase64
           }}</NButton>
           <NButton type="info" ghost @click="codif(() => desdeBase64(textoCodif))">{{
@@ -230,7 +230,7 @@ const json = (v: unknown): string => JSON.stringify(v, null, 2);
           <span class="herr-tenue">{{ t.base64Url }}</span>
         </div>
         <div class="herr-fila">
-          <NButton type="info" ghost @click="codif(() => codificarUrl(textoCodif))">{{
+          <NButton type="primary" ghost @click="codif(() => codificarUrl(textoCodif))">{{
             t.url
           }}</NButton>
           <NButton type="info" ghost @click="codif(() => decodificarUrl(textoCodif))">{{
@@ -254,7 +254,7 @@ const json = (v: unknown): string => JSON.stringify(v, null, 2);
         }}</pre>
         <div class="herr-fila">
           <NButton type="success" ghost @click="generarUuids(1)">{{ t.generar }}</NButton>
-          <NButton type="success" ghost @click="generarUuids(10)">{{ t.generarDiez }}</NButton>
+          <NButton type="info" ghost @click="generarUuids(10)">{{ t.generarDiez }}</NButton>
         </div>
         <div class="herr-etiqueta">{{ t.contrasena }}</div>
         <!-- Una sola fuente para contraseñas: esta es rápida; Contraseñas mide la fortaleza. -->

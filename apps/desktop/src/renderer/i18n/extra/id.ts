@@ -2900,6 +2900,8 @@ export const idExtra: TextosParciales = {
       editorPdf: editoresId.lista,
       utilidadesTerminal: piezasTerminalId.lista,
       github: r19Id.githubFicha,
+      editarIa: r19Id.editarIaFicha,
+      revisarProyecto: r19Id.revisarFicha,
       saludDiscos: {
         nombre: 'Kesehatan disk',
         descripcion: 'Status setiap disk, peristiwanya, dan cara putusan ditentukan.',

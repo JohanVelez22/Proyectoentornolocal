@@ -144,7 +144,7 @@ function pedirAyuda(): void {
         </NButton>
         <NButton
           v-if="hallazgo.alternativa && !hallazgo.alternativa.soloInforma"
-          type="info"
+          type="warning"
           ghost
           size="small"
           :disabled="aplicando"
@@ -177,11 +177,12 @@ function pedirAyuda(): void {
       >
         {{ textos.acciones.irA(a.ruta) }}
       </NButton>
-      <!-- Siempre la última: primero lo que resuelve, después pedir ayuda. -->
+      <!-- Siempre la última: primero lo que resuelve, después pedir ayuda. Junto a «Copiar» (azul) toma
+           el acento, para que no haya dos seguidos del mismo color. -->
       <NButton
         v-if="pedirVisible"
+        :type="rep?.comandoManual && !accesos.length ? 'primary' : 'info'"
         size="small"
-        type="info"
         ghost
         data-testid="hallazgo-pedir-ayuda"
         @click="pedirAyuda"

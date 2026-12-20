@@ -82,6 +82,7 @@ describe('pulido de la ronda QA 0.2.2', () => {
     expect(pos('data-anterior')).toBeLessThan(pos('class="espacio"'));
     expect(pos('class="espacio"')).toBeLessThan(pos('data-ir'));
     expect(pos('data-ir')).toBeLessThan(pos('data-principal'));
-    expect(botones).toMatch(/size="small"\s+type="primary"\s+ghost\s+data-ir/);
+    // Siguiente es la principal: «Ir a X» va neutro para no repetir su color.
+    expect(botones).toMatch(/size="small"\s+ghost\s+data-ir/);
   });
 });

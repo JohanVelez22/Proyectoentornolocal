@@ -244,7 +244,7 @@ function cerrar(): void {
       <NButton
         v-if="!sesion.grabando"
         size="small"
-        type="info"
+        type="success"
         ghost
         :disabled="sesion.fase !== 'conectado'"
         data-testid="tr-grabar"
@@ -265,7 +265,7 @@ function cerrar(): void {
       <NButton size="small" type="info" ghost @click="busqueda.visible = !busqueda.visible">
         {{ t.buscar }}
       </NButton>
-      <NButton size="small" type="info" ghost @click="copiar">{{ t.copiar }}</NButton>
+      <NButton size="small" ghost @click="copiar">{{ t.copiar }}</NButton>
       <NButton
         size="small"
         ghost
@@ -401,13 +401,13 @@ function cerrar(): void {
         <div class="herr-fila fin">
           <template v-if="!resultado.ruta">
             <NButton ghost @click="descartarGrabacion">{{ t.descartar }}</NButton>
-            <NButton type="primary" data-testid="tr-guardar-cast" @click="guardarGrabacion">
+            <NButton ghost type="success" data-testid="tr-guardar-cast" @click="guardarGrabacion">
               {{ t.guardarCast }}
             </NButton>
           </template>
           <template v-else>
             <NButton
-              type="primary"
+              type="info"
               ghost
               @click="
                 resultado.visible = false;

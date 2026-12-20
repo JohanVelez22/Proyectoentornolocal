@@ -943,7 +943,7 @@ watch(host, (h) => {
       >
         {{ ocupado === 'abrir' ? t.abriendo : t.abrir }}
       </NButton>
-      <NButton size="small" type="success" ghost :disabled="ocupado !== null" @click="nuevoArchivo">
+      <NButton type="info" size="small" ghost :disabled="ocupado !== null" @click="nuevoArchivo">
         {{ x.nuevo }}
       </NButton>
       <NButton
@@ -959,7 +959,7 @@ watch(host, (h) => {
       </NButton>
       <NButton
         v-if="activa"
-        type="success"
+        type="primary"
         size="small"
         ghost
         :disabled="ocupado !== null"
@@ -999,7 +999,7 @@ watch(host, (h) => {
     >
       <NButton size="small" type="info" ghost @click="buscar">{{ x.buscar }}</NButton>
       <NButton size="small" type="primary" ghost @click="irALinea">{{ x.irALinea }}</NButton>
-      <NButton size="small" type="info" ghost @click="plegarTodo">{{ x.plegarTodo }}</NButton>
+      <NButton size="small" ghost @click="plegarTodo">{{ x.plegarTodo }}</NButton>
       <NButton size="small" type="info" ghost @click="desplegarTodo">{{ x.desplegarTodo }}</NButton>
       <NButton
         size="small"

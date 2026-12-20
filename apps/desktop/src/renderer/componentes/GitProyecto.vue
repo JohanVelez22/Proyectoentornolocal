@@ -257,7 +257,7 @@ function abrirRemoto(): void {
           type="info"
           ghost
           data-testid="ver-repositorio"
-          @click="abrirRepositorio('grafo')"
+          @click="abrirRepositorio(estado.cambiosLocales ? 'cambios' : 'grafo')"
         >
           <template #icon
             ><NIcon><GitNetwork /></NIcon
@@ -265,7 +265,7 @@ function abrirRemoto(): void {
           {{ tr.boton }}
         </NButton>
       </template>
-      {{ tr.botonAyuda }}
+      {{ textos.r19.gitRepo.botonAyuda }}
     </NTooltip>
     <NTooltip v-if="estado.remoto">
       <template #trigger>
@@ -313,6 +313,7 @@ function abrirRemoto(): void {
       :sitio="sitio"
       :inicio="pestanaRepo"
       @traer="traer"
+      @cambio="cargar"
     />
 
     <NModal

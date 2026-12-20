@@ -250,13 +250,18 @@ async function abrirRecibidos(): Promise<void> {
 
       <div class="herr-etiqueta">{{ t.eleccion }}</div>
       <div class="herr-fila">
-        <NButton ghost data-testid="compartir-ftp-carpeta" @click="elegir('carpeta')">
+        <NButton
+          type="primary"
+          ghost
+          data-testid="compartir-ftp-carpeta"
+          @click="elegir('carpeta')"
+        >
           <template #icon
             ><NIcon><FolderOpenOutline /></NIcon
           ></template>
           {{ t.elegirCarpeta }}
         </NButton>
-        <NButton ghost data-testid="compartir-ftp-archivo" @click="elegir('archivo')">
+        <NButton type="info" ghost data-testid="compartir-ftp-archivo" @click="elegir('archivo')">
           <template #icon
             ><NIcon><DocumentOutline /></NIcon
           ></template>
@@ -378,7 +383,6 @@ async function abrirRecibidos(): Promise<void> {
                 }}</code>
                 <NButton
                   size="small"
-                  type="info"
                   ghost
                   data-testid="compartir-ftp-ver-clave"
                   @click="verClave = !verClave"

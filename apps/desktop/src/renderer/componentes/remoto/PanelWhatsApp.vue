@@ -342,7 +342,7 @@ watch(
               @click="guardarCuenta"
               >{{ textos.acciones.guardar }}</NButton
             >
-            <NButton size="small" type="primary" ghost @click="abrir(URL_META)">
+            <NButton type="info" size="small" ghost @click="abrir(URL_META)">
               <template #icon
                 ><NIcon><OpenOutline /></NIcon
               ></template>

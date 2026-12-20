@@ -9,6 +9,7 @@ import {
   DocumentText,
   OpenOutline,
   Search,
+  Sparkles,
   StopCircleOutline,
   Warning,
 } from '@vicons/ionicons5';
@@ -25,7 +26,8 @@ import {
   NSpin,
   useDialog,
 } from 'naive-ui';
-import { computed, h as crear, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, h as crear, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { routerKey } from 'vue-router';
 import type {
   ArregloPropuesto,
   HallazgoRevision,
@@ -34,6 +36,7 @@ import type {
   Sitio,
 } from '../../shared/api';
 import { api } from '../api';
+import { solicitudes } from '../composables/solicitudes';
 import { useAccion } from '../composables/useAccion';
 import { localeIntl, textos } from '../i18n';
 import { useLobo } from '../stores/lobo';
@@ -58,6 +61,7 @@ const emit = defineEmits<{ cerrar: []; verRegistros: [sitio: Sitio] }>();
 
 const t = textos.r19.revision;
 const { ejecutar, ocupado } = useAccion();
+const router = inject(routerKey, null);
 const lobo = useLobo();
 const dialogo = useDialog();
 
@@ -248,6 +252,16 @@ function preguntarTodo(): void {
   const s = props.sitio;
   if (r && s) lobo.borrador = preguntaConTodo(r, s.nombre || s.dominio);
 }
+/** Lo que está en el código del proyecto: se lleva a «Editar con IA» con los hallazgos ya escritos. */
+function corregirConIa(): void {
+  const r = resultado.value;
+  const s = props.sitio;
+  if (!r || !s) return;
+  solicitudes.editarIa = { sitioId: s.id, texto: preguntaConTodo(r, s.nombre || s.dominio) };
+  solicitudes.herramienta = 'editarIa';
+  emit('cerrar');
+  void router?.push({ name: 'herramientas' });
+}
 function verRegistros(): void {
   const s = props.sitio;
   if (!s) return;
@@ -331,7 +345,7 @@ function instalarCertificado(): void {
           </NButton>
           <NButton
             v-if="resultado?.hallazgos.length"
-            type="info"
+            type="primary"
             ghost
             data-testid="revision-preguntar-todo"
             @click="preguntarTodo"
@@ -340,6 +354,18 @@ function instalarCertificado(): void {
               ><NIcon><ChatbubbleEllipsesOutline /></NIcon
             ></template>
             {{ t.preguntarTodo }}
+          </NButton>
+          <NButton
+            v-if="resultado?.hallazgos.length"
+            type="warning"
+            ghost
+            data-testid="revision-editar-ia"
+            @click="corregirConIa"
+          >
+            <template #icon
+              ><NIcon><Sparkles /></NIcon
+            ></template>
+            {{ textos.r19.editarIaFicha.nombre }}
           </NButton>
         </div>
       </div>
@@ -472,14 +498,14 @@ function instalarCertificado(): void {
               <NButton
                 v-if="h.tipo === 'no_abre'"
                 size="small"
-                type="primary"
+                type="info"
                 ghost
                 @click="buscarCausa"
                 >{{ textos.r19.doctor.buscarCausa }}</NButton
               >
               <NButton
+                type="primary"
                 size="small"
-                type="info"
                 ghost
                 data-testid="revision-ayuda"
                 @click="pedirAyuda(h)"

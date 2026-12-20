@@ -44,7 +44,7 @@ const tp = textos.piezasTerminal.piezas;
 const ti = textos.piezasTerminal.integraciones;
 const tpasos = textos.instalaciones.pasos;
 const tf = textos.instalaciones.filtro;
-const { ejecutar, ocupado } = useAccion();
+const { ejecutar, leerDatos, ocupado } = useAccion();
 const { segundos, empezar, parar } = useCronometro();
 
 const NOMBRE_SISTEMA: Record<Sistema, string> = {
@@ -90,7 +90,7 @@ const accionVista = ref<'poner' | 'quitar'>('poner');
 const archivoDe = ref<Partial<Record<IdIntegracion, ArchivoShell>>>({});
 
 async function cargar(): Promise<void> {
-  const e = await ejecutar('estado', () => api().herramientas.terminalPiezasEstado(destino.value));
+  const e = await leerDatos('estado', () => api().herramientas.terminalPiezasEstado(destino.value));
   if (e) estado.value = e;
 }
 onMounted(() => void cargar());
@@ -579,7 +579,7 @@ async function aplicar(): Promise<void> {
             >
               {{ t.probar }}
             </NButton>
-            <NButton size="small" type="info" ghost @click="abrirWeb(p.web)">{{
+            <NButton type="primary" size="small" ghost @click="abrirWeb(p.web)">{{
               t.paginaOficial
             }}</NButton>
           </div>
@@ -729,7 +729,7 @@ async function aplicar(): Promise<void> {
             >
               {{ t.probar }}
             </NButton>
-            <NButton size="small" type="info" ghost @click="abrirWeb(p.web)">
+            <NButton type="primary" size="small" ghost @click="abrirWeb(p.web)">
               {{ t.paginaOficial }}
             </NButton>
           </div>

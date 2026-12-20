@@ -135,6 +135,24 @@ const api: ApiEntorno = {
       invocar('pruebas.ejecutar', sitioId, ejecutor, comando, huella, confirmado),
     cancelar: (sitioId) => invocar('pruebas.cancelar', sitioId),
   },
+  agente: {
+    asistentes: () => invocar('agente.asistentes'),
+    archivos: (sitioId) => invocar('agente.archivos', sitioId),
+    sesiones: (sitioId) => invocar('agente.sesiones', sitioId),
+    sesion: (id) => invocar('agente.sesion', id),
+    borrarSesion: (id) => invocar('agente.borrarSesion', id),
+    proponer: (peticion) => invocar('agente.proponer', peticion),
+    detener: (id) => invocar('agente.detener', id),
+    decidir: (id, ruta, decision, bloques) =>
+      invocar('agente.decidir', id, ruta, decision, bloques),
+    decidirTodo: (id, decision) => invocar('agente.decidirTodo', id, decision),
+  },
+  vista: {
+    abrir: (sitioId, hueco) => invocar('vista.abrir', sitioId, hueco),
+    colocar: (hueco) => invocar('vista.colocar', hueco),
+    mover: (a) => invocar('vista.mover', a),
+    cerrar: () => invocar('vista.cerrar'),
+  },
   revision: {
     estado: (sitioId) => invocar('revision.estado', sitioId),
     iniciar: (sitioId, opciones, tituloSesion) =>
@@ -827,6 +845,12 @@ const api: ApiEntorno = {
     sugerirCommit: (sitioId, proveedorId, modelo) =>
       invocar('git.sugerirCommit', sitioId, proveedorId, modelo),
     commitPreparado: (sitioId, mensaje) => invocar('git.commitPreparado', sitioId, mensaje),
+    preparar: (sitioId, rutas, incluir) => invocar('git.preparar', sitioId, rutas, incluir),
+    movimientos: (sitioId) => invocar('git.movimientos', sitioId),
+    identidad: (sitioId) => invocar('git.identidad', sitioId),
+    guardarIdentidad: (sitioId, nombre, correo) =>
+      invocar('git.guardarIdentidad', sitioId, nombre, correo),
+    subir: (sitioId, confirmado) => invocar('git.subir', sitioId, confirmado),
   },
   github: {
     repos: (opciones) => invocar('github.repos', opciones),

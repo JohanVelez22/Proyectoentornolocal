@@ -34,7 +34,7 @@ import InsigniaCalidad from '../InsigniaCalidad.vue';
  * administrador (UAC) es opcional y SOLO ocurre al pulsar su botón.
  */
 const t = textos.herramientas.entorno.discos;
-const { ejecutar, ocupado } = useAccion();
+const { ejecutar, leerDatos, ocupado } = useAccion();
 const router = useRouter();
 const textoRespaldo = textos.avisos.hacerRespaldo;
 const fechaCorta = (iso: string): string =>
@@ -109,7 +109,7 @@ async function cargar(): Promise<void> {
   // La lectura de administrador va primero en el núcleo: esta llegaría después y la pisaría.
   if (ocupado('discosAdmin')) return;
   cargarFormato();
-  const r = await ejecutar('discos', () => api().herramientas.saludDiscos());
+  const r = await leerDatos('discos', () => api().herramientas.saludDiscos());
   if (r) resultado.value = r;
 }
 

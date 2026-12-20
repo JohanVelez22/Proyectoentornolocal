@@ -528,13 +528,7 @@ const filasConexion = computed(() => [
           >
             {{ tn.plantillas.exportar }}
           </NButton>
-          <NButton
-            size="small"
-            type="success"
-            ghost
-            data-importar
-            @click="dialogoPlantillas = true"
-          >
+          <NButton type="info" size="small" ghost data-importar @click="dialogoPlantillas = true">
             {{ tn.plantillas.importar }}
           </NButton>
           <!-- Sin proveedores, el estado vacío ya ofrece «Agregar proveedor»: un solo botón (F09). -->

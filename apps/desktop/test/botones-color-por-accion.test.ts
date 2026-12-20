@@ -2,6 +2,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { parse } from '@vue/compiler-sfc';
 import { describe, expect, it } from 'vitest';
+import { etiquetaDe, tiposDe, type Nodo } from './soporte/nodos-botones';
 import { BASE_SIN_MOTIVO } from './soporte/botones-sin-motivo';
 
 /**
@@ -12,7 +13,8 @@ import { BASE_SIN_MOTIVO } from './soporte/botones-sin-motivo';
  *   (ghost rojo; relleno solo en la confirmación de un borrado).
  * - Instalar / Descargar / Guardar / Exportar / Respaldar → `type="success"` ghost, o `primary`
  *   si es el botón que confirma el diálogo (la acción principal).
- * - Abrir → `type="primary"` (ghost de acento, o relleno si es la principal).
+ * - Abrir → `type="primary"`; `info` si abre una página o va junto a otro de acento (nunca dos
+ *   seguidos del mismo color, `botones-vecinos-distintos.test.ts`).
  * - Además: ningún `NButton` lleva `secondary` estático (la variante sin relleno es `ghost`); en
  *   cada fila de botones hay como mucho UNO relleno de color; y un botón desactivado dice por qué
  *   (`BotonConMotivo`, `title` o `:loading`), con un recuento por archivo que solo puede bajar.
@@ -29,8 +31,6 @@ const RAIZ = join(__dirname, '..', 'src', 'renderer');
 const EXCEPCIONES: Record<string, string> = {
   'componentes/herramientas/agenda/Sincronizar.vue :: {{ t.quitarNo }}':
     'Es el «No» de la confirmación: cancela, no quita nada; va en neutro como los demás.',
-  'componentes/ResumenProyectos.vue :: {{ datos.atencion.length > 1 ? `${t.abrirRegistro} · ${n.nombre}` : t.abrirRegistro }}':
-    'Muestra el registro (consultar) al lado de «Abrir servicio»: en info para que no se confundan.',
   'componentes/TarjetaAgente.vue :: {{ tp.quitarRegistro }}':
     'Quitar el registro huérfano de una instalación anterior solo limpia la configuración (no borra datos ni detiene nada): secundaria neutra, como pide la tabla de estados de P2.',
   "componentes/AsistentePrimerosPasos.vue :: {{ b.tipo === 'servicio_apagado' ? t.final.encender : b.tipo === 'puerto' ? t.servidor.usarOtroPuerto : t.https.instalar }}":
@@ -43,28 +43,22 @@ const EXCEPCIONES: Record<string, string> = {
     '«Quitar selección» solo desmarca casillas; no borra nada.',
   'componentes/herramientas/AnalizadorUrl.vue :: {{ t.quitarRastreo }}':
     'Limpia los parámetros de rastreo del texto de una URL; es la acción principal de la herramienta y no borra datos.',
+  'componentes/herramientas/EditorPath.vue :: {{ rellenar(t.quitarRepetidas, { n: repetidas }) }}':
+    'Limpia entradas repetidas de la lista en edición (se deshace y no se guarda solo) y va junto a otro rojo.',
   'componentes/herramientas/EditorCodigo.vue :: {{ t.refuerzo.guardarBoton }}':
     'Guardar a pesar de un aviso de refuerzo: efecto delicado, por eso va en warning.',
 };
 
-interface Prop {
-  type: number;
-  name: string;
-  value?: { content: string };
-  arg?: { content: string };
-  exp?: { content: string };
-}
-interface Nodo {
-  type: number;
-  tag?: string;
-  props: Prop[];
-  children?: Nodo[];
-  loc: { start: { line: number }; source: string };
-}
+/** Van en neutro porque su vecino ya lleva el azul o el ámbar que les tocaría. */
+const NEUTROS_POR_SU_VECINO = [
+  'componentes/FilaEnv.vue :: {{ t.deshacer }}',
+  'componentes/herramientas/EventosDisco.vue :: {{ t.copiar }}',
+  'componentes/herramientas/Nit.vue :: {{ t.copiarSinPuntos(resultado.plano) }}',
+  'componentes/herramientas/TarjetaConexion.vue :: {{ t.copiarIp }}',
+  'componentes/herramientas/terminalRemota/VistaSesion.vue :: {{ t.copiar }}',
+];
 
 const ELEMENTO = 1;
-const TEXTO = 2;
-const INTERPOLACION = 5;
 
 function archivos(dir: string, acumulado: string[] = []): string[] {
   for (const nombre of readdirSync(dir)) {
@@ -77,34 +71,6 @@ function archivos(dir: string, acumulado: string[] = []): string[] {
 
 const esBoton = (n: Nodo): boolean =>
   n.type === ELEMENTO && (n.tag === 'NButton' || n.tag === 'n-button');
-
-const TIPOS = new Set(['default', 'primary', 'success', 'warning', 'error', 'info', 'tertiary']);
-
-/** Tipos que puede tener el botón: el estático o los literales del `:type` dinámico. */
-export function tiposDe(b: Nodo): Set<string> {
-  const tipos = new Set<string>();
-  for (const p of b.props) {
-    if (p.type === 6 && p.name === 'type' && p.value) tipos.add(p.value.content);
-    if (p.type === 7 && p.name === 'bind' && p.arg?.content === 'type' && p.exp) {
-      for (const m of p.exp.content.matchAll(/'(\w+)'/g)) {
-        if (TIPOS.has(m[1] as string)) tipos.add(m[1] as string);
-      }
-    }
-  }
-  return tipos;
-}
-
-/** Etiqueta: texto e interpolaciones de los hijos, sin el icono ni las plantillas. */
-export function etiquetaDe(b: Nodo): string {
-  const partes: string[] = [];
-  for (const c of b.children ?? []) {
-    if (c.type === TEXTO || c.type === INTERPOLACION) partes.push(c.loc.source);
-    else if (c.type === ELEMENTO && !['template', 'NIcon', 'n-icon'].includes(c.tag ?? '')) {
-      partes.push(c.loc.source);
-    }
-  }
-  return partes.join(' ').replace(/\s+/g, ' ').trim();
-}
 
 const ROJO = /(?:^|[^a-zA-Z])(quitar|desinstalar|borrar|eliminar|detener|desconectar|finalizar)/i;
 const VERDE = /(?:^|[^a-zA-Z])(instalar|descargar|guardar|exportar|respaldar)/i;
@@ -146,7 +112,9 @@ function revisar(): { infracciones: string[]; total: number; claves: string[] } 
           c === 'ambas' ||
           (c === 'rojo' && !tipos.has('error')) ||
           (c === 'verde' && !tipos.has('success') && !tipos.has('primary')) ||
-          (c === null && ABRIR.test(etiqueta) && !tipos.has('primary') && !tipos.has('warning'));
+          (c === null &&
+            ABRIR.test(etiqueta) &&
+            !['primary', 'info', 'warning'].some((x) => tipos.has(x)));
         if (mal) {
           const clave = `${rel} :: ${etiqueta}`;
           claves.push(clave);
@@ -206,7 +174,9 @@ describe('color de los botones por acción (Q10)', () => {
       };
       if (descriptor.template) visitar(descriptor.template.ast as unknown as Nodo);
     }
-    expect(neutros, 'póngale su type (ver docs/convencion-botones.md)').toEqual([]);
+    expect(neutros.sort(), 'póngale su type (ver docs/convencion-botones.md)').toEqual(
+      [...NEUTROS_POR_SU_VECINO].sort(),
+    );
   });
 
   it('el clasificador distingue las dos clases', () => {

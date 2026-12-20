@@ -1468,6 +1468,7 @@ const tituloPaso = computed(() => {
         <span class="espacio" />
         <NButton
           v-if="actual > 0"
+          type="info"
           ghost
           size="medium"
           data-atras
@@ -1477,6 +1478,7 @@ const tituloPaso = computed(() => {
         >
         <NButton
           v-if="actual > 0 && actual < FINAL"
+          type="warning"
           size="medium"
           ghost
           data-omitir

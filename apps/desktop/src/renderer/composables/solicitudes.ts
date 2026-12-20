@@ -36,6 +36,8 @@ export const solicitudes = reactive({
   pdfOperacion: null as 'unir' | 'dividir' | null,
   /** El editor de código (o el de PDF) tiene cambios sin guardar (para avisar al cerrar o salir). */
   editorSinGuardar: false,
+  /** Proyecto que «Editar con IA» debe abrir, y lo que deja escrito (sin enviarlo). */
+  editarIa: null as { sitioId: string; texto?: string } | null,
   /** Abrir algo de un proyecto en Proyectos (el arreglo de «¿Abre el sitio?»). */
   proyecto: null as {
     id: string;

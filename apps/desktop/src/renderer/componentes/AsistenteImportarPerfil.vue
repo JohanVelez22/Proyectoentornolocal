@@ -723,7 +723,9 @@ const tipoDe = (e: string): 'success' | 'warning' | 'error' | 'default' =>
         </template>
         <template v-else-if="fase === 'revisar'">
           <NButton ghost @click="cerrar">{{ textos.acciones.cancelar }}</NButton>
-          <NButton ghost :disabled="cargando" @click="reiniciar">{{ t.archivo.cambiar }}</NButton>
+          <NButton type="warning" ghost :disabled="cargando" @click="reiniciar">{{
+            t.archivo.cambiar
+          }}</NButton>
           <NButton
             type="primary"
             :disabled="!puedeConfirmarRevision({ cargando, hayVista: !!vista, errorVista })"

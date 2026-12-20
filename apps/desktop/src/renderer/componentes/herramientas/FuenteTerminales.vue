@@ -23,7 +23,7 @@ import VistaDiff from './VistaDiff.vue';
 const props = defineProps<{ version: number }>();
 const t = textos.herramientas.fuenteTerm;
 const ta = textos.herramientas.archivoAjeno;
-const { ejecutar, ocupado } = useAccion();
+const { ejecutar, leerDatos, ocupado } = useAccion();
 
 const destinos = ref<EstadoDestinoFuente[]>([]);
 const nerd = ref<EstadoFuentesNerd | null>(null);
@@ -39,8 +39,8 @@ const instaladas = computed(() => (nerd.value?.fuentes ?? []).filter((f) => f.in
 
 async function cargar(): Promise<void> {
   const [d, n] = await Promise.all([
-    ejecutar('fuente-estado', () => api().herramientas.fuenteTerminalesEstado()),
-    ejecutar('fuente-nerd', () => api().herramientas.fuentesNerdEstado()),
+    leerDatos('fuente-estado', () => api().herramientas.fuenteTerminalesEstado()),
+    leerDatos('fuente-nerd', () => api().herramientas.fuentesNerdEstado()),
   ]);
   if (d) destinos.value = d;
   if (n) nerd.value = n;

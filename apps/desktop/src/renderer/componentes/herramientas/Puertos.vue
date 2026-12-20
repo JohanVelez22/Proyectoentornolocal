@@ -18,7 +18,7 @@ import { useFinalizarProceso } from '../../composables/useFinalizarProceso';
 import { textos } from '../../i18n';
 
 const t = textos.herramientas.puertos;
-const { ejecutar, ocupado } = useAccion();
+const { leerDatos, ocupado } = useAccion();
 const { finalizarProceso } = useFinalizarProceso();
 
 /**
@@ -66,7 +66,7 @@ const visibles = computed(() => {
 });
 
 async function cargar(): Promise<void> {
-  const r = await ejecutar('cargar', () => api().herramientas.puertos());
+  const r = await leerDatos('cargar', () => api().herramientas.puertos());
   if (r) filas.value = r;
 }
 

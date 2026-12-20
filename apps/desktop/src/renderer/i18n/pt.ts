@@ -6020,6 +6020,8 @@ export const pt: Textos = {
       editorPdf: editoresPt.lista,
       utilidadesTerminal: piezasTerminalPt.lista,
       github: r19Pt.githubFicha,
+      editarIa: r19Pt.editarIaFicha,
+      revisarProyecto: r19Pt.revisarFicha,
       saludDiscos: {
         nombre: 'Saúde dos discos',
         descripcion: 'Estado de cada disco, seus eventos e como o veredito é decidido.',

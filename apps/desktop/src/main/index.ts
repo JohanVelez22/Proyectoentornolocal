@@ -93,6 +93,7 @@ import { crearEjecutorUtilityProcess } from './conversorProceso';
 import { crearEjecutorOcrUtilityProcess } from './ocrProceso';
 import { instalarPermisosPrincipal } from './permisosPrincipal';
 import { prepararRevision } from './revisionElectron';
+import { crearVistaViva } from './vistaViva';
 import { crearUrlPropia, urlRendererDev } from './urlPropia';
 import { crearEjecutorDiffUtilityProcess } from './diffProceso';
 import { carpetaDeHumo, esModoHumo } from './carpetaHumo';
@@ -924,6 +925,10 @@ if (errorCarpetaDatos !== null) {
         // seleccionado. La ruta la entrega el núcleo; la ventana nunca aporta una.
         mostrarEnCarpeta: (ruta) => shell.showItemInFolder(ruta),
         ventanaRevision: prepararRevision(n, () => ventana),
+        vistaViva: crearVistaViva(
+          () => ventana,
+          (e) => n.eventos.emit('vista:estado', e),
+        ),
         // Exportar una guía de Herramientas (HTTP, túneles, Git) con la misma maquinaria que la Ayuda.
         exportarGuia: (p) =>
           exportarGuia(

@@ -588,8 +588,12 @@ function irAVersiones(): void {
           <strong>{{ t.limpieza.titulo }}</strong>
           <p class="herr-tenue">{{ t.limpieza.texto }}</p>
           <div class="herr-fila">
-            <NButton size="small" ghost @click="irALimpieza">{{ t.limpieza.temporales }}</NButton>
-            <NButton size="small" ghost @click="irAVersiones">{{ t.limpieza.versiones }}</NButton>
+            <NButton type="warning" size="small" ghost @click="irALimpieza">{{
+              t.limpieza.temporales
+            }}</NButton>
+            <NButton type="info" size="small" ghost @click="irAVersiones">{{
+              t.limpieza.versiones
+            }}</NButton>
           </div>
         </section>
       </template>

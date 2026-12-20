@@ -7,6 +7,28 @@ export const githubNl = {
       'De externe repository is gewijzigd sinds de controle: controleer opnieuw voordat u wijzigingen ophaalt.',
     'git.sin_seguir_pisados':
       'Er zijn niet-gevolgde bestanden die door de update zouden worden overschreven: verplaats of verwijder ze voordat u wijzigingen ophaalt. Er is niets gewijzigd.',
+    'git.subir_fallo': 'Pushen is mislukt: {detalle}',
+    'agente.ruta': 'Dat pad is niet geldig binnen het project: {ruta}',
+    'agente.secreto': '“{ruta}” bevat sleutels: de AI leest of wijzigt het niet.',
+    'agente.grande': '“{ruta}” is te groot om met AI te bewerken.',
+    'agente.binario': '“{ruta}” is geen UTF-8-tekstbestand en blijft zoals het is.',
+    'agente.no_existe': '“{ruta}” is niet gevonden in het project.',
+    'agente.no_se_pudo_escribir':
+      'Kan “{ruta}” niet schrijven. Controleer of het niet in een ander programma open is en of u rechten hebt.',
+    'agente.sesion_no_existe': 'Dat gesprek bestaat niet meer. Begin een nieuw gesprek.',
+    'agente.cambio_fuera':
+      '“{ruta}” is elders gewijzigd en er is niets overschreven. Vraag de wijziging opnieuw.',
+    'agente.peticion_vacia': 'Schrijf wat u wilt wijzigen.',
+    'agente.ocupado':
+      'Er loopt al een wijziging in dit project. Wacht tot die klaar is of stop die.',
+    'agente.proyecto_grande':
+      'Het project is te groot om te kopiëren. Gebruik een AI-model in plaats van het abonnement.',
+    'agente.asistente_cuota':
+      '{agente} meldt dat het gebruik van uw abonnement op is. Wacht op vernieuwing of kies een andere.',
+    'agente.asistente_sesion':
+      '{agente} vraagt u in te loggen. Open het één keer in AI › Agenten, meld u aan en kom terug.',
+    'agente.asistente_fallo':
+      '{agente} kon het niet afmaken. Controleer of het goed opent in AI › Agenten en probeer opnieuw.',
     'git.ruta_sin_cambios': 'Dat bestand heeft geen wijzigingen meer: vernieuw de lijst.',
     'github.repo_invalido': 'Typ de repository als eigenaar/naam of plak het github.com-adres.',
     'github.limite': 'GitHub vraagt om even te wachten. Probeer het over enkele minuten opnieuw.',
@@ -81,9 +103,7 @@ export const githubNl = {
     },
     repositorio: {
       boton: 'Repository bekijken',
-      botonAyuda: 'Branches, geschiedenis en wijzigingen van dit project (alleen lezen)',
       titulo: (nombre: string) => `Repository van ${nombre}`,
-      soloLectura: 'Alleen lezen: deze weergave wijzigt niets in de repository.',
       pestanaGrafo: 'Branches en geschiedenis',
       pestanaCambios: 'Wijzigingen',
       actualizar: 'Vernieuwen',

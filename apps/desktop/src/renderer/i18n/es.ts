@@ -6017,6 +6017,8 @@ export const es = {
       editorPdf: editoresEs.lista,
       utilidadesTerminal: piezasTerminalEs.lista,
       github: r19Es.githubFicha,
+      editarIa: r19Es.editarIaFicha,
+      revisarProyecto: r19Es.revisarFicha,
       saludDiscos: {
         nombre: 'Salud de discos',
         descripcion: 'Estado de cada disco, sus eventos y cómo se decide el veredicto.',

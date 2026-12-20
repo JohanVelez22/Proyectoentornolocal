@@ -206,6 +206,12 @@ export interface DepsComprobarSitio {
   portada?(puerto: number): Promise<{ causa: CausaRespuesta; estado: number } | null>;
 }
 
+/** La dirección de la portada: el puerto solo se dice cuando no es el de siempre. */
+export function urlPortada(dominio: string, conHttps: boolean, puerto: number): string {
+  const sufijo = puerto === (conHttps ? 443 : 80) ? '' : `:${puerto}`;
+  return `${conHttps ? 'https' : 'http'}://${dominio}${sufijo}/`;
+}
+
 /**
  * Comprobación final del asistente: qué falta para que el primer sitio abra. Solo lee (y abre una
  * petición a 127.0.0.1); los arreglos los ofrece la ventana, cada uno con su confirmación.
@@ -239,8 +245,5 @@ export async function comprobarSitio(d: DepsComprobarSitio): Promise<Comprobacio
       if (mala) bloqueos.push({ tipo: 'respuesta', ...mala });
     }
   }
-  const esquema = conHttps ? 'https' : 'http';
-  const defecto = conHttps ? 443 : 80;
-  const sufijo = puerto === defecto ? '' : `:${puerto}`;
-  return { url: `${esquema}://${d.sitio.dominio}${sufijo}/`, bloqueos };
+  return { url: urlPortada(d.sitio.dominio, conHttps, puerto), bloqueos };
 }

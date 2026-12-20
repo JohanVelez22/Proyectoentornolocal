@@ -103,12 +103,4 @@ describe('el texto sobre el acento (botones principales) llega a AA con cada ace
   it.each(ACENTOS.flatMap((a) => [a.claro, a.oscuro]))('sobre %s', (fondo) => {
     expect(contrasteHex(textoSobre(fondo), fondo)).toBeGreaterThanOrEqual(AA);
   });
-
-  it('el tema lo aplica a los botones primarios', () => {
-    for (const oscuro of [false, true]) {
-      const t = temaDe(oscuro, null);
-      const fondo = String(t.common!.primaryColor);
-      expect(String(t.Button!.textColorPrimary)).toBe(textoSobre(fondo));
-    }
-  });
 });

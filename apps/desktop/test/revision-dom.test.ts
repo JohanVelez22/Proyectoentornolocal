@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { comprobarPregunta } from '../../../packages/core/src/lobo/seguridad';
 import { TIPOS_HALLAZGO, type ArregloPropuesto, type EventoRevision } from '@pel/core';
 import DialogoRevision from '../src/renderer/componentes/DialogoRevision.vue';
+import { solicitudes } from '../src/renderer/composables/solicitudes';
 import { textos } from '../src/renderer/i18n';
 import { useLobo } from '../src/renderer/stores/lobo';
 import {
@@ -118,6 +119,10 @@ describe('Revisar mi proyecto', () => {
     await vi.waitFor(() => expect(abrirUrl).toHaveBeenCalledWith('http://tienda.test/'));
     q('revision-ayuda')!.click();
     expect(useLobo(pinia).borrador).toContain('/roto-1');
+    q('revision-editar-ia')!.click();
+    expect(solicitudes.editarIa).toMatchObject({ sitioId: 's1' });
+    expect(solicitudes.editarIa!.texto).toContain('/roto-1');
+    expect(solicitudes.herramienta).toBe('editarIa');
     q('revision-copiar')!.click();
     await vi.waitFor(() => expect(copiar).toHaveBeenCalled());
     expect(copiar.mock.calls[0]![0]).toContain('/roto-5');

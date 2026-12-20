@@ -162,13 +162,13 @@ const descartar = (id?: string): Promise<unknown> =>
             {{ rellenar(t.programadoPara, { fecha: fecha(p.programado) }) }}
           </span>
           <div class="herr-fila">
-            <NButton ghost size="small" @click="posponer(p.id, 5)"
+            <NButton type="info" ghost size="small" @click="posponer(p.id, 5)"
               >{{ t.posponer }} {{ rellenar(t.posponerMin, { n: 5 }) }}</NButton
             >
-            <NButton ghost size="small" @click="posponer(p.id, 10)"
+            <NButton type="primary" ghost size="small" @click="posponer(p.id, 10)"
               >{{ t.posponer }} {{ rellenar(t.posponerMin, { n: 10 }) }}</NButton
             >
-            <NButton ghost size="small" @click="posponer(p.id, 60)"
+            <NButton type="warning" ghost size="small" @click="posponer(p.id, 60)"
               >{{ t.posponer }} {{ t.posponerHora }}</NButton
             >
             <NButton ghost size="small" @click="descartar(p.id)">{{ t.descartar }}</NButton>

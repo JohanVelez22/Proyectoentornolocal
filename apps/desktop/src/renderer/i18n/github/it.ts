@@ -7,6 +7,27 @@ export const githubIt = {
       'Il repository remoto è cambiato dopo la verifica: verifichi di nuovo prima di scaricare le modifiche.',
     'git.sin_seguir_pisados':
       'Ci sono file non tracciati che l’aggiornamento sovrascriverebbe: li sposti o li elimini prima di scaricare le modifiche. Non è stato toccato nulla.',
+    'git.subir_fallo': 'Invio non riuscito: {detalle}',
+    'agente.ruta': 'Questo percorso non è valido nel progetto: {ruta}',
+    'agente.secreto': '«{ruta}» contiene chiavi: l’IA non lo legge né lo modifica.',
+    'agente.grande': '«{ruta}» è troppo grande per modificarlo con l’IA.',
+    'agente.binario': '«{ruta}» non è un file di testo UTF-8 e resta com’è.',
+    'agente.no_existe': '«{ruta}» non è stato trovato nel progetto.',
+    'agente.no_se_pudo_escribir':
+      'Impossibile scrivere «{ruta}». Controlli che non sia aperto in un altro programma e di avere i permessi.',
+    'agente.sesion_no_existe': 'Quella conversazione non esiste più. Ne inizi una nuova.',
+    'agente.cambio_fuera':
+      '«{ruta}» è cambiato altrove e nulla è stato sovrascritto. Chieda di nuovo la modifica.',
+    'agente.peticion_vacia': 'Scriva che cosa vuole cambiare.',
+    'agente.ocupado': 'In questo progetto è già in corso una modifica. Attenda la fine o la fermi.',
+    'agente.proyecto_grande':
+      'Il progetto è troppo grande da copiare. Usi un modello di IA invece dell’abbonamento.',
+    'agente.asistente_cuota':
+      '{agente} dice che l’uso dell’abbonamento è esaurito. Attenda il rinnovo o ne scelga un altro.',
+    'agente.asistente_sesion':
+      '{agente} richiede l’accesso. Lo apra una volta in IA › Agenti, acceda e torni qui.',
+    'agente.asistente_fallo':
+      '{agente} non è riuscito a finire. Controlli che si apra bene in IA › Agenti e riprovi.',
     'git.ruta_sin_cambios': 'Questo file non ha più modifiche: aggiorni l’elenco.',
     'github.repo_invalido':
       'Scriva il repository come proprietario/nome o incolli il suo indirizzo di github.com.',
@@ -80,9 +101,7 @@ export const githubIt = {
     },
     repositorio: {
       boton: 'Vedi repository',
-      botonAyuda: 'Branch, cronologia e modifiche di questo progetto (sola lettura)',
       titulo: (nombre: string) => `Repository di ${nombre}`,
-      soloLectura: 'Sola lettura: questa vista non modifica nulla nel repository.',
       pestanaGrafo: 'Branch e cronologia',
       pestanaCambios: 'Modifiche',
       actualizar: 'Aggiorna',

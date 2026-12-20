@@ -149,7 +149,7 @@ function preguntar(): void {
         <NButton size="small" type="info" ghost data-comprobar @click="comprobar">{{
           tf.comprobar
         }}</NButton>
-        <NButton size="small" type="info" ghost data-preguntar @click="preguntar">
+        <NButton type="primary" size="small" ghost data-preguntar @click="preguntar">
           <template #icon
             ><NIcon><ChatbubbleEllipsesOutline /></NIcon
           ></template>

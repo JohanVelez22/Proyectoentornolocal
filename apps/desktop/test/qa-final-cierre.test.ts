@@ -83,7 +83,10 @@ describe('QA final del cierre', () => {
     expect(css).toMatch(
       /\.n-tag\.n-tag--warning-type \{\s*color: var\(--wc-etiqueta-aviso, #8a5300\)/,
     );
-    expect(css).toMatch(/\.n-button--disabled\.n-button--success-type/);
+    // Desactivado se ve igual en todos los colores: contorno fino y texto apagado.
+    expect(css).toMatch(
+      /\.n-button\.n-button--disabled[^{]*\{[^}]*color: var\(--wc-texto-secundario\)/,
+    );
     const pestanas = fuente('componentes', 'SubPestanas.vue');
     expect(pestanas).toMatch(/\.sub-pestanas :deep\(\.n-tabs-wrapper\) \{\s*flex-wrap: wrap;/);
     expect(fuente('vistas', 'Ia.vue')).toContain('<SubPestanas');

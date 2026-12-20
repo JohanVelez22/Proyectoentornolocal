@@ -7,6 +7,27 @@ export const githubPt = {
       'O repositório remoto mudou desde a revisão: revise novamente antes de trazer alterações.',
     'git.sin_seguir_pisados':
       'Há arquivos não rastreados que a atualização sobrescreveria: mova-os ou apague-os antes de trazer alterações. Nada foi alterado.',
+    'git.subir_fallo': 'Não foi possível enviar: {detalle}',
+    'agente.ruta': 'Esse caminho não é válido dentro do projeto: {ruta}',
+    'agente.secreto': '«{ruta}» guarda chaves: a IA não o lê nem o altera.',
+    'agente.grande': '«{ruta}» é grande demais para editar com IA.',
+    'agente.binario': '«{ruta}» não é um arquivo de texto UTF-8 e fica como está.',
+    'agente.no_existe': '«{ruta}» não foi encontrado no projeto.',
+    'agente.no_se_pudo_escribir':
+      'Não foi possível gravar «{ruta}». Verifique se não está aberto em outro programa e se você tem permissão.',
+    'agente.sesion_no_existe': 'Essa conversa não existe mais. Comece uma nova.',
+    'agente.cambio_fuera':
+      '«{ruta}» mudou fora daqui e nada foi sobrescrito. Peça a mudança de novo.',
+    'agente.peticion_vacia': 'Escreva o que você quer mudar.',
+    'agente.ocupado': 'Já há uma mudança em andamento neste projeto. Espere terminar ou pare-a.',
+    'agente.proyecto_grande':
+      'O projeto é grande demais para copiar. Use um modelo de IA em vez da assinatura.',
+    'agente.asistente_cuota':
+      '{agente} diz que o uso da sua assinatura acabou. Espere renovar ou escolha outro.',
+    'agente.asistente_sesion':
+      '{agente} precisa que você entre na conta. Abra-o uma vez em IA › Agentes, entre e volte.',
+    'agente.asistente_fallo':
+      '{agente} não conseguiu terminar. Verifique se ele abre bem em IA › Agentes e tente de novo.',
     'git.ruta_sin_cambios': 'Esse arquivo já não tem alterações: atualize a lista.',
     'github.repo_invalido':
       'Escreva o repositório como dono/nome ou cole o endereço do github.com.',
@@ -79,9 +100,7 @@ export const githubPt = {
     },
     repositorio: {
       boton: 'Ver repositório',
-      botonAyuda: 'Ramificações, histórico e alterações deste projeto (somente leitura)',
       titulo: (nombre: string) => `Repositório de ${nombre}`,
-      soloLectura: 'Somente leitura: esta visão não altera nada no repositório.',
       pestanaGrafo: 'Ramificações e histórico',
       pestanaCambios: 'Alterações',
       actualizar: 'Atualizar',

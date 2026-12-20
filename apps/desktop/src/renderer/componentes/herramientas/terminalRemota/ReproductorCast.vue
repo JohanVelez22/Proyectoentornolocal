@@ -172,7 +172,7 @@ onBeforeUnmount(() => {
           }}
         </span>
         <span class="hueco" />
-        <NButton v-if="ruta" size="small" type="primary" ghost @click="emit('subir', ruta)">
+        <NButton v-if="ruta" type="info" size="small" ghost @click="emit('subir', ruta)">
           {{ t.subir }}
         </NButton>
       </template>

@@ -2969,6 +2969,8 @@ export const itExtra: TextosParciales = {
       editorPdf: editoresIt.lista,
       utilidadesTerminal: piezasTerminalIt.lista,
       github: r19It.githubFicha,
+      editarIa: r19It.editarIaFicha,
+      revisarProyecto: r19It.revisarFicha,
       saludDiscos: {
         nombre: 'Salute dei dischi',
         descripcion: 'Stato di ogni disco, i suoi eventi e come si decide il verdetto.',

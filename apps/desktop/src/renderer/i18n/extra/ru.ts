@@ -2926,6 +2926,8 @@ export const ruExtra: TextosParciales = {
       editorPdf: editoresRu.lista,
       utilidadesTerminal: piezasTerminalRu.lista,
       github: r19Ru.githubFicha,
+      editarIa: r19Ru.editarIaFicha,
+      revisarProyecto: r19Ru.revisarFicha,
       saludDiscos: {
         nombre: 'Состояние дисков',
         descripcion: 'Состояние каждого диска, его события и как выносится вердикт.',

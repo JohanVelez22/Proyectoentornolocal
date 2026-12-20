@@ -7,6 +7,28 @@ export const githubDe = {
       'Das Remote-Repository hat sich seit der Prüfung geändert: Prüfen Sie erneut, bevor Sie Änderungen abrufen.',
     'git.sin_seguir_pisados':
       'Es gibt nicht verfolgte Dateien, die durch die Aktualisierung überschrieben würden: Verschieben oder löschen Sie sie, bevor Sie Änderungen abrufen. Es wurde nichts verändert.',
+    'git.subir_fallo': 'Hochladen fehlgeschlagen: {detalle}',
+    'agente.ruta': 'Dieser Pfad ist im Projekt nicht gültig: {ruta}',
+    'agente.secreto': '„{ruta}“ enthält Schlüssel: Die KI liest und ändert es nicht.',
+    'agente.grande': '„{ruta}“ ist zu groß, um es mit KI zu bearbeiten.',
+    'agente.binario': '„{ruta}“ ist keine UTF-8-Textdatei und bleibt unverändert.',
+    'agente.no_existe': '„{ruta}“ wurde im Projekt nicht gefunden.',
+    'agente.no_se_pudo_escribir':
+      '„{ruta}“ konnte nicht geschrieben werden. Prüfen Sie, ob es in einem anderen Programm offen ist und ob Sie Rechte haben.',
+    'agente.sesion_no_existe': 'Diese Unterhaltung gibt es nicht mehr. Beginnen Sie eine neue.',
+    'agente.cambio_fuera':
+      '„{ruta}“ wurde woanders geändert; es wurde nichts überschrieben. Bitten Sie erneut um die Änderung.',
+    'agente.peticion_vacia': 'Schreiben Sie, was Sie ändern möchten.',
+    'agente.ocupado':
+      'In diesem Projekt läuft bereits eine Änderung. Warten Sie oder halten Sie sie an.',
+    'agente.proyecto_grande':
+      'Das Projekt ist zum Kopieren zu groß. Nutzen Sie ein KI-Modell statt des Abos.',
+    'agente.asistente_cuota':
+      '{agente} meldet, dass das Kontingent Ihres Abos aufgebraucht ist. Warten Sie auf die Erneuerung oder wählen Sie einen anderen.',
+    'agente.asistente_sesion':
+      '{agente} benötigt Ihre Anmeldung. Öffnen Sie es einmal unter KI › Agenten, melden Sie sich an und kommen Sie zurück.',
+    'agente.asistente_fallo':
+      '{agente} konnte nicht abschließen. Prüfen Sie unter KI › Agenten, ob es korrekt öffnet, und versuchen Sie es erneut.',
     'git.ruta_sin_cambios': 'Diese Datei hat keine Änderungen mehr: Aktualisieren Sie die Liste.',
     'github.repo_invalido':
       'Geben Sie das Repository als Besitzer/Name ein oder fügen Sie seine github.com-Adresse ein.',
@@ -83,9 +105,7 @@ export const githubDe = {
     },
     repositorio: {
       boton: 'Repository ansehen',
-      botonAyuda: 'Branches, Verlauf und Änderungen dieses Projekts (nur Lesezugriff)',
       titulo: (nombre: string) => `Repository von ${nombre}`,
-      soloLectura: 'Nur Lesezugriff: Diese Ansicht ändert nichts am Repository.',
       pestanaGrafo: 'Branches und Verlauf',
       pestanaCambios: 'Änderungen',
       actualizar: 'Aktualisieren',

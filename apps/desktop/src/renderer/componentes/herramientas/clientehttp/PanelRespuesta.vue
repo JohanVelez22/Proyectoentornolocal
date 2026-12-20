@@ -98,7 +98,6 @@ function tamano(n: number): string {
               <NButton
                 v-if="respuesta.cuerpo.json !== null"
                 size="small"
-                type="info"
                 ghost
                 @click="crudo = !crudo"
                 >{{ crudo ? t.formato : t.crudo }}</NButton

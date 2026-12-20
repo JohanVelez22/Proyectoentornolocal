@@ -219,7 +219,7 @@ function instalar(): void {
         </NButton>
         <NButton
           v-if="!estado.buildTools"
-          type="success"
+          type="primary"
           size="small"
           ghost
           :disabled="bloqueado"

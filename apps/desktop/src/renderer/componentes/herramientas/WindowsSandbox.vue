@@ -47,7 +47,7 @@ const ts = textos.sandbox;
 const tp = textos.p3.sandbox;
 const tw = textos.herramientas.wsl;
 const t17 = textos.r17.sandbox;
-const { ejecutar, ocupado } = useAccion();
+const { ejecutar, leerDatos, ocupado } = useAccion();
 const segundosActivar = useCronometroSegun(() => ocupado('activar'));
 
 const ORDEN_DISM =
@@ -72,7 +72,7 @@ const tipoEtiqueta = computed(() => {
 });
 
 async function cargar(): Promise<void> {
-  const e = await ejecutar('estado', () => api().sandbox.estadoGuiado());
+  const e = await leerDatos('estado', () => api().sandbox.estadoGuiado());
   if (!e) return;
   estado.value = e;
   reinicioMs.value = e.reinicioProgramadoMs;
@@ -288,7 +288,7 @@ function confirmar(): void {
     <p class="herr-tenue">{{ t.intro }}</p>
 
     <div class="herr-fila">
-      <NTag v-if="clave" :type="tipoEtiqueta" data-testid="sandbox-etapa">{{
+      <NTag v-if="clave" size="small" :type="tipoEtiqueta" data-testid="sandbox-etapa">{{
         t.estados[clave]
       }}</NTag>
       <span v-else class="herr-tenue" role="status">{{ t.comprobando }}</span>

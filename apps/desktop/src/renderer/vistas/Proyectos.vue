@@ -327,7 +327,7 @@ onMounted(() => {
         ></template>
         {{ textos.nuevoProyecto.boton }}
       </NButton>
-      <NButton type="primary" ghost @click="nuevo">
+      <NButton type="info" ghost @click="nuevo">
         <template #icon
           ><NIcon><FolderOpen /></NIcon
         ></template>

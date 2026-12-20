@@ -16,7 +16,7 @@ import { rellenar } from '../../utilidades/equipo';
  * La ventana no toca el registro: todo pasa por el núcleo con valores acotados.
  */
 const t = textos.herramientas.entorno.editorPath;
-const { ejecutar, ocupado } = useAccion();
+const { ejecutar, leerDatos, ocupado } = useAccion();
 
 const ambito = ref<AmbitoPath>('usuario');
 const estado = ref<EstadoPath | null>(null);
@@ -48,7 +48,7 @@ const puedeGuardar = computed(
 
 async function cargar(): Promise<void> {
   guardadoOk.value = false;
-  const e = await ejecutar('cargar', () => api().path.leer(ambito.value));
+  const e = await leerDatos('cargar', () => api().path.leer(ambito.value));
   if (!e) return;
   estado.value = e;
   trabajo.value = partir(e.valor);
@@ -251,7 +251,7 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
         :placeholder="t.anadirEscrita"
         @keydown.enter="anadirEscrita"
       />
-      <NButton type="success" ghost size="small" :disabled="!nueva.trim()" @click="anadirEscrita">{{
+      <NButton type="primary" ghost size="small" :disabled="!nueva.trim()" @click="anadirEscrita">{{
         t.anadir
       }}</NButton>
     </div>
@@ -264,7 +264,7 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
         @click="quitarInexistentes"
         >{{ rellenar(t.quitarInexistentes, { n: inexistentes }) }}</NButton
       >
-      <NButton type="error" size="small" ghost :disabled="!repetidas" @click="quitarRepetidas">{{
+      <NButton type="warning" size="small" ghost :disabled="!repetidas" @click="quitarRepetidas">{{
         rellenar(t.quitarRepetidas, { n: repetidas })
       }}</NButton>
     </div>

@@ -437,7 +437,7 @@ const mmss = (s: number): string =>
           <NButton type="success" ghost :disabled="texto === ''" @click="guardar('txt')">{{
             t.guardarTxt
           }}</NButton>
-          <NButton type="success" ghost :disabled="resultado.srt === ''" @click="guardar('srt')">{{
+          <NButton type="primary" ghost :disabled="resultado.srt === ''" @click="guardar('srt')">{{
             t.guardarSrt
           }}</NButton>
         </div>

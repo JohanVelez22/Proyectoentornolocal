@@ -44,11 +44,11 @@ describe('guía de botones: Versiones y IA › Agentes', () => {
     expect(instalar).toMatch(/\sghost\b/);
   });
 
-  it('la tarjeta de agente no usa botones de 22 px y «Conectar» es la principal de su estado (P2)', () => {
+  it('la tarjeta de agente no usa botones de 22 px y «Conectar» va en azul, distinta de «Abrir» (P2)', () => {
     const s = fuente('componentes', 'TarjetaAgente.vue');
     expect(s).not.toContain('size="tiny"');
     const conectar = [...s.matchAll(/<NButton[^>]*emit\('conectar'\)[^>]*>/gs)][0]?.[0] ?? '';
-    expect(conectar).toContain('type="primary"');
+    expect(conectar).toContain('type="info"');
     expect(conectar).not.toContain('quaternary');
     expect(s).toContain(GUIA_BOTONES.iconos.conectar);
   });

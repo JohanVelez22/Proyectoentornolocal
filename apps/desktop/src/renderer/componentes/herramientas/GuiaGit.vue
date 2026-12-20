@@ -6,6 +6,7 @@ import { estadoGuia } from '../../composables/estadoGuias';
 import { useCopiar } from '../../composables/useHerramienta';
 import { idioma, textos } from '../../i18n';
 import IlustracionVacia from '../IlustracionVacia.vue';
+import Segmentos from '../Segmentos.vue';
 import BotonExportarGuia from './BotonExportarGuia.vue';
 import {
   contenidoGit,
@@ -31,6 +32,19 @@ const estado = estadoGuia('git', {
 const modo = toRef(estado, 'modo');
 const consulta = toRef(estado, 'consulta');
 const grupo = toRef(estado, 'grupo');
+const opcionesModo = computed(() => [
+  { valor: 'guia' as const, etiqueta: t.verGuia, prueba: 'git-modo-guia' },
+  { valor: 'laboratorio' as const, etiqueta: t.verLaboratorio, prueba: 'git-modo-laboratorio' },
+  { valor: 'simulador' as const, etiqueta: t.verSimulador, prueba: 'git-modo-simulador' },
+]);
+const opcionesGrupo = computed(() => [
+  { valor: 'todos' as const, etiqueta: t.todos },
+  ...GRUPOS_GIT.map((g) => ({ valor: g, etiqueta: t.grupos[g] })),
+]);
+const grupoElegido = computed({
+  get: () => grupo.value ?? 'todos',
+  set: (g) => (grupo.value = g === 'todos' ? null : g),
+});
 
 /** El documento lleva todos los temas, no solo los que deja ver la búsqueda. */
 const componerExportacion = (): string =>
@@ -51,38 +65,7 @@ const temas = computed(() =>
 <template>
   <div class="herr">
     <BotonExportarGuia v-if="modo === 'guia'" guia="git" :componer="componerExportacion" />
-    <div class="herr-fila" role="group">
-      <NButton
-        size="small"
-        :type="modo === 'guia' ? 'primary' : 'default'"
-        :secondary="modo === 'guia'"
-        :aria-pressed="modo === 'guia'"
-        data-testid="git-modo-guia"
-        @click="modo = 'guia'"
-      >
-        {{ t.verGuia }}
-      </NButton>
-      <NButton
-        size="small"
-        :type="modo === 'laboratorio' ? 'primary' : 'default'"
-        :secondary="modo === 'laboratorio'"
-        :aria-pressed="modo === 'laboratorio'"
-        data-testid="git-modo-laboratorio"
-        @click="modo = 'laboratorio'"
-      >
-        {{ t.verLaboratorio }}
-      </NButton>
-      <NButton
-        size="small"
-        :type="modo === 'simulador' ? 'primary' : 'default'"
-        :secondary="modo === 'simulador'"
-        :aria-pressed="modo === 'simulador'"
-        data-testid="git-modo-simulador"
-        @click="modo = 'simulador'"
-      >
-        {{ t.verSimulador }}
-      </NButton>
-    </div>
+    <Segmentos v-model="modo" :opciones="opcionesModo" :etiqueta="t.buscar" />
 
     <SimuladorGit v-if="modo === 'simulador'" />
     <LaboratorioGit v-else-if="modo === 'laboratorio'" />
@@ -94,28 +77,7 @@ const temas = computed(() =>
         ></template>
       </NInput>
 
-      <div class="herr-fila" role="group">
-        <NButton
-          size="tiny"
-          :type="grupo === null ? 'primary' : 'default'"
-          :secondary="grupo === null"
-          :aria-pressed="grupo === null"
-          @click="grupo = null"
-        >
-          {{ t.todos }}
-        </NButton>
-        <NButton
-          v-for="g in GRUPOS_GIT"
-          :key="g"
-          size="tiny"
-          :type="grupo === g ? 'primary' : 'default'"
-          :secondary="grupo === g"
-          :aria-pressed="grupo === g"
-          @click="grupo = g"
-        >
-          {{ t.grupos[g] }}
-        </NButton>
-      </div>
+      <Segmentos v-model="grupoElegido" :opciones="opcionesGrupo" :etiqueta="t.buscar" />
 
       <p class="herr-tenue" aria-live="polite">{{ t.resultados(temas.length) }}</p>
 

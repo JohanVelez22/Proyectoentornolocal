@@ -92,11 +92,12 @@ const tarde = computed(() => partes.value.h >= 12);
       @blur="leerMinutos"
       @keydown="flecha($event, 'mi')"
     />
-    <div v-if="usa12Horas" class="periodos">
+    <div v-if="usa12Horas" class="periodos wc-segmentos" role="radiogroup">
       <button
         type="button"
-        class="periodo"
-        :aria-pressed="!tarde"
+        role="radio"
+        class="periodo wc-segmento"
+        :aria-checked="!tarde"
         :disabled="deshabilitado"
         data-testid="hora-am"
         @click="poner(partes.h % 12, partes.mi)"
@@ -105,8 +106,9 @@ const tarde = computed(() => partes.value.h >= 12);
       </button>
       <button
         type="button"
-        class="periodo"
-        :aria-pressed="tarde"
+        role="radio"
+        class="periodo wc-segmento"
+        :aria-checked="tarde"
         :disabled="deshabilitado"
         data-testid="hora-pm"
         @click="poner((partes.h % 12) + 12, partes.mi)"
@@ -151,30 +153,10 @@ const tarde = computed(() => partes.value.h >= 12);
   background: color-mix(in srgb, var(--acento) 20%, transparent);
 }
 .periodos {
-  display: inline-flex;
-  gap: 2px;
   margin-left: var(--wc-esp-1);
 }
 .periodo {
-  min-height: 28px;
-  padding: 0 var(--wc-esp-2);
-  border: 0;
-  border-radius: var(--wc-radio-sm);
-  background: transparent;
-  color: var(--wc-texto-secundario);
-  font: inherit;
-  font-size: var(--wc-texto-sm);
   white-space: nowrap;
-  cursor: pointer;
-}
-.periodo[aria-pressed='true'] {
-  background: color-mix(in srgb, var(--acento) 20%, transparent);
-  color: var(--wc-texto-principal);
-  font-weight: 600;
-}
-.periodo:focus-visible {
-  outline: 2px solid var(--acento);
-  outline-offset: -1px;
 }
 .campo-hora :disabled {
   opacity: 0.55;

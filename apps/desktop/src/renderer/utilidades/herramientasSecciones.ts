@@ -42,7 +42,9 @@ export type TarjetaConPestanas = keyof typeof PESTANAS_TARJETA;
 export const TARJETAS_POR_SECCION: Record<SeccionHerramientas, readonly string[]> = {
   codigo: [
     'editor',
+    'editarIa',
     'github',
+    'revisarProyecto',
     'buscar',
     'comparar',
     'regex',
@@ -142,6 +144,8 @@ export function resolverHerramienta(id: string): DestinoHerramienta | null {
  * «grabar»…) van traducidas en `textos.qa022.palabrasClave`.
  */
 export const CLAVES_TECNICAS: Readonly<Record<string, string>> = {
+  editarIa: 'antigravity cursor codex copilot claude code agente agent diff vibe coding programar',
+  revisarProyecto: 'test testing tests qa bug bugs debug lighthouse 404 500',
   github: 'git stars issues pull request fork release commit',
   cripto: 'md5 sha1 sha256 sha512 bcrypt base64 jwt uuid hmac url',
   infoArchivo: 'md5 sha1 sha256 checksum mime',
@@ -223,7 +227,7 @@ export function pajarTarjeta(
 }
 
 /** Herramientas que piden el panel más ancho posible (visores y editores). */
-export const HERRAMIENTAS_MUY_ANCHAS: readonly string[] = ['editorPdf', 'editor'];
+export const HERRAMIENTAS_MUY_ANCHAS: readonly string[] = ['editorPdf', 'editor', 'editarIa'];
 
 /**
  * Herramientas que necesitan el panel mediano: dos columnas, tablas, listas largas o guías. Las
@@ -233,6 +237,8 @@ export const HERRAMIENTAS_MUY_ANCHAS: readonly string[] = ['editorPdf', 'editor'
  */
 export const HERRAMIENTAS_ANCHAS: readonly string[] = [
   'github',
+  'revisarProyecto',
+  'editarIa',
   'editorPdf',
   'diff',
   'diffCarpetas',

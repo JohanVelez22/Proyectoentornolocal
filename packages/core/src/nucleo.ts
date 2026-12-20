@@ -549,6 +549,14 @@ import {
   type OpcionesPublicar,
   type ResultadoPublicar,
 } from './git/publicarGithub';
+import {
+  GuardadorGit,
+  type IdentidadGit,
+  type MovimientoGit,
+  type ResultadoPreparar,
+  type ResultadoSubir,
+} from './git/guardarGit';
+import { ServicioAgente, SesionesAgente } from './agenteCodigo';
 import { SesionDispositivoGh, type EstadoDispositivo } from './git/sesionGithub';
 import { SondeoAvisosGithub, urlGithubSegura, type EstadoSondeoGithub } from './git/avisosGithub';
 import { Metricas, type MuestraSistema } from './monitor/metricas';
@@ -818,6 +826,7 @@ import type { Lanzador, MuestraPlataforma } from './plataforma/tipos';
 import { PUERTO_ADMINER, PUERTO_PHPMYADMIN } from './nginx/principal';
 import {
   comprobarSitio,
+  urlPortada,
   estadoPrimerosPasos,
   planPrimerosPasos,
   type ComprobacionSitio,
@@ -5273,6 +5282,20 @@ export class Nucleo {
     return (await this.config.leer()).p4;
   }
 
+  private agenteServ: ServicioAgente | null = null;
+  /** El agente que propone cambios en los proyectos (nada se escribe sin aceptarlo). */
+  get agenteCodigo(): ServicioAgente {
+    return (this.agenteServ ??= new ServicioAgente({
+      sesiones: new SesionesAgente({ carpeta: () => this.rutas.agenteCodigo() }),
+      sitio: async (id) => {
+        const s = await this.sitioPorId(id);
+        return { carpeta: s.carpeta, tipo: s.tipo };
+      },
+      asistentes: () => this.agentes.estado(),
+      ejecutable: (id) => this.agentes.ejecutable(id),
+    }));
+  }
+
   crearChat(): ServicioChat {
     return new ServicioChat({
       almacen: new AlmacenChat({
@@ -6688,6 +6711,59 @@ export class Nucleo {
     return this.publicadorGithub.analizar(carpeta, gitignore ? { gitignore } : {});
   }
 
+  private guardadorGit(): GuardadorGit {
+    return new GuardadorGit({
+      exec: this.exec,
+      git: this.git,
+      entornoPush: (gh, url, token) => this.publicadorGithub.entornoPush(gh, url, token),
+    });
+  }
+
+  /** Mete o saca archivos del próximo commit (nunca los que parecen guardar claves). */
+  async prepararGit(
+    sitioId: string,
+    rutas: readonly string[],
+    incluir: boolean,
+  ): Promise<ResultadoPreparar> {
+    const carpeta = (await this.sitioPorId(sitioId)).carpeta;
+    return this.guardadorGit().preparar(carpeta, rutas, incluir);
+  }
+
+  /** Subidas y recepciones de commits anotadas en este equipo. */
+  async movimientosGit(sitioId: string): Promise<MovimientoGit[]> {
+    return this.guardadorGit().movimientos((await this.sitioPorId(sitioId)).carpeta);
+  }
+
+  /** Quién firma los commits del proyecto. */
+  async identidadGit(sitioId: string): Promise<IdentidadGit> {
+    return this.guardadorGit().identidad((await this.sitioPorId(sitioId)).carpeta);
+  }
+
+  async guardarIdentidadGit(
+    sitioId: string,
+    nombre: string,
+    correo: string,
+  ): Promise<IdentidadGit> {
+    const carpeta = (await this.sitioPorId(sitioId)).carpeta;
+    return this.guardadorGit().guardarIdentidad(carpeta, nombre, correo);
+  }
+
+  /** Sube los commits de la rama actual (push normal, una subida a la vez). */
+  async subirGit(
+    sitioId: string,
+    o: { token?: string; confirmado: boolean },
+  ): Promise<ResultadoSubir> {
+    if (this.publicando) {
+      throw new ErrorWolf('github.publicar_en_curso', 'Ya hay una publicación en curso.');
+    }
+    this.publicando = true;
+    try {
+      return await this.guardadorGit().subir((await this.sitioPorId(sitioId)).carpeta, o);
+    } finally {
+      this.publicando = false;
+    }
+  }
+
   private publicando = false;
 
   /** Publica el proyecto en un repositorio nuevo de GitHub (una publicación a la vez). */
@@ -6911,6 +6987,25 @@ export class Nucleo {
       // Sin árbol de procesos solo cuentan los PID directos.
     }
     return res;
+  }
+
+  /**
+   * La dirección del sitio y nada más: para la vista en vivo de «Editar con IA», que no puede esperar
+   * a la comprobación completa (dueños de los puertos, portada…) cada vez que se abre.
+   */
+  async direccionSitio(sitioId: string): Promise<string> {
+    const config = await this.config.leer();
+    const sitio = config.sitios.find((s) => s.id === sitioId);
+    if (!sitio) {
+      throw new ErrorWolf('proyectos.argumento_invalido', 'El sitio no existe.', {
+        campo: 'sitio',
+      });
+    }
+    return urlPortada(
+      sitio.dominio,
+      sitio.https,
+      sitio.https ? config.https.puerto : config.servicios.nginx.puerto,
+    );
   }
 
   /**

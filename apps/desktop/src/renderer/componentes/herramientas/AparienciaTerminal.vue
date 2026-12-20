@@ -20,7 +20,7 @@ import VistaDiff from './VistaDiff.vue';
  */
 const t = textos.herramientas.aparienciaTerm;
 const ta = textos.herramientas.archivoAjeno;
-const { ejecutar, ocupado } = useAccion();
+const { ejecutar, leerDatos, ocupado } = useAccion();
 
 const destinos = ref<EstadoDestinoApariencia[]>([]);
 const acrilico = ref(true);
@@ -35,7 +35,7 @@ const panel = ref<{
 const hayTerminal = computed(() => destinos.value.some((d) => d.estado !== 'sin-archivo'));
 
 async function cargar(): Promise<void> {
-  const d = await ejecutar('apariencia-estado', () =>
+  const d = await leerDatos('apariencia-estado', () =>
     api().herramientas.aparienciaTerminalEstado(),
   );
   if (!d) return;

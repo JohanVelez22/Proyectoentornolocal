@@ -19,7 +19,15 @@ import { escribirAtomico } from '../sitios/urlbase';
 import { FECHA_TABLA_PRECIOS, costeEstimadoUsd } from './preciosIa';
 import type { ClienteIa } from './proveedores';
 
-export const ORIGENES_USO_IA = ['zenpas', 'chat', 'telegram', 'combo', 'prueba', 'commit'] as const;
+export const ORIGENES_USO_IA = [
+  'zenpas',
+  'chat',
+  'telegram',
+  'combo',
+  'prueba',
+  'commit',
+  'agente',
+] as const;
 export type OrigenUsoIa = (typeof ORIGENES_USO_IA)[number];
 
 /** Retención y topes del archivo. */

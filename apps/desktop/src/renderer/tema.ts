@@ -4,7 +4,7 @@ import { SUPERFICIES } from '../shared/superficies';
 import { materialDe, variablesMaterial } from './material';
 import { popupDe, popupsNaive, variablesPopup } from './popups';
 import { resolverTema, type TemaResuelto } from './temas';
-import { contraste, fundir, mezclar, rgba, textoSobre } from './utilidades/colores';
+import { contraste, fundir, mezclar, rgba } from './utilidades/colores';
 
 export { SUPERFICIES };
 export { contraste, mezclar, rgba, textoSobre } from './utilidades/colores';
@@ -98,22 +98,6 @@ function tipo(nombre: string, c: string, oscuro: boolean): Record<string, string
   };
 }
 
-/** Texto de los botones rellenos de cada tipo: blanco u oscuro, el que dé más contraste. */
-function textoBotones(r: TemaResuelto): Record<string, string> {
-  const res: Record<string, string> = {};
-  const tipos: Record<string, string> = {
-    Primary: r.sobrePrimario,
-    Info: textoSobre(r.estado.info),
-    Success: textoSobre(r.estado.ok),
-    Warning: textoSobre(r.estado.aviso),
-    Error: textoSobre(r.estado.error),
-  };
-  for (const [t, sobre] of Object.entries(tipos)) {
-    for (const e of ['', 'Hover', 'Pressed', 'Focus']) res[`textColor${e}${t}`] = sobre;
-  }
-  return res;
-}
-
 /** El color de la tarjeta como sólido: en los temas con cristal es translúcida y se usa su base. */
 const tarjetaSolida = (r: TemaResuelto): string =>
   r.tarjeta.startsWith('#') ? r.tarjeta : r.oscuro ? '#171a2a' : '#fcfcfd';
@@ -144,6 +128,53 @@ export function textoBotonesSinRelleno(r: TemaResuelto): Record<string, string> 
   };
   for (const [t, c] of Object.entries(tipos)) {
     for (const e of ['', 'Hover', 'Pressed', 'Focus']) res[`textColorGhost${e}${t}`] = c;
+  }
+  return res;
+}
+
+/**
+ * La acción principal de un bloque (`type` sin `ghost`): cristal teñido de su color en vez de color
+ * sólido (19-dic). Un relleno vivo cansaba la vista y desentonaba con los botones en contorno de su
+ * fila; aquí comparten borde y texto, y la principal se distingue por el tinte. El texto se aclara u
+ * oscurece lo justo para llegar a 4,5:1 sobre el tinte más fuerte (pulsado), en todos los temas.
+ */
+export function botonesPrincipales(r: TemaResuelto): Record<string, string> {
+  const res: Record<string, string> = {};
+  const base = tarjetaSolida(r);
+  const sinRelleno = textoBotonesSinRelleno(r);
+  const tipos: [string, string, string][] = [
+    ['Primary', r.primario, r.primario],
+    ['Info', r.estado.info, sinRelleno['textColorGhostInfo']!],
+    ['Success', r.estado.ok, r.textoEstado.ok],
+    ['Warning', r.estado.aviso, r.textoEstado.aviso],
+    ['Error', r.estado.error, r.textoEstado.error],
+  ];
+  const tinte: [string, number][] = r.oscuro
+    ? [
+        ['', 0.2],
+        ['Focus', 0.2],
+        ['Hover', 0.28],
+        ['Pressed', 0.34],
+      ]
+    : [
+        ['', 0.12],
+        ['Focus', 0.12],
+        ['Hover', 0.18],
+        ['Pressed', 0.24],
+      ];
+  for (const [t, color, inicial] of tipos) {
+    const fuerte = fundir(color, tinte[3]![1], base);
+    let texto = inicial;
+    for (let i = 0; i < 24 && contraste(texto, fuerte) < 4.6; i++)
+      texto = mezclar(texto, r.oscuro ? 0.06 : -0.06);
+    // Con un acento muy claro ni el blanco basta: se rebaja el tinte pulsado.
+    for (const [e, q] of tinte) {
+      let p = q;
+      while (p > 0.1 && contraste(texto, fundir(color, p, base)) < 4.6) p -= 0.02;
+      res[`color${e}${t}`] = fundir(color, p, base);
+      res[`textColor${e}${t}`] = texto;
+    }
+    res[`colorDisabled${t}`] = 'transparent';
   }
   return res;
 }
@@ -212,7 +243,8 @@ export function bordeDeCampo(r: TemaResuelto): string {
 
 /**
  * Bordes de controles (WCAG 1.4.11, ≥ 3:1): campos, selectores, casillas, radios e interruptores.
- * Los botones conservan el borde suave: su texto ya los identifica.
+ * Los botones neutros llevan el mismo borde (19-dic): con el suave parecían texto suelto al lado de
+ * los de color.
  */
 function bordesDeControl(r: TemaResuelto): GlobalThemeOverrides {
   const b = `1px solid ${bordeDeCampo(r)}`;
@@ -220,11 +252,14 @@ function bordesDeControl(r: TemaResuelto): GlobalThemeOverrides {
   // Con el foco, el borde se engrosa a 2 px del mismo color, sin el halo aparte de Naive (doble borde).
   const foco = `0 0 0 1px ${r.primario}`;
   return {
+    Button: { border: b, borderDisabled: b },
     Input: {
       border: b,
       borderDisabled: b,
       borderFocus: `1px solid ${r.primario}`,
       boxShadowFocus: foco,
+      // Al pasar el ratón cambia el borde, no el fondo: Naive pondría un gris fijo.
+      colorHover: f.color,
       ...f,
     },
     InternalSelection: {
@@ -292,6 +327,7 @@ export function temaDe(
           borderColor: 'rgba(255, 255, 255, 0.85)',
         }
     : { color: r.tarjeta, borderColor: r.borde, actionColor: r.lateral };
+  const { Button: bordeBoton, ...controles } = bordesDeControl(r);
   const res: GlobalThemeOverrides = {
     common: {
       ...comunes,
@@ -327,8 +363,9 @@ export function temaDe(
       heightMedium: ALTO_CONTROL,
     },
     Button: {
+      ...bordeBoton,
       paddingMedium: '0 10px',
-      ...textoBotones(r),
+      ...botonesPrincipales(r),
       ...textoBotonesSinRelleno(r),
       // Los botones "secundarios" y las etiquetas tiñen su fondo con el color del tipo: con menos
       // tinte el texto del mismo color llega a 4.5:1 (con el 16 % de Naive se quedaba en 3.5–4.1:1).
@@ -359,7 +396,7 @@ export function temaDe(
     Steps: pasosLegibles(r.texto3),
     // Avisos con el mismo gesto en los 31 temas: tinte tenue, franja, icono y texto en AA.
     Alert: avisosTema(r),
-    ...bordesDeControl(r),
+    ...controles,
   };
   // La insignia de la campana: texto blanco sobre rojo (el rosa claro del error no da contraste).
   if (oscuro) res.Badge = { color: '#c42a43', textColor: '#ffffff' };

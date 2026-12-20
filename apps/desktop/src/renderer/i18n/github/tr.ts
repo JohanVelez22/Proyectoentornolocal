@@ -5,6 +5,27 @@ export const githubTr = {
       'Uzak depo kontrolden sonra değişti: değişiklikleri çekmeden önce lütfen yeniden kontrol edin.',
     'git.sin_seguir_pisados':
       'Güncellemenin üzerine yazacağı izlenmeyen dosyalar var: değişiklikleri çekmeden önce bunları taşıyın veya silin. Hiçbir şey değiştirilmedi.',
+    'git.subir_fallo': 'Gönderilemedi: {detalle}',
+    'agente.ruta': 'Bu yol proje içinde geçerli değil: {ruta}',
+    'agente.secreto': '“{ruta}” anahtar içeriyor: YZ onu okumaz ve değiştirmez.',
+    'agente.grande': '“{ruta}” YZ ile düzenlemek için çok büyük.',
+    'agente.binario': '“{ruta}” UTF-8 metin dosyası değil, olduğu gibi bırakılır.',
+    'agente.no_existe': '“{ruta}” projede bulunamadı.',
+    'agente.no_se_pudo_escribir':
+      '“{ruta}” yazılamadı. Başka bir programda açık olmadığını ve izniniz olduğunu kontrol edin.',
+    'agente.sesion_no_existe': 'Bu konuşma artık yok. Yenisini başlatın.',
+    'agente.cambio_fuera':
+      '“{ruta}” başka yerde değişti, üzerine yazılmadı. Değişikliği yeniden isteyin.',
+    'agente.peticion_vacia': 'Neyi değiştirmek istediğinizi yazın.',
+    'agente.ocupado': 'Bu projede zaten bir değişiklik sürüyor. Bitmesini bekleyin veya durdurun.',
+    'agente.proyecto_grande':
+      'Proje kopyalamak için çok büyük. Abonelik yerine bir YZ modeli kullanın.',
+    'agente.asistente_cuota':
+      '{agente}, abonelik kullanımınızın bittiğini söylüyor. Yenilenmesini bekleyin veya başkasını seçin.',
+    'agente.asistente_sesion':
+      '{agente} oturum açmanızı istiyor. YZ › Ajanlar bölümünde bir kez açıp oturum açın ve dönün.',
+    'agente.asistente_fallo':
+      '{agente} bitiremedi. YZ › Ajanlar bölümünde düzgün açıldığını kontrol edip yeniden deneyin.',
     'git.ruta_sin_cambios': 'Bu dosyada artık değişiklik yok: listeyi yenileyin.',
     'github.repo_invalido': 'Depoyu sahip/ad biçiminde yazın veya github.com adresini yapıştırın.',
     'github.limite': 'GitHub biraz beklemenizi istiyor. Birkaç dakika sonra yeniden deneyin.',
@@ -74,9 +95,7 @@ export const githubTr = {
     },
     repositorio: {
       boton: 'Depoyu görüntüle',
-      botonAyuda: 'Bu projenin dalları, geçmişi ve değişiklikleri (salt okunur)',
       titulo: (nombre: string) => `${nombre} deposu`,
-      soloLectura: 'Salt okunur: bu görünüm depoda hiçbir şeyi değiştirmez.',
       pestanaGrafo: 'Dallar ve geçmiş',
       pestanaCambios: 'Değişiklikler',
       actualizar: 'Yenile',

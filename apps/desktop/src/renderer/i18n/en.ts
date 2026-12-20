@@ -5971,6 +5971,8 @@ export const en: Textos = {
       editorPdf: editoresEn.lista,
       utilidadesTerminal: piezasTerminalEn.lista,
       github: r19En.githubFicha,
+      editarIa: r19En.editarIaFicha,
+      revisarProyecto: r19En.revisarFicha,
       saludDiscos: {
         nombre: 'Disk health',
         descripcion: 'Status of each disk, its events and how the verdict is decided.',

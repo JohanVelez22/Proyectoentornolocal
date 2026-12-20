@@ -26,7 +26,7 @@ const tg = textos.p3.ohMyPosh;
 /** Motivo de los botones desactivados, dicho junto a ellos y no solo lejos (F36). */
 const faltaPrograma = textos.errores.codigos['herramientas.ohmyposh_no_instalado'];
 const ta = textos.herramientas.archivoAjeno;
-const { ejecutar, ocupado } = useAccion();
+const { ejecutar, leerDatos, ocupado } = useAccion();
 const segundosInstalar = useCronometroSegun(() => ocupado('instalar'));
 
 /** Comando que la persona ejecuta si prefiere que el propio programa descargue la fuente. */
@@ -48,7 +48,7 @@ const perfilActual = computed(() => estado.value?.perfiles.find((p) => p.id === 
 const listo = computed(() => estado.value?.instalado === true && estado.value.integridad === 'ok');
 
 async function cargar(): Promise<void> {
-  const e = await ejecutar('estado', () => api().herramientas.ohMyPoshEstado());
+  const e = await leerDatos('estado', () => api().herramientas.ohMyPoshEstado());
   if (!e) return;
   estado.value = e;
   const preferido = e.perfiles.find((p) => p.instalado && p.id === 'pwsh7') ?? e.perfiles[1];
@@ -293,7 +293,7 @@ function abrirTerminal(): void {
               {{ ocupado('fuente') ? t.fuenteInstalando : t.fuenteInstalar }}
             </NButton>
             <small v-if="estado && !listo" class="herr-tenue">{{ faltaPrograma }}</small>
-            <NButton type="primary" ghost data-testid="omp-nerdfonts" @click="abrirNerdFonts">
+            <NButton type="info" ghost data-testid="omp-nerdfonts" @click="abrirNerdFonts">
               {{ t.fuenteSitio }}
             </NButton>
             <NButton type="primary" ghost data-testid="omp-terminal" @click="abrirTerminal">

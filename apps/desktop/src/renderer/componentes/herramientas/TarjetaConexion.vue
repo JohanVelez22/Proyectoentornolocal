@@ -7,6 +7,8 @@ import type { ConexionRed, InterfazConexion, ResultadoIpPublica } from '../../..
 import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
 import { useCopiar } from '../../composables/useHerramienta';
+import { mensajeDeError } from '../../utilidades/errores';
+import ErrorConAyuda from '../comun/ErrorConAyuda.vue';
 import { localeIntl, textos } from '../../i18n';
 import {
   conPrefijo,
@@ -22,18 +24,28 @@ import {
  */
 const t = textos.herramientas.miRed.conexion;
 const tp = textos.herramientas.miRed.equipos.perfil;
-const { ejecutar, ocupado } = useAccion();
+const { ejecutar, leerDatos, ocupado } = useAccion();
 const copiar = useCopiar();
 
 const conexion = ref<ConexionRed | null>(null);
+const error = ref('');
 const publica = ref<ResultadoIpPublica | null>(null);
 
 const enUso = computed(() => conexion.value?.enUso ?? null);
 const otras = computed(() => conexion.value?.otras ?? []);
 const ip = computed(() => (enUso.value ? ipPrincipal(enUso.value) : null));
 
+/** El fallo se queda en esta tarjeta, con «Reintentar» y la ayuda: no salta como aviso suelto. */
 async function leer(): Promise<void> {
-  const r = await ejecutar('leer', () => api().miRed.conexion());
+  const r = await leerDatos('leer', async () => {
+    try {
+      error.value = '';
+      return await api().miRed.conexion();
+    } catch (e) {
+      error.value = mensajeDeError(e);
+      return null;
+    }
+  });
   if (r) conexion.value = r;
 }
 
@@ -70,7 +82,6 @@ const asignacion = (i: InterfazConexion): string | null => {
       <div class="herr-fila">
         <NButton
           size="small"
-          type="info"
           ghost
           :disabled="!ip"
           data-testid="mi-red-conexion-copiar"
@@ -101,6 +112,14 @@ const asignacion = (i: InterfazConexion): string | null => {
     <div v-if="conexion === null && ocupado('leer')" role="status" :aria-label="t.leyendo">
       <NSkeleton text :repeat="3" />
     </div>
+    <ErrorConAyuda
+      v-else-if="error"
+      :mensaje="error"
+      :herramienta="textos.herramientas.miRed.conexion.titulo"
+      reintentar
+      :reintentando="ocupado('leer')"
+      @reintentar="leer"
+    />
     <NAlert
       v-else-if="conexion !== null && !enUso"
       type="warning"

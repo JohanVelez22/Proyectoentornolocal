@@ -2894,6 +2894,8 @@ export const trExtra: TextosParciales = {
       editorPdf: editoresTr.lista,
       utilidadesTerminal: piezasTerminalTr.lista,
       github: r19Tr.githubFicha,
+      editarIa: r19Tr.editarIaFicha,
+      revisarProyecto: r19Tr.revisarFicha,
       saludDiscos: {
         nombre: 'Disk sağlığı',
         descripcion: 'Her diskin durumu, olayları ve kararın nasıl verildiği.',

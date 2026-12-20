@@ -14,6 +14,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { api } from '../../../api';
 import { mensajeDeError, useAccion } from '../../../composables/useAccion';
 import { textos } from '../../../i18n';
+import Segmentos from '../../Segmentos.vue';
 import { codificaElCanvas } from '../../../utilidades/imagenCanvas';
 import {
   FORMATOS_SALIDA,
@@ -246,21 +247,15 @@ onBeforeUnmount(() => senal?.abort());
     <div v-if="ruta || lote.length">
       <div class="herr-etiqueta">{{ tc.destino }}</div>
       <div class="herr-fila">
-        <NButton
-          size="small"
-          :secondary="carpeta !== null"
-          :type="carpeta === null ? 'primary' : 'default'"
-          @click="carpeta = null"
-          >{{ tc.junto }}</NButton
-        >
-        <NButton
-          size="small"
-          :secondary="carpeta === null"
-          :type="carpeta !== null ? 'primary' : 'default'"
-          :loading="ocupado('carpeta')"
-          @click="elegirCarpeta"
-          >{{ tc.otraCarpeta }}</NButton
-        >
+        <Segmentos
+          :model-value="carpeta === null ? 'junto' : 'otra'"
+          :opciones="[
+            { valor: 'junto', etiqueta: tc.junto },
+            { valor: 'otra', etiqueta: tc.otraCarpeta },
+          ]"
+          :etiqueta="tc.destino"
+          @update:model-value="(v) => (v === 'junto' ? (carpeta = null) : elegirCarpeta())"
+        />
         <span v-if="carpeta" class="herr-tenue ruta">{{ carpeta }}</span>
       </div>
     </div>

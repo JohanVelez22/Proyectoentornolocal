@@ -85,7 +85,7 @@ function reportar(): void {
           ></template>
           {{ textos.acciones.reintentar }}
         </NButton>
-        <NButton size="small" type="info" ghost data-testid="pedir-ayuda-zenpas" @click="pedir">
+        <NButton type="primary" size="small" ghost data-testid="pedir-ayuda-zenpas" @click="pedir">
           <template #icon
             ><NIcon><ChatbubbleEllipsesOutline /></NIcon
           ></template>

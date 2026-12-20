@@ -228,7 +228,7 @@ onBeforeUnmount(() => {
               <div class="paso-acciones">
                 <NButton
                   size="small"
-                  type="primary"
+                  type="info"
                   :loading="comprobando"
                   :data-paso-reintentar="p.id"
                   @click="emit('reintentar', p.id)"
@@ -236,8 +236,8 @@ onBeforeUnmount(() => {
                 >
                 <!-- Errores con ayuda (15 dic): la pregunta queda escrita en Zen-Pas, sin enviarla. -->
                 <NButton
+                  type="primary"
                   size="small"
-                  type="info"
                   ghost
                   :data-paso-ayuda="p.id"
                   @click="pedirAyuda(p)"

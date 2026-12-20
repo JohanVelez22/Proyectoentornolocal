@@ -5,6 +5,28 @@ export const githubKo = {
       '확인 이후 원격 저장소가 변경되었습니다. 변경 사항을 가져오기 전에 다시 확인해 주세요.',
     'git.sin_seguir_pisados':
       '업데이트로 덮어써질 추적되지 않는 파일이 있습니다. 변경 사항을 가져오기 전에 이동하거나 삭제해 주세요. 아무것도 변경하지 않았습니다.',
+    'git.subir_fallo': '푸시하지 못했습니다: {detalle}',
+    'agente.ruta': '프로젝트 안에서 쓸 수 없는 경로입니다: {ruta}',
+    'agente.secreto': '“{ruta}”에는 키가 있어 AI가 읽거나 바꾸지 않습니다.',
+    'agente.grande': '“{ruta}”은(는) 너무 커서 AI로 편집할 수 없습니다.',
+    'agente.binario': '“{ruta}”은(는) UTF-8 텍스트 파일이 아니어서 그대로 둡니다.',
+    'agente.no_existe': '프로젝트에서 “{ruta}”을(를) 찾을 수 없습니다.',
+    'agente.no_se_pudo_escribir':
+      '“{ruta}”에 쓸 수 없습니다. 다른 프로그램에서 열려 있지 않은지, 권한이 있는지 확인하세요.',
+    'agente.sesion_no_existe': '그 대화는 더 이상 없습니다. 새로 시작하세요.',
+    'agente.cambio_fuera':
+      '“{ruta}”이(가) 다른 곳에서 변경되어 덮어쓰지 않았습니다. 다시 요청하세요.',
+    'agente.peticion_vacia': '무엇을 바꿀지 적어 주세요.',
+    'agente.ocupado':
+      '이 프로젝트에서 이미 변경 작업이 진행 중입니다. 끝날 때까지 기다리거나 중지하세요.',
+    'agente.proyecto_grande':
+      '프로젝트가 너무 커서 복사할 수 없습니다. 구독 대신 AI 모델을 사용하세요.',
+    'agente.asistente_cuota':
+      '{agente}에서 구독 사용량이 소진되었다고 합니다. 갱신을 기다리거나 다른 것을 선택하세요.',
+    'agente.asistente_sesion':
+      '{agente}에 로그인이 필요합니다. AI › 에이전트에서 한 번 열어 로그인한 뒤 돌아오세요.',
+    'agente.asistente_fallo':
+      '{agente}이(가) 끝내지 못했습니다. AI › 에이전트에서 제대로 열리는지 확인하고 다시 시도하세요.',
     'git.ruta_sin_cambios': '이 파일에는 더 이상 변경 사항이 없습니다. 목록을 새로 고쳐 주세요.',
     'github.repo_invalido':
       '저장소를 소유자/이름 형식으로 입력하거나 github.com 주소를 붙여 넣으세요.',
@@ -74,9 +96,7 @@ export const githubKo = {
     },
     repositorio: {
       boton: '저장소 보기',
-      botonAyuda: '이 프로젝트의 브랜치, 기록 및 변경 사항(읽기 전용)',
       titulo: (nombre: string) => `${nombre} 저장소`,
-      soloLectura: '읽기 전용: 이 화면은 저장소의 어떤 것도 변경하지 않습니다.',
       pestanaGrafo: '브랜치 및 기록',
       pestanaCambios: '변경 사항',
       actualizar: '새로 고침',

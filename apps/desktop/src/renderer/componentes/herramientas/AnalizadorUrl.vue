@@ -272,8 +272,8 @@ function decodificar(): void {
       <div class="resultado">
         <code class="url-final" data-testid="url-final">{{ urlVisible }}</code>
         <NButton
+          type="warning"
           size="small"
-          type="info"
           ghost
           data-testid="copiar-url"
           @click="copiar(urlFinal)"
@@ -301,7 +301,7 @@ function decodificar(): void {
       :input-props="{ 'aria-label': t.componente }"
     />
     <div class="herr-fila">
-      <NButton size="small" type="info" ghost @click="codificar">{{ t.codificar }}</NButton>
+      <NButton type="primary" size="small" ghost @click="codificar">{{ t.codificar }}</NButton>
       <NButton size="small" type="info" ghost @click="decodificar">{{ t.decodificar }}</NButton>
     </div>
     <div v-if="componenteSalida" class="resultado">

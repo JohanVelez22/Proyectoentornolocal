@@ -2997,6 +2997,8 @@ export const nlExtra: TextosParciales = {
       editorPdf: editoresNl.lista,
       utilidadesTerminal: piezasTerminalNl.lista,
       github: r19Nl.githubFicha,
+      editarIa: r19Nl.editarIaFicha,
+      revisarProyecto: r19Nl.revisarFicha,
       saludDiscos: {
         nombre: 'Schijfgezondheid',
         descripcion: 'Status van elke schijf, de gebeurtenissen en hoe het oordeel wordt bepaald.',

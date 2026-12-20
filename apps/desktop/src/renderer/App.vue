@@ -53,6 +53,7 @@ import {
   zhCN,
 } from 'naive-ui';
 import { computed, onBeforeUnmount, onMounted, provide, ref, watch, watchEffect } from 'vue';
+import AyudaEnErrores from './componentes/AyudaEnErrores.vue';
 import Marco from './componentes/Marco.vue';
 import { useTemaSuave } from './composables/useTemaSuave';
 import { idioma, textos } from './i18n';
@@ -201,8 +202,10 @@ watchEffect(() => {
       <!-- Arriba, bajo la cabecera: abajo taparían a Zen-Pas y la caja de escribir del Chat. -->
       <NNotificationProvider placement="top-right" :container-style="{ top: '76px' }">
         <NDialogProvider>
-          <!-- Marco vive dentro de los proveedores para poder notificar errores al arrancar. -->
-          <Marco />
+          <AyudaEnErrores>
+            <!-- Marco vive dentro de los proveedores para poder notificar errores al arrancar. -->
+            <Marco />
+          </AyudaEnErrores>
         </NDialogProvider>
       </NNotificationProvider>
     </NMessageProvider>

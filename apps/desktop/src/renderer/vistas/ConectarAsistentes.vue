@@ -99,28 +99,31 @@ function copiar(a: EstadoAsistente): void {
 
 /** «Conectado» solo dice que la entrada está escrita: no es «funciona» (ver `t.conectado`). */
 const tipoEstado = (a: EstadoAsistente): 'info' | 'warning' | 'error' | 'default' =>
-  a.estado === 'conectado'
+  a.estado === 'conectado' && !a.soloConfiguracion
     ? 'info'
-    : a.estado === 'instalado'
+    : a.estado === 'instalado' || a.estado === 'conectado'
       ? 'warning'
       : a.estado === 'ilegible'
         ? 'error'
         : 'default';
 const textoEstado = (a: EstadoAsistente): string =>
-  a.estado === 'conectado'
-    ? a.puente
-      ? t.conectadoPuente
-      : a.motivo === 'app_grafica'
-        ? t.conectadoAppGrafica
-        : t.conectado
-    : a.estado === 'instalado'
-      ? // Solo hay su configuración: no se contradice con Agentes («No instalado»).
-        a.soloConfiguracion
-        ? t.soloConfiguracion
-        : t.instalado
-      : a.estado === 'ilegible'
-        ? t.noSePudoLeer
-        : t.noInstalado;
+  // Registrado de antes, pero el programa ya no está: «Conectado» contradiría a Agentes.
+  a.estado === 'conectado' && a.soloConfiguracion
+    ? t.soloConfiguracion
+    : a.estado === 'conectado'
+      ? a.puente
+        ? t.conectadoPuente
+        : a.motivo === 'app_grafica'
+          ? t.conectadoAppGrafica
+          : t.conectado
+      : a.estado === 'instalado'
+        ? // Solo hay su configuración: no se contradice con Agentes («No instalado»).
+          a.soloConfiguracion
+          ? t.soloConfiguracion
+          : t.instalado
+        : a.estado === 'ilegible'
+          ? t.noSePudoLeer
+          : t.noInstalado;
 /** La frase bajo el nombre: por qué no se puede conectar o por qué no se pudo leer. */
 const notaFila = (a: EstadoAsistente): string | null => {
   if (a.estado === 'ilegible' && a.motivoIlegible) return t.motivoIlegible[a.motivoIlegible];
@@ -213,9 +216,9 @@ const claseLinea = (tipo: 'igual' | 'mas' | 'menos' | 'omitido'): string =>
           <!-- Registro antiguo por HTTP: se cambia al puente con su vista previa. -->
           <NButton
             v-if="a.estado === 'conectado' && a.antiguo"
+            type="warning"
             size="small"
             ghost
-            type="primary"
             data-prueba="cambiar-puente"
             :loading="ocupado(`aplicar:${a.id}`)"
             @click="pedir(a, 'conectar', 'puente')"

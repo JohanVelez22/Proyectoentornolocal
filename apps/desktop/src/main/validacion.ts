@@ -103,6 +103,12 @@ import {
   MAX_BYTES_IMAGEN,
   MAX_IMAGENES_CHAT,
   MAX_TEXTO_CHAT,
+  MAX_PETICION_AGENTE,
+  MAX_ADJUNTOS_AGENTE,
+  esAsistenteAgente,
+  type MotorAgente,
+  type PeticionAgente,
+  type DecisionAgente,
   TIPOS_IMAGEN_CHAT,
   type EtiquetasExportacion,
   type PeticionChat,
@@ -3926,6 +3932,70 @@ export function idPeticionChat(v: unknown): string {
 export function idConversacionChat(v: unknown): string {
   if (typeof v !== 'string' || !ID_CONVERSACION_CHAT.test(v)) throw argumentoChat('id');
   return v;
+}
+
+/** Lo que pide «Editar con IA»: solo campos conocidos, con su forma y su tope. */
+export function peticionAgente(v: unknown): PeticionAgente {
+  const o = objetoPlano<Record<string, unknown>>(v, 'peticion');
+  const permitidas = ['id', 'sitioId', 'sesionId', 'texto', 'motor', 'adjuntos', 'idioma'];
+  for (const k of Object.keys(o)) if (!permitidas.includes(k)) throw argumentoChat('peticion');
+  const { texto, idioma, sitioId } = o;
+  const adjuntos = o['adjuntos'] ?? [];
+  if (typeof texto !== 'string' || texto.length > MAX_PETICION_AGENTE + 1000)
+    throw argumentoChat('texto');
+  if (typeof idioma !== 'string' || !/^[a-z]{2}$/.test(idioma)) throw argumentoChat('idioma');
+  if (typeof sitioId !== 'string' || sitioId === '' || sitioId.length > 200)
+    throw argumentoChat('sitioId');
+  if (
+    !Array.isArray(adjuntos) ||
+    adjuntos.length > MAX_ADJUNTOS_AGENTE ||
+    adjuntos.some((a) => typeof a !== 'string' || a.length > 300)
+  )
+    throw argumentoChat('adjuntos');
+  const m = objetoPlano<Record<string, unknown>>(o['motor'], 'motor');
+  let motor: MotorAgente;
+  if (m['tipo'] === 'asistente') {
+    if (!esAsistenteAgente(m['id'])) throw argumentoChat('motor');
+    motor = { tipo: 'asistente', id: m['id'] };
+  } else motor = seleccionChat(m);
+  return {
+    id: idPeticionChat(o['id']),
+    sitioId,
+    sesionId: o['sesionId'] === null ? null : idSesionAgente(o['sesionId']),
+    texto,
+    motor,
+    adjuntos: adjuntos as string[],
+    idioma,
+  };
+}
+export function idSesionAgente(v: unknown): string {
+  if (typeof v !== 'string' || !/^[0-9a-f-]{36}$/.test(v)) throw argumentoChat('sesionId');
+  return v;
+}
+export function decisionAgente(v: unknown): DecisionAgente {
+  if (v !== 'aceptar' && v !== 'rechazar' && v !== 'deshacer') throw argumentoChat('decision');
+  return v;
+}
+export function bloquesAgente(v: unknown): number[] | undefined {
+  if (v === undefined) return undefined;
+  if (!Array.isArray(v) || v.length > 10_000 || v.some((n) => !Number.isInteger(n) || n < 0))
+    throw argumentoChat('bloques');
+  return v as number[];
+}
+export function rectanguloVista(v: unknown): {
+  x: number;
+  y: number;
+  ancho: number;
+  alto: number;
+} {
+  const o = objetoPlano<Record<string, unknown>>(v, 'hueco');
+  const n = (k: string): number => {
+    const x = o[k];
+    if (typeof x !== 'number' || !Number.isFinite(x) || x < 0 || x > 20_000)
+      throw argumentoChat('hueco');
+    return x;
+  };
+  return { x: n('x'), y: n('y'), ancho: n('ancho'), alto: n('alto') };
 }
 
 function seleccionChat(v: unknown): SeleccionChat {

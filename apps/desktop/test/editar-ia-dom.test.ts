@@ -1,0 +1,267 @@
+// @vitest-environment happy-dom
+import { NDialogProvider, NMessageProvider, NNotificationProvider } from 'naive-ui';
+import { createPinia } from 'pinia';
+import { createApp, h, nextTick, type App } from 'vue';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  bloquesAgente,
+  decisionAgente,
+  idSesionAgente,
+  peticionAgente,
+  rectanguloVista,
+} from '../src/main/validacion';
+import EditarIa from '../src/renderer/componentes/herramientas/EditarIa.vue';
+import { solicitudes } from '../src/renderer/composables/solicitudes';
+import { textos } from '../src/renderer/i18n';
+import { useSitios } from '../src/renderer/stores/sitios';
+import { tramoDistinto, tramosDe } from '../src/renderer/utilidades/diffAgente';
+import type { CambioAgente, SesionPublicaAgente, Sitio } from '../src/shared/api';
+
+const t = textos.r19.editarIa;
+const ID = '11111111-1111-4111-8111-111111111111';
+const montados: { app: App; el: HTMLElement }[] = [];
+beforeEach(() => localStorage.clear());
+afterEach(() => {
+  for (const { app, el } of montados.splice(0)) {
+    app.unmount();
+    el.remove();
+  }
+  solicitudes.editarIa = null;
+  document.body.replaceChildren();
+});
+const q = <T extends HTMLElement>(s: string): T | null => document.body.querySelector<T>(s);
+const asentar = async (): Promise<void> => {
+  for (let i = 0; i < 12; i++) await nextTick().then(() => new Promise((r) => setTimeout(r, 0)));
+};
+
+const cambio = (estado: 'pendiente' | 'aceptado' | 'rechazado' = 'pendiente'): CambioAgente => ({
+  ruta: 'css/a.css',
+  tipo: 'cambia',
+  mas: 2,
+  menos: 1,
+  partes: [
+    { tipo: 'igual', texto: '1\n2\n3\n4\n5\n6\n7\n8\n9\n' },
+    { tipo: 'bloque', n: 0, quita: 'color: red;\n', pone: 'color: blue;\n', estado },
+    { tipo: 'igual', texto: 'fin\n' },
+    { tipo: 'bloque', n: 1, quita: '', pone: 'nueva\n', estado },
+  ],
+  pendientes: estado === 'pendiente' ? 2 : 0,
+  aceptados: estado === 'aceptado' ? 2 : 0,
+  ajeno: false,
+});
+const sesion = (c: CambioAgente): SesionPublicaAgente => ({
+  id: ID,
+  sitioId: 's1',
+  creada: '2026-12-20T10:00:00Z',
+  turnos: [
+    {
+      peticion: 'azul',
+      respuesta: 'Listo',
+      motor: 'qwen',
+      fecha: '2026-12-20T10:00:00Z',
+      pasos: [{ que: 'editar', detalle: 'css/a.css' }],
+      archivos: ['css/a.css'],
+      aMedias: false,
+    },
+  ],
+  archivos: [c],
+});
+const LOCAL = {
+  local: { disponible: false, modelo: null },
+  ollama: 'apagado',
+  lmstudio: 'apagado',
+  proveedores: [],
+  combos: [],
+  locales: [],
+};
+const NUBE = {
+  tipo: 'nube',
+  id: 'p1',
+  nombre: 'Nube',
+  modelo: 'm',
+  sale: true,
+  nubeAceptada: false,
+  utilizable: true,
+  predeterminado: true,
+};
+
+function poner(extra: Record<string, unknown> = {}, sitios = ['s1', 's2'], estado?: object) {
+  const agente = {
+    asistentes: vi.fn(async () => [
+      { id: 'codex', nombre: 'Codex', instalado: true },
+      { id: 'claude-code', nombre: 'Claude Code', instalado: false },
+    ]),
+    archivos: vi.fn(async () => ['css/a.css', 'index.html']),
+    sesiones: vi.fn(async () => []),
+    sesion: vi.fn(async () => sesion(cambio())),
+    borrarSesion: vi.fn(async () => undefined),
+    proponer: vi.fn(async () => sesion(cambio())),
+    detener: vi.fn(async () => undefined),
+    decidir: vi.fn(async () => sesion(cambio('aceptado'))),
+    decidirTodo: vi.fn(async () => ({ sesion: sesion(cambio('aceptado')), fallos: [] })),
+    ...extra,
+  };
+  const chat = {
+    estado: vi.fn(async () => ({ ...LOCAL, ...estado })),
+    revisar: vi.fn(async () => []),
+    aceptarNube: vi.fn(async () => undefined),
+  };
+  (window as unknown as { entorno: unknown }).entorno = {
+    on: () => () => undefined,
+    agente,
+    chat,
+    vista: { cerrar: async () => undefined },
+  };
+  const el = document.createElement('div');
+  document.body.appendChild(el);
+  const pinia = createPinia();
+  const app = createApp({
+    render: () =>
+      h(NNotificationProvider, null, () =>
+        h(NMessageProvider, null, () => h(NDialogProvider, null, () => h(EditarIa))),
+      ),
+  });
+  app.use(pinia);
+  useSitios(pinia).lista = sitios.map(
+    (id) => ({ id, nombre: id, dominio: `${id}.test` }) as unknown as Sitio,
+  );
+  app.mount(el);
+  montados.push({ app, el });
+  return { agente, chat };
+}
+async function pedir(texto: string): Promise<void> {
+  const a = q<HTMLTextAreaElement>('[data-testid="agente-texto"] textarea')!;
+  a.value = texto;
+  a.dispatchEvent(new Event('input', { bubbles: true }));
+  await asentar();
+  q('[data-testid="agente-enviar"]')!.click();
+  await asentar();
+}
+
+describe('comparación en rojo y verde', () => {
+  it('numera antes y después, pliega lo igual y marca solo lo distinto', () => {
+    const [a, b, , d] = tramosDe(cambio());
+    expect(a).toMatchObject({ tipo: 'igual', plegadas: 6, corte: 0 });
+    expect(b!.lineas.map((l) => [l.clase, l.antes, l.despues])).toEqual([
+      ['quita', 10, null],
+      ['pone', null, 10],
+    ]);
+    const [l] = b!.lineas;
+    expect(l!.texto.slice(...l!.marca!)).toBe('red');
+    expect(d!.lineas).toEqual([{ clase: 'pone', antes: null, despues: 12, texto: 'nueva' }]);
+  });
+  it('dos líneas que no se parecen no llevan marca', () => {
+    expect(tramoDistinto('hola mundo', 'xyz')).toBeNull();
+  });
+});
+
+describe('Editar con IA', () => {
+  it('propone, enseña el cambio y solo escribe lo que se acepta, por trozos o todo', async () => {
+    const { agente } = poner();
+    await asentar();
+    await pedir('ponga el texto azul');
+    expect(agente.proponer).toHaveBeenCalledWith(
+      expect.objectContaining({ sitioId: 's1', sesionId: null, texto: 'ponga el texto azul' }),
+    );
+    expect(agente.decidir).not.toHaveBeenCalled();
+    expect(q('[data-testid="cambio-archivo"]')!.textContent).toContain('color: blue;');
+    q<HTMLButtonElement>('.decidir button')!.click();
+    await asentar();
+    expect(agente.decidir).toHaveBeenCalledWith(ID, 'css/a.css', 'aceptar', [0]);
+    expect(q('.decidir-todo')!.textContent).toContain(t.deshacerTodo);
+    expect(q('[data-testid="aceptar-todo"]')).toBeNull();
+  });
+
+  it('si falla al proponer, lo escrito vuelve a su sitio', async () => {
+    poner({
+      proponer: vi.fn(async () => {
+        throw new Error('x');
+      }),
+    });
+    await asentar();
+    await pedir('algo largo que no quiero repetir');
+    expect(q<HTMLTextAreaElement>('[data-testid="agente-texto"] textarea')!.value).toBe(
+      'algo largo que no quiero repetir',
+    );
+  });
+
+  it('con una IA de la nube no sale nada hasta que la persona lo acepta', async () => {
+    localStorage.setItem(
+      'wc-editar-ia-modelo',
+      JSON.stringify({ tipo: 'proveedor', id: 'p1', modelo: null }),
+    );
+    const { agente } = poner({}, ['s1'], { proveedores: [NUBE] });
+    await asentar();
+    await pedir('hola');
+    expect(agente.proponer).not.toHaveBeenCalled();
+    expect(document.body.textContent).toContain('Nube');
+  });
+
+  it('desde un proyecto abre ese proyecto, con lo pedido ya escrito', async () => {
+    solicitudes.editarIa = { sitioId: 's2', texto: 'corrija esto' };
+    const { agente } = poner();
+    await asentar();
+    expect(agente.archivos).toHaveBeenCalledWith('s2');
+    expect(agente.archivos).not.toHaveBeenCalledWith('s1');
+    expect(q<HTMLTextAreaElement>('[data-testid="agente-texto"] textarea')!.value).toBe(
+      'corrija esto',
+    );
+    expect(solicitudes.editarIa).toBeNull();
+  });
+
+  it('lo que quedó por decidir se abre solo; sin proyectos se dice qué hacer', async () => {
+    const { agente } = poner({
+      sesiones: vi.fn(async () => [
+        {
+          id: ID,
+          sitioId: 's1',
+          fecha: '2026-12-20T10:00:00Z',
+          titulo: 'azul',
+          archivos: 1,
+          pendientes: 2,
+          aceptados: 0,
+        },
+      ]),
+    });
+    await asentar();
+    expect(agente.sesion).toHaveBeenCalledWith(ID);
+    expect(q('[data-testid="aceptar-todo"]')).not.toBeNull();
+    montados.splice(0).forEach(({ app, el }) => (app.unmount(), el.remove()));
+    poner({}, []);
+    await asentar();
+    expect(document.body.textContent).toContain(t.sinProyectos);
+  });
+});
+
+describe('lo que llega de la ventana se comprueba', () => {
+  const buena = {
+    id: ID,
+    sitioId: 's1',
+    sesionId: null,
+    texto: 'x',
+    motor: { tipo: 'asistente', id: 'codex' },
+    adjuntos: [],
+    idioma: 'es',
+  };
+  it('admite una petición correcta y rechaza las demás', () => {
+    expect(peticionAgente(buena)).toMatchObject({ motor: { tipo: 'asistente', id: 'codex' } });
+    for (const mala of [
+      null,
+      { ...buena, extra: 1 },
+      { ...buena, idioma: 'es; rm' },
+      { ...buena, sesionId: '../../x' },
+      { ...buena, motor: { tipo: 'asistente', id: 'cmd.exe' } },
+      { ...buena, adjuntos: [1] },
+      { ...buena, texto: 'x'.repeat(50_000) },
+    ])
+      expect(() => peticionAgente(mala)).toThrow();
+  });
+  it('sesión, decisión, trozos y hueco', () => {
+    expect(() => idSesionAgente('../config.json')).toThrow();
+    expect(() => decisionAgente('borrar')).toThrow();
+    expect(() => bloquesAgente([-1])).toThrow();
+    expect(bloquesAgente(undefined)).toBeUndefined();
+    for (const x of [-1, NaN, Infinity, 1e9, '0'])
+      expect(() => rectanguloVista({ x, y: 0, ancho: 1, alto: 1 })).toThrow();
+  });
+});

@@ -9,7 +9,7 @@ withDefaults(defineProps<{ size?: 'tiny' | 'small' }>(), { size: 'small' });
 </script>
 
 <template>
-  <NButton :size="size" type="primary" ghost data-testid="ir-a-doctor" @click="irADoctor">
+  <NButton :size="size" type="info" ghost data-testid="ir-a-doctor" @click="irADoctor">
     <template #icon
       ><NIcon><MedkitOutline /></NIcon
     ></template>

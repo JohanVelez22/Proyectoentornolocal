@@ -746,7 +746,7 @@ export class PublicadorGithub {
    * la sesión de gh, gh como ayudante de credenciales solo para github.com y solo en este proceso
    * (lo mismo que `gh auth setup-git`, sin tocar la configuración del usuario).
    */
-  private entornoPush(gh: string, url: string, token?: string): Record<string, string> {
+  entornoPush(gh: string, url: string, token?: string): Record<string, string> {
     const env = this.git.entornoGit(token, url);
     if (token || !url.startsWith('https://github.com/')) return env;
     if (gh.includes("'")) return env;

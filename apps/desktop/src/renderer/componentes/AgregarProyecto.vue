@@ -313,7 +313,7 @@ function alCambiarVisible(v: boolean): void {
           <span>{{ ta.destino }}</span>
           <div class="destino-fila">
             <code class="ruta" :title="destino">{{ destino || padre }}</code>
-            <NButton size="small" ghost :disabled="clonando" @click="elegirPadre">
+            <NButton type="info" size="small" ghost :disabled="clonando" @click="elegirPadre">
               {{ ta.elegirDestino }}
             </NButton>
             <NButton

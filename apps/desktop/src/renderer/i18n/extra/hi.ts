@@ -2777,6 +2777,8 @@ export const hiExtra: TextosParciales = {
       editorPdf: editoresHi.lista,
       utilidadesTerminal: piezasTerminalHi.lista,
       github: r19Hi.githubFicha,
+      editarIa: r19Hi.editarIaFicha,
+      revisarProyecto: r19Hi.revisarFicha,
       saludDiscos: {
         nombre: 'डिस्क की सेहत',
         descripcion: 'हर डिस्क की स्थिति, उसकी घटनाएँ और निर्णय कैसे तय होता है।',

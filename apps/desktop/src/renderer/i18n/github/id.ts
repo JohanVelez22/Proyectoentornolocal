@@ -5,6 +5,28 @@ export const githubId = {
       'Repositori jarak jauh berubah sejak pemeriksaan: periksa kembali sebelum menarik perubahan.',
     'git.sin_seguir_pisados':
       'Ada berkas yang belum dilacak dan akan tertimpa oleh pembaruan: pindahkan atau hapus sebelum menarik perubahan. Tidak ada yang diubah.',
+    'git.subir_fallo': 'Tidak dapat mengirim: {detalle}',
+    'agente.ruta': 'Jalur itu tidak valid di dalam proyek: {ruta}',
+    'agente.secreto': '“{ruta}” menyimpan kunci: AI tidak membaca atau mengubahnya.',
+    'agente.grande': '“{ruta}” terlalu besar untuk diedit dengan AI.',
+    'agente.binario': '“{ruta}” bukan berkas teks UTF-8 dan dibiarkan apa adanya.',
+    'agente.no_existe': '“{ruta}” tidak ditemukan di proyek.',
+    'agente.no_se_pudo_escribir':
+      'Tidak dapat menulis “{ruta}”. Pastikan tidak terbuka di program lain dan Anda punya izin.',
+    'agente.sesion_no_existe': 'Percakapan itu sudah tidak ada. Mulai yang baru.',
+    'agente.cambio_fuera':
+      '“{ruta}” berubah di tempat lain, jadi tidak ada yang ditimpa. Minta lagi perubahannya.',
+    'agente.peticion_vacia': 'Tulis apa yang ingin Anda ubah.',
+    'agente.ocupado':
+      'Sudah ada perubahan yang berjalan di proyek ini. Tunggu selesai atau hentikan.',
+    'agente.proyecto_grande':
+      'Proyek terlalu besar untuk disalin. Gunakan model AI alih-alih langganan.',
+    'agente.asistente_cuota':
+      '{agente} menyatakan kuota langganan Anda habis. Tunggu diperbarui atau pilih yang lain.',
+    'agente.asistente_sesion':
+      '{agente} perlu Anda masuk. Buka sekali di AI › Agen, masuk dengan akun Anda, lalu kembali.',
+    'agente.asistente_fallo':
+      '{agente} tidak dapat menyelesaikan. Pastikan terbuka dengan benar di AI › Agen lalu coba lagi.',
     'git.ruta_sin_cambios': 'Berkas itu sudah tidak memiliki perubahan: muat ulang daftar.',
     'github.repo_invalido':
       'Ketik repositori sebagai pemilik/nama atau tempel alamat github.com-nya.',
@@ -75,9 +97,7 @@ export const githubId = {
     },
     repositorio: {
       boton: 'Lihat repositori',
-      botonAyuda: 'Cabang, riwayat, dan perubahan proyek ini (hanya baca)',
       titulo: (nombre: string) => `Repositori ${nombre}`,
-      soloLectura: 'Hanya baca: tampilan ini tidak mengubah apa pun di repositori.',
       pestanaGrafo: 'Cabang dan riwayat',
       pestanaCambios: 'Perubahan',
       actualizar: 'Muat ulang',

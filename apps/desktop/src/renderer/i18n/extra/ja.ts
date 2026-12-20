@@ -2939,6 +2939,8 @@ export const jaExtra: TextosParciales = {
       editorPdf: editoresJa.lista,
       utilidadesTerminal: piezasTerminalJa.lista,
       github: r19Ja.githubFicha,
+      editarIa: r19Ja.editarIaFicha,
+      revisarProyecto: r19Ja.revisarFicha,
       saludDiscos: {
         nombre: 'ディスクの状態',
         descripcion: '各ディスクの状態、イベント、判定の仕組み。',

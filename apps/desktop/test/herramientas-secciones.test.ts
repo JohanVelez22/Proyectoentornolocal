@@ -27,7 +27,9 @@ describe('Herramientas por secciones (D38a)', () => {
     expect(TARJETAS_POR_SECCION).toEqual({
       codigo: [
         'editor',
+        'editarIa',
         'github',
+        'revisarProyecto',
         'buscar',
         'comparar',
         'regex',

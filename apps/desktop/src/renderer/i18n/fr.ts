@@ -6173,6 +6173,8 @@ export const fr: Textos = {
       editorPdf: editoresFr.lista,
       utilidadesTerminal: piezasTerminalFr.lista,
       github: r19Fr.githubFicha,
+      editarIa: r19Fr.editarIaFicha,
+      revisarProyecto: r19Fr.revisarFicha,
       saludDiscos: {
         nombre: 'Santé des disques',
         descripcion: 'État de chaque disque, ses événements et comment le verdict est établi.',

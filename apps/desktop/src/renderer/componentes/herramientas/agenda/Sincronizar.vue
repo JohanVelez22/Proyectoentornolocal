@@ -73,7 +73,7 @@ const mensajeError = computed(() => {
           <NButton type="success" ghost :loading="ocupado('ics-exportar')" @click="exportar">{{
             t.exportar
           }}</NButton>
-          <NButton type="success" ghost :loading="ocupado('ics-importar')" @click="importar">{{
+          <NButton type="info" ghost :loading="ocupado('ics-importar')" @click="importar">{{
             t.importar
           }}</NButton>
         </div>

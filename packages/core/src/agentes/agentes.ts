@@ -492,6 +492,19 @@ export class Agentes {
     return (await this.nodeYNpm())?.node ?? null;
   }
 
+  /** Cómo se ejecuta un agente instalado, para lanzarlo sin ventana (el agente que edita proyectos). */
+  async ejecutable(id: IdAgente): Promise<{ cmd: string; previos: string[]; nombre: string }> {
+    const def = defAgente(id);
+    const l = await this.lanzable(def);
+    if (!l) {
+      throw new ErrorWolf('agentes.no_instalado', `${def.nombre} no está instalado.`, {
+        agente: def.nombre,
+      });
+    }
+    if (l.previos.length > 0) await this.exigirNode(def, l.cmd);
+    return { cmd: l.cmd, previos: l.previos, nombre: def.nombre };
+  }
+
   /**
    * Abre una terminal visible en la carpeta del proyecto con el agente. La clave del proveedor
    * (la pone el proceso principal) y el token del MCP van SOLO en el entorno de ese proceso:

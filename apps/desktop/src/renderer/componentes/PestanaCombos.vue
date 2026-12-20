@@ -167,8 +167,8 @@ function pedirPrueba(c: ComboIa): void {
             >{{ t.probar }}</NButton
           >
           <NButton
+            type="primary"
             size="small"
-            type="info"
             ghost
             :loading="ocupado(`medir-${c.id}`)"
             data-medir

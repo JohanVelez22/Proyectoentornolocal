@@ -7,6 +7,28 @@ export const githubEn = {
       'The remote repository changed since the review: review again before pulling changes.',
     'git.sin_seguir_pisados':
       'There are untracked files that the update would overwrite: move or delete them before pulling changes. Nothing was touched.',
+    'git.subir_fallo': 'Could not push: {detalle}',
+    'agente.ruta': 'That path is not valid inside the project: {ruta}',
+    'agente.secreto': '“{ruta}” holds keys: the AI does not read or change it.',
+    'agente.grande': '“{ruta}” is too large to edit with AI.',
+    'agente.binario': '“{ruta}” is not a UTF-8 text file and is left as it is.',
+    'agente.no_existe': '“{ruta}” was not found in the project.',
+    'agente.no_se_pudo_escribir':
+      'Could not write “{ruta}”. Check that it is not open in another program and that you have permission.',
+    'agente.sesion_no_existe': 'That conversation no longer exists. Start a new one.',
+    'agente.cambio_fuera':
+      '“{ruta}” changed elsewhere, so nothing was overwritten. Ask for the change again.',
+    'agente.peticion_vacia': 'Write what you want to change.',
+    'agente.ocupado':
+      'A change is already under way in this project. Wait for it to finish or stop it.',
+    'agente.proyecto_grande':
+      'The project is too large to copy. Use an AI model instead of the subscription.',
+    'agente.asistente_cuota':
+      '{agente} says your subscription’s usage has run out. Wait for it to renew or choose another.',
+    'agente.asistente_sesion':
+      '{agente} needs you to sign in. Open it once in AI › Agents, sign in with your account and come back.',
+    'agente.asistente_fallo':
+      '{agente} could not finish. Check that it opens correctly in AI › Agents and try again.',
     'git.ruta_sin_cambios': 'That file no longer has changes: refresh the list.',
     'github.repo_invalido': 'Type the repository as owner/name or paste its github.com address.',
     'github.limite':
@@ -77,9 +99,7 @@ export const githubEn = {
     },
     repositorio: {
       boton: 'View repository',
-      botonAyuda: 'Branches, history and changes of this project (read-only)',
       titulo: (nombre: string) => `Repository of ${nombre}`,
-      soloLectura: 'Read-only: this view does not change anything in the repository.',
       pestanaGrafo: 'Branches and history',
       pestanaCambios: 'Changes',
       actualizar: 'Refresh',

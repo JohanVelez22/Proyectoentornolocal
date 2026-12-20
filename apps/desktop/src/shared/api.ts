@@ -140,6 +140,17 @@ import type {
   ProgresoRevision,
   TipoHallazgo,
   OpcionesRevision,
+  AsistenteDisponible,
+  CambioAgente,
+  DecisionAgente,
+  EstadoVista,
+  EventoAgente,
+  PasoAgente,
+  MotorAgente,
+  PeticionAgente,
+  ResumenSesionAgente,
+  SesionPublicaAgente,
+  TurnoAgente,
   ResultadoRevision,
   IdMaquinaVirtual,
   ProgramaMaquinaVirtual,
@@ -191,6 +202,10 @@ import type {
   EstadoDispositivo,
   AnalisisPublicacion,
   ResultadoPublicar,
+  IdentidadGit,
+  MovimientoGit,
+  ResultadoPreparar,
+  ResultadoSubir,
   EstadoSondeoGithub,
   TableroGithub,
   RepoTablero,
@@ -627,6 +642,12 @@ import type {
   RutaLobo,
 } from '@pel/core';
 export type { EstadoLobo, ResultadoLobo, FuenteLobo, RutaLobo };
+export interface RectanguloVista {
+  x: number;
+  y: number;
+  ancho: number;
+  alto: number;
+}
 export type { EstadoDictado, ConfigDictado, EstadoLecturaNube, ConfigLecturaNube };
 export type { EstadoVocesNube, ProveedorVozNube, VozNube, VozWindows, ResultadoVozWindows };
 export type {
@@ -730,6 +751,17 @@ export type {
   HallazgoRevision,
   OpcionesRevision,
   ProgresoRevision,
+  AsistenteDisponible,
+  CambioAgente,
+  DecisionAgente,
+  EstadoVista,
+  EventoAgente,
+  PasoAgente,
+  MotorAgente,
+  PeticionAgente,
+  ResumenSesionAgente,
+  SesionPublicaAgente,
+  TurnoAgente,
   ResultadoRevision,
   TipoHallazgo,
   DisponibilidadSandbox,
@@ -807,6 +839,10 @@ export type {
   EstadoDispositivo,
   AnalisisPublicacion,
   ResultadoPublicar,
+  IdentidadGit,
+  MovimientoGit,
+  ResultadoPreparar,
+  ResultadoSubir,
   EstadoSondeoGithub,
   TableroGithub,
   RepoTablero,
@@ -1582,6 +1618,41 @@ export interface ApiEntorno {
    * «Revisar mi proyecto»: lo recorre como un visitante, en una ventana oculta que solo lee, y dice
    * qué falla. El avance llega por `revision:evento`.
    */
+  /**
+   * «Editar con IA»: el agente propone cambios en un proyecto y la persona acepta o rechaza cada
+   * bloque. Proponer nunca escribe en el proyecto. El avance llega por `agente:evento`.
+   */
+  agente: {
+    /** Los asistentes de suscripción que sabe usar sin ventana y cuáles están instalados. */
+    asistentes(): Promise<AsistenteDisponible[]>;
+    /** Los archivos del proyecto que el agente puede ver (para elegir cuáles tener en cuenta). */
+    archivos(sitioId: string): Promise<string[]>;
+    sesiones(sitioId: string): Promise<ResumenSesionAgente[]>;
+    sesion(id: string): Promise<SesionPublicaAgente>;
+    borrarSesion(id: string): Promise<void>;
+    proponer(peticion: PeticionAgente): Promise<SesionPublicaAgente>;
+    detener(peticionId: string): Promise<void>;
+    /** Escribe en el proyecto (aceptar, deshacer) solo si el archivo sigue como se mostró. */
+    decidir(
+      id: string,
+      ruta: string,
+      decision: DecisionAgente,
+      bloques?: number[],
+    ): Promise<SesionPublicaAgente>;
+    decidirTodo(
+      id: string,
+      decision: DecisionAgente,
+    ): Promise<{ sesion: SesionPublicaAgente; fallos: string[] }>;
+  };
+  /** El sitio del proyecto, en vivo, dentro de la pantalla. Solo navega por el propio proyecto. */
+  vista: {
+    /** La dirección la pone el núcleo: la ventana solo dice qué proyecto y dónde dibujarlo. */
+    abrir(sitioId: string, hueco: RectanguloVista): Promise<void>;
+    /** Con null se esconde y devuelve una foto para dejar en su sitio. */
+    colocar(hueco: RectanguloVista | null): Promise<string | null>;
+    mover(a: 'recargar' | 'atras' | 'adelante' | 'inicio'): Promise<void>;
+    cerrar(): Promise<void>;
+  };
   revision: {
     estado(sitioId: string): Promise<EstadoRevision>;
     /** `tituloSesion`: título de la ventana en la que la persona inicia sesión, si lo pidió. */
@@ -2835,6 +2906,15 @@ export interface ApiEntorno {
     sugerirCommit(sitioId: string, proveedorId: string, modelo: string): Promise<string>;
     /** "Hacer commit": solo lo preparado (`git commit -F -`); nunca `add` ni `push`. */
     commitPreparado(sitioId: string, mensaje: string): Promise<void>;
+    /** Mete (`true`) o saca del próximo commit; los archivos con claves se devuelven sin meter. */
+    preparar(sitioId: string, rutas: string[], incluir: boolean): Promise<ResultadoPreparar>;
+    /** Subidas y recepciones de commits que git anotó en este equipo (solo lectura). */
+    movimientos(sitioId: string): Promise<MovimientoGit[]>;
+    identidad(sitioId: string): Promise<IdentidadGit>;
+    /** Guarda quién firma, solo en el repositorio del proyecto. */
+    guardarIdentidad(sitioId: string, nombre: string, correo: string): Promise<IdentidadGit>;
+    /** Push normal de la rama actual (nunca `--force`): exige `confirmado === true`. */
+    subir(sitioId: string, confirmado: true): Promise<ResultadoSubir>;
   };
   /** Agentes de programación. Ninguno se abre ni se instala sin un clic del usuario. */
   agentes: {
@@ -4541,6 +4621,19 @@ export const RUTAS_IPC = [
   'pruebas.ejecutar',
   'pruebas.cancelar',
   'revision.estado',
+  'agente.asistentes',
+  'agente.archivos',
+  'agente.sesiones',
+  'agente.sesion',
+  'agente.borrarSesion',
+  'agente.proponer',
+  'agente.detener',
+  'agente.decidir',
+  'agente.decidirTodo',
+  'vista.abrir',
+  'vista.colocar',
+  'vista.mover',
+  'vista.cerrar',
   'revision.iniciar',
   'revision.continuar',
   'revision.cancelar',
@@ -4928,6 +5021,11 @@ export const RUTAS_IPC = [
   'git.traerCambios',
   'git.sugerirCommit',
   'git.commitPreparado',
+  'git.preparar',
+  'git.movimientos',
+  'git.identidad',
+  'git.guardarIdentidad',
+  'git.subir',
   'github.repos',
   'github.guardarToken',
   'github.borrarToken',
@@ -5463,6 +5561,8 @@ export const EVENTOS_IPC = [
   'tarea:terminada',
   'pruebas:evento',
   'revision:evento',
+  'agente:evento',
+  'vista:estado',
   'git:progreso',
   'github:sesion',
   'github:avisos',

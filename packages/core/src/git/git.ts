@@ -454,7 +454,7 @@ const esGithubHttps = (url: string): boolean => {
 };
 
 /** Últimas líneas útiles (fatal/error/remote) de la salida de git, sin secretos. */
-function resumen(texto: string, token?: string): string {
+export function resumen(texto: string, token?: string): string {
   const lineas = texto
     .split(/\r?\n/)
     .map((l) => l.trim())

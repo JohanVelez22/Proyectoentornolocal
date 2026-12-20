@@ -5,6 +5,27 @@ export const githubJa = {
       '確認後にリモートリポジトリが変更されました。変更を取得する前に、もう一度確認してください。',
     'git.sin_seguir_pisados':
       '更新によって上書きされる未追跡ファイルがあります。変更を取得する前に、移動するか削除してください。何も変更していません。',
+    'git.subir_fallo': 'プッシュできませんでした：{detalle}',
+    'agente.ruta': 'プロジェクト内で使えないパスです: {ruta}',
+    'agente.secreto': '「{ruta}」はキーを含むため、AI は読み書きしません。',
+    'agente.grande': '「{ruta}」は大きすぎて AI で編集できません。',
+    'agente.binario': '「{ruta}」は UTF-8 のテキストではないため、そのままにします。',
+    'agente.no_existe': 'プロジェクトに「{ruta}」が見つかりません。',
+    'agente.no_se_pudo_escribir':
+      '「{ruta}」に書き込めませんでした。別のプログラムで開いていないか、権限があるか確認してください。',
+    'agente.sesion_no_existe': 'その会話はもうありません。新しく始めてください。',
+    'agente.cambio_fuera':
+      '「{ruta}」は別の場所で変更されたため、上書きしませんでした。もう一度頼んでください。',
+    'agente.peticion_vacia': '変更したい内容を書いてください。',
+    'agente.ocupado': 'このプロジェクトではすでに変更を作業中です。完了を待つか停止してください。',
+    'agente.proyecto_grande':
+      'プロジェクトが大きすぎてコピーできません。サブスクではなく AI モデルを使ってください。',
+    'agente.asistente_cuota':
+      '{agente} によると、サブスクの利用枠を使い切りました。更新を待つか別のものを選んでください。',
+    'agente.asistente_sesion':
+      '{agente} はサインインが必要です。AI › エージェントで一度開いてサインインし、戻ってください。',
+    'agente.asistente_fallo':
+      '{agente} は完了できませんでした。AI › エージェントで正しく開くか確認し、もう一度お試しください。',
     'git.ruta_sin_cambios': 'このファイルには変更がなくなりました。一覧を更新してください。',
     'github.repo_invalido':
       'リポジトリを 所有者/名前 の形で入力するか、github.com のアドレスを貼り付けてください。',
@@ -77,9 +98,7 @@ export const githubJa = {
     },
     repositorio: {
       boton: 'リポジトリを表示',
-      botonAyuda: 'このプロジェクトのブランチ、履歴、変更（読み取り専用）',
       titulo: (nombre: string) => `${nombre} のリポジトリ`,
-      soloLectura: '読み取り専用：この表示ではリポジトリは一切変更されません。',
       pestanaGrafo: 'ブランチと履歴',
       pestanaCambios: '変更',
       actualizar: '更新',

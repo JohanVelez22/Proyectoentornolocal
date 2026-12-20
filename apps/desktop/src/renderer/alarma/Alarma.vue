@@ -226,6 +226,7 @@ onBeforeUnmount(() => {
               <NButton
                 v-for="m in POSPONER_ALARMA_MIN"
                 :key="m"
+                type="info"
                 ghost
                 size="small"
                 :data-testid="`alarma-posponer-${m}`"

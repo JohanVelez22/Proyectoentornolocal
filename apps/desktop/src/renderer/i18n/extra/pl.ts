@@ -2959,6 +2959,8 @@ export const plExtra: TextosParciales = {
       editorPdf: editoresPl.lista,
       utilidadesTerminal: piezasTerminalPl.lista,
       github: r19Pl.githubFicha,
+      editarIa: r19Pl.editarIaFicha,
+      revisarProyecto: r19Pl.revisarFicha,
       saludDiscos: {
         nombre: 'Kondycja dysków',
         descripcion: 'Stan każdego dysku, jego zdarzenia i sposób ustalania werdyktu.',

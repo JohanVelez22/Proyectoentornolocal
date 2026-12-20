@@ -28,6 +28,7 @@ import type { ProgresoPerfil } from './perfiles/tipos';
 import type { SugerenciaProyecto } from './proyectos/vigilar';
 import type { EventoPruebas } from './proyectos/pruebas';
 import type { EventoRevision } from './revision/tipos';
+import type { EventoAgente } from './agenteCodigo/servicio';
 import type { EstadoDispositivo } from './git/sesionGithub';
 import type { EstadoSondeoGithub } from './git/avisosGithub';
 import type { PasoPublicar } from './git/publicarGithub';
@@ -39,6 +40,21 @@ import type {
   ProgresoInstalacion,
   Sitio,
 } from './tipos';
+
+/** El sitio que se ve dentro de «Editar con IA» (lo lleva la ventana, no el núcleo). */
+export interface EstadoVista {
+  url: string;
+  titulo: string;
+  cargando: boolean;
+  /** Código HTTP de la página; null si aún no contesta. */
+  codigo: number | null;
+  /** No se pudo abrir (nombre del error de Chromium). */
+  fallo: string | null;
+  /** Lo que falló en la página: recursos, JavaScript y códigos de error. */
+  errores: string[];
+  atras: boolean;
+  adelante: boolean;
+}
 
 export interface ProgresoBd {
   operacion: 'restaurar' | 'respaldar' | 'importar';
@@ -135,6 +151,8 @@ export type EventosNucleo = {
   'pruebas:evento': EventoPruebas;
   /** «Revisar mi proyecto»: por dónde va o el resultado. */
   'revision:evento': EventoRevision;
+  'agente:evento': EventoAgente;
+  'vista:estado': EstadoVista;
   /** Una línea de progreso (saneada, sin tokens) del clon de `destino`. */
   'git:progreso': { destino: string; linea: string };
   /** Inicio de sesión de GitHub por dispositivo (P5): el código de un solo uso, nunca el token. */

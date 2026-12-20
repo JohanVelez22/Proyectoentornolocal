@@ -415,7 +415,7 @@ const claseMetodo = (m: string): string => `metodo-${m.toLowerCase()}`;
           ></template>
           {{ t.tunel }}
         </NButton>
-        <NButton size="small" ghost @click="abrirRespuesta">
+        <NButton type="warning" size="small" ghost @click="abrirRespuesta">
           <template #icon
             ><NIcon><Settings /></NIcon
           ></template>

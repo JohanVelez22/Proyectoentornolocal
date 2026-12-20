@@ -333,13 +333,23 @@ const recientes = computed(() => [...accesos.value].reverse());
         <template v-if="!recibir">
           <div class="herr-etiqueta">{{ t.eleccion }}</div>
           <div class="herr-fila">
-            <NButton ghost data-testid="compartir-elegir-carpeta" @click="elegir('carpeta')">
+            <NButton
+              type="primary"
+              ghost
+              data-testid="compartir-elegir-carpeta"
+              @click="elegir('carpeta')"
+            >
               <template #icon
                 ><NIcon><FolderOpenOutline /></NIcon
               ></template>
               {{ t.elegirCarpeta }}
             </NButton>
-            <NButton ghost data-testid="compartir-elegir-archivo" @click="elegir('archivo')">
+            <NButton
+              type="info"
+              ghost
+              data-testid="compartir-elegir-archivo"
+              @click="elegir('archivo')"
+            >
               <template #icon
                 ><NIcon><DocumentOutline /></NIcon
               ></template>

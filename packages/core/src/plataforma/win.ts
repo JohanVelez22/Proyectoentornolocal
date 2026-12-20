@@ -1874,7 +1874,8 @@ export class PlataformaWindows implements PlataformaCompleta {
   ): Promise<T | null> {
     try {
       const r = await this.ejecutar(rutaPowerShell(this.entorno), codificarPowerShell(script), {
-        timeoutMs: 30_000,
+        // Con el equipo cargado estos cmdlets pasan de 20 s.
+        timeoutMs: 60_000,
       });
       return r.codigo === 0 ? interpretar(r.stdout) : null;
     } catch {

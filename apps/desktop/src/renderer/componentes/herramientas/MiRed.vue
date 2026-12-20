@@ -473,8 +473,8 @@ const perfilTexto = (p: string | null): string =>
                   >
                   <NButton
                     v-if="!e.esteEquipo"
+                    type="primary"
                     size="small"
-                    type="info"
                     ghost
                     :disabled="!escaneo?.permitido"
                     :loading="ocupado(`carpetas-${e.ip}`)"

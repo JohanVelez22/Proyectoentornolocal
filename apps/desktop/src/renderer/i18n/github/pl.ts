@@ -12,6 +12,27 @@ export const githubPl = {
       'Zdalne repozytorium zmieniło się od czasu sprawdzenia: sprawdź ponownie przed pobraniem zmian.',
     'git.sin_seguir_pisados':
       'Są nieśledzone pliki, które aktualizacja by nadpisała: przenieś je lub usuń przed pobraniem zmian. Niczego nie zmieniono.',
+    'git.subir_fallo': 'Nie udało się wysłać: {detalle}',
+    'agente.ruta': 'Ta ścieżka jest nieprawidłowa w projekcie: {ruta}',
+    'agente.secreto': '„{ruta}” zawiera klucze: AI go nie czyta ani nie zmienia.',
+    'agente.grande': '„{ruta}” jest za duży, aby edytować go z AI.',
+    'agente.binario': '„{ruta}” nie jest plikiem tekstowym UTF-8 i pozostaje bez zmian.',
+    'agente.no_existe': 'Nie znaleziono „{ruta}” w projekcie.',
+    'agente.no_se_pudo_escribir':
+      'Nie udało się zapisać „{ruta}”. Sprawdź, czy nie jest otwarty w innym programie i czy masz uprawnienia.',
+    'agente.sesion_no_existe': 'Ta rozmowa już nie istnieje. Zacznij nową.',
+    'agente.cambio_fuera':
+      '„{ruta}” zmienił się gdzie indziej i nic nie nadpisano. Poproś o zmianę ponownie.',
+    'agente.peticion_vacia': 'Napisz, co chcesz zmienić.',
+    'agente.ocupado': 'W tym projekcie trwa już zmiana. Poczekaj na koniec lub ją zatrzymaj.',
+    'agente.proyecto_grande':
+      'Projekt jest za duży do skopiowania. Użyj modelu AI zamiast subskrypcji.',
+    'agente.asistente_cuota':
+      '{agente} informuje, że limit subskrypcji się wyczerpał. Poczekaj na odnowienie lub wybierz innego.',
+    'agente.asistente_sesion':
+      '{agente} wymaga logowania. Otwórz go raz w AI › Agenci, zaloguj się i wróć.',
+    'agente.asistente_fallo':
+      '{agente} nie dokończył. Sprawdź, czy otwiera się poprawnie w AI › Agenci, i spróbuj ponownie.',
     'git.ruta_sin_cambios': 'Ten plik nie ma już zmian: odśwież listę.',
     'github.repo_invalido':
       'Wpisz repozytorium jako właściciel/nazwa lub wklej jego adres github.com.',
@@ -83,9 +104,7 @@ export const githubPl = {
     },
     repositorio: {
       boton: 'Pokaż repozytorium',
-      botonAyuda: 'Gałęzie, historia i zmiany tego projektu (tylko do odczytu)',
       titulo: (nombre: string) => `Repozytorium projektu ${nombre}`,
-      soloLectura: 'Tylko do odczytu: ten widok niczego nie zmienia w repozytorium.',
       pestanaGrafo: 'Gałęzie i historia',
       pestanaCambios: 'Zmiany',
       actualizar: 'Odśwież',

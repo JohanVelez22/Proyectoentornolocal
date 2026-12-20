@@ -182,7 +182,7 @@ const huellaTexto = computed(() =>
         </NButton>
         <NTooltip v-if="!f.instancia && instanciaDeRama">
           <template #trigger>
-            <NButton size="small" type="primary" ghost :disabled="ocupada" @click="emit('usar')">{{
+            <NButton type="info" size="small" ghost :disabled="ocupada" @click="emit('usar')">{{
               t.usarEsta
             }}</NButton>
           </template>

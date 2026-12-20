@@ -180,8 +180,8 @@ const versionDesconocida = computed(() => a.value.instalado && a.value.version =
       />
       <NButton
         v-else-if="ve('conectar')"
+        type="info"
         size="small"
-        type="primary"
         ghost
         data-conectar
         @click="emit('conectar')"
@@ -197,7 +197,7 @@ const versionDesconocida = computed(() => a.value.instalado && a.value.version =
         ></template>
         {{ t.abrir }}
       </NButton>
-      <NButton v-if="ve('guia')" size="small" type="primary" ghost @click="emit('guia')">
+      <NButton v-if="ve('guia')" type="info" size="small" ghost @click="emit('guia')">
         <template #icon
           ><NIcon><OpenOutline /></NIcon
         ></template>
@@ -220,6 +220,7 @@ const versionDesconocida = computed(() => a.value.instalado && a.value.version =
       <!-- Registro huérfano de una instalación anterior: limpiar, no «desconectar» algo que no está. -->
       <NButton
         v-if="ve('quitarRegistro')"
+        type="warning"
         size="small"
         ghost
         data-quitar-registro

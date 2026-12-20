@@ -537,7 +537,7 @@ const quien = (c: { nombre: string; usuario: string | null; id: number }): strin
           <NButton size="small" type="primary" ghost @click="irA('comandos')">{{
             tc.comandos
           }}</NButton>
-          <NButton size="small" type="primary" ghost @click="irA('seguridad')">{{
+          <NButton type="warning" size="small" ghost @click="irA('seguridad')">{{
             tc.seguridad
           }}</NButton>
         </div>

@@ -7,6 +7,8 @@ import {
   Calculator,
   Calendar,
   Brush,
+  Bug,
+  Sparkles,
   Create,
   Pencil,
   Camera,
@@ -171,6 +173,10 @@ const componentes: Record<Clave, Component> = {
     () => import('../componentes/herramientas/EdicionWindows.vue'),
   ),
   github: defineAsyncComponent(() => import('../componentes/herramientas/Github.vue')),
+  editarIa: defineAsyncComponent(() => import('../componentes/herramientas/EditarIa.vue')),
+  revisarProyecto: defineAsyncComponent(
+    () => import('../componentes/herramientas/RevisarProyecto.vue'),
+  ),
   cron: defineAsyncComponent(() => import('../componentes/herramientas/Cron.vue')),
   colores: defineAsyncComponent(() => import('../componentes/herramientas/Colores.vue')),
 };
@@ -179,6 +185,8 @@ const componentes: Record<Clave, Component> = {
 const iconos: Record<string, Component> = {
   clienteHttp: Globe,
   github: LogoGithub,
+  editarIa: Sparkles,
+  revisarProyecto: Bug,
   qr: QrCode,
   json: CodeSlash,
   regex: Text,
@@ -552,7 +560,11 @@ onBeforeUnmount(() => {
       :mask-closable="!esEditor"
       class="cajon-herramienta"
     >
-      <NDrawerContent v-if="abierta && herramienta" closable>
+      <NDrawerContent
+        v-if="abierta && herramienta"
+        closable
+        :body-content-class="herramienta === 'editarIa' ? 'cajon-a-medida' : undefined"
+      >
         <template #header>
           <div class="cabeza-herramienta">
             <span>{{ textoDe(abierta).nombre }}</span>

@@ -401,10 +401,10 @@ function partes(r: ResultadoBusqueda): { antes: string; mid: string; despues: st
           class="selector"
           @update:value="alElegirSitio"
         />
-        <NButton ghost :loading="ocupado('elegir')" @click="elegirCarpeta">{{
+        <NButton type="primary" ghost :loading="ocupado('elegir')" @click="elegirCarpeta">{{
           t.elegirCarpeta
         }}</NButton>
-        <NButton ghost :loading="ocupado('elegir')" @click="elegirArchivo">{{
+        <NButton type="info" ghost :loading="ocupado('elegir')" @click="elegirArchivo">{{
           t.elegirArchivo
         }}</NButton>
       </div>

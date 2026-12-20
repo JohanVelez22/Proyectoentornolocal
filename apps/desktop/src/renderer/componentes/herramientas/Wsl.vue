@@ -27,7 +27,7 @@ import { PASOS_WSL, estadosWsl } from '../../utilidades/pasosAsistentes';
 const t = textos.herramientas.wsl;
 const tw = textos.p6.wsl;
 const tg = textos.p3.wsl;
-const { ejecutar, ocupado } = useAccion();
+const { ejecutar, leerDatos, ocupado } = useAccion();
 const segundosInstalar = useCronometroSegun(() => ocupado('instalar'));
 
 const SOLO_MOTOR = '__motor__';
@@ -54,13 +54,13 @@ const reinicioCancelado = ref(false);
 const etapa = computed(() => estado.value?.etapa ?? null);
 
 async function cargar(): Promise<void> {
-  const e = await ejecutar('estado', () => api().herramientas.wslGuiadoEstado());
+  const e = await leerDatos('estado', () => api().herramientas.wslGuiadoEstado());
   if (e) {
     estado.value = e;
     reinicioMs.value = e.reinicioProgramadoMs;
   }
   if (ofrecidas.value.length === 0) {
-    const d = await ejecutar('ofrecidas', () => api().herramientas.wslDistrosOfrecidas());
+    const d = await leerDatos('ofrecidas', () => api().herramientas.wslDistrosOfrecidas());
     if (d) {
       ofrecidas.value = d;
       if (!(d as string[]).includes(eleccion.value)) eleccion.value = d[0] ?? SOLO_MOTOR;
@@ -286,7 +286,7 @@ async function abrir(nombre: string): Promise<void> {
     <p class="herr-tenue">{{ t.intro }}</p>
 
     <div class="herr-fila">
-      <NTag :type="tipoEtapa" data-testid="wsl-etapa">{{ etiquetaEtapa }}</NTag>
+      <NTag size="small" :type="tipoEtapa" data-testid="wsl-etapa">{{ etiquetaEtapa }}</NTag>
       <!-- La etiqueta ya dice «Comprobando…»: aquí va el giro, y el texto solo para el lector. -->
       <span v-if="comprobando" class="wsl-espera" role="status" data-testid="wsl-comprobando">
         <NSpin :size="14" aria-hidden="true" />

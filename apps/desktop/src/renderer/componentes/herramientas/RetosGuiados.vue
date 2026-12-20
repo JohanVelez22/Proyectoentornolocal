@@ -431,7 +431,7 @@ onBeforeUnmount(() => {
               </BotonConMotivo>
               <BotonConMotivo :motivo="motivoSolucion">
                 <NButton
-                  type="info"
+                  type="warning"
                   ghost
                   size="small"
                   :disabled="motivoSolucion !== null"

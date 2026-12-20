@@ -18,7 +18,7 @@ import {
 
 /** «Eventos del disco» (D57): los últimos 30 días del registro System; solo lectura. */
 const t = textos.herramientas.entorno.eventosDisco;
-const { ejecutar, ocupado } = useAccion();
+const { ejecutar, leerDatos, ocupado } = useAccion();
 
 const eventos = ref<EventoDisco[] | null>(null);
 const TONO = { info: 'info', aviso: 'warning', critico: 'error' } as const;
@@ -35,7 +35,7 @@ const filas = computed(() =>
 );
 
 async function cargar(): Promise<void> {
-  const r = await ejecutar('eventos', () => api().herramientas.eventosDisco());
+  const r = await leerDatos('eventos', () => api().herramientas.eventosDisco());
   if (r) eventos.value = r;
 }
 
@@ -63,7 +63,6 @@ onMounted(() => void cargar());
         {{ t.actualizar }}
       </NButton>
       <NButton
-        type="info"
         ghost
         size="small"
         :disabled="!eventos || eventos.length === 0"

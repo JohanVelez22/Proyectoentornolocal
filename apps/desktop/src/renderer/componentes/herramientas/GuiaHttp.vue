@@ -12,6 +12,7 @@ import { markdownHttp } from '../../utilidades/guiasExportar';
 import { mensajeDeError } from '../../utilidades/errores';
 import { peticionDeCodigo, peticionDeMetodo, tienePrueba } from '../../utilidades/ejemplosHttp';
 import IlustracionVacia from '../IlustracionVacia.vue';
+import Segmentos from '../Segmentos.vue';
 import {
   contenidoHttp,
   FAMILIAS,
@@ -50,6 +51,18 @@ const estado = estadoGuia('http', {
 const modo = toRef(estado, 'modo');
 const consulta = toRef(estado, 'consulta');
 const familia = toRef(estado, 'familia');
+const opcionesModo = computed(() => [
+  { valor: 'codigos' as const, etiqueta: t.verCodigos },
+  { valor: 'metodos' as const, etiqueta: t.verMetodos },
+]);
+const opcionesFamilia = computed(() => [
+  { valor: 'todas' as const, etiqueta: t.todas },
+  ...FAMILIAS.map((f) => ({ valor: f, etiqueta: f, titulo: t.familias[f] })),
+]);
+const familiaElegida = computed({
+  get: () => familia.value ?? 'todas',
+  set: (f) => (familia.value = f === 'todas' ? null : f),
+});
 
 /** El documento lleva todos los códigos y métodos, no solo los que deja ver la búsqueda. */
 const componerExportacion = (): string =>
@@ -67,26 +80,7 @@ const total = computed(() =>
 <template>
   <div class="herr">
     <BotonExportarGuia guia="http" :componer="componerExportacion" />
-    <div class="herr-fila" role="group">
-      <NButton
-        size="small"
-        :type="modo === 'codigos' ? 'primary' : 'default'"
-        :secondary="modo === 'codigos'"
-        :aria-pressed="modo === 'codigos'"
-        @click="modo = 'codigos'"
-      >
-        {{ t.verCodigos }}
-      </NButton>
-      <NButton
-        size="small"
-        :type="modo === 'metodos' ? 'primary' : 'default'"
-        :secondary="modo === 'metodos'"
-        :aria-pressed="modo === 'metodos'"
-        @click="modo = 'metodos'"
-      >
-        {{ t.verMetodos }}
-      </NButton>
-    </div>
+    <Segmentos v-model="modo" :opciones="opcionesModo" :etiqueta="t.buscar" />
 
     <AvisoServidorEjemplo />
 
@@ -96,29 +90,12 @@ const total = computed(() =>
       ></template>
     </NInput>
 
-    <div v-if="modo === 'codigos'" class="herr-fila" role="group" :aria-label="t.familia">
-      <NButton
-        size="tiny"
-        :type="familia === null ? 'primary' : 'default'"
-        :secondary="familia === null"
-        :aria-pressed="familia === null"
-        @click="familia = null"
-      >
-        {{ t.todas }}
-      </NButton>
-      <NButton
-        v-for="f in FAMILIAS"
-        :key="f"
-        size="tiny"
-        :type="familia === f ? 'primary' : 'default'"
-        :secondary="familia === f"
-        :aria-pressed="familia === f"
-        :title="t.familias[f]"
-        @click="familia = f"
-      >
-        {{ f }}
-      </NButton>
-    </div>
+    <Segmentos
+      v-if="modo === 'codigos'"
+      v-model="familiaElegida"
+      :opciones="opcionesFamilia"
+      :etiqueta="t.familia"
+    />
 
     <p class="herr-tenue" aria-live="polite">{{ t.resultados(total) }}</p>
 

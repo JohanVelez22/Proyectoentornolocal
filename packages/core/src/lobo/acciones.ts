@@ -46,6 +46,8 @@ export const HERRAMIENTAS_ZENPAS = [
   'sql',
   'dns',
   'github',
+  'revisarProyecto',
+  'editarIa',
   'miRed',
   'compartir',
   'clavesSsh',

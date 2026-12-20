@@ -124,7 +124,7 @@ const estado = computed(() => (props.captador.encendido ? 'encendido' : 'apagado
           {{ t.captador.usar }}
         </NButton>
         <template v-else>
-          <NButton size="small" type="primary" ghost @click="emit('abrir')">
+          <NButton type="info" size="small" ghost @click="emit('abrir')">
             <template #icon
               ><NIcon><Open /></NIcon
             ></template>

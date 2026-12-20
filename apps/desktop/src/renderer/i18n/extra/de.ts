@@ -3050,6 +3050,8 @@ export const deExtra: TextosParciales = {
       editorPdf: editoresDe.lista,
       utilidadesTerminal: piezasTerminalDe.lista,
       github: r19De.githubFicha,
+      editarIa: r19De.editarIaFicha,
+      revisarProyecto: r19De.revisarFicha,
       saludDiscos: {
         nombre: 'Laufwerkszustand',
         descripcion: 'Zustand jedes Laufwerks, seine Ereignisse und wie das Urteil zustande kommt.',

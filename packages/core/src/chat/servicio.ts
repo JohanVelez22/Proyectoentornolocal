@@ -76,6 +76,8 @@ const MAX_TOKENS_CHAT = 4096;
 const MAX_TOKENS_PENSANDO = 8192;
 const PLAZO_LOCAL_MS = 120_000;
 const PLAZO_NUBE_MS = 60_000;
+const PLAZO_AGENTE_LOCAL_MS = 300_000;
+const PLAZO_AGENTE_NUBE_MS = 120_000;
 /** Cada cuánto se entregan los trozos de texto a la ventana (agrupa lo que llega más seguido). */
 const INTERVALO_FLUJO_MS = 40;
 
@@ -201,6 +203,18 @@ export interface DepsServicioChat {
   intervaloFlujoMs?: number;
   /** P3b: los documentos extraídos (en memoria). Sin él no se aceptan documentos. */
   documentos?: DocumentosChat;
+}
+
+/** Un modelo ya elegido y con permiso, listo para conversar. */
+export interface MotorPreparado {
+  nombre: string;
+  modelo: string;
+  /** Nada sale del equipo. */
+  local: boolean;
+  conversar(
+    mensajes: readonly MensajeChatIa[],
+    o: { sistema: string; alTexto: (t: string) => void; senal?: AbortSignal },
+  ): Promise<{ texto: string; cortada?: boolean }>;
 }
 
 interface Intento {
@@ -634,6 +648,66 @@ export class ServicioChat {
         { proveedores: faltan.join(', ').slice(0, 190) },
       );
     }
+  }
+
+  /**
+   * El mismo modelo del Chat (local, proveedor o combo), para otra función que conversa por su cuenta:
+   * el agente que edita proyectos. Exige el aviso de la nube igual que aquí; no guarda nada.
+   */
+  async prepararMotor(
+    seleccion: SeleccionChat,
+    clave: OpcionesEnviarChat['clave'],
+  ): Promise<MotorPreparado> {
+    const { intentos } = await this.resolver(seleccion, clave);
+    await this.exigirNube(intentos);
+    const primero = intentos[0]!;
+    const limpiar = (t: string): string =>
+      intentos.reduce(
+        (r, i) => (i.clave && !esClaveCorta(i.clave) ? quitarClave(r, i.clave) : r),
+        t,
+      );
+    return {
+      nombre: primero.nombre,
+      modelo: primero.modelo,
+      local: intentos.every((i) => i.local),
+      conversar: async (mensajes, o) => {
+        let fallo: unknown = null;
+        for (const it of intentos) {
+          let empezo = false;
+          try {
+            const r = await crearClienteIa(it.proveedor, this.d.fetch, {
+              // Escribir un archivo entero sin flujo intermedio puede tardar más que una charla.
+              plazoMs: it.local ? PLAZO_AGENTE_LOCAL_MS : PLAZO_AGENTE_NUBE_MS,
+              ...(this.d.ia.opcionesUso?.('agente') ?? {}),
+            }).chat(it.clave, it.modelo, mensajes, {
+              sistema: o.sistema,
+              maxTokens: MAX_TOKENS_PENSANDO,
+              ...(it.local ? { razonar: false } : {}),
+              ...(o.senal ? { senal: o.senal } : {}),
+              ...(it.local && it.proveedor.tipo === 'ollama'
+                ? {
+                    contextoTokens: contextoParaDocumentos(
+                      mensajes.reduce((s, m) => s + m.texto.length, o.sistema.length),
+                      MAX_TOKENS_PENSANDO,
+                    ),
+                    keepAlive: KEEP_ALIVE_LOBO,
+                    temperatura: 0.2,
+                  }
+                : {}),
+              alTexto: (t) => {
+                empezo = true;
+                o.alTexto(t);
+              },
+            });
+            return { texto: limpiar(r.texto), ...(r.cortada ? { cortada: true } : {}) };
+          } catch (e) {
+            fallo ??= e;
+            if (o.senal?.aborted || empezo) throw e;
+          }
+        }
+        throw fallo;
+      },
+    };
   }
 
   async enviar(pet: PeticionChat, o: OpcionesEnviarChat): Promise<ResultadoChat> {

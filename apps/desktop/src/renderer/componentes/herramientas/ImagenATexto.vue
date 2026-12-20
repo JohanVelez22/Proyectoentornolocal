@@ -530,7 +530,7 @@ onBeforeUnmount(() => {
           >
             {{ t.capturar }}
           </NButton>
-          <NButton ghost :loading="ocupado('abrir')" @click="elegir">
+          <NButton type="primary" ghost :loading="ocupado('abrir')" @click="elegir">
             {{ imagen ? t.cambiar : t.elegir }}
           </NButton>
           <NButton ghost @click="pegarBoton">{{ t.pegar }}</NButton>

@@ -65,7 +65,7 @@ const abrirRepositorio = (): void => void ejecutar('repo', () => api().actualiza
             <NButton type="primary" size="small" ghost @click="abrirManual">{{
               a.abrirManual
             }}</NButton>
-            <NButton type="primary" size="small" ghost @click="abrirRepositorio">{{
+            <NButton type="info" size="small" ghost @click="abrirRepositorio">{{
               a.abrirRepositorio
             }}</NButton>
           </div>

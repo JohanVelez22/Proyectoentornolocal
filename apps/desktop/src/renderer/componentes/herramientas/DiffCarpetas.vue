@@ -328,7 +328,7 @@ onBeforeUnmount(() => {
           >
           <NButton
             v-if="hayLadoB"
-            type="primary"
+            type="info"
             ghost
             size="small"
             :loading="ocupado('abrir')"

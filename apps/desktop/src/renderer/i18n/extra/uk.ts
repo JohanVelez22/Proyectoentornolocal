@@ -2924,6 +2924,8 @@ export const ukExtra: TextosParciales = {
       editorPdf: editoresUk.lista,
       utilidadesTerminal: piezasTerminalUk.lista,
       github: r19Uk.githubFicha,
+      editarIa: r19Uk.editarIaFicha,
+      revisarProyecto: r19Uk.revisarFicha,
       saludDiscos: {
         nombre: 'Стан дисків',
         descripcion: 'Стан кожного диска, його події та як ухвалюється вердикт.',

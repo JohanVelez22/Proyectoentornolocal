@@ -83,6 +83,8 @@ vi.mock('../src/renderer/componentes/herramientas/Puertos.vue', doble('Puertos')
 vi.mock('../src/renderer/componentes/herramientas/Qr.vue', doble('Qr'));
 vi.mock('../src/renderer/componentes/herramientas/QrWifi.vue', doble('QrWifi'));
 vi.mock('../src/renderer/componentes/herramientas/Regex.vue', doble('Regex'));
+vi.mock('../src/renderer/componentes/herramientas/EditarIa.vue', doble('EditarIa'));
+vi.mock('../src/renderer/componentes/herramientas/RevisarProyecto.vue', doble('RevisarProyecto'));
 vi.mock('../src/renderer/componentes/herramientas/SaludDiscos.vue', doble('SaludDiscos'));
 vi.mock('../src/renderer/componentes/herramientas/TextoAVoz.vue', doble('TextoAVoz'));
 vi.mock('../src/renderer/componentes/herramientas/Tiempo.vue', doble('Tiempo'));
