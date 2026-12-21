@@ -73,6 +73,8 @@ const COMPANEROS: Partial<
 > = {
   mysql: (v) => [`mysql-client=${v}`],
   python: () => ['pip'],
+  // El SDK no trae la parte web: sin ella un proyecto ASP.NET Core compila y no arranca.
+  dotnet: () => ['dotnet-aspnetcore'],
   // Rails y muchas gemas compilan al instalarse, y este Ruby busca el compilador con el que se hizo.
   // En macOS lo pone Apple (ver `compiladorDeRubyMac`).
   ruby: (_v, subdir) =>
@@ -307,7 +309,11 @@ export async function instalarConda(o: OpcionesInstalarConda): Promise<string> {
   }
   const raiz = path.join(o.stage, RAIZ_CONDA[v.servicio] ?? '');
   await crearEnlaces(raiz, ENLACES_UNIX[v.servicio] ?? []);
-  if (v.servicio === 'ruby' && p.subdir.startsWith('osx-')) await compiladorDeRubyMac(raiz);
+  if (v.servicio === 'ruby') {
+    // Fija la carpeta de las gemas y pasa por encima de GEM_HOME: Rails no quedaría en su proyecto.
+    await rm(path.join(raiz, 'etc', 'gemrc'), { force: true });
+    if (p.subdir.startsWith('osx-')) await compiladorDeRubyMac(raiz);
+  }
   return raiz;
 }
 

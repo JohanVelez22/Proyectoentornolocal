@@ -8,7 +8,7 @@
  * detiene por nombre: solo los procesos de la carpeta temporal.
  */
 import { randomBytes } from 'node:crypto';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
@@ -213,8 +213,13 @@ describe('Nuevo proyecto: cada tipo se crea y abre de verdad', () => {
           },
           ['rust', 'dotnet', 'angular'].includes(tipo) ? 6 * MIN : 2 * MIN,
           2000,
-        ).catch((e: unknown) => {
+        ).catch(async (e: unknown) => {
           log(tipo, 'última respuesta', ultimo?.status, ultimo?.cuerpo.slice(0, 1200));
+          for (const p of await x.estadosProcesos(r.sitio.id)) {
+            const f = x.rutas.logs('proyectos', `${r.sitio.id}-${p.id}.log`);
+            const texto = existsSync(f) ? readFileSync(f, 'utf8').slice(-3000) : '(sin log)';
+            log(tipo, p.id, p.estado, p.mensaje ?? '', '\n' + texto);
+          }
           throw e;
         });
         log(tipo, 'OK', ultimo!.status, `${Math.round((Date.now() - t0) / 1000)} s`);
