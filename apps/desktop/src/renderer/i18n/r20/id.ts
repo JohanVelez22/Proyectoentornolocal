@@ -49,7 +49,7 @@ export const r20Id: TextosR20 = {
     wahaTexto:
       'Gratis dan tanpa akun Meta. WAHA bersumber terbuka, berjalan di kontainer Docker atau Podman di komputer ini, dan ditautkan seperti WhatsApp Web.',
     wahaRiesgo:
-      'WAHA bukan cara resmi: WhatsApp dapat menangguhkan nomor itu. Karena itu aplikasi hanya membalas nomor Anda dan tidak pernah menulis ke orang lain. Yang paling aman adalah menautkan nomor kedua.',
+      'WAHA bukan jalur resmi dari Meta: WhatsApp bisa menangguhkan nomor. Dengan perlindungan aplikasi, risikonya rendah: hanya membalas nomor Anda, tidak pernah menulis duluan atau ke orang lain, tidak mengirim pesan massal, dan membalas dengan tempo manusia (menandai dibaca, menampilkan "sedang mengetik…", dan memberi jeda antar balasan). Pilihan paling aman adalah menautkan nomor kedua.',
     metaTexto:
       'Tidak membahayakan nomor Anda. Perlu langkah 1 dan 2 dari asisten pemberitahuan di bawah, serta App Secret. Meta hanya mengizinkan balasan dalam 24 jam setelah pesan terakhir Anda.',
     telefono: 'Nomor WhatsApp Anda',

@@ -36,6 +36,7 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 - Las fuentes, los espacios y los bordes usan las mismas medidas en todo el programa.
 - Actualizadas tres bibliotecas con avisos de seguridad.
 - Ninguna consulta ni consola queda abierta al cerrar WolfCore Dev, así nada impide actualizarlo.
+- WhatsApp por código QR contesta a ritmo de persona (leído, «escribiendo…» y pausas) para bajar aún más el riesgo de suspensión, y el aviso lo explica.
 
 ## [0.3.4] - 2026-12-19
 

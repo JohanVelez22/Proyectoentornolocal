@@ -49,7 +49,7 @@ export const r20Nl: TextosR20 = {
     wahaTexto:
       'Gratis en zonder Meta-account. WAHA is open source, draait in een Docker- of Podman-container op deze computer en wordt gekoppeld zoals WhatsApp Web.',
     wahaRiesgo:
-      'WAHA is geen officiële manier: WhatsApp kan het nummer blokkeren. Daarom antwoordt de app alleen uw nummer en schrijft hij nooit naar anderen. Een tweede nummer koppelen is het veiligst.',
+      "WAHA is geen officieel kanaal van Meta: WhatsApp kan het nummer blokkeren. Met de beveiligingen van de app is het risico klein: ze antwoordt alleen uw nummer, schrijft nooit als eerste of naar anderen, stuurt geen massaberichten en antwoordt in menselijk tempo (markeert als gelezen, toont 'aan het typen…' en spreidt de antwoorden). Het veiligst is een tweede nummer koppelen.",
     metaTexto:
       'Geen risico voor uw nummer. Nodig zijn stap 1 en 2 van de meldingenassistent hieronder en het App Secret. Meta staat antwoorden alleen toe binnen 24 uur na uw laatste bericht.',
     telefono: 'Uw WhatsApp-nummer',

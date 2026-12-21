@@ -7,6 +7,8 @@
  * - Solo en 127.0.0.1, con una clave aleatoria: el contenedor recibe su SHA-512, nunca la clave.
  * - La imagen va fijada por su huella SHA-256: no se descarga «la última».
  * - Los grupos, los estados y los canales se ignoran en WAHA y otra vez aquí.
+ * - Responde a ritmo de persona: marca como leído, muestra «escribiendo…» una pausa acorde al largo,
+ *   deja al menos 1,5 s entre mensajes y no pasa de 12 por minuto. Así baja aún más el riesgo.
  */
 import { ErrorWolf } from '../errores';
 import { leerConTope, type MensajeEntranteWhatsApp, type TransporteWhatsApp } from './chat';
@@ -22,6 +24,13 @@ export const MB_IMAGEN_WAHA = 760;
 const SESION = 'default';
 const PLAZO_MS = 20_000;
 const INTENTOS_ARRANQUE = 60;
+/** Ritmo de las respuestas (medidas contra el bloqueo de un cliente no oficial). */
+export const RITMO_WAHA = {
+  separacionMs: 1500,
+  porMinuto: 12,
+  escribiendoMinMs: 800,
+  escribiendoMaxMs: 4000,
+};
 
 export type FaseWaha =
   | 'apagado'
@@ -51,6 +60,7 @@ export interface DepsWaha {
   fetch?: (url: string, init: RequestInit) => Promise<Response>;
   crearSocket?: (url: string) => SocketWaha;
   esperar?: (ms: number) => Promise<void>;
+  ahora?: () => number;
 }
 
 const objeto = (v: unknown): Record<string, unknown> | null =>
@@ -76,7 +86,49 @@ export class Waha implements TransporteWhatsApp {
   /** El chat por el que escribió la persona: WAHA pide contestar al mismo identificador. */
   private chat: { tel: string; jid: string } | null = null;
 
+  /** Las respuestas salen de una en una y a ritmo de persona. */
+  private cola: Promise<unknown> = Promise.resolve();
+  private enviados: number[] = [];
+  private ultimoEnvio = 0;
+
   constructor(private readonly d: DepsWaha) {}
+
+  private dormir(ms: number): Promise<void> {
+    if (ms <= 0) return Promise.resolve();
+    return (this.d.esperar ?? ((t: number) => new Promise<void>((r) => setTimeout(r, t))))(ms);
+  }
+
+  /**
+   * Envía cuando toca: espera la separación mínima y el tope por minuto, marca el chat como leído y
+   * muestra «escribiendo…» (lo uno y lo otro, si WAHA falla, no impide responder).
+   */
+  private aRitmo(
+    para: string,
+    escribiendoMs: number,
+    enviar: () => Promise<unknown>,
+  ): Promise<void> {
+    const paso = this.cola.then(async () => {
+      const ahora = this.d.ahora ?? Date.now;
+      const { separacionMs, porMinuto, escribiendoMinMs, escribiendoMaxMs } = RITMO_WAHA;
+      const t = ahora();
+      this.enviados = this.enviados.filter((x) => t - x < 60_000);
+      if (this.enviados.length >= porMinuto) await this.dormir(60_000 - (t - this.enviados[0]!));
+      await this.dormir(separacionMs - (ahora() - this.ultimoEnvio));
+      const cuerpo = { session: SESION, chatId: this.chatDe(para) };
+      await this.pedir('POST', '/api/sendSeen', { cuerpo }).catch(() => null);
+      await this.pedir('POST', '/api/startTyping', { cuerpo }).catch(() => null);
+      await this.dormir(Math.min(escribiendoMaxMs, Math.max(escribiendoMinMs, escribiendoMs)));
+      await this.pedir('POST', '/api/stopTyping', { cuerpo }).catch(() => null);
+      try {
+        await enviar();
+      } finally {
+        this.ultimoEnvio = ahora();
+        this.enviados.push(this.ultimoEnvio);
+      }
+    });
+    this.cola = paso.catch(() => undefined);
+    return paso;
+  }
 
   private get base(): string {
     return `http://127.0.0.1:${this.d.puerto}`;
@@ -328,11 +380,14 @@ export class Waha implements TransporteWhatsApp {
   }
 
   async enviarTexto(para: string, texto: string): Promise<void> {
-    await this.exigir('POST', '/api/sendText', {
-      session: SESION,
-      chatId: this.chatDe(para),
-      text: texto,
-    });
+    // Unos 30 ms por letra, como quien escribe rápido, entre 0,8 y 4 s.
+    await this.aRitmo(para, texto.length * 30, () =>
+      this.exigir('POST', '/api/sendText', {
+        session: SESION,
+        chatId: this.chatDe(para),
+        text: texto,
+      }),
+    );
   }
 
   async enviarImagen(
@@ -341,7 +396,16 @@ export class Waha implements TransporteWhatsApp {
     tipo: 'png' | 'jpeg',
     leyenda: string,
   ): Promise<void> {
-    await this.exigir('POST', '/api/sendImage', {
+    await this.aRitmo(para, 1200, () => this.exigirImagen(para, imagen, tipo, leyenda));
+  }
+
+  private exigirImagen(
+    para: string,
+    imagen: Uint8Array,
+    tipo: 'png' | 'jpeg',
+    leyenda: string,
+  ): Promise<unknown> {
+    return this.exigir('POST', '/api/sendImage', {
       session: SESION,
       chatId: this.chatDe(para),
       file: {
@@ -354,7 +418,11 @@ export class Waha implements TransporteWhatsApp {
   }
 
   async enviarVoz(para: string, ogg: Uint8Array): Promise<void> {
-    await this.exigir('POST', '/api/sendVoice', {
+    await this.aRitmo(para, 1500, () => this.exigirVoz(para, ogg));
+  }
+
+  private exigirVoz(para: string, ogg: Uint8Array): Promise<unknown> {
+    return this.exigir('POST', '/api/sendVoice', {
       session: SESION,
       chatId: this.chatDe(para),
       file: {

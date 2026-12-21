@@ -49,7 +49,7 @@ export const r20De: TextosR20 = {
     wahaTexto:
       'Kostenlos und ohne Meta-Konto. WAHA ist quelloffen, läuft in einem Docker- oder Podman-Container auf diesem Computer und wird wie WhatsApp Web verknüpft.',
     wahaRiesgo:
-      'WAHA ist kein offizieller Weg: WhatsApp kann die Nummer sperren. Deshalb antwortet die App nur Ihrer Nummer und schreibt nie anderen Personen. Am sichersten ist es, eine zweite Nummer zu verknüpfen.',
+      'WAHA ist kein offizieller Weg von Meta: WhatsApp könnte die Nummer sperren. Mit den Schutzmaßnahmen der App ist das Risiko gering: Sie antwortet nur Ihrer Nummer, schreibt nie zuerst oder an andere, verschickt keine Massennachrichten und antwortet im menschlichen Tempo (als gelesen markieren, „schreibt…“ anzeigen, Antworten zeitlich verteilen). Am sichersten ist eine zweite Nummer.',
     metaTexto:
       'Kein Risiko für Ihre Nummer. Nötig sind die Schritte 1 und 2 des Hinweis-Assistenten weiter unten und das App Secret. Meta erlaubt Antworten nur innerhalb von 24 Stunden nach Ihrer letzten Nachricht.',
     telefono: 'Ihre WhatsApp-Nummer',

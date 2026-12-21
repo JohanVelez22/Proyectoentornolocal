@@ -47,7 +47,7 @@ export const r20Zh: TextosR20 = {
     wahaTexto:
       '免费，无需 Meta 账号。WAHA 是开源软件，在这台电脑的 Docker 或 Podman 容器中运行，像 WhatsApp Web 一样关联。',
     wahaRiesgo:
-      'WAHA 不是官方方式：WhatsApp 可能会封禁该号码。因此应用只回复您的号码，绝不给其他人发消息。最稳妥的做法是关联另一个号码。',
+      'WAHA 不是 Meta 的官方方式:WhatsApp 可能会封停该号码。借助应用的防护措施,风险很低:只回复您的号码,从不主动发消息或发给其他人,不群发,并以真人节奏回复(标为已读、显示“正在输入…”、回复之间留出间隔)。最稳妥的做法是关联第二个号码。',
     metaTexto:
       '不会给您的号码带来风险。需要完成下方通知助手的第 1 步和第 2 步，以及 App Secret。Meta 只允许在您最后一条消息后的 24 小时内回复。',
     telefono: '您的 WhatsApp 号码',

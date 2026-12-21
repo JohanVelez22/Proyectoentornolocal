@@ -49,7 +49,7 @@ export const r20Tr: TextosR20 = {
     wahaTexto:
       'Ücretsiz ve Meta hesabı gerektirmez. Açık kaynaklı WAHA, bu bilgisayardaki bir Docker veya Podman kapsayıcısında çalışır ve WhatsApp Web gibi bağlanır.',
     wahaRiesgo:
-      'WAHA resmî bir yol değildir: WhatsApp numarayı askıya alabilir. Bu yüzden uygulama yalnızca sizin numaranıza yanıt verir, başkasına asla yazmaz. En güvenlisi ikinci bir numara bağlamaktır.',
+      'WAHA, Meta\'nın resmi bir yolu değildir: WhatsApp numarayı askıya alabilir. Uygulamanın önlemleriyle risk düşüktür: yalnızca sizin numaranıza yanıt verir, asla ilk yazmaz ve başkalarına yazmaz, toplu mesaj göndermez ve insan hızında yanıt verir (okundu işaretler, "yazıyor…" gösterir ve yanıtlar arasında ara verir). En güvenlisi ikinci bir numara bağlamaktır.',
     metaTexto:
       'Numaranızı riske atmaz. Aşağıdaki bildirim yardımcısının 1. ve 2. adımları ile App Secret gerekir. Meta yalnızca son mesajınızdan sonraki 24 saat içinde yanıt vermeye izin verir.',
     telefono: 'WhatsApp numaranız',

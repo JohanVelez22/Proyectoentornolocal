@@ -49,7 +49,7 @@ export const r20Fr: TextosR20 = {
     wahaTexto:
       "Gratuit et sans compte Meta. WAHA, logiciel libre, fonctionne dans un conteneur Docker ou Podman de cet ordinateur et s'associe comme WhatsApp Web.",
     wahaRiesgo:
-      "WAHA n'est pas une voie officielle : WhatsApp peut suspendre le numéro. L'application ne répond donc qu'à votre numéro et n'écrit jamais à d'autres personnes. Le plus prudent est d'associer un second numéro.",
+      "WAHA n'est pas un canal officiel de Meta : WhatsApp pourrait suspendre le numéro. Avec les protections de l'application, le risque est faible : elle ne répond qu'à votre numéro, n'écrit jamais en premier ni à d'autres personnes, n'envoie pas de messages en masse et répond à un rythme humain (marque comme lu, affiche « en train d'écrire… » et espace les réponses). Le plus prudent est d'associer un second numéro.",
     metaTexto:
       "Sans risque pour votre numéro. Il faut les étapes 1 et 2 de l'assistant des avis, plus bas, et l'App Secret. Meta n'autorise les réponses que dans les 24 heures suivant votre dernier message.",
     telefono: 'Votre numéro WhatsApp',

@@ -165,7 +165,7 @@ afterEach(async () => {
   }
 });
 
-async function montar(clave = CLAVE) {
+async function montar(clave = CLAVE, extra: Partial<ConstructorParameters<typeof Waha>[0]> = {}) {
   const s = new ServidorWaha();
   const puerto = await s.abrir();
   const recibidos: MensajeEntranteWhatsApp[] = [];
@@ -176,6 +176,7 @@ async function montar(clave = CLAVE) {
     alMensaje: (m) => void recibidos.push(m),
     alCambiar: () => undefined,
     esperar: () => Promise.resolve(),
+    ...extra,
   });
   abiertos.push({ s, w });
   return { s, w, recibidos };
@@ -228,6 +229,48 @@ describe('WAHA contra un servidor real con su comportamiento documentado', () =>
       `DELETE /api/default/chats/${LID}/messages/${recibidos[0]!.id}`,
     );
     expect(s.sinClave).toEqual([]);
+  });
+
+  it('responde a ritmo de persona: leído, «escribiendo…», pausa, separación y tope por minuto', async () => {
+    let reloj = 1_000_000;
+    const pausas: number[] = [];
+    const { s, w, recibidos } = await montar(CLAVE, {
+      ahora: () => reloj,
+      esperar: async (ms) => {
+        pausas.push(ms);
+        reloj += ms;
+      },
+    });
+    await w.conectar();
+    s.pasar('WORKING', YO);
+    await ver(() => expect(w.fase).toBe('conectado'));
+    s.emitir('message.any', de({ body: '/estado' }));
+    await ver(() => expect(recibidos).toHaveLength(1));
+    const desde = s.pedidos.length;
+    pausas.length = 0;
+    await w.enviarTexto(TEL, 'x'.repeat(50));
+    expect(s.pedidos.slice(desde).map((p) => p.ruta)).toEqual([
+      'POST /api/sendSeen',
+      'POST /api/startTyping',
+      'POST /api/stopTyping',
+      'POST /api/sendText',
+    ]);
+    expect(s.pedidos[desde]!.cuerpo).toEqual({ session: 'default', chatId: LID });
+    // 50 letras × 30 ms = 1,5 s escribiendo.
+    expect(pausas).toContain(1500);
+    // Dos a la vez salen de una en una, con al menos 1,5 s entre ellas.
+    pausas.length = 0;
+    await Promise.all([w.enviarTexto(TEL, 'a'), w.enviarTexto(TEL, 'b')]);
+    const textos = s.pedidos.filter((p) => p.ruta === 'POST /api/sendText').map((p) => p.cuerpo);
+    expect(textos.slice(-2).map((c) => (c as { text: string }).text)).toEqual(['a', 'b']);
+    expect(pausas.filter((p) => p !== 800).every((p) => p >= 700)).toBe(true);
+    // El mensaje 13 del mismo minuto espera a que el minuto se libere.
+    for (let i = 0; i < 9; i++) await w.enviarTexto(TEL, `m${i}`);
+    pausas.length = 0;
+    const antes = reloj;
+    await w.enviarTexto(TEL, 'trece');
+    expect(Math.max(...pausas)).toBeGreaterThan(20_000);
+    expect(reloj - antes).toBeGreaterThan(20_000);
   });
 
   it('sin escanear, los seis QR caducan; pedir otro vuelve a empezar', async () => {
