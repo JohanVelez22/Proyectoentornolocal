@@ -325,6 +325,13 @@ linux:
     - AppImage
     - deb
     - rpm
+  # El escritorio une la ventana con su icono del menú por este nombre (`desktopName`).
+  syncDesktopName: true
+# Sin espacios: rpm no admite «WolfCore Dev» como nombre de paquete.
+deb:
+  packageName: wolfcore-dev
+rpm:
+  packageName: wolfcore-dev
 mac:
   category: public.app-category.developer-tools
   icon: resources/icono.png

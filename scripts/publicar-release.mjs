@@ -297,6 +297,22 @@ const indicesUnix = new Map();
   console.log(`Comprobados: ${otros.map((o) => o.nombre).join(', ')}`);
 }
 
+// 5d. Los paquetes de PHP para Linux y macOS que la aplicación descarga tienen que estar publicados.
+{
+  const { etiqueta, paquetes } = JSON.parse(
+    readFileSync(path.join(raiz, 'packages', 'core', 'src', 'catalogo', 'phpUnix.json'), 'utf8'),
+  );
+  const consulta = ['release', 'view', etiqueta, '--repo', repo, '--json', 'assets'];
+  const r = correr('gh', consulta);
+  const assets = r.ok ? JSON.parse(r.salida).assets : [];
+  const faltan = paquetes.filter(
+    (p) => !assets.some((x) => x.name === `php-${p.version}-${p.id}.tar.gz` && x.size === p.bytes),
+  );
+  if (!paquetes.length || faltan.length) {
+    abortar(`faltan los paquetes de PHP en ${etiqueta}: use antes scripts/php-unix.mjs publicar.`);
+  }
+}
+
 // 6. Firmar (la frase la pide firmar-release.mjs; aquí no se lee ni se imprime).
 console.log(
   '\nFirmando los índices de la versión (le pedirá la frase de la clave de publicación)...',

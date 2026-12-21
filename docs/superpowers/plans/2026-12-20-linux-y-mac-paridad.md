@@ -1,6 +1,11 @@
 # Linux y macOS con las mismas capacidades que Windows
 
-**Estado:** plan, sin empezar. Es la siguiente etapa grande después de la 0.4.0 (amplía la Etapa E del [plan de etapas](../roadmap/2026-11-19-plan-etapas.md), aplazada el 2026-11-26).
+**Estado (2026-12-21):** hecho dentro de la 0.4.0. El plan de abajo se conserva como se escribió; esto es lo que quedó:
+
+- `PlataformaLinux` y `PlataformaMac` (`packages/core/src/plataforma/`), catálogo propio en `catalogo/fuentes/unix.ts` y PHP compilado desde el código oficial (`.github/workflows/php-unix.yml`, huellas en `catalogo/phpUnix.json`).
+- Máquina desechable con QEMU (`packages/core/src/sandbox/`): Fedora, Ubuntu, Debian y Arch; en ARM, Fedora y Ubuntu. En los Mac con chip de Apple, guía para UTM.
+- Instaladores AppImage, deb, rpm y dmg, en `.github/workflows/unix.yml`. macOS avisa de las versiones nuevas pero se instalan a mano: sin firma de Apple no puede reemplazarse sola.
+- Sin versión para esos sistemas: Apache, Papercut y, según el equipo, MariaDB y smtp4dev.
 
 **Pedido del usuario (2026-12-20):** que cada sistema tenga las mismas capacidades, sin herramientas a medias. Única excepción aceptada: pasar Windows de Home a Pro.
 
