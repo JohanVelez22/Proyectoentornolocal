@@ -359,6 +359,13 @@ export const r21Id: TextosR21 = {
       nueva: 'Buat cabang',
       ejemplo: 'Nama cabang baru, misalnya payment-fix',
     },
+    falsas: {
+      boton: 'Ini bukan kunci asli…',
+      titulo: 'Yakin ini bukan kunci?',
+      texto: (r: string): string =>
+        `Periksa berkas ini sebelum lanjut: ${r}. Jika ada kunci asli, siapa pun yang melihat repositori bisa memakainya.`,
+      si: 'Sudah diperiksa, sertakan',
+    },
   },
   codigos: {
     'git.unir_fallo': 'Gagal menggabungkan. Proyek tetap seperti semula. {detalle}',

@@ -324,6 +324,13 @@ export const r21Zh: TextosR21 = {
       nueva: '创建分支',
       ejemplo: '新分支名称，例如 payment-fix',
     },
+    falsas: {
+      boton: '这些不是真正的密钥…',
+      titulo: '确定它们不是密钥吗？',
+      texto: (r: string): string =>
+        `继续之前请检查这些文件：${r}。如果其中有真正的密钥，任何能看到仓库的人都可以使用它。`,
+      si: '已检查，包含',
+    },
   },
   codigos: {
     'git.unir_fallo': '无法合并，项目保持原样。{detalle}',

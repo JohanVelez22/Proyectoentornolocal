@@ -345,6 +345,13 @@ export const r21Ko: TextosR21 = {
       nueva: '브랜치 만들기',
       ejemplo: '새 브랜치 이름(예: payment-fix)',
     },
+    falsas: {
+      boton: '실제 키가 아닙니다…',
+      titulo: '정말 키가 아닌가요?',
+      texto: (r: string): string =>
+        `계속하기 전에 다음 파일을 확인하세요: ${r}. 실제 키가 있으면 저장소를 보는 누구나 사용할 수 있습니다.`,
+      si: '확인함, 포함',
+    },
   },
   codigos: {
     'git.unir_fallo': '합치지 못했습니다. 프로젝트는 그대로입니다. {detalle}',

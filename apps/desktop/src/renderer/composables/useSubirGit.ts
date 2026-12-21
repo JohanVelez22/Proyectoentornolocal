@@ -14,8 +14,10 @@ export function useSubirGit(sitioId: () => string, alTerminar: (r: ResultadoSubi
   const message = useMessage();
   const { ejecutar, ocupado } = useAccion();
 
-  async function subir(): Promise<void> {
-    const r = await ejecutar('subir', () => api().git.subir(sitioId(), true));
+  async function subir(admitidos?: string[]): Promise<void> {
+    const r = await ejecutar('subir', () =>
+      admitidos ? api().git.subir(sitioId(), true, admitidos) : api().git.subir(sitioId(), true),
+    );
     if (!r) return;
     if (r.estado === 'subido') message.success(t.subido(r.commits, r.destino ?? ''));
     else if (r.estado === 'al_dia') message.success(t.alDia);
@@ -34,5 +36,5 @@ export function useSubirGit(sitioId: () => string, alTerminar: (r: ResultadoSubi
       onPositiveClick: () => void subir(),
     });
   }
-  return { pedirSubir, subiendo: () => ocupado('subir') };
+  return { pedirSubir, subir, subiendo: () => ocupado('subir') };
 }

@@ -1085,6 +1085,13 @@ function hashGit(v: unknown): string {
   return t;
 }
 
+/** Archivos que la persona revisó y dijo que no llevan claves (opcional). */
+function rutasAdmitidas(v: unknown): string[] {
+  if (v === undefined || v === null) return [];
+  if (!Array.isArray(v) || v.length > 2000) throw new Error('Argumento no válido: admitidos');
+  return v.map((r) => textoAcotado(r, 1, 4096, 'ruta'));
+}
+
 /** Con qué lado se queda cada archivo que choca: rutas acotadas y solo «mio» o «suyo». */
 function eleccionesUnion(v: unknown): Record<string, 'mio' | 'suyo'> {
   const pares = v && typeof v === 'object' ? Object.entries(v) : [];
@@ -2879,7 +2886,7 @@ const TABLA: Record<RutaIpc, Manejador> = {
   // Solo lo preparado: el núcleo hace `git commit -F -` (nunca add ni push).
   'git.commitPreparado': (n, _s, sitioId, mensaje) =>
     n.agentes.commitPreparado(idSitioAgente(sitioId), mensajeCommit(mensaje)),
-  'git.preparar': (n, _s, sitioId, rutas, incluir) => {
+  'git.preparar': (n, _s, sitioId, rutas, incluir, admitidos) => {
     if (!Array.isArray(rutas) || rutas.length === 0 || rutas.length > 2000) {
       throw new ErrorWolf('git.ruta_sin_cambios', 'Lista de archivos no válida.');
     }
@@ -2887,6 +2894,7 @@ const TABLA: Record<RutaIpc, Manejador> = {
       idCorto(sitioId, 'sitio'),
       rutas.map((r) => textoAcotado(r, 1, 4096, 'ruta')),
       booleano(incluir, 'incluir'),
+      rutasAdmitidas(admitidos),
     );
   },
   'git.movimientos': (n, _s, sitioId) => n.movimientosGit(idCorto(sitioId, 'sitio')),
@@ -2898,9 +2906,9 @@ const TABLA: Record<RutaIpc, Manejador> = {
       textoAcotado(correo, 3, 255, 'correo'),
     ),
   // Push normal: el token (si no hay sesión de gh) va por variables de entorno, nunca en la URL.
-  'git.subir': async (n, s, sitioId, confirmado) => {
+  'git.subir': async (n, s, sitioId, confirmado, admitidos) => {
     const id = idCorto(sitioId, 'sitio');
-    const c = { confirmado: confirmado === true };
+    const c = { confirmado: confirmado === true, admitidos: rutasAdmitidas(admitidos) };
     if ((await n.disponibilidadGit()).ghSesion) return n.subirGit(id, c);
     return conToken(s, (token) => n.subirGit(id, { ...c, ...(token ? { token } : {}) }));
   },

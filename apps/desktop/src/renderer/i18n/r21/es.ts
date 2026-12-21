@@ -368,6 +368,13 @@ export const r21Es = {
       nueva: 'Crear rama',
       ejemplo: 'Nombre de la nueva rama, por ejemplo mejora-pago',
     },
+    falsas: {
+      boton: 'No son claves de verdad…',
+      titulo: '¿Seguro que no son claves?',
+      texto: (r: string): string =>
+        `Revise estas líneas antes de seguir: ${r}. Si alguna es una clave real, cualquiera que vea el repositorio podrá usarla.`,
+      si: 'Las revisé, incluir',
+    },
   },
   codigos: {
     'git.unir_fallo': 'No se pudo unir. El proyecto quedó como estaba. {detalle}',

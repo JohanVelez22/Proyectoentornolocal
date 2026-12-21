@@ -374,6 +374,13 @@ export const r21De: TextosR21 = {
       nueva: 'Branch erstellen',
       ejemplo: 'Name des neuen Branches, zum Beispiel zahlung-fix',
     },
+    falsas: {
+      boton: 'Das sind keine echten Schlüssel…',
+      titulo: 'Sind es wirklich keine Schlüssel?',
+      texto: (r: string): string =>
+        `Prüfen Sie diese Dateien, bevor Sie fortfahren: ${r}. Ein echter Schlüssel wäre für alle nutzbar, die das Repository sehen.`,
+      si: 'Geprüft, aufnehmen',
+    },
   },
   codigos: {
     'git.unir_fallo': 'Zusammenführen fehlgeschlagen. Das Projekt ist unverändert. {detalle}',

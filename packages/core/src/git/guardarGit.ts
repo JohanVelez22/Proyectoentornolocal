@@ -1,4 +1,4 @@
-import { lstat } from 'node:fs/promises';
+import { lstat, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { ErrorWolf } from '../errores';
 import type { Ejecutor } from '../plataforma/tipos';
@@ -45,6 +45,10 @@ interface DepsGuardar {
   entornoPush: (gh: string, url: string, token?: string) => Record<string, string>;
 }
 
+/** Lo que la persona puede decir que no es una clave de verdad: textos que lo parecen, nunca un .env. */
+const admisible = (h: HallazgoPublicar): boolean =>
+  (h.motivo === 'token' || h.motivo === 'historial') && h.detalle !== 'privada';
+
 const CORREO = /^[^\s@<>"']{1,64}@[^\s@<>"']{1,190}$/;
 
 /**
@@ -84,6 +88,52 @@ export class GuardadorGit {
     return path.resolve(r.stdout.trim());
   }
 
+  /**
+   * Quita lo que ya estaba igual en `base`: una línea que el repositorio ya tiene no sale de nuevo.
+   * Sin esto, un ejemplo con forma de clave dentro de una prueba impedía guardar y subir ese
+   * archivo para siempre. `linea` da el texto de cada hallazgo en el archivo de ahora.
+   */
+  private async soloNuevos(
+    raiz: string,
+    base: string,
+    hallazgos: readonly HallazgoPublicar[],
+    linea: (h: HallazgoPublicar) => Promise<string | null>,
+  ): Promise<HallazgoPublicar[]> {
+    const vistas = new Map<string, Set<string>>();
+    const res: HallazgoPublicar[] = [];
+    for (const h of hallazgos) {
+      const texto = h.motivo === 'token' || h.motivo === 'historial' ? await linea(h) : null;
+      if (texto !== null) {
+        let antes = vistas.get(h.ruta);
+        if (!antes) {
+          const r = await this.correr(raiz, ['show', `${base}:${h.ruta}`]).catch(() => null);
+          antes = new Set(r?.codigo === 0 ? r.stdout.split('\n').map((l) => l.trim()) : []);
+          vistas.set(h.ruta, antes);
+        }
+        if (antes.has(texto.trim())) continue;
+      }
+      res.push(h);
+    }
+    return res;
+  }
+
+  /** Lee una línea del archivo tal como está en la carpeta. */
+  private lineaDeDisco(raiz: string): (h: HallazgoPublicar) => Promise<string | null> {
+    const textos = new Map<string, string[]>();
+    return async (h) => {
+      if (!h.linea) return null;
+      let t = textos.get(h.ruta);
+      if (!t) {
+        t = await readFile(path.join(raiz, h.ruta), 'utf8').then(
+          (x) => x.split('\n'),
+          () => [],
+        );
+        textos.set(h.ruta, t);
+      }
+      return t[h.linea - 1] ?? null;
+    };
+  }
+
   private async revisar(raiz: string, rutas: readonly string[]): Promise<HallazgoPublicar[]> {
     const candidatos = [];
     for (const ruta of rutas) {
@@ -102,6 +152,8 @@ export class GuardadorGit {
     carpeta: string,
     rutas: readonly string[],
     incluir: boolean,
+    /** Archivos que la persona revisó y confirma que no llevan claves de verdad. */
+    admitidos: readonly string[] = [],
   ): Promise<ResultadoPreparar> {
     const raiz = await this.raiz(carpeta);
     const lista = (await this.d.git.cambios(carpeta)).cambios;
@@ -114,7 +166,17 @@ export class GuardadorGit {
     if (pedidas.length === 0 || pedidas.length > MAX_RUTAS_PREPARAR) {
       throw new ErrorWolf('git.ruta_sin_cambios', 'Ese archivo ya no tiene cambios.');
     }
-    const bloqueados = incluir ? await this.revisar(raiz, pedidas) : [];
+    const bien = new Set(admitidos);
+    const bloqueados = incluir
+      ? (
+          await this.soloNuevos(
+            raiz,
+            'HEAD',
+            await this.revisar(raiz, pedidas),
+            this.lineaDeDisco(raiz),
+          )
+        ).filter((h) => !(bien.has(h.ruta) && admisible(h)))
+      : [];
     const fuera = new Set(bloqueados.map((b) => b.ruta));
     const elegidas = pedidas.filter((r) => !fuera.has(r));
     // Un renombrado preparado son dos rutas: sacar solo la nueva dejaría el borrado de la antigua.
@@ -209,7 +271,7 @@ export class GuardadorGit {
    */
   async subir(
     carpeta: string,
-    o: { token?: string; confirmado: boolean },
+    o: { token?: string; confirmado: boolean; admitidos?: readonly string[] },
   ): Promise<ResultadoSubir> {
     if (o.confirmado !== true)
       throw new ErrorWolf('github.publicar_fallo', 'Falta confirmar.', { paso: 'revisar' });
@@ -262,8 +324,14 @@ export class GuardadorGit {
     ]);
     if (salen.codigo !== 0) throw this.fallo(salen.stderr, o.token);
     const archivos = [...new Set(salen.stdout.split(/[\0\n]/).filter(Boolean))];
-    const bloqueados = await this.revisar(raiz, archivos);
-    if (bloqueados.length === 0) bloqueados.push(...(await this.revisarCommits(raiz, rango)));
+    const base = existe ? seguimiento : null;
+    const enDisco = await this.revisar(raiz, archivos);
+    let bloqueados = base
+      ? await this.soloNuevos(raiz, base, enDisco, this.lineaDeDisco(raiz))
+      : enDisco;
+    if (bloqueados.length === 0) bloqueados.push(...(await this.revisarCommits(raiz, rango, base)));
+    const bien = new Set(o.admitidos ?? []);
+    bloqueados = bloqueados.filter((h) => !(bien.has(h.ruta) && admisible(h)));
     if (bloqueados.length > 0) return { estado: 'bloqueado', commits, destino, bloqueados };
 
     const p = await this.correr(
@@ -280,7 +348,11 @@ export class GuardadorGit {
   }
 
   /** Claves que entraron en un commit y después se borraron: saldrían igual con el historial. */
-  private async revisarCommits(raiz: string, rango: string[]): Promise<HallazgoPublicar[]> {
+  private async revisarCommits(
+    raiz: string,
+    rango: string[],
+    base: string | null,
+  ): Promise<HallazgoPublicar[]> {
     const r = await this.correr(
       raiz,
       [
@@ -305,10 +377,18 @@ export class GuardadorGit {
       const nuevas = parte
         .split('\n')
         .filter((l) => l.startsWith('+') && !l.startsWith('+++ '))
-        .map((l) => l.slice(1))
-        .join('\n');
-      for (const s of secretosEnTexto(nuevas, 1))
-        res.push({ ruta, motivo: 'historial', detalle: s.detalle });
+        .map((l) => l.slice(1));
+      const hallados = secretosEnTexto(nuevas.join('\n'), 20).map((s): HallazgoPublicar => ({
+        ruta,
+        motivo: 'historial',
+        linea: s.linea,
+        detalle: s.detalle,
+      }));
+      const nuevos = base
+        ? await this.soloNuevos(raiz, base, hallados, async (h) => nuevas[h.linea! - 1] ?? null)
+        : hallados;
+      // La línea es la del cambio, no la del archivo: no se enseña.
+      if (nuevos[0]) res.push({ ruta, motivo: 'historial', detalle: nuevos[0].detalle! });
       if (res.length >= 20) break;
     }
     return res;

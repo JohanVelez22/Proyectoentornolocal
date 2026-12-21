@@ -372,6 +372,13 @@ export const r21Nl: TextosR21 = {
       nueva: 'Branch maken',
       ejemplo: 'Naam van de nieuwe branch, bijvoorbeeld payment-fix',
     },
+    falsas: {
+      boton: 'Dit zijn geen echte sleutels…',
+      titulo: 'Weet u zeker dat het geen sleutels zijn?',
+      texto: (r: string): string =>
+        `Controleer deze bestanden voordat u doorgaat: ${r}. Een echte sleutel is bruikbaar voor iedereen die de repository ziet.`,
+      si: 'Gecontroleerd, opnemen',
+    },
   },
   codigos: {
     'git.unir_fallo': 'Samenvoegen is mislukt. Het project is ongewijzigd. {detalle}',

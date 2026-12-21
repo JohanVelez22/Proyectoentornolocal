@@ -370,6 +370,13 @@ export const r21It: TextosR21 = {
       nueva: 'Crea ramo',
       ejemplo: 'Nome del nuovo ramo, per esempio correzione-pagamento',
     },
+    falsas: {
+      boton: 'Non sono chiavi vere…',
+      titulo: 'È sicuro che non siano chiavi?',
+      texto: (r: string): string =>
+        `Controlli questi file prima di continuare: ${r}. Se uno contiene una chiave vera, chiunque veda il repository potrà usarla.`,
+      si: 'Controllati, includi',
+    },
   },
   codigos: {
     'git.unir_fallo': 'Impossibile unire. Il progetto è rimasto com’era. {detalle}',

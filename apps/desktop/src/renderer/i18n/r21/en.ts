@@ -364,6 +364,13 @@ export const r21En: TextosR21 = {
       nueva: 'Create branch',
       ejemplo: 'Name of the new branch, for example payment-fix',
     },
+    falsas: {
+      boton: 'They are not real keys…',
+      titulo: 'Are you sure they are not keys?',
+      texto: (r: string): string =>
+        `Check these files before going on: ${r}. If any holds a real key, anyone who sees the repository can use it.`,
+      si: 'I checked, include',
+    },
   },
   codigos: {
     'git.unir_fallo': 'Could not combine. The project was left as it was. {detalle}',

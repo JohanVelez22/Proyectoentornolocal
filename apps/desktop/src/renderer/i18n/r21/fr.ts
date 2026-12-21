@@ -379,6 +379,13 @@ export const r21Fr: TextosR21 = {
       nueva: 'Créer la branche',
       ejemplo: 'Nom de la nouvelle branche, par exemple correctif-paiement',
     },
+    falsas: {
+      boton: 'Ce ne sont pas de vraies clés…',
+      titulo: 'Êtes-vous sûr que ce ne sont pas des clés ?',
+      texto: (r: string): string =>
+        `Vérifiez ces fichiers avant de continuer : ${r}. Si l’un contient une vraie clé, toute personne voyant le dépôt pourra l’utiliser.`,
+      si: 'Vérifié, inclure',
+    },
   },
   codigos: {
     'git.unir_fallo': 'Fusion impossible. Le projet est resté tel quel. {detalle}',

@@ -100,6 +100,33 @@ describe('preparar, firmar y subir (repositorio real)', () => {
     expect(git(remoto, 'for-each-ref')).toBe('');
   });
 
+  it('lo que ya estaba en el repositorio no vuelve a bloquear, y lo nuevo se puede admitir', async () => {
+    git(raiz, 'remote', 'add', 'origin', remoto);
+    await g.guardarIdentidad(raiz, 'Ana', 'ana@ejemplo.test');
+    escribir('prueba.js', `const t = "${TOKEN}";\n`);
+    git(raiz, 'add', '-A');
+    git(raiz, 'commit', '-qm', 'ejemplo');
+    // Primera subida: hay que decir que no es de verdad.
+    expect((await g.subir(raiz, { confirmado: true })).estado).toBe('bloqueado');
+    expect((await g.subir(raiz, { confirmado: true, admitidos: ['prueba.js'] })).estado).toBe(
+      'subido',
+    );
+    // Cambiar otra línea del mismo archivo ya no pregunta nada, ni moviendo la de antes.
+    escribir('prueba.js', `// nota\n  const t = "${TOKEN}";\nlet b = 1;\n`);
+    expect(await g.preparar(raiz, ['prueba.js'], true)).toEqual({ hechos: 1, bloqueados: [] });
+    await lector.commitPreparado(raiz, 'otra línea');
+    expect((await g.subir(raiz, { confirmado: true })).estado).toBe('subido');
+    // Una clave nueva en ese archivo sí se detiene, salvo que se admita.
+    escribir('prueba.js', `const t = "${TOKEN}";\nconst u = "${TOKEN}zz";\n`);
+    expect((await g.preparar(raiz, ['prueba.js'], true)).bloqueados).toHaveLength(1);
+    expect((await g.preparar(raiz, ['prueba.js'], true, ['prueba.js'])).hechos).toBe(1);
+    // Un .env o una clave privada no se admiten nunca.
+    escribir('.env', 'A=1');
+    escribir('llave.txt', ['-----BEGIN', 'PRIVATE KEY-----'].join(' '));
+    const r = await g.preparar(raiz, ['.env', 'llave.txt'], true, ['.env', 'llave.txt']);
+    expect(r.hechos).toBe(0);
+  });
+
   it('si el remoto avanzó, pide traer primero y no lo pisa', async () => {
     git(raiz, 'remote', 'add', 'origin', remoto);
     await g.guardarIdentidad(raiz, 'Ana', 'ana@ejemplo.test');

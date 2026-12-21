@@ -2964,14 +2964,20 @@ export interface ApiEntorno {
     /** "Hacer commit": solo lo preparado (`git commit -F -`); nunca `add` ni `push`. */
     commitPreparado(sitioId: string, mensaje: string): Promise<void>;
     /** Mete (`true`) o saca del próximo commit; los archivos con claves se devuelven sin meter. */
-    preparar(sitioId: string, rutas: string[], incluir: boolean): Promise<ResultadoPreparar>;
+    preparar(
+      sitioId: string,
+      rutas: string[],
+      incluir: boolean,
+      /** Los que la persona revisó: lo que parecía una clave no lo es. */
+      admitidos?: string[],
+    ): Promise<ResultadoPreparar>;
     /** Subidas y recepciones de commits que git anotó en este equipo (solo lectura). */
     movimientos(sitioId: string): Promise<MovimientoGit[]>;
     identidad(sitioId: string): Promise<IdentidadGit>;
     /** Guarda quién firma, solo en el repositorio del proyecto. */
     guardarIdentidad(sitioId: string, nombre: string, correo: string): Promise<IdentidadGit>;
     /** Push normal de la rama actual (nunca `--force`): exige `confirmado === true`. */
-    subir(sitioId: string, confirmado: true): Promise<ResultadoSubir>;
+    subir(sitioId: string, confirmado: true, admitidos?: string[]): Promise<ResultadoSubir>;
     /** Qué pasaría al unir lo de aquí con lo del repositorio; no toca los archivos. */
     previaUnir(sitioId: string): Promise<PreviaUnion>;
     /** Une hasta `destino` (el de la previa); cada archivo que choca lleva su elección. */

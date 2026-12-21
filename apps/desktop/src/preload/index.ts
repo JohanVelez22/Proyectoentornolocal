@@ -880,12 +880,13 @@ const api: ApiEntorno = {
     sugerirCommit: (sitioId, proveedorId, modelo) =>
       invocar('git.sugerirCommit', sitioId, proveedorId, modelo),
     commitPreparado: (sitioId, mensaje) => invocar('git.commitPreparado', sitioId, mensaje),
-    preparar: (sitioId, rutas, incluir) => invocar('git.preparar', sitioId, rutas, incluir),
+    preparar: (sitioId, rutas, incluir, admitidos) =>
+      invocar('git.preparar', sitioId, rutas, incluir, admitidos),
     movimientos: (sitioId) => invocar('git.movimientos', sitioId),
     identidad: (sitioId) => invocar('git.identidad', sitioId),
     guardarIdentidad: (sitioId, nombre, correo) =>
       invocar('git.guardarIdentidad', sitioId, nombre, correo),
-    subir: (sitioId, confirmado) => invocar('git.subir', sitioId, confirmado),
+    subir: (sitioId, confirmado, admitidos) => invocar('git.subir', sitioId, confirmado, admitidos),
     previaUnir: (sitioId) => invocar('git.previaUnir', sitioId),
     unir: (sitioId, destino, elecciones, confirmado) =>
       invocar('git.unir', sitioId, destino, elecciones, confirmado),

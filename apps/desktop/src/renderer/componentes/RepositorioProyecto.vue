@@ -6,7 +6,18 @@ export type PestanaRepositorio = 'grafo' | 'cambios' | 'actividad' | 'novedades'
 <script setup lang="ts">
 import ErrorConAyuda from './comun/ErrorConAyuda.vue';
 import { CloudDownload, CloudUpload, GitBranch, Refresh } from '@vicons/ionicons5';
-import { NAlert, NButton, NCheckbox, NIcon, NModal, NSpin, NTabPane, NTabs, NTag } from 'naive-ui';
+import {
+  NAlert,
+  NButton,
+  NCheckbox,
+  NIcon,
+  NModal,
+  NSpin,
+  NTabPane,
+  NTabs,
+  NTag,
+  useDialog,
+} from 'naive-ui';
 import { computed, ref, watch } from 'vue';
 import type {
   CambioArchivo,
@@ -109,11 +120,21 @@ async function refrescar(): Promise<void> {
 }
 
 async function elegir(archivos: CambioArchivo[], incluir: boolean): Promise<void> {
-  const rutas = [...new Set(archivos.map((a) => a.ruta))];
+  await prepararRutas([...new Set(archivos.map((a) => a.ruta))], incluir);
+}
+
+async function prepararRutas(
+  rutas: string[],
+  incluir: boolean,
+  admitidos?: string[],
+): Promise<void> {
   const fuera: HallazgoPublicar[] = [];
   await ejecutar('elegir', async () => {
     for (let i = 0; i < rutas.length; i += 1000) {
-      const r = await api().git.preparar(props.sitio.id, rutas.slice(i, i + 1000), incluir);
+      const tanda = rutas.slice(i, i + 1000);
+      const r = admitidos
+        ? await api().git.preparar(props.sitio.id, tanda, incluir, admitidos)
+        : await api().git.preparar(props.sitio.id, tanda, incluir);
       fuera.push(...r.bloqueados);
     }
   });
@@ -132,6 +153,28 @@ const subida = useSubirGit(
     if (r.estado === 'traer_primero') traer();
   },
 );
+/** Textos que parecen una clave y pueden no serlo: un .env o una clave privada nunca se admiten. */
+const dudosos = computed(() => {
+  const l = bloqueo.value?.archivos ?? [];
+  const bien = l.every(
+    (h) => (h.motivo === 'token' || h.motivo === 'historial') && h.detalle !== 'privada',
+  );
+  return bien ? [...new Set(l.map((h) => h.ruta))] : [];
+});
+const tf = textos.r21.gitTarjeta.falsas;
+const dialogo = useDialog();
+function admitir(): void {
+  const rutas = dudosos.value;
+  const alSubir = bloqueo.value?.alSubir;
+  dialogo.warning({
+    title: tf.titulo,
+    content: tf.texto(rutas.join(', ')),
+    positiveText: tf.si,
+    negativeText: textos.acciones.cancelar,
+    onPositiveClick: () => void (alSubir ? subida.subir(rutas) : prepararRutas(rutas, true, rutas)),
+  });
+}
+
 const pedirSubir = (): void => subida.pedirSubir(ramaActual.value?.nombre);
 
 async function cambiarRama(rama: string): Promise<void> {
@@ -304,6 +347,17 @@ async function verDiff(c: CambioArchivo): Promise<void> {
         </li>
       </ul>
       {{ t2.consejoClaves }}
+      <NButton
+        v-if="dudosos.length"
+        size="tiny"
+        type="warning"
+        ghost
+        class="admitir"
+        data-testid="repo-no-son-claves"
+        @click="admitir"
+      >
+        {{ tf.boton }}
+      </NButton>
     </NAlert>
     <NTabs v-model:value="pestana" type="line" animated>
       <NTabPane name="grafo" :tab="t.pestanaGrafo">
@@ -590,6 +644,10 @@ async function verDiff(c: CambioArchivo): Promise<void> {
   display: flex;
   flex-direction: column;
   gap: var(--wc-esp-1);
+}
+.admitir {
+  display: flex;
+  margin-top: var(--wc-esp-2);
 }
 .cambiar {
   margin-left: auto;

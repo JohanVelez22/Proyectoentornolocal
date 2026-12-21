@@ -367,6 +367,13 @@ export const r21Pl: TextosR21 = {
       nueva: 'Utwórz gałąź',
       ejemplo: 'Nazwa nowej gałęzi, na przykład payment-fix',
     },
+    falsas: {
+      boton: 'To nie są prawdziwe klucze…',
+      titulo: 'Na pewno nie są to klucze?',
+      texto: (r: string): string =>
+        `Sprawdź te pliki przed kontynuacją: ${r}. Prawdziwego klucza będzie mógł użyć każdy, kto widzi repozytorium.`,
+      si: 'Sprawdzone, dołącz',
+    },
   },
   codigos: {
     'git.unir_fallo': 'Nie udało się połączyć. Projekt pozostał bez zmian. {detalle}',

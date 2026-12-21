@@ -362,6 +362,13 @@ export const r21Ja: TextosR21 = {
       nueva: 'ブランチを作成',
       ejemplo: '新しいブランチ名（例：payment-fix）',
     },
+    falsas: {
+      boton: '本物のキーではありません…',
+      titulo: '本当にキーではありませんか？',
+      texto: (r: string): string =>
+        `続ける前に次のファイルを確認してください：${r}。本物のキーがあると、リポジトリを見られる人は誰でも使えます。`,
+      si: '確認しました、含める',
+    },
   },
   codigos: {
     'git.unir_fallo': '統合できませんでした。プロジェクトは元のままです。{detalle}',

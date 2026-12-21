@@ -368,6 +368,13 @@ export const r21Pt: TextosR21 = {
       nueva: 'Criar branch',
       ejemplo: 'Nome da nova branch, por exemplo melhoria-pagamento',
     },
+    falsas: {
+      boton: 'Não são chaves reais…',
+      titulo: 'Tem certeza de que não são chaves?',
+      texto: (r: string): string =>
+        `Revise estes arquivos antes de continuar: ${r}. Se algum tiver uma chave real, qualquer pessoa que veja o repositório poderá usá-la.`,
+      si: 'Revisei, incluir',
+    },
   },
   codigos: {
     'git.unir_fallo': 'Não foi possível unir. O projeto ficou como estava. {detalle}',

@@ -360,6 +360,13 @@ export const r21Tr: TextosR21 = {
       nueva: 'Dal oluştur',
       ejemplo: 'Yeni dalın adı, örneğin payment-fix',
     },
+    falsas: {
+      boton: 'Bunlar gerçek anahtar değil…',
+      titulo: 'Anahtar olmadıklarından emin misiniz?',
+      texto: (r: string): string =>
+        `Devam etmeden önce şu dosyaları kontrol edin: ${r}. Gerçek bir anahtar varsa depoyu gören herkes kullanabilir.`,
+      si: 'Kontrol ettim, ekle',
+    },
   },
   codigos: {
     'git.unir_fallo': 'Birleştirilemedi. Proje olduğu gibi kaldı. {detalle}',

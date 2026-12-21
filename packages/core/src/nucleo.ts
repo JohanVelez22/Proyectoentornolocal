@@ -6743,9 +6743,10 @@ export class Nucleo {
     sitioId: string,
     rutas: readonly string[],
     incluir: boolean,
+    admitidos: readonly string[] = [],
   ): Promise<ResultadoPreparar> {
     const carpeta = (await this.sitioPorId(sitioId)).carpeta;
-    return this.guardadorGit().preparar(carpeta, rutas, incluir);
+    return this.guardadorGit().preparar(carpeta, rutas, incluir, admitidos);
   }
 
   /** Subidas y recepciones de commits anotadas en este equipo. */
@@ -6770,7 +6771,7 @@ export class Nucleo {
   /** Sube los commits de la rama actual (push normal, una subida a la vez). */
   async subirGit(
     sitioId: string,
-    o: { token?: string; confirmado: boolean },
+    o: { token?: string; confirmado: boolean; admitidos?: readonly string[] },
   ): Promise<ResultadoSubir> {
     if (this.publicando) {
       throw new ErrorWolf('github.publicar_en_curso', 'Ya hay una publicación en curso.');
