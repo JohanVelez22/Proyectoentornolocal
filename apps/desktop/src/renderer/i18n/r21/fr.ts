@@ -222,6 +222,33 @@ export const r21Fr: TextosR21 = {
       'Tout l’historique enregistré est effacé. Ce qui est copié maintenant reste dans le presse-papiers.',
     caracteres: (n: number): string => `${n} caractères`,
   },
+  certificadosVista: {
+    descripcion:
+      'Le cadenas https:// de vos projets : ce que c’est, à quoi il sert et où il est reconnu.',
+    queEsTitulo: 'Qu’est-ce que c’est ?',
+    queEs:
+      'Avec HTTPS activé, WolfCore Dev crée sur cet ordinateur sa propre autorité de certification et signe avec elle le certificat de chaque projet, par exemple boutique.test. Le navigateur n’affiche le cadenas que s’il fait confiance à cette autorité.',
+    porQueTitulo: 'À quoi ça sert ?',
+    porQue:
+      'Sans cette confiance, vous verrez « Votre connexion n’est pas privée » et ce qui exige HTTPS cesse de fonctionner : connexion Google, cookies sécurisés, caméra, notifications ou paiements de test.',
+    seguroTitulo: 'Est-ce sûr ?',
+    seguro:
+      'Oui. L’autorité n’existe que sur cet ordinateur, sa clé privée n’en sort jamais et elle ne signe que des domaines locaux. Vous pouvez la retirer à tout moment dans Réglages.',
+    dondeTitulo: 'Où est-elle reconnue ?',
+    donde:
+      'Le système (et avec lui Chrome et Edge) lui fait confiance à sa création. Firefox, Node.js et Python ont leur propre liste : activez-les ici seulement si vos projets les utilisent.',
+    listo: 'L’autorité est créée et le système lui fait confiance.',
+    revisar: 'Vérifier avec le Docteur',
+  },
+  doctorAyuda: {
+    antivirusAbrir: 'Ouvrir les exclusions',
+    antivirusNota:
+      'WolfCore Dev n’a pas d’antivirus et n’en a pas besoin : il s’agit de celui de votre ordinateur (sous Windows, Microsoft Defender). Exclure le dossier de WolfCore Dev accélère le démarrage de PHP et des bases de données.',
+    antivirusPasos:
+      'Dans la fenêtre qui s’ouvre, cliquez sur « Ajouter une exclusion » › « Dossier » et choisissez :',
+    antivirusCarpeta: 'Copier le dossier',
+    recomprobar: 'Vérifier à nouveau',
+  },
   codigos: {
     'copias.nube_sin_programa':
       'rclone, le programme qui envoie dans le cloud, est absent. Téléchargez-le dans Sauvegardes › Configurer › Cloud avec votre compte.',

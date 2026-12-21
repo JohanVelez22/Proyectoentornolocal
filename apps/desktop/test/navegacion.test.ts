@@ -106,7 +106,7 @@ describe('barra lateral (D38a)', () => {
   const conPerfil = (p: Parameters<typeof modulosVisibles>[0], ocultos: string[] = []) =>
     gruposVisibles(modulosVisibles(p, { modulosOcultos: ocultos })).flatMap((g) => g.secciones);
 
-  it('Intermedio tiene 12 entradas (con Telegram): Contenedores, PHP y Agentes no están', () => {
+  it('Intermedio tiene 13 entradas (con Telegram): Contenedores, PHP y Agentes no están', () => {
     const visibles = gruposVisibles(modulosVisibles('intermedio', SIN_CAMBIOS)).flatMap(
       (g) => g.secciones,
     );
@@ -122,15 +122,16 @@ describe('barra lateral (D38a)', () => {
       'herramientas',
       'depuracion',
       'doctor',
+      'confianza',
       'registros',
     ]);
-    expect(visibles).toHaveLength(12);
+    expect(visibles).toHaveLength(13);
   });
 
-  it('Experto ve las 13, con Contenedores', () => {
+  it('Experto ve las 14, con Contenedores', () => {
     const visibles = conPerfil('experto');
     expect(visibles).toContain('contenedores');
-    expect(visibles).toHaveLength(13);
+    expect(visibles).toHaveLength(14);
   });
 
   it('Novato ve lo esencial más Correo e IA, en el orden de siempre y sin grupos vacíos', () => {
@@ -143,6 +144,7 @@ describe('barra lateral (D38a)', () => {
       'ia',
       'herramientas',
       'doctor',
+      'confianza',
     ]);
     const grupos = gruposVisibles(['inicio']);
     expect(grupos).toEqual([{ grupo: 'trabajo', secciones: ['inicio'] }]);

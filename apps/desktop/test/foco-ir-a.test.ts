@@ -27,9 +27,9 @@ describe('«Ir a…» con foco: cada botón cae sobre su elemento', () => {
     expect(ia).toContain("destinoServicio('ollama')");
   });
 
-  it('Doctor: el aviso de la CA lleva a la fila de la autoridad (conservando «Volver»)', () => {
-    const doctor = fuente('vistas', 'Doctor.vue');
-    expect(doctor).toMatch(/irDesde\(router, rutaConFoco\('ajustes', 'https:ca'\)/);
+  it('Certificados: el aviso de la CA lleva a la fila de la autoridad (conservando «Volver»)', () => {
+    const vista = fuente('vistas', 'Certificados.vue');
+    expect(vista).toMatch(/irDesde\(router, rutaConFoco\('ajustes', 'https:ca'\)/);
     expect(fuente('vistas', 'Ajustes.vue')).toContain('data-foco="https:ca"');
   });
 

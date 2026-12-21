@@ -6007,6 +6007,7 @@ export const plExtra: TextosParciales = {
   },
   nav: {
     ayuda: 'Pomoc',
+    confianza: 'Certyfikaty',
   },
   barra: {
     contraerBuscador: 'Zwiń wyszukiwarkę do lupy',

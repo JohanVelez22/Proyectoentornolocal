@@ -1327,6 +1327,8 @@ export interface ApiSistema {
    * principal). No recibe ni guarda claves. Fuera de Windows devuelve `abierta: false`.
    */
   abrirActivacionWindows?(): Promise<{ abierta: boolean }>;
+  /** Abre las exclusiones de Microsoft Defender (URI fijo). Fuera de Windows, `abierta: false`. */
+  abrirExclusionesAntivirus?(): Promise<{ abierta: boolean }>;
   /** Abre «Variables de entorno» de Windows (para editar el PATH a mano). Sin argumentos. */
   abrirVariablesEntorno?(): Promise<void>;
   abrirCarpeta(ruta: string): Promise<void>;
@@ -5090,6 +5092,7 @@ export const RUTAS_IPC = [
   'sistema.abrirUrl',
   'sistema.abrirGrabadora',
   'sistema.abrirActivacionWindows',
+  'sistema.abrirExclusionesAntivirus',
   'sistema.abrirVariablesEntorno',
   'sistema.abrirCarpeta',
   'sistema.copiar',

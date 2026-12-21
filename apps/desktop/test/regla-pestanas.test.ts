@@ -10,8 +10,8 @@ const raiz = path.join(__dirname, '..', 'src', 'renderer');
 const fuente = (...r: string[]): string => readFileSync(path.join(raiz, ...r), 'utf8');
 
 describe('pestañas de pantalla', () => {
-  it('IA, Telegram, Servicios y Doctor navegan con SubPestanas (subrayadas)', () => {
-    for (const v of ['Ia.vue', 'Telegram.vue', 'Servicios.vue', 'Doctor.vue']) {
+  it('IA, Telegram y Servicios navegan con SubPestanas (subrayadas)', () => {
+    for (const v of ['Ia.vue', 'Telegram.vue', 'Servicios.vue']) {
       const f = fuente('vistas', v);
       expect(f, v).toContain('<SubPestanas');
       expect(f, v).not.toContain('type="segment"');

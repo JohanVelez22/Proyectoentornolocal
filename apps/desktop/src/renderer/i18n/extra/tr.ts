@@ -5867,6 +5867,7 @@ export const trExtra: TextosParciales = {
   },
   nav: {
     ayuda: 'Yardım',
+    confianza: 'Sertifikalar',
   },
   barra: {
     contraerBuscador: 'Aramayı büyüteçe küçült',

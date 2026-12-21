@@ -5892,6 +5892,7 @@ export const idExtra: TextosParciales = {
   },
   nav: {
     ayuda: 'Bantuan',
+    confianza: 'Sertifikat',
   },
   barra: {
     contraerBuscador: 'Ciutkan pencarian menjadi kaca pembesar',

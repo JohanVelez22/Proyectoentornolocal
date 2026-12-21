@@ -215,6 +215,32 @@ export const r21En: TextosR21 = {
       'The whole saved history is erased. What is copied right now stays on the clipboard.',
     caracteres: (n: number): string => `${n} characters`,
   },
+  certificadosVista: {
+    descripcion:
+      'The https:// padlock in your projects: what it is, what it is for and where it is trusted.',
+    queEsTitulo: 'What is it?',
+    queEs:
+      'When HTTPS is on, WolfCore Dev creates its own certificate authority on this computer and signs each project’s certificate with it, for example shop.test. The browser only shows the padlock if it trusts that authority.',
+    porQueTitulo: 'What is it for?',
+    porQue:
+      'Without that trust you see “Your connection is not private” and things that require HTTPS stop working: Google sign-in, secure cookies, camera, notifications or test payments.',
+    seguroTitulo: 'Is it safe?',
+    seguro:
+      'Yes. The authority only exists on this computer, its private key never leaves it and it only signs local domains. You can remove it any time in Settings.',
+    dondeTitulo: 'Where is it trusted?',
+    donde:
+      'The system (and with it Chrome and Edge) trusts it when it is created. Firefox, Node.js and Python use their own list: turn them on here only if your projects use them.',
+    listo: 'The authority is created and the system trusts it.',
+    revisar: 'Check with the Doctor',
+  },
+  doctorAyuda: {
+    antivirusAbrir: 'Open exclusions',
+    antivirusNota:
+      'WolfCore Dev has no antivirus of its own and does not need one: this is about your computer’s (on Windows, Microsoft Defender). Excluding the WolfCore Dev folder makes PHP and databases start faster.',
+    antivirusPasos: 'In the window that opens, press “Add an exclusion” › “Folder” and pick:',
+    antivirusCarpeta: 'Copy the folder',
+    recomprobar: 'Check again',
+  },
   codigos: {
     'copias.nube_sin_programa':
       'rclone, the program that uploads to the cloud, is missing. Download it in Backups › Set up › Cloud with your account.',

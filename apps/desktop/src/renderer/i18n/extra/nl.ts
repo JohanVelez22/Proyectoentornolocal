@@ -6050,6 +6050,7 @@ export const nlExtra: TextosParciales = {
   },
   nav: {
     ayuda: 'Help',
+    confianza: 'Certificaten',
   },
   barra: {
     contraerBuscador: 'Zoeken inklappen tot het vergrootglas',

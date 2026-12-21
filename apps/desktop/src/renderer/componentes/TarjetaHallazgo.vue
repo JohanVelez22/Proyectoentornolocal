@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { ChatbubbleEllipsesOutline, Copy, ShieldCheckmark } from '@vicons/ionicons5';
+import {
+  ChatbubbleEllipsesOutline,
+  Copy,
+  OpenOutline,
+  Refresh,
+  ShieldCheckmark,
+} from '@vicons/ionicons5';
 import { NAlert, NButton, NIcon, NTag } from 'naive-ui';
 import { computed } from 'vue';
 import type { Hallazgo } from '../../shared/api';
@@ -22,6 +28,10 @@ const props = defineProps<{ hallazgo: Hallazgo; reparacion?: EstadoReparacion }>
 const emit = defineEmits<{
   pedir: [alternativa: boolean];
   copiar: [comando: string];
+  /** Vuelve a mirar si el problema sigue ahí. */
+  comprobar: [];
+  /** Abre las exclusiones del antivirus del sistema. */
+  antivirus: [];
   /** Un acceso a la pantalla, herramienta o ajuste exactos (la pantalla del Doctor navega y guarda el retorno). */
   ir: [acceso: AccesoDoctor];
 }>();
@@ -59,6 +69,12 @@ const accesos = computed(() => accesosDe(props.hallazgo));
 const guia = computed(() => guiaDe(props.hallazgo.codigo));
 /** Con «Reparar» a la vista, esa es la acción principal de la tarjeta. */
 const conReparar = computed(() => !!rep.value && !rep.value.soloInforma);
+const ta = textos.r21.doctorAyuda;
+/** Hallazgo del antivirus: con la ventana exacta de Windows y la carpeta que hay que excluir. */
+const carpetaAntivirus = computed(() => {
+  if (props.hallazgo.revision !== 'antivirus') return null;
+  return /-ExclusionPath\s+'((?:[^']|'')+)'/.exec(rep.value?.comandoManual ?? '')?.[1] ?? null;
+});
 const aplicando = computed(() => props.reparacion?.estado === 'aplicando');
 const resultado = computed(() => {
   const r = props.reparacion;
@@ -75,13 +91,12 @@ const resultado = computed(() => {
 });
 
 /**
- * «Pedir ayuda a Zen-Pas» en cada problema (errores y avisos): deja ESCRITA la pregunta con lo que
+ * «Pedir ayuda a Zen-Pas» en cada hallazgo: deja ESCRITA la pregunta con lo que
  * encontró el Doctor, sin enviarla y sin claves ni nombre de usuario (`prepararPregunta`).
  */
 const lobo = useLobo();
-const conAyuda = computed(() => props.hallazgo.gravedad !== 'info');
 /** Si la reparación ya falló, el aviso de error trae su propio botón de ayuda: no se repite. */
-const pedirVisible = computed(() => conAyuda.value && resultado.value?.tipo !== 'error');
+const pedirVisible = computed(() => resultado.value?.tipo !== 'error');
 function pedirAyuda(): void {
   const error = [titulo.value, evidencia.value].filter(Boolean).join(' — ');
   lobo.borrador = prepararPregunta(textos.p11a.ayuda.pregunta, {
@@ -117,6 +132,11 @@ function pedirAyuda(): void {
       <template v-if="rep">
         <!-- Si solo informa y la guía ya dice qué hacer, no se repite con otras palabras. -->
         <p v-if="queHara && !(guia && rep.soloInforma)">{{ queHara }}</p>
+        <template v-if="carpetaAntivirus">
+          <p data-testid="antivirus-nota">{{ ta.antivirusNota }}</p>
+          <p>{{ ta.antivirusPasos }}</p>
+          <pre class="comando">{{ carpetaAntivirus }}</pre>
+        </template>
         <template v-if="rep.comandoManual">
           <p class="etiqueta">{{ t.comandoManual }}</p>
           <pre class="comando">{{ rep.comandoManual }}</pre>
@@ -129,6 +149,32 @@ function pedirAyuda(): void {
       role="group"
       :aria-label="t.detalle.accesos"
     >
+      <template v-if="carpetaAntivirus">
+        <NButton
+          type="primary"
+          ghost
+          size="small"
+          data-testid="antivirus-abrir"
+          @click="emit('antivirus')"
+        >
+          <template #icon
+            ><NIcon><OpenOutline /></NIcon
+          ></template>
+          {{ ta.antivirusAbrir }}
+        </NButton>
+        <NButton
+          type="success"
+          ghost
+          size="small"
+          data-testid="antivirus-carpeta"
+          @click="emit('copiar', carpetaAntivirus)"
+        >
+          <template #icon
+            ><NIcon><Copy /></NIcon
+          ></template>
+          {{ ta.antivirusCarpeta }}
+        </NButton>
+      </template>
       <template v-if="rep">
         <NButton
           v-if="!rep.soloInforma"
@@ -207,6 +253,19 @@ function pedirAyuda(): void {
           @click="doctor.alternarAbierto(hallazgo.id)"
         >
           {{ detalles ? tp.ocultarDetalles : tp.verDetalles }}
+        </NButton>
+        <NButton
+          text
+          size="small"
+          type="info"
+          :loading="doctor.revisando"
+          data-testid="hallazgo-comprobar"
+          @click="emit('comprobar')"
+        >
+          <template #icon
+            ><NIcon><Refresh /></NIcon
+          ></template>
+          {{ ta.recomprobar }}
         </NButton>
       </div>
       <div v-if="detalles" class="guia" data-testid="detalle-hallazgo">

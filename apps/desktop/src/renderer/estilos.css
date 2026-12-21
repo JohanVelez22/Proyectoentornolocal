@@ -167,7 +167,7 @@
    * Navegación lateral: ítems de 34 px con 2 px entre ellos y títulos de grupo de 24 px, para que
    * las 16 entradas quepan sin desplazarse en una pantalla de 768 px de alto (Marco.vue).
    */
-  --wc-nav-item: 34px;
+  --wc-nav-item: 32px;
   --wc-nav-hueco: 2px;
   --wc-nav-grupo: 24px;
   /*

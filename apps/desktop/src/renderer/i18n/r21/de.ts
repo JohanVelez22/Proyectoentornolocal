@@ -221,6 +221,33 @@ export const r21De: TextosR21 = {
       'Der gesamte gespeicherte Verlauf wird gelöscht. Was gerade kopiert ist, bleibt in der Zwischenablage.',
     caracteres: (n: number): string => `${n} Zeichen`,
   },
+  certificadosVista: {
+    descripcion:
+      'Das https://-Schloss Ihrer Projekte: was es ist, wozu es dient und wo ihm vertraut wird.',
+    queEsTitulo: 'Was ist das?',
+    queEs:
+      'Mit HTTPS erstellt WolfCore Dev auf diesem Computer eine eigene Zertifizierungsstelle und signiert damit das Zertifikat jedes Projekts, zum Beispiel shop.test. Der Browser zeigt das Schloss nur, wenn er dieser Stelle vertraut.',
+    porQueTitulo: 'Wozu dient es?',
+    porQue:
+      'Ohne dieses Vertrauen erscheint „Dies ist keine sichere Verbindung“ und alles, was HTTPS verlangt, funktioniert nicht mehr: Google-Anmeldung, sichere Cookies, Kamera, Benachrichtigungen oder Testzahlungen.',
+    seguroTitulo: 'Ist es sicher?',
+    seguro:
+      'Ja. Die Stelle existiert nur auf diesem Computer, ihr privater Schlüssel verlässt ihn nie und sie signiert nur lokale Domains. Sie können sie jederzeit in den Einstellungen entfernen.',
+    dondeTitulo: 'Wo wird vertraut?',
+    donde:
+      'Das System (und damit Chrome und Edge) vertraut ihr beim Erstellen. Firefox, Node.js und Python haben eigene Listen: Schalten Sie sie hier nur ein, wenn Ihre Projekte sie nutzen.',
+    listo: 'Die Stelle ist erstellt und das System vertraut ihr.',
+    revisar: 'Mit dem Doctor prüfen',
+  },
+  doctorAyuda: {
+    antivirusAbrir: 'Ausschlüsse öffnen',
+    antivirusNota:
+      'WolfCore Dev hat keinen eigenen Virenschutz und braucht keinen: Gemeint ist der Ihres Computers (unter Windows Microsoft Defender). Den WolfCore-Dev-Ordner auszuschließen lässt PHP und Datenbanken schneller starten.',
+    antivirusPasos:
+      'Klicken Sie im geöffneten Fenster auf „Ausschluss hinzufügen“ › „Ordner“ und wählen Sie:',
+    antivirusCarpeta: 'Ordner kopieren',
+    recomprobar: 'Erneut prüfen',
+  },
   codigos: {
     'copias.nube_sin_programa':
       'rclone, das Programm zum Hochladen in die Cloud, fehlt. Laden Sie es unter Sicherungen › Einrichten › Cloud mit Ihrem Konto herunter.',

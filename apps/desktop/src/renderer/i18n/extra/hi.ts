@@ -5652,6 +5652,7 @@ export const hiExtra: TextosParciales = {
   },
   nav: {
     ayuda: 'सहायता',
+    confianza: 'प्रमाणपत्र',
   },
   barra: {
     contraerBuscador: 'खोज को आवर्धक शीशे में समेटें',

@@ -60,6 +60,21 @@ export const useDoctor = defineStore('doctor', () => {
         .catch(() => false));
   }
 
+  /** Cuándo terminó la última revisión hecha desde esta ventana. */
+  let revisadoEn = 0;
+  /**
+   * Con problemas en la lista, vuelve a mirar si siguen ahí (al regresar a la pantalla o a la
+   * ventana): quien apagó un servicio o liberó un puerto por fuera no debe seguir viendo el aviso.
+   */
+  function hayQueVolverAMirar(margenMs: number): boolean {
+    return (
+      hallazgos.value.length > 0 &&
+      !revisando.value &&
+      enCurso.size === 0 &&
+      Date.now() - revisadoEn > margenMs
+    );
+  }
+
   async function revisar(): Promise<void> {
     revisando.value = true;
     try {
@@ -69,6 +84,7 @@ export const useDoctor = defineStore('doctor', () => {
       revisado.value = true;
       reparaciones.value = {};
     } finally {
+      revisadoEn = Date.now();
       revisando.value = false;
     }
   }
@@ -147,6 +163,7 @@ export const useDoctor = defineStore('doctor', () => {
     porGravedad,
     cargar,
     revisar,
+    hayQueVolverAMirar,
     reparar,
     cargarConfianza,
     cambiarNode,

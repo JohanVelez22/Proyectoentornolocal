@@ -41,6 +41,7 @@ export const MODULOS_OPCIONALES = [
   'telegram',
   'contenedores',
   'depuracion',
+  'confianza',
   'registros',
 ] as const;
 export type ModuloOpcional = (typeof MODULOS_OPCIONALES)[number];
@@ -52,6 +53,7 @@ export const NIVEL_MODULO: Readonly<Record<ModuloOpcional, PerfilBase>> = {
   tuneles: 'intermedio',
   telegram: 'intermedio',
   depuracion: 'intermedio',
+  confianza: 'novato',
   registros: 'intermedio',
   contenedores: 'experto',
 };

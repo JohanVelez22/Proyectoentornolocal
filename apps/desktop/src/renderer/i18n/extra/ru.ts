@@ -5962,6 +5962,7 @@ export const ruExtra: TextosParciales = {
   },
   nav: {
     ayuda: 'Справка',
+    confianza: 'Сертификаты',
   },
   barra: {
     contraerBuscador: 'Свернуть поиск до лупы',

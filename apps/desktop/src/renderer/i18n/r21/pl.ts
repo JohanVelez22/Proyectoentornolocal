@@ -218,6 +218,32 @@ export const r21Pl: TextosR21 = {
       'Cała zapisana historia zostanie usunięta. To, co jest teraz skopiowane, zostaje w schowku.',
     caracteres: (n: number): string => `${n} znaków`,
   },
+  certificadosVista: {
+    descripcion:
+      'Kłódka https:// w Twoich projektach: czym jest, do czego służy i gdzie jest zaufana.',
+    queEsTitulo: 'Co to jest?',
+    queEs:
+      'Po włączeniu HTTPS WolfCore Dev tworzy na tym komputerze własny urząd certyfikacji i podpisuje nim certyfikat każdego projektu, np. sklep.test. Przeglądarka pokazuje kłódkę tylko wtedy, gdy mu ufa.',
+    porQueTitulo: 'Do czego służy?',
+    porQue:
+      'Bez zaufania zobaczysz „Połączenie nie jest prywatne”, a to, co wymaga HTTPS, przestanie działać: logowanie Google, bezpieczne ciasteczka, kamera, powiadomienia czy płatności testowe.',
+    seguroTitulo: 'Czy to bezpieczne?',
+    seguro:
+      'Tak. Urząd istnieje tylko na tym komputerze, jego klucz prywatny nigdy go nie opuszcza i podpisuje tylko domeny lokalne. Możesz go usunąć w każdej chwili w Ustawieniach.',
+    dondeTitulo: 'Gdzie jest zaufany?',
+    donde:
+      'System (a z nim Chrome i Edge) ufa mu po utworzeniu. Firefox, Node.js i Python mają własną listę: włącz je tutaj tylko, jeśli używają ich Twoje projekty.',
+    listo: 'Urząd jest utworzony, a system mu ufa.',
+    revisar: 'Sprawdź z Doktorem',
+  },
+  doctorAyuda: {
+    antivirusAbrir: 'Otwórz wykluczenia',
+    antivirusNota:
+      'WolfCore Dev nie ma własnego antywirusa i go nie potrzebuje: chodzi o ten na Twoim komputerze (w Windows Microsoft Defender). Wykluczenie folderu WolfCore Dev przyspiesza start PHP i baz danych.',
+    antivirusPasos: 'W otwartym oknie naciśnij „Dodaj wykluczenie” › „Folder” i wybierz:',
+    antivirusCarpeta: 'Kopiuj folder',
+    recomprobar: 'Sprawdź ponownie',
+  },
   codigos: {
     'copias.nube_sin_programa':
       'Brakuje rclone, programu do wysyłania do chmury. Pobierz go w Kopie › Skonfiguruj › Chmura z Twoim kontem.',

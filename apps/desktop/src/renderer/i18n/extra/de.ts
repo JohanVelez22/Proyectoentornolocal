@@ -6131,6 +6131,7 @@ export const deExtra: TextosParciales = {
   },
   nav: {
     ayuda: 'Hilfe',
+    confianza: 'Zertifikate',
   },
   barra: {
     contraerBuscador: 'Suche auf die Lupe verkleinern',

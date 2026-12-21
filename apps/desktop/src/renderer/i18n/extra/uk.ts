@@ -5959,6 +5959,7 @@ export const ukExtra: TextosParciales = {
   },
   nav: {
     ayuda: 'Довідка',
+    confianza: 'Сертифікати',
   },
   barra: {
     contraerBuscador: 'Згорнути пошук до лупи',

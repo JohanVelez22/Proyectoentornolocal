@@ -80,7 +80,7 @@ describe('diseño y uso (G1a)', () => {
     );
     expect(fuente('componentes', 'PestanaCombos.vue')).toContain("destinoIa('nube')");
     // El aviso de la CA ya no cae en lo alto de Ajustes: va a la fila de la autoridad (foco).
-    expect(fuente('vistas', 'Doctor.vue')).toContain("rutaConFoco('ajustes', 'https:ca')");
+    expect(fuente('vistas', 'Certificados.vue')).toContain("rutaConFoco('ajustes', 'https:ca')");
     expect(fuente('vistas', 'Depuracion.vue')).toContain(
       "rutaConFoco('proyectos', `sitio:${s.id}`)",
     );

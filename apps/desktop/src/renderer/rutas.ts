@@ -79,6 +79,7 @@ export const PANTALLAS: readonly PantallaRuta[] = [
   { path: '/herramientas', name: 'herramientas', seccion: 'herramientas' },
   { path: '/depuracion', name: 'depuracion', seccion: 'depuracion' },
   { path: '/doctor', name: 'doctor', seccion: 'doctor' },
+  { path: '/certificados', name: 'confianza', seccion: 'confianza' },
   { path: '/registros', name: 'registros', seccion: 'registros' },
   { path: '/ajustes', name: 'ajustes', seccion: 'ajustes' },
   // El manual dentro de la app; sin capítulo, la portada (el índice).

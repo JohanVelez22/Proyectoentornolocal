@@ -37,10 +37,10 @@ describe('QA final del cierre', () => {
     }
   });
 
-  it('I3: Doctor solo dice «Windows ya confía» cuando hay CA', () => {
-    expect(fuente('vistas', 'Doctor.vue')).toContain(
-      '<p v-if="conf?.caCreada" class="descripcion">{{ tc.texto }}</p>',
-    );
+  it('I3: Certificados solo dice «todo listo» cuando hay CA', () => {
+    const v = fuente('vistas', 'Certificados.vue');
+    expect(v).toContain('v-if="conf && !conf.caCreada" type="info"');
+    expect(v).toContain('v-else-if="conf" type="success" data-testid="certificados-lista"');
   });
 
   it('I7: sin motor propio se nombran los externos y se va a «Instalar › Bases de datos»', () => {

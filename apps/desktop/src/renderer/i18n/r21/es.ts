@@ -217,6 +217,32 @@ export const r21Es = {
       'Se borra todo el historial guardado. Lo que esté copiado ahora sigue en el portapapeles.',
     caracteres: (n: number): string => `${n} caracteres`,
   },
+  certificadosVista: {
+    descripcion:
+      'El candado de https:// en sus proyectos: qué es, para qué sirve y dónde se confía.',
+    queEsTitulo: '¿Qué es?',
+    queEs:
+      'Al encender HTTPS, WolfCore Dev crea en este equipo una autoridad de certificados propia y con ella firma el certificado de cada proyecto, por ejemplo tienda.test. El navegador solo muestra el candado si confía en esa autoridad.',
+    porQueTitulo: '¿Para qué sirve?',
+    porQue:
+      'Sin esa confianza verá «La conexión no es privada» y dejarán de funcionar cosas que exigen HTTPS: inicio de sesión con Google, cookies seguras, cámara, notificaciones o pagos de prueba.',
+    seguroTitulo: '¿Es seguro?',
+    seguro:
+      'Sí. La autoridad solo existe en este equipo, su clave privada nunca sale de él y solo firma dominios locales. Puede quitarla cuando quiera desde Ajustes.',
+    dondeTitulo: '¿Dónde se confía?',
+    donde:
+      'El sistema (y con él Chrome y Edge) confía al crearla. Firefox, Node.js y Python usan su propia lista: actívelos aquí solo si sus proyectos los usan.',
+    listo: 'La autoridad está creada y el sistema confía en ella.',
+    revisar: 'Revisar con el Doctor',
+  },
+  doctorAyuda: {
+    antivirusAbrir: 'Abrir las exclusiones',
+    antivirusNota:
+      'WolfCore Dev no trae antivirus propio ni lo necesita: se refiere al de su equipo (en Windows, Microsoft Defender). Excluir la carpeta de WolfCore Dev hace que PHP y las bases de datos arranquen más rápido.',
+    antivirusPasos: 'En la ventana que se abre, pulse «Agregar una exclusión» › «Carpeta» y elija:',
+    antivirusCarpeta: 'Copiar la carpeta',
+    recomprobar: 'Volver a comprobar',
+  },
   codigos: {
     'copias.nube_sin_programa':
       'Falta rclone, el programa para subir a la nube. Descárguelo en Copias › Configurar › Nube con su cuenta.',

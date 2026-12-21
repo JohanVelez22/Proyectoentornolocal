@@ -56,7 +56,7 @@ describe('accesos del Doctor: cada comprobación lleva a la vista exacta', () =>
       'ajustes:https',
     ]);
     expect(ids(h('ca', 'ca:vencimiento'))).toEqual(['ajustes:https']);
-    expect(ids(h('confianza', 'confianza:firefox'))).toEqual(['ancla:confianza', 'ajustes:https']);
+    expect(ids(h('confianza', 'confianza:firefox'))).toEqual(['ruta:confianza', 'ajustes:https']);
     expect(ids(h('path', 'path:duplicados'))).toEqual(['herramienta:entorno']);
     expect(ids(h('hosts', 'hosts:faltantes'))).toEqual(['ruta:proyectos']);
     expect(ids(h('firewall', 'firewall:reglas-acotadas'))).toEqual(['herramienta:compartir']);

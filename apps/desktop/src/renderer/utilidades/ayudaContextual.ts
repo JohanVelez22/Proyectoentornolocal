@@ -21,6 +21,7 @@ export const CAPITULO_DE_PANTALLA: Readonly<Record<string, string>> = {
   herramientas: '10-herramientas',
   depuracion: '14-doctor-y-problemas',
   doctor: '14-doctor-y-problemas',
+  confianza: '14-doctor-y-problemas',
   registros: '14-doctor-y-problemas',
   ajustes: '13-perfiles-y-ajustes',
 };

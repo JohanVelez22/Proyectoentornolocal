@@ -219,6 +219,33 @@ export const r21It: TextosR21 = {
       'Tutta la cronologia salvata viene cancellata. Ciò che è copiato ora resta negli appunti.',
     caracteres: (n: number): string => `${n} caratteri`,
   },
+  certificadosVista: {
+    descripcion:
+      'Il lucchetto https:// dei tuoi progetti: cos’è, a cosa serve e dove è attendibile.',
+    queEsTitulo: 'Che cos’è?',
+    queEs:
+      'Con HTTPS attivo, WolfCore Dev crea su questo computer una propria autorità di certificazione e con essa firma il certificato di ogni progetto, per esempio negozio.test. Il browser mostra il lucchetto solo se si fida di quell’autorità.',
+    porQueTitulo: 'A cosa serve?',
+    porQue:
+      'Senza questa fiducia vedrai «La connessione non è privata» e smette di funzionare ciò che richiede HTTPS: accesso con Google, cookie sicuri, fotocamera, notifiche o pagamenti di prova.',
+    seguroTitulo: 'È sicuro?',
+    seguro:
+      'Sì. L’autorità esiste solo su questo computer, la sua chiave privata non ne esce mai e firma solo domini locali. Puoi rimuoverla quando vuoi in Impostazioni.',
+    dondeTitulo: 'Dove è attendibile?',
+    donde:
+      'Il sistema (e con esso Chrome ed Edge) si fida al momento della creazione. Firefox, Node.js e Python usano un proprio elenco: attivali qui solo se i tuoi progetti li usano.',
+    listo: 'L’autorità è creata e il sistema si fida di essa.',
+    revisar: 'Controlla con il Dottore',
+  },
+  doctorAyuda: {
+    antivirusAbrir: 'Apri le esclusioni',
+    antivirusNota:
+      'WolfCore Dev non ha un antivirus e non ne ha bisogno: si tratta di quello del tuo computer (su Windows, Microsoft Defender). Escludere la cartella di WolfCore Dev fa avviare più in fretta PHP e i database.',
+    antivirusPasos:
+      'Nella finestra che si apre, premi «Aggiungi un’esclusione» › «Cartella» e scegli:',
+    antivirusCarpeta: 'Copia la cartella',
+    recomprobar: 'Controlla di nuovo',
+  },
   codigos: {
     'copias.nube_sin_programa':
       'Manca rclone, il programma che carica nel cloud. Scaricalo in Backup › Configura › Cloud con il tuo account.',

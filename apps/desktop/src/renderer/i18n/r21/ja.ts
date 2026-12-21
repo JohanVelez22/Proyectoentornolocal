@@ -217,6 +217,32 @@ export const r21Ja: TextosR21 = {
       '保存された履歴はすべて削除されます。今コピーしている内容はクリップボードに残ります。',
     caracteres: (n: number): string => `${n} 文字`,
   },
+  certificadosVista: {
+    descripcion:
+      'プロジェクトの https:// の鍵マーク：これは何か、何に役立つか、どこで信頼されるか。',
+    queEsTitulo: 'これは何？',
+    queEs:
+      'HTTPS を有効にすると、WolfCore Dev はこのパソコンに独自の認証局を作り、各プロジェクトの証明書（例：shop.test）に署名します。ブラウザーがその認証局を信頼している場合だけ鍵マークが表示されます。',
+    porQueTitulo: '何に役立つ？',
+    porQue:
+      '信頼がないと「この接続ではプライバシーが保護されません」と表示され、Google ログイン、安全な Cookie、カメラ、通知、テスト決済など HTTPS が必要な機能が動きません。',
+    seguroTitulo: '安全？',
+    seguro:
+      'はい。認証局はこのパソコンにしか存在せず、秘密鍵は外部に出ず、ローカルのドメインだけに署名します。設定からいつでも削除できます。',
+    dondeTitulo: 'どこで信頼される？',
+    donde:
+      'システム（Chrome と Edge も含む）は作成時に信頼します。Firefox、Node.js、Python は独自のリストを使うため、プロジェクトで使う場合だけここで有効にしてください。',
+    listo: '認証局は作成済みで、システムが信頼しています。',
+    revisar: 'ドクターで確認',
+  },
+  doctorAyuda: {
+    antivirusAbrir: '除外を開く',
+    antivirusNota:
+      'WolfCore Dev にウイルス対策機能はなく、必要もありません。ここで言うのはお使いのパソコンのもの（Windows では Microsoft Defender）です。WolfCore Dev のフォルダーを除外すると PHP やデータベースの起動が速くなります。',
+    antivirusPasos: '開いた画面で「除外の追加」›「フォルダー」を押し、次を選びます：',
+    antivirusCarpeta: 'フォルダーをコピー',
+    recomprobar: '再確認',
+  },
   codigos: {
     'copias.nube_sin_programa':
       'クラウドへアップロードするプログラム rclone がありません。バックアップ › 設定 › ご自身のアカウントのクラウド でダウンロードしてください。',

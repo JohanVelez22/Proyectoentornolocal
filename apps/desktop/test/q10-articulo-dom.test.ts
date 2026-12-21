@@ -171,8 +171,9 @@ describe('dónde se aplica (Q10)', () => {
     expect(fuente(...archivo.split('/'))).toContain(marca);
   });
 
-  it('Doctor usa sub-pestañas, IA › Nube pliega su guía y Bases de datos pliega las instantáneas huérfanas', () => {
-    expect(fuente('vistas', 'Doctor.vue')).toContain('<SubPestanas');
+  it('Certificados es un apartado propio y ya no una pestaña del Doctor, IA › Nube pliega su guía y Bases de datos pliega las instantáneas huérfanas', () => {
+    expect(fuente('vistas', 'Doctor.vue')).not.toContain('<SubPestanas');
+    expect(fuente('vistas', 'Certificados.vue')).toContain('t.queEs');
     expect(fuente('vistas', 'Ia.vue')).toContain('testid="nube-guia-plegable"');
     expect(fuente('vistas', 'BasesDeDatos.vue')).toContain('testid="bd-huerfanas-plegable"');
   });

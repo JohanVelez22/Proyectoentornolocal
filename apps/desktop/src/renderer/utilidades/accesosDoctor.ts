@@ -15,9 +15,7 @@ export type DestinoAcceso =
   /** Una herramienta de Herramientas (id de `textos.herramientas.lista`). */
   | { tipo: 'herramienta'; herramienta: string }
   /** Una pantalla (con su `?foco=` si apunta a una tarjeta). */
-  | { tipo: 'ruta'; ruta: RouteLocationRaw }
-  /** Otra sección de la propia pantalla del Doctor (la «Confianza de la CA»). */
-  | { tipo: 'ancla'; ancla: 'confianza' };
+  | { tipo: 'ruta'; ruta: RouteLocationRaw };
 
 export interface AccesoDoctor {
   /** Estable (para `data-acceso` y las pruebas): `<tipo>:<destino>`. */
@@ -85,9 +83,9 @@ export function accesosDe(h: Hallazgo, t: Textos = textos): AccesoDoctor[] {
       break;
     case 'confianza':
       res.push({
-        id: 'ancla:confianza',
-        ruta: t.doctor.confianza.titulo,
-        destino: { tipo: 'ancla', ancla: 'confianza' },
+        id: 'ruta:confianza',
+        ruta: t.nav.confianza,
+        destino: { tipo: 'ruta', ruta: { name: 'confianza' } },
       });
       res.push(ajustesHttps);
       break;

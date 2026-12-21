@@ -19,3 +19,22 @@ export async function abrirActivacionWindows(
     return { abierta: false };
   }
 }
+
+/**
+ * Exclusiones de Microsoft Defender (Doctor): la pantalla de Seguridad de Windows donde se agrega una
+ * carpeta. URI fijo, como el de arriba; la app no cambia ninguna exclusión por su cuenta.
+ */
+export const URI_EXCLUSIONES_ANTIVIRUS = 'windowsdefender://exclusions';
+
+export async function abrirExclusionesAntivirus(
+  plataforma: string,
+  abrir: (uri: string) => Promise<void>,
+): Promise<{ abierta: boolean }> {
+  if (plataforma !== 'win32') return { abierta: false };
+  try {
+    await abrir(URI_EXCLUSIONES_ANTIVIRUS);
+    return { abierta: true };
+  } catch {
+    return { abierta: false };
+  }
+}

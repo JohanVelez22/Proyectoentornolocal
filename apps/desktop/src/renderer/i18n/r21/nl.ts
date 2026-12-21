@@ -220,6 +220,32 @@ export const r21Nl: TextosR21 = {
       'De hele bewaarde geschiedenis wordt gewist. Wat nu gekopieerd is, blijft op het klembord.',
     caracteres: (n: number): string => `${n} tekens`,
   },
+  certificadosVista: {
+    descripcion:
+      'Het https://-slotje van uw projecten: wat het is, waarvoor het dient en waar het vertrouwd wordt.',
+    queEsTitulo: 'Wat is het?',
+    queEs:
+      'Met HTTPS aan maakt WolfCore Dev op deze computer een eigen certificaatautoriteit en ondertekent daarmee het certificaat van elk project, bijvoorbeeld winkel.test. De browser toont het slotje alleen als hij die autoriteit vertrouwt.',
+    porQueTitulo: 'Waarvoor dient het?',
+    porQue:
+      'Zonder dat vertrouwen ziet u “Uw verbinding is niet privé” en werkt niet meer wat HTTPS vereist: inloggen met Google, veilige cookies, camera, meldingen of testbetalingen.',
+    seguroTitulo: 'Is het veilig?',
+    seguro:
+      'Ja. De autoriteit bestaat alleen op deze computer, de privésleutel verlaat die nooit en ze ondertekent alleen lokale domeinen. U kunt haar altijd verwijderen in Instellingen.',
+    dondeTitulo: 'Waar wordt ze vertrouwd?',
+    donde:
+      'Het systeem (en daarmee Chrome en Edge) vertrouwt haar bij het aanmaken. Firefox, Node.js en Python hebben een eigen lijst: zet ze hier alleen aan als uw projecten ze gebruiken.',
+    listo: 'De autoriteit is aangemaakt en het systeem vertrouwt haar.',
+    revisar: 'Controleren met de Doctor',
+  },
+  doctorAyuda: {
+    antivirusAbrir: 'Uitsluitingen openen',
+    antivirusNota:
+      'WolfCore Dev heeft geen eigen antivirus en heeft die niet nodig: het gaat om die van uw computer (op Windows Microsoft Defender). De WolfCore Dev-map uitsluiten laat PHP en databases sneller starten.',
+    antivirusPasos: 'Klik in het geopende venster op “Een uitsluiting toevoegen” › “Map” en kies:',
+    antivirusCarpeta: 'Map kopiëren',
+    recomprobar: 'Opnieuw controleren',
+  },
   codigos: {
     'copias.nube_sin_programa':
       'rclone, het programma dat naar de cloud uploadt, ontbreekt. Download het via Back-ups › Instellen › Cloud met uw account.',

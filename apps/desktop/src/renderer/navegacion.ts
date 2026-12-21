@@ -11,7 +11,10 @@ export const GRUPOS_NAV = [
     grupo: 'entorno',
     secciones: ['servicios', 'basesDeDatos', 'correo', 'ia', 'tuneles', 'telegram', 'contenedores'],
   },
-  { grupo: 'utilidades', secciones: ['herramientas', 'depuracion', 'doctor', 'registros'] },
+  {
+    grupo: 'utilidades',
+    secciones: ['herramientas', 'depuracion', 'doctor', 'confianza', 'registros'],
+  },
 ] as const satisfies readonly { grupo: string; secciones: readonly SeccionNav[] }[];
 
 export type GrupoNav = (typeof GRUPOS_NAV)[number]['grupo'];

@@ -5777,6 +5777,7 @@ export const koExtra: TextosParciales = {
   },
   nav: {
     ayuda: '도움말',
+    confianza: '인증서',
   },
   barra: {
     contraerBuscador: '검색을 돋보기로 줄이기',

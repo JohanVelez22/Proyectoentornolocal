@@ -64,6 +64,7 @@ export const es = {
     herramientas: 'Herramientas',
     doctor: 'Doctor',
     depuracion: 'Depuración',
+    confianza: 'Certificados',
     registros: 'Registros',
     ajustes: 'Ajustes',
     telegram: 'Control remoto',

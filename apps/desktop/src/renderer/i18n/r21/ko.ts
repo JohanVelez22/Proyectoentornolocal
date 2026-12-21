@@ -207,6 +207,31 @@ export const r21Ko: TextosR21 = {
     vaciarTexto: '저장된 기록이 모두 지워집니다. 지금 복사된 내용은 클립보드에 남습니다.',
     caracteres: (n: number): string => `${n}자`,
   },
+  certificadosVista: {
+    descripcion: '프로젝트의 https:// 자물쇠: 무엇이고, 왜 필요하며, 어디서 신뢰하는지.',
+    queEsTitulo: '무엇인가요?',
+    queEs:
+      'HTTPS를 켜면 WolfCore Dev가 이 컴퓨터에 자체 인증 기관을 만들고 각 프로젝트의 인증서(예: shop.test)에 서명합니다. 브라우저가 이 기관을 신뢰할 때만 자물쇠가 보입니다.',
+    porQueTitulo: '왜 필요한가요?',
+    porQue:
+      '신뢰하지 않으면 “연결이 비공개로 설정되어 있지 않습니다”가 뜨고 HTTPS가 필요한 기능(구글 로그인, 보안 쿠키, 카메라, 알림, 테스트 결제)이 작동하지 않습니다.',
+    seguroTitulo: '안전한가요?',
+    seguro:
+      '네. 기관은 이 컴퓨터에만 있고 개인 키는 밖으로 나가지 않으며 로컬 도메인만 서명합니다. 설정에서 언제든 제거할 수 있습니다.',
+    dondeTitulo: '어디서 신뢰하나요?',
+    donde:
+      '만들 때 시스템(그리고 Chrome과 Edge)이 신뢰합니다. Firefox, Node.js, Python은 자체 목록을 쓰므로 프로젝트에서 사용할 때만 여기서 켜세요.',
+    listo: '기관이 만들어졌고 시스템이 신뢰합니다.',
+    revisar: '닥터로 확인',
+  },
+  doctorAyuda: {
+    antivirusAbrir: '제외 항목 열기',
+    antivirusNota:
+      'WolfCore Dev에는 자체 백신이 없고 필요하지도 않습니다. 컴퓨터의 백신(Windows에서는 Microsoft Defender)을 말합니다. WolfCore Dev 폴더를 제외하면 PHP와 데이터베이스가 더 빨리 시작됩니다.',
+    antivirusPasos: '열린 창에서 “제외 추가” › “폴더”를 누르고 다음을 선택하세요:',
+    antivirusCarpeta: '폴더 복사',
+    recomprobar: '다시 확인',
+  },
   codigos: {
     'copias.nube_sin_programa':
       '클라우드에 올리는 프로그램 rclone이 없습니다. 백업 › 설정 › 내 계정의 클라우드에서 내려받으세요.',

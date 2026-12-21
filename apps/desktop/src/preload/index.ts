@@ -755,6 +755,7 @@ const api: ApiEntorno = {
     abrirUrl: (url) => invocar('sistema.abrirUrl', url),
     abrirGrabadora: () => invocar('sistema.abrirGrabadora'),
     abrirActivacionWindows: () => invocar('sistema.abrirActivacionWindows'),
+    abrirExclusionesAntivirus: () => invocar('sistema.abrirExclusionesAntivirus'),
     abrirVariablesEntorno: () => invocar('sistema.abrirVariablesEntorno'),
     abrirCarpeta: (ruta) => invocar('sistema.abrirCarpeta', ruta),
     copiar: (texto) => invocar('sistema.copiar', texto),

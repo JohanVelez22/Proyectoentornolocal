@@ -214,6 +214,32 @@ export const r21Id: TextosR21 = {
     vaciarTexto: 'Seluruh riwayat tersimpan dihapus. Yang sedang tersalin tetap di papan klip.',
     caracteres: (n: number): string => `${n} karakter`,
   },
+  certificadosVista: {
+    descripcion: 'Gembok https:// di proyek Anda: apa itu, gunanya, dan di mana dipercaya.',
+    queEsTitulo: 'Apa ini?',
+    queEs:
+      'Saat HTTPS aktif, WolfCore Dev membuat otoritas sertifikatnya sendiri di komputer ini dan menandatangani sertifikat setiap proyek, misalnya toko.test. Browser hanya menampilkan gembok jika mempercayai otoritas itu.',
+    porQueTitulo: 'Untuk apa?',
+    porQue:
+      'Tanpa kepercayaan itu muncul “Koneksi Anda tidak pribadi” dan hal yang butuh HTTPS berhenti bekerja: login Google, cookie aman, kamera, notifikasi, atau pembayaran uji.',
+    seguroTitulo: 'Apakah aman?',
+    seguro:
+      'Ya. Otoritas hanya ada di komputer ini, kunci privatnya tidak pernah keluar dan hanya menandatangani domain lokal. Anda bisa menghapusnya kapan saja di Pengaturan.',
+    dondeTitulo: 'Di mana dipercaya?',
+    donde:
+      'Sistem (dan juga Chrome serta Edge) mempercayainya saat dibuat. Firefox, Node.js, dan Python memakai daftar sendiri: aktifkan di sini hanya jika proyek Anda memakainya.',
+    listo: 'Otoritas sudah dibuat dan sistem mempercayainya.',
+    revisar: 'Periksa dengan Doctor',
+  },
+  doctorAyuda: {
+    antivirusAbrir: 'Buka pengecualian',
+    antivirusNota:
+      'WolfCore Dev tidak punya antivirus sendiri dan tidak membutuhkannya: maksudnya antivirus komputer Anda (di Windows, Microsoft Defender). Mengecualikan folder WolfCore Dev membuat PHP dan basis data mulai lebih cepat.',
+    antivirusPasos:
+      'Di jendela yang terbuka, tekan “Tambahkan pengecualian” › “Folder” lalu pilih:',
+    antivirusCarpeta: 'Salin folder',
+    recomprobar: 'Periksa lagi',
+  },
   codigos: {
     'copias.nube_sin_programa':
       'rclone, program pengunggah ke cloud, belum ada. Unduh di Cadangan › Atur › Cloud dengan akun Anda.',

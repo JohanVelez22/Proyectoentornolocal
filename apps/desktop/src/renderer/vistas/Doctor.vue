@@ -1,16 +1,6 @@
 <script setup lang="ts">
 import { Medkit, Pulse, ShieldCheckmark } from '@vicons/ionicons5';
-import {
-  NAlert,
-  NButton,
-  NCheckbox,
-  NIcon,
-  NModal,
-  NSpace,
-  NSwitch,
-  NTag,
-  useMessage,
-} from 'naive-ui';
+import { NAlert, NButton, NCheckbox, NIcon, NModal, NSpace, useMessage } from 'naive-ui';
 import { ACUERDOS_WINGET_VCREDIST } from '@pel/core';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
@@ -19,13 +9,11 @@ import { api } from '../api';
 import ProyectosPorArreglar from '../componentes/ProyectosPorArreglar.vue';
 import AvisoAcuerdosWinget from '../componentes/AvisoAcuerdosWinget.vue';
 import EstadoVacio from '../componentes/EstadoVacio.vue';
-import SubPestanas from '../componentes/SubPestanas.vue';
 import TarjetaHallazgo from '../componentes/TarjetaHallazgo.vue';
 import { useAccion } from '../composables/useAccion';
 import { useFoco } from '../composables/useFoco';
 import { textos } from '../i18n';
 import { useDoctor } from '../stores/doctor';
-import { rutaConFoco } from '../utilidades/foco';
 import { textoReparacion } from '../utilidades/doctor';
 import type { AccesoDoctor } from '../utilidades/accesosDoctor';
 import { irDesde, restaurarDesplazamiento, tomarRetorno } from '../composables/origenNavegacion';
@@ -34,19 +22,11 @@ import { traducirError } from '../utilidades/errores';
 import EnlaceManual from '../componentes/EnlaceManual.vue';
 
 const t = textos.doctor;
-/** Q10: la revisión y la confianza de certificados son cosas distintas: sub-pestañas, no un scroll largo. */
-const tq = textos.q10.doctor;
-const subpestana = ref<'revision' | 'confianza'>('revision');
-const opcionesSub = computed(() => [
-  { value: 'revision', label: tq.revision },
-  { value: 'confianza', label: tq.confianza },
-]);
 const tv = textos.estadosVacios;
 const router = useRouter();
-const tc = textos.doctor.confianza;
 const doctor = useDoctor();
 const message = useMessage();
-const { ejecutar, ocupado } = useAccion();
+const { ejecutar } = useAccion();
 useFoco();
 
 // Desde un error («Buscar la causa con Doctor»): llega ya con la revisión pedida.
@@ -56,12 +36,23 @@ function revisarSiSePidio(): void {
   if (!doctor.revisando) void ejecutar('revisar', () => doctor.revisar());
 }
 
+/** Margen para no repetir la revisión en cada cambio de ventana. */
+const MARGEN_REVISION_MS = 20_000;
+/** Vuelve a mirar si los problemas de la lista siguen ahí (sin tapar los que ya se ven). */
+function volverAMirar(margenMs = MARGEN_REVISION_MS): void {
+  if (doctor.hayQueVolverAMirar(margenMs)) void ejecutar('revisar', () => doctor.revisar());
+}
+const alVolverALaVentana = (): void => volverAMirar();
+onMounted(() => window.addEventListener('focus', alVolverALaVentana));
+onBeforeUnmount(() => window.removeEventListener('focus', alVolverALaVentana));
+
 onMounted(() => {
   // Al volver de un acceso («Volver a Doctor»): el mismo desplazamiento y el elemento desde el que
   // se salió a la vista (su detalle sigue abierto: el estado vive en el store).
   const retorno = tomarRetorno('doctor');
   void ejecutar('cargar', () => doctor.cargar()).then(() => {
     revisarSiSePidio();
+    volverAMirar();
     if (!retorno) return;
     restaurarDesplazamiento(retorno.scroll);
     if (retorno.scroll <= 0 && retorno.foco) {
@@ -72,7 +63,6 @@ onMounted(() => {
       );
     }
   });
-  void doctor.cargarConfianza().catch(() => undefined);
 });
 
 /* ───────────── Reparación con diálogo ───────────── */
@@ -138,11 +128,6 @@ function aplicar(): void {
  */
 function ir(h: Hallazgo, a: AccesoDoctor): void {
   const d = a.destino;
-  if (d.tipo === 'ancla') {
-    subpestana.value = 'confianza';
-    void nextTick(() => document.querySelector('.confianza')?.scrollIntoView({ block: 'start' }));
-    return;
-  }
   const retorno = { nombre: 'doctor', datos: { hallazgo: h.id }, foco: `hallazgo:${h.id}` };
   if (d.tipo === 'herramienta') {
     solicitudes.herramienta = d.herramienta;
@@ -151,61 +136,16 @@ function ir(h: Hallazgo, a: AccesoDoctor): void {
   }
   void irDesde(router, d.ruta, retorno);
 }
-/** «Ir a Ajustes» del aviso de la CA: lleva a la fila de la autoridad y la resalta; «Volver» la deja como estaba. */
-function irAAjustesCa(): void {
-  void irDesde(router, rutaConFoco('ajustes', 'https:ca'), { nombre: 'doctor', datos: {} });
+/** Abre la pantalla exacta de Windows donde se agregan las exclusiones del antivirus. */
+async function abrirAntivirus(): Promise<void> {
+  const r = await ejecutar(
+    'antivirus',
+    async () => (await api().sistema.abrirExclusionesAntivirus?.()) ?? { abierta: false },
+  );
+  if (r && !r.abierta) message.warning(t.comandoManual);
 }
 function copiar(comando: string): void {
   void ejecutar('copiar', () => api().sistema.copiar(comando), { exito: t.copiado });
-}
-
-/* ───────────── Confianza de la CA ───────────── */
-
-type Confirmacion = { tipo: 'node'; activar: boolean } | { tipo: 'firefox'; activar: boolean };
-const confirmacion = ref<Confirmacion | null>(null);
-
-const textoConfirmacion = computed(() => {
-  const c = confirmacion.value;
-  if (!c) return '';
-  if (c.tipo === 'node') return c.activar ? tc.node.confirmarActivar : tc.node.confirmarDesactivar;
-  return c.activar ? tc.firefox.confirmarActivar : tc.firefox.confirmarQuitar;
-});
-
-/** Casilla aparte para los perfiles fuera de la carpeta de Firefox (siempre empieza apagada). */
-const incluirFuera = ref(false);
-const perfilesFuera = computed(
-  () => conf.value?.firefox.filter((p) => p.fuera).map((p) => p.perfil) ?? [],
-);
-
-function pedirConfianza(c: Confirmacion): void {
-  incluirFuera.value = false;
-  confirmacion.value = c;
-}
-
-function confirmarConfianza(): void {
-  const c = confirmacion.value;
-  if (!c) return;
-  confirmacion.value = null;
-  if (c.tipo === 'node') {
-    void ejecutar('node', async () => {
-      await doctor.cambiarNode(c.activar, true);
-      const aviso = doctor.confianza?.aviso;
-      if (aviso) message.warning(traducirError({ codigo: aviso }), { duration: 10000 });
-    });
-    return;
-  }
-  const fuera = incluirFuera.value ? (true as const) : undefined;
-  void ejecutar('firefox', async () => {
-    const r = await doctor.cambiarFirefox(c.activar, true, fuera);
-    const ok = r.filter((x) => x.ok).length;
-    const abiertos = r.filter((x) => x.codigo === 'firefox.abierto').length;
-    const saltados = r.filter((x) => x.codigo === 'firefox.fuera').length;
-    const errores = r.length - ok - abiertos - saltados;
-    if (ok) message.success(tc.firefox.resultadoOk(ok));
-    if (abiertos) message.warning(tc.firefox.resultadoAbiertos(abiertos), { duration: 8000 });
-    if (saltados) message.info(tc.firefox.resultadoFuera(saltados), { duration: 8000 });
-    if (errores) message.error(tc.firefox.resultadoError(errores));
-  });
 }
 
 /**
@@ -230,10 +170,6 @@ watch(
 onBeforeUnmount(() => {
   if (relojRevision) clearInterval(relojRevision);
 });
-
-const conf = computed(() => doctor.confianza);
-const firefoxInactivos = computed(() => conf.value?.firefox.some((p) => !p.activo) ?? false);
-const firefoxActivos = computed(() => conf.value?.firefox.some((p) => p.activo) ?? false);
 </script>
 
 <template>
@@ -252,7 +188,7 @@ const firefoxActivos = computed(() => conf.value?.firefox.some((p) => p.activo) 
         </NButton>
         <!-- Sin hallazgos, el botón está en el centro de la pantalla: aquí sería el mismo dos veces. -->
         <NButton
-          v-if="doctor.revisando || doctor.hallazgos.length > 0 || subpestana !== 'revision'"
+          v-if="doctor.revisando || doctor.hallazgos.length > 0"
           type="primary"
           ghost
           :loading="doctor.revisando"
@@ -270,25 +206,18 @@ const firefoxActivos = computed(() => conf.value?.firefox.some((p) => p.activo) 
       {{ t.revisandoLento(segundosRevisando) }}
     </p>
 
-    <SubPestanas
-      :model-value="subpestana"
-      :opciones="opcionesSub"
-      :etiqueta="tq.pestanas"
-      @update:model-value="(v: string) => (subpestana = v as 'revision' | 'confianza')"
-    />
-
-    <ProyectosPorArreglar v-if="subpestana === 'revision'" />
+    <ProyectosPorArreglar />
 
     <!-- Mientras revisa no se afirma nada: «Todo en orden» solo tras una revisión terminada. -->
     <EstadoVacio
-      v-if="subpestana === 'revision' && doctor.hallazgos.length === 0 && doctor.revisando"
+      v-if="doctor.hallazgos.length === 0 && doctor.revisando"
       marco
       :icono="Medkit"
       :titulo="t.revisando"
       :texto="t.descripcion"
     />
     <EstadoVacio
-      v-else-if="subpestana === 'revision' && doctor.hallazgos.length === 0"
+      v-else-if="doctor.hallazgos.length === 0"
       marco
       :icono="doctor.revisado ? ShieldCheckmark : Medkit"
       :titulo="doctor.revisado ? tv.doctorSinHallazgos.titulo : tv.doctorSinRevision.titulo"
@@ -302,11 +231,7 @@ const firefoxActivos = computed(() => conf.value?.firefox.some((p) => p.activo) 
         {{ doctor.revisado ? tv.doctorSinHallazgos.accion : tv.doctorSinRevision.accion }}
       </NButton>
     </EstadoVacio>
-    <section
-      v-for="g in subpestana === 'revision' ? doctor.porGravedad : []"
-      :key="g.gravedad"
-      class="grupo"
-    >
+    <section v-for="g in doctor.porGravedad" :key="g.gravedad" class="grupo">
       <h3>{{ t.gravedades[g.gravedad] }} ({{ g.hallazgos.length }})</h3>
       <TarjetaHallazgo
         v-for="h in g.hallazgos"
@@ -315,82 +240,10 @@ const firefoxActivos = computed(() => conf.value?.firefox.some((p) => p.activo) 
         :reparacion="doctor.reparaciones[h.id]"
         @pedir="(alt) => pedir(h, alt)"
         @copiar="copiar"
+        @comprobar="ejecutar('revisar', () => doctor.revisar())"
+        @antivirus="abrirAntivirus"
         @ir="(a) => ir(h, a)"
       />
-    </section>
-
-    <section v-if="subpestana === 'confianza'" class="confianza">
-      <h3>
-        <NIcon><ShieldCheckmark /></NIcon> {{ tc.titulo }}
-      </h3>
-      <!-- Sin CA solo se dice que falta: «Windows ya confía…» la contradecía (QA final, I3). -->
-      <p v-if="conf?.caCreada" class="descripcion">{{ tc.texto }}</p>
-      <NAlert v-if="conf && !conf.caCreada" type="info">
-        {{ tc.sinCa }}
-        <div class="sin-ca-accion">
-          <NButton size="small" type="primary" @click="irAAjustesCa">
-            {{ textos.acciones.irA(textos.nav.ajustes) }}
-          </NButton>
-        </div>
-      </NAlert>
-      <template v-else-if="conf">
-        <div class="bloque">
-          <strong>{{ tc.node.titulo }}</strong>
-          <p>{{ conf.node.ajena ? tc.node.ajena : tc.node.proyectos }}</p>
-          <label class="interruptor">
-            <NSwitch
-              :value="conf.node.global"
-              :loading="ocupado('node')"
-              :disabled="conf.node.ajena"
-              @update:value="(v: boolean) => pedirConfianza({ tipo: 'node', activar: v })"
-            />
-            {{ tc.node.global }}
-          </label>
-        </div>
-        <div class="bloque">
-          <strong>{{ tc.python.titulo }}</strong>
-          <p>{{ tc.python.texto }}</p>
-        </div>
-        <div class="bloque">
-          <strong>{{ tc.firefox.titulo }}</strong>
-          <p v-if="conf.firefox.length === 0">{{ tc.firefox.sinPerfiles }}</p>
-          <ul v-else class="perfiles">
-            <li v-for="p in conf.firefox" :key="p.perfil">
-              <code>{{ p.perfil }}</code>
-              <NTag size="small" :type="p.activo ? 'success' : 'default'" :bordered="false">
-                {{ p.activo ? tc.firefox.activo : tc.firefox.inactivo }}
-              </NTag>
-              <NTag v-if="p.abierto" size="small" type="warning" :bordered="false">
-                {{ tc.firefox.abierto }}
-              </NTag>
-              <NTag v-if="p.fuera" size="small" type="info" :bordered="false">
-                {{ tc.firefox.fuera }}
-              </NTag>
-            </li>
-          </ul>
-          <NSpace v-if="conf.firefox.length" size="small">
-            <NButton
-              v-if="firefoxInactivos"
-              size="small"
-              type="primary"
-              :loading="ocupado('firefox')"
-              @click="pedirConfianza({ tipo: 'firefox', activar: true })"
-            >
-              {{ tc.firefox.activar }}
-            </NButton>
-            <NButton
-              v-if="firefoxActivos"
-              type="error"
-              size="small"
-              ghost
-              :loading="ocupado('firefox')"
-              @click="pedirConfianza({ tipo: 'firefox', activar: false })"
-            >
-              {{ tc.firefox.quitar }}
-            </NButton>
-          </NSpace>
-        </div>
-      </template>
     </section>
 
     <NModal
@@ -441,26 +294,6 @@ const firefoxActivos = computed(() => conf.value?.firefox.some((p) => p.activo) 
         </NSpace>
       </template>
     </NModal>
-
-    <NModal
-      :show="confirmacion !== null"
-      preset="card"
-      :title="tc.titulo"
-      :style="{ width: '520px', maxWidth: '92vw' }"
-      @update:show="(v: boolean) => !v && (confirmacion = null)"
-    >
-      <p>{{ textoConfirmacion }}</p>
-      <div v-if="confirmacion?.tipo === 'firefox' && perfilesFuera.length" class="fuera">
-        <p>{{ tc.firefox.avisoFuera(perfilesFuera.join(', ')) }}</p>
-        <NCheckbox v-model:checked="incluirFuera">{{ tc.firefox.incluirFuera }}</NCheckbox>
-      </div>
-      <template #footer>
-        <NSpace justify="end">
-          <NButton ghost @click="confirmacion = null">{{ tc.cancelar }}</NButton>
-          <NButton type="primary" @click="confirmarConfianza">{{ tc.confirmar }}</NButton>
-        </NSpace>
-      </template>
-    </NModal>
   </div>
 </template>
 
@@ -491,48 +324,6 @@ h3 {
   margin: 0 0 var(--wc-esp-3);
   font-size: var(--wc-texto-sm);
   opacity: 0.8;
-}
-.sin-ca-accion {
-  margin-top: var(--wc-esp-2);
-}
-.confianza {
-  margin-top: 24px;
-  padding-top: 16px;
-  border-top: 1px solid rgba(var(--wc-tinte-rgb), 0.2);
-}
-.bloque {
-  margin: 12px 0;
-}
-.bloque p {
-  margin: 4px 0 8px;
-  line-height: 1.5;
-}
-.interruptor {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.perfiles {
-  list-style: none;
-  padding: 0;
-  margin: 6px 0 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.perfiles li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.fuera {
-  margin-top: 10px;
-  padding: 10px 12px;
-  border-radius: 8px;
-  background: rgba(var(--wc-tinte-rgb), 0.1);
-}
-.fuera p {
-  margin: 0 0 6px;
 }
 .hallazgo-dialogo {
   font-weight: 600;

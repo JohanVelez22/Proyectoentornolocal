@@ -70,6 +70,7 @@ export const fr: Textos = {
     herramientas: 'Outils',
     doctor: 'Doctor',
     depuracion: 'Débogage',
+    confianza: 'Certificats',
     registros: 'Journaux',
     ajustes: 'Réglages',
     telegram: 'Contrôle à distance',

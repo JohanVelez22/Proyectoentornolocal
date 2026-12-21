@@ -1313,6 +1313,7 @@ describe('registrarIpc', () => {
         'sistema.abrirUrl',
         'sistema.abrirGrabadora',
         'sistema.abrirActivacionWindows',
+        'sistema.abrirExclusionesAntivirus',
         'sistema.abrirVariablesEntorno',
         'sistema.abrirCarpeta',
         'sistema.copiar',

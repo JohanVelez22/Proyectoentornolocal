@@ -69,6 +69,7 @@ export const pt: Textos = {
     herramientas: 'Ferramentas',
     doctor: 'Doctor',
     depuracion: 'Depuração',
+    confianza: 'Certificados',
     registros: 'Registros',
     ajustes: 'Configurações',
     telegram: 'Controle remoto',

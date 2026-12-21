@@ -5405,6 +5405,7 @@ export const zhExtra: TextosParciales = {
   },
   nav: {
     ayuda: '帮助',
+    confianza: '证书',
   },
   barra: {
     contraerBuscador: '将搜索收起为放大镜',

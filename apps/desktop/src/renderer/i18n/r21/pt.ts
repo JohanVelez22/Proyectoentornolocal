@@ -218,6 +218,32 @@ export const r21Pt: TextosR21 = {
       'Todo o histórico guardado é apagado. O que estiver copiado agora continua na área de transferência.',
     caracteres: (n: number): string => `${n} caracteres`,
   },
+  certificadosVista: {
+    descripcion:
+      'O cadeado do https:// nos seus projetos: o que é, para que serve e onde é confiável.',
+    queEsTitulo: 'O que é?',
+    queEs:
+      'Ao ligar o HTTPS, o WolfCore Dev cria neste computador uma autoridade de certificados própria e com ela assina o certificado de cada projeto, por exemplo loja.test. O navegador só mostra o cadeado se confiar nessa autoridade.',
+    porQueTitulo: 'Para que serve?',
+    porQue:
+      'Sem essa confiança você verá “A conexão não é particular” e param de funcionar coisas que exigem HTTPS: login com Google, cookies seguros, câmera, notificações ou pagamentos de teste.',
+    seguroTitulo: 'É seguro?',
+    seguro:
+      'Sim. A autoridade só existe neste computador, sua chave privada nunca sai dele e só assina domínios locais. Você pode removê-la quando quiser em Ajustes.',
+    dondeTitulo: 'Onde é confiável?',
+    donde:
+      'O sistema (e com ele o Chrome e o Edge) confia ao criá-la. Firefox, Node.js e Python usam a própria lista: ative-os aqui só se seus projetos os usarem.',
+    listo: 'A autoridade está criada e o sistema confia nela.',
+    revisar: 'Verificar com o Doctor',
+  },
+  doctorAyuda: {
+    antivirusAbrir: 'Abrir as exclusões',
+    antivirusNota:
+      'O WolfCore Dev não tem antivírus próprio nem precisa: trata-se do antivírus do seu computador (no Windows, o Microsoft Defender). Excluir a pasta do WolfCore Dev faz o PHP e os bancos de dados iniciarem mais rápido.',
+    antivirusPasos: 'Na janela que abrir, clique em “Adicionar uma exclusão” › “Pasta” e escolha:',
+    antivirusCarpeta: 'Copiar a pasta',
+    recomprobar: 'Verificar de novo',
+  },
   codigos: {
     'copias.nube_sin_programa':
       'Falta o rclone, o programa que envia à nuvem. Baixe-o em Cópias › Configurar › Nuvem com sua conta.',

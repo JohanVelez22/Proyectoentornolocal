@@ -30,7 +30,7 @@ describe('homogeneidad (19 dic)', () => {
 
   it('Doctor no enseña dos veces «Revisar ahora»: sin hallazgos manda el del centro', () => {
     expect(leer('vistas', 'Doctor.vue')).toContain(
-      'v-if="doctor.revisando || doctor.hallazgos.length > 0 || subpestana !== \'revision\'"',
+      'v-if="doctor.revisando || doctor.hallazgos.length > 0"',
     );
   });
 });

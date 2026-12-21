@@ -6010,6 +6010,7 @@ export const itExtra: TextosParciales = {
   },
   nav: {
     ayuda: 'Aiuto',
+    confianza: 'Certificati',
   },
   barra: {
     contraerBuscador: 'Riduci la ricerca alla lente',

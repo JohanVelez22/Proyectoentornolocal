@@ -198,6 +198,30 @@ export const r21Zh: TextosR21 = {
     vaciarTexto: '已保存的历史记录将全部删除。当前复制的内容仍在剪贴板中。',
     caracteres: (n: number): string => `${n} 个字符`,
   },
+  certificadosVista: {
+    descripcion: '项目中的 https:// 小锁：它是什么、有什么用、在哪里受信任。',
+    queEsTitulo: '这是什么？',
+    queEs:
+      '开启 HTTPS 时，WolfCore Dev 会在本机创建自己的证书颁发机构，并用它为每个项目签发证书，例如 shop.test。只有浏览器信任该机构时才会显示小锁。',
+    porQueTitulo: '有什么用？',
+    porQue:
+      '若不受信任，您会看到“您的连接不是私密连接”，需要 HTTPS 的功能也会失效：Google 登录、安全 Cookie、摄像头、通知或测试支付。',
+    seguroTitulo: '安全吗？',
+    seguro: '安全。该机构只存在于本机，私钥绝不外传，并且只签发本地域名。您可随时在设置中移除它。',
+    dondeTitulo: '在哪里受信任？',
+    donde:
+      '创建时系统（以及 Chrome 和 Edge）就会信任它。Firefox、Node.js 和 Python 使用各自的列表：仅当项目用到它们时才在此开启。',
+    listo: '机构已创建，且系统信任它。',
+    revisar: '用医生检查',
+  },
+  doctorAyuda: {
+    antivirusAbrir: '打开排除项',
+    antivirusNota:
+      'WolfCore Dev 没有自带杀毒软件，也不需要：这里指的是您电脑上的（Windows 上是 Microsoft Defender）。排除 WolfCore Dev 文件夹可让 PHP 和数据库启动更快。',
+    antivirusPasos: '在打开的窗口中点击“添加排除项”›“文件夹”，然后选择：',
+    antivirusCarpeta: '复制文件夹',
+    recomprobar: '重新检查',
+  },
   codigos: {
     'copias.nube_sin_programa':
       '缺少用于上传到云端的程序 rclone。请在 备份 › 配置 › 使用您账号的云盘 中下载。',

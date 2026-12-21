@@ -5928,6 +5928,7 @@ export const jaExtra: TextosParciales = {
   },
   nav: {
     ayuda: 'ヘルプ',
+    confianza: '証明書',
   },
   barra: {
     contraerBuscador: '検索を虫眼鏡に縮小',

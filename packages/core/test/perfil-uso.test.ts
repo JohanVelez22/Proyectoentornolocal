@@ -51,7 +51,12 @@ describe('perfiles de uso: módulos', () => {
     ]);
     expect(modulosOcultosDe('intermedio')).toEqual(['contenedores']);
     expect(modulosOcultosDe('experto')).toEqual([]);
-    expect(modulosVisibles('novato', VACIO)).toEqual([...MODULOS_ESENCIALES, 'correo', 'ia']);
+    expect(modulosVisibles('novato', VACIO)).toEqual([
+      ...MODULOS_ESENCIALES,
+      'correo',
+      'ia',
+      'confianza',
+    ]);
   });
 
   it('cada perfil ve todo lo del anterior', () => {

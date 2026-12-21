@@ -65,6 +65,7 @@ export const en: Textos = {
     herramientas: 'Tools',
     doctor: 'Doctor',
     depuracion: 'Debugging',
+    confianza: 'Certificates',
     registros: 'Logs',
     ajustes: 'Settings',
     telegram: 'Remote control',

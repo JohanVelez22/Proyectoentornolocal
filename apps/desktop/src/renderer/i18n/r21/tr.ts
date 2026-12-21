@@ -215,6 +215,31 @@ export const r21Tr: TextosR21 = {
     vaciarTexto: 'Kaydedilen tüm geçmiş silinir. Şu an kopyalı olan panoda kalır.',
     caracteres: (n: number): string => `${n} karakter`,
   },
+  certificadosVista: {
+    descripcion: 'Projelerinizdeki https:// kilidi: nedir, ne işe yarar ve nerede güvenilir.',
+    queEsTitulo: 'Nedir?',
+    queEs:
+      'HTTPS açıkken WolfCore Dev bu bilgisayarda kendi sertifika yetkilisini oluşturur ve her projenin sertifikasını (örneğin magaza.test) onunla imzalar. Tarayıcı kilidi yalnızca bu yetkiliye güvenirse gösterir.',
+    porQueTitulo: 'Ne işe yarar?',
+    porQue:
+      'Güven olmadan “Bağlantınız gizli değil” görünür ve HTTPS isteyen şeyler çalışmaz: Google girişi, güvenli çerezler, kamera, bildirimler veya test ödemeleri.',
+    seguroTitulo: 'Güvenli mi?',
+    seguro:
+      'Evet. Yetkili yalnızca bu bilgisayarda bulunur, özel anahtarı dışarı çıkmaz ve yalnızca yerel alan adlarını imzalar. Ayarlar’dan istediğiniz zaman kaldırabilirsiniz.',
+    dondeTitulo: 'Nerede güvenilir?',
+    donde:
+      'Sistem (ve onunla Chrome ile Edge) oluşturulduğunda güvenir. Firefox, Node.js ve Python kendi listesini kullanır: yalnızca projeleriniz kullanıyorsa burada açın.',
+    listo: 'Yetkili oluşturuldu ve sistem ona güveniyor.',
+    revisar: 'Doktorla denetle',
+  },
+  doctorAyuda: {
+    antivirusAbrir: 'Dışlamaları aç',
+    antivirusNota:
+      'WolfCore Dev’in kendi antivirüsü yoktur ve gerekmez: bilgisayarınızdakinden söz ediyoruz (Windows’ta Microsoft Defender). WolfCore Dev klasörünü hariç tutmak PHP ve veritabanlarını daha hızlı başlatır.',
+    antivirusPasos: 'Açılan pencerede “Dışlama ekle” › “Klasör”e basın ve şunu seçin:',
+    antivirusCarpeta: 'Klasörü kopyala',
+    recomprobar: 'Yeniden denetle',
+  },
   codigos: {
     'copias.nube_sin_programa':
       'Buluta yükleyen program rclone eksik. Yedekler › Ayarla › Kendi hesabınızla bulut bölümünden indirin.',
