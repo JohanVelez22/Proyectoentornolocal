@@ -2000,7 +2000,7 @@ export class ServiciosDatos {
       const hayDatos = existsSync(path.join(carpeta, MARCA_INICIALIZADO));
       try {
         if (hayDatos && (CON_VOLCADO as readonly string[]).includes(servicio) && this.d.respaldo) {
-          if (!this.vivo(inst.proceso)) await this.arrancarYEsperar(def, inst);
+          if (!this.vivo(inst.proceso)) await this.arrancarYEsperar(def, inst, true);
           volcados = await this.volcados(inst, carpetaVolcados);
         }
       } catch (e) {
@@ -2151,7 +2151,7 @@ export class ServiciosDatos {
       // Lo que el volcado no lleva (usuarios) y la lista de objetos, leído con el origen encendido.
       const inventarios = new Map<string, unknown>();
       try {
-        if (!estaba) await this.arrancarYEsperar(def, origen);
+        if (!estaba) await this.arrancarYEsperar(def, origen, true);
         volcados = await this.volcados(origen, carpeta);
         if (r.inventario) {
           for (const v of volcados) {
@@ -2162,7 +2162,7 @@ export class ServiciosDatos {
       } finally {
         if (!estaba && this.vivo(origen.proceso)) await this.detenerSinCola(def, origen);
       }
-      await this.arrancarYEsperar(def, nueva);
+      await this.arrancarYEsperar(def, nueva, true);
       const comprobadas = new Set<string>();
       for (const v of volcados) {
         try {

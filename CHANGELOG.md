@@ -4,7 +4,7 @@ WolfCore Dev sigue [SemVer](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`. 
 
 Para preparar una versión nueva: suba el número en los tres `package.json` (raíz, `apps/desktop` y `packages/core`), agregue su sección arriba de esta lista y corra las pruebas (`versionado.test.ts` exige que coincidan).
 
-## [0.4.0] - 2026-12-20
+## [0.4.0] - 2026-12-21
 
 ### Novedades
 
@@ -59,6 +59,8 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 - WhatsApp por código QR contesta a ritmo de persona (leído, «escribiendo…» y pausas) para bajar aún más el riesgo de suspensión, y el aviso lo explica.
 - Los proyectos que escriben `http://` en sus enlaces ya no se ven sin estilos al abrirlos con `https://`. Vale para todos, los nuevos y los que ya tenía: se aplica solo la próxima vez que se encienda Nginx.
 - El diagrama ya no enseña en marcha un camino cuyo servidor web está apagado.
+- PostgreSQL: respaldar, restaurar o cambiar de versión justo después de encenderlo ya no falla; se espera a que atienda.
+- Un registro de cientos de MB ya no congela la aplicación.
 - Las pruebas de Laravel nunca corren sobre la base de datos del proyecto: si no indica otra, usan una temporal en memoria.
 - El Chat guarda los archivos con el nombre que usted pide y no confunde el nombre con el contenido.
 - Al pasar el ratón, el botón de WhatsApp y la tarjeta de Podman usan su propio color, también en el texto.

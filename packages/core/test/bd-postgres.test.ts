@@ -15,6 +15,7 @@ import {
   ClientePostgres,
   SQL_ASIGNAR_DUENO,
   abrirCliente,
+  conectarCuandoAtienda,
   validarNombrePg,
   type ClientePg,
 } from '../src/bd/clientePostgres';
@@ -608,6 +609,45 @@ describe('ClientePostgres', () => {
     });
     expect(() => em.emit('error', new Error('boom'))).not.toThrow();
     expect(avisado).toBe(true);
+  });
+
+  describe('conectarCuandoAtienda', () => {
+    let clientes = 0;
+    const servidor = (codigos: string[]) => (): ClientePg => {
+      const codigo = codigos[clientes++];
+      return Object.assign(new EventEmitter(), {
+        connect: async () => {
+          if (codigo) throw Object.assign(new Error('no'), { code: codigo });
+        },
+        query: async () => ({ rows: [] }),
+        end: async () => undefined,
+      }) as unknown as ClientePg;
+    };
+    beforeEach(() => {
+      clientes = 0;
+    });
+
+    it('mientras el servidor termina de arrancar (57P03) lo intenta con un cliente nuevo', async () => {
+      await conectarCuandoAtienda(servidor(['57P03', '57P03']), { pausaMs: 1 });
+      expect(clientes).toBe(3);
+    });
+
+    it('una clave mala o un servidor apagado salen a la primera', async () => {
+      for (const code of ['28P01', 'ECONNREFUSED']) {
+        clientes = 0;
+        await expect(conectarCuandoAtienda(servidor([code]), { pausaMs: 1 })).rejects.toMatchObject(
+          { code },
+        );
+        expect(clientes).toBe(1);
+      }
+    });
+
+    it('si nunca atiende, se rinde con el error del servidor', async () => {
+      const siempre = (): ClientePg => servidor(Array.from({ length: 999 }, () => '57P03'))();
+      await expect(
+        conectarCuandoAtienda(siempre, { plazoMs: 10, pausaMs: 2 }),
+      ).rejects.toMatchObject({ code: '57P03' });
+    });
   });
 
   it('activarVector sin pgvector da un mensaje claro', async () => {

@@ -120,16 +120,40 @@ export async function abrirCliente(cliente: ClientePg): Promise<ConexionBajaPg> 
   };
 }
 
+/**
+ * PostgreSQL abre el puerto un instante antes de atender: mientras termina de arrancar rechaza a
+ * todos con 57P03 («the database system is starting up»). Se espera con un cliente nuevo cada vez
+ * (el de pg no se puede volver a conectar); cualquier otro error sale tal cual.
+ */
+export async function conectarCuandoAtienda(
+  crear: () => ClientePg,
+  o: { plazoMs?: number; pausaMs?: number } = {},
+): Promise<ConexionBajaPg> {
+  const limite = Date.now() + (o.plazoMs ?? 30_000);
+  for (;;) {
+    const cliente = crear();
+    try {
+      return await abrirCliente(cliente);
+    } catch (e) {
+      // Sin esperarlo: el servidor ya cortó y el cierre no debe retrasar el aviso.
+      void cliente.end().catch(() => undefined);
+      if ((e as { code?: string }).code !== '57P03' || Date.now() >= limite) throw e;
+      await new Promise((r) => setTimeout(r, o.pausaMs ?? 250));
+    }
+  }
+}
+
 const fabricaReal: FabricaConexionPg = (c) =>
-  abrirCliente(
-    new pg.Client({
-      host: c.host,
-      port: c.puerto,
-      user: c.usuario,
-      password: c.clave,
-      database: c.base ?? 'postgres',
-      connectionTimeoutMillis: 10_000,
-    }) as unknown as ClientePg,
+  conectarCuandoAtienda(
+    () =>
+      new pg.Client({
+        host: c.host,
+        port: c.puerto,
+        user: c.usuario,
+        password: c.clave,
+        database: c.base ?? 'postgres',
+        connectionTimeoutMillis: 10_000,
+      }) as unknown as ClientePg,
   );
 
 export interface ResultadoCrearBasePg {
