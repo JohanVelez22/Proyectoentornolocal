@@ -6,6 +6,7 @@ import { NDialogProvider, NMessageProvider, NNotificationProvider } from 'naive-
 import { createApp, h, nextTick, type App, type Component } from 'vue';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import PestanaHabilidades from '../src/renderer/componentes/PestanaHabilidades.vue';
 import PestanaReglas from '../src/renderer/componentes/PestanaReglas.vue';
 import SeccionLmStudio from '../src/renderer/componentes/SeccionLmStudio.vue';
 import { diccionarios } from '../src/renderer/i18n';
@@ -171,7 +172,6 @@ describe('Reglas de IA', () => {
     expect(poner.textContent).toContain(tr.anadir);
     // Sin bloque no hay nada que quitar.
     expect(el.querySelector('[data-quitar]')).toBeNull();
-    expect(el.querySelector('[data-abrir-editar]')!.textContent).toContain(tr.abrirEditor);
     poner.click();
     await esperar();
     expect(ia.reglasVistaPrevia).toHaveBeenCalledWith('tienda', 'AGENTS.md', 'es', 'poner');
@@ -190,14 +190,137 @@ describe('Reglas de IA', () => {
     expect(el.querySelector('[data-quitar]')!.textContent).toContain(tr.quitar);
   });
 
-  it('al día (verde) no deja «Actualizar» en el mismo idioma: no habría nada que cambiar', async () => {
+  it('al día (verde) no enseña «Actualizar» en el mismo idioma: no habría nada que cambiar', async () => {
     const ia = { reglasEstado: vi.fn(async () => estados({ bloque: 'si', alDia: 'es' })) };
     const el = await montar(PestanaReglas, ia, conSitio);
     const estado = el.querySelector('[data-estado-reglas]')!;
     expect(estado.getAttribute('data-clave')).toBe('alDia');
     expect(estado.querySelector('[data-nivel]')!.getAttribute('data-nivel')).toBe('alta');
-    expect((el.querySelector('[data-poner]') as HTMLButtonElement).disabled).toBe(true);
+    expect(el.querySelector('[data-poner]')).toBeNull();
     expect(el.textContent).toContain(tr.ayudaAlDia);
+  });
+
+  it('el texto se edita ahí mismo, sin marcas; tocar las reglas de WolfCore avisa y las hace suyas', async () => {
+    const bloque =
+      '# Mío\n<!-- >>> WolfCore Dev reglas v3 es -->\nregla uno\nregla dos\n<!-- <<< WolfCore Dev reglas -->\nfinal\n';
+    const ia = {
+      reglasEstado: vi.fn(async () => estados({ bloque: 'si', alDia: 'es' })),
+      reglasLeer: vi.fn(async () => ({ texto: bloque, baseHuella: 'b' })),
+      reglasEdicionVistaPrevia: vi.fn(async () => ({
+        archivo: 'AGENTS.md',
+        accion: 'actualizar',
+        sinCambios: false,
+        lineas: [],
+        huella: 'h',
+      })),
+    };
+    const el = await montar(PestanaReglas, ia, conSitio);
+    const area = el.querySelector('[data-editor] textarea') as HTMLTextAreaElement;
+    expect(area.value).toBe('# Mío\nregla uno\nregla dos\nfinal\n');
+    // Sin cambios no hay nada que guardar, y «Volver a leer» sigue a mano.
+    expect(el.querySelector('[data-ver-cambios]')).toBeNull();
+    expect((el.querySelector('[data-releer]') as HTMLButtonElement).disabled).toBe(false);
+    const escribir = async (v: string): Promise<void> => {
+      area.value = v;
+      area.dispatchEvent(new Event('input'));
+      await esperar();
+    };
+    // Cambiar solo lo propio conserva las marcas.
+    await escribir('# Otro\nregla uno\nregla dos\nfinal\n');
+    expect(el.querySelector('[data-se-hace-suyo]')).toBeNull();
+    (el.querySelector('[data-ver-cambios]') as HTMLButtonElement).click();
+    await esperar();
+    expect(ia.reglasEdicionVistaPrevia).toHaveBeenLastCalledWith(
+      'tienda',
+      'AGENTS.md',
+      bloque.replace('# Mío', '# Otro'),
+    );
+    // Cambiar una regla de WolfCore: aviso y texto sin marcas.
+    await escribir('# Otro\nregla cambiada\nregla dos\nfinal\n');
+    expect(el.querySelector('[data-se-hace-suyo]')).toBeTruthy();
+    (el.querySelector('[data-ver-cambios]') as HTMLButtonElement).click();
+    await esperar();
+    expect(ia.reglasEdicionVistaPrevia).toHaveBeenLastCalledWith(
+      'tienda',
+      'AGENTS.md',
+      '# Otro\nregla cambiada\nregla dos\nfinal\n',
+    );
+    // La ficha del proyecto se añade delante, con lo que WolfCore ya sabe.
+    (el.querySelector('[data-ficha]') as HTMLButtonElement).click();
+    await esperar();
+    expect(area.value).toContain('tienda.test');
+    expect(area.value).toContain('regla cambiada');
+  });
+});
+
+describe('Habilidades de la IA', () => {
+  const lista = [
+    {
+      id: 'wc-programar',
+      nombre: 'Programar',
+      descripcion: 'x',
+      texto: 'Entrega el archivo completo.',
+      activa: true,
+      siempre: false,
+      incluida: true,
+    },
+    {
+      id: 'h-1',
+      nombre: 'Tono de la marca',
+      descripcion: 'Anuncios',
+      texto: 'Cercano.',
+      activa: false,
+      siempre: false,
+      incluida: false,
+    },
+  ];
+  const estado = { contexto: 'Uso Laravel', lista };
+
+  it('lista, importa un SKILL.md para revisarlo y guarda el contexto', async () => {
+    const ia = {
+      habilidades: vi.fn(async () => estado),
+      habilidadGuardar: vi.fn(async () => estado),
+      habilidadActivar: vi.fn(async () => estado),
+      contextoGuardar: vi.fn(async (c: string) => ({ ...estado, contexto: c })),
+    };
+    const el = await montar(PestanaHabilidades, ia);
+    const filas = [...el.querySelectorAll('li')];
+    expect(filas).toHaveLength(2);
+    // Las de la app se copian; solo las propias se editan o se borran.
+    expect(filas[0]!.querySelector('[data-borrar]')).toBeNull();
+    expect(filas[1]!.querySelector('[data-editar]')).toBeTruthy();
+    (filas[1]!.querySelector('.n-switch') as HTMLElement).click();
+    await esperar();
+    expect(ia.habilidadActivar).toHaveBeenCalledWith('h-1', true);
+
+    const entrada = el.querySelector('[data-archivo]') as HTMLInputElement;
+    const md =
+      '---\nname: revisar-pr\ndescription: Al revisar cambios\n---\nMira primero las pruebas.';
+    Object.defineProperty(entrada, 'files', { value: [new File([md], 'SKILL.md')] });
+    entrada.dispatchEvent(new Event('change'));
+    await esperar();
+    await esperar();
+    // Importar no guarda: primero se revisa.
+    expect(ia.habilidadGuardar).not.toHaveBeenCalled();
+    expect(document.body.textContent).toContain(diccionarios.es.r21.habilidades.importada);
+    (document.body.querySelector('[data-guardar]') as HTMLButtonElement).click();
+    await esperar();
+    expect(ia.habilidadGuardar).toHaveBeenCalledWith({
+      nombre: 'revisar-pr',
+      descripcion: 'Al revisar cambios',
+      texto: 'Mira primero las pruebas.',
+      siempre: false,
+    });
+
+    const c = el.querySelector('[data-contexto] textarea') as HTMLTextAreaElement;
+    expect(c.value).toBe('Uso Laravel');
+    expect(el.querySelector('[data-guardar-contexto]')).toBeNull();
+    c.value = 'Uso Laravel y Vue';
+    c.dispatchEvent(new Event('input'));
+    await esperar();
+    (el.querySelector('[data-guardar-contexto]') as HTMLButtonElement).click();
+    await esperar();
+    expect(ia.contextoGuardar).toHaveBeenCalledWith('Uso Laravel y Vue');
   });
 });
 

@@ -513,6 +513,11 @@ const api: ApiEntorno = {
       invocar('ia.reglasVistaPrevia', sitioId, archivo, idioma, modo),
     reglasEscribir: (sitioId, archivo, idioma, opciones) =>
       invocar('ia.reglasEscribir', sitioId, archivo, idioma, opciones),
+    habilidades: () => invocar('ia.habilidades'),
+    habilidadGuardar: (datos) => invocar('ia.habilidadGuardar', datos),
+    habilidadActivar: (id, activa) => invocar('ia.habilidadActivar', id, activa),
+    habilidadBorrar: (id) => invocar('ia.habilidadBorrar', id),
+    contextoGuardar: (contexto) => invocar('ia.contextoGuardar', contexto),
     reglasEstado: (sitioId) => invocar('ia.reglasEstado', sitioId),
     reglasLeer: (sitioId, archivo) => invocar('ia.reglasLeer', sitioId, archivo),
     reglasEdicionVistaPrevia: (sitioId, archivo, texto) =>

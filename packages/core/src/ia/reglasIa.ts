@@ -63,6 +63,9 @@ const CUERPO: Record<IdiomaReglas, string[]> = {
   ],
 };
 
+/** El título del bloque en cada idioma: delata unas reglas de WolfCore ya personalizadas. */
+const TITULOS_REGLAS = [CUERPO.es[0]!, CUERPO.en[0]!];
+
 /** Bloque de reglas entre marcas (LF, termina en salto). Texto fijo: nunca lleva claves. */
 export function bloqueReglas(idioma: IdiomaReglas): string {
   if (idioma !== 'es' && idioma !== 'en') {
@@ -337,6 +340,8 @@ export interface EstadoArchivoReglas {
    * o null si es de una versión anterior (hay reglas nuevas que poner). Sin bloque, null.
    */
   alDia: IdiomaReglas | null;
+  /** Sin bloque, pero con las reglas de WolfCore Dev que la persona cambió a su gusto. */
+  personalizadas?: boolean;
 }
 
 /** Qué archivos de reglas hay en el proyecto (solo lectura; lo ilegible cuenta como inexistente). */
@@ -366,7 +371,15 @@ export async function estadoReglas(carpeta: string): Promise<EstadoArchivoReglas
             (i) => aplicarBloqueReglas(texto, bloqueReglas(i), archivo).accion === 'sin_cambios',
           ) ?? null)
         : null;
-    res.push({ archivo, existe: true, bytes: Buffer.byteLength(texto, 'utf8'), bloque, alDia });
+    const personalizadas = bloque === 'no' && TITULOS_REGLAS.some((x) => texto.includes(x));
+    res.push({
+      archivo,
+      existe: true,
+      bytes: Buffer.byteLength(texto, 'utf8'),
+      bloque,
+      alDia,
+      ...(personalizadas ? { personalizadas } : {}),
+    });
   }
   return res;
 }
@@ -393,8 +406,9 @@ export async function leerReglasEditables(
 }
 
 /**
- * Texto final de una edición hecha en la app. Reglas: el bloque de WolfCore Dev (entre sus marcas)
- * no se toca (si el archivo lo tenía queda idéntico; si no lo tenía, no se puede inventar uno); no
+ * Texto final de una edición hecha en la app. Reglas: el bloque de WolfCore Dev, si sigue entre sus
+ * marcas, queda idéntico (para cambiar esas reglas se quitan las marcas: pasan a ser de la persona y
+ * WolfCore ya no las actualiza); si el archivo no lo tenía, no se puede inventar uno; no
  * se acepta una clave o secreto nuevo; ni caracteres NUL ni más de 1 MiB. Se conservan el BOM y el
  * fin de línea del archivo original.
  */
@@ -419,7 +433,8 @@ export function prepararEdicionReglas(
   const bNuevo = ubicarBloque(lineasNuevo, archivo);
   const textoBloque = (l: string[], b: { ini: number; fin: number } | null): string =>
     b === null ? '' : l.slice(b.ini, b.fin + 1).join('\n');
-  if (textoBloque(lineasActual, bActual) !== textoBloque(lineasNuevo, bNuevo)) {
+  // Dejar el archivo sin las marcas es personalizarlo: WolfCore ya no actualizará ese texto.
+  if (bNuevo !== null && textoBloque(lineasActual, bActual) !== textoBloque(lineasNuevo, bNuevo)) {
     throw errorIa('ia.reglas_bloque_alterado', { archivo });
   }
   // Ningún secreto nuevo: una línea con forma de clave que el archivo no tenía.

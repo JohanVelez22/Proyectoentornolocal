@@ -204,6 +204,8 @@ export interface DepsServicioChat {
   intervaloFlujoMs?: number;
   /** P3b: los documentos extraídos (en memoria). Sin él no se aceptan documentos. */
   documentos?: DocumentosChat;
+  /** Guías de las habilidades activas que tocan para una pregunta, y el contexto compartido. */
+  guias?(pregunta: string): Promise<string[]>;
 }
 
 /** Un modelo ya elegido y con permiso, listo para conversar. */
@@ -978,10 +980,10 @@ export class ServicioChat {
     const conAcciones = !a.conDocumentos && !historial.some((m) => (m.imagenes?.length ?? 0) > 0);
     const proponer = conAcciones ? instruccionesAccionesChat(Date.now(), zona) : null;
     // Lo que pide el último mensaje, dicho sin rodeos (un modelo pequeño confunde nombre y contenido).
-    const recordatorio = recordatorioArchivos(
-      historial.findLast((m) => m.rol === 'usuario')?.texto ?? '',
-    );
+    const pregunta = historial.findLast((m) => m.rol === 'usuario')?.texto ?? '';
+    const recordatorio = recordatorioArchivos(pregunta);
     const extraInstrucciones = [
+      ...((await this.d.guias?.(pregunta).catch(() => [])) ?? []),
       ...(recordatorio ? [recordatorio] : []),
       ...(a.pensar
         ? ['Razona en pocas frases: en cuanto sepas qué responder, deja de pensar y responde.']

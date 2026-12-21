@@ -237,6 +237,51 @@ export const r21Hi: TextosR21 = {
     antivirusCarpeta: 'फ़ोल्डर कॉपी करें',
     recomprobar: 'फिर से जाँचें',
   },
+  reglasEditor: {
+    suyas: 'आपके द्वारा बदले गए',
+    titulo: 'फ़ाइल की सामग्री',
+    ayuda:
+      'यहाँ लिखें कि AI को इस प्रोजेक्ट के बारे में क्या पता होना चाहिए। सहेजते समय बदलाव दिखेंगे और पिछली फ़ाइल की प्रति रहेगी।',
+    ejemplo: 'फ़ाइल अभी नहीं है: “प्रोजेक्ट विवरण जोड़ें” दबाएँ या अपने नियम लिखें।',
+    avisoSuyas:
+      'आपने WolfCore Dev के नियम बदले हैं। सहेजने पर वे आपके हो जाएँगे और WolfCore Dev उन्हें अपडेट नहीं करेगा।',
+    ficha: 'प्रोजेक्ट विवरण जोड़ें',
+    descartar: 'बदलाव हटाएँ',
+    releer: 'फिर से पढ़ें',
+  },
+  habilidades: {
+    pestana: 'कौशल',
+    intro:
+      'आपके सवाल के अनुसार AI इन मार्गदर्शिकाओं का पालन करता है, ताकि वह व्यवस्थित उत्तर दे और मनगढ़ंत न बोले। चैट इन्हें इस्तेमाल करता है।',
+    nueva: 'नया कौशल',
+    importar: 'SKILL.md आयात करें',
+    descubrir: 'GitHub पर खोजें',
+    siempre: 'हमेशा इस्तेमाल करें',
+    incluida: 'शामिल',
+    nombre: 'नाम',
+    cuando: 'कब इस्तेमाल करें',
+    instrucciones: 'निर्देश',
+    copiar: 'कॉपी करके संपादित करें',
+    borrarTitulo: 'यह कौशल हटाएँ?',
+    importada: 'सहेजने से पहले पाठ जाँचें: AI उसका अक्षरशः पालन करेगा।',
+    contexto: 'साझा संदर्भ',
+    contextoAyuda:
+      'जो आप चाहते हैं कि AI हमेशा जाने। इसे चैट और Zen-Pas पढ़ते हैं। क्लाउड मॉडल के साथ यह उस प्रदाता को भेजा जाता है: कुंजियाँ न लिखें।',
+    contextoEjemplo: 'मैं Laravel और MySQL के साथ काम करता/करती हूँ। मुझे उदाहरण वाले छोटे उत्तर पसंद हैं।',
+    guardado: 'सहेजा गया।',
+    conectar: 'MCP टूल',
+    conectarAyuda: 'Claude Code, Codex, Cursor आदि को WolfCore Dev के अपने प्रोजेक्ट और सेवाओं से जोड़ें।',
+    conectarBoton: 'कनेक्शन देखें',
+    editarTitulo: 'कौशल संपादित करें',
+    incluidas: {
+      'wc-sin-inventar': { nombre: 'मनगढ़ंत नहीं', descripcion: 'सभी उत्तरों में।' },
+      'wc-programar': { nombre: 'प्रोग्रामिंग', descripcion: 'कोड, स्क्रिप्ट और वेब पेज लिखना या बदलना।' },
+      'wc-depurar': { nombre: 'त्रुटियाँ खोजना', descripcion: 'त्रुटि संदेश और जो काम नहीं कर रहा।' },
+      'wc-sql': { nombre: 'डेटाबेस', descripcion: 'SQL क्वेरी, तालिकाएँ और डेटा डिज़ाइन।' },
+      'wc-redactar': { nombre: 'लेखन और सुधार', descripcion: 'ईमेल, पत्र, रिपोर्ट और पाठ सुधार।' },
+      'wc-explicar': { nombre: 'आसान व्याख्या', descripcion: 'किसी विषय को शुरू से समझना।' },
+    },
+  },
   codigos: {
     'copias.nube_sin_programa':
       'क्लाउड पर भेजने वाला प्रोग्राम rclone नहीं है। इसे बैकअप › सेट करें › आपके खाते वाला क्लाउड में डाउनलोड करें।',

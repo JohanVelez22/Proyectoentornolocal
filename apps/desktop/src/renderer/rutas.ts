@@ -15,6 +15,7 @@ export const PESTANAS_IA = [
   'reglas',
   'uso',
   'local',
+  'habilidades',
 ] as const;
 export type PestanaIa = (typeof PESTANAS_IA)[number];
 

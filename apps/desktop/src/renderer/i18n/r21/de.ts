@@ -248,6 +248,66 @@ export const r21De: TextosR21 = {
     antivirusCarpeta: 'Ordner kopieren',
     recomprobar: 'Erneut prüfen',
   },
+  reglasEditor: {
+    suyas: 'Von Ihnen angepasst',
+    titulo: 'Inhalt der Datei',
+    ayuda:
+      'Schreiben Sie hier, was die KI über dieses Projekt wissen soll. Beim Speichern sehen Sie die Änderungen und eine Kopie bleibt erhalten.',
+    ejemplo:
+      'Die Datei gibt es noch nicht: Klicken Sie auf „Projektblatt hinzufügen“ oder schreiben Sie Ihre Regeln.',
+    avisoSuyas:
+      'Sie haben die Regeln von WolfCore Dev geändert. Nach dem Speichern gehören sie Ihnen und WolfCore Dev aktualisiert sie nicht mehr.',
+    ficha: 'Projektblatt hinzufügen',
+    descartar: 'Änderungen verwerfen',
+    releer: 'Neu einlesen',
+  },
+  habilidades: {
+    pestana: 'Fähigkeiten',
+    intro:
+      'Anleitungen, denen die KI je nach Frage folgt, damit sie mit Methode antwortet und nichts erfindet. Der Chat nutzt sie.',
+    nueva: 'Neue Fähigkeit',
+    importar: 'SKILL.md importieren',
+    descubrir: 'Auf GitHub entdecken',
+    siempre: 'Immer verwenden',
+    incluida: 'Enthalten',
+    nombre: 'Name',
+    cuando: 'Wann verwenden',
+    instrucciones: 'Anweisungen',
+    copiar: 'Kopieren und bearbeiten',
+    borrarTitulo: 'Diese Fähigkeit löschen?',
+    importada: 'Prüfen Sie den Text vor dem Speichern: Die KI befolgt ihn wörtlich.',
+    contexto: 'Gemeinsamer Kontext',
+    contextoAyuda:
+      'Was die KI immer wissen soll. Chat und Zen-Pas lesen es. Bei einem Cloud-Modell geht es an diesen Anbieter: Schreiben Sie keine Schlüssel.',
+    contextoEjemplo:
+      'Ich arbeite mit Laravel und MySQL. Ich bevorzuge kurze Antworten mit Beispielen.',
+    guardado: 'Gespeichert.',
+    conectar: 'MCP-Werkzeuge',
+    conectarAyuda:
+      'Verbinden Sie Claude Code, Codex, Cursor und andere mit Ihren Projekten und Diensten in WolfCore Dev.',
+    conectarBoton: 'Verbindungen ansehen',
+    editarTitulo: 'Fähigkeit bearbeiten',
+    incluidas: {
+      'wc-sin-inventar': { nombre: 'Nichts erfinden', descripcion: 'In allen Antworten.' },
+      'wc-programar': {
+        nombre: 'Programmieren',
+        descripcion: 'Code, Skripte und Webseiten schreiben oder ändern.',
+      },
+      'wc-depurar': {
+        nombre: 'Fehler finden',
+        descripcion: 'Fehlermeldungen und Dinge, die nicht funktionieren.',
+      },
+      'wc-sql': { nombre: 'Datenbanken', descripcion: 'SQL-Abfragen, Tabellen und Datenmodelle.' },
+      'wc-redactar': {
+        nombre: 'Schreiben und korrigieren',
+        descripcion: 'E-Mails, Briefe, Berichte und Textkorrektur.',
+      },
+      'wc-explicar': {
+        nombre: 'Einfach erklären',
+        descripcion: 'Ein Thema von Grund auf verstehen.',
+      },
+    },
+  },
   codigos: {
     'copias.nube_sin_programa':
       'rclone, das Programm zum Hochladen in die Cloud, fehlt. Laden Sie es unter Sicherungen › Einrichten › Cloud mit Ihrem Konto herunter.',

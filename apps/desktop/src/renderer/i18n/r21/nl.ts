@@ -246,6 +246,65 @@ export const r21Nl: TextosR21 = {
     antivirusCarpeta: 'Map kopiëren',
     recomprobar: 'Opnieuw controleren',
   },
+  reglasEditor: {
+    suyas: 'Door u aangepast',
+    titulo: 'Inhoud van het bestand',
+    ayuda:
+      'Schrijf hier wat de AI over dit project moet weten. Bij het opslaan ziet u wat er verandert en blijft er een kopie van het vorige bewaard.',
+    ejemplo: 'Het bestand bestaat nog niet: klik op “Projectblad toevoegen” of schrijf uw regels.',
+    avisoSuyas:
+      'U hebt de regels van WolfCore Dev gewijzigd. Na het opslaan zijn ze van u en werkt WolfCore Dev ze niet meer bij.',
+    ficha: 'Projectblad toevoegen',
+    descartar: 'Wijzigingen verwerpen',
+    releer: 'Opnieuw lezen',
+  },
+  habilidades: {
+    pestana: 'Vaardigheden',
+    intro:
+      'Richtlijnen die de AI volgt afhankelijk van uw vraag, zodat ze met methode antwoordt en niets verzint. De Chat gebruikt ze.',
+    nueva: 'Nieuwe vaardigheid',
+    importar: 'SKILL.md importeren',
+    descubrir: 'Ontdekken op GitHub',
+    siempre: 'Altijd gebruiken',
+    incluida: 'Inbegrepen',
+    nombre: 'Naam',
+    cuando: 'Wanneer gebruiken',
+    instrucciones: 'Instructies',
+    copiar: 'Kopiëren en bewerken',
+    borrarTitulo: 'Deze vaardigheid verwijderen?',
+    importada: 'Controleer de tekst voor het opslaan: de AI volgt die letterlijk.',
+    contexto: 'Gedeelde context',
+    contextoAyuda:
+      'Wat de AI altijd moet weten. Chat en Zen-Pas lezen het. Bij een cloudmodel gaat het naar die aanbieder: schrijf geen sleutels.',
+    contextoEjemplo:
+      'Ik werk met Laravel en MySQL. Ik heb liever korte antwoorden met voorbeelden.',
+    guardado: 'Opgeslagen.',
+    conectar: 'MCP-tools',
+    conectarAyuda:
+      'Verbind Claude Code, Codex, Cursor en andere met uw projecten en diensten in WolfCore Dev.',
+    conectarBoton: 'Verbindingen bekijken',
+    editarTitulo: 'Vaardigheid bewerken',
+    incluidas: {
+      'wc-sin-inventar': { nombre: 'Niets verzinnen', descripcion: 'In alle antwoorden.' },
+      'wc-programar': {
+        nombre: 'Programmeren',
+        descripcion: 'Code, scripts en webpagina’s schrijven of wijzigen.',
+      },
+      'wc-depurar': {
+        nombre: 'Fouten vinden',
+        descripcion: 'Foutmeldingen en dingen die niet werken.',
+      },
+      'wc-sql': { nombre: 'Databases', descripcion: 'SQL-query’s, tabellen en datamodellen.' },
+      'wc-redactar': {
+        nombre: 'Schrijven en corrigeren',
+        descripcion: 'E-mails, brieven, rapporten en tekstcorrectie.',
+      },
+      'wc-explicar': {
+        nombre: 'Eenvoudig uitleggen',
+        descripcion: 'Een onderwerp vanaf nul begrijpen.',
+      },
+    },
+  },
   codigos: {
     'copias.nube_sin_programa':
       'rclone, het programma dat naar de cloud uploadt, ontbreekt. Download het via Back-ups › Instellen › Cloud met uw account.',

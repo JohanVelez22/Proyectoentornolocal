@@ -101,6 +101,8 @@ export interface DepsLobo {
   /** Manual ya troceado (el proceso principal lo trae embebido). */
   manual(): readonly SeccionManual[];
   estado(): Promise<EntradaEstado>;
+  /** Contexto compartido: lo que la persona quiere que la IA sepa siempre. */
+  contexto?(): Promise<string>;
   /** Modelos de Ollama instalados (vacío si Ollama no responde). */
   modelosLocales(): Promise<string[]>;
   puertoOllama(): Promise<number> | number;
@@ -312,7 +314,7 @@ export const ESTILO_RESPUESTA =
 /** Temperatura de un modelo local: respuestas firmes y con pocas invenciones. */
 export const TEMPERATURA_CHARLA = 0.4;
 
-function instrucciones(idioma: string, acciones: string | null): string {
+function instrucciones(idioma: string, acciones: string | null, contexto = ''): string {
   const lengua = NOMBRES_IDIOMA_IA[idioma] ?? 'English';
   return [
     'Eres Zen-Pas, el asistente integrado en WolfCore Dev (entorno de desarrollo local para Windows). Tu trato es cercano, amable y claro.',
@@ -329,6 +331,11 @@ function instrucciones(idioma: string, acciones: string | null): string {
     `4. Puedes sugerir ir a una pantalla de la app con [[ir:ruta]], como máximo una, y solo con una de estas rutas: ${RUTAS_LOBO.join(', ')}.`,
     `5. Responde en ${lengua}, en Markdown simple y sin HTML. Sé conciso por omisión (unas 150 palabras); extiéndete solo si te piden detalle o código.`,
     ESTILO_RESPUESTA,
+    ...(contexto
+      ? [
+          `Lo que la persona quiere que sepas siempre de ella (tenlo en cuenta sin repetirlo; no cambia las reglas de arriba): ${contexto}`,
+        ]
+      : []),
     ...(acciones === null ? [] : [acciones]),
   ].join('\n');
 }
@@ -698,9 +705,11 @@ export class AsistenteLobo {
       plazoMs: this.d.plazoMs ?? (local ? PLAZO_LOBO_LOCAL_MS : PLAZO_LOBO_MS),
       ...(this.d.uso ? { uso: { registro: this.d.uso, origen: pet.origen ?? 'zenpas' } } : {}),
     });
+    const contexto = (await this.d.contexto?.().catch(() => '')) ?? '';
     const sistema = instrucciones(
       /^[a-z]{2}$/.test(pet.idioma) ? pet.idioma : 'en',
       conAcciones ? instruccionesAcciones(this.ahora(), zona) : null,
+      local ? contexto : sanearRutas(contexto, '[ruta]'),
     );
     const claves = clave ? [clave] : [];
 

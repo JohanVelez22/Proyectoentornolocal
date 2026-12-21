@@ -244,6 +244,64 @@ export const r21Pl: TextosR21 = {
     antivirusCarpeta: 'Kopiuj folder',
     recomprobar: 'Sprawdź ponownie',
   },
+  reglasEditor: {
+    suyas: 'Zmienione przez Ciebie',
+    titulo: 'Zawartość pliku',
+    ayuda:
+      'Napisz tutaj, co SI powinna wiedzieć o tym projekcie. Przy zapisie zobaczysz zmiany, a kopia poprzedniego pliku zostanie zachowana.',
+    ejemplo: 'Plik jeszcze nie istnieje: naciśnij „Dodaj kartę projektu” lub napisz swoje reguły.',
+    avisoSuyas:
+      'Zmieniono reguły WolfCore Dev. Po zapisaniu stają się Twoje i WolfCore Dev nie będzie ich już aktualizować.',
+    ficha: 'Dodaj kartę projektu',
+    descartar: 'Odrzuć zmiany',
+    releer: 'Wczytaj ponownie',
+  },
+  habilidades: {
+    pestana: 'Umiejętności',
+    intro:
+      'Wskazówki, którymi SI kieruje się zależnie od pytania, aby odpowiadać metodycznie i nie zmyślać. Korzysta z nich Czat.',
+    nueva: 'Nowa umiejętność',
+    importar: 'Importuj SKILL.md',
+    descubrir: 'Odkryj na GitHubie',
+    siempre: 'Używaj zawsze',
+    incluida: 'Wbudowana',
+    nombre: 'Nazwa',
+    cuando: 'Kiedy używać',
+    instrucciones: 'Instrukcje',
+    copiar: 'Kopiuj i edytuj',
+    borrarTitulo: 'Usunąć tę umiejętność?',
+    importada: 'Sprawdź tekst przed zapisaniem: SI będzie się go ściśle trzymać.',
+    contexto: 'Wspólny kontekst',
+    contextoAyuda:
+      'To, co SI ma zawsze wiedzieć. Czytają go Czat i Zen-Pas. Przy modelu w chmurze trafia do tego dostawcy: nie wpisuj kluczy.',
+    contextoEjemplo: 'Pracuję z Laravel i MySQL. Wolę krótkie odpowiedzi z przykładami.',
+    guardado: 'Zapisano.',
+    conectar: 'Narzędzia MCP',
+    conectarAyuda:
+      'Połącz Claude Code, Codex, Cursor i inne ze swoimi projektami i usługami w WolfCore Dev.',
+    conectarBoton: 'Zobacz połączenia',
+    editarTitulo: 'Edytuj umiejętność',
+    incluidas: {
+      'wc-sin-inventar': { nombre: 'Bez zmyślania', descripcion: 'We wszystkich odpowiedziach.' },
+      'wc-programar': {
+        nombre: 'Programowanie',
+        descripcion: 'Pisanie lub zmiana kodu, skryptów i stron.',
+      },
+      'wc-depurar': {
+        nombre: 'Szukanie błędów',
+        descripcion: 'Komunikaty o błędach i rzeczy, które nie działają.',
+      },
+      'wc-sql': {
+        nombre: 'Bazy danych',
+        descripcion: 'Zapytania SQL, tabele i projektowanie danych.',
+      },
+      'wc-redactar': {
+        nombre: 'Pisanie i korekta',
+        descripcion: 'E-maile, listy, raporty i poprawianie tekstów.',
+      },
+      'wc-explicar': { nombre: 'Proste wyjaśnienia', descripcion: 'Zrozumienie tematu od zera.' },
+    },
+  },
   codigos: {
     'copias.nube_sin_programa':
       'Brakuje rclone, programu do wysyłania do chmury. Pobierz go w Kopie › Skonfiguruj › Chmura z Twoim kontem.',

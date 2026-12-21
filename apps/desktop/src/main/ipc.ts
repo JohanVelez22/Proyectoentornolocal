@@ -86,6 +86,7 @@ import {
   SERVICIOS_PRIMEROS_PASOS,
   esServicioPrimerosPasos,
   nombreExportacion,
+  MAX_CONTEXTO_IA,
 } from '@pel/core';
 import { idiomaDeLocale } from '../shared/idiomas';
 import type { ResultadoAtajo } from '../shared/captura';
@@ -165,6 +166,7 @@ import {
   idProveedorIa,
   idSitioIa,
   archivoReglasIa,
+  datosHabilidadIa,
   confirmacionComboProbarIa,
   calentarLobo,
   idPeticionLobo,
@@ -2453,6 +2455,14 @@ const TABLA: Record<RutaIpc, Manejador> = {
     ),
   // G2k: reconocer y editar los archivos de reglas del proyecto. Nunca manejan claves y rechazan
   // las que se pegan; el bloque de WolfCore Dev entre sus marcas no se puede tocar.
+  // Habilidades del Chat (guías de texto) y contexto compartido.
+  'ia.habilidades': (n) => n.habilidadesIa.estado(),
+  'ia.habilidadGuardar': (n, _s, datos) => n.habilidadesIa.guardar(datosHabilidadIa(datos)),
+  'ia.habilidadActivar': (n, _s, id, activa) =>
+    n.habilidadesIa.activar(textoLibre(id, 1, 64, 'id'), activa === true),
+  'ia.habilidadBorrar': (n, _s, id) => n.habilidadesIa.borrar(textoLibre(id, 1, 64, 'id')),
+  'ia.contextoGuardar': (n, _s, contexto) =>
+    n.habilidadesIa.guardarContexto(textoLibre(contexto, 0, MAX_CONTEXTO_IA, 'contexto')),
   'ia.reglasEstado': (n, _s, sitioId) => n.ia.estadoReglas(idSitioIa(sitioId)),
   'ia.reglasLeer': (n, _s, sitioId, archivo) =>
     n.ia.leerReglasEditables(idSitioIa(sitioId), archivoReglasIa(archivo)),

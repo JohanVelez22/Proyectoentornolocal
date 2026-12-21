@@ -247,6 +247,11 @@ export class Rutas {
     return path.join(this.base, 'etc', 'zenpas.json');
   }
 
+  /** Habilidades propias de la IA y contexto compartido. */
+  habilidadesIa(): string {
+    return path.join(this.base, 'etc', 'habilidades-ia.json');
+  }
+
   /** P4b: lo último visto de los remotos de cada repositorio (sin secretos): run/remotos-git.json. */
   remotosGit(): string {
     return path.join(this.base, 'run', 'remotos-git.json');

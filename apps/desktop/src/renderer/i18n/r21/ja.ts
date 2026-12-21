@@ -243,6 +243,59 @@ export const r21Ja: TextosR21 = {
     antivirusCarpeta: 'フォルダーをコピー',
     recomprobar: '再確認',
   },
+  reglasEditor: {
+    suyas: 'あなたが編集済み',
+    titulo: 'ファイルの内容',
+    ayuda:
+      'このプロジェクトについて AI に知ってほしいことを書いてください。保存時に変更点が表示され、以前のファイルのコピーが残ります。',
+    ejemplo:
+      'ファイルはまだありません。「プロジェクト概要を追加」を押すか、ルールを書いてください。',
+    avisoSuyas:
+      'WolfCore Dev のルールを変更しました。保存するとあなたのルールになり、WolfCore Dev は更新しなくなります。',
+    ficha: 'プロジェクト概要を追加',
+    descartar: '変更を破棄',
+    releer: '読み直す',
+  },
+  habilidades: {
+    pestana: 'スキル',
+    intro:
+      '質問の内容に応じて AI が従うガイドです。筋道立てて答え、作り話を防ぎます。チャットで使われます。',
+    nueva: '新しいスキル',
+    importar: 'SKILL.md をインポート',
+    descubrir: 'GitHub で探す',
+    siempre: '常に使う',
+    incluida: '標準',
+    nombre: '名前',
+    cuando: '使う場面',
+    instrucciones: '指示',
+    copiar: 'コピーして編集',
+    borrarTitulo: 'このスキルを削除しますか？',
+    importada: '保存前に内容を確認してください。AI はその通りに従います。',
+    contexto: '共有コンテキスト',
+    contextoAyuda:
+      'AI に常に知っておいてほしいこと。チャットと Zen-Pas が読みます。クラウドのモデルではその提供元に送信されます。キーは書かないでください。',
+    contextoEjemplo: 'Laravel と MySQL を使っています。例のある短い回答が好みです。',
+    guardado: '保存しました。',
+    conectar: 'MCP ツール',
+    conectarAyuda:
+      'Claude Code、Codex、Cursor などを WolfCore Dev のプロジェクトやサービスに接続します。',
+    conectarBoton: '接続を見る',
+    editarTitulo: 'スキルを編集',
+    incluidas: {
+      'wc-sin-inventar': { nombre: '作り話をしない', descripcion: 'すべての回答で。' },
+      'wc-programar': {
+        nombre: 'プログラミング',
+        descripcion: 'コード、スクリプト、Web ページの作成や変更。',
+      },
+      'wc-depurar': { nombre: 'エラーを探す', descripcion: 'エラーメッセージや動かないもの。' },
+      'wc-sql': { nombre: 'データベース', descripcion: 'SQL クエリ、テーブル、データ設計。' },
+      'wc-redactar': {
+        nombre: '文章作成と校正',
+        descripcion: 'メール、手紙、レポート、文章の修正。',
+      },
+      'wc-explicar': { nombre: 'やさしい説明', descripcion: 'テーマをゼロから理解する。' },
+    },
+  },
   codigos: {
     'copias.nube_sin_programa':
       'クラウドへアップロードするプログラム rclone がありません。バックアップ › 設定 › ご自身のアカウントのクラウド でダウンロードしてください。',

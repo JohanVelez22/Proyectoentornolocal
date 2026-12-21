@@ -243,6 +243,64 @@ export const r21Es = {
     antivirusCarpeta: 'Copiar la carpeta',
     recomprobar: 'Volver a comprobar',
   },
+  reglasEditor: {
+    suyas: 'Personalizadas por usted',
+    titulo: 'Contenido del archivo',
+    ayuda:
+      'Escriba aquí lo que la IA debe saber de este proyecto. Al guardar verá qué cambia y queda una copia del anterior.',
+    ejemplo: 'El archivo aún no existe: pulse «Añadir ficha del proyecto» o escriba sus reglas.',
+    avisoSuyas:
+      'Cambió las reglas que puso WolfCore Dev. Al guardar pasan a ser suyas y WolfCore Dev ya no las actualizará.',
+    ficha: 'Añadir ficha del proyecto',
+    descartar: 'Descartar cambios',
+    releer: 'Volver a leer',
+  },
+  habilidades: {
+    pestana: 'Habilidades',
+    intro:
+      'Guías que la IA sigue según lo que le pregunte, para que responda con método y no invente. Las usa el Chat.',
+    nueva: 'Nueva habilidad',
+    importar: 'Importar SKILL.md',
+    descubrir: 'Descubrir en GitHub',
+    siempre: 'Usar siempre',
+    incluida: 'Incluida',
+    nombre: 'Nombre',
+    cuando: 'Cuándo usarla',
+    instrucciones: 'Instrucciones',
+    copiar: 'Copiar y editar',
+    borrarTitulo: '¿Borrar esta habilidad?',
+    importada: 'Revise el texto antes de guardar: la IA lo seguirá al pie de la letra.',
+    contexto: 'Contexto compartido',
+    contextoAyuda:
+      'Lo que quiere que la IA sepa siempre. Lo leen el Chat y Zen-Pas. Con un modelo en la nube viaja a ese proveedor: no escriba claves.',
+    contextoEjemplo: 'Trabajo con Laravel y MySQL. Prefiero respuestas cortas y con ejemplos.',
+    guardado: 'Guardado.',
+    conectar: 'Herramientas MCP',
+    conectarAyuda:
+      'Conecte Claude Code, Codex, Cursor y otros con sus proyectos y servicios de WolfCore Dev.',
+    conectarBoton: 'Ver conexiones',
+    editarTitulo: 'Editar habilidad',
+    incluidas: {
+      'wc-sin-inventar': { nombre: 'Sin inventar', descripcion: 'En todas las respuestas.' },
+      'wc-programar': {
+        nombre: 'Programar',
+        descripcion: 'Escribir o cambiar código, scripts y páginas web.',
+      },
+      'wc-depurar': {
+        nombre: 'Encontrar errores',
+        descripcion: 'Mensajes de error y cosas que no funcionan.',
+      },
+      'wc-sql': {
+        nombre: 'Bases de datos',
+        descripcion: 'Consultas SQL, tablas y diseño de datos.',
+      },
+      'wc-redactar': {
+        nombre: 'Redactar y corregir',
+        descripcion: 'Correos, cartas, informes y corrección de textos.',
+      },
+      'wc-explicar': { nombre: 'Explicar fácil', descripcion: 'Entender un tema desde cero.' },
+    },
+  },
   codigos: {
     'copias.nube_sin_programa':
       'Falta rclone, el programa para subir a la nube. Descárguelo en Copias › Configurar › Nube con su cuenta.',

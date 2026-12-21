@@ -232,6 +232,54 @@ export const r21Ko: TextosR21 = {
     antivirusCarpeta: '폴더 복사',
     recomprobar: '다시 확인',
   },
+  reglasEditor: {
+    suyas: '직접 수정함',
+    titulo: '파일 내용',
+    ayuda:
+      'AI가 이 프로젝트에 대해 알아야 할 내용을 적으세요. 저장할 때 변경 사항이 표시되고 이전 파일의 사본이 남습니다.',
+    ejemplo: '파일이 아직 없습니다. “프로젝트 정보 추가”를 누르거나 규칙을 작성하세요.',
+    avisoSuyas:
+      'WolfCore Dev의 규칙을 변경했습니다. 저장하면 직접 관리하는 규칙이 되며 WolfCore Dev가 더 이상 업데이트하지 않습니다.',
+    ficha: '프로젝트 정보 추가',
+    descartar: '변경 취소',
+    releer: '다시 읽기',
+  },
+  habilidades: {
+    pestana: '스킬',
+    intro:
+      '질문에 따라 AI가 따르는 안내입니다. 체계적으로 답하고 지어내지 않게 합니다. 채팅에서 사용됩니다.',
+    nueva: '새 스킬',
+    importar: 'SKILL.md 가져오기',
+    descubrir: 'GitHub에서 찾기',
+    siempre: '항상 사용',
+    incluida: '기본 제공',
+    nombre: '이름',
+    cuando: '사용할 때',
+    instrucciones: '지침',
+    copiar: '복사해서 편집',
+    borrarTitulo: '이 스킬을 삭제할까요?',
+    importada: '저장하기 전에 내용을 확인하세요. AI가 그대로 따릅니다.',
+    contexto: '공유 컨텍스트',
+    contextoAyuda:
+      'AI가 항상 알았으면 하는 내용입니다. 채팅과 Zen-Pas가 읽습니다. 클라우드 모델에서는 해당 제공업체로 전송됩니다. 키를 적지 마세요.',
+    contextoEjemplo: 'Laravel과 MySQL로 작업합니다. 예시가 있는 짧은 답변을 선호합니다.',
+    guardado: '저장했습니다.',
+    conectar: 'MCP 도구',
+    conectarAyuda: 'Claude Code, Codex, Cursor 등을 WolfCore Dev의 프로젝트와 서비스에 연결하세요.',
+    conectarBoton: '연결 보기',
+    editarTitulo: '스킬 편집',
+    incluidas: {
+      'wc-sin-inventar': { nombre: '지어내지 않기', descripcion: '모든 답변에.' },
+      'wc-programar': {
+        nombre: '프로그래밍',
+        descripcion: '코드, 스크립트, 웹페이지 작성 또는 변경.',
+      },
+      'wc-depurar': { nombre: '오류 찾기', descripcion: '오류 메시지와 작동하지 않는 것.' },
+      'wc-sql': { nombre: '데이터베이스', descripcion: 'SQL 쿼리, 테이블, 데이터 설계.' },
+      'wc-redactar': { nombre: '글쓰기와 교정', descripcion: '이메일, 편지, 보고서, 글 수정.' },
+      'wc-explicar': { nombre: '쉽게 설명하기', descripcion: '주제를 처음부터 이해하기.' },
+    },
+  },
   codigos: {
     'copias.nube_sin_programa':
       '클라우드에 올리는 프로그램 rclone이 없습니다. 백업 › 설정 › 내 계정의 클라우드에서 내려받으세요.',

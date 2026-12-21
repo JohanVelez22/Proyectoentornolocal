@@ -240,6 +240,61 @@ export const r21Tr: TextosR21 = {
     antivirusCarpeta: 'Klasörü kopyala',
     recomprobar: 'Yeniden denetle',
   },
+  reglasEditor: {
+    suyas: 'Sizin tarafınızdan özelleştirildi',
+    titulo: 'Dosyanın içeriği',
+    ayuda:
+      'Yapay zekânın bu proje hakkında bilmesi gerekenleri buraya yazın. Kaydederken nelerin değiştiğini görürsünüz ve öncekinin kopyası kalır.',
+    ejemplo: 'Dosya henüz yok: “Proje bilgisi ekle”ye basın veya kurallarınızı yazın.',
+    avisoSuyas:
+      'WolfCore Dev kurallarını değiştirdiniz. Kaydettiğinizde sizin olurlar ve WolfCore Dev artık güncellemez.',
+    ficha: 'Proje bilgisi ekle',
+    descartar: 'Değişiklikleri at',
+    releer: 'Yeniden oku',
+  },
+  habilidades: {
+    pestana: 'Beceriler',
+    intro:
+      'Yapay zekânın sorunuza göre izlediği rehberler; yöntemli yanıt verir ve uydurmaz. Sohbet bunları kullanır.',
+    nueva: 'Yeni beceri',
+    importar: 'SKILL.md içe aktar',
+    descubrir: 'GitHub’da keşfet',
+    siempre: 'Her zaman kullan',
+    incluida: 'Dahil',
+    nombre: 'Ad',
+    cuando: 'Ne zaman kullanılır',
+    instrucciones: 'Talimatlar',
+    copiar: 'Kopyala ve düzenle',
+    borrarTitulo: 'Bu beceri silinsin mi?',
+    importada: 'Kaydetmeden önce metni gözden geçirin: yapay zekâ onu harfiyen izler.',
+    contexto: 'Paylaşılan bağlam',
+    contextoAyuda:
+      'Yapay zekânın her zaman bilmesini istedikleriniz. Sohbet ve Zen-Pas okur. Bulut modelinde o sağlayıcıya gönderilir: anahtar yazmayın.',
+    contextoEjemplo: 'Laravel ve MySQL ile çalışıyorum. Örnekli kısa yanıtları tercih ederim.',
+    guardado: 'Kaydedildi.',
+    conectar: 'MCP araçları',
+    conectarAyuda:
+      'Claude Code, Codex, Cursor ve diğerlerini WolfCore Dev projelerinize ve hizmetlerinize bağlayın.',
+    conectarBoton: 'Bağlantıları gör',
+    editarTitulo: 'Beceriyi düzenle',
+    incluidas: {
+      'wc-sin-inventar': { nombre: 'Uydurmadan', descripcion: 'Tüm yanıtlarda.' },
+      'wc-programar': {
+        nombre: 'Programlama',
+        descripcion: 'Kod, betik ve web sayfası yazma veya değiştirme.',
+      },
+      'wc-depurar': { nombre: 'Hata bulma', descripcion: 'Hata iletileri ve çalışmayan şeyler.' },
+      'wc-sql': {
+        nombre: 'Veritabanları',
+        descripcion: 'SQL sorguları, tablolar ve veri tasarımı.',
+      },
+      'wc-redactar': {
+        nombre: 'Yazma ve düzeltme',
+        descripcion: 'E-posta, mektup, rapor ve metin düzeltme.',
+      },
+      'wc-explicar': { nombre: 'Kolay anlatım', descripcion: 'Bir konuyu sıfırdan anlama.' },
+    },
+  },
   codigos: {
     'copias.nube_sin_programa':
       'Buluta yükleyen program rclone eksik. Yedekler › Ayarla › Kendi hesabınızla bulut bölümünden indirin.',

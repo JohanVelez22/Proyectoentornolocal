@@ -241,6 +241,64 @@ export const r21En: TextosR21 = {
     antivirusCarpeta: 'Copy the folder',
     recomprobar: 'Check again',
   },
+  reglasEditor: {
+    suyas: 'Customised by you',
+    titulo: 'File contents',
+    ayuda:
+      'Write here what the AI should know about this project. When you save you see what changes and a copy of the previous file is kept.',
+    ejemplo: 'The file does not exist yet: press “Add project sheet” or write your rules.',
+    avisoSuyas:
+      'You changed the rules added by WolfCore Dev. Once saved they are yours and WolfCore Dev will no longer update them.',
+    ficha: 'Add project sheet',
+    descartar: 'Discard changes',
+    releer: 'Read again',
+  },
+  habilidades: {
+    pestana: 'Skills',
+    intro:
+      'Guides the AI follows depending on what you ask, so it answers with a method and does not make things up. Chat uses them.',
+    nueva: 'New skill',
+    importar: 'Import SKILL.md',
+    descubrir: 'Discover on GitHub',
+    siempre: 'Always use',
+    incluida: 'Included',
+    nombre: 'Name',
+    cuando: 'When to use it',
+    instrucciones: 'Instructions',
+    copiar: 'Copy and edit',
+    borrarTitulo: 'Delete this skill?',
+    importada: 'Review the text before saving: the AI will follow it to the letter.',
+    contexto: 'Shared context',
+    contextoAyuda:
+      'What you always want the AI to know. Chat and Zen-Pas read it. With a cloud model it is sent to that provider: do not write keys.',
+    contextoEjemplo: 'I work with Laravel and MySQL. I prefer short answers with examples.',
+    guardado: 'Saved.',
+    conectar: 'MCP tools',
+    conectarAyuda:
+      'Connect Claude Code, Codex, Cursor and others to your WolfCore Dev projects and services.',
+    conectarBoton: 'View connections',
+    editarTitulo: 'Edit skill',
+    incluidas: {
+      'wc-sin-inventar': { nombre: 'No making things up', descripcion: 'In every answer.' },
+      'wc-programar': {
+        nombre: 'Programming',
+        descripcion: 'Writing or changing code, scripts and web pages.',
+      },
+      'wc-depurar': {
+        nombre: 'Finding errors',
+        descripcion: 'Error messages and things that do not work.',
+      },
+      'wc-sql': { nombre: 'Databases', descripcion: 'SQL queries, tables and data design.' },
+      'wc-redactar': {
+        nombre: 'Writing and proofreading',
+        descripcion: 'Emails, letters, reports and text correction.',
+      },
+      'wc-explicar': {
+        nombre: 'Easy explanations',
+        descripcion: 'Understanding a topic from scratch.',
+      },
+    },
+  },
   codigos: {
     'copias.nube_sin_programa':
       'rclone, the program that uploads to the cloud, is missing. Download it in Backups › Set up › Cloud with your account.',

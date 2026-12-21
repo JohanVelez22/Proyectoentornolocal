@@ -131,6 +131,10 @@ import {
   type OpcionesImportarProyecto,
   type OrigenArchivos,
   type PedidoVistaExportar,
+  MAX_DESCRIPCION_HABILIDAD,
+  MAX_NOMBRE_HABILIDAD,
+  MAX_TEXTO_HABILIDAD,
+  type DatosHabilidad,
 } from '@pel/core';
 
 /** Terminal elegida: un id conocido; `undefined` o null = la predeterminada. */
@@ -960,6 +964,19 @@ export function idSitioIa(v: unknown): string {
     throw argumentoIa('sitio');
   }
   return v;
+}
+
+/** Una habilidad de la IA tal como la manda la ventana. */
+export function datosHabilidadIa(v: unknown): DatosHabilidad {
+  if (typeof v !== 'object' || v === null) throw argumentoIa('habilidad');
+  const o = v as Record<string, unknown>;
+  return {
+    ...(o['id'] === undefined ? {} : { id: textoLibre(o['id'], 1, 64, 'id') }),
+    nombre: textoLibre(o['nombre'], 1, MAX_NOMBRE_HABILIDAD, 'nombre'),
+    descripcion: textoLibre(o['descripcion'], 0, MAX_DESCRIPCION_HABILIDAD, 'descripcion'),
+    texto: textoLibre(o['texto'], 1, MAX_TEXTO_HABILIDAD, 'texto'),
+    siempre: o['siempre'] === true,
+  };
 }
 
 const CAMPOS_PROVEEDOR_IA = new Set(['id', 'tipo', 'nombre', 'urlBase', 'modelo']);

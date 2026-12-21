@@ -207,6 +207,7 @@ import {
 import { MANIFIESTO_IA, recomendarIa, type RecomendacionIa } from './ia/recomendacionesIa';
 import { bloqueEnvIa, limpiarRespaldosEnv } from './ia/envIa';
 import { GestorIa } from './ia/gestorIa';
+import { HabilidadesIa } from './ia/habilidades';
 import { AlmacenUsoIa, type FiltroUsoIa, type ResumenUsoIa } from './ia/usoIa';
 import {
   GestorOmniRoute,
@@ -5161,6 +5162,7 @@ export class Nucleo {
 
   crearLobo(manual: readonly SeccionManual[], version: string): AsistenteLobo {
     return new AsistenteLobo({
+      contexto: () => this.habilidadesIa.contexto(),
       uso: this.usoIa,
       visionLocales: (nombres) => this.visionModelosOllama(nombres),
       proveedores: () => this.ia.proveedores(),
@@ -5267,6 +5269,14 @@ export class Nucleo {
     return (await this.config.leer()).p4.historial !== false;
   }
 
+  private habilidadesIaServ: HabilidadesIa | null = null;
+  /** Habilidades del Chat y contexto compartido (lo leen el Chat y Zen-Pas). */
+  get habilidadesIa(): HabilidadesIa {
+    return (this.habilidadesIaServ ??= new HabilidadesIa({
+      archivo: () => this.rutas.habilidadesIa(),
+    }));
+  }
+
   private historialZenpasServ: AlmacenChat | null = null;
   /**
    * P4b: historial de Zen-Pas. Mismo almacén que el del Chat (texto sin secretos, de las imágenes
@@ -5314,6 +5324,7 @@ export class Nucleo {
         this.ejecutorConversor ? { ejecutor: this.ejecutorConversor } : {},
       ),
       ia: this.ia,
+      guias: (pregunta) => this.habilidadesIa.instrucciones(pregunta),
       visionLocales: (nombres) => this.visionModelosOllama(nombres),
       detectarLocales: async () => {
         await this.refrescarPuertoOllama();

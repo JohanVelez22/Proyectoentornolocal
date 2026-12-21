@@ -249,6 +249,69 @@ export const r21Fr: TextosR21 = {
     antivirusCarpeta: 'Copier le dossier',
     recomprobar: 'Vérifier à nouveau',
   },
+  reglasEditor: {
+    suyas: 'Personnalisées par vous',
+    titulo: 'Contenu du fichier',
+    ayuda:
+      'Écrivez ici ce que l’IA doit savoir de ce projet. À l’enregistrement, vous voyez ce qui change et une copie du précédent est gardée.',
+    ejemplo:
+      'Le fichier n’existe pas encore : cliquez sur « Ajouter la fiche du projet » ou écrivez vos règles.',
+    avisoSuyas:
+      'Vous avez modifié les règles de WolfCore Dev. Une fois enregistrées, elles sont à vous et WolfCore Dev ne les mettra plus à jour.',
+    ficha: 'Ajouter la fiche du projet',
+    descartar: 'Abandonner les modifications',
+    releer: 'Relire',
+  },
+  habilidades: {
+    pestana: 'Compétences',
+    intro:
+      'Des guides que l’IA suit selon votre question, pour répondre avec méthode et sans inventer. Le Chat les utilise.',
+    nueva: 'Nouvelle compétence',
+    importar: 'Importer SKILL.md',
+    descubrir: 'Découvrir sur GitHub',
+    siempre: 'Toujours utiliser',
+    incluida: 'Incluse',
+    nombre: 'Nom',
+    cuando: 'Quand l’utiliser',
+    instrucciones: 'Instructions',
+    copiar: 'Copier et modifier',
+    borrarTitulo: 'Supprimer cette compétence ?',
+    importada: 'Relisez le texte avant d’enregistrer : l’IA le suivra à la lettre.',
+    contexto: 'Contexte partagé',
+    contextoAyuda:
+      'Ce que l’IA doit toujours savoir. Le Chat et Zen-Pas le lisent. Avec un modèle dans le cloud, il est envoyé à ce fournisseur : n’écrivez pas de clés.',
+    contextoEjemplo:
+      'Je travaille avec Laravel et MySQL. Je préfère des réponses courtes avec des exemples.',
+    guardado: 'Enregistré.',
+    conectar: 'Outils MCP',
+    conectarAyuda:
+      'Connectez Claude Code, Codex, Cursor et d’autres à vos projets et services WolfCore Dev.',
+    conectarBoton: 'Voir les connexions',
+    editarTitulo: 'Modifier la compétence',
+    incluidas: {
+      'wc-sin-inventar': { nombre: 'Sans inventer', descripcion: 'Dans toutes les réponses.' },
+      'wc-programar': {
+        nombre: 'Programmer',
+        descripcion: 'Écrire ou modifier du code, des scripts et des pages web.',
+      },
+      'wc-depurar': {
+        nombre: 'Trouver les erreurs',
+        descripcion: 'Messages d’erreur et choses qui ne marchent pas.',
+      },
+      'wc-sql': {
+        nombre: 'Bases de données',
+        descripcion: 'Requêtes SQL, tables et conception de données.',
+      },
+      'wc-redactar': {
+        nombre: 'Rédiger et corriger',
+        descripcion: 'E-mails, lettres, rapports et correction de textes.',
+      },
+      'wc-explicar': {
+        nombre: 'Expliquer simplement',
+        descripcion: 'Comprendre un sujet en partant de zéro.',
+      },
+    },
+  },
   codigos: {
     'copias.nube_sin_programa':
       'rclone, le programme qui envoie dans le cloud, est absent. Téléchargez-le dans Sauvegardes › Configurer › Cloud avec votre compte.',

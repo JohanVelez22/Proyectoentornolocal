@@ -240,6 +240,62 @@ export const r21Id: TextosR21 = {
     antivirusCarpeta: 'Salin folder',
     recomprobar: 'Periksa lagi',
   },
+  reglasEditor: {
+    suyas: 'Disesuaikan oleh Anda',
+    titulo: 'Isi berkas',
+    ayuda:
+      'Tulis di sini apa yang perlu diketahui AI tentang proyek ini. Saat menyimpan, perubahan ditampilkan dan salinan sebelumnya disimpan.',
+    ejemplo: 'Berkas belum ada: tekan “Tambahkan info proyek” atau tulis aturan Anda.',
+    avisoSuyas:
+      'Anda mengubah aturan WolfCore Dev. Setelah disimpan, aturan itu milik Anda dan WolfCore Dev tidak lagi memperbaruinya.',
+    ficha: 'Tambahkan info proyek',
+    descartar: 'Buang perubahan',
+    releer: 'Baca lagi',
+  },
+  habilidades: {
+    pestana: 'Keahlian',
+    intro:
+      'Panduan yang diikuti AI sesuai pertanyaan Anda agar menjawab dengan metode dan tidak mengarang. Dipakai oleh Chat.',
+    nueva: 'Keahlian baru',
+    importar: 'Impor SKILL.md',
+    descubrir: 'Temukan di GitHub',
+    siempre: 'Selalu gunakan',
+    incluida: 'Bawaan',
+    nombre: 'Nama',
+    cuando: 'Kapan digunakan',
+    instrucciones: 'Instruksi',
+    copiar: 'Salin dan edit',
+    borrarTitulo: 'Hapus keahlian ini?',
+    importada: 'Periksa teks sebelum menyimpan: AI akan mengikutinya apa adanya.',
+    contexto: 'Konteks bersama',
+    contextoAyuda:
+      'Hal yang selalu perlu diketahui AI. Dibaca oleh Chat dan Zen-Pas. Dengan model cloud, ini dikirim ke penyedia tersebut: jangan tulis kunci.',
+    contextoEjemplo:
+      'Saya bekerja dengan Laravel dan MySQL. Saya suka jawaban singkat dengan contoh.',
+    guardado: 'Tersimpan.',
+    conectar: 'Alat MCP',
+    conectarAyuda:
+      'Hubungkan Claude Code, Codex, Cursor, dan lainnya ke proyek dan layanan WolfCore Dev Anda.',
+    conectarBoton: 'Lihat koneksi',
+    editarTitulo: 'Edit keahlian',
+    incluidas: {
+      'wc-sin-inventar': { nombre: 'Tanpa mengarang', descripcion: 'Di semua jawaban.' },
+      'wc-programar': {
+        nombre: 'Pemrograman',
+        descripcion: 'Menulis atau mengubah kode, skrip, dan halaman web.',
+      },
+      'wc-depurar': {
+        nombre: 'Menemukan kesalahan',
+        descripcion: 'Pesan kesalahan dan hal yang tidak berfungsi.',
+      },
+      'wc-sql': { nombre: 'Basis data', descripcion: 'Kueri SQL, tabel, dan rancangan data.' },
+      'wc-redactar': {
+        nombre: 'Menulis dan mengoreksi',
+        descripcion: 'Email, surat, laporan, dan koreksi teks.',
+      },
+      'wc-explicar': { nombre: 'Penjelasan mudah', descripcion: 'Memahami topik dari nol.' },
+    },
+  },
   codigos: {
     'copias.nube_sin_programa':
       'rclone, program pengunggah ke cloud, belum ada. Unduh di Cadangan › Atur › Cloud dengan akun Anda.',

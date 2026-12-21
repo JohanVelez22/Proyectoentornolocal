@@ -50,6 +50,7 @@ import PestanaChat from '../componentes/PestanaChat.vue';
 import PestanaVoz from '../componentes/PestanaVoz.vue';
 import PestanaCombos from '../componentes/PestanaCombos.vue';
 import HistorialUsoIa from '../componentes/HistorialUsoIa.vue';
+import PestanaHabilidades from '../componentes/PestanaHabilidades.vue';
 import PestanaReglas from '../componentes/PestanaReglas.vue';
 import CapacidadesModelo from '../componentes/CapacidadesModelo.vue';
 import DialogoEnvIa from '../componentes/DialogoEnvIa.vue';
@@ -99,6 +100,7 @@ function etiquetaPestana(p: PestanaIa): string {
   if (p === 'chat') return textos.chat.pestana;
   if (p === 'voz') return textos.multimedia.pestana;
   if (p === 'combos' || p === 'reglas' || p === 'uso') return textos.iaProyecto.pestanas[p];
+  if (p === 'habilidades') return textos.r21.habilidades.pestana;
   return tn.pestanas[p];
 }
 const opcionesPestanas = computed(() =>
@@ -500,6 +502,7 @@ const filasConexion = computed(() => [
     <PestanaCombos v-else-if="pestana === 'combos'" />
     <PestanaReglas v-else-if="pestana === 'reglas'" />
     <HistorialUsoIa v-else-if="pestana === 'uso'" />
+    <PestanaHabilidades v-else-if="pestana === 'habilidades'" />
 
     <!-- IA en la nube -->
     <template v-else-if="pestana === 'nube'">

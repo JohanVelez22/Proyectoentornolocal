@@ -80,15 +80,14 @@ describe('archivos de reglas reconocidos (G2k)', () => {
 describe('editar el archivo dentro de la app (G2k)', () => {
   const actual = `# Mis reglas\n\nUsa tabs.\n\n${bloque}`;
 
-  it('el bloque de WolfCore no se puede tocar: cambiarlo o quitarlo se rechaza', () => {
+  it('el bloque de WolfCore no se cambia entre sus marcas; sin ellas pasa a ser de la persona', () => {
     const cambiado = actual.replace('127.0.0.1', '0.0.0.0');
     expect(() => prepararEdicionReglas(actual, cambiado, 'CLAUDE.md')).toThrowError(
       expect.objectContaining({ codigo: 'ia.reglas_bloque_alterado' }),
     );
-    const sinBloque = '# Mis reglas\n';
-    expect(() => prepararEdicionReglas(actual, sinBloque, 'CLAUDE.md')).toThrowError(
-      expect.objectContaining({ codigo: 'ia.reglas_bloque_alterado' }),
-    );
+    // Sin las marcas las reglas pasan a ser de la persona: se pueden cambiar o quitar.
+    const suyas = '# Mis reglas\n\nLas de WolfCore, a mi gusto.\n';
+    expect(prepararEdicionReglas(actual, suyas, 'CLAUDE.md').texto).toBe(suyas);
     // Tampoco se puede inventar un bloque en un archivo que no lo tiene.
     expect(() => prepararEdicionReglas('# Mío\n', `# Mío\n\n${bloque}`, 'CLAUDE.md')).toThrowError(
       expect.objectContaining({ codigo: 'ia.reglas_bloque_alterado' }),

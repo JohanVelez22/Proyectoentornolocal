@@ -246,6 +246,65 @@ export const r21It: TextosR21 = {
     antivirusCarpeta: 'Copia la cartella',
     recomprobar: 'Controlla di nuovo',
   },
+  reglasEditor: {
+    suyas: 'Personalizzate da te',
+    titulo: 'Contenuto del file',
+    ayuda:
+      'Scrivi qui ciò che l’IA deve sapere di questo progetto. Al salvataggio vedi cosa cambia e resta una copia del precedente.',
+    ejemplo:
+      'Il file non esiste ancora: premi «Aggiungi scheda del progetto» o scrivi le tue regole.',
+    avisoSuyas:
+      'Hai modificato le regole di WolfCore Dev. Salvandole diventano tue e WolfCore Dev non le aggiornerà più.',
+    ficha: 'Aggiungi scheda del progetto',
+    descartar: 'Annulla modifiche',
+    releer: 'Rileggi',
+  },
+  habilidades: {
+    pestana: 'Competenze',
+    intro:
+      'Guide che l’IA segue in base alla domanda, per rispondere con metodo e senza inventare. Le usa la Chat.',
+    nueva: 'Nuova competenza',
+    importar: 'Importa SKILL.md',
+    descubrir: 'Scopri su GitHub',
+    siempre: 'Usa sempre',
+    incluida: 'Inclusa',
+    nombre: 'Nome',
+    cuando: 'Quando usarla',
+    instrucciones: 'Istruzioni',
+    copiar: 'Copia e modifica',
+    borrarTitulo: 'Eliminare questa competenza?',
+    importada: 'Rivedi il testo prima di salvare: l’IA lo seguirà alla lettera.',
+    contexto: 'Contesto condiviso',
+    contextoAyuda:
+      'Ciò che l’IA deve sapere sempre. Lo leggono la Chat e Zen-Pas. Con un modello nel cloud viene inviato a quel fornitore: non scrivere chiavi.',
+    contextoEjemplo: 'Lavoro con Laravel e MySQL. Preferisco risposte brevi e con esempi.',
+    guardado: 'Salvato.',
+    conectar: 'Strumenti MCP',
+    conectarAyuda:
+      'Collega Claude Code, Codex, Cursor e altri ai tuoi progetti e servizi di WolfCore Dev.',
+    conectarBoton: 'Vedi connessioni',
+    editarTitulo: 'Modifica competenza',
+    incluidas: {
+      'wc-sin-inventar': { nombre: 'Senza inventare', descripcion: 'In tutte le risposte.' },
+      'wc-programar': {
+        nombre: 'Programmare',
+        descripcion: 'Scrivere o cambiare codice, script e pagine web.',
+      },
+      'wc-depurar': {
+        nombre: 'Trovare errori',
+        descripcion: 'Messaggi di errore e cose che non funzionano.',
+      },
+      'wc-sql': { nombre: 'Database', descripcion: 'Query SQL, tabelle e progettazione dei dati.' },
+      'wc-redactar': {
+        nombre: 'Scrivere e correggere',
+        descripcion: 'E-mail, lettere, relazioni e correzione di testi.',
+      },
+      'wc-explicar': {
+        nombre: 'Spiegare in modo semplice',
+        descripcion: 'Capire un argomento da zero.',
+      },
+    },
+  },
   codigos: {
     'copias.nube_sin_programa':
       'Manca rclone, il programma che carica nel cloud. Scaricalo in Backup › Configura › Cloud con il tuo account.',

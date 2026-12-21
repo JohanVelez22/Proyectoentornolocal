@@ -388,6 +388,9 @@ import type {
   DiasUsoIa,
   ParteUsoIa,
   EstadoArchivoReglas,
+  EstadoHabilidades,
+  DatosHabilidad,
+  Habilidad,
   ReglasEditables,
   EtiquetaModelo,
   CapacidadModelo,
@@ -970,6 +973,9 @@ export type {
   DiasUsoIa,
   ParteUsoIa,
   EstadoArchivoReglas,
+  EstadoHabilidades,
+  DatosHabilidad,
+  Habilidad,
   ReglasEditables,
   EtiquetaModelo,
   CapacidadModelo,
@@ -2530,11 +2536,17 @@ export interface ApiEntorno {
       idioma: IdiomaReglas,
       opciones: { huella: string; confirmado: true; modo?: ModoReglas },
     ): Promise<{ respaldo: boolean; accion: AccionReglas }>;
+    /** Habilidades del Chat y contexto compartido. */
+    habilidades(): Promise<EstadoHabilidades>;
+    habilidadGuardar(datos: DatosHabilidad): Promise<EstadoHabilidades>;
+    habilidadActivar(id: string, activa: boolean): Promise<EstadoHabilidades>;
+    habilidadBorrar(id: string): Promise<EstadoHabilidades>;
+    contextoGuardar(contexto: string): Promise<EstadoHabilidades>;
     /** Qué archivos de reglas hay en el proyecto (CLAUDE.md, AGENTS.md, .cursorrules…); solo lee. */
     reglasEstado(sitioId: string): Promise<EstadoArchivoReglas[]>;
     /** Abre un archivo de reglas para editarlo: texto con LF y la huella para detectar cambios por fuera. */
     reglasLeer(sitioId: string, archivo: ArchivoReglas): Promise<ReglasEditables>;
-    /** Vista previa de una edición (el bloque de WolfCore Dev no se puede tocar; sin claves nuevas). */
+    /** Vista previa de una edición (el bloque de WolfCore Dev va igual o sin sus marcas; sin claves nuevas). */
     reglasEdicionVistaPrevia(
       sitioId: string,
       archivo: ArchivoReglas,
@@ -4950,6 +4962,11 @@ export const RUTAS_IPC = [
   'ia.reglasVistaPrevia',
   'ia.reglasEscribir',
   'ia.reglasEstado',
+  'ia.habilidades',
+  'ia.habilidadGuardar',
+  'ia.habilidadActivar',
+  'ia.habilidadBorrar',
+  'ia.contextoGuardar',
   'ia.reglasLeer',
   'ia.reglasEdicionVistaPrevia',
   'ia.reglasEdicionEscribir',

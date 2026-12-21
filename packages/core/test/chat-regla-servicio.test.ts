@@ -117,7 +117,7 @@ describe('El Chat nunca recibe estado, manual ni contexto de Zen-Pas (auditoría
     }
   });
 
-  it('el núcleo crea el Chat solo con su almacén, sus documentos, los proveedores y la detección local', () => {
+  it('el núcleo crea el Chat solo con su almacén, sus documentos, los proveedores, la detección local y las guías de la persona', () => {
     const fuente = readFileSync(path.join(raizCore, 'nucleo.ts'), 'utf8');
     const inicio = fuente.indexOf('crearChat(): ServicioChat {');
     expect(inicio).toBeGreaterThan(0);
@@ -127,7 +127,8 @@ describe('El Chat nunca recibe estado, manual ni contexto de Zen-Pas (auditoría
     }
     const claves = [...bloque.matchAll(/^ {6}(\w+)[:,(]/gm)].map((x) => x[1]);
     expect(claves.sort()).toEqual(
-      ['almacen', 'detectarLocales', 'documentos', 'ia', 'visionLocales'].sort(),
+      // `guias`: las habilidades y el contexto que escribe la persona; nada de la app.
+      ['almacen', 'detectarLocales', 'documentos', 'guias', 'ia', 'visionLocales'].sort(),
     );
   });
 });

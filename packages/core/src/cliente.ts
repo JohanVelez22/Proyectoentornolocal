@@ -166,3 +166,7 @@ export {
   type RotulosResumen,
   type ServicioDelResumen,
 } from './reporte/resumen';
+// Habilidades de la IA: la ventana lee el SKILL.md que elige la persona.
+export * from './ia/habilidadesTexto';
+// Reglas de IA: la ficha del proyecto que se propone en el editor.
+export * from './ia/fichaProyecto';
