@@ -23,7 +23,7 @@ const esperar = async (): Promise<void> => {
   for (let i = 0; i < 4; i++) await nextTick();
 };
 
-async function montar(instalada: boolean) {
+async function montar(instalada: boolean, respuesta: Promise<void> = Promise.resolve()) {
   const estado = { caCreada: true, caInstalada: instalada };
   const instalarCA = vi.fn(async () => {
     estado.caInstalada = true;
@@ -36,7 +36,7 @@ async function montar(instalada: boolean) {
   };
   (window as unknown as { entorno: unknown }).entorno = {
     on: () => () => undefined,
-    https: { estado: async () => ({ ...estado }), instalarCA },
+    https: { estado: () => respuesta.then(() => ({ ...estado })), instalarCA },
     doctor: { confianza: async () => confianza, estadoConfianza: async () => confianza },
     confianza: { estado: async () => confianza },
   };
@@ -61,6 +61,16 @@ async function montar(instalada: boolean) {
 const de = (el: HTMLElement, id: string) => el.querySelector<HTMLElement>(`[data-testid="${id}"]`);
 
 describe('Certificados', () => {
+  it('mientras se comprueba lo dice, en vez de dejar la pantalla sin estado ni botón', async () => {
+    let responder = (): void => undefined;
+    const { el } = await montar(false, new Promise((r) => (responder = r)));
+    expect(de(el, 'certificados-comprobando')).not.toBeNull();
+    responder();
+    await esperar();
+    expect(de(el, 'certificados-comprobando')).toBeNull();
+    expect(de(el, 'certificados-activar')).not.toBeNull();
+  });
+
   it('sin confianza del sistema ofrece activarla y, al hacerlo, dice que está listo', async () => {
     const { el, instalarCA } = await montar(false);
     expect(de(el, 'certificados-lista')).toBeNull();

@@ -121,7 +121,14 @@ function confirmarConfianza(): void {
     </div>
 
     <!-- Lo primero: ¿está activo o falta algo? El botón va aquí mismo, sin ir a Ajustes. -->
-    <NAlert v-if="activa === false" type="warning" data-testid="certificados-falta">
+    <!-- Tarda unos segundos la primera vez: se dice, para que no parezca que falta el botón. -->
+    <NAlert v-if="activa === null" type="info" data-testid="certificados-comprobando">
+      <div class="estado">
+        <span role="status">{{ textos.herramientas.wsl.comprobando }}</span>
+        <NButton size="small" type="success" ghost loading>{{ t.activar }}</NButton>
+      </div>
+    </NAlert>
+    <NAlert v-else-if="activa === false" type="warning" data-testid="certificados-falta">
       <div class="estado">
         <span>{{ t.falta }}</span>
         <NButton
