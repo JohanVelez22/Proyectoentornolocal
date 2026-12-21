@@ -1,3 +1,4 @@
+import { sistemaBinarios } from '../plataforma/sistema';
 import { nombreUpstream } from './plantillas';
 
 export function puertosPhp(version: string, trabajadores: number): number[] {
@@ -121,6 +122,8 @@ export function generarNginxPrincipal(o: {
   https?: { puerto: number; crt: string; key: string };
   /** macOS: puertos por debajo del 1024 que hay que abrir en todas las direcciones (ver tipos). */
   enTodas?: boolean;
+  /** De qué sistema es el programa de Nginx (el del equipo si no se dice). */
+  sistema?: NodeJS.Platform;
   /** Carpeta de los vhosts auxiliares (túneles, red local); sin ella no se incluye ninguno. */
   extrasDir?: string;
   /** Vhost interno de Adminer: carpeta con index.php y puertos del PHP que lo atiende. */
@@ -138,6 +141,11 @@ export function generarNginxPrincipal(o: {
   return (
     [
       'worker_processes 1;',
+      // El Nginx de conda-forge para macOS se compiló dando por hecho un defecto antiguo del
+      // sistema: cada espera con milisegundos falla («kevent() failed»), el proceso gasta un núcleo
+      // entero y escribe miles de líneas por segundo en su registro. Con un reloj fijo no usa esas
+      // esperas.
+      ...((o.sistema ?? sistemaBinarios()) === 'darwin' ? ['timer_resolution 100ms;'] : []),
       `error_log "${logs}/nginx-error.log";`,
       `pid "${logs}/nginx.pid";`,
       '',

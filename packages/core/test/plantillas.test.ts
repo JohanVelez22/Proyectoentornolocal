@@ -181,6 +181,22 @@ describe('generarNginxPrincipal', () => {
     expect(generarNginxPrincipal(base)).not.toContain('extras');
   });
 
+  it('en macOS Nginx lleva un reloj fijo (su paquete entra en bucle sin él); en los demás no', () => {
+    const conf = (sistema: NodeJS.Platform): string =>
+      generarNginxPrincipal({
+        prefijo: '/w/nginx',
+        sitesDir: '/w/sites',
+        phpUpstreams: [],
+        logsDir: '/w/logs',
+        puerto: 80,
+        sistema,
+      });
+    // Va fuera de `events` y `http`: Nginx solo lo admite en el nivel principal.
+    expect(conf('darwin').split('events {')[0]).toContain('timer_resolution 100ms;');
+    expect(conf('linux')).not.toContain('timer_resolution');
+    expect(conf('win32')).not.toContain('timer_resolution');
+  });
+
   it('genera upstreams, include e ítems base', () => {
     const c = generarNginxPrincipal({
       puerto: 80,

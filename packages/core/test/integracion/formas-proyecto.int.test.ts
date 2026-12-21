@@ -7,7 +7,6 @@
  *
  * Carpeta temporal y puertos altos; nunca el hosts, los certificados, el PATH ni los datos reales.
  */
-import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import {
   cpSync,
@@ -65,50 +64,6 @@ let nucleo: Nucleo | null = null;
 const n = (): Nucleo => nucleo!;
 let origen: Sitio | null = null;
 
-/** Si una página no contesta, deja en el registro qué está haciendo cada proceso de PHP (macOS). */
-function quienSeCuelga(): void {
-  if (process.platform !== 'darwin') return;
-  const correr = (cmd: string, args: string[]): string => {
-    try {
-      return execFileSync(cmd, args, { encoding: 'utf8', timeout: 20_000 });
-    } catch (e) {
-      return String((e as { stdout?: string }).stdout ?? e);
-    }
-  };
-  const lineas = correr('/bin/ps', ['-axo', 'pid,ppid,pcpu,stat,etime,command'])
-    .split('\n')
-    .filter((l) => /php-fpm|nginx|postgres/.test(l));
-  log(lineas.map((l) => l.slice(0, 200)).join('\n'));
-  const dir = n().rutas.logs();
-  for (const f of readdirSync(dir)) {
-    const ruta = path.join(dir, f);
-    const { size } = statSync(ruta);
-    log('registro', f, size);
-    if (/php|nginx/.test(f) && size > 0) log(f, correr('/usr/bin/tail', ['-c', '1500', ruta]));
-  }
-  for (const pid of lineas
-    .filter((l) => /php-fpm|nginx/.test(l))
-    .map((l) => l.trim().split(/\s+/)[0]!)) {
-    log(pid, correr('/usr/sbin/lsof', ['-nP', '-a', '-iTCP', '-p', pid]).slice(0, 3000));
-    log(correr('/usr/bin/sample', [pid, '1', '-mayDie']).split('Binary Images')[0]!.slice(0, 3500));
-  }
-}
-
-/** Un registro que crece sin parar llena el disco: se avisa con lo que dice y quién lo escribe. */
-let vigia: NodeJS.Timeout | null = null;
-function vigilarRegistros(): void {
-  let avisado = false;
-  vigia = setInterval(() => {
-    if (avisado || !nucleo) return;
-    const dir = nucleo.rutas.logs();
-    const grande = readdirSync(dir).find((f) => statSync(path.join(dir, f)).size > 5e6);
-    if (!grande) return;
-    avisado = true;
-    log('REGISTRO DESBOCADO', grande);
-    quienSeCuelga();
-  }, 2000);
-}
-
 const pedir = (dominio: string, ruta: string): Promise<{ status: number; cuerpo: string }> =>
   new Promise((resolve, reject) => {
     const req = http.get(
@@ -117,22 +72,16 @@ const pedir = (dominio: string, ruta: string): Promise<{ status: number; cuerpo:
         port: PUERTOS.nginx,
         path: ruta,
         headers: { Host: dominio, Accept: 'text/html' },
-        timeout: 45_000,
+        timeout: 60_000,
       },
       (res) => {
         let cuerpo = '';
         res.setEncoding('utf8');
         res.on('data', (t: string) => (cuerpo += t));
-        res.on('end', () => {
-          if (res.statusCode === 504) quienSeCuelga();
-          resolve({ status: res.statusCode ?? 0, cuerpo });
-        });
+        res.on('end', () => resolve({ status: res.statusCode ?? 0, cuerpo }));
       },
     );
-    req.on('timeout', () => {
-      quienSeCuelga();
-      req.destroy(new Error(`tiempo agotado: ${ruta}`));
-    });
+    req.on('timeout', () => req.destroy(new Error('tiempo agotado')));
     req.on('error', reject);
   });
 
@@ -277,7 +226,6 @@ const rutaWolf = "\nRoute::get('/wolf', fn () => 'hola wolf');\n";
 
 describe('Las demás formas de tener un proyecto (real)', () => {
   beforeAll(async () => {
-    vigilarRegistros();
     for (const k of MARCAS_VITEST) {
       envPrevio[k] = process.env[k];
       delete process.env[k];
@@ -346,7 +294,6 @@ describe('Las demás formas de tener un proyecto (real)', () => {
   }, 25 * MIN);
 
   afterAll(async () => {
-    if (vigia) clearInterval(vigia);
     await nucleo?.cerrar({ detenerServicios: true }).catch((e: unknown) => log('cerrar:', e));
     limpiarBase(base, log);
     limpiarBase(proyectos, log);
@@ -637,4 +584,12 @@ describe('Las demás formas de tener un proyecto (real)', () => {
     },
     25 * MIN,
   );
+
+  it('ningún registro creció sin parar', () => {
+    const dir = n().rutas.logs();
+    const tamanos = readdirSync(dir).map((f) => [f, statSync(path.join(dir, f)).size] as const);
+    log('registros:', JSON.stringify(tamanos));
+    // Después de crear todos los proyectos miden unos KB: varios MB son un programa en bucle.
+    expect(tamanos.filter(([, bytes]) => bytes > 5e6)).toEqual([]);
+  });
 });
