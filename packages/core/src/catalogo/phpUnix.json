@@ -39,6 +39,18 @@
       "bytes": 62346229
     },
     {
+      "version": "8.4.29",
+      "id": "mac-arm64",
+      "sha256": "32c1b46af485ca7eb970d8a1f4483ec88fdb10b60eee6c0dee18ea14c9f7321c",
+      "bytes": 59972596
+    },
+    {
+      "version": "8.4.29",
+      "id": "mac-x64",
+      "sha256": "cd6c6b186e3ea69c4bcd1efddf380ab90b666c83c4ff6f9a341d1f183e598b1b",
+      "bytes": 60768476
+    },
+    {
       "version": "8.3.38",
       "id": "linux-arm64",
       "sha256": "18525e7c3806c3ed45c9680fe17990810c41a07b24738c1f1928e8680d421902",
@@ -73,6 +85,12 @@
       "id": "linux-x64",
       "sha256": "a46006ab304c45c88c498850f25e3db0779021c5237e2707955e08724dc33d8b",
       "bytes": 60332637
+    },
+    {
+      "version": "8.2.37",
+      "id": "mac-arm64",
+      "sha256": "21927e2422eb15425f1f4faf446825a809fd2a967cacd5c2bb531ec21d59e4f2",
+      "bytes": 58422507
     },
     {
       "version": "8.2.37",
