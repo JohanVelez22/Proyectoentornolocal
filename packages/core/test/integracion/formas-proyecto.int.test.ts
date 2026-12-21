@@ -9,7 +9,15 @@
  */
 import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
@@ -67,18 +75,23 @@ function quienSeCuelga(): void {
       return String((e as { stdout?: string }).stdout ?? e);
     }
   };
-  const pids = correr('/usr/bin/pgrep', ['php-fpm']).split('\n').filter(Boolean);
-  log(
-    correr('/bin/ps', ['-axo', 'pid,ppid,stat,etime,command'])
-      .split('\n')
-      .filter((l) => l.includes(base))
-      .join('\n'),
-  );
-  for (const pid of pids.slice(0, 6))
-    log(correr('/usr/bin/sample', [pid, '1', '-mayDie']).slice(0, 7000));
+  const lineas = correr('/bin/ps', ['-axo', 'pid,ppid,pcpu,stat,etime,command'])
+    .split('\n')
+    .filter((l) => /php-fpm|nginx|postgres/.test(l));
+  log(lineas.map((l) => l.slice(0, 200)).join('\n'));
   const dir = n().rutas.logs();
-  for (const f of readdirSync(dir).filter((x) => /php|nginx|postgres/.test(x)))
-    log(f, readFileSync(path.join(dir, f), 'utf8').slice(-2500));
+  for (const f of readdirSync(dir)) {
+    const ruta = path.join(dir, f);
+    const { size } = statSync(ruta);
+    log('registro', f, size);
+    if (/php|nginx/.test(f) && size > 0) log(f, correr('/usr/bin/tail', ['-c', '1500', ruta]));
+  }
+  for (const pid of lineas
+    .filter((l) => /php-fpm|nginx/.test(l))
+    .map((l) => l.trim().split(/\s+/)[0]!)) {
+    log(pid, correr('/usr/sbin/lsof', ['-nP', '-a', '-iTCP', '-p', pid]).slice(0, 3000));
+    log(correr('/usr/bin/sample', [pid, '1', '-mayDie']).split('Binary Images')[0]!.slice(0, 3500));
+  }
 }
 
 const pedir = (dominio: string, ruta: string): Promise<{ status: number; cuerpo: string }> =>
