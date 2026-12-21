@@ -17,8 +17,7 @@ export const topologiaPl: TextosTopologia = {
   estados: {
     encendido: 'Działa',
     iniciando: 'Uruchamianie',
-    apagado:
-      'Nieruchoma, blada linia: ten krok jest zatrzymany, niezainstalowany lub nic do niego nie dociera',
+    apagado: 'Zatrzymany',
     error: 'Błąd',
     externo: 'Zewnętrzny',
     noInstalado: 'Niezainstalowany',
@@ -42,7 +41,7 @@ export const topologiaPl: TextosTopologia = {
   puerto: (p: number) => `port ${p}`,
   abrirProyecto: (dominio: string) => `Otwórz kartę ${dominio}`,
   abrirVersiones: (nombre: string) => `Zobacz wersje ${nombre}`,
-  seccion: 'Diagram',
+  seccion: 'Diagram usług',
   mostrar: 'Pokaż diagram',
   ocultar: 'Ukryj',
   seccionAyuda: 'Ścieżka tego projektu: serwer WWW, środowisko uruchomieniowe i używane usługi.',
@@ -62,7 +61,8 @@ export const topologiaPl: TextosTopologia = {
   leyenda: {
     titulo: 'Jak czytać diagram',
     enMarcha: 'Linia z ruchomą kreską: cel działa',
-    apagado: 'Nieruchoma, blada linia: cel jest zatrzymany lub niezainstalowany',
+    apagado:
+      'Nieruchoma, blada linia: ten krok jest zatrzymany, niezainstalowany lub nic do niego nie dociera',
     error: 'Czerwona linia: cel ma błąd',
     env: 'Połączenia z bazami danych i usługami wynikają z tego, co deklaruje plik .env każdego projektu (tylko nazwy, nigdy wartości). Jeśli brakuje połączenia lub jest nadmiarowe, popraw plik .env projektu.',
   },

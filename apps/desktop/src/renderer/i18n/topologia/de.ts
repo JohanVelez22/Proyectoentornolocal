@@ -17,8 +17,7 @@ export const topologiaDe: TextosTopologia = {
   estados: {
     encendido: 'Läuft',
     iniciando: 'Startet',
-    apagado:
-      'Ruhige, blasse Linie: Dieser Schritt ist gestoppt, nicht installiert oder nichts erreicht ihn',
+    apagado: 'Gestoppt',
     error: 'Fehler',
     externo: 'Extern',
     noInstalado: 'Nicht installiert',
@@ -42,7 +41,7 @@ export const topologiaDe: TextosTopologia = {
   puerto: (p: number) => `Port ${p}`,
   abrirProyecto: (dominio: string) => `Karte von ${dominio} öffnen`,
   abrirVersiones: (nombre: string) => `Versionen von ${nombre} anzeigen`,
-  seccion: 'Diagramm',
+  seccion: 'Dienstdiagramm',
   mostrar: 'Diagramm anzeigen',
   ocultar: 'Ausblenden',
   seccionAyuda: 'Der Pfad dieses Projekts: Webserver, Laufzeit und die genutzten Dienste.',
@@ -62,7 +61,8 @@ export const topologiaDe: TextosTopologia = {
   leyenda: {
     titulo: 'So liest man das Diagramm',
     enMarcha: 'Linie mit bewegtem Strich: Das Ziel läuft',
-    apagado: 'Ruhige, blasse Linie: Das Ziel ist gestoppt oder nicht installiert',
+    apagado:
+      'Ruhige, blasse Linie: Dieser Schritt ist gestoppt, nicht installiert oder nichts erreicht ihn',
     error: 'Rote Linie: Das Ziel hat einen Fehler',
     env: 'Die Verbindungen zu Datenbanken und Diensten stammen aus den Angaben in der .env jedes Projekts (nur die Namen, nie die Werte). Fehlt eine Verbindung oder ist eine zu viel, korrigieren Sie die .env des Projekts.',
   },

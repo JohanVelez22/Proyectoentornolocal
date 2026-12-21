@@ -17,6 +17,8 @@ import { api } from '../api';
 import { solicitudes } from '../composables/solicitudes';
 import { useAccion } from '../composables/useAccion';
 import { localeIntl, textos } from '../i18n';
+import { mensajeDeError } from '../utilidades/errores';
+import { destinoVersion } from '../utilidades/foco';
 import { comandoATexto, duracionCorta } from '../utilidades/tareas';
 import ConfiarProyecto from './ConfiarProyecto.vue';
 import Desplegable from './Desplegable.vue';
@@ -65,6 +67,27 @@ const nombreEjecutor = (id: EjecutorPruebas): string =>
   NOMBRES[id] ??
   (t.ejecutores as Partial<Record<EjecutorPruebas, string>>)[id] ??
   id.replace(':', ' · ');
+
+/** Lo que falta instalar para poder ejecutarlas, con su pantalla de Versiones. */
+const SERVICIO_DE: Record<string, string> = {
+  'Node.js': 'node',
+  Python: 'python',
+  Go: 'go',
+  Rust: 'rust',
+  Bun: 'bun',
+  Deno: 'deno',
+  Ruby: 'ruby',
+  '.NET': 'dotnet',
+};
+const programaQueFalta = computed(() => SERVICIO_DE[ultimo.value?.faltaPrograma ?? ''] ?? null);
+const mensajeUltimo = computed(() =>
+  ultimo.value?.faltaPrograma
+    ? mensajeDeError({
+        codigo: 'runtimes.falta_runtime',
+        datos: { nombre: ultimo.value.faltaPrograma },
+      })
+    : (ultimo.value?.mensaje ?? ''),
+);
 
 const fallidas = computed(() => (corriendo.value ? [] : (ultimo.value?.nombresFallidas ?? [])));
 /** Parte de la barra que ocupan las que pasaron, si se saben las dos cifras. */
@@ -238,7 +261,7 @@ function cancelar(): void {
       <!-- Dependencias sin instalar: sin ellas las pruebas no arrancan (o no se ven). -->
       <div v-if="estado?.falta" class="nota" role="note" data-testid="pruebas-falta">
         <span>{{ estado.falta === 'composer' ? tp.faltaComposer : tp.faltaNode }}</span>
-        <NButton size="small" type="warning" ghost @click="emit('preparar', sitio)">
+        <NButton size="small" type="success" ghost @click="emit('preparar', sitio)">
           <template #icon
             ><NIcon><CloudDownloadOutline /></NIcon
           ></template>
@@ -426,9 +449,22 @@ function cancelar(): void {
             {{ tp.corregirIa }}
           </NButton>
         </section>
-        <small v-if="!corriendo && ultimo?.mensaje" class="mal" role="alert">{{
-          ultimo.mensaje
-        }}</small>
+        <div v-if="!corriendo && ultimo?.mensaje" class="nota" role="alert">
+          <span class="mal">{{ mensajeUltimo }}</span>
+          <NButton
+            v-if="programaQueFalta"
+            size="small"
+            type="success"
+            ghost
+            data-testid="pruebas-instalar-programa"
+            @click="router?.push(destinoVersion(programaQueFalta))"
+          >
+            <template #icon
+              ><NIcon><CloudDownloadOutline /></NIcon
+            ></template>
+            {{ textos.acciones.instalar }}
+          </NButton>
+        </div>
 
         <pre
           v-if="lineas.length || corriendo"

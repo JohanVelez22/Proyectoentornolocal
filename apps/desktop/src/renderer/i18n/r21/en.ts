@@ -305,7 +305,7 @@ export const r21En: TextosR21 = {
   },
   pruebasProyecto: {
     que: 'Finds the tests in the project (the files and commands that check your code works) and runs them for you.',
-    archivosTxt: (n: number): string => `${n} test files`,
+    archivosTxt: (n: number): string => (n === 1 ? '1 test file' : `${n} test files`),
     vacioTitulo: 'This project has no tests yet',
     vacio:
       'A test is a small file that checks that something works. With tests you know at once if a change broke something.',

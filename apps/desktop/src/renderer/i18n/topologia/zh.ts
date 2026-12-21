@@ -17,7 +17,7 @@ export const topologiaZh: TextosTopologia = {
   estados: {
     encendido: '运行中',
     iniciando: '正在启动',
-    apagado: '静止的淡色线：该步骤已停止、未安装或没有请求到达',
+    apagado: '已停止',
     error: '错误',
     externo: '外部',
     noInstalado: '未安装',
@@ -41,7 +41,7 @@ export const topologiaZh: TextosTopologia = {
   puerto: (p: number) => `端口 ${p}`,
   abrirProyecto: (dominio: string) => `打开 ${dominio} 的卡片`,
   abrirVersiones: (nombre: string) => `查看 ${nombre} 的版本`,
-  seccion: '拓扑图',
+  seccion: '服务拓扑图',
   mostrar: '查看拓扑图',
   ocultar: '隐藏',
   seccionAyuda: '此项目的路径：Web 服务器、运行时及其使用的服务。',
@@ -61,7 +61,7 @@ export const topologiaZh: TextosTopologia = {
   leyenda: {
     titulo: '如何阅读此图',
     enMarcha: '带流动虚线的线条：目标正在运行',
-    apagado: '静止的淡色线条：目标已停止或未安装',
+    apagado: '静止的淡色线：该步骤已停止、未安装或没有请求到达',
     error: '红色线条：目标出错',
     env: '指向数据库和服务的连线来自每个项目 .env 中的声明（仅名称，绝不读取值）。如果缺少连线或多出连线，请修正该项目的 .env。',
   },

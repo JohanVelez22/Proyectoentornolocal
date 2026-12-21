@@ -286,7 +286,11 @@ export async function herramientas(
 /** node.exe del proyecto; error claro si no hay Node. */
 export function nodeExe(d: Pick<DepsPasos, 'runtimes'>, h: Herramientas): string {
   if (!h.versiones.node) {
-    throw new Error('No hay Node instalado para este proyecto: instálelo desde Servicios.');
+    throw new ErrorWolf(
+      'runtimes.falta_runtime',
+      'No hay Node instalado para este proyecto: instálelo desde Servicios.',
+      { nombre: 'Node.js' },
+    );
   }
   return path.join(d.runtimes.rutaBin('node', h.versiones.node), nombreEjecutable('node'));
 }
@@ -309,7 +313,11 @@ export function cliNpm(
 /** python.exe del runtime del proyecto; error claro si no hay Python. */
 export function pythonExe(d: Pick<DepsPasos, 'runtimes'>, h: Herramientas): string {
   if (!h.versiones.python) {
-    throw new Error('No hay Python instalado para este proyecto: instálelo desde Servicios.');
+    throw new ErrorWolf(
+      'runtimes.falta_runtime',
+      'No hay Python instalado para este proyecto: instálelo desde Servicios.',
+      { nombre: 'Python' },
+    );
   }
   return path.join(d.runtimes.rutaBin('python', h.versiones.python), nombreEjecutable('python'));
 }

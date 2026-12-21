@@ -307,7 +307,8 @@ export const r21Es = {
   },
   pruebasProyecto: {
     que: 'Busca las pruebas que trae el proyecto (los archivos y comandos que comprueban que su código funciona) y las ejecuta por usted.',
-    archivosTxt: (n: number): string => `${n} archivos de prueba`,
+    archivosTxt: (n: number): string =>
+      n === 1 ? '1 archivo de prueba' : `${n} archivos de prueba`,
     vacioTitulo: 'Este proyecto todavía no tiene pruebas',
     vacio:
       'Una prueba es un archivo pequeño que comprueba que algo funciona. Con pruebas, sabrá al instante si un cambio rompió algo.',

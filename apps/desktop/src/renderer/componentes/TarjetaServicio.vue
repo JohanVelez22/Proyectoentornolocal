@@ -754,6 +754,8 @@ function cambiarRedLocal(valor: boolean): void {
   justify-content: flex-start;
   gap: var(--wc-esp-2);
   min-width: 0;
+  /* La misma altura con versión o sin ella: las tarjetas vecinas quedan a nivel. */
+  min-height: var(--wc-esp-6);
 }
 .version {
   flex: 0 1 auto;

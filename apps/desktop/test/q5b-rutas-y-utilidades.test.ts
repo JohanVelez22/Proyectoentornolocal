@@ -271,7 +271,7 @@ describe('Proyectos sin vista «Diagrama» aparte', () => {
     expect(f).not.toContain('DiagramaServicios');
   });
 
-  it('DiagramaServicios ya no existe y el título de la sección de cada sitio es «Diagrama»', () => {
+  it('DiagramaServicios ya no existe y el título de la sección de cada sitio es «Diagrama de servicios»', () => {
     const dir = path.join(__dirname, '..', 'src', 'renderer', 'componentes');
     expect(() => readFileSync(path.join(dir, 'DiagramaServicios.vue'), 'utf8')).toThrow();
     const sec = readFileSync(path.join(dir, 'SeccionTopologiaSitio.vue'), 'utf8');

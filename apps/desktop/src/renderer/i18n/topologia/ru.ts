@@ -17,8 +17,7 @@ export const topologiaRu: TextosTopologia = {
   estados: {
     encendido: 'Работает',
     iniciando: 'Запускается',
-    apagado:
-      'Неподвижная бледная линия: этот шаг остановлен, не установлен или до него ничего не доходит',
+    apagado: 'Остановлен',
     error: 'Ошибка',
     externo: 'Внешний',
     noInstalado: 'Не установлен',
@@ -42,7 +41,7 @@ export const topologiaRu: TextosTopologia = {
   puerto: (p: number) => `порт ${p}`,
   abrirProyecto: (dominio: string) => `Открыть карточку ${dominio}`,
   abrirVersiones: (nombre: string) => `Показать версии ${nombre}`,
-  seccion: 'Схема',
+  seccion: 'Схема служб',
   mostrar: 'Показать схему',
   ocultar: 'Скрыть',
   seccionAyuda: 'Путь этого проекта: веб-сервер, среда выполнения и используемые сервисы.',
@@ -62,7 +61,8 @@ export const topologiaRu: TextosTopologia = {
   leyenda: {
     titulo: 'Как читать диаграмму',
     enMarcha: 'Линия с бегущим штрихом: цель работает',
-    apagado: 'Неподвижная бледная линия: цель остановлена или не установлена',
+    apagado:
+      'Неподвижная бледная линия: этот шаг остановлен, не установлен или до него ничего не доходит',
     error: 'Красная линия: у цели ошибка',
     env: 'Связи с базами данных и службами берутся из того, что объявлено в .env каждого проекта (только имена, никогда значения). Если связи не хватает или она лишняя, исправьте .env проекта.',
   },

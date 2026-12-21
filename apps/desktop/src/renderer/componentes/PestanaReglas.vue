@@ -367,7 +367,7 @@ function pedirEscritura(): void {
             ></template>
             {{ t.guardarCambios }}
           </NButton>
-          <NButton type="info" ghost data-ficha :disabled="!leido" @click="anadirFicha">
+          <NButton v-if="leido" type="info" ghost data-ficha @click="anadirFicha">
             <template #icon
               ><NIcon><Add /></NIcon
             ></template>

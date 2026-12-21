@@ -532,7 +532,7 @@ function instalarCertificado(): void {
                 >{{ textos.primerosPasos.https.instalar }}</NButton
               >
               <NButton
-                v-if="!DEL_ENTORNO.includes(h.tipo)"
+                v-else-if="!DEL_ENTORNO.includes(h.tipo)"
                 size="small"
                 type="success"
                 ghost

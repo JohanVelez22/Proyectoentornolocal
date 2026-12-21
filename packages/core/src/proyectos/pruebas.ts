@@ -513,6 +513,8 @@ const ResultadoPruebasSchema = z.object({
   salida: z.array(z.string()).max(400),
   /** Motivo si no se pudo lanzar (sin rutas ni secretos: ya saneado). */
   mensaje: z.string().max(2000).optional(),
+  /** Programa que falta instalar (Node.js, Python…): la interfaz ofrece instalarlo. */
+  faltaPrograma: z.string().max(40).optional(),
 });
 export type ResultadoPruebas = z.infer<typeof ResultadoPruebasSchema>;
 
@@ -780,6 +782,7 @@ export class PruebasSitios {
     let codigo: number | null = null;
     let estado: ResultadoPruebas['estado'];
     let mensaje: string | undefined;
+    let faltaPrograma: string | undefined;
     try {
       const r = await this.d.lanzar(s, [...det.comando], {
         senal: corrida.control.signal,
@@ -798,6 +801,8 @@ export class PruebasSitios {
       estado = corrida.control.signal.aborted ? 'cancelada' : 'error';
       if (estado === 'error') {
         mensaje = ocultar(sanear(e instanceof Error ? e.message : String(e)), secretos);
+        if (e instanceof ErrorWolf && e.codigo === 'runtimes.falta_runtime')
+          faltaPrograma = String(e.datos?.['nombre'] ?? '') || undefined;
       }
     }
     enviar();
@@ -817,6 +822,7 @@ export class PruebasSitios {
       ...(nombres.length ? { nombresFallidas: nombres } : {}),
       salida: corrida.salida.slice(-MAX_LINEAS_GUARDADAS),
       ...(mensaje ? { mensaje } : {}),
+      ...(faltaPrograma ? { faltaPrograma } : {}),
     };
     await this.guardar(sitioId, resultado).catch((e: unknown) =>
       console.error('No se pudo guardar el resultado de las pruebas:', e),

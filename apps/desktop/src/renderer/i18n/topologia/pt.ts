@@ -17,7 +17,7 @@ export const topologiaPt: TextosTopologia = {
   estados: {
     encendido: 'Em execução',
     iniciando: 'Iniciando',
-    apagado: 'Linha parada e tênue: esse passo está desligado, não instalado ou nada chega a ele',
+    apagado: 'Parado',
     error: 'Erro',
     externo: 'Externo',
     noInstalado: 'Não instalado',
@@ -42,7 +42,7 @@ export const topologiaPt: TextosTopologia = {
   puerto: (p: number) => `porta ${p}`,
   abrirProyecto: (dominio: string) => `Abrir o cartão de ${dominio}`,
   abrirVersiones: (nombre: string) => `Ver as versões de ${nombre}`,
-  seccion: 'Diagrama',
+  seccion: 'Diagrama de serviços',
   mostrar: 'Ver diagrama',
   ocultar: 'Ocultar',
   seccionAyuda: 'O caminho deste projeto: servidor web, runtime e os serviços que usa.',
@@ -62,7 +62,7 @@ export const topologiaPt: TextosTopologia = {
   leyenda: {
     titulo: 'Como ler o diagrama',
     enMarcha: 'Linha com traço em movimento: o destino está em execução',
-    apagado: 'Linha parada e fraca: o destino está desligado ou não instalado',
+    apagado: 'Linha parada e tênue: esse passo está desligado, não instalado ou nada chega a ele',
     error: 'Linha vermelha: o destino tem um erro',
     env: 'Os vínculos com bancos de dados e serviços vêm do que o .env de cada projeto declara (só os nomes, nunca os valores). Se faltar um vínculo ou houver um a mais, corrija o .env do projeto.',
   },

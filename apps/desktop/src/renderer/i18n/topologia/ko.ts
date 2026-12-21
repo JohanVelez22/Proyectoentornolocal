@@ -17,8 +17,7 @@ export const topologiaKo: TextosTopologia = {
   estados: {
     encendido: '실행 중',
     iniciando: '시작 중',
-    apagado:
-      '움직이지 않는 흐린 선: 해당 단계가 중지되었거나 설치되지 않았거나 아무것도 도달하지 않음',
+    apagado: '중지됨',
     error: '오류',
     externo: '외부',
     noInstalado: '설치되지 않음',
@@ -42,7 +41,7 @@ export const topologiaKo: TextosTopologia = {
   puerto: (p: number) => `포트 ${p}`,
   abrirProyecto: (dominio: string) => `${dominio} 카드 열기`,
   abrirVersiones: (nombre: string) => `${nombre} 버전 보기`,
-  seccion: '다이어그램',
+  seccion: '서비스 다이어그램',
   mostrar: '다이어그램 보기',
   ocultar: '숨기기',
   seccionAyuda: '이 프로젝트의 경로: 웹 서버, 런타임, 사용하는 서비스.',
@@ -62,7 +61,8 @@ export const topologiaKo: TextosTopologia = {
   leyenda: {
     titulo: '다이어그램 보는 법',
     enMarcha: '점선이 움직이는 선: 대상이 실행 중',
-    apagado: '멈춘 흐린 선: 대상이 꺼져 있거나 설치되지 않음',
+    apagado:
+      '움직이지 않는 흐린 선: 해당 단계가 중지되었거나 설치되지 않았거나 아무것도 도달하지 않음',
     error: '빨간 선: 대상에 오류 있음',
     env: '데이터베이스와 서비스로의 연결은 각 프로젝트의 .env에 선언된 내용에서 가져옵니다(이름만, 값은 절대 읽지 않음). 연결이 빠졌거나 불필요하면 프로젝트의 .env를 수정하세요.',
   },

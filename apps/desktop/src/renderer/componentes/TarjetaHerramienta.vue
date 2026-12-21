@@ -413,6 +413,8 @@ watch(
   justify-content: flex-start;
   gap: var(--wc-esp-2);
   min-width: 0;
+  /* La misma altura con versión o sin ella: las tarjetas vecinas quedan a nivel. */
+  min-height: var(--wc-esp-6);
 }
 /* Como en TarjetaServicio: el estado va primero, bajo el nombre y a la izquierda. */
 .estado,
@@ -443,7 +445,10 @@ watch(
   color: var(--wc-etiqueta-seccion);
 }
 .datos dd {
-  margin: 2px 0 0;
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  margin: 0;
   font-family: var(--fuente-mono);
   font-size: var(--wc-texto-sm);
 }

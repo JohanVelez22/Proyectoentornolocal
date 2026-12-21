@@ -1065,7 +1065,7 @@ function abrirCarpeta(): void {
 .receta {
   display: flex;
   align-items: center;
-  gap: var(--wc-esp-2);
+  gap: var(--wc-esp-3);
   /* El mismo alto de fila que el resto de la ficha. */
   min-height: var(--wc-esp-8);
   font-size: var(--wc-texto-sm);

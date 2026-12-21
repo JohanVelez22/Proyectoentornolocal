@@ -17,7 +17,7 @@ export const topologiaHi: TextosTopologia = {
   estados: {
     encendido: 'चल रहा है',
     iniciando: 'शुरू हो रहा है',
-    apagado: 'स्थिर हल्की रेखा: वह चरण बंद है, इंस्टॉल नहीं है या उस तक कुछ नहीं पहुँचता',
+    apagado: 'बंद',
     error: 'त्रुटि',
     externo: 'बाहरी',
     noInstalado: 'इंस्टॉल नहीं',
@@ -41,7 +41,7 @@ export const topologiaHi: TextosTopologia = {
   puerto: (p: number) => `पोर्ट ${p}`,
   abrirProyecto: (dominio: string) => `${dominio} का कार्ड खोलें`,
   abrirVersiones: (nombre: string) => `${nombre} के संस्करण देखें`,
-  seccion: 'आरेख',
+  seccion: 'सेवाओं का आरेख',
   mostrar: 'आरेख देखें',
   ocultar: 'छिपाएँ',
   seccionAyuda: 'इस प्रोजेक्ट का रास्ता: वेब सर्वर, रनटाइम और इसकी सेवाएँ।',
@@ -61,7 +61,7 @@ export const topologiaHi: TextosTopologia = {
   leyenda: {
     titulo: 'डायग्राम कैसे पढ़ें',
     enMarcha: 'चलती धारी वाली रेखा: लक्ष्य चल रहा है',
-    apagado: 'स्थिर, धुंधली रेखा: लक्ष्य बंद है या इंस्टॉल नहीं है',
+    apagado: 'स्थिर हल्की रेखा: वह चरण बंद है, इंस्टॉल नहीं है या उस तक कुछ नहीं पहुँचता',
     error: 'लाल रेखा: लक्ष्य में त्रुटि है',
     env: 'डेटाबेस और सेवाओं के लिंक हर प्रोजेक्ट की .env में घोषित जानकारी से आते हैं (केवल नाम, मान कभी नहीं)। कोई लिंक छूटा हो या अतिरिक्त हो, तो प्रोजेक्ट की .env ठीक करें।',
   },

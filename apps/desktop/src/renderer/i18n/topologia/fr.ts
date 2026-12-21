@@ -17,7 +17,7 @@ export const topologiaFr: TextosTopologia = {
   estados: {
     encendido: 'En marche',
     iniciando: 'Démarrage',
-    apagado: 'Ligne fixe et pâle : cette étape est arrêtée, non installée ou rien ne l’atteint',
+    apagado: 'Arrêté',
     error: 'Erreur',
     externo: 'Externe',
     noInstalado: 'Non installé',
@@ -42,7 +42,7 @@ export const topologiaFr: TextosTopologia = {
   puerto: (p: number) => `port ${p}`,
   abrirProyecto: (dominio: string) => `Ouvrir la carte de ${dominio}`,
   abrirVersiones: (nombre: string) => `Voir les versions de ${nombre}`,
-  seccion: 'Diagramme',
+  seccion: 'Diagramme des services',
   mostrar: 'Voir le diagramme',
   ocultar: 'Masquer',
   seccionAyuda: 'Le chemin de ce projet : serveur web, runtime et services utilisés.',
@@ -62,7 +62,7 @@ export const topologiaFr: TextosTopologia = {
   leyenda: {
     titulo: 'Comment lire le diagramme',
     enMarcha: 'Ligne avec un trait en mouvement : la cible est en marche',
-    apagado: 'Ligne fixe et pâle : la cible est arrêtée ou non installée',
+    apagado: 'Ligne fixe et pâle : cette étape est arrêtée, non installée ou rien ne l’atteint',
     error: 'Ligne rouge : la cible a une erreur',
     env: 'Les liens vers les bases de données et les services viennent de ce que déclare le .env de chaque projet (uniquement les noms, jamais les valeurs). S’il manque un lien ou s’il y en a un en trop, corrigez le .env du projet.',
   },

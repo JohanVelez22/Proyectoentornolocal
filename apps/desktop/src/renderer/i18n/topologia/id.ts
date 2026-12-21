@@ -17,8 +17,7 @@ export const topologiaId: TextosTopologia = {
   estados: {
     encendido: 'Berjalan',
     iniciando: 'Memulai',
-    apagado:
-      'Garis diam dan pudar: langkah itu berhenti, belum terpasang, atau tidak ada yang sampai',
+    apagado: 'Berhenti',
     error: 'Galat',
     externo: 'Eksternal',
     noInstalado: 'Belum terpasang',
@@ -42,7 +41,7 @@ export const topologiaId: TextosTopologia = {
   puerto: (p: number) => `port ${p}`,
   abrirProyecto: (dominio: string) => `Buka kartu ${dominio}`,
   abrirVersiones: (nombre: string) => `Lihat versi ${nombre}`,
-  seccion: 'Diagram',
+  seccion: 'Diagram layanan',
   mostrar: 'Lihat diagram',
   ocultar: 'Sembunyikan',
   seccionAyuda: 'Jalur proyek ini: server web, runtime, dan layanan yang dipakai.',
@@ -62,7 +61,8 @@ export const topologiaId: TextosTopologia = {
   leyenda: {
     titulo: 'Cara membaca diagram',
     enMarcha: 'Garis dengan goresan bergerak: target sedang berjalan',
-    apagado: 'Garis diam dan pudar: target mati atau belum terpasang',
+    apagado:
+      'Garis diam dan pudar: langkah itu berhenti, belum terpasang, atau tidak ada yang sampai',
     error: 'Garis merah: target mengalami error',
     env: 'Tautan ke basis data dan layanan berasal dari yang dideklarasikan .env tiap proyek (hanya nama, tidak pernah nilai). Jika ada tautan yang kurang atau berlebih, perbaiki .env proyek.',
   },

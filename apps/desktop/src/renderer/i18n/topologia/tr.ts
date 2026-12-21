@@ -17,7 +17,7 @@ export const topologiaTr: TextosTopologia = {
   estados: {
     encendido: 'Çalışıyor',
     iniciando: 'Başlatılıyor',
-    apagado: 'Hareketsiz soluk çizgi: o adım durmuş, kurulu değil ya da ona hiçbir şey ulaşmıyor',
+    apagado: 'Durduruldu',
     error: 'Hata',
     externo: 'Harici',
     noInstalado: 'Yüklü değil',
@@ -41,7 +41,7 @@ export const topologiaTr: TextosTopologia = {
   puerto: (p: number) => `bağlantı noktası ${p}`,
   abrirProyecto: (dominio: string) => `${dominio} kartını aç`,
   abrirVersiones: (nombre: string) => `${nombre} sürümlerini gör`,
-  seccion: 'Diyagram',
+  seccion: 'Hizmet diyagramı',
   mostrar: 'Diyagramı gör',
   ocultar: 'Gizle',
   seccionAyuda: 'Bu projenin yolu: web sunucusu, çalışma ortamı ve kullandığı hizmetler.',
@@ -61,7 +61,7 @@ export const topologiaTr: TextosTopologia = {
   leyenda: {
     titulo: 'Diyagram nasıl okunur',
     enMarcha: 'Hareket eden çizgili hat: hedef çalışıyor',
-    apagado: 'Duran, soluk hat: hedef durdurulmuş veya kurulmamış',
+    apagado: 'Hareketsiz soluk çizgi: o adım durmuş, kurulu değil ya da ona hiçbir şey ulaşmıyor',
     error: 'Kırmızı hat: hedefte hata var',
     env: 'Veritabanı ve hizmet bağlantıları, her projenin .env dosyasında bildirdiklerinden gelir (yalnızca adlar, asla değerler). Bir bağlantı eksikse veya fazlaysa projenin .env dosyasını düzeltin.',
   },

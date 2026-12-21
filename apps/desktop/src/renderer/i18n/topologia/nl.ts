@@ -17,7 +17,7 @@ export const topologiaNl: TextosTopologia = {
   estados: {
     encendido: 'Actief',
     iniciando: 'Starten',
-    apagado: 'Stilstaande, vage lijn: die stap is gestopt, niet geïnstalleerd of er komt niets aan',
+    apagado: 'Gestopt',
     error: 'Fout',
     externo: 'Extern',
     noInstalado: 'Niet geïnstalleerd',
@@ -41,7 +41,7 @@ export const topologiaNl: TextosTopologia = {
   puerto: (p: number) => `poort ${p}`,
   abrirProyecto: (dominio: string) => `Kaart van ${dominio} openen`,
   abrirVersiones: (nombre: string) => `Versies van ${nombre} bekijken`,
-  seccion: 'Diagram',
+  seccion: 'Servicediagram',
   mostrar: 'Diagram bekijken',
   ocultar: 'Verbergen',
   seccionAyuda: 'Het pad van dit project: webserver, runtime en de gebruikte services.',
@@ -61,7 +61,7 @@ export const topologiaNl: TextosTopologia = {
   leyenda: {
     titulo: 'Zo lees je het diagram',
     enMarcha: 'Lijn met bewegend streepje: het doel draait',
-    apagado: 'Stilstaande, vage lijn: het doel is gestopt of niet geïnstalleerd',
+    apagado: 'Stilstaande, vage lijn: die stap is gestopt, niet geïnstalleerd of er komt niets aan',
     error: 'Rode lijn: het doel heeft een fout',
     env: 'De koppelingen naar databases en services komen uit wat de .env van elk project declareert (alleen de namen, nooit de waarden). Ontbreekt er een koppeling of is er een te veel, pas dan de .env van het project aan.',
   },

@@ -148,6 +148,30 @@ describe('Pruebas del proyecto', () => {
     expect(solicitudes.editarIa!.texto).toContain('Tests\\VentaTest::test_total');
   });
 
+  it('si falta el programa lo dice en su idioma y ofrece instalarlo', async () => {
+    const estado = vi.fn(async () =>
+      estadoPruebas({
+        ultimo: {
+          ejecutor: 'node',
+          comando: ['node', '--test'],
+          inicio: '2026-12-20T10:00:00.000Z',
+          duracionMs: 9,
+          codigo: null,
+          estado: 'error',
+          pasadas: null,
+          fallidas: null,
+          salida: [],
+          mensaje: 'texto del núcleo',
+          faltaPrograma: 'Node.js',
+        },
+      }),
+    );
+    await montar(SeccionPruebasSitio, { pruebas: { estado } });
+    await abrir();
+    expect(document.body.textContent).toContain('No hay Node.js instalado');
+    expect(q('pruebas-instalar-programa')).not.toBeNull();
+  });
+
   it('si usarían la base real, no se pueden ejecutar', async () => {
     const estado = vi.fn(async () => estadoPruebas({ base: 'bloqueada' }));
     await montar(SeccionPruebasSitio, { pruebas: { estado } });
@@ -168,7 +192,7 @@ describe('Git en la tarjeta del proyecto', () => {
       remoto: 'https://github.com/a/b.git',
       ...git,
     }));
-    const novedades = vi.fn(async (_id: string, _ahora?: boolean) => ({
+    const novedades = vi.fn<(id: string, ahora?: boolean) => Promise<unknown>>(async () => ({
       repo: { id: 's1', estado: 'al_dia', commits: 0, revisado, entrantes: [] },
       github,
     }));

@@ -17,7 +17,7 @@ export const topologiaIt: TextosTopologia = {
   estados: {
     encendido: 'In esecuzione',
     iniciando: 'Avvio',
-    apagado: 'Linea ferma e tenue: quel passaggio è spento, non installato o non gli arriva nulla',
+    apagado: 'Arrestato',
     error: 'Errore',
     externo: 'Esterno',
     noInstalado: 'Non installato',
@@ -42,7 +42,7 @@ export const topologiaIt: TextosTopologia = {
   puerto: (p: number) => `porta ${p}`,
   abrirProyecto: (dominio: string) => `Apri la scheda di ${dominio}`,
   abrirVersiones: (nombre: string) => `Vedi le versioni di ${nombre}`,
-  seccion: 'Diagramma',
+  seccion: 'Diagramma dei servizi',
   mostrar: 'Vedi diagramma',
   ocultar: 'Nascondi',
   seccionAyuda: 'Il percorso di questo progetto: server web, runtime e servizi che usa.',
@@ -62,7 +62,7 @@ export const topologiaIt: TextosTopologia = {
   leyenda: {
     titulo: 'Come leggere il diagramma',
     enMarcha: 'Linea con tratto in movimento: la destinazione è in esecuzione',
-    apagado: 'Linea ferma e tenue: la destinazione è spenta o non installata',
+    apagado: 'Linea ferma e tenue: quel passaggio è spento, non installato o non gli arriva nulla',
     error: 'Linea rossa: la destinazione ha un errore',
     env: 'I collegamenti a database e servizi derivano da ciò che dichiara il .env di ciascun progetto (solo i nomi, mai i valori). Se un collegamento manca o è di troppo, correggi il .env del progetto.',
   },

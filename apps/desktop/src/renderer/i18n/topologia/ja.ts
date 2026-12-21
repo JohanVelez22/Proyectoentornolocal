@@ -17,7 +17,7 @@ export const topologiaJa: TextosTopologia = {
   estados: {
     encendido: '実行中',
     iniciando: '起動中',
-    apagado: '動かない薄い線：その段階は停止中、未インストール、または何も届いていません',
+    apagado: '停止',
     error: 'エラー',
     externo: '外部',
     noInstalado: '未インストール',
@@ -41,7 +41,7 @@ export const topologiaJa: TextosTopologia = {
   puerto: (p: number) => `ポート ${p}`,
   abrirProyecto: (dominio: string) => `${dominio} のカードを開く`,
   abrirVersiones: (nombre: string) => `${nombre} のバージョンを表示`,
-  seccion: 'ダイアグラム',
+  seccion: 'サービス図',
   mostrar: 'ダイアグラムを表示',
   ocultar: '非表示',
   seccionAyuda: 'このプロジェクトの経路：Web サーバー、ランタイム、使用するサービス。',
@@ -61,7 +61,7 @@ export const topologiaJa: TextosTopologia = {
   leyenda: {
     titulo: '図の見方',
     enMarcha: '破線が流れる線: 接続先は稼働中',
-    apagado: '動かない薄い線: 接続先は停止中または未インストール',
+    apagado: '動かない薄い線：その段階は停止中、未インストール、または何も届いていません',
     error: '赤い線: 接続先でエラーが発生',
     env: 'データベースやサービスへのリンクは、各プロジェクトの .env の宣言から取得しています（名前のみで、値は読みません）。リンクが足りない、または余分な場合は、プロジェクトの .env を修正してください。',
   },

@@ -268,6 +268,7 @@ function quitar(p: ProcesoProyectoPublico): void {
   <div class="procesos">
     <div class="cabecera">
       <span class="titulo">{{ t.titulo }}</span>
+      <span v-if="!sitio.procesos.length" class="vacio">{{ t.ninguno }}</span>
       <NButton size="tiny" type="success" ghost @click="nuevo">
         <template #icon
           ><NIcon><Add /></NIcon
@@ -275,8 +276,7 @@ function quitar(p: ProcesoProyectoPublico): void {
         {{ t.agregar }}
       </NButton>
     </div>
-    <p v-if="!sitio.procesos.length" class="vacio">{{ t.ninguno }}</p>
-    <ul v-else class="lista">
+    <ul v-if="sitio.procesos.length" class="lista">
       <li
         v-for="p in sitio.procesos"
         :key="p.id"
@@ -458,7 +458,12 @@ function quitar(p: ProcesoProyectoPublico): void {
 .cabecera {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: var(--wc-esp-3);
+  min-height: var(--wc-esp-8);
+}
+.cabecera > .n-button {
+  margin-left: auto;
+  flex: none;
 }
 .titulo {
   font-size: 12px;
@@ -466,9 +471,8 @@ function quitar(p: ProcesoProyectoPublico): void {
   opacity: 0.76;
 }
 .vacio {
-  margin: 0;
-  font-size: 12px;
-  opacity: 0.72;
+  font-size: var(--wc-texto-sm);
+  color: var(--wc-texto-secundario);
 }
 .lista {
   margin: 0;

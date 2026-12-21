@@ -38,6 +38,13 @@ const EXCEPCIONES_LINEA: { archivo: string; patron: string; linea: string; motiv
       'Q11: clave de la tabla lenguaje→extensión de «Guardar como archivo»: es la etiqueta de un ' +
       'bloque de código (```powershell) para sugerir «codigo.ps1»; no ejecuta nada.',
   },
+  {
+    archivo: 'chat/archivoPedido.ts',
+    patron: 'PowerShell',
+    linea:
+      'const ordenes = /^(?:sh|bash|zsh|shell|console|ps1?|powershell|pwsh|bat|batch|cmd)$/i;',
+    motivo: 'Etiqueta de lenguaje de un bloque de código Markdown; no ejecuta nada.',
+  },
 ];
 
 export function lineaPermitida(archivo: string, patron: string, linea: string): boolean {

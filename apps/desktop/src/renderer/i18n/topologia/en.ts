@@ -17,7 +17,7 @@ export const topologiaEn: TextosTopologia = {
   estados: {
     encendido: 'Running',
     iniciando: 'Starting',
-    apagado: 'Still, faint line: that step is stopped, not installed or nothing reaches it',
+    apagado: 'Stopped',
     error: 'Error',
     externo: 'External',
     noInstalado: 'Not installed',
@@ -41,7 +41,7 @@ export const topologiaEn: TextosTopologia = {
   puerto: (p: number) => `port ${p}`,
   abrirProyecto: (dominio: string) => `Open the card of ${dominio}`,
   abrirVersiones: (nombre: string) => `View the versions of ${nombre}`,
-  seccion: 'Diagram',
+  seccion: 'Service diagram',
   mostrar: 'View diagram',
   ocultar: 'Hide',
   seccionAyuda: 'This project’s path: web server, runtime and the services it uses.',
@@ -61,7 +61,7 @@ export const topologiaEn: TextosTopologia = {
   leyenda: {
     titulo: 'How to read the diagram',
     enMarcha: 'Line with a moving dash: the target is running',
-    apagado: 'Still, faint line: the target is stopped or not installed',
+    apagado: 'Still, faint line: that step is stopped, not installed or nothing reaches it',
     error: 'Red line: the target has an error',
     env: 'The links to databases and services come from what each project’s .env declares (names only, never values). If a link is missing or extra, fix the project’s .env.',
   },

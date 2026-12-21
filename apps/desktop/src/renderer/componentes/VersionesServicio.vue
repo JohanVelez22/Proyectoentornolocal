@@ -291,7 +291,8 @@ function pedirBorrarRespaldo(r: RespaldoDatos): void {
         </NButton>
       </div>
     </div>
-    <p class="descripcion">{{ t.ayuda[v.tabla?.interruptor ?? 'ninguno'] }}</p>
+    <!-- Mientras carga se guarda el hueco: decir «no hay nada que encender» sería falso en Nginx. -->
+    <p class="descripcion">{{ v.tabla ? t.ayuda[v.tabla.interruptor] : '\u00a0' }}</p>
     <NAlert
       v-if="v.todas"
       type="warning"

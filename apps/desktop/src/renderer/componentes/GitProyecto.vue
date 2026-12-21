@@ -286,7 +286,7 @@ function abrirRemoto(): void {
       <template #trigger>
         <NButton
           size="tiny"
-          type="warning"
+          type="primary"
           ghost
           data-testid="guardar-subir"
           @click="abrirRepositorio('cambios')"

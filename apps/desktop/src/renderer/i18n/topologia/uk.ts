@@ -17,8 +17,7 @@ export const topologiaUk: TextosTopologia = {
   estados: {
     encendido: 'Працює',
     iniciando: 'Запускається',
-    apagado:
-      'Нерухома бліда лінія: цей крок зупинено, не встановлено або до нього нічого не доходить',
+    apagado: 'Зупинено',
     error: 'Помилка',
     externo: 'Зовнішній',
     noInstalado: 'Не встановлено',
@@ -42,7 +41,7 @@ export const topologiaUk: TextosTopologia = {
   puerto: (p: number) => `порт ${p}`,
   abrirProyecto: (dominio: string) => `Відкрити картку ${dominio}`,
   abrirVersiones: (nombre: string) => `Показати версії ${nombre}`,
-  seccion: 'Схема',
+  seccion: 'Схема служб',
   mostrar: 'Показати схему',
   ocultar: 'Сховати',
   seccionAyuda:
@@ -63,7 +62,8 @@ export const topologiaUk: TextosTopologia = {
   leyenda: {
     titulo: 'Як читати діаграму',
     enMarcha: 'Лінія з рухомим штрихом: ціль працює',
-    apagado: 'Нерухома бліда лінія: ціль зупинена або не встановлена',
+    apagado:
+      'Нерухома бліда лінія: цей крок зупинено, не встановлено або до нього нічого не доходить',
     error: 'Червона лінія: у цілі помилка',
     env: 'Зв’язки з базами даних і службами беруться з того, що оголошено в .env кожного проєкту (лише назви, ніколи значення). Якщо зв’язку бракує або він зайвий, виправте .env проєкту.',
   },

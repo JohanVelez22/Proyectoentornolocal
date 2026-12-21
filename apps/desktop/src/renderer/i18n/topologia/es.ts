@@ -19,7 +19,7 @@ export const topologiaEs = {
   estados: {
     encendido: 'En marcha',
     iniciando: 'Iniciando',
-    apagado: 'Línea quieta y tenue: ese paso está apagado, sin instalar o no le llega nada',
+    apagado: 'Apagado',
     error: 'Error',
     externo: 'Externo',
     noInstalado: 'Sin instalar',
@@ -44,7 +44,7 @@ export const topologiaEs = {
   puerto: (p: number) => `puerto ${p}`,
   abrirProyecto: (dominio: string) => `Abrir la tarjeta de ${dominio}`,
   abrirVersiones: (nombre: string) => `Ver las versiones de ${nombre}`,
-  seccion: 'Diagrama',
+  seccion: 'Diagrama de servicios',
   mostrar: 'Ver diagrama',
   ocultar: 'Ocultar',
   seccionAyuda: 'El camino de este proyecto: servidor web, runtime y servicios que usa.',
@@ -64,7 +64,7 @@ export const topologiaEs = {
   leyenda: {
     titulo: 'Cómo leer el diagrama',
     enMarcha: 'Línea con trazo en movimiento: el destino está en marcha',
-    apagado: 'Línea quieta y tenue: el destino está apagado o sin instalar',
+    apagado: 'Línea quieta y tenue: ese paso está apagado, sin instalar o no le llega nada',
     error: 'Línea roja: el destino tiene un error',
     env: 'Los enlaces a bases de datos y servicios salen de lo que declara el .env de cada proyecto (solo los nombres, nunca los valores). Si falta un enlace o sobra otro, corrija el .env del proyecto.',
   },

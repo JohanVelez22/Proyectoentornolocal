@@ -245,8 +245,8 @@ function pedirAyuda(): void {
     <div class="detalles">
       <div class="fila-enlaces">
         <NButton
-          text
-          size="small"
+          ghost
+          size="tiny"
           type="primary"
           data-testid="ver-detalles"
           :aria-expanded="detalles"
@@ -255,8 +255,8 @@ function pedirAyuda(): void {
           {{ detalles ? tp.ocultarDetalles : tp.verDetalles }}
         </NButton>
         <NButton
-          text
-          size="small"
+          ghost
+          size="tiny"
           type="info"
           :loading="doctor.revisando"
           data-testid="hallazgo-comprobar"

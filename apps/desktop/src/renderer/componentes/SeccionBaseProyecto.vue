@@ -144,7 +144,11 @@ function respaldar(): void {
   <section class="seccion-base" :aria-label="t.titulo" data-testid="seccion-base-proyecto">
     <div class="cabeza">
       <span class="etiqueta">{{ t.titulo }}</span>
-      <div v-if="fila" class="detalle">
+      <!-- Sin base: el motivo, en la misma línea, como las demás filas de la ficha. -->
+      <div v-if="!base && explicacion" class="detalle">
+        <span class="tenue" data-testid="base-explicacion">{{ explicacion }}</span>
+      </div>
+      <div v-else-if="fila" class="detalle">
         <template v-if="base">
           <LogoTecnologia v-if="servicio" :id="servicio" :tamano="16" />
           <span class="motor">{{ nombreMotor }}</span>
@@ -167,7 +171,7 @@ function respaldar(): void {
         </template>
       </div>
     </div>
-    <p v-if="explicacion" class="explicacion tenue" data-testid="base-explicacion">
+    <p v-if="base && explicacion" class="explicacion tenue" data-testid="base-explicacion">
       {{ explicacion }}
     </p>
     <p v-if="base" class="origen tenue">{{ t.origen(base.origen) }}</p>
