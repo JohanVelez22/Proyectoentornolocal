@@ -72,6 +72,20 @@ Una habilidad es una guía que el Chat sigue cuando su pregunta trata de ese tem
 3. En **Contexto compartido** escriba lo que la IA debe saber siempre. Lo leen el Chat y Zen-Pas. Con un modelo en la nube viaja a ese proveedor: no escriba claves.
 4. **Herramientas MCP** lleva a conectar Claude Code, Codex, Cursor y otros con sus proyectos.
 
+#### Plugins
+
+Un plugin reúne habilidades y hooks en el formato de Claude Code. **Abrir carpeta** usa uno que ya tenga; **Desde GitHub** descarga una copia para mirarla. Antes de instalar verá todo lo que trae y nada se ejecuta hasta que usted lo decida. Si sus archivos cambian después de instalarlo, se detiene y se lo dice. Los servidores MCP que declare un plugin se usan desde Claude Code u otro agente, no desde aquí.
+
+#### Hooks
+
+Un hook es un programa (`.js`, `.php` o `.py`) que corre solo en uno de estos momentos: antes de enviar una pregunta en el Chat, al terminar una respuesta, o al aceptar un cambio de **Editar con IA** (por ejemplo, para dar formato al archivo).
+
+1. Encienda **Permitir hooks**. Viene apagado.
+2. Pulse **Añadir hook**, elija el archivo y el momento.
+3. Pulse **Revisar y aprobar**: se le enseña el contenido exacto. Léalo antes de aprobar, porque un hook puede hacer en este equipo lo mismo que usted.
+
+Si el archivo cambia después, el permiso deja de valer y se le pregunta otra vez. **Quitar permiso** lo detiene sin borrarlo.
+
 ### 7. Combos de IA (`IA → Combos`)
 
 Un combo agrupa un proveedor (de **Nube**, o LM Studio añadido con **Usar en combos**), un modelo y un agente, y hasta 3 proveedores de **respaldo** por si el principal falla. Cada combo ocupa todo el ancho de la vista, también al ver el resultado de una prueba.

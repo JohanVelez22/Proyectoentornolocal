@@ -6,19 +6,56 @@ Este capítulo explica los requisitos del equipo, cómo instalar y abrir **WolfC
 
 ## Requisitos del equipo
 
-- **Sistema operativo:** Windows 10 u 11 de 64 bits (para descomprimir respaldos `.rar` o `.7z` se usa el `tar.exe` de Windows 11).
+- **Sistema operativo:**
+  - **Windows** 10 u 11 de 64 bits (para descomprimir respaldos `.rar` o `.7z` se usa el `tar.exe` de Windows 11).
+  - **Linux** de 64 bits con escritorio: Ubuntu 22.04, Debian 12, Fedora 40 o posteriores, y las demás distribuciones de su época. Procesadores x64 y ARM.
+  - **macOS** 13 o posterior, con chip de Apple o Intel.
 - **Conexión a internet:** necesaria para descargar versiones de servicios desde sus fuentes oficiales, abrir túneles públicos o descargar modelos de IA. Una vez instalados, los sitios locales y la pantalla **Herramientas** funcionan sin conexión.
-- **Permisos:** la instalación es por usuario. Solo se pide permiso de administrador de Windows (UAC) cuando modifica el archivo `hosts`, instala herramientas del sistema (como Visual C++ o Build Tools) o ejecuta comandos opcionales del cortafuegos.
+- **Permisos:** la instalación es por usuario. Solo se pide permiso de administrador (el aviso UAC de Windows o la contraseña del sistema en Linux y macOS) cuando modifica el archivo `hosts`, instala herramientas del sistema (como Visual C++ o Build Tools) o ejecuta comandos opcionales del cortafuegos.
 
 ## Paso a paso
 
 ### 1. Instalar y abrir WolfCore Dev
+
+Los pasos siguientes son para Windows; más abajo están los de **Linux** y **macOS**.
 
 1. Descargue el instalador `WolfCore-Dev-Setup-<versión>.exe` de la página oficial de versiones del proyecto.
 2. Compruebe su huella SHA-256 (apartado siguiente). Es un minuto y le asegura que el archivo es el que se publicó.
 3. Ejecute el instalador. Si Windows muestra el aviso azul de SmartScreen, lea antes el apartado «El aviso de Windows SmartScreen».
 4. Elija la carpeta de instalación del programa y complete el asistente.
 5. Abra **WolfCore Dev** desde el menú Inicio o el acceso directo del escritorio.
+
+#### Instalarlo en Linux
+
+1. Descargue el archivo de su distribución: **`.deb`** para Debian, Ubuntu, Linux Mint y derivadas; **`.rpm`** para Fedora y openSUSE; **`.AppImage`** para Arch y las demás. Los que terminan en `arm64` o `aarch64` son para procesadores ARM.
+2. Ábralo con el instalador de programas de su sistema, o desde la terminal:
+
+   ```
+   sudo apt install ./WolfCore-Dev-<versión>-amd64.deb
+   sudo dnf install ./WolfCore-Dev-<versión>-x86_64.rpm
+   ```
+
+   El `.AppImage` no se instala: dele permiso de ejecución (clic derecho → **Propiedades → Permitir ejecutar como programa**) y ábralo.
+3. Abra **WolfCore Dev** desde el menú de aplicaciones.
+
+La primera vez que encienda un sitio, el sistema le pedirá su contraseña para usar los puertos 80 y 443. Es un permiso que se da una sola vez.
+
+#### Instalarlo en macOS
+
+1. Descargue el `.dmg` de su equipo: `mac-arm64` para los Mac con chip de Apple (M1 y posteriores) o `mac-x64` para los de Intel. Lo dice **menú Apple → Acerca de este Mac**.
+2. Ábralo y arrastre **WolfCore Dev** a **Aplicaciones**.
+3. Ábralo desde Aplicaciones. Como todavía no está firmado por Apple, la primera vez macOS lo detiene: vaya a **Ajustes del Sistema → Privacidad y seguridad**, baje hasta el aviso sobre WolfCore Dev y pulse **Abrir igualmente**. Hágalo solo si la huella coincide con la publicada.
+
+En macOS la aplicación avisa de las versiones nuevas y abre su página, pero se instalan a mano: el sistema no deja que un programa sin firma de Apple se reemplace a sí mismo.
+
+#### Qué cambia en Linux y macOS
+
+Todo lo demás de este manual vale igual. Estas son las diferencias:
+
+- **Carpeta de datos:** `~/.local/share/WolfCoreDev` en Linux y `~/Library/Application Support/WolfCoreDev` en macOS.
+- **Programas:** salen de sus fuentes oficiales para cada sistema. PHP no publica programas ya compilados para Linux ni macOS, así que los compila WolfCore Dev desde el código oficial de php.net y los publica con su huella. No existen para esos sistemas **Apache Lounge** ni **Papercut**; en macOS tampoco **MariaDB** ni **smtp4dev**. La pantalla **Servicios** dice cuáles faltan en el suyo.
+- **Aplicaciones del sistema** (Docker, editores, agentes con ventana…): se instalan con `apt`, `dnf`, `pacman` o Homebrew. WolfCore Dev abre la terminal con la orden escrita y usted la confirma.
+- **Lo que es de Windows** (WSL, Windows Sandbox, la edición de Windows, PowerShell 7) no se muestra. En su lugar está la **Máquina desechable** (ver [10 · Herramientas](10-herramientas.md)).
 
 #### Comprobar la huella SHA-256 del instalador
 
@@ -30,6 +67,8 @@ La huella SHA-256 es un texto largo de letras y números que cambia por completo
    ```
    Get-FileHash "$env:USERPROFILE\Downloads\WolfCore-Dev-Setup-0.4.0.exe" -Algorithm SHA256
    ```
+
+   En Linux, `sha256sum <archivo>`; en macOS, `shasum -a 256 <archivo>`.
 
 3. Compare el texto de la columna `Hash` con la huella `sha256` que aparece junto al archivo en la página de versiones. Las mayúsculas y minúsculas no importan.
 4. Si es distinta, no ejecute el archivo: bórrelo y descárguelo de nuevo desde la página oficial.

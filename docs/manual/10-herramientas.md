@@ -320,6 +320,18 @@ WolfCore Dev **no integra ninguna VPN ni Tor**: es una guía para que la haga us
 - **Activarlo:** si viene apagado, pulse **Activar Windows Sandbox**: se le enseña la orden exacta, Windows pide permiso de administrador una vez y después hay que reiniciar. El equipo nunca se reinicia solo. Si prefiere hacerlo usted, abajo está **Abrir Características de Windows**, con la casilla que debe marcar; esa guía desaparece cuando ya está activado.
 - **Qué hace:** genera un archivo `.wsb` y lo abre tras mostrárselo. La carpeta va en **solo lectura** y sin red, salvo que usted lo cambie; sin GPU virtual, portapapeles compartido ni impresoras.
 
+### Máquina desechable (Linux y macOS)
+
+**Herramientas → Máquina desechable** abre un Linux completo dentro de una ventana, para probar un instalador, un script o un archivo dudoso. Al cerrarla, todo lo que pasó dentro se borra. La pantalla le lleva en cuatro pasos y cada uno se marca solo cuando está listo:
+
+1. **Comprobar el equipo:** hacen falta la virtualización del procesador y 6 GB de memoria. Si en Linux su usuario no tiene permiso para usarla, se le da la orden exacta para copiar.
+2. **Instalar QEMU**, el programa libre que hace funcionar la máquina. Se instala una sola vez.
+3. **Elegir el sistema:** **Fedora**, **Ubuntu**, **Debian** o **Arch** (este último, solo consola). La imagen se descarga del sitio oficial y se comprueba con su huella antes de usarla. Puede borrarla cuando quiera para recuperar el espacio.
+4. **Abrir:** decida si dentro habrá una carpeta suya y si tendrá red. La carpeta entra como una memoria USB de solo lectura, con una copia sin `node_modules`, `vendor` ni `.git` (hasta 450 MB): la máquina nunca toca la original.
+
+- **En los Mac con chip de Apple** puede usar también **UTM**, gratuito: la pantalla trae la guía, con **Ejecutar sin guardar cambios** para que tampoco quede nada.
+- **Debian y Arch** no publican esta imagen para procesadores ARM: en esos equipos se ofrecen Fedora y Ubuntu.
+
 ### Editar con IA (Código)
 
 Ábrala aquí o con el botón **✦** de la tarjeta del proyecto, que la abre ya en ese proyecto.

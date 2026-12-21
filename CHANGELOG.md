@@ -8,6 +8,8 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 
 ### Novedades
 
+- WolfCore Dev para Linux y macOS, con las mismas herramientas que en Windows: proyectos `.test` con su candado, servicios, bases de datos, túneles, IA y copias. En Linux se instala con `.deb` (Debian y Ubuntu), `.rpm` (Fedora) o `.AppImage` (las demás); en macOS, con un `.dmg` para los Mac con chip de Apple y otro para los de Intel. Cada pantalla habla del sistema que usted tiene.
+- «Máquina desechable», en Herramientas para Linux y macOS: un Fedora, Ubuntu, Debian o Arch completo para probar lo que no le dé confianza. La imagen se descarga de su sitio oficial, se comprueba con su huella y, al cerrar, todo se borra. En Linux se abre sola con QEMU; en los Mac con chip de Apple, con UTM y una guía de cuatro pasos.
 - «Editar con IA», en Herramientas y en el botón ✦ de cada proyecto: pida un cambio con sus palabras y la IA lo propone archivo por archivo, en rojo lo que se quita y en verde lo que se pone. Acepte o rechace todo, un archivo o un trozo suelto. Nada se escribe hasta que usted lo acepta, y siempre puede deshacerlo.
 - Vista en vivo: el proyecto funcionando al lado de los cambios, en tamaño completo, tableta o teléfono. Se actualiza al aceptar, dice los errores de la página y deja pedir que los corrija.
 - Trabaja con la IA de su equipo, con sus claves de la nube o con su suscripción (Claude Code, Codex, Gemini CLI o Qwen Code). Los `.env`, las claves y los certificados nunca se comparten.
@@ -22,9 +24,11 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 - Copias de seguridad en su nube, todo en una sola opción «Subir a la nube»: Google Drive, OneDrive, Dropbox, MEGA, pCloud o Box, directamente con su cuenta o por la aplicación de escritorio del servicio (si no la tiene, le lleva a su descarga oficial). Se inicia sesión en la página oficial del servicio (MEGA, con correo y contraseña) y la sesión queda cifrada en este equipo. Google Drive solo da acceso a los archivos que crea WolfCore Dev. Usa rclone, que se descarga con su huella oficial.
 - «Portapapeles», en Herramientas: guarda los últimos 15 textos e imágenes que copie, en cualquier programa, y los vuelve a pegar desde una ventanita con un atajo. Se activa si usted quiere, queda cifrado en este equipo y no guarda lo que un gestor de contraseñas marca como oculto.
 - «Habilidades», en IA: guías que el Chat sigue según lo que le pregunte, para que responda con método y no invente. Trae seis, deja crear las suyas, importar archivos SKILL.md y descubrir otras en GitHub. Ahí mismo está el «Contexto compartido»: lo que quiere que la IA sepa siempre.
+- «Hooks» y «Plugins», en IA › Habilidades: programas que corren solos al preguntar en el Chat, al terminar una respuesta o al aceptar un cambio de Editar con IA, y paquetes en el formato de Claude Code, desde una carpeta o desde GitHub. Vienen apagados; cada hook enseña lo que va a ejecutar y pide permiso, y si el archivo cambia después deja de correr.
+- Ramas en la fila de Git de cada proyecto: crear una, cambiar de rama y, si usted y el repositorio avanzaron a la vez, «Unir los dos…», que dice si se juntan solos o le deja elegir con qué se queda en cada archivo.
 - Las reglas de IA de cada proyecto se escriben y se guardan en la misma pantalla, con «Añadir ficha del proyecto» para que cualquier asistente conozca su proyecto.
 - Corrector de ortografía con sugerencias al pulsar con el botón derecho, también en el Chat.
-- «Certificados», en su propio apartado: qué es el candado de https://, para qué sirve, si es seguro y dónde se confía.
+- «Certificados», en su propio apartado: qué es el candado de https://, para qué sirve, si es seguro y dónde se confía. Si falta activarlo, el botón «Activar certificado» está ahí mismo.
 - «Pruebas», en cada proyecto: cuenta los archivos de prueba y los ejecuta en PHP, Node.js, Bun, Deno, Python, Django, Go, Rust, .NET, Java y Rails. Dice por su nombre las que fallaron y permite corregirlas con IA. Si no hay ninguna, explica qué son y crea la primera.
 - Buscador en Servicios y en «Sin instalar».
 
@@ -43,6 +47,7 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 - La fila de Git de cada proyecto comprueba el repositorio al abrirla y al volver a la ventana, dice si está al día y cuándo se comprobó, y trae «Guardar y subir» y «Subir».
 - Las versiones se consultan cada dos horas (antes, seis) y la lista se actualiza sola mientras está abierta.
 - Doctor vuelve a comprobar cada hallazgo después de repararlo, y lleva a la ventana exacta de las exclusiones del antivirus.
+- Traer cambios ya no obliga a guardar antes si lo que llega no toca los mismos archivos.
 - «Máquina de pruebas» reemplaza el nombre «Windows Sandbox» en las pantallas.
 
 ### Correcciones

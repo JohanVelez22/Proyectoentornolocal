@@ -1,6 +1,6 @@
 <h1 align="center">WolfCore Dev</h1>
 
-<p align="center"><strong>Su entorno de desarrollo local para Windows, todo en una sola aplicación.</strong><br />
+<p align="center"><strong>Su entorno de desarrollo local para Windows, Linux y macOS, todo en una sola aplicación.</strong><br />
 Servidor web, PHP, bases de datos, HTTPS, túneles, correo de prueba e IA, sin consolas ni configuración a mano.</p>
 
 <p align="center">
@@ -74,7 +74,7 @@ Se tomaron como referencia varias herramientas actuales y se construyó una apli
 - **Editar con IA:** pida un cambio en un proyecto, véalo en rojo y verde y acéptelo o rechácelo con el proyecto funcionando al lado. Con un modelo local, una clave de la nube o Claude Code, Codex, Gemini CLI o Qwen Code.
 - **Herramientas** sin conexión: editor de código, buscador, comparador, expresiones regulares, JSON, Markdown, cliente HTTP y WebSocket, puertos y procesos, certificados, terminal remota, editor de PDF, conversor de documentos, texto a voz, captura de pantalla, uso del disco y más.
 - **Doctor:** revisa puertos ocupados, certificados, el archivo `hosts`, el PATH, el antivirus y el cortafuegos, y propone reparaciones guiadas que solo corren con su confirmación.
-- **Registros** en vivo de Nginx, PHP, servicios, sitios y procesos; **Depuración** de `dump()` y `dd()`; avisos en la campana y notificaciones de Windows.
+- **Registros** en vivo de Nginx, PHP, servicios, sitios y procesos; **Depuración** de `dump()` y `dd()`; avisos en la campana y notificaciones del sistema.
 - Línea de órdenes `wolf` (`wolf status`, `wolf secure`, `wolf share`…), temas claros y oscuros, temas creados por usted, paleta de comandos con `Ctrl+K` y la interfaz en 16 idiomas.
 
 ## Capturas
@@ -112,13 +112,21 @@ También hay temas claros, y puede crear los suyos:
 
 ## Instalación
 
-WolfCore Dev funciona en **Windows 10 u 11 de 64 bits**. Por ahora no hay versión para macOS ni Linux.
+| Sistema                       | Archivo                                                                        |
+| ----------------------------- | ------------------------------------------------------------------------------ |
+| Windows 10 u 11 de 64 bits    | `WolfCore-Dev-Setup-<versión>.exe`                                             |
+| Debian, Ubuntu y derivadas    | `WolfCore-Dev-<versión>-amd64.deb` (ARM: `arm64.deb`)                          |
+| Fedora y openSUSE             | `WolfCore-Dev-<versión>-x86_64.rpm` (ARM: `aarch64.rpm`)                       |
+| Otras distribuciones de Linux | `WolfCore-Dev-<versión>-x86_64.AppImage` (ARM: `arm64.AppImage`)               |
+| macOS 13 o posterior          | `WolfCore-Dev-<versión>-mac-arm64.dmg` (chip de Apple) o `mac-x64.dmg` (Intel) |
 
-1. Ejecute el instalador `WolfCore-Dev-Setup-<versión>.exe`. La instalación es por usuario y puede elegir la carpeta.
-2. El instalador no está firmado: si Windows SmartScreen muestra un aviso, elija **Más información** y luego **Ejecutar de todas formas** (solo si lo descargó de una fuente oficial del proyecto).
-3. Abra WolfCore Dev desde el menú Inicio. La primera vez hay un recorrido de bienvenida y un asistente que prepara el entorno.
+1. **Windows:** ejecute el instalador. Es por usuario y puede elegir la carpeta. No está firmado: si SmartScreen muestra un aviso, elija **Más información** y luego **Ejecutar de todas formas** (solo si lo descargó de la página oficial del proyecto).
+2. **Linux:** abra el `.deb` o el `.rpm` con el instalador de su sistema; al `.AppImage`, dele permiso de ejecución y ábralo.
+3. **macOS:** arrastre la aplicación a **Aplicaciones**. Como no está firmada por Apple, la primera vez permítala en **Ajustes del Sistema → Privacidad y seguridad → Abrir igualmente**.
 
-Se necesita conexión a internet para descargar los servicios, abrir túneles o bajar modelos de IA; lo ya instalado y la pantalla **Herramientas** funcionan sin conexión. Los datos viven en `%LOCALAPPDATA%\WolfCoreDev` y sus proyectos nunca se mueven de donde están.
+Abra WolfCore Dev desde el menú de su sistema. La primera vez hay un recorrido de bienvenida y un asistente que prepara el entorno.
+
+Se necesita conexión a internet para descargar los servicios, abrir túneles o bajar modelos de IA; lo ya instalado y la pantalla **Herramientas** funcionan sin conexión. Los datos viven en `%LOCALAPPDATA%\WolfCoreDev` (Windows), `~/.local/share/WolfCoreDev` (Linux) o `~/Library/Application Support/WolfCoreDev` (macOS) y sus proyectos nunca se mueven de donde están.
 
 Si venía de la versión antigua «Entorno Local», ciérrela desde el icono de la bandeja (**Salir**) y desinstálela desde **Configuración → Aplicaciones**: la carpeta de datos se migra sola al abrir WolfCore Dev.
 
@@ -133,7 +141,7 @@ El manual completo está dentro de la aplicación (**Ayuda**) y en esta carpeta:
 - **Las claves van cifradas.** Las claves de IA, el token de GitHub y el del bot de Telegram se guardan cifrados con el almacén seguro del sistema y la interfaz solo ve los últimos caracteres. Nunca aparecen en registros, errores ni URLs.
 - **Descargas verificadas.** Cada descarga sale de una lista de sitios oficiales y se comprueba con su huella o su firma. Si una versión no trae huella fuerte, se avisa y se pide confirmación.
 - **Nada de código ajeno sin su permiso.** Un proyecto clonado o importado no ejecuta recetas, procesos ni tareas hasta que usted confíe en él.
-- **Cambios delicados con confirmación y copia previa:** `php.ini`, vhosts de Nginx, `.env`, el archivo `hosts` y las reparaciones del Doctor muestran qué van a cambiar y dejan una copia. WolfCore Dev no modifica el cortafuegos de Windows: muestra el comando para que usted lo ejecute.
+- **Cambios delicados con confirmación y copia previa:** `php.ini`, vhosts de Nginx, `.env`, el archivo `hosts` y las reparaciones del Doctor muestran qué van a cambiar y dejan una copia. WolfCore Dev no modifica el cortafuegos: muestra el comando para que usted lo ejecute.
 
 El detalle está en el manual del producto, en el capítulo de seguridad.
 
@@ -144,7 +152,7 @@ Es un monorepo con dos paquetes:
 - `packages/core` (`@pel/core`): la lógica, en TypeScript puro y sin Electron. Cada acción es un método de `Nucleo`; el servidor MCP publica esos mismos métodos.
 - `apps/desktop` (`@pel/desktop`): la aplicación de escritorio (Electron, Vue 3, Naive UI y Pinia).
 
-Necesita Node 22.12 o superior, npm y Windows para ejecutar la aplicación.
+Necesita Node 22.12 o superior, y npm.
 
 ```bash
 npm install
