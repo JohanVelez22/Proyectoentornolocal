@@ -557,6 +557,7 @@ import {
   type ResultadoPreparar,
   type ResultadoSubir,
 } from './git/guardarGit';
+import { UnionGit, type LadoUnion, type PreviaUnion, type ResultadoUnion } from './git/unionGit';
 import { ServicioAgente, SesionesAgente } from './agenteCodigo';
 import { SesionDispositivoGh, type EstadoDispositivo } from './git/sesionGithub';
 import { SondeoAvisosGithub, urlGithubSegura, type EstadoSondeoGithub } from './git/avisosGithub';
@@ -6780,6 +6781,31 @@ export class Nucleo {
     } finally {
       this.publicando = false;
     }
+  }
+
+  private unionGit(): UnionGit {
+    return new UnionGit(this.git, this.guardadorGit());
+  }
+
+  /** Qué pasaría al unir lo de aquí con lo del repositorio (no toca los archivos). */
+  async previaUnirGit(sitioId: string, token?: string | null): Promise<PreviaUnion> {
+    const { carpeta } = await this.sitioPorId(sitioId);
+    return this.unionGit().previa(carpeta, token ? { token } : {});
+  }
+
+  async unirGit(
+    sitioId: string,
+    o: { destino: string; elecciones: Record<string, LadoUnion>; confirmado: boolean },
+  ): Promise<ResultadoUnion> {
+    return this.unionGit().unir((await this.sitioPorId(sitioId)).carpeta, o);
+  }
+
+  async cambiarRamaGit(sitioId: string, rama: string): Promise<void> {
+    await this.unionGit().cambiar((await this.sitioPorId(sitioId)).carpeta, rama);
+  }
+
+  async crearRamaGit(sitioId: string, rama: string): Promise<void> {
+    await this.unionGit().crear((await this.sitioPorId(sitioId)).carpeta, rama);
   }
 
   private publicando = false;

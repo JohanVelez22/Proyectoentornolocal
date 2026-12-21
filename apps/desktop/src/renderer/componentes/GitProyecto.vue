@@ -39,6 +39,7 @@ import DialogoCommitIa from './DialogoCommitIa.vue';
 import PublicarGithub from './PublicarGithub.vue';
 import RepositorioProyecto, { type PestanaRepositorio } from './RepositorioProyecto.vue';
 import PasoReceta from './PasoReceta.vue';
+import UnirGit from './UnirGit.vue';
 
 /** Rama, cambios locales, "Traer cambios" (con los pasos sugeridos) y el enlace al remoto. */
 const props = defineProps<{ sitio: Sitio }>();
@@ -87,6 +88,8 @@ const subida = useSubirGit(
   async (r) => {
     await cargar();
     if (r.estado === 'bloqueado') abrirRepositorio('cambios');
+    // Hay commits en los dos lados: se sigue desde aquí, sin mandar a otro botón.
+    if (r.estado === 'traer_primero') void traer();
   },
 );
 
@@ -137,6 +140,8 @@ const publicar = ref(false);
 /** Vista previa de «Traer cambios» (null mientras se consulta el remoto). */
 const previa = ref<PreviaTraer | null>(null);
 const verPrevia = ref(false);
+/** Los dos lados avanzaron: unirlos, con elección donde choquen. */
+const verUnir = ref(false);
 const sugeridos = ref<{ paso: DefPaso; activo: boolean }[] | null>(null);
 /** Muestra el avance de la corrida suelta de los pasos sugeridos. */
 const verCorrida = ref(false);
@@ -248,6 +253,15 @@ function ejecutarSugeridos(): void {
   });
 }
 
+function aUnir(): void {
+  verPrevia.value = false;
+  verUnir.value = true;
+}
+function aGuardar(): void {
+  verPrevia.value = false;
+  abrirRepositorio('cambios');
+}
+
 function abrirRemoto(): void {
   const u = remotoWeb.value;
   if (u) void ejecutar('remoto', () => api().sistema.abrirUrl(u));
@@ -339,7 +353,7 @@ function abrirRemoto(): void {
           {{ estado.atras ? `${t.traer} · ${estado.atras}` : t.traer }}
         </NButton>
       </template>
-      {{ t.traerAyuda }}
+      {{ tg.traerAyuda }}
     </NTooltip>
     <NTooltip v-if="remotoWeb">
       <template #trigger>
@@ -425,6 +439,7 @@ function abrirRemoto(): void {
       @cambio="cargar"
     />
 
+    <UnirGit v-model:show="verUnir" :sitio="sitio" @unido="cargar" @guardar="aGuardar" />
     <NModal
       v-model:show="verPrevia"
       preset="card"
@@ -474,6 +489,24 @@ function abrirRemoto(): void {
       <template #footer>
         <div class="pie">
           <NButton ghost @click="verPrevia = false">{{ textos.acciones.cerrar }}</NButton>
+          <NButton
+            v-if="previa?.estado === 'cambios_locales'"
+            type="success"
+            ghost
+            data-testid="previa-guardar"
+            @click="aGuardar"
+          >
+            {{ tg.guardarSubir }}
+          </NButton>
+          <NButton
+            v-if="previa?.estado === 'divergida'"
+            type="info"
+            ghost
+            data-testid="previa-unir"
+            @click="aUnir"
+          >
+            {{ tg.unir.abrir }}
+          </NButton>
           <NButton
             v-if="previa?.estado === 'avance'"
             type="primary"

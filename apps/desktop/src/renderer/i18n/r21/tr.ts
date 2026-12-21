@@ -229,6 +229,9 @@ export const r21Tr: TextosR21 = {
     dondeTitulo: 'Nerede güvenilir?',
     donde:
       'Sistem (ve onunla Chrome ile Edge) oluşturulduğunda güvenir. Firefox, Node.js ve Python kendi listesini kullanır: yalnızca projeleriniz kullanıyorsa burada açın.',
+    falta:
+      'Kilit simgesi henüz çalışmıyor: sistemin WolfCore Dev yetkilisine güvenmesi gerekiyor. Etkinleştirdiğinizde sistem onay ister.',
+    activar: 'Sertifikayı etkinleştir',
     listo: 'Yetkili oluşturuldu ve sistem ona güveniyor.',
     revisar: 'Doktorla denetle',
   },
@@ -332,8 +335,39 @@ export const r21Tr: TextosR21 = {
     guardarSubirAyuda: 'Değişiklikleri görün, commit ile kaydedin ve depoya gönderin',
     alDia: 'Depo ile güncel',
     comprobado: (x: string): string => `Denetlendi: ${x}`,
+    traerAyuda: 'Depoya ne geldiğini görün ve bu klasöre alın',
+    unir: {
+      abrir: 'İkisini birleştir…',
+      titulo: 'Değişikliklerinizi depoyla birleştirin',
+      mirando: 'Birleştirilebilir mi, bakılıyor…',
+      limpia: (a: number, b: number): string =>
+        `Kendiliğinden birleşiyorlar: buradan ${a}, depodan ${b}. Hiçbir taraftan bir şey kaybolmaz.`,
+      sinGuardar:
+        'Bu bilgisayarda kaydedilmemiş değişiklikler var. Önce bir commit ile kaydedin, sonra yeniden birleştirin.',
+      choques: (n: number): string =>
+        `İki taraf ${n} dosyada aynı satırları değiştirdi. Her biri için hangisinin kalacağını seçin.`,
+      todoMio: 'Hepsi benimki',
+      todoSuyo: 'Hepsi depodaki',
+      mio: 'Benimki',
+      suyo: 'Depodaki',
+      nota: 'Yalnızca çakışan yerlere karar verirsiniz: iki tarafın diğer değişiklikleri korunur. Bir şey başarısız olursa her şey eski hâline döner.',
+      faltan: (n: number): string => `Seçilecek: ${n}`,
+      boton: 'Birleştir',
+      hecho: 'Değişiklikler birleştirildi. Artık depoya gönderebilirsiniz.',
+    },
+    ramas: {
+      cambiar: 'Geç',
+      nueva: 'Dal oluştur',
+      ejemplo: 'Yeni dalın adı, örneğin payment-fix',
+    },
   },
   codigos: {
+    'git.unir_fallo': 'Birleştirilemedi. Proje olduğu gibi kaldı. {detalle}',
+    'git.sin_identidad':
+      'Önce commit’leri kimin imzaladığını belirtin: Depoyu gör › Değişiklikler bölümünde ad ve e-posta yazın.',
+    'git.rama_invalida': 'Bu dal adı geçerli değil: harf, rakam, tire veya / kullanın.',
+    'git.rama_existe': 'Bu adda bir dal zaten var.',
+    'git.rama_fallo': 'Dal değiştirilemedi. {detalle}',
     'pruebas.base_real': 'Testler gerçek veritabanını kullanıp boşaltabilirdi: çalıştırılmadı.',
     'copias.nube_sin_programa':
       'Buluta yükleyen program rclone eksik. Yedekler › Ayarla › Kendi hesabınızla bulut bölümünden indirin.',

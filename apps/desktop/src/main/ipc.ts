@@ -1085,6 +1085,18 @@ function hashGit(v: unknown): string {
   return t;
 }
 
+/** Con qué lado se queda cada archivo que choca: rutas acotadas y solo «mio» o «suyo». */
+function eleccionesUnion(v: unknown): Record<string, 'mio' | 'suyo'> {
+  const pares = v && typeof v === 'object' ? Object.entries(v) : [];
+  if (pares.length > 2000) throw new Error('Argumento no válido: elecciones');
+  const res: Record<string, 'mio' | 'suyo'> = Object.create(null);
+  for (const [ruta, lado] of pares) {
+    if (lado !== 'mio' && lado !== 'suyo') throw new Error('Argumento no válido: elecciones');
+    res[textoAcotado(ruta, 1, 4096, 'ruta')] = lado;
+  }
+  return res;
+}
+
 /** Opciones de «Publicar en GitHub» validadas (el núcleo vuelve a comprobarlo todo). */
 function opcionesPublicar(v: unknown): {
   nombre: string;
@@ -2892,6 +2904,20 @@ const TABLA: Record<RutaIpc, Manejador> = {
     if ((await n.disponibilidadGit()).ghSesion) return n.subirGit(id, c);
     return conToken(s, (token) => n.subirGit(id, { ...c, ...(token ? { token } : {}) }));
   },
+  'git.previaUnir': (n, s, sitioId) => {
+    const id = idCorto(sitioId, 'sitio');
+    return conToken(s, (token) => n.previaUnirGit(id, token));
+  },
+  'git.unir': (n, _s, sitioId, destino, elecciones, confirmado) =>
+    n.unirGit(idCorto(sitioId, 'sitio'), {
+      destino: hashGit(destino),
+      elecciones: eleccionesUnion(elecciones),
+      confirmado: confirmado === true,
+    }),
+  'git.cambiarRama': (n, _s, sitioId, rama) =>
+    n.cambiarRamaGit(idCorto(sitioId, 'sitio'), textoAcotado(rama, 1, 120, 'rama')),
+  'git.crearRama': (n, _s, sitioId, rama) =>
+    n.crearRamaGit(idCorto(sitioId, 'sitio'), textoAcotado(rama, 1, 120, 'rama')),
   // ---- Conectar asistentes: ids y huellas; las rutas salen de una lista cerrada en el núcleo ----
   'asistentes.estado': (n) => n.asistentes.estado(),
   // `modo` (opcional): `puente` (`wolf mcp`, el de por omisión) o `http`.

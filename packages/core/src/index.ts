@@ -355,6 +355,7 @@ export * from './git/tableroGithub';
 export * from './avisos/correoAvisos';
 export * from './git/publicarGithub';
 export * from './git/guardarGit';
+export * from './git/unionGit';
 export * from './agenteCodigo';
 export * from './monitor/metricas';
 export * from './monitor/registros';

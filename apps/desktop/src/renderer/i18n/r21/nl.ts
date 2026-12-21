@@ -235,6 +235,9 @@ export const r21Nl: TextosR21 = {
     dondeTitulo: 'Waar wordt ze vertrouwd?',
     donde:
       'Het systeem (en daarmee Chrome en Edge) vertrouwt haar bij het aanmaken. Firefox, Node.js en Python hebben een eigen lijst: zet ze hier alleen aan als uw projecten ze gebruiken.',
+    falta:
+      'Het slotje werkt nog niet: het systeem moet de autoriteit van WolfCore Dev nog vertrouwen. Bij het inschakelen vraagt het systeem om bevestiging.',
+    activar: 'Certificaat inschakelen',
     listo: 'De autoriteit is aangemaakt en het systeem vertrouwt haar.',
     revisar: 'Controleren met de Doctor',
   },
@@ -344,8 +347,40 @@ export const r21Nl: TextosR21 = {
       'Bekijk wat er veranderd is, sla het op met een commit en stuur het naar de repository',
     alDia: 'Gelijk met de repository',
     comprobado: (x: string): string => `Gecontroleerd: ${x}`,
+    traerAyuda: 'Bekijk wat er in de repository is gekomen en haal het naar deze map',
+    unir: {
+      abrir: 'Beide samenvoegen…',
+      titulo: 'Uw wijzigingen samenvoegen met de repository',
+      mirando: 'Controleren of ze samen kunnen…',
+      limpia: (a: number, b: number): string =>
+        `Ze voegen zichzelf samen: ${a} van hier en ${b} uit de repository. Van geen van beide gaat iets verloren.`,
+      sinGuardar:
+        'Er zijn niet-opgeslagen wijzigingen op deze computer. Sla ze eerst op met een commit en probeer het opnieuw.',
+      choques: (n: number): string =>
+        `Beide kanten hebben dezelfde regels gewijzigd in ${n} bestand(en). Kies per bestand wat blijft.`,
+      todoMio: 'Alles van mij',
+      todoSuyo: 'Alles uit de repository',
+      mio: 'Van mij',
+      suyo: 'Repository',
+      nota: 'U beslist alleen waar het botst: de overige wijzigingen van beide kanten blijven behouden. Als iets mislukt, wordt alles weer zoals het was.',
+      faltan: (n: number): string => `Nog te kiezen: ${n}`,
+      boton: 'Samenvoegen',
+      hecho: 'Wijzigingen samengevoegd. U kunt ze nu naar de repository sturen.',
+    },
+    ramas: {
+      cambiar: 'Wisselen',
+      nueva: 'Branch maken',
+      ejemplo: 'Naam van de nieuwe branch, bijvoorbeeld payment-fix',
+    },
   },
   codigos: {
+    'git.unir_fallo': 'Samenvoegen is mislukt. Het project is ongewijzigd. {detalle}',
+    'git.sin_identidad':
+      'Geef eerst op wie de commits ondertekent: naam en e-mail in Repository bekijken › Wijzigingen.',
+    'git.rama_invalida':
+      'Die branchnaam is niet geldig: gebruik letters, cijfers, koppeltekens of /.',
+    'git.rama_existe': 'Er is al een branch met die naam.',
+    'git.rama_fallo': 'Wisselen van branch is mislukt. {detalle}',
     'pruebas.base_real':
       'De tests zouden de echte database gebruiken en kunnen legen: ze zijn niet uitgevoerd.',
     'copias.nube_sin_programa':

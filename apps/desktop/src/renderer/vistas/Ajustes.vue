@@ -34,7 +34,6 @@ import {
   type EditorDisponible,
   type IdEditor,
   type IdTerminal,
-  type ResultadoCA,
   type TerminalDisponible,
 } from '../../shared/api';
 import { api } from '../api';
@@ -56,6 +55,7 @@ import SeccionPerfiles from '../componentes/SeccionPerfiles.vue';
 import SeccionPerfilUso from '../componentes/SeccionPerfilUso.vue';
 import SeccionCopias from '../componentes/SeccionCopias.vue';
 import { mensajeDeError, useAccion } from '../composables/useAccion';
+import { useAutoridad } from '../composables/useAutoridad';
 import { solicitudes } from '../composables/solicitudes';
 import { textos } from '../i18n';
 import {
@@ -402,48 +402,12 @@ function abrirCarpeta(): void {
   void ejecutar('abrir', () => api().sistema.abrirCarpeta(carpeta.value));
 }
 
-function avisarCA(r: ResultadoCA | undefined, exito: string): void {
-  if (!r) return;
-  if (r.ok) message.success(exito);
-  else if (r.motivo === 'cancelado') message.info(th.cancelado);
-  else
-    notification.error({
-      title: th.fallo,
-      content: r.mensaje,
-      duration: 10000,
-      keepAliveOnHover: true,
-    });
-}
-
-/** Instala (o reinstala) la autoridad en el almacén del usuario; Windows pide confirmar. */
 const hosts = useHosts();
 onMounted(() => void hosts.cargarPermiso());
 
-async function instalarCA(): Promise<void> {
-  const r = await ejecutar('ca', async () => {
-    const res = await api().https.instalarCA();
-    ca.value = await api().https.estado();
-    return res;
-  });
-  avisarCA(r, th.instaladaOk);
-}
-
-function quitarCA(): void {
-  dialog.warning({
-    title: th.quitarTitulo,
-    content: th.quitarTexto,
-    positiveText: th.quitar,
-    negativeText: textos.acciones.cancelar,
-    onPositiveClick: async () => {
-      const r = await ejecutar('ca', async () => {
-        const res = await api().https.quitarCA();
-        ca.value = await api().https.estado();
-        return res;
-      });
-      avisarCA(r, th.quitadaOk);
-    },
-  });
-}
+const autoridad = useAutoridad(async () => {
+  ca.value = await api().https.estado();
+});
 
 async function guardarPuertoHttps(): Promise<void> {
   const p = puertoHttps.value;
@@ -708,8 +672,8 @@ async function aplicarPath(activar: boolean): Promise<void> {
                         type="success"
                         ghost
                         :disabled="!ca"
-                        :loading="ocupado('ca')"
-                        @click="instalarCA"
+                        :loading="autoridad.ocupada()"
+                        @click="autoridad.instalar"
                       >
                         {{ th.instalar }}
                       </NButton>
@@ -718,8 +682,8 @@ async function aplicarPath(activar: boolean): Promise<void> {
                           size="small"
                           type="warning"
                           ghost
-                          :loading="ocupado('ca')"
-                          @click="instalarCA"
+                          :loading="autoridad.ocupada()"
+                          @click="autoridad.instalar"
                         >
                           {{ th.reinstalar }}
                         </NButton>
@@ -727,8 +691,8 @@ async function aplicarPath(activar: boolean): Promise<void> {
                           size="small"
                           ghost
                           type="error"
-                          :disabled="ocupado('ca')"
-                          @click="quitarCA"
+                          :disabled="autoridad.ocupada()"
+                          @click="autoridad.quitar"
                         >
                           {{ th.quitar }}
                         </NButton>

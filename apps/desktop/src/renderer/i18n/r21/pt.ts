@@ -233,6 +233,9 @@ export const r21Pt: TextosR21 = {
     dondeTitulo: 'Onde é confiável?',
     donde:
       'O sistema (e com ele o Chrome e o Edge) confia ao criá-la. Firefox, Node.js e Python usam a própria lista: ative-os aqui só se seus projetos os usarem.',
+    falta:
+      'O cadeado ainda não funciona: falta o sistema confiar na autoridade do WolfCore Dev. Ao ativá-la, o sistema pedirá uma confirmação.',
+    activar: 'Ativar certificado',
     listo: 'A autoridade está criada e o sistema confia nela.',
     revisar: 'Verificar com o Doctor',
   },
@@ -340,8 +343,39 @@ export const r21Pt: TextosR21 = {
     guardarSubirAyuda: 'Veja o que mudou, salve com um commit e envie ao repositório',
     alDia: 'Em dia com o repositório',
     comprobado: (x: string): string => `Verificado: ${x}`,
+    traerAyuda: 'Veja o que chegou ao repositório e traga para esta pasta',
+    unir: {
+      abrir: 'Unir os dois…',
+      titulo: 'Unir as suas alterações com as do repositório',
+      mirando: 'Verificando se podem ser unidas…',
+      limpia: (a: number, b: number): string =>
+        `Elas se unem sozinhas: ${a} daqui e ${b} do repositório. Nada se perde de nenhum dos lados.`,
+      sinGuardar:
+        'Há alterações não salvas neste computador. Salve-as primeiro com um commit e tente unir de novo.',
+      choques: (n: number): string =>
+        `Os dois lados mudaram as mesmas linhas em ${n} arquivo(s). Escolha qual manter em cada um.`,
+      todoMio: 'Tudo meu',
+      todoSuyo: 'Tudo do repositório',
+      mio: 'O meu',
+      suyo: 'O do repositório',
+      nota: 'Só se decide onde há conflito: as demais alterações de ambos são mantidas. Se algo falhar, tudo volta a como estava.',
+      faltan: (n: number): string => `Falta escolher: ${n}`,
+      boton: 'Unir',
+      hecho: 'Alterações unidas. Já pode enviá-las ao repositório.',
+    },
+    ramas: {
+      cambiar: 'Mudar',
+      nueva: 'Criar branch',
+      ejemplo: 'Nome da nova branch, por exemplo melhoria-pagamento',
+    },
   },
   codigos: {
+    'git.unir_fallo': 'Não foi possível unir. O projeto ficou como estava. {detalle}',
+    'git.sin_identidad':
+      'Falta dizer quem assina os commits. Escreva seu nome e e-mail em Ver repositório › Alterações.',
+    'git.rama_invalida': 'Esse nome de branch não é válido: use letras, números, hifens ou /.',
+    'git.rama_existe': 'Já existe uma branch com esse nome.',
+    'git.rama_fallo': 'Não foi possível mudar de branch. {detalle}',
     'pruebas.base_real':
       'Os testes usariam o banco de dados real e poderiam esvaziá-lo: não foram executados.',
     'copias.nube_sin_programa':

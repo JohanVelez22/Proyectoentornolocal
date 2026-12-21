@@ -211,6 +211,8 @@ export const r21Zh: TextosR21 = {
     dondeTitulo: '在哪里受信任？',
     donde:
       '创建时系统（以及 Chrome 和 Edge）就会信任它。Firefox、Node.js 和 Python 使用各自的列表：仅当项目用到它们时才在此开启。',
+    falta: '锁形图标尚未生效：系统还需要信任 WolfCore Dev 的机构。启用时，系统会请您确认。',
+    activar: '启用证书',
     listo: '机构已创建，且系统信任它。',
     revisar: '用医生检查',
   },
@@ -298,8 +300,37 @@ export const r21Zh: TextosR21 = {
     guardarSubirAyuda: '查看更改，用提交保存并发送到仓库',
     alDia: '与仓库保持同步',
     comprobado: (x: string): string => `检查时间：${x}`,
+    traerAyuda: '查看仓库中的新内容并拉取到此文件夹',
+    unir: {
+      abrir: '合并两边…',
+      titulo: '将您的更改与仓库合并',
+      mirando: '正在检查能否合并…',
+      limpia: (a: number, b: number): string =>
+        `可以自动合并：本地 ${a} 个，仓库 ${b} 个。两边都不会丢失内容。`,
+      sinGuardar: '此电脑上有未保存的更改。请先提交保存，然后再合并。',
+      choques: (n: number): string =>
+        `两边在 ${n} 个文件中修改了相同的行。请为每个文件选择保留哪一边。`,
+      todoMio: '全部用我的',
+      todoSuyo: '全部用仓库的',
+      mio: '我的',
+      suyo: '仓库的',
+      nota: '您只需决定冲突之处：两边的其他更改都会保留。如果失败，一切恢复原样。',
+      faltan: (n: number): string => `尚未选择：${n}`,
+      boton: '合并',
+      hecho: '更改已合并，现在可以推送到仓库。',
+    },
+    ramas: {
+      cambiar: '切换',
+      nueva: '创建分支',
+      ejemplo: '新分支名称，例如 payment-fix',
+    },
   },
   codigos: {
+    'git.unir_fallo': '无法合并，项目保持原样。{detalle}',
+    'git.sin_identidad': '请先说明由谁签署提交：在“查看仓库 › 更改”中填写姓名和邮箱。',
+    'git.rama_invalida': '该分支名称无效：请使用字母、数字、连字符或 /。',
+    'git.rama_existe': '已存在同名分支。',
+    'git.rama_fallo': '无法切换分支。{detalle}',
     'pruebas.base_real': '测试会使用真实数据库并可能将其清空：未运行。',
     'copias.nube_sin_programa':
       '缺少用于上传到云端的程序 rclone。请在 备份 › 配置 › 使用您账号的云盘 中下载。',

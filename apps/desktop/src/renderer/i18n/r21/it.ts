@@ -234,6 +234,9 @@ export const r21It: TextosR21 = {
     dondeTitulo: 'Dove è attendibile?',
     donde:
       'Il sistema (e con esso Chrome ed Edge) si fida al momento della creazione. Firefox, Node.js e Python usano un proprio elenco: attivali qui solo se i tuoi progetti li usano.',
+    falta:
+      'Il lucchetto non funziona ancora: il sistema deve fidarsi dell’autorità di WolfCore Dev. All’attivazione, il sistema chiederà una conferma.',
+    activar: 'Attiva certificato',
     listo: 'L’autorità è creata e il sistema si fida di essa.',
     revisar: 'Controlla con il Dottore',
   },
@@ -342,8 +345,39 @@ export const r21It: TextosR21 = {
     guardarSubirAyuda: 'Guarda cosa è cambiato, salvalo con un commit e invialo al repository',
     alDia: 'Allineato al repository',
     comprobado: (x: string): string => `Controllato: ${x}`,
+    traerAyuda: 'Veda cosa è arrivato nel repository e lo porti in questa cartella',
+    unir: {
+      abrir: 'Unire i due…',
+      titulo: 'Unire le sue modifiche con quelle del repository',
+      mirando: 'Verifica se si possono unire…',
+      limpia: (a: number, b: number): string =>
+        `Si uniscono da sole: ${a} da qui e ${b} dal repository. Non si perde nulla da nessuna parte.`,
+      sinGuardar:
+        'Ci sono modifiche non salvate su questo computer. Le salvi prima con un commit e riprovi.',
+      choques: (n: number): string =>
+        `Entrambi i lati hanno cambiato le stesse righe in ${n} file. Scelga quale tenere per ciascuno.`,
+      todoMio: 'Tutto il mio',
+      todoSuyo: 'Tutto dal repository',
+      mio: 'Il mio',
+      suyo: 'Dal repository',
+      nota: 'Si decide solo dove c’è conflitto: le altre modifiche di entrambi restano. Se qualcosa non va, tutto torna com’era.',
+      faltan: (n: number): string => `Da scegliere: ${n}`,
+      boton: 'Unisci',
+      hecho: 'Modifiche unite. Ora può inviarle al repository.',
+    },
+    ramas: {
+      cambiar: 'Cambia',
+      nueva: 'Crea ramo',
+      ejemplo: 'Nome del nuovo ramo, per esempio correzione-pagamento',
+    },
   },
   codigos: {
+    'git.unir_fallo': 'Impossibile unire. Il progetto è rimasto com’era. {detalle}',
+    'git.sin_identidad':
+      'Indichi prima chi firma i commit: nome ed e-mail in Vedi repository › Modifiche.',
+    'git.rama_invalida': 'Questo nome di ramo non è valido: usi lettere, numeri, trattini o /.',
+    'git.rama_existe': 'Esiste già un ramo con questo nome.',
+    'git.rama_fallo': 'Impossibile cambiare ramo. {detalle}',
     'pruebas.base_real':
       'I test userebbero il database reale e potrebbero svuotarlo: non sono stati eseguiti.',
     'copias.nube_sin_programa':

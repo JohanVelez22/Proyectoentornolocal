@@ -25,16 +25,17 @@ import {
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import EnlaceManual from '../componentes/EnlaceManual.vue';
-import { irDesde } from '../composables/origenNavegacion';
 import { useAccion } from '../composables/useAccion';
+import { useAutoridad } from '../composables/useAutoridad';
 import { useFoco } from '../composables/useFoco';
 import { textos } from '../i18n';
 import { useDoctor } from '../stores/doctor';
+import { useHttps } from '../stores/https';
 import { traducirError } from '../utilidades/errores';
-import { rutaConFoco } from '../utilidades/foco';
 
 const t = textos.r21.certificadosVista;
 const tc = textos.doctor.confianza;
+const th = textos.ajustes.https;
 const router = useRouter();
 const doctor = useDoctor();
 const message = useMessage();
@@ -52,12 +53,13 @@ const conf = computed(() => doctor.confianza);
 const firefoxInactivos = computed(() => conf.value?.firefox.some((p) => !p.activo) ?? false);
 const firefoxActivos = computed(() => conf.value?.firefox.some((p) => p.activo) ?? false);
 
-onMounted(() => void ejecutar('cargar', () => doctor.cargarConfianza()));
+/** Creada no basta: hasta que el sistema confía en ella el navegador no muestra el candado. */
+const https = useHttps();
+const activa = computed(() => https.estado?.caInstalada ?? null);
+const cargar = (): Promise<unknown> => Promise.all([https.cargar(), doctor.cargarConfianza()]);
+const autoridad = useAutoridad(cargar);
+onMounted(() => void ejecutar('cargar', cargar));
 
-/** «Ir a Ajustes»: la fila de la autoridad, resaltada; «Volver» regresa aquí. */
-function irAAjustesCa(): void {
-  void irDesde(router, rutaConFoco('ajustes', 'https:ca'), { nombre: 'confianza', datos: {} });
-}
 function revisarConDoctor(): void {
   void router.push({ name: 'doctor', query: { revisar: '1' } });
 }
@@ -118,20 +120,50 @@ function confirmarConfianza(): void {
       </NButton>
     </div>
 
-    <!-- Lo primero: ¿está listo o falta algo? Sin autoridad solo se dice qué falta y cómo ponerla. -->
-    <NAlert v-if="conf && !conf.caCreada" type="info" data-testid="certificados-sin-ca">
-      {{ tc.sinCa }}
-      <div class="sin-ca-accion">
-        <NButton size="small" type="primary" ghost @click="irAAjustesCa">
-          {{ textos.acciones.irA(textos.nav.ajustes) }}
+    <!-- Lo primero: ¿está activo o falta algo? El botón va aquí mismo, sin ir a Ajustes. -->
+    <NAlert v-if="activa === false" type="warning" data-testid="certificados-falta">
+      <div class="estado">
+        <span>{{ t.falta }}</span>
+        <NButton
+          size="small"
+          type="success"
+          ghost
+          data-testid="certificados-activar"
+          :loading="autoridad.ocupada()"
+          @click="autoridad.instalar"
+        >
+          {{ t.activar }}
         </NButton>
       </div>
     </NAlert>
-    <NAlert v-else-if="conf" type="success" data-testid="certificados-lista">
+    <NAlert v-else-if="activa" type="success" data-testid="certificados-lista">
       <template #icon
         ><NIcon><ShieldCheckmark /></NIcon
       ></template>
-      {{ t.listo }}
+      <div class="estado">
+        <span>{{ t.listo }}</span>
+        <div class="estado-botones">
+          <NButton
+            size="small"
+            type="warning"
+            ghost
+            :loading="autoridad.ocupada()"
+            @click="autoridad.instalar"
+          >
+            {{ th.reinstalar }}
+          </NButton>
+          <NButton
+            size="small"
+            type="error"
+            ghost
+            data-testid="certificados-quitar"
+            :loading="autoridad.ocupada()"
+            @click="autoridad.quitar"
+          >
+            {{ th.quitar }}
+          </NButton>
+        </div>
+      </div>
     </NAlert>
 
     <section class="explicacion">
@@ -238,8 +270,16 @@ function confirmarConfianza(): void {
   flex-direction: column;
   gap: var(--wc-esp-4);
 }
-.sin-ca-accion {
-  margin-top: var(--wc-esp-2);
+.estado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wc-esp-3);
+}
+.estado-botones {
+  display: flex;
+  gap: var(--wc-esp-2);
 }
 .explicacion {
   display: grid;

@@ -233,6 +233,9 @@ export const r21Pl: TextosR21 = {
     dondeTitulo: 'Gdzie jest zaufany?',
     donde:
       'System (a z nim Chrome i Edge) ufa mu po utworzeniu. Firefox, Node.js i Python mają własną listę: włącz je tutaj tylko, jeśli używają ich Twoje projekty.',
+    falta:
+      'Kłódka jeszcze nie działa: system musi zaufać urzędowi WolfCore Dev. Przy włączaniu system poprosi o potwierdzenie.',
+    activar: 'Włącz certyfikat',
     listo: 'Urząd jest utworzony, a system mu ufa.',
     revisar: 'Sprawdź z Doktorem',
   },
@@ -339,8 +342,39 @@ export const r21Pl: TextosR21 = {
     guardarSubirAyuda: 'Zobacz zmiany, zapisz je commitem i wyślij do repozytorium',
     alDia: 'Zgodne z repozytorium',
     comprobado: (x: string): string => `Sprawdzono: ${x}`,
+    traerAyuda: 'Zobacz, co pojawiło się w repozytorium, i pobierz do tego folderu',
+    unir: {
+      abrir: 'Połącz oba…',
+      titulo: 'Połącz swoje zmiany z repozytorium',
+      mirando: 'Sprawdzanie, czy da się połączyć…',
+      limpia: (a: number, b: number): string =>
+        `Łączą się same: ${a} stąd i ${b} z repozytorium. Nic nie ginie po żadnej stronie.`,
+      sinGuardar:
+        'Na tym komputerze są niezapisane zmiany. Najpierw zapisz je commitem, a potem połącz ponownie.',
+      choques: (n: number): string =>
+        `Obie strony zmieniły te same wiersze. Liczba plików: ${n}. Wybierz, co zachować w każdym.`,
+      todoMio: 'Wszystko moje',
+      todoSuyo: 'Wszystko z repozytorium',
+      mio: 'Moje',
+      suyo: 'Z repozytorium',
+      nota: 'Decydujesz tylko tam, gdzie jest konflikt: pozostałe zmiany obu stron zostają. Gdy coś się nie uda, wszystko wraca do poprzedniego stanu.',
+      faltan: (n: number): string => `Do wybrania: ${n}`,
+      boton: 'Połącz',
+      hecho: 'Zmiany połączone. Możesz je teraz wysłać do repozytorium.',
+    },
+    ramas: {
+      cambiar: 'Przełącz',
+      nueva: 'Utwórz gałąź',
+      ejemplo: 'Nazwa nowej gałęzi, na przykład payment-fix',
+    },
   },
   codigos: {
+    'git.unir_fallo': 'Nie udało się połączyć. Projekt pozostał bez zmian. {detalle}',
+    'git.sin_identidad':
+      'Najpierw podaj, kto podpisuje commity: imię i e-mail w Zobacz repozytorium › Zmiany.',
+    'git.rama_invalida': 'Ta nazwa gałęzi jest nieprawidłowa: użyj liter, cyfr, łączników lub /.',
+    'git.rama_existe': 'Gałąź o tej nazwie już istnieje.',
+    'git.rama_fallo': 'Nie udało się przełączyć gałęzi. {detalle}',
     'pruebas.base_real':
       'Testy użyłyby prawdziwej bazy danych i mogłyby ją opróżnić: nie uruchomiono ich.',
     'copias.nube_sin_programa':

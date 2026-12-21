@@ -30,6 +30,7 @@ import {
 import ActividadProyecto from './ActividadProyecto.vue';
 import GuardarCambiosGit from './GuardarCambiosGit.vue';
 import NovedadesRemoto from './NovedadesRemoto.vue';
+import NuevaRamaGit from './NuevaRamaGit.vue';
 import VistaDiff from './VistaDiff.vue';
 
 /**
@@ -128,9 +129,15 @@ const subida = useSubirGit(
   async (r) => {
     bloqueo.value = r.estado === 'bloqueado' ? { alSubir: true, archivos: r.bloqueados } : null;
     await refrescar();
+    if (r.estado === 'traer_primero') traer();
   },
 );
 const pedirSubir = (): void => subida.pedirSubir(ramaActual.value?.nombre);
+
+async function cambiarRama(rama: string): Promise<void> {
+  await ejecutar('rama', () => api().git.cambiarRama(props.sitio.id, rama));
+  await refrescar();
+}
 
 /** Tras guardar un commit: «Guardar y subir» sigue con la subida (que se confirma aparte). */
 async function guardado(yTambienSubir = false): Promise<void> {
@@ -315,8 +322,20 @@ async function verDiff(c: CambioArchivo): Promise<void> {
               <span v-if="r.desaparecida" class="aviso">{{ t.desaparecida }}</span>
               <span v-if="r.adelante" class="aviso">{{ t.porSubir(r.adelante) }}</span>
               <span v-if="r.atras" class="aviso">{{ t.porTraer(r.atras) }}</span>
+              <NButton
+                v-if="!r.actual"
+                size="tiny"
+                type="info"
+                ghost
+                class="cambiar"
+                :loading="ocupado('rama')"
+                @click="cambiarRama(r.nombre)"
+              >
+                {{ textos.r21.gitTarjeta.ramas.cambiar }}
+              </NButton>
             </li>
           </ul>
+          <NuevaRamaGit v-if="grafo.commits.length" :sitio="sitio" @creada="refrescar" />
           <!--
             La leyenda dibuja las mismas marcas que el diagrama (no una imitación con sombras, que
             el panel recortaba) y empieza alineada con el primer carril.
@@ -571,6 +590,9 @@ async function verDiff(c: CambioArchivo): Promise<void> {
   display: flex;
   flex-direction: column;
   gap: var(--wc-esp-1);
+}
+.cambiar {
+  margin-left: auto;
 }
 .rama {
   display: flex;

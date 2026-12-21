@@ -228,6 +228,9 @@ export const r21Id: TextosR21 = {
     dondeTitulo: 'Di mana dipercaya?',
     donde:
       'Sistem (dan juga Chrome serta Edge) mempercayainya saat dibuat. Firefox, Node.js, dan Python memakai daftar sendiri: aktifkan di sini hanya jika proyek Anda memakainya.',
+    falta:
+      'Gembok belum berfungsi: sistem masih harus mempercayai otoritas WolfCore Dev. Saat diaktifkan, sistem akan meminta konfirmasi.',
+    activar: 'Aktifkan sertifikat',
     listo: 'Otoritas sudah dibuat dan sistem mempercayainya.',
     revisar: 'Periksa dengan Doctor',
   },
@@ -331,8 +334,39 @@ export const r21Id: TextosR21 = {
     guardarSubirAyuda: 'Lihat perubahan, simpan dengan commit, lalu kirim ke repositori',
     alDia: 'Sama dengan repositori',
     comprobado: (x: string): string => `Diperiksa: ${x}`,
+    traerAyuda: 'Lihat apa yang masuk ke repositori dan ambil ke folder ini',
+    unir: {
+      abrir: 'Gabungkan keduanya…',
+      titulo: 'Gabungkan perubahan Anda dengan repositori',
+      mirando: 'Memeriksa apakah bisa digabungkan…',
+      limpia: (a: number, b: number): string =>
+        `Bisa bergabung sendiri: ${a} dari sini dan ${b} dari repositori. Tidak ada yang hilang dari kedua sisi.`,
+      sinGuardar:
+        'Ada perubahan yang belum disimpan di komputer ini. Simpan dulu dengan commit, lalu gabungkan lagi.',
+      choques: (n: number): string =>
+        `Kedua sisi mengubah baris yang sama di ${n} berkas. Pilih mana yang dipertahankan untuk masing-masing.`,
+      todoMio: 'Semua milik saya',
+      todoSuyo: 'Semua dari repositori',
+      mio: 'Milik saya',
+      suyo: 'Dari repositori',
+      nota: 'Anda hanya memutuskan yang berbenturan: perubahan lain dari kedua sisi tetap ada. Jika gagal, semuanya kembali seperti semula.',
+      faltan: (n: number): string => `Belum dipilih: ${n}`,
+      boton: 'Gabungkan',
+      hecho: 'Perubahan digabungkan. Sekarang bisa dikirim ke repositori.',
+    },
+    ramas: {
+      cambiar: 'Pindah',
+      nueva: 'Buat cabang',
+      ejemplo: 'Nama cabang baru, misalnya payment-fix',
+    },
   },
   codigos: {
+    'git.unir_fallo': 'Gagal menggabungkan. Proyek tetap seperti semula. {detalle}',
+    'git.sin_identidad':
+      'Tentukan dulu siapa yang menandatangani commit: tulis nama dan email di Lihat repositori › Perubahan.',
+    'git.rama_invalida': 'Nama cabang itu tidak valid: gunakan huruf, angka, tanda hubung, atau /.',
+    'git.rama_existe': 'Sudah ada cabang dengan nama itu.',
+    'git.rama_fallo': 'Gagal berpindah cabang. {detalle}',
     'pruebas.base_real':
       'Tes akan memakai basis data asli dan bisa mengosongkannya: tidak dijalankan.',
     'copias.nube_sin_programa':

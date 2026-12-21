@@ -952,7 +952,6 @@ export class Git {
       throw new ErrorWolf('git.destino_invalido', 'El commit de destino no es válido.');
     }
     const antes = await this.status(carpeta, false);
-    if (antes.entradas > 0) throw new ErrorWolf('git.cambios_locales', MENSAJE_CAMBIOS_LOCALES);
     if (antes.rama === null) {
       throw new ErrorWolf(
         'git.sin_rama',
@@ -973,7 +972,8 @@ export class Git {
       }
     }
     const s = await this.status(carpeta, false);
-    if (s.entradas > 0) throw new ErrorWolf('git.cambios_locales', MENSAJE_CAMBIOS_LOCALES);
+    if (s.entradas > 0 && s.atras > 0 && (await this.pisaCambios(carpeta)))
+      throw new ErrorWolf('git.cambios_locales', MENSAJE_CAMBIOS_LOCALES);
     if (s.adelante > 0 && s.atras > 0) throw new ErrorWolf('git.divergencia', MENSAJE_DIVERGENCIA);
     if (s.atras === 0) return { actualizado: false, cambios: vacio() };
 
@@ -1027,6 +1027,21 @@ export class Git {
     );
     const archivos = d.codigo === 0 ? d.stdout.split(/\r?\n/).filter(Boolean) : [];
     return { actualizado: true, cambios: clasificarCambios(archivos) };
+  }
+
+  /**
+   * ¿Lo que llega del remoto toca algún archivo con cambios sin guardar? Si no, el avance rápido no
+   * los roza y se puede traer sin guardar antes. Ante la duda, sí.
+   */
+  private async pisaCambios(carpeta: string): Promise<boolean> {
+    const nombres = async (...args: string[]): Promise<string[] | null> => {
+      const r = await this.lectura(carpeta, ['diff', '--name-only', '--no-renames', '-z', ...args]);
+      return r.codigo === 0 ? r.stdout.split('\0').filter(Boolean) : null;
+    };
+    const [mios, llegan] = [await nombres('HEAD'), await nombres('HEAD', '@{upstream}')];
+    if (!mios || !llegan) return true;
+    const tocados = new Set(llegan);
+    return mios.some((r) => tocados.has(r));
   }
 
   // ---- Lectura del repositorio (P5): nada de esto cambia el árbol, el índice ni las ramas ----
@@ -1241,12 +1256,12 @@ export class Git {
       }
     }
     const estado: PreviaTraer['estado'] =
-      s.entradas > 0
-        ? 'cambios_locales'
-        : s.adelante > 0 && s.atras > 0
+      s.atras === 0
+        ? 'al_dia'
+        : s.adelante > 0
           ? 'divergida'
-          : s.atras === 0
-            ? 'al_dia'
+          : s.entradas > 0 && (await this.pisaCambios(carpeta))
+            ? 'cambios_locales'
             : 'avance';
     return {
       estado,

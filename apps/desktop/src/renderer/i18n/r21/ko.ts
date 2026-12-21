@@ -221,6 +221,9 @@ export const r21Ko: TextosR21 = {
     dondeTitulo: '어디서 신뢰하나요?',
     donde:
       '만들 때 시스템(그리고 Chrome과 Edge)이 신뢰합니다. Firefox, Node.js, Python은 자체 목록을 쓰므로 프로젝트에서 사용할 때만 여기서 켜세요.',
+    falta:
+      '자물쇠가 아직 작동하지 않습니다. 시스템이 WolfCore Dev 기관을 신뢰해야 합니다. 켜면 시스템이 확인을 요청합니다.',
+    activar: '인증서 켜기',
     listo: '기관이 만들어졌고 시스템이 신뢰합니다.',
     revisar: '닥터로 확인',
   },
@@ -317,8 +320,40 @@ export const r21Ko: TextosR21 = {
     guardarSubirAyuda: '변경 내용을 보고 커밋으로 저장한 뒤 저장소로 보냅니다',
     alDia: '저장소와 같은 상태',
     comprobado: (x: string): string => `확인: ${x}`,
+    traerAyuda: '저장소에 들어온 내용을 확인하고 이 폴더로 가져옵니다',
+    unir: {
+      abrir: '둘을 합치기…',
+      titulo: '내 변경 사항을 저장소와 합치기',
+      mirando: '합칠 수 있는지 확인하는 중…',
+      limpia: (a: number, b: number): string =>
+        `자동으로 합쳐집니다: 여기 ${a}개, 저장소 ${b}개. 어느 쪽도 잃지 않습니다.`,
+      sinGuardar:
+        '이 컴퓨터에 저장하지 않은 변경 사항이 있습니다. 먼저 커밋으로 저장한 뒤 다시 합치세요.',
+      choques: (n: number): string =>
+        `양쪽이 파일 ${n}개에서 같은 줄을 바꾸었습니다. 각 파일에서 남길 쪽을 고르세요.`,
+      todoMio: '모두 내 것',
+      todoSuyo: '모두 저장소 것',
+      mio: '내 것',
+      suyo: '저장소 것',
+      nota: '충돌하는 곳만 정하면 됩니다. 양쪽의 나머지 변경 사항은 유지됩니다. 실패하면 모두 원래대로 돌아갑니다.',
+      faltan: (n: number): string => `남은 선택: ${n}`,
+      boton: '합치기',
+      hecho: '변경 사항을 합쳤습니다. 이제 저장소에 올릴 수 있습니다.',
+    },
+    ramas: {
+      cambiar: '전환',
+      nueva: '브랜치 만들기',
+      ejemplo: '새 브랜치 이름(예: payment-fix)',
+    },
   },
   codigos: {
+    'git.unir_fallo': '합치지 못했습니다. 프로젝트는 그대로입니다. {detalle}',
+    'git.sin_identidad':
+      '먼저 커밋 서명자를 정하세요. ‘저장소 보기 › 변경 사항’에 이름과 이메일을 입력하세요.',
+    'git.rama_invalida':
+      '사용할 수 없는 브랜치 이름입니다. 영문, 숫자, 하이픈 또는 /를 사용하세요.',
+    'git.rama_existe': '같은 이름의 브랜치가 이미 있습니다.',
+    'git.rama_fallo': '브랜치를 전환하지 못했습니다. {detalle}',
     'pruebas.base_real': '테스트가 실제 데이터베이스를 사용해 비울 수 있어 실행하지 않았습니다.',
     'copias.nube_sin_programa':
       '클라우드에 올리는 프로그램 rclone이 없습니다. 백업 › 설정 › 내 계정의 클라우드에서 내려받으세요.',

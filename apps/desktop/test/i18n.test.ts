@@ -503,6 +503,8 @@ describe('i18n', () => {
         'git/laboratorio.ts',
         // Lectura del repositorio del proyecto (P5): interpreta la salida de git (`# branch.head`).
         'git/lectura.ts',
+        // Cambiar, crear y unir ramas del repositorio del proyecto (21 dic).
+        'git/unionGit.ts',
         // `/git` en los chats (20 dic): la rama es la del repositorio del proyecto.
         'shared/textosProyectosChat.ts',
         'renderer/utilidades/conflictoGuiado.ts',

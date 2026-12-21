@@ -10,6 +10,11 @@ export const PARAMETROS_ERROR = {
   // git y GitHub
   'git.cambios_locales': [],
   'git.divergencia': [],
+  'git.unir_fallo': ['detalle'],
+  'git.sin_identidad': [],
+  'git.rama_invalida': [],
+  'git.rama_existe': [],
+  'git.rama_fallo': ['detalle'],
   'git.sin_upstream': [],
   'git.sin_rama': [],
   'git.no_repositorio': [],

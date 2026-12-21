@@ -236,6 +236,9 @@ export const r21De: TextosR21 = {
     dondeTitulo: 'Wo wird vertraut?',
     donde:
       'Das System (und damit Chrome und Edge) vertraut ihr beim Erstellen. Firefox, Node.js und Python haben eigene Listen: Schalten Sie sie hier nur ein, wenn Ihre Projekte sie nutzen.',
+    falta:
+      'Das Schloss funktioniert noch nicht: Das System muss der Stelle von WolfCore Dev erst vertrauen. Beim Aktivieren fragt das System nach einer Bestätigung.',
+    activar: 'Zertifikat aktivieren',
     listo: 'Die Stelle ist erstellt und das System vertraut ihr.',
     revisar: 'Mit dem Doctor prüfen',
   },
@@ -346,8 +349,40 @@ export const r21De: TextosR21 = {
     guardarSubirAyuda: 'Änderungen ansehen, mit einem Commit speichern und ins Repository senden',
     alDia: 'Auf dem Stand des Repositorys',
     comprobado: (x: string): string => `Geprüft: ${x}`,
+    traerAyuda: 'Ansehen, was im Repository angekommen ist, und in diesen Ordner holen',
+    unir: {
+      abrir: 'Beide zusammenführen…',
+      titulo: 'Ihre Änderungen mit dem Repository zusammenführen',
+      mirando: 'Prüfen, ob es zusammenpasst…',
+      limpia: (a: number, b: number): string =>
+        `Sie passen von selbst zusammen: ${a} von hier und ${b} aus dem Repository. Auf keiner Seite geht etwas verloren.`,
+      sinGuardar:
+        'Auf diesem Computer gibt es ungespeicherte Änderungen. Speichern Sie sie zuerst mit einem Commit und versuchen Sie es erneut.',
+      choques: (n: number): string =>
+        `Beide Seiten haben in ${n} Datei(en) dieselben Zeilen geändert. Wählen Sie jeweils, welche bleibt.`,
+      todoMio: 'Alles von mir',
+      todoSuyo: 'Alles aus dem Repository',
+      mio: 'Meine',
+      suyo: 'Repository',
+      nota: 'Sie entscheiden nur, wo es sich überschneidet: Alle übrigen Änderungen beider Seiten bleiben erhalten. Bei einem Fehler ist alles wieder wie vorher.',
+      faltan: (n: number): string => `Noch zu wählen: ${n}`,
+      boton: 'Zusammenführen',
+      hecho: 'Änderungen zusammengeführt. Sie können sie jetzt hochladen.',
+    },
+    ramas: {
+      cambiar: 'Wechseln',
+      nueva: 'Branch erstellen',
+      ejemplo: 'Name des neuen Branches, zum Beispiel zahlung-fix',
+    },
   },
   codigos: {
+    'git.unir_fallo': 'Zusammenführen fehlgeschlagen. Das Projekt ist unverändert. {detalle}',
+    'git.sin_identidad':
+      'Geben Sie zuerst an, wer die Commits unterschreibt: Name und E-Mail unter Repository ansehen › Änderungen.',
+    'git.rama_invalida':
+      'Dieser Branch-Name ist ungültig: Verwenden Sie Buchstaben, Zahlen, Bindestriche oder /.',
+    'git.rama_existe': 'Es gibt bereits einen Branch mit diesem Namen.',
+    'git.rama_fallo': 'Branch konnte nicht gewechselt werden. {detalle}',
     'pruebas.base_real':
       'Die Tests würden die echte Datenbank nutzen und könnten sie leeren: Sie wurden nicht ausgeführt.',
     'copias.nube_sin_programa':

@@ -211,6 +211,9 @@ import type {
   MovimientoGit,
   ResultadoPreparar,
   ResultadoSubir,
+  LadoUnion,
+  PreviaUnion,
+  ResultadoUnion,
   EstadoSondeoGithub,
   TableroGithub,
   RepoTablero,
@@ -852,6 +855,9 @@ export type {
   MovimientoGit,
   ResultadoPreparar,
   ResultadoSubir,
+  LadoUnion,
+  PreviaUnion,
+  ResultadoUnion,
   EstadoSondeoGithub,
   TableroGithub,
   RepoTablero,
@@ -2966,6 +2972,18 @@ export interface ApiEntorno {
     guardarIdentidad(sitioId: string, nombre: string, correo: string): Promise<IdentidadGit>;
     /** Push normal de la rama actual (nunca `--force`): exige `confirmado === true`. */
     subir(sitioId: string, confirmado: true): Promise<ResultadoSubir>;
+    /** Qué pasaría al unir lo de aquí con lo del repositorio; no toca los archivos. */
+    previaUnir(sitioId: string): Promise<PreviaUnion>;
+    /** Une hasta `destino` (el de la previa); cada archivo que choca lleva su elección. */
+    unir(
+      sitioId: string,
+      destino: string,
+      elecciones: Record<string, LadoUnion>,
+      confirmado: true,
+    ): Promise<ResultadoUnion>;
+    cambiarRama(sitioId: string, rama: string): Promise<void>;
+    /** Crea la rama desde el commit actual y se cambia a ella. */
+    crearRama(sitioId: string, rama: string): Promise<void>;
   };
   /** Agentes de programación. Ninguno se abre ni se instala sin un clic del usuario. */
   agentes: {
@@ -5162,6 +5180,10 @@ export const RUTAS_IPC = [
   'git.identidad',
   'git.guardarIdentidad',
   'git.subir',
+  'git.previaUnir',
+  'git.unir',
+  'git.cambiarRama',
+  'git.crearRama',
   'github.repos',
   'github.guardarToken',
   'github.borrarToken',

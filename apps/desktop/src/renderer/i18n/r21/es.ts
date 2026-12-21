@@ -232,6 +232,9 @@ export const r21Es = {
     dondeTitulo: '¿Dónde se confía?',
     donde:
       'El sistema (y con él Chrome y Edge) confía al crearla. Firefox, Node.js y Python usan su propia lista: actívelos aquí solo si sus proyectos los usan.',
+    falta:
+      'El candado aún no funciona: falta que el sistema confíe en la autoridad de WolfCore Dev. Al activarla, el sistema le pedirá una confirmación.',
+    activar: 'Activar certificado',
     listo: 'La autoridad está creada y el sistema confía en ella.',
     revisar: 'Revisar con el Doctor',
   },
@@ -340,8 +343,39 @@ export const r21Es = {
     guardarSubirAyuda: 'Vea qué cambió, guárdelo con un commit y envíelo al repositorio',
     alDia: 'Al día con el repositorio',
     comprobado: (x: string): string => `Comprobado: ${x}`,
+    traerAyuda: 'Vea qué llegó al repositorio y tráigalo a esta carpeta',
+    unir: {
+      abrir: 'Unir los dos…',
+      titulo: 'Unir sus cambios con los del repositorio',
+      mirando: 'Comprobando si se pueden juntar…',
+      limpia: (a: number, b: number): string =>
+        `Se juntan solos: ${a} de aquí y ${b} del repositorio. No se pierde nada de ninguno de los dos.`,
+      sinGuardar:
+        'Tiene cambios sin guardar en este equipo. Guárdelos primero con un commit y vuelva a unir.',
+      choques: (n: number): string =>
+        `Los dos lados cambiaron las mismas líneas en ${n} archivo(s). Elija con cuál se queda en cada uno.`,
+      todoMio: 'Todo lo mío',
+      todoSuyo: 'Todo lo del repositorio',
+      mio: 'Lo mío',
+      suyo: 'Lo del repositorio',
+      nota: 'Solo se decide donde chocan: el resto de los cambios de ambos se conserva. Si algo falla, todo vuelve a como estaba.',
+      faltan: (n: number): string => `Faltan por elegir: ${n}`,
+      boton: 'Unir',
+      hecho: 'Cambios unidos. Ya puede subirlos al repositorio.',
+    },
+    ramas: {
+      cambiar: 'Cambiar',
+      nueva: 'Crear rama',
+      ejemplo: 'Nombre de la nueva rama, por ejemplo mejora-pago',
+    },
   },
   codigos: {
+    'git.unir_fallo': 'No se pudo unir. El proyecto quedó como estaba. {detalle}',
+    'git.sin_identidad':
+      'Falta decir quién firma los commits. Escriba su nombre y correo en Ver repositorio › Cambios.',
+    'git.rama_invalida': 'Ese nombre de rama no es válido: use letras, números, guiones o /.',
+    'git.rama_existe': 'Ya hay una rama con ese nombre.',
+    'git.rama_fallo': 'No se pudo cambiar de rama. {detalle}',
     'pruebas.base_real':
       'Las pruebas usarían la base de datos de verdad y podrían vaciarla: no se ejecutaron.',
     'copias.nube_sin_programa':

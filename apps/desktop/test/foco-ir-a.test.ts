@@ -27,9 +27,10 @@ describe('«Ir a…» con foco: cada botón cae sobre su elemento', () => {
     expect(ia).toContain("destinoServicio('ollama')");
   });
 
-  it('Certificados: el aviso de la CA lleva a la fila de la autoridad (conservando «Volver»)', () => {
+  it('Certificados se activa ahí mismo, sin mandar a Ajustes', () => {
     const vista = fuente('vistas', 'Certificados.vue');
-    expect(vista).toMatch(/irDesde\(router, rutaConFoco\('ajustes', 'https:ca'\)/);
+    expect(vista).toContain('@click="autoridad.instalar"');
+    expect(vista).not.toContain("'ajustes'");
     expect(fuente('vistas', 'Ajustes.vue')).toContain('data-foco="https:ca"');
   });
 

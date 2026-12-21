@@ -232,6 +232,9 @@ export const r21Ja: TextosR21 = {
     dondeTitulo: 'どこで信頼される？',
     donde:
       'システム（Chrome と Edge も含む）は作成時に信頼します。Firefox、Node.js、Python は独自のリストを使うため、プロジェクトで使う場合だけここで有効にしてください。',
+    falta:
+      '鍵マークはまだ有効ではありません。システムが WolfCore Dev の認証局を信頼する必要があります。有効にすると、システムが確認を求めます。',
+    activar: '証明書を有効にする',
     listo: '認証局は作成済みで、システムが信頼しています。',
     revisar: 'ドクターで確認',
   },
@@ -334,8 +337,39 @@ export const r21Ja: TextosR21 = {
     guardarSubirAyuda: '変更を確認し、コミットで保存してリポジトリに送ります',
     alDia: 'リポジトリと同じ状態です',
     comprobado: (x: string): string => `確認: ${x}`,
+    traerAyuda: 'リポジトリに届いた内容を確認し、このフォルダーに取り込みます',
+    unir: {
+      abrir: '両方を統合…',
+      titulo: '自分の変更とリポジトリの変更を統合',
+      mirando: '統合できるか確認しています…',
+      limpia: (a: number, b: number): string =>
+        `自動で統合できます：こちら ${a} 件、リポジトリ ${b} 件。どちらの内容も失われません。`,
+      sinGuardar:
+        'このコンピューターに未保存の変更があります。先にコミットで保存してから、もう一度統合してください。',
+      choques: (n: number): string =>
+        `${n} 個のファイルで両方が同じ行を変更しました。それぞれどちらを残すか選んでください。`,
+      todoMio: 'すべて自分の',
+      todoSuyo: 'すべてリポジトリの',
+      mio: '自分の',
+      suyo: 'リポジトリの',
+      nota: '選ぶのは衝突した箇所だけです。両方のその他の変更は残ります。失敗した場合はすべて元に戻ります。',
+      faltan: (n: number): string => `未選択：${n}`,
+      boton: '統合',
+      hecho: '変更を統合しました。リポジトリに送信できます。',
+    },
+    ramas: {
+      cambiar: '切り替え',
+      nueva: 'ブランチを作成',
+      ejemplo: '新しいブランチ名（例：payment-fix）',
+    },
   },
   codigos: {
+    'git.unir_fallo': '統合できませんでした。プロジェクトは元のままです。{detalle}',
+    'git.sin_identidad':
+      '先にコミットの署名者を設定してください。「リポジトリを見る › 変更」で名前とメールを入力します。',
+    'git.rama_invalida': 'このブランチ名は使えません。英字、数字、ハイフン、/ を使ってください。',
+    'git.rama_existe': '同じ名前のブランチが既にあります。',
+    'git.rama_fallo': 'ブランチを切り替えられませんでした。{detalle}',
     'pruebas.base_real':
       'テストが本物のデータベースを使い、空にするおそれがあるため、実行しませんでした。',
     'copias.nube_sin_programa':

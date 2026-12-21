@@ -280,7 +280,7 @@ describe.skipIf(!hayGit)(
 
     it('previaTraer avisa de cambios locales y de divergencia sin tocar nada', async () => {
       const { trabajo, otro } = await preparar();
-      commit(otro, 'remoto.txt', 'r\n');
+      commit(otro, 'README.md', 'r\n');
       correr(otro, 'push', '-q');
       escribir(trabajo, 'README.md', 'cambiado\n');
       const git = new Git();

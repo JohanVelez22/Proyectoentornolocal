@@ -886,6 +886,11 @@ const api: ApiEntorno = {
     guardarIdentidad: (sitioId, nombre, correo) =>
       invocar('git.guardarIdentidad', sitioId, nombre, correo),
     subir: (sitioId, confirmado) => invocar('git.subir', sitioId, confirmado),
+    previaUnir: (sitioId) => invocar('git.previaUnir', sitioId),
+    unir: (sitioId, destino, elecciones, confirmado) =>
+      invocar('git.unir', sitioId, destino, elecciones, confirmado),
+    cambiarRama: (sitioId, rama) => invocar('git.cambiarRama', sitioId, rama),
+    crearRama: (sitioId, rama) => invocar('git.crearRama', sitioId, rama),
   },
   github: {
     repos: (opciones) => invocar('github.repos', opciones),

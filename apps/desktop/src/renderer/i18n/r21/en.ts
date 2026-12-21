@@ -230,6 +230,9 @@ export const r21En: TextosR21 = {
     dondeTitulo: 'Where is it trusted?',
     donde:
       'The system (and with it Chrome and Edge) trusts it when it is created. Firefox, Node.js and Python use their own list: turn them on here only if your projects use them.',
+    falta:
+      'The padlock does not work yet: the system still has to trust the WolfCore Dev authority. When you turn it on, the system asks you to confirm.',
+    activar: 'Turn on certificate',
     listo: 'The authority is created and the system trusts it.',
     revisar: 'Check with the Doctor',
   },
@@ -336,8 +339,39 @@ export const r21En: TextosR21 = {
     guardarSubirAyuda: 'See what changed, save it with a commit and send it to the repository',
     alDia: 'Up to date with the repository',
     comprobado: (x: string): string => `Checked: ${x}`,
+    traerAyuda: 'See what arrived in the repository and bring it to this folder',
+    unir: {
+      abrir: 'Combine both…',
+      titulo: 'Combine your changes with the repository',
+      mirando: 'Checking whether they can be combined…',
+      limpia: (a: number, b: number): string =>
+        `They combine on their own: ${a} from here and ${b} from the repository. Nothing is lost from either side.`,
+      sinGuardar:
+        'You have unsaved changes on this computer. Save them with a commit first, then combine again.',
+      choques: (n: number): string =>
+        `Both sides changed the same lines in ${n} file(s). Choose which one to keep in each.`,
+      todoMio: 'All mine',
+      todoSuyo: 'All from the repository',
+      mio: 'Mine',
+      suyo: 'Repository',
+      nota: 'You only decide where they clash: every other change from both sides is kept. If anything fails, everything goes back to how it was.',
+      faltan: (n: number): string => `Still to choose: ${n}`,
+      boton: 'Combine',
+      hecho: 'Changes combined. You can now push them to the repository.',
+    },
+    ramas: {
+      cambiar: 'Switch',
+      nueva: 'Create branch',
+      ejemplo: 'Name of the new branch, for example payment-fix',
+    },
   },
   codigos: {
+    'git.unir_fallo': 'Could not combine. The project was left as it was. {detalle}',
+    'git.sin_identidad':
+      'Say who signs the commits first. Enter your name and email in View repository › Changes.',
+    'git.rama_invalida': 'That branch name is not valid: use letters, numbers, hyphens or /.',
+    'git.rama_existe': 'There is already a branch with that name.',
+    'git.rama_fallo': 'Could not switch branch. {detalle}',
     'pruebas.base_real':
       'The tests would use the real database and could empty it: they were not run.',
     'copias.nube_sin_programa':

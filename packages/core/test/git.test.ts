@@ -368,24 +368,6 @@ describe('Git.traerCambios con un ejecutor falso', () => {
       ['merge', 'pull', 'reset', 'checkout', 'rebase', 'stash'].includes(subcomando(l.args)),
     );
 
-  it('con cambios locales no hace fetch ni toca nada', async () => {
-    const llamadas: Llamada[] = [];
-    const git = new Git({
-      ...sinRutas,
-      exec: ejecutorFalso(
-        {
-          'status --porcelain=v2': {
-            stdout: statusV2({ entradas: ['1 .M N... 1 1 1 a b x.php'] }),
-          },
-        },
-        llamadas,
-      ),
-    });
-    await expect(git.traerCambios('C:\\p')).rejects.toThrow(MENSAJE_CAMBIOS_LOCALES);
-    expect(llamadas.some((l) => subcomando(l.args) === 'fetch')).toBe(false);
-    expect(tocaArbol(llamadas)).toBe(false);
-  });
-
   it('con la rama divergida no toca nada', async () => {
     const llamadas: Llamada[] = [];
     const git = new Git({
@@ -566,6 +548,7 @@ describe.skipIf(!hayGit)('Git real (local)', { timeout: 30_000 }, () => {
   it('traerCambios con cambios locales: no toca el archivo ni HEAD', async () => {
     const { trabajo, otro } = await preparar();
     commit(otro, 'composer.lock', '{}');
+    commit(otro, 'README.md', 'de otro');
     correr(otro, 'push', '-q');
     writeFileSync(path.join(trabajo, 'README.md'), 'mio');
     const antes = correr(trabajo, 'rev-parse', 'HEAD');

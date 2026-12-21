@@ -237,6 +237,9 @@ export const r21Fr: TextosR21 = {
     dondeTitulo: 'Où est-elle reconnue ?',
     donde:
       'Le système (et avec lui Chrome et Edge) lui fait confiance à sa création. Firefox, Node.js et Python ont leur propre liste : activez-les ici seulement si vos projets les utilisent.',
+    falta:
+      'Le cadenas ne fonctionne pas encore : le système doit faire confiance à l’autorité de WolfCore Dev. Lors de l’activation, le système vous demandera de confirmer.',
+    activar: 'Activer le certificat',
     listo: 'L’autorité est créée et le système lui fait confiance.',
     revisar: 'Vérifier avec le Docteur',
   },
@@ -351,8 +354,40 @@ export const r21Fr: TextosR21 = {
       'Voyez ce qui a changé, enregistrez-le dans un commit et envoyez-le au dépôt',
     alDia: 'À jour avec le dépôt',
     comprobado: (x: string): string => `Vérifié : ${x}`,
+    traerAyuda: 'Voir ce qui est arrivé dans le dépôt et le récupérer dans ce dossier',
+    unir: {
+      abrir: 'Fusionner les deux…',
+      titulo: 'Fusionner vos changements avec ceux du dépôt',
+      mirando: 'Vérification de la fusion…',
+      limpia: (a: number, b: number): string =>
+        `Ils se fusionnent tout seuls : ${a} d’ici et ${b} du dépôt. Rien n’est perdu d’aucun côté.`,
+      sinGuardar:
+        'Des changements ne sont pas enregistrés sur cet ordinateur. Enregistrez-les d’abord avec un commit, puis recommencez.',
+      choques: (n: number): string =>
+        `Les deux côtés ont modifié les mêmes lignes dans ${n} fichier(s). Choisissez lequel garder pour chacun.`,
+      todoMio: 'Tout le mien',
+      todoSuyo: 'Tout du dépôt',
+      mio: 'Le mien',
+      suyo: 'Celui du dépôt',
+      nota: 'Vous ne décidez que là où ça coince : le reste des changements des deux côtés est conservé. En cas d’échec, tout revient à l’état précédent.',
+      faltan: (n: number): string => `Reste à choisir : ${n}`,
+      boton: 'Fusionner',
+      hecho: 'Changements fusionnés. Vous pouvez maintenant les envoyer au dépôt.',
+    },
+    ramas: {
+      cambiar: 'Changer',
+      nueva: 'Créer la branche',
+      ejemplo: 'Nom de la nouvelle branche, par exemple correctif-paiement',
+    },
   },
   codigos: {
+    'git.unir_fallo': 'Fusion impossible. Le projet est resté tel quel. {detalle}',
+    'git.sin_identidad':
+      'Indiquez d’abord qui signe les commits : nom et e-mail dans Voir le dépôt › Changements.',
+    'git.rama_invalida':
+      'Ce nom de branche n’est pas valide : utilisez lettres, chiffres, tirets ou /.',
+    'git.rama_existe': 'Une branche porte déjà ce nom.',
+    'git.rama_fallo': 'Impossible de changer de branche. {detalle}',
     'pruebas.base_real':
       'Les tests utiliseraient la vraie base de données et pourraient la vider : ils n’ont pas été exécutés.',
     'copias.nube_sin_programa':

@@ -55,7 +55,8 @@ const CORREO = /^[^\s@<>"']{1,64}@[^\s@<>"']{1,190}$/;
 export class GuardadorGit {
   constructor(private readonly d: DepsGuardar) {}
 
-  private async correr(
+  /** Una orden de git sobre el proyecto, con las mismas precauciones de siempre. */
+  async correr(
     carpeta: string,
     args: string[],
     o: { entrada?: string; env?: Record<string, string>; timeoutMs?: number } = {},
@@ -75,7 +76,7 @@ export class GuardadorGit {
   }
 
   /** Raíz del repositorio: git da las rutas desde ahí aunque el proyecto sea una subcarpeta. */
-  private async raiz(carpeta: string): Promise<string> {
+  async raiz(carpeta: string): Promise<string> {
     const r = await this.correr(carpeta, ['rev-parse', '--show-toplevel']);
     if (r.codigo !== 0 || r.stdout.trim() === '') {
       throw new ErrorWolf('git.no_repositorio', 'La carpeta no es un repositorio de git.');
