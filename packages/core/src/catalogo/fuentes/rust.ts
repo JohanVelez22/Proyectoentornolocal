@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { nombreEjecutable } from '../../plataforma/sistema';
+import { arquitecturaActual, nombreEjecutable, sistemaBinarios } from '../../plataforma/sistema';
 import type { VersionDisponible } from '../catalogo';
 import { claveValida, compararVersionesDesc } from '../comun';
 import type { Huella } from '../huellas';
@@ -18,13 +18,20 @@ const RELEASES = 'https://api.github.com/repos/rust-lang/rust/releases?per_page=
 const MAX_RAMAS = 6;
 
 /**
- * Instalador de rustup para Windows x64 (MSVC) y su suma SHA-256. Fijado a una versión de rustup
+ * Instalador de rustup del sistema del equipo y su suma SHA-256. Fijado a una versión de rustup
  * (URL de `rustup/archive/<versión>/`): la huella de `catalogo.json` es la de esa versión y no
  * cambia sola cuando rustup publica una nueva.
  */
+/** Toolchain que se instala: en Windows, x64 con el enlazador MSVC. */
+export const TRIPLETE_RUST = ((): string => {
+  const s = sistemaBinarios();
+  if (s === 'win32') return 'x86_64-pc-windows-msvc';
+  const arq = arquitecturaActual() === 'arm64' ? 'aarch64' : 'x86_64';
+  return s === 'darwin' ? `${arq}-apple-darwin` : `${arq}-unknown-linux-gnu`;
+})();
 export const HOST_RUSTUP = 'static.rust-lang.org';
 export const VERSION_RUSTUP = '1.29.3';
-export const URL_RUSTUP_INIT = `https://${HOST_RUSTUP}/rustup/archive/${VERSION_RUSTUP}/x86_64-pc-windows-msvc/${nombreEjecutable('rustup-init')}`;
+export const URL_RUSTUP_INIT = `https://${HOST_RUSTUP}/rustup/archive/${VERSION_RUSTUP}/${TRIPLETE_RUST}/${nombreEjecutable('rustup-init')}`;
 export const URL_RUSTUP_INIT_SHA256 = `${URL_RUSTUP_INIT}.sha256`;
 
 const Releases = z.array(
@@ -56,7 +63,7 @@ export const fuenteRust: FuenteVersiones = {
   servicio: 'rust',
   hostsIndice: ['api.github.com', HOST_RUSTUP],
   async listar(ctx) {
-    if (ctx.idCatalogo !== 'win-x64') return [];
+    if (ctx.idCatalogo === 'win-arm64') return [];
     const crudo = Releases.safeParse(
       await leerIndiceJson(ctx, RELEASES, {
         encabezados: {

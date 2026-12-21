@@ -7,6 +7,7 @@ import {
   lstat,
   readdir,
   readFile,
+  readlink,
   rename,
   rm,
   stat,
@@ -21,8 +22,18 @@ import type { Rutas } from '../rutas';
 import type { ProgresoInstalacion } from '../tipos';
 import { ErrorWolf } from '../errores';
 import { ejecutorPorDefecto, rutaMsiexecSistema, rutaTarSistema } from '../plataforma/win';
+import { idCatalogoActual, sistemaBinarios } from '../plataforma/sistema';
 import { renombrarConReintentos } from '../https/confianza';
 import { catalogo, ejecutableDe, huellaDeEntrada, type VersionDisponible } from './catalogo';
+import {
+  crearEnlaces,
+  ENLACES_UNIX,
+  hacerEjecutable,
+  instalarConda,
+  MICROMAMBA,
+  urlMicromamba,
+  VERSION_MICROMAMBA,
+} from './conda';
 import { CerrojosServicio } from './cerrojo';
 import { claveValida, RAMA_VALIDA, rutaRelativaSegura, urlOficial } from './comun';
 import { espejoSeguro, type ResolverHost } from './espejo';
@@ -227,6 +238,11 @@ async function manifiestoDeCarpeta(raiz: string): Promise<Record<string, string>
     const rel = path.relative(raiz, ruta).split(path.sep).join('/');
     if (e.isDirectory()) continue;
     // Enlaces y otros tipos no son archivos del paquete: no se aceptan.
+    if (e.isSymbolicLink() && sistemaBinarios() !== 'win32') {
+      // Linux y macOS: se anota a dónde apunta; cambiarlo cuenta como alterado.
+      res[rel] = `enlace:${await readlink(ruta).catch(() => '')}`;
+      continue;
+    }
     if (!e.isFile()) return null;
     if (MARCAS.has(rel)) continue;
     res[rel] = await sha256DeArchivo(ruta);
@@ -672,13 +688,15 @@ export class Instalador {
       renombrarConReintentos(de, a, renombrarUna, INTENTOS_RENOMBRAR);
     try {
       await mkdir(tmp, { recursive: true });
-      await this.descargar(v, archivo, huella?.algoritmo ?? 'sha256', o.senal);
+      const conda = v.formato === 'conda';
+      if (!conda) await this.descargar(v, archivo, huella?.algoritmo ?? 'sha256', o.senal);
       this.emitir(v, 'verificando', 100);
       // La huella se calcula sobre el archivo ya cerrado, que es lo que se va a extraer (no sobre
       // lo que pasó por la red). Sin huella (confirmado por el usuario) no hay con qué comparar;
       // con MD5 se compara igual.
       if (
         huella &&
+        !conda &&
         (await huellaDeArchivo(archivo, huella.algoritmo)) !== huella.valor.toLowerCase()
       ) {
         throw new ErrorWolf('catalogo.huella_no_coincide', MSG_HASH);
@@ -691,7 +709,9 @@ export class Instalador {
       this.emitir(v, 'extrayendo', 100);
       await mkdir(stage, { recursive: true });
       let origen = stage;
-      if (v.formato === 'zip') {
+      if (conda) {
+        origen = await this.armarConda(v, archivo, stage, destino, o.senal);
+      } else if (v.formato === 'zip') {
         await extraerZip(archivo, stage);
         if (v.subcarpeta) origen = path.join(stage, v.subcarpeta);
         else if (CON_RAIZ_BUSCADA.has(v.servicio))
@@ -721,6 +741,11 @@ export class Instalador {
         // 'exe' y 'archivo': el archivo se copia tal cual con el nombre de `ejecutable`.
         await mkdir(path.dirname(path.join(stage, exe)), { recursive: true });
         await copyFile(archivo, path.join(stage, exe));
+      }
+      if (sistemaBinarios() !== 'win32') {
+        if (!conda) await crearEnlaces(origen, ENLACES_UNIX[v.servicio] ?? []);
+        if (v.formato !== 'archivo' && existsSync(path.join(origen, exe)))
+          await hacerEjecutable(path.join(origen, exe));
       }
       if (!(await stat(origen).catch(() => null))?.isDirectory()) {
         throw new Error('El paquete descargado no tiene la estructura esperada');
@@ -783,6 +808,42 @@ export class Instalador {
       if (reemplazado && !conservarPrevio)
         await rm(previo, { recursive: true, force: true }).catch(() => undefined);
     }
+  }
+
+  /** conda-forge (Linux y macOS): baja y comprueba `micromamba` y arma el programa en `stage`. */
+  private async armarConda(
+    v: VersionDisponible,
+    archivo: string,
+    stage: string,
+    destino: string,
+    senal?: AbortSignal,
+  ): Promise<string> {
+    const m = MICROMAMBA[idCatalogoActual()];
+    if (!m) {
+      throw new ErrorWolf('catalogo.extraccion_fallo', 'Este paquete no es para este sistema');
+    }
+    const exe = path.join(this.rutas.base, 'cache', 'conda', `micromamba-${VERSION_MICROMAMBA}`);
+    const bueno = async (r: string): Promise<boolean> =>
+      (await sha256DeArchivo(r).catch(() => null)) === m.sha256;
+    // Se comprueba siempre antes de lanzarlo, también si ya estaba bajado.
+    if (!(await bueno(exe))) {
+      await mkdir(path.dirname(exe), { recursive: true });
+      await this.descargar({ ...v, url: urlMicromamba(m) }, archivo, 'sha256', senal);
+      if (!(await bueno(archivo))) throw new ErrorWolf('catalogo.huella_no_coincide', MSG_HASH);
+      await copyFile(archivo, exe);
+      await hacerEjecutable(exe);
+    }
+    this.emitir(v, 'descargando', 0);
+    return instalarConda({
+      v,
+      micromamba: exe,
+      stage,
+      destino,
+      cache: path.join(this.rutas.base, 'cache', 'conda'),
+      entorno: process.env,
+      alAvanzar: (pct) => this.emitir(v, 'descargando', pct),
+      ...(senal ? { senal } : {}),
+    });
   }
 
   /** La carpeta apartada solo vale para PHP y dentro de `bin/php-parches/<rama>`, sin `..`. */

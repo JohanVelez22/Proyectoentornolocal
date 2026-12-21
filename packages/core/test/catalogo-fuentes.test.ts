@@ -25,6 +25,7 @@ describe('hosts y huellas', () => {
       [
         'api.github.com',
         'api.nuget.org',
+        'api.anaconda.org',
         'downloads.php.net',
         'getcomposer.org',
         'nodejs.org',

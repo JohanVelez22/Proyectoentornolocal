@@ -59,16 +59,17 @@ export type ServicioInstalable =
 
 /**
  * Con 'archivo' la descarga se copia tal cual con el nombre de `ejecutable`. Con '7z' se extrae con
- * el bsdtar del sistema (RubyInstaller publica un `.7z` sin instalador).
+ * el bsdtar del sistema (RubyInstaller publica un `.7z` sin instalador). Con 'conda' lo arma
+ * `micromamba` (Linux y macOS, ver `conda.ts`).
  */
-export type FormatoPaquete = 'zip' | 'exe' | 'archivo' | '7z' | 'msi' | 'tgz' | 'tbz2';
+export type FormatoPaquete = 'zip' | 'exe' | 'archivo' | '7z' | 'msi' | 'tgz' | 'tbz2' | 'conda';
 
 /** Ruta relativa, dentro del paquete, del binario principal que confirma la instalación. */
 export const EJECUTABLE_POR_SERVICIO: Record<ServicioInstalable, string> = {
   nginx: nombreEjecutable('nginx'),
   // Apache (G5b): compilación de Apache Lounge; el zip trae `Apache24/` (la `subcarpeta`).
   apache: `bin/${nombreEjecutable('httpd')}`,
-  php: nombreEjecutable('php-cgi'),
+  php: sistemaBinarios() === 'win32' ? nombreEjecutable('php-cgi') : 'php-fpm',
   cloudflared: nombreEjecutable('cloudflared'),
   ngrok: nombreEjecutable('ngrok'),
   mysql: `bin/${nombreEjecutable('mysqld')}`,

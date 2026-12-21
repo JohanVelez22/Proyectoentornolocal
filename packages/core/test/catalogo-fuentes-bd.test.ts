@@ -340,7 +340,7 @@ describe('Nginx (página de descargas)', () => {
 describe('otro sistema (Etapa E)', () => {
   it('sin versiones en vivo y sin consultas', async () => {
     const ff = fetchFalso(rutasBd());
-    for (const f of [fuenteMysql, fuenteMariadb, fuentePostgresql, fuenteMongodb, fuenteNginx]) {
+    for (const f of [fuenteMysql, fuentePostgresql, fuenteMongodb, fuenteNginx]) {
       expect(await f.listar({ f: ff.f, idCatalogo: 'linux-x64', ahora: HOY })).toEqual([]);
     }
     expect(ff.pedidas).toEqual([]);

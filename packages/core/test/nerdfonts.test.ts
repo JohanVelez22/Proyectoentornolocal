@@ -136,7 +136,8 @@ describe('catálogo de Nerd Fonts (G1d): release oficial con huella fijada', () 
       expect(huellaFuerte(x.huella ?? null)).toBe(true);
       expect(claveValida(x.version), x.version).toBe(true);
     }
-    expect(await fuenteNerdFonts.listar({ ...ctx, idCatalogo: 'linux-x64' as never })).toEqual([]);
+    // Son datos: las mismas en los tres sistemas.
+    expect(await fuenteNerdFonts.listar({ ...ctx, idCatalogo: 'linux-x64' as never })).toEqual(v);
   });
 });
 

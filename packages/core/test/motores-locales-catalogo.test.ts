@@ -272,9 +272,13 @@ describe('entradas del catálogo', () => {
     }
   });
 
-  it('en otro sistema no se ofrecen los programas ni los modelos de voz', async () => {
-    for (const f of [fuenteWhisperCpp, fuenteWhisperModelos, fuenteSherpa, fuenteVocesSherpa]) {
+  it('los programas son de cada sistema; los modelos de voz, los mismos en todos', async () => {
+    for (const f of [fuenteWhisperCpp, fuenteSherpa]) {
       expect(await f.listar({ ...ctx, idCatalogo: 'linux-x64' as never })).toEqual([]);
+    }
+    for (const f of [fuenteWhisperModelos, fuenteVocesSherpa]) {
+      const l = await f.listar({ ...ctx, idCatalogo: 'linux-x64' as never });
+      expect(l.length).toBeGreaterThan(0);
     }
   });
 

@@ -151,6 +151,7 @@ export class ServicioNginx {
       phpUpstreams: await this.obtenerUpstreams(),
       logsDir: this.rutas.logs(),
       puerto: (await this.leerConfig()).servicios.nginx.puerto,
+      ...(this.plataforma.puertosBajosEnTodas?.() ? { enTodas: true } : {}),
       ...(https ? { https } : {}),
       ...(adminer ? { adminer } : {}),
       ...(phpmyadmin ? { phpmyadmin } : {}),
@@ -251,6 +252,15 @@ export class ServicioNginx {
     const cfg = await this.leerConfig();
     const puerto = cfg.servicios.nginx.puerto;
     await verificarPuerto(this.plataforma, this.supervisor, 'nginx', puerto);
+    const https = await this.httpsPrincipal();
+    const menor = Math.min(puerto, https?.puerto ?? puerto);
+    if ((await this.plataforma.habilitarPuerto?.(menor)) === false) {
+      throw new ErrorWolf(
+        'servicios.puerto_privilegiado',
+        `El puerto ${menor} necesita permisos de administrador en este sistema.`,
+        { puerto: menor, alternativo: menor === puerto ? 8080 : 8443 },
+      );
+    }
     // Un nginx.conf nuevo con vhosts de una versión anterior (sin dirección en el `listen`) deja
     // los sitios tapados por el servidor por defecto: los vhosts se alinean antes de probar.
     let alineado: { deshacer(): Promise<boolean> } | void = undefined;

@@ -17,6 +17,7 @@ import path from 'node:path';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import type { ReadableStream as WebReadableStream } from 'node:stream/web';
+import { crearPlataforma } from '../../src/plataforma';
 import { PlataformaWindows } from '../../src/plataforma/win';
 import type { Plataforma } from '../../src/plataforma/tipos';
 
@@ -29,6 +30,7 @@ export const dormir = (ms: number): Promise<void> => new Promise((r) => setTimeo
  * nunca se instalan ni quitan certificados y "Documentos" es una carpeta temporal.
  */
 export function plataformaSegura(hostsCopia: string, documentos: string): Plataforma {
+  if (!esWindows) return plataformaSeguraUnix(hostsCopia, documentos);
   const real = new PlataformaWindows();
   return {
     rutaHosts: () => hostsCopia,
@@ -54,11 +56,40 @@ export function plataformaSegura(hostsCopia: string, documentos: string): Plataf
   };
 }
 
+/** Linux y macOS: la plataforma de verdad con lo que cambiaría el sistema anulado. */
+function plataformaSeguraUnix(hostsCopia: string, documentos: string): Plataforma {
+  const real = crearPlataforma();
+  const no = async (): Promise<never> => {
+    throw new Error('La prueba no debe cambiar el sistema');
+  };
+  const cambios: Partial<Plataforma> = {
+    rutaHosts: () => hostsCopia,
+    escribirComoAdmin: async (destino, contenido) => {
+      if (destino !== hostsCopia) throw new Error(`Escritura inesperada en ${destino}`);
+      writeFileSync(destino, contenido, 'utf8');
+      return { ok: true };
+    },
+    instalarCertificadoUsuario: no,
+    quitarCertificadoUsuario: no,
+    certificadoInstalado: async () => false,
+    carpetaDocumentos: async () => documentos,
+    abrirUrl: async () => undefined,
+  };
+  return new Proxy(real, {
+    get(o, k) {
+      const propio = (cambios as Record<PropertyKey, unknown>)[k];
+      if (propio !== undefined) return propio;
+      const v = Reflect.get(o, k, o) as unknown;
+      return typeof v === 'function' ? (v as (...a: unknown[]) => unknown).bind(o) : v;
+    },
+  });
+}
+
 /** Carpeta de descargas compartida entre corridas (no se borra al terminar). */
 export const CARPETA_CACHE =
   process.env.PEL_INT_CACHE ?? path.join(os.tmpdir(), 'pel-etapa-a-cache');
 
-const PAQUETE = /\.(zip|exe|phar|php|nupkg)$/i;
+const PAQUETE = /\.(zip|exe|phar|php|nupkg|tar\.gz|tgz|tar\.bz2)$/i;
 
 /**
  * `fetch` que guarda los paquetes descargados (zip, exe, phar, php, nupkg) en CARPETA_CACHE y los
@@ -93,6 +124,13 @@ export function fetchConCache(log: (...a: unknown[]) => void): typeof fetch {
 
 /** Procesos cuyo ejecutable vive dentro de `base`. */
 export function procesosDeBase(base: string): { pid: number; nombre: string }[] {
+  if (!esWindows) {
+    return execFileSync('ps', ['-axo', 'pid=,args='], { encoding: 'utf8' })
+      .split('\n')
+      .map((l) => /^\s*(\d+)\s+(.*)$/.exec(l))
+      .filter((m) => m !== null && m[2]!.includes(base))
+      .map((m) => ({ pid: Number(m![1]), nombre: m![2]!.slice(0, 160) }));
+  }
   const filtro = base.replace(/'/g, "''");
   const salida = execFileSync(
     'powershell',
@@ -117,7 +155,8 @@ export function limpiarBase(base: string, log: (...a: unknown[]) => void): void 
   for (const p of procesosDeBase(base)) {
     log('matando proceso residual', p);
     try {
-      execFileSync('taskkill', ['/PID', String(p.pid), '/T', '/F'], { windowsHide: true });
+      if (!esWindows) process.kill(p.pid, 'SIGKILL');
+      else execFileSync('taskkill', ['/PID', String(p.pid), '/T', '/F'], { windowsHide: true });
     } catch {
       // ya terminó
     }
@@ -175,6 +214,8 @@ public static class PelVentanas {
  * una ruta de `base` (Windows Terminal titula la pestaña con el ejecutable de la consola).
  */
 export function ventanasDeBase(base: string): string[] {
+  // Fuera de Windows un servicio no abre ninguna consola.
+  if (!esWindows) return [];
   const salida = execFileSync(
     'powershell',
     [

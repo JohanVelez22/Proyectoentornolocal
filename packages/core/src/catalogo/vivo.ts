@@ -64,6 +64,7 @@ import { fuenteWhisperCpp, fuenteWhisperModelos } from './fuentes/whisper';
 import { fuenteNerdFonts } from './fuentes/nerdfonts';
 import { fuenteOhMyPosh, fuenteOhMyPoshTemas } from './fuentes/ohmyposh';
 import { fuenteRealesrgan } from './fuentes/realesrgan';
+import { FUENTES_UNIX } from './fuentes/unix';
 import { HuellaSchema, huellaFuerte, type Huella } from './huellas';
 
 /** Fuentes oficiales en vivo. Los servicios sin fuente salen siempre de la lista fija. */
@@ -135,7 +136,7 @@ function esquemaVersion(servicio: ServicioInstalable) {
           .regex(/^[0-9a-f]{64}$/)
           .nullable(),
         huella: HuellaSchema.nullable(),
-        formato: z.enum(['zip', 'exe', 'archivo', '7z', 'msi', 'tgz', 'tbz2']),
+        formato: z.enum(['zip', 'exe', 'archivo', '7z', 'msi', 'tgz', 'tbz2', 'conda']),
         subcarpeta: z.string().refine(rutaRelativaSegura, 'Subcarpeta no válida').optional(),
         ejecutable: z.string().refine(rutaRelativaSegura, 'Ejecutable no válido').optional(),
         soporte: z.enum(SOPORTES).optional(),
@@ -216,7 +217,18 @@ type EntradaFija = Omit<VersionDisponible, 'servicio' | 'sha256' | 'huella'> & {
 };
 
 /** Lista fija (`catalogo.json`): respaldo sin conexión, con su SHA-256 calculado al armarla. */
-export function listaFija(servicio: ServicioInstalable): VersionDisponible[] {
+/** Lo de la lista fija que no depende del sistema (PHP, Java o datos); lo demás son binarios de Windows. */
+const FIJA_EN_TODOS: ReadonlySet<ServicioInstalable> = new Set([
+  'composer',
+  'adminer',
+  'phpmyadmin',
+]);
+
+export function listaFija(
+  servicio: ServicioInstalable,
+  id: IdCatalogo = 'win-x64',
+): VersionDisponible[] {
+  if (!id.startsWith('win') && !FIJA_EN_TODOS.has(servicio)) return [];
   const tabla = catalogo as unknown as Record<string, EntradaFija[] | undefined>;
   const entradas = Object.hasOwn(tabla, servicio) ? tabla[servicio] : undefined;
   return (entradas ?? []).map((e) => {
@@ -246,8 +258,9 @@ export function listaFija(servicio: ServicioInstalable): VersionDisponible[] {
 export function aplicarListaFija(
   servicio: ServicioInstalable,
   versiones: readonly VersionDisponible[],
+  id: IdCatalogo = 'win-x64',
 ): VersionDisponible[] {
-  const fija = listaFija(servicio);
+  const fija = listaFija(servicio, id);
   return versiones.map((v) => {
     const f = fija.find((x) => x.version === v.version);
     if (!f || !huellaFuerte(f.huella)) return v;
@@ -329,8 +342,13 @@ export class CatalogoVivo {
   }
 
   private fuente(servicio: ServicioInstalable): FuenteVersiones | undefined {
-    const propias = this.o.fuentes ?? FUENTES_VERSIONES;
+    const propias =
+      this.o.fuentes ?? (this.id.startsWith('win') ? FUENTES_VERSIONES : FUENTES_UNIX);
     return Object.hasOwn(propias, servicio) ? propias[servicio] : undefined;
+  }
+
+  private get id(): IdCatalogo {
+    return this.plataforma.idCatalogo();
   }
 
   private contexto(previas?: readonly VersionDisponible[]): ContextoFuente {
@@ -386,7 +404,7 @@ export class CatalogoVivo {
     refrescar: boolean,
   ): Promise<ListadoVersiones> {
     const fija = (): ListadoVersiones => ({
-      versiones: listaFija(servicio),
+      versiones: listaFija(servicio, this.id),
       origen: 'fija',
       fecha: null,
     });
@@ -404,7 +422,7 @@ export class CatalogoVivo {
     }
     const guardar: NonNullable<ContextoFuente['guardar']> = {};
     try {
-      const previas = [...(cache?.versiones ?? []), ...listaFija(servicio)];
+      const previas = [...(cache?.versiones ?? []), ...listaFija(servicio, this.id)];
       const ctx: ContextoFuente = {
         ...this.contexto(previas),
         ttlMs: ttl,
@@ -415,6 +433,7 @@ export class CatalogoVivo {
       const versiones = aplicarListaFija(
         servicio,
         validarIndice(servicio, await fuente.listar(ctx)),
+        this.id,
       );
       if (versiones.length === 0) throw new Error('El índice no trae versiones');
       const fecha = this.ahora.toISOString();
@@ -455,7 +474,7 @@ export class CatalogoVivo {
     servicio: ServicioInstalable,
     versiones: VersionDisponible[],
   ): VersionDisponible[] {
-    const fija = listaFija(servicio);
+    const fija = listaFija(servicio, this.id);
     const conHuella = versiones.map((v) => {
       if (huellaFuerte(v.huella)) return v;
       const f = fija.find((x) => x.version === v.version && x.url === v.url);
@@ -512,7 +531,7 @@ export class CatalogoVivo {
     const { versiones } = await this.indice(servicio, false);
     const v =
       versiones.find((x) => x.version === version) ??
-      listaFija(servicio).find((x) => x.version === version);
+      listaFija(servicio, this.id).find((x) => x.version === version);
     if (!v) return null;
     const fuente = this.fuente(servicio);
     if (!v.huellaDiferida || huellaFuerte(v.huella) || !fuente?.completar) return v;

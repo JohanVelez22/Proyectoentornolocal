@@ -146,8 +146,7 @@ export const fuenteWhisperCpp: FuenteVersiones = {
 export const fuenteWhisperModelos: FuenteVersiones = {
   servicio: 'whispermodelos',
   hostsIndice: [],
-  async listar(ctx) {
-    if (ctx.idCatalogo !== 'win-x64') return [];
+  async listar() {
     return MODELOS_WHISPER.map((m): VersionDisponible => ({
       servicio: 'whispermodelos',
       version: claveModeloWhisper(m.id),

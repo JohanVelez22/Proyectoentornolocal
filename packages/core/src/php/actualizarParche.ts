@@ -243,7 +243,9 @@ export function crearArrancarRama(d: {
   };
 }
 
-const NOMBRES_PHP = new Set(['php', 'php-cgi', 'php-win'].map((n) => nombreEjecutable(n)));
+const NOMBRES_PHP = new Set(
+  ['php', 'php-cgi', 'php-win', 'php-fpm'].map((n) => nombreEjecutable(n)),
+);
 const normalizarRuta = (r: string): string => path.resolve(r).replace(/\\/g, '/').toLowerCase();
 
 /**
@@ -747,7 +749,7 @@ export class ActualizadorPhp {
     await mkdir(destino, { recursive: true });
     const presentes = (await readdir(origen).catch(() => [] as string[])).sort();
     for (const archivo of presentes) {
-      if (!/\.dll$/i.test(archivo) || enParche.has(archivo.toLowerCase())) continue;
+      if (!/\.(dll|so)$/i.test(archivo) || enParche.has(archivo.toLowerCase())) continue;
       await copyFile(path.join(origen, archivo), path.join(destino, archivo));
       copiadas.push(archivo);
     }

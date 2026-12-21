@@ -983,8 +983,7 @@ export const fuenteSherpa: FuenteVersiones = {
 export const fuenteVocesSherpa: FuenteVersiones = {
   servicio: 'vocessherpa',
   hostsIndice: [],
-  async listar(ctx) {
-    if (ctx.idCatalogo !== 'win-x64') return [];
+  async listar() {
     // Las retiradas no se ofrecen (ni se pueden instalar); las ya instaladas se pueden quitar.
     const piper = VOCES_SHERPA.filter((v) => !v.retirada).map((v): VersionDisponible => ({
       servicio: 'vocessherpa',

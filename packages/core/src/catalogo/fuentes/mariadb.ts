@@ -1,3 +1,4 @@
+import type { IdCatalogo } from '../../plataforma/tipos';
 import { z } from 'zod';
 import { nombreEjecutable } from '../../plataforma/sistema';
 import type { SoporteVersion, VersionDisponible } from '../catalogo';
@@ -34,18 +35,36 @@ const Rama = z.object({
   releases: z.record(z.string(), z.object({ files: z.array(Archivo) })),
 });
 
-const nombreZip = (v: string): string => `mariadb-${v}-winx64`;
-const urlZip = (v: string): string => `${ARCHIVO}mariadb-${v}/winx64-packages/${nombreZip(v)}.zip`;
-const urlSumas = (v: string): string => `${ARCHIVO}mariadb-${v}/winx64-packages/sha256sums.txt`;
+/** Paquete oficial de cada sistema: el zip de Windows o el `bintar` de Linux x64. */
+interface PaqueteMariadb {
+  carpeta: string;
+  sufijo: string;
+  ext: '.zip' | '.tar.gz';
+}
+const PAQUETE: Partial<Record<IdCatalogo, PaqueteMariadb>> = {
+  'win-x64': { carpeta: 'winx64-packages', sufijo: 'winx64', ext: '.zip' },
+  'linux-x64': {
+    carpeta: 'bintar-linux-systemd-x86_64',
+    sufijo: 'linux-systemd-x86_64',
+    ext: '.tar.gz',
+  },
+};
+const paqueteDe = (ctx: ContextoFuente): PaqueteMariadb => PAQUETE[ctx.idCatalogo]!;
+const nombre = (p: PaqueteMariadb, v: string): string => `mariadb-${v}-${p.sufijo}`;
+const urlDe = (p: PaqueteMariadb, v: string): string =>
+  `${ARCHIVO}mariadb-${v}/${p.carpeta}/${nombre(p, v)}${p.ext}`;
+const urlSumas = (p: PaqueteMariadb, v: string): string =>
+  `${ARCHIVO}mariadb-${v}/${p.carpeta}/sha256sums.txt`;
 
 /** SHA-256 del zip de Windows de cada parche de una rama según la REST (sin zip: no aparece). */
 async function parchesDeRama(ctx: ContextoFuente, rama: string): Promise<Map<string, string>> {
+  const p = paqueteDe(ctx);
   const r = Rama.safeParse(await leerIndiceJson(ctx, `${REST}${rama}/`));
   if (!r.success) throw new IndiceMalformado(`Serie ${rama} de MariaDB con forma rara`);
   const res = new Map<string, string>();
   for (const [version, rel] of Object.entries(r.data.releases)) {
     if (!claveValida(version) || !version.startsWith(`${rama}.`)) continue;
-    const zip = rel.files.find((f) => f.file_name === `${nombreZip(version)}.zip`);
+    const zip = rel.files.find((f) => f.file_name === nombre(p, version) + p.ext);
     const suma = zip?.checksum?.sha256sum;
     if (!zip || !suma) continue;
     // Una suma mal formada no se descarta en silencio: llega cruda y la validación la rechaza.
@@ -59,8 +78,9 @@ async function parchesDeRama(ctx: ContextoFuente, rama: string): Promise<Map<str
  * no la trae), el índice no es de fiar y se descarta entero.
  */
 async function contrastar(ctx: ContextoFuente, version: string, suma: string): Promise<Huella> {
-  const texto = await leerIndice(ctx, urlSumas(version), { maxBytes: 64 * 1024 });
-  const archivo = sumaDe(texto, `${nombreZip(version)}.zip`);
+  const p = paqueteDe(ctx);
+  const texto = await leerIndice(ctx, urlSumas(p, version), { maxBytes: 64 * 1024 });
+  const archivo = sumaDe(texto, nombre(p, version) + p.ext);
   if (archivo === null || archivo !== suma.toLowerCase()) {
     throw new IndiceMalformado(`La suma de MariaDB ${version} no coincide con la del archivo`);
   }
@@ -87,7 +107,8 @@ export const fuenteMariadb: FuenteVersiones = {
   servicio: 'mariadb',
   hostsIndice: ['downloads.mariadb.org', 'archive.mariadb.org'],
   async listar(ctx) {
-    if (ctx.idCatalogo !== 'win-x64') return [];
+    const p = PAQUETE[ctx.idCatalogo];
+    if (!p) return [];
     const ramas = Ramas.safeParse(await leerIndiceJson(ctx, REST));
     if (!ramas.success) throw new IndiceMalformado('Series de MariaDB con forma rara');
     const hoy = (ctx.ahora ?? new Date()).toISOString().slice(0, 10);
@@ -108,12 +129,12 @@ export const fuenteMariadb: FuenteVersiones = {
           servicio: 'mariadb',
           version,
           rama: r.release_id,
-          url: urlZip(version),
+          url: urlDe(p, version),
           sha256: huella?.valor ?? null,
           huella,
           ...(huella ? {} : { huellaDiferida: true }),
-          formato: 'zip',
-          subcarpeta: nombreZip(version),
+          formato: p.ext === '.zip' ? 'zip' : 'tgz',
+          subcarpeta: nombre(p, version),
           ejecutable: `bin/${nombreEjecutable('mariadbd')}`,
           soporte: soporteDe(r, hoy),
           finSoporte: fin,

@@ -119,6 +119,8 @@ export function generarNginxPrincipal(o: {
   puerto: number;
   /** También escucha por HTTPS con el certificado de localhost (solo si el HTTPS es usable). */
   https?: { puerto: number; crt: string; key: string };
+  /** macOS: puertos por debajo del 1024 que hay que abrir en todas las direcciones (ver tipos). */
+  enTodas?: boolean;
   /** Carpeta de los vhosts auxiliares (túneles, red local); sin ella no se incluye ninguno. */
   extrasDir?: string;
   /** Vhost interno de Adminer: carpeta con index.php y puertos del PHP que lo atiende. */
@@ -174,6 +176,26 @@ export function generarNginxPrincipal(o: {
       '        default_type text/html;',
       `        return 404 '${PAGINA_404}';`,
       '    }',
+      // Lo que llegue por otra dirección que no sea 127.0.0.1 se corta sin responder.
+      ...(o.enTodas && o.puerto < 1024
+        ? [
+            '    server {',
+            `        listen ${o.puerto} default_server;`,
+            '        server_name _;',
+            '        return 444;',
+            '    }',
+          ]
+        : []),
+      ...(o.enTodas && o.https && o.https.puerto < 1024
+        ? [
+            '    server {',
+            `        listen ${o.https.puerto} ssl default_server;`,
+            '        server_name _;',
+            '        ssl_reject_handshake on;',
+            '        return 444;',
+            '    }',
+          ]
+        : []),
       ...(o.adminer ? bloqueAdminer(o.adminer, logs) : []),
       ...(o.phpmyadmin ? bloquePhpMyAdmin(o.phpmyadmin, logs) : []),
       `    include "${limpiar(o.sitesDir)}/*.conf";`,

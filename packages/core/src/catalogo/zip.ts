@@ -1,5 +1,5 @@
 import { createWriteStream } from 'node:fs';
-import { mkdir } from 'node:fs/promises';
+import { chmod, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import yauzl from 'yauzl';
@@ -92,6 +92,9 @@ export async function extraerZip(
               );
             });
             await pipeline(lectura, createWriteStream(final));
+            // Unix: el permiso de ejecución viene en el zip y la escritura no lo conserva.
+            if (path.sep === '/' && ((entrada.externalFileAttributes >>> 16) & 0o111) !== 0)
+              await chmod(final, 0o755);
           }
           if (!fallo) zip.readEntry();
         })().catch(abortar);

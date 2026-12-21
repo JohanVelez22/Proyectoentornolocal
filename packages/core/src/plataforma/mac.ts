@@ -180,7 +180,10 @@ export class PlataformaMac extends PlataformaUnix {
 
   /** Por debajo del 1024, macOS solo deja abrir en todas las direcciones, no en 127.0.0.1. */
   protected puertoMinimo(): number {
-    return 1024;
+    return 1;
+  }
+  puertosBajosEnTodas(): boolean {
+    return true;
   }
 
   // ---- Permiso de administrador ----

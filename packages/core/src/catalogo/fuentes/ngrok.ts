@@ -1,3 +1,4 @@
+import type { IdCatalogo } from '../../plataforma/tipos';
 import { nombreEjecutable } from '../../plataforma/sistema';
 import type { VersionDisponible } from '../catalogo';
 import { compararVersionesDesc } from '../comun';
@@ -19,8 +20,18 @@ const MAX_BYTES = 5 * 1024 * 1024;
 /** Cada versión y plataforma va en su propio bloque `<div class="link">…</div>`. */
 const BLOQUE = '<div class="link">';
 /** `https://bin.equinox.io/a/<id>/ngrok-v3-3.39.13-windows-amd64.zip`, la versión sale del nombre. */
-const ENLACE =
-  /href="(https:\/\/bin\.equinox\.io\/a\/[A-Za-z0-9]{1,40}\/ngrok-v3-(\d{1,3}\.\d{1,3}\.\d{1,3})-windows-amd64\.zip)"/;
+const ENLACE = (sufijo: string): RegExp =>
+  new RegExp(
+    `href="(https://bin\\.equinox\\.io/a/[A-Za-z0-9]{1,40}/ngrok-v3-(\\d{1,3}\\.\\d{1,3}\\.\\d{1,3})-${sufijo.replaceAll('.', '\\.')})"`,
+  );
+/** Final del nombre del archivo de cada sistema. */
+const SUFIJO: Partial<Record<IdCatalogo, string>> = {
+  'win-x64': 'windows-amd64.zip',
+  'linux-x64': 'linux-amd64.tar.gz',
+  'linux-arm64': 'linux-arm64.tar.gz',
+  'mac-x64': 'darwin-amd64.zip',
+  'mac-arm64': 'darwin-arm64.zip',
+};
 /** El SHA-256 del bloque: el `<input readonly value="…">` de ese mismo bloque. */
 const SUMA = /<input[^>]*\bvalue="([0-9a-f]{64})"/;
 
@@ -29,12 +40,18 @@ const SUMA = /<input[^>]*\bvalue="([0-9a-f]{64})"/;
  * Se trocea por bloque: si un bloque de Windows x64 no trae SU suma (no se la presta el del
  * vecino), el índice entero se descarta.
  */
-export function interpretarArchivoNgrok(html: string): VersionDisponible[] {
+export function interpretarArchivoNgrok(
+  html: string,
+  id: IdCatalogo = 'win-x64',
+): VersionDisponible[] {
   const vistas = new Map<string, VersionDisponible>();
+  const sufijo = SUFIJO[id];
+  if (!sufijo) return [];
+  const enlace = ENLACE(sufijo);
   for (const crudo of html.split(BLOQUE).slice(1)) {
     // El bloque termina donde empieza el encabezado de la versión siguiente.
     const bloque = crudo.split('<h2')[0]!;
-    const e = ENLACE.exec(bloque);
+    const e = enlace.exec(bloque);
     if (!e) continue;
     const [, url, version] = e as unknown as [string, string, string];
     const suma = SUMA.exec(bloque)?.[1];
@@ -52,7 +69,7 @@ export function interpretarArchivoNgrok(html: string): VersionDisponible[] {
       url,
       sha256: suma,
       huella: { algoritmo: 'sha256', valor: suma },
-      formato: 'zip',
+      formato: sufijo.endsWith('.zip') ? 'zip' : 'tgz',
       ejecutable: nombreEjecutable('ngrok'),
       soporte: 'actual',
       finSoporte: null,
@@ -70,7 +87,10 @@ export const fuenteNgrok: FuenteVersiones = {
   servicio: 'ngrok',
   hostsIndice: ['dl.equinox.io'],
   async listar(ctx) {
-    if (ctx.idCatalogo !== 'win-x64') return [];
-    return interpretarArchivoNgrok(await leerIndice(ctx, INDICE_NGROK, { maxBytes: MAX_BYTES }));
+    if (!SUFIJO[ctx.idCatalogo]) return [];
+    return interpretarArchivoNgrok(
+      await leerIndice(ctx, INDICE_NGROK, { maxBytes: MAX_BYTES }),
+      ctx.idCatalogo,
+    );
   },
 };

@@ -1,4 +1,7 @@
+import { readdir, readlink } from 'node:fs/promises';
+import path from 'node:path';
 import { ErrorWolf } from '../errores';
+import { sistemaBinarios } from '../plataforma/sistema';
 import type { Ejecutor } from '../plataforma/tipos';
 import { MAX_BYTES_ZIP, MAX_ENTRADAS_ZIP } from './zip';
 
@@ -22,6 +25,23 @@ function rutaPeligrosa(nombre: string): boolean {
 
 /** Una línea de `tar -tvf`: permisos, enlaces, dueño, grupo, tamaño y el resto (fecha y nombre). */
 const LINEA_DETALLE = /^(\S)\S*\s+\d+\s+\S+\s+\S+\s+(\d+)\s/;
+/** La misma línea en el tar de GNU (Linux): permisos, `dueño/grupo`, tamaño y el resto. */
+const LINEA_GNU = /^(\S)\S*\s+\S+\/\S+\s+(\d+)\s/;
+
+/**
+ * Los paquetes de Linux y macOS traen enlaces entre sus bibliotecas: se admiten los que se quedan
+ * dentro de la carpeta. Uno que apunte fuera descarta el paquete entero.
+ */
+export async function exigirEnlacesDentro(carpeta: string): Promise<void> {
+  const raiz = path.resolve(carpeta);
+  for (const e of await readdir(raiz, { recursive: true, withFileTypes: true })) {
+    if (!e.isSymbolicLink()) continue;
+    const destino = await readlink(path.join(e.parentPath, e.name));
+    const final = path.resolve(e.parentPath, destino);
+    if (path.isAbsolute(destino) || (final !== raiz && !final.startsWith(raiz + path.sep)))
+      throw rechazo(`el enlace "${e.name.slice(0, 80)}" sale de la carpeta`);
+  }
+}
 
 /**
  * Extrae un `.7z` con el bsdtar del sistema (`rutaTar`), sin shell. Antes de extraer lo lista dos
@@ -40,7 +60,8 @@ export async function extraer7z(
   // Todas las llamadas corren dentro de la carpeta de extracción propia y vacía: lo que tar busque
   // por el directorio actual (p. ej. un programa de descompresión externo) no sale de ahí.
   const o = { timeoutMs: PLAZO_TAR_MS, cwd: destino };
-  if (opciones.formato === 'tbz2') {
+  const unix = sistemaBinarios() !== 'win32';
+  if (opciones.formato === 'tbz2' && !unix) {
     // El tar.exe de Windows 10 sin bz2lib lanza un `bzip2 -d` externo buscado por el PATH y el
     // directorio actual: sin bz2lib integrada no se usa.
     const v = await exec(rutaTar, ['--version'], o);
@@ -64,11 +85,12 @@ export async function extraer7z(
   const lineas = detalle.stdout.split(/\r?\n/).filter((l) => l !== '');
   let bytes = 0;
   for (const l of lineas) {
-    const m = LINEA_DETALLE.exec(l);
+    const m = LINEA_DETALLE.exec(l) ?? (unix ? LINEA_GNU.exec(l) : null);
     // Una línea que no se entiende podría esconder un enlace o un tamaño: no se extrae.
     if (!m) throw rechazo('no se pudo interpretar su listado');
     // `l` enlace simbólico, `h` enlace duro: el paquete de un runtime no los necesita.
-    if (m[1] === 'l' || m[1] === 'h') throw rechazo('trae enlaces');
+    // En Linux y macOS se revisan después de extraer (`exigirEnlacesDentro`).
+    if (!unix && (m[1] === 'l' || m[1] === 'h')) throw rechazo('trae enlaces');
     bytes += Number(m[2]);
   }
   if (lineas.length !== lista.length) throw rechazo('su listado no coincide con sus nombres');
@@ -76,4 +98,5 @@ export async function extraer7z(
 
   const r = await exec(rutaTar, ['-xf', archivo, '-C', destino], o);
   if (r.codigo !== 0) throw fallo('No se pudo extraer el paquete .7z', r.stderr);
+  if (unix) await exigirEnlacesDentro(destino);
 }

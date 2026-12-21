@@ -383,7 +383,22 @@ export class PlataformaLinux extends PlataformaUnix {
       this.minimoLeido = 1024;
       void this.leerMinimo();
     }
-    return userInfo().uid === 0 ? 1 : this.minimoLeido;
+    // Con la ventana del permiso disponible, un puerto bajo se habilita al encender Nginx.
+    if (userInfo().uid === 0 || this.delSistema('pkexec')) return 1;
+    return this.minimoLeido;
+  }
+  async habilitarPuerto(puerto: number): Promise<boolean> {
+    if (userInfo().uid === 0 || puerto >= (await this.leerMinimo())) return true;
+    if (!Number.isInteger(puerto) || puerto < 80 || !this.delSistema('pkexec')) return false;
+    const r = await this.elevar(
+      [
+        'set -eu',
+        'printf "# WolfCore Dev: abrir los puertos web sin permisos de administrador\\nnet.ipv4.ip_unprivileged_port_start = 80\\n" > /etc/sysctl.d/60-wolfcore-dev.conf',
+        'chmod 644 /etc/sysctl.d/60-wolfcore-dev.conf',
+        'echo 80 > /proc/sys/net/ipv4/ip_unprivileged_port_start',
+      ].join('\n'),
+    );
+    return r.ok && puerto >= (await this.leerMinimo());
   }
   /** Muchas distribuciones ya dejan abrir desde el 0 o el 80 sin permisos. */
   async leerMinimo(): Promise<number> {

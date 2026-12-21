@@ -57,6 +57,8 @@ export const HOSTS_PERMITIDOS: readonly string[] = [
   // voz y sus voces (sherpa-onnx) salen de GitHub Releases, ya permitido arriba.
   'registry.npmjs.org',
   'huggingface.co',
+  // Programas de Linux y macOS (conda-forge): solo ese canal (ver RUTAS_ACOTADAS).
+  'conda.anaconda.org',
 ];
 
 /**
@@ -65,6 +67,8 @@ export const HOSTS_PERMITIDOS: readonly string[] = [
  * lista.
  */
 export const HOSTS_INDICE: readonly string[] = [
+  // Índice de conda-forge (programas de Linux y macOS).
+  'api.anaconda.org',
   'windows.php.net',
   'downloads.php.net',
   'nodejs.org',
@@ -112,16 +116,19 @@ export const RUTAS_ACOTADAS: Readonly<Record<string, readonly string[]>> = {
   'codeload.github.com': ['/pgvector/pgvector/zip/refs/tags/'],
   // Datos de idioma de Tesseract (paquetes `@tesseract.js-data/*`, SHA-512 del registro fijado).
   'registry.npmjs.org': ['/@tesseract.js-data/'],
+  'conda.anaconda.org': ['/conda-forge/'],
+  'api.anaconda.org': ['/package/conda-forge/'],
   // Solo el repositorio de modelos de whisper.cpp, por revisión (`resolve/<commit>/…`) y no por rama.
   'huggingface.co': ['/ggerganov/whisper.cpp/resolve/'],
 };
 
 /**
  * Hosts compartidos en los que, además, el NOMBRE del archivo (último tramo de la ruta) debe tener
- * una forma exacta: en `bin.equinox.io` solo el zip de ngrok para Windows x64.
+ * una forma exacta: en `bin.equinox.io` solo el archivo de ngrok de cada sistema.
  */
 export const NOMBRES_ACOTADOS: Readonly<Record<string, RegExp>> = {
-  'bin.equinox.io': /^ngrok-v3-\d{1,3}\.\d{1,3}\.\d{1,3}-windows-amd64\.zip$/,
+  'bin.equinox.io':
+    /^ngrok-v3-\d{1,3}\.\d{1,3}\.\d{1,3}-(?:windows-amd64\.zip|linux-(?:amd64|arm64)\.tar\.gz|darwin-(?:amd64|arm64)\.zip)$/,
   // Datos de idioma de Tesseract: `<idioma>-<versión>.tgz`.
   'registry.npmjs.org': /^[a-z]{3}-\d{1,3}\.\d{1,3}\.\d{1,3}\.tgz$/,
   // Modelos ggml de whisper.cpp.

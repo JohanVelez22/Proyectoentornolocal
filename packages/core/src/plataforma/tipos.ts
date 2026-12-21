@@ -228,11 +228,21 @@ export interface CapacidadesPlataforma {
    */
   carpetasPerfil(): string[];
   /**
-   * Primer puerto que un programa del usuario puede abrir sin permisos especiales: 1 en Windows;
-   * 1024 en Linux y macOS, donde los inferiores piden privilegios (WolfCore Dev nunca los pide y
-   * propone 8080 u 8443). Sin este método se asume 1.
+   * Primer puerto que un programa del usuario puede abrir sin permisos especiales: 1 en Windows
+   * y macOS. En Linux, el que diga el sistema (1024 de fábrica) salvo que se pueda abrir con
+   * `habilitarPuertosBajos`. Sin este método se asume 1.
    */
   puertoMinimoSinPrivilegios?(): number;
+  /**
+   * Linux: deja abrir este puerto a los programas del usuario, una sola vez y con el permiso de
+   * administrador del sistema. `true` si ya se podía o quedó permitido.
+   */
+  habilitarPuerto?(puerto: number): Promise<boolean>;
+  /**
+   * macOS solo deja abrir los puertos por debajo del 1024 sin permisos en todas las direcciones a
+   * la vez: Nginx añade ahí un servidor que corta cualquier visita que no sea del propio equipo.
+   */
+  puertosBajosEnTodas?(): boolean;
   idCatalogo(): IdCatalogo;
   /** Nombre del archivo ejecutable (`php` → `php.exe` en Windows). */
   nombreEjecutable(base: string): string;

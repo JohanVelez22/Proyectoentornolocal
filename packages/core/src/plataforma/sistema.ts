@@ -1,4 +1,5 @@
 import path from 'node:path';
+import type { IdCatalogo } from './tipos';
 
 /**
  * Ayudas sin estado para los módulos que no reciben la `Plataforma` (funciones puras, pasos de
@@ -7,6 +8,9 @@ import path from 'node:path';
 
 /** Sistema en el que corre el proceso. */
 export const sistemaActual = (): NodeJS.Platform => process.platform;
+/** Arquitectura del equipo (x64 donde no hay `process`). */
+export const arquitecturaActual = (): string =>
+  typeof process === 'undefined' ? 'x64' : process.arch;
 
 /**
  * De qué sistema son los programas del catálogo y las carpetas que WolfCore Dev arma. Es el del
@@ -69,4 +73,11 @@ export function rutaDentroDe(carpeta: string, ruta: string): boolean {
   const rel = path.relative(padre, hijo);
   if (rel === '') return true;
   return rel !== '..' && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel);
+}
+
+/** Sistema y arquitectura del equipo como los nombra el catálogo (`linux-x64`, `mac-arm64`…). */
+export function idCatalogoActual(): IdCatalogo {
+  const s = sistemaActual();
+  const arq = arquitecturaActual() === 'arm64' ? 'arm64' : 'x64';
+  return `${s === 'win32' ? 'win' : s === 'darwin' ? 'mac' : 'linux'}-${arq}`;
 }

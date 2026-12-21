@@ -16,6 +16,7 @@ import {
   rutaHuellaGenerado,
   rutaMarcaEditado,
 } from '../php/ini';
+import { arranquePhp, usaPhpFpm } from '../php/fpm';
 import { puertosPhp } from '../nginx/principal';
 import type { Plataforma } from '../plataforma/tipos';
 import type { Rutas } from '../rutas';
@@ -137,11 +138,12 @@ export class ServicioPhp {
     }
     const lineas = base.replace(/^\uFEFF/, '').split(/\r?\n/);
     fijar(lineas, 'extension_dir', this.extensionDir(version));
-    for (const ext of EXTENSIONES) activarExtension(lineas, ext);
+    // En Linux y macOS vienen incorporadas en PHP: cargarlas otra vez daría un aviso.
+    if (!usaPhpFpm()) for (const ext of EXTENSIONES) activarExtension(lineas, ext);
     for (const [k, v] of DIRECTIVAS) fijar(lineas, k, v);
     if (existsSync(path.join(bin, 'ext', 'php_opcache.dll'))) activarOpcache(lineas);
     for (const [k, v] of DIRECTIVAS_OPCACHE) fijar(lineas, k, v);
-    const nuevo = Buffer.from(lineas.join('\r\n'), 'utf8');
+    const nuevo = Buffer.from(lineas.join(usaPhpFpm() ? '\n' : '\r\n'), 'utf8');
     const destino = this.rutas.phpIni(version);
     await mkdir(path.dirname(destino), { recursive: true });
     const previo = await readFile(destino).catch(() => null);
@@ -267,10 +269,13 @@ export class ServicioPhp {
       await this.supervisor.iniciar({
         id: this.idTrabajador(version, i),
         nombre: `PHP ${version}`,
-        comando: path.join(bin, this.plataforma.ejecutable('php-cgi')),
-        args: ['-c', this.rutas.phpIni(version), '-b', `127.0.0.1:${puerto}`],
+        ...(await arranquePhp(this.rutas, this.plataforma, {
+          id: this.idTrabajador(version, i),
+          bin,
+          ini: this.rutas.phpIni(version),
+          puerto,
+        })),
         cwd: bin,
-        env: { PHP_FCGI_MAX_REQUESTS: '0' },
         puerto,
         log: this.rutas.logs(`php-${version}.log`),
         reiniciar: true,

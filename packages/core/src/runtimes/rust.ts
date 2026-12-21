@@ -1,21 +1,25 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { mkdir, open, readdir, rm } from 'node:fs/promises';
+import { chmod, mkdir, open, readdir, rm } from 'node:fs/promises';
 import path from 'node:path';
-import { URL_RUSTUP_INIT, URL_RUSTUP_INIT_SHA256, sumaRustup } from '../catalogo/fuentes/rust';
+import {
+  TRIPLETE_RUST,
+  URL_RUSTUP_INIT,
+  URL_RUSTUP_INIT_SHA256,
+  sumaRustup,
+} from '../catalogo/fuentes/rust';
 import { urlIndice, urlOficial, claveValida } from '../catalogo/comun';
 import { huellaFuerte, type Huella } from '../catalogo/huellas';
 import { leerAcotado, pedirConSaltos } from '../catalogo/red';
 import { ErrorWolf } from '../errores';
 import type { Eventos, EventosNucleo } from '../eventos';
-import { nombreEjecutable } from '../plataforma/sistema';
+import { nombreEjecutable, sistemaBinarios } from '../plataforma/sistema';
 import type { Ejecutor, PlataformaCompleta } from '../plataforma/tipos';
 import { sanear } from '../proyectos/recetas';
 import type { Rutas } from '../rutas';
 import type { ProgresoInstalacion } from '../tipos';
 
-/** Toolchain que se instala: el de Windows x64 con el enlazador MSVC. */
-export const TRIPLETE_RUST = 'x86_64-pc-windows-msvc';
+export { TRIPLETE_RUST };
 
 /** Tope de `rustup-init` (hoy ~13 MB). */
 const MAX_BYTES_RUSTUP_INIT = 100 * 1024 * 1024;
@@ -294,6 +298,7 @@ export class InstaladorRust {
             'La descarga no coincide con la huella publicada',
           );
         }
+        if (sistemaBinarios() !== 'win32') await chmod(archivo, 0o755);
         this.emitir(version, 'extrayendo', 10);
         const r = await this.exec(
           archivo,

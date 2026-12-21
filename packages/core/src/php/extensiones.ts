@@ -10,6 +10,7 @@ import {
 } from '../catalogo/catalogo';
 import { extraerZip } from '../catalogo/zip';
 import { ErrorWolf } from '../errores';
+import { usaPhpFpm } from './fpm';
 import type { Ejecutor } from '../plataforma/tipos';
 import type { Rutas } from '../rutas';
 import type { IniPhp } from './ini';
@@ -29,7 +30,8 @@ export interface ExtensionPhp {
   activa: boolean;
   /** DLL en `ext/` (p. ej. `php_gd.dll`); null si falta (activa sin archivo o del catálogo). */
   archivo: string | null;
-  origen: 'incluida' | 'catalogo';
+  /** `incorporada`: forma parte del programa (Linux y macOS); no se puede quitar. */
+  origen: 'incluida' | 'catalogo' | 'incorporada';
 }
 
 /** `curl`, `php_curl.dll`, `"C:/x/ext/php_curl.dll"` → `curl`. */
@@ -152,7 +154,7 @@ export class ExtensionesPhp {
     const res = new Map<string, string>();
     const nombres = await readdir(this.carpetaExt(rama)).catch(() => [] as string[]);
     for (const archivo of nombres) {
-      const m = /^php_([a-z0-9_]+)\.dll$/i.exec(archivo);
+      const m = (usaPhpFpm() ? /^([a-z0-9_]+)\.so$/ : /^php_([a-z0-9_]+)\.dll$/i).exec(archivo);
       if (m && NOMBRE_EXTENSION_PHP.test(m[1]!.toLowerCase())) {
         res.set(m[1]!.toLowerCase(), archivo);
       }
@@ -160,7 +162,32 @@ export class ExtensionesPhp {
     return res;
   }
 
+  /** Archivo de una extensión en ext/ (`php_xdebug.dll`, o `xdebug.so` en Linux y macOS). */
+  private archivoDe(nombre: string): string {
+    const n = validarNombre(nombre);
+    return usaPhpFpm() ? `${n}.so` : `php_${n}.dll`;
+  }
+
+  private readonly incorporadas = new Map<string, string[]>();
+  /** Extensiones que forman parte del programa (`php -n -m`); solo en Linux y macOS. */
+  private async deFabrica(rama: string): Promise<string[]> {
+    if (!usaPhpFpm()) return [];
+    const previas = this.incorporadas.get(rama);
+    if (previas) return previas;
+    const r = await this.d.exec(this.d.phpCli(rama), ['-n', '-m'], { timeoutMs: 20_000 });
+    if (r.codigo !== 0) return [];
+    const lista = r.stdout
+      .split(/\r?\n/)
+      .map((l) => (l.trim() === 'Zend OPcache' ? 'opcache' : l.trim().toLowerCase()))
+      .filter((l) => NOMBRE_EXTENSION_PHP.test(l) && l !== 'core' && l !== 'standard');
+    const unicas = [...new Set(lista)];
+    this.incorporadas.set(rama, unicas);
+    return unicas;
+  }
+
   private delCatalogo(rama: string, nombre?: string): ExtensionPhpCatalogo[] {
+    // El catálogo de extensiones es de DLL de Windows; las demás ya vienen en el paquete.
+    if (usaPhpFpm()) return [];
     return this.d.catalogo.filter(
       (e) => e.rama === rama && (nombre === undefined || e.nombre === nombre),
     );
@@ -171,12 +198,13 @@ export class ExtensionesPhp {
     const activas = extensionesActivas(texto);
     const dlls = await this.dlls(rama);
     const catalogo = new Set(this.delCatalogo(rama).map((e) => e.nombre));
-    const nombres = new Set([...dlls.keys(), ...activas.keys(), ...catalogo]);
+    const fabrica = new Set(await this.deFabrica(rama));
+    const nombres = new Set([...dlls.keys(), ...activas.keys(), ...catalogo, ...fabrica]);
     return [...nombres].sort().map((nombre) => ({
       nombre,
-      activa: activas.has(nombre),
+      activa: activas.has(nombre) || fabrica.has(nombre),
       archivo: dlls.get(nombre) ?? null,
-      origen: catalogo.has(nombre) ? 'catalogo' : 'incluida',
+      origen: fabrica.has(nombre) ? 'incorporada' : catalogo.has(nombre) ? 'catalogo' : 'incluida',
     }));
   }
 
@@ -223,6 +251,7 @@ export class ExtensionesPhp {
    */
   async instalar(rama: string, nombre: string): Promise<void> {
     this.d.guardia?.exigir(rama);
+    if (usaPhpFpm()) return this.activar(rama, nombre, true);
     const { n, dll, destino, actual } = await this.descargarParaRama(rama, nombre);
     if (actual?.equals(dll)) {
       await this.activar(rama, n, true);
@@ -246,6 +275,7 @@ export class ExtensionesPhp {
    */
   async instalarArchivo(rama: string, nombre: string): Promise<{ cambiada: boolean }> {
     this.d.guardia?.exigir(rama);
+    if (usaPhpFpm() && this.tieneDll(rama, nombre)) return { cambiada: false };
     const { n, dll, destino, actual } = await this.descargarParaRama(rama, nombre);
     if (actual?.equals(dll)) return { cambiada: false };
     if (await this.cambiarSiActiva(rama, n, destino, dll)) return { cambiada: true };
@@ -256,12 +286,12 @@ export class ExtensionesPhp {
 
   /** ¿Está php_<nombre>.dll en ext/ de la rama? */
   tieneDll(rama: string, nombre: string): boolean {
-    return existsSync(path.join(this.carpetaExt(rama), `php_${validarNombre(nombre)}.dll`));
+    return existsSync(this.rutaDll(rama, nombre));
   }
 
   /** Ruta de php_<nombre>.dll en ext/ de la rama (exista o no). */
   rutaDll(rama: string, nombre: string): string {
-    return path.join(this.carpetaExt(rama), `php_${validarNombre(nombre)}.dll`);
+    return path.join(this.carpetaExt(rama), this.archivoDe(nombre));
   }
 
   /**

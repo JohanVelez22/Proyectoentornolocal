@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { nombreEjecutable } from '../../plataforma/sistema';
+import type { IdCatalogo } from '../../plataforma/tipos';
 import type {
   FormatoPaquete,
   ServicioInstalable,
@@ -38,6 +39,13 @@ const Releases = z.array(Release);
  */
 export const POR_PAGINA = 10;
 
+/** El archivo de una versión para Linux o macOS. */
+export interface AssetUnix {
+  asset: string;
+  formato: FormatoPaquete;
+  subcarpeta?: string;
+}
+
 export interface OpcionesGithub {
   servicio: ServicioInstalable;
   /** Prefijo de la etiqueta antes de la versión (`bun-v` en `bun-v1.4.5`); por defecto, `v` opcional. */
@@ -45,8 +53,10 @@ export interface OpcionesGithub {
   dueno: string;
   repo: string;
   /** Nombre del asset de Windows x64 para esa versión. */
-  asset: (version: string) => string;
-  formato: FormatoPaquete;
+  asset?: (version: string) => string;
+  formato?: FormatoPaquete;
+  /** Linux y macOS: el archivo de esa versión y ese equipo (null si el proyecto no lo publica). */
+  unix?: (version: string, id: IdCatalogo) => AssetUnix | null;
   subcarpeta?: (version: string) => string;
   ejecutable: string;
   /**
@@ -139,7 +149,16 @@ export function fuenteGithub(o: OpcionesGithub): FuenteVersiones {
     servicio: o.servicio,
     hostsIndice: ['api.github.com'],
     async listar(ctx) {
-      if (ctx.idCatalogo !== 'win-x64') return [];
+      const paquete = (version: string): AssetUnix | null => {
+        if (!ctx.idCatalogo.startsWith('win')) return o.unix?.(version, ctx.idCatalogo) ?? null;
+        if (ctx.idCatalogo !== 'win-x64' || !o.asset) return null;
+        return {
+          asset: o.asset(version),
+          formato: o.formato ?? 'zip',
+          ...(o.subcarpeta ? { subcarpeta: o.subcarpeta(version) } : {}),
+        };
+      };
+      if (!paquete('0.0.0')) return [];
       const indice = await leerIndiceJson(
         ctx,
         o.soloUltima
@@ -174,8 +193,9 @@ export function fuenteGithub(o: OpcionesGithub): FuenteVersiones {
             throw new IndiceMalformado(`Asset de ${o.repo} fuera del repositorio esperado`);
           }
         }
-        const asset = r.assets.find((a) => a.name === o.asset(version));
-        if (!asset) continue;
+        const p = paquete(version);
+        const asset = p && r.assets.find((a) => a.name === p.asset);
+        if (!p || !asset) continue;
         if (
           !urlExactaDeAsset(asset.browser_download_url, o.dueno, o.repo, r.tag_name, asset.name)
         ) {
@@ -217,8 +237,8 @@ export function fuenteGithub(o: OpcionesGithub): FuenteVersiones {
           url: asset.browser_download_url,
           sha256: huella?.algoritmo === 'sha256' ? huella.valor : null,
           huella,
-          formato: o.formato,
-          ...(o.subcarpeta ? { subcarpeta: o.subcarpeta(version) } : {}),
+          formato: p.formato,
+          ...(p.subcarpeta ? { subcarpeta: p.subcarpeta } : {}),
           ejecutable: o.ejecutable,
           soporte: r.prerelease ? 'preview' : 'actual',
           finSoporte: null,

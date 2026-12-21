@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { ErrorWolf } from '../errores';
+import { arranquePhp } from './fpm';
 import type { Plataforma } from '../plataforma/tipos';
 import type { DefProceso, EstadoProceso } from '../procesos/supervisor';
 import type { Rutas } from '../rutas';
@@ -471,10 +472,8 @@ export class PoolsSitio {
       await this.d.supervisor.iniciar({
         id,
         nombre: `PHP ${rama} (${s.dominio})`,
-        comando: path.join(bin, this.d.plataforma.ejecutable('php-cgi')),
-        args: ['-c', ini, '-b', `127.0.0.1:${puerto}`],
+        ...(await arranquePhp(this.d.rutas, this.d.plataforma, { id, bin, ini, puerto })),
         cwd: bin,
-        env: { PHP_FCGI_MAX_REQUESTS: '0' },
         puerto,
         log: this.d.rutas.logs(`php-sitio-${s.id}.log`),
         reiniciar: true,

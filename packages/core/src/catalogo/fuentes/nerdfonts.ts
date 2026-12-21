@@ -668,8 +668,7 @@ export function huellaOficialNerd(sumas: string, activo: string): string | null 
 export const fuenteNerdFonts: FuenteVersiones = {
   servicio: 'nerdfonts',
   hostsIndice: [],
-  async listar(ctx) {
-    if (ctx.idCatalogo !== 'win-x64') return [];
+  async listar() {
     return FUENTES_NERD.map((f): VersionDisponible => {
       const clave = claveNerd(f.id);
       return {

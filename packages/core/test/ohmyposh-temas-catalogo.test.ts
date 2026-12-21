@@ -54,7 +54,7 @@ describe('catálogo de temas de Oh My Posh', () => {
     expect(validarIndice('ohmyposhtemas', v)).toHaveLength(1);
     expect(ejecutableDe('ohmyposhtemas')).toBe('jandedobbeleer.omp.json');
     expect(await fuenteOhMyPoshTemas.listar({ ...ctx, idCatalogo: 'linux-x64' as never })).toEqual(
-      [],
+      v,
     );
   });
 

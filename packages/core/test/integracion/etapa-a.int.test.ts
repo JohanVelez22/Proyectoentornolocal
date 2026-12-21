@@ -1,5 +1,5 @@
 /**
- * Prueba real de la Etapa A en Windows (`npm run test:win`): instala desde las fuentes oficiales
+ * Prueba real de la Etapa A en Windows, Linux y macOS (`npm run test:win`): instala desde las fuentes oficiales
  * MySQL, MariaDB, PostgreSQL, Redis, MongoDB (+ mongosh), Mailpit, Ollama, Nginx, PHP 8.4,
  * Composer y Adminer en una carpeta temporal, los levanta en puertos altos (FlyEnv puede estar
  * usando los estándar) y comprueba respaldos, HTTPS, FTP, correo, .env con PHP real y apagado.
@@ -24,7 +24,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { valorEnv, type EstiloEnv } from '../../src/bd/env';
 import type { MotorBd } from '../../src/bd/env';
 import { Nucleo } from '../../src/nucleo';
-import { PlataformaWindows } from '../../src/plataforma/win';
+import { crearPlataforma } from '../../src/plataforma';
+import { nombreEjecutable } from '../../src/plataforma/sistema';
 import type { IdServicioDatos, Sitio } from '../../src/tipos';
 import {
   esWindows,
@@ -62,6 +63,9 @@ const ollamaHome = path.join(os.homedir(), '.ollama');
 const ollamaHomeExistia = existsSync(ollamaHome);
 
 const MIN = 60_000;
+/** MariaDB solo publica paquetes portátiles para Windows x64 y Linux x64. */
+const HAY_MARIADB = esWindows || (process.platform === 'linux' && process.arch === 'x64');
+const MYSQLES = HAY_MARIADB ? (['mysql', 'mariadb'] as const) : (['mysql'] as const);
 const log = (...a: unknown[]): void => console.log('[etapa-a]', ...a);
 const t0 = Date.now();
 const reloj = (): string => `${Math.round((Date.now() - t0) / 1000)} s`;
@@ -338,7 +342,8 @@ function cmd(
   env: Record<string, string> = {},
 ): string {
   try {
-    return execFileSync('cmd.exe', ['/d', '/c', archivo, ...args], {
+    const [prog, previos] = esWindows ? ['cmd.exe', ['/d', '/c', archivo]] : [archivo, []];
+    return execFileSync(prog as string, [...(previos as string[]), ...args], {
       cwd,
       encoding: 'utf8',
       windowsHide: true,
@@ -352,7 +357,7 @@ function cmd(
   }
 }
 
-describe.skipIf(!esWindows)('Etapa A: integración real en Windows', () => {
+describe('Etapa A: integración real en el sistema del equipo', () => {
   beforeAll(async () => {
     mkdirSync(proyectos, { recursive: true });
     mkdirSync(documentos, { recursive: true });
@@ -383,7 +388,7 @@ describe.skipIf(!esWindows)('Etapa A: integración real en Windows', () => {
     ] as const) {
       await x.cambiarPuertoServicio(id, PUERTOS[id]);
     }
-    const ocupados = await new PlataformaWindows().duenosDePuertos([
+    const ocupados = await crearPlataforma().duenosDePuertos([
       PUERTO_MAILPIT_WEB,
       PUERTO_ADMINER,
       ...Object.values(PUERTOS),
@@ -397,7 +402,7 @@ describe.skipIf(!esWindows)('Etapa A: integración real en Windows', () => {
       await nucleo.cerrar({ detenerServicios: true }).catch((e: unknown) => log('cerrar:', e));
       nucleo = null;
     }
-    if (esWindows && process.env.PEL_INT_CONSERVAR !== '1') limpiarBase(base, log);
+    if (process.env.PEL_INT_CONSERVAR !== '1') limpiarBase(base, log);
     // Ollama crea ~/.ollama (su clave de identidad) al arrancar: se quita si no existía.
     if (!ollamaHomeExistia && existsSync(ollamaHome)) {
       rmSync(ollamaHome, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
@@ -413,8 +418,7 @@ describe.skipIf(!esWindows)('Etapa A: integración real en Windows', () => {
       expect(php, 'releases.json no trae PHP 8.4').toBeDefined();
       const servicios = [
         'nginx',
-        'mysql',
-        'mariadb',
+        ...MYSQLES,
         'postgresql',
         'redis',
         'mongodb',
@@ -437,7 +441,9 @@ describe.skipIf(!esWindows)('Etapa A: integración real en Windows', () => {
       await x.instalarAdminer();
       log(`instalado Adminer en ${Date.now() - t} ms`);
       for (const s of servicios) expect(await x.instalador.instalados(s)).toHaveLength(1);
-      expect(existsSync(x.rutas.herramientas('bin', 'composer.cmd'))).toBe(true);
+      expect(existsSync(x.rutas.herramientas('bin', esWindows ? 'composer.cmd' : 'composer'))).toBe(
+        true,
+      );
       expect(existsSync(x.rutas.herramientas('adminer', 'index.php'))).toBe(true);
       log('reloj', reloj());
     },
@@ -448,7 +454,7 @@ describe.skipIf(!esWindows)('Etapa A: integración real en Windows', () => {
     'inicia MySQL, MariaDB, PostgreSQL, Redis, MongoDB y Mailpit con clave',
     async () => {
       const x = n();
-      for (const id of ['mysql', 'mariadb', 'postgresql', 'redis', 'mongodb', 'mailpit'] as const) {
+      for (const id of [...MYSQLES, 'postgresql', 'redis', 'mongodb', 'mailpit'] as const) {
         const t = Date.now();
         await x.servicios.iniciar(id);
         await esperar(
@@ -464,7 +470,7 @@ describe.skipIf(!esWindows)('Etapa A: integración real en Windows', () => {
       }
 
       // MySQL 8.4: --initialize-insecure con --init-file dejó la clave de root@127.0.0.1.
-      for (const motor of ['mysql', 'mariadb'] as const) {
+      for (const motor of MYSQLES) {
         const v = await conMysql(motor, null, async (c) => {
           const [[r]] = (await c.query(
             'SELECT VERSION() AS v, CURRENT_USER() AS u',
@@ -505,7 +511,7 @@ describe.skipIf(!esWindows)('Etapa A: integración real en Windows', () => {
     15 * MIN,
   );
 
-  for (const motor of ['mysql', 'mariadb', 'postgresql'] as const) {
+  for (const motor of [...MYSQLES, 'postgresql'] as const) {
     it(
       `${motor}: crear, respaldar, restaurar, sobrescribir con confirmación e importar`,
       async () => {
@@ -571,7 +577,12 @@ describe.skipIf(!esWindows)('Etapa A: integración real en Windows', () => {
     'postgresql: restaura un pg_dump -Fc guardado como .sql y un volcado plano',
     async () => {
       const x = n();
-      const bin = path.join(x.rutas.bin('postgresql', versionPg), 'pgsql', 'bin', 'pg_dump.exe');
+      const bin = path.join(
+        x.rutas.bin('postgresql', versionPg),
+        'pgsql',
+        'bin',
+        nombreEjecutable('pg_dump'),
+      );
       const env = { ...process.env, PGPASSWORD: await credencial('postgresql') };
       const comun = ['-h', '127.0.0.1', '-p', String(PUERTOS.postgresql), '-U', 'postgres'];
       const custom = path.join(respaldos, 'custom con extension.sql');
@@ -606,7 +617,7 @@ describe.skipIf(!esWindows)('Etapa A: integración real en Windows', () => {
       const mongosh = path.join(
         x.rutas.bin('mongosh', (await x.instalador.instalados('mongosh'))[0]!),
         'bin',
-        'mongosh.exe',
+        nombreEjecutable('mongosh'),
       );
       const salida = execFileSync(
         mongosh,
@@ -780,7 +791,7 @@ describe.skipIf(!esWindows)('Etapa A: integración real en Windows', () => {
     'Composer por el shim y .env de ida y vuelta con PHP real (phpdotenv, CodeIgniter 3 y 4)',
     async () => {
       const x = n();
-      const shim = x.rutas.herramientas('bin', 'composer.cmd');
+      const shim = x.rutas.herramientas('bin', esWindows ? 'composer.cmd' : 'composer');
       const envComposer = {
         COMPOSER_HOME: path.join(base, 'composer-home'),
         COMPOSER_NO_INTERACTION: '1',
@@ -829,7 +840,7 @@ describe.skipIf(!esWindows)('Etapa A: integración real en Windows', () => {
         "termina con comilla'",
       ];
 
-      const php = path.join(x.rutas.bin('php', '8.4'), 'php.exe');
+      const php = path.join(x.rutas.bin('php', '8.4'), nombreEjecutable('php'));
       const ini = await x.servicios.php.asegurarPhpIni('8.4');
       const scripts = path.join(base, 'php-scripts');
       mkdirSync(scripts, { recursive: true });
@@ -983,7 +994,7 @@ describe.skipIf(!esWindows)('Etapa A: integración real en Windows', () => {
         await Promise.all(clientes.map((c) => c.query('SELECT pg_sleep(0.2)')));
         // MySQL, MariaDB, Redis y Mongo también reciben trabajo mientras se mira.
         await conMysql('mysql', null, (c) => c.query('SELECT 1'));
-        await conMysql('mariadb', null, (c) => c.query('SELECT 1'));
+        if (HAY_MARIADB) await conMysql('mariadb', null, (c) => c.query('SELECT 1'));
         const ventanas: string[] = [];
         for (let i = 0; i < 3; i++) {
           ventanas.push(...ventanasDeBase(base));

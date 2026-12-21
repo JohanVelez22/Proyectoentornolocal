@@ -71,8 +71,7 @@ export const TEMA_CONFIRMACION_OHMYPOSH = 'jandedobbeleer.omp.json';
 export const fuenteOhMyPoshTemas: FuenteVersiones = {
   servicio: 'ohmyposhtemas',
   hostsIndice: [],
-  async listar(ctx) {
-    if (ctx.idCatalogo !== 'win-x64') return [];
+  async listar() {
     const v: VersionDisponible = {
       servicio: 'ohmyposhtemas',
       version: VERSION_OHMYPOSH,
