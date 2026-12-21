@@ -653,10 +653,15 @@ describe('Etapa A: integración real en el sistema del equipo', () => {
         },
         { enviar: 'QUIT\r\n', esperar: /^221 /m },
       ]);
+      // La web de Mailpit vive en una ruta secreta: en la raíz no hay nada que ver.
+      const web = (await n().captadoresCorreo()).find((c) => c.id === 'mailpit')!.urlWeb;
+      expect((await fetch(`http://127.0.0.1:${PUERTO_MAILPIT_WEB}/api/v1/messages`)).status).toBe(
+        404,
+      );
       const lista = await esperar(
         'el correo en Mailpit',
         async () => {
-          const r = await fetch(`http://127.0.0.1:${PUERTO_MAILPIT_WEB}/api/v1/messages`);
+          const r = await fetch(`${web.replace(/\/$/, '')}/api/v1/messages`);
           const j = (await r.json()) as { messages: { Subject: string }[] };
           return j.messages.some((m) => m.Subject === asunto) ? j : null;
         },
@@ -727,7 +732,7 @@ describe('Etapa A: integración real en el sistema del equipo', () => {
       const r = await esperar(
         'Adminer',
         async () => {
-          const res = await pedirHttp(PUERTO_ADMINER, '127.0.0.1', '/');
+          const res = await pedirHttp(PUERTO_ADMINER, `127.0.0.1:${PUERTO_ADMINER}`, '/');
           if (res.status !== 200) throw new Error(`${res.status} ${res.cuerpo.slice(0, 600)}`);
           return res;
         },
@@ -735,8 +740,10 @@ describe('Etapa A: integración real en el sistema del equipo', () => {
       );
       log(`GET http://127.0.0.1:${PUERTO_ADMINER}/ →`, r.status, r.cuerpo.length, 'bytes');
       expect(r.cuerpo).toContain('Adminer');
-      const fuera = await pedirHttp(PUERTO_ADMINER, '127.0.0.1', '/otro.php');
+      const fuera = await pedirHttp(PUERTO_ADMINER, `127.0.0.1:${PUERTO_ADMINER}`, '/otro.php');
       expect(fuera.status).toBe(404);
+      // Otra página web no llega a PHP aunque resuelva a este equipo.
+      expect((await pedirHttp(PUERTO_ADMINER, 'otra.test', '/')).status).toBe(421);
       expect(await n().disponibilidadAdminer()).toEqual({ disponible: true, rama: '8.4' });
     },
     5 * MIN,
