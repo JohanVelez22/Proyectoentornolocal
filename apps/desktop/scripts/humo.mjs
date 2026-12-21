@@ -669,7 +669,7 @@ try {
       env: { ...env, ELECTRON_RUN_AS_NODE: '1' },
     });
     // Sin FUSE (la nube), el AppImage lista los archivos que extrae antes de la respuesta.
-    const salidaCli = salidaTotal.slice(Math.max(0, salidaTotal.search(/^\{/m)));
+    const salidaCli = salidaTotal.slice(Math.max(0, salidaTotal.search(/^[[{]/m)));
     const estado = JSON.parse(salidaCli);
     if (typeof estado !== 'object' || estado === null) throw new Error('salida inesperada');
     if (!/nginx/.test(salidaCli)) throw new Error('la salida no lista los servicios');
