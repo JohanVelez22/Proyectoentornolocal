@@ -809,6 +809,11 @@ onBeforeUnmount(() => {
 .herr-datos dt {
   opacity: 0.72;
 }
+/* Una lista de datos seguida de botones dentro de un bloque sin `gap` (p. ej. «Mi equipo» y
+   «Copiar resumen»): la misma separación vertical que entre los demás bloques del panel. */
+.herr-datos + * {
+  margin-top: var(--wc-esp-3);
+}
 .herr-datos dd {
   margin: 0;
   font-family: var(--fuente-mono);

@@ -856,6 +856,26 @@ p.wc-descripcion-vista:not(.wc-cabecera-vista *) {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 24%, transparent);
 }
 /*
+ * Al pasar el ratón, todos los botones en contorno se tiñen de su propio color (20-dic): así se ve
+ * que se pueden pulsar y qué significan. Antes solo algunos lo hacían y otros cambiaban apenas el
+ * borde. Al pulsar, un poco más. Los de texto, los rellenos y los desactivados no cambian aquí.
+ */
+.n-button:is(.n-button--ghost, .n-button--default-type):not(
+    .n-button--disabled,
+    .n-button--secondary,
+    [style*='--n-border: none']
+  ):hover {
+  background-color: color-mix(in srgb, currentColor 14%, transparent);
+}
+.n-button:is(.n-button--ghost, .n-button--default-type):not(
+    .n-button--disabled,
+    .n-button--secondary,
+    [style*='--n-border: none']
+  ):active {
+  background-color: color-mix(in srgb, currentColor 22%, transparent);
+}
+
+/*
  * Desactivado, un solo aspecto (19-dic): contorno fino y texto apagado, sea cual sea su color o su
  * relleno. Los rellenos quedaban como una losa gris junto a otros en contorno, y un verde lavado
  * parecía activo. Los que esperan (`:loading`) conservan su color.

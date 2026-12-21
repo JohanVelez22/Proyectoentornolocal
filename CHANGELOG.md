@@ -24,6 +24,7 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 ### Cambios
 
 - Todos los botones siguen un solo estilo, sin rellenos fuertes, y los que van juntos tienen colores distintos según lo que hacen. Las opciones y pestañas se ven igual en todas las pantallas.
+- Al pasar el ratón, cada botón se tiñe de su propio color, en toda la aplicación, para que se vea que se puede pulsar. En «Mi equipo», «Copiar resumen» ya no queda pegado a la última línea.
 - «Olvidé el PIN» exige una prueba de que es usted: el código de recuperación, el del correo o esperar 24 horas. La espera se avisa en sus chats y desde ellos se puede cancelar. Vincular el primer correo también pide el PIN. Antes, quien usara el equipo podía cambiarlo sin más.
 - La pregunta al salir («¿Apagar los servicios?») aparece en la ventana, con los colores de su tema.
 - La X de cerrar queda limpia; el círculo aparece al pasar el ratón o al llegar con el teclado.
