@@ -644,25 +644,28 @@ try {
     }
     const script = usarOut
       ? path.join(DESKTOP, 'out', 'cli', 'wolf.cjs')
-      : exe.endsWith('.AppImage')
-        ? // Va dentro del propio archivo: se usa la copia que la app deja para la terminal.
-          path.join(datos, 'bin', 'cli', 'wolf.cjs')
-        : path.join(
-            ...(process.platform === 'darwin'
-              ? [path.dirname(exe), '..', 'Resources']
-              : [path.dirname(exe), 'resources']),
-            'app.asar',
-            'out',
-            'cli',
-            'wolf.cjs',
-          );
-    const salidaCli = execFileSync(exe, [script, 'status', '--json'], {
+      : path.join(
+          ...(process.platform === 'darwin'
+            ? [path.dirname(exe), '..', 'Resources']
+            : [path.dirname(exe), 'resources']),
+          'app.asar',
+          'out',
+          'cli',
+          'wolf.cjs',
+        );
+    // En el AppImage el cliente va dentro del archivo: se usa la orden que la app deja para la terminal.
+    const orden = exe.endsWith('.AppImage')
+      ? ['/bin/sh', path.join(datos, 'bin', 'cli', 'wolf')]
+      : [exe, script];
+    const salidaTotal = execFileSync(orden[0], [orden[1], 'status', '--json'], {
       encoding: 'utf8',
       windowsHide: true,
       timeout: 90_000,
       stdio: ['ignore', 'pipe', 'pipe'],
       env: { ...env, ELECTRON_RUN_AS_NODE: '1' },
     });
+    // Sin FUSE (la nube), el AppImage lista los archivos que extrae antes de la respuesta.
+    const salidaCli = salidaTotal.slice(Math.max(0, salidaTotal.search(/^\{/m)));
     const estado = JSON.parse(salidaCli);
     if (typeof estado !== 'object' || estado === null) throw new Error('salida inesperada');
     if (!/nginx/.test(salidaCli)) throw new Error('la salida no lista los servicios');
@@ -673,7 +676,9 @@ try {
     if (e instanceof CliOmitida) {
       registro('--   wolf status omitido en CI: el dueño de la carpeta de datos no es el usuario');
     } else {
-      falla(`wolf status no respondió contra esta instancia: ${String(e).slice(0, 400)}`);
+      falla(
+        `wolf status no respondió contra esta instancia: ${String(e).slice(0, 200)} … ${String(e?.stderr ?? '').slice(-400)}`,
+      );
     }
   }
   // Captura (D35): sin abrir la captura de pantalla (ocultaría las ventanas y fotografiaría el
