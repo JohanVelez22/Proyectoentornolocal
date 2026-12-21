@@ -223,6 +223,29 @@ describe('generarVhost con HTTPS', () => {
     }
   });
 
+  it('con https pide los recursos http:// del proyecto por https (página sin estilos), solo en 80 y 443', () => {
+    const cabecera = 'add_header Content-Security-Policy $wc_subir always;';
+    const v = generarVhost(sitio({ https: true }), { ...o, puertoNginx: 80, https });
+    expect(v).toContain(cabecera);
+    // En http la variable queda vacía y Nginx no manda la cabecera.
+    expect(v).toContain('set $wc_subir ""; if ($https)');
+    const dos = generarVhost(sitio({ https: true, redirigirHttps: true }), {
+      ...o,
+      puertoNginx: 80,
+      https,
+    });
+    expect(dos.split(cabecera)).toHaveLength(2);
+    expect(dos.indexOf(cabecera)).toBeGreaterThan(dos.indexOf('listen 127.0.0.1:443'));
+    expect(
+      generarVhost(sitio({ https: true }), {
+        ...o,
+        puertoNginx: 8080,
+        https: { ...https, puerto: 8443 },
+      }),
+    ).not.toContain(cabecera);
+    expect(generarVhost(sitio({}), { ...o, puertoNginx: 80 })).not.toContain(cabecera);
+  });
+
   it('con https agrega listen ssl, http2 y los certificados', () => {
     const v = generarVhost(sitio({ https: true }), { ...o, https });
     expect(v).toContain('listen 127.0.0.1:80;');

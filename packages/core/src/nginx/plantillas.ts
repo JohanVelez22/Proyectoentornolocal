@@ -25,6 +25,17 @@ function redireccion(puertoHttps: number): string {
   );
 }
 
+/**
+ * Muchos proyectos escriben su dirección completa con `http://` (`base_url` de CodeIgniter, `APP_URL`,
+ * WordPress). Abiertos con https, el navegador bloquea esos estilos y scripts y la página sale en
+ * blanco y descolocada. Con esta cabecera los pide por https sin tocar el proyecto. Solo va en las
+ * respuestas https: una cabecera vacía Nginx no la envía. Se suma a la CSP del proyecto, no la quita.
+ */
+const SUBIR_A_HTTPS = [
+  'set $wc_subir ""; if ($https) { set $wc_subir upgrade-insecure-requests; }',
+  'add_header Content-Security-Policy $wc_subir always;',
+];
+
 /** Nombre del upstream de una rama de PHP (`8.4` → `php84`): solo dígitos, venga lo que venga. */
 export function nombreUpstream(version: string): string {
   return `php${version.replace(/[^0-9]/g, '')}`;
@@ -303,7 +314,9 @@ export function generarVhost(s: Sitio, o: OpcionesVhost): string {
     `ssl_certificate "${barras(https.crt)}";`,
     `ssl_certificate_key "${barras(https.key)}";`,
   ];
-  if (!s.redirigirHttps) return servidor([...http, ...ssl]);
+  // El ascenso conserva el puerto: solo sirve con los de siempre (80 y 443).
+  const subir = o.puertoNginx === 80 && https.puerto === 443 ? SUBIR_A_HTTPS : [];
+  if (!s.redirigirHttps) return servidor([...http, ...ssl], subir);
   // Dos servidores: el HTTP redirige (salvo túnel) y el HTTPS nunca, para no crear un bucle.
-  return servidor(http, [redireccion(https.puerto)]) + '\n' + servidor(ssl);
+  return servidor(http, [redireccion(https.puerto)]) + '\n' + servidor(ssl, subir);
 }
