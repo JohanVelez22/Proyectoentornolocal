@@ -294,9 +294,9 @@ try {
   else if (cab.derecha > cab.ventana - 4 || cab.pastilla > cab.derecha - 4)
     falla(`La cabecera se sale de la ventana (${JSON.stringify(cab)}).`);
   else registro(`ok   cabecera: termina en ${Math.round(cab.derecha)} de ${cab.ventana} px`);
-  // D38a/G1: 11 entradas, más Telegram (P9), Ajustes y Ayuda (debajo, G1d) = 14 (Contenedores queda oculto por defecto).
+  // D38a/G1: 11 entradas, más Telegram (P9), Certificados, Ajustes y Ayuda (debajo, G1d) = 15 (Contenedores queda oculto por defecto).
   const entradas = await ventana.evaluate(() => document.querySelectorAll('.n-menu-item').length);
-  if (entradas !== 14) falla(`La barra lateral tiene ${entradas} entradas (se esperaban 14).`);
+  if (entradas !== 15) falla(`La barra lateral tiene ${entradas} entradas (se esperaban 15).`);
   else registro('ok   barra lateral: 11 entradas, Ajustes y Ayuda');
   for (const [viejo, nuevo] of REDIRECCIONES) {
     await ventana.evaluate((h) => {

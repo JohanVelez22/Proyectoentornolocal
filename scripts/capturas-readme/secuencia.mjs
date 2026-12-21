@@ -1,4 +1,6 @@
 /* global document, getComputedStyle */
+import { DATOS } from './datos-demo.mjs';
+
 // Las pantallas que se capturan para el README, en orden. `antes(pag)` prepara la pantalla
 // (abrir una pestaña, un panel…) antes de la foto; `claro: true` la hace con el tema claro.
 const TEMA_CLARO = {
@@ -28,6 +30,16 @@ export const CAPTURAS = [
   {
     archivo: 'proyectos',
     ruta: '/proyectos',
+    datos: {
+      'git.estado': {
+        rama: 'main',
+        cambiosLocales: 2,
+        adelante: 1,
+        atras: 0,
+        remoto: 'https://github.com/ejemplo/tienda-demo.git',
+      },
+      'remotos.estado': { activo: false },
+    },
     // Abre los detalles de «Tienda demo»: ahí está el diagrama de lo que usa el sitio.
     antes: async (pag) => {
       await pag.getByRole('button', { name: 'Detalles' }).last().click();
@@ -211,7 +223,12 @@ export const CAPTURAS = [
       await pag.waitForSelector('[data-testid="cambio-archivo"]');
     },
   },
-  { archivo: 'doctor', ruta: '/doctor' },
+  {
+    archivo: 'doctor',
+    ruta: '/doctor',
+    // Al abrirse vuelve a mirar los problemas: el mismo resultado de ejemplo.
+    datos: { 'doctor.revisar': DATOS['doctor.ultimo'] },
+  },
   {
     archivo: 'temas',
     ruta: '/ajustes?foco=apariencia',

@@ -168,6 +168,17 @@ watch(
 );
 
 const remotoWeb = computed(() => urlWebRemoto(estado.value?.remoto ?? props.sitio.git?.remoto));
+/** El botón dice a dónde lleva (GitHub, GitLab…): «Repositorio» se confundía con «Ver repositorio». */
+const NOMBRE_REMOTO: Record<string, string> = {
+  'github.com': 'GitHub',
+  'gitlab.com': 'GitLab',
+  'bitbucket.org': 'Bitbucket',
+  'codeberg.org': 'Codeberg',
+};
+const nombreRemoto = computed(() => {
+  const anfitrion = remotoWeb.value ? new URL(remotoWeb.value).hostname : '';
+  return NOMBRE_REMOTO[anfitrion] ?? (anfitrion || tt.github);
+});
 
 /** «Traer cambios»: primero la vista previa (fetch y commits entrantes, sin avanzar nada). */
 async function traer(): Promise<void> {
@@ -342,7 +353,7 @@ function abrirRemoto(): void {
           <template #icon
             ><NIcon><LogoGithub /></NIcon
           ></template>
-          {{ tt.github }}
+          {{ nombreRemoto }}
         </NButton>
       </template>
       {{ remotoWeb }}
