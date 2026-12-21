@@ -44,7 +44,7 @@ La primera vez que encienda un sitio, el sistema le pedirá su contraseña para 
 
 1. Descargue el `.dmg` de su equipo: `mac-arm64` para los Mac con chip de Apple (M1 y posteriores) o `mac-x64` para los de Intel. Lo dice **menú Apple → Acerca de este Mac**.
 2. Ábralo y arrastre **WolfCore Dev** a **Aplicaciones**.
-3. Ábralo desde Aplicaciones. Como todavía no está firmado por Apple, la primera vez macOS lo detiene: vaya a **Ajustes del Sistema → Privacidad y seguridad**, baje hasta el aviso sobre WolfCore Dev y pulse **Abrir igualmente**. Hágalo solo si la huella coincide con la publicada.
+3. Ábralo desde Aplicaciones. Como todavía no está firmado por Apple, la primera vez macOS lo detiene: en los ajustes de macOS, entre en el apartado **Privacidad y seguridad**, baje hasta el aviso sobre WolfCore Dev y pulse **Abrir igualmente**. Hágalo solo si la huella coincide con la publicada.
 
 En macOS la aplicación avisa de las versiones nuevas y abre su página, pero se instalan a mano: el sistema no deja que un programa sin firma de Apple se reemplace a sí mismo.
 
