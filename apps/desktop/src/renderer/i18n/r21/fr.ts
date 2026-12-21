@@ -503,6 +503,41 @@ export const r21Fr: TextosR21 = {
       ],
     },
   },
+  unix: {
+    terminalAbierta:
+      'Un terminal s’est ouvert avec la commande. Saisissez-y votre mot de passe puis, une fois terminé, cliquez sur « {boton} ».',
+    sinPaquete:
+      'Ce système n’a pas de paquet pour l’installer d’ici. Téléchargez-le depuis sa page officielle :',
+    noDisponibles: 'Pas de version officielle pour {sistema} : {nombres}.',
+    pgIncluido:
+      'Il est fourni avec PostgreSQL. Si votre version ne l’inclut pas, installez-en une plus récente dans Services › Versions.',
+    hosts:
+      'Ouvrez un terminal, collez cette commande et appuyez sur Entrée. Il vous demandera votre mot de passe.',
+    terminalSistema: 'Celui du système',
+    terminalAyuda:
+      'Celui qu’ouvre « Terminal » dans les projets, avec le PHP et les variables de chacun.',
+    cortafuegos:
+      'WolfCore Dev ne modifie pas le pare-feu. Si le vôtre bloque la connexion, exécutez cette commande dans un terminal : elle n’ouvre que ce port.',
+    cli: 'Pilotez WolfCore Dev depuis le terminal : wolf status, wolf use php@8.4, wolf share, wolf logs. Ne fonctionne que si l’application est ouverte.',
+    fuenteTerm:
+      'Les terminaux ne changent pas de police tout seuls. Ici, elle est appliquée à VS Code en changeant une seule clé de sa configuration. Dans votre terminal, choisissez-la dans ses préférences.',
+    descomprimir:
+      'Ouvre ZIP, 7z, RAR, tar.gz (tgz), tar.bz2 et tar.xz. Sous Linux, 7z et RAR demandent « bsdtar » : c’est le paquet libarchive-tools sur Debian et Ubuntu, bsdtar sur Fedora et libarchive sur Arch.',
+    ruby: 'Ruby s’installe dans son propre dossier, sans toucher au PATH. Les gems avec extensions natives demandent les outils de compilation de votre système.',
+    podmanSin:
+      'Podman exécute les conteneurs dans une machine virtuelle légère. Cet ordinateur n’en a pas encore : c’est pourquoi Podman ne répond pas.',
+    podmanCrear:
+      'L’image officielle de la machine Podman est téléchargée (environ 1 Go) et créée une seule fois.',
+    gestor:
+      'L’installation passe par le gestionnaire de paquets de votre système. Vous verrez d’abord la commande exacte.',
+    hermes:
+      'Hermes Agent n’a pas d’application de bureau et son installateur est un script sans empreinte publiée : WolfCore Dev ne l’exécute pas. Suivez son guide officiel.',
+    posh: 'Oh My Posh affiche une invite en couleurs avec les données Git dans Bash et Zsh. WolfCore Dev le télécharge avec son empreinte vérifiée et n’écrit qu’un bloc balisé dans votre fichier de démarrage, avec aperçu et copie.',
+    poshPerfil: 'Fichier de démarrage de votre shell',
+    poshFuente:
+      'Si vous préférez le faire à la main, exécutez cette commande dans un terminal ou téléchargez une police sur nerdfonts.com. Choisissez-la ensuite dans les préférences de votre terminal.',
+    poshLista: 'Police Nerd Font et thème Oh My Posh pour Bash et Zsh.',
+  },
   codigos: {
     'desechable.no_cumple':
       'Il manque une étape avant d’ouvrir la machine. Vérifiez à nouveau dans Outils › Machine jetable.',

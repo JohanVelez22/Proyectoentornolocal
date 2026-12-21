@@ -488,6 +488,39 @@ export const r21Pl: TextosR21 = {
       ],
     },
   },
+  unix: {
+    terminalAbierta:
+      'Otworzył się terminal z poleceniem. Wpisz tam hasło, a po zakończeniu naciśnij „{boton}”.',
+    sinPaquete:
+      'Ten system nie ma pakietu, który można stąd zainstalować. Pobierz go z oficjalnej strony:',
+    noDisponibles: 'Brak oficjalnej wersji dla {sistema}: {nombres}.',
+    pgIncluido:
+      'Jest dołączony do PostgreSQL. Jeśli Twoja wersja go nie zawiera, zainstaluj nowszą w Usługi › Wersje.',
+    hosts: 'Otwórz terminal, wklej to polecenie i naciśnij Enter. Poprosi o hasło.',
+    terminalSistema: 'Systemowy',
+    terminalAyuda: 'Ten, który otwiera „Terminal” w projektach, z PHP i zmiennymi każdego z nich.',
+    cortafuegos:
+      'WolfCore Dev nie zmienia zapory. Jeśli Twoja blokuje połączenie, uruchom to polecenie w terminalu: otwiera tylko ten port.',
+    cli: 'Steruj WolfCore Dev z terminala: wolf status, wolf use php@8.4, wolf share, wolf logs. Działa tylko przy otwartej aplikacji.',
+    fuenteTerm:
+      'Terminale same nie zmieniają czcionki. Tutaj ustawia się ją w VS Code przez zmianę jednego klucza ustawień. W swoim terminalu wybierz ją w preferencjach.',
+    descomprimir:
+      'Otwiera ZIP, 7z, RAR, tar.gz (tgz), tar.bz2 i tar.xz. W Linuksie do 7z i RAR potrzebny jest „bsdtar”: to pakiet libarchive-tools w Debianie i Ubuntu, bsdtar w Fedorze i libarchive w Archu.',
+    ruby: 'Ruby instaluje się we własnym folderze, bez zmiany PATH. Gemy z rozszerzeniami natywnymi wymagają narzędzi kompilacji systemu.',
+    podmanSin:
+      'Podman uruchamia kontenery w lekkiej maszynie wirtualnej. Ten komputer jeszcze jej nie ma, dlatego Podman nie odpowiada.',
+    podmanCrear:
+      'Pobierany jest oficjalny obraz maszyny Podman (około 1 GB); tworzy się ją tylko raz.',
+    gestor:
+      'Instalacja odbywa się przez menedżer pakietów systemu. Najpierw zobaczysz dokładne polecenie.',
+    hermes:
+      'Hermes Agent nie ma aplikacji na komputer, a jego instalator to skrypt bez opublikowanej sumy kontrolnej: WolfCore Dev go nie uruchamia. Skorzystaj z oficjalnego przewodnika.',
+    posh: 'Oh My Posh pokazuje w Bash i Zsh kolorowy znak zachęty z danymi Git. WolfCore Dev pobiera go ze sprawdzoną sumą kontrolną i zapisuje tylko oznaczony blok w pliku startowym, z podglądem i kopią.',
+    poshPerfil: 'Plik startowy Twojej powłoki',
+    poshFuente:
+      'Jeśli wolisz zrobić to ręcznie, uruchom to polecenie w terminalu albo pobierz czcionkę z nerdfonts.com. Potem wybierz ją w preferencjach terminala.',
+    poshLista: 'Czcionka Nerd Font i motyw Oh My Posh dla Bash i Zsh.',
+  },
   codigos: {
     'desechable.no_cumple':
       'Przed otwarciem maszyny brakuje jednego kroku. Sprawdź ponownie w Narzędzia › Maszyna jednorazowa.',

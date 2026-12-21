@@ -13,6 +13,7 @@ import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
 import { useCronometro } from '../composables/useCronometro';
 import { textos } from '../i18n';
+import { rellenar } from '../utilidades/avisosTraslado';
 import AvisoAcuerdosWinget from './AvisoAcuerdosWinget.vue';
 import ProgresoInstalacion from './ProgresoInstalacion.vue';
 
@@ -21,6 +22,8 @@ import ProgresoInstalacion from './ProgresoInstalacion.vue';
  * interfaz…). Pasos: 1) el núcleo da el comando EXACTO y los acuerdos de licencia; 2) la persona
  * confirma; 3) se ejecuta con el progreso a la vista; 4) se enseña el resultado y la salida.
  * Aquí solo se manda el id: el comando lo arma y lo valida el núcleo.
+ * En Linux y macOS el núcleo da la orden de su gestor (Homebrew, apt, dnf o pacman): si pide la
+ * contraseña se abre una terminal visible, y si no hay paquete se ofrece la página oficial.
  */
 const props = withDefaults(
   defineProps<{ app: IdAppWinget; accion?: AccionWinget; etiqueta?: string }>(),
@@ -29,9 +32,12 @@ const props = withDefaults(
 const emit = defineEmits<{ instalado: [r: ResultadoInstalacionApp] }>();
 
 const t = textos.instalaciones.winget;
+const tu = textos.r21.unix;
+const comprobar = textos.p3.asistente.comprobar;
 const { ejecutar, ocupado } = useAccion();
 const { segundos, empezar, parar } = useCronometro();
 
+const YA_INSTALADO: ResultadoInstalacionApp = { resultado: 'ya-estaba', salida: '' };
 const comando = ref<ComandoAppWinget | null>(null);
 const resultado = ref<ResultadoInstalacionApp | null>(null);
 const fallo = ref(false);
@@ -59,7 +65,18 @@ async function confirmar(): Promise<void> {
   }
   comando.value = null;
   resultado.value = r;
-  emit('instalado', r);
+  // En una terminal lo termina la persona: se comprueba cuando ella lo dice.
+  if (r.resultado !== 'terminal') emit('instalado', r);
+}
+
+function comprobarAhora(): void {
+  const r = resultado.value;
+  resultado.value = null;
+  if (r) emit('instalado', r);
+}
+
+function abrirWeb(url: string): void {
+  void ejecutar('web', () => api().sistema.abrirUrl(url));
 }
 </script>
 
@@ -80,10 +97,23 @@ async function confirmar(): Promise<void> {
       {{ etiqueta ?? (accion === 'upgrade' ? t.actualizar : t.instalar) }}
     </NButton>
 
-    <section v-if="comando" class="panel" :data-testid="`winget-${app}-comando`">
+    <section v-if="comando?.modo === 'web'" class="panel" :data-testid="`winget-${app}-web`">
+      <p class="texto">{{ tu.sinPaquete }}</p>
+      <div class="fila">
+        <NButton type="info" ghost size="small" @click="abrirWeb(comando.web)">
+          {{ textos.piezasTerminal.ui.paginaOficial }}
+        </NButton>
+        <NButton type="primary" ghost size="small" @click="emit('instalado', YA_INSTALADO)">
+          {{ comprobar }}
+        </NButton>
+        <NButton ghost size="small" @click="comando = null">{{ textos.acciones.cerrar }}</NButton>
+      </div>
+    </section>
+
+    <section v-else-if="comando" class="panel" :data-testid="`winget-${app}-comando`">
       <p class="texto">{{ t.seEjecutara }}</p>
       <pre class="pre" tabindex="0"><code>{{ comando.texto }}</code></pre>
-      <AvisoAcuerdosWinget :acuerdos="comando.acuerdos" sin-comando />
+      <AvisoAcuerdosWinget v-if="comando.acuerdos" :acuerdos="comando.acuerdos" sin-comando />
       <ProgresoInstalacion
         v-if="ocupado('instalar')"
         :clave="`winget:${app}`"
@@ -105,7 +135,23 @@ async function confirmar(): Promise<void> {
       <BotonPedirAyuda v-if="fallo" :error="t.fallo" :herramienta="app" size="small" />
     </section>
 
-    <NAlert v-if="resultado" type="success" role="status" :data-testid="`winget-${app}-resultado`">
+    <NAlert
+      v-if="resultado?.resultado === 'terminal'"
+      type="info"
+      role="status"
+      :data-testid="`winget-${app}-terminal`"
+    >
+      <p class="texto">{{ rellenar(tu.terminalAbierta, { boton: comprobar }) }}</p>
+      <div class="fila fila-aviso">
+        <NButton type="primary" ghost size="small" @click="comprobarAhora">{{ comprobar }}</NButton>
+      </div>
+    </NAlert>
+    <NAlert
+      v-else-if="resultado"
+      type="success"
+      role="status"
+      :data-testid="`winget-${app}-resultado`"
+    >
       {{ resultado.resultado === 'ya-estaba' ? t.yaEstaba : t.hecho }}
       <details v-if="resultado.salida.trim()" class="salida">
         <summary>{{ t.verSalida }}</summary>
@@ -134,6 +180,9 @@ async function confirmar(): Promise<void> {
 .texto,
 .error {
   margin: 0;
+}
+.fila-aviso {
+  margin-top: var(--wc-esp-2);
 }
 .error {
   color: var(--wc-etiqueta-error);

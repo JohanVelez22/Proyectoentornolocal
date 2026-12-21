@@ -8,7 +8,9 @@ import { api } from '../api';
 import { mensajeDeError, useAccion } from '../composables/useAccion';
 import { formatearFecha, textos } from '../i18n';
 import { useProyectos } from '../stores/proyectos';
+import { enWindows } from '../utilidades/grabadora';
 import AvisoAcuerdosWinget from './AvisoAcuerdosWinget.vue';
+import InstalarConWinget from './InstalarConWinget.vue';
 
 /**
  * Conexión con GitHub (P5): inicio de sesión por dispositivo sin terminal (el código de un solo
@@ -207,8 +209,14 @@ async function quitarToken(): Promise<void> {
       </div>
       <div class="conexion-botones">
         <template v-if="!conectado && !comprobando && !enCurso">
+          <InstalarConWinget
+            v-if="sinGh && !enWindows()"
+            app="gh"
+            :etiqueta="tg.instalarGh"
+            @instalado="cargarConexion"
+          />
           <NButton
-            v-if="sinGh"
+            v-else-if="sinGh"
             ghost
             size="small"
             type="success"

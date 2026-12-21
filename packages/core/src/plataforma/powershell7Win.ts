@@ -9,7 +9,7 @@ import { leerAcotado, pedirConSaltos } from '../catalogo/red';
 import { ErrorWolf } from '../errores';
 import type { ResultadoEscritura } from './tipos';
 import {
-  AppsWinget,
+  type AppsSistema,
   comandoAppWinget,
   type ComandoAppWinget,
   type ResultadoInstalacionApp,
@@ -139,7 +139,7 @@ export function elegirReleaseMsi(
 }
 
 export interface DepsPowerShell7 {
-  apps: AppsWinget;
+  apps: AppsSistema;
   winget: () => string | null;
   /** pwsh.exe instalado (ruta absoluta) o null. */
   pwsh7: () => Promise<string | null>;

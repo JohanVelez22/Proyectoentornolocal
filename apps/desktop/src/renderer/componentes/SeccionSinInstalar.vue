@@ -20,6 +20,8 @@ import { instaladosCargados, TODOS_INSTALABLES } from '../utilidades/agregarServ
 import { focoInstalar } from '../utilidades/foco';
 import { gruposSinInstalar, totalSinInstalar } from '../utilidades/gruposServicios';
 import { coincideServicio } from '../utilidades/buscarServicio';
+import { nombreSistema, programasSinVersion } from '../utilidades/programasSistema';
+import { rellenar } from '../utilidades/avisosTraslado';
 import BuscadorServicios from './BuscadorServicios.vue';
 import CabeceraGrupo from './CabeceraGrupo.vue';
 import FilaInstalar from './FilaInstalar.vue';
@@ -84,6 +86,15 @@ const paraQue = (id: string): string =>
   (tx.q5b.agregar.paraQue as Record<string, string | undefined>)[id] ??
   (t.paraQue as Record<string, string | undefined>)[id] ??
   '';
+
+/** Lo que no se ofrece porque no existe para este sistema: se dice, no se calla. */
+const sinVersion = programasSinVersion();
+const notaSinVersion = sinVersion.length
+  ? rellenar(tx.r21.unix.noDisponibles, {
+      sistema: nombreSistema(),
+      nombres: sinVersion.map(nombre).join(', '),
+    })
+  : '';
 
 const busqueda = ref('');
 const gruposVistos = computed(() =>
@@ -284,6 +295,9 @@ onMounted(() => {
       </div>
     </template>
 
+    <p v-if="listo && notaSinVersion" class="linea otra" data-testid="sin-version-sistema">
+      <span class="otra-version">{{ notaSinVersion }}</span>
+    </p>
     <p v-if="listo" class="linea otra" data-testid="otra-version">
       <span class="otra-version">{{ tx.q5b.agregar.otraVersion }}</span>
       <NButton text type="primary" size="small" @click="emit('versiones')">

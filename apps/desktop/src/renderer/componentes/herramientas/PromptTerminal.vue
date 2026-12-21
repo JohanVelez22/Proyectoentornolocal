@@ -35,8 +35,9 @@ import PromptWsl from './PromptWsl.vue';
  * FILTRA: solo se ve lo de ese sistema. Windows suma PowerShell 7 (instalar o actualizar con un
  * botón) y el panel guiado de Oh My Posh (F6, que sí instala y escribe el perfil con sus
  * comprobaciones, con tema oficial y fuente de las terminales); Linux en un Windows suma el de WSL
- * (G2t: Oh My Zsh y Oh My Bash dentro de una distribución, con confirmación). En macOS y Linux Oh My Zsh y Oh My Bash son solo comandos
- * oficiales para copiar y pegar: la aplicación todavía no corre ahí y esta guía no los ejecuta. Los comandos y las páginas oficiales salen de `utilidades/guiaPrompts.ts`.
+ * (G2t: Oh My Zsh y Oh My Bash dentro de una distribución, con confirmación). En un Linux o un Mac,
+ * el panel guiado es el de Oh My Posh para Bash y Zsh; Oh My Zsh y Oh My Bash son solo comandos
+ * oficiales para copiar y pegar, que esta guía no ejecuta. Los comandos y las páginas oficiales salen de `utilidades/guiaPrompts.ts`.
  */
 const t = textos.herramientas.promptTerminal;
 const { ejecutar } = useAccion();
@@ -66,8 +67,8 @@ watch(sistema, (s) => {
 });
 
 const programas = computed(() => PROGRAMAS_POR_SISTEMA[sistema.value]);
-/** Hay panel guiado (Windows en Windows): la guía a mano va plegada debajo. */
-const conPanel = computed(() => sistema.value === 'windows' && detectado === 'windows');
+/** Hay panel guiado (el sistema elegido es el de este equipo): la guía a mano va plegada debajo. */
+const conPanel = computed(() => sistema.value === detectado);
 const guia = computed(() => guiaPrompt(sistema.value, programa.value)!);
 
 interface Paso {
@@ -150,7 +151,9 @@ function abrirSitio(url: string): void {
           t.detectado(NOMBRES_SISTEMA[detectado])
         }}</span>
       </div>
-      <p v-if="sistema === 'linux'" class="herr-tenue">{{ t.notaWsl }}</p>
+      <p v-if="sistema === 'linux' && detectado === 'windows'" class="herr-tenue">
+        {{ t.notaWsl }}
+      </p>
     </section>
 
     <section v-if="programas.length > 1" class="bloque-sel">
@@ -167,9 +170,9 @@ function abrirSitio(url: string): void {
       {{ t.aviso }}
     </NAlert>
 
-    <template v-if="sistema === 'windows' && detectado === 'windows'">
+    <template v-if="conPanel">
       <h3 class="titulo">{{ t.hacerloAqui }}</h3>
-      <PowerShell7 />
+      <PowerShell7 v-if="detectado === 'windows'" />
       <OhMyPosh />
     </template>
     <template v-else-if="sistema === 'linux' && detectado === 'windows'">

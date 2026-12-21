@@ -76,6 +76,35 @@ export function bloquePerfil(o: OpcionesBloquePerfil): string {
   ].join('\n');
 }
 
+/** Bloque para `~/.bashrc` o `~/.zshrc` (Linux y macOS), con las mismas marcas y precauciones. */
+export function bloqueShell(shell: 'bash' | 'zsh', o: OpcionesBloquePerfil): string {
+  const lit = (t: string): string => {
+    // eslint-disable-next-line no-control-regex
+    if (/[\u0000-\u001f\u007f]/.test(t)) throw new Error('Ruta no válida para el perfil');
+    return `'${t.replaceAll("'", "'\\''")}'`;
+  };
+  const exe = lit(o.ejecutable);
+  const iniciar = (config = ''): string => `eval "$(${exe} init ${shell}${config})"`;
+  return [
+    MARCA_INICIO_PERFIL,
+    `if [ -x ${exe} ]; then`,
+    `  alias oh-my-posh=${lit(exe)}`,
+    ...(o.tema
+      ? [
+          `  wolfTema=${lit(o.tema)}`,
+          '  if [ -f "$wolfTema" ]; then',
+          `    ${iniciar(' --config "$wolfTema"')}`,
+          '  else',
+          `    ${iniciar()}`,
+          '  fi',
+        ]
+      : [`  ${iniciar(o.config ? ` --config ${lit(o.config)}` : '')}`]),
+    'fi',
+    MARCA_FIN_PERFIL,
+    '',
+  ].join('\n');
+}
+
 export type AccionPerfil = 'crear' | 'agregar' | 'reemplazar' | 'quitar' | 'sin_cambios';
 
 function marcasRotas(archivo: string): ErrorWolf {
@@ -113,7 +142,8 @@ export function ponerBloquePerfil(
   archivo = 'perfil',
 ): { texto: string; accion: AccionPerfil } {
   const propio = bloque.replace(/\n$/, '').split('\n');
-  const noAscii = TIENE_NO_ASCII.test(bloque);
+  // El BOM es cosa de PowerShell: en un .bashrc o .zshrc sería un error de sintaxis.
+  const noAscii = !/^\.\w+rc$/.test(archivo) && TIENE_NO_ASCII.test(bloque);
   // Windows PowerShell 5.1 lee como ANSI un archivo sin BOM: con letras no ASCII hace falta el BOM.
   if (actual === null) return { texto: (noAscii ? BOM : '') + bloque, accion: 'crear' };
   const bom = actual.startsWith(BOM) ? BOM : '';

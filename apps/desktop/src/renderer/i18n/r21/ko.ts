@@ -458,6 +458,37 @@ export const r21Ko: TextosR21 = {
       ],
     },
   },
+  unix: {
+    terminalAbierta:
+      '명령이 입력된 터미널이 열렸습니다. 거기에 암호를 입력하고, 끝나면 «{boton}»을 누르세요.',
+    sinPaquete:
+      '이 시스템에는 여기서 설치할 수 있는 패키지가 없습니다. 공식 페이지에서 내려받으세요:',
+    noDisponibles: '{sistema}용 공식 버전 없음: {nombres}.',
+    pgIncluido:
+      'PostgreSQL에 포함되어 있습니다. 사용 중인 버전에 없으면 서비스 › 버전에서 더 새로운 버전을 설치하세요.',
+    hosts: '터미널을 열고 이 명령을 붙여 넣은 뒤 Enter를 누르세요. 암호를 요청합니다.',
+    terminalSistema: '시스템 기본값',
+    terminalAyuda: '프로젝트의 «터미널»이 여는 터미널로, 각 프로젝트의 PHP와 변수를 사용합니다.',
+    cortafuegos:
+      'WolfCore Dev는 방화벽을 변경하지 않습니다. 방화벽이 연결을 막으면 터미널에서 이 명령을 실행하세요. 이 포트만 엽니다.',
+    cli: '터미널에서 WolfCore Dev를 다룹니다: wolf status, wolf use php@8.4, wolf share, wolf logs. 앱이 열려 있을 때만 작동합니다.',
+    fuenteTerm:
+      '터미널 글꼴은 저절로 바뀌지 않습니다. 여기서는 VS Code 설정의 키 하나만 바꿔 적용합니다. 사용하는 터미널에서는 환경설정에서 선택하세요.',
+    descomprimir:
+      'ZIP, 7z, RAR, tar.gz (tgz), tar.bz2, tar.xz를 엽니다. Linux에서 7z와 RAR을 열려면 bsdtar가 필요합니다. 패키지 이름은 Debian과 Ubuntu에서 libarchive-tools, Fedora에서 bsdtar, Arch에서 libarchive입니다.',
+    ruby: 'Ruby는 자체 폴더에 설치되며 PATH를 건드리지 않습니다. 네이티브 확장이 있는 gem에는 시스템의 빌드 도구가 필요합니다.',
+    podmanSin:
+      'Podman은 가벼운 가상 머신 안에서 컨테이너를 실행합니다. 이 컴퓨터에는 아직 가상 머신이 없어 Podman이 응답하지 않습니다.',
+    podmanCrear: 'Podman 머신의 공식 이미지(약 1GB)를 내려받아 한 번만 만듭니다.',
+    gestor: '시스템의 패키지 관리자로 설치합니다. 먼저 정확한 명령을 보여 드립니다.',
+    hermes:
+      'Hermes Agent에는 데스크톱 앱이 없고 설치 프로그램은 해시가 공개되지 않은 스크립트이므로 WolfCore Dev가 실행하지 않습니다. 공식 안내를 따르세요.',
+    posh: 'Oh My Posh는 Bash와 Zsh에 색상과 Git 정보가 있는 프롬프트를 보여 줍니다. WolfCore Dev는 해시를 확인해 내려받고, 시작 파일에 표시된 블록만 기록하며 미리보기와 사본을 제공합니다.',
+    poshPerfil: '셸 시작 파일',
+    poshFuente:
+      '직접 하려면 터미널에서 이 명령을 실행하거나 nerdfonts.com에서 글꼴을 내려받으세요. 그런 다음 터미널 환경설정에서 선택하세요.',
+    poshLista: 'Bash와 Zsh용 Nerd Font 글꼴과 Oh My Posh 테마.',
+  },
   codigos: {
     'desechable.no_cumple':
       '머신을 열기 전에 필요한 단계가 남아 있습니다. 도구 › 일회용 머신에서 다시 확인하세요.',

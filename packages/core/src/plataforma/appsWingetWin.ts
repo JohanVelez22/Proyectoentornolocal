@@ -22,6 +22,7 @@ import {
 export const IDS_APP_WINGET = [
   'pwsh',
   'git',
+  'gh',
   'lmstudio',
   'opencodeDesktop',
   'claudeDesktop',
@@ -61,6 +62,13 @@ export const APPS_WINGET: Record<IdAppWinget, AppWinget> = {
     winget: 'Git.Git',
     usuario: true,
     web: 'https://git-scm.com/',
+  }),
+  gh: app({
+    id: 'gh',
+    nombre: 'GitHub CLI',
+    winget: 'GitHub.cli',
+    usuario: false,
+    web: 'https://cli.github.com/',
   }),
   lmstudio: app({
     id: 'lmstudio',
@@ -164,7 +172,14 @@ export interface ComandoAppWinget {
   nombre: string;
   accion: AccionWinget;
   texto: string;
-  acuerdos: AcuerdosWinget;
+  /** Solo winget: acuerdos de licencia que se aceptan. */
+  acuerdos?: AcuerdosWinget;
+  /**
+   * Cómo se instala: `app` en segundo plano, `terminal` en una terminal visible (pide la
+   * contraseña; Linux) o `web` desde su página oficial (no hay paquete para este sistema).
+   */
+  modo: 'app' | 'terminal' | 'web';
+  web: string;
 }
 
 export function comandoAppWinget(
@@ -178,6 +193,8 @@ export function comandoAppWinget(
     nombre: a.nombre,
     accion,
     texto,
+    modo: 'app',
+    web: a.web,
     acuerdos: { nombre: a.nombre, id: a.winget, comando: texto },
   };
 }
@@ -260,13 +277,25 @@ export interface EstadoAppWinget {
 }
 
 export interface ResultadoInstalacionApp {
-  resultado: ResultadoWinget;
+  /** `terminal`: se abrió una terminal con la orden; termina ahí. */
+  resultado: ResultadoWinget | 'terminal';
   /** Final de la salida de winget (para enseñarlo). */
   salida: string;
 }
 
 const PLAZO_INSTALAR_MS = 15 * 60_000;
 const PLAZO_LISTA_MS = 30_000;
+
+/** Lo que ofrecen el instalador de Windows (winget) y el de Linux y macOS (`AppsUnix`). */
+export interface AppsSistema {
+  comando(app: unknown, accion?: AccionWinget): ComandoAppWinget;
+  estado(app: unknown): Promise<EstadoAppWinget>;
+  instalar(
+    app: unknown,
+    confirmado: unknown,
+    accion?: AccionWinget,
+  ): Promise<ResultadoInstalacionApp>;
+}
 
 /** Instala y consulta las apps del catálogo con winget, de a una. */
 export class AppsWinget {

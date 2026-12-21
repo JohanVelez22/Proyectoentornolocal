@@ -86,6 +86,9 @@ export function estadosSandbox(
 
 export const PASOS_OMP = ['politica', 'programa', 'fuente', 'perfil', 'resultado'] as const;
 export type IdPasoOmp = (typeof PASOS_OMP)[number];
+/** La política de ejecución es de PowerShell: en Linux y macOS ese paso no existe. */
+export const pasosOmp = (windows: boolean): readonly IdPasoOmp[] =>
+  windows ? PASOS_OMP : PASOS_OMP.filter((p) => p !== 'politica');
 
 export function estadosOmp(
   e: EstadoOhMyPosh | null,

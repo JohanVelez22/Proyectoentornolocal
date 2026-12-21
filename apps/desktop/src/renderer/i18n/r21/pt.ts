@@ -490,6 +490,38 @@ export const r21Pt: TextosR21 = {
       ],
     },
   },
+  unix: {
+    terminalAbierta:
+      'Abriu-se um terminal com o comando. Digite ali a sua senha e, quando terminar, clique em «{boton}».',
+    sinPaquete: 'Este sistema não tem um pacote para instalá-lo daqui. Baixe-o da página oficial:',
+    noDisponibles: 'Sem versão oficial para {sistema}: {nombres}.',
+    pgIncluido:
+      'Vem incluído com o PostgreSQL. Se a sua versão não o traz, instale uma mais nova em Serviços › Versões.',
+    hosts: 'Abra um terminal, cole este comando e pressione Enter. Ele pedirá a sua senha.',
+    terminalSistema: 'O do sistema',
+    terminalAyuda: 'O que «Terminal» abre nos projetos, com o PHP e as variáveis de cada um.',
+    cortafuegos:
+      'O WolfCore Dev não altera o firewall. Se o seu bloquear a conexão, execute este comando em um terminal: abre apenas esta porta.',
+    cli: 'Controle o WolfCore Dev pelo terminal: wolf status, wolf use php@8.4, wolf share, wolf logs. Só funciona com o app aberto.',
+    fuenteTerm:
+      'Os terminais não mudam de fonte sozinhos. Aqui ela é aplicada ao VS Code alterando uma única chave da configuração. No seu terminal, escolha-a nas preferências.',
+    descomprimir:
+      'Abre ZIP, 7z, RAR, tar.gz (tgz), tar.bz2 e tar.xz. No Linux, 7z e RAR precisam do «bsdtar»: é o pacote libarchive-tools no Debian e Ubuntu, bsdtar no Fedora e libarchive no Arch.',
+    ruby: 'O Ruby é instalado na própria pasta, sem tocar no PATH. As gems com extensões nativas precisam das ferramentas de compilação do sistema.',
+    podmanSin:
+      'O Podman executa os contêineres dentro de uma máquina virtual leve. Este computador ainda não tem nenhuma; por isso o Podman não responde.',
+    podmanCrear:
+      'A imagem oficial da máquina do Podman é baixada (cerca de 1 GB) e criada uma única vez.',
+    gestor:
+      'É instalado com o gerenciador de pacotes do seu sistema. Antes você verá o comando exato.',
+    hermes:
+      'O Hermes Agent não tem aplicativo de desktop e o instalador é um script sem hash publicado: o WolfCore Dev não o executa. Siga o guia oficial.',
+    posh: 'O Oh My Posh mostra um prompt com cores e dados do Git no Bash e no Zsh. O WolfCore Dev o baixa com o hash verificado e só escreve um bloco marcado no seu arquivo de início, com prévia e cópia.',
+    poshPerfil: 'Arquivo de início do seu shell',
+    poshFuente:
+      'Se preferir fazer à mão, execute este comando em um terminal ou baixe uma fonte de nerdfonts.com. Depois escolha-a nas preferências do seu terminal.',
+    poshLista: 'Fonte Nerd Font e tema do Oh My Posh para Bash e Zsh.',
+  },
   codigos: {
     'desechable.no_cumple':
       'Falta algum passo antes de abrir a máquina. Verifique de novo em Ferramentas › Máquina descartável.',

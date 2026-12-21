@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import path from 'node:path';
 import { ErrorWolf } from '../errores';
 import type { EstadoPolitica } from '../plataforma/ohMyPoshWin';
 import { VERSION_OHMYPOSH } from '../catalogo/fuentes/ohmyposh';
@@ -9,6 +11,7 @@ import {
 import {
   aplicarPerfil,
   bloquePerfil,
+  bloqueShell,
   huellaPerfil,
   leerPerfil,
   vistaPreviaPerfil,
@@ -21,7 +24,13 @@ import {
  * descarga la hace el instalador del catálogo, con huella) y nunca ejecuta el perfil.
  */
 export const IDS_PERFIL_POWERSHELL = ['pwsh7', 'ps5'] as const;
-export type IdPerfilPowerShell = (typeof IDS_PERFIL_POWERSHELL)[number];
+/** PowerShell en Windows; la consola de Linux y macOS usa `~/.bashrc` o `~/.zshrc`. */
+export type IdPerfilPowerShell = (typeof IDS_PERFIL_POWERSHELL)[number] | 'bash' | 'zsh';
+const SHELLS = {
+  bash: ['/bin/bash', '/usr/bin/bash'],
+  zsh: ['/bin/zsh', '/usr/bin/zsh', '/usr/local/bin/zsh', '/opt/homebrew/bin/zsh'],
+} as const;
+const NOMBRE_SHELL = { bash: 'Bash', zsh: 'Zsh' } as const;
 export type AccionOhMyPosh = 'poner' | 'quitar';
 export type IntegridadOhMyPosh = 'ok' | 'alterado' | 'ausente';
 
@@ -69,6 +78,8 @@ export interface DependenciasOhMyPosh {
   fuentes: () => Promise<string[]>;
   hayNerdFont: (nombres: readonly string[]) => boolean;
   ahora?: () => Date;
+  /** En Linux y macOS se escribe en `~/.bashrc` y `~/.zshrc`; por omisión, Windows. */
+  sistema?: 'windows' | 'linux' | 'macos';
   /** Lee la política de ejecución (solo lectura). */
   politica?: () => Promise<EstadoPolitica | null>;
   /** Pone RemoteSigned solo en CurrentUser (sin administrador). */
@@ -90,7 +101,7 @@ export interface DependenciasOhMyPosh {
 /** Nombre del tema que escribió WolfCore en el bloque (`$wolfTema = '…\\nombre.omp.json'`). */
 function temaDelBloque(texto: string): string | null {
   const m =
-    /^\s*\$wolfTema\s*=\s*'(?:[^']|'')*?[\\/]([A-Za-z0-9][A-Za-z0-9._-]*)\.omp\.json'\s*$/m.exec(
+    /^\s*\$?wolfTema\s*=\s*'(?:[^']|'')*?[\\/]([A-Za-z0-9][A-Za-z0-9._-]*)\.omp\.json'\s*$/m.exec(
       texto,
     );
   return m ? m[1]! : null;
@@ -103,10 +114,17 @@ function argumentoInvalido(campo: string): ErrorWolf {
 export class OhMyPosh {
   constructor(private readonly d: DependenciasOhMyPosh) {}
 
+  /** Perfiles de este sistema, el habitual al final (es el que se propone). */
+  private idsPerfil(): readonly IdPerfilPowerShell[] {
+    if (this.d.sistema === 'linux') return ['zsh', 'bash'];
+    if (this.d.sistema === 'macos') return ['bash', 'zsh'];
+    return IDS_PERFIL_POWERSHELL;
+  }
+
   /** Ruta del perfil `CurrentUserCurrentHost` de ese PowerShell (solo se calcula, no se lee). */
   private async rutaPerfil(id: IdPerfilPowerShell): Promise<string> {
-    if (!(IDS_PERFIL_POWERSHELL as readonly string[]).includes(id))
-      throw argumentoInvalido('perfil');
+    if (!this.idsPerfil().includes(id)) throw argumentoInvalido('perfil');
+    if (id === 'bash' || id === 'zsh') return path.join(this.d.inicio, `.${id}rc`);
     const docs = await this.d.documentos();
     if (!docs) {
       throw new ErrorWolf('agentes.config_ilegible', 'No se encontró la carpeta Documentos.', {
@@ -126,8 +144,13 @@ export class OhMyPosh {
       (this.d.politica?.() ?? Promise.resolve(null)).catch(() => null),
     ]);
     const perfiles: PerfilPowerShellEstado[] = [];
-    for (const id of IDS_PERFIL_POWERSHELL) {
-      const instalado = id === 'ps5' ? true : pwsh7;
+    for (const id of this.idsPerfil()) {
+      const instalado =
+        id === 'bash' || id === 'zsh'
+          ? SHELLS[id].some((r) => existsSync(r))
+          : id === 'ps5'
+            ? true
+            : pwsh7;
       let ruta = '';
       let existe = false;
       let hayBloque = false;
@@ -143,7 +166,7 @@ export class OhMyPosh {
       }
       perfiles.push({
         id,
-        nombre: PERFILES_POWERSHELL[id].nombre,
+        nombre: id === 'bash' || id === 'zsh' ? NOMBRE_SHELL[id] : PERFILES_POWERSHELL[id].nombre,
         instalado,
         ruta,
         existe,
@@ -209,6 +232,7 @@ export class OhMyPosh {
 
   /** El bloque que se escribiría: exige el programa instalado y sin alterar. */
   private async bloque(
+    perfil: IdPerfilPowerShell,
     accion: AccionOhMyPosh,
     sinCache = false,
     tema?: unknown,
@@ -225,12 +249,14 @@ export class OhMyPosh {
         'El programa cambió desde que se instaló: no se escribe en el perfil.',
       );
     }
-    if (tema === undefined || tema === null) return bloquePerfil({ ejecutable: prog.ruta });
+    const armar = (o: Parameters<typeof bloquePerfil>[0]): string =>
+      perfil === 'bash' || perfil === 'zsh' ? bloqueShell(perfil, o) : bloquePerfil(o);
+    if (tema === undefined || tema === null) return armar({ ejecutable: prog.ruta });
     if (typeof tema !== 'string') throw argumentoInvalido('tema');
     if (!this.d.rutaTema) {
       throw new ErrorWolf('herramientas.tema_invalido', 'El tema no es válido o cambió.');
     }
-    return bloquePerfil({ ejecutable: prog.ruta, tema: await this.d.rutaTema(tema, sinCache) });
+    return armar({ ejecutable: prog.ruta, tema: await this.d.rutaTema(tema, sinCache) });
   }
 
   /** Vista previa (no escribe nada). */
@@ -240,7 +266,7 @@ export class OhMyPosh {
     tema?: string | null,
   ): Promise<VistaOhMyPosh> {
     const ruta = await this.rutaPerfil(id);
-    const bloque = await this.bloque(accion, false, tema);
+    const bloque = await this.bloque(id, accion, false, tema);
     const v = await vistaPreviaPerfil(ruta, bloque, { raizSinEnlaces: this.d.inicio });
     return { ...v, perfil: id };
   }
@@ -259,7 +285,7 @@ export class OhMyPosh {
     if (!/^[0-9a-f]{64}$/.test(huella)) throw argumentoInvalido('huella');
     const ruta = await this.rutaPerfil(id);
     // Justo antes de escribir se rehashea el ejecutable, sin la caché de la sesión.
-    const bloque = await this.bloque(accion, true, tema);
+    const bloque = await this.bloque(id, accion, true, tema);
     return aplicarPerfil(ruta, bloque, {
       raizSinEnlaces: this.d.inicio,
       huellaEsperada: huella,

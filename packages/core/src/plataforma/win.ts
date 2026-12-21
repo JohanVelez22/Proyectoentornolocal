@@ -573,9 +573,14 @@ export const rutaVcvars64 = (vs: string): string =>
 /** Intérprete de comandos del sistema (para ejecutar un .cmd). */
 export const interpreteComandos = (): string => rutaSistema32(process.env, 'cmd.exe');
 
-/** tar.exe de Windows (bsdtar en System32, no el de Git). */
+/**
+ * tar.exe de Windows (bsdtar en System32, no el de Git). El de macOS también es bsdtar; en Linux se
+ * prefiere `bsdtar` si está instalado, porque el tar de GNU no abre 7z ni RAR.
+ */
 export const rutaTarSistema = (): string =>
-  sistemaBinarios() === 'win32' ? rutaSistema32(process.env, 'tar.exe') : '/usr/bin/tar';
+  sistemaBinarios() === 'win32'
+    ? rutaSistema32(process.env, 'tar.exe')
+    : (['/usr/bin/bsdtar'].find((r) => existsSync(r)) ?? '/usr/bin/tar');
 
 /** msiexec.exe de Windows (extrae un .msi sin instalarlo con `/a`). */
 export const rutaMsiexecSistema = (): string => rutaSistema32(process.env, 'msiexec.exe');

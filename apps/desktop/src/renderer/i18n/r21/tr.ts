@@ -479,6 +479,39 @@ export const r21Tr: TextosR21 = {
       ],
     },
   },
+  unix: {
+    terminalAbierta:
+      'Komutun yazılı olduğu bir terminal açıldı. Parolanızı orada yazın ve bitince «{boton}» düğmesine basın.',
+    sinPaquete: 'Bu sistemde buradan kurulacak bir paket yok. Resmî sayfasından indirin:',
+    noDisponibles: '{sistema} için resmî sürüm yok: {nombres}.',
+    pgIncluido:
+      'PostgreSQL ile birlikte gelir. Sürümünüzde yoksa Hizmetler › Sürümler bölümünden daha yenisini kurun.',
+    hosts:
+      'Bir terminal açın, bu komutu yapıştırın ve Enter tuşuna basın. Parolanızı isteyecektir.',
+    terminalSistema: 'Sistemin varsayılanı',
+    terminalAyuda:
+      'Projelerde «Terminal» düğmesinin açtığı terminal; her projenin PHP’si ve değişkenleriyle.',
+    cortafuegos:
+      'WolfCore Dev güvenlik duvarını değiştirmez. Sizinki bağlantıyı engelliyorsa bu komutu bir terminalde çalıştırın: yalnızca bu bağlantı noktasını açar.',
+    cli: 'WolfCore Dev’i terminalden yönetin: wolf status, wolf use php@8.4, wolf share, wolf logs. Yalnızca uygulama açıkken çalışır.',
+    fuenteTerm:
+      'Terminaller yazı tipini kendiliğinden değiştirmez. Burada VS Code ayarlarında tek bir anahtar değiştirilir. Kendi terminalinizde tercihlerden seçin.',
+    descomprimir:
+      'ZIP, 7z, RAR, tar.gz (tgz), tar.bz2 ve tar.xz açılır. Linux’ta 7z ve RAR için «bsdtar» gerekir: paket Debian ve Ubuntu’da libarchive-tools, Fedora’da bsdtar, Arch’ta libarchive adını taşır.',
+    ruby: 'Ruby kendi klasörüne kurulur, PATH’e dokunmaz. Yerel uzantılı gem’ler sisteminizin derleme araçlarını gerektirir.',
+    podmanSin:
+      'Podman konteynerleri hafif bir sanal makinede çalıştırır. Bu bilgisayarda henüz yok; bu yüzden Podman yanıt vermiyor.',
+    podmanCrear:
+      'Podman makinesinin resmî imajı indirilir (yaklaşık 1 GB) ve yalnızca bir kez oluşturulur.',
+    gestor: 'Sisteminizin paket yöneticisiyle kurulur. Önce tam komutu görürsünüz.',
+    hermes:
+      'Hermes Agent’ın masaüstü uygulaması yok ve kurucusu özeti yayımlanmamış bir betik: WolfCore Dev onu çalıştırmaz. Resmî kılavuzunu izleyin.',
+    posh: 'Oh My Posh, Bash ve Zsh’de renkli ve Git bilgili bir istem gösterir. WolfCore Dev onu özeti doğrulanmış olarak indirir ve başlangıç dosyanıza yalnızca işaretli bir blok yazar; önizleme ve kopya vardır.',
+    poshPerfil: 'Kabuğunuzun başlangıç dosyası',
+    poshFuente:
+      'Elle yapmak isterseniz bu komutu bir terminalde çalıştırın veya nerdfonts.com’dan bir yazı tipi indirin. Sonra terminalinizin tercihlerinden seçin.',
+    poshLista: 'Bash ve Zsh için Nerd Font yazı tipi ve Oh My Posh teması.',
+  },
   codigos: {
     'desechable.no_cumple':
       'Makine açılmadan önce eksik bir adım var. Araçlar › Tek kullanımlık makine bölümünde yeniden denetleyin.',

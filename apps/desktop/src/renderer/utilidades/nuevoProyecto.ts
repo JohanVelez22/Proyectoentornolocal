@@ -2,6 +2,7 @@
  * Lógica pura del asistente "Nuevo proyecto": formulario, validación (mismas reglas que el
  * núcleo), pedido para el IPC, resumen y qué hacer ante cada error. Sin Vue ni IPC.
  */
+import { hayParaEsteSistema } from './programasSistema';
 import type {
   EstadoServicio,
   IdInstancia,
@@ -609,7 +610,7 @@ export function opcionesBase(
         ? (['mysql', 'mariadb'] as MotorBd[])
         : [...MOTORES_SQL];
   const r: OpcionBase[] = [];
-  for (const motor of validos) {
+  for (const motor of validos.filter(hayParaEsteSistema)) {
     const s = servicios.find((x) => x.id === motor);
     if (!s) continue;
     if (s.instancias && s.instancias.length > 0) {

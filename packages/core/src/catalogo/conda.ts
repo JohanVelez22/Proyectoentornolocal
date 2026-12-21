@@ -81,7 +81,8 @@ const OPCIONALES: Partial<Record<ServicioInstalable, string[]>> = { postgresql: 
  */
 export const ENLACES_UNIX: Partial<Record<ServicioInstalable, readonly [string, string][]>> = {
   nginx: [
-    ['nginx', 'bin/nginx'],
+    // `bin/nginx` es un guion que falla con espacios en la ruta: se usa el programa.
+    ['nginx', 'sbin/nginx'],
     ['conf', 'etc/nginx'],
   ],
   postgresql: [

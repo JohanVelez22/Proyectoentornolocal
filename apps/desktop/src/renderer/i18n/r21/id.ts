@@ -481,6 +481,38 @@ export const r21Id: TextosR21 = {
       ],
     },
   },
+  unix: {
+    terminalAbierta:
+      'Terminal dengan perintahnya telah terbuka. Ketik kata sandi Anda di sana dan, setelah selesai, tekan «{boton}».',
+    sinPaquete:
+      'Sistem ini tidak memiliki paket untuk memasangnya dari sini. Unduh dari halaman resminya:',
+    noDisponibles: 'Tidak ada versi resmi untuk {sistema}: {nombres}.',
+    pgIncluido:
+      'Sudah termasuk dalam PostgreSQL. Jika versi Anda tidak memuatnya, pasang yang lebih baru di Layanan › Versi.',
+    hosts: 'Buka terminal, tempel perintah ini, lalu tekan Enter. Kata sandi Anda akan diminta.',
+    terminalSistema: 'Bawaan sistem',
+    terminalAyuda: 'Yang dibuka «Terminal» di proyek, dengan PHP dan variabel masing-masing.',
+    cortafuegos:
+      'WolfCore Dev tidak mengubah firewall. Jika firewall Anda memblokir koneksi, jalankan perintah ini di terminal: hanya port ini yang dibuka.',
+    cli: 'Kendalikan WolfCore Dev dari terminal: wolf status, wolf use php@8.4, wolf share, wolf logs. Hanya berfungsi saat aplikasi terbuka.',
+    fuenteTerm:
+      'Terminal tidak mengganti fon sendiri. Di sini fon dipasang di VS Code dengan mengubah satu kunci pengaturannya. Di terminal Anda, pilih melalui preferensinya.',
+    descomprimir:
+      'Membuka ZIP, 7z, RAR, tar.gz (tgz), tar.bz2, dan tar.xz. Di Linux, 7z dan RAR memerlukan «bsdtar»: paketnya libarchive-tools di Debian dan Ubuntu, bsdtar di Fedora, dan libarchive di Arch.',
+    ruby: 'Ruby dipasang di foldernya sendiri tanpa menyentuh PATH. Gem dengan ekstensi native memerlukan alat kompilasi sistem Anda.',
+    podmanSin:
+      'Podman menjalankan kontainer di dalam mesin virtual ringan. Komputer ini belum memilikinya; karena itu Podman tidak merespons.',
+    podmanCrear: 'Image resmi mesin Podman diunduh (sekitar 1 GB) dan dibuat sekali saja.',
+    gestor:
+      'Dipasang dengan pengelola paket sistem Anda. Anda akan melihat perintah persisnya terlebih dahulu.',
+    hermes:
+      'Hermes Agent tidak memiliki aplikasi desktop dan penginstalnya berupa skrip tanpa hash yang dipublikasikan: WolfCore Dev tidak menjalankannya. Ikuti panduan resminya.',
+    posh: 'Oh My Posh menampilkan prompt berwarna dengan data Git di Bash dan Zsh. WolfCore Dev mengunduhnya dengan hash terverifikasi dan hanya menulis satu blok bertanda di berkas awal Anda, dengan pratinjau dan salinan.',
+    poshPerfil: 'Berkas awal shell Anda',
+    poshFuente:
+      'Jika ingin melakukannya sendiri, jalankan perintah ini di terminal atau unduh fon dari nerdfonts.com. Lalu pilih di preferensi terminal Anda.',
+    poshLista: 'Fon Nerd Font dan tema Oh My Posh untuk Bash dan Zsh.',
+  },
   codigos: {
     'desechable.no_cumple':
       'Ada langkah yang belum selesai sebelum membuka mesin. Periksa lagi di Alat › Mesin sekali pakai.',

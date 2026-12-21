@@ -69,6 +69,12 @@ const clic = async (el: HTMLElement, texto: string): Promise<void> => {
   await esperar();
 };
 
+/** Los pasos con comandos van plegados cuando el panel guiado sirve en este equipo. */
+const abrirPasos = async (el: HTMLElement): Promise<void> => {
+  (el.querySelector('.n-collapse-item__header-main') as HTMLElement).click();
+  await esperar();
+};
+
 describe('Prompt de terminal: guía por sistema (G3s)', () => {
   it('en Windows muestra el panel de Oh My Posh y los comandos de winget', async () => {
     const { el } = await montar('Win32');
@@ -83,9 +89,13 @@ describe('Prompt de terminal: guía por sistema (G3s)', () => {
     expect(el.textContent).not.toContain('uninstall_oh_my_zsh');
   });
 
-  it('en macOS solo Oh My Zsh, sin el panel de Windows', async () => {
+  it('en un Mac, el panel de Oh My Posh y la guía de Oh My Zsh', async () => {
     const { el } = await montar('MacIntel');
-    expect(el.querySelector('[data-testid="omp-instalar"]')).toBeNull();
+    expect(el.querySelector('[data-testid="omp-instalar"]')).toBeTruthy();
+    // Sin lo que solo existe en Windows: la política de PowerShell y PowerShell 7.
+    expect(el.querySelector('[data-paso="politica"]')).toBeNull();
+    expect(el.querySelector('[data-testid^="pwsh7"]')).toBeNull();
+    await abrirPasos(el);
     expect(el.querySelector('[data-testid="prompt-programa"]')).toBeNull();
     expect(el.textContent).toContain('brew install --cask font-meslo-lg-nerd-font');
     expect(el.textContent).toContain('uninstall_oh_my_zsh');
@@ -94,6 +104,7 @@ describe('Prompt de terminal: guía por sistema (G3s)', () => {
 
   it('en Linux deja elegir entre Zsh y Bash y cambia los comandos', async () => {
     const { el } = await montar('Linux x86_64');
+    await abrirPasos(el);
     expect(el.querySelector('[data-testid="prompt-programa"]')).toBeTruthy();
     expect(el.textContent).toContain('ohmyzsh/ohmyzsh/master/tools/install.sh');
     expect(el.textContent).toContain('chsh -s');
@@ -117,6 +128,7 @@ describe('Prompt de terminal: guía por sistema (G3s)', () => {
 
   it('copiar manda el comando al portapapeles y no ejecuta nada', async () => {
     const { el, sistema, herramientas } = await montar('MacIntel');
+    await abrirPasos(el);
     const boton = el.querySelector('[data-paso="instalar"] button') as HTMLElement;
     boton.click();
     await esperar();

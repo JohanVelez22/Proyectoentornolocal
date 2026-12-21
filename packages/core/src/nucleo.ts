@@ -641,7 +641,7 @@ import {
   type VistaTemaWsl,
 } from './herramientas/promptWsl';
 import { ejecutarEnWslReal, raizDistroWsl } from './plataforma/promptWslWin';
-import { destinosFuente } from './plataforma/configTerminalesWin';
+import { destinosFuente, destinosFuenteUnix } from './plataforma/configTerminalesWin';
 import { TemasOhMyPosh, type ListaTemas, type VistaTema } from './herramientas/temasOhMyPosh';
 import { FuentesNerd, type EstadoFuentesNerd } from './herramientas/fuentesNerd';
 import {
@@ -684,11 +684,20 @@ import { argsModulo } from './herramientas/piezasTerminal';
 import {
   APPS_AGENTES_GUI,
   AppsWinget,
+  type AppsSistema,
   type AccionWinget,
   type ComandoAppWinget,
   type EstadoAppWinget,
   type ResultadoInstalacionApp,
 } from './plataforma/appsWingetWin';
+import { AppsUnix } from './plataforma/appsUnix';
+import {
+  carpetaFuentesUnix,
+  fuentesDelUsuarioUnix,
+  fuentesInstaladasUnix,
+  instalarFuentesUnix,
+  quitarFuentesUnix,
+} from './plataforma/fuentesUnix';
 import {
   PowerShell7,
   type EstadoPowerShell7,
@@ -4086,9 +4095,10 @@ export class Nucleo {
       },
       hayPwsh7: async () =>
         (await this.plataforma.terminalesInstaladas()).some((x) => x.id === 'pwsh'),
-      fuentes: () => fuentesInstaladas(process.env),
+      fuentes: () => this.fuentesDelEquipo(),
       hayNerdFont,
-      politica: () => leerPolitica(process.env),
+      sistema: sistemaPiezas(),
+      politica: async () => (sistemaPiezas() === 'windows' ? leerPolitica(process.env) : null),
       ponerPolitica: () => ponerPoliticaCurrentUser(process.env),
       instalarFuente: () => this.fuentesNerd().instalar('Meslo'),
       abrirTerminal: async () =>
@@ -4203,10 +4213,32 @@ export class Nucleo {
     );
   }
 
-  private appsWingetServ?: AppsWinget;
+  private appsWingetServ?: AppsSistema;
 
-  /** Programas del catálogo cerrado que se instalan con winget (un botón; ver `appsWinget.ts`). */
-  private appsWinget(): AppsWinget {
+  /**
+   * Programas del catálogo cerrado que se instalan con un botón: winget en Windows y el gestor
+   * de paquetes del sistema en Linux y macOS.
+   */
+  private appsWinget(): AppsSistema {
+    const sistema = sistemaPiezas();
+    if (sistema !== 'windows') {
+      this.appsWingetServ ??= new AppsUnix({
+        sistema,
+        gestores: () => gestoresLocales(sistema, process.env),
+        buscar: (base) => buscarEjecutablePiezas(base, sistema, process.env),
+        existe: existsSync,
+        inicio: this.plataforma.carpetaInicio(),
+        ejecutar: (archivo, args, plazoMs, alAvance) =>
+          ejecutarConProgreso(archivo, args, plazoMs, alAvance ?? (() => undefined)),
+        abrirTerminal: async (cwd, comando) =>
+          this.plataforma.abrirTerminal(cwd, {
+            comando,
+            terminal: (await this.config.leer()).herramientas.terminal,
+          }),
+        alAvance: (clave, a) => this.eventos.emit('herramienta:progreso', { clave, ...a }),
+      });
+      return this.appsWingetServ;
+    }
     this.appsWingetServ ??= new AppsWinget({
       winget: () => rutaWinget(process.env),
       // Como mucho de hace 5 s: quien acaba de instalar desde la web y vuelve, lo ve.
@@ -4781,7 +4813,12 @@ export class Nucleo {
   /** Fuente de las terminales (G2t): `settings.json` de Windows Terminal y de VS Code, con vista previa y Deshacer. */
   private fuenteTerminales(): FuenteTerminales {
     this.fuenteTerminalesServ ??= new FuenteTerminales({
-      destinos: () => destinosFuente(process.env),
+      destinos: () => {
+        const sistema = sistemaPiezas();
+        return sistema === 'windows'
+          ? destinosFuente(process.env)
+          : destinosFuenteUnix(this.plataforma.carpetaInicio(), sistema);
+      },
       inicio: process.env.USERPROFILE || homedir(),
     });
     return this.fuenteTerminalesServ;
@@ -4823,7 +4860,12 @@ export class Nucleo {
   /** Apariencia de Windows Terminal (ronda de usuario): acrílico y opacidad con vista previa y Deshacer. */
   private aparienciaTerminal(): AparienciaTerminal {
     this.aparienciaTerminalServ ??= new AparienciaTerminal({
-      destinos: () => destinosFuente(process.env),
+      destinos: () => {
+        const sistema = sistemaPiezas();
+        return sistema === 'windows'
+          ? destinosFuente(process.env)
+          : destinosFuenteUnix(this.plataforma.carpetaInicio(), sistema);
+      },
       inicio: process.env.USERPROFILE || homedir(),
     });
     return this.aparienciaTerminalServ;
@@ -4863,7 +4905,21 @@ export class Nucleo {
   private fuentesNerdServ?: FuentesNerd;
 
   /** Selector de Nerd Fonts (G1d): release oficial con huella, instaladas por usuario. */
+  /** Nombres de las fuentes instaladas en el equipo (usuario y sistema). */
+  private fuentesDelEquipo(): Promise<string[]> {
+    const sistema = sistemaPiezas();
+    return sistema === 'windows'
+      ? fuentesInstaladas(process.env)
+      : fuentesInstaladasUnix(
+          carpetaFuentesUnix(this.plataforma.carpetaInicio(), sistema),
+          sistema,
+        );
+  }
+
   private fuentesNerd(): FuentesNerd {
+    const sistema = sistemaPiezas();
+    const carpetaUnix =
+      sistema === 'windows' ? '' : carpetaFuentesUnix(this.plataforma.carpetaInicio(), sistema);
     this.fuentesNerdServ ??= new FuentesNerd({
       version: async (clave) =>
         (await this.catalogoVivo.listar('nerdfonts')).versiones.find((x) => x.version === clave) ??
@@ -4874,10 +4930,15 @@ export class Nucleo {
         return this.rutas.bin('nerdfonts', v.version);
       },
       borrarPaquete: (clave) => this.instalador.desinstalar('nerdfonts', clave),
-      carpetaUsuario: () => carpetaFuentesUsuario(process.env),
-      delUsuario: () => fuentesDelUsuario(process.env, ejecutarSalida),
-      todas: () => fuentesInstaladas(process.env),
+      carpetaUsuario: () =>
+        sistema === 'windows' ? carpetaFuentesUsuario(process.env) : carpetaUnix,
+      delUsuario: () =>
+        sistema === 'windows'
+          ? fuentesDelUsuario(process.env, ejecutarSalida)
+          : fuentesDelUsuarioUnix(carpetaUnix),
+      todas: () => this.fuentesDelEquipo(),
       copiarYRegistrar: async (carpeta, origenes) => {
+        if (sistema !== 'windows') return instalarFuentesUnix(carpeta, origenes, sistema);
         await ejecutarSalida(
           powershellSistema(process.env),
           argumentosPowerShell(scriptInstalarFuentes(carpeta, origenes)),
@@ -4889,6 +4950,7 @@ export class Nucleo {
         });
       },
       quitar: async (carpeta, fuentes) => {
+        if (sistema !== 'windows') return quitarFuentesUnix(carpeta, fuentes, sistema);
         await ejecutarSalida(
           powershellSistema(process.env),
           argumentosPowerShell(scriptQuitarFuentes(carpeta, fuentes)),

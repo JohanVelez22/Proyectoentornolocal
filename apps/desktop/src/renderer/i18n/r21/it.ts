@@ -493,6 +493,39 @@ export const r21It: TextosR21 = {
       ],
     },
   },
+  unix: {
+    terminalAbierta:
+      'Si è aperto un terminale con il comando. Scriva lì la password e, al termine, prema «{boton}».',
+    sinPaquete:
+      'Questo sistema non ha un pacchetto per installarlo da qui. Lo scarichi dalla pagina ufficiale:',
+    noDisponibles: 'Nessuna versione ufficiale per {sistema}: {nombres}.',
+    pgIncluido:
+      'È incluso in PostgreSQL. Se la sua versione non lo contiene, ne installi una più recente in Servizi › Versioni.',
+    hosts: 'Apra un terminale, incolli questo comando e prema Invio. Le chiederà la password.',
+    terminalSistema: 'Quello del sistema',
+    terminalAyuda:
+      'Quello che «Terminale» apre nei progetti, con il PHP e le variabili di ciascuno.',
+    cortafuegos:
+      'WolfCore Dev non modifica il firewall. Se il suo blocca la connessione, esegua questo comando in un terminale: apre solo questa porta.',
+    cli: 'Gestisca WolfCore Dev dal terminale: wolf status, wolf use php@8.4, wolf share, wolf logs. Funziona solo con l’app aperta.',
+    fuenteTerm:
+      'I terminali non cambiano carattere da soli. Qui lo si imposta in VS Code cambiando una sola chiave della configurazione. Nel suo terminale, lo scelga nelle preferenze.',
+    descomprimir:
+      'Apre ZIP, 7z, RAR, tar.gz (tgz), tar.bz2 e tar.xz. Su Linux, per 7z e RAR serve «bsdtar»: è il pacchetto libarchive-tools in Debian e Ubuntu, bsdtar in Fedora e libarchive in Arch.',
+    ruby: 'Ruby si installa nella propria cartella, senza toccare il PATH. Le gem con estensioni native richiedono gli strumenti di compilazione del sistema.',
+    podmanSin:
+      'Podman esegue i container in una macchina virtuale leggera. Questo computer non ne ha ancora una: per questo Podman non risponde.',
+    podmanCrear:
+      'Si scarica l’immagine ufficiale della macchina di Podman (circa 1 GB) e la si crea una sola volta.',
+    gestor: 'Si installa con il gestore di pacchetti del sistema. Prima vedrà il comando esatto.',
+    hermes:
+      'Hermes Agent non ha un’app desktop e il suo installer è uno script senza impronta pubblicata: WolfCore Dev non lo esegue. Segua la guida ufficiale.',
+    posh: 'Oh My Posh mostra un prompt a colori con i dati di Git in Bash e Zsh. WolfCore Dev lo scarica con l’impronta verificata e scrive solo un blocco marcato nel suo file di avvio, con anteprima e copia.',
+    poshPerfil: 'File di avvio della sua shell',
+    poshFuente:
+      'Se preferisce farlo a mano, esegua questo comando in un terminale o scarichi un carattere da nerdfonts.com. Poi lo scelga nelle preferenze del terminale.',
+    poshLista: 'Carattere Nerd Font e tema di Oh My Posh per Bash e Zsh.',
+  },
   codigos: {
     'desechable.no_cumple':
       'Manca un passaggio prima di aprire la macchina. Controlli di nuovo in Strumenti › Macchina usa e getta.',

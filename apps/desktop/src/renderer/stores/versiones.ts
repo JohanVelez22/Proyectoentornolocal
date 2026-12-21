@@ -15,44 +15,47 @@ import { api } from '../api';
 import { useServicios } from './servicios';
 import { mensajeDeError } from '../utilidades/errores';
 import { textos } from '../i18n';
+import { hayParaEsteSistema } from '../utilidades/programasSistema';
 import { versionDePhp } from '../utilidades/parchePhp';
 
 /** Una fila de la tabla (la forma la da el núcleo). */
 export type FilaVersion = TablaVersiones['ramas'][number]['versiones'][number];
 
 /** Los servicios con pestaña "Versiones", en el orden en que se muestran. */
-export const SERVICIOS_CON_VERSIONES: readonly ServicioVersiones[] = [
-  'php',
-  'nginx',
-  'mysql',
-  'mariadb',
-  'postgresql',
-  'redis',
-  'mongodb',
-  'node',
-  'python',
-  'java',
-  'dotnet',
-  'go',
-  'rust',
-  'bun',
-  'deno',
-  'zig',
-  'kotlin',
-  'dart',
-  'ruby',
-  'maven',
-  'gradle',
-  'composer',
-  'mailpit',
-  'smtp4dev',
-  'inbucket',
-  'papercut',
-  'ollama',
-  'meilisearch',
-  'cloudflared',
-  'ngrok',
-];
+export const SERVICIOS_CON_VERSIONES: readonly ServicioVersiones[] = (
+  [
+    'php',
+    'nginx',
+    'mysql',
+    'mariadb',
+    'postgresql',
+    'redis',
+    'mongodb',
+    'node',
+    'python',
+    'java',
+    'dotnet',
+    'go',
+    'rust',
+    'bun',
+    'deno',
+    'zig',
+    'kotlin',
+    'dart',
+    'ruby',
+    'maven',
+    'gradle',
+    'composer',
+    'mailpit',
+    'smtp4dev',
+    'inbucket',
+    'papercut',
+    'ollama',
+    'meilisearch',
+    'cloudflared',
+    'ngrok',
+  ] as ServicioVersiones[]
+).filter(hayParaEsteSistema);
 
 /** Servicios de datos con instancias (varias versiones encendidas, cada una en su puerto). */
 const CON_INSTANCIAS = new Set<string>([

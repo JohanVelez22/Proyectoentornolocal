@@ -52,6 +52,7 @@ import type { PlanIaAuto } from '../utilidades/primerArranqueIa';
 import AsistenteImportar from './AsistenteImportar.vue';
 import EstadoHecho from './comun/EstadoHecho.vue';
 import AsistenteImportarPerfil from './AsistenteImportarPerfil.vue';
+import { hayParaEsteSistema } from '../utilidades/programasSistema';
 import LogoTecnologia from './LogoTecnologia.vue';
 import OpcionIaLocal from './OpcionIaLocal.vue';
 import { textoBloqueo as textoRespuesta } from '../utilidades/aperturaSitio';
@@ -342,6 +343,7 @@ function cerrarSecundario(): void {
 
 /* ───────────── Paso 2: Servidor web y carpeta ───────────── */
 
+const SERVIDORES_WEB = (['nginx', 'apache'] as const).filter(hayParaEsteSistema);
 const servidorWeb = ref<ServidorWeb>('nginx');
 const carpeta = ref<{ ruta: string; existe: boolean; vigilada: boolean } | null>(null);
 const vigilar = ref(true);
@@ -1065,7 +1067,7 @@ const tituloPaso = computed(() => {
           <p class="texto">{{ t.servidor.texto }}</p>
           <div class="opciones dos" role="radiogroup" :aria-label="t.servidor.titulo">
             <button
-              v-for="s in ['nginx', 'apache'] as const"
+              v-for="s in SERVIDORES_WEB"
               :key="s"
               type="button"
               role="radio"

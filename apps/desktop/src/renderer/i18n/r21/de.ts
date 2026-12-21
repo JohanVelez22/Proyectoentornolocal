@@ -501,6 +501,41 @@ export const r21De: TextosR21 = {
       ],
     },
   },
+  unix: {
+    terminalAbierta:
+      'Ein Terminal mit dem Befehl wurde geöffnet. Geben Sie dort Ihr Passwort ein und klicken Sie danach auf „{boton}“.',
+    sinPaquete:
+      'Für dieses System gibt es kein Paket, das sich von hier installieren lässt. Laden Sie es von der offiziellen Seite herunter:',
+    noDisponibles: 'Keine offizielle Version für {sistema}: {nombres}.',
+    pgIncluido:
+      'Es ist in PostgreSQL enthalten. Fehlt es in Ihrer Version, installieren Sie eine neuere unter Dienste › Versionen.',
+    hosts:
+      'Öffnen Sie ein Terminal, fügen Sie diesen Befehl ein und drücken Sie die Eingabetaste. Es fragt nach Ihrem Passwort.',
+    terminalSistema: 'Das des Systems',
+    terminalAyuda:
+      'Das Terminal, das „Terminal“ in Projekten öffnet, mit PHP und Variablen des jeweiligen Projekts.',
+    cortafuegos:
+      'WolfCore Dev ändert die Firewall nicht. Falls Ihre die Verbindung blockiert, führen Sie diesen Befehl in einem Terminal aus: Er öffnet nur diesen Port.',
+    cli: 'Steuern Sie WolfCore Dev über das Terminal: wolf status, wolf use php@8.4, wolf share, wolf logs. Funktioniert nur bei geöffneter App.',
+    fuenteTerm:
+      'Terminals wechseln die Schrift nicht von selbst. Hier wird sie in VS Code gesetzt, indem ein einziger Schlüssel der Einstellungen geändert wird. In Ihrem Terminal wählen Sie sie in den Einstellungen.',
+    descomprimir:
+      'Öffnet ZIP, 7z, RAR, tar.gz (tgz), tar.bz2 und tar.xz. Unter Linux brauchen 7z und RAR „bsdtar“: Das Paket heißt libarchive-tools in Debian und Ubuntu, bsdtar in Fedora und libarchive in Arch.',
+    ruby: 'Ruby wird in einem eigenen Ordner installiert, ohne den PATH zu ändern. Gems mit nativen Erweiterungen brauchen die Build-Werkzeuge Ihres Systems.',
+    podmanSin:
+      'Podman führt Container in einer schlanken virtuellen Maschine aus. Dieser Computer hat noch keine, deshalb antwortet Podman nicht.',
+    podmanCrear:
+      'Das offizielle Image der Podman-Maschine wird heruntergeladen (etwa 1 GB) und nur einmal erstellt.',
+    gestor:
+      'Die Installation läuft über die Paketverwaltung Ihres Systems. Vorher sehen Sie den genauen Befehl.',
+    hermes:
+      'Hermes Agent hat keine Desktop-App und sein Installer ist ein Skript ohne veröffentlichte Prüfsumme: WolfCore Dev führt es nicht aus. Folgen Sie der offiziellen Anleitung.',
+    posh: 'Oh My Posh zeigt in Bash und Zsh einen farbigen Prompt mit Git-Daten. WolfCore Dev lädt es mit geprüfter Prüfsumme herunter und schreibt nur einen markierten Block in Ihre Startdatei, mit Vorschau und Kopie.',
+    poshPerfil: 'Startdatei Ihrer Shell',
+    poshFuente:
+      'Wenn Sie es lieber von Hand machen, führen Sie diesen Befehl in einem Terminal aus oder laden Sie eine Schrift von nerdfonts.com herunter. Wählen Sie sie danach in den Einstellungen Ihres Terminals.',
+    poshLista: 'Nerd Font und Oh-My-Posh-Design für Bash und Zsh.',
+  },
   codigos: {
     'desechable.no_cumple':
       'Vor dem Öffnen der Maschine fehlt noch ein Schritt. Prüfen Sie erneut unter Werkzeuge › Wegwerfmaschine.',

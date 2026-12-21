@@ -7,7 +7,8 @@ import { useAccion } from '../../composables/useAccion';
 import { useCronometroSegun } from '../../composables/useCronometro';
 import { textos } from '../../i18n';
 import type { PasoAsistente } from '../../utilidades/asistentePasos';
-import { PASOS_OMP, estadosOmp } from '../../utilidades/pasosAsistentes';
+import { type PASOS_OMP, estadosOmp, pasosOmp } from '../../utilidades/pasosAsistentes';
+import { enWindows } from '../../utilidades/grabadora';
 import ProgresoInstalacion from '../ProgresoInstalacion.vue';
 import AsistentePasos from '../comun/AsistentePasos.vue';
 import BloqueComando from '../comun/BloqueComando.vue';
@@ -33,6 +34,7 @@ const segundosInstalar = useCronometroSegun(() => ocupado('instalar'));
 const COMANDO_FUENTE = 'oh-my-posh font install meslo';
 const URL_NERDFONTS = 'https://www.nerdfonts.com/font-downloads';
 
+const windows = enWindows();
 const estado = ref<EstadoOhMyPosh | null>(null);
 const perfil = ref<IdPerfilPowerShell>('ps5');
 const vista = ref<VistaOhMyPosh | null>(null);
@@ -51,7 +53,11 @@ async function cargar(): Promise<void> {
   const e = await leerDatos('estado', () => api().herramientas.ohMyPoshEstado());
   if (!e) return;
   estado.value = e;
-  const preferido = e.perfiles.find((p) => p.instalado && p.id === 'pwsh7') ?? e.perfiles[1];
+  // En Windows, PowerShell 7 si está; en Linux y macOS el núcleo pone de última la más habitual.
+  const preferido =
+    e.perfiles.find((p) => p.instalado && p.id === 'pwsh7') ??
+    [...e.perfiles].reverse().find((p) => p.instalado) ??
+    e.perfiles.at(-1);
   if (preferido && !e.perfiles.some((p) => p.id === perfil.value && p.instalado)) {
     perfil.value = preferido.id;
   }
@@ -81,7 +87,7 @@ const pasosGuia = computed<PasoAsistente[]>(() => {
     perfil: t.vistaPrevia,
     resultado: ta.abrirNueva,
   };
-  return PASOS_OMP.map((id) => ({
+  return pasosOmp(windows).map((id) => ({
     id,
     titulo: tg[id].titulo,
     explicacion: tg[id].explicacion,
@@ -301,7 +307,7 @@ function abrirTerminal(): void {
             </NButton>
           </div>
           <p class="herr-tenue">{{ t.fuenteAviso }}</p>
-          <BloqueComando :comandos="COMANDO_FUENTE" shell="powershell" />
+          <BloqueComando :comandos="COMANDO_FUENTE" :shell="windows ? 'powershell' : 'bash'" />
           <FuenteTerminales :version="versionFuentes" />
         </div>
       </template>
@@ -381,7 +387,7 @@ function abrirTerminal(): void {
             {{ ta.abrirNueva }}
           </NButton>
         </div>
-        <AparienciaTerminal />
+        <AparienciaTerminal v-if="windows" />
       </template>
     </AsistentePasos>
 

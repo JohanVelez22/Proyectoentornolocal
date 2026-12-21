@@ -108,7 +108,11 @@ async function confirmar(): Promise<void> {
       <template v-if="estado.via === 'winget' && estado.comando">
         <p class="texto">{{ t.viaWinget }}</p>
         <pre class="pre" tabindex="0"><code>{{ estado.comando.texto }}</code></pre>
-        <AvisoAcuerdosWinget :acuerdos="estado.comando.acuerdos" sin-comando />
+        <AvisoAcuerdosWinget
+          v-if="estado.comando.acuerdos"
+          :acuerdos="estado.comando.acuerdos"
+          sin-comando
+        />
       </template>
       <BloqueArticulo v-else tipo="pasos">
         <p class="texto">{{ t.viaMsi }}</p>

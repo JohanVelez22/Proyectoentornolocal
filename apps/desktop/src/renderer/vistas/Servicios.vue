@@ -273,6 +273,7 @@ watch(pestana, (p) => {
 
       <EstadoVacio
         v-if="sinNingunServicio"
+        class="sin-servicios"
         marco
         :icono="Server"
         :titulo="textos.estadosVacios.serviciosVacio.titulo"
@@ -385,6 +386,9 @@ watch(pestana, (p) => {
 }
 .grupo-pantalla {
   margin-bottom: var(--wc-esp-8);
+}
+.sin-servicios {
+  margin-bottom: var(--wc-esp-6);
 }
 .categoria {
   margin-bottom: var(--wc-esp-4);

@@ -1,3 +1,4 @@
+import { sistemaBinarios } from '../plataforma/sistema';
 import { randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
@@ -14,6 +15,8 @@ import { ARGS_WINGET_BUILDTOOLS } from '../acuerdosWinget';
 import { interpreteComandos, rutaVcvars64, rutaVswhere } from '../plataforma/win';
 
 export interface DepsPgvector {
+  /** Sistema de los programas (pruebas); por defecto, el de `sistemaBinarios()`. */
+  binarios?: NodeJS.Platform;
   rutas: Rutas;
   eventos: Eventos<EventosNucleo>;
   exec: Ejecutor;
@@ -132,17 +135,24 @@ export class InstaladorPgvector {
     return v ? path.join(this.d.rutas.bin('postgresql', v), 'pgsql') : null;
   }
 
-  async estado(): Promise<{ buildTools: boolean; instalado: boolean; version: string | null }> {
-    const buildTools = (await this.rutaBuildTools()) !== null;
+  async estado(): Promise<{
+    buildTools: boolean;
+    instalado: boolean;
+    version: string | null;
+    /** Linux y macOS: viene con el paquete de PostgreSQL, no se compila aquí. */
+    incluido: boolean;
+  }> {
+    const incluido = (this.d.binarios ?? sistemaBinarios()) !== 'win32';
+    const buildTools = !incluido && (await this.rutaBuildTools()) !== null;
     const pg = await this.carpetaPostgres();
-    if (!pg) return { buildTools, instalado: false, version: null };
+    if (!pg) return { buildTools, instalado: false, version: null, incluido };
     const control = path.join(pg, 'share', 'extension', 'vector.control');
     try {
       const texto = await readFile(control, 'utf8');
       const m = /^\s*default_version\s*=\s*'([^']+)'/m.exec(texto);
-      return { buildTools, instalado: true, version: m ? m[1]! : null };
+      return { buildTools, instalado: true, version: m ? m[1]! : null, incluido };
     } catch {
-      return { buildTools, instalado: false, version: null };
+      return { buildTools, instalado: false, version: null, incluido };
     }
   }
 

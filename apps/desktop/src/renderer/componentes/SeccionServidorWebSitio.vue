@@ -8,6 +8,7 @@ import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
 import { destinoInstalar } from '../utilidades/foco';
+import { hayParaEsteSistema } from '../utilidades/programasSistema';
 
 /**
  * Servidor web del sitio (G5b): Nginx (por omisión) o Apache detrás de Nginx, para los proyectos
@@ -32,6 +33,9 @@ const COMPATIBLES: readonly Sitio['tipo'][] = [
   'personalizado',
   'estatico',
 ];
+
+/** Apache no publica binarios para Linux ni macOS: sin él no hay nada que elegir. */
+const hayApache = hayParaEsteSistema('apache');
 
 const abierto = ref(false);
 const verVista = ref(false);
@@ -111,7 +115,7 @@ function aplicar(): void {
 </script>
 
 <template>
-  <div v-if="compatible" class="servidor-web">
+  <div v-if="compatible && (hayApache || actual === 'apache')" class="servidor-web">
     <div class="cabeza">
       <span class="etiqueta">{{ t.etiqueta }}</span>
       <div class="detalle">

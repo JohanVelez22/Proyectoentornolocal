@@ -481,6 +481,40 @@ export const r21Ja: TextosR21 = {
       ],
     },
   },
+  unix: {
+    terminalAbierta:
+      'コマンドを入力したターミナルが開きました。そこでパスワードを入力し、終わったら「{boton}」を押してください。',
+    sinPaquete:
+      'このシステムには、ここからインストールできるパッケージがありません。公式ページからダウンロードしてください:',
+    noDisponibles: '{sistema} 向けの公式版がありません: {nombres}。',
+    pgIncluido:
+      'PostgreSQL に付属しています。お使いのバージョンに含まれていない場合は、「サービス › バージョン」で新しいものをインストールしてください。',
+    hosts:
+      'ターミナルを開き、このコマンドを貼り付けて Enter を押してください。パスワードを求められます。',
+    terminalSistema: 'システムの既定',
+    terminalAyuda:
+      'プロジェクトの「ターミナル」で開くものです。各プロジェクトの PHP と変数が使えます。',
+    cortafuegos:
+      'WolfCore Dev はファイアウォールを変更しません。接続がブロックされる場合は、ターミナルでこのコマンドを実行してください。このポートだけを開きます。',
+    cli: 'ターミナルから WolfCore Dev を操作できます: wolf status、wolf use php@8.4、wolf share、wolf logs。アプリを開いているときだけ動作します。',
+    fuenteTerm:
+      'ターミナルのフォントは自動では変わりません。ここでは VS Code の設定のキーを 1 つだけ変更します。お使いのターミナルでは、その設定で選んでください。',
+    descomprimir:
+      'ZIP、7z、RAR、tar.gz (tgz)、tar.bz2、tar.xz を開けます。Linux で 7z と RAR を開くには bsdtar が必要です。パッケージ名は Debian と Ubuntu では libarchive-tools、Fedora では bsdtar、Arch では libarchive です。',
+    ruby: 'Ruby は専用フォルダーにインストールされ、PATH は変更されません。ネイティブ拡張のある gem には、システムのビルドツールが必要です。',
+    podmanSin:
+      'Podman は軽量な仮想マシンの中でコンテナーを実行します。このコンピューターにはまだ仮想マシンがないため、Podman が応答しません。',
+    podmanCrear: 'Podman マシンの公式イメージ（約 1 GB）をダウンロードし、一度だけ作成します。',
+    gestor:
+      'システムのパッケージマネージャーでインストールします。先に正確なコマンドが表示されます。',
+    hermes:
+      'Hermes Agent にはデスクトップアプリがなく、インストーラーはハッシュが公開されていないスクリプトのため、WolfCore Dev は実行しません。公式ガイドに従ってください。',
+    posh: 'Oh My Posh は Bash と Zsh に、色と Git の情報が付いたプロンプトを表示します。WolfCore Dev はハッシュを検証してダウンロードし、起動ファイルに目印付きのブロックだけを書き込みます。プレビューとバックアップがあります。',
+    poshPerfil: 'シェルの起動ファイル',
+    poshFuente:
+      '手動で行う場合は、ターミナルでこのコマンドを実行するか、nerdfonts.com からフォントをダウンロードしてください。その後、ターミナルの設定で選びます。',
+    poshLista: 'Bash と Zsh 用の Nerd Font フォントと Oh My Posh テーマ。',
+  },
   codigos: {
     'desechable.no_cumple':
       'マシンを開く前に必要な手順が残っています。「ツール › 使い捨てマシン」でもう一度確認してください。',

@@ -494,6 +494,41 @@ export const r21Nl: TextosR21 = {
       ],
     },
   },
+  unix: {
+    terminalAbierta:
+      'Er is een terminal geopend met de opdracht. Typ daar uw wachtwoord en klik na afloop op ‘{boton}’.',
+    sinPaquete:
+      'Dit systeem heeft geen pakket om het hiervandaan te installeren. Download het van de officiële pagina:',
+    noDisponibles: 'Geen officiële versie voor {sistema}: {nombres}.',
+    pgIncluido:
+      'Het wordt met PostgreSQL meegeleverd. Zit het niet in uw versie, installeer dan een nieuwere via Services › Versies.',
+    hosts:
+      'Open een terminal, plak deze opdracht en druk op Enter. Er wordt om uw wachtwoord gevraagd.',
+    terminalSistema: 'Die van het systeem',
+    terminalAyuda:
+      'De terminal die ‘Terminal’ in projecten opent, met de PHP en variabelen van elk project.',
+    cortafuegos:
+      'WolfCore Dev wijzigt de firewall niet. Blokkeert de uwe de verbinding, voer dan deze opdracht uit in een terminal: die opent alleen deze poort.',
+    cli: 'Bedien WolfCore Dev vanuit de terminal: wolf status, wolf use php@8.4, wolf share, wolf logs. Werkt alleen als de app open is.',
+    fuenteTerm:
+      'Terminals wijzigen hun lettertype niet vanzelf. Hier wordt het in VS Code ingesteld door één sleutel van de instellingen te wijzigen. Kies het in uw terminal bij de voorkeuren.',
+    descomprimir:
+      'Opent ZIP, 7z, RAR, tar.gz (tgz), tar.bz2 en tar.xz. Op Linux is voor 7z en RAR ‘bsdtar’ nodig: het pakket heet libarchive-tools in Debian en Ubuntu, bsdtar in Fedora en libarchive in Arch.',
+    ruby: 'Ruby wordt in een eigen map geïnstalleerd, zonder het PATH te wijzigen. Gems met native extensies hebben de buildtools van uw systeem nodig.',
+    podmanSin:
+      'Podman draait containers in een lichte virtuele machine. Deze computer heeft er nog geen; daarom reageert Podman niet.',
+    podmanCrear:
+      'De officiële image van de Podman-machine wordt gedownload (ongeveer 1 GB) en één keer aangemaakt.',
+    gestor:
+      'Het wordt geïnstalleerd met de pakketbeheerder van uw systeem. U ziet eerst de exacte opdracht.',
+    hermes:
+      'Hermes Agent heeft geen desktop-app en het installatieprogramma is een script zonder gepubliceerde hash: WolfCore Dev voert het niet uit. Volg de officiële handleiding.',
+    posh: 'Oh My Posh toont in Bash en Zsh een prompt met kleuren en Git-gegevens. WolfCore Dev downloadt het met gecontroleerde hash en schrijft alleen een gemarkeerd blok in uw opstartbestand, met voorbeeld en kopie.',
+    poshPerfil: 'Opstartbestand van uw shell',
+    poshFuente:
+      'Doet u het liever zelf, voer dan deze opdracht uit in een terminal of download een lettertype van nerdfonts.com. Kies het daarna in de voorkeuren van uw terminal.',
+    poshLista: 'Nerd Font-lettertype en Oh My Posh-thema voor Bash en Zsh.',
+  },
   codigos: {
     'desechable.no_cumple':
       'Er ontbreekt nog een stap voordat de machine kan openen. Controleer opnieuw via Hulpmiddelen › Wegwerpmachine.',

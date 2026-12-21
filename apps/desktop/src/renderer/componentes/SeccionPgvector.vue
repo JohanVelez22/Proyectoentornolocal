@@ -178,7 +178,7 @@ function instalar(): void {
             </NTag>
           </dd>
         </div>
-        <div>
+        <div v-if="!estado.incluido">
           <dt>{{ t.herramientas }}</dt>
           <dd>
             <NTag size="small" :bordered="false" :type="estado.buildTools ? 'success' : 'warning'">
@@ -188,7 +188,10 @@ function instalar(): void {
         </div>
       </dl>
 
-      <div class="botones">
+      <p v-if="estado.incluido && !estado.instalado" class="tenue" data-testid="pgvector-incluido">
+        {{ textos.r21.unix.pgIncluido }}
+      </p>
+      <div v-if="!estado.incluido" class="botones">
         <NButton
           v-if="!estado.instalado"
           size="small"

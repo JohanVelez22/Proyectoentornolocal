@@ -432,6 +432,33 @@ export const r21Zh: TextosR21 = {
       ],
     },
   },
+  unix: {
+    terminalAbierta: '已打开带有该命令的终端。请在其中输入密码，完成后点击“{boton}”。',
+    sinPaquete: '此系统没有可从这里安装的软件包。请从官方页面下载：',
+    noDisponibles: '{sistema} 没有官方版本：{nombres}。',
+    pgIncluido: '已随 PostgreSQL 附带。如果您的版本没有，请在“服务 › 版本”中安装更新的版本。',
+    hosts: '打开终端，粘贴此命令并按回车。它会要求输入您的密码。',
+    terminalSistema: '系统默认',
+    terminalAyuda: '项目中“终端”打开的终端，带有各项目的 PHP 和变量。',
+    cortafuegos:
+      'WolfCore Dev 不会更改防火墙。如果您的防火墙阻止连接，请在终端中运行此命令：它只开放这个端口。',
+    cli: '从终端管理 WolfCore Dev：wolf status、wolf use php@8.4、wolf share、wolf logs。仅在应用打开时有效。',
+    fuenteTerm:
+      '终端不会自行更换字体。这里只更改 VS Code 设置中的一个键。对于您的终端，请在其偏好设置中选择。',
+    descomprimir:
+      '可打开 ZIP、7z、RAR、tar.gz (tgz)、tar.bz2 和 tar.xz。在 Linux 上，7z 和 RAR 需要 bsdtar：Debian 和 Ubuntu 的软件包为 libarchive-tools，Fedora 为 bsdtar，Arch 为 libarchive。',
+    ruby: 'Ruby 安装在自己的文件夹中，不更改 PATH。带原生扩展的 gem 需要系统的编译工具。',
+    podmanSin: 'Podman 在轻量虚拟机中运行容器。这台电脑还没有虚拟机，因此 Podman 没有响应。',
+    podmanCrear: '将下载 Podman 虚拟机的官方镜像（约 1 GB），只需创建一次。',
+    gestor: '使用系统的软件包管理器安装。您会先看到确切的命令。',
+    hermes:
+      'Hermes Agent 没有桌面应用，其安装程序是没有公布校验值的脚本：WolfCore Dev 不会运行它。请按照其官方指南操作。',
+    posh: 'Oh My Posh 在 Bash 和 Zsh 中显示带颜色和 Git 信息的提示符。WolfCore Dev 下载时会验证校验值，只在您的启动文件中写入一个带标记的区块，并提供预览和备份。',
+    poshPerfil: '您的 shell 启动文件',
+    poshFuente:
+      '如果您想手动操作，请在终端中运行此命令，或从 nerdfonts.com 下载字体。然后在终端的偏好设置中选择它。',
+    poshLista: '适用于 Bash 和 Zsh 的 Nerd Font 字体和 Oh My Posh 主题。',
+  },
   codigos: {
     'desechable.no_cumple': '打开虚拟机前还缺少某个步骤。请在“工具 › 一次性虚拟机”中重新检查。',
     'desechable.ocupada': '该虚拟机已打开或正在下载。请关闭它或等待完成。',

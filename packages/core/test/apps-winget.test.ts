@@ -39,6 +39,7 @@ describe('catálogo de apps de winget', () => {
       antigravityCli: 'Google.AntigravityCLI',
       podman: 'RedHat.Podman',
       dockerDesktop: 'Docker.DockerDesktop',
+      gh: 'GitHub.cli',
     });
     for (const id of IDS_APP_WINGET)
       expect(ID_WINGET_VALIDO.test(APPS_WINGET[id].winget)).toBe(true);

@@ -1287,6 +1287,8 @@ export interface EstadoPgvector {
   buildTools: boolean;
   instalado: boolean;
   version: string | null;
+  /** Linux y macOS: viene con PostgreSQL, no se compila en el equipo. */
+  incluido: boolean;
 }
 
 /**

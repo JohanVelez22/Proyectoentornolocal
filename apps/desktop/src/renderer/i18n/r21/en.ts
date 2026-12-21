@@ -486,6 +486,39 @@ export const r21En: TextosR21 = {
       ],
     },
   },
+  unix: {
+    terminalAbierta:
+      'A terminal opened with the command. Type your password there and, when it finishes, press “{boton}”.',
+    sinPaquete:
+      'This system has no package to install it from here. Download it from its official page:',
+    noDisponibles: 'No official version for {sistema}: {nombres}.',
+    pgIncluido:
+      'It comes with PostgreSQL. If your version does not include it, install a newer one in Services › Versions.',
+    hosts: 'Open a terminal, paste this command and press Enter. It will ask for your password.',
+    terminalSistema: 'The system default',
+    terminalAyuda: 'The one “Terminal” opens in projects, with each project’s PHP and variables.',
+    cortafuegos:
+      'WolfCore Dev does not change the firewall. If yours blocks the connection, run this command in a terminal: it opens only this port.',
+    cli: 'Control WolfCore Dev from the terminal: wolf status, wolf use php@8.4, wolf share, wolf logs. It only works while the app is open.',
+    fuenteTerm:
+      'Terminals do not change font by themselves. Here you set it in VS Code by changing a single key in its settings. In your terminal, choose it in its preferences.',
+    descomprimir:
+      'Opens ZIP, 7z, RAR, tar.gz (tgz), tar.bz2 and tar.xz. On Linux, 7z and RAR need “bsdtar”: the package is libarchive-tools on Debian and Ubuntu, bsdtar on Fedora and libarchive on Arch.',
+    ruby: 'Ruby is installed in its own folder, without touching the PATH. Gems with native extensions need your system’s build tools.',
+    podmanSin:
+      'Podman runs containers inside a lightweight virtual machine. This computer does not have one yet, so Podman does not respond.',
+    podmanCrear:
+      'The official Podman machine image is downloaded (about 1 GB) and created only once.',
+    gestor:
+      'It is installed with your system’s package manager. You will see the exact command first.',
+    hermes:
+      'Hermes Agent has no desktop app and its installer is a script without a published checksum: WolfCore Dev does not run it. Follow its official guide.',
+    posh: 'Oh My Posh shows a prompt with colors and Git data in Bash and Zsh. WolfCore Dev downloads it with its checksum verified and only writes a marked block in your startup file, with a preview and a backup.',
+    poshPerfil: 'Startup file of your shell',
+    poshFuente:
+      'If you prefer to do it by hand, run this command in a terminal or download a font from nerdfonts.com. Then choose it in your terminal’s preferences.',
+    poshLista: 'Nerd Font and Oh My Posh theme for Bash and Zsh.',
+  },
   codigos: {
     'desechable.no_cumple':
       'A step is missing before the machine can open. Check again in Tools › Disposable machine.',

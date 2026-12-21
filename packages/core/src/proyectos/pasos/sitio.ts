@@ -17,7 +17,7 @@ import { argsDe, comprobarSenal, texto, type DepsPasos } from './comun';
 import { pythonDelVenv } from '../../plataforma/sistema';
 
 /** El python del .venv escrito relativo en la receta (`.venv\Scripts\python.exe`). */
-const PYTHON_VENV_RELATIVO = /^\.venv[\\/]Scripts[\\/]python(\.exe)?$/i;
+const PYTHON_VENV_RELATIVO = /^\.venv[\\/](?:Scripts[\\/]python(?:\.exe)?|bin[\\/]python3?)$/i;
 const MODULO_UVICORN = 'app:app';
 
 /**

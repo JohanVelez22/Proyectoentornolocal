@@ -10,6 +10,7 @@ import SeccionProveedoresSmtp from '../componentes/SeccionProveedoresSmtp.vue';
 import { useAccion, mensajeDeError } from '../composables/useAccion';
 import { useNoLeidos } from '../composables/useNoLeidos';
 import { textos } from '../i18n';
+import { hayParaEsteSistema } from '../utilidades/programasSistema';
 import { CAPTADORES_CORREO, useServicios } from '../stores/servicios';
 import { bloqueEnvCorreo } from '../utilidades/correo';
 import { destinoInstalar } from '../utilidades/foco';
@@ -27,7 +28,7 @@ const ocupado = ref<IdCaptador | null>(null);
 
 async function recargar(): Promise<void> {
   try {
-    captadores.value = await api().correo.captadores();
+    captadores.value = (await api().correo.captadores()).filter((c) => hayParaEsteSistema(c.id));
     errorLista.value = null;
   } catch (e) {
     errorLista.value = mensajeDeError(e);
