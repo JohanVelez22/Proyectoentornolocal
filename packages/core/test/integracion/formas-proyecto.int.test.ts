@@ -94,6 +94,21 @@ function quienSeCuelga(): void {
   }
 }
 
+/** Un registro que crece sin parar llena el disco: se avisa con lo que dice y quién lo escribe. */
+let vigia: NodeJS.Timeout | null = null;
+function vigilarRegistros(): void {
+  let avisado = false;
+  vigia = setInterval(() => {
+    if (avisado || !nucleo) return;
+    const dir = nucleo.rutas.logs();
+    const grande = readdirSync(dir).find((f) => statSync(path.join(dir, f)).size > 5e6);
+    if (!grande) return;
+    avisado = true;
+    log('REGISTRO DESBOCADO', grande);
+    quienSeCuelga();
+  }, 2000);
+}
+
 const pedir = (dominio: string, ruta: string): Promise<{ status: number; cuerpo: string }> =>
   new Promise((resolve, reject) => {
     const req = http.get(
@@ -108,7 +123,10 @@ const pedir = (dominio: string, ruta: string): Promise<{ status: number; cuerpo:
         let cuerpo = '';
         res.setEncoding('utf8');
         res.on('data', (t: string) => (cuerpo += t));
-        res.on('end', () => resolve({ status: res.statusCode ?? 0, cuerpo }));
+        res.on('end', () => {
+          if (res.statusCode === 504) quienSeCuelga();
+          resolve({ status: res.statusCode ?? 0, cuerpo });
+        });
       },
     );
     req.on('timeout', () => {
@@ -259,6 +277,7 @@ const rutaWolf = "\nRoute::get('/wolf', fn () => 'hola wolf');\n";
 
 describe('Las demás formas de tener un proyecto (real)', () => {
   beforeAll(async () => {
+    vigilarRegistros();
     for (const k of MARCAS_VITEST) {
       envPrevio[k] = process.env[k];
       delete process.env[k];
@@ -327,6 +346,7 @@ describe('Las demás formas de tener un proyecto (real)', () => {
   }, 25 * MIN);
 
   afterAll(async () => {
+    if (vigia) clearInterval(vigia);
     await nucleo?.cerrar({ detenerServicios: true }).catch((e: unknown) => log('cerrar:', e));
     limpiarBase(base, log);
     limpiarBase(proyectos, log);
