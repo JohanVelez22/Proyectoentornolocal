@@ -21,7 +21,6 @@ import { puertoLibreAhora } from '../../src/proyectos/resumen';
 import type { Sitio } from '../../src/tipos';
 import {
   CARPETA_CACHE,
-  esWindows,
   esperar,
   fetchConCache,
   limpiarBase,
@@ -217,7 +216,7 @@ function navegadorHttp(dominio: string): NavegadorRevision {
 
 const rutaWolf = "\nRoute::get('/wolf', fn () => 'hola wolf');\n";
 
-describe.skipIf(!esWindows)('Las demás formas de tener un proyecto (real)', () => {
+describe('Las demás formas de tener un proyecto (real)', () => {
   beforeAll(async () => {
     for (const k of MARCAS_VITEST) {
       envPrevio[k] = process.env[k];
@@ -288,13 +287,11 @@ describe.skipIf(!esWindows)('Las demás formas de tener un proyecto (real)', () 
 
   afterAll(async () => {
     await nucleo?.cerrar({ detenerServicios: true }).catch((e: unknown) => log('cerrar:', e));
-    if (esWindows) {
-      limpiarBase(base, log);
-      limpiarBase(proyectos, log);
-      limpiarBase(importados, log);
-      for (const d of [proyectos, importados])
-        rmSync(d, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 });
-    }
+    limpiarBase(base, log);
+    limpiarBase(proyectos, log);
+    limpiarBase(importados, log);
+    for (const d of [proyectos, importados])
+      rmSync(d, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 });
     for (const [k, v] of Object.entries(envPrevio)) {
       if (v === undefined) delete process.env[k];
       else process.env[k] = v;

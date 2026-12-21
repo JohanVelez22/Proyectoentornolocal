@@ -18,7 +18,6 @@ import { TIPOS_GENERADOR, type TipoGenerador } from '../../src/proyectos/generad
 import { puertoLibreAhora } from '../../src/proyectos/resumen';
 import {
   CARPETA_CACHE,
-  esWindows,
   esperar,
   fetchConCache,
   limpiarBase,
@@ -120,7 +119,7 @@ async function encenderWeb(php: string | null): Promise<void> {
   if ((await ver('nginx')) !== 'encendido') await x.servicios.iniciar('nginx');
 }
 
-describe.skipIf(!esWindows)('Nuevo proyecto: cada tipo se crea y abre de verdad', () => {
+describe('Nuevo proyecto: cada tipo se crea y abre de verdad', () => {
   beforeAll(async () => {
     for (const k of MARCAS_VITEST) {
       envPrevio[k] = process.env[k];
@@ -151,7 +150,7 @@ describe.skipIf(!esWindows)('Nuevo proyecto: cada tipo se crea y abre de verdad'
 
   afterAll(async () => {
     if (nucleo) await nucleo.cerrar({ detenerServicios: true }).catch((e) => log('cerrar:', e));
-    if (esWindows && process.env.PEL_INT_CONSERVAR !== '1') {
+    if (process.env.PEL_INT_CONSERVAR !== '1') {
       limpiarBase(base, log);
       limpiarBase(proyectos, log);
       rmSync(proyectos, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 });

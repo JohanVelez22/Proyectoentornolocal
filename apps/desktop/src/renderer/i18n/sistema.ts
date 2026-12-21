@@ -55,6 +55,9 @@ export const SUSTITUTOS_UNIX: Readonly<Record<string, keyof typeof r21Es.unix>> 
   'herramientas.lista.ohMyPosh.descripcion': 'poshLista',
 };
 
+/** Textos que hablan de Windows aunque el equipo sea otro (la guía de cada sistema se puede leer). */
+export const DE_OTRO_SISTEMA = /^herramientas\.promptTerminal\.\w+Win$/;
+
 const PROPIOS =
   /Windows (?=Sandbox|Terminal|Home|Pro\b|Enterprise|Server|Defender|Media|Subsystem|\d)/;
 const DE_VARIOS = /Linux|macOS|\bMac\b|WSL|Hyper-V|PowerShell|Microsoft/;

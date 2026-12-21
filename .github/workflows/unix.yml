@@ -114,14 +114,25 @@ jobs:
           retention-days: 14
 
   programas:
-    name: instalar y encender (${{ matrix.os }})
+    name: ${{ matrix.que.nombre }} (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
-        prueba: [catalogo-unix]
+        que:
+          - { nombre: instalar y encender, prueba: catalogo-unix }
+          - {
+              nombre: proyectos web,
+              prueba: proyectos-lenguajes,
+              tipos: 'estatico,node,react,vue,svelte,angular,astro,next,nuxt,express,nest',
+            }
+          - {
+              nombre: proyectos de otros lenguajes,
+              prueba: proyectos-lenguajes,
+              tipos: 'fastapi,django,flask,go,rust,dotnet,rails',
+            }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -129,10 +140,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx vitest run -c vitest.int.config.ts ${{ matrix.prueba }}
+      - run: npx vitest run -c vitest.int.config.ts ${{ matrix.que.prueba }}
         working-directory: packages/core
         env:
           WOLF_GH_TOKEN: ${{ github.token }}
+          WOLF_TIPOS: ${{ matrix.que.tipos }}
 
   # La máquina desechable de verdad: baja la imagen oficial, la abre con QEMU y escribe dentro.
   desechable:

@@ -82,7 +82,7 @@ const AMD_ARM = (s: 'linux' | 'darwin', id: IdCatalogo): string =>
 
 /**
  * Fuentes de Linux y macOS. Lo que falta aquí no tiene un paquete oficial con huella para esos
- * sistemas (`MOTIVO_SIN_PAQUETE`): se dice en la pantalla en vez de ofrecer algo que fallaría.
+ * sistemas: se dice en la pantalla en vez de ofrecer algo que fallaría.
  */
 export const FUENTES_UNIX: Partial<Record<ServicioInstalable, FuenteVersiones>> = {
   nginx: fuenteConda({ servicio: 'nginx', paquete: 'nginx', vigentes: 2, ramas: 4 }),

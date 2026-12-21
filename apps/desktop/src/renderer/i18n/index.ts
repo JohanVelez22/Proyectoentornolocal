@@ -5,7 +5,7 @@
  * proxy, no una copia). Lo único que no se actualiza es un texto ya copiado a una variable; por
  * eso las vistas se vuelven a montar al cambiar de idioma (ver Marco.vue).
  */
-import { SUSTITUTOS_UNIX, adaptarHoja, sistemaVentana } from './sistema';
+import { DE_OTRO_SISTEMA, SUSTITUTOS_UNIX, adaptarHoja, sistemaVentana } from './sistema';
 import { IDIOMAS_UI, type FormatoHora, type IdiomaUi } from '@pel/core';
 import { computed, ref } from 'vue';
 import { IDIOMAS, esIdiomaBase } from '../../shared/idiomas';
@@ -213,7 +213,9 @@ const SISTEMA = sistemaVentana();
 /** Una hoja con lo que corresponde al sistema: su texto propio si lo tiene, o el adaptado. */
 function hoja(ruta: readonly string[], k: string, v: unknown): unknown {
   if (SISTEMA === 'windows') return v;
-  const clave = SUSTITUTOS_UNIX[[...ruta, k].join('.')];
+  const completa = [...ruta, k].join('.');
+  if (DE_OTRO_SISTEMA.test(completa)) return v;
+  const clave = SUSTITUTOS_UNIX[completa];
   if (clave === undefined || v === undefined) return adaptarHoja(v, SISTEMA);
   const propio = resolver(['r21', 'unix', clave]);
   if (typeof propio !== 'string') return adaptarHoja(v, SISTEMA);
