@@ -4,6 +4,12 @@
 
 **Pedido del usuario (2026-12-20):** que cada sistema tenga las mismas capacidades, sin herramientas a medias. Única excepción aceptada: pasar Windows de Home a Pro.
 
+## Decisión (2026-12-20)
+
+- **Sí se virtualiza en Linux y macOS, con escritorio visible**, no solo consola: QEMU con aceleración del sistema (KVM en Linux, HVF en macOS) y la imagen Live oficial de Fedora, desechable como Windows Sandbox. Es la única vía gratuita, abierta y con la misma experiencia en los dos sistemas. Se descartan VirtualBox (sin soporte en Mac con Apple Silicon), UTM como dependencia obligatoria (solo macOS) y Docker o Podman (no dan escritorio).
+- **Límite que se dice tal cual:** en macOS el escritorio de dentro es Linux. Un macOS desechable no es viable (licencia de Apple y una imagen de más de 12 GB por cada prueba).
+- **Mientras no exista la versión de Linux y macOS, la interfaz no ofrece allí nada a medias.** El entorno aislado se hace dentro de esta etapa, junto con el resto de la paridad, como versión 0.5.0.
+
 ## Punto de partida, sin adornos
 
 - La aplicación **solo arranca en Windows**. `crearPlataforma()` (`packages/core/src/plataforma/index.ts`) devuelve `PlataformaWindows` o lanza «Plataforma aún no soportada». No hay instaladores para otros sistemas.
