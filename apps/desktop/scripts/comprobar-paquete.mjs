@@ -5,7 +5,7 @@
  * ventana abriría bien y solo fallaría al convertir un documento o leer una imagen. Aquí se usa cada
  * biblioteca de verdad, con el propio ejecutable de la app funcionando como Node.
  *
- *   npm run dist:dir && node scripts/comprobar-paquete.mjs
+ *   npm run dist:dir && node scripts/comprobar-paquete.mjs   (Windows, Linux y macOS)
  */
 import { execFileSync } from 'node:child_process';
 import { readdirSync } from 'node:fs';
@@ -16,15 +16,25 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const YO = fileURLToPath(import.meta.url);
 
 if (!process.env.COMPROBAR_PAQUETE) {
-  const carpeta = path.join(path.dirname(YO), '..', 'release', 'win-unpacked');
-  const exe = readdirSync(carpeta).find((f) => f === 'WolfCore Dev.exe');
-  if (!exe) throw new Error(`No hay app empaquetada en ${carpeta}`);
-  execFileSync(path.join(carpeta, exe), [YO], {
+  const salida = path.join(path.dirname(YO), '..', 'release');
+  const [hija, dentro] = {
+    win32: [/^win-unpacked$/, 'WolfCore Dev.exe'],
+    darwin: [/^mac(-arm64)?$/, 'WolfCore Dev.app/Contents/MacOS/WolfCore Dev'],
+    linux: [/^linux(-arm64)?-unpacked$/, 'wolfcore-dev'],
+  }[process.platform];
+  const carpeta = readdirSync(salida).find((f) => hija.test(f));
+  if (!carpeta) throw new Error(`No hay app empaquetada en ${salida}`);
+  execFileSync(path.join(salida, carpeta, dentro), [YO], {
     stdio: 'inherit',
     env: { ...process.env, ELECTRON_RUN_AS_NODE: '1', COMPROBAR_PAQUETE: '1' },
   });
 } else {
-  await comprobar(path.join(path.dirname(process.execPath), 'resources'));
+  const junto = path.dirname(process.execPath);
+  await comprobar(
+    process.platform === 'darwin'
+      ? path.join(junto, '..', 'Resources')
+      : path.join(junto, 'resources'),
+  );
 }
 
 async function comprobar(recursos) {
@@ -104,7 +114,12 @@ async function comprobar(recursos) {
       );
     },
     async koffi() {
-      iguales(suelto('koffi').load('kernel32.dll') !== null, true, 'kernel32');
+      const biblioteca = {
+        win32: 'kernel32.dll',
+        darwin: '/usr/lib/libSystem.B.dylib',
+        linux: 'libc.so.6',
+      }[process.platform];
+      iguales(suelto('koffi').load(biblioteca) !== null, true, biblioteca);
     },
     async 'js-yaml, markdown-it, zod y opusscript'() {
       iguales(asar('js-yaml').load('a: 1').a, 1, 'yaml');

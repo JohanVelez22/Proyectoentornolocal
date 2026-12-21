@@ -134,7 +134,11 @@ function motor(
   f: typeof fetch = fetchDe(publicaciones()),
   clave = par.publicaBase64,
 ) {
-  return crearMotorElectron(a, () => undefined, { clavePublica: clave, fetch: f });
+  return crearMotorElectron(a, () => undefined, {
+    clavePublica: clave,
+    fetch: f,
+    indice: 'latest.yml',
+  });
 }
 
 describe('crearMotorElectron: configuración segura', () => {
@@ -172,7 +176,13 @@ describe('crearMotorElectron: configuración segura', () => {
       devDependencies: Record<string, string>;
     };
     const dist = Object.entries(pkg.scripts).filter(([, v]) => v.includes('electron-builder'));
-    expect(dist.map(([k]) => k).sort()).toEqual(['dist', 'dist:dir', 'dist:win']);
+    expect(dist.map(([k]) => k).sort()).toEqual([
+      'dist',
+      'dist:dir',
+      'dist:linux',
+      'dist:mac',
+      'dist:win',
+    ]);
     for (const [k, v] of dist) expect(v, k).toContain('--publish never');
     expect(pkg.devDependencies['electron-builder']).toMatch(/^\d+\.\d+\.\d+$/);
   });

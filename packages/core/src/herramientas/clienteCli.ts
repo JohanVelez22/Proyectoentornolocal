@@ -123,7 +123,11 @@ export function contenidoWolfSh(o: { exe: string; carpetaApp?: string }): string
     o.carpetaApp !== undefined
       ? `WOLFCORE_APP_DIR=${comillasSh(o.carpetaApp)}; export WOLFCORE_APP_DIR`
       : 'unset WOLFCORE_APP_DIR',
-    `ELECTRON_RUN_AS_NODE=1 exec ${comillasSh(o.exe)} "$(dirname -- "$0")/${NOMBRE_SCRIPT}" "$@"`,
+    // AppImage: sin espacios de nombres, su lanzador antepone `--no-sandbox`, que como Node no arranca.
+    // Si ya viene al final no lo añade; el cliente lo descarta.
+    `ELECTRON_RUN_AS_NODE=1 exec ${comillasSh(o.exe)} "$(dirname -- "$0")/${NOMBRE_SCRIPT}" "$@"${
+      /\.AppImage$/i.test(o.exe) ? ' --no-sandbox' : ''
+    }`,
     '',
   ];
   return l.join('\n');

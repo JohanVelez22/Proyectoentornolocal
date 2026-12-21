@@ -108,6 +108,7 @@ describe('wolf (script sh para Git Bash) (I3)', () => {
   });
 
   it('rechaza saltos de línea y comillas dobles en la ruta', () => {
+    expect(contenidoWolfSh({ exe: '/h/W.AppImage' })).toContain('"$@" --no-sandbox\n');
     expect(() => contenidoWolfSh({ exe: 'C:\\a\nb.exe' })).toThrow();
     expect(() => contenidoWolfSh({ exe: 'C:\\a"b.exe' })).toThrow();
   });

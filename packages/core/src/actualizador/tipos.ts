@@ -16,6 +16,11 @@ export interface EstadoActualizador {
   omitida: string | null;
   buscarAlAbrir: boolean;
   ultimaComprobacion: string | null;
+  /**
+   * macOS sin certificado de Apple: el sistema no deja que una app sin firmar se cambie a sí misma.
+   * Se avisa de la versión nueva y se abre su página para instalarla a mano.
+   */
+  manual?: boolean;
 }
 
 export interface ConfigActualizaciones {

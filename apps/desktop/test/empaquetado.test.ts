@@ -57,9 +57,9 @@ describe('empaquetado del conversor', () => {
     expect(faltan).toEqual([]);
   });
 
-  it('@napi-rs/canvas (PDF a imagen) y su binario de Windows x64 están en asarUnpack (G1d)', () => {
+  it('@napi-rs/canvas (PDF a imagen) y el binario de cada sistema están en asarUnpack (G1d)', () => {
     expect(desempaquetados.has('node_modules/@napi-rs/canvas')).toBe(true);
-    expect(desempaquetados.has('node_modules/@napi-rs/canvas-win32-x64-msvc')).toBe(true);
+    expect(desempaquetados.has('node_modules/@napi-rs/canvas-*')).toBe(true);
     const core = JSON.parse(
       readFileSync(
         path.join(__dirname, '..', '..', '..', 'packages', 'core', 'package.json'),
@@ -114,9 +114,9 @@ describe('empaquetado de koffi (F8, Job Object)', () => {
     expect(lee(raiz, 'packages', 'core').dependencies['koffi']).toBe('2.16.3');
   });
 
-  it('su binario va fuera del .asar y solo se empaqueta el de Windows x64', () => {
+  it('su binario va fuera del .asar y solo se empaqueta el del sistema de destino', () => {
     expect(yml).toMatch(/^\s+-\s+node_modules\/koffi\/\*\*\s*$/m);
-    expect(yml).toContain("'!node_modules/koffi/build/koffi/!(win32_x64)/**'");
+    expect(yml).toContain("'!node_modules/koffi/build/koffi/!(" + '${platform}_${arch}' + ")/**'");
     expect(
       existsSync(path.join(modulos, 'koffi', 'build', 'koffi', 'win32_x64', 'koffi.node')),
     ).toBe(true);

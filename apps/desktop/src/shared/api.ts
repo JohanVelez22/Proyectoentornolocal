@@ -1330,7 +1330,7 @@ export interface ResultadoGrabadora {
 
 /** Inicio de WolfCore Dev con el equipo (elemento de inicio del usuario). */
 export interface EstadoArranqueSistema {
-  /** El sistema lo permite (Windows y macOS); en Linux la opción no se muestra. */
+  /** El sistema lo permite (Windows, macOS y Linux). */
   soportado: boolean;
   activo: boolean;
   /** Sin empaquetar (desarrollo): el cambio es de memoria y no escribe nada en el sistema. */

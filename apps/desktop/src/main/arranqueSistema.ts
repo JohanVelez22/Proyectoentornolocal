@@ -1,3 +1,5 @@
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
 import type { EstadoArranqueSistema } from '../shared/api';
 
 /**
@@ -7,7 +9,8 @@ import type { EstadoArranqueSistema } from '../shared/api';
  *
  * - Windows: el elemento lleva `--en-bandeja` cuando se pide abrir minimizada en la bandeja.
  * - macOS: «Abrir oculta» del elemento de inicio.
- * - Linux: Electron no ofrece elemento de inicio: la opción no se muestra.
+ * - Linux: un `.desktop` en la carpeta de inicio del usuario (`~/.config/autostart`), la forma
+ *   común a GNOME, KDE y los demás escritorios.
  * - Sin empaquetar (desarrollo, pruebas): no se escribe nada en el sistema; el estado es de
  *   memoria, para poder ver y probar la pantalla sin dejar entradas que apunten a Electron.
  */
@@ -35,6 +38,42 @@ export interface DepsArranqueSistema {
   app: AppInicio;
   /** Ejecutable de la app instalada (`process.execPath`). */
   ejecutable: string;
+  /** Linux: carpeta de inicio del usuario (`~/.config/autostart`). */
+  carpetaInicio?: string;
+}
+
+/** El ejecutable que debe quedar guardado: el del AppImage se monta en una carpeta temporal. */
+export const ejecutableEstable = (exe: string, env: NodeJS.ProcessEnv): string =>
+  env.APPIMAGE && path.isAbsolute(env.APPIMAGE) ? env.APPIMAGE : exe;
+
+/** `~/.config/autostart`, o la que diga XDG_CONFIG_HOME. */
+export const carpetaInicioLinux = (home: string, env: NodeJS.ProcessEnv): string =>
+  path.join(
+    env.XDG_CONFIG_HOME && path.isAbsolute(env.XDG_CONFIG_HOME)
+      ? env.XDG_CONFIG_HOME
+      : path.join(home, '.config'),
+    'autostart',
+  );
+
+export const ARCHIVO_INICIO_LINUX = 'wolfcore-dev.desktop';
+
+/** La entrada de inicio de Linux; la ruta va entre comillas con las reglas de `Exec`. */
+export function entradaInicioLinux(exe: string, enBandeja: boolean): string {
+  if (/[\r\n]/.test(exe)) throw new Error('Ruta de la aplicación no válida.');
+  // Primero las reglas de las comillas de `Exec` y después las de los valores del archivo.
+  const ruta = exe
+    .replace(/[\\"`$]/g, '\\$&')
+    .replace(/%/g, '%%')
+    .replace(/\\/g, '\\\\');
+  return [
+    '[Desktop Entry]',
+    'Type=Application',
+    'Name=WolfCore Dev',
+    `Exec="${ruta}"${enBandeja ? ` ${ARG_EN_BANDEJA}` : ''}`,
+    'Terminal=false',
+    'X-GNOME-Autostart-enabled=true',
+    '',
+  ].join('\n');
 }
 
 export interface ArranqueSistema {
@@ -44,11 +83,15 @@ export interface ArranqueSistema {
 }
 
 export const sistemaSoportaInicio = (p: NodeJS.Platform): boolean =>
-  p === 'win32' || p === 'darwin';
+  p === 'win32' || p === 'darwin' || p === 'linux';
 
 export function crearArranqueSistema(d: DepsArranqueSistema): ArranqueSistema {
   const soportado = sistemaSoportaInicio(d.plataforma);
   const real = soportado && d.empaquetada;
+  const archivoLinux =
+    d.plataforma === 'linux' && d.carpetaInicio
+      ? path.join(d.carpetaInicio, ARCHIVO_INICIO_LINUX)
+      : null;
   let memoria = false;
   const variantes: string[][] = [[], [ARG_EN_BANDEJA]];
 
@@ -60,6 +103,7 @@ export function crearArranqueSistema(d: DepsArranqueSistema): ArranqueSistema {
   function activo(): boolean {
     if (!soportado) return false;
     if (!real) return memoria;
+    if (d.plataforma === 'linux') return archivoLinux !== null && existsSync(archivoLinux);
     try {
       // Con Windows, el elemento se lee con los mismos argumentos con que se escribió.
       return d.plataforma === 'win32'
@@ -82,6 +126,14 @@ export function crearArranqueSistema(d: DepsArranqueSistema): ArranqueSistema {
       if (!soportado) return estado();
       if (!real) {
         memoria = valor;
+        return estado();
+      }
+      if (d.plataforma === 'linux') {
+        if (!archivoLinux) return estado();
+        if (valor) {
+          mkdirSync(path.dirname(archivoLinux), { recursive: true });
+          writeFileSync(archivoLinux, entradaInicioLinux(d.ejecutable, enBandeja), 'utf8');
+        } else rmSync(archivoLinux, { force: true });
         return estado();
       }
       // Se quita cualquiera de las dos formas y se escribe la elegida: nunca quedan dos.

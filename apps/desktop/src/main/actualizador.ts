@@ -38,6 +38,8 @@ export interface MotorActualizacion {
 export interface DepsActualizador {
   motor: MotorActualizacion;
   versionActual(): string;
+  /** Solo avisa y abre la página de la versión (macOS sin certificado de Apple). */
+  manual?: boolean;
   /** `app.isPackaged`: en desarrollo no se consulta nada. */
   empaquetada: boolean;
   /**
@@ -119,6 +121,7 @@ export class ServicioActualizador {
       omitida: this.cfg.omitida,
       buscarAlAbrir: this.cfg.buscarAlAbrir,
       ultimaComprobacion: this.cfg.ultimaComprobacion,
+      ...(this.d.manual ? { manual: true } : {}),
     };
   }
 
@@ -193,7 +196,7 @@ export class ServicioActualizador {
   /** «Actualizar ahora»: descarga y verifica, pero NO instala. */
   async descargar(): Promise<EstadoActualizador> {
     this.exigirClave();
-    if (this.fase !== 'disponible') {
+    if (this.fase !== 'disponible' || this.d.manual) {
       throw new ErrorWolf(
         'actualizador.sin_actualizacion',
         'No hay una actualización por descargar.',

@@ -15,6 +15,17 @@ const HOSTS_PERMITIDOS: ReadonlySet<string> = new Set([
   'release-assets.githubusercontent.com',
 ]);
 
+/** Índice de la release que lee electron-updater en cada sistema (Windows no lleva sufijo). */
+export function nombreIndice(
+  plataforma: string = process.platform,
+  arquitectura: string = process.arch,
+): string {
+  if (plataforma === 'linux') {
+    return arquitectura === 'x64' ? 'latest-linux.yml' : `latest-linux-${arquitectura}.yml`;
+  }
+  return plataforma === 'darwin' ? 'latest-mac.yml' : 'latest.yml';
+}
+
 /** `latest.yml` y su firma son pequeños: más de esto no es una release nuestra. */
 const MAX_BYTES_PUBLICACION = 1024 * 1024;
 const PLAZO_PUBLICACION_MS = 30_000;
@@ -60,6 +71,8 @@ export interface OpcionesMotor {
   /** Clave pública Ed25519 (base64). Por omisión, la embebida (vacía hasta que se genere). */
   clavePublica?: string;
   fetch?: typeof fetch;
+  /** Archivo índice de la release; por omisión, el de este sistema. */
+  indice?: string;
   fuentePruebas?: FuentePruebas;
 }
 
@@ -310,6 +323,7 @@ export function crearMotorElectron(
 ): MotorActualizacion {
   const clave = opciones.clavePublica ?? CLAVE_PUBLICA_RELEASES;
   const pedir = opciones.fetch ?? fetch;
+  const indice = opciones.indice ?? nombreIndice();
   const registrar = (m: unknown): void =>
     log(enmascararSecretos(m instanceof Error ? m.message : String(m)));
   actualizador.autoDownload = false;
@@ -351,8 +365,8 @@ export function crearMotorElectron(
       const { version, tag, datos } = ultima;
       const fp = opciones.fuentePruebas;
       const base = fp ? fp.urlBase(version) : urlDescargaVersion(version);
-      const yml = await leerPublicacion(pedir, `${base}/latest.yml`, fp?.permitida);
-      const firma = await leerPublicacion(pedir, `${base}/latest.yml.sig`, fp?.permitida);
+      const yml = await leerPublicacion(pedir, `${base}/${indice}`, fp?.permitida);
+      const firma = await leerPublicacion(pedir, `${base}/${indice}.sig`, fp?.permitida);
       if (!verificarFirma(Buffer.from(yml, 'utf8'), firma, clave)) throw firmaInvalida();
       const firmados = leerFirmado(yml, version);
       // La release de la que salió lo que ve electron-updater es la de la etiqueta v<versión>.

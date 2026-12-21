@@ -186,6 +186,7 @@ function montar(clave: string = PAR.publica) {
   const orden: string[] = [];
   let cfg: ConfigActualizaciones = { buscarAlAbrir: true, omitida: null, ultimaComprobacion: null };
   const motor = crearMotorElectron(u, () => undefined, {
+    indice: 'latest.yml',
     clavePublica: clave,
     fuentePruebas: {
       urlBase: () => base(),

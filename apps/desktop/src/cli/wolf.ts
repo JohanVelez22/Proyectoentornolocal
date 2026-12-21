@@ -6,11 +6,15 @@
 import { ejecutarCli } from './cliente';
 import { depsReales } from './entorno';
 
+// La marca que `wolf` añade al final cuando la app es un AppImage (ver `contenidoWolfSh`).
+const argumentos = process.argv.slice(2);
+if (argumentos.at(-1) === '--no-sandbox') argumentos.pop();
+
 const corte = new AbortController();
 // Ctrl+C: termina el seguimiento de registros con un cierre normal.
 process.once('SIGINT', () => corte.abort());
 
-void ejecutarCli(process.argv.slice(2), depsReales(__dirname, corte.signal)).then(
+void ejecutarCli(argumentos, depsReales(__dirname, corte.signal)).then(
   (codigo) => {
     process.exitCode = codigo;
   },

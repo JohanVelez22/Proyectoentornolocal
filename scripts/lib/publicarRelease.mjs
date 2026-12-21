@@ -94,12 +94,48 @@ export function listaArchivos({ version, nombreRemoto, productName }) {
   ];
 }
 
+/** Artefactos del trabajo «instalador» de unix.yml: uno por sistema y arquitectura. */
+export const ARTEFACTOS_UNIX = [
+  { nombre: 'instalador-linux-x64', indice: 'latest-linux.yml', sistema: 'Linux (x64)' },
+  { nombre: 'instalador-linux-arm64', indice: 'latest-linux-arm64.yml', sistema: 'Linux (ARM)' },
+  { nombre: 'instalador-mac-arm64', indice: 'latest-mac.yml', sistema: 'macOS (chip de Apple)' },
+  { nombre: 'instalador-mac-x64', indice: 'latest-mac.yml', sistema: 'macOS (Intel)' },
+];
+
+const RE_UNIX = /^WolfCore-Dev-\d+\.\d+\.\d+-(mac-)?[a-z0-9_]{3,8}\.(AppImage|deb|rpm|dmg)$/;
+
+/** Instalador de Linux o macOS con un nombre de los nuestros (y no otro archivo del artefacto). */
+export const esInstaladorUnix = (n, version) =>
+  RE_UNIX.test(n) && n.startsWith(`WolfCore-Dev-${version}-`);
+
+/**
+ * Un solo `latest-mac.yml` con los archivos de los dos (cada arquitectura se empaqueta en su propio
+ * equipo). `path` y `sha512` sueltos quedan los del primero.
+ */
+export function unirIndices(primero, segundo) {
+  const lineas = (t) => String(t).replace(/\r\n/g, '\n').split('\n');
+  const a = lineas(primero);
+  const b = lineas(segundo);
+  const bloque = (l) => {
+    const i = l.findIndex((x) => /^files:\s*$/.test(x));
+    if (i < 0) throw new Error('El índice no trae «files».');
+    let j = i + 1;
+    while (j < l.length && /^\s+\S/.test(l[j])) j++;
+    return [i + 1, j];
+  };
+  const [, finA] = bloque(a);
+  const [iniB, finB] = bloque(b);
+  const version = (l) => l.find((x) => x.startsWith('version:'))?.trim();
+  if (version(a) !== version(b)) throw new Error('Los índices son de versiones distintas.');
+  return [...a.slice(0, finA), ...b.slice(iniB, finB), ...a.slice(finA)].join('\n');
+}
+
 /** Etiqueta y título de la release. */
 export const etiquetaDe = (version) => `v${version}`;
 export const tituloDe = (version, producto = 'WolfCore Dev') => `${producto} ${version}`;
 
 /** Notas de la release (Markdown): instalador, huella SHA-256 y cómo verificarla. */
-export function armarNotas({ version, nombreInstalador, sha256, cambios }) {
+export function armarNotas({ version, nombreInstalador, sha256, cambios, otros = [] }) {
   if (!versionValida(version)) throw new Error('Versión no válida.');
   if (!/^[0-9a-f]{64}$/.test(sha256)) throw new Error('Huella SHA-256 no válida.');
   return [
@@ -107,17 +143,31 @@ export function armarNotas({ version, nombreInstalador, sha256, cambios }) {
     '',
     // Lo que cambió, tal como está en CHANGELOG.md: es lo que la app muestra al ofrecer la versión.
     ...(typeof cambios === 'string' && cambios.trim() !== '' ? [cambios.trim(), ''] : []),
-    `Instalador para Windows: \`${nombreInstalador}\`.`,
+    ...(otros.length
+      ? [
+          '| Sistema | Archivo |',
+          '| --- | --- |',
+          `| Windows 10 y 11 (x64) | \`${nombreInstalador}\` |`,
+          ...otros.map((o) => `| ${o.sistema} | \`${o.nombre}\` |`),
+        ]
+      : [`Instalador para Windows: \`${nombreInstalador}\`.`]),
     '',
     '- Si ya tiene WolfCore Dev, la app le avisará sola de esta versión (Ajustes > Actualizaciones).',
     '- Windows puede mostrar SmartScreen («Windows protegió su PC»): elija «Más información» y «Ejecutar de todas formas».',
+    ...(otros.length
+      ? [
+          '- Linux: en Debian y Ubuntu abra el `.deb`; en Fedora, el `.rpm`; en los demás, dé permiso de ejecución al `.AppImage` y ábralo.',
+          '- macOS: arrastre la aplicación a Aplicaciones. La primera vez, como no está firmada por Apple, ábrala desde Ajustes del Sistema > Privacidad y seguridad > «Abrir igualmente».',
+        ]
+      : []),
     '',
     '### Verificar la descarga',
     '',
-    'Huella SHA-256 del instalador:',
+    otros.length ? 'Huellas SHA-256 de los instaladores:' : 'Huella SHA-256 del instalador:',
     '',
     '```',
     `${sha256}  ${nombreInstalador}`,
+    ...otros.map((o) => `${o.sha256}  ${o.nombre}`),
     '```',
     '',
     `En PowerShell: \`Get-FileHash .\\${nombreInstalador} -Algorithm SHA256\``,

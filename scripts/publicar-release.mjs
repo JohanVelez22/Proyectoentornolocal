@@ -8,7 +8,8 @@
  *   node scripts/publicar-release.mjs               # y luego sube
  *
  * Pasos: comprueba árbol limpio, versión, clave pública embebida, `gh` y su sesión; compila el
- * instalador de Windows (`npm run dist:win`); firma `latest.yml` con `firmar-release.mjs` (la frase
+ * instalador de Windows (`npm run dist:win`); baja los de Linux y macOS que GitHub Actions empaquetó
+ * con ESTE commit y comprueba cada uno con su índice; firma los índices con `firmar-release.mjs` (la frase
  * la pide ESE script por consola, sin eco: este nunca la ve ni la imprime); comprueba la firma con
  * la clave embebida; deja los archivos con los nombres de `latest.yml` en una carpeta temporal; y,
  * tras una confirmación escrita, ejecuta `gh release create v<versión> --repo <repo público> …`.
@@ -34,12 +35,14 @@ import path from 'node:path';
 import readline from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
 import {
+  ARTEFACTOS_UNIX,
   argumentosGh,
   armarNotas,
   clavePublicaEmbebida,
   confirmacionEsperada,
   entornoSinClave,
   entradasDeYml,
+  esInstaladorUnix,
   etiquetaDe,
   firmaCoincide,
   huellaCoincide,
@@ -47,6 +50,7 @@ import {
   listaArchivos,
   nombreDeRuta,
   repoDePublish,
+  unirIndices,
   versionValida,
 } from './lib/publicarRelease.mjs';
 import { seccionDeVersion } from './lib/changelog.mjs';
@@ -211,11 +215,99 @@ for (const a of plan) {
   }
 }
 
+// 5c. Instaladores de Linux y macOS: los empaqueta GitHub Actions en cada sistema, con este commit.
+const carpetaUnix = mkdtempSync(path.join(tmpdir(), 'wolfcore-unix-'));
+const otros = [];
+const indicesUnix = new Map();
+{
+  const repoFuente = correr('gh', [
+    'repo',
+    'view',
+    '--json',
+    'nameWithOwner',
+    '-q',
+    '.nameWithOwner',
+  ]).salida;
+  const completo = correr('git', ['rev-parse', 'HEAD']).salida;
+  const lista = correr('gh', [
+    'run',
+    'list',
+    '--repo',
+    repoFuente,
+    '--workflow',
+    'unix.yml',
+    '--commit',
+    completo,
+    '--limit',
+    '1',
+    '--json',
+    'databaseId',
+    '-q',
+    '.[0].databaseId',
+  ]).salida;
+  if (!/^\d+$/.test(lista)) {
+    abortar('GitHub Actions no tiene los instaladores de Linux y macOS de este commit (unix.yml).');
+  }
+  console.log('\nBajando los instaladores de Linux y macOS...');
+  for (const a of ARTEFACTOS_UNIX) {
+    const destino = path.join(carpetaUnix, a.nombre);
+    const bajada = correr('gh', [
+      'run',
+      'download',
+      lista,
+      '--repo',
+      repoFuente,
+      '-n',
+      a.nombre,
+      '-D',
+      destino,
+    ]);
+    const rutaIndice = path.join(destino, a.indice);
+    if (!bajada.ok || !existsSync(rutaIndice)) {
+      abortar(`falta el instalador de ${a.sistema} (${a.nombre}): revise GitHub Actions.`);
+    }
+    const indice = readFileSync(rutaIndice, 'utf8');
+    if (/^version:\s*['"]?([^\s'"]+)/m.exec(indice)?.[1] !== version) {
+      abortar(`el instalador de ${a.sistema} es de otra versión.`);
+    }
+    const entradas = entradasDeYml(indice);
+    const nombres = readdirSync(destino).filter((n) => esInstaladorUnix(n, version));
+    if (!nombres.length || entradas.some((x) => !nombres.includes(nombreDeRuta(x.url)))) {
+      abortar(`los archivos de ${a.sistema} no son los de su índice.`);
+    }
+    for (const n of nombres) {
+      const datos = readFileSync(path.join(destino, n));
+      const real = {
+        sha512: createHash('sha512').update(datos).digest('base64'),
+        size: datos.length,
+      };
+      const entrada = entradas.find((x) => nombreDeRuta(x.url) === n);
+      if (!huellaCoincide(entrada, real)) abortar(`${n} no coincide con su índice.`);
+      otros.push({
+        sistema: a.sistema,
+        nombre: n,
+        ruta: path.join(destino, n),
+        sha256: createHash('sha256').update(datos).digest('hex'),
+      });
+    }
+    const previo = indicesUnix.get(a.indice);
+    indicesUnix.set(a.indice, previo ? unirIndices(previo, indice) : indice);
+  }
+  for (const [n, texto] of indicesUnix) writeFileSync(path.join(carpetaUnix, n), texto, 'utf8');
+  console.log(`Comprobados: ${otros.map((o) => o.nombre).join(', ')}`);
+}
+
 // 6. Firmar (la frase la pide firmar-release.mjs; aquí no se lee ni se imprime).
-console.log('\nFirmando latest.yml (le pedirá la frase de la clave de publicación)...');
+console.log(
+  '\nFirmando los índices de la versión (le pedirá la frase de la clave de publicación)...',
+);
 const firmado = correr(
   process.execPath,
-  [path.join(raiz, 'scripts', 'firmar-release.mjs'), rutaYml],
+  [
+    path.join(raiz, 'scripts', 'firmar-release.mjs'),
+    rutaYml,
+    ...[...indicesUnix.keys()].map((n) => path.join(carpetaUnix, n)),
+  ],
   {
     heredar: true,
     env: { ...entornoSinClave(process.env), WOLF_CLAVE_PRIVADA: rutaClave },
@@ -224,7 +316,14 @@ const firmado = correr(
 if (!firmado.ok) abortar('no se pudo firmar latest.yml.');
 const rutaSig = `${rutaYml}.sig`;
 if (!existsSync(rutaSig)) abortar('no se creó latest.yml.sig.');
-if (!firmaCoincide(readFileSync(rutaYml), readFileSync(rutaSig, 'utf8'), clavePublica)) {
+const firmados = [rutaYml, ...[...indicesUnix.keys()].map((n) => path.join(carpetaUnix, n))];
+if (
+  firmados.some(
+    (y) =>
+      !existsSync(`${y}.sig`) ||
+      !firmaCoincide(readFileSync(y), readFileSync(`${y}.sig`, 'utf8'), clavePublica),
+  )
+) {
   abortar(
     'la firma NO corresponde a la clave pública embebida en la app: la clave privada usada no es la de ' +
       'CLAVE_PUBLICA_RELEASES. Las apps rechazarían esta release.',
@@ -241,6 +340,15 @@ for (const a of plan) {
   copyFileSync(origenes.get(a.remoto), destino);
   archivos.push(destino);
 }
+for (const ruta of [
+  ...otros.map((o) => o.ruta),
+  ...firmados.slice(1).flatMap((y) => [y, `${y}.sig`]),
+]) {
+  const destino = path.join(temporal, path.basename(ruta));
+  copyFileSync(ruta, destino);
+  archivos.push(destino);
+}
+rmSync(carpetaUnix, { recursive: true, force: true });
 const nombreInstalador = plan[0].remoto;
 const sha256 = createHash('sha256')
   .update(readFileSync(path.join(temporal, nombreInstalador)))
@@ -249,7 +357,11 @@ const archivoNotas = path.join(temporal, 'notas.md');
 const cambios = seccionDeVersion(readFileSync(path.join(raiz, 'CHANGELOG.md'), 'utf8'), version);
 if (cambios === null)
   abortar(`CHANGELOG.md no tiene la sección «## [${version}]»: escríbala antes de publicar.`);
-writeFileSync(archivoNotas, armarNotas({ version, nombreInstalador, sha256, cambios }), 'utf8');
+writeFileSync(
+  archivoNotas,
+  armarNotas({ version, nombreInstalador, sha256, cambios, otros }),
+  'utf8',
+);
 
 const ordenGh = argumentosGh({ repo, version, archivoNotas, archivos, producto });
 console.log('\nArchivos de la release:');

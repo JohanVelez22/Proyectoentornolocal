@@ -5,6 +5,7 @@
   "private": true,
   "description": "WolfCore Dev: aplicación de escritorio",
   "author": "Johan Velez",
+  "homepage": "https://github.com/JohanVelez22/wolfcore-dev",
   "type": "module",
   "main": "./out/main/index.js",
   "scripts": {
@@ -16,6 +17,8 @@
     "humo": "node scripts/humo.mjs",
     "dist": "electron-vite build && vite build -c vite.cli.config.ts && electron-builder --publish never --config electron-builder.yml",
     "dist:win": "electron-vite build && vite build -c vite.cli.config.ts && electron-builder --win --publish never --config electron-builder.yml",
+    "dist:linux": "electron-vite build && vite build -c vite.cli.config.ts && electron-builder --linux --publish never --config electron-builder.yml",
+    "dist:mac": "electron-vite build && vite build -c vite.cli.config.ts && electron-builder --mac --publish never --config electron-builder.yml",
     "test": "vitest run",
     "typecheck": "vue-tsc --noEmit -p tsconfig.json"
   },

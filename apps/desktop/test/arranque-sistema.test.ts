@@ -1,10 +1,18 @@
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   ARG_EN_BANDEJA,
+  ARCHIVO_INICIO_LINUX,
   abrirEnBandejaPorArgs,
+  carpetaInicioLinux,
+  ejecutableEstable,
+  entradaInicioLinux,
   crearArranqueSistema,
   type AppInicio,
 } from '../src/main/arranqueSistema';
+import { limpiarEntornoAppImage } from '../src/main/entornoAppImage';
 
 /** App falsa: recuerda lo que se le pide y nunca toca el sistema real. */
 function appFalsa(): AppInicio & { llamadas: unknown[]; elementos: Map<string, boolean> } {
@@ -59,17 +67,54 @@ describe('Inicio con el equipo (P4)', () => {
     expect(app.llamadas.at(-1)).toEqual({ openAtLogin: true, openAsHidden: true });
   });
 
-  it('Linux no lo soporta: la opción se oculta y nunca se escribe nada', () => {
-    const app = appFalsa();
-    const a = crearArranqueSistema({
-      plataforma: 'linux',
-      empaquetada: true,
-      app,
-      ejecutable: '/opt/wolfcore',
-    });
-    expect(a.estado()).toEqual({ soportado: false, activo: false, simulado: false });
-    expect(a.fijar(true, false).activo).toBe(false);
-    expect(app.llamadas).toEqual([]);
+  it('Linux: escribe y quita una entrada en la carpeta de inicio del usuario', () => {
+    const raiz = mkdtempSync(path.join(tmpdir(), 'wolfcore-inicio-'));
+    try {
+      const app = appFalsa();
+      const carpetaInicio = path.join(raiz, 'autostart');
+      const a = crearArranqueSistema({
+        plataforma: 'linux',
+        empaquetada: true,
+        app,
+        ejecutable: '/opt/WolfCore Dev/wolfcore-dev',
+        carpetaInicio,
+      });
+      const archivo = path.join(carpetaInicio, ARCHIVO_INICIO_LINUX);
+      expect(a.estado()).toEqual({ soportado: true, activo: false, simulado: false });
+      expect(a.fijar(true, true).activo).toBe(true);
+      expect(readFileSync(archivo, 'utf8')).toContain(
+        'Exec="/opt/WolfCore Dev/wolfcore-dev" --en-bandeja\n',
+      );
+      a.fijar(true, false);
+      expect(readFileSync(archivo, 'utf8')).not.toContain(ARG_EN_BANDEJA);
+      expect(a.fijar(false, false).activo).toBe(false);
+      expect(existsSync(archivo)).toBe(false);
+      expect(app.llamadas).toEqual([]);
+    } finally {
+      rmSync(raiz, { recursive: true, force: true });
+    }
+  });
+
+  it('Linux: la ruta no puede colar nada en la entrada de inicio', () => {
+    expect(entradaInicioLinux('/a/"$x%f', false)).toContain('Exec="/a/\\\\"\\\\$x%%f"\n');
+    expect(() => entradaInicioLinux('/a\nExec=mal', false)).toThrow();
+  });
+
+  it('AppImage: guarda la ruta del archivo y no la carpeta temporal, y no la hereda nadie', () => {
+    const env: NodeJS.ProcessEnv = {
+      APPIMAGE: '/home/u/WolfCore.AppImage',
+      APPDIR: '/tmp/.mount_W1',
+      PATH: '/tmp/.mount_W1:/tmp/.mount_W1/usr/sbin:/usr/bin:/tmp/.mount_W12/x',
+      LD_LIBRARY_PATH: '/tmp/.mount_W1/usr/lib',
+    };
+    if (process.platform !== 'win32') {
+      expect(carpetaInicioLinux('/home/u', { XDG_CONFIG_HOME: '/c' })).toBe('/c/autostart');
+    }
+    expect(ejecutableEstable('/tmp/.mount_W1/wolfcore-dev', env)).toBe(env.APPIMAGE);
+    expect(ejecutableEstable('/opt/w', {})).toBe('/opt/w');
+    limpiarEntornoAppImage(env);
+    expect(env.PATH).toBe('/usr/bin:/tmp/.mount_W12/x');
+    expect('LD_LIBRARY_PATH' in env).toBe(false);
   });
 
   it('sin empaquetar (desarrollo o carpeta de prueba) es de memoria: no toca el sistema', () => {

@@ -4,6 +4,7 @@ import { InformationCircleOutline } from '@vicons/ionicons5';
 import { NAlert, NButton, NIcon, NModal, NProgress } from 'naive-ui';
 import { computed, onBeforeUnmount, onMounted } from 'vue';
 import { textos } from '../i18n';
+import { enWindows } from '../utilidades/grabadora';
 import { useActualizador } from '../stores/actualizador';
 
 /**
@@ -48,13 +49,13 @@ const ocupadoDescarga = computed(
         <strong>{{ t.notas }}</strong>
         <div class="notas-texto">{{ e.notas }}</div>
       </div>
-      <NAlert type="warning" class="aviso">
+      <NAlert v-if="enWindows()" type="warning" class="aviso">
         <template #icon
           ><NIcon><InformationCircleOutline /></NIcon
         ></template>
         {{ t.smartscreen }}
       </NAlert>
-      <p class="nota">{{ t.respaldoSinBases }}</p>
+      <p v-if="!e.manual" class="nota">{{ t.respaldoSinBases }}</p>
       <div v-if="e.fase === 'descargando'" class="progreso">
         <NProgress type="line" :percentage="e.progreso" :show-indicator="false" />
         <span>{{ t.descargando(e.progreso) }}</span>
@@ -86,7 +87,16 @@ const ocupadoDescarga = computed(
           {{ e?.fase === 'error' ? textos.acciones.cerrar : t.masTarde }}
         </NButton>
         <NButton
-          v-if="e?.fase === 'disponible' || (e?.fase === 'error' && e.nueva && !act.errorTexto)"
+          v-if="e?.manual && e.fase === 'disponible'"
+          type="primary"
+          data-testid="actualizar-pagina"
+          @click="act.abrirPagina()"
+          >{{ t.ajustes.abrirPagina }}</NButton
+        >
+        <NButton
+          v-else-if="
+            e?.fase === 'disponible' || (e?.fase === 'error' && e.nueva && !act.errorTexto)
+          "
           type="primary"
           :loading="ocupadoDescarga"
           :disabled="act.ocupado !== null"

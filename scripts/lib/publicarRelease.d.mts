@@ -17,6 +17,10 @@ export function listaArchivos(o: {
   nombreRemoto: string;
   productName: string;
 }): ArchivoRelease[];
+/** Artefactos de unix.yml con los instaladores de Linux y macOS. */
+export const ARTEFACTOS_UNIX: { nombre: string; indice: string; sistema: string }[];
+export function esInstaladorUnix(nombre: string, version: string): boolean;
+export function unirIndices(primero: string, segundo: string): string;
 export function etiquetaDe(version: string): string;
 export function tituloDe(version: string, producto?: string): string;
 export function armarNotas(o: {
@@ -25,6 +29,8 @@ export function armarNotas(o: {
   sha256: string;
   /** Sección del CHANGELOG de esa versión (Markdown). */
   cambios?: string | null;
+  /** Instaladores de Linux y macOS, con su huella. */
+  otros?: { sistema: string; nombre: string; sha256: string }[];
 }): string;
 export function argumentosGh(o: {
   repo: string;

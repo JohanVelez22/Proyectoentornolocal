@@ -12,7 +12,9 @@ import {
   firmaCoincide,
   huellaCoincide,
   instaladoresABorrar,
+  esInstaladorUnix,
   listaArchivos,
+  unirIndices,
   repoDePublish,
   repoValido,
   versionValida,
@@ -160,6 +162,46 @@ describe('publicar-release: lógica pura', () => {
     expect(() =>
       armarNotas({ version: '0.1.0', nombreInstalador: 'x.exe', sha256: 'corta' }),
     ).toThrow();
+  });
+
+  it('une los dos índices de macOS y conserva cada huella', () => {
+    const indice = (arq: string, sha: string): string =>
+      `version: 0.4.0\nfiles:\n  - url: WolfCore-Dev-0.4.0-mac-${arq}.dmg\n    sha512: ${sha}\n    size: 7\npath: WolfCore-Dev-0.4.0-mac-${arq}.dmg\nsha512: ${sha}\n`;
+    const unido = unirIndices(indice('arm64', 'aa=='), indice('x64', 'bb=='));
+    expect(entradasDeYml(unido)).toEqual([
+      { url: 'WolfCore-Dev-0.4.0-mac-arm64.dmg', sha512: 'aa==', size: 7 },
+      { url: 'WolfCore-Dev-0.4.0-mac-x64.dmg', sha512: 'bb==', size: 7 },
+    ]);
+    expect(() =>
+      unirIndices(indice('arm64', 'a'), indice('x64', 'b').replace('0.4.0', '0.3.0')),
+    ).toThrow();
+  });
+
+  it('las notas dicen qué archivo es el de cada sistema, con su huella', () => {
+    const n = armarNotas({
+      version: '0.4.0',
+      nombreInstalador: 'W.exe',
+      sha256: 'a'.repeat(64),
+      cambios: '',
+      otros: [{ sistema: 'Linux (x64)', nombre: 'W.deb', sha256: 'b'.repeat(64) }],
+    });
+    expect(n).toContain('| Linux (x64) | `W.deb` |');
+    expect(n).toContain(`${'b'.repeat(64)}  W.deb`);
+    expect(n).toContain('Privacidad y seguridad');
+  });
+
+  it('solo admite instaladores de Linux y macOS de esta versión', () => {
+    for (const x of [
+      'x86_64.AppImage',
+      'amd64.deb',
+      'x86_64.rpm',
+      'aarch64.rpm',
+      'mac-arm64.dmg',
+    ]) {
+      expect(esInstaladorUnix(`WolfCore-Dev-0.4.0-${x}`, '0.4.0'), x).toBe(true);
+    }
+    expect(esInstaladorUnix('WolfCore-Dev-0.3.4-amd64.deb', '0.4.0')).toBe(false);
+    expect(esInstaladorUnix('otro.deb', '0.4.0')).toBe(false);
   });
 
   it('la confirmación nombra la etiqueta y el repositorio', () => {

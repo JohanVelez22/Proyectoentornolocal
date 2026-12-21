@@ -57,7 +57,13 @@ import {
   type WorkspaceBandeja,
 } from './bandeja';
 import { archivoIconoBandeja, resumirBandeja, type EstadoBandeja } from './bandejaEstado';
-import { abrirEnBandejaPorArgs, crearArranqueSistema } from './arranqueSistema';
+import {
+  abrirEnBandejaPorArgs,
+  carpetaInicioLinux,
+  crearArranqueSistema,
+  ejecutableEstable,
+} from './arranqueSistema';
+import { limpiarEntornoAppImage } from './entornoAppImage';
 import { exportarAyuda } from './ayudaExportar';
 import { exportarGuia } from './guiasExportar';
 import { capitulosDelManual, imagenDelManual } from './manualExportable';
@@ -119,6 +125,7 @@ import { crearDepsGrabacionElectron, ESQUEMA_PRIVILEGIADO } from './grabacionEle
 // siguiente: con conexiones lentas ninguna llega a tiempo y `fetch` falla con
 // UND_ERR_CONNECT_TIMEOUT (el catálogo caía a la lista fija). Con 1 s por intento conecta.
 setDefaultAutoSelectFamilyAttemptTimeout(1000);
+limpiarEntornoAppImage(process.env);
 // El esquema con el que la vista previa de la grabación lee su vídeo se declara antes de `ready`.
 protocol.registerSchemesAsPrivileged([ESQUEMA_PRIVILEGIADO]);
 // La identidad de la barra de tareas, antes de que exista cualquier ventana.
@@ -653,7 +660,7 @@ if (errorCarpetaDatos !== null) {
           // El cliente `wolf` compilado (out/cli/wolf.cjs, dentro del paquete) y el ejecutable que lo
           // corre como Node. Sin empaquetar, `wolf.cmd` también recibe la carpeta de la app (`--abrir`).
           cliente: {
-            exe: process.execPath,
+            exe: ejecutableEstable(process.execPath, process.env),
             script: join(app.getAppPath(), 'out', 'cli', 'wolf.cjs'),
             ...(app.isPackaged ? {} : { carpetaApp: app.getAppPath() }),
           },
@@ -981,6 +988,7 @@ if (errorCarpetaDatos !== null) {
         : motorInactivo,
       versionActual: () => app.getVersion(),
       empaquetada: app.isPackaged,
+      manual: process.platform === 'darwin',
       // Sin clave pública de publicación embebida, el actualizador queda desactivado.
       claveConfigurada: claveConfigurada(),
       // El `true` de la ventana no basta: la instalación se confirma en un diálogo nativo.
@@ -1076,7 +1084,8 @@ if (errorCarpetaDatos !== null) {
           plataforma: process.platform,
           empaquetada: app.isPackaged && !carpetaDatos,
           app,
-          ejecutable: process.execPath,
+          ejecutable: ejecutableEstable(process.execPath, process.env),
+          carpetaInicio: carpetaInicioLinux(app.getPath('home'), process.env),
         }),
         responderSalida: (id, r) => preguntaSalida.responder(id, r),
         alCambiarEditorSinGuardar: (hay) => {
