@@ -1,10 +1,5 @@
 <script setup lang="ts">
-import {
-  CloudOutline,
-  CloudUploadOutline,
-  FolderOpenOutline,
-  ServerOutline,
-} from '@vicons/ionicons5';
+import { CloudUploadOutline, FolderOpenOutline, ServerOutline } from '@vicons/ionicons5';
 import {
   NButton,
   NCheckbox,
@@ -242,8 +237,6 @@ async function desconectarNube(): Promise<void> {
     probado.value = false;
   }
 }
-
-const NOMBRES = computed<Record<string, string>>(() => ({ ...t.servicios }));
 
 function elegir(e: string): void {
   eleccion.value = e;

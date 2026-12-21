@@ -2971,6 +2971,7 @@ export const ruExtra: TextosParciales = {
         nombre: 'WSL',
         descripcion: 'Дистрибутивы Linux и терминал внутри них.',
       },
+      portapapeles: r21Ru.portapapeles.lista,
       windowsSandbox: {
         nombre: 'Тестовая машина',
         descripcion:

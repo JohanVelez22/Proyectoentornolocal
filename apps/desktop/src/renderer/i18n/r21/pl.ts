@@ -186,6 +186,38 @@ export const r21Pl: TextosR21 = {
     descripcion:
       'Kopie Twoich projektów, baz WolfCore Dev i ustawień w synchronizowanym folderze, prosto w Twojej chmurze (Google Drive, OneDrive, Dropbox, MEGA, pCloud lub Box) albo w magazynie zgodnym z S3. Nigdy nie zawierają .env, kluczy ani node_modules.',
   },
+  portapapeles: {
+    lista: {
+      nombre: 'Schowek',
+      descripcion:
+        'Historia tego, co kopiujesz (tekst i obrazy), by wkleić ponownie skrótem — w Windows, Linuksie i macOS.',
+    },
+    nombre: 'Schowek',
+    cerrar: 'Zamknij',
+    contador: (n: number): string => `${n} z 15`,
+    inactivo: 'Historia jest wyłączona. Włącz ją w Narzędzia › Schowek.',
+    vacio: 'Na razie pusto. Skopiuj tekst lub obraz, a pojawi się tutaj.',
+    imagen: (a: number, b: number): string => `Obraz ${a} × ${b}`,
+    eliminar: 'Usuń',
+    pie: (p: string): string => `Wybierz strzałkami i Enter: zostanie skopiowany, wklej go ${p}.`,
+    activar: 'Zachowuj to, co kopiuję',
+    activarAyuda: (n: number, a: string): string =>
+      `Zachowuje ostatnie ${n} tekstów i obrazów skopiowanych w dowolnym programie. Otwórz ${a} i wybierz jeden, by wkleić go ponownie.`,
+    atajoOcupado: (a: string): string =>
+      `Skrót ${a} jest już zajęty przez inny program: otwórz historię przyciskiem tutaj.`,
+    noPersistente:
+      'Szyfrowanie systemowe jest niedostępne: historia znika po zamknięciu WolfCore Dev.',
+    privacidad:
+      'Jest przechowywana zaszyfrowana na tym komputerze i nigdy go nie opuszcza. To, co menedżer haseł oznacza jako ukryte, nie jest zapisywane.',
+    abrirVentana: 'Otwórz małe okno',
+    copiar: 'Kopiuj',
+    copiado: (p: string): string => `Skopiowano. Wklej ${p}.`,
+    vaciar: 'Wyczyść wszystko',
+    vaciarTitulo: 'Wyczyścić historię?',
+    vaciarTexto:
+      'Cała zapisana historia zostanie usunięta. To, co jest teraz skopiowane, zostaje w schowku.',
+    caracteres: (n: number): string => `${n} znaków`,
+  },
   codigos: {
     'copias.nube_sin_programa':
       'Brakuje rclone, programu do wysyłania do chmury. Pobierz go w Kopie › Skonfiguruj › Chmura z Twoim kontem.',

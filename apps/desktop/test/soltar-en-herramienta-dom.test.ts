@@ -53,6 +53,7 @@ vi.mock('../src/renderer/componentes/herramientas/AreaJuego.vue', doble('AreaJue
 vi.mock('../src/renderer/componentes/herramientas/Agenda.vue', doble('Agenda'));
 vi.mock('../src/renderer/componentes/herramientas/Reloj.vue', doble('Reloj'));
 vi.mock('../src/renderer/componentes/herramientas/Bom.vue', doble('Bom'));
+vi.mock('../src/renderer/componentes/herramientas/Portapapeles.vue', doble('Portapapeles'));
 vi.mock('../src/renderer/componentes/herramientas/Buscar.vue', doble('Buscar'));
 vi.mock('../src/renderer/componentes/herramientas/CapturaPantalla.vue', doble('CapturaPantalla'));
 vi.mock('../src/renderer/componentes/herramientas/Certificados.vue', doble('Certificados'));

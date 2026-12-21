@@ -6017,6 +6017,7 @@ export const en: Textos = {
         nombre: 'WSL',
         descripcion: 'Linux distributions and a terminal inside them.',
       },
+      portapapeles: r21En.portapapeles.lista,
       windowsSandbox: {
         nombre: 'Test machine',
         descripcion:

@@ -185,6 +185,38 @@ export const r21Es = {
     descripcion:
       'Copias de sus proyectos, de las bases de WolfCore Dev y de su configuración en una carpeta sincronizada, directamente en su nube (Google Drive, OneDrive, Dropbox, MEGA, pCloud o Box) o en un almacenamiento compatible con S3. Nunca llevan .env, claves ni node_modules.',
   },
+  portapapeles: {
+    lista: {
+      nombre: 'Portapapeles',
+      descripcion:
+        'Historial de lo que copia (texto e imágenes) para volver a pegarlo, con un atajo, en Windows, Linux y macOS.',
+    },
+    nombre: 'Portapapeles',
+    cerrar: 'Cerrar',
+    contador: (n: number): string => `${n} de 15`,
+    inactivo: 'El historial está apagado. Actívelo en Herramientas › Portapapeles.',
+    vacio: 'Todavía no hay nada. Copie un texto o una imagen y aparecerá aquí.',
+    imagen: (a: number, b: number): string => `Imagen de ${a} × ${b}`,
+    eliminar: 'Eliminar',
+    pie: (p: string): string => `Elija con las flechas e Intro: se copia y lo pega con ${p}.`,
+    activar: 'Guardar lo que copio',
+    activarAyuda: (n: number, a: string): string =>
+      `Guarda los últimos ${n} textos e imágenes que copie, en cualquier programa. Ábralo con ${a} y elija uno para volver a pegarlo.`,
+    atajoOcupado: (a: string): string =>
+      `Otro programa ya usa ${a}: abra el historial con el botón de aquí.`,
+    noPersistente:
+      'El cifrado del sistema no está disponible: el historial se borra al cerrar WolfCore Dev.',
+    privacidad:
+      'Se guarda cifrado en este equipo y nunca sale de él. Lo que un gestor de contraseñas marca como oculto no se guarda.',
+    abrirVentana: 'Abrir la ventanita',
+    copiar: 'Copiar',
+    copiado: (p: string): string => `Copiado. Péguelo con ${p}.`,
+    vaciar: 'Vaciar todo',
+    vaciarTitulo: '¿Vaciar el portapapeles?',
+    vaciarTexto:
+      'Se borra todo el historial guardado. Lo que esté copiado ahora sigue en el portapapeles.',
+    caracteres: (n: number): string => `${n} caracteres`,
+  },
   codigos: {
     'copias.nube_sin_programa':
       'Falta rclone, el programa para subir a la nube. Descárguelo en Copias › Configurar › Nube con su cuenta.',

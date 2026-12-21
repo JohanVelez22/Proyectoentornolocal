@@ -2678,6 +2678,7 @@ export const zhExtra: TextosParciales = {
         nombre: 'WSL',
         descripcion: 'Linux 发行版及其内部终端。',
       },
+      portapapeles: r21Zh.portapapeles.lista,
       windowsSandbox: {
         nombre: '测试机',
         descripcion:

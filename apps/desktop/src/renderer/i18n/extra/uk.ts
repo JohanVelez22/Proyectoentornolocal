@@ -2969,6 +2969,7 @@ export const ukExtra: TextosParciales = {
         nombre: 'WSL',
         descripcion: 'Дистрибутиви Linux і термінал усередині них.',
       },
+      portapapeles: r21Uk.portapapeles.lista,
       windowsSandbox: {
         nombre: 'Тестова машина',
         descripcion:

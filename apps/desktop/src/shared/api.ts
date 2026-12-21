@@ -1,4 +1,5 @@
 import type { FormatoRespuestaChat } from './chatArchivos';
+import type { EstadoPortapapeles } from './portapapeles';
 import type {
   FraseEntendida,
   Alarma,
@@ -1456,6 +1457,18 @@ export interface ApiEntorno {
     /** Descifra a un `.wolfperfil` temporal que abre el asistente de importar perfiles. */
     preparar(nombre: string, frase: string): Promise<{ archivo: string }>;
     descartar(archivo: string): Promise<void>;
+  };
+  /**
+   * Portapapeles de WolfCore Dev: historial propio de lo copiado (texto e imágenes), igual en los
+   * tres sistemas. Los elementos se piden por id; el contenido nunca sale de este equipo.
+   */
+  portapapeles: {
+    estado(): Promise<EstadoPortapapeles>;
+    activar(si: boolean): Promise<EstadoPortapapeles>;
+    usar(id: string): Promise<void>;
+    borrar(id: string): Promise<void>;
+    vaciar(confirmado: true): Promise<void>;
+    abrirVentana(): Promise<void>;
   };
   /**
    * Copias de seguridad (G3d): carpeta sincronizada o S3. Las claves de S3 y la contraseña solo
@@ -4682,6 +4695,12 @@ export const RUTAS_IPC = [
   'copias.recordarContrasena',
   'copias.olvidarContrasena',
   'copias.probar',
+  'portapapeles.estado',
+  'portapapeles.activar',
+  'portapapeles.usar',
+  'portapapeles.borrar',
+  'portapapeles.vaciar',
+  'portapapeles.abrirVentana',
   'copias.programaNube',
   'copias.instalarProgramaNube',
   'copias.conectarNube',
@@ -5719,6 +5738,7 @@ export const EVENTOS_IPC = [
   'reloj:cambio',
   'actualizador:estado',
   'remotos:cambio',
+  'portapapeles:cambio',
 ] as const satisfies readonly (keyof EventosNucleo)[];
 
 /** P11: lo que muestra el panel «Novedades» del repositorio de un proyecto. */

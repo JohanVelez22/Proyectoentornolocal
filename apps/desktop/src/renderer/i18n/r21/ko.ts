@@ -177,6 +177,36 @@ export const r21Ko: TextosR21 = {
     descripcion:
       '프로젝트, WolfCore Dev 데이터베이스, 설정을 동기화 폴더, 내 클라우드(Google Drive, OneDrive, Dropbox, MEGA, pCloud, Box) 또는 S3 호환 저장소에 백업합니다. .env, 키, node_modules는 절대 넣지 않습니다.',
   },
+  portapapeles: {
+    lista: {
+      nombre: '클립보드',
+      descripcion:
+        '복사한 내용(텍스트와 이미지)의 기록. 단축키로 다시 붙여 넣을 수 있으며 Windows, Linux, macOS에서 동작합니다.',
+    },
+    nombre: '클립보드',
+    cerrar: '닫기',
+    contador: (n: number): string => `${n} / 15`,
+    inactivo: '기록이 꺼져 있습니다. 도구 › 클립보드에서 켜세요.',
+    vacio: '아직 없습니다. 텍스트나 이미지를 복사하면 여기에 나타납니다.',
+    imagen: (a: number, b: number): string => `이미지 ${a} × ${b}`,
+    eliminar: '삭제',
+    pie: (p: string): string => `화살표와 Enter로 선택: 복사되며 ${p}로 붙여 넣습니다.`,
+    activar: '복사한 것 보관',
+    activarAyuda: (n: number, a: string): string =>
+      `어떤 프로그램에서든 최근 복사한 텍스트와 이미지 ${n}개를 보관합니다. ${a}로 열고 하나를 골라 다시 붙여 넣으세요.`,
+    atajoOcupado: (a: string): string =>
+      `${a}는 다른 프로그램이 이미 사용 중입니다: 여기 버튼으로 기록을 여세요.`,
+    noPersistente: '시스템 암호화를 쓸 수 없어 WolfCore Dev를 닫으면 기록이 지워집니다.',
+    privacidad:
+      '이 컴퓨터에 암호화되어 저장되며 밖으로 나가지 않습니다. 암호 관리자가 숨김으로 표시한 것은 저장하지 않습니다.',
+    abrirVentana: '작은 창 열기',
+    copiar: '복사',
+    copiado: (p: string): string => `복사했습니다. ${p}로 붙여 넣으세요.`,
+    vaciar: '모두 비우기',
+    vaciarTitulo: '기록을 비울까요?',
+    vaciarTexto: '저장된 기록이 모두 지워집니다. 지금 복사된 내용은 클립보드에 남습니다.',
+    caracteres: (n: number): string => `${n}자`,
+  },
   codigos: {
     'copias.nube_sin_programa':
       '클라우드에 올리는 프로그램 rclone이 없습니다. 백업 › 설정 › 내 계정의 클라우드에서 내려받으세요.',

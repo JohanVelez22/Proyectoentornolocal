@@ -182,6 +182,39 @@ export const r21En: TextosR21 = {
     descripcion:
       'Backups of your projects, WolfCore Dev databases and settings in a synced folder, straight to your cloud (Google Drive, OneDrive, Dropbox, MEGA, pCloud or Box) or in S3-compatible storage. They never include .env, keys or node_modules.',
   },
+  portapapeles: {
+    lista: {
+      nombre: 'Clipboard',
+      descripcion:
+        'History of what you copy (text and images) to paste it again with a shortcut, on Windows, Linux and macOS.',
+    },
+    nombre: 'Clipboard',
+    cerrar: 'Close',
+    contador: (n: number): string => `${n} of 15`,
+    inactivo: 'History is off. Turn it on in Tools › Clipboard.',
+    vacio: 'Nothing yet. Copy some text or an image and it will show up here.',
+    imagen: (a: number, b: number): string => `Image ${a} × ${b}`,
+    eliminar: 'Delete',
+    pie: (p: string): string =>
+      `Pick with the arrows and Enter: it is copied and you paste it with ${p}.`,
+    activar: 'Keep what I copy',
+    activarAyuda: (n: number, a: string): string =>
+      `Keeps the last ${n} texts and images you copy, in any program. Open it with ${a} and pick one to paste it again.`,
+    atajoOcupado: (a: string): string =>
+      `Another program already uses ${a}: open the history with the button here.`,
+    noPersistente:
+      'System encryption is not available: the history is erased when WolfCore Dev closes.',
+    privacidad:
+      'It is stored encrypted on this computer and never leaves it. What a password manager marks as hidden is never stored.',
+    abrirVentana: 'Open the small window',
+    copiar: 'Copy',
+    copiado: (p: string): string => `Copied. Paste it with ${p}.`,
+    vaciar: 'Clear all',
+    vaciarTitulo: 'Clear the clipboard history?',
+    vaciarTexto:
+      'The whole saved history is erased. What is copied right now stays on the clipboard.',
+    caracteres: (n: number): string => `${n} characters`,
+  },
   codigos: {
     'copias.nube_sin_programa':
       'rclone, the program that uploads to the cloud, is missing. Download it in Backups › Set up › Cloud with your account.',

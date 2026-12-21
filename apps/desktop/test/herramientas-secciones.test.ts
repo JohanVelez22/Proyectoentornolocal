@@ -71,6 +71,7 @@ describe('Herramientas por secciones (D38a)', () => {
         'captura',
       ],
       sistema: [
+        'portapapeles',
         'limpiezaDisco',
         'saludDiscos',
         'tiempo',

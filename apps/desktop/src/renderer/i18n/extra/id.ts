@@ -2945,6 +2945,7 @@ export const idExtra: TextosParciales = {
         nombre: 'WSL',
         descripcion: 'Distribusi Linux dan terminal di dalamnya.',
       },
+      portapapeles: r21Id.portapapeles.lista,
       windowsSandbox: {
         nombre: 'Mesin uji',
         descripcion:

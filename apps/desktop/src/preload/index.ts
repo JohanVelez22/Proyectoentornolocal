@@ -59,6 +59,14 @@ const api: ApiEntorno = {
     preparar: (nombre, frase) => invocar('respaldoNube.preparar', nombre, frase),
     descartar: (archivo) => invocar('respaldoNube.descartar', archivo),
   },
+  portapapeles: {
+    estado: () => invocar('portapapeles.estado'),
+    activar: (si) => invocar('portapapeles.activar', si),
+    usar: (id) => invocar('portapapeles.usar', id),
+    borrar: (id) => invocar('portapapeles.borrar', id),
+    vaciar: (c) => invocar('portapapeles.vaciar', c),
+    abrirVentana: () => invocar('portapapeles.abrirVentana'),
+  },
   copias: {
     estado: () => invocar('copias.estado'),
     sugerencias: () => invocar('copias.sugerencias'),

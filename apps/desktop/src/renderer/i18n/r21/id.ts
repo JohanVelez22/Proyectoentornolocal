@@ -184,6 +184,36 @@ export const r21Id: TextosR21 = {
     descripcion:
       'Cadangan proyek, basis data WolfCore Dev, dan pengaturan Anda di folder tersinkron, langsung di cloud Anda (Google Drive, OneDrive, Dropbox, MEGA, pCloud, atau Box), atau di penyimpanan yang kompatibel S3. Tidak pernah berisi .env, kunci, atau node_modules.',
   },
+  portapapeles: {
+    lista: {
+      nombre: 'Papan klip',
+      descripcion:
+        'Riwayat yang Anda salin (teks dan gambar) untuk ditempel lagi dengan pintasan, di Windows, Linux, dan macOS.',
+    },
+    nombre: 'Papan klip',
+    cerrar: 'Tutup',
+    contador: (n: number): string => `${n} dari 15`,
+    inactivo: 'Riwayat mati. Nyalakan di Alat › Papan klip.',
+    vacio: 'Belum ada apa-apa. Salin teks atau gambar dan akan muncul di sini.',
+    imagen: (a: number, b: number): string => `Gambar ${a} × ${b}`,
+    eliminar: 'Hapus',
+    pie: (p: string): string => `Pilih dengan panah dan Enter: tersalin, lalu tempel dengan ${p}.`,
+    activar: 'Simpan yang saya salin',
+    activarAyuda: (n: number, a: string): string =>
+      `Menyimpan ${n} teks dan gambar terakhir yang Anda salin di program apa pun. Buka dengan ${a} lalu pilih satu untuk ditempel lagi.`,
+    atajoOcupado: (a: string): string =>
+      `${a} sudah dipakai program lain: buka riwayat dengan tombol di sini.`,
+    noPersistente: 'Enkripsi sistem tidak tersedia: riwayat terhapus saat WolfCore Dev ditutup.',
+    privacidad:
+      'Disimpan terenkripsi di komputer ini dan tidak pernah keluar. Yang ditandai tersembunyi oleh pengelola kata sandi tidak disimpan.',
+    abrirVentana: 'Buka jendela kecil',
+    copiar: 'Salin',
+    copiado: (p: string): string => `Tersalin. Tempel dengan ${p}.`,
+    vaciar: 'Kosongkan semua',
+    vaciarTitulo: 'Kosongkan riwayat?',
+    vaciarTexto: 'Seluruh riwayat tersimpan dihapus. Yang sedang tersalin tetap di papan klip.',
+    caracteres: (n: number): string => `${n} karakter`,
+  },
   codigos: {
     'copias.nube_sin_programa':
       'rclone, program pengunggah ke cloud, belum ada. Unduh di Cadangan › Atur › Cloud dengan akun Anda.',

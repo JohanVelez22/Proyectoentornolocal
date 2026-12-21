@@ -34,6 +34,7 @@ import {
   OptionsOutline,
   QrCode,
   Recording,
+  ClipboardOutline,
   Reader,
   Scan,
   Server,
@@ -141,6 +142,7 @@ const componentes: Record<Clave, Component> = {
   imagenATexto: defineAsyncComponent(() => import('../componentes/herramientas/ImagenATexto.vue')),
   textoAVoz: defineAsyncComponent(() => import('../componentes/herramientas/TextoAVoz.vue')),
   grabadorVoz: defineAsyncComponent(() => import('../componentes/herramientas/GrabadorVoz.vue')),
+  portapapeles: defineAsyncComponent(() => import('../componentes/herramientas/Portapapeles.vue')),
   grabadorTerminal: defineAsyncComponent(
     () => import('../componentes/herramientas/GrabadorTerminal.vue'),
   ),
@@ -229,6 +231,7 @@ const iconos: Record<string, Component> = {
   textoAVoz: VolumeHigh,
   vozATexto: Mic,
   grabadorVoz: Recording,
+  portapapeles: ClipboardOutline,
   grabadorTerminal: Film,
   captura: Camera,
   usoDisco: PieChart,

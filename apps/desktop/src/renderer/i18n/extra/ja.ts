@@ -2984,6 +2984,7 @@ export const jaExtra: TextosParciales = {
         nombre: 'WSL',
         descripcion: 'Linux ディストリビューションとその中のターミナル。',
       },
+      portapapeles: r21Ja.portapapeles.lista,
       windowsSandbox: {
         nombre: 'テストマシン',
         descripcion:

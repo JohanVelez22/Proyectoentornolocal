@@ -189,6 +189,39 @@ export const r21Fr: TextosR21 = {
     descripcion:
       'Sauvegardes de vos projets, des bases de WolfCore Dev et de vos réglages dans un dossier synchronisé, directement dans votre cloud (Google Drive, OneDrive, Dropbox, MEGA, pCloud ou Box) ou dans un stockage compatible S3. Jamais de .env, de clés ni de node_modules.',
   },
+  portapapeles: {
+    lista: {
+      nombre: 'Presse-papiers',
+      descripcion:
+        'Historique de ce que vous copiez (texte et images) pour le recoller avec un raccourci, sous Windows, Linux et macOS.',
+    },
+    nombre: 'Presse-papiers',
+    cerrar: 'Fermer',
+    contador: (n: number): string => `${n} sur 15`,
+    inactivo: 'L’historique est désactivé. Activez-le dans Outils › Presse-papiers.',
+    vacio: 'Rien pour l’instant. Copiez un texte ou une image et il apparaîtra ici.',
+    imagen: (a: number, b: number): string => `Image ${a} × ${b}`,
+    eliminar: 'Supprimer',
+    pie: (p: string): string =>
+      `Choisissez avec les flèches et Entrée : c’est copié et vous collez avec ${p}.`,
+    activar: 'Garder ce que je copie',
+    activarAyuda: (n: number, a: string): string =>
+      `Garde les ${n} derniers textes et images copiés, dans n’importe quel programme. Ouvrez-le avec ${a} et choisissez-en un pour le recoller.`,
+    atajoOcupado: (a: string): string =>
+      `Un autre programme utilise déjà ${a} : ouvrez l’historique avec le bouton ici.`,
+    noPersistente:
+      'Le chiffrement du système n’est pas disponible : l’historique s’efface à la fermeture de WolfCore Dev.',
+    privacidad:
+      'Il est stocké chiffré sur cet ordinateur et n’en sort jamais. Ce qu’un gestionnaire de mots de passe marque comme masqué n’est jamais gardé.',
+    abrirVentana: 'Ouvrir la petite fenêtre',
+    copiar: 'Copier',
+    copiado: (p: string): string => `Copié. Collez avec ${p}.`,
+    vaciar: 'Tout vider',
+    vaciarTitulo: 'Vider l’historique ?',
+    vaciarTexto:
+      'Tout l’historique enregistré est effacé. Ce qui est copié maintenant reste dans le presse-papiers.',
+    caracteres: (n: number): string => `${n} caractères`,
+  },
   codigos: {
     'copias.nube_sin_programa':
       'rclone, le programme qui envoie dans le cloud, est absent. Téléchargez-le dans Sauvegardes › Configurer › Cloud avec votre compte.',

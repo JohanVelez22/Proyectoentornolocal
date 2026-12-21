@@ -3004,6 +3004,7 @@ export const plExtra: TextosParciales = {
         nombre: 'WSL',
         descripcion: 'Dystrybucje Linuksa i terminal wewnątrz nich.',
       },
+      portapapeles: r21Pl.portapapeles.lista,
       windowsSandbox: {
         nombre: 'Maszyna testowa',
         descripcion:

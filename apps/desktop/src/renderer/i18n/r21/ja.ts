@@ -186,6 +186,37 @@ export const r21Ja: TextosR21 = {
     descripcion:
       'プロジェクト、WolfCore Dev のデータベース、設定のバックアップを、同期フォルダー、ご自身のクラウド（Google Drive、OneDrive、Dropbox、MEGA、pCloud、Box）、または S3 互換ストレージに保存します。.env、鍵、node_modules は含みません。',
   },
+  portapapeles: {
+    lista: {
+      nombre: 'クリップボード',
+      descripcion:
+        'コピーした内容（テキストと画像）の履歴。ショートカットで再び貼り付けられます。Windows、Linux、macOS で使えます。',
+    },
+    nombre: 'クリップボード',
+    cerrar: '閉じる',
+    contador: (n: number): string => `${n} / 15`,
+    inactivo: '履歴はオフです。ツール › クリップボード でオンにしてください。',
+    vacio: 'まだ何もありません。テキストや画像をコピーするとここに表示されます。',
+    imagen: (a: number, b: number): string => `画像 ${a} × ${b}`,
+    eliminar: '削除',
+    pie: (p: string): string => `矢印キーと Enter で選択：コピーされるので ${p} で貼り付けます。`,
+    activar: 'コピーした内容を保存',
+    activarAyuda: (n: number, a: string): string =>
+      `どのプログラムでコピーしたものでも、最新 ${n} 件のテキストと画像を保存します。${a} で開き、選んで再び貼り付けます。`,
+    atajoOcupado: (a: string): string =>
+      `${a} は他のプログラムが使用中です：ここのボタンで履歴を開いてください。`,
+    noPersistente: 'システムの暗号化が使えないため、WolfCore Dev を閉じると履歴は消えます。',
+    privacidad:
+      'このパソコンに暗号化して保存され、外部に送られることはありません。パスワード管理ソフトが非表示とした内容は保存しません。',
+    abrirVentana: '小さなウィンドウを開く',
+    copiar: 'コピー',
+    copiado: (p: string): string => `コピーしました。${p} で貼り付けます。`,
+    vaciar: 'すべて消去',
+    vaciarTitulo: '履歴を消去しますか？',
+    vaciarTexto:
+      '保存された履歴はすべて削除されます。今コピーしている内容はクリップボードに残ります。',
+    caracteres: (n: number): string => `${n} 文字`,
+  },
   codigos: {
     'copias.nube_sin_programa':
       'クラウドへアップロードするプログラム rclone がありません。バックアップ › 設定 › ご自身のアカウントのクラウド でダウンロードしてください。',

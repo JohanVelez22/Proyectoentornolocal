@@ -2895,6 +2895,7 @@ export const koExtra: TextosParciales = {
         nombre: 'WSL',
         descripcion: 'Linux 배포판과 그 안의 터미널.',
       },
+      portapapeles: r21Ko.portapapeles.lista,
       windowsSandbox: {
         nombre: '테스트 머신',
         descripcion:

@@ -186,6 +186,39 @@ export const r21It: TextosR21 = {
     descripcion:
       'Backup dei tuoi progetti, dei database di WolfCore Dev e delle impostazioni in una cartella sincronizzata, direttamente nel tuo cloud (Google Drive, OneDrive, Dropbox, MEGA, pCloud o Box) o in uno spazio compatibile S3. Mai .env, chiavi né node_modules.',
   },
+  portapapeles: {
+    lista: {
+      nombre: 'Appunti',
+      descripcion:
+        'Cronologia di ciò che copi (testo e immagini) per incollarlo di nuovo con una scorciatoia, su Windows, Linux e macOS.',
+    },
+    nombre: 'Appunti',
+    cerrar: 'Chiudi',
+    contador: (n: number): string => `${n} di 15`,
+    inactivo: 'La cronologia è spenta. Attivala in Strumenti › Appunti.',
+    vacio: 'Ancora niente. Copia un testo o un’immagine e apparirà qui.',
+    imagen: (a: number, b: number): string => `Immagine ${a} × ${b}`,
+    eliminar: 'Elimina',
+    pie: (p: string): string =>
+      `Scegli con le frecce e Invio: viene copiato e lo incolli con ${p}.`,
+    activar: 'Conserva ciò che copio',
+    activarAyuda: (n: number, a: string): string =>
+      `Conserva gli ultimi ${n} testi e immagini che copi, in qualsiasi programma. Aprila con ${a} e scegline uno da incollare di nuovo.`,
+    atajoOcupado: (a: string): string =>
+      `Un altro programma usa già ${a}: apri la cronologia con il pulsante qui.`,
+    noPersistente:
+      'La cifratura di sistema non è disponibile: la cronologia si cancella alla chiusura di WolfCore Dev.',
+    privacidad:
+      'È salvata cifrata su questo computer e non ne esce mai. Ciò che un gestore di password segna come nascosto non viene mai salvato.',
+    abrirVentana: 'Apri la finestrella',
+    copiar: 'Copia',
+    copiado: (p: string): string => `Copiato. Incollalo con ${p}.`,
+    vaciar: 'Svuota tutto',
+    vaciarTitulo: 'Svuotare la cronologia?',
+    vaciarTexto:
+      'Tutta la cronologia salvata viene cancellata. Ciò che è copiato ora resta negli appunti.',
+    caracteres: (n: number): string => `${n} caratteri`,
+  },
   codigos: {
     'copias.nube_sin_programa':
       'Manca rclone, il programma che carica nel cloud. Scaricalo in Backup › Configura › Cloud con il tuo account.',

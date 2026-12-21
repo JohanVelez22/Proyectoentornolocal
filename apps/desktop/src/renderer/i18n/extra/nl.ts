@@ -3042,6 +3042,7 @@ export const nlExtra: TextosParciales = {
         nombre: 'WSL',
         descripcion: 'Linux-distributies en een terminal erin.',
       },
+      portapapeles: r21Nl.portapapeles.lista,
       windowsSandbox: {
         nombre: 'Testmachine',
         descripcion:

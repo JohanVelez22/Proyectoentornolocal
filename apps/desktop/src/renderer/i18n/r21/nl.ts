@@ -187,6 +187,39 @@ export const r21Nl: TextosR21 = {
     descripcion:
       'Back-ups van uw projecten, WolfCore Dev-databases en instellingen in een gesynchroniseerde map, rechtstreeks in uw cloud (Google Drive, OneDrive, Dropbox, MEGA, pCloud of Box) of in S3-compatibele opslag. Nooit met .env, sleutels of node_modules.',
   },
+  portapapeles: {
+    lista: {
+      nombre: 'Klembord',
+      descripcion:
+        'Geschiedenis van wat u kopieert (tekst en afbeeldingen) om het opnieuw te plakken met een sneltoets, op Windows, Linux en macOS.',
+    },
+    nombre: 'Klembord',
+    cerrar: 'Sluiten',
+    contador: (n: number): string => `${n} van 15`,
+    inactivo: 'De geschiedenis staat uit. Zet hem aan via Gereedschap › Klembord.',
+    vacio: 'Nog niets. Kopieer een tekst of afbeelding en die verschijnt hier.',
+    imagen: (a: number, b: number): string => `Afbeelding ${a} × ${b}`,
+    eliminar: 'Verwijderen',
+    pie: (p: string): string =>
+      `Kies met de pijltjes en Enter: het wordt gekopieerd en u plakt met ${p}.`,
+    activar: 'Bewaar wat ik kopieer',
+    activarAyuda: (n: number, a: string): string =>
+      `Bewaart de laatste ${n} teksten en afbeeldingen die u in elk programma kopieert. Open met ${a} en kies er een om opnieuw te plakken.`,
+    atajoOcupado: (a: string): string =>
+      `Een ander programma gebruikt ${a} al: open de geschiedenis met de knop hier.`,
+    noPersistente:
+      'Systeemversleuteling is niet beschikbaar: de geschiedenis wordt gewist als WolfCore Dev sluit.',
+    privacidad:
+      'Wordt versleuteld op deze computer bewaard en verlaat hem nooit. Wat een wachtwoordbeheerder als verborgen markeert, wordt nooit bewaard.',
+    abrirVentana: 'Klein venster openen',
+    copiar: 'Kopiëren',
+    copiado: (p: string): string => `Gekopieerd. Plak met ${p}.`,
+    vaciar: 'Alles wissen',
+    vaciarTitulo: 'Geschiedenis wissen?',
+    vaciarTexto:
+      'De hele bewaarde geschiedenis wordt gewist. Wat nu gekopieerd is, blijft op het klembord.',
+    caracteres: (n: number): string => `${n} tekens`,
+  },
   codigos: {
     'copias.nube_sin_programa':
       'rclone, het programma dat naar de cloud uploadt, ontbreekt. Download het via Back-ups › Instellen › Cloud met uw account.',

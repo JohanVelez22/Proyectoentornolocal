@@ -187,6 +187,8 @@ export type EventosNucleo = {
   };
   /** Copias de seguridad (G3d): estado sin secretos (última, próxima, en curso). */
   'copias:estado': EstadoCopias;
+  /** El historial del portapapeles de WolfCore Dev cambió: la ventana vuelve a pedir su estado. */
+  'portapapeles:cambio': { version: number };
   /** El usuario hizo clic en la notificación nativa de este aviso: la interfaz navega a su acción. */
   'aviso:abrir': Aviso;
   /** Una muestra de rendimiento (solo mientras las métricas están iniciadas). */

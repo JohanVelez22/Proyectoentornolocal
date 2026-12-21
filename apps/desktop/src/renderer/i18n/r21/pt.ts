@@ -186,6 +186,38 @@ export const r21Pt: TextosR21 = {
     descripcion:
       'Cópias dos seus projetos, das bases do WolfCore Dev e da sua configuração numa pasta sincronizada, direto na sua nuvem (Google Drive, OneDrive, Dropbox, MEGA, pCloud ou Box) ou num armazenamento compatível com S3. Nunca levam .env, chaves nem node_modules.',
   },
+  portapapeles: {
+    lista: {
+      nombre: 'Área de transferência',
+      descripcion:
+        'Histórico do que você copia (texto e imagens) para colar de novo com um atalho, no Windows, Linux e macOS.',
+    },
+    nombre: 'Área de transferência',
+    cerrar: 'Fechar',
+    contador: (n: number): string => `${n} de 15`,
+    inactivo: 'O histórico está desligado. Ative-o em Ferramentas › Área de transferência.',
+    vacio: 'Ainda não há nada. Copie um texto ou uma imagem e aparecerá aqui.',
+    imagen: (a: number, b: number): string => `Imagem de ${a} × ${b}`,
+    eliminar: 'Excluir',
+    pie: (p: string): string => `Escolha com as setas e Enter: é copiado e você cola com ${p}.`,
+    activar: 'Guardar o que copio',
+    activarAyuda: (n: number, a: string): string =>
+      `Guarda os últimos ${n} textos e imagens que você copiar, em qualquer programa. Abra com ${a} e escolha um para colar de novo.`,
+    atajoOcupado: (a: string): string =>
+      `Outro programa já usa ${a}: abra o histórico pelo botão daqui.`,
+    noPersistente:
+      'A cifragem do sistema não está disponível: o histórico é apagado ao fechar o WolfCore Dev.',
+    privacidad:
+      'Fica cifrado neste computador e nunca sai dele. O que um gerenciador de senhas marca como oculto não é guardado.',
+    abrirVentana: 'Abrir a janelinha',
+    copiar: 'Copiar',
+    copiado: (p: string): string => `Copiado. Cole com ${p}.`,
+    vaciar: 'Esvaziar tudo',
+    vaciarTitulo: 'Esvaziar o histórico?',
+    vaciarTexto:
+      'Todo o histórico guardado é apagado. O que estiver copiado agora continua na área de transferência.',
+    caracteres: (n: number): string => `${n} caracteres`,
+  },
   codigos: {
     'copias.nube_sin_programa':
       'Falta o rclone, o programa que envia à nuvem. Baixe-o em Cópias › Configurar › Nuvem com sua conta.',

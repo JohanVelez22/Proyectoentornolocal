@@ -3095,6 +3095,7 @@ export const deExtra: TextosParciales = {
         nombre: 'WSL',
         descripcion: 'Linux-Distributionen und ein Terminal darin.',
       },
+      portapapeles: r21De.portapapeles.lista,
       windowsSandbox: {
         nombre: 'Testmaschine',
         descripcion:

@@ -86,6 +86,7 @@ export const TARJETAS_POR_SECCION: Record<SeccionHerramientas, readonly string[]
     'captura',
   ],
   sistema: [
+    'portapapeles',
     'limpiezaDisco',
     'saludDiscos',
     'tiempo',
@@ -160,6 +161,7 @@ export const CLAVES_TECNICAS: Readonly<Record<string, string>> = {
   imagenATexto: 'ocr tesseract',
   vozATexto: 'whisper stt srt',
   grabadorVoz: 'audio wav ogg opus mic eq podcast',
+  portapapeles: 'clipboard historial copiar pegar win+v ctrl+alt+v',
   grabadorTerminal: 'asciinema cast asciicast cmd powershell bash',
   textoAVoz: 'tts',
   miRed: 'ping ip lan wifi',

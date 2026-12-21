@@ -188,6 +188,39 @@ export const r21De: TextosR21 = {
     descripcion:
       'Sicherungen Ihrer Projekte, der WolfCore-Dev-Datenbanken und Ihrer Einstellungen in einem synchronisierten Ordner, direkt in Ihrer Cloud (Google Drive, OneDrive, Dropbox, MEGA, pCloud oder Box) oder in S3-kompatiblem Speicher. Nie mit .env, Schlüsseln oder node_modules.',
   },
+  portapapeles: {
+    lista: {
+      nombre: 'Zwischenablage',
+      descripcion:
+        'Verlauf von allem, was Sie kopieren (Text und Bilder), um es per Tastenkürzel erneut einzufügen – unter Windows, Linux und macOS.',
+    },
+    nombre: 'Zwischenablage',
+    cerrar: 'Schließen',
+    contador: (n: number): string => `${n} von 15`,
+    inactivo: 'Der Verlauf ist aus. Schalten Sie ihn unter Werkzeuge › Zwischenablage ein.',
+    vacio: 'Noch nichts da. Kopieren Sie einen Text oder ein Bild, dann erscheint es hier.',
+    imagen: (a: number, b: number): string => `Bild ${a} × ${b}`,
+    eliminar: 'Löschen',
+    pie: (p: string): string =>
+      `Mit Pfeiltasten und Eingabe wählen: Es wird kopiert, einfügen mit ${p}.`,
+    activar: 'Kopiertes behalten',
+    activarAyuda: (n: number, a: string): string =>
+      `Behält die letzten ${n} Texte und Bilder, die Sie in einem beliebigen Programm kopieren. Öffnen mit ${a}, dann eines wählen und erneut einfügen.`,
+    atajoOcupado: (a: string): string =>
+      `Ein anderes Programm nutzt bereits ${a}: Öffnen Sie den Verlauf mit der Schaltfläche hier.`,
+    noPersistente:
+      'Die Systemverschlüsselung ist nicht verfügbar: Der Verlauf wird beim Schließen von WolfCore Dev gelöscht.',
+    privacidad:
+      'Er wird verschlüsselt auf diesem Computer gespeichert und verlässt ihn nie. Was ein Passwortmanager als verborgen markiert, wird nie gespeichert.',
+    abrirVentana: 'Kleines Fenster öffnen',
+    copiar: 'Kopieren',
+    copiado: (p: string): string => `Kopiert. Einfügen mit ${p}.`,
+    vaciar: 'Alles leeren',
+    vaciarTitulo: 'Verlauf leeren?',
+    vaciarTexto:
+      'Der gesamte gespeicherte Verlauf wird gelöscht. Was gerade kopiert ist, bleibt in der Zwischenablage.',
+    caracteres: (n: number): string => `${n} Zeichen`,
+  },
   codigos: {
     'copias.nube_sin_programa':
       'rclone, das Programm zum Hochladen in die Cloud, fehlt. Laden Sie es unter Sicherungen › Einrichten › Cloud mit Ihrem Konto herunter.',

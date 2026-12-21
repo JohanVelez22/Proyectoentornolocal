@@ -185,6 +185,36 @@ export const r21Tr: TextosR21 = {
     descripcion:
       'Projelerinizin, WolfCore Dev veritabanlarının ve ayarlarınızın yedekleri; eşitlenen bir klasörde, doğrudan bulutunuzda (Google Drive, OneDrive, Dropbox, MEGA, pCloud veya Box) ya da S3 uyumlu depolamada. Asla .env, anahtar veya node_modules içermez.',
   },
+  portapapeles: {
+    lista: {
+      nombre: 'Pano',
+      descripcion:
+        'Kopyaladıklarınızın (metin ve görsel) geçmişi; kısayolla yeniden yapıştırmak için. Windows, Linux ve macOS’ta.',
+    },
+    nombre: 'Pano',
+    cerrar: 'Kapat',
+    contador: (n: number): string => `${n} / 15`,
+    inactivo: 'Geçmiş kapalı. Araçlar › Pano bölümünden açın.',
+    vacio: 'Henüz bir şey yok. Bir metin veya görsel kopyalayın, burada görünür.',
+    imagen: (a: number, b: number): string => `Görsel ${a} × ${b}`,
+    eliminar: 'Sil',
+    pie: (p: string): string => `Oklar ve Enter ile seçin: kopyalanır, ${p} ile yapıştırırsınız.`,
+    activar: 'Kopyaladıklarımı sakla',
+    activarAyuda: (n: number, a: string): string =>
+      `Herhangi bir programda kopyaladığınız son ${n} metin ve görseli saklar. ${a} ile açıp yeniden yapıştırmak için birini seçin.`,
+    atajoOcupado: (a: string): string =>
+      `${a} kısayolunu başka bir program kullanıyor: geçmişi buradaki düğmeyle açın.`,
+    noPersistente: 'Sistem şifrelemesi yok: WolfCore Dev kapanınca geçmiş silinir.',
+    privacidad:
+      'Bu bilgisayarda şifreli saklanır ve dışarı çıkmaz. Parola yöneticisinin gizli işaretlediği içerik saklanmaz.',
+    abrirVentana: 'Küçük pencereyi aç',
+    copiar: 'Kopyala',
+    copiado: (p: string): string => `Kopyalandı. ${p} ile yapıştırın.`,
+    vaciar: 'Tümünü temizle',
+    vaciarTitulo: 'Geçmiş temizlensin mi?',
+    vaciarTexto: 'Kaydedilen tüm geçmiş silinir. Şu an kopyalı olan panoda kalır.',
+    caracteres: (n: number): string => `${n} karakter`,
+  },
   codigos: {
     'copias.nube_sin_programa':
       'Buluta yükleyen program rclone eksik. Yedekler › Ayarla › Kendi hesabınızla bulut bölümünden indirin.',

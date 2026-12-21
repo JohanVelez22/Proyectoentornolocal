@@ -9,6 +9,7 @@ import {
   clipboard,
   dialog,
   globalShortcut,
+  Menu,
   Notification,
   ipcMain,
   nativeTheme,
@@ -42,6 +43,8 @@ import { Notificador } from './notificaciones';
 import { AvisosAgenda } from './avisosAgenda';
 import { GestorAlarmas, registrarIpcAlarma } from './ventanaAlarma';
 import { crearVentanaAlarma } from './ventanaAlarmaElectron';
+import { crearPortapapeles, type ControlPortapapeles } from './portapapelesElectron';
+import { entradasMenuOrtografia, idiomasCorrector, textosMenuOrtografia } from './menuOrtografia';
 import { avisoCorreoPausado, mensajeCorreoAlarma, mensajeCorreoAviso } from './correoP4';
 import { textosP4Main } from '../shared/textosP4';
 import { textoAviso } from '../shared/textosAvisos';
@@ -235,12 +238,25 @@ function aplicarTema(tema: TemaUi): void {
   nativeTheme.themeSource = tema === 'sistema' ? 'system' : temaEsOscuro(tema) ? 'dark' : 'light';
 }
 
+/** El corrector sigue el idioma de la interfaz (si el sistema lo tiene); nunca rompe nada. */
+function corregirEnIdioma(): void {
+  if (process.platform === 'darwin' || !ventana) return; // macOS elige solo el idioma.
+  try {
+    const s = ventana.webContents.session;
+    const l = idiomasCorrector(idioma, s.availableSpellCheckerLanguages);
+    if (l.length) s.setSpellCheckerLanguages(l);
+  } catch {
+    /* sin corrector en este sistema */
+  }
+}
+
 /** Tema e idioma elegidos en la interfaz: ventana, bandeja y diálogos nativos. */
 function aplicarPreferencias(p: PreferenciasUi): void {
   aplicarTema(p.tema);
   const cambio = p.idioma !== idioma;
   idioma = p.idioma;
   formatoHora = p.formatoHora;
+  if (cambio) corregirEnIdioma();
   if (cambio && bandeja && accionesBandeja) {
     menuBandeja(bandeja, accionesBandeja, textosMain(idioma), workspacesBandeja);
     // El texto del icono también va en el idioma elegido.
@@ -330,6 +346,27 @@ function crearVentana(rutas: Rutas, alLista: () => void): BrowserWindow {
   });
   aplicarIcono(v);
   v.setMenuBarVisibility(false);
+  // Corrector de ortografía (chat con IA y demás campos): menú con sugerencias al hacer clic derecho.
+  v.webContents.on('context-menu', (_e, d) => {
+    const entradas = entradasMenuOrtografia(d, textosMenuOrtografia(idioma));
+    if (!entradas) return;
+    Menu.buildFromTemplate(
+      entradas.map((x) =>
+        x.tipo === 'separador'
+          ? { type: 'separator' as const }
+          : x.tipo === 'sugerencia'
+            ? { label: x.texto, click: () => v.webContents.replaceMisspelling(x.texto) }
+            : x.tipo === 'nada'
+              ? { label: x.texto, enabled: false }
+              : x.tipo === 'agregar'
+                ? {
+                    label: x.texto,
+                    click: () => v.webContents.session.addWordToSpellCheckerDictionary(x.palabra),
+                  }
+                : { label: x.texto, role: x.rol, enabled: x.activo },
+      ),
+    ).popup({ window: v });
+  });
   // Permisos de la página: el micrófono solo para audio (voz a texto), nunca cámara ni pantalla.
   instalarPermisosPrincipal(v.webContents.session, urlPropia);
   // La ventana de presentación decide cuándo se muestra (cuando esta está lista y la animación acabó).
@@ -536,6 +573,8 @@ const ordenes = crearOrdenes({
 // el userData de Electron dentro de ella ANTES del candado de instancia única: la carpeta real no se
 // lee ni se escribe. Lo que se usa queda en el registro y en el título de la ventana.
 let carpetaDatos: string | null = null;
+/** Portapapeles de WolfCore Dev: se suelta el atajo y la vigilancia al salir. */
+let portapapeles: ControlPortapapeles | null = null;
 let errorCarpetaDatos: string | null = null;
 try {
   carpetaDatos = carpetaDatosDeEntorno(process.env, rutaBasePorDefecto());
@@ -582,6 +621,7 @@ if (errorCarpetaDatos !== null) {
   // Último recurso: pase lo que pase, el atajo global no queda registrado al salir.
   app.on('will-quit', () => {
     captura?.liberar();
+    portapapeles?.cerrar();
     void grabacion?.liberar();
   });
   // Cierre iniciado por el sistema u otra vía (no por nuestro diálogo): se apaga todo.
@@ -681,6 +721,7 @@ if (errorCarpetaDatos !== null) {
     presentacion = control;
     const v = crearVentana(n.rutas, () => control.principalLista());
     ventana = v;
+    corregirEnIdioma();
     if (carpetaDatos) {
       // Que se vea siempre con qué carpeta corre esta ventana.
       const titulo = `WolfCore Dev — ${textosMain(idioma).carpetaDatosAislada}: ${carpetaDatos}`;
@@ -836,6 +877,14 @@ if (errorCarpetaDatos !== null) {
       abrirAgenda: mostrarVentana,
     });
     registrarIpcAlarma(ipcMain, gestorAlarmas, (emisor) => ventanaAlarma.esDe(emisor));
+    // Portapapeles de WolfCore Dev: historial propio (texto e imágenes) y su ventanita con atajo.
+    portapapeles = crearPortapapeles({
+      carpetaPreload: join(__dirname, '../preload'),
+      carpetaRenderer: join(__dirname, '../renderer'),
+      archivo: join(app.getPath('userData'), 'portapapeles.bin'),
+      idioma: () => idioma ?? 'es',
+      avisar: (version) => n.eventos.emit('portapapeles:cambio', { version }),
+    });
     n.eventos.on('agenda:aviso', (a) => {
       let enVentana = false;
       try {
@@ -1004,6 +1053,7 @@ if (errorCarpetaDatos !== null) {
         // seleccionado. La ruta la entrega el núcleo; la ventana nunca aporta una.
         mostrarEnCarpeta: (ruta) => shell.showItemInFolder(ruta),
         ventanaRevision: prepararRevision(n, () => ventana),
+        ...(portapapeles ? { portapapeles } : {}),
         vistaViva: crearVistaViva(
           () => ventana,
           (e) => n.eventos.emit('vista:estado', e),

@@ -47,6 +47,8 @@ export default defineConfig({
           grabadora: resolve(__dirname, 'src/preload/grabadora.ts'),
           // Y el de la ventana emergente de la alarma (P4b).
           alarma: resolve(__dirname, 'src/preload/alarma.ts'),
+          // La ventanita del portapapeles de WolfCore Dev.
+          portapapeles: resolve(__dirname, 'src/preload/portapapeles.ts'),
         },
         output: { format: 'cjs', entryFileNames: '[name].cjs' },
       },
@@ -67,6 +69,7 @@ export default defineConfig({
           grabadora: resolve(__dirname, 'src/renderer/grabadora/index.html'),
           // Y la ventana emergente de la alarma (P4b).
           alarma: resolve(__dirname, 'src/renderer/alarma/index.html'),
+          portapapeles: resolve(__dirname, 'src/renderer/portapapeles/index.html'),
         },
       },
     },

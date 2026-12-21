@@ -2939,6 +2939,7 @@ export const trExtra: TextosParciales = {
         nombre: 'WSL',
         descripcion: 'Linux dağıtımları ve içlerinde bir terminal.',
       },
+      portapapeles: r21Tr.portapapeles.lista,
       windowsSandbox: {
         nombre: 'Test makinesi',
         descripcion:

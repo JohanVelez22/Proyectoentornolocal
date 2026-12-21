@@ -105,6 +105,7 @@ import {
 } from './diagramaExportar';
 import type { ServicioCaptura } from './captura';
 import type { ServicioGrabacion } from './grabacion';
+import type { ControlPortapapeles } from './portapapelesElectron';
 import { manualEmbebido } from './manualLobo';
 import { SECRETOS_NO_DISPONIBLES, type AlmacenSecretos } from './secretos';
 import { MANEJADORES_GRABADOR_TERMINAL } from './grabadorTerminalIpc';
@@ -883,6 +884,8 @@ export interface OpcionesIpc {
   mostrarEnCarpeta?: (ruta: string) => void;
   /** «Revisar mi proyecto»: la ventana de inicio de sesión (sin ella, nada que continuar). */
   ventanaRevision?: VentanaRevision;
+  /** Portapapeles de WolfCore Dev (sin él, sus canales responden con un error). */
+  portapapeles?: ControlPortapapeles;
   /** El sitio en vivo de «Editar con IA» (sin ella, no se dibuja nada). */
   vistaViva?: VistaViva;
 }
@@ -911,6 +914,8 @@ type Contexto = ApiSistema & {
   conversacion: () => ConversacionWhatsApp;
   captura: CapturaIpc;
   grabacion: GrabacionIpc;
+  /** Portapapeles de WolfCore Dev; lanza si no está disponible (pruebas). */
+  portapapeles: () => ControlPortapapeles;
   seguimientos: Seguimientos;
   contenedores: SeguimientosContenedores;
   /** webContents que hizo la llamada (para atar los seguimientos de registros). */
@@ -4185,6 +4190,19 @@ const TABLA: Record<RutaIpc, Manejador> = {
       factor: factorMejora(factor),
     }),
   // ---- Captura de pantalla (D35) ----
+  // ---- Portapapeles de WolfCore Dev: el contenido no sale de este proceso salvo a la ventana ----
+  'portapapeles.estado': (_n, s) => s.portapapeles().estado(),
+  'portapapeles.activar': (_n, s, si) => {
+    if (typeof si !== 'boolean') throw new Error('Argumento no válido: activar');
+    return s.portapapeles().activar(si);
+  },
+  'portapapeles.usar': (_n, s, id) => s.portapapeles().usar(id),
+  'portapapeles.borrar': (_n, s, id) => s.portapapeles().borrar(id),
+  'portapapeles.vaciar': (_n, s, c) => {
+    confirmado(c);
+    return s.portapapeles().vaciar();
+  },
+  'portapapeles.abrirVentana': (_n, s) => s.portapapeles().abrir(),
   'captura.leer': (_n, s) => s.captura.estadoUi(),
   // El atajo se registra ANTES de guardarlo: si otro programa lo usa no se pisa ni se guarda.
   'captura.guardarConfig': async (n, s, cambios) => {
@@ -5379,6 +5397,10 @@ export function registrarIpc(
     },
     captura: opciones.captura ?? CAPTURA_NO_DISPONIBLE,
     grabacion: opciones.grabacion ?? SIN_GRABACION_IPC,
+    portapapeles: () => {
+      if (!opciones.portapapeles) throw new Error('El portapapeles no está disponible.');
+      return opciones.portapapeles;
+    },
     seguimientos,
     contenedores,
     carpetaProyectosPorDefecto:

@@ -170,6 +170,34 @@ export const r21Zh: TextosR21 = {
     descripcion:
       '将您的项目、WolfCore Dev 数据库和设置备份到同步文件夹、直接备份到您的云盘（Google Drive、OneDrive、Dropbox、MEGA、pCloud 或 Box），或 S3 兼容存储。绝不包含 .env、密钥或 node_modules。',
   },
+  portapapeles: {
+    lista: {
+      nombre: '剪贴板',
+      descripcion:
+        '记录您复制的内容（文字和图片），可用快捷键再次粘贴，适用于 Windows、Linux 和 macOS。',
+    },
+    nombre: '剪贴板',
+    cerrar: '关闭',
+    contador: (n: number): string => `${n} / 15`,
+    inactivo: '历史记录已关闭。请在 工具 › 剪贴板 中开启。',
+    vacio: '还没有内容。复制文字或图片后会显示在这里。',
+    imagen: (a: number, b: number): string => `图片 ${a} × ${b}`,
+    eliminar: '删除',
+    pie: (p: string): string => `用方向键和回车选择：复制后用 ${p} 粘贴。`,
+    activar: '保存我复制的内容',
+    activarAyuda: (n: number, a: string): string =>
+      `保存您在任何程序中最近复制的 ${n} 条文字和图片。用 ${a} 打开，选一条即可再次粘贴。`,
+    atajoOcupado: (a: string): string => `${a} 已被其他程序占用：请用这里的按钮打开历史记录。`,
+    noPersistente: '系统加密不可用：关闭 WolfCore Dev 时历史记录会被清除。',
+    privacidad: '加密保存在本机，绝不外传。密码管理器标记为隐藏的内容不会保存。',
+    abrirVentana: '打开小窗口',
+    copiar: '复制',
+    copiado: (p: string): string => `已复制。用 ${p} 粘贴。`,
+    vaciar: '全部清空',
+    vaciarTitulo: '清空历史记录？',
+    vaciarTexto: '已保存的历史记录将全部删除。当前复制的内容仍在剪贴板中。',
+    caracteres: (n: number): string => `${n} 个字符`,
+  },
   codigos: {
     'copias.nube_sin_programa':
       '缺少用于上传到云端的程序 rclone。请在 备份 › 配置 › 使用您账号的云盘 中下载。',

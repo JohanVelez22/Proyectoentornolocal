@@ -2820,6 +2820,7 @@ export const hiExtra: TextosParciales = {
         nombre: 'WSL',
         descripcion: 'Linux वितरण और उनके भीतर टर्मिनल।',
       },
+      portapapeles: r21Hi.portapapeles.lista,
       windowsSandbox: {
         nombre: 'टेस्ट मशीन',
         descripcion:
