@@ -32,7 +32,7 @@ export interface CifradoSeguro {
  * `telegram` (token del bot de Telegram, que viaja en la ruta de cada URL de su API) o
  * `whatsapp` (token de Meta), `whatsapp:waha` (clave del WAHA de este equipo) y `whatsapp:secreto`
  * (App Secret de Meta, con el que se comprueba la firma de cada mensaje) o
- * `copias:<s3-clave|s3-secreta|contrasena>` (claves de S3 y contraseña recordada de las copias
+ * `copias:<s3-clave|s3-secreta|contrasena|nube>` (claves de S3, contraseña recordada y sesión de la nube de las copias
  * de seguridad, G3d) o `ssh:<16 hex>` (contraseña de un host de la terminal remota, solo si la
  * persona pidió recordarla) o `asciinema:<16 hex>` (install-id con el que se sube a un servidor de
  * asciinema; uno por servidor, el hex sale del origen) u `omniroute` (clave que WolfCore Dev genera
@@ -56,7 +56,7 @@ export type IdSecreto =
   | `smtp:${string}`
   | `tunel:${string}`
   | `http:${string}`
-  | `copias:${'s3-clave' | 's3-secreta' | 'contrasena'}`;
+  | `copias:${'s3-clave' | 's3-secreta' | 'contrasena' | 'nube'}`;
 
 /** Lo único que ve el renderer de un secreto: si hay uno y sus 4 últimos caracteres. */
 export interface EstadoSecreto {
@@ -101,7 +101,9 @@ const ID_HOST_SSH = /^[a-f0-9]{16}$/;
 const VALOR_ASCIINEMA = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
 
 /** Secretos de las copias de seguridad (G3d). */
-const IDS_COPIAS = new Set(['s3-clave', 's3-secreta', 'contrasena']);
+const IDS_COPIAS = new Set(['s3-clave', 's3-secreta', 'contrasena', 'nube']);
+/** Sesión de la nube de las copias: base64url del JSON de su sección de rclone (tokens largos). */
+const VALOR_NUBE = /^[A-Za-z0-9_-]{8,16384}$/;
 /** La contraseña de las copias: UTF-8 de 10 a 1024 caracteres, sin saltos de línea ni NUL. */
 const contrasenaValida = (v: string): boolean =>
   [...v].length >= 10 && v.length <= 1024 && !SURROGADO_SUELTO.test(v) && !/[\r\n\0]/.test(v);
@@ -249,6 +251,8 @@ export class AlmacenSecretos {
       if (!valorHttpValido(v)) throw new Error(MENSAJE_VALOR);
     } else if (esContrasena) {
       if (!contrasenaValida(v)) throw new Error(MENSAJE_VALOR);
+    } else if (id === 'copias:nube') {
+      if (!VALOR_NUBE.test(v)) throw new Error(MENSAJE_VALOR);
     } else if (!(id.startsWith('smtp:') ? VALOR_SMTP : VALOR_VALIDO).test(v)) {
       throw new Error(MENSAJE_VALOR);
     }

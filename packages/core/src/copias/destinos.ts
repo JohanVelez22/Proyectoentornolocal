@@ -4,6 +4,16 @@ import path from 'node:path';
 import { ErrorWolf } from '../errores';
 import { comprobarCarpetaNube } from '../respaldoNube/respaldoNube';
 import { leerNombre } from './nombres';
+import {
+  bytesLocal,
+  ClienteRclone,
+  errorDeRclone,
+  leerListado,
+  PLAZO_CORTO_MS,
+  PLAZO_LARGO_MS,
+  TIPO_RCLONE,
+  type DepsNube,
+} from './nube';
 import { ClienteS3, type CredencialesS3, type OpcionesClienteS3 } from './s3';
 import type { DestinoCopias } from './tipos';
 
@@ -129,16 +139,105 @@ class AlmacenS3 implements Almacen {
   }
 }
 
+/** Códigos de salida de rclone: 3 = carpeta inexistente, 4 = archivo inexistente. */
+const SIN_CARPETA = 3;
+const SIN_ARCHIVO = 4;
+
+class AlmacenNube implements Almacen {
+  constructor(
+    private readonly cliente: ClienteRclone,
+    private readonly carpeta: string,
+  ) {}
+
+  private ruta(nombre?: string): string {
+    return `wolf:${this.carpeta}${nombre === undefined ? '' : `/${exigirNombre(nombre)}`}`;
+  }
+
+  private async exigir(args: string[], plazo = PLAZO_CORTO_MS): Promise<string> {
+    const r = await this.cliente.orden(args, plazo);
+    if (r.codigo !== 0) throw errorDeRclone(r);
+    return r.salida;
+  }
+
+  async probar(): Promise<void> {
+    // Crear la carpeta (si ya existe no pasa nada) prueba la sesión y el permiso de escritura.
+    await this.exigir(['mkdir', this.ruta()]);
+    await this.exigir(['lsjson', this.ruta(), '--files-only', '--no-mimetype']);
+  }
+
+  async listar(): Promise<{ nombre: string; bytes: number }[]> {
+    const r = await this.cliente.orden(
+      ['lsjson', this.ruta(), '--files-only', '--no-mimetype', '--no-modtime'],
+      PLAZO_CORTO_MS,
+    );
+    if (r.codigo === SIN_CARPETA) return [];
+    if (r.codigo !== 0) throw errorDeRclone(r);
+    return leerListado(r.salida);
+  }
+
+  private async tamano(nombre: string): Promise<number | null> {
+    const r = await this.cliente.orden(
+      ['lsjson', this.ruta(nombre), '--files-only', '--no-mimetype', '--no-modtime'],
+      PLAZO_CORTO_MS,
+    );
+    if (r.codigo === SIN_CARPETA || r.codigo === SIN_ARCHIVO) return null;
+    if (r.codigo !== 0) throw errorDeRclone(r);
+    return leerListado(r.salida).find((x) => x.nombre === nombre)?.bytes ?? null;
+  }
+
+  async subir(archivo: string, nombre: string): Promise<void> {
+    const bytes = await bytesLocal(archivo);
+    await this.exigir(['copyto', archivo, this.ruta(nombre)], PLAZO_LARGO_MS);
+    // rclone ya compara la huella al subir donde el servicio la da; además, el tamaño final.
+    if ((await this.tamano(nombre)) !== bytes) {
+      await this.borrar(nombre).catch(() => undefined);
+      throw new ErrorWolf('copias.verificacion', 'La copia no pasó la verificación.');
+    }
+  }
+
+  async bajar(nombre: string, destino: string, tope?: number): Promise<void> {
+    const bytes = await this.tamano(nombre);
+    if (bytes === null) throw new ErrorWolf('copias.no_encontrada', 'La copia no existe.');
+    if (tope !== undefined && bytes > tope) {
+      throw new ErrorWolf('copias.copia_danada', 'La copia está dañada o fue modificada.');
+    }
+    await this.exigir(['copyto', this.ruta(nombre), destino], PLAZO_LARGO_MS);
+    const bajados = await bytesLocal(destino);
+    if (bajados !== bytes || (tope !== undefined && bajados > tope)) {
+      await rm(destino, { force: true }).catch(() => undefined);
+      throw new ErrorWolf('copias.copia_danada', 'La copia está dañada o fue modificada.');
+    }
+  }
+
+  async borrar(nombre: string): Promise<void> {
+    const r = await this.cliente.orden(['deletefile', this.ruta(nombre)], PLAZO_CORTO_MS);
+    if (r.codigo !== 0 && r.codigo !== SIN_ARCHIVO && r.codigo !== SIN_CARPETA) {
+      throw errorDeRclone(r);
+    }
+  }
+}
+
 export interface DepsAlmacen {
   baseDatos: string;
   sha256: (archivo: string) => Promise<string>;
   /** Claves de S3 (del almacén de secretos); null si faltan. */
   credenciales: () => Promise<CredencialesS3 | null>;
   opcionesS3?: OpcionesClienteS3;
+  /** rclone y la cuenta de la nube; ausente si la app no lo ofrece. */
+  nube?: DepsNube;
 }
 
 export async function crearAlmacen(destino: DestinoCopias, d: DepsAlmacen): Promise<Almacen> {
   if (destino.tipo === 'carpeta') return new AlmacenCarpeta(destino.ruta, d.baseDatos, d.sha256);
+  if (destino.tipo === 'nube') {
+    if (!d.nube) throw new ErrorWolf('copias.nube_sin_programa', 'Falta el programa de la nube.');
+    const seccion = await d.nube.leerSeccion();
+    // La cuenta conectada debe ser del servicio elegido: nunca se sube a otra nube por error.
+    if (seccion?.['type'] !== TIPO_RCLONE[destino.servicio]) {
+      throw new ErrorWolf('copias.nube_sin_cuenta', 'Conecte primero su cuenta de la nube.');
+    }
+    return new AlmacenNube(new ClienteRclone(d.nube), destino.carpeta);
+  }
   const cred = await d.credenciales();
   if (!cred) throw new ErrorWolf('copias.s3_sin_claves', 'Faltan las claves de acceso de S3.');
   return new AlmacenS3(new ClienteS3(destino, cred, d.opcionesS3));

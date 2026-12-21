@@ -70,6 +70,14 @@ const api: ApiEntorno = {
     olvidarContrasena: () => invocar('copias.olvidarContrasena'),
     probar: (destino) =>
       destino === undefined ? invocar('copias.probar') : invocar('copias.probar', destino),
+    programaNube: () => invocar('copias.programaNube'),
+    instalarProgramaNube: () => invocar('copias.instalarProgramaNube'),
+    conectarNube: (servicio, credenciales) =>
+      credenciales === undefined
+        ? invocar('copias.conectarNube', servicio)
+        : invocar('copias.conectarNube', servicio, credenciales),
+    cancelarConexionNube: () => invocar('copias.cancelarConexionNube'),
+    desconectarNube: () => invocar('copias.desconectarNube'),
     hacer: (o) => invocar('copias.hacer', o ?? {}),
     hacerProyecto: (sitioId, o) => invocar('copias.hacerProyecto', sitioId, o ?? {}),
     hacerBase: (motor, base, o) => invocar('copias.hacerBase', motor, base, o ?? {}),

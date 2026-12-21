@@ -5,6 +5,8 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  rmSync,
+  statSync,
   writeFileSync,
 } from 'node:fs';
 import { rm } from 'node:fs/promises';
@@ -29,6 +31,14 @@ import {
 } from '../src/copias/tipos';
 import { ErrorWolf } from '../src/errores';
 import { servidorS3Falso } from './s3-falso';
+import {
+  codificarSeccion,
+  decodificarSeccion,
+  leerSeccionIni,
+  validarCarpetaNube,
+  type EjecutarRclone,
+  type ResultadoRclone,
+} from '../src/copias/nube';
 
 /**
  * Copias de seguridad (G3d) de punta a punta con carpetas TEMPORALES: la «nube» es una carpeta
@@ -877,6 +887,173 @@ describe('S3 de punta a punta (servidor falso en 127.0.0.1)', () => {
     } finally {
       await s3.cerrar();
     }
+  });
+});
+
+describe('nube con la cuenta de la persona (rclone simulado)', () => {
+  /**
+   * Un rclone falso: la «nube» es una carpeta de la prueba y cada orden se interpreta aquí. Nunca
+   * se lanza rclone ni se abre el navegador ni se usa una cuenta real.
+   */
+  function rcloneFalso(o: { renovar?: boolean; fallo?: Partial<ResultadoRclone> } = {}) {
+    const ordenes: string[][] = [];
+    const vistos: string[] = [];
+    const ej: EjecutarRclone = async (_exe, args, op) => {
+      ordenes.push(args);
+      const i = args.indexOf('--config');
+      const conf = i >= 0 ? args[i + 1]! : '';
+      const ok = (salida = ''): ResultadoRclone => ({ codigo: 0, salida, error: '' });
+      if (args[0] === 'obscure')
+        return ok(`ofus${Buffer.from(op.entrada ?? '').toString('hex')}\n`);
+      if (args[0] === 'config' && args[1] === 'create') {
+        writeFileSync(
+          conf,
+          `[wolf]\ntype = ${args[3]}\n${args[4]?.startsWith('scope=') ? 'scope = drive.file\n' : ''}token = {"access_token":"a1","refresh_token":"r1"}\n`,
+        );
+        return ok();
+      }
+      const texto = readFileSync(conf, 'utf8');
+      vistos.push(texto);
+      if (o.fallo) return { codigo: 1, salida: '', error: '', ...o.fallo };
+      if (o.renovar) writeFileSync(conf, texto.replace('"a1"', '"a2"'));
+      const local = (r: string): string => path.join(nube, ...r.replace(/^wolf:/, '').split('/'));
+      if (args[0] === 'mkdir') {
+        mkdirSync(local(args[1]!), { recursive: true });
+        return ok();
+      }
+      if (args[0] === 'lsjson') {
+        const r = local(args[1]!);
+        if (!existsSync(r)) return { codigo: 3, salida: '', error: 'directory not found' };
+        if (!statSync(r).isDirectory())
+          return ok(JSON.stringify([{ Name: path.basename(r), Size: statSync(r).size }]));
+        return ok(
+          JSON.stringify(
+            readdirSync(r).map((n) => ({ Name: n, Size: statSync(path.join(r, n)).size })),
+          ),
+        );
+      }
+      if (args[0] === 'copyto') {
+        const [de, a] = [args[1]!, args[2]!];
+        const origen = de.startsWith('wolf:') ? local(de) : de;
+        const destino = a.startsWith('wolf:') ? local(a) : a;
+        mkdirSync(path.dirname(destino), { recursive: true });
+        copyFileSync(origen, destino);
+        return ok();
+      }
+      if (args[0] === 'deletefile') {
+        const r = local(args[1]!);
+        if (!existsSync(r)) return { codigo: 4, salida: '', error: 'not found' };
+        rmSync(r);
+        return ok();
+      }
+      return { codigo: 1, salida: '', error: 'orden desconocida' };
+    };
+    return { ej, ordenes, vistos };
+  }
+
+  const conNube = (ej: EjecutarRclone): ServicioCopias =>
+    new ServicioCopias({
+      ...deps,
+      nube: { ejecutable: async () => 'C:/falso/rclone.exe', ejecutar: ej },
+    });
+
+  it('Google Drive: conecta en el navegador, sube, lista, rota y restaura; la sesión no sale del almacén', async () => {
+    const f = rcloneFalso();
+    const s = conNube(f.ej);
+    await s.guardarConfig({
+      destino: { tipo: 'nube', servicio: 'google-drive', carpeta: 'Mis copias' },
+    });
+    expect(await codigo(s.probar())).toBe('copias.nube_sin_cuenta');
+    const e = await s.conectarNube('google-drive');
+    expect(e.nube.servicio).toBe('google-drive');
+    // Solo acceso a lo que crea la app, no a todo el Drive.
+    expect(f.ordenes.at(-1)).toContain('scope=drive.file');
+    expect(JSON.stringify(e)).not.toContain('r1');
+    expect(JSON.stringify(config)).not.toContain('r1');
+    await s.probar();
+    const r = await s.hacerCopia({ origen: 'manual' });
+    expect(readdirSync(path.join(nube, 'Mis copias'))).toEqual([r.nombre]);
+    expect((await s.listar()).map((x) => x.nombre)).toEqual([r.nombre]);
+    const v = await s.prepararRestauracion(r.nombre);
+    expect(v.archivos).toBe(6);
+    await s.descartar();
+    // El archivo de configuración de cada orden se borra: no queda ninguna sesión en el disco.
+    expect(readdirSync(path.join(datos, 'tmp')).filter((n) => n.endsWith('.conf'))).toEqual([]);
+    // Nunca se usa la configuración de rclone de la persona: siempre la propia.
+    for (const a of f.ordenes) if (a[0] !== 'obscure') expect(a).toContain('--config');
+  });
+
+  it('si rclone renueva el token, se guarda el nuevo (OneDrive lo cambia en cada uso)', async () => {
+    const f = rcloneFalso({ renovar: true });
+    const s = conNube(f.ej);
+    await s.guardarConfig({ destino: { tipo: 'nube', servicio: 'onedrive', carpeta: 'Copias' } });
+    await s.conectarNube('onedrive');
+    await s.probar();
+    expect(decodificarSeccion(secretos.get('nube')!)?.['token']).toContain('"a2"');
+  });
+
+  it('MEGA: comprueba la cuenta antes de guardarla; la contraseña nunca va en la orden', async () => {
+    const f = rcloneFalso();
+    const s = conNube(f.ej);
+    expect(await codigo(s.conectarNube('mega', { usuario: 'no es correo', clave: 'x' }))).toBe(
+      'copias.nube_sesion',
+    );
+    await s.conectarNube('mega', { usuario: 'persona@ejemplo.test', clave: 'Clave Secreta 1' });
+    for (const a of f.ordenes) expect(a.join(' ')).not.toContain('Clave Secreta 1');
+    const seccion = decodificarSeccion(secretos.get('nube')!);
+    expect(seccion).toMatchObject({ type: 'mega', user: 'persona@ejemplo.test' });
+    expect(seccion?.['pass']).not.toContain('Clave');
+    // Una cuenta rechazada no se guarda.
+    secretos.delete('nube');
+    const malo = conNube(rcloneFalso({ fallo: { error: "couldn't login: wrong password" } }).ej);
+    expect(
+      await codigo(malo.conectarNube('mega', { usuario: 'persona@ejemplo.test', clave: 'mala' })),
+    ).toBe('copias.nube_sesion');
+    expect(secretos.has('nube')).toBe(false);
+  });
+
+  it('nunca sube a otra nube: la cuenta conectada debe ser del servicio elegido', async () => {
+    const s = conNube(rcloneFalso().ej);
+    await s.conectarNube('dropbox');
+    await s.guardarConfig({
+      destino: { tipo: 'nube', servicio: 'google-drive', carpeta: 'Copias' },
+    });
+    expect(await codigo(s.hacerCopia({ origen: 'manual' }))).toBe('copias.nube_sin_cuenta');
+    await s.desconectarNube();
+    expect((await s.estado()).nube.servicio).toBeNull();
+  });
+
+  it('sin rclone instalado lo dice; errores de la nube con su código y sin su texto', async () => {
+    const sin = new ServicioCopias(deps);
+    await sin.guardarConfig({ destino: { tipo: 'nube', servicio: 'box', carpeta: 'Copias' } });
+    expect(await codigo(sin.conectarNube('box'))).toBe('copias.nube_sin_programa');
+    secretos.set('nube', codificarSeccion({ type: 'box', token: '{}' }));
+    for (const [error, cod, esperado] of [
+      ['oauth2: "invalid_grant"', 1, 'copias.nube_sesion'],
+      [
+        "googleapi: Error 403: The user's Drive storage quota has been exceeded",
+        1,
+        'copias.nube_sin_espacio',
+      ],
+      ['dial tcp: lookup www.box.com: no such host', 1, 'copias.nube_red'],
+      ['algo raro', 1, 'copias.nube_fallo'],
+    ] as const) {
+      const s = conNube(rcloneFalso({ fallo: { error, codigo: cod } }).ej);
+      expect(await codigo(s.probar())).toBe(esperado);
+    }
+  });
+
+  it('nombres de carpeta y sección acotados', () => {
+    for (const malo of ['', '..', '../fuera', 'a/b', 'a\\b', 'x:y', '.oculta', 'a'.repeat(101)]) {
+      expect(() => validarCarpetaNube(malo)).toThrow();
+    }
+    expect(validarCarpetaNube('  WolfCore Dev copias (2026) ')).toBe('WolfCore Dev copias (2026)');
+    expect(leerSeccionIni('[otra]\ntype = drive\n[wolf]\ntype = s3\n')).toBeNull();
+    expect(leerSeccionIni('[wolf]\ntype = drive\ntoken = t\nclient_secret = x\n')).toEqual({
+      type: 'drive',
+      token: 't',
+    });
+    expect(decodificarSeccion('no válido')).toBeNull();
   });
 });
 

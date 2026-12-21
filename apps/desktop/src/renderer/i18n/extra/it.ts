@@ -5840,6 +5840,9 @@ export const itExtra: TextosParciales = {
     servicios: {
       onedrive: 'OneDrive',
       'google-drive': 'Google Drive',
+      mega: 'MEGA',
+      pcloud: 'pCloud',
+      box: 'Box',
       dropbox: 'Dropbox',
       otra: 'Altra cartella',
       s3: 'Compatibile S3',
@@ -5903,8 +5906,6 @@ export const itExtra: TextosParciales = {
       destinoAyuda:
         'WolfCore Dev scrive un file per backup nella destinazione; in una cartella sincronizzata, l’app cloud lo carica.',
       detectadas: 'Cartelle sincronizzate di questo computer',
-      ningunaDetectada:
-        'Su questo computer non sono stati trovati OneDrive, Google Drive né Dropbox. Scegli un’altra cartella o uno storage S3.',
       otraCarpeta: 'Altra cartella…',
       carpetaElegida: 'Cartella scelta',
       s3: 'Storage compatibile S3',
@@ -5920,8 +5921,7 @@ export const itExtra: TextosParciales = {
       secreta: 'Chiave segreta',
       guardada: 'Salvata ✓',
       clavesAyuda: 'Vengono salvate cifrate dal sistema e non vengono più mostrate.',
-      oauth:
-        'La connessione diretta a un account Google Drive, OneDrive o Dropbox (senza cartella sincronizzata) arriverà più avanti.',
+      ...r21It.nube.asistente,
       elegirDestino: 'Scegli una destinazione per continuare.',
       faltanClaves: 'Scrivi la chiave di accesso e la chiave segreta.',
       incluirAyuda:

@@ -10953,6 +10953,9 @@ export const pt: Textos = {
     servicios: {
       onedrive: 'OneDrive',
       'google-drive': 'Google Drive',
+      mega: 'MEGA',
+      pcloud: 'pCloud',
+      box: 'Box',
       dropbox: 'Dropbox',
       otra: 'Outra pasta',
       s3: 'Compatível com S3',
@@ -11016,8 +11019,6 @@ export const pt: Textos = {
       destinoAyuda:
         'O WolfCore Dev escreve um arquivo por cópia no destino; numa pasta sincronizada, o programa da nuvem envia-o.',
       detectadas: 'Pastas sincronizadas deste computador',
-      ningunaDetectada:
-        'Não foi encontrado OneDrive, Google Drive nem Dropbox neste computador. Escolha outra pasta ou um armazenamento S3.',
       otraCarpeta: 'Outra pasta…',
       carpetaElegida: 'Pasta escolhida',
       s3: 'Armazenamento compatível com S3',
@@ -11033,8 +11034,7 @@ export const pt: Textos = {
       secreta: 'Chave secreta',
       guardada: 'Guardada ✓',
       clavesAyuda: 'São guardadas cifradas pelo sistema e nunca voltam a ser mostradas.',
-      oauth:
-        'A ligação direta a uma conta do Google Drive, OneDrive ou Dropbox (sem pasta sincronizada) chegará mais tarde.',
+      ...r21Pt.nube.asistente,
       elegirDestino: 'Escolha um destino para continuar.',
       faltanClaves: 'Escreva a chave de acesso e a chave secreta.',
       incluirAyuda:

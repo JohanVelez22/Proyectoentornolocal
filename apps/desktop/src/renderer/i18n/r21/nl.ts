@@ -140,7 +140,54 @@ export const r21Nl: TextosR21 = {
     pinCampo: 'Pincode',
     activar: 'Aanzetten',
   },
+  nube: {
+    asistente: {
+      nube: 'Cloud met uw account',
+      nubeOpcionAyuda:
+        'Google Drive, OneDrive, Dropbox, MEGA, pCloud of Box, zonder hun app te installeren.',
+      nubeServicio: 'Dienst',
+      nubeCarpeta: 'Map in de cloud',
+      nubePrograma:
+        'Rechtstreeks naar de cloud uploaden vraagt rclone, een gratis opensourceprogramma (ongeveer 30 MB). Het wordt van de officiële pagina gedownload en de vingerafdruk wordt vóór gebruik gecontroleerd.',
+      nubeProgramaAlterado:
+        'Het programma rclone is sinds het downloaden gewijzigd en wordt niet gebruikt. Download het opnieuw.',
+      nubeInstalar: 'rclone downloaden',
+      nubeReinstalar: 'Opnieuw downloaden',
+      nubeCuentaLista: (s: string): string => `${s}-account verbonden`,
+      nubeDesconectar: 'Ontkoppelen',
+      nubeCorreo: 'E-mail van het account',
+      nubeClave: 'Wachtwoord',
+      nubeAyudaClave:
+        'Het wordt vóór het opslaan gecontroleerd en door het systeem versleuteld. Een MEGA-account met verificatie in twee stappen kan zo niet worden verbonden.',
+      nubeAyudaNavegador: (s: string): string =>
+        `${s} opent in uw browser om in te loggen en toegang te geven. WolfCore Dev ziet uw wachtwoord nooit; de sessie blijft versleuteld op deze computer.`,
+      nubeConectar: (s: string): string => `${s} verbinden`,
+      nubeCancelar: 'Annuleren',
+      nubeEsperando: 'Rond het inloggen in de browser af; dit venster gaat daarna vanzelf verder.',
+      nubeFaltaClave: 'Vul het e-mailadres en het wachtwoord in.',
+      nubeConectada: (s: string): string => `${s} verbonden.`,
+      nubeNota:
+        'MediaFire en TeleDrive kunnen niet worden gebruikt: ze hebben geen verbinding die rclone ondersteunt.',
+      ningunaDetectada:
+        'OneDrive, Google Drive of Dropbox niet gevonden op deze computer. Kies „Cloud met uw account”, een andere map of S3-opslag.',
+    },
+    descripcion:
+      'Back-ups van uw projecten, WolfCore Dev-databases en instellingen in een gesynchroniseerde map, rechtstreeks in uw cloud (Google Drive, OneDrive, Dropbox, MEGA, pCloud of Box) of in S3-compatibele opslag. Nooit met .env, sleutels of node_modules.',
+  },
   codigos: {
+    'copias.nube_sin_programa':
+      'rclone, het programma dat naar de cloud uploadt, ontbreekt. Download het via Back-ups › Instellen › Cloud met uw account.',
+    'copias.nube_sin_cuenta': 'Verbind eerst uw cloudaccount via Back-ups › Instellen.',
+    'copias.nube_sesion':
+      'De cloud weigerde de sessie (verlopen, toegang ingetrokken of verkeerd wachtwoord). Verbind het account opnieuw.',
+    'copias.nube_sin_espacio':
+      'Uw cloud heeft geen ruimte voor de back-up. Maak ruimte vrij of bewaar minder back-ups.',
+    'copias.nube_red':
+      'Kon de cloud niet bereiken. Controleer de internetverbinding en probeer het opnieuw.',
+    'copias.nube_fallo': 'De cloud gaf een fout terug. Probeer het over enkele minuten opnieuw.',
+    'copias.nube_cancelada': 'Inloggen is geannuleerd.',
+    'copias.nube_carpeta':
+      'De naam van de cloudmap is ongeldig: gebruik letters, cijfers, spaties, punten, streepjes of haakjes.',
     'cast.no_existe': 'Die opname staat niet meer in de map.',
     'cast.no_guardada':
       'De opname kon niet worden opgeslagen. Controleer de vrije ruimte en de rechten van de gegevensmap en klik op ‘Opnieuw proberen’.',

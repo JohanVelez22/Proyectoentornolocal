@@ -350,6 +350,8 @@ import {
   validarCambiosCopias,
   validarDestinoProbar,
   validarClavesS3,
+  servicioNubeCopias,
+  credencialesNubeCopias,
   contrasenaCopias,
   opcionesHacerCopia,
   nombreCopiaIpc,
@@ -1636,6 +1638,18 @@ const TABLA: Record<RutaIpc, Manejador> = {
     s.elegidas.registrar(await s.elegirCarpeta(), 'restaurarCopia'),
   'copias.restaurar': (n, s, o) => n.restaurarCopia(validarRestaurarCopia(o, s.elegidas)),
   'copias.descartar': (n) => n.descartarRestaurarCopia(),
+  'copias.programaNube': (n) => n.programaNubeCopias(),
+  'copias.instalarProgramaNube': (n) => n.instalarProgramaNubeCopias(),
+  'copias.conectarNube': (n, _s, servicio, credenciales) => {
+    const sv = servicioNubeCopias(servicio);
+    if (credenciales === undefined) return n.copias.conectarNube(sv);
+    const c = credencialesNubeCopias(credenciales);
+    return sinClave(c.clave, () => n.copias.conectarNube(sv, c));
+  },
+  'copias.cancelarConexionNube': async (n) => {
+    n.copias.cancelarConexionNube();
+  },
+  'copias.desconectarNube': (n) => n.copias.desconectarNube(),
   'sitios.listar': (n) => n.sitios.listar(),
   'sitios.guardar': (n, _s, datos, id) =>
     n.guardarSitio(

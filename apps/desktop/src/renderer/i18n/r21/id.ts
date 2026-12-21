@@ -138,7 +138,52 @@ export const r21Id: TextosR21 = {
     pinCampo: 'PIN',
     activar: 'Nyalakan',
   },
+  nube: {
+    asistente: {
+      nube: 'Cloud dengan akun Anda',
+      nubeOpcionAyuda:
+        'Google Drive, OneDrive, Dropbox, MEGA, pCloud, atau Box, tanpa memasang aplikasinya.',
+      nubeServicio: 'Layanan',
+      nubeCarpeta: 'Folder di cloud',
+      nubePrograma:
+        'Untuk mengunggah langsung ke cloud diperlukan rclone, program gratis dan terbuka (sekitar 30 MB). Diunduh dari halaman resminya dan sidik jarinya diperiksa sebelum dipakai.',
+      nubeProgramaAlterado: 'Program rclone berubah sejak diunduh dan tidak dipakai. Unduh lagi.',
+      nubeInstalar: 'Unduh rclone',
+      nubeReinstalar: 'Unduh lagi',
+      nubeCuentaLista: (s: string): string => `Akun ${s} terhubung`,
+      nubeDesconectar: 'Putuskan',
+      nubeCorreo: 'Email akun',
+      nubeClave: 'Kata sandi',
+      nubeAyudaClave:
+        'Diperiksa sebelum disimpan dan dienkripsi oleh sistem. Akun MEGA dengan verifikasi dua langkah tidak bisa dihubungkan dengan cara ini.',
+      nubeAyudaNavegador: (s: string): string =>
+        `${s} akan terbuka di browser agar Anda masuk dan memberi izin. WolfCore Dev tidak melihat kata sandi Anda; sesi disimpan terenkripsi di komputer ini.`,
+      nubeConectar: (s: string): string => `Hubungkan ${s}`,
+      nubeCancelar: 'Batal',
+      nubeEsperando: 'Selesaikan proses masuk di browser; jendela ini lanjut sendiri setelahnya.',
+      nubeFaltaClave: 'Tulis email dan kata sandi.',
+      nubeConectada: (s: string): string => `${s} terhubung.`,
+      nubeNota:
+        'MediaFire dan TeleDrive tidak bisa dipakai: keduanya tidak punya koneksi yang didukung rclone.',
+      ningunaDetectada:
+        'OneDrive, Google Drive, atau Dropbox tidak ditemukan di komputer ini. Pilih “Cloud dengan akun Anda”, folder lain, atau penyimpanan S3.',
+    },
+    descripcion:
+      'Cadangan proyek, basis data WolfCore Dev, dan pengaturan Anda di folder tersinkron, langsung di cloud Anda (Google Drive, OneDrive, Dropbox, MEGA, pCloud, atau Box), atau di penyimpanan yang kompatibel S3. Tidak pernah berisi .env, kunci, atau node_modules.',
+  },
   codigos: {
+    'copias.nube_sin_programa':
+      'rclone, program pengunggah ke cloud, belum ada. Unduh di Cadangan › Atur › Cloud dengan akun Anda.',
+    'copias.nube_sin_cuenta': 'Hubungkan dulu akun cloud Anda di Cadangan › Atur.',
+    'copias.nube_sesion':
+      'Cloud menolak sesi (kedaluwarsa, izin dicabut, atau kata sandi salah). Hubungkan akun lagi.',
+    'copias.nube_sin_espacio':
+      'Cloud Anda tidak punya ruang untuk cadangan. Kosongkan ruang atau simpan lebih sedikit cadangan.',
+    'copias.nube_red': 'Tidak bisa terhubung ke cloud. Periksa koneksi internet lalu coba lagi.',
+    'copias.nube_fallo': 'Cloud membalas dengan galat. Coba lagi beberapa menit lagi.',
+    'copias.nube_cancelada': 'Proses masuk dibatalkan.',
+    'copias.nube_carpeta':
+      'Nama folder cloud tidak valid: gunakan huruf, angka, spasi, titik, tanda hubung, atau tanda kurung.',
     'cast.no_existe': 'Rekaman itu sudah tidak ada di folder.',
     'cast.no_guardada':
       'Rekaman tidak dapat disimpan. Periksa ruang kosong dan izin folder data, lalu klik “Coba lagi”.',

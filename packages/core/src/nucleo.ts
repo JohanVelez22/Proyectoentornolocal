@@ -9567,11 +9567,53 @@ export class Nucleo {
           this.depsPerfiles().restaurarBase(instancia, archivos, base, o),
         ),
       secretos: () => this.secretosCopias?.() ?? null,
+      nube: {
+        ejecutable: async () => {
+          const r = await this.rutaRclone();
+          if (!r) {
+            throw new ErrorWolf('copias.nube_sin_programa', 'Falta el programa de la nube.');
+          }
+          return r;
+        },
+        // Ningún rclone queda vivo al cerrar la app.
+        alNacer: (pid) => void this.plataforma.atarAlCicloDeVida?.(pid),
+      },
       soloNube: async () => (await this.plataforma.detectorSoloNube?.()) ?? null,
       avisar: (a) => void this.avisos.publicar(a),
       emitir: (e) => this.eventos.emit('copias:estado', e),
     });
     return this.copiasServ;
+  }
+
+  /** rclone instalado y con la misma huella que al instalarlo; null si falta o cambió. */
+  private async rutaRclone(): Promise<string | null> {
+    const [clave] = await this.instalador.instalados('rclone');
+    const exe = ejecutableDe('rclone');
+    if (!clave || !exe) return null;
+    if ((await this.instalador.integridadEjecutable('rclone', clave)) !== 'ok') return null;
+    return path.join(this.rutas.bin('rclone', clave), exe);
+  }
+
+  /** Estado del programa de las copias en la nube (rclone). */
+  async programaNubeCopias(): Promise<'ok' | 'alterado' | 'ausente'> {
+    const [clave] = await this.instalador.instalados('rclone');
+    return clave ? this.instalador.integridadEjecutable('rclone', clave) : 'ausente';
+  }
+
+  /** Instala rclone desde el catálogo (huella oficial fijada; nunca sin huella). */
+  async instalarProgramaNubeCopias(): Promise<void> {
+    const v = (await this.catalogoVivo.listar('rclone')).versiones[0];
+    if (!v) {
+      throw new ErrorWolf(
+        'catalogo.version_no_encontrada',
+        'No se encontró rclone en el catálogo.',
+        {
+          servicio: 'rclone',
+          version: '',
+        },
+      );
+    }
+    await this.instalador.instalar(v);
   }
 
   /** Arranca el programador de copias (lo llama el proceso principal con la versión de la app). */
@@ -10445,6 +10487,7 @@ export class Nucleo {
     await this.descartarRestauracionesNube().catch(() => undefined);
     // El programador de copias se para y una copia descifrada a medio restaurar se borra (G3d).
     this.copiasServ?.detener();
+    this.copiasServ?.cancelarConexionNube();
     await this.copiasServ?.limpiarTemporales().catch(() => undefined);
     // Lo compartido por túnel nunca sobrevive a la app: cierra el servidor y el túnel.
     await this.compartirServ?.cerrar().catch(() => undefined);

@@ -23,12 +23,26 @@ import {
 } from './faltantes';
 import { itemsDeNombres, leerNombre, nombreCopia, sello, sobrantes } from './nombres';
 import { copiaPendiente, HORA_VALIDA, proximaFranja } from './programa';
+import {
+  ClienteRclone,
+  codificarSeccion,
+  decodificarSeccion,
+  errorDeRclone,
+  NUBE_CON_NAVEGADOR,
+  TIPO_RCLONE,
+  validarDestinoNube,
+  type DepsNube,
+  type EjecutarRclone,
+  type SeccionNube,
+} from './nube';
 import { recopilarProyecto } from './recopilar';
 import { validarCredencial, validarDestinoS3, type OpcionesClienteS3 } from './s3';
 import {
   FRECUENCIAS_COPIA,
   LIMITES_CONSERVAR,
   SERVICIOS_CARPETA,
+  SERVICIOS_NUBE_DIRECTA,
+  type ServicioNubeDirecta,
   type AlcanceCopia,
   type BaseManifiesto,
   type ConfigCopias,
@@ -96,6 +110,13 @@ export interface DepsCopias {
   /** Bytes libres en la unidad de `ruta` (por omisión `statfs`; pruebas). */
   espacioLibre?: (ruta: string) => Promise<number>;
   opcionesS3?: OpcionesClienteS3;
+  /** rclone del catálogo (copias en la nube con la cuenta de la persona). */
+  nube?: {
+    /** Ruta de rclone instalado y sin cambios; lanza `copias.nube_sin_programa` si no. */
+    ejecutable(): Promise<string>;
+    ejecutar?: EjecutarRclone;
+    alNacer?: (pid: number) => void;
+  };
   limites?: { maxArchivos: number; maxBytes: number };
 }
 
@@ -265,6 +286,7 @@ export class ServicioCopias {
     return {
       config,
       s3: { claveGuardada: !!s?.hay('s3-clave'), secretaGuardada: !!s?.hay('s3-secreta') },
+      nube: { servicio: await this.servicioConectado() },
       contrasenaRecordada: !!s?.hay('contrasena'),
       secretosDisponibles: !!s?.disponible(),
       enCurso: this.enCurso,
@@ -296,6 +318,7 @@ export class ServicioCopias {
       return { tipo: 'carpeta', servicio, ruta };
     }
     if (x?.tipo === 's3') return validarDestinoS3(x);
+    if (x?.tipo === 'nube') return validarDestinoNube(x);
     throw new ErrorWolf('copias.sin_destino', 'Elija dónde guardar las copias.');
   }
 
@@ -386,8 +409,119 @@ export class ServicioCopias {
     await this.avisarEstado();
   }
 
+  /* ───────────── Nube con la cuenta de la persona (rclone) ───────────── */
+
+  private async seccionNube(): Promise<SeccionNube | null> {
+    const s = this.d.secretos();
+    if (!s?.hay('nube')) return null;
+    try {
+      return decodificarSeccion(await s.leer('nube'));
+    } catch {
+      throw new ErrorWolf('copias.clave_ilegible', 'No se pudo leer la sesión de la nube.');
+    }
+  }
+
+  /** Qué servicio tiene la cuenta conectada (sin leer la sesión si no hay ninguna). */
+  private async servicioConectado(): Promise<ServicioNubeDirecta | null> {
+    const seccion = await this.seccionNube().catch(() => null);
+    if (!seccion) return null;
+    return SERVICIOS_NUBE_DIRECTA.find((x) => TIPO_RCLONE[x] === seccion['type']) ?? null;
+  }
+
+  private depsNube(): DepsNube | undefined {
+    const n = this.d.nube;
+    if (!n) return undefined;
+    return {
+      ejecutable: () => n.ejecutable(),
+      leerSeccion: () => this.seccionNube(),
+      guardarSeccion: async (x) => {
+        await this.secretos().guardar('nube', codificarSeccion(x));
+      },
+      tmp: () => this.d.rutas.tmp(),
+      ...(n.ejecutar ? { ejecutar: n.ejecutar } : {}),
+      ...(n.alNacer ? { alNacer: n.alNacer } : {}),
+    };
+  }
+
+  private conectando: AbortController | null = null;
+
+  /**
+   * Conecta la cuenta de la nube. Google Drive, OneDrive, Dropbox, pCloud y Box: inicio de sesión
+   * en el navegador (página oficial del servicio). MEGA: usuario y contraseña, que se comprueban
+   * antes de guardarlos. Sustituye a la cuenta que hubiera.
+   */
+  async conectarNube(
+    servicio: unknown,
+    credenciales?: { usuario: string; clave: string },
+  ): Promise<EstadoCopias> {
+    if (!SERVICIOS_NUBE_DIRECTA.includes(servicio as ServicioNubeDirecta)) {
+      throw new ErrorWolf('copias.sin_destino', 'Elija dónde guardar las copias.');
+    }
+    const sv = servicio as ServicioNubeDirecta;
+    const deps = this.depsNube();
+    if (!deps) throw new ErrorWolf('copias.nube_sin_programa', 'Falta el programa de la nube.');
+    const almacen = this.secretos();
+    if (this.conectando) throw new ErrorWolf('copias.en_curso', 'Ya se está conectando.');
+    const control = new AbortController();
+    this.conectando = control;
+    try {
+      const cliente = new ClienteRclone(deps);
+      let seccion: SeccionNube;
+      if (NUBE_CON_NAVEGADOR.has(sv)) {
+        seccion = await cliente.conectarConNavegador(sv, control.signal);
+      } else {
+        const usuario = credenciales?.usuario.trim() ?? '';
+        const clave = credenciales?.clave ?? '';
+        if (!/^[^\s@]{1,128}@[^\s@]{1,125}$/.test(usuario) || !clave || clave.length > 256) {
+          throw new ErrorWolf(
+            'copias.nube_sesion',
+            'Escriba el correo y la contraseña de la cuenta.',
+          );
+        }
+        seccion = await cliente.seccionConClave(sv, usuario, clave);
+        // Se comprueba la cuenta ANTES de guardarla: un dato mal escrito no queda guardado.
+        const prueba = new ClienteRclone({
+          ...deps,
+          leerSeccion: async () => seccion,
+          guardarSeccion: async (x) => {
+            seccion = x;
+          },
+        });
+        const r = await prueba.orden(
+          ['lsjson', 'wolf:', '--dirs-only', '--max-depth', '1'],
+          60_000,
+          control.signal,
+        );
+        if (r.codigo !== 0) {
+          throw errorDeRclone(r);
+        }
+      }
+      await almacen.guardar('nube', codificarSeccion(seccion));
+    } finally {
+      this.conectando = null;
+    }
+    const r = await this.estado();
+    this.d.emitir(r);
+    return r;
+  }
+
+  /** Corta un inicio de sesión en curso (cierra el rclone que espera al navegador). */
+  cancelarConexionNube(): void {
+    this.conectando?.abort();
+  }
+
+  /** Olvida la sesión de la nube de este equipo (las copias de la nube no se tocan). */
+  async desconectarNube(): Promise<EstadoCopias> {
+    await this.d.secretos()?.borrar('nube');
+    const r = await this.estado();
+    this.d.emitir(r);
+    return r;
+  }
+
   private async almacen(destino: DestinoCopias): Promise<Almacen> {
+    const nube = this.depsNube();
     return crearAlmacen(destino, {
+      ...(nube ? { nube } : {}),
       baseDatos: this.d.rutas.base,
       sha256,
       credenciales: async () => {
@@ -1006,6 +1140,8 @@ export class ServicioCopias {
     for (const n of await readdir(this.d.rutas.tmp()).catch(() => [] as string[])) {
       const r = path.join(this.d.rutas.tmp(), n);
       if (n.startsWith(PREFIJO_TMP) && r !== enUso) await quitar(r);
+      // Un archivo de sesión de la nube que quedó por un cierre brusco (se limpia al abrir y al cerrar).
+      else if (/^nube-[0-9a-f]{16}\.conf$/.test(n) && !this.conectando) await quitar(r);
     }
   }
 

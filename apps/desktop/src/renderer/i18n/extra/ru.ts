@@ -5798,6 +5798,9 @@ export const ruExtra: TextosParciales = {
     servicios: {
       onedrive: 'OneDrive',
       'google-drive': 'Google Drive',
+      mega: 'MEGA',
+      pcloud: 'pCloud',
+      box: 'Box',
       dropbox: 'Dropbox',
       otra: 'Другая папка',
       s3: 'Совместимо с S3',
@@ -5861,8 +5864,6 @@ export const ruExtra: TextosParciales = {
       destinoAyuda:
         'WolfCore Dev записывает по одному файлу на копию; в синхронизируемой папке облачная программа загружает его.',
       detectadas: 'Синхронизируемые папки этого компьютера',
-      ningunaDetectada:
-        'На этом компьютере не найдены OneDrive, Google Drive или Dropbox. Выберите другую папку или хранилище S3.',
       otraCarpeta: 'Другая папка…',
       carpetaElegida: 'Выбранная папка',
       s3: 'S3-совместимое хранилище',
@@ -5878,8 +5879,7 @@ export const ruExtra: TextosParciales = {
       secreta: 'Секретный ключ',
       guardada: 'Сохранён ✓',
       clavesAyuda: 'Ключи хранятся зашифрованными системой и больше не показываются.',
-      oauth:
-        'Прямое подключение к аккаунту Google Drive, OneDrive или Dropbox (без синхронизируемой папки) появится позже.',
+      ...r21Ru.nube.asistente,
       elegirDestino: 'Выберите место хранения, чтобы продолжить.',
       faltanClaves: 'Введите ключ доступа и секретный ключ.',
       incluirAyuda:

@@ -5880,6 +5880,9 @@ export const nlExtra: TextosParciales = {
     servicios: {
       onedrive: 'OneDrive',
       'google-drive': 'Google Drive',
+      mega: 'MEGA',
+      pcloud: 'pCloud',
+      box: 'Box',
       dropbox: 'Dropbox',
       otra: 'Andere map',
       s3: 'S3-compatibel',
@@ -5944,8 +5947,6 @@ export const nlExtra: TextosParciales = {
       destinoAyuda:
         'WolfCore Dev schrijft per back-up één bestand naar de bestemming; in een gesynchroniseerde map uploadt de cloud-app het.',
       detectadas: 'Gesynchroniseerde mappen op deze computer',
-      ningunaDetectada:
-        'Op deze computer is geen OneDrive, Google Drive of Dropbox gevonden. Kies een andere map of S3-opslag.',
       otraCarpeta: 'Andere map…',
       carpetaElegida: 'Gekozen map',
       s3: 'S3-compatibele opslag',
@@ -5961,8 +5962,7 @@ export const nlExtra: TextosParciales = {
       secreta: 'Geheime sleutel',
       guardada: 'Opgeslagen ✓',
       clavesAyuda: 'Ze worden versleuteld door het systeem opgeslagen en nooit meer getoond.',
-      oauth:
-        'Rechtstreeks verbinden met een Google Drive-, OneDrive- of Dropbox-account (zonder gesynchroniseerde map) komt later.',
+      ...r21Nl.nube.asistente,
       elegirDestino: 'Kies een bestemming om verder te gaan.',
       faltanClaves: 'Typ de toegangssleutel en de geheime sleutel.',
       incluirAyuda:

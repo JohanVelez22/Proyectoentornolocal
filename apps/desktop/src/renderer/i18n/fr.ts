@@ -11213,6 +11213,9 @@ export const fr: Textos = {
     servicios: {
       onedrive: 'OneDrive',
       'google-drive': 'Google Drive',
+      mega: 'MEGA',
+      pcloud: 'pCloud',
+      box: 'Box',
       dropbox: 'Dropbox',
       otra: 'Autre dossier',
       s3: 'Compatible S3',
@@ -11279,8 +11282,6 @@ export const fr: Textos = {
       destinoAyuda:
         'WolfCore Dev écrit un fichier par sauvegarde dans la destination ; dans un dossier synchronisé, l’application cloud l’envoie.',
       detectadas: 'Dossiers synchronisés de cet ordinateur',
-      ningunaDetectada:
-        'OneDrive, Google Drive ou Dropbox introuvables sur cet ordinateur. Choisissez un autre dossier ou un stockage S3.',
       otraCarpeta: 'Autre dossier…',
       carpetaElegida: 'Dossier choisi',
       s3: 'Stockage compatible S3',
@@ -11296,8 +11297,7 @@ export const fr: Textos = {
       secreta: 'Clé secrète',
       guardada: 'Enregistrée ✓',
       clavesAyuda: 'Elles sont stockées chiffrées par le système et ne sont plus jamais affichées.',
-      oauth:
-        'La connexion directe à un compte Google Drive, OneDrive ou Dropbox (sans dossier synchronisé) arrivera plus tard.',
+      ...r21Fr.nube.asistente,
       elegirDestino: 'Choisissez une destination pour continuer.',
       faltanClaves: 'Saisissez la clé d’accès et la clé secrète.',
       incluirAyuda:

@@ -39,6 +39,7 @@ export function problemaContrasena(valor: string, repetida: string): 'corta' | '
 export function textoDestino(d: DestinoCopias | null, nombres: Record<string, string>): string {
   if (!d) return '';
   if (d.tipo === 'carpeta') return `${nombres[d.servicio] ?? d.servicio} · ${d.ruta}`;
+  if (d.tipo === 'nube') return `${nombres[d.servicio] ?? d.servicio} · ${d.carpeta}`;
   let host = d.endpoint;
   try {
     host = new URL(d.endpoint).host;

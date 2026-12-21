@@ -127,7 +127,47 @@ export const r21Zh: TextosR21 = {
     pinCampo: 'PIN',
     activar: '开启',
   },
+  nube: {
+    asistente: {
+      nube: '使用您账号的云盘',
+      nubeOpcionAyuda: 'Google Drive、OneDrive、Dropbox、MEGA、pCloud 或 Box，无需安装它们的应用。',
+      nubeServicio: '服务',
+      nubeCarpeta: '云端文件夹',
+      nubePrograma:
+        '直接上传到云端需要 rclone，一个免费的开源程序（约 30 MB）。从其官方页面下载，使用前会校验其指纹。',
+      nubeProgramaAlterado: 'rclone 程序在下载后被改动，因此不会使用。请重新下载。',
+      nubeInstalar: '下载 rclone',
+      nubeReinstalar: '重新下载',
+      nubeCuentaLista: (s: string): string => `${s} 账号已连接`,
+      nubeDesconectar: '断开连接',
+      nubeCorreo: '账号邮箱',
+      nubeClave: '密码',
+      nubeAyudaClave:
+        '保存前会先验证，并由系统加密保存。开启两步验证的 MEGA 账号无法用这种方式连接。',
+      nubeAyudaNavegador: (s: string): string =>
+        `将在浏览器中打开 ${s}，供您登录并授权。WolfCore Dev 看不到您的密码；会话在本机加密保存。`,
+      nubeConectar: (s: string): string => `连接 ${s}`,
+      nubeCancelar: '取消',
+      nubeEsperando: '请在浏览器中完成登录；完成后此窗口会自动继续。',
+      nubeFaltaClave: '请输入邮箱和密码。',
+      nubeConectada: (s: string): string => `${s} 已连接。`,
+      nubeNota: 'MediaFire 和 TeleDrive 无法使用：它们没有 rclone 支持的连接方式。',
+      ningunaDetectada:
+        '本机未找到 OneDrive、Google Drive 或 Dropbox。请选择“使用您账号的云盘”、其他文件夹或 S3 存储。',
+    },
+    descripcion:
+      '将您的项目、WolfCore Dev 数据库和设置备份到同步文件夹、直接备份到您的云盘（Google Drive、OneDrive、Dropbox、MEGA、pCloud 或 Box），或 S3 兼容存储。绝不包含 .env、密钥或 node_modules。',
+  },
   codigos: {
+    'copias.nube_sin_programa':
+      '缺少用于上传到云端的程序 rclone。请在 备份 › 配置 › 使用您账号的云盘 中下载。',
+    'copias.nube_sin_cuenta': '请先在 备份 › 配置 中连接您的云盘账号。',
+    'copias.nube_sesion': '云端拒绝了会话（已过期、授权被撤销或密码错误）。请重新连接账号。',
+    'copias.nube_sin_espacio': '您的云盘空间不足以保存此备份。请释放空间或减少保留的备份数。',
+    'copias.nube_red': '无法连接到云端。请检查网络后重试。',
+    'copias.nube_fallo': '云端返回了错误。请几分钟后重试。',
+    'copias.nube_cancelada': '已取消登录。',
+    'copias.nube_carpeta': '云端文件夹名称无效：请使用字母、数字、空格、点、连字符或括号。',
     'cast.no_existe': '该录制已不在文件夹中。',
     'cast.no_guardada': '无法保存录制。请检查可用空间和数据文件夹的权限,然后点击“重试”。',
     'telegram.cambio_no_guardado':

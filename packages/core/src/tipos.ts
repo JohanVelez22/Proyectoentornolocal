@@ -1170,6 +1170,15 @@ export const ConfigSchema = z.object({
             prefijo: z.string().max(201).default(''),
             estiloRuta: z.boolean().default(true),
           }),
+          z.object({
+            tipo: z.literal('nube'),
+            servicio: z.enum(['google-drive', 'onedrive', 'dropbox', 'mega', 'pcloud', 'box']),
+            carpeta: z
+              .string()
+              .min(1)
+              .max(100)
+              .regex(/^[\p{L}\p{N} ._()-]+$/u),
+          }),
         ])
         .nullable()
         .default(null)

@@ -5615,6 +5615,9 @@ export const koExtra: TextosParciales = {
     servicios: {
       onedrive: 'OneDrive',
       'google-drive': 'Google Drive',
+      mega: 'MEGA',
+      pcloud: 'pCloud',
+      box: 'Box',
       dropbox: 'Dropbox',
       otra: '다른 폴더',
       s3: 'S3 호환',
@@ -5678,8 +5681,6 @@ export const koExtra: TextosParciales = {
       destinoAyuda:
         'WolfCore Dev는 백업마다 파일 하나를 저장 위치에 씁니다. 동기화 폴더에서는 클라우드 앱이 업로드합니다.',
       detectadas: '이 컴퓨터의 동기화 폴더',
-      ningunaDetectada:
-        '이 컴퓨터에서 OneDrive, Google Drive, Dropbox를 찾지 못했습니다. 다른 폴더나 S3 저장소를 선택하세요.',
       otraCarpeta: '다른 폴더…',
       carpetaElegida: '선택한 폴더',
       s3: 'S3 호환 저장소',
@@ -5695,8 +5696,7 @@ export const koExtra: TextosParciales = {
       secreta: '비밀 키',
       guardada: '저장됨 ✓',
       clavesAyuda: '시스템이 암호화해 저장하며 다시 표시되지 않습니다.',
-      oauth:
-        'Google Drive, OneDrive, Dropbox 계정에 직접 연결(동기화 폴더 없이)하는 기능은 나중에 제공됩니다.',
+      ...r21Ko.nube.asistente,
       elegirDestino: '계속하려면 저장 위치를 선택하세요.',
       faltanClaves: '액세스 키와 비밀 키를 입력하세요.',
       incluirAyuda: '절대 포함되지 않는 항목: .env, 개인 키, 도구 자격 증명, node_modules, vendor.',

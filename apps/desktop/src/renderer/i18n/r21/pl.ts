@@ -139,7 +139,53 @@ export const r21Pl: TextosR21 = {
     pinCampo: 'PIN',
     activar: 'Włącz',
   },
+  nube: {
+    asistente: {
+      nube: 'Chmura z Twoim kontem',
+      nubeOpcionAyuda:
+        'Google Drive, OneDrive, Dropbox, MEGA, pCloud lub Box, bez instalowania ich aplikacji.',
+      nubeServicio: 'Usługa',
+      nubeCarpeta: 'Folder w chmurze',
+      nubePrograma:
+        'Do wysyłania prosto do chmury potrzebny jest rclone, darmowy program o otwartym kodzie (ok. 30 MB). Jest pobierany z oficjalnej strony, a jego odcisk sprawdzany przed użyciem.',
+      nubeProgramaAlterado:
+        'Program rclone zmienił się od pobrania i nie jest używany. Pobierz go ponownie.',
+      nubeInstalar: 'Pobierz rclone',
+      nubeReinstalar: 'Pobierz ponownie',
+      nubeCuentaLista: (s: string): string => `Konto ${s} połączone`,
+      nubeDesconectar: 'Rozłącz',
+      nubeCorreo: 'E-mail konta',
+      nubeClave: 'Hasło',
+      nubeAyudaClave:
+        'Jest sprawdzane przed zapisaniem i szyfrowane przez system. Konta MEGA z weryfikacją dwuetapową nie da się tak połączyć.',
+      nubeAyudaNavegador: (s: string): string =>
+        `${s} otworzy się w przeglądarce, abyś się zalogował i nadał uprawnienia. WolfCore Dev nie widzi Twojego hasła; sesja pozostaje zaszyfrowana na tym komputerze.`,
+      nubeConectar: (s: string): string => `Połącz ${s}`,
+      nubeCancelar: 'Anuluj',
+      nubeEsperando: 'Dokończ logowanie w przeglądarce; to okno potem samo przejdzie dalej.',
+      nubeFaltaClave: 'Wpisz e-mail i hasło.',
+      nubeConectada: (s: string): string => `Połączono ${s}.`,
+      nubeNota:
+        'MediaFire i TeleDrive nie mogą być użyte: nie mają połączenia obsługiwanego przez rclone.',
+      ningunaDetectada:
+        'Na tym komputerze nie znaleziono OneDrive, Google Drive ani Dropbox. Wybierz „Chmura z Twoim kontem”, inny folder lub magazyn S3.',
+    },
+    descripcion:
+      'Kopie Twoich projektów, baz WolfCore Dev i ustawień w synchronizowanym folderze, prosto w Twojej chmurze (Google Drive, OneDrive, Dropbox, MEGA, pCloud lub Box) albo w magazynie zgodnym z S3. Nigdy nie zawierają .env, kluczy ani node_modules.',
+  },
   codigos: {
+    'copias.nube_sin_programa':
+      'Brakuje rclone, programu do wysyłania do chmury. Pobierz go w Kopie › Skonfiguruj › Chmura z Twoim kontem.',
+    'copias.nube_sin_cuenta': 'Najpierw połącz konto chmury w Kopie › Skonfiguruj.',
+    'copias.nube_sesion':
+      'Chmura odrzuciła sesję (wygasła, cofnięto dostęp lub hasło jest błędne). Połącz konto ponownie.',
+    'copias.nube_sin_espacio':
+      'W chmurze brakuje miejsca na kopię. Zwolnij miejsce lub przechowuj mniej kopii.',
+    'copias.nube_red': 'Nie udało się połączyć z chmurą. Sprawdź internet i spróbuj ponownie.',
+    'copias.nube_fallo': 'Chmura zwróciła błąd. Spróbuj ponownie za kilka minut.',
+    'copias.nube_cancelada': 'Logowanie anulowano.',
+    'copias.nube_carpeta':
+      'Nazwa folderu w chmurze jest nieprawidłowa: użyj liter, cyfr, spacji, kropek, łączników lub nawiasów.',
     'cast.no_existe': 'Tego nagrania nie ma już w folderze.',
     'cast.no_guardada':
       'Nie udało się zapisać nagrania. Sprawdź wolne miejsce i uprawnienia folderu danych, a potem kliknij „Spróbuj ponownie”.',

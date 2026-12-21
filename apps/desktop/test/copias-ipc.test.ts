@@ -198,6 +198,7 @@ describe('utilidades de la interfaz de copias', () => {
       cifrar: false,
     },
     s3: { claveGuardada: false, secretaGuardada: false },
+    nube: { servicio: null },
     contrasenaRecordada: false,
     secretosDisponibles: true,
     enCurso: false,

@@ -5763,6 +5763,9 @@ export const jaExtra: TextosParciales = {
     servicios: {
       onedrive: 'OneDrive',
       'google-drive': 'Google Drive',
+      mega: 'MEGA',
+      pcloud: 'pCloud',
+      box: 'Box',
       dropbox: 'Dropbox',
       otra: '別のフォルダー',
       s3: 'S3 互換',
@@ -5826,8 +5829,6 @@ export const jaExtra: TextosParciales = {
       destinoAyuda:
         'WolfCore Dev はバックアップごとに 1 つのファイルを保存先に書き込みます。同期フォルダーではクラウドのアプリがアップロードします。',
       detectadas: 'このコンピューターの同期フォルダー',
-      ningunaDetectada:
-        'このコンピューターでは OneDrive、Google Drive、Dropbox が見つかりませんでした。別のフォルダーか S3 ストレージを選んでください。',
       otraCarpeta: '別のフォルダー…',
       carpetaElegida: '選択したフォルダー',
       s3: 'S3 互換ストレージ',
@@ -5843,8 +5844,7 @@ export const jaExtra: TextosParciales = {
       secreta: 'シークレットキー',
       guardada: '保存済み ✓',
       clavesAyuda: 'システムで暗号化して保存され、二度と表示されません。',
-      oauth:
-        'Google Drive、OneDrive、Dropbox のアカウントへの直接接続 (同期フォルダーなし) は今後対応予定です。',
+      ...r21Ja.nube.asistente,
       elegirDestino: '続けるには保存先を選んでください。',
       faltanClaves: 'アクセスキーとシークレットキーを入力してください。',
       incluirAyuda: '決して含まれないもの: .env、秘密鍵、ツールの認証情報、node_modules、vendor。',

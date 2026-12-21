@@ -29,7 +29,26 @@ export interface DestinoS3 {
   estiloRuta: boolean;
 }
 
-export type DestinoCopias = DestinoCarpeta | DestinoS3;
+/** Nubes a las que se sube directamente con la cuenta de la persona (rclone). */
+export const SERVICIOS_NUBE_DIRECTA = [
+  'google-drive',
+  'onedrive',
+  'dropbox',
+  'mega',
+  'pcloud',
+  'box',
+] as const;
+export type ServicioNubeDirecta = (typeof SERVICIOS_NUBE_DIRECTA)[number];
+
+/** Una nube con la cuenta de la persona. La sesión NO está aquí (almacén de secretos). */
+export interface DestinoNube {
+  tipo: 'nube';
+  servicio: ServicioNubeDirecta;
+  /** Carpeta de la nube donde van las copias (se crea si no existe). */
+  carpeta: string;
+}
+
+export type DestinoCopias = DestinoCarpeta | DestinoS3 | DestinoNube;
 
 export const FRECUENCIAS_COPIA = ['manual', 'diaria', 'semanal'] as const;
 export type FrecuenciaCopia = (typeof FRECUENCIAS_COPIA)[number];
@@ -88,6 +107,8 @@ export interface EstadoCopias {
   config: ConfigCopias;
   /** Claves de S3 guardadas (solo sí/no). */
   s3: { claveGuardada: boolean; secretaGuardada: boolean };
+  /** Cuenta de la nube conectada (solo qué servicio, nunca la sesión). */
+  nube: { servicio: ServicioNubeDirecta | null };
   /** Hay una contraseña recordada (cifrada en el almacén). */
   contrasenaRecordada: boolean;
   /** ¿Se pueden guardar secretos en este equipo? */
@@ -206,7 +227,7 @@ export interface ResultadoCopia {
 }
 
 /** Ids cortos de los secretos de las copias en el almacén del proceso principal. */
-export const IDS_SECRETO_COPIAS = ['s3-clave', 's3-secreta', 'contrasena'] as const;
+export const IDS_SECRETO_COPIAS = ['s3-clave', 's3-secreta', 'contrasena', 'nube'] as const;
 export type IdSecretoCopias = (typeof IDS_SECRETO_COPIAS)[number];
 
 /** Acceso a los secretos (el proceso principal los guarda cifrados con safeStorage). */

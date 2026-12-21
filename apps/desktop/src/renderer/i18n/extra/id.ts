@@ -5729,6 +5729,9 @@ export const idExtra: TextosParciales = {
     servicios: {
       onedrive: 'OneDrive',
       'google-drive': 'Google Drive',
+      mega: 'MEGA',
+      pcloud: 'pCloud',
+      box: 'Box',
       dropbox: 'Dropbox',
       otra: 'Folder lain',
       s3: 'Kompatibel S3',
@@ -5792,8 +5795,6 @@ export const idExtra: TextosParciales = {
       destinoAyuda:
         'WolfCore Dev menulis satu berkas per cadangan ke tujuan; di folder yang disinkronkan, aplikasi cloud mengunggahnya.',
       detectadas: 'Folder tersinkron di komputer ini',
-      ningunaDetectada:
-        'OneDrive, Google Drive, atau Dropbox tidak ditemukan di komputer ini. Pilih folder lain atau penyimpanan S3.',
       otraCarpeta: 'Folder lain…',
       carpetaElegida: 'Folder terpilih',
       s3: 'Penyimpanan kompatibel S3',
@@ -5809,8 +5810,7 @@ export const idExtra: TextosParciales = {
       secreta: 'Kunci rahasia',
       guardada: 'Tersimpan ✓',
       clavesAyuda: 'Disimpan terenkripsi oleh sistem dan tidak pernah ditampilkan lagi.',
-      oauth:
-        'Koneksi langsung ke akun Google Drive, OneDrive, atau Dropbox (tanpa folder tersinkron) akan hadir nanti.',
+      ...r21Id.nube.asistente,
       elegirDestino: 'Pilih tujuan untuk melanjutkan.',
       faltanClaves: 'Ketik kunci akses dan kunci rahasia.',
       incluirAyuda:

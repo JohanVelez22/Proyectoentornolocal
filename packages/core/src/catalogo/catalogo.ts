@@ -27,6 +27,7 @@ export type ServicioInstalable =
   | 'papercut'
   | 'ollama'
   | 'realesrgan'
+  | 'rclone'
   | 'ohmyposh'
   | 'ohmyposhtemas'
   | 'nerdfonts'
@@ -83,6 +84,8 @@ export const EJECUTABLE_POR_SERVICIO: Record<ServicioInstalable, string> = {
   ollama: nombreEjecutable('ollama'),
   // Mejora de imágenes con IA (IMG): binario del release oficial, con huella obligatoria.
   realesrgan: nombreEjecutable('realesrgan-ncnn-vulkan'),
+  // Copias en la nube con la cuenta de la persona (Google Drive, OneDrive, Dropbox, MEGA…).
+  rclone: nombreEjecutable('rclone'),
   // Oh My Posh (F6): un solo .exe del release oficial, con huella fijada.
   ohmyposh: nombreEjecutable('oh-my-posh'),
   // Temas oficiales de Oh My Posh (G2t): themes.zip; el tema por omisión confirma la extracción.
@@ -300,6 +303,7 @@ export const CatalogoSchema = z.object({
   papercut: Lista,
   ollama: Lista,
   realesrgan: Lista,
+  rclone: Lista,
   ohmyposh: Lista,
   ohmyposhtemas: Lista,
   nerdfonts: Lista,

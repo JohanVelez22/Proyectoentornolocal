@@ -5795,6 +5795,9 @@ export const ukExtra: TextosParciales = {
     servicios: {
       onedrive: 'OneDrive',
       'google-drive': 'Google Drive',
+      mega: 'MEGA',
+      pcloud: 'pCloud',
+      box: 'Box',
       dropbox: 'Dropbox',
       otra: 'Інша тека',
       s3: 'Сумісне з S3',
@@ -5858,8 +5861,6 @@ export const ukExtra: TextosParciales = {
       destinoAyuda:
         'WolfCore Dev записує по одному файлу на копію; у синхронізованій теці хмарна програма завантажує його.',
       detectadas: 'Синхронізовані теки цього комп’ютера',
-      ningunaDetectada:
-        'На цьому комп’ютері не знайдено OneDrive, Google Drive чи Dropbox. Виберіть іншу теку або сховище S3.',
       otraCarpeta: 'Інша тека…',
       carpetaElegida: 'Вибрана тека',
       s3: 'S3-сумісне сховище',
@@ -5875,8 +5876,7 @@ export const ukExtra: TextosParciales = {
       secreta: 'Секретний ключ',
       guardada: 'Збережено ✓',
       clavesAyuda: 'Ключі зберігаються зашифрованими системою й більше не показуються.',
-      oauth:
-        'Пряме підключення до облікового запису Google Drive, OneDrive чи Dropbox (без синхронізованої теки) з’явиться пізніше.',
+      ...r21Uk.nube.asistente,
       elegirDestino: 'Виберіть місце зберігання, щоб продовжити.',
       faltanClaves: 'Введіть ключ доступу та секретний ключ.',
       incluirAyuda:

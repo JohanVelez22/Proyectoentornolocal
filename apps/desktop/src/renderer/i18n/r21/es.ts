@@ -137,7 +137,55 @@ export const r21Es = {
     pinCampo: 'PIN',
     activar: 'Encender',
   },
+  nube: {
+    asistente: {
+      nube: 'Nube con su cuenta',
+      nubeOpcionAyuda:
+        'Google Drive, OneDrive, Dropbox, MEGA, pCloud o Box, sin instalar su programa.',
+      nubeServicio: 'Servicio',
+      nubeCarpeta: 'Carpeta en la nube',
+      nubePrograma:
+        'Para subir directamente a la nube hace falta rclone, un programa abierto y gratuito (unos 30 MB). Se descarga de su página oficial y se comprueba su huella antes de usarlo.',
+      nubeProgramaAlterado:
+        'El programa rclone cambió desde que se descargó y no se usa. Vuelva a descargarlo.',
+      nubeInstalar: 'Descargar rclone',
+      nubeReinstalar: 'Volver a descargar',
+      nubeCuentaLista: (s: string): string => `Cuenta de ${s} conectada`,
+      nubeDesconectar: 'Desconectar',
+      nubeCorreo: 'Correo de la cuenta',
+      nubeClave: 'Contraseña',
+      nubeAyudaClave:
+        'Se comprueba antes de guardarla y queda cifrada por el sistema. Una cuenta de MEGA con verificación en dos pasos no se puede conectar así.',
+      nubeAyudaNavegador: (s: string): string =>
+        `Se abrirá ${s} en su navegador para iniciar sesión y dar permiso. WolfCore Dev no ve su contraseña; la sesión queda cifrada en este equipo.`,
+      nubeConectar: (s: string): string => `Conectar ${s}`,
+      nubeCancelar: 'Cancelar',
+      nubeEsperando:
+        'Termine de iniciar sesión en el navegador; esta ventana sigue sola al acabar.',
+      nubeFaltaClave: 'Escriba el correo y la contraseña.',
+      nubeConectada: (s: string): string => `${s} conectado.`,
+      nubeNota:
+        'MediaFire y TeleDrive no se pueden usar: no tienen una conexión que rclone admita.',
+      ningunaDetectada:
+        'No se encontró OneDrive, Google Drive ni Dropbox en este equipo. Elija «Nube con su cuenta», otra carpeta o un almacenamiento S3.',
+    },
+    descripcion:
+      'Copias de sus proyectos, de las bases de WolfCore Dev y de su configuración en una carpeta sincronizada, directamente en su nube (Google Drive, OneDrive, Dropbox, MEGA, pCloud o Box) o en un almacenamiento compatible con S3. Nunca llevan .env, claves ni node_modules.',
+  },
   codigos: {
+    'copias.nube_sin_programa':
+      'Falta rclone, el programa para subir a la nube. Descárguelo en Copias › Configurar › Nube con su cuenta.',
+    'copias.nube_sin_cuenta': 'Conecte primero su cuenta de la nube en Copias › Configurar.',
+    'copias.nube_sesion':
+      'La nube no aceptó la sesión (caducó, se quitó el permiso o la contraseña no es correcta). Vuelva a conectar la cuenta.',
+    'copias.nube_sin_espacio':
+      'Su nube no tiene espacio para la copia. Libere espacio o conserve menos copias.',
+    'copias.nube_red':
+      'No se pudo conectar con la nube. Revise la conexión a internet y vuelva a intentarlo.',
+    'copias.nube_fallo': 'La nube respondió con un error. Vuelva a intentarlo en unos minutos.',
+    'copias.nube_cancelada': 'Se canceló el inicio de sesión.',
+    'copias.nube_carpeta':
+      'El nombre de la carpeta de la nube no es válido: use letras, números, espacios, puntos, guiones o paréntesis.',
     'cast.no_existe': 'Esa grabación ya no está en la carpeta.',
     'cast.no_guardada':
       'No se pudo guardar la grabación. Revise el espacio libre y los permisos de la carpeta de datos, y pulse «Reintentar».',

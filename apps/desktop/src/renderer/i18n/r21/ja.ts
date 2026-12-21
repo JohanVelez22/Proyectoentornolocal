@@ -139,7 +139,54 @@ export const r21Ja: TextosR21 = {
     pinCampo: 'PIN',
     activar: 'オンにする',
   },
+  nube: {
+    asistente: {
+      nube: 'ご自身のアカウントのクラウド',
+      nubeOpcionAyuda:
+        'Google Drive、OneDrive、Dropbox、MEGA、pCloud、Box に、各アプリを入れずに保存します。',
+      nubeServicio: 'サービス',
+      nubeCarpeta: 'クラウド上のフォルダー',
+      nubePrograma:
+        'クラウドへ直接アップロードするには、無料のオープンソース プログラム rclone（約 30 MB）が必要です。公式ページからダウンロードし、使用前に指紋を確認します。',
+      nubeProgramaAlterado:
+        'rclone がダウンロード後に変更されたため使用しません。もう一度ダウンロードしてください。',
+      nubeInstalar: 'rclone をダウンロード',
+      nubeReinstalar: '再ダウンロード',
+      nubeCuentaLista: (s: string): string => `${s} アカウントを接続済み`,
+      nubeDesconectar: '接続を解除',
+      nubeCorreo: 'アカウントのメール',
+      nubeClave: 'パスワード',
+      nubeAyudaClave:
+        '保存前に確認し、システムで暗号化して保存します。2 段階認証を使う MEGA アカウントはこの方法では接続できません。',
+      nubeAyudaNavegador: (s: string): string =>
+        `ブラウザーで ${s} が開くので、サインインして許可してください。WolfCore Dev はパスワードを見ません。セッションはこのパソコンに暗号化して保存されます。`,
+      nubeConectar: (s: string): string => `${s} に接続`,
+      nubeCancelar: 'キャンセル',
+      nubeEsperando:
+        'ブラウザーでサインインを完了してください。完了するとこの画面は自動で続行します。',
+      nubeFaltaClave: 'メールとパスワードを入力してください。',
+      nubeConectada: (s: string): string => `${s} に接続しました。`,
+      nubeNota: 'MediaFire と TeleDrive は使えません。rclone が対応する接続方法がありません。',
+      ningunaDetectada:
+        'このパソコンに OneDrive、Google Drive、Dropbox が見つかりません。「ご自身のアカウントのクラウド」、別のフォルダー、または S3 ストレージを選んでください。',
+    },
+    descripcion:
+      'プロジェクト、WolfCore Dev のデータベース、設定のバックアップを、同期フォルダー、ご自身のクラウド（Google Drive、OneDrive、Dropbox、MEGA、pCloud、Box）、または S3 互換ストレージに保存します。.env、鍵、node_modules は含みません。',
+  },
   codigos: {
+    'copias.nube_sin_programa':
+      'クラウドへアップロードするプログラム rclone がありません。バックアップ › 設定 › ご自身のアカウントのクラウド でダウンロードしてください。',
+    'copias.nube_sin_cuenta': 'まず バックアップ › 設定 でクラウドのアカウントを接続してください。',
+    'copias.nube_sesion':
+      'クラウドがセッションを拒否しました（期限切れ、許可の取り消し、またはパスワードの誤り）。アカウントを接続し直してください。',
+    'copias.nube_sin_espacio':
+      'クラウドにバックアップを保存する空きがありません。空きを作るか、保持するバックアップを減らしてください。',
+    'copias.nube_red':
+      'クラウドに接続できませんでした。インターネット接続を確認して、もう一度お試しください。',
+    'copias.nube_fallo': 'クラウドがエラーを返しました。数分後にもう一度お試しください。',
+    'copias.nube_cancelada': 'サインインをキャンセルしました。',
+    'copias.nube_carpeta':
+      'クラウドのフォルダー名が無効です。文字、数字、スペース、ピリオド、ハイフン、かっこを使ってください。',
     'cast.no_existe': 'その録画はフォルダーにありません。',
     'cast.no_guardada':
       '録画を保存できませんでした。空き容量とデータフォルダーの権限を確認し、「再試行」を押してください。',

@@ -5491,6 +5491,9 @@ export const hiExtra: TextosParciales = {
     servicios: {
       onedrive: 'OneDrive',
       'google-drive': 'Google Drive',
+      mega: 'MEGA',
+      pcloud: 'pCloud',
+      box: 'Box',
       dropbox: 'Dropbox',
       otra: 'दूसरा फ़ोल्डर',
       s3: 'S3-संगत',
@@ -5553,8 +5556,6 @@ export const hiExtra: TextosParciales = {
       destinoAyuda:
         'WolfCore Dev हर बैकअप के लिए गंतव्य में एक फ़ाइल लिखता है; सिंक फ़ोल्डर में क्लाउड ऐप उसे अपलोड करता है।',
       detectadas: 'इस कंप्यूटर के सिंक फ़ोल्डर',
-      ningunaDetectada:
-        'इस कंप्यूटर पर OneDrive, Google Drive या Dropbox नहीं मिला। कोई दूसरा फ़ोल्डर या S3 स्टोरेज चुनें।',
       otraCarpeta: 'दूसरा फ़ोल्डर…',
       carpetaElegida: 'चुना गया फ़ोल्डर',
       s3: 'S3-संगत स्टोरेज',
@@ -5570,7 +5571,7 @@ export const hiExtra: TextosParciales = {
       secreta: 'गुप्त कुंजी',
       guardada: 'सहेजी गई ✓',
       clavesAyuda: 'ये सिस्टम द्वारा एन्क्रिप्ट करके सहेजी जाती हैं और फिर कभी नहीं दिखाई जातीं।',
-      oauth: 'Google Drive, OneDrive या Dropbox खाते से सीधा कनेक्शन (बिना सिंक फ़ोल्डर के) बाद में आएगा।',
+      ...r21Hi.nube.asistente,
       elegirDestino: 'जारी रखने के लिए गंतव्य चुनें।',
       faltanClaves: 'एक्सेस कुंजी और गुप्त कुंजी लिखें।',
       incluirAyuda: 'कभी शामिल नहीं: .env, निजी कुंजियाँ, टूल के क्रेडेंशियल, node_modules और vendor।',

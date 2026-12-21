@@ -140,7 +140,57 @@ export const r21De: TextosR21 = {
     pinCampo: 'PIN',
     activar: 'Einschalten',
   },
+  nube: {
+    asistente: {
+      nube: 'Cloud mit Ihrem Konto',
+      nubeOpcionAyuda:
+        'Google Drive, OneDrive, Dropbox, MEGA, pCloud oder Box, ohne deren App zu installieren.',
+      nubeServicio: 'Dienst',
+      nubeCarpeta: 'Ordner in der Cloud',
+      nubePrograma:
+        'Für das direkte Hochladen in die Cloud wird rclone benötigt, ein freies, kostenloses Programm (etwa 30 MB). Es wird von der offiziellen Seite geladen und sein Fingerabdruck vor der Nutzung geprüft.',
+      nubeProgramaAlterado:
+        'Das Programm rclone hat sich seit dem Herunterladen verändert und wird nicht verwendet. Laden Sie es erneut herunter.',
+      nubeInstalar: 'rclone herunterladen',
+      nubeReinstalar: 'Erneut herunterladen',
+      nubeCuentaLista: (s: string): string => `${s}-Konto verbunden`,
+      nubeDesconectar: 'Trennen',
+      nubeCorreo: 'E-Mail des Kontos',
+      nubeClave: 'Passwort',
+      nubeAyudaClave:
+        'Es wird vor dem Speichern geprüft und vom System verschlüsselt. Ein MEGA-Konto mit Zwei-Faktor-Bestätigung lässt sich so nicht verbinden.',
+      nubeAyudaNavegador: (s: string): string =>
+        `${s} öffnet sich im Browser, damit Sie sich anmelden und den Zugriff erlauben. WolfCore Dev sieht Ihr Passwort nie; die Sitzung bleibt verschlüsselt auf diesem Computer.`,
+      nubeConectar: (s: string): string => `${s} verbinden`,
+      nubeCancelar: 'Abbrechen',
+      nubeEsperando:
+        'Schließen Sie die Anmeldung im Browser ab; dieses Fenster macht danach von selbst weiter.',
+      nubeFaltaClave: 'Geben Sie E-Mail und Passwort ein.',
+      nubeConectada: (s: string): string => `${s} verbunden.`,
+      nubeNota:
+        'MediaFire und TeleDrive können nicht genutzt werden: Sie bieten keine Verbindung, die rclone unterstützt.',
+      ningunaDetectada:
+        'OneDrive, Google Drive oder Dropbox wurden auf diesem Computer nicht gefunden. Wählen Sie „Cloud mit Ihrem Konto“, einen anderen Ordner oder S3-Speicher.',
+    },
+    descripcion:
+      'Sicherungen Ihrer Projekte, der WolfCore-Dev-Datenbanken und Ihrer Einstellungen in einem synchronisierten Ordner, direkt in Ihrer Cloud (Google Drive, OneDrive, Dropbox, MEGA, pCloud oder Box) oder in S3-kompatiblem Speicher. Nie mit .env, Schlüsseln oder node_modules.',
+  },
   codigos: {
+    'copias.nube_sin_programa':
+      'rclone, das Programm zum Hochladen in die Cloud, fehlt. Laden Sie es unter Sicherungen › Einrichten › Cloud mit Ihrem Konto herunter.',
+    'copias.nube_sin_cuenta':
+      'Verbinden Sie zuerst Ihr Cloud-Konto unter Sicherungen › Einrichten.',
+    'copias.nube_sesion':
+      'Die Cloud hat die Sitzung abgelehnt (abgelaufen, Zugriff entzogen oder falsches Passwort). Verbinden Sie das Konto erneut.',
+    'copias.nube_sin_espacio':
+      'In Ihrer Cloud ist kein Platz für die Sicherung. Geben Sie Speicher frei oder behalten Sie weniger Sicherungen.',
+    'copias.nube_red':
+      'Die Cloud ist nicht erreichbar. Prüfen Sie die Internetverbindung und versuchen Sie es erneut.',
+    'copias.nube_fallo':
+      'Die Cloud hat mit einem Fehler geantwortet. Versuchen Sie es in einigen Minuten erneut.',
+    'copias.nube_cancelada': 'Die Anmeldung wurde abgebrochen.',
+    'copias.nube_carpeta':
+      'Der Name des Cloud-Ordners ist ungültig: Verwenden Sie Buchstaben, Ziffern, Leerzeichen, Punkte, Bindestriche oder Klammern.',
     'cast.no_existe': 'Diese Aufnahme ist nicht mehr im Ordner.',
     'cast.no_guardada':
       'Die Aufnahme konnte nicht gespeichert werden. Prüfen Sie den freien Platz und die Rechte des Datenordners und klicken Sie auf „Erneut versuchen“.',

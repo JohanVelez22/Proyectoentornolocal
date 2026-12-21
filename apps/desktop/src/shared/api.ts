@@ -516,6 +516,7 @@ import type {
   ConfigCopias,
   DestinoCopias,
   EstadoCopias,
+  ServicioNubeDirecta,
   ItemCopia,
   ResultadoCopia,
   ResultadoRestaurarCopia,
@@ -1047,6 +1048,7 @@ export type {
   ConfigCopias,
   DestinoCopias,
   EstadoCopias,
+  ServicioNubeDirecta,
   ItemCopia,
   ResultadoCopia,
   ResultadoRestaurarCopia,
@@ -1473,6 +1475,20 @@ export interface ApiEntorno {
     olvidarContrasena(): Promise<void>;
     /** «Probar conexión» del destino dado (aún sin guardar) o del guardado. */
     probar(destino?: DestinoCopias): Promise<void>;
+    /** Programa de las copias en la nube (rclone): instalado y sin cambios, cambiado o ausente. */
+    programaNube(): Promise<'ok' | 'alterado' | 'ausente'>;
+    /** Descarga rclone del catálogo, con su huella oficial. */
+    instalarProgramaNube(): Promise<void>;
+    /**
+     * Conecta la cuenta de una nube: en el navegador (Drive, OneDrive, Dropbox, pCloud, Box) o con
+     * correo y contraseña (MEGA). La sesión queda cifrada por el sistema y nunca vuelve aquí.
+     */
+    conectarNube(
+      servicio: ServicioNubeDirecta,
+      credenciales?: { usuario: string; clave: string },
+    ): Promise<EstadoCopias>;
+    cancelarConexionNube(): Promise<void>;
+    desconectarNube(): Promise<EstadoCopias>;
     hacer(o?: { contrasena?: string }): Promise<ResultadoCopia>;
     /** «Copia en la nube ahora» del menú de un proyecto. */
     hacerProyecto(sitioId: string, o?: { contrasena?: string }): Promise<ResultadoCopia>;
@@ -4666,6 +4682,11 @@ export const RUTAS_IPC = [
   'copias.recordarContrasena',
   'copias.olvidarContrasena',
   'copias.probar',
+  'copias.programaNube',
+  'copias.instalarProgramaNube',
+  'copias.conectarNube',
+  'copias.cancelarConexionNube',
+  'copias.desconectarNube',
   'copias.hacer',
   'copias.hacerProyecto',
   'copias.hacerBase',

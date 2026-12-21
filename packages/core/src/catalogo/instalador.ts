@@ -162,6 +162,8 @@ const CON_HUELLA_DE_EXE: ReadonlySet<string> = new Set([
   'ngrok',
   'cloudflared',
   'realesrgan',
+  // Copias en la nube: se comprueba antes de cada subida o descarga.
+  'rclone',
   'ohmyposh',
   // Temas de Oh My Posh (G2t): el perfil los carga, así que se comprueban antes de escribirlo.
   'ohmyposhtemas',

@@ -180,7 +180,7 @@ const fecha = (iso: string): string =>
           :etiqueta="tono === 'incompleta' ? tr.incompleta : t.estados[tono]"
         />
       </template>
-      <p class="ayuda-tarjeta">{{ t.descripcion }}</p>
+      <p class="ayuda-tarjeta">{{ textos.r21.nube.descripcion }}</p>
       <NSkeleton v-if="!e" text :repeat="3" />
 
       <!-- Sin configurar: un solo paso claro hacia el asistente. -->

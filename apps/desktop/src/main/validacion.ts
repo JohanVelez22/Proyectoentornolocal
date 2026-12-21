@@ -3266,6 +3266,14 @@ function destinoCopias(v: unknown, elegidas: RutasElegidas): ConfigCopias['desti
       ruta: elegidas.exigir(o['ruta'], 'carpeta', 'copias'),
     };
   }
+  if (o['tipo'] === 'nube') {
+    soloClaves(o, ['tipo', 'servicio', 'carpeta'], 'destino');
+    return {
+      tipo: 'nube',
+      servicio: servicioNubeCopias(o['servicio']),
+      carpeta: textoAcotado(o['carpeta'], 1, 100, 'carpeta'),
+    };
+  }
   if (o['tipo'] === 's3') {
     soloClaves(o, ['tipo', 'endpoint', 'region', 'bucket', 'prefijo', 'estiloRuta'], 'destino');
     return {
@@ -3321,6 +3329,31 @@ export function validarDestinoProbar(v: unknown, elegidas: RutasElegidas): Confi
   const d = destinoCopias(v, elegidas);
   if (!d) throw new Error('Argumento no válido: destino');
   return d;
+}
+
+const SERVICIOS_NUBE_COPIAS = [
+  'google-drive',
+  'onedrive',
+  'dropbox',
+  'mega',
+  'pcloud',
+  'box',
+] as const;
+
+/** Nube con la cuenta de la persona: solo los servicios conocidos. */
+export function servicioNubeCopias(v: unknown): (typeof SERVICIOS_NUBE_COPIAS)[number] {
+  if (!SERVICIOS_NUBE_COPIAS.includes(v as never)) throw new Error('Argumento no válido: servicio');
+  return v as (typeof SERVICIOS_NUBE_COPIAS)[number];
+}
+
+/** Correo y contraseña de MEGA: acotados (el núcleo valida el correo). */
+export function credencialesNubeCopias(v: unknown): { usuario: string; clave: string } {
+  const o = objetoPlano<Record<string, unknown>>(v, 'credenciales');
+  soloClaves(o, ['usuario', 'clave'], 'credenciales');
+  return {
+    usuario: textoAcotado(o['usuario'], 3, 254, 'usuario'),
+    clave: textoAcotado(o['clave'], 1, 256, 'clave'),
+  };
 }
 
 /** Claves de S3: solo `clave` y `secreta`, acotadas (el núcleo valida su forma). */

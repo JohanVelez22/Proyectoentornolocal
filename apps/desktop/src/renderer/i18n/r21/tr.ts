@@ -138,7 +138,53 @@ export const r21Tr: TextosR21 = {
     pinCampo: 'PIN',
     activar: 'Aç',
   },
+  nube: {
+    asistente: {
+      nube: 'Kendi hesabınızla bulut',
+      nubeOpcionAyuda:
+        'Google Drive, OneDrive, Dropbox, MEGA, pCloud veya Box; uygulamalarını kurmadan.',
+      nubeServicio: 'Hizmet',
+      nubeCarpeta: 'Buluttaki klasör',
+      nubePrograma:
+        'Doğrudan buluta yüklemek için ücretsiz ve açık kaynaklı rclone programı (yaklaşık 30 MB) gerekir. Resmî sayfasından indirilir ve kullanılmadan önce parmak izi doğrulanır.',
+      nubeProgramaAlterado:
+        'rclone programı indirildikten sonra değişti ve kullanılmıyor. Yeniden indirin.',
+      nubeInstalar: 'rclone indir',
+      nubeReinstalar: 'Yeniden indir',
+      nubeCuentaLista: (s: string): string => `${s} hesabı bağlı`,
+      nubeDesconectar: 'Bağlantıyı kes',
+      nubeCorreo: 'Hesabın e-postası',
+      nubeClave: 'Parola',
+      nubeAyudaClave:
+        'Kaydedilmeden önce doğrulanır ve sistem tarafından şifrelenir. İki adımlı doğrulama kullanan bir MEGA hesabı bu yolla bağlanamaz.',
+      nubeAyudaNavegador: (s: string): string =>
+        `Oturum açıp izin vermeniz için ${s} tarayıcınızda açılacak. WolfCore Dev parolanızı görmez; oturum bu bilgisayarda şifreli kalır.`,
+      nubeConectar: (s: string): string => `${s} bağla`,
+      nubeCancelar: 'İptal',
+      nubeEsperando:
+        'Tarayıcıda oturum açmayı bitirin; bu pencere ardından kendiliğinden devam eder.',
+      nubeFaltaClave: 'E-postayı ve parolayı yazın.',
+      nubeConectada: (s: string): string => `${s} bağlandı.`,
+      nubeNota: 'MediaFire ve TeleDrive kullanılamaz: rclone’un desteklediği bir bağlantıları yok.',
+      ningunaDetectada:
+        'Bu bilgisayarda OneDrive, Google Drive veya Dropbox bulunamadı. «Kendi hesabınızla bulut», başka bir klasör veya S3 depolama seçin.',
+    },
+    descripcion:
+      'Projelerinizin, WolfCore Dev veritabanlarının ve ayarlarınızın yedekleri; eşitlenen bir klasörde, doğrudan bulutunuzda (Google Drive, OneDrive, Dropbox, MEGA, pCloud veya Box) ya da S3 uyumlu depolamada. Asla .env, anahtar veya node_modules içermez.',
+  },
   codigos: {
+    'copias.nube_sin_programa':
+      'Buluta yükleyen program rclone eksik. Yedekler › Ayarla › Kendi hesabınızla bulut bölümünden indirin.',
+    'copias.nube_sin_cuenta': 'Önce Yedekler › Ayarla bölümünde bulut hesabınızı bağlayın.',
+    'copias.nube_sesion':
+      'Bulut oturumu reddetti (süresi doldu, izin kaldırıldı veya parola yanlış). Hesabı yeniden bağlayın.',
+    'copias.nube_sin_espacio':
+      'Bulutunuzda yedek için yer yok. Yer açın veya daha az yedek saklayın.',
+    'copias.nube_red': 'Buluta bağlanılamadı. İnternet bağlantısını kontrol edip yeniden deneyin.',
+    'copias.nube_fallo': 'Bulut bir hata döndürdü. Birkaç dakika sonra yeniden deneyin.',
+    'copias.nube_cancelada': 'Oturum açma iptal edildi.',
+    'copias.nube_carpeta':
+      'Bulut klasörünün adı geçersiz: harf, rakam, boşluk, nokta, kısa çizgi veya parantez kullanın.',
     'cast.no_existe': 'Bu kayıt artık klasörde değil.',
     'cast.no_guardada':
       'Kayıt saklanamadı. Boş alanı ve veri klasörünün izinlerini denetleyip “Yeniden dene” düğmesine basın.',

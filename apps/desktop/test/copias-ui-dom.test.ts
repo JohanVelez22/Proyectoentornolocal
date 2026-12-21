@@ -25,6 +25,7 @@ function estado(extra: Partial<EstadoCopias> = {}): EstadoCopias {
       cifrar: false,
     },
     s3: { claveGuardada: false, secretaGuardada: false },
+    nube: { servicio: null },
     contrasenaRecordada: false,
     secretosDisponibles: true,
     enCurso: false,
@@ -184,5 +185,58 @@ describe('tarjeta de copias de seguridad', () => {
     const copias = api['copias'] as { hacer: ReturnType<typeof vi.fn> };
     await vi.waitFor(() => expect(copias.hacer).toHaveBeenCalledTimes(1));
     expect(copias.hacer.mock.calls[0]).toEqual([]);
+  });
+
+  it('nube con su cuenta: descarga rclone, conecta Google Drive y guarda el destino sin secretos', async () => {
+    const ta = t.asistente;
+    let programa: 'ok' | 'ausente' = 'ausente';
+    const copias = api['copias'] as Record<string, ReturnType<typeof vi.fn>>;
+    copias['programaNube'] = vi.fn(async () => programa);
+    copias['instalarProgramaNube'] = vi.fn(async () => {
+      programa = 'ok';
+    });
+    copias['conectarNube'] = vi.fn(async () => {
+      actual = { ...actual, nube: { servicio: 'google-drive' } };
+      return actual;
+    });
+    copias['guardar'] = vi.fn(async (c: Partial<EstadoCopias['config']>) => ({
+      ...actual,
+      config: { ...actual.config, ...c },
+    }));
+    const el = await montar(SeccionCopias, estado());
+    [...el.querySelectorAll('button')].find((b) => b.textContent?.includes(t.configurar))!.click();
+    const opcion = await vi.waitFor(() => {
+      const b = document.querySelector<HTMLButtonElement>('[data-testid="copias-opcion-nube"]');
+      expect(b).not.toBeNull();
+      return b!;
+    });
+    expect(document.body.textContent).toContain(ta.ningunaDetectada);
+    opcion.click();
+    // Sin rclone: lo explica y ofrece descargarlo (con su huella oficial).
+    const instalar = await vi.waitFor(() => {
+      const b = document.querySelector<HTMLButtonElement>('[data-testid="copias-nube-instalar"]');
+      expect(b).not.toBeNull();
+      return b!;
+    });
+    expect(document.body.textContent).toContain(ta.nubePrograma);
+    instalar.click();
+    await vi.waitFor(() => expect(copias['instalarProgramaNube']).toHaveBeenCalledTimes(1));
+    const conectar = await vi.waitFor(() => {
+      const b = document.querySelector<HTMLButtonElement>('[data-testid="copias-nube-conectar"]');
+      expect(b).not.toBeNull();
+      return b!;
+    });
+    expect(conectar.textContent).toContain(ta.nubeConectar('Google Drive'));
+    conectar.click();
+    await vi.waitFor(() =>
+      expect(copias['conectarNube']).toHaveBeenCalledWith('google-drive', undefined),
+    );
+    await vi.waitFor(() =>
+      expect(document.querySelector('[data-testid="copias-nube-desconectar"]')).not.toBeNull(),
+    );
+    expect(document.body.textContent).toContain(ta.nubeCuentaLista('Google Drive'));
+    // MEGA pide correo y contraseña; conectar queda bloqueado con su motivo hasta escribirlos.
+    const pagina = document.querySelector('[data-testid="copias-formulario-nube"]')!;
+    expect(pagina.textContent).toContain(ta.nubeCarpeta);
   });
 });

@@ -134,7 +134,54 @@ export const r21En: TextosR21 = {
     pinCampo: 'PIN',
     activar: 'Turn on',
   },
+  nube: {
+    asistente: {
+      nube: 'Cloud with your account',
+      nubeOpcionAyuda:
+        'Google Drive, OneDrive, Dropbox, MEGA, pCloud or Box, without installing their app.',
+      nubeServicio: 'Service',
+      nubeCarpeta: 'Folder in the cloud',
+      nubePrograma:
+        'Uploading straight to the cloud needs rclone, a free open-source program (about 30 MB). It is downloaded from its official page and its fingerprint is checked before use.',
+      nubeProgramaAlterado:
+        'The rclone program changed since it was downloaded and is not used. Download it again.',
+      nubeInstalar: 'Download rclone',
+      nubeReinstalar: 'Download again',
+      nubeCuentaLista: (s: string): string => `${s} account connected`,
+      nubeDesconectar: 'Disconnect',
+      nubeCorreo: 'Account email',
+      nubeClave: 'Password',
+      nubeAyudaClave:
+        'It is checked before saving and kept encrypted by the system. A MEGA account with two-step verification cannot be connected this way.',
+      nubeAyudaNavegador: (s: string): string =>
+        `${s} will open in your browser so you can sign in and grant access. WolfCore Dev never sees your password; the session stays encrypted on this computer.`,
+      nubeConectar: (s: string): string => `Connect ${s}`,
+      nubeCancelar: 'Cancel',
+      nubeEsperando:
+        'Finish signing in in the browser; this window continues on its own when you are done.',
+      nubeFaltaClave: 'Enter the email and the password.',
+      nubeConectada: (s: string): string => `${s} connected.`,
+      nubeNota:
+        'MediaFire and TeleDrive cannot be used: they have no connection that rclone supports.',
+      ningunaDetectada:
+        'OneDrive, Google Drive or Dropbox were not found on this computer. Choose “Cloud with your account”, another folder or S3 storage.',
+    },
+    descripcion:
+      'Backups of your projects, WolfCore Dev databases and settings in a synced folder, straight to your cloud (Google Drive, OneDrive, Dropbox, MEGA, pCloud or Box) or in S3-compatible storage. They never include .env, keys or node_modules.',
+  },
   codigos: {
+    'copias.nube_sin_programa':
+      'rclone, the program that uploads to the cloud, is missing. Download it in Backups › Set up › Cloud with your account.',
+    'copias.nube_sin_cuenta': 'Connect your cloud account first in Backups › Set up.',
+    'copias.nube_sesion':
+      'The cloud rejected the session (it expired, access was removed or the password is wrong). Connect the account again.',
+    'copias.nube_sin_espacio':
+      'Your cloud has no room for the backup. Free up space or keep fewer backups.',
+    'copias.nube_red': 'Could not reach the cloud. Check the internet connection and try again.',
+    'copias.nube_fallo': 'The cloud replied with an error. Try again in a few minutes.',
+    'copias.nube_cancelada': 'Sign-in was cancelled.',
+    'copias.nube_carpeta':
+      'The cloud folder name is not valid: use letters, numbers, spaces, dots, hyphens or parentheses.',
     'cast.no_existe': 'That recording is no longer in the folder.',
     'cast.no_guardada':
       'The recording could not be saved. Check the free space and the permissions of the data folder, and click “Try again”.',

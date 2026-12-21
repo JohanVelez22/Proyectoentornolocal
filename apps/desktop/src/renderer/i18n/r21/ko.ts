@@ -131,7 +131,53 @@ export const r21Ko: TextosR21 = {
     pinCampo: 'PIN',
     activar: '켜기',
   },
+  nube: {
+    asistente: {
+      nube: '내 계정의 클라우드',
+      nubeOpcionAyuda:
+        'Google Drive, OneDrive, Dropbox, MEGA, pCloud 또는 Box에 앱 설치 없이 저장합니다.',
+      nubeServicio: '서비스',
+      nubeCarpeta: '클라우드 폴더',
+      nubePrograma:
+        '클라우드에 바로 올리려면 무료 오픈 소스 프로그램 rclone(약 30MB)이 필요합니다. 공식 페이지에서 내려받고 사용 전에 지문을 확인합니다.',
+      nubeProgramaAlterado:
+        'rclone 프로그램이 내려받은 뒤 바뀌어 사용하지 않습니다. 다시 내려받으세요.',
+      nubeInstalar: 'rclone 내려받기',
+      nubeReinstalar: '다시 내려받기',
+      nubeCuentaLista: (s: string): string => `${s} 계정 연결됨`,
+      nubeDesconectar: '연결 해제',
+      nubeCorreo: '계정 이메일',
+      nubeClave: '비밀번호',
+      nubeAyudaClave:
+        '저장하기 전에 확인하고 시스템이 암호화해 보관합니다. 2단계 인증을 쓰는 MEGA 계정은 이 방법으로 연결할 수 없습니다.',
+      nubeAyudaNavegador: (s: string): string =>
+        `브라우저에서 ${s}이(가) 열리면 로그인하고 권한을 허용하세요. WolfCore Dev는 비밀번호를 보지 않으며, 세션은 이 컴퓨터에 암호화되어 보관됩니다.`,
+      nubeConectar: (s: string): string => `${s} 연결`,
+      nubeCancelar: '취소',
+      nubeEsperando: '브라우저에서 로그인을 마치세요. 끝나면 이 창이 저절로 이어집니다.',
+      nubeFaltaClave: '이메일과 비밀번호를 입력하세요.',
+      nubeConectada: (s: string): string => `${s} 연결됨.`,
+      nubeNota:
+        'MediaFire와 TeleDrive는 사용할 수 없습니다. rclone이 지원하는 연결 방식이 없습니다.',
+      ningunaDetectada:
+        '이 컴퓨터에서 OneDrive, Google Drive, Dropbox를 찾지 못했습니다. “내 계정의 클라우드”, 다른 폴더 또는 S3 저장소를 선택하세요.',
+    },
+    descripcion:
+      '프로젝트, WolfCore Dev 데이터베이스, 설정을 동기화 폴더, 내 클라우드(Google Drive, OneDrive, Dropbox, MEGA, pCloud, Box) 또는 S3 호환 저장소에 백업합니다. .env, 키, node_modules는 절대 넣지 않습니다.',
+  },
   codigos: {
+    'copias.nube_sin_programa':
+      '클라우드에 올리는 프로그램 rclone이 없습니다. 백업 › 설정 › 내 계정의 클라우드에서 내려받으세요.',
+    'copias.nube_sin_cuenta': '먼저 백업 › 설정에서 클라우드 계정을 연결하세요.',
+    'copias.nube_sesion':
+      '클라우드가 세션을 거부했습니다(만료, 권한 취소 또는 잘못된 비밀번호). 계정을 다시 연결하세요.',
+    'copias.nube_sin_espacio':
+      '클라우드에 백업을 저장할 공간이 없습니다. 공간을 비우거나 보관할 백업 수를 줄이세요.',
+    'copias.nube_red': '클라우드에 연결할 수 없습니다. 인터넷 연결을 확인하고 다시 시도하세요.',
+    'copias.nube_fallo': '클라우드가 오류를 반환했습니다. 몇 분 뒤 다시 시도하세요.',
+    'copias.nube_cancelada': '로그인을 취소했습니다.',
+    'copias.nube_carpeta':
+      '클라우드 폴더 이름이 올바르지 않습니다. 문자, 숫자, 공백, 마침표, 하이픈, 괄호를 사용하세요.',
     'cast.no_existe': '그 녹화는 더 이상 폴더에 없습니다.',
     'cast.no_guardada':
       '녹화를 저장할 수 없습니다. 여유 공간과 데이터 폴더의 권한을 확인한 뒤 “다시 시도”를 누르세요.',

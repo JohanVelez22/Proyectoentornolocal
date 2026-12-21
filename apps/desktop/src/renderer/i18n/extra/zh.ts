@@ -5249,6 +5249,9 @@ export const zhExtra: TextosParciales = {
     servicios: {
       onedrive: 'OneDrive',
       'google-drive': 'Google Drive',
+      mega: 'MEGA',
+      pcloud: 'pCloud',
+      box: 'Box',
       dropbox: 'Dropbox',
       otra: '其他文件夹',
       s3: '兼容 S3',
@@ -5308,8 +5311,6 @@ export const zhExtra: TextosParciales = {
       guardar: '保存',
       destinoAyuda: 'WolfCore Dev 每次备份向存储位置写入一个文件；在同步文件夹中，由云端应用上传。',
       detectadas: '本机的同步文件夹',
-      ningunaDetectada:
-        '本机未找到 OneDrive、Google Drive 或 Dropbox。请选择其他文件夹或 S3 存储。',
       otraCarpeta: '其他文件夹…',
       carpetaElegida: '已选文件夹',
       s3: '兼容 S3 的存储',
@@ -5324,7 +5325,7 @@ export const zhExtra: TextosParciales = {
       secreta: '私密密钥',
       guardada: '已保存 ✓',
       clavesAyuda: '密钥由系统加密保存，之后不会再显示。',
-      oauth: '直接连接 Google Drive、OneDrive 或 Dropbox 账户（无需同步文件夹）将在以后提供。',
+      ...r21Zh.nube.asistente,
       elegirDestino: '请选择存储位置以继续。',
       faltanClaves: '请输入访问密钥和私密密钥。',
       incluirAyuda: '绝不包含：.env、私钥、工具凭据、node_modules 和 vendor。',

@@ -5703,6 +5703,9 @@ export const trExtra: TextosParciales = {
     servicios: {
       onedrive: 'OneDrive',
       'google-drive': 'Google Drive',
+      mega: 'MEGA',
+      pcloud: 'pCloud',
+      box: 'Box',
       dropbox: 'Dropbox',
       otra: 'Başka klasör',
       s3: 'S3 uyumlu',
@@ -5765,8 +5768,6 @@ export const trExtra: TextosParciales = {
       destinoAyuda:
         'WolfCore Dev her yedek için hedefe bir dosya yazar; eşitlenen klasörde bulut uygulaması onu yükler.',
       detectadas: 'Bu bilgisayarın eşitlenen klasörleri',
-      ningunaDetectada:
-        'Bu bilgisayarda OneDrive, Google Drive veya Dropbox bulunamadı. Başka bir klasör veya S3 depolama seçin.',
       otraCarpeta: 'Başka klasör…',
       carpetaElegida: 'Seçilen klasör',
       s3: 'S3 uyumlu depolama',
@@ -5782,8 +5783,7 @@ export const trExtra: TextosParciales = {
       secreta: 'Gizli anahtar',
       guardada: 'Kaydedildi ✓',
       clavesAyuda: 'Sistem tarafından şifrelenerek saklanır ve bir daha gösterilmez.',
-      oauth:
-        'Google Drive, OneDrive veya Dropbox hesabına doğrudan bağlantı (eşitlenen klasör olmadan) daha sonra gelecek.',
+      ...r21Tr.nube.asistente,
       elegirDestino: 'Devam etmek için bir hedef seçin.',
       faltanClaves: 'Erişim anahtarını ve gizli anahtarı yazın.',
       incluirAyuda:
