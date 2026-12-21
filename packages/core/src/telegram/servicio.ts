@@ -273,6 +273,8 @@ export interface DepsServicioTelegram {
   seguridad?: SeguridadTelegram;
   /** Avisa también por los otros canales vinculados (WhatsApp) de un cambio de seguridad. */
   avisarOtros?: (texto: string) => Promise<void>;
+  /** ¿Algún otro canal (WhatsApp) recibiría ahora un aviso de seguridad? */
+  hayOtrosAvisos?: () => Promise<boolean>;
   /**
    * Pregunta al asistente con SUS reglas y su guardia de secretos. Con un proveedor en la nube y
    * `confirmadoNube` distinto de true lanza `lobo.nube_sin_confirmar`.
@@ -1049,6 +1051,10 @@ export class ServicioTelegram {
     this.config.ultimoIgnorado = null;
     this.alDesvincular();
     await this.guardarConfig();
+    // Una espera para restablecer el PIN ya no tendría a quién avisar: se cancela.
+    if (await this.seguridad.cancelarEspera()) {
+      this.eventoSeguridad('espera para restablecer el PIN cancelada al desvincular');
+    }
     this.registrar('sistema', 'vinculacion', id, 'chat desvinculado');
     await this.notificar();
   }
@@ -2018,6 +2024,13 @@ export class ServicioTelegram {
 
   /** PIN olvidado sin ninguna otra prueba: espera de 24 h, avisada al chat y cancelable. */
   async pedirEsperaPin(confirmado: unknown): Promise<void> {
+    // Sin nadie a quien avisar, la espera no protege de nada: no se empieza.
+    if (confirmado === true && !this.config.chat && !(await this.d.hayOtrosAvisos?.())) {
+      throw new ErrorWolf(
+        'telegram.espera_sin_aviso',
+        'La espera necesita un chat vinculado que reciba el aviso.',
+      );
+    }
     const r = await this.seguridad.pedirEspera(confirmado);
     if (!r.nueva) return;
     this.eventoSeguridad('espera de 24 h para restablecer el PIN pedida en la app');
@@ -2072,8 +2085,8 @@ export class ServicioTelegram {
   }
 
   /** Activa o apaga acciones remotas (vienen apagadas; activarlas exige PIN). */
-  async configurarAcciones(cambios: unknown): Promise<void> {
-    await this.seguridad.configurarAcciones(cambios);
+  async configurarAcciones(cambios: unknown, pin?: unknown): Promise<void> {
+    await this.seguridad.configurarAcciones(cambios, pin);
     const a = this.seguridad.estado().acciones;
     this.eventoSeguridad(
       `acciones remotas: ${Object.entries(a)

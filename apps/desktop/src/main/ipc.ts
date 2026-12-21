@@ -5063,8 +5063,12 @@ const TABLA: Record<RutaIpc, Manejador> = {
   // Sin ninguna prueba: 24 h de espera, avisada en los chats y cancelable desde ellos.
   'telegram.pedirEsperaPin': (_n, s, confirmado) => s.telegram().pedirEsperaPin(confirmado),
   'telegram.cancelarEsperaPin': (_n, s) => s.telegram().cancelarEsperaPin(),
-  'telegram.configurarAcciones': (_n, s, cambios) =>
-    s.telegram().configurarAcciones(objetoPlano<Record<string, unknown>>(cambios, 'acciones')),
+  'telegram.configurarAcciones': (_n, s, cambios, pin) => {
+    const acciones = objetoPlano<Record<string, unknown>>(cambios, 'acciones');
+    if (pin === undefined) return s.telegram().configurarAcciones(acciones);
+    const p = argTelegram(pin, 1, 32, 'pin');
+    return sinClave(p, () => s.telegram().configurarAcciones(acciones, p));
+  },
   'telegram.solicitarVinculoCorreo': async (
     n,
     s,

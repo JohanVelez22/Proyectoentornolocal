@@ -132,11 +132,19 @@ export const r21Tr: TextosR21 = {
     guardar: 'Sakla…',
     guardado: (ruta) => `Saklandı: ${ruta}`,
   },
+  acciones: {
+    pinTitulo: "PIN'inizi yazın",
+    pinTexto: "Uzak bir eylemi açmak için burada da PIN'iniz gerekir.",
+    pinCampo: 'PIN',
+    activar: 'Aç',
+  },
   codigos: {
     'cast.no_existe': 'Bu kayıt artık klasörde değil.',
     'cast.no_guardada':
       'Kayıt saklanamadı. Boş alanı ve veri klasörünün izinlerini denetleyip “Yeniden dene” düğmesine basın.',
     'telegram.cambio_no_guardado':
       'Değişiklik diske kaydedilemedi: her şey olduğu gibi kaldı. Veri klasörünün alanını ve izinlerini denetleyip yeniden deneyin.',
+    'telegram.espera_sin_aviso':
+      '24 saatlik bekleme için uyarılacak biri gerekir: önce bir Telegram veya WhatsApp sohbeti bağlayın ya da kurtarma kodunu veya e-posta kodunu kullanın.',
   },
 };

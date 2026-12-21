@@ -133,11 +133,19 @@ export const r21Pl: TextosR21 = {
     guardar: 'Zapisz…',
     guardado: (ruta) => `Zapisano w ${ruta}`,
   },
+  acciones: {
+    pinTitulo: 'Wpisz PIN',
+    pinTexto: 'Aby włączyć akcję zdalną, potrzebny jest PIN, także tutaj.',
+    pinCampo: 'PIN',
+    activar: 'Włącz',
+  },
   codigos: {
     'cast.no_existe': 'Tego nagrania nie ma już w folderze.',
     'cast.no_guardada':
       'Nie udało się zapisać nagrania. Sprawdź wolne miejsce i uprawnienia folderu danych, a potem kliknij „Spróbuj ponownie”.',
     'telegram.cambio_no_guardado':
       'Nie udało się zapisać zmiany na dysku: wszystko zostaje bez zmian. Sprawdź miejsce i uprawnienia folderu danych i spróbuj ponownie.',
+    'telegram.espera_sin_aviso':
+      'Oczekiwanie 24 h musi mieć kogo ostrzec: najpierw połącz czat Telegram lub WhatsApp albo użyj kodu odzyskiwania lub kodu z e-maila.',
   },
 };

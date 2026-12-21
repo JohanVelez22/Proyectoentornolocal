@@ -132,11 +132,19 @@ export const r21Id: TextosR21 = {
     guardar: 'Simpan…',
     guardado: (ruta) => `Tersimpan di ${ruta}`,
   },
+  acciones: {
+    pinTitulo: 'Masukkan PIN Anda',
+    pinTexto: 'Untuk menyalakan tindakan jarak jauh perlu PIN Anda, di sini juga.',
+    pinCampo: 'PIN',
+    activar: 'Nyalakan',
+  },
   codigos: {
     'cast.no_existe': 'Rekaman itu sudah tidak ada di folder.',
     'cast.no_guardada':
       'Rekaman tidak dapat disimpan. Periksa ruang kosong dan izin folder data, lalu klik “Coba lagi”.',
     'telegram.cambio_no_guardado':
       'Perubahan tidak dapat disimpan ke disk: semuanya tetap seperti semula. Periksa ruang dan izin folder data, lalu coba lagi.',
+    'telegram.espera_sin_aviso':
+      'Masa tunggu 24 jam perlu seseorang untuk diberi tahu: tautkan dulu obrolan Telegram atau WhatsApp, atau gunakan kode pemulihan atau kode email.',
   },
 };

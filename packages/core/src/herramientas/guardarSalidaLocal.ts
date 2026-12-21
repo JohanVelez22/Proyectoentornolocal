@@ -16,6 +16,8 @@ export type TipoSalidaLocal = 'txt' | 'srt' | 'wav' | 'ogg';
 
 export const MAX_TEXTO_SALIDA = 10 * 1024 * 1024;
 export const MAX_WAV_SALIDA = 120 * 1024 * 1024;
+/** Lo más largo que se pasa a OGG. */
+const MAX_MINUTOS_OGG = 30;
 
 const invalido = (): ErrorWolf =>
   new ErrorWolf('herramientas.salida_invalida', 'Eso no se puede guardar con ese tipo de archivo.');
@@ -40,7 +42,8 @@ export async function guardarSalidaLocal(
     }
     if (tipo === 'ogg') {
       const audio = pcmDeWav(datos);
-      if (!audio) throw invalido();
+      // Más de 30 minutos no es una nota de voz: codificarlo ocuparía la app durante mucho rato.
+      if (!audio || audio.pcm.length / audio.hz > MAX_MINUTOS_OGG * 60) throw invalido();
       const { ogg } = await codificarOggOpus(audio.pcm, audio.hz, { calidad: 'alta' });
       bytes = Buffer.from(ogg);
     } else bytes = Buffer.from(datos);

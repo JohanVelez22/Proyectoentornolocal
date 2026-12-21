@@ -114,7 +114,7 @@ describe('proyectos por chat', () => {
       await hasta(() => textos(m).length > n);
       expect(textos(m).at(-1)).toBe(`DESACTIVADA ${accion}`);
     }
-    await m.svc.configurarAcciones({ captura: true });
+    await m.svc.configurarAcciones({ captura: true }, PIN);
     m.tg.escribir(55, '/captura');
     await hasta(() => textos(m).includes('PEDIR_PIN CAPTURA?'));
     const n = textos(m).length;
@@ -127,7 +127,7 @@ describe('proyectos por chat', () => {
   it('con el PIN: la captura llega como foto y el PIN se borra del chat', async () => {
     const { m, hechos } = conProyectos();
     await m.svc.crearPin(PIN);
-    await m.svc.configurarAcciones({ captura: true });
+    await m.svc.configurarAcciones({ captura: true }, PIN);
     await vinculado(m);
     m.tg.escribir(55, '/captura');
     await hasta(() => textos(m).includes('PEDIR_PIN CAPTURA?'));
@@ -144,7 +144,7 @@ describe('proyectos por chat', () => {
   it('con el PIN: el enlace del proyecto y sus cambios de Git', async () => {
     const { m, hechos } = conProyectos();
     await m.svc.crearPin(PIN);
-    await m.svc.configurarAcciones({ tunel: true, git: true });
+    await m.svc.configurarAcciones({ tunel: true, git: true }, PIN);
     await vinculado(m);
     await pedir(m, '/tunel MI TIENDA', 'LISTO Mi tienda https://ejemplo.trycloudflare.com');
     expect(textos(m)).toContain('ABRIENDO');
@@ -160,7 +160,7 @@ describe('proyectos por chat', () => {
   it('un proyecto que no existe o que falta no pide el PIN', async () => {
     const { m, hechos } = conProyectos();
     await m.svc.crearPin(PIN);
-    await m.svc.configurarAcciones({ tunel: true });
+    await m.svc.configurarAcciones({ tunel: true }, PIN);
     await vinculado(m);
     m.tg.escribir(55, '/tunel');
     await hasta(() => textos(m).includes('FALTA tunel'));

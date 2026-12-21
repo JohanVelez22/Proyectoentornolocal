@@ -47,7 +47,7 @@ function montarEnDisco(tg?: TelegramFalso): Montaje {
 
 async function conPin(m: Montaje): Promise<string> {
   const codigo = await m.svc.crearPin(PIN);
-  await m.svc.configurarAcciones({ apagar: true, encender: true });
+  await m.svc.configurarAcciones({ apagar: true, encender: true }, PIN);
   return codigo;
 }
 
@@ -765,9 +765,33 @@ describe('«Olvidé el PIN»: código de recuperación y espera de 24 horas', ()
     await m.svc.detener();
   });
 
+  it('revisión 0.4.0: desde el equipo no se puede saltar el PIN sin que la persona se entere', async () => {
+    const m = montar();
+    await conPin(m);
+    // Encender una acción exige el PIN; apagarla, no.
+    expect((await fallo(m.svc.configurarAcciones({ captura: true }))).codigo).toBe(
+      'telegram.pin_incorrecto',
+    );
+    expect((await fallo(m.svc.configurarAcciones({ captura: true }, '11112222'))).codigo).toBe(
+      'telegram.pin_incorrecto',
+    );
+    await m.svc.configurarAcciones({ captura: true }, PIN);
+    await m.svc.configurarAcciones({ captura: false });
+    // Sin chat que reciba el aviso, la espera de 24 h no empieza.
+    expect((await fallo(m.svc.pedirEsperaPin(true))).codigo).toBe('telegram.espera_sin_aviso');
+    expect((await m.svc.estado()).seguridad.espera).toBeNull();
+    // Y desvincular el chat cancela una espera en curso.
+    await vinculado(m);
+    await m.svc.pedirEsperaPin(true);
+    await m.svc.desvincular(true);
+    expect((await m.svc.estado()).seguridad.espera).toBeNull();
+    await m.svc.detener();
+  });
+
   it('cambiar el PIN con el actual anula una espera pedida por otra persona', async () => {
     const m = montar();
     await conPin(m);
+    await vinculado(m);
     await m.svc.pedirEsperaPin(true);
     await m.svc.cambiarPin(PIN, '97531864');
     expect((await m.svc.estado()).seguridad.espera).toBeNull();

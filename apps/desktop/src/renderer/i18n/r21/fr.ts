@@ -135,11 +135,19 @@ export const r21Fr: TextosR21 = {
     guardar: 'Sauvegarder…',
     guardado: (ruta) => `Sauvegardé dans ${ruta}`,
   },
+  acciones: {
+    pinTitulo: 'Saisissez votre PIN',
+    pinTexto: 'Pour activer une action à distance, votre PIN est nécessaire, ici aussi.',
+    pinCampo: 'PIN',
+    activar: 'Activer',
+  },
   codigos: {
     'cast.no_existe': 'Cet enregistrement n’est plus dans le dossier.',
     'cast.no_guardada':
       'Impossible de sauvegarder l’enregistrement. Vérifiez l’espace libre et les autorisations du dossier de données, puis cliquez sur « Réessayer ».',
     'telegram.cambio_no_guardado':
       'La modification n’a pas pu être enregistrée sur le disque : tout reste comme avant. Vérifiez l’espace et les autorisations du dossier de données, puis réessayez.',
+    'telegram.espera_sin_aviso':
+      "L'attente de 24 h doit pouvoir prévenir quelqu'un : associez d'abord une discussion Telegram ou WhatsApp, ou utilisez le code de récupération ou celui de l'e-mail.",
   },
 };

@@ -133,11 +133,19 @@ export const r21Ja: TextosR21 = {
     guardar: '保存…',
     guardado: (ruta) => `${ruta} に保存しました`,
   },
+  acciones: {
+    pinTitulo: 'PIN を入力',
+    pinTexto: 'リモート操作をオンにするには、ここでも PIN が必要です。',
+    pinCampo: 'PIN',
+    activar: 'オンにする',
+  },
   codigos: {
     'cast.no_existe': 'その録画はフォルダーにありません。',
     'cast.no_guardada':
       '録画を保存できませんでした。空き容量とデータフォルダーの権限を確認し、「再試行」を押してください。',
     'telegram.cambio_no_guardado':
       '変更をディスクに保存できなかったため、元の状態のままです。データフォルダーの容量と権限を確認して、もう一度お試しください。',
+    'telegram.espera_sin_aviso':
+      '24 時間の待機には通知先が必要です。先に Telegram か WhatsApp のチャットを連携するか、回復コードかメールのコードを使ってください。',
   },
 };

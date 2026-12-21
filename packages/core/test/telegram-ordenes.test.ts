@@ -31,12 +31,15 @@ const PIN = '48151623';
 /** PIN creado y todas las acciones activadas (antes de vincular: no manda avisos al chat). */
 async function conPin(m: Montaje): Promise<void> {
   await m.svc.crearPin(PIN);
-  await m.svc.configurarAcciones({
-    encender: true,
-    apagar: true,
-    reiniciar: true,
-    detener_proceso: true,
-  });
+  await m.svc.configurarAcciones(
+    {
+      encender: true,
+      apagar: true,
+      reiniciar: true,
+      detener_proceso: true,
+    },
+    PIN,
+  );
 }
 
 describe('órdenes de lectura', () => {
@@ -116,10 +119,10 @@ describe('acciones con PIN (P9b)', () => {
 
   it('activar una acción exige tener PIN', async () => {
     const m = montar();
-    await expect(m.svc.configurarAcciones({ apagar: true })).rejects.toMatchObject({
+    await expect(m.svc.configurarAcciones({ apagar: true }, PIN)).rejects.toMatchObject({
       codigo: 'telegram.sin_pin',
     });
-    await expect(m.svc.configurarAcciones({ borrar: true })).rejects.toMatchObject({
+    await expect(m.svc.configurarAcciones({ borrar: true }, PIN)).rejects.toMatchObject({
       codigo: 'telegram.argumento_invalido',
     });
   });

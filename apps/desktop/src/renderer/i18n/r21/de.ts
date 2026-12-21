@@ -134,11 +134,19 @@ export const r21De: TextosR21 = {
     guardar: 'Speichern…',
     guardado: (ruta) => `Gespeichert in ${ruta}`,
   },
+  acciones: {
+    pinTitulo: 'PIN eingeben',
+    pinTexto: 'Zum Einschalten einer Fernaktion ist Ihre PIN nötig, auch hier.',
+    pinCampo: 'PIN',
+    activar: 'Einschalten',
+  },
   codigos: {
     'cast.no_existe': 'Diese Aufnahme ist nicht mehr im Ordner.',
     'cast.no_guardada':
       'Die Aufnahme konnte nicht gespeichert werden. Prüfen Sie den freien Platz und die Rechte des Datenordners und klicken Sie auf „Erneut versuchen“.',
     'telegram.cambio_no_guardado':
       'Die Änderung konnte nicht gespeichert werden: Alles bleibt, wie es war. Prüfen Sie den Platz und die Rechte des Datenordners und versuchen Sie es erneut.',
+    'telegram.espera_sin_aviso':
+      'Die 24-Stunden-Wartezeit braucht jemanden, der gewarnt wird: Verknüpfen Sie zuerst einen Telegram- oder WhatsApp-Chat oder nutzen Sie den Wiederherstellungscode oder den Code per E-Mail.',
   },
 };

@@ -593,7 +593,7 @@ describe('ConversacionWhatsApp', () => {
     escribir(m, '2', '/apagar nginx');
     await hasta(() => m.f.textos().includes('DESACTIVADA apagar'));
     await m.c.chat.crearPin(PIN);
-    await m.c.chat.configurarAcciones({ apagar: true });
+    await m.c.chat.configurarAcciones({ apagar: true }, PIN);
     escribir(m, '3', '/apagar nginx');
     await hasta(() => m.f.textos().some((t) => t.startsWith('PEDIR_PIN')));
     expect(m.hechos).not.toContain('apagar nginx');

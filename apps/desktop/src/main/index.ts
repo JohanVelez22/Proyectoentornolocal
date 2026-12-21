@@ -763,6 +763,7 @@ if (errorCarpetaDatos !== null) {
       nucleo: n,
       // El PIN es de los dos canales: sus avisos salen por los dos.
       avisarOtros: async (texto) => conversacionWhatsApp?.avisarSeguridad(texto),
+      hayOtrosAvisos: async () => conversacionWhatsApp?.puedeAvisar() ?? false,
     });
     telegram = tg;
     n.eventos.on('aviso:nuevo', (a) => void tg.avisar(a).catch(() => undefined));

@@ -43,7 +43,7 @@ export function crearWhatsApp(d: DepsWhatsAppMain): ServicioWhatsApp {
 }
 
 export interface DepsConversacionMain {
-  mensajeria: Omit<DepsTelegramMain, 'nucleo' | 'avisarOtros'>;
+  mensajeria: Omit<DepsTelegramMain, 'nucleo' | 'avisarOtros' | 'hayOtrosAvisos'>;
   nucleo: DepsTelegramMain['nucleo'] & Pick<Nucleo, 'contenedores' | 'tuneles'>;
   /** El de avisos: de él salen el token de Meta y los identificadores. */
   whatsapp: ServicioWhatsApp;

@@ -121,10 +121,18 @@ export const r21Zh: TextosR21 = {
     guardar: '保存…',
     guardado: (ruta) => `已保存到 ${ruta}`,
   },
+  acciones: {
+    pinTitulo: '输入 PIN',
+    pinTexto: '开启远程操作需要您的 PIN,在这里也一样。',
+    pinCampo: 'PIN',
+    activar: '开启',
+  },
   codigos: {
     'cast.no_existe': '该录制已不在文件夹中。',
     'cast.no_guardada': '无法保存录制。请检查可用空间和数据文件夹的权限,然后点击“重试”。',
     'telegram.cambio_no_guardado':
       '无法将更改保存到磁盘:一切保持原样。请检查数据文件夹的空间和权限,然后重试。',
+    'telegram.espera_sin_aviso':
+      '24 小时等待需要有人接收提醒:请先关联 Telegram 或 WhatsApp 聊天,或使用恢复码或邮件验证码。',
   },
 };

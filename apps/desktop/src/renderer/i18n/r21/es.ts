@@ -131,12 +131,20 @@ export const r21Es = {
     guardar: 'Guardar…',
     guardado: (ruta: string): string => `Guardado en ${ruta}`,
   },
+  acciones: {
+    pinTitulo: 'Escriba su PIN',
+    pinTexto: 'Para encender una acción remota hace falta su PIN, también desde aquí.',
+    pinCampo: 'PIN',
+    activar: 'Encender',
+  },
   codigos: {
     'cast.no_existe': 'Esa grabación ya no está en la carpeta.',
     'cast.no_guardada':
       'No se pudo guardar la grabación. Revise el espacio libre y los permisos de la carpeta de datos, y pulse «Reintentar».',
     'telegram.cambio_no_guardado':
       'No se pudo guardar el cambio en el disco: todo sigue como estaba. Revise el espacio y los permisos de la carpeta de datos, y vuelva a intentarlo.',
+    'telegram.espera_sin_aviso':
+      'La espera de 24 h necesita alguien a quien avisar: vincule antes un chat de Telegram o WhatsApp, o use el código de recuperación o el del correo.',
   },
 };
 

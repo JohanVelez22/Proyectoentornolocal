@@ -708,7 +708,7 @@ const api: ApiEntorno = {
     crearCodigoRecuperacion: (actual) => invocar('telegram.crearCodigoRecuperacion', actual),
     pedirEsperaPin: (confirmado) => invocar('telegram.pedirEsperaPin', confirmado),
     cancelarEsperaPin: () => invocar('telegram.cancelarEsperaPin'),
-    configurarAcciones: (cambios) => invocar('telegram.configurarAcciones', cambios),
+    configurarAcciones: (cambios, pin) => invocar('telegram.configurarAcciones', cambios, pin),
     solicitarVinculoCorreo: (direccion, proveedor, autorizacion, confirmado) =>
       invocar('telegram.solicitarVinculoCorreo', direccion, proveedor, autorizacion, confirmado),
     confirmarVinculoCorreo: (codigo) => invocar('telegram.confirmarVinculoCorreo', codigo),

@@ -180,15 +180,23 @@ export function bloqueEntorno(env: Record<string, string>): Buffer {
 }
 
 /** Una tubería con nombre al azar que admite UNA conexión (la de la consola que se crea aquí). */
-async function tuberia(): Promise<{ nombre: string; servidor: Server; toma: Promise<Socket> }> {
+async function tuberia(): Promise<{
+  nombre: string;
+  servidor: Server;
+  toma: Promise<Socket>;
+  conexiones: Socket[];
+}> {
   const nombre = `\\\\.\\pipe\\wolfcore-${randomBytes(16).toString('hex')}`;
   const servidor = createServer();
+  // Se anotan TODAS: si otro programa se colara antes que la consola, habría dos y no se usa ninguna.
+  const conexiones: Socket[] = [];
+  servidor.on('connection', (c) => conexiones.push(c));
   const toma = new Promise<Socket>((r) => servidor.once('connection', r));
   await new Promise<void>((r, f) => {
     servidor.once('error', f);
     servidor.listen(nombre, r);
   });
-  return { nombre, servidor, toma };
+  return { nombre, servidor, toma, conexiones };
 }
 
 const GENERIC_READ = 0x80000000;
@@ -232,6 +240,12 @@ async function abrirConPty(o: OpcionesPty): Promise<Pty> {
   // Nadie más puede conectarse a esas tuberías.
   entrada.servidor.close();
   salida.servidor.close();
+  await new Promise((r) => setImmediate(r));
+  if (entrada.conexiones.length !== 1 || salida.conexiones.length !== 1) {
+    // Alguien más se conectó: podría leer lo que se escribe. No se abre la consola.
+    for (const c of [...entrada.conexiones, ...salida.conexiones]) c.destroy();
+    return fallar('tubería ajena');
+  }
   sEntrada.on('error', () => undefined);
   sSalida.on('error', () => undefined);
 

@@ -1097,6 +1097,7 @@ export const PARAMETROS_ERROR = {
   'telegram.pin_bloqueado': ['minutos'],
   'telegram.pin_existe': [],
   'telegram.sin_pin': [],
+  'telegram.espera_sin_aviso': [],
   'telegram.codigo_incorrecto': ['restantes'],
   'telegram.codigo_caducado': [],
   'telegram.codigo_limite': ['minutos'],

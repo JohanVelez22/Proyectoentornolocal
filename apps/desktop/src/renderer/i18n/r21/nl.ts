@@ -134,11 +134,19 @@ export const r21Nl: TextosR21 = {
     guardar: 'Opslaan…',
     guardado: (ruta) => `Opgeslagen in ${ruta}`,
   },
+  acciones: {
+    pinTitulo: 'Voer uw pincode in',
+    pinTexto: 'Om een actie op afstand aan te zetten is uw pincode nodig, ook hier.',
+    pinCampo: 'Pincode',
+    activar: 'Aanzetten',
+  },
   codigos: {
     'cast.no_existe': 'Die opname staat niet meer in de map.',
     'cast.no_guardada':
       'De opname kon niet worden opgeslagen. Controleer de vrije ruimte en de rechten van de gegevensmap en klik op ‘Opnieuw proberen’.',
     'telegram.cambio_no_guardado':
       'De wijziging kon niet worden opgeslagen: alles blijft zoals het was. Controleer de ruimte en rechten van de gegevensmap en probeer het opnieuw.',
+    'telegram.espera_sin_aviso':
+      'De wachttijd van 24 uur moet iemand kunnen waarschuwen: koppel eerst een Telegram- of WhatsApp-chat, of gebruik de herstelcode of de code per e-mail.',
   },
 };

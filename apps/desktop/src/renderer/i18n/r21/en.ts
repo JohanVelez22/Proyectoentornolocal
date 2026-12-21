@@ -128,11 +128,19 @@ export const r21En: TextosR21 = {
     guardar: 'Save…',
     guardado: (ruta) => `Saved to ${ruta}`,
   },
+  acciones: {
+    pinTitulo: 'Enter your PIN',
+    pinTexto: 'Turning on a remote action needs your PIN, here too.',
+    pinCampo: 'PIN',
+    activar: 'Turn on',
+  },
   codigos: {
     'cast.no_existe': 'That recording is no longer in the folder.',
     'cast.no_guardada':
       'The recording could not be saved. Check the free space and the permissions of the data folder, and click “Try again”.',
     'telegram.cambio_no_guardado':
       'The change could not be saved to disk: everything stays as it was. Check the space and permissions of the data folder, and try again.',
+    'telegram.espera_sin_aviso':
+      'The 24-hour wait needs someone to warn: link a Telegram or WhatsApp chat first, or use the recovery code or the email code.',
   },
 };

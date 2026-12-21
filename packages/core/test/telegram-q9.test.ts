@@ -263,12 +263,15 @@ describe('notas de voz: entrada', () => {
     const permisos: boolean[] = [];
     const m = montar({ transcribir: dictadoNube(permisos) });
     await m.svc.crearPin('48151623');
-    await m.svc.configurarAcciones({
-      encender: true,
-      apagar: true,
-      reiniciar: true,
-      detener_proceso: true,
-    });
+    await m.svc.configurarAcciones(
+      {
+        encender: true,
+        apagar: true,
+        reiniciar: true,
+        detener_proceso: true,
+      },
+      '48151623',
+    );
     await vinculado(m);
     await m.svc.configurar({ nubeAceptada: true });
     m.tg.escribir(55, '/apagar nginx');

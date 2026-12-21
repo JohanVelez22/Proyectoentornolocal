@@ -98,7 +98,7 @@ const ultimo = (m: Montaje) => m.tg.enviados().at(-1)!;
 
 async function conPin(m: Montaje): Promise<void> {
   await m.svc.crearPin(PIN);
-  await m.svc.configurarAcciones({ agenda: true });
+  await m.svc.configurarAcciones({ agenda: true }, PIN);
 }
 
 describe('análisis de las órdenes de la Agenda (formato fijo)', () => {

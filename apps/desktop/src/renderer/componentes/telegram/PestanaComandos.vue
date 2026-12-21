@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { KeyOutline, ListOutline } from '@vicons/ionicons5';
-import { NButton, NSkeleton, NSwitch, useNotification } from 'naive-ui';
-import { computed, onMounted, ref } from 'vue';
+import { NButton, NInput, NSkeleton, NSwitch, useDialog, useNotification } from 'naive-ui';
+import { computed, h, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import type { AccionRemota } from '@pel/core';
 import { api } from '../../api';
@@ -18,6 +18,8 @@ import TituloSeccion from '../TituloSeccion.vue';
 const t = textos.telegramPantalla.comandos;
 const router = useRouter();
 const notification = useNotification();
+const dialog = useDialog();
+const tp = textos.r21.acciones;
 const telegram = useTelegram();
 const ocupado = ref(false);
 
@@ -65,17 +67,53 @@ onMounted(() => {
   void telegram.cargar().catch(() => undefined);
 });
 
-async function cambiar(a: AccionRemota, v: boolean): Promise<void> {
-  if (ocupado.value) return;
+async function guardar(a: AccionRemota, v: boolean, pin?: string): Promise<boolean> {
+  if (ocupado.value) return false;
   ocupado.value = true;
   try {
-    await api().telegram.configurarAcciones({ [a]: v });
+    await api().telegram.configurarAcciones({ [a]: v }, pin);
     await telegram.cargar();
+    return true;
   } catch (x) {
     notification.error({ title: t.errorGuardar, content: mensajeDeError(x), duration: 7000 });
+    return false;
   } finally {
     ocupado.value = false;
   }
+}
+
+/** Apagar es inmediato; encender pide el PIN (el núcleo también lo exige). */
+function cambiar(a: AccionRemota, v: boolean): void {
+  if (!v) return void guardar(a, false);
+  const pin = ref('');
+  const enviar = async (): Promise<boolean> => (pin.value ? guardar(a, true, pin.value) : false);
+  const d = dialog.create({
+    title: tp.pinTitulo,
+    autoFocus: true,
+    content: () =>
+      h('div', { class: 'dialogo-pin' }, [
+        h('p', { class: 'dialogo-pin-texto' }, `${tp.pinTexto} (${textoAccion(a)})`),
+        h(NInput, {
+          value: pin.value,
+          type: 'password',
+          showPasswordOn: 'click',
+          size: 'small',
+          placeholder: tp.pinCampo,
+          'aria-label': tp.pinCampo,
+          maxlength: 12,
+          inputProps: { inputmode: 'numeric', autocomplete: 'current-password' },
+          'data-testid': 'telegram-accion-pin',
+          'onUpdate:value': (x: string) => (pin.value = x.replace(/\D/g, '')),
+          onKeyup: (ev: KeyboardEvent) => {
+            if (ev.key === 'Enter') void enviar().then((ok) => ok && d.destroy());
+          },
+        }),
+      ]),
+    positiveText: tp.activar,
+    negativeText: textos.acciones.cancelar,
+    onPositiveClick: enviar,
+    onAfterLeave: () => (pin.value = ''),
+  });
 }
 </script>
 
@@ -211,5 +249,13 @@ async function cambiar(a: AccionRemota, v: boolean): Promise<void> {
   .orden {
     grid-column: 1 / -1;
   }
+}
+:global(.dialogo-pin) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-3);
+}
+:global(.dialogo-pin-texto) {
+  margin: 0;
 }
 </style>

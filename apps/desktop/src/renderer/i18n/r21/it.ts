@@ -133,11 +133,19 @@ export const r21It: TextosR21 = {
     guardar: 'Salva…',
     guardado: (ruta) => `Salvato in ${ruta}`,
   },
+  acciones: {
+    pinTitulo: 'Inserisci il PIN',
+    pinTexto: "Per attivare un'azione remota serve il tuo PIN, anche da qui.",
+    pinCampo: 'PIN',
+    activar: 'Attiva',
+  },
   codigos: {
     'cast.no_existe': 'Questa registrazione non è più nella cartella.',
     'cast.no_guardada':
       'Impossibile salvare la registrazione. Controlli lo spazio libero e i permessi della cartella dei dati, poi prema «Riprova».',
     'telegram.cambio_no_guardado':
       'Impossibile salvare la modifica sul disco: tutto resta com’era. Controlli lo spazio e i permessi della cartella dei dati, poi riprovi.',
+    'telegram.espera_sin_aviso':
+      "L'attesa di 24 ore deve poter avvisare qualcuno: collega prima una chat di Telegram o WhatsApp, oppure usa il codice di recupero o quello via e-mail.",
   },
 };

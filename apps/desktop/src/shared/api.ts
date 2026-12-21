@@ -4558,7 +4558,11 @@ export interface ApiEntorno {
     pedirEsperaPin(confirmado: true): Promise<void>;
     cancelarEsperaPin(): Promise<void>;
     /** Activa o apaga acciones remotas (vienen apagadas; activar exige PIN). */
-    configurarAcciones(cambios: Partial<Record<AccionRemota, boolean>>): Promise<void>;
+    /** Encender una acción exige el PIN; apagar, no. */
+    configurarAcciones(
+      cambios: Partial<Record<AccionRemota, boolean>>,
+      pin?: string,
+    ): Promise<void>;
     /** Envía un código a la dirección nueva por el proveedor SMTP elegido (de Correo). */
     /** Con un correo ya vinculado, `autorizacion` (PIN actual o código a ese correo) es obligatoria. */
     solicitarVinculoCorreo(

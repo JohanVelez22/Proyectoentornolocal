@@ -6,6 +6,7 @@
  */
 import { randomBytes } from 'node:crypto';
 import { copyFile, mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
+import type { Stats } from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
 import { ErrorWolf } from '../errores';
@@ -122,14 +123,20 @@ export class GrabacionesTerminal {
       : null;
   }
 
-  private async ficha(archivo: string, origen: OrigenGrabacion, titulo = ''): Promise<Ficha> {
-    const ruta = this.ruta(archivo);
+  /** Una grabación más grande que lo que se puede leer no se acepta (ni se copia). */
+  private async exigirTamano(ruta: string): Promise<Stats> {
     const st = await stat(ruta);
     if (st.size > LIMITES_TERMINAL.bytesCastLeido) {
       throw new ErrorWolf('cast.demasiado_grande', 'La grabación es demasiado grande.', {
         megas: Math.round(LIMITES_TERMINAL.bytesCastLeido / (1024 * 1024)),
       });
     }
+    return st;
+  }
+
+  private async ficha(archivo: string, origen: OrigenGrabacion, titulo = ''): Promise<Ficha> {
+    const ruta = this.ruta(archivo);
+    const st = await this.exigirTamano(ruta);
     const texto = await readFile(ruta, 'utf8');
     const c = leerCast(texto);
     return {
@@ -220,6 +227,8 @@ export class GrabacionesTerminal {
     return this.enFila(async () => {
       const ya = this.archivoDe(ruta);
       if (ya) return this.anotar(ya, await this.ficha(ya, 'importada'));
+      // Antes de copiar: un archivo enorme no llega a ocupar el disco.
+      await this.exigirTamano(ruta);
       await mkdir(this.carpeta, { recursive: true });
       const nombre = path.basename(ruta).replace(/\.(cast|json)$/i, '');
       const archivo = await this.nombreLibre(nombre);

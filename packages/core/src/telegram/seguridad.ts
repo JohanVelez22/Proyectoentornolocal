@@ -720,8 +720,11 @@ export class SeguridadTelegram {
     );
   }
 
-  /** Activa o apaga acciones remotas. Activar una exige tener PIN. */
-  async configurarAcciones(cambios: unknown): Promise<void> {
+  /**
+   * Activa o apaga acciones remotas. Apagar es libre; activar exige el PIN actual (cuenta como un
+   * intento): estar sentado delante del equipo no basta, como en el resto de lo sensible.
+   */
+  async configurarAcciones(cambios: unknown, pin?: unknown): Promise<void> {
     const o = objeto(cambios);
     if (!o) {
       throw new ErrorWolf('telegram.argumento_invalido', 'Argumento no válido: acciones', {
@@ -735,8 +738,9 @@ export class SeguridadTelegram {
         });
       }
     }
-    if (Object.values(o).some((v) => v === true) && this.datos.pin === null) {
-      throw new ErrorWolf('telegram.sin_pin', 'Primero cree un PIN.');
+    if (Object.values(o).some((v) => v === true)) {
+      if (this.datos.pin === null) throw new ErrorWolf('telegram.sin_pin', 'Primero cree un PIN.');
+      await this.exigirPin(pin);
     }
     for (const a of ACCIONES_REMOTAS) {
       const v = o[a];

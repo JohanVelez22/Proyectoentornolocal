@@ -210,7 +210,7 @@ describe('Telegram en el proceso principal: órdenes y asistente', () => {
     const m = montar();
     // PIN con el scrypt real (N = 2^17) y la acción activada desde la app.
     await m.svc.crearPin('48151623');
-    await m.svc.configurarAcciones({ apagar: true });
+    await m.svc.configurarAcciones({ apagar: true }, '48151623');
     await vincular(m);
     m.tg.escribir(55, '/estado');
     await hasta(() => m.tg.enviados().length === 3);

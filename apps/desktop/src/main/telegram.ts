@@ -38,6 +38,7 @@ export interface DepsTelegramMain {
   capturar?: () => Promise<Uint8Array>;
   /** Los avisos de seguridad (PIN, bloqueo) salen también por WhatsApp. */
   avisarOtros?: (texto: string) => Promise<void>;
+  hayOtrosAvisos?: () => Promise<boolean>;
   /** Solo las pruebas lo sustituyen. */
   fetch?: FetchTelegram;
   /** P9b: envío del correo (pruebas: uno falso; nunca un SMTP real). */
@@ -177,7 +178,7 @@ type ClavesToken = 'leerToken' | 'guardarToken' | 'borrarToken' | 'estadoToken';
  * servicios, los proyectos, la pregunta a Zen-Pas, el dictado y la voz.
  */
 export function depsMensajeria(
-  d: Omit<DepsTelegramMain, 'avisarOtros'>,
+  d: Omit<DepsTelegramMain, 'avisarOtros' | 'hayOtrosAvisos'>,
 ): Omit<DepsServicioTelegram, 'archivoConfig' | 'archivoRegistro' | ClavesToken> {
   const { nucleo: n, secretos } = d;
   return {
@@ -350,6 +351,7 @@ export function crearTelegram(d: DepsTelegramMain): ServicioTelegram {
     estadoToken: () => secretos.estado('telegram'),
     ...depsMensajeria(d),
     ...(d.avisarOtros ? { avisarOtros: d.avisarOtros } : {}),
+    ...(d.hayOtrosAvisos ? { hayOtrosAvisos: d.hayOtrosAvisos } : {}),
     alCambiar: (e) => n.eventos.emit('telegram:estado', e),
     ...(d.fetch ? { fetch: d.fetch } : {}),
     ...(d.ahora ? { ahora: d.ahora } : {}),

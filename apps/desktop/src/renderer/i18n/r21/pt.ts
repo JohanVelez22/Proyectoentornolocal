@@ -133,11 +133,19 @@ export const r21Pt: TextosR21 = {
     guardar: 'Salvar…',
     guardado: (ruta) => `Salvo em ${ruta}`,
   },
+  acciones: {
+    pinTitulo: 'Digite seu PIN',
+    pinTexto: 'Para ativar uma ação remota é preciso o seu PIN, também aqui.',
+    pinCampo: 'PIN',
+    activar: 'Ativar',
+  },
   codigos: {
     'cast.no_existe': 'Essa gravação já não está na pasta.',
     'cast.no_guardada':
       'Não foi possível salvar a gravação. Verifique o espaço livre e as permissões da pasta de dados e clique em “Tentar de novo”.',
     'telegram.cambio_no_guardado':
       'Não foi possível salvar a alteração no disco: tudo continua como estava. Verifique o espaço e as permissões da pasta de dados e tente de novo.',
+    'telegram.espera_sin_aviso':
+      'A espera de 24 h precisa de alguém para avisar: vincule antes um chat do Telegram ou do WhatsApp, ou use o código de recuperação ou o do e-mail.',
   },
 };

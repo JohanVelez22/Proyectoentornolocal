@@ -125,11 +125,19 @@ export const r21Ko: TextosR21 = {
     guardar: '저장…',
     guardado: (ruta) => `${ruta}에 저장했습니다`,
   },
+  acciones: {
+    pinTitulo: 'PIN 입력',
+    pinTexto: '원격 작업을 켜려면 여기에서도 PIN이 필요합니다.',
+    pinCampo: 'PIN',
+    activar: '켜기',
+  },
   codigos: {
     'cast.no_existe': '그 녹화는 더 이상 폴더에 없습니다.',
     'cast.no_guardada':
       '녹화를 저장할 수 없습니다. 여유 공간과 데이터 폴더의 권한을 확인한 뒤 “다시 시도”를 누르세요.',
     'telegram.cambio_no_guardado':
       '변경 사항을 디스크에 저장하지 못해 모두 이전 상태로 유지됩니다. 데이터 폴더의 공간과 권한을 확인한 뒤 다시 시도하세요.',
+    'telegram.espera_sin_aviso':
+      '24시간 대기에는 알림을 받을 대상이 필요합니다. 먼저 Telegram이나 WhatsApp 채팅을 연결하거나 복구 코드 또는 이메일 코드를 사용하세요.',
   },
 };

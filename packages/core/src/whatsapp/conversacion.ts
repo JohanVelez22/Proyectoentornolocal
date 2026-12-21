@@ -485,6 +485,11 @@ export class ConversacionWhatsApp {
     return this.config.avisos && this.config.via === 'waha' && this.fase === 'conectado';
   }
 
+  /** ¿Llegaría ahora un aviso de seguridad? */
+  puedeAvisar(): boolean {
+    return this.fase === 'conectado' && Boolean(this.config.telefono);
+  }
+
   /** Un aviso de seguridad (PIN, bloqueo) al chat, si está conectado. */
   async avisarSeguridad(texto: string): Promise<void> {
     if (this.fase !== 'conectado' || !this.config.telefono) return;
