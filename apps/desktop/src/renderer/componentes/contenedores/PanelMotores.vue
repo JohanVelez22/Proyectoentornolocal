@@ -91,7 +91,7 @@ const tarjetas = computed(() =>
         <NButton
           v-else
           size="small"
-          :type="m.instalado ? 'primary' : 'success'"
+          type="primary"
           ghost
           :data-testid="`motor-preparar-${m.motor}`"
           @click.stop="emit('preparar', m.motor)"

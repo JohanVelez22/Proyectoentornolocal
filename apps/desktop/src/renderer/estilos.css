@@ -1226,6 +1226,7 @@ html.cambiando-tema *::after {
   display: contents;
 }
 /* Las tarjetas del apartado se tiñen y bordean con su motor, con las mismas opacidades del tema. */
+[data-marca].wc-tarjeta-tema,
 [data-marca] .wc-tarjeta-tema {
   --acento-rgb: var(--wc-marca-rgb);
 }
@@ -1309,7 +1310,8 @@ html.cambiando-tema *::after {
 .wc-segmentos > .wc-segmento[aria-checked='true'],
 .n-radio-group--button-group > .n-radio-button.n-radio-button--checked.n-radio-button--checked {
   background: color-mix(in srgb, var(--tono-opcion) 24%, var(--wc-superficie-tarjeta));
-  color: var(--wc-texto-principal);
+  /* La letra va del color de su filo (WhatsApp verde, Telegram azul), acercada al texto para leerse. */
+  color: color-mix(in srgb, var(--tono-opcion) 78%, var(--wc-texto-principal));
   box-shadow:
     inset 0 0 0 1px color-mix(in srgb, var(--tono-opcion) 60%, transparent),
     0 1px 3px rgb(0 0 0 / 0.18);
