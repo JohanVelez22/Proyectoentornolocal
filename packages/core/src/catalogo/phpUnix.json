@@ -1,54 +1,108 @@
 {
   "etiqueta": "php-unix-1",
-  "corridas": [50845922579],
+  "corridas": [50858065273, 50863159326],
   "paquetes": [
     {
       "version": "8.5.14",
       "id": "linux-arm64",
-      "sha256": "b335ae787edf13d888de5726c8372104e48f5b0052f4fb98ee72b13acd1788ff",
-      "bytes": 64149086
+      "sha256": "355bc88ab0f579c3bba3528235fabf161d3bc345085d64415179713fc7aadaa7",
+      "bytes": 64129390
     },
     {
       "version": "8.5.14",
       "id": "linux-x64",
-      "sha256": "de0cb581b25e8c14913d13e7e86d05395d3550ecb1e5f5922d765a46928a8eca",
-      "bytes": 63219591
+      "sha256": "dd531b00a7995e77a70f0976a80ecc83535c76cc72db8c53ebd7ab16967aeb1d",
+      "bytes": 63220134
     },
     {
       "version": "8.5.14",
       "id": "mac-arm64",
-      "sha256": "537f35892334c2e8b171b9af7c992be8c31a909570c955f03c46e00226030008",
-      "bytes": 60799316
+      "sha256": "96fa57542dd68ad3e11faf9f298b3ee62abdd8f5f7fcc296bb0e7510ffffa216",
+      "bytes": 60794544
+    },
+    {
+      "version": "8.5.14",
+      "id": "mac-x64",
+      "sha256": "eadd77b8e277e16308415025320033ba64a05a6880b672e963544590a0ea6e9f",
+      "bytes": 61579731
     },
     {
       "version": "8.4.29",
       "id": "linux-arm64",
-      "sha256": "b7d7e58a4f9d117b4c148501ab5975fa90a79fc5339d2158c2cfc081dfa62324",
-      "bytes": 63329799
+      "sha256": "aa9c519aa3899f3a7c523adbc53d950ad3fecd6fb44da93f61d19ad6ef486ad6",
+      "bytes": 63305970
+    },
+    {
+      "version": "8.4.29",
+      "id": "linux-x64",
+      "sha256": "76ad1f704b0d2244443c5bc7f9ae044b4b0e2e539f7311197c9680c86c89ba7d",
+      "bytes": 62346229
     },
     {
       "version": "8.3.38",
       "id": "linux-arm64",
-      "sha256": "5cb6fa8e131273ecfba6d5d13fd1296b3c7c9b9fb9ce98ce21e353b3eb848ddb",
-      "bytes": 61936258
+      "sha256": "18525e7c3806c3ed45c9680fe17990810c41a07b24738c1f1928e8680d421902",
+      "bytes": 61906274
+    },
+    {
+      "version": "8.3.38",
+      "id": "linux-x64",
+      "sha256": "8b9128d0052082fb804ceb1b7e3e96580acc8afaf7e81c393cb69d44fde868ee",
+      "bytes": 60552081
     },
     {
       "version": "8.3.38",
       "id": "mac-arm64",
-      "sha256": "88bdb206578190156ec5d673118a9b709a7421983cd0b05c9274e84047008852",
-      "bytes": 58650926
+      "sha256": "77b8d0e53c1fb89336cc510949f5818b8f2e8c11bff449eafe7504f22f819a8f",
+      "bytes": 58644877
+    },
+    {
+      "version": "8.3.38",
+      "id": "mac-x64",
+      "sha256": "575268ba9b33efa1ab3e9f0ffbf5a4807cd649d81145d84213bf6ab1c561bca4",
+      "bytes": 58947971
     },
     {
       "version": "8.2.37",
       "id": "linux-arm64",
-      "sha256": "212a401b8ac639737791dc79b2099cb68524123ac8fe455973e51e449ff0a669",
-      "bytes": 61721766
+      "sha256": "27bb6fea293594198dbb1fd5852a3a12ba304de7db03916df2ddc58ed7185108",
+      "bytes": 61705773
     },
     {
       "version": "8.2.37",
       "id": "linux-x64",
-      "sha256": "d15aa5993d1c4849fd66fec569574723e20b7f75fad978178b76c252b67c41cc",
-      "bytes": 60337245
+      "sha256": "a46006ab304c45c88c498850f25e3db0779021c5237e2707955e08724dc33d8b",
+      "bytes": 60332637
+    },
+    {
+      "version": "8.2.37",
+      "id": "mac-x64",
+      "sha256": "6a1c2f73c65ba653b0a35972ded88714199ea70fc7d5154cfebca8489d66b2d1",
+      "bytes": 58728402
+    },
+    {
+      "version": "8.1.34",
+      "id": "linux-arm64",
+      "sha256": "c569266e722f251a76122bd3012536bc22a390575f247bcc168617f901d31e6a",
+      "bytes": 61376475
+    },
+    {
+      "version": "8.1.34",
+      "id": "linux-x64",
+      "sha256": "9f9893af34e38af5bcddf21f0aa78417455e4d2f9fb6571f86d1746a51a993f8",
+      "bytes": 60046895
+    },
+    {
+      "version": "8.1.34",
+      "id": "mac-arm64",
+      "sha256": "6ee57c77fe275cd89755fe31c76c4c6abe49e55d659d3ca3323b772019c0feb9",
+      "bytes": 58103131
+    },
+    {
+      "version": "8.1.34",
+      "id": "mac-x64",
+      "sha256": "4aa06c177b71e74c4275e8224efbd2f4961151ad8055dc5ddeb9692d2465074e",
+      "bytes": 58426740
     }
   ]
 }

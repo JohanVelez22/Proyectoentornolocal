@@ -7,8 +7,9 @@
  *
  * Carpeta temporal y puertos altos; nunca el hosts, los certificados, el PATH ni los datos reales.
  */
+import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
@@ -56,6 +57,30 @@ let nucleo: Nucleo | null = null;
 const n = (): Nucleo => nucleo!;
 let origen: Sitio | null = null;
 
+/** Si una página no contesta, deja en el registro qué está haciendo cada proceso de PHP (macOS). */
+function quienSeCuelga(): void {
+  if (process.platform !== 'darwin') return;
+  const correr = (cmd: string, args: string[]): string => {
+    try {
+      return execFileSync(cmd, args, { encoding: 'utf8', timeout: 20_000 });
+    } catch (e) {
+      return String((e as { stdout?: string }).stdout ?? e);
+    }
+  };
+  const pids = correr('/usr/bin/pgrep', ['php-fpm']).split('\n').filter(Boolean);
+  log(
+    correr('/bin/ps', ['-axo', 'pid,ppid,stat,etime,command'])
+      .split('\n')
+      .filter((l) => l.includes(base))
+      .join('\n'),
+  );
+  for (const pid of pids.slice(0, 6))
+    log(correr('/usr/bin/sample', [pid, '1', '-mayDie']).slice(0, 7000));
+  const dir = n().rutas.logs();
+  for (const f of readdirSync(dir).filter((x) => /php|nginx|postgres/.test(x)))
+    log(f, readFileSync(path.join(dir, f), 'utf8').slice(-2500));
+}
+
 const pedir = (dominio: string, ruta: string): Promise<{ status: number; cuerpo: string }> =>
   new Promise((resolve, reject) => {
     const req = http.get(
@@ -64,7 +89,7 @@ const pedir = (dominio: string, ruta: string): Promise<{ status: number; cuerpo:
         port: PUERTOS.nginx,
         path: ruta,
         headers: { Host: dominio, Accept: 'text/html' },
-        timeout: 60_000,
+        timeout: 45_000,
       },
       (res) => {
         let cuerpo = '';
@@ -73,7 +98,10 @@ const pedir = (dominio: string, ruta: string): Promise<{ status: number; cuerpo:
         res.on('end', () => resolve({ status: res.statusCode ?? 0, cuerpo }));
       },
     );
-    req.on('timeout', () => req.destroy(new Error('tiempo agotado')));
+    req.on('timeout', () => {
+      quienSeCuelga();
+      req.destroy(new Error(`tiempo agotado: ${ruta}`));
+    });
     req.on('error', reject);
   });
 
