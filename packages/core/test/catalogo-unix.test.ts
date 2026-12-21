@@ -73,6 +73,37 @@ describe('Catálogo de Linux y macOS', () => {
     expect(await f.listar({ idCatalogo: 'win-x64', f: responder([]) })).toEqual([]);
   });
 
+  it('una rama LTS antigua sigue con soporte aunque haya otras más nuevas (MySQL 8.4, Java 17)', async () => {
+    const de = async (s: 'mysql' | 'java', paquete: string, versiones: string[]) =>
+      (
+        await FUENTES_UNIX[s]!.listar({
+          idCatalogo: 'linux-x64',
+          ahora: HOY,
+          f: responder(
+            versiones.map((v) => archivo(`linux-64/${paquete}-${v}-h1_0.conda`, v, 'h1_0')),
+          ),
+        })
+      ).map((v) => [v.version, v.soporte, v.finSoporte]);
+    expect(
+      await de('mysql', 'mysql-server', ['9.7.4', '9.6.0', '9.5.0', '9.3.0', '8.4.2']),
+    ).toEqual([
+      ['9.7.4', 'actual', null],
+      ['9.6.0', 'actual', null],
+      ['9.5.0', 'actual', null],
+      ['9.3.0', 'fin', null],
+      ['8.4.2', 'lts', '2032-04-30'],
+    ]);
+    expect(
+      await de('java', 'openjdk', ['26.0.1', '25.0.2', '24.0.2', '23.0.2', '17.0.17']),
+    ).toEqual([
+      ['26.0.1', 'actual', null],
+      ['25.0.2', 'lts', null],
+      ['24.0.2', 'fin', null],
+      ['23.0.2', 'fin', null],
+      ['17.0.17', 'lts', null],
+    ]);
+  });
+
   it('solo se admite el canal conda-forge', () => {
     expect(urlOficial('https://conda.anaconda.org/otro/linux-64/x-1-0.conda')).toBe(false);
     expect(urlIndice('https://api.anaconda.org/package/otro/nginx/files')).toBe(false);

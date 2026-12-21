@@ -30,6 +30,8 @@ export interface OpcionesConda {
   ramaMayor?: true;
   /** Ramas más nuevas que siguen vigentes (las demás salen como «sin soporte»). */
   vigentes?: number;
+  /** Ramas con soporte largo y su fin (AAAA-MM-DD; null si no se conoce): mandan sobre `vigentes`. */
+  lts?: Readonly<Record<string, string | null>>;
   /** Ramas y versiones por rama que se ofrecen. */
   ramas?: number;
   porRama?: number;
@@ -105,6 +107,11 @@ export function fuenteConda(o: OpcionesConda): FuenteVersiones {
         if (o.servicio === 'node' && Number(rama) % 2 === 0) {
           fin = finSoporteNode(rama);
           soporte = fin !== null && fin < hoy ? 'fin' : i === 0 ? 'actual' : 'lts';
+        }
+        const finLts = o.lts?.[rama];
+        if (finLts !== undefined) {
+          fin = finLts;
+          soporte = fin !== null && fin < hoy ? 'fin' : 'lts';
         }
         for (const v of lista) Object.assign(v, { soporte, finSoporte: fin });
       });

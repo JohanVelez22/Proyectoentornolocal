@@ -3,6 +3,7 @@ import type { ServicioInstalable, VersionDisponible } from '../catalogo';
 import { fuenteConda } from './conda';
 import { fuenteGithub, type AssetUnix } from './github';
 import { fuenteMariadb } from './mariadb';
+import { RAMAS_MYSQL } from './mysql';
 import { fuenteNgrok } from './ngrok';
 import { fuenteComposer } from './composer';
 import { fuenteNerdFonts } from './nerdfonts';
@@ -80,6 +81,9 @@ const fuentePhpUnix: FuenteVersiones = {
 const AMD_ARM = (s: 'linux' | 'darwin', id: IdCatalogo): string =>
   `${s}-${id.endsWith('arm64') ? 'arm64' : 'amd64'}`;
 
+/** Ramas LTS de Java que se siguen manteniendo. */
+const LTS_JAVA = { '8': null, '11': null, '17': null, '21': null, '25': null } as const;
+
 /**
  * Fuentes de Linux y macOS. Lo que falta aquí no tiene un paquete oficial con huella para esos
  * sistemas: se dice en la pantalla en vez de ofrecer algo que fallaría.
@@ -87,7 +91,12 @@ const AMD_ARM = (s: 'linux' | 'darwin', id: IdCatalogo): string =>
 export const FUENTES_UNIX: Partial<Record<ServicioInstalable, FuenteVersiones>> = {
   nginx: fuenteConda({ servicio: 'nginx', paquete: 'nginx', vigentes: 2, ramas: 4 }),
   php: fuentePhpUnix,
-  mysql: fuenteConda({ servicio: 'mysql', paquete: 'mysql-server', vigentes: 3 }),
+  mysql: fuenteConda({
+    servicio: 'mysql',
+    paquete: 'mysql-server',
+    vigentes: 3,
+    lts: Object.fromEntries(RAMAS_MYSQL.filter((r) => r.lts).map((r) => [r.rama, r.fin])),
+  }),
   mariadb: fuenteMariadb,
   postgresql: fuenteConda({
     servicio: 'postgresql',
@@ -99,7 +108,13 @@ export const FUENTES_UNIX: Partial<Record<ServicioInstalable, FuenteVersiones>> 
   mongodb: fuenteConda({ servicio: 'mongodb', paquete: 'mongodb', vigentes: 3 }),
   node: fuenteConda({ servicio: 'node', paquete: 'nodejs', ramaMayor: true }),
   python: fuenteConda({ servicio: 'python', paquete: 'python', vigentes: 5 }),
-  java: fuenteConda({ servicio: 'java', paquete: 'openjdk', ramaMayor: true, vigentes: 5 }),
+  java: fuenteConda({
+    servicio: 'java',
+    paquete: 'openjdk',
+    ramaMayor: true,
+    vigentes: 2,
+    lts: LTS_JAVA,
+  }),
   dotnet: fuenteConda({ servicio: 'dotnet', paquete: 'dotnet-sdk', vigentes: 3 }),
   go: fuenteConda({ servicio: 'go', paquete: 'go', vigentes: 2 }),
   // El de conda-forge no se puede resolver con micromamba: se usa la release oficial. Las variantes
