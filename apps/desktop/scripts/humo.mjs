@@ -219,8 +219,12 @@ try {
     falla(`El asistente de primeros pasos no se abrió en el primer arranque (${diag}).`);
   } else {
     await ventana.click('[data-primeros-pasos] [data-luego]');
-    await ventana.waitForTimeout(600);
-    if (await ventana.$('[data-primeros-pasos]')) {
+    // Con la animación de cierre: en un equipo lento tarda más de medio segundo.
+    const cerro = await ventana
+      .waitForSelector('[data-primeros-pasos]', { state: 'detached', timeout: 10_000 })
+      .then(() => true)
+      .catch(() => false);
+    if (!cerro) {
       falla('«Lo haré más tarde» no cerró el asistente de primeros pasos.');
     }
     // La ventana se cierra al instante y el guardado va en cola detrás de otras escrituras de la
