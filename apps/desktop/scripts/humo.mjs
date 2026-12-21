@@ -334,7 +334,7 @@ try {
     }
     await buscador.evaluate((e) => {
       e.value = '';
-      e.dispatchEvent(new Event('input', { bubbles: true }));
+      e.dispatchEvent(new window.Event('input', { bubbles: true }));
     });
     registro('ok   Entorno aislado: la herramienta abrió');
   } catch (e) {
