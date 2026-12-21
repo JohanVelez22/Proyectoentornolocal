@@ -51,6 +51,8 @@ const props = defineProps<{
   sinNubeLectura?: boolean | undefined;
   /** Lo que el modelo propone hacer (recordatorio, nota…): solo lo mueven los botones. */
   propuestas?: readonly PropuestaZenPas[] | undefined;
+  /** Lo que pidió la persona justo antes (da nombre al archivo si el modelo no lo puso). */
+  pregunta?: string | undefined;
 }>();
 const emit = defineEmits<{ reintentar: []; hacer: [number]; descartar: [number] }>();
 
@@ -77,7 +79,9 @@ async function copiar(): Promise<void> {
 // ---- Archivos que trae la respuesta y la respuesta como documento ----
 const t19 = textos.r19.chat;
 const archivos = computed(() =>
-  props.rol === 'asistente' && !props.generando ? archivosDeRespuesta(partes.value.respuesta) : [],
+  props.rol === 'asistente' && !props.generando
+    ? archivosDeRespuesta(partes.value.respuesta, props.pregunta)
+    : [],
 );
 const formatos = computed(() =>
   FORMATOS_RESPUESTA_CHAT.filter(
@@ -150,7 +154,11 @@ onBeforeUnmount(() => {
       compacto
       prefijo="mensaje-documentos"
     />
-    <MarkdownChat v-if="rol === 'asistente' && partes.respuesta" :texto="partes.respuesta" />
+    <MarkdownChat
+      v-if="rol === 'asistente' && partes.respuesta"
+      :texto="partes.respuesta"
+      :pregunta="pregunta"
+    />
     <p v-else-if="rol === 'usuario' && texto" class="texto-usuario">{{ texto }}</p>
     <p v-else-if="generando && !partes.razonamiento" class="pensando" role="status">
       {{ t.pensando }}

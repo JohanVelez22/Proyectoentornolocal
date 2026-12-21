@@ -469,6 +469,7 @@ const donde = computed(() => chat.uso.usando);
                 :id-lectura="`chat-${m.id}`"
                 :sin-nube-lectura="respuestaChatConDocumentos(mensajes, m.id)"
                 :propuestas="chat.propuestas[m.id]"
+                :pregunta="m.rol === 'asistente' ? mensajes[i - 1]?.texto : undefined"
                 @hacer="hacerPropuesta(m.id, $event)"
                 @descartar="descartar(chat.propuestas[m.id]?.[$event])"
                 @reintentar="chat.reintentar()"
@@ -487,6 +488,7 @@ const donde = computed(() => chat.uso.usando);
               :modelo="chat.viva?.via?.modelo"
               :proveedor="chat.viva?.via?.nombre"
               :respaldo="chat.viva?.respaldo"
+              :pregunta="chat.preguntaEnVuelo ?? undefined"
               generando
             />
             <AvisoChat

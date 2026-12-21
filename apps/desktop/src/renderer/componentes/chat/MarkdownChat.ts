@@ -1,6 +1,11 @@
 import { defineComponent, h, type PropType, type VNode } from 'vue';
 import { api } from '../../api';
-import { parsearMarkdown, type Bloque, type Enlinea } from '../../utilidades/chatMarkdown';
+import {
+  nombrarPedido,
+  parsearMarkdown,
+  type Bloque,
+  type Enlinea,
+} from '../../utilidades/chatMarkdown';
 import BloqueCodigo from './BloqueCodigo.vue';
 
 /**
@@ -110,13 +115,17 @@ function estiloCelda(a: 'left' | 'center' | 'right' | null): Record<string, stri
 
 export default defineComponent({
   name: 'MarkdownChat',
-  props: { texto: { type: String as PropType<string>, required: true } },
+  props: {
+    texto: { type: String as PropType<string>, required: true },
+    /** Lo que pidió la persona: da nombre al archivo si el modelo no lo puso. */
+    pregunta: { type: String as PropType<string | undefined>, default: undefined },
+  },
   setup(props) {
     return () =>
       h(
         'div',
         { class: 'md', 'data-testid': 'markdown-chat' },
-        parsearMarkdown(props.texto).map(bloque),
+        nombrarPedido(parsearMarkdown(props.texto), props.pregunta).map(bloque),
       );
   },
 });

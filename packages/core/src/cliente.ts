@@ -109,6 +109,7 @@ export {
 } from './chat/limites';
 export * from './chat/limitesDocumentos';
 export { cabeceraCodigo, tablasACsv } from './chat/archivos';
+export { nombrarBloquePedido } from './chat/archivoPedido';
 export { preguntaReservada } from './lobo/reservado';
 export {
   buscarParecida,

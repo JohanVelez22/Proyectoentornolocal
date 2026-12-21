@@ -112,6 +112,11 @@ const EXTENSIONES: Readonly<Record<string, string>> = {
   regex: 'txt',
 };
 
+/** ¿Es un lenguaje o una extensión de la lista? */
+export function extensionConocida(v: string): boolean {
+  return Object.hasOwn(EXTENSIONES, v) || Object.values(EXTENSIONES).includes(v);
+}
+
 /** El lenguaje de la cerca en minúsculas, o '' si no es un nombre de lenguaje razonable. */
 export function lenguajeCodigo(lenguaje: unknown): string {
   if (typeof lenguaje !== 'string') return '';

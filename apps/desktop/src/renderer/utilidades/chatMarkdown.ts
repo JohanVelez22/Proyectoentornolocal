@@ -1,5 +1,5 @@
 import MarkdownIt, { type MarkdownIt as InstanciaMarkdown } from 'markdown-it';
-import { cabeceraCodigo } from '@pel/core';
+import { cabeceraCodigo, nombrarBloquePedido } from '@pel/core';
 
 /**
  * Markdown del Chat (G3c). Lo que escribe un modelo es texto no confiable, así que NUNCA se
@@ -298,8 +298,38 @@ export interface ArchivoDeRespuesta {
   contenido: string;
 }
 
+/**
+ * Si la persona pidió un solo archivo con nombre y la respuesta trae un solo bloque sin él, el bloque
+ * toma ese nombre (y pierde la primera línea si el modelo lo escribió dentro del contenido).
+ */
+export function nombrarPedido(l: Bloque[], pregunta: string | undefined): Bloque[] {
+  if (!pregunta) return l;
+  const codigos: (Bloque & { t: 'codigo' })[] = [];
+  const mirar = (x: readonly Bloque[]): void => {
+    for (const b of x) {
+      if (b.t === 'codigo') codigos.push(b);
+      else if (b.t === 'cita') mirar(b.h);
+      else if (b.t === 'lista') b.items.forEach(mirar);
+    }
+  };
+  mirar(l);
+  const r = nombrarBloquePedido(
+    pregunta,
+    codigos.map((c) => ({
+      codigo: c.v,
+      lenguaje: c.lenguaje,
+      ...(c.archivo ? { archivo: c.archivo } : {}),
+    })),
+  );
+  if (r) {
+    codigos[0]!.archivo = r.archivo;
+    codigos[0]!.v = r.codigo;
+  }
+  return l;
+}
+
 /** Los archivos con nombre de una respuesta. Si uno se repite, vale la última versión. */
-export function archivosDeRespuesta(texto: string): ArchivoDeRespuesta[] {
+export function archivosDeRespuesta(texto: string, pregunta?: string): ArchivoDeRespuesta[] {
   const r = new Map<string, string>();
   const mirar = (l: readonly Bloque[]): void => {
     for (const b of l) {
@@ -308,7 +338,7 @@ export function archivosDeRespuesta(texto: string): ArchivoDeRespuesta[] {
       else if (b.t === 'lista') b.items.forEach(mirar);
     }
   };
-  mirar(parsearMarkdown(texto));
+  mirar(nombrarPedido(parsearMarkdown(texto), pregunta));
   return [...r].map(([nombre, contenido]) => ({ nombre, contenido }));
 }
 

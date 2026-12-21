@@ -4,6 +4,8 @@
  * modelo: aquí se limpia hasta que solo puede quedar DENTRO de la carpeta que elige la persona.
  */
 
+import { extensionConocida } from './codigo';
+
 /** Tope de archivos y de tamaño de «Guardar todos». */
 export const MAX_ARCHIVOS_CHAT = 40;
 export const MAX_BYTES_ARCHIVOS_CHAT = 5_000_000;
@@ -37,11 +39,21 @@ export function nombreArchivoChat(v: unknown): string | null {
   return tramos.join('/');
 }
 
+/** «```node.js» es un lenguaje, no un archivo. */
+const LENGUAJE_CON_PUNTO = /^(?:node|vue|react|next|nuxt|express|three|d3|p5|angular)\.js$/i;
 const SIN_EXTENSION = /^(?:dockerfile|makefile|procfile|gemfile|license|readme|\.[a-z][\w.-]*)$/i;
 
 /** Lenguaje y archivo de la cabecera de un bloque: «html index.html», «js:src/app.js», «title="a.py"». */
 export function cabeceraCodigo(info: string): { lenguaje: string; archivo: string | null } {
   const t = info.trim().slice(0, 300);
+  // Un modelo despistado pone solo el nombre («``` prueba ia.txt»): entonces no hay lenguaje.
+  const entero = /[={]/.test(t) ? null : nombreArchivoChat(t.replace(/^["'`]+|["'`]+$/g, ''));
+  const ext = entero ? /\.([A-Za-z0-9]{1,10})$/.exec(entero)?.[1]?.toLowerCase() : undefined;
+  if (entero && ext && extensionConocida(ext) && !LENGUAJE_CON_PUNTO.test(t)) {
+    const tramos = t.split(/\s+/);
+    if (tramos.length === 1 || !extensionConocida(tramos[0]!.toLowerCase()))
+      return { lenguaje: ext, archivo: entero };
+  }
   const primero = t.split(/\s+/)[0] ?? '';
   const dos = /^([\w#+.-]{1,30}):(.+)$/.exec(primero);
   const lenguaje = dos ? dos[1]! : /^[\w#+.-]{1,30}$/.test(primero) ? primero : '';

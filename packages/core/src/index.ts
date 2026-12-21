@@ -227,6 +227,7 @@ export * from './chat/imagenes';
 export * from './chat/limitesDocumentos';
 export * from './chat/documentos';
 export * from './chat/archivos';
+export * from './chat/archivoPedido';
 export * from './chat/reglaChat';
 export { docxDeMarkdown } from './conversor/docxDeMarkdown';
 export * from './lobo/parecidas';

@@ -46,6 +46,7 @@ import {
   type ResumenConversacion,
 } from './almacen';
 import { buscarSecretos, quitarSecretos, type HallazgoSecreto } from './guardia';
+import { recordatorioArchivos } from './archivoPedido';
 import { clasificarPreguntaChat, REGLA_SISTEMA_CHAT } from './reglaChat';
 import {
   ACCIONES_CHAT,
@@ -237,18 +238,21 @@ export function instruccionChat(
   idioma: string,
   conDocumentos = false,
   acciones: string | null = null,
+  extra: readonly string[] = [],
 ): string {
   const lengua = NOMBRES_IDIOMA_IA[idioma] ?? 'English';
   return [
     'Eres un asistente de conversación general: contestas sobre cualquier tema con claridad, sin rodeos y con amabilidad.',
     'No lees el equipo de la persona, sus archivos ni sus proyectos; no ejecutas código ni abres enlaces. Trabajas solo con lo que la persona escribe o adjunta en esta conversación; si algo exigiera ese acceso, dilo.',
-    'Puedes CREAR ARCHIVOS. Cuando pidan una página, un programa, un script, una hoja de datos o varios archivos, escribe cada uno completo en su propio bloque de código y pon su nombre detrás del lenguaje, así: ```html index.html. La persona lo guarda con un botón; no digas que no puedes crear archivos ni le pidas copiar y pegar. Para un documento (informe, carta, contrato, guía) escríbelo en Markdown: puede guardarlo como Word, PDF o web; una tabla, también como Excel.',
+    'Puedes CREAR ARCHIVOS. Cuando pidan una página, un programa, un script, una hoja de datos o varios archivos, escribe cada uno completo en su propio bloque de código y pon su nombre detrás del lenguaje, así: ```html index.html (el nombre nunca va en el contenido). La persona lo guarda con un botón; no digas que no puedes. Para un documento (informe, carta, contrato, guía) escríbelo en Markdown: puede guardarlo como Word, PDF o web; una tabla, también como Excel.',
+    'Haz justo lo que pide el último mensaje, con sus nombres y textos tal cual.',
     'Nunca pidas contraseñas, claves ni tokens.',
     ESTILO_RESPUESTA,
     REGLA_SISTEMA_CHAT,
     // P3b: la regla de los documentos solo cuando los hay (la instrucción sigue corta sin ellos).
     ...(conDocumentos ? [REGLA_DOCUMENTOS] : []),
     `Responde en ${lengua} (salvo que la persona use otro idioma) y en Markdown simple, sin HTML.`,
+    ...extra,
     // Al final: termina con la hora, que cambia cada minuto (ver `instruccionesAcciones`).
     ...(acciones === null ? [] : [acciones]),
   ].join('\n');
@@ -973,6 +977,16 @@ export class ServicioChat {
     const zona = zonaValida(zonaLocal()) ? zonaLocal() : 'UTC';
     const conAcciones = !a.conDocumentos && !historial.some((m) => (m.imagenes?.length ?? 0) > 0);
     const proponer = conAcciones ? instruccionesAccionesChat(Date.now(), zona) : null;
+    // Lo que pide el último mensaje, dicho sin rodeos (un modelo pequeño confunde nombre y contenido).
+    const recordatorio = recordatorioArchivos(
+      historial.findLast((m) => m.rol === 'usuario')?.texto ?? '',
+    );
+    const extraInstrucciones = [
+      ...(recordatorio ? [recordatorio] : []),
+      ...(a.pensar
+        ? ['Razona en pocas frases: en cuanto sepas qué responder, deja de pensar y responde.']
+        : []),
+    ];
     const inicio = this.ahora();
     const tope = combo ? combo.topeSeg * 1000 : Number.POSITIVE_INFINITY;
     let huboRespaldo = false;
@@ -1013,7 +1027,7 @@ export class ServicioChat {
             plazoMs: inactivo,
             ...(this.d.ia.opcionesUso?.('chat') ?? {}),
           }).chat(it.clave, it.modelo, historial, {
-            sistema: instruccionChat(a.idioma, a.conDocumentos, proponer),
+            sistema: instruccionChat(a.idioma, a.conDocumentos, proponer, extraInstrucciones),
             maxTokens: a.pensar ? MAX_TOKENS_PENSANDO : MAX_TOKENS_CHAT,
             razonar: a.pensar,
             ...(o.senal ? { senal: o.senal } : {}),
