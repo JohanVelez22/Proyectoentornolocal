@@ -399,7 +399,74 @@ export const r21Ko: TextosR21 = {
       si: '확인함, 포함',
     },
   },
+  desechable: {
+    nombre: '일회용 머신',
+    intro:
+      '창 안에서 실행되는 완전한 Linux입니다. 설치 프로그램, 스크립트, 의심스러운 파일을 시험해 보고 닫으면 안에서 일어난 일이 모두 지워집니다.',
+    pasos: {
+      equipo: {
+        titulo: '컴퓨터 확인',
+        explicacion: '머신은 프로세서의 가상화를 사용하며 메모리가 6GB 이상 필요합니다.',
+        hecho: '이 컴퓨터는 조건을 충족합니다.',
+      },
+      programa: {
+        titulo: 'QEMU 설치',
+        explicacion: '머신을 실행하는 자유 소프트웨어입니다. 한 번만 설치하면 됩니다.',
+        hecho: 'QEMU가 설치되어 있습니다.',
+      },
+      imagen: {
+        titulo: '시스템 선택',
+        explicacion: '공식 사이트에서 한 번 내려받고 누군가 변경하지 않았는지 확인합니다.',
+      },
+      abrir: { titulo: '열기', explicacion: '안에서 내 폴더를 볼지, 네트워크를 쓸지 선택하세요.' },
+    },
+    sinKvm:
+      '이 시스템은 Linux 가상화인 KVM을 제공하지 않습니다. 커널을 업데이트하거나 BIOS/UEFI에서 켠 뒤 다시 확인하세요.',
+    sinPermiso:
+      '현재 사용자에게 아직 가상화 사용 권한이 없습니다. 이 명령을 터미널에 붙여 넣고 로그아웃한 뒤 다시 로그인하세요:',
+    sinOrden: '배포판의 소프트웨어 관리자에서 QEMU를 설치한 뒤 다시 확인하세요.',
+    noArm: '이 컴퓨터의 프로세서용 이미지를 제공하지 않습니다.',
+    verificar: '공식 이미지인지 확인하는 중…',
+    seguir: '다운로드 계속',
+    descargada: '다운로드됨',
+    borrar: '이 이미지를 삭제할까요? 공간이 확보되며 나중에 다시 내려받을 수 있습니다.',
+    vacia: '내 폴더 없이',
+    carpetaAyuda:
+      '안에서 읽기 전용 USB 드라이브로 보입니다. node_modules, vendor, .git을 뺀 사본이며 최대 450MB입니다.',
+    redAyuda:
+      '네트워크를 켜면 이 컴퓨터가 제공하는 내용을 안에서 http://10.0.2.2 로 볼 수 있습니다.',
+    abierta: '머신이 다른 창에 열려 있습니다. 닫으면 지워집니다.',
+    mostrar: '파일 표시',
+    otros: '다른 가상 머신 프로그램',
+    proyecto: '일회용 머신에서 열기',
+    incorporada: 'PHP에 포함됨',
+    memoria: (gb: number): string => `이 컴퓨터의 메모리는 ${gb}GB이며 6GB가 필요합니다.`,
+    descargar: (tam: string): string => `다운로드(${tam})`,
+    sistemas: {
+      fedora: 'GNOME 데스크톱, 최신 소프트웨어.',
+      ubuntu: '가장 널리 알려진 배포판의 장기 지원 버전.',
+      debian: '안정적이고 간결하며 GNOME 데스크톱 포함.',
+      arch: '콘솔 전용: Linux에 익숙한 분을 위한 것입니다.',
+    },
+    utm: {
+      titulo: 'UTM으로 사용하기',
+      pasos: [
+        '여기서 이미지를 내려받고 “파일 표시”를 누르세요.',
+        'UTM에서 “새 가상 머신 만들기”, “가상화”, “Linux”를 선택하세요.',
+        '“부팅 ISO 이미지”에서 내려받은 파일을 고르고 메모리를 4GB로 설정하세요.',
+        '아무것도 저장하지 않으려면 “변경 사항을 저장하지 않고 실행”으로 여세요.',
+      ],
+    },
+  },
   codigos: {
+    'desechable.no_cumple':
+      '머신을 열기 전에 필요한 단계가 남아 있습니다. 도구 › 일회용 머신에서 다시 확인하세요.',
+    'desechable.ocupada': '그 머신은 열려 있거나 내려받는 중입니다. 닫거나 끝날 때까지 기다리세요.',
+    'desechable.sin_espacio':
+      '이미지를 저장할 공간이 부족합니다. {necesarios}GB가 필요하고 {libres}GB가 남았습니다.',
+    'desechable.carpeta_grande':
+      '폴더가 머신이 허용하는 최대 크기 {maximo}MB를 넘습니다. 더 작은 폴더를 선택하세요.',
+    'desechable.no_abrio': '머신을 열 수 없습니다. {detalle}',
     'extensiones.no_valido': '사용할 수 있는 플러그인이 아닙니다. 스킬, 훅, MCP 서버가 없습니다.',
     'extensiones.con_enlaces':
       '플러그인에 폴더 밖을 가리킬 수 있는 링크({ruta})가 있어 열지 않았습니다.',

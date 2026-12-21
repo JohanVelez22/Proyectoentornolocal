@@ -69,7 +69,13 @@ export type FuenteFirma = 'node' | 'composer' | 'nginx' | 'phpmyadmin';
  * - Nginx: `nginx-<v>.zip.asc` (nginx.org no publica sumas, solo firmas);
  * - phpMyAdmin: `phpMyAdmin-<v>-all-languages.zip.asc` (D18), además de su `.sha256`.
  */
-export function fuenteFirmaDe(v: { servicio: string; version: string }): FuenteFirma | null {
+export function fuenteFirmaDe(v: {
+  servicio: string;
+  version: string;
+  formato?: string;
+}): FuenteFirma | null {
+  // Los paquetes de conda-forge no llevan la firma del autor: valen por su SHA-256 del índice.
+  if (v.formato === 'conda') return null;
   if (v.servicio === 'node' || v.servicio === 'nginx' || v.servicio === 'phpmyadmin') {
     return v.servicio;
   }

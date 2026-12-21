@@ -431,7 +431,86 @@ export const r21De: TextosR21 = {
       si: 'Geprüft, aufnehmen',
     },
   },
+  desechable: {
+    nombre: 'Wegwerfmaschine',
+    intro:
+      'Ein vollständiges Linux in einem Fenster: Testen Sie ein Installationsprogramm, ein Skript oder eine verdächtige Datei. Beim Schließen wird alles gelöscht, was darin passiert ist.',
+    pasos: {
+      equipo: {
+        titulo: 'Computer prüfen',
+        explicacion:
+          'Die Maschine nutzt die Virtualisierung des Prozessors und braucht mindestens 6 GB Arbeitsspeicher.',
+        hecho: 'Dieser Computer ist geeignet.',
+      },
+      programa: {
+        titulo: 'QEMU installieren',
+        explicacion:
+          'Das ist das freie Programm, das die Maschine ausführt. Es wird nur einmal installiert.',
+        hecho: 'QEMU ist installiert.',
+      },
+      imagen: {
+        titulo: 'System auswählen',
+        explicacion:
+          'Es wird einmal von der offiziellen Website heruntergeladen und darauf geprüft, dass es niemand verändert hat.',
+      },
+      abrir: {
+        titulo: 'Öffnen',
+        explicacion:
+          'Wählen Sie, ob darin einer Ihrer Ordner sichtbar ist und ob sie Netzwerkzugriff hat.',
+      },
+    },
+    sinKvm:
+      'Dieses System bietet kein KVM, die Virtualisierung von Linux. Aktualisieren Sie den Kernel oder schalten Sie sie im BIOS/UEFI ein und prüfen Sie erneut.',
+    sinPermiso:
+      'Ihr Benutzer darf die Virtualisierung noch nicht verwenden. Fügen Sie diesen Befehl im Terminal ein, melden Sie sich ab und wieder an:',
+    sinOrden:
+      'Installieren Sie QEMU über die Softwareverwaltung Ihrer Distribution und prüfen Sie erneut.',
+    noArm: 'Für den Prozessor dieses Computers gibt es kein Abbild.',
+    verificar: 'Es wird geprüft, ob das Abbild das offizielle ist …',
+    seguir: 'Download fortsetzen',
+    descargada: 'Heruntergeladen',
+    borrar:
+      'Dieses Abbild löschen? Der Speicherplatz wird frei und Sie können es erneut herunterladen.',
+    vacia: 'Ohne einen Ihrer Ordner',
+    carpetaAyuda:
+      'Darin erscheint er als schreibgeschützter USB-Stick: eine Kopie ohne node_modules, vendor und .git, bis 450 MB.',
+    redAyuda:
+      'Mit Netzwerk ist alles, was dieser Computer bereitstellt, darin unter http://10.0.2.2 erreichbar.',
+    abierta:
+      'Die Maschine ist in einem anderen Fenster geöffnet. Schließen Sie sie, um sie zu löschen.',
+    mostrar: 'Datei anzeigen',
+    otros: 'Andere Programme für virtuelle Maschinen',
+    proyecto: 'In einer Wegwerfmaschine öffnen',
+    incorporada: 'In PHP enthalten',
+    memoria: (gb: number): string =>
+      `Dieser Computer hat ${gb} GB Arbeitsspeicher, nötig sind 6 GB.`,
+    descargar: (tam: string): string => `Herunterladen (${tam})`,
+    sistemas: {
+      fedora: 'GNOME-Desktop mit aktueller Software.',
+      ubuntu: 'Die bekannteste, in der Version mit Langzeitunterstützung.',
+      debian: 'Stabil und schlicht, mit GNOME-Desktop.',
+      arch: 'Nur Konsole: für alle, die Linux schon kennen.',
+    },
+    utm: {
+      titulo: 'Mit UTM verwenden',
+      pasos: [
+        'Laden Sie das Abbild hier herunter und klicken Sie auf „Datei anzeigen“.',
+        'Wählen Sie in UTM „Neue virtuelle Maschine erstellen“, „Virtualisieren“ und „Linux“.',
+        'Wählen Sie unter „Boot-ISO-Image“ die heruntergeladene Datei und 4 GB Arbeitsspeicher.',
+        'Damit nichts gespeichert wird, öffnen Sie sie mit „Ausführen, ohne Änderungen zu speichern“.',
+      ],
+    },
+  },
   codigos: {
+    'desechable.no_cumple':
+      'Vor dem Öffnen der Maschine fehlt noch ein Schritt. Prüfen Sie erneut unter Werkzeuge › Wegwerfmaschine.',
+    'desechable.ocupada':
+      'Diese Maschine ist geöffnet oder wird heruntergeladen. Schließen Sie sie oder warten Sie.',
+    'desechable.sin_espacio':
+      'Für das Abbild fehlt Speicherplatz: {necesarios} GB sind nötig, {libres} GB sind frei.',
+    'desechable.carpeta_grande':
+      'Der Ordner ist größer als {maximo} MB, mehr nimmt die Maschine nicht an. Wählen Sie einen kleineren.',
+    'desechable.no_abrio': 'Die Maschine konnte nicht geöffnet werden. {detalle}',
     'extensiones.no_valido':
       'Dieser Ordner ist kein nutzbares Plugin: keine Fähigkeiten, Hooks oder MCP-Server.',
     'extensiones.con_enlaces':

@@ -5,6 +5,7 @@
  * proxy, no una copia). Lo único que no se actualiza es un texto ya copiado a una variable; por
  * eso las vistas se vuelven a montar al cambiar de idioma (ver Marco.vue).
  */
+import { adaptarHoja, sistemaVentana } from './sistema';
 import { IDIOMAS_UI, type FormatoHora, type IdiomaUi } from '@pel/core';
 import { computed, ref } from 'vue';
 import { IDIOMAS, esIdiomaBase } from '../../shared/idiomas';
@@ -207,6 +208,8 @@ function resolver(ruta: readonly string[]): unknown {
   return v;
 }
 
+const SISTEMA = sistemaVentana();
+
 const esNodo = (v: unknown): v is object =>
   v !== null && typeof v === 'object' && !Array.isArray(v);
 
@@ -224,7 +227,7 @@ function nodo(ruta: readonly string[]): object {
         if (k === '__v_skip') return true;
         if (typeof k !== 'string') return undefined;
         const v = resolver([...ruta, k]);
-        return esNodo(v) ? nodo([...ruta, k]) : v;
+        return esNodo(v) ? nodo([...ruta, k]) : adaptarHoja(v, SISTEMA);
       },
       has(_t, k) {
         const o = resolver(ruta);
@@ -239,7 +242,7 @@ function nodo(ruta: readonly string[]): object {
         if (!esNodo(o) || typeof k !== 'string' || !(k in o)) return undefined;
         const v = (o as Record<string, unknown>)[k];
         return {
-          value: esNodo(v) ? nodo([...ruta, k]) : v,
+          value: esNodo(v) ? nodo([...ruta, k]) : adaptarHoja(v, SISTEMA),
           writable: false,
           enumerable: true,
           configurable: true,

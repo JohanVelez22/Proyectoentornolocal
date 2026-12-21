@@ -308,6 +308,39 @@ try {
       falla(`La ruta vieja ${viejo} terminó en ${llego} (se esperaba ${nuevo}).`);
     else registro(`ok   redirección ${viejo} -> ${llego}`);
   }
+  // Entorno aislado: Windows Sandbox en Windows y la máquina desechable en Linux y macOS.
+  await ventana.evaluate(() => {
+    location.hash = '#/herramientas';
+  });
+  try {
+    // El perfil inicial no la enseña: se llega con el buscador, como lo haría la persona.
+    const buscador = ventana.locator('.barra-herramientas input');
+    await buscador.fill(process.platform === 'win32' ? 'sandbox' : 'desechable');
+    await ventana.waitForSelector('[data-herramienta="windowsSandbox"]', {
+      state: 'attached',
+      timeout: 30_000,
+    });
+    await ventana.evaluate(() =>
+      document.querySelector('[data-herramienta="windowsSandbox"]')?.click(),
+    );
+    const caja =
+      process.platform === 'win32'
+        ? '[data-testid="sandbox-etapa"]'
+        : '[data-testid="desechable-pasos"]';
+    await ventana.waitForSelector(caja, { state: 'attached', timeout: 30_000 });
+    if (fotos) {
+      await ventana.waitForTimeout(2500);
+      await ventana.screenshot({ path: path.join(fotos, 'aislado.png'), fullPage: true });
+    }
+    await buscador.evaluate((e) => {
+      e.value = '';
+      e.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    registro('ok   Entorno aislado: la herramienta abrió');
+  } catch (e) {
+    falla(`Entorno aislado: ${e instanceof Error ? e.message : String(e)}`);
+  }
+
   // Editor de código (D43): se abre la herramienta para que CodeMirror monte y meta sus estilos con
   // la CSP real de la ventana; cualquier aviso de CSP o error de consola hace fallar la prueba.
   await ventana.evaluate(() => {

@@ -128,6 +128,7 @@ export function verificarMinisign(o: {
 }
 
 /** Fuentes cuyo zip trae una firma minisign (`<url>.minisig`) con su clave fijada. */
-export function claveMinisignDe(v: { servicio: string }): string | null {
-  return v.servicio === 'zig' ? CLAVE_MINISIGN_ZIG : null;
+export function claveMinisignDe(v: { servicio: string; formato?: string }): string | null {
+  // El de conda-forge no trae la firma del autor: vale por su SHA-256 del índice.
+  return v.servicio === 'zig' && v.formato !== 'conda' ? CLAVE_MINISIGN_ZIG : null;
 }

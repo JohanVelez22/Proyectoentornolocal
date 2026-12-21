@@ -44,7 +44,7 @@ const ORDEN: Partial<Record<ServicioInstalable, { exe: string; args: string[]; e
     inbucket: { exe: 'inbucket', args: ['-help'], espera: /inbucket|usage/i },
     smtp4dev: { exe: 'Rnwood.Smtp4dev', args: ['--help'], espera: /smtp/i },
     nginx: { exe: 'nginx', args: ['-v'], espera: /nginx version/ },
-    mailpit: { exe: 'mailpit', args: ['version'], espera: /v\d+\./ },
+    mailpit: { exe: 'mailpit', args: ['version', '--no-release-check'], espera: /mailpit \d+\./i },
   };
 const NO_HAY = new Set<ServicioInstalable>([
   ...(mac ? (['mariadb', 'smtp4dev'] as const) : []),

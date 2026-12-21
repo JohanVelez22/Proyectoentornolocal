@@ -137,17 +137,19 @@ describe('Instalar con micromamba', () => {
 
   it('pide la compilación exacta, sin la configuración del usuario, y comprueba su huella', async () => {
     const llamadas: { args: string[]; env: Record<string, string> }[] = [];
-    const hacer = (sha256: string): EjecutarMicromamba => async (_e, args, o) => {
-      llamadas.push({ args, env: o.env });
-      // Sin pgvector para esta versión: la primera prueba no encaja.
-      if (args.includes('pgvector')) return { codigo: 1, stdout: '', stderr: 'no' };
-      if (!args.includes('--dry-run')) {
-        const meta = path.join(base, 'stage', 'conda-meta');
-        mkdirSync(meta, { recursive: true });
-        writeFileSync(path.join(meta, 'postgresql-18.7-h_0.json'), JSON.stringify({ sha256 }));
-      }
-      return { codigo: 0, stdout: '{}', stderr: '' };
-    };
+    const hacer =
+      (sha256: string): EjecutarMicromamba =>
+      async (_e, args, o) => {
+        llamadas.push({ args, env: o.env });
+        // Sin pgvector para esta versión: la primera prueba no encaja.
+        if (args.includes('pgvector')) return { codigo: 1, stdout: '', stderr: 'no' };
+        if (!args.includes('--dry-run')) {
+          const meta = path.join(base, 'stage', 'conda-meta');
+          mkdirSync(meta, { recursive: true });
+          writeFileSync(path.join(meta, 'postgresql-18.7-h_0.json'), JSON.stringify({ sha256 }));
+        }
+        return { codigo: 0, stdout: '{}', stderr: '' };
+      };
     expect(await instalarConda(opciones(hacer(H)))).toBe(path.join(base, 'stage'));
     expect(llamadas).toHaveLength(3);
     const final = llamadas[2]!;

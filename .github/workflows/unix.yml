@@ -65,3 +65,37 @@ jobs:
       - run: npm ci
       - run: npx vitest run -c vitest.int.config.ts ${{ matrix.prueba }}
         working-directory: packages/core
+        env:
+          WOLF_GH_TOKEN: ${{ github.token }}
+
+  # La máquina desechable de verdad: baja la imagen oficial, la abre con QEMU y escribe dentro.
+  desechable:
+    name: máquina desechable (${{ matrix.sistema }})
+    strategy:
+      fail-fast: false
+      matrix:
+        sistema: [arch, fedora]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86 qemu-system-gui xvfb xdotool imagemagick
+          sudo chmod 666 /dev/kvm
+      - run: xvfb-run -a -s "-screen 0 1280x900x24" npx vitest run -c vitest.int.config.ts desechable
+        working-directory: packages/core
+        env:
+          WOLFCORE_DESECHABLE: ${{ matrix.sistema }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: desechable-${{ matrix.sistema }}
+          path: packages/core/desechable-*.png
+          if-no-files-found: ignore
+          retention-days: 5

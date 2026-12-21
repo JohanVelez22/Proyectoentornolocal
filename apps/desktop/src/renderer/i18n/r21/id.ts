@@ -416,7 +416,81 @@ export const r21Id: TextosR21 = {
       si: 'Sudah diperiksa, sertakan',
     },
   },
+  desechable: {
+    nombre: 'Mesin sekali pakai',
+    intro:
+      'Linux lengkap di dalam sebuah jendela: coba penginstal, skrip, atau berkas mencurigakan, dan saat ditutup, semua yang terjadi di dalamnya terhapus.',
+    pasos: {
+      equipo: {
+        titulo: 'Periksa komputer',
+        explicacion: 'Mesin ini memakai virtualisasi prosesor dan membutuhkan memori minimal 6 GB.',
+        hecho: 'Komputer ini memenuhi syarat.',
+      },
+      programa: {
+        titulo: 'Instal QEMU',
+        explicacion: 'Ini program bebas yang menjalankan mesin. Cukup diinstal sekali.',
+        hecho: 'QEMU sudah terinstal.',
+      },
+      imagen: {
+        titulo: 'Pilih sistem',
+        explicacion:
+          'Diunduh sekali dari situs resmi dan diperiksa agar dipastikan tidak ada yang mengubahnya.',
+      },
+      abrir: {
+        titulo: 'Buka',
+        explicacion:
+          'Pilih apakah salah satu folder Anda terlihat di dalam dan apakah mesin mendapat jaringan.',
+      },
+    },
+    sinKvm:
+      'Sistem ini tidak menyediakan KVM, virtualisasi Linux. Perbarui kernel atau aktifkan di BIOS/UEFI, lalu periksa lagi.',
+    sinPermiso:
+      'Pengguna Anda belum punya izin memakai virtualisasi. Tempel perintah ini di terminal, keluar dari sesi, lalu masuk lagi:',
+    sinOrden: 'Instal QEMU dari pengelola perangkat lunak distribusi Anda, lalu periksa lagi.',
+    noArm: 'Tidak menerbitkan citra untuk prosesor komputer ini.',
+    verificar: 'Memeriksa apakah citra ini resmi…',
+    seguir: 'Lanjutkan unduhan',
+    descargada: 'Sudah diunduh',
+    borrar: 'Hapus citra ini? Ruang kembali kosong dan Anda bisa mengunduhnya lagi.',
+    vacia: 'Tanpa folder Anda',
+    carpetaAyuda:
+      'Di dalam, folder tampil sebagai USB hanya-baca: salinan tanpa node_modules, vendor, dan .git, maksimal 450 MB.',
+    redAyuda:
+      'Dengan jaringan aktif, yang disajikan komputer ini terlihat di dalam pada http://10.0.2.2.',
+    abierta: 'Mesin terbuka di jendela lain. Tutup untuk menghapusnya.',
+    mostrar: 'Tampilkan berkas',
+    otros: 'Program mesin virtual lain',
+    proyecto: 'Buka di mesin sekali pakai',
+    incorporada: 'Bawaan PHP',
+    memoria: (gb: number): string =>
+      `Komputer ini memiliki memori ${gb} GB, sedangkan yang dibutuhkan 6 GB.`,
+    descargar: (tam: string): string => `Unduh (${tam})`,
+    sistemas: {
+      fedora: 'Desktop GNOME dengan perangkat lunak terbaru.',
+      ubuntu: 'Yang paling dikenal, versi dukungan jangka panjang.',
+      debian: 'Stabil dan sederhana, dengan desktop GNOME.',
+      arch: 'Hanya konsol: untuk yang sudah mengenal Linux.',
+    },
+    utm: {
+      titulo: 'Gunakan dengan UTM',
+      pasos: [
+        'Unduh citra di sini lalu tekan “Tampilkan berkas”.',
+        'Di UTM pilih “Buat mesin virtual baru”, “Virtualisasi”, dan “Linux”.',
+        'Di “Citra ISO boot”, pilih berkas yang diunduh dengan memori 4 GB.',
+        'Agar tidak menyimpan apa pun, buka dengan “Jalankan tanpa menyimpan perubahan”.',
+      ],
+    },
+  },
   codigos: {
+    'desechable.no_cumple':
+      'Ada langkah yang belum selesai sebelum membuka mesin. Periksa lagi di Alat › Mesin sekali pakai.',
+    'desechable.ocupada':
+      'Mesin itu sedang terbuka atau diunduh. Tutup atau tunggu hingga selesai.',
+    'desechable.sin_espacio':
+      'Ruang untuk citra tidak cukup: perlu {necesarios} GB dan tersisa {libres} GB.',
+    'desechable.carpeta_grande':
+      'Folder melebihi {maximo} MB, batas maksimal mesin. Pilih yang lebih kecil.',
+    'desechable.no_abrio': 'Mesin tidak dapat dibuka. {detalle}',
     'extensiones.no_valido':
       'Folder itu bukan plugin yang bisa dipakai: tidak ada keahlian, hook, atau server MCP.',
     'extensiones.con_enlaces':

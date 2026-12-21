@@ -102,7 +102,20 @@ export const FUENTES_UNIX: Partial<Record<ServicioInstalable, FuenteVersiones>> 
   java: fuenteConda({ servicio: 'java', paquete: 'openjdk', ramaMayor: true, vigentes: 5 }),
   dotnet: fuenteConda({ servicio: 'dotnet', paquete: 'dotnet-sdk', vigentes: 3 }),
   go: fuenteConda({ servicio: 'go', paquete: 'go', vigentes: 2 }),
-  bun: fuenteConda({ servicio: 'bun', paquete: 'bun', vigentes: 2 }),
+  // El de conda-forge no se puede resolver con micromamba: se usa la release oficial. Las variantes
+  // «baseline» funcionan también en procesadores sin AVX2.
+  bun: fuenteGithub({
+    servicio: 'bun',
+    prefijoTag: 'bun-v',
+    dueno: 'oven-sh',
+    repo: 'bun',
+    ejecutable: 'bun',
+    unix: (_v, id) => {
+      const arq = id.endsWith('arm64') ? 'aarch64' : 'x64-baseline';
+      const n = `bun-${id.startsWith('linux') ? 'linux' : 'darwin'}-${arq}`;
+      return { asset: `${n}.zip`, formato: 'zip', subcarpeta: n };
+    },
+  }),
   deno: fuenteConda({ servicio: 'deno', paquete: 'deno', vigentes: 2 }),
   zig: fuenteConda({ servicio: 'zig', paquete: 'zig', vigentes: 3 }),
   kotlin: fuenteConda({

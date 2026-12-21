@@ -2266,8 +2266,7 @@ export const ja: TextosParciales = {
         'Windows サンドボックスは Windows Pro、Enterprise、Education にのみあります。このコンピューターは Windows Home のため利用できません。',
       'no-activada':
         'このコンピューターでは Windows サンドボックスが有効になっていません。Windows Pro、Enterprise、Education のいずれか、仮想化の有効化、および Windows の機能で「Windows サンドボックス」の有効化が必要です。',
-      'no-windows':
-        'Linux と macOS のテストマシンは QEMU（Mac では UTM も）を使い、それらのシステム向け版で提供されます。',
+      'no-windows': 'Linux と macOS のテストマシンは QEMU（Mac では UTM も）を使います。',
     },
   },
   bajoDemanda: {

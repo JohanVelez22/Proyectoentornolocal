@@ -2301,8 +2301,7 @@ export const pl: TextosParciales = {
         'Piaskownica systemu Windows istnieje tylko w Windows Pro, Enterprise i Education. Ten komputer ma Windows Home, gdzie nie jest dostępna.',
       'no-activada':
         'Piaskownica systemu Windows nie jest włączona na tym komputerze. Wymaga Windows Pro, Enterprise lub Education, włączonej wirtualizacji i funkcji „Piaskownica systemu Windows” włączonej w Funkcjach systemu Windows.',
-      'no-windows':
-        'W Linuksie i macOS maszyna testowa używa QEMU (lub UTM na Macu) i pojawi się w wersji dla tych systemów.',
+      'no-windows': 'W Linuksie i macOS maszyna testowa używa QEMU (lub UTM na Macu).',
     },
   },
   bajoDemanda: {

@@ -100,6 +100,13 @@ export function fetchConCache(log: (...a: unknown[]) => void): typeof fetch {
     const url =
       typeof entrada === 'string' ? entrada : entrada instanceof URL ? entrada.href : entrada.url;
     const u = new URL(url);
+    // GitHub sin clave permite 60 consultas por hora, y las máquinas del CI comparten dirección.
+    const token = process.env.WOLF_GH_TOKEN;
+    if (token && u.hostname === 'api.github.com') {
+      const h = new Headers(init?.headers);
+      h.set('Authorization', `Bearer ${token}`);
+      return fetch(url, { ...init, headers: h });
+    }
     if (!PAQUETE.test(u.pathname)) return fetch(entrada, init);
     const archivo = path.join(CARPETA_CACHE, `${u.hostname}_${path.basename(u.pathname)}`);
     if (existsSync(archivo)) {

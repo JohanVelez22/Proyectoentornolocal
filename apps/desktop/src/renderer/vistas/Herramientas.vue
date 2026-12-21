@@ -253,7 +253,9 @@ const iconos: Record<string, Component> = {
 /** Nombre y descripción de una tarjeta: las unificadas tienen los suyos; el resto, los de su herramienta. */
 function textoDe(tarjeta: string): { nombre: string; descripcion: string } {
   if (tarjeta in t.tarjetas) return t.tarjetas[tarjeta as keyof typeof t.tarjetas];
-  if (tarjeta === 'windowsSandbox' && !EN_WINDOWS) return textos.r18.aislado;
+  if (tarjeta === 'windowsSandbox' && !EN_WINDOWS) {
+    return { nombre: textos.r21.desechable.nombre, descripcion: textos.r21.desechable.intro };
+  }
   return t.lista[tarjeta as Clave];
 }
 

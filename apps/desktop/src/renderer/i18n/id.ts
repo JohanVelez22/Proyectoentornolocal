@@ -2250,8 +2250,7 @@ export const id: TextosParciales = {
         'Windows Sandbox hanya ada di Windows Pro, Enterprise, dan Education. Komputer Anda memakai Windows Home, yang tidak menyediakannya.',
       'no-activada':
         'Windows Sandbox belum aktif di komputer ini. Diperlukan Windows Pro, Enterprise, atau Education, virtualisasi aktif, dan fitur “Windows Sandbox” diaktifkan di Fitur Windows.',
-      'no-windows':
-        'Di Linux dan macOS mesin uji memakai QEMU (atau UTM di Mac) dan hadir bersama versi untuk sistem tersebut.',
+      'no-windows': 'Di Linux dan macOS mesin uji memakai QEMU (atau UTM di Mac).',
     },
   },
   bajoDemanda: {

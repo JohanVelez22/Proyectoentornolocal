@@ -421,7 +421,80 @@ export const r21En: TextosR21 = {
       si: 'I checked, include',
     },
   },
+  desechable: {
+    nombre: 'Disposable machine',
+    intro:
+      'A full Linux inside a window: try an installer, a script or a suspicious file and, when you close it, everything that happened inside is erased.',
+    pasos: {
+      equipo: {
+        titulo: 'Check the computer',
+        explicacion:
+          'The machine uses the processor’s virtualization and needs at least 6 GB of memory.',
+        hecho: 'This computer is ready.',
+      },
+      programa: {
+        titulo: 'Install QEMU',
+        explicacion: 'It is the free program that runs the machine. You install it only once.',
+        hecho: 'QEMU is installed.',
+      },
+      imagen: {
+        titulo: 'Choose the system',
+        explicacion:
+          'It is downloaded once from the official site and checked to make sure nobody has altered it.',
+      },
+      abrir: {
+        titulo: 'Open',
+        explicacion:
+          'Choose whether to see one of your folders inside and whether it will have network access.',
+      },
+    },
+    sinKvm:
+      'This system does not offer KVM, Linux’s virtualization. Update the system kernel or turn it on in the BIOS/UEFI and check again.',
+    sinPermiso:
+      'Your user does not have permission to use virtualization yet. Paste this command into the terminal, sign out and sign back in:',
+    sinOrden: 'Install QEMU from your distribution’s software manager and check again.',
+    noArm: 'It does not publish an image for this computer’s processor.',
+    verificar: 'Checking that the image is the official one…',
+    seguir: 'Resume download',
+    descargada: 'Downloaded',
+    borrar: 'Delete this image? You get the space back and can download it again.',
+    vacia: 'Without any of your folders',
+    carpetaAyuda:
+      'Inside, it appears as a read-only USB drive: a copy without node_modules, vendor or .git, up to 450 MB.',
+    redAyuda:
+      'With the network on, whatever this computer serves is available inside at http://10.0.2.2.',
+    abierta: 'The machine is open in another window. Close it to erase it.',
+    mostrar: 'Show the file',
+    otros: 'Other virtual machine programs',
+    proyecto: 'Open in a disposable machine',
+    incorporada: 'Built into PHP',
+    memoria: (gb: number): string => `This computer has ${gb} GB of memory and 6 GB are needed.`,
+    descargar: (tam: string): string => `Download (${tam})`,
+    sistemas: {
+      fedora: 'GNOME desktop, with the latest software.',
+      ubuntu: 'The best known, in its long-term support version.',
+      debian: 'Stable and simple, with the GNOME desktop.',
+      arch: 'Console only: for people who already know Linux.',
+    },
+    utm: {
+      titulo: 'Use it with UTM',
+      pasos: [
+        'Download the image here and click “Show the file”.',
+        'In UTM, choose “Create a New Virtual Machine”, “Virtualize” and “Linux”.',
+        'Under “Boot ISO Image”, choose the downloaded file, with 4 GB of memory.',
+        'So that it saves nothing, open it with “Run without saving changes”.',
+      ],
+    },
+  },
   codigos: {
+    'desechable.no_cumple':
+      'A step is missing before the machine can open. Check again in Tools › Disposable machine.',
+    'desechable.ocupada': 'That machine is open or downloading. Close it or wait for it to finish.',
+    'desechable.sin_espacio':
+      'There is no room for the image: {necesarios} GB are needed and {libres} GB are left.',
+    'desechable.carpeta_grande':
+      'The folder is larger than {maximo} MB, the most the machine accepts. Choose a smaller one.',
+    'desechable.no_abrio': 'The machine could not be opened. {detalle}',
     'extensiones.no_valido':
       'That folder is not a usable plugin: it has no skills, hooks or MCP servers.',
     'extensiones.con_enlaces':

@@ -9,10 +9,17 @@ const ENTORNO = { SystemRoot: 'C:\\Windows' } as NodeJS.ProcessEnv;
 describe('abrir las variables de entorno de Windows', () => {
   it('usa rundll32.exe de System32 por ruta absoluta y un argumento fijo', () => {
     const lanzar = vi.fn();
-    abrirVariablesEntorno(lanzar, ENTORNO);
+    abrirVariablesEntorno(lanzar, ENTORNO, 'win32');
     expect(lanzar).toHaveBeenCalledExactlyOnceWith('C:\\Windows\\System32\\rundll32.exe', [
       'sysdm.cpl,EditEnvironmentVariables',
     ]);
+  });
+
+  it('en Linux y macOS no existe esa ventana: no lanza nada', () => {
+    const lanzar = vi.fn();
+    abrirVariablesEntorno(lanzar, ENTORNO, 'linux');
+    abrirVariablesEntorno(lanzar, ENTORNO, 'darwin');
+    expect(lanzar).not.toHaveBeenCalled();
   });
 
   it('el canal está en la lista cerrada y no recibe argumentos', () => {

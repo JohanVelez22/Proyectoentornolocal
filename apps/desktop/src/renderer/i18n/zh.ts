@@ -1999,8 +1999,7 @@ export const zh: TextosParciales = {
         'Windows 沙盒仅存在于 Windows 专业版、企业版和教育版。您的计算机是 Windows 家庭版，无法使用。',
       'no-activada':
         '此计算机上未启用 Windows 沙盒。需要 Windows 专业版、企业版或教育版，启用虚拟化，并在“Windows 功能”中启用“Windows 沙盒”功能。',
-      'no-windows':
-        '在 Linux 和 macOS 上，测试机使用 QEMU（Mac 上也可用 UTM），随这些系统的版本提供。',
+      'no-windows': '在 Linux 和 macOS 上，测试机使用 QEMU（Mac 上也可用 UTM）。',
     },
   },
   bajoDemanda: {

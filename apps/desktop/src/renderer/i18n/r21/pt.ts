@@ -425,7 +425,80 @@ export const r21Pt: TextosR21 = {
       si: 'Revisei, incluir',
     },
   },
+  desechable: {
+    nombre: 'Máquina descartável',
+    intro:
+      'Um Linux completo dentro de uma janela: teste um instalador, um script ou um arquivo suspeito e, ao fechá-la, tudo o que aconteceu dentro é apagado.',
+    pasos: {
+      equipo: {
+        titulo: 'Verificar o computador',
+        explicacion:
+          'A máquina usa a virtualização do processador e precisa de pelo menos 6 GB de memória.',
+        hecho: 'Este computador atende aos requisitos.',
+      },
+      programa: {
+        titulo: 'Instalar o QEMU',
+        explicacion: 'É o programa livre que faz a máquina funcionar. Instala-se uma única vez.',
+        hecho: 'O QEMU está instalado.',
+      },
+      imagen: {
+        titulo: 'Escolher o sistema',
+        explicacion:
+          'É baixado uma vez do site oficial e verificado para garantir que ninguém o alterou.',
+      },
+      abrir: {
+        titulo: 'Abrir',
+        explicacion: 'Escolha se quer ver dentro uma pasta sua e se terá rede.',
+      },
+    },
+    sinKvm:
+      'Este sistema não oferece KVM, a virtualização do Linux. Atualize o kernel do sistema ou ative-a na BIOS/UEFI e verifique de novo.',
+    sinPermiso:
+      'Seu usuário ainda não tem permissão para usar a virtualização. Cole este comando no terminal, encerre a sessão e entre de novo:',
+    sinOrden:
+      'Instale o QEMU pelo gerenciador de programas da sua distribuição e verifique de novo.',
+    noArm: 'Não publica uma imagem para o processador deste computador.',
+    verificar: 'Verificando se a imagem é a oficial…',
+    seguir: 'Continuar o download',
+    descargada: 'Baixada',
+    borrar: 'Apagar esta imagem? Você recupera o espaço e poderá baixá-la de novo.',
+    vacia: 'Sem nenhuma pasta sua',
+    carpetaAyuda:
+      'Dentro, ela aparece como um pen drive somente leitura: uma cópia sem node_modules, vendor nem .git, de até 450 MB.',
+    redAyuda: 'Com a rede ativada, o que este computador servir aparece dentro em http://10.0.2.2.',
+    abierta: 'A máquina está aberta em outra janela. Feche-a para apagá-la.',
+    mostrar: 'Mostrar o arquivo',
+    otros: 'Outros programas de máquinas virtuais',
+    proyecto: 'Abrir em uma máquina descartável',
+    incorporada: 'Incluída no PHP',
+    memoria: (gb: number): string =>
+      `Este computador tem ${gb} GB de memória e são necessários 6 GB.`,
+    descargar: (tam: string): string => `Baixar (${tam})`,
+    sistemas: {
+      fedora: 'Área de trabalho GNOME, com o que há de mais recente.',
+      ubuntu: 'A mais conhecida, na versão de suporte longo.',
+      debian: 'Estável e sóbria, com a área de trabalho GNOME.',
+      arch: 'Somente console: para quem já conhece Linux.',
+    },
+    utm: {
+      titulo: 'Usar com o UTM',
+      pasos: [
+        'Baixe a imagem aqui e clique em «Mostrar o arquivo».',
+        'No UTM, escolha «Criar uma nova máquina virtual», «Virtualizar» e «Linux».',
+        'Em «Imagem ISO de inicialização», escolha o arquivo baixado, com 4 GB de memória.',
+        'Para que não guarde nada, abra-a com «Executar sem salvar alterações».',
+      ],
+    },
+  },
   codigos: {
+    'desechable.no_cumple':
+      'Falta algum passo antes de abrir a máquina. Verifique de novo em Ferramentas › Máquina descartável.',
+    'desechable.ocupada': 'Essa máquina está aberta ou sendo baixada. Feche-a ou espere terminar.',
+    'desechable.sin_espacio':
+      'Não há espaço para a imagem: são necessários {necesarios} GB e restam {libres} GB.',
+    'desechable.carpeta_grande':
+      'A pasta passa de {maximo} MB, o máximo que a máquina aceita. Escolha uma menor.',
+    'desechable.no_abrio': 'Não foi possível abrir a máquina. {detalle}',
     'extensiones.no_valido':
       'Essa pasta não é um plugin utilizável: não traz habilidades, hooks nem servidores MCP.',
     'extensiones.con_enlaces':

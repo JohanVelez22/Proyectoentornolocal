@@ -2224,8 +2224,7 @@ export const ko: TextosParciales = {
         'Windows 샌드박스는 Windows Pro, Enterprise, Education에만 있습니다. 이 컴퓨터는 Windows Home이므로 사용할 수 없습니다.',
       'no-activada':
         '이 컴퓨터에서 Windows 샌드박스가 켜져 있지 않습니다. Windows Pro, Enterprise 또는 Education, 가상화 사용, Windows 기능에서 «Windows 샌드박스» 기능을 켜야 합니다.',
-      'no-windows':
-        'Linux와 macOS의 테스트 머신은 QEMU(Mac에서는 UTM도)를 쓰며, 해당 시스템용 버전과 함께 제공됩니다.',
+      'no-windows': 'Linux와 macOS의 테스트 머신은 QEMU(Mac에서는 UTM도)를 씁니다.',
     },
   },
   bajoDemanda: {

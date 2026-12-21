@@ -436,7 +436,83 @@ export const r21Fr: TextosR21 = {
       si: 'Vérifié, inclure',
     },
   },
+  desechable: {
+    nombre: 'Machine jetable',
+    intro:
+      'Un Linux complet dans une fenêtre : essayez un installateur, un script ou un fichier douteux et, à la fermeture, tout ce qui s’est passé dedans est effacé.',
+    pasos: {
+      equipo: {
+        titulo: 'Vérifier l’ordinateur',
+        explicacion:
+          'La machine utilise la virtualisation du processeur et demande au moins 6 Go de mémoire.',
+        hecho: 'Cet ordinateur convient.',
+      },
+      programa: {
+        titulo: 'Installer QEMU',
+        explicacion:
+          'C’est le programme libre qui fait fonctionner la machine. Il s’installe une seule fois.',
+        hecho: 'QEMU est installé.',
+      },
+      imagen: {
+        titulo: 'Choisir le système',
+        explicacion:
+          'Il est téléchargé une fois depuis le site officiel, puis vérifié pour s’assurer que personne ne l’a modifié.',
+      },
+      abrir: {
+        titulo: 'Ouvrir',
+        explicacion:
+          'Choisissez si vous voulez voir un de vos dossiers à l’intérieur et si elle aura accès au réseau.',
+      },
+    },
+    sinKvm:
+      'Ce système ne propose pas KVM, la virtualisation de Linux. Mettez à jour le noyau ou activez-la dans le BIOS/UEFI, puis vérifiez à nouveau.',
+    sinPermiso:
+      'Votre utilisateur n’a pas encore le droit d’utiliser la virtualisation. Collez cette commande dans le terminal, fermez la session et reconnectez-vous :',
+    sinOrden:
+      'Installez QEMU depuis le gestionnaire de logiciels de votre distribution, puis vérifiez à nouveau.',
+    noArm: 'Elle ne publie pas d’image pour le processeur de cet ordinateur.',
+    verificar: 'Vérification que l’image est bien l’officielle…',
+    seguir: 'Reprendre le téléchargement',
+    descargada: 'Téléchargée',
+    borrar: 'Supprimer cette image ? Vous récupérez l’espace et pourrez la télécharger à nouveau.',
+    vacia: 'Sans aucun de vos dossiers',
+    carpetaAyuda:
+      'À l’intérieur, il apparaît comme une clé USB en lecture seule : une copie sans node_modules, vendor ni .git, de 450 Mo maximum.',
+    redAyuda:
+      'Avec le réseau activé, ce que sert cet ordinateur est visible à l’intérieur sur http://10.0.2.2.',
+    abierta: 'La machine est ouverte dans une autre fenêtre. Fermez-la pour l’effacer.',
+    mostrar: 'Afficher le fichier',
+    otros: 'Autres programmes de machines virtuelles',
+    proyecto: 'Ouvrir dans une machine jetable',
+    incorporada: 'Incluse dans PHP',
+    memoria: (gb: number): string => `Cet ordinateur a ${gb} Go de mémoire et il en faut 6.`,
+    descargar: (tam: string): string => `Télécharger (${tam})`,
+    sistemas: {
+      fedora: 'Bureau GNOME, avec les logiciels les plus récents.',
+      ubuntu: 'La plus connue, dans sa version à support long.',
+      debian: 'Stable et sobre, avec le bureau GNOME.',
+      arch: 'Console uniquement : pour ceux qui connaissent déjà Linux.',
+    },
+    utm: {
+      titulo: 'L’utiliser avec UTM',
+      pasos: [
+        'Téléchargez l’image ici et cliquez sur « Afficher le fichier ».',
+        'Dans UTM, choisissez « Créer une nouvelle machine virtuelle », « Virtualiser » puis « Linux ».',
+        'Dans « Image ISO de démarrage », choisissez le fichier téléchargé, avec 4 Go de mémoire.',
+        'Pour qu’elle ne garde rien, ouvrez-la avec « Exécuter sans enregistrer les modifications ».',
+      ],
+    },
+  },
   codigos: {
+    'desechable.no_cumple':
+      'Il manque une étape avant d’ouvrir la machine. Vérifiez à nouveau dans Outils › Machine jetable.',
+    'desechable.ocupada':
+      'Cette machine est ouverte ou en cours de téléchargement. Fermez-la ou attendez la fin.',
+    'desechable.sin_espacio':
+      'Il n’y a pas assez d’espace pour l’image : il faut {necesarios} Go et il reste {libres} Go.',
+    'desechable.carpeta_grande':
+      'Le dossier dépasse {maximo} Mo, le maximum accepté par la machine. Choisissez-en un plus petit.',
+    'desechable.no_abrio': 'Impossible d’ouvrir la machine. {detalle}',
     'extensiones.no_valido':
       'Ce dossier n’est pas un plugin utilisable : ni compétences, ni hooks, ni serveurs MCP.',
     'extensiones.con_enlaces':

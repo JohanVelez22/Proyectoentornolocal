@@ -158,6 +158,8 @@ import type {
   TurnoAgente,
   ResultadoRevision,
   IdMaquinaVirtual,
+  IdDesechable,
+  EstadoDesechables,
   ProgramaMaquinaVirtual,
   DisponibilidadSandbox,
   EstadoSandboxGuiado,
@@ -1767,6 +1769,23 @@ export interface ApiEntorno {
     /** Linux y macOS: programas de máquinas virtuales de ese sistema ([] en Windows). */
     maquinasVirtuales(): Promise<ProgramaMaquinaVirtual[]>;
     abrirMaquinaVirtual(id: IdMaquinaVirtual): Promise<void>;
+    /** Máquinas desechables de Linux y macOS (QEMU): qué cumple el equipo y qué imágenes hay. */
+    desechables(): Promise<EstadoDesechables>;
+    /** Versión vigente y tamaño, leídos del servidor oficial. */
+    desechableBuscar(id: IdDesechable): Promise<{ version: string; bytes: number | null }>;
+    /** Descarga (o reanuda) y comprueba la huella; avisa con `desechable:progreso`. */
+    desechableDescargar(id: IdDesechable): Promise<'lista' | 'cancelada'>;
+    desechableCancelar(id: IdDesechable): Promise<void>;
+    desechableBorrar(id: IdDesechable, confirmado: true): Promise<void>;
+    /** Abre la carpeta de la imagen comprobada (para usarla en UTM). */
+    desechableMostrar(id: IdDesechable): Promise<void>;
+    /** Con una carpeta elegida, con la de un proyecto o con ninguna; siempre en solo lectura. */
+    desechableAbrir(
+      id: IdDesechable,
+      red: boolean,
+      carpeta: string | null,
+      sitioId: string | null,
+    ): Promise<void>;
     /** Estado para el asistente (sin administrador), con el reinicio programado si lo hay. */
     estadoGuiado(): Promise<EstadoSandboxGuiado>;
     /** Activa la característica (DISM, un UAC, sin reiniciar). */
@@ -4826,6 +4845,13 @@ export const RUTAS_IPC = [
   'sandbox.disponibilidad',
   'sandbox.maquinasVirtuales',
   'sandbox.abrirMaquinaVirtual',
+  'sandbox.desechables',
+  'sandbox.desechableBuscar',
+  'sandbox.desechableDescargar',
+  'sandbox.desechableCancelar',
+  'sandbox.desechableBorrar',
+  'sandbox.desechableMostrar',
+  'sandbox.desechableAbrir',
   'sandbox.vistaPrevia',
   'sandbox.abrir',
   'sandbox.estadoGuiado',
@@ -5804,6 +5830,7 @@ export const EVENTOS_IPC = [
   'dump:nuevo',
   'contenedor:lineas',
   'podman:maquina',
+  'desechable:progreso',
   'busqueda:resultado',
   'busqueda:fin',
   'disco:progreso',

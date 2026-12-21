@@ -425,7 +425,79 @@ export const r21Es = {
       si: 'Las revisé, incluir',
     },
   },
+  desechable: {
+    nombre: 'Máquina desechable',
+    intro:
+      'Un Linux completo dentro de una ventana: pruebe un instalador, un script o un archivo dudoso y, al cerrarla, todo lo que pasó dentro se borra.',
+    pasos: {
+      equipo: {
+        titulo: 'Comprobar el equipo',
+        explicacion:
+          'La máquina usa la virtualización del procesador y necesita al menos 6 GB de memoria.',
+        hecho: 'Este equipo cumple.',
+      },
+      programa: {
+        titulo: 'Instalar QEMU',
+        explicacion: 'Es el programa libre que hace funcionar la máquina. Se instala una sola vez.',
+        hecho: 'QEMU está instalado.',
+      },
+      imagen: {
+        titulo: 'Elegir el sistema',
+        explicacion:
+          'Se descarga una vez del sitio oficial y se comprueba que nadie la haya alterado.',
+      },
+      abrir: {
+        titulo: 'Abrir',
+        explicacion: 'Elija si quiere ver dentro una carpeta suya y si tendrá red.',
+      },
+    },
+    sinKvm:
+      'Este sistema no ofrece KVM, la virtualización de Linux. Actualice el núcleo del sistema o actívela en la BIOS/UEFI y vuelva a comprobar.',
+    sinPermiso:
+      'Su usuario todavía no tiene permiso para usar la virtualización. Pegue esta orden en la terminal, cierre la sesión y vuelva a entrar:',
+    sinOrden: 'Instale QEMU desde el gestor de programas de su distribución y vuelva a comprobar.',
+    noArm: 'No publica una imagen para el procesador de este equipo.',
+    verificar: 'Comprobando que la imagen sea la oficial…',
+    seguir: 'Seguir la descarga',
+    descargada: 'Descargada',
+    borrar: '¿Borrar esta imagen? Recupera el espacio y podrá descargarla de nuevo.',
+    vacia: 'Sin ninguna carpeta suya',
+    carpetaAyuda:
+      'Dentro aparece como una memoria USB de solo lectura: una copia sin node_modules, vendor ni .git, de hasta 450 MB.',
+    redAyuda: 'Con la red activada, lo que sirva este equipo se ve dentro en http://10.0.2.2.',
+    abierta: 'La máquina está abierta en otra ventana. Ciérrela para borrarla.',
+    mostrar: 'Mostrar el archivo',
+    otros: 'Otros programas de máquinas virtuales',
+    proyecto: 'Abrir en una máquina desechable',
+    incorporada: 'Incluida en PHP',
+    memoria: (gb: number): string => `Este equipo tiene ${gb} GB de memoria y hacen falta 6 GB.`,
+    descargar: (tam: string): string => `Descargar (${tam})`,
+    sistemas: {
+      fedora: 'Escritorio GNOME, con lo más reciente.',
+      ubuntu: 'La más conocida, en su versión de soporte largo.',
+      debian: 'Estable y sobria, con escritorio GNOME.',
+      arch: 'Solo consola: para quien ya conoce Linux.',
+    },
+    utm: {
+      titulo: 'Usarla con UTM',
+      pasos: [
+        'Descargue aquí la imagen y pulse «Mostrar el archivo».',
+        'En UTM elija «Crear una nueva máquina virtual», «Virtualizar» y «Linux».',
+        'En «Imagen ISO de arranque» elija el archivo descargado, con 4 GB de memoria.',
+        'Para que no guarde nada, ábrala con «Ejecutar sin guardar cambios».',
+      ],
+    },
+  },
   codigos: {
+    'desechable.no_cumple':
+      'Falta algún paso antes de abrir la máquina. Vuelva a comprobar en Herramientas › Máquina desechable.',
+    'desechable.ocupada':
+      'Esa máquina está abierta o descargándose. Ciérrela o espere a que termine.',
+    'desechable.sin_espacio':
+      'No hay espacio para la imagen: hacen falta {necesarios} GB y quedan {libres} GB.',
+    'desechable.carpeta_grande':
+      'La carpeta pasa de {maximo} MB, lo máximo que admite la máquina. Elija una más pequeña.',
+    'desechable.no_abrio': 'No se pudo abrir la máquina. {detalle}',
     'extensiones.no_valido':
       'Esa carpeta no es un plugin que se pueda usar: no trae habilidades, hooks ni servidores MCP.',
     'extensiones.con_enlaces':

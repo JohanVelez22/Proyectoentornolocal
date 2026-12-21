@@ -429,7 +429,81 @@ export const r21Nl: TextosR21 = {
       si: 'Gecontroleerd, opnemen',
     },
   },
+  desechable: {
+    nombre: 'Wegwerpmachine',
+    intro:
+      'Een volledige Linux in een venster: probeer een installatieprogramma, een script of een verdacht bestand uit. Bij het sluiten wordt alles gewist wat erin gebeurde.',
+    pasos: {
+      equipo: {
+        titulo: 'Computer controleren',
+        explicacion:
+          'De machine gebruikt de virtualisatie van de processor en heeft minstens 6 GB geheugen nodig.',
+        hecho: 'Deze computer voldoet.',
+      },
+      programa: {
+        titulo: 'QEMU installeren',
+        explicacion: 'Dit vrije programma laat de machine werken. U installeert het maar één keer.',
+        hecho: 'QEMU is geïnstalleerd.',
+      },
+      imagen: {
+        titulo: 'Systeem kiezen',
+        explicacion:
+          'Het wordt één keer van de officiële site gedownload en gecontroleerd op wijzigingen door anderen.',
+      },
+      abrir: {
+        titulo: 'Openen',
+        explicacion:
+          'Kies of een van uw mappen binnenin zichtbaar is en of de machine netwerktoegang krijgt.',
+      },
+    },
+    sinKvm:
+      'Dit systeem biedt geen KVM, de virtualisatie van Linux. Werk de kernel bij of zet het aan in BIOS/UEFI en controleer opnieuw.',
+    sinPermiso:
+      'Uw gebruiker mag de virtualisatie nog niet gebruiken. Plak deze opdracht in de terminal, meld u af en weer aan:',
+    sinOrden: 'Installeer QEMU via het softwarebeheer van uw distributie en controleer opnieuw.',
+    noArm: 'Er is geen image voor de processor van deze computer.',
+    verificar: 'Controleren of de image de officiële is…',
+    seguir: 'Download hervatten',
+    descargada: 'Gedownload',
+    borrar: 'Deze image verwijderen? U krijgt de ruimte terug en kunt hem opnieuw downloaden.',
+    vacia: 'Zonder een van uw mappen',
+    carpetaAyuda:
+      'Binnenin verschijnt hij als een alleen-lezen USB-stick: een kopie zonder node_modules, vendor en .git, tot 450 MB.',
+    redAyuda:
+      'Met het netwerk aan is wat deze computer aanbiedt binnenin te zien op http://10.0.2.2.',
+    abierta: 'De machine is geopend in een ander venster. Sluit haar om alles te wissen.',
+    mostrar: 'Bestand tonen',
+    otros: 'Andere programma’s voor virtuele machines',
+    proyecto: 'Openen in een wegwerpmachine',
+    incorporada: 'Ingebouwd in PHP',
+    memoria: (gb: number): string => `Deze computer heeft ${gb} GB geheugen en er is 6 GB nodig.`,
+    descargar: (tam: string): string => `Downloaden (${tam})`,
+    sistemas: {
+      fedora: 'GNOME-bureaublad met de nieuwste software.',
+      ubuntu: 'De bekendste, in de versie met lange ondersteuning.',
+      debian: 'Stabiel en sober, met GNOME-bureaublad.',
+      arch: 'Alleen console: voor wie Linux al kent.',
+    },
+    utm: {
+      titulo: 'Gebruiken met UTM',
+      pasos: [
+        'Download de image hier en klik op “Bestand tonen”.',
+        'Kies in UTM “Nieuwe virtuele machine maken”, “Virtualiseren” en “Linux”.',
+        'Kies bij “Opstart-ISO-image” het gedownloade bestand, met 4 GB geheugen.',
+        'Open haar met “Uitvoeren zonder wijzigingen op te slaan” zodat er niets bewaard blijft.',
+      ],
+    },
+  },
   codigos: {
+    'desechable.no_cumple':
+      'Er ontbreekt nog een stap voordat de machine kan openen. Controleer opnieuw via Hulpmiddelen › Wegwerpmachine.',
+    'desechable.ocupada':
+      'Die machine is geopend of wordt gedownload. Sluit haar of wacht tot het klaar is.',
+    'desechable.sin_espacio':
+      'Er is geen ruimte voor de image: {necesarios} GB nodig, {libres} GB vrij.',
+    'desechable.carpeta_grande':
+      'De map is groter dan {maximo} MB, het maximum van de machine. Kies een kleinere.',
+    'desechable.no_abrio': 'De machine kon niet worden geopend. {detalle}',
     'extensiones.no_valido':
       'Die map is geen bruikbare plug-in: geen vaardigheden, hooks of MCP-servers.',
     'extensiones.con_enlaces':

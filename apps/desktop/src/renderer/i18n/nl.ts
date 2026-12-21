@@ -2298,8 +2298,7 @@ export const nl: TextosParciales = {
         'Windows Sandbox bestaat alleen in Windows Pro, Enterprise en Education. Uw computer heeft Windows Home, waar het niet beschikbaar is.',
       'no-activada':
         'Windows Sandbox is niet ingeschakeld op deze computer. Het vereist Windows Pro, Enterprise of Education, ingeschakelde virtualisatie en de functie ‘Windows Sandbox’ aan in Windows-onderdelen.',
-      'no-windows':
-        'Op Linux en macOS gebruikt de testmachine QEMU (of UTM op de Mac) en komt met de versie voor die systemen.',
+      'no-windows': 'Op Linux en macOS gebruikt de testmachine QEMU (of UTM op de Mac).',
     },
   },
   bajoDemanda: {

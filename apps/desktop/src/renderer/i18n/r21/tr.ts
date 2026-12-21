@@ -416,7 +416,77 @@ export const r21Tr: TextosR21 = {
       si: 'Kontrol ettim, ekle',
     },
   },
+  desechable: {
+    nombre: 'Tek kullanımlık makine',
+    intro:
+      'Bir pencere içinde eksiksiz bir Linux: bir yükleyiciyi, betiği veya şüpheli bir dosyayı deneyin; kapattığınızda içeride olan her şey silinir.',
+    pasos: {
+      equipo: {
+        titulo: 'Bilgisayarı denetle',
+        explicacion: 'Makine, işlemcinin sanallaştırmasını kullanır ve en az 6 GB bellek ister.',
+        hecho: 'Bu bilgisayar uygun.',
+      },
+      programa: {
+        titulo: 'QEMU’yu yükle',
+        explicacion: 'Makineyi çalıştıran özgür programdır. Yalnızca bir kez yüklenir.',
+        hecho: 'QEMU yüklü.',
+      },
+      imagen: {
+        titulo: 'Sistemi seç',
+        explicacion: 'Resmî siteden bir kez indirilir ve kimsenin değiştirmediği denetlenir.',
+      },
+      abrir: {
+        titulo: 'Aç',
+        explicacion:
+          'İçeride bir klasörünüzün görünüp görünmeyeceğini ve ağ erişimi olup olmayacağını seçin.',
+      },
+    },
+    sinKvm:
+      'Bu sistem, Linux sanallaştırması olan KVM’yi sunmuyor. Çekirdeği güncelleyin veya BIOS/UEFI’de açıp yeniden denetleyin.',
+    sinPermiso:
+      'Kullanıcınızın henüz sanallaştırma izni yok. Bu komutu terminale yapıştırın, oturumu kapatıp yeniden açın:',
+    sinOrden: 'QEMU’yu dağıtımınızın yazılım yöneticisinden yükleyip yeniden denetleyin.',
+    noArm: 'Bu bilgisayarın işlemcisi için görüntü yayımlamıyor.',
+    verificar: 'Görüntünün resmî olduğu denetleniyor…',
+    seguir: 'İndirmeyi sürdür',
+    descargada: 'İndirildi',
+    borrar: 'Bu görüntü silinsin mi? Alan boşalır ve yeniden indirebilirsiniz.',
+    vacia: 'Hiçbir klasörünüz olmadan',
+    carpetaAyuda:
+      'İçeride salt okunur bir USB bellek olarak görünür: node_modules, vendor ve .git olmadan bir kopya, en çok 450 MB.',
+    redAyuda:
+      'Ağ açıkken bu bilgisayarın sunduğu her şey içeride http://10.0.2.2 adresinde görünür.',
+    abierta: 'Makine başka bir pencerede açık. Silmek için kapatın.',
+    mostrar: 'Dosyayı göster',
+    otros: 'Diğer sanal makine programları',
+    proyecto: 'Tek kullanımlık makinede aç',
+    incorporada: 'PHP’ye dahil',
+    memoria: (gb: number): string => `Bu bilgisayarda ${gb} GB bellek var; 6 GB gerekiyor.`,
+    descargar: (tam: string): string => `İndir (${tam})`,
+    sistemas: {
+      fedora: 'En güncel yazılımlarla GNOME masaüstü.',
+      ubuntu: 'En bilineni, uzun süreli destek sürümü.',
+      debian: 'Kararlı ve sade, GNOME masaüstüyle.',
+      arch: 'Yalnızca konsol: Linux’u zaten bilenler için.',
+    },
+    utm: {
+      titulo: 'UTM ile kullan',
+      pasos: [
+        'Görüntüyü buradan indirin ve “Dosyayı göster”e basın.',
+        'UTM’de “Yeni sanal makine oluştur”, “Sanallaştır” ve “Linux”u seçin.',
+        '“Önyükleme ISO görüntüsü”nde indirilen dosyayı seçin, bellek 4 GB olsun.',
+        'Hiçbir şey kaydedilmesin diye “Değişiklikleri kaydetmeden çalıştır” ile açın.',
+      ],
+    },
+  },
   codigos: {
+    'desechable.no_cumple':
+      'Makine açılmadan önce eksik bir adım var. Araçlar › Tek kullanımlık makine bölümünde yeniden denetleyin.',
+    'desechable.ocupada': 'Bu makine açık veya indiriliyor. Kapatın ya da bitmesini bekleyin.',
+    'desechable.sin_espacio': 'Görüntü için yer yok: {necesarios} GB gerekiyor, {libres} GB kaldı.',
+    'desechable.carpeta_grande':
+      'Klasör, makinenin kabul ettiği en fazla {maximo} MB sınırını aşıyor. Daha küçük birini seçin.',
+    'desechable.no_abrio': 'Makine açılamadı. {detalle}',
     'extensiones.no_valido':
       'Bu klasör kullanılabilir bir eklenti değil: beceri, kanca veya MCP sunucusu içermiyor.',
     'extensiones.con_enlaces':

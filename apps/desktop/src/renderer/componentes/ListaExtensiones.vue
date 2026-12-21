@@ -79,7 +79,10 @@ function instalar(e: ExtensionPhp): void {
         <NTag v-if="e.origen === 'catalogo'" size="small" :bordered="false" type="info">
           {{ t.catalogo }}
         </NTag>
-        <NTag v-if="e.activa && !e.archivo" size="small" :bordered="false" type="warning">
+        <NTag v-if="e.origen === 'incorporada'" size="small" :bordered="false">
+          {{ textos.r21.desechable.incorporada }}
+        </NTag>
+        <NTag v-else-if="e.activa && !e.archivo" size="small" :bordered="false" type="warning">
           {{ t.falta }}
         </NTag>
         <span class="tenue">{{ e.activa ? t.activa : t.inactiva }}</span>
@@ -95,6 +98,7 @@ function instalar(e: ExtensionPhp): void {
           {{ t.instalar }}
         </NButton>
         <NSwitch
+          v-if="e.origen !== 'incorporada'"
           :value="e.activa"
           :loading="ocupado(`ext:${e.nombre}`)"
           :disabled="(!e.archivo && !e.activa) || (ocupadoAlguno && !ocupado(`ext:${e.nombre}`))"

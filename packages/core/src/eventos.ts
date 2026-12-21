@@ -1,3 +1,4 @@
+import type { ProgresoDesechable } from './sandbox/desechable';
 import type { EstadoActualizador } from './actualizador/tipos';
 import type { EstadoGrabacion } from './grabacion/tipos';
 import type { Aviso } from './avisos/avisos';
@@ -207,6 +208,8 @@ export type EventosNucleo = {
   'contenedor:lineas': LineasContenedor;
   /** Avance de crear, encender o apagar la máquina de Podman (ronda usuario). */
   'podman:maquina': ProgresoMaquinaPodman;
+  /** Descarga, comprobación o apertura de una máquina desechable (Linux y macOS). */
+  'desechable:progreso': ProgresoDesechable;
   /** Un lote de resultados de una búsqueda en curso (herramienta Buscar). */
   'busqueda:resultado': LoteBusqueda;
   /** La búsqueda terminó (con su resumen) o falló (con su error). Siempre llega una vez. */

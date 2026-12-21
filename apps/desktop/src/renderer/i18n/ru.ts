@@ -2249,8 +2249,7 @@ export const ru: TextosParciales = {
         'Песочница Windows есть только в Windows Pro, Enterprise и Education. На вашем компьютере Windows Home, где она недоступна.',
       'no-activada':
         'Песочница Windows не включена на этом компьютере. Нужны Windows Pro, Enterprise или Education, включённая виртуализация и компонент «Песочница Windows», включённый в компонентах Windows.',
-      'no-windows':
-        'В Linux и macOS тестовая машина использует QEMU (или UTM на Mac) и появится в версии для этих систем.',
+      'no-windows': 'В Linux и macOS тестовая машина использует QEMU (или UTM на Mac).',
     },
   },
   bajoDemanda: {

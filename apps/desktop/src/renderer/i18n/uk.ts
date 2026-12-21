@@ -2239,8 +2239,7 @@ export const uk: TextosParciales = {
         'Пісочниця Windows є лише у Windows Pro, Enterprise і Education. На вашому комп’ютері Windows Home, де вона недоступна.',
       'no-activada':
         'Пісочницю Windows не ввімкнено на цьому комп’ютері. Потрібні Windows Pro, Enterprise або Education, увімкнена віртуалізація та компонент «Пісочниця Windows», увімкнений у компонентах Windows.',
-      'no-windows':
-        'У Linux і macOS тестова машина використовує QEMU (або UTM на Mac) і з’явиться у версії для цих систем.',
+      'no-windows': 'У Linux і macOS тестова машина використовує QEMU (або UTM на Mac).',
     },
   },
   bajoDemanda: {

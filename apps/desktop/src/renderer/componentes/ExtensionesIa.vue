@@ -15,7 +15,6 @@ import {
   NIcon,
   NInput,
   NModal,
-  NSelect,
   NSkeleton,
   NSwitch,
   NTag,
@@ -28,6 +27,7 @@ import type { Complemento, EstadoExtensiones, EventoGancho, Gancho } from '../..
 import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
+import Desplegable from './Desplegable.vue';
 import AbrirPlugin from './AbrirPlugin.vue';
 import TituloSeccion from './TituloSeccion.vue';
 
@@ -114,233 +114,241 @@ async function borrar(c: Complemento): Promise<void> {
 </script>
 
 <template>
-  <NCard size="small" data-testid="ia-plugins">
-    <template #header><TituloSeccion :icono="CubeOutline" :texto="t.plugins" /></template>
-    <div class="pila">
-      <p class="tenue">{{ t.pluginsAyuda }}</p>
-      <div class="acciones">
-        <NButton
-          type="primary"
-          ghost
-          :loading="plugin?.ocupada"
-          data-plugin-carpeta
-          @click="plugin?.deCarpeta()"
-        >
-          <template #icon
-            ><NIcon><FolderOpenOutline /></NIcon
-          ></template>
-          {{ t.deCarpeta }}
-        </NButton>
-        <NButton type="info" ghost data-plugin-github @click="plugin?.porDireccion()">
-          <template #icon
-            ><NIcon><LogoGithub /></NIcon
-          ></template>
-          {{ t.deGithub }}
-        </NButton>
-      </div>
-      <NSkeleton v-if="!estado" text :repeat="2" />
-      <p v-else-if="estado.complementos.length === 0" class="tenue">{{ t.pluginsVacio }}</p>
-      <ul v-else class="lista">
-        <li v-for="c in estado.complementos" :key="c.id" :class="{ apagada: !c.activo }">
-          <span class="datos">
-            <span class="linea">
-              <strong>{{ c.nombre }}</strong>
-              <NTag v-if="c.version" size="small" round :bordered="false">{{ c.version }}</NTag>
-              <NTag v-if="c.alterado" size="small" round type="error" :bordered="false">{{
-                t.alterado
-              }}</NTag>
+  <div class="secciones">
+    <NCard size="small" data-testid="ia-plugins">
+      <template #header><TituloSeccion :icono="CubeOutline" :texto="t.plugins" /></template>
+      <div class="pila">
+        <p class="tenue">{{ t.pluginsAyuda }}</p>
+        <div class="acciones">
+          <NButton
+            type="primary"
+            ghost
+            :loading="plugin?.ocupada"
+            data-plugin-carpeta
+            @click="plugin?.deCarpeta()"
+          >
+            <template #icon
+              ><NIcon><FolderOpenOutline /></NIcon
+            ></template>
+            {{ t.deCarpeta }}
+          </NButton>
+          <NButton type="info" ghost data-plugin-github @click="plugin?.porDireccion()">
+            <template #icon
+              ><NIcon><LogoGithub /></NIcon
+            ></template>
+            {{ t.deGithub }}
+          </NButton>
+        </div>
+        <NSkeleton v-if="!estado" text :repeat="2" />
+        <p v-else-if="estado.complementos.length === 0" class="tenue">{{ t.pluginsVacio }}</p>
+        <ul v-else class="lista">
+          <li v-for="c in estado.complementos" :key="c.id" :class="{ apagada: !c.activo }">
+            <span class="datos">
+              <span class="linea">
+                <strong>{{ c.nombre }}</strong>
+                <NTag v-if="c.version" size="small" round :bordered="false">{{ c.version }}</NTag>
+                <NTag v-if="c.alterado" size="small" round type="error" :bordered="false">{{
+                  t.alterado
+                }}</NTag>
+              </span>
+              <small v-if="c.descripcion">{{ c.descripcion }}</small>
+              <small>{{ t.trae(c.habilidades, c.ganchos) }}</small>
             </span>
-            <small v-if="c.descripcion">{{ c.descripcion }}</small>
-            <small>{{ t.trae(c.habilidades, c.ganchos) }}</small>
-          </span>
-          <span class="botones">
-            <NButton
-              size="small"
-              type="error"
-              ghost
-              @click="quitar(t.quitarPlugin, c.nombre, () => borrar(c))"
-            >
-              <template #icon
-                ><NIcon><TrashOutline /></NIcon
-              ></template>
-              {{ textos.acciones.quitar }}
-            </NButton>
-            <NSwitch
-              v-if="!c.alterado"
-              :value="c.activo"
-              :loading="ocupado(`activar:${c.id}`)"
-              :aria-label="c.nombre"
-              @update:value="(v: boolean) => activar(c, v)"
-            />
-          </span>
-        </li>
-      </ul>
-    </div>
-  </NCard>
+            <span class="botones">
+              <NButton
+                size="small"
+                type="error"
+                ghost
+                @click="quitar(t.quitarPlugin, c.nombre, () => borrar(c))"
+              >
+                <template #icon
+                  ><NIcon><TrashOutline /></NIcon
+                ></template>
+                {{ textos.acciones.quitar }}
+              </NButton>
+              <NSwitch
+                v-if="!c.alterado"
+                :value="c.activo"
+                :loading="ocupado(`activar:${c.id}`)"
+                :aria-label="c.nombre"
+                @update:value="(v: boolean) => activar(c, v)"
+              />
+            </span>
+          </li>
+        </ul>
+      </div>
+    </NCard>
 
-  <NCard size="small" data-testid="ia-hooks">
-    <template #header><TituloSeccion :icono="GitNetworkOutline" :texto="t.hooks" /></template>
-    <template #header-extra>
-      <label v-if="estado" class="linea">
-        <small>{{ t.encender }}</small>
-        <NSwitch
-          :value="estado.encendidos"
-          :loading="ocupado('encender')"
-          :aria-label="t.encender"
-          data-hooks-encender
-          @update:value="(v: boolean) => hacer('encender', () => api().ia.extensionesEncender(v))"
+    <NCard size="small" data-testid="ia-hooks">
+      <template #header><TituloSeccion :icono="GitNetworkOutline" :texto="t.hooks" /></template>
+      <template #header-extra>
+        <label v-if="estado" class="linea">
+          <small>{{ t.encender }}</small>
+          <NSwitch
+            :value="estado.encendidos"
+            :loading="ocupado('encender')"
+            :aria-label="t.encender"
+            data-hooks-encender
+            @update:value="(v: boolean) => hacer('encender', () => api().ia.extensionesEncender(v))"
+          />
+        </label>
+      </template>
+      <div class="pila">
+        <p class="tenue">{{ t.hooksAyuda }}</p>
+        <div class="acciones">
+          <NButton
+            type="primary"
+            ghost
+            :loading="ocupado('archivo')"
+            data-hook-nuevo
+            @click="elegirArchivo"
+          >
+            <template #icon
+              ><NIcon><Add /></NIcon
+            ></template>
+            {{ t.nuevo }}
+          </NButton>
+        </div>
+        <p v-if="estado && estado.ganchos.length === 0" class="tenue">{{ t.hooksVacio }}</p>
+        <ul v-else-if="estado" class="lista">
+          <li v-for="g in estado.ganchos" :key="g.id" :data-hook="g.permiso">
+            <span class="datos">
+              <span class="linea">
+                <strong>{{ g.nombre }}</strong>
+                <NTag size="small" round :type="TIPO_PERMISO[g.permiso]" :bordered="false">{{
+                  t.permiso[g.permiso]
+                }}</NTag>
+                <NTag v-if="g.complemento" size="small" round :bordered="false">{{
+                  g.complemento
+                }}</NTag>
+              </span>
+              <small>{{ t.cuando[g.evento] }}</small>
+              <small v-if="g.ultima" :title="g.ultima.salida">{{
+                g.ultima.bien ? t.ultimaBien : t.ultimaMal(g.ultima.salida.slice(0, 160))
+              }}</small>
+            </span>
+            <span class="botones">
+              <NButton
+                v-if="g.permiso === 'pendiente' || g.permiso === 'cambio'"
+                size="small"
+                type="success"
+                ghost
+                :loading="ocupado(`ver:${g.id}`)"
+                data-hook-revisar
+                @click="revisar(g)"
+              >
+                <template #icon
+                  ><NIcon><EyeOutline /></NIcon
+                ></template>
+                {{ t.revisar }}
+              </NButton>
+              <NButton
+                v-else-if="g.permiso === 'aprobado'"
+                size="small"
+                type="warning"
+                ghost
+                @click="hacer(`retirar:${g.id}`, () => api().ia.ganchoRetirar(g.id))"
+              >
+                {{ t.retirar }}
+              </NButton>
+              <NButton
+                v-if="!g.complemento"
+                size="small"
+                type="error"
+                ghost
+                @click="
+                  quitar(t.quitarHook, g.nombre, () =>
+                    hacer(`borrar:${g.id}`, () => api().ia.ganchoBorrar(g.id)),
+                  )
+                "
+              >
+                <template #icon
+                  ><NIcon><TrashOutline /></NIcon
+                ></template>
+                {{ textos.acciones.quitar }}
+              </NButton>
+            </span>
+          </li>
+        </ul>
+      </div>
+    </NCard>
+
+    <NModal
+      :show="nuevo !== null"
+      preset="card"
+      :title="t.nuevo"
+      style="width: min(520px, 94vw)"
+      @update:show="nuevo = null"
+    >
+      <div v-if="nuevo" class="pila">
+        <NInput
+          v-model:value="nuevo.nombre"
+          :maxlength="80"
+          :input-props="{ 'aria-label': textos.r21.habilidades.nombre }"
         />
-      </label>
-    </template>
-    <div class="pila">
-      <p class="tenue">{{ t.hooksAyuda }}</p>
-      <div class="acciones">
-        <NButton
-          type="primary"
-          ghost
-          :loading="ocupado('archivo')"
-          data-hook-nuevo
-          @click="elegirArchivo"
-        >
-          <template #icon
-            ><NIcon><Add /></NIcon
-          ></template>
-          {{ t.nuevo }}
-        </NButton>
+        <Desplegable v-model:value="nuevo.evento" :options="cuando" :aria-label="t.hooks" />
+        <code class="ruta">{{ nuevo.archivo }}</code>
+        <p v-if="nuevo.evento === 'cambio'" class="tenue">{{ t.cambioNota }}</p>
       </div>
-      <p v-if="estado && estado.ganchos.length === 0" class="tenue">{{ t.hooksVacio }}</p>
-      <ul v-else-if="estado" class="lista">
-        <li v-for="g in estado.ganchos" :key="g.id" :data-hook="g.permiso">
-          <span class="datos">
-            <span class="linea">
-              <strong>{{ g.nombre }}</strong>
-              <NTag size="small" round :type="TIPO_PERMISO[g.permiso]" :bordered="false">{{
-                t.permiso[g.permiso]
-              }}</NTag>
-              <NTag v-if="g.complemento" size="small" round :bordered="false">{{
-                g.complemento
-              }}</NTag>
-            </span>
-            <small>{{ t.cuando[g.evento] }}</small>
-            <small v-if="g.ultima" :title="g.ultima.salida">{{
-              g.ultima.bien ? t.ultimaBien : t.ultimaMal(g.ultima.salida.slice(0, 160))
-            }}</small>
-          </span>
-          <span class="botones">
-            <NButton
-              v-if="g.permiso === 'pendiente' || g.permiso === 'cambio'"
-              size="small"
-              type="success"
-              ghost
-              :loading="ocupado(`ver:${g.id}`)"
-              data-hook-revisar
-              @click="revisar(g)"
-            >
-              <template #icon
-                ><NIcon><EyeOutline /></NIcon
-              ></template>
-              {{ t.revisar }}
-            </NButton>
-            <NButton
-              v-else-if="g.permiso === 'aprobado'"
-              size="small"
-              type="warning"
-              ghost
-              @click="hacer(`retirar:${g.id}`, () => api().ia.ganchoRetirar(g.id))"
-            >
-              {{ t.retirar }}
-            </NButton>
-            <NButton
-              v-if="!g.complemento"
-              size="small"
-              type="error"
-              ghost
-              @click="
-                quitar(t.quitarHook, g.nombre, () =>
-                  hacer(`borrar:${g.id}`, () => api().ia.ganchoBorrar(g.id)),
-                )
-              "
-            >
-              <template #icon
-                ><NIcon><TrashOutline /></NIcon
-              ></template>
-              {{ textos.acciones.quitar }}
-            </NButton>
-          </span>
-        </li>
-      </ul>
-    </div>
-  </NCard>
+      <template #footer>
+        <div class="pie">
+          <NButton ghost @click="nuevo = null">{{ textos.acciones.cancelar }}</NButton>
+          <NButton
+            v-if="nuevo?.nombre.trim()"
+            type="primary"
+            ghost
+            :loading="ocupado('guardar')"
+            data-hook-guardar
+            @click="guardar"
+          >
+            {{ textos.acciones.guardar }}
+          </NButton>
+        </div>
+      </template>
+    </NModal>
 
-  <NModal
-    :show="nuevo !== null"
-    preset="card"
-    :title="t.nuevo"
-    style="width: min(520px, 94vw)"
-    @update:show="nuevo = null"
-  >
-    <div v-if="nuevo" class="pila">
-      <NInput
-        v-model:value="nuevo.nombre"
-        :maxlength="80"
-        :input-props="{ 'aria-label': textos.r21.habilidades.nombre }"
-      />
-      <NSelect v-model:value="nuevo.evento" :options="cuando" :aria-label="t.hooks" />
-      <code class="ruta">{{ nuevo.archivo }}</code>
-      <p v-if="nuevo.evento === 'cambio'" class="tenue">{{ t.cambioNota }}</p>
-    </div>
-    <template #footer>
-      <div class="pie">
-        <NButton ghost @click="nuevo = null">{{ textos.acciones.cancelar }}</NButton>
-        <NButton
-          v-if="nuevo?.nombre.trim()"
-          type="primary"
-          ghost
-          :loading="ocupado('guardar')"
-          data-hook-guardar
-          @click="guardar"
-        >
-          {{ textos.acciones.guardar }}
-        </NButton>
+    <NModal
+      :show="revision !== null"
+      preset="card"
+      :title="t.aprobarTitulo"
+      style="width: min(760px, 94vw)"
+      :auto-focus="false"
+      @update:show="revision = null"
+    >
+      <div v-if="revision" class="pila">
+        <NAlert type="warning">{{ t.aprobarNota }}</NAlert>
+        <code class="ruta">{{
+          [revision.gancho.programa, revision.gancho.archivo, ...revision.gancho.args].join(' ')
+        }}</code>
+        <pre class="codigo" tabindex="0">{{ revision.texto }}</pre>
       </div>
-    </template>
-  </NModal>
+      <template #footer>
+        <div class="pie">
+          <NButton ghost @click="revision = null">{{ textos.acciones.cancelar }}</NButton>
+          <NButton
+            type="success"
+            ghost
+            :loading="ocupado('aprobar')"
+            data-hook-aprobar
+            @click="aprobar"
+          >
+            {{ t.aprobar }}
+          </NButton>
+        </div>
+      </template>
+    </NModal>
 
-  <NModal
-    :show="revision !== null"
-    preset="card"
-    :title="t.aprobarTitulo"
-    style="width: min(760px, 94vw)"
-    :auto-focus="false"
-    @update:show="revision = null"
-  >
-    <div v-if="revision" class="pila">
-      <NAlert type="warning">{{ t.aprobarNota }}</NAlert>
-      <code class="ruta">{{
-        [revision.gancho.programa, revision.gancho.archivo, ...revision.gancho.args].join(' ')
-      }}</code>
-      <pre class="codigo" tabindex="0">{{ revision.texto }}</pre>
-    </div>
-    <template #footer>
-      <div class="pie">
-        <NButton ghost @click="revision = null">{{ textos.acciones.cancelar }}</NButton>
-        <NButton
-          type="success"
-          ghost
-          :loading="ocupado('aprobar')"
-          data-hook-aprobar
-          @click="aprobar"
-        >
-          {{ t.aprobar }}
-        </NButton>
-      </div>
-    </template>
-  </NModal>
-
-  <AbrirPlugin ref="plugin" @instalado="trasInstalar" />
+    <AbrirPlugin ref="plugin" @instalado="trasInstalar" />
+  </div>
 </template>
 
 <style scoped>
+.secciones {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-ritmo-seccion);
+  min-width: 0;
+}
 .pila {
   display: flex;
   flex-direction: column;

@@ -5,6 +5,8 @@ import { GUIAS_EXPORTABLES, MAX_MARKDOWN_GUIA, type PedidoExportarGuia } from '.
 import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import {
+  IDS_DESECHABLES,
+  type IdDesechable,
   IDS_MAQUINAS_VIRTUALES,
   archivoParaCodigo,
   entenderFrase,
@@ -690,6 +692,12 @@ export class SeguimientosContenedores {
 }
 
 /** Motor de contenedores de la lista blanca. */
+function idDesechable(v: unknown): IdDesechable {
+  const id = IDS_DESECHABLES.find((x) => x === v);
+  if (!id) throw new Error('Máquina desconocida');
+  return id;
+}
+
 function motorContenedores(v: unknown): MotorContenedores {
   if (!esMotorContenedores(v)) throw new Error('Argumento no válido: motor');
   return v;
@@ -1811,6 +1819,20 @@ const TABLA: Record<RutaIpc, Manejador> = {
     if (!conocida) throw new Error('Programa desconocido');
     return n.abrirMaquinaVirtual(conocida);
   },
+  'sandbox.desechables': (n) => n.desechables.estado(),
+  'sandbox.desechableBuscar': (n, _s, id) => n.desechables.buscar(idDesechable(id)),
+  'sandbox.desechableDescargar': (n, _s, id) => n.desechables.descargar(idDesechable(id)),
+  'sandbox.desechableCancelar': async (n, _s, id) => n.desechables.cancelar(idDesechable(id)),
+  'sandbox.desechableBorrar': (n, _s, id, confirmado) =>
+    n.desechables.borrar(idDesechable(id), confirmadoExacto(confirmado)),
+  'sandbox.desechableMostrar': async (n, s, id) =>
+    s.abrirCarpeta(await n.desechables.carpetaImagen(idDesechable(id))),
+  'sandbox.desechableAbrir': (n, s, id, red, carpeta, sitioId) =>
+    n.abrirDesechable(idDesechable(id), {
+      red: booleano(red, 'red'),
+      carpeta: carpeta === null ? null : s.elegidas.exigir(carpeta, 'carpeta'),
+      sitioId: sitioId === null ? null : idSitioTarea(sitioId),
+    }),
   'sandbox.vistaPrevia': (n, _s, sitioId, red) =>
     n.sandboxVistaPrevia(idSitioTarea(sitioId), booleano(red, 'red')),
   'sandbox.abrir': (n, _s, sitioId, red, huella, confirmado, confirmadoExternas) =>

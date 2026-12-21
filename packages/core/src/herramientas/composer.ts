@@ -39,9 +39,13 @@ export function shim(php: string, ini: string, phar: string | null): string {
   ].join('\r\n');
 }
 
+const COMILLA = '\u0027';
+
 /** El mismo atajo para `sh` (Linux y macOS), con las rutas relativas a su carpeta. */
 export function shimSh(php: string, ini: string, phar: string | null): string {
-  const c = (r: string): string => `"$dir"/'${r.replace(/'/g, `'\\''`)}'`;
+  // Entre comillas simples; una comilla dentro del nombre se cierra, se escapa y se vuelve a abrir.
+  const c = (r: string): string =>
+    `"$dir"/${COMILLA}${r.replaceAll(COMILLA, `${COMILLA}\\${COMILLA}${COMILLA}`)}${COMILLA}`;
   const extra = phar ? ` ${c(phar)}` : '';
   return [
     '#!/bin/sh',

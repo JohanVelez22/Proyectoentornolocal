@@ -2,8 +2,10 @@
 import { NButton, NIcon } from 'naive-ui';
 import { ChevronDown } from '@vicons/ionicons5';
 import { computed, onMounted, ref, useId } from 'vue';
+import { useRouter } from 'vue-router';
 import type { MotorContenedores } from '@pel/core';
 import type { Sitio } from '../../shared/api';
+import { solicitudes } from '../composables/solicitudes';
 import { textos } from '../i18n';
 import { ordenAislada } from '../utilidades/entornoAislado';
 import { motoresInstalados } from '../utilidades/motoresInstalados';
@@ -11,6 +13,7 @@ import BloqueComando from './comun/BloqueComando.vue';
 import EleccionMotor from './comun/EleccionMotor.vue';
 
 /** «Entorno aislado» de un proyecto en Linux y macOS: lo que en Windows hace Windows Sandbox. */
+const router = useRouter();
 const props = defineProps<{ sitio: Sitio }>();
 const t = textos.r20.aislado;
 // «Mostrar» y «Ocultar», los mismos de la fila de Windows Sandbox.
@@ -26,6 +29,12 @@ onMounted(async () => {
   instalado.value = hay.length > 0;
   if (hay[0]) motor.value = hay[0];
 });
+/** La máquina con escritorio se abre en Herramientas, con la carpeta de este proyecto ya puesta. */
+function irMaquina(): void {
+  solicitudes.desechable = { id: props.sitio.id, nombre: props.sitio.nombre };
+  solicitudes.herramienta = 'windowsSandbox';
+  void router.push({ name: 'herramientas' });
+}
 const orden = computed(() => ordenAislada(motor.value, props.sitio.carpeta, props.sitio.tipo));
 </script>
 
@@ -57,6 +66,16 @@ const orden = computed(() => ordenAislada(motor.value, props.sitio.carpeta, prop
       <small v-if="!instalado" class="aviso" role="note">{{ t.requiere }}</small>
       <BloqueComando :comandos="orden" shell="bash" testid="aislado-orden" />
       <small class="tenue">{{ t.nota }}</small>
+      <div>
+        <NButton
+          type="primary"
+          ghost
+          size="small"
+          data-testid="aislado-maquina"
+          @click="irMaquina"
+          >{{ textos.r21.desechable.proyecto }}</NButton
+        >
+      </div>
     </div>
   </div>
 </template>

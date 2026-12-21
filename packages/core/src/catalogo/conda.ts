@@ -107,8 +107,11 @@ export const ENLACES_UNIX: Partial<Record<ServicioInstalable, readonly [string, 
     ['shared', 'lib/dotnet/shared'],
     ['sdk', 'lib/dotnet/sdk'],
   ],
-  bun: [['bun', 'bin/bun']],
   deno: [['deno', 'bin/deno']],
+  // En Linux el paquete ya trae estos enlaces; en macOS, no.
+  java: ['java', 'javac', 'jar', 'javadoc', 'javap', 'jshell', 'keytool', 'jlink', 'jdeps'].map(
+    (x): [string, string] => [`bin/${x}`, `lib/jvm/bin/${x}`],
+  ),
   zig: [['zig', 'bin/zig']],
   mailpit: [['mailpit', 'bin/mailpit']],
   ollama: [['ollama', 'bin/ollama']],

@@ -6,6 +6,7 @@ import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
 import { textos } from '../../i18n';
 import BloqueComando from '../comun/BloqueComando.vue';
+import MaquinaDesechable from './MaquinaDesechable.vue';
 
 /**
  * Entorno aislado en Linux y macOS, donde no existe Windows Sandbox: los programas de máquinas
@@ -24,7 +25,8 @@ onMounted(leer);
 
 <template>
   <div class="herr" data-testid="maquinas-virtuales">
-    <p class="herr-tenue">{{ t.intro }}</p>
+    <MaquinaDesechable />
+    <h3 class="otros">{{ textos.r21.desechable.otros }}</h3>
     <NSkeleton v-if="!programas" text :repeat="4" />
     <template v-else>
       <article
@@ -75,6 +77,12 @@ onMounted(leer);
 </template>
 
 <style scoped>
+.otros {
+  margin: var(--wc-esp-4) 0 0;
+  padding-top: var(--wc-esp-4);
+  border-top: 1px solid var(--borde, rgba(var(--wc-tinte-rgb), 0.3));
+  font-size: var(--wc-texto-md);
+}
 .programa {
   display: flex;
   flex-direction: column;

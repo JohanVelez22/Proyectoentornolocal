@@ -427,7 +427,82 @@ export const r21It: TextosR21 = {
       si: 'Controllati, includi',
     },
   },
+  desechable: {
+    nombre: 'Macchina usa e getta',
+    intro:
+      'Un Linux completo dentro una finestra: provi un programma di installazione, uno script o un file sospetto e, quando la chiude, tutto ciò che è successo dentro viene cancellato.',
+    pasos: {
+      equipo: {
+        titulo: 'Controllare il computer',
+        explicacion:
+          'La macchina usa la virtualizzazione del processore e richiede almeno 6 GB di memoria.',
+        hecho: 'Questo computer è adatto.',
+      },
+      programa: {
+        titulo: 'Installare QEMU',
+        explicacion:
+          'È il programma libero che fa funzionare la macchina. Si installa una sola volta.',
+        hecho: 'QEMU è installato.',
+      },
+      imagen: {
+        titulo: 'Scegliere il sistema',
+        explicacion:
+          'Si scarica una volta dal sito ufficiale e si controlla che nessuno l’abbia modificato.',
+      },
+      abrir: {
+        titulo: 'Aprire',
+        explicacion: 'Scelga se vedere dentro una sua cartella e se avrà la rete.',
+      },
+    },
+    sinKvm:
+      'Questo sistema non offre KVM, la virtualizzazione di Linux. Aggiorni il kernel o la attivi nel BIOS/UEFI e controlli di nuovo.',
+    sinPermiso:
+      'Il suo utente non ha ancora il permesso di usare la virtualizzazione. Incolli questo comando nel terminale, esca dalla sessione e rientri:',
+    sinOrden:
+      'Installi QEMU dal gestore di programmi della sua distribuzione e controlli di nuovo.',
+    noArm: 'Non pubblica un’immagine per il processore di questo computer.',
+    verificar: 'Controllo che l’immagine sia quella ufficiale…',
+    seguir: 'Riprendi il download',
+    descargada: 'Scaricata',
+    borrar: 'Eliminare questa immagine? Recupera lo spazio e potrà scaricarla di nuovo.',
+    vacia: 'Senza nessuna sua cartella',
+    carpetaAyuda:
+      'Dentro appare come una chiavetta USB di sola lettura: una copia senza node_modules, vendor né .git, fino a 450 MB.',
+    redAyuda:
+      'Con la rete attiva, ciò che serve questo computer si vede dentro su http://10.0.2.2.',
+    abierta: 'La macchina è aperta in un’altra finestra. La chiuda per cancellarla.',
+    mostrar: 'Mostra il file',
+    otros: 'Altri programmi di macchine virtuali',
+    proyecto: 'Apri in una macchina usa e getta',
+    incorporada: 'Inclusa in PHP',
+    memoria: (gb: number): string => `Questo computer ha ${gb} GB di memoria e ne servono 6.`,
+    descargar: (tam: string): string => `Scarica (${tam})`,
+    sistemas: {
+      fedora: 'Desktop GNOME, con il software più recente.',
+      ubuntu: 'La più conosciuta, nella versione a supporto esteso.',
+      debian: 'Stabile e sobria, con desktop GNOME.',
+      arch: 'Solo console: per chi conosce già Linux.',
+    },
+    utm: {
+      titulo: 'Usarla con UTM',
+      pasos: [
+        'Scarichi qui l’immagine e prema «Mostra il file».',
+        'In UTM scelga «Crea una nuova macchina virtuale», «Virtualizza» e «Linux».',
+        'In «Immagine ISO di avvio» scelga il file scaricato, con 4 GB di memoria.',
+        'Perché non salvi nulla, la apra con «Esegui senza salvare le modifiche».',
+      ],
+    },
+  },
   codigos: {
+    'desechable.no_cumple':
+      'Manca un passaggio prima di aprire la macchina. Controlli di nuovo in Strumenti › Macchina usa e getta.',
+    'desechable.ocupada':
+      'Quella macchina è aperta o in download. La chiuda o attenda che finisca.',
+    'desechable.sin_espacio':
+      'Non c’è spazio per l’immagine: servono {necesarios} GB e ne restano {libres}.',
+    'desechable.carpeta_grande':
+      'La cartella supera {maximo} MB, il massimo accettato dalla macchina. Ne scelga una più piccola.',
+    'desechable.no_abrio': 'Impossibile aprire la macchina. {detalle}',
     'extensiones.no_valido':
       'Questa cartella non è un plugin utilizzabile: non contiene abilità, hook o server MCP.',
     'extensiones.con_enlaces':

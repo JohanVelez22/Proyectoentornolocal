@@ -12,11 +12,21 @@ const UNC = (ip: string, recurso: string): string => `\\\\${ip}\\${recurso}`;
 describe('abrir un recurso de red con explorer.exe (D53)', () => {
   it('usa explorer.exe de %SystemRoot% por ruta absoluta y la UNC como único argumento', () => {
     const lanzar = vi.fn();
-    abrirRecursoEnExplorador(UNC('192.168.1.5', 'Docs'), lanzar, ENTORNO);
+    abrirRecursoEnExplorador(UNC('192.168.1.5', 'Docs'), lanzar, ENTORNO, 'win32');
     expect(lanzar).toHaveBeenCalledExactlyOnceWith('C:\\Windows\\explorer.exe', [
       UNC('192.168.1.5', 'Docs'),
     ]);
     expect(rutaExplorer({} as NodeJS.ProcessEnv)).toBe('C:\\Windows\\explorer.exe');
+  });
+
+  it('en Linux y macOS lo abre el escritorio como smb://', () => {
+    const lanzar = vi.fn();
+    abrirRecursoEnExplorador(UNC('192.168.1.5', 'Docs'), lanzar, ENTORNO, 'linux');
+    abrirRecursoEnExplorador(UNC('192.168.1.5', 'Docs'), lanzar, ENTORNO, 'darwin');
+    expect(lanzar.mock.calls).toEqual([
+      ['/usr/bin/xdg-open', ['smb://192.168.1.5/Docs']],
+      ['/usr/bin/open', ['smb://192.168.1.5/Docs']],
+    ]);
   });
 
   it('revalida la ruta: nada que no sea \\\\IPv4privada\\recurso llega al sistema', () => {
@@ -46,7 +56,7 @@ describe('abrir un recurso de red con explorer.exe (D53)', () => {
 describe('abrir el FTP del sitio en el Explorador (G1c)', () => {
   it('usa explorer.exe por ruta absoluta con la dirección FTP como único argumento', () => {
     const lanzar = vi.fn();
-    abrirFtpEnExplorador('ftp://sitio@127.0.0.1:2121/', lanzar, ENTORNO);
+    abrirFtpEnExplorador('ftp://sitio@127.0.0.1:2121/', lanzar, ENTORNO, 'win32');
     expect(lanzar).toHaveBeenCalledExactlyOnceWith('C:\\Windows\\explorer.exe', [
       'ftp://sitio@127.0.0.1:2121/',
     ]);

@@ -418,7 +418,79 @@ export const r21Ja: TextosR21 = {
       si: '確認しました、含める',
     },
   },
+  desechable: {
+    nombre: '使い捨てマシン',
+    intro:
+      'ウィンドウの中で動く本物の Linux です。インストーラー、スクリプト、怪しいファイルを試し、閉じると中で起きたことはすべて消えます。',
+    pasos: {
+      equipo: {
+        titulo: 'パソコンを確認',
+        explicacion: 'マシンはプロセッサの仮想化を使い、6 GB 以上のメモリが必要です。',
+        hecho: 'このパソコンは条件を満たしています。',
+      },
+      programa: {
+        titulo: 'QEMU をインストール',
+        explicacion: 'マシンを動かす自由ソフトウェアです。インストールは一度だけです。',
+        hecho: 'QEMU はインストール済みです。',
+      },
+      imagen: {
+        titulo: 'システムを選ぶ',
+        explicacion: '公式サイトから一度だけダウンロードし、改ざんされていないことを確認します。',
+      },
+      abrir: {
+        titulo: '開く',
+        explicacion: '自分のフォルダーを中で見せるか、ネットワークを使うかを選びます。',
+      },
+    },
+    sinKvm:
+      'このシステムには Linux の仮想化機能 KVM がありません。カーネルを更新するか、BIOS/UEFI で有効にしてから、もう一度確認してください。',
+    sinPermiso:
+      'お使いのユーザーには、まだ仮想化を使う権限がありません。このコマンドをターミナルに貼り付け、ログアウトしてから入り直してください：',
+    sinOrden:
+      'ディストリビューションのソフトウェア管理から QEMU をインストールし、もう一度確認してください。',
+    noArm: 'このパソコンのプロセッサ用イメージは公開されていません。',
+    verificar: '公式のイメージかどうか確認しています…',
+    seguir: 'ダウンロードを再開',
+    descargada: 'ダウンロード済み',
+    borrar: 'このイメージを削除しますか？空き容量が戻り、あとで再度ダウンロードできます。',
+    vacia: '自分のフォルダーは見せない',
+    carpetaAyuda:
+      '中では読み取り専用の USB メモリとして見えます。node_modules、vendor、.git を除いたコピーで、最大 450 MB です。',
+    redAyuda:
+      'ネットワークを有効にすると、このパソコンが配信しているものは中から http://10.0.2.2 で見られます。',
+    abierta: 'マシンは別のウィンドウで開いています。消去するには閉じてください。',
+    mostrar: 'ファイルを表示',
+    otros: 'その他の仮想マシンソフト',
+    proyecto: '使い捨てマシンで開く',
+    incorporada: 'PHP に組み込み',
+    memoria: (gb: number): string => `このパソコンのメモリは ${gb} GB です。6 GB 必要です。`,
+    descargar: (tam: string): string => `ダウンロード（${tam}）`,
+    sistemas: {
+      fedora: 'GNOME デスクトップ。最新のソフトウェアを搭載。',
+      ubuntu: '最もよく知られた、長期サポート版。',
+      debian: '安定していて簡素。GNOME デスクトップ付き。',
+      arch: 'コンソールのみ。Linux に慣れた方向け。',
+    },
+    utm: {
+      titulo: 'UTM で使う',
+      pasos: [
+        'ここでイメージをダウンロードし、「ファイルを表示」を押します。',
+        'UTM で「新規仮想マシンを作成」「仮想化」「Linux」を選びます。',
+        '「起動 ISO イメージ」でダウンロードしたファイルを選び、メモリを 4 GB にします。',
+        '何も保存しないようにするには、「変更を保存せずに実行」で開きます。',
+      ],
+    },
+  },
   codigos: {
+    'desechable.no_cumple':
+      'マシンを開く前に必要な手順が残っています。「ツール › 使い捨てマシン」でもう一度確認してください。',
+    'desechable.ocupada':
+      'そのマシンは開いているか、ダウンロード中です。閉じるか、完了までお待ちください。',
+    'desechable.sin_espacio':
+      'イメージの空き容量が足りません。{necesarios} GB 必要ですが、残りは {libres} GB です。',
+    'desechable.carpeta_grande':
+      'フォルダーがマシンの上限 {maximo} MB を超えています。もっと小さいものを選んでください。',
+    'desechable.no_abrio': 'マシンを開けませんでした。{detalle}',
     'extensiones.no_valido':
       'このフォルダーは使えるプラグインではありません。スキル、フック、MCP サーバーがありません。',
     'extensiones.con_enlaces':

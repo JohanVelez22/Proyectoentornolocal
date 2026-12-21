@@ -423,7 +423,81 @@ export const r21Pl: TextosR21 = {
       si: 'Sprawdzone, dołącz',
     },
   },
+  desechable: {
+    nombre: 'Maszyna jednorazowa',
+    intro:
+      'Pełny Linux w oknie: wypróbuj instalator, skrypt lub podejrzany plik, a po zamknięciu wszystko, co się w nim wydarzyło, zostanie usunięte.',
+    pasos: {
+      equipo: {
+        titulo: 'Sprawdź komputer',
+        explicacion:
+          'Maszyna korzysta z wirtualizacji procesora i wymaga co najmniej 6 GB pamięci.',
+        hecho: 'Ten komputer spełnia wymagania.',
+      },
+      programa: {
+        titulo: 'Zainstaluj QEMU',
+        explicacion: 'To wolny program, który uruchamia maszynę. Instaluje się go tylko raz.',
+        hecho: 'QEMU jest zainstalowany.',
+      },
+      imagen: {
+        titulo: 'Wybierz system',
+        explicacion:
+          'Pobierany jest raz z oficjalnej strony i sprawdzany, czy nikt go nie zmienił.',
+      },
+      abrir: {
+        titulo: 'Otwórz',
+        explicacion:
+          'Wybierz, czy w środku ma być widoczny Twój folder i czy maszyna ma mieć sieć.',
+      },
+    },
+    sinKvm:
+      'Ten system nie udostępnia KVM, wirtualizacji Linuksa. Zaktualizuj jądro lub włącz ją w BIOS/UEFI i sprawdź ponownie.',
+    sinPermiso:
+      'Twój użytkownik nie ma jeszcze uprawnień do wirtualizacji. Wklej to polecenie w terminalu, wyloguj się i zaloguj ponownie:',
+    sinOrden: 'Zainstaluj QEMU z menedżera oprogramowania swojej dystrybucji i sprawdź ponownie.',
+    noArm: 'Nie udostępnia obrazu dla procesora tego komputera.',
+    verificar: 'Sprawdzanie, czy obraz jest oficjalny…',
+    seguir: 'Wznów pobieranie',
+    descargada: 'Pobrano',
+    borrar: 'Usunąć ten obraz? Odzyskasz miejsce i będzie można pobrać go ponownie.',
+    vacia: 'Bez żadnego Twojego folderu',
+    carpetaAyuda:
+      'W środku widać go jako pamięć USB tylko do odczytu: kopia bez node_modules, vendor i .git, do 450 MB.',
+    redAyuda:
+      'Przy włączonej sieci to, co udostępnia ten komputer, jest widoczne w środku pod adresem http://10.0.2.2.',
+    abierta: 'Maszyna jest otwarta w innym oknie. Zamknij ją, aby usunąć jej zawartość.',
+    mostrar: 'Pokaż plik',
+    otros: 'Inne programy do maszyn wirtualnych',
+    proyecto: 'Otwórz w maszynie jednorazowej',
+    incorporada: 'Wbudowane w PHP',
+    memoria: (gb: number): string => `Ten komputer ma ${gb} GB pamięci, a potrzeba 6 GB.`,
+    descargar: (tam: string): string => `Pobierz (${tam})`,
+    sistemas: {
+      fedora: 'Pulpit GNOME z najnowszym oprogramowaniem.',
+      ubuntu: 'Najbardziej znana, w wersji o długim wsparciu.',
+      debian: 'Stabilna i prosta, z pulpitem GNOME.',
+      arch: 'Tylko konsola: dla osób, które już znają Linuksa.',
+    },
+    utm: {
+      titulo: 'Użyj z UTM',
+      pasos: [
+        'Pobierz tutaj obraz i kliknij „Pokaż plik”.',
+        'W UTM wybierz „Utwórz nową maszynę wirtualną”, „Wirtualizuj” i „Linux”.',
+        'W polu „Rozruchowy obraz ISO” wybierz pobrany plik i ustaw 4 GB pamięci.',
+        'Aby nic się nie zapisywało, otwórz ją poleceniem „Uruchom bez zapisywania zmian”.',
+      ],
+    },
+  },
   codigos: {
+    'desechable.no_cumple':
+      'Przed otwarciem maszyny brakuje jednego kroku. Sprawdź ponownie w Narzędzia › Maszyna jednorazowa.',
+    'desechable.ocupada':
+      'Ta maszyna jest otwarta lub pobierana. Zamknij ją albo poczekaj na zakończenie.',
+    'desechable.sin_espacio':
+      'Brak miejsca na obraz: potrzeba {necesarios} GB, a zostało {libres} GB.',
+    'desechable.carpeta_grande':
+      'Folder przekracza {maximo} MB, czyli maksimum dla maszyny. Wybierz mniejszy.',
+    'desechable.no_abrio': 'Nie udało się otworzyć maszyny. {detalle}',
     'extensiones.no_valido':
       'Ten folder nie jest wtyczką: nie ma umiejętności, haków ani serwerów MCP.',
     'extensiones.con_enlaces':

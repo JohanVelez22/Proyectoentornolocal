@@ -2221,8 +2221,7 @@ export const tr: TextosParciales = {
         'Windows Korumalı Alan yalnızca Windows Pro, Enterprise ve Education sürümlerinde bulunur. Bilgisayarınızda Windows Home var; orada kullanılamaz.',
       'no-activada':
         "Bu bilgisayarda Windows Korumalı Alan açık değil. Windows Pro, Enterprise veya Education, etkin sanallaştırma ve Windows Özellikleri'nde “Windows Korumalı Alan” özelliğinin açılması gerekir.",
-      'no-windows':
-        'Linux ve macOS’ta test makinesi QEMU (Mac’te UTM de) kullanır ve bu sistemlerin sürümüyle gelir.',
+      'no-windows': 'Linux ve macOS’ta test makinesi QEMU (Mac’te UTM de) kullanır.',
     },
   },
   bajoDemanda: {

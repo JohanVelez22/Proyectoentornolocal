@@ -735,6 +735,8 @@ import {
   type EstadoSandboxGuiado,
   type ResultadoActivacionSandbox,
 } from './sandbox/guiado';
+import { Desechables } from './sandbox/desechable';
+import type { IdDesechable } from './sandbox/imagenesDesechables';
 import {
   enlacesFueraDe,
   MAX_ENTRADAS_ENLACES,
@@ -4484,6 +4486,28 @@ export class Nucleo {
 
   abrirMaquinaVirtual(id: IdMaquinaVirtual): Promise<void> {
     return abrirMaquinaVirtual(id);
+  }
+
+  private desechablesServ?: Desechables;
+
+  /** Máquinas desechables de Linux y macOS (QEMU): estado, imágenes y apertura. */
+  get desechables(): Desechables {
+    this.desechablesServ ??= new Desechables({
+      carpeta: path.join(this.rutas.base, 'maquinas'),
+      temporal: path.join(this.rutas.base, 'run', 'desechables'),
+      emitir: (p) => this.eventos.emit('desechable:progreso', p),
+    });
+    return this.desechablesServ;
+  }
+
+  /** La carpeta (elegida o la de un proyecto) pasa las mismas reglas que en Windows Sandbox. */
+  async abrirDesechable(
+    id: IdDesechable,
+    o: { red: boolean; carpeta: string | null; sitioId: string | null },
+  ): Promise<void> {
+    const pedida = o.sitioId === null ? o.carpeta : (await this.sitioPorId(o.sitioId)).carpeta;
+    const carpeta = pedida === null ? null : await this.carpetaSandboxValida(pedida);
+    await this.desechables.abrir(id, { red: o.red === true, carpeta });
   }
 
   private sandboxGuiadoServ?: SandboxGuiado;

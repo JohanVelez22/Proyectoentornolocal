@@ -1000,7 +1000,7 @@ describe('sitio-crear', () => {
     expect(datos.procesos).toHaveLength(1);
     const p = datos.procesos[0]!;
     expect(p.comando).toEqual([
-      join(a.carpeta, '.venv', 'Scripts', 'python.exe'),
+      join(a.carpeta, '.venv\\Scripts\\python.exe'),
       '-m',
       'uvicorn',
       'main:app',

@@ -3418,8 +3418,7 @@ export const fr: Textos = {
         'Windows Sandbox n’existe que dans Windows Pro, Enterprise et Education. Votre ordinateur a Windows Famille, où il n’est pas disponible.',
       'no-activada':
         'Windows Sandbox n’est pas activé sur cet ordinateur. Il faut Windows Pro, Enterprise ou Education, la virtualisation activée et la fonctionnalité « Bac à sable Windows » activée dans les fonctionnalités de Windows.',
-      'no-windows':
-        'Sous Linux et macOS, la machine de test utilise QEMU (ou UTM sur Mac) et arrive avec la version pour ces systèmes.',
+      'no-windows': 'Sous Linux et macOS, la machine de test utilise QEMU (ou UTM sur Mac).',
     },
   },
   bajoDemanda: {
