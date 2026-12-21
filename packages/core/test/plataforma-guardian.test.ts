@@ -41,8 +41,7 @@ const EXCEPCIONES_LINEA: { archivo: string; patron: string; linea: string; motiv
   {
     archivo: 'chat/archivoPedido.ts',
     patron: 'PowerShell',
-    linea:
-      'const ordenes = /^(?:sh|bash|zsh|shell|console|ps1?|powershell|pwsh|bat|batch|cmd)$/i;',
+    linea: 'const ordenes = /^(?:sh|bash|zsh|shell|console|ps1?|powershell|pwsh|bat|batch|cmd)$/i;',
     motivo: 'Etiqueta de lenguaje de un bloque de código Markdown; no ejecuta nada.',
   },
 ];
