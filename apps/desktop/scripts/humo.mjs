@@ -668,8 +668,13 @@ try {
       stdio: ['ignore', 'pipe', 'pipe'],
       env: { ...env, ELECTRON_RUN_AS_NODE: '1' },
     });
-    // Sin FUSE (la nube), el AppImage lista los archivos que extrae antes de la respuesta.
-    const salidaCli = salidaTotal.slice(Math.max(0, salidaTotal.search(/^[[{]/m)));
+    // Sin FUSE (la nube), el AppImage lista los archivos que extrae y esa lista puede salir antes,
+    // después o partida por la mitad de un nombre: la respuesta se saca de en medio.
+    const salidaCli = /[[{]\r?\n {2}[\s\S]*?\r?\n[\]}]/.exec(salidaTotal)?.[0];
+    if (!salidaCli) {
+      const otras = salidaTotal.split('\n').filter((l) => !l.startsWith('/tmp/appimage_extracted'));
+      throw new Error(`sin JSON en ${salidaTotal.length} caracteres: ${otras.join(' ⏎ ')}`);
+    }
     const estado = JSON.parse(salidaCli);
     if (typeof estado !== 'object' || estado === null) throw new Error('salida inesperada');
     if (!/nginx/.test(salidaCli)) throw new Error('la salida no lista los servicios');
@@ -681,7 +686,7 @@ try {
       registro('--   wolf status omitido en CI: el dueño de la carpeta de datos no es el usuario');
     } else {
       falla(
-        `wolf status no respondió contra esta instancia: ${String(e).slice(0, 200)} … ${String(e?.stderr ?? '').slice(-400)}`,
+        `wolf status no respondió contra esta instancia: ${String(e).slice(0, 400)} … ${String(e?.stderr ?? '').slice(-400)}`,
       );
     }
   }
