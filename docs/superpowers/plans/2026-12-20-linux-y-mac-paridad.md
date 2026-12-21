@@ -55,6 +55,33 @@ Sí es posible en los dos sistemas, con ventana y escritorio, no solo consola.
 
 La consola en contenedor (`SeccionAisladoSitio.vue`) se queda como opción rápida, no como sustituto.
 
+### Elegir la máquina desechable (pedido del 20-dic)
+
+La persona elige cuál abrir; las cuatro son imágenes Live (arrancan sin instalar) salvo Arch, que arranca en consola con su guía de instalación:
+
+| Máquina | Imagen oficial | Huella que se comprueba | Escritorio |
+|---|---|---|---|
+| Fedora Workstation | `download.fedoraproject.org` (Live x86_64 y aarch64) | `…-CHECKSUM` firmado de Fedora | GNOME |
+| Ubuntu Desktop | `releases.ubuntu.com/<versión LTS>` | `SHA256SUMS` (firmado con `SHA256SUMS.gpg`) | GNOME |
+| Debian Live | `cdimage.debian.org/debian-cd/current-live/` | `SHA256SUMS` de esa carpeta | GNOME o Xfce |
+| Arch Linux | `geo.mirror.pkgbuild.com/iso/latest/` | `sha256sums.txt` | Consola (sin escritorio de serie) |
+
+- La versión, el enlace y la huella van en el catálogo (`catalogo.json`), como el resto de descargas: nunca se descarga sin huella. Ubuntu y Debian no publican imagen Live para arm64; en un Mac con Apple Silicon se ofrecen solo Fedora y Arch (`aarch64`), y se dice por qué.
+- Cada imagen se descarga una sola vez (2 a 6 GB), con confirmación y barra de progreso; se puede borrar desde la misma pantalla.
+- Siempre con `-snapshot`: al cerrar la ventana no queda nada.
+
+### macOS con UTM (opción para quien ya lo usa)
+
+UTM es la forma sencilla de virtualizar en Mac (gratis en su web, de pago en la App Store) y usa por dentro el mismo QEMU. La pantalla lo detecta (`/Applications/UTM.app`) y, si está, muestra estos pasos en lugar de abrir la máquina directamente:
+
+1. Descargar la imagen elegida desde WolfCore Dev (se comprueba la huella y se deja en `~/Downloads`).
+2. En UTM: «Crear una nueva máquina virtual» › «Virtualizar» › «Linux».
+3. En «Imagen ISO de arranque», elegir la imagen descargada. Memoria 4 GB y 4 núcleos.
+4. Marcar «Desechable» (`Run without saving changes`) al arrancar: es el equivalente a `-snapshot`.
+5. Para pasar archivos: «Carpeta compartida» con la carpeta del proyecto en solo lectura.
+
+Sin UTM, WolfCore Dev abre la máquina con su propio QEMU, sin pasos manuales.
+
 ## Tareas
 
 1. **Arranque y paridad medida.** `PlataformaUnix` base, con `PlataformaLinux` y `PlataformaMac`: carpetas, procesos, puertos, terminales, abrir URL, identidad. Prueba `paridad-plataformas.test.ts`: cada capacidad está implementada o tiene un motivo escrito. Hecho cuando la prueba de humo pasa en los tres sistemas del CI.
