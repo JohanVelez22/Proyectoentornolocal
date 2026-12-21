@@ -11,6 +11,7 @@ import { chromium } from 'playwright-core';
 import { execFileSync, spawn } from 'node:child_process';
 import http from 'node:http';
 import {
+  copyFileSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -653,11 +654,14 @@ try {
           'cli',
           'wolf.cjs',
         );
-    // En el AppImage el cliente va dentro del archivo: se usa la orden que la app deja para la terminal.
-    const orden = exe.endsWith('.AppImage')
-      ? ['/bin/sh', path.join(datos, 'bin', 'cli', 'wolf')]
-      : [exe, script];
-    const salidaTotal = execFileSync(orden[0], [orden[1], 'status', '--json'], {
+    // En el AppImage el cliente va dentro del archivo: la app lo copia a sus datos al agregar `wolf`
+    // al PATH (aquí no se toca el PATH) y lo lanza así, con `--no-sandbox` al final.
+    const enAppImage = exe.endsWith('.AppImage');
+    const copia = path.join(datos, 'wolf.cjs');
+    if (enAppImage) copyFileSync(path.join(DESKTOP, 'out', 'cli', 'wolf.cjs'), copia);
+    const orden = [enAppImage ? copia : script, 'status', '--json'];
+    if (enAppImage) orden.push('--no-sandbox');
+    const salidaTotal = execFileSync(exe, orden, {
       encoding: 'utf8',
       windowsHide: true,
       timeout: 90_000,

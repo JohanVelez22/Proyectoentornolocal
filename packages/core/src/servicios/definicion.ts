@@ -1655,10 +1655,13 @@ export class ServiciosDatos {
     }
   }
 
-  /** Espera a que la instancia de `ref` (un servicio = su predeterminada) responda en su puerto. */
-  async esperarSaludDe(ref: IdServicioDatos | IdInstancia): Promise<void> {
+  /**
+   * Espera a que la instancia de `ref` (un servicio = su predeterminada) responda en su puerto; con
+   * `consulta`, también a que admita consultas (PostgreSQL abre el puerto un instante antes).
+   */
+  async esperarSaludDe(ref: IdServicioDatos | IdInstancia, consulta = false): Promise<void> {
     const { inst } = await this.objetivo(ref, await this.d.leerConfig());
-    await this.esperarSalud(inst);
+    await this.esperarSalud(inst, consulta);
   }
 
   private async arrancarYEsperar(

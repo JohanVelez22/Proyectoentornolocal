@@ -9666,7 +9666,11 @@ export class Nucleo {
         ? null
         : {
             nombre: inst.id,
-            encender: async () => void (await this.servicios.iniciar(inst.id as IdInstancia)),
+            encender: async () => {
+              await this.servicios.iniciar(inst.id as IdInstancia);
+              // Hasta que admita consultas: si no, el proyecto seguiría fallando al volver a mirarlo.
+              await this.servicios.esperarSaludDe(inst.id as IdInstancia, true);
+            },
           },
       copiar: async () => {
         const bases = await this.bd.listar(inst.id as IdInstancia);

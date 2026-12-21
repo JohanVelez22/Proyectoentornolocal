@@ -585,8 +585,8 @@ export class Servicios {
   }
 
   /** Espera a que un servicio de datos o una instancia ya encendidos respondan en su puerto. */
-  esperarSaludDe(ref: IdServicioDatos | IdInstancia): Promise<void> {
-    return this.datos.esperarSaludDe(ref);
+  esperarSaludDe(ref: IdServicioDatos | IdInstancia, consulta = false): Promise<void> {
+    return this.datos.esperarSaludDe(ref, consulta);
   }
 
   /** Bases que usa cada sitio según su `.env` (sin el proveedor, ninguna). */

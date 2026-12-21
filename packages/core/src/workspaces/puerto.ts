@@ -145,7 +145,7 @@ export function crearPuertoWorkspaces(d: DepsPuertoWorkspaces): PuertoWorkspaces
       const ref = refDatos(e);
       await d.servicios.iniciar(ref);
       // Los datos se esperan: lo que arranca después los necesita respondiendo.
-      await d.servicios.esperarSaludDe(ref);
+      await d.servicios.esperarSaludDe(ref, true);
     },
 
     async detener(e) {
