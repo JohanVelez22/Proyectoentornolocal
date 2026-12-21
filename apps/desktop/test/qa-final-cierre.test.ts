@@ -39,7 +39,10 @@ describe('QA final del cierre', () => {
 
   it('I3: Certificados solo dice «todo listo» cuando el sistema confía en la CA', () => {
     const v = fuente('vistas', 'Certificados.vue');
-    expect(v).toContain('v-if="activa === false" type="warning" data-testid="certificados-falta"');
+    expect(v).toContain('v-if="activa === null" type="info"');
+    expect(v).toContain(
+      'v-else-if="activa === false" type="warning" data-testid="certificados-falta"',
+    );
     expect(v).toContain('v-else-if="activa" type="success" data-testid="certificados-lista"');
   });
 
