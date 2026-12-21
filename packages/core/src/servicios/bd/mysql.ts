@@ -1,11 +1,12 @@
 import { existsSync } from 'node:fs';
 import { mkdir, open, rm, writeFile } from 'node:fs/promises';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
+import os from 'node:os';
 import path from 'node:path';
 import type { DefProceso } from '../../procesos/supervisor';
 import { registrarDefinicion } from '../datos';
 import type { CtxServicio, DefServicio } from '../definicion';
-import { nombreEjecutable } from '../../plataforma/sistema';
+import { nombreEjecutable, sistemaBinarios } from '../../plataforma/sistema';
 import { leerAjuste, rutaAjuste, rutaLogLento } from '../../bd/consultasLentas/ajustes';
 
 export type VarianteMysql = 'mysql' | 'mariadb';
@@ -29,6 +30,8 @@ export function contenidoIni(
    * limpieza del equipo puede vaciar mientras una consulta tiene allí sus tablas temporales.
    */
   carpetaTemporal?: string,
+  /** Linux y macOS: su propio socket y, en MariaDB, la carpeta del programa. */
+  unix?: { socket: string; programa?: string },
 ): string {
   const lineas = [
     '[mysqld]',
@@ -45,6 +48,10 @@ export function contenidoIni(
   else if (carpetaArchivos) lineas.push(`secure-file-priv="${adelante(carpetaArchivos)}"`);
   if (v === 'mysql') lineas.push('mysqlx=OFF');
   if (carpetaTemporal) lineas.push(`tmpdir="${adelante(carpetaTemporal)}"`);
+  if (unix) {
+    lineas.push(`socket="${unix.socket}"`);
+    if (unix.programa) lineas.push(`basedir="${unix.programa}"`);
+  }
   // Consultas lentas (D45b): solo si el usuario las activó; el archivo va en la carpeta de registros.
   if (lentas) {
     lineas.push(
@@ -55,6 +62,17 @@ export function contenidoIni(
   }
   return lineas.join('\n') + '\n';
 }
+
+/**
+ * Socket propio de cada servidor. Con el de fábrica (/tmp/mysql.sock) el segundo que se enciende no
+ * arranca: MySQL y MariaDB a la vez, o el MySQL que ya tuviera el equipo. La ruta es corta porque
+ * el sistema admite unos 100 caracteres.
+ */
+const socketPropio = (datos: string): string =>
+  path.join(
+    os.tmpdir(),
+    `wolfcore-${createHash('sha256').update(datos).digest('hex').slice(0, 12)}.sock`,
+  );
 
 /** El my.ini va junto a los datos (no dentro: `--initialize` exige la carpeta vacía). */
 function rutaIni(c: CtxServicio, v: VarianteMysql): string {
@@ -86,7 +104,18 @@ async function escribirIni(c: CtxServicio, v: VarianteMysql): Promise<string> {
   await mkdir(carpetaTemporal, { recursive: true });
   await writeFile(
     ini,
-    contenidoIni(v, c.datos, c.puerto, lentas, carpetaArchivos, carpetaTemporal),
+    contenidoIni(
+      v,
+      c.datos,
+      c.puerto,
+      lentas,
+      carpetaArchivos,
+      carpetaTemporal,
+      // El paquete de MariaDB busca lo suyo en /usr/local/mysql si no se le dice dónde está.
+      sistemaBinarios() === 'win32'
+        ? undefined
+        : { socket: socketPropio(c.datos), ...(v === 'mariadb' ? { programa: c.bin } : {}) },
+    ),
     'utf8',
   );
   return ini;
@@ -152,16 +181,41 @@ export function defMysql(v: VarianteMysql): DefServicio {
         return;
       }
       await mkdir(path.dirname(c.datos), { recursive: true });
+      const enWindows = sistemaBinarios() === 'win32';
+      // En Linux es un guion que viene en `scripts`: sin buscar el nombre del equipo en la red, sin
+      // el my.cnf del sistema y sin la base de pruebas, que trae un usuario anónimo.
       const instalar = await c.exec(
-        elegir(c, [nombreEjecutable('mariadb-install-db'), nombreEjecutable('mysql_install_db')]),
-        [`--datadir=${c.datos}`],
+        enWindows
+          ? elegir(c, [
+              nombreEjecutable('mariadb-install-db'),
+              nombreEjecutable('mysql_install_db'),
+            ])
+          : path.join(c.bin, 'scripts', 'mariadb-install-db'),
+        enWindows
+          ? [`--datadir=${c.datos}`]
+          : [
+              '--no-defaults',
+              `--basedir=${c.bin}`,
+              `--datadir=${c.datos}`,
+              '--auth-root-authentication-method=normal',
+              '--skip-test-db',
+              '--force',
+            ],
       );
       if (instalar.codigo !== 0) throw falla(nombre, c, instalar.stderr || instalar.stdout);
       // La clave entra por la entrada estándar del servidor en modo bootstrap.
       const r = await c.exec(
         exe(c, servidor),
         [`--defaults-file=${ini}`, '--bootstrap', '--console'],
-        { entrada: 'FLUSH PRIVILEGES;\n' + sqlRoot(clave) },
+        {
+          entrada:
+            // El guion de Linux deja además un root sin clave con el nombre del equipo.
+            (enWindows
+              ? ''
+              : "DELETE FROM mysql.global_priv WHERE User='root' AND Host NOT IN ('localhost', '127.0.0.1');\n") +
+            'FLUSH PRIVILEGES;\n' +
+            sqlRoot(clave),
+        },
       );
       if (r.codigo !== 0) throw falla(nombre, c, r.stderr || r.stdout);
     },

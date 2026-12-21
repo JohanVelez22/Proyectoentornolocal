@@ -170,6 +170,34 @@ describe('defMysql', () => {
     expect(JSON.stringify(llamadas.map((l) => l.args))).not.toContain(CLAVE);
   });
 
+  it('en Linux y macOS cada servidor tiene su socket (no el de /tmp/mysql.sock)', () => {
+    const unix = { socket: '/tmp/wolfcore-1.sock', programa: '/w/bin/mariadb/13' };
+    const t = contenidoIni('mariadb', '/w/data', 3307, undefined, undefined, undefined, unix);
+    expect(t).toContain('socket="/tmp/wolfcore-1.sock"\n');
+    expect(t).toContain('basedir="/w/bin/mariadb/13"\n');
+    expect(contenidoIni('mysql', '/w/data', 3306)).not.toMatch(/socket|basedir/);
+  });
+
+  it.skipIf(process.platform === 'win32')(
+    'MariaDB en Linux: el guion de scripts, sin usuarios anónimos ni root sin clave',
+    async () => {
+      const previo = process.env.WOLFCORE_SISTEMA_BINARIOS;
+      delete process.env.WOLFCORE_SISTEMA_BINARIOS;
+      try {
+        const c = ctx('mariadb', ejecutorFalso());
+        await defMysql('mariadb').inicializar(c);
+        expect(llamadas[0]?.cmd).toBe(path.join(c.bin, 'scripts', 'mariadb-install-db'));
+        expect(llamadas[0]?.args).toEqual(
+          expect.arrayContaining([`--basedir=${c.bin}`, `--datadir=${c.datos}`, '--skip-test-db']),
+        );
+        expect(llamadas[1]?.entrada).toContain('DELETE FROM mysql.global_priv');
+        expect(llamadas[1]?.entrada).toContain(CLAVE);
+      } finally {
+        if (previo !== undefined) process.env.WOLFCORE_SISTEMA_BINARIOS = previo;
+      }
+    },
+  );
+
   it('MariaDB usa mysql_install_db.exe solo si no existe el mariadb-*', async () => {
     const c = ctx('mariadb', ejecutorFalso());
     mkdirSync(path.join(c.bin, 'bin'), { recursive: true });

@@ -728,7 +728,8 @@ describe('Etapa A: integración real en el sistema del equipo', () => {
         'Adminer',
         async () => {
           const res = await pedirHttp(PUERTO_ADMINER, '127.0.0.1', '/');
-          return res.status === 200 ? res : null;
+          if (res.status !== 200) throw new Error(`${res.status} ${res.cuerpo.slice(0, 600)}`);
+          return res;
         },
         30_000,
       );
