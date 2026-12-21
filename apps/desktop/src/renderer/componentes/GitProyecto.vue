@@ -30,7 +30,8 @@ import type {
 import { api } from '../api';
 import { mensajeDeError, useAccion } from '../composables/useAccion';
 import { solicitudes } from '../composables/solicitudes';
-import { textos } from '../i18n';
+import { useSubirGit } from '../composables/useSubirGit';
+import { formatearFecha, textos } from '../i18n';
 import { useProyectos } from '../stores/proyectos';
 import { etiquetaPaso, pasosSugeridos, urlWebRemoto } from '../utilidades/proyectos';
 import ConfiarProyecto from './ConfiarProyecto.vue';
@@ -72,20 +73,66 @@ function abrirRepositorio(p: PestanaRepositorio): void {
   verRepositorio.value = true;
 }
 
+const tg = textos.r21.gitTarjeta;
+/** Cuándo se miró el remoto por última vez (ms), y si entonces respondió. */
+const comprobado = ref<number | null>(null);
+/** Se vuelve a mirar el remoto si lo último que se sabe es más viejo que esto. */
+const VIGENCIA_MS = 10 * 60_000;
+let mirando = false;
+let intento = 0;
+
+/** Subir desde la tarjeta: si algo quedó fuera por seguridad, el panel lo enseña. */
+const subida = useSubirGit(
+  () => props.sitio.id,
+  async (r) => {
+    await cargar();
+    if (r.estado === 'bloqueado') abrirRepositorio('cambios');
+  },
+);
+
+/**
+ * Al abrir los detalles o volver a la ventana se pregunta al remoto (`git fetch`: no toca los
+ * archivos), para no decir «al día» con un dato viejo. Respeta el interruptor de Ajustes.
+ */
+async function mirarRemoto(revisado: number): Promise<void> {
+  if (mirando || !props.sitio.confiado || Date.now() - Math.max(revisado, intento) < VIGENCIA_MS)
+    return;
+  mirando = true;
+  intento = Date.now();
+  try {
+    // Al terminar llega `remotos:cambio`, que vuelve a leer el estado.
+    if ((await api().remotos.estado()).activo) await api().remotos.novedades(props.sitio.id, true);
+  } catch {
+    // Sin red: se queda lo último que se supo, con su hora.
+  } finally {
+    mirando = false;
+  }
+}
+
 /** Solo lee lo que ya vio el vigilante: no consulta el remoto ni GitHub. */
 async function cargarNovedades(): Promise<void> {
   try {
     const n = await api().remotos.novedades(props.sitio.id);
     novedades.value = (n.repo?.commits ?? 0) + n.github.sinLeer;
+    const bien = n.repo?.estado === 'al_dia' || n.repo?.estado === 'cambios';
+    comprobado.value = bien ? n.repo!.revisado : null;
+    if (estado.value?.remoto) void mirarRemoto(n.repo?.revisado ?? 0);
   } catch {
     novedades.value = 0;
   }
 }
 let bajaRemotos: (() => void) | null = null;
 onMounted(() => {
-  bajaRemotos = api().on('remotos:cambio', () => void cargarNovedades());
+  // Tras mirar el remoto cambian también «por traer» y «por subir», no solo las novedades.
+  bajaRemotos = api().on('remotos:cambio', () => void cargar());
+  window.addEventListener('focus', alVolver);
 });
-onBeforeUnmount(() => bajaRemotos?.());
+onBeforeUnmount(() => {
+  bajaRemotos?.();
+  window.removeEventListener('focus', alVolver);
+});
+/** Al volver del editor o de la terminal: los commits y cambios hechos fuera se ven al momento. */
+const alVolver = (): void => void cargar();
 const publicar = ref(false);
 /** Vista previa de «Traer cambios» (null mientras se consulta el remoto). */
 const previa = ref<PreviaTraer | null>(null);
@@ -207,8 +254,22 @@ function abrirRemoto(): void {
     <span class="dato" :class="{ aviso: estado.cambiosLocales > 0 }">
       {{ estado.cambiosLocales ? t.cambios(estado.cambiosLocales) : t.limpio }}
     </span>
-    <span v-if="estado.atras" class="dato">· {{ t.atras(estado.atras) }}</span>
-    <span v-if="estado.adelante" class="dato">· {{ t.adelante(estado.adelante) }}</span>
+    <span v-if="estado.atras" class="dato aviso">· {{ t.atras(estado.atras) }}</span>
+    <span v-if="estado.adelante" class="dato aviso">· {{ t.adelante(estado.adelante) }}</span>
+    <span
+      v-if="estado.remoto && comprobado && !estado.atras && !estado.adelante"
+      class="dato ok"
+      data-testid="git-al-dia"
+      :title="
+        tg.comprobado(
+          formatearFecha(comprobado, {
+            dateStyle: 'short',
+            timeStyle: 'short',
+          }),
+        )
+      "
+      >· {{ tg.alDia }}</span
+    >
     <span class="espacio" />
     <NTooltip v-if="estado.cambiosLocales > 0">
       <template #trigger>
@@ -221,13 +282,50 @@ function abrirRemoto(): void {
       </template>
       {{ t.commitIa.ayuda }}
     </NTooltip>
+    <NTooltip v-if="estado.cambiosLocales > 0">
+      <template #trigger>
+        <NButton
+          size="tiny"
+          type="warning"
+          ghost
+          data-testid="guardar-subir"
+          @click="abrirRepositorio('cambios')"
+        >
+          <template #icon
+            ><NIcon><CloudUpload /></NIcon
+          ></template>
+          {{ tg.guardarSubir }}
+        </NButton>
+      </template>
+      {{ tg.guardarSubirAyuda }}
+    </NTooltip>
+    <NButton
+      v-if="estado.remoto && estado.adelante > 0"
+      size="tiny"
+      type="success"
+      ghost
+      :loading="subida.subiendo()"
+      data-testid="tarjeta-subir"
+      @click="subida.pedirSubir(estado.rama)"
+    >
+      <template #icon
+        ><NIcon><CloudUpload /></NIcon
+      ></template>
+      {{ textos.r19.gitRepo.subir }} · {{ estado.adelante }}
+    </NButton>
     <NTooltip>
       <template #trigger>
-        <NButton size="tiny" type="info" ghost :loading="ocupado('traer')" @click="traer">
+        <NButton
+          size="tiny"
+          :type="estado.atras ? 'warning' : 'info'"
+          ghost
+          :loading="ocupado('traer')"
+          @click="traer"
+        >
           <template #icon
             ><NIcon><CloudDownload /></NIcon
           ></template>
-          {{ t.traer }}
+          {{ estado.atras ? `${t.traer} · ${estado.atras}` : t.traer }}
         </NButton>
       </template>
       {{ t.traerAyuda }}
@@ -272,7 +370,7 @@ function abrirRemoto(): void {
         <NButton
           size="tiny"
           ghost
-          :type="novedades > 0 ? 'warning' : 'info'"
+          :type="novedades > 0 ? 'warning' : 'default'"
           data-testid="ver-novedades"
           @click="abrirRepositorio('novedades')"
         >
@@ -470,6 +568,10 @@ function abrirRemoto(): void {
 }
 .dato {
   opacity: 0.75;
+}
+.dato.ok {
+  color: var(--texto-ok);
+  opacity: 1;
 }
 .dato.aviso {
   color: var(--texto-aviso);

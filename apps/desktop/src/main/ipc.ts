@@ -1704,6 +1704,8 @@ const TABLA: Record<RutaIpc, Manejador> = {
       confirmadoExacto(confirmado),
     ),
   'pruebas.cancelar': async (n, _s, sitioId) => n.pruebas.cancelar(idSitioTarea(sitioId)),
+  'pruebas.crearEjemplo': (n, _s, sitioId, confirmado) =>
+    n.pruebas.crearEjemplo(idSitioTarea(sitioId), confirmadoExacto(confirmado)),
   'revision.estado': (n, _s, sitioId) => n.revision.estado(idSitioTarea(sitioId)),
   // ---- «Editar con IA»: proponer solo lee; escribe únicamente lo que la persona acepta ----
   'agente.asistentes': (n) => n.agenteCodigo.asistentes(),

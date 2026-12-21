@@ -13,7 +13,7 @@ import {
   useNotification,
 } from 'naive-ui';
 import Desplegable from './Desplegable.vue';
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { IdServicioDatos, RespaldoDatos, ServicioVersiones } from '../../shared/api';
 import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
@@ -99,10 +99,29 @@ watch(
     if (v.servicio !== s || !v.tabla) {
       v.elegirServicio(s);
       cargar();
-    }
+    } else ponerAlDia();
   },
   { immediate: true },
 );
+
+/**
+ * Las versiones nuevas aparecen solas: al volver a la pantalla o a la ventana, y cada media hora con
+ * ella abierta. El núcleo solo sale a internet cuando su lista tiene más de dos horas.
+ */
+const CADA_MS = 30 * 60_000;
+function ponerAlDia(): void {
+  if (document.hidden || v.cargando || v.dialogo) return;
+  void v.cargar().catch(() => undefined);
+}
+let reloj: ReturnType<typeof setInterval> | undefined;
+onMounted(() => {
+  reloj = setInterval(ponerAlDia, CADA_MS);
+  window.addEventListener('focus', ponerAlDia);
+});
+onBeforeUnmount(() => {
+  clearInterval(reloj);
+  window.removeEventListener('focus', ponerAlDia);
+});
 
 function cambiarRama(r: string): void {
   v.rama = r || null;

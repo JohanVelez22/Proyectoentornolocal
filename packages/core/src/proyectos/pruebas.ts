@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, stat } from 'node:fs/promises';
+import { mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { z } from 'zod';
 import { ErrorWolf } from '../errores';
@@ -12,8 +12,8 @@ import { MENSAJE_NO_CONFIADO, sanear } from './recetas';
 /**
  * Pruebas por sitio (G5b): «Ejecutar pruebas» en la tarjeta del proyecto.
  *
- * - El ejecutor se DETECTA (Pest, `php artisan test`, PHPUnit, `npm`/`pnpm`/`yarn test` según el
- *   lockfile, `pytest`): el comando sale de una lista cerrada, nunca de lo que escriba alguien.
+ * - El ejecutor se DETECTA (`EJECUTORES_PRUEBAS`: PHP, Node, Bun, Deno, Python, Go, Rust, .NET,
+ *   Java y Ruby, según los archivos del proyecto): el comando sale de una lista cerrada, nunca de lo que escriba alguien.
  * - Nada corre sin que el usuario lo pulse: la interfaz muestra el comando exacto y lo devuelve al
  *   ejecutar; si la detección ya no da ese mismo comando, no se ejecuta (`pruebas.comando_cambio`).
  * - Corre sin shell, en la carpeta del proyecto, con el PHP/Node/Python del sitio
@@ -22,16 +22,37 @@ import { MENSAJE_NO_CONFIADO, sanear } from './recetas';
  *   resumen: pasadas, fallidas y duración.
  */
 
-export const EJECUTORES_PRUEBAS = [
+const GESTORES_NODE = ['npm', 'pnpm', 'yarn'] as const;
+type GestorNode = (typeof GESTORES_NODE)[number];
+/** Otros guiones de prueba habituales de package.json, además de «test». */
+export const GUIONES_PRUEBAS = ['test:unit', 'test:integration', 'test:e2e', 'e2e'] as const;
+type GuionPruebas = (typeof GUIONES_PRUEBAS)[number];
+
+const EJECUTORES_SUELTOS = [
   'pest',
   'artisan',
   'phpunit',
   'npm',
   'pnpm',
   'yarn',
+  'node',
+  'bun',
+  'deno',
   'pytest',
+  'django',
+  'unittest',
+  'go',
+  'cargo',
+  'dotnet',
+  'maven',
+  'gradle',
+  'rails',
 ] as const;
-export type EjecutorPruebas = (typeof EJECUTORES_PRUEBAS)[number];
+export type EjecutorPruebas = (typeof EJECUTORES_SUELTOS)[number] | `${GestorNode}:${GuionPruebas}`;
+export const EJECUTORES_PRUEBAS: readonly EjecutorPruebas[] = [
+  ...EJECUTORES_SUELTOS,
+  ...GESTORES_NODE.flatMap((g) => GUIONES_PRUEBAS.map((x) => `${g}:${x}` as const)),
+];
 
 export interface EjecutorDetectado {
   id: EjecutorPruebas;
@@ -67,7 +88,21 @@ export const COMANDO_PRUEBAS: Record<EjecutorPruebas, readonly string[]> = {
   npm: ['npm', 'test'],
   pnpm: ['pnpm', 'test'],
   yarn: ['yarn', 'test'],
+  node: ['node', '--test'],
+  bun: ['bun', 'test'],
+  deno: ['deno', 'test'],
   pytest: ['python', '-m', 'pytest'],
+  django: ['python', 'manage.py', 'test'],
+  unittest: ['python', '-m', 'unittest', 'discover', '-s', 'tests'],
+  go: ['go', 'test', './...'],
+  cargo: ['cargo', 'test'],
+  dotnet: ['dotnet', 'test'],
+  maven: ['mvn', 'test'],
+  gradle: ['gradle', 'test'],
+  rails: ['ruby', 'bin/rails', 'test'],
+  ...(Object.fromEntries<readonly string[]>(
+    GESTORES_NODE.flatMap((g) => GUIONES_PRUEBAS.map((x) => [`${g}:${x}`, [g, 'run', x]])),
+  ) as unknown as Record<`${GestorNode}:${GuionPruebas}`, readonly string[]>),
 };
 
 /** El `test` que pone `npm init`: no es una prueba, falla siempre. */
@@ -85,11 +120,180 @@ async function leerTexto(ruta: string, max = 512 * 1024): Promise<string | null>
   return readFile(ruta, 'utf8').catch(() => null);
 }
 
+/** Carpetas ajenas al proyecto o generadas: ahí no hay pruebas suyas. */
+const SIN_MIRAR = new Set(
+  'node_modules vendor dist build out target bin obj storage coverage venv env __pycache__ system'.split(
+    ' ',
+  ),
+);
+const NOMBRE_PRUEBA =
+  /(?:\.(?:test|spec|cy)\.[cm]?[jt]sx?|[A-Za-z0-9]Tests?\.(?:php|java|kt|cs)|_test\.(?:py|go|[jt]s|rb|dart)|_spec\.rb)$|^test_.*\.py$/;
+const MAX_ENTRADAS = 6000;
+
+/**
+ * Archivos de prueba del proyecto (rutas con `/`), sin entrar en dependencias ni en lo generado.
+ * Se detiene en un tope de entradas: nunca frena la pantalla en un proyecto enorme.
+ */
+export async function archivosDePrueba(carpeta: string): Promise<string[]> {
+  const res: string[] = [];
+  const cola: { rel: string; nivel: number }[] = [{ rel: '', nivel: 0 }];
+  let vistas = 0;
+  for (let x = cola.shift(); x && vistas < MAX_ENTRADAS; x = cola.shift()) {
+    const { rel, nivel } = x;
+    const entradas = await readdir(path.join(carpeta, rel), { withFileTypes: true }).catch(
+      () => [],
+    );
+    for (const e of entradas.sort((a, b) => a.name.localeCompare(b.name))) {
+      if (++vistas > MAX_ENTRADAS) break;
+      const r = rel ? `${rel}/${e.name}` : e.name;
+      // Un enlace no es carpeta para `isDirectory`: no se sigue fuera del proyecto.
+      if (e.isDirectory()) {
+        if (nivel < 7 && !e.name.startsWith('.') && !SIN_MIRAR.has(e.name.toLowerCase()))
+          cola.push({ rel: r, nivel: nivel + 1 });
+      } else if (e.isFile() && (NOMBRE_PRUEBA.test(e.name) || /^tests\/.*\.rs$/.test(r)))
+        res.push(r);
+    }
+  }
+  return res;
+}
+
+/** Las pruebas de Laravel, ¿sobre qué base correrían? */
+export type BasePruebas = 'propia' | 'memoria' | 'bloqueada';
+
+/**
+ * Muchas pruebas de Laravel vacían la base (`RefreshDatabase`). Si el proyecto no nombra una base
+ * aparte para ellas, usarían la de verdad: se corren con SQLite en memoria (`memoria`). Con la
+ * configuración en caché (o fijada a la fuerza a la misma base) no se puede desviar: `bloqueada`.
+ */
+export async function basePruebasLaravel(carpeta: string): Promise<BasePruebas> {
+  const en = (...p: string[]): string => path.join(carpeta, ...p);
+  if (!(await esArchivo(en('artisan')))) return 'propia';
+  if (await esArchivo(en('bootstrap', 'cache', 'config.php'))) return 'bloqueada';
+  const deEnv = async (nombre: string): Promise<string | null> => {
+    const l = leerEnv((await leerTexto(en(nombre))) ?? '').find(
+      (x) => x.tipo === 'variable' && x.clave === 'DB_DATABASE',
+    );
+    return (l?.tipo === 'variable' && l.valor?.trim()) || null;
+  };
+  const real = await deEnv('.env');
+  const xml = (
+    (await leerTexto(en('phpunit.xml'))) ??
+    (await leerTexto(en('phpunit.xml.dist'))) ??
+    ''
+  ).replace(/<!--[\s\S]*?-->/g, '');
+  const etiqueta = /<(?:env|server)\s[^>]*name="DB_DATABASE"[^>]*>/.exec(xml)?.[0];
+  const suya = etiqueta && /value="([^"]*)"/.exec(etiqueta)?.[1]?.trim();
+  if (suya) {
+    if (suya !== real) return 'propia';
+    return /force="true"/.test(etiqueta) ? 'bloqueada' : 'memoria';
+  }
+  const deTesting = await deEnv('.env.testing');
+  return deTesting && deTesting !== real ? 'propia' : 'memoria';
+}
+
+/** El entorno manda sobre el `.env` y sobre phpunit.xml (sin `force`). */
+const ENTORNO_MEMORIA = { DB_CONNECTION: 'sqlite', DB_DATABASE: ':memory:', DB_URL: '' } as const;
+
+interface EjemploPrueba {
+  ruta: string;
+  contenido: string;
+}
+
+/** Primera prueba que WolfCore Dev sabe escribir en este proyecto (y que después sabe ejecutar). */
+export async function ejemploDePrueba(carpeta: string): Promise<EjemploPrueba | null> {
+  const en = (...p: string[]): string => path.join(carpeta, ...p);
+  if (
+    (await esArchivo(en('tests', 'TestCase.php'))) &&
+    ((await esArchivo(en('vendor', 'bin', 'phpunit'))) ||
+      (await esArchivo(en('vendor', 'bin', 'pest'))))
+  )
+    return {
+      ruta: 'tests/Feature/EjemploTest.php',
+      contenido: `<?php
+
+namespace Tests\\Feature;
+
+use Tests\\TestCase;
+
+class EjemploTest extends TestCase
+{
+    /** La página de inicio responde sin un error del servidor. */
+    public function test_la_portada_responde(): void
+    {
+        $respuesta = $this->get('/');
+
+        $this->assertLessThan(500, $respuesta->getStatusCode());
+    }
+}
+`,
+    };
+  if (await esArchivo(en('package.json')))
+    return {
+      ruta: 'tests/ejemplo.test.mjs',
+      contenido: `import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { test } from 'node:test';
+
+// Cada prueba comprueba una cosa y dice qué esperaba. Agregue las suyas debajo.
+test('package.json se puede leer', async () => {
+  const datos = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+  assert.equal(typeof datos, 'object');
+});
+`,
+    };
+  if (
+    (await esArchivo(en('requirements.txt'))) ||
+    (await esArchivo(en('pyproject.toml'))) ||
+    (await esArchivo(en('manage.py')))
+  )
+    return {
+      ruta: 'tests/test_ejemplo.py',
+      contenido: `import unittest
+from pathlib import Path
+
+
+class Ejemplo(unittest.TestCase):
+    """Cada prueba comprueba una cosa. Agregue las suyas debajo."""
+
+    def test_la_carpeta_del_proyecto_existe(self):
+        self.assertTrue(Path(__file__).resolve().parent.parent.is_dir())
+
+
+if __name__ == "__main__":
+    unittest.main()
+`,
+    };
+  return null;
+}
+
+/** Dependencias sin instalar que las pruebas necesitan. */
+export type FaltaPruebas = 'composer' | 'node';
+
+export async function faltaParaPruebas(carpeta: string): Promise<FaltaPruebas | null> {
+  const en = (...p: string[]): string => path.join(carpeta, ...p);
+  const composer = (await leerTexto(en('composer.json'))) ?? '';
+  if (
+    /"(?:pestphp\/pest|phpunit\/phpunit)"/.test(composer) &&
+    !(await esArchivo(en('vendor', 'autoload.php')))
+  )
+    return 'composer';
+  const pkg = (await leerTexto(en('package.json'))) ?? '';
+  return /"(?:dev)?[dD]ependencies"\s*:\s*\{\s*"/.test(pkg) &&
+    !(await esCarpeta(en('node_modules')))
+    ? 'node'
+    : null;
+}
+
 /**
  * Ejecutores de pruebas que tiene el proyecto, en orden de preferencia (el primero es el que se
  * propone). Solo mira archivos; no ejecuta nada.
  */
-export async function detectarPruebas(carpeta: string): Promise<EjecutorDetectado[]> {
+export async function detectarPruebas(
+  carpeta: string,
+  vistos?: readonly string[],
+): Promise<EjecutorDetectado[]> {
+  const archivos = vistos ?? (await archivosDePrueba(carpeta));
+  const hay = (re: RegExp): boolean => archivos.some((a) => re.test(a));
   const res: EjecutorDetectado[] = [];
   const en = (...p: string[]): string => path.join(carpeta, ...p);
   const agregar = (id: EjecutorPruebas, scripts?: EjecutorDetectado['scripts']): void => {
@@ -123,33 +327,61 @@ export async function detectarPruebas(carpeta: string): Promise<EjecutorDetectad
     }
     const texto = (k: string): string | undefined =>
       typeof scripts[k] === 'string' ? (scripts[k] as string).slice(0, 2000) : undefined;
-    const test = texto('test');
-    if (test !== undefined && test.trim() && !TEST_POR_DEFECTO.test(test)) {
-      const pre = texto('pretest');
-      const post = texto('posttest');
-      const sc = {
+    const gestor: GestorNode = (await esArchivo(en('pnpm-lock.yaml')))
+      ? 'pnpm'
+      : (await esArchivo(en('yarn.lock')))
+        ? 'yarn'
+        : 'npm';
+    for (const guion of ['test', ...GUIONES_PRUEBAS] as const) {
+      const test = texto(guion);
+      if (test === undefined || !test.trim() || TEST_POR_DEFECTO.test(test)) continue;
+      const pre = texto(`pre${guion}`);
+      const post = texto(`post${guion}`);
+      agregar(guion === 'test' ? gestor : `${gestor}:${guion}`, {
         ...(pre !== undefined ? { pretest: pre } : {}),
         test,
         ...(post !== undefined ? { posttest: post } : {}),
-      };
-      if (await esArchivo(en('pnpm-lock.yaml'))) agregar('pnpm', sc);
-      else if (await esArchivo(en('yarn.lock'))) agregar('yarn', sc);
-      else agregar('npm', sc);
+      });
     }
   }
+  if ((await esArchivo(en('bun.lock'))) || (await esArchivo(en('bun.lockb')))) {
+    if (hay(/\.(?:test|spec)\.[cm]?[jt]sx?$/)) agregar('bun');
+  } else if ((await esArchivo(en('deno.json'))) || (await esArchivo(en('deno.jsonc')))) {
+    if (hay(/(?:\.|_)test\.[cm]?[jt]sx?$/)) agregar('deno');
+  } else if (!res.some((e) => e.scripts) && hay(/\.test\.[cm]?js$/)) agregar('node');
 
   const pyproject = (await leerTexto(en('pyproject.toml'))) ?? '';
   const setupCfg = (await leerTexto(en('setup.cfg'))) ?? '';
   const tox = (await leerTexto(en('tox.ini'))) ?? '';
+  const requisitos = `${(await leerTexto(en('requirements.txt'))) ?? ''}
+${(await leerTexto(en('requirements-dev.txt'))) ?? ''}`;
+  const dePython = hay(/(?:^|\/)(?:test_[^/]*|[^/]*_test)\.py$/);
   if (
     (await esArchivo(en('pytest.ini'))) ||
     (await esArchivo(en('conftest.py'))) ||
     /^\s*\[tool\.pytest/m.test(pyproject) ||
     /^\s*\[tool:pytest\]/m.test(setupCfg) ||
-    /^\s*\[pytest\]/m.test(tox)
+    /^\s*\[pytest\]/m.test(tox) ||
+    (dePython && /^\s*pytest\b/im.test(requisitos))
   ) {
     agregar('pytest');
   }
+  if (/DJANGO_SETTINGS_MODULE/.test((await leerTexto(en('manage.py'))) ?? '')) agregar('django');
+  if (hay(/^tests\/test_[^/]*\.py$/) && !res.some((e) => e.id === 'pytest')) agregar('unittest');
+
+  if ((await esArchivo(en('go.mod'))) && hay(/_test\.go$/)) agregar('go');
+  if (await esArchivo(en('Cargo.toml'))) agregar('cargo');
+  if ((await esArchivo(en('pom.xml'))) && (await esCarpeta(en('src', 'test')))) agregar('maven');
+  if (
+    ((await esArchivo(en('build.gradle'))) || (await esArchivo(en('build.gradle.kts')))) &&
+    hay(/(?:^|\/)src\/test\//)
+  )
+    agregar('gradle');
+  if (hay(/\.cs$/)) {
+    const raiz = await readdir(carpeta).catch(() => [] as string[]);
+    if (raiz.some((n) => /\.(?:slnx?|csproj)$/i.test(n))) agregar('dotnet');
+  }
+  if ((await esArchivo(en('bin', 'rails'))) && (await esCarpeta(en('test')))) agregar('rails');
   return res;
 }
 
@@ -200,6 +432,31 @@ export function resumirSalida(lineas: readonly string[]): ResumenPruebas {
         fallidas: (num(/(\d+) failed/, pytest[1]!) ?? 0) + (num(/(\d+) errors?/, pytest[1]!) ?? 0),
       };
     }
+    const go = /^test result: \w+\. (\d+) passed; (\d+) failed/.exec(l);
+    if (go) return { pasadas: Number(go[1]), fallidas: Number(go[2]) };
+    const dotnet = /Failed:\s+(\d+), Passed:\s+(\d+)/.exec(l);
+    if (dotnet) return { pasadas: Number(dotnet[2]), fallidas: Number(dotnet[1]) };
+    const maven = /Tests run: (\d+), Failures: (\d+), Errors: (\d+), Skipped: (\d+)$/.exec(l);
+    if (maven) {
+      const [total, f, e, o] = maven.slice(1).map(Number) as [number, number, number, number];
+      return { pasadas: total - f - e - o, fallidas: f + e };
+    }
+    // node --test: «ℹ pass 3» y, después, «ℹ fail 1».
+    const nodo = /^(?:ℹ|#) fail (\d+)$/.exec(l);
+    if (nodo) {
+      const pass = lineas
+        .slice(Math.max(0, i - 3), i)
+        .map((x) => num(/^(?:ℹ|#) pass (\d+)$/, x.replace(ANSI, '').trim()))
+        .find((x) => x !== null);
+      return { pasadas: pass ?? 0, fallidas: Number(nodo[1]) };
+    }
+    // unittest y Django: «Ran 5 tests in 0.1s» y, después, «OK» o «FAILED (failures=1, errors=1)».
+    const ran = /^Ran (\d+) tests? in /.exec(l);
+    if (ran) {
+      const fin = lineas.slice(i + 1).find((x) => /^\s*FAILED \(/.test(x)) ?? '';
+      const fallidas = (num(/failures=(\d+)/, fin) ?? 0) + (num(/errors=(\d+)/, fin) ?? 0);
+      return { pasadas: Number(ran[1]) - fallidas, fallidas };
+    }
     const general = /^Tests:?\s+(.*)$/.exec(l);
     if (general && /\b(passed|failed)\b/.test(general[1]!)) {
       return {
@@ -211,10 +468,38 @@ export function resumirSalida(lineas: readonly string[]): ResumenPruebas {
   return { pasadas: null, fallidas: null };
 }
 
+const LINEA_FALLIDA: readonly RegExp[] = [
+  /^FAILED\s+(\S.*?)(?: - .*)?$/, // Pest, pytest
+  /^(?:FAIL|ERROR): (\S.*)$/, // unittest y Django
+  /^\d+\) ([\w\\]+::\S.*)$/, // PHPUnit
+  /^FAIL\s+(\S+ > .+)$/, // Vitest
+  /^● (.+ › .+)$/, // Jest
+  /^✖ (.+?) \([\d.]+ms\)$/, // node --test
+  /^--- FAIL: (\S+)/, // Go
+  /^test (\S+) \.\.\. FAILED$/, // Rust
+  /^Failed (\S+) \[/, // .NET
+];
+
+/** Nombres de las pruebas que fallaron, tal como los da cada herramienta (sin repetir). */
+export function pruebasFallidas(lineas: readonly string[], max = 20): string[] {
+  const res = new Set<string>();
+  for (const bruta of lineas) {
+    const l = bruta.replace(ANSI, '').trim();
+    for (const re of LINEA_FALLIDA) {
+      const n = re.exec(l)?.[1];
+      if (!n) continue;
+      res.add(n.slice(0, 300));
+      break;
+    }
+    if (res.size >= max) break;
+  }
+  return [...res];
+}
+
 export const ESTADOS_PRUEBAS = ['ok', 'fallo', 'cancelada', 'error'] as const;
 
 const ResultadoPruebasSchema = z.object({
-  ejecutor: z.enum(EJECUTORES_PRUEBAS),
+  ejecutor: z.enum(EJECUTORES_PRUEBAS as [EjecutorPruebas, ...EjecutorPruebas[]]),
   comando: z.array(z.string().max(200)).max(10),
   inicio: z.string().max(40),
   duracionMs: z.number().int().min(0),
@@ -222,6 +507,8 @@ const ResultadoPruebasSchema = z.object({
   estado: z.enum(ESTADOS_PRUEBAS),
   pasadas: z.number().int().min(0).nullable(),
   fallidas: z.number().int().min(0).nullable(),
+  /** Nombres de las que fallaron (enmascarados), si la herramienta los dice. */
+  nombresFallidas: z.array(z.string().max(300)).max(20).optional(),
   /** Últimas líneas de la salida (enmascaradas). */
   salida: z.array(z.string()).max(400),
   /** Motivo si no se pudo lanzar (sin rutas ni secretos: ya saneado). */
@@ -231,6 +518,14 @@ export type ResultadoPruebas = z.infer<typeof ResultadoPruebasSchema>;
 
 export interface EstadoPruebas {
   ejecutores: EjecutorDetectado[];
+  /** Archivos de prueba encontrados: cuántos y los primeros. */
+  archivos: { total: number; muestra: string[] };
+  /** Lo que hay que instalar antes para poder ejecutarlas. */
+  falta: FaltaPruebas | null;
+  /** Laravel: base sobre la que correrán (nunca la de verdad). */
+  base: BasePruebas;
+  /** Archivo de la primera prueba que se puede crear, si el proyecto aún no tiene ninguna. */
+  ejemplo: string | null;
   ultimo: ResultadoPruebas | null;
   /**
    * El usuario marcó «Confiar en este proyecto» (y el proyecto no está pendiente): sin eso las
@@ -258,10 +553,15 @@ export interface DepsPruebas {
   lanzar: (
     sitio: Sitio,
     comando: string[],
-    o: { senal: AbortSignal; alLinea: (linea: string) => void },
+    o: {
+      senal: AbortSignal;
+      alLinea: (linea: string) => void;
+      /** Variables para las pruebas (la base en memoria). */
+      env?: Record<string, string>;
+    },
   ) => Promise<{ codigo: number }>;
   emitir: (e: EventoPruebas) => void;
-  detectar?: (carpeta: string) => Promise<EjecutorDetectado[]>;
+  detectar?: (carpeta: string, archivos?: readonly string[]) => Promise<EjecutorDetectado[]>;
   /**
    * Valores secretos del sitio que no deben verse en la salida: por omisión, los de sus `.env`
    * (`esSecreta`: por el nombre de la variable o la forma del valor).
@@ -324,15 +624,20 @@ export class PruebasSitios {
     return s;
   }
 
-  private detectar(carpeta: string): Promise<EjecutorDetectado[]> {
-    return (this.d.detectar ?? detectarPruebas)(carpeta);
+  private detectar(carpeta: string, archivos?: readonly string[]): Promise<EjecutorDetectado[]> {
+    return (this.d.detectar ?? detectarPruebas)(carpeta, archivos);
   }
 
   async estado(sitioId: string): Promise<EstadoPruebas> {
     const s = await this.sitio(sitioId);
     const c = this.enCurso.get(sitioId);
+    const archivos = await archivosDePrueba(s.carpeta);
     return {
-      ejecutores: await this.detectar(s.carpeta),
+      ejecutores: await this.detectar(s.carpeta, archivos),
+      archivos: { total: archivos.length, muestra: archivos.slice(0, 8) },
+      falta: await faltaParaPruebas(s.carpeta),
+      base: await basePruebasLaravel(s.carpeta),
+      ejemplo: archivos.length ? null : ((await ejemploDePrueba(s.carpeta))?.ruta ?? null),
       ultimo: await this.ultimo(sitioId),
       confiado: confiado(s),
       enCurso: c
@@ -344,6 +649,27 @@ export class PruebasSitios {
           }
         : null,
     };
+  }
+
+  /**
+   * Escribe la primera prueba del proyecto (la que mostró `estado().ejemplo`). Nunca reemplaza un
+   * archivo que ya exista. Devuelve su ruta dentro del proyecto.
+   */
+  async crearEjemplo(sitioId: string, confirmado: unknown): Promise<string> {
+    if (confirmado !== true)
+      throw new ErrorWolf('pruebas.sin_confirmar', 'Confirme que desea crear la prueba.');
+    const s = await this.sitio(sitioId);
+    if (!confiado(s)) throw new ErrorWolf('proyectos.no_confiado', MENSAJE_NO_CONFIADO);
+    const e = (await archivosDePrueba(s.carpeta)).length ? null : await ejemploDePrueba(s.carpeta);
+    if (!e)
+      throw new ErrorWolf(
+        'pruebas.sin_ejecutor',
+        'No hay una prueba de ejemplo para este proyecto.',
+      );
+    const destino = path.join(s.carpeta, ...e.ruta.split('/'));
+    await mkdir(path.dirname(destino), { recursive: true });
+    await writeFile(destino, e.contenido, { encoding: 'utf8', flag: 'wx' });
+    return e.ruta;
   }
 
   async ultimo(sitioId: string): Promise<ResultadoPruebas | null> {
@@ -398,6 +724,12 @@ export class PruebasSitios {
         'El comando de las pruebas cambió desde que se mostró: revíselo otra vez.',
       );
     }
+    const base = det.comando[0] === 'php' ? await basePruebasLaravel(s.carpeta) : 'propia';
+    if (base === 'bloqueada')
+      throw new ErrorWolf(
+        'pruebas.base_real',
+        'Las pruebas usarían la base de datos de verdad y podrían vaciarla: no se ejecutaron.',
+      );
     if (this.enCurso.has(sitioId)) {
       throw new ErrorWolf('pruebas.en_curso', 'Las pruebas de este proyecto ya están en marcha.');
     }
@@ -414,7 +746,7 @@ export class PruebasSitios {
     };
     this.enCurso.set(sitioId, corrida);
     try {
-      return await this.correr(s, det, corrida);
+      return await this.correr(s, det, corrida, base === 'memoria');
     } finally {
       this.enCurso.delete(sitioId);
       terminar();
@@ -425,6 +757,7 @@ export class PruebasSitios {
     s: Sitio,
     det: EjecutorDetectado,
     corrida: Corrida,
+    enMemoria: boolean,
   ): Promise<ResultadoPruebas> {
     const sitioId = s.id;
     const secretos = (
@@ -450,6 +783,7 @@ export class PruebasSitios {
     try {
       const r = await this.d.lanzar(s, [...det.comando], {
         senal: corrida.control.signal,
+        ...(enMemoria ? { env: { ...ENTORNO_MEMORIA } } : {}),
         alLinea: (bruta) => {
           const linea = ocultar(sanear(bruta.replace(ANSI, '')), secretos);
           corrida.salida.push(linea);
@@ -469,6 +803,7 @@ export class PruebasSitios {
     enviar();
     const fin = this.ahora();
     const resumen = resumirSalida(corrida.salida);
+    const nombres = estado === 'fallo' ? pruebasFallidas(corrida.salida) : [];
     const resultado: ResultadoPruebas = {
       ejecutor: det.id,
       comando: [...det.comando],
@@ -479,6 +814,7 @@ export class PruebasSitios {
       // Sin resumen reconocible, un código 0 no dice cuántas: se deja en null.
       pasadas: resumen.pasadas,
       fallidas: resumen.fallidas,
+      ...(nombres.length ? { nombresFallidas: nombres } : {}),
       salida: corrida.salida.slice(-MAX_LINEAS_GUARDADAS),
       ...(mensaje ? { mensaje } : {}),
     };

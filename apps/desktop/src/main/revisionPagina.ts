@@ -25,11 +25,20 @@ export const CODIGO_LEER = `(() => {
   };
   const imgs = [...document.images];
   const segura = location.protocol === 'https:';
+  const rec = performance.getEntriesByType('resource');
+  // Escrito con http:// pero pedido por https (WolfCore Dev lo asciende): ya no es un problema.
+  const pedidos = new Set(rec.map((r) => r.name));
+  const ascendido = (u) => {
+    try {
+      const x = new URL(u);
+      x.protocol = 'https:';
+      return x.hostname === location.hostname && pedidos.has(x.href);
+    } catch { return false; }
+  };
   const inseguros = segura
     ? [...document.querySelectorAll('img[src],script[src],iframe[src],link[rel=stylesheet][href],video[src],audio[src],source[src]')]
-        .map((e) => e.getAttribute('src') || e.getAttribute('href') || '').filter((u) => /^http:\\/\\//i.test(u))
+        .map((e) => e.getAttribute('src') || e.getAttribute('href') || '').filter((u) => /^http:\\/\\//i.test(u) && !ascendido(u))
     : [];
-  const rec = performance.getEntriesByType('resource');
   const nav = performance.getEntriesByType('navigation')[0];
   const tam = (r) => r.decodedBodySize || r.transferSize || 0;
   const texto = document.body ? document.body.innerText || '' : '';

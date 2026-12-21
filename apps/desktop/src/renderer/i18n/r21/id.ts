@@ -296,7 +296,45 @@ export const r21Id: TextosR21 = {
       'wc-explicar': { nombre: 'Penjelasan mudah', descripcion: 'Memahami topik dari nol.' },
     },
   },
+  revisionArreglo: {
+    conIa: 'Perbaiki dengan AI',
+    guia: 'WolfCore Dev memperbaiki yang dikenalnya dengan satu klik (layanan, dependensi, basis data). Yang ada di kode diusulkan AI: setiap perubahan ditampilkan dan Anda yang memutuskan.',
+  },
+  pruebasProyecto: {
+    que: 'Mencari tes di proyek (berkas dan perintah yang memeriksa apakah kode berfungsi) dan menjalankannya untuk Anda.',
+    archivosTxt: (n: number): string => `${n} berkas tes`,
+    vacioTitulo: 'Proyek ini belum memiliki tes',
+    vacio:
+      'Tes adalah berkas kecil yang memeriksa apakah sesuatu berfungsi. Dengan tes, Anda langsung tahu jika perubahan merusak sesuatu.',
+    faltaComposer: 'Dependensi PHP (Composer) belum ada: pasang dulu untuk menjalankan tes.',
+    faltaNode: 'Dependensi Node belum ada: pasang dulu untuk menjalankan tes.',
+    instalar: 'Pasang dependensi',
+    memoria: 'Data Anda aman: tes memakai basis data sementara di memori, bukan milik proyek.',
+    bloqueada:
+      'Tidak dapat dijalankan: tes akan memakai basis data asli dan bisa mengosongkannya. Bersihkan cache konfigurasi (php artisan config:clear) atau tentukan basis data lain di phpunit.xml.',
+    crear: 'Buat contoh tes',
+    creada: (x: string): string => `Tes dibuat: ${x}. Sekarang bisa dijalankan.`,
+    crearIa: 'Buat tes dengan AI',
+    encargoCrear:
+      'Buat tes otomatis untuk bagian terpenting proyek ini dengan alat yang sudah dipakai. Jangan ubah kode yang ada, gunakan data uji, dan jangan sentuh basis data asli.',
+    fallaron: 'Tes yang gagal',
+    corregirIa: 'Perbaiki dengan AI',
+    encargoCorregir: 'Perbaiki proyek agar tes berikut lulus, tanpa menghapus atau melemahkan tes:',
+    verMas: (n: number): string => `dan ${n} lagi`,
+  },
+  buscadorServicios: {
+    buscar: 'Cari layanan atau bahasa',
+    nada: (x: string): string => `Tidak ada yang cocok dengan “${x}”.`,
+  },
+  gitTarjeta: {
+    guardarSubir: 'Simpan dan kirim',
+    guardarSubirAyuda: 'Lihat perubahan, simpan dengan commit, lalu kirim ke repositori',
+    alDia: 'Sama dengan repositori',
+    comprobado: (x: string): string => `Diperiksa: ${x}`,
+  },
   codigos: {
+    'pruebas.base_real':
+      'Tes akan memakai basis data asli dan bisa mengosongkannya: tidak dijalankan.',
     'copias.nube_sin_programa':
       'rclone, program pengunggah ke cloud, belum ada. Unduh di Cadangan › Atur › Cloud dengan akun Anda.',
     'copias.nube_sin_cuenta': 'Hubungkan dulu akun cloud Anda di Cadangan › Atur.',

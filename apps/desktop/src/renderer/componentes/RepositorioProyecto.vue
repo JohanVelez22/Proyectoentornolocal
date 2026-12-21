@@ -6,19 +6,7 @@ export type PestanaRepositorio = 'grafo' | 'cambios' | 'actividad' | 'novedades'
 <script setup lang="ts">
 import ErrorConAyuda from './comun/ErrorConAyuda.vue';
 import { CloudDownload, CloudUpload, GitBranch, Refresh } from '@vicons/ionicons5';
-import {
-  NAlert,
-  NButton,
-  NCheckbox,
-  NIcon,
-  NModal,
-  NSpin,
-  NTabPane,
-  NTabs,
-  NTag,
-  useDialog,
-  useMessage,
-} from 'naive-ui';
+import { NAlert, NButton, NCheckbox, NIcon, NModal, NSpin, NTabPane, NTabs, NTag } from 'naive-ui';
 import { computed, ref, watch } from 'vue';
 import type {
   CambioArchivo,
@@ -31,6 +19,7 @@ import type {
 } from '../../shared/api';
 import { api } from '../api';
 import { mensajeDeError, useAccion } from '../composables/useAccion';
+import { useSubirGit } from '../composables/useSubirGit';
 import { formatearFecha, textos } from '../i18n';
 import {
   disponerGrafo,
@@ -60,8 +49,6 @@ const visible = defineModel<boolean>('show', { required: true });
 const t = textos.github.repositorio;
 const t2 = textos.r19.gitRepo;
 const { ejecutar, ocupado } = useAccion();
-const dialogo = useDialog();
-const message = useMessage();
 const pestana = ref<PestanaRepositorio>('grafo');
 const cargando = ref(false);
 const error = ref<string | null>(null);
@@ -136,28 +123,19 @@ async function elegir(archivos: CambioArchivo[], incluir: boolean): Promise<void
   });
 }
 
-function pedirSubir(): void {
-  const rama = ramaActual.value?.nombre;
-  if (!rama) return;
-  dialogo.info({
-    title: t2.subirTitulo,
-    content: t2.subirTexto(rama),
-    positiveText: t2.subir,
-    negativeText: textos.acciones.cancelar,
-    onPositiveClick: () => void subir(),
-  });
-}
+const subida = useSubirGit(
+  () => props.sitio.id,
+  async (r) => {
+    bloqueo.value = r.estado === 'bloqueado' ? { alSubir: true, archivos: r.bloqueados } : null;
+    await refrescar();
+  },
+);
+const pedirSubir = (): void => subida.pedirSubir(ramaActual.value?.nombre);
 
-async function subir(): Promise<void> {
-  const r = await ejecutar('subir', () => api().git.subir(props.sitio.id, true));
-  if (!r) return;
-  bloqueo.value = r.estado === 'bloqueado' ? { alSubir: true, archivos: r.bloqueados } : null;
-  if (r.estado === 'subido') message.success(t2.subido(r.commits, r.destino ?? ''));
-  else if (r.estado === 'al_dia') message.success(t2.alDia);
-  else if (r.estado === 'traer_primero') message.warning(t2.traerPrimero, { duration: 8000 });
-  else if (r.estado === 'sin_remoto') message.warning(t2.sinRemoto, { duration: 8000 });
-  else if (r.estado === 'sin_rama') message.warning(textos.github.actualizar.sinRama);
+/** Tras guardar un commit: «Guardar y subir» sigue con la subida (que se confirma aparte). */
+async function guardado(yTambienSubir = false): Promise<void> {
   await refrescar();
+  if (yTambienSubir) pedirSubir();
 }
 
 /** «Traer cambios» desde Novedades: se cierra el panel y lo hace la tarjeta, con su vista previa. */
@@ -285,7 +263,7 @@ async function verDiff(c: CambioArchivo): Promise<void> {
         type="success"
         ghost
         :disabled="!porSubir"
-        :loading="ocupado('subir')"
+        :loading="subida.subiendo()"
         data-testid="repo-subir"
         @click="pedirSubir"
       >
@@ -516,7 +494,8 @@ async function verDiff(c: CambioArchivo): Promise<void> {
           v-if="cambios?.cambios.length"
           :sitio="sitio"
           :preparados="preparados"
-          @hecho="refrescar"
+          :con-remoto="!!ramaActual?.upstream"
+          @hecho="guardado"
         />
       </NTabPane>
       <NTabPane name="actividad" :tab="t2.actividad">

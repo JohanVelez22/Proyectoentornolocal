@@ -301,7 +301,48 @@ export const r21Es = {
       'wc-explicar': { nombre: 'Explicar fácil', descripcion: 'Entender un tema desde cero.' },
     },
   },
+  revisionArreglo: {
+    conIa: 'Corregir con IA',
+    guia: 'WolfCore Dev arregla con un clic lo que conoce (servicios, dependencias, base de datos). Lo que está en el código lo propone la IA: le enseña cada cambio y usted decide.',
+  },
+  pruebasProyecto: {
+    que: 'Busca las pruebas que trae el proyecto (los archivos y comandos que comprueban que su código funciona) y las ejecuta por usted.',
+    archivosTxt: (n: number): string => `${n} archivos de prueba`,
+    vacioTitulo: 'Este proyecto todavía no tiene pruebas',
+    vacio:
+      'Una prueba es un archivo pequeño que comprueba que algo funciona. Con pruebas, sabrá al instante si un cambio rompió algo.',
+    faltaComposer:
+      'Faltan las dependencias de PHP (Composer): instálelas para poder ejecutar las pruebas.',
+    faltaNode: 'Faltan las dependencias de Node: instálelas para poder ejecutar las pruebas.',
+    instalar: 'Instalar dependencias',
+    memoria:
+      'Sus datos están a salvo: las pruebas usan una base de datos temporal en memoria, nunca la del proyecto.',
+    bloqueada:
+      'No se pueden ejecutar: usarían la base de datos real y podrían vaciarla. Borre la caché de configuración (php artisan config:clear) o indique otra base en phpunit.xml.',
+    crear: 'Crear una prueba de ejemplo',
+    creada: (x: string): string => `Prueba creada: ${x}. Ya puede ejecutarla.`,
+    crearIa: 'Crear pruebas con IA',
+    encargoCrear:
+      'Cree pruebas automáticas para lo más importante de este proyecto con la herramienta que ya usa. No cambie el código existente, use datos de prueba y no toque la base de datos real.',
+    fallaron: 'Pruebas que fallaron',
+    corregirIa: 'Corregir con IA',
+    encargoCorregir:
+      'Corrija el proyecto para que pasen estas pruebas, sin borrar ni debilitar las pruebas:',
+    verMas: (n: number): string => `y ${n} más`,
+  },
+  buscadorServicios: {
+    buscar: 'Buscar un servicio o lenguaje',
+    nada: (x: string): string => `Nada coincide con «${x}».`,
+  },
+  gitTarjeta: {
+    guardarSubir: 'Guardar y subir',
+    guardarSubirAyuda: 'Vea qué cambió, guárdelo con un commit y envíelo al repositorio',
+    alDia: 'Al día con el repositorio',
+    comprobado: (x: string): string => `Comprobado: ${x}`,
+  },
   codigos: {
+    'pruebas.base_real':
+      'Las pruebas usarían la base de datos de verdad y podrían vaciarla: no se ejecutaron.',
     'copias.nube_sin_programa':
       'Falta rclone, el programa para subir a la nube. Descárguelo en Copias › Configurar › Nube con su cuenta.',
     'copias.nube_sin_cuenta': 'Conecte primero su cuenta de la nube en Copias › Configurar.',

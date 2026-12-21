@@ -280,7 +280,46 @@ export const r21Ko: TextosR21 = {
       'wc-explicar': { nombre: '쉽게 설명하기', descripcion: '주제를 처음부터 이해하기.' },
     },
   },
+  revisionArreglo: {
+    conIa: 'AI로 수정',
+    guia: 'WolfCore Dev는 알려진 문제(서비스, 종속성, 데이터베이스)를 한 번의 클릭으로 고칩니다. 코드 문제는 AI가 제안하며, 모든 변경을 보여 주고 결정은 직접 합니다.',
+  },
+  pruebasProyecto: {
+    que: '프로젝트의 테스트(코드가 잘 작동하는지 확인하는 파일과 명령)를 찾아 대신 실행합니다.',
+    archivosTxt: (n: number): string => `테스트 파일 ${n}개`,
+    vacioTitulo: '이 프로젝트에는 아직 테스트가 없습니다',
+    vacio:
+      '테스트는 무언가가 작동하는지 확인하는 작은 파일입니다. 테스트가 있으면 변경으로 무엇이 망가졌는지 바로 알 수 있습니다.',
+    faltaComposer: 'PHP 종속성(Composer)이 없습니다. 테스트를 실행하려면 설치하세요.',
+    faltaNode: 'Node 종속성이 없습니다. 테스트를 실행하려면 설치하세요.',
+    instalar: '종속성 설치',
+    memoria:
+      '데이터는 안전합니다. 테스트는 메모리의 임시 데이터베이스를 쓰며 프로젝트의 것은 쓰지 않습니다.',
+    bloqueada:
+      '실행할 수 없습니다. 실제 데이터베이스를 사용해 비워 버릴 수 있습니다. 구성 캐시를 지우거나(php artisan config:clear) phpunit.xml에 다른 데이터베이스를 지정하세요.',
+    crear: '예제 테스트 만들기',
+    creada: (x: string): string => `테스트를 만들었습니다: ${x}. 이제 실행할 수 있습니다.`,
+    crearIa: 'AI로 테스트 만들기',
+    encargoCrear:
+      '이 프로젝트가 이미 쓰는 도구로 가장 중요한 부분의 자동 테스트를 만들어 주세요. 기존 코드는 바꾸지 말고, 테스트 데이터를 쓰고, 실제 데이터베이스는 건드리지 마세요.',
+    fallaron: '실패한 테스트',
+    corregirIa: 'AI로 수정',
+    encargoCorregir:
+      '테스트를 지우거나 약화하지 말고 다음 테스트가 통과하도록 프로젝트를 고쳐 주세요:',
+    verMas: (n: number): string => `외 ${n}개`,
+  },
+  buscadorServicios: {
+    buscar: '서비스 또는 언어 검색',
+    nada: (x: string): string => `“${x}”와 일치하는 항목이 없습니다.`,
+  },
+  gitTarjeta: {
+    guardarSubir: '저장하고 푸시',
+    guardarSubirAyuda: '변경 내용을 보고 커밋으로 저장한 뒤 저장소로 보냅니다',
+    alDia: '저장소와 같은 상태',
+    comprobado: (x: string): string => `확인: ${x}`,
+  },
   codigos: {
+    'pruebas.base_real': '테스트가 실제 데이터베이스를 사용해 비울 수 있어 실행하지 않았습니다.',
     'copias.nube_sin_programa':
       '클라우드에 올리는 프로그램 rclone이 없습니다. 백업 › 설정 › 내 계정의 클라우드에서 내려받으세요.',
     'copias.nube_sin_cuenta': '먼저 백업 › 설정에서 클라우드 계정을 연결하세요.',

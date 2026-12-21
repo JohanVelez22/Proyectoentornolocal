@@ -305,7 +305,49 @@ export const r21Nl: TextosR21 = {
       },
     },
   },
+  revisionArreglo: {
+    conIa: 'Herstellen met AI',
+    guia: 'WolfCore Dev herstelt met één klik wat het kent (services, afhankelijkheden, database). Wat in de code zit, stelt de AI voor: ze toont elke wijziging en u beslist.',
+  },
+  pruebasProyecto: {
+    que: 'Zoekt de tests van het project (bestanden en opdrachten die controleren of de code werkt) en voert ze voor u uit.',
+    archivosTxt: (n: number): string => `${n} testbestanden`,
+    vacioTitulo: 'Dit project heeft nog geen tests',
+    vacio:
+      'Een test is een klein bestand dat controleert of iets werkt. Met tests weet u meteen of een wijziging iets heeft stukgemaakt.',
+    faltaComposer:
+      'De PHP-afhankelijkheden (Composer) ontbreken: installeer ze om de tests uit te voeren.',
+    faltaNode: 'De Node-afhankelijkheden ontbreken: installeer ze om de tests uit te voeren.',
+    instalar: 'Afhankelijkheden installeren',
+    memoria:
+      'Uw gegevens zijn veilig: de tests gebruiken een tijdelijke database in het geheugen, nooit die van het project.',
+    bloqueada:
+      'Kan niet worden uitgevoerd: de tests zouden de echte database gebruiken en kunnen legen. Wis de configuratiecache (php artisan config:clear) of geef in phpunit.xml een andere database op.',
+    crear: 'Voorbeeldtest maken',
+    creada: (x: string): string => `Test gemaakt: ${x}. U kunt hem nu uitvoeren.`,
+    crearIa: 'Tests maken met AI',
+    encargoCrear:
+      'Maak automatische tests voor de belangrijkste onderdelen van dit project met het hulpmiddel dat het al gebruikt. Wijzig bestaande code niet, gebruik testgegevens en raak de echte database niet aan.',
+    fallaron: 'Mislukte tests',
+    corregirIa: 'Herstellen met AI',
+    encargoCorregir:
+      'Herstel het project zodat deze tests slagen, zonder tests te verwijderen of af te zwakken:',
+    verMas: (n: number): string => `en nog ${n}`,
+  },
+  buscadorServicios: {
+    buscar: 'Zoek een service of taal',
+    nada: (x: string): string => `Niets komt overeen met “${x}”.`,
+  },
+  gitTarjeta: {
+    guardarSubir: 'Opslaan en pushen',
+    guardarSubirAyuda:
+      'Bekijk wat er veranderd is, sla het op met een commit en stuur het naar de repository',
+    alDia: 'Gelijk met de repository',
+    comprobado: (x: string): string => `Gecontroleerd: ${x}`,
+  },
   codigos: {
+    'pruebas.base_real':
+      'De tests zouden de echte database gebruiken en kunnen legen: ze zijn niet uitgevoerd.',
     'copias.nube_sin_programa':
       'rclone, het programma dat naar de cloud uploadt, ontbreekt. Download het via Back-ups › Instellen › Cloud met uw account.',
     'copias.nube_sin_cuenta': 'Verbind eerst uw cloudaccount via Back-ups › Instellen.',

@@ -109,7 +109,7 @@ export const FUENTES_VERSIONES: Partial<Record<ServicioInstalable, FuenteVersion
   nginx: fuenteNginx,
 };
 
-export const TTL_CATALOGO_MS = 6 * 60 * 60 * 1000;
+export const TTL_CATALOGO_MS = 2 * 60 * 60 * 1000;
 /**
  * Vigencia propia de algunos servicios: el índice de MongoDB pesa ~50 MB (además se pide
  * condicional con ETag/Last-Modified).

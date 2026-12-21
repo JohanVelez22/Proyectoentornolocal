@@ -936,6 +936,7 @@ describe('registrarIpc', () => {
         'pruebas.estado',
         'pruebas.ejecutar',
         'pruebas.cancelar',
+        'pruebas.crearEjemplo',
         'agente.asistentes',
         'agente.archivos',
         'agente.sesiones',

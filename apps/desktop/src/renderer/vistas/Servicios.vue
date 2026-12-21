@@ -3,9 +3,10 @@ import { CheckmarkCircleOutline, Play, Server, Stop } from '@vicons/ionicons5';
 import { NButton, NIcon, NSkeleton, NSpace, NTooltip } from 'naive-ui';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import type { ServicioVersiones } from '../../shared/api';
+import type { EstadoServicio, ServicioVersiones } from '../../shared/api';
 import { api } from '../api';
 import DialogoLimpiarVersiones from '../componentes/DialogoLimpiarVersiones.vue';
+import BuscadorServicios from '../componentes/BuscadorServicios.vue';
 import SubPestanas from '../componentes/SubPestanas.vue';
 import CabeceraGrupo from '../componentes/CabeceraGrupo.vue';
 import SeccionLenguajes from '../componentes/SeccionLenguajes.vue';
@@ -22,6 +23,7 @@ import { useServicios, type CategoriaUi, type GrupoServicios } from '../stores/s
 import { useTuneles } from '../stores/tuneles';
 import { esServicioConVersiones, useVersiones } from '../stores/versiones';
 import { resumenServicios } from '../utilidades/gruposServicios';
+import { coincideServicio } from '../utilidades/buscarServicio';
 import { avisoIniciarTodo } from '../utilidades/iniciarTodo';
 import EnlaceManual from '../componentes/EnlaceManual.vue';
 
@@ -82,6 +84,41 @@ const grupos = computed<GrupoServicios[]>(() => {
   }
   return res;
 });
+
+/** Lo escrito en el buscador: filtra servicios, complementos, externos y lenguajes a la vez. */
+const busqueda = ref('');
+const buscando = computed(() => busqueda.value.trim() !== '');
+const coincide = (s: EstadoServicio, grupo = ''): boolean =>
+  coincideServicio(busqueda.value, s.id, s.nombre, grupo);
+const complementos = computed(() =>
+  (['adminer', 'phpmyadmin'] as const).filter((h) =>
+    coincideServicio(busqueda.value, h, t.grupos.complementos),
+  ),
+);
+const gruposVistos = computed(() =>
+  grupos.value
+    .map((g) => ({
+      ...g,
+      servicios: g.servicios.filter((s) => coincide(s, t.grupos[claveGrupo(g.categoria)])),
+    }))
+    .filter(
+      (g) =>
+        !buscando.value ||
+        g.servicios.length > 0 ||
+        (g.categoria === 'herramientas' && complementos.value.length > 0),
+    ),
+);
+const externosVistos = computed(() =>
+  servicios.externos.filter((s) => coincide(s, t.externos.titulo)),
+);
+const lenguajes = ref(0);
+const totalVisto = computed(
+  () =>
+    gruposVistos.value.reduce((n, g) => n + g.servicios.length, 0) +
+    complementos.value.length +
+    externosVistos.value.length +
+    lenguajes.value,
+);
 /** Contadores del grupo «Servicios»: cuántos hay, en marcha y con error. */
 const resumenGrupo = computed(() => resumenServicios(servicios.visibles));
 /** Hasta que se sabe qué hay instalado se pintan esqueletos, nunca tarjetas que luego desaparecen. */
@@ -216,6 +253,8 @@ watch(pestana, (p) => {
       </div>
     </div>
 
+    <BuscadorServicios v-if="listo && !sinNingunServicio" v-model="busqueda" :total="totalVisto" />
+
     <!-- 1. Servicios: lo que queda en marcha (web, PHP, bases de datos, correo, IA). -->
     <section class="grupo-pantalla" aria-labelledby="grupo-servicios" data-testid="grupo-servicios">
       <CabeceraGrupo
@@ -263,7 +302,7 @@ watch(pestana, (p) => {
 
       <template v-else>
         <div
-          v-for="g in grupos"
+          v-for="g in gruposVistos"
           :key="g.categoria"
           class="categoria"
           role="group"
@@ -276,14 +315,13 @@ watch(pestana, (p) => {
           <div class="wc-rejilla-tarjetas wc-rejilla-tarjetas--estrecha" aria-live="polite">
             <TarjetaServicio v-for="s in g.servicios" :key="s.id" :servicio="s" />
             <template v-if="g.categoria === 'herramientas'">
-              <TarjetaHerramienta herramienta="adminer" />
-              <TarjetaHerramienta herramienta="phpmyadmin" />
+              <TarjetaHerramienta v-for="h in complementos" :key="h" :herramienta="h" />
             </template>
           </div>
         </div>
         <!-- Motores que corren fuera de WolfCore Dev, en su propia franja. -->
         <div
-          v-if="servicios.externos.length"
+          v-if="externosVistos.length"
           class="categoria externos"
           role="group"
           aria-labelledby="grupo-externos"
@@ -293,14 +331,19 @@ watch(pestana, (p) => {
             <small>{{ t.externos.ayuda }}</small>
           </header>
           <div class="wc-rejilla-tarjetas wc-rejilla-tarjetas--estrecha" aria-live="polite">
-            <TarjetaServicio v-for="s in servicios.externos" :key="s.id" :servicio="s" />
+            <TarjetaServicio v-for="s in externosVistos" :key="s.id" :servicio="s" />
           </div>
         </div>
       </template>
     </section>
 
     <!-- 2. Lenguajes y herramientas instalados: sin iniciar ni detener, con acceso a Versiones. -->
-    <SeccionLenguajes class="grupo-pantalla">
+    <SeccionLenguajes
+      v-show="!buscando || lenguajes > 0"
+      class="grupo-pantalla"
+      :busqueda="busqueda"
+      @total="(n) => (lenguajes = n)"
+    >
       <template #composer><TarjetaHerramienta herramienta="composer" /></template>
     </SeccionLenguajes>
   </div>

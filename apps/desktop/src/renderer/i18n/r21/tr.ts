@@ -295,7 +295,46 @@ export const r21Tr: TextosR21 = {
       'wc-explicar': { nombre: 'Kolay anlatım', descripcion: 'Bir konuyu sıfırdan anlama.' },
     },
   },
+  revisionArreglo: {
+    conIa: 'Yapay zekâ ile düzelt',
+    guia: 'WolfCore Dev bildiği sorunları (hizmetler, bağımlılıklar, veritabanı) tek tıkla düzeltir. Koddakileri yapay zekâ önerir: her değişikliği gösterir, kararı siz verirsiniz.',
+  },
+  pruebasProyecto: {
+    que: 'Projedeki testleri (kodun çalıştığını denetleyen dosya ve komutları) bulur ve sizin için çalıştırır.',
+    archivosTxt: (n: number): string => `${n} test dosyası`,
+    vacioTitulo: 'Bu projede henüz test yok',
+    vacio:
+      'Test, bir şeyin çalıştığını denetleyen küçük bir dosyadır. Testler sayesinde bir değişikliğin bir şeyi bozup bozmadığını hemen bilirsiniz.',
+    faltaComposer: 'PHP bağımlılıkları (Composer) eksik: testleri çalıştırmak için kurun.',
+    faltaNode: 'Node bağımlılıkları eksik: testleri çalıştırmak için kurun.',
+    instalar: 'Bağımlılıkları kur',
+    memoria:
+      'Verileriniz güvende: testler bellekte geçici bir veritabanı kullanır, projeninkini asla kullanmaz.',
+    bloqueada:
+      'Çalıştırılamaz: gerçek veritabanını kullanır ve boşaltabilir. Yapılandırma önbelleğini temizleyin (php artisan config:clear) veya phpunit.xml içinde başka bir veritabanı belirtin.',
+    crear: 'Örnek test oluştur',
+    creada: (x: string): string => `Test oluşturuldu: ${x}. Artık çalıştırabilirsiniz.`,
+    crearIa: 'Yapay zekâ ile test oluştur',
+    encargoCrear:
+      'Bu projenin en önemli bölümleri için zaten kullandığı araçla otomatik testler oluştur. Mevcut kodu değiştirme, test verisi kullan ve gerçek veritabanına dokunma.',
+    fallaron: 'Başarısız testler',
+    corregirIa: 'Yapay zekâ ile düzelt',
+    encargoCorregir:
+      'Testleri silmeden veya zayıflatmadan, şu testler geçecek şekilde projeyi düzelt:',
+    verMas: (n: number): string => `ve ${n} tane daha`,
+  },
+  buscadorServicios: {
+    buscar: 'Hizmet veya dil ara',
+    nada: (x: string): string => `“${x}” ile eşleşen bir şey yok.`,
+  },
+  gitTarjeta: {
+    guardarSubir: 'Kaydet ve gönder',
+    guardarSubirAyuda: 'Değişiklikleri görün, commit ile kaydedin ve depoya gönderin',
+    alDia: 'Depo ile güncel',
+    comprobado: (x: string): string => `Denetlendi: ${x}`,
+  },
   codigos: {
+    'pruebas.base_real': 'Testler gerçek veritabanını kullanıp boşaltabilirdi: çalıştırılmadı.',
     'copias.nube_sin_programa':
       'Buluta yükleyen program rclone eksik. Yedekler › Ayarla › Kendi hesabınızla bulut bölümünden indirin.',
     'copias.nube_sin_cuenta': 'Önce Yedekler › Ayarla bölümünde bulut hesabınızı bağlayın.',

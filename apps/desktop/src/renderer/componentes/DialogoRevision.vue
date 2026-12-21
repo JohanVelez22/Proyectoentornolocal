@@ -5,6 +5,7 @@ import {
   ChatbubbleEllipsesOutline,
   CheckmarkCircle,
   Construct,
+  MedkitOutline,
   CopyOutline,
   DocumentText,
   OpenOutline,
@@ -252,11 +253,14 @@ function preguntarTodo(): void {
   const s = props.sitio;
   if (r && s) lobo.borrador = preguntaConTodo(r, s.nombre || s.dominio);
 }
-/** Lo que está en el código del proyecto: se lleva a «Editar con IA» con los hallazgos ya escritos. */
-function corregirConIa(): void {
-  const r = resultado.value;
+/**
+ * Lo que está en el código del proyecto se lleva a «Editar con IA» con los hallazgos ya escritos
+ * (todos, o uno solo): allí se ve cada cambio antes de guardarlo.
+ */
+function corregirConIa(solo?: HallazgoRevision): void {
   const s = props.sitio;
-  if (!r || !s) return;
+  if (!resultado.value || !s) return;
+  const r = solo ? { ...resultado.value, hallazgos: [solo] } : resultado.value;
   const nombre = s.nombre || s.dominio;
   // Un encargo («corrija»), no la pregunta de Zen-Pas: con una pregunta la IA solo daría consejos.
   const texto = preguntaConTodo(r, nombre, textos.r19.avance.corregir(nombre));
@@ -265,6 +269,21 @@ function corregirConIa(): void {
   emit('cerrar');
   void router?.push({ name: 'herramientas' });
 }
+/** No se corrigen en el código: son del entorno (servicios, certificado). */
+const DEL_ENTORNO: readonly HallazgoRevision['tipo'][] = ['no_abre', 'certificado'];
+/** Aquí la causa puede estar en el entorno: el Doctor lo comprueba y lo repara. */
+const PARA_DOCTOR: readonly HallazgoRevision['tipo'][] = [
+  'no_abre',
+  'error_servidor',
+  'error_visible',
+  'certificado',
+  'archivo_expuesto',
+  'pagina_vacia',
+  'contenido_mixto',
+];
+const hayDeCodigo = computed(() =>
+  (resultado.value?.hallazgos ?? []).some((h) => !DEL_ENTORNO.includes(h.tipo)),
+);
 function verRegistros(): void {
   const s = props.sitio;
   if (!s) return;
@@ -359,16 +378,27 @@ function instalarCertificado(): void {
             {{ t.preguntarTodo }}
           </NButton>
           <NButton
-            v-if="resultado?.hallazgos.length"
-            type="warning"
+            v-if="hayDeCodigo"
+            type="success"
             ghost
             data-testid="revision-editar-ia"
-            @click="corregirConIa"
+            @click="corregirConIa()"
           >
             <template #icon
               ><NIcon><Sparkles /></NIcon
             ></template>
-            {{ textos.r19.editarIaFicha.nombre }}
+            {{ textos.r21.revisionArreglo.conIa }}
+          </NButton>
+          <NButton
+            v-if="resultado?.hallazgos.length"
+            ghost
+            data-testid="revision-doctor"
+            @click="buscarCausa"
+          >
+            <template #icon
+              ><NIcon><MedkitOutline /></NIcon
+            ></template>
+            {{ textos.r21.certificadosVista.revisar }}
           </NButton>
         </div>
       </div>
@@ -432,6 +462,9 @@ function instalarCertificado(): void {
           {{ t.bien }}
         </p>
 
+        <p v-if="resultado.hallazgos.length" class="intro" data-testid="revision-guia">
+          {{ textos.r21.revisionArreglo.guia }}
+        </p>
         <section v-for="n in niveles" :key="n.nivel" class="nivel" :class="n.nivel">
           <h3>
             <NIcon :size="16" aria-hidden="true"><component :is="ICONO[n.nivel]" /></NIcon>
@@ -499,13 +532,30 @@ function instalarCertificado(): void {
                 >{{ textos.primerosPasos.https.instalar }}</NButton
               >
               <NButton
-                v-if="h.tipo === 'no_abre'"
+                v-if="!DEL_ENTORNO.includes(h.tipo)"
                 size="small"
-                type="info"
+                type="success"
                 ghost
-                @click="buscarCausa"
-                >{{ textos.r19.doctor.buscarCausa }}</NButton
+                data-corregir-ia
+                @click="corregirConIa(h)"
               >
+                <template #icon
+                  ><NIcon><Sparkles /></NIcon
+                ></template>
+                {{ textos.r21.revisionArreglo.conIa }}
+              </NButton>
+              <NButton
+                v-if="PARA_DOCTOR.includes(h.tipo)"
+                size="small"
+                ghost
+                data-doctor
+                @click="buscarCausa"
+              >
+                <template #icon
+                  ><NIcon><MedkitOutline /></NIcon
+                ></template>
+                {{ textos.r21.certificadosVista.revisar }}
+              </NButton>
               <NButton
                 type="primary"
                 size="small"

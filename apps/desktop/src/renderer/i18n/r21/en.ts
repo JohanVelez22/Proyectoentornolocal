@@ -299,7 +299,47 @@ export const r21En: TextosR21 = {
       },
     },
   },
+  revisionArreglo: {
+    conIa: 'Fix with AI',
+    guia: 'WolfCore Dev fixes what it knows in one click (services, dependencies, database). What is in the code is proposed by the AI: it shows you every change and you decide.',
+  },
+  pruebasProyecto: {
+    que: 'Finds the tests in the project (the files and commands that check your code works) and runs them for you.',
+    archivosTxt: (n: number): string => `${n} test files`,
+    vacioTitulo: 'This project has no tests yet',
+    vacio:
+      'A test is a small file that checks that something works. With tests you know at once if a change broke something.',
+    faltaComposer: 'The PHP dependencies (Composer) are missing: install them to run the tests.',
+    faltaNode: 'The Node dependencies are missing: install them to run the tests.',
+    instalar: 'Install dependencies',
+    memoria:
+      'Your data is safe: the tests use a temporary in-memory database, never the project’s own.',
+    bloqueada:
+      'They cannot run: they would use the real database and could empty it. Clear the configuration cache (php artisan config:clear) or set another database in phpunit.xml.',
+    crear: 'Create a sample test',
+    creada: (x: string): string => `Test created: ${x}. You can run it now.`,
+    crearIa: 'Create tests with AI',
+    encargoCrear:
+      'Create automated tests for the most important parts of this project with the tool it already uses. Do not change existing code, use test data and do not touch the real database.',
+    fallaron: 'Failed tests',
+    corregirIa: 'Fix with AI',
+    encargoCorregir:
+      'Fix the project so that these tests pass, without deleting or weakening the tests:',
+    verMas: (n: number): string => `and ${n} more`,
+  },
+  buscadorServicios: {
+    buscar: 'Search for a service or language',
+    nada: (x: string): string => `Nothing matches “${x}”.`,
+  },
+  gitTarjeta: {
+    guardarSubir: 'Save and push',
+    guardarSubirAyuda: 'See what changed, save it with a commit and send it to the repository',
+    alDia: 'Up to date with the repository',
+    comprobado: (x: string): string => `Checked: ${x}`,
+  },
   codigos: {
+    'pruebas.base_real':
+      'The tests would use the real database and could empty it: they were not run.',
     'copias.nube_sin_programa':
       'rclone, the program that uploads to the cloud, is missing. Download it in Backups › Set up › Cloud with your account.',
     'copias.nube_sin_cuenta': 'Connect your cloud account first in Backups › Set up.',

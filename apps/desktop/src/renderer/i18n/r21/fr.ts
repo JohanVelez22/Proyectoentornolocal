@@ -312,7 +312,49 @@ export const r21Fr: TextosR21 = {
       },
     },
   },
+  revisionArreglo: {
+    conIa: 'Corriger avec l’IA',
+    guia: 'WolfCore Dev corrige en un clic ce qu’il connaît (services, dépendances, base de données). Ce qui est dans le code, l’IA le propose : elle montre chaque changement et vous décidez.',
+  },
+  pruebasProyecto: {
+    que: 'Trouve les tests du projet (les fichiers et commandes qui vérifient que le code fonctionne) et les exécute pour vous.',
+    archivosTxt: (n: number): string => `${n} fichiers de test`,
+    vacioTitulo: 'Ce projet n’a pas encore de tests',
+    vacio:
+      'Un test est un petit fichier qui vérifie que quelque chose fonctionne. Avec des tests, vous savez aussitôt si un changement a cassé quelque chose.',
+    faltaComposer:
+      'Il manque les dépendances PHP (Composer) : installez-les pour exécuter les tests.',
+    faltaNode: 'Il manque les dépendances Node : installez-les pour exécuter les tests.',
+    instalar: 'Installer les dépendances',
+    memoria:
+      'Vos données sont protégées : les tests utilisent une base temporaire en mémoire, jamais celle du projet.',
+    bloqueada:
+      'Exécution impossible : ils utiliseraient la vraie base et pourraient la vider. Videz le cache de configuration (php artisan config:clear) ou indiquez une autre base dans phpunit.xml.',
+    crear: 'Créer un test d’exemple',
+    creada: (x: string): string => `Test créé : ${x}. Vous pouvez l’exécuter.`,
+    crearIa: 'Créer des tests avec l’IA',
+    encargoCrear:
+      'Créez des tests automatiques pour l’essentiel de ce projet avec l’outil qu’il utilise déjà. Ne modifiez pas le code existant, utilisez des données de test et ne touchez pas à la vraie base de données.',
+    fallaron: 'Tests en échec',
+    corregirIa: 'Corriger avec l’IA',
+    encargoCorregir:
+      'Corrigez le projet pour que ces tests passent, sans supprimer ni affaiblir les tests :',
+    verMas: (n: number): string => `et ${n} de plus`,
+  },
+  buscadorServicios: {
+    buscar: 'Rechercher un service ou un langage',
+    nada: (x: string): string => `Aucun résultat pour « ${x} ».`,
+  },
+  gitTarjeta: {
+    guardarSubir: 'Enregistrer et envoyer',
+    guardarSubirAyuda:
+      'Voyez ce qui a changé, enregistrez-le dans un commit et envoyez-le au dépôt',
+    alDia: 'À jour avec le dépôt',
+    comprobado: (x: string): string => `Vérifié : ${x}`,
+  },
   codigos: {
+    'pruebas.base_real':
+      'Les tests utiliseraient la vraie base de données et pourraient la vider : ils n’ont pas été exécutés.',
     'copias.nube_sin_programa':
       'rclone, le programme qui envoie dans le cloud, est absent. Téléchargez-le dans Sauvegardes › Configurer › Cloud avec votre compte.',
     'copias.nube_sin_cuenta': 'Connectez d’abord votre compte cloud dans Sauvegardes › Configurer.',

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { GitCommitOutline, Sparkles } from '@vicons/ionicons5';
+import { CloudUpload, GitCommitOutline, Sparkles } from '@vicons/ionicons5';
 import { NButton, NIcon, NInput } from 'naive-ui';
 import { computed, onMounted, ref } from 'vue';
 import type { IdentidadGit, Sitio } from '../../shared/api';
@@ -12,8 +12,8 @@ import DialogoCommitIa from './DialogoCommitIa.vue';
  * Guardar lo elegido con un commit. Si git aún no sabe quién firma, se pregunta aquí mismo y se
  * guarda solo en este proyecto: sin ese dato git rechaza el commit con un mensaje en inglés.
  */
-const props = defineProps<{ sitio: Sitio; preparados: number }>();
-const emit = defineEmits<{ hecho: [] }>();
+const props = defineProps<{ sitio: Sitio; preparados: number; conRemoto?: boolean }>();
+const emit = defineEmits<{ hecho: [subir?: boolean] }>();
 
 const t = textos.r19.gitRepo;
 const tc = textos.proyectos.git.commitIa;
@@ -41,7 +41,7 @@ onMounted(async () => {
   correo.value = r.correo ?? '';
 });
 
-async function guardar(): Promise<void> {
+async function guardar(subir = false): Promise<void> {
   if (!puede.value) return;
   const ok = await ejecutar(
     'commit',
@@ -60,7 +60,7 @@ async function guardar(): Promise<void> {
   );
   if (!ok) return;
   mensaje.value = '';
-  emit('hecho');
+  emit('hecho', subir);
 }
 </script>
 
@@ -103,15 +103,31 @@ async function guardar(): Promise<void> {
       <NButton
         size="small"
         type="primary"
+        ghost
         :loading="ocupado('commit')"
         :disabled="!puede"
         data-testid="hacer-commit"
-        @click="guardar"
+        @click="guardar()"
       >
         <template #icon
           ><NIcon><GitCommitOutline /></NIcon
         ></template>
         {{ tc.commit }}
+      </NButton>
+      <NButton
+        v-if="conRemoto"
+        size="small"
+        type="success"
+        ghost
+        :loading="ocupado('commit')"
+        :disabled="!puede"
+        data-testid="commit-y-subir"
+        @click="guardar(true)"
+      >
+        <template #icon
+          ><NIcon><CloudUpload /></NIcon
+        ></template>
+        {{ textos.r21.gitTarjeta.guardarSubir }}
       </NButton>
     </div>
     <DialogoCommitIa v-model:show="conIa" :sitio="sitio" @hecho="emit('hecho')" />

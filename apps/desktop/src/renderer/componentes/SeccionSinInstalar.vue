@@ -19,6 +19,8 @@ import { esServicioConVersiones } from '../stores/versiones';
 import { instaladosCargados, TODOS_INSTALABLES } from '../utilidades/agregarServicio';
 import { focoInstalar } from '../utilidades/foco';
 import { gruposSinInstalar, totalSinInstalar } from '../utilidades/gruposServicios';
+import { coincideServicio } from '../utilidades/buscarServicio';
+import BuscadorServicios from './BuscadorServicios.vue';
 import CabeceraGrupo from './CabeceraGrupo.vue';
 import FilaInstalar from './FilaInstalar.vue';
 import LogoTecnologia from './LogoTecnologia.vue';
@@ -82,6 +84,18 @@ const paraQue = (id: string): string =>
   (tx.q5b.agregar.paraQue as Record<string, string | undefined>)[id] ??
   (t.paraQue as Record<string, string | undefined>)[id] ??
   '';
+
+const busqueda = ref('');
+const gruposVistos = computed(() =>
+  grupos.value
+    .map((g) => ({
+      ...g,
+      servicios: g.servicios.filter((s) =>
+        coincideServicio(busqueda.value, s, nombre(s), paraQue(s), tituloGrupo(g.clave)),
+      ),
+    }))
+    .filter((g) => g.servicios.length > 0),
+);
 
 /** La descarga en marcha de ese servicio, si la hay. */
 const descarga = (id: string): ProgresoInstalacion | null =>
@@ -162,7 +176,8 @@ onMounted(() => {
     </p>
 
     <template v-else>
-      <div v-for="g in grupos" :key="g.clave" class="bloque" :data-foco="g.foco">
+      <BuscadorServicios v-model="busqueda" :total="totalSinInstalar(gruposVistos)" />
+      <div v-for="g in gruposVistos" :key="g.clave" class="bloque" :data-foco="g.foco">
         <h3 class="subtitulo">{{ tituloGrupo(g.clave) }}</h3>
         <div class="wc-rejilla-tarjetas wc-rejilla-tarjetas--ancha">
           <article

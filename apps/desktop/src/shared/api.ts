@@ -1656,6 +1656,8 @@ export interface ApiEntorno {
       confirmado: boolean,
     ): Promise<ResultadoPruebas>;
     cancelar(sitioId: string): Promise<boolean>;
+    /** Escribe la primera prueba (`estado().ejemplo`); nunca reemplaza un archivo. Da su ruta. */
+    crearEjemplo(sitioId: string, confirmado: boolean): Promise<string>;
   };
   /**
    * «Revisar mi proyecto»: lo recorre como un visitante, en una ventana oculta que solo lee, y dice
@@ -4746,6 +4748,7 @@ export const RUTAS_IPC = [
   'pruebas.estado',
   'pruebas.ejecutar',
   'pruebas.cancelar',
+  'pruebas.crearEjemplo',
   'revision.estado',
   'agente.asistentes',
   'agente.archivos',

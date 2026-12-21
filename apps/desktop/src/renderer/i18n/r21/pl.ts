@@ -302,7 +302,47 @@ export const r21Pl: TextosR21 = {
       'wc-explicar': { nombre: 'Proste wyjaśnienia', descripcion: 'Zrozumienie tematu od zera.' },
     },
   },
+  revisionArreglo: {
+    conIa: 'Napraw z SI',
+    guia: 'WolfCore Dev jednym kliknięciem naprawia to, co zna (usługi, zależności, bazę danych). Zmiany w kodzie proponuje SI: pokazuje każdą z nich, a Ty decydujesz.',
+  },
+  pruebasProyecto: {
+    que: 'Znajduje testy projektu (pliki i polecenia sprawdzające, czy kod działa) i uruchamia je za Ciebie.',
+    archivosTxt: (n: number): string => `Pliki testów: ${n}`,
+    vacioTitulo: 'Ten projekt nie ma jeszcze testów',
+    vacio:
+      'Test to mały plik, który sprawdza, czy coś działa. Dzięki testom od razu wiesz, czy zmiana coś zepsuła.',
+    faltaComposer: 'Brakuje zależności PHP (Composer): zainstaluj je, aby uruchomić testy.',
+    faltaNode: 'Brakuje zależności Node: zainstaluj je, aby uruchomić testy.',
+    instalar: 'Zainstaluj zależności',
+    memoria:
+      'Twoje dane są bezpieczne: testy używają tymczasowej bazy w pamięci, nigdy bazy projektu.',
+    bloqueada:
+      'Nie można uruchomić: testy użyłyby prawdziwej bazy i mogłyby ją opróżnić. Wyczyść pamięć podręczną konfiguracji (php artisan config:clear) lub wskaż inną bazę w phpunit.xml.',
+    crear: 'Utwórz przykładowy test',
+    creada: (x: string): string => `Utworzono test: ${x}. Możesz go uruchomić.`,
+    crearIa: 'Utwórz testy z SI',
+    encargoCrear:
+      'Utwórz automatyczne testy najważniejszych części projektu narzędziem, którego już używa. Nie zmieniaj istniejącego kodu, używaj danych testowych i nie dotykaj prawdziwej bazy.',
+    fallaron: 'Nieudane testy',
+    corregirIa: 'Napraw z SI',
+    encargoCorregir:
+      'Napraw projekt, aby te testy przechodziły, bez usuwania ani osłabiania testów:',
+    verMas: (n: number): string => `i ${n} więcej`,
+  },
+  buscadorServicios: {
+    buscar: 'Szukaj usługi lub języka',
+    nada: (x: string): string => `Nic nie pasuje do „${x}”.`,
+  },
+  gitTarjeta: {
+    guardarSubir: 'Zapisz i wyślij',
+    guardarSubirAyuda: 'Zobacz zmiany, zapisz je commitem i wyślij do repozytorium',
+    alDia: 'Zgodne z repozytorium',
+    comprobado: (x: string): string => `Sprawdzono: ${x}`,
+  },
   codigos: {
+    'pruebas.base_real':
+      'Testy użyłyby prawdziwej bazy danych i mogłyby ją opróżnić: nie uruchomiono ich.',
     'copias.nube_sin_programa':
       'Brakuje rclone, programu do wysyłania do chmury. Pobierz go w Kopie › Skonfiguruj › Chmura z Twoim kontem.',
     'copias.nube_sin_cuenta': 'Najpierw połącz konto chmury w Kopie › Skonfiguruj.',

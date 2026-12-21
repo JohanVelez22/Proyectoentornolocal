@@ -150,6 +150,7 @@ const api: ApiEntorno = {
     ejecutar: (sitioId, ejecutor, comando, huella, confirmado) =>
       invocar('pruebas.ejecutar', sitioId, ejecutor, comando, huella, confirmado),
     cancelar: (sitioId) => invocar('pruebas.cancelar', sitioId),
+    crearEjemplo: (sitioId, confirmado) => invocar('pruebas.crearEjemplo', sitioId, confirmado),
   },
   agente: {
     asistentes: () => invocar('agente.asistentes'),

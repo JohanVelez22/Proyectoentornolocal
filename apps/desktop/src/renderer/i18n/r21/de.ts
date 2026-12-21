@@ -308,7 +308,48 @@ export const r21De: TextosR21 = {
       },
     },
   },
+  revisionArreglo: {
+    conIa: 'Mit KI beheben',
+    guia: 'WolfCore Dev behebt Bekanntes mit einem Klick (Dienste, Abhängigkeiten, Datenbank). Was im Code liegt, schlägt die KI vor: Sie zeigt jede Änderung und Sie entscheiden.',
+  },
+  pruebasProyecto: {
+    que: 'Findet die Tests im Projekt (Dateien und Befehle, die prüfen, ob der Code funktioniert) und führt sie für Sie aus.',
+    archivosTxt: (n: number): string => `${n} Testdateien`,
+    vacioTitulo: 'Dieses Projekt hat noch keine Tests',
+    vacio:
+      'Ein Test ist eine kleine Datei, die prüft, ob etwas funktioniert. Mit Tests wissen Sie sofort, ob eine Änderung etwas kaputt gemacht hat.',
+    faltaComposer:
+      'Die PHP-Abhängigkeiten (Composer) fehlen: Installieren Sie sie, um die Tests auszuführen.',
+    faltaNode: 'Die Node-Abhängigkeiten fehlen: Installieren Sie sie, um die Tests auszuführen.',
+    instalar: 'Abhängigkeiten installieren',
+    memoria:
+      'Ihre Daten sind sicher: Die Tests nutzen eine temporäre Datenbank im Speicher, nie die des Projekts.',
+    bloqueada:
+      'Nicht ausführbar: Sie würden die echte Datenbank nutzen und könnten sie leeren. Leeren Sie den Konfigurationscache (php artisan config:clear) oder geben Sie in phpunit.xml eine andere Datenbank an.',
+    crear: 'Beispieltest erstellen',
+    creada: (x: string): string => `Test erstellt: ${x}. Sie können ihn jetzt ausführen.`,
+    crearIa: 'Tests mit KI erstellen',
+    encargoCrear:
+      'Erstelle automatische Tests für die wichtigsten Teile dieses Projekts mit dem Werkzeug, das es bereits nutzt. Ändere vorhandenen Code nicht, nutze Testdaten und rühre die echte Datenbank nicht an.',
+    fallaron: 'Fehlgeschlagene Tests',
+    corregirIa: 'Mit KI beheben',
+    encargoCorregir:
+      'Korrigiere das Projekt, damit diese Tests bestehen, ohne die Tests zu löschen oder abzuschwächen:',
+    verMas: (n: number): string => `und ${n} weitere`,
+  },
+  buscadorServicios: {
+    buscar: 'Dienst oder Sprache suchen',
+    nada: (x: string): string => `Keine Treffer für „${x}“.`,
+  },
+  gitTarjeta: {
+    guardarSubir: 'Speichern und hochladen',
+    guardarSubirAyuda: 'Änderungen ansehen, mit einem Commit speichern und ins Repository senden',
+    alDia: 'Auf dem Stand des Repositorys',
+    comprobado: (x: string): string => `Geprüft: ${x}`,
+  },
   codigos: {
+    'pruebas.base_real':
+      'Die Tests würden die echte Datenbank nutzen und könnten sie leeren: Sie wurden nicht ausgeführt.',
     'copias.nube_sin_programa':
       'rclone, das Programm zum Hochladen in die Cloud, fehlt. Laden Sie es unter Sicherungen › Einrichten › Cloud mit Ihrem Konto herunter.',
     'copias.nube_sin_cuenta':

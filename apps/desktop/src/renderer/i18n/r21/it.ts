@@ -305,7 +305,47 @@ export const r21It: TextosR21 = {
       },
     },
   },
+  revisionArreglo: {
+    conIa: 'Correggi con l’IA',
+    guia: 'WolfCore Dev corregge con un clic ciò che conosce (servizi, dipendenze, database). Ciò che è nel codice lo propone l’IA: mostra ogni modifica e decidi tu.',
+  },
+  pruebasProyecto: {
+    que: 'Trova i test del progetto (i file e i comandi che verificano che il codice funzioni) e li esegue per te.',
+    archivosTxt: (n: number): string => `${n} file di test`,
+    vacioTitulo: 'Questo progetto non ha ancora test',
+    vacio:
+      'Un test è un piccolo file che verifica che qualcosa funzioni. Con i test sai subito se una modifica ha rotto qualcosa.',
+    faltaComposer: 'Mancano le dipendenze PHP (Composer): installale per eseguire i test.',
+    faltaNode: 'Mancano le dipendenze Node: installale per eseguire i test.',
+    instalar: 'Installa le dipendenze',
+    memoria:
+      'I tuoi dati sono al sicuro: i test usano un database temporaneo in memoria, mai quello del progetto.',
+    bloqueada:
+      'Non si possono eseguire: userebbero il database reale e potrebbero svuotarlo. Svuota la cache di configurazione (php artisan config:clear) o indica un altro database in phpunit.xml.',
+    crear: 'Crea un test di esempio',
+    creada: (x: string): string => `Test creato: ${x}. Ora puoi eseguirlo.`,
+    crearIa: 'Crea test con l’IA',
+    encargoCrear:
+      'Crea test automatici per le parti più importanti di questo progetto con lo strumento che già usa. Non modificare il codice esistente, usa dati di prova e non toccare il database reale.',
+    fallaron: 'Test non riusciti',
+    corregirIa: 'Correggi con l’IA',
+    encargoCorregir:
+      'Correggi il progetto affinché questi test passino, senza eliminare né indebolire i test:',
+    verMas: (n: number): string => `e altri ${n}`,
+  },
+  buscadorServicios: {
+    buscar: 'Cerca un servizio o un linguaggio',
+    nada: (x: string): string => `Nessun risultato per «${x}».`,
+  },
+  gitTarjeta: {
+    guardarSubir: 'Salva e invia',
+    guardarSubirAyuda: 'Guarda cosa è cambiato, salvalo con un commit e invialo al repository',
+    alDia: 'Allineato al repository',
+    comprobado: (x: string): string => `Controllato: ${x}`,
+  },
   codigos: {
+    'pruebas.base_real':
+      'I test userebbero il database reale e potrebbero svuotarlo: non sono stati eseguiti.',
     'copias.nube_sin_programa':
       'Manca rclone, il programma che carica nel cloud. Scaricalo in Backup › Configura › Cloud con il tuo account.',
     'copias.nube_sin_cuenta': 'Collega prima il tuo account cloud in Backup › Configura.',

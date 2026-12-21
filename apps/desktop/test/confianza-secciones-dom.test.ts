@@ -62,6 +62,10 @@ describe('confiar desde otra sección de la tarjeta', () => {
     const sitio = sitioDePrueba();
     const estado = vi.fn(async () => ({
       ejecutores: [{ id: 'npm', comando: ['npm', 'test'], huella: 'a'.repeat(64), scripts: null }],
+      archivos: { total: 1, muestra: ['a.test.js'] },
+      falta: null,
+      base: 'propia',
+      ejemplo: null,
       ultimo: null,
       confiado: sitio.confiado,
       enCurso: null,

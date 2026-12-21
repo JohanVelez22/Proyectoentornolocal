@@ -1,9 +1,20 @@
 <script setup lang="ts">
-import { ChevronDown, Play, StopCircleOutline } from '@vicons/ionicons5';
+import {
+  AddCircleOutline,
+  ChevronDown,
+  CloudDownloadOutline,
+  FlaskOutline,
+  Play,
+  ShieldCheckmarkOutline,
+  Sparkles,
+  StopCircleOutline,
+} from '@vicons/ionicons5';
 import { NButton, NIcon } from 'naive-ui';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { useRouter } from 'vue-router';
 import type { EjecutorPruebas, EstadoPruebas, ResultadoPruebas, Sitio } from '../../shared/api';
 import { api } from '../api';
+import { solicitudes } from '../composables/solicitudes';
 import { useAccion } from '../composables/useAccion';
 import { localeIntl, textos } from '../i18n';
 import { comandoATexto, duracionCorta } from '../utilidades/tareas';
@@ -11,13 +22,16 @@ import ConfiarProyecto from './ConfiarProyecto.vue';
 import Desplegable from './Desplegable.vue';
 
 /**
- * Pruebas del proyecto (G5b): detecta el ejecutor (Pest, artisan test, PHPUnit, npm/pnpm/yarn
- * test, pytest), muestra el comando exacto y solo lo lanza al pulsar «Ejecutar pruebas». La salida
- * llega en vivo; queda guardado el último resultado. Cancelar mata solo su propio árbol.
+ * Pruebas del proyecto (G5b): cuenta los archivos de prueba, detecta con qué se ejecutan, muestra
+ * el comando exacto y solo lo lanza al pulsar «Ejecutar pruebas». La salida llega en vivo; queda el
+ * último resultado con el nombre de las que fallaron. Sin pruebas, ofrece crear la primera.
  */
 const props = defineProps<{ sitio: Sitio }>();
+const emit = defineEmits<{ preparar: [sitio: Sitio] }>();
 
 const t = textos.pruebasSitio;
+const tp = textos.r21.pruebasProyecto;
+const router = useRouter() as ReturnType<typeof useRouter> | undefined;
 const { ejecutar, ocupado } = useAccion();
 
 /** Líneas que se muestran como mucho (las más recientes). */
@@ -32,11 +46,58 @@ const ultimo = ref<ResultadoPruebas | null>(null);
 const salida = ref<HTMLElement | null>(null);
 const idPanel = computed(() => `pruebas-${props.sitio.id}`);
 
+/** Nombres propios: iguales en todos los idiomas. */
+const NOMBRES: Partial<Record<EjecutorPruebas, string>> = {
+  node: 'Node.js (node --test)',
+  bun: 'Bun',
+  deno: 'Deno',
+  django: 'Django',
+  unittest: 'unittest',
+  go: 'Go',
+  cargo: 'Cargo (Rust)',
+  dotnet: '.NET',
+  maven: 'Maven',
+  gradle: 'Gradle',
+  rails: 'Rails',
+};
+/** «npm:test:e2e» → «npm · test:e2e». */
+const nombreEjecutor = (id: EjecutorPruebas): string =>
+  NOMBRES[id] ??
+  (t.ejecutores as Partial<Record<EjecutorPruebas, string>>)[id] ??
+  id.replace(':', ' · ');
+
+const fallidas = computed(() => (corriendo.value ? [] : (ultimo.value?.nombresFallidas ?? [])));
+/** Parte de la barra que ocupan las que pasaron, si se saben las dos cifras. */
+const proporcion = computed(() => {
+  const r = ultimo.value;
+  const total = (r?.pasadas ?? 0) + (r?.fallidas ?? 0);
+  return !corriendo.value && total > 0 ? Math.round(((r?.pasadas ?? 0) / total) * 100) : null;
+});
+const bloqueada = computed(
+  () => estado.value?.base === 'bloqueada' && detectado.value?.comando[0] === 'php',
+);
+
+/** Lleva el encargo escrito a «Editar con IA»: allí se ve cada cambio antes de guardarlo. */
+function conIa(texto: string): void {
+  solicitudes.editarIa = { sitioId: props.sitio.id, texto };
+  solicitudes.herramienta = 'editarIa';
+  void router?.push({ name: 'herramientas' });
+}
+function corregirConIa(): void {
+  conIa([tp.encargoCorregir, ...fallidas.value.map((n) => `- ${n}`)].join('\n').slice(0, 3500));
+}
+async function crearEjemplo(): Promise<void> {
+  await ejecutar('crear', () => api().pruebas.crearEjemplo(props.sitio.id, true), {
+    exito: tp.creada(estado.value?.ejemplo ?? ''),
+  });
+  await cargar();
+}
+
 const detectado = computed(
   () => estado.value?.ejecutores.find((e) => e.id === elegido.value) ?? null,
 );
 const opciones = computed(() =>
-  (estado.value?.ejecutores ?? []).map((e) => ({ label: t.ejecutores[e.id], value: e.id })),
+  (estado.value?.ejecutores ?? []).map((e) => ({ label: nombreEjecutor(e.id), value: e.id })),
 );
 
 const fecha = (iso: string): string =>
@@ -173,14 +234,71 @@ function cancelar(): void {
     </div>
 
     <div v-if="abierto" :id="idPanel" class="panel">
-      <small
+      <p class="intro">{{ tp.que }}</p>
+      <!-- Dependencias sin instalar: sin ellas las pruebas no arrancan (o no se ven). -->
+      <div v-if="estado?.falta" class="nota" role="note" data-testid="pruebas-falta">
+        <span>{{ estado.falta === 'composer' ? tp.faltaComposer : tp.faltaNode }}</span>
+        <NButton size="small" type="warning" ghost @click="emit('preparar', sitio)">
+          <template #icon
+            ><NIcon><CloudDownloadOutline /></NIcon
+          ></template>
+          {{ tp.instalar }}
+        </NButton>
+      </div>
+      <div
         v-if="estado && estado.ejecutores.length === 0"
-        class="tenue"
+        class="vacio"
         data-testid="pruebas-vacio"
       >
-        {{ t.vacio }}
-      </small>
+        <NIcon :size="24" aria-hidden="true"><FlaskOutline /></NIcon>
+        <strong>{{ tp.vacioTitulo }}</strong>
+        <span class="tenue">{{ tp.vacio }}</span>
+        <ConfiarProyecto
+          v-if="estado.ejemplo && !estado.confiado && !sitio.pendiente"
+          :sitio-id="sitio.id"
+          :texto="t.noConfiado"
+          @confiado="cargar"
+        />
+        <div class="acciones">
+          <NButton
+            v-if="estado.ejemplo && estado.confiado"
+            size="small"
+            type="success"
+            ghost
+            :loading="ocupado('crear')"
+            :title="estado.ejemplo"
+            data-testid="pruebas-crear"
+            @click="crearEjemplo"
+          >
+            <template #icon
+              ><NIcon><AddCircleOutline /></NIcon
+            ></template>
+            {{ tp.crear }}
+          </NButton>
+          <NButton
+            size="small"
+            type="primary"
+            ghost
+            data-testid="pruebas-crear-ia"
+            @click="conIa(tp.encargoCrear)"
+          >
+            <template #icon
+              ><NIcon><Sparkles /></NIcon
+            ></template>
+            {{ tp.crearIa }}
+          </NButton>
+        </div>
+      </div>
       <template v-else-if="estado">
+        <div v-if="estado.archivos.total" class="fila" data-testid="pruebas-archivos">
+          <span class="nombre">{{ tp.archivosTxt(estado.archivos.total) }}</span>
+          <code v-for="a in estado.archivos.muestra.slice(0, 3)" :key="a" class="comando">{{
+            a
+          }}</code>
+          <small v-if="estado.archivos.total > 3" class="tenue">{{
+            tp.verMas(estado.archivos.total - 3)
+          }}</small>
+        </div>
         <div class="fila">
           <span class="nombre">{{ t.ejecutor }}</span>
           <Desplegable
@@ -211,6 +329,16 @@ function cancelar(): void {
             </template>
           </dl>
         </div>
+        <p
+          v-if="detectado?.comando[0] === 'php' && estado.base !== 'propia'"
+          class="base"
+          :class="bloqueada ? 'mal' : 'ok'"
+          role="note"
+          data-testid="pruebas-base"
+        >
+          <NIcon :size="16" aria-hidden="true"><ShieldCheckmarkOutline /></NIcon>
+          {{ bloqueada ? tp.bloqueada : tp.memoria }}
+        </p>
         <small class="tenue">{{ t.ayuda }}</small>
         <small v-if="detectado" class="aviso" role="note" data-testid="pruebas-codigo-repo">{{
           detectado.id === 'pnpm' || detectado.id === 'yarn'
@@ -236,8 +364,9 @@ function cancelar(): void {
           <NButton
             v-if="!corriendo"
             size="small"
-            type="primary"
-            :disabled="!detectado || !estado.confiado"
+            type="success"
+            ghost
+            :disabled="!detectado || !estado.confiado || bloqueada"
             data-testid="pruebas-ejecutar"
             @click="correr"
           >
@@ -269,11 +398,40 @@ function cancelar(): void {
             <span>{{ t.ultimo(fecha(ultimo.inicio)) }}</span>
           </span>
         </div>
+        <div
+          v-if="proporcion !== null"
+          class="barra"
+          role="img"
+          :aria-label="resumen"
+          data-testid="pruebas-barra"
+        >
+          <span :style="{ width: `${proporcion}%` }" />
+        </div>
+        <!-- Qué falló, por su nombre, y quién lo puede corregir. -->
+        <section v-if="fallidas.length" class="fallidas" data-testid="pruebas-fallidas">
+          <strong>{{ tp.fallaron }}</strong>
+          <ul>
+            <li v-for="n in fallidas" :key="n">{{ n }}</li>
+          </ul>
+          <NButton
+            size="small"
+            type="primary"
+            ghost
+            data-testid="pruebas-corregir"
+            @click="corregirConIa"
+          >
+            <template #icon
+              ><NIcon><Sparkles /></NIcon
+            ></template>
+            {{ tp.corregirIa }}
+          </NButton>
+        </section>
         <small v-if="!corriendo && ultimo?.mensaje" class="mal" role="alert">{{
           ultimo.mensaje
         }}</small>
 
         <pre
+          v-if="lineas.length || corriendo"
           ref="salida"
           class="salida"
           tabindex="0"
@@ -338,6 +496,67 @@ function cancelar(): void {
   border-radius: var(--wc-radio-md);
   /* El mismo fondo que los paneles de PHP y Nginx de la tarjeta. */
   background: rgba(var(--wc-tinte-rgb), 0.06);
+}
+.intro {
+  margin: 0;
+  color: var(--wc-texto-secundario);
+}
+.nota {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--wc-esp-2) var(--wc-esp-3);
+  color: var(--texto-aviso);
+}
+.vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--wc-esp-2);
+  padding: var(--wc-esp-3);
+  text-align: center;
+}
+.vacio .acciones {
+  justify-content: center;
+}
+.base {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--wc-esp-2);
+  margin: 0;
+}
+.base .n-icon {
+  flex: none;
+  margin-top: 1px;
+}
+.barra {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--texto-error);
+}
+.barra span {
+  display: block;
+  height: 100%;
+  background: var(--texto-ok);
+}
+.fallidas {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--wc-esp-2);
+}
+.fallidas ul {
+  max-height: 160px;
+  margin: 0;
+  padding-left: var(--wc-esp-4);
+  overflow: auto;
+}
+.fallidas li {
+  font-family: var(--fuente-mono);
+  font-size: var(--wc-texto-xs);
+  overflow-wrap: anywhere;
 }
 .fila {
   display: flex;

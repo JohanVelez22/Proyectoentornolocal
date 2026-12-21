@@ -303,7 +303,47 @@ export const r21Pt: TextosR21 = {
       'wc-explicar': { nombre: 'Explicar fácil', descripcion: 'Entender um tema do zero.' },
     },
   },
+  revisionArreglo: {
+    conIa: 'Corrigir com IA',
+    guia: 'O WolfCore Dev corrige com um clique o que conhece (serviços, dependências, banco de dados). O que está no código a IA propõe: ela mostra cada mudança e você decide.',
+  },
+  pruebasProyecto: {
+    que: 'Procura os testes do projeto (os arquivos e comandos que verificam se o código funciona) e os executa para você.',
+    archivosTxt: (n: number): string => `${n} arquivos de teste`,
+    vacioTitulo: 'Este projeto ainda não tem testes',
+    vacio:
+      'Um teste é um arquivo pequeno que verifica se algo funciona. Com testes, você sabe na hora se uma mudança quebrou algo.',
+    faltaComposer: 'Faltam as dependências de PHP (Composer): instale-as para executar os testes.',
+    faltaNode: 'Faltam as dependências de Node: instale-as para executar os testes.',
+    instalar: 'Instalar dependências',
+    memoria:
+      'Seus dados estão seguros: os testes usam um banco temporário em memória, nunca o do projeto.',
+    bloqueada:
+      'Não podem ser executados: usariam o banco real e poderiam esvaziá-lo. Limpe o cache de configuração (php artisan config:clear) ou indique outro banco em phpunit.xml.',
+    crear: 'Criar um teste de exemplo',
+    creada: (x: string): string => `Teste criado: ${x}. Já pode executá-lo.`,
+    crearIa: 'Criar testes com IA',
+    encargoCrear:
+      'Crie testes automáticos para o mais importante deste projeto com a ferramenta que ele já usa. Não mude o código existente, use dados de teste e não toque no banco de dados real.',
+    fallaron: 'Testes que falharam',
+    corregirIa: 'Corrigir com IA',
+    encargoCorregir:
+      'Corrija o projeto para que estes testes passem, sem apagar nem enfraquecer os testes:',
+    verMas: (n: number): string => `e mais ${n}`,
+  },
+  buscadorServicios: {
+    buscar: 'Buscar um serviço ou linguagem',
+    nada: (x: string): string => `Nada corresponde a “${x}”.`,
+  },
+  gitTarjeta: {
+    guardarSubir: 'Salvar e enviar',
+    guardarSubirAyuda: 'Veja o que mudou, salve com um commit e envie ao repositório',
+    alDia: 'Em dia com o repositório',
+    comprobado: (x: string): string => `Verificado: ${x}`,
+  },
   codigos: {
+    'pruebas.base_real':
+      'Os testes usariam o banco de dados real e poderiam esvaziá-lo: não foram executados.',
     'copias.nube_sin_programa':
       'Falta o rclone, o programa que envia à nuvem. Baixe-o em Cópias › Configurar › Nuvem com sua conta.',
     'copias.nube_sin_cuenta': 'Conecte primeiro sua conta da nuvem em Cópias › Configurar.',

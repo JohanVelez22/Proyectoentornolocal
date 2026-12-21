@@ -875,7 +875,7 @@ function abrirCarpeta(): void {
       <SeccionReverb :sitio="sitio" @proponer="(s, v) => emit('proponerEnv', s, v)" />
       <SeccionTareasSitio :sitio="sitio" />
       <SeccionRevisionSitio :sitio="sitio" @revisar="(s) => emit('revisar', s)" />
-      <SeccionPruebasSitio :sitio="sitio" />
+      <SeccionPruebasSitio :sitio="sitio" @preparar="(s) => emit('revisarReceta', s)" />
       <SeccionPhpSitio :sitio="sitio" @aplicado="(r) => emit('aplicado', r)" />
       <SeccionServidorWebSitio :sitio="sitio" @aplicado="(r) => emit('aplicado', r)" />
       <SeccionTopologiaSitio :sitio="sitio" />

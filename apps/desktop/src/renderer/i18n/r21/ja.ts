@@ -296,7 +296,48 @@ export const r21Ja: TextosR21 = {
       'wc-explicar': { nombre: 'やさしい説明', descripcion: 'テーマをゼロから理解する。' },
     },
   },
+  revisionArreglo: {
+    conIa: 'AI で修正',
+    guia: 'WolfCore Dev は既知の問題（サービス、依存関係、データベース）をワンクリックで直します。コードの問題は AI が提案し、変更をすべて見せて、決めるのはあなたです。',
+  },
+  pruebasProyecto: {
+    que: 'プロジェクトのテスト（コードが動くか確かめるファイルやコマンド）を探して、代わりに実行します。',
+    archivosTxt: (n: number): string => `テストファイル ${n} 件`,
+    vacioTitulo: 'このプロジェクトにはまだテストがありません',
+    vacio:
+      'テストは、何かが正しく動くか確かめる小さなファイルです。テストがあれば、変更で壊れたかどうかがすぐ分かります。',
+    faltaComposer:
+      'PHP の依存関係（Composer）がありません。テストを実行するにはインストールしてください。',
+    faltaNode: 'Node の依存関係がありません。テストを実行するにはインストールしてください。',
+    instalar: '依存関係をインストール',
+    memoria:
+      'データは安全です。テストはメモリ上の一時データベースを使い、プロジェクトのものは使いません。',
+    bloqueada:
+      '実行できません。本物のデータベースを使い、空にするおそれがあります。設定キャッシュを消す（php artisan config:clear）か、phpunit.xml で別のデータベースを指定してください。',
+    crear: 'サンプルのテストを作成',
+    creada: (x: string): string => `テストを作成しました: ${x}。実行できます。`,
+    crearIa: 'AI でテストを作成',
+    encargoCrear:
+      'このプロジェクトが使っているツールで、重要な部分の自動テストを作成してください。既存のコードは変えず、テスト用データを使い、本物のデータベースには触れないでください。',
+    fallaron: '失敗したテスト',
+    corregirIa: 'AI で修正',
+    encargoCorregir:
+      'テストを消したり弱めたりせずに、次のテストが通るようプロジェクトを直してください:',
+    verMas: (n: number): string => `ほか ${n} 件`,
+  },
+  buscadorServicios: {
+    buscar: 'サービスや言語を検索',
+    nada: (x: string): string => `「${x}」に一致するものはありません。`,
+  },
+  gitTarjeta: {
+    guardarSubir: '保存してプッシュ',
+    guardarSubirAyuda: '変更を確認し、コミットで保存してリポジトリに送ります',
+    alDia: 'リポジトリと同じ状態です',
+    comprobado: (x: string): string => `確認: ${x}`,
+  },
   codigos: {
+    'pruebas.base_real':
+      'テストが本物のデータベースを使い、空にするおそれがあるため、実行しませんでした。',
     'copias.nube_sin_programa':
       'クラウドへアップロードするプログラム rclone がありません。バックアップ › 設定 › ご自身のアカウントのクラウド でダウンロードしてください。',
     'copias.nube_sin_cuenta': 'まず バックアップ › 設定 でクラウドのアカウントを接続してください。',

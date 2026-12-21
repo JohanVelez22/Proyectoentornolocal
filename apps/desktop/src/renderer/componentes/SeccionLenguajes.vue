@@ -13,16 +13,21 @@
  */
 import { CloudDownloadOutline, CodeSlashOutline } from '@vicons/ionicons5';
 import { NButton, NIcon, NSkeleton } from 'naive-ui';
-import { computed, onMounted } from 'vue';
+import { computed, onMounted, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import type { ServicioVersiones } from '../../shared/api';
 import { textos as tx } from '../i18n';
 import { useServicios } from '../stores/servicios';
+import { coincideServicio } from '../utilidades/buscarServicio';
 import { herramientasInstaladas } from '../utilidades/gruposServicios';
 import CabeceraGrupo from './CabeceraGrupo.vue';
 import EstadoPunto from './EstadoPunto.vue';
 import EstadoVacio from './EstadoVacio.vue';
 import LogoTecnologia from './LogoTecnologia.vue';
+
+const props = defineProps<{ busqueda?: string }>();
+/** Cuántas tarjetas coinciden con lo buscado. */
+const emit = defineEmits<{ total: [n: number] }>();
 
 const t = tx.p11b.lenguajes;
 const servicios = useServicios();
@@ -30,6 +35,21 @@ const router = useRouter();
 
 const instaladas = computed(() =>
   herramientasInstaladas(servicios.herramientas, servicios.lenguajesSistema),
+);
+const vistas = computed(() =>
+  instaladas.value.filter((h) =>
+    coincideServicio(
+      props.busqueda ?? '',
+      h.servicio,
+      tx.versiones.servicios[h.servicio],
+      t.titulo,
+    ),
+  ),
+);
+watch(
+  () => vistas.value.length,
+  (n) => emit('total', n),
+  { immediate: true },
 );
 const cargando = computed(() => servicios.herramientas === null && !servicios.errorHerramientas);
 
@@ -77,7 +97,7 @@ onMounted(() => {
       class="wc-rejilla-tarjetas wc-rejilla-tarjetas--estrecha"
       aria-live="polite"
     >
-      <template v-for="h in instaladas" :key="h.servicio">
+      <template v-for="h in vistas" :key="h.servicio">
         <!-- Con tarjeta propia (Composer: actualizar y PHP por defecto), la pone la vista. -->
         <slot v-if="h.versiones.length && $slots[h.servicio]" :name="h.servicio" />
         <article

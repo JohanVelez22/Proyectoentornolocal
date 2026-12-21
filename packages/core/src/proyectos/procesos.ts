@@ -485,7 +485,11 @@ export class ProcesosProyecto {
   async ejecutarPruebas(
     sitio: Sitio,
     comando: string[],
-    o: { senal: AbortSignal; alLinea: (linea: string) => void },
+    o: {
+      senal: AbortSignal;
+      alLinea: (linea: string) => void;
+      env?: Record<string, string>;
+    },
   ): Promise<{ codigo: number }> {
     if (!esComandoPruebas(comando)) throw new Error('Comando de pruebas no válido.');
     const lanzar = this.d.lanzar;
@@ -526,7 +530,7 @@ export class ProcesosProyecto {
     }
     return lanzar(lanzamiento.cmd, lanzamiento.args, {
       cwd: carpeta,
-      env: { ...entorno.cambios, ...ca, CI: '1', ...extra },
+      env: { ...entorno.cambios, ...ca, CI: '1', ...extra, ...o.env },
       senal: o.senal,
       alLinea: (l) => o.alLinea(l),
       matarGrupo: true,

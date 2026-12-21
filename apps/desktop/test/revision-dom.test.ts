@@ -131,6 +131,30 @@ describe('Revisar mi proyecto', () => {
     expect(copiar.mock.calls[0]![0]).toContain('/roto-5');
   });
 
+  it('cada problema se puede corregir ahí mismo o llevar al Doctor; los del entorno, solo al Doctor', async () => {
+    await montar(
+      resultado({
+        hallazgos: [
+          { tipo: 'enlace_roto', nivel: 'grave', total: 1, casos: [{ pagina: '/roto-1' }] },
+          { tipo: 'contenido_mixto', nivel: 'aviso', total: 1, casos: [{ pagina: '/' }] },
+          { tipo: 'no_abre', nivel: 'grave', total: 1, casos: [{ pagina: '/' }] },
+        ],
+      }),
+    );
+    await vi.waitFor(() => expect(q('revision-guia')).not.toBeNull());
+    const en = (tipo: string, b: string): Element | null =>
+      document.querySelector(`[data-hallazgo="${tipo}"] [${b}]`);
+    expect(en('enlace_roto', 'data-doctor')).toBeNull();
+    expect(en('contenido_mixto', 'data-doctor')).not.toBeNull();
+    expect(en('no_abre', 'data-doctor')).not.toBeNull();
+    expect(en('no_abre', 'data-corregir-ia')).toBeNull();
+    expect(q('revision-doctor')).not.toBeNull();
+    // Solo el problema de ese botón, no todos.
+    (en('enlace_roto', 'data-corregir-ia') as HTMLElement).click();
+    expect(solicitudes.editarIa!.texto).toContain('/roto-1');
+    expect(solicitudes.editarIa!.texto).not.toContain(textos.r19.revision.tipo.contenido_mixto);
+  });
+
   it('muestra el avance, se puede detener y termina con el resultado', async () => {
     let acabar!: (r: ResultadoRevision) => void;
     const iniciar = vi.fn(() => new Promise<ResultadoRevision>((r) => (acabar = r)));

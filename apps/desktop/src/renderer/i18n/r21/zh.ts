@@ -264,7 +264,43 @@ export const r21Zh: TextosR21 = {
       'wc-explicar': { nombre: '简单解释', descripcion: '从零开始理解一个主题。' },
     },
   },
+  revisionArreglo: {
+    conIa: '用 AI 修复',
+    guia: 'WolfCore Dev 可一键修复已知问题（服务、依赖、数据库）。代码中的问题由 AI 提出修改：它会展示每处更改，由您决定。',
+  },
+  pruebasProyecto: {
+    que: '查找项目自带的测试（检查代码是否正常工作的文件和命令），并替您运行。',
+    archivosTxt: (n: number): string => `${n} 个测试文件`,
+    vacioTitulo: '此项目还没有测试',
+    vacio: '测试是一个小文件，用来检查某个功能是否正常。有了测试，您能立刻知道更改是否破坏了什么。',
+    faltaComposer: '缺少 PHP 依赖（Composer）：请先安装才能运行测试。',
+    faltaNode: '缺少 Node 依赖：请先安装才能运行测试。',
+    instalar: '安装依赖',
+    memoria: '您的数据是安全的：测试使用内存中的临时数据库，绝不使用项目的数据库。',
+    bloqueada:
+      '无法运行：测试会使用真实数据库，并可能将其清空。请清除配置缓存（php artisan config:clear），或在 phpunit.xml 中指定其他数据库。',
+    crear: '创建示例测试',
+    creada: (x: string): string => `已创建测试：${x}。现在可以运行了。`,
+    crearIa: '用 AI 创建测试',
+    encargoCrear:
+      '请使用此项目已有的工具，为最重要的部分创建自动化测试。不要更改现有代码，使用测试数据，不要触碰真实数据库。',
+    fallaron: '未通过的测试',
+    corregirIa: '用 AI 修复',
+    encargoCorregir: '请修复项目，使以下测试通过，不得删除或削弱测试：',
+    verMas: (n: number): string => `以及另外 ${n} 个`,
+  },
+  buscadorServicios: {
+    buscar: '搜索服务或语言',
+    nada: (x: string): string => `没有与“${x}”匹配的内容。`,
+  },
+  gitTarjeta: {
+    guardarSubir: '保存并推送',
+    guardarSubirAyuda: '查看更改，用提交保存并发送到仓库',
+    alDia: '与仓库保持同步',
+    comprobado: (x: string): string => `检查时间：${x}`,
+  },
   codigos: {
+    'pruebas.base_real': '测试会使用真实数据库并可能将其清空：未运行。',
     'copias.nube_sin_programa':
       '缺少用于上传到云端的程序 rclone。请在 备份 › 配置 › 使用您账号的云盘 中下载。',
     'copias.nube_sin_cuenta': '请先在 备份 › 配置 中连接您的云盘账号。',

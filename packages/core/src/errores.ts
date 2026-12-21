@@ -679,6 +679,7 @@ export const PARAMETROS_ERROR = {
   'pruebas.sin_ejecutor': [],
   'pruebas.comando_cambio': [],
   'pruebas.en_curso': [],
+  'pruebas.base_real': [],
   'pruebas.sin_gestor': ['gestor'],
   'revision.opcion_invalida': [],
   'revision.no_disponible': [],

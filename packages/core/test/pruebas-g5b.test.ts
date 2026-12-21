@@ -1,10 +1,14 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
+  archivosDePrueba,
+  basePruebasLaravel,
   detectarPruebas,
+  faltaParaPruebas,
+  pruebasFallidas,
   huellaPruebas,
   esComandoPruebas,
   PruebasSitios,
@@ -74,6 +78,117 @@ describe('detectarPruebas (G5b)', () => {
     expect(esComandoPruebas(['php', '-r', 'echo 1;'])).toBe(false);
     expect(esComandoPruebas(['npm', 'test', '--', '--watch'])).toBe(false);
     expect(esComandoPruebas('npm test')).toBe(false);
+  });
+});
+
+describe('más lenguajes, archivos y base de datos', () => {
+  const ids = async (): Promise<string[]> => (await detectarPruebas(carpeta)).map((e) => e.id);
+
+  it('cuenta los archivos de prueba sin entrar en dependencias', async () => {
+    escribir('src/a.test.ts');
+    escribir('tests/Feature/VentaTest.php');
+    escribir('tests/TestCase.php');
+    escribir('node_modules/x/b.test.js');
+    escribir('vendor/y/ZTest.php');
+    expect(await archivosDePrueba(carpeta)).toEqual([
+      'src/a.test.ts',
+      'tests/Feature/VentaTest.php',
+    ]);
+  });
+
+  it('otros guiones de package.json, y node --test si no hay ninguno', async () => {
+    escribir('a.test.mjs');
+    escribir('package.json', '{}');
+    expect(await ids()).toEqual(['node']);
+    escribir('package.json', JSON.stringify({ scripts: { 'test:e2e': 'playwright test' } }));
+    expect(await detectarPruebas(carpeta)).toMatchObject([
+      { id: 'npm:test:e2e', comando: ['npm', 'run', 'test:e2e'] },
+    ]);
+    expect(esComandoPruebas(['npm', 'run', 'test:e2e'])).toBe(true);
+    expect(esComandoPruebas(['npm', 'run', 'deploy'])).toBe(false);
+  });
+
+  it('Go, Rust, Django, unittest, Maven y .NET', async () => {
+    for (const a of ['go.mod', 'x_test.go', 'Cargo.toml', 'tests/test_a.py', 'pom.xml'])
+      escribir(a);
+    escribir('src/test/java/ATest.java');
+    escribir('manage.py', 'DJANGO_SETTINGS_MODULE');
+    escribir('App.sln');
+    escribir('Pruebas/VentaTests.cs');
+    expect(await ids()).toEqual(['django', 'unittest', 'go', 'cargo', 'maven', 'dotnet']);
+  });
+
+  it('dice qué dependencias faltan', async () => {
+    escribir('composer.json', '{"require-dev":{"phpunit/phpunit":"^11"}}');
+    expect(await faltaParaPruebas(carpeta)).toBe('composer');
+    escribir('vendor/autoload.php');
+    expect(await faltaParaPruebas(carpeta)).toBeNull();
+    escribir('package.json', '{"devDependencies": {"vitest": "4"}}');
+    expect(await faltaParaPruebas(carpeta)).toBe('node');
+  });
+
+  it('las pruebas de Laravel nunca corren sobre la base de verdad', async () => {
+    escribir('artisan');
+    escribir('.env', 'DB_DATABASE=tienda\n');
+    escribir('phpunit.xml', '<php><!-- <env name="DB_DATABASE" value=":memory:"/> --></php>');
+    expect(await basePruebasLaravel(carpeta)).toBe('memoria');
+    escribir('phpunit.xml', '<php><env name="DB_DATABASE" value=":memory:"/></php>');
+    expect(await basePruebasLaravel(carpeta)).toBe('propia');
+    escribir('phpunit.xml', '<php><env name="DB_DATABASE" value="tienda"/></php>');
+    expect(await basePruebasLaravel(carpeta)).toBe('memoria');
+    escribir('phpunit.xml', '<php><env name="DB_DATABASE" value="tienda" force="true"/></php>');
+    expect(await basePruebasLaravel(carpeta)).toBe('bloqueada');
+    escribir('phpunit.xml', '<php/>');
+    escribir('.env.testing', 'DB_DATABASE=tienda_test\n');
+    expect(await basePruebasLaravel(carpeta)).toBe('propia');
+    escribir('bootstrap/cache/config.php');
+    expect(await basePruebasLaravel(carpeta)).toBe('bloqueada');
+  });
+
+  it('nombra las que fallaron en cada herramienta', () => {
+    expect(
+      pruebasFallidas([
+        '   FAILED  Tests\\Feature\\VentaTest > total',
+        'FAILED tests/test_a.py::test_b - assert 1 == 2',
+        '1) Tests\\Unit\\ATest::test_c',
+        ' FAIL  src/a.test.ts > suma > dos',
+        '--- FAIL: TestSuma (0.00s)',
+        'test suma::dos ... FAILED',
+        'FAIL: test_x (tests.test_a.A)',
+        'todo bien',
+      ]),
+    ).toEqual([
+      'Tests\\Feature\\VentaTest > total',
+      'tests/test_a.py::test_b',
+      'Tests\\Unit\\ATest::test_c',
+      'src/a.test.ts > suma > dos',
+      'TestSuma',
+      'suma::dos',
+      'test_x (tests.test_a.A)',
+    ]);
+  });
+
+  it('resume node --test, unittest, Rust, .NET y Maven', () => {
+    expect(resumirSalida(['ℹ pass 3', 'ℹ fail 1', 'ℹ cancelled 0'])).toEqual({
+      pasadas: 3,
+      fallidas: 1,
+    });
+    expect(resumirSalida(['Ran 5 tests in 0.01s', '', 'FAILED (failures=1, errors=1)'])).toEqual({
+      pasadas: 3,
+      fallidas: 2,
+    });
+    expect(resumirSalida(['test result: ok. 4 passed; 0 failed; 0 ignored'])).toEqual({
+      pasadas: 4,
+      fallidas: 0,
+    });
+    expect(resumirSalida(['Passed!  - Failed:     0, Passed:     7, Skipped:     0'])).toEqual({
+      pasadas: 7,
+      fallidas: 0,
+    });
+    expect(resumirSalida(['[INFO] Tests run: 6, Failures: 1, Errors: 0, Skipped: 1'])).toEqual({
+      pasadas: 4,
+      fallidas: 1,
+    });
   });
 });
 
@@ -205,5 +320,38 @@ describe('PruebasSitios (G5b)', () => {
     };
     const r = await pruebas().ejecutar('tienda', 'phpunit', ['php', 'vendor/bin/phpunit'], H, true);
     expect(r).toMatchObject({ estado: 'error', codigo: null, mensaje: 'No hay PHP instalado' });
+  });
+
+  it('Laravel sin base de pruebas propia: corre con SQLite en memoria; con la caché puesta, no corre', async () => {
+    escribir('artisan');
+    let env: unknown;
+    lanzar = async (_s, _c, o) => {
+      env = (o as { env?: unknown }).env;
+      return { codigo: 0 };
+    };
+    const correr = (): Promise<unknown> =>
+      pruebas().ejecutar('tienda', 'phpunit', ['php', 'vendor/bin/phpunit'], H, true);
+    await correr();
+    expect(env).toEqual({ DB_CONNECTION: 'sqlite', DB_DATABASE: ':memory:', DB_URL: '' });
+    escribir('bootstrap/cache/config.php');
+    await expect(correr()).rejects.toMatchObject({ codigo: 'pruebas.base_real' });
+    expect(lanzados).toHaveLength(1);
+  });
+
+  it('crea la primera prueba solo con confirmación y nunca sobre pruebas que ya existen', async () => {
+    escribir('package.json', '{}');
+    const p = pruebas();
+    expect((await p.estado('tienda')).ejemplo).toBe('tests/ejemplo.test.mjs');
+    await expect(p.crearEjemplo('tienda', false)).rejects.toMatchObject({
+      codigo: 'pruebas.sin_confirmar',
+    });
+    expect(await p.crearEjemplo('tienda', true)).toBe('tests/ejemplo.test.mjs');
+    expect(readFileSync(path.join(carpeta, 'tests/ejemplo.test.mjs'), 'utf8')).toContain(
+      'node:test',
+    );
+    expect((await p.estado('tienda')).ejecutores.map((e) => e.id)).toContain('node');
+    await expect(p.crearEjemplo('tienda', true)).rejects.toMatchObject({
+      codigo: 'pruebas.sin_ejecutor',
+    });
   });
 });
