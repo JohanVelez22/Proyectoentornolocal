@@ -35,9 +35,7 @@ describe('rutaBasePorDefecto (sin cambios tras la migración)', () => {
     expect(rutaBasePorDefecto({ USERPROFILE: 'C:\\U' }, 'win32')).toBe(
       'C:\\U\\AppData\\Local\\WolfCoreDev',
     );
-    expect(rutaBasePorDefecto({}, 'darwin')).toMatch(
-      /\/Library\/Application Support\/WolfCoreDev$/,
-    );
+    expect(rutaBasePorDefecto({}, 'darwin')).toMatch(/\/Library\/WolfCoreDev$/);
     expect(rutaBasePorDefecto({ XDG_DATA_HOME: '/x/datos' }, 'linux')).toBe('/x/datos/WolfCoreDev');
     expect(rutaBasePorDefecto({}, 'linux')).toMatch(/\/\.local\/share\/WolfCoreDev$/);
   });

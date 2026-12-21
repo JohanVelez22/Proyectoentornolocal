@@ -5,6 +5,7 @@ import path from 'node:path';
 import type { Instalador } from '../catalogo/instalador';
 import { generarNginxPrincipal } from '../nginx/principal';
 import type { Ejecutor, Plataforma } from '../plataforma/tipos';
+import { separadorPath } from '../plataforma/sistema';
 import { ejecutorPorDefecto } from '../plataforma/win';
 import type { Supervisor } from '../procesos/supervisor';
 import type { Rutas } from '../rutas';
@@ -290,7 +291,8 @@ export class ServicioNginx {
       id: 'nginx',
       nombre: 'nginx',
       comando: path.join(bin, this.plataforma.ejecutable('nginx')),
-      args,
+      // En Linux y macOS nginx se separa de quien lo lanza: sin esto no se sabría cuál es el suyo.
+      args: separadorPath() === ':' ? [...args, '-g', 'daemon off;'] : args,
       cwd: bin,
       puerto,
       log: this.rutas.logs('nginx.log'),

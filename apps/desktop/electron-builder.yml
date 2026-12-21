@@ -334,7 +334,8 @@ rpm:
   packageName: wolfcore-dev
 mac:
   category: public.app-category.developer-tools
-  icon: resources/icono.png
+  # `scripts/generar-icono-mac.mjs`: macOS pide 512 px como mínimo.
+  icon: resources/icono-mac.png
   # Sin certificado de Apple: firma local («ad hoc»), que los Mac con chip de Apple exigen para abrir
   # cualquier programa. La primera vez hay que permitirla en Ajustes › Privacidad y seguridad.
   identity: '-'

@@ -91,6 +91,24 @@ describe('Supervisor (F8): moriConApp ata el proceso al ciclo de vida de la app'
     });
   }
 
+  it('donde el nombre no identifica (Linux y macOS), reconoce el suyo por la hora de inicio', async () => {
+    let hora = '100:7';
+    Object.assign(plataforma, {
+      mismoInicio: (a: string, b: string) => a === b,
+      inicioProceso: async () => hora,
+    });
+    const s = crear(false);
+    await s.iniciar(def({ comando: '/d/bin/nginx/nginx', puerto: 80 }));
+    // El sistema lo ve con otro nombre (enlace, intérprete o título reescrito).
+    plataforma.procesos.set(2000, 'nginx.conf');
+    await vi.advanceTimersByTimeAsync(3100);
+    expect(s.estado('tunel-x')).toBe('encendido');
+    hora = '999:8';
+    await vi.advanceTimersByTimeAsync(3100);
+    expect(s.pid('tunel-x')).toBeNull();
+    await s.cerrar();
+  });
+
   it('si la plataforma no sabe atar (Linux y macOS), no pasa nada', async () => {
     const sinAtar = new PlataformaFalsa() as unknown as { atarAlCicloDeVida?: unknown };
     sinAtar.atarAlCicloDeVida = undefined;

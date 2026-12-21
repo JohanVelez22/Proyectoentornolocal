@@ -1,6 +1,6 @@
 /**
  * Guardián: ninguna prueba puede usar la carpeta de datos real del usuario
- * (%LOCALAPPDATA%\WolfCoreDev en Windows, ~/Library/Application Support/WolfCoreDev en macOS,
+ * (%LOCALAPPDATA%\WolfCoreDev en Windows, ~/Library/WolfCoreDev en macOS,
  * $XDG_DATA_HOME/WolfCoreDev en Linux).
  *
  * 1. Si `WOLFCORE_DATOS` resuelve a la carpeta real, se aborta antes de correr nada.
@@ -32,7 +32,7 @@ function carpetasReales(): string[] {
   const local = env.WOLFCORE_LOCALAPPDATA_ORIGINAL || env.LOCALAPPDATA;
   if (local) lista.push(path.join(local, NOMBRE));
   lista.push(path.join(os.homedir(), 'AppData', 'Local', NOMBRE));
-  lista.push(path.join(os.homedir(), 'Library', 'Application Support', NOMBRE));
+  lista.push(path.join(os.homedir(), 'Library', NOMBRE));
   lista.push(
     path.join(
       env.WOLFCORE_XDG_ORIGINAL || env.XDG_DATA_HOME || path.join(os.homedir(), '.local', 'share'),

@@ -136,6 +136,35 @@ describe('lecturas de macOS', () => {
     expect(new Date(f!.inicioMs).getFullYear()).toBe(2026);
   });
 
+  it('ps de programas que reescriben su nombre (nginx, Redis) o largos', () => {
+    const l = (pid: number, comm: string): string =>
+      `  ${pid}     1   501  20480  1.5 Mon Dec 21 10:04:05 2026     ${comm}`;
+    const filas = interpretarPsMac(
+      [
+        l(10, 'nginx: master process /d/bin/nginx/1.31/nginx -p /d/run -c nginx.conf'),
+        l(11, '/d/bin/redis/8/redis-server 127.0.0.1:6379'),
+        l(12, '/Applications/WolfCore Dev.app/Contents/MacOS/WolfCore Dev'),
+        l(13, '/usr/libexec/UserEventAgentLargo'),
+        l(14, '-zsh'),
+      ].join('\n'),
+      '   10 nginx\n   11 redis-server\n   12 WolfCore Dev\n   13 UserEventAgentLa\n   14 zsh\n',
+    );
+    expect(filas.map((f) => [f.nombre, f.ruta])).toEqual([
+      ['nginx', null],
+      ['redis-server', '/d/bin/redis/8/redis-server'],
+      ['WolfCore Dev', '/Applications/WolfCore Dev.app/Contents/MacOS/WolfCore Dev'],
+      ['UserEventAgentLargo', '/usr/libexec/UserEventAgentLargo'],
+      ['zsh', null],
+    ]);
+  });
+
+  it('la hora de inicio en Linux aguanta un ajuste del reloj, no otro proceso', () => {
+    const p = new PlataformaLinux(async () => ({ codigo: 1, stdout: '', stderr: '' }));
+    expect(p.mismoInicio('1000000:55', '1001000:55')).toBe(true);
+    expect(p.mismoInicio('1000000:55', '1000000:56')).toBe(false);
+    expect(p.mismoInicio('1000000:55', '9000000:55')).toBe(false);
+  });
+
   it('lsof y netstat', () => {
     expect(
       interpretarLsof('p10\nn*:80\nn127.0.0.1:3306->127.0.0.1:50000\np11\nn[::1]:443\n'),

@@ -31,8 +31,15 @@ import { comillasSh, PlataformaUnix, type EscuchaTcp, type FilaProceso } from '.
 /**
  * `ps -axo pid=,ppid=,uid=,rss=,pcpu=,lstart=,comm=` en inglés. `lstart` son cinco palabras
  * («Mon Dec 21 10:04:05 2026») y `comm`, la ruta completa del programa (puede tener espacios).
+ *
+ * `comm` es lo que el programa dice de sí mismo y algunos lo reescriben («nginx: master process
+ * /…/nginx -c …», «/…/redis-server 127.0.0.1:6379»). `nombres` (`ps -axo pid=,ucomm=`) trae el que
+ * guarda el sistema, cortado a 16 letras.
  */
-export function interpretarPsMac(texto: string): FilaProceso[] {
+export function interpretarPsMac(texto: string, nombres = ''): FilaProceso[] {
+  const cortos = new Map(
+    [...nombres.matchAll(/^\s*(\d+)\s+(.+?)\s*$/gm)].map((m) => [Number(m[1]), m[2]!]),
+  );
   const res: FilaProceso[] = [];
   const forma =
     /^\s*(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+([\d.]+)\s+\w{3}\s+(\w{3}\s+\d{1,2}\s+\d{2}:\d{2}:\d{2}\s+\d{4})\s+(.+?)\s*$/;
@@ -40,7 +47,8 @@ export function interpretarPsMac(texto: string): FilaProceso[] {
     const m = forma.exec(l);
     if (!m) continue;
     const inicioMs = Date.parse(m[6]!);
-    const comm = m[7]!;
+    const corto = cortos.get(Number(m[1]));
+    const { ruta, nombre } = programaMac(m[7]!, corto);
     res.push({
       pid: Number(m[1]),
       ppid: Number(m[2]),
@@ -49,11 +57,24 @@ export function interpretarPsMac(texto: string): FilaProceso[] {
       cpu: Number(m[5]),
       inicio: `${inicioMs}:${m[1]}`,
       inicioMs,
-      ruta: comm.startsWith('/') ? comm : null,
-      nombre: path.posix.basename(comm),
+      ruta,
+      nombre,
     });
   }
   return res;
+}
+
+/** Ruta y nombre reales de lo que devuelve `comm`, con la ayuda del nombre corto del sistema. */
+function programaMac(comm: string, corto?: string): { ruta: string | null; nombre: string } {
+  const ruta = comm.startsWith('/') ? comm : null;
+  if (!corto || corto.length >= 15) {
+    return { ruta, nombre: ruta || !corto ? path.posix.basename(comm) : corto };
+  }
+  if (!ruta) return { ruta: null, nombre: corto };
+  // «/…/redis-server 127.0.0.1:6379»: la ruta acaba donde acaba el nombre.
+  const fin = ruta.indexOf(`/${corto} `);
+  const limpia = fin < 0 ? ruta : ruta.slice(0, fin + 1 + corto.length);
+  return { ruta: limpia, nombre: path.posix.basename(limpia) };
 }
 
 /** `lsof -nP -iTCP -Fpn`: `p<pid>` y, por cada socket, `n<local>` o `n<local>-><remoto>`. */
@@ -102,10 +123,28 @@ export class PlataformaMac extends PlataformaUnix {
 
   // ---- Procesos y puertos ----
 
-  protected async tabla(): Promise<FilaProceso[]> {
-    const t = await this.leer('ps', ['-axo', 'pid=,ppid=,uid=,rss=,pcpu=,lstart=,comm=']);
-    if (t === null) throw new Error('No se pudo leer la tabla de procesos.');
-    return interpretarPsMac(t);
+  protected async tabla(pid?: number): Promise<FilaProceso[]> {
+    const cuales = pid === undefined ? ['-ax'] : ['-p', String(pid)];
+    const [t, nombres] = await Promise.all([
+      this.leer('ps', [...cuales, '-o', 'pid=,ppid=,uid=,rss=,pcpu=,lstart=,comm=']),
+      this.leer('ps', [...cuales, '-o', 'pid=,ucomm=']),
+    ]);
+    if (t === null) {
+      // Con un solo PID, `ps` también falla cuando ese proceso ya no existe.
+      if (pid !== undefined) return [];
+      throw new Error('No se pudo leer la tabla de procesos.');
+    }
+    return interpretarPsMac(t, nombres ?? '');
+  }
+
+  /** El que reescribe su nombre (nginx) no dice su ruta: se mira qué archivo está ejecutando. */
+  override async rutaProceso(pid: number): Promise<string | null> {
+    const ruta = await super.rutaProceso(pid);
+    if (ruta !== null || !Number.isSafeInteger(pid) || pid <= 0) return ruta;
+    const r = await this.ejecutar('/usr/sbin/lsof', ['-a', '-p', String(pid), '-d', 'txt', '-Fn'], {
+      timeoutMs: 15_000,
+    });
+    return /^n(\/.+)$/m.exec(r.stdout)?.[1] ?? null;
   }
 
   protected async escuchas(): Promise<EscuchaTcp[]> {

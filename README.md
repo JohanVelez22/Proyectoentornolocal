@@ -126,7 +126,7 @@ También hay temas claros, y puede crear los suyos:
 
 Abra WolfCore Dev desde el menú de su sistema. La primera vez hay un recorrido de bienvenida y un asistente que prepara el entorno.
 
-Se necesita conexión a internet para descargar los servicios, abrir túneles o bajar modelos de IA; lo ya instalado y la pantalla **Herramientas** funcionan sin conexión. Los datos viven en `%LOCALAPPDATA%\WolfCoreDev` (Windows), `~/.local/share/WolfCoreDev` (Linux) o `~/Library/Application Support/WolfCoreDev` (macOS) y sus proyectos nunca se mueven de donde están.
+Se necesita conexión a internet para descargar los servicios, abrir túneles o bajar modelos de IA; lo ya instalado y la pantalla **Herramientas** funcionan sin conexión. Los datos viven en `%LOCALAPPDATA%\WolfCoreDev` (Windows), `~/.local/share/WolfCoreDev` (Linux) o `~/Library/WolfCoreDev` (macOS) y sus proyectos nunca se mueven de donde están.
 
 Si venía de la versión antigua «Entorno Local», ciérrela desde el icono de la bandeja (**Salir**) y desinstálela desde **Configuración → Aplicaciones**: la carpeta de datos se migra sola al abrir WolfCore Dev.
 

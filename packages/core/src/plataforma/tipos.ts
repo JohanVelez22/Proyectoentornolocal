@@ -772,6 +772,11 @@ export interface Plataforma extends Partial<CapacidadesPlataforma> {
    */
   inicioProceso?(pid: number): Promise<string | null>;
   /**
+   * Solo donde el nombre de un proceso no identifica a su programa (Linux y macOS): ¿estas dos
+   * horas de creación son del mismo proceso? Si existe, el supervisor reconoce por ella los suyos.
+   */
+  mismoInicio?(a: string, b: string): boolean;
+  /**
    * Ruta absoluta del ejecutable del proceso, o null si no existe o no se pudo leer. Sirve para
    * reconocer un proceso propio (dentro de la carpeta de datos) sin fiarse solo del nombre.
    */

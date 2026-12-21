@@ -2,6 +2,7 @@ import { readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { ErrorWolf } from '../../errores';
 import { existe } from '../archivos';
+import { separadorPath } from '../../plataforma/sistema';
 import { esPlantillaCli, PLANTILLAS_CLI, type DefPlantillaCli } from '../generadores/cli';
 import type { ImplementacionPaso } from '../pasos';
 import {
@@ -41,12 +42,16 @@ export function entornoGemas(
   carpeta: string,
 ): Record<string, string> {
   const gemas = path.join(carpeta, 'vendor', 'gems');
-  const clave = Object.keys(env).find((k) => k.toLowerCase() === 'path') ?? 'Path';
+  const clave =
+    Object.keys(env).find((k) => k.toLowerCase() === 'path') ??
+    (separadorPath() === ';' ? 'Path' : 'PATH');
   const actual = env[clave];
   return {
     GEM_HOME: gemas,
     GEM_PATH: gemas,
-    [clave]: actual ? `${path.join(gemas, 'bin')};${actual}` : path.join(gemas, 'bin'),
+    [clave]: actual
+      ? `${path.join(gemas, 'bin')}${separadorPath()}${actual}`
+      : path.join(gemas, 'bin'),
   };
 }
 
@@ -210,7 +215,9 @@ export function pasoGenerarConComando(d: DepsPasos): ImplementacionPaso {
     } catch (e) {
       if (def.runtime === 'ruby') {
         ctx.linea(
-          'Si el error habla de «extconf» o «native extensions», faltan las herramientas de compilación (Devkit): abra una terminal desde el proyecto, ejecute «ridk install» y reintente este paso.',
+          separadorPath() === ';'
+            ? 'Si el error habla de «extconf» o «native extensions», faltan las herramientas de compilación (Devkit): abra una terminal desde el proyecto, ejecute «ridk install» y reintente este paso.'
+            : 'Si el error habla de «extconf» o «native extensions», faltan las herramientas de compilación. En macOS se instalan ejecutando «xcode-select --install» en una terminal; en Linux vienen con Ruby: reinstálelo desde Versiones. Después, reintente este paso.',
         );
       }
       throw e;

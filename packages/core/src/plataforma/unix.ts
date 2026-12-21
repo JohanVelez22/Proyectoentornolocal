@@ -232,7 +232,8 @@ export abstract class PlataformaUnix implements PlataformaCompleta {
   // ---- Lo propio de cada sistema ----
 
   protected abstract readonly sistema: 'linux' | 'darwin';
-  protected abstract tabla(): Promise<FilaProceso[]>;
+  /** Todos los procesos, o solo el pedido (una lista vacía si no existe). */
+  protected abstract tabla(pid?: number): Promise<FilaProceso[]>;
   protected abstract escuchas(): Promise<EscuchaTcp[]>;
   /** Orden completa que pide permiso de administrador y corre `sh -c <script> sh <args…>`. */
   protected abstract ordenElevada(script: string, args: string[]): { cmd: string; args: string[] };
@@ -643,7 +644,7 @@ export abstract class PlataformaUnix implements PlataformaCompleta {
 
   private async fila(pid: number): Promise<FilaProceso | null> {
     if (!Number.isSafeInteger(pid) || pid <= 0) return null;
-    return (await this.tabla()).find((f) => f.pid === pid) ?? null;
+    return (await this.tabla(pid)).find((f) => f.pid === pid) ?? null;
   }
 
   async descendientes(pids: number[]): Promise<Map<number, number[]>> {
@@ -667,6 +668,10 @@ export abstract class PlataformaUnix implements PlataformaCompleta {
 
   async inicioDeProceso(pid: number): Promise<string | null> {
     return (await this.fila(pid))?.inicio ?? null;
+  }
+
+  mismoInicio(a: string, b: string): boolean {
+    return a === b;
   }
 
   inicioAnteriorA(inicio: string, instanteMs: number): boolean {
@@ -721,8 +726,13 @@ export abstract class PlataformaUnix implements PlataformaCompleta {
     const f = await this.fila(pid).catch(() => null);
     if (!f || pid === process.pid) return false;
     // El reloj de arranque del sistema tiene un segundo de precisión.
-    if (esperado && (f.ruta !== esperado.ruta || f.inicioMs < esperado.desdeMs - 2000))
+    // Un hijo directo ya es el que se acaba de lanzar, aunque su nombre sea el de su intérprete.
+    if (
+      esperado &&
+      ((f.ppid !== process.pid && f.ruta !== esperado.ruta) || f.inicioMs < esperado.desdeMs - 2000)
+    ) {
       return false;
+    }
     try {
       await this.lanzar(
         '/bin/sh',

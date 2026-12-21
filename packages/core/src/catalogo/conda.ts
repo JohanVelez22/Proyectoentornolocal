@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { chmod, mkdir, readdir, readFile, rm, stat, symlink } from 'node:fs/promises';
+import { chmod, mkdir, readdir, readFile, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { ErrorWolf } from '../errores';
 import type { IdCatalogo } from '../plataforma/tipos';
@@ -68,9 +68,17 @@ export function interpretarUrlConda(url: string): PaqueteConda | null {
 }
 
 /** Paquetes que acompañan al principal (se pide la misma versión con `=`). */
-const COMPANEROS: Partial<Record<ServicioInstalable, (version: string) => string[]>> = {
+const COMPANEROS: Partial<
+  Record<ServicioInstalable, (version: string, subdir: string) => string[]>
+> = {
   mysql: (v) => [`mysql-client=${v}`],
   python: () => ['pip'],
+  // Rails y muchas gemas compilan al instalarse, y este Ruby busca el compilador con el que se hizo.
+  // En macOS lo pone Apple (ver `compiladorDeRubyMac`).
+  ruby: (_v, subdir) =>
+    subdir.startsWith('linux-')
+      ? [`gcc_impl_${subdir}`, `gxx_impl_${subdir}`, 'make', 'pkg-config']
+      : ['pkg-config'],
 };
 /** Los que solo existen para algunas versiones: si no encajan, se instala sin ellos. */
 const OPCIONALES: Partial<Record<ServicioInstalable, string[]>> = { postgresql: ['pgvector'] };
@@ -249,7 +257,7 @@ export async function instalarConda(o: OpcionesInstalarConda): Promise<string> {
   ];
   const specs = [
     `${p.nombre}=${p.version}=${p.build}`,
-    ...(COMPANEROS[v.servicio]?.(p.version) ?? []),
+    ...(COMPANEROS[v.servicio]?.(p.version, p.subdir) ?? []),
   ];
   const correr = (args: string[]): Promise<Resultado> =>
     ejecutar(o.micromamba, args, {
@@ -299,7 +307,43 @@ export async function instalarConda(o: OpcionesInstalarConda): Promise<string> {
   }
   const raiz = path.join(o.stage, RAIZ_CONDA[v.servicio] ?? '');
   await crearEnlaces(raiz, ENLACES_UNIX[v.servicio] ?? []);
+  if (v.servicio === 'ruby' && p.subdir.startsWith('osx-')) await compiladorDeRubyMac(raiz);
   return raiz;
+}
+
+/** Herramienta de Apple que corresponde a cada una de las que busca Ruby. */
+const HERRAMIENTAS_APPLE: Readonly<Record<string, string>> = {
+  clang: 'clang',
+  'clang++': 'clang++',
+  'clang-cpp': 'clang -E',
+  ar: 'ar',
+  as: 'as',
+  ld: 'ld',
+  ranlib: 'ranlib',
+  strip: 'strip',
+};
+
+/**
+ * El Ruby de conda-forge llama a su compilador por su nombre completo
+ * (`arm64-apple-darwin20.0.0-clang`), que no existe en un Mac. Se dejan junto a `ruby` unos guiones
+ * con esos nombres que llaman al de Apple; si faltan las herramientas de línea de comandos, macOS
+ * mismo ofrece instalarlas.
+ */
+export async function compiladorDeRubyMac(raiz: string): Promise<void> {
+  const base = path.join(raiz, 'lib', 'ruby');
+  for (const v of await readdir(base).catch(() => [] as string[])) {
+    for (const a of await readdir(path.join(base, v)).catch(() => [] as string[])) {
+      if (!a.includes('darwin')) continue;
+      const t = await readFile(path.join(base, v, a, 'rbconfig.rb'), 'utf8').catch(() => '');
+      const prefijo = /CONFIG\["CC"\] = "([a-z0-9_]+-apple-darwin[0-9.]+-)clang"/.exec(t)?.[1];
+      if (!prefijo) continue;
+      for (const [nombre, real] of Object.entries(HERRAMIENTAS_APPLE)) {
+        const ruta = path.join(raiz, 'bin', `${prefijo}${nombre}`);
+        if (existsSync(ruta)) continue;
+        await writeFile(ruta, `#!/bin/sh\nexec /usr/bin/${real} "$@"\n`, { mode: 0o755 });
+      }
+    }
+  }
 }
 
 /** Crea los enlaces cuyo destino existe; nunca pisa nada. */

@@ -231,16 +231,36 @@ export class Supervisor {
     this.existePid = opts.existePid ?? pidExiste;
   }
 
-  /** ¿El proceso con ese PID es el ejecutable de `comando`? (sin nombre conocido, se acepta). */
-  private esNuestro(info: { vivo: boolean; ejecutable?: string }, comando: string): boolean {
+  /** ¿Las dos horas de creación son del mismo proceso? */
+  private mismaHora(a: string, b: string): boolean {
+    return this.plataforma.mismoInicio?.(a, b) ?? a === b;
+  }
+
+  /**
+   * ¿El proceso con ese PID es el que se lanzó? En Windows, por el ejecutable de `comando` (sin
+   * nombre conocido, se acepta). En Linux y macOS el nombre no sirve: `python` es un enlace a
+   * `python3.15`, un guion figura como su intérprete y nginx reescribe el suyo; ahí manda la hora
+   * de creación (`Plataforma.mismoInicio`).
+   */
+  private async esNuestro(pid: number, comando: string, creado: string | null): Promise<boolean> {
+    const info = await this.plataforma.procesoVivo(pid);
     if (!info.vivo) return false;
+    if (this.plataforma.mismoInicio) {
+      if (creado === null) return true;
+      const ahora = await this.horaCreacion(pid);
+      return ahora !== null && this.mismaHora(ahora, creado);
+    }
     if (info.ejecutable === undefined) return true;
     return info.ejecutable.toLowerCase() === nombreArchivoDeRuta(comando).toLowerCase();
   }
 
   /** Mata el árbol solo si el PID sigue siendo nuestro: un PID reutilizado es de otro programa. */
-  private async matarSiEsNuestro(pid: number, comando: string): Promise<void> {
-    if (!this.esNuestro(await this.plataforma.procesoVivo(pid), comando)) return;
+  private async matarSiEsNuestro(
+    pid: number,
+    comando: string,
+    creado: string | null,
+  ): Promise<void> {
+    if (!(await this.esNuestro(pid, comando, creado))) return;
     await this.plataforma.matarArbol(pid);
   }
 
@@ -386,7 +406,7 @@ export class Supervisor {
       this.hijos.delete(def.id);
       if (viejo !== null) {
         try {
-          await this.matarSiEsNuestro(viejo, actual.def.comando);
+          await this.matarSiEsNuestro(viejo, actual.def.comando, actual.creado);
         } catch (e) {
           console.error('No se pudo cerrar el proceso anterior:', e);
         }
@@ -425,7 +445,7 @@ export class Supervisor {
     entrada.pid = null;
     this.hijos.delete(id);
     try {
-      if (pid !== null) await this.matarSiEsNuestro(pid, entrada.def.comando);
+      if (pid !== null) await this.matarSiEsNuestro(pid, entrada.def.comando, entrada.creado);
     } finally {
       entrada.estado = 'apagado';
       entrada.mensaje = undefined;
@@ -502,9 +522,14 @@ export class Supervisor {
       // Pools de PHP (de rama y de sitio): php-cgi.exe es común (Laragon, XAMPP, Herd) y su PID
       // se reutiliza; sin la misma hora de creación no se adoptan (ni se matan después).
       if (r.id.startsWith('php-')) r.exigirInicio = true;
-      const info = await this.plataforma.procesoVivo(r.pid);
-      const esperado = path.basename(String(r.ejecutable)).toLowerCase();
-      if (!info.vivo || info.ejecutable?.toLowerCase() !== esperado) continue;
+      const porHora = this.plataforma.mismoInicio !== undefined;
+      if (porHora) {
+        if (!r.creado || !(await this.esNuestro(r.pid, r.ejecutable, r.creado))) continue;
+      } else {
+        const info = await this.plataforma.procesoVivo(r.pid);
+        const esperado = path.basename(String(r.ejecutable)).toLowerCase();
+        if (!info.vivo || info.ejecutable?.toLowerCase() !== esperado) continue;
+      }
       const insp = infos?.get(r.pid);
       if (insp && insp.privilegio !== 'usuario') {
         // Elevado o de otra cuenta: la app (sin elevar) no lo podría detener. Ni se adopta ni se
@@ -525,6 +550,7 @@ export class Supervisor {
       // (los de `exigirInicio` siguen su propio camino, más abajo, hacia el cierre de huérfanos).
       if (
         insp &&
+        !porHora &&
         !r.exigirInicio &&
         ((typeof r.creado === 'string' && insp.creado !== null && insp.creado !== r.creado) ||
           (insp.ruta !== null &&
@@ -534,7 +560,11 @@ export class Supervisor {
         continue;
       }
       // PID reutilizado por otro proceso del mismo ejecutable: se olvida, sin matarlo.
-      if (r.exigirInicio && (!r.creado || (await this.horaCreacion(r.pid)) !== r.creado)) {
+      if (
+        !porHora &&
+        r.exigirInicio &&
+        (!r.creado || (await this.horaCreacion(r.pid)) !== r.creado)
+      ) {
         sinAdoptar.push(r);
         continue;
       }
@@ -824,15 +854,15 @@ export class Supervisor {
       for (const entrada of [...this.entradas.values()]) {
         const pid = entrada.pid;
         if (pid === null || entrada.detenido) continue;
-        const info = await this.plataforma.procesoVivo(pid);
+        const nuestro = await this.esNuestro(pid, entrada.def.comando, entrada.creado);
         if (entrada.pid !== pid || entrada.detenido) continue;
         // Un PID que ahora es de otro ejecutable (reutilizado) cuenta como muerto: nunca se toca.
-        if (!this.esNuestro(info, entrada.def.comando)) {
+        if (!nuestro) {
           this.alMorir(entrada, pid, null);
           continue;
         }
         // No se pudo leer la hora de creación al lanzar: se reintenta mientras viva.
-        if (entrada.def.exigirInicio && entrada.creado === null) {
+        if (entrada.creado === null && (entrada.def.exigirInicio || this.plataforma.mismoInicio)) {
           const creado = await this.horaCreacion(pid);
           if (entrada.pid !== pid || entrada.detenido) continue;
           if (creado !== null) {

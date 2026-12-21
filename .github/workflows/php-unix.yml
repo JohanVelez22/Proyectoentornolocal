@@ -33,6 +33,8 @@ jobs:
       GITHUB_TOKEN: ${{ github.token }}
       GH_TOKEN: ${{ github.token }}
       SPC_LIBC: glibc
+      # La última estable: sin fijarla, spc toma la rama de desarrollo (una alfa que ya no admite 8.1).
+      XDEBUG: '3.5.3'
       EXTS: apcu,bcmath,bz2,calendar,ctype,curl,dom,exif,fileinfo,filter,ftp,gd,gmp,iconv,intl,mbregex,mbstring,mysqli,mysqlnd,opcache,openssl,pcntl,pdo,pdo_mysql,pdo_pgsql,pdo_sqlite,pgsql,phar,posix,readline,redis,session,shmop,simplexml,soap,sockets,sodium,sqlite3,sysvsem,sysvshm,tokenizer,xml,xmlreader,xmlwriter,xsl,zip,zlib
     steps:
       - name: Herramienta de compilación, con su huella
@@ -46,7 +48,7 @@ jobs:
           echo "$sha  spc.tgz" | shasum -a 256 -c -
           tar -xzf spc.tgz && chmod +x spc && ./spc --version
       - run: ./spc doctor --auto-fix
-      - run: ./spc download --with-php=${{ matrix.php }} --for-extensions="$EXTS,xdebug" --prefer-pre-built --retry=5
+      - run: ./spc download --with-php=${{ matrix.php }} --for-extensions="$EXTS,xdebug" --custom-git="xdebug:$XDEBUG:https://github.com/xdebug/xdebug.git" --prefer-pre-built --retry=5
       - run: ./spc build "$EXTS" --build-shared=xdebug --build-cli --build-fpm --with-suggested-libs
       - name: Empaquetar y comprobar
         shell: bash
@@ -55,8 +57,9 @@ jobs:
           cp source/php-src/php.ini-development source/php-src/LICENSE p/
           cp buildroot/modules/xdebug.so p/ext/
           p/php -v; p/php-fpm -v
-          p/php -d "zend_extension=$PWD/p/ext/xdebug.so" -r 'echo "xdebug ", phpversion("xdebug"), PHP_EOL;' | grep 'xdebug [0-9]'
+          p/php -d "zend_extension=$PWD/p/ext/xdebug.so" -r 'echo "xdebug ", phpversion("xdebug"), PHP_EOL;' | grep -x "xdebug $XDEBUG"
           p/php -r 'foreach (["mysqli","pdo_mysql","pdo_pgsql","pdo_sqlite","gd","intl","mbstring","curl","openssl","zip","sodium","redis","Zend OPcache"] as $e) if (!extension_loaded($e)) { echo "falta $e\n"; exit(1); }'
+          p/php -r 'foreach (get_loaded_extensions() as $e) if (preg_match("/alpha|beta|rc|dev/i", (string) phpversion($e))) { echo $e, " ", phpversion($e), " no es estable\n"; exit(1); }'
           v=$(p/php -r 'echo PHP_VERSION;')
           tar -C p -czf "php-$v-${{ matrix.sis.id }}.tar.gz" .
           shasum -a 256 php-*.tar.gz; ls -la p p/ext php-*.tar.gz
@@ -67,4 +70,4 @@ jobs:
           retention-days: 30
       - name: Registro si falla
         if: failure()
-        run: tail -150 log/spc.output.log log/spc.shell.log || true
+        run: for f in log/spc.output.log log/spc.shell.log; do tail -n 150 "$f"; done || true

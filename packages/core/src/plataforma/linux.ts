@@ -229,9 +229,17 @@ export class PlataformaLinux extends PlataformaUnix {
     return this.arranqueMs;
   }
 
-  protected async tabla(): Promise<FilaProceso[]> {
+  /** `ms:marcas`. El reloj del equipo se puede ajustar en caliente: mandan las marcas. */
+  override mismoInicio(a: string, b: string): boolean {
+    const [msA, marcasA] = a.split(':');
+    const [msB, marcasB] = b.split(':');
+    return marcasA === marcasB && Math.abs(Number(msA) - Number(msB)) < 5 * 60_000;
+  }
+
+  protected async tabla(pid?: number): Promise<FilaProceso[]> {
     const base = await this.arranque();
-    const pids = (await readdir('/proc')).filter((n) => /^\d+$/.test(n));
+    const pids =
+      pid === undefined ? (await readdir('/proc')).filter((n) => /^\d+$/.test(n)) : [String(pid)];
     const filas = await Promise.all(
       pids.map(async (n): Promise<FilaProceso | null> => {
         try {

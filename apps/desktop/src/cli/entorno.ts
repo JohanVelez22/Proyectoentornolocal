@@ -18,7 +18,7 @@ function carpetaPorDefecto(env: NodeJS.ProcessEnv, plataforma: NodeJS.Platform):
     return path.win32.join(local, NOMBRE_CARPETA);
   }
   if (plataforma === 'darwin') {
-    return path.posix.join(os.homedir(), 'Library', 'Application Support', NOMBRE_CARPETA);
+    return path.posix.join(os.homedir(), 'Library', NOMBRE_CARPETA);
   }
   const datos = env.XDG_DATA_HOME ?? path.posix.join(os.homedir(), '.local', 'share');
   return path.posix.join(datos, NOMBRE_CARPETA);

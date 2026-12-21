@@ -644,15 +644,18 @@ try {
     }
     const script = usarOut
       ? path.join(DESKTOP, 'out', 'cli', 'wolf.cjs')
-      : path.join(
-          ...(process.platform === 'darwin'
-            ? [path.dirname(exe), '..', 'Resources']
-            : [path.dirname(exe), 'resources']),
-          'app.asar',
-          'out',
-          'cli',
-          'wolf.cjs',
-        );
+      : exe.endsWith('.AppImage')
+        ? // Va dentro del propio archivo: se usa la copia que la app deja para la terminal.
+          path.join(datos, 'bin', 'cli', 'wolf.cjs')
+        : path.join(
+            ...(process.platform === 'darwin'
+              ? [path.dirname(exe), '..', 'Resources']
+              : [path.dirname(exe), 'resources']),
+            'app.asar',
+            'out',
+            'cli',
+            'wolf.cjs',
+          );
     const salidaCli = execFileSync(exe, [script, 'status', '--json'], {
       encoding: 'utf8',
       windowsHide: true,

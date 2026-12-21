@@ -8,6 +8,7 @@ import type { VersionDisponible } from '../src/catalogo/catalogo';
 import {
   BASE_CONDA,
   bytesPorBajar,
+  compiladorDeRubyMac,
   instalarConda,
   interpretarUrlConda,
   MICROMAMBA,
@@ -175,5 +176,24 @@ describe('Instalar con micromamba', () => {
       readFileSync(new URL('../src/catalogo/phpUnix.json', import.meta.url), 'utf8'),
     ) as { etiqueta: string };
     expect(d.etiqueta).toMatch(/^php-unix-\d+$/);
+  });
+});
+
+describe('Ruby en macOS', () => {
+  it('deja junto a ruby el compilador de Apple con el nombre que Ruby busca', async () => {
+    const raiz = mkdtempSync(path.join(os.tmpdir(), 'wolf-ruby-'));
+    const conf = path.join(raiz, 'lib', 'ruby', '4.0.0', 'arm64-darwin20');
+    mkdirSync(conf, { recursive: true });
+    mkdirSync(path.join(raiz, 'bin'));
+    writeFileSync(
+      path.join(conf, 'rbconfig.rb'),
+      'CONFIG["CC_WRAPPER"] = ""\nCONFIG["CC"] = "arm64-apple-darwin20.0.0-clang"\n',
+    );
+    await compiladorDeRubyMac(raiz);
+    const leer = (n: string): string =>
+      readFileSync(path.join(raiz, 'bin', `arm64-apple-darwin20.0.0-${n}`), 'utf8');
+    expect(leer('clang')).toBe('#!/bin/sh\nexec /usr/bin/clang "$@"\n');
+    expect(leer('clang-cpp')).toContain('/usr/bin/clang -E "$@"');
+    rmSync(raiz, { recursive: true, force: true });
   });
 });

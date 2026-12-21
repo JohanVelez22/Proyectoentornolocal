@@ -5,7 +5,7 @@ import { rutaBasePorDefecto } from '../src/rutas';
 import { CARPETAS_DATOS_REALES } from './soporte/guardian-datos-reales';
 
 describe('guardián de la carpeta de datos real', () => {
-  // En macOS la ruta por defecto sale de os.homedir() (Library/Application Support), que el guardián
+  // En macOS la ruta por defecto sale de os.homedir() (Library), que el guardián
   // no redirige (cambiar HOME afectaría a git y a las herramientas). El núcleo aún no soporta macOS:
   // se cubrirá en la Etapa E.
   it.skipIf(process.platform === 'darwin')(

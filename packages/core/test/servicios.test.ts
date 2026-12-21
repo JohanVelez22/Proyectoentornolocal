@@ -260,7 +260,14 @@ describe('ServicioNginx', () => {
     expect(llamadas[0]!.args).toEqual(['-t', '-p', bin, '-c', `${rutas.nginxConf()}.nuevo`]);
     const d = iniciados[0]!;
     expect(d.id).toBe('nginx');
-    expect(d.args).toEqual(['-p', bin, '-c', rutas.nginxConf()]);
+    expect(d.args).toEqual([
+      '-p',
+      bin,
+      '-c',
+      rutas.nginxConf(),
+      // Fuera de Windows, en primer plano: si no, el supervisor pierde su PID.
+      ...(process.platform === 'win32' ? [] : ['-g', 'daemon off;']),
+    ]);
     expect(d.puerto).toBe(80);
     expect(d.reiniciar).toBe(true);
     expect(d.log).toBe(rutas.logs('nginx.log'));

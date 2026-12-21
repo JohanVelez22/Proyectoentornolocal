@@ -52,7 +52,7 @@ En macOS la aplicación avisa de las versiones nuevas y abre su página, pero se
 
 Todo lo demás de este manual vale igual. Estas son las diferencias:
 
-- **Carpeta de datos:** `~/.local/share/WolfCoreDev` en Linux y `~/Library/Application Support/WolfCoreDev` en macOS.
+- **Carpeta de datos:** `~/.local/share/WolfCoreDev` en Linux y `~/Library/WolfCoreDev` en macOS.
 - **Programas:** salen de sus fuentes oficiales para cada sistema. PHP no publica programas ya compilados para Linux ni macOS, así que los compila WolfCore Dev desde el código oficial de php.net y los publica con su huella. No existen para esos sistemas **Apache Lounge** ni **Papercut**; en macOS tampoco **MariaDB** ni **smtp4dev**. La pantalla **Servicios** dice cuáles faltan en el suyo.
 - **Aplicaciones del sistema** (Docker, editores, agentes con ventana…): se instalan con `apt`, `dnf`, `pacman` o Homebrew. WolfCore Dev abre la terminal con la orden escrita y usted la confirma.
 - **Lo que es de Windows** (WSL, Windows Sandbox, la edición de Windows, PowerShell 7) no se muestra. En su lugar está la **Máquina desechable** (ver [10 · Herramientas](10-herramientas.md)).
