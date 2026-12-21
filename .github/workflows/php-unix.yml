@@ -50,6 +50,9 @@ jobs:
           tar -xzf spc.tgz && chmod +x spc && ./spc --version
       - run: ./spc doctor --auto-fix
       - run: ./spc download --with-php=${{ matrix.php }} --for-extensions="$EXTS,xdebug" --custom-git="xdebug:$XDEBUG:https://github.com/xdebug/xdebug.git" --custom-url="redis:https://pecl.php.net/get/redis-$REDIS.tgz" --prefer-pre-built --retry=5
+      # PHP 8.1 define funciones con la sintaxis antigua de C, que el Clang actual (C23) ya no acepta.
+      - if: matrix.php == '8.1' && startsWith(matrix.sis.id, 'mac')
+        run: echo "SPC_CMD_VAR_PHP_MAKE_EXTRA_CFLAGS=-g -fstack-protector-strong -fpic -fpie -Werror=unknown-warning-option --target=$(uname -m)-apple-darwin -Os -std=gnu17" >> "$GITHUB_ENV"
       - run: ./spc build "$EXTS" --build-shared=xdebug --build-cli --build-fpm --with-suggested-libs
       - name: Empaquetar y comprobar
         shell: bash
