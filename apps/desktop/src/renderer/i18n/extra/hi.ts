@@ -2821,8 +2821,9 @@ export const hiExtra: TextosParciales = {
         descripcion: 'Linux वितरण और उनके भीतर टर्मिनल।',
       },
       windowsSandbox: {
-        nombre: 'Windows Sandbox',
-        descripcion: 'एक अस्थायी Windows में कुछ आज़माएँ, जो बंद करते ही मिट जाता है।',
+        nombre: 'टेस्ट मशीन',
+        descripcion:
+          'एक डिस्पोज़ेबल मशीन में कुछ आज़माएँ जो बंद करते ही मिट जाती है। Windows पर Windows Sandbox, Linux पर QEMU और macOS पर UTM या QEMU।',
       },
       edicionWindows: {
         nombre: 'Home से Pro',

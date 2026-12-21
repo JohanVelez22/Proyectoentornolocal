@@ -2291,7 +2291,7 @@ export const de: TextosParciales = {
     confirmar: 'hosts ändern und speichern',
   },
   sandbox: {
-    etiqueta: 'Windows-Sandbox',
+    etiqueta: 'Testmaschine',
     resumen: 'Projekt in einer Wegwerf-Maschine testen',
     noDisponible: 'Auf diesem Computer nicht verfügbar',
     mostrar: 'Optionen',
@@ -2314,20 +2314,21 @@ export const de: TextosParciales = {
       'Mit Netzwerk kann alles, was Sie darin ausführen, sich mit dem Internet und Ihrem lokalen Netz verbinden. Nur aktivieren, wenn Sie es brauchen.',
     verConfiguracion: 'Konfiguration anzeigen (.wsb)',
     ocultarConfiguracion: 'Konfiguration ausblenden',
-    abrir: 'In Windows-Sandbox öffnen',
-    confirmarTitulo: 'In Windows-Sandbox öffnen?',
+    abrir: 'In der Testmaschine öffnen',
+    confirmarTitulo: 'In der Testmaschine öffnen?',
     confirmarTexto: (proyecto: string) =>
       `Windows-Sandbox wird mit dem Ordner von „${proyecto}“ schreibgeschützt geöffnet.`,
     confirmarSinRed: 'Ohne Netzwerkzugriff.',
     confirmarConRed:
       'MIT Netzwerkzugriff: Was Sie darin ausführen, kann sich mit dem Internet und Ihrem lokalen Netz verbinden.',
-    abriendo: 'Windows-Sandbox wird geöffnet…',
+    abriendo: 'Testmaschine wird geöffnet…',
     motivos: {
       'edicion-home':
         'Windows-Sandbox gibt es nur in Windows Pro, Enterprise und Education. Ihr Computer hat Windows Home, dort ist sie nicht verfügbar.',
       'no-activada':
         'Windows-Sandbox ist auf diesem Computer nicht aktiviert. Sie erfordert Windows Pro, Enterprise oder Education, aktivierte Virtualisierung und das Feature „Windows-Sandbox“ in den Windows-Features.',
-      'no-windows': 'Windows-Sandbox gibt es nur unter Windows.',
+      'no-windows':
+        'Unter Linux und macOS nutzt die Testmaschine QEMU (oder UTM auf dem Mac) und kommt mit der Version für diese Systeme.',
     },
   },
   bajoDemanda: {

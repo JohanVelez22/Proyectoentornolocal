@@ -2203,7 +2203,7 @@ export const uk: TextosParciales = {
     confirmar: 'Змінити hosts і зберегти',
   },
   sandbox: {
-    etiqueta: 'Пісочниця Windows',
+    etiqueta: 'Тестова машина',
     resumen: 'Перевірте проєкт на одноразовій машині',
     noDisponible: 'Недоступна на цьому комп’ютері',
     mostrar: 'Параметри',
@@ -2226,20 +2226,21 @@ export const uk: TextosParciales = {
       'З мережею все, що ви запускаєте всередині, може підключатися до інтернету й вашої локальної мережі. Вмикайте лише за потреби.',
     verConfiguracion: 'Показати конфігурацію (.wsb)',
     ocultarConfiguracion: 'Сховати конфігурацію',
-    abrir: 'Відкрити в пісочниці Windows',
-    confirmarTitulo: 'Відкрити в пісочниці Windows?',
+    abrir: 'Відкрити в тестовій машині',
+    confirmarTitulo: 'Відкрити в тестовій машині?',
     confirmarTexto: (proyecto: string) =>
       `Пісочниця Windows відкриється з папкою «${proyecto}» лише для читання.`,
     confirmarSinRed: 'Без доступу до мережі.',
     confirmarConRed:
       'З ДОСТУПОМ до мережі: усе, що ви запустите всередині, зможе підключатися до інтернету й вашої локальної мережі.',
-    abriendo: 'Відкривається пісочниця Windows…',
+    abriendo: 'Відкривається тестова машина…',
     motivos: {
       'edicion-home':
         'Пісочниця Windows є лише у Windows Pro, Enterprise і Education. На вашому комп’ютері Windows Home, де вона недоступна.',
       'no-activada':
         'Пісочницю Windows не ввімкнено на цьому комп’ютері. Потрібні Windows Pro, Enterprise або Education, увімкнена віртуалізація та компонент «Пісочниця Windows», увімкнений у компонентах Windows.',
-      'no-windows': 'Пісочниця Windows є лише у Windows.',
+      'no-windows':
+        'У Linux і macOS тестова машина використовує QEMU (або UTM на Mac) і з’явиться у версії для цих систем.',
     },
   },
   bajoDemanda: {

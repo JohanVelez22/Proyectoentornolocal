@@ -2940,8 +2940,9 @@ export const trExtra: TextosParciales = {
         descripcion: 'Linux dağıtımları ve içlerinde bir terminal.',
       },
       windowsSandbox: {
-        nombre: 'Windows Sandbox',
-        descripcion: 'Bir şeyi, kapatınca silinen tek kullanımlık bir Windows’ta deneyin.',
+        nombre: 'Test makinesi',
+        descripcion:
+          'Kapatınca silinen tek kullanımlık bir makinede deneyin. Windows’ta Windows Sandbox, Linux’ta QEMU, macOS’ta UTM veya QEMU kullanılır.',
       },
       edicionWindows: {
         nombre: "Home'dan Pro'ya",

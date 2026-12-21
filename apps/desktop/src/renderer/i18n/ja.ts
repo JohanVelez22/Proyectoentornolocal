@@ -2230,7 +2230,7 @@ export const ja: TextosParciales = {
     confirmar: 'hosts を変更して保存',
   },
   sandbox: {
-    etiqueta: 'Windows サンドボックス',
+    etiqueta: 'テストマシン',
     resumen: '使い捨てのマシンでプロジェクトを試す',
     noDisponible: 'このコンピューターでは利用できません',
     mostrar: 'オプション',
@@ -2253,20 +2253,21 @@ export const ja: TextosParciales = {
       'ネットワークを有効にすると、中で実行したものがインターネットとローカル ネットワークに接続できます。必要なときだけ有効にしてください。',
     verConfiguracion: '構成を表示 (.wsb)',
     ocultarConfiguracion: '構成を隠す',
-    abrir: 'Windows サンドボックスで開く',
-    confirmarTitulo: 'Windows サンドボックスで開きますか？',
+    abrir: 'テストマシンで開く',
+    confirmarTitulo: 'テストマシンで開きますか？',
     confirmarTexto: (proyecto: string) =>
       `「${proyecto}」のフォルダーを読み取り専用にして Windows サンドボックスを開きます。`,
     confirmarSinRed: 'ネットワーク アクセスなし。',
     confirmarConRed:
       'ネットワーク アクセスあり: 中で実行したものがインターネットとローカル ネットワークに接続できます。',
-    abriendo: 'Windows サンドボックスを開いています…',
+    abriendo: 'テストマシンを開いています…',
     motivos: {
       'edicion-home':
         'Windows サンドボックスは Windows Pro、Enterprise、Education にのみあります。このコンピューターは Windows Home のため利用できません。',
       'no-activada':
         'このコンピューターでは Windows サンドボックスが有効になっていません。Windows Pro、Enterprise、Education のいずれか、仮想化の有効化、および Windows の機能で「Windows サンドボックス」の有効化が必要です。',
-      'no-windows': 'Windows サンドボックスは Windows にのみあります。',
+      'no-windows':
+        'Linux と macOS のテストマシンは QEMU（Mac では UTM も）を使い、それらのシステム向け版で提供されます。',
     },
   },
   bajoDemanda: {

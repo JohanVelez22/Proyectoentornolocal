@@ -2214,7 +2214,7 @@ export const id: TextosParciales = {
     confirmar: 'Ubah hosts dan simpan',
   },
   sandbox: {
-    etiqueta: 'Windows Sandbox',
+    etiqueta: 'Mesin uji',
     resumen: 'Uji proyek di mesin sekali pakai',
     noDisponible: 'Tidak tersedia di komputer ini',
     mostrar: 'Opsi',
@@ -2237,20 +2237,21 @@ export const id: TextosParciales = {
       'Dengan jaringan aktif, apa pun yang Anda jalankan di dalamnya dapat terhubung ke internet dan jaringan lokal Anda. Aktifkan hanya jika perlu.',
     verConfiguracion: 'Lihat konfigurasi (.wsb)',
     ocultarConfiguracion: 'Sembunyikan konfigurasi',
-    abrir: 'Buka di Windows Sandbox',
-    confirmarTitulo: 'Buka di Windows Sandbox?',
+    abrir: 'Buka di mesin uji',
+    confirmarTitulo: 'Buka di mesin uji?',
     confirmarTexto: (proyecto: string) =>
       `Windows Sandbox akan dibuka dengan folder “${proyecto}” hanya-baca.`,
     confirmarSinRed: 'Tanpa akses jaringan.',
     confirmarConRed:
       'DENGAN akses jaringan: apa pun yang Anda jalankan di dalamnya dapat terhubung ke internet dan jaringan lokal Anda.',
-    abriendo: 'Membuka Windows Sandbox…',
+    abriendo: 'Membuka mesin uji…',
     motivos: {
       'edicion-home':
         'Windows Sandbox hanya ada di Windows Pro, Enterprise, dan Education. Komputer Anda memakai Windows Home, yang tidak menyediakannya.',
       'no-activada':
         'Windows Sandbox belum aktif di komputer ini. Diperlukan Windows Pro, Enterprise, atau Education, virtualisasi aktif, dan fitur “Windows Sandbox” diaktifkan di Fitur Windows.',
-      'no-windows': 'Windows Sandbox hanya ada di Windows.',
+      'no-windows':
+        'Di Linux dan macOS mesin uji memakai QEMU (atau UTM di Mac) dan hadir bersama versi untuk sistem tersebut.',
     },
   },
   bajoDemanda: {

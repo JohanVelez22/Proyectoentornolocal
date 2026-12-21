@@ -3246,7 +3246,7 @@ export const en: Textos = {
     errorCargar: "Couldn't read the test status",
   },
   sandbox: {
-    etiqueta: 'Windows Sandbox',
+    etiqueta: 'Test machine',
     resumen: 'Try the project in a disposable machine',
     noDisponible: 'Not available on this computer',
     mostrar: 'Options',
@@ -3269,20 +3269,21 @@ export const en: Textos = {
       'With the network on, whatever you run inside can connect to the internet and your local network. Turn it on only if you need it.',
     verConfiguracion: 'View configuration (.wsb)',
     ocultarConfiguracion: 'Hide configuration',
-    abrir: 'Open in Windows Sandbox',
-    confirmarTitulo: 'Open in Windows Sandbox?',
+    abrir: 'Open in the test machine',
+    confirmarTitulo: 'Open in the test machine?',
     confirmarTexto: (proyecto: string) =>
       `Windows Sandbox will open with the folder of “${proyecto}” read-only.`,
     confirmarSinRed: 'No network access.',
     confirmarConRed:
       'WITH network access: whatever you run inside can connect to the internet and your local network.',
-    abriendo: 'Opening Windows Sandbox…',
+    abriendo: 'Opening the test machine…',
     motivos: {
       'edicion-home':
         'Windows Sandbox only exists in Windows Pro, Enterprise and Education. Your computer has Windows Home, where it is not available.',
       'no-activada':
         'Windows Sandbox is not enabled on this computer. It requires Windows Pro, Enterprise or Education, virtualization enabled and the “Windows Sandbox” feature turned on in Windows Features.',
-      'no-windows': 'Windows Sandbox only exists on Windows.',
+      'no-windows':
+        'On Linux and macOS the test machine uses QEMU (or UTM on Mac) and comes with the version for those systems.',
     },
   },
   bajoDemanda: {
@@ -6017,8 +6018,9 @@ export const en: Textos = {
         descripcion: 'Linux distributions and a terminal inside them.',
       },
       windowsSandbox: {
-        nombre: 'Windows Sandbox',
-        descripcion: 'Try something in a disposable Windows that is wiped when you close it.',
+        nombre: 'Test machine',
+        descripcion:
+          'Try something in a disposable machine that is wiped when you close it. On Windows it uses Windows Sandbox; on Linux, QEMU; on macOS, UTM or QEMU.',
       },
       edicionWindows: {
         nombre: 'Home to Pro',

@@ -3276,7 +3276,7 @@ export const pt: Textos = {
     errorCargar: 'Não foi possível ler o estado dos testes',
   },
   sandbox: {
-    etiqueta: 'Windows Sandbox',
+    etiqueta: 'Máquina de testes',
     resumen: 'Teste o projeto numa máquina descartável',
     noDisponible: 'Não disponível neste computador',
     mostrar: 'Opções',
@@ -3299,20 +3299,21 @@ export const pt: Textos = {
       'Com a rede ativada, o que executar lá dentro pode ligar-se à internet e à sua rede local. Ative-a só se precisar.',
     verConfiguracion: 'Ver configuração (.wsb)',
     ocultarConfiguracion: 'Ocultar configuração',
-    abrir: 'Abrir no Windows Sandbox',
-    confirmarTitulo: 'Abrir no Windows Sandbox?',
+    abrir: 'Abrir na máquina de testes',
+    confirmarTitulo: 'Abrir na máquina de testes?',
     confirmarTexto: (proyecto: string) =>
       `O Windows Sandbox vai abrir com a pasta de «${proyecto}» só de leitura.`,
     confirmarSinRed: 'Sem acesso à rede.',
     confirmarConRed:
       'COM acesso à rede: o que executar lá dentro poderá ligar-se à internet e à sua rede local.',
-    abriendo: 'A abrir o Windows Sandbox…',
+    abriendo: 'Abrindo a máquina de testes…',
     motivos: {
       'edicion-home':
         'O Windows Sandbox só existe no Windows Pro, Enterprise e Education. O seu computador tem Windows Home, onde não está disponível.',
       'no-activada':
         'O Windows Sandbox não está ativado neste computador. Requer Windows Pro, Enterprise ou Education, a virtualização ativada e a funcionalidade «Windows Sandbox» ativada nas Funcionalidades do Windows.',
-      'no-windows': 'O Windows Sandbox só existe no Windows.',
+      'no-windows':
+        'No Linux e no macOS a máquina de testes usa QEMU (ou UTM no Mac) e chega com a versão para esses sistemas.',
     },
   },
   bajoDemanda: {
@@ -6066,8 +6067,9 @@ export const pt: Textos = {
         descripcion: 'Distribuições Linux e um terminal dentro delas.',
       },
       windowsSandbox: {
-        nombre: 'Windows Sandbox',
-        descripcion: 'Testar algo em um Windows descartável que é apagado ao fechar.',
+        nombre: 'Máquina de testes',
+        descripcion:
+          'Testar algo numa máquina descartável que se apaga ao fechá-la. No Windows usa o Windows Sandbox; no Linux, QEMU; no macOS, UTM ou QEMU.',
       },
       edicionWindows: {
         nombre: 'Home para Pro',

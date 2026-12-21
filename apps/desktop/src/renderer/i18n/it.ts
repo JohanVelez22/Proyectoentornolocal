@@ -2246,7 +2246,7 @@ export const it: TextosParciales = {
     confirmar: 'Modifica hosts e salva',
   },
   sandbox: {
-    etiqueta: 'Windows Sandbox',
+    etiqueta: 'Macchina di prova',
     resumen: 'Provi il progetto in una macchina usa e getta',
     noDisponible: 'Non disponibile su questo computer',
     mostrar: 'Opzioni',
@@ -2269,20 +2269,21 @@ export const it: TextosParciales = {
       "Con la rete attiva, ciò che esegue all'interno può collegarsi a internet e alla Sua rete locale. La attivi solo se serve.",
     verConfiguracion: 'Vedi configurazione (.wsb)',
     ocultarConfiguracion: 'Nascondi configurazione',
-    abrir: 'Apri in Windows Sandbox',
-    confirmarTitulo: 'Aprire in Windows Sandbox?',
+    abrir: 'Apri nella macchina di prova',
+    confirmarTitulo: 'Aprire nella macchina di prova?',
     confirmarTexto: (proyecto: string) =>
       `Windows Sandbox si aprirà con la cartella di «${proyecto}» in sola lettura.`,
     confirmarSinRed: 'Senza accesso alla rete.',
     confirmarConRed:
       "CON accesso alla rete: ciò che esegue all'interno potrà collegarsi a internet e alla Sua rete locale.",
-    abriendo: 'Apertura di Windows Sandbox…',
+    abriendo: 'Apertura della macchina di prova…',
     motivos: {
       'edicion-home':
         'Windows Sandbox esiste solo in Windows Pro, Enterprise ed Education. Il Suo computer ha Windows Home, dove non è disponibile.',
       'no-activada':
         'Windows Sandbox non è attivato su questo computer. Richiede Windows Pro, Enterprise o Education, la virtualizzazione abilitata e la funzionalità «Sandbox di Windows» attivata in Funzionalità di Windows.',
-      'no-windows': 'Windows Sandbox esiste solo su Windows.',
+      'no-windows':
+        'Su Linux e macOS la macchina di prova usa QEMU (o UTM su Mac) e arriva con la versione per quei sistemi.',
     },
   },
   bajoDemanda: {

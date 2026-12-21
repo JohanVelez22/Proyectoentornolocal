@@ -2896,8 +2896,9 @@ export const koExtra: TextosParciales = {
         descripcion: 'Linux 배포판과 그 안의 터미널.',
       },
       windowsSandbox: {
-        nombre: 'Windows Sandbox',
-        descripcion: '닫으면 지워지는 일회용 Windows에서 무언가를 시험합니다.',
+        nombre: '테스트 머신',
+        descripcion:
+          '닫으면 지워지는 일회용 머신에서 시험해 보세요. Windows에서는 Windows Sandbox, Linux에서는 QEMU, macOS에서는 UTM 또는 QEMU를 씁니다.',
       },
       edicionWindows: {
         nombre: 'Home에서 Pro로',

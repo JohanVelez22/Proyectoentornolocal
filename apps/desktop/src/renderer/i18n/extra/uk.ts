@@ -2970,8 +2970,9 @@ export const ukExtra: TextosParciales = {
         descripcion: 'Дистрибутиви Linux і термінал усередині них.',
       },
       windowsSandbox: {
-        nombre: 'Windows Sandbox',
-        descripcion: 'Перевірити щось в одноразовій Windows, яка стирається після закриття.',
+        nombre: 'Тестова машина',
+        descripcion:
+          'Спробуйте щось в одноразовій машині, що стирається після закриття. У Windows — Windows Sandbox, у Linux — QEMU, у macOS — UTM або QEMU.',
       },
       edicionWindows: {
         nombre: 'З Home на Pro',

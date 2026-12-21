@@ -3015,8 +3015,9 @@ export const itExtra: TextosParciales = {
         descripcion: 'Distribuzioni Linux e un terminale al loro interno.',
       },
       windowsSandbox: {
-        nombre: 'Windows Sandbox',
-        descripcion: 'Provare qualcosa in un Windows usa e getta che si cancella alla chiusura.',
+        nombre: 'Macchina di prova',
+        descripcion:
+          'Prova qualcosa in una macchina usa e getta che si cancella alla chiusura. Su Windows usa Windows Sandbox; su Linux, QEMU; su macOS, UTM o QEMU.',
       },
       edicionWindows: {
         nombre: 'Da Home a Pro',

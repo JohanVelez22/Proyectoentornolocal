@@ -3005,8 +3005,9 @@ export const plExtra: TextosParciales = {
         descripcion: 'Dystrybucje Linuksa i terminal wewnątrz nich.',
       },
       windowsSandbox: {
-        nombre: 'Windows Sandbox',
-        descripcion: 'Wypróbuj coś w jednorazowym Windows, który znika po zamknięciu.',
+        nombre: 'Maszyna testowa',
+        descripcion:
+          'Wypróbuj coś w jednorazowej maszynie, która znika po zamknięciu. W Windows używa Windows Sandbox, w Linuksie QEMU, w macOS UTM lub QEMU.',
       },
       edicionWindows: {
         nombre: 'Z Home na Pro',

@@ -82,6 +82,18 @@ UTM es la forma sencilla de virtualizar en Mac (gratis en su web, de pago en la 
 
 Sin UTM, WolfCore Dev abre la máquina con su propio QEMU, sin pasos manuales.
 
+### Comprobación antes de abrir (igual que en Windows)
+
+La tarjeta «Máquina de pruebas» (en Herramientas y en cada proyecto) muestra la misma lista de pasos con ✓ o con qué falta y cómo arreglarlo, y el botón **Abrir** solo se activa cuando todo cumple:
+
+1. Procesador con virtualización activada (Linux: `/proc/cpuinfo` con `vmx` o `svm`; Mac: siempre en Apple Silicon, `sysctl kern.hv_support` en Intel).
+2. Aceleración disponible: `/dev/kvm` existe y el usuario está en el grupo `kvm` (si no, la orden exacta para añadirse y el aviso de cerrar sesión); en Mac, HVF.
+3. QEMU instalado (ruta conocida, sin ejecutar nada para detectarlo) o, en Mac, UTM; si falta, el comando oficial para copiar o el enlace a su web.
+4. Imagen elegida descargada y con su huella comprobada.
+5. Memoria y disco libres suficientes (4 GB de RAM y el tamaño de la imagen).
+
+Se vuelve a comprobar al abrir la tarjeta y con un botón «Volver a comprobar», como en Windows Sandbox.
+
 ## Tareas
 
 1. **Arranque y paridad medida.** `PlataformaUnix` base, con `PlataformaLinux` y `PlataformaMac`: carpetas, procesos, puertos, terminales, abrir URL, identidad. Prueba `paridad-plataformas.test.ts`: cada capacidad está implementada o tiene un motivo escrito. Hecho cuando la prueba de humo pasa en los tres sistemas del CI.

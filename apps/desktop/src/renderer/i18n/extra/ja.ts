@@ -2985,8 +2985,9 @@ export const jaExtra: TextosParciales = {
         descripcion: 'Linux ディストリビューションとその中のターミナル。',
       },
       windowsSandbox: {
-        nombre: 'Windows Sandbox',
-        descripcion: '閉じると消える使い捨ての Windows で何かを試します。',
+        nombre: 'テストマシン',
+        descripcion:
+          '閉じると消える使い捨てのマシンで試せます。Windows では Windows Sandbox、Linux では QEMU、macOS では UTM または QEMU を使います。',
       },
       edicionWindows: {
         nombre: 'Home から Pro へ',

@@ -2262,7 +2262,7 @@ export const nl: TextosParciales = {
     confirmar: 'Hosts wijzigen en opslaan',
   },
   sandbox: {
-    etiqueta: 'Windows Sandbox',
+    etiqueta: 'Testmachine',
     resumen: 'Test het project in een wegwerpmachine',
     noDisponible: 'Niet beschikbaar op deze computer',
     mostrar: 'Opties',
@@ -2285,20 +2285,21 @@ export const nl: TextosParciales = {
       'Met netwerk kan wat u erin uitvoert verbinding maken met internet en uw lokale netwerk. Zet het alleen aan als u het nodig hebt.',
     verConfiguracion: 'Configuratie bekijken (.wsb)',
     ocultarConfiguracion: 'Configuratie verbergen',
-    abrir: 'Openen in Windows Sandbox',
-    confirmarTitulo: 'Openen in Windows Sandbox?',
+    abrir: 'Openen in de testmachine',
+    confirmarTitulo: 'Openen in de testmachine?',
     confirmarTexto: (proyecto: string) =>
       `Windows Sandbox wordt geopend met de map van ‘${proyecto}’ alleen-lezen.`,
     confirmarSinRed: 'Zonder netwerktoegang.',
     confirmarConRed:
       'MET netwerktoegang: wat u erin uitvoert kan verbinding maken met internet en uw lokale netwerk.',
-    abriendo: 'Windows Sandbox wordt geopend…',
+    abriendo: 'Testmachine wordt geopend…',
     motivos: {
       'edicion-home':
         'Windows Sandbox bestaat alleen in Windows Pro, Enterprise en Education. Uw computer heeft Windows Home, waar het niet beschikbaar is.',
       'no-activada':
         'Windows Sandbox is niet ingeschakeld op deze computer. Het vereist Windows Pro, Enterprise of Education, ingeschakelde virtualisatie en de functie ‘Windows Sandbox’ aan in Windows-onderdelen.',
-      'no-windows': 'Windows Sandbox bestaat alleen op Windows.',
+      'no-windows':
+        'Op Linux en macOS gebruikt de testmachine QEMU (of UTM op de Mac) en komt met de versie voor die systemen.',
     },
   },
   bajoDemanda: {

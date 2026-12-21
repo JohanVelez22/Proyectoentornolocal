@@ -2972,8 +2972,9 @@ export const ruExtra: TextosParciales = {
         descripcion: 'Дистрибутивы Linux и терминал внутри них.',
       },
       windowsSandbox: {
-        nombre: 'Windows Sandbox',
-        descripcion: 'Проверить что-либо в одноразовой Windows, которая стирается при закрытии.',
+        nombre: 'Тестовая машина',
+        descripcion:
+          'Попробуйте что-нибудь в одноразовой машине, которая стирается при закрытии. В Windows — Windows Sandbox, в Linux — QEMU, в macOS — UTM или QEMU.',
       },
       edicionWindows: {
         nombre: 'Из Home в Pro',

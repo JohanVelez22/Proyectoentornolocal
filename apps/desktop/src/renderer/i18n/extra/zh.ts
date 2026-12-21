@@ -2679,8 +2679,9 @@ export const zhExtra: TextosParciales = {
         descripcion: 'Linux 发行版及其内部终端。',
       },
       windowsSandbox: {
-        nombre: 'Windows Sandbox',
-        descripcion: '在关闭后即被清除的一次性 Windows 中试用程序或文件。',
+        nombre: '测试机',
+        descripcion:
+          '在关闭后即清除的一次性机器中试用。Windows 上使用 Windows Sandbox，Linux 上使用 QEMU，macOS 上使用 UTM 或 QEMU。',
       },
       edicionWindows: {
         nombre: '家庭版升级专业版',

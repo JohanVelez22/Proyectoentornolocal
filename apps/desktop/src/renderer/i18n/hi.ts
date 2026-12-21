@@ -2125,7 +2125,7 @@ export const hi: TextosParciales = {
     confirmar: 'hosts बदलें और सहेजें',
   },
   sandbox: {
-    etiqueta: 'Windows Sandbox',
+    etiqueta: 'टेस्ट मशीन',
     resumen: 'प्रोजेक्ट को एक अस्थायी मशीन में आज़माएँ',
     noDisponible: 'इस कंप्यूटर पर उपलब्ध नहीं',
     mostrar: 'विकल्प',
@@ -2148,19 +2148,20 @@ export const hi: TextosParciales = {
       'नेटवर्क चालू होने पर अंदर चलाया गया कोड इंटरनेट और आपके स्थानीय नेटवर्क से जुड़ सकता है। केवल ज़रूरत हो तो चालू करें।',
     verConfiguracion: 'कॉन्फ़िगरेशन देखें (.wsb)',
     ocultarConfiguracion: 'कॉन्फ़िगरेशन छिपाएँ',
-    abrir: 'Windows Sandbox में खोलें',
-    confirmarTitulo: 'Windows Sandbox में खोलें?',
+    abrir: 'टेस्ट मशीन में खोलें',
+    confirmarTitulo: 'टेस्ट मशीन में खोलें?',
     confirmarTexto: (proyecto: string) =>
       `Windows Sandbox «${proyecto}» के फ़ोल्डर के साथ केवल पढ़ने के लिए खुलेगा।`,
     confirmarSinRed: 'नेटवर्क एक्सेस के बिना।',
     confirmarConRed: 'नेटवर्क एक्सेस के साथ: अंदर चलाया गया कोड इंटरनेट और आपके स्थानीय नेटवर्क से जुड़ सकेगा।',
-    abriendo: 'Windows Sandbox खुल रहा है…',
+    abriendo: 'टेस्ट मशीन खुल रही है…',
     motivos: {
       'edicion-home':
         'Windows Sandbox केवल Windows Pro, Enterprise और Education में होता है। आपके कंप्यूटर में Windows Home है, जहाँ यह उपलब्ध नहीं है।',
       'no-activada':
         'इस कंप्यूटर पर Windows Sandbox चालू नहीं है। इसके लिए Windows Pro, Enterprise या Education, चालू वर्चुअलाइज़ेशन और Windows सुविधाओं में «Windows Sandbox» सुविधा चालू होनी चाहिए।',
-      'no-windows': 'Windows Sandbox केवल Windows पर होता है।',
+      'no-windows':
+        'Linux और macOS पर टेस्ट मशीन QEMU (Mac पर UTM भी) इस्तेमाल करती है और उन सिस्टम वाले संस्करण के साथ आएगी।',
     },
   },
   bajoDemanda: {

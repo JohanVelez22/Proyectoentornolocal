@@ -3381,7 +3381,7 @@ export const fr: Textos = {
     errorCargar: 'Impossible de lire l’état des tests',
   },
   sandbox: {
-    etiqueta: 'Windows Sandbox',
+    etiqueta: 'Machine de test',
     resumen: 'Testez le projet dans une machine jetable',
     noDisponible: 'Non disponible sur cet ordinateur',
     mostrar: 'Options',
@@ -3404,20 +3404,21 @@ export const fr: Textos = {
       'Avec le réseau, ce que vous exécutez à l’intérieur peut se connecter à internet et à votre réseau local. Activez-le seulement si vous en avez besoin.',
     verConfiguracion: 'Voir la configuration (.wsb)',
     ocultarConfiguracion: 'Masquer la configuration',
-    abrir: 'Ouvrir dans Windows Sandbox',
-    confirmarTitulo: 'Ouvrir dans Windows Sandbox ?',
+    abrir: 'Ouvrir dans la machine de test',
+    confirmarTitulo: 'Ouvrir dans la machine de test ?',
     confirmarTexto: (proyecto: string) =>
       `Windows Sandbox s’ouvrira avec le dossier de « ${proyecto} » en lecture seule.`,
     confirmarSinRed: 'Sans accès au réseau.',
     confirmarConRed:
       'AVEC accès au réseau : ce que vous exécutez à l’intérieur pourra se connecter à internet et à votre réseau local.',
-    abriendo: 'Ouverture de Windows Sandbox…',
+    abriendo: 'Ouverture de la machine de test…',
     motivos: {
       'edicion-home':
         'Windows Sandbox n’existe que dans Windows Pro, Enterprise et Education. Votre ordinateur a Windows Famille, où il n’est pas disponible.',
       'no-activada':
         'Windows Sandbox n’est pas activé sur cet ordinateur. Il faut Windows Pro, Enterprise ou Education, la virtualisation activée et la fonctionnalité « Bac à sable Windows » activée dans les fonctionnalités de Windows.',
-      'no-windows': 'Windows Sandbox n’existe que sous Windows.',
+      'no-windows':
+        'Sous Linux et macOS, la machine de test utilise QEMU (ou UTM sur Mac) et arrive avec la version pour ces systèmes.',
     },
   },
   bajoDemanda: {
@@ -6219,8 +6220,9 @@ export const fr: Textos = {
         descripcion: 'Distributions Linux et un terminal à l’intérieur.',
       },
       windowsSandbox: {
-        nombre: 'Windows Sandbox',
-        descripcion: 'Essayer quelque chose dans un Windows jetable, effacé à la fermeture.',
+        nombre: 'Machine de test',
+        descripcion:
+          'Essayer quelque chose dans une machine jetable effacée à la fermeture. Sous Windows, elle utilise Windows Sandbox ; sous Linux, QEMU ; sous macOS, UTM ou QEMU.',
       },
       edicionWindows: {
         nombre: 'Famille vers Pro',

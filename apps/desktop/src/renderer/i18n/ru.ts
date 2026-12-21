@@ -2213,7 +2213,7 @@ export const ru: TextosParciales = {
     confirmar: 'Изменить hosts и сохранить',
   },
   sandbox: {
-    etiqueta: 'Песочница Windows',
+    etiqueta: 'Тестовая машина',
     resumen: 'Проверьте проект на одноразовой машине',
     noDisponible: 'Недоступна на этом компьютере',
     mostrar: 'Параметры',
@@ -2236,20 +2236,21 @@ export const ru: TextosParciales = {
       'С сетью всё, что вы запускаете внутри, может подключаться к интернету и вашей локальной сети. Включайте только при необходимости.',
     verConfiguracion: 'Показать конфигурацию (.wsb)',
     ocultarConfiguracion: 'Скрыть конфигурацию',
-    abrir: 'Открыть в песочнице Windows',
-    confirmarTitulo: 'Открыть в песочнице Windows?',
+    abrir: 'Открыть в тестовой машине',
+    confirmarTitulo: 'Открыть в тестовой машине?',
     confirmarTexto: (proyecto: string) =>
       `Песочница Windows откроется с папкой «${proyecto}» только для чтения.`,
     confirmarSinRed: 'Без доступа к сети.',
     confirmarConRed:
       'С ДОСТУПОМ к сети: всё, что вы запустите внутри, сможет подключаться к интернету и вашей локальной сети.',
-    abriendo: 'Открывается песочница Windows…',
+    abriendo: 'Открывается тестовая машина…',
     motivos: {
       'edicion-home':
         'Песочница Windows есть только в Windows Pro, Enterprise и Education. На вашем компьютере Windows Home, где она недоступна.',
       'no-activada':
         'Песочница Windows не включена на этом компьютере. Нужны Windows Pro, Enterprise или Education, включённая виртуализация и компонент «Песочница Windows», включённый в компонентах Windows.',
-      'no-windows': 'Песочница Windows есть только в Windows.',
+      'no-windows':
+        'В Linux и macOS тестовая машина использует QEMU (или UTM на Mac) и появится в версии для этих систем.',
     },
   },
   bajoDemanda: {

@@ -1967,7 +1967,7 @@ export const zh: TextosParciales = {
     confirmar: '更改 hosts 并保存',
   },
   sandbox: {
-    etiqueta: 'Windows 沙盒',
+    etiqueta: '测试机',
     resumen: '在一次性机器中试用项目',
     noDisponible: '此计算机上不可用',
     mostrar: '选项',
@@ -1988,18 +1988,19 @@ export const zh: TextosParciales = {
     avisoRed: '开启网络后，在其中运行的内容可以连接互联网和您的本地网络。仅在需要时开启。',
     verConfiguracion: '查看配置 (.wsb)',
     ocultarConfiguracion: '隐藏配置',
-    abrir: '在 Windows 沙盒中打开',
-    confirmarTitulo: '在 Windows 沙盒中打开？',
+    abrir: '在测试机中打开',
+    confirmarTitulo: '在测试机中打开？',
     confirmarTexto: (proyecto: string) => `将以只读方式打开含“${proyecto}”文件夹的 Windows 沙盒。`,
     confirmarSinRed: '无网络访问。',
     confirmarConRed: '有网络访问：在其中运行的内容可以连接互联网和您的本地网络。',
-    abriendo: '正在打开 Windows 沙盒…',
+    abriendo: '正在打开测试机…',
     motivos: {
       'edicion-home':
         'Windows 沙盒仅存在于 Windows 专业版、企业版和教育版。您的计算机是 Windows 家庭版，无法使用。',
       'no-activada':
         '此计算机上未启用 Windows 沙盒。需要 Windows 专业版、企业版或教育版，启用虚拟化，并在“Windows 功能”中启用“Windows 沙盒”功能。',
-      'no-windows': 'Windows 沙盒仅存在于 Windows。',
+      'no-windows':
+        '在 Linux 和 macOS 上，测试机使用 QEMU（Mac 上也可用 UTM），随这些系统的版本提供。',
     },
   },
   bajoDemanda: {

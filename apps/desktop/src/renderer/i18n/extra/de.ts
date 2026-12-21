@@ -3096,8 +3096,9 @@ export const deExtra: TextosParciales = {
         descripcion: 'Linux-Distributionen und ein Terminal darin.',
       },
       windowsSandbox: {
-        nombre: 'Windows Sandbox',
-        descripcion: 'Etwas in einem Wegwerf-Windows testen, das beim Schließen gelöscht wird.',
+        nombre: 'Testmaschine',
+        descripcion:
+          'Etwas in einer Wegwerf-Maschine ausprobieren, die beim Schließen gelöscht wird. Unter Windows mit Windows Sandbox, unter Linux mit QEMU, unter macOS mit UTM oder QEMU.',
       },
       edicionWindows: {
         nombre: 'Home zu Pro',

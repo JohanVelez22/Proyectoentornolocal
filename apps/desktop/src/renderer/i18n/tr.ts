@@ -2185,7 +2185,7 @@ export const tr: TextosParciales = {
     confirmar: 'hosts dosyasını değiştir ve kaydet',
   },
   sandbox: {
-    etiqueta: 'Windows Korumalı Alan',
+    etiqueta: 'Test makinesi',
     resumen: 'Projeyi tek kullanımlık bir makinede deneyin',
     noDisponible: 'Bu bilgisayarda kullanılamıyor',
     mostrar: 'Seçenekler',
@@ -2208,20 +2208,21 @@ export const tr: TextosParciales = {
       'Ağ açıkken içeride çalıştırdığınız her şey internete ve yerel ağınıza bağlanabilir. Yalnızca gerekirse açın.',
     verConfiguracion: 'Yapılandırmayı göster (.wsb)',
     ocultarConfiguracion: 'Yapılandırmayı gizle',
-    abrir: "Windows Korumalı Alan'da aç",
-    confirmarTitulo: "Windows Korumalı Alan'da açılsın mı?",
+    abrir: 'Test makinesinde aç',
+    confirmarTitulo: 'Test makinesinde açılsın mı?',
     confirmarTexto: (proyecto: string) =>
       `Windows Korumalı Alan, “${proyecto}” klasörü salt okunur olarak açılacak.`,
     confirmarSinRed: 'Ağ erişimi yok.',
     confirmarConRed:
       'Ağ erişimiyle: içeride çalıştırdığınız her şey internete ve yerel ağınıza bağlanabilecek.',
-    abriendo: 'Windows Korumalı Alan açılıyor…',
+    abriendo: 'Test makinesi açılıyor…',
     motivos: {
       'edicion-home':
         'Windows Korumalı Alan yalnızca Windows Pro, Enterprise ve Education sürümlerinde bulunur. Bilgisayarınızda Windows Home var; orada kullanılamaz.',
       'no-activada':
         "Bu bilgisayarda Windows Korumalı Alan açık değil. Windows Pro, Enterprise veya Education, etkin sanallaştırma ve Windows Özellikleri'nde “Windows Korumalı Alan” özelliğinin açılması gerekir.",
-      'no-windows': "Windows Korumalı Alan yalnızca Windows'ta bulunur.",
+      'no-windows':
+        'Linux ve macOS’ta test makinesi QEMU (Mac’te UTM de) kullanır ve bu sistemlerin sürümüyle gelir.',
     },
   },
   bajoDemanda: {

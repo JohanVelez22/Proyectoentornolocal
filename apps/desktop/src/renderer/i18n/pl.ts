@@ -2265,7 +2265,7 @@ export const pl: TextosParciales = {
     confirmar: 'Zmień hosts i zapisz',
   },
   sandbox: {
-    etiqueta: 'Piaskownica systemu Windows',
+    etiqueta: 'Maszyna testowa',
     resumen: 'Wypróbuj projekt na jednorazowej maszynie',
     noDisponible: 'Niedostępna na tym komputerze',
     mostrar: 'Opcje',
@@ -2288,20 +2288,21 @@ export const pl: TextosParciales = {
       'Z włączoną siecią to, co zostanie uruchomione w środku, może łączyć się z internetem i siecią lokalną. Należy ją włączać tylko w razie potrzeby.',
     verConfiguracion: 'Pokaż konfigurację (.wsb)',
     ocultarConfiguracion: 'Ukryj konfigurację',
-    abrir: 'Otwórz w piaskownicy systemu Windows',
-    confirmarTitulo: 'Otworzyć w piaskownicy systemu Windows?',
+    abrir: 'Otwórz w maszynie testowej',
+    confirmarTitulo: 'Otworzyć w maszynie testowej?',
     confirmarTexto: (proyecto: string) =>
       `Piaskownica systemu Windows otworzy się z folderem „${proyecto}” tylko do odczytu.`,
     confirmarSinRed: 'Bez dostępu do sieci.',
     confirmarConRed:
       'Z DOSTĘPEM do sieci: to, co zostanie uruchomione w środku, będzie mogło łączyć się z internetem i siecią lokalną.',
-    abriendo: 'Otwieranie piaskownicy systemu Windows…',
+    abriendo: 'Otwieranie maszyny testowej…',
     motivos: {
       'edicion-home':
         'Piaskownica systemu Windows istnieje tylko w Windows Pro, Enterprise i Education. Ten komputer ma Windows Home, gdzie nie jest dostępna.',
       'no-activada':
         'Piaskownica systemu Windows nie jest włączona na tym komputerze. Wymaga Windows Pro, Enterprise lub Education, włączonej wirtualizacji i funkcji „Piaskownica systemu Windows” włączonej w Funkcjach systemu Windows.',
-      'no-windows': 'Piaskownica systemu Windows istnieje tylko w systemie Windows.',
+      'no-windows':
+        'W Linuksie i macOS maszyna testowa używa QEMU (lub UTM na Macu) i pojawi się w wersji dla tych systemów.',
     },
   },
   bajoDemanda: {

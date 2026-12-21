@@ -3043,8 +3043,9 @@ export const nlExtra: TextosParciales = {
         descripcion: 'Linux-distributies en een terminal erin.',
       },
       windowsSandbox: {
-        nombre: 'Windows Sandbox',
-        descripcion: 'Iets uitproberen in een wegwerp-Windows dat bij het sluiten wordt gewist.',
+        nombre: 'Testmachine',
+        descripcion:
+          'Probeer iets in een wegwerpmachine die bij het sluiten wordt gewist. Op Windows met Windows Sandbox, op Linux met QEMU, op macOS met UTM of QEMU.',
       },
       edicionWindows: {
         nombre: 'Home naar Pro',

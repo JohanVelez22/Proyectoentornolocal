@@ -2946,8 +2946,9 @@ export const idExtra: TextosParciales = {
         descripcion: 'Distribusi Linux dan terminal di dalamnya.',
       },
       windowsSandbox: {
-        nombre: 'Windows Sandbox',
-        descripcion: 'Mencoba sesuatu di Windows sekali pakai yang terhapus saat ditutup.',
+        nombre: 'Mesin uji',
+        descripcion:
+          'Coba sesuatu di mesin sekali pakai yang terhapus saat ditutup. Di Windows memakai Windows Sandbox; di Linux, QEMU; di macOS, UTM atau QEMU.',
       },
       edicionWindows: {
         nombre: 'Home ke Pro',

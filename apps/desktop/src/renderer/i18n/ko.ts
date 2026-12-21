@@ -2188,7 +2188,7 @@ export const ko: TextosParciales = {
     confirmar: 'hosts 변경 후 저장',
   },
   sandbox: {
-    etiqueta: 'Windows 샌드박스',
+    etiqueta: '테스트 머신',
     resumen: '일회용 컴퓨터에서 프로젝트 시험하기',
     noDisponible: '이 컴퓨터에서는 사용할 수 없음',
     mostrar: '옵션',
@@ -2211,20 +2211,21 @@ export const ko: TextosParciales = {
       '네트워크를 켜면 안에서 실행한 것이 인터넷과 로컬 네트워크에 연결할 수 있습니다. 필요할 때만 켜십시오.',
     verConfiguracion: '구성 보기 (.wsb)',
     ocultarConfiguracion: '구성 숨기기',
-    abrir: 'Windows 샌드박스에서 열기',
-    confirmarTitulo: 'Windows 샌드박스에서 여시겠습니까?',
+    abrir: '테스트 머신에서 열기',
+    confirmarTitulo: '테스트 머신에서 열까요?',
     confirmarTexto: (proyecto: string) =>
       `«${proyecto}» 폴더를 읽기 전용으로 하여 Windows 샌드박스를 엽니다.`,
     confirmarSinRed: '네트워크 액세스 없음.',
     confirmarConRed:
       '네트워크 액세스 있음: 안에서 실행한 것이 인터넷과 로컬 네트워크에 연결할 수 있습니다.',
-    abriendo: 'Windows 샌드박스를 여는 중…',
+    abriendo: '테스트 머신을 여는 중…',
     motivos: {
       'edicion-home':
         'Windows 샌드박스는 Windows Pro, Enterprise, Education에만 있습니다. 이 컴퓨터는 Windows Home이므로 사용할 수 없습니다.',
       'no-activada':
         '이 컴퓨터에서 Windows 샌드박스가 켜져 있지 않습니다. Windows Pro, Enterprise 또는 Education, 가상화 사용, Windows 기능에서 «Windows 샌드박스» 기능을 켜야 합니다.',
-      'no-windows': 'Windows 샌드박스는 Windows에만 있습니다.',
+      'no-windows':
+        'Linux와 macOS의 테스트 머신은 QEMU(Mac에서는 UTM도)를 쓰며, 해당 시스템용 버전과 함께 제공됩니다.',
     },
   },
   bajoDemanda: {
