@@ -140,9 +140,22 @@ export const r21Tr: TextosR21 = {
   },
   nube: {
     asistente: {
-      nube: 'Kendi hesabınızla bulut',
+      nubeComo: 'Nasıl yüklensin',
+      nubeDirecta: 'Doğrudan',
+      nubeDirectaAyuda:
+        'WolfCore Dev her yedeği hesabınızla doğrudan bulutunuza yükler; başka bir şey kurmanız gerekmez.',
+      nubeApp: 'Uygulamayla',
+      nubeAppAyuda:
+        'WolfCore Dev her yedeği, hizmetin uygulamasının bulutla eşitlediği klasöre koyar.',
+      nubeAppEncontrada: (s: string): string => `${s} uygulaması bulundu`,
+      nubeAppFalta: (s: string): string =>
+        `Bu bilgisayarda ${s} uygulaması bulunamadı. Resmî sayfasından indirin, oturum açıp yeniden arayın ya da klasörünü seçin.`,
+      nubeAppDescargar: (s: string): string => `${s} indir`,
+      nubeAppBuscar: 'Yeniden ara',
+      nubeAppElegir: 'Klasörünü seç…',
+      nube: 'Buluta yükle',
       nubeOpcionAyuda:
-        'Google Drive, OneDrive, Dropbox, MEGA, pCloud veya Box; uygulamalarını kurmadan.',
+        'Google Drive, OneDrive, Dropbox, MEGA, pCloud veya Box: doğrudan hesabınızla ya da masaüstü uygulamasıyla.',
       nubeServicio: 'Hizmet',
       nubeCarpeta: 'Buluttaki klasör',
       nubePrograma:

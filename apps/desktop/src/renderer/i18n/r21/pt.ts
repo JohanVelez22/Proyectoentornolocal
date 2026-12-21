@@ -141,9 +141,22 @@ export const r21Pt: TextosR21 = {
   },
   nube: {
     asistente: {
-      nube: 'Nuvem com sua conta',
+      nubeComo: 'Como enviar',
+      nubeDirecta: 'Diretamente',
+      nubeDirectaAyuda:
+        'O WolfCore Dev envia cada cópia à sua nuvem com sua conta, sem instalar mais nada.',
+      nubeApp: 'Com o aplicativo',
+      nubeAppAyuda:
+        'O WolfCore Dev deixa cada cópia na pasta que o aplicativo do serviço sincroniza com a nuvem.',
+      nubeAppEncontrada: (s: string): string => `Aplicativo do ${s} encontrado`,
+      nubeAppFalta: (s: string): string =>
+        `O aplicativo do ${s} não foi encontrado neste computador. Baixe-o da página oficial, entre e procure de novo, ou escolha a pasta.`,
+      nubeAppDescargar: (s: string): string => `Baixar ${s}`,
+      nubeAppBuscar: 'Procurar de novo',
+      nubeAppElegir: 'Escolher a pasta…',
+      nube: 'Enviar para a nuvem',
       nubeOpcionAyuda:
-        'Google Drive, OneDrive, Dropbox, MEGA, pCloud ou Box, sem instalar o aplicativo deles.',
+        'Google Drive, OneDrive, Dropbox, MEGA, pCloud ou Box: direto com sua conta ou pelo aplicativo de computador.',
       nubeServicio: 'Serviço',
       nubeCarpeta: 'Pasta na nuvem',
       nubePrograma:

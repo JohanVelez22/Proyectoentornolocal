@@ -142,9 +142,22 @@ export const r21De: TextosR21 = {
   },
   nube: {
     asistente: {
-      nube: 'Cloud mit Ihrem Konto',
+      nubeComo: 'Wie hochladen',
+      nubeDirecta: 'Direkt',
+      nubeDirectaAyuda:
+        'WolfCore Dev lädt jede Sicherung mit Ihrem Konto in Ihre Cloud hoch, ohne weitere Installation.',
+      nubeApp: 'Mit der App',
+      nubeAppAyuda:
+        'WolfCore Dev legt jede Sicherung in den Ordner, den die App des Dienstes mit der Cloud synchronisiert.',
+      nubeAppEncontrada: (s: string): string => `${s}-App gefunden`,
+      nubeAppFalta: (s: string): string =>
+        `Die ${s}-App wurde auf diesem Computer nicht gefunden. Laden Sie sie von der offiziellen Seite, melden Sie sich an und suchen Sie erneut, oder wählen Sie ihren Ordner.`,
+      nubeAppDescargar: (s: string): string => `${s} herunterladen`,
+      nubeAppBuscar: 'Erneut suchen',
+      nubeAppElegir: 'Ordner wählen…',
+      nube: 'In die Cloud hochladen',
       nubeOpcionAyuda:
-        'Google Drive, OneDrive, Dropbox, MEGA, pCloud oder Box, ohne deren App zu installieren.',
+        'Google Drive, OneDrive, Dropbox, MEGA, pCloud oder Box: direkt mit Ihrem Konto oder über die Desktop-App.',
       nubeServicio: 'Dienst',
       nubeCarpeta: 'Ordner in der Cloud',
       nubePrograma:

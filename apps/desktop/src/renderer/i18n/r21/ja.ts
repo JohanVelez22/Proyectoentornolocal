@@ -141,9 +141,22 @@ export const r21Ja: TextosR21 = {
   },
   nube: {
     asistente: {
-      nube: 'ご自身のアカウントのクラウド',
+      nubeComo: 'アップロード方法',
+      nubeDirecta: '直接',
+      nubeDirectaAyuda:
+        'WolfCore Dev がご自身のアカウントで各バックアップをクラウドへ直接アップロードします。追加のインストールは不要です。',
+      nubeApp: 'アプリ経由',
+      nubeAppAyuda:
+        'WolfCore Dev はサービスのアプリが同期するフォルダーに各バックアップを置きます。',
+      nubeAppEncontrada: (s: string): string => `${s} アプリが見つかりました`,
+      nubeAppFalta: (s: string): string =>
+        `このパソコンに ${s} アプリが見つかりません。公式ページからダウンロードしてサインインし、もう一度探すか、フォルダーを選んでください。`,
+      nubeAppDescargar: (s: string): string => `${s} をダウンロード`,
+      nubeAppBuscar: 'もう一度探す',
+      nubeAppElegir: 'フォルダーを選ぶ…',
+      nube: 'クラウドにアップロード',
       nubeOpcionAyuda:
-        'Google Drive、OneDrive、Dropbox、MEGA、pCloud、Box に、各アプリを入れずに保存します。',
+        'Google Drive、OneDrive、Dropbox、MEGA、pCloud、Box に、アカウントで直接、またはデスクトップ アプリ経由で。',
       nubeServicio: 'サービス',
       nubeCarpeta: 'クラウド上のフォルダー',
       nubePrograma:

@@ -139,9 +139,22 @@ export const r21Es = {
   },
   nube: {
     asistente: {
-      nube: 'Nube con su cuenta',
+      nubeComo: 'Cómo subir',
+      nubeDirecta: 'Directamente',
+      nubeDirectaAyuda:
+        'WolfCore Dev sube cada copia a su nube con su cuenta, sin instalar nada más.',
+      nubeApp: 'Con la aplicación',
+      nubeAppAyuda:
+        'WolfCore Dev deja cada copia en la carpeta que la aplicación del servicio sincroniza con la nube.',
+      nubeAppEncontrada: (s: string): string => `Aplicación de ${s} encontrada`,
+      nubeAppFalta: (s: string): string =>
+        `No se encontró la aplicación de ${s} en este equipo. Descárguela de su página oficial, inicie sesión y vuelva a buscar, o elija su carpeta.`,
+      nubeAppDescargar: (s: string): string => `Descargar ${s}`,
+      nubeAppBuscar: 'Volver a buscar',
+      nubeAppElegir: 'Elegir su carpeta…',
+      nube: 'Subir a la nube',
       nubeOpcionAyuda:
-        'Google Drive, OneDrive, Dropbox, MEGA, pCloud o Box, sin instalar su programa.',
+        'Google Drive, OneDrive, Dropbox, MEGA, pCloud o Box: directamente con su cuenta o con su aplicación de escritorio.',
       nubeServicio: 'Servicio',
       nubeCarpeta: 'Carpeta en la nube',
       nubePrograma:

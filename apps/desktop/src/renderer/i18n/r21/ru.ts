@@ -142,9 +142,22 @@ export const r21Ru: TextosR21 = {
   },
   nube: {
     asistente: {
-      nube: 'Облако с вашей учётной записью',
+      nubeComo: 'Как загружать',
+      nubeDirecta: 'Напрямую',
+      nubeDirectaAyuda:
+        'WolfCore Dev загружает каждую копию в ваше облако с вашей учётной записью, ничего больше не устанавливая.',
+      nubeApp: 'Через приложение',
+      nubeAppAyuda:
+        'WolfCore Dev кладёт каждую копию в папку, которую приложение сервиса синхронизирует с облаком.',
+      nubeAppEncontrada: (s: string): string => `Приложение ${s} найдено`,
+      nubeAppFalta: (s: string): string =>
+        `Приложение ${s} не найдено на этом компьютере. Скачайте его с официальной страницы, войдите и повторите поиск или выберите его папку.`,
+      nubeAppDescargar: (s: string): string => `Скачать ${s}`,
+      nubeAppBuscar: 'Искать снова',
+      nubeAppElegir: 'Выбрать папку…',
+      nube: 'Загрузить в облако',
       nubeOpcionAyuda:
-        'Google Drive, OneDrive, Dropbox, MEGA, pCloud или Box без установки их приложения.',
+        'Google Drive, OneDrive, Dropbox, MEGA, pCloud или Box: напрямую с вашей учётной записью или через их приложение.',
       nubeServicio: 'Сервис',
       nubeCarpeta: 'Папка в облаке',
       nubePrograma:

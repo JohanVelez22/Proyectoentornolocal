@@ -19,7 +19,7 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 - Código de recuperación del PIN: se muestra una sola vez al crearlo y sirve si lo olvida.
 - «Grabar terminal», en Herramientas: abra una consola de este equipo, grabe lo que hace y guárdelo en «Mis grabaciones». Desde ahí puede verlo, exportarlo o subirlo a asciinema para compartir un enlace, con su cuenta o sin ella. También se guardan ahí las sesiones de la terminal remota.
 - «Grabador de voz», en Herramientas: grabe o abra un audio, corte sobre la onda, quite el ruido de fondo, ecualice mientras escucha y guarde en WAV u OGG. Todo se queda en este equipo.
-- Copias de seguridad directamente en su nube: Google Drive, OneDrive, Dropbox, MEGA, pCloud o Box, sin instalar su programa. Se inicia sesión en la página oficial del servicio (MEGA, con correo y contraseña) y la sesión queda cifrada en este equipo. Google Drive solo da acceso a los archivos que crea WolfCore Dev. Usa rclone, que se descarga con su huella oficial.
+- Copias de seguridad en su nube, todo en una sola opción «Subir a la nube»: Google Drive, OneDrive, Dropbox, MEGA, pCloud o Box, directamente con su cuenta o por la aplicación de escritorio del servicio (si no la tiene, le lleva a su descarga oficial). Se inicia sesión en la página oficial del servicio (MEGA, con correo y contraseña) y la sesión queda cifrada en este equipo. Google Drive solo da acceso a los archivos que crea WolfCore Dev. Usa rclone, que se descarga con su huella oficial.
 
 ### Cambios
 

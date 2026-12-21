@@ -136,9 +136,22 @@ export const r21En: TextosR21 = {
   },
   nube: {
     asistente: {
-      nube: 'Cloud with your account',
+      nubeComo: 'How to upload',
+      nubeDirecta: 'Directly',
+      nubeDirectaAyuda:
+        'WolfCore Dev uploads each backup to your cloud with your account, nothing else to install.',
+      nubeApp: 'With the app',
+      nubeAppAyuda:
+        'WolfCore Dev puts each backup in the folder the service’s app syncs with the cloud.',
+      nubeAppEncontrada: (s: string): string => `${s} app found`,
+      nubeAppFalta: (s: string): string =>
+        `The ${s} app was not found on this computer. Download it from its official page, sign in and search again, or choose its folder.`,
+      nubeAppDescargar: (s: string): string => `Download ${s}`,
+      nubeAppBuscar: 'Search again',
+      nubeAppElegir: 'Choose its folder…',
+      nube: 'Upload to the cloud',
       nubeOpcionAyuda:
-        'Google Drive, OneDrive, Dropbox, MEGA, pCloud or Box, without installing their app.',
+        'Google Drive, OneDrive, Dropbox, MEGA, pCloud or Box: straight with your account or through their desktop app.',
       nubeServicio: 'Service',
       nubeCarpeta: 'Folder in the cloud',
       nubePrograma:

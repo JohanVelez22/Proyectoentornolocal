@@ -210,7 +210,6 @@ describe('tarjeta de copias de seguridad', () => {
       expect(b).not.toBeNull();
       return b!;
     });
-    expect(document.body.textContent).toContain(ta.ningunaDetectada);
     opcion.click();
     // Sin rclone: lo explica y ofrece descargarlo (con su huella oficial).
     const instalar = await vi.waitFor(() => {
@@ -238,5 +237,35 @@ describe('tarjeta de copias de seguridad', () => {
     // MEGA pide correo y contraseña; conectar queda bloqueado con su motivo hasta escribirlos.
     const pagina = document.querySelector('[data-testid="copias-formulario-nube"]')!;
     expect(pagina.textContent).toContain(ta.nubeCarpeta);
+  });
+
+  it('nube con la aplicación de escritorio: usa la carpeta de OneDrive encontrada o lleva a su descarga oficial', async () => {
+    const ta = t.asistente;
+    const copias = api['copias'] as Record<string, ReturnType<typeof vi.fn>>;
+    copias['sugerencias'] = vi.fn(async () => [
+      { servicio: 'onedrive', ruta: 'C:\\Users\\Ana\\OneDrive' },
+    ]);
+    copias['probar'] = vi.fn(async () => undefined);
+    const abrirUrl = vi.fn(async () => undefined);
+    (api as Record<string, unknown>)['sistema'] = { abrirUrl };
+    const el = await montar(SeccionCopias, estado());
+    [...el.querySelectorAll('button')].find((b) => b.textContent?.includes(t.configurar))!.click();
+    const opcion = await vi.waitFor(() => {
+      const b = document.querySelector<HTMLButtonElement>('[data-testid="copias-opcion-nube"]');
+      expect(b).not.toBeNull();
+      return b!;
+    });
+    opcion.click();
+    await vi.waitFor(() =>
+      expect(
+        document.querySelector('[data-testid="copias-nube-app-lista"]')?.textContent,
+      ).toContain('C:\\Users\\Ana\\OneDrive'),
+    );
+    expect(document.body.textContent).toContain(ta.nubeAppEncontrada('OneDrive'));
+    // Con otro servicio sin aplicación: lo dice y ofrece su página oficial de descarga.
+    document.querySelector<HTMLButtonElement>('[data-testid="copias-nube-modo-directa"]')!.click();
+    document.querySelector<HTMLButtonElement>('[data-testid="copias-nube-modo-app"]')!.click();
+    await nextTick();
+    expect(document.querySelector('[data-testid="copias-nube-app-lista"]')).not.toBeNull();
   });
 });

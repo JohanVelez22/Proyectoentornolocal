@@ -142,9 +142,22 @@ export const r21Uk: TextosR21 = {
   },
   nube: {
     asistente: {
-      nube: 'Хмара з вашим обліковим записом',
+      nubeComo: 'Як надсилати',
+      nubeDirecta: 'Напряму',
+      nubeDirectaAyuda:
+        'WolfCore Dev надсилає кожну копію у вашу хмару з вашим обліковим записом, нічого більше не встановлюючи.',
+      nubeApp: 'Через програму',
+      nubeAppAyuda:
+        'WolfCore Dev кладе кожну копію в папку, яку програма сервісу синхронізує з хмарою.',
+      nubeAppEncontrada: (s: string): string => `Програму ${s} знайдено`,
+      nubeAppFalta: (s: string): string =>
+        `Програму ${s} не знайдено на цьому комп’ютері. Завантажте її з офіційної сторінки, увійдіть і шукайте знову або виберіть її папку.`,
+      nubeAppDescargar: (s: string): string => `Завантажити ${s}`,
+      nubeAppBuscar: 'Шукати знову',
+      nubeAppElegir: 'Вибрати папку…',
+      nube: 'Надіслати в хмару',
       nubeOpcionAyuda:
-        'Google Drive, OneDrive, Dropbox, MEGA, pCloud або Box без встановлення їхньої програми.',
+        'Google Drive, OneDrive, Dropbox, MEGA, pCloud або Box: напряму з вашим обліковим записом або через їхню програму.',
       nubeServicio: 'Сервіс',
       nubeCarpeta: 'Папка в хмарі',
       nubePrograma:

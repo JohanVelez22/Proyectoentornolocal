@@ -138,9 +138,21 @@ export const r21Hi: TextosR21 = {
   },
   nube: {
     asistente: {
-      nube: 'आपके खाते वाला क्लाउड',
+      nubeComo: 'कैसे भेजें',
+      nubeDirecta: 'सीधे',
+      nubeDirectaAyuda:
+        'WolfCore Dev हर बैकअप को आपके खाते से सीधे क्लाउड पर भेजता है, और कुछ इंस्टॉल नहीं करना पड़ता।',
+      nubeApp: 'ऐप से',
+      nubeAppAyuda: 'WolfCore Dev हर बैकअप उस फ़ोल्डर में रखता है जिसे सेवा का ऐप क्लाउड से सिंक करता है।',
+      nubeAppEncontrada: (s: string): string => `${s} ऐप मिला`,
+      nubeAppFalta: (s: string): string =>
+        `इस कंप्यूटर पर ${s} ऐप नहीं मिला। इसे आधिकारिक पेज से डाउनलोड करें, साइन इन करें और फिर खोजें, या उसका फ़ोल्डर चुनें।`,
+      nubeAppDescargar: (s: string): string => `${s} डाउनलोड करें`,
+      nubeAppBuscar: 'फिर खोजें',
+      nubeAppElegir: 'फ़ोल्डर चुनें…',
+      nube: 'क्लाउड पर भेजें',
       nubeOpcionAyuda:
-        'Google Drive, OneDrive, Dropbox, MEGA, pCloud या Box, उनका ऐप इंस्टॉल किए बिना।',
+        'Google Drive, OneDrive, Dropbox, MEGA, pCloud या Box: सीधे आपके खाते से या उनके डेस्कटॉप ऐप से।',
       nubeServicio: 'सेवा',
       nubeCarpeta: 'क्लाउड में फ़ोल्डर',
       nubePrograma:

@@ -129,8 +129,20 @@ export const r21Zh: TextosR21 = {
   },
   nube: {
     asistente: {
-      nube: '使用您账号的云盘',
-      nubeOpcionAyuda: 'Google Drive、OneDrive、Dropbox、MEGA、pCloud 或 Box，无需安装它们的应用。',
+      nubeComo: '上传方式',
+      nubeDirecta: '直接上传',
+      nubeDirectaAyuda: 'WolfCore Dev 用您的账号把每份备份上传到云端，无需再安装其他程序。',
+      nubeApp: '通过应用',
+      nubeAppAyuda: 'WolfCore Dev 把每份备份放进该服务桌面应用同步的文件夹。',
+      nubeAppEncontrada: (s: string): string => `已找到 ${s} 应用`,
+      nubeAppFalta: (s: string): string =>
+        `本机未找到 ${s} 应用。请从官方页面下载、登录后重新查找，或选择它的文件夹。`,
+      nubeAppDescargar: (s: string): string => `下载 ${s}`,
+      nubeAppBuscar: '重新查找',
+      nubeAppElegir: '选择文件夹…',
+      nube: '上传到云端',
+      nubeOpcionAyuda:
+        'Google Drive、OneDrive、Dropbox、MEGA、pCloud 或 Box：用您的账号直接上传，或通过它们的桌面应用。',
       nubeServicio: '服务',
       nubeCarpeta: '云端文件夹',
       nubePrograma:

@@ -143,9 +143,22 @@ export const r21Fr: TextosR21 = {
   },
   nube: {
     asistente: {
-      nube: 'Cloud avec votre compte',
+      nubeComo: 'Comment envoyer',
+      nubeDirecta: 'Directement',
+      nubeDirectaAyuda:
+        'WolfCore Dev envoie chaque sauvegarde dans votre cloud avec votre compte, sans rien installer d’autre.',
+      nubeApp: 'Avec l’application',
+      nubeAppAyuda:
+        'WolfCore Dev place chaque sauvegarde dans le dossier que l’application du service synchronise.',
+      nubeAppEncontrada: (s: string): string => `Application ${s} trouvée`,
+      nubeAppFalta: (s: string): string =>
+        `L’application ${s} est introuvable sur cet ordinateur. Téléchargez-la depuis sa page officielle, connectez-vous et relancez la recherche, ou choisissez son dossier.`,
+      nubeAppDescargar: (s: string): string => `Télécharger ${s}`,
+      nubeAppBuscar: 'Rechercher à nouveau',
+      nubeAppElegir: 'Choisir son dossier…',
+      nube: 'Envoyer dans le cloud',
       nubeOpcionAyuda:
-        'Google Drive, OneDrive, Dropbox, MEGA, pCloud ou Box, sans installer leur application.',
+        'Google Drive, OneDrive, Dropbox, MEGA, pCloud ou Box : directement avec votre compte ou via leur application de bureau.',
       nubeServicio: 'Service',
       nubeCarpeta: 'Dossier dans le cloud',
       nubePrograma:

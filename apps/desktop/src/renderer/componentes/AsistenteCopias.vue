@@ -31,6 +31,7 @@ import { textos } from '../i18n';
 import { useCopias } from '../stores/copias';
 import { MIN_CONTRASENA, problemaContrasena } from '../utilidades/copias';
 import Desplegable from './Desplegable.vue';
+import Segmentos from './Segmentos.vue';
 import EstadoHecho from './comun/EstadoHecho.vue';
 
 /**
@@ -75,6 +76,27 @@ const SERVICIOS_NUBE: ServicioNubeDirecta[] = [
 ];
 const CARPETA_NUBE = 'WolfCore Dev copias';
 const nubeServicio = ref<ServicioNubeDirecta>('google-drive');
+/** Cómo se sube a la nube: directamente (rclone) o por la aplicación de escritorio del servicio. */
+const modoNube = ref<'directa' | 'app'>('directa');
+/** Carpeta de la aplicación de escritorio elegida a mano (MEGA, pCloud, Box o una ruta distinta). */
+const carpetaApp = ref<string | null>(null);
+/** Páginas oficiales de descarga de cada aplicación de escritorio. */
+const DESCARGA_APP: Record<ServicioNubeDirecta, string> = {
+  'google-drive': 'https://www.google.com/drive/download/',
+  onedrive: 'https://www.microsoft.com/microsoft-365/onedrive/download',
+  dropbox: 'https://www.dropbox.com/install',
+  mega: 'https://mega.io/desktop',
+  pcloud: 'https://www.pcloud.com/download-free-online-cloud-file-storage.html',
+  box: 'https://www.box.com/resources/downloads',
+};
+const sugerenciaApp = computed(() =>
+  sugerencias.value.find((x) => (x.servicio as string) === nubeServicio.value),
+);
+const rutaApp = computed(() => carpetaApp.value ?? sugerenciaApp.value?.ruta ?? null);
+const opcionesModo = computed(() => [
+  { valor: 'directa' as const, etiqueta: ta.nubeDirecta, prueba: 'copias-nube-modo-directa' },
+  { valor: 'app' as const, etiqueta: ta.nubeApp, prueba: 'copias-nube-modo-app' },
+]);
 const nubeCarpeta = ref(CARPETA_NUBE);
 const nubeUsuario = ref('');
 const nubeClave = ref('');
@@ -127,11 +149,17 @@ function cargarDesdeEstado(): void {
   conservar.value = c.conservar;
   cifrar.value = c.cifrar;
   const d = c.destino;
-  if (d?.tipo === 'carpeta') {
+  if (d?.tipo === 'carpeta' && d.servicio !== 'otra') {
+    eleccion.value = 'nube';
+    modoNube.value = 'app';
+    nubeServicio.value = d.servicio;
+    if (!sugerencias.value.some((s) => s.ruta === d.ruta)) carpetaApp.value = d.ruta;
+  } else if (d?.tipo === 'carpeta') {
     eleccion.value = `carpeta:${d.ruta}`;
-    if (!sugerencias.value.some((s) => s.ruta === d.ruta)) carpetaOtra.value = d.ruta;
+    carpetaOtra.value = d.ruta;
   } else if (d?.tipo === 'nube') {
     eleccion.value = 'nube';
+    modoNube.value = 'directa';
     nubeServicio.value = d.servicio;
     nubeCarpeta.value = d.carpeta;
   } else if (d?.tipo === 's3') {
@@ -154,8 +182,12 @@ watch(mostrar, async (v) => {
   actual.value = props.paso;
   probado.value = false;
   sugerencias.value = (await ejecutar('sugerencias', () => api().copias.sugerencias())) ?? [];
+  if (!copias.estado?.config.destino && sugerencias.value[0]) {
+    nubeServicio.value = sugerencias.value[0].servicio as ServicioNubeDirecta;
+    modoNube.value = 'app';
+  }
   cargarDesdeEstado();
-  if (eleccion.value === 'nube') await mirarProgramaNube();
+  if (eleccion.value === 'nube' && modoNube.value === 'directa') await mirarProgramaNube();
 });
 
 function limpiarSecretos(): void {
@@ -216,12 +248,33 @@ const NOMBRES = computed<Record<string, string>>(() => ({ ...t.servicios }));
 function elegir(e: string): void {
   eleccion.value = e;
   probado.value = false;
-  if (e === 'nube' && programaNube.value === null) void mirarProgramaNube();
+  if (e === 'nube' && modoNube.value === 'directa' && programaNube.value === null)
+    void mirarProgramaNube();
 }
 
 watch(nubeServicio, () => {
   probado.value = false;
+  carpetaApp.value = null;
 });
+watch(modoNube, (m) => {
+  probado.value = false;
+  if (m === 'directa' && programaNube.value === null) void mirarProgramaNube();
+});
+
+async function buscarApps(): Promise<void> {
+  sugerencias.value = (await ejecutar('sugerencias', () => api().copias.sugerencias())) ?? [];
+}
+
+function descargarApp(): void {
+  void api().sistema.abrirUrl(DESCARGA_APP[nubeServicio.value]);
+}
+
+async function elegirCarpetaApp(): Promise<void> {
+  const r = await ejecutar('elegir', () => api().copias.elegirCarpeta());
+  if (!r) return;
+  carpetaApp.value = r;
+  probado.value = false;
+}
 
 function mover(d: number): void {
   actual.value = Math.min(3, Math.max(1, actual.value + d));
@@ -239,6 +292,13 @@ async function elegirOtra(): Promise<void> {
 const destino = computed<DestinoCopias | null>(() => {
   const e = eleccion.value;
   if (!e) return null;
+  if (e === 'nube' && modoNube.value === 'app') {
+    const ruta = rutaApp.value;
+    if (!ruta) return null;
+    const sv = nubeServicio.value;
+    const servicio = sv === 'onedrive' || sv === 'google-drive' || sv === 'dropbox' ? sv : 'otra';
+    return { tipo: 'carpeta', servicio, ruta };
+  }
   if (e === 'nube') {
     return { tipo: 'nube', servicio: nubeServicio.value, carpeta: nubeCarpeta.value.trim() };
   }
@@ -268,6 +328,7 @@ const s3Completo = computed(
 const nubeCompleta = computed(
   () =>
     eleccion.value !== 'nube' ||
+    modoNube.value === 'app' ||
     (programaNube.value === 'ok' && nubeConectada.value && carpetaNubeValida.value),
 );
 const problema = computed(() =>
@@ -388,23 +449,20 @@ const opcionesDia = computed<SelectOption[]>(() =>
     <!-- 1. Destino -->
     <section v-if="actual === 1" class="paso" data-testid="copias-paso-destino">
       <p class="ayuda">{{ ta.destinoAyuda }}</p>
-      <p class="rotulo">{{ ta.detectadas }}</p>
-      <p v-if="!sugerencias.length" class="ayuda">{{ ta.ningunaDetectada }}</p>
       <div class="opciones" role="radiogroup" :aria-label="t.destino">
         <button
-          v-for="s in sugerencias"
-          :key="s.ruta"
           type="button"
           role="radio"
           class="opcion"
-          :class="{ elegida: eleccion === `carpeta:${s.ruta}` }"
-          :aria-checked="eleccion === `carpeta:${s.ruta}`"
-          @click="elegir(`carpeta:${s.ruta}`)"
+          :class="{ elegida: eleccion === 'nube' }"
+          :aria-checked="eleccion === 'nube'"
+          data-testid="copias-opcion-nube"
+          @click="elegir('nube')"
         >
-          <NIcon :size="20"><CloudOutline /></NIcon>
+          <NIcon :size="20"><CloudUploadOutline /></NIcon>
           <span class="texto">
-            <strong>{{ NOMBRES[s.servicio] }}</strong>
-            <code>{{ s.ruta }}</code>
+            <strong>{{ ta.nube }}</strong>
+            <span class="ayuda">{{ ta.nubeOpcionAyuda }}</span>
           </span>
         </button>
         <button
@@ -419,21 +477,6 @@ const opcionesDia = computed<SelectOption[]>(() =>
           <span class="texto">
             <strong>{{ ta.otraCarpeta }}</strong>
             <code v-if="carpetaOtra">{{ carpetaOtra }}</code>
-          </span>
-        </button>
-        <button
-          type="button"
-          role="radio"
-          class="opcion"
-          :class="{ elegida: eleccion === 'nube' }"
-          :aria-checked="eleccion === 'nube'"
-          data-testid="copias-opcion-nube"
-          @click="elegir('nube')"
-        >
-          <NIcon :size="20"><CloudUploadOutline /></NIcon>
-          <span class="texto">
-            <strong>{{ ta.nube }}</strong>
-            <span class="ayuda">{{ ta.nubeOpcionAyuda }}</span>
           </span>
         </button>
         <button
@@ -464,7 +507,7 @@ const opcionesDia = computed<SelectOption[]>(() =>
               :disabled="conectando"
             />
           </label>
-          <label class="campo">
+          <label v-if="modoNube === 'directa'" class="campo">
             <span class="rotulo">{{ ta.nubeCarpeta }}</span>
             <NInput
               v-model:value="nubeCarpeta"
@@ -475,7 +518,52 @@ const opcionesDia = computed<SelectOption[]>(() =>
             />
           </label>
         </div>
-        <template v-if="programaNube !== 'ok'">
+        <div class="campo">
+          <span class="rotulo">{{ ta.nubeComo }}</span>
+          <Segmentos v-model="modoNube" :opciones="opcionesModo" :etiqueta="ta.nubeComo" />
+          <small class="ayuda">{{
+            modoNube === 'app' ? ta.nubeAppAyuda : ta.nubeDirectaAyuda
+          }}</small>
+        </div>
+        <template v-if="modoNube === 'app'">
+          <div v-if="rutaApp" class="acciones" data-testid="copias-nube-app-lista">
+            <EstadoHecho
+              :hecho="true"
+              :texto="ta.nubeAppEncontrada(t.servicios[nubeServicio])"
+              variante="linea"
+            />
+            <code class="ruta">{{ rutaApp }}</code>
+          </div>
+          <p v-else class="ayuda" data-testid="copias-nube-app-falta">
+            {{ ta.nubeAppFalta(t.servicios[nubeServicio]) }}
+          </p>
+          <div class="acciones">
+            <NButton
+              v-if="!rutaApp"
+              size="small"
+              type="primary"
+              ghost
+              data-testid="copias-nube-app-descargar"
+              @click="descargarApp"
+            >
+              {{ ta.nubeAppDescargar(t.servicios[nubeServicio]) }}
+            </NButton>
+            <NButton
+              v-if="!rutaApp"
+              size="small"
+              type="info"
+              ghost
+              :loading="ocupado('sugerencias')"
+              @click="buscarApps"
+            >
+              {{ ta.nubeAppBuscar }}
+            </NButton>
+            <NButton size="small" ghost :loading="ocupado('elegir')" @click="elegirCarpetaApp">
+              {{ ta.nubeAppElegir }}
+            </NButton>
+          </div>
+        </template>
+        <template v-else-if="programaNube !== 'ok'">
           <p class="ayuda" data-testid="copias-nube-programa">
             {{ programaNube === 'alterado' ? ta.nubeProgramaAlterado : ta.nubePrograma }}
           </p>
@@ -642,7 +730,7 @@ const opcionesDia = computed<SelectOption[]>(() =>
         </NButton>
         <EstadoHecho :hecho="probado" :texto="t.probarOk" variante="linea" />
       </div>
-      <p class="ayuda nota">{{ ta.nubeNota }}</p>
+      <p v-if="eleccion === 'nube'" class="ayuda nota">{{ ta.nubeNota }}</p>
     </section>
 
     <!-- 2. Qué incluir -->
@@ -845,7 +933,8 @@ const opcionesDia = computed<SelectOption[]>(() =>
   gap: var(--wc-esp-1);
   min-width: 0;
 }
-.opcion code {
+.opcion code,
+.ruta {
   font-family: var(--fuente-mono);
   font-size: var(--wc-texto-xs);
   overflow-wrap: anywhere;

@@ -141,9 +141,22 @@ export const r21Pl: TextosR21 = {
   },
   nube: {
     asistente: {
-      nube: 'Chmura z Twoim kontem',
+      nubeComo: 'Jak wysyłać',
+      nubeDirecta: 'Bezpośrednio',
+      nubeDirectaAyuda:
+        'WolfCore Dev wysyła każdą kopię do Twojej chmury z Twoim kontem, bez instalowania niczego więcej.',
+      nubeApp: 'Przez aplikację',
+      nubeAppAyuda:
+        'WolfCore Dev zapisuje każdą kopię w folderze, który aplikacja usługi synchronizuje z chmurą.',
+      nubeAppEncontrada: (s: string): string => `Znaleziono aplikację ${s}`,
+      nubeAppFalta: (s: string): string =>
+        `Nie znaleziono aplikacji ${s} na tym komputerze. Pobierz ją z oficjalnej strony, zaloguj się i wyszukaj ponownie albo wybierz jej folder.`,
+      nubeAppDescargar: (s: string): string => `Pobierz ${s}`,
+      nubeAppBuscar: 'Szukaj ponownie',
+      nubeAppElegir: 'Wybierz folder…',
+      nube: 'Wyślij do chmury',
       nubeOpcionAyuda:
-        'Google Drive, OneDrive, Dropbox, MEGA, pCloud lub Box, bez instalowania ich aplikacji.',
+        'Google Drive, OneDrive, Dropbox, MEGA, pCloud lub Box: bezpośrednio z Twoim kontem albo przez ich aplikację.',
       nubeServicio: 'Usługa',
       nubeCarpeta: 'Folder w chmurze',
       nubePrograma:

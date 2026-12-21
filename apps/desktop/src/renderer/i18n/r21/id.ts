@@ -140,9 +140,22 @@ export const r21Id: TextosR21 = {
   },
   nube: {
     asistente: {
-      nube: 'Cloud dengan akun Anda',
+      nubeComo: 'Cara mengunggah',
+      nubeDirecta: 'Langsung',
+      nubeDirectaAyuda:
+        'WolfCore Dev mengunggah tiap cadangan ke cloud dengan akun Anda, tanpa memasang apa pun lagi.',
+      nubeApp: 'Dengan aplikasi',
+      nubeAppAyuda:
+        'WolfCore Dev menaruh tiap cadangan di folder yang disinkronkan aplikasi layanan itu.',
+      nubeAppEncontrada: (s: string): string => `Aplikasi ${s} ditemukan`,
+      nubeAppFalta: (s: string): string =>
+        `Aplikasi ${s} tidak ditemukan di komputer ini. Unduh dari halaman resminya, masuk, lalu cari lagi, atau pilih foldernya.`,
+      nubeAppDescargar: (s: string): string => `Unduh ${s}`,
+      nubeAppBuscar: 'Cari lagi',
+      nubeAppElegir: 'Pilih foldernya…',
+      nube: 'Unggah ke cloud',
       nubeOpcionAyuda:
-        'Google Drive, OneDrive, Dropbox, MEGA, pCloud, atau Box, tanpa memasang aplikasinya.',
+        'Google Drive, OneDrive, Dropbox, MEGA, pCloud, atau Box: langsung dengan akun Anda atau lewat aplikasi desktopnya.',
       nubeServicio: 'Layanan',
       nubeCarpeta: 'Folder di cloud',
       nubePrograma:

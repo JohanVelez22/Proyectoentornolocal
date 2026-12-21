@@ -142,9 +142,22 @@ export const r21Nl: TextosR21 = {
   },
   nube: {
     asistente: {
-      nube: 'Cloud met uw account',
+      nubeComo: 'Hoe uploaden',
+      nubeDirecta: 'Rechtstreeks',
+      nubeDirectaAyuda:
+        'WolfCore Dev uploadt elke back-up met uw account naar uw cloud, zonder iets anders te installeren.',
+      nubeApp: 'Met de app',
+      nubeAppAyuda:
+        'WolfCore Dev zet elke back-up in de map die de app van de dienst met de cloud synchroniseert.',
+      nubeAppEncontrada: (s: string): string => `${s}-app gevonden`,
+      nubeAppFalta: (s: string): string =>
+        `De ${s}-app is niet gevonden op deze computer. Download hem van de officiële pagina, log in en zoek opnieuw, of kies de map.`,
+      nubeAppDescargar: (s: string): string => `${s} downloaden`,
+      nubeAppBuscar: 'Opnieuw zoeken',
+      nubeAppElegir: 'Map kiezen…',
+      nube: 'Uploaden naar de cloud',
       nubeOpcionAyuda:
-        'Google Drive, OneDrive, Dropbox, MEGA, pCloud of Box, zonder hun app te installeren.',
+        'Google Drive, OneDrive, Dropbox, MEGA, pCloud of Box: rechtstreeks met uw account of via hun desktopapp.',
       nubeServicio: 'Dienst',
       nubeCarpeta: 'Map in de cloud',
       nubePrograma:

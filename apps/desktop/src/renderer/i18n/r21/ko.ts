@@ -133,9 +133,21 @@ export const r21Ko: TextosR21 = {
   },
   nube: {
     asistente: {
-      nube: '내 계정의 클라우드',
+      nubeComo: '올리는 방법',
+      nubeDirecta: '바로 올리기',
+      nubeDirectaAyuda:
+        'WolfCore Dev가 내 계정으로 각 백업을 클라우드에 바로 올립니다. 다른 설치는 필요 없습니다.',
+      nubeApp: '앱으로',
+      nubeAppAyuda: 'WolfCore Dev가 서비스 앱이 클라우드와 동기화하는 폴더에 각 백업을 둡니다.',
+      nubeAppEncontrada: (s: string): string => `${s} 앱을 찾았습니다`,
+      nubeAppFalta: (s: string): string =>
+        `이 컴퓨터에서 ${s} 앱을 찾지 못했습니다. 공식 페이지에서 내려받아 로그인한 뒤 다시 찾거나 폴더를 선택하세요.`,
+      nubeAppDescargar: (s: string): string => `${s} 내려받기`,
+      nubeAppBuscar: '다시 찾기',
+      nubeAppElegir: '폴더 선택…',
+      nube: '클라우드에 올리기',
       nubeOpcionAyuda:
-        'Google Drive, OneDrive, Dropbox, MEGA, pCloud 또는 Box에 앱 설치 없이 저장합니다.',
+        'Google Drive, OneDrive, Dropbox, MEGA, pCloud 또는 Box: 계정으로 바로 올리거나 데스크톱 앱을 통해.',
       nubeServicio: '서비스',
       nubeCarpeta: '클라우드 폴더',
       nubePrograma:
