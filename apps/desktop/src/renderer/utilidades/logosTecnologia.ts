@@ -1,4 +1,4 @@
-import { CodeSlash, FolderOpen, Mail, SwapHorizontal } from '@vicons/ionicons5';
+import { CloudUploadOutline, CodeSlash, FolderOpen, Mail, SwapHorizontal } from '@vicons/ionicons5';
 import type { Component, InjectionKey, Ref } from 'vue';
 import { SUPERFICIES } from '../../shared/superficies';
 import { contraste } from '../tema';
@@ -24,6 +24,7 @@ export const GENERICOS = {
   ftp: FolderOpen,
   proxy: SwapHorizontal,
   codigo: CodeSlash,
+  nube: CloudUploadOutline,
 } as const satisfies Record<string, Component>;
 export type ClaveGenerica = keyof typeof GENERICOS;
 
@@ -59,6 +60,8 @@ const LOGO_DE_ID: Record<string, ClaveLogo | ClaveGenerica> = {
   // Túneles
   cloudflared: 'cloudflare',
   ngrok: 'ngrok',
+  // Copias en la nube con su cuenta: rclone no tiene logo en Simple Icons.
+  rclone: 'nube',
   // Lenguajes y herramientas
   node: 'node',
   python: 'python',
