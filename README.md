@@ -23,7 +23,9 @@ Se tomaron como referencia varias herramientas actuales y se construyó una apli
 - Detecta el tipo de proyecto y propone una receta editable (Composer, `.env`, base de datos, migraciones, `npm` o `pip`, sitio con HTTPS). La receta solo corre si usted marca **Confío en este repositorio**.
 - Un archivo `wolfcore.yml` en la raíz del proyecto fija el tipo, el dominio, las versiones y los procesos.
 - **Revisar mi proyecto** lo recorre como un visitante, dice en palabras sencillas qué falla y arregla con un clic lo que tiene una causa conocida. **Comprobar si abre** explica los errores 404, 500 y 502.
-- Cada proyecto muestra un **diagrama** del camino completo: servidor web, PHP y los servicios que usa según su `.env`.
+- Cada proyecto muestra su **diagrama de servicios**: servidor web, lenguaje, bases, procesos y todo lo que usa según su `.env`, con su estado real y un botón para encender lo que falta.
+- **Pruebas** busca las que trae el proyecto (PHP, Node.js, Python, Go, Rust, .NET, Java, Rails…), las ejecuta sin tocar la base de datos real y dice cuáles fallaron.
+- **Git y GitHub**: avisa de los cambios por traer, guarda y sube sin salir de la aplicación, y no deja subir un archivo con una clave dentro.
 - Procesos de proyecto supervisados (`npm run dev`, `queue:work`, `uvicorn`…), tareas programadas, editor de `.env` con secretos ocultos y plantillas para crear proyectos nuevos.
 - **Importar desde otras herramientas:** vincula los sitios de Laragon, XAMPP, Herd, WampServer y otras instalaciones donde están, sin mover ni modificar sus carpetas.
 
@@ -58,13 +60,14 @@ Se tomaron como referencia varias herramientas actuales y se construyó una apli
 - IA local con Ollama (o LM Studio): modelos que corren en su equipo y que sus proyectos pueden usar sin enviar datos a internet.
 - IA en la nube con sus propias cuentas: OpenAI, Anthropic, Gemini, Hermes y cualquier servicio compatible con OpenAI. Las claves se guardan cifradas.
 - **Zen-Pas**, el asistente de la aplicación (el lobo de la esquina): responde dudas sobre WolfCore Dev con el manual y el estado de la app. Puede preparar recordatorios, notas o encender servicios, pero nada se hace sin que usted lo confirme.
-- Chat, voz, reglas de IA por proyecto, mensajes de commit sugeridos y registro de agentes de programación con el servidor MCP.
+- Chat, voz, reglas de IA por proyecto, habilidades (`SKILL.md`), contexto compartido, mensajes de commit sugeridos y registro de agentes de programación con el servidor MCP.
 
-### Control remoto (Telegram)
+### Control remoto (Telegram y WhatsApp)
 
 - Conecte un bot propio para recibir avisos de la aplicación en el teléfono y consultar el estado de sus servicios desde un chat privado.
 - No abre puertos: la aplicación solo sale hacia Telegram, y el bot solo responde al chat que usted vincule.
-- Encender o apagar servicios por Telegram exige un PIN y cada acción se activa por separado.
+- WhatsApp se conecta con un código QR o por la vía oficial de Meta, y responde solo a su número.
+- Encender o apagar servicios desde un chat exige un PIN y cada acción se activa por separado.
 
 ### Herramientas y diagnóstico
 

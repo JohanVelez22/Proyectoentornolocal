@@ -18,7 +18,8 @@ WolfCore Dev incluye tres pantallas en el grupo **Utilidades** para diagnosticar
    Cuando algo falla en otra pantalla, el propio error trae **Buscar la causa con Doctor** (lo abre ya revisando) y **Pedir ayuda a Zen-Pas** (abre el asistente con la pregunta escrita, sin enviarla; también por delante de un asistente abierto).
 3. Los hallazgos se agrupan en **Errores**, **Avisos** e **Información**, cada uno con **Lo que se vio** (evidencia).
 4. En cada hallazgo reparable, pulse **Reparar** (o **Mover el puerto de WolfCore Dev** si prefiere no tocar un programa externo): se abre **Confirmar la reparación** mostrando exactamente qué se hará y si Windows pedirá administrador. Nada cambia hasta que pulse **Aplicar**.
-5. En hallazgos que WolfCore Dev nunca cambia solo (exclusiones de antivirus, rangos reservados o Build Tools), pulse **Copiar comando** para ejecutarlo usted mismo en una consola de administrador si lo decide.
+5. En hallazgos que WolfCore Dev nunca cambia solo (exclusiones de antivirus, rangos reservados o Build Tools), pulse **Copiar comando** para ejecutarlo usted mismo en una consola de administrador si lo decide. En el del antivirus, **Abrir las exclusiones** lleva a la ventana de Windows y **Copiar la carpeta** le deja lista la que debe elegir. WolfCore Dev no trae antivirus: se refiere al de su equipo.
+6. Después de reparar o de cambiar algo por su cuenta, **Volver a comprobar** confirma si quedó resuelto.
 
 ### 2. Revisar el cortafuegos y quitar reglas peligrosas
 
@@ -44,7 +45,7 @@ Resultados y avisos posibles de esta revisión:
 
 ### 3. Configurar Confianza de la CA en Node, Python y Firefox
 
-En la parte inferior de **Doctor**, la sección **Confianza de la CA** muestra cómo confía cada herramienta en sus certificados `.test`:
+En el menú, **Certificados** explica qué es el candado de `https://`, para qué sirve y si es seguro. Su sección **Confianza de la CA** muestra cómo confía cada herramienta en sus certificados `.test`:
 
 - **Node:** los procesos de proyecto y la terminal de WolfCore Dev ya reciben `NODE_EXTRA_CA_CERTS`. Opcionalmente active el interruptor **También como variable del usuario** para otras terminales (no reemplaza una `NODE_EXTRA_CA_CERTS` suya ya existente).
 - **Python:** los proyectos con `.venv` reciben automáticamente `REQUESTS_CA_BUNDLE` y `SSL_CERT_FILE` combinando las raíces de `certifi` (o Windows) con la CA local.

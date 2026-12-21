@@ -59,9 +59,18 @@ WolfCore añade a su proyecto un bloque de instrucciones para asistentes de IA c
 2. Pulse **Añadir reglas de WolfCore** (o **Actualizar reglas** si ya las tiene): se muestran las líneas que cambian. El texto de las reglas nunca incluye claves ni rutas de sus datos.
 3. Pulse **Escribir en el proyecto** y confirme. Solo cambia el bloque entre las marcas `WolfCore Dev reglas`. Antes se guarda una copia con fecha del archivo anterior (las 5 más nuevas por proyecto y archivo).
 4. Para deshacerlo, pulse **Quitar reglas de WolfCore**: tiene la misma vista previa, confirmación y copia.
-5. **Abrir el archivo en el editor** permite cambiar el resto del archivo dentro de la app; el bloque de WolfCore Dev no se puede editar.
+5. En **Contenido del archivo** puede escribir sus propias reglas, sin salir de la pantalla. **Añadir ficha del proyecto** agrega un resumen que cualquier asistente entiende. Al guardar se muestra qué cambia y queda una copia. Si cambia las reglas que puso WolfCore Dev pasan a ser suyas y ya no se actualizan solas.
 
 Si el archivo cambió entre la vista previa y la escritura, no se escribe nada: vuelva a mirar la vista previa. Si las marcas están incompletas o repetidas, arréglelas a mano.
+
+### Habilidades y contexto compartido (`IA → Habilidades`)
+
+Una habilidad es una guía que el Chat sigue cuando su pregunta trata de ese tema (programar, encontrar errores, bases de datos, redactar…). Así responde con método y no inventa.
+
+1. Encienda o apague las incluidas; **Copiar y editar** hace una suya a partir de ellas.
+2. **Nueva habilidad** la escribe usted; **Importar SKILL.md** abre una del formato de Claude Code y otros asistentes; **Descubrir en GitHub** las busca en el navegador. Lea el texto antes de guardarlo: la IA lo sigue al pie de la letra.
+3. En **Contexto compartido** escriba lo que la IA debe saber siempre. Lo leen el Chat y Zen-Pas. Con un modelo en la nube viaja a ese proveedor: no escriba claves.
+4. **Herramientas MCP** lleva a conectar Claude Code, Codex, Cursor y otros con sus proyectos.
 
 ### 7. Combos de IA (`IA → Combos`)
 

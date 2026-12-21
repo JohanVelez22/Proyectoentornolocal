@@ -41,7 +41,7 @@ Los grupos de arranque le evitan encender 3 o 4 servicios uno por uno cada maña
 
 ### 3. Encender y apagar servicios
 
-1. Abra **Servicios** en la barra lateral (pestaña **Servicios**).
+1. Abra **Servicios** en la barra lateral (pestaña **Servicios**). El buscador de arriba filtra servicios y lenguajes al escribir; **Sin instalar** tiene el suyo.
 2. En la parte superior hay dos botones globales, que solo aparecen cuando pueden hacer algo (si no hay nada que encender verá **Nada pendiente de encender**):
    - **Iniciar todo:** enciende en orden las versiones de PHP en uso, Nginx, las instancias de base de datos predeterminadas o usadas por proyectos (esperando a que respondan) y los procesos con inicio automático. **Nunca abre túneles públicos.**
    - **Detener todo:** apaga todos los servicios administrados y cierra los túneles activos.

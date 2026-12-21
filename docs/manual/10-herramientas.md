@@ -228,6 +228,16 @@ Qué debe saber:
 
 **Se graba todo lo que aparezca en la consola, también las claves que se impriman.** Queda en este equipo y nada se sube solo. Antes de subir, WolfCore Dev busca posibles secretos y avisa.
 
+### Portapapeles (Sistema)
+
+Guarda los últimos 15 textos e imágenes que copie, en cualquier programa, para volver a pegarlos. Viene apagado.
+
+1. Abra **Herramientas → Sistema → Portapapeles** y encienda **Guardar lo que copio**.
+2. Con el atajo que muestra la herramienta se abre una ventanita: elija con las flechas e `Intro` y péguelo donde quiera.
+3. **Eliminar** quita uno y **Vaciar todo** borra el historial.
+
+Se guarda cifrado en este equipo y nunca sale de él. Lo que un gestor de contraseñas marca como oculto no se guarda.
+
 ### Grabador de voz (Archivos)
 
 **Herramientas → Archivos → Grabador de voz** graba su voz y la deja lista para usar, sin enviarla a ningún sitio.

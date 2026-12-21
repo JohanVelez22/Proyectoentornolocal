@@ -20,6 +20,13 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 - «Grabar terminal», en Herramientas: abra una consola de este equipo, grabe lo que hace y guárdelo en «Mis grabaciones». Desde ahí puede verlo, exportarlo o subirlo a asciinema para compartir un enlace, con su cuenta o sin ella. También se guardan ahí las sesiones de la terminal remota.
 - «Grabador de voz», en Herramientas: grabe o abra un audio, corte sobre la onda, quite el ruido de fondo, ecualice mientras escucha y guarde en WAV u OGG. Todo se queda en este equipo.
 - Copias de seguridad en su nube, todo en una sola opción «Subir a la nube»: Google Drive, OneDrive, Dropbox, MEGA, pCloud o Box, directamente con su cuenta o por la aplicación de escritorio del servicio (si no la tiene, le lleva a su descarga oficial). Se inicia sesión en la página oficial del servicio (MEGA, con correo y contraseña) y la sesión queda cifrada en este equipo. Google Drive solo da acceso a los archivos que crea WolfCore Dev. Usa rclone, que se descarga con su huella oficial.
+- «Portapapeles», en Herramientas: guarda los últimos 15 textos e imágenes que copie, en cualquier programa, y los vuelve a pegar desde una ventanita con un atajo. Se activa si usted quiere, queda cifrado en este equipo y no guarda lo que un gestor de contraseñas marca como oculto.
+- «Habilidades», en IA: guías que el Chat sigue según lo que le pregunte, para que responda con método y no invente. Trae seis, deja crear las suyas, importar archivos SKILL.md y descubrir otras en GitHub. Ahí mismo está el «Contexto compartido»: lo que quiere que la IA sepa siempre.
+- Las reglas de IA de cada proyecto se escriben y se guardan en la misma pantalla, con «Añadir ficha del proyecto» para que cualquier asistente conozca su proyecto.
+- Corrector de ortografía con sugerencias al pulsar con el botón derecho, también en el Chat.
+- «Certificados», en su propio apartado: qué es el candado de https://, para qué sirve, si es seguro y dónde se confía.
+- «Pruebas», en cada proyecto: cuenta los archivos de prueba y los ejecuta en PHP, Node.js, Bun, Deno, Python, Django, Go, Rust, .NET, Java y Rails. Dice por su nombre las que fallaron y permite corregirlas con IA. Si no hay ninguna, explica qué son y crea la primera.
+- Buscador en Servicios y en «Sin instalar».
 
 ### Cambios
 
@@ -31,6 +38,12 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 - Cualquier error trae la ayuda de Zen-Pas o de Doctor, también los mensajes breves.
 - Crear, cambiar o recuperar el PIN y vincular el correo solo se dan por hechos cuando quedan guardados en el disco. Si el guardado falla, se dice y todo sigue como estaba.
 - Liberar memoria enseña en qué paso va (medir, elegir, liberar y comprobar) y tarda menos.
+- «Revisar mi proyecto» ofrece qué hacer con cada problema: arreglarlo con un clic si WolfCore Dev lo conoce, corregirlo con IA (solo ese o todos) o llevarlo al Doctor.
+- El diagrama de cada proyecto es ahora «Diagrama de servicios»: incluye también sus procesos y todos los servicios de los que depende, dice cuántos están encendidos y enciende los que faltan.
+- La fila de Git de cada proyecto comprueba el repositorio al abrirla y al volver a la ventana, dice si está al día y cuándo se comprobó, y trae «Guardar y subir» y «Subir».
+- Las versiones se consultan cada dos horas (antes, seis) y la lista se actualiza sola mientras está abierta.
+- Doctor vuelve a comprobar cada hallazgo después de repararlo, y lleva a la ventana exacta de las exclusiones del antivirus.
+- «Máquina de pruebas» reemplaza el nombre «Windows Sandbox» en las pantallas.
 
 ### Correcciones
 
@@ -39,6 +52,11 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 - Actualizadas tres bibliotecas con avisos de seguridad.
 - Ninguna consulta ni consola queda abierta al cerrar WolfCore Dev, así nada impide actualizarlo.
 - WhatsApp por código QR contesta a ritmo de persona (leído, «escribiendo…» y pausas) para bajar aún más el riesgo de suspensión, y el aviso lo explica.
+- Los proyectos que escriben `http://` en sus enlaces ya no se ven sin estilos al abrirlos con `https://`. Vale para todos, los nuevos y los que ya tenía: se aplica solo la próxima vez que se encienda Nginx.
+- El diagrama ya no enseña en marcha un camino cuyo servidor web está apagado.
+- Las pruebas de Laravel nunca corren sobre la base de datos del proyecto: si no indica otra, usan una temporal en memoria.
+- El Chat guarda los archivos con el nombre que usted pide y no confunde el nombre con el contenido.
+- Al pasar el ratón, el botón de WhatsApp y la tarjeta de Podman usan su propio color, también en el texto.
 
 ## [0.3.4] - 2026-12-19
 

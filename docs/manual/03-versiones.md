@@ -15,9 +15,9 @@ La pestaña **Servicios → Versiones** permite instalar, actualizar, desinstala
    - **No están** PHP 5.6 ni MySQL 5.7 ni la serie MySQL 9: sus fuentes oficiales no publican una huella SHA-256 (PHP 5.6 solo figura en el archivo histórico sin ella; MySQL publica MD5 y una firma GPG). WolfCore Dev no ofrece versiones sin una huella fuerte publicada por quien las distribuye.
 4. En la cabecera verá el origen de la lista:
    - **En línea:** recién leída de las fuentes oficiales.
-   - **Caché de hace X h:** guardada localmente hasta 6 horas.
+   - **Caché de hace X h:** guardada localmente hasta 2 horas (el índice de MongoDB, hasta 48).
    - **Lista sin conexión:** catálogo fijo integrado en la app (se usa sin internet o si una fuente oficial devuelve datos anómalos).
-5. Pulse **Actualizar lista** si desea volver a consultar la fuente oficial.
+5. La lista se pone al día sola mientras está abierta. Pulse **Actualizar lista** si desea consultar ya la fuente oficial.
 
 [CAPTURA: Pestaña Servicios → Versiones mostrando PostgreSQL con etiquetas LTS, Instalada, Encendida, Actualización y el botón Actualizar lista]
 
