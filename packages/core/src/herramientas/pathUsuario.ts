@@ -1,3 +1,4 @@
+import { separadorPath } from '../plataforma/sistema';
 import path from 'node:path';
 import { PathUsuarioWindows } from '../plataforma/pathUsuarioWin';
 import type { AccesoPathUsuario, Ejecutor } from '../plataforma/tipos';
@@ -65,7 +66,7 @@ export class PathUsuario {
   /** Valor actual tal cual ('' si el usuario no tiene Path); falla si no se puede leer. */
   async leer(): Promise<{ valor: string; tipo?: string }> {
     if (this.acceso.valorCrudo) return this.acceso.valorCrudo();
-    return { valor: (await this.acceso.leer()).join(';') };
+    return { valor: (await this.acceso.leer()).join(separadorPath()) };
   }
 
   async estado(): Promise<boolean> {

@@ -27,12 +27,24 @@ export function rutaExplorer(entorno: NodeJS.ProcessEnv = process.env): string {
   return win32.join(raiz, 'explorer.exe');
 }
 
+/** El programa que abre carpetas y direcciones: Explorador, Finder o el gestor del escritorio. */
+function abridor(plataforma: NodeJS.Platform, entorno: NodeJS.ProcessEnv): string {
+  if (plataforma === 'win32') return rutaExplorer(entorno);
+  return plataforma === 'darwin' ? '/usr/bin/open' : '/usr/bin/xdg-open';
+}
+
+/** `\\\\10.0.0.5\\fotos` como `smb://10.0.0.5/fotos`, que es como lo abren Linux y macOS. */
+export const aSmb = (unc: string): string =>
+  `smb://${unc.replace(/^\\\\/, '').split('\\').map(encodeURIComponent).join('/')}`;
+
 export function abrirRecursoEnExplorador(
   ruta: unknown,
   lanzar: LanzadorSinShell = lanzarSinShell,
   entorno: NodeJS.ProcessEnv = process.env,
+  plataforma: NodeJS.Platform = process.platform,
 ): void {
-  lanzar(rutaExplorer(entorno), [validarRutaRecursoRed(ruta)]);
+  const unc = validarRutaRecursoRed(ruta);
+  lanzar(abridor(plataforma, entorno), [plataforma === 'win32' ? unc : aSmb(unc)]);
 }
 
 /**
@@ -45,8 +57,9 @@ export function abrirFtpEnExplorador(
   url: unknown,
   lanzar: LanzadorSinShell = lanzarSinShell,
   entorno: NodeJS.ProcessEnv = process.env,
+  plataforma: NodeJS.Platform = process.platform,
 ): void {
-  lanzar(rutaExplorer(entorno), [urlFtpSegura(url)]);
+  lanzar(abridor(plataforma, entorno), [urlFtpSegura(url)]);
 }
 
 /**
@@ -56,7 +69,10 @@ export function abrirFtpEnExplorador(
 export function abrirVariablesEntorno(
   lanzar: LanzadorSinShell = lanzarSinShell,
   entorno: NodeJS.ProcessEnv = process.env,
+  plataforma: NodeJS.Platform = process.platform,
 ): void {
+  // Linux y macOS no tienen esa ventana: allí el PATH se edita en la propia aplicación.
+  if (plataforma !== 'win32') return;
   lanzar(win32.join(raizSistema(entorno), 'System32', 'rundll32.exe'), [
     'sysdm.cpl,EditEnvironmentVariables',
   ]);

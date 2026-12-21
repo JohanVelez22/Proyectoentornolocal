@@ -79,8 +79,10 @@ describe('diseño y uso (G1a)', () => {
       'tx.acciones.irA(tx.versiones.pestana)',
     );
     expect(fuente('componentes', 'PestanaCombos.vue')).toContain("destinoIa('nube')");
-    // El aviso de la CA ya no cae en lo alto de Ajustes: va a la fila de la autoridad (foco).
-    expect(fuente('vistas', 'Certificados.vue')).toContain("rutaConFoco('ajustes', 'https:ca')");
+    // Certificados se activa en su propia pantalla: el aviso de lo que falta trae el botón.
+    expect(fuente('vistas', 'Certificados.vue')).toMatch(
+      /data-testid="certificados-falta"[\s\S]*?data-testid="certificados-activar"[\s\S]*?<\/NAlert>/,
+    );
     expect(fuente('vistas', 'Depuracion.vue')).toContain(
       "rutaConFoco('proyectos', `sitio:${s.id}`)",
     );

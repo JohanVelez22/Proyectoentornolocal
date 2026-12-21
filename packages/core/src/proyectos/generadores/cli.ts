@@ -1,7 +1,7 @@
 import type { TipoSitio } from '../../tipos';
 import type { TipoRuntime } from '../../runtimes/runtimes';
 import type { ProcesoProyecto } from '../../tipos';
-import { nombreEjecutable } from '../../plataforma/sistema';
+import { pythonDelVenv } from '../../plataforma/sistema';
 import type { PasoReceta } from '../config';
 import { dominioDe, paso, pasoSitio, type Generador, type PedidoProyecto } from './comun';
 
@@ -53,7 +53,7 @@ export interface DefPlantillaCli {
 
 const VITE_DEV = ['npm', 'run', 'dev', '--', '--port', '{puerto}', '--host', '127.0.0.1'] as const;
 /** El python del .venv del proyecto (la receta lo pasa a ruta absoluta al guardar el sitio). */
-const PY = `.venv\\Scripts\\${nombreEjecutable('python')}`;
+const PY = pythonDelVenv();
 
 export const PLANTILLAS_CLI = {
   react: {

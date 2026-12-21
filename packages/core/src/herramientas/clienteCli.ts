@@ -1,5 +1,6 @@
+import { sistemaBinarios } from '../plataforma/sistema';
 import { createHash } from 'node:crypto';
-import { access, mkdir, readFile, rename, rm, rmdir, writeFile } from 'node:fs/promises';
+import { access, chmod, mkdir, readFile, rename, rm, rmdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { ErrorWolf } from '../errores';
 import {
@@ -256,7 +257,8 @@ export async function instalarClienteCli(
   await escribirAtomico(path.join(carpeta, NOMBRE_SCRIPT), await readFile(o.script));
   await escribirAtomico(path.join(carpeta, NOMBRE_RUNTIME), runtime);
   await escribirAtomico(path.join(carpeta, NOMBRE_SH), sh);
-  await escribirAtomico(path.join(carpeta, NOMBRE_CMD), cmd);
+  if (sistemaBinarios() === 'win32') await escribirAtomico(path.join(carpeta, NOMBRE_CMD), cmd);
+  else await chmod(path.join(carpeta, NOMBRE_SH), 0o755);
   const r = d.ejecutar
     ? await asegurarLanzadorExe(carpeta, { ejecutar: d.ejecutar, csc: d.csc ?? null })
     : 'sin-csc';
@@ -283,7 +285,11 @@ export async function quitarClienteCli(rutas: Rutas): Promise<void> {
 /** ¿Está instalado el cliente (script, `.cmd` y `wolf` de sh)? */
 export async function clienteCliInstalado(rutas: Rutas): Promise<boolean> {
   try {
-    for (const n of [NOMBRE_CMD, NOMBRE_SCRIPT, NOMBRE_SH]) {
+    for (const n of [
+      ...(sistemaBinarios() === 'win32' ? [NOMBRE_CMD] : []),
+      NOMBRE_SCRIPT,
+      NOMBRE_SH,
+    ]) {
       await access(path.join(rutas.cliCliente(), n));
     }
     return true;

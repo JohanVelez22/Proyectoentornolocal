@@ -37,10 +37,10 @@ describe('QA final del cierre', () => {
     }
   });
 
-  it('I3: Certificados solo dice «todo listo» cuando hay CA', () => {
+  it('I3: Certificados solo dice «todo listo» cuando el sistema confía en la CA', () => {
     const v = fuente('vistas', 'Certificados.vue');
-    expect(v).toContain('v-if="conf && !conf.caCreada" type="info"');
-    expect(v).toContain('v-else-if="conf" type="success" data-testid="certificados-lista"');
+    expect(v).toContain('v-if="activa === false" type="warning" data-testid="certificados-falta"');
+    expect(v).toContain('v-else-if="activa" type="success" data-testid="certificados-lista"');
   });
 
   it('I7: sin motor propio se nombran los externos y se va a «Instalar › Bases de datos»', () => {

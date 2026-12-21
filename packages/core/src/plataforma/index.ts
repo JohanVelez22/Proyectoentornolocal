@@ -2,7 +2,9 @@ import { crearLanzadorOculto, type LanzadorOculto } from './lanzarOculto';
 import { sistemaActual } from './sistema';
 import type { CapacidadesPlataforma, Plataforma, PlataformaCompleta } from './tipos';
 import { RESPALDO_MEMORIA_NEUTRO } from './respaldoMemoria';
-import { PlataformaWindows } from './win';
+import { PlataformaLinux } from './linux';
+import { PlataformaMac } from './mac';
+import { ejecutorPorDefecto, PlataformaWindows } from './win';
 
 export type {
   AccesoPathUsuario,
@@ -59,6 +61,8 @@ export {
   scriptMuestraWindows,
   type OpcionesPlataformaWindows,
 } from './win';
+export { PlataformaLinux } from './linux';
+export { PlataformaMac } from './mac';
 export { PlataformaFalsa, type OpcionesPlataformaFalsa } from './falsa';
 export { ordenTerminalUnix, terminalesUnix } from './terminalUnix';
 export {
@@ -83,8 +87,14 @@ export type {
 export type { DireccionConPrefijo, InterfazConexion, TipoConexion } from './conexionRed';
 
 export function crearPlataforma(): Plataforma {
-  if (sistemaActual() === 'win32') return new PlataformaWindows();
-  throw new Error('Plataforma aún no soportada (fase 4)');
+  switch (sistemaActual()) {
+    case 'darwin':
+      return new PlataformaMac(ejecutorPorDefecto);
+    case 'linux':
+      return new PlataformaLinux(ejecutorPorDefecto);
+    default:
+      return new PlataformaWindows();
+  }
 }
 
 const CAPACIDADES: readonly (keyof CapacidadesPlataforma)[] = [

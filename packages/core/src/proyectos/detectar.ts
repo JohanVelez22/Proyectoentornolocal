@@ -3,7 +3,7 @@ import { readdir, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pedidosLenguajes, type LenguajeProyecto } from '../runtimes/lenguajes';
 import { pistasArchivos } from '../runtimes/runtimes';
-import { nombreEjecutable } from '../plataforma/sistema';
+import { pythonDelVenv } from '../plataforma/sistema';
 import { TIPOS_CON_PHP, type TipoSitio } from '../tipos';
 import { existe, leerTexto } from './archivos';
 import { raizWebDe } from './raizWeb';
@@ -622,7 +622,7 @@ function arranqueDesarrollo(
 
 /** Django (`manage.py`) o Flask (`app.py`/`wsgi.py` con `Flask(`), con su servidor de desarrollo. */
 async function arranquePython(carpeta: string): Promise<string[] | null> {
-  const python = `.venv\\Scripts\\${nombreEjecutable('python')}`;
+  const python = pythonDelVenv();
   const manage = await leerTexto(join(carpeta, 'manage.py'));
   if (manage !== null && /DJANGO_SETTINGS_MODULE/.test(manage)) {
     return [python, 'manage.py', 'runserver', '127.0.0.1:{puerto}', '--noreload'];

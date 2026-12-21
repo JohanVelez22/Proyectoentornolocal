@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { nombreEjecutable } from '../plataforma/sistema';
+import { nombreEjecutable, nombreGuion, sistemaBinarios } from '../plataforma/sistema';
 import catalogoCrudo from './catalogo.json' with { type: 'json' };
 import { rutaRelativaSegura, urlOficial } from './comun';
 import { PHP_RELEASES_URL, versionesDeReleasesPhp } from './fuentes/php';
@@ -117,12 +117,12 @@ export const EJECUTABLE_POR_SERVICIO: Record<ServicioInstalable, string> = {
   deno: nombreEjecutable('deno'),
   zig: nombreEjecutable('zig'),
   // El compilador de Kotlin es un script `.bat` dentro de `kotlinc/bin`.
-  kotlin: 'bin/kotlinc.bat',
+  kotlin: sistemaBinarios() === 'win32' ? 'bin/kotlinc.bat' : 'bin/kotlinc',
   dart: `bin/${nombreEjecutable('dart')}`,
   ruby: `bin/${nombreEjecutable('ruby')}`,
   // Maven y Gradle son scripts (`mvn.cmd`, `gradle.bat`): lo que confirma la instalación.
-  maven: 'bin/mvn.cmd',
-  gradle: 'bin/gradle.bat',
+  maven: `bin/${nombreGuion('mvn')}`,
+  gradle: sistemaBinarios() === 'win32' ? 'bin/gradle.bat' : 'bin/gradle',
 };
 
 /**

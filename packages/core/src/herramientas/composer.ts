@@ -1,4 +1,5 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { sistemaBinarios } from '../plataforma/sistema';
+import { chmod, mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { catalogo, type VersionDisponible } from '../catalogo/catalogo';
 import type { Instalador } from '../catalogo/instalador';
@@ -36,6 +37,19 @@ export function shim(php: string, ini: string, phar: string | null): string {
     'exit /b %ERRORLEVEL%',
     '',
   ].join('\r\n');
+}
+
+/** El mismo atajo para `sh` (Linux y macOS), con las rutas relativas a su carpeta. */
+export function shimSh(php: string, ini: string, phar: string | null): string {
+  const c = (r: string): string => `"$dir"/'${r.replace(/'/g, `'\\''`)}'`;
+  const extra = phar ? ` ${c(phar)}` : '';
+  return [
+    '#!/bin/sh',
+    'dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)',
+    `if [ -n "$WOLFCORE_PHP" ]; then exec "$WOLFCORE_PHP" -c "$WOLFCORE_PHPINI"${extra} "$@"; fi`,
+    `exec ${c(php)} -c ${c(ini)}${extra} "$@"`,
+    '',
+  ].join('\n');
 }
 
 export class Composer {
@@ -114,6 +128,7 @@ export class Composer {
    */
   async crearShims(phpPorDefecto: string): Promise<void> {
     const dir = this.d.rutas.herramientas('bin');
+    if (sistemaBinarios() !== 'win32') return this.crearShimsSh(dir, phpPorDefecto);
     const php = relativaAlShim(dir, this.phpExe(phpPorDefecto));
     const ini = relativaAlShim(dir, await this.d.asegurarPhpIni(phpPorDefecto));
     await mkdir(dir, { recursive: true });
@@ -123,6 +138,19 @@ export class Composer {
       const rel = relativaAlShim(dir, phar);
       await writeFile(path.join(dir, 'composer.cmd'), shim(php, ini, rel), 'utf8');
     }
+  }
+
+  private async crearShimsSh(dir: string, rama: string): Promise<void> {
+    const php = path.relative(dir, this.phpExe(rama));
+    const ini = path.relative(dir, await this.d.asegurarPhpIni(rama));
+    await mkdir(dir, { recursive: true });
+    const escribir = async (nombre: string, texto: string): Promise<void> => {
+      await writeFile(path.join(dir, nombre), texto, 'utf8');
+      await chmod(path.join(dir, nombre), 0o755);
+    };
+    await escribir('php', shimSh(php, ini, null));
+    const phar = await this.rutaPhar();
+    if (phar) await escribir('composer', shimSh(php, ini, path.relative(dir, phar)));
   }
 
   /** Regenera los shims con el PHP por defecto actual (tras cambiarlo o instalar PHP/Composer). */

@@ -1,0 +1,48 @@
+# Linux y macOS de verdad, en pocos minutos: abre la aplicación, recorre sus pantallas y guarda las
+# capturas. El CI completo (ci.yml) corre aparte.
+name: Linux y macOS
+
+on:
+  push:
+    branches-ignore: [main]
+
+concurrency:
+  group: unix-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  abrir:
+    name: abrir la aplicación (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Plataforma del sistema de verdad
+        run: npx vitest run plataforma-unix
+        working-directory: packages/core
+      - run: npm run build -w @pel/desktop
+        if: always()
+      - name: Abrir y recorrer (Linux)
+        if: always() && runner.os == 'Linux'
+        run: xvfb-run -a -s "-screen 0 1440x900x24" node apps/desktop/scripts/humo.mjs --out --fotos capturas
+      - name: Abrir y recorrer (macOS)
+        if: always() && runner.os == 'macOS'
+        run: node apps/desktop/scripts/humo.mjs --out --fotos capturas
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas-${{ matrix.os }}
+          path: capturas
+          if-no-files-found: ignore
+          retention-days: 5

@@ -222,7 +222,7 @@ import {
   type LanzadorSeparado,
 } from './terminalWin';
 import { CLAVE_DESINSTALAR_RUSTUP, desinstalarEnCarpeta } from './rustupRegistro';
-import { nombreEjecutable, sistemaActual } from './sistema';
+import { nombreEjecutable, sistemaActual, sistemaBinarios } from './sistema';
 import { crearJobDeLaApp, type JobDeLaApp } from './jobWin';
 import { ARGS_WINGET_VCREDIST } from '../acuerdosWinget';
 
@@ -574,7 +574,8 @@ export const rutaVcvars64 = (vs: string): string =>
 export const interpreteComandos = (): string => rutaSistema32(process.env, 'cmd.exe');
 
 /** tar.exe de Windows (bsdtar en System32, no el de Git). */
-export const rutaTarSistema = (): string => rutaSistema32(process.env, 'tar.exe');
+export const rutaTarSistema = (): string =>
+  sistemaBinarios() === 'win32' ? rutaSistema32(process.env, 'tar.exe') : '/usr/bin/tar';
 
 /** msiexec.exe de Windows (extrae un .msi sin instalarlo con `/a`). */
 export const rutaMsiexecSistema = (): string => rutaSistema32(process.env, 'msiexec.exe');

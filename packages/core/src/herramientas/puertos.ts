@@ -1,13 +1,10 @@
-import {
-  interpretarNetstatTodos,
-  type FilaNetstat,
-  type ProtocoloPuerto,
-} from '../plataforma/netstat';
+import { procesosDelSistema, type ProcesosSistema } from '../plataforma/procesosSistema';
+import { type FilaNetstat, type ProtocoloPuerto } from '../plataforma/netstat';
 import { ErrorWolf } from '../errores';
 export { interpretarTablaProcesos, type ProcesoTabla } from '../plataforma/procesosWin';
-import { hijosPorPadre, ProcesosWindows, type ProcesoTabla } from '../plataforma/procesosWin';
+import { hijosPorPadre, type ProcesoTabla } from '../plataforma/procesosWin';
 import type { Ejecutor } from '../plataforma/tipos';
-import { ejecutorPorDefecto, PlataformaWindows } from '../plataforma/win';
+import { ejecutorPorDefecto } from '../plataforma/win';
 import { nombreArchivoDeRuta, rutaDentroDe } from '../plataforma/sistema';
 import type {
   InfoProceso,
@@ -111,7 +108,7 @@ export interface DepsPuertos {
   /** PID del padre del proceso principal; por defecto `process.ppid`. */
   pidPadre?: number;
   env?: NodeJS.ProcessEnv;
-  /** Hora de creación actual de un PID; por defecto la consulta de `PlataformaWindows`. */
+  /** Hora de creación actual de un PID; por defecto la consulta del sistema. */
   inicioProceso?: (pid: number) => Promise<string | null>;
   /** Ruta, hora y permisos de los PIDs (`Plataforma.inspeccionarProcesos`); sin ella no hay `origen`. */
   inspeccionar?: (pids: number[]) => Promise<Map<number, InfoProceso>>;
@@ -147,6 +144,20 @@ const LISTA_NEGRA = new Set([
   'svchost',
   'explorer',
   'dwm',
+  // Linux y macOS: el arranque, la sesión gráfica y la red.
+  'systemd',
+  'init',
+  'launchd',
+  'kernel_task',
+  'windowserver',
+  'loginwindow',
+  'finder',
+  'dbus-daemon',
+  'networkmanager',
+  'gnome-shell',
+  'plasmashell',
+  'xorg',
+  'xwayland',
 ]);
 
 /** Nombre comparable: sin espacios a los lados, en minúsculas y sin `.exe`. */
@@ -162,13 +173,12 @@ const PID_MINIMO = 5;
 export class HerramientasPuertos {
   private readonly ejecutar: Ejecutor;
   private readonly inicioProceso: (pid: number) => Promise<string | null>;
-  private readonly sistema: ProcesosWindows;
+  private readonly sistema: ProcesosSistema;
 
   constructor(private readonly d: DepsPuertos = {}) {
     this.ejecutar = d.ejecutar ?? ejecutorPorDefecto;
-    this.sistema = new ProcesosWindows(this.ejecutar, d.env ?? process.env);
-    const plataforma = new PlataformaWindows(this.ejecutar);
-    this.inicioProceso = d.inicioProceso ?? ((pid) => plataforma.inicioProceso(pid));
+    this.sistema = procesosDelSistema(this.ejecutar, d.env ?? process.env);
+    this.inicioProceso = d.inicioProceso ?? ((pid) => this.sistema.inicioProceso(pid));
   }
 
   private get pidApp(): number {
@@ -220,9 +230,7 @@ export class HerramientasPuertos {
   async escuchasTcpDeArboles(pids: number[]): Promise<TomaEscuchas> {
     const escuchas = new Map<number, EscuchaArbol[]>(pids.map((p) => [p, []]));
     if (pids.length === 0) return { escuchas, completa: true };
-    const filas = interpretarNetstatTodos(await this.sistema.netstat()).filter(
-      (f) => f.protocolo === 'TCP',
-    );
+    const filas = (await this.sistema.puertos()).filter((f) => f.protocolo === 'TCP');
     const tabla = await this.tablaProcesos();
     for (const pid of pids) {
       const arbol = this.conDescendientes([pid], tabla);
@@ -242,7 +250,7 @@ export class HerramientasPuertos {
   }
 
   async puertosEnUso(): Promise<PuertoEnUso[]> {
-    const filas = interpretarNetstatTodos(await this.sistema.netstat());
+    const filas = await this.sistema.puertos();
     const tabla = await this.tablaProcesos();
     let nombres: Map<number, string>;
     if (tabla) {

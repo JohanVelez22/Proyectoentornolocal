@@ -5,11 +5,7 @@
 //
 //   node scripts/humo.mjs [--salida <carpeta de electron-builder>] [--out]
 //
-// Solo en Windows: el núcleo todavía no tiene plataforma para macOS ni Linux (`crearPlataforma`
-// lanza "Plataforma aún no soportada (fase 4)", la app muestra un error y se cierra), así que ahí
-// no hay ventana que recorrer. El CI empaqueta en los tres sistemas y corre esta prueba en Windows.
-// Cuando haya plataforma para ellos, basta quitar el aviso de abajo (en Linux hace falta xvfb-run y
-// `--no-sandbox`, ya previstos).
+// `--fotos <carpeta>` guarda una captura de cada vista. En Linux sin pantalla hace falta `xvfb-run`.
 import { Buffer } from 'node:buffer';
 import { chromium } from 'playwright-core';
 import { execFileSync, spawn } from 'node:child_process';
@@ -33,12 +29,8 @@ const args = process.argv.slice(2);
 const opcion = (n) => (args.includes(n) ? args[args.indexOf(n) + 1] : undefined);
 const usarOut = args.includes('--out');
 
-if (process.platform !== 'win32' && !args.includes('--forzar')) {
-  console.error(
-    'La prueba de humo solo corre en Windows (el núcleo aún no soporta otras plataformas). Use --forzar para intentarlo.',
-  );
-  process.exit(2);
-}
+const fotos = opcion('--fotos') && path.resolve(opcion('--fotos'));
+if (fotos) mkdirSync(fotos, { recursive: true });
 const salida = path.resolve(opcion('--salida') ?? path.join(DESKTOP, 'release'));
 
 const VISTAS = [
@@ -272,6 +264,10 @@ try {
       return { alto: r ? Math.round(r.height) : 0, ancho: r ? Math.round(r.width) : 0 };
     });
     const ruta = await ventana.evaluate(() => location.hash);
+    if (fotos) {
+      const n = `${VISTAS.findIndex((v) => v[1] === hash)}-${nombre.replace(/[^\w]+/g, '-')}.png`;
+      await ventana.screenshot({ path: path.join(fotos, n) }).catch(() => undefined);
+    }
     if (largo <= 40) falla(`La vista "${nombre}" (${hash}) está vacía (texto: ${largo}).`);
     else if (medidas.alto < 100 || medidas.ancho < 300) {
       falla(`La vista "${nombre}" tiene un tamaño absurdo (${medidas.ancho}x${medidas.alto}).`);
@@ -611,7 +607,15 @@ try {
     }
     const script = usarOut
       ? path.join(DESKTOP, 'out', 'cli', 'wolf.cjs')
-      : path.join(path.dirname(exe), 'resources', 'app.asar', 'out', 'cli', 'wolf.cjs');
+      : path.join(
+          ...(process.platform === 'darwin'
+            ? [path.dirname(exe), '..', 'Resources']
+            : [path.dirname(exe), 'resources']),
+          'app.asar',
+          'out',
+          'cli',
+          'wolf.cjs',
+        );
     const salidaCli = execFileSync(exe, [script, 'status', '--json'], {
       encoding: 'utf8',
       windowsHide: true,

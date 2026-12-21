@@ -17,6 +17,9 @@ export default defineConfig({
     exclude: ['test/integracion/**', '**/node_modules/**'],
     // Guardián: ninguna prueba usa la carpeta de datos real (ver el archivo).
     setupFiles: ['test/soporte/guardian-datos-reales.ts'],
+    // Los programas del catálogo de las pruebas son los de Windows en los tres sistemas; lo propio de
+    // Linux y macOS se prueba quitando esta variable.
+    env: { WOLFCORE_SISTEMA_BINARIOS: 'win32' },
     testTimeout: 30_000,
     hookTimeout: 30_000,
     maxWorkers: Math.max(2, Math.floor(availableParallelism() / 2)),

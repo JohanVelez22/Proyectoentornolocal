@@ -827,7 +827,7 @@ import { marcarZonaInternet } from './plataforma/marcaOrigen';
 import { InspectorHttp } from './inspector/inspector';
 import { emitirCertificadoLibre } from './herramientas/certificadosLibres';
 import { entornoSistema, PLAZO_VERSION_MS, type EntornoSistema } from './herramientas/entorno';
-import { muestraSistemaWindows } from './plataforma/win';
+import { medidorDelSistema } from './plataforma/procesosSistema';
 import { lanzadorPorDefecto } from './plataforma/lanzar';
 import type { Lanzador, MuestraPlataforma } from './plataforma/tipos';
 import { PUERTO_ADMINER, PUERTO_PHPMYADMIN } from './nginx/principal';
@@ -2628,7 +2628,7 @@ export class Nucleo {
       metricas: new Metricas({
         eventos,
         supervisor,
-        consultar: o.consultarMetricas ?? ((p, op) => muestraSistemaWindows(exec, p, op)),
+        consultar: o.consultarMetricas ?? medidorDelSistema(exec),
         // Con una consulta de prueba no se lee el árbol de procesos real.
         ...(o.consultarMetricas ? {} : { descendientes: (p: number[]) => plat.descendientes(p) }),
         rutaDatos: rutas.base,

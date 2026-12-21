@@ -14,7 +14,7 @@ import type { ImplementacionPaso } from '../pasos';
 import { moduloAsgi } from '../detectar';
 import { carpetaDelPaso, MARCADOR_PUERTO, sanear } from '../recetas';
 import { argsDe, comprobarSenal, texto, type DepsPasos } from './comun';
-import { nombreEjecutable } from '../../plataforma/sistema';
+import { pythonDelVenv } from '../../plataforma/sistema';
 
 /** El python del .venv escrito relativo en la receta (`.venv\Scripts\python.exe`). */
 const PYTHON_VENV_RELATIVO = /^\.venv[\\/]Scripts[\\/]python(\.exe)?$/i;
@@ -33,8 +33,7 @@ async function ajustarComando(
 ): Promise<string[]> {
   const carpeta = carpetaDelPaso(raiz, cwd);
   const c = [...comando];
-  if (PYTHON_VENV_RELATIVO.test(c[0]!))
-    c[0] = path.join(carpeta, '.venv', 'Scripts', nombreEjecutable('python'));
+  if (PYTHON_VENV_RELATIVO.test(c[0]!)) c[0] = path.join(carpeta, pythonDelVenv());
   const i = c.indexOf(MODULO_UVICORN);
   if (i >= 0 && c.includes('uvicorn') && !(await existe(path.join(carpeta, 'app.py')))) {
     const modulo = await moduloAsgi(carpeta);

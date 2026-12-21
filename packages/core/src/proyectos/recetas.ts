@@ -17,7 +17,7 @@ import {
 } from './config';
 import { detectarProyecto, type Deteccion } from './detectar';
 import type { RegistroPasos, SecretosReceta } from './pasos';
-import { nombreEjecutable } from '../plataforma/sistema';
+import { pythonDelVenv } from '../plataforma/sistema';
 import { enmascararSecretos } from '../patronesSecretos';
 
 export const MENSAJE_NO_CONFIADO =
@@ -82,7 +82,7 @@ export function procesoUvicorn(
     id: 'uvicorn',
     nombre: 'uvicorn',
     comando: [
-      `.venv\\Scripts\\${nombreEjecutable('python')}`,
+      pythonDelVenv(),
       '-m',
       'uvicorn',
       det.moduloAsgi ?? 'app:app',

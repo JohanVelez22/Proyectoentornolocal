@@ -1,3 +1,4 @@
+import { carpetaVenv } from '../plataforma/sistema';
 import { existsSync } from 'node:fs';
 import { readdir } from 'node:fs/promises';
 import path from 'node:path';
@@ -529,7 +530,7 @@ export class Runtimes implements ResolutorRuntimes {
     }
     if (v.python) {
       const p = this.rutaBin('python', v.python);
-      salida.push(p, path.join(p, 'Scripts'));
+      salida.push(p, path.join(p, carpetaVenv()));
     }
     if (v.java) salida.push(path.join(this.rutaBin('java', v.java), 'bin'));
     if (v.dotnet) salida.push(this.rutaBin('dotnet', v.dotnet));

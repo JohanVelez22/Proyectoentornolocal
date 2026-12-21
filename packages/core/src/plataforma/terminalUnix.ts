@@ -2,8 +2,7 @@ import path from 'node:path';
 import type { IdTerminal, TerminalDisponible } from './tipos';
 
 /**
- * Terminales de Linux y macOS. Las usará la plataforma de esos sistemas (Etapa E); hasta entonces
- * son funciones puras con sus pruebas: qué buscar y con qué orden abrir cada una.
+ * Terminales de Linux y macOS: qué buscar y con qué orden abrir cada una.
  */
 
 interface DefTerminalUnix {
@@ -16,16 +15,26 @@ interface DefTerminalUnix {
    */
   heredaEntorno: boolean;
   orden: (ruta: string, cwd: string) => { cmd: string; args: string[] };
+  /** Abre la terminal ejecutando un guion propio. */
+  conGuion: (ruta: string, guion: string) => { cmd: string; args: string[] };
 }
 
 const LINUX: DefTerminalUnix[] = [
   {
     id: 'sistema',
     nombre: 'Terminal del sistema',
-    rutas: ['/usr/bin/x-terminal-emulator'],
+    rutas: [
+      '/usr/bin/x-terminal-emulator',
+      '/usr/bin/ptyxis',
+      '/usr/bin/xfce4-terminal',
+      '/usr/bin/kitty',
+      '/usr/bin/alacritty',
+      '/usr/bin/xterm',
+    ],
     heredaEntorno: true,
     // La carpeta va como directorio de trabajo del proceso.
     orden: (ruta) => ({ cmd: ruta, args: [] }),
+    conGuion: (ruta, g) => ({ cmd: ruta, args: ['-e', g] }),
   },
   {
     id: 'gnome-terminal',
@@ -33,6 +42,7 @@ const LINUX: DefTerminalUnix[] = [
     rutas: ['/usr/bin/gnome-terminal'],
     heredaEntorno: true,
     orden: (ruta, cwd) => ({ cmd: ruta, args: [`--working-directory=${cwd}`] }),
+    conGuion: (ruta, g) => ({ cmd: ruta, args: ['--', g] }),
   },
   {
     id: 'konsole',
@@ -40,6 +50,7 @@ const LINUX: DefTerminalUnix[] = [
     rutas: ['/usr/bin/konsole'],
     heredaEntorno: true,
     orden: (ruta, cwd) => ({ cmd: ruta, args: ['--workdir', cwd] }),
+    conGuion: (ruta, g) => ({ cmd: ruta, args: ['-e', g] }),
   },
 ];
 
@@ -50,6 +61,7 @@ const MACOS: DefTerminalUnix[] = [
     rutas: ['/System/Applications/Utilities/Terminal.app', '/Applications/Utilities/Terminal.app'],
     heredaEntorno: false,
     orden: (_ruta, cwd) => ({ cmd: '/usr/bin/open', args: ['-a', 'Terminal', cwd] }),
+    conGuion: (_ruta, g) => ({ cmd: '/usr/bin/open', args: ['-a', 'Terminal', g] }),
   },
   {
     id: 'iterm',
@@ -57,6 +69,7 @@ const MACOS: DefTerminalUnix[] = [
     rutas: ['/Applications/iTerm.app'],
     heredaEntorno: false,
     orden: (_ruta, cwd) => ({ cmd: '/usr/bin/open', args: ['-a', 'iTerm', cwd] }),
+    conGuion: (_ruta, g) => ({ cmd: '/usr/bin/open', args: ['-a', 'iTerm', g] }),
   },
 ];
 
@@ -84,8 +97,12 @@ export function ordenTerminalUnix(
   sistema: NodeJS.Platform,
   t: TerminalDisponible,
   cwd: string,
+  guion?: string,
 ): { cmd: string; args: string[]; heredaEntorno: boolean } | null {
   const d = definiciones(sistema).find((x) => x.id === t.id);
   if (!d) return null;
+  if (guion !== undefined) {
+    return { ...d.conGuion(t.ruta, guion), heredaEntorno: d.heredaEntorno };
+  }
   return { ...d.orden(t.ruta, path.posix.normalize(cwd)), heredaEntorno: d.heredaEntorno };
 }

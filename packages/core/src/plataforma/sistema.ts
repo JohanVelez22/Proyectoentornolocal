@@ -2,17 +2,39 @@ import path from 'node:path';
 
 /**
  * Ayudas sin estado para los módulos que no reciben la `Plataforma` (funciones puras, pasos de
- * receta, catálogo). Hasta la Etapa E WolfCore Dev solo corre en Windows y todos los binarios del
- * catálogo son de Windows: estas funciones dan los nombres de Windows en cualquier sistema (así
- * las pruebas de macOS y Linux siguen viendo lo mismo). E las hará depender del sistema.
+ * receta, catálogo).
  */
 
 /** Sistema en el que corre el proceso. */
 export const sistemaActual = (): NodeJS.Platform => process.platform;
 
-/** `php` → `php.exe` (sin duplicar el sufijo). */
+/**
+ * De qué sistema son los programas del catálogo y las carpetas que WolfCore Dev arma. Es el del
+ * equipo; `WOLFCORE_SISTEMA_BINARIOS=win32` lo fija en las pruebas, para que las de los programas
+ * de Windows vean lo mismo cuando corren en Linux y macOS. En la interfaz no hay `process`.
+ */
+export function sistemaBinarios(): NodeJS.Platform {
+  if (typeof process === 'undefined' || !process.platform) return 'win32';
+  return process.env.WOLFCORE_SISTEMA_BINARIOS === 'win32' ? 'win32' : process.platform;
+}
+const binariosWindows = (): boolean => sistemaBinarios() === 'win32';
+
+/** `php` → `php.exe` en Windows (sin duplicar el sufijo) y `php` en los demás. */
 export const nombreEjecutable = (base: string): string =>
-  /\.exe$/i.test(base) ? base : `${base}.exe`;
+  !binariosWindows() || /\.exe$/i.test(base) ? base : `${base}.exe`;
+
+/** Un guion de consola que acompaña a un programa: `mvn` → `mvn.cmd` en Windows. */
+export const nombreGuion = (base: string): string => (binariosWindows() ? `${base}.cmd` : base);
+
+/** Lo que separa las carpetas del PATH. */
+export const separadorPath = (): ';' | ':' => (binariosWindows() ? ';' : ':');
+
+/** Carpeta de programas de un entorno virtual de Python. */
+export const carpetaVenv = (): 'Scripts' | 'bin' => (binariosWindows() ? 'Scripts' : 'bin');
+
+/** `.venv\\Scripts\\python.exe` o `.venv/bin/python`: relativa a la carpeta del proyecto. */
+export const pythonDelVenv = (): string =>
+  ['.venv', carpetaVenv(), nombreEjecutable('python')].join(binariosWindows() ? '\\' : '/');
 
 /** Biblioteca principal de PHP en Windows (lleva la cadena de compilación de la API). */
 export const nombreBibliotecaPhp = (): string => 'php8.dll';

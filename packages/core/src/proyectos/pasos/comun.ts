@@ -16,7 +16,7 @@ import { detectarProyecto, type Deteccion } from '../detectar';
 import type { Plantillas } from '../plantillas';
 import type { ContextoPaso } from '../pasos';
 import { sanear } from '../recetas';
-import { nombreEjecutable } from '../../plataforma/sistema';
+import { carpetaVenv, nombreEjecutable, separadorPath } from '../../plataforma/sistema';
 import { buscarEjecutableEnPath, separadorDelPath } from '../../plataforma/buscar';
 import { existeConAlias } from '../../plataforma/winget';
 
@@ -198,7 +198,7 @@ export interface Herramientas {
   php?: { exe: string; ini: string };
 }
 
-const venvScripts = (carpeta: string): string => path.join(carpeta, '.venv', 'Scripts');
+const venvScripts = (carpeta: string): string => path.join(carpeta, '.venv', carpetaVenv());
 export const pythonVenv = (carpeta: string): string =>
   path.join(venvScripts(carpeta), nombreEjecutable('python'));
 
@@ -267,7 +267,7 @@ export async function entornoProyecto(
   if (versiones.ruby) cambios.BUNDLE_PATH = path.join(carpeta, 'vendor', 'bundle');
   nuevo.push(d.rutas.herramientas('bin'));
   if (env[clave]) nuevo.push(env[clave]);
-  cambios[clave] = nuevo.join(';');
+  cambios[clave] = nuevo.join(separadorPath());
   Object.assign(env, cambios);
   return { env, cambios, versiones, avisos: [...rt.avisos], ...(php ? { php } : {}) };
 }

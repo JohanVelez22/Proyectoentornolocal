@@ -1,3 +1,4 @@
+import { separadorPath } from '../plataforma/sistema';
 import { createHash } from 'node:crypto';
 import { readdir, readFile, rm } from 'node:fs/promises';
 import path from 'node:path';
@@ -42,7 +43,7 @@ const MAX_ENTRADA = 1024;
 export function validarEntradaPath(e: string): RazonEntradaPath | null {
   if (e.trim() === '') return 'vacia';
   if (e.length > MAX_ENTRADA) return 'larga';
-  if (e.includes(';')) return 'punto_y_coma';
+  if (e.includes(separadorPath())) return 'punto_y_coma';
   if (e.includes('"') || /[‘’“”]/.test(e)) return 'comillas';
   // eslint-disable-next-line no-control-regex
   if (/[\u0000-\u001f\u007f]/.test(e)) return 'control';
@@ -101,7 +102,7 @@ export function carpetaRiesgosaPath(
     .filter((x) => x !== '');
   if (seguras.some((s) => dentroDe(r, s))) return false;
   if (/^[a-z]:\\(windows|program files|program files \(x86\))(\\|$)/.test(r)) return false;
-  const inseguras = ['userprofile', 'localappdata', 'appdata', 'temp', 'tmp']
+  const inseguras = ['userprofile', 'localappdata', 'appdata', 'temp', 'tmp', 'home', 'tmpdir']
     .map(de)
     .filter((x) => x !== '');
   if (inseguras.some((s) => dentroDe(r, s))) return true;
@@ -137,12 +138,12 @@ export interface DepsAnalisisPath {
   existe: (ruta: string) => Promise<boolean>;
 }
 
-/** Une una lista de entradas con `;`. */
-export const componerPath = (entradas: readonly string[]): string => entradas.join(';');
+/** Une una lista de entradas con el separador del sistema. */
+export const componerPath = (entradas: readonly string[]): string => entradas.join(separadorPath());
 
 /** Parte un valor en entradas no vacías (sin quitar nada más). */
 export const partirPath = (valor: string): string[] =>
-  valor.split(';').filter((p) => p.trim() !== '');
+  valor.split(separadorPath()).filter((p) => p.trim() !== '');
 
 export async function analizarPath(
   entradas: readonly string[],
@@ -341,7 +342,7 @@ export class EditorPath {
       return this.d.sistema.valorCrudo();
     }
     if (this.d.usuario.valorCrudo) return this.d.usuario.valorCrudo();
-    return { valor: (await this.d.usuario.leer()).join(';'), tipo: 'ExpandString' };
+    return { valor: (await this.d.usuario.leer()).join(separadorPath()), tipo: 'ExpandString' };
   }
 
   async leer(ambito: AmbitoPath): Promise<EstadoPath> {

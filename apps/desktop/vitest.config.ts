@@ -8,6 +8,7 @@ export default defineConfig({
   test: {
     include: ['test/**/*.test.ts'],
     environment: 'node',
+    env: { WOLFCORE_SISTEMA_BINARIOS: 'win32' },
     // Guardián: ninguna prueba usa la carpeta de datos real (ver el archivo).
     setupFiles: ['test/soporte/guardian-datos-reales.ts'],
   },
