@@ -68,6 +68,13 @@ describe('Supervisor.colaLog', () => {
     const def: DefProceso = { id: 'otro', comando: 'x', args: [], log, reiniciar: false };
     expect(cola(supervisor(), def)).toBe('linea uno\nlinea dos');
   });
+
+  it('de un registro enorme solo lee el final, sin la línea que quedó partida', () => {
+    const log = path.join(rutas.logs(), 'enorme.log');
+    writeFileSync(log, `X_REAL ${'x'.repeat(300 * 1024)} Y_REAL\nlinea uno\nlinea dos\n`);
+    const def: DefProceso = { id: 'enorme', comando: 'x', args: [], log, reiniciar: false };
+    expect(cola(supervisor(), def)).toBe('linea uno\nlinea dos');
+  });
 });
 
 describe('definición de PostgreSQL', () => {

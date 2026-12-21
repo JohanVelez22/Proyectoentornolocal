@@ -1,9 +1,11 @@
 import * as childProcess from 'node:child_process';
 import {
   closeSync,
+  fstatSync,
   mkdirSync,
   openSync,
   readFileSync,
+  readSync,
   renameSync,
   writeFileSync,
   writeSync,
@@ -194,6 +196,22 @@ const ESPERAS_REINICIO_MS = [1000, 2000, 4000, 8000, 16000];
 const LIMITE_ARRANQUE_MS = 15_000;
 const ESTABLE_MS = 60_000;
 const LINEAS_LOG = 20;
+/** Lo que se lee del final de un registro: puede medir cientos de MB. */
+const BYTES_COLA = 256 * 1024;
+
+function finalDe(archivo: string): Buffer {
+  const fd = openSync(archivo, 'r');
+  try {
+    const { size } = fstatSync(fd);
+    const trozo = Buffer.alloc(Math.min(size, BYTES_COLA));
+    const leidos = readSync(fd, trozo, 0, trozo.length, size - trozo.length);
+    // La primera línea quedó partida: el filtro no sabría qué es, y puede llevar SQL.
+    const desde = size > trozo.length ? trozo.indexOf(10) + 1 || leidos : 0;
+    return trozo.subarray(desde, leidos);
+  } finally {
+    closeSync(fd);
+  }
+}
 
 export class Supervisor {
   private readonly entradas = new Map<string, Entrada>();
@@ -957,7 +975,7 @@ export class Supervisor {
     try {
       const archivo = def.log;
       // Línea a línea: una en cp1252 (Python sin UTF-8) no rompe las demás.
-      const lineas = readFileSync(archivo)
+      const lineas = finalDe(archivo)
         .toString('latin1')
         .split(/\r?\n/)
         .map((l) => decodificarLinea(Buffer.from(l, 'latin1')));
