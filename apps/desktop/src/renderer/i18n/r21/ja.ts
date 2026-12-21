@@ -299,6 +299,54 @@ export const r21Ja: TextosR21 = {
       'wc-explicar': { nombre: 'やさしい説明', descripcion: 'テーマをゼロから理解する。' },
     },
   },
+  extensiones: {
+    plugins: 'プラグイン',
+    pluginsAyuda:
+      'スキルとフックを Claude Code の形式でまとめたものです。インストール前に中身をすべて確認できます。',
+    pluginsVacio: 'プラグインはまだありません。',
+    deCarpeta: 'フォルダーを開く',
+    deGithub: 'GitHub から',
+    repoAyuda:
+      '確認用にコピーをダウンロードします。決定するまで何もインストールも実行もされません。',
+    elegirUno: 'このリポジトリには複数のプラグインがあります。1 つ選んでください。',
+    verContenido: '中身を見る',
+    trae: (h: number, g: number): string => `スキル：${h} · フック：${g}`,
+    noSirve: '非対応',
+    mcp: (x: string): string =>
+      `MCP サーバー（${x}）を宣言しています。ここではなく Claude Code などのエージェントで使います。`,
+    instalado: 'プラグインをインストールしました。',
+    instaladoHooks: 'プラグインをインストールしました。フックは許可を待っています。',
+    alterado: 'ファイル変更あり：停止中',
+    quitarPlugin: 'このプラグインを削除しますか？',
+    quitarHook: 'このフックを削除しますか？',
+    hooks: 'フック',
+    hooksAyuda:
+      'チャットや AI 編集の特定の時点で自動的に動くプログラムです。それぞれに許可が必要で、このコンピューターであなたと同じことができます。理解できるものだけを承認してください。',
+    hooksVacio: 'フックはまだありません。',
+    encender: 'フックを許可',
+    nuevo: 'フックを追加',
+    archivo: '.js、.php、.py のファイルを選んでください',
+    cambioNota: 'フックがファイルを変更すると、その変更は AI 編集から元に戻せなくなります。',
+    revisar: '確認して承認',
+    retirar: '許可を取り消す',
+    aprobar: '承認',
+    aprobarTitulo: '実行される内容',
+    aprobarNota:
+      '承認する前に読んでください。後でファイルが変わると実行を止め、もう一度確認します。',
+    ultimaBien: '前回は正常に終了しました',
+    ultimaMal: (s: string): string => `前回は失敗しました：${s}`,
+    cuando: {
+      pregunta: 'チャットで質問を送る前',
+      respuesta: 'チャットの回答が終わったとき',
+      cambio: 'AI 編集の変更を受け入れたとき',
+    },
+    permiso: {
+      pendiente: '許可なし',
+      aprobado: '承認済み',
+      cambio: '変更あり：要確認',
+      falta: '見つかりません',
+    },
+  },
   revisionArreglo: {
     conIa: 'AI で修正',
     guia: 'WolfCore Dev は既知の問題（サービス、依存関係、データベース）をワンクリックで直します。コードの問題は AI が提案し、変更をすべて見せて、決めるのはあなたです。',
@@ -371,6 +419,14 @@ export const r21Ja: TextosR21 = {
     },
   },
   codigos: {
+    'extensiones.no_valido':
+      'このフォルダーは使えるプラグインではありません。スキル、フック、MCP サーバーがありません。',
+    'extensiones.con_enlaces':
+      'プラグインにフォルダー外を指す可能性のあるリンク（{ruta}）があるため、開きませんでした。',
+    'extensiones.muy_grande': 'プラグインが大きすぎます（最大 {archivos} ファイル、{megas} MB）。',
+    'extensiones.sin_confirmar': '続ける前に確認が必要です。',
+    'extensiones.cambio': '内容が変わりました。承認する前にもう一度確認してください。',
+    'extensiones.bloqueado': 'フック「{nombre}」が質問を止めました。{detalle}',
     'git.unir_fallo': '統合できませんでした。プロジェクトは元のままです。{detalle}',
     'git.sin_identidad':
       '先にコミットの署名者を設定してください。「リポジトリを見る › 変更」で名前とメールを入力します。',

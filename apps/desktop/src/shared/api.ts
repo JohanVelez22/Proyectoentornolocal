@@ -392,6 +392,13 @@ import type {
   ParteUsoIa,
   EstadoArchivoReglas,
   EstadoHabilidades,
+  AperturaComplemento,
+  Complemento,
+  DatosGancho,
+  EstadoExtensiones,
+  EventoGancho,
+  Gancho,
+  PreviaComplemento,
   DatosHabilidad,
   Habilidad,
   ReglasEditables,
@@ -980,6 +987,13 @@ export type {
   ParteUsoIa,
   EstadoArchivoReglas,
   EstadoHabilidades,
+  AperturaComplemento,
+  Complemento,
+  DatosGancho,
+  EstadoExtensiones,
+  EventoGancho,
+  Gancho,
+  PreviaComplemento,
   DatosHabilidad,
   Habilidad,
   ReglasEditables,
@@ -2550,6 +2564,23 @@ export interface ApiEntorno {
     habilidadActivar(id: string, activa: boolean): Promise<EstadoHabilidades>;
     habilidadBorrar(id: string): Promise<EstadoHabilidades>;
     contextoGuardar(contexto: string): Promise<EstadoHabilidades>;
+    /** Hooks y plugins de la IA. Los hooks vienen apagados y cada uno se aprueba por separado. */
+    extensiones(): Promise<EstadoExtensiones>;
+    extensionesEncender(encendidos: boolean): Promise<EstadoExtensiones>;
+    /** `archivo` sale de `sistema.elegirArchivo`. Queda pendiente de aprobar. */
+    ganchoGuardar(datos: DatosGancho): Promise<EstadoExtensiones>;
+    ganchoContenido(id: string): Promise<{ huella: string; texto: string }>;
+    /** Aprueba solo ese contenido (`huella`): si cambió, se rechaza. Exige `confirmado: true`. */
+    ganchoAprobar(id: string, huella: string, confirmado: true): Promise<EstadoExtensiones>;
+    ganchoRetirar(id: string): Promise<EstadoExtensiones>;
+    ganchoBorrar(id: string): Promise<EstadoExtensiones>;
+    /** Solo mira: `carpeta` sale de `sistema.elegirCarpeta`; `url` es un repositorio de Git. */
+    complementoAbrir(origen: { carpeta: string } | { url: string }): Promise<AperturaComplemento>;
+    complementoElegir(indice: number): Promise<PreviaComplemento>;
+    /** Instala lo que se revisó (`huella`). Exige `confirmado: true`. */
+    complementoInstalar(huella: string, confirmado: true): Promise<EstadoExtensiones>;
+    complementoActivar(id: string, activo: boolean): Promise<EstadoExtensiones>;
+    complementoBorrar(id: string): Promise<EstadoExtensiones>;
     /** Qué archivos de reglas hay en el proyecto (CLAUDE.md, AGENTS.md, .cursorrules…); solo lee. */
     reglasEstado(sitioId: string): Promise<EstadoArchivoReglas[]>;
     /** Abre un archivo de reglas para editarlo: texto con LF y la huella para detectar cambios por fuera. */
@@ -4994,6 +5025,18 @@ export const RUTAS_IPC = [
   'ia.habilidadActivar',
   'ia.habilidadBorrar',
   'ia.contextoGuardar',
+  'ia.extensiones',
+  'ia.extensionesEncender',
+  'ia.ganchoGuardar',
+  'ia.ganchoContenido',
+  'ia.ganchoAprobar',
+  'ia.ganchoRetirar',
+  'ia.ganchoBorrar',
+  'ia.complementoAbrir',
+  'ia.complementoElegir',
+  'ia.complementoInstalar',
+  'ia.complementoActivar',
+  'ia.complementoBorrar',
   'ia.reglasLeer',
   'ia.reglasEdicionVistaPrevia',
   'ia.reglasEdicionEscribir',

@@ -229,6 +229,7 @@ export * from './chat/documentos';
 export * from './chat/archivos';
 export * from './chat/archivoPedido';
 export * from './ia/habilidades';
+export * from './extensiones/extensiones';
 export * from './ia/fichaProyecto';
 export * from './chat/reglaChat';
 export { docxDeMarkdown } from './conversor/docxDeMarkdown';

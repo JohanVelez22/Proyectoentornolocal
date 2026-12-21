@@ -298,6 +298,54 @@ export const r21Tr: TextosR21 = {
       'wc-explicar': { nombre: 'Kolay anlatım', descripcion: 'Bir konuyu sıfırdan anlama.' },
     },
   },
+  extensiones: {
+    plugins: 'Eklentiler',
+    pluginsAyuda:
+      'Becerileri ve kancaları Claude Code biçiminde bir araya getirir. Kurmadan önce içindeki her şeyi görürsünüz.',
+    pluginsVacio: 'Henüz eklenti yok.',
+    deCarpeta: 'Klasör aç',
+    deGithub: 'GitHub’dan',
+    repoAyuda:
+      'Bakmanız için bir kopya indirilir. Siz karar verene kadar hiçbir şey kurulmaz veya çalıştırılmaz.',
+    elegirUno: 'Bu depoda birden çok eklenti var. Birini seçin.',
+    verContenido: 'İçeriği gör',
+    trae: (h: number, g: number): string => `Beceriler: ${h} · Kancalar: ${g}`,
+    noSirve: 'Desteklenmiyor',
+    mcp: (x: string): string =>
+      `MCP sunucuları bildiriyor (${x}). Bunlar buradan değil, Claude Code veya başka bir aracıdan kullanılır.`,
+    instalado: 'Eklenti kuruldu.',
+    instaladoHooks: 'Eklenti kuruldu. Kancaları izninizi bekliyor.',
+    alterado: 'Dosyalar değişmiş: durduruldu',
+    quitarPlugin: 'Bu eklenti kaldırılsın mı?',
+    quitarHook: 'Bu kanca kaldırılsın mı?',
+    hooks: 'Kancalar',
+    hooksAyuda:
+      'Sohbetin veya YZ ile düzenlemenin bir anında kendiliğinden çalışan programlar. Her biri izninizi ister ve bu bilgisayarda sizin yapabildiğiniz her şeyi yapabilir: yalnızca anladığınızı onaylayın.',
+    hooksVacio: 'Henüz kanca yok.',
+    encender: 'Kancalara izin ver',
+    nuevo: 'Kanca ekle',
+    archivo: 'Bir .js, .php veya .py dosyası seçin',
+    cambioNota: 'Kanca dosyayı değiştirirse bu değişiklik YZ ile düzenlemeden geri alınamaz.',
+    revisar: 'İncele ve onayla',
+    retirar: 'İzni kaldır',
+    aprobar: 'Onayla',
+    aprobarTitulo: 'Çalıştırılacak olan bu',
+    aprobarNota:
+      'Onaylamadan önce okuyun. Dosya sonradan değişirse çalışmayı bırakır ve size yeniden sorulur.',
+    ultimaBien: 'Son çalışma sorunsuz bitti',
+    ultimaMal: (s: string): string => `Son çalışma başarısız: ${s}`,
+    cuando: {
+      pregunta: 'Sohbette bir soru gönderilmeden önce',
+      respuesta: 'Sohbet yanıtı bittiğinde',
+      cambio: 'YZ ile düzenlemeden bir değişiklik kabul edildiğinde',
+    },
+    permiso: {
+      pendiente: 'İzin yok',
+      aprobado: 'Onaylandı',
+      cambio: 'Değişti: inceleyin',
+      falta: 'Bulunamadı',
+    },
+  },
   revisionArreglo: {
     conIa: 'Yapay zekâ ile düzelt',
     guia: 'WolfCore Dev bildiği sorunları (hizmetler, bağımlılıklar, veritabanı) tek tıkla düzeltir. Koddakileri yapay zekâ önerir: her değişikliği gösterir, kararı siz verirsiniz.',
@@ -369,6 +417,14 @@ export const r21Tr: TextosR21 = {
     },
   },
   codigos: {
+    'extensiones.no_valido':
+      'Bu klasör kullanılabilir bir eklenti değil: beceri, kanca veya MCP sunucusu içermiyor.',
+    'extensiones.con_enlaces':
+      'Eklentide klasörünün dışını gösterebilecek bir bağlantı ({ruta}) var. Açılmadı.',
+    'extensiones.muy_grande': 'Eklenti çok büyük (en fazla {archivos} dosya ve {megas} MB).',
+    'extensiones.sin_confirmar': 'Devam etmeden önce onaylayın.',
+    'extensiones.cambio': 'İçerik değişti. Onaylamadan önce yeniden inceleyin.',
+    'extensiones.bloqueado': '“{nombre}” kancası soruyu durdurdu. {detalle}',
     'git.unir_fallo': 'Birleştirilemedi. Proje olduğu gibi kaldı. {detalle}',
     'git.sin_identidad':
       'Önce commit’leri kimin imzaladığını belirtin: Depoyu gör › Değişiklikler bölümünde ad ve e-posta yazın.',

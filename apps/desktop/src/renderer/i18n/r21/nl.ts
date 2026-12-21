@@ -308,6 +308,55 @@ export const r21Nl: TextosR21 = {
       },
     },
   },
+  extensiones: {
+    plugins: 'Plug-ins',
+    pluginsAyuda:
+      'Ze bundelen vaardigheden en hooks in de indeling van Claude Code. Voor het installeren ziet u alles wat erin zit.',
+    pluginsVacio: 'Nog geen plug-ins.',
+    deCarpeta: 'Map openen',
+    deGithub: 'Van GitHub',
+    repoAyuda:
+      'Er wordt een kopie gedownload om te bekijken. Er wordt niets geïnstalleerd of uitgevoerd tot u beslist.',
+    elegirUno: 'Deze repository bevat meerdere plug-ins. Kies er een.',
+    verContenido: 'Inhoud bekijken',
+    trae: (h: number, g: number): string => `Vaardigheden: ${h} · Hooks: ${g}`,
+    noSirve: 'Niet ondersteund',
+    mcp: (x: string): string =>
+      `Geeft MCP-servers op (${x}). Die gebruikt u vanuit Claude Code of een andere agent, niet hier.`,
+    instalado: 'Plug-in geïnstalleerd.',
+    instaladoHooks: 'Plug-in geïnstalleerd. De hooks wachten op uw toestemming.',
+    alterado: 'Bestanden gewijzigd: gestopt',
+    quitarPlugin: 'Deze plug-in verwijderen?',
+    quitarHook: 'Deze hook verwijderen?',
+    hooks: 'Hooks',
+    hooksAyuda:
+      'Programma’s die vanzelf draaien op een moment in de Chat of Bewerken met AI. Elk vraagt uw toestemming en kan op deze computer alles wat u kunt: keur alleen goed wat u begrijpt.',
+    hooksVacio: 'Nog geen hooks.',
+    encender: 'Hooks toestaan',
+    nuevo: 'Hook toevoegen',
+    archivo: 'Kies een .js-, .php- of .py-bestand',
+    cambioNota:
+      'Als de hook het bestand wijzigt, kunt u die wijziging niet meer ongedaan maken in Bewerken met AI.',
+    revisar: 'Bekijken en goedkeuren',
+    retirar: 'Toestemming intrekken',
+    aprobar: 'Goedkeuren',
+    aprobarTitulo: 'Dit wordt uitgevoerd',
+    aprobarNota:
+      'Lees het voordat u goedkeurt. Als het bestand later verandert, stopt het en wordt het u opnieuw gevraagd.',
+    ultimaBien: 'De laatste keer ging het goed',
+    ultimaMal: (s: string): string => `De laatste keer mislukte het: ${s}`,
+    cuando: {
+      pregunta: 'Voordat een vraag in de Chat wordt verzonden',
+      respuesta: 'Wanneer een antwoord in de Chat klaar is',
+      cambio: 'Wanneer u een wijziging van Bewerken met AI accepteert',
+    },
+    permiso: {
+      pendiente: 'Geen toestemming',
+      aprobado: 'Goedgekeurd',
+      cambio: 'Gewijzigd: bekijken',
+      falta: 'Niet gevonden',
+    },
+  },
   revisionArreglo: {
     conIa: 'Herstellen met AI',
     guia: 'WolfCore Dev herstelt met één klik wat het kent (services, afhankelijkheden, database). Wat in de code zit, stelt de AI voor: ze toont elke wijziging en u beslist.',
@@ -381,6 +430,15 @@ export const r21Nl: TextosR21 = {
     },
   },
   codigos: {
+    'extensiones.no_valido':
+      'Die map is geen bruikbare plug-in: geen vaardigheden, hooks of MCP-servers.',
+    'extensiones.con_enlaces':
+      'De plug-in bevat een koppeling ({ruta}) die buiten de map kan wijzen. Hij is niet geopend.',
+    'extensiones.muy_grande':
+      'De plug-in is te groot (maximaal {archivos} bestanden en {megas} MB).',
+    'extensiones.sin_confirmar': 'Bevestig dit eerst.',
+    'extensiones.cambio': 'De inhoud is gewijzigd. Bekijk deze opnieuw voordat u goedkeurt.',
+    'extensiones.bloqueado': 'De hook ‘{nombre}’ heeft de vraag gestopt. {detalle}',
     'git.unir_fallo': 'Samenvoegen is mislukt. Het project is ongewijzigd. {detalle}',
     'git.sin_identidad':
       'Geef eerst op wie de commits ondertekent: naam en e-mail in Repository bekijken › Wijzigingen.',

@@ -40,6 +40,7 @@ import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
 import { destinoIa } from '../rutas';
+import ExtensionesIa from './ExtensionesIa.vue';
 import TituloSeccion from './TituloSeccion.vue';
 
 /**
@@ -69,6 +70,10 @@ async function cargar(): Promise<void> {
   aplicar(await ejecutar('cargar', () => api().ia.habilidades()), true);
 }
 onMounted(cargar);
+/** Un plugin puso o quitó habilidades: el contexto a medio escribir no se toca. */
+async function recargarLista(): Promise<void> {
+  aplicar(await ejecutar('cargar', () => api().ia.habilidades()));
+}
 
 /** Las incluidas se nombran en el idioma de la ventana; las propias, como las escribió la persona. */
 const ficha = (h: Habilidad): { nombre: string; descripcion: string } =>
@@ -187,6 +192,9 @@ function descubrir(): void {
               <span class="linea">
                 <strong>{{ ficha(h).nombre }}</strong>
                 <NTag v-if="h.incluida" size="small" round :bordered="false">{{ t.incluida }}</NTag>
+                <NTag v-if="h.complemento" size="small" round :bordered="false">{{
+                  h.complemento
+                }}</NTag>
                 <NTag v-if="h.siempre" size="small" round type="info" :bordered="false">{{
                   t.siempre
                 }}</NTag>
@@ -194,7 +202,13 @@ function descubrir(): void {
               <small>{{ ficha(h).descripcion }}</small>
             </span>
             <span class="botones">
-              <NButton v-if="h.incluida" size="small" type="info" ghost @click="copiar(h)">
+              <NButton
+                v-if="h.incluida || h.complemento"
+                size="small"
+                type="info"
+                ghost
+                @click="copiar(h)"
+              >
                 <template #icon
                   ><NIcon><CopyOutline /></NIcon
                 ></template>
@@ -258,6 +272,8 @@ function descubrir(): void {
         </div>
       </div>
     </NCard>
+
+    <ExtensionesIa @cambio="recargarLista" />
 
     <NCard size="small">
       <template #header

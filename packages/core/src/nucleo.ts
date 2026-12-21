@@ -207,6 +207,8 @@ import {
 import { MANIFIESTO_IA, recomendarIa, type RecomendacionIa } from './ia/recomendacionesIa';
 import { bloqueEnvIa, limpiarRespaldosEnv } from './ia/envIa';
 import { GestorIa } from './ia/gestorIa';
+import { ExtensionesIa } from './extensiones/extensiones';
+import { buscarEjecutableEnPath } from './plataforma/buscar';
 import { HabilidadesIa } from './ia/habilidades';
 import { AlmacenUsoIa, type FiltroUsoIa, type ResumenUsoIa } from './ia/usoIa';
 import {
@@ -559,6 +561,7 @@ import {
 } from './git/guardarGit';
 import { UnionGit, type LadoUnion, type PreviaUnion, type ResultadoUnion } from './git/unionGit';
 import { ServicioAgente, SesionesAgente } from './agenteCodigo';
+import type { SesionPublicaAgente } from './agenteCodigo';
 import { SesionDispositivoGh, type EstadoDispositivo } from './git/sesionGithub';
 import { SondeoAvisosGithub, urlGithubSegura, type EstadoSondeoGithub } from './git/avisosGithub';
 import { Metricas, type MuestraSistema } from './monitor/metricas';
@@ -5275,6 +5278,27 @@ export class Nucleo {
   get habilidadesIa(): HabilidadesIa {
     return (this.habilidadesIaServ ??= new HabilidadesIa({
       archivo: () => this.rutas.habilidadesIa(),
+      deComplementos: () => this.extensionesIa.habilidades(),
+    }));
+  }
+
+  private extensionesIaServ: ExtensionesIa | null = null;
+  /** Hooks y plugins de la IA: apagados hasta que la persona aprueba lo que ejecutan. */
+  get extensionesIa(): ExtensionesIa {
+    return (this.extensionesIaServ ??= new ExtensionesIa({
+      archivo: () => this.rutas.extensionesIa(),
+      carpeta: () => this.rutas.complementosIa(),
+      temporal: () => this.rutas.tmp(),
+      exec: this.exec,
+      clonar: (url, destino) => this.git.clonar(url, destino),
+      programa: async (p) => {
+        // El que instaló WolfCore Dev; si no hay, el del equipo.
+        const version = await this.versionPreferida(p, await this.instalador.instalados(p));
+        const exe = ejecutableDe(p);
+        const propio = version && exe ? path.join(this.rutas.bin(p, version), exe) : null;
+        if (propio && existsSync(propio)) return propio;
+        return buscarEjecutableEnPath(p, { entorno: process.env, existe: existsSync });
+      },
     }));
   }
 
@@ -5314,6 +5338,19 @@ export class Nucleo {
     }));
   }
 
+  /** Los hooks de «cambio» corren al terminar de decidir; su fallo no deshace lo aceptado. */
+  async trasAceptarCambio(s: SesionPublicaAgente, archivos: readonly string[]): Promise<void> {
+    // Con bloques por decidir aún no: un hook que diera formato al archivo impediría aceptarlos.
+    const listos = archivos.filter((r) =>
+      s.archivos
+        .find((a) => a.ruta === r)
+        ?.partes.every((p) => p.tipo === 'igual' || p.estado !== 'pendiente'),
+    );
+    if (listos.length === 0) return;
+    const { carpeta } = await this.sitioPorId(s.sitioId);
+    await this.extensionesIa.alCambiar(carpeta, listos).catch(() => undefined);
+  }
+
   crearChat(): ServicioChat {
     return new ServicioChat({
       almacen: new AlmacenChat({
@@ -5325,7 +5362,10 @@ export class Nucleo {
         this.ejecutorConversor ? { ejecutor: this.ejecutorConversor } : {},
       ),
       ia: this.ia,
-      guias: (pregunta) => this.habilidadesIa.instrucciones(pregunta),
+      guias: async (pregunta) => {
+        const anadido = await this.extensionesIa.alPreguntar(pregunta);
+        return [...(await this.habilidadesIa.instrucciones(pregunta)), ...anadido];
+      },
       visionLocales: (nombres) => this.visionModelosOllama(nombres),
       detectarLocales: async () => {
         await this.refrescarPuertoOllama();

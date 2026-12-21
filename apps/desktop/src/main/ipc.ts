@@ -31,6 +31,7 @@ import {
   esClaveCorta,
   type OpcionesBusqueda,
   CorreoAvisos,
+  type EventoGancho,
   ErrorWolf,
   urlBaseLocalIa,
   IDS_REVISION,
@@ -1763,15 +1764,22 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'agente.detener': (_n, s, id) => {
     s.peticionesChat.get(idPeticionChat(id))?.abort();
   },
-  'agente.decidir': (n, _s, id, ruta, decision, bloques) =>
-    n.agenteCodigo.sesiones.decidir(
-      idSesionAgente(id),
-      rutaAgente(ruta),
-      decisionAgente(decision),
-      bloquesAgente(bloques),
-    ),
-  'agente.decidirTodo': (n, _s, id, decision) =>
-    n.agenteCodigo.sesiones.decidirTodo(idSesionAgente(id), decisionAgente(decision)),
+  'agente.decidir': async (n, _s, id, ruta, decision, bloques) => {
+    const [sesion, r, d] = [idSesionAgente(id), rutaAgente(ruta), decisionAgente(decision)];
+    const res = await n.agenteCodigo.sesiones.decidir(sesion, r, d, bloquesAgente(bloques));
+    if (d === 'aceptar') await n.trasAceptarCambio(res, [r]);
+    return res;
+  },
+  'agente.decidirTodo': async (n, _s, id, decision) => {
+    const d = decisionAgente(decision);
+    const res = await n.agenteCodigo.sesiones.decidirTodo(idSesionAgente(id), d);
+    if (d === 'aceptar')
+      await n.trasAceptarCambio(
+        res.sesion,
+        res.sesion.archivos.map((a) => a.ruta).filter((r) => !res.fallos.includes(r)),
+      );
+    return res;
+  },
   'vista.abrir': async (n, s, sitioId, hueco) => {
     const r = rectanguloVista(hueco);
     s.vistaViva.abrir(await n.direccionSitio(idSitioTarea(sitioId)), r);
@@ -2484,6 +2492,49 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'ia.habilidadBorrar': (n, _s, id) => n.habilidadesIa.borrar(textoLibre(id, 1, 64, 'id')),
   'ia.contextoGuardar': (n, _s, contexto) =>
     n.habilidadesIa.guardarContexto(textoLibre(contexto, 0, MAX_CONTEXTO_IA, 'contexto')),
+  // Hooks y plugins de la IA: código ajeno. La ruta sale de un diálogo y nada corre sin aprobarlo.
+  'ia.extensiones': (n) => n.extensionesIa.estado(),
+  'ia.extensionesEncender': (n, _s, v) => n.extensionesIa.encender(v === true),
+  'ia.ganchoGuardar': (n, s, datos) => {
+    const d = (typeof datos === 'object' && datos !== null ? datos : {}) as Record<string, unknown>;
+    return n.extensionesIa.guardarGancho({
+      nombre: textoAcotado(d['nombre'], 1, 80, 'nombre'),
+      evento: textoAcotado(d['evento'], 1, 20, 'evento') as EventoGancho,
+      archivo: s.elegidas.exigir(d['archivo'], 'archivo'),
+    });
+  },
+  'ia.ganchoContenido': (n, _s, id) => n.extensionesIa.contenidoGancho(textoAcotado(id, 1, 64)),
+  'ia.ganchoAprobar': (n, _s, id, huella, confirmado) =>
+    n.extensionesIa.aprobarGancho(
+      textoAcotado(id, 1, 64),
+      textoAcotado(huella, 64, 64, 'huella'),
+      confirmado === true,
+    ),
+  'ia.ganchoRetirar': (n, _s, id) => n.extensionesIa.retirarGancho(textoAcotado(id, 1, 64)),
+  'ia.ganchoBorrar': (n, _s, id) => n.extensionesIa.borrarGancho(textoAcotado(id, 1, 64)),
+  'ia.complementoAbrir': (n, s, origen) => {
+    const o = (typeof origen === 'object' && origen !== null ? origen : {}) as Record<
+      string,
+      unknown
+    >;
+    return n.extensionesIa.abrirComplemento(
+      o['url'] === undefined
+        ? { carpeta: s.elegidas.exigir(o['carpeta'], 'carpeta') }
+        : { url: textoAcotado(o['url'], 1, 500, 'url') },
+    );
+  },
+  'ia.complementoElegir': (n, _s, i) => {
+    if (!Number.isInteger(i)) throw new Error('Argumento no válido: indice');
+    return n.extensionesIa.elegirDelCatalogo(i as number);
+  },
+  'ia.complementoInstalar': (n, _s, huella, confirmado) =>
+    n.extensionesIa.instalarComplemento(
+      textoAcotado(huella, 64, 64, 'huella'),
+      confirmado === true,
+    ),
+  'ia.complementoActivar': (n, _s, id, activo) =>
+    n.extensionesIa.activarComplemento(textoAcotado(id, 1, 64), activo === true),
+  'ia.complementoBorrar': (n, _s, id) => n.extensionesIa.borrarComplemento(textoAcotado(id, 1, 64)),
   'ia.reglasEstado': (n, _s, sitioId) => n.ia.estadoReglas(idSitioIa(sitioId)),
   'ia.reglasLeer': (n, _s, sitioId, archivo) =>
     n.ia.leerReglasEditables(idSitioIa(sitioId), archivoReglasIa(archivo)),
@@ -2670,6 +2721,9 @@ const TABLA: Record<RutaIpc, Manejador> = {
       if (usadas.some((k) => !esClaveCorta(k) && JSON.stringify(r).includes(k))) {
         throw new ErrorWolf('ia.respuesta_rara', 'La respuesta contenía la clave y no se envió.');
       }
+      const dicho = r.conversacion?.mensajes?.at(-1);
+      if (!r.cancelada && dicho?.rol === 'asistente')
+        void n.extensionesIa.alResponder(dicho.texto).catch(() => undefined);
       return r;
     } catch (e) {
       throw errorSinClaves(e, usadas);

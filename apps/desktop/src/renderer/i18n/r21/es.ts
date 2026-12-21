@@ -304,6 +304,55 @@ export const r21Es = {
       'wc-explicar': { nombre: 'Explicar fácil', descripcion: 'Entender un tema desde cero.' },
     },
   },
+  extensiones: {
+    plugins: 'Plugins',
+    pluginsAyuda:
+      'Reúnen habilidades y hooks en el formato de Claude Code. Antes de instalar verá todo lo que traen.',
+    pluginsVacio: 'Todavía no hay plugins.',
+    deCarpeta: 'Abrir carpeta',
+    deGithub: 'Desde GitHub',
+    repoAyuda:
+      'Se descarga una copia para mirarla. Nada se instala ni se ejecuta hasta que usted lo decida.',
+    elegirUno: 'Este repositorio trae varios plugins. Elija uno.',
+    verContenido: 'Ver contenido',
+    trae: (h: number, g: number): string => `Habilidades: ${h} · Hooks: ${g}`,
+    noSirve: 'No compatible',
+    mcp: (x: string): string =>
+      `Declara servidores MCP (${x}). Se usan desde Claude Code u otro agente, no desde aquí.`,
+    instalado: 'Plugin instalado.',
+    instaladoHooks: 'Plugin instalado. Sus hooks esperan su permiso.',
+    alterado: 'Archivos alterados: detenido',
+    quitarPlugin: '¿Quitar este plugin?',
+    quitarHook: '¿Quitar este hook?',
+    hooks: 'Hooks',
+    hooksAyuda:
+      'Programas que corren solos en un momento del Chat o de Editar con IA. Cada uno necesita su permiso y puede hacer en este equipo lo mismo que usted: apruebe solo lo que entienda.',
+    hooksVacio: 'Todavía no hay hooks.',
+    encender: 'Permitir hooks',
+    nuevo: 'Añadir hook',
+    archivo: 'Elija un archivo .js, .php o .py',
+    cambioNota:
+      'Si el hook modifica el archivo, ese cambio ya no se podrá deshacer desde Editar con IA.',
+    revisar: 'Revisar y aprobar',
+    retirar: 'Quitar permiso',
+    aprobar: 'Aprobar',
+    aprobarTitulo: 'Esto es lo que se ejecutará',
+    aprobarNota:
+      'Léalo antes de aprobarlo. Si el archivo cambia después, deja de correr y se le pregunta otra vez.',
+    ultimaBien: 'La última vez terminó bien',
+    ultimaMal: (s: string): string => `La última vez falló: ${s}`,
+    cuando: {
+      pregunta: 'Antes de enviar una pregunta en el Chat',
+      respuesta: 'Al terminar una respuesta del Chat',
+      cambio: 'Al aceptar un cambio de Editar con IA',
+    },
+    permiso: {
+      pendiente: 'Sin permiso',
+      aprobado: 'Aprobado',
+      cambio: 'Cambió: revíselo',
+      falta: 'No se encuentra',
+    },
+  },
   revisionArreglo: {
     conIa: 'Corregir con IA',
     guia: 'WolfCore Dev arregla con un clic lo que conoce (servicios, dependencias, base de datos). Lo que está en el código lo propone la IA: le enseña cada cambio y usted decide.',
@@ -377,6 +426,15 @@ export const r21Es = {
     },
   },
   codigos: {
+    'extensiones.no_valido':
+      'Esa carpeta no es un plugin que se pueda usar: no trae habilidades, hooks ni servidores MCP.',
+    'extensiones.con_enlaces':
+      'El plugin contiene un enlace ({ruta}) y podría apuntar fuera de su carpeta. No se abrió.',
+    'extensiones.muy_grande':
+      'El plugin es demasiado grande (máximo {archivos} archivos y {megas} MB).',
+    'extensiones.sin_confirmar': 'Hay que confirmarlo antes de continuar.',
+    'extensiones.cambio': 'El contenido cambió. Revíselo otra vez antes de aprobarlo.',
+    'extensiones.bloqueado': 'El hook «{nombre}» detuvo la pregunta. {detalle}',
     'git.unir_fallo': 'No se pudo unir. El proyecto quedó como estaba. {detalle}',
     'git.sin_identidad':
       'Falta decir quién firma los commits. Escriba su nombre y correo en Ver repositorio › Cambios.',

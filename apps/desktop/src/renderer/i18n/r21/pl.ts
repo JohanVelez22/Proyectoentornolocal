@@ -305,6 +305,54 @@ export const r21Pl: TextosR21 = {
       'wc-explicar': { nombre: 'Proste wyjaśnienia', descripcion: 'Zrozumienie tematu od zera.' },
     },
   },
+  extensiones: {
+    plugins: 'Wtyczki',
+    pluginsAyuda:
+      'Łączą umiejętności i haki w formacie Claude Code. Przed instalacją widać całą zawartość.',
+    pluginsVacio: 'Nie ma jeszcze wtyczek.',
+    deCarpeta: 'Otwórz folder',
+    deGithub: 'Z GitHuba',
+    repoAyuda:
+      'Pobierana jest kopia do obejrzenia. Nic się nie zainstaluje ani nie uruchomi bez Twojej decyzji.',
+    elegirUno: 'To repozytorium zawiera kilka wtyczek. Wybierz jedną.',
+    verContenido: 'Zobacz zawartość',
+    trae: (h: number, g: number): string => `Umiejętności: ${h} · Haki: ${g}`,
+    noSirve: 'Nieobsługiwane',
+    mcp: (x: string): string =>
+      `Deklaruje serwery MCP (${x}). Używa się ich z Claude Code lub innego agenta, nie stąd.`,
+    instalado: 'Wtyczka zainstalowana.',
+    instaladoHooks: 'Wtyczka zainstalowana. Jej haki czekają na Twoją zgodę.',
+    alterado: 'Pliki zmienione: zatrzymana',
+    quitarPlugin: 'Usunąć tę wtyczkę?',
+    quitarHook: 'Usunąć ten hak?',
+    hooks: 'Haki',
+    hooksAyuda:
+      'Programy, które same uruchamiają się w pewnym momencie czatu lub edycji z AI. Każdy wymaga Twojej zgody i może na tym komputerze to samo co Ty: zatwierdzaj tylko to, co rozumiesz.',
+    hooksVacio: 'Nie ma jeszcze haków.',
+    encender: 'Zezwól na haki',
+    nuevo: 'Dodaj hak',
+    archivo: 'Wybierz plik .js, .php lub .py',
+    cambioNota: 'Jeśli hak zmieni plik, tej zmiany nie da się już cofnąć w edycji z AI.',
+    revisar: 'Sprawdź i zatwierdź',
+    retirar: 'Cofnij zgodę',
+    aprobar: 'Zatwierdź',
+    aprobarTitulo: 'To zostanie uruchomione',
+    aprobarNota:
+      'Przeczytaj przed zatwierdzeniem. Jeśli plik później się zmieni, przestanie działać i pojawi się ponowne pytanie.',
+    ultimaBien: 'Ostatnio zakończył się poprawnie',
+    ultimaMal: (s: string): string => `Ostatnio się nie powiódł: ${s}`,
+    cuando: {
+      pregunta: 'Przed wysłaniem pytania w czacie',
+      respuesta: 'Po zakończeniu odpowiedzi czatu',
+      cambio: 'Po przyjęciu zmiany z edycji z AI',
+    },
+    permiso: {
+      pendiente: 'Bez zgody',
+      aprobado: 'Zatwierdzony',
+      cambio: 'Zmieniony: sprawdź',
+      falta: 'Nie znaleziono',
+    },
+  },
   revisionArreglo: {
     conIa: 'Napraw z SI',
     guia: 'WolfCore Dev jednym kliknięciem naprawia to, co zna (usługi, zależności, bazę danych). Zmiany w kodzie proponuje SI: pokazuje każdą z nich, a Ty decydujesz.',
@@ -376,6 +424,14 @@ export const r21Pl: TextosR21 = {
     },
   },
   codigos: {
+    'extensiones.no_valido':
+      'Ten folder nie jest wtyczką: nie ma umiejętności, haków ani serwerów MCP.',
+    'extensiones.con_enlaces':
+      'Wtyczka zawiera łącze ({ruta}), które może prowadzić poza jej folder. Nie została otwarta.',
+    'extensiones.muy_grande': 'Wtyczka jest za duża (maksymalnie {archivos} plików i {megas} MB).',
+    'extensiones.sin_confirmar': 'Najpierw potwierdź.',
+    'extensiones.cambio': 'Zawartość się zmieniła. Sprawdź ją ponownie przed zatwierdzeniem.',
+    'extensiones.bloqueado': 'Hak „{nombre}” zatrzymał pytanie. {detalle}',
     'git.unir_fallo': 'Nie udało się połączyć. Projekt pozostał bez zmian. {detalle}',
     'git.sin_identidad':
       'Najpierw podaj, kto podpisuje commity: imię i e-mail w Zobacz repozytorium › Zmiany.',

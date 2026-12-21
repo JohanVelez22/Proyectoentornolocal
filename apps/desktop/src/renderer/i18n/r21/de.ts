@@ -311,6 +311,55 @@ export const r21De: TextosR21 = {
       },
     },
   },
+  extensiones: {
+    plugins: 'Plugins',
+    pluginsAyuda:
+      'Sie bündeln Fähigkeiten und Hooks im Claude-Code-Format. Vor dem Installieren sehen Sie den gesamten Inhalt.',
+    pluginsVacio: 'Noch keine Plugins.',
+    deCarpeta: 'Ordner öffnen',
+    deGithub: 'Von GitHub',
+    repoAyuda:
+      'Eine Kopie wird zum Ansehen heruntergeladen. Ohne Ihre Entscheidung wird nichts installiert oder ausgeführt.',
+    elegirUno: 'Dieses Repository enthält mehrere Plugins. Wählen Sie eines.',
+    verContenido: 'Inhalt ansehen',
+    trae: (h: number, g: number): string => `Fähigkeiten: ${h} · Hooks: ${g}`,
+    noSirve: 'Nicht unterstützt',
+    mcp: (x: string): string =>
+      `Gibt MCP-Server an (${x}). Sie werden in Claude Code oder einem anderen Agenten genutzt, nicht hier.`,
+    instalado: 'Plugin installiert.',
+    instaladoHooks: 'Plugin installiert. Seine Hooks warten auf Ihre Erlaubnis.',
+    alterado: 'Dateien verändert: gestoppt',
+    quitarPlugin: 'Dieses Plugin entfernen?',
+    quitarHook: 'Diesen Hook entfernen?',
+    hooks: 'Hooks',
+    hooksAyuda:
+      'Programme, die an einem Punkt im Chat oder bei Mit KI bearbeiten von selbst laufen. Jedes braucht Ihre Erlaubnis und darf auf diesem Computer alles, was Sie dürfen: Genehmigen Sie nur, was Sie verstehen.',
+    hooksVacio: 'Noch keine Hooks.',
+    encender: 'Hooks erlauben',
+    nuevo: 'Hook hinzufügen',
+    archivo: 'Wählen Sie eine .js-, .php- oder .py-Datei',
+    cambioNota:
+      'Ändert der Hook die Datei, lässt sich diese Änderung in Mit KI bearbeiten nicht mehr rückgängig machen.',
+    revisar: 'Prüfen und genehmigen',
+    retirar: 'Erlaubnis entziehen',
+    aprobar: 'Genehmigen',
+    aprobarTitulo: 'Das wird ausgeführt',
+    aprobarNota:
+      'Lesen Sie es vor dem Genehmigen. Ändert sich die Datei später, läuft sie nicht mehr und Sie werden erneut gefragt.',
+    ultimaBien: 'Der letzte Lauf war erfolgreich',
+    ultimaMal: (s: string): string => `Der letzte Lauf schlug fehl: ${s}`,
+    cuando: {
+      pregunta: 'Bevor eine Frage im Chat gesendet wird',
+      respuesta: 'Wenn eine Chat-Antwort fertig ist',
+      cambio: 'Wenn Sie eine Änderung aus Mit KI bearbeiten annehmen',
+    },
+    permiso: {
+      pendiente: 'Keine Erlaubnis',
+      aprobado: 'Genehmigt',
+      cambio: 'Geändert: bitte prüfen',
+      falta: 'Nicht gefunden',
+    },
+  },
   revisionArreglo: {
     conIa: 'Mit KI beheben',
     guia: 'WolfCore Dev behebt Bekanntes mit einem Klick (Dienste, Abhängigkeiten, Datenbank). Was im Code liegt, schlägt die KI vor: Sie zeigt jede Änderung und Sie entscheiden.',
@@ -383,6 +432,15 @@ export const r21De: TextosR21 = {
     },
   },
   codigos: {
+    'extensiones.no_valido':
+      'Dieser Ordner ist kein nutzbares Plugin: keine Fähigkeiten, Hooks oder MCP-Server.',
+    'extensiones.con_enlaces':
+      'Das Plugin enthält eine Verknüpfung ({ruta}), die aus dem Ordner hinausführen könnte. Es wurde nicht geöffnet.',
+    'extensiones.muy_grande':
+      'Das Plugin ist zu groß (höchstens {archivos} Dateien und {megas} MB).',
+    'extensiones.sin_confirmar': 'Bitte bestätigen Sie zuerst.',
+    'extensiones.cambio': 'Der Inhalt hat sich geändert. Prüfen Sie ihn vor dem Genehmigen erneut.',
+    'extensiones.bloqueado': 'Der Hook „{nombre}“ hat die Frage gestoppt. {detalle}',
     'git.unir_fallo': 'Zusammenführen fehlgeschlagen. Das Projekt ist unverändert. {detalle}',
     'git.sin_identidad':
       'Geben Sie zuerst an, wer die Commits unterschreibt: Name und E-Mail unter Repository ansehen › Änderungen.',

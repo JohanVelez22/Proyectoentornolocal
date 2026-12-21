@@ -315,6 +315,55 @@ export const r21Fr: TextosR21 = {
       },
     },
   },
+  extensiones: {
+    plugins: 'Plugins',
+    pluginsAyuda:
+      'Ils regroupent des compétences et des hooks au format Claude Code. Vous voyez tout leur contenu avant d’installer.',
+    pluginsVacio: 'Aucun plugin pour l’instant.',
+    deCarpeta: 'Ouvrir un dossier',
+    deGithub: 'Depuis GitHub',
+    repoAyuda:
+      'Une copie est téléchargée pour la consulter. Rien n’est installé ni exécuté avant votre décision.',
+    elegirUno: 'Ce dépôt contient plusieurs plugins. Choisissez-en un.',
+    verContenido: 'Voir le contenu',
+    trae: (h: number, g: number): string => `Compétences : ${h} · Hooks : ${g}`,
+    noSirve: 'Non compatible',
+    mcp: (x: string): string =>
+      `Déclare des serveurs MCP (${x}). Ils s’utilisent depuis Claude Code ou un autre agent, pas d’ici.`,
+    instalado: 'Plugin installé.',
+    instaladoHooks: 'Plugin installé. Ses hooks attendent votre autorisation.',
+    alterado: 'Fichiers modifiés : arrêté',
+    quitarPlugin: 'Retirer ce plugin ?',
+    quitarHook: 'Retirer ce hook ?',
+    hooks: 'Hooks',
+    hooksAyuda:
+      'Programmes lancés automatiquement à un moment du Chat ou de Modifier avec l’IA. Chacun demande votre autorisation et peut faire sur cet ordinateur tout ce que vous pouvez : n’approuvez que ce que vous comprenez.',
+    hooksVacio: 'Aucun hook pour l’instant.',
+    encender: 'Autoriser les hooks',
+    nuevo: 'Ajouter un hook',
+    archivo: 'Choisissez un fichier .js, .php ou .py',
+    cambioNota:
+      'Si le hook modifie le fichier, ce changement ne pourra plus être annulé depuis Modifier avec l’IA.',
+    revisar: 'Vérifier et approuver',
+    retirar: 'Retirer l’autorisation',
+    aprobar: 'Approuver',
+    aprobarTitulo: 'Voici ce qui sera exécuté',
+    aprobarNota:
+      'Lisez-le avant d’approuver. Si le fichier change ensuite, il s’arrête et vous êtes consulté de nouveau.',
+    ultimaBien: 'La dernière exécution s’est bien passée',
+    ultimaMal: (s: string): string => `La dernière exécution a échoué : ${s}`,
+    cuando: {
+      pregunta: 'Avant d’envoyer une question dans le Chat',
+      respuesta: 'À la fin d’une réponse du Chat',
+      cambio: 'Quand vous acceptez un changement de Modifier avec l’IA',
+    },
+    permiso: {
+      pendiente: 'Sans autorisation',
+      aprobado: 'Approuvé',
+      cambio: 'Modifié : à vérifier',
+      falta: 'Introuvable',
+    },
+  },
   revisionArreglo: {
     conIa: 'Corriger avec l’IA',
     guia: 'WolfCore Dev corrige en un clic ce qu’il connaît (services, dépendances, base de données). Ce qui est dans le code, l’IA le propose : elle montre chaque changement et vous décidez.',
@@ -388,6 +437,15 @@ export const r21Fr: TextosR21 = {
     },
   },
   codigos: {
+    'extensiones.no_valido':
+      'Ce dossier n’est pas un plugin utilisable : ni compétences, ni hooks, ni serveurs MCP.',
+    'extensiones.con_enlaces':
+      'Le plugin contient un lien ({ruta}) qui pourrait pointer hors de son dossier. Il n’a pas été ouvert.',
+    'extensiones.muy_grande':
+      'Le plugin est trop volumineux (maximum {archivos} fichiers et {megas} Mo).',
+    'extensiones.sin_confirmar': 'Confirmez avant de continuer.',
+    'extensiones.cambio': 'Le contenu a changé. Vérifiez-le de nouveau avant d’approuver.',
+    'extensiones.bloqueado': 'Le hook « {nombre} » a arrêté la question. {detalle}',
     'git.unir_fallo': 'Fusion impossible. Le projet est resté tel quel. {detalle}',
     'git.sin_identidad':
       'Indiquez d’abord qui signe les commits : nom et e-mail dans Voir le dépôt › Changements.',

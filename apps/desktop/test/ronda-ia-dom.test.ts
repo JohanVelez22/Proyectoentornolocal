@@ -278,6 +278,7 @@ describe('Habilidades de la IA', () => {
 
   it('lista, importa un SKILL.md para revisarlo y guarda el contexto', async () => {
     const ia = {
+      extensiones: vi.fn(async () => ({ encendidos: false, ganchos: [], complementos: [] })),
       habilidades: vi.fn(async () => estado),
       habilidadGuardar: vi.fn(async () => estado),
       habilidadActivar: vi.fn(async () => estado),

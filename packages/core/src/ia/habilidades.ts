@@ -40,6 +40,8 @@ export interface Habilidad {
   siempre: boolean;
   /** Las que trae la app se apagan o se copian, pero no se cambian ni se borran. */
   incluida: boolean;
+  /** Nombre del plugin que la trae: se apaga o se copia, pero se cambia en su plugin. */
+  complemento?: string;
 }
 export interface EstadoHabilidades {
   contexto: string;
@@ -154,7 +156,13 @@ export class HabilidadesIa {
   private datos: Guardado | null = null;
   private cola: Promise<unknown> = Promise.resolve();
 
-  constructor(private readonly d: { archivo: () => string }) {}
+  constructor(
+    private readonly d: {
+      archivo: () => string;
+      /** Las que traen los plugins activos. */
+      deComplementos?: () => Promise<Habilidad[]>;
+    },
+  ) {}
 
   private async leer(): Promise<Guardado> {
     if (this.datos) return this.datos;
@@ -195,6 +203,10 @@ export class HabilidadesIa {
           incluida: true,
         })),
         ...g.propias.map((h) => ({ ...h, incluida: false })),
+        ...((await this.d.deComplementos?.().catch(() => [])) ?? []).map((h) => ({
+          ...h,
+          activa: !g.apagadas.includes(h.id),
+        })),
       ],
     };
   }
@@ -233,7 +245,7 @@ export class HabilidadesIa {
 
   activar(id: string, activa: boolean): Promise<EstadoHabilidades> {
     return this.cambiar((g) => {
-      if (INCLUIDAS.some((h) => h.id === id)) {
+      if (INCLUIDAS.some((h) => h.id === id) || /^p-[0-9a-f-]{36}:h\d+$/.test(id)) {
         g.apagadas = g.apagadas.filter((x) => x !== id);
         if (!activa) g.apagadas.push(id);
         return;
@@ -274,9 +286,14 @@ export class HabilidadesIa {
       .sort((a, b) => b.p - a.p);
     for (const { h } of orden) {
       // La fija «Sin inventar» es corta y no quita sitio a las demás.
-      if (elegidas.length > MAX_A_LA_VEZ || total + h.texto.length > MAX_TEXTO_A_LA_VEZ) continue;
-      elegidas.push(h);
-      total += h.texto.length;
+      const queda = MAX_TEXTO_A_LA_VEZ - total;
+      if (elegidas.length > MAX_A_LA_VEZ || (h.texto.length > queda && queda < 1500)) continue;
+      // Una guía larga entra hasta donde cabe, cortada en un final de línea.
+      const corte = h.texto.lastIndexOf('\n', queda);
+      const texto =
+        h.texto.length <= queda ? h.texto : h.texto.slice(0, corte > queda / 2 ? corte : queda);
+      elegidas.push({ ...h, texto });
+      total += texto.length;
     }
     return elegidas;
   }

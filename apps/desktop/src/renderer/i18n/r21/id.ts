@@ -299,6 +299,55 @@ export const r21Id: TextosR21 = {
       'wc-explicar': { nombre: 'Penjelasan mudah', descripcion: 'Memahami topik dari nol.' },
     },
   },
+  extensiones: {
+    plugins: 'Plugin',
+    pluginsAyuda:
+      'Menggabungkan keahlian dan hook dalam format Claude Code. Anda melihat semua isinya sebelum memasang.',
+    pluginsVacio: 'Belum ada plugin.',
+    deCarpeta: 'Buka folder',
+    deGithub: 'Dari GitHub',
+    repoAyuda:
+      'Salinan diunduh agar bisa dilihat. Tidak ada yang dipasang atau dijalankan sebelum Anda memutuskan.',
+    elegirUno: 'Repositori ini berisi beberapa plugin. Pilih satu.',
+    verContenido: 'Lihat isi',
+    trae: (h: number, g: number): string => `Keahlian: ${h} · Hook: ${g}`,
+    noSirve: 'Tidak didukung',
+    mcp: (x: string): string =>
+      `Menyatakan server MCP (${x}). Server itu dipakai dari Claude Code atau agen lain, bukan dari sini.`,
+    instalado: 'Plugin terpasang.',
+    instaladoHooks: 'Plugin terpasang. Hook-nya menunggu izin Anda.',
+    alterado: 'Berkas berubah: dihentikan',
+    quitarPlugin: 'Hapus plugin ini?',
+    quitarHook: 'Hapus hook ini?',
+    hooks: 'Hook',
+    hooksAyuda:
+      'Program yang berjalan sendiri pada saat tertentu di Chat atau Edit dengan AI. Masing-masing memerlukan izin Anda dan dapat melakukan apa pun yang Anda bisa di komputer ini: setujui hanya yang Anda pahami.',
+    hooksVacio: 'Belum ada hook.',
+    encender: 'Izinkan hook',
+    nuevo: 'Tambah hook',
+    archivo: 'Pilih berkas .js, .php, atau .py',
+    cambioNota:
+      'Jika hook mengubah berkas, perubahan itu tidak bisa lagi dibatalkan dari Edit dengan AI.',
+    revisar: 'Tinjau dan setujui',
+    retirar: 'Cabut izin',
+    aprobar: 'Setujui',
+    aprobarTitulo: 'Inilah yang akan dijalankan',
+    aprobarNota:
+      'Baca sebelum menyetujui. Jika berkas berubah kemudian, hook berhenti dan Anda ditanya lagi.',
+    ultimaBien: 'Terakhir kali selesai dengan baik',
+    ultimaMal: (s: string): string => `Terakhir kali gagal: ${s}`,
+    cuando: {
+      pregunta: 'Sebelum mengirim pertanyaan di Chat',
+      respuesta: 'Saat jawaban Chat selesai',
+      cambio: 'Saat menerima perubahan dari Edit dengan AI',
+    },
+    permiso: {
+      pendiente: 'Tanpa izin',
+      aprobado: 'Disetujui',
+      cambio: 'Berubah: tinjau',
+      falta: 'Tidak ditemukan',
+    },
+  },
   revisionArreglo: {
     conIa: 'Perbaiki dengan AI',
     guia: 'WolfCore Dev memperbaiki yang dikenalnya dengan satu klik (layanan, dependensi, basis data). Yang ada di kode diusulkan AI: setiap perubahan ditampilkan dan Anda yang memutuskan.',
@@ -368,6 +417,14 @@ export const r21Id: TextosR21 = {
     },
   },
   codigos: {
+    'extensiones.no_valido':
+      'Folder itu bukan plugin yang bisa dipakai: tidak ada keahlian, hook, atau server MCP.',
+    'extensiones.con_enlaces':
+      'Plugin berisi tautan ({ruta}) yang bisa mengarah ke luar foldernya. Tidak dibuka.',
+    'extensiones.muy_grande': 'Plugin terlalu besar (maksimal {archivos} berkas dan {megas} MB).',
+    'extensiones.sin_confirmar': 'Konfirmasikan dulu sebelum melanjutkan.',
+    'extensiones.cambio': 'Isinya berubah. Tinjau lagi sebelum menyetujui.',
+    'extensiones.bloqueado': 'Hook “{nombre}” menghentikan pertanyaan. {detalle}',
     'git.unir_fallo': 'Gagal menggabungkan. Proyek tetap seperti semula. {detalle}',
     'git.sin_identidad':
       'Tentukan dulu siapa yang menandatangani commit: tulis nama dan email di Lihat repositori › Perubahan.',

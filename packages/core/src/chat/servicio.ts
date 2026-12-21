@@ -983,7 +983,11 @@ export class ServicioChat {
     const pregunta = historial.findLast((m) => m.rol === 'usuario')?.texto ?? '';
     const recordatorio = recordatorioArchivos(pregunta);
     const extraInstrucciones = [
-      ...((await this.d.guias?.(pregunta).catch(() => [])) ?? []),
+      ...((await this.d.guias?.(pregunta).catch((e: unknown) => {
+        // Un hook puede detener la pregunta; cualquier otro fallo solo la deja sin guías.
+        if (esErrorWolf(e) && e.codigo === 'extensiones.bloqueado') throw e;
+        return [];
+      })) ?? []),
       ...(recordatorio ? [recordatorio] : []),
       ...(a.pensar
         ? ['Razona en pocas frases: en cuanto sepas qué responder, deja de pensar y responde.']

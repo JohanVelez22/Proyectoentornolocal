@@ -302,6 +302,55 @@ export const r21En: TextosR21 = {
       },
     },
   },
+  extensiones: {
+    plugins: 'Plugins',
+    pluginsAyuda:
+      'They bundle skills and hooks in the Claude Code format. You see everything they contain before installing.',
+    pluginsVacio: 'No plugins yet.',
+    deCarpeta: 'Open folder',
+    deGithub: 'From GitHub',
+    repoAyuda:
+      'A copy is downloaded so you can look at it. Nothing is installed or run until you decide.',
+    elegirUno: 'This repository has several plugins. Choose one.',
+    verContenido: 'View contents',
+    trae: (h: number, g: number): string => `Skills: ${h} · Hooks: ${g}`,
+    noSirve: 'Not supported',
+    mcp: (x: string): string =>
+      `It declares MCP servers (${x}). They are used from Claude Code or another agent, not from here.`,
+    instalado: 'Plugin installed.',
+    instaladoHooks: 'Plugin installed. Its hooks are waiting for your permission.',
+    alterado: 'Files altered: stopped',
+    quitarPlugin: 'Remove this plugin?',
+    quitarHook: 'Remove this hook?',
+    hooks: 'Hooks',
+    hooksAyuda:
+      'Programs that run on their own at a point in the Chat or Edit with AI. Each one needs your permission and can do anything you can on this computer: approve only what you understand.',
+    hooksVacio: 'No hooks yet.',
+    encender: 'Allow hooks',
+    nuevo: 'Add hook',
+    archivo: 'Choose a .js, .php or .py file',
+    cambioNota:
+      'If the hook changes the file, that change can no longer be undone from Edit with AI.',
+    revisar: 'Review and approve',
+    retirar: 'Remove permission',
+    aprobar: 'Approve',
+    aprobarTitulo: 'This is what will run',
+    aprobarNota:
+      'Read it before approving. If the file changes later, it stops running and you are asked again.',
+    ultimaBien: 'Last run finished fine',
+    ultimaMal: (s: string): string => `Last run failed: ${s}`,
+    cuando: {
+      pregunta: 'Before sending a question in the Chat',
+      respuesta: 'When a Chat answer finishes',
+      cambio: 'When you accept a change from Edit with AI',
+    },
+    permiso: {
+      pendiente: 'No permission',
+      aprobado: 'Approved',
+      cambio: 'Changed: review it',
+      falta: 'Not found',
+    },
+  },
   revisionArreglo: {
     conIa: 'Fix with AI',
     guia: 'WolfCore Dev fixes what it knows in one click (services, dependencies, database). What is in the code is proposed by the AI: it shows you every change and you decide.',
@@ -373,6 +422,14 @@ export const r21En: TextosR21 = {
     },
   },
   codigos: {
+    'extensiones.no_valido':
+      'That folder is not a usable plugin: it has no skills, hooks or MCP servers.',
+    'extensiones.con_enlaces':
+      'The plugin contains a link ({ruta}) that could point outside its folder. It was not opened.',
+    'extensiones.muy_grande': 'The plugin is too large (maximum {archivos} files and {megas} MB).',
+    'extensiones.sin_confirmar': 'Confirm it before continuing.',
+    'extensiones.cambio': 'The contents changed. Review them again before approving.',
+    'extensiones.bloqueado': 'The hook “{nombre}” stopped the question. {detalle}',
     'git.unir_fallo': 'Could not combine. The project was left as it was. {detalle}',
     'git.sin_identidad':
       'Say who signs the commits first. Enter your name and email in View repository › Changes.',
