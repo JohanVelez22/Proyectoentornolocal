@@ -4,7 +4,8 @@ import type { TextosTopologia } from './es';
 export const topologiaTr: TextosTopologia = {
   vista: 'Proje görünümü',
   tarjetas: 'Kartlar',
-  diagrama: 'Diyagram',
+  diagrama: 'Hizmet diyagramı',
+  encenderFaltan: 'Eksikleri başlat',
   titulo: 'Hizmet topolojisi',
   columnas: {
     sitios: 'Siteler',
@@ -16,7 +17,7 @@ export const topologiaTr: TextosTopologia = {
   estados: {
     encendido: 'Çalışıyor',
     iniciando: 'Başlatılıyor',
-    apagado: 'Durduruldu',
+    apagado: 'Hareketsiz soluk çizgi: o adım durmuş, kurulu değil ya da ona hiçbir şey ulaşmıyor',
     error: 'Hata',
     externo: 'Harici',
     noInstalado: 'Yüklü değil',

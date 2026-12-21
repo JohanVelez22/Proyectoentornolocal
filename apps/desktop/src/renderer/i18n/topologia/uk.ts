@@ -4,7 +4,8 @@ import type { TextosTopologia } from './es';
 export const topologiaUk: TextosTopologia = {
   vista: 'Вигляд проєктів',
   tarjetas: 'Картки',
-  diagrama: 'Схема',
+  diagrama: 'Схема служб',
+  encenderFaltan: 'Запустити відсутнє',
   titulo: 'Топологія сервісів',
   columnas: {
     sitios: 'Сайти',
@@ -16,7 +17,8 @@ export const topologiaUk: TextosTopologia = {
   estados: {
     encendido: 'Працює',
     iniciando: 'Запускається',
-    apagado: 'Зупинено',
+    apagado:
+      'Нерухома бліда лінія: цей крок зупинено, не встановлено або до нього нічого не доходить',
     error: 'Помилка',
     externo: 'Зовнішній',
     noInstalado: 'Не встановлено',

@@ -4,7 +4,8 @@ import type { TextosTopologia } from './es';
 export const topologiaHi: TextosTopologia = {
   vista: 'प्रोजेक्ट दृश्य',
   tarjetas: 'कार्ड',
-  diagrama: 'आरेख',
+  diagrama: 'सेवाओं का आरेख',
+  encenderFaltan: 'जो बंद है उसे चालू करें',
   titulo: 'सेवा टोपोलॉजी',
   columnas: {
     sitios: 'साइटें',
@@ -16,7 +17,7 @@ export const topologiaHi: TextosTopologia = {
   estados: {
     encendido: 'चल रहा है',
     iniciando: 'शुरू हो रहा है',
-    apagado: 'बंद',
+    apagado: 'स्थिर हल्की रेखा: वह चरण बंद है, इंस्टॉल नहीं है या उस तक कुछ नहीं पहुँचता',
     error: 'त्रुटि',
     externo: 'बाहरी',
     noInstalado: 'इंस्टॉल नहीं',

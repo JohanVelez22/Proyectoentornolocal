@@ -4,7 +4,8 @@ import type { TextosTopologia } from './es';
 export const topologiaJa: TextosTopologia = {
   vista: 'プロジェクトの表示',
   tarjetas: 'カード',
-  diagrama: 'ダイアグラム',
+  diagrama: 'サービス図',
+  encenderFaltan: '足りないものを起動',
   titulo: 'サービスのトポロジー',
   columnas: {
     sitios: 'サイト',
@@ -16,7 +17,7 @@ export const topologiaJa: TextosTopologia = {
   estados: {
     encendido: '実行中',
     iniciando: '起動中',
-    apagado: '停止',
+    apagado: '動かない薄い線：その段階は停止中、未インストール、または何も届いていません',
     error: 'エラー',
     externo: '外部',
     noInstalado: '未インストール',

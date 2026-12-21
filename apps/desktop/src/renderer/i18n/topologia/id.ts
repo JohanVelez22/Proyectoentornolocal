@@ -4,7 +4,8 @@ import type { TextosTopologia } from './es';
 export const topologiaId: TextosTopologia = {
   vista: 'Tampilan proyek',
   tarjetas: 'Kartu',
-  diagrama: 'Diagram',
+  diagrama: 'Diagram layanan',
+  encenderFaltan: 'Jalankan yang belum',
   titulo: 'Topologi layanan',
   columnas: {
     sitios: 'Situs',
@@ -16,7 +17,8 @@ export const topologiaId: TextosTopologia = {
   estados: {
     encendido: 'Berjalan',
     iniciando: 'Memulai',
-    apagado: 'Berhenti',
+    apagado:
+      'Garis diam dan pudar: langkah itu berhenti, belum terpasang, atau tidak ada yang sampai',
     error: 'Galat',
     externo: 'Eksternal',
     noInstalado: 'Belum terpasang',

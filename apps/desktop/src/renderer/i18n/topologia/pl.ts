@@ -4,7 +4,8 @@ import type { TextosTopologia } from './es';
 export const topologiaPl: TextosTopologia = {
   vista: 'Widok projektów',
   tarjetas: 'Karty',
-  diagrama: 'Diagram',
+  diagrama: 'Diagram usług',
+  encenderFaltan: 'Uruchom brakujące',
   titulo: 'Topologia usług',
   columnas: {
     sitios: 'Witryny',
@@ -16,7 +17,8 @@ export const topologiaPl: TextosTopologia = {
   estados: {
     encendido: 'Działa',
     iniciando: 'Uruchamianie',
-    apagado: 'Zatrzymany',
+    apagado:
+      'Nieruchoma, blada linia: ten krok jest zatrzymany, niezainstalowany lub nic do niego nie dociera',
     error: 'Błąd',
     externo: 'Zewnętrzny',
     noInstalado: 'Niezainstalowany',

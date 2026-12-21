@@ -1,4 +1,4 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { serviciosDeCarpeta, serviciosDeSitios } from '../src/topologia/serviciosSitios';
@@ -29,5 +29,25 @@ describe('servicios que usa cada proyecto (vista «Diagrama»)', () => {
         { id: 'c', carpeta: path.join(b, 'no-existe') },
       ]),
     ).toEqual({ a: ['mysql'], b: [], c: [] });
+  });
+
+  it('sin motor en el .env lo saca de CodeIgniter 3, WordPress o las dependencias de Node', async () => {
+    const ci = await carpetaTemporal('pel-topo-');
+    await mkdir(path.join(ci, 'application', 'config'), { recursive: true });
+    await writeFile(path.join(ci, '.env'), 'DB_HOST=localhost\n');
+    await writeFile(
+      path.join(ci, 'application', 'config', 'database.php'),
+      "<?php $db['default'] = array('dbdriver' => 'postgre');",
+    );
+    const wp = await carpetaTemporal('pel-topo-');
+    await writeFile(path.join(wp, 'wp-config.php'), '<?php');
+    const node = await carpetaTemporal('pel-topo-');
+    await writeFile(
+      path.join(node, 'package.json'),
+      '{"dependencies":{"mongoose":"8","ioredis":"5"}}',
+    );
+    expect(await serviciosDeCarpeta(ci)).toEqual(['postgresql']);
+    expect(await serviciosDeCarpeta(wp)).toEqual(['mysql']);
+    expect(await serviciosDeCarpeta(node)).toEqual(['mongodb', 'redis']);
   });
 });

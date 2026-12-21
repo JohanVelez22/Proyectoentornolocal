@@ -6,7 +6,8 @@
 export const topologiaEs = {
   vista: 'Vista de los proyectos',
   tarjetas: 'Tarjetas',
-  diagrama: 'Diagrama',
+  diagrama: 'Diagrama de servicios',
+  encenderFaltan: 'Encender lo que falta',
   titulo: 'Topología de servicios',
   columnas: {
     sitios: 'Sitios',
@@ -18,7 +19,7 @@ export const topologiaEs = {
   estados: {
     encendido: 'En marcha',
     iniciando: 'Iniciando',
-    apagado: 'Apagado',
+    apagado: 'Línea quieta y tenue: ese paso está apagado, sin instalar o no le llega nada',
     error: 'Error',
     externo: 'Externo',
     noInstalado: 'Sin instalar',

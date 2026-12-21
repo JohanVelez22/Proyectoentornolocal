@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { EstadoServicio, Sitio } from '../src/shared/api';
 import {
+  apagadosDe,
   derivarBloques,
   derivarTopologia,
   estadoArista,
@@ -25,6 +26,7 @@ function sitio(id: string, extra: Partial<Sitio> = {}): SitioTopo {
     puertoProxy: null,
     runtimes: {},
     servidorWeb: undefined,
+    procesos: [],
     ...extra,
   };
 }
@@ -181,6 +183,43 @@ describe('derivarTopologia', () => {
     expect([...sitiosDeResaltado(t, 'sitio:a')]).toEqual(['a']);
     expect([...sitiosDeResaltado(t, 'web:nginx')].sort()).toEqual(['a', 'b']);
     expect([...sitiosDeResaltado(t, null)]).toEqual([]);
+  });
+});
+
+describe('estado real del camino', () => {
+  const de = (nginx: EstadoServicio['estado'], php: EstadoServicio['estado'] = 'encendido') =>
+    derivarBloques({
+      sitios: [sitio('a')],
+      servicios: {
+        ...base,
+        nginx: servicio('nginx', nginx, [80]),
+        'php-8.3': servicio('php-8.3', php, [9830]),
+      },
+      usados: { a: ['mysql'] },
+    })[0]!;
+
+  it('con Nginx apagado ninguna línea sigue viva, aunque PHP y MySQL estén encendidos', () => {
+    expect(de('encendido').aristas.map((x) => x.estado)).toEqual(['ok', 'ok']);
+    expect(de('apagado').aristas.map((x) => x.estado)).toEqual(['aviso', 'aviso']);
+    expect(apagadosDe(de('apagado')).map((n) => n.servicioId)).toEqual(['nginx']);
+    // PHP apagado corta desde ahí.
+    expect(de('encendido', 'apagado').aristas.map((x) => x.estado)).toEqual(['aviso', 'aviso']);
+  });
+
+  it('los procesos del proyecto salen con su estado, y el del proxy es el del runtime', () => {
+    const procesos = [
+      { id: 'web', nombre: 'Web', comando: ['npm', 'run', 'dev'], puerto: 3000, proxy: true },
+      { id: 'cola', nombre: '', comando: ['node', 'cola.js'], puerto: null, proxy: false },
+    ] as unknown as Sitio['procesos'];
+    const [b] = derivarBloques({
+      sitios: [sitio('api', { tipo: 'node', php: null, runtimes: { node: '22' }, procesos })],
+      servicios: { ...base, 'proy-api-web': servicio('proy-api-web', 'encendido', [3000]) },
+      usados: {},
+    });
+    expect(b!.runtime).toMatchObject({ estado: 'encendido', servicioId: 'proy-api-web' });
+    expect(b!.datos).toMatchObject([
+      { nombre: 'node cola.js', logo: 'node', estado: 'apagado', servicioId: 'proy-api-cola' },
+    ]);
   });
 });
 

@@ -4,7 +4,8 @@ import type { TextosTopologia } from './es';
 export const topologiaRu: TextosTopologia = {
   vista: 'Вид проектов',
   tarjetas: 'Карточки',
-  diagrama: 'Схема',
+  diagrama: 'Схема служб',
+  encenderFaltan: 'Запустить недостающее',
   titulo: 'Топология сервисов',
   columnas: {
     sitios: 'Сайты',
@@ -16,7 +17,8 @@ export const topologiaRu: TextosTopologia = {
   estados: {
     encendido: 'Работает',
     iniciando: 'Запускается',
-    apagado: 'Остановлен',
+    apagado:
+      'Неподвижная бледная линия: этот шаг остановлен, не установлен или до него ничего не доходит',
     error: 'Ошибка',
     externo: 'Внешний',
     noInstalado: 'Не установлен',

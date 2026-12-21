@@ -8,13 +8,16 @@
  * Con poco ancho los nodos se apilan y los conectores bajan por una columna a la izquierda.
  * Lo que se comparte con otros sitios (una base de datos) se repite aquí con la etiqueta «Compartido».
  */
-import { LockClosed, Star } from '@vicons/ionicons5';
-import { NIcon, useThemeVars } from 'naive-ui';
+import { LockClosed, Power, Star } from '@vicons/ionicons5';
+import { NButton, NIcon, useThemeVars } from 'naive-ui';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import { api } from '../api';
+import { useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
 import { esServicioConVersiones } from '../stores/versiones';
 import { destinoServicio } from '../utilidades/foco';
+import { apagadosDe, enMarcha } from '../utilidades/topologia';
 import type { BloqueSitio, EstadoNodo, NodoTopologia } from '../utilidades/topologia';
 import LogoTecnologia from './LogoTecnologia.vue';
 
@@ -53,6 +56,27 @@ function vivo(n: NodoTopologia): boolean {
 const claseConector = (n: NodoTopologia): string =>
   n.estado === 'error' ? 'conector-error' : vivo(n) ? 'conector-ok' : 'conector-aviso';
 
+/* ───── Cuántos están en marcha y encender lo que falta ───── */
+const { ejecutar, ocupado } = useAccion();
+const conServicio = computed(() => todos.value.filter((n) => n.servicioId !== null));
+const resumen = computed(() => {
+  const n = conServicio.value.filter((x) => enMarcha(x.estado)).length;
+  const m = conServicio.value.length;
+  return n === m ? t.resumen.todos : n === 0 ? t.resumen.ninguno : t.resumen.algunos(n, m);
+});
+const faltan = computed(() => apagadosDe(props.bloque));
+/** Primero los datos y al final el servidor web: cuando la página abre, lo demás ya está. */
+function encenderFaltan(): void {
+  void ejecutar('encender', async () => {
+    for (const n of [...faltan.value].reverse()) {
+      const p = /^proy-/.test(n.servicioId!) ? procesoDe(n.servicioId!) : null;
+      if (p) await api().procesos.iniciar(props.bloque.id, p);
+      else await api().servicios.iniciar(n.servicioId!);
+    }
+  });
+}
+const procesoDe = (id: string): string => id.slice(`proy-${props.bloque.id}-`.length);
+
 /* ───── Textos ───── */
 const etiquetaEstado = (n: NodoTopologia): string => t.estados[n.estado];
 const nombreNodo = (n: NodoTopologia): string => (n.logo === 'proxy' ? t.proxyInverso : n.nombre);
@@ -77,10 +101,18 @@ function descripcion(n: NodoTopologia): string {
 const camino_lector = computed(() =>
   t.camino(props.bloque.sitio.nombre, [...todos.value].map(descripcion).join(' → ')),
 );
-const estadoSitio = computed<EstadoNodo>(() => props.bloque.sitio.estado);
+/** El color de la cabecera es el del peor paso: con PHP apagado el proyecto no está «en marcha». */
+const estadoSitio = computed<EstadoNodo>(() => {
+  const e = props.bloque.sitio.estado;
+  if (!enMarcha(e)) return e;
+  const mal = conServicio.value.filter((n) => !enMarcha(n.estado));
+  return mal.find((n) => n.estado === 'error')?.estado ?? mal[0]?.estado ?? e;
+});
 
 function abrir(n: NodoTopologia): void {
-  if (n.servicioId) void router.push(destinoServicio(n.servicioId));
+  // Los procesos del proyecto se manejan en su propia tarjeta.
+  if (n.servicioId?.startsWith('proy-')) emit('abrirSitio', props.bloque.id);
+  else if (n.servicioId) void router.push(destinoServicio(n.servicioId));
   else if (esServicioConVersiones(n.runtime)) {
     void router.push({ name: 'servicios.versiones', params: { servicio: n.runtime } });
   }
@@ -209,8 +241,24 @@ const colores = computed(() => ({
           <span class="mono">{{ puertos(servidor) }}</span>
         </span>
         <span class="estado-texto"
-          ><span class="punto" aria-hidden="true" />{{ t.estados[estadoSitio] }}</span
+          ><span class="punto" aria-hidden="true" />{{
+            conServicio.length ? resumen : t.estados[estadoSitio]
+          }}</span
         >
+        <NButton
+          v-if="faltan.length"
+          size="tiny"
+          type="success"
+          ghost
+          :loading="ocupado('encender')"
+          data-testid="bloque-encender"
+          @click="encenderFaltan"
+        >
+          <template #icon
+            ><NIcon><Power /></NIcon
+          ></template>
+          {{ t.encenderFaltan }}
+        </NButton>
       </div>
     </header>
 

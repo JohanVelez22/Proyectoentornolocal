@@ -95,6 +95,7 @@ export interface EntradaTopologia {
     | 'puertoProxy'
     | 'runtimes'
     | 'servidorWeb'
+    | 'procesos'
   >[];
   servicios: Readonly<Record<string, ServicioTopologia | undefined>>;
   /** Servicios que declara el `.env` de cada sitio (id → lista); sin entrada, ninguno. */
@@ -185,6 +186,12 @@ function estadoDe(s: ServicioTopologia | undefined): EstadoNodo {
   return s ? s.estado : 'noInstalado';
 }
 
+/** El proceso al que apunta Nginx en un sitio de Node, Python… (como `procesoDelProxy` del núcleo). */
+const procesoPrincipal = (s: Pick<Sitio, 'procesos'>): Sitio['procesos'][number] | undefined => {
+  const p = s.procesos ?? [];
+  return p.find((x) => x.proxy && x.puerto !== null) ?? p.find((x) => x.puerto !== null);
+};
+
 export function estadoArista(destino: EstadoNodo): EstadoArista {
   if (destino === 'error') return 'error';
   if (destino === 'apagado' || destino === 'noInstalado') return 'aviso';
@@ -193,6 +200,25 @@ export function estadoArista(destino: EstadoNodo): EstadoArista {
 
 const compararVersion = (a: string | null, b: string | null): number =>
   (b ?? '').localeCompare(a ?? '', undefined, { numeric: true });
+
+/** ¿Se puede contar con este paso? (`sinEstado`: un runtime sin servicio propio). */
+export const enMarcha = (e: EstadoNodo): boolean =>
+  e === 'encendido' || e === 'externo' || e === 'sinEstado' || e === 'aviso';
+
+/** Un proceso del proyecto (npm run dev, queue:work…) tal como lo nombra el supervisor. */
+export const servicioDeProceso = (sitioId: string, procesoId: string): string =>
+  `proy-${sitioId}-${procesoId}`;
+/** Logo por el programa que lanza: el primero del comando, sin ruta ni extensión. */
+function logoDeProceso(comando: readonly string[]): string {
+  const p = (comando[0] ?? '')
+    .split(/[\\/]/)
+    .at(-1)!
+    .replace(/\.(exe|cmd|bat)$/i, '')
+    .toLowerCase();
+  if (/^(npm|npx|pnpm|yarn|node)$/.test(p)) return 'node';
+  if (/^(python\d*|py|uvicorn|flask)$/.test(p)) return 'python';
+  return p || 'node';
+}
 
 /** La topología de los sitios (o de uno solo con `soloSitio`). */
 export function derivarTopologia(e: EntradaTopologia): Topologia {
@@ -215,6 +241,8 @@ export function derivarTopologia(e: EntradaTopologia): Topologia {
     nodos.set(n.id, nuevo);
     return nuevo;
   };
+  /** ¿La petición llega viva hasta la salida de este nodo? */
+  const llega = new Map<string, boolean>();
   const unir = (desde: NodoTopologia, hasta: NodoTopologia, sitioId: string): void => {
     const id = `${desde.id}>${hasta.id}`;
     const a = aristas.get(id);
@@ -227,10 +255,20 @@ export function derivarTopologia(e: EntradaTopologia): Topologia {
       desde: desde.id,
       hasta: hasta.id,
       sitios: [sitioId],
-      estado: estadoArista(hasta.estado),
+      // Por un paso parado no pasa nada: aunque lo de detrás esté encendido, su línea se queda quieta.
+      estado:
+        hasta.estado !== 'error' && !(llega.get(desde.id) ?? true)
+          ? 'aviso'
+          : estadoArista(hasta.estado),
     });
+    llega.set(
+      hasta.id,
+      (llega.get(desde.id) ?? true) && (hasta.estado === 'iniciando' || enMarcha(hasta.estado)),
+    );
   };
 
+  const estadoProceso = (sitioId: string, id: string): EstadoNodo =>
+    e.servicios[servicioDeProceso(sitioId, id)]?.estado ?? 'apagado';
   const grupos = new Map<TipoSitio, NodoSitio[]>();
   for (const s of sitios) {
     const estadoNginx = estadoDe(nginx);
@@ -315,6 +353,8 @@ export function derivarTopologia(e: EntradaTopologia): Topologia {
       );
     } else if (RUNTIME_DE_TIPO[s.tipo]) {
       const rt = RUNTIME_DE_TIPO[s.tipo]!;
+      // El proceso que atiende el proxy dice si de verdad está en marcha.
+      const principal = procesoPrincipal(s);
       const version =
         rt === 'proxy' ? null : ((s.runtimes as Record<string, string | undefined>)[rt] ?? null);
       const n = nodo(
@@ -324,9 +364,9 @@ export function derivarTopologia(e: EntradaTopologia): Topologia {
           logo: rt === 'proxy' ? 'proxy' : rt === 'java' ? 'java' : rt,
           nombre: NOMBRE_RUNTIME[rt] ?? rt,
           version,
-          estado: 'sinEstado',
+          estado: principal ? estadoProceso(s.id, principal.id) : 'sinEstado',
           puertos: [],
-          servicioId: null,
+          servicioId: principal ? servicioDeProceso(s.id, principal.id) : null,
           runtime: rt === 'proxy' ? null : rt,
         },
         s.id,
@@ -359,6 +399,27 @@ export function derivarTopologia(e: EntradaTopologia): Topologia {
                 ? [PUERTO_DATO[id]!]
                 : [],
             servicioId: id,
+            runtime: null,
+          },
+          s.id,
+        ),
+      );
+    }
+    // Los demás procesos del proyecto (Vite, colas…): también depende de ellos.
+    const propio = RUNTIME_DE_TIPO[s.tipo] ? procesoPrincipal(s)?.id : undefined;
+    for (const p of s.procesos ?? []) {
+      if (p.id === propio) continue;
+      destinosDatos.push(
+        nodo(
+          {
+            id: `proceso:${s.id}:${p.id}`,
+            columna: 'datos',
+            logo: logoDeProceso(p.comando),
+            nombre: p.nombre || p.comando.slice(0, 3).join(' '),
+            version: null,
+            estado: estadoProceso(s.id, p.id),
+            puertos: p.puerto ? [p.puerto] : [],
+            servicioId: servicioDeProceso(s.id, p.id),
             runtime: null,
           },
           s.id,
@@ -434,6 +495,12 @@ export interface BloqueSitio {
   atencion: NodoTopologia[];
   puertoHttps: number | null;
 }
+
+/** Lo que está apagado en el camino de un sitio y se puede encender desde aquí. */
+export const apagadosDe = (b: Pick<BloqueSitio, 'web' | 'runtime' | 'datos'>): NodoTopologia[] =>
+  [...b.web, ...(b.runtime ? [b.runtime] : []), ...b.datos].filter(
+    (n) => n.servicioId !== null && (n.estado === 'apagado' || n.estado === 'error'),
+  );
 
 /** Un bloque por sitio (orden alfabético del nombre); lo compartido aparece en cada sitio que lo usa. */
 export function derivarBloques(e: EntradaTopologia): BloqueSitio[] {

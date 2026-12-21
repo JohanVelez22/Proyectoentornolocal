@@ -4,7 +4,8 @@ import type { TextosTopologia } from './es';
 export const topologiaZh: TextosTopologia = {
   vista: '项目视图',
   tarjetas: '卡片',
-  diagrama: '拓扑图',
+  diagrama: '服务拓扑图',
+  encenderFaltan: '启动缺少的服务',
   titulo: '服务拓扑',
   columnas: {
     sitios: '站点',
@@ -16,7 +17,7 @@ export const topologiaZh: TextosTopologia = {
   estados: {
     encendido: '运行中',
     iniciando: '正在启动',
-    apagado: '已停止',
+    apagado: '静止的淡色线：该步骤已停止、未安装或没有请求到达',
     error: '错误',
     externo: '外部',
     noInstalado: '未安装',

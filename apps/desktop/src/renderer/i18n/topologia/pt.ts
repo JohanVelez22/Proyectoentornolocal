@@ -4,7 +4,8 @@ import type { TextosTopologia } from './es';
 export const topologiaPt: TextosTopologia = {
   vista: 'Visualização dos projetos',
   tarjetas: 'Cartões',
-  diagrama: 'Diagrama',
+  diagrama: 'Diagrama de serviços',
+  encenderFaltan: 'Ligar o que falta',
   titulo: 'Topologia de serviços',
   columnas: {
     sitios: 'Sites',
@@ -16,7 +17,7 @@ export const topologiaPt: TextosTopologia = {
   estados: {
     encendido: 'Em execução',
     iniciando: 'Iniciando',
-    apagado: 'Parado',
+    apagado: 'Linha parada e tênue: esse passo está desligado, não instalado ou nada chega a ele',
     error: 'Erro',
     externo: 'Externo',
     noInstalado: 'Não instalado',

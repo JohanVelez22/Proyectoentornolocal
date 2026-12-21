@@ -4,7 +4,8 @@ import type { TextosTopologia } from './es';
 export const topologiaKo: TextosTopologia = {
   vista: '프로젝트 보기',
   tarjetas: '카드',
-  diagrama: '다이어그램',
+  diagrama: '서비스 다이어그램',
+  encenderFaltan: '부족한 서비스 시작',
   titulo: '서비스 토폴로지',
   columnas: {
     sitios: '사이트',
@@ -16,7 +17,8 @@ export const topologiaKo: TextosTopologia = {
   estados: {
     encendido: '실행 중',
     iniciando: '시작 중',
-    apagado: '중지됨',
+    apagado:
+      '움직이지 않는 흐린 선: 해당 단계가 중지되었거나 설치되지 않았거나 아무것도 도달하지 않음',
     error: '오류',
     externo: '외부',
     noInstalado: '설치되지 않음',

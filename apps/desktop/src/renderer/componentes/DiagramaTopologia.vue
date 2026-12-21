@@ -4,7 +4,7 @@
  * la vista «Diagrama» de Proyectos, para que ambos se vean idénticos. Sin `soloSitio` pinta el
  * bloque de cada proyecto, uno bajo otro.
  */
-import { computed, onMounted } from 'vue';
+import { computed, onBeforeUnmount, onMounted } from 'vue';
 import { useMovimiento } from '../composables/useMovimiento';
 import { usePhpPorDefecto } from '../composables/usePhpPorDefecto';
 import { useHosts } from '../stores/hosts';
@@ -40,7 +40,12 @@ const bloques = computed(() =>
   }),
 );
 
+/** Lo que se apagó mientras no se miraba se ve al abrir el diagrama y al volver a la ventana. */
+const refrescar = (): void => void servicios.recargarEstados().catch(() => undefined);
+onBeforeUnmount(() => window.removeEventListener('focus', refrescar));
 onMounted(() => {
+  refrescar();
+  window.addEventListener('focus', refrescar);
   void topologia.cargar();
   if (!servicios.instaladosListos) void servicios.cargarInstalados('php').catch(() => undefined);
   void php.cargar();
