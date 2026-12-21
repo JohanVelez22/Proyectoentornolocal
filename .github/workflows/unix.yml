@@ -132,6 +132,13 @@ jobs:
               prueba: proyectos-lenguajes,
               tipos: 'fastapi,django,flask,go,rust,dotnet,rails',
             }
+          - {
+              nombre: proyectos con PHP,
+              prueba: proyectos-lenguajes,
+              tipos: 'php,laravel,codeigniter4,codeigniter3,symfony,wordpress',
+            }
+          - { nombre: servicios y bases de datos, prueba: etapa-a }
+          - { nombre: otras formas de crear proyectos, prueba: formas-proyecto }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     steps:
@@ -141,9 +148,24 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Hasta que se publique su versión, los paquetes de PHP salen de la corrida que los compiló.
+      - name: PHP recién compilado
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/cache" "$RUNNER_TEMP/php"
+          for c in $(node -p "require('./packages/core/src/catalogo/phpUnix.json').corridas.join(' ')"); do
+            gh run download "$c" -p "php-*" -D "$RUNNER_TEMP/php/$c" || true
+          done
+          s=$([ "$RUNNER_OS" = macOS ] && echo mac || echo linux)
+          find "$RUNNER_TEMP/php" -name "php-*-$s-*.tar.gz" | sort | while read -r f; do
+            mv "$f" "$RUNNER_TEMP/cache/github.com_$(basename "$f")"
+          done
+          rm -rf "$RUNNER_TEMP/php"; ls -la "$RUNNER_TEMP/cache"
       - run: npx vitest run -c vitest.int.config.ts ${{ matrix.que.prueba }}
         working-directory: packages/core
         env:
+          PEL_INT_CACHE: ${{ runner.temp }}/cache
           WOLF_GH_TOKEN: ${{ github.token }}
           WOLF_TIPOS: ${{ matrix.que.tipos }}
 

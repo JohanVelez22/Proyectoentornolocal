@@ -1,4 +1,54 @@
 {
   "etiqueta": "php-unix-1",
-  "paquetes": []
+  "corridas": [50845922579],
+  "paquetes": [
+    {
+      "version": "8.5.14",
+      "id": "linux-arm64",
+      "sha256": "b335ae787edf13d888de5726c8372104e48f5b0052f4fb98ee72b13acd1788ff",
+      "bytes": 64149086
+    },
+    {
+      "version": "8.5.14",
+      "id": "linux-x64",
+      "sha256": "de0cb581b25e8c14913d13e7e86d05395d3550ecb1e5f5922d765a46928a8eca",
+      "bytes": 63219591
+    },
+    {
+      "version": "8.5.14",
+      "id": "mac-arm64",
+      "sha256": "537f35892334c2e8b171b9af7c992be8c31a909570c955f03c46e00226030008",
+      "bytes": 60799316
+    },
+    {
+      "version": "8.4.29",
+      "id": "linux-arm64",
+      "sha256": "b7d7e58a4f9d117b4c148501ab5975fa90a79fc5339d2158c2cfc081dfa62324",
+      "bytes": 63329799
+    },
+    {
+      "version": "8.3.38",
+      "id": "linux-arm64",
+      "sha256": "5cb6fa8e131273ecfba6d5d13fd1296b3c7c9b9fb9ce98ce21e353b3eb848ddb",
+      "bytes": 61936258
+    },
+    {
+      "version": "8.3.38",
+      "id": "mac-arm64",
+      "sha256": "88bdb206578190156ec5d673118a9b709a7421983cd0b05c9274e84047008852",
+      "bytes": 58650926
+    },
+    {
+      "version": "8.2.37",
+      "id": "linux-arm64",
+      "sha256": "212a401b8ac639737791dc79b2099cb68524123ac8fe455973e51e449ff0a669",
+      "bytes": 61721766
+    },
+    {
+      "version": "8.2.37",
+      "id": "linux-x64",
+      "sha256": "d15aa5993d1c4849fd66fec569574723e20b7f75fad978178b76c252b67c41cc",
+      "bytes": 60337245
+    }
+  ]
 }
