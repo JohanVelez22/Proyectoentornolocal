@@ -35,6 +35,8 @@ jobs:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           ELEVENLABS_VOICE: ${{ vars.ELEVENLABS_VOICE }}
           EDGE_VOZ: es-CO-GonzaloNeural
+          ELEVEN_DISENO: '1'
+          ELEVEN_MODELOS: eleven_multilingual_v2,eleven_v3
         run: python audio.py voces
       - name: Imagen
         working-directory: scripts/video

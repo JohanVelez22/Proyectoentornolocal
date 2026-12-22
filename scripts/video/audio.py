@@ -134,8 +134,12 @@ def voces_eleven(guion):
     from faster_whisper import WhisperModel
     global OIDO
     OIDO = WhisperModel('small', device='cpu', compute_type='int8')
+    (AQUI / 'voces').mkdir(exist_ok=True)
     mejores = None
     for nombre, vid in candidatas():
+        elige_marca(guion, OIDO, AQUI / 'voces', lambda texto, mp3: mp3.write_bytes(
+            eleven(f'/text-to-speech/{vid}?output_format=mp3_44100_128', 'POST',
+                   {'text': texto, 'model_id': MODELOS[0], 'language_code': 'es', 'voice_settings': AJUSTES})))
         for modelo in MODELOS:
             clave = f'{nombre}-{modelo}'
             carpeta = AQUI / 'voces' / clave
@@ -174,29 +178,21 @@ def voces_eleven(guion):
     return mejores[2]
 
 
-def voces_edge(guion, voz):
-    """Voz neuronal nativa en español (Microsoft), por edge-tts."""
-    import asyncio, subprocess, edge_tts
-    from faster_whisper import WhisperModel
-    oido = WhisperModel('small', device='cpu', compute_type='int8')
-    carpeta = AQUI / 'voces' / 'voz'
-    carpeta.mkdir(parents=True, exist_ok=True)
+MARCAS = ['Wolf Core Dev.', 'Wolf Cor Dev.', 'Uolf Cor Dev.', 'Wolfcor Dev.', 'Wolf Cor, Dev.', 'Guolf Cor Dev.', 'Wolf-Cor Dév.', 'Uólf Cór Dév.']
 
-    # La marca: se prueban varias escrituras y se queda la que el transcriptor oye más parecida a «WolfCore Dev».
-    def oir(texto, n):
+
+def elige_marca(guion, oido, carpeta, sintetiza, opciones=MARCAS):
+    """Prueba varias escrituras de la marca y deja en el guion la que el transcriptor oye más parecida a «WolfCore Dev»."""
+    import subprocess
+    meta = list('wolfcoredev')
+    mejor = None
+    for n, op in enumerate(opciones):
         mp3 = carpeta / f'marca-{n}.mp3'
-        asyncio.run(edge_tts.Communicate(texto, voz, rate='+6%', pitch='-2Hz').save(str(mp3)))
+        sintetiza(op, mp3)
         wav = carpeta / f'marca-{n}.wav'
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(mp3), '-ac', '1', '-ar', '16000', str(wav)], check=True)
         x = leer(wav)[0].astype(np.float32)
-        oidos = []
-        for lengua in ('es', 'en'):
-            oidos.append(' '.join(t.text for t in oido.transcribe(x, language=lengua, beam_size=5)[0]))
-        return oidos
-    meta = list('wolfcoredev')
-    mejor = None
-    for n, op in enumerate(['Wolf Core Dev.', 'Wolf Cor Dev.', 'Uolf Cor Dev.', 'Wolfcor Dev.', 'Wolf Cor, Dev.', 'Guolf Cor Dev.', 'Wolf-Cor Dév.', 'Uólf Cór Dév.']):
-        oidos = oir(op, n)
+        oidos = [' '.join(t.text for t in oido.transcribe(x, language=l, beam_size=5)[0]) for l in ('es', 'en')]
         d = min(distancia(meta, list(''.join(normaliza(o)))) for o in oidos)
         print(f'  marca «{op}» -> {oidos} (distancia {d})')
         if mejor is None or d < mejor[0]:
@@ -205,6 +201,67 @@ def voces_edge(guion, voz):
     for e in guion:
         if e.get('voz', '').startswith('Uolf Cor Dev.'):
             e['voz'] = mejor[1] + e['voz'][len('Uolf Cor Dev.'):]
+
+
+DESCRIPCION = ('Hombre latinoamericano de unos 35 años, acento colombiano neutro y natural. Voz cálida, cercana y segura, '
+               'de locutor de anuncios de tecnología. Dicción clara, ritmo ágil, entonación expresiva, grabación de estudio.')
+MUESTRA = ('Bienvenido a WolfCore Dev. Su entorno de desarrollo local, listo para trabajar. Cree proyectos con su propio '
+           'dominio, encienda servicios con un clic y deje que el asistente le guíe paso a paso.')
+
+
+def disena_voz():
+    """Crea con Voice Design una voz propia en español (permitida en el plan gratuito). Devuelve su id o None."""
+    import base64, subprocess
+    try:
+        r = json.loads(eleven('/text-to-voice/design', 'POST', {
+            'voice_description': DESCRIPCION, 'text': MUESTRA, 'model_id': 'eleven_multilingual_ttv_v2'}))
+    except urllib.error.HTTPError as e:
+        print('Voice Design no disponible:', e.code)
+        return None
+    from faster_whisper import WhisperModel
+    oido = WhisperModel('small', device='cpu', compute_type='int8')
+    carpeta = AQUI / 'voces' / 'diseno'
+    carpeta.mkdir(parents=True, exist_ok=True)
+    mejor = None
+    for n, p in enumerate(r.get('previews', [])):
+        mp3 = carpeta / f'{n}.mp3'
+        mp3.write_bytes(base64.b64decode(p['audio_base_64']))
+        wav = carpeta / f'{n}.wav'
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(mp3), '-ac', '1', '-ar', '16000', str(wav)], check=True)
+        x = leer(wav)[0].astype(np.float32)
+        oye = ' '.join(t.text for t in oido.transcribe(x, language='es', beam_size=5)[0])
+        _, info = oido.transcribe(x, beam_size=1)
+        es = dict(info.all_language_probs or []).get('es', 0)
+        # Prosodia: una voz natural sube y baja; una de máquina es plana. Se mide la variación de la energía por sílabas.
+        e = np.array([np.sqrt(np.mean(x[i:i + 3200] ** 2)) for i in range(0, len(x) - 3200, 1600)])
+        vivo = float(np.std(e[e > 0.01]) / (np.mean(e[e > 0.01]) + 1e-9)) if (e > 0.01).sum() > 4 else 0
+        f = distancia(normaliza(MUESTRA), normaliza(oye)) / len(normaliza(MUESTRA))
+        nota = f + (1 - es) - 0.3 * vivo
+        print(f'  muestra {n}: español {es:.2f}, errores {f:.0%}, variación {vivo:.2f}, nota {nota:.3f} | {oye[:90]}')
+        if mejor is None or nota < mejor[0]:
+            mejor = (nota, p['generated_voice_id'])
+    if mejor is None:
+        return None
+    try:
+        v = json.loads(eleven('/text-to-voice', 'POST', {
+            'voice_name': 'WolfCore narrador', 'voice_description': DESCRIPCION, 'generated_voice_id': mejor[1]}))
+    except urllib.error.HTTPError as e:
+        print('No se pudo guardar la voz diseñada:', e.code)
+        return None
+    print('VOZ DISEÑADA GUARDADA:', v['voice_id'])
+    return v['voice_id']
+
+
+def voces_edge(guion, voz):
+    """Voz neuronal nativa en español (Microsoft), por edge-tts."""
+    import asyncio, subprocess, edge_tts
+    from faster_whisper import WhisperModel
+    oido = WhisperModel('small', device='cpu', compute_type='int8')
+    carpeta = AQUI / 'voces' / 'voz'
+    carpeta.mkdir(parents=True, exist_ok=True)
+
+    elige_marca(guion, oido, carpeta, lambda texto, mp3: asyncio.run(
+        edge_tts.Communicate(texto, voz, rate='+6%', pitch='-2Hz').save(str(mp3))))
 
     largos = {}
     for e in guion:
@@ -236,6 +293,15 @@ def recorta(origen, destino):
 def voces():
     import os
     guion = json.loads((AQUI / 'guion.json').read_text('utf8'))
+    if os.environ.get('ELEVENLABS_API_KEY') and os.environ.get('ELEVEN_DISENO'):
+        vid = os.environ.get('ELEVENLABS_VOICE') or disena_voz()
+        if vid:
+            os.environ['ELEVEN_VOCES'] = f'disenada:{vid}'
+            try:
+                guardar_duraciones(guion, voces_eleven(guion))
+                return
+            except SystemExit as e:
+                print('ElevenLabs falló:', e)
     if os.environ.get('EDGE_VOZ'):
         guardar_duraciones(guion, voces_edge(guion, os.environ['EDGE_VOZ']))
         return
