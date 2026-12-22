@@ -7,9 +7,9 @@
  * Es un botón real: se alcanza con Tab, dice qué hará (`aria-label`), el estado del menú
  * (`aria-expanded`) y a quién gobierna (`aria-controls`).
  */
+import { useAyudaBoton } from '../composables/useAyudaBoton';
 import { ChevronBack as IconoChevron } from '@vicons/ionicons5';
 import { NIcon, NTooltip } from 'naive-ui';
-import { ref } from 'vue';
 
 defineProps<{
   plegado: boolean;
@@ -24,8 +24,7 @@ defineProps<{
 }>();
 const emit = defineEmits<{ alternar: [] }>();
 
-const encima = ref(false);
-const foco = ref(false);
+const { encima, foco, eventos: eventosAyuda } = useAyudaBoton();
 </script>
 
 <template>
@@ -39,10 +38,7 @@ const foco = ref(false);
         :aria-expanded="!plegado"
         :aria-controls="controla"
         :aria-keyshortcuts="atajo ? 'Control+B' : undefined"
-        @mouseenter="encima = true"
-        @mouseleave="encima = false"
-        @focus="foco = true"
-        @blur="foco = false"
+        v-on="eventosAyuda"
         @click="emit('alternar')"
       >
         <NIcon class="chevron" aria-hidden="true" :size="14"><IconoChevron /></NIcon>

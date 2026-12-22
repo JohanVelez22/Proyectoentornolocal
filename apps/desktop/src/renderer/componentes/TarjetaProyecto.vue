@@ -164,7 +164,6 @@ const opciones: DropdownOption[] = [
   { key: 'editar', label: textos.acciones.editar, icon: icono(CreateOutline) },
   { key: 'duplicar', label: textos.acciones.duplicar, icon: icono(CopyOutline) },
   { key: 'comprobar', label: textos.r19.abre.menu, icon: icono(PulseOutline) },
-  { key: 'editarIa', label: textos.r19.editarIaFicha.nombre, icon: icono(Sparkles) },
   { key: 'revisar', label: textos.r19.revision.menu, icon: icono(Search) },
   { key: 'registros', label: tp.tarjeta.verRegistros, icon: icono(DocumentText) },
   // Receta, ajustes y esquema de la base sin datos (nunca .env ni claves).
@@ -195,7 +194,6 @@ function elegir(clave: string | number): void {
   if (clave === 'editar') emit('editar', props.sitio);
   else if (clave === 'duplicar') emit('duplicar', props.sitio);
   else if (clave === 'comprobar') emit('comprobar', props.sitio);
-  else if (clave === 'editarIa') editarConIa();
   else if (clave === 'revisar') emit('revisar', props.sitio);
   else if (clave === 'registros') emit('verRegistros', props.sitio);
   else if (clave === 'env') emit('verEnv', props.sitio);

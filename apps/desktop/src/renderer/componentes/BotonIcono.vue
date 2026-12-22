@@ -4,9 +4,10 @@
  * muestra al pasar el mouse Y al llegar con el teclado (Tab), no solo con el mouse.
  */
 import { NButton, NIcon, NTooltip } from 'naive-ui';
-import { ref, type Component } from 'vue';
+import { toRef, type Component } from 'vue';
+import { useAyudaBoton } from '../composables/useAyudaBoton';
 
-defineProps<{
+const props = defineProps<{
   icono: Component;
   etiqueta: string;
   /** Texto del tooltip si debe decir más que la etiqueta (p. ej. la ruta o la base). */
@@ -20,12 +21,11 @@ defineProps<{
 }>();
 const emit = defineEmits<{ click: [evento: MouseEvent] }>();
 
-const encima = ref(false);
-const foco = ref(false);
+const ayuda = useAyudaBoton(toRef(props, 'deshabilitado'));
 </script>
 
 <template>
-  <NTooltip trigger="manual" :show="encima || foco" :placement="colocacion ?? 'top'">
+  <NTooltip trigger="manual" :show="ayuda.visible.value" :placement="colocacion ?? 'top'">
     <template #trigger>
       <NButton
         size="small"
@@ -35,10 +35,7 @@ const foco = ref(false);
         :aria-label="etiqueta"
         :loading="cargando"
         :disabled="deshabilitado"
-        @mouseenter="encima = true"
-        @mouseleave="encima = false"
-        @focus="foco = true"
-        @blur="foco = false"
+        v-on="ayuda.eventos"
         @click="(e: MouseEvent) => emit('click', e)"
       >
         <template #icon>

@@ -279,6 +279,12 @@ describe('botón para plegar y desplegar', () => {
     b.dispatchEvent(new FocusEvent('focus'));
     await nextTick();
     expect(b.classList.contains('visible')).toBe(true);
+    // Un clic con el ratón no lo deja a la vista: el foco del clic no cuenta como del teclado.
+    b.dispatchEvent(new FocusEvent('blur'));
+    b.dispatchEvent(new PointerEvent('pointerdown'));
+    b.dispatchEvent(new FocusEvent('focus'));
+    await nextTick();
+    expect(b.classList.contains('visible')).toBe(false);
     const e = estilo(boton);
     expect(e).toMatch(/\.plegar-menu\.visible,\s*\.plegar-menu:focus-visible \{\s*opacity: 1;/);
     // El chevron gira 180° al plegar.

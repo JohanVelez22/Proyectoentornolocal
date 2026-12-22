@@ -50,9 +50,8 @@ describe('rejilla de Servicios: tarjetas independientes y del mismo tamaño (D54
     expect(reglaGlobal('.wc-tarjeta-tema')).toContain('min-width: 0');
     expect(r).not.toMatch(/transform|position:\s*(absolute|sticky)|margin-top:\s*-/);
     expect(tarjeta).toContain('wc-tarjeta-tema wc-tarjeta-tema--fija');
-    expect(leer('estilos.css')).toMatch(
-      /\.wc-tarjeta-tema\.wc-tarjeta-tema--fija:hover \{\s*transform: none;/,
-    );
+    // Ninguna tarjeta se mueve al pasar el ratón (antes subían 2 px salvo las «fijas»).
+    expect(leer('estilos.css')).not.toMatch(/\.wc-tarjeta-tema[^{]*:hover \{[^}]*transform:\s*translate/);
   });
 
   it('la cabecera no se pliega (nombre con elipsis) y los textos largos se parten en vez de empujar la tarjeta', () => {

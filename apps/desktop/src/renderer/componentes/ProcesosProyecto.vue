@@ -367,6 +367,7 @@ function quitar(p: ProcesoProyectoPublico): void {
           <NButton
             size="tiny"
             quaternary
+            type="error"
             :aria-label="t.quitar"
             :title="t.quitar"
             @click="quitar(p)"

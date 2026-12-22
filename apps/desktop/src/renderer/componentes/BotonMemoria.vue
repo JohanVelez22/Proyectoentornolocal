@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useAyudaBoton } from '../composables/useAyudaBoton';
 import type { ProgresoLiberacion } from '@pel/core';
 import { ShieldCheckmark as IconoAdmin } from '@vicons/ionicons5';
 import {
@@ -57,8 +58,7 @@ const avisandoPantalla = ref<NivelMemoria | null>(null);
 const resultado = ref<ResultadoLiberacion | null>(null);
 const items = ref<HTMLElement[]>([]);
 /** Tooltip del botón: con el ratón y con el teclado (Tab), no solo al pasar el ratón. */
-const encima = ref(false);
-const foco = ref(false);
+const { encima, foco, eventos: eventosAyuda } = useAyudaBoton();
 const disparador = ref<{ $el?: HTMLElement } | null>(null);
 
 const trabajando = computed(() => ocupado('memoria-liberar'));
@@ -216,10 +216,7 @@ const aumento = (bytes: number | null): string =>
             :aria-label="t.tituloEtiqueta"
             aria-haspopup="menu"
             :aria-expanded="abierto"
-            @mouseenter="encima = true"
-            @mouseleave="encima = false"
-            @focus="foco = true"
-            @blur="foco = false"
+            v-on="eventosAyuda"
           >
             <template #icon
               ><NIcon aria-hidden="true"><IconoMemoria /></NIcon

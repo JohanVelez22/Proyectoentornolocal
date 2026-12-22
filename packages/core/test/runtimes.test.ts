@@ -1,4 +1,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { carpetaVenv } from '../src/plataforma/sistema';
 import path from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { carpetaTemporal } from './temporales';
@@ -211,6 +213,29 @@ describe('Runtimes.paraProyecto', () => {
     const r = await armar().paraProyecto({ carpeta: s, runtimes: { python: '3.11' } });
     expect(r.python).toBeUndefined();
     expect(r.node).toBe('24.22.3');
+  });
+  it('con su propio .venv, una versión de Python que falta no se pide instalar', async () => {
+    const c = await proyecto({ '.python-version': '3.9' });
+    const scripts = path.join(c, 'admin', '.venv', carpetaVenv());
+    await mkdir(scripts, { recursive: true });
+    // El .venv está en la carpeta de un proceso (FastAPI en admin/).
+    const procesos = [{ cwd: 'admin', comando: ['python', '-m', 'uvicorn'] }];
+    const r = await armar().paraProyecto({ carpeta: c, procesos } as never);
+    expect(r.avisos).toEqual([]);
+    expect(r.faltantes).toBeUndefined();
+    // Sin el .venv se sigue pidiendo.
+    expect((await armar().paraProyecto({ carpeta: c })).faltantes?.[0]?.pide).toBe('3.9');
+    // Un proceso que arranca con el python de un entorno virtual también cuenta.
+    const otro = await proyecto({ '.python-version': '3.9' });
+    const venv = path.join(otro, 'env');
+    await mkdir(path.join(venv, carpetaVenv()), { recursive: true });
+    await writeFile(path.join(venv, 'pyvenv.cfg'), 'home = x\n');
+    const exe = path.join(venv, carpetaVenv(), 'python.exe');
+    const r2 = await armar().paraProyecto({
+      carpeta: otro,
+      procesos: [{ comando: [exe] }],
+    } as never);
+    expect(r2.faltantes).toBeUndefined();
   });
   it('rango orientativo (engines, requires-python) sin cumplir: la más nueva y aviso', async () => {
     const c = await proyecto({

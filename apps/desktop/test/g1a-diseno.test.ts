@@ -26,8 +26,9 @@ describe('diseño y uso (G1a)', () => {
   it('P1: «Liberar memoria» solo con el icono de RAM y tooltip también con Tab; «Liberar disco» al lado', () => {
     const memoria = fuente('componentes', 'BotonMemoria.vue');
     expect(memoria).toContain('<NTooltip trigger="manual"');
-    expect(memoria).toContain('@focus="foco = true"');
-    expect(memoria).toContain('@blur="foco = false"');
+    // Ratón y teclado (Tab) con el mismo composable: un clic no lo deja fijo.
+    expect(memoria).toContain('useAyudaBoton()');
+    expect(memoria).toContain('v-on="eventosAyuda"');
     expect(memoria).toContain('textos.barra.memoriaAyuda');
     // Esc cierra el menú esté donde esté el foco y el foco vuelve al botón.
     expect(memoria).toContain("document.addEventListener('keydown', alTeclaEscape)");

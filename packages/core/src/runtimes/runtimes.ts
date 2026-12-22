@@ -392,6 +392,28 @@ async function pistasLenguaje(carpeta: string): Promise<{
   return { pistas: res, canalRust: pedidos.rust?.canal ?? null };
 }
 
+/**
+ * ¿El proyecto trae su propio Python? Un `.venv` en su carpeta o en la de algún proceso, o un
+ * proceso que arranca con el python de un entorno virtual (`…\\Scripts\\python.exe` junto a
+ * `pyvenv.cfg`).
+ */
+export function tieneVenvPython(sitio: {
+  carpeta: string;
+  procesos?: readonly { cwd?: string; comando: readonly string[] }[];
+}): boolean {
+  const base = path.resolve(sitio.carpeta);
+  const carpetas = new Set([base]);
+  for (const p of sitio.procesos ?? []) {
+    if (p.cwd && p.cwd !== 'raiz') carpetas.add(path.resolve(base, p.cwd));
+    const programa = p.comando[0];
+    if (programa && /[\\/]/.test(programa)) {
+      const exe = path.isAbsolute(programa) ? programa : path.resolve(base, programa);
+      if (existsSync(path.join(path.dirname(path.dirname(exe)), 'pyvenv.cfg'))) return true;
+    }
+  }
+  return [...carpetas].some((d) => existsSync(path.join(d, '.venv', carpetaVenv())));
+}
+
 export class Runtimes implements ResolutorRuntimes {
   constructor(
     private readonly rutas: Rutas,
@@ -489,6 +511,14 @@ export class Runtimes implements ResolutorRuntimes {
         res[tipo] = v;
         continue;
       }
+      // Con su propio .venv el proyecto ya tiene Python: si la versión pedida no está, no hace falta instalarla
+      // (el .venv va primero en el PATH). Solo si el sitio no fijó una versión a mano.
+      if (
+        tipo === 'python' &&
+        !delSitio &&
+        tieneVenvPython(sitio as Parameters<typeof tieneVenvPython>[0])
+      )
+        continue;
       const pide = `El proyecto pide ${NOMBRE_RUNTIME[tipo]} ${pista.valor}, que no está instalado`;
       const masNueva = pista.fija ? undefined : elegir(instaladas, undefined);
       if (masNueva) res[tipo] = masNueva;

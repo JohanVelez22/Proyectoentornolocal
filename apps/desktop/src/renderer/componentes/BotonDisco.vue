@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useAyudaBoton } from '../composables/useAyudaBoton';
 import { NAlert, NButton, NCheckbox, NIcon, NPopover, NProgress, NTooltip } from 'naive-ui';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
@@ -52,8 +53,7 @@ const marcas = ref<Record<string, boolean>>({});
 const horaAnalisis = ref<number | null>(null);
 const resultado = ref<ResultadoLimpiezaDisco | null>(null);
 const versiones = ref(false);
-const encima = ref(false);
-const foco = ref(false);
+const { encima, foco, eventos: eventosAyuda } = useAyudaBoton();
 const disparador = ref<{ $el?: HTMLElement } | null>(null);
 
 const entradas = computed<EntradaDisco[]>(() =>
@@ -297,10 +297,7 @@ const enlaces = [
             :aria-label="textos.barra.discoEtiqueta"
             aria-haspopup="dialog"
             :aria-expanded="abierto"
-            @mouseenter="encima = true"
-            @mouseleave="encima = false"
-            @focus="foco = true"
-            @blur="foco = false"
+            v-on="eventosAyuda"
           >
             <template #icon
               ><NIcon aria-hidden="true"><IconoDisco /></NIcon

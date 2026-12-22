@@ -997,13 +997,8 @@ html.cambiando-tema *::after {
     0 10px 24px -8px rgba(var(--acento-rgb), 0.32),
     var(--wc-sombra-1);
 }
-.wc-tarjeta-tema:hover {
-  transform: translateY(-2px);
-}
-/* Rejillas con muchos controles (Servicios, Herramientas): el borde y la luz cambian, la tarjeta no se mueve (D54b). */
-.wc-tarjeta-tema.wc-tarjeta-tema--fija:hover {
-  transform: none;
-}
+/* Al pasar el ratón cambian el borde y la luz; la tarjeta no se mueve (antes subía 2 px y daba
+   «saltitos» al recorrer la página). Igual en todas: Inicio, Contenedores, Proyectos… */
 :root[data-cristal='si'] .wc-tarjeta-tema {
   background-color: color-mix(in srgb, var(--wc-superficie-tarjeta) 82%, transparent);
 }
