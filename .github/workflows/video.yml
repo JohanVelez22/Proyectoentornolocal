@@ -34,23 +34,29 @@ jobs:
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           ELEVENLABS_VOICE: ${{ vars.ELEVENLABS_VOICE }}
-          ELEVEN_MODELOS: eleven_v3
+          ELEVEN_MODELOS: eleven_multilingual_v2
+          ELEVEN_VOCES: Alejandro:Fn8ZcuyNYI4qImgQ2yuH,Jaider:rpqlUOplj0Q0PIilat8h,Juan:tnBkvv65Q7ApopoTflpb,Mikel:OYIb9zSloh1QDbhBhVWt
         run: python audio.py voces
       - name: Imagen
         working-directory: scripts/video
-        run: python vertical.py && node grabar.mjs imagen.mp4 vertical.html 1080 1920
+        run: |
+          python vertical.py
+          node grabar.mjs imagen-h.mp4 escenas.html 1920 1080
+          node grabar.mjs imagen-v.mp4 vertical.html 1080 1920
       - name: Mezcla y montaje
         working-directory: scripts/video
         run: |
           mkdir -p salida
           python audio.py mezcla voz
-          ffmpeg -y -loglevel error -i imagen.mp4 -i mezcla-voz.wav -map 0:v -map 1:a \
-            -c:v libx264 -preset slow -crf 21 -maxrate 4500k -bufsize 9000k -profile:v high -level 4.2 -pix_fmt yuv420p \
-            -af loudnorm=I=-16:TP=-1.5:LRA=11 -c:a aac -b:a 192k -ar 48000 -shortest -movflags +faststart \
-            salida/WolfCore-Dev-vertical.mp4
           fin=$(python -c "import json;d=json.load(open('duraciones.json'));print(sum(d.values())-d['final']+2.2)")
-          ffmpeg -y -loglevel error -ss $fin -i imagen.mp4 -frames:v 1 -q:v 2 salida/portada-vertical.jpg
-          ffmpeg -y -loglevel error -i salida/WolfCore-Dev-vertical.mp4 -vf fps=1/2,scale=216:-1,tile=9x3 -frames:v 1 salida/hoja.jpg
+          for par in "h:WolfCore-Dev-presentacion:portada" "v:WolfCore-Dev-vertical:portada-vertical"; do
+            IFS=: read k nom por <<< "$par"
+            ffmpeg -y -loglevel error -i imagen-$k.mp4 -i mezcla-voz.wav -map 0:v -map 1:a \
+              -c:v libx264 -preset slow -crf 21 -maxrate 4500k -bufsize 9000k -profile:v high -level 4.2 -pix_fmt yuv420p \
+              -af loudnorm=I=-16:TP=-1.5:LRA=11 -c:a aac -b:a 192k -ar 48000 -shortest -movflags +faststart \
+              salida/$nom.mp4
+            ffmpeg -y -loglevel error -ss $fin -i imagen-$k.mp4 -frames:v 1 -q:v 2 salida/$por.jpg
+          done
           ls -la salida
       - uses: actions/upload-artifact@v4
         with:

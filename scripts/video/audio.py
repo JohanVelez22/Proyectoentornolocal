@@ -112,38 +112,61 @@ def distancia(a, b):
     return d[len(b)]
 
 
+def candidatas():
+    """Voces a probar: ELEVEN_VOCES='Nombre:id,Nombre:id' o, si no hay, la que elija voz_eleven()."""
+    import os
+    lista = [x.split(':') for x in os.environ.get('ELEVEN_VOCES', '').split(',') if ':' in x]
+    return lista or [('cuenta', voz_eleven())]
+
+
+def espanol(audio16):
+    """Probabilidad de que el transcriptor oiga español nativo (baja si suena a acento inglés)."""
+    _, info = OIDO.transcribe(audio16, beam_size=1)
+    probs = dict(info.all_language_probs or [(info.language, info.language_probability)])
+    return probs.get('es', 0.0)
+
+
+OIDO = None
+
+
 def voces_eleven(guion):
     import subprocess, shutil
     from faster_whisper import WhisperModel
-    oido = WhisperModel('small', device='cpu', compute_type='int8')
-    vid = voz_eleven()
+    global OIDO
+    OIDO = WhisperModel('small', device='cpu', compute_type='int8')
     mejores = None
-    for modelo in MODELOS:
-        carpeta = AQUI / 'voces' / modelo
-        carpeta.mkdir(parents=True, exist_ok=True)
-        largos, fallos, total = {}, 0, 0
-        try:
-            for i, e in enumerate(guion):
-                mp3 = carpeta / (e['id'] + '.mp3')
-                mp3.write_bytes(decir(vid, modelo, guion, i))
-                tmp = carpeta / (e['id'] + '-orig.wav')
-                subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(mp3), '-ac', '1', '-ar', str(SR), str(tmp)], check=True)
-                largos[e['id']] = recorta(tmp, carpeta / (e['id'] + '.wav'))
-                oye = ' '.join(s.text for s in oido.transcribe(resample_poly(leer(tmp)[0], 1, SR // 16000).astype(np.float32), language='es', beam_size=5)[0]).strip()
-                ref = normaliza(hablado(e))
-                f = distancia(ref, normaliza(oye))
-                fallos += f; total += len(ref)
-                print(f'  [{modelo}] {e["id"]}: {f} palabras distintas | oye: {oye}')
-        except urllib.error.HTTPError as err:
-            print('modelo', modelo, 'no disponible:', err.code)
-            continue
-        nota = fallos / max(1, total)
-        print(f'modelo {modelo}: {fallos}/{total} palabras distintas ({nota:.0%}), {sum(largos.values()):.1f} s de voz')
-        if mejores is None or nota < mejores[0] - 0.01:
-            mejores = (nota, modelo, largos)
+    for nombre, vid in candidatas():
+        for modelo in MODELOS:
+            clave = f'{nombre}-{modelo}'
+            carpeta = AQUI / 'voces' / clave
+            carpeta.mkdir(parents=True, exist_ok=True)
+            largos, fallos, total, es = {}, 0, 0, []
+            try:
+                for i, e in enumerate(guion):
+                    mp3 = carpeta / (e['id'] + '.mp3')
+                    mp3.write_bytes(decir(vid, modelo, guion, i))
+                    tmp = carpeta / (e['id'] + '-orig.wav')
+                    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(mp3), '-ac', '1', '-ar', str(SR), str(tmp)], check=True)
+                    largos[e['id']] = recorta(tmp, carpeta / (e['id'] + '.wav'))
+                    a16 = resample_poly(leer(tmp)[0], 1, SR // 16000).astype(np.float32)
+                    oye = ' '.join(x.text for x in OIDO.transcribe(a16, language='es', beam_size=5)[0]).strip()
+                    ref = normaliza(hablado(e))
+                    f = distancia(ref, normaliza(oye))
+                    fallos += f; total += len(ref)
+                    es.append(espanol(a16))
+                    print(f'  [{clave}] {e["id"]}: {f} distintas, español {es[-1]:.2f} | oye: {oye}')
+            except urllib.error.HTTPError as err:
+                print('voz', clave, 'no disponible:', err.code)
+                continue
+            wer = fallos / max(1, total)
+            nativo = sum(es) / len(es)
+            nota = wer + (1 - nativo)
+            print(f'VOZ {clave}: {fallos}/{total} palabras distintas ({wer:.0%}), español {nativo:.2f}, nota {nota:.3f}, {sum(largos.values()):.1f} s')
+            if mejores is None or nota < mejores[0]:
+                mejores = (nota, clave, largos)
     if mejores is None:
         raise SystemExit('ElevenLabs no generó ninguna voz')
-    print('modelo elegido:', mejores[1])
+    print('VOZ ELEGIDA:', mejores[1])
     destino = AQUI / 'voces' / 'voz'
     destino.mkdir(parents=True, exist_ok=True)
     for e in guion:
