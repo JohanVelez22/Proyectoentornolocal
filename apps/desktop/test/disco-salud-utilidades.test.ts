@@ -68,6 +68,20 @@ describe('valores NVMe en bruto (G1)', () => {
     expect(por.apagados?.valor).toBe('12');
     expect(por.datosLeidos?.disponible).toBe(true);
   });
+  it('en NVMe no muestra los contadores de SATA vacíos y la predicción sale del aviso crítico', () => {
+    const filas = filasContadores(disco({ nvme, motivoSinContadores: null }), 'no_disponible', t);
+    const por = Object.fromEntries(filas.map((f) => [f.clave, f]));
+    for (const k of ['lecturaCorregidos', 'lecturaNoCorregidos', 'escrituraCorregidos']) {
+      expect(por[k]).toBeUndefined();
+    }
+    expect(por.prediccion).toMatchObject({ disponible: true, valor: t.prediccionSinFallo });
+    const malo = filasContadores(
+      disco({ nvme: { ...nvme, avisoCritico: 0b1000 }, motivoSinContadores: null }),
+      'no_disponible',
+      t,
+    );
+    expect(malo.find((f) => f.clave === 'prediccion')?.valor).toBe(t.prediccionFallo);
+  });
   it('la frase del motivo lleva los números reales', () => {
     const d = disco({ nvme, motivos: ['repuesto_bajo'], veredicto: 'atencion' });
     const f = textoMotivo(d, 'repuesto_bajo', t);

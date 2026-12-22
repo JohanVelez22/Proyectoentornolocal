@@ -161,25 +161,43 @@ export function filasContadores(
     d.medio === 'hdd' && (c?.desgastePct ?? null) === null
       ? { clave: 'desgaste', etiqueta: c2.desgaste, valor: t.noAplicaHdd, disponible: false }
       : num('desgaste', c2.desgaste, c?.desgastePct, textoDesgaste),
-    num('lecturaCorregidos', c2.lecturaCorregidos, c?.erroresLecturaCorregidos),
-    num('lecturaNoCorregidos', c2.lecturaNoCorregidos, c?.erroresLecturaNoCorregidos),
-    num('escrituraCorregidos', c2.escrituraCorregidos, c?.erroresEscrituraCorregidos),
-    num('escrituraNoCorregidos', c2.escrituraNoCorregidos, c?.erroresEscrituraNoCorregidos),
+    ...(
+      [
+        ['lecturaCorregidos', c2.lecturaCorregidos, c?.erroresLecturaCorregidos],
+        ['lecturaNoCorregidos', c2.lecturaNoCorregidos, c?.erroresLecturaNoCorregidos],
+        ['escrituraCorregidos', c2.escrituraCorregidos, c?.erroresEscrituraCorregidos],
+        ['escrituraNoCorregidos', c2.escrituraNoCorregidos, c?.erroresEscrituraNoCorregidos],
+      ] as const
+    )
+      // Un NVMe no tiene estos contadores (son de SATA): sus errores van en «Errores de medio e
+      // integridad», más abajo. Mostrarlos como «No disponible» parecía una falla de lectura.
+      .filter(([, , v]) => !(d.nvme && (v === null || v === undefined)))
+      .map(([clave, etiqueta, v]) => num(clave, etiqueta, v)),
     num('horas', c2.horas, c?.horasEncendido, (n) => rellenar(t.horasValor, { n })),
   ];
+  // En NVMe la predicción de fallo es el «aviso crítico» del propio disco (repuesto bajo,
+  // fiabilidad degradada o solo lectura), que se lee siempre aunque Windows no dé la de SATA.
+  const falloNvme = d.nvme ? (d.nvme.avisoCritico & 0b1101) !== 0 : null;
   filas.push(
-    d.prediccionFallo === null
+    d.prediccionFallo === null && falloNvme !== null
       ? {
           clave: 'prediccion',
           etiqueta: c2.prediccion,
-          ...sin(t.prediccionSin[prediccion === 'sin_acceso' ? 'sin_acceso' : 'no_disponible']),
-        }
-      : {
-          clave: 'prediccion',
-          etiqueta: c2.prediccion,
-          valor: d.prediccionFallo ? t.prediccionFallo : t.prediccionSinFallo,
+          valor: falloNvme ? t.prediccionFallo : t.prediccionSinFallo,
           disponible: true,
-        },
+        }
+      : d.prediccionFallo === null
+        ? {
+            clave: 'prediccion',
+            etiqueta: c2.prediccion,
+            ...sin(t.prediccionSin[prediccion === 'sin_acceso' ? 'sin_acceso' : 'no_disponible']),
+          }
+        : {
+            clave: 'prediccion',
+            etiqueta: c2.prediccion,
+            valor: d.prediccionFallo ? t.prediccionFallo : t.prediccionSinFallo,
+            disponible: true,
+          },
   );
   // Valores en bruto del registro de salud NVMe (lo que declara el propio disco).
   const nv = d.nvme;
@@ -300,7 +318,10 @@ function estadoAtributo(d: DiscoSalud, f: FilaContador): EstadoAtributo {
     case 'escrituraNoCorregidos':
       return (c?.erroresEscrituraNoCorregidos ?? 0) > 0 ? 'critico' : 'ok';
     case 'prediccion':
-      return d.prediccionFallo === true ? 'critico' : 'ok';
+      return d.prediccionFallo === true ||
+        (d.prediccionFallo === null && d.nvme && (d.nvme.avisoCritico & 0b1101) !== 0)
+        ? 'critico'
+        : 'ok';
     case 'desgaste':
       return (c?.desgastePct ?? 0) >= UMBRALES_DISCO.desgasteAtencion ? 'atencion' : 'ok';
     case 'temperatura': {
