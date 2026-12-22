@@ -85,6 +85,13 @@ export const r19Pt: TextosR19 = {
     volver: 'Todos os repositórios',
     privado: 'Privado',
     publico: 'Público',
+    visibilidad: {
+      titulo: 'Mostrar',
+      todos: 'Todos',
+      publicos: 'Públicos',
+      privados: 'Privados',
+      seguidos: 'Seguidos',
+    },
     abrir: 'Abrir no GitHub',
     consultado: (cuando: string): string => `Consultado: ${cuando}`,
     cifras: {

@@ -85,6 +85,13 @@ export const r19Hi: TextosR19 = {
     volver: 'सभी रिपॉज़िटरी',
     privado: 'निजी',
     publico: 'सार्वजनिक',
+    visibilidad: {
+      titulo: 'दिखाएँ',
+      todos: 'सभी',
+      publicos: 'सार्वजनिक',
+      privados: 'निजी',
+      seguidos: 'फ़ॉलो किए',
+    },
     abrir: 'GitHub पर खोलें',
     consultado: (cuando: string): string => `जाँचा गया: ${cuando}`,
     cifras: {

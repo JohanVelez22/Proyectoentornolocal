@@ -87,6 +87,13 @@ export const r19Pl: TextosR19 = {
     volver: 'Wszystkie repozytoria',
     privado: 'Prywatne',
     publico: 'Publiczne',
+    visibilidad: {
+      titulo: 'Pokaż',
+      todos: 'Wszystkie',
+      publicos: 'Publiczne',
+      privados: 'Prywatne',
+      seguidos: 'Obserwowane',
+    },
     abrir: 'Otwórz w GitHub',
     consultado: (cuando: string): string => `Sprawdzono: ${cuando}`,
     cifras: {

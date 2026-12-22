@@ -85,6 +85,13 @@ export const r19Ko: TextosR19 = {
     volver: '모든 저장소',
     privado: '비공개',
     publico: '공개',
+    visibilidad: {
+      titulo: '표시',
+      todos: '전체',
+      publicos: '공개',
+      privados: '비공개',
+      seguidos: '팔로우 중',
+    },
     abrir: 'GitHub에서 열기',
     consultado: (cuando: string): string => `확인: ${cuando}`,
     cifras: {

@@ -86,6 +86,13 @@ export const r19Uk: TextosR19 = {
     volver: 'Усі репозиторії',
     privado: 'Приватний',
     publico: 'Публічний',
+    visibilidad: {
+      titulo: 'Показати',
+      todos: 'Усі',
+      publicos: 'Публічні',
+      privados: 'Приватні',
+      seguidos: 'Відстежувані',
+    },
     abrir: 'Відкрити на GitHub',
     consultado: (cuando: string): string => `Перевірено: ${cuando}`,
     cifras: {

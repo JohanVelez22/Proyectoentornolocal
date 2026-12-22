@@ -84,6 +84,9 @@ const fecha = (iso: string): string => formatearFecha(iso, { dateStyle: 'medium'
               ></template>
               {{ t.privado }}
             </NTag>
+            <NTag v-else size="tiny" :bordered="false" type="success">{{
+              textos.r19.github.publico
+            }}</NTag>
             <NTooltip v-if="r.yaClonado">
               <template #trigger>
                 <NTag size="tiny" :bordered="false" type="success">{{ t.yaClonado }}</NTag>

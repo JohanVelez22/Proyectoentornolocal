@@ -10,6 +10,7 @@ import {
   CloudDownloadOutline,
   GitBranchOutline,
   GitPullRequestOutline,
+  LockClosed,
   OpenOutline,
   Refresh,
   StarOutline,
@@ -58,10 +59,33 @@ const fecha = (iso: string): string => (iso ? formatearFecha(iso, { dateStyle: '
 
 const busca = ref('');
 const seguir = ref('');
+/** Público en verde, privado en ámbar con candado y los seguidos en azul: se distinguen de un vistazo. */
+type Visibilidad = 'todos' | 'publicos' | 'privados' | 'seguidos';
+const visibilidad = ref<Visibilidad>('todos');
+const claseDe = (r: RepoTablero): Exclude<Visibilidad, 'todos'> =>
+  !r.propio ? 'seguidos' : r.privado ? 'privados' : 'publicos';
+const TONO_VISIBILIDAD = { publicos: 'success', privados: 'warning', seguidos: 'info' } as const;
+const opcionesVisibilidad = computed(() => {
+  const l = tablero.value?.repos ?? [];
+  return (['todos', 'publicos', 'privados', 'seguidos'] as const)
+    .map((valor) => ({
+      valor,
+      etiqueta: t.visibilidad[valor],
+      tono: ({ todos: 'neutro', publicos: 'ok', privados: 'aviso', seguidos: 'info' } as const)[
+        valor
+      ],
+      conteo: valor === 'todos' ? l.length : l.filter((r) => claseDe(r) === valor).length,
+    }))
+    .filter((o) => o.valor === 'todos' || o.conteo > 0);
+});
 const visibles = computed(() => {
   const q = busca.value.trim().toLowerCase();
-  const l = tablero.value?.repos ?? [];
-  return q ? l.filter((r) => `${r.repo} ${r.descripcion}`.toLowerCase().includes(q)) : l;
+  const v = visibilidad.value;
+  return (tablero.value?.repos ?? []).filter(
+    (r) =>
+      (v === 'todos' || claseDe(r) === v) &&
+      (!q || `${r.repo} ${r.descripcion}`.toLowerCase().includes(q)),
+  );
 });
 /** Sin GitHub CLI o sin cuenta no es un fallo: se ofrece conectarla ahí mismo. */
 const SIN_CUENTA = ['github.sin_sesion', 'github.gh_no_instalado'];
@@ -243,6 +267,13 @@ onMounted(() => {
           t.dejar
         }}</NButton>
       </NAlert>
+      <Segmentos
+        v-if="(tablero?.repos.length ?? 0) > 0"
+        v-model="visibilidad"
+        :opciones="opcionesVisibilidad"
+        :etiqueta="t.visibilidad.titulo"
+        data-testid="github-visibilidad"
+      />
       <NSkeleton v-if="!tablero && ocupado('lista')" text :repeat="6" />
       <p v-else-if="tablero && tablero.repos.length === 0" class="herr-tenue">{{ t.vacio }}</p>
       <ul class="repos">
@@ -255,9 +286,17 @@ onMounted(() => {
           >
             <span class="repo-titulo">
               <strong>{{ r.repo.split('/')[1] }}</strong>
-              <NTag size="small" :bordered="false" :type="r.propio ? 'default' : 'info'">{{
-                r.propio ? (r.privado ? t.privado : t.publico) : t.siguiendo
-              }}</NTag>
+              <NTag
+                size="small"
+                :bordered="false"
+                :type="TONO_VISIBILIDAD[claseDe(r)]"
+                :data-visibilidad="claseDe(r)"
+              >
+                <template v-if="claseDe(r) === 'privados'" #icon
+                  ><NIcon :component="LockClosed"
+                /></template>
+                {{ r.propio ? (r.privado ? t.privado : t.publico) : t.siguiendo }}
+              </NTag>
             </span>
             <span class="herr-tenue recorta">{{ r.descripcion || r.repo }}</span>
             <span class="datos">

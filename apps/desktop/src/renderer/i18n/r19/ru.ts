@@ -86,6 +86,13 @@ export const r19Ru: TextosR19 = {
     volver: 'Все репозитории',
     privado: 'Приватный',
     publico: 'Публичный',
+    visibilidad: {
+      titulo: 'Показать',
+      todos: 'Все',
+      publicos: 'Публичные',
+      privados: 'Приватные',
+      seguidos: 'Отслеживаемые',
+    },
     abrir: 'Открыть на GitHub',
     consultado: (cuando: string): string => `Проверено: ${cuando}`,
     cifras: {

@@ -87,6 +87,13 @@ export const r19Nl: TextosR19 = {
     volver: "Alle repository's",
     privado: 'Privé',
     publico: 'Openbaar',
+    visibilidad: {
+      titulo: 'Tonen',
+      todos: 'Alle',
+      publicos: 'Openbaar',
+      privados: 'Privé',
+      seguidos: 'Gevolgd',
+    },
     abrir: 'Openen op GitHub',
     consultado: (cuando: string): string => `Gecontroleerd: ${cuando}`,
     cifras: {

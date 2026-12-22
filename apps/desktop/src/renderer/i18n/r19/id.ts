@@ -85,6 +85,13 @@ export const r19Id: TextosR19 = {
     volver: 'Semua repositori',
     privado: 'Privat',
     publico: 'Publik',
+    visibilidad: {
+      titulo: 'Tampilkan',
+      todos: 'Semua',
+      publicos: 'Publik',
+      privados: 'Privat',
+      seguidos: 'Diikuti',
+    },
     abrir: 'Buka di GitHub',
     consultado: (cuando: string): string => `Diperiksa: ${cuando}`,
     cifras: {

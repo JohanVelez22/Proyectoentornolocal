@@ -86,6 +86,13 @@ export const r19It: TextosR19 = {
     volver: 'Tutti i repository',
     privado: 'Privato',
     publico: 'Pubblico',
+    visibilidad: {
+      titulo: 'Mostra',
+      todos: 'Tutti',
+      publicos: 'Pubblici',
+      privados: 'Privati',
+      seguidos: 'Seguiti',
+    },
     abrir: 'Apri su GitHub',
     consultado: (cuando: string): string => `Consultato: ${cuando}`,
     cifras: {

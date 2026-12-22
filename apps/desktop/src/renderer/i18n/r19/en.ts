@@ -87,6 +87,13 @@ export const r19En: TextosR19 = {
     volver: 'All repositories',
     privado: 'Private',
     publico: 'Public',
+    visibilidad: {
+      titulo: 'Show',
+      todos: 'All',
+      publicos: 'Public',
+      privados: 'Private',
+      seguidos: 'Following',
+    },
     abrir: 'Open on GitHub',
     consultado: (cuando: string): string => `Checked: ${cuando}`,
     cifras: {

@@ -81,6 +81,13 @@ export const r19Zh: TextosR19 = {
     volver: '所有仓库',
     privado: '私有',
     publico: '公开',
+    visibilidad: {
+      titulo: '显示',
+      todos: '全部',
+      publicos: '公开',
+      privados: '私有',
+      seguidos: '已关注',
+    },
     abrir: '在 GitHub 上打开',
     consultado: (cuando: string): string => `查询时间：${cuando}`,
     cifras: {

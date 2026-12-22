@@ -88,6 +88,13 @@ export const r19Fr: TextosR19 = {
     volver: 'Tous les dépôts',
     privado: 'Privé',
     publico: 'Public',
+    visibilidad: {
+      titulo: 'Afficher',
+      todos: 'Tous',
+      publicos: 'Publics',
+      privados: 'Privés',
+      seguidos: 'Suivis',
+    },
     abrir: 'Ouvrir sur GitHub',
     consultado: (cuando: string): string => `Consulté : ${cuando}`,
     cifras: {

@@ -86,6 +86,13 @@ export const r19Ja: TextosR19 = {
     volver: 'すべてのリポジトリ',
     privado: '非公開',
     publico: '公開',
+    visibilidad: {
+      titulo: '表示',
+      todos: 'すべて',
+      publicos: '公開',
+      privados: '非公開',
+      seguidos: 'フォロー中',
+    },
     abrir: 'GitHub で開く',
     consultado: (cuando: string): string => `確認日時：${cuando}`,
     cifras: {

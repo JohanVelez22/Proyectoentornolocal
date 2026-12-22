@@ -83,6 +83,13 @@ export const r19Es = {
     volver: 'Todos los repositorios',
     privado: 'Privado',
     publico: 'Público',
+    visibilidad: {
+      titulo: 'Mostrar',
+      todos: 'Todos',
+      publicos: 'Públicos',
+      privados: 'Privados',
+      seguidos: 'Seguidos',
+    },
     abrir: 'Abrir en GitHub',
     consultado: (cuando: string): string => `Consultado: ${cuando}`,
     cifras: {

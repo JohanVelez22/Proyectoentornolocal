@@ -85,6 +85,13 @@ export const r19Tr: TextosR19 = {
     volver: 'Tüm depolar',
     privado: 'Özel',
     publico: 'Herkese açık',
+    visibilidad: {
+      titulo: 'Göster',
+      todos: 'Tümü',
+      publicos: 'Herkese açık',
+      privados: 'Özel',
+      seguidos: 'Takip edilen',
+    },
     abrir: "GitHub'da aç",
     consultado: (cuando: string): string => `Kontrol: ${cuando}`,
     cifras: {
