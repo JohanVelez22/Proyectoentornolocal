@@ -4,6 +4,29 @@ WolfCore Dev sigue [SemVer](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`. 
 
 Para preparar una versión nueva: suba el número en los tres `package.json` (raíz, `apps/desktop` y `packages/core`), agregue su sección arriba de esta lista y corra las pruebas (`versionado.test.ts` exige que coincidan).
 
+## [0.4.1] - 2026-12-22
+
+### Novedades
+
+- Proyectos: «Reparar todo» arregla en un clic lo que impide arrancar un proyecto, y la nueva sección «Versiones» deja cambiar la de PHP, Node.js, Python y las demás desde el mismo proyecto.
+- El Doctor ya no solo avisa: corrige lo que encuentra (proyectos que no arrancan, puertos ocupados por procesos huérfanos, herramientas de compilación) después de pedirle confirmación.
+- Git › «Cambios»: deshaga los cambios de un archivo o de un grupo entero. Se guarda una copia y «Recuperar lo deshecho» la devuelve.
+- «Sugerir commit» funciona también con modelos de su equipo (Ollama y LM Studio) y con su suscripción (Claude Code, Codex, Gemini CLI o Qwen Code), no solo con claves en la nube.
+- WhatsApp tiene las mismas secciones que Telegram: Conversación, Modelo, Eventos (con exportar a CSV), Comandos y Seguridad.
+- Área de juego de código: TypeScript, Ruby, Dart, Rust, Zig y C# se suman a PHP, JavaScript, Python, SQL, Go, Java y Bash.
+- Portapapeles: guarda las imágenes de Recortes (Win+Mayús+S) y de los navegadores, y deja ordenar la lista arrastrando.
+- GitHub: los repositorios públicos van en verde y los privados en ámbar, con un filtro para cada uno. «Siga cualquier repositorio» entiende cualquier dirección de GitHub, también una página de temas.
+- El editor de código se parece más a un IDE, y los errores de cada pantalla ofrecen «Reintentar» y «Pedir ayuda a Zen-Pas».
+
+### Correcciones
+
+- Salud de discos: en los discos NVMe ya no aparecen como «No disponible» los contadores que solo existen en SATA, y la predicción de fallo sale del aviso del propio disco.
+- Las ayudas de los botones ya no se quedan fijas después de pulsarlos.
+- Las tarjetas solo se iluminan al pasar el ratón, sin el pequeño salto.
+- Un proyecto de Python con su entorno `.venv` ya no avisa que falta la versión pedida.
+- Al subir a leer un chat o un registro ya no salta al final; «Ir al final» lo lleva cuando quiera.
+- La papelera de los procesos de un proyecto va en rojo, y «Editar con IA» aparece una sola vez.
+
 ## [0.4.0] - 2026-12-21
 
 ### Novedades
