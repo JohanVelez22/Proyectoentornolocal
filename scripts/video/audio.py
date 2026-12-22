@@ -128,7 +128,7 @@ def voces_eleven(guion):
                 tmp = carpeta / (e['id'] + '-orig.wav')
                 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(mp3), '-ac', '1', '-ar', str(SR), str(tmp)], check=True)
                 largos[e['id']] = recorta(tmp, carpeta / (e['id'] + '.wav'))
-                oye = ' '.join(s.text for s in oido.transcribe(str(mp3), language='es', beam_size=5)[0]).strip()
+                oye = ' '.join(s.text for s in oido.transcribe(resample_poly(leer(tmp)[0], 1, SR // 16000).astype(np.float32), language='es', beam_size=5)[0]).strip()
                 ref = normaliza(hablado(e))
                 f = distancia(ref, normaliza(oye))
                 fallos += f; total += len(ref)
