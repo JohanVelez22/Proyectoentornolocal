@@ -1526,6 +1526,8 @@ export interface ApiEntorno {
     activar(si: boolean): Promise<EstadoPortapapeles>;
     usar(id: string): Promise<void>;
     borrar(id: string): Promise<void>;
+    /** Cambia el orden: lleva el elemento a esa posición (0 = arriba). */
+    mover(id: string, indice: number): Promise<void>;
     vaciar(confirmado: true): Promise<void>;
     abrirVentana(): Promise<void>;
   };
@@ -3039,10 +3041,10 @@ export interface ApiEntorno {
     /** Diff de un archivo de `cambios` (sin el contenido de archivos sensibles, P5). */
     diff(sitioId: string, ruta: string, zona: ZonaCambio): Promise<DiffArchivo>;
     /**
-     * Mensaje de commit propuesto por el proveedor a partir de lo preparado (`git diff
+     * Mensaje de commit propuesto (proveedor, modelo local o asistente) para lo preparado (`git diff
      * --cached` sin `.env*`, claves ni binarios). La clave la pone el proceso principal.
      */
-    sugerirCommit(sitioId: string, proveedorId: string, modelo: string): Promise<string>;
+    sugerirCommit(sitioId: string, con: OrigenCommitIa): Promise<string>;
     /** "Hacer commit": solo lo preparado (`git commit -F -`); nunca `add` ni `push`. */
     commitPreparado(sitioId: string, mensaje: string): Promise<void>;
     /** Mete (`true`) o saca del próximo commit; los archivos con claves se devuelven sin meter. */
@@ -4815,6 +4817,12 @@ export type ResultadoIpc<T = unknown> =
 export const CANAL_EVENTO = 'entorno:evento';
 export const PREFIJO_CANAL = 'entorno:';
 
+/** Quién escribe el mensaje de commit sugerido. */
+export type OrigenCommitIa =
+  | { origen: 'proveedor'; id: string; modelo: string }
+  | { origen: 'local'; motor: 'ollama' | 'lmstudio'; modelo: string }
+  | { origen: 'asistente'; id: 'claude-code' | 'codex' | 'gemini-cli' | 'qwen-code' };
+
 /** Rutas permitidas (también las únicas que el preload sabe invocar). */
 export const RUTAS_IPC = [
   'estadoGeneral',
@@ -4856,6 +4864,7 @@ export const RUTAS_IPC = [
   'portapapeles.activar',
   'portapapeles.usar',
   'portapapeles.borrar',
+  'portapapeles.mover',
   'portapapeles.vaciar',
   'portapapeles.abrirVentana',
   'copias.programaNube',

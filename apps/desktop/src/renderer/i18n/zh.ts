@@ -2894,11 +2894,19 @@ export const zh: TextosParciales = {
         boton: '生成提交说明',
         ayuda: '使用 AI 为已暂存更改（git add）建议提交说明，经您同意后再执行提交。',
         titulo: '使用建议说明提交',
-        proveedor: 'AI 提供商',
+        con: '使用什么撰写',
+        grupoProveedores: '服务商',
+        grupoLocales: '本地模型',
+        grupoAsistentes: '订阅制助手',
         modelo: '模型',
-        sinProveedores: '请先配置一个云端 AI 提供商（AI 页面）以生成提交说明。',
+        sinProveedores:
+          '目前没有可用于生成建议的工具。请配置一个 AI 服务商（AI 页面），在 Ollama 或 LM Studio 中安装模型，或安装 Claude Code、Codex、Gemini CLI 或 Qwen Code。',
         privacidad:
           '将向提供商发送已暂存更改的 diff（排除 .env、密钥、证书、凭据及二进制文件，最多 20 000 字符）。仅消耗少量令牌。',
+        privacidadLocal:
+          '模型在本机运行：diff 不会离开本机。.env、密钥、证书、凭据文件和二进制文件会被排除，最多传递 20,000 个字符。',
+        privacidadAsistente:
+          '助手会用您已登录的账户把 diff 发送到其服务，并消耗您的套餐额度。不含 .env、密钥、证书、凭据文件和二进制文件，最多 20,000 个字符。',
         sugerir: '生成说明',
         mensaje: '提交说明（可编辑）',
         commit: '提交',

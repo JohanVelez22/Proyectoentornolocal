@@ -3158,12 +3158,19 @@ export const tr: TextosParciales = {
         ayuda:
           'Hazırlanan değişiklikler (git add) için yapay zekâyla mesaj önerir ve onaylarsanız commit eder.',
         titulo: 'Önerilen mesajla commit',
-        proveedor: 'Yapay zekâ sağlayıcısı',
+        con: 'Şununla yaz',
+        grupoProveedores: 'Sağlayıcılar',
+        grupoLocales: 'Yerel modeller',
+        grupoAsistentes: 'Abonelik asistanları',
         modelo: 'Model',
         sinProveedores:
-          'Mesaj önermek için bir bulut yapay zekâ sağlayıcısı (Yapay Zekâ ekranı) yapılandırın.',
+          'Henüz öneri yapabilecek bir şey yok. Bir yapay zekâ sağlayıcısı ayarlayın (YZ ekranı), Ollama veya LM Studio’ya bir model kurun ya da Claude Code, Codex, Gemini CLI veya Qwen Code kurun.',
         privacidad:
           'Sağlayıcıya yalnızca hazırlananların farkı gönderilir (.env, anahtarlar, sertifikalar, kimlik dosyaları ve ikili dosyalar hariç; en fazla 20 000 karakter). Az belirteç harcar.',
+        privacidadLocal:
+          'Model bu bilgisayarda: diff buradan çıkmaz. .env dosyaları, anahtarlar, sertifikalar, kimlik bilgisi dosyaları ve ikili dosyalar dışarıda bırakılır ve en fazla 20.000 karakter aktarılır.',
+        privacidadAsistente:
+          'Asistan, diff’i oturum açtığınız hesapla kendi hizmetine gönderir ve bu planınızdan düşer. .env, anahtar, sertifika, kimlik bilgisi dosyası veya ikili dosya içermez ve en fazla 20.000 karakterdir.',
         sugerir: 'Mesaj öner',
         mensaje: 'Mesaj (düzenleyebilirsiniz)',
         commit: 'Commit yap',

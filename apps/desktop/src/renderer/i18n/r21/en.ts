@@ -195,6 +195,7 @@ export const r21En: TextosR21 = {
     vacio: 'Nothing yet. Copy some text or an image and it will show up here.',
     imagen: (a: number, b: number): string => `Image ${a} × ${b}`,
     eliminar: 'Delete',
+    arrastrar: 'Drag to change the order (in the small window, also Alt+↑ and Alt+↓)',
     pie: (p: string): string =>
       `Pick with the arrows and Enter: it is copied and you paste it with ${p}.`,
     activar: 'Keep what I copy',

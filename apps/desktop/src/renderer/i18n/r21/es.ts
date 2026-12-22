@@ -198,6 +198,7 @@ export const r21Es = {
     vacio: 'Todavía no hay nada. Copie un texto o una imagen y aparecerá aquí.',
     imagen: (a: number, b: number): string => `Imagen de ${a} × ${b}`,
     eliminar: 'Eliminar',
+    arrastrar: 'Arrastre para cambiar el orden (en la ventanita también con Alt+↑ y Alt+↓)',
     pie: (p: string): string => `Elija con las flechas e Intro: se copia y lo pega con ${p}.`,
     activar: 'Guardar lo que copio',
     activarAyuda: (n: number, a: string): string =>

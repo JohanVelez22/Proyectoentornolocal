@@ -9,6 +9,7 @@ const api: ApiVentanaPortapapeles = {
   estado: () => ipcRenderer.invoke(CANALES_PORTAPAPELES.estado),
   usar: (id) => ipcRenderer.invoke(CANALES_PORTAPAPELES.usar, id),
   borrar: (id) => ipcRenderer.invoke(CANALES_PORTAPAPELES.borrar, id),
+  mover: (id, indice) => ipcRenderer.invoke(CANALES_PORTAPAPELES.mover, id, indice),
   cerrar: () => ipcRenderer.invoke(CANALES_PORTAPAPELES.cerrar),
   alCambio: (fn) => {
     const oyente = (): void => fn();

@@ -3166,11 +3166,19 @@ export const ko: TextosParciales = {
         ayuda:
           '스테이징된 변경 사항(git add)에 대한 커밋 메시지를 AI로 제안하고, 승인하시면 커밋을 실행합니다.',
         titulo: '제안된 메시지로 커밋',
-        proveedor: 'AI 제공업체',
+        con: '작성 도구',
+        grupoProveedores: '제공업체',
+        grupoLocales: '로컬 모델',
+        grupoAsistentes: '구독형 어시스턴트',
         modelo: '모델',
-        sinProveedores: '메시지를 제안받으려면 AI 화면에서 클라우드 AI 제공업체를 설정하십시오.',
+        sinProveedores:
+          '아직 제안에 사용할 것이 없습니다. AI 제공업체를 설정하거나(AI 화면), Ollama 또는 LM Studio에 모델을 설치하거나, Claude Code, Codex, Gemini CLI, Qwen Code를 설치하세요.',
         privacidad:
           '스테이징된 변경 사항의 diff만 제공업체로 전송됩니다(.env, 키, 인증서, 자격 증명 파일 및 바이너리 제외, 최대 20,000자). 토큰 소모가 적습니다.',
+        privacidadLocal:
+          '모델이 이 컴퓨터에 있으므로 diff는 밖으로 나가지 않습니다. .env, 키, 인증서, 자격 증명 파일, 바이너리는 제외하며 최대 20,000자를 전달합니다.',
+        privacidadAsistente:
+          '어시스턴트가 로그인된 계정으로 diff를 자체 서비스에 보내며 요금제 사용량이 차감됩니다. .env, 키, 인증서, 자격 증명 파일, 바이너리는 제외하고 최대 20,000자입니다.',
         sugerir: '메시지 제안',
         mensaje: '메시지 (편집 가능)',
         commit: '커밋하기',

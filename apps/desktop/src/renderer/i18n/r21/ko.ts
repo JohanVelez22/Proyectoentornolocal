@@ -190,6 +190,7 @@ export const r21Ko: TextosR21 = {
     vacio: '아직 없습니다. 텍스트나 이미지를 복사하면 여기에 나타납니다.',
     imagen: (a: number, b: number): string => `이미지 ${a} × ${b}`,
     eliminar: '삭제',
+    arrastrar: '끌어서 순서 변경 (작은 창에서는 Alt+↑ / Alt+↓도 가능)',
     pie: (p: string): string => `화살표와 Enter로 선택: 복사되며 ${p}로 붙여 넣습니다.`,
     activar: '복사한 것 보관',
     activarAyuda: (n: number, a: string): string =>

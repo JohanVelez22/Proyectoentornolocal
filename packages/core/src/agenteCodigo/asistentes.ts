@@ -51,6 +51,28 @@ export type IdAsistenteAgente = keyof typeof ASISTENTES_AGENTE;
 export const esAsistenteAgente = (v: unknown): v is IdAsistenteAgente =>
   typeof v === 'string' && Object.hasOwn(ASISTENTES_AGENTE, v);
 
+/**
+ * Para escribir un texto (el mensaje de commit) sin tocar nada: el mismo modo sin ventana, en solo
+ * lectura. Claude Code sin ninguna herramienta, Codex en su `sandbox` de solo lectura, y Gemini y
+ * Qwen en modo `default`, que sin ventana no puede pedir permiso para escribir ni usar la consola.
+ */
+export const ARGUMENTOS_SOLO_TEXTO: Record<IdAsistenteAgente, readonly string[]> = {
+  'claude-code': [
+    '-p',
+    '--output-format',
+    'stream-json',
+    '--verbose',
+    '--permission-mode',
+    'default',
+    '--tools',
+    '',
+    '--strict-mcp-config',
+  ],
+  codex: ['exec', '--json', '--skip-git-repo-check', '--ephemeral', '--sandbox', 'read-only', '-'],
+  'gemini-cli': ['--approval-mode', 'default', '--output-format', 'stream-json'],
+  'qwen-code': ['--approval-mode', 'default', '--output-format', 'stream-json'],
+};
+
 export const PLAZO_ASISTENTE_MS = 20 * 60_000;
 const MAX_COPIA = 60 * 1024 * 1024;
 
@@ -159,6 +181,21 @@ const SIN_SESION =
   /log ?in|sign ?in|not authenticated|unauthorized|authenticat|api key|credential|\b401\b/i;
 const SIN_CUOTA = /rate.?limit|quota|usage limit|limit reached|\b429\b/i;
 
+/** Lo que dijo el programa al fallar → el error que se enseña (sin su salida). */
+export function errorAsistente(nombre: string, detalle: string): ErrorWolf {
+  const codigo = SIN_CUOTA.test(detalle)
+    ? 'agente.asistente_cuota'
+    : SIN_SESION.test(detalle)
+      ? 'agente.asistente_sesion'
+      : 'agente.asistente_fallo';
+  const mensaje = {
+    'agente.asistente_cuota': `${nombre} llegó al límite de uso de su plan.`,
+    'agente.asistente_sesion': `${nombre} no tiene la sesión iniciada.`,
+    'agente.asistente_fallo': `${nombre} no pudo terminar.`,
+  }[codigo];
+  return new ErrorWolf(codigo, mensaje, { agente: nombre });
+}
+
 /** Trabaja en la copia y devuelve cada archivo cambiado (null = borrado) y lo que dijo. */
 export async function trabajarConAsistente(
   d: DepsAsistente,
@@ -235,20 +272,7 @@ export async function trabajarConAsistente(
       },
     });
     d.senal?.throwIfAborted();
-    if (salida.codigo !== 0 || fallo) {
-      const detalle = `${fallo}\n${salida.error}`;
-      const codigo = SIN_CUOTA.test(detalle)
-        ? 'agente.asistente_cuota'
-        : SIN_SESION.test(detalle)
-          ? 'agente.asistente_sesion'
-          : 'agente.asistente_fallo';
-      const mensaje = {
-        'agente.asistente_cuota': `${d.nombre} llegó al límite de uso de su plan.`,
-        'agente.asistente_sesion': `${d.nombre} no tiene la sesión iniciada.`,
-        'agente.asistente_fallo': `${d.nombre} no pudo terminar.`,
-      }[codigo];
-      throw new ErrorWolf(codigo, mensaje, { agente: d.nombre });
-    }
+    if (salida.codigo !== 0 || fallo) throw errorAsistente(d.nombre, `${fallo}\n${salida.error}`);
 
     const cambios = new Map<string, string | null>();
     const vistos = new Set<string>();

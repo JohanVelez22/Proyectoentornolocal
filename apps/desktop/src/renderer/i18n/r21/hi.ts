@@ -195,6 +195,7 @@ export const r21Hi: TextosR21 = {
     vacio: 'अभी कुछ नहीं है। कोई टेक्स्ट या इमेज कॉपी करें, वह यहाँ दिखेगी।',
     imagen: (a: number, b: number): string => `इमेज ${a} × ${b}`,
     eliminar: 'हटाएँ',
+    arrastrar: 'क्रम बदलने के लिए खींचें (छोटी विंडो में Alt+↑ और Alt+↓ भी)',
     pie: (p: string): string => `तीरों और Enter से चुनें: वह कॉपी हो जाता है, ${p} से पेस्ट करें।`,
     activar: 'जो कॉपी करूँ उसे रखें',
     activarAyuda: (n: number, a: string): string =>

@@ -51,9 +51,30 @@ function mover(d: number): void {
   );
 }
 
+/** Arrastrar un elemento sobre otro lo deja en esa posición. */
+const arrastrado = ref<string | null>(null);
+const destino = ref<number | null>(null);
+async function soltar(i: number): Promise<void> {
+  const id = arrastrado.value;
+  arrastrado.value = null;
+  destino.value = null;
+  if (id) {
+    marcado.value = i;
+    await window.portapapeles.mover(id, i);
+  }
+}
+async function subirBajar(e: ElementoPortapapeles, d: number): Promise<void> {
+  const i = marcado.value + d;
+  if (i < 0 || i >= elementos.value.length) return;
+  marcado.value = i;
+  await window.portapapeles.mover(e.id, i);
+}
+
 function tecla(ev: KeyboardEvent): void {
   const e = elementos.value[marcado.value];
-  if (ev.key === 'Escape') void window.portapapeles.cerrar();
+  if (ev.altKey && (ev.key === 'ArrowUp' || ev.key === 'ArrowDown')) {
+    if (e) void subirBajar(e, ev.key === 'ArrowUp' ? -1 : 1);
+  } else if (ev.key === 'Escape') void window.portapapeles.cerrar();
   else if (ev.key === 'ArrowDown') mover(1);
   else if (ev.key === 'ArrowUp') mover(-1);
   else if (ev.key === 'Enter' && e) void usar(e);
@@ -101,15 +122,21 @@ const corto = (s: string): string => (s.length > 400 ? `${s.slice(0, 400)}…` :
       </header>
       <p v-if="estado && !estado.activo" class="vacio">{{ t.inactivo }}</p>
       <p v-else-if="!elementos.length" class="vacio">{{ t.vacio }}</p>
-      <ul v-else ref="lista" class="lista" role="listbox" :aria-label="t.nombre">
+      <ul v-else ref="lista" class="lista" role="listbox" :aria-label="t.nombre" data-zona-arrastre>
         <li
           v-for="(e, i) in elementos"
           :key="e.id"
           :data-i="i"
           role="option"
           class="elemento"
-          :class="{ marcado: i === marcado }"
+          :class="{ marcado: i === marcado, destino: i === destino && arrastrado !== e.id }"
           :aria-selected="i === marcado"
+          :title="t.arrastrar"
+          draggable="true"
+          @dragstart="arrastrado = e.id"
+          @dragend="arrastrado = destino = null"
+          @dragover.prevent="destino = i"
+          @drop.prevent="soltar(i)"
           @mouseenter="marcado = i"
           @click="usar(e)"
         >
@@ -238,6 +265,9 @@ const corto = (s: string): string => (s.length > 400 ? `${s.slice(0, 400)}…` :
   transition:
     background-color 140ms ease,
     box-shadow 140ms ease;
+}
+.elemento.destino {
+  box-shadow: inset 0 2px 0 0 var(--pp-anillo);
 }
 .elemento.marcado {
   background: var(--pp-marcado);

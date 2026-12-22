@@ -3232,12 +3232,19 @@ export const it: TextosParciales = {
         ayuda:
           'Propone tramite IA un messaggio per i file preparati (git add) ed esegue il commit se Lei lo accetta.',
         titulo: 'Commit con messaggio suggerito',
-        proveedor: 'Fornitore IA',
+        con: 'Scrivi con',
+        grupoProveedores: 'Provider',
+        grupoLocales: 'Modelli locali',
+        grupoAsistentes: 'Assistenti in abbonamento',
         modelo: 'Modello',
         sinProveedores:
-          'Configuri un fornitore IA nel cloud (schermata IA) per suggerire messaggi.',
+          'Non c’è ancora nulla con cui suggerire. Configuri un provider di IA (schermata IA), installi un modello in Ollama o LM Studio, oppure installi Claude Code, Codex, Gemini CLI o Qwen Code.',
         privacidad:
           'Al fornitore viene inviato il diff dei file preparati, senza .env, chiavi, certificati, file di credenziali né binari, e al massimo 20 000 caratteri. Consuma pochi token.',
+        privacidadLocal:
+          'Il modello è su questo computer: il diff non ne esce. File .env, chiavi, certificati, file di credenziali e binari sono esclusi, e vengono passati al massimo 20.000 caratteri.',
+        privacidadAsistente:
+          'L’assistente invia il diff al proprio servizio con l’account con cui ha effettuato l’accesso e consuma il suo piano. Parte senza .env, chiavi, certificati, file di credenziali né binari, e al massimo 20.000 caratteri.',
         sugerir: 'Suggerisci messaggio',
         mensaje: 'Messaggio (può modificarlo)',
         commit: 'Esegui commit',

@@ -3256,12 +3256,19 @@ export const nl: TextosParciales = {
         ayuda:
           'Stelt met AI een bericht voor voor de klaargezette wijzigingen (git add) en voert de commit uit als u akkoord gaat.',
         titulo: 'Commit met voorgesteld bericht',
-        proveedor: 'AI-provider',
+        con: 'Schrijven met',
+        grupoProveedores: 'Aanbieders',
+        grupoLocales: 'Lokale modellen',
+        grupoAsistentes: 'Abonnementsassistenten',
         modelo: 'Model',
         sinProveedores:
-          'Configureer een AI-cloudprovider (AI-scherm) om berichten voor te stellen.',
+          'Er is nog niets om een voorstel mee te maken. Stel een AI-aanbieder in (scherm AI), installeer een model in Ollama of LM Studio, of installeer Claude Code, Codex, Gemini CLI of Qwen Code.',
         privacidad:
           'De diff van de klaargezette wijzigingen wordt naar de provider verzonden, zonder .env, sleutels, certificaten, referentiebestanden of binaire bestanden, en maximaal 20.000 tekens. Verbruikt weinig tokens.',
+        privacidadLocal:
+          'Het model staat op deze computer: de diff verlaat hem niet. .env-bestanden, sleutels, certificaten, inloggegevensbestanden en binaire bestanden worden weggelaten, en er gaan maximaal 20.000 tekens mee.',
+        privacidadAsistente:
+          'De assistent stuurt de diff met het account waarmee u bent aangemeld naar zijn dienst, en dat telt mee voor uw abonnement. Zonder .env, sleutels, certificaten, inloggegevensbestanden of binaire bestanden, en maximaal 20.000 tekens.',
         sugerir: 'Bericht voorstellen',
         mensaje: 'Bericht (u kunt het bewerken)',
         commit: 'Commit uitvoeren',

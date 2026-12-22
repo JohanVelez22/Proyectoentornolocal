@@ -2530,6 +2530,13 @@ export class Nucleo {
         proveedorIa: (id) => gestorIa.proveedor(id),
         diffPreparado: (carpeta) => git.diffPreparado(carpeta),
         commitPreparado: (carpeta, mensaje) => git.commitPreparado(carpeta, mensaje),
+        detectarLocales: async () => {
+          await nucleoRef.refrescarPuertoOllama();
+          return detectarLocales({
+            fetch: (u, i) => fetch(u, i),
+            puertoOllama: nucleoRef.puertoOllama.valor,
+          });
+        },
         ...(o.fetch ? { fetch: (u, i) => o.fetch!(u, i) } : {}),
       }),
       asistentes: new Asistentes({

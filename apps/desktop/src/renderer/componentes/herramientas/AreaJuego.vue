@@ -333,6 +333,7 @@ onBeforeUnmount(() => {
             :disabled="ejecutando"
             size="small"
             class="ancho-lenguaje"
+            :consistent-menu-width="false"
             @update:value="(v: LenguajeJuego) => void alCambiarLenguaje(v)"
           />
         </label>

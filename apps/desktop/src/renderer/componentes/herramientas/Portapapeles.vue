@@ -4,7 +4,7 @@
  * Windows, Linux y macOS. Se enciende aquí; luego el atajo abre la ventanita junto al puntero.
  * Guarda los últimos 15 y el más viejo se sustituye; cada uno se puede volver a copiar o borrar.
  */
-import { CopyOutline, ImageOutline, TrashOutline } from '@vicons/ionicons5';
+import { CopyOutline, ImageOutline, ReorderTwoOutline, TrashOutline } from '@vicons/ionicons5';
 import { NAlert, NButton, NIcon, NPopconfirm, NSwitch, useMessage } from 'naive-ui';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import type { ElementoPortapapeles, EstadoPortapapeles } from '../../../shared/portapapeles';
@@ -38,6 +38,16 @@ async function copiar(e: ElementoPortapapeles): Promise<void> {
 
 async function borrar(e: ElementoPortapapeles): Promise<void> {
   await ejecutar(`borrar:${e.id}`, () => api().portapapeles.borrar(e.id));
+}
+
+/** Arrastrar un elemento sobre otro lo deja en esa posición. */
+const arrastrado = ref<string | null>(null);
+const destino = ref<number | null>(null);
+async function soltar(i: number): Promise<void> {
+  const id = arrastrado.value;
+  arrastrado.value = null;
+  destino.value = null;
+  if (id) await ejecutar('mover', () => api().portapapeles.mover(id, i));
 }
 
 async function vaciar(): Promise<void> {
@@ -111,8 +121,22 @@ onBeforeUnmount(() => baja?.());
     </div>
 
     <p v-if="estado?.activo && !elementos.length" class="herr-tenue vacio">{{ t.vacio }}</p>
-    <ul v-if="elementos.length" class="lista" data-testid="portapapeles-lista">
-      <li v-for="e in elementos" :key="e.id" class="elemento">
+    <ul v-if="elementos.length" class="lista" data-testid="portapapeles-lista" data-zona-arrastre>
+      <li
+        v-for="(e, i) in elementos"
+        :key="e.id"
+        class="elemento"
+        :class="{ destino: i === destino && arrastrado !== e.id, arrastrando: arrastrado === e.id }"
+        draggable="true"
+        :data-testid="`portapapeles-elemento-${i}`"
+        @dragstart="arrastrado = e.id"
+        @dragend="arrastrado = destino = null"
+        @dragover.prevent="destino = i"
+        @drop.prevent="soltar(i)"
+      >
+        <NIcon :size="16" class="tirador herr-tenue" :title="t.arrastrar" :aria-label="t.arrastrar">
+          <ReorderTwoOutline />
+        </NIcon>
         <div class="contenido">
           <img
             v-if="e.tipo === 'imagen' && e.vista"
@@ -195,12 +219,16 @@ onBeforeUnmount(() => baja?.());
   border: 1px solid var(--wc-borde);
   border-radius: var(--wc-radio-md);
   background: var(--wc-superficie-hundida, transparent);
+  position: relative;
+  cursor: grab;
+  transition: border-color 0.15s ease;
 }
 .contenido {
   display: flex;
   flex-direction: column;
   gap: var(--wc-esp-2);
   min-width: 0;
+  padding-right: var(--wc-esp-6);
 }
 .texto {
   margin: 0;
@@ -226,6 +254,17 @@ onBeforeUnmount(() => baja?.());
   align-items: center;
   gap: var(--wc-esp-1);
   font-size: var(--wc-texto-xs);
+}
+.elemento.destino {
+  border-color: var(--wc-marca);
+}
+.elemento.arrastrando {
+  opacity: 0.5;
+}
+.tirador {
+  position: absolute;
+  top: var(--wc-esp-2);
+  right: var(--wc-esp-2);
 }
 .acciones {
   display: flex;

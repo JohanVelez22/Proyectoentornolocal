@@ -18,6 +18,9 @@ import {
   type EstadoPortapapeles,
 } from '../shared/portapapeles';
 
+/** Windows: marca con un número si el contenido puede ir al historial (0 = no, 1 = sí). */
+export const FORMATO_HISTORIAL_WINDOWS = 'CanIncludeInClipboardHistory';
+
 /** Formatos con los que un programa pide que su contenido no entre en ningún historial. */
 export const FORMATOS_OCULTOS = [
   'ExcludeClipboardContentFromMonitorProcessing',
@@ -41,6 +44,11 @@ export interface DepsPortapapeles {
   formatos(): Promise<string[]>;
   /** ¿Está este formato (también los propios del sistema)? */
   tiene(formato: string): Promise<boolean>;
+  /**
+   * Los bytes de un formato propio del sistema, o null si no se pueden leer. Sirve para
+   * `CanIncludeInClipboardHistory`, que lleva un número: 0 pide no guardar y 1 lo permite.
+   */
+  valor?(formato: string): Promise<Buffer | null>;
   leerTexto(): Promise<string>;
   /** null si no hay imagen. */
   leerImagen(): Promise<ImagenLeida | null>;
@@ -148,6 +156,17 @@ export class ServicioPortapapeles {
     await this.cambio();
   }
 
+  /** Lleva el elemento a esa posición (0 = arriba); la lista no cambia de tamaño. */
+  async mover(id: string, indice: number): Promise<void> {
+    const e = this.buscar(id);
+    const resto = this.elementos.filter((x) => x !== e);
+    const i = Math.max(0, Math.min(resto.length, Math.trunc(indice)));
+    if (this.elementos[i] === e) return;
+    resto.splice(i, 0, e);
+    this.elementos = resto;
+    await this.cambio();
+  }
+
   async vaciar(): Promise<void> {
     this.elementos = [];
     await this.cambio();
@@ -167,14 +186,32 @@ export class ServicioPortapapeles {
       /* sin lista: se mira uno a uno */
     }
     for (const f of FORMATOS_OCULTOS) {
-      if (formatos.includes(f)) return true;
-      try {
-        if (await this.d.tiene(f)) return true;
-      } catch {
-        /* ese formato no existe en este sistema */
+      let esta = formatos.includes(f);
+      if (!esta) {
+        try {
+          esta = await this.d.tiene(f);
+        } catch {
+          /* ese formato no existe en este sistema */
+        }
+      }
+      if (esta && !(f === FORMATO_HISTORIAL_WINDOWS && (await this.historialPermitido()))) {
+        return true;
       }
     }
     return false;
+  }
+
+  /**
+   * `CanIncludeInClipboardHistory` con valor distinto de 0: el programa (Recortes de Windows,
+   * navegadores al copiar una imagen) permite el historial. Si no se puede leer, se oculta.
+   */
+  private async historialPermitido(): Promise<boolean> {
+    try {
+      const b = await this.d.valor?.(FORMATO_HISTORIAL_WINDOWS);
+      return !!b && b.length >= 4 && b.readUInt32LE(0) !== 0;
+    } catch {
+      return false;
+    }
   }
 
   /** Lo que hay ahora, con su huella. null si está vacío o no se pudo leer. */
@@ -258,6 +295,14 @@ function valido(e: unknown): e is Guardado {
 }
 
 /** Id de un elemento que llega de una ventana. */
+/** Posición pedida para un elemento: un entero entre 0 y el tope del historial. */
+export function indiceElemento(v: unknown): number {
+  if (typeof v !== 'number' || !Number.isInteger(v) || v < 0 || v >= MAX_PORTAPAPELES) {
+    throw new Error('Argumento no válido: indice');
+  }
+  return v;
+}
+
 export function idElemento(v: unknown): string {
   if (typeof v !== 'string' || !/^[0-9a-f]{16}$/.test(v))
     throw new Error('Argumento no válido: id');

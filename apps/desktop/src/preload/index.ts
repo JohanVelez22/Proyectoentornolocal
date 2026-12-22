@@ -64,6 +64,7 @@ const api: ApiEntorno = {
     activar: (si) => invocar('portapapeles.activar', si),
     usar: (id) => invocar('portapapeles.usar', id),
     borrar: (id) => invocar('portapapeles.borrar', id),
+    mover: (id, indice) => invocar('portapapeles.mover', id, indice),
     vaciar: (c) => invocar('portapapeles.vaciar', c),
     abrirVentana: () => invocar('portapapeles.abrirVentana'),
   },
@@ -907,8 +908,7 @@ const api: ApiEntorno = {
     grafo: (sitioId) => invocar('git.grafo', sitioId),
     cambios: (sitioId) => invocar('git.cambios', sitioId),
     diff: (sitioId, ruta, zona) => invocar('git.diff', sitioId, ruta, zona),
-    sugerirCommit: (sitioId, proveedorId, modelo) =>
-      invocar('git.sugerirCommit', sitioId, proveedorId, modelo),
+    sugerirCommit: (sitioId, con) => invocar('git.sugerirCommit', sitioId, con),
     commitPreparado: (sitioId, mensaje) => invocar('git.commitPreparado', sitioId, mensaje),
     preparar: (sitioId, rutas, incluir, admitidos) =>
       invocar('git.preparar', sitioId, rutas, incluir, admitidos),

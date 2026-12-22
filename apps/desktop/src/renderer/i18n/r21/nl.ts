@@ -200,6 +200,7 @@ export const r21Nl: TextosR21 = {
     vacio: 'Nog niets. Kopieer een tekst of afbeelding en die verschijnt hier.',
     imagen: (a: number, b: number): string => `Afbeelding ${a} × ${b}`,
     eliminar: 'Verwijderen',
+    arrastrar: 'Sleep om de volgorde te wijzigen (in het venstertje ook Alt+↑ en Alt+↓)',
     pie: (p: string): string =>
       `Kies met de pijltjes en Enter: het wordt gekopieerd en u plakt met ${p}.`,
     activar: 'Bewaar wat ik kopieer',

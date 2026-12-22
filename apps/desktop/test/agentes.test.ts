@@ -37,6 +37,8 @@ const ESTADO: EstadoAgente[] = [
   },
 ];
 
+const por = (id: string, modelo = 'gpt-a') => ({ origen: 'proveedor', id, modelo });
+
 function montarIpc(clave: string | null = CLAVE) {
   const canales = new Map<string, Manejador>();
   const ipcMain: IpcMainLike = { handle: (c, fn) => void canales.set(c, fn as Manejador) };
@@ -51,6 +53,8 @@ function montarIpc(clave: string | null = CLAVE) {
     quitarMcp: vi.fn(async () => ({ respaldo: null, metodo: 'archivo' })),
     abrir: vi.fn(async () => undefined),
     sugerirCommitSitio: vi.fn(async () => 'feat: algo'),
+    sugerirCommitLocal: vi.fn(async () => 'feat: local'),
+    sugerirCommitAsistente: vi.fn(async () => 'feat: asistente'),
     commitPreparado: vi.fn(async () => undefined),
   };
   const nucleo = {
@@ -129,10 +133,14 @@ describe('IPC de agentes y del commit sugerido', () => {
       ['agentes.abrir', ['codex', 42], 'agentes.argumento_invalido'],
       ['agentes.abrir', ['codex', 'tienda', 'OpenAI Mal'], 'ia.argumento_invalido'],
       ['agentes.abrir', ['codex', 'tienda', 7], 'ia.argumento_invalido'],
-      ['git.sugerirCommit', ['tienda\n', 'openai', 'gpt-a'], 'agentes.argumento_invalido'],
-      ['git.sugerirCommit', ['tienda', '../openai', 'gpt-a'], 'ia.argumento_invalido'],
-      ['git.sugerirCommit', ['tienda', 'openai', '../../x'], 'ia.modelo_invalido'],
-      ['git.sugerirCommit', ['tienda', 'openai'], 'ia.modelo_invalido'],
+      ['git.sugerirCommit', ['tienda\n', por('openai')], 'agentes.argumento_invalido'],
+      ['git.sugerirCommit', ['tienda', por('../openai')], 'ia.argumento_invalido'],
+      ['git.sugerirCommit', ['tienda', por('openai', '../../x')], 'ia.modelo_invalido'],
+      [
+        'git.sugerirCommit',
+        ['tienda', { origen: 'proveedor', id: 'openai' }],
+        'ia.modelo_invalido',
+      ],
       ['git.commitPreparado', ['tienda', ''], 'git.mensaje_invalido'],
       ['git.commitPreparado', ['tienda', '   \n '], 'git.mensaje_invalido'],
       ['git.commitPreparado', ['tienda', 7], 'git.mensaje_invalido'],
@@ -167,7 +175,7 @@ describe('IPC de agentes y del commit sugerido', () => {
       proveedorIa: 'openai',
       clave: CLAVE,
     });
-    salidas.push(await llamar('git.sugerirCommit', 'tienda', 'openai', 'gpt-a'));
+    salidas.push(await llamar('git.sugerirCommit', 'tienda', por('openai')));
     expect(agentes.sugerirCommitSitio).toHaveBeenLastCalledWith('tienda', 'openai', CLAVE, 'gpt-a');
     expect(salidas.every((s) => s.ok)).toBe(true);
     // Errores que la repiten salen limpios.
@@ -176,14 +184,27 @@ describe('IPC de agentes y del commit sugerido', () => {
     );
     salidas.push(await llamar('agentes.abrir', 'codex', 'tienda', 'openai'));
     agentes.sugerirCommitSitio.mockRejectedValueOnce(new Error(`eco ${CLAVE}`));
-    salidas.push(await llamar('git.sugerirCommit', 'tienda', 'openai', 'gpt-a'));
+    salidas.push(await llamar('git.sugerirCommit', 'tienda', por('openai')));
     // Un mensaje sugerido que la lleve (eco del proveedor) no sale.
     agentes.sugerirCommitSitio.mockResolvedValueOnce(`feat: ${CLAVE}`);
-    const eco = await llamar('git.sugerirCommit', 'tienda', 'openai', 'gpt-a');
+    const eco = await llamar('git.sugerirCommit', 'tienda', por('openai'));
     expect(eco.ok).toBe(false);
     salidas.push(eco);
     expect(JSON.stringify(salidas)).not.toContain(CLAVE);
     expect(JSON.stringify(salidas)).not.toContain('CENTINELA');
+  });
+
+  it('commit con un modelo local o un asistente: sin leer ninguna clave', async () => {
+    const { agentes, llamar, secretos } = montarIpc();
+    const local = { origen: 'local', motor: 'ollama', modelo: 'llama3.2:3b' };
+    expect(await llamar('git.sugerirCommit', 'tienda', local)).toEqual({
+      ok: true,
+      valor: 'feat: local',
+    });
+    expect(agentes.sugerirCommitLocal).toHaveBeenCalledWith('tienda', 'ollama', 'llama3.2:3b');
+    await llamar('git.sugerirCommit', 'tienda', { origen: 'asistente', id: 'codex' });
+    expect(agentes.sugerirCommitAsistente).toHaveBeenCalledWith('tienda', 'codex');
+    expect(secretos.leer).not.toHaveBeenCalled();
   });
 
   it('sin proveedor, abrir no lee ninguna clave; el proveedor sin clave va con null', async () => {
@@ -195,7 +216,7 @@ describe('IPC de agentes y del commit sugerido', () => {
     expect(agentes.abrir).toHaveBeenLastCalledWith('claude-code', 'tienda', {
       proveedorIa: 'openai',
     });
-    await llamar('git.sugerirCommit', 'tienda', 'openai', 'gpt-a');
+    await llamar('git.sugerirCommit', 'tienda', por('openai'));
     expect(agentes.sugerirCommitSitio).toHaveBeenLastCalledWith('tienda', 'openai', null, 'gpt-a');
   });
 

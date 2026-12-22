@@ -199,6 +199,7 @@ export const r21Ja: TextosR21 = {
     vacio: 'まだ何もありません。テキストや画像をコピーするとここに表示されます。',
     imagen: (a: number, b: number): string => `画像 ${a} × ${b}`,
     eliminar: '削除',
+    arrastrar: 'ドラッグして順番を変更（小さいウィンドウでは Alt+↑ / Alt+↓ も使えます）',
     pie: (p: string): string => `矢印キーと Enter で選択：コピーされるので ${p} で貼り付けます。`,
     activar: 'コピーした内容を保存',
     activarAyuda: (n: number, a: string): string =>

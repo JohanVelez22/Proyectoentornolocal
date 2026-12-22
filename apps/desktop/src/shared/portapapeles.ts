@@ -44,6 +44,7 @@ export const CANALES_PORTAPAPELES = {
   estado: 'portapapeles:estado',
   usar: 'portapapeles:usar',
   borrar: 'portapapeles:borrar',
+  mover: 'portapapeles:mover',
   cerrar: 'portapapeles:cerrar',
   cambio: 'portapapeles:cambio-flotante',
 } as const;
@@ -53,6 +54,8 @@ export interface ApiVentanaPortapapeles {
   /** Copia el elemento y cierra la ventanita: se pega con Ctrl+V (⌘V). */
   usar(id: string): Promise<void>;
   borrar(id: string): Promise<void>;
+  /** Cambia el orden: lleva el elemento a esa posición (0 = arriba). */
+  mover(id: string, indice: number): Promise<void>;
   cerrar(): Promise<void>;
   alCambio(fn: () => void): () => void;
 }

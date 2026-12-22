@@ -4612,12 +4612,19 @@ export const es = {
         ayuda:
           'Propone con IA un mensaje para lo preparado (git add) y hace el commit si usted lo acepta.',
         titulo: 'Commit con mensaje sugerido',
-        proveedor: 'Proveedor de IA',
+        con: 'Escribir con',
+        grupoProveedores: 'Proveedores',
+        grupoLocales: 'Modelos locales',
+        grupoAsistentes: 'Asistentes de suscripción',
         modelo: 'Modelo',
         sinProveedores:
-          'Configure un proveedor de IA en la nube (pantalla IA) para sugerir mensajes.',
+          'No hay con qué sugerir. Configure un proveedor de IA (pantalla IA), instale un modelo en Ollama o LM Studio, o instale Claude Code, Codex, Gemini CLI o Qwen Code.',
         privacidad:
           'Se envía al proveedor el diff de lo preparado, sin .env, claves, certificados, archivos de credenciales ni binarios, y como mucho 20 000 caracteres. Gasta pocos tokens.',
+        privacidadLocal:
+          'El modelo está en este equipo: el diff no sale de él. Se omiten .env, claves, certificados, archivos de credenciales y binarios, y como mucho van 20 000 caracteres.',
+        privacidadAsistente:
+          'El asistente envía el diff a su servicio con la cuenta que usted tenga iniciada y gasta de su plan. Va sin .env, claves, certificados, archivos de credenciales ni binarios, y como mucho 20 000 caracteres.',
         sugerir: 'Sugerir mensaje',
         mensaje: 'Mensaje (puede editarlo)',
         commit: 'Hacer commit',

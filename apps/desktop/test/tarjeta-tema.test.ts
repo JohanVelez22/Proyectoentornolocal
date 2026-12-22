@@ -39,8 +39,9 @@ describe('.wc-tarjeta-tema: estilo', () => {
     expect(b).toContain('border: 1px solid rgba(var(--acento-rgb)');
   });
 
-  it('hover con levantamiento y borde iluminado; sin movimiento si se pide menos', () => {
-    expect(css).toMatch(/\.wc-tarjeta-tema:hover \{\s*transform: translateY\(-2px\)/);
+  // 22-dic: el usuario pidió que las tarjetas solo se iluminen, sin el saltito al pasar el ratón.
+  it('hover que solo ilumina el borde, sin levantarse; sin transición si se pide menos', () => {
+    expect(css).not.toMatch(/\.wc-tarjeta-tema:hover \{\s*transform: translateY/);
     expect(css).toMatch(
       /\.wc-tarjeta-tema:hover,\s*\.wc-tarjeta-tema:focus-within \{\s*border-color/,
     );

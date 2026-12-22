@@ -23,6 +23,7 @@ import {
   ANCHO_FLOTANTE,
   atajoVisible,
   idElemento,
+  indiceElemento,
   opcionesVentanaPortapapeles,
   ServicioPortapapeles,
   type ImagenLeida,
@@ -42,6 +43,7 @@ export interface ControlPortapapeles {
   activar(si: boolean): Promise<EstadoPortapapeles>;
   usar(id: unknown): Promise<void>;
   borrar(id: unknown): Promise<void>;
+  mover(id: unknown, indice: unknown): Promise<void>;
   vaciar(): Promise<void>;
   /** Abre la ventanita (también desde la herramienta). */
   abrir(): void;
@@ -87,6 +89,12 @@ export function crearPortapapeles(o: {
     tiene: async (f) =>
       (await clipboard.has(`electron application/osclipboard;format="${f}"`)) ||
       (await clipboard.has(f)),
+    valor: async (f) => {
+      const tipo = `electron application/osclipboard;format="${f}"`;
+      const item = (await clipboard.read()).find((x) => x.types.includes(tipo));
+      if (!item) return null;
+      return Buffer.from(await ((await item.getType(tipo)) as Blob).arrayBuffer());
+    },
     leerTexto: () => clipboard.readText(),
     leerImagen,
     escribirTexto: (t) => clipboard.writeText(t),
@@ -226,6 +234,10 @@ export function crearPortapapeles(o: {
     solo((id: unknown) => servicio.borrar(idElemento(id))),
   );
   ipcMain.handle(
+    CANALES_PORTAPAPELES.mover,
+    solo((id: unknown, indice: unknown) => servicio.mover(idElemento(id), indiceElemento(indice))),
+  );
+  ipcMain.handle(
     CANALES_PORTAPAPELES.cerrar,
     solo(() => v?.hide()),
   );
@@ -248,6 +260,7 @@ export function crearPortapapeles(o: {
     },
     usar: (id) => servicio.usar(idElemento(id)),
     borrar: (id) => servicio.borrar(idElemento(id)),
+    mover: (id, indice) => servicio.mover(idElemento(id), indiceElemento(indice)),
     vaciar: () => servicio.vaciar(),
     abrir,
     cerrar() {

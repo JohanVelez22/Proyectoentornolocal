@@ -3205,12 +3205,19 @@ export const ja: TextosParciales = {
         ayuda:
           'ステージ済み変更 (git add) に対するコミットメッセージを AI で提案し、承認後にコミットします。',
         titulo: '提案メッセージでコミット',
-        proveedor: 'AI プロバイダー',
+        con: '作成に使うもの',
+        grupoProveedores: 'プロバイダー',
+        grupoLocales: 'ローカルモデル',
+        grupoAsistentes: 'サブスクリプション型アシスタント',
         modelo: 'モデル',
         sinProveedores:
-          'メッセージを提案するにはクラウド AI プロバイダー（AI 画面）を設定してください。',
+          '提案に使えるものがまだありません。AIプロバイダーを設定する（AI画面）、OllamaかLM Studioにモデルを入れる、またはClaude Code、Codex、Gemini CLI、Qwen Codeをインストールしてください。',
         privacidad:
           'ステージ済みの差分のみプロバイダーへ送信されます（.env、キー、証明書、認証ファイル、バイナリは除外、最大 20,000 文字）。少量のトークンを消費します。',
+        privacidadLocal:
+          'モデルはこのコンピューター内にあるため、diffは外に出ません。.env、キー、証明書、認証情報ファイル、バイナリは除外し、最大20,000文字を渡します。',
+        privacidadAsistente:
+          'アシスタントは、サインイン中のアカウントでdiffを自社サービスに送信し、ご契約プランの利用枠を消費します。.env、キー、証明書、認証情報ファイル、バイナリは含めず、最大20,000文字です。',
         sugerir: 'メッセージを提案',
         mensaje: 'メッセージ（編集可能）',
         commit: 'コミットする',

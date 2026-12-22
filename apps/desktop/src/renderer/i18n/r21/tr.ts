@@ -198,6 +198,7 @@ export const r21Tr: TextosR21 = {
     vacio: 'Henüz bir şey yok. Bir metin veya görsel kopyalayın, burada görünür.',
     imagen: (a: number, b: number): string => `Görsel ${a} × ${b}`,
     eliminar: 'Sil',
+    arrastrar: 'Sırayı değiştirmek için sürükleyin (küçük pencerede Alt+↑ ve Alt+↓ da olur)',
     pie: (p: string): string => `Oklar ve Enter ile seçin: kopyalanır, ${p} ile yapıştırırsınız.`,
     activar: 'Kopyaladıklarımı sakla',
     activarAyuda: (n: number, a: string): string =>

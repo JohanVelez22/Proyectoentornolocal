@@ -199,6 +199,7 @@ export const r21Pl: TextosR21 = {
     vacio: 'Na razie pusto. Skopiuj tekst lub obraz, a pojawi się tutaj.',
     imagen: (a: number, b: number): string => `Obraz ${a} × ${b}`,
     eliminar: 'Usuń',
+    arrastrar: 'Przeciągnij, aby zmienić kolejność (w małym oknie także Alt+↑ i Alt+↓)',
     pie: (p: string): string => `Wybierz strzałkami i Enter: zostanie skopiowany, wklej go ${p}.`,
     activar: 'Zachowuj to, co kopiuję',
     activarAyuda: (n: number, a: string): string =>

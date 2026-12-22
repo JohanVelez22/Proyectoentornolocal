@@ -4579,11 +4579,19 @@ export const en: Textos = {
         ayuda:
           'Uses AI to propose a message for what is staged (git add) and commits if you accept it.',
         titulo: 'Commit with a suggested message',
-        proveedor: 'AI provider',
+        con: 'Write with',
+        grupoProveedores: 'Providers',
+        grupoLocales: 'Local models',
+        grupoAsistentes: 'Subscription assistants',
         modelo: 'Model',
-        sinProveedores: 'Set up a cloud AI provider (AI screen) to suggest messages.',
+        sinProveedores:
+          'There is nothing to suggest with yet. Set up an AI provider (AI screen), install a model in Ollama or LM Studio, or install Claude Code, Codex, Gemini CLI or Qwen Code.',
         privacidad:
           'The staged diff is sent to the provider, without .env, keys, certificates, credential files or binaries, and up to 20,000 characters. It uses few tokens.',
+        privacidadLocal:
+          'The model runs on this computer: the diff never leaves it. .env files, keys, certificates, credential files and binaries are left out, and at most 20,000 characters are sent.',
+        privacidadAsistente:
+          'The assistant sends the diff to its service with the account you are signed in to, and it counts against your plan. It goes without .env files, keys, certificates, credential files or binaries, and at most 20,000 characters.',
         sugerir: 'Suggest message',
         mensaje: 'Message (you can edit it)',
         commit: 'Commit',

@@ -3288,12 +3288,19 @@ export const de: TextosParciales = {
         ayuda:
           'Schlägt per KI eine Nachricht für vorgemerkte Änderungen (git add) vor und erstellt den Commit nach Ihrer Zustimmung.',
         titulo: 'Commit mit vorgeschlagener Nachricht',
-        proveedor: 'KI-Anbieter',
+        con: 'Schreiben mit',
+        grupoProveedores: 'Anbieter',
+        grupoLocales: 'Lokale Modelle',
+        grupoAsistentes: 'Abo-Assistenten',
         modelo: 'Modell',
         sinProveedores:
-          'Konfigurieren Sie einen Cloud-KI-Anbieter (Bereich KI), um Nachrichten vorzuschlagen.',
+          'Es gibt noch nichts, womit ein Vorschlag erstellt werden kann. Richten Sie einen KI-Anbieter ein (Bereich KI), installieren Sie ein Modell in Ollama oder LM Studio oder installieren Sie Claude Code, Codex, Gemini CLI oder Qwen Code.',
         privacidad:
           'Gesendet wird der Diff der vorgemerkten Änderungen ohne .env, Schlüssel, Zertifikate, Zugangsdateien oder Binärdateien (maximal 20 000 Zeichen). Verbraucht wenige Token.',
+        privacidadLocal:
+          'Das Modell läuft auf diesem Computer: Der Diff verlässt ihn nicht. .env-Dateien, Schlüssel, Zertifikate, Zugangsdateien und Binärdateien bleiben außen vor, höchstens 20 000 Zeichen werden übergeben.',
+        privacidadAsistente:
+          'Der Assistent sendet den Diff mit Ihrem angemeldeten Konto an seinen Dienst; das zählt auf Ihr Abo. Ohne .env, Schlüssel, Zertifikate, Zugangsdateien oder Binärdateien und höchstens 20 000 Zeichen.',
         sugerir: 'Nachricht vorschlagen',
         mensaje: 'Nachricht (bearbeitbar)',
         commit: 'Commit erstellen',

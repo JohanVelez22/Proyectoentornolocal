@@ -1,10 +1,19 @@
-import { lstat, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { lstat, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
+import {
+  ARGUMENTOS_SOLO_TEXTO,
+  errorAsistente,
+  leerLineaAsistente,
+  type IdAsistenteAgente,
+} from '../agenteCodigo/asistentes';
 import { REGISTRO_NPM_AGENTES } from '../catalogo/catalogo';
 import { ErrorWolf } from '../errores';
 import { errorIa } from '../ia/errores';
 import type { FetchIa } from '../ia/http';
 import type { RegistroUsoIa } from '../ia/usoIa';
+import type { EstadoLocales, LocalDetectado, MotorLocal } from '../lobo/localesIa';
+import { lanzarPorLineas } from '../plataforma/lanzarPorLineas';
 import {
   crearClienteIa,
   validarModeloIa,
@@ -159,6 +168,11 @@ export interface DepsAgentes {
   commitPreparado(carpeta: string, mensaje: string): Promise<void>;
   fetch?: FetchIa;
   ahora?: () => Date;
+  /** Modelos de Ollama y LM Studio de este equipo (para el mensaje de commit con uno de ellos). */
+  detectarLocales?(): Promise<EstadoLocales | null>;
+  /** Solo pruebas: cómo se lanza un asistente y con qué entorno. */
+  lanzar?: typeof lanzarPorLineas;
+  entorno?: NodeJS.ProcessEnv;
   /** Historial de uso de IA (G2i): la sugerencia de commit se anota (solo cifras). */
   uso?: RegistroUsoIa;
 }
@@ -168,6 +182,14 @@ export const PLAZO_INSTALAR_MS = 15 * 60_000;
 const PLAZO_VERSION_MS = 10_000;
 /** Tope de la respuesta del mensaje de commit. */
 export const MAX_TOKENS_COMMIT = 300;
+/** Un modelo local puede «pensar» antes de contestar y la ventana por omisión de Ollama es corta. */
+export const MAX_TOKENS_COMMIT_LOCAL = 1024;
+export const CONTEXTO_COMMIT_LOCAL = 8192;
+/** La primera respuesta de un modelo local incluye cargarlo en memoria. */
+const PLAZO_COMMIT_LOCAL_MS = 5 * 60_000;
+export const PLAZO_COMMIT_ASISTENTE_MS = 3 * 60_000;
+/** Modelos de Ollama que en realidad contestan en la nube: no cuentan como «de este equipo». */
+const MODELO_EN_NUBE = /[:-]cloud$/i;
 const CLAVE_VALIDA = /^[\x21-\x7e]{1,4096}$/;
 const SCRIPT_NODE = /\.(?:c|m)?js$/i;
 /**
@@ -186,6 +208,25 @@ export const INSTRUCCION_COMMIT =
   'Escribe un mensaje de commit para estos cambios preparados (git diff --cached). ' +
   'Primera línea de hasta 72 caracteres en modo imperativo; si hace falta, una línea en blanco ' +
   'y un cuerpo breve. Responde solo con el mensaje, sin comillas ni bloques de código.\n\n';
+
+/** El servidor de este equipo (Ollama o LM Studio) como proveedor, siempre por 127.0.0.1. */
+function proveedorLocal(l: LocalDetectado): ConfigProveedorIa {
+  return l.motor === 'lmstudio'
+    ? {
+        id: 'lmstudio-local',
+        tipo: 'compatible',
+        nombre: 'LM Studio',
+        urlBase: `http://127.0.0.1:${l.puerto}/v1`,
+        modelo: l.modelo,
+      }
+    : {
+        id: 'ollama-local',
+        tipo: 'ollama',
+        nombre: 'Ollama',
+        urlBase: `http://127.0.0.1:${l.puerto}`,
+        modelo: l.modelo,
+      };
+}
 
 function confirmar(confirmado: unknown, mensaje: string): void {
   if (confirmado !== true) throw new ErrorWolf('agentes.sin_confirmar', mensaje);
@@ -557,6 +598,17 @@ export class Agentes {
     await this.d.plataforma.abrirTerminal(carpeta, { env, comando: [l.cmd, ...l.previos] });
   }
 
+  private async diffParaCommit(carpeta: string): Promise<string> {
+    const d = await this.d.diffPreparado(carpeta);
+    if (d.diff.trim() === '') {
+      throw new ErrorWolf(
+        'agentes.sin_cambios_preparados',
+        'No hay cambios preparados (git add) para describir.',
+      );
+    }
+    return d.diff;
+  }
+
   /**
    * Propone un mensaje de commit a partir de lo preparado (`git diff --cached` filtrado: sin
    * `.env*`, claves ni binarios; como mucho 20 000 caracteres). No toca el repositorio.
@@ -566,18 +618,11 @@ export class Agentes {
     cliente: ClienteIa,
     clave: string | null,
     modelo: string,
+    o: { maxTokens: number; contextoTokens?: number } = { maxTokens: MAX_TOKENS_COMMIT },
   ): Promise<string> {
     validarModeloIa(modelo);
-    const d = await this.d.diffPreparado(carpeta);
-    if (d.diff.trim() === '') {
-      throw new ErrorWolf(
-        'agentes.sin_cambios_preparados',
-        'No hay cambios preparados (git add) para describir.',
-      );
-    }
-    const r = await cliente.mensaje(clave, modelo, INSTRUCCION_COMMIT + d.diff, {
-      maxTokens: MAX_TOKENS_COMMIT,
-    });
+    const diff = await this.diffParaCommit(carpeta);
+    const r = await cliente.mensaje(clave, modelo, INSTRUCCION_COMMIT + diff, o);
     const mensaje = limpiarMensajeCommit(r.texto);
     if (!mensaje) throw errorIa('ia.respuesta_rara', { estado: '', detalle: '' });
     return mensaje;
@@ -594,6 +639,74 @@ export class Agentes {
     const p = await this.d.proveedorIa(proveedorId);
     const uso = this.d.uso ? { uso: { registro: this.d.uso, origen: 'commit' as const } } : {};
     return this.sugerirCommit(carpeta, crearClienteIa(p, this.d.fetch, uso), clave, modelo);
+  }
+
+  /**
+   * `sugerirCommit` con un modelo de este equipo. Solo vale uno instalado ahora mismo: el nombre
+   * que llega de la ventana se busca en lo detectado. Nada sale del equipo.
+   */
+  async sugerirCommitLocal(sitioId: string, motor: MotorLocal, modelo: string): Promise<string> {
+    const { carpeta } = await this.d.sitio(sitioId);
+    const det = await this.d.detectarLocales?.().catch(() => null);
+    const l = det?.locales.find(
+      (x) =>
+        x.motor === motor && x.modelo === modelo && !x.embedding && !MODELO_EN_NUBE.test(x.modelo),
+    );
+    if (!l) throw errorIa('ia.modelo_invalido');
+    const uso = this.d.uso ? { uso: { registro: this.d.uso, origen: 'commit' as const } } : {};
+    const cliente = crearClienteIa(proveedorLocal(l), this.d.fetch, {
+      ...uso,
+      plazoMs: PLAZO_COMMIT_LOCAL_MS,
+    });
+    return this.sugerirCommit(carpeta, cliente, null, l.modelo, {
+      maxTokens: MAX_TOKENS_COMMIT_LOCAL,
+      contextoTokens: CONTEXTO_COMMIT_LOCAL,
+    });
+  }
+
+  /**
+   * El mensaje lo escribe un asistente de suscripción ya instalado: una sola vez, en solo lectura y
+   * dentro de una carpeta temporal vacía (no ve ni puede tocar el repositorio). Recibe por la
+   * entrada estándar el mismo diff filtrado que un proveedor.
+   */
+  async sugerirCommitAsistente(sitioId: string, id: IdAsistenteAgente): Promise<string> {
+    const { carpeta } = await this.d.sitio(sitioId);
+    const l = await this.ejecutable(id);
+    const diff = await this.diffParaCommit(carpeta);
+    const vacia = await mkdtemp(path.join(tmpdir(), 'wolfcore-commit-'));
+    try {
+      let texto = '';
+      let fallo = '';
+      let salida: { codigo: number | null; error: string };
+      try {
+        salida = await (this.d.lanzar ?? lanzarPorLineas)(
+          l.cmd,
+          [...l.previos, ...ARGUMENTOS_SOLO_TEXTO[id]],
+          {
+            cwd: vacia,
+            entrada: INSTRUCCION_COMMIT + diff,
+            env: this.d.entorno ?? process.env,
+            plazoMs: PLAZO_COMMIT_ASISTENTE_MS,
+            alLinea: (linea) => {
+              const r = leerLineaAsistente(linea, vacia);
+              if (r.fallo) fallo = r.fallo;
+              // Gemini manda el mensaje a trozos; los demás, entero.
+              if (r.texto) texto = id === 'gemini-cli' ? texto + r.texto : r.texto;
+            },
+          },
+        );
+      } catch {
+        throw errorAsistente(l.nombre, '');
+      }
+      if (salida.codigo !== 0 || fallo) throw errorAsistente(l.nombre, `${fallo}\n${salida.error}`);
+      const mensaje = limpiarMensajeCommit(texto);
+      if (!mensaje) throw errorAsistente(l.nombre, '');
+      return mensaje;
+    } finally {
+      await rm(vacia, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }).catch(
+        () => undefined,
+      );
+    }
   }
 
   /** "Hacer commit": solo lo preparado (`git commit -F -`); nunca `add` ni `push`. */

@@ -197,6 +197,7 @@ export const r21Id: TextosR21 = {
     vacio: 'Belum ada apa-apa. Salin teks atau gambar dan akan muncul di sini.',
     imagen: (a: number, b: number): string => `Gambar ${a} × ${b}`,
     eliminar: 'Hapus',
+    arrastrar: 'Seret untuk mengubah urutan (di jendela kecil juga Alt+↑ dan Alt+↓)',
     pie: (p: string): string => `Pilih dengan panah dan Enter: tersalin, lalu tempel dengan ${p}.`,
     activar: 'Simpan yang saya salin',
     activarAyuda: (n: number, a: string): string =>

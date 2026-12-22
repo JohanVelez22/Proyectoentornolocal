@@ -183,6 +183,7 @@ export const r21Zh: TextosR21 = {
     vacio: '还没有内容。复制文字或图片后会显示在这里。',
     imagen: (a: number, b: number): string => `图片 ${a} × ${b}`,
     eliminar: '删除',
+    arrastrar: '拖动以更改顺序（小窗口中也可用 Alt+↑ 和 Alt+↓）',
     pie: (p: string): string => `用方向键和回车选择：复制后用 ${p} 粘贴。`,
     activar: '保存我复制的内容',
     activarAyuda: (n: number, a: string): string =>

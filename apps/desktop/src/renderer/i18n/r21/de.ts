@@ -201,6 +201,7 @@ export const r21De: TextosR21 = {
     vacio: 'Noch nichts da. Kopieren Sie einen Text oder ein Bild, dann erscheint es hier.',
     imagen: (a: number, b: number): string => `Bild ${a} × ${b}`,
     eliminar: 'Löschen',
+    arrastrar: 'Ziehen, um die Reihenfolge zu ändern (im kleinen Fenster auch Alt+↑ und Alt+↓)',
     pie: (p: string): string =>
       `Mit Pfeiltasten und Eingabe wählen: Es wird kopiert, einfügen mit ${p}.`,
     activar: 'Kopiertes behalten',

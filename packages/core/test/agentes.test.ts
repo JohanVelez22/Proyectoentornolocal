@@ -1,5 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { parse } from 'jsonc-parser';
 import { describe, expect, it, vi } from 'vitest';
@@ -10,11 +11,14 @@ import {
   IDS_AGENTE,
   INSTRUCCION_COMMIT,
   MAX_TOKENS_COMMIT,
+  MAX_TOKENS_COMMIT_LOCAL,
+  CONTEXTO_COMMIT_LOCAL,
   NPMRC_AGENTES,
   NPMRC_GLOBAL_AGENTES,
   limpiarMensajeCommit,
   type DepsAgentes,
 } from '../src/agentes/agentes';
+import { ARGUMENTOS_SOLO_TEXTO, type IdAsistenteAgente } from '../src/agenteCodigo/asistentes';
 import { editarConfigAgente, editarEntradaMcp } from '../src/agentes/configArchivo';
 import { REGISTRO_NPM_AGENTES, urlOficial } from '../src/catalogo/catalogo';
 import { archivoSensible, Git } from '../src/git/git';
@@ -940,5 +944,159 @@ describe('Agentes D5: Node mínimo de Copilot CLI y Qwen Code', () => {
     paquete(m.prefijo, '@qwen-code/qwen-code', 'qwen', '1.0.0');
     await m.agentes.abrir('qwen-code', 'tienda');
     expect(m.plat.terminales).toHaveLength(1);
+  });
+});
+
+describe('Agentes: mensaje de commit con un modelo local o un asistente', () => {
+  const DIFF = 'diff --git a/x b/x\n+hola\n';
+  async function conDiff(): Promise<Montaje & { deps: DepsAgentes }> {
+    const m = await montar();
+    const deps = (m.agentes as unknown as { d: DepsAgentes }).d;
+    deps.diffPreparado = async () => ({ diff: DIFF, omitidos: [], truncado: false });
+    return { ...m, deps };
+  }
+
+  const detectados = async () => ({
+    locales: [
+      { motor: 'ollama' as const, puerto: 11434, modelo: 'llama3.2:3b', embedding: false },
+      { motor: 'ollama' as const, puerto: 11434, modelo: 'gpt-oss:120b-cloud', embedding: false },
+      { motor: 'lmstudio' as const, puerto: 1234, modelo: 'qwen2.5-7b', embedding: false },
+    ],
+    ollama: 'encendido' as const,
+    lmstudio: 'encendido' as const,
+  });
+
+  it('local: habla solo con 127.0.0.1, sin clave y con ventana suficiente', async () => {
+    const m = await conDiff();
+    m.deps.detectarLocales = detectados;
+    const pedidos: { url: string; cuerpo: string; cabeceras: string }[] = [];
+    m.deps.fetch = async (u, i) => {
+      pedidos.push({
+        url: String(u),
+        cuerpo: String(i?.body),
+        cabeceras: JSON.stringify(i?.headers ?? {}),
+      });
+      const cuerpo = String(u).includes('11434')
+        ? { message: { content: 'feat: desde Ollama' } }
+        : { choices: [{ message: { content: 'feat: desde LM Studio' } }] };
+      return new Response(JSON.stringify(cuerpo), { status: 200 });
+    };
+    expect(await m.agentes.sugerirCommitLocal('tienda', 'ollama', 'llama3.2:3b')).toBe(
+      'feat: desde Ollama',
+    );
+    expect(await m.agentes.sugerirCommitLocal('tienda', 'lmstudio', 'qwen2.5-7b')).toBe(
+      'feat: desde LM Studio',
+    );
+    expect(pedidos.map((p) => p.url)).toEqual([
+      'http://127.0.0.1:11434/api/chat',
+      'http://127.0.0.1:1234/v1/chat/completions',
+    ]);
+    expect(JSON.parse(pedidos[0]!.cuerpo).options).toEqual({
+      num_predict: MAX_TOKENS_COMMIT_LOCAL,
+      num_ctx: CONTEXTO_COMMIT_LOCAL,
+    });
+    expect(pedidos.map((p) => p.cabeceras).join()).not.toContain('authorization');
+  });
+
+  it('local: un modelo que no está instalado, o que Ollama sirve en la nube, no se usa', async () => {
+    const m = await conDiff();
+    m.deps.detectarLocales = detectados;
+    const fetch = vi.fn();
+    m.deps.fetch = fetch;
+    for (const modelo of ['otro', 'gpt-oss:120b-cloud']) {
+      await expect(m.agentes.sugerirCommitLocal('tienda', 'ollama', modelo)).rejects.toMatchObject({
+        codigo: 'ia.modelo_invalido',
+      });
+    }
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  const LINEAS: Record<IdAsistenteAgente, string[]> = {
+    'claude-code': [
+      JSON.stringify({
+        type: 'assistant',
+        message: { content: [{ type: 'text', text: 'feat: saludo' }] },
+      }),
+      JSON.stringify({ type: 'result', result: 'feat: saludo' }),
+    ],
+    codex: [
+      JSON.stringify({
+        type: 'item.completed',
+        item: { type: 'agent_message', text: 'feat: saludo' },
+      }),
+    ],
+    'gemini-cli': ['feat: ', 'saludo'].map((content) =>
+      JSON.stringify({ type: 'message', role: 'assistant', content }),
+    ),
+    'qwen-code': [JSON.stringify({ type: 'result', result: 'feat: saludo' })],
+  };
+
+  for (const [id, binario] of [
+    ['claude-code', 'claude'],
+    ['codex', 'codex'],
+    ['gemini-cli', 'gemini'],
+    ['qwen-code', 'qwen'],
+  ] as const) {
+    it(`${id}: solo lectura, en una carpeta temporal vacía que luego se borra`, async () => {
+      const m = await conDiff();
+      m.plat.ejecutables.set(binario, `/bin/${binario}`);
+      let visto: { cmd: string; args: readonly string[]; cwd: string; entrada: string } | null =
+        null;
+      let dentro: string[] | null = null;
+      m.deps.lanzar = async (cmd, args, o) => {
+        visto = { cmd, args, cwd: o.cwd, entrada: o.entrada };
+        dentro = readdirSync(o.cwd);
+        for (const l of LINEAS[id]) o.alLinea(l);
+        return { codigo: 0, error: '' };
+      };
+      expect(await m.agentes.sugerirCommitAsistente('tienda', id)).toBe('feat: saludo');
+      const v = visto!;
+      expect(v.cmd).toBe(`/bin/${binario}`);
+      expect(v.args).toEqual(ARGUMENTOS_SOLO_TEXTO[id]);
+      expect(v.entrada).toBe(INSTRUCCION_COMMIT + DIFF);
+      expect(v.args.join(' ')).not.toContain('hola');
+      expect(v.cwd).not.toBe(m.proyecto);
+      expect(v.cwd.startsWith(tmpdir())).toBe(true);
+      expect(dentro).toEqual([]);
+      expect(existsSync(v.cwd)).toBe(false);
+    });
+  }
+
+  it('ningún asistente recibe permiso para escribir ni para usar la consola', () => {
+    const c = ARGUMENTOS_SOLO_TEXTO['claude-code'];
+    expect(c[c.indexOf('--tools') + 1]).toBe('');
+    expect(c).toContain('--strict-mcp-config');
+    expect(ARGUMENTOS_SOLO_TEXTO.codex).toContain('read-only');
+    const todos = Object.values(ARGUMENTOS_SOLO_TEXTO).flat().join(' ');
+    expect(todos).not.toMatch(/acceptEdits|auto_edit|auto-edit|workspace-write|yolo|dangerous/i);
+  });
+
+  it('asistente: los fallos llevan su código y la carpeta temporal se borra igual', async () => {
+    const m = await conDiff();
+    m.plat.ejecutables.set('claude', '/bin/claude');
+    for (const [error, codigo] of [
+      ['please log in', 'agente.asistente_sesion'],
+      ['usage limit reached', 'agente.asistente_cuota'],
+      ['boom', 'agente.asistente_fallo'],
+    ] as const) {
+      let cwd = '';
+      m.deps.lanzar = async (_c, _a, o) => {
+        cwd = o.cwd;
+        return { codigo: 1, error };
+      };
+      await expect(m.agentes.sugerirCommitAsistente('tienda', 'claude-code')).rejects.toMatchObject(
+        { codigo },
+      );
+      expect(existsSync(cwd)).toBe(false);
+    }
+    m.deps.lanzar = async () => {
+      throw new Error('ENOENT');
+    };
+    await expect(m.agentes.sugerirCommitAsistente('tienda', 'claude-code')).rejects.toMatchObject({
+      codigo: 'agente.asistente_fallo',
+    });
+    await expect(m.agentes.sugerirCommitAsistente('tienda', 'codex')).rejects.toMatchObject({
+      codigo: 'agentes.no_instalado',
+    });
   });
 });

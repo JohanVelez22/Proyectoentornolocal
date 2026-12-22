@@ -905,6 +905,7 @@ describe('registrarIpc', () => {
         'portapapeles.activar',
         'portapapeles.usar',
         'portapapeles.borrar',
+        'portapapeles.mover',
         'portapapeles.vaciar',
         'portapapeles.abrirVentana',
         'copias.programaNube',
@@ -1998,6 +1999,14 @@ describe('registrarIpc', () => {
         ['ia.borrar', [{}]],
         ['ia.probar', ['llama3.2', '']],
         ['ia.probar', ['llama3.2', 'a\u0000b']],
+        ['git.sugerirCommit', ['demo', 'openai']],
+        ['git.sugerirCommit', ['demo', { origen: 'otro', id: 'openai' }]],
+        ['git.sugerirCommit', ['demo', { origen: 'proveedor', id: '../x', modelo: 'm' }]],
+        ['git.sugerirCommit', ['demo', { origen: 'local', motor: 'vllm', modelo: 'm' }]],
+        ['git.sugerirCommit', ['demo', { origen: 'local', motor: 'ollama', modelo: '' }]],
+        ['git.sugerirCommit', ['demo', { origen: 'local', motor: 'ollama', modelo: 'a\u0000b' }]],
+        ['git.sugerirCommit', ['demo', { origen: 'asistente', id: 'hermes' }]],
+        ['git.sugerirCommit', ['demo', { origen: 'asistente' }]],
         ['instalador.instalar', [{ servicio: 'pgvector-src', version: '1.28.0' }]],
       ] as [string, unknown[]][]) {
         const r = (await canales.get(`entorno:${ruta}`)!({}, ...args)) as { ok: boolean };

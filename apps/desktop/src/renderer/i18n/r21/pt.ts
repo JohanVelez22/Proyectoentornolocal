@@ -199,6 +199,7 @@ export const r21Pt: TextosR21 = {
     vacio: 'Ainda não há nada. Copie um texto ou uma imagem e aparecerá aqui.',
     imagen: (a: number, b: number): string => `Imagem de ${a} × ${b}`,
     eliminar: 'Excluir',
+    arrastrar: 'Arraste para mudar a ordem (na janelinha, também Alt+↑ e Alt+↓)',
     pie: (p: string): string => `Escolha com as setas e Enter: é copiado e você cola com ${p}.`,
     activar: 'Guardar o que copio',
     activarAyuda: (n: number, a: string): string =>

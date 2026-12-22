@@ -6,6 +6,7 @@ import {
   ServicioPortapapeles,
   atajoVisible,
   idElemento,
+  indiceElemento,
   opcionesVentanaPortapapeles,
   type DepsPortapapeles,
 } from '../src/main/portapapeles';
@@ -117,6 +118,53 @@ describe('ServicioPortapapeles', () => {
     pp.formatos.push(f);
     expect(await s.revisar()).toBe(false);
     expect(s.estado(EXTRA).elementos).toHaveLength(0);
+  });
+
+  it('guarda una imagen que Windows permite en el historial (CanIncludeInClipboardHistory = 1)', async () => {
+    const { pp, deps } = falso();
+    const valores: Record<string, Buffer> = {};
+    const s = new ServicioPortapapeles({ ...deps, valor: async (f) => valores[f] ?? null });
+    await s.iniciar();
+    await s.activar(true);
+    pp.png = Buffer.from([1, 2, 3]);
+    pp.formatos = ['image/png', 'CanIncludeInClipboardHistory'];
+    valores['CanIncludeInClipboardHistory'] = Buffer.from([1, 0, 0, 0]);
+    expect(await s.revisar()).toBe(true);
+    expect(s.estado(EXTRA).elementos[0]?.tipo).toBe('imagen');
+    // Con 0, o si no se puede leer el valor, se respeta y no se guarda.
+    pp.png = Buffer.from([4, 5, 6]);
+    valores['CanIncludeInClipboardHistory'] = Buffer.from([0, 0, 0, 0]);
+    expect(await s.revisar()).toBe(false);
+    delete valores['CanIncludeInClipboardHistory'];
+    pp.png = Buffer.from([7, 8, 9]);
+    expect(await s.revisar()).toBe(false);
+    expect(s.estado(EXTRA).elementos).toHaveLength(1);
+  });
+
+  it('cambia el orden arrastrando: lleva un elemento a la posición pedida', async () => {
+    const { deps, copiar } = falso();
+    const s = new ServicioPortapapeles(deps);
+    await s.iniciar();
+    await s.activar(true);
+    for (const t of ['a', 'b', 'c']) {
+      copiar(t);
+      await s.revisar();
+    }
+    const ids = (): string[] => s.estado(EXTRA).elementos.map((e) => e.texto);
+    expect(ids()).toEqual(['c', 'b', 'a']);
+    const a = s.estado(EXTRA).elementos[2]!.id;
+    await s.mover(a, 0);
+    expect(ids()).toEqual(['a', 'c', 'b']);
+    await s.mover(a, 99);
+    expect(ids()).toEqual(['c', 'b', 'a']);
+    await expect(s.mover('0'.repeat(16), 0)).rejects.toThrow();
+  });
+
+  it('la posición pedida se valida: entero dentro del historial', () => {
+    expect(indiceElemento(0)).toBe(0);
+    for (const malo of [-1, 1.5, '2', null, MAX_PORTAPAPELES]) {
+      expect(() => indiceElemento(malo)).toThrow(/indice/);
+    }
   });
 
   it('ignora texto vacío o en blanco', async () => {

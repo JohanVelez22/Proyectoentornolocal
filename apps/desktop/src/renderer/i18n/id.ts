@@ -3199,11 +3199,19 @@ export const id: TextosParciales = {
         ayuda:
           'Mengusulkan pesan dengan AI untuk perubahan yang disiapkan (git add) dan melakukan commit jika Anda menyetujuinya.',
         titulo: 'Commit dengan pesan yang disarankan',
-        proveedor: 'Penyedia AI',
+        con: 'Tulis dengan',
+        grupoProveedores: 'Penyedia',
+        grupoLocales: 'Model lokal',
+        grupoAsistentes: 'Asisten berlangganan',
         modelo: 'Model',
-        sinProveedores: 'Konfigurasikan penyedia AI cloud (layar AI) untuk menyarankan pesan.',
+        sinProveedores:
+          'Belum ada yang bisa dipakai untuk menyarankan. Siapkan penyedia AI (layar AI), pasang model di Ollama atau LM Studio, atau pasang Claude Code, Codex, Gemini CLI, atau Qwen Code.',
         privacidad:
           'Diff dari perubahan yang disiapkan dikirim ke penyedia, tanpa .env, kunci, sertifikat, file kredensial, atau biner, dan maksimal 20.000 karakter. Menggunakan sedikit token.',
+        privacidadLocal:
+          'Model berada di komputer ini: diff tidak keluar dari sini. Berkas .env, kunci, sertifikat, berkas kredensial, dan biner tidak disertakan, dan paling banyak 20.000 karakter yang dikirim.',
+        privacidadAsistente:
+          'Asisten mengirim diff ke layanannya dengan akun yang sedang Anda pakai dan memakai kuota paket Anda. Tanpa .env, kunci, sertifikat, berkas kredensial, maupun biner, dan paling banyak 20.000 karakter.',
         sugerir: 'Sarankan pesan',
         mensaje: 'Pesan (dapat diedit)',
         commit: 'Lakukan commit',

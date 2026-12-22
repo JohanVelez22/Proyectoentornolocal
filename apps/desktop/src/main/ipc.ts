@@ -2959,10 +2959,24 @@ const TABLA: Record<RutaIpc, Manejador> = {
       n.agentes.abrir(a, sitio, { proveedorIa: p, ...(k ? { clave: k } : {}) }),
     );
   },
-  'git.sugerirCommit': (n, s, sitioId, proveedorId, modelo) => {
+  'git.sugerirCommit': (n, s, sitioId, con) => {
     const sitio = idSitioAgente(sitioId);
-    const p = idProveedorIa(proveedorId);
-    const m = modeloIa(modelo);
+    const o = objetoPlano<Record<string, unknown>>(con, 'origen');
+    const origen = unoDe(o['origen'], ['proveedor', 'local', 'asistente'] as const, 'origen');
+    if (origen === 'local') {
+      const motor = unoDe(o['motor'], ['ollama', 'lmstudio'] as const, 'motor');
+      return n.agentes.sugerirCommitLocal(
+        sitio,
+        motor,
+        textoAcotado(o['modelo'], 1, 200, 'modelo'),
+      );
+    }
+    if (origen === 'asistente') {
+      const id = unoDe(o['id'], ['claude-code', 'codex', 'gemini-cli', 'qwen-code'] as const, 'id');
+      return n.agentes.sugerirCommitAsistente(sitio, id);
+    }
+    const p = idProveedorIa(o['id']);
+    const m = modeloIa(o['modelo']);
     return conClaveIa(s, p, (k) => n.agentes.sugerirCommitSitio(sitio, p, k, m));
   },
   // Solo lo preparado: el núcleo hace `git commit -F -` (nunca add ni push).
@@ -4361,6 +4375,7 @@ const TABLA: Record<RutaIpc, Manejador> = {
   },
   'portapapeles.usar': (_n, s, id) => s.portapapeles().usar(id),
   'portapapeles.borrar': (_n, s, id) => s.portapapeles().borrar(id),
+  'portapapeles.mover': (_n, s, id, indice) => s.portapapeles().mover(id, indice),
   'portapapeles.vaciar': (_n, s, c) => {
     confirmado(c);
     return s.portapapeles().vaciar();

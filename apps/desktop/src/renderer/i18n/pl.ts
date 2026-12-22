@@ -3261,12 +3261,19 @@ export const pl: TextosParciales = {
         ayuda:
           'Proponuje za pomocą AI komunikat dla zmian w poczekalni (git add) i wykonuje commit po zatwierdzeniu.',
         titulo: 'Commit z sugerowanym komunikatem',
-        proveedor: 'Dostawca AI',
+        con: 'Napisz za pomocą',
+        grupoProveedores: 'Dostawcy',
+        grupoLocales: 'Modele lokalne',
+        grupoAsistentes: 'Asystenci w abonamencie',
         modelo: 'Model',
         sinProveedores:
-          'Należy skonfigurować dostawcę AI w chmurze (ekran AI), aby sugerować komunikaty.',
+          'Nie ma jeszcze czym zaproponować wiadomości. Skonfiguruj dostawcę AI (ekran AI), zainstaluj model w Ollama lub LM Studio albo zainstaluj Claude Code, Codex, Gemini CLI lub Qwen Code.',
         privacidad:
           'Do dostawcy wysyłany jest wyłącznie diff ze zmian w poczekalni, bez plików .env, haseł, certyfikatów, plików poświadczeń ani plików binarnych, maksymalnie 20 000 znaków. Zużywa niewiele tokenów.',
+        privacidadLocal:
+          'Model działa na tym komputerze: diff go nie opuszcza. Pliki .env, klucze, certyfikaty, pliki z danymi logowania i binarne są pomijane, a przekazywanych jest najwyżej 20 000 znaków.',
+        privacidadAsistente:
+          'Asystent wysyła diff do swojej usługi z konta, na którym jesteś zalogowany, i zużywa to Twój plan. Bez .env, kluczy, certyfikatów, plików z danymi logowania i binarnych, najwyżej 20 000 znaków.',
         sugerir: 'Zaproponuj komunikat',
         mensaje: 'Komunikat (można edytować)',
         commit: 'Wykonaj commit',
