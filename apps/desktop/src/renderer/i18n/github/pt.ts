@@ -29,6 +29,13 @@ export const githubPt = {
     'agente.asistente_fallo':
       '{agente} não conseguiu terminar. Verifique se ele abre bem em IA › Agentes e tente de novo.',
     'git.ruta_sin_cambios': 'Esse arquivo já não tem alterações: atualize a lista.',
+    'git.deshacer_sin_confirmar': 'Confirme antes de desfazer as alterações.',
+    'git.deshacer_sin_commits':
+      'Ainda não há nenhum commit para onde voltar: guarde primeiro um commit.',
+    'git.deshacer_fallo': 'Não foi possível desfazer as alterações: {detalle}',
+    'git.nada_que_recuperar': 'Não há nada desfeito para recuperar.',
+    'git.recuperar_fallo':
+      'Não foi possível recuperar o desfeito (a cópia continua guardada): {detalle}',
     'github.repo_invalido':
       'Escreva o repositório como dono/nome ou cole o endereço do github.com.',
     'github.limite':

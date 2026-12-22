@@ -507,6 +507,17 @@ export const r19Pl: TextosR19 = {
     revisionMal: (n: number): string => `Kontrola projektu: do naprawy ${n}`,
     sinActividad: 'Na razie nie ma tu nic do pokazania.',
     copiar: 'Kopiuj raport',
+    deshacer: 'Cofnij',
+    deshacerArchivo: (r: string): string => `Cofnij zmiany w ${r}`,
+    deshacerGrupo: 'Cofnij wszystkie',
+    deshacerGrupoAyuda: 'Przywraca te pliki do stanu z ostatniego commita',
+    deshacerTitulo: 'Cofnąć zmiany?',
+    deshacerTexto: (n: number, l: string): string =>
+      `Wrócą do stanu z ostatniego commita; nowy plik zostanie usunięty. Pliki: ${n} (${l}). Najpierw zapisywana jest kopia, którą odzyskasz przyciskiem „Odzyskaj cofnięte”.`,
+    deshecho: (n: number): string => `Cofnięte zmiany: ${n}`,
+    recuperar: (n: number): string => `Odzyskaj cofnięte (${n})`,
+    recuperarAyuda: 'Cofnięte zmiany są zapisane w kopii.',
+    recuperado: 'Odzyskano cofnięte zmiany.',
   },
   editarIaFicha: {
     nombre: 'Edytuj z AI',

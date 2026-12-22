@@ -212,6 +212,7 @@ import type {
   ResultadoPublicar,
   IdentidadGit,
   MovimientoGit,
+  ResultadoDeshacer,
   ResultadoPreparar,
   ResultadoSubir,
   LadoUnion,
@@ -864,6 +865,7 @@ export type {
   ResultadoPublicar,
   IdentidadGit,
   MovimientoGit,
+  ResultadoDeshacer,
   ResultadoPreparar,
   ResultadoSubir,
   LadoUnion,
@@ -3051,6 +3053,15 @@ export interface ApiEntorno {
       /** Los que la persona revisó: lo que parecía una clave no lo es. */
       admitidos?: string[],
     ): Promise<ResultadoPreparar>;
+    /**
+     * Deshace los cambios de esos archivos (vuelven al último commit; los nuevos se quitan). Antes
+     * se guarda una copia en el stash del repositorio, que `recuperarDeshecho` devuelve.
+     */
+    deshacer(sitioId: string, rutas: string[], confirmado: boolean): Promise<ResultadoDeshacer>;
+    /** Devuelve la última copia de lo deshecho. */
+    recuperarDeshecho(sitioId: string): Promise<ResultadoDeshacer>;
+    /** Copias de lo deshecho que se pueden recuperar. */
+    deshechos(sitioId: string): Promise<number>;
     /** Subidas y recepciones de commits que git anotó en este equipo (solo lectura). */
     movimientos(sitioId: string): Promise<MovimientoGit[]>;
     identidad(sitioId: string): Promise<IdentidadGit>;
@@ -5302,6 +5313,9 @@ export const RUTAS_IPC = [
   'git.sugerirCommit',
   'git.commitPreparado',
   'git.preparar',
+  'git.deshacer',
+  'git.recuperarDeshecho',
+  'git.deshechos',
   'git.movimientos',
   'git.identidad',
   'git.guardarIdentidad',

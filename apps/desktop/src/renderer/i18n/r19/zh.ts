@@ -461,6 +461,17 @@ export const r19Zh: TextosR19 = {
     revisionMal: (n: number): string => `项目检查：${n} 项待修复`,
     sinActividad: '这里还没有内容。',
     copiar: '复制报告',
+    deshacer: '撤销',
+    deshacerArchivo: (r: string): string => `撤销 ${r} 的更改`,
+    deshacerGrupo: '全部撤销',
+    deshacerGrupoAyuda: '将这些文件恢复为上次提交时的状态',
+    deshacerTitulo: '撤销更改？',
+    deshacerTexto: (n: number, l: string): string =>
+      `文件将恢复为上次提交时的状态，新文件会被移除。文件：${n}（${l}）。会先保存一份副本，可用「恢复已撤销的内容」找回。`,
+    deshecho: (n: number): string => `已撤销的更改：${n}`,
+    recuperar: (n: number): string => `恢复已撤销的内容 (${n})`,
+    recuperarAyuda: '有已撤销的更改保存在副本中。',
+    recuperado: '已恢复撤销的内容。',
   },
   editarIaFicha: {
     nombre: '用 AI 修改',

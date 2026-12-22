@@ -34,6 +34,13 @@ export const githubPl = {
     'agente.asistente_fallo':
       '{agente} nie dokończył. Sprawdź, czy otwiera się poprawnie w AI › Agenci, i spróbuj ponownie.',
     'git.ruta_sin_cambios': 'Ten plik nie ma już zmian: odśwież listę.',
+    'git.deshacer_sin_confirmar': 'Potwierdź przed cofnięciem zmian.',
+    'git.deshacer_sin_commits':
+      'Nie ma jeszcze commita, do którego można wrócić: najpierw zapisz commit.',
+    'git.deshacer_fallo': 'Nie udało się cofnąć zmian: {detalle}',
+    'git.nada_que_recuperar': 'Nie ma cofniętych zmian do odzyskania.',
+    'git.recuperar_fallo':
+      'Nie udało się odzyskać cofniętych zmian (kopia nadal jest zapisana): {detalle}',
     'github.repo_invalido':
       'Wpisz repozytorium jako właściciel/nazwa lub wklej jego adres github.com.',
     'github.limite': 'GitHub prosi o chwilę przerwy. Spróbuj ponownie za kilka minut.',

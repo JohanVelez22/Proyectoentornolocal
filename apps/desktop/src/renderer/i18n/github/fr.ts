@@ -30,6 +30,12 @@ export const githubFr = {
     'agente.asistente_fallo':
       '{agente} n’a pas pu terminer. Vérifiez qu’il s’ouvre bien dans IA › Agents et réessayez.',
     'git.ruta_sin_cambios': 'Ce fichier n’a plus de modifications : actualisez la liste.',
+    'git.deshacer_sin_confirmar': 'Confirmez avant d’annuler les modifications.',
+    'git.deshacer_sin_commits':
+      'Il n’y a encore aucun commit vers lequel revenir : enregistrez d’abord un commit.',
+    'git.deshacer_fallo': 'Impossible d’annuler les modifications : {detalle}',
+    'git.nada_que_recuperar': 'Il n’y a rien d’annulé à récupérer.',
+    'git.recuperar_fallo': 'Impossible de récupérer l’annulé (la copie reste gardée) : {detalle}',
     'github.repo_invalido':
       'Saisissez le dépôt sous la forme propriétaire/nom ou collez son adresse github.com.',
     'github.limite':

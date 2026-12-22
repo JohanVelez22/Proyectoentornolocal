@@ -504,6 +504,17 @@ export const r19En: TextosR19 = {
     revisionMal: (n: number): string => `Project check: ${n} to fix`,
     sinActividad: 'Nothing to show here yet.',
     copiar: 'Copy report',
+    deshacer: 'Undo',
+    deshacerArchivo: (r: string): string => `Undo the changes to ${r}`,
+    deshacerGrupo: 'Undo all',
+    deshacerGrupoAyuda: 'Returns these files to how they were in the last commit',
+    deshacerTitulo: 'Undo the changes?',
+    deshacerTexto: (n: number, l: string): string =>
+      `They go back to how they were in the last commit; any new file is removed. Files: ${n} (${l}). A copy is kept first, which you can get back with «Restore what was undone».`,
+    deshecho: (n: number): string => `Changes undone: ${n}`,
+    recuperar: (n: number): string => `Restore what was undone (${n})`,
+    recuperarAyuda: 'Some undone changes are kept in a copy.',
+    recuperado: 'What was undone has been restored.',
   },
   editarIaFicha: {
     nombre: 'Edit with AI',

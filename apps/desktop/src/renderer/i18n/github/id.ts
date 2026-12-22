@@ -28,6 +28,12 @@ export const githubId = {
     'agente.asistente_fallo':
       '{agente} tidak dapat menyelesaikan. Pastikan terbuka dengan benar di AI › Agen lalu coba lagi.',
     'git.ruta_sin_cambios': 'Berkas itu sudah tidak memiliki perubahan: muat ulang daftar.',
+    'git.deshacer_sin_confirmar': 'Konfirmasi sebelum mengurungkan perubahan.',
+    'git.deshacer_sin_commits': 'Belum ada commit untuk kembali: simpan commit lebih dulu.',
+    'git.deshacer_fallo': 'Perubahan tidak dapat diurungkan: {detalle}',
+    'git.nada_que_recuperar': 'Tidak ada yang diurungkan untuk dipulihkan.',
+    'git.recuperar_fallo':
+      'Yang diurungkan tidak dapat dipulihkan (salinan tetap tersimpan): {detalle}',
     'github.repo_invalido':
       'Ketik repositori sebagai pemilik/nama atau tempel alamat github.com-nya.',
     'github.limite': 'GitHub meminta menunggu sebentar. Coba lagi dalam beberapa menit.',

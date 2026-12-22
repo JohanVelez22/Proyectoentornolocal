@@ -153,3 +153,83 @@ describe('preparar, firmar y subir (repositorio real)', () => {
     await expect(g.guardarIdentidad(raiz, 'Ana', 'no-es-correo')).rejects.toThrow();
   });
 });
+
+describe('deshacer cambios y recuperarlos (repositorio real)', () => {
+  let raiz: string;
+  let g: GuardadorGit;
+  const escribir = (r: string, t: string): void => {
+    mkdirSync(path.dirname(path.join(raiz, r)), { recursive: true });
+    writeFileSync(path.join(raiz, r), t);
+  };
+  const leer = (r: string): string => readFileSync(path.join(raiz, r), 'utf8');
+
+  beforeEach(async () => {
+    raiz = path.join(await carpetaTemporal('deshacer-git-'), 'proyecto ñ');
+    mkdirSync(raiz);
+    git(raiz, 'init', '-b', 'main');
+    git(raiz, 'config', 'user.name', 'Prueba');
+    git(raiz, 'config', 'user.email', 'prueba@ejemplo.test');
+    const lector = new Git({ exec: ejecutorPorDefecto });
+    g = new GuardadorGit({ exec: ejecutorPorDefecto, git: lector, entornoPush: () => ({}) });
+  });
+
+  it('sin commits no hay a qué volver, y siempre pide confirmación', async () => {
+    escribir('a.txt', 'uno');
+    await expect(g.deshacer(raiz, ['a.txt'], false)).rejects.toMatchObject({
+      codigo: 'git.deshacer_sin_confirmar',
+    });
+    await expect(g.deshacer(raiz, ['a.txt'], true)).rejects.toMatchObject({
+      codigo: 'git.deshacer_sin_commits',
+    });
+    expect(leer('a.txt')).toBe('uno');
+  });
+
+  it('deshace solo lo elegido, guarda una copia y la recupera', async () => {
+    escribir('a.txt', 'uno');
+    escribir('b [x].txt', 'dos');
+    git(raiz, 'add', '-A');
+    git(raiz, 'commit', '-m', 'base');
+    escribir('a.txt', 'uno cambiado');
+    escribir('b [x].txt', 'dos cambiado');
+    git(raiz, 'add', 'b [x].txt');
+    escribir('nuevo.txt', 'nuevo');
+    expect(await g.deshechos(raiz)).toBe(0);
+
+    const r = await g.deshacer(raiz, ['a.txt', 'nuevo.txt', 'no-existe.txt'], true);
+    expect(r).toEqual({ hechos: 2, copias: 1 });
+    expect(leer('a.txt')).toBe('uno');
+    expect(existsSync(path.join(raiz, 'nuevo.txt'))).toBe(false);
+    // Lo no elegido sigue igual, también lo preparado.
+    expect(leer('b [x].txt')).toBe('dos cambiado');
+    expect(git(raiz, 'diff', '--cached', '--name-only')).toBe('b [x].txt');
+
+    expect(await g.recuperarDeshecho(raiz)).toEqual({ hechos: 1, copias: 0 });
+    expect(leer('a.txt')).toBe('uno cambiado');
+    expect(leer('nuevo.txt')).toBe('nuevo');
+    await expect(g.recuperarDeshecho(raiz)).rejects.toMatchObject({
+      codigo: 'git.nada_que_recuperar',
+    });
+  });
+
+  it('un stash propio de la persona no se toca', async () => {
+    escribir('a.txt', 'uno');
+    git(raiz, 'add', '-A');
+    git(raiz, 'commit', '-m', 'base');
+    escribir('a.txt', 'suyo');
+    git(raiz, 'stash', 'push', '-m', 'mío');
+    expect(await g.deshechos(raiz)).toBe(0);
+    await expect(g.recuperarDeshecho(raiz)).rejects.toMatchObject({
+      codigo: 'git.nada_que_recuperar',
+    });
+    expect(git(raiz, 'stash', 'list')).toContain('mío');
+  });
+
+  it('un archivo que ya no tiene cambios no se deshace', async () => {
+    escribir('a.txt', 'uno');
+    git(raiz, 'add', '-A');
+    git(raiz, 'commit', '-m', 'base');
+    await expect(g.deshacer(raiz, ['a.txt'], true)).rejects.toMatchObject({
+      codigo: 'git.ruta_sin_cambios',
+    });
+  });
+});

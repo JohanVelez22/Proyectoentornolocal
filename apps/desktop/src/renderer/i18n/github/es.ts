@@ -36,6 +36,12 @@ export const githubEs = {
     'agente.asistente_fallo':
       '{agente} no pudo terminar. Compruebe que abre bien en IA › Agentes y vuelva a intentarlo.',
     'git.ruta_sin_cambios': 'Ese archivo ya no tiene cambios: actualice la lista.',
+    'git.deshacer_sin_confirmar': 'Confirme antes de deshacer los cambios.',
+    'git.deshacer_sin_commits':
+      'Todavía no hay ningún commit al que volver: guarde primero un commit.',
+    'git.deshacer_fallo': 'No se pudieron deshacer los cambios: {detalle}',
+    'git.nada_que_recuperar': 'No hay nada deshecho que recuperar.',
+    'git.recuperar_fallo': 'No se pudo recuperar lo deshecho (la copia sigue guardada): {detalle}',
     'github.repo_invalido':
       'Escriba el repositorio como dueño/nombre o pegue su dirección de github.com.',
     'github.limite':

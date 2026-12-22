@@ -30,6 +30,11 @@ export const githubEn = {
     'agente.asistente_fallo':
       '{agente} could not finish. Check that it opens correctly in AI › Agents and try again.',
     'git.ruta_sin_cambios': 'That file no longer has changes: refresh the list.',
+    'git.deshacer_sin_confirmar': 'Confirm before undoing the changes.',
+    'git.deshacer_sin_commits': 'There is no commit to go back to yet: save a commit first.',
+    'git.deshacer_fallo': 'Could not undo the changes: {detalle}',
+    'git.nada_que_recuperar': 'There is nothing undone to restore.',
+    'git.recuperar_fallo': 'Could not restore what was undone (the copy is still kept): {detalle}',
     'github.repo_invalido': 'Type the repository as owner/name or paste its github.com address.',
     'github.limite':
       'GitHub asks to wait a little before checking again. Try again in a few minutes.',

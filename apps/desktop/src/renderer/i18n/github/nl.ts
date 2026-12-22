@@ -30,6 +30,13 @@ export const githubNl = {
     'agente.asistente_fallo':
       '{agente} kon het niet afmaken. Controleer of het goed opent in AI › Agenten en probeer opnieuw.',
     'git.ruta_sin_cambios': 'Dat bestand heeft geen wijzigingen meer: vernieuw de lijst.',
+    'git.deshacer_sin_confirmar': 'Bevestig voordat u wijzigingen ongedaan maakt.',
+    'git.deshacer_sin_commits':
+      'Er is nog geen commit om naar terug te gaan: sla eerst een commit op.',
+    'git.deshacer_fallo': 'Wijzigingen konden niet ongedaan worden gemaakt: {detalle}',
+    'git.nada_que_recuperar': 'Er is niets ongedaan gemaakt om te herstellen.',
+    'git.recuperar_fallo':
+      'Het ongedane kon niet worden hersteld (de kopie blijft bewaard): {detalle}',
     'github.repo_invalido': 'Typ de repository als eigenaar/naam of plak het github.com-adres.',
     'github.limite': 'GitHub vraagt om even te wachten. Probeer het over enkele minuten opnieuw.',
     'github.repo_no_encontrado':

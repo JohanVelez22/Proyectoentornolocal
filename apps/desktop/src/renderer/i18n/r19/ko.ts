@@ -494,6 +494,17 @@ export const r19Ko: TextosR19 = {
     revisionMal: (n: number): string => `프로젝트 점검: 수정 필요 ${n}건`,
     sinActividad: '아직 표시할 내용이 없습니다.',
     copiar: '보고서 복사',
+    deshacer: '되돌리기',
+    deshacerArchivo: (r: string): string => `${r}의 변경 사항 되돌리기`,
+    deshacerGrupo: '모두 되돌리기',
+    deshacerGrupoAyuda: '이 파일들을 마지막 커밋 상태로 되돌립니다',
+    deshacerTitulo: '변경 사항을 되돌릴까요?',
+    deshacerTexto: (n: number, l: string): string =>
+      `마지막 커밋 상태로 돌아가며 새 파일은 삭제됩니다. 파일: ${n} (${l}). 먼저 사본을 보관하므로 «되돌린 내용 복원»으로 되찾을 수 있습니다.`,
+    deshecho: (n: number): string => `되돌린 변경 사항: ${n}`,
+    recuperar: (n: number): string => `되돌린 내용 복원 (${n})`,
+    recuperarAyuda: '되돌린 변경 사항이 사본에 보관되어 있습니다.',
+    recuperado: '되돌린 내용을 복원했습니다.',
   },
   editarIaFicha: {
     nombre: 'AI로 편집',

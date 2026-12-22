@@ -27,6 +27,11 @@ export const githubTr = {
     'agente.asistente_fallo':
       '{agente} bitiremedi. YZ › Ajanlar bölümünde düzgün açıldığını kontrol edip yeniden deneyin.',
     'git.ruta_sin_cambios': 'Bu dosyada artık değişiklik yok: listeyi yenileyin.',
+    'git.deshacer_sin_confirmar': 'Değişiklikleri geri almadan önce onaylayın.',
+    'git.deshacer_sin_commits': 'Henüz dönülecek bir commit yok: önce bir commit kaydedin.',
+    'git.deshacer_fallo': 'Değişiklikler geri alınamadı: {detalle}',
+    'git.nada_que_recuperar': 'Kurtarılacak geri alınmış bir şey yok.',
+    'git.recuperar_fallo': 'Geri alınan kurtarılamadı (kopya hâlâ saklanıyor): {detalle}',
     'github.repo_invalido': 'Depoyu sahip/ad biçiminde yazın veya github.com adresini yapıştırın.',
     'github.limite': 'GitHub biraz beklemenizi istiyor. Birkaç dakika sonra yeniden deneyin.',
     'github.repo_no_encontrado':

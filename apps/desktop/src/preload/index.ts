@@ -907,6 +907,9 @@ const api: ApiEntorno = {
     commitPreparado: (sitioId, mensaje) => invocar('git.commitPreparado', sitioId, mensaje),
     preparar: (sitioId, rutas, incluir, admitidos) =>
       invocar('git.preparar', sitioId, rutas, incluir, admitidos),
+    deshacer: (sitioId, rutas, confirmado) => invocar('git.deshacer', sitioId, rutas, confirmado),
+    recuperarDeshecho: (sitioId) => invocar('git.recuperarDeshecho', sitioId),
+    deshechos: (sitioId) => invocar('git.deshechos', sitioId),
     movimientos: (sitioId) => invocar('git.movimientos', sitioId),
     identidad: (sitioId) => invocar('git.identidad', sitioId),
     guardarIdentidad: (sitioId, nombre, correo) =>

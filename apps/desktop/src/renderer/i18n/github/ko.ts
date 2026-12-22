@@ -28,6 +28,11 @@ export const githubKo = {
     'agente.asistente_fallo':
       '{agente}이(가) 끝내지 못했습니다. AI › 에이전트에서 제대로 열리는지 확인하고 다시 시도하세요.',
     'git.ruta_sin_cambios': '이 파일에는 더 이상 변경 사항이 없습니다. 목록을 새로 고쳐 주세요.',
+    'git.deshacer_sin_confirmar': '변경 사항을 되돌리기 전에 확인하세요.',
+    'git.deshacer_sin_commits': '아직 돌아갈 커밋이 없습니다. 먼저 커밋을 저장하세요.',
+    'git.deshacer_fallo': '변경 사항을 되돌리지 못했습니다: {detalle}',
+    'git.nada_que_recuperar': '복원할 되돌린 내용이 없습니다.',
+    'git.recuperar_fallo': '되돌린 내용을 복원하지 못했습니다(사본은 그대로 있습니다): {detalle}',
     'github.repo_invalido':
       '저장소를 소유자/이름 형식으로 입력하거나 github.com 주소를 붙여 넣으세요.',
     'github.limite': 'GitHub에서 잠시 기다려 달라고 합니다. 몇 분 후에 다시 시도하세요.',

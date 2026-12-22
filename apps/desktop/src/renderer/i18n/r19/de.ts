@@ -517,6 +517,17 @@ export const r19De: TextosR19 = {
     revisionMal: (n: number): string => `Projektprüfung: ${n} zu beheben`,
     sinActividad: 'Hier gibt es noch nichts anzuzeigen.',
     copiar: 'Bericht kopieren',
+    deshacer: 'Rückgängig',
+    deshacerArchivo: (r: string): string => `Änderungen an ${r} rückgängig machen`,
+    deshacerGrupo: 'Alle rückgängig',
+    deshacerGrupoAyuda: 'Setzt diese Dateien auf den Stand des letzten Commits zurück',
+    deshacerTitulo: 'Änderungen rückgängig machen?',
+    deshacerTexto: (n: number, l: string): string =>
+      `Sie kehren zum Stand des letzten Commits zurück; neue Dateien werden entfernt. Dateien: ${n} (${l}). Vorher wird eine Kopie gespeichert, die Sie mit „Rückgängiges wiederherstellen“ zurückholen können.`,
+    deshecho: (n: number): string => `Rückgängig gemachte Änderungen: ${n}`,
+    recuperar: (n: number): string => `Rückgängiges wiederherstellen (${n})`,
+    recuperarAyuda: 'Rückgängig gemachte Änderungen sind in einer Kopie gespeichert.',
+    recuperado: 'Das Rückgängige wurde wiederhergestellt.',
   },
   editarIaFicha: {
     nombre: 'Mit KI bearbeiten',

@@ -506,6 +506,17 @@ export const r19It: TextosR19 = {
     revisionMal: (n: number): string => `Controllo del progetto: ${n} da sistemare`,
     sinActividad: 'Ancora niente da mostrare qui.',
     copiar: 'Copia rapporto',
+    deshacer: 'Annulla',
+    deshacerArchivo: (r: string): string => `Annulla le modifiche di ${r}`,
+    deshacerGrupo: 'Annulla tutto',
+    deshacerGrupoAyuda: 'Riporta questi file a com’erano nell’ultimo commit',
+    deshacerTitulo: 'Annullare le modifiche?',
+    deshacerTexto: (n: number, l: string): string =>
+      `Tornano com’erano nell’ultimo commit; un file nuovo viene rimosso. File: ${n} (${l}). Prima viene salvata una copia, recuperabile con «Recupera l’annullato».`,
+    deshecho: (n: number): string => `Modifiche annullate: ${n}`,
+    recuperar: (n: number): string => `Recupera l’annullato (${n})`,
+    recuperarAyuda: 'Ci sono modifiche annullate salvate in una copia.',
+    recuperado: 'L’annullato è stato recuperato.',
   },
   editarIaFicha: {
     nombre: 'Modifica con l’IA',

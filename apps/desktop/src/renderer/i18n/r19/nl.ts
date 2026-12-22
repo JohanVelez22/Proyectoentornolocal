@@ -513,6 +513,17 @@ export const r19Nl: TextosR19 = {
     revisionMal: (n: number): string => `Projectcontrole: ${n} te herstellen`,
     sinActividad: 'Hier is nog niets te tonen.',
     copiar: 'Rapport kopiëren',
+    deshacer: 'Ongedaan maken',
+    deshacerArchivo: (r: string): string => `Wijzigingen in ${r} ongedaan maken`,
+    deshacerGrupo: 'Alles ongedaan maken',
+    deshacerGrupoAyuda: 'Zet deze bestanden terug naar de laatste commit',
+    deshacerTitulo: 'Wijzigingen ongedaan maken?',
+    deshacerTexto: (n: number, l: string): string =>
+      `Ze gaan terug naar de laatste commit; een nieuw bestand wordt verwijderd. Bestanden: ${n} (${l}). Eerst wordt een kopie bewaard die u terughaalt met „Ongedane herstellen”.`,
+    deshecho: (n: number): string => `Ongedaan gemaakte wijzigingen: ${n}`,
+    recuperar: (n: number): string => `Ongedane herstellen (${n})`,
+    recuperarAyuda: 'Er zijn ongedaan gemaakte wijzigingen bewaard in een kopie.',
+    recuperado: 'Het ongedane is hersteld.',
   },
   editarIaFicha: {
     nombre: 'Bewerken met AI',

@@ -27,6 +27,13 @@ export const githubJa = {
     'agente.asistente_fallo':
       '{agente} は完了できませんでした。AI › エージェントで正しく開くか確認し、もう一度お試しください。',
     'git.ruta_sin_cambios': 'このファイルには変更がなくなりました。一覧を更新してください。',
+    'git.deshacer_sin_confirmar': '変更を元に戻す前に確認してください。',
+    'git.deshacer_sin_commits':
+      '戻る先のコミットがまだありません。先にコミットを保存してください。',
+    'git.deshacer_fallo': '変更を元に戻せませんでした：{detalle}',
+    'git.nada_que_recuperar': '復元する元に戻した変更はありません。',
+    'git.recuperar_fallo':
+      '元に戻したものを復元できませんでした（コピーは残っています）：{detalle}',
     'github.repo_invalido':
       'リポジトリを 所有者/名前 の形で入力するか、github.com のアドレスを貼り付けてください。',
     'github.limite': 'GitHub の利用制限に達しました。数分後にもう一度お試しください。',

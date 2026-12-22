@@ -499,6 +499,17 @@ export const r19Uk: TextosR19 = {
     revisionMal: (n: number): string => `Перевірка проєкту: виправити — ${n}`,
     sinActividad: 'Поки що тут нічого показати.',
     copiar: 'Скопіювати звіт',
+    deshacer: 'Скасувати',
+    deshacerArchivo: (r: string): string => `Скасувати зміни в ${r}`,
+    deshacerGrupo: 'Скасувати всі',
+    deshacerGrupoAyuda: 'Повертає ці файли до стану останнього коміту',
+    deshacerTitulo: 'Скасувати зміни?',
+    deshacerTexto: (n: number, l: string): string =>
+      `Вони повернуться до стану останнього коміту; нові файли буде вилучено. Файли: ${n} (${l}). Спершу зберігається копія, її можна повернути кнопкою «Повернути скасоване».`,
+    deshecho: (n: number): string => `Скасовано змін: ${n}`,
+    recuperar: (n: number): string => `Повернути скасоване (${n})`,
+    recuperarAyuda: 'Скасовані зміни збережено в копії.',
+    recuperado: 'Скасоване повернуто.',
   },
   editarIaFicha: {
     nombre: 'Змінити з ШІ',

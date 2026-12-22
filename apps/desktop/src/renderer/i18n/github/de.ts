@@ -30,6 +30,13 @@ export const githubDe = {
     'agente.asistente_fallo':
       '{agente} konnte nicht abschließen. Prüfen Sie unter KI › Agenten, ob es korrekt öffnet, und versuchen Sie es erneut.',
     'git.ruta_sin_cambios': 'Diese Datei hat keine Änderungen mehr: Aktualisieren Sie die Liste.',
+    'git.deshacer_sin_confirmar': 'Bestätigen Sie, bevor Sie Änderungen rückgängig machen.',
+    'git.deshacer_sin_commits':
+      'Es gibt noch keinen Commit, zu dem zurückgekehrt werden kann: Speichern Sie zuerst einen Commit.',
+    'git.deshacer_fallo': 'Änderungen konnten nicht rückgängig gemacht werden: {detalle}',
+    'git.nada_que_recuperar': 'Es gibt nichts Rückgängiges zum Wiederherstellen.',
+    'git.recuperar_fallo':
+      'Das Rückgängige konnte nicht wiederhergestellt werden (die Kopie bleibt erhalten): {detalle}',
     'github.repo_invalido':
       'Geben Sie das Repository als Besitzer/Name ein oder fügen Sie seine github.com-Adresse ein.',
     'github.limite': 'GitHub bittet um etwas Geduld. Versuchen Sie es in einigen Minuten erneut.',

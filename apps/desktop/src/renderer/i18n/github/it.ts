@@ -29,6 +29,12 @@ export const githubIt = {
     'agente.asistente_fallo':
       '{agente} non è riuscito a finire. Controlli che si apra bene in IA › Agenti e riprovi.',
     'git.ruta_sin_cambios': 'Questo file non ha più modifiche: aggiorni l’elenco.',
+    'git.deshacer_sin_confirmar': 'Confermi prima di annullare le modifiche.',
+    'git.deshacer_sin_commits':
+      'Non c’è ancora nessun commit a cui tornare: salvi prima un commit.',
+    'git.deshacer_fallo': 'Impossibile annullare le modifiche: {detalle}',
+    'git.nada_que_recuperar': 'Non c’è nulla di annullato da recuperare.',
+    'git.recuperar_fallo': 'Impossibile recuperare l’annullato (la copia resta salvata): {detalle}',
     'github.repo_invalido':
       'Scriva il repository come proprietario/nome o incolli il suo indirizzo di github.com.',
     'github.limite':

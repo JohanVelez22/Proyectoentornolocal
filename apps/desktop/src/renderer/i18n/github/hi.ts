@@ -24,6 +24,11 @@ export const githubHi = {
     'agente.asistente_fallo':
       '{agente} पूरा नहीं कर सका। देखें कि यह AI › एजेंट में ठीक खुलता है और फिर कोशिश करें।',
     'git.ruta_sin_cambios': 'इस फ़ाइल में अब कोई बदलाव नहीं है: सूची रीफ़्रेश करें।',
+    'git.deshacer_sin_confirmar': 'बदलाव पूर्ववत करने से पहले पुष्टि करें।',
+    'git.deshacer_sin_commits': 'अभी लौटने के लिए कोई कमिट नहीं है: पहले एक कमिट सहेजें।',
+    'git.deshacer_fallo': 'बदलाव पूर्ववत नहीं हो सके: {detalle}',
+    'git.nada_que_recuperar': 'वापस लाने के लिए कुछ भी पूर्ववत नहीं है।',
+    'git.recuperar_fallo': 'पूर्ववत किया वापस नहीं आ सका (कॉपी सुरक्षित है): {detalle}',
     'github.repo_invalido': 'रिपॉज़िटरी को मालिक/नाम के रूप में लिखें या उसका github.com पता चिपकाएँ।',
     'github.limite': 'GitHub थोड़ा रुकने को कह रहा है। कुछ मिनट बाद फिर कोशिश करें।',
     'github.repo_no_encontrado':

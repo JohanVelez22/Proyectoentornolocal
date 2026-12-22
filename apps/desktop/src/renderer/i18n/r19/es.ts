@@ -503,6 +503,17 @@ export const r19Es = {
     revisionMal: (n: number): string => `Revisión del proyecto: ${n} por arreglar`,
     sinActividad: 'Todavía no hay nada que mostrar aquí.',
     copiar: 'Copiar informe',
+    deshacer: 'Deshacer',
+    deshacerArchivo: (r: string): string => `Deshacer los cambios de ${r}`,
+    deshacerGrupo: 'Deshacer todos',
+    deshacerGrupoAyuda: 'Devuelve estos archivos a como estaban en el último commit',
+    deshacerTitulo: '¿Deshacer los cambios?',
+    deshacerTexto: (n: number, l: string): string =>
+      `Vuelven a como estaban en el último commit; si alguno es nuevo, se quita. Archivos: ${n} (${l}). Antes se guarda una copia que podrá recuperar con «Recuperar lo deshecho».`,
+    deshecho: (n: number): string => `Cambios deshechos: ${n}`,
+    recuperar: (n: number): string => `Recuperar lo deshecho (${n})`,
+    recuperarAyuda: 'Hay cambios deshechos guardados en una copia.',
+    recuperado: 'Se recuperó lo deshecho.',
   },
   editarIaFicha: {
     nombre: 'Editar con IA',

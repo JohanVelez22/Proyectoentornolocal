@@ -506,6 +506,17 @@ export const r19Pt: TextosR19 = {
     revisionMal: (n: number): string => `Revisão do projeto: ${n} para corrigir`,
     sinActividad: 'Ainda não há nada para mostrar aqui.',
     copiar: 'Copiar relatório',
+    deshacer: 'Desfazer',
+    deshacerArchivo: (r: string): string => `Desfazer as alterações de ${r}`,
+    deshacerGrupo: 'Desfazer todos',
+    deshacerGrupoAyuda: 'Devolve estes arquivos ao estado do último commit',
+    deshacerTitulo: 'Desfazer as alterações?',
+    deshacerTexto: (n: number, l: string): string =>
+      `Voltam ao estado do último commit; se algum for novo, é removido. Arquivos: ${n} (${l}). Antes é guardada uma cópia que poderá recuperar com «Recuperar o desfeito».`,
+    deshecho: (n: number): string => `Alterações desfeitas: ${n}`,
+    recuperar: (n: number): string => `Recuperar o desfeito (${n})`,
+    recuperarAyuda: 'Há alterações desfeitas guardadas numa cópia.',
+    recuperado: 'O desfeito foi recuperado.',
   },
   editarIaFicha: {
     nombre: 'Editar com IA',

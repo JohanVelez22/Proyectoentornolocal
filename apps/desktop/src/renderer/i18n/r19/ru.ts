@@ -499,6 +499,17 @@ export const r19Ru: TextosR19 = {
     revisionMal: (n: number): string => `Проверка проекта: исправить — ${n}`,
     sinActividad: 'Пока здесь нечего показать.',
     copiar: 'Скопировать отчёт',
+    deshacer: 'Отменить',
+    deshacerArchivo: (r: string): string => `Отменить изменения в ${r}`,
+    deshacerGrupo: 'Отменить все',
+    deshacerGrupoAyuda: 'Возвращает эти файлы к состоянию последнего коммита',
+    deshacerTitulo: 'Отменить изменения?',
+    deshacerTexto: (n: number, l: string): string =>
+      `Они вернутся к состоянию последнего коммита; новые файлы будут удалены. Файлы: ${n} (${l}). Сначала сохраняется копия, её можно вернуть кнопкой «Вернуть отменённое».`,
+    deshecho: (n: number): string => `Отменено изменений: ${n}`,
+    recuperar: (n: number): string => `Вернуть отменённое (${n})`,
+    recuperarAyuda: 'Отменённые изменения сохранены в копии.',
+    recuperado: 'Отменённое возвращено.',
   },
   editarIaFicha: {
     nombre: 'Изменить с ИИ',

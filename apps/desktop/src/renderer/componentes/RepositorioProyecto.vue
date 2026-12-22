@@ -5,7 +5,13 @@ export type PestanaRepositorio = 'grafo' | 'cambios' | 'actividad' | 'novedades'
 
 <script setup lang="ts">
 import ErrorConAyuda from './comun/ErrorConAyuda.vue';
-import { CloudDownload, CloudUpload, GitBranch, Refresh } from '@vicons/ionicons5';
+import {
+  ArrowUndoOutline,
+  CloudDownload,
+  CloudUpload,
+  GitBranch,
+  Refresh,
+} from '@vicons/ionicons5';
 import {
   NAlert,
   NButton,
@@ -17,6 +23,7 @@ import {
   NTabs,
   NTag,
   useDialog,
+  useMessage,
 } from 'naive-ui';
 import { computed, ref, watch } from 'vue';
 import type {
@@ -80,6 +87,7 @@ async function cargar(): Promise<void> {
     ]);
     grafo.value = g;
     cambios.value = c;
+    void leerDeshechos();
     if (elegido.value && !c.cambios.some((x) => mismo(x, elegido.value!))) {
       elegido.value = null;
       diff.value = null;
@@ -254,6 +262,53 @@ const mismo = (a: CambioArchivo, b: CambioArchivo): boolean =>
 function sinCabecera(d: string): string {
   const i = d.search(/^@@/m);
   return i > 0 ? d.slice(i) : d;
+}
+
+/* ───── Deshacer y recuperar ───── */
+
+const mensaje = useMessage();
+/** Copias de lo deshecho que se pueden recuperar (en el stash del repositorio). */
+const deshechos = ref(0);
+async function leerDeshechos(): Promise<void> {
+  try {
+    deshechos.value = await api().git.deshechos(props.sitio.id);
+  } catch {
+    // Solo decide si se ofrece «Recuperar»: un fallo al leerlo no es un error de la pantalla.
+    deshechos.value = 0;
+  }
+}
+
+/** Pide confirmación y deshace esos archivos; lo deshecho queda en una copia recuperable. */
+function pedirDeshacer(archivos: CambioArchivo[]): void {
+  const rutas = [...new Set(archivos.filter((a) => a.zona !== 'conflicto').map((a) => a.ruta))];
+  if (!rutas.length) return;
+  const muestra =
+    rutas.slice(0, 5).join(', ') + (rutas.length > 5 ? ` (+${rutas.length - 5})` : '');
+  dialogo.warning({
+    title: t2.deshacerTitulo,
+    content: t2.deshacerTexto(rutas.length, muestra),
+    positiveText: t2.deshacer,
+    negativeText: textos.acciones.cancelar,
+    onPositiveClick: () => void deshacer(rutas),
+  });
+}
+
+async function deshacer(rutas: string[]): Promise<void> {
+  const r = await ejecutar('deshacer', () => api().git.deshacer(props.sitio.id, rutas, true));
+  if (r) {
+    deshechos.value = r.copias;
+    mensaje.success(t2.deshecho(r.hechos));
+  }
+  await refrescar();
+}
+
+async function recuperar(): Promise<void> {
+  const r = await ejecutar('recuperar', () => api().git.recuperarDeshecho(props.sitio.id));
+  if (r) {
+    deshechos.value = r.copias;
+    mensaje.success(t2.recuperado);
+  }
+  await refrescar();
 }
 
 async function verDiff(c: CambioArchivo): Promise<void> {
@@ -505,7 +560,23 @@ async function verDiff(c: CambioArchivo): Promise<void> {
       <NTabPane name="cambios" :tab="t.pestanaCambios">
         <div v-if="cargando && !cambios" class="vacio"><NSpin :size="18" /> {{ t.cargando }}</div>
         <p v-else-if="cambios && !cambios.cambios.length" class="vacio">{{ t.sinCambios }}</p>
-        <div v-else-if="cambios" class="cambios">
+        <div v-if="deshechos > 0" class="recuperar">
+          <span class="nota">{{ t2.recuperarAyuda }}</span>
+          <NButton
+            size="small"
+            type="info"
+            ghost
+            :loading="ocupado('recuperar')"
+            data-testid="cambios-recuperar"
+            @click="recuperar"
+          >
+            <template #icon
+              ><NIcon><ArrowUndoOutline /></NIcon
+            ></template>
+            {{ t2.recuperar(deshechos) }}
+          </NButton>
+        </div>
+        <div v-if="cambios && cambios.cambios.length" class="cambios">
           <div class="lista" data-testid="cambios-repositorio">
             <section v-for="g in grupos" :key="g.zona" class="grupo">
               <h4 :class="g.zona">
@@ -516,7 +587,19 @@ async function verDiff(c: CambioArchivo): Promise<void> {
                   :aria-label="t.zonas[g.zona]"
                   @update:checked="(v: boolean) => elegir(g.archivos, v)"
                 />
-                {{ t.zonas[g.zona] }} · {{ g.archivos.length }}
+                <span class="zona-titulo">{{ t.zonas[g.zona] }} · {{ g.archivos.length }}</span>
+                <NButton
+                  v-if="g.zona !== 'conflicto'"
+                  size="tiny"
+                  type="warning"
+                  ghost
+                  :disabled="ocupado('deshacer')"
+                  :title="t2.deshacerGrupoAyuda"
+                  :data-deshacer-grupo="g.zona"
+                  @click="pedirDeshacer(g.archivos)"
+                >
+                  {{ t2.deshacerGrupo }}
+                </NButton>
               </h4>
               <ul>
                 <li v-for="c in g.archivos" :key="`${c.zona}:${c.ruta}`" class="linea">
@@ -542,6 +625,22 @@ async function verDiff(c: CambioArchivo): Promise<void> {
                     <span class="ruta" :title="c.ruta">{{ c.ruta }}</span>
                     <span v-if="c.origen" class="tenue">{{ t.renombradoDesde(c.origen) }}</span>
                   </button>
+                  <NButton
+                    v-if="c.zona !== 'conflicto'"
+                    size="tiny"
+                    type="warning"
+                    ghost
+                    circle
+                    :disabled="ocupado('deshacer')"
+                    :aria-label="t2.deshacerArchivo(c.ruta)"
+                    :title="t2.deshacerArchivo(c.ruta)"
+                    :data-deshacer="c.ruta"
+                    @click="pedirDeshacer([c])"
+                  >
+                    <template #icon
+                      ><NIcon><ArrowUndoOutline /></NIcon
+                    ></template>
+                  </NButton>
                 </li>
               </ul>
             </section>
@@ -827,6 +926,19 @@ async function verDiff(c: CambioArchivo): Promise<void> {
   gap: var(--wc-esp-2);
   font-size: var(--wc-texto-sm);
   font-weight: 600;
+}
+.grupo h4 .zona-titulo {
+  flex: 1;
+}
+.recuperar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wc-esp-2);
+  margin-bottom: var(--wc-esp-2);
+}
+.recuperar .nota {
+  margin: 0;
 }
 .grupo h4.conflicto {
   color: var(--texto-error);

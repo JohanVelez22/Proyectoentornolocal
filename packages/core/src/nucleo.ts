@@ -564,6 +564,7 @@ import {
   GuardadorGit,
   type IdentidadGit,
   type MovimientoGit,
+  type ResultadoDeshacer,
   type ResultadoPreparar,
   type ResultadoSubir,
 } from './git/guardarGit';
@@ -6899,6 +6900,26 @@ export class Nucleo {
   ): Promise<ResultadoPreparar> {
     const carpeta = (await this.sitioPorId(sitioId)).carpeta;
     return this.guardadorGit().preparar(carpeta, rutas, incluir, admitidos);
+  }
+
+  /** Deshace los cambios de esos archivos; lo deshecho queda en una copia que se puede recuperar. */
+  async deshacerGit(
+    sitioId: string,
+    rutas: readonly string[],
+    confirmado: boolean,
+  ): Promise<ResultadoDeshacer> {
+    const carpeta = (await this.sitioPorId(sitioId)).carpeta;
+    return this.guardadorGit().deshacer(carpeta, rutas, confirmado);
+  }
+
+  /** Devuelve la última copia de lo deshecho desde «Cambios». */
+  async recuperarDeshechoGit(sitioId: string): Promise<ResultadoDeshacer> {
+    return this.guardadorGit().recuperarDeshecho((await this.sitioPorId(sitioId)).carpeta);
+  }
+
+  /** Copias de lo deshecho que se pueden recuperar. */
+  async deshechosGit(sitioId: string): Promise<number> {
+    return this.guardadorGit().deshechos((await this.sitioPorId(sitioId)).carpeta);
   }
 
   /** Subidas y recepciones de commits anotadas en este equipo. */

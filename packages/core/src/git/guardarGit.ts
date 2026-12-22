@@ -15,6 +15,16 @@ export interface ResultadoPreparar {
   bloqueados: HallazgoPublicar[];
 }
 
+/** Texto con el que se guarda la copia de lo deshecho en el stash del repositorio. */
+export const MARCA_DESHACER = 'WolfCore Dev: deshecho desde Cambios';
+
+export interface ResultadoDeshacer {
+  /** Archivos que volvieron a como estaban en el último commit. */
+  hechos: number;
+  /** Copias de lo deshecho que se pueden recuperar (las de WolfCore Dev en el stash). */
+  copias: number;
+}
+
 export interface ResultadoSubir {
   estado: 'subido' | 'al_dia' | 'traer_primero' | 'sin_remoto' | 'sin_rama' | 'bloqueado';
   /** Commits que se subieron (o que esperan). */
@@ -202,6 +212,98 @@ export class GuardadorGit {
       });
     }
     return { hechos: pedidas.length - fuera.size, bloqueados };
+  }
+
+  /** Copias de WolfCore Dev en el stash, de la más nueva a la más vieja (`stash@{n}`). */
+  private async copiasDeshecho(raiz: string): Promise<string[]> {
+    const r = await this.correr(raiz, ['stash', 'list', '--format=%gd%x00%gs']);
+    if (r.codigo !== 0) return [];
+    return r.stdout
+      .split('\n')
+      .map((l) => l.split('\0'))
+      .filter(([ref, asunto]) => ref && asunto?.endsWith(MARCA_DESHACER))
+      .map(([ref]) => ref!);
+  }
+
+  /** ¿Cuántas copias de lo deshecho se pueden recuperar? 0 si no es un repositorio. */
+  async deshechos(carpeta: string): Promise<number> {
+    const raiz = await this.raiz(carpeta).catch(() => null);
+    return raiz ? (await this.copiasDeshecho(raiz)).length : 0;
+  }
+
+  /**
+   * Deshace los cambios de los archivos elegidos: vuelven a como estaban en el último commit, y
+   * los nuevos (sin seguir) se quitan. No se pierde nada: todo va antes a una copia en el stash
+   * del repositorio (`git stash push --include-untracked`), que «Recuperar» devuelve. Solo rutas
+   * de la lista de cambios y nunca archivos en conflicto.
+   */
+  async deshacer(
+    carpeta: string,
+    rutas: readonly string[],
+    confirmado: boolean,
+  ): Promise<ResultadoDeshacer> {
+    if (confirmado !== true) {
+      throw new ErrorWolf('git.deshacer_sin_confirmar', 'Confirme antes de deshacer los cambios.');
+    }
+    const raiz = await this.raiz(carpeta);
+    const hay = await this.correr(raiz, ['rev-parse', '--verify', '--quiet', 'HEAD']);
+    if (hay.codigo !== 0) {
+      throw new ErrorWolf(
+        'git.deshacer_sin_commits',
+        'Todavía no hay ningún commit al que volver.',
+      );
+    }
+    const lista = (await this.d.git.cambios(carpeta)).cambios;
+    const validas = new Set(lista.filter((c) => c.zona !== 'conflicto').map((c) => c.ruta));
+    const pedidas = [...new Set(rutas)].filter((r) => validas.has(r));
+    if (pedidas.length === 0 || pedidas.length > MAX_RUTAS_PREPARAR) {
+      throw new ErrorWolf('git.ruta_sin_cambios', 'Ese archivo ya no tiene cambios.');
+    }
+    // Un renombrado son dos rutas: deshacer solo la nueva dejaría borrada la antigua.
+    const elegidas = [...pedidas];
+    for (const c of lista)
+      if (c.origen && pedidas.includes(c.ruta) && !elegidas.includes(c.origen))
+        elegidas.push(c.origen);
+    const r = await this.correr(
+      raiz,
+      [
+        'stash',
+        'push',
+        '--include-untracked',
+        '--quiet',
+        '-m',
+        MARCA_DESHACER,
+        '--pathspec-from-file=-',
+        '--pathspec-file-nul',
+      ],
+      { entrada: elegidas.join('\0') },
+    );
+    if (r.codigo !== 0) {
+      throw new ErrorWolf('git.deshacer_fallo', 'No se pudieron deshacer los cambios.', {
+        detalle: resumen(r.stderr),
+      });
+    }
+    return { hechos: pedidas.length, copias: (await this.copiasDeshecho(raiz)).length };
+  }
+
+  /**
+   * Devuelve la última copia de lo deshecho (`git stash pop --index`). Si choca con cambios
+   * hechos después, git no la borra y se avisa: nada se pierde.
+   */
+  async recuperarDeshecho(carpeta: string): Promise<ResultadoDeshacer> {
+    const raiz = await this.raiz(carpeta);
+    const [ultima] = await this.copiasDeshecho(raiz);
+    if (!ultima) {
+      throw new ErrorWolf('git.nada_que_recuperar', 'No hay nada deshecho que recuperar.');
+    }
+    const r = await this.correr(raiz, ['stash', 'pop', '--index', '--quiet', ultima]);
+    if (r.codigo !== 0) {
+      throw new ErrorWolf('git.recuperar_fallo', 'No se pudo recuperar lo deshecho.', {
+        detalle: resumen(r.stderr || r.stdout),
+      });
+    }
+    const quedan = (await this.copiasDeshecho(raiz)).length;
+    return { hechos: 1, copias: quedan };
   }
 
   /** Subidas y recepciones de la rama remota de la rama actual, de la más nueva a la más vieja. */

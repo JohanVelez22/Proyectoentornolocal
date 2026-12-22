@@ -501,6 +501,17 @@ export const r19Id: TextosR19 = {
     revisionMal: (n: number): string => `Pemeriksaan proyek: ${n} perlu diperbaiki`,
     sinActividad: 'Belum ada yang ditampilkan di sini.',
     copiar: 'Salin laporan',
+    deshacer: 'Urungkan',
+    deshacerArchivo: (r: string): string => `Urungkan perubahan ${r}`,
+    deshacerGrupo: 'Urungkan semua',
+    deshacerGrupoAyuda: 'Mengembalikan berkas ini seperti pada commit terakhir',
+    deshacerTitulo: 'Urungkan perubahan?',
+    deshacerTexto: (n: number, l: string): string =>
+      `Berkas kembali seperti pada commit terakhir; berkas baru dihapus. Berkas: ${n} (${l}). Salinan disimpan lebih dulu dan dapat dipulihkan dengan «Pulihkan yang diurungkan».`,
+    deshecho: (n: number): string => `Perubahan diurungkan: ${n}`,
+    recuperar: (n: number): string => `Pulihkan yang diurungkan (${n})`,
+    recuperarAyuda: 'Ada perubahan yang diurungkan dan disimpan dalam salinan.',
+    recuperado: 'Yang diurungkan telah dipulihkan.',
   },
   editarIaFicha: {
     nombre: 'Edit dengan AI',

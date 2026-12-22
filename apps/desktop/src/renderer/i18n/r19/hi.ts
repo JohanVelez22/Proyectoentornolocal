@@ -478,6 +478,17 @@ export const r19Hi: TextosR19 = {
     revisionMal: (n: number): string => `प्रोजेक्ट जाँच: ${n} ठीक करने हैं`,
     sinActividad: 'यहाँ अभी दिखाने को कुछ नहीं है।',
     copiar: 'रिपोर्ट कॉपी करें',
+    deshacer: 'पूर्ववत करें',
+    deshacerArchivo: (r: string): string => `${r} के बदलाव पूर्ववत करें`,
+    deshacerGrupo: 'सभी पूर्ववत करें',
+    deshacerGrupoAyuda: 'इन फ़ाइलों को पिछले कमिट जैसा कर देता है',
+    deshacerTitulo: 'बदलाव पूर्ववत करें?',
+    deshacerTexto: (n: number, l: string): string =>
+      `ये पिछले कमिट जैसी हो जाएँगी; कोई नई फ़ाइल हो तो हटा दी जाएगी। फ़ाइलें: ${n} (${l})। पहले एक कॉपी रखी जाती है, जिसे «पूर्ववत किया वापस लाएँ» से वापस पा सकते हैं।`,
+    deshecho: (n: number): string => `पूर्ववत बदलाव: ${n}`,
+    recuperar: (n: number): string => `पूर्ववत किया वापस लाएँ (${n})`,
+    recuperarAyuda: 'पूर्ववत किए गए बदलाव एक कॉपी में रखे हैं।',
+    recuperado: 'पूर्ववत किया गया वापस आ गया।',
   },
   editarIaFicha: {
     nombre: 'AI से बदलें',

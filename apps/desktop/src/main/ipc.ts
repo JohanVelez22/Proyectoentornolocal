@@ -2978,6 +2978,19 @@ const TABLA: Record<RutaIpc, Manejador> = {
       rutasAdmitidas(admitidos),
     );
   },
+  // Deshacer pide la confirmación del diálogo; el núcleo guarda antes una copia en el stash.
+  'git.deshacer': (n, _s, sitioId, rutas, confirmado) => {
+    if (!Array.isArray(rutas) || rutas.length === 0 || rutas.length > 2000) {
+      throw new ErrorWolf('git.ruta_sin_cambios', 'Lista de archivos no válida.');
+    }
+    return n.deshacerGit(
+      idCorto(sitioId, 'sitio'),
+      rutas.map((r) => textoAcotado(r, 1, 4096, 'ruta')),
+      booleano(confirmado, 'confirmado'),
+    );
+  },
+  'git.recuperarDeshecho': (n, _s, sitioId) => n.recuperarDeshechoGit(idCorto(sitioId, 'sitio')),
+  'git.deshechos': (n, _s, sitioId) => n.deshechosGit(idCorto(sitioId, 'sitio')),
   'git.movimientos': (n, _s, sitioId) => n.movimientosGit(idCorto(sitioId, 'sitio')),
   'git.identidad': (n, _s, sitioId) => n.identidadGit(idCorto(sitioId, 'sitio')),
   'git.guardarIdentidad': (n, _s, sitioId, nombre, correo) =>

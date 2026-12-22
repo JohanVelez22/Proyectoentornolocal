@@ -244,4 +244,41 @@ describe('Todo aviso de error trae ayuda', () => {
     q('.wc-mensaje-ayuda [data-testid="pedir-ayuda-zenpas"]')!.click();
     expect(lobo!.borrador).toContain('No abrió el puerto');
   });
+
+  it('deshacer un archivo pide confirmación, guarda una copia y ofrece recuperarla', async () => {
+    let copias = 0;
+    const deshacer = vi.fn(async () => ({ hechos: 1, copias: (copias = 1) }));
+    const recuperarDeshecho = vi.fn(async () => ({ hechos: 1, copias: (copias = 0) }));
+    const r = repositorio('sinPreparar', {
+      deshacer,
+      deshechos: vi.fn(async () => copias),
+      recuperarDeshecho,
+    });
+    await r.abrir('cambios');
+    await vi.waitFor(() => expect(q('[data-deshacer="a.txt"]')).not.toBeNull());
+    expect(q('[data-testid="cambios-recuperar"]')).toBeNull();
+    q<HTMLButtonElement>('[data-deshacer="a.txt"]')!.click();
+    // Nada se deshace sin confirmar.
+    await vi.waitFor(() => expect(q('.n-dialog')).not.toBeNull());
+    expect(deshacer).not.toHaveBeenCalled();
+    expect(q('.n-dialog')!.textContent).toContain(textos.r19.gitRepo.deshacerTitulo);
+    const si = [...document.querySelectorAll<HTMLButtonElement>('.n-dialog button')].find(
+      (b) => b.textContent?.trim() === textos.r19.gitRepo.deshacer,
+    )!;
+    si.click();
+    await vi.waitFor(() => expect(deshacer).toHaveBeenCalledWith('s1', ['a.txt'], true));
+    await vi.waitFor(() => expect(q('[data-testid="cambios-recuperar"]')).not.toBeNull());
+    q<HTMLButtonElement>('[data-testid="cambios-recuperar"]')!.click();
+    await vi.waitFor(() => expect(recuperarDeshecho).toHaveBeenCalledWith('s1'));
+    await vi.waitFor(() => expect(q('[data-testid="cambios-recuperar"]')).toBeNull());
+  });
+
+  it('el grupo tiene «Deshacer todos» y los conflictos no se deshacen', async () => {
+    const r = repositorio('preparado', { deshechos: vi.fn(async () => 0) });
+    await r.abrir('cambios');
+    await vi.waitFor(() => expect(q('[data-deshacer-grupo="preparado"]')).not.toBeNull());
+    expect(q('[data-deshacer-grupo="preparado"]')!.textContent).toContain(
+      textos.r19.gitRepo.deshacerGrupo,
+    );
+  });
 });

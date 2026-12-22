@@ -500,6 +500,17 @@ export const r19Tr: TextosR19 = {
     revisionMal: (n: number): string => `Proje denetimi: düzeltilecek ${n}`,
     sinActividad: 'Burada henüz gösterilecek bir şey yok.',
     copiar: 'Raporu kopyala',
+    deshacer: 'Geri al',
+    deshacerArchivo: (r: string): string => `${r} değişikliklerini geri al`,
+    deshacerGrupo: 'Tümünü geri al',
+    deshacerGrupoAyuda: "Bu dosyaları son commit'teki hâline döndürür",
+    deshacerTitulo: 'Değişiklikler geri alınsın mı?',
+    deshacerTexto: (n: number, l: string): string =>
+      `Son commit'teki hâline dönerler; yeni bir dosya varsa kaldırılır. Dosyalar: ${n} (${l}). Önce bir kopya saklanır; «Geri alınanı kurtar» ile geri alabilirsiniz.`,
+    deshecho: (n: number): string => `Geri alınan değişiklik: ${n}`,
+    recuperar: (n: number): string => `Geri alınanı kurtar (${n})`,
+    recuperarAyuda: 'Geri alınan değişiklikler bir kopyada saklanıyor.',
+    recuperado: 'Geri alınan kurtarıldı.',
   },
   editarIaFicha: {
     nombre: 'YZ ile düzenle',

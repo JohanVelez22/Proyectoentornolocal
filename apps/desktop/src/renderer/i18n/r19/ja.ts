@@ -502,6 +502,17 @@ export const r19Ja: TextosR19 = {
     revisionMal: (n: number): string => `プロジェクトの点検：要修正 ${n} 件`,
     sinActividad: 'まだ表示するものがありません。',
     copiar: 'レポートをコピー',
+    deshacer: '元に戻す',
+    deshacerArchivo: (r: string): string => `${r} の変更を元に戻す`,
+    deshacerGrupo: 'すべて元に戻す',
+    deshacerGrupoAyuda: 'これらのファイルを最後のコミットの状態に戻します',
+    deshacerTitulo: '変更を元に戻しますか？',
+    deshacerTexto: (n: number, l: string): string =>
+      `最後のコミットの状態に戻り、新しいファイルは削除されます。ファイル：${n}（${l}）。先にコピーを保存するので「元に戻したものを復元」で取り戻せます。`,
+    deshecho: (n: number): string => `元に戻した変更：${n}`,
+    recuperar: (n: number): string => `元に戻したものを復元 (${n})`,
+    recuperarAyuda: '元に戻した変更がコピーに保存されています。',
+    recuperado: '元に戻したものを復元しました。',
   },
   editarIaFicha: {
     nombre: 'AI で編集',
