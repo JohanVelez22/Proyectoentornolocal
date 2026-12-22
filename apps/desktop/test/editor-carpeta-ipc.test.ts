@@ -170,13 +170,25 @@ describe('editorCodigo.listar: árbol de una carpeta abierta', () => {
 });
 
 describe('RutasElegidas.ancestroElegido', () => {
-  it('encuentra la carpeta abierta más cercana y no confunde prefijos de nombre', () => {
-    const e = new RutasElegidas('win32');
-    e.registrar('C:\\dev\\web', 'editorCarpeta');
-    expect(e.ancestroElegido('c:\\DEV\\web\\src\\a.ts', 'editorCarpeta')).toBe('c:\\dev\\web');
-    expect(e.ancestroElegido('C:\\dev\\web2\\a.ts', 'editorCarpeta')).toBeNull();
-    expect(e.ancestroElegido('C:\\dev\\web\\a.ts', 'editor')).toBeNull();
+  // `resolve` es el del sistema que corre la prueba: las rutas C:\ solo valen en Windows.
+  it.runIf(process.platform !== 'win32')('igual con rutas de Linux y Mac', () => {
+    const e = new RutasElegidas('linux');
+    e.registrar('/dev/web', 'editorCarpeta');
+    expect(e.ancestroElegido('/dev/web/src/a.ts', 'editorCarpeta')).toBe('/dev/web');
+    expect(e.ancestroElegido('/dev/web2/a.ts', 'editorCarpeta')).toBeNull();
+    expect(e.ancestroElegido('/dev/web/a.ts', 'editor')).toBeNull();
   });
+
+  it.runIf(process.platform === 'win32')(
+    'encuentra la carpeta abierta más cercana y no confunde prefijos de nombre',
+    () => {
+      const e = new RutasElegidas('win32');
+      e.registrar('C:\\dev\\web', 'editorCarpeta');
+      expect(e.ancestroElegido('c:\\DEV\\web\\src\\a.ts', 'editorCarpeta')).toBe('c:\\dev\\web');
+      expect(e.ancestroElegido('C:\\dev\\web2\\a.ts', 'editorCarpeta')).toBeNull();
+      expect(e.ancestroElegido('C:\\dev\\web\\a.ts', 'editor')).toBeNull();
+    },
+  );
 });
 
 describe('utilidades del árbol del editor', () => {
