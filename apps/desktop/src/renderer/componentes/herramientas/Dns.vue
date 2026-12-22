@@ -5,6 +5,7 @@ import {
   CloseCircle,
   Copy,
   HelpCircle,
+  Refresh,
   Search,
 } from '@vicons/ionicons5';
 import { NAlert, NButton, NIcon, NInput } from 'naive-ui';
@@ -22,6 +23,7 @@ import {
   type NivelRevision,
 } from '../../utilidades/dns';
 import { mensajeDeError } from '../../utilidades/errores';
+import BotonPedirAyuda from '../comun/BotonPedirAyuda.vue';
 
 /**
  * Mi red · DNS (P8): registros de un dominio y revisión sencilla de SPF y DMARC. La consulta la
@@ -36,12 +38,15 @@ const EJEMPLO = 'example.com';
 const dominio = ref('');
 const consultando = ref(false);
 const error = ref<string | null>(null);
+/** Falló la consulta (no lo escrito): tiene sentido volver a probar. */
+const fallo = ref(false);
 const resultado = ref<Extract<ResultadoDns, { ok: true }> | null>(null);
 
 async function consultar(): Promise<void> {
   if (consultando.value) return;
   const limpio = limpiarDominio(dominio.value);
   error.value = null;
+  fallo.value = false;
   resultado.value = null;
   if (limpio === '' || limpio.length > MAX_LARGO_DOMINIO) {
     error.value = t.errores.dominio;
@@ -52,9 +57,13 @@ async function consultar(): Promise<void> {
   try {
     const r = await api().miRed.dns(limpio);
     if (r.ok) resultado.value = r;
-    else error.value = t.errores[r.motivo];
+    else {
+      error.value = t.errores[r.motivo];
+      fallo.value = r.motivo !== 'dominio';
+    }
   } catch (e) {
     error.value = mensajeDeError(e);
+    fallo.value = true;
   } finally {
     consultando.value = false;
   }
@@ -141,6 +150,19 @@ const todo = computed(() => (resultado.value ? textoZona(resultado.value) : ''))
     <p class="herr-tenue intro">{{ t.privacidad }}</p>
 
     <p v-if="error" class="herr-error" role="alert" data-testid="dns-error">{{ error }}</p>
+    <div v-if="error && fallo" class="error-salidas">
+      <NButton size="small" type="info" ghost data-testid="dns-reintentar" @click="consultar">
+        <template #icon
+          ><NIcon><Refresh /></NIcon
+        ></template>
+        {{ textos.acciones.reintentar }}
+      </NButton>
+      <BotonPedirAyuda
+        :error="error"
+        :herramienta="textos.herramientas.lista.dns.nombre"
+        size="small"
+      />
+    </div>
 
     <section v-if="resultado" class="resultado" aria-live="polite" data-testid="dns-resultado">
       <div class="cabecera">
@@ -252,6 +274,11 @@ const todo = computed(() => (resultado.value ? textoZona(resultado.value) : ''))
 .ejemplo,
 .explicacion {
   margin: 0;
+}
+.error-salidas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wc-esp-2);
 }
 .consulta {
   display: flex;

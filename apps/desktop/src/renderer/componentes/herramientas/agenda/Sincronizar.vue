@@ -7,6 +7,7 @@ import { useAccion } from '../../../composables/useAccion';
 import { localeIntl, textos } from '../../../i18n';
 import { rellenar } from '../../../utilidades/equipo';
 import { useAgenda } from '../../../stores/agenda';
+import BotonPedirAyuda from '../../comun/BotonPedirAyuda.vue';
 
 const t = textos.agenda.sincronizar;
 const agenda = useAgenda();
@@ -127,6 +128,14 @@ const mensajeError = computed(() => {
             {{ t.cadaMinutos }}
           </p>
           <p v-if="mensajeError" class="herr-error" role="alert">{{ mensajeError }}</p>
+          <!-- Reintentar es el botón «Actualizar» de la fila de abajo. -->
+          <div v-if="mensajeError">
+            <BotonPedirAyuda
+              :error="mensajeError"
+              :herramienta="textos.herramientas.lista.agenda.nombre"
+              size="small"
+            />
+          </div>
           <div class="herr-fila acciones">
             <template v-if="!confirmandoQuitar">
               <NButton

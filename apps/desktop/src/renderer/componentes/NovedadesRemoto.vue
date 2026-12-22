@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BotonPedirAyuda from './comun/BotonPedirAyuda.vue';
 import ErrorConAyuda from './comun/ErrorConAyuda.vue';
 import { CloudDownload, Refresh, StarOutline } from '@vicons/ionicons5';
 import { NAlert, NButton, NIcon, NSpin, NTag } from 'naive-ui';
@@ -106,7 +107,10 @@ const marcar = (ids: string[] | null): Promise<void> =>
       :mensaje="error"
       :herramienta="'Git'"
       class="bloque"
+      reintentar
+      :reintentando="cargando"
       closable
+      @reintentar="cargar(true)"
       @close="error = null"
     />
     <div v-if="!datos" class="vacio"><NSpin :size="18" /></div>
@@ -128,9 +132,25 @@ const marcar = (ids: string[] | null): Promise<void> =>
           </NButton>
         </div>
         <p v-if="!repo" class="nota">{{ t.sinRevisar }}</p>
-        <NAlert v-else-if="repo.estado === 'error'" type="warning" :show-icon="true">{{
-          t.errorRemoto
-        }}</NAlert>
+        <NAlert v-else-if="repo.estado === 'error'" type="warning" :show-icon="true">
+          {{ t.errorRemoto }}
+          <div class="error-salidas">
+            <NButton
+              size="small"
+              type="info"
+              ghost
+              :loading="cargando"
+              data-testid="novedades-reintentar"
+              @click="cargar(true)"
+            >
+              <template #icon
+                ><NIcon><Refresh /></NIcon
+              ></template>
+              {{ textos.acciones.reintentar }}
+            </NButton>
+            <BotonPedirAyuda :error="t.errorRemoto" herramienta="Git" size="small" />
+          </div>
+        </NAlert>
         <ConfiarProyecto
           v-else-if="repo.estado === 'no_confiado'"
           :sitio-id="sitio.id"
@@ -200,8 +220,25 @@ const marcar = (ids: string[] | null): Promise<void> =>
             type="warning"
             class="aviso-lista"
             :show-icon="true"
-            >{{ t.githubError }}</NAlert
           >
+            {{ t.githubError }}
+            <div class="error-salidas">
+              <NButton
+                size="small"
+                type="info"
+                ghost
+                :loading="cargando"
+                data-testid="novedades-reintentar"
+                @click="cargar(true)"
+              >
+                <template #icon
+                  ><NIcon><Refresh /></NIcon
+                ></template>
+                {{ textos.acciones.reintentar }}
+              </NButton>
+              <BotonPedirAyuda :error="t.githubError" herramienta="Git" size="small" />
+            </div>
+          </NAlert>
           <NAlert
             v-else-if="github.estado === 'limite'"
             type="info"
@@ -241,6 +278,12 @@ const marcar = (ids: string[] | null): Promise<void> =>
 </template>
 
 <style scoped>
+.error-salidas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wc-esp-2);
+  margin-top: var(--wc-esp-2);
+}
 /* El aviso de GitHub no se pega a la lista que tiene debajo. */
 .aviso-lista {
   margin-bottom: var(--wc-esp-2);

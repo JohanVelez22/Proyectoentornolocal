@@ -8,6 +8,7 @@ import { textos } from '../i18n';
 import { useServicios } from '../stores/servicios';
 import { useTuneles } from '../stores/tuneles';
 import { motivoTunelBloqueado, sitioNoConfiable, usaCloudflared } from '../utilidades/sitios';
+import BotonPedirAyuda from './comun/BotonPedirAyuda.vue';
 import DialogoQr from './DialogoQr.vue';
 import DialogoTunel from './DialogoTunel.vue';
 
@@ -202,6 +203,11 @@ function cambiar(valor: boolean): void {
           </template>
           {{ bloqueo }}
         </NTooltip>
+        <BotonPedirAyuda
+          class="ayuda"
+          :error="tunel.mensaje || t.error"
+          :herramienta="`${textos.nav.tuneles} · ${sitio.dominio}`"
+        />
       </template>
 
       <span v-else class="tenue">{{ t.apagadoAyuda }}</span>
@@ -253,6 +259,9 @@ function cambiar(valor: boolean): void {
 .iconos {
   display: inline-flex;
   gap: 2px;
+  flex: none;
+}
+.ayuda {
   flex: none;
 }
 .error {

@@ -15,6 +15,8 @@ import {
 } from '../utilidades/ia';
 import { rellenar } from '../utilidades/equipo';
 import AjustesLocalIa from './AjustesLocalIa.vue';
+import BotonDoctor from './comun/BotonDoctor.vue';
+import BotonPedirAyuda from './comun/BotonPedirAyuda.vue';
 import Callout from './Callout.vue';
 import GuiasNubeGratis from './GuiasNubeGratis.vue';
 import ProgresoInstalacion from './ProgresoInstalacion.vue';
@@ -343,9 +345,18 @@ async function anadirYProbar(): Promise<void> {
             <template v-else>
               <p>{{ to.iniciarAyuda }}</p>
             </template>
-            <NAlert v-if="errorProceso && !escuchando" type="error" data-testid="omniroute-error">{{
-              to.errorProceso
-            }}</NAlert>
+            <NAlert v-if="errorProceso && !escuchando" type="error" data-testid="omniroute-error">
+              {{ to.errorProceso }}
+              <!-- Reintentar es el botón «Iniciar» de abajo. -->
+              <div class="error-salidas">
+                <BotonDoctor />
+                <BotonPedirAyuda
+                  :error="[to.errorProceso, ...registro.slice(-5)].join('\n')"
+                  herramienta="OmniRoute"
+                  size="small"
+                />
+              </div>
+            </NAlert>
             <NAlert v-if="estado.sinAtar" type="warning">{{ to.sinAtar }}</NAlert>
             <div class="acciones">
               <NButton
@@ -447,7 +458,14 @@ async function anadirYProbar(): Promise<void> {
               <span v-else-if="prueba.estado === 'ok'" class="ok">{{
                 tt.conectado(prueba.latenciaMs, prueba.modelos.length)
               }}</span>
-              <span v-else class="error">{{ prueba.error }}</span>
+              <template v-else>
+                <span class="error">{{ prueba.error }}</span>
+                <BotonPedirAyuda
+                  :error="prueba.error ?? tt.probarConexion"
+                  herramienta="OmniRoute"
+                  size="small"
+                />
+              </template>
             </div>
           </li>
         </ol>
@@ -500,6 +518,12 @@ async function anadirYProbar(): Promise<void> {
 </template>
 
 <style scoped>
+.error-salidas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wc-esp-2);
+  margin-top: var(--wc-esp-2);
+}
 .guia {
   display: flex;
   flex-direction: column;

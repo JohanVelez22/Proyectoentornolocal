@@ -45,6 +45,7 @@ import { useAccion } from '../../composables/useAccion';
 import { localeIntl, textos } from '../../i18n';
 import { atajoDePulsacion } from '../../utilidades/atajo';
 import { enCurso, fuenteVigente, pngADataUrl } from '../../utilidades/grabacionUi';
+import BotonPedirAyuda from '../comun/BotonPedirAyuda.vue';
 import Desplegable from '../Desplegable.vue';
 import GrabarPantalla from './GrabarPantalla.vue';
 
@@ -198,6 +199,12 @@ async function nueva(): Promise<void> {
   await ejecutar('grab-descartar', () => api().grabacion.descartar());
 }
 
+/** Vuelve a lo que falló: releer las fuentes si desapareció la elegida; si no, confirmar otra vez. */
+function reintentar(): void {
+  if (estado.value?.error === 'sin_fuente') void actualizarFuentes();
+  else confirmar.value = true;
+}
+
 function alPulsar(e: KeyboardEvent): void {
   if (!cambiandoAtajo.value) return;
   e.preventDefault();
@@ -235,7 +242,29 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
     <NAlert v-if="ui && !ui.disponible" type="warning">
       {{ t.noDisponible }}
     </NAlert>
-    <NAlert v-if="textoError" type="error" closable>{{ textoError }}</NAlert>
+    <NAlert v-if="textoError" type="error" closable>
+      {{ textoError }}
+      <div class="error-salidas">
+        <NButton
+          v-if="!grabando && !terminada && (origen || estado?.error === 'sin_fuente')"
+          size="small"
+          type="info"
+          ghost
+          data-testid="grab-reintentar"
+          @click="reintentar"
+        >
+          <template #icon
+            ><NIcon><Refresh /></NIcon
+          ></template>
+          {{ textos.acciones.reintentar }}
+        </NButton>
+        <BotonPedirAyuda
+          :error="textoError"
+          :herramienta="textos.herramientas.lista.captura.nombre"
+          size="small"
+        />
+      </div>
+    </NAlert>
 
     <!-- Una grabación en marcha -->
     <section
@@ -676,6 +705,12 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
 </template>
 
 <style scoped>
+.error-salidas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wc-esp-2);
+  margin-top: var(--wc-esp-2);
+}
 .tarjeta {
   display: flex;
   flex-direction: column;

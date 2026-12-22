@@ -20,7 +20,7 @@ import {
   useDialog,
   useMessage,
 } from 'naive-ui';
-import { Mic, Pause, Play, Stop } from '@vicons/ionicons5';
+import { Mic, Pause, Play, Refresh, Stop } from '@vicons/ionicons5';
 import {
   computed,
   nextTick,
@@ -61,6 +61,7 @@ import {
 import { ATRIBUTO_ZONA } from '../../utilidades/soltarGlobal';
 import { formatoTiempo } from '../../utilidades/terminalRemota';
 import BotonConMotivo from '../comun/BotonConMotivo.vue';
+import BotonPedirAyuda from '../comun/BotonPedirAyuda.vue';
 import Desplegable from '../Desplegable.vue';
 import Segmentos from '../Segmentos.vue';
 
@@ -72,6 +73,8 @@ const mensaje = useMessage();
 const muestras = shallowRef<Float32Array | null>(borrador.muestras);
 const nombre = ref(borrador.nombre || g.nombreInicial);
 const error = ref<string | null>(null);
+/** El fallo fue al pedir el micrófono: se puede volver a intentar tal cual. */
+const falloMicro = ref(false);
 const duracion = computed(() => (muestras.value?.length ?? 0) / HZ_VOZ);
 watch([muestras, nombre], () =>
   Object.assign(borrador, { muestras: muestras.value, nombre: nombre.value }),
@@ -120,6 +123,7 @@ let montado = true;
 async function empezar(): Promise<void> {
   if (pidiendo.value || grabacion.activa) return;
   error.value = null;
+  falloMicro.value = false;
   pararEscucha();
   pidiendo.value = true;
   try {
@@ -147,6 +151,7 @@ async function empezar(): Promise<void> {
         : n === 'NotFoundError'
           ? g.sinMicrofono
           : g.falloMicrofono;
+    falloMicro.value = true;
     return;
   } finally {
     pidiendo.value = false;
@@ -242,6 +247,7 @@ const entradaArchivo = ref<HTMLInputElement | null>(null);
 async function abrir(f: File | undefined): Promise<void> {
   if (!f || grabacion.activa) return;
   error.value = null;
+  falloMicro.value = false;
   pararEscucha();
   if (f.size > MAX_ARCHIVO) {
     error.value = g.archivoGrande;
@@ -638,7 +644,28 @@ onBeforeUnmount(() => {
         @change="alElegir"
       />
     </section>
-    <NAlert v-if="error" type="error" data-testid="gv-error">{{ error }}</NAlert>
+    <NAlert v-if="error" type="error" data-testid="gv-error">
+      {{ error }}
+      <div class="error-salidas">
+        <NButton
+          v-if="falloMicro"
+          size="small"
+          type="info"
+          ghost
+          :loading="pidiendo"
+          data-testid="gv-reintentar"
+          @click="empezar"
+        >
+          <template #icon><NIcon :component="Refresh" /></template>
+          {{ textos.acciones.reintentar }}
+        </NButton>
+        <BotonPedirAyuda
+          :error="error"
+          :herramienta="textos.herramientas.lista.grabadorVoz.nombre"
+          size="small"
+        />
+      </div>
+    </NAlert>
 
     <template v-if="muestras && muestras.length > 0">
       <section class="panel">
@@ -883,6 +910,12 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+.error-salidas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wc-esp-2);
+  margin-top: var(--wc-esp-2);
+}
 .panel {
   display: flex;
   flex-direction: column;

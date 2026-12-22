@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Apps, ArrowDown, ArrowUp, DocumentText } from '@vicons/ionicons5';
+import { Apps, ArrowDown, ArrowUp, DocumentText, Refresh } from '@vicons/ionicons5';
 import { NAlert, NButton, NIcon, NModal, NTag } from 'naive-ui';
 import { computed, onMounted, ref } from 'vue';
 import type {
@@ -11,6 +11,7 @@ import type {
 import { useAccion } from '../../composables/useAccion';
 import { textos } from '../../i18n';
 import { useContenedores } from '../../stores/contenedores';
+import BotonPedirAyuda from '../comun/BotonPedirAyuda.vue';
 import EstadoVacio from '../EstadoVacio.vue';
 
 /**
@@ -36,7 +37,8 @@ const pedido = ref<{
   avisos: AvisoCompose[];
 } | null>(null);
 
-onMounted(() => void ejecutar('compose', () => tienda.cargarCompose()));
+const recargar = (): Promise<unknown> => ejecutar('compose', () => tienda.cargarCompose());
+onMounted(() => void recargar());
 
 const estadoDe = (p: ProyectoCompose): EstadoCompose | undefined => tienda.estadosCompose[p.id];
 
@@ -165,12 +167,52 @@ function registros(p: ProyectoCompose): void {
 
       <NAlert v-if="estadoDe(p)?.composeDisponible === false" type="warning">
         {{ tc.sinCompose(NOMBRES[tienda.motor ?? 'docker']) }}
+        <div class="error-salidas">
+          <NButton
+            size="small"
+            type="info"
+            ghost
+            :loading="ocupado('compose')"
+            data-testid="compose-reintentar"
+            @click="recargar"
+          >
+            <template #icon
+              ><NIcon><Refresh /></NIcon
+            ></template>
+            {{ textos.acciones.reintentar }}
+          </NButton>
+          <BotonPedirAyuda
+            :error="tc.sinCompose(NOMBRES[tienda.motor ?? 'docker'])"
+            :herramienta="`${textos.nav.contenedores} · ${p.nombre}`"
+            size="small"
+          />
+        </div>
       </NAlert>
       <NAlert v-else-if="estadoDe(p)?.proveedor" type="error">
         {{ tc.bloqueadoProveedor }}
       </NAlert>
       <NAlert v-else-if="estadoDe(p)?.error" type="error">
         {{ tc.errorArchivo }} <code class="error">{{ estadoDe(p)?.error }}</code>
+        <div class="error-salidas">
+          <NButton
+            size="small"
+            type="info"
+            ghost
+            :loading="ocupado('compose')"
+            data-testid="compose-reintentar"
+            @click="recargar"
+          >
+            <template #icon
+              ><NIcon><Refresh /></NIcon
+            ></template>
+            {{ textos.acciones.reintentar }}
+          </NButton>
+          <BotonPedirAyuda
+            :error="`${tc.errorArchivo} ${estadoDe(p)?.error}`"
+            :herramienta="`${textos.nav.contenedores} · ${p.nombre}`"
+            size="small"
+          />
+        </div>
       </NAlert>
       <ul v-else-if="estadoDe(p)?.servicios.length" class="servicios" :aria-label="tc.servicios">
         <li v-for="s in estadoDe(p)!.servicios" :key="s.nombre">
@@ -271,6 +313,12 @@ function registros(p: ProyectoCompose): void {
 }
 .error {
   word-break: break-word;
+}
+.error-salidas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wc-esp-2);
+  margin-top: var(--wc-esp-2);
 }
 .cuerpo {
   margin: 0;

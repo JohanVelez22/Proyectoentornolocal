@@ -5,9 +5,11 @@ import {
   CreateOutline,
   DocumentText,
   Pulse,
+  Refresh,
   TrashOutline,
 } from '@vicons/ionicons5';
 import { NButton, NIcon, NSpin, NSwitch, NTag, NTooltip, type SelectOption } from 'naive-ui';
+import BotonPedirAyuda from './comun/BotonPedirAyuda.vue';
 import Desplegable from './Desplegable.vue';
 import { computed, ref, watch } from 'vue';
 import type { ProveedorIaPublico } from '../../shared/api';
@@ -127,11 +129,32 @@ function pedirMensaje(): void {
           <li v-for="id in modelosVisibles" :key="id" class="mono">{{ id }}</li>
         </ul>
       </template>
-      <span v-else class="error"
-        >{{ t.fallo
-        }}<template v-if="prueba.latenciaMs !== undefined"> ({{ prueba.latenciaMs }} ms)</template>:
-        {{ prueba.error }}</span
-      >
+      <template v-else>
+        <span class="error"
+          >{{ t.fallo
+          }}<template v-if="prueba.latenciaMs !== undefined"> ({{ prueba.latenciaMs }} ms)</template
+          >: {{ prueba.error }}</span
+        >
+        <div class="salidas">
+          <NButton
+            size="small"
+            type="info"
+            ghost
+            data-testid="ia-reintentar-prueba"
+            @click="emit('probar')"
+          >
+            <template #icon
+              ><NIcon><Refresh /></NIcon
+            ></template>
+            {{ textos.acciones.reintentar }}
+          </NButton>
+          <BotonPedirAyuda
+            :error="prueba.error ?? t.fallo"
+            :herramienta="`${textos.nav.ia} · ${proveedor.nombre}`"
+            size="small"
+          />
+        </div>
+      </template>
     </div>
 
     <!-- Mensaje de prueba (gasta tokens: siempre con el aviso de costo) -->
@@ -175,7 +198,28 @@ function pedirMensaje(): void {
         >
         <pre class="respuesta">{{ mensaje.texto || '—' }}</pre>
       </template>
-      <span v-else class="error">{{ mensaje.error }}</span>
+      <template v-else>
+        <span class="error">{{ mensaje.error }}</span>
+        <div class="salidas">
+          <NButton
+            size="small"
+            type="info"
+            ghost
+            data-testid="ia-reintentar-mensaje"
+            @click="pedirMensaje"
+          >
+            <template #icon
+              ><NIcon><Refresh /></NIcon
+            ></template>
+            {{ textos.acciones.reintentar }}
+          </NButton>
+          <BotonPedirAyuda
+            :error="mensaje.error ?? t.fallo"
+            :herramienta="`${textos.nav.ia} · ${proveedor.nombre}`"
+            size="small"
+          />
+        </div>
+      </template>
     </div>
 
     <footer class="acciones" role="group" :aria-label="t.acciones(proveedor.nombre)">
@@ -290,6 +334,12 @@ function pedirMensaje(): void {
 .error {
   color: var(--texto-error);
   white-space: pre-wrap;
+}
+.salidas {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  gap: var(--wc-esp-2);
 }
 .gratis {
   display: inline-flex;

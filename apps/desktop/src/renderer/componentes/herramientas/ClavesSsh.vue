@@ -14,6 +14,7 @@ import {
   revisarClaveNueva,
 } from '../../utilidades/clavesSsh';
 import { mensajeDeError } from '../../utilidades/errores';
+import BotonPedirAyuda from '../comun/BotonPedirAyuda.vue';
 
 /**
  * Claves SSH (P8): las claves PÚBLICAS de la carpeta `.ssh` y crear una ed25519. Todo lo hace el
@@ -33,6 +34,8 @@ const frase = ref('');
 const frase2 = ref('');
 const creando = ref(false);
 const errorCrear = ref<string | null>(null);
+/** Falló la creación (no lo escrito): ahí sí se ofrece ayuda. */
+const falloCrear = ref(false);
 const creada = ref<ClavePublicaSsh | null>(null);
 /** El nombre lo propone la herramienta hasta que la persona lo cambia. */
 let nombreTocado = false;
@@ -59,6 +62,7 @@ function alEscribirNombre(valor: string): void {
 async function crear(): Promise<void> {
   if (creando.value) return;
   errorCrear.value = null;
+  falloCrear.value = false;
   creada.value = null;
   const limpio = nombre.value.trim();
   const fallo = revisarClaveNueva({
@@ -86,9 +90,11 @@ async function crear(): Promise<void> {
       await cargar();
     } else {
       errorCrear.value = r.motivo === 'existe' ? t.errores.existe(limpio) : t.errores[r.motivo];
+      falloCrear.value = r.motivo !== 'existe';
     }
   } catch (e) {
     errorCrear.value = mensajeDeError(e);
+    falloCrear.value = true;
   } finally {
     creando.value = false;
   }
@@ -129,6 +135,26 @@ onMounted(cargar);
       <p v-if="errorLista" class="herr-error" role="alert" data-testid="ssh-error-lista">
         {{ errorLista }}
       </p>
+      <div v-if="errorLista" class="error-salidas">
+        <NButton
+          size="small"
+          type="info"
+          ghost
+          :loading="cargando"
+          data-testid="ssh-reintentar"
+          @click="cargar"
+        >
+          <template #icon
+            ><NIcon><Refresh /></NIcon
+          ></template>
+          {{ textos.acciones.reintentar }}
+        </NButton>
+        <BotonPedirAyuda
+          :error="errorLista"
+          :herramienta="textos.herramientas.lista.clavesSsh.nombre"
+          size="small"
+        />
+      </div>
       <p
         v-else-if="estado && !estado.claves.length"
         class="herr-tenue parrafo"
@@ -231,6 +257,13 @@ onMounted(cargar);
       <p v-if="errorCrear" class="herr-error" role="alert" data-testid="ssh-error">
         {{ errorCrear }}
       </p>
+      <div v-if="errorCrear && falloCrear" class="error-salidas">
+        <BotonPedirAyuda
+          :error="errorCrear"
+          :herramienta="textos.herramientas.lista.clavesSsh.nombre"
+          size="small"
+        />
+      </div>
       <div class="acciones">
         <NButton type="primary" :loading="creando" data-testid="ssh-crear-boton" @click="crear">
           <template #icon
@@ -316,6 +349,11 @@ onMounted(cargar);
 <style scoped>
 .parrafo {
   margin: 0;
+}
+.error-salidas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wc-esp-2);
 }
 .bloque {
   display: flex;

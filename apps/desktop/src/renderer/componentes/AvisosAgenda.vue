@@ -13,6 +13,7 @@ import { computed, h, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import type { AvisoAgenda, AvisoReloj } from '@pel/core';
 import { api } from '../api';
+import { useAccion } from '../composables/useAccion';
 import { localeIntl, textos } from '../i18n';
 import { useAgenda } from '../stores/agenda';
 import { pedirHerramienta } from '../utilidades/accionesZenPas';
@@ -28,6 +29,15 @@ const MAX_INICIALES = 5;
 
 const fecha = (ms: number): string =>
   new Intl.DateTimeFormat(localeIntl.value, { dateStyle: 'medium', timeStyle: 'short' }).format(ms);
+
+const { ejecutar } = useAccion();
+/** El aviso solo se cierra si la orden salió bien; si falla, sigue ahí para volver a pulsar. */
+function ordenar(orden: () => Promise<unknown>, alTerminar: () => void): void {
+  void ejecutar('agenda-aviso', async () => {
+    await orden();
+    alTerminar();
+  });
+}
 
 function boton(texto: string, alPulsar: () => void): ReturnType<typeof h> {
   return h(NButton, { size: 'small', ghost: true, onClick: alPulsar }, () => texto);
@@ -99,23 +109,23 @@ function mostrarRecordatorio(a: AvisoAgenda): void {
       h('div', { style: 'display:flex;flex-wrap:wrap;gap:8px' }, [
         ...[5, 10].map((m) =>
           boton(`${t.posponer} ${rellenar(r.posponerMin, { n: m })}`, () => {
-            void api()
-              .agenda.posponer(a.id, m)
-              .catch(() => undefined);
-            n.destroy();
+            ordenar(
+              () => api().agenda.posponer(a.id, m),
+              () => n.destroy(),
+            );
           }),
         ),
         boton(`${t.posponer} ${r.posponerHora}`, () => {
-          void api()
-            .agenda.posponer(a.id, 60)
-            .catch(() => undefined);
-          n.destroy();
+          ordenar(
+            () => api().agenda.posponer(a.id, 60),
+            () => n.destroy(),
+          );
         }),
         boton(t.descartar, () => {
-          void api()
-            .agenda.descartar(a.id)
-            .catch(() => undefined);
-          n.destroy();
+          ordenar(
+            () => api().agenda.descartar(a.id),
+            () => n.destroy(),
+          );
         }),
       ]),
     onClose: () => true,
@@ -141,10 +151,10 @@ function mostrarReloj(a: AvisoReloj): void {
         ...(alarma
           ? [
               boton(rellenar(t.posponerAlarma, { n: a.posponerMin ?? 10 }), () => {
-                void api()
-                  .reloj.posponerAlarma(a.id)
-                  .catch(() => undefined);
-                cerrar(n);
+                ordenar(
+                  () => api().reloj.posponerAlarma(a.id),
+                  () => cerrar(n),
+                );
               }),
             ]
           : []),
