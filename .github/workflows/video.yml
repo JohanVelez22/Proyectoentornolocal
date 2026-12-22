@@ -1,0 +1,57 @@
+# Video de presentación (rama temporal): voz, música y animación, todo generado aquí.
+name: Video de presentación
+
+on:
+  push:
+    branches: [video]
+  workflow_dispatch:
+
+jobs:
+  video:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Programas
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q ffmpeg fonts-inter
+          pip install -q piper-tts==1.3.0 numpy scipy
+          cd scripts/video && npm init -y >/dev/null && npm i -s playwright@1.57.0 && npx playwright install --with-deps chromium
+      - name: Capturas
+        run: |
+          mkdir -p scripts/video/img
+          cp docs/capturas/*.png scripts/video/img/
+          cp apps/desktop/resources/icono-mac.png scripts/video/img/icono.png
+      - name: Voces
+        working-directory: scripts/video
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_VOICE: ${{ vars.ELEVENLABS_VOICE }}
+        run: python audio.py voces
+      - name: Imagen
+        working-directory: scripts/video
+        run: node grabar.mjs imagen.mp4
+      - name: Mezcla y montaje
+        working-directory: scripts/video
+        run: |
+          mkdir -p salida
+          python audio.py mezcla voz
+          ffmpeg -y -loglevel error -i imagen.mp4 -i mezcla-voz.wav -map 0:v -map 1:a \
+            -c:v libx264 -preset slow -crf 21 -pix_fmt yuv420p \
+            -af loudnorm=I=-16:TP=-1.5:LRA=11 -c:a aac -b:a 192k -ar 48000 -shortest -movflags +faststart \
+            salida/WolfCore-Dev-presentacion.mp4
+          fin=$(python -c "import json;d=json.load(open('duraciones.json'));print(sum(d.values())-d['final']+2.2)")
+          ffmpeg -y -loglevel error -ss $fin -i imagen.mp4 -frames:v 1 -q:v 2 salida/portada.jpg
+          ls -la salida
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video
+          path: scripts/video/salida
+          retention-days: 14
