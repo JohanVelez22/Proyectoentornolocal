@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Add, FolderOpenOutline, Send, Sparkles, Stop, TrashOutline } from '@vicons/ionicons5';
 import { NAlert, NBadge, NButton, NIcon, NInput, NSpin, useDialog, useMessage } from 'naive-ui';
-import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { routerKey } from 'vue-router';
 import type {
   AsistenteDisponible,
@@ -16,6 +16,8 @@ import type {
 import { api } from '../../api';
 import { solicitudes } from '../../composables/solicitudes';
 import { useAccion } from '../../composables/useAccion';
+import { useDesplazamientoPegado } from '../../composables/useDesplazamientoPegado';
+import BotonIrAlFinal from '../BotonIrAlFinal.vue';
 import { idioma, localeIntl, textos } from '../../i18n';
 import { destinoIa } from '../../rutas';
 import { useSitios } from '../../stores/sitios';
@@ -182,11 +184,14 @@ const PASO: Record<PasoAgente['que'], string> = {
   omitir: t.pasoOmitir,
 };
 
-function bajar(): void {
-  void nextTick(() => {
-    const c = charla.value;
-    if (c) c.scrollTop = c.scrollHeight;
-  });
+/**
+ * Mientras el agente escribe, la charla sigue al final solo si la persona ya estaba abajo; si
+ * subió a leer se queda donde está y sale «Ir al final». Lo que envía ella o abrir otra sesión
+ * sí baja siempre.
+ */
+const desplazamiento = useDesplazamientoPegado(charla);
+function bajar(forzar = false): void {
+  void desplazamiento.seguir({ forzar });
 }
 
 async function cargarHistorial(): Promise<void> {
@@ -198,7 +203,7 @@ async function abrirSesion(id: string): Promise<void> {
   await ejecutar(`abrir:${id}`, async () => {
     sesion.value = await api().agente.sesion(id);
     pestana.value = 'cambios';
-    bajar();
+    bajar(true);
   });
 }
 function nueva(): void {
@@ -252,7 +257,7 @@ async function enviar(): Promise<void> {
   const id = crypto.randomUUID();
   enCurso.value = { id, peticion: pedido, pasos: [], dicho: '' };
   texto.value = '';
-  bajar();
+  bajar(true);
   // El núcleo quita las claves de lo que sale; aquí solo se le cuenta a la persona.
   if (sale.value)
     void api()
@@ -433,53 +438,67 @@ const fecha = (f: string): string =>
         </div>
       </div>
 
-      <div ref="charla" class="charla" role="log" :aria-label="t.historial" tabindex="0">
-        <div v-if="!sesion && !enCurso" class="inicio">
-          <span class="chispa" aria-hidden="true"
-            ><NIcon :size="22"><Sparkles /></NIcon
-          ></span>
-          <strong>{{ t.vacioTitulo }}</strong>
-          <p>{{ t.vacioTexto }}</p>
-          <button
-            v-for="e in [t.ejemplo1, t.ejemplo2, t.ejemplo3]"
-            :key="e"
-            type="button"
-            class="ejemplo"
-            @click="texto = e"
-          >
-            {{ e }}
-          </button>
-        </div>
-        <template v-for="(u, i) in sesion?.turnos ?? []" :key="i">
-          <p class="pregunta">{{ u.peticion }}</p>
-          <div class="respuesta">
-            <details v-if="u.pasos.length">
-              <summary>{{ u.motor }} · {{ t.pasos(u.pasos.length) }}</summary>
-              <ul class="pasos">
-                <li v-for="(p, k) in u.pasos" :key="k">
+      <div class="zona-charla">
+        <div
+          ref="charla"
+          class="charla"
+          role="log"
+          :aria-label="t.historial"
+          tabindex="0"
+          @scroll.passive="desplazamiento.alDesplazar"
+          @wheel.passive="desplazamiento.alRueda"
+        >
+          <div v-if="!sesion && !enCurso" class="inicio">
+            <span class="chispa" aria-hidden="true"
+              ><NIcon :size="22"><Sparkles /></NIcon
+            ></span>
+            <strong>{{ t.vacioTitulo }}</strong>
+            <p>{{ t.vacioTexto }}</p>
+            <button
+              v-for="e in [t.ejemplo1, t.ejemplo2, t.ejemplo3]"
+              :key="e"
+              type="button"
+              class="ejemplo"
+              @click="texto = e"
+            >
+              {{ e }}
+            </button>
+          </div>
+          <template v-for="(u, i) in sesion?.turnos ?? []" :key="i">
+            <p class="pregunta">{{ u.peticion }}</p>
+            <div class="respuesta">
+              <details v-if="u.pasos.length">
+                <summary>{{ u.motor }} · {{ t.pasos(u.pasos.length) }}</summary>
+                <ul class="pasos">
+                  <li v-for="(p, k) in u.pasos" :key="k">
+                    {{ PASO[p.que] }} <code>{{ p.detalle }}</code>
+                  </li>
+                </ul>
+              </details>
+              <small v-else>{{ u.motor }}</small>
+              <MarkdownChat v-if="u.respuesta" :texto="u.respuesta" />
+              <NAlert v-if="u.aMedias" type="warning">{{
+                u.archivos.length ? t.aMedias : t.nada
+              }}</NAlert>
+            </div>
+          </template>
+          <template v-if="enCurso">
+            <p class="pregunta">{{ enCurso.peticion }}</p>
+            <div class="respuesta" data-testid="agente-trabajando">
+              <ul v-if="enCurso.pasos.length" class="pasos">
+                <li v-for="(p, k) in enCurso.pasos" :key="k">
                   {{ PASO[p.que] }} <code>{{ p.detalle }}</code>
                 </li>
               </ul>
-            </details>
-            <small v-else>{{ u.motor }}</small>
-            <MarkdownChat v-if="u.respuesta" :texto="u.respuesta" />
-            <NAlert v-if="u.aMedias" type="warning">{{
-              u.archivos.length ? t.aMedias : t.nada
-            }}</NAlert>
-          </div>
-        </template>
-        <template v-if="enCurso">
-          <p class="pregunta">{{ enCurso.peticion }}</p>
-          <div class="respuesta" data-testid="agente-trabajando">
-            <ul v-if="enCurso.pasos.length" class="pasos">
-              <li v-for="(p, k) in enCurso.pasos" :key="k">
-                {{ PASO[p.que] }} <code>{{ p.detalle }}</code>
-              </li>
-            </ul>
-            <MarkdownChat v-if="enCurso.dicho" :texto="enCurso.dicho" />
-            <span class="espera" role="status"><NSpin :size="14" />{{ t.trabajando }}</span>
-          </div>
-        </template>
+              <MarkdownChat v-if="enCurso.dicho" :texto="enCurso.dicho" />
+              <span class="espera" role="status"><NSpin :size="14" />{{ t.trabajando }}</span>
+            </div>
+          </template>
+        </div>
+        <BotonIrAlFinal
+          :visible="desplazamiento.mostrarBoton.value"
+          @ir="desplazamiento.irAlFinal"
+        />
       </div>
 
       <div class="redactar">
@@ -691,6 +710,13 @@ small {
 }
 .nota p {
   margin: 0 0 var(--wc-esp-2);
+}
+.zona-charla {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
 }
 .charla {
   flex: 1;

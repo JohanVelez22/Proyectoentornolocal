@@ -26,20 +26,31 @@ export function useDesplazamientoPegado(
   const umbral = opciones.umbral ?? UMBRAL_PEGADO_PX;
   const pegado = ref(true);
   const nuevos = ref(0);
+  /** Última posición vista: subir (aunque sea un poco) suelta, aunque siga cerca del final. */
+  let ultimoTop = 0;
 
   const distanciaAlFinal = (z: HTMLElement): number =>
     z.scrollHeight - z.scrollTop - z.clientHeight;
 
   function bajar(z: HTMLElement): void {
     z.scrollTop = z.scrollHeight;
+    ultimoTop = z.scrollTop;
     pegado.value = true;
     nuevos.value = 0;
   }
 
+  /**
+   * Con el panel táctil o arrastrando la barra, cada paso hacia arriba es pequeño: sin mirar la
+   * dirección, la vista seguiría «cerca del final» y el siguiente trozo la volvería a bajar. Por
+   * eso subir suelta siempre; bajar hasta el umbral vuelve a pegarla.
+   */
   function alDesplazar(): void {
     const z = zona.value;
     if (!z) return;
-    pegado.value = distanciaAlFinal(z) <= umbral;
+    const distancia = distanciaAlFinal(z);
+    const subio = z.scrollTop < ultimoTop - 1;
+    ultimoTop = z.scrollTop;
+    pegado.value = subio ? distancia <= 1 : distancia <= umbral;
     if (pegado.value) nuevos.value = 0;
   }
 

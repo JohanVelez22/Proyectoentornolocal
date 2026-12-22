@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { Close, Copy, Pause, Play } from '@vicons/ionicons5';
 import { NButton, NIcon, useMessage } from 'naive-ui';
-import { nextTick, ref, watch } from 'vue';
+import { ref, watch } from 'vue';
+import { useDesplazamientoPegado } from '../../composables/useDesplazamientoPegado';
 import { api } from '../../api';
 import { textos } from '../../i18n';
 import { MAX_LINEAS_REGISTRO, type RegistroAbierto } from '../../stores/contenedores';
@@ -19,30 +20,19 @@ const t = textos.contenedores;
 const mensaje = useMessage();
 
 const caja = ref<HTMLElement | null>(null);
-const pegadoAlFinal = ref(true);
-
-function alDesplazar(): void {
-  const el = caja.value;
-  if (el) pegadoAlFinal.value = el.scrollHeight - el.scrollTop - el.clientHeight < 24;
-}
-
-async function alFinal(): Promise<void> {
-  await nextTick();
-  if (caja.value) caja.value.scrollTop = caja.value.scrollHeight;
-}
+/** Sigue el final mientras no se suba a leer (subir suelta siempre; «Ir al final» vuelve). */
+const desplazamiento = useDesplazamientoPegado(caja, { umbral: 24 });
+const alDesplazar = desplazamiento.alDesplazar;
 
 watch(
   () => props.registro.lineas.length,
-  () => {
-    if (pegadoAlFinal.value) void alFinal();
-  },
+  () => void desplazamiento.seguir(),
 );
 
 function alternarPausa(): void {
   if (props.registro.pausado) {
     emit('reanudar');
-    pegadoAlFinal.value = true;
-    void alFinal();
+    desplazamiento.irAlFinal();
   } else {
     emit('pausar');
   }
@@ -88,7 +78,12 @@ async function copiar(): Promise<void> {
         </NButton>
       </div>
     </div>
-    <div ref="caja" class="lineas" @scroll="alDesplazar">
+    <div
+      ref="caja"
+      class="lineas"
+      @scroll.passive="alDesplazar"
+      @wheel.passive="desplazamiento.alRueda"
+    >
       <div v-if="registro.lineas.length === 0 && !registro.fin" class="tenue">
         {{ t.registroEsperando }}
       </div>

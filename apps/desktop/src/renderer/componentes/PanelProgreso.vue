@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { nextTick, ref, watch } from 'vue';
+import { ref, watch } from 'vue';
+import { useDesplazamientoPegado } from '../composables/useDesplazamientoPegado';
 import { textos } from '../i18n';
+import BotonIrAlFinal from './BotonIrAlFinal.vue';
 import type { LineaRegistro } from '../stores/bd';
 
 /** Registro en vivo de la salida de una herramienta (psql, pg_restore, mysql, winget, nmake…). */
@@ -17,41 +19,35 @@ const props = withDefaults(
 
 const t = textos.bd.progreso;
 const caja = ref<HTMLElement | null>(null);
-/** Si el usuario subió para leer, no se le mueve la vista. */
-let pegadoAbajo = true;
-
-function alDesplazar(): void {
-  const el = caja.value;
-  if (!el) return;
-  pegadoAbajo = el.scrollHeight - el.scrollTop - el.clientHeight < 24;
-}
+/** Si el usuario subió para leer, no se le mueve la vista: «Ir al final» lo devuelve abajo. */
+const desplazamiento = useDesplazamientoPegado(caja, { umbral: 24 });
 
 watch(
   () => props.lineas.at(-1)?.n,
-  async () => {
-    if (!pegadoAbajo) return;
-    await nextTick();
-    const el = caja.value;
-    if (el) el.scrollTop = el.scrollHeight;
-  },
+  (n, antes) =>
+    void desplazamiento.seguir({ nuevos: n !== undefined && antes !== undefined ? n - antes : 0 }),
   { immediate: true },
 );
 </script>
 
 <template>
   <div class="panel">
-    <div
-      ref="caja"
-      class="registro"
-      role="log"
-      aria-live="polite"
-      :aria-label="etiqueta ?? t.titulo"
-      tabindex="0"
-      :style="{ maxHeight: `${alto}px` }"
-      @scroll="alDesplazar"
-    >
-      <div v-if="!lineas.length" class="vacio">{{ t.vacio }}</div>
-      <div v-for="l in lineas" :key="l.n" class="linea">{{ l.texto }}</div>
+    <div class="zona">
+      <div
+        ref="caja"
+        class="registro"
+        role="log"
+        aria-live="polite"
+        :aria-label="etiqueta ?? t.titulo"
+        tabindex="0"
+        :style="{ maxHeight: `${alto}px` }"
+        @scroll.passive="desplazamiento.alDesplazar"
+        @wheel.passive="desplazamiento.alRueda"
+      >
+        <div v-if="!lineas.length" class="vacio">{{ t.vacio }}</div>
+        <div v-for="l in lineas" :key="l.n" class="linea">{{ l.texto }}</div>
+      </div>
+      <BotonIrAlFinal :visible="desplazamiento.mostrarBoton.value" @ir="desplazamiento.irAlFinal" />
     </div>
     <small v-if="lineas.length >= limite" class="nota">{{ t.limitado(limite) }}</small>
   </div>
@@ -62,6 +58,9 @@ watch(
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+.zona {
+  position: relative;
 }
 .registro {
   min-height: 72px;

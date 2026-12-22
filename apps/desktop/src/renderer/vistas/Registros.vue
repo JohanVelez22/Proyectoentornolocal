@@ -21,7 +21,7 @@ import {
 } from 'naive-ui';
 import Desplegable from '../componentes/Desplegable.vue';
 import EstadoVacio from '../componentes/EstadoVacio.vue';
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
@@ -30,6 +30,7 @@ import { useRegistros } from '../stores/registros';
 import { useSitios } from '../stores/sitios';
 import { agruparFuentes, NIVELES_REGISTRO, type NivelRegistro } from '../utilidades/registros';
 import EnlaceManual from '../componentes/EnlaceManual.vue';
+import { useDesplazamientoPegado } from '../composables/useDesplazamientoPegado';
 
 const t = textos.registros;
 const route = useRoute();
@@ -41,8 +42,9 @@ const { ejecutar, ocupado } = useAccion();
 
 const opciones = computed(() => agruparFuentes(registros.fuentes, (id) => sitios.porId(id)));
 const caja = ref<HTMLElement | null>(null);
-/** Sigue el final mientras el usuario no suba a leer líneas anteriores. */
-const pegadoAlFinal = ref(true);
+/** Sigue el final mientras el usuario no suba a leer líneas anteriores (subir suelta siempre). */
+const desplazamiento = useDesplazamientoPegado(caja, { umbral: 24 });
+const pegadoAlFinal = desplazamiento.pegado;
 
 /** Colores por nivel del tema de Naive (siguen el tema claro u oscuro que esté activo). */
 const tema = useThemeVars();
@@ -71,22 +73,11 @@ onBeforeUnmount(() => {
 
 watch(
   () => registros.mostradas,
-  async () => {
-    if (!pegadoAlFinal.value) return;
-    await nextTick();
-    if (caja.value) caja.value.scrollTop = caja.value.scrollHeight;
-  },
+  () => void desplazamiento.seguir(),
 );
 
-function alDesplazar(): void {
-  const c = caja.value;
-  if (!c) return;
-  pegadoAlFinal.value = c.scrollHeight - c.scrollTop - c.clientHeight < 24;
-}
-function irAlFinal(): void {
-  pegadoAlFinal.value = true;
-  if (caja.value) caja.value.scrollTop = caja.value.scrollHeight;
-}
+const alDesplazar = desplazamiento.alDesplazar;
+const irAlFinal = desplazamiento.irAlFinal;
 
 function copiar(): void {
   const lineas = registros.visibles.map((l) => l.texto);
@@ -249,7 +240,8 @@ function cambiarNiveles(v: (string | number)[]): void {
           :style="coloresNivel"
           tabindex="0"
           :aria-label="t.titulo"
-          @scroll="alDesplazar"
+          @scroll.passive="alDesplazar"
+          @wheel.passive="desplazamiento.alRueda"
         ><template v-if="registros.mostradas.length"><span
             v-for="f in registros.mostradas"
             :key="f.seq"

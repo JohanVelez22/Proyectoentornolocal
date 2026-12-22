@@ -10,12 +10,14 @@ import {
   StopCircleOutline,
 } from '@vicons/ionicons5';
 import { NButton, NIcon } from 'naive-ui';
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import type { EjecutorPruebas, EstadoPruebas, ResultadoPruebas, Sitio } from '../../shared/api';
 import { api } from '../api';
 import { solicitudes } from '../composables/solicitudes';
 import { useAccion } from '../composables/useAccion';
+import { useDesplazamientoPegado } from '../composables/useDesplazamientoPegado';
+import BotonIrAlFinal from './BotonIrAlFinal.vue';
 import { localeIntl, textos } from '../i18n';
 import { mensajeDeError } from '../utilidades/errores';
 import { destinoVersion } from '../utilidades/foco';
@@ -170,10 +172,10 @@ watch(
   },
 );
 
+/** La salida sigue al final solo si la persona no subió a leer (subir suelta siempre). */
+const desplazamiento = useDesplazamientoPegado(salida, { umbral: 24 });
 async function bajarAlFinal(): Promise<void> {
-  await nextTick();
-  const el = salida.value;
-  if (el) el.scrollTop = el.scrollHeight;
+  await desplazamiento.seguir();
 }
 
 let baja: (() => void) | null = null;
@@ -466,15 +468,22 @@ function cancelar(): void {
           </NButton>
         </div>
 
-        <pre
-          v-if="lineas.length || corriendo"
-          ref="salida"
-          class="salida"
-          tabindex="0"
-          :aria-label="t.salida"
-          :aria-busy="corriendo"
-          data-testid="pruebas-salida"
-          >{{ lineas.length ? lineas.join('\n') : t.sinSalida }}</pre>
+        <div v-if="lineas.length || corriendo" class="zona-salida">
+          <pre
+            ref="salida"
+            class="salida"
+            tabindex="0"
+            :aria-label="t.salida"
+            :aria-busy="corriendo"
+            data-testid="pruebas-salida"
+            @scroll.passive="desplazamiento.alDesplazar"
+            @wheel.passive="desplazamiento.alRueda"
+            >{{ lineas.length ? lineas.join('\n') : t.sinSalida }}</pre>
+          <BotonIrAlFinal
+            :visible="desplazamiento.mostrarBoton.value"
+            @ir="desplazamiento.irAlFinal"
+          />
+        </div>
         <small class="tenue">{{ t.enmascarado }}</small>
       </template>
     </div>
@@ -482,6 +491,9 @@ function cancelar(): void {
 </template>
 
 <style scoped>
+.zona-salida {
+  position: relative;
+}
 .pruebas {
   font-size: var(--wc-texto-sm);
 }
