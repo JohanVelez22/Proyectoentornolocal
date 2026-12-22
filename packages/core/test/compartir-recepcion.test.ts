@@ -83,6 +83,9 @@ const subir = (
     cuerpo: datos,
   });
 
+/** Un disco con sitio de sobra: las pruebas no dependen de lo lleno que esté el del equipo. */
+const espacioLibre = async () => ({ libre: 500 * 1024 ** 3, total: 1000 * 1024 ** 3 });
+
 async function iniciar(
   maxArchivo = 1000,
   maxTotal = 5000,
@@ -97,6 +100,7 @@ async function iniciar(
     recepcion: {
       maxArchivo,
       maxTotal,
+      espacioLibre,
       alRecibido: (r) => recibidos.push(r),
       alTope: () => topes++,
     },
@@ -297,6 +301,7 @@ describe('servidor de recepción', () => {
       recepcion: {
         maxArchivo: 100,
         maxTotal: 100,
+        espacioLibre,
         alRecibido: () => undefined,
         alTope: () => undefined,
       },
@@ -333,6 +338,7 @@ describe('marca de «llegado de internet» (Mark-of-the-Web)', () => {
       recepcion: {
         maxArchivo: 100,
         maxTotal: 1000,
+        espacioLibre,
         alRecibido: (r) => anotados.push(r),
         alTope: () => undefined,
         marcar: async (ruta) => {
@@ -397,6 +403,7 @@ describe('revisión de seguridad (G5a)', () => {
       recepcion: {
         maxArchivo: 1000,
         maxTotal: 5000,
+        espacioLibre,
         alRecibido: (r) => recibidos.push(r),
         alTope: () => topes++,
         ...rec,

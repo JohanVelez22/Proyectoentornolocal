@@ -22,6 +22,12 @@ import {
 import type { AccesoCompartido } from '../src/compartir/servidor';
 import { esErrorWolf } from '../src/errores';
 
+/** Un disco con sitio de sobra: las pruebas no dependen de lo lleno que esté el del equipo. */
+vi.mock('node:fs/promises', async (original) => ({
+  ...(await original<typeof import('node:fs/promises')>()),
+  statfs: async () => ({ bsize: 4096, bavail: 1e9, blocks: 2e9 }),
+}));
+
 /**
  * El túnel es SIMULADO: nunca se abre uno real ni se publica nada. El servidor sí escucha, pero en
  * 127.0.0.1 con un puerto aleatorio y sobre carpetas temporales con archivos falsos.
@@ -305,6 +311,8 @@ describe('ciclo de vida', () => {
   it('dejar de compartir mientras el túnel se abre no deja nada abierto', async () => {
     let soltar!: () => void;
     const espera = new Promise<void>((r) => (soltar = r));
+    let abriendo!: () => void;
+    const seAbre = new Promise<void>((r) => (abriendo = r));
     const deps = DEPS();
     const abierto = { cerrado: 0 };
     c = new Compartir({
@@ -312,6 +320,7 @@ describe('ciclo de vida', () => {
       tunel: async (_p, _pr, _al, senal) => {
         // Un túnel que se abría cuando llega la cancelación: termina de abrirse y hay que cerrarlo.
         senal.addEventListener('abort', () => soltar());
+        abriendo();
         await espera;
         return {
           url: 'https://x.trycloudflare.com',
@@ -322,7 +331,7 @@ describe('ciclo de vida', () => {
       },
     });
     const p = iniciar();
-    await new Promise((r) => setTimeout(r, 30));
+    await seAbre;
     await c.detener();
     soltar();
     await p;
