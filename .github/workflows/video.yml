@@ -22,7 +22,7 @@ jobs:
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q ffmpeg fonts-inter
-          pip install -q piper-tts==1.3.0 numpy scipy faster-whisper requests
+          pip install -q piper-tts==1.3.0 numpy scipy faster-whisper requests edge-tts
           cd scripts/video && npm init -y >/dev/null && npm i -s playwright@1.57.0 && npx playwright install --with-deps chromium
       - name: Capturas
         run: |
@@ -34,8 +34,7 @@ jobs:
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           ELEVENLABS_VOICE: ${{ vars.ELEVENLABS_VOICE }}
-          ELEVEN_MODELOS: eleven_multilingual_v2
-          ELEVEN_VOCES: Alejandro:Fn8ZcuyNYI4qImgQ2yuH,Jaider:rpqlUOplj0Q0PIilat8h,Juan:tnBkvv65Q7ApopoTflpb,Mikel:OYIb9zSloh1QDbhBhVWt
+          EDGE_VOZ: es-CO-GonzaloNeural
         run: python audio.py voces
       - name: Imagen
         working-directory: scripts/video

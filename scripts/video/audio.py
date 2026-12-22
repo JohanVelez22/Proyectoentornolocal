@@ -174,6 +174,27 @@ def voces_eleven(guion):
     return mejores[2]
 
 
+def voces_edge(guion, voz):
+    """Voz neuronal nativa en español (Microsoft), por edge-tts."""
+    import asyncio, subprocess, edge_tts
+    from faster_whisper import WhisperModel
+    oido = WhisperModel('small', device='cpu', compute_type='int8')
+    carpeta = AQUI / 'voces' / 'voz'
+    carpeta.mkdir(parents=True, exist_ok=True)
+    largos = {}
+    for e in guion:
+        mp3 = carpeta / (e['id'] + '.mp3')
+        asyncio.run(edge_tts.Communicate(hablado(e), voz, rate='+6%', pitch='-2Hz').save(str(mp3)))
+        tmp = carpeta / (e['id'] + '-orig.wav')
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(mp3), '-ac', '1', '-ar', str(SR), str(tmp)], check=True)
+        largos[e['id']] = recorta(tmp, carpeta / (e['id'] + '.wav'))
+        a16 = resample_poly(leer(tmp)[0], 1, SR // 16000).astype(np.float32)
+        oye = ' '.join(x.text for x in oido.transcribe(a16, language='es', beam_size=5)[0]).strip()
+        print(f'  [{voz}] {e["id"]}: {largos[e["id"]]:.1f} s | oye: {oye}')
+    print('VOZ ELEGIDA:', voz)
+    return largos
+
+
 def recorta(origen, destino):
     x, sr = leer(origen)
     g = math.gcd(SR, sr)
@@ -190,6 +211,9 @@ def recorta(origen, destino):
 def voces():
     import os
     guion = json.loads((AQUI / 'guion.json').read_text('utf8'))
+    if os.environ.get('EDGE_VOZ'):
+        guardar_duraciones(guion, voces_edge(guion, os.environ['EDGE_VOZ']))
+        return
     if os.environ.get('ELEVENLABS_API_KEY'):
         largos = voces_eleven(guion)
         guardar_duraciones(guion, largos)
