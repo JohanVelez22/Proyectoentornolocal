@@ -39,6 +39,11 @@ export const editoresFr: TextosEditores = {
       "Le texte contient des caractères que l'ANSI (Windows-1252) ne peut pas enregistrer : utilisez UTF-8.",
     'editor.destino_existe':
       'Ce fichier existe déjà : confirmez son remplacement (une copie préalable sera créée).',
+    'editor.carpeta_no_elegida':
+      'Ouvrez d’abord le dossier dans l’éditeur (avec « Ouvrir un dossier » ou depuis un projet).',
+    'editor.fuera_de_carpeta':
+      'Ce chemin sort du dossier ouvert (par un lien) : l’éditeur ne l’ouvre pas.',
+    'editor.carpeta_ilegible': 'Impossible de lire le dossier ({codigo}).',
     'editor.extension_invalida': "Le nom du fichier n'est pas valide.",
   },
   pdf: {
@@ -268,6 +273,33 @@ export const editoresFr: TextosEditores = {
       seleccion: (n: number) =>
         n === 1 ? '1 caractère sélectionné' : `${n} caractères sélectionnés`,
       lineas: (n: number) => (n === 1 ? '1 ligne' : `${n} lignes`),
+    },
+    ide: {
+      explorador: 'Explorateur',
+      abrirCarpeta: 'Ouvrir un dossier…',
+      abrirProyecto: 'Dossier d’un projet',
+      sinCarpeta: 'Ouvrez un dossier, ou celui d’un projet, pour voir ici ses fichiers.',
+      cerrarCarpeta: 'Fermer le dossier',
+      actualizar: 'Actualiser',
+      plegarCarpetas: 'Replier tous les dossiers',
+      verOcultas: 'Afficher node_modules, .git, vendor…',
+      carpetaVacia: 'Dossier vide',
+      cargando: 'Chargement…',
+      mostrarPanel: 'Afficher l’explorateur',
+      ocultarPanel: 'Masquer l’explorateur',
+      anchoPanel: 'Largeur de l’explorateur',
+      irAArchivo: 'Aller au fichier…',
+      irAArchivoAyuda: 'Tapez une partie du nom du fichier',
+      sinResultados: 'Aucun fichier ne correspond.',
+      indexando: 'Recherche des fichiers…',
+      indiceTruncado: 'Le dossier est très volumineux : la recherche n’en couvre qu’une partie.',
+      sinCarpetaBuscar: 'Ouvrez un dossier pour rechercher ses fichiers par nom.',
+      migas: 'Chemin du fichier',
+      arbol: 'Fichiers du dossier',
+      atajos:
+        'Ctrl+S enregistrer · Ctrl+P aller au fichier · Ctrl+W fermer l’onglet · Ctrl+Tab changer d’onglet',
+      ocultas: (n: number) => (n === 1 ? '1 élément masqué' : `${n} éléments masqués`),
+      truncado: (n: number) => `Seules les ${n} premières entrées sont affichées.`,
     },
   },
 };

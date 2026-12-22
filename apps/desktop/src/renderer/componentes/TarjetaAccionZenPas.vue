@@ -8,6 +8,7 @@ import {
   BuildOutline,
   CalendarOutline,
   Checkmark,
+  ConstructOutline,
   DocumentTextOutline,
   NotificationsOutline,
   ServerOutline,
@@ -20,6 +21,7 @@ import type { AccionZenPas } from '@pel/core';
 import { formatearFecha, formatearHora, textos } from '../i18n';
 import { useLoQueHay } from '../composables/useLoQueHay';
 import { useServicios } from '../stores/servicios';
+import { solicitudes } from '../composables/solicitudes';
 import { destinoDe, pedirHerramienta } from '../utilidades/accionesZenPas';
 import { destinoInstalar, destinoServicio } from '../utilidades/foco';
 import type { PropuestaZenPas } from '../utilidades/propuestas';
@@ -39,6 +41,7 @@ const ICONOS: Record<AccionZenPas['tipo'], Component> = {
   nota: DocumentTextOutline,
   herramienta: BuildOutline,
   servicio: ServerOutline,
+  reparar: ConstructOutline,
 };
 const a = computed(() => props.propuesta.accion);
 const destino = computed(() => destinoDe(a.value));
@@ -102,6 +105,8 @@ const titulo = computed(() => {
       return x.titulo || x.cuerpo.slice(0, 60);
     case 'herramienta':
       return destino.value.ruta.split(' › ').at(-1) ?? x.id;
+    case 'reparar':
+      return x.dominio;
     default:
       return `${t.operaciones[x.operacion]} ${servicio.value?.nombre ?? x.id}`;
   }
@@ -123,6 +128,11 @@ const boton = computed(() =>
 
 function ver(): void {
   const d = destino.value;
+  if (d.proyecto) {
+    solicitudes.proyecto = { id: d.proyecto, accion: 'comprobar' };
+    void router.push({ name: 'proyectos' });
+    return;
+  }
   if (d.servicio) {
     void router.push(destinoServicio(d.servicio));
     return;

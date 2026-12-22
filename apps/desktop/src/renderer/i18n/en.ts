@@ -446,6 +446,8 @@ export const en: Textos = {
         'An organization policy sets the PowerShell execution policy: it cannot be changed from here.',
       'herramientas.fuente_fallo':
         'The font could not be installed. Check your internet connection and try again.',
+      'doctor.puerto_huerfano':
+        'Port {puerto} of {servicio} is held by a leftover WolfCore Dev process ({proceso}).',
       'doctor.puerto_mismo':
         '{servicio} is already running outside WolfCore Dev ({programa}). You can use it as it is, or close it so WolfCore Dev manages it.',
       'herramientas.mejora_sin_gpu':
@@ -1381,6 +1383,7 @@ export const en: Textos = {
         'No rule was changed: they no longer match what was shown, or they could not be changed.',
       'doctor.firewall_registro_fallido':
         'The copy of the rules could not be saved to the protected registry key HKLM\\SOFTWARE\\WolfCoreDev\\Cortafuegos: nothing was changed.',
+      'doctor.proyecto_con_fallos': "Project {proyecto} can't open: {detalle}.",
       'doctor.servicio_en_error': '{servicio} is in an error state.',
       'doctor.revision_fallida': 'The {revision} check could not be completed.',
       'doctor.confirmacion_requerida': 'Confirm the fix before applying it.',
@@ -1557,6 +1560,7 @@ export const en: Textos = {
       'xdebug.sin_configurar': 'Set up Xdebug on the site before generating launch.json.',
       'nginx.sitio_no_existe': 'That site no longer exists.',
       'nginx.texto_invalido': 'The vhost text is too long, empty or has control characters.',
+      'sitios.config_rechazada': 'Nginx rejected the regenerated configuration: {detalle}',
       'nginx.sintaxis': 'Line {linea}: {detalle}. Nothing was changed.',
       'nginx.directiva_prohibida':
         'Line {linea}: “{directiva}” is not allowed in a site vhost (it could affect other sites or files outside the project). Nothing was changed.',
@@ -8039,6 +8043,18 @@ export const en: Textos = {
         arreglo:
           'Close that program if you do not need it or, if you do, move the WolfCore Dev port to a free one with this notice’s repair (the other program is not touched).',
       },
+      proyecto: {
+        significa:
+          "The project asks for a version that isn't installed, or one of its processes stopped with an error, so it doesn't open in the browser.",
+        arreglo:
+          'Use the repair: WolfCore Dev installs the version with its official checksum, starts what the project needs, starts its processes and checks that it opens. If something still fails, the link to the project takes you to its card.',
+      },
+      puertoHuerfano: {
+        significa:
+          'A WolfCore Dev process (from its own data folder) stayed open after an abrupt shutdown and holds the port, so the service cannot use it.',
+        arreglo:
+          'Click Repair: WolfCore Dev closes that leftover process and starts the service again.',
+      },
       puertoMismo: {
         significa:
           'The service is already running outside WolfCore Dev (you or another tool started it): it works, but WolfCore Dev does not manage it. This is not a fault.',
@@ -8186,12 +8202,15 @@ export const en: Textos = {
       path: 'User PATH',
       vcredist: 'Visual C++',
       discos: 'Disk health',
+      proyectos: 'Projects',
       'enlazador-msvc': 'C++ linker',
       antivirus: 'Antivirus',
       firewall: 'Firewall',
       servicios: 'Services',
     },
     reparaciones: {
+      cerrar_huerfano:
+        'Close that leftover WolfCore Dev process and start the service again. No other program is touched.',
       cambiar_puerto:
         'Change the WolfCore Dev port to a free one. The other program is not touched.',
       puerto_manual:
@@ -8210,6 +8229,8 @@ export const en: Textos = {
         'Another tool comes first in PATH. WolfCore Dev does not remove it: move it if you need to.',
       instalar_vcredist:
         'Install Visual C++ 2015+ x64 with winget. The Microsoft installer asks for its own permission.',
+      instalar_build_tools_auto:
+        'Install the Visual Studio Build Tools with the C++ tools (using winget): they take several GB and Windows will ask for administrator permission.',
       instalar_build_tools:
         'Install the Visual Studio Build Tools (with the C++ tools) using the command shown: they take several GB and ask for administrator permission, so it is up to you.',
       antivirus:
@@ -8218,6 +8239,8 @@ export const en: Textos = {
         'Remove those inbound firewall rules, one by one and by their exact name. A copy is saved first in the protected registry key HKLM\\SOFTWARE\\WolfCoreDev\\Cortafuegos so they can be recreated. Rules of other programs are never touched.',
       firewall_restaurar:
         'Recreate the rules you tick, with the same program, profile, protocol, ports and addresses that are shown, from the protected copy (not from the file in etc/). Those programs will be able to accept network connections again.',
+      reparar_proyecto:
+        "Repair the project: install what's missing, start what it needs and check that it opens.",
       reintentar_servicio: 'Start the service again.',
       firefox_confianza:
         'Add to the user.js of each Firefox profile the preference that trusts the Windows authority, with a copy first. prefs.js is not touched and open profiles are skipped.',
@@ -10817,7 +10840,7 @@ export const en: Textos = {
       sinModelo:
         'To answer I need an AI model, and none is available right now. Option 1 (local and private): turn on Ollama in Services and install a model in AI › Local models (for example, llama3.2). Option 2: choose a cloud provider in the selector below.',
     },
-    titulo: 'Assistant',
+    titulo: 'Zen-Pas Assistant',
     abrir: 'Open Zen-Pas, the assistant',
     cerrar: 'Close Zen-Pas',
     ayudaMover: 'Drag it or use the arrow keys to move it; Esc closes the panel',

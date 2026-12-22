@@ -18,6 +18,7 @@ export const IDS_REVISION = [
   'antivirus',
   'firewall',
   'servicios',
+  'proyectos',
   'discos',
   'virtualizacion',
 ] as const;
@@ -177,6 +178,19 @@ export interface DepsDoctor {
   /** ¿Hay algún toolchain de Rust instalado? Sin él no se revisa el enlazador MSVC. */
   rustInstalado?(): Promise<boolean>;
   reintentarServicio(id: string): Promise<void>;
+  /** Instala las Build Tools de Visual Studio con winget (admin). Sin ella, el enlazador solo informa. */
+  instalarBuildTools?(): Promise<{ ok: boolean }>;
+  /**
+   * Proyectos con lo que les impide abrir (versiones que faltan, procesos en error) y su
+   * reparación de un clic. Sin ella, no se revisan.
+   */
+  proyectos?: {
+    listar(): Promise<
+      { id: string; dominio: string; faltan: string[]; procesosEnError: string[] }[]
+    >;
+    /** Repara el proyecto: ok si al terminar ya abre; si no, el código del paso que falló. */
+    reparar(id: string): Promise<ResultadoReparacion>;
+  };
   /** Confianza de la CA fuera del almacén de Windows (Firefox). Sin ella, no se revisa. */
   confianza?: {
     caCreada(): boolean;

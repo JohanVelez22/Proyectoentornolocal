@@ -29,7 +29,10 @@ export async function puertosDeServicios(d: DepsDoctor): Promise<PuertoServicio[
 
 /** PIDs de WolfCore Dev: la app, los servicios supervisados y todos sus descendientes. */
 export async function pidsPropios(d: DepsDoctor): Promise<Set<number>> {
-  const raiz = (await d.servicios()).map((s) => s.pid).filter((p): p is number => p !== null);
+  // Todos los procesos de cada servicio (PHP tiene uno por trabajador, cada uno en su puerto).
+  const raiz = (await d.servicios())
+    .flatMap((s) => [s.pid, ...(s.pids ?? [])])
+    .filter((p): p is number => p !== null);
   const res = new Set<number>([process.pid, ...raiz]);
   try {
     for (const hijos of (await d.plataforma.descendientes(raiz)).values()) {

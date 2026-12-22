@@ -388,6 +388,8 @@ export const nlExtra: TextosParciales = {
         'Een organisatiebeleid bepaalt het uitvoeringsbeleid van PowerShell: het kan hier niet worden gewijzigd.',
       'herramientas.fuente_fallo':
         'Het lettertype kon niet worden geïnstalleerd. Controleer uw internetverbinding en probeer het opnieuw.',
+      'doctor.puerto_huerfano':
+        'Poort {puerto} van {servicio} wordt bezet door een achtergebleven WolfCore Dev-proces ({proceso}).',
       'doctor.puerto_mismo':
         '{servicio} draait al buiten WolfCore Dev ({programa}). U kunt het ongewijzigd gebruiken of sluiten, zodat WolfCore Dev het beheert.',
       'respaldo_nube.carpeta_invalida':
@@ -4196,6 +4198,17 @@ export const nlExtra: TextosParciales = {
         arreglo:
           'Sluit dat programma als u het niet nodig hebt of verplaats, als u het wel nodig hebt, de poort van WolfCore Dev naar een vrije poort met de reparatie van deze melding (het andere programma wordt niet aangeraakt).',
       },
+      proyecto: {
+        significa:
+          'Het project vraagt om een versie die niet is geïnstalleerd, of een van zijn processen is met een fout gestopt, dus het opent niet in de browser.',
+        arreglo:
+          'Gebruik de reparatie: WolfCore Dev installeert de versie met de officiële checksum, start wat het project nodig heeft, start de processen en controleert of het opent. Mislukt er nog iets, dan brengt de link naar het project u naar de kaart ervan.',
+      },
+      puertoHuerfano: {
+        significa:
+          'Een WolfCore Dev-proces (uit de eigen gegevensmap) bleef open na een abrupte afsluiting en houdt de poort vast, dus de dienst kan hem niet gebruiken.',
+        arreglo: 'Klik op Repareren: WolfCore Dev sluit dat proces en start de dienst opnieuw.',
+      },
       puertoMismo: {
         significa:
           'De dienst draait al buiten WolfCore Dev (u of een ander hulpprogramma heeft hem gestart): hij werkt, maar WolfCore Dev beheert hem niet. Dit is geen storing.',
@@ -5799,7 +5812,7 @@ export const nlExtra: TextosParciales = {
       sinModelo:
         'Om te antwoorden heb ik een AI-model nodig en er is er nu geen beschikbaar. Optie 1 (lokaal en privé): schakel Ollama in bij Services en installeer een model bij AI › Lokale modellen (bijvoorbeeld llama3.2). Optie 2: kies hieronder een cloudprovider.',
     },
-    titulo: 'Assistent',
+    titulo: 'Zen-Pas-assistent',
     abrir: 'Zen-Pas, de assistent, openen',
     cerrar: 'Zen-Pas sluiten',
     ayudaMover:

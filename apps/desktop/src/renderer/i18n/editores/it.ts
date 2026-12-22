@@ -38,6 +38,11 @@ export const editoresIt: TextosEditores = {
       'Il testo contiene caratteri che ANSI (Windows-1252) non può salvare: usi UTF-8.',
     'editor.destino_existe':
       'Questo file esiste già: confermi la sostituzione (verrà creata una copia preliminare).',
+    'editor.carpeta_no_elegida':
+      'Apri prima la cartella nell’editor (con «Apri cartella» o da un progetto).',
+    'editor.fuera_de_carpeta':
+      'Quel percorso esce dalla cartella aperta (tramite un collegamento): l’editor non lo apre.',
+    'editor.carpeta_ilegible': 'Impossibile leggere la cartella ({codigo}).',
     'editor.extension_invalida': 'Il nome del file non è valido.',
   },
   pdf: {
@@ -266,6 +271,32 @@ export const editoresIt: TextosEditores = {
       seleccion: (n: number) =>
         n === 1 ? '1 carattere selezionato' : `${n} caratteri selezionati`,
       lineas: (n: number) => (n === 1 ? '1 riga' : `${n} righe`),
+    },
+    ide: {
+      explorador: 'Esplora risorse',
+      abrirCarpeta: 'Apri cartella…',
+      abrirProyecto: 'Cartella di un progetto',
+      sinCarpeta: 'Apri una cartella, o quella di un progetto, per vederne qui i file.',
+      cerrarCarpeta: 'Chiudi la cartella',
+      actualizar: 'Aggiorna',
+      plegarCarpetas: 'Comprimi tutte le cartelle',
+      verOcultas: 'Mostra node_modules, .git, vendor…',
+      carpetaVacia: 'Cartella vuota',
+      cargando: 'Caricamento…',
+      mostrarPanel: 'Mostra esplora risorse',
+      ocultarPanel: 'Nascondi esplora risorse',
+      anchoPanel: 'Larghezza di esplora risorse',
+      irAArchivo: 'Vai al file…',
+      irAArchivoAyuda: 'Scrivi parte del nome del file',
+      sinResultados: 'Nessun file corrisponde.',
+      indexando: 'Ricerca dei file…',
+      indiceTruncado: 'La cartella è molto grande: la ricerca ne copre solo una parte.',
+      sinCarpetaBuscar: 'Apri una cartella per cercarne i file per nome.',
+      migas: 'Percorso del file',
+      arbol: 'File della cartella',
+      atajos: 'Ctrl+S salva · Ctrl+P vai al file · Ctrl+W chiudi scheda · Ctrl+Tab cambia scheda',
+      ocultas: (n: number) => (n === 1 ? '1 elemento nascosto' : `${n} elementi nascosti`),
+      truncado: (n: number) => `Sono mostrate solo le prime ${n} voci.`,
     },
   },
 };

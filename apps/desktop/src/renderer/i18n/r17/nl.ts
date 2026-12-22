@@ -15,8 +15,10 @@ export const r17Nl: TextosR17 = {
       nota: 'Notitie',
       herramienta: 'Hulpmiddel openen',
       servicio: 'Service',
+      reparar: 'Project repareren',
     },
     hacer: {
+      reparar: 'Repareren',
       recordatorio: 'Herinnering maken',
       evento: 'Afspraak maken',
       alarma: 'Wekker maken',

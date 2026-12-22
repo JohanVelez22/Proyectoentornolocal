@@ -15,8 +15,10 @@ export const r17Zh: TextosR17 = {
       nota: '笔记',
       herramienta: '打开工具',
       servicio: '服务',
+      reparar: '修复项目',
     },
     hacer: {
+      reparar: '修复',
       recordatorio: '创建提醒',
       evento: '创建事件',
       alarma: '创建闹钟',

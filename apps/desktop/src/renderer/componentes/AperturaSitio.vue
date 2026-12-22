@@ -1,7 +1,12 @@
 <script setup lang="ts">
-import { ChatbubbleEllipsesOutline } from '@vicons/ionicons5';
+import {
+  ChatbubbleEllipsesOutline,
+  CheckmarkCircle,
+  CloseCircle,
+  ConstructOutline,
+} from '@vicons/ionicons5';
 import { NAlert, NButton, NIcon, NSpin } from 'naive-ui';
-import type { BloqueoSitio, ComprobacionSitio } from '@pel/core';
+import type { BloqueoSitio, ComprobacionSitio, ResultadoRepararProyecto } from '@pel/core';
 import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { api } from '../api';
@@ -11,11 +16,13 @@ import { textos } from '../i18n';
 import { useLobo } from '../stores/lobo';
 import { useSitios } from '../stores/sitios';
 import { prepararPregunta } from '../utilidades/ayudaError';
+import { mensajeDeError } from '../utilidades/errores';
 import { accionDeCausa, claveBloqueo, textoBloqueo } from '../utilidades/aperturaSitio';
 
 /**
- * ¿Abre el sitio? Pide su página y, si algo lo impide, dice qué es, ofrece el arreglo y deja
- * preguntarle a Zen-Pas. Lo usan los dos asistentes al terminar y «Comprobar si abre».
+ * ¿Abre el sitio? Pide su página y, si algo lo impide, dice qué es y ofrece el arreglo de cada
+ * cosa y «Reparar todo» (instala lo que falta, regenera, enciende y vuelve a comprobar, lo mismo
+ * que Zen-Pas). Lo usan los asistentes al terminar, «Comprobar si abre» y Revisar.
  */
 const props = defineProps<{ sitioId: string }>();
 const emit = defineEmits<{
@@ -31,8 +38,12 @@ const sitios = useSitios();
 const { ejecutar } = useAccion();
 
 const resultado = ref<ComprobacionSitio | null>(null);
+/** La comprobación misma falló: se dice por qué y se ofrece reintentar, reparar o preguntar. */
+const errorComprobar = ref<string | null>(null);
 const comprobando = ref(false);
 const arreglando = ref<string | null>(null);
+const reparando = ref(false);
+const reparacion = ref<ResultadoRepararProyecto | null>(null);
 let turno = 0;
 
 const sitio = computed(() => sitios.porId(props.sitioId));
@@ -48,9 +59,15 @@ async function comprobar(): Promise<void> {
   comprobando.value = true;
   try {
     const r = await api().primerosPasos.comprobarSitio(props.sitioId);
-    if (n === turno) resultado.value = r;
-  } catch {
-    if (n === turno) resultado.value = null;
+    if (n === turno) {
+      resultado.value = r;
+      errorComprobar.value = null;
+    }
+  } catch (e) {
+    if (n === turno) {
+      resultado.value = null;
+      errorComprobar.value = mensajeDeError(e);
+    }
   } finally {
     if (n === turno) comprobando.value = false;
   }
@@ -64,6 +81,7 @@ const procesoDelSitio = computed(
 /** Texto del botón que arregla el bloqueo (null: no hay un arreglo de un clic). */
 function etiquetaArreglo(b: BloqueoSitio): string | null {
   if (b.tipo === 'servicio_apagado') return tf.encender;
+  if (b.tipo === 'falta_version') return t.instalar;
   if (b.tipo === 'ca') return textos.primerosPasos.https.instalar;
   if (b.tipo === 'puerto' || b.tipo === 'no_responde') return t.acciones.servicios;
   const a = accionDeCausa(b.causa);
@@ -82,6 +100,8 @@ function irAServicios(): void {
 }
 
 async function arreglar(b: BloqueoSitio): Promise<void> {
+  // Instalar la versión que falta es parte de «Reparar»: instala, regenera y enciende.
+  if (b.tipo === 'falta_version') return reparar();
   const accion =
     b.tipo === 'respuesta'
       ? accionDeCausa(b.causa)
@@ -104,26 +124,108 @@ async function arreglar(b: BloqueoSitio): Promise<void> {
   await comprobar();
 }
 
-/** Deja escrita la pregunta en Zen-Pas, sin enviarla. */
+/** «Reparar todo»: el mismo arreglo de un clic que Zen-Pas, Revisar y el Doctor. */
+async function reparar(): Promise<void> {
+  if (reparando.value) return;
+  reparando.value = true;
+  reparacion.value = null;
+  try {
+    const r = await ejecutar('reparar', () => api().primerosPasos.reparar(props.sitioId));
+    if (r) {
+      reparacion.value = r;
+      resultado.value = r.comprobacion;
+      errorComprobar.value = null;
+    }
+  } finally {
+    reparando.value = false;
+  }
+}
+
+/** Se ofrece cuando hay algo que un clic puede arreglar (no un puerto ajeno ni el código). */
+const reparable = computed(() =>
+  (resultado.value?.bloqueos ?? []).some(
+    (b) =>
+      b.tipo === 'servicio_apagado' ||
+      b.tipo === 'falta_version' ||
+      b.tipo === 'no_responde' ||
+      (b.tipo === 'respuesta' && (b.causa === 'proceso' || b.causa === 'sitio_desconocido')),
+  ),
+);
+
+const textoPaso = (p: ResultadoRepararProyecto['pasos'][number]): string => {
+  const base =
+    p.accion === 'configuracion' ? t.pasos.configuracion : `${t.pasos[p.accion]} ${p.nombre}`;
+  return p.ok || !p.error ? base : `${p.nombre}: ${mensajeDeError(p.error)}`;
+};
+
+/** Deja escrita la pregunta en Zen-Pas, con lo que ya se intentó, y abre su panel. */
 function preguntar(): void {
   const r = resultado.value;
-  if (!r) return;
+  if (!r && !errorComprobar.value) return;
+  const intentado = (reparacion.value?.pasos ?? []).map(textoPaso).join('; ');
+  const visto = r ? r.bloqueos.map(textoBloqueo).join(' ') : (errorComprobar.value ?? '');
   lobo.borrador = prepararPregunta(textos.p11a.ayuda.pregunta, {
-    herramienta: `${textos.nav.proyectos} · ${sitio.value?.dominio ?? r.url}`,
-    error: r.bloqueos.map(textoBloqueo).join(' '),
+    herramienta: `${textos.nav.proyectos} · ${sitio.value?.dominio ?? r?.url ?? ''}`,
+    error: [visto, intentado].filter(Boolean).join(' — '),
   }).texto;
 }
 </script>
 
 <template>
   <div class="apertura" aria-live="polite">
-    <p v-if="comprobando" class="nota"><NSpin :size="12" /> {{ tf.comprobando }}</p>
+    <div v-if="reparacion && reparacion.pasos.length" class="reparacion" data-reparacion>
+      <p class="titulo">{{ t.hecho }}</p>
+      <ul>
+        <li v-for="(p, i) in reparacion.pasos" :key="i" :class="{ fallo: !p.ok }">
+          <NIcon :size="15" aria-hidden="true">
+            <CheckmarkCircle v-if="p.ok" />
+            <CloseCircle v-else />
+          </NIcon>
+          <span>{{ textoPaso(p) }}</span>
+        </li>
+      </ul>
+    </div>
+    <p v-if="comprobando || reparando" class="nota">
+      <NSpin :size="12" /> {{ reparando ? t.reparando : tf.comprobando }}
+    </p>
     <NAlert
       v-else-if="resultado && resultado.bloqueos.length === 0"
       type="success"
       data-proyecto-listo
     >
       {{ textos.nuevoProyecto.final.listoEn(resultado.url) }}
+    </NAlert>
+    <NAlert
+      v-else-if="!resultado && errorComprobar"
+      type="error"
+      :title="t.errorComprobar"
+      data-error-comprobar
+    >
+      <p class="titulo">{{ errorComprobar }}</p>
+      <div class="acciones">
+        <NButton
+          size="small"
+          type="success"
+          ghost
+          data-reparar
+          :loading="reparando"
+          @click="reparar"
+        >
+          <template #icon
+            ><NIcon><ConstructOutline /></NIcon
+          ></template>
+          {{ t.reparar }}
+        </NButton>
+        <NButton size="small" type="info" ghost data-comprobar @click="comprobar">{{
+          tf.comprobar
+        }}</NButton>
+        <NButton type="primary" size="small" ghost data-preguntar @click="preguntar">
+          <template #icon
+            ><NIcon><ChatbubbleEllipsesOutline /></NIcon
+          ></template>
+          {{ textos.p11a.ayuda.pedir }}
+        </NButton>
+      </div>
     </NAlert>
     <NAlert v-else-if="resultado" :type="soloAviso ? 'info' : 'warning'" data-bloqueos>
       <p v-if="!soloAviso" class="titulo">{{ tf.bloqueado }}</p>
@@ -146,6 +248,20 @@ function preguntar(): void {
         >
       </div>
       <div class="acciones">
+        <NButton
+          v-if="reparable"
+          size="small"
+          type="success"
+          ghost
+          data-reparar
+          :loading="reparando"
+          @click="reparar"
+        >
+          <template #icon
+            ><NIcon><ConstructOutline /></NIcon
+          ></template>
+          {{ reparando ? t.reparando : t.reparar }}
+        </NButton>
         <NButton size="small" type="info" ghost data-comprobar @click="comprobar">{{
           tf.comprobar
         }}</NButton>
@@ -183,6 +299,35 @@ function preguntar(): void {
 }
 .bloqueo > button {
   flex: none;
+}
+.reparacion {
+  margin-bottom: var(--wc-esp-3);
+  padding: var(--wc-esp-2) var(--wc-esp-3);
+  border-radius: var(--wc-radio-md);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.12);
+  background: rgba(var(--wc-tinte-rgb), 0.04);
+}
+.reparacion ul {
+  margin: var(--wc-esp-1) 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.reparacion li {
+  display: flex;
+  align-items: center;
+  gap: var(--wc-esp-2);
+  font-size: var(--wc-texto-sm);
+  color: var(--wc-etiqueta-ok);
+}
+.reparacion li > span {
+  color: inherit;
+  opacity: 0.92;
+}
+.reparacion li.fallo {
+  color: var(--wc-etiqueta-error);
 }
 .acciones {
   display: flex;

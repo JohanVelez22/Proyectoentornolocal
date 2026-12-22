@@ -15,8 +15,10 @@ export const r17Uk: TextosR17 = {
       nota: 'Нотатка',
       herramienta: 'Відкрити інструмент',
       servicio: 'Служба',
+      reparar: 'Виправити проєкт',
     },
     hacer: {
+      reparar: 'Виправити',
       recordatorio: 'Створити нагадування',
       evento: 'Створити подію',
       alarma: 'Створити будильник',

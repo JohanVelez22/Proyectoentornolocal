@@ -676,6 +676,65 @@ describe('Doctor: VC++, antivirus y servicios', () => {
   });
 });
 
+describe('Doctor: proyectos', () => {
+  const lista = [
+    { id: 's1', dominio: 'api.test', faltan: ['Python 3.12'], procesosEnError: [] },
+    { id: 's2', dominio: 'web.test', faltan: [], procesosEnError: ['vite'] },
+    { id: 's3', dominio: 'sano.test', faltan: [], procesosEnError: [] },
+  ];
+
+  it('avisa de lo que impide abrir cada proyecto y lo repara con un clic', async () => {
+    const reparados: string[] = [];
+    const d = new Doctor(
+      deps({
+        proyectos: {
+          listar: async () => lista,
+          reparar: async (id) => {
+            reparados.push(id);
+            return id === 's1'
+              ? { ok: true }
+              : { ok: false, codigo: 'doctor.reparacion_fallida' as const };
+          },
+        },
+      }),
+    );
+    const hs = await solo(d, ['proyectos']);
+    expect(hs.map((h) => [h.id, h.gravedad, h.datos.detalle])).toEqual([
+      ['proyectos:s1', 'error', 'Python 3.12'],
+      ['proyectos:s2', 'aviso', 'vite'],
+    ]);
+    expect(hs[0]!.reparacion).toMatchObject({ id: 'reparar-proyecto', soloInforma: false });
+    expect(await d.reparar('proyectos:s1', true)).toEqual({ ok: true });
+    expect(await d.reparar('proyectos:s2', true)).toEqual({
+      ok: false,
+      codigo: 'doctor.reparacion_fallida',
+    });
+    expect(reparados).toEqual(['s1', 's2']);
+  });
+
+  it('sin acceso a los proyectos no revisa nada', async () => {
+    expect(await solo(new Doctor(deps()), ['proyectos'])).toEqual([]);
+  });
+});
+
+describe('Doctor: puertos de PHP con varios procesos', () => {
+  it('el segundo proceso de PHP (pids) cuenta como propio, no como otro programa', async () => {
+    estados = [
+      servicio({
+        id: 'php84',
+        nombre: 'PHP 8.4',
+        estado: 'encendido',
+        puertos: [9840, 9841],
+        pid: 300,
+        pids: [300, 301],
+      }),
+    ];
+    plat.puertos.set(9840, { pid: 300, nombre: 'php-cgi.exe' });
+    plat.puertos.set(9841, { pid: 301, nombre: 'php-cgi.exe' });
+    expect(await solo(new Doctor(deps()), ['puertos'])).toEqual([]);
+  });
+});
+
 describe('Doctor: revisar y reparar', () => {
   it('reparar sin confirmación falla y no hace nada', async () => {
     plat.vcRedist = false;
@@ -813,6 +872,29 @@ describe('Doctor: confianza de la CA en Firefox', () => {
 });
 
 describe('Doctor D5: enlazador MSVC para Rust', () => {
+  it('si el núcleo sabe instalar las Build Tools, la reparación las instala (con confirmación)', async () => {
+    plat.enlazador = false;
+    let instalaciones = 0;
+    const d = new Doctor(
+      deps({
+        rustInstalado: async () => true,
+        instalarBuildTools: async () => {
+          instalaciones++;
+          return { ok: instalaciones === 1 };
+        },
+      }),
+    );
+    const [h] = await solo(d, ['enlazador-msvc']);
+    expect(h!.reparacion).toMatchObject({
+      codigo: 'doctor.reparaciones.instalar_build_tools_auto',
+      requiereAdmin: true,
+      soloInforma: false,
+    });
+    expect(h!.reparacion?.comandoManual).toBeTruthy();
+    expect(await d.reparar(h!.id, true)).toEqual({ ok: true });
+    expect(instalaciones).toBe(1);
+  });
+
   it('sin Rust instalado no revisa nada, aunque falte el enlazador', async () => {
     plat.enlazador = false;
     expect(await solo(new Doctor(deps()), ['enlazador-msvc'])).toEqual([]);

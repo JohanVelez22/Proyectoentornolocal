@@ -75,6 +75,8 @@ import EstadoPunto from './EstadoPunto.vue';
 import LogoTecnologia from './LogoTecnologia.vue';
 import GitProyecto from './GitProyecto.vue';
 import ProcesosProyecto from './ProcesosProyecto.vue';
+import AvisoRuntimeFaltante from './AvisoRuntimeFaltante.vue';
+import type { RuntimesProyecto } from '@pel/core';
 import SeccionReverb from './SeccionReverb.vue';
 import InterruptorLan from './InterruptorLan.vue';
 import InterruptorTunel from './InterruptorTunel.vue';
@@ -86,6 +88,7 @@ import SeccionPhpSitio from './SeccionPhpSitio.vue';
 import SeccionSubdominiosSitio from './SeccionSubdominiosSitio.vue';
 import SeccionBajoDemandaSitio from './SeccionBajoDemandaSitio.vue';
 import SeccionServidorWebSitio from './SeccionServidorWebSitio.vue';
+import SeccionVersionesSitio from './SeccionVersionesSitio.vue';
 import SeccionPruebasSitio from './SeccionPruebasSitio.vue';
 import SeccionRevisionSitio from './SeccionRevisionSitio.vue';
 import SeccionAisladoSitio from './SeccionAisladoSitio.vue';
@@ -272,16 +275,25 @@ function confirmarBorrar(): void {
 
 const receta = computed(() => proyectos.receta(props.sitio.id));
 const avance = computed(() => avanceReceta(receta.value));
-const avisosRuntimes = ref<string[]>([]);
-
-onMounted(() => {
-  void proyectos.cargarReceta(props.sitio.id).catch(() => undefined);
+const runtimes = ref<RuntimesProyecto | null>(null);
+/** Las versiones que faltan salen con su «Instalar»; el resto de avisos, como texto. */
+const faltantes = computed(() => runtimes.value?.faltantes ?? []);
+const avisosRuntimes = computed(() => {
+  const propios = new Set(faltantes.value.map((f) => f.aviso));
+  return (runtimes.value?.avisos ?? []).filter((a) => !propios.has(a));
+});
+function cargarRuntimes(): void {
   void api()
     .runtimes.proyecto(props.sitio.id)
     .then((r) => {
-      avisosRuntimes.value = r.avisos;
+      runtimes.value = r;
     })
     .catch(() => undefined);
+}
+
+onMounted(() => {
+  void proyectos.cargarReceta(props.sitio.id).catch(() => undefined);
+  cargarRuntimes();
 });
 
 /**
@@ -379,9 +391,9 @@ function elegirEditor(k: string | number): void {
  * Arranque bajo demanda (G3c): abrir el proyecto avisa al núcleo, que con «Encender al abrir»
  * enciende lo que necesita y está parado. Nunca impide abrir; dice qué encendió o qué falló.
  */
-async function alAbrir(): Promise<void> {
+async function alAbrir(encender = false): Promise<void> {
   const r = await api()
-    .sitios.alAbrir(props.sitio.id)
+    .sitios.alAbrir(props.sitio.id, encender || undefined)
     .catch(() => null);
   if (!r) return;
   if (r.encendidos.length) message.info(textos.bajoDemanda.encendidos(r.encendidos.join(', ')));
@@ -397,16 +409,15 @@ async function alAbrir(): Promise<void> {
 
 function abrirSitio(): void {
   void ejecutar('abrir', async () => {
-    // El navegador espera a que Nginx y PHP estén arriba (si los enciende el arranque bajo demanda).
-    if (props.sitio.bajoDemanda?.alAbrir) await alAbrir();
-    else void alAbrir();
+    // Lo que el sitio necesita y está parado (Nginx, su PHP, sus bases) se enciende antes de
+    // abrir el navegador: así no ve un 502 por un servicio apagado.
+    await alAbrir(true);
     await api().sistema.abrirUrl(url.value);
   });
 }
 function abrirSitioHttps(): void {
   void ejecutar('abrirHttps', async () => {
-    if (props.sitio.bajoDemanda?.alAbrir) await alAbrir();
-    else void alAbrir();
+    await alAbrir(true);
     await api().sistema.abrirUrl(urlSegura.value);
   });
 }
@@ -658,7 +669,17 @@ function abrirCarpeta(): void {
             </span>
           </p>
           <p v-if="sitio.nota" class="nota">{{ sitio.nota }}</p>
-          <ul v-if="avisosRuntimes.length" class="avisos" :aria-label="tp.tarjeta.runtimes">
+          <ul
+            v-if="avisosRuntimes.length || faltantes.length"
+            class="avisos"
+            :aria-label="tp.tarjeta.runtimes"
+          >
+            <AvisoRuntimeFaltante
+              v-for="f in faltantes"
+              :key="`${f.tipo}-${f.pide}`"
+              :faltante="f"
+              @instalado="cargarRuntimes"
+            />
             <li v-for="(a, i) in avisosRuntimes" :key="i">
               <NIcon aria-hidden="true"><Warning /></NIcon>{{ a }}
             </li>
@@ -871,14 +892,23 @@ function abrirCarpeta(): void {
         </NButton>
       </div>
       <SeccionBaseProyecto :sitio="sitio" />
-      <ProcesosProyecto :sitio="sitio" @aplicado="(r) => emit('aplicado', r)" />
+      <ProcesosProyecto
+        :sitio="sitio"
+        :avisos-tarjeta="runtimes?.avisos ?? []"
+        @aplicado="(r) => emit('aplicado', r)"
+      />
       <SeccionReverb :sitio="sitio" @proponer="(s, v) => emit('proponerEnv', s, v)" />
       <SeccionTareasSitio :sitio="sitio" />
       <SeccionRevisionSitio :sitio="sitio" @revisar="(s) => emit('revisar', s)" />
       <SeccionPruebasSitio :sitio="sitio" @preparar="(s) => emit('revisarReceta', s)" />
+      <SeccionVersionesSitio
+        :sitio="sitio"
+        @aplicado="(r) => emit('aplicado', r)"
+        @cambiado="cargarRuntimes"
+      />
       <SeccionPhpSitio :sitio="sitio" @aplicado="(r) => emit('aplicado', r)" />
       <SeccionServidorWebSitio :sitio="sitio" @aplicado="(r) => emit('aplicado', r)" />
-      <SeccionTopologiaSitio :sitio="sitio" />
+      <SeccionTopologiaSitio :sitio="sitio" :faltantes="faltantes" />
       <EditorVhost :sitio="sitio" />
       <SeccionSubdominiosSitio :sitio="sitio" @aplicado="(r) => emit('aplicado', r)" />
       <SeccionBajoDemandaSitio :sitio="sitio" />

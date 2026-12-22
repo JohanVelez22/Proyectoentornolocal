@@ -382,6 +382,8 @@ export const itExtra: TextosParciales = {
         'Un criterio della sua organizzazione imposta i criteri di esecuzione di PowerShell: non si possono cambiare da qui.',
       'herramientas.fuente_fallo':
         'Impossibile installare il font. Verifichi la connessione a Internet e riprovi.',
+      'doctor.puerto_huerfano':
+        'La porta {puerto} di {servicio} è occupata da un processo di WolfCore Dev rimasto aperto ({proceso}).',
       'doctor.puerto_mismo':
         '{servicio} è già aperto fuori da WolfCore Dev ({programa}). Può usarlo così com’è oppure chiuderlo perché lo gestisca WolfCore Dev.',
       'respaldo_nube.carpeta_invalida':
@@ -4167,6 +4169,17 @@ export const itExtra: TextosParciales = {
         arreglo:
           'Chiuda quel programma se non le serve oppure, se le serve, sposti la porta di WolfCore Dev su una libera con la correzione di questo avviso (l’altro programma non viene toccato).',
       },
+      proyecto: {
+        significa:
+          'Il progetto richiede una versione non installata, oppure uno dei suoi processi si è fermato con un errore, quindi non si apre nel browser.',
+        arreglo:
+          'Usa la riparazione: WolfCore Dev installa la versione con il suo checksum ufficiale, avvia ciò che serve al progetto, avvia i suoi processi e verifica che si apra. Se qualcosa continua a non funzionare, il collegamento al progetto ti porta alla sua scheda.',
+      },
+      puertoHuerfano: {
+        significa:
+          'Un processo di WolfCore Dev (della sua cartella dati) è rimasto aperto dopo una chiusura brusca e trattiene la porta, quindi il servizio non può usarla.',
+        arreglo: 'Premi Ripara: WolfCore Dev chiude quel processo e riavvia il servizio.',
+      },
       puertoMismo: {
         significa:
           'Il servizio è già in esecuzione al di fuori di WolfCore Dev (l’ha avviato Lei o un altro strumento): funziona, ma WolfCore Dev non lo gestisce. Non è un guasto.',
@@ -5760,7 +5773,7 @@ export const itExtra: TextosParciales = {
       sinModelo:
         "Per rispondere mi serve un modello di IA e al momento non ce n'è nessuno. Opzione 1 (locale e privata): avvii Ollama in Servizi e installi un modello in IA › Modelli locali (ad esempio llama3.2). Opzione 2: scelga un provider cloud nel selettore qui sotto.",
     },
-    titulo: 'Assistente',
+    titulo: 'Assistente Zen-Pas',
     abrir: 'Apri Zen-Pas, l’assistente',
     cerrar: 'Chiudi Zen-Pas',
     ayudaMover: 'Lo trascini o usi le frecce per spostarlo; Esc chiude il pannello',

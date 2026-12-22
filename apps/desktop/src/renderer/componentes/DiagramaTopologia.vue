@@ -13,10 +13,14 @@ import { useProblemas } from '../stores/problemas';
 import { useServicios } from '../stores/servicios';
 import { useSitios } from '../stores/sitios';
 import { useTopologia } from '../stores/topologia';
-import { derivarBloques } from '../utilidades/topologia';
+import { derivarBloques, type BloqueSitio as ModeloBloque } from '../utilidades/topologia';
 import BloqueSitio from './BloqueSitio.vue';
 
-const props = defineProps<{ soloSitio?: string }>();
+const props = defineProps<{
+  soloSitio?: string;
+  /** Runtimes que el proyecto pide y no están instalados (sin otra versión en uso). */
+  faltantes?: readonly string[];
+}>();
 const emit = defineEmits<{ abrirSitio: [id: string] }>();
 
 const sitios = useSitios();
@@ -28,6 +32,20 @@ const topologia = useTopologia();
 const animar = useMovimiento();
 const php = usePhpPorDefecto();
 
+/**
+ * El runtime que pide el proyecto y no está instalado sale «No instalado» (y su línea tenue),
+ * aunque su proceso diga que corre: así el diagrama dice lo mismo que el aviso de la tarjeta.
+ */
+const conFaltantes = (b: ModeloBloque): ModeloBloque => {
+  const rt = b.runtime;
+  if (!rt?.runtime || !(props.faltantes ?? []).includes(rt.runtime)) return b;
+  return {
+    ...b,
+    runtime: { ...rt, estado: 'noInstalado' },
+    aristas: b.aristas.map((a) => (a.hasta === rt.id ? { ...a, estado: 'aviso' } : a)),
+  };
+};
+
 const bloques = computed(() =>
   derivarBloques({
     sitios: sitios.lista,
@@ -37,7 +55,7 @@ const bloques = computed(() =>
     hostsPendientes: hosts.pendientes,
     puertoHttps: https.estado?.puerto ?? 443,
     ...(props.soloSitio ? { soloSitio: props.soloSitio } : {}),
-  }),
+  }).map(conFaltantes),
 );
 
 /** Lo que se apagó mientras no se miraba se ve al abrir el diagrama y al volver a la ventana. */

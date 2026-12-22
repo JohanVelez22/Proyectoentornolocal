@@ -26,7 +26,7 @@ const ACCIONES: Readonly<Record<CausaRespuesta, AccionApertura>> = {
 };
 export const accionDeCausa = (c: CausaRespuesta): AccionApertura => ACCIONES[c];
 
-const nombreServicio = (s: string): string =>
+export const nombreServicio = (s: string): string =>
   s.startsWith('php-') ? `PHP ${s.slice(4)}` : nombreRequisito(s);
 
 export function textoBloqueo(b: BloqueoSitio): string {
@@ -34,6 +34,8 @@ export function textoBloqueo(b: BloqueoSitio): string {
   switch (b.tipo) {
     case 'servicio_apagado':
       return t.servicio(nombreServicio(b.servicio));
+    case 'falta_version':
+      return textos.r19.abre.faltaVersion(nombreServicio(b.servicio), b.pide);
     case 'puerto':
       return t.puerto(b.puerto, b.programa);
     case 'ca':
@@ -51,6 +53,8 @@ export function textoBloqueo(b: BloqueoSitio): string {
 export const claveBloqueo = (b: BloqueoSitio): string =>
   b.tipo === 'servicio_apagado'
     ? `s-${b.servicio}`
-    : b.tipo === 'puerto'
-      ? `p-${b.puerto}`
-      : b.tipo;
+    : b.tipo === 'falta_version'
+      ? `v-${b.servicio}`
+      : b.tipo === 'puerto'
+        ? `p-${b.puerto}`
+        : b.tipo;

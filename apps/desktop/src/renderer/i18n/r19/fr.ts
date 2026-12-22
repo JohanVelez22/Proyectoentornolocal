@@ -88,6 +88,22 @@ export const r19Fr: TextosR19 = {
     volver: 'Tous les dépôts',
     privado: 'Privé',
     publico: 'Public',
+    sugerencias: {
+      tema: (x: string): string =>
+        `« ${x} » est une page de sujets GitHub, pas un dépôt. Voici les plus populaires du sujet ; choisissez-en un à suivre :`,
+      cuenta: (x: string): string =>
+        `« ${x} » est un compte GitHub, pas un dépôt. Voici ses dépôts :`,
+      busqueda: (x: string): string =>
+        `« ${x} » n'est pas un dépôt. Voici ceux qui correspondent à la recherche :`,
+      noEncontrado: (x: string): string =>
+        `GitHub ne trouve pas « ${x} » : il n'existe pas, a été renommé ou est privé et votre compte ne peut pas le voir. Vous cherchiez peut-être l'un de ceux-ci :`,
+      invalido: "Ce n'est pas un dépôt GitHub.",
+      ninguno: "Aucun dépôt n'est apparu.",
+      ejemplos:
+        'Formes valides : vuejs/pinia · https://github.com/vuejs/pinia · git@github.com:vuejs/pinia.git',
+      cerrar: 'Fermer',
+      titulo: 'Pas un dépôt',
+    },
     visibilidad: {
       titulo: 'Afficher',
       todos: 'Tous',
@@ -196,6 +212,26 @@ export const r19Fr: TextosR19 = {
       "L'autorisation n'a pas été donnée. Ce n'est pas grave : Windows la demandera au besoin.",
   },
   abre: {
+    reparar: 'Tout réparer',
+    errorComprobar: 'Impossible de vérifier le projet',
+    reparando: 'Réparation…',
+    hecho: 'Voici ce qui a été fait :',
+    pasos: {
+      instalar: 'Installé',
+      configuracion: 'Configuration régénérée',
+      encender: 'Démarré',
+      proceso: 'Lancé',
+    },
+    faltaVersion: (nombre: string, pide: string): string =>
+      `Le projet demande ${nombre} ${pide}, qui n’est pas installé.`,
+    faltaUsa: (nombre: string, pide: string, usa: string): string =>
+      `Le projet demande ${nombre} ${pide}, qui n’est pas installé ; ${usa} est utilisé en attendant.`,
+    instalar: 'Installer',
+    instalando: 'Installation…',
+    sinVersion: (nombre: string, pide: string): string =>
+      `Aucune version de ${nombre} ${pide} avec empreinte officielle. Choisissez-en une autre dans Services › Versions.`,
+    noInstalado: 'Non installé',
+    sinProyecto: (dominio: string): string => `Aucun projet n’a le domaine ${dominio}.`,
     menu: "Vérifier s'il s'ouvre",
     titulo: (sitio: string): string => `${sitio} s'ouvre-t-il ?`,
     codigo: (codigo: number): string => `Le navigateur affiche l'erreur ${codigo}.`,
@@ -572,5 +608,24 @@ export const r19Fr: TextosR19 = {
       'Vous n’avez pas encore de projets. Ajoutez-en un et revenez le modifier avec l’IA.',
     secretos: 'Un élément ressemblant à une clé a été retiré de votre message avant l’envoi.',
     origen: 'Modifier avec l’IA',
+  },
+  versiones: {
+    titulo: 'Versions',
+    cambiar: 'Changer',
+    ocultar: 'Masquer',
+    verResumen: 'PHP, Python, Node…',
+    resumenVacio: 'Aucune version choisie',
+    explicacion:
+      'Choisissez la version de chaque langage pour ce projet. En appliquant, la configuration est mise à jour, ses processus redémarrent et ce dont il a besoin démarre.',
+    ninguna: "Ce projet n'utilise pas de langages avec des versions à choisir.",
+    automatica: 'Automatique (celle que demande le projet)',
+    elegir: (n: string): string => `Version de ${n}`,
+    sinInstaladas: (n: string): string => `Aucune version de ${n} n'est installée`,
+    instalarOtra: 'Installer une autre',
+    aplicar: 'Appliquer',
+    aplicado: 'Versions modifiées.',
+    fallo: 'Impossible de changer la version',
+    falta: (n: string, v: string): string => `${n} ${v} (non installé)`,
+    puertosPhp: 'Internes à PHP (FastCGI), fixes par version',
   },
 };

@@ -464,6 +464,10 @@ export const PARAMETROS_ERROR = {
   'editor.codificacion_no_representable': [],
   'editor.destino_existe': [],
   'editor.extension_invalida': [],
+  // editor de código: árbol de una carpeta abierta
+  'editor.carpeta_no_elegida': [],
+  'editor.fuera_de_carpeta': [],
+  'editor.carpeta_ilegible': ['codigo'],
   // acceso a la base con Adminer o phpMyAdmin (D18)
   'acceso_bd.datos_invalidos': [],
   'acceso_bd.sin_base': [],
@@ -680,6 +684,7 @@ export const PARAMETROS_ERROR = {
   'sitios.subdominios_sin_confirmar': [],
   'sitios.subdominios_cambiaron': [],
   'sitios.bajo_demanda_invalido': ['campo'],
+  'sitios.config_rechazada': ['detalle'],
   // Servidor web por sitio (G5b)
   'sitios.servidor_web_invalido': [],
   'sitios.servidor_web_tipo': [],
@@ -950,6 +955,7 @@ export const PARAMETROS_ERROR = {
   'doctor.puerto_xampp': ['puerto', 'servicio', 'programa', 'alternativo'],
   'doctor.puerto_skype': ['puerto', 'servicio', 'programa', 'alternativo'],
   'doctor.puerto_mismo': ['puerto', 'servicio', 'programa', 'alternativo'],
+  'doctor.puerto_huerfano': ['puerto', 'servicio', 'proceso'],
   'doctor.puerto_reservado': ['puerto', 'servicio', 'desde', 'hasta', 'alternativo'],
   'doctor.ca_por_vencer': ['dias'],
   'doctor.ca_vencida': [],
@@ -980,6 +986,7 @@ export const PARAMETROS_ERROR = {
   'doctor.firewall_sin_cambios': [],
   'doctor.firewall_registro_fallido': [],
   'doctor.servicio_en_error': ['servicio', 'id'],
+  'doctor.proyecto_con_fallos': ['proyecto', 'detalle'],
   'doctor.revision_fallida': ['revision'],
   'doctor.confirmacion_requerida': [],
   'doctor.hallazgo_desconocido': [],

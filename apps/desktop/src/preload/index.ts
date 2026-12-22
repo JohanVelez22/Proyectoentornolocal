@@ -113,7 +113,10 @@ const api: ApiEntorno = {
     subdominiosPrevia: (id, datos) => invocar('sitios.subdominiosPrevia', id, datos),
     subdominios: (id, datos, confirmado, huella) =>
       invocar('sitios.subdominios', id, datos, confirmado, huella),
-    alAbrir: (id) => invocar('sitios.alAbrir', id),
+    alAbrir: (id, encender) =>
+      encender === undefined
+        ? invocar('sitios.alAbrir', id)
+        : invocar('sitios.alAbrir', id, encender),
     bajoDemanda: (id, datos) => invocar('sitios.bajoDemanda', id, datos),
     servidorWeb: (id) => invocar('sitios.servidorWeb', id),
     cambiarServidorWeb: (id, servidor, confirmado) =>
@@ -592,6 +595,7 @@ const api: ApiEntorno = {
     deshacerSitio: (id, carpeta, confirmado) =>
       invocar('primerosPasos.deshacerSitio', id, carpeta, confirmado),
     comprobarSitio: (id) => invocar('primerosPasos.comprobarSitio', id),
+    reparar: (id) => invocar('proyectos.reparar', id),
   },
   limpiezaVersiones: {
     sinUso: () => invocar('limpiezaVersiones.sinUso'),
@@ -934,6 +938,7 @@ const api: ApiEntorno = {
     marcarAvisoLeido: (avisoId) => invocar('github.marcarAvisoLeido', avisoId),
     tablero: (forzar) => invocar('github.tablero', forzar === true),
     seguir: (repo) => invocar('github.seguir', repo),
+    sugerencias: (texto) => invocar('github.sugerencias', texto),
     dejarDeSeguir: (repo) => invocar('github.dejarDeSeguir', repo),
     detalle: (repo, forzar) => invocar('github.detalle', repo, forzar === true),
     hilo: (repo, numero) => invocar('github.hilo', repo, numero),
@@ -943,6 +948,7 @@ const api: ApiEntorno = {
   runtimes: {
     instalados: (tipo) => invocar('runtimes.instalados', tipo),
     proyecto: (sitioId) => invocar('runtimes.proyecto', sitioId),
+    paraInstalar: (servicio, pide) => invocar('runtimes.paraInstalar', servicio, pide),
   },
   procesos: {
     iniciar: (sitioId, procesoId) => invocar('procesos.iniciar', sitioId, procesoId),
@@ -1249,6 +1255,11 @@ const api: ApiEntorno = {
     recientes: () => invocar('editorCodigo.recientes'),
     abrirReciente: (ruta) => invocar('editorCodigo.abrirReciente', ruta),
     olvidarReciente: (ruta) => invocar('editorCodigo.olvidarReciente', ruta),
+    elegirCarpeta: () => invocar('editorCodigo.elegirCarpeta'),
+    carpetaProyecto: (sitioId) => invocar('editorCodigo.carpetaProyecto', sitioId),
+    listar: (ruta, verOcultas) => invocar('editorCodigo.listar', ruta, verOcultas),
+    abrirDeCarpeta: (ruta) => invocar('editorCodigo.abrirDeCarpeta', ruta),
+    indexar: (ruta, verOcultas) => invocar('editorCodigo.indexar', ruta, verOcultas),
   },
   editorPdf: {
     elegir: () => invocar('editorPdf.elegir'),

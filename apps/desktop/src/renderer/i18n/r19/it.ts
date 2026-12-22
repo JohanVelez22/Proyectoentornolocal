@@ -86,6 +86,22 @@ export const r19It: TextosR19 = {
     volver: 'Tutti i repository',
     privado: 'Privato',
     publico: 'Pubblico',
+    sugerencias: {
+      tema: (x: string): string =>
+        `«${x}» è una pagina di argomenti di GitHub, non un repository. Questi sono i più popolari dell'argomento; scegline uno da seguire:`,
+      cuenta: (x: string): string =>
+        `«${x}» è un account GitHub, non un repository. Questi sono i suoi repository:`,
+      busqueda: (x: string): string =>
+        `«${x}» non è un repository. Questi corrispondono alla ricerca:`,
+      noEncontrado: (x: string): string =>
+        `GitHub non trova «${x}»: non esiste, è stato rinominato oppure è privato e il tuo account non può vederlo. Forse cercavi uno di questi:`,
+      invalido: 'Questo non è un repository GitHub.',
+      ninguno: 'Non è comparso nessun repository.',
+      ejemplos:
+        'Forme valide: vuejs/pinia · https://github.com/vuejs/pinia · git@github.com:vuejs/pinia.git',
+      cerrar: 'Chiudi',
+      titulo: 'Non è un repository',
+    },
     visibilidad: {
       titulo: 'Mostra',
       todos: 'Tutti',
@@ -191,6 +207,26 @@ export const r19It: TextosR19 = {
     fallo: "L'autorizzazione non è stata data. Nessun problema: Windows la chiederà quando serve.",
   },
   abre: {
+    reparar: 'Ripara tutto',
+    errorComprobar: 'Impossibile controllare il progetto',
+    reparando: 'Riparazione…',
+    hecho: 'Ecco cosa è stato fatto:',
+    pasos: {
+      instalar: 'Installato',
+      configuracion: 'Configurazione rigenerata',
+      encender: 'Avviato',
+      proceso: 'Avviato',
+    },
+    faltaVersion: (nombre: string, pide: string): string =>
+      `Il progetto richiede ${nombre} ${pide}, che non è installato.`,
+    faltaUsa: (nombre: string, pide: string, usa: string): string =>
+      `Il progetto richiede ${nombre} ${pide}, che non è installato; nel frattempo si usa ${usa}.`,
+    instalar: 'Installa',
+    instalando: 'Installazione…',
+    sinVersion: (nombre: string, pide: string): string =>
+      `Non c’è una versione di ${nombre} ${pide} con checksum ufficiale. Scegline un’altra in Servizi › Versioni.`,
+    noInstalado: 'Non installato',
+    sinProyecto: (dominio: string): string => `Nessun progetto ha il dominio ${dominio}.`,
     menu: 'Controlla se si apre',
     titulo: (sitio: string): string => `${sitio} si apre?`,
     codigo: (codigo: number): string => `Il browser mostra l'errore ${codigo}.`,
@@ -558,5 +594,24 @@ export const r19It: TextosR19 = {
     sinProyectos: 'Non ha ancora progetti. Ne aggiunga uno e torni per modificarlo con l’IA.',
     secretos: 'Qualcosa che sembrava una chiave è stato tolto dal messaggio prima dell’invio.',
     origen: 'Modifica con l’IA',
+  },
+  versiones: {
+    titulo: 'Versioni',
+    cambiar: 'Cambia',
+    ocultar: 'Nascondi',
+    verResumen: 'PHP, Python, Node…',
+    resumenVacio: 'Nessuna versione scelta',
+    explicacion:
+      'Scegli la versione di ogni linguaggio per questo progetto. Applicando si aggiorna la configurazione, si riavviano i suoi processi e si avvia ciò che serve.',
+    ninguna: 'Questo progetto non usa linguaggi con versioni da scegliere.',
+    automatica: 'Automatica (quella richiesta dal progetto)',
+    elegir: (n: string): string => `Versione di ${n}`,
+    sinInstaladas: (n: string): string => `Nessuna versione di ${n} installata`,
+    instalarOtra: "Installane un'altra",
+    aplicar: 'Applica',
+    aplicado: 'Versioni cambiate.',
+    fallo: 'Impossibile cambiare la versione',
+    falta: (n: string, v: string): string => `${n} ${v} (non installato)`,
+    puertosPhp: 'Interne a PHP (FastCGI), fisse per versione',
   },
 };

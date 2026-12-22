@@ -85,6 +85,20 @@ export const r19Hi: TextosR19 = {
     volver: 'सभी रिपॉज़िटरी',
     privado: 'निजी',
     publico: 'सार्वजनिक',
+    sugerencias: {
+      tema: (x: string): string =>
+        `«${x}» GitHub का एक विषय पेज है, रिपॉज़िटरी नहीं। ये इस विषय की सबसे लोकप्रिय रिपॉज़िटरी हैं; फ़ॉलो करने के लिए एक चुनें:`,
+      cuenta: (x: string): string => `«${x}» एक GitHub खाता है, रिपॉज़िटरी नहीं। ये इसकी रिपॉज़िटरी हैं:`,
+      busqueda: (x: string): string => `«${x}» रिपॉज़िटरी नहीं है। ये खोज से मेल खाती हैं:`,
+      noEncontrado: (x: string): string =>
+        `GitHub को «${x}» नहीं मिली: यह मौजूद नहीं है, इसका नाम बदला गया है, या यह निजी है और आपका खाता इसे नहीं देख सकता। शायद आप इनमें से कोई ढूँढ रहे थे:`,
+      invalido: 'यह GitHub रिपॉज़िटरी नहीं है।',
+      ninguno: 'कोई रिपॉज़िटरी नहीं मिली।',
+      ejemplos:
+        'मान्य रूप: vuejs/pinia · https://github.com/vuejs/pinia · git@github.com:vuejs/pinia.git',
+      cerrar: 'बंद करें',
+      titulo: 'रिपॉज़िटरी नहीं है',
+    },
     visibilidad: {
       titulo: 'दिखाएँ',
       todos: 'सभी',
@@ -186,6 +200,26 @@ export const r19Hi: TextosR19 = {
     fallo: 'अनुमति नहीं दी गई। कोई बात नहीं: ज़रूरत पड़ने पर Windows पूछेगा।',
   },
   abre: {
+    reparar: 'सब ठीक करें',
+    errorComprobar: 'प्रोजेक्ट की जाँच नहीं हो सकी',
+    reparando: 'ठीक किया जा रहा है…',
+    hecho: 'यह किया गया:',
+    pasos: {
+      instalar: 'इंस्टॉल किया',
+      configuracion: 'कॉन्फ़िगरेशन फिर से बनाया',
+      encender: 'चालू किया',
+      proceso: 'शुरू किया',
+    },
+    faltaVersion: (nombre: string, pide: string): string =>
+      `प्रोजेक्ट को ${nombre} ${pide} चाहिए, जो इंस्टॉल नहीं है।`,
+    faltaUsa: (nombre: string, pide: string, usa: string): string =>
+      `प्रोजेक्ट को ${nombre} ${pide} चाहिए, जो इंस्टॉल नहीं है; तब तक ${usa} इस्तेमाल हो रहा है।`,
+    instalar: 'इंस्टॉल करें',
+    instalando: 'इंस्टॉल हो रहा है…',
+    sinVersion: (nombre: string, pide: string): string =>
+      `आधिकारिक चेकसम वाला ${nombre} ${pide} संस्करण नहीं है। सेवाएँ › संस्करण में कोई दूसरा चुनें।`,
+    noInstalado: 'इंस्टॉल नहीं',
+    sinProyecto: (dominio: string): string => `${dominio} डोमेन वाला कोई प्रोजेक्ट नहीं है।`,
     menu: 'जाँचें कि खुलता है',
     titulo: (sitio: string): string => `क्या ${sitio} खुलता है?`,
     codigo: (codigo: number): string => `ब्राउज़र त्रुटि ${codigo} दिखाता है।`,
@@ -526,5 +560,24 @@ export const r19Hi: TextosR19 = {
     sinProyectos: 'अभी कोई प्रोजेक्ट नहीं है। एक जोड़ें और AI से बदलने के लिए लौटें।',
     secretos: 'भेजने से पहले आपके संदेश से कुंजी जैसी चीज़ हटा दी गई।',
     origen: 'AI से बदलें',
+  },
+  versiones: {
+    titulo: 'संस्करण',
+    cambiar: 'बदलें',
+    ocultar: 'छिपाएँ',
+    verResumen: 'PHP, Python, Node…',
+    resumenVacio: 'कोई संस्करण नहीं चुना',
+    explicacion:
+      'इस प्रोजेक्ट के लिए हर भाषा का संस्करण चुनें। लागू करने पर कॉन्फ़िगरेशन अपडेट होता है, उसकी प्रक्रियाएँ फिर से शुरू होती हैं और ज़रूरी चीज़ें शुरू होती हैं।',
+    ninguna: 'यह प्रोजेक्ट ऐसी भाषाएँ इस्तेमाल नहीं करता जिनके संस्करण चुने जा सकें।',
+    automatica: 'स्वचालित (जो प्रोजेक्ट माँगता है)',
+    elegir: (n: string): string => `${n} संस्करण`,
+    sinInstaladas: (n: string): string => `${n} का कोई संस्करण इंस्टॉल नहीं है`,
+    instalarOtra: 'दूसरा इंस्टॉल करें',
+    aplicar: 'लागू करें',
+    aplicado: 'संस्करण बदल दिए गए।',
+    fallo: 'संस्करण नहीं बदल सका',
+    falta: (n: string, v: string): string => `${n} ${v} (इंस्टॉल नहीं)`,
+    puertosPhp: 'PHP के आंतरिक (FastCGI), हर संस्करण के लिए तय',
   },
 };

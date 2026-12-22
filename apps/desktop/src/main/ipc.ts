@@ -121,6 +121,11 @@ import {
   respuestaGuardarChat,
 } from './chatArchivos';
 import { MANEJADORES_AGENDA } from './agendaIpc';
+import {
+  autorizarArchivoDeCarpeta,
+  indexarCarpetaEditor,
+  listarCarpetaEditor,
+} from './editorCarpeta';
 import { MANEJADORES_P4 } from './p4Ipc';
 import type { RespuestaSalida } from './preguntaSalida';
 import { MANEJADORES_WHATSAPP } from './whatsappIpc';
@@ -3116,7 +3121,12 @@ const TABLA: Record<RutaIpc, Manejador> = {
     );
   },
   // ---- Arranque bajo demanda (G3c): abrir el proyecto y guardar su opción ----
-  'sitios.alAbrir': (n, _s, id) => n.alAbrirProyecto(idSitioSubdominios(id)),
+  // `encender`: Abrir el sitio enciende lo parado aunque no tenga «Encender al abrir».
+  'sitios.alAbrir': (n, _s, id, encender) => {
+    return n.alAbrirProyecto(idSitioSubdominios(id), {
+      encender: booleano(encender ?? false, 'encender'),
+    });
+  },
   'sitios.bajoDemanda': (n, _s, id, datos) => {
     const sitio = idSitioSubdominios(id);
     return n.bajoDemandaSitio(sitio, datosBajoDemanda(datos));
@@ -3292,6 +3302,9 @@ const TABLA: Record<RutaIpc, Manejador> = {
     return final;
   },
   'primerosPasos.comprobarSitio': (n, _s, id) => n.comprobarPrimerSitio(idNoVacio(id)),
+  // «Reparar» de un clic: instala lo que falta (solo con huella oficial), regenera, enciende y
+  // vuelve a comprobar. Solo recibe el id del sitio.
+  'proyectos.reparar': (n, _s, id) => n.repararProyecto(idCorto(id, 'sitio')),
   'primerosPasos.deshacerSitio': async (n, s, id, carpeta, confirmacion) => {
     confirmado(confirmacion);
     if (typeof carpeta !== 'boolean') throw new Error('Argumento no válido: carpeta');
@@ -3718,6 +3731,8 @@ const TABLA: Record<RutaIpc, Manejador> = {
     n.tableroGithub.lista(booleano(forzar ?? false, 'actualizar')),
   'github.seguir': (n, _s, repo) =>
     n.tableroGithub.seguir(textoAcotado(repo, 1, 300, 'repositorio')),
+  'github.sugerencias': (n, _s, texto) =>
+    n.tableroGithub.sugerencias(textoAcotado(texto, 1, 300, 'repositorio')),
   'github.dejarDeSeguir': (n, _s, repo) =>
     n.tableroGithub.dejarDeSeguir(textoAcotado(repo, 1, 300, 'repositorio')),
   'github.detalle': (n, _s, repo, forzar) =>
@@ -3741,6 +3756,16 @@ const TABLA: Record<RutaIpc, Manejador> = {
   // ---- Runtimes y procesos de proyecto ----
   'runtimes.instalados': (n, _s, tipo) => n.runtimesInstalados(tipoRuntime(tipo)),
   'runtimes.proyecto': (n, _s, sitioId) => n.runtimesProyecto(idCorto(sitioId, 'sitio')),
+  // Versión del catálogo (con huella) que cumple lo que pide un proyecto: solo lee.
+  'runtimes.paraInstalar': (n, _s, servicio, pide) => {
+    if (typeof servicio !== 'string' || !/^[a-z]{2,12}$/.test(servicio)) {
+      throw new Error('Argumento no válido: servicio');
+    }
+    if (typeof pide !== 'string' || !/^[0-9A-Za-z.^~<>=*x|, -]{1,40}$/.test(pide)) {
+      throw new Error('Argumento no válido: versión');
+    }
+    return n.versionParaInstalar(servicio, pide);
+  },
   'procesos.iniciar': (n, _s, sitioId, procesoId) =>
     n.iniciarProceso(idCorto(sitioId, 'sitio'), idCorto(procesoId, 'proceso', 64)),
   'procesos.detener': (n, _s, sitioId, procesoId) =>
@@ -4693,6 +4718,21 @@ const TABLA: Record<RutaIpc, Manejador> = {
   },
   'editorCodigo.olvidarReciente': (n, _s, ruta) =>
     n.olvidarRecienteEditor(ruta === null ? null : textoAcotado(ruta, 1, 1024, 'ruta')),
+  // Árbol de archivos: la carpeta sale de su diálogo o de la configuración de un proyecto (nunca
+  // la escribe la ventana); dentro se lista y se abre sin seguir enlaces que saquen de ella.
+  'editorCodigo.elegirCarpeta': async (_n, s) =>
+    s.elegidas.registrar(await s.elegirCarpeta(), 'editorCarpeta'),
+  'editorCodigo.carpetaProyecto': async (n, s, sitioId) => {
+    const id = idCorto(sitioId, 'sitio');
+    const sitio = (await n.sitios.listar()).find((x) => x.id === id);
+    if (!sitio) throw new Error('El proyecto ya no existe.');
+    return s.elegidas.registrar(sitio.carpeta, 'editorCarpeta') ?? sitio.carpeta;
+  },
+  'editorCodigo.listar': (_n, s, ruta, verOcultas) =>
+    listarCarpetaEditor(ruta, verOcultas, s.elegidas),
+  'editorCodigo.abrirDeCarpeta': (_n, s, ruta) => autorizarArchivoDeCarpeta(ruta, s.elegidas),
+  'editorCodigo.indexar': (_n, s, ruta, verOcultas) =>
+    indexarCarpetaEditor(ruta, verOcultas, s.elegidas),
   // ---- Editor de PDF (P7): solo bytes de entrada y de salida; el PDF se pinta y se edita en la
   // ventana (pdf.js y pdf-lib, sin Node). Toda ruta sale de un diálogo o de un archivo soltado. ----
   'editorPdf.elegir': async (_n, s) => s.elegidas.registrar(await s.elegirArchivo(['pdf']), 'pdf'),

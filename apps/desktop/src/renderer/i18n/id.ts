@@ -676,6 +676,7 @@ export const id: TextosParciales = {
         'Tidak dapat memeriksa firewall Windows (mungkin memerlukan izin administrator).',
       'doctor.firewall_reglas_ajenas':
         'Terdapat {cantidad} aturan masuk dari program lain (FlyEnv, Laragon, XAMPP, atau lainnya) dengan nginx, PHP, atau basis data di profil {perfiles}. Aturan tersebut bukan milik WolfCore Dev: hanya ditampilkan, tidak pernah dihapus dari sini.',
+      'doctor.proyecto_con_fallos': 'Proyek {proyecto} tidak bisa dibuka: {detalle}.',
       'doctor.servicio_en_error': '{servicio} dalam status galat.',
       'doctor.revision_fallida': 'Tidak dapat menyelesaikan pemeriksaan {revision}.',
       'doctor.confirmacion_requerida': 'Konfirmasikan perbaikan sebelum menerapkannya.',
@@ -835,6 +836,7 @@ export const id: TextosParciales = {
       'nginx.sitio_no_existe': 'Situs tersebut sudah tidak ada.',
       'nginx.texto_invalido':
         'Teks vhost terlalu panjang, kosong, atau mengandung karakter kontrol.',
+      'sitios.config_rechazada': 'Nginx menolak konfigurasi yang dibuat ulang: {detalle}',
       'nginx.sintaxis': 'Baris {linea}: {detalle}. Tidak ada yang diubah.',
       'nginx.directiva_prohibida':
         'Baris {linea}: "{directiva}" tidak diizinkan dalam vhost situs (dapat memengaruhi situs lain atau file di luar proyek). Tidak ada yang diubah.',
@@ -4093,12 +4095,15 @@ export const id: TextosParciales = {
       hosts: 'File hosts',
       path: 'PATH pengguna',
       vcredist: 'Visual C++',
+      proyectos: 'Proyek',
       'enlazador-msvc': 'Linker C++',
       antivirus: 'Antivirus',
       firewall: 'Firewall',
       servicios: 'Layanan',
     },
     reparaciones: {
+      cerrar_huerfano:
+        'Tutup proses WolfCore Dev yang tertinggal itu dan nyalakan lagi layanannya. Program lain tidak disentuh.',
       cambiar_puerto:
         'Mengubah port WolfCore Dev ke port yang kosong. Program lain tidak disentuh.',
       puerto_manual:
@@ -4117,10 +4122,14 @@ export const id: TextosParciales = {
         'Alat lain berada lebih dulu di PATH. WolfCore Dev tidak menghapusnya: pindahkan urutannya jika perlu.',
       instalar_vcredist:
         'Memasang Visual C++ 2015+ x64 dengan winget. Pemasang Microsoft akan meminta izinnya sendiri.',
+      instalar_build_tools_auto:
+        'Pasang Visual Studio Build Tools dengan alat C++ (lewat winget): ukurannya beberapa GB dan Windows akan meminta izin administrator.',
       instalar_build_tools:
         'Pasang Visual Studio Build Tools (beserta alat C++) dengan perintah yang ditampilkan: ukurannya beberapa GB dan meminta izin administrator, jadi sepenuhnya keputusan Anda.',
       antivirus:
         'Menambahkan folder data ke pengecualian antivirus sepenuhnya keputusan Anda, menggunakan perintah yang ditampilkan.',
+      reparar_proyecto:
+        'Perbaiki proyek: pasang yang kurang, jalankan yang dibutuhkan, lalu periksa apakah terbuka.',
       reintentar_servicio: 'Memulai ulang layanan.',
       firefox_confianza:
         'Menambahkan preferensi di user.js pada setiap profil Firefox agar memercayai otoritas Windows, dengan salinan cadangan terlebih dahulu. prefs.js tidak disentuh dan profil yang terbuka dilewati.',

@@ -400,6 +400,8 @@ export const deExtra: TextosParciales = {
         'Eine Richtlinie Ihrer Organisation legt die PowerShell-Ausführungsrichtlinie fest: Sie kann hier nicht geändert werden.',
       'herramientas.fuente_fallo':
         'Die Schrift konnte nicht installiert werden. Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.',
+      'doctor.puerto_huerfano':
+        'Port {puerto} von {servicio} wird von einem zurückgebliebenen WolfCore-Dev-Prozess belegt ({proceso}).',
       'doctor.puerto_mismo':
         '{servicio} läuft bereits außerhalb von WolfCore Dev ({programa}). Sie können es unverändert nutzen oder schließen, damit WolfCore Dev es verwaltet.',
       'respaldo_nube.carpeta_invalida':
@@ -4260,6 +4262,18 @@ export const deExtra: TextosParciales = {
         arreglo:
           'Schließen Sie dieses Programm, wenn Sie es nicht benötigen, oder verschieben Sie – falls Sie es benötigen – den Port von WolfCore Dev mit der Behebung dieses Hinweises auf einen freien Port (das andere Programm wird nicht verändert).',
       },
+      proyecto: {
+        significa:
+          'Das Projekt verlangt eine Version, die nicht installiert ist, oder einer seiner Prozesse wurde mit einem Fehler beendet, daher öffnet es sich nicht im Browser.',
+        arreglo:
+          'Nutzen Sie die Reparatur: WolfCore Dev installiert die Version mit ihrer offiziellen Prüfsumme, startet, was das Projekt braucht, startet seine Prozesse und prüft, ob es sich öffnet. Wenn weiterhin etwas fehlschlägt, führt der Link zum Projekt zu seiner Karte.',
+      },
+      puertoHuerfano: {
+        significa:
+          'Ein WolfCore-Dev-Prozess (aus dem eigenen Datenordner) lief nach einem abrupten Beenden weiter und hält den Port, daher kann der Dienst ihn nicht nutzen.',
+        arreglo:
+          'Klicken Sie auf Reparieren: WolfCore Dev beendet den Prozess und startet den Dienst neu.',
+      },
       puertoMismo: {
         significa:
           'Der Dienst läuft bereits außerhalb von WolfCore Dev (Sie oder ein anderes Werkzeug haben ihn gestartet): Er funktioniert, wird aber nicht von WolfCore Dev verwaltet. Das ist keine Störung.',
@@ -5878,7 +5892,7 @@ export const deExtra: TextosParciales = {
       sinModelo:
         'Zum Antworten brauche ich ein KI-Modell, und derzeit ist keines verfügbar. Option 1 (lokal und privat): Starten Sie Ollama unter Dienste und installieren Sie ein Modell unter KI › Lokale Modelle (zum Beispiel llama3.2). Option 2: Wählen Sie unten in der Auswahl einen Cloud-Anbieter.',
     },
-    titulo: 'Assistent',
+    titulo: 'Zen-Pas-Assistent',
     abrir: 'Zen-Pas, den Assistenten, öffnen',
     cerrar: 'Zen-Pas schließen',
     ayudaMover:

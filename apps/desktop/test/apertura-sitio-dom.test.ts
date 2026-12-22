@@ -80,6 +80,21 @@ const conBloqueos = (...listas: unknown[][]) => {
 };
 
 describe('¿Abre el sitio?', () => {
+  it('si la comprobación misma falla, lo dice y ofrece reparar, reintentar y pedir ayuda', async () => {
+    const comprobarSitio = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('sin conexión con el núcleo'))
+      .mockResolvedValue({ url: 'https://tienda.test/', bloqueos: [] });
+    await montar(AperturaSitio, { sitioId: 's1' }, { primerosPasos: { comprobarSitio } });
+    await vi.waitFor(() =>
+      expect(q('[data-error-comprobar]')?.textContent).toContain('sin conexión con el núcleo'),
+    );
+    expect(q('[data-error-comprobar] [data-reparar]')).not.toBeNull();
+    expect(q('[data-error-comprobar] [data-preguntar]')).not.toBeNull();
+    await pulsar('[data-error-comprobar] [data-comprobar]');
+    await vi.waitFor(() => expect(q('[data-proyecto-listo]')).not.toBeNull());
+  });
+
   it('abre bien: lo dice con la dirección', async () => {
     await montar(
       AperturaSitio,

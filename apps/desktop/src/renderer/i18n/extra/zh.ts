@@ -317,6 +317,8 @@ export const zhExtra: TextosParciales = {
       'herramientas.politica_directiva':
         'PowerShell 执行策略由您所在组织的策略设定，无法在此更改。',
       'herramientas.fuente_fallo': '无法安装字体。请检查网络连接后重试。',
+      'doctor.puerto_huerfano':
+        '{servicio} 的端口 {puerto} 被残留的 WolfCore Dev 进程（{proceso}）占用。',
       'doctor.puerto_mismo':
         '{servicio} 已在 WolfCore Dev 之外运行（{programa}）。您可以直接使用它，也可以关闭它，让 WolfCore Dev 来管理。',
       'respaldo_nube.carpeta_invalida':
@@ -3724,6 +3726,17 @@ export const zhExtra: TextosParciales = {
         arreglo:
           '如果不需要那个程序，请将其关闭；如果需要，请通过此提示中的修复功能，将 WolfCore Dev 的端口改为空闲端口（不会改动另一个程序）。',
       },
+      proyecto: {
+        significa:
+          '项目需要一个尚未安装的版本，或者它的某个进程因错误而停止，所以无法在浏览器中打开。',
+        arreglo:
+          '使用修复：WolfCore Dev 会使用官方校验值安装该版本，启动项目所需的服务和进程，并检查能否打开。如果仍有问题，项目链接会带你前往它的卡片。',
+      },
+      puertoHuerfano: {
+        significa:
+          '一个 WolfCore Dev 进程（来自其自身的数据文件夹）在异常退出后仍在运行并占用端口，因此服务无法使用它。',
+        arreglo: '点击“修复”：WolfCore Dev 会关闭该进程并重新启动服务。',
+      },
       puertoMismo: {
         significa:
           '该服务已在 WolfCore Dev 之外运行（由您或其他工具启动）：它可以正常工作，但 WolfCore Dev 不对其进行管理。这不是故障。',
@@ -5180,7 +5193,7 @@ export const zhExtra: TextosParciales = {
       sinModelo:
         '要回答问题，我需要一个 AI 模型，但目前没有可用的模型。方案一（本地、私密）：在“服务”中启动 Ollama，并在“AI › 本地模型”中安装模型（例如 llama3.2）。方案二：在下方的选择框中选择云端提供商。',
     },
-    titulo: '助手',
+    titulo: 'Zen-Pas 助手',
     abrir: '打开助手 Zen-Pas',
     cerrar: '关闭 Zen-Pas',
     ayudaMover: '可拖动或用方向键移动；按 Esc 关闭面板',

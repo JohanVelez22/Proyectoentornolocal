@@ -5,14 +5,23 @@ import { gotoLine, openSearchPanel } from '@codemirror/search';
 import { Compartment, EditorState, type Extension } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
 import { MAX_BYTES_EDITOR, nombreDeRuta } from '@pel/core';
-import { DocumentTextOutline } from '@vicons/ionicons5';
+import {
+  ChevronForward,
+  DocumentTextOutline,
+  FolderOutline,
+  SearchOutline,
+} from '@vicons/ionicons5';
 import EstadoVacio from '../EstadoVacio.vue';
 import Desplegable from '../Desplegable.vue';
 import MinimapaCodigo from './MinimapaCodigo.vue';
+import ArbolEditor from './ArbolEditor.vue';
+import IconoArchivo from './IconoArchivo.vue';
+import IrAArchivo from './IrAArchivo.vue';
 import {
   NAlert,
   NButton,
   NCheckbox,
+  NIcon,
   NInput,
   useDialog,
   useMessage,
@@ -42,14 +51,17 @@ import {
   type IdLenguaje,
 } from '../../utilidades/editorCm';
 import { mensajeDeError } from '../../utilidades/errores';
+import { migasDe } from '../../utilidades/editorArbol';
 
 /**
  * Editor de código (D43, P7): varias pestañas, «Nuevo archivo», «Guardar como…», barra de estado
  * (lenguaje, codificación, saltos de línea, posición, selección), buscar y reemplazar, ir a línea,
- * minimapa, plegado, ajuste de línea, zoom, recientes y soltar archivos.
+ * minimapa, plegado, ajuste de línea, zoom, recientes y soltar archivos. Como un IDE: explorador
+ * con el árbol de una carpeta (la de un proyecto o la que se abra con su diálogo), migas de la ruta,
+ * «Ir a archivo» (Ctrl+P) y atajos de pestañas (Ctrl+W, Ctrl+Tab).
  *
  * Las protecciones de siempre siguen: el archivo siempre se elige en el diálogo nativo (o llega de
- * Buscar por `abrirEnEditor`, o se suelta en la ventana); guardar pide confirmación, deja una copia
+ * Buscar por `abrirEnEditor`, se suelta en la ventana o está dentro de la carpeta abierta); guardar pide confirmación, deja una copia
  * previa y avisa si el archivo cambió fuera del editor; los archivos con forma de secreto o de un
  * sitio con datos reales piden además escribir su nombre; los `.env` nunca se abren ni se guardan
  * aquí (el núcleo los rechaza); hay un tope de tamaño.
@@ -897,6 +909,134 @@ function alTecladoPestanas(ev: KeyboardEvent, id: string): void {
   }
 }
 
+/* ───── Explorador (árbol de una carpeta), migas e «Ir a archivo» ───── */
+const ide = x.ide;
+const PREFS_PANEL = 'wolfcore.editorCodigo.panel';
+const ANCHO_MIN = 180;
+const ANCHO_MAX = 520;
+const carpeta = ref<string | null>(null);
+const verOcultas = ref(false);
+const irAArchivo = ref(false);
+const prefsPanel = ((): { ver: boolean; ancho: number } => {
+  try {
+    const p = JSON.parse(localStorage.getItem(PREFS_PANEL) ?? '{}') as Record<string, unknown>;
+    const ancho = typeof p['ancho'] === 'number' ? p['ancho'] : 248;
+    return {
+      ver: p['ver'] !== false,
+      ancho: Math.min(ANCHO_MAX, Math.max(ANCHO_MIN, ancho)),
+    };
+  } catch {
+    return { ver: true, ancho: 248 };
+  }
+})();
+const verPanel = ref(prefsPanel.ver);
+const anchoPanel = ref(prefsPanel.ancho);
+watch([verPanel, anchoPanel], ([ver, ancho]) => {
+  try {
+    localStorage.setItem(PREFS_PANEL, JSON.stringify({ ver, ancho }));
+  } catch {
+    // Sin almacenamiento: el panel vuelve a su estado por omisión.
+  }
+});
+
+async function elegirCarpeta(): Promise<void> {
+  try {
+    const r = await api().editorCodigo.elegirCarpeta();
+    if (r) {
+      carpeta.value = r;
+      verPanel.value = true;
+    }
+  } catch (e) {
+    notificarError(e);
+  }
+}
+
+async function abrirCarpetaProyecto(id: string): Promise<void> {
+  try {
+    carpeta.value = await api().editorCodigo.carpetaProyecto(id);
+    verPanel.value = true;
+  } catch (e) {
+    notificarError(e);
+  }
+}
+
+/** Un archivo del árbol: el proceso principal comprueba que está dentro de la carpeta abierta. */
+async function abrirDesdeArbol(ruta: string): Promise<void> {
+  const ya = pestanas.value.find((p) => p.ruta !== null && mismaRuta(p.ruta, ruta));
+  if (ya) {
+    await activar(ya.id);
+    return;
+  }
+  try {
+    await abrirRuta(await api().editorCodigo.abrirDeCarpeta(ruta));
+  } catch (e) {
+    notificarError(e);
+  }
+}
+
+const migas = computed(() => {
+  const p = activa.value;
+  if (!p) return [];
+  return p.ruta ? migasDe(p.ruta, carpeta.value) : [p.nombre];
+});
+
+/** Ctrl+Tab y Ctrl+Mayús+Tab: la pestaña siguiente o la anterior (dando la vuelta). */
+function pestanaVecina(paso: 1 | -1): void {
+  const n = pestanas.value.length;
+  if (n < 2) return;
+  const i = pestanas.value.findIndex((p) => p.id === activaId.value);
+  const destino = pestanas.value[(i + paso + n) % n];
+  if (destino) void activar(destino.id);
+}
+
+/** Atajos del editor entero (también con el foco en el árbol o en las pestañas). */
+function alTecladoEditor(ev: KeyboardEvent): void {
+  if (!(ev.ctrlKey || ev.metaKey) || ev.altKey) return;
+  const tecla = ev.key.toLowerCase();
+  if (tecla === 's' && !ev.shiftKey) {
+    // CodeMirror ya lo atiende cuando el foco está en el texto.
+    if (ev.defaultPrevented) return;
+    ev.preventDefault();
+    pedirGuardar();
+  } else if (tecla === 'p' && !ev.shiftKey) {
+    ev.preventDefault();
+    irAArchivo.value = true;
+  } else if (tecla === 'w' && !ev.shiftKey) {
+    // Sin esto, el menú oculto de la ventana la cerraría.
+    ev.preventDefault();
+    if (activaId.value) void cerrarPestana(activaId.value);
+  } else if (ev.key === 'Tab') {
+    ev.preventDefault();
+    pestanaVecina(ev.shiftKey ? -1 : 1);
+  } else if (tecla === 'b' && !ev.shiftKey) {
+    ev.preventDefault();
+    verPanel.value = !verPanel.value;
+  }
+}
+
+/* Divisor del explorador: se arrastra o se mueve con las flechas. */
+let arrastreDivisor: { x: number; ancho: number } | null = null;
+function empezarDivisor(ev: PointerEvent): void {
+  arrastreDivisor = { x: ev.clientX, ancho: anchoPanel.value };
+  (ev.currentTarget as HTMLElement).setPointerCapture?.(ev.pointerId);
+}
+function moverDivisor(ev: PointerEvent): void {
+  if (!arrastreDivisor) return;
+  const ancho = arrastreDivisor.ancho + ev.clientX - arrastreDivisor.x;
+  anchoPanel.value = Math.round(Math.min(ANCHO_MAX, Math.max(ANCHO_MIN, ancho)));
+}
+function soltarDivisor(): void {
+  arrastreDivisor = null;
+  vista.value?.requestMeasure();
+}
+function alTecladoDivisor(ev: KeyboardEvent): void {
+  const pasos: Record<string, number> = { ArrowLeft: -16, ArrowRight: 16 };
+  const paso = pasos[ev.key];
+  if (paso === undefined) return;
+  ev.preventDefault();
+  anchoPanel.value = Math.min(ANCHO_MAX, Math.max(ANCHO_MIN, anchoPanel.value + paso));
+}
+
 onMounted(() => {
   window.addEventListener('beforeunload', antesDeCerrar);
   oscuro.value = leerTema();
@@ -930,10 +1070,22 @@ watch(host, (h) => {
 
 <template>
   <!-- Zona de arrastre propia: los archivos que se sueltan se abren como pestañas. -->
-  <div class="herr editor" data-zona-arrastre>
+  <div class="herr editor" data-zona-arrastre @keydown="alTecladoEditor">
     <p class="herr-tenue">{{ t.intro(MAX_MB) }}</p>
 
     <div class="herr-fila">
+      <NButton
+        size="small"
+        ghost
+        :type="verPanel ? 'primary' : 'default'"
+        :aria-pressed="verPanel"
+        :aria-label="verPanel ? ide.ocultarPanel : ide.mostrarPanel"
+        :title="`${verPanel ? ide.ocultarPanel : ide.mostrarPanel} (Ctrl+B)`"
+        @click="verPanel = !verPanel"
+      >
+        <template #icon><NIcon :component="FolderOutline" /></template>
+        {{ ide.explorador }}
+      </NButton>
       <NButton
         type="primary"
         size="small"
@@ -976,6 +1128,16 @@ watch(host, (h) => {
         @click="recargar"
       >
         {{ t.recargar }}
+      </NButton>
+      <NButton
+        size="small"
+        type="primary"
+        ghost
+        :title="`${ide.irAArchivo} (Ctrl+P)`"
+        @click="irAArchivo = true"
+      >
+        <template #icon><NIcon :component="SearchOutline" /></template>
+        {{ ide.irAArchivo }}
       </NButton>
       <Desplegable
         :value="null"
@@ -1286,112 +1448,178 @@ watch(host, (h) => {
 
     <p v-if="aviso" class="herr-ok" role="status" aria-live="polite">{{ aviso.texto }}</p>
 
-    <!-- Pestañas de los archivos abiertos -->
-    <div v-if="pestanas.length" class="pestanas" role="tablist" :aria-label="x.pestanas">
-      <div
-        v-for="p in pestanas"
-        :key="p.id"
-        class="pestana"
-        :class="{ activa: p.id === activaId }"
-        role="tab"
-        tabindex="0"
-        :aria-selected="p.id === activaId"
-        :data-pestana="p.id"
-        :title="p.ruta ?? p.nombre"
-        @click="activar(p.id)"
-        @auxclick.middle.prevent="cerrarPestana(p.id)"
-        @keydown="alTecladoPestanas($event, p.id)"
-      >
-        <span
-          v-if="p.modificado"
-          class="punto"
-          role="img"
-          :aria-label="x.sinGuardar"
-          :title="x.sinGuardar"
-        ></span>
-        <span class="nombre-pestana">{{ p.nombre }}</span>
-        <button
-          type="button"
-          class="cerrar"
-          tabindex="-1"
-          :aria-label="x.cerrar(p.nombre)"
-          :title="x.cerrar(p.nombre)"
-          @click.stop="cerrarPestana(p.id)"
-        >
-          ×
-        </button>
-      </div>
-      <button
-        type="button"
-        class="pestana-nueva"
-        :aria-label="x.nuevo"
-        :title="x.nuevo"
-        @click="nuevoArchivo"
-      >
-        +
-      </button>
-    </div>
-
-    <!-- Estado vacío ilustrado como el de las demás pantallas. -->
-    <EstadoVacio
-      v-if="!pestanas.length && !pendiente"
-      marco
-      class="vacio"
-      :icono="DocumentTextOutline"
-      :titulo="t.vacio"
-      :texto="x.vacioAyuda"
-    />
-
+    <!-- Explorador | divisor | pestañas, migas, editor y barra de estado (como un IDE). -->
     <div
-      v-show="pestanas.length"
-      class="area"
-      :class="{ soltando: arrastrando }"
-      @dragover.capture="alArrastrarSobre"
-      @dragleave.self="arrastrando = false"
-      @drop.capture="alSoltar"
-      @wheel="alRueda"
+      class="ide"
+      :class="{ 'con-panel': verPanel }"
+      :style="{ '--ancho-panel': `${anchoPanel}px` }"
     >
-      <div ref="host" class="cm-host"></div>
-      <MinimapaCodigo v-if="verMinimapa && activa" :vista="vista" :version="version" />
-    </div>
+      <ArbolEditor
+        v-if="verPanel"
+        v-model:ver-ocultas="verOcultas"
+        class="panel-arbol"
+        :raiz="carpeta"
+        :ruta-activa="activa?.ruta ?? null"
+        @abrir="abrirDesdeArbol"
+        @elegir-carpeta="elegirCarpeta"
+        @abrir-proyecto="abrirCarpetaProyecto"
+        @cerrar="carpeta = null"
+      />
+      <div
+        v-if="verPanel"
+        class="divisor"
+        role="separator"
+        tabindex="0"
+        aria-orientation="vertical"
+        :aria-label="ide.anchoPanel"
+        :aria-valuenow="anchoPanel"
+        :aria-valuemin="ANCHO_MIN"
+        :aria-valuemax="ANCHO_MAX"
+        @pointerdown="empezarDivisor"
+        @pointermove="moverDivisor"
+        @pointerup="soltarDivisor"
+        @pointercancel="soltarDivisor"
+        @keydown="alTecladoDivisor"
+      ></div>
 
-    <!-- Barra de estado -->
-    <div v-if="activa" class="estado" role="status">
-      <Desplegable
-        :value="activa.lenguaje"
-        size="tiny"
-        class="sel-estado"
-        :options="opcionesLenguaje"
-        :consistent-menu-width="false"
-        :aria-label="x.barra.lenguaje"
-        @update:value="(v: IdLenguaje) => aplicarLenguaje(v)"
-      />
-      <Desplegable
-        v-model:value="codificacionElegida"
-        size="tiny"
-        class="sel-estado"
-        :options="opcionesCodificacion"
-        :filterable="false"
-        :consistent-menu-width="false"
-        :aria-label="x.barra.codificacion"
-      />
-      <Desplegable
-        v-model:value="saltosElegidos"
-        size="tiny"
-        class="sel-estado sel-saltos"
-        :options="opcionesSaltos"
-        :filterable="false"
-        :consistent-menu-width="false"
-        :aria-label="x.barra.saltos"
-      />
-      <span class="dato">{{ t.posicion(posicion.linea, posicion.columna) }}</span>
-      <span v-if="posicion.seleccion > 0" class="dato">{{
-        x.barra.seleccion(posicion.seleccion)
-      }}</span>
-      <span class="dato">{{ x.barra.lineas(vista?.state.doc.lines ?? 1) }}</span>
+      <div class="columna">
+        <!-- Pestañas de los archivos abiertos -->
+        <div v-if="pestanas.length" class="pestanas" role="tablist" :aria-label="x.pestanas">
+          <div
+            v-for="p in pestanas"
+            :key="p.id"
+            class="pestana"
+            :class="{ activa: p.id === activaId, modificada: p.modificado }"
+            role="tab"
+            tabindex="0"
+            :aria-selected="p.id === activaId"
+            :data-pestana="p.id"
+            :title="p.ruta ?? p.nombre"
+            @click="activar(p.id)"
+            @auxclick.middle.prevent="cerrarPestana(p.id)"
+            @keydown="alTecladoPestanas($event, p.id)"
+          >
+            <IconoArchivo :nombre="p.nombre" />
+            <span class="nombre-pestana">{{ p.nombre }}</span>
+            <span
+              v-if="p.modificado"
+              class="punto"
+              role="img"
+              :aria-label="x.sinGuardar"
+              :title="x.sinGuardar"
+            ></span>
+            <button
+              type="button"
+              class="cerrar"
+              tabindex="-1"
+              :aria-label="x.cerrar(p.nombre)"
+              :title="`${x.cerrar(p.nombre)} (Ctrl+W)`"
+              @click.stop="cerrarPestana(p.id)"
+            >
+              ×
+            </button>
+          </div>
+          <button
+            type="button"
+            class="pestana-nueva"
+            :aria-label="x.nuevo"
+            :title="x.nuevo"
+            @click="nuevoArchivo"
+          >
+            +
+          </button>
+        </div>
+
+        <!-- Migas: dónde está el archivo dentro de la carpeta abierta. -->
+        <nav v-if="activa" class="migas" :aria-label="ide.migas">
+          <ol>
+            <li
+              v-for="(m, i) in migas"
+              :key="i"
+              :aria-current="i === migas.length - 1 ? 'page' : undefined"
+            >
+              <NIcon
+                v-if="i > 0"
+                class="separador-migas"
+                :component="ChevronForward"
+                aria-hidden="true"
+              />
+              <IconoArchivo v-if="i === migas.length - 1" :nombre="m" />
+              <span>{{ m }}</span>
+            </li>
+          </ol>
+        </nav>
+
+        <!-- Estado vacío ilustrado como el de las demás pantallas. -->
+        <EstadoVacio
+          v-if="!pestanas.length && !pendiente"
+          class="vacio"
+          :icono="DocumentTextOutline"
+          :titulo="t.vacio"
+          :texto="x.vacioAyuda"
+        />
+
+        <div
+          v-show="pestanas.length"
+          class="area"
+          :class="{ soltando: arrastrando }"
+          @dragover.capture="alArrastrarSobre"
+          @dragleave.self="arrastrando = false"
+          @drop.capture="alSoltar"
+          @wheel="alRueda"
+        >
+          <div ref="host" class="cm-host"></div>
+          <MinimapaCodigo v-if="verMinimapa && activa" :vista="vista" :version="version" />
+        </div>
+
+        <!-- Barra de estado -->
+        <div v-if="activa" class="estado" role="status">
+          <Desplegable
+            :value="activa.lenguaje"
+            size="tiny"
+            class="sel-estado"
+            :options="opcionesLenguaje"
+            :consistent-menu-width="false"
+            :aria-label="x.barra.lenguaje"
+            @update:value="(v: IdLenguaje) => aplicarLenguaje(v)"
+          />
+          <Desplegable
+            v-model:value="codificacionElegida"
+            size="tiny"
+            class="sel-estado"
+            :options="opcionesCodificacion"
+            :filterable="false"
+            :consistent-menu-width="false"
+            :aria-label="x.barra.codificacion"
+          />
+          <Desplegable
+            v-model:value="saltosElegidos"
+            size="tiny"
+            class="sel-estado sel-saltos"
+            :options="opcionesSaltos"
+            :filterable="false"
+            :consistent-menu-width="false"
+            :aria-label="x.barra.saltos"
+          />
+          <span class="dato derecha">{{ t.posicion(posicion.linea, posicion.columna) }}</span>
+          <span v-if="posicion.seleccion > 0" class="dato">{{
+            x.barra.seleccion(posicion.seleccion)
+          }}</span>
+          <span class="dato">{{ x.barra.lineas(vista?.state.doc.lines ?? 1) }}</span>
+        </div>
+
+        <IrAArchivo
+          v-model:abierto="irAArchivo"
+          :raiz="carpeta"
+          :ver-ocultas="verOcultas"
+          @elegir="abrirDesdeArbol"
+        />
+      </div>
     </div>
     <p v-if="arrastrando" class="herr-tenue">{{ x.soltar }}</p>
-    <p v-if="activa" class="herr-tenue">{{ t.salirTeclado }}</p>
+    <p class="herr-tenue">
+      {{ ide.atajos }}<template v-if="activa"> · {{ t.salirTeclado }}</template>
+    </p>
   </div>
 </template>
 
@@ -1427,39 +1655,94 @@ watch(host, (h) => {
   margin: 0;
   font-size: var(--wc-texto-sm);
 }
+/* Marco del IDE: explorador | divisor | columna del editor, en una sola tarjeta. */
+.ide {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  height: min(66vh, 720px);
+  min-height: 340px;
+  border: 1px solid var(--wc-borde-suave);
+  border-radius: var(--wc-radio-md);
+  background: var(--wc-superficie-tarjeta);
+  overflow: hidden;
+}
+.ide.con-panel {
+  grid-template-columns: var(--ancho-panel) 5px minmax(0, 1fr);
+}
+.panel-arbol {
+  min-height: 0;
+  border-right: 1px solid var(--wc-borde-suave);
+}
+.divisor {
+  margin-left: -3px;
+  width: 8px;
+  cursor: col-resize;
+  touch-action: none;
+  z-index: 1;
+}
+.divisor:hover,
+.divisor:focus-visible {
+  outline: none;
+  background: linear-gradient(
+    to right,
+    transparent 3px,
+    rgba(var(--acento-rgb), 0.55) 3px,
+    rgba(var(--acento-rgb), 0.55) 5px,
+    transparent 5px
+  );
+}
+.columna {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
 .vacio {
-  min-height: 200px;
+  flex: 1;
   justify-content: center;
 }
 .pestanas {
   display: flex;
+  flex: none;
   align-items: stretch;
-  gap: 2px;
   overflow-x: auto;
   border-bottom: 1px solid var(--wc-borde-suave);
+  background: var(--wc-superficie-lateral);
+  scrollbar-width: thin;
 }
 .pestana {
+  position: relative;
   display: flex;
   flex: none;
   align-items: center;
-  gap: var(--wc-esp-2);
+  gap: 8px;
   max-width: 220px;
-  padding: var(--wc-esp-1) var(--wc-esp-2) var(--wc-esp-1) var(--wc-esp-3);
-  border: 1px solid transparent;
-  border-bottom: none;
-  border-radius: var(--wc-radio-sm) var(--wc-radio-sm) 0 0;
+  height: 34px;
+  padding: 0 var(--wc-esp-1) 0 var(--wc-esp-3);
+  border-right: 1px solid var(--wc-borde-suave);
+  color: var(--wc-texto-secundario);
   font-size: var(--wc-texto-sm);
   cursor: pointer;
 }
 .pestana:hover {
-  background: rgba(var(--acento-rgb), 0.07);
+  background: rgba(var(--wc-tinte-rgb), 0.1);
 }
 .pestana.activa {
-  border-color: var(--wc-borde-suave);
   background: var(--wc-superficie-tarjeta);
-  box-shadow:
-    0 2px 0 var(--wc-superficie-tarjeta),
-    inset 0 2px 0 var(--acento);
+  color: var(--wc-texto-principal);
+  box-shadow: inset 0 2px 0 var(--acento);
+}
+/* La pestaña activa se funde con el editor (tapa la línea de abajo). */
+.pestana.activa::after {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 1px;
+  background: var(--wc-superficie-tarjeta);
+  content: '';
 }
 .pestana:focus-visible {
   outline: 2px solid var(--acento);
@@ -1485,13 +1768,17 @@ watch(host, (h) => {
   height: 20px;
   padding: 0;
   border: none;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: inherit;
   font: inherit;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1;
   cursor: pointer;
+}
+/* Como en VS Code: la × se ve en la pestaña activa o al pasar el ratón. */
+.pestana:not(.activa):not(:hover) .cerrar {
+  opacity: 0;
 }
 .pestana-nueva {
   align-self: center;
@@ -1504,13 +1791,42 @@ watch(host, (h) => {
 .cerrar:focus-visible,
 .pestana-nueva:focus-visible {
   outline: 2px solid var(--acento);
+  opacity: 1;
+}
+.migas {
+  flex: none;
+  padding: 4px var(--wc-esp-3);
+  border-bottom: 1px solid var(--wc-borde-suave);
+  color: var(--wc-texto-secundario);
+  font-size: var(--wc-texto-xs);
+}
+.migas ol {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+  white-space: nowrap;
+}
+.migas li {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.migas li[aria-current='page'] {
+  color: var(--wc-texto-principal);
+}
+.separador-migas {
+  font-size: 12px;
+  opacity: 0.7;
 }
 .area {
   display: flex;
+  flex: 1;
   min-height: 0;
-  border: 1px solid rgba(var(--wc-tinte-rgb), 0.3);
-  border-radius: var(--wc-radio-md);
-  overflow: hidden;
 }
 .area.soltando {
   outline: 2px dashed var(--acento);
@@ -1519,8 +1835,7 @@ watch(host, (h) => {
 .cm-host {
   flex: 1;
   min-width: 0;
-  height: min(58vh, 620px);
-  min-height: 260px;
+  height: 100%;
   font-size: var(--tamano-editor, 13px);
   overflow: hidden;
 }
@@ -1529,12 +1844,12 @@ watch(host, (h) => {
 }
 .estado {
   display: flex;
+  flex: none;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--wc-esp-3);
-  padding: var(--wc-esp-1) var(--wc-esp-3);
-  border: 1px solid var(--wc-borde-suave);
-  border-radius: var(--wc-radio-sm);
+  gap: var(--wc-esp-2);
+  padding: 4px var(--wc-esp-2);
+  border-top: 1px solid var(--wc-borde-suave);
   background: var(--wc-superficie-lateral);
   font-size: var(--wc-texto-xs);
 }
@@ -1547,5 +1862,8 @@ watch(host, (h) => {
 .dato {
   color: var(--wc-texto-secundario);
   font-variant-numeric: tabular-nums;
+}
+.dato.derecha {
+  margin-left: auto;
 }
 </style>

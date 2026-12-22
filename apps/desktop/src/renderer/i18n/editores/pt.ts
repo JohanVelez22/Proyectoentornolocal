@@ -36,6 +36,11 @@ export const editoresPt: TextosEditores = {
       'O texto tem caracteres que o ANSI (Windows-1252) não consegue salvar: use UTF-8.',
     'editor.destino_existe':
       'Esse arquivo já existe: confirme a substituição (será feita uma cópia prévia).',
+    'editor.carpeta_no_elegida':
+      'Abra primeiro a pasta no editor (com «Abrir pasta» ou a partir de um projeto).',
+    'editor.fuera_de_carpeta':
+      'Esse caminho sai da pasta aberta (por um link): o editor não o abre.',
+    'editor.carpeta_ilegible': 'Não foi possível ler a pasta ({codigo}).',
     'editor.extension_invalida': 'O nome do arquivo não é válido.',
   },
   pdf: {
@@ -265,6 +270,32 @@ export const editoresPt: TextosEditores = {
       seleccion: (n: number) =>
         n === 1 ? '1 caractere selecionado' : `${n} caracteres selecionados`,
       lineas: (n: number) => (n === 1 ? '1 linha' : `${n} linhas`),
+    },
+    ide: {
+      explorador: 'Explorador',
+      abrirCarpeta: 'Abrir pasta…',
+      abrirProyecto: 'Pasta de um projeto',
+      sinCarpeta: 'Abra uma pasta, ou a de um projeto, para ver aqui os seus arquivos.',
+      cerrarCarpeta: 'Fechar a pasta',
+      actualizar: 'Atualizar',
+      plegarCarpetas: 'Recolher todas as pastas',
+      verOcultas: 'Mostrar node_modules, .git, vendor…',
+      carpetaVacia: 'Pasta vazia',
+      cargando: 'Carregando…',
+      mostrarPanel: 'Mostrar o explorador',
+      ocultarPanel: 'Ocultar o explorador',
+      anchoPanel: 'Largura do explorador',
+      irAArchivo: 'Ir para arquivo…',
+      irAArchivoAyuda: 'Digite parte do nome do arquivo',
+      sinResultados: 'Nenhum arquivo corresponde.',
+      indexando: 'Procurando arquivos…',
+      indiceTruncado: 'A pasta é muito grande: a busca cobre só uma parte.',
+      sinCarpetaBuscar: 'Abra uma pasta para buscar os seus arquivos pelo nome.',
+      migas: 'Caminho do arquivo',
+      arbol: 'Arquivos da pasta',
+      atajos: 'Ctrl+S salvar · Ctrl+P ir para arquivo · Ctrl+W fechar aba · Ctrl+Tab trocar de aba',
+      ocultas: (n: number) => (n === 1 ? '1 item oculto' : `${n} itens ocultos`),
+      truncado: (n: number) => `Só são mostradas as primeiras ${n} entradas.`,
     },
   },
 };

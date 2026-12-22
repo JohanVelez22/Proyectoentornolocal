@@ -15,8 +15,10 @@ export const r17Pl: TextosR17 = {
       nota: 'Notatka',
       herramienta: 'Otwórz narzędzie',
       servicio: 'Usługa',
+      reparar: 'Napraw projekt',
     },
     hacer: {
+      reparar: 'Napraw',
       recordatorio: 'Utwórz przypomnienie',
       evento: 'Utwórz wydarzenie',
       alarma: 'Utwórz budzik',

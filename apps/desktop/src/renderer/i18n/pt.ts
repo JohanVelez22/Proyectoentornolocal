@@ -451,6 +451,8 @@ export const pt: Textos = {
         'Uma diretiva da sua organização define a política de execução do PowerShell: não pode ser alterada daqui.',
       'herramientas.fuente_fallo':
         'Não foi possível instalar a fonte. Verifique a sua ligação à internet e tente novamente.',
+      'doctor.puerto_huerfano':
+        'A porta {puerto} de {servicio} está presa por um processo do WolfCore Dev que ficou solto ({proceso}).',
       'doctor.puerto_mismo':
         'O {servicio} já está aberto fora do WolfCore Dev ({programa}). Você pode usá-lo como está ou fechá-lo para que o WolfCore Dev o gerencie.',
       'herramientas.mejora_sin_gpu':
@@ -1397,6 +1399,7 @@ export const pt: Textos = {
         'Nenhuma regra foi alterada: elas já não coincidem com o que foi mostrado ou não puderam ser alteradas.',
       'doctor.firewall_registro_fallido':
         'Não foi possível salvar a cópia das regras no registro protegido HKLM\\SOFTWARE\\WolfCoreDev\\Cortafuegos: nada foi alterado.',
+      'doctor.proyecto_con_fallos': 'O projeto {proyecto} não consegue abrir: {detalle}.',
       'doctor.servicio_en_error': '{servicio} está com erro.',
       'doctor.revision_fallida': 'Não foi possível concluir a verificação {revision}.',
       'doctor.confirmacion_requerida': 'Confirme o reparo antes de aplicá-lo.',
@@ -1578,6 +1581,7 @@ export const pt: Textos = {
       'nginx.sitio_no_existe': 'Esse site não existe mais.',
       'nginx.texto_invalido':
         'O texto do vhost é longo demais, está vazio ou tem caracteres de controle.',
+      'sitios.config_rechazada': 'O Nginx recusou a configuração regenerada: {detalle}',
       'nginx.sintaxis': 'Linha {linea}: {detalle}. Nada foi alterado.',
       'nginx.directiva_prohibida':
         'Linha {linea}: «{directiva}» não é permitida no vhost de um site (poderia afetar outros sites ou arquivos fora do projeto). Nada foi alterado.',
@@ -8093,6 +8097,18 @@ export const pt: Textos = {
         arreglo:
           'Feche esse programa se não precisar dele ou, se precisar, mude a porta do WolfCore Dev para uma livre com a correção deste aviso (o outro programa não é alterado).',
       },
+      proyecto: {
+        significa:
+          'O projeto pede uma versão que não está instalada, ou um dos seus processos parou com um erro, por isso não abre no navegador.',
+        arreglo:
+          'Use a reparação: o WolfCore Dev instala a versão com a sua assinatura oficial, liga o que o projeto precisa, inicia os seus processos e verifica se abre. Se algo continuar a falhar, o acesso ao projeto leva-o ao seu cartão.',
+      },
+      puertoHuerfano: {
+        significa:
+          'Um processo do WolfCore Dev (da sua própria pasta de dados) ficou aberto após um fechamento brusco e segura a porta, então o serviço não pode usá-la.',
+        arreglo:
+          'Clique em Reparar: o WolfCore Dev fecha esse processo solto e volta a ligar o serviço.',
+      },
       puertoMismo: {
         significa:
           'O serviço já está em execução fora do WolfCore Dev (foi iniciado por si ou por outra ferramenta): funciona, mas o WolfCore Dev não o gere. Não é uma avaria.',
@@ -8242,12 +8258,15 @@ export const pt: Textos = {
       path: 'PATH do usuário',
       vcredist: 'Visual C++',
       discos: 'Saúde dos discos',
+      proyectos: 'Projetos',
       'enlazador-msvc': 'Vinculador C++',
       antivirus: 'Antivírus',
       firewall: 'Firewall',
       servicios: 'Serviços',
     },
     reparaciones: {
+      cerrar_huerfano:
+        'Fechar esse processo solto do WolfCore Dev e voltar a ligar o serviço. Nenhum programa alheio é tocado.',
       cambiar_puerto:
         'Mudar a porta do WolfCore Dev para uma livre. O outro programa não é tocado.',
       puerto_manual:
@@ -8266,6 +8285,8 @@ export const pt: Textos = {
         'Outra ferramenta está antes no PATH. O WolfCore Dev não a remove: mude-a de lugar se precisar.',
       instalar_vcredist:
         'Instalar o Visual C++ 2015+ x64 com o winget. O instalador da Microsoft pede a própria permissão.',
+      instalar_build_tools_auto:
+        'Instalar as Build Tools do Visual Studio com as ferramentas de C++ (com o winget): ocupam vários GB e o Windows pedirá permissão de administrador.',
       instalar_build_tools:
         'Instale o Visual Studio Build Tools (com as ferramentas C++) com o comando mostrado: ocupa vários GB e pede permissão de administrador, então a decisão é sua.',
       antivirus:
@@ -8274,6 +8295,8 @@ export const pt: Textos = {
         'Remover essas regras de entrada do firewall, uma por uma e pelo nome exato. Antes é guardada uma cópia no registro protegido HKLM\\SOFTWARE\\WolfCoreDev\\Cortafuegos para poder recriá-las. As regras de outros programas nunca são tocadas.',
       firewall_restaurar:
         'Recriar as regras marcadas, com o mesmo programa, perfil, protocolo, portas e endereços que são mostrados, a partir da cópia protegida (não do arquivo em etc/). Esses programas voltarão a poder receber conexões da rede.',
+      reparar_proyecto:
+        'Reparar o projeto: instalar o que falta, ligar o que ele precisa e verificar se abre.',
       reintentar_servicio: 'Iniciar o serviço de novo.',
       firefox_confianza:
         'Adicionar no user.js de cada perfil do Firefox a preferência que confia na autoridade do Windows, com uma cópia prévia. O prefs.js não é tocado e os perfis abertos são pulados.',
@@ -10876,7 +10899,7 @@ export const pt: Textos = {
       sinModelo:
         'Para responder preciso de um modelo de IA e agora não há nenhum disponível. Opção 1 (local e privada): ligue o Ollama em Serviços e instale um modelo em IA › Modelos locais (por exemplo, llama3.2). Opção 2: escolha um fornecedor na nuvem no seletor abaixo.',
     },
-    titulo: 'Assistente',
+    titulo: 'Assistente Zen-Pas',
     abrir: 'Abrir o Zen-Pas, o assistente',
     cerrar: 'Fechar o Zen-Pas',
     ayudaMover: 'Arraste-o ou use as setas para movê-lo; Esc fecha o painel',

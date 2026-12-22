@@ -6,6 +6,7 @@ import { revisarEnlazadorMsvc } from './revisiones/enlazador';
 import { revisarHosts } from './revisiones/hosts';
 import { revisarPath } from './revisiones/path';
 import { revisarPuertos, revisarRangosReservados } from './revisiones/puertos';
+import { revisarProyectos } from './revisiones/proyectos';
 import { revisarServicios } from './revisiones/servicios';
 import { revisarVcRedist } from './revisiones/vcredist';
 import { revisarVirtualizacion } from './revisiones/virtualizacion';
@@ -35,6 +36,7 @@ const REVISIONES: Record<IdRevision, Revision> = {
   antivirus: revisarAntivirus,
   firewall: revisarFirewall,
   servicios: revisarServicios,
+  proyectos: revisarProyectos,
   discos: revisarDiscos,
   virtualizacion: revisarVirtualizacion,
 };

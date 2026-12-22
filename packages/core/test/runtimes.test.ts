@@ -190,6 +190,18 @@ describe('Runtimes.paraProyecto', () => {
         'El proyecto pide Node 16, que no está instalado. Instálelo desde Servicios.',
         'El proyecto pide Python 3.9, que no está instalado. Instálelo desde Servicios.',
       ],
+      faltantes: [
+        {
+          tipo: 'node',
+          pide: '16',
+          aviso: 'El proyecto pide Node 16, que no está instalado. Instálelo desde Servicios.',
+        },
+        {
+          tipo: 'python',
+          pide: '3.9',
+          aviso: 'El proyecto pide Python 3.9, que no está instalado. Instálelo desde Servicios.',
+        },
+      ],
     });
     const y = await proyecto({ 'wolfcore.yml': 'node: "18"\n' });
     expect((await armar().paraProyecto({ carpeta: y })).avisos).toEqual([
@@ -212,6 +224,22 @@ describe('Runtimes.paraProyecto', () => {
         'El proyecto pide Node >=99, que no está instalado; se usa Node 24.22.3. Instálelo desde Servicios si hace falta.',
         'El proyecto pide Python <3.10, que no está instalado; se usa Python 3.13.17. Instálelo desde Servicios si hace falta.',
       ],
+      faltantes: [
+        {
+          tipo: 'node',
+          pide: '>=99',
+          usa: '24.22.3',
+          aviso:
+            'El proyecto pide Node >=99, que no está instalado; se usa Node 24.22.3. Instálelo desde Servicios si hace falta.',
+        },
+        {
+          tipo: 'python',
+          pide: '<3.10',
+          usa: '3.13.17',
+          aviso:
+            'El proyecto pide Python <3.10, que no está instalado; se usa Python 3.13.17. Instálelo desde Servicios si hace falta.',
+        },
+      ],
     });
   });
   it('sin nada instalado: vacío; con una versión pedida, aviso', async () => {
@@ -220,6 +248,13 @@ describe('Runtimes.paraProyecto', () => {
     const d = await proyecto({ 'package.json': '{"engines":{"node":">=20"}}' });
     expect(await new Runtimes(rutas).paraProyecto({ carpeta: d })).toEqual({
       avisos: ['El proyecto pide Node >=20, que no está instalado. Instálelo desde Servicios.'],
+      faltantes: [
+        {
+          tipo: 'node',
+          pide: '>=20',
+          aviso: 'El proyecto pide Node >=20, que no está instalado. Instálelo desde Servicios.',
+        },
+      ],
     });
   });
 });

@@ -10,7 +10,40 @@ export interface OpcionesVhost {
   https?: { puerto: number; crt: string; key: string };
   /** Puerto interno del Apache (G5b): los sitios con `servidorWeb: 'apache'` van hacia él. */
   puertoApache?: number;
+  /** Carpeta de `PAGINA_NO_RESPONDE`: con ella, un 502/504 enseña qué pasa y cómo repararlo. */
+  paginasError?: string;
 }
+
+/** Página que sale cuando PHP, el proceso del proyecto o Apache no responden (502/504). */
+export const PAGINA_NO_RESPONDE = 'wolfcore-no-responde.html';
+
+/**
+ * El 502 de Nginx no dice nada. Esta página explica la causa más común (el PHP del sitio o su
+ * servidor apagados), cómo repararla en WolfCore Dev y se recarga sola cada 5 s, así que al
+ * repararlo el proyecto aparece sin tocar nada. Español e inglés (Nginx no sabe el idioma).
+ */
+export const HTML_NO_RESPONDE = `<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta http-equiv="refresh" content="5">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El proyecto no responde · WolfCore Dev</title>
+<style>
+:root{color-scheme:light dark;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0f1320;color:#e7e9f3}
+@media (prefers-color-scheme:light){body{background:#f4f5fa;color:#1d2133}.tarjeta{background:#fff!important;border-color:#dfe2ee!important}}
+.tarjeta{max-width:560px;margin:24px;padding:28px 32px;border-radius:16px;background:#171c2c;border:1px solid #262c42;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+h1{font-size:20px;margin:0 0 6px}p{line-height:1.55;margin:10px 0}ol{padding-left:20px;line-height:1.6}
+.tenue{opacity:.7;font-size:13px}.codigo{display:inline-block;padding:2px 8px;border-radius:999px;background:rgba(229,72,77,.15);color:#e5484d;font-size:12px;font-weight:600}
+hr{border:0;border-top:1px solid rgba(127,127,127,.25);margin:18px 0}
+</style></head><body><main class="tarjeta">
+<span class="codigo">502</span>
+<h1>El proyecto no responde</h1>
+<p>El servidor web funciona, pero lo que ejecuta el proyecto (su PHP, su servidor de Node o Python, o Apache) está apagado o no contesta.</p>
+<ol><li>Abra <strong>WolfCore Dev › Proyectos</strong>.</li><li>En este proyecto, menú <strong>⋯ › Comprobar si abre</strong>.</li><li>Pulse <strong>Reparar todo</strong>: enciende lo que falta y lo comprueba.</li></ol>
+<p class="tenue">Esta página se recarga sola cada 5 segundos.</p>
+<hr>
+<p class="tenue" lang="en"><strong>The project is not responding.</strong> Open WolfCore Dev › Projects › ⋯ › Check if it opens › Repair all. This page reloads every 5 seconds.</p>
+</main></body></html>
+`;
 
 /**
  * Redirige a HTTPS salvo en los túneles: Cloudflare entra por HTTP con Cf-Connecting-Ip (y
@@ -288,6 +321,16 @@ export function generarVhost(s: Sitio, o: OpcionesVhost): string {
         ];
         break;
     }
+
+  // Con PHP, un proxy o Apache detrás, su 502/504 enseña la página de WolfCore Dev.
+  const conAlgoDetras = up !== '' || cuerpo.some((l) => l.includes('proxy_pass'));
+  if (o.paginasError && conAlgoDetras) {
+    cuerpo = [
+      `error_page 502 504 /${PAGINA_NO_RESPONDE};`,
+      `location = /${PAGINA_NO_RESPONDE} { internal; root "${barras(rutaApta(o.paginasError))}"; }`,
+      ...cuerpo,
+    ];
+  }
 
   const hosts = [`server_name ${nombresServidor(s).join(' ')};`];
   const resto = [

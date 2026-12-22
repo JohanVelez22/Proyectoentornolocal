@@ -104,9 +104,24 @@ export function variablesRuntime(
   }
 }
 
+/** Una versión que pide el proyecto y no está instalada. */
+export interface RuntimeFaltante {
+  tipo: TipoRuntime;
+  /** Lo que pide, tal cual (`3.12`, `>=20`, `^8.2`). */
+  pide: string;
+  usa?: string;
+  /** El aviso de `avisos` que lo dice (la tarjeta lo cambia por uno con «Instalar»). */
+  aviso: string;
+}
+
 /** Versiones elegidas para un proyecto y avisos en español para mostrar al usuario. */
 export type RuntimesProyecto = VersionesRuntime & {
   avisos: string[];
+  /**
+   * Versiones que el proyecto pide y no están instaladas, para ofrecer «Instalar» al lado del
+   * aviso. `usa` es la que se toma mientras tanto (si la pista no era fija y había otra).
+   */
+  faltantes?: RuntimeFaltante[];
   /** No se pudo leer `wolfcore.yml` (u otra pista): lo que se resolvió puede no ser lo que pide el proyecto. */
   lecturaFallida?: true;
 };
@@ -340,7 +355,8 @@ export async function pistasArchivos(
   };
 }
 
-const NOMBRE: Record<TipoRuntime, string> = {
+/** Nombre de cada runtime para mostrar («Python», «.NET»). */
+export const NOMBRE_RUNTIME: Record<TipoRuntime, string> = {
   node: 'Node',
   python: 'Python',
   java: 'Java',
@@ -473,21 +489,24 @@ export class Runtimes implements ResolutorRuntimes {
         res[tipo] = v;
         continue;
       }
-      const pide = `El proyecto pide ${NOMBRE[tipo]} ${pista.valor}, que no está instalado`;
+      const pide = `El proyecto pide ${NOMBRE_RUNTIME[tipo]} ${pista.valor}, que no está instalado`;
       const masNueva = pista.fija ? undefined : elegir(instaladas, undefined);
-      if (masNueva) {
-        res[tipo] = masNueva;
-        res.avisos.push(
-          `${pide}; se usa ${NOMBRE[tipo]} ${masNueva}. Instálelo desde Servicios si hace falta.`,
-        );
-      } else {
-        res.avisos.push(`${pide}. Instálelo desde Servicios.`);
-      }
+      if (masNueva) res[tipo] = masNueva;
+      const aviso = masNueva
+        ? `${pide}; se usa ${NOMBRE_RUNTIME[tipo]} ${masNueva}. Instálelo desde Servicios si hace falta.`
+        : `${pide}. Instálelo desde Servicios.`;
+      res.avisos.push(aviso);
+      (res.faltantes ??= []).push({
+        tipo,
+        pide: pista.valor,
+        ...(masNueva ? { usa: masNueva } : {}),
+        aviso,
+      });
     }
     for (const t of ['maven', 'gradle'] as const) {
       if (res[t] && !res.java) {
         res.avisos.push(
-          `${NOMBRE[t]} necesita un JDK y no hay ninguno instalado. Instale Java (Temurin) desde Servicios.`,
+          `${NOMBRE_RUNTIME[t]} necesita un JDK y no hay ninguno instalado. Instale Java (Temurin) desde Servicios.`,
         );
       }
     }

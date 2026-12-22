@@ -697,6 +697,7 @@ export const ja: TextosParciales = {
         'Windows ファイアウォールを確認できませんでした（管理者権限が必要な場合があります）。',
       'doctor.firewall_reglas_ajenas':
         '他のプログラム（FlyEnv、Laragon、XAMPP など）の Nginx、PHP、データベースに関する受信ルールがプロファイル {perfiles} に {cantidad} 件あります。WolfCore Dev のものではないため表示のみ行い、ここからは削除しません。',
+      'doctor.proyecto_con_fallos': 'プロジェクト {proyecto} を開けません: {detalle}',
       'doctor.servicio_en_error': '{servicio} でエラーが発生しています。',
       'doctor.revision_fallida': 'チェック {revision} を完了できませんでした。',
       'doctor.confirmacion_requerida': '修復を適用する前に確認してください。',
@@ -861,6 +862,7 @@ export const ja: TextosParciales = {
       'nginx.sitio_no_existe': 'そのサイトはすでに存在しません。',
       'nginx.texto_invalido':
         'vhost のテキストが長すぎるか、空であるか、制御文字が含まれています。',
+      'sitios.config_rechazada': 'Nginx が再生成した設定を受け付けませんでした: {detalle}',
       'nginx.sintaxis': '{linea} 行目: {detalle}。何も変更していません。',
       'nginx.directiva_prohibida':
         '{linea} 行目: 「{directiva}」はサイトの vhost では許可されていません（他のサイトやプロジェクト外のファイルに影響する可能性があります）。何も変更していません。',
@@ -4077,12 +4079,15 @@ export const ja: TextosParciales = {
       hosts: 'hosts ファイル',
       path: 'ユーザー PATH',
       vcredist: 'Visual C++',
+      proyectos: 'プロジェクト',
       'enlazador-msvc': 'C++ リンカー',
       antivirus: 'ウイルス対策',
       firewall: 'ファイアウォール',
       servicios: 'サービス',
     },
     reparaciones: {
+      cerrar_huerfano:
+        '残っている WolfCore Dev のプロセスを終了し、サービスを再起動します。ほかのプログラムには触れません。',
       cambiar_puerto: 'WolfCore Dev のポートを空きポートへ変更します。他プログラムには触れません。',
       puerto_manual:
         'WolfCore Dev のポートを予約範囲外へ移動します。予約範囲を解放するかは表示コマンドで判断してください。',
@@ -4100,10 +4105,14 @@ export const ja: TextosParciales = {
         '別のツールが PATH の先頭にあります。WolfCore Dev は削除しませんので必要に応じ順序を変更してください。',
       instalar_vcredist:
         'winget で Visual C++ 2015+ x64 をインストールします。Microsoft インストーラーが権限を求めます。',
+      instalar_build_tools_auto:
+        'C++ ツール付きの Visual Studio Build Tools を winget でインストールします。数 GB あり、Windows が管理者権限を求めます。',
       instalar_build_tools:
         '表示されたコマンドで Visual Studio Build Tools（C++ ツール込み）をインストールしてください。数 GB あり管理者権限が必要なため手動実行となります。',
       antivirus:
         'データフォルダをウイルス対策の除外に追加するかは、表示コマンドを用いてご判断ください。',
+      reparar_proyecto:
+        'プロジェクトを修復します: 足りないものをインストールし、必要なものを起動して、開けるか確認します。',
       reintentar_servicio: 'サービスを再起動します。',
       firefox_confianza:
         '各 Firefox プロファイルの user.js に Windows 認証局を信頼する設定を追加します（事前バックアップあり）。prefs.js は変更せず、開いているプロファイルはスキップします。',

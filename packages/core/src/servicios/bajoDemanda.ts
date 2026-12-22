@@ -112,15 +112,18 @@ export class ArranqueBajoDemanda {
 
   /**
    * El usuario abrió el proyecto desde WolfCore Dev. Con «Encender al abrir», enciende lo que
-   * necesita y está parado, y lo reclama. Nunca lanza: los fallos vuelven en el resultado.
+   * necesita y está parado, y lo reclama. Con `encender` (Abrir el sitio o iniciar su proceso)
+   * lo enciende aunque no tenga esa opción, pero sin reclamarlo: nunca se apagará solo. Nunca
+   * lanza: los fallos vuelven en el resultado.
    */
-  async alAbrir(sitioId: string): Promise<ResultadoAlAbrir> {
+  async alAbrir(sitioId: string, o: { encender?: boolean } = {}): Promise<ResultadoAlAbrir> {
     const res: ResultadoAlAbrir = { encendidos: [], fallos: [] };
     const s = (await this.d.leerSitios()).find((x) => x.id === sitioId);
     if (!s) return res;
     // Abrir cuenta como uso: lo reclamado que este sitio usa no se apaga mientras tanto.
     this.actividad.set(s.id, this.ahora());
-    if (!s.bajoDemanda?.alAbrir) return res;
+    const reclamar = s.bajoDemanda?.alAbrir === true;
+    if (!reclamar && o.encender !== true) return res;
     let parados: PendienteArranque[];
     try {
       parados = await this.d.parados(s);
@@ -137,7 +140,7 @@ export class ArranqueBajoDemanda {
         if (await this.d.encendido(p.id).catch(() => false)) continue;
         await this.d.iniciar(p.id);
         res.encendidos.push(p.nombre);
-        if (!medible && p.tipo !== 'datos') continue;
+        if (!reclamar || (!medible && p.tipo !== 'datos')) continue;
         const pid = await this.d.pid(p.id).catch(() => null);
         this.reclamos.set(p.id, { ...p, sitios: new Set([s.id]), pid });
       } catch (e) {

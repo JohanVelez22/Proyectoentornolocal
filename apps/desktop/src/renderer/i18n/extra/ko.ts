@@ -365,6 +365,8 @@ export const koExtra: TextosParciales = {
         '조직 정책이 PowerShell 실행 정책을 지정하므로 여기서는 변경할 수 없습니다.',
       'herramientas.fuente_fallo':
         '글꼴을 설치하지 못했습니다. 인터넷 연결을 확인하고 다시 시도하세요.',
+      'doctor.puerto_huerfano':
+        '{servicio}의 포트 {puerto}을(를) 남아 있는 WolfCore Dev 프로세스({proceso})가 사용 중입니다.',
       'doctor.puerto_mismo':
         '{servicio}이(가) 이미 WolfCore Dev 밖에서 실행 중입니다({programa}). 그대로 사용하거나 닫아서 WolfCore Dev가 관리하도록 하실 수 있습니다.',
       'respaldo_nube.carpeta_invalida':
@@ -4000,6 +4002,17 @@ export const koExtra: TextosParciales = {
         arreglo:
           '그 프로그램이 필요하지 않다면 종료하십시오. 필요하다면 이 알림의 복구 기능으로 WolfCore Dev의 포트를 비어 있는 포트로 옮기십시오(다른 프로그램은 변경하지 않습니다).',
       },
+      proyecto: {
+        significa:
+          '프로젝트가 설치되지 않은 버전을 요구하거나 프로세스 중 하나가 오류로 멈춰서 브라우저에서 열리지 않습니다.',
+        arreglo:
+          '복구를 사용하세요. WolfCore Dev가 공식 체크섬으로 버전을 설치하고, 프로젝트에 필요한 것과 프로세스를 시작한 뒤 열리는지 확인합니다. 그래도 실패하면 프로젝트 링크로 해당 카드로 이동하세요.',
+      },
+      puertoHuerfano: {
+        significa:
+          'WolfCore Dev 프로세스(자체 데이터 폴더의 것)가 갑작스러운 종료 후에도 남아 포트를 잡고 있어 서비스가 사용할 수 없습니다.',
+        arreglo: '복구를 누르면 WolfCore Dev가 그 프로세스를 닫고 서비스를 다시 시작합니다.',
+      },
       puertoMismo: {
         significa:
           '서비스가 이미 WolfCore Dev 밖에서 실행 중입니다(사용자 또는 다른 도구가 시작했습니다). 작동은 하지만 WolfCore Dev가 관리하지는 않습니다. 고장이 아닙니다.',
@@ -5542,7 +5555,7 @@ export const koExtra: TextosParciales = {
       sinModelo:
         '답변하려면 AI 모델이 필요한데 지금은 사용할 수 있는 모델이 없습니다. 방법 1(로컬, 비공개): 서비스에서 Ollama를 켜고 AI › 로컬 모델에서 모델(예: llama3.2)을 설치하십시오. 방법 2: 아래 선택 상자에서 클라우드 공급자를 선택하십시오.',
     },
-    titulo: '어시스턴트',
+    titulo: 'Zen-Pas 어시스턴트',
     abrir: '어시스턴트 Zen-Pas 열기',
     cerrar: 'Zen-Pas 닫기',
     ayudaMover: '끌어서 옮기거나 화살표 키로 이동하세요. Esc로 패널을 닫습니다',

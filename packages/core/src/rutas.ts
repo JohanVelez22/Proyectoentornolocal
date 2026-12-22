@@ -430,6 +430,10 @@ export class Rutas {
   vhost(id: string): string {
     return path.join(this.base, 'etc', 'nginx', 'sites', `${id}.conf`);
   }
+  /** Páginas propias de error de Nginx («el proyecto no responde» en vez del 502 seco). */
+  paginasErrorNginx(): string {
+    return path.join(this.base, 'etc', 'nginx', 'paginas');
+  }
   /** Vhosts auxiliares (túneles, red local): incluidos por nginx.conf aparte de los de los sitios. */
   vhostAux(id: string): string {
     return path.join(this.base, 'etc', 'nginx', 'extras', `${id}.conf`);

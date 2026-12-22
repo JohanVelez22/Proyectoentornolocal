@@ -1504,6 +1504,11 @@ export interface EstadoServicio {
   estado: 'apagado' | 'iniciando' | 'encendido' | 'error' | 'externo';
   puertos: number[];
   pid: number | null;
+  /**
+   * Todos los PID del servicio cuando tiene más de un proceso propio (PHP: uno por trabajador).
+   * El Doctor los cuenta como de WolfCore Dev: el segundo trabajador no es «otro programa».
+   */
+  pids?: number[];
   mensaje?: string;
   /**
    * Instancias del servicio de datos (la del propio estado es la predeterminada). Solo cuando el

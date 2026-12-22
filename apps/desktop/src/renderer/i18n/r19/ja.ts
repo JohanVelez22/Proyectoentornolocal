@@ -86,6 +86,22 @@ export const r19Ja: TextosR19 = {
     volver: 'すべてのリポジトリ',
     privado: '非公開',
     publico: '公開',
+    sugerencias: {
+      tema: (x: string): string =>
+        `「${x}」は GitHub のトピックページで、リポジトリではありません。このトピックで人気のリポジトリです。フォローするものを選んでください:`,
+      cuenta: (x: string): string =>
+        `「${x}」は GitHub のアカウントで、リポジトリではありません。このアカウントのリポジトリです:`,
+      busqueda: (x: string): string =>
+        `「${x}」はリポジトリではありません。検索に一致したリポジトリです:`,
+      noEncontrado: (x: string): string =>
+        `GitHub で「${x}」が見つかりません。存在しない、名前が変わった、または非公開でアカウントから見えない可能性があります。こちらをお探しですか:`,
+      invalido: 'これは GitHub のリポジトリではありません。',
+      ninguno: 'リポジトリが見つかりませんでした。',
+      ejemplos:
+        '使える書き方: vuejs/pinia · https://github.com/vuejs/pinia · git@github.com:vuejs/pinia.git',
+      cerrar: '閉じる',
+      titulo: 'リポジトリではありません',
+    },
     visibilidad: {
       titulo: '表示',
       todos: 'すべて',
@@ -189,6 +205,26 @@ export const r19Ja: TextosR19 = {
     fallo: '許可されませんでした。問題ありません。必要なときに Windows が確認します。',
   },
   abre: {
+    reparar: 'すべて修復',
+    errorComprobar: 'プロジェクトを確認できませんでした',
+    reparando: '修復中…',
+    hecho: '実行した内容:',
+    pasos: {
+      instalar: 'インストール済み',
+      configuracion: '設定を再生成',
+      encender: '起動',
+      proceso: '開始',
+    },
+    faltaVersion: (nombre: string, pide: string): string =>
+      `プロジェクトは ${nombre} ${pide} を必要としていますが、インストールされていません。`,
+    faltaUsa: (nombre: string, pide: string, usa: string): string =>
+      `プロジェクトは ${nombre} ${pide} を必要としていますが、インストールされていません。当面は ${usa} を使います。`,
+    instalar: 'インストール',
+    instalando: 'インストール中…',
+    sinVersion: (nombre: string, pide: string): string =>
+      `公式チェックサム付きの ${nombre} ${pide} はありません。サービス › バージョンで別のものを選んでください。`,
+    noInstalado: '未インストール',
+    sinProyecto: (dominio: string): string => `ドメイン ${dominio} のプロジェクトはありません。`,
     menu: '開けるか確認',
     titulo: (sitio: string): string => `${sitio} は開けますか？`,
     codigo: (codigo: number): string => `ブラウザーにエラー ${codigo} が表示されます。`,
@@ -554,5 +590,24 @@ export const r19Ja: TextosR19 = {
     sinProyectos: 'まだプロジェクトがありません。追加してから AI で編集してください。',
     secretos: 'メッセージ内のキーらしき文字列は送信前に取り除きました。',
     origen: 'AI で編集',
+  },
+  versiones: {
+    titulo: 'バージョン',
+    cambiar: '変更',
+    ocultar: '隠す',
+    verResumen: 'PHP、Python、Node…',
+    resumenVacio: 'バージョン未選択',
+    explicacion:
+      'このプロジェクトで使う各言語のバージョンを選びます。適用すると設定を更新し、プロセスを再起動して、必要なものを起動します。',
+    ninguna: 'このプロジェクトには選べるバージョンのある言語がありません。',
+    automatica: '自動 (プロジェクトの指定どおり)',
+    elegir: (n: string): string => `${n} のバージョン`,
+    sinInstaladas: (n: string): string => `${n} のバージョンがインストールされていません`,
+    instalarOtra: '別のバージョンをインストール',
+    aplicar: '適用',
+    aplicado: 'バージョンを変更しました。',
+    fallo: 'バージョンを変更できませんでした',
+    falta: (n: string, v: string): string => `${n} ${v} (未インストール)`,
+    puertosPhp: 'PHP 内部用 (FastCGI)、バージョンごとに固定',
   },
 };

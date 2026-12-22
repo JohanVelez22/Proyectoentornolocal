@@ -45,6 +45,11 @@ export const editoresUk: TextosEditores = {
       'У тексті є символи, які неможливо зберегти в ANSI (Windows-1252): використайте UTF-8.',
     'editor.destino_existe':
       'Такий файл уже існує: підтвердьте заміну (буде створено резервну копію).',
+    'editor.carpeta_no_elegida':
+      'Спочатку відкрийте теку в редакторі (кнопкою «Відкрити теку» або з проєкту).',
+    'editor.fuera_de_carpeta':
+      'Цей шлях виводить за межі відкритої теки (через посилання): редактор його не відкриє.',
+    'editor.carpeta_ilegible': 'Не вдалося прочитати теку ({codigo}).',
     'editor.extension_invalida': 'Недійсна назва файлу.',
   },
   pdf: {
@@ -273,6 +278,33 @@ export const editoresUk: TextosEditores = {
       saltos: 'Кінці рядків',
       seleccion: (n: number) => `Виділено ${n} ${forma(n, 'символ', 'символи', 'символів')}`,
       lineas: (n: number) => `${n} ${forma(n, 'рядок', 'рядки', 'рядків')}`,
+    },
+    ide: {
+      explorador: 'Провідник',
+      abrirCarpeta: 'Відкрити теку…',
+      abrirProyecto: 'Тека проєкту',
+      sinCarpeta: 'Відкрийте теку або теку проєкту, щоб побачити тут її файли.',
+      cerrarCarpeta: 'Закрити теку',
+      actualizar: 'Оновити',
+      plegarCarpetas: 'Згорнути всі теки',
+      verOcultas: 'Показати node_modules, .git, vendor…',
+      carpetaVacia: 'Порожня тека',
+      cargando: 'Завантаження…',
+      mostrarPanel: 'Показати провідник',
+      ocultarPanel: 'Сховати провідник',
+      anchoPanel: 'Ширина провідника',
+      irAArchivo: 'Перейти до файлу…',
+      irAArchivoAyuda: 'Введіть частину назви файлу',
+      sinResultados: 'Жоден файл не підходить.',
+      indexando: 'Пошук файлів…',
+      indiceTruncado: 'Тека дуже велика: пошук охоплює лише її частину.',
+      sinCarpetaBuscar: 'Відкрийте теку, щоб шукати її файли за назвою.',
+      migas: 'Шлях до файлу',
+      arbol: 'Файли теки',
+      atajos:
+        'Ctrl+S зберегти · Ctrl+P перейти до файлу · Ctrl+W закрити вкладку · Ctrl+Tab змінити вкладку',
+      ocultas: (n: number) => `Приховано елементів: ${n}`,
+      truncado: (n: number) => `Показано лише перші записи (${n}).`,
     },
   },
 };

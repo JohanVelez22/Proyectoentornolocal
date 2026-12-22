@@ -720,6 +720,7 @@ export const de: TextosParciales = {
         'Die Windows-Firewall konnte nicht geprüft werden (Administratorrechte erforderlich).',
       'doctor.firewall_reglas_ajenas':
         'Es gibt {cantidad|eingehende Regel|eingehende Regeln} anderer Programme (FlyEnv, Laragon, XAMPP oder andere) für nginx, PHP oder Datenbanken in den Profilen {perfiles}. Sie gehören nicht zu WolfCore Dev und werden hier nur angezeigt, niemals entfernt.',
+      'doctor.proyecto_con_fallos': 'Das Projekt {proyecto} kann nicht geöffnet werden: {detalle}.',
       'doctor.servicio_en_error': '{servicio} befindet sich im Fehlerzustand.',
       'doctor.revision_fallida': 'Die Prüfung {revision} konnte nicht abgeschlossen werden.',
       'doctor.confirmacion_requerida': 'Bestätigen Sie die Reparatur vor der Anwendung.',
@@ -889,6 +890,7 @@ export const de: TextosParciales = {
         'Konfigurieren Sie Xdebug auf der Website, bevor Sie launch.json erzeugen.',
       'nginx.sitio_no_existe': 'Diese Website existiert nicht mehr.',
       'nginx.texto_invalido': 'Der vhost-Text ist zu lang, leer oder enthält Steuerzeichen.',
+      'sitios.config_rechazada': 'Nginx hat die neu erzeugte Konfiguration abgelehnt: {detalle}',
       'nginx.sintaxis': 'Zeile {linea}: {detalle}. Es wurde nichts geändert.',
       'nginx.directiva_prohibida':
         'Zeile {linea}: „{directiva}“ ist im vhost einer Website nicht erlaubt (könnte andere Websites oder Dateien außerhalb des Projekts betreffen). Es wurde nichts geändert.',
@@ -4189,12 +4191,15 @@ export const de: TextosParciales = {
       hosts: 'hosts-Datei',
       path: 'Benutzer-PATH',
       vcredist: 'Visual C++',
+      proyectos: 'Projekte',
       'enlazador-msvc': 'C++-Linker',
       antivirus: 'Antivirus',
       firewall: 'Firewall',
       servicios: 'Dienste',
     },
     reparaciones: {
+      cerrar_huerfano:
+        'Diesen zurückgebliebenen WolfCore-Dev-Prozess beenden und den Dienst neu starten. Fremde Programme bleiben unberührt.',
       cambiar_puerto:
         'Port von WolfCore Dev auf einen freien Port ändern. Das andere Programm bleibt unberührt.',
       puerto_manual:
@@ -4213,10 +4218,14 @@ export const de: TextosParciales = {
         'Ein anderes Werkzeug steht vorher im PATH. WolfCore Dev entfernt es nicht: Ändern Sie die Reihenfolge bei Bedarf selbst.',
       instalar_vcredist:
         'Visual C++ 2015+ x64 über winget installieren. Das Microsoft-Installationsprogramm fragt selbst nach Berechtigung.',
+      instalar_build_tools_auto:
+        'Visual Studio Build Tools mit den C++-Werkzeugen installieren (per winget): Sie belegen mehrere GB und Windows fragt nach Administratorrechten.',
       instalar_build_tools:
         'Installieren Sie die Visual Studio Build Tools (mit C++-Tools) per angezeigtem Befehl: Sie benötigen mehrere GB und Administratorrechte, daher entscheiden Sie selbst.',
       antivirus:
         'Das Hinzufügen des Datenordners zu den Antivirus-Ausschlüssen entscheiden Sie selbst mit dem angezeigten Befehl.',
+      reparar_proyecto:
+        'Projekt reparieren: Fehlendes installieren, Benötigtes starten und prüfen, ob es sich öffnet.',
       reintentar_servicio: 'Dienst erneut starten.',
       firefox_confianza:
         'In der user.js jedes Firefox-Profils die Einstellung hinzufügen, die der Windows-Zertifizierungsstelle vertraut, mit vorheriger Sicherung. prefs.js bleibt unberührt und geöffnete Profile werden übersprungen.',

@@ -77,6 +77,9 @@ export function accesosDe(h: Hallazgo, t: Textos = textos): AccesoDoctor[] {
     case 'ca':
       res.push(ajustesHttps);
       break;
+    case 'proyectos':
+      if (clave) res.push(proyecto(clave));
+      break;
     case 'certificados':
       if (clave) res.push(proyecto(clave));
       res.push(ajustesHttps);

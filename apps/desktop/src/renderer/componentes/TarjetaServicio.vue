@@ -405,7 +405,7 @@ function cambiarRedLocal(valor: boolean): void {
     </div>
 
     <p v-if="resumenInstancias" class="instancias">{{ resumenInstancias }}</p>
-    <dl v-if="!esPhp" class="datos">
+    <dl class="datos">
       <div>
         <dt>
           {{ esNginx ? t.puertosWeb.http : servicio.puertos.length > 1 ? t.puertos : t.puerto }}
@@ -431,6 +431,9 @@ function cambiarRedLocal(valor: boolean): void {
           >
             {{ esNginx ? t.puertosWeb.cambiar : t.cambiarPuerto }}
           </NButton>
+          <small v-if="esPhp" class="nota-puerto" data-testid="puertos-php-nota">{{
+            textos.r19.versiones.puertosPhp
+          }}</small>
         </dd>
       </div>
       <!-- Nginx: el HTTPS en su propia fila, con el mismo alto y alineación que el HTTP. -->
@@ -458,6 +461,14 @@ function cambiarRedLocal(valor: boolean): void {
         >
           {{ t.usarPuerto(alternativo) }}
         </NButton>
+        <div class="error-salidas">
+          <BotonDoctor />
+          <BotonPedirAyuda
+            :error="servicio.mensaje ?? t.conflicto"
+            :herramienta="nombreServicio(servicio.nombre)"
+            size="small"
+          />
+        </div>
       </div>
     </div>
     <!-- El error se lee sin desplegar nada: su primera línea siempre, y el detalle completo plegado. -->
@@ -840,6 +851,10 @@ function cambiarRedLocal(valor: boolean): void {
   overflow-wrap: anywhere;
   font-size: var(--wc-texto-sm);
   color: var(--texto-error);
+}
+.nota-puerto {
+  font-size: var(--wc-texto-xs);
+  opacity: 0.7;
 }
 .puertos-lista {
   white-space: nowrap;

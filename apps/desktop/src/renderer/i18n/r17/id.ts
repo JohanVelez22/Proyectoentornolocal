@@ -15,8 +15,10 @@ export const r17Id: TextosR17 = {
       nota: 'Catatan',
       herramienta: 'Buka alat',
       servicio: 'Layanan',
+      reparar: 'Perbaiki proyek',
     },
     hacer: {
+      reparar: 'Perbaiki',
       recordatorio: 'Buat pengingat',
       evento: 'Buat acara',
       alarma: 'Buat alarm',

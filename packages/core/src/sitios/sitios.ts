@@ -9,7 +9,12 @@ import { exigirRutaAptaParaConfig } from '../rutaConfig';
 import type { GestorHttps } from '../https/certificados';
 import type { GestorHosts } from '../hosts/hosts';
 import { revisarVhost, type ContextoVhost, type ModoVhost } from '../nginx/editor';
-import { generarVhost, nombreUpstream } from '../nginx/plantillas';
+import {
+  generarVhost,
+  HTML_NO_RESPONDE,
+  nombreUpstream,
+  PAGINA_NO_RESPONDE,
+} from '../nginx/plantillas';
 import { nombreUpstreamSitio } from '../php/poolSitio';
 import { puertosPhp } from '../nginx/principal';
 import type { Rutas } from '../rutas';
@@ -489,6 +494,7 @@ export class GestorSitios {
       puertoNginx: cfg.servicios.nginx.puerto,
       ...(conApache ? { puertoApache: cfg.servicios.apache.puerto } : {}),
       rutasLogs: logs,
+      paginasError: this.d.rutas.paginasErrorNginx(),
     });
     const contexto: ContextoVhost = {
       carpeta: s.carpeta,
@@ -635,6 +641,10 @@ export class GestorSitios {
     const dir = path.dirname(this.d.rutas.vhost('x'));
     await mkdir(dir, { recursive: true });
     await mkdir(this.d.rutas.logs('sitios'), { recursive: true });
+    // La página «el proyecto no responde» que los vhosts enseñan en un 502/504.
+    const paginas = this.d.rutas.paginasErrorNginx();
+    await mkdir(paginas, { recursive: true });
+    await writeFile(path.join(paginas, PAGINA_NO_RESPONDE), HTML_NO_RESPONDE, 'utf8');
     const previo = await this.instantanea(dir);
     this.recargasOk = 0;
 

@@ -118,7 +118,7 @@ describe('guía: qué significa y cómo arreglarlo', () => {
     for (const idioma of IDIOMAS_UI) {
       const d = (diccionarios as Record<string, typeof diccionarios.es>)[idioma]!;
       const grupos = Object.values(d.doctor.guia);
-      expect(grupos.length, idioma).toBe(21);
+      expect(grupos.length, idioma).toBe(23);
       for (const g of grupos) {
         expect(g.significa.length, idioma).toBeGreaterThan(10);
         expect(g.arreglo.length, idioma).toBeGreaterThan(10);

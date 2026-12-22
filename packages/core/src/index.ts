@@ -323,6 +323,7 @@ export * from './primerosPasos/respuesta';
 export * from './proyectos/config';
 export * from './proyectos/crear';
 export * from './proyectos/requisitos';
+export * from './proyectos/reparar';
 export * from './proyectos/portable/manifiesto';
 export * from './proyectos/portable/tipos';
 export { esRegenerable, nombreExportacion } from './proyectos/portable/exportar';

@@ -15,8 +15,10 @@ export const r17Ko: TextosR17 = {
       nota: '메모',
       herramienta: '도구 열기',
       servicio: '서비스',
+      reparar: '프로젝트 복구',
     },
     hacer: {
+      reparar: '복구',
       recordatorio: '알림 만들기',
       evento: '일정 만들기',
       alarma: '알람 만들기',

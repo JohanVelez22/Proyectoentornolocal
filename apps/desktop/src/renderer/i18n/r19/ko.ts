@@ -85,6 +85,21 @@ export const r19Ko: TextosR19 = {
     volver: '모든 저장소',
     privado: '비공개',
     publico: '공개',
+    sugerencias: {
+      tema: (x: string): string =>
+        `«${x}»는 GitHub 토픽 페이지이며 저장소가 아닙니다. 이 토픽에서 인기 있는 저장소입니다. 팔로우할 저장소를 고르세요:`,
+      cuenta: (x: string): string =>
+        `«${x}»는 GitHub 계정이며 저장소가 아닙니다. 이 계정의 저장소입니다:`,
+      busqueda: (x: string): string => `«${x}»는 저장소가 아닙니다. 검색과 일치하는 저장소입니다:`,
+      noEncontrado: (x: string): string =>
+        `GitHub에서 «${x}»를 찾을 수 없습니다. 없거나, 이름이 바뀌었거나, 비공개라 계정에서 볼 수 없습니다. 혹시 이 중 하나인가요:`,
+      invalido: 'GitHub 저장소가 아닙니다.',
+      ninguno: '저장소가 나오지 않았습니다.',
+      ejemplos:
+        '올바른 형식: vuejs/pinia · https://github.com/vuejs/pinia · git@github.com:vuejs/pinia.git',
+      cerrar: '닫기',
+      titulo: '저장소가 아님',
+    },
     visibilidad: {
       titulo: '표시',
       todos: '전체',
@@ -188,6 +203,26 @@ export const r19Ko: TextosR19 = {
     fallo: '권한이 부여되지 않았습니다. 괜찮습니다. 필요할 때 Windows가 묻습니다.',
   },
   abre: {
+    reparar: '모두 복구',
+    errorComprobar: '프로젝트를 확인하지 못했습니다',
+    reparando: '복구 중…',
+    hecho: '수행한 작업:',
+    pasos: {
+      instalar: '설치됨',
+      configuracion: '설정을 다시 만듦',
+      encender: '켜짐',
+      proceso: '시작됨',
+    },
+    faltaVersion: (nombre: string, pide: string): string =>
+      `프로젝트에 ${nombre} ${pide}이(가) 필요하지만 설치되어 있지 않습니다.`,
+    faltaUsa: (nombre: string, pide: string, usa: string): string =>
+      `프로젝트에 ${nombre} ${pide}이(가) 필요하지만 설치되어 있지 않습니다. 그동안 ${usa}을(를) 사용합니다.`,
+    instalar: '설치',
+    instalando: '설치 중…',
+    sinVersion: (nombre: string, pide: string): string =>
+      `공식 체크섬이 있는 ${nombre} ${pide} 버전이 없습니다. 서비스 › 버전에서 다른 버전을 고르세요.`,
+    noInstalado: '설치 안 됨',
+    sinProyecto: (dominio: string): string => `도메인이 ${dominio}인 프로젝트가 없습니다.`,
     menu: '열리는지 확인',
     titulo: (sitio: string): string => `${sitio}이(가) 열리나요?`,
     codigo: (codigo: number): string => `브라우저에 오류 ${codigo}이(가) 표시됩니다.`,
@@ -543,5 +578,24 @@ export const r19Ko: TextosR19 = {
     sinProyectos: '아직 프로젝트가 없습니다. 추가한 뒤 AI로 편집하세요.',
     secretos: '메시지에서 키처럼 보이는 내용을 보내기 전에 제거했습니다.',
     origen: 'AI로 편집',
+  },
+  versiones: {
+    titulo: '버전',
+    cambiar: '변경',
+    ocultar: '숨기기',
+    verResumen: 'PHP, Python, Node…',
+    resumenVacio: '선택한 버전 없음',
+    explicacion:
+      '이 프로젝트에서 쓸 각 언어의 버전을 고르세요. 적용하면 설정을 업데이트하고, 프로세스를 다시 시작하고, 필요한 것을 시작합니다.',
+    ninguna: '이 프로젝트에는 버전을 고를 수 있는 언어가 없습니다.',
+    automatica: '자동 (프로젝트가 요구하는 버전)',
+    elegir: (n: string): string => `${n} 버전`,
+    sinInstaladas: (n: string): string => `설치된 ${n} 버전이 없습니다`,
+    instalarOtra: '다른 버전 설치',
+    aplicar: '적용',
+    aplicado: '버전을 변경했습니다.',
+    fallo: '버전을 변경하지 못했습니다',
+    falta: (n: string, v: string): string => `${n} ${v} (설치 안 됨)`,
+    puertosPhp: 'PHP 내부용(FastCGI), 버전별 고정',
   },
 };

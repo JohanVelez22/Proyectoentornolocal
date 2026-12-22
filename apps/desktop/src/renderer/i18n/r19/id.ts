@@ -85,6 +85,21 @@ export const r19Id: TextosR19 = {
     volver: 'Semua repositori',
     privado: 'Privat',
     publico: 'Publik',
+    sugerencias: {
+      tema: (x: string): string =>
+        `«${x}» adalah halaman topik GitHub, bukan repositori. Ini yang paling populer di topik itu; pilih satu untuk diikuti:`,
+      cuenta: (x: string): string =>
+        `«${x}» adalah akun GitHub, bukan repositori. Ini repositorinya:`,
+      busqueda: (x: string): string => `«${x}» bukan repositori. Ini yang cocok dengan pencarian:`,
+      noEncontrado: (x: string): string =>
+        `GitHub tidak menemukan «${x}»: tidak ada, sudah berganti nama, atau privat dan akun Anda tidak bisa melihatnya. Mungkin maksud Anda salah satu ini:`,
+      invalido: 'Itu bukan repositori GitHub.',
+      ninguno: 'Tidak ada repositori yang muncul.',
+      ejemplos:
+        'Bentuk yang valid: vuejs/pinia · https://github.com/vuejs/pinia · git@github.com:vuejs/pinia.git',
+      cerrar: 'Tutup',
+      titulo: 'Bukan repositori',
+    },
     visibilidad: {
       titulo: 'Tampilkan',
       todos: 'Semua',
@@ -189,6 +204,26 @@ export const r19Id: TextosR19 = {
     fallo: 'Izin tidak diberikan. Tidak apa-apa: Windows akan bertanya bila perlu.',
   },
   abre: {
+    reparar: 'Perbaiki semua',
+    errorComprobar: 'Tidak dapat memeriksa proyek',
+    reparando: 'Memperbaiki…',
+    hecho: 'Inilah yang dilakukan:',
+    pasos: {
+      instalar: 'Terpasang',
+      configuracion: 'Konfigurasi dibuat ulang',
+      encender: 'Dinyalakan',
+      proceso: 'Dimulai',
+    },
+    faltaVersion: (nombre: string, pide: string): string =>
+      `Proyek meminta ${nombre} ${pide}, yang belum terpasang.`,
+    faltaUsa: (nombre: string, pide: string, usa: string): string =>
+      `Proyek meminta ${nombre} ${pide}, yang belum terpasang; sementara itu dipakai ${usa}.`,
+    instalar: 'Pasang',
+    instalando: 'Memasang…',
+    sinVersion: (nombre: string, pide: string): string =>
+      `Tidak ada versi ${nombre} ${pide} dengan checksum resmi. Pilih yang lain di Layanan › Versi.`,
+    noInstalado: 'Belum terpasang',
+    sinProyecto: (dominio: string): string => `Tidak ada proyek dengan domain ${dominio}.`,
     menu: 'Periksa apakah terbuka',
     titulo: (sitio: string): string => `Apakah ${sitio} terbuka?`,
     codigo: (codigo: number): string => `Browser menampilkan kesalahan ${codigo}.`,
@@ -554,5 +589,24 @@ export const r19Id: TextosR19 = {
       'Anda belum punya proyek. Tambahkan satu lalu kembali untuk mengeditnya dengan AI.',
     secretos: 'Sesuatu yang mirip kunci dihapus dari pesan Anda sebelum dikirim.',
     origen: 'Edit dengan AI',
+  },
+  versiones: {
+    titulo: 'Versi',
+    cambiar: 'Ubah',
+    ocultar: 'Sembunyikan',
+    verResumen: 'PHP, Python, Node…',
+    resumenVacio: 'Belum ada versi dipilih',
+    explicacion:
+      'Pilih versi setiap bahasa untuk proyek ini. Saat diterapkan, konfigurasi diperbarui, prosesnya dimulai ulang, dan yang dibutuhkan dijalankan.',
+    ninguna: 'Proyek ini tidak memakai bahasa dengan versi yang bisa dipilih.',
+    automatica: 'Otomatis (yang diminta proyek)',
+    elegir: (n: string): string => `Versi ${n}`,
+    sinInstaladas: (n: string): string => `Belum ada versi ${n} yang terpasang`,
+    instalarOtra: 'Pasang yang lain',
+    aplicar: 'Terapkan',
+    aplicado: 'Versi diubah.',
+    fallo: 'Tidak dapat mengubah versi',
+    falta: (n: string, v: string): string => `${n} ${v} (belum terpasang)`,
+    puertosPhp: 'Internal PHP (FastCGI), tetap per versi',
   },
 };

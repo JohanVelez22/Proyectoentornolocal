@@ -734,6 +734,8 @@ export type PropositoRuta =
   /** Una grabación de terminal (`.cast`) elegida para reproducir o recién guardada. */
   | 'cast'
   | 'editor'
+  /** Carpeta abierta en el árbol del editor de código: lo que hay DENTRO se puede listar y abrir. */
+  | 'editorCarpeta'
   | 'compartir'
   | 'recibir'
   | 'info'
@@ -779,6 +781,23 @@ export class RutasElegidas {
   /** ¿Se eligió esta ruta en un diálogo con ese propósito? */
   tiene(ruta: string, proposito: PropositoRuta = 'abrir'): boolean {
     return this.rutas.get(this.clave(ruta))?.has(proposito) === true;
+  }
+
+  /**
+   * La carpeta registrada con ese propósito que es la ruta o la contiene (la más cercana), con la
+   * forma de su clave; `null` si ninguna. Solo compara textos: quien la use debe resolver los
+   * enlaces (`realpath`) para que un enlace de dentro no saque de la carpeta.
+   */
+  ancestroElegido(ruta: string, proposito: PropositoRuta): string | null {
+    const k = this.clave(ruta);
+    const sep = this.plataforma === 'win32' ? '\\' : '/';
+    let mejor: string | null = null;
+    for (const [r, p] of this.rutas) {
+      if (!p.has(proposito)) continue;
+      const dentro = k === r || k.startsWith(r.endsWith(sep) ? r : `${r}${sep}`);
+      if (dentro && (mejor === null || r.length > mejor.length)) mejor = r;
+    }
+    return mejor;
   }
 
   /** Como `exigir`, pero vale cualquiera de esos propósitos (p. ej. una carpeta elegida o soltada). */

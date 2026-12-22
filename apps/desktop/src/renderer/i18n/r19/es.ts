@@ -83,6 +83,22 @@ export const r19Es = {
     volver: 'Todos los repositorios',
     privado: 'Privado',
     publico: 'Público',
+    sugerencias: {
+      tema: (x: string): string =>
+        `«${x}» es una página de temas de GitHub, no un repositorio. Estos son los más populares del tema; elija uno para seguirlo:`,
+      cuenta: (x: string): string =>
+        `«${x}» es una cuenta de GitHub, no un repositorio. Estos son sus repositorios:`,
+      busqueda: (x: string): string =>
+        `«${x}» no es un repositorio. Estos coinciden con la búsqueda:`,
+      noEncontrado: (x: string): string =>
+        `GitHub no encuentra «${x}»: no existe, cambió de nombre o es privado y su cuenta no puede verlo. Quizá buscaba uno de estos:`,
+      invalido: 'Eso no es un repositorio de GitHub.',
+      ninguno: 'No apareció ningún repositorio.',
+      ejemplos:
+        'Formas válidas: vuejs/pinia · https://github.com/vuejs/pinia · git@github.com:vuejs/pinia.git',
+      cerrar: 'Cerrar',
+      titulo: 'No es un repositorio',
+    },
     visibilidad: {
       titulo: 'Mostrar',
       todos: 'Todos',
@@ -188,6 +204,26 @@ export const r19Es = {
     fallo: 'No se dio el permiso. No pasa nada: Windows lo pedirá cuando haga falta.',
   },
   abre: {
+    reparar: 'Reparar todo',
+    errorComprobar: 'No se pudo comprobar el proyecto',
+    reparando: 'Reparando…',
+    hecho: 'Esto es lo que se hizo:',
+    pasos: {
+      instalar: 'Instalado',
+      configuracion: 'Configuración regenerada',
+      encender: 'Encendido',
+      proceso: 'Iniciado',
+    },
+    faltaVersion: (nombre: string, pide: string): string =>
+      `El proyecto pide ${nombre} ${pide}, que no está instalado.`,
+    faltaUsa: (nombre: string, pide: string, usa: string): string =>
+      `El proyecto pide ${nombre} ${pide}, que no está instalado; mientras tanto se usa ${usa}.`,
+    instalar: 'Instalar',
+    instalando: 'Instalando…',
+    sinVersion: (nombre: string, pide: string): string =>
+      `No hay una versión de ${nombre} ${pide} con huella oficial. Elija otra en Servicios › Versiones.`,
+    noInstalado: 'No instalado',
+    sinProyecto: (dominio: string): string => `No hay ningún proyecto con el dominio ${dominio}.`,
     menu: 'Comprobar si abre',
     titulo: (sitio: string): string => `¿Abre ${sitio}?`,
     codigo: (codigo: number): string => `El navegador muestra el error ${codigo}.`,
@@ -555,6 +591,25 @@ export const r19Es = {
     sinProyectos: 'Todavía no tiene proyectos. Agregue uno y vuelva para editarlo con IA.',
     secretos: 'Había algo con forma de clave en su mensaje y se quitó antes de enviarlo.',
     origen: 'Editar con IA',
+  },
+  versiones: {
+    titulo: 'Versiones',
+    cambiar: 'Cambiar',
+    ocultar: 'Ocultar',
+    verResumen: 'PHP, Python, Node…',
+    resumenVacio: 'Ninguna versión elegida',
+    explicacion:
+      'Elija la versión de cada lenguaje para este proyecto. Al aplicar se actualiza la configuración, se reinician sus procesos y se enciende lo que necesite.',
+    ninguna: 'Este proyecto no usa lenguajes con versiones para elegir.',
+    automatica: 'Automática (la que pide el proyecto)',
+    elegir: (n: string): string => `Versión de ${n}`,
+    sinInstaladas: (n: string): string => `No hay ninguna versión de ${n} instalada`,
+    instalarOtra: 'Instalar otra',
+    aplicar: 'Aplicar',
+    aplicado: 'Versiones cambiadas.',
+    fallo: 'No se pudo cambiar la versión',
+    falta: (n: string, v: string): string => `${n} ${v} (sin instalar)`,
+    puertosPhp: 'Internos de PHP (FastCGI), fijos por versión',
   },
 };
 export type TextosR19 = typeof r19Es;

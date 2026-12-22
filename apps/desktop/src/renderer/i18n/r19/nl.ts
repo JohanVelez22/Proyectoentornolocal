@@ -87,6 +87,22 @@ export const r19Nl: TextosR19 = {
     volver: "Alle repository's",
     privado: 'Privé',
     publico: 'Openbaar',
+    sugerencias: {
+      tema: (x: string): string =>
+        `"${x}" is een GitHub-onderwerppagina, geen repository. Dit zijn de populairste van het onderwerp; kies er een om te volgen:`,
+      cuenta: (x: string): string =>
+        `"${x}" is een GitHub-account, geen repository. Dit zijn de repository's ervan:`,
+      busqueda: (x: string): string =>
+        `"${x}" is geen repository. Deze komen overeen met de zoekopdracht:`,
+      noEncontrado: (x: string): string =>
+        `GitHub vindt "${x}" niet: het bestaat niet, is hernoemd of is privé en uw account kan het niet zien. Misschien bedoelde u een van deze:`,
+      invalido: 'Dat is geen GitHub-repository.',
+      ninguno: 'Er kwam geen repository naar voren.',
+      ejemplos:
+        'Geldige vormen: vuejs/pinia · https://github.com/vuejs/pinia · git@github.com:vuejs/pinia.git',
+      cerrar: 'Sluiten',
+      titulo: 'Geen repository',
+    },
     visibilidad: {
       titulo: 'Tonen',
       todos: 'Alle',
@@ -193,6 +209,26 @@ export const r19Nl: TextosR19 = {
       'De toestemming is niet gegeven. Geen probleem: Windows vraagt erom wanneer dat nodig is.',
   },
   abre: {
+    reparar: 'Alles repareren',
+    errorComprobar: 'Kan het project niet controleren',
+    reparando: 'Bezig met repareren…',
+    hecho: 'Dit is er gedaan:',
+    pasos: {
+      instalar: 'Geïnstalleerd',
+      configuracion: 'Configuratie opnieuw gemaakt',
+      encender: 'Gestart',
+      proceso: 'Gestart',
+    },
+    faltaVersion: (nombre: string, pide: string): string =>
+      `Het project vraagt ${nombre} ${pide}, dat niet is geïnstalleerd.`,
+    faltaUsa: (nombre: string, pide: string, usa: string): string =>
+      `Het project vraagt ${nombre} ${pide}, dat niet is geïnstalleerd; intussen wordt ${usa} gebruikt.`,
+    instalar: 'Installeren',
+    instalando: 'Bezig met installeren…',
+    sinVersion: (nombre: string, pide: string): string =>
+      `Er is geen versie van ${nombre} ${pide} met officiële controlesom. Kies een andere in Services › Versies.`,
+    noInstalado: 'Niet geïnstalleerd',
+    sinProyecto: (dominio: string): string => `Er is geen project met het domein ${dominio}.`,
     menu: 'Controleren of het opent',
     titulo: (sitio: string): string => `Opent ${sitio}?`,
     codigo: (codigo: number): string => `De browser toont fout ${codigo}.`,
@@ -567,5 +603,24 @@ export const r19Nl: TextosR19 = {
       'U hebt nog geen projecten. Voeg er een toe en kom terug om het met AI te bewerken.',
     secretos: 'Iets dat op een sleutel leek is vóór verzending uit uw bericht verwijderd.',
     origen: 'Bewerken met AI',
+  },
+  versiones: {
+    titulo: 'Versies',
+    cambiar: 'Wijzigen',
+    ocultar: 'Verbergen',
+    verResumen: 'PHP, Python, Node…',
+    resumenVacio: 'Geen versie gekozen',
+    explicacion:
+      'Kies de versie van elke taal voor dit project. Bij toepassen wordt de configuratie bijgewerkt, worden de processen herstart en wordt gestart wat nodig is.',
+    ninguna: 'Dit project gebruikt geen talen met versies om te kiezen.',
+    automatica: 'Automatisch (wat het project vraagt)',
+    elegir: (n: string): string => `${n}-versie`,
+    sinInstaladas: (n: string): string => `Geen ${n}-versie geïnstalleerd`,
+    instalarOtra: 'Andere installeren',
+    aplicar: 'Toepassen',
+    aplicado: 'Versies gewijzigd.',
+    fallo: 'Kan de versie niet wijzigen',
+    falta: (n: string, v: string): string => `${n} ${v} (niet geïnstalleerd)`,
+    puertosPhp: 'Intern voor PHP (FastCGI), vast per versie',
   },
 };

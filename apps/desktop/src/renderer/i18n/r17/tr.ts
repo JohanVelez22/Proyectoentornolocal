@@ -15,8 +15,10 @@ export const r17Tr: TextosR17 = {
       nota: 'Not',
       herramienta: 'Aracı aç',
       servicio: 'Hizmet',
+      reparar: 'Projeyi onar',
     },
     hacer: {
+      reparar: 'Onar',
       recordatorio: 'Hatırlatıcı oluştur',
       evento: 'Etkinlik oluştur',
       alarma: 'Alarm oluştur',

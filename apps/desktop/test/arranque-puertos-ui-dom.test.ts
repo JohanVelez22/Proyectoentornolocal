@@ -349,12 +349,12 @@ describe('Tarjetas de servicio: puertos y «Encender al iniciar»', () => {
     expect(el.querySelector('[data-testid="auto-iniciar-servicio"]')).not.toBeNull();
   });
 
-  it('PHP solo tiene «Encender al iniciar»: su puerto FastCGI no se muestra ni se cambia', async () => {
+  it('PHP muestra su puerto FastCGI (solo lectura, fijo por versión) y no deja cambiarlo', async () => {
     const el = await tarjeta(servicio('php-8.4'));
     expect(el.querySelector('[data-testid="auto-iniciar-servicio"]')).not.toBeNull();
     expect(el.querySelector('[data-testid="cambiar-puerto"]')).toBeNull();
-    expect(el.querySelector('[data-testid="puertos-servicio"]')).toBeNull();
-    expect(el.textContent).not.toContain('9840');
+    expect(el.querySelector('[data-testid="puertos-servicio"]')).not.toBeNull();
+    expect(el.querySelector('[data-testid="puertos-php-nota"]')).not.toBeNull();
     // Al activarlo se guarda por rama.
     (
       el.querySelector('[data-testid="auto-iniciar-servicio"] [role="switch"]') as HTMLElement

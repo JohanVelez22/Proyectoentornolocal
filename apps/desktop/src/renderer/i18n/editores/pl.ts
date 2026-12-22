@@ -46,6 +46,11 @@ export const editoresPl: TextosEditores = {
       'Tekst zawiera znaki, których nie można zapisać w ANSI (Windows-1252): użyj UTF-8.',
     'editor.destino_existe':
       'Ten plik już istnieje: potwierdź zastąpienie (zostanie utworzona kopia zapasowa).',
+    'editor.carpeta_no_elegida':
+      'Najpierw otwórz folder w edytorze („Otwórz folder” lub z projektu).',
+    'editor.fuera_de_carpeta':
+      'Ta ścieżka wychodzi poza otwarty folder (przez dowiązanie): edytor jej nie otworzy.',
+    'editor.carpeta_ilegible': 'Nie udało się odczytać folderu ({codigo}).',
     'editor.extension_invalida': 'Nazwa pliku jest nieprawidłowa.',
   },
   pdf: {
@@ -272,6 +277,33 @@ export const editoresPl: TextosEditores = {
       saltos: 'Końce wierszy',
       seleccion: (n: number) => `Zaznaczono ${n} ${forma(n, 'znak', 'znaki', 'znaków')}`,
       lineas: (n: number) => `${n} ${forma(n, 'wiersz', 'wiersze', 'wierszy')}`,
+    },
+    ide: {
+      explorador: 'Eksplorator',
+      abrirCarpeta: 'Otwórz folder…',
+      abrirProyecto: 'Folder projektu',
+      sinCarpeta: 'Otwórz folder lub folder projektu, aby zobaczyć tutaj jego pliki.',
+      cerrarCarpeta: 'Zamknij folder',
+      actualizar: 'Odśwież',
+      plegarCarpetas: 'Zwiń wszystkie foldery',
+      verOcultas: 'Pokaż node_modules, .git, vendor…',
+      carpetaVacia: 'Pusty folder',
+      cargando: 'Wczytywanie…',
+      mostrarPanel: 'Pokaż eksplorator',
+      ocultarPanel: 'Ukryj eksplorator',
+      anchoPanel: 'Szerokość eksploratora',
+      irAArchivo: 'Przejdź do pliku…',
+      irAArchivoAyuda: 'Wpisz część nazwy pliku',
+      sinResultados: 'Żaden plik nie pasuje.',
+      indexando: 'Wyszukiwanie plików…',
+      indiceTruncado: 'Folder jest bardzo duży: wyszukiwanie obejmuje tylko jego część.',
+      sinCarpetaBuscar: 'Otwórz folder, aby szukać jego plików po nazwie.',
+      migas: 'Ścieżka pliku',
+      arbol: 'Pliki folderu',
+      atajos:
+        'Ctrl+S zapisz · Ctrl+P przejdź do pliku · Ctrl+W zamknij kartę · Ctrl+Tab zmień kartę',
+      ocultas: (n: number) => `Ukryte elementy: ${n}`,
+      truncado: (n: number) => `Pokazano tylko pierwsze wpisy (${n}).`,
     },
   },
 };

@@ -16,7 +16,7 @@ import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
 import { esServicioConVersiones } from '../stores/versiones';
-import { destinoServicio } from '../utilidades/foco';
+import { destinoServicio, destinoVersion, rutaConFoco } from '../utilidades/foco';
 import { apagadosDe, enMarcha } from '../utilidades/topologia';
 import type { BloqueSitio, EstadoNodo, NodoTopologia } from '../utilidades/topologia';
 import LogoTecnologia from './LogoTecnologia.vue';
@@ -88,7 +88,11 @@ const compartido = (n: NodoTopologia): boolean => props.bloque.compartidos.inclu
 const clicable = (n: NodoTopologia): boolean =>
   n.servicioId !== null || esServicioConVersiones(n.runtime);
 const ayuda = (n: NodoTopologia): string =>
-  n.servicioId ? t.abrirServicio(n.nombre) : n.runtime ? t.abrirVersiones(n.nombre) : titulo(n);
+  esServicioConVersiones(n.runtime)
+    ? t.abrirVersiones(n.nombre)
+    : n.servicioId
+      ? t.abrirServicio(n.nombre)
+      : titulo(n);
 function descripcion(n: NodoTopologia): string {
   return [
     titulo(n),
@@ -110,12 +114,16 @@ const estadoSitio = computed<EstadoNodo>(() => {
 });
 
 function abrir(n: NodoTopologia): void {
-  // Los procesos del proyecto se manejan en su propia tarjeta.
-  if (n.servicioId?.startsWith('proy-')) emit('abrirSitio', props.bloque.id);
-  else if (n.servicioId) void router.push(destinoServicio(n.servicioId));
-  else if (esServicioConVersiones(n.runtime)) {
-    void router.push({ name: 'servicios.versiones', params: { servicio: n.runtime } });
+  // El lenguaje (Python, Node, Ruby…) lleva a sus versiones, aunque lo atienda un proceso.
+  if (esServicioConVersiones(n.runtime)) {
+    void router.push(destinoVersion(n.runtime, n.estado === 'noInstalado' ? null : n.version));
   }
+  // Los demás procesos del proyecto se manejan en su propia tarjeta: se lleva a su fila.
+  else if (n.servicioId?.startsWith('proy-')) {
+    void router.push(
+      rutaConFoco('proyectos', `proceso:${props.bloque.id}:${procesoDe(n.servicioId)}`),
+    );
+  } else if (n.servicioId) void router.push(destinoServicio(n.servicioId));
 }
 
 /* ───── Resaltado: el nodo con el ratón o el foco ilumina su conector ───── */

@@ -85,6 +85,21 @@ export const r19Tr: TextosR19 = {
     volver: 'Tüm depolar',
     privado: 'Özel',
     publico: 'Herkese açık',
+    sugerencias: {
+      tema: (x: string): string =>
+        `«${x}» bir GitHub konu sayfası, depo değil. Bu konunun en popüler depoları bunlar; takip etmek için birini seçin:`,
+      cuenta: (x: string): string =>
+        `«${x}» bir GitHub hesabı, depo değil. Hesabın depoları bunlar:`,
+      busqueda: (x: string): string => `«${x}» bir depo değil. Aramayla eşleşenler bunlar:`,
+      noEncontrado: (x: string): string =>
+        `GitHub «${x}» deposunu bulamıyor: yok, adı değişmiş ya da özel ve hesabınız göremiyor. Belki bunlardan birini arıyordunuz:`,
+      invalido: 'Bu bir GitHub deposu değil.',
+      ninguno: 'Hiç depo çıkmadı.',
+      ejemplos:
+        'Geçerli biçimler: vuejs/pinia · https://github.com/vuejs/pinia · git@github.com:vuejs/pinia.git',
+      cerrar: 'Kapat',
+      titulo: 'Depo değil',
+    },
     visibilidad: {
       titulo: 'Göster',
       todos: 'Tümü',
@@ -190,6 +205,26 @@ export const r19Tr: TextosR19 = {
     fallo: 'İzin verilmedi. Sorun değil: gerektiğinde Windows sorar.',
   },
   abre: {
+    reparar: 'Tümünü onar',
+    errorComprobar: 'Proje kontrol edilemedi',
+    reparando: 'Onarılıyor…',
+    hecho: 'Yapılanlar:',
+    pasos: {
+      instalar: 'Kuruldu',
+      configuracion: 'Yapılandırma yeniden oluşturuldu',
+      encender: 'Başlatıldı',
+      proceso: 'Başlatıldı',
+    },
+    faltaVersion: (nombre: string, pide: string): string =>
+      `Proje ${nombre} ${pide} istiyor, ancak kurulu değil.`,
+    faltaUsa: (nombre: string, pide: string, usa: string): string =>
+      `Proje ${nombre} ${pide} istiyor, ancak kurulu değil; bu arada ${usa} kullanılıyor.`,
+    instalar: 'Kur',
+    instalando: 'Kuruluyor…',
+    sinVersion: (nombre: string, pide: string): string =>
+      `Resmî sağlama toplamı olan bir ${nombre} ${pide} sürümü yok. Hizmetler › Sürümler’den başka birini seçin.`,
+    noInstalado: 'Kurulu değil',
+    sinProyecto: (dominio: string): string => `${dominio} alan adına sahip proje yok.`,
     menu: 'Açılıyor mu denetle',
     titulo: (sitio: string): string => `${sitio} açılıyor mu?`,
     codigo: (codigo: number): string => `Tarayıcı ${codigo} hatasını gösteriyor.`,
@@ -552,5 +587,24 @@ export const r19Tr: TextosR19 = {
     sinProyectos: 'Henüz projeniz yok. Bir tane ekleyip YZ ile düzenlemek için dönün.',
     secretos: 'Mesajınızdaki anahtara benzeyen bir şey gönderilmeden önce çıkarıldı.',
     origen: 'YZ ile düzenle',
+  },
+  versiones: {
+    titulo: 'Sürümler',
+    cambiar: 'Değiştir',
+    ocultar: 'Gizle',
+    verResumen: 'PHP, Python, Node…',
+    resumenVacio: 'Sürüm seçilmedi',
+    explicacion:
+      'Bu proje için her dilin sürümünü seçin. Uygulayınca yapılandırma güncellenir, süreçleri yeniden başlatılır ve gerekenler başlatılır.',
+    ninguna: 'Bu proje sürümü seçilebilen dil kullanmıyor.',
+    automatica: 'Otomatik (projenin istediği)',
+    elegir: (n: string): string => `${n} sürümü`,
+    sinInstaladas: (n: string): string => `Kurulu ${n} sürümü yok`,
+    instalarOtra: 'Başka sürüm kur',
+    aplicar: 'Uygula',
+    aplicado: 'Sürümler değiştirildi.',
+    fallo: 'Sürüm değiştirilemedi',
+    falta: (n: string, v: string): string => `${n} ${v} (kurulu değil)`,
+    puertosPhp: 'PHP’ye özel (FastCGI), sürüme göre sabit',
   },
 };

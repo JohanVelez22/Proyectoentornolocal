@@ -717,6 +717,8 @@ const textoBloqueo = (b: BloqueoSitio): string => {
       return t.final.bloqueos.ca;
     case 'no_responde':
       return t.final.bloqueos.noResponde(b.puerto);
+    case 'falta_version':
+      return textos.r19.abre.faltaVersion(nombreDe(b.servicio), b.pide);
     case 'respuesta':
       return textoRespuesta(b);
   }

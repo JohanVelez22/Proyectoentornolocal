@@ -129,8 +129,9 @@ describe('abrir el proyecto avisa al arranque bajo demanda', () => {
       const i = tarjeta.indexOf(`function ${nombre}(`);
       return tarjeta.slice(i, tarjeta.indexOf('\n}\n', i));
     };
-    expect(cuerpo('abrirSitio')).toMatch(/await alAbrir\(\)[\s\S]*abrirUrl/);
-    expect(cuerpo('abrirSitioHttps')).toMatch(/await alAbrir\(\)[\s\S]*abrirUrl/);
+    // Abrir el sitio enciende lo que falte aunque no tenga «Encender al abrir» (evita el 502).
+    expect(cuerpo('abrirSitio')).toMatch(/await alAbrir\(true\)[\s\S]*abrirUrl/);
+    expect(cuerpo('abrirSitioHttps')).toMatch(/await alAbrir\(true\)[\s\S]*abrirUrl/);
     expect(cuerpo('abrirEditor')).toContain('void alAbrir()');
     expect(cuerpo('abrirTerminal')).toContain('void alAbrir()');
   });
@@ -163,7 +164,10 @@ describe('IPC del arranque bajo demanda', () => {
     );
     expect(nucleo.bajoDemandaSitio).not.toHaveBeenCalled();
     expect((await llamar('sitios.alAbrir', 'tienda')).ok).toBe(true);
-    expect(nucleo.alAbrirProyecto).toHaveBeenCalledWith('tienda');
+    expect(nucleo.alAbrirProyecto).toHaveBeenCalledWith('tienda', { encender: false });
+    expect((await llamar('sitios.alAbrir', 'tienda', 'si')).ok).toBe(false);
+    expect((await llamar('sitios.alAbrir', 'tienda', true)).ok).toBe(true);
+    expect(nucleo.alAbrirProyecto).toHaveBeenLastCalledWith('tienda', { encender: true });
     await llamar('sitios.bajoDemanda', 'tienda', { alAbrir: true, apagarTrasMin: 30 });
     expect(nucleo.bajoDemandaSitio).toHaveBeenCalledWith('tienda', {
       alAbrir: true,

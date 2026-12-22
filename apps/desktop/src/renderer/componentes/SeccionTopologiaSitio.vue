@@ -8,10 +8,22 @@ import { ChevronDown } from '@vicons/ionicons5';
 import { NButton, NIcon, useThemeVars } from 'naive-ui';
 import { computed, ref } from 'vue';
 import type { Sitio } from '../../shared/api';
+import type { RuntimeFaltante } from '@pel/core';
+import { useRouter } from 'vue-router';
+import { destinoSitio } from '../utilidades/foco';
 import { textos } from '../i18n';
 import DiagramaTopologia from './DiagramaTopologia.vue';
 
-const props = defineProps<{ sitio: Sitio }>();
+const props = defineProps<{
+  sitio: Sitio;
+  /** Lo que el proyecto pide y no está instalado (el nodo sale «No instalado»). */
+  faltantes?: readonly RuntimeFaltante[];
+}>();
+const router = useRouter();
+/** Runtimes que faltan sin otra versión en uso. */
+const sinInstalar = computed(() =>
+  (props.faltantes ?? []).filter((f) => !f.usa).map((f) => f.tipo),
+);
 const t = textos.topologia;
 const abierto = ref(false);
 const idPanel = `topologia-${props.sitio.id}`;
@@ -47,7 +59,11 @@ const colores = computed(() => ({
       </div>
     </div>
     <div v-if="abierto" :id="idPanel" class="panel">
-      <DiagramaTopologia :solo-sitio="sitio.id" />
+      <DiagramaTopologia
+        :solo-sitio="sitio.id"
+        :faltantes="sinInstalar"
+        @abrir-sitio="(id: string) => router.push(destinoSitio(id))"
+      />
       <ul
         class="leyenda"
         :style="colores"

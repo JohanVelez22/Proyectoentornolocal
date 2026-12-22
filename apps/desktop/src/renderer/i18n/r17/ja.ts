@@ -15,8 +15,10 @@ export const r17Ja: TextosR17 = {
       nota: 'メモ',
       herramienta: 'ツールを開く',
       servicio: 'サービス',
+      reparar: 'プロジェクトを修復',
     },
     hacer: {
+      reparar: '修復',
       recordatorio: 'リマインダーを作成',
       evento: '予定を作成',
       alarma: 'アラームを作成',

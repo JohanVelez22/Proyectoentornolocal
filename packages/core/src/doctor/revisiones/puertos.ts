@@ -22,7 +22,7 @@ import {
 /** Servicio de Windows de IIS (World Wide Web Publishing). */
 const SERVICIO_IIS = 'W3SVC';
 
-type Ocupante = 'flyenv' | 'xampp' | 'skype' | 'iis' | 'http_sys' | 'mismo' | 'otro';
+type Ocupante = 'flyenv' | 'xampp' | 'skype' | 'iis' | 'http_sys' | 'mismo' | 'huerfano' | 'otro';
 
 const PROGRAMA: Record<Ocupante, string> = {
   flyenv: 'FlyEnv',
@@ -31,8 +31,22 @@ const PROGRAMA: Record<Ocupante, string> = {
   iis: 'IIS',
   http_sys: 'http.sys',
   mismo: '',
+  huerfano: '',
   otro: '',
 };
+
+const normalizar = (ruta: string): string =>
+  ruta.replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase();
+/**
+ * ¿El ejecutable es de la carpeta de datos de WolfCore Dev (su PHP, su MySQL…)? Entonces el
+ * proceso es un resto propio que quedó suelto (un cierre brusco): se puede cerrar sin tocar nada
+ * ajeno. Se compara sin distinguir mayúsculas: en Windows la misma ruta puede venir de las dos.
+ */
+export function esEjecutablePropio(ejecutable: string, carpetaDatos: string): boolean {
+  if (!ejecutable || !carpetaDatos) return false;
+  const base = normalizar(carpetaDatos);
+  return base !== '' && normalizar(ejecutable).startsWith(`${base}/`);
+}
 
 /**
  * Servicios que son un programa suelto (Ollama, Mailpit…): si el dueño del puerto es ese mismo
@@ -139,7 +153,11 @@ export async function revisarPuertos(d: DepsDoctor): Promise<HallazgoInterno[]> 
       const [w3] = await d.plataforma.serviciosSistema([SERVICIO_IIS]);
       iis = w3?.estado === 'corriendo';
     }
-    const quien = reconocer(dueno, ejecutable, iis === true, ps.servicio);
+    const reconocido = reconocer(dueno, ejecutable, iis === true, ps.servicio);
+    const quien: Ocupante =
+      reconocido === 'otro' && esEjecutablePropio(ejecutable, d.carpetaDatos)
+        ? 'huerfano'
+        : reconocido;
     const base = {
       id: `puertos:${ps.puerto}`,
       revision: 'puertos' as const,
@@ -149,7 +167,7 @@ export async function revisarPuertos(d: DepsDoctor): Promise<HallazgoInterno[]> 
       datos: {
         puerto: ps.puerto,
         servicio: ps.servicio,
-        ...(quien === 'otro'
+        ...(quien === 'otro' || quien === 'huerfano'
           ? { proceso: dueno.nombre }
           : { programa: quien === 'mismo' ? dueno.nombre : PROGRAMA[quien] }),
       },
@@ -188,6 +206,36 @@ export async function revisarPuertos(d: DepsDoctor): Promise<HallazgoInterno[]> 
           try {
             if (await resuelto()) return YA_RESUELTO;
             return segunEscritura(await d.plataforma.detenerServicioSistema(SERVICIO_IIS));
+          } catch (e) {
+            return fallo(e);
+          }
+        },
+      });
+      continue;
+    }
+    if (quien === 'huerfano') {
+      // Un proceso propio suelto (de la carpeta de datos): se cierra y el servicio se vuelve a
+      // encender. Justo antes se comprueba otra vez que el PID sigue siendo ese ejecutable.
+      res.push({
+        ...base,
+        reparacion: {
+          id: 'cerrar-huerfano',
+          codigo: 'doctor.reparaciones.cerrar_huerfano',
+          requiereAdmin: false,
+          soloInforma: false,
+        },
+        aplicar: async () => {
+          try {
+            if (await resuelto()) return YA_RESUELTO;
+            const vivo = await d.plataforma.procesoVivo(dueno.pid);
+            if (!vivo.vivo || !esEjecutablePropio(vivo.ejecutable ?? '', d.carpetaDatos)) {
+              return (await resuelto())
+                ? YA_RESUELTO
+                : { ok: false, codigo: 'doctor.reparacion_fallida' };
+            }
+            await d.plataforma.matarArbol(dueno.pid);
+            if (ps.servicio !== 'https') await d.reintentarServicio(ps.servicio);
+            return { ok: true };
           } catch (e) {
             return fallo(e);
           }

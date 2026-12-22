@@ -46,6 +46,11 @@ export const editoresRu: TextosEditores = {
       'В тексте есть символы, которые нельзя сохранить в ANSI (Windows-1252): используйте UTF-8.',
     'editor.destino_existe':
       'Такой файл уже существует: подтвердите замену (будет создана резервная копия).',
+    'editor.carpeta_no_elegida':
+      'Сначала откройте папку в редакторе (кнопкой «Открыть папку» или из проекта).',
+    'editor.fuera_de_carpeta':
+      'Этот путь ведёт за пределы открытой папки (через ссылку): редактор его не откроет.',
+    'editor.carpeta_ilegible': 'Не удалось прочитать папку ({codigo}).',
     'editor.extension_invalida': 'Недопустимое имя файла.',
   },
   pdf: {
@@ -273,6 +278,33 @@ export const editoresRu: TextosEditores = {
       saltos: 'Концы строк',
       seleccion: (n: number) => `Выделено ${n} ${forma(n, 'символ', 'символа', 'символов')}`,
       lineas: (n: number) => `${n} ${forma(n, 'строка', 'строки', 'строк')}`,
+    },
+    ide: {
+      explorador: 'Проводник',
+      abrirCarpeta: 'Открыть папку…',
+      abrirProyecto: 'Папка проекта',
+      sinCarpeta: 'Откройте папку или папку проекта, чтобы увидеть здесь её файлы.',
+      cerrarCarpeta: 'Закрыть папку',
+      actualizar: 'Обновить',
+      plegarCarpetas: 'Свернуть все папки',
+      verOcultas: 'Показать node_modules, .git, vendor…',
+      carpetaVacia: 'Пустая папка',
+      cargando: 'Загрузка…',
+      mostrarPanel: 'Показать проводник',
+      ocultarPanel: 'Скрыть проводник',
+      anchoPanel: 'Ширина проводника',
+      irAArchivo: 'Перейти к файлу…',
+      irAArchivoAyuda: 'Введите часть имени файла',
+      sinResultados: 'Подходящих файлов нет.',
+      indexando: 'Поиск файлов…',
+      indiceTruncado: 'Папка очень большая: поиск охватывает только её часть.',
+      sinCarpetaBuscar: 'Откройте папку, чтобы искать её файлы по имени.',
+      migas: 'Путь к файлу',
+      arbol: 'Файлы папки',
+      atajos:
+        'Ctrl+S сохранить · Ctrl+P перейти к файлу · Ctrl+W закрыть вкладку · Ctrl+Tab сменить вкладку',
+      ocultas: (n: number) => `Скрыто элементов: ${n}`,
+      truncado: (n: number) => `Показаны только первые записи (${n}).`,
     },
   },
 };

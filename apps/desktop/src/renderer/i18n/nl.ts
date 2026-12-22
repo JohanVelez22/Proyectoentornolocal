@@ -699,6 +699,7 @@ export const nl: TextosParciales = {
         'De Windows-firewall kon niet worden gecontroleerd (mogelijk zijn administratorrechten vereist).',
       'doctor.firewall_reglas_ajenas':
         "Er zijn {cantidad|binnenkomende regel|binnenkomende regels} van andere programma's (FlyEnv, Laragon, XAMPP of andere) met nginx, PHP of databases in de profielen {perfiles}. Deze zijn niet van WolfCore Dev: ze worden alleen getoond en nooit vanaf hier verwijderd.",
+      'doctor.proyecto_con_fallos': 'Project {proyecto} kan niet openen: {detalle}.',
       'doctor.servicio_en_error': '{servicio} bevindt zich in een foutstatus.',
       'doctor.revision_fallida': 'De controle {revision} kon niet worden voltooid.',
       'doctor.confirmacion_requerida': 'Bevestig de reparatie voordat u deze toepast.',
@@ -865,6 +866,7 @@ export const nl: TextosParciales = {
       'xdebug.sin_configurar': 'Configureer Xdebug op de site voordat u de launch.json genereert.',
       'nginx.sitio_no_existe': 'Die site bestaat niet meer.',
       'nginx.texto_invalido': 'De vhost-tekst is te lang, is leeg of bevat besturingstekens.',
+      'sitios.config_rechazada': 'Nginx weigerde de opnieuw gemaakte configuratie: {detalle}',
       'nginx.sintaxis': 'Regel {linea}: {detalle}. Er is niets gewijzigd.',
       'nginx.directiva_prohibida':
         'Regel {linea}: "{directiva}" is niet toegestaan in de vhost van een site (dit kan andere sites of bestanden buiten het project beïnvloeden). Er is niets gewijzigd.',
@@ -4159,12 +4161,15 @@ export const nl: TextosParciales = {
       hosts: 'Hosts-bestand',
       path: 'PATH van de gebruiker',
       vcredist: 'Visual C++',
+      proyectos: 'Projecten',
       'enlazador-msvc': 'C++-linker',
       antivirus: 'Antivirus',
       firewall: 'Firewall',
       servicios: 'Diensten',
     },
     reparaciones: {
+      cerrar_huerfano:
+        "Dat achtergebleven WolfCore Dev-proces sluiten en de dienst opnieuw starten. Andere programma's worden niet aangeraakt.",
       cambiar_puerto:
         'De poort van WolfCore Dev wijzigen naar een vrije poort. Het andere programma blijft ongemoeid.',
       puerto_manual:
@@ -4184,10 +4189,14 @@ export const nl: TextosParciales = {
         'Een ander hulpmiddel staat eerder in PATH. WolfCore Dev verwijdert dit niet: verplaats het zelf indien nodig.',
       instalar_vcredist:
         'Visual C++ 2015+ x64 installeren met winget. Het installatieprogramma van Microsoft vraagt zelf om toestemming.',
+      instalar_build_tools_auto:
+        'Visual Studio Build Tools met de C++-hulpmiddelen installeren (via winget): ze nemen enkele GB in beslag en Windows vraagt om beheerdersrechten.',
       instalar_build_tools:
         'Installeer de Build Tools voor Visual Studio (met de C++-hulpmiddelen) met het getoonde commando: ze zijn enkele GB groot en vereisen administratorrechten, dus u beslist zelf.',
       antivirus:
         'Het toevoegen van de gegevensmap aan de uitzonderingen van de antivirus beslist u zelf, met het getoonde commando.',
+      reparar_proyecto:
+        'Project repareren: ontbrekende onderdelen installeren, starten wat nodig is en controleren of het opent.',
       reintentar_servicio: 'De dienst opnieuw starten.',
       firefox_confianza:
         'Voeg aan de user.js van elk Firefox-profiel de voorkeur toe die de Windows-autoriteit vertrouwt, met een voorafgaande kopie. prefs.js wordt niet aangeraakt en geopende profielen worden overgeslagen.',

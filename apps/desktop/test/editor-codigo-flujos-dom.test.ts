@@ -176,3 +176,75 @@ describe('Editor de código: flujos sin salida', { timeout: 30_000 }, () => {
     expect(el.querySelector('.punto')).toBeNull();
   });
 });
+
+describe('Editor de código: explorador, Ctrl+W y Ctrl+Tab', { timeout: 30_000 }, () => {
+  const ide = x.ide;
+  const raiz = 'C:\\sitio';
+  const listar = vi.fn(async (ruta: string) => ({
+    ruta,
+    entradas:
+      ruta === raiz
+        ? [
+            { nombre: 'src', ruta: `${raiz}\\src`, esCarpeta: true },
+            { nombre: 'viejo.php', ruta: `${raiz}\\viejo.php`, esCarpeta: false },
+          ]
+        : [{ nombre: 'otro.php', ruta: `${raiz}\\src\\otro.php`, esCarpeta: false }],
+    truncado: false,
+    ocultas: ruta === raiz ? 2 : 0,
+  }));
+  const fila = (el: HTMLElement, nombre: string): HTMLElement => {
+    const f = [...el.querySelectorAll<HTMLElement>('[role="treeitem"]')].find(
+      (x) => x.textContent?.trim() === nombre,
+    );
+    if (!f) throw new Error(`No hay fila «${nombre}»`);
+    return f;
+  };
+  const tecla = (el: HTMLElement, key: string, shiftKey = false): void => {
+    (el.querySelector('[role="tab"]') ?? el.querySelector('.editor'))!.dispatchEvent(
+      new KeyboardEvent('keydown', { key, ctrlKey: true, shiftKey, bubbles: true }),
+    );
+  };
+
+  it('abre la carpeta, despliega una subcarpeta y abre archivos como pestañas', async () => {
+    const abrirDeCarpeta = vi.fn(async (r: string) => r);
+    const abrir = vi.fn(async (r: string) => ({
+      ...archivo(`contenido de ${r}`),
+      archivo: { ...archivo('').archivo, ruta: r, nombre: r.split('\\').pop()!, contenido: r },
+    }));
+    const el = await montar({
+      elegirCarpeta: async () => raiz,
+      listar,
+      abrirDeCarpeta,
+      abrir,
+    });
+    boton(el, ide.abrirCarpeta).click();
+    await esperar();
+    expect(el.textContent).toContain(ide.ocultas(2));
+    fila(el, 'src').click();
+    await esperar();
+    expect(listar).toHaveBeenCalledWith(`${raiz}\\src`, false);
+    expect(fila(el, 'src').getAttribute('aria-expanded')).toBe('true');
+
+    fila(el, 'viejo.php').click();
+    await esperar();
+    fila(el, 'otro.php').click();
+    await esperar();
+    expect(abrirDeCarpeta).toHaveBeenCalledTimes(2);
+    expect(el.querySelectorAll('[role="tab"]')).toHaveLength(2);
+    // El archivo activo se resalta en el árbol y sale en las migas.
+    expect(fila(el, 'otro.php').getAttribute('aria-selected')).toBe('true');
+    expect(el.querySelector('nav')?.textContent).toContain('src');
+
+    // Ctrl+Tab vuelve a la primera pestaña; Ctrl+W la cierra.
+    tecla(el, 'Tab');
+    await esperar();
+    expect(fila(el, 'viejo.php').getAttribute('aria-selected')).toBe('true');
+    tecla(el, 'w');
+    await esperar();
+    expect(el.querySelectorAll('[role="tab"]')).toHaveLength(1);
+    // Abrir otra vez un archivo ya abierto no lo duplica ni lo vuelve a pedir.
+    fila(el, 'otro.php').click();
+    await esperar();
+    expect(abrirDeCarpeta).toHaveBeenCalledTimes(2);
+  });
+});

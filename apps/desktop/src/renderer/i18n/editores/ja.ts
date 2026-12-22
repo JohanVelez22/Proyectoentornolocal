@@ -40,6 +40,11 @@ export const editoresJa: TextosEditores = {
       'テキストに ANSI（Windows-1252）では保存できない文字が含まれています。UTF-8 をお使いください。',
     'editor.destino_existe':
       'そのファイルはすでに存在します。置き換えることを確認してください（バックアップコピーが作成されます）。',
+    'editor.carpeta_no_elegida':
+      '先にエディターでフォルダーを開いてください（「フォルダーを開く」またはプロジェクトから）。',
+    'editor.fuera_de_carpeta':
+      'そのパスは（リンク経由で）開いているフォルダーの外に出ます。エディターでは開きません。',
+    'editor.carpeta_ilegible': 'フォルダーを読み取れませんでした（{codigo}）。',
     'editor.extension_invalida': 'ファイル名が正しくありません。',
   },
   pdf: {
@@ -266,6 +271,33 @@ export const editoresJa: TextosEditores = {
       saltos: '改行コード',
       seleccion: (n: number) => `${n} 文字を選択中`,
       lineas: (n: number) => `${n} 行`,
+    },
+    ide: {
+      explorador: 'エクスプローラー',
+      abrirCarpeta: 'フォルダーを開く…',
+      abrirProyecto: 'プロジェクトのフォルダー',
+      sinCarpeta:
+        'フォルダーまたはプロジェクトのフォルダーを開くと、ここにファイルが表示されます。',
+      cerrarCarpeta: 'フォルダーを閉じる',
+      actualizar: '更新',
+      plegarCarpetas: 'すべてのフォルダーを折りたたむ',
+      verOcultas: 'node_modules、.git、vendor… を表示',
+      carpetaVacia: '空のフォルダー',
+      cargando: '読み込み中…',
+      mostrarPanel: 'エクスプローラーを表示',
+      ocultarPanel: 'エクスプローラーを隠す',
+      anchoPanel: 'エクスプローラーの幅',
+      irAArchivo: 'ファイルに移動…',
+      irAArchivoAyuda: 'ファイル名の一部を入力',
+      sinResultados: '一致するファイルはありません。',
+      indexando: 'ファイルを検索中…',
+      indiceTruncado: 'フォルダーが大きすぎるため、検索は一部のみが対象です。',
+      sinCarpetaBuscar: '名前でファイルを検索するにはフォルダーを開いてください。',
+      migas: 'ファイルのパス',
+      arbol: 'フォルダー内のファイル',
+      atajos: 'Ctrl+S 保存 · Ctrl+P ファイルに移動 · Ctrl+W タブを閉じる · Ctrl+Tab タブ切り替え',
+      ocultas: (n: number) => `非表示の項目 ${n} 件`,
+      truncado: (n: number) => `最初の ${n} 件のみ表示しています。`,
     },
   },
 };

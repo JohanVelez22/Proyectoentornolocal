@@ -86,6 +86,21 @@ export const r19Uk: TextosR19 = {
     volver: 'Усі репозиторії',
     privado: 'Приватний',
     publico: 'Публічний',
+    sugerencias: {
+      tema: (x: string): string =>
+        `«${x}» — це сторінка теми GitHub, а не репозиторій. Ось найпопулярніші репозиторії теми; виберіть, за яким стежити:`,
+      cuenta: (x: string): string =>
+        `«${x}» — це обліковий запис GitHub, а не репозиторій. Ось його репозиторії:`,
+      busqueda: (x: string): string => `«${x}» — не репозиторій. Ось що знайшлося за запитом:`,
+      noEncontrado: (x: string): string =>
+        `GitHub не знаходить «${x}»: його немає, його перейменовано або він приватний і ваш обліковий запис його не бачить. Можливо, ви шукали один із цих:`,
+      invalido: 'Це не репозиторій GitHub.',
+      ninguno: 'Жодного репозиторію не знайдено.',
+      ejemplos:
+        'Допустимі форми: vuejs/pinia · https://github.com/vuejs/pinia · git@github.com:vuejs/pinia.git',
+      cerrar: 'Закрити',
+      titulo: 'Не репозиторій',
+    },
     visibilidad: {
       titulo: 'Показати',
       todos: 'Усі',
@@ -189,6 +204,26 @@ export const r19Uk: TextosR19 = {
     fallo: 'Дозвіл не надано. Нічого страшного: Windows запитає, коли знадобиться.',
   },
   abre: {
+    reparar: 'Виправити все',
+    errorComprobar: 'Не вдалося перевірити проєкт',
+    reparando: 'Виправлення…',
+    hecho: 'Ось що зроблено:',
+    pasos: {
+      instalar: 'Встановлено',
+      configuracion: 'Конфігурацію перестворено',
+      encender: 'Запущено',
+      proceso: 'Запущено',
+    },
+    faltaVersion: (nombre: string, pide: string): string =>
+      `Проєкту потрібен ${nombre} ${pide}, але його не встановлено.`,
+    faltaUsa: (nombre: string, pide: string, usa: string): string =>
+      `Проєкту потрібен ${nombre} ${pide}, але його не встановлено; поки що використовується ${usa}.`,
+    instalar: 'Встановити',
+    instalando: 'Встановлення…',
+    sinVersion: (nombre: string, pide: string): string =>
+      `Немає версії ${nombre} ${pide} з офіційною контрольною сумою. Виберіть іншу в Служби › Версії.`,
+    noInstalado: 'Не встановлено',
+    sinProyecto: (dominio: string): string => `Немає проєкту з доменом ${dominio}.`,
     menu: 'Перевірити відкриття',
     titulo: (sitio: string): string => `Чи відкривається ${sitio}?`,
     codigo: (codigo: number): string => `Браузер показує помилку ${codigo}.`,
@@ -552,5 +587,24 @@ export const r19Uk: TextosR19 = {
     sinProyectos: 'У вас ще немає проєктів. Додайте проєкт і поверніться, щоб змінити його з ШІ.',
     secretos: 'З вашого повідомлення перед надсиланням прибрано те, що схоже на ключ.',
     origen: 'Змінити з ШІ',
+  },
+  versiones: {
+    titulo: 'Версії',
+    cambiar: 'Змінити',
+    ocultar: 'Сховати',
+    verResumen: 'PHP, Python, Node…',
+    resumenVacio: 'Версію не вибрано',
+    explicacion:
+      'Виберіть версію кожної мови для цього проєкту. Під час застосування оновлюється конфігурація, перезапускаються його процеси й запускається все потрібне.',
+    ninguna: 'Цей проєкт не використовує мов із вибором версій.',
+    automatica: 'Автоматично (як вимагає проєкт)',
+    elegir: (n: string): string => `Версія ${n}`,
+    sinInstaladas: (n: string): string => `Немає встановленої версії ${n}`,
+    instalarOtra: 'Встановити іншу',
+    aplicar: 'Застосувати',
+    aplicado: 'Версії змінено.',
+    fallo: 'Не вдалося змінити версію',
+    falta: (n: string, v: string): string => `${n} ${v} (не встановлено)`,
+    puertosPhp: 'Внутрішні для PHP (FastCGI), фіксовані для версії',
   },
 };

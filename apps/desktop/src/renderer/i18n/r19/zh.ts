@@ -81,6 +81,20 @@ export const r19Zh: TextosR19 = {
     volver: '所有仓库',
     privado: '私有',
     publico: '公开',
+    sugerencias: {
+      tema: (x: string): string =>
+        `“${x}”是 GitHub 的主题页面，不是仓库。以下是该主题最受欢迎的仓库，选择一个来关注：`,
+      cuenta: (x: string): string => `“${x}”是一个 GitHub 账号，不是仓库。以下是它的仓库：`,
+      busqueda: (x: string): string => `“${x}”不是仓库。以下是与搜索匹配的仓库：`,
+      noEncontrado: (x: string): string =>
+        `GitHub 找不到“${x}”：它不存在、已改名，或是私有仓库且你的账号无权查看。你可能在找以下仓库之一：`,
+      invalido: '这不是 GitHub 仓库。',
+      ninguno: '没有找到任何仓库。',
+      ejemplos:
+        '有效写法：vuejs/pinia · https://github.com/vuejs/pinia · git@github.com:vuejs/pinia.git',
+      cerrar: '关闭',
+      titulo: '不是仓库',
+    },
     visibilidad: {
       titulo: '显示',
       todos: '全部',
@@ -181,6 +195,26 @@ export const r19Zh: TextosR19 = {
     fallo: '未授予权限。没关系：需要时 Windows 会询问。',
   },
   abre: {
+    reparar: '全部修复',
+    errorComprobar: '无法检查项目',
+    reparando: '正在修复…',
+    hecho: '已完成以下操作：',
+    pasos: {
+      instalar: '已安装',
+      configuracion: '已重新生成配置',
+      encender: '已启动',
+      proceso: '已启动',
+    },
+    faltaVersion: (nombre: string, pide: string): string =>
+      `项目需要 ${nombre} ${pide}，但尚未安装。`,
+    faltaUsa: (nombre: string, pide: string, usa: string): string =>
+      `项目需要 ${nombre} ${pide}，但尚未安装；暂时使用 ${usa}。`,
+    instalar: '安装',
+    instalando: '正在安装…',
+    sinVersion: (nombre: string, pide: string): string =>
+      `没有带官方校验和的 ${nombre} ${pide} 版本。请在 服务 › 版本 中选择其他版本。`,
+    noInstalado: '未安装',
+    sinProyecto: (dominio: string): string => `没有域名为 ${dominio} 的项目。`,
     menu: '检查能否打开',
     titulo: (sitio: string): string => `${sitio} 能打开吗？`,
     codigo: (codigo: number): string => `浏览器显示错误 ${codigo}。`,
@@ -507,5 +541,23 @@ export const r19Zh: TextosR19 = {
     sinProyectos: '您还没有项目。请先添加一个，再回来用 AI 修改。',
     secretos: '您的消息中疑似密钥的内容在发送前已移除。',
     origen: '用 AI 修改',
+  },
+  versiones: {
+    titulo: '版本',
+    cambiar: '更改',
+    ocultar: '隐藏',
+    verResumen: 'PHP、Python、Node…',
+    resumenVacio: '未选择版本',
+    explicacion: '为此项目选择每种语言的版本。应用后会更新配置、重启它的进程并启动所需的服务。',
+    ninguna: '此项目没有可选择版本的语言。',
+    automatica: '自动（按项目要求）',
+    elegir: (n: string): string => `${n} 版本`,
+    sinInstaladas: (n: string): string => `未安装任何 ${n} 版本`,
+    instalarOtra: '安装其他版本',
+    aplicar: '应用',
+    aplicado: '版本已更改。',
+    fallo: '无法更改版本',
+    falta: (n: string, v: string): string => `${n} ${v}（未安装）`,
+    puertosPhp: 'PHP 内部使用（FastCGI），按版本固定',
   },
 };

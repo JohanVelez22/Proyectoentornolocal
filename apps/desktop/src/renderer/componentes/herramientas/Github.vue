@@ -29,7 +29,13 @@ import {
   useMessage,
 } from 'naive-ui';
 import { computed, nextTick, onMounted, ref } from 'vue';
-import type { DetalleGithub, HiloGithub, RepoTablero, TableroGithub } from '../../../shared/api';
+import type {
+  DetalleGithub,
+  HiloGithub,
+  RepoTablero,
+  SugerenciasGithub,
+  TableroGithub,
+} from '../../../shared/api';
 import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
 import { solicitudes } from '../../composables/solicitudes';
@@ -100,11 +106,61 @@ async function cargar(forzar = false): Promise<void> {
     }
   });
 }
-async function empezarASeguir(): Promise<void> {
-  const r = await ejecutar('seguir', () => api().github.seguir(seguir.value));
-  if (!r) return;
-  seguir.value = '';
-  await cargar();
+/**
+ * Lo escrito no era un repositorio que se pueda seguir (un tema, una cuenta, unas palabras o uno
+ * que GitHub no encuentra): en vez de un «no lo encontró» seco, se explica qué era y se ofrecen
+ * repositorios para elegir.
+ */
+const sugerencias = ref<SugerenciasGithub | null>(null);
+const NO_ES_REPO = ['github.repo_invalido', 'github.repo_no_encontrado'];
+const textoSugerencias = computed(() => {
+  const s = sugerencias.value;
+  if (!s) return '';
+  const x = t.sugerencias;
+  switch (s.motivo) {
+    case 'tema':
+      return x.tema(s.termino);
+    case 'cuenta':
+      return x.cuenta(s.termino);
+    case 'busqueda':
+      return x.busqueda(s.termino);
+    case 'no_encontrado':
+      return x.noEncontrado(s.termino);
+    default:
+      return x.invalido;
+  }
+});
+
+async function seguirRepo(texto: string): Promise<boolean> {
+  try {
+    await api().github.seguir(texto);
+    return true;
+  } catch (e) {
+    const codigo = (e as { codigo?: string }).codigo ?? '';
+    if (!NO_ES_REPO.includes(codigo)) {
+      await ejecutar('seguir', () => Promise.reject(e));
+      return false;
+    }
+    sugerencias.value = (await ejecutar('sugerencias', () => api().github.sugerencias(texto))) ?? {
+      motivo: codigo === 'github.repo_no_encontrado' ? 'no_encontrado' : 'invalido',
+      termino: texto.trim(),
+      repos: [],
+    };
+    return false;
+  }
+}
+const siguiendo = ref(false);
+async function empezarASeguir(texto = seguir.value): Promise<void> {
+  if (siguiendo.value) return;
+  siguiendo.value = true;
+  try {
+    if (!(await seguirRepo(texto))) return;
+    seguir.value = '';
+    sugerencias.value = null;
+    await cargar();
+  } finally {
+    siguiendo.value = false;
+  }
 }
 async function dejar(r: string): Promise<void> {
   await ejecutar('dejar', () => api().github.dejarDeSeguir(r));
@@ -243,7 +299,7 @@ onMounted(() => {
           {{ textos.acciones.actualizar }}
         </NButton>
       </div>
-      <form class="seguir" @submit.prevent="empezarASeguir">
+      <form class="seguir" @submit.prevent="empezarASeguir()">
         <label for="github-seguir" class="herr-tenue">{{ t.seguirAyuda }}</label>
         <NInputGroup>
           <NInput
@@ -256,11 +312,46 @@ onMounted(() => {
             type="success"
             ghost
             :disabled="seguir.trim() === ''"
-            :loading="ocupado('seguir')"
+            :loading="siguiendo || ocupado('sugerencias')"
             >{{ t.seguir }}</NButton
           >
         </NInputGroup>
       </form>
+      <NAlert
+        v-if="sugerencias"
+        :type="
+          sugerencias.motivo === 'no_encontrado' || sugerencias.motivo === 'invalido'
+            ? 'warning'
+            : 'info'
+        "
+        :title="t.sugerencias.titulo"
+        closable
+        class="sugerencias"
+        data-testid="github-sugerencias"
+        @close="sugerencias = null"
+      >
+        <p class="sug-texto">{{ textoSugerencias }}</p>
+        <ul v-if="sugerencias.repos.length" class="sug-lista">
+          <li v-for="r in sugerencias.repos" :key="r.repo" :data-sugerido="r.repo">
+            <div class="sug-repo">
+              <strong>{{ r.repo }}</strong>
+              <small v-if="r.descripcion" class="herr-tenue">{{ r.descripcion }}</small>
+            </div>
+            <span
+              class="herr-tenue sug-estrellas"
+              :aria-label="`${t.cifras.estrellas}: ${r.estrellas}`"
+              ><NIcon :component="StarOutline" />{{ numero(r.estrellas) }}</span
+            >
+            <NButton size="small" type="success" ghost @click="empezarASeguir(r.repo)">{{
+              t.seguir
+            }}</NButton>
+          </li>
+        </ul>
+        <p v-else-if="sugerencias.motivo !== 'invalido'" class="herr-tenue">
+          {{ t.sugerencias.ninguno }}
+        </p>
+        <small class="herr-tenue">{{ t.sugerencias.ejemplos }}</small>
+      </NAlert>
       <NAlert v-for="p in tablero?.perdidos ?? []" :key="p" type="warning" :show-icon="true">
         {{ t.perdido(p) }}
         <NButton size="small" type="error" ghost class="en-aviso" @click="dejar(p)">{{
@@ -550,6 +641,40 @@ onMounted(() => {
 </template>
 
 <style scoped>
+.sugerencias p {
+  margin: 0 0 var(--wc-esp-2);
+}
+.sug-lista {
+  list-style: none;
+  margin: 0 0 var(--wc-esp-2);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-2);
+  max-height: 320px;
+  overflow: auto;
+}
+.sug-lista li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--wc-esp-3);
+}
+.sug-repo {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.sug-repo small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sug-estrellas {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
 .github {
   display: flex;
   flex-direction: column;

@@ -274,7 +274,7 @@ import { compararVersiones } from './servicios/nginx';
 import { parsearInstancia } from './servicios/instancias';
 import { Agentes } from './agentes/agentes';
 import { Asistentes } from './asistentes/asistentes';
-import { ErrorWolf } from './errores';
+import { ErrorWolf, PARAMETROS_ERROR } from './errores';
 import { caracterNoAptoParaConfig } from './rutaConfig';
 import { Contenedores } from './contenedores/contenedores';
 import { ServidorMcp, type EstadoMcp, type OperacionesMcp } from './mcp/servidor';
@@ -420,11 +420,19 @@ import './servicios/correo/captadores';
 import './servicios/ollama';
 import './servicios/meilisearch';
 import {
+  elegirJava,
+  elegirVersion,
   esTipoRuntime,
+  NOMBRE_RUNTIME,
   Runtimes,
   type RuntimesProyecto,
   type TipoRuntime,
 } from './runtimes/runtimes';
+import {
+  repararProyecto,
+  type FaltanteReparable,
+  type ResultadoRepararProyecto,
+} from './proyectos/reparar';
 import { idSupervisor, ProcesosProyecto, type EstadoProcesoProyecto } from './proyectos/procesos';
 import {
   LiberadorMemoria,
@@ -2698,6 +2706,24 @@ export class Nucleo {
           },
         },
         reintentarServicio: (id) => servicios.iniciar(id as IdServicio),
+        instalarBuildTools: () => nucleoRef.instalarBuildTools(),
+        proyectos: {
+          listar: () => nucleoRef.proyectosParaDoctor(),
+          reparar: async (id) => {
+            const r = await nucleoRef.repararProyecto(id);
+            const fallido = r.pasos.find((p) => !p.ok);
+            if (!fallido && r.comprobacion.bloqueos.length === 0) return { ok: true };
+            // El paso que falló dice por qué (su código del catálogo); si no, el genérico.
+            const codigo = fallido?.error?.codigo;
+            return {
+              ok: false,
+              codigo:
+                codigo && codigo in PARAMETROS_ERROR
+                  ? (codigo as CodigoError)
+                  : 'doctor.reparacion_fallida',
+            };
+          },
+        },
         confianza,
         avisos,
       }),
@@ -7058,7 +7084,13 @@ export class Nucleo {
     return this.reverbSitio().variables(sitioId);
   }
 
-  iniciarProceso(sitioId: string, procesoId: string): Promise<void> {
+  /**
+   * Inicia un proceso del proyecto. Antes enciende lo que el proyecto necesita y está parado (sus
+   * bases, su PHP, Nginx), sin reclamarlo para el apagado automático: así la dirección .test no
+   * da 502 por un servicio apagado. Un fallo al encender no impide iniciar el proceso.
+   */
+  async iniciarProceso(sitioId: string, procesoId: string): Promise<void> {
+    await this.bajoDemanda.alAbrir(sitioId, { encender: true }).catch(() => undefined);
     return this.procesos.iniciar(sitioId, procesoId);
   }
 
@@ -7209,6 +7241,7 @@ export class Nucleo {
         return res;
       },
       responde: (p) => this.sondaPuerto(p),
+      faltantes: () => this.faltantesProyecto(sitio),
       portada: async (puerto) => {
         const propio = {
           carpeta: sitio.carpeta,
@@ -7226,6 +7259,126 @@ export class Nucleo {
           await new Promise((ok) => setTimeout(ok, 1_000));
         }
       },
+    });
+  }
+
+  /**
+   * Versiones que pide el proyecto y no están instaladas: el PHP de su rama (si el tipo usa PHP)
+   * y los runtimes que piden sus archivos (`.python-version`, `engines`, `wolfcore.yml`…).
+   */
+  private async faltantesProyecto(sitio: Sitio): Promise<FaltanteReparable[]> {
+    const res: FaltanteReparable[] = [];
+    if (sitio.php && TIPOS_CON_PHP.includes(sitio.tipo)) {
+      const instalados = await this.instalador.instalados('php').catch(() => [] as string[]);
+      if (!instalados.includes(sitio.php)) {
+        res.push({ servicio: 'php', pide: sitio.php, nombre: 'PHP' });
+      }
+    }
+    const rt = await this.runtimes.paraProyecto(sitio).catch(() => null);
+    for (const f of rt?.faltantes ?? []) {
+      // Con otra versión ya en uso no bloquea: se ofrece instalarla, pero el sitio abre.
+      if (f.usa) continue;
+      res.push({ servicio: f.tipo, pide: f.pide, nombre: NOMBRE_RUNTIME[f.tipo] });
+    }
+    return res;
+  }
+
+  /**
+   * Para el Doctor: cada proyecto con las versiones que pide y faltan («Python 3.12») y sus
+   * procesos principales en error. Sin red ni portada: es lo que se puede ver al instante.
+   */
+  async proyectosParaDoctor(): Promise<
+    { id: string; dominio: string; faltan: string[]; procesosEnError: string[] }[]
+  > {
+    const sitios = (await this.config.leer()).sitios;
+    return Promise.all(
+      sitios.map(async (s) => {
+        const [faltan, procesos] = await Promise.all([
+          this.faltantesProyecto(s).catch(() => [] as FaltanteReparable[]),
+          this.procesos.estados(s.id).catch(() => []),
+        ]);
+        return {
+          id: s.id,
+          dominio: s.dominio,
+          faltan: faltan.map((f) => `${f.nombre} ${f.pide}`),
+          procesosEnError: procesos
+            .filter((p) => (p.proxy || p.autoIniciar) && p.estado === 'error')
+            .map((p) => p.nombre),
+        };
+      }),
+    );
+  }
+
+  /**
+   * La versión más nueva del catálogo, con huella oficial, que cumple lo que pide el proyecto
+   * (`8.3` en PHP es la rama; en los runtimes, `3.12`, `>=20`, `^18`…). null si no hay ninguna.
+   */
+  async versionParaInstalar(servicio: string, pide: string): Promise<string | null> {
+    if (servicio !== 'php' && !esTipoRuntime(servicio)) return null;
+    const { versiones } = await this.catalogoVivo.listar(servicio as ServicioInstalable, {
+      sinSoporte: true,
+    });
+    const conHuella = versiones.filter((v) => v.huella || v.sha256 || v.huellaDiferida);
+    if (servicio === 'php') {
+      const rama = conHuella.filter((v) => v.rama === pide).map((v) => v.version);
+      return elegirVersion(rama, undefined) ?? null;
+    }
+    const lista = conHuella.map((v) => v.version);
+    return (servicio === 'java' ? elegirJava : elegirVersion)(lista, pide) ?? null;
+  }
+
+  /**
+   * «Reparar» con un clic (diálogo «¿Abre…?», Revisar, Doctor y Zen-Pas): instala la versión que
+   * falta (solo con huella oficial), regenera la configuración, enciende lo parado que el
+   * proyecto necesita, inicia sus procesos principales y vuelve a comprobar si abre.
+   */
+  async repararProyecto(sitioId: string): Promise<ResultadoRepararProyecto> {
+    const sitio = await this.sitioPorId(sitioId);
+    return repararProyecto({
+      faltantes: () => this.faltantesProyecto(sitio),
+      versionParaInstalar: (servicio, pide) => this.versionParaInstalar(servicio, pide),
+      instalar: async (servicio, version) => {
+        const v = await this.buscarVersion(servicio as ServicioInstalable, version);
+        if (!v) {
+          throw new ErrorWolf(
+            'catalogo.version_no_encontrada',
+            `La versión ${version} de ${servicio} no está en el catálogo`,
+            { servicio, version },
+          );
+        }
+        // NUNCA `confirmarSinHuella`: sin huella oficial el instalador falla antes de descargar.
+        await this.instalador.instalar(v);
+      },
+      regenerar: async () => {
+        const r = await this.sitios.aplicar();
+        if (!r.nginx.ok) {
+          const detalle = r.nginx.salida.trim().split(/\r?\n/).slice(-1)[0]?.slice(0, 300) ?? '';
+          throw new ErrorWolf(
+            'sitios.config_rechazada',
+            `Nginx no aceptó la configuración: ${detalle}`,
+            {
+              detalle,
+            },
+          );
+        }
+      },
+      parados: async () => {
+        const s = await this.sitioPorId(sitioId);
+        return this.servicios.paradosParaProyecto(
+          { php: s.php, usaPhp: TIPOS_CON_PHP.includes(s.tipo), usaApache: usaApache(s) },
+          await usosDeCarpeta(s.carpeta).catch(() => []),
+        );
+      },
+      iniciar: (id) => this.servicios.iniciar(id as IdServicio),
+      procesosParados: async () =>
+        (await this.procesos.estados(sitioId))
+          .filter(
+            (p) => (p.proxy || p.autoIniciar) && (p.estado === 'apagado' || p.estado === 'error'),
+          )
+          // `procesoId` (el del proyecto), no `id` (el del supervisor, `proy-<sitio>-<proceso>`).
+          .map((p) => ({ id: p.procesoId, nombre: p.nombre || p.procesoId })),
+      iniciarProceso: (id) => this.procesos.iniciar(sitioId, id),
+      comprobar: () => this.comprobarPrimerSitio(sitioId),
     });
   }
 
@@ -8577,8 +8730,8 @@ export class Nucleo {
    * El usuario abrió el proyecto (Abrir, editor o terminal de su tarjeta): con «Encender al
    * abrir», enciende lo que necesita y está parado. Nunca lanza; devuelve qué encendió.
    */
-  alAbrirProyecto(sitioId: string): Promise<ResultadoAlAbrir> {
-    return this.bajoDemanda.alAbrir(sitioId);
+  alAbrirProyecto(sitioId: string, o: { encender?: boolean } = {}): Promise<ResultadoAlAbrir> {
+    return this.bajoDemanda.alAbrir(sitioId, o);
   }
 
   /** Guarda el arranque bajo demanda del sitio (`{ alAbrir, apagarTrasMin }`). */

@@ -87,6 +87,7 @@ import type {
   EstadoNovedadesGithub,
   RepoRemoto,
   ComprobacionSitio,
+  ResultadoRepararProyecto,
   ElementoPlan,
   RequisitoProyecto,
   EstadoPrimerosPasos,
@@ -218,6 +219,7 @@ import type {
   ResultadoUnion,
   EstadoSondeoGithub,
   TableroGithub,
+  SugerenciasGithub,
   RepoTablero,
   DetalleGithub,
   HiloGithub,
@@ -869,6 +871,7 @@ export type {
   ResultadoUnion,
   EstadoSondeoGithub,
   TableroGithub,
+  SugerenciasGithub,
   RepoTablero,
   DetalleGithub,
   HiloGithub,
@@ -1188,6 +1191,28 @@ export type ResultadoGuardarComoEditor =
   | { estado: 'reforzar'; riesgos: RiesgoEditor[] }
   /** El destino ya existe y no se pidió reemplazarlo. */
   | { estado: 'existe' };
+/** Una entrada de una carpeta abierta en el árbol del editor de código. */
+export interface EntradaCarpetaEditor {
+  nombre: string;
+  ruta: string;
+  esCarpeta: boolean;
+}
+/** Un nivel de una carpeta del editor: sin enlaces y con tope (`truncado` si se cortó). */
+export interface ListaCarpetaEditor {
+  ruta: string;
+  entradas: EntradaCarpetaEditor[];
+  truncado: boolean;
+  /** Entradas ocultas por omisión (node_modules, .git, vendor…) que no se listaron. */
+  ocultas: number;
+}
+/** Índice de archivos de una carpeta del editor para «Ir a archivo» (rutas relativas con `/`). */
+export interface IndiceCarpetaEditor {
+  raiz: string;
+  /** Separador de rutas del sistema, para armar la ruta completa de cada archivo. */
+  separador: string;
+  archivos: string[];
+  truncado: boolean;
+}
 /** Una copia de `data/<servicio>/` por sus ids (nunca por su ruta). */
 export interface RefRespaldoDatos {
   servicio: IdServicioDatos;
@@ -1594,7 +1619,8 @@ export interface ApiEntorno {
       huella: string,
     ): Promise<{ sitio: Sitio; aplicar: ResultadoAplicar }>;
     /** El usuario abrió el proyecto: con «Encender al abrir», enciende lo parado que necesita. */
-    alAbrir(id: string): Promise<ResultadoAlAbrir>;
+    /** `encender`: enciende lo parado que necesita aunque no tenga «Encender al abrir». */
+    alAbrir(id: string, encender?: boolean): Promise<ResultadoAlAbrir>;
     /** Guarda el arranque bajo demanda del proyecto. */
     bajoDemanda(id: string, datos: BajoDemandaSitio): Promise<Sitio>;
     /** Servidor web del sitio (G5b): el elegido, estado de Apache y vista previa del VirtualHost. */
@@ -2766,6 +2792,8 @@ export interface ApiEntorno {
     ): Promise<{ carpetaEnPapelera: boolean }>;
     /** Qué impide abrir el sitio (servicio, puerto, autoridad o nada responde) y su dirección. Solo lee. */
     comprobarSitio(sitioId: string): Promise<ComprobacionSitio>;
+    /** «Reparar» de un clic: instala, regenera, enciende, inicia y vuelve a comprobar. */
+    reparar(sitioId: string): Promise<ResultadoRepararProyecto>;
   };
   /** Limpieza de versiones sin uso (D30): solo `bin/<servicio>/<versión>`, nunca `data/`. */
   limpiezaVersiones: {
@@ -3211,6 +3239,11 @@ export interface ApiEntorno {
     tablero(forzar?: boolean): Promise<TableroGithub>;
     /** Sigue un repositorio (solo en este equipo); devuelve su nombre tal como lo escribe GitHub. */
     seguir(repo: string): Promise<string>;
+    /**
+     * Lo escrito no se pudo seguir: si era un tema, una cuenta o unas palabras, sus repositorios
+     * para elegir; si era un repositorio que GitHub no encuentra, los de nombre parecido.
+     */
+    sugerencias(texto: string): Promise<SugerenciasGithub>;
     dejarDeSeguir(repo: string): Promise<void>;
     detalle(repo: string, forzar?: boolean): Promise<DetalleGithub>;
     /** Un problema o una propuesta con sus últimos comentarios. */
@@ -3227,6 +3260,8 @@ export interface ApiEntorno {
     instalados(tipo: TipoRuntime): Promise<string[]>;
     /** Versiones que usará el proyecto y avisos (versión pedida que falta, rangos…). */
     proyecto(sitioId: string): Promise<RuntimesProyecto>;
+    /** La versión del catálogo, con huella oficial, que cumple lo que pide (null: ninguna). */
+    paraInstalar(servicio: string, pide: string): Promise<string | null>;
   };
   procesos: {
     iniciar(sitioId: string, procesoId: string): Promise<void>;
@@ -3922,6 +3957,19 @@ export interface ApiEntorno {
     abrirReciente(ruta: string): Promise<string | null>;
     /** Quita un archivo de los recientes, o toda la lista con `null`. */
     olvidarReciente(ruta: string | null): Promise<void>;
+    /**
+     * Diálogo nativo para abrir una carpeta en el árbol del editor: lo que hay dentro se puede
+     * listar y abrir (sin seguir enlaces que saquen de ella).
+     */
+    elegirCarpeta(): Promise<string | null>;
+    /** Abre en el árbol la carpeta de un proyecto (la ruta la saca el proceso principal). */
+    carpetaProyecto(sitioId: string): Promise<string>;
+    /** Un nivel de una carpeta abierta: carpetas primero, sin enlaces, como mucho 2000 entradas. */
+    listar(ruta: string, verOcultas?: boolean): Promise<ListaCarpetaEditor>;
+    /** Deja abrir con `abrir` un archivo del árbol (debe estar dentro de una carpeta abierta). */
+    abrirDeCarpeta(ruta: string): Promise<string>;
+    /** Índice acotado de los archivos de una carpeta abierta, para «Ir a archivo» (Ctrl+P). */
+    indexar(ruta: string, verOcultas?: boolean): Promise<IndiceCarpetaEditor>;
   };
   editorPdf: {
     /** Diálogo nativo para elegir un PDF: solo esa ruta se puede abrir. */
@@ -5154,6 +5202,7 @@ export const RUTAS_IPC = [
   'primerosPasos.prepararCarpeta',
   'primerosPasos.deshacerSitio',
   'primerosPasos.comprobarSitio',
+  'proyectos.reparar',
   'limpiezaVersiones.sinUso',
   'limpiezaVersiones.limpiar',
   'limpiezaVersiones.papelera',
@@ -5279,6 +5328,7 @@ export const RUTAS_IPC = [
   'github.marcarAvisoLeido',
   'github.tablero',
   'github.seguir',
+  'github.sugerencias',
   'github.dejarDeSeguir',
   'github.detalle',
   'github.hilo',
@@ -5289,6 +5339,7 @@ export const RUTAS_IPC = [
   'git.diff',
   'runtimes.instalados',
   'runtimes.proyecto',
+  'runtimes.paraInstalar',
   'procesos.iniciar',
   'procesos.detener',
   'procesos.estados',
@@ -5469,6 +5520,11 @@ export const RUTAS_IPC = [
   'editorCodigo.recientes',
   'editorCodigo.abrirReciente',
   'editorCodigo.olvidarReciente',
+  'editorCodigo.elegirCarpeta',
+  'editorCodigo.carpetaProyecto',
+  'editorCodigo.listar',
+  'editorCodigo.abrirDeCarpeta',
+  'editorCodigo.indexar',
   'editorPdf.elegir',
   'editorPdf.soltado',
   'editorPdf.abrir',

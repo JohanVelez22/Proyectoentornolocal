@@ -4,13 +4,13 @@ import { destinoServicio, destinoSitio } from './foco';
 
 /**
  * A dónde lleva "Ver" un hallazgo del Doctor: la tarjeta del servicio (revisión `servicios`) o la
- * del proyecto (`certificados`). Los demás hallazgos no tienen tarjeta propia: null.
+ * del proyecto (`certificados` y `proyectos`). Los demás hallazgos no tienen tarjeta propia: null.
  */
 export function destinoHallazgo(h: { id: string; revision: string }): RouteLocationRaw | null {
   const clave = /^[^:]+:(.+)$/.exec(h.id)?.[1];
   if (!clave) return null;
   if (h.revision === 'servicios') return destinoServicio(clave);
-  if (h.revision === 'certificados') return destinoSitio(clave);
+  if (h.revision === 'certificados' || h.revision === 'proyectos') return destinoSitio(clave);
   return null;
 }
 
@@ -35,6 +35,7 @@ const GRUPO_GUIA: Record<string, string> = {
   'doctor.puerto_xampp': 'puertoOcupado',
   'doctor.puerto_skype': 'puertoOcupado',
   'doctor.puerto_mismo': 'puertoMismo',
+  'doctor.puerto_huerfano': 'puertoHuerfano',
   'doctor.puerto_reservado': 'puertoReservado',
   'doctor.ca_por_vencer': 'ca',
   'doctor.ca_vencida': 'ca',
@@ -62,6 +63,7 @@ const GRUPO_GUIA: Record<string, string> = {
   'doctor.firewall_reglas_acotadas': 'fwAcotadas',
   'doctor.firewall_quitadas': 'fwQuitadas',
   'doctor.servicio_en_error': 'servicio',
+  'doctor.proyecto_con_fallos': 'proyecto',
 };
 
 /** Qué significa un hallazgo y cómo arreglarlo, o null si el código no tiene guía (no se inventa). */

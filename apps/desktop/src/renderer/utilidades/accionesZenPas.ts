@@ -2,6 +2,9 @@ import type { AccionZenPas } from '@pel/core';
 import { api } from '../api';
 import { solicitudes } from '../composables/solicitudes';
 import { textos } from '../i18n';
+import { useSitios } from '../stores/sitios';
+import { textoBloqueo } from './aperturaSitio';
+import { mensajeDeError } from './errores';
 
 /** Dónde queda lo que hizo Zen-Pas: la ruta para leerla y lo que la abre. */
 export interface DestinoAccion {
@@ -9,6 +12,8 @@ export interface DestinoAccion {
   ruta: string;
   herramienta?: { id: string; pestana?: string };
   servicio?: string;
+  /** Proyecto (id) que se abre en Proyectos. */
+  proyecto?: string;
 }
 
 const nombreHerramienta = (id: string): string => {
@@ -40,6 +45,10 @@ export function destinoDe(a: AccionZenPas): DestinoAccion {
       return en(a.id);
     case 'servicio':
       return { ruta: textos.nav.servicios, servicio: a.id };
+    case 'reparar': {
+      const s = useSitios().lista.find((x) => x.dominio === a.dominio);
+      return { ruta: `${textos.nav.proyectos} › ${a.dominio}`, ...(s ? { proyecto: s.id } : {}) };
+    }
   }
 }
 
@@ -113,5 +122,19 @@ export async function hacerAccion(a: AccionZenPas, ahora = Date.now()): Promise<
       return;
     case 'herramienta':
       pedirHerramienta({ id: a.id });
+      return;
+    case 'reparar': {
+      const s = useSitios().lista.find((x) => x.dominio === a.dominio);
+      if (!s) throw new Error(textos.r19.abre.sinProyecto(a.dominio));
+      const r = await api().primerosPasos.reparar(s.id);
+      // Lo que falló y lo que aún impide abrirlo: la tarjeta lo enseña como error.
+      const fallos = r.pasos
+        .filter((p) => !p.ok)
+        .map((p) => `${p.nombre}: ${p.error ? mensajeDeError(p.error) : ''}`);
+      const quedan = r.comprobacion.bloqueos
+        .filter((b) => !(b.tipo === 'respuesta' && b.causa === 'sin_portada'))
+        .map(textoBloqueo);
+      if (fallos.length || quedan.length) throw new Error([...fallos, ...quedan].join(' '));
+    }
   }
 }

@@ -15,8 +15,10 @@ export const r17De: TextosR17 = {
       nota: 'Notiz',
       herramienta: 'Werkzeug öffnen',
       servicio: 'Dienst',
+      reparar: 'Projekt reparieren',
     },
     hacer: {
+      reparar: 'Reparieren',
       recordatorio: 'Erinnerung erstellen',
       evento: 'Termin erstellen',
       alarma: 'Wecker erstellen',

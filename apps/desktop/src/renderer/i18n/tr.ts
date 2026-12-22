@@ -671,6 +671,7 @@ export const tr: TextosParciales = {
         'Windows güvenlik duvarı kontrol edilemedi (yönetici hakları gerekebilir).',
       'doctor.firewall_reglas_ajenas':
         '{perfiles} profillerinde başka programlara (FlyEnv, Laragon, XAMPP vb.) ait nginx, PHP veya veritabanı için {cantidad} gelen kural var. WolfCore Dev’e ait değiller: yalnızca gösterilir, buradan asla kaldırılmazlar.',
+      'doctor.proyecto_con_fallos': '{proyecto} projesi açılamıyor: {detalle}.',
       'doctor.servicio_en_error': '{servicio} hata durumunda.',
       'doctor.revision_fallida': '{revision} denetimi tamamlanamadı.',
       'doctor.confirmacion_requerida': 'Uygulamadan önce onarımı onaylayın.',
@@ -823,6 +824,7 @@ export const tr: TextosParciales = {
       'xdebug.sin_configurar': 'launch.json oluşturmadan önce sitede Xdebug yapılandırın.',
       'nginx.sitio_no_existe': 'Bu site artık mevcut değil.',
       'nginx.texto_invalido': 'vhost metni çok uzun, boş veya denetim karakterleri içeriyor.',
+      'sitios.config_rechazada': 'Nginx yeniden oluşturulan yapılandırmayı kabul etmedi: {detalle}',
       'nginx.sintaxis': 'Satır {linea}: {detalle}. Hiçbir şey değiştirilmedi.',
       'nginx.directiva_prohibida':
         'Satır {linea}: «{directiva}» bir site vhost dosyasında yasaktır (diğer siteleri veya proje dışı dosyaları etkileyebilir). Hiçbir şey değiştirilmedi.',
@@ -4034,12 +4036,15 @@ export const tr: TextosParciales = {
       hosts: 'hosts dosyası',
       path: 'Kullanıcı PATH',
       vcredist: 'Visual C++',
+      proyectos: 'Projeler',
       'enlazador-msvc': 'C++ bağlayıcı',
       antivirus: 'Antivirüs',
       firewall: 'Güvenlik duvarı',
       servicios: 'Hizmetler',
     },
     reparaciones: {
+      cerrar_huerfano:
+        'Açık kalan bu WolfCore Dev işlemini kapat ve hizmeti yeniden başlat. Başka programlara dokunulmaz.',
       cambiar_puerto:
         'WolfCore Dev bağlantı noktasını boş bir bağlantı noktasına taşıyın. Diğer programa dokunulmaz.',
       puerto_manual:
@@ -4059,10 +4064,14 @@ export const tr: TextosParciales = {
         'PATH içinde başka bir araç önde. WolfCore Dev kaldırmaz: gerekirse sırasını kendiniz değiştirin.',
       instalar_vcredist:
         'winget ile Visual C++ 2015+ x64 yükleyin. Microsoft yükleyicisi kendi iznini ister.',
+      instalar_build_tools_auto:
+        'C++ araçlarıyla Visual Studio Build Tools’u kur (winget ile): birkaç GB yer kaplar ve Windows yönetici izni ister.',
       instalar_build_tools:
         'Gösterilen komutla Visual Studio Build Tools (C++ araçlarıyla) yükleyin: birkaç GB yer kaplar ve yönetici izni ister, kararı siz verirsiniz.',
       antivirus:
         'Veri klasörünü antivirüs dışlamalarına eklemeye gösterilen komutla siz karar verirsiniz.',
+      reparar_proyecto:
+        'Projeyi onar: eksik olanı kur, gerekenleri başlat ve açıldığını kontrol et.',
       reintentar_servicio: 'Hizmeti yeniden başlatın.',
       firefox_confianza:
         'Her Firefox profilinin user.js dosyasına, önceki bir yedekle birlikte Windows sertifika yetkilisine güvenme tercihini ekler. prefs.js dosyasına dokunulmaz ve açık profiller atlanır.',

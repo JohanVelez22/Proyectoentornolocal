@@ -382,6 +382,8 @@ export const jaExtra: TextosParciales = {
         'PowerShell の実行ポリシーは組織のポリシーで設定されているため、ここでは変更できません。',
       'herramientas.fuente_fallo':
         'フォントをインストールできませんでした。インターネット接続を確認して、もう一度お試しください。',
+      'doctor.puerto_huerfano':
+        '{servicio} のポート {puerto} を、残っていた WolfCore Dev のプロセス ({proceso}) が使っています。',
       'doctor.puerto_mismo':
         '{servicio} は WolfCore Dev の外ですでに起動しています（{programa}）。そのまま使うか、閉じて WolfCore Dev に管理させてください。',
       'respaldo_nube.carpeta_invalida':
@@ -4114,6 +4116,17 @@ export const jaExtra: TextosParciales = {
         arreglo:
           'そのプログラムが不要であれば終了してください。必要な場合は、この通知の修復機能で WolfCore Dev のポートを空いているポートに変更してください（もう一方のプログラムには手を加えません）。',
       },
+      proyecto: {
+        significa:
+          'プロジェクトがインストールされていないバージョンを必要としているか、プロセスの 1 つがエラーで停止したため、ブラウザーで開けません。',
+        arreglo:
+          '修復を使ってください。WolfCore Dev が公式チェックサム付きでバージョンをインストールし、プロジェクトに必要なものとプロセスを起動して、開けるか確認します。まだ失敗する場合は、プロジェクトへのリンクからそのカードに移動できます。',
+      },
+      puertoHuerfano: {
+        significa:
+          'WolfCore Dev のプロセス（自身のデータフォルダー内）が強制終了の後も残り、ポートを保持しているため、サービスが使えません。',
+        arreglo: '「修復」を押すと、WolfCore Dev がそのプロセスを終了してサービスを再起動します。',
+      },
       puertoMismo: {
         significa:
           'このサービスはすでに WolfCore Dev の外で起動しています（お客様または別のツールが起動しました）。動作はしますが、WolfCore Dev では管理されません。故障ではありません。',
@@ -5687,7 +5700,7 @@ export const jaExtra: TextosParciales = {
       sinModelo:
         'ご回答するには AI モデルが必要ですが、現在利用できるものがありません。方法 1（ローカル・非公開）：「サービス」で Ollama を起動し、「AI › ローカルモデル」でモデル（例：llama3.2）をインストールしてください。方法 2：下の選択欄でクラウドのプロバイダーを選んでください。',
     },
-    titulo: 'アシスタント',
+    titulo: 'Zen-Pas アシスタント',
     abrir: 'アシスタントの Zen-Pas を開く',
     cerrar: 'Zen-Pas を閉じる',
     ayudaMover: 'ドラッグするか矢印キーで移動できます。Esc でパネルを閉じます',

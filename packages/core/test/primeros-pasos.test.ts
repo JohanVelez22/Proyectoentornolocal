@@ -293,6 +293,22 @@ describe('comprobarSitio (final del asistente)', () => {
     ]);
   });
 
+  it('la versión que pide el proyecto y falta: la dice, y con su PHP sin instalar no dice «PHP apagado»', async () => {
+    const r = await comprobarSitio(
+      depsSitio({
+        encendidos: async () => new Set(['nginx']),
+        faltantes: async () => [
+          { servicio: 'php', pide: '8.4' },
+          { servicio: 'python', pide: '3.12' },
+        ],
+      }),
+    );
+    expect(r.bloqueos).toEqual([
+      { tipo: 'falta_version', servicio: 'php', pide: '8.4' },
+      { tipo: 'falta_version', servicio: 'python', pide: '3.12' },
+    ]);
+  });
+
   it('sin bloqueos conocidos pero sin respuesta: lo dice con el puerto; un puerto propio va en la URL', async () => {
     const r = await comprobarSitio(
       depsSitio({

@@ -471,6 +471,8 @@ export const fr: Textos = {
         "Une stratégie de votre organisation impose la stratégie d'exécution de PowerShell : elle ne peut pas être modifiée ici.",
       'herramientas.fuente_fallo':
         "La police n'a pas pu être installée. Vérifiez votre connexion Internet et réessayez.",
+      'doctor.puerto_huerfano':
+        'Le port {puerto} de {servicio} est retenu par un processus WolfCore Dev resté ouvert ({proceso}).',
       'doctor.puerto_mismo':
         '{servicio} est déjà ouvert en dehors de WolfCore Dev ({programa}). Vous pouvez l’utiliser tel quel ou le fermer pour que WolfCore Dev le gère.',
       'herramientas.mejora_sin_gpu':
@@ -1466,6 +1468,7 @@ export const fr: Textos = {
         'Aucune règle n’a été modifiée : elles ne correspondent plus à ce qui était affiché ou n’ont pas pu être modifiées.',
       'doctor.firewall_registro_fallido':
         'La copie des règles n’a pas pu être enregistrée dans le registre protégé HKLM\\SOFTWARE\\WolfCoreDev\\Cortafuegos : rien n’a été modifié.',
+      'doctor.proyecto_con_fallos': "Le projet {proyecto} ne peut pas s'ouvrir : {detalle}.",
       'doctor.servicio_en_error': '{servicio} est en erreur.',
       'doctor.revision_fallida': 'La vérification {revision} n’a pas pu être menée à terme.',
       'doctor.confirmacion_requerida': 'Confirmez la réparation avant de l’appliquer.',
@@ -1657,6 +1660,7 @@ export const fr: Textos = {
       'nginx.sitio_no_existe': 'Ce site n’existe plus.',
       'nginx.texto_invalido':
         'Le texte du vhost est trop long, vide ou contient des caractères de contrôle.',
+      'sitios.config_rechazada': 'Nginx a refusé la configuration régénérée : {detalle}',
       'nginx.sintaxis': 'Ligne {linea} : {detalle}. Rien n’a été modifié.',
       'nginx.directiva_prohibida':
         'Ligne {linea} : « {directiva} » n’est pas autorisée dans le vhost d’un site (elle pourrait affecter d’autres sites ou des fichiers hors du projet). Rien n’a été modifié.',
@@ -8298,6 +8302,17 @@ export const fr: Textos = {
         arreglo:
           'Fermez ce programme si vous n’en avez pas besoin ou, si vous en avez besoin, déplacez le port de WolfCore Dev vers un port libre grâce à la correction de cet avis (l’autre programme n’est pas modifié).',
       },
+      proyecto: {
+        significa:
+          "Le projet demande une version qui n'est pas installée, ou l'un de ses processus s'est arrêté sur une erreur : il ne s'ouvre donc pas dans le navigateur.",
+        arreglo:
+          "Utilisez la réparation : WolfCore Dev installe la version avec son empreinte officielle, démarre ce dont le projet a besoin, lance ses processus et vérifie qu'il s'ouvre. Si quelque chose échoue encore, le lien vers le projet mène à sa fiche.",
+      },
+      puertoHuerfano: {
+        significa:
+          'Un processus WolfCore Dev (de son propre dossier de données) est resté ouvert après un arrêt brutal et retient le port : le service ne peut pas l’utiliser.',
+        arreglo: 'Cliquez sur Réparer : WolfCore Dev ferme ce processus et redémarre le service.',
+      },
       puertoMismo: {
         significa:
           'Le service est déjà ouvert en dehors de WolfCore Dev (vous ou un autre outil l’avez démarré) : il fonctionne, mais WolfCore Dev ne le gère pas. Ce n’est pas une panne.',
@@ -8446,12 +8461,15 @@ export const fr: Textos = {
       path: 'PATH de l’utilisateur',
       vcredist: 'Visual C++',
       discos: 'Santé des disques',
+      proyectos: 'Projets',
       'enlazador-msvc': 'Éditeur de liens C++',
       antivirus: 'Antivirus',
       firewall: 'Pare-feu',
       servicios: 'Services',
     },
     reparaciones: {
+      cerrar_huerfano:
+        'Fermer ce processus WolfCore Dev resté ouvert et redémarrer le service. Aucun autre programme n’est touché.',
       cambiar_puerto:
         'Changer le port de WolfCore Dev pour un port libre. L’autre programme n’est pas touché.',
       puerto_manual:
@@ -8470,6 +8488,8 @@ export const fr: Textos = {
         'Un autre outil précède WolfCore Dev dans le PATH. WolfCore Dev ne le retire pas : déplacez-le si nécessaire.',
       instalar_vcredist:
         'Installer Visual C++ 2015+ x64 avec winget. L’installateur de Microsoft demande sa propre autorisation.',
+      instalar_build_tools_auto:
+        "Installer les Build Tools de Visual Studio avec les outils C++ (via winget) : elles pèsent plusieurs Go et Windows demandera l'autorisation d'administrateur.",
       instalar_build_tools:
         'Installez Visual Studio Build Tools (avec les outils C++) avec la commande affichée : ils pèsent plusieurs Go et demandent l’autorisation d’administrateur, c’est donc à vous de décider.',
       antivirus:
@@ -8478,6 +8498,8 @@ export const fr: Textos = {
         'Supprimer ces règles entrantes du pare-feu, une par une et par leur nom exact. Une copie est d’abord enregistrée dans le registre protégé HKLM\\SOFTWARE\\WolfCoreDev\\Cortafuegos pour pouvoir les recréer. Les règles des autres programmes ne sont jamais touchées.',
       firewall_restaurar:
         'Recréer les règles que vous cochez, avec les mêmes programme, profil, protocole, ports et adresses que ceux affichés, à partir de la copie protégée (et non du fichier de etc/). Ces programmes pourront de nouveau recevoir des connexions du réseau.',
+      reparar_proyecto:
+        "Réparer le projet : installer ce qui manque, démarrer ce dont il a besoin et vérifier qu'il s'ouvre.",
       reintentar_servicio: 'Redémarrer le service.',
       firefox_confianza:
         'Ajouter dans le user.js de chaque profil Firefox la préférence qui fait confiance à l’autorité de Windows, avec une copie préalable. prefs.js n’est pas touché et les profils ouverts sont ignorés.',
@@ -11133,7 +11155,7 @@ export const fr: Textos = {
       sinModelo:
         "Pour répondre, j'ai besoin d'un modèle d'IA et aucun n'est disponible pour le moment. Option 1 (locale et privée) : démarrez Ollama dans Services et installez un modèle dans IA › Modèles locaux (par exemple llama3.2). Option 2 : choisissez un fournisseur cloud dans le sélecteur ci-dessous.",
     },
-    titulo: 'Assistant',
+    titulo: 'Assistant Zen-Pas',
     abrir: 'Ouvrir Zen-Pas, l’assistant',
     cerrar: 'Fermer Zen-Pas',
     ayudaMover:

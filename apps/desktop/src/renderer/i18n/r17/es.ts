@@ -17,8 +17,10 @@ export const r17Es = {
       nota: 'Nota',
       herramienta: 'Abrir herramienta',
       servicio: 'Servicio',
+      reparar: 'Reparar proyecto',
     },
     hacer: {
+      reparar: 'Reparar',
       recordatorio: 'Crear recordatorio',
       evento: 'Crear evento',
       alarma: 'Crear alarma',

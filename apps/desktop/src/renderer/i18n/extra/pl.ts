@@ -391,6 +391,8 @@ export const plExtra: TextosParciales = {
         'Zasady wykonywania programu PowerShell ustawia polityka organizacji: nie można ich tu zmienić.',
       'herramientas.fuente_fallo':
         'Nie udało się zainstalować czcionki. Proszę sprawdzić połączenie z internetem i spróbować ponownie.',
+      'doctor.puerto_huerfano':
+        'Port {puerto} usługi {servicio} zajmuje pozostawiony proces WolfCore Dev ({proceso}).',
       'doctor.puerto_mismo':
         '{servicio} jest już uruchomiony poza WolfCore Dev ({programa}). Można go używać bez zmian albo zamknąć, aby zarządzał nim WolfCore Dev.',
       'respaldo_nube.carpeta_invalida':
@@ -4156,6 +4158,17 @@ export const plExtra: TextosParciales = {
         arreglo:
           'Należy zamknąć ten program, jeśli nie jest potrzebny, a jeśli jest — przenieść port WolfCore Dev na wolny za pomocą naprawy z tego komunikatu (drugi program nie jest zmieniany).',
       },
+      proyecto: {
+        significa:
+          'Projekt wymaga wersji, która nie jest zainstalowana, albo jeden z jego procesów zatrzymał się z błędem, więc nie otwiera się w przeglądarce.',
+        arreglo:
+          'Użyj naprawy: WolfCore Dev instaluje wersję z oficjalną sumą kontrolną, uruchamia to, czego potrzebuje projekt, startuje jego procesy i sprawdza, czy się otwiera. Jeśli coś nadal nie działa, odnośnik do projektu przeniesie Cię do jego karty.',
+      },
+      puertoHuerfano: {
+        significa:
+          'Proces WolfCore Dev (z jego folderu danych) pozostał otwarty po nagłym zamknięciu i trzyma port, więc usługa nie może go użyć.',
+        arreglo: 'Kliknij Napraw: WolfCore Dev zamknie ten proces i ponownie uruchomi usługę.',
+      },
       puertoMismo: {
         significa:
           'Usługa jest już uruchomiona poza WolfCore Dev (uruchomił ją użytkownik lub inne narzędzie): działa, ale WolfCore Dev nią nie zarządza. To nie jest awaria.',
@@ -5767,7 +5780,7 @@ export const plExtra: TextosParciales = {
       sinModelo:
         'Aby odpowiedzieć, potrzebuję modelu AI, a teraz żaden nie jest dostępny. Opcja 1 (lokalna i prywatna): proszę włączyć Ollamę w Usługach i zainstalować model w AI › Modele lokalne (na przykład llama3.2). Opcja 2: proszę wybrać dostawcę chmurowego w selektorze poniżej.',
     },
-    titulo: 'Asystent',
+    titulo: 'Asystent Zen-Pas',
     abrir: 'Otwórz Zen-Pas, asystenta',
     cerrar: 'Zamknij Zen-Pas',
     ayudaMover: 'Proszę przeciągnąć go lub użyć strzałek, aby go przesunąć; Esc zamyka panel',

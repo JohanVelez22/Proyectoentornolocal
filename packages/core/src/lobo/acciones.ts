@@ -1,6 +1,6 @@
 /**
  * Lo que Zen-Pas puede PROPONER (17-dic): recordatorios, alarmas, temporizadores, notas, eventos,
- * abrir una herramienta y encender, detener o reiniciar un servicio.
+ * abrir una herramienta, encender, detener o reiniciar un servicio y reparar un proyecto.
  *
  * Zen-Pas no ejecuta nada. Una propuesta es un dato con forma cerrada que la ventana enseña en una
  * tarjeta; solo el botón que pulsa la persona la lleva a cabo, por los mismos caminos (y con las
@@ -67,7 +67,13 @@ export type AccionZenPas =
   | { tipo: 'temporizador'; minutos: number; etiqueta: string }
   | { tipo: 'nota'; titulo: string; cuerpo: string }
   | { tipo: 'herramienta'; id: HerramientaZenPas }
-  | { tipo: 'servicio'; operacion: OperacionServicio; id: string };
+  | { tipo: 'servicio'; operacion: OperacionServicio; id: string }
+  /** «Reparar» del proyecto con ese dominio (lo mismo que el botón del diálogo «¿Abre…?»). */
+  | { tipo: 'reparar'; dominio: string };
+
+/** Un dominio de proyecto (`tienda.test`), en minúsculas. */
+const P_DOMINIO =
+  /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/;
 
 export const MAX_ACCIONES_ZENPAS = 3;
 const MAX_CUERPO_NOTA = 4000;
@@ -123,6 +129,14 @@ const Propuesta = z.discriminatedUnion('tipo', [
     tipo: z.literal('servicio'),
     operacion: z.enum(OPERACIONES_SERVICIO),
     id: z.string().regex(/^[a-z0-9][a-z0-9.-]{1,29}$/),
+  }),
+  z.object({
+    tipo: z.literal('reparar'),
+    dominio: z
+      .string()
+      .max(253)
+      .transform((d) => d.trim().toLowerCase())
+      .refine((d) => P_DOMINIO.test(d)),
   }),
 ]);
 
@@ -199,7 +213,7 @@ export const ACCIONES_CHAT: ReadonlySet<AccionZenPas['tipo']> = new Set([
 export const instruccionesAccionesChat = (ahora: number, zona: string): string =>
   instruccionesAcciones(ahora, zona)
     .split('\n')
-    .filter((l) => !/"tipo":"(?:herramienta|servicio)"/.test(l))
+    .filter((l) => !/"tipo":"(?:herramienta|servicio|reparar)"/.test(l))
     .join('\n')
     .replace(/^\d+\.\s*/, '')
     .replace(
@@ -221,6 +235,7 @@ export function instruccionesAcciones(ahora: number, zona: string): string {
     '[[accion:{"tipo":"nota","titulo":"…","cuerpo":"…"}]]',
     `[[accion:{"tipo":"herramienta","id":"…"}]] con un id de: ${HERRAMIENTAS_ZENPAS.join(', ')}.`,
     '[[accion:{"tipo":"servicio","operacion":"iniciar|detener|reiniciar","id":"nginx|mysql|mariadb|postgresql|redis|mailpit|ollama"}]]',
+    '[[accion:{"tipo":"reparar","dominio":"proyecto.test"}]] cuando un proyecto no abre (error 502, servicio apagado, versión que falta): instala lo que falta, enciende lo parado y vuelve a comprobar.',
     'Si falta la hora o el día, pregúntalo en vez de inventarlo.',
     // Al final: lo que cambia cada minuto va detrás, para que un modelo local reutilice lo anterior.
     `Ahora es ${dia} ${p.a}-${dos(p.m)}-${dos(p.d)} ${dos(p.h)}:${dos(p.mi)}.`,
@@ -388,6 +403,10 @@ const P_TEMPORIZADOR = new RegExp(
   'i',
 );
 const P_TEMPORIZADOR_EN = /^set\s+an?\s+(\d{1,4})[\s-]*(min(?:ute)?s?|hours?|seconds?)\s+timer$/i;
+/** «repara tienda.test», «arregla el proyecto tienda.test», «fix tienda.test». */
+const P_REPARAR =
+  /^(?:repara(?:r|me)?|arregla(?:r|me)?|repair|fix)\s+(?:(?:el|mi|the|my)\s+)?(?:(?:proyecto|sitio|project|site)\s+)?((?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9]{2,63})\.?$/i;
+
 const P_NOTA = new RegExp(
   `^(?:(?:${CREA}|toma|take|escribe|write)(?:\\s+me)?\\s+(?:una?\\s+|a\\s+)?(?:nota|note)|an[oó]ta(?:me)?|apunta(?:me)?)(?=[\\s,:]|$)`,
   'i',
@@ -408,6 +427,9 @@ export function accionDeFrase(frase: string, ahora: number, zona: string): Accio
     .trim();
   if (t === '' || t.length > 400) return null;
   const hoy = partesEnZona(ahora, zona);
+
+  const reparar = P_REPARAR.exec(t);
+  if (reparar) return { tipo: 'reparar', dominio: reparar[1]!.toLowerCase() };
 
   const ingles = P_TEMPORIZADOR_EN.exec(t);
   const tempo = P_TEMPORIZADOR.exec(t);

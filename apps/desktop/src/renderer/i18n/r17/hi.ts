@@ -15,8 +15,10 @@ export const r17Hi: TextosR17 = {
       nota: 'नोट',
       herramienta: 'उपकरण खोलें',
       servicio: 'सेवा',
+      reparar: 'प्रोजेक्ट ठीक करें',
     },
     hacer: {
+      reparar: 'ठीक करें',
       recordatorio: 'रिमाइंडर बनाएँ',
       evento: 'कार्यक्रम बनाएँ',
       alarma: 'अलार्म बनाएँ',

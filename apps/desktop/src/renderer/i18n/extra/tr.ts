@@ -368,6 +368,8 @@ export const trExtra: TextosParciales = {
         'PowerShell yürütme ilkesi kuruluşunuzun bir ilkesiyle belirlenmiş: buradan değiştirilemez.',
       'herramientas.fuente_fallo':
         'Yazı tipi yüklenemedi. İnternet bağlantınızı denetleyip yeniden deneyin.',
+      'doctor.puerto_huerfano':
+        '{servicio} hizmetinin {puerto} bağlantı noktasını açık kalmış bir WolfCore Dev işlemi tutuyor ({proceso}).',
       'doctor.puerto_mismo':
         '{servicio} zaten WolfCore Dev dışında açık ({programa}). Olduğu gibi kullanabilir ya da WolfCore Dev yönetsin diye kapatabilirsiniz.',
       'respaldo_nube.carpeta_invalida':
@@ -4062,6 +4064,17 @@ export const trExtra: TextosParciales = {
         arreglo:
           'Gerekmiyorsa o programı kapatın; gerekiyorsa bu uyarının düzeltmesiyle WolfCore Dev bağlantı noktasını boş bir noktaya taşıyın (diğer programa dokunulmaz).',
       },
+      proyecto: {
+        significa:
+          'Proje kurulu olmayan bir sürüm istiyor ya da süreçlerinden biri hatayla durdu, bu yüzden tarayıcıda açılmıyor.',
+        arreglo:
+          'Onarımı kullanın: WolfCore Dev sürümü resmi sağlama toplamıyla kurar, projenin ihtiyaç duyduklarını ve süreçlerini başlatır, ardından açıldığını kontrol eder. Hâlâ bir sorun varsa projeye giden bağlantı sizi kartına götürür.',
+      },
+      puertoHuerfano: {
+        significa:
+          'Bir WolfCore Dev işlemi (kendi veri klasöründen) ani bir kapanıştan sonra açık kaldı ve bağlantı noktasını tutuyor; hizmet onu kullanamıyor.',
+        arreglo: "Onar'a tıklayın: WolfCore Dev bu işlemi kapatır ve hizmeti yeniden başlatır.",
+      },
       puertoMismo: {
         significa:
           'Hizmet zaten WolfCore Dev dışında çalışıyor (siz veya başka bir araç başlattı): çalışıyor, ancak WolfCore Dev onu yönetmiyor. Bu bir arıza değildir.',
@@ -5628,7 +5641,7 @@ export const trExtra: TextosParciales = {
       sinModelo:
         "Yanıt verebilmem için bir yapay zekâ modeline ihtiyacım var ve şu an hiçbiri yok. Seçenek 1 (yerel ve özel): Hizmetler bölümünde Ollama'yı açın ve YZ › Yerel modeller bölümünden bir model kurun (örneğin llama3.2). Seçenek 2: Aşağıdaki seçiciden bir bulut sağlayıcısı seçin.",
     },
-    titulo: 'Asistan',
+    titulo: 'Zen-Pas Asistanı',
     abrir: 'Asistan Zen-Pas’yu aç',
     cerrar: 'Zen-Pas’yu kapat',
     ayudaMover: 'Taşımak için sürükleyin veya ok tuşlarını kullanın; Esc paneli kapatır',

@@ -681,6 +681,7 @@ export const ru: TextosParciales = {
         'Не удалось проверить брандмауэр Windows (возможно, нужны права администратора).',
       'doctor.firewall_reglas_ajenas':
         'Есть {cantidad} входящих правил других программ (FlyEnv, Laragon, XAMPP и др.) для nginx, PHP или баз данных в профилях {perfiles}. Они не принадлежат WolfCore Dev: они только отображаются и никогда не удаляются отсюда.',
+      'doctor.proyecto_con_fallos': 'Проект {proyecto} не открывается: {detalle}.',
       'doctor.servicio_en_error': 'Служба {servicio} в состоянии ошибки.',
       'doctor.revision_fallida': 'Не удалось завершить проверку {revision}.',
       'doctor.confirmacion_requerida': 'Подтвердите исправление перед применением.',
@@ -835,6 +836,7 @@ export const ru: TextosParciales = {
       'nginx.sitio_no_existe': 'Этот сайт больше не существует.',
       'nginx.texto_invalido':
         'Текст vhost слишком длинный, пустой или содержит управляющие символы.',
+      'sitios.config_rechazada': 'Nginx не принял пересозданную конфигурацию: {detalle}',
       'nginx.sintaxis': 'Строка {linea}: {detalle}. Ничего не изменено.',
       'nginx.directiva_prohibida':
         'Строка {linea}: «{directiva}» запрещена в vhost сайта (может затронуть другие сайты или файлы вне проекта). Ничего не изменено.',
@@ -4095,12 +4097,15 @@ export const ru: TextosParciales = {
       hosts: 'Файл hosts',
       path: 'PATH пользователя',
       vcredist: 'Visual C++',
+      proyectos: 'Проекты',
       'enlazador-msvc': 'Компоновщик C++',
       antivirus: 'Антивирус',
       firewall: 'Брандмауэр',
       servicios: 'Службы',
     },
     reparaciones: {
+      cerrar_huerfano:
+        'Закрыть этот оставшийся процесс WolfCore Dev и снова запустить службу. Чужие программы не затрагиваются.',
       cambiar_puerto: 'Сменить порт WolfCore Dev на свободный. Другая программа не затрагивается.',
       puerto_manual:
         'Перенести порт WolfCore Dev за пределы зарезервированного диапазона. Освобождать ли диапазон — решаете вы с помощью показанной команды.',
@@ -4118,10 +4123,14 @@ export const ru: TextosParciales = {
         'Другой инструмент стоит раньше в PATH. WolfCore Dev не удаляет его: при необходимости измените порядок вручную.',
       instalar_vcredist:
         'Установить Visual C++ 2015+ x64 через winget. Установщик Microsoft запросит отдельное подтверждение.',
+      instalar_build_tools_auto:
+        'Установить Visual Studio Build Tools с инструментами C++ (через winget): они занимают несколько ГБ, и Windows запросит права администратора.',
       instalar_build_tools:
         'Установите Build Tools для Visual Studio (с инструментами C++) с помощью показанной команды: они занимают несколько ГБ и требуют прав администратора, поэтому решение за вами.',
       antivirus:
         'Добавить папку данных в исключения антивируса — решение за вами, с помощью показанной команды.',
+      reparar_proyecto:
+        'Починить проект: установить недостающее, запустить нужное и проверить, что он открывается.',
       reintentar_servicio: 'Запустить службу повторно.',
       firefox_confianza:
         'Добавить в user.js каждого профиля Firefox параметр доверия к центру сертификации Windows с предварительным созданием резервной копии. Файл prefs.js не изменяется, а открытые профили пропускаются.',

@@ -180,6 +180,8 @@ export async function planPrimerosPasos(
 /** Lo que impide abrir el primer sitio, con lo justo para ofrecer el arreglo. */
 export type BloqueoSitio =
   | { tipo: 'servicio_apagado'; servicio: string }
+  /** El proyecto pide una versión que no está instalada (`servicio`: php, python, node…). */
+  | { tipo: 'falta_version'; servicio: string; pide: string }
   | { tipo: 'puerto'; puerto: number; programa: string }
   | { tipo: 'ca' }
   | { tipo: 'no_responde'; puerto: number }
@@ -202,6 +204,8 @@ export interface DepsComprobarSitio {
   ocupantes(puertos: number[]): Promise<Map<number, string>>;
   /** ¿Responde algo en ese puerto de 127.0.0.1? (conexión TCP, solo lectura). */
   responde(puerto: number): Promise<boolean>;
+  /** Versiones que pide el proyecto y no están instaladas (su PHP, Python, Node…). */
+  faltantes?(): Promise<{ servicio: string; pide: string }[]>;
   /** Qué tiene de malo la página de inicio (null: abre bien). Sin él solo se mira el puerto. */
   portada?(puerto: number): Promise<{ causa: CausaRespuesta; estado: number } | null>;
 }
@@ -217,10 +221,11 @@ export function urlPortada(dominio: string, conHttps: boolean, puerto: number): 
  * petición a 127.0.0.1); los arreglos los ofrece la ventana, cada uno con su confirmación.
  */
 export async function comprobarSitio(d: DepsComprobarSitio): Promise<ComprobacionSitio> {
-  const [encendidos, ca, puertos] = await Promise.all([
+  const [encendidos, ca, puertos, faltantes] = await Promise.all([
     seguro(d.encendidos, new Set<string>()),
     seguro(d.caInstalada, false),
     seguro(d.puertosWeb, { http: 80, https: 443 }),
+    d.faltantes ? seguro(d.faltantes, []) : Promise.resolve([]),
   ]);
   const conHttps = d.sitio.https && ca;
   const puerto = conHttps ? puertos.https : puertos.http;
@@ -231,7 +236,9 @@ export async function comprobarSitio(d: DepsComprobarSitio): Promise<Comprobacio
   );
   for (const [p, programa] of ocupantes) bloqueos.push({ tipo: 'puerto', puerto: p, programa });
   if (!encendidos.has('nginx')) bloqueos.push({ tipo: 'servicio_apagado', servicio: 'nginx' });
-  if (d.sitio.php && !encendidos.has(`php-${d.sitio.php}`)) {
+  for (const f of faltantes) bloqueos.push({ tipo: 'falta_version', ...f });
+  const faltaPhp = faltantes.some((f) => f.servicio === 'php');
+  if (d.sitio.php && !faltaPhp && !encendidos.has(`php-${d.sitio.php}`)) {
     bloqueos.push({ tipo: 'servicio_apagado', servicio: `php-${d.sitio.php}` });
   }
   if (d.sitio.https && !ca) bloqueos.push({ tipo: 'ca' });

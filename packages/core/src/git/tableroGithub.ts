@@ -168,12 +168,109 @@ const parrafos = (v: unknown, max: number): string =>
         .join('\n')
         .trim();
 
+/**
+ * Primeros tramos de github.com que no son una cuenta: `github.com/topics/jobs` es la página de
+ * un tema, no el repositorio `jobs` de la cuenta `topics`.
+ */
+const RUTAS_RESERVADAS = new Set([
+  'about',
+  'apps',
+  'codespaces',
+  'collections',
+  'contact',
+  'customer-stories',
+  'enterprise',
+  'events',
+  'explore',
+  'features',
+  'issues',
+  'login',
+  'marketplace',
+  'new',
+  'notifications',
+  'orgs',
+  'organizations',
+  'pricing',
+  'pulls',
+  'readme',
+  'search',
+  'security',
+  'settings',
+  'signup',
+  'site',
+  'sponsors',
+  'stars',
+  'topics',
+  'trending',
+  'users',
+]);
+const CUENTA = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
+
+/** Lo que alguien escribió en «Siga cualquier repositorio», ya entendido. */
+export type EntradaGithub =
+  | { tipo: 'repo'; repo: string }
+  /** `github.com/topics/<tema>`: una página de temas. */
+  | { tipo: 'tema'; tema: string }
+  /** `github.com/<cuenta>` o `@cuenta`: la página de una persona u organización. */
+  | { tipo: 'cuenta'; cuenta: string }
+  /** Palabras sueltas («laravel jobs»): se buscan. */
+  | { tipo: 'busqueda'; texto: string };
+
+/**
+ * Entiende `dueño/nombre` (con espacios alrededor de la barra), las direcciones https de github.com
+ * (con o sin `www.`, `.git`, barra final, `/tree/rama`, `/issues/4`, `?tab=…`), `git@github.com:`,
+ * `ssh://git@github.com/`, y además temas, cuentas y palabras sueltas. null: no es nada de GitHub.
+ */
+export function entradaGithub(v: unknown): EntradaGithub | null {
+  if (typeof v !== 'string' || v.length > 500) return null;
+  const t = v.trim();
+  if (!t) return null;
+  // Otra forja (gitlab.com, bitbucket.org…): no es de GitHub.
+  if (/^(?:[a-z]+:\/\/|git@)/i.test(t) || /^(?:www\.)?[a-z0-9-]+\.[a-z.]+\//i.test(t)) {
+    const m =
+      /^(?:(?:https?:\/\/)?(?:www\.)?github\.com\/|ssh:\/\/git@github\.com(?::\d+)?\/|git@github\.com:)(.*)$/i.exec(
+        t,
+      );
+    if (!m) return null;
+    const tramos = m[1]!.split(/[?#]/)[0]!.split('/').filter(Boolean);
+    const [uno, dos] = tramos;
+    if (!uno) return null;
+    if (uno.toLowerCase() === 'topics') {
+      return dos && /^[A-Za-z0-9][A-Za-z0-9-]{0,49}$/.test(dos)
+        ? { tipo: 'tema', tema: dos.toLowerCase() }
+        : null;
+    }
+    if (RUTAS_RESERVADAS.has(uno.toLowerCase())) return null;
+    if (!dos) return CUENTA.test(uno) ? { tipo: 'cuenta', cuenta: uno } : null;
+    const repo = repoGithubDeRemoto(`https://github.com/${uno}/${dos.replace(/\.git$/i, '')}`);
+    return repo ? { tipo: 'repo', repo } : null;
+  }
+  const partes = /^([^/\s]+)\s*\/\s*([^/\s]+?)(?:\.git)?\/?$/.exec(t);
+  if (partes) {
+    if (RUTAS_RESERVADAS.has(partes[1]!.toLowerCase())) return null;
+    const repo = repoGithubDeRemoto(`https://github.com/${partes[1]}/${partes[2]}`);
+    return repo ? { tipo: 'repo', repo } : null;
+  }
+  if (t.includes('/') || t.includes('\\')) return null;
+  if (/^@[A-Za-z0-9-]+$/.test(t) && CUENTA.test(t.slice(1))) {
+    return { tipo: 'cuenta', cuenta: t.slice(1) };
+  }
+  const texto = t.replace(/\s+/g, ' ');
+  return /^[\p{L}\p{N} ._+#-]{2,80}$/u.test(texto) ? { tipo: 'busqueda', texto } : null;
+}
+
 /** `dueño/nombre`, una dirección de github.com o null. */
 export function repoGithubDicho(v: unknown): string | null {
-  if (typeof v !== 'string' || v.length > 500) return null;
-  const t = v.trim().replace(/^(?:https?:\/\/)?(?:www\.)?github\.com\//i, '');
-  const partes = /^([^/\s?#]+)\/([^/\s?#]+?)(?:\.git)?(?:[/?#].*)?$/.exec(t);
-  return partes ? repoGithubDeRemoto(`https://github.com/${partes[1]}/${partes[2]}`) : null;
+  const e = entradaGithub(v);
+  return e?.tipo === 'repo' ? e.repo : null;
+}
+
+/** Repositorios para elegir cuando lo escrito no era uno (un tema, una cuenta, una búsqueda). */
+export interface SugerenciasGithub {
+  motivo: 'tema' | 'cuenta' | 'busqueda' | 'no_encontrado' | 'invalido';
+  /** El tema, la cuenta, el texto buscado o el repositorio que no se encontró. */
+  termino: string;
+  repos: RepoTablero[];
 }
 
 function exigirRepo(v: unknown): [string, string] {
@@ -381,6 +478,39 @@ export class ServicioTableroGithub {
     });
     return r.repo;
   }
+  /**
+   * Para lo que no se pudo seguir: si era un tema, sus repositorios más populares; si era una
+   * cuenta, los suyos; si eran palabras, una búsqueda; si era un repositorio que GitHub no
+   * encuentra, los de nombre parecido. Solo lectura.
+   */
+  async sugerencias(dicho: unknown): Promise<SugerenciasGithub> {
+    const e = entradaGithub(dicho);
+    if (!e) return { motivo: 'invalido', termino: '', repos: [] };
+    const comillas = (x: string): string => x.replace(/["\\]/g, '');
+    const [motivo, termino, consulta] =
+      e.tipo === 'tema'
+        ? (['tema', e.tema, `topic:${comillas(e.tema)} sort:stars`] as const)
+        : e.tipo === 'cuenta'
+          ? (['cuenta', e.cuenta, `user:${comillas(e.cuenta)} sort:updated`] as const)
+          : e.tipo === 'busqueda'
+            ? (['busqueda', e.texto, `${comillas(e.texto)} sort:stars`] as const)
+            : ([
+                'no_encontrado',
+                e.repo,
+                `${comillas(e.repo.split('/')[1]!)} in:name sort:stars`,
+              ] as const);
+    const gh = await this.gh();
+    const d = await this.graphql(
+      gh.ruta,
+      `query($q: String!) { search(query: $q, type: REPOSITORY, first: 12) { nodes { ... on Repository { ${RESUMEN} } } } }`,
+      { q: consulta },
+    );
+    const repos = nodos(obj(d['search']))
+      .map((n) => resumen(n, gh.usuario))
+      .filter((r): r is RepoTablero => r !== null);
+    return { motivo, termino, repos };
+  }
+
   async dejarDeSeguir(dicho: unknown): Promise<void> {
     const r = exigirRepo(dicho).join('/').toLowerCase();
     await this.cambiarSeguidos((l) => l.filter((x) => x.toLowerCase() !== r));

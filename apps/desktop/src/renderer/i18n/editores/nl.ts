@@ -39,6 +39,11 @@ export const editoresNl: TextosEditores = {
       'De tekst bevat tekens die ANSI (Windows-1252) niet kan opslaan: gebruik UTF-8.',
     'editor.destino_existe':
       'Dat bestand bestaat al: bevestig het vervangen (er wordt een reservekopie gemaakt).',
+    'editor.carpeta_no_elegida':
+      'Open de map eerst in de editor (met „Map openen” of vanuit een project).',
+    'editor.fuera_de_carpeta':
+      'Dat pad leidt (via een koppeling) buiten de geopende map: de editor opent het niet.',
+    'editor.carpeta_ilegible': 'De map kon niet worden gelezen ({codigo}).',
     'editor.extension_invalida': 'De bestandsnaam is ongeldig.',
   },
   pdf: {
@@ -270,6 +275,33 @@ export const editoresNl: TextosEditores = {
       saltos: 'Regeleinden',
       seleccion: (n: number) => (n === 1 ? '1 teken geselecteerd' : `${n} tekens geselecteerd`),
       lineas: (n: number) => (n === 1 ? '1 regel' : `${n} regels`),
+    },
+    ide: {
+      explorador: 'Verkenner',
+      abrirCarpeta: 'Map openen…',
+      abrirProyecto: 'Projectmap',
+      sinCarpeta: 'Open een map, of die van een project, om hier de bestanden te zien.',
+      cerrarCarpeta: 'Map sluiten',
+      actualizar: 'Vernieuwen',
+      plegarCarpetas: 'Alle mappen samenvouwen',
+      verOcultas: 'node_modules, .git, vendor… tonen',
+      carpetaVacia: 'Lege map',
+      cargando: 'Laden…',
+      mostrarPanel: 'Verkenner tonen',
+      ocultarPanel: 'Verkenner verbergen',
+      anchoPanel: 'Breedte van de verkenner',
+      irAArchivo: 'Ga naar bestand…',
+      irAArchivoAyuda: 'Typ een deel van de bestandsnaam',
+      sinResultados: 'Geen bestand komt overeen.',
+      indexando: 'Bestanden zoeken…',
+      indiceTruncado: 'De map is erg groot: de zoekopdracht dekt maar een deel.',
+      sinCarpetaBuscar: 'Open een map om de bestanden op naam te zoeken.',
+      migas: 'Bestandspad',
+      arbol: 'Bestanden in de map',
+      atajos:
+        'Ctrl+S opslaan · Ctrl+P ga naar bestand · Ctrl+W tabblad sluiten · Ctrl+Tab ander tabblad',
+      ocultas: (n: number) => (n === 1 ? '1 verborgen item' : `${n} verborgen items`),
+      truncado: (n: number) => `Alleen de eerste ${n} items worden getoond.`,
     },
   },
 };

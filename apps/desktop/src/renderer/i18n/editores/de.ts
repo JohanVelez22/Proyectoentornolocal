@@ -39,6 +39,11 @@ export const editoresDe: TextosEditores = {
       'Der Text enthält Zeichen, die ANSI (Windows-1252) nicht speichern kann: Verwenden Sie UTF-8.',
     'editor.destino_existe':
       'Diese Datei existiert bereits: Bestätigen Sie das Ersetzen (es wird eine Sicherungskopie erstellt).',
+    'editor.carpeta_no_elegida':
+      'Öffnen Sie den Ordner zuerst im Editor (mit „Ordner öffnen“ oder über ein Projekt).',
+    'editor.fuera_de_carpeta':
+      'Dieser Pfad führt (über einen Link) aus dem geöffneten Ordner heraus: Der Editor öffnet ihn nicht.',
+    'editor.carpeta_ilegible': 'Der Ordner konnte nicht gelesen werden ({codigo}).',
     'editor.extension_invalida': 'Der Dateiname ist ungültig.',
   },
   pdf: {
@@ -270,6 +275,35 @@ export const editoresDe: TextosEditores = {
       saltos: 'Zeilenenden',
       seleccion: (n: number) => (n === 1 ? '1 Zeichen ausgewählt' : `${n} Zeichen ausgewählt`),
       lineas: (n: number) => (n === 1 ? '1 Zeile' : `${n} Zeilen`),
+    },
+    ide: {
+      explorador: 'Explorer',
+      abrirCarpeta: 'Ordner öffnen…',
+      abrirProyecto: 'Projektordner',
+      sinCarpeta:
+        'Öffnen Sie einen Ordner oder den eines Projekts, um hier seine Dateien zu sehen.',
+      cerrarCarpeta: 'Ordner schließen',
+      actualizar: 'Aktualisieren',
+      plegarCarpetas: 'Alle Ordner einklappen',
+      verOcultas: 'node_modules, .git, vendor… anzeigen',
+      carpetaVacia: 'Leerer Ordner',
+      cargando: 'Wird geladen…',
+      mostrarPanel: 'Explorer anzeigen',
+      ocultarPanel: 'Explorer ausblenden',
+      anchoPanel: 'Breite des Explorers',
+      irAArchivo: 'Gehe zu Datei…',
+      irAArchivoAyuda: 'Geben Sie einen Teil des Dateinamens ein',
+      sinResultados: 'Keine passende Datei.',
+      indexando: 'Dateien werden gesucht…',
+      indiceTruncado: 'Der Ordner ist sehr groß: Die Suche deckt nur einen Teil ab.',
+      sinCarpetaBuscar: 'Öffnen Sie einen Ordner, um seine Dateien nach Namen zu suchen.',
+      migas: 'Dateipfad',
+      arbol: 'Dateien des Ordners',
+      atajos:
+        'Strg+S speichern · Strg+P gehe zu Datei · Strg+W Tab schließen · Strg+Tab Tab wechseln',
+      ocultas: (n: number) =>
+        n === 1 ? '1 ausgeblendetes Element' : `${n} ausgeblendete Elemente`,
+      truncado: (n: number) => `Nur die ersten ${n} Einträge werden angezeigt.`,
     },
   },
 };

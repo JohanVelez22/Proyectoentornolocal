@@ -294,6 +294,7 @@ export class Servicios {
     for (const version of await this.d.instalador.instalados('php')) {
       const puertos = puertosPhp(version, cfg.servicios.php.trabajadores);
       const ids = puertos.map((_, i) => this.php.idTrabajador(version, i));
+      const pids = ids.map((id) => sup.pid(id)).filter((p): p is number => p !== null);
       res.push({
         id: `php-${version}`,
         nombre: `PHP ${version}`,
@@ -301,7 +302,8 @@ export class Servicios {
         version,
         estado: agregar(ids.map((id) => sup.estado(id))),
         puertos,
-        pid: ids.map((id) => sup.pid(id)).find((p) => p !== null) ?? null,
+        pid: pids[0] ?? null,
+        ...(pids.length > 1 ? { pids } : {}),
       });
     }
 

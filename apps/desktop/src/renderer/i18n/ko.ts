@@ -673,6 +673,7 @@ export const ko: TextosParciales = {
         'Windows 방화벽을 확인하지 못했습니다(관리자 권한이 필요할 수 있습니다).',
       'doctor.firewall_reglas_ajenas':
         '{perfiles} 프로필에 nginx, PHP 또는 데이터베이스를 사용하는 다른 프로그램(FlyEnv, Laragon, XAMPP 등)의 인바운드 규칙이 {cantidad}개 있습니다. WolfCore Dev의 규칙이 아니므로 표시만 되며 여기에서 제거되지 않습니다.',
+      'doctor.proyecto_con_fallos': '프로젝트 {proyecto}을(를) 열 수 없습니다: {detalle}',
       'doctor.servicio_en_error': '{servicio} 서비스가 오류 상태입니다.',
       'doctor.revision_fallida': '{revision} 점검을 완료하지 못했습니다.',
       'doctor.confirmacion_requerida': '복구를 적용하기 전에 먼저 확인하십시오.',
@@ -827,6 +828,7 @@ export const ko: TextosParciales = {
       'nginx.sitio_no_existe': '해당 사이트가 더 이상 존재하지 않습니다.',
       'nginx.texto_invalido':
         'vhost 텍스트가 너무 길거나 비어 있거나 제어 문자가 포함되어 있습니다.',
+      'sitios.config_rechazada': 'Nginx가 다시 만든 설정을 거부했습니다: {detalle}',
       'nginx.sintaxis': '{linea}번 줄: {detalle}. 아무것도 변경되지 않았습니다.',
       'nginx.directiva_prohibida':
         '{linea}번 줄: "{directiva}" 지시어는 사이트의 vhost에서 허용되지 않습니다(다른 사이트나 프로젝트 외부 파일에 영향을 줄 수 있습니다). 아무것도 변경되지 않았습니다.',
@@ -4046,12 +4048,15 @@ export const ko: TextosParciales = {
       hosts: 'hosts 파일',
       path: '사용자 PATH',
       vcredist: 'Visual C++',
+      proyectos: '프로젝트',
       'enlazador-msvc': 'C++ 링커',
       antivirus: '바이러스 백신',
       firewall: '방화벽',
       servicios: '서비스',
     },
     reparaciones: {
+      cerrar_huerfano:
+        '남아 있는 WolfCore Dev 프로세스를 닫고 서비스를 다시 시작합니다. 다른 프로그램은 건드리지 않습니다.',
       cambiar_puerto:
         'WolfCore Dev의 포트를 사용 가능한 포트로 변경합니다. 다른 프로그램은 건드리지 않습니다.',
       puerto_manual:
@@ -4070,10 +4075,14 @@ export const ko: TextosParciales = {
         '다른 도구가 PATH에서 더 앞에 위치해 있습니다. WolfCore Dev가 이를 제거하지 않으므로 필요하면 직접 순서를 변경하십시오.',
       instalar_vcredist:
         'winget으로 Visual C++ 2015+ x64를 설치합니다. Microsoft 설치 프로그램이 별도로 권한을 요청합니다.',
+      instalar_build_tools_auto:
+        'C++ 도구가 포함된 Visual Studio Build Tools를 winget으로 설치합니다. 몇 GB를 차지하며 Windows가 관리자 권한을 요청합니다.',
       instalar_build_tools:
         '표시된 명령어를 사용하여 Visual Studio Build Tools(C++ 도구 포함)를 설치하십시오. 용량이 수 GB에 달하며 관리자 권한이 필요하므로 직접 결정하여 실행하시기 바랍니다.',
       antivirus:
         '표시된 명령어를 사용하여 데이터 폴더를 바이러스 백신 예외 항목에 추가할지 직접 결정하십시오.',
+      reparar_proyecto:
+        '프로젝트 복구: 없는 것을 설치하고 필요한 것을 시작한 뒤 열리는지 확인합니다.',
       reintentar_servicio: '서비스를 다시 시작합니다.',
       firefox_confianza:
         '각 Firefox 프로필의 user.js에 Windows 인증 기관을 신뢰하는 설정을 추가합니다(사전 백업 생성). prefs.js는 건드리지 않으며 열려 있는 프로필은 건너뜁니다.',

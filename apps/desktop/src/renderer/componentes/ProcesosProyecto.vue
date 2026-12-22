@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
   Add,
+  ConstructOutline,
   CreateOutline,
   DocumentText,
   FolderOpen,
@@ -38,15 +39,42 @@ import {
   type ProcesoProyectoPublico,
 } from '../utilidades/proyectos';
 import PanelProgreso from './PanelProgreso.vue';
+import BotonPedirAyuda from './comun/BotonPedirAyuda.vue';
 
 /** Procesos supervisados del proyecto: interruptor, estado, log en vivo y edición. */
-const props = defineProps<{ sitio: Sitio }>();
+const props = defineProps<{
+  sitio: Sitio;
+  /** Avisos que la tarjeta ya enseña arriba (con su «Instalar»): aquí no se repiten. */
+  avisosTarjeta?: readonly string[];
+}>();
+/** Avisos del proceso que no están ya en la tarjeta. */
+const avisosDe = (id: string): string[] =>
+  (estadoDe(id)?.avisos ?? []).filter((a) => !(props.avisosTarjeta ?? []).includes(a));
 const emit = defineEmits<{ aplicado: [resultado: ResultadoAplicar] }>();
 
 const t = textos.proyectos.procesos;
 /** El supervisor marca con este mensaje al proceso sin reinicio que salió con código 0. */
 const MENSAJE_TERMINADO = 'terminado';
 const textoMensaje = (m: string): string => (m === MENSAJE_TERMINADO ? t.terminado : m);
+
+/**
+ * Un proceso en error trae su salida: «Reparar todo» (instala lo que falta, enciende lo que
+ * necesita y lo vuelve a iniciar) y «Pedir ayuda a Zen-Pas» con el error ya escrito.
+ */
+async function repararProceso(): Promise<void> {
+  const r = await ejecutar('reparar', () => api().primerosPasos.reparar(props.sitio.id));
+  if (!r) return;
+  const fallidos = r.pasos.filter((x) => !x.ok);
+  if (fallidos.length) {
+    message.error(
+      fallidos.map((x) => `${x.nombre}: ${x.error ? mensajeDeError(x.error) : ''}`).join(' · '),
+      { duration: 10000 },
+    );
+  } else {
+    message.success(textos.r19.abre.hecho);
+  }
+}
+
 const dialog = useDialog();
 const message = useMessage();
 const { ejecutar, ocupado } = useAccion();
@@ -355,8 +383,28 @@ function quitar(p: ProcesoProyectoPublico): void {
         >
           {{ textoMensaje(estadoDe(p.id)!.mensaje!) }}
         </p>
-        <ul v-if="estadoDe(p.id)?.avisos.length" class="avisos">
-          <li v-for="(a, i) in estadoDe(p.id)!.avisos" :key="i">
+        <div v-if="estadoDe(p.id)?.estado === 'error'" class="arreglos">
+          <NButton
+            size="tiny"
+            type="success"
+            ghost
+            :loading="ocupado('reparar')"
+            data-reparar-proceso
+            @click="repararProceso"
+          >
+            <template #icon
+              ><NIcon><ConstructOutline /></NIcon
+            ></template>
+            {{ textos.r19.abre.reparar }}
+          </NButton>
+          <BotonPedirAyuda
+            :error="textoMensaje(estadoDe(p.id)?.mensaje ?? '')"
+            :herramienta="`${textos.nav.proyectos} · ${sitio.dominio} · ${p.nombre || p.id}`"
+            size="tiny"
+          />
+        </div>
+        <ul v-if="avisosDe(p.id).length" class="avisos">
+          <li v-for="(a, i) in avisosDe(p.id)" :key="i">
             <NIcon aria-hidden="true"><Warning /></NIcon>{{ a }}
           </li>
         </ul>
@@ -528,6 +576,11 @@ function quitar(p: ProcesoProyectoPublico): void {
   opacity: 0.75;
   white-space: pre-wrap;
   word-break: break-word;
+}
+.arreglos {
+  display: flex;
+  gap: var(--wc-esp-2);
+  margin-top: var(--wc-esp-1);
 }
 .mensaje.error {
   color: var(--texto-error);

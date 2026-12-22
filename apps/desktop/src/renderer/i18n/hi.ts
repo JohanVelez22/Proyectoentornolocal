@@ -632,6 +632,7 @@ export const hi: TextosParciales = {
         'Windows फ़ायरवॉल की जांच नहीं की जा सकी (व्यवस्थापक अनुमति की आवश्यकता हो सकती है)।',
       'doctor.firewall_reglas_ajenas':
         '{perfiles} प्रोफ़ाइलों में nginx, PHP या डेटाबेस वाले अन्य प्रोग्राम (FlyEnv, Laragon, XAMPP या अन्य) के {cantidad} इनबाउंड नियम हैं। ये WolfCore Dev के नहीं हैं: इन्हें केवल दिखाया जाता है, यहाँ से कभी हटाया नहीं जाता।',
+      'doctor.proyecto_con_fallos': 'प्रोजेक्ट {proyecto} नहीं खुल सकता: {detalle}।',
       'doctor.servicio_en_error': '{servicio} में त्रुटि है।',
       'doctor.revision_fallida': 'जांच {revision} पूरी नहीं की जा सकी।',
       'doctor.confirmacion_requerida': 'इसे लागू करने से पहले सुधार की पुष्टि करें।',
@@ -780,6 +781,7 @@ export const hi: TextosParciales = {
       'xdebug.sin_configurar': 'launch.json बनाने से पहले साइट पर Xdebug कॉन्फ़िगर करें।',
       'nginx.sitio_no_existe': 'वह साइट अब मौजूद नहीं है।',
       'nginx.texto_invalido': 'vhost टेक्स्ट बहुत लंबा है, खाली है या इसमें नियंत्रण वर्ण हैं।',
+      'sitios.config_rechazada': 'Nginx ने फिर से बनाई गई कॉन्फ़िगरेशन स्वीकार नहीं की: {detalle}',
       'nginx.sintaxis': 'पंक्ति {linea}: {detalle}। कुछ भी नहीं बदला गया।',
       'nginx.directiva_prohibida':
         'पंक्ति {linea}: साइट के vhost में "{directiva}" की अनुमति नहीं है (यह अन्य साइटों या प्रोजेक्ट के बाहर की फ़ाइलों को प्रभावित कर सकता है)। कुछ भी नहीं बदला गया।',
@@ -3969,12 +3971,15 @@ export const hi: TextosParciales = {
       hosts: 'hosts फ़ाइल',
       path: 'उपयोगकर्ता PATH',
       vcredist: 'Visual C++',
+      proyectos: 'प्रोजेक्ट',
       'enlazador-msvc': 'C++ लिंकर',
       antivirus: 'एंटीवायरस',
       firewall: 'फ़ायरवॉल',
       servicios: 'सेवाएँ',
     },
     reparaciones: {
+      cerrar_huerfano:
+        'WolfCore Dev की उस छूटी हुई प्रक्रिया को बंद करें और सेवा फिर से चालू करें। किसी दूसरे प्रोग्राम को नहीं छुआ जाता।',
       cambiar_puerto: 'WolfCore Dev का पोर्ट किसी खाली पोर्ट पर बदलें। दूसरे प्रोग्राम को छुआ नहीं जाएगा।',
       puerto_manual:
         'WolfCore Dev का पोर्ट आरक्षित रेंज से बाहर ले जाएँ। रेंज खाली करने का निर्णय आप दिखाए गए कमांड से स्वयं लें।',
@@ -3992,9 +3997,12 @@ export const hi: TextosParciales = {
         'PATH में कोई अन्य टूल इससे पहले है। WolfCore Dev उसे नहीं हटाता: आवश्यकता हो तो उसका स्थान स्वयं बदलें।',
       instalar_vcredist:
         'winget से Visual C++ 2015+ x64 इंस्टॉल करें। Microsoft का इंस्टॉलर अपनी अलग अनुमति माँगेगा।',
+      instalar_build_tools_auto:
+        'C++ टूल्स के साथ Visual Studio Build Tools इंस्टॉल करें (winget से): ये कई GB लेते हैं और Windows व्यवस्थापक की अनुमति माँगेगा।',
       instalar_build_tools:
         'दिखाए गए कमांड से Visual Studio के Build Tools (C++ टूल के साथ) इंस्टॉल करें: इनका आकार कई GB होता है और इनमें एडमिनिस्ट्रेटर अनुमति लगती है, इसलिए यह निर्णय आपका है।',
       antivirus: 'डेटा फ़ोल्डर को एंटीवायरस अपवादों में जोड़ने का निर्णय दिखाए गए कमांड से आप स्वयं लें।',
+      reparar_proyecto: 'प्रोजेक्ट ठीक करें: जो कमी है उसे इंस्टॉल करें, ज़रूरी चीज़ें शुरू करें और जाँचें कि यह खुलता है।',
       reintentar_servicio: 'सेवा को फिर से शुरू करें।',
       firefox_confianza:
         'प्रत्येक Firefox प्रोफ़ाइल की user.js फ़ाइल में Windows प्रमाणपत्र प्राधिकरण पर भरोसा करने की प्राथमिकता जोड़ें, पहले एक बैकअप कॉपी बनाकर। prefs.js को नहीं छुआ जाता और खुले हुए प्रोफ़ाइल छोड़ दिए जाते हैं।',

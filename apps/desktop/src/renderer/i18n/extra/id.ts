@@ -377,6 +377,8 @@ export const idExtra: TextosParciales = {
         'Kebijakan organisasi menetapkan kebijakan eksekusi PowerShell: tidak dapat diubah dari sini.',
       'herramientas.fuente_fallo':
         'Font tidak dapat diinstal. Periksa koneksi internet Anda lalu coba lagi.',
+      'doctor.puerto_huerfano':
+        'Port {puerto} milik {servicio} dipakai proses WolfCore Dev yang tertinggal ({proceso}).',
       'doctor.puerto_mismo':
         '{servicio} sudah berjalan di luar WolfCore Dev ({programa}). Anda dapat memakainya apa adanya atau menutupnya agar dikelola WolfCore Dev.',
       'respaldo_nube.carpeta_invalida':
@@ -4077,6 +4079,17 @@ export const idExtra: TextosParciales = {
         arreglo:
           'Tutup program itu jika tidak diperlukan atau, jika diperlukan, pindahkan port WolfCore Dev ke port yang kosong dengan perbaikan pada pemberitahuan ini (program lain tidak disentuh).',
       },
+      proyecto: {
+        significa:
+          'Proyek meminta versi yang belum terpasang, atau salah satu prosesnya berhenti karena galat, sehingga tidak terbuka di peramban.',
+        arreglo:
+          'Gunakan perbaikan: WolfCore Dev memasang versi dengan checksum resminya, menjalankan yang dibutuhkan proyek, memulai prosesnya, lalu memeriksa apakah terbuka. Jika masih ada yang gagal, tautan ke proyek membawa Anda ke kartunya.',
+      },
+      puertoHuerfano: {
+        significa:
+          'Sebuah proses WolfCore Dev (dari folder datanya sendiri) tetap terbuka setelah penutupan mendadak dan menahan port, sehingga layanan tidak dapat memakainya.',
+        arreglo: 'Klik Perbaiki: WolfCore Dev menutup proses itu dan menyalakan lagi layanannya.',
+      },
       puertoMismo: {
         significa:
           'Layanan sudah berjalan di luar WolfCore Dev (Anda atau alat lain yang memulainya): layanan berfungsi, tetapi tidak dikelola oleh WolfCore Dev. Ini bukan kerusakan.',
@@ -5653,7 +5666,7 @@ export const idExtra: TextosParciales = {
       sinModelo:
         'Untuk menjawab, saya memerlukan model AI dan saat ini belum ada yang tersedia. Opsi 1 (lokal dan privat): aktifkan Ollama di Layanan lalu pasang model di AI › Model lokal (misalnya llama3.2). Opsi 2: pilih penyedia cloud pada pemilih di bawah.',
     },
-    titulo: 'Asisten',
+    titulo: 'Asisten Zen-Pas',
     abrir: 'Buka Zen-Pas, sang asisten',
     cerrar: 'Tutup Zen-Pas',
     ayudaMover: 'Seret atau gunakan tombol panah untuk memindahkannya; Esc menutup panel',

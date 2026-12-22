@@ -563,6 +563,7 @@ export const zh: TextosParciales = {
       'doctor.firewall_no_comprobado': '无法检查 Windows 防火墙（可能需要管理员权限）。',
       'doctor.firewall_reglas_ajenas':
         '在配置文件 {perfiles} 中发现 {cantidad} 条来自其他程序（FlyEnv、Laragon、XAMPP 等）针对 nginx、PHP 或数据库的入站规则。它们不属于 WolfCore Dev：此处仅作展示，绝不会移除。',
+      'doctor.proyecto_con_fallos': '项目 {proyecto} 无法打开：{detalle}。',
       'doctor.servicio_en_error': '{servicio} 处于错误状态。',
       'doctor.revision_fallida': '无法完成 {revision} 检查。',
       'doctor.confirmacion_requerida': '应用前请确认此修复。',
@@ -691,6 +692,7 @@ export const zh: TextosParciales = {
       'xdebug.sin_configurar': '生成 launch.json 前请先在站点中配置 Xdebug。',
       'nginx.sitio_no_existe': '该站点已不存在。',
       'nginx.texto_invalido': 'vhost 文本过长、为空或包含控制字符。',
+      'sitios.config_rechazada': 'Nginx 未接受重新生成的配置：{detalle}',
       'nginx.sintaxis': '第 {linea} 行：{detalle}。未做任何更改。',
       'nginx.directiva_prohibida':
         '第 {linea} 行：站点 vhost 中不允许使用“{directiva}”（可能影响其他站点或项目外文件）。未做任何更改。',
@@ -3731,12 +3733,14 @@ export const zh: TextosParciales = {
       hosts: 'hosts 文件',
       path: '用户 PATH',
       vcredist: 'Visual C++',
+      proyectos: '项目',
       'enlazador-msvc': 'C++ 链接器',
       antivirus: '杀毒软件',
       firewall: '防火墙',
       servicios: '服务',
     },
     reparaciones: {
+      cerrar_huerfano: '关闭这个残留的 WolfCore Dev 进程并重新启动服务。不会触碰其他程序。',
       cambiar_puerto: '将 WolfCore Dev 端口更改为空闲端口。不会影响其他程序。',
       puerto_manual:
         '将 WolfCore Dev 端口移出保留范围。是否释放该范围由您决定，可使用下方显示的命令操作。',
@@ -3752,9 +3756,12 @@ export const zh: TextosParciales = {
       path_ajeno: 'PATH 中有其他工具排在前面。WolfCore Dev 不会将其移除，如有需要请手动调整顺序。',
       instalar_vcredist:
         '使用 winget 安装 Visual C++ 2015+ x64。Microsoft 安装程序会单独请求权限。',
+      instalar_build_tools_auto:
+        '使用 winget 安装带 C++ 工具的 Visual Studio Build Tools：需要数 GB 空间，Windows 会请求管理员权限。',
       instalar_build_tools:
         '请使用下方显示的命令安装 Visual Studio Build Tools（包含 C++ 工具）：体积达数 GB 且需要管理员权限，由您自行决定是否安装。',
       antivirus: '是否将数据文件夹添加到杀毒软件排除项由您决定，可使用下方显示的命令操作。',
+      reparar_proyecto: '修复项目：安装缺少的内容，启动所需的服务，并检查能否打开。',
       reintentar_servicio: '重新启动服务。',
       firefox_confianza:
         '向每个 Firefox 配置文件的 user.js 添加信任 Windows 证书颁发机构的偏好项（含预先备份）。不修改 prefs.js，且跳过已打开的配置文件。',

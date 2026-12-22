@@ -170,6 +170,14 @@ describe('arranque bajo demanda', () => {
     expect(m.llamadas).toEqual([]);
   });
 
+  it('con `encender` (Abrir o iniciar su proceso) enciende lo parado sin la opción, pero no lo reclama', async () => {
+    const m = montar([sitio('tienda')]);
+    const r = await m.b.alAbrir('tienda', { encender: true });
+    expect(r.encendidos).toEqual(['MySQL', 'PHP 8.4', 'Nginx']);
+    expect(m.b.reclamados()).toEqual([]);
+    m.b.cerrar();
+  });
+
   it('al abrir enciende lo parado en orden (bases, PHP, Nginx) y solo eso queda reclamado', async () => {
     const m = montar([sitio('tienda', { bajoDemanda: { alAbrir: true, apagarTrasMin: 10 } })]);
     m.encendidos.add('nginx'); // encendido a mano antes de abrir

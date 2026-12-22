@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   CACHE_TABLERO_MS,
   descargasReales,
+  entradaGithub,
   MAX_REPOS_SEGUIDOS,
   repoGithubDicho,
   ServicioTableroGithub,
@@ -73,6 +74,100 @@ describe('repoGithubDicho', () => {
     expect(repoGithubDicho('github.com/acme/tienda.git')).toBe('acme/tienda');
     for (const malo of ['acme', 'https://gitlab.com/a/b', 'a/b c', '../..', '', null, 3])
       expect(repoGithubDicho(malo)).toBeNull();
+  });
+});
+
+describe('entradaGithub: todas las formas de escribir un repositorio', () => {
+  it('lee el repositorio en cualquiera de sus formas', () => {
+    for (const v of [
+      'vuejs/pinia',
+      '  vuejs / pinia  ',
+      'vuejs/pinia.git',
+      'https://github.com/vuejs/pinia',
+      'https://github.com/vuejs/pinia/',
+      'https://github.com/vuejs/pinia.git',
+      'HTTPS://WWW.GitHub.com/vuejs/pinia',
+      'http://github.com/vuejs/pinia/tree/v2',
+      'https://github.com/vuejs/pinia/issues/12',
+      'https://github.com/vuejs/pinia/pull/3?tab=files#x',
+      'github.com/vuejs/pinia',
+      'git@github.com:vuejs/pinia.git',
+      'ssh://git@github.com/vuejs/pinia.git',
+      'ssh://git@github.com:22/vuejs/pinia',
+    ])
+      expect(entradaGithub(v), v).toEqual({ tipo: 'repo', repo: 'vuejs/pinia' });
+    // Las mayúsculas del nombre se conservan (GitHub las da por iguales al buscar).
+    expect(entradaGithub('VueJS/Pinia')).toEqual({ tipo: 'repo', repo: 'VueJS/Pinia' });
+  });
+
+  it('una página de temas, una cuenta o unas palabras no son un repositorio', () => {
+    expect(entradaGithub('https://github.com/topics/jobs')).toEqual({ tipo: 'tema', tema: 'jobs' });
+    expect(entradaGithub('github.com/topics/Machine-Learning/')).toEqual({
+      tipo: 'tema',
+      tema: 'machine-learning',
+    });
+    expect(entradaGithub('https://github.com/vuejs')).toEqual({ tipo: 'cuenta', cuenta: 'vuejs' });
+    expect(entradaGithub('@vuejs')).toEqual({ tipo: 'cuenta', cuenta: 'vuejs' });
+    expect(entradaGithub('  laravel   jobs ')).toEqual({ tipo: 'busqueda', texto: 'laravel jobs' });
+    expect(repoGithubDicho('https://github.com/topics/jobs')).toBeNull();
+  });
+
+  it('rechaza lo que no es de GitHub o no se puede leer', () => {
+    for (const malo of [
+      'https://gitlab.com/a/b',
+      'git@gitlab.com:a/b.git',
+      'https://github.com/explore',
+      'https://github.com/settings/profile',
+      'topics/jobs',
+      'a/b/c',
+      '../..',
+      '',
+      '   ',
+      null,
+    ])
+      expect(entradaGithub(malo), String(malo)).toBeNull();
+  });
+});
+
+describe('sugerencias', () => {
+  const buscar = (repos: Json[]) => (l: Llamada) => {
+    const q = (l.entrada['variables'] as Json)['q'];
+    return q === undefined ? {} : { datos: { data: { search: { nodes: repos } } } };
+  };
+
+  it('un tema trae sus repositorios más populares para elegir', async () => {
+    const m = montar(buscar([repo('acme/bolsa-empleo'), repo('otro/jobs-api')]));
+    const r = await m.s.sugerencias('https://github.com/topics/jobs');
+    expect(r.motivo).toBe('tema');
+    expect(r.termino).toBe('jobs');
+    expect(r.repos.map((x) => x.repo)).toEqual(['acme/bolsa-empleo', 'otro/jobs-api']);
+    expect((m.llamadas[0]!.entrada['variables'] as Json)['q']).toBe('topic:jobs sort:stars');
+  });
+
+  it('una cuenta, una búsqueda y un repositorio que no existe usan su propia consulta', async () => {
+    const m = montar(buscar([]));
+    expect((await m.s.sugerencias('github.com/vuejs')).motivo).toBe('cuenta');
+    expect((await m.s.sugerencias('laravel jobs')).motivo).toBe('busqueda');
+    expect(await m.s.sugerencias('acme/no-existe')).toEqual({
+      motivo: 'no_encontrado',
+      termino: 'acme/no-existe',
+      repos: [],
+    });
+    expect(m.llamadas.map((l) => (l.entrada['variables'] as Json)['q'])).toEqual([
+      'user:vuejs sort:updated',
+      'laravel jobs sort:stars',
+      'no-existe in:name sort:stars',
+    ]);
+  });
+
+  it('lo que no se entiende no consulta a GitHub', async () => {
+    const m = montar(buscar([]));
+    expect(await m.s.sugerencias('https://gitlab.com/a/b')).toEqual({
+      motivo: 'invalido',
+      termino: '',
+      repos: [],
+    });
+    expect(m.llamadas).toEqual([]);
   });
 });
 
