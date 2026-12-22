@@ -57,7 +57,13 @@ def voz_eleven():
     import os
     if os.environ.get('ELEVENLABS_VOICE'):
         return os.environ['ELEVENLABS_VOICE']
-    voces = json.loads(eleven('/voices'))['voices']
+    try:
+        voces = json.loads(eleven('/voices'))['voices']
+    except urllib.error.HTTPError as e:
+        if e.code not in (401, 403):
+            raise
+        print('la clave no puede listar voces; uso la voz de narrador Brian')
+        return 'nPczCjzI2devNBz1zQrb'
     propias = [v for v in voces if v.get('category') != 'premade'] or voces
     for v in voces:
         print('voz disponible:', v['name'], v['voice_id'], v.get('category'))
