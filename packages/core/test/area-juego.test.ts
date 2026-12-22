@@ -134,7 +134,7 @@ describe('validarPedidoJuego', () => {
 
   it('rechaza lenguajes, versiones, NUL y tamaños que no valen', () => {
     for (const malo of [
-      pedido({ lenguaje: 'ruby' }),
+      pedido({ lenguaje: 'fortran' }),
       pedido({ lenguaje: 'cobol' }),
       pedido({ version: '../../x' }),
       pedido({ version: 5 }),
@@ -424,6 +424,11 @@ describe('AreaJuego (con proceso falso)', () => {
         { lenguaje: 'go', versiones: ['3.13'], predeterminada: '3.13' },
         { lenguaje: 'java', versiones: ['3.13'], predeterminada: '3.13' },
         { lenguaje: 'bash', versiones: ['3.13'], predeterminada: '3.13' },
+        ...['typescript', 'ruby', 'dart', 'rust', 'zig', 'csharp'].map((lenguaje) => ({
+          lenguaje,
+          versiones: ['3.13'],
+          predeterminada: '3.13',
+        })),
       ],
     });
   });
@@ -462,5 +467,22 @@ describe('AreaJuego con el node de esta prueba (integración)', () => {
     const cwd = /cwd=(.*)/.exec(r.stdout)![1]!.trim();
     expect(path.basename(cwd).startsWith('wolfcore-juego-')).toBe(true);
     expect(existsSync(cwd)).toBe(false);
+  });
+});
+
+describe('lenguajes añadidos el 23-dic', () => {
+  it('TypeScript corre con Deno sin permisos ni descargas; Rust, Zig y C# se compilan', async () => {
+    const { argumentosJuego, COMPILADOS_JUEGO, EXTENSION_JUEGO, variablesJuego } =
+      await import('../src/herramientas/areaJuego');
+    const ts = argumentosJuego('typescript', 'programa.ts');
+    expect(ts).toEqual(expect.arrayContaining(['run', '--no-prompt', '--no-remote']));
+    expect(ts.some((a: string) => a.startsWith('--allow'))).toBe(false);
+    expect(COMPILADOS_JUEGO).toEqual(['go', 'rust', 'zig', 'csharp']);
+    expect(EXTENSION_JUEGO.csharp).toBe('cs');
+    expect(argumentosJuego('zig', 'programa.zig')[0]).toBe('build-exe');
+    expect(argumentosJuego('csharp', 'programa.cs').slice(0, 2)).toEqual(['build', 'programa.cs']);
+    // Las cachés van a la carpeta propia, nunca al perfil del usuario.
+    expect(variablesJuego('csharp', 'cache').NUGET_PACKAGES).toBe(path.join('cache', 'nuget'));
+    expect(variablesJuego('ruby', '/c')).toEqual({});
   });
 });

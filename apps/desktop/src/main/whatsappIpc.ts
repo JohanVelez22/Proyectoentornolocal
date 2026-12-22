@@ -12,10 +12,12 @@ import {
   type Nucleo,
   type ServicioWhatsApp,
 } from '@pel/core';
+import { guardarCsvEventos } from './exportarEventos';
 
 export interface ContextoWhatsApp {
   whatsapp: () => ServicioWhatsApp;
   conversacion: () => ConversacionWhatsApp;
+  guardarArchivo: (nombre: string, extensiones: string[]) => Promise<string | null>;
 }
 
 type Manejador = (n: Nucleo, s: ContextoWhatsApp, ...args: unknown[]) => unknown;
@@ -110,4 +112,15 @@ export const MANEJADORES_WHATSAPP = {
   'whatsapp.otroQr': (_n, s) => s.conversacion().otroQr(),
   'whatsapp.desvincularConversacion': (_n, s, confirmado) =>
     s.conversacion().desvincular(confirmado),
+  // El registro y los eventos de la conversación por WhatsApp (los de Telegram van aparte).
+  'whatsapp.registro': (_n, s) => s.conversacion().chat.registro(),
+  'whatsapp.borrarRegistro': (_n, s) => {
+    s.conversacion().chat.borrarRegistro();
+  },
+  'whatsapp.eventos': (_n, s) => s.conversacion().chat.eventos(),
+  'whatsapp.borrarEventos': (_n, s) => {
+    s.conversacion().chat.borrarEventos();
+  },
+  'whatsapp.exportarEventos': (_n, s) =>
+    guardarCsvEventos(s.guardarArchivo, 'whatsapp-eventos.csv', s.conversacion().chat.eventosCsv()),
 } satisfies Record<string, Manejador>;

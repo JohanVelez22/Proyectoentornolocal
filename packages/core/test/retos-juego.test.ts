@@ -8,7 +8,7 @@ import {
   argumentosJuego,
   BINARIO_GO,
   entornoJuego,
-  LENGUAJES_JUEGO,
+  LENGUAJES_RETOS,
   LIMITES_JUEGO,
   validarPedidoLote,
   variablesJuego,
@@ -42,14 +42,14 @@ describe('catálogo de retos (JSON versionado)', () => {
 
   it('tiene versión y al menos 8 retos por lenguaje principal y 4 por los demás', () => {
     expect(c.version).toBeGreaterThanOrEqual(1);
-    for (const l of LENGUAJES_JUEGO) {
+    for (const l of LENGUAJES_RETOS) {
       const n = c.retos.filter((r) => r.lenguaje === l).length;
       expect(n, l).toBeGreaterThanOrEqual(PRINCIPALES.includes(l) ? 8 : 4);
     }
   });
 
   it('cada lenguaje tiene los tres niveles y sus retos van de menor a mayor dificultad', () => {
-    for (const l of LENGUAJES_JUEGO) {
+    for (const l of LENGUAJES_RETOS) {
       const niveles = c.retos.filter((r) => r.lenguaje === l).map((r) => r.nivel);
       expect(new Set(niveles), l).toEqual(new Set([1, 2, 3]));
       expect([...niveles].sort(), l).toEqual(niveles);
@@ -491,7 +491,7 @@ async function probar(area: AreaJuego, reto: RetoJuego, codigo: string) {
   );
 }
 
-for (const lenguaje of LENGUAJES_JUEGO) {
+for (const lenguaje of LENGUAJES_RETOS) {
   describe.skipIf(!REALES[lenguaje])(`retos de ${lenguaje} con el intérprete real`, () => {
     const retos = catalogoRetos().retos.filter((r) => r.lenguaje === lenguaje);
 

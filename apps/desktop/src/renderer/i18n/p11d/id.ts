@@ -39,6 +39,15 @@ export const p11dId: TextosP11d = {
     ajustesIndice: 'Riwayat, Git, dan email',
   },
   remoto: {
+    secciones: {
+      etiqueta: 'Bagian WhatsApp',
+      compartido:
+        'Pengaturan ini sama untuk Telegram dan WhatsApp: perubahan di sini berlaku untuk keduanya.',
+      borrarEventosTitulo: 'Hapus peristiwa WhatsApp?',
+      borrarEventosTexto:
+        'Daftar peristiwa di komputer ini dihapus. Tidak ada yang berubah di WhatsApp.',
+      errorBorrar: 'Tidak dapat menghapus',
+    },
     canalEtiqueta: 'Saluran kendali jarak jauh',
     telegramResumen:
       'Gratis. Anda memerlukan akun Telegram dan bot yang dibuat dengan @BotFather (sekitar dua menit). Berguna untuk menerima pemberitahuan dan memberi perintah dari obrolan Anda.',

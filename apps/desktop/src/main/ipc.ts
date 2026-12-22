@@ -129,6 +129,7 @@ import {
 import { MANEJADORES_P4 } from './p4Ipc';
 import type { RespuestaSalida } from './preguntaSalida';
 import { MANEJADORES_WHATSAPP } from './whatsappIpc';
+import { guardarCsvEventos } from './exportarEventos';
 import { textosP4Main, type TextosP4Main } from '../shared/textosP4';
 import {
   CANAL_EVENTO,
@@ -5212,19 +5213,8 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'telegram.borrarEventos': (_n, s) => {
     s.telegram().borrarEventos();
   },
-  'telegram.exportarEventos': async (_n, s) => {
-    const csv = s.telegram().eventosCsv();
-    const ruta = await s.guardarArchivo('telegram-eventos.csv', ['csv']);
-    if (!ruta) return { guardado: false };
-    const anadida = !ruta.toLowerCase().endsWith('.csv');
-    const destino = anadida ? `${ruta}.csv` : ruta;
-    // El diálogo ya preguntó por pisar `ruta`; si se le añadió la extensión, nadie confirmó el otro.
-    if (anadida && existsSync(destino)) {
-      throw new ErrorWolf('ia.uso_destino_existe', 'Ya existe un archivo con ese nombre.');
-    }
-    await escribirDiagrama(destino, Buffer.from(csv, 'utf8'));
-    return { guardado: true };
-  },
+  'telegram.exportarEventos': (_n, s) =>
+    guardarCsvEventos(s.guardarArchivo, 'telegram-eventos.csv', s.telegram().eventosCsv()),
   // P9b: PIN, acciones remotas y correo de recuperación. Todo SOLO desde la app: Telegram nunca
   // crea, cambia ni restablece el PIN. El núcleo valida el formato, el PIN actual, los códigos y
   // `confirmado === true`; aquí se acotan los argumentos y el PIN no vuelve en ningún error.

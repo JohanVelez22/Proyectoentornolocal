@@ -54,8 +54,17 @@ function montar() {
     guardarSecreto: vi.fn(),
     encender: vi.fn(),
     desvincular: vi.fn(),
+    chat: {
+      registro: vi.fn(() => []),
+      borrarRegistro: vi.fn(),
+      eventos: vi.fn(() => []),
+      borrarEventos: vi.fn(),
+      eventosCsv: vi.fn(() => 'id\n'),
+    },
   };
+  const guardarArchivo = vi.fn(() => Promise.resolve<string | null>(null));
   const s: ContextoWhatsApp = {
+    guardarArchivo,
     whatsapp: () => servicio,
     conversacion: () => conversacion as unknown as ConversacionWhatsApp,
   };
@@ -66,7 +75,7 @@ function montar() {
       s,
       ...a,
     ) as Promise<EstadoWhatsApp>;
-  return { ruta, secretos, enviados, archivo, conversacion };
+  return { ruta, secretos, enviados, archivo, conversacion, guardarArchivo };
 }
 
 describe('IPC de WhatsApp (P11)', () => {
@@ -157,5 +166,15 @@ describe('IPC de WhatsApp (P11)', () => {
     expect(conversacion.encender).toHaveBeenCalledWith(undefined);
     void ruta('whatsapp.desvincularConversacion', true);
     expect(conversacion.desvincular).toHaveBeenCalledWith(true);
+  });
+
+  it('registro y eventos: son los del chat de WhatsApp; cancelar el diálogo no guarda nada', async () => {
+    const { ruta, conversacion, guardarArchivo } = montar();
+    for (const k of ['registro', 'borrarRegistro', 'eventos', 'borrarEventos'] as const) {
+      await ruta(`whatsapp.${k}`);
+      expect(conversacion.chat[k]).toHaveBeenCalledOnce();
+    }
+    await expect(ruta('whatsapp.exportarEventos')).resolves.toEqual({ guardado: false });
+    expect(guardarArchivo).toHaveBeenCalledWith('whatsapp-eventos.csv', ['csv']);
   });
 });

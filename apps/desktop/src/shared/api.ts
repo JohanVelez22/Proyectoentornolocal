@@ -4679,6 +4679,12 @@ export interface ApiEntorno {
     otroQr(): Promise<EstadoConversacion>;
     /** Cierra la sesión y borra lo guardado: exige `confirmado: true`. */
     desvincularConversacion(confirmado: true): Promise<EstadoConversacion>;
+    /** El registro y los eventos de la conversación por WhatsApp (sin claves). */
+    registro(): Promise<EntradaRegistroTelegram[]>;
+    borrarRegistro(): Promise<void>;
+    eventos(): Promise<EventoTelegram[]>;
+    borrarEventos(): Promise<void>;
+    exportarEventos(): Promise<{ guardado: boolean }>;
   };
   telegram: {
     estado(): Promise<EstadoTelegram>;
@@ -5770,6 +5776,11 @@ export const RUTAS_IPC = [
   'whatsapp.apagar',
   'whatsapp.otroQr',
   'whatsapp.desvincularConversacion',
+  'whatsapp.registro',
+  'whatsapp.borrarRegistro',
+  'whatsapp.eventos',
+  'whatsapp.borrarEventos',
+  'whatsapp.exportarEventos',
   'telegram.estado',
   'telegram.guardarToken',
   'telegram.borrarToken',

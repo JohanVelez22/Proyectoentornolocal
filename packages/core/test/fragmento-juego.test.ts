@@ -35,7 +35,7 @@ describe('guardar y abrir fragmentos', () => {
 
   it('rechaza lenguajes que no son, NUL y tamaños excesivos', async () => {
     for (const [ruta, codigo, lenguaje] of [
-      [path.join(dir, 'a.py'), 'x', 'ruby'],
+      [path.join(dir, 'a.py'), 'x', 'cobol'],
       [path.join(dir, 'a.py'), 'a\0b', 'python'],
       [path.join(dir, 'a.py'), 'x'.repeat(LIMITES_JUEGO.codigoMax + 1), 'python'],
       [path.join(dir, 'a.py'), 5, 'python'],

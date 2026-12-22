@@ -1369,6 +1369,11 @@ describe('registrarIpc', () => {
         'whatsapp.apagar',
         'whatsapp.otroQr',
         'whatsapp.desvincularConversacion',
+        'whatsapp.registro',
+        'whatsapp.borrarRegistro',
+        'whatsapp.eventos',
+        'whatsapp.borrarEventos',
+        'whatsapp.exportarEventos',
         'telegram.estado',
         'telegram.guardarToken',
         'telegram.borrarToken',
@@ -3323,7 +3328,7 @@ describe('IPC de la Etapa B', () => {
     try {
       for (const malo of [
         null,
-        { lenguaje: 'ruby', version: null, codigo: 'x' },
+        { lenguaje: 'cobol', version: null, codigo: 'x' },
         { lenguaje: 'python', version: null, codigo: 5 },
         { lenguaje: 'python', version: null, codigo: 'x'.repeat(256 * 1024 + 1) },
         { lenguaje: 'python', version: '../x/' + 'y'.repeat(60), codigo: 'x' },
@@ -3362,7 +3367,7 @@ describe('IPC de la Etapa B', () => {
       expect((await llamar('herramientas.juegoAbrir', archivo)).ok).toBe(true);
       sistema.guardarArchivo.mockResolvedValueOnce(archivo);
       await llamar('sistema.guardarArchivo');
-      expect((await llamar('herramientas.juegoGuardar', archivo, 'x', 'ruby')).ok).toBe(false);
+      expect((await llamar('herramientas.juegoGuardar', archivo, 'x', 'cobol')).ok).toBe(false);
       expect((await llamar('herramientas.juegoGuardar', archivo, 'x', 'python')).ok).toBe(true);
       expect(f['juegoGuardar']).toHaveBeenCalledWith(archivo, 'x', 'python');
     } finally {

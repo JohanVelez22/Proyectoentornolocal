@@ -41,6 +41,14 @@ export const p11dUk: TextosP11d = {
     ajustesIndice: 'Історія, Git і пошта',
   },
   remoto: {
+    secciones: {
+      etiqueta: 'Розділи WhatsApp',
+      compartido: 'Ці налаштування спільні для Telegram і WhatsApp: зміни тут діють в обох.',
+      borrarEventosTitulo: 'Видалити події WhatsApp?',
+      borrarEventosTexto:
+        'Список подій на цьому комп’ютері буде видалено. У WhatsApp нічого не зміниться.',
+      errorBorrar: 'Не вдалося видалити',
+    },
     canalEtiqueta: 'Канал віддаленого керування',
     telegramResumen:
       'Безкоштовно. Потрібні обліковий запис Telegram і бот, створений через @BotFather (близько двох хвилин). Дає змогу отримувати сповіщення й віддавати команди зі свого чату.',

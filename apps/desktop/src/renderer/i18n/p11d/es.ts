@@ -42,6 +42,15 @@ export const p11dEs = {
     ajustesIndice: 'Historial, Git y correo',
   },
   remoto: {
+    secciones: {
+      etiqueta: 'Secciones de WhatsApp',
+      compartido:
+        'Estos ajustes son los mismos para Telegram y WhatsApp: lo que cambie aquí vale en los dos.',
+      borrarEventosTitulo: '¿Borrar los eventos de WhatsApp?',
+      borrarEventosTexto:
+        'Se borra la lista de eventos de este equipo. No cambia nada en WhatsApp.',
+      errorBorrar: 'No se pudo borrar',
+    },
     canalEtiqueta: 'Canal de control remoto',
     telegramResumen:
       'Gratis. Necesita una cuenta de Telegram y crear un bot con @BotFather (unos dos minutos). Sirve para recibir avisos y para dar órdenes desde su chat.',

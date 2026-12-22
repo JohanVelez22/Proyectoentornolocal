@@ -41,6 +41,14 @@ export const p11dRu: TextosP11d = {
     ajustesIndice: 'История, Git и почта',
   },
   remoto: {
+    secciones: {
+      etiqueta: 'Разделы WhatsApp',
+      compartido: 'Эти настройки общие для Telegram и WhatsApp: изменения здесь действуют в обоих.',
+      borrarEventosTitulo: 'Удалить события WhatsApp?',
+      borrarEventosTexto:
+        'Список событий на этом компьютере будет удалён. В WhatsApp ничего не изменится.',
+      errorBorrar: 'Не удалось удалить',
+    },
     canalEtiqueta: 'Канал удалённого управления',
     telegramResumen:
       'Бесплатно. Нужны учётная запись Telegram и бот, созданный через @BotFather (около двух минут). Позволяет получать уведомления и отдавать команды из вашего чата.',

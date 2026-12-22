@@ -47,6 +47,42 @@ export const EJEMPLOS_JUEGO: Record<LenguajeJuego, Record<IdEjemplo, string>> = 
     funcion:
       'public class Programa {\n    static String saludar(String nombre) {\n        return "Hola, " + nombre;\n    }\n\n    public static void main(String[] args) {\n        System.out.println(saludar("WolfCore"));\n    }\n}\n',
   },
+  typescript: {
+    hola: "console.log('Hola, mundo');\n",
+    bucle: 'for (let i = 1; i <= 5; i++) {\n  console.log(`Vuelta ${i}`);\n}\n',
+    funcion:
+      "function saludar(nombre: string): string {\n  return `Hola, ${nombre}`;\n}\n\nconsole.log(saludar('WolfCore'));\n",
+  },
+  ruby: {
+    hola: "puts 'Hola, mundo'\n",
+    bucle: '(1..5).each do |i|\n  puts "Vuelta #{i}"\nend\n',
+    funcion: 'def saludar(nombre)\n  "Hola, #{nombre}"\nend\n\nputs saludar("WolfCore")\n',
+  },
+  dart: {
+    hola: "void main() {\n  print('Hola, mundo');\n}\n",
+    bucle: "void main() {\n  for (var i = 1; i <= 5; i++) {\n    print('Vuelta $i');\n  }\n}\n",
+    funcion:
+      "String saludar(String nombre) => 'Hola, $nombre';\n\nvoid main() {\n  print(saludar('WolfCore'));\n}\n",
+  },
+  rust: {
+    hola: 'fn main() {\n    println!("Hola, mundo");\n}\n',
+    bucle: 'fn main() {\n    for i in 1..=5 {\n        println!("Vuelta {}", i);\n    }\n}\n',
+    funcion:
+      'fn saludar(nombre: &str) -> String {\n    format!("Hola, {}", nombre)\n}\n\nfn main() {\n    println!("{}", saludar("WolfCore"));\n}\n',
+  },
+  zig: {
+    hola: 'const std = @import("std");\n\npub fn main() void {\n    std.debug.print("Hola, mundo\\n", .{});\n}\n',
+    bucle:
+      'const std = @import("std");\n\npub fn main() void {\n    var i: u32 = 1;\n    while (i <= 5) : (i += 1) {\n        std.debug.print("Vuelta {d}\\n", .{i});\n    }\n}\n',
+    funcion:
+      'const std = @import("std");\n\nfn doble(n: u32) u32 {\n    return n * 2;\n}\n\npub fn main() void {\n    std.debug.print("El doble de 21 es {d}\\n", .{doble(21)});\n}\n',
+  },
+  csharp: {
+    hola: 'Console.WriteLine("Hola, mundo");\n',
+    bucle: 'for (var i = 1; i <= 5; i++)\n{\n    Console.WriteLine($"Vuelta {i}");\n}\n',
+    funcion:
+      'static string Saludar(string nombre) => $"Hola, {nombre}";\n\nConsole.WriteLine(Saludar("WolfCore"));\n',
+  },
   bash: {
     hola: 'echo "Hola, mundo"\n',
     bucle: 'for i in 1 2 3 4 5; do\n  echo "Vuelta $i"\ndone\n',
@@ -63,6 +99,12 @@ export const ARCHIVO_RESALTADO: Record<LenguajeJuego, string> = {
   go: 'programa.go',
   java: 'programa.java',
   bash: 'programa.sh',
+  typescript: 'programa.ts',
+  ruby: 'programa.rb',
+  dart: 'programa.dart',
+  rust: 'programa.rs',
+  zig: 'programa.zig',
+  csharp: 'programa.cs',
 };
 
 /** ¿El texto es exactamente uno de los ejemplos (de cualquier lenguaje)? */

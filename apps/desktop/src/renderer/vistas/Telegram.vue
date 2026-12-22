@@ -14,7 +14,7 @@ import PestanaSeguridad from '../componentes/telegram/PestanaSeguridad.vue';
 import PanelWhatsApp from '../componentes/remoto/PanelWhatsApp.vue';
 import { useFoco } from '../composables/useFoco';
 import { textos } from '../i18n';
-import { CANAL_WHATSAPP, PESTANAS_TELEGRAM, type PestanaTelegram } from '../rutas';
+import { CANAL_WHATSAPP, PESTANAS_TELEGRAM, paramsRemoto, type PestanaTelegram } from '../rutas';
 import { useTelegram } from '../stores/telegram';
 
 /**
@@ -26,6 +26,9 @@ import { useTelegram } from '../stores/telegram';
  * (lista cerrada de órdenes y qué acciones se permiten) y «Seguridad (PIN)». La pestaña vive en la ruta
  * (`/telegram/:pestana?`); el indicador junto a la campana llega aquí con `?foco=telegram` y
  * `useFoco` resalta la tarjeta de conexión.
+ *
+ * WhatsApp tiene las mismas secciones (`/telegram/whatsapp/:apartado?`): Conversación y Eventos son
+ * los de su propio canal; Modelo, Comandos y Seguridad son los mismos ajustes que usa Telegram.
  */
 const tp = textos.telegramPantalla;
 const tr = textos.p11d.remoto;
@@ -34,13 +37,16 @@ const router = useRouter();
 const telegram = useTelegram();
 useFoco();
 
-const pestana = computed<PestanaTelegram>(() => {
-  const p = route.params['pestana'];
-  return PESTANAS_TELEGRAM.find((x) => x === p) ?? 'conexion';
-});
 const canal = computed<'telegram' | 'whatsapp'>(() =>
   route.params['pestana'] === CANAL_WHATSAPP ? 'whatsapp' : 'telegram',
 );
+const pestana = computed<PestanaTelegram>(() => {
+  const p = route.params[canal.value === 'whatsapp' ? 'apartado' : 'pestana'];
+  return PESTANAS_TELEGRAM.find((x) => x === p) ?? 'conexion';
+});
+const opciones = PESTANAS_TELEGRAM.map((p) => ({ value: p, label: tp.pestanas[p] }));
+/** Lo que se ajusta una vez y vale para los dos canales. */
+const COMPARTIDAS: readonly PestanaTelegram[] = ['modelo', 'comandos', 'seguridad'];
 function cambiarCanal(c: string): void {
   void router.push({
     name: 'telegram',
@@ -48,7 +54,11 @@ function cambiarCanal(c: string): void {
   });
 }
 function cambiarPestana(p: string): void {
-  void router.push({ name: 'telegram', params: { pestana: p }, query: route.query });
+  void router.push({
+    name: 'telegram',
+    params: paramsRemoto(canal.value, p as PestanaTelegram),
+    query: route.query,
+  });
 }
 
 onMounted(() => {
@@ -83,27 +93,40 @@ onMounted(() => {
       </NRadioButton>
     </NRadioGroup>
 
-    <template v-if="canal === 'whatsapp'">
-      <PanelWhatsApp />
-    </template>
-    <template v-else>
-      <p class="wc-descripcion-vista">
-        {{ tp.descripcion }} {{ tr.telegramResumen }} <EnlaceManual />
-      </p>
-      <SubPestanas
-        :model-value="pestana"
-        :opciones="PESTANAS_TELEGRAM.map((p) => ({ value: p, label: tp.pestanas[p] }))"
-        :etiqueta="tp.etiquetaPestanas"
-        @update:model-value="cambiarPestana"
-      />
+    <p v-if="canal === 'telegram'" class="wc-descripcion-vista">
+      {{ tp.descripcion }} {{ tr.telegramResumen }} <EnlaceManual />
+    </p>
+    <SubPestanas
+      :key="canal"
+      :model-value="pestana"
+      :opciones="opciones"
+      :etiqueta="canal === 'whatsapp' ? tr.secciones.etiqueta : tp.etiquetaPestanas"
+      @update:model-value="cambiarPestana"
+    />
+    <p
+      v-if="canal === 'whatsapp' && COMPARTIDAS.includes(pestana)"
+      class="compartido"
+      role="note"
+      data-testid="remoto-compartido"
+    >
+      {{ tr.secciones.compartido }}
+    </p>
 
-      <PestanaConexion v-if="pestana === 'conexion'" />
-      <PestanaConversacion v-else-if="pestana === 'conversacion'" />
-      <PestanaModelo v-else-if="pestana === 'modelo'" />
-      <PestanaEventos v-else-if="pestana === 'eventos'" />
-      <PestanaComandos v-else-if="pestana === 'comandos'" />
-      <PestanaSeguridad v-else />
+    <template v-if="pestana === 'conexion'">
+      <template v-if="canal === 'whatsapp'">
+        <PanelWhatsApp />
+      </template>
+      <PestanaConexion v-else />
     </template>
+    <PestanaConversacion
+      v-else-if="pestana === 'conversacion'"
+      :key="`conversacion-${canal}`"
+      :canal="canal"
+    />
+    <PestanaModelo v-else-if="pestana === 'modelo'" />
+    <PestanaEventos v-else-if="pestana === 'eventos'" :key="`eventos-${canal}`" :canal="canal" />
+    <PestanaComandos v-else-if="pestana === 'comandos'" />
+    <PestanaSeguridad v-else />
   </div>
 </template>
 
@@ -112,6 +135,12 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   max-width: 1100px;
+}
+.compartido {
+  margin: 0 0 var(--wc-esp-4);
+  color: var(--wc-texto-secundario);
+  font-size: var(--wc-texto-sm);
+  line-height: var(--wc-interlineado);
 }
 .canales {
   align-self: flex-start;

@@ -24,7 +24,14 @@ import TituloSeccion from '../TituloSeccion.vue';
  * se distinguen por icono Y color (tokens del tema con contraste AA), nunca solo por color. «Ver
  * como chat» lo pinta como burbujas: recibido a la izquierda, enviado a la derecha, con la hora.
  * Todo es texto plano interpolado: lo escrito en Telegram es un dato, no marcado.
+ *
+ * Sirve a los dos canales (`canal`): WhatsApp tiene su propio registro y sus colores.
  */
+const props = withDefaults(defineProps<{ canal?: 'telegram' | 'whatsapp' }>(), {
+  canal: 'telegram',
+});
+const deWhatsApp = props.canal === 'whatsapp';
+const fuente = () => (deWhatsApp ? api().whatsapp : api().telegram);
 const tp = textos.telegramPantalla;
 const t = tp.conversacion;
 const tc = tp.q9.chat;
@@ -50,26 +57,31 @@ const cronologica = computed(() =>
 /** Un PIN o una confirmación se anotan sin su texto: se ve que se escribió algo, nunca qué. */
 const OCULTO = '••••';
 
+/** Los chats ajenos ignorados solo los cuenta el bot de Telegram. */
 const ignorados = computed(() => telegram.estado?.ignorados ?? 0);
 
 async function cargar(): Promise<void> {
   try {
-    registro.value = await api().telegram.registro();
+    registro.value = await fuente().registro();
   } catch {
     registro.value = [];
   }
 }
 
 let refresco: ReturnType<typeof setInterval> | null = null;
+/** El nombre y el estado del bot solo existen en Telegram. */
+function cargarBot(): void {
+  if (!deWhatsApp) void telegram.cargar().catch(() => undefined);
+}
 onMounted(() => {
-  telegram.iniciar();
-  void telegram.cargar().catch(() => undefined);
+  if (!deWhatsApp) telegram.iniciar();
+  cargarBot();
   void cargar();
   // El registro cambia con cada mensaje: se lee de nuevo con calma mientras la pantalla está a la vista.
   refresco = setInterval(() => {
     if (!document.hidden) {
       void cargar();
-      void telegram.cargar().catch(() => undefined);
+      cargarBot();
     }
   }, 5000);
 });
@@ -81,10 +93,14 @@ async function borrar(): Promise<void> {
   if (ocupado.value) return;
   ocupado.value = true;
   try {
-    await api().telegram.borrarRegistro();
+    await fuente().borrarRegistro();
     registro.value = [];
   } catch (x) {
-    notification.error({ title: ts.errorGuardar, content: mensajeDeError(x), duration: 7000 });
+    notification.error({
+      title: deWhatsApp ? textos.p11d.remoto.secciones.errorBorrar : ts.errorGuardar,
+      content: mensajeDeError(x),
+      duration: 7000,
+    });
   } finally {
     ocupado.value = false;
   }
@@ -175,7 +191,10 @@ const trozos = (texto: string): { orden: boolean; texto: string }[] =>
     .split(/(?<=^|\s)(\/[a-z_]{2,32})(?=\s|$|[.,:;])/)
     .map((x, i) => ({ orden: i % 2 === 1, texto: x }))
     .filter((x) => x.texto !== '');
-const bot = computed(() => telegram.estado?.bot ?? null);
+const bot = computed(() => (deWhatsApp ? null : (telegram.estado?.bot ?? null)));
+const subtitulo = computed(() =>
+  deWhatsApp ? 'WhatsApp' : bot.value?.usuario ? `@${bot.value.usuario} · bot` : 'bot',
+);
 
 /** Duración de una nota: «0:07», «1:42». */
 const duracionNota = (s: number): string =>
@@ -206,7 +225,7 @@ function barras(r: EntradaRegistroTelegram): number[] {
       </label>
     </header>
     <p class="ayuda">{{ t.ayuda }}</p>
-    <p class="ayuda" data-testid="telegram-ignorados">
+    <p v-if="!deWhatsApp" class="ayuda" data-testid="telegram-ignorados">
       {{ ts.ignorados.replace('{n}', String(ignorados)) }}
     </p>
     <p v-if="registro.length === 0 || (comoChat && cronologica.length === 0)" class="ayuda">
@@ -230,12 +249,12 @@ function barras(r: EntradaRegistroTelegram): number[] {
     </ul>
 
     <!-- Q9: como en Telegram: lo propio a la derecha, el bot (el lobo) a la izquierda. -->
-    <div v-else class="zona-pegada">
+    <div v-else class="zona-pegada" :data-canal="canal">
       <div class="barra-chat">
         <span class="avatar-barra" aria-hidden="true"><LoboCabeza :tamano="38" /></span>
         <span class="quien"
           ><strong>{{ bot?.nombre || 'Zen-Pas' }}</strong
-          ><small>{{ bot?.usuario ? `@${bot.usuario} · bot` : 'bot' }}</small></span
+          ><small>{{ subtitulo }}</small></span
         >
       </div>
       <ol
@@ -451,6 +470,20 @@ function barras(r: EntradaRegistroTelegram): number[] {
   --tg-enlace: #a9d6ff;
   --tg-pastilla: rgba(24, 37, 51, 0.88);
   --tg-voz: #5aa9ee;
+}
+/* WhatsApp: los mismos globos con sus colores, para no confundir un canal con otro. */
+.zona-pegada[data-canal='whatsapp'] {
+  --tg-fondo: #efeae2;
+  --tg-propia: #d9fdd3;
+  --tg-checks: #1f7ae0;
+}
+:root[data-tema='oscuro'] .zona-pegada[data-canal='whatsapp'] {
+  --tg-barra: #202c33;
+  --tg-fondo: #0b141a;
+  --tg-propia: #005c4b;
+  --tg-bot: #202c33;
+  --tg-hora-propia: #b6d9d1;
+  --tg-pastilla: rgba(32, 44, 51, 0.92);
 }
 .barra-chat {
   display: flex;

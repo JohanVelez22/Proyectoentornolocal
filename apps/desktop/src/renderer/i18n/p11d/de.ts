@@ -41,6 +41,15 @@ export const p11dDe: TextosP11d = {
     ajustesIndice: 'Verlauf, Git und E-Mail',
   },
   remoto: {
+    secciones: {
+      etiqueta: 'WhatsApp-Bereiche',
+      compartido:
+        'Diese Einstellungen gelten für Telegram und WhatsApp gemeinsam: Was Sie hier ändern, gilt für beide.',
+      borrarEventosTitulo: 'WhatsApp-Ereignisse löschen?',
+      borrarEventosTexto:
+        'Die Ereignisliste auf diesem Computer wird gelöscht. In WhatsApp ändert sich nichts.',
+      errorBorrar: 'Löschen nicht möglich',
+    },
     canalEtiqueta: 'Kanal der Fernsteuerung',
     telegramResumen:
       'Kostenlos. Sie brauchen ein Telegram-Konto und einen mit @BotFather erstellten Bot (etwa zwei Minuten). Damit erhalten Sie Hinweise und geben Befehle aus Ihrem Chat.',

@@ -62,6 +62,12 @@ const PLAZO_POR_LENGUAJE: Record<LenguajeJuego, number> = {
   bash: 5,
   go: 10,
   java: 15,
+  typescript: 5,
+  ruby: 5,
+  dart: 8,
+  rust: 15,
+  zig: 15,
+  csharp: 20,
 };
 
 const malo = (donde: string): ErrorWolf =>

@@ -38,6 +38,14 @@ export const p11dHi: TextosP11d = {
     ajustesIndice: 'इतिहास, Git और ईमेल',
   },
   remoto: {
+    secciones: {
+      etiqueta: 'WhatsApp के अनुभाग',
+      compartido:
+        'ये सेटिंग्स Telegram और WhatsApp के लिए एक ही हैं: यहाँ किया गया बदलाव दोनों पर लागू होता है।',
+      borrarEventosTitulo: 'WhatsApp की घटनाएँ मिटाएँ?',
+      borrarEventosTexto: 'इस कंप्यूटर की घटना-सूची मिटा दी जाएगी। WhatsApp में कुछ नहीं बदलता।',
+      errorBorrar: 'मिटाया नहीं जा सका',
+    },
     canalEtiqueta: 'रिमोट कंट्रोल का चैनल',
     telegramResumen:
       'मुफ़्त। एक Telegram खाता और @BotFather से बनाया गया बॉट चाहिए (लगभग दो मिनट)। इससे सूचनाएँ मिलती हैं और आप अपनी चैट से आदेश दे सकते हैं।',

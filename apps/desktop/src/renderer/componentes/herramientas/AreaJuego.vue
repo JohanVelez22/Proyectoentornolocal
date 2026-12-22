@@ -57,6 +57,12 @@ const EXTENSION: Record<LenguajeJuego, string> = {
   go: 'go',
   java: 'java',
   bash: 'sh',
+  typescript: 'ts',
+  ruby: 'rb',
+  dart: 'dart',
+  rust: 'rs',
+  zig: 'zig',
+  csharp: 'cs',
 };
 /** Lo que el núcleo deja escribir por pantalla: se muestra tal cual y el aviso dice que se recortó. */
 const TOPE_SALIDA = '1 MiB';

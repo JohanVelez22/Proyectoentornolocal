@@ -2,11 +2,12 @@
 import { KeyOutline, ListOutline } from '@vicons/ionicons5';
 import { NButton, NInput, NSkeleton, NSwitch, useDialog, useNotification } from 'naive-ui';
 import { computed, h, onMounted, ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import type { AccionRemota } from '@pel/core';
 import { api } from '../../api';
 import { mensajeDeError } from '../../composables/useAccion';
 import { textos } from '../../i18n';
+import { CANAL_WHATSAPP, paramsRemoto } from '../../rutas';
 import { useTelegram } from '../../stores/telegram';
 import TituloSeccion from '../TituloSeccion.vue';
 
@@ -21,6 +22,12 @@ const notification = useNotification();
 const dialog = useDialog();
 const tp = textos.r21.acciones;
 const telegram = useTelegram();
+const route = useRoute();
+/** Desde WhatsApp se sigue en WhatsApp. */
+const irASeguridad = (): void => {
+  const canal = route?.params['pestana'] === CANAL_WHATSAPP ? 'whatsapp' : 'telegram';
+  void router.push({ name: 'telegram', params: paramsRemoto(canal, 'seguridad') });
+};
 const ocupado = ref(false);
 
 /** Las órdenes no se traducen: son las mismas en todos los idiomas. */
@@ -143,12 +150,7 @@ function cambiar(a: AccionRemota, v: boolean): void {
       <template v-else>
         <div v-if="!seg.pin" class="nota" role="note" data-testid="telegram-acciones-sin-pin">
           <span>{{ t.sinPin }}</span>
-          <NButton
-            size="small"
-            type="primary"
-            ghost
-            @click="router.push({ name: 'telegram', params: { pestana: 'seguridad' } })"
-          >
+          <NButton size="small" type="primary" ghost @click="irASeguridad">
             {{ t.irSeguridad }}
           </NButton>
         </div>

@@ -40,6 +40,15 @@ export const p11dEn: TextosP11d = {
     ajustesIndice: 'History, Git and email',
   },
   remoto: {
+    secciones: {
+      etiqueta: 'WhatsApp sections',
+      compartido:
+        'These settings are the same for Telegram and WhatsApp: what you change here applies to both.',
+      borrarEventosTitulo: 'Delete WhatsApp events?',
+      borrarEventosTexto:
+        'The event list on this computer is deleted. Nothing changes in WhatsApp.',
+      errorBorrar: 'Could not delete',
+    },
     canalEtiqueta: 'Remote control channel',
     telegramResumen:
       'Free. You need a Telegram account and a bot created with @BotFather (about two minutes). It can receive notices and take commands from your chat.',

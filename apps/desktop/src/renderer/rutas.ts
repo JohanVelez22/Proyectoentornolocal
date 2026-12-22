@@ -40,6 +40,20 @@ export const PESTANAS_TELEGRAM = [
 ] as const;
 export type PestanaTelegram = (typeof PESTANAS_TELEGRAM)[number];
 
+/**
+ * Parámetros para ir a una sección de Control remoto sin cambiar de canal: WhatsApp tiene las
+ * mismas secciones (`/telegram/whatsapp/:apartado?`).
+ */
+export function paramsRemoto(
+  canal: 'telegram' | 'whatsapp',
+  seccion: PestanaTelegram,
+): Record<string, string> {
+  if (canal === 'telegram') return { pestana: seccion };
+  return seccion === 'conexion'
+    ? { pestana: CANAL_WHATSAPP }
+    : { pestana: CANAL_WHATSAPP, apartado: seccion };
+}
+
 export interface PantallaRuta {
   path: string;
   name: string;
@@ -69,9 +83,10 @@ export const PANTALLAS: readonly PantallaRuta[] = [
     seccion: 'ia',
   },
   { path: '/tuneles', name: 'tuneles', seccion: 'tuneles' },
-  // Control remoto (P9a, P11): las pestañas del bot de Telegram y `whatsapp`; sin pestaña, la primera.
+  // Control remoto (P9a, P11): las pestañas del bot de Telegram y `whatsapp` (con las mismas
+  // secciones en `:apartado`); sin pestaña, la primera.
   {
-    path: `/telegram/:pestana(${[...PESTANAS_TELEGRAM, CANAL_WHATSAPP].join('|')})?`,
+    path: `/telegram/:pestana(${[...PESTANAS_TELEGRAM, CANAL_WHATSAPP].join('|')})?/:apartado(${PESTANAS_TELEGRAM.join('|')})?`,
     name: 'telegram',
     seccion: 'telegram',
   },

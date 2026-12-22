@@ -41,6 +41,14 @@ export const p11dJa: TextosP11d = {
     ajustesIndice: '履歴・Git・メール',
   },
   remoto: {
+    secciones: {
+      etiqueta: 'WhatsApp のセクション',
+      compartido: 'この設定は Telegram と WhatsApp で共通です。ここでの変更は両方に適用されます。',
+      borrarEventosTitulo: 'WhatsApp のイベントを削除しますか？',
+      borrarEventosTexto:
+        'このコンピューターのイベント一覧を削除します。WhatsApp 側は何も変わりません。',
+      errorBorrar: '削除できませんでした',
+    },
     canalEtiqueta: 'リモート操作のチャンネル',
     telegramResumen:
       '無料。Telegram アカウントと、@BotFather で作成したボット（約 2 分）が必要です。通知の受信と、チャットからの指示に使えます。',

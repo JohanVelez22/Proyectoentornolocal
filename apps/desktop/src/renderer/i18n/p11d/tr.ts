@@ -40,6 +40,15 @@ export const p11dTr: TextosP11d = {
     ajustesIndice: 'Geçmiş, Git ve e-posta',
   },
   remoto: {
+    secciones: {
+      etiqueta: 'WhatsApp bölümleri',
+      compartido:
+        'Bu ayarlar Telegram ve WhatsApp için ortaktır: burada yaptığınız değişiklik ikisinde de geçerlidir.',
+      borrarEventosTitulo: 'WhatsApp olayları silinsin mi?',
+      borrarEventosTexto:
+        'Bu bilgisayardaki olay listesi silinir. WhatsApp’ta hiçbir şey değişmez.',
+      errorBorrar: 'Silinemedi',
+    },
     canalEtiqueta: 'Uzaktan kontrol kanalı',
     telegramResumen:
       'Ücretsiz. Bir Telegram hesabı ve @BotFather ile oluşturulmuş bir bot gerekir (yaklaşık iki dakika). Bildirim almak ve sohbetinizden komut vermek için kullanılır.',

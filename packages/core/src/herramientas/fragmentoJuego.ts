@@ -25,6 +25,13 @@ const LENGUAJE_POR_EXTENSION: Record<string, LenguajeJuego> = {
   go: 'go',
   java: 'java',
   sh: 'bash',
+  ts: 'typescript',
+  mts: 'typescript',
+  rb: 'ruby',
+  dart: 'dart',
+  rs: 'rust',
+  zig: 'zig',
+  cs: 'csharp',
 };
 
 export async function guardarFragmento(

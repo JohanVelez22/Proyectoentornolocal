@@ -39,6 +39,15 @@ export const p11dKo: TextosP11d = {
     ajustesIndice: '기록, Git, 이메일',
   },
   remoto: {
+    secciones: {
+      etiqueta: 'WhatsApp 섹션',
+      compartido:
+        '이 설정은 Telegram과 WhatsApp이 함께 사용합니다. 여기서 바꾸면 둘 다에 적용됩니다.',
+      borrarEventosTitulo: 'WhatsApp 이벤트를 삭제할까요?',
+      borrarEventosTexto:
+        '이 컴퓨터의 이벤트 목록이 삭제됩니다. WhatsApp에서는 아무것도 바뀌지 않습니다.',
+      errorBorrar: '삭제할 수 없습니다',
+    },
     canalEtiqueta: '원격 제어 채널',
     telegramResumen:
       '무료입니다. Telegram 계정과 @BotFather로 만든 봇(약 2분)이 필요합니다. 알림을 받고 채팅에서 명령을 내릴 수 있습니다.',

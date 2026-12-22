@@ -12,6 +12,12 @@ export const NOMBRES_LENGUAJE: Record<LenguajeJuego, string> = {
   go: 'Go',
   java: 'Java',
   bash: 'Bash',
+  typescript: 'TypeScript',
+  ruby: 'Ruby',
+  dart: 'Dart',
+  rust: 'Rust',
+  zig: 'Zig',
+  csharp: 'C#',
 };
 
 /** Nombre con el que cada lenguaje aparece en el editor libre (JavaScript corre con Node). */
@@ -19,6 +25,8 @@ export const NOMBRES_EDITOR: Record<LenguajeJuego, string> = {
   ...NOMBRES_LENGUAJE,
   javascript: 'JavaScript (Node)',
   sql: 'SQL (SQLite)',
+  typescript: 'TypeScript (Deno)',
+  csharp: 'C# (.NET 10)',
 };
 
 /** Archivo que da el resaltado de cada lenguaje en el editor. */
@@ -30,6 +38,12 @@ export const ARCHIVO_DE_LENGUAJE: Record<LenguajeJuego, string> = {
   go: 'programa.go',
   java: 'programa.java',
   bash: 'programa.sh',
+  typescript: 'programa.ts',
+  ruby: 'programa.rb',
+  dart: 'programa.dart',
+  rust: 'programa.rs',
+  zig: 'programa.zig',
+  csharp: 'programa.cs',
 };
 
 /**
@@ -44,6 +58,12 @@ const SERVICIO_DE_LENGUAJE: Record<LenguajeJuego, string | null> = {
   go: 'go',
   java: 'java',
   bash: null,
+  typescript: 'deno',
+  ruby: 'ruby',
+  dart: 'dart',
+  rust: 'rust',
+  zig: 'zig',
+  csharp: 'dotnet',
 };
 
 export interface DestinoInstalar {

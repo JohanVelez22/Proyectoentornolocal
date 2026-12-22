@@ -34,6 +34,13 @@ export const p11dZh: TextosP11d = {
     ajustesIndice: '历史、Git 和邮件',
   },
   remoto: {
+    secciones: {
+      etiqueta: 'WhatsApp 版块',
+      compartido: '这些设置由 Telegram 和 WhatsApp 共用：在此所做的更改对两者都生效。',
+      borrarEventosTitulo: '删除 WhatsApp 事件？',
+      borrarEventosTexto: '将删除本机上的事件列表。WhatsApp 中不会有任何变化。',
+      errorBorrar: '无法删除',
+    },
     canalEtiqueta: '远程控制渠道',
     telegramResumen:
       '免费。需要一个 Telegram 账户，并用 @BotFather 创建机器人（约两分钟）。可用于接收通知，也可在聊天中下达命令。',

@@ -56,6 +56,18 @@ export function toolchainCompleto(dir: string): boolean {
   );
 }
 
+/** `rustc` del toolchain de esa versión («1.85.0»), dentro de la carpeta de datos de la app. */
+export function rustcDe(rutas: Rutas, version: string): string {
+  const { rustupHome } = carpetasRustup(carpetaRust(rutas));
+  return path.join(
+    rustupHome,
+    'toolchains',
+    `${version}-${TRIPLETE_RUST}`,
+    'bin',
+    nombreEjecutable('rustc'),
+  );
+}
+
 /** Versiones de Rust con toolchain completo en `bin/rust/rustup/toolchains`, ordenadas. */
 export async function versionesRust(rutas: Rutas): Promise<string[]> {
   const dir = path.join(carpetasRustup(carpetaRust(rutas)).rustupHome, 'toolchains');

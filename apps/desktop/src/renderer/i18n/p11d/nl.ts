@@ -41,6 +41,15 @@ export const p11dNl: TextosP11d = {
     ajustesIndice: 'Geschiedenis, Git en e-mail',
   },
   remoto: {
+    secciones: {
+      etiqueta: 'WhatsApp-onderdelen',
+      compartido:
+        'Deze instellingen zijn dezelfde voor Telegram en WhatsApp: wat u hier wijzigt, geldt voor beide.',
+      borrarEventosTitulo: 'WhatsApp-gebeurtenissen wissen?',
+      borrarEventosTexto:
+        'De gebeurtenissenlijst op deze computer wordt gewist. In WhatsApp verandert niets.',
+      errorBorrar: 'Wissen is niet gelukt',
+    },
     canalEtiqueta: 'Kanaal voor afstandsbediening',
     telegramResumen:
       'Gratis. U hebt een Telegram-account nodig en een bot die met @BotFather is gemaakt (ongeveer twee minuten). Hiermee ontvangt u meldingen en geeft u opdrachten vanuit uw chat.',

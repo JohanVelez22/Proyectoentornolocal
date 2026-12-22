@@ -23,6 +23,7 @@ import type {
 import { api } from '../../api';
 import { mensajeDeError, useAccion } from '../../composables/useAccion';
 import { textos } from '../../i18n';
+import { paramsRemoto } from '../../rutas';
 import BloqueComando from '../comun/BloqueComando.vue';
 import { motoresInstalados } from '../../utilidades/motoresInstalados';
 import BotonConMotivo from '../comun/BotonConMotivo.vue';
@@ -320,7 +321,7 @@ export const MB_WAHA = 760;
           type="info"
           ghost
           data-testid="whatsapp-permisos"
-          @click="router.push({ name: 'telegram', params: { pestana: 'comandos' } })"
+          @click="router.push({ name: 'telegram', params: paramsRemoto('whatsapp', 'comandos') })"
         >
           <template #icon
             ><NIcon><KeyOutline /></NIcon

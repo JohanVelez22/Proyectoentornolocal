@@ -36,6 +36,13 @@ import { ARCHIVO_MOTOR_SQL, MOTOR_SQL_PYTHON } from './motorSqlJuego';
  * - Java: lanzador de un solo archivo (`java programa.java`).
  * - Bash: el del sistema (en Windows, el de Git), sin perfil ni rc.
  * - `ejecutarLote`: el mismo programa con varias entradas, para comprobar un reto guiado.
+ *
+ * 23-dic añade los demás lenguajes de la aplicación:
+ * - TypeScript con Deno, sin ningún permiso (ni red, ni archivos, ni variables) y sin descargas.
+ * - Ruby y Dart: el intérprete con el archivo.
+ * - Rust (`rustc`), Zig (`zig build-exe`) y C# (`dotnet build` de un archivo, .NET 10 o más
+ *   nuevo) se compilan primero, como Go, con sus cachés en la carpeta propia.
+ * - Kotlin no: en Windows se lanza con un `.bat`, y aquí nunca se ejecuta nada a través de cmd.
  */
 
 export const LENGUAJES_JUEGO = [
@@ -46,8 +53,25 @@ export const LENGUAJES_JUEGO = [
   'go',
   'java',
   'bash',
+  'typescript',
+  'ruby',
+  'dart',
+  'rust',
+  'zig',
+  'csharp',
 ] as const;
 export type LenguajeJuego = (typeof LENGUAJES_JUEGO)[number];
+
+/** Lenguajes con retos guiados (los demás se usan en el editor libre). */
+export const LENGUAJES_RETOS = [
+  'php',
+  'javascript',
+  'python',
+  'sql',
+  'go',
+  'java',
+  'bash',
+] as const satisfies readonly LenguajeJuego[];
 
 export const esLenguajeJuego = (v: unknown): v is LenguajeJuego =>
   typeof v === 'string' && (LENGUAJES_JUEGO as readonly string[]).includes(v);
@@ -82,7 +106,16 @@ export const EXTENSION_JUEGO: Record<LenguajeJuego, string> = {
   go: 'go',
   java: 'java',
   bash: 'sh',
+  typescript: 'ts',
+  ruby: 'rb',
+  dart: 'dart',
+  rust: 'rs',
+  zig: 'zig',
+  csharp: 'cs',
 };
+
+/** Lenguajes que se compilan antes de ejecutarse (con su propio plazo de compilación). */
+export const COMPILADOS_JUEGO: readonly LenguajeJuego[] = ['go', 'rust', 'zig', 'csharp'];
 
 /** Argumentos fijos del intérprete; `archivo` es el nombre dentro del cwd. */
 export function argumentosJuego(lenguaje: LenguajeJuego, archivo: string): string[] {
@@ -125,6 +158,21 @@ export function argumentosJuego(lenguaje: LenguajeJuego, archivo: string): strin
       ];
     case 'bash':
       return ['--noprofile', '--norc', archivo];
+    case 'typescript':
+      // Sin permisos ni descargas: el programa solo puede escribir en la salida.
+      return ['run', '--quiet', '--no-prompt', '--no-config', '--no-lock', '--no-remote', archivo];
+    case 'ruby':
+      return ['-E', 'UTF-8:UTF-8', archivo];
+    case 'dart':
+      return [archivo];
+    case 'rust':
+      // Solo compila: el binario se ejecuta después.
+      return [archivo, '-o', BINARIO_GO, '--edition', '2021', '-C', 'debuginfo=0'];
+    case 'zig':
+      return ['build-exe', archivo, `-femit-bin=${BINARIO_GO}`];
+    case 'csharp':
+      // Compila el archivo suelto (.NET 10+); se ejecuta después con `run --no-build`.
+      return ['build', archivo, '-nologo', '-v', 'q'];
   }
 }
 
@@ -133,6 +181,25 @@ export const BINARIO_GO = nombreEjecutable('programa');
 
 /** Variables propias de un lenguaje (además del entorno mínimo). `cache` es una carpeta propia. */
 export function variablesJuego(lenguaje: LenguajeJuego, cache: string): Record<string, string> {
+  if (lenguaje === 'zig') {
+    return {
+      ZIG_GLOBAL_CACHE_DIR: path.join(cache, 'zig', 'global'),
+      ZIG_LOCAL_CACHE_DIR: path.join(cache, 'zig', 'local'),
+    };
+  }
+  if (lenguaje === 'typescript') {
+    return { DENO_DIR: path.join(cache, 'deno'), DENO_NO_UPDATE_CHECK: '1' };
+  }
+  if (lenguaje === 'dart') return { PUB_CACHE: path.join(cache, 'pub') };
+  if (lenguaje === 'csharp') {
+    return {
+      DOTNET_CLI_HOME: path.join(cache, 'dotnet'),
+      NUGET_PACKAGES: path.join(cache, 'nuget'),
+      DOTNET_NOLOGO: '1',
+      DOTNET_SKIP_FIRST_TIME_EXPERIENCE: '1',
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1',
+    };
+  }
   if (lenguaje !== 'go') return {};
   return {
     GOCACHE: path.join(cache, 'go', 'build'),
@@ -192,8 +259,31 @@ async function pasaDe(raiz: string, tope: number): Promise<boolean> {
   return false;
 }
 
-/** Solo estas variables del proceso se copian (las pide Windows para arrancar cualquier programa). */
-const VARIABLES_DE_ARRANQUE = ['SYSTEMROOT', 'WINDIR', 'SYSTEMDRIVE'];
+/**
+ * Solo estas variables del proceso se copian: las que pide Windows para arrancar cualquier
+ * programa y las carpetas de programas, donde Rust y .NET buscan el enlazador de Visual Studio.
+ * Ninguna lleva claves.
+ */
+const VARIABLES_DE_ARRANQUE = [
+  'SYSTEMROOT',
+  'WINDIR',
+  'SYSTEMDRIVE',
+  'PROGRAMFILES',
+  'PROGRAMFILES(X86)',
+  'PROGRAMDATA',
+  'COMMONPROGRAMFILES',
+];
+/** Variables de `variablesJuego` que son carpetas: se crean antes de ejecutar. */
+const CARPETAS_DE_CACHE = new Set([
+  'GOCACHE',
+  'GOPATH',
+  'ZIG_GLOBAL_CACHE_DIR',
+  'ZIG_LOCAL_CACHE_DIR',
+  'DENO_DIR',
+  'PUB_CACHE',
+  'DOTNET_CLI_HOME',
+  'NUGET_PACKAGES',
+]);
 
 /**
  * Entorno del proceso: mínimo y cerrado. No hereda nada del proceso de WolfCore Dev (ni claves,
@@ -558,19 +648,22 @@ export class AreaJuego {
     });
   }
 
-  /** Qué se ejecuta: el intérprete con el archivo o, en Go, el binario recién compilado. */
+  /** Qué se ejecuta: el intérprete con el archivo o el binario recién compilado (Go, Rust, Zig). */
   private programa(lenguaje: LenguajeJuego, c: Preparado): { exe: string; args: string[] } {
-    if (lenguaje === 'go') return { exe: path.join(c.carpeta, BINARIO_GO), args: [] };
+    if (lenguaje === 'go' || lenguaje === 'rust' || lenguaje === 'zig') {
+      return { exe: path.join(c.carpeta, BINARIO_GO), args: [] };
+    }
+    if (lenguaje === 'csharp') return { exe: c.exe, args: ['run', c.archivo, '--no-build'] };
     return { exe: c.exe, args: argumentosJuego(lenguaje, c.archivo) };
   }
 
-  /** Go: compila. Devuelve null si compiló (o si el lenguaje no se compila) y la salida si no. */
+  /** Compila (Go, Rust, Zig, C#). Devuelve null si compiló (o si no se compila) y la salida si no. */
   private async compilar(
     lenguaje: LenguajeJuego,
     c: Preparado,
     tope: number,
   ): Promise<SalidaPaso | null> {
-    if (lenguaje !== 'go') return null;
+    if (!COMPILADOS_JUEGO.includes(lenguaje)) return null;
     const r = await this.correr(c, {
       exe: c.exe,
       args: argumentosJuego(lenguaje, c.archivo),
@@ -613,10 +706,13 @@ export class AreaJuego {
       if (lenguaje === 'sql') {
         await writeFile(path.join(carpeta, ARCHIVO_MOTOR_SQL), MOTOR_SQL_PYTHON, 'utf8');
       }
-      const variables =
-        lenguaje === 'go' ? variablesJuego(lenguaje, await this.prepararCache(base, carpeta)) : {};
-      for (const k of ['GOCACHE', 'GOPATH']) {
-        if (variables[k] !== undefined) await mkdir(variables[k], { recursive: true, mode: 0o700 });
+      const conCache = ['go', 'zig', 'typescript', 'dart', 'csharp'].includes(lenguaje);
+      const variables = conCache
+        ? variablesJuego(lenguaje, await this.prepararCache(base, carpeta))
+        : {};
+      if (lenguaje === 'csharp') variables.DOTNET_ROOT = path.dirname(exe);
+      for (const [k, v] of Object.entries(variables)) {
+        if (CARPETAS_DE_CACHE.has(k)) await mkdir(v, { recursive: true, mode: 0o700 });
       }
       const env = entornoJuego(this.deps.entornoBase ?? process.env, path.dirname(exe), carpeta, {
         rutas: this.deps.rutas?.(lenguaje, version) ?? [],

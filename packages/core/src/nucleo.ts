@@ -598,6 +598,7 @@ import {
   type LenguajeJuego,
   type ResultadoJuego,
 } from './herramientas/areaJuego';
+import { rustcDe } from './runtimes/rust';
 import { AlmacenProgresoJuego, type TableroJuego } from './herramientas/progresoJuego';
 import { RetosGuiados, type IntentoReto } from './herramientas/retosGuiados';
 import { catalogoRetos, type TextoReto } from './herramientas/retosJuego';
@@ -8001,6 +8002,8 @@ export class Nucleo {
     const runtimeDe = (l: LenguajeJuego): TipoRuntime => {
       if (l === 'javascript') return 'node';
       if (l === 'sql') return 'python';
+      if (l === 'typescript') return 'deno';
+      if (l === 'csharp') return 'dotnet';
       return l as TipoRuntime;
     };
     this.areaJuegoServ ??= new AreaJuego({
@@ -8031,6 +8034,7 @@ export class Nucleo {
           }
           return bash.exe;
         }
+        if (l === 'rust') return rustcDe(this.rutas, version);
         const tipo = runtimeDe(l);
         return path.join(this.rutas.bin(tipo, version), ejecutableDe(tipo)!);
       },

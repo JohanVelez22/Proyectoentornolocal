@@ -730,6 +730,11 @@ const api: ApiEntorno = {
     otroQr: () => invocar('whatsapp.otroQr'),
     desvincularConversacion: (confirmado) =>
       invocar('whatsapp.desvincularConversacion', confirmado),
+    registro: () => invocar('whatsapp.registro'),
+    borrarRegistro: () => invocar('whatsapp.borrarRegistro'),
+    eventos: () => invocar('whatsapp.eventos'),
+    borrarEventos: () => invocar('whatsapp.borrarEventos'),
+    exportarEventos: () => invocar('whatsapp.exportarEventos'),
   },
   telegram: {
     estado: () => invocar('telegram.estado'),

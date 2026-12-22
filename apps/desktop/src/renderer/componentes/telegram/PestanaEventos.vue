@@ -13,7 +13,14 @@ import TituloSeccion from '../TituloSeccion.vue';
  * Telegram › Eventos (P9a): cada mensaje, comando y respuesta del bot con su id, hora, chat, usuario,
  * tipo, resumen (nunca tokens ni claves), resultado y duración. Se exportan a CSV (el núcleo
  * neutraliza las fórmulas) y también se ven como fuente «Telegram» en Registros. Texto plano.
+ *
+ * Sirve a los dos canales (`canal`): los de WhatsApp son propios y no salen en Registros.
  */
+const props = withDefaults(defineProps<{ canal?: 'telegram' | 'whatsapp' }>(), {
+  canal: 'telegram',
+});
+const deWhatsApp = props.canal === 'whatsapp';
+const fuente = () => (deWhatsApp ? api().whatsapp : api().telegram);
 const tp = textos.telegramPantalla;
 const t = tp.eventos;
 const tq = tp.q9;
@@ -31,7 +38,7 @@ const TOPE_GUARDADO = 5000;
 
 async function cargar(): Promise<void> {
   try {
-    eventos.value = await api().telegram.eventos();
+    eventos.value = await fuente().eventos();
   } catch {
     eventos.value = [];
   }
@@ -56,7 +63,7 @@ async function exportar(): Promise<void> {
   if (ocupado.value) return;
   ocupado.value = true;
   try {
-    const r = await api().telegram.exportarEventos();
+    const r = await fuente().exportarEventos();
     if (r.guardado) notification.success({ title: t.exportado, duration: 3000 });
   } catch (x) {
     fallo(x, t.errorExportar);
@@ -67,16 +74,16 @@ async function exportar(): Promise<void> {
 
 function borrar(): void {
   dialog.warning({
-    title: t.borrarTitulo,
-    content: t.borrarTexto,
+    title: deWhatsApp ? textos.p11d.remoto.secciones.borrarEventosTitulo : t.borrarTitulo,
+    content: deWhatsApp ? textos.p11d.remoto.secciones.borrarEventosTexto : t.borrarTexto,
     positiveText: t.borrar,
     negativeText: ts.cancelar,
     onPositiveClick: async () => {
       try {
-        await api().telegram.borrarEventos();
+        await fuente().borrarEventos();
         eventos.value = [];
       } catch (x) {
-        fallo(x, ts.errorGuardar);
+        fallo(x, deWhatsApp ? textos.p11d.remoto.secciones.errorBorrar : ts.errorGuardar);
       }
     },
   });
@@ -116,7 +123,14 @@ const duracion = (ms: number | null): string =>
     <header class="cabeza">
       <h2 class="titulo"><TituloSeccion :icono="ListOutline" :texto="t.titulo" /></h2>
       <div class="acciones">
-        <NButton size="small" type="info" ghost :disabled="ocupado" @click="verEnRegistros">
+        <NButton
+          v-if="!deWhatsApp"
+          size="small"
+          type="info"
+          ghost
+          :disabled="ocupado"
+          @click="verEnRegistros"
+        >
           {{ t.verEnRegistros }}
         </NButton>
         <NButton

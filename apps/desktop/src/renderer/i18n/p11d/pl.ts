@@ -41,6 +41,15 @@ export const p11dPl: TextosP11d = {
     ajustesIndice: 'Historia, Git i e-mail',
   },
   remoto: {
+    secciones: {
+      etiqueta: 'Sekcje WhatsApp',
+      compartido:
+        'Te ustawienia są wspólne dla Telegrama i WhatsAppa: zmiany wprowadzone tutaj działają w obu.',
+      borrarEventosTitulo: 'Usunąć zdarzenia WhatsApp?',
+      borrarEventosTexto:
+        'Lista zdarzeń na tym komputerze zostanie usunięta. W WhatsAppie nic się nie zmieni.',
+      errorBorrar: 'Nie udało się usunąć',
+    },
     canalEtiqueta: 'Kanał zdalnego sterowania',
     telegramResumen:
       'Bezpłatnie. Potrzebne są konto Telegram i bot utworzony przez @BotFather (około dwóch minut). Służy do odbierania powiadomień i wydawania poleceń z czatu.',

@@ -41,6 +41,14 @@ export const p11dPt: TextosP11d = {
     ajustesIndice: 'Histórico, Git e e-mail',
   },
   remoto: {
+    secciones: {
+      etiqueta: 'Seções do WhatsApp',
+      compartido:
+        'Estas configurações são as mesmas para o Telegram e o WhatsApp: o que mudar aqui vale para os dois.',
+      borrarEventosTitulo: 'Apagar os eventos do WhatsApp?',
+      borrarEventosTexto: 'A lista de eventos deste computador é apagada. Nada muda no WhatsApp.',
+      errorBorrar: 'Não foi possível apagar',
+    },
     canalEtiqueta: 'Canal de controle remoto',
     telegramResumen:
       'Grátis. Você precisa de uma conta do Telegram e de um bot criado com o @BotFather (uns dois minutos). Serve para receber avisos e para dar ordens pelo seu chat.',
