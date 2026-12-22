@@ -189,6 +189,26 @@ function titulo(sel, l, a = 0.12) {
   });
 }
 
+/** Revelado estilo presentación de Apple: la ventana empieza acostada, vista desde arriba,
+ *  y se levanta hasta quedar de frente mientras un reflejo de luz la recorre. */
+const alza = (x) => (x < 0.35 ? 0.6 * Math.pow(x / 0.35, 2) * 0.35 : 1 - Math.pow(1 - x, 3) * (1 - 0.21) / Math.pow(0.65, 3));
+function levanta(el, l, a = 0, dur = 1.7, extra = '', k = 1) {
+  const p = alza(cl((l - a) / dur));
+  const esc = el.closest('.escena');
+  if (esc) pon(esc, { perspective: '1700px', perspectiveOrigin: '50% 8%' });
+  pon(el, {
+    transformOrigin: '50% 100%',
+    opacity: String(cl(p * 3.5)),
+    transform: `translateY(${(1 - p) * 220 * k}px) translateZ(${-(1 - p) * 320 * k}px) rotateX(${(1 - p) * 82}deg) scale(${0.86 + 0.14 * p}) ${extra}`,
+  });
+  const b = el.querySelector('.brillo');
+  if (b) {
+    const x = -40 + tramo(l, a + dur * 0.35, a + dur * 1.25, io) * 170;
+    pon(b, { background: `linear-gradient(112deg, rgba(255,255,255,0) ${x - 14}%, rgba(255,255,255,.20) ${x}%, rgba(255,255,255,0) ${x + 14}%), linear-gradient(120deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,0) 40%)` });
+  }
+  return p;
+}
+
 /** Movimiento lento dentro de la escena (para que nunca quede quieta). */
 const deriva = (l, d) => tramo(l, 0, d + TT, (x) => x);
 
@@ -213,12 +233,8 @@ const ESCENA = {
   },
   proyectos(l, d) {
     titulo('#proyectos .titulo', l, 0.25);
-    const p = tramo(l, 0.05, 1.1);
     const z = deriva(l, d);
-    pon($('#proyectos .ventana'), {
-      opacity: cl(p * 1.6),
-      transform: `translateY(${(1 - p) * 520}px) rotateX(${(1 - p) * 28 + 4 * (1 - z)}deg) scale(${0.9 + p * 0.1 + z * 0.04})`,
-    });
+    levanta($('#proyectos .ventana'), l, 0, 1.8, `scale(${1 + z * 0.05})`);
   },
   servicios(l, d) {
     titulo('#servicios .titulo', l, 0.2);
@@ -241,13 +257,12 @@ const ESCENA = {
   },
   doctor(l, d) {
     titulo('#doctor .titulo', l, 0.25);
-    const p = tramo(l, 0, 1.2);
-    pon($('#doctor .ventana'), { transform: `scale(${1.12 - p * 0.12 + deriva(l, d) * 0.03})` });
+    levanta($('#doctor .ventana'), l, 0, 1.6, `scale(${1 + deriva(l, d) * 0.04})`);
   },
   remoto(l, d) {
     titulo('#remoto .titulo', l, 0.2);
     const z = deriva(l, d);
-    pon($('#remoto .ventana'), { transform: `rotateY(${12 - z * 8}deg) rotateX(${4 - z * 3}deg)` });
+    levanta($('#remoto .ventana'), l, 0, 1.6, `rotateY(${10 - z * 8}deg)`);
     const a = tramo(l, 0.6, 1.3), b = tramo(l, 0.9, 1.6);
     pon($('#p-tg'), { left: '170px', top: `${560 - a * 40 - z * 30}px`, opacity: a, transform: `scale(${0.7 + a * 0.3})`, filter: `blur(${(1 - a) * 10}px)` });
     pon($('#p-wa'), { right: '170px', top: `${700 - b * 40 - z * 50}px`, opacity: b, transform: `scale(${0.7 + b * 0.3})`, filter: `blur(${(1 - b) * 10}px)` });
@@ -284,8 +299,7 @@ const ESCENA = {
     }
   },
   final(l, d) {
-    const p = tramo(l, 0.05, 1.1);
-    pon($('#fin-icono'), { opacity: p, transform: `scale(${0.8 + p * 0.2 + deriva(l, d) * 0.04})`, filter: `blur(${(1 - p) * 16}px)` });
+    levanta($('#fin-icono'), l, 0.05, 1.5, `scale(${1 + deriva(l, d) * 0.04})`, 0.6);
     revela($('#fin-nombre'), tramo(l, 0.35, 1.2));
     revela($('#fin-sub'), tramo(l, 0.8, 1.6), 16);
     revela($('#fin-url'), tramo(l, 1.2, 2.0), 12);

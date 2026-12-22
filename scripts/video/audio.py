@@ -5,7 +5,7 @@
 
 La música no sale de ningún banco: se sintetiza nota a nota (colchón de acordes, arpegio y graves).
 """
-import json, math, sys, wave, urllib.request
+import json, math, re, sys, wave, urllib.request, urllib.error
 from pathlib import Path
 import numpy as np
 from scipy.signal import resample_poly, fftconvolve
@@ -71,24 +71,83 @@ def voz_eleven():
     return propias[0]['voice_id']
 
 
+MODELOS = ['eleven_multilingual_v2', 'eleven_v3', 'eleven_turbo_v2_5']
+AJUSTES = {'stability': 0.5, 'similarity_boost': 0.8, 'style': 0.15, 'use_speaker_boost': True, 'speed': 0.95}
+
+
+def hablado(e):
+    return e.get('voz') or e['texto']
+
+
+def decir(vid, modelo, guion, i):
+    """Pide una frase; si el modelo no admite algún ajuste, vuelve a pedirla con menos."""
+    e = guion[i]
+    completo = {'text': hablado(e), 'model_id': modelo, 'language_code': 'es', 'voice_settings': AJUSTES,
+                'previous_text': hablado(guion[i - 1]) if i else None,
+                'next_text': hablado(guion[i + 1]) if i + 1 < len(guion) else None}
+    intentos = [completo, {k: completo[k] for k in ('text', 'model_id', 'language_code')},
+                {k: completo[k] for k in ('text', 'model_id')}]
+    for n, cuerpo in enumerate(intentos):
+        try:
+            return eleven(f'/text-to-speech/{vid}?output_format=mp3_44100_128', 'POST', cuerpo)
+        except urllib.error.HTTPError as err:
+            if err.code not in (400, 422) or n == len(intentos) - 1:
+                raise
+
+
+def normaliza(t):
+    import unicodedata
+    t = unicodedata.normalize('NFD', t.lower())
+    t = ''.join(c for c in t if unicodedata.category(c) != 'Mn')
+    return re.findall(r'[a-z0-9]+', t)
+
+
+def distancia(a, b):
+    d = list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        prev, d[0] = d[0], i
+        for j, y in enumerate(b, 1):
+            prev, d[j] = d[j], min(d[j] + 1, d[j - 1] + 1, prev + (x != y))
+    return d[len(b)]
+
+
 def voces_eleven(guion):
-    import subprocess
+    import subprocess, shutil
+    from faster_whisper import WhisperModel
+    oido = WhisperModel('small', device='cpu', compute_type='int8')
     vid = voz_eleven()
-    carpeta = AQUI / 'voces' / 'voz'
-    carpeta.mkdir(parents=True, exist_ok=True)
-    largos = {}
-    for i, e in enumerate(guion):
-        mp3 = eleven(f'/text-to-speech/{vid}?output_format=mp3_44100_128', 'POST', {
-            'text': e['texto'], 'model_id': 'eleven_multilingual_v2', 'language_code': 'es',
-            'previous_text': guion[i - 1]['texto'] if i else None,
-            'next_text': guion[i + 1]['texto'] if i + 1 < len(guion) else None,
-            'voice_settings': {'stability': 0.45, 'similarity_boost': 0.8, 'style': 0.25, 'use_speaker_boost': True},
-        })
-        (carpeta / (e['id'] + '.mp3')).write_bytes(mp3)
-        tmp = carpeta / (e['id'] + '-orig.wav')
-        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(carpeta / (e['id'] + '.mp3')), '-ac', '1', '-ar', str(SR), str(tmp)], check=True)
-        largos[e['id']] = recorta(tmp, carpeta / (e['id'] + '.wav'))
-    return largos
+    mejores = None
+    for modelo in MODELOS:
+        carpeta = AQUI / 'voces' / modelo
+        carpeta.mkdir(parents=True, exist_ok=True)
+        largos, fallos, total = {}, 0, 0
+        try:
+            for i, e in enumerate(guion):
+                mp3 = carpeta / (e['id'] + '.mp3')
+                mp3.write_bytes(decir(vid, modelo, guion, i))
+                tmp = carpeta / (e['id'] + '-orig.wav')
+                subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(mp3), '-ac', '1', '-ar', str(SR), str(tmp)], check=True)
+                largos[e['id']] = recorta(tmp, carpeta / (e['id'] + '.wav'))
+                oye = ' '.join(s.text for s in oido.transcribe(str(mp3), language='es', beam_size=5)[0]).strip()
+                ref = normaliza(hablado(e))
+                f = distancia(ref, normaliza(oye))
+                fallos += f; total += len(ref)
+                print(f'  [{modelo}] {e["id"]}: {f} palabras distintas | oye: {oye}')
+        except urllib.error.HTTPError as err:
+            print('modelo', modelo, 'no disponible:', err.code)
+            continue
+        nota = fallos / max(1, total)
+        print(f'modelo {modelo}: {fallos}/{total} palabras distintas ({nota:.0%}), {sum(largos.values()):.1f} s de voz')
+        if mejores is None or nota < mejores[0] - 0.01:
+            mejores = (nota, modelo, largos)
+    if mejores is None:
+        raise SystemExit('ElevenLabs no generó ninguna voz')
+    print('modelo elegido:', mejores[1])
+    destino = AQUI / 'voces' / 'voz'
+    destino.mkdir(parents=True, exist_ok=True)
+    for e in guion:
+        shutil.copy(AQUI / 'voces' / mejores[1] / (e['id'] + '.wav'), destino / (e['id'] + '.wav'))
+    return mejores[2]
 
 
 def recorta(origen, destino):
@@ -143,7 +202,7 @@ def voces_piper(guion):
         for e in guion:
             tmp = carpeta / (e['id'] + '-orig.wav')
             with wave.open(str(tmp), 'wb') as w:
-                v.synthesize_wav(e['texto'], w, syn_config=cfg)
+                v.synthesize_wav(hablado(e), w, syn_config=cfg)
             largos[e['id']] = recorta(tmp, carpeta / (e['id'] + '.wav'))
     guardar_duraciones(guion, largos)
 
