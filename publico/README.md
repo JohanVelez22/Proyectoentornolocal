@@ -26,23 +26,26 @@ está pensado para que alguien que empieza pueda usarlo sin pelear con archivos 
 ## Qué hace
 
 - **Proyectos:** cree uno nuevo, clónelo de GitHub o use una carpeta que ya tenga. WolfCore Dev reconoce
-  qué es, instala lo que le falta y le da su dirección `.test` con HTTPS.
+  qué es, instala lo que le falta y le da su dirección `.test` con HTTPS. Si algo impide arrancarlo,
+  «Reparar todo» lo arregla en un clic, y desde el mismo proyecto cambia la versión de PHP, Node o Python.
 - **Revisar mi proyecto:** lo recorre como un visitante, dice en palabras sencillas qué falla y arregla con
   un clic lo que tiene una causa conocida. «Comprobar si abre» explica los errores 404, 500 y 502.
 - **Editar con IA:** pida un cambio con sus palabras y vea en rojo lo que se quita y en verde lo que se pone,
   con el proyecto funcionando al lado. Usted acepta o rechaza; nada se escribe antes. Con la IA de su equipo,
   sus claves de la nube o su suscripción.
-- **GitHub en cada proyecto:** guardar cambios, subirlos, traerlos y seguir la actividad sin consolas.
+- **GitHub en cada proyecto:** guardar cambios, subirlos, traerlos, deshacerlos y seguir la actividad sin
+  consolas. La IA (local, de la nube o de su suscripción) le sugiere el mensaje de cada cambio.
 - **Servicios:** Nginx, varias versiones de PHP a la vez, MySQL, MariaDB, PostgreSQL, Redis, MongoDB, Node,
   Python y más, descargados de sus fuentes oficiales y comprobados antes de usarlos.
 - **Bases de datos:** crear, respaldar, restaurar e importar, y ver a qué proyecto pertenece cada una.
 - **Compartir:** túneles para enseñar su sitio por internet, o la red local con un código QR para el móvil.
 - **IA:** modelos en su propio equipo con Ollama o LM Studio, o en la nube con sus cuentas. **Zen-Pas**, el
   asistente, responde dudas y ayuda cuando algo falla.
-- **52 herramientas:** editor de código, cliente HTTP, editor de PDF, conversor de documentos, texto a voz,
+- **Más de 50 herramientas:** editor de código, cliente HTTP, editor de PDF, conversor de documentos, texto a voz,
   captura y grabación de pantalla, uso del disco, agenda y más.
-- **Doctor:** busca problemas del equipo (puertos ocupados, certificados, antivirus…) y propone cómo
-  arreglarlos. Nada se cambia sin su confirmación.
+- **Doctor:** busca problemas del equipo y de sus proyectos (puertos ocupados, procesos huérfanos,
+  certificados, antivirus…) y los corrige él mismo. Nada se cambia sin su confirmación.
+- **Control remoto:** maneje su equipo desde Telegram o WhatsApp, con lo delicado protegido por un PIN.
 - **A su gusto:** temas claros y oscuros, temas creados por usted, perfiles de uso (Novato, Intermedio,
   Experto o Personalizado) y 16 idiomas.
 
