@@ -181,6 +181,31 @@ def voces_edge(guion, voz):
     oido = WhisperModel('small', device='cpu', compute_type='int8')
     carpeta = AQUI / 'voces' / 'voz'
     carpeta.mkdir(parents=True, exist_ok=True)
+
+    # La marca: se prueban varias escrituras y se queda la que el transcriptor oye más parecida a «WolfCore Dev».
+    def oir(texto, n):
+        mp3 = carpeta / f'marca-{n}.mp3'
+        asyncio.run(edge_tts.Communicate(texto, voz, rate='+6%', pitch='-2Hz').save(str(mp3)))
+        wav = carpeta / f'marca-{n}.wav'
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(mp3), '-ac', '1', '-ar', '16000', str(wav)], check=True)
+        x = leer(wav)[0].astype(np.float32)
+        oidos = []
+        for lengua in ('es', 'en'):
+            oidos.append(' '.join(t.text for t in oido.transcribe(x, language=lengua, beam_size=5)[0]))
+        return oidos
+    meta = list('wolfcoredev')
+    mejor = None
+    for n, op in enumerate(['Wolf Core Dev.', 'Wolf Cor Dev.', 'Uolf Cor Dev.', 'Wolfcor Dev.', 'Wolf Cor, Dev.', 'Guolf Cor Dev.', 'Wolf-Cor Dév.', 'Uólf Cór Dév.']):
+        oidos = oir(op, n)
+        d = min(distancia(meta, list(''.join(normaliza(o)))) for o in oidos)
+        print(f'  marca «{op}» -> {oidos} (distancia {d})')
+        if mejor is None or d < mejor[0]:
+            mejor = (d, op)
+    print('MARCA ELEGIDA:', mejor[1])
+    for e in guion:
+        if e.get('voz', '').startswith('Uolf Cor Dev.'):
+            e['voz'] = mejor[1] + e['voz'][len('Uolf Cor Dev.'):]
+
     largos = {}
     for e in guion:
         mp3 = carpeta / (e['id'] + '.mp3')
