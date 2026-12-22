@@ -41,9 +41,15 @@ def escribir(p, x):
 def eleven(ruta, metodo='GET', cuerpo=None):
     import os
     req = urllib.request.Request(ELEVEN + ruta, method=metodo, data=None if cuerpo is None else json.dumps(cuerpo).encode(),
-                                 headers={'xi-api-key': os.environ['ELEVENLABS_API_KEY'], 'Content-Type': 'application/json'})
-    with urllib.request.urlopen(req, timeout=120) as r:
-        return r.read()
+                                 headers={'xi-api-key': os.environ['ELEVENLABS_API_KEY'].strip(), 'Accept': '*/*'})
+    if cuerpo is not None:
+        req.add_header('Content-Type', 'application/json')
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            return r.read()
+    except urllib.error.HTTPError as e:
+        print('ElevenLabs respondio', e.code, 'en', ruta.split('?')[0], ':', e.read()[:400].decode('utf8', 'replace'))
+        raise
 
 
 def voz_eleven():
