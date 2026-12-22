@@ -8,10 +8,12 @@ import { chromium } from 'playwright';
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const FPS = 30;
 const salida = process.argv[2] ?? 'video.mp4';
+const pagina = process.argv[3] ?? 'escenas.html';
+const [ANCHO, ALTO] = [Number(process.argv[4] ?? 1920), Number(process.argv[5] ?? 1080)];
 
 const nav = await chromium.launch({ args: ['--force-color-profile=srgb', '--disable-lcd-text'] });
-const p = await nav.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
-await p.goto(pathToFileURL(path.join(AQUI, 'escenas.html')).href);
+const p = await nav.newPage({ viewport: { width: ANCHO, height: ALTO }, deviceScaleFactor: 1 });
+await p.goto(pathToFileURL(path.join(AQUI, pagina)).href);
 await p.evaluate(async () => {
   await document.fonts.ready;
   await Promise.all([...document.images].map((i) => i.decode()));

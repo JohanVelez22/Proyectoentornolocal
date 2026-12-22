@@ -71,7 +71,8 @@ def voz_eleven():
     return propias[0]['voice_id']
 
 
-MODELOS = ['eleven_multilingual_v2', 'eleven_v3', 'eleven_turbo_v2_5']
+import os
+MODELOS = os.environ.get('ELEVEN_MODELOS', 'eleven_multilingual_v2,eleven_v3,eleven_turbo_v2_5').split(',')
 AJUSTES = {'stability': 0.5, 'similarity_boost': 0.8, 'style': 0.15, 'use_speaker_boost': True, 'speed': 0.95}
 
 
