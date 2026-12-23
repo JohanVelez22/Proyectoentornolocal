@@ -222,13 +222,18 @@ describe('atajo global', () => {
 });
 
 describe('iniciar la captura', () => {
-  it('oculta las ventanas propias, captura y las vuelve a mostrar antes de abrir la ventana', async () => {
+  it('oculta las ventanas propias y no las vuelve a mostrar hasta que la captura se cierra', async () => {
     const p = armar();
     expect(await p.servicio.iniciar('region')).toEqual({ ok: true });
-    expect(p.eventos).toEqual(['ocultar', 'restaurar', 'ventana']);
+    // Mostrarlas antes de abrir la captura las dejaba ver un instante (lo notó el usuario).
+    expect(p.eventos).toEqual(['ocultar', 'ventana']);
     const d = p.servicio.datosSesion()!;
     expect(d).toMatchObject({ modo: 'region', formato: 'png', idioma: 'es' });
     expect(d.pantalla?.png).toBe(PNG_1X1);
+    // Al cerrarse la captura vuelve la app, una sola vez aunque el aviso llegue dos.
+    p.ventanas[0]!.alCerrar.forEach((f) => f());
+    p.ventanas[0]!.alCerrar.forEach((f) => f());
+    expect(p.eventos).toEqual(['ocultar', 'ventana', 'restaurar']);
   });
 
   it('el modo ventana entrega las ventanas y no la pantalla', async () => {
@@ -859,9 +864,11 @@ describe('la ventana de captura no se cuelga', () => {
   it('si la carga falla, la ventana se destruye y todo queda libre', async () => {
     const { p, n } = conNativa();
     expect(await p.servicio.iniciar('region')).toEqual({ ok: true });
-    expect(p.eventos).toEqual(['ocultar', 'restaurar']);
+    expect(p.eventos).toEqual(['ocultar']);
     n.fallos[0]!();
     expect(n.destruida).toBe(1);
+    // Destruirla la cierra, y la app vuelve a verse.
+    expect(p.eventos).toEqual(['ocultar', 'restaurar']);
     expect(p.servicio.datosSesion()).toBeNull();
     expect(p.servicio.esVentana({})).toBe(false);
     // `iniciando` y `ventana` libres: se puede capturar otra vez.

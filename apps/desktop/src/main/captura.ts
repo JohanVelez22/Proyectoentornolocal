@@ -310,6 +310,16 @@ export function esFormatoCaptura(v: unknown): v is FormatoCaptura {
 /** Atajos globales que puede registrar la captura: el de capturar y el de «capturar y leer». */
 export type TipoAtajoCaptura = 'captura' | 'texto';
 
+/** Envuelve `fn` para que solo corra la primera vez (devolver la app se pide desde varios caminos). */
+function unaVez(fn: () => void): () => void {
+  let hecho = false;
+  return () => {
+    if (hecho) return;
+    hecho = true;
+    fn();
+  };
+}
+
 export class ServicioCaptura {
   private registrados: Record<TipoAtajoCaptura, string | null> = { captura: null, texto: null };
   private ocupados: Record<TipoAtajoCaptura, boolean> = { captura: false, texto: false };
@@ -392,20 +402,22 @@ export class ServicioCaptura {
         await this.deps.explicarPermiso();
         return { ok: false, codigo: 'captura.permiso_denegado' };
       }
-      const restaurar = await this.deps.ocultarPropias();
+      // La app sigue oculta hasta que se cierra la ventana de captura: si volviera a mostrarse al
+      // tener la imagen, se vería un instante antes de que la captura se abra encima.
+      const restaurar = unaVez(await this.deps.ocultarPropias());
       let fuentes: FuentesCaptura;
       try {
         fuentes = await conPlazo(this.deps.fuentes(modo), PLAZO_FUENTES_MS);
       } catch (e) {
+        restaurar();
         this.deps.registrarError?.(e);
         return { ok: false, codigo: 'captura.no_disponible' };
-      } finally {
-        restaurar();
       }
       // En modo ventana la lista vacía es un resultado válido ("no hay ventanas"): se abre la
       // ventana de captura y ella lo explica. En los demás modos sin imagen no hay nada que editar.
       const sinNada = modo === 'ventana' ? fuentes.ventanas.length === 0 : !fuentes.pantalla;
       if (sinNada && (modo !== 'ventana' || permiso === 'pendiente')) {
+        restaurar();
         // Sin imagen: en macOS sin permiso el sistema devuelve vacío en vez de un error.
         if (permiso === 'pendiente') {
           await this.deps.explicarPermiso();
@@ -413,7 +425,13 @@ export class ServicioCaptura {
         }
         return { ok: false, codigo: 'captura.no_disponible' };
       }
-      const cfg = await this.deps.config();
+      let cfg: Awaited<ReturnType<DepsCaptura['config']>>;
+      try {
+        cfg = await this.deps.config();
+      } catch (e) {
+        restaurar();
+        throw e;
+      }
       const datos: DatosCaptura = {
         modo,
         formato: cfg.formato,
@@ -424,10 +442,17 @@ export class ServicioCaptura {
         ...(fuentes.pantallaId !== undefined ? { pantallaId: fuentes.pantallaId } : {}),
       };
       // Los datos se asignan solo cuando la ventana se creó: si `crearVentana` falla no queda nada.
-      const v = this.deps.crearVentana();
+      let v: VentanaCaptura;
+      try {
+        v = this.deps.crearVentana();
+      } catch (e) {
+        restaurar();
+        throw e;
+      }
       this.ventana = v;
       this.datos = datos;
       v.alCerrar(() => {
+        restaurar();
         if (this.ventana === v) {
           this.ventana = null;
           this.datos = null;
