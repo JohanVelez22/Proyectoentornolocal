@@ -34,12 +34,12 @@ import { lenguajeIni, lenguajeLote, lenguajePowerShell, lenguajeShell } from './
  */
 
 /** Tema de CodeMirror a partir de los colores (fondo, texto, margen y resaltado de sintaxis). */
-export function temaEditor(oscuro: boolean): Extension {
+export function temaEditor(oscuro: boolean, fijo = false): Extension {
   // Cada color es una variable CSS del tema activo (con el de WolfCore de respaldo).
   const c = Object.fromEntries(
     Object.keys(COLORES_EDITOR.claro).map((k) => [
       k,
-      variableEditor(k as keyof typeof COLORES_EDITOR.claro, oscuro),
+      variableEditor(k as keyof typeof COLORES_EDITOR.claro, oscuro, fijo),
     ]),
   ) as Record<keyof typeof COLORES_EDITOR.claro, string>;
   const vista = EditorView.theme(

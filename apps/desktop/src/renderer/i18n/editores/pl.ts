@@ -212,6 +212,12 @@ export const editoresPl: TextosEditores = {
     desplegarTodo: 'Rozwiń wszystko',
     ajuste: 'Zawijanie wierszy',
     minimapa: 'Minimapa',
+    temaEditor: {
+      ayuda: 'Motyw edytora: jak aplikacja, jasny lub ciemny (nawet gdy aplikacja używa innego).',
+      app: 'Jak aplikacja',
+      claro: 'Jasny',
+      oscuro: 'Ciemny',
+    },
     zoomMenos: 'Zmniejsz rozmiar czcionki',
     zoomMas: 'Zwiększ rozmiar czcionki',
     zoomRestablecer: 'Przywróć rozmiar czcionki',
@@ -298,6 +304,8 @@ export const editoresPl: TextosEditores = {
       indexando: 'Wyszukiwanie plików…',
       indiceTruncado: 'Folder jest bardzo duży: wyszukiwanie obejmuje tylko jego część.',
       sinCarpetaBuscar: 'Otwórz folder, aby szukać jego plików po nazwie.',
+      sinCarpetaRecientes:
+        'Brak otwartego folderu: szukanie w otwartych kartach i ostatnich plikach.',
       migas: 'Ścieżka pliku',
       arbol: 'Pliki folderu',
       atajos:

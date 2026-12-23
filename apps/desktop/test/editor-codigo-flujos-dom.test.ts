@@ -247,4 +247,59 @@ describe('Editor de código: explorador, Ctrl+W y Ctrl+Tab', { timeout: 30_000 }
     await esperar();
     expect(abrirDeCarpeta).toHaveBeenCalledTimes(2);
   });
+
+  it('«Ir a archivo» sin carpeta busca en los recientes, responde a Esc y ofrece abrir una', async () => {
+    const abrir = vi.fn(async (r: string) => ({
+      ...archivo('x'),
+      archivo: { ...archivo('').archivo, ruta: r, nombre: r.split('\\').pop()!, contenido: r },
+    }));
+    const el = await montar({
+      recientes: async () => ['C:\\otro\\estilos.css', 'C:\\otro\\index.html'],
+      abrirReciente: abrir,
+    });
+    boton(el, ide.irAArchivo).click();
+    await esperar();
+    const campo = el.querySelector<HTMLInputElement>('.ir-a-archivo input')!;
+    expect(campo.disabled).toBe(false);
+    expect(el.textContent).toContain(ide.sinCarpetaRecientes);
+    expect(el.querySelector('[data-ir-abrir-carpeta]')).not.toBeNull();
+    campo.value = 'estil';
+    campo.dispatchEvent(new Event('input', { bubbles: true }));
+    await esperar();
+    const opciones = el.querySelectorAll('.ir-a-archivo [role="option"]');
+    expect(opciones).toHaveLength(1);
+    expect(opciones[0]!.textContent).toContain('estilos.css');
+    opciones[0]!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    await esperar();
+    expect(abrir).toHaveBeenCalledWith('C:\\otro\\estilos.css');
+    expect(el.querySelector('.ir-a-archivo')).toBeNull();
+    // Ya abierto, vuelve a buscar: Esc cierra aunque el foco no esté en el campo.
+    boton(el, ide.irAArchivo).click();
+    await esperar();
+    // Esc cierra aunque el foco no esté en el campo.
+    el.querySelector('.ir-a-archivo')!.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    );
+    await esperar();
+    expect(el.querySelector('.ir-a-archivo')).toBeNull();
+  });
+
+  it('el tema del editor se elige aparte del de la app y se recuerda', async () => {
+    localStorage.removeItem('wc-editor-codigo-tema');
+    const el = await montar({ abrir: async () => archivo('hola') });
+    boton(el, t.abrir).click();
+    await conTexto(el, 'hola');
+    const b = el.querySelector<HTMLButtonElement>('[data-tema-editor]')!;
+    expect(b.textContent?.trim()).toBe(x.temaEditor.app);
+    b.click();
+    await esperar();
+    expect(b.textContent?.trim()).toBe(x.temaEditor.claro);
+    expect(localStorage.getItem('wc-editor-codigo-tema')).toBe('claro');
+    b.click();
+    await esperar();
+    expect(b.textContent?.trim()).toBe(x.temaEditor.oscuro);
+    b.click();
+    await esperar();
+    expect(localStorage.getItem('wc-editor-codigo-tema')).toBeNull();
+  });
 });

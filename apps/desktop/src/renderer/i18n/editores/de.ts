@@ -209,6 +209,12 @@ export const editoresDe: TextosEditores = {
     desplegarTodo: 'Alles ausklappen',
     ajuste: 'Zeilenumbruch',
     minimapa: 'Minimap',
+    temaEditor: {
+      ayuda: 'Editor-Design: wie die App, hell oder dunkel (auch wenn die App das andere nutzt).',
+      app: 'Wie die App',
+      claro: 'Hell',
+      oscuro: 'Dunkel',
+    },
     zoomMenos: 'Schriftgröße verkleinern',
     zoomMas: 'Schriftgröße vergrößern',
     zoomRestablecer: 'Schriftgröße zurücksetzen',
@@ -297,6 +303,8 @@ export const editoresDe: TextosEditores = {
       indexando: 'Dateien werden gesucht…',
       indiceTruncado: 'Der Ordner ist sehr groß: Die Suche deckt nur einen Teil ab.',
       sinCarpetaBuscar: 'Öffnen Sie einen Ordner, um seine Dateien nach Namen zu suchen.',
+      sinCarpetaRecientes:
+        'Kein Ordner geöffnet: gesucht wird in offenen Tabs und zuletzt verwendeten Dateien.',
       migas: 'Dateipfad',
       arbol: 'Dateien des Ordners',
       atajos:

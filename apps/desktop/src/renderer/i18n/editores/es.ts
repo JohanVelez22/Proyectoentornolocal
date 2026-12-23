@@ -206,6 +206,12 @@ export const editoresEs = {
     desplegarTodo: 'Desplegar todo',
     ajuste: 'Ajuste de línea',
     minimapa: 'Minimapa',
+    temaEditor: {
+      ayuda: 'Tema del editor: como la app, claro u oscuro (aunque la app use el otro).',
+      app: 'Como la app',
+      claro: 'Claro',
+      oscuro: 'Oscuro',
+    },
     zoomMenos: 'Reducir el tamaño de la letra',
     zoomMas: 'Aumentar el tamaño de la letra',
     zoomRestablecer: 'Restablecer el tamaño de la letra',
@@ -293,6 +299,8 @@ export const editoresEs = {
       indexando: 'Buscando archivos…',
       indiceTruncado: 'La carpeta es muy grande: la búsqueda cubre solo una parte.',
       sinCarpetaBuscar: 'Abra una carpeta para buscar sus archivos por nombre.',
+      sinCarpetaRecientes:
+        'Sin carpeta abierta: se busca entre las pestañas y los archivos recientes.',
       migas: 'Ruta del archivo',
       arbol: 'Archivos de la carpeta',
       atajos:

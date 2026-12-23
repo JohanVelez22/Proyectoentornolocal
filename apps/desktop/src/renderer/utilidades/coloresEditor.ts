@@ -45,6 +45,8 @@ export type ColoresEditor = { readonly [K in keyof (typeof COLORES_EDITOR)['clar
  * Variables CSS con que se pinta el editor (las fija App.vue con el tema activo): así cambiar de
  * tema no obliga a reconstruir el editor. El segundo valor es el de respaldo (WolfCore).
  */
-export function variableEditor(clave: keyof ColoresEditor, oscuro: boolean): string {
-  return `var(--wc-ed-${clave}, ${COLORES_EDITOR[oscuro ? 'oscuro' : 'claro'][clave]})`;
+export function variableEditor(clave: keyof ColoresEditor, oscuro: boolean, fijo = false): string {
+  const propio = COLORES_EDITOR[oscuro ? 'oscuro' : 'claro'][clave];
+  // Fijo (la persona eligió claro u oscuro para el editor): sin los colores del tema de la app.
+  return fijo ? propio : `var(--wc-ed-${clave}, ${propio})`;
 }

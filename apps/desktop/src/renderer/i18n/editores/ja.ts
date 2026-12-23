@@ -205,6 +205,12 @@ export const editoresJa: TextosEditores = {
     desplegarTodo: 'すべて展開',
     ajuste: '右端で折り返す',
     minimapa: 'ミニマップ',
+    temaEditor: {
+      ayuda: 'エディターのテーマ：アプリと同じ、ライト、ダーク（アプリが別のテーマでも）。',
+      app: 'アプリと同じ',
+      claro: 'ライト',
+      oscuro: 'ダーク',
+    },
     zoomMenos: 'フォントサイズを小さくする',
     zoomMas: 'フォントサイズを大きくする',
     zoomRestablecer: 'フォントサイズを元に戻す',
@@ -293,6 +299,8 @@ export const editoresJa: TextosEditores = {
       indexando: 'ファイルを検索中…',
       indiceTruncado: 'フォルダーが大きすぎるため、検索は一部のみが対象です。',
       sinCarpetaBuscar: '名前でファイルを検索するにはフォルダーを開いてください。',
+      sinCarpetaRecientes:
+        'フォルダーが開かれていません：開いているタブと最近のファイルから探します。',
       migas: 'ファイルのパス',
       arbol: 'フォルダー内のファイル',
       atajos: 'Ctrl+S 保存 · Ctrl+P ファイルに移動 · Ctrl+W タブを閉じる · Ctrl+Tab タブ切り替え',

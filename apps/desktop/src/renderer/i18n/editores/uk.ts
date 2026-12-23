@@ -213,6 +213,12 @@ export const editoresUk: TextosEditores = {
     desplegarTodo: 'Розгорнути все',
     ajuste: 'Перенесення рядків',
     minimapa: 'Мінікарта',
+    temaEditor: {
+      ayuda: 'Тема редактора: як у застосунку, світла чи темна (навіть якщо в застосунку інша).',
+      app: 'Як у застосунку',
+      claro: 'Світла',
+      oscuro: 'Темна',
+    },
     zoomMenos: 'Зменшити розмір шрифту',
     zoomMas: 'Збільшити розмір шрифту',
     zoomRestablecer: 'Скинути розмір шрифту',
@@ -299,6 +305,7 @@ export const editoresUk: TextosEditores = {
       indexando: 'Пошук файлів…',
       indiceTruncado: 'Тека дуже велика: пошук охоплює лише її частину.',
       sinCarpetaBuscar: 'Відкрийте теку, щоб шукати її файли за назвою.',
+      sinCarpetaRecientes: 'Теку не відкрито: пошук серед відкритих вкладок і нещодавніх файлів.',
       migas: 'Шлях до файлу',
       arbol: 'Файли теки',
       atajos:

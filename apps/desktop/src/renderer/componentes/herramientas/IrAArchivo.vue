@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { NInput } from 'naive-ui';
+import { NButton, NInput } from 'naive-ui';
 import { computed, nextTick, ref, watch } from 'vue';
 import type { IndiceCarpetaEditor } from '../../../shared/api';
 import { api } from '../../api';
@@ -11,10 +11,17 @@ import IconoArchivo from './IconoArchivo.vue';
 /**
  * «Ir a archivo» (Ctrl+P): busca por nombre dentro de la carpeta abierta en el explorador. El
  * índice lo arma el proceso principal (acotado) una vez por carpeta; filtrar es local e inmediato.
+ * Sin carpeta abierta busca entre las pestañas y los archivos recientes (antes se quedaba con el
+ * campo apagado, sin responder ni a Esc) y ofrece abrir una carpeta.
  */
-const props = defineProps<{ raiz: string | null; verOcultas: boolean }>();
+const props = defineProps<{
+  raiz: string | null;
+  verOcultas: boolean;
+  /** Rutas completas de las pestañas abiertas y de los recientes. */
+  otros?: readonly string[];
+}>();
 const abierto = defineModel<boolean>('abierto', { required: true });
-const emit = defineEmits<{ elegir: [ruta: string] }>();
+const emit = defineEmits<{ elegir: [ruta: string]; abrirCarpeta: [] }>();
 
 const ide = textos.editorCodigoExt.ide;
 const consulta = ref('');
@@ -57,15 +64,26 @@ watch(
   },
 );
 
+/** Sin carpeta: las pestañas y los recientes, con «/» para poder filtrarlos igual. */
+const sueltos = computed(() => {
+  const mapa = new Map<string, string>();
+  for (const r of props.otros ?? []) mapa.set(r.replace(/\\/g, '/'), r);
+  return mapa;
+});
 const resultados = computed(() => {
   const i = indice.value;
-  if (!i) return [];
-  return filtrarArchivos(consulta.value, i.archivos, 60).map((c) => {
+  const lista = props.raiz ? i?.archivos : [...sueltos.value.keys()];
+  if (!lista) return [];
+  return filtrarArchivos(consulta.value, lista, 60).map((c) => {
     const corte = c.relativa.lastIndexOf('/') + 1;
     return {
       ...c,
       nombre: c.relativa.slice(corte),
-      carpeta: c.relativa.slice(0, Math.max(0, corte - 1)),
+      // Sin carpeta se enseña la ruta tal como es (con la barra de Windows).
+      carpeta: (props.raiz ? c.relativa : (sueltos.value.get(c.relativa) ?? c.relativa)).slice(
+        0,
+        Math.max(0, corte - 1),
+      ),
       trozos: trozosMarcados(c.relativa.slice(corte), c.marcas, corte),
     };
   });
@@ -75,6 +93,13 @@ watch(consulta, () => {
 });
 
 function elegir(relativa: string): void {
+  if (!props.raiz) {
+    const ruta = sueltos.value.get(relativa);
+    if (!ruta) return;
+    abierto.value = false;
+    emit('elegir', ruta);
+    return;
+  }
   const i = indice.value;
   if (!i) return;
   const base = i.raiz.endsWith(i.separador) ? i.raiz : `${i.raiz}${i.separador}`;
@@ -107,13 +132,17 @@ function alTeclado(ev: KeyboardEvent): void {
 
 <template>
   <div v-if="abierto" class="velo" @mousedown.self="abierto = false">
-    <div class="ir-a-archivo" role="dialog" :aria-label="ide.irAArchivo">
+    <div
+      class="ir-a-archivo"
+      role="dialog"
+      :aria-label="ide.irAArchivo"
+      @keydown.esc.stop.prevent="abierto = false"
+    >
       <NInput
         ref="campo"
         v-model:value="consulta"
         size="small"
-        :placeholder="raiz ? ide.irAArchivoAyuda : ide.sinCarpetaBuscar"
-        :disabled="!raiz"
+        :placeholder="ide.irAArchivoAyuda"
         :input-props="{
           'aria-label': ide.irAArchivo,
           'aria-controls': 'ir-a-archivo-lista',
@@ -122,8 +151,18 @@ function alTeclado(ev: KeyboardEvent): void {
         }"
         @keydown="alTeclado"
       />
-      <p v-if="!raiz" class="nota">{{ ide.sinCarpetaBuscar }}</p>
-      <p v-else-if="error" class="nota" role="alert">{{ error }}</p>
+      <div v-if="!raiz" class="sin-carpeta">
+        <span>{{ otros?.length ? ide.sinCarpetaRecientes : ide.sinCarpetaBuscar }}</span>
+        <NButton
+          size="tiny"
+          type="primary"
+          ghost
+          data-ir-abrir-carpeta
+          @click="((abierto = false), emit('abrirCarpeta'))"
+          >{{ ide.abrirCarpeta }}</NButton
+        >
+      </div>
+      <p v-if="raiz && error" class="nota" role="alert">{{ error }}</p>
       <p v-else-if="cargando && !indice" class="nota">{{ ide.indexando }}</p>
       <template v-else>
         <ul id="ir-a-archivo-lista" class="lista" role="listbox" :aria-label="ide.irAArchivo">
@@ -146,7 +185,9 @@ function alTeclado(ev: KeyboardEvent): void {
             <span class="carpeta">{{ r.carpeta }}</span>
           </li>
         </ul>
-        <p v-if="indice && resultados.length === 0" class="nota">{{ ide.sinResultados }}</p>
+        <p v-if="(indice || !raiz) && consulta && resultados.length === 0" class="nota">
+          {{ ide.sinResultados }}
+        </p>
         <p v-if="indice?.truncado" class="nota">{{ ide.indiceTruncado }}</p>
       </template>
     </div>
@@ -159,6 +200,7 @@ function alTeclado(ev: KeyboardEvent): void {
   inset: 0;
   z-index: 20;
   display: flex;
+  align-items: flex-start;
   justify-content: center;
   padding-top: var(--wc-esp-4);
   background: transparent;
@@ -209,6 +251,17 @@ function alTeclado(ev: KeyboardEvent): void {
   color: var(--wc-texto-secundario);
   font-size: var(--wc-texto-xs);
   text-overflow: ellipsis;
+}
+.sin-carpeta {
+  display: flex;
+  align-items: center;
+  gap: var(--wc-esp-2);
+  padding: 0 var(--wc-esp-2);
+  color: var(--wc-texto-secundario);
+  font-size: var(--wc-texto-xs);
+}
+.sin-carpeta span {
+  flex: 1;
 }
 .nota {
   margin: 0;

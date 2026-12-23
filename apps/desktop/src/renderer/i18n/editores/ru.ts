@@ -213,6 +213,13 @@ export const editoresRu: TextosEditores = {
     desplegarTodo: 'Развернуть всё',
     ajuste: 'Перенос строк',
     minimapa: 'Миникарта',
+    temaEditor: {
+      ayuda:
+        'Тема редактора: как в приложении, светлая или тёмная (даже если в приложении другая).',
+      app: 'Как в приложении',
+      claro: 'Светлая',
+      oscuro: 'Тёмная',
+    },
     zoomMenos: 'Уменьшить размер шрифта',
     zoomMas: 'Увеличить размер шрифта',
     zoomRestablecer: 'Сбросить размер шрифта',
@@ -299,6 +306,7 @@ export const editoresRu: TextosEditores = {
       indexando: 'Поиск файлов…',
       indiceTruncado: 'Папка очень большая: поиск охватывает только её часть.',
       sinCarpetaBuscar: 'Откройте папку, чтобы искать её файлы по имени.',
+      sinCarpetaRecientes: 'Папка не открыта: поиск среди открытых вкладок и недавних файлов.',
       migas: 'Путь к файлу',
       arbol: 'Файлы папки',
       atajos:

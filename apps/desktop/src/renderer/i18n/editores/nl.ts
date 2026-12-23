@@ -210,6 +210,12 @@ export const editoresNl: TextosEditores = {
     desplegarTodo: 'Alles uitvouwen',
     ajuste: 'Regelterugloop',
     minimapa: 'Minikaart',
+    temaEditor: {
+      ayuda: 'Editorthema: zoals de app, licht of donker (ook als de app het andere gebruikt).',
+      app: 'Zoals de app',
+      claro: 'Licht',
+      oscuro: 'Donker',
+    },
     zoomMenos: 'De lettergrootte verkleinen',
     zoomMas: 'De lettergrootte vergroten',
     zoomRestablecer: 'De lettergrootte herstellen',
@@ -296,6 +302,8 @@ export const editoresNl: TextosEditores = {
       indexando: 'Bestanden zoeken…',
       indiceTruncado: 'De map is erg groot: de zoekopdracht dekt maar een deel.',
       sinCarpetaBuscar: 'Open een map om de bestanden op naam te zoeken.',
+      sinCarpetaRecientes:
+        'Geen map geopend: er wordt gezocht in open tabbladen en recente bestanden.',
       migas: 'Bestandspad',
       arbol: 'Bestanden in de map',
       atajos:

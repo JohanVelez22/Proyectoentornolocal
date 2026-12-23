@@ -7,9 +7,12 @@ import { EditorView } from '@codemirror/view';
 import { MAX_BYTES_EDITOR, nombreDeRuta } from '@pel/core';
 import {
   ChevronForward,
+  ContrastOutline,
   DocumentTextOutline,
   FolderOutline,
+  MoonOutline,
   SearchOutline,
+  SunnyOutline,
 } from '@vicons/ionicons5';
 import EstadoVacio from '../EstadoVacio.vue';
 import Desplegable from '../Desplegable.vue';
@@ -52,6 +55,7 @@ import {
 } from '../../utilidades/editorCm';
 import { mensajeDeError } from '../../utilidades/errores';
 import { migasDe } from '../../utilidades/editorArbol';
+import { COLORES_EDITOR } from '../../utilidades/coloresEditor';
 
 /**
  * Editor de código (D43, P7): varias pestañas, «Nuevo archivo», «Guardar como…», barra de estado
@@ -169,6 +173,43 @@ const destinoPendiente = ref<string | null>(null);
 const oscuro = ref(false);
 let observador: MutationObserver | null = null;
 const leerTema = (): boolean => document.documentElement.dataset['tema'] === 'oscuro';
+/** Tema propio del editor: como la app, o claro/oscuro aunque la app use el otro. */
+type TemaPropio = 'app' | 'claro' | 'oscuro';
+const CLAVE_TEMA = 'wc-editor-codigo-tema';
+const temaPropio = ref<TemaPropio>(
+  ((): TemaPropio => {
+    try {
+      const v = localStorage.getItem(CLAVE_TEMA);
+      return v === 'claro' || v === 'oscuro' ? v : 'app';
+    } catch {
+      return 'app';
+    }
+  })(),
+);
+const SIGUIENTE_TEMA: Record<TemaPropio, TemaPropio> = {
+  app: 'claro',
+  claro: 'oscuro',
+  oscuro: 'app',
+};
+function alternarTemaEditor(): void {
+  temaPropio.value = SIGUIENTE_TEMA[temaPropio.value];
+  try {
+    if (temaPropio.value === 'app') localStorage.removeItem(CLAVE_TEMA);
+    else localStorage.setItem(CLAVE_TEMA, temaPropio.value);
+  } catch {
+    // Sin almacenamiento: dura lo que dure la ventana.
+  }
+}
+const oscuroEditor = computed(() =>
+  temaPropio.value === 'app' ? oscuro.value : temaPropio.value === 'oscuro',
+);
+const temaDelEditor = (): Extension => temaEditor(oscuroEditor.value, temaPropio.value !== 'app');
+/** El minimapa acompaña al tema propio del editor; con «como la app» usa los colores de la app. */
+const coloresMinimapa = computed(() => {
+  if (temaPropio.value === 'app') return {};
+  const c = COLORES_EDITOR[oscuroEditor.value ? 'oscuro' : 'claro'];
+  return { '--mm-fondo': c.margen, '--mm-texto': c.numeros };
+});
 
 const sensible = computed(() => (activa.value?.archivo?.riesgos.length ?? 0) > 0);
 const algunoModificado = computed(() => pestanas.value.some((p) => p.modificado));
@@ -202,7 +243,7 @@ function crearEstado(doc: string, lenguaje: Extension | null = null, nombre = ''
   return EditorState.create({
     doc,
     extensions: [
-      compTema.of(temaEditor(oscuro.value)),
+      compTema.of(temaDelEditor()),
       compLenguaje.of(lenguaje ?? []),
       compAjuste.of(ajusteLinea.value ? EditorView.lineWrapping : []),
       extensionesBase({
@@ -256,7 +297,7 @@ function reaplicarAjustes(): void {
   if (!v) return;
   v.dispatch({
     effects: [
-      compTema.reconfigure(temaEditor(oscuro.value)),
+      compTema.reconfigure(temaDelEditor()),
       compAjuste.reconfigure(ajusteLinea.value ? EditorView.lineWrapping : []),
     ],
   });
@@ -877,7 +918,7 @@ watch(algunoModificado, (v) => {
     .catch(() => undefined);
 });
 
-watch(oscuro, reaplicarAjustes);
+watch([oscuro, temaPropio], reaplicarAjustes);
 
 /** Cerrar o recargar la ventana con cambios sin guardar: el sistema pide confirmar. */
 function antesDeCerrar(e: BeforeUnloadEvent): void {
@@ -917,6 +958,10 @@ const ANCHO_MAX = 520;
 const carpeta = ref<string | null>(null);
 const verOcultas = ref(false);
 const irAArchivo = ref(false);
+/** Para «Ir a archivo» sin carpeta: las pestañas abiertas y los recientes, sin repetir. */
+const otrosArchivos = computed(() => [
+  ...new Set([...pestanas.value.flatMap((p) => (p.ruta ? [p.ruta] : [])), ...recientes.value]),
+]);
 const prefsPanel = ((): { ver: boolean; ancho: number } => {
   try {
     const p = JSON.parse(localStorage.getItem(PREFS_PANEL) ?? '{}') as Record<string, unknown>;
@@ -965,6 +1010,11 @@ async function abrirDesdeArbol(ruta: string): Promise<void> {
   const ya = pestanas.value.find((p) => p.ruta !== null && mismaRuta(p.ruta, ruta));
   if (ya) {
     await activar(ya.id);
+    return;
+  }
+  // Sin carpeta, «Ir a archivo» ofrece los recientes: se abren por su propia vía.
+  if (!carpeta.value) {
+    await alElegirReciente(ruta);
     return;
   }
   try {
@@ -1037,8 +1087,45 @@ function alTecladoDivisor(ev: KeyboardEvent): void {
   anchoPanel.value = Math.min(ANCHO_MAX, Math.max(ANCHO_MIN, anchoPanel.value + paso));
 }
 
+/* ───── Alto del marco: hasta el borde inferior visible, con la línea de atajos debajo ───── */
+const raizHerr = ref<HTMLElement | null>(null);
+const marcoIde = ref<HTMLElement | null>(null);
+const altoIde = ref<number | null>(null);
+const ALTO_MIN_IDE = 340;
+let medidor: ResizeObserver | null = null;
+let cuadroAlto = 0;
+function contenedorConScroll(el: HTMLElement): HTMLElement | null {
+  for (let p = el.parentElement; p; p = p.parentElement) {
+    const o = getComputedStyle(p).overflowY;
+    if ((o === 'auto' || o === 'scroll') && p.clientHeight > 0) return p;
+  }
+  return null;
+}
+function medirAlto(): void {
+  cuadroAlto = 0;
+  const raiz = raizHerr.value;
+  const marco = marcoIde.value;
+  if (!raiz || !marco) return;
+  const padre = contenedorConScroll(raiz);
+  const caja = padre?.getBoundingClientRect() ?? { top: 0, bottom: window.innerHeight };
+  const r = marco.getBoundingClientRect();
+  // Posición sin el desplazamiento: así el resultado no cambia al hacer scroll.
+  const arriba = r.top - caja.top + (padre?.scrollTop ?? 0);
+  const pie = raiz.getBoundingClientRect().bottom - r.bottom;
+  const relleno = padre ? parseFloat(getComputedStyle(padre).paddingBottom) || 0 : 0;
+  const libre = Math.floor(caja.bottom - caja.top - arriba - pie - relleno - 8);
+  altoIde.value = Math.max(ALTO_MIN_IDE, libre);
+}
+function programarAlto(): void {
+  if (!cuadroAlto) cuadroAlto = requestAnimationFrame(medirAlto);
+}
+
 onMounted(() => {
   window.addEventListener('beforeunload', antesDeCerrar);
+  window.addEventListener('resize', programarAlto);
+  medidor = new ResizeObserver(programarAlto);
+  if (raizHerr.value) medidor.observe(raizHerr.value);
+  programarAlto();
   oscuro.value = leerTema();
   observador = new MutationObserver(() => {
     oscuro.value = leerTema();
@@ -1052,6 +1139,9 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   window.removeEventListener('beforeunload', antesDeCerrar);
+  window.removeEventListener('resize', programarAlto);
+  medidor?.disconnect();
+  if (cuadroAlto) cancelAnimationFrame(cuadroAlto);
   observador?.disconnect();
   vista.value?.destroy();
   vista.value = null;
@@ -1070,7 +1160,7 @@ watch(host, (h) => {
 
 <template>
   <!-- Zona de arrastre propia: los archivos que se sueltan se abren como pestañas. -->
-  <div class="herr editor" data-zona-arrastre @keydown="alTecladoEditor">
+  <div ref="raizHerr" class="herr editor" data-zona-arrastre @keydown="alTecladoEditor">
     <p class="herr-tenue">{{ t.intro(MAX_MB) }}</p>
 
     <div class="herr-fila">
@@ -1180,6 +1270,26 @@ watch(host, (h) => {
         @click="verMinimapa = !verMinimapa"
       >
         {{ x.minimapa }}
+      </NButton>
+      <NButton
+        size="small"
+        ghost
+        :type="temaPropio === 'app' ? 'default' : 'primary'"
+        :title="x.temaEditor.ayuda"
+        data-tema-editor
+        @click="alternarTemaEditor"
+      >
+        <template #icon
+          ><NIcon
+            :component="
+              temaPropio === 'claro'
+                ? SunnyOutline
+                : temaPropio === 'oscuro'
+                  ? MoonOutline
+                  : ContrastOutline
+            "
+        /></template>
+        {{ x.temaEditor[temaPropio] }}
       </NButton>
       <!-- Los tres de la letra van juntos: al estrecharse la ventana no se parten en dos filas. -->
       <div class="grupo-zoom">
@@ -1450,9 +1560,13 @@ watch(host, (h) => {
 
     <!-- Explorador | divisor | pestañas, migas, editor y barra de estado (como un IDE). -->
     <div
+      ref="marcoIde"
       class="ide"
       :class="{ 'con-panel': verPanel }"
-      :style="{ '--ancho-panel': `${anchoPanel}px` }"
+      :style="{
+        '--ancho-panel': `${anchoPanel}px`,
+        ...(altoIde ? { height: `${altoIde}px` } : {}),
+      }"
     >
       <ArbolEditor
         v-if="verPanel"
@@ -1563,6 +1677,7 @@ watch(host, (h) => {
           v-show="pestanas.length"
           class="area"
           :class="{ soltando: arrastrando }"
+          :style="coloresMinimapa"
           @dragover.capture="alArrastrarSobre"
           @dragleave.self="arrastrando = false"
           @drop.capture="alSoltar"
@@ -1612,7 +1727,9 @@ watch(host, (h) => {
           v-model:abierto="irAArchivo"
           :raiz="carpeta"
           :ver-ocultas="verOcultas"
+          :otros="otrosArchivos"
           @elegir="abrirDesdeArbol"
+          @abrir-carpeta="elegirCarpeta"
         />
       </div>
     </div>

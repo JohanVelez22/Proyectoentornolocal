@@ -206,6 +206,13 @@ export const editoresFr: TextosEditores = {
     desplegarTodo: 'Tout déplier',
     ajuste: 'Retour à la ligne',
     minimapa: 'Minimap',
+    temaEditor: {
+      ayuda:
+        'Thème de l’éditeur : comme l’application, clair ou sombre (même si l’application utilise l’autre).',
+      app: 'Comme l’application',
+      claro: 'Clair',
+      oscuro: 'Sombre',
+    },
     zoomMenos: 'Réduire la taille de la police',
     zoomMas: 'Augmenter la taille de la police',
     zoomRestablecer: 'Rétablir la taille de la police',
@@ -294,6 +301,8 @@ export const editoresFr: TextosEditores = {
       indexando: 'Recherche des fichiers…',
       indiceTruncado: 'Le dossier est très volumineux : la recherche n’en couvre qu’une partie.',
       sinCarpetaBuscar: 'Ouvrez un dossier pour rechercher ses fichiers par nom.',
+      sinCarpetaRecientes:
+        'Aucun dossier ouvert : recherche dans les onglets ouverts et les fichiers récents.',
       migas: 'Chemin du fichier',
       arbol: 'Fichiers du dossier',
       atajos:
