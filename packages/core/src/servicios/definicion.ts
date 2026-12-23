@@ -2191,7 +2191,7 @@ export class ServiciosDatos {
                 base: v.base,
                 origen: origen.id,
                 destino: id,
-                texto: `No se pudo comprobar que la base llegó completa ni copiar sus usuarios a ${id}. Compare sus tablas, vistas y rutinas con las de ${origen.id}, que no se tocó, y cree en ${id} el usuario que use el proyecto.`,
+                texto: `No se pudo comprobar que la base llegó completa ni copiar sus usuarios a ${id}. ${servicio === 'postgresql' ? '' : `En MySQL y MariaDB tampoco se copiaron sus rutinas, disparadores ni eventos: siguen en ${origen.id}, que no se tocó. `}Compare sus tablas, vistas y rutinas con las de ${origen.id}, que no se tocó, y cree en ${id} el usuario que use el proyecto.`,
               });
             }
           }

@@ -70,7 +70,7 @@ export const trasladoEs = {
         'La base la usaban también los usuarios {lista}, que no existen en {destino}: solo se copia el dueño de cada base. Para que vuelvan a entrar, créelos allí con su clave ({sql}) y deles de nuevo sus permisos con GRANT.',
     },
     'traslado.sin_comprobar':
-      'No se pudo comprobar que la base llegó completa ni copiar sus usuarios a {destino}. Compare sus tablas, vistas y rutinas con las de {origen}, que no se tocó, y cree en {destino} el usuario que use el proyecto.',
+      'No se pudo comprobar que la base llegó completa ni copiar sus usuarios a {destino}. En MySQL y MariaDB tampoco se copiaron sus rutinas, disparadores ni eventos: siguen en {origen}, que no se tocó. Compare sus tablas, vistas y rutinas con las de {origen}, que no se tocó, y cree en {destino} el usuario que use el proyecto.',
     'traslado.con_definer':
       'Tiene vistas, rutinas o disparadores con DEFINER, y los usuarios no se copian a {destino}: créelos allí o cambie el DEFINER.',
     'traslado.proyecto_en_origen':

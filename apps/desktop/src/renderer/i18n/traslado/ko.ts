@@ -56,7 +56,7 @@ export const trasladoKo: TextosTraslado = {
         '이 데이터베이스는 사용자 {lista}도 사용했지만 {destino}에는 없습니다. 각 데이터베이스의 소유자만 복사됩니다. 다시 접속할 수 있게 하려면 그곳에서 해당 암호로 만들고({sql}) GRANT로 권한을 다시 부여하십시오.',
     },
     'traslado.sin_comprobar':
-      '데이터베이스가 빠짐없이 도착했는지 확인하지 못했고 사용자를 {destino}(으)로 복사하지도 못했습니다. 테이블, 뷰, 루틴을 변경하지 않은 {origen}의 것과 비교하고, 프로젝트가 쓰는 사용자를 {destino}에 만드십시오.',
+      '데이터베이스가 빠짐없이 도착했는지 확인하지 못했고 사용자를 {destino}(으)로 복사하지도 못했습니다. MySQL과 MariaDB에서는 루틴, 트리거, 이벤트도 복사되지 않았습니다. 변경하지 않은 {origen}에 그대로 있습니다. 테이블, 뷰, 루틴을 변경하지 않은 {origen}의 것과 비교하고, 프로젝트가 쓰는 사용자를 {destino}에 만드십시오.',
     'traslado.con_definer':
       'DEFINER가 지정된 뷰, 루틴 또는 트리거가 있으며 사용자는 {destino}(으)로 복사되지 않습니다. 그곳에 사용자를 만들거나 DEFINER를 변경하십시오.',
     'traslado.proyecto_en_origen':

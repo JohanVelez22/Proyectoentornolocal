@@ -56,7 +56,7 @@ export const trasladoPt: TextosTraslado = {
         'O banco de dados também era usado pelos usuários {lista}, que não existem em {destino}: só o dono de cada banco de dados é copiado. Para que voltem a entrar, crie-os lá com suas senhas ({sql}) e conceda de novo suas permissões com GRANT.',
     },
     'traslado.sin_comprobar':
-      'Não foi possível verificar se o banco de dados chegou completo nem copiar seus usuários para {destino}. Compare suas tabelas, views e rotinas com as de {origen}, que não foi alterada, e crie em {destino} o usuário que o projeto usa.',
+      'Não foi possível verificar se o banco de dados chegou completo nem copiar seus usuários para {destino}. No MySQL e no MariaDB, suas rotinas, triggers e eventos também não foram copiados: continuam em {origen}, que não foi alterada. Compare suas tabelas, views e rotinas com as de {origen}, que não foi alterada, e crie em {destino} o usuário que o projeto usa.',
     'traslado.con_definer':
       'Tem views, rotinas ou triggers com DEFINER, e os usuários não são copiados para {destino}: crie-os lá ou mude o DEFINER.',
     'traslado.proyecto_en_origen':

@@ -56,7 +56,7 @@ export const trasladoDe: TextosTraslado = {
         'Die Datenbank wurde auch von den Benutzern {lista} verwendet, die auf {destino} nicht existieren: Es wird nur der Eigentümer jeder Datenbank kopiert. Damit sie sich wieder anmelden können, legen Sie sie dort mit ihrem Passwort an ({sql}) und erteilen Sie ihnen ihre Rechte erneut mit GRANT.',
     },
     'traslado.sin_comprobar':
-      'Es konnte weder geprüft werden, ob die Datenbank vollständig angekommen ist, noch konnten ihre Benutzer nach {destino} kopiert werden. Vergleichen Sie ihre Tabellen, Views und Routinen mit denen auf {origen}, die nicht verändert wurde, und legen Sie auf {destino} den Benutzer an, den das Projekt verwendet.',
+      'Es konnte weder geprüft werden, ob die Datenbank vollständig angekommen ist, noch konnten ihre Benutzer nach {destino} kopiert werden. Bei MySQL und MariaDB wurden auch ihre Routinen, Trigger und Events nicht kopiert: Sie sind weiterhin auf {origen}, die nicht verändert wurde. Vergleichen Sie ihre Tabellen, Views und Routinen mit denen auf {origen}, die nicht verändert wurde, und legen Sie auf {destino} den Benutzer an, den das Projekt verwendet.',
     'traslado.con_definer':
       'Sie enthält Views, Routinen oder Trigger mit DEFINER, und Benutzer werden nicht nach {destino} kopiert: Legen Sie sie dort an oder ändern Sie den DEFINER.',
     'traslado.proyecto_en_origen':

@@ -56,7 +56,7 @@ export const trasladoIt: TextosTraslado = {
         'Il database era usato anche dagli utenti {lista}, che non esistono su {destino}: viene copiato solo il proprietario di ogni database. Perché possano accedere di nuovo, li crei lì con la loro password ({sql}) e assegni loro di nuovo i permessi con GRANT.',
     },
     'traslado.sin_comprobar':
-      'Non è stato possibile verificare che il database sia arrivato completo né copiare i suoi utenti su {destino}. Confronti tabelle, viste e routine con quelle di {origen}, che non è stata toccata, e crei su {destino} l’utente usato dal progetto.',
+      'Non è stato possibile verificare che il database sia arrivato completo né copiare i suoi utenti su {destino}. In MySQL e MariaDB non sono state copiate nemmeno le sue routine, i trigger e gli eventi: restano su {origen}, che non è stata toccata. Confronti tabelle, viste e routine con quelle di {origen}, che non è stata toccata, e crei su {destino} l’utente usato dal progetto.',
     'traslado.con_definer':
       'Contiene viste, routine o trigger con DEFINER, e gli utenti non vengono copiati su {destino}: li crei lì oppure cambi il DEFINER.',
     'traslado.proyecto_en_origen':

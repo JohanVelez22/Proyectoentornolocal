@@ -56,7 +56,7 @@ export const trasladoPl: TextosTraslado = {
         'Z bazy korzystali też użytkownicy {lista}, których nie ma w {destino}: kopiowany jest tylko właściciel każdej bazy. Aby mogli znów się łączyć, należy utworzyć ich tam z ich hasłami ({sql}) i ponownie nadać im uprawnienia poleceniem GRANT.',
     },
     'traslado.sin_comprobar':
-      'Nie udało się sprawdzić, czy baza dotarła w całości, ani skopiować jej użytkowników do {destino}. Należy porównać jej tabele, widoki i procedury z tymi w {origen}, gdzie nic nie zmieniono, i utworzyć w {destino} użytkownika, z którego korzysta projekt.',
+      'Nie udało się sprawdzić, czy baza dotarła w całości, ani skopiować jej użytkowników do {destino}. W MySQL i MariaDB nie skopiowano też procedur, wyzwalaczy ani zdarzeń: nadal są w {origen}, gdzie nic nie zmieniono. Należy porównać jej tabele, widoki i procedury z tymi w {origen}, gdzie nic nie zmieniono, i utworzyć w {destino} użytkownika, z którego korzysta projekt.',
     'traslado.con_definer':
       'Zawiera widoki, procedury lub wyzwalacze z DEFINER, a użytkownicy nie są kopiowani do {destino}: należy utworzyć ich tam albo zmienić DEFINER.',
     'traslado.proyecto_en_origen':

@@ -56,7 +56,7 @@ export const trasladoId: TextosTraslado = {
         'Basis data ini juga dipakai oleh pengguna {lista}, yang tidak ada di {destino}: hanya pemilik setiap basis data yang disalin. Agar bisa masuk lagi, buat pengguna tersebut di sana dengan kata sandinya ({sql}) dan berikan kembali hak aksesnya dengan GRANT.',
     },
     'traslado.sin_comprobar':
-      'Tidak dapat memeriksa apakah basis data tiba dengan lengkap maupun menyalin penggunanya ke {destino}. Bandingkan tabel, view, dan rutinnya dengan yang ada di {origen}, yang tidak diubah, lalu buat di {destino} pengguna yang dipakai proyek.',
+      'Tidak dapat memeriksa apakah basis data tiba dengan lengkap maupun menyalin penggunanya ke {destino}. Di MySQL dan MariaDB, rutin, trigger, dan event-nya juga tidak disalin: semuanya masih ada di {origen}, yang tidak diubah. Bandingkan tabel, view, dan rutinnya dengan yang ada di {origen}, yang tidak diubah, lalu buat di {destino} pengguna yang dipakai proyek.',
     'traslado.con_definer':
       'Berisi view, rutin, atau trigger dengan DEFINER, dan pengguna tidak disalin ke {destino}: buat pengguna itu di sana atau ubah DEFINER-nya.',
     'traslado.proyecto_en_origen':

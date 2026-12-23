@@ -56,7 +56,7 @@ export const trasladoTr: TextosTraslado = {
         'Veritabanını {lista} kullanıcıları da kullanıyordu; bu kullanıcılar {destino} üzerinde yok: yalnızca her veritabanının sahibi kopyalanır. Yeniden bağlanabilmeleri için onları orada parolalarıyla oluşturun ({sql}) ve yetkilerini GRANT ile yeniden verin.',
     },
     'traslado.sin_comprobar':
-      'Veritabanının eksiksiz ulaştığı doğrulanamadı ve kullanıcıları {destino} örneğine kopyalanamadı. Tablolarını, görünümlerini ve yordamlarını dokunulmayan {origen} üzerindekilerle karşılaştırın ve projenin kullandığı kullanıcıyı {destino} üzerinde oluşturun.',
+      'Veritabanının eksiksiz ulaştığı doğrulanamadı ve kullanıcıları {destino} örneğine kopyalanamadı. MySQL ve MariaDB’de yordamları, tetikleyicileri ve olayları da kopyalanmadı: dokunulmayan {origen} üzerinde duruyorlar. Tablolarını, görünümlerini ve yordamlarını dokunulmayan {origen} üzerindekilerle karşılaştırın ve projenin kullandığı kullanıcıyı {destino} üzerinde oluşturun.',
     'traslado.con_definer':
       'DEFINER içeren görünümler, yordamlar veya tetikleyiciler var ve kullanıcılar {destino} örneğine kopyalanmaz: onları orada oluşturun veya DEFINER değerini değiştirin.',
     'traslado.proyecto_en_origen':

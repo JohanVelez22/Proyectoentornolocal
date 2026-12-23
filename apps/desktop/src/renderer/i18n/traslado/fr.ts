@@ -56,7 +56,7 @@ export const trasladoFr: TextosTraslado = {
         'La base était aussi utilisée par les utilisateurs {lista}, qui n’existent pas sur {destino} : seul le propriétaire de chaque base est copié. Pour qu’ils puissent se reconnecter, créez-les là-bas avec leur mot de passe ({sql}) et accordez-leur de nouveau leurs privilèges avec GRANT.',
     },
     'traslado.sin_comprobar':
-      'Impossible de vérifier que la base est arrivée complète ni de copier ses utilisateurs vers {destino}. Comparez ses tables, vues et routines avec celles de {origen}, qui n’a pas été modifiée, et créez sur {destino} l’utilisateur dont le projet se sert.',
+      'Impossible de vérifier que la base est arrivée complète ni de copier ses utilisateurs vers {destino}. Avec MySQL et MariaDB, ses routines, déclencheurs et événements n’ont pas non plus été copiés : ils restent sur {origen}, qui n’a pas été modifiée. Comparez ses tables, vues et routines avec celles de {origen}, qui n’a pas été modifiée, et créez sur {destino} l’utilisateur dont le projet se sert.',
     'traslado.con_definer':
       'Elle contient des vues, routines ou déclencheurs avec DEFINER, et les utilisateurs ne sont pas copiés vers {destino} : créez-les là-bas ou changez le DEFINER.',
     'traslado.proyecto_en_origen':

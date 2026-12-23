@@ -56,7 +56,7 @@ export const trasladoNl: TextosTraslado = {
         'De database werd ook gebruikt door de gebruikers {lista}, die niet bestaan op {destino}: alleen de eigenaar van elke database wordt gekopieerd. Om ze weer te laten inloggen maakt u ze daar aan met hun wachtwoord ({sql}) en geeft u hun rechten opnieuw met GRANT.',
     },
     'traslado.sin_comprobar':
-      'Er kon niet worden gecontroleerd of de database volledig is aangekomen, en de gebruikers konden niet naar {destino} worden gekopieerd. Vergelijk de tabellen, views en routines met die op {origen}, waaraan niets is gewijzigd, en maak op {destino} de gebruiker aan die het project gebruikt.',
+      'Er kon niet worden gecontroleerd of de database volledig is aangekomen, en de gebruikers konden niet naar {destino} worden gekopieerd. Bij MySQL en MariaDB zijn ook de routines, triggers en events niet gekopieerd: ze staan nog op {origen}, waaraan niets is gewijzigd. Vergelijk de tabellen, views en routines met die op {origen}, waaraan niets is gewijzigd, en maak op {destino} de gebruiker aan die het project gebruikt.',
     'traslado.con_definer':
       'Bevat views, routines of triggers met DEFINER, en gebruikers worden niet naar {destino} gekopieerd: maak ze daar aan of wijzig de DEFINER.',
     'traslado.proyecto_en_origen':

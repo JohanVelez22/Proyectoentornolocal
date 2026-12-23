@@ -56,7 +56,7 @@ export const trasladoZh: TextosTraslado = {
         '该数据库还被用户 {lista} 使用，而 {destino} 上不存在这些用户：只会复制每个数据库的所有者。要让其重新登录，请在那里用各自的密码创建（{sql}），并用 GRANT 重新授予权限。',
     },
     'traslado.sin_comprobar':
-      '无法确认数据库是否完整到达，也无法将其用户复制到 {destino}。请将其表、视图和例程与未被改动的 {origen} 上的进行比较，并在 {destino} 上创建项目所用的用户。',
+      '无法确认数据库是否完整到达，也无法将其用户复制到 {destino}。在 MySQL 和 MariaDB 中，其例程、触发器和事件也未复制：它们仍在未被改动的 {origen} 上。请将其表、视图和例程与未被改动的 {origen} 上的进行比较，并在 {destino} 上创建项目所用的用户。',
     'traslado.con_definer':
       '其中有带 DEFINER 的视图、例程或触发器，而用户不会复制到 {destino}：请在那里创建这些用户或修改 DEFINER。',
     'traslado.proyecto_en_origen':

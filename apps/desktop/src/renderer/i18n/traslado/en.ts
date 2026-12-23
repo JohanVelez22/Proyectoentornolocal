@@ -56,7 +56,7 @@ export const trasladoEn: TextosTraslado = {
         'The database was also used by the users {lista}, which do not exist on {destino}: only the owner of each database is copied. To let them connect again, create them there with their passwords ({sql}) and grant their privileges again with GRANT.',
     },
     'traslado.sin_comprobar':
-      'Could not check that the database arrived complete or copy its users to {destino}. Compare its tables, views and routines with those on {origen}, which was not touched, and create on {destino} the user the project uses.',
+      'Could not check that the database arrived complete or copy its users to {destino}. In MySQL and MariaDB its routines, triggers and events were not copied either: they are still on {origen}, which was not touched. Compare its tables, views and routines with those on {origen}, which was not touched, and create on {destino} the user the project uses.',
     'traslado.con_definer':
       'It has views, routines or triggers with DEFINER, and users are not copied to {destino}: create them there or change the DEFINER.',
     'traslado.proyecto_en_origen':
