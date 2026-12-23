@@ -20,7 +20,7 @@ Servidor web, PHP, bases de datos, HTTPS, túneles, correo de prueba e IA, sin c
 https://github.com/user-attachments/assets/3cdf855a-0c09-4458-a973-e52a4d85513e
 
 <p align="center">
-  Video de presentación (49 segundos) · <a href="docs/video/WolfCore-Dev-vertical.mp4">Versión vertical para el teléfono</a> · Voz: Microsoft Azure (Alonso)
+  Video de presentación (49 segundos) · Voz: Microsoft Azure (Alonso)
 </p>
 
 ![Pantalla de Inicio: servicios encendidos, proyectos, rendimiento del equipo y procesos](docs/capturas/inicio.png)
