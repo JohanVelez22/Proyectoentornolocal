@@ -78,7 +78,8 @@ export const r19En: TextosR19 = {
       'Connect your account to see how your repositories are doing. It only reads: nothing is published without your confirmation.',
     buscar: 'Search repositories',
     seguir: 'Follow',
-    seguirAyuda: 'Follow any repository: type owner/name or paste its address.',
+    seguirAyuda:
+      'Search any repository: type owner/name, paste its address or a few words, and choose which one to follow.',
     dejar: 'Unfollow',
     siguiendo: 'Following',
     perdido: (repo: string): string =>
@@ -121,6 +122,27 @@ export const r19En: TextosR19 = {
       visitas: 'Visits (14 days)',
     },
     visitantes: (n: number): string => (n === 1 ? '1 person' : `${n} different people`),
+    cifraAyuda: {
+      estrellas: 'See who starred it',
+      descargas: 'See the releases and their downloads',
+      problemas: 'See the open issues',
+      propuestas: 'See the open pull requests',
+      copias: 'See the forks on GitHub',
+      observadores: 'See who watches it on GitHub',
+      visitas: 'See the traffic on GitHub',
+    },
+    tipoFiltro: {
+      titulo: 'Type',
+      todos: 'All',
+      problemas: 'Issues',
+      propuestas: 'Pull requests',
+    },
+    buscarRepo: 'Search',
+    encontrado: {
+      titulo: 'Repository found',
+      texto: 'This is the repository. Press “Follow” to add it to your list:',
+      resultados: 'Results',
+    },
     pestanas: {
       conversaciones: 'Issues and pull requests',
       cambios: 'Changes',

@@ -5,6 +5,7 @@ import {
   esGpuIntegrada,
   interpretarEquipo,
   interpretarNvidiaSmi,
+  memoria,
   rutasNvidiaSmi,
   scriptNvidiaSmi,
 } from '../src/plataforma/equipoWin';
@@ -20,6 +21,10 @@ const SALIDA = JSON.stringify({
   },
   cpu: [{ nombre: '  AMD Ryzen 7 5800H with Radeon Graphics   ', nucleos: 8, hilos: 16 }],
   ram: { totalKb: 16_000_000, libreKb: 6_000_000 },
+  mem: [
+    { tipo: 34, mhz: 5200, vel: 5600 },
+    { tipo: 34, mhz: 4800, vel: 5600 },
+  ],
   placa: { fabricante: 'LENOVO', modelo: 'LNVNB161216' },
   sistema: { fabricante: 'LENOVO', modelo: '82K2' },
   gpus: [
@@ -53,7 +58,13 @@ describe('interpretarEquipo (salida de PowerShell)', () => {
       nucleos: 8,
       hilos: 16,
     });
-    expect(e.ram).toEqual({ totalBytes: 16_000_000 * 1024, libreBytes: 6_000_000 * 1024 });
+    expect(e.ram).toEqual({
+      totalBytes: 16_000_000 * 1024,
+      libreBytes: 6_000_000 * 1024,
+      tipo: 'DDR5',
+      mhz: 4800,
+      modulos: 2,
+    });
     expect(e.placa).toEqual({ fabricante: 'LENOVO', modelo: 'LNVNB161216' });
     expect(e.gpus[0]).toEqual({
       nombre: 'NVIDIA GeForce RTX 3060 Laptop GPU',
@@ -61,6 +72,20 @@ describe('interpretarEquipo (salida de PowerShell)', () => {
       origenVram: 'registro',
     });
     expect(e.gpus[1]!.vramBytes).toBe(512 * 1024 * 1024);
+  });
+
+  it('memoria: el tipo SMBIOS se traduce y lo dudoso queda en null', () => {
+    expect(memoria([{ tipo: 26, mhz: 3200 }])).toEqual({ tipo: 'DDR4', mhz: 3200, modulos: 1 });
+    // Tipos distintos o desconocidos: no se adivina. Sin velocidad configurada, la nominal.
+    expect(memoria([{ tipo: 26 }, { tipo: 34, vel: 5600 }])).toEqual({
+      tipo: null,
+      mhz: 5600,
+      modulos: 2,
+    });
+    expect(memoria([{ tipo: 0, mhz: 0 }])).toEqual({ tipo: null, mhz: null, modulos: 1 });
+    expect(memoria(undefined)).toEqual({ tipo: null, mhz: null, modulos: null });
+    expect(SCRIPT_EQUIPO).toContain('Win32_PhysicalMemory');
+    expect(SCRIPT_EQUIPO).not.toMatch(/SerialNumber|PartNumber/);
   });
 
   it('el tipo de disco es NVMe, SSD o HDD solo cuando el sistema lo declara', () => {

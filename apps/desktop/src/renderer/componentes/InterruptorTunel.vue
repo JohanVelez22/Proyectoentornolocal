@@ -67,40 +67,44 @@ function cambiar(valor: boolean): void {
 
 <template>
   <div class="tunel" :class="`fase-${fase}`">
-    <NTooltip :disabled="!bloqueo" placement="top-start">
-      <template #trigger>
-        <span class="interruptor">
-          <NSwitch
-            size="small"
-            :value="encendido"
-            :loading="fase === 'abriendo' || fase === 'cerrando'"
-            :disabled="!!bloqueo || fase === 'cerrando'"
-            :aria-label="t.interruptor(sitio.dominio)"
-            @update:value="cambiar"
-          />
-          <span class="etiqueta">{{ t.etiqueta }}</span>
-        </span>
-      </template>
-      {{ bloqueo }}
-    </NTooltip>
+    <!-- Interruptor, nombre y engranaje juntos: la descripción empieza en la misma columna que
+         la de Red local y FTP (clase común `wc-compartir-cabeza`). -->
+    <span class="wc-compartir-cabeza cabeza-tunel">
+      <NTooltip :disabled="!bloqueo" placement="top-start">
+        <template #trigger>
+          <span class="interruptor">
+            <NSwitch
+              size="small"
+              :value="encendido"
+              :loading="fase === 'abriendo' || fase === 'cerrando'"
+              :disabled="!!bloqueo || fase === 'cerrando'"
+              :aria-label="t.interruptor(sitio.dominio)"
+              @update:value="cambiar"
+            />
+            <span class="etiqueta">{{ t.etiqueta }}</span>
+          </span>
+        </template>
+        {{ bloqueo }}
+      </NTooltip>
 
-    <NTooltip>
-      <template #trigger>
-        <NButton
-          quaternary
-          circle
-          size="tiny"
-          :disabled="fase === 'abriendo' || fase === 'cerrando'"
-          :aria-label="t.opciones"
-          @click="verOpciones = true"
-        >
-          <template #icon
-            ><NIcon><Settings /></NIcon
-          ></template>
-        </NButton>
-      </template>
-      {{ t.opciones }}
-    </NTooltip>
+      <NTooltip>
+        <template #trigger>
+          <NButton
+            quaternary
+            circle
+            size="tiny"
+            :disabled="fase === 'abriendo' || fase === 'cerrando'"
+            :aria-label="t.opciones"
+            @click="verOpciones = true"
+          >
+            <template #icon
+              ><NIcon><Settings /></NIcon
+            ></template>
+          </NButton>
+        </template>
+        {{ t.opciones }}
+      </NTooltip>
+    </span>
     <DialogoTunel v-model:show="verOpciones" :sitio="sitio" />
 
     <div class="detalle" aria-live="polite">
@@ -222,6 +226,11 @@ function cambiar(valor: boolean): void {
   gap: 14px;
   min-height: 28px;
   font-size: 12.5px;
+}
+.cabeza-tunel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 .interruptor {
   display: inline-flex;

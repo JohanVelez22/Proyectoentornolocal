@@ -76,7 +76,8 @@ export const r19Hi: TextosR19 = {
       'अपने रिपॉज़िटरी का हाल देखने के लिए खाता जोड़ें। केवल पढ़ा जाता है: आपकी पुष्टि के बिना कुछ प्रकाशित नहीं होता।',
     buscar: 'रिपॉज़िटरी खोजें',
     seguir: 'फ़ॉलो करें',
-    seguirAyuda: 'कोई भी रिपॉज़िटरी फ़ॉलो करें: मालिक/नाम लिखें या पता चिपकाएँ।',
+    seguirAyuda:
+      'कोई भी रिपॉज़िटरी खोजें: मालिक/नाम लिखें, उसका पता या कुछ शब्द चिपकाएँ, और चुनें किसे फ़ॉलो करना है।',
     dejar: 'अनफ़ॉलो करें',
     siguiendo: 'फ़ॉलो कर रहे हैं',
     perdido: (repo: string): string =>
@@ -118,6 +119,27 @@ export const r19Hi: TextosR19 = {
       visitas: 'विज़िट (14 दिन)',
     },
     visitantes: (n: number): string => (n === 1 ? '1 व्यक्ति' : `${n} अलग लोग`),
+    cifraAyuda: {
+      estrellas: 'देखें किसने स्टार दिया',
+      descargas: 'वर्ज़न और उनके डाउनलोड देखें',
+      problemas: 'खुली समस्याएँ देखें',
+      propuestas: 'खुले प्रस्ताव देखें',
+      copias: 'GitHub पर फ़ोर्क देखें',
+      observadores: 'GitHub पर देखें कौन इसे देख रहा है',
+      visitas: 'GitHub पर ट्रैफ़िक देखें',
+    },
+    tipoFiltro: {
+      titulo: 'प्रकार',
+      todos: 'सभी',
+      problemas: 'समस्याएँ',
+      propuestas: 'प्रस्ताव',
+    },
+    buscarRepo: 'खोजें',
+    encontrado: {
+      titulo: 'रिपॉज़िटरी मिली',
+      texto: 'यही रिपॉज़िटरी है। इसे अपनी सूची में जोड़ने के लिए «फ़ॉलो करें» दबाएँ:',
+      resultados: 'परिणाम',
+    },
     pestanas: {
       conversaciones: 'समस्याएँ और प्रस्ताव',
       cambios: 'बदलाव',

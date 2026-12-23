@@ -78,7 +78,8 @@ export const r19Nl: TextosR19 = {
       "Verbind uw account om te zien hoe het met uw repository's gaat. Alleen lezen: er wordt niets gepubliceerd zonder uw bevestiging.",
     buscar: "Repository's zoeken",
     seguir: 'Volgen',
-    seguirAyuda: 'Volg elke repository: typ eigenaar/naam of plak het adres.',
+    seguirAyuda:
+      'Zoek een repository: typ eigenaar/naam, plak het adres of een paar woorden en kies welke u volgt.',
     dejar: 'Niet meer volgen',
     siguiendo: 'Gevolgd',
     perdido: (repo: string): string =>
@@ -122,6 +123,27 @@ export const r19Nl: TextosR19 = {
       visitas: 'Bezoeken (14 dagen)',
     },
     visitantes: (n: number): string => (n === 1 ? '1 persoon' : `${n} verschillende personen`),
+    cifraAyuda: {
+      estrellas: 'Bekijk wie een ster gaf',
+      descargas: 'Bekijk de versies en hun downloads',
+      problemas: 'Bekijk de open issues',
+      propuestas: 'Bekijk de open pull requests',
+      copias: 'Bekijk de forks op GitHub',
+      observadores: 'Bekijk wie het volgt op GitHub',
+      visitas: 'Bekijk het verkeer op GitHub',
+    },
+    tipoFiltro: {
+      titulo: 'Soort',
+      todos: 'Alles',
+      problemas: 'Issues',
+      propuestas: 'Pull requests',
+    },
+    buscarRepo: 'Zoeken',
+    encontrado: {
+      titulo: 'Repository gevonden',
+      texto: 'Dit is de repository. Klik op „Volgen” om hem aan uw lijst toe te voegen:',
+      resultados: 'Resultaten',
+    },
     pestanas: {
       conversaciones: 'Problemen en voorstellen',
       cambios: 'Wijzigingen',

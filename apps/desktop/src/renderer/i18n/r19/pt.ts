@@ -76,7 +76,8 @@ export const r19Pt: TextosR19 = {
       'Conecte sua conta para ver como vão seus repositórios. Apenas consulta: nada é publicado sem a sua confirmação.',
     buscar: 'Buscar nos repositórios',
     seguir: 'Seguir',
-    seguirAyuda: 'Siga qualquer repositório: escreva dono/nome ou cole o endereço.',
+    seguirAyuda:
+      'Busque qualquer repositório: digite dono/nome, cole o endereço ou algumas palavras e escolha qual seguir.',
     dejar: 'Deixar de seguir',
     siguiendo: 'Seguindo',
     perdido: (repo: string): string =>
@@ -120,6 +121,27 @@ export const r19Pt: TextosR19 = {
       visitas: 'Visitas (14 dias)',
     },
     visitantes: (n: number): string => (n === 1 ? '1 pessoa' : `${n} pessoas diferentes`),
+    cifraAyuda: {
+      estrellas: 'Ver quem deu estrela',
+      descargas: 'Ver as versões e seus downloads',
+      problemas: 'Ver os problemas abertos',
+      propuestas: 'Ver as propostas abertas',
+      copias: 'Ver as cópias no GitHub',
+      observadores: 'Ver quem acompanha no GitHub',
+      visitas: 'Ver o tráfego no GitHub',
+    },
+    tipoFiltro: {
+      titulo: 'Tipo',
+      todos: 'Tudo',
+      problemas: 'Problemas',
+      propuestas: 'Propostas',
+    },
+    buscarRepo: 'Buscar',
+    encontrado: {
+      titulo: 'Repositório encontrado',
+      texto: 'Este é o repositório. Clique em «Seguir» para tê-lo na sua lista:',
+      resultados: 'Resultados',
+    },
     pestanas: {
       conversaciones: 'Problemas e propostas',
       cambios: 'Mudanças',

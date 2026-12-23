@@ -76,7 +76,8 @@ export const r19Tr: TextosR19 = {
       'Depolarınızın durumunu görmek için hesabınızı bağlayın. Yalnızca okunur: onayınız olmadan hiçbir şey yayımlanmaz.',
     buscar: 'Depolarda ara',
     seguir: 'Takip et',
-    seguirAyuda: 'Herhangi bir depoyu takip edin: sahip/ad yazın veya adresini yapıştırın.',
+    seguirAyuda:
+      'Herhangi bir depoyu arayın: sahip/ad yazın, adresini ya da birkaç kelime yapıştırın ve hangisini takip edeceğinizi seçin.',
     dejar: 'Takibi bırak',
     siguiendo: 'Takip ediliyor',
     perdido: (repo: string): string =>
@@ -119,6 +120,27 @@ export const r19Tr: TextosR19 = {
       visitas: 'Ziyaret (14 gün)',
     },
     visitantes: (n: number): string => `${n} farklı kişi`,
+    cifraAyuda: {
+      estrellas: 'Kimin yıldız verdiğini gör',
+      descargas: 'Sürümleri ve indirmelerini gör',
+      problemas: 'Açık sorunları gör',
+      propuestas: 'Açık önerileri gör',
+      copias: 'GitHub’da çatalları gör',
+      observadores: 'GitHub’da izleyenleri gör',
+      visitas: 'GitHub’da trafiği gör',
+    },
+    tipoFiltro: {
+      titulo: 'Tür',
+      todos: 'Tümü',
+      problemas: 'Sorunlar',
+      propuestas: 'Öneriler',
+    },
+    buscarRepo: 'Ara',
+    encontrado: {
+      titulo: 'Depo bulundu',
+      texto: 'Depo bu. Listenize eklemek için «Takip et»e basın:',
+      resultados: 'Sonuçlar',
+    },
     pestanas: {
       conversaciones: 'Sorunlar ve öneriler',
       cambios: 'Değişiklikler',

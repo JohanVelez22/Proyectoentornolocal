@@ -153,11 +153,25 @@ describe('sugerencias', () => {
       termino: 'acme/no-existe',
       repos: [],
     });
-    expect(m.llamadas.map((l) => (l.entrada['variables'] as Json)['q'])).toEqual([
+    expect(
+      m.llamadas.map((l) => (l.entrada['variables'] as Json)['q']).filter((q) => q !== undefined),
+    ).toEqual([
       'user:vuejs sort:updated',
       'laravel jobs sort:stars',
       'no-existe in:name sort:stars',
     ]);
+  });
+
+  it('un repositorio que existe se devuelve solo, para elegir seguirlo (no se sigue aún)', async () => {
+    const m = montar((l) => {
+      const v = l.entrada['variables'] as Json;
+      return v['o'] === 'vuejs' ? { datos: { data: { repository: repo('vuejs/pinia') } } } : {};
+    });
+    expect(await m.s.sugerencias('https://github.com/vuejs/pinia')).toMatchObject({
+      motivo: 'repo',
+      termino: 'vuejs/pinia',
+      repos: [{ repo: 'vuejs/pinia' }],
+    });
   });
 
   it('lo que no se entiende no consulta a GitHub', async () => {

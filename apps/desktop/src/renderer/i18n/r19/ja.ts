@@ -77,7 +77,8 @@ export const r19Ja: TextosR19 = {
       'アカウントを接続すると、リポジトリの状況を確認できます。閲覧のみで、確認なしに公開されることはありません。',
     buscar: 'リポジトリを検索',
     seguir: 'フォロー',
-    seguirAyuda: '任意のリポジトリをフォロー：所有者/名前 を入力するか、アドレスを貼り付けます。',
+    seguirAyuda:
+      '任意のリポジトリを検索：所有者/名前、アドレス、またはキーワードを入力し、フォローするものを選びます。',
     dejar: 'フォロー解除',
     siguiendo: 'フォロー中',
     perdido: (repo: string): string =>
@@ -121,6 +122,27 @@ export const r19Ja: TextosR19 = {
       visitas: '訪問数（14 日間）',
     },
     visitantes: (n: number): string => `${n} 人の訪問者`,
+    cifraAyuda: {
+      estrellas: 'スターを付けた人を見る',
+      descargas: 'リリースとダウンロード数を見る',
+      problemas: '未解決の Issue を見る',
+      propuestas: '未完了のプルリクエストを見る',
+      copias: 'GitHub でフォークを見る',
+      observadores: 'GitHub でウォッチしている人を見る',
+      visitas: 'GitHub でトラフィックを見る',
+    },
+    tipoFiltro: {
+      titulo: '種類',
+      todos: 'すべて',
+      problemas: 'Issue',
+      propuestas: 'プルリクエスト',
+    },
+    buscarRepo: '検索',
+    encontrado: {
+      titulo: 'リポジトリが見つかりました',
+      texto: 'このリポジトリです。「フォロー」を押すと一覧に追加されます:',
+      resultados: '結果',
+    },
     pestanas: {
       conversaciones: '問題と提案',
       cambios: '変更',

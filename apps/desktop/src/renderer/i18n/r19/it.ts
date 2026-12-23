@@ -77,7 +77,8 @@ export const r19It: TextosR19 = {
       'Colleghi il suo account per vedere come vanno i repository. Sola lettura: nulla viene pubblicato senza la sua conferma.',
     buscar: 'Cerca tra i repository',
     seguir: 'Segui',
-    seguirAyuda: "Segua qualsiasi repository: scriva proprietario/nome o incolli l'indirizzo.",
+    seguirAyuda:
+      'Cerca qualsiasi repository: scrivi proprietario/nome, incolla il suo indirizzo o qualche parola e scegli quale seguire.',
     dejar: 'Smetti di seguire',
     siguiendo: 'Seguito',
     perdido: (repo: string): string =>
@@ -121,6 +122,27 @@ export const r19It: TextosR19 = {
       visitas: 'Visite (14 giorni)',
     },
     visitantes: (n: number): string => (n === 1 ? '1 persona' : `${n} persone diverse`),
+    cifraAyuda: {
+      estrellas: 'Vedi chi ha messo una stella',
+      descargas: 'Vedi le versioni e i loro download',
+      problemas: 'Vedi i problemi aperti',
+      propuestas: 'Vedi le proposte aperte',
+      copias: 'Vedi le copie su GitHub',
+      observadores: 'Vedi chi lo osserva su GitHub',
+      visitas: 'Vedi il traffico su GitHub',
+    },
+    tipoFiltro: {
+      titulo: 'Tipo',
+      todos: 'Tutto',
+      problemas: 'Problemi',
+      propuestas: 'Proposte',
+    },
+    buscarRepo: 'Cerca',
+    encontrado: {
+      titulo: 'Repository trovato',
+      texto: 'Ecco il repository. Premi «Segui» per aggiungerlo alla tua lista:',
+      resultados: 'Risultati',
+    },
     pestanas: {
       conversaciones: 'Problemi e proposte',
       cambios: 'Modifiche',

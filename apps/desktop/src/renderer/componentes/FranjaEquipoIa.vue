@@ -25,6 +25,12 @@ const detalleGpu = computed(() => {
   if (!g) return '';
   return g.vramBytes ? rellenar(te.vram, { v: formatearTamano(g.vramBytes) }) : '';
 });
+/** «DDR5 · 5200 MHz» debajo de la cantidad de memoria, cuando el sistema lo dice. */
+const detalleRam = computed(() =>
+  [props.equipo.ramTipo, props.equipo.ramMhz ? `${props.equipo.ramMhz} MHz` : null]
+    .filter((x): x is string => !!x)
+    .join(' · '),
+);
 const valorCpu = computed(() => props.equipo.cpu?.modelo ?? sinDato);
 const detalleCpu = computed(() => {
   const c = props.equipo.cpu;
@@ -83,6 +89,9 @@ const detalleDisco = computed(() => {
           <strong class="ficha-valor" data-testid="equipo-ram">
             {{ equipo.ramBytes ? formatearTamano(equipo.ramBytes) : sinDato }}
           </strong>
+          <span v-if="detalleRam" class="ficha-detalle" data-testid="equipo-ram-detalle">{{
+            detalleRam
+          }}</span>
         </div>
       </li>
       <li class="ficha wc-tarjeta-tema wc-tarjeta-tema--fija">

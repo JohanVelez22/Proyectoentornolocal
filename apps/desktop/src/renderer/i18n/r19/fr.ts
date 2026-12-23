@@ -79,7 +79,8 @@ export const r19Fr: TextosR19 = {
       "Connectez votre compte pour voir comment vont vos dépôts. Lecture seule : rien n'est publié sans votre confirmation.",
     buscar: 'Rechercher un dépôt',
     seguir: 'Suivre',
-    seguirAyuda: "Suivez n'importe quel dépôt : saisissez propriétaire/nom ou collez son adresse.",
+    seguirAyuda:
+      'Cherchez n’importe quel dépôt : tapez propriétaire/nom, collez son adresse ou quelques mots, puis choisissez lequel suivre.',
     dejar: 'Ne plus suivre',
     siguiendo: 'Suivi',
     perdido: (repo: string): string =>
@@ -123,6 +124,27 @@ export const r19Fr: TextosR19 = {
       visitas: 'Visites (14 jours)',
     },
     visitantes: (n: number): string => (n === 1 ? '1 personne' : `${n} personnes différentes`),
+    cifraAyuda: {
+      estrellas: 'Voir qui l’a mis en favori',
+      descargas: 'Voir les versions et leurs téléchargements',
+      problemas: 'Voir les problèmes ouverts',
+      propuestas: 'Voir les propositions ouvertes',
+      copias: 'Voir les copies sur GitHub',
+      observadores: 'Voir qui le suit sur GitHub',
+      visitas: 'Voir le trafic sur GitHub',
+    },
+    tipoFiltro: {
+      titulo: 'Type',
+      todos: 'Tout',
+      problemas: 'Problèmes',
+      propuestas: 'Propositions',
+    },
+    buscarRepo: 'Rechercher',
+    encontrado: {
+      titulo: 'Dépôt trouvé',
+      texto: 'Voici le dépôt. Cliquez sur « Suivre » pour l’ajouter à votre liste :',
+      resultados: 'Résultats',
+    },
     pestanas: {
       conversaciones: 'Problèmes et propositions',
       cambios: 'Changements',

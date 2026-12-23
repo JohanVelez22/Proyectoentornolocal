@@ -30,7 +30,16 @@ export interface DiscoEquipo {
 export interface InfoEquipo {
   so: { nombre: string | null; version: string | null; compilacion: string | null };
   cpu: { modelo: string | null; nucleos: number | null; hilos: number | null };
-  ram: { totalBytes: number | null; libreBytes: number | null };
+  ram: {
+    totalBytes: number | null;
+    libreBytes: number | null;
+    /** DDR4, DDR5, LPDDR5…, por el tipo SMBIOS de los módulos (solo Windows; null = no se sabe). */
+    tipo?: string | null;
+    /** Velocidad configurada de los módulos, en MHz (MT/s), la más baja si difieren. */
+    mhz?: number | null;
+    /** Cuántos módulos hay instalados. */
+    modulos?: number | null;
+  };
   gpus: GpuEquipo[];
   discos: DiscoEquipo[];
   placa: { fabricante: string | null; modelo: string | null };

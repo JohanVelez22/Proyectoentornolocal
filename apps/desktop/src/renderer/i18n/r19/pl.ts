@@ -77,7 +77,8 @@ export const r19Pl: TextosR19 = {
       'Połącz konto, aby zobaczyć, jak radzą sobie Twoje repozytoria. Tylko odczyt: nic nie zostanie opublikowane bez Twojego potwierdzenia.',
     buscar: 'Szukaj repozytorium',
     seguir: 'Obserwuj',
-    seguirAyuda: 'Obserwuj dowolne repozytorium: wpisz właściciel/nazwa lub wklej adres.',
+    seguirAyuda:
+      'Wyszukaj dowolne repozytorium: wpisz właściciel/nazwa, wklej adres lub kilka słów i wybierz, które obserwować.',
     dejar: 'Przestań obserwować',
     siguiendo: 'Obserwowane',
     perdido: (repo: string): string =>
@@ -121,6 +122,27 @@ export const r19Pl: TextosR19 = {
       visitas: 'Wizyty (14 dni)',
     },
     visitantes: (n: number): string => `Różne osoby: ${n}`,
+    cifraAyuda: {
+      estrellas: 'Zobacz, kto dał gwiazdkę',
+      descargas: 'Zobacz wersje i ich pobrania',
+      problemas: 'Zobacz otwarte zgłoszenia',
+      propuestas: 'Zobacz otwarte propozycje',
+      copias: 'Zobacz forki na GitHubie',
+      observadores: 'Zobacz obserwujących na GitHubie',
+      visitas: 'Zobacz ruch na GitHubie',
+    },
+    tipoFiltro: {
+      titulo: 'Rodzaj',
+      todos: 'Wszystko',
+      problemas: 'Zgłoszenia',
+      propuestas: 'Propozycje',
+    },
+    buscarRepo: 'Szukaj',
+    encontrado: {
+      titulo: 'Znaleziono repozytorium',
+      texto: 'To jest to repozytorium. Kliknij „Obserwuj”, aby dodać je do listy:',
+      resultados: 'Wyniki',
+    },
     pestanas: {
       conversaciones: 'Problemy i propozycje',
       cambios: 'Zmiany',

@@ -56,6 +56,9 @@ export interface EntradaExplorador {
 
 export interface ResumenEquipoExplorador {
   ramBytes: number | null;
+  /** Tipo (DDR4, DDR5…) y velocidad en MHz de la memoria; null si el sistema no lo dice. */
+  ramTipo?: string | null;
+  ramMhz?: number | null;
   gpu: { nombre: string; vramBytes: number | null; integrada: boolean } | null;
   /** Espacio libre de la unidad donde se guardan los modelos. */
   libreBytes: number | null;
@@ -80,6 +83,9 @@ export function resumenEquipo(
   const g = dedicadas[0] ?? equipo.gpus[0] ?? null;
   return {
     ramBytes: equipo.ram.totalBytes,
+    ...(equipo.ram.tipo || equipo.ram.mhz
+      ? { ramTipo: equipo.ram.tipo ?? null, ramMhz: equipo.ram.mhz ?? null }
+      : {}),
     gpu: g ? { nombre: g.nombre, vramBytes: g.vramBytes, integrada: g.integrada === true } : null,
     libreBytes,
     cpu: { ...equipo.cpu },

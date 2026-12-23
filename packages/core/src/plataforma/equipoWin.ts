@@ -39,6 +39,10 @@ export const SCRIPT_EQUIPO = [
   '  if ($v -is [byte[]]) { if ($v.Length -eq 8) { $v = [BitConverter]::ToUInt64($v, 0) } else { $v = $null } }',
   '  if ($p.DriverDesc) { [pscustomobject]@{ nombre = [string]$p.DriverDesc; vram = $v } }',
   '})',
+  // Tipo y velocidad de la memoria: solo esos dos números y la capacidad, nunca el número de serie.
+  '$mem = @(Get-CimInstance -ClassName Win32_PhysicalMemory | ForEach-Object {',
+  '  [pscustomobject]@{ tipo = $_.SMBIOSMemoryType; mhz = $_.ConfiguredClockSpeed; vel = $_.Speed }',
+  '})',
   '$tipos = @{}',
   'try {',
   '  $fis = @{}',
@@ -53,6 +57,7 @@ export const SCRIPT_EQUIPO = [
   '  so = [pscustomobject]@{ caption = [string]$so.Caption; version = [string]$so.Version; build = [string]$so.BuildNumber }',
   '  cpu = $cpu',
   '  ram = [pscustomobject]@{ totalKb = $so.TotalVisibleMemorySize; libreKb = $so.FreePhysicalMemory }',
+  '  mem = $mem',
   '  placa = [pscustomobject]@{ fabricante = [string]$pl.Manufacturer; modelo = [string]$pl.Product }',
   '  sistema = [pscustomobject]@{ fabricante = [string]$sis.Manufacturer; modelo = [string]$sis.Model }',
   '  gpus = $gpus',
@@ -206,6 +211,41 @@ export function interpretarNvidiaSmi(stdout: string): GpuNvidia[] {
   return res;
 }
 
+/** Tipos SMBIOS de memoria (tabla 17 de la especificación) que se ven en equipos de hoy. */
+const TIPO_SMBIOS: Record<number, string> = {
+  20: 'DDR',
+  21: 'DDR2',
+  24: 'DDR3',
+  26: 'DDR4',
+  27: 'LPDDR',
+  28: 'LPDDR2',
+  29: 'LPDDR3',
+  30: 'LPDDR4',
+  34: 'DDR5',
+  35: 'LPDDR5',
+};
+
+/** Tipo, velocidad y número de módulos; lo que no se entiende queda en null. */
+export function memoria(v: unknown): {
+  tipo: string | null;
+  mhz: number | null;
+  modulos: number | null;
+} {
+  const mods = lista(v).map(objeto);
+  if (mods.length === 0) return { tipo: null, mhz: null, modulos: null };
+  const tipos = new Set(
+    mods.map((m) => TIPO_SMBIOS[entero(m['tipo']) ?? -1]).filter((x): x is string => !!x),
+  );
+  const velocidades = mods
+    .map((m) => entero(m['mhz']) || entero(m['vel']))
+    .filter((n): n is number => n !== null && n >= 100 && n <= 20_000);
+  return {
+    tipo: tipos.size === 1 ? [...tipos][0]! : null,
+    mhz: velocidades.length ? Math.min(...velocidades) : null,
+    modulos: mods.length,
+  };
+}
+
 /**
  * Interpreta la salida JSON de `SCRIPT_EQUIPO`. Lo que no se entiende queda en `null` y nada
  * lanza. Solo se copian los campos conocidos (lo demás se ignora), así un identificador que
@@ -244,7 +284,12 @@ export function interpretarEquipo(stdout: string, nvidia: GpuNvidia[] = []): Inf
     const n = numero(v);
     return n === null ? null : n * 1024;
   };
-  e.ram = { totalBytes: kb(ram['totalKb']), libreBytes: kb(ram['libreKb']) };
+  const mem = memoria(d['mem']);
+  e.ram = {
+    totalBytes: kb(ram['totalKb']),
+    libreBytes: kb(ram['libreKb']),
+    ...(mem.modulos === null ? {} : mem),
+  };
 
   const placa = objeto(d['placa']);
   const sistema = objeto(d['sistema']);

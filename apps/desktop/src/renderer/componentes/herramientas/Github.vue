@@ -12,6 +12,7 @@ import {
   GitPullRequestOutline,
   OpenOutline,
   Refresh,
+  Search,
   StarOutline,
 } from '@vicons/ionicons5';
 import {
@@ -117,6 +118,8 @@ const textoSugerencias = computed(() => {
   if (!s) return '';
   const x = t.sugerencias;
   switch (s.motivo) {
+    case 'repo':
+      return t.encontrado.texto;
     case 'tema':
       return x.tema(s.termino);
     case 'cuenta':
@@ -148,6 +151,25 @@ async function seguirRepo(texto: string): Promise<boolean> {
     return false;
   }
 }
+/**
+ * «Buscar»: lo escrito nunca se sigue de una vez. Si es un repositorio que existe, aparece solo;
+ * si es un tema, una cuenta o unas palabras, sus resultados. En la lista se elige cuál seguir.
+ */
+async function buscarRepo(): Promise<void> {
+  const texto = seguir.value.trim();
+  if (!texto) return;
+  sugerencias.value =
+    (await ejecutar('sugerencias', () => api().github.sugerencias(texto))) ?? null;
+}
+/** Los que ya están en la lista (propios o seguidos) no se ofrecen otra vez. */
+const yaEnLista = (r: string): boolean =>
+  (tablero.value?.repos ?? []).some((x) => x.repo.toLowerCase() === r.toLowerCase());
+const tituloSugerencias = computed(() => {
+  const m = sugerencias.value?.motivo;
+  if (m === 'repo') return t.encontrado.titulo;
+  if (m === 'no_encontrado' || m === 'invalido') return t.sugerencias.titulo;
+  return t.encontrado.resultados;
+});
 const siguiendo = ref(false);
 async function empezarASeguir(texto = seguir.value): Promise<void> {
   if (siguiendo.value) return;
@@ -174,6 +196,7 @@ async function abrirRepo(r: string, forzar = false): Promise<void> {
     detalle.value = null;
     pestana.value = 'conversaciones';
     estado.value = 'abiertos';
+    tipo.value = 'todos';
   }
   repo.value = r;
   hilo.value = null;
@@ -206,15 +229,71 @@ const cifras = computed(() => {
     ...(d.trafico
       ? [{ id: 'visitas', n: d.trafico.visitas, nota: t.visitantes(d.trafico.visitantes) }]
       : []),
-  ] as { id: keyof typeof t.cifras; n: number; nota: string }[];
+  ] as { id: IdCifra; n: number; nota: string }[];
 });
+
+type IdCifra = keyof typeof t.cifras;
+/** Cada cifra con su color: la misma idea que las tarjetas de Inicio, para leerlas de un vistazo. */
+const TONO_CIFRA: Record<IdCifra, string> = {
+  estrellas: 'aviso',
+  descargas: 'ok',
+  problemas: 'error',
+  propuestas: 'info',
+  copias: 'marca',
+  observadores: 'neutro',
+  visitas: 'info',
+};
+/** Las que no se ven aquí llevan a su página de GitHub. */
+const FUERA_CIFRA: Partial<Record<IdCifra, string>> = {
+  copias: '/forks',
+  observadores: '/watchers',
+  visitas: '/graphs/traffic',
+};
+/** Al pulsar una cifra se ve su detalle: la pestaña que la cuenta o su página de GitHub. */
+async function verCifra(id: IdCifra): Promise<void> {
+  const camino = FUERA_CIFRA[id];
+  if (camino) {
+    if (resumen.value) fuera(`${resumen.value.url}${camino}`);
+    return;
+  }
+  if (id === 'estrellas') pestana.value = 'estrellas';
+  else if (id === 'descargas') pestana.value = 'versiones';
+  else {
+    pestana.value = 'conversaciones';
+    estado.value = 'abiertos';
+    tipo.value = id === 'problemas' ? 'problema' : 'propuesta';
+  }
+  await nextTick();
+  raiz.value?.querySelector('.n-tabs')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
 
 type Estado = 'abiertos' | 'cerrados' | 'todos';
 const estado = ref<Estado>('abiertos');
+/** Problemas, propuestas o los dos. */
+type Tipo = 'todos' | 'problema' | 'propuesta';
+const tipo = ref<Tipo>('todos');
+const opcionesTipo = computed(() =>
+  (['todos', 'problema', 'propuesta'] as const).map((valor) => ({
+    valor,
+    etiqueta:
+      valor === 'todos'
+        ? t.tipoFiltro.todos
+        : valor === 'problema'
+          ? t.tipoFiltro.problemas
+          : t.tipoFiltro.propuestas,
+    conteo: (detalle.value?.conversaciones ?? []).filter(
+      (c) => (valor === 'todos' || c.tipo === valor) && pasa(estado.value, c.estado === 'abierto'),
+    ).length,
+  })),
+);
 const pasa = (e: Estado, abierto: boolean): boolean =>
   e === 'todos' || (e === 'abiertos') === abierto;
 const conversaciones = computed(() =>
-  (detalle.value?.conversaciones ?? []).filter((c) => pasa(estado.value, c.estado === 'abierto')),
+  (detalle.value?.conversaciones ?? []).filter(
+    (c) =>
+      (tipo.value === 'todos' || c.tipo === tipo.value) &&
+      pasa(estado.value, c.estado === 'abierto'),
+  ),
 );
 const opcionesEstado = computed(() =>
   (['abiertos', 'cerrados', 'todos'] as const).map((valor) => ({
@@ -298,7 +377,7 @@ onMounted(() => {
           {{ textos.acciones.actualizar }}
         </NButton>
       </div>
-      <form class="seguir" @submit.prevent="empezarASeguir()">
+      <form class="seguir" @submit.prevent="buscarRepo()">
         <label for="github-seguir" class="herr-tenue">{{ t.seguirAyuda }}</label>
         <NInputGroup>
           <NInput
@@ -311,8 +390,11 @@ onMounted(() => {
             type="success"
             ghost
             :disabled="seguir.trim() === ''"
-            :loading="siguiendo || ocupado('sugerencias')"
-            >{{ t.seguir }}</NButton
+            :loading="ocupado('sugerencias')"
+            data-github-buscar
+          >
+            <template #icon><NIcon :component="Search" /></template>
+            {{ t.buscarRepo }}</NButton
           >
         </NInputGroup>
       </form>
@@ -321,9 +403,11 @@ onMounted(() => {
         :type="
           sugerencias.motivo === 'no_encontrado' || sugerencias.motivo === 'invalido'
             ? 'warning'
-            : 'info'
+            : sugerencias.motivo === 'repo'
+              ? 'success'
+              : 'info'
         "
-        :title="t.sugerencias.titulo"
+        :title="tituloSugerencias"
         closable
         class="sugerencias"
         data-testid="github-sugerencias"
@@ -341,15 +425,27 @@ onMounted(() => {
               :aria-label="`${t.cifras.estrellas}: ${r.estrellas}`"
               ><NIcon :component="StarOutline" />{{ numero(r.estrellas) }}</span
             >
-            <NButton size="small" type="success" ghost @click="empezarASeguir(r.repo)">{{
-              t.seguir
-            }}</NButton>
+            <NTag v-if="yaEnLista(r.repo)" size="small" type="info" :bordered="false">{{
+              t.siguiendo
+            }}</NTag>
+            <NButton
+              v-else
+              size="small"
+              type="success"
+              ghost
+              :loading="siguiendo"
+              data-github-seguir
+              @click="empezarASeguir(r.repo)"
+              >{{ t.seguir }}</NButton
+            >
           </li>
         </ul>
         <p v-else-if="sugerencias.motivo !== 'invalido'" class="herr-tenue">
           {{ t.sugerencias.ninguno }}
         </p>
-        <small class="herr-tenue">{{ t.sugerencias.ejemplos }}</small>
+        <small v-if="sugerencias.motivo !== 'repo'" class="herr-tenue">{{
+          t.sugerencias.ejemplos
+        }}</small>
       </NAlert>
       <NAlert v-for="p in tablero?.perdidos ?? []" :key="p" type="warning" :show-icon="true">
         {{ t.perdido(p) }}
@@ -520,16 +616,32 @@ onMounted(() => {
       </header>
       <NSkeleton v-if="!detalle" text :repeat="8" />
       <template v-else>
-        <dl class="cifras">
-          <div v-for="c in cifras" :key="c.id" class="cifra" :data-cifra="c.id">
-            <dt>{{ t.cifras[c.id] }}</dt>
-            <dd>{{ numero(c.n) }}</dd>
-            <dd v-if="c.nota" class="nota">{{ c.nota }}</dd>
-          </div>
-        </dl>
+        <ul class="cifras">
+          <li v-for="c in cifras" :key="c.id">
+            <button
+              type="button"
+              class="cifra"
+              :class="`tono-${TONO_CIFRA[c.id]}`"
+              :data-cifra="c.id"
+              :title="t.cifraAyuda[c.id]"
+              :aria-label="`${t.cifras[c.id]}: ${numero(c.n)}. ${t.cifraAyuda[c.id]}`"
+              @click="verCifra(c.id)"
+            >
+              <span class="cifra-nombre">
+                {{ t.cifras[c.id] }}
+                <NIcon v-if="FUERA_CIFRA[c.id]" class="fuera" :component="OpenOutline" />
+              </span>
+              <span class="cifra-n">{{ numero(c.n) }}</span>
+              <span v-if="c.nota" class="nota">{{ c.nota }}</span>
+            </button>
+          </li>
+        </ul>
         <NTabs v-model:value="pestana" type="line" size="small">
           <NTabPane name="conversaciones" :tab="t.pestanas.conversaciones">
-            <Segmentos v-model="estado" :opciones="opcionesEstado" :etiqueta="t.filtro.titulo" />
+            <div class="filtros">
+              <Segmentos v-model="estado" :opciones="opcionesEstado" :etiqueta="t.filtro.titulo" />
+              <Segmentos v-model="tipo" :opciones="opcionesTipo" :etiqueta="t.tipoFiltro.titulo" />
+            </div>
             <p v-if="conversaciones.length === 0" class="herr-tenue vacio">
               {{ t.sinConversaciones }}
             </p>
@@ -762,28 +874,81 @@ onMounted(() => {
 }
 .cifras {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
   gap: var(--wc-esp-3);
   margin: 0;
+  padding: 0;
+  list-style: none;
 }
+/* Tarjeta pulsable con el color de lo que cuenta (borde, fondo suave y número). */
 .cifra {
+  --tono: var(--wc-texto-secundario);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
   padding: var(--wc-esp-3);
-  border: 1px solid var(--wc-borde-suave);
+  border: 1px solid color-mix(in srgb, var(--tono) 45%, transparent);
   border-radius: var(--wc-radio-md);
+  background: color-mix(in srgb, var(--tono) 8%, transparent);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
 }
-.cifra dt,
+.cifra:hover {
+  border-color: var(--tono);
+  background: color-mix(in srgb, var(--tono) 14%, transparent);
+}
+.cifra:focus-visible {
+  outline: 2px solid var(--tono);
+  outline-offset: 2px;
+}
+.tono-ok {
+  --tono: var(--wc-etiqueta-ok);
+}
+.tono-aviso {
+  --tono: var(--wc-etiqueta-aviso);
+}
+.tono-error {
+  --tono: var(--wc-etiqueta-error);
+}
+.tono-info {
+  /* El azul de los avisos «info» de la interfaz: se lee en tema claro y oscuro. */
+  --tono: #2080f0;
+}
+.tono-marca {
+  --tono: var(--wc-marca);
+}
+.cifra-nombre,
 .cifra .nota {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   color: var(--wc-texto-secundario);
   font-size: var(--wc-texto-xs);
 }
-.cifra dd {
-  margin: 0;
+.cifra-nombre .fuera {
+  opacity: 0.7;
+}
+.cifra-n {
   font-size: var(--wc-texto-xl);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+  color: var(--tono);
 }
-.cifra .nota {
-  font-weight: 400;
+.tono-neutro .cifra-n {
+  color: var(--wc-texto-principal);
+}
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wc-esp-2);
 }
 .filas {
   margin-top: var(--wc-esp-2);

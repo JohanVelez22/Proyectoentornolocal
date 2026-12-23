@@ -76,7 +76,8 @@ export const r19Id: TextosR19 = {
       'Hubungkan akun Anda untuk melihat kondisi repositori. Hanya membaca: tidak ada yang dipublikasikan tanpa konfirmasi Anda.',
     buscar: 'Cari repositori',
     seguir: 'Ikuti',
-    seguirAyuda: 'Ikuti repositori apa pun: ketik pemilik/nama atau tempel alamatnya.',
+    seguirAyuda:
+      'Cari repositori apa pun: ketik pemilik/nama, tempel alamatnya atau beberapa kata, lalu pilih mana yang diikuti.',
     dejar: 'Berhenti mengikuti',
     siguiendo: 'Diikuti',
     perdido: (repo: string): string =>
@@ -119,6 +120,27 @@ export const r19Id: TextosR19 = {
       visitas: 'Kunjungan (14 hari)',
     },
     visitantes: (n: number): string => `${n} orang berbeda`,
+    cifraAyuda: {
+      estrellas: 'Lihat siapa yang memberi bintang',
+      descargas: 'Lihat rilis dan unduhannya',
+      problemas: 'Lihat masalah yang terbuka',
+      propuestas: 'Lihat usulan yang terbuka',
+      copias: 'Lihat fork di GitHub',
+      observadores: 'Lihat siapa yang memantaunya di GitHub',
+      visitas: 'Lihat lalu lintas di GitHub',
+    },
+    tipoFiltro: {
+      titulo: 'Jenis',
+      todos: 'Semua',
+      problemas: 'Masalah',
+      propuestas: 'Usulan',
+    },
+    buscarRepo: 'Cari',
+    encontrado: {
+      titulo: 'Repositori ditemukan',
+      texto: 'Inilah repositorinya. Tekan «Ikuti» untuk menambahkannya ke daftar Anda:',
+      resultados: 'Hasil',
+    },
     pestanas: {
       conversaciones: 'Masalah dan usulan',
       cambios: 'Perubahan',

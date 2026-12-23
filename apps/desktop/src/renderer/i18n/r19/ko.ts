@@ -76,7 +76,8 @@ export const r19Ko: TextosR19 = {
       '계정을 연결하면 저장소 현황을 볼 수 있습니다. 조회만 하며, 확인 없이는 아무것도 게시되지 않습니다.',
     buscar: '저장소 검색',
     seguir: '팔로우',
-    seguirAyuda: '원하는 저장소를 팔로우하세요: 소유자/이름을 입력하거나 주소를 붙여 넣으세요.',
+    seguirAyuda:
+      '저장소를 검색하세요: 소유자/이름, 주소 또는 몇 단어를 입력하고 팔로우할 것을 고르세요.',
     dejar: '팔로우 취소',
     siguiendo: '팔로우 중',
     perdido: (repo: string): string =>
@@ -119,6 +120,27 @@ export const r19Ko: TextosR19 = {
       visitas: '방문(14일)',
     },
     visitantes: (n: number): string => `서로 다른 방문자 ${n}명`,
+    cifraAyuda: {
+      estrellas: '별을 준 사람 보기',
+      descargas: '릴리스와 다운로드 수 보기',
+      problemas: '열린 이슈 보기',
+      propuestas: '열린 풀 리퀘스트 보기',
+      copias: 'GitHub에서 포크 보기',
+      observadores: 'GitHub에서 지켜보는 사람 보기',
+      visitas: 'GitHub에서 트래픽 보기',
+    },
+    tipoFiltro: {
+      titulo: '종류',
+      todos: '전체',
+      problemas: '이슈',
+      propuestas: '풀 리퀘스트',
+    },
+    buscarRepo: '검색',
+    encontrado: {
+      titulo: '저장소를 찾았습니다',
+      texto: '이 저장소입니다. «팔로우»를 눌러 목록에 추가하세요:',
+      resultados: '결과',
+    },
     pestanas: {
       conversaciones: '문제와 제안',
       cambios: '변경 사항',

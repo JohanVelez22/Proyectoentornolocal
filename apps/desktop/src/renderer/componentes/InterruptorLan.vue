@@ -121,7 +121,7 @@ async function alternarFirewall(): Promise<void> {
     <div class="fila">
       <NTooltip :disabled="!bloqueo" placement="top-start">
         <template #trigger>
-          <span class="interruptor">
+          <span class="interruptor wc-compartir-cabeza">
             <NSwitch
               size="small"
               :value="activo"

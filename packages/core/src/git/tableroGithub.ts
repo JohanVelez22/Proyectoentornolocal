@@ -267,7 +267,8 @@ export function repoGithubDicho(v: unknown): string | null {
 
 /** Repositorios para elegir cuando lo escrito no era uno (un tema, una cuenta, una búsqueda). */
 export interface SugerenciasGithub {
-  motivo: 'tema' | 'cuenta' | 'busqueda' | 'no_encontrado' | 'invalido';
+  /** `repo`: lo escrito era un repositorio y existe (se enseña para elegir seguirlo). */
+  motivo: 'repo' | 'tema' | 'cuenta' | 'busqueda' | 'no_encontrado' | 'invalido';
   /** El tema, la cuenta, el texto buscado o el repositorio que no se encontró. */
   termino: string;
   repos: RepoTablero[];
@@ -486,6 +487,18 @@ export class ServicioTableroGithub {
   async sugerencias(dicho: unknown): Promise<SugerenciasGithub> {
     const e = entradaGithub(dicho);
     if (!e) return { motivo: 'invalido', termino: '', repos: [] };
+    if (e.tipo === 'repo') {
+      // Primero el repositorio tal cual: si existe, es el único resultado.
+      const [o, n] = e.repo.split('/') as [string, string];
+      const gh = await this.gh();
+      const d = await this.graphql(
+        gh.ruta,
+        `query($o: String!, $n: String!) { repository(owner: $o, name: $n) { ${RESUMEN} } }`,
+        { o, n },
+      ).catch(() => ({}) as Json);
+      const r = resumen(obj(d['repository']), gh.usuario);
+      if (r) return { motivo: 'repo', termino: e.repo, repos: [r] };
+    }
     const comillas = (x: string): string => x.replace(/["\\]/g, '');
     const [motivo, termino, consulta] =
       e.tipo === 'tema'

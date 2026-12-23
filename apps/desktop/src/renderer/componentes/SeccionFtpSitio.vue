@@ -215,7 +215,7 @@ const filas = computed(() => {
 <template>
   <div class="ftp">
     <div class="cabeza">
-      <span class="interruptor">
+      <span class="interruptor wc-compartir-cabeza">
         <NSwitch
           size="small"
           :value="activo"
@@ -254,9 +254,10 @@ const filas = computed(() => {
     <div class="compartir-nota">
       <small class="tenue">{{ t.compartirNota }}</small>
       <NButton
-        size="small"
+        size="tiny"
         ghost
         type="primary"
+        class="ir-compartir"
         data-testid="ftp-ir-compartir"
         @click="irACompartir"
       >
@@ -450,10 +451,11 @@ const filas = computed(() => {
   font-size: 12px;
 }
 .compartir-nota {
+  /* La nota y, debajo, el botón a la izquierda: como los demás botones de la tarjeta. */
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 10px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
   margin-top: 2px;
 }
 .desplegar {

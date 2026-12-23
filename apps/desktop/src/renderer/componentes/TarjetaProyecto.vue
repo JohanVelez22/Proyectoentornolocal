@@ -1172,6 +1172,15 @@ function abrirCarpeta(): void {
   padding-top: var(--wc-esp-2);
   border-top: 1px solid rgba(var(--wc-tinte-rgb), 0.14);
 }
+/* Túnel, Red local y FTP: la descripción de cada uno empieza en la misma columna, la de los
+   valores de las filas de arriba. Túnel y Red local llevan 2px más de separación interna. */
+.compartir :deep(.wc-compartir-cabeza) {
+  min-width: 8.5rem;
+}
+.compartir :deep(.tunel .wc-compartir-cabeza),
+.compartir :deep(.lan .wc-compartir-cabeza) {
+  min-width: calc(8.5rem - 2px);
+}
 .compartir-titulo {
   font-size: var(--wc-texto-xs);
   font-weight: 600;
