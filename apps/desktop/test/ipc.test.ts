@@ -1666,6 +1666,7 @@ describe('registrarIpc', () => {
         'agenda.googleQuitar',
         'agenda.googleRefrescar',
         'agenda.googleEventos',
+        'agenda.googleCopiar',
         'reloj.estado',
         'reloj.crearAlarma',
         'reloj.editarAlarma',

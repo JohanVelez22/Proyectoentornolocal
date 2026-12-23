@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import { NAlert, NButton, NInput } from 'naive-ui';
+import { NButton, NInput } from 'naive-ui';
 import { computed, ref } from 'vue';
 import type { ResultadoImportacion } from '../../../../shared/api';
 import { api } from '../../../api';
 import { useAccion } from '../../../composables/useAccion';
 import { localeIntl, textos } from '../../../i18n';
 import { rellenar } from '../../../utilidades/equipo';
+import { GOOGLE_IMPORTAR_URL } from '../../../utilidades/googleCalendar';
+import { rutaConFoco } from '../../../utilidades/foco';
+import { router } from '../../../router';
 import { useAgenda } from '../../../stores/agenda';
 import BotonPedirAyuda from '../../comun/BotonPedirAyuda.vue';
 import BotonAbrirCarpeta from '../../BotonAbrirCarpeta.vue';
@@ -31,6 +34,31 @@ async function exportar(): Promise<void> {
   if (!r?.guardado) return;
   resumen.value = t.exportado;
   rutaExportada.value = r.ruta;
+}
+
+/** Ajustes › Servidor MCP, donde se conecta el asistente. */
+const irAMcp = (): void => void router.push(rutaConFoco('ajustes', 'mcp'));
+
+/** WolfCore → Google: guarda el .ics y abre la página de importación de Google. */
+async function enviarAGoogle(): Promise<void> {
+  resumen.value = null;
+  rutaExportada.value = '';
+  const r = await ejecutar('google-enviar', () => api().agenda.exportarIcs());
+  if (!r?.guardado) return;
+  resumen.value = t.exportado;
+  rutaExportada.value = r.ruta;
+  await ejecutar('google-enviar', () => api().sistema.abrirUrl(GOOGLE_IMPORTAR_URL));
+}
+
+/** Google → WolfCore: los eventos leídos de Google pasan a ser propios (con aviso). */
+const copiado = ref<string | null>(null);
+async function copiarGoogle(): Promise<void> {
+  copiado.value = null;
+  const r = await ejecutar('google-copiar', () => api().agenda.googleCopiar());
+  if (!r) return;
+  copiado.value =
+    rellenar(t.copiadoResumen, { importados: r.importados, duplicados: r.duplicados }) +
+    (r.truncado ? ` ${t.importadoCortado}` : '');
 }
 
 async function importar(): Promise<void> {
@@ -74,19 +102,18 @@ const mensajeError = computed(() => {
   <div class="herr">
     <div class="wc-rejilla-tarjetas wc-rejilla-tarjetas--ancha">
       <section class="wc-tarjeta-tema wc-tarjeta-tema--fija tarjeta">
-        <strong class="nombre">{{ t.icsTitulo }}</strong>
-        <p class="herr-tenue">{{ t.icsTexto }}</p>
+        <strong class="nombre">{{ t.enviarTitulo }}</strong>
+        <p class="herr-tenue">{{ t.enviarTexto }}</p>
         <div class="herr-fila acciones">
-          <NButton type="success" ghost :loading="ocupado('ics-exportar')" @click="exportar">{{
-            t.exportar
-          }}</NButton>
-          <NButton type="info" ghost :loading="ocupado('ics-importar')" @click="importar">{{
-            t.importar
-          }}</NButton>
+          <NButton
+            type="primary"
+            ghost
+            :loading="ocupado('google-enviar')"
+            data-enviar-google
+            @click="enviarAGoogle"
+            >{{ t.enviarBoton }}</NButton
+          >
         </div>
-        <p v-if="resumen" class="herr-ok" role="status">
-          {{ resumen }}<BotonAbrirCarpeta v-if="rutaExportada" :ruta="rutaExportada" />
-        </p>
       </section>
 
       <section class="wc-tarjeta-tema wc-tarjeta-tema--fija tarjeta">
@@ -127,6 +154,8 @@ const mensajeError = computed(() => {
             }}
           </p>
           <p class="herr-tenue">{{ rellenar(t.eventosCargados, { n: google.cantidad }) }}</p>
+          <p class="herr-tenue">{{ t.copiarAyuda }}</p>
+          <p v-if="copiado" class="herr-ok" role="status">{{ copiado }}</p>
           <p class="herr-tenue">
             {{
               google.ultimaActualizacion
@@ -147,6 +176,15 @@ const mensajeError = computed(() => {
           <div class="herr-fila acciones">
             <template v-if="!confirmandoQuitar">
               <NButton
+                type="success"
+                ghost
+                :disabled="google.cantidad === 0"
+                :loading="ocupado('google-copiar')"
+                data-copiar-google
+                @click="copiarGoogle"
+                >{{ t.copiar }}</NButton
+              >
+              <NButton
                 type="info"
                 ghost
                 :loading="ocupado('google-actualizar')"
@@ -165,8 +203,32 @@ const mensajeError = computed(() => {
           </div>
         </template>
       </section>
+      <section class="wc-tarjeta-tema wc-tarjeta-tema--fija tarjeta">
+        <strong class="nombre">{{ t.icsTitulo }}</strong>
+        <p class="herr-tenue">{{ t.icsTexto }}</p>
+        <div class="herr-fila acciones">
+          <NButton type="success" ghost :loading="ocupado('ics-exportar')" @click="exportar">{{
+            t.exportar
+          }}</NButton>
+          <NButton type="info" ghost :loading="ocupado('ics-importar')" @click="importar">{{
+            t.importar
+          }}</NButton>
+        </div>
+        <p v-if="resumen" class="herr-ok" role="status">
+          {{ resumen }}<BotonAbrirCarpeta v-if="rutaExportada" :ruta="rutaExportada" />
+        </p>
+      </section>
+
+      <section class="wc-tarjeta-tema wc-tarjeta-tema--fija tarjeta" data-tarjeta-mcp>
+        <strong class="nombre">{{ t.mcpTitulo }}</strong>
+        <p class="herr-tenue">{{ t.mcpTexto }}</p>
+        <div class="herr-fila acciones">
+          <NButton type="primary" ghost data-ir-mcp @click="irAMcp">{{
+            textos.mcp.titulo
+          }}</NButton>
+        </div>
+      </section>
     </div>
-    <NAlert type="info" :title="t.oauthTitulo">{{ t.oauthTexto }}</NAlert>
   </div>
 </template>
 

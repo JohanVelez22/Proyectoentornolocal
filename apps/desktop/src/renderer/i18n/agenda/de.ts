@@ -99,6 +99,9 @@ export const agendaDe = {
         diasDuracion: 'Tage',
         sinDuracion: 'Ohne Dauer',
         confirmarEliminar: 'Diesen Termin löschen?',
+        aGoogle: 'Zu Google Kalender hinzufügen',
+        aGoogleAyuda:
+          'Öffnet Google Kalender mit diesem Termin bereits ausgefüllt: dort nur noch auf Speichern klicken.',
         confirmarSi: 'Ja, löschen',
         confirmarNo: 'Nein, behalten',
         tituloRequerido: 'Geben Sie einen Titel ein.',
@@ -169,6 +172,17 @@ export const agendaDe = {
         exportado: 'Datei gespeichert.',
         importadoResumen: '{importados} importiert, {duplicados} doppelt, {omitidos} übersprungen.',
         importadoCortado: 'Das Terminlimit wurde erreicht: Der Rest wurde nicht importiert.',
+        enviarTitulo: 'An Google Kalender senden',
+        enviarTexto:
+          'Alle Termine auf einmal übertragen: Die .ics-Datei wird gespeichert und die Importseite von Google geöffnet; wählen Sie dort die Datei und klicken Sie auf Importieren. Für einen einzelnen öffnen Sie den Termin und klicken auf „Zu Google Kalender hinzufügen“.',
+        enviarBoton: 'Exportieren und Google öffnen',
+        copiar: 'In meinen Kalender kopieren',
+        copiarAyuda:
+          'Macht aus Google-Terminen eigene: Sie lassen sich bearbeiten und erinnern mit einem Signal. Bereits kopierte werden nicht wiederholt.',
+        copiadoResumen: '{importados} kopiert, {duplicados} schon vorhanden.',
+        mcpTitulo: 'Mit einem Assistenten (MCP), in beide Richtungen',
+        mcpTexto:
+          'Wenn Sie WolfCore Dev mit Claude oder einem anderen Assistenten verbinden (Einstellungen › MCP-Server) und dieser auch Google Kalender hat, können Sie ihn bitten: „Übertrage die Termine dieser Woche in Google Kalender“ oder umgekehrt. Er nutzt die Werkzeuge listar_agenda und crear_evento_agenda und fragt hier nach Ihrer Bestätigung, bevor er etwas anlegt.',
         googleTitulo: 'Google Kalender (nur Lesezugriff)',
         googleTexto:
           'Sehen Sie Ihre Google-Termine neben Ihren eigenen, in einer anderen Farbe und ohne sie bearbeiten zu können. Fügen Sie die „geheime Adresse im iCal-Format“ Ihres Kalenders ein: in Google Kalender unter Einstellungen, Ihr Kalender, Kalender integrieren.',
@@ -188,9 +202,6 @@ export const agendaDe = {
         cadaMinutos: 'Er wird alle 30 Minuten automatisch aktualisiert.',
         sinCifrado:
           'Die Systemverschlüsselung ist nicht verfügbar: Ohne sie kann die Adresse nicht sicher gespeichert werden.',
-        oauthTitulo: 'Synchronisierung in beide Richtungen',
-        oauthTexto:
-          'Um Google-Termine von hier aus zu erstellen oder zu ändern, wäre eine OAuth-App nötig, die Sie selbst in Google Cloud anlegen müssten. Vorerst ist die Ansicht schreibgeschützt; die vollständige Synchronisierung folgt später.',
         confirmarQuitar: 'Die Verbindung zu Google Kalender entfernen?',
         quitarSi: 'Ja, entfernen',
         quitarNo: 'Nein, behalten',

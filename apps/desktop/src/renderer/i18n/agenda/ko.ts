@@ -96,6 +96,8 @@ export const agendaKo = {
         diasDuracion: '일수',
         sinDuracion: '기간 없음',
         confirmarEliminar: '이 일정을 삭제할까요?',
+        aGoogle: 'Google 캘린더에 추가',
+        aGoogleAyuda: '이 일정이 미리 입력된 Google 캘린더를 엽니다. 거기서 저장만 누르면 됩니다.',
         confirmarSi: '예, 삭제',
         confirmarNo: '아니요, 유지',
         tituloRequerido: '제목을 입력하세요.',
@@ -164,6 +166,17 @@ export const agendaKo = {
         exportado: '파일을 저장했습니다.',
         importadoResumen: '{importados}개 가져옴, {duplicados}개 중복, {omitidos}개 건너뜀.',
         importadoCortado: '일정 수 한도에 도달하여 나머지는 가져오지 않았습니다.',
+        enviarTitulo: 'Google 캘린더로 보내기',
+        enviarTexto:
+          '모든 일정을 한 번에 옮깁니다. .ics 파일을 저장하고 Google 가져오기 페이지를 엽니다. 그곳에서 파일을 고르고 가져오기를 누르세요. 하나만 옮기려면 일정을 열고 «Google 캘린더에 추가»를 누르세요.',
+        enviarBoton: '내보내고 Google 열기',
+        copiar: '내 일정에 복사',
+        copiarAyuda:
+          'Google 일정을 내 일정으로 바꿉니다. 편집할 수 있고 알림이 울립니다. 이미 복사한 것은 반복되지 않습니다.',
+        copiadoResumen: '{importados}개 복사, {duplicados}개는 이미 있음.',
+        mcpTitulo: '도우미(MCP)로 양방향',
+        mcpTexto:
+          'WolfCore Dev를 Claude 등 도우미에 연결하고(설정 › MCP 서버) 그 도우미가 Google 캘린더도 쓸 수 있다면 «이번 주 일정을 Google 캘린더로 옮겨 줘» 또는 그 반대를 부탁할 수 있습니다. listar_agenda와 crear_evento_agenda 도구를 쓰며, 무엇이든 만들기 전에 여기서 확인을 요청합니다.',
         googleTitulo: 'Google 캘린더(읽기 전용)',
         googleTexto:
           'Google 일정을 내 일정 옆에 다른 색으로 표시하며 편집할 수는 없습니다. 캘린더의 “iCal 형식의 비공개 주소”를 붙여넣으세요. Google 캘린더에서 설정, 해당 캘린더, 캘린더 통합 순서로 이동합니다.',
@@ -182,9 +195,6 @@ export const agendaKo = {
         nunca: '아직 캘린더를 가져오지 않았습니다.',
         cadaMinutos: '30분마다 자동으로 새로고침됩니다.',
         sinCifrado: '시스템 암호화를 사용할 수 없어 주소를 안전하게 저장할 수 없습니다.',
-        oauthTitulo: '양방향 동기화',
-        oauthTexto:
-          '여기서 Google 일정을 만들거나 변경하려면 Google Cloud에서 직접 만들어야 하는 OAuth 애플리케이션이 필요합니다. 현재는 읽기 전용이며, 전체 동기화는 추후 제공됩니다.',
         confirmarQuitar: 'Google 캘린더 연결을 해제할까요?',
         quitarSi: '예, 해제',
         quitarNo: '아니요, 유지',

@@ -630,6 +630,7 @@ export {
   type EstadoGoogle,
   type Evento,
   type EventoExterno,
+  type EventoSincronizable,
   type Nota,
   type Pendiente,
   type ProximoAgenda,

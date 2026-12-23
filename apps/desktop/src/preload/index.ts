@@ -1375,6 +1375,7 @@ const api: ApiEntorno = {
     googleQuitar: () => invocar('agenda.googleQuitar'),
     googleRefrescar: () => invocar('agenda.googleRefrescar'),
     googleEventos: () => invocar('agenda.googleEventos'),
+    googleCopiar: () => invocar('agenda.googleCopiar'),
   },
   zenpas: {
     conversaciones: () => invocar('zenpas.conversaciones'),

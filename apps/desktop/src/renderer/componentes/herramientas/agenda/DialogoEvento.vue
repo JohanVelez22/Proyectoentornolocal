@@ -6,6 +6,7 @@ import { api } from '../../../api';
 import { useAccion } from '../../../composables/useAccion';
 import { textos } from '../../../i18n';
 import { DURACIONES_MIN, inicioPropuesto } from '../../../utilidades/agenda';
+import { enlaceGoogleCalendar } from '../../../utilidades/googleCalendar';
 import { rellenar } from '../../../utilidades/equipo';
 import { useSitios } from '../../../stores/sitios';
 import Desplegable from '../../Desplegable.vue';
@@ -75,6 +76,23 @@ const opcionesProyecto = computed(() => {
   if (actual && !sitios.porId(actual)) o.push({ label: c.proyectoYaNoExiste, value: actual });
   return o;
 });
+
+/** Abre Google Calendar con lo que hay en el formulario (aunque no se haya guardado aún). */
+const puedeAGoogle = computed(() => titulo.value.trim() !== '' && inicio.value !== null);
+function aGoogle(): void {
+  if (inicio.value === null) return;
+  void ejecutar('evento-google', () =>
+    api().sistema.abrirUrl(
+      enlaceGoogleCalendar({
+        titulo: titulo.value.trim(),
+        inicio: inicio.value as number,
+        duracionMin: todoElDia.value ? dias.value * 1440 : duracionMin.value,
+        todoElDia: todoElDia.value,
+        notas: notas.value,
+      }),
+    ),
+  );
+}
 
 function cerrar(): void {
   emit('update:show', false);
@@ -181,8 +199,19 @@ async function eliminar(): Promise<void> {
     <template #footer>
       <div class="pie">
         <div class="herr-fila">
-          <template v-if="evento && !confirmando">
-            <NButton ghost type="error" @click="confirmando = true">{{ c.eliminar }}</NButton>
+          <template v-if="!confirmando">
+            <NButton v-if="evento" ghost type="error" @click="confirmando = true">{{
+              c.eliminar
+            }}</NButton>
+            <NButton
+              ghost
+              type="info"
+              :disabled="!puedeAGoogle"
+              :title="t.aGoogleAyuda"
+              data-a-google
+              @click="aGoogle"
+              >{{ t.aGoogle }}</NButton
+            >
           </template>
           <template v-else-if="evento">
             <NButton ghost type="error" :loading="ocupado('evento-borrar')" @click="eliminar">{{

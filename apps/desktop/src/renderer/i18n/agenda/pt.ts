@@ -97,6 +97,9 @@ export const agendaPt = {
         diasDuracion: 'Dias',
         sinDuracion: 'Sem duração',
         confirmarEliminar: 'Excluir este evento?',
+        aGoogle: 'Adicionar ao Google Agenda',
+        aGoogleAyuda:
+          'Abre o Google Agenda com este evento já preenchido: lá só falta clicar em Salvar.',
         confirmarSi: 'Sim, excluir',
         confirmarNo: 'Não, manter',
         tituloRequerido: 'Digite um título.',
@@ -165,6 +168,17 @@ export const agendaPt = {
         exportado: 'Arquivo salvo.',
         importadoResumen: '{importados} importados, {duplicados} repetidos, {omitidos} ignorados.',
         importadoCortado: 'O limite de eventos foi atingido: o restante não foi importado.',
+        enviarTitulo: 'Enviar para o Google Agenda',
+        enviarTexto:
+          'Passe todos os eventos de uma vez: o arquivo .ics é salvo e a página de importação do Google abre; lá escolha esse arquivo e clique em Importar. Para um só, abra o evento e clique em «Adicionar ao Google Agenda».',
+        enviarBoton: 'Exportar e abrir o Google',
+        copiar: 'Copiar para minha agenda',
+        copiarAyuda:
+          'Transforma os eventos do Google em eventos seus: podem ser editados e tocam com aviso. Os já copiados não se repetem.',
+        copiadoResumen: '{importados} copiados, {duplicados} já estavam.',
+        mcpTitulo: 'Com um assistente (MCP), nos dois sentidos',
+        mcpTexto:
+          'Se conectar o WolfCore Dev ao Claude ou outro assistente (Ajustes › Servidor MCP) e esse assistente também tiver o Google Agenda, pode pedir «passe meus eventos desta semana para o Google Agenda» ou o contrário. Ele usa as ferramentas listar_agenda e crear_evento_agenda e pede sua confirmação aqui antes de criar qualquer coisa.',
         googleTitulo: 'Google Agenda (somente leitura)',
         googleTexto:
           'Veja seus eventos do Google junto aos seus, em outra cor e sem poder editá-los. Cole o «endereço secreto no formato iCal» do seu calendário: no Google Agenda, Configurações, seu calendário, Integrar agenda.',
@@ -184,9 +198,6 @@ export const agendaPt = {
         cadaMinutos: 'Atualiza sozinho a cada 30 minutos.',
         sinCifrado:
           'A criptografia do sistema não está disponível: sem ela não é possível salvar o endereço com segurança.',
-        oauthTitulo: 'Sincronização nos dois sentidos',
-        oauthTexto:
-          'Criar ou alterar eventos do Google a partir daqui exigiria um aplicativo OAuth que você mesmo precisa criar no Google Cloud. Por enquanto a visualização é somente leitura; a sincronização completa fica para mais adiante.',
         confirmarQuitar: 'Remover a conexão com o Google Agenda?',
         quitarSi: 'Sim, remover',
         quitarNo: 'Não, manter',

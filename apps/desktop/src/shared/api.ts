@@ -4218,6 +4218,8 @@ export interface ApiEntorno {
     googleQuitar(): Promise<void>;
     googleRefrescar(): Promise<EstadoGoogle>;
     googleEventos(): Promise<EventoExterno[]>;
+    /** «Copiar a mi agenda»: los eventos de Google pasan a ser propios (sin repetir los ya copiados). */
+    googleCopiar(): Promise<ResultadoImportacion>;
   };
   /**
    * P4b: historial de Zen-Pas. Se guarda en el equipo (sin secretos; de los adjuntos, nada) salvo
@@ -5665,6 +5667,7 @@ export const RUTAS_IPC = [
   'agenda.googleQuitar',
   'agenda.googleRefrescar',
   'agenda.googleEventos',
+  'agenda.googleCopiar',
   'reloj.estado',
   'reloj.crearAlarma',
   'reloj.editarAlarma',

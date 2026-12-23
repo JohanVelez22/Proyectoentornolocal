@@ -32,6 +32,7 @@ import {
   type AvisoAgenda,
   type EstadoAgenda,
   type EstadoGoogle,
+  type EventoSincronizable,
   type Evento,
   type EventoExterno,
   type Nota,
@@ -488,6 +489,35 @@ export class Agenda {
     return lista.sort((x, y) => x.cuando - y.cuando).slice(0, Math.max(0, Math.min(50, cantidad)));
   }
 
+  /**
+   * Eventos (propios y, aparte, los de Google) entre `desde` y `hasta`, para sincronizar con otro
+   * calendario desde un asistente (MCP). Las notas van recortadas; sin proyectos ni ids internos.
+   */
+  async paraSincronizar(desde: number, hasta: number): Promise<EventoSincronizable[]> {
+    const a = await this.cargar();
+    const dentro = (x: { inicio: number }): boolean => x.inicio >= desde && x.inicio <= hasta;
+    const corta = (n: string): string => (n.length > 500 ? `${n.slice(0, 500)}…` : n);
+    const lista: EventoSincronizable[] = [
+      ...a.eventos.filter(dentro).map((e) => ({
+        origen: 'wolfcore' as const,
+        titulo: e.titulo,
+        inicio: e.inicio,
+        duracionMin: e.duracionMin,
+        todoElDia: e.todoElDia,
+        notas: corta(e.notas),
+      })),
+      ...this.googleEventos.filter(dentro).map((g) => ({
+        origen: 'google' as const,
+        titulo: g.titulo,
+        inicio: g.inicio,
+        duracionMin: g.duracionMin,
+        todoElDia: g.todoElDia,
+        notas: corta(g.notas),
+      })),
+    ];
+    return lista.sort((x, y) => x.inicio - y.inicio).slice(0, 500);
+  }
+
   // ------------------------------------------------------------ eventos
 
   async crearEvento(entrada: unknown): Promise<Evento> {
@@ -844,6 +874,57 @@ export class Agenda {
 
   eventosGoogle(): EventoExterno[] {
     return this.googleEventos;
+  }
+
+  /**
+   * «Copiar a mi agenda»: los eventos de Google (todos o los de `ids`) pasan a ser propios, con
+   * avisos y editables. Los que ya se copiaron (mismo UID e inicio) no se repiten, igual que al
+   * importar un `.ics` con esos mismos eventos.
+   */
+  async copiarGoogle(ids?: readonly string[]): Promise<ResultadoImportacion> {
+    const elegidos = ids ? new Set(ids) : null;
+    const origen = this.googleEventos.filter((g) => !elegidos || elegidos.has(g.id));
+    const ahora = this.ahora();
+    const r = await this.mutar((a) => {
+      const existentes = new Set(
+        a.eventos.filter((e) => e.uidIcs).map((e) => `${e.uidIcs}|${e.inicio}`),
+      );
+      let importados = 0;
+      let duplicados = 0;
+      let truncado = false;
+      for (const g of origen) {
+        // El id es «UID|inicio»; sin UID de Google, el título hace de UID (como al bajarlo).
+        const uid = g.id.slice(0, g.id.lastIndexOf('|')) || g.titulo;
+        const clave = `${uid}|${g.inicio}`;
+        if (existentes.has(clave)) {
+          duplicados++;
+          continue;
+        }
+        if (a.eventos.length >= LIMITES_AGENDA.eventos) {
+          truncado = true;
+          break;
+        }
+        a.eventos.push({
+          id: idNuevo(),
+          titulo: g.titulo,
+          inicio: g.inicio,
+          duracionMin: g.duracionMin,
+          todoElDia: g.todoElDia,
+          notas: g.notas,
+          proyectoId: null,
+          uidIcs: uid,
+          creado: ahora,
+          modificado: ahora,
+          avisar: true,
+          ...avisosDeEvento(g.inicio, ahora),
+        });
+        existentes.add(clave);
+        importados++;
+      }
+      return { importados, duplicados, omitidos: 0, truncado };
+    });
+    if (r.importados > 0) this.cambio();
+    return r;
   }
 
   /** Baja el calendario ahora. Un fallo se guarda en el estado (con su código) y se lanza. */

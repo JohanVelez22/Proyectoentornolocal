@@ -92,6 +92,8 @@ export const agendaZh = {
         diasDuracion: '天数',
         sinDuracion: '无时长',
         confirmarEliminar: '要删除此事件吗？',
+        aGoogle: '添加到 Google 日历',
+        aGoogleAyuda: '打开已填好此活动的 Google 日历：在那里点保存即可。',
         confirmarSi: '是，删除',
         confirmarNo: '否，保留',
         tituloRequerido: '请输入标题。',
@@ -158,6 +160,16 @@ export const agendaZh = {
         exportado: '文件已保存。',
         importadoResumen: '已导入 {importados} 项，重复 {duplicados} 项，跳过 {omitidos} 项。',
         importadoCortado: '已达到事件数量上限：其余事件未导入。',
+        enviarTitulo: '发送到 Google 日历',
+        enviarTexto:
+          '一次转移全部活动：保存 .ics 文件并打开 Google 的导入页面；在那里选择该文件并点导入。只转一个时，打开该活动并点“添加到 Google 日历”。',
+        enviarBoton: '导出并打开 Google',
+        copiar: '复制到我的日程',
+        copiarAyuda: '把 Google 活动变成您自己的活动：可以编辑，并会响铃提醒。已复制过的不会重复。',
+        copiadoResumen: '已复制 {importados} 个，{duplicados} 个已存在。',
+        mcpTitulo: '通过助手（MCP）双向同步',
+        mcpTexto:
+          '如果把 WolfCore Dev 连接到 Claude 或其他助手（设置 › MCP 服务器），且该助手也能使用 Google 日历，就可以让它“把本周的活动放到 Google 日历”或反过来。它使用 listar_agenda 和 crear_evento_agenda 工具，创建任何内容前都会在这里请您确认。',
         googleTitulo: 'Google 日历（只读）',
         googleTexto:
           '在您自己的事件旁查看 Google 事件，以不同颜色显示且不可编辑。请粘贴日历的“iCal 格式的私密地址”：在 Google 日历中依次打开设置、您的日历、集成日历。',
@@ -176,9 +188,6 @@ export const agendaZh = {
         nunca: '尚未下载过日历。',
         cadaMinutos: '每 30 分钟自动更新一次。',
         sinCifrado: '系统加密不可用：没有它就无法安全地保存地址。',
-        oauthTitulo: '双向同步',
-        oauthTexto:
-          '要在此处创建或修改 Google 事件，需要一个您自己在 Google Cloud 中创建的 OAuth 应用。目前该视图为只读；完整同步功能将在以后提供。',
         confirmarQuitar: '要断开与 Google 日历的连接吗？',
         quitarSi: '是，断开',
         quitarNo: '否，保留',

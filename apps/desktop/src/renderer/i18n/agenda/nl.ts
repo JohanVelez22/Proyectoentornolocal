@@ -97,6 +97,9 @@ export const agendaNl = {
         diasDuracion: 'Dagen',
         sinDuracion: 'Zonder duur',
         confirmarEliminar: 'Deze afspraak verwijderen?',
+        aGoogle: 'Toevoegen aan Google Agenda',
+        aGoogleAyuda:
+          'Opent Google Agenda met deze afspraak al ingevuld: daar hoeft u alleen op Opslaan te klikken.',
         confirmarSi: 'Ja, verwijderen',
         confirmarNo: 'Nee, bewaren',
         tituloRequerido: 'Voer een titel in.',
@@ -166,6 +169,17 @@ export const agendaNl = {
         importadoResumen:
           '{importados} geïmporteerd, {duplicados} dubbel, {omitidos} overgeslagen.',
         importadoCortado: 'De limiet voor afspraken is bereikt: de rest is niet geïmporteerd.',
+        enviarTitulo: 'Naar Google Agenda sturen',
+        enviarTexto:
+          'Zet al uw afspraken in één keer over: het .ics-bestand wordt opgeslagen en de importpagina van Google gaat open; kies daar dat bestand en klik op Importeren. Voor één afspraak opent u die en klikt u op ‘Toevoegen aan Google Agenda’.',
+        enviarBoton: 'Exporteren en Google openen',
+        copiar: 'Naar mijn agenda kopiëren',
+        copiarAyuda:
+          'Maakt van Google-afspraken uw eigen afspraken: bewerkbaar en met herinnering. Al gekopieerde worden niet herhaald.',
+        copiadoResumen: '{importados} gekopieerd, {duplicados} stonden er al.',
+        mcpTitulo: 'Met een assistent (MCP), in beide richtingen',
+        mcpTexto:
+          'Als u WolfCore Dev koppelt aan Claude of een andere assistent (Instellingen › MCP-server) en die assistent ook Google Agenda heeft, kunt u vragen ‘zet de afspraken van deze week in Google Agenda’ of andersom. Hij gebruikt de tools listar_agenda en crear_evento_agenda en vraagt hier om uw bevestiging voordat hij iets aanmaakt.',
         googleTitulo: 'Google Calendar (alleen lezen)',
         googleTexto:
           'Bekijk uw Google-afspraken naast uw eigen afspraken, in een andere kleur en zonder ze te kunnen bewerken. Plak het «geheime adres in iCal-indeling» van uw agenda: in Google Calendar via Instellingen, uw agenda, Agenda integreren.',
@@ -185,9 +199,6 @@ export const agendaNl = {
         cadaMinutos: 'Wordt elke 30 minuten automatisch bijgewerkt.',
         sinCifrado:
           'Systeemversleuteling is niet beschikbaar: zonder kan het adres niet veilig worden opgeslagen.',
-        oauthTitulo: 'Synchronisatie in beide richtingen',
-        oauthTexto:
-          'Google-afspraken van hieruit aanmaken of wijzigen vereist een OAuth-app die u zelf in Google Cloud moet maken. Voorlopig is de weergave alleen-lezen; volledige synchronisatie volgt later.',
         confirmarQuitar: 'De verbinding met Google Calendar verwijderen?',
         quitarSi: 'Ja, verwijderen',
         quitarNo: 'Nee, bewaren',

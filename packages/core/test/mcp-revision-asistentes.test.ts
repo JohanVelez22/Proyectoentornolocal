@@ -56,6 +56,8 @@ function operaciones(): Required<OperacionesMcp> {
     listarErrores: vi.fn(async () => []),
     leerError: vi.fn(async () => null),
     listarVersiones: vi.fn(async () => ({ ramas: [] })),
+    listarAgenda: vi.fn(async () => []),
+    crearEventoAgenda: vi.fn(async () => ({ creado: true })),
   };
 }
 
@@ -147,6 +149,12 @@ const TABLA: Record<
   listar_errores: { args: {}, op: 'listarErrores', confirma: 'no' },
   leer_error: { args: { huella: '0123456789abcdef' }, op: 'leerError', confirma: 'no' },
   listar_versiones: { args: { servicio: 'php' }, op: 'listarVersiones', confirma: 'no' },
+  listar_agenda: { args: {}, op: 'listarAgenda', confirma: 'no' },
+  crear_evento_agenda: {
+    args: { titulo: 'Reunión', inicio: '2027-01-05T09:00:00-05:00' },
+    op: 'crearEventoAgenda',
+    confirma: 'permiso',
+  },
 };
 
 describe('herramientas expuestas y su confirmación', () => {
@@ -179,6 +187,7 @@ describe('herramientas expuestas y su confirmación', () => {
         'leer_registro',
         'listar_bases',
         'listar_dumps',
+        'listar_agenda',
         'listar_errores',
         'listar_proyectos',
         'listar_versiones',

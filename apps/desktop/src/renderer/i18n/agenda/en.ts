@@ -96,6 +96,9 @@ export const agendaEn = {
         diasDuracion: 'Days',
         sinDuracion: 'No duration',
         confirmarEliminar: 'Delete this event?',
+        aGoogle: 'Add to Google Calendar',
+        aGoogleAyuda:
+          'Opens Google Calendar with this event already filled in: just click Save there.',
         confirmarSi: 'Yes, delete',
         confirmarNo: 'No, keep it',
         tituloRequerido: 'Enter a title.',
@@ -164,6 +167,17 @@ export const agendaEn = {
         exportado: 'File saved.',
         importadoResumen: '{importados} imported, {duplicados} duplicates, {omitidos} skipped.',
         importadoCortado: 'The event limit was reached: the rest was not imported.',
+        enviarTitulo: 'Send to Google Calendar',
+        enviarTexto:
+          "Move all your events at once: the .ics file is saved and Google's import page opens; choose that file there and click Import. For a single one, open the event and click “Add to Google Calendar”.",
+        enviarBoton: 'Export and open Google',
+        copiar: 'Copy to my calendar',
+        copiarAyuda:
+          'Turns Google events into your own: you can edit them and they ring a reminder. Ones you already copied are not repeated.',
+        copiadoResumen: '{importados} copied, {duplicados} already there.',
+        mcpTitulo: 'With an assistant (MCP), both ways',
+        mcpTexto:
+          "If you connect WolfCore Dev to Claude or another assistant (Settings › MCP server) and that assistant also has Google Calendar, you can ask it “move this week's events to Google Calendar” or the other way round. It uses the listar_agenda and crear_evento_agenda tools, and asks you to confirm here before creating anything.",
         googleTitulo: 'Google Calendar (read-only)',
         googleTexto:
           'See your Google events next to your own, in another color and without being able to edit them. Paste the “secret address in iCal format” of your calendar: in Google Calendar, Settings, your calendar, Integrate calendar.',
@@ -183,9 +197,6 @@ export const agendaEn = {
         cadaMinutos: 'It refreshes automatically every 30 minutes.',
         sinCifrado:
           'System encryption is not available: without it the address cannot be stored securely.',
-        oauthTitulo: 'Two-way sync',
-        oauthTexto:
-          'Creating or changing Google events from here would need an OAuth app that you must create yourself in Google Cloud. For now the view is read-only; full sync is planned for later.',
         confirmarQuitar: 'Remove the connection to Google Calendar?',
         quitarSi: 'Yes, remove',
         quitarNo: 'No, keep it',

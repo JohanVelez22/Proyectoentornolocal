@@ -97,6 +97,9 @@ export const agendaEs = {
         diasDuracion: 'Días',
         sinDuracion: 'Sin duración',
         confirmarEliminar: '¿Eliminar este evento?',
+        aGoogle: 'Añadir a Google Calendar',
+        aGoogleAyuda:
+          'Abre Google Calendar con este evento ya escrito: allí solo falta pulsar Guardar.',
         confirmarSi: 'Sí, eliminar',
         confirmarNo: 'No, conservarlo',
         tituloRequerido: 'Escriba un título.',
@@ -165,6 +168,17 @@ export const agendaEs = {
         exportado: 'Archivo guardado.',
         importadoResumen: '{importados} importados, {duplicados} repetidos, {omitidos} omitidos.',
         importadoCortado: 'Se alcanzó el límite de eventos: el resto no se importó.',
+        enviarTitulo: 'Enviar a Google Calendar',
+        enviarTexto:
+          'Pase todos sus eventos de una vez: se guarda el archivo .ics y se abre la página de importación de Google; allí elija ese archivo y pulse Importar. Para uno solo, abra el evento y pulse «Añadir a Google Calendar».',
+        enviarBoton: 'Exportar y abrir Google',
+        copiar: 'Copiar a mi agenda',
+        copiarAyuda:
+          'Convierte los eventos de Google en eventos suyos: se pueden editar y suenan con aviso. Los que ya copió no se repiten.',
+        copiadoResumen: '{importados} copiados, {duplicados} ya estaban.',
+        mcpTitulo: 'Con un asistente (MCP), en los dos sentidos',
+        mcpTexto:
+          'Si conecta WolfCore Dev a Claude u otro asistente (Ajustes › Servidor MCP) y ese asistente también tiene Google Calendar, puede pedirle «pasa mis eventos de esta semana a Google Calendar» o al revés. Usa las herramientas listar_agenda y crear_evento_agenda, y antes de crear nada aquí le pide confirmación.',
         googleTitulo: 'Google Calendar (solo lectura)',
         googleTexto:
           'Vea sus eventos de Google junto a los suyos, en otro color y sin poder editarlos. Pegue la «dirección secreta en formato iCal» de su calendario: en Google Calendar, Configuración, su calendario, Integrar calendario.',
@@ -184,9 +198,6 @@ export const agendaEs = {
         cadaMinutos: 'Se actualiza solo cada 30 minutos.',
         sinCifrado:
           'El cifrado del sistema no está disponible: sin él no se puede guardar la dirección de forma segura.',
-        oauthTitulo: 'Sincronización en los dos sentidos',
-        oauthTexto:
-          'Crear o cambiar eventos de Google desde aquí necesitaría una aplicación OAuth que usted mismo debe crear en Google Cloud. Por ahora la vista es de solo lectura; la sincronización completa queda para más adelante.',
         confirmarQuitar: '¿Quitar la conexión con Google Calendar?',
         quitarSi: 'Sí, quitar',
         quitarNo: 'No, conservarla',

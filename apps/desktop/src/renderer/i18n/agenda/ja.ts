@@ -96,6 +96,9 @@ export const agendaJa = {
         diasDuracion: '日数',
         sinDuracion: '所要時間なし',
         confirmarEliminar: 'この予定を削除しますか？',
+        aGoogle: 'Google カレンダーに追加',
+        aGoogleAyuda:
+          'この予定が入力済みの状態で Google カレンダーを開きます。あとは保存を押すだけです。',
         confirmarSi: 'はい、削除する',
         confirmarNo: 'いいえ、残す',
         tituloRequerido: 'タイトルを入力してください。',
@@ -165,6 +168,17 @@ export const agendaJa = {
         importadoResumen:
           '{importados} 件を読み込み、{duplicados} 件が重複、{omitidos} 件をスキップしました。',
         importadoCortado: '予定数の上限に達したため、残りは読み込まれませんでした。',
+        enviarTitulo: 'Google カレンダーに送る',
+        enviarTexto:
+          'すべての予定を一度に移します。.ics ファイルを保存し、Google のインポート画面を開きます。そこでそのファイルを選んでインポートを押してください。1件だけなら、予定を開いて「Google カレンダーに追加」を押します。',
+        enviarBoton: '書き出して Google を開く',
+        copiar: '自分のアジェンダにコピー',
+        copiarAyuda:
+          'Google の予定を自分の予定にします。編集でき、通知も鳴ります。コピー済みのものは重複しません。',
+        copiadoResumen: '{importados} 件コピー、{duplicados} 件は登録済み。',
+        mcpTitulo: 'アシスタント（MCP）で双方向に',
+        mcpTexto:
+          'WolfCore Dev を Claude などのアシスタントにつなぎ（設定 › MCP サーバー）、そのアシスタントが Google カレンダーも使えるなら、「今週の予定を Google カレンダーに移して」やその逆を頼めます。listar_agenda と crear_evento_agenda を使い、何かを作る前にここで確認を求めます。',
         googleTitulo: 'Google カレンダー（読み取り専用）',
         googleTexto:
           'Google の予定を自分の予定と並べて、別の色で表示します。編集はできません。カレンダーの「iCal 形式の非公開アドレス」を貼り付けてください。Google カレンダーで、設定、対象のカレンダー、カレンダーの統合の順に開きます。',
@@ -183,9 +197,6 @@ export const agendaJa = {
         nunca: 'カレンダーはまだ取得されていません。',
         cadaMinutos: '30 分ごとに自動で更新されます。',
         sinCifrado: 'システムの暗号化が利用できないため、アドレスを安全に保存できません。',
-        oauthTitulo: '双方向の同期',
-        oauthTexto:
-          'ここから Google の予定を作成・変更するには、Google Cloud でご自身で作成する OAuth アプリケーションが必要です。現時点では読み取り専用で、完全な同期は今後対応予定です。',
         confirmarQuitar: 'Google カレンダーとの接続を解除しますか？',
         quitarSi: 'はい、解除する',
         quitarNo: 'いいえ、残す',

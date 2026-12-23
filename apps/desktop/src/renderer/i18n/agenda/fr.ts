@@ -97,6 +97,9 @@ export const agendaFr = {
         diasDuracion: 'Jours',
         sinDuracion: 'Sans durée',
         confirmarEliminar: 'Supprimer cet événement ?',
+        aGoogle: 'Ajouter à Google Agenda',
+        aGoogleAyuda:
+          'Ouvre Google Agenda avec cet événement déjà rempli : il suffit de cliquer sur Enregistrer.',
         confirmarSi: 'Oui, supprimer',
         confirmarNo: 'Non, le conserver',
         tituloRequerido: 'Saisissez un titre.',
@@ -165,6 +168,17 @@ export const agendaFr = {
         exportado: 'Fichier enregistré.',
         importadoResumen: '{importados} importés, {duplicados} en double, {omitidos} ignorés.',
         importadoCortado: "La limite d'événements est atteinte : le reste n'a pas été importé.",
+        enviarTitulo: 'Envoyer vers Google Agenda',
+        enviarTexto:
+          'Transférez tous vos événements d’un coup : le fichier .ics est enregistré et la page d’importation de Google s’ouvre ; choisissez-y ce fichier et cliquez sur Importer. Pour un seul, ouvrez l’événement et cliquez sur « Ajouter à Google Agenda ».',
+        enviarBoton: 'Exporter et ouvrir Google',
+        copiar: 'Copier dans mon agenda',
+        copiarAyuda:
+          'Transforme les événements Google en événements à vous : modifiables et avec rappel. Ceux déjà copiés ne sont pas répétés.',
+        copiadoResumen: '{importados} copiés, {duplicados} déjà présents.',
+        mcpTitulo: 'Avec un assistant (MCP), dans les deux sens',
+        mcpTexto:
+          'Si vous connectez WolfCore Dev à Claude ou à un autre assistant (Paramètres › Serveur MCP) et que cet assistant a aussi Google Agenda, vous pouvez lui demander « passe mes événements de la semaine dans Google Agenda » ou l’inverse. Il utilise les outils listar_agenda et crear_evento_agenda, et vous demande confirmation ici avant de créer quoi que ce soit.',
         googleTitulo: 'Google Agenda (lecture seule)',
         googleTexto:
           "Voyez vos événements Google à côté des vôtres, dans une autre couleur et sans pouvoir les modifier. Collez l'« adresse secrète au format iCal » de votre calendrier : dans Google Agenda, Paramètres, votre calendrier, Intégrer le calendrier.",
@@ -184,9 +198,6 @@ export const agendaFr = {
         cadaMinutos: "Il s'actualise tout seul toutes les 30 minutes.",
         sinCifrado:
           "Le chiffrement du système n'est pas disponible : sans lui, l'adresse ne peut pas être enregistrée de façon sécurisée.",
-        oauthTitulo: 'Synchronisation dans les deux sens',
-        oauthTexto:
-          "Créer ou modifier des événements Google depuis ici nécessiterait une application OAuth que vous devez créer vous-même dans Google Cloud. Pour l'instant, l'affichage est en lecture seule ; la synchronisation complète viendra plus tard.",
         confirmarQuitar: 'Retirer la connexion à Google Agenda ?',
         quitarSi: 'Oui, retirer',
         quitarNo: 'Non, la conserver',

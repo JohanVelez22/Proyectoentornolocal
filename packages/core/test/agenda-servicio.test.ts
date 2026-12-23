@@ -499,6 +499,27 @@ describe('Agenda: Google Calendar de solo lectura', () => {
     expect((await a.proximos(3)).map((x) => x.tipo)).toContain('google');
   });
 
+  it('«Copiar a mi agenda» los vuelve propios con aviso, sin repetirlos', async () => {
+    const sec = secretoFalso();
+    const buscar = vi.fn<FetchIcal>(async () =>
+      respuestaOk(ICS_GOOGLE('Cita de Google', ahora + 2 * DIA)),
+    );
+    const a = crear({ fetch: buscar, secreto: () => sec });
+    await a.configurarGoogle(URL_GOOGLE);
+    const r = await a.copiarGoogle();
+    expect(r).toMatchObject({ importados: 1, duplicados: 0 });
+    const [e] = (await a.estado()).eventos;
+    expect(e).toMatchObject({ titulo: 'Cita de Google', avisar: true, proyectoId: null });
+    expect(e!.uidIcs).toBeTruthy();
+    // Otra vez: ya está.
+    expect(await a.copiarGoogle()).toMatchObject({ importados: 0, duplicados: 1 });
+    // Con una lista de ids, solo esos (uno que no existe no hace nada).
+    expect(await a.copiarGoogle(['no-existe'])).toMatchObject({ importados: 0, duplicados: 0 });
+    // Para sincronizar: los dos, cada uno con su origen.
+    const lista = await a.paraSincronizar(ahora, ahora + 7 * DIA);
+    expect(lista.map((x) => x.origen).sort()).toEqual(['google', 'wolfcore']);
+  });
+
   it('se refresca cada 30 minutos con el programador, no antes', async () => {
     const sec = secretoFalso();
     const buscar = vi.fn<FetchIcal>(async () => respuestaOk(ICS_GOOGLE('A', ahora + DIA)));

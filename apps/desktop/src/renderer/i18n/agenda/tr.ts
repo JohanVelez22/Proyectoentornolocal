@@ -97,6 +97,9 @@ export const agendaTr = {
         diasDuracion: 'Gün',
         sinDuracion: 'Süresiz',
         confirmarEliminar: 'Bu etkinlik silinsin mi?',
+        aGoogle: "Google Takvim'e ekle",
+        aGoogleAyuda:
+          "Google Takvim'i bu etkinlik doldurulmuş olarak açar: orada yalnızca Kaydet'e basın.",
         confirmarSi: 'Evet, sil',
         confirmarNo: 'Hayır, kalsın',
         tituloRequerido: 'Bir başlık yazın.',
@@ -165,6 +168,17 @@ export const agendaTr = {
         exportado: 'Dosya kaydedildi.',
         importadoResumen: '{importados} içe aktarıldı, {duplicados} yinelenen, {omitidos} atlandı.',
         importadoCortado: 'Etkinlik sınırına ulaşıldı: geri kalanlar içe aktarılmadı.',
+        enviarTitulo: "Google Takvim'e gönder",
+        enviarTexto:
+          "Tüm etkinlikleri tek seferde taşıyın: .ics dosyası kaydedilir ve Google'ın içe aktarma sayfası açılır; orada dosyayı seçip İçe aktar'a basın. Tek bir etkinlik için etkinliği açıp «Google Takvim'e ekle»ye basın.",
+        enviarBoton: "Dışa aktar ve Google'ı aç",
+        copiar: 'Ajandama kopyala',
+        copiarAyuda:
+          'Google etkinliklerini kendi etkinliklerinize dönüştürür: düzenlenebilir ve hatırlatıcıyla çalar. Daha önce kopyalananlar tekrarlanmaz.',
+        copiadoResumen: '{importados} kopyalandı, {duplicados} zaten vardı.',
+        mcpTitulo: 'Bir asistanla (MCP), iki yönlü',
+        mcpTexto:
+          "WolfCore Dev'i Claude'a veya başka bir asistana bağlarsanız (Ayarlar › MCP sunucusu) ve o asistanda Google Takvim de varsa, «bu haftanın etkinliklerini Google Takvim'e taşı» ya da tersini isteyebilirsiniz. listar_agenda ve crear_evento_agenda araçlarını kullanır ve bir şey oluşturmadan önce burada onayınızı ister.",
         googleTitulo: 'Google Calendar (salt okunur)',
         googleTexto:
           "Google etkinliklerinizi kendi etkinliklerinizin yanında, farklı bir renkte ve düzenlenemez şekilde görün. Takviminizin «iCal biçimindeki gizli adresini» yapıştırın: Google Calendar'da Ayarlar, takviminiz, Takvimi entegre et.",
@@ -184,9 +198,6 @@ export const agendaTr = {
         cadaMinutos: 'Her 30 dakikada bir kendiliğinden güncellenir.',
         sinCifrado:
           'Sistem şifrelemesi kullanılamıyor: o olmadan adres güvenli şekilde kaydedilemez.',
-        oauthTitulo: 'İki yönlü eşitleme',
-        oauthTexto:
-          "Google etkinliklerini buradan oluşturmak veya değiştirmek, Google Cloud'da kendinizin oluşturması gereken bir OAuth uygulaması gerektirir. Şimdilik görünüm salt okunurdur; tam eşitleme ileride gelecek.",
         confirmarQuitar: 'Google Calendar bağlantısı kaldırılsın mı?',
         quitarSi: 'Evet, kaldır',
         quitarNo: 'Hayır, kalsın',

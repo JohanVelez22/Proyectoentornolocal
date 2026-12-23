@@ -209,6 +209,8 @@ export const MANEJADORES_AGENDA = {
     return (await n.agenda.estado()).google;
   },
   'agenda.googleEventos': (n) => n.agenda.eventosGoogle(),
+  // Sin argumentos: copia todos los que ya se bajaron (no hay ids que validar).
+  'agenda.googleCopiar': (n) => n.agenda.copiarGoogle(),
   // ---- Reloj ----
   'reloj.estado': (n) => n.reloj.estado(),
   'reloj.crearAlarma': (n, _s, a) => n.reloj.crearAlarma(entradaAlarma(a)),

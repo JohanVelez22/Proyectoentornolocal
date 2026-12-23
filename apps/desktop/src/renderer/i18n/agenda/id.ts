@@ -96,6 +96,9 @@ export const agendaId = {
         diasDuracion: 'Hari',
         sinDuracion: 'Tanpa durasi',
         confirmarEliminar: 'Hapus acara ini?',
+        aGoogle: 'Tambahkan ke Google Kalender',
+        aGoogleAyuda:
+          'Membuka Google Kalender dengan acara ini sudah terisi: tinggal klik Simpan di sana.',
         confirmarSi: 'Ya, hapus',
         confirmarNo: 'Tidak, simpan',
         tituloRequerido: 'Tulis judul.',
@@ -164,6 +167,17 @@ export const agendaId = {
         exportado: 'File tersimpan.',
         importadoResumen: '{importados} diimpor, {duplicados} duplikat, {omitidos} dilewati.',
         importadoCortado: 'Batas acara tercapai: sisanya tidak diimpor.',
+        enviarTitulo: 'Kirim ke Google Kalender',
+        enviarTexto:
+          'Pindahkan semua acara sekaligus: berkas .ics disimpan dan halaman impor Google terbuka; pilih berkas itu di sana lalu klik Impor. Untuk satu acara, buka acaranya dan klik “Tambahkan ke Google Kalender”.',
+        enviarBoton: 'Ekspor dan buka Google',
+        copiar: 'Salin ke agenda saya',
+        copiarAyuda:
+          'Mengubah acara Google menjadi acara Anda sendiri: bisa diedit dan berbunyi sebagai pengingat. Yang sudah disalin tidak diulang.',
+        copiadoResumen: '{importados} disalin, {duplicados} sudah ada.',
+        mcpTitulo: 'Dengan asisten (MCP), dua arah',
+        mcpTexto:
+          'Jika Anda menghubungkan WolfCore Dev ke Claude atau asisten lain (Pengaturan › Server MCP) dan asisten itu juga punya Google Kalender, Anda bisa memintanya “pindahkan acara minggu ini ke Google Kalender” atau sebaliknya. Ia memakai alat listar_agenda dan crear_evento_agenda, dan meminta konfirmasi Anda di sini sebelum membuat apa pun.',
         googleTitulo: 'Google Calendar (hanya baca)',
         googleTexto:
           'Lihat acara Google Anda bersama acara Anda sendiri, dengan warna berbeda dan tidak dapat diubah. Tempel «alamat rahasia dalam format iCal» dari kalender Anda: di Google Calendar, Pengaturan, kalender Anda, Integrasikan kalender.',
@@ -183,9 +197,6 @@ export const agendaId = {
         cadaMinutos: 'Diperbarui otomatis setiap 30 menit.',
         sinCifrado:
           'Enkripsi sistem tidak tersedia: tanpa itu alamat tidak dapat disimpan dengan aman.',
-        oauthTitulo: 'Sinkronisasi dua arah',
-        oauthTexto:
-          'Membuat atau mengubah acara Google dari sini memerlukan aplikasi OAuth yang harus Anda buat sendiri di Google Cloud. Untuk saat ini tampilannya hanya baca; sinkronisasi penuh menyusul nanti.',
         confirmarQuitar: 'Hapus koneksi ke Google Calendar?',
         quitarSi: 'Ya, hapus',
         quitarNo: 'Tidak, pertahankan',

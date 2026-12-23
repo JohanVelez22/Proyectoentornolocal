@@ -6478,6 +6478,12 @@ export class Nucleo {
         };
       },
       finalizarProceso: (pid, confirmacion) => this.puertos.finalizarProceso(pid, confirmacion),
+      listarAgenda: (desde, hasta) => this.agenda.paraSincronizar(desde, hasta),
+      // Solo se llama tras la confirmación en la ventana (o con «Permitir sin preguntar»).
+      crearEventoAgenda: async (e) => {
+        const r = await this.agenda.crearEvento({ ...e, proyectoId: null, avisar: true });
+        return { creado: true, titulo: r.titulo, inicio: new Date(r.inicio).toISOString() };
+      },
       estadoGeneral: () => this.estadoGeneral(),
       listarProyectos: () => this.sitios.listar(),
       estadoServicios: () => this.servicios.estados(),

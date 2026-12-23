@@ -134,6 +134,17 @@ export interface EventoExterno {
   notas: string;
 }
 
+/** Un evento tal como se entrega para sincronizarlo con otro calendario (MCP). */
+export interface EventoSincronizable {
+  /** `google`: viene de la dirección secreta (solo lectura); `wolfcore`: es de la persona. */
+  origen: 'wolfcore' | 'google';
+  titulo: string;
+  inicio: number;
+  duracionMin: number;
+  todoElDia: boolean;
+  notas: string;
+}
+
 export interface EstadoGoogle {
   configurado: boolean;
   /** Últimos 4 caracteres de la dirección secreta (nunca más). */

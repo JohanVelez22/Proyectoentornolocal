@@ -93,6 +93,8 @@ export const agendaHi = {
         diasDuracion: 'दिन',
         sinDuracion: 'कोई अवधि नहीं',
         confirmarEliminar: 'क्या यह इवेंट हटाना है?',
+        aGoogle: 'Google Calendar में जोड़ें',
+        aGoogleAyuda: 'यह इवेंट पहले से भरा हुआ Google Calendar खोलता है: वहाँ बस सहेजें दबाएँ।',
         confirmarSi: 'हाँ, हटाएँ',
         confirmarNo: 'नहीं, रहने दें',
         tituloRequerido: 'शीर्षक लिखें।',
@@ -160,6 +162,17 @@ export const agendaHi = {
         exportado: 'फ़ाइल सहेज ली गई।',
         importadoResumen: '{importados} इंपोर्ट हुए, {duplicados} दोहराए गए, {omitidos} छोड़े गए।',
         importadoCortado: 'इवेंट की सीमा पूरी हो गई: बाकी इंपोर्ट नहीं हुए।',
+        enviarTitulo: 'Google Calendar में भेजें',
+        enviarTexto:
+          'सभी इवेंट एक साथ भेजें: .ics फ़ाइल सहेजी जाती है और Google का इंपोर्ट पेज खुलता है; वहाँ वह फ़ाइल चुनें और इंपोर्ट दबाएँ। केवल एक के लिए, इवेंट खोलें और «Google Calendar में जोड़ें» दबाएँ।',
+        enviarBoton: 'एक्सपोर्ट करें और Google खोलें',
+        copiar: 'मेरी एजेंडा में कॉपी करें',
+        copiarAyuda:
+          'Google के इवेंट को आपके अपने इवेंट बना देता है: इन्हें बदला जा सकता है और ये याद दिलाते हैं। पहले कॉपी किए गए दोबारा नहीं आते।',
+        copiadoResumen: '{importados} कॉपी हुए, {duplicados} पहले से थे।',
+        mcpTitulo: 'सहायक (MCP) के साथ, दोनों तरफ़',
+        mcpTexto:
+          'अगर आप WolfCore Dev को Claude या किसी दूसरे सहायक से जोड़ें (सेटिंग्स › MCP सर्वर) और उस सहायक के पास Google Calendar भी हो, तो आप कह सकते हैं «इस हफ़्ते के इवेंट Google Calendar में डालो» या उल्टा। यह listar_agenda और crear_evento_agenda टूल इस्तेमाल करता है और कुछ भी बनाने से पहले यहाँ आपकी पुष्टि माँगता है।',
         googleTitulo: 'Google कैलेंडर (केवल पढ़ने के लिए)',
         googleTexto:
           'अपने Google इवेंट अपने इवेंट के साथ, अलग रंग में और बिना संपादन की सुविधा के देखें। अपने कैलेंडर का «iCal प्रारूप में गुप्त पता» चिपकाएँ: Google कैलेंडर में सेटिंग, आपका कैलेंडर, कैलेंडर एकीकृत करें।',
@@ -178,9 +191,6 @@ export const agendaHi = {
         nunca: 'कैलेंडर अभी तक डाउनलोड नहीं हुआ है।',
         cadaMinutos: 'यह हर 30 मिनट में अपने आप अपडेट होता है।',
         sinCifrado: 'सिस्टम एन्क्रिप्शन उपलब्ध नहीं है: इसके बिना पता सुरक्षित रूप से सहेजा नहीं जा सकता।',
-        oauthTitulo: 'दोनों दिशाओं में सिंक',
-        oauthTexto:
-          'यहाँ से Google के इवेंट बनाने या बदलने के लिए एक OAuth एप्लिकेशन चाहिए, जिसे आपको स्वयं Google Cloud में बनाना होगा। फ़िलहाल यह दृश्य केवल पढ़ने के लिए है; पूर्ण सिंक बाद में आएगा।',
         confirmarQuitar: 'क्या Google कैलेंडर से कनेक्शन हटाना है?',
         quitarSi: 'हाँ, हटाएँ',
         quitarNo: 'नहीं, रहने दें',

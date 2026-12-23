@@ -97,6 +97,9 @@ export const agendaIt = {
         diasDuracion: 'Giorni',
         sinDuracion: 'Senza durata',
         confirmarEliminar: 'Eliminare questo evento?',
+        aGoogle: 'Aggiungi a Google Calendar',
+        aGoogleAyuda:
+          'Apre Google Calendar con questo evento già compilato: lì basta premere Salva.',
         confirmarSi: 'Sì, elimina',
         confirmarNo: 'No, conservalo',
         tituloRequerido: 'Scrivi un titolo.',
@@ -165,6 +168,17 @@ export const agendaIt = {
         exportado: 'File salvato.',
         importadoResumen: '{importados} importati, {duplicados} duplicati, {omitidos} omessi.',
         importadoCortado: 'È stato raggiunto il limite di eventi: il resto non è stato importato.',
+        enviarTitulo: 'Invia a Google Calendar',
+        enviarTexto:
+          'Sposta tutti gli eventi in una volta: il file .ics viene salvato e si apre la pagina di importazione di Google; lì scegli il file e premi Importa. Per uno solo, apri l’evento e premi «Aggiungi a Google Calendar».',
+        enviarBoton: 'Esporta e apri Google',
+        copiar: 'Copia nella mia agenda',
+        copiarAyuda:
+          'Trasforma gli eventi di Google in eventi tuoi: modificabili e con promemoria. Quelli già copiati non si ripetono.',
+        copiadoResumen: '{importados} copiati, {duplicados} già presenti.',
+        mcpTitulo: 'Con un assistente (MCP), nei due sensi',
+        mcpTexto:
+          'Se colleghi WolfCore Dev a Claude o a un altro assistente (Impostazioni › Server MCP) e quell’assistente ha anche Google Calendar, puoi chiedergli «passa gli eventi di questa settimana a Google Calendar» o viceversa. Usa gli strumenti listar_agenda e crear_evento_agenda e ti chiede conferma qui prima di creare qualcosa.',
         googleTitulo: 'Google Calendar (sola lettura)',
         googleTexto:
           "Vedi i tuoi eventi di Google accanto ai tuoi, di un altro colore e senza poterli modificare. Incolla l'«indirizzo segreto in formato iCal» del tuo calendario: in Google Calendar, Impostazioni, il tuo calendario, Integra calendario.",
@@ -184,9 +198,6 @@ export const agendaIt = {
         cadaMinutos: 'Si aggiorna da solo ogni 30 minuti.',
         sinCifrado:
           "La cifratura del sistema non è disponibile: senza di essa non è possibile salvare l'indirizzo in modo sicuro.",
-        oauthTitulo: 'Sincronizzazione bidirezionale',
-        oauthTexto:
-          "Creare o modificare eventi di Google da qui richiederebbe un'app OAuth che devi creare tu stesso in Google Cloud. Per ora la vista è di sola lettura; la sincronizzazione completa è rimandata a più avanti.",
         confirmarQuitar: 'Rimuovere il collegamento con Google Calendar?',
         quitarSi: 'Sì, rimuovi',
         quitarNo: 'No, conservalo',
