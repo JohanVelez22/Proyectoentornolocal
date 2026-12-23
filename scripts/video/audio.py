@@ -252,27 +252,81 @@ def disena_voz():
     return v['voice_id']
 
 
-def voces_edge(guion, voz):
-    """Voz neuronal nativa en español (Microsoft), por edge-tts."""
-    import asyncio, subprocess, edge_tts
+MYSQL = ['Mai ese cu ele', 'Mai es cu el', 'Mái-es-kiú-el', 'MySQL', 'Mai Ese Cú Ele', 'Mai, es, cu, ele']
+
+
+def elige_palabra(guion, oido, carpeta, sintetiza, escena, marcador, opciones, meta, plantilla):
+    """Prueba escrituras de una palabra dentro de su frase y deja la que el transcriptor oye más parecida a meta."""
+    import subprocess
+    mejor = None
+    for n, op in enumerate(opciones):
+        mp3 = carpeta / f'pal-{escena}-{n}.mp3'
+        sintetiza(plantilla.format(op), mp3)
+        wav = carpeta / f'pal-{escena}-{n}.wav'
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(mp3), '-ac', '1', '-ar', '16000', str(wav)], check=True)
+        x = leer(wav)[0].astype(np.float32)
+        oidos = [' '.join(s.text for s in oido.transcribe(x, language=l, beam_size=5)[0]) for l in ('es', 'en')]
+        d = 99
+        for o in oidos:
+            letras = ''.join(normaliza(o))
+            for i in range(len(letras)):
+                for L in range(len(meta) - 2, len(meta) + 3):
+                    d = min(d, distancia(list(meta), list(letras[i:i + L])))
+        print(f'  {escena} «{op}» -> {oidos} (distancia {d})')
+        if mejor is None or d < mejor[0]:
+            mejor = (d, op)
+    print(f'ELEGIDA {escena}:', mejor[1])
+    for e in guion:
+        if e['id'] == escena and marcador in e.get('voz', ''):
+            e['voz'] = e['voz'].replace(marcador, mejor[1])
+
+
+def voces_edge(guion, voces_lista):
+    """Voces neuronales nativas en español (Microsoft): prueba varias y se queda con la más clara y expresiva."""
+    import asyncio, copy, shutil, subprocess, edge_tts
     from faster_whisper import WhisperModel
     oido = WhisperModel('small', device='cpu', compute_type='int8')
-    carpeta = AQUI / 'voces' / 'voz'
-    carpeta.mkdir(parents=True, exist_ok=True)
-
-    elige_marca(guion, oido, carpeta, lambda texto, mp3: asyncio.run(
-        edge_tts.Communicate(texto, voz, rate='+6%', pitch='-2Hz').save(str(mp3))))
-
-    largos = {}
-    for e in guion:
-        mp3 = carpeta / (e['id'] + '.mp3')
-        asyncio.run(edge_tts.Communicate(hablado(e), voz, rate='+6%', pitch='-2Hz').save(str(mp3)))
-        tmp = carpeta / (e['id'] + '-orig.wav')
-        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(mp3), '-ac', '1', '-ar', str(SR), str(tmp)], check=True)
-        largos[e['id']] = recorta(tmp, carpeta / (e['id'] + '.wav'))
-        a16 = resample_poly(leer(tmp)[0], 1, SR // 16000).astype(np.float32)
-        oye = ' '.join(x.text for x in oido.transcribe(a16, language='es', beam_size=5)[0]).strip()
-        print(f'  [{voz}] {e["id"]}: {largos[e["id"]]:.1f} s | oye: {oye}')
+    resultados = []
+    for voz in voces_lista:
+        carpeta = AQUI / 'voces' / ('edge-' + voz)
+        carpeta.mkdir(parents=True, exist_ok=True)
+        g = copy.deepcopy(guion)
+        di = lambda texto, mp3, voz=voz: asyncio.run(edge_tts.Communicate(texto, voz).save(str(mp3)))
+        try:
+            elige_marca(g, oido, carpeta, di)
+            elige_palabra(g, oido, carpeta, di, 'servicios', 'Mai ese cu ele', MYSQL, 'mysql', 'PHP, {}, y Postgres.')
+        except Exception as err:
+            print('  voz no disponible', voz, err)
+            continue
+        largos = {}; errores = 0; palabras = 0; viveza = []
+        for e in g:
+            mp3 = carpeta / (e['id'] + '.mp3')
+            di(hablado(e), mp3)
+            tmp = carpeta / (e['id'] + '-orig.wav')
+            subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(mp3), '-ac', '1', '-ar', str(SR), str(tmp)], check=True)
+            largos[e['id']] = recorta(tmp, carpeta / (e['id'] + '.wav'))
+            x = leer(tmp)[0]
+            a16 = resample_poly(x, 1, SR // 16000).astype(np.float32)
+            oye = ' '.join(s.text for s in oido.transcribe(a16, language='es', beam_size=5)[0]).strip()
+            meta = normaliza(e['texto'])
+            errores += distancia(meta, normaliza(oye)); palabras += len(meta)
+            # Viveza: cuánto varía la energía entre sílabas (una voz plana varía poco).
+            ventana = SR // 20
+            ener = np.sqrt(np.convolve(x.astype(np.float64) ** 2, np.ones(ventana) / ventana, mode='valid')[::ventana])
+            ener = ener[ener > ener.max() * 0.05]
+            if len(ener) > 3: viveza.append(float(ener.std() / (ener.mean() + 1e-9)))
+            print(f'  [{voz}] {e["id"]}: {largos[e["id"]]:.1f} s | oye: {oye}')
+        tasa = errores / max(1, palabras); viv = float(np.mean(viveza)) if viveza else 0
+        nota_v = tasa - 0.15 * viv
+        print(f'VOZ {voz}: errores {tasa:.0%} viveza {viv:.2f} nota {nota_v:.3f}')
+        resultados.append((nota_v, voz, carpeta, g, largos))
+    if not resultados:
+        raise SystemExit('ninguna voz de Microsoft disponible')
+    nota_v, voz, carpeta, g, largos = min(resultados, key=lambda r: r[0])
+    destino = AQUI / 'voces' / 'voz'
+    destino.mkdir(parents=True, exist_ok=True)
+    for e in g:
+        shutil.copy(carpeta / (e['id'] + '.wav'), destino / (e['id'] + '.wav'))
     print('VOZ ELEGIDA:', voz)
     return largos
 
@@ -303,7 +357,7 @@ def voces():
             except SystemExit as e:
                 print('ElevenLabs falló:', e)
     if os.environ.get('EDGE_VOZ'):
-        guardar_duraciones(guion, voces_edge(guion, os.environ['EDGE_VOZ']))
+        guardar_duraciones(guion, voces_edge(guion, os.environ['EDGE_VOZ'].split(',')))
         return
     if os.environ.get('ELEVENLABS_API_KEY'):
         largos = voces_eleven(guion)
@@ -406,14 +460,22 @@ def musica(total, cortes=()):
     while b < fin:
         bombo(b, 0.32 if round((b / negra)) % 4 == 0 else 0.2)
         b += negra
-    for c in cortes:
-        L = int(0.7 * SR); i = int((c - 0.45) * SR)
+    for k, c in enumerate(cortes):
+        # Cada transición suena distinta: largo, brillo, volumen y dirección varían; una de cada tres es solo un destello.
+        L = int(rng.uniform(0.45, 0.85) * SR); i = int((c - L / SR * 0.6) * SR)
         if i < 0 or i + L >= n: continue
         tt = np.arange(L) / SR
-        ruido = np.convolve(rng.standard_normal(L), np.ones(24) / 24, mode='same')
-        env = np.sin(np.pi * np.clip(tt / 0.7, 0, 1)) ** 2
-        y = ruido * env * 0.5
-        out[i:i + L, 0] += y * np.linspace(0.3, 0.7, L); out[i:i + L, 1] += y * np.linspace(0.7, 0.3, L)
+        if k % 3 == 2:
+            f0 = nota(rng.choice([74, 76, 78, 81]))
+            y = sum(np.sin(2 * np.pi * f0 * m * tt) / m for m in (1, 2, 3)) * np.exp(-tt / 0.25) * (1 - np.exp(-tt / 0.01)) * 0.05
+        else:
+            ancho = int(rng.integers(10, 60))
+            ruido = np.convolve(rng.standard_normal(L), np.ones(ancho) / ancho, mode='same')
+            ruido -= np.convolve(ruido, np.ones(400) / 400, mode='same')  # quita el retumbo grave
+            env = np.sin(np.pi * np.clip(tt / (L / SR), 0, 1)) ** rng.uniform(1.5, 3.5)
+            y = ruido * env * rng.uniform(0.12, 0.22)
+        izq = np.linspace(0.25, 0.75, L) if k % 2 else np.linspace(0.75, 0.25, L)
+        out[i:i + L, 0] += y * izq; out[i:i + L, 1] += y * (1 - izq)
     final = [50, 57, 62, 66, 69, 74, 78]
     for m in final:
         pad(nota(m), fin, total, 0.06)
