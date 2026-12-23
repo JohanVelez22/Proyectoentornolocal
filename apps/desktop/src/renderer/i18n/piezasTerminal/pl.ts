@@ -48,6 +48,7 @@ export const piezasTerminalPl: TextosPiezasTerminal = {
     sinGestor:
       'Brak oficjalnego menedżera do instalacji w tym miejscu: szczegóły na stronie projektu.',
     paginaOficial: 'Oficjalna strona',
+    asiSeVe: 'Tak to wygląda',
     probar: 'Wypróbuj',
     probarAyuda: 'Otwiera się w osobnym terminalu. Aby wyjść, należy nacisnąć q lub Ctrl+C.',
     probando: 'Otwarto terminal z efektem.',

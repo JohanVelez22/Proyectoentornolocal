@@ -48,6 +48,7 @@ export const piezasTerminalNl: TextosPiezasTerminal = {
     sinGestor:
       'Er is hier geen officiële pakketbeheerder om het te installeren: zie de projectpagina.',
     paginaOficial: 'Officiële pagina',
+    asiSeVe: 'Zo ziet het eruit',
     probar: 'Proberen',
     probarAyuda: 'Wordt geopend in een aparte terminal. Druk op q of Ctrl+C om af te sluiten.',
     probando: 'Er is een terminal met het effect geopend.',

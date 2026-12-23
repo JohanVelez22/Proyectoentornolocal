@@ -46,6 +46,7 @@ export const piezasTerminalId: TextosPiezasTerminal = {
     instalarCon: (gestor: string) => `Instal dengan ${gestor}`,
     sinGestor: 'Tidak ada pengelola resmi untuk menginstalnya di sini: lihat halaman proyek.',
     paginaOficial: 'Halaman resmi',
+    asiSeVe: 'Tampilannya',
     probar: 'Coba',
     probarAyuda: 'Terbuka di terminal terpisah. Untuk keluar, tekan q atau Ctrl+C.',
     probando: 'Terminal dengan efek tersebut telah dibuka.',

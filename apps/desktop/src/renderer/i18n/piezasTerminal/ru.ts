@@ -46,6 +46,7 @@ export const piezasTerminalRu: TextosPiezasTerminal = {
     instalarCon: (gestor: string) => `Установить через ${gestor}`,
     sinGestor: 'Нет официального менеджера для установки здесь: см. страницу проекта.',
     paginaOficial: 'Официальная страница',
+    asiSeVe: 'Как это выглядит',
     probar: 'Попробовать',
     probarAyuda: 'Откроется в отдельном терминале. Для выхода нажмите q или Ctrl+C.',
     probando: 'Открыт терминал с эффектом.',

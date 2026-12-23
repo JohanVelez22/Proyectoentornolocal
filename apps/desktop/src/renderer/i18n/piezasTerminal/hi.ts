@@ -45,6 +45,7 @@ export const piezasTerminalHi: TextosPiezasTerminal = {
     instalarCon: (gestor: string) => `${gestor} से इंस्टॉल करें`,
     sinGestor: 'यहाँ इसे इंस्टॉल करने के लिए कोई आधिकारिक मैनेजर नहीं है: प्रोजेक्ट पेज देखें।',
     paginaOficial: 'आधिकारिक पेज',
+    asiSeVe: 'ऐसा दिखता है',
     probar: 'आज़माएँ',
     probarAyuda: 'यह एक अलग टर्मिनल में खुलता है। बाहर निकलने के लिए q या Ctrl+C दबाएँ।',
     probando: 'इफ़ेक्ट वाला एक टर्मिनल खोला गया।',

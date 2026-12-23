@@ -46,6 +46,7 @@ export const piezasTerminalUk: TextosPiezasTerminal = {
     instalarCon: (gestor: string) => `Встановити через ${gestor}`,
     sinGestor: 'Немає офіційного менеджера для встановлення тут: див. сторінку проєкту.',
     paginaOficial: 'Офіційна сторінка',
+    asiSeVe: 'Як це виглядає',
     probar: 'Спробувати',
     probarAyuda: 'Відкриється в окремому терміналі. Щоб вийти, натисніть q або Ctrl+C.',
     probando: 'Відкрито термінал з ефектом.',

@@ -46,6 +46,7 @@ export const piezasTerminalTr: TextosPiezasTerminal = {
     instalarCon: (gestor: string) => `${gestor} ile yükle`,
     sinGestor: 'Burada yüklemek için resmi bir paket yöneticisi yok: proje sayfasına bakın.',
     paginaOficial: 'Resmi sayfa',
+    asiSeVe: 'Böyle görünür',
     probar: 'Dene',
     probarAyuda: 'Ayrı bir terminalde açılır. Çıkmak için q veya Ctrl+C tuşuna basın.',
     probando: 'Efektle birlikte bir terminal açıldı.',

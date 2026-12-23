@@ -48,6 +48,7 @@ export const piezasTerminalJa: TextosPiezasTerminal = {
     sinGestor:
       'ここでインストールするための公式マネージャーがありません。プロジェクトのページをご覧ください。',
     paginaOficial: '公式ページ',
+    asiSeVe: '表示例',
     probar: '試す',
     probarAyuda: '別のターミナルで開きます。終了するには q または Ctrl+C を押します。',
     probando: 'エフェクトを表示するターミナルを開きました。',

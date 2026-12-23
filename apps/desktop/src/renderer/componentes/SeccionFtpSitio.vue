@@ -249,10 +249,6 @@ const filas = computed(() => {
         </template>
         <span v-else class="tenue">{{ t.apagadoAyuda }}</span>
       </div>
-    </div>
-
-    <div class="compartir-nota">
-      <small class="tenue">{{ t.compartirNota }}</small>
       <NButton
         size="tiny"
         ghost
@@ -267,6 +263,8 @@ const filas = computed(() => {
         {{ t.compartirIr }}
       </NButton>
     </div>
+
+    <small class="tenue compartir-nota">{{ t.compartirNota }}</small>
 
     <div v-if="activo && abierto" :id="idPanel" class="panel">
       <div v-if="!servidorEncendido" class="aviso" role="status">
@@ -447,16 +445,15 @@ const filas = computed(() => {
 .tenue {
   opacity: 0.72;
 }
-.compartir-nota small {
+.compartir-nota {
+  display: block;
+  margin-top: 2px;
   font-size: 12px;
 }
-.compartir-nota {
-  /* La nota y, debajo, el botón a la izquierda: como los demás botones de la tarjeta. */
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  margin-top: 2px;
+/* A la derecha, en la fila de FTP: como «Revisar mi proyecto» y los demás botones de la tarjeta. */
+.ir-compartir {
+  flex: none;
+  margin-left: auto;
 }
 .desplegar {
   font-size: 12px;

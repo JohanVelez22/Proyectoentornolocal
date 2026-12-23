@@ -23,6 +23,7 @@ import ProgresoInstalacion from '../ProgresoInstalacion.vue';
 import { HERRAMIENTA_WSL, selectorInstalarPieza } from '../../utilidades/piezasWsl';
 import AvisoSoloWsl from './AvisoSoloWsl.vue';
 import ComandoPieza from './ComandoPieza.vue';
+import VistaPreviaPieza from './VistaPreviaPieza.vue';
 import VistaDiff from './VistaDiff.vue';
 
 /**
@@ -534,71 +535,79 @@ async function aplicar(): Promise<void> {
 
       <ul class="piezas-lista">
         <li v-for="p in principales" :key="p.id" class="pieza" :data-pieza="p.id">
-          <div class="pieza-cabeza">
-            <LogoTecnologia :id="LOGO[p.id] ?? p.id" :tamano="20" />
-            <strong>{{ p.nombre }}</strong>
-            <NTag v-if="p.instalado" type="success" size="small">
-              {{ p.version ? t.instalado(p.version) : t.instaladoSinVersion }}
-            </NTag>
-            <NTag v-else-if="p.disponible === 'si'" size="small">{{ t.noInstalado }}</NTag>
-          </div>
-          <p class="piezas-texto">{{ tp[p.id] }}</p>
-          <p v-if="!sistema" class="herr-tenue piezas-texto">
-            {{ t.funcionaEn }} {{ sistemas(p).join(' · ') }}
-          </p>
-          <AvisoSoloWsl
-            v-if="p.disponible === 'solo-wsl'"
-            :pieza="p.id"
-            :distros="estado?.distros ?? []"
-            @instalar-en-wsl="(d) => instalarEnWsl(p.id, d)"
-            @instalar-wsl="instalarWslPrimero"
-          />
-          <div class="herr-fila">
-            <template v-if="p.disponible === 'si' && !p.instalado">
+          <div class="pieza-info">
+            <div class="pieza-cabeza">
+              <LogoTecnologia :id="LOGO[p.id] ?? p.id" :tamano="20" />
+              <strong>{{ p.nombre }}</strong>
+              <NTag v-if="p.instalado" type="success" size="small">
+                {{ p.version ? t.instalado(p.version) : t.instaladoSinVersion }}
+              </NTag>
+              <NTag v-else-if="p.disponible === 'si'" size="small">{{ t.noInstalado }}</NTag>
+            </div>
+            <p class="piezas-texto">{{ tp[p.id] }}</p>
+            <p v-if="!sistema" class="herr-tenue piezas-texto">
+              {{ t.funcionaEn }} {{ sistemas(p).join(' · ') }}
+            </p>
+            <AvisoSoloWsl
+              v-if="p.disponible === 'solo-wsl'"
+              :pieza="p.id"
+              :distros="estado?.distros ?? []"
+              @instalar-en-wsl="(d) => instalarEnWsl(p.id, d)"
+              @instalar-wsl="instalarWslPrimero"
+            />
+            <div class="herr-fila">
+              <template v-if="p.disponible === 'si' && !p.instalado">
+                <NButton
+                  v-for="g in p.gestores"
+                  :key="g"
+                  type="success"
+                  size="small"
+                  ghost
+                  :loading="ocupado(`cmd-${p.id}`)"
+                  :data-testid="`piezas-instalar-${p.id}-${g}`"
+                  @click="pedirComando(p, g)"
+                >
+                  {{ t.instalarCon(nombreGestor(g, p.id)) }}
+                </NButton>
+                <small v-if="p.gestores.length === 0" class="herr-tenue">{{ t.sinGestor }}</small>
+              </template>
               <NButton
-                v-for="g in p.gestores"
-                :key="g"
-                type="success"
-                size="small"
+                v-if="p.probar && p.instalado"
+                type="info"
                 ghost
-                :loading="ocupado(`cmd-${p.id}`)"
-                :data-testid="`piezas-instalar-${p.id}-${g}`"
-                @click="pedirComando(p, g)"
+                size="small"
+                :data-testid="`piezas-probar-${p.id}`"
+                @click="probar(p)"
               >
-                {{ t.instalarCon(nombreGestor(g, p.id)) }}
+                {{ t.probar }}
               </NButton>
-              <small v-if="p.gestores.length === 0" class="herr-tenue">{{ t.sinGestor }}</small>
-            </template>
-            <NButton
-              v-if="p.probar && p.instalado"
-              type="info"
-              ghost
-              size="small"
-              :data-testid="`piezas-probar-${p.id}`"
-              @click="probar(p)"
+              <NButton type="primary" size="small" ghost @click="abrirWeb(p.web)">{{
+                t.paginaOficial
+              }}</NButton>
+            </div>
+            <ComandoPieza
+              v-if="comando?.pieza === p.id"
+              :comando="comando"
+              :corriendo="ocupado('instalar') || ocupado('terminal')"
+              :segundos="segundos"
+              @confirmar="confirmarComando"
+              @copiar="copiarComando"
+              @cancelar="comando = null"
+            />
+            <NAlert
+              v-if="aviso?.en === p.id"
+              type="success"
+              role="status"
+              data-testid="piezas-aviso"
             >
-              {{ t.probar }}
-            </NButton>
-            <NButton type="primary" size="small" ghost @click="abrirWeb(p.web)">{{
-              t.paginaOficial
-            }}</NButton>
+              {{ aviso.texto }}
+              <details v-if="aviso.salida?.trim()" class="piezas-salida">
+                <summary>{{ textos.instalaciones.winget.verSalida }}</summary>
+                <pre class="piezas-pre" tabindex="0">{{ aviso.salida }}</pre>
+              </details>
+            </NAlert>
           </div>
-          <ComandoPieza
-            v-if="comando?.pieza === p.id"
-            :comando="comando"
-            :corriendo="ocupado('instalar') || ocupado('terminal')"
-            :segundos="segundos"
-            @confirmar="confirmarComando"
-            @copiar="copiarComando"
-            @cancelar="comando = null"
-          />
-          <NAlert v-if="aviso?.en === p.id" type="success" role="status" data-testid="piezas-aviso">
-            {{ aviso.texto }}
-            <details v-if="aviso.salida?.trim()" class="piezas-salida">
-              <summary>{{ textos.instalaciones.winget.verSalida }}</summary>
-              <pre class="piezas-pre" tabindex="0">{{ aviso.salida }}</pre>
-            </details>
-          </NAlert>
+          <VistaPreviaPieza :id="p.id" class="pieza-vista" />
         </li>
       </ul>
     </template>
@@ -689,62 +698,72 @@ async function aplicar(): Promise<void> {
       <p class="herr-tenue piezas-texto">{{ t.probarAyuda }}</p>
       <ul class="piezas-lista">
         <li v-for="p in efectos" :key="p.id" class="pieza" :data-pieza="p.id">
-          <div class="pieza-cabeza">
-            <LogoTecnologia :id="p.id" :tamano="20" />
-            <strong>{{ p.nombre }}</strong>
-            <NTag v-if="p.instalado" type="success" size="small">{{ t.instaladoSinVersion }}</NTag>
-            <NTag v-else-if="p.disponible === 'si'" size="small">{{ t.noInstalado }}</NTag>
-          </div>
-          <p class="piezas-texto">{{ tp[p.id] }}</p>
-          <p class="herr-tenue piezas-texto">{{ t.funcionaEn }} {{ sistemas(p).join(' · ') }}</p>
-          <AvisoSoloWsl
-            v-if="p.disponible === 'solo-wsl'"
-            :pieza="p.id"
-            :distros="estado?.distros ?? []"
-            @instalar-en-wsl="(d) => instalarEnWsl(p.id, d)"
-            @instalar-wsl="instalarWslPrimero"
-          />
-          <div class="herr-fila">
-            <template v-if="p.disponible === 'si' && !p.instalado">
+          <div class="pieza-info">
+            <div class="pieza-cabeza">
+              <LogoTecnologia :id="p.id" :tamano="20" />
+              <strong>{{ p.nombre }}</strong>
+              <NTag v-if="p.instalado" type="success" size="small">{{
+                t.instaladoSinVersion
+              }}</NTag>
+              <NTag v-else-if="p.disponible === 'si'" size="small">{{ t.noInstalado }}</NTag>
+            </div>
+            <p class="piezas-texto">{{ tp[p.id] }}</p>
+            <p class="herr-tenue piezas-texto">{{ t.funcionaEn }} {{ sistemas(p).join(' · ') }}</p>
+            <AvisoSoloWsl
+              v-if="p.disponible === 'solo-wsl'"
+              :pieza="p.id"
+              :distros="estado?.distros ?? []"
+              @instalar-en-wsl="(d) => instalarEnWsl(p.id, d)"
+              @instalar-wsl="instalarWslPrimero"
+            />
+            <div class="herr-fila">
+              <template v-if="p.disponible === 'si' && !p.instalado">
+                <NButton
+                  v-for="g in p.gestores"
+                  :key="g"
+                  type="success"
+                  size="small"
+                  ghost
+                  :data-testid="`piezas-instalar-${p.id}-${g}`"
+                  @click="pedirComando(p, g)"
+                >
+                  {{ t.instalarCon(nombreGestor(g, p.id)) }}
+                </NButton>
+                <small v-if="p.gestores.length === 0" class="herr-tenue">{{ t.sinGestor }}</small>
+              </template>
               <NButton
-                v-for="g in p.gestores"
-                :key="g"
-                type="success"
-                size="small"
+                v-if="p.probar && p.instalado"
+                type="info"
                 ghost
-                :data-testid="`piezas-instalar-${p.id}-${g}`"
-                @click="pedirComando(p, g)"
+                size="small"
+                :data-testid="`piezas-probar-${p.id}`"
+                @click="probar(p)"
               >
-                {{ t.instalarCon(nombreGestor(g, p.id)) }}
+                {{ t.probar }}
               </NButton>
-              <small v-if="p.gestores.length === 0" class="herr-tenue">{{ t.sinGestor }}</small>
-            </template>
-            <NButton
-              v-if="p.probar && p.instalado"
-              type="info"
-              ghost
-              size="small"
-              :data-testid="`piezas-probar-${p.id}`"
-              @click="probar(p)"
+              <NButton type="primary" size="small" ghost @click="abrirWeb(p.web)">
+                {{ t.paginaOficial }}
+              </NButton>
+            </div>
+            <ComandoPieza
+              v-if="comando?.pieza === p.id"
+              :comando="comando"
+              :corriendo="ocupado('instalar') || ocupado('terminal')"
+              :segundos="segundos"
+              @confirmar="confirmarComando"
+              @copiar="copiarComando"
+              @cancelar="comando = null"
+            />
+            <NAlert
+              v-if="aviso?.en === p.id"
+              type="success"
+              role="status"
+              data-testid="piezas-aviso"
             >
-              {{ t.probar }}
-            </NButton>
-            <NButton type="primary" size="small" ghost @click="abrirWeb(p.web)">
-              {{ t.paginaOficial }}
-            </NButton>
+              {{ aviso.texto }}
+            </NAlert>
           </div>
-          <ComandoPieza
-            v-if="comando?.pieza === p.id"
-            :comando="comando"
-            :corriendo="ocupado('instalar') || ocupado('terminal')"
-            :segundos="segundos"
-            @confirmar="confirmarComando"
-            @copiar="copiarComando"
-            @cancelar="comando = null"
-          />
-          <NAlert v-if="aviso?.en === p.id" type="success" role="status" data-testid="piezas-aviso">
-            {{ aviso.texto }}
-          </NAlert>
+          <VistaPreviaPieza :id="p.id" class="pieza-vista" />
         </li>
       </ul>
     </template>
@@ -790,6 +809,7 @@ async function aplicar(): Promise<void> {
   color: var(--wc-etiqueta-error);
 }
 .piezas-lista {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: var(--wc-esp-2);
@@ -816,6 +836,34 @@ async function aplicar(): Promise<void> {
   padding: var(--wc-esp-3);
   border: 1px solid rgba(var(--wc-tinte-rgb), 0.25);
   border-radius: var(--wc-radio-md);
+}
+/* El texto y los botones a la izquierda y la muestra a la derecha; en una ventana estrecha la
+   muestra baja debajo de todo. */
+.pieza:has(> .pieza-vista) {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--wc-esp-4);
+}
+.pieza-info {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--wc-esp-2);
+  min-width: 0;
+}
+.pieza > .pieza-vista {
+  flex: 0 0 280px;
+  width: 280px;
+}
+@container (max-width: 640px) {
+  .pieza:has(> .pieza-vista) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .pieza > .pieza-vista {
+    flex-basis: auto;
+    width: auto;
+  }
 }
 .pieza-cabeza {
   display: flex;

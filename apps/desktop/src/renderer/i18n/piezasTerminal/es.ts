@@ -47,6 +47,7 @@ export const piezasTerminalEs = {
     instalarCon: (gestor: string) => `Instalar con ${gestor}`,
     sinGestor: 'No hay un gestor oficial para instalarlo aquí: vea la página del proyecto.',
     paginaOficial: 'Página oficial',
+    asiSeVe: 'Así se ve',
     probar: 'Probar',
     probarAyuda: 'Se abre en una terminal aparte. Para salir, pulse q o Ctrl+C.',
     probando: 'Se abrió una terminal con el efecto.',

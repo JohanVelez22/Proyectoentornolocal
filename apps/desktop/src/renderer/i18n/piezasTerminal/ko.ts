@@ -46,6 +46,7 @@ export const piezasTerminalKo: TextosPiezasTerminal = {
     instalarCon: (gestor: string) => `${gestor}(으)로 설치`,
     sinGestor: '여기에 설치할 수 있는 공식 관리자가 없습니다. 프로젝트 페이지를 참조하십시오.',
     paginaOficial: '공식 페이지',
+    asiSeVe: '미리 보기',
     probar: '실행해 보기',
     probarAyuda: '별도의 터미널에서 열립니다. 종료하려면 q 또는 Ctrl+C를 누르십시오.',
     probando: '효과가 실행되는 터미널을 열었습니다.',

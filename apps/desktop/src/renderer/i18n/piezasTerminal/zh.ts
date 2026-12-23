@@ -43,6 +43,7 @@ export const piezasTerminalZh: TextosPiezasTerminal = {
     instalarCon: (gestor: string) => `使用 ${gestor} 安装`,
     sinGestor: '此处没有可用于安装的官方管理器：请查看项目页面。',
     paginaOficial: '官方页面',
+    asiSeVe: '效果预览',
     probar: '试用',
     probarAyuda: '将在单独的终端中打开。按 q 或 Ctrl+C 退出。',
     probando: '已打开一个显示该效果的终端。',

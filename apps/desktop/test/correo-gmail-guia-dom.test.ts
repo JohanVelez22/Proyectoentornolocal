@@ -10,7 +10,7 @@ const presets = [
     nombre: 'Gmail',
     host: 'smtp.gmail.com',
     puerto: 465,
-    seguridad: 'tls',
+    seguridad: 'tls' as const,
     fuente: 'https://knowledge.workspace.google.com/x',
   },
 ];

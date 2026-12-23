@@ -47,6 +47,7 @@ export const piezasTerminalPt: TextosPiezasTerminal = {
     instalarCon: (gestor: string) => `Instalar com ${gestor}`,
     sinGestor: 'Não há um gerenciador oficial para instalá-lo aqui: consulte a página do projeto.',
     paginaOficial: 'Página oficial',
+    asiSeVe: 'Como fica',
     probar: 'Experimentar',
     probarAyuda: 'Abre em um terminal separado. Para sair, pressione q ou Ctrl+C.',
     probando: 'Foi aberto um terminal com o efeito.',

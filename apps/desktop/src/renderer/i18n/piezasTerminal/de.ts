@@ -49,6 +49,7 @@ export const piezasTerminalDe: TextosPiezasTerminal = {
     sinGestor:
       'Es gibt hier keinen offiziellen Paketmanager zur Installation: Sehen Sie sich die Projektseite an.',
     paginaOficial: 'Offizielle Seite',
+    asiSeVe: 'So sieht es aus',
     probar: 'Ausprobieren',
     probarAyuda: 'Öffnet sich in einem separaten Terminal. Zum Beenden drücken Sie q oder Ctrl+C.',
     probando: 'Ein Terminal mit dem Effekt wurde geöffnet.',

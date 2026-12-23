@@ -49,6 +49,7 @@ export const piezasTerminalFr: TextosPiezasTerminal = {
     sinGestor:
       'Aucun gestionnaire officiel ne permet de l’installer ici : consultez la page du projet.',
     paginaOficial: 'Page officielle',
+    asiSeVe: 'Aperçu',
     probar: 'Essayer',
     probarAyuda: 'S’ouvre dans un terminal séparé. Pour quitter, appuyez sur q ou Ctrl+C.',
     probando: 'Un terminal avec l’effet a été ouvert.',
