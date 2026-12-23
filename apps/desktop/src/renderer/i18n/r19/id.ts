@@ -219,6 +219,7 @@ export const r19Id: TextosR19 = {
     },
     faltaVersion: (nombre: string, pide: string): string =>
       `Proyek meminta ${nombre} ${pide}, yang belum terpasang.`,
+    faltaPista: 'Tekan «Perbaiki semua» di kanan untuk memasangnya.',
     faltaUsa: (nombre: string, pide: string, usa: string): string =>
       `Proyek meminta ${nombre} ${pide}, yang belum terpasang; sementara itu dipakai ${usa}.`,
     instalar: 'Pasang',

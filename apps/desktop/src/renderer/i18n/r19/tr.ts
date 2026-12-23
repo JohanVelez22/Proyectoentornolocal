@@ -220,6 +220,7 @@ export const r19Tr: TextosR19 = {
     },
     faltaVersion: (nombre: string, pide: string): string =>
       `Proje ${nombre} ${pide} istiyor, ancak kurulu değil.`,
+    faltaPista: 'Yüklemek için sağdaki «Tümünü onar»a basın.',
     faltaUsa: (nombre: string, pide: string, usa: string): string =>
       `Proje ${nombre} ${pide} istiyor, ancak kurulu değil; bu arada ${usa} kullanılıyor.`,
     instalar: 'Kur',

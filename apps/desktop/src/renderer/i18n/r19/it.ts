@@ -222,6 +222,7 @@ export const r19It: TextosR19 = {
     },
     faltaVersion: (nombre: string, pide: string): string =>
       `Il progetto richiede ${nombre} ${pide}, che non è installato.`,
+    faltaPista: 'Premi «Ripara tutto», a destra, per installarla.',
     faltaUsa: (nombre: string, pide: string, usa: string): string =>
       `Il progetto richiede ${nombre} ${pide}, che non è installato; nel frattempo si usa ${usa}.`,
     instalar: 'Installa',

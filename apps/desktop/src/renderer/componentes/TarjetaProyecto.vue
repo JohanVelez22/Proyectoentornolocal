@@ -23,6 +23,7 @@ import {
   TrashOutline,
   Warning,
   PulseOutline,
+  Medkit,
 } from '@vicons/ionicons5';
 import {
   NButton,
@@ -696,7 +697,6 @@ function abrirCarpeta(): void {
               v-for="f in faltantes"
               :key="`${f.tipo}-${f.pide}`"
               :faltante="f"
-              @instalado="cargarRuntimes"
             />
             <li v-for="(a, i) in avisosRuntimes" :key="i">
               <NIcon aria-hidden="true"><Warning /></NIcon>{{ a }}
@@ -709,7 +709,7 @@ function abrirCarpeta(): void {
         <!-- Solo cuando falta algo: el mismo botón de ícono que los demás accesos. -->
         <BotonIcono
           v-if="faltantes.length"
-          :icono="Construct"
+          :icono="Medkit"
           :etiqueta="textos.r19.abre.reparar"
           :ayuda="textos.r19.abre.repararAyuda"
           :cargando="ocupado('reparar')"

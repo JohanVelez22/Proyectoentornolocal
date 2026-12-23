@@ -209,6 +209,7 @@ export const r19Zh: TextosR19 = {
     },
     faltaVersion: (nombre: string, pide: string): string =>
       `项目需要 ${nombre} ${pide}，但尚未安装。`,
+    faltaPista: '点击右侧的“全部修复”即可安装。',
     faltaUsa: (nombre: string, pide: string, usa: string): string =>
       `项目需要 ${nombre} ${pide}，但尚未安装；暂时使用 ${usa}。`,
     instalar: '安装',

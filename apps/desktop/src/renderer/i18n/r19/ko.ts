@@ -217,6 +217,7 @@ export const r19Ko: TextosR19 = {
     },
     faltaVersion: (nombre: string, pide: string): string =>
       `프로젝트에 ${nombre} ${pide}이(가) 필요하지만 설치되어 있지 않습니다.`,
+    faltaPista: '오른쪽의 «모두 복구»를 눌러 설치하세요.',
     faltaUsa: (nombre: string, pide: string, usa: string): string =>
       `프로젝트에 ${nombre} ${pide}이(가) 필요하지만 설치되어 있지 않습니다. 그동안 ${usa}을(를) 사용합니다.`,
     instalar: '설치',

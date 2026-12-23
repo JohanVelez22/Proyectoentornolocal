@@ -220,6 +220,7 @@ export const r19Ja: TextosR19 = {
     },
     faltaVersion: (nombre: string, pide: string): string =>
       `プロジェクトは ${nombre} ${pide} を必要としていますが、インストールされていません。`,
+    faltaPista: '右側の「すべて修復」を押すとインストールされます。',
     faltaUsa: (nombre: string, pide: string, usa: string): string =>
       `プロジェクトは ${nombre} ${pide} を必要としていますが、インストールされていません。当面は ${usa} を使います。`,
     instalar: 'インストール',

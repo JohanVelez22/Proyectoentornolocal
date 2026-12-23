@@ -219,6 +219,7 @@ export const r19Ru: TextosR19 = {
     },
     faltaVersion: (nombre: string, pide: string): string =>
       `Проекту нужен ${nombre} ${pide}, но он не установлен.`,
+    faltaPista: 'Нажмите «Исправить всё» справа, чтобы установить её.',
     faltaUsa: (nombre: string, pide: string, usa: string): string =>
       `Проекту нужен ${nombre} ${pide}, но он не установлен; пока используется ${usa}.`,
     instalar: 'Установить',

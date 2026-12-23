@@ -215,6 +215,7 @@ export const r19Hi: TextosR19 = {
     },
     faltaVersion: (nombre: string, pide: string): string =>
       `प्रोजेक्ट को ${nombre} ${pide} चाहिए, जो इंस्टॉल नहीं है।`,
+    faltaPista: 'इसे इंस्टॉल करने के लिए दाईं ओर «सब ठीक करें» दबाएँ।',
     faltaUsa: (nombre: string, pide: string, usa: string): string =>
       `प्रोजेक्ट को ${nombre} ${pide} चाहिए, जो इंस्टॉल नहीं है; तब तक ${usa} इस्तेमाल हो रहा है।`,
     instalar: 'इंस्टॉल करें',
