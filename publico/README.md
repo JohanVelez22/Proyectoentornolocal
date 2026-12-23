@@ -18,8 +18,8 @@ Servidor web, PHP, bases de datos, HTTPS, túneles, correo de prueba e IA, sin c
 </p>
 
 <p align="center">
-  <a href="docs/video/WolfCore-Dev-presentacion.mp4"><img src="docs/video/portada.jpg" width="820" alt="Video de presentación de WolfCore Dev (50 segundos)" /></a><br />
-  <a href="docs/video/WolfCore-Dev-presentacion.mp4"><strong>▶ Ver el video de presentación</strong></a> (50 segundos) · Voz: <a href="https://elevenlabs.io">ElevenLabs</a>
+  <a href="docs/video/WolfCore-Dev-presentacion.mp4"><img src="docs/video/portada.jpg" width="820" alt="Video de presentación de WolfCore Dev (49 segundos)" /></a><br />
+  <a href="docs/video/WolfCore-Dev-presentacion.mp4"><strong>▶ Ver el video de presentación</strong></a> (49 segundos) · <a href="docs/video/WolfCore-Dev-vertical.mp4">Versión vertical para el teléfono</a> · Voz: Microsoft Azure (Alonso)
 </p>
 
 ![Pantalla de Inicio: servicios encendidos, proyectos, rendimiento del equipo y procesos](docs/capturas/inicio.png)
@@ -35,35 +35,49 @@ está pensado para que alguien que empieza pueda usarlo sin pelear con archivos 
 - **Proyectos:** cree uno nuevo, clónelo de GitHub o use una carpeta que ya tenga. WolfCore Dev reconoce
   qué es, instala lo que le falta y le da su dirección `.test` con HTTPS. Si algo impide arrancarlo,
   «Reparar todo» lo arregla en un clic, y desde el mismo proyecto cambia la versión de PHP, Node o Python.
+
 - **Revisar mi proyecto:** lo recorre como un visitante, dice en palabras sencillas qué falla y arregla con
   un clic lo que tiene una causa conocida. «Comprobar si abre» explica los errores 404, 500 y 502.
+
 - **Editar con IA:** pida un cambio con sus palabras y vea en rojo lo que se quita y en verde lo que se pone,
   con el proyecto funcionando al lado. Usted acepta o rechaza; nada se escribe antes. Con la IA de su equipo,
   sus claves de la nube o su suscripción.
+
 - **GitHub en cada proyecto:** avisa si hay cambios por traer; guardar, subir, traer, deshacer cambios y seguir
   la actividad sin consolas. La IA (local, de la nube o de su suscripción) le sugiere el mensaje de cada cambio.
+
 - **Pruebas:** busca las que trae el proyecto (PHP, Node.js, Python, Go, Rust, .NET, Java, Rails…), las ejecuta
   sin tocar su base de datos real y dice por su nombre las que fallaron.
+
 - **Diagrama de servicios:** todo lo que usa cada proyecto, con su estado real, y un botón para encender lo que falta.
+
 - **Servicios:** Nginx, varias versiones de PHP a la vez, MySQL, MariaDB, PostgreSQL, Redis, MongoDB, Node,
   Python y más, descargados de sus fuentes oficiales y comprobados antes de usarlos.
+
 - **Bases de datos:** crear, respaldar, restaurar e importar, y ver a qué proyecto pertenece cada una.
+
 - **Copias de seguridad:** de sus proyectos, bases y ajustes, cifradas si quiere, en una carpeta, directamente
   en Google Drive, OneDrive, Dropbox, MEGA, pCloud o Box con su cuenta, o en un almacenamiento S3.
+
 - **Compartir:** túneles para enseñar su sitio por internet, o la red local con un código QR para el móvil.
+
 - **Desde el teléfono:** avisos y órdenes por Telegram o WhatsApp, también con notas de voz: ver el estado,
   recibir una captura, abrir el enlace público de un proyecto o consultar sus cambios de Git. Solo responde a
   usted, y lo delicado pide un PIN.
   WhatsApp por código QR (WAHA) no es una vía oficial de Meta y WhatsApp podría suspender el número;
   la app baja ese riesgo respondiendo solo a usted y a ritmo de persona. La vía oficial de Meta no tiene ese riesgo.
+
 - **IA:** modelos en su propio equipo con Ollama o LM Studio, o en la nube con sus cuentas. **Zen-Pas**, el
   asistente, responde dudas y ayuda cuando algo falla. Habilidades (`SKILL.md`), reglas por proyecto y contexto
   compartido para que responda con método.
+
 - **55 herramientas:** editor de código, cliente HTTP, editor de PDF, conversor de documentos, texto a voz,
   portapapeles con historial cifrado (también imágenes), grabador de voz con ecualizador, grabador de terminal con enlaces de asciinema, captura y grabación de
   pantalla, uso del disco, agenda y más.
+
 - **Doctor:** busca problemas del equipo y de sus proyectos (puertos ocupados, procesos huérfanos,
   certificados, antivirus…) y los corrige él mismo. Nada se cambia sin su confirmación.
+
 - **A su gusto:** temas claros y oscuros, temas creados por usted, perfiles de uso (Novato, Intermedio,
   Experto o Personalizado) y 16 idiomas.
 
