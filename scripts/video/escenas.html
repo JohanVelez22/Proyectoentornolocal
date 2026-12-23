@@ -281,22 +281,25 @@ const ESCENA = {
     pon($('#tema-c'), { clipPath: `polygon(0 0, ${w + 20}% 0, ${w}% 100%, 0 100%)` });
   },
   sistemas(l, d) {
-    // Cortes al ritmo: cada sistema solo, a pantalla llena; después los tres juntos.
+    // Cada nombre aparece justo cuando la voz lo dice (marcas tomadas de la propia voz); después los tres juntos.
     const nombres = ['Windows', 'Linux', 'macOS'];
-    const k = Math.floor(l / 0.5);
+    const m = ((GUION.find((e) => e.id === 'sistemas') || {}).marcas || [0.45, 0.95, 1.45]).map((x) => x - 0.06);
+    const fin = m[2] + 0.6;
+    let k = 0; while (k < 2 && l >= m[k + 1]) k++;
     const solo = $('#so-solo');
-    if (l < 1.5) {
-      const f = l - Math.max(0, k) * 0.5;
-      solo.textContent = nombres[cl(k, 0, 2)];
+    if (l < fin) {
+      const f = Math.max(0, l - m[k]);
+      solo.textContent = nombres[k];
       solo.className = k === 1 ? 'degradado' : '';
-      pon($('#so-cortes'), { opacity: 1, transform: `scale(${1.08 - tramo(f, 0, 0.5, expo) * 0.08})`, filter: 'none' });
+      const a = l < m[0] ? tramo(l, m[0] - 0.3, m[0]) : 1;
+      pon($('#so-cortes'), { opacity: a, transform: `scale(${1.08 - tramo(f, 0, 0.5, expo) * 0.08})`, filter: 'none' });
       pon($('#so-todo'), { opacity: 0 });
     } else {
-      const p = tramo(l, 1.5, 2.0);
+      const p = tramo(l, fin, fin + 0.5);
       pon($('#so-cortes'), { opacity: 1 - p, transform: `scale(${1 - p * 0.3})`, filter: `blur(${p * 12}px)` });
       pon($('#so-todo'), { opacity: 1 });
-      ['#so-1', '#so-2', '#so-3'].forEach((s, i) => revela($(s), tramo(l, 1.55 + i * 0.1, 2.15 + i * 0.1), 40));
-      revela($('#so-sub'), tramo(l, 2.0, 2.6), 16);
+      ['#so-1', '#so-2', '#so-3'].forEach((s, i) => revela($(s), tramo(l, fin + 0.05 + i * 0.1, fin + 0.65 + i * 0.1), 40));
+      revela($('#so-sub'), tramo(l, fin + 0.5, fin + 1.1), 16);
     }
   },
   final(l, d) {

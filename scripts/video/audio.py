@@ -282,6 +282,23 @@ def elige_palabra(guion, oido, carpeta, sintetiza, escena, marcador, opciones, m
             e['voz'] = e['voz'].replace(marcador, mejor[1])
 
 
+def di_con_marcas(texto, voz, mp3):
+    """Sintetiza con edge-tts y devuelve [(segundo, palabra)] del momento en que dice cada palabra."""
+    import asyncio, edge_tts
+    async def run():
+        marcas = []
+        try:
+            c = edge_tts.Communicate(texto, voz, boundary='WordBoundary')
+        except TypeError:
+            c = edge_tts.Communicate(texto, voz)
+        with open(mp3, 'wb') as f:
+            async for ch in c.stream():
+                if ch['type'] == 'audio': f.write(ch['data'])
+                elif ch['type'] == 'WordBoundary': marcas.append((ch['offset'] / 1e7, ch['text']))
+        return marcas
+    return asyncio.run(run())
+
+
 def voces_edge(guion, voces_lista):
     """Voces neuronales nativas en español (Microsoft): prueba varias y se queda con la más clara y expresiva."""
     import asyncio, copy, shutil, subprocess, edge_tts
@@ -302,11 +319,21 @@ def voces_edge(guion, voces_lista):
         largos = {}; errores = 0; palabras = 0; viveza = []
         for e in g:
             mp3 = carpeta / (e['id'] + '.mp3')
-            di(hablado(e), mp3)
+            palabras_t = di_con_marcas(hablado(e), voz, mp3)
             tmp = carpeta / (e['id'] + '-orig.wav')
             subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(mp3), '-ac', '1', '-ar', str(SR), str(tmp)], check=True)
             largos[e['id']] = recorta(tmp, carpeta / (e['id'] + '.wav'))
             x = leer(tmp)[0]
+            if e['id'] == 'sistemas':
+                # Momento exacto (dentro de la escena) en que la voz dice cada sistema, para que el texto vaya a la par.
+                corte = max(0, np.where(np.abs(x) > 0.01)[0][0] - 400) / SR
+                marcas = []
+                for clave in ('windows', 'linux', 'mac'):
+                    t0 = next((o for o, w in palabras_t if w.lower().startswith(clave)), None)
+                    if t0 is not None: marcas.append(round(LEAD + t0 - corte, 3))
+                if len(marcas) == 3:
+                    e['marcas'] = marcas
+                print('  marcas sistemas:', marcas, palabras_t)
             a16 = resample_poly(x, 1, SR // 16000).astype(np.float32)
             oye = ' '.join(s.text for s in oido.transcribe(a16, language='es', beam_size=5)[0]).strip()
             meta = normaliza(e['texto'])
@@ -329,6 +356,7 @@ def voces_edge(guion, voces_lista):
     for e in g:
         shutil.copy(carpeta / (e['id'] + '.wav'), destino / (e['id'] + '.wav'))
     print('VOZ ELEGIDA:', voz)
+    guion[:] = g
     muestras = AQUI / 'salida' / 'muestras-mysql'
     muestras.mkdir(parents=True, exist_ok=True)
     for k, v in MUESTRAS_MYSQL.items():
