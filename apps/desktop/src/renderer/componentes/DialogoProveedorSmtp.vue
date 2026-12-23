@@ -402,7 +402,7 @@ function abrirDocumentacion(): void {
 .guia {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--wc-esp-2);
   margin-bottom: var(--wc-esp-3);
   padding: var(--wc-esp-3);
   border: 1px solid var(--wc-borde-suave);
@@ -412,12 +412,12 @@ function abrirDocumentacion(): void {
 .guia ol {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--wc-esp-2);
   margin: 0;
   padding-inline-start: 1.2em;
 }
 .guia li :deep(.n-button) {
-  margin-inline-start: 6px;
+  margin-inline-start: var(--wc-esp-2);
 }
 .ayuda {
   margin: -6px 0 0;

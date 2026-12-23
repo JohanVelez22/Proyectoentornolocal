@@ -26,7 +26,7 @@ const t = textos.piezasTerminal.ui;
 .vista {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--wc-esp-1);
   margin: 0;
   min-width: 0;
 }
@@ -44,7 +44,7 @@ const t = textos.piezasTerminal.ui;
   background: #14161c;
   color: #d6d9e0;
   font-family: var(--fuente-mono);
-  font-size: 11.5px;
+  font-size: var(--wc-texto-xs);
   line-height: 1.5;
   white-space: pre;
 }

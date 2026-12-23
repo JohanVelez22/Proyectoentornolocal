@@ -57,7 +57,7 @@ export const VISTA_PIEZAS: Readonly<Record<string, readonly LineaVista[]>> = {
     [ZSH, ['git', 'v'], [' commit -m '], ['"listo"', 'm']],
     [ZSH, ['gti', 'r'], [' status'], ['   ✗', 'r']],
   ],
-  bashCompletion: [[SH, ['git sw'], ['<Tab><Tab>', 'c']], [['switch   show-branch', 'a']]],
+  bashCompletion: [[SH, ['git sw'], ['<Tab><Tab>', 'c']], [['switch   show   stash', 'a']]],
   lsd: [
     [SH, ['lsd -l']],
     [
