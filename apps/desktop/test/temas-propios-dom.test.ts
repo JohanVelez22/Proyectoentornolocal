@@ -170,6 +170,22 @@ describe('temas propios en la galería', () => {
     expect(el.querySelector('[data-grupo-tema="propios"]')).toBeNull();
   });
 
+  it('la papelera de la galería pide confirmación y lo borra', async () => {
+    Object.assign(guardadas, { temasPropios: [MIO], tema: MIO.id });
+    const el = await montar();
+    q('[data-borrar-tema="propio-oscuro-1"]').click();
+    await esperar();
+    expect(guardar).not.toHaveBeenCalled();
+    const si = [...document.querySelectorAll<HTMLButtonElement>('.n-popconfirm button')].find(
+      (b) => b.textContent?.trim() === 'Borrar tema',
+    )!;
+    expect(document.body.textContent).toContain('No se puede recuperar');
+    si.click();
+    await esperar();
+    expect(usePreferencias().tema).toBe('oscuro');
+    expect(el.querySelector('[data-grupo-tema="propios"]')).toBeNull();
+  });
+
   it('con seis oscuros no cabe otro, pero sí editar los que hay o crear uno claro', async () => {
     guardadas['temasPropios'] = [1, 2, 3, 4, 5, 6].map((n) => ({
       ...MIO,

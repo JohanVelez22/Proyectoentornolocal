@@ -9,6 +9,7 @@ import {
   SearchOutline,
   Star,
   SunnyOutline,
+  TrashOutline,
 } from '@vicons/ionicons5';
 import {
   esTemaPropio,
@@ -17,12 +18,14 @@ import {
   TEMAS_BASE,
   temaEsOscuro,
   type IdTema,
+  type IdTemaPropio,
   type TemaPropio,
 } from '@pel/core';
 import {
   NButton,
   NIcon,
   NInput,
+  NPopconfirm,
   NRadioButton,
   NRadioGroup,
   useNotification,
@@ -121,6 +124,8 @@ const elegido = (id: IdTema): boolean =>
     ? preferencias.tema === id
     : preferencias.temaSistemaClaro === id || preferencias.temaSistemaOscuro === id;
 
+const borrarPropio = (id: IdTemaPropio): Promise<void> =>
+  guardar(() => preferencias.borrarTemaPropio(id));
 async function guardar(f: () => Promise<void>): Promise<void> {
   try {
     await f();
@@ -355,6 +360,28 @@ function cambiarModo(m: 'fijo' | 'sistema'): void {
           >
             <NIcon :size="16"><CreateOutline /></NIcon>
           </NButton>
+          <!-- Borrar un tema propio, a la vista (antes solo dentro del editor). -->
+          <NPopconfirm
+            v-if="esTemaPropio(c.id) && !editando"
+            :positive-text="textos.r19.temas.borrar"
+            :negative-text="textos.acciones.cancelar"
+            :positive-button-props="{ type: 'error' }"
+            @positive-click="borrarPropio(c.id as IdTemaPropio)"
+          >
+            <template #trigger>
+              <NButton
+                text
+                type="error"
+                class="borrar-tema"
+                :aria-label="`${textos.r19.temas.borrar}: ${c.nombre}`"
+                :title="`${textos.r19.temas.borrar}: ${c.nombre}`"
+                :data-borrar-tema="c.id"
+              >
+                <NIcon :size="16"><TrashOutline /></NIcon>
+              </NButton>
+            </template>
+            {{ textos.r19.temas.borrarAviso(c.nombre) }}
+          </NPopconfirm>
           <EstrellaTema v-if="!editando" :tema="c.id" class="estrella-tema" />
         </div>
       </div>
@@ -452,6 +479,20 @@ function cambiarModo(m: 'fijo' | 'sistema'): void {
 .celda .nombre {
   padding: 0 var(--wc-esp-6);
   overflow-wrap: anywhere;
+}
+/* Papelera en la esquina de la muestra: a la vista, sin tapar el nombre. */
+.borrar-tema {
+  position: absolute;
+  top: var(--wc-esp-2);
+  right: var(--wc-esp-2);
+  padding: var(--wc-esp-1);
+  border-radius: var(--wc-radio-sm);
+  background: var(--wc-superficie-tarjeta);
+  opacity: 0.85;
+}
+.borrar-tema:hover,
+.borrar-tema:focus-visible {
+  opacity: 1;
 }
 /* Simétrico a la estrella: lápiz a la izquierda del nombre. */
 .editar-tema {
