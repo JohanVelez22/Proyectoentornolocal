@@ -58,4 +58,38 @@ describe('«Permitir sin preguntar» del MCP (B2)', () => {
     expect(p11cEs.ui.mcp.sinPreguntar).toBe('Permitir sin preguntar');
     expect(p11cEs.ui.mcp.sinPreguntarAyuda).toMatch(/siempre piden confirmación/);
   });
+
+  it('dice que el ajuste también cubre crear eventos y que la agenda se puede leer', async () => {
+    // Quien ya lo tenía activado lo hereda para crear_evento_agenda: el texto lo dice, en todos.
+    expect(p11cEs.ui.mcp.sinPreguntarAyuda).toMatch(/crear un evento en su agenda/);
+    expect(p11cEs.ui.mcp.sinPreguntarAyuda).toMatch(/también vale para crear eventos/);
+    expect(seccion).toContain('data-mcp-aviso-agenda');
+    expect(seccion).toContain('p.avisoAgenda');
+    const es = p11cEs.ui.mcp;
+    for (const l of [
+      'en',
+      'de',
+      'fr',
+      'hi',
+      'id',
+      'it',
+      'ja',
+      'ko',
+      'nl',
+      'pl',
+      'pt',
+      'ru',
+      'tr',
+      'uk',
+      'zh',
+    ]) {
+      const m = (await import(`../src/renderer/i18n/p11c/${l}.ts`)) as Record<string, unknown>;
+      const textos = Object.values(m).find(
+        (v) => typeof v === 'object' && v !== null && 'ui' in v,
+      ) as typeof p11cEs;
+      expect(textos.ui.mcp.avisoAgenda, l).toMatch(/Google/);
+      expect(textos.ui.mcp.avisoAgenda, l).not.toBe(es.avisoAgenda);
+      expect(textos.ui.mcp.sinPreguntarAyuda, l).not.toBe(es.sinPreguntarAyuda);
+    }
+  });
 });

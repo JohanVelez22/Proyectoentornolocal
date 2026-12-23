@@ -414,6 +414,12 @@ const PROHIBIDOS =
   // eslint-disable-next-line no-control-regex -- se buscan justamente los caracteres de control.
   /[\u0000-\u001f\u007f-\u009f\u061c\u200b-\u200f\u2028\u2029\u202a-\u202e\u2060\u2066-\u2069\ufeff]/;
 const PROHIBIDOS_G = new RegExp(PROHIBIDOS.source, 'g');
+/** Lo mismo menos el salto de línea y el tabulador: las notas de un evento pueden tener varias líneas. */
+const PROHIBIDOS_NOTAS =
+  // eslint-disable-next-line no-control-regex -- se buscan justamente los caracteres de control.
+  /[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u061c\u200b-\u200f\u2028\u2029\u202a-\u202e\u2060\u2066-\u2069\ufeff]/g;
+/** Cuánto de las notas se enseña en la confirmación (lo demás se cuenta). */
+const MAX_NOTAS_RESUMEN = 160;
 const NOMBRE_PROCESO = /^[\w .-]{1,260}$/;
 const MAX_PASOS_RESUMEN = 50;
 /** Largo de cada paso de una receta en la confirmación (el comando real, para leerlo entero). */
@@ -1513,7 +1519,14 @@ export class ServidorMcp {
             ...(todoElDia ? {} : { hour: '2-digit', minute: '2-digit', timeZoneName: 'short' }),
           }).format(ms);
           const duracion = todoElDia ? 'todo el día' : `${duracionMin} min`;
-          const nota = notas.trim() ? ` Notas: «${limpiar(notas, 160)}».` : '';
+          // Se guardan las notas ya limpias (sin invisibles ni marcas bidi): lo que se aprueba es
+          // lo que queda guardado. Si son largas, la confirmación dice cuánto no se enseña.
+          const n = notas.replace(/\r\n?/g, '\n').replace(PROHIBIDOS_NOTAS, '').trim();
+          const resumen = limpiar(n, Number.MAX_SAFE_INTEGER);
+          const mas = resumen.length - MAX_NOTAS_RESUMEN;
+          const nota = n
+            ? ` Notas: «${limpiar(resumen, MAX_NOTAS_RESUMEN)}»${mas > 0 ? ` (+${mas} caracteres más)` : ''}.`
+            : '';
           return this.confirmarSalvoPermiso(
             'crear_evento_agenda',
             `Crear en la agenda el evento «${t}»: ${cuando} (${duracion}).${nota}`,
@@ -1525,7 +1538,7 @@ export class ServidorMcp {
                 inicio: ms,
                 duracionMin,
                 todoElDia,
-                notas,
+                notas: n,
               }),
           );
         }),

@@ -50,7 +50,9 @@ export const p11cDe: TextosP11c = {
     mcp: {
       sinPreguntar: 'Ohne Nachfrage erlauben',
       sinPreguntarAyuda:
-        'Ausgeschaltet fragt WolfCore Dev jedes Mal nach, wenn ein Assistent einen Dienst stoppen, einen Tunnel schließen oder Git-Änderungen holen möchte. Schalten Sie es nur ein, wenn Sie den verbundenen Assistenten vertrauen. Löschen, Wiederherstellen, Veröffentlichen und das Ausführen von Rezepten erfordern immer eine Bestätigung.',
+        'Ausgeschaltet fragt WolfCore Dev jedes Mal nach, wenn ein Assistent einen Dienst beenden, einen Tunnel schließen, Git-Änderungen holen oder einen Termin in Ihrem Kalender anlegen will. Wenn Sie es schon eingeschaltet hatten, gilt es jetzt auch für das Anlegen von Terminen. Schalten Sie es nur ein, wenn Sie den verbundenen Assistenten vertrauen. Löschen, Wiederherstellen, Veröffentlichen und Rezepte ausführen fragen immer nach.',
+      avisoAgenda:
+        'Verbundene Assistenten können Ihren Kalender lesen, auch die Termine aus Google Calendar. Verbinden Sie nur Assistenten, denen Sie vertrauen.',
       campoServicio: 'Dienst',
       notaModo:
         'Standardmäßig verbindet sich jeder Assistent über „wolf mcp“: Seine Datei enthält nur den Startbefehl, kein Token, und die Verbindung bleibt gültig, auch wenn WolfCore Dev neu startet. Ein per HTTP verbundener Assistent funktioniert nur, wenn er aus WolfCore Dev geöffnet wird (KI › Agenten).',

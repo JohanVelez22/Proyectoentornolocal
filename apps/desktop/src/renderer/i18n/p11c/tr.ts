@@ -47,7 +47,9 @@ export const p11cTr: TextosP11c = {
     mcp: {
       sinPreguntar: 'Sormadan izin ver',
       sinPreguntarAyuda:
-        'Kapalıyken, bir asistan bir hizmeti durdurmak, bir tüneli kapatmak veya git değişikliklerini çekmek istediğinde WolfCore Dev her seferinde onayınızı ister. Yalnızca bağlı asistanlara güveniyorsanız açın. Silme, geri yükleme, yayımlama ve tarif çalıştırma her zaman onay ister.',
+        'Kapalıyken, bir asistan bir hizmeti durdurmak, bir tüneli kapatmak, git değişikliklerini çekmek veya takviminizde bir etkinlik oluşturmak istediğinde WolfCore Dev her seferinde onay ister. Zaten açıksa artık etkinlik oluşturmayı da kapsar. Yalnızca bağlı asistanlara güveniyorsanız açın. Silme, geri yükleme, yayımlama ve tarif çalıştırma her zaman onay ister.',
+      avisoAgenda:
+        "Bağlı asistanlar, Google Calendar'dan gelen etkinlikler dahil takviminizi okuyabilir. Yalnızca güvendiğiniz asistanları bağlayın.",
       campoServicio: 'Hizmet',
       notaModo:
         'Varsayılan olarak her asistan “wolf mcp” üzerinden bağlanır: dosyasında yalnızca onu başlatan komut bulunur, belirteç yoktur ve WolfCore Dev yeniden başlasa bile bağlantı geçerli kalır. HTTP ile bağlanan bir asistan yalnızca WolfCore Dev üzerinden (YZ › Aracılar) açıldığında çalışır.',

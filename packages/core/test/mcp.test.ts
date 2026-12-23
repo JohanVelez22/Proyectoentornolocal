@@ -1710,6 +1710,22 @@ describe('ServidorMcp: agenda (sincronizar con otro calendario)', () => {
     );
   });
 
+  it('crear_evento_agenda guarda las notas limpias y la confirmación dice cuánto no enseña', async () => {
+    const m = await montar({ permitirSinPreguntar: async () => false });
+    const c = await conectar(m.url);
+    const notas = `Línea 1\u200b\u202e oculta\r\nLínea 2 ${'x'.repeat(300)}`;
+    const llamada = c.callTool({
+      name: 'crear_evento_agenda',
+      arguments: { titulo: 'Reunión', inicio: '2027-01-05T09:00:00-05:00', notas },
+    });
+    const sol = await esperarConfirmacion(m);
+    expect(sol.resumen).toMatch(/\(\+\d+ caracteres más\)/);
+    m.servidor.responderConfirmacion(sol.id, true);
+    expect((await llamada).isError).toBeFalsy();
+    const guardadas = (m.ops.crearEventoAgenda as ReturnType<typeof vi.fn>).mock.calls[0]![0].notas;
+    expect(guardadas).toBe(`Línea 1 oculta\nLínea 2 ${'x'.repeat(300)}`);
+  });
+
   it('crear_evento_agenda rechaza antes de preguntar lo que no se podría guardar', async () => {
     const m = await montar();
     const c = await conectar(m.url);

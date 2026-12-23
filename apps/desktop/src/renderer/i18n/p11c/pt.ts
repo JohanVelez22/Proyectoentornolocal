@@ -48,7 +48,9 @@ export const p11cPt: TextosP11c = {
     mcp: {
       sinPreguntar: 'Permitir sem perguntar',
       sinPreguntarAyuda:
-        'Desligado, o WolfCore Dev pede sua confirmação sempre que um assistente quer desligar um serviço, fechar um túnel ou trazer alterações do git. Ative apenas se confiar nos assistentes conectados. Apagar, restaurar, publicar e executar receitas sempre pedem confirmação.',
+        'Desligado, o WolfCore Dev pede sua confirmação sempre que um assistente quer parar um serviço, fechar um túnel, trazer mudanças do git ou criar um evento na sua agenda. Se já estava ligado, agora também vale para criar eventos. Ligue-o só se confiar nos assistentes conectados. Apagar, restaurar, publicar e executar receitas sempre pedem confirmação.',
+      avisoAgenda:
+        'Os assistentes conectados podem ler sua agenda, inclusive os eventos trazidos do Google Calendar. Conecte só assistentes em que você confia.',
       campoServicio: 'Serviço',
       notaModo:
         'Por padrão, cada assistente se conecta pelo “wolf mcp”: o arquivo dele só leva o comando que o inicia, sem token, e a conexão continua valendo mesmo que o WolfCore Dev reinicie. Um conectado por HTTP só funciona se for aberto pelo WolfCore Dev (IA › Agentes).',

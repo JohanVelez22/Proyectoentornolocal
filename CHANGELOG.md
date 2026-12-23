@@ -22,7 +22,7 @@ Primera versión oficial. Desde esta versión, WolfCore Dev se descarga y se act
 - Al guardar o descargar un archivo (imágenes, conversor, PDF, grabaciones, texto a voz, códigos QR…), el aviso ofrece «Abrir carpeta», como un navegador.
 - «Editar con IA» enseña lo que hace mientras trabaja (pensando, leyendo, editando tal archivo, revisando), con su plan paso a paso y los cambios apareciendo en vivo. Lo propuesto se puede retocar a mano antes de aceptarlo, y lo rechazado desaparece en vez de quedar tachado. Si el modelo dice que cambió algo sin hacerlo, se le pide que lo haga y, si no, se avisa.
 - Editor de código: el minimapa baja con suavidad, el editor ocupa todo el alto, «Ir a archivo» funciona también sin carpeta abierta y el editor puede ir en claro aunque la app esté en oscuro.
-- Agenda › Sincronizar: mande su agenda a Google Calendar, copie los eventos de Google a la suya, añada un evento suelto con un clic, o deje que su asistente de IA la lea y cree eventos por MCP (siempre con su permiso).
+- Agenda › Sincronizar: mande su agenda a Google Calendar, copie los eventos de Google a la suya, añada un evento suelto con un clic, o deje que su asistente de IA la lea y cree eventos por MCP. Crear un evento pide su confirmación; si tenía activado «Permitir sin preguntar» en Ajustes › Servidor MCP, ese ajuste ahora también vale para crear eventos. Los asistentes conectados pueden leer la agenda, también lo que trae de Google Calendar.
 - Temas: los temas propios se pueden borrar. Los proyectos sin datos reales llevan una franja verde, como la roja de los que sí los tienen.
 
 ### Correcciones

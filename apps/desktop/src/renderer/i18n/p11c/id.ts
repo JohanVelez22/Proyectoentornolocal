@@ -47,7 +47,9 @@ export const p11cId: TextosP11c = {
     mcp: {
       sinPreguntar: 'Izinkan tanpa bertanya',
       sinPreguntarAyuda:
-        'Saat mati, WolfCore Dev meminta konfirmasi Anda setiap kali asisten ingin menghentikan layanan, menutup terowongan, atau menarik perubahan git. Aktifkan hanya jika Anda memercayai asisten yang terhubung. Menghapus, memulihkan, memublikasikan, dan menjalankan resep selalu meminta konfirmasi.',
+        'Saat mati, WolfCore Dev meminta konfirmasi Anda setiap kali asisten ingin menghentikan layanan, menutup tunnel, menarik perubahan git, atau membuat acara di kalender Anda. Jika sudah Anda aktifkan sebelumnya, kini juga berlaku untuk membuat acara. Aktifkan hanya jika Anda memercayai asisten yang terhubung. Menghapus, memulihkan, menerbitkan, dan menjalankan resep selalu meminta konfirmasi.',
+      avisoAgenda:
+        'Asisten yang terhubung dapat membaca kalender Anda, termasuk acara dari Google Calendar. Hubungkan hanya asisten yang Anda percayai.',
       campoServicio: 'Layanan',
       notaModo:
         'Secara bawaan, setiap asisten terhubung melalui “wolf mcp”: berkasnya hanya berisi perintah untuk menjalankannya, tanpa token, dan koneksi tetap berlaku walaupun WolfCore Dev dimulai ulang. Asisten yang terhubung lewat HTTP hanya berfungsi jika dibuka dari WolfCore Dev (AI › Agen).',

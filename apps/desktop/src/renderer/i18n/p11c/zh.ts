@@ -44,7 +44,9 @@ export const p11cZh: TextosP11c = {
     mcp: {
       sinPreguntar: '无需询问即允许',
       sinPreguntarAyuda:
-        '关闭时，每当助手要停止服务、关闭隧道或拉取 git 更改，WolfCore Dev 都会请您确认。仅在信任已连接的助手时才开启。删除、还原、发布和运行配方始终需要确认。',
+        '关闭时，每当助手要停止服务、关闭隧道、拉取 git 更改或在您的日程中创建活动，WolfCore Dev 都会请您确认。如果您之前已开启，现在它也适用于创建活动。只有在信任已连接的助手时才开启。删除、恢复、发布和运行配方始终需要确认。',
+      avisoAgenda:
+        '已连接的助手可以读取您的日程，包括从 Google 日历导入的活动。只连接您信任的助手。',
       campoServicio: '服务',
       notaModo:
         '默认情况下，每个助手通过“wolf mcp”连接：其文件只包含启动命令，不含令牌，WolfCore Dev 重启后连接仍然有效。通过 HTTP 连接的助手只有从 WolfCore Dev（AI › 代理）打开时才能工作。',

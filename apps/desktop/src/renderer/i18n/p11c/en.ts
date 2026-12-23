@@ -48,7 +48,9 @@ export const p11cEn: TextosP11c = {
     mcp: {
       sinPreguntar: 'Allow without asking',
       sinPreguntarAyuda:
-        'When off, WolfCore Dev asks you to confirm every time an assistant wants to stop a service, close a tunnel or pull git changes. Turn it on only if you trust the assistants you have connected. Deleting, restoring, publishing and running recipes always ask for confirmation.',
+        'When off, WolfCore Dev asks you to confirm every time an assistant wants to stop a service, close a tunnel, pull git changes or create an event in your calendar. If you already had it on, it now also covers creating events. Turn it on only if you trust the assistants you have connected. Deleting, restoring, publishing and running recipes always ask for confirmation.',
+      avisoAgenda:
+        'Connected assistants can read your calendar, including the events it brings from Google Calendar. Only connect assistants you trust.',
       campoServicio: 'Service',
       notaModo:
         'By default each assistant connects through “wolf mcp”: its file only holds the command that launches it, with no token, and the connection stays valid when WolfCore Dev restarts. One connected over HTTP only works when opened from WolfCore Dev (AI › Agents).',

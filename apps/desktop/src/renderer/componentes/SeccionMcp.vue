@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Copy, ExtensionPuzzleOutline, Key, LinkOutline } from '@vicons/ionicons5';
+import { CalendarOutline, Copy, ExtensionPuzzleOutline, Key, LinkOutline } from '@vicons/ionicons5';
 import TituloSeccion from './TituloSeccion.vue';
 import {
   NButton,
@@ -214,6 +214,12 @@ function reconectar(): void {
             @update:value="cambiarSinPreguntar"
           />
         </div>
+        <!-- Lo que los asistentes conectados pueden leer sin pedir permiso: la agenda (también lo que
+             viene de Google Calendar). -->
+        <p class="aviso-agenda" data-mcp-aviso-agenda>
+          <NIcon :size="16"><CalendarOutline /></NIcon>
+          <span>{{ p.avisoAgenda }}</span>
+        </p>
         <NFormItem class="separado" :show-label="false">
           <div class="campo">
             <div class="botones">
@@ -271,6 +277,20 @@ function reconectar(): void {
 /* Separada de la rejilla de puerto y dirección que tiene encima. */
 .sin-preguntar {
   margin-top: var(--wc-esp-4);
+}
+.aviso-agenda {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--wc-esp-2);
+  margin: var(--wc-esp-3) 0 0;
+  color: var(--wc-texto-secundario);
+  font-size: var(--wc-texto-sm);
+  line-height: 1.45;
+}
+.aviso-agenda :deep(.n-icon) {
+  flex: none;
+  margin-top: 2px;
+  color: var(--wc-etiqueta-aviso);
 }
 .ruta :deep(input) {
   font-family: var(--fuente-mono);

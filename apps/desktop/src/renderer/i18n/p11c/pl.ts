@@ -48,7 +48,9 @@ export const p11cPl: TextosP11c = {
     mcp: {
       sinPreguntar: 'Zezwalaj bez pytania',
       sinPreguntarAyuda:
-        'Gdy wyłączone, WolfCore Dev prosi o potwierdzenie za każdym razem, gdy asystent chce zatrzymać usługę, zamknąć tunel lub pobrać zmiany z git. Włącz tylko wtedy, gdy ufasz połączonym asystentom. Usuwanie, przywracanie, publikowanie i uruchamianie receptur zawsze wymagają potwierdzenia.',
+        'Gdy wyłączone, WolfCore Dev prosi o potwierdzenie za każdym razem, gdy asystent chce zatrzymać usługę, zamknąć tunel, pobrać zmiany z git lub utworzyć wydarzenie w kalendarzu. Jeśli było już włączone, teraz obejmuje także tworzenie wydarzeń. Włącz je tylko, jeśli ufasz podłączonym asystentom. Usuwanie, przywracanie, publikowanie i uruchamianie przepisów zawsze wymaga potwierdzenia.',
+      avisoAgenda:
+        'Podłączeni asystenci mogą czytać Twój kalendarz, także wydarzenia z Google Calendar. Podłączaj tylko asystentów, którym ufasz.',
       campoServicio: 'Usługa',
       notaModo:
         'Domyślnie każdy asystent łączy się przez „wolf mcp”: jego plik zawiera tylko polecenie uruchamiające, bez tokenu, a połączenie pozostaje ważne po ponownym uruchomieniu WolfCore Dev. Asystent połączony przez HTTP działa tylko wtedy, gdy zostanie otwarty z WolfCore Dev (AI › Agenci).',

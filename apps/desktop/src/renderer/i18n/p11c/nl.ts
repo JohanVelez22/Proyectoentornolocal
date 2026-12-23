@@ -49,7 +49,9 @@ export const p11cNl: TextosP11c = {
     mcp: {
       sinPreguntar: 'Toestaan zonder te vragen',
       sinPreguntarAyuda:
-        'Uitgeschakeld vraagt WolfCore Dev om bevestiging telkens wanneer een assistent een service wil stoppen, een tunnel wil sluiten of git-wijzigingen wil ophalen. Schakel dit alleen in als u de verbonden assistenten vertrouwt. Verwijderen, herstellen, publiceren en recepten uitvoeren vragen altijd om bevestiging.',
+        'Uitgeschakeld vraagt WolfCore Dev om bevestiging telkens wanneer een assistent een dienst wil stoppen, een tunnel wil sluiten, git-wijzigingen wil ophalen of een afspraak in uw agenda wil maken. Had u het al ingeschakeld, dan geldt het nu ook voor het maken van afspraken. Schakel het alleen in als u de verbonden assistenten vertrouwt. Verwijderen, herstellen, publiceren en recepten uitvoeren vragen altijd om bevestiging.',
+      avisoAgenda:
+        'Verbonden assistenten kunnen uw agenda lezen, ook de afspraken uit Google Calendar. Verbind alleen assistenten die u vertrouwt.',
       campoServicio: 'Service',
       notaModo:
         'Standaard maakt elke assistent verbinding via ‘wolf mcp’: het bestand bevat alleen de opdracht waarmee die wordt gestart, zonder token, en de verbinding blijft geldig als WolfCore Dev opnieuw start. Een assistent die via HTTP is verbonden, werkt alleen als die vanuit WolfCore Dev wordt geopend (AI › Agents).',
