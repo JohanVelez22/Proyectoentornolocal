@@ -303,6 +303,12 @@ function resumen(d: Json, quien: string): RepoTablero | null {
   };
 }
 
+/** Una conversación por número (en GitHub problemas y propuestas comparten la numeración). */
+function sinRepetir(l: ConversacionGithub[]): ConversacionGithub[] {
+  const vistos = new Set<number>();
+  return l.filter((x) => x.numero > 0 && !vistos.has(x.numero) && (vistos.add(x.numero), true));
+}
+
 function conversacion(d: Json, tipo: ConversacionGithub['tipo']): ConversacionGithub {
   const e = d['state'];
   return {
@@ -545,6 +551,8 @@ export class ServicioTableroGithub {
  refs(refPrefix: "refs/heads/", first: 30, orderBy: { field: TAG_COMMIT_DATE, direction: DESC }) { totalCount nodes { name target { ${COMMIT} } } }
  issues(first: 30, orderBy: { field: UPDATED_AT, direction: DESC }) { nodes { ${CONVERSACION} } }
  pullRequests(first: 20, orderBy: { field: UPDATED_AT, direction: DESC }) { nodes { ${CONVERSACION} } }
+ problemasAbiertos: issues(first: 50, states: OPEN, orderBy: { field: UPDATED_AT, direction: DESC }) { nodes { ${CONVERSACION} } }
+ propuestasAbiertas: pullRequests(first: 50, states: OPEN, orderBy: { field: UPDATED_AT, direction: DESC }) { nodes { ${CONVERSACION} } }
  releases(first: 100, orderBy: { field: CREATED_AT, direction: DESC }) { nodes { name tagName publishedAt isPrerelease isDraft url releaseAssets(first: 30) { nodes { name downloadCount } } } }
  stargazers(first: 12, orderBy: { field: STARRED_AT, direction: DESC }) { edges { starredAt node { login } } } } }`,
           { o: dueno, n: nombre },
@@ -585,10 +593,14 @@ export class ServicioTableroGithub {
           fecha: fecha(c['committedDate']),
           url: url(c['url']),
         })),
-        conversaciones: [
+        // Las abiertas van aparte: la cifra «Problemas» lleva al filtro de abiertas, y entre las
+        // últimas actualizadas podían no estar (todas cerradas hace poco).
+        conversaciones: sinRepetir([
+          ...nodos(r['problemasAbiertos']).map((x) => conversacion(x, 'problema')),
           ...nodos(r['issues']).map((x) => conversacion(x, 'problema')),
+          ...nodos(r['propuestasAbiertas']).map((x) => conversacion(x, 'propuesta')),
           ...nodos(r['pullRequests']).map((x) => conversacion(x, 'propuesta')),
-        ].filter((x) => x.numero > 0),
+        ]),
         versiones: nodos(r['releases'])
           .filter((x) => x['isDraft'] !== true)
           .map((x) => {

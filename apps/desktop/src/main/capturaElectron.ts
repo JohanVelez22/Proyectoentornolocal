@@ -102,11 +102,15 @@ export function crearDepsElectron(o: OpcionesCapturaElectron): Omit<DepsCaptura,
       if (!v || v.isDestroyed() || !v.isVisible() || v.isMinimized()) return () => undefined;
       // Se recuerda si estaba maximizada para devolverla tal cual estaba.
       const maximizada = v.isMaximized();
+      // Si la captura se pidió desde la app, al terminar vuelve al frente: al cerrarse la ventana
+      // de captura con la app aún oculta, el sistema activa otro programa.
+      const enfocada = v.isFocused();
       v.hide();
       await esperar(ESPERA_OCULTAR_MS);
       return () => {
         if (v.isDestroyed()) return;
-        v.showInactive();
+        if (enfocada) v.show();
+        else v.showInactive();
         if (maximizada && !v.isMaximized()) v.maximize();
       };
     },

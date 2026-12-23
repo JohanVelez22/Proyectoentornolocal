@@ -52,7 +52,12 @@ onMounted(async () => {
   await recargar();
   const pedido = solicitudes.nuevoSmtp;
   solicitudes.nuevoSmtp = null;
-  if (pedido && presets.value.some((p) => p.id === pedido)) nuevo(pedido);
+  const plantilla = presets.value.find((p) => p.id === pedido);
+  if (!plantilla) return;
+  // Si ya hay uno con ese servidor (p. ej. Gmail sin la clave), se abre ese: no se crea otro.
+  const existente = (proveedores.value ?? []).find((p) => p.host.toLowerCase() === plantilla.host);
+  if (existente) editar(existente);
+  else nuevo(plantilla.id);
 });
 
 function nuevo(plantilla: string | null = null): void {

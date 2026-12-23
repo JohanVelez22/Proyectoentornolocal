@@ -390,6 +390,27 @@ describe('un repositorio', () => {
     expect(d.trafico).toEqual({ visitas: 40, visitantes: 9, clones: 7 });
   });
 
+  it('las abiertas llegan aunque no estén entre las últimas actualizadas, sin repetirse', async () => {
+    const conAbiertas = {
+      ...detalle,
+      problemasAbiertos: { nodes: [charla(9), charla(1)] },
+      propuestasAbiertas: { nodes: [charla(8)] },
+    };
+    const m = montar((l) =>
+      l.args.includes('graphql')
+        ? { datos: { data: { repository: conAbiertas } } }
+        : { datos: { count: 1, uniques: 1 } },
+    );
+    const d = await m.s.detalle('ana/blog');
+    expect(d.conversaciones.map((c) => [c.numero, c.tipo])).toEqual([
+      [9, 'problema'],
+      [1, 'problema'],
+      [2, 'problema'],
+      [8, 'propuesta'],
+      [3, 'propuesta'],
+    ]);
+  });
+
   it('sin permiso para las visitas, el resto se ve igual', async () => {
     const m = montar((l) =>
       l.args.includes('graphql')
