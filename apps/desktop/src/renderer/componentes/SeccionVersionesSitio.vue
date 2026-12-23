@@ -22,6 +22,7 @@ import { mensajeDeError, useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
 import { nombreServicio, resumenReparacion } from '../utilidades/aperturaSitio';
 import { destinoVersion } from '../utilidades/foco';
+import BotonConMotivo from './comun/BotonConMotivo.vue';
 import Desplegable from './Desplegable.vue';
 
 const props = defineProps<{
@@ -132,6 +133,10 @@ async function cargar(): Promise<void> {
         elegido: fijada ?? AUTO,
         opciones: [
           { value: AUTO, label: t.automatica },
+          // La fijada que no está instalada se ve como tal (no un «3.12» suelto sin explicación).
+          ...(fijada && !instaladas.includes(fijada)
+            ? [{ value: fijada, label: t.falta(nombreServicio(tipo), fijada) }]
+            : []),
           ...instaladas.map((v) => ({ value: v, label: `${nombreServicio(tipo)} ${v}` })),
         ],
       });
@@ -265,20 +270,22 @@ function instalarOtra(servicio: string): void {
         </NButton>
       </div>
       <div class="acciones">
-        <NButton
-          size="small"
-          type="success"
-          ghost
-          :disabled="!cambiadas.length"
-          :loading="aplicando"
-          data-testid="versiones-aplicar"
-          @click="aplicar"
-        >
-          <template #icon
-            ><NIcon><GitCompareOutline /></NIcon
-          ></template>
-          {{ t.aplicar }}
-        </NButton>
+        <BotonConMotivo :motivo="cambiadas.length ? null : t.elijaOtra">
+          <NButton
+            size="small"
+            type="success"
+            ghost
+            :disabled="!cambiadas.length"
+            :loading="aplicando"
+            data-testid="versiones-aplicar"
+            @click="aplicar"
+          >
+            <template #icon
+              ><NIcon><GitCompareOutline /></NIcon
+            ></template>
+            {{ t.aplicar }}
+          </NButton>
+        </BotonConMotivo>
       </div>
       <NAlert v-if="error" type="error" :title="t.fallo" class="alerta">
         <p class="mensaje">{{ error }}</p>

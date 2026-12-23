@@ -706,22 +706,16 @@ function abrirCarpeta(): void {
       </div>
 
       <div class="acciones">
-        <NButton
+        <!-- Solo cuando falta algo: el mismo botón de ícono que los demás accesos. -->
+        <BotonIcono
           v-if="faltantes.length"
-          size="small"
-          type="warning"
-          ghost
-          class="reparar"
-          :title="textos.r19.abre.repararAyuda"
-          :loading="ocupado('reparar')"
+          :icono="Construct"
+          :etiqueta="textos.r19.abre.reparar"
+          :ayuda="textos.r19.abre.repararAyuda"
+          :cargando="ocupado('reparar')"
           data-reparar-proyecto
           @click="repararTodo"
-        >
-          <template #icon
-            ><NIcon aria-hidden="true"><Construct /></NIcon
-          ></template>
-          {{ textos.r19.abre.reparar }}
-        </NButton>
+        />
         <BotonIcono
           :icono="Open"
           :etiqueta="tp.tarjeta.abrirSitio"

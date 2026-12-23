@@ -142,4 +142,8 @@ function elegirOtra(): void {
 .boton {
   flex: none;
 }
+/* Aire entre el aviso y su botón: no se leen pegados. */
+.texto + .boton {
+  margin-inline-start: var(--wc-esp-2);
+}
 </style>

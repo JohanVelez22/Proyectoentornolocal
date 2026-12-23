@@ -21,11 +21,12 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ click: [evento: MouseEvent] }>();
 
-const ayuda = useAyudaBoton(toRef(props, 'deshabilitado'));
+// No se llama `ayuda`: taparía a la prop del mismo nombre en la plantilla.
+const control = useAyudaBoton(toRef(props, 'deshabilitado'));
 </script>
 
 <template>
-  <NTooltip trigger="manual" :show="ayuda.visible.value" :placement="colocacion ?? 'top'">
+  <NTooltip trigger="manual" :show="control.visible.value" :placement="colocacion ?? 'top'">
     <template #trigger>
       <NButton
         size="small"
@@ -35,7 +36,7 @@ const ayuda = useAyudaBoton(toRef(props, 'deshabilitado'));
         :aria-label="etiqueta"
         :loading="cargando"
         :disabled="deshabilitado"
-        v-on="ayuda.eventos"
+        v-on="control.eventos"
         @click="(e: MouseEvent) => emit('click', e)"
       >
         <template #icon>
@@ -43,7 +44,7 @@ const ayuda = useAyudaBoton(toRef(props, 'deshabilitado'));
         </template>
       </NButton>
     </template>
-    <span class="ayuda">{{ ayuda ?? etiqueta }}</span>
+    <span class="ayuda">{{ props.ayuda ?? etiqueta }}</span>
   </NTooltip>
 </template>
 
