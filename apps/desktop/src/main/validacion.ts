@@ -532,6 +532,23 @@ export async function carpetaExistente(v: unknown, o: { red?: boolean } = {}): P
   throw new Error('La ruta no es una carpeta');
 }
 
+/**
+ * Ruta absoluta de un archivo o carpeta LOCAL que existe (para mostrarlo en el explorador). Rechaza
+ * las rutas de red (`\\equipo\recurso`, `//equipo`), que harían que Windows contactara otro equipo.
+ */
+export async function rutaLocalExistente(v: unknown): Promise<string> {
+  const cruda = texto(v, 'ruta');
+  if (/^[\\/]{2}/.test(cruda)) throw new Error('La ruta no existe');
+  const ruta = resolve(cruda);
+  try {
+    const info = await stat(ruta);
+    if (info.isFile() || info.isDirectory()) return ruta;
+  } catch {
+    // cae al error común
+  }
+  throw new Error('La ruta no existe');
+}
+
 /** Devuelve la ruta absoluta si existe y es un archivo (no una carpeta). */
 export async function archivoExistente(v: unknown): Promise<string> {
   const ruta = resolve(texto(v, 'archivo'));

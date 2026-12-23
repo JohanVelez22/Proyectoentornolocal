@@ -29,6 +29,7 @@ import {
   type TipoArchivo,
 } from '../../utilidades/conversor';
 import { formatoBytes } from '../../utilidades/metricas';
+import BotonAbrirCarpeta from '../BotonAbrirCarpeta.vue';
 
 /**
  * Conversor de documentos y operaciones de PDF (D34, G1d), al estilo de las webs de PDF pero todo
@@ -318,7 +319,9 @@ function quitarMotor(): void {
       </div>
     </template>
     <template v-if="resultado">
-      <p class="herr-ok">{{ t.guardado(resultado.destino) }}</p>
+      <p class="herr-ok">
+        {{ t.guardado(resultado.destino) }}<BotonAbrirCarpeta :ruta="resultado.destino" />
+      </p>
       <p class="herr-tenue">{{ formatoBytes(resultado.bytes) }}</p>
     </template>
 
@@ -410,7 +413,9 @@ function quitarMotor(): void {
           t.cancelar
         }}</NButton>
       </div>
-      <p v-if="resPdf" class="herr-ok">{{ tc.guardado(resPdf) }}</p>
+      <p v-if="resPdf" class="herr-ok">
+        {{ tc.guardado(resPdf) }}<BotonAbrirCarpeta :ruta="resPdf" />
+      </p>
       <template v-if="resComprimido">
         <dl class="herr-datos">
           <dt>{{ tc.antes }}</dt>

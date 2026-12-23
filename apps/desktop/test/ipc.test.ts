@@ -632,6 +632,9 @@ describe('registrarIpc', () => {
       ['sistema.abrirUrl', ['file:///c:/a.exe']],
       ['sistema.abrirUrl', ['ftp://u:clave@127.0.0.1:2121/']],
       ['sistema.abrirCarpeta', [123]],
+      ['sistema.mostrarEnCarpeta', [123]],
+      ['sistema.mostrarEnCarpeta', ['\\\\otro-equipo\\recurso\\a.txt']],
+      ['sistema.mostrarEnCarpeta', ['C:/no/existe/nada-wolf.txt']],
     ] as [string, unknown[]][]) {
       const r = (await canales.get(`entorno:${ruta}`)!({}, ...args)) as { ok: boolean };
       expect(r.ok, ruta).toBe(false);
@@ -1344,6 +1347,7 @@ describe('registrarIpc', () => {
         'sistema.abrirExclusionesAntivirus',
         'sistema.abrirVariablesEntorno',
         'sistema.abrirCarpeta',
+        'sistema.mostrarEnCarpeta',
         'sistema.copiar',
         'sistema.version',
         // Etapa B

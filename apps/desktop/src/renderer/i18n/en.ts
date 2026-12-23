@@ -117,6 +117,7 @@ export const en: Textos = {
     guardar: 'Save',
     cerrar: 'Close',
     abrirCarpeta: 'Open folder',
+    abrirCarpetaFallo: 'Could not open the folder: the file may have been moved or deleted.',
     instalar: 'Install',
     reintentar: 'Retry',
     cancelar: 'Cancel',

@@ -19,6 +19,7 @@ import {
   sesionPorClave,
   terminalDe,
 } from './sesiones';
+import BotonAbrirCarpeta from '../../BotonAbrirCarpeta.vue';
 
 const props = defineProps<{ clave: number }>();
 const emit = defineEmits<{ reproducir: [ruta: string]; subir: [ruta: string] }>();
@@ -409,7 +410,9 @@ function cerrar(): void {
         <p v-if="resultado.resumen.llena" class="herr-tenue">{{ t.grabacionLlena }}</p>
         <p v-if="resultado.resumen.conEntrada" class="herr-tenue">{{ t.conEntrada }}</p>
       </template>
-      <p v-if="resultado.ruta" class="herr-ok">{{ t.guardadaEn(resultado.ruta) }}</p>
+      <p v-if="resultado.ruta" class="herr-ok">
+        {{ t.guardadaEn(resultado.ruta) }}<BotonAbrirCarpeta :ruta="resultado.ruta" />
+      </p>
       <template #footer>
         <div class="herr-fila fin">
           <template v-if="!resultado.ruta">

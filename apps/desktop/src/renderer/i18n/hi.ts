@@ -62,6 +62,7 @@ export const hi: TextosParciales = {
     guardar: 'सहेजें',
     cerrar: 'बंद करें',
     abrirCarpeta: 'फ़ोल्डर खोलें',
+    abrirCarpetaFallo: 'फ़ोल्डर नहीं खुल सका: हो सकता है फ़ाइल हटा दी गई हो या कहीं और ले जाई गई हो।',
     instalar: 'इंस्टॉल करें',
     reintentar: 'पुनः प्रयास करें',
     cancelar: 'रद्द करें',

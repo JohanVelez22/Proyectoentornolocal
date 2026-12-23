@@ -22,6 +22,7 @@ import Desplegable from '../Desplegable.vue';
 import InsigniaCalidad from '../InsigniaCalidad.vue';
 import ListaVoces from '../voz/ListaVoces.vue';
 import MotorLocal from './MotorLocal.vue';
+import { useAvisoGuardado } from '../../composables/useAvisoGuardado';
 
 /**
  * Texto a voz (G2d) con sherpa-onnx y voces neuronales, todo LOCAL: Kokoro (un paquete con varias
@@ -36,6 +37,7 @@ const tv = textos.vocesTts;
 const tm = textos.herramientas.motoresLocales;
 const { ejecutar, leerDatos, ocupado } = useAccion();
 const message = useMessage();
+const { avisarGuardado } = useAvisoGuardado();
 
 /** Tope de texto del núcleo (se repite aquí solo para el contador). */
 const MAX_TEXTO = 5000;
@@ -300,7 +302,7 @@ async function guardar(): Promise<void> {
   const g = await ejecutar('guardar', () =>
     api().herramientas.guardarSalidaVoz(destino, r.wav, 'wav'),
   );
-  if (g) message.success(rellenar(t.guardado, { ruta: g.archivo }));
+  if (g) avisarGuardado(g.archivo, rellenar(t.guardado, { ruta: g.archivo }));
 }
 
 async function instalarMotor(): Promise<void> {

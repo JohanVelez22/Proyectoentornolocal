@@ -34,12 +34,14 @@ import DialogoSubirAsciinema from './terminalRemota/DialogoSubirAsciinema.vue';
 import ReproductorCast from './terminalRemota/ReproductorCast.vue';
 import { abrirLocal, estadoTerminales } from './terminalRemota/sesiones';
 import VistaLocal from './terminalRemota/VistaLocal.vue';
+import { useAvisoGuardado } from '../../composables/useAvisoGuardado';
 
 const t = textos.terminalRemota;
 const g = textos.r21.terminal;
 const sitios = useSitios();
 const dialogo = useDialog();
 const mensaje = useMessage();
+const { avisarGuardado } = useAvisoGuardado();
 const { ejecutar, ocupado } = useAccion();
 
 type Vista = 'grabar' | 'mias' | 'reproductor' | 'cuenta';
@@ -139,7 +141,7 @@ async function importar(): Promise<void> {
 }
 async function exportar(x: Grabacion): Promise<void> {
   const r = await ejecutar('exportar', () => api().grabadorTerminal.exportar(x.archivo));
-  if (r) mensaje.success(t.guardadaEn(r.ruta));
+  if (r) avisarGuardado(r.ruta, t.guardadaEn(r.ruta));
 }
 async function copiarEnlace(url: string): Promise<void> {
   await api().sistema.copiar(url);

@@ -1390,6 +1390,12 @@ export interface ApiSistema {
   abrirVariablesEntorno?(): Promise<void>;
   abrirCarpeta(ruta: string): Promise<void>;
   /**
+   * «Abrir carpeta» después de guardar o descargar algo, como en un navegador: abre el explorador
+   * del sistema con el archivo SELECCIONADO. Solo rutas locales que existen; nunca abre ni ejecuta el
+   * archivo.
+   */
+  mostrarEnCarpeta(ruta: string): Promise<void>;
+  /**
    * Abre en el Explorador una carpeta compartida de OTRO equipo (`\IP\recurso`, D53) con
    * `shell.openPath`. Solo el proceso principal real lo implementa; vuelve a validar la ruta
    * (IP privada y nombre de recurso) y solo se llama por el clic de la persona.
@@ -5285,6 +5291,7 @@ export const RUTAS_IPC = [
   'sistema.abrirExclusionesAntivirus',
   'sistema.abrirVariablesEntorno',
   'sistema.abrirCarpeta',
+  'sistema.mostrarEnCarpeta',
   'sistema.copiar',
   'sistema.version',
   'proyectos.detectar',

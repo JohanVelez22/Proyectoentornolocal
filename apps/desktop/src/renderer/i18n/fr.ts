@@ -122,6 +122,8 @@ export const fr: Textos = {
     guardar: 'Enregistrer',
     cerrar: 'Fermer',
     abrirCarpeta: 'Ouvrir le dossier',
+    abrirCarpetaFallo:
+      "Impossible d'ouvrir le dossier : le fichier a peut-être été déplacé ou supprimé.",
     instalar: 'Installer',
     reintentar: 'Réessayer',
     cancelar: 'Annuler',

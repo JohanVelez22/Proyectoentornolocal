@@ -44,6 +44,7 @@ import { prepararImagenOcr, type ImagenPreparada } from '../../utilidades/ocrIma
 import { ATRIBUTO_ZONA } from '../../utilidades/soltarGlobal';
 import Desplegable from '../Desplegable.vue';
 import MotorLocal from './MotorLocal.vue';
+import { useAvisoGuardado } from '../../composables/useAvisoGuardado';
 
 /**
  * Imagen a texto (OCR, G2d) con Tesseract, todo LOCAL: la imagen nunca sale del equipo. Al estilo
@@ -59,6 +60,7 @@ const t = textos.herramientas.imagenATexto;
 const tq = textos.qa022.ocr;
 const { ejecutar, ocupado } = useAccion();
 const message = useMessage();
+const { avisarGuardado } = useAvisoGuardado();
 
 interface Imagen {
   nombre: string;
@@ -430,7 +432,7 @@ async function guardar(): Promise<void> {
   const r = await ejecutar('guardar', () =>
     api().herramientas.guardarSalidaVoz(destino, texto.value, 'txt'),
   );
-  if (r) message.success(rellenar(t.guardado, { ruta: r.archivo }));
+  if (r) avisarGuardado(r.archivo, rellenar(t.guardado, { ruta: r.archivo }));
 }
 
 function restaurar(h: EntradaHistorialOcr): void {

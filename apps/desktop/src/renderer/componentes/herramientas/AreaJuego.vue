@@ -31,6 +31,7 @@ import {
 } from '../../utilidades/ejemplosJuego';
 import { rellenar } from '../../utilidades/equipo';
 import { destinoInstalar, NOMBRES_EDITOR } from '../../utilidades/retosGuiados';
+import BotonAbrirCarpeta from '../BotonAbrirCarpeta.vue';
 
 /**
  * Área de juego de código (G2e; P7 añade SQL, Go, Java y Bash, y los retos guiados). El fragmento se ejecuta en ESTE equipo, con los permisos del
@@ -81,6 +82,7 @@ const modificado = ref(false);
 const vacio = ref(false);
 const resultado = ref<ResultadoJuego | null>(null);
 const avisoGuardado = ref('');
+const rutaGuardada = ref('');
 
 const oscuro = ref(false);
 let observador: MutationObserver | null = null;
@@ -247,6 +249,7 @@ async function guardar(): Promise<void> {
   const r = await accion('guardar', () => api().herramientas.juegoGuardar(destino, codigo(), l));
   if (r) {
     modificado.value = false;
+    rutaGuardada.value = r.archivo;
     avisoGuardado.value = rellenar(t.guardado, { archivo: nombreDeRuta(r.archivo) || r.archivo });
   }
 }
@@ -429,7 +432,9 @@ onBeforeUnmount(() => {
         >
         <span class="herr-tenue">{{ t.atajo }}</span>
         <span v-if="vacio" class="herr-tenue">{{ t.vacio }}</span>
-        <span v-if="avisoGuardado" class="herr-ok">{{ avisoGuardado }}</span>
+        <span v-if="avisoGuardado" class="herr-ok">
+          {{ avisoGuardado }}<BotonAbrirCarpeta :ruta="rutaGuardada" />
+        </span>
       </div>
 
       <details class="entrada">

@@ -64,11 +64,13 @@ import BotonConMotivo from '../comun/BotonConMotivo.vue';
 import BotonPedirAyuda from '../comun/BotonPedirAyuda.vue';
 import Desplegable from '../Desplegable.vue';
 import Segmentos from '../Segmentos.vue';
+import { useAvisoGuardado } from '../../composables/useAvisoGuardado';
 
 const g = textos.r21.voz;
 const { ejecutar, ocupado } = useAccion();
 const dialogo = useDialog();
 const mensaje = useMessage();
+const { avisarGuardado } = useAvisoGuardado();
 
 const muestras = shallowRef<Float32Array | null>(borrador.muestras);
 const nombre = ref(borrador.nombre || g.nombreInicial);
@@ -535,7 +537,7 @@ async function guardar(): Promise<void> {
     );
     return api().herramientas.guardarSalidaVoz(destino, wav, f);
   });
-  if (r) mensaje.success(g.guardado(r.archivo));
+  if (r) avisarGuardado(r.archivo, g.guardado(r.archivo));
 }
 
 const bloqueo = computed(() =>

@@ -64,6 +64,8 @@ export const de: TextosParciales = {
     guardar: 'Speichern',
     cerrar: 'Schließen',
     abrirCarpeta: 'Ordner öffnen',
+    abrirCarpetaFallo:
+      'Der Ordner konnte nicht geöffnet werden: Die Datei wurde möglicherweise verschoben oder gelöscht.',
     instalar: 'Installieren',
     reintentar: 'Erneut versuchen',
     cancelar: 'Abbrechen',

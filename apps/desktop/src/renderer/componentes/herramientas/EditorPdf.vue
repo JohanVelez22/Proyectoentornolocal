@@ -100,6 +100,7 @@ import EstadoVacio from '../EstadoVacio.vue';
 import DialogoFirma from './pdf/DialogoFirma.vue';
 import MiniaturasPdf from './pdf/MiniaturasPdf.vue';
 import PaginaPdf from './pdf/PaginaPdf.vue';
+import BotonAbrirCarpeta from '../BotonAbrirCarpeta.vue';
 
 /**
  * Editor de PDF (P7): ver, anotar, firmar, rellenar formularios y reordenar páginas, al estilo de
@@ -162,6 +163,8 @@ const paginaActual = ref(0);
 const imagenPendiente = ref<ImagenLista | null>(null);
 const mostrarFirma = ref(false);
 const aviso = ref<string | null>(null);
+/** Último PDF guardado: «Abrir carpeta» solo acompaña al aviso que habla de él. */
+const pdfGuardado = ref<{ aviso: string; ruta: string } | null>(null);
 const avisoCaracteres = ref(false);
 /** Algún campo del formulario no se pudo rellenar al guardar. */
 const avisoCampos = ref(false);
@@ -652,6 +655,7 @@ async function guardarComo(incluir?: string[], sufijo: string = t.sufijoEditado)
   const r = await ejecutar('guardar', () => api().editorPdf.guardar(destino, salida.bytes));
   if (!r) return;
   aviso.value = r.copia ? `${t.guardado(r.ruta)} ${t.copiaPrevia(r.copia)}` : t.guardado(r.ruta);
+  pdfGuardado.value = { aviso: aviso.value, ruta: r.ruta };
   if (!incluir) baseGuardada.value = armado;
 }
 async function armar(e: EstadoDoc, incluir?: string[]): Promise<SalidaExportar> {
@@ -709,6 +713,7 @@ async function reemplazarOriginal(aSabiendas = false): Promise<void> {
   // Lo escrito es ahora «lo que se abrió»: el siguiente reemplazo compara con esto.
   original.huella = r.huella;
   aviso.value = r.copia ? `${t.guardado(r.ruta)} ${t.copiaPrevia(r.copia)}` : t.guardado(r.ruta);
+  pdfGuardado.value = { aviso: aviso.value, ruta: r.ruta };
   baseGuardada.value = armado;
 }
 
@@ -1166,7 +1171,10 @@ const textoAvisosPdf = computed(() => {
         />
       </div>
 
-      <p v-if="aviso" class="herr-ok" role="status" aria-live="polite">{{ aviso }}</p>
+      <p v-if="aviso" class="herr-ok" role="status" aria-live="polite">
+        {{ aviso
+        }}<BotonAbrirCarpeta v-if="pdfGuardado?.aviso === aviso" :ruta="pdfGuardado.ruta" />
+      </p>
       <p v-if="avisoCaracteres" class="herr-tenue" role="status">{{ t.avisoCaracteres }}</p>
       <p v-if="avisoCampos" class="herr-tenue" role="status">{{ t.avisoCampos }}</p>
 

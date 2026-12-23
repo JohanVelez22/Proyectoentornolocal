@@ -62,6 +62,8 @@ export const ja: TextosParciales = {
     guardar: '保存',
     cerrar: '閉じる',
     abrirCarpeta: 'フォルダーを開く',
+    abrirCarpetaFallo:
+      'フォルダーを開けませんでした。ファイルが移動または削除された可能性があります。',
     instalar: 'インストール',
     reintentar: '再試行',
     cancelar: 'キャンセル',

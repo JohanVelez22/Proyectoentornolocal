@@ -38,7 +38,6 @@ import {
   type TemaUi,
   temaEsOscuro,
 } from '@pel/core';
-import type { ApiSistema } from '../shared/api';
 import { Notificador } from './notificaciones';
 import { AvisosAgenda } from './avisosAgenda';
 import { GestorAlarmas, registrarIpcAlarma } from './ventanaAlarma';
@@ -75,7 +74,7 @@ import { ServicioActualizador, type MotorActualizacion } from './actualizador';
 import { crearMotorElectron } from './actualizadorElectron';
 import { claveConfigurada } from './claveFirma';
 import { crearConfirmarActualizacion } from './confirmarActualizacion';
-import { ControlMetricas, registrarIpc } from './ipc';
+import { ControlMetricas, registrarIpc, type SistemaPrincipal } from './ipc';
 import { AlmacenSecretos } from './secretos';
 import { crearClaveOmniRoute } from './claveOmniRoute';
 import { crearTelegram } from './telegram';
@@ -163,7 +162,7 @@ const iconosBandeja: IconosBandeja = {
 const estadosServicioBandeja = new Map<string, string>();
 let estadoIconoBandeja: EstadoBandeja | null = null;
 
-const sistema: ApiSistema = {
+const sistema: SistemaPrincipal = {
   async elegirCarpeta() {
     // Solo la prueba de humo (tres condiciones a la vez, ver `carpetaHumo.ts`): sin diálogo.
     const deHumo = await carpetaDeHumo(process.env, process.argv);

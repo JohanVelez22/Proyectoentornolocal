@@ -10,6 +10,7 @@ import { textos } from '../i18n';
 import { MIN_FRASE, problemaExportar, rellenar, tamanoLegible } from '../utilidades/perfiles';
 import AsistenteImportarPerfil from './AsistenteImportarPerfil.vue';
 import RespaldoNube from './RespaldoNube.vue';
+import BotonAbrirCarpeta from './BotonAbrirCarpeta.vue';
 
 /**
  * "Respaldo y perfiles" (Ajustes): exportar el entorno a un .wolfperfil, importar uno con el
@@ -196,7 +197,8 @@ const fecha = (iso: string): string => new Date(iso).toLocaleString();
         </div>
         <p class="ayuda">{{ t.exportar.nota }}</p>
         <NAlert v-if="resultado" type="success" :title="t.exportar.listo">
-          {{ t.exportar.guardado(resultado.archivo, tamanoLegible(resultado.bytes)) }}
+          {{ t.exportar.guardado(resultado.archivo, tamanoLegible(resultado.bytes))
+          }}<BotonAbrirCarpeta :ruta="resultado.archivo" />
           <ul v-if="resultado.avisos.length" class="avisos">
             <li v-for="(a, i) in resultado.avisos" :key="i">{{ textoAviso(a.codigo, a.datos) }}</li>
           </ul>

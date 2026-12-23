@@ -62,6 +62,7 @@ export const id: TextosParciales = {
     guardar: 'Simpan',
     cerrar: 'Tutup',
     abrirCarpeta: 'Buka folder',
+    abrirCarpetaFallo: 'Folder tidak dapat dibuka: file mungkin telah dipindahkan atau dihapus.',
     instalar: 'Pasang',
     reintentar: 'Coba lagi',
     cancelar: 'Batal',

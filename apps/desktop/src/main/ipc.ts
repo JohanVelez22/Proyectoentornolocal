@@ -151,6 +151,7 @@ import {
   huellaEnvPedida,
   pedidoEnv,
   carpetaExistente,
+  rutaLocalExistente,
   idAsistente,
   accionAsistente,
   modoAsistente,
@@ -913,7 +914,13 @@ export interface VentanaRevision {
 }
 
 /** Lo que ve cada manejador además del núcleo: el sistema, las rutas elegidas y el emisor. */
-type Contexto = ApiSistema & {
+/**
+ * Lo que aporta el proceso principal como «sistema». `mostrarEnCarpeta` no va aquí: llega por
+ * `OpcionesIpc` (el mismo que usa «Abrir ubicación» de Buscar).
+ */
+export type SistemaPrincipal = Omit<ApiSistema, 'mostrarEnCarpeta'>;
+
+type Contexto = SistemaPrincipal & {
   elegidas: RutasElegidas;
   secretos: SecretosIpc;
   /** Cliente HTTP de Herramientas: solo el usuario lo usa; ni el MCP ni la CLI lo exponen. */
@@ -3505,6 +3512,9 @@ const TABLA: Record<RutaIpc, Manejador> = {
     await s.abrirVariablesEntorno?.();
   },
   'sistema.abrirCarpeta': async (_n, s, ruta) => s.abrirCarpeta(await carpetaExistente(ruta)),
+  // Solo selecciona el archivo en el explorador (no lo abre ni lo ejecuta), y solo si es local y existe.
+  'sistema.mostrarEnCarpeta': async (_n, s, ruta) =>
+    s.mostrarEnCarpeta(await rutaLocalExistente(ruta)),
   'sistema.copiar': (_n, s, t) => s.copiar(acotado(texto(t, 'texto'), 'texto', TOPE_TEXTO_GRANDE)),
   'sistema.version': (_n, s) => s.version(),
   'sistema.abrirEditor': async (n, _s, sitioId, editor) =>
@@ -5534,7 +5544,7 @@ export function registrarIpc(
   nucleo: NucleoIpc,
   ipcMain: IpcMainLike,
   ventana: VentanaLike,
-  sistema: ApiSistema,
+  sistema: SistemaPrincipal,
   emisorValido: (evento: unknown) => boolean = () => true,
   elegidas: RutasElegidas = new RutasElegidas(),
   opciones: OpcionesIpc = {},

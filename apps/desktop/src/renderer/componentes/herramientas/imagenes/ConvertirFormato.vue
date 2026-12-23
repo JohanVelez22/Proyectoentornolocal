@@ -31,6 +31,7 @@ import {
 } from '../../../utilidades/convertirFormato';
 import { procesarLote, type ResultadoLote } from '../../../utilidades/imagenRedimension';
 import { formatoBytes } from '../../../utilidades/metricas';
+import BotonAbrirCarpeta from '../../BotonAbrirCarpeta.vue';
 
 /**
  * «Convertir formato»: una o varias imágenes (PNG, JPEG, GIF, WebP, BMP, AVIF, ICO o SVG) a PNG,
@@ -317,7 +318,9 @@ onBeforeUnmount(() => senal?.abort());
           t.guardar
         }}</NButton>
       </div>
-      <p v-if="guardado" class="herr-ok">{{ t.guardado(guardado) }}</p>
+      <p v-if="guardado" class="herr-ok">
+        {{ t.guardado(guardado) }}<BotonAbrirCarpeta :ruta="guardado" />
+      </p>
     </template>
   </div>
 </template>

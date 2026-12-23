@@ -63,6 +63,8 @@ export const nl: TextosParciales = {
     guardar: 'Opslaan',
     cerrar: 'Sluiten',
     abrirCarpeta: 'Map openen',
+    abrirCarpetaFallo:
+      'De map kon niet worden geopend: het bestand is mogelijk verplaatst of verwijderd.',
     instalar: 'Installeren',
     reintentar: 'Opnieuw proberen',
     cancelar: 'Annuleren',

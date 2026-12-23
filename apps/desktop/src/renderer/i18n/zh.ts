@@ -62,6 +62,7 @@ export const zh: TextosParciales = {
     guardar: '保存',
     cerrar: '关闭',
     abrirCarpeta: '打开文件夹',
+    abrirCarpetaFallo: '无法打开文件夹：文件可能已被移动或删除。',
     instalar: '安装',
     reintentar: '重试',
     cancelar: '取消',

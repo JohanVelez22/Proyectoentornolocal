@@ -29,6 +29,7 @@ import { formatoBytes } from '../../utilidades/metricas';
 import { ATRIBUTO_ZONA } from '../../utilidades/soltarGlobal';
 import BotonConMotivo from '../comun/BotonConMotivo.vue';
 import ErrorConAyuda from '../comun/ErrorConAyuda.vue';
+import BotonAbrirCarpeta from '../BotonAbrirCarpeta.vue';
 
 /**
  * Comprimir (P11a): asistente de tres pasos (qué, opciones, crear). Los orígenes salen de un
@@ -518,7 +519,9 @@ async function optimizar(): Promise<void> {
             >
           </dd>
         </dl>
-        <p v-if="pdf.archivo" class="herr-ok">{{ t.guardado(pdf.archivo) }}</p>
+        <p v-if="pdf.archivo" class="herr-ok">
+          {{ t.guardado(pdf.archivo) }}<BotonAbrirCarpeta :ruta="pdf.archivo" />
+        </p>
         <NAlert v-else type="info">{{ t.sinMejora }}</NAlert>
       </template>
     </section>

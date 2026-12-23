@@ -116,6 +116,8 @@ export const es = {
     guardar: 'Guardar',
     cerrar: 'Cerrar',
     abrirCarpeta: 'Abrir carpeta',
+    abrirCarpetaFallo:
+      'No se pudo abrir la carpeta: puede que el archivo se haya movido o borrado.',
     instalar: 'Instalar',
     reintentar: 'Reintentar',
     cancelar: 'Cancelar',

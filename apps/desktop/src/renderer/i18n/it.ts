@@ -62,6 +62,8 @@ export const it: TextosParciales = {
     guardar: 'Salvare',
     cerrar: 'Chiudere',
     abrirCarpeta: 'Aprire cartella',
+    abrirCarpetaFallo:
+      'Impossibile aprire la cartella: il file potrebbe essere stato spostato o eliminato.',
     instalar: 'Installare',
     reintentar: 'Riprovare',
     cancelar: 'Annullare',

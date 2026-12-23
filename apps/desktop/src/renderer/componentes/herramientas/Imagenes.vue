@@ -7,7 +7,6 @@ import {
   NRadioButton,
   NRadioGroup,
   NSlider,
-  useMessage,
 } from 'naive-ui';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { api } from '../../api';
@@ -26,10 +25,12 @@ import ConvertirFormato from './imagenes/ConvertirFormato.vue';
 import MejorarImagen from './imagenes/MejorarImagen.vue';
 import RedimensionarImagen from './imagenes/RedimensionarImagen.vue';
 import VectorizarImagen from './imagenes/VectorizarImagen.vue';
+import { useAvisoGuardado } from '../../composables/useAvisoGuardado';
+import BotonAbrirCarpeta from '../BotonAbrirCarpeta.vue';
 
 const t = textos.herramientas.imagenes;
 const { ejecutar, ocupado } = useAccion();
-const message = useMessage();
+const { avisarGuardado } = useAvisoGuardado();
 
 type Accion = 'ico' | 'convertir' | 'comprimir' | 'redimensionar' | 'vectorizar' | 'mejorar';
 
@@ -186,7 +187,7 @@ async function guardar(): Promise<void> {
   const g = await ejecutar('guardar', () => api().herramientas.guardarImagen(destino, r.bytes));
   if (g) {
     guardado.value = g.archivo;
-    message.success(t.guardado(g.archivo));
+    avisarGuardado(g.archivo, t.guardado(g.archivo));
   }
 }
 
@@ -359,7 +360,9 @@ onBeforeUnmount(() => {
           t.guardar
         }}</NButton>
       </div>
-      <p v-if="guardado" class="herr-ok">{{ t.guardado(guardado) }}</p>
+      <p v-if="guardado" class="herr-ok">
+        {{ t.guardado(guardado) }}<BotonAbrirCarpeta :ruta="guardado" />
+      </p>
     </template>
   </div>
 </template>

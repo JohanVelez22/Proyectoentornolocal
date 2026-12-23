@@ -62,6 +62,7 @@ export const ko: TextosParciales = {
     guardar: '저장',
     cerrar: '닫기',
     abrirCarpeta: '폴더 열기',
+    abrirCarpetaFallo: '폴더를 열 수 없습니다. 파일이 이동되었거나 삭제되었을 수 있습니다.',
     instalar: '설치',
     reintentar: '다시 시도',
     cancelar: '취소',

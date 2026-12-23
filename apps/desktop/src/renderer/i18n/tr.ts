@@ -63,6 +63,7 @@ export const tr: TextosParciales = {
     guardar: 'Kaydet',
     cerrar: 'Kapat',
     abrirCarpeta: 'Klasörü aç',
+    abrirCarpetaFallo: 'Klasör açılamadı: dosya taşınmış veya silinmiş olabilir.',
     instalar: 'Yükle',
     reintentar: 'Yeniden dene',
     cancelar: 'İptal',

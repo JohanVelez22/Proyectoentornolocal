@@ -48,6 +48,7 @@ import { enCurso, fuenteVigente, pngADataUrl } from '../../utilidades/grabacionU
 import BotonPedirAyuda from '../comun/BotonPedirAyuda.vue';
 import Desplegable from '../Desplegable.vue';
 import GrabarPantalla from './GrabarPantalla.vue';
+import BotonAbrirCarpeta from '../BotonAbrirCarpeta.vue';
 
 /**
  * Pestaña «Grabación» de la herramienta de captura (G2g). Se elige qué grabar (pantalla, ventana o
@@ -340,6 +341,7 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
       </p>
       <p v-if="estado.resultado.guardadoEn" class="guardada">
         {{ t.guardadaEn }} <code>{{ estado.resultado.guardadoEn }}</code>
+        <BotonAbrirCarpeta :ruta="estado.resultado.guardadoEn" />
       </p>
       <p v-else class="herr-tenue">{{ t.sinGuardar }}</p>
       <div class="herr-fila">

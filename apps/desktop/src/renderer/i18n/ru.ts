@@ -67,6 +67,7 @@ export const ru: TextosParciales = {
     guardar: 'Сохранить',
     cerrar: 'Закрыть',
     abrirCarpeta: 'Открыть папку',
+    abrirCarpetaFallo: 'Не удалось открыть папку: возможно, файл перемещён или удалён.',
     instalar: 'Установить',
     reintentar: 'Повторить',
     cancelar: 'Отмена',

@@ -67,6 +67,8 @@ export const pl: TextosParciales = {
     guardar: 'Zapisz',
     cerrar: 'Zamknij',
     abrirCarpeta: 'Otwórz folder',
+    abrirCarpetaFallo:
+      'Nie udało się otworzyć folderu: plik mógł zostać przeniesiony lub usunięty.',
     instalar: 'Zainstaluj',
     reintentar: 'Ponów',
     cancelar: 'Anuluj',

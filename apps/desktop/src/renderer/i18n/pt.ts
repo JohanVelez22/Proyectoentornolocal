@@ -121,6 +121,8 @@ export const pt: Textos = {
     guardar: 'Salvar',
     cerrar: 'Fechar',
     abrirCarpeta: 'Abrir pasta',
+    abrirCarpetaFallo:
+      'Não foi possível abrir a pasta: o arquivo pode ter sido movido ou excluído.',
     instalar: 'Instalar',
     reintentar: 'Tentar de novo',
     cancelar: 'Cancelar',

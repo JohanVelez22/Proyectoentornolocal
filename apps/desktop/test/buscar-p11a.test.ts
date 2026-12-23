@@ -125,3 +125,24 @@ describe('acciones de un resultado de Buscar (P11a)', () => {
     expect((await t.llamar('herramientas.limpiarBom', [archivo])).ok).toBe(false);
   });
 });
+
+describe('«Abrir carpeta» después de guardar (sistema.mostrarEnCarpeta)', () => {
+  it('un archivo local que existe se muestra seleccionado en el explorador', async () => {
+    const t = preparar({ ruta: dir, esCarpeta: true });
+    expect(await t.llamar('sistema.mostrarEnCarpeta', archivo)).toEqual({ ok: true });
+    expect(t.mostrarEnCarpeta).toHaveBeenCalledWith(archivo);
+  });
+
+  it('una ruta de red, una que no existe o algo que no es texto no llega al explorador', async () => {
+    const t = preparar({ ruta: dir, esCarpeta: true });
+    for (const ruta of [
+      '\\\\otro-equipo\\recurso\\a.zip',
+      '//otro/a',
+      join(dir, 'no-existe.txt'),
+      7,
+    ]) {
+      expect((await t.llamar('sistema.mostrarEnCarpeta', ruta)).ok, String(ruta)).toBe(false);
+    }
+    expect(t.mostrarEnCarpeta).not.toHaveBeenCalled();
+  });
+});

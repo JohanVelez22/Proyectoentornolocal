@@ -42,7 +42,7 @@ describe('plantilla del repositorio público de instaladores (publico/)', () => 
       };
     const error = leer('error.yml');
     const ids = error.body.map((b) => b.id);
-    for (const id of ['version', 'windows', 'pasos', 'captura']) expect(ids).toContain(id);
+    for (const id of ['version', 'sistema', 'pasos', 'captura']) expect(ids).toContain(id);
     expect(error.body.find((b) => b.id === 'version')?.validations?.required).toBe(true);
     expect(leer('funcion.yml').body.map((b) => b.id)).toContain('problema');
   });

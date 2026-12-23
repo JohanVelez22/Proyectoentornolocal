@@ -795,6 +795,7 @@ const api: ApiEntorno = {
     abrirExclusionesAntivirus: () => invocar('sistema.abrirExclusionesAntivirus'),
     abrirVariablesEntorno: () => invocar('sistema.abrirVariablesEntorno'),
     abrirCarpeta: (ruta) => invocar('sistema.abrirCarpeta', ruta),
+    mostrarEnCarpeta: (ruta) => invocar('sistema.mostrarEnCarpeta', ruta),
     copiar: (texto) => invocar('sistema.copiar', texto),
     version: () => invocar('sistema.version'),
     guardarArchivo: (nombre) => invocar('sistema.guardarArchivo', nombre),

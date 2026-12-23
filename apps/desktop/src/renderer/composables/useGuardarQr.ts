@@ -1,7 +1,7 @@
-import { useMessage } from 'naive-ui';
 import { api } from '../api';
 import { textos } from '../i18n';
 import { useAccion } from './useAccion';
+import { useAvisoGuardado } from './useAvisoGuardado';
 
 /** Bytes de una imagen `data:…;base64,…` (así la entrega la librería del QR). */
 export function bytesDeDataUrl(url: string): Uint8Array {
@@ -15,7 +15,7 @@ export function bytesDeDataUrl(url: string): Uint8Array {
  */
 export function useGuardarQr() {
   const { ejecutar, ocupado } = useAccion();
-  const message = useMessage();
+  const { avisarGuardado } = useAvisoGuardado();
 
   async function guardarQr(imagen: string | null, nombre: string): Promise<string | null> {
     if (!imagen) return null;
@@ -27,7 +27,7 @@ export function useGuardarQr() {
       api().herramientas.guardarImagen(destino, bytesDeDataUrl(imagen)),
     );
     if (!g) return null;
-    message.success(textos.herramientas.imagenes.guardado(g.archivo));
+    avisarGuardado(g.archivo, textos.herramientas.imagenes.guardado(g.archivo));
     return g.archivo;
   }
 

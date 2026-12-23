@@ -19,6 +19,7 @@ import { ATRIBUTO_ZONA } from '../../utilidades/soltarGlobal';
 import Desplegable from '../Desplegable.vue';
 import InsigniaCalidad from '../InsigniaCalidad.vue';
 import MotorLocal from './MotorLocal.vue';
+import { useAvisoGuardado } from '../../composables/useAvisoGuardado';
 
 /**
  * Voz a texto (G2d) con whisper.cpp, todo LOCAL: el audio y el texto no salen del equipo. Se
@@ -31,6 +32,7 @@ const t = textos.herramientas.vozATexto;
 const tm = textos.herramientas.motoresLocales;
 const { ejecutar, ocupado } = useAccion();
 const message = useMessage();
+const { avisarGuardado } = useAvisoGuardado();
 
 /** Tope de una grabación con el botón (el núcleo admite hasta una hora). */
 const MAX_GRABACION_S = 15 * 60;
@@ -240,7 +242,7 @@ async function guardar(tipo: 'txt' | 'srt'): Promise<void> {
   const r = await ejecutar('guardar', () =>
     api().herramientas.guardarSalidaVoz(destino, datos, tipo),
   );
-  if (r) message.success(rellenar(t.guardado, { ruta: r.archivo }));
+  if (r) avisarGuardado(r.archivo, rellenar(t.guardado, { ruta: r.archivo }));
 }
 
 /* ───── Programa y modelos ───── */

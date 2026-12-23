@@ -13,6 +13,7 @@ import {
   type DetalleVector,
 } from '../../../utilidades/vectorizar';
 import { formatoBytes } from '../../../utilidades/metricas';
+import BotonAbrirCarpeta from '../../BotonAbrirCarpeta.vue';
 
 const props = defineProps<{
   origen: { nombre: string; tipo: string; ancho: number; alto: number; bytes: Uint8Array };
@@ -121,7 +122,9 @@ async function guardar(): Promise<void> {
           t.guardarSvg
         }}</NButton>
       </div>
-      <p v-if="guardado" class="herr-ok">{{ t.guardado(guardado) }}</p>
+      <p v-if="guardado" class="herr-ok">
+        {{ t.guardado(guardado) }}<BotonAbrirCarpeta :ruta="guardado" />
+      </p>
     </template>
   </div>
 </template>
