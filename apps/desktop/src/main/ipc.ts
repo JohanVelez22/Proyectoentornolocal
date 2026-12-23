@@ -90,6 +90,7 @@ import {
   esServicioPrimerosPasos,
   nombreExportacion,
   MAX_CONTEXTO_IA,
+  MAX_ARCHIVO_AGENTE,
 } from '@pel/core';
 import { idiomaDeLocale } from '../shared/idiomas';
 import type { ResultadoAtajo } from '../shared/captura';
@@ -390,6 +391,13 @@ type MotorBdIpc = ReturnType<typeof motorBd>;
 function textoAcotadoEnv(v: unknown): string {
   const t = texto(v, 'envActual');
   if (t.length > 256 * 1024) throw new Error('Argumento no válido: envActual');
+  return t;
+}
+
+/** Lo que la persona escribe a mano en una propuesta del agente: texto, como mucho un archivo. */
+function textoPropuesta(v: unknown): string {
+  const t = texto(v, 'contenido');
+  if (t.length > MAX_ARCHIVO_AGENTE) throw new Error('Argumento no válido: contenido');
   return t;
 }
 
@@ -1791,6 +1799,11 @@ const TABLA: Record<RutaIpc, Manejador> = {
     if (d === 'aceptar') await n.trasAceptarCambio(res, [r]);
     return res;
   },
+  'agente.contenido': (n, _s, id, ruta) =>
+    n.agenteCodigo.sesiones.contenido(idSesionAgente(id), rutaAgente(ruta)),
+  // Lo que la persona retoca a mano pasa a ser la propuesta: se acepta igual que las del agente.
+  'agente.editar': (n, _s, id, ruta, contenido) =>
+    n.agenteCodigo.sesiones.editar(idSesionAgente(id), rutaAgente(ruta), textoPropuesta(contenido)),
   'agente.decidirTodo': async (n, _s, id, decision) => {
     const d = decisionAgente(decision);
     const res = await n.agenteCodigo.sesiones.decidirTodo(idSesionAgente(id), d);

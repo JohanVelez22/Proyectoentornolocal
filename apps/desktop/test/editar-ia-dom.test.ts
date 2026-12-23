@@ -20,6 +20,8 @@ import type { CambioAgente, SesionPublicaAgente, Sitio } from '../src/shared/api
 const t = textos.r19.editarIa;
 const ID = '11111111-1111-4111-8111-111111111111';
 const montados: { app: App; el: HTMLElement }[] = [];
+/** Quien escucha los avisos del agente (fase, plan, pasos, borradores). */
+let oyente: ((e: unknown) => void) | null = null;
 beforeEach(() => localStorage.clear());
 afterEach(() => {
   for (const { app, el } of montados.splice(0)) {
@@ -99,6 +101,8 @@ function poner(extra: Record<string, unknown> = {}, sitios = ['s1', 's2'], estad
     detener: vi.fn(async () => undefined),
     decidir: vi.fn(async () => sesion(cambio('aceptado'))),
     decidirTodo: vi.fn(async () => ({ sesion: sesion(cambio('aceptado')), fallos: [] })),
+    contenido: vi.fn(async (): Promise<string | null> => ''),
+    editar: vi.fn(async () => sesion(cambio())),
     ...extra,
   };
   const chat = {
@@ -107,7 +111,10 @@ function poner(extra: Record<string, unknown> = {}, sitios = ['s1', 's2'], estad
     aceptarNube: vi.fn(async () => undefined),
   };
   (window as unknown as { entorno: unknown }).entorno = {
-    on: () => () => undefined,
+    on: (canal: string, fn: (e: unknown) => void) => {
+      if (canal === 'agente:evento') oyente = fn;
+      return () => undefined;
+    },
     agente,
     chat,
     vista: { cerrar: async () => undefined },
@@ -207,6 +214,85 @@ describe('Editar con IA', () => {
       'corrija esto',
     );
     expect(solicitudes.editarIa).toBeNull();
+  });
+
+  it('mientras trabaja enseña la fase, el plan, cada paso y el archivo que va proponiendo', async () => {
+    let terminar: (s: SesionPublicaAgente) => void = () => undefined;
+    const { agente } = poner({
+      proponer: vi.fn(
+        (p: { id: string }) =>
+          new Promise<SesionPublicaAgente>((r) => {
+            terminar = r;
+            idPeticion = p.id;
+          }),
+      ),
+    });
+    let idPeticion = '';
+    await asentar();
+    await pedir('ponga el texto azul');
+    expect(agente.proponer).toHaveBeenCalled();
+    const avisar = async (e: object): Promise<void> => {
+      oyente!({ peticion: idPeticion, ...e });
+      await asentar();
+    };
+    await avisar({ tipo: 'fase', fase: { fase: 'pensando' } });
+    expect(q('[data-fase-agente]')!.textContent).toContain(t.fasePensando);
+    await avisar({ tipo: 'plan', pasos: ['Cambiar el color', 'Añadir una línea'] });
+    expect(q('.plan')!.textContent).toContain('Cambiar el color');
+    await avisar({ tipo: 'paso', paso: { que: 'leer', detalle: 'css/a.css' } });
+    await avisar({ tipo: 'fase', fase: { fase: 'editando', archivo: 'css/a.css' } });
+    expect(q('[data-fase-agente]')!.textContent).toContain(t.faseEditando('css/a.css'));
+    await avisar({ tipo: 'borrador', cambio: cambio() });
+    const borrador = q('[data-testid="cambio-archivo"].borrador')!;
+    expect(borrador.textContent).toContain(t.proponiendo);
+    expect(borrador.textContent).toContain('color: blue;');
+    // Un borrador solo se mira: ni se acepta ni se edita todavía.
+    expect(borrador.querySelector('[data-editar-propuesta]')).toBeNull();
+    expect(borrador.querySelector('.decidir')).toBeNull();
+    terminar(sesion(cambio()));
+    await asentar();
+    expect(q('[data-fase-agente]')).toBeNull();
+    expect(q('[data-testid="cambio-archivo"].borrador')).toBeNull();
+    expect(q('[data-testid="cambio-archivo"]')).not.toBeNull();
+  });
+
+  it('si no propuso ningún archivo lo dice (los modelos pequeños dicen «ya está» sin hacerlo)', async () => {
+    const sin = sesion(cambio());
+    sin.turnos[0] = { ...sin.turnos[0]!, archivos: [], pasos: [] };
+    sin.archivos = [];
+    poner({ proponer: vi.fn(async () => sin) });
+    await asentar();
+    await pedir('pon un emoji');
+    expect(q('[data-sin-propuesta]')!.textContent).toContain(t.sinPropuesta);
+    expect(q('[data-sin-propuesta]')!.textContent).toContain(t.sinPropuestaPista);
+  });
+
+  it('lo rechazado no se queda tachado: se pliega y dice que el archivo quedó como estaba', async () => {
+    poner({ proponer: vi.fn(async () => sesion(cambio('rechazado'))) });
+    await asentar();
+    await pedir('azul');
+    const c = q('[data-testid="cambio-archivo"]')!;
+    expect(c.classList.contains('descartado')).toBe(true);
+    expect(c.querySelector<HTMLElement>('.codigo')!.style.display).toBe('none');
+    expect(c.querySelector('.linea.pone')).toBeNull();
+    expect(c.textContent).toContain(t.deshacer);
+  });
+
+  it('una propuesta se puede retocar a mano y lo escrito pasa a ser la propuesta', async () => {
+    const { agente } = poner({
+      contenido: vi.fn(async () => 'a { color: blue; }\n'),
+      editar: vi.fn(async () => sesion(cambio())),
+    });
+    await asentar();
+    await pedir('azul');
+    q<HTMLButtonElement>('[data-editar-propuesta]')!.click();
+    await asentar();
+    expect(agente.contenido).toHaveBeenCalledWith(ID, 'css/a.css');
+    expect(q('[data-testid="editor-propuesta"]')).not.toBeNull();
+    q<HTMLButtonElement>('[data-guardar-propuesta]')!.click();
+    await asentar();
+    expect(agente.editar).toHaveBeenCalledWith(ID, 'css/a.css', 'a { color: blue; }\n');
+    expect(q('[data-testid="editor-propuesta"]')).toBeNull();
   });
 
   it('lo que quedó por decidir se abre solo; sin proyectos se dice qué hacer', async () => {

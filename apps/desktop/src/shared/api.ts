@@ -1754,6 +1754,10 @@ export interface ApiEntorno {
       id: string,
       decision: DecisionAgente,
     ): Promise<{ sesion: SesionPublicaAgente; fallos: string[] }>;
+    /** Lo propuesto en ese archivo, sin lo rechazado: de ahí parte la edición a mano. */
+    contenido(id: string, ruta: string): Promise<string | null>;
+    /** Lo que la persona deja escrito pasa a ser la propuesta del archivo. */
+    editar(id: string, ruta: string, contenido: string): Promise<SesionPublicaAgente>;
   };
   /** El sitio del proyecto, en vivo, dentro de la pantalla. Solo navega por el propio proyecto. */
   vista: {
@@ -4917,6 +4921,8 @@ export const RUTAS_IPC = [
   'agente.detener',
   'agente.decidir',
   'agente.decidirTodo',
+  'agente.contenido',
+  'agente.editar',
   'vista.abrir',
   'vista.colocar',
   'vista.mover',

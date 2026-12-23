@@ -4,7 +4,9 @@ import path from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   aplicarReemplazos,
+  archivoEnCurso,
   interpretar,
+  separarPlan,
   leerLineaAsistente,
   listarProyecto,
   partesDe,
@@ -13,6 +15,7 @@ import {
   ServicioAgente,
   SesionesAgente,
   textoVisible,
+  type EventoAgente,
   type MotorPreparado,
   type PeticionAgente,
 } from '../src';
@@ -204,6 +207,77 @@ describe('lo que no se puede tocar', () => {
     expect(m.recibido.join()).not.toContain('ajeno');
     expect(s.archivos).toEqual([]);
     expect(existsSync(path.join(fuera, 'nuevo.php'))).toBe(false);
+  });
+});
+
+describe('lo que se enseña mientras trabaja', () => {
+  it('separa el plan y sabe qué archivo está escribiendo', () => {
+    expect(separarPlan('PLAN:\n- Leer el index\n- Corregir la suma\n\nCorrijo.')).toEqual({
+      plan: ['Leer el index', 'Corregir la suma'],
+      resto: 'Corrijo.',
+    });
+    expect(separarPlan('Sin plan.')).toEqual({ plan: [], resto: 'Sin plan.' });
+    expect(archivoEnCurso('Va.\n<edit path="app/a.html">\n<<<<<<< SEARCH\nx')).toBe('app/a.html');
+    expect(archivoEnCurso('<edit path="a.html">\nx\n</edit>\nListo')).toBeNull();
+    expect(archivoEnCurso('<create path="b.css">\nb{}')).toBe('b.css');
+  });
+  it('avisa la fase, el plan y cada archivo propuesto antes de terminar', async () => {
+    const eventos: EventoAgente[] = [];
+    const m = modelo([
+      `PLAN:\n- Corregir la suma\n${EDITAR('    return $a - $b;', '    return $a + $b;')}`,
+    ]);
+    const s = await servicio.proponer(pet('la suma está mal'), {
+      chat: m.chat,
+      clave: async () => null,
+      alEvento: (e) => eventos.push(e),
+    });
+    await new Promise((r) => setTimeout(r, 20));
+    const fases = eventos.flatMap((e) => (e.tipo === 'fase' ? [e.fase.fase] : []));
+    expect(fases[0]).toBe('pensando');
+    expect(fases).toContain('escribiendo');
+    expect(eventos).toContainEqual({ tipo: 'plan', peticion: 'p1', pasos: ['Corregir la suma'] });
+    const b = eventos.find((e) => e.tipo === 'borrador');
+    expect(b?.tipo === 'borrador' && b.cambio).toMatchObject({ ruta: 'index.php', mas: 1 });
+    expect(s.turnos[0]).toMatchObject({
+      plan: ['Corregir la suma'],
+      respuesta: 'Corrijo la suma.',
+    });
+  });
+  it('si dice que cambió algo sin mandar órdenes, se le recuerda y entonces lo propone', async () => {
+    const m = modelo([
+      'Listo, ya puse el emoji de WhatsApp.',
+      EDITAR('    return $a - $b;', '    return $a + $b;'),
+    ]);
+    const s = await pedir(m, pet('pon un emoji'));
+    expect(m.recibido[1]).toContain('NOTHING was read or changed');
+    expect(s.archivos.map((a) => a.ruta)).toEqual(['index.php']);
+  });
+  it('una pregunta: tras el recordatorio contesta ANSWERED y se queda su respuesta', async () => {
+    const m = modelo(['La suma está en total().', 'ANSWERED']);
+    const s = await pedir(m, pet('¿dónde se suma?'));
+    expect(s.turnos[0]).toMatchObject({ respuesta: 'La suma está en total().', archivos: [] });
+    expect(m.recibido).toHaveLength(2);
+  });
+});
+
+describe('editar a mano lo propuesto', () => {
+  it('parte de lo propuesto sin lo rechazado y lo escrito se acepta como un cambio más', async () => {
+    const s = await pedir(
+      modelo([EDITAR('    return $a - $b;', '    return $a + $b;')]),
+      pet('la suma está mal'),
+    );
+    await servicio.sesiones.decidir(s.id, 'index.php', 'aceptar');
+    const base = await servicio.sesiones.contenido(s.id, 'index.php');
+    expect(base).toBe(INDEX.replace('- $b', '+ $b'));
+    const r = await servicio.sesiones.editar(s.id, 'index.php', `${base!}echo "😀";\n`);
+    expect(r.archivos[0]).toMatchObject({ ruta: 'index.php', pendientes: 1, mas: 1, menos: 0 });
+    // Nada se escribe hasta aceptarlo.
+    expect(await leer('index.php')).toBe(INDEX.replace('- $b', '+ $b'));
+    await servicio.sesiones.decidir(s.id, 'index.php', 'aceptar');
+    expect(await leer('index.php')).toBe(`${INDEX.replace('- $b', '+ $b')}echo "😀";\n`);
+    await expect(servicio.sesiones.editar(s.id, 'otro.php', 'x')).rejects.toMatchObject({
+      codigo: 'agente.sesion_no_existe',
+    });
   });
 });
 

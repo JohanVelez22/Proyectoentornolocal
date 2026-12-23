@@ -2,7 +2,14 @@ import { secretosEnTexto } from '../git/publicarGithub';
 import { esErrorWolf } from '../errores';
 import { ARCHIVOS_REGLAS } from '../ia/reglasIa';
 import type { MensajeChatIa } from '../ia/proveedores';
-import { aplicarReemplazos, interpretar, textoVisible, type OrdenAgente } from './ordenes';
+import {
+  aplicarReemplazos,
+  archivoEnCurso,
+  interpretar,
+  separarPlan,
+  textoVisible,
+  type OrdenAgente,
+} from './ordenes';
 import { leerArchivo, listarProyecto, rutaAgente } from './proyecto';
 
 /**
@@ -17,6 +24,10 @@ export interface PasoAgente {
   que: 'leer' | 'buscar' | 'editar' | 'crear' | 'borrar' | 'omitir' | 'corregir';
   detalle: string;
 }
+
+/** En qué está el agente ahora, para enseñarlo mientras trabaja. */
+export type FaseAgente =
+  { fase: 'pensando' | 'escribiendo' | 'revisando' } | { fase: 'editando'; archivo: string };
 
 export interface RespuestaModelo {
   texto: string;
@@ -44,6 +55,9 @@ export interface DepsTrabajo {
   alPaso(p: PasoAgente): void;
   alTexto(t: string): void;
   alCambiar(ruta: string, contenido: string | null): void;
+  /** Opcionales: la fase en la que está y el plan con el que empieza. */
+  alFase?(f: FaseAgente): void;
+  alPlan?(pasos: string[]): void;
   senal?: AbortSignal | undefined;
 }
 
@@ -52,6 +66,8 @@ const LIMITES = {
   nube: { pasos: 24, total: 260_000, archivo: 60_000, arbol: 24_000 },
 } as const;
 const MAX_CORRECCIONES = 3;
+/** Lo que contesta, tras el recordatorio, si de verdad solo era una pregunta. */
+const SOLO_RESPUESTA = /^\s*ANSWERED\.?\s*$/i;
 const MAX_REGLAS = 6000;
 const QUITADO = '(Content removed to save space. Read the file again if you need it.)';
 
@@ -73,6 +89,7 @@ export function instruccionAgente(tipo: string, idioma: string): string {
     ].join('\n'),
     '<create path="folder/new.ext">full content</create>  creates a new file.',
     '<delete path="folder/old.ext"/>  deletes a file.',
+    'START: unless the request is only a question, begin your first reply with a short plan: a line "PLAN:" and then 1 to 4 lines starting with "- ", each a few words long. Then continue with the commands.',
     'RULES:',
     '- Read a file before editing it, unless its content is already shown. SEARCH must copy whole existing lines, indentation included, and match exactly one place: include a few lines of context.',
     '- Change only what the request needs. Keep the style, language and names of the project. Never replace code with comments like "rest of the code".',
@@ -109,7 +126,9 @@ function arbolDe(rutas: readonly string[], max: number): string {
 }
 
 /** Trabaja hasta terminar. Devuelve lo que el agente le dice a la persona. */
-export async function trabajar(d: DepsTrabajo): Promise<{ texto: string; cortado: boolean }> {
+export async function trabajar(
+  d: DepsTrabajo,
+): Promise<{ texto: string; cortado: boolean; plan: string[] }> {
   const lim = d.local ? LIMITES.local : LIMITES.nube;
   const propuesto = new Map(d.propuesto);
   const sistema = instruccionAgente(d.tipoProyecto, d.idioma);
@@ -180,20 +199,41 @@ export async function trabajar(d: DepsTrabajo): Promise<{ texto: string; cortado
   };
 
   let dicho = '';
+  let plan: string[] = [];
   let correcciones = 0;
   let avisado = false;
+  let cambiados = 0;
   const hechas = new Set<string>();
+  /** Quita el plan de lo que se le enseña a la persona (va aparte, como lista). */
+  const sinPlan = (t: string): string => {
+    const p = separarPlan(t);
+    if (p.plan.length > 0 && plan.length === 0) {
+      plan = p.plan;
+      d.alPlan?.(plan);
+    }
+    return p.plan.length > 0 ? p.resto : t;
+  };
   for (let paso = 0; paso < lim.pasos; paso++) {
     d.senal?.throwIfAborted();
     encoger();
     let parcial = '';
+    let enCurso: string | null = null;
+    d.alFase?.({ fase: paso === 0 ? 'pensando' : 'revisando' });
     const r = await d.conversar(mensajes, sistema, (t) => {
+      if (parcial === '') d.alFase?.({ fase: 'escribiendo' });
       parcial += t;
-      d.alTexto(textoVisible(parcial));
+      const archivo = archivoEnCurso(parcial);
+      if (archivo !== enCurso) {
+        enCurso = archivo;
+        d.alFase?.(archivo ? { fase: 'editando', archivo } : { fase: 'escribiendo' });
+      }
+      d.alTexto(sinPlan(textoVisible(parcial)));
     });
     d.senal?.throwIfAborted();
     const visto = interpretar(r.texto);
-    if (visto.texto) dicho = visto.texto;
+    const limpio = sinPlan(visto.texto);
+    if (SOLO_RESPUESTA.test(limpio)) d.alTexto(dicho);
+    else if (limpio) dicho = limpio;
     mensajes.push({ rol: 'asistente', texto: r.texto.trim() || '(empty)' });
 
     const resultados: string[] = [];
@@ -220,22 +260,26 @@ export async function trabajar(d: DepsTrabajo): Promise<{ texto: string; cortado
       correcciones++;
     } else if (
       visto.ordenes.length === 0 &&
+      visto.malas.length === 0 &&
       !avisado &&
-      propuesto.size === d.propuesto.size &&
-      /```/.test(r.texto)
+      cambiados === 0 &&
+      !SOLO_RESPUESTA.test(limpio)
     ) {
-      // Contestó con código suelto en vez de proponer el cambio: se le recuerda una vez.
+      // No mandó ninguna orden y no cambió nada: los modelos pequeños dicen «ya lo cambié» sin
+      // hacerlo. Se le recuerda una vez; si era una pregunta, basta con que conteste ANSWERED.
       avisado = true;
       resultados.push(
-        'Do not show code in the reply. If the request needs changes, send them with <edit> or <create>. If it was only a question, answer it in words.',
+        /```/.test(r.texto)
+          ? 'Do not show code in the reply: NOTHING was changed. If the request needs changes, send them now with <edit> or <create>. If it was only a question and your answer is complete, reply exactly: ANSWERED'
+          : 'You did not send any command, so NOTHING was read or changed in the project. If the request needs changes, send them now with <edit> or <create> (use <read> first if you need the file). If it was only a question and your answer is complete, reply exactly: ANSWERED',
       );
       falta = true;
     }
     if (!falta || correcciones > MAX_CORRECCIONES)
-      return { texto: dicho, cortado: correcciones > MAX_CORRECCIONES };
+      return { texto: dicho, cortado: correcciones > MAX_CORRECCIONES, plan };
     mensajes.push({ rol: 'usuario', texto: resultados.join('\n\n') });
   }
-  return { texto: dicho, cortado: true };
+  return { texto: dicho, cortado: true, plan };
 
   async function ejecutar(o: OrdenAgente): Promise<{ texto: string; mal: boolean } | null> {
     try {
@@ -297,6 +341,7 @@ export async function trabajar(d: DepsTrabajo): Promise<{ texto: string; cortado
 
   function cambiar(que: 'editar' | 'crear' | 'borrar', ruta: string, texto: string | null): void {
     propuesto.set(ruta, texto);
+    cambiados++;
     d.alPaso({ que, detalle: ruta });
     d.alCambiar(ruta, texto);
   }

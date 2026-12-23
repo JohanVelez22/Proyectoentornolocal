@@ -28,6 +28,13 @@ describe('guardia de secretos del chat', () => {
     expect(quitarSecretos(t)).toBe(t);
   });
 
+  it('la ruta de una dirección web no es un secreto; un token en la consulta sí', () => {
+    const url =
+      'https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg/2044px-WhatsApp.svg.png';
+    expect(quitarSecretos(`Logo: ${url}`)).toBe(`Logo: ${url}`);
+    const conToken = `https://api.ejemplo.com/v1?token=${'aB3'.repeat(12)}`;
+    expect(quitarSecretos(conToken)).toContain('[secreto quitado]');
+  });
   it('detecta claves de IA, GitHub, AWS, tokens de Telegram y cabeceras', () => {
     for (const secreto of [KEY_SK, KEY_GH, KEY_AWS, TG, 'Bearer abcdef0123456789abcdef']) {
       const t = `Mi clave es ${secreto} gracias`;

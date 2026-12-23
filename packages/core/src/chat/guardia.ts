@@ -31,6 +31,7 @@ export const MARCA_SECRETO_QUITADO = '[secreto quitado]';
 export const MAX_HALLAZGOS_CHAT = 20;
 
 const OPACA = /[A-Za-z0-9+/_=-]{32,}/g;
+const URL_WEB = /\bhttps?:\/\/[^\s"'<>()]+/g;
 const HEX_GIT_O_SHA256 = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/i;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -62,8 +63,13 @@ function todos(texto: string): HallazgoSecreto[] {
   for (const m of texto.matchAll(global(SECRETO_ROTULADO))) {
     crudos.push({ tipo: 'rotulado', inicio: m.index, fin: m.index + m[0].length });
   }
+  // La ruta de una dirección web (…/commons/6/6b/WhatsApp.svg) no es un secreto: una cadena
+  // opaca dentro de una URL solo cuenta si no es un trozo de ruta (un `?token=` sí cuenta).
+  const urls = [...texto.matchAll(URL_WEB)].map((u) => [u.index, u.index + u[0].length] as const);
+  const rutaDeUrl = (i: number, f: number, s: string): boolean =>
+    s.includes('/') && !s.includes('=') && urls.some(([a, b]) => i >= a && f <= b);
   for (const m of texto.matchAll(OPACA)) {
-    if (esOpacaDeVerdad(m[0])) {
+    if (esOpacaDeVerdad(m[0]) && !rutaDeUrl(m.index, m.index + m[0].length, m[0])) {
       crudos.push({ tipo: 'opaca', inicio: m.index, fin: m.index + m[0].length });
     }
   }

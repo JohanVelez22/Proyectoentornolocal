@@ -1,5 +1,19 @@
 <script setup lang="ts">
-import { Add, FolderOpenOutline, Send, Sparkles, Stop, TrashOutline } from '@vicons/ionicons5';
+import {
+  Add,
+  CheckmarkCircle,
+  CreateOutline,
+  DocumentTextOutline,
+  EllipseOutline,
+  FolderOpenOutline,
+  RemoveCircleOutline,
+  SearchOutline,
+  Send,
+  Sparkles,
+  Stop,
+  TrashOutline,
+  WarningOutline,
+} from '@vicons/ionicons5';
 import { NAlert, NBadge, NButton, NIcon, NInput, NSpin, useDialog, useMessage } from 'naive-ui';
 import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { routerKey } from 'vue-router';
@@ -8,6 +22,7 @@ import type {
   CambioAgente,
   DecisionAgente,
   EstadoChat,
+  EventoAgente,
   MotorAgente,
   PasoAgente,
   ResumenSesionAgente,
@@ -149,9 +164,57 @@ const avisoNube = ref<{ id: string; nombre: string }[] | null>(null);
 const sesion = ref<SesionPublicaAgente | null>(null);
 const historial = ref<ResumenSesionAgente[]>([]);
 const texto = ref('');
-const enCurso = ref<{ id: string; peticion: string; pasos: PasoAgente[]; dicho: string } | null>(
-  null,
+type FaseAgente = Extract<EventoAgente, { tipo: 'fase' }>['fase'];
+interface EnCurso {
+  id: string;
+  peticion: string;
+  pasos: PasoAgente[];
+  dicho: string;
+  /** En qué está ahora (pensando, escribiendo, editando un archivo…). */
+  fase: FaseAgente | null;
+  plan: string[];
+  motor: string;
+  /** Lo que ya propuso en este turno, para verlo en «Cambios» antes de que acabe. */
+  borradores: CambioAgente[];
+  inicio: number;
+}
+const enCurso = ref<EnCurso | null>(null);
+/** Segundos que lleva trabajando (se ve junto a la fase). */
+const ahora = ref(Date.now());
+let reloj: ReturnType<typeof setInterval> | null = null;
+watch(
+  () => enCurso.value !== null,
+  (si) => {
+    if (reloj) clearInterval(reloj);
+    reloj = si ? setInterval(() => (ahora.value = Date.now()), 1000) : null;
+  },
 );
+const segundos = computed(() =>
+  enCurso.value ? Math.max(0, Math.round((ahora.value - enCurso.value.inicio) / 1000)) : 0,
+);
+const textoFase = computed(() => {
+  const c = enCurso.value;
+  const f = c?.fase;
+  if (!c || !f) return t.trabajando;
+  if (f.fase === 'editando') return t.faseEditando(f.archivo);
+  if (f.fase === 'pensando') {
+    // Con un asistente, sus pasos dicen qué hace: el último manda.
+    const ultimo = c.pasos[c.pasos.length - 1];
+    if (ultimo?.que === 'leer') return `${PASO.leer} ${ultimo.detalle}`;
+    if (ultimo?.que === 'editar' || ultimo?.que === 'crear') return t.faseEditando(ultimo.detalle);
+    return t.fasePensando;
+  }
+  return f.fase === 'escribiendo' ? t.faseEscribiendo : t.faseRevisando;
+});
+const ICONO_PASO: Record<PasoAgente['que'], typeof Add> = {
+  leer: DocumentTextOutline,
+  buscar: SearchOutline,
+  editar: CreateOutline,
+  crear: Add,
+  borrar: TrashOutline,
+  corregir: WarningOutline,
+  omitir: RemoveCircleOutline,
+};
 const pestana = ref<'cambios' | 'vista' | 'historial'>('cambios');
 const charla = ref<HTMLElement | null>(null);
 const vista = ref<InstanceType<typeof VistaViva> | null>(null);
@@ -255,7 +318,18 @@ async function enviar(): Promise<void> {
     return;
   }
   const id = crypto.randomUUID();
-  enCurso.value = { id, peticion: pedido, pasos: [], dicho: '' };
+  enCurso.value = {
+    id,
+    peticion: pedido,
+    pasos: [],
+    dicho: '',
+    fase: null,
+    plan: [],
+    motor: '',
+    borradores: [],
+    inicio: Date.now(),
+  };
+  ahora.value = Date.now();
   texto.value = '';
   bajar(true);
   // El núcleo quita las claves de lo que sale; aquí solo se le cuenta a la persona.
@@ -371,10 +445,19 @@ onMounted(() => {
     if (!c || e.peticion !== c.id) return;
     if (e.tipo === 'texto') c.dicho = e.texto;
     else if (e.tipo === 'paso') c.pasos.push(e.paso);
+    else if (e.tipo === 'fase') c.fase = e.fase;
+    else if (e.tipo === 'plan') c.plan = e.pasos;
+    else if (e.tipo === 'motor') c.motor = e.modelo || e.nombre;
+    else if (e.tipo === 'borrador') {
+      c.borradores = [...c.borradores.filter((b) => b.ruta !== e.cambio.ruta), e.cambio];
+      // El primero que llega lleva a «Cambios»: se ve el archivo mientras lo escribe.
+      if (c.borradores.length === 1 && pestana.value !== 'vista') pestana.value = 'cambios';
+    }
     bajar();
   });
 });
 onBeforeUnmount(() => {
+  if (reloj) clearInterval(reloj);
   baja?.();
   detener();
 });
@@ -467,10 +550,18 @@ const fecha = (f: string): string =>
           <template v-for="(u, i) in sesion?.turnos ?? []" :key="i">
             <p class="pregunta">{{ u.peticion }}</p>
             <div class="respuesta">
-              <details v-if="u.pasos.length">
+              <details v-if="u.pasos.length || u.plan?.length">
                 <summary>{{ u.motor }} · {{ t.pasos(u.pasos.length) }}</summary>
+                <ol v-if="u.plan?.length" class="plan" :aria-label="t.plan">
+                  <li v-for="(p, k) in u.plan" :key="k">
+                    <NIcon :size="14" aria-hidden="true"><CheckmarkCircle /></NIcon>{{ p }}
+                  </li>
+                </ol>
                 <ul class="pasos">
                   <li v-for="(p, k) in u.pasos" :key="k">
+                    <NIcon :size="13" aria-hidden="true"
+                      ><component :is="ICONO_PASO[p.que]"
+                    /></NIcon>
                     {{ PASO[p.que] }} <code>{{ p.detalle }}</code>
                   </li>
                 </ul>
@@ -480,18 +571,44 @@ const fecha = (f: string): string =>
               <NAlert v-if="u.aMedias" type="warning">{{
                 u.archivos.length ? t.aMedias : t.nada
               }}</NAlert>
+              <p
+                v-else-if="!u.archivos.length"
+                class="sin-propuesta"
+                role="note"
+                data-sin-propuesta
+              >
+                <NIcon :size="14" aria-hidden="true"><WarningOutline /></NIcon>
+                <span
+                  >{{ t.sinPropuesta }}
+                  <template v-if="i === (sesion?.turnos.length ?? 0) - 1">{{
+                    t.sinPropuestaPista
+                  }}</template></span
+                >
+              </p>
             </div>
           </template>
           <template v-if="enCurso">
             <p class="pregunta">{{ enCurso.peticion }}</p>
             <div class="respuesta" data-testid="agente-trabajando">
+              <div class="estado-agente" role="status" aria-live="polite" data-fase-agente>
+                <NSpin :size="14" />
+                <span class="fase">{{ textoFase }}</span>
+                <span class="tiempo"
+                  >{{ enCurso.motor ? `${enCurso.motor} · ` : '' }}{{ segundos }} s</span
+                >
+              </div>
+              <ol v-if="enCurso.plan.length" class="plan" :aria-label="t.plan">
+                <li v-for="(p, k) in enCurso.plan" :key="k">
+                  <NIcon :size="14" aria-hidden="true"><EllipseOutline /></NIcon>{{ p }}
+                </li>
+              </ol>
               <ul v-if="enCurso.pasos.length" class="pasos">
                 <li v-for="(p, k) in enCurso.pasos" :key="k">
+                  <NIcon :size="13" aria-hidden="true"><component :is="ICONO_PASO[p.que]" /></NIcon>
                   {{ PASO[p.que] }} <code>{{ p.detalle }}</code>
                 </li>
               </ul>
               <MarkdownChat v-if="enCurso.dicho" :texto="enCurso.dicho" />
-              <span class="espera" role="status"><NSpin :size="14" />{{ t.trabajando }}</span>
             </div>
           </template>
         </div>
@@ -606,14 +723,28 @@ const fecha = (f: string): string =>
         </div>
       </div>
       <div v-show="pestana === 'cambios'" class="cuerpo">
-        <p v-if="!cambios.length" class="sin">{{ t.sinCambios }}</p>
+        <p v-if="!cambios.length && !enCurso?.borradores.length" class="sin">
+          <template v-if="enCurso"><NSpin :size="14" /> {{ textoFase }}</template>
+          <template v-else>{{ t.sinCambios }}</template>
+        </p>
+        <!-- Lo que está proponiendo ahora mismo: se ve antes de que termine. -->
         <CambioArchivo
-          v-for="c in cambios"
+          v-for="c in enCurso?.borradores ?? []"
+          :key="`borrador:${c.ruta}`"
+          :cambio="c"
+          :ocupado="decidiendo"
+          :trabajando="true"
+          borrador
+        />
+        <CambioArchivo
+          v-for="c in cambios.filter((x) => !enCurso?.borradores.some((b) => b.ruta === x.ruta))"
           :key="`${sesion!.id}:${c.ruta}`"
           :cambio="c"
           :ocupado="decidiendo"
           :trabajando="enCurso !== null"
+          :sesion-id="sesion?.id ?? null"
           @decidir="(d, b) => decidir(c, d, b)"
+          @sesion="(s) => (sesion = s)"
         />
       </div>
       <div v-show="pestana === 'vista'" class="cuerpo vista">
@@ -804,11 +935,70 @@ summary {
   color: var(--wc-texto-principal);
   font-family: var(--fuente-mono);
 }
-.espera {
-  display: inline-flex;
+.estado-agente {
+  display: flex;
   align-items: center;
   gap: var(--wc-esp-2);
+  padding: var(--wc-esp-2) var(--wc-esp-3);
+  border: 1px solid var(--wc-borde-suave);
+  border-radius: var(--wc-radio-md);
+  background: var(--wc-superficie-tarjeta);
+}
+.estado-agente .fase {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.estado-agente .tiempo {
+  flex: none;
   color: var(--wc-texto-secundario);
+  font-size: var(--wc-texto-sm);
+  font-variant-numeric: tabular-nums;
+}
+.plan {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-1);
+  font-size: var(--wc-texto-sm);
+}
+.plan li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--wc-esp-2);
+}
+.plan .n-icon {
+  flex: none;
+  color: var(--acento);
+  transform: translateY(2px);
+}
+.pasos li .n-icon {
+  margin-inline-end: var(--wc-esp-1);
+  vertical-align: -2px;
+}
+.sin-propuesta {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--wc-esp-2);
+  margin: 0;
+  color: var(--wc-texto-secundario);
+  font-size: var(--wc-texto-sm);
+}
+.sin-propuesta .n-icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--wc-etiqueta-aviso);
+}
+.sin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--wc-esp-2);
 }
 .fila {
   display: flex;

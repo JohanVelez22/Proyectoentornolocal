@@ -43,6 +43,8 @@ export interface TurnoAgente {
   archivos: string[];
   /** Se paró antes de acabar (la persona, o el tope de pasos). */
   aMedias: boolean;
+  /** El plan con el que empezó, si lo dio. */
+  plan?: string[];
 }
 interface Sesion {
   v: 1;
@@ -94,6 +96,35 @@ const partes = (c: Cambio): ParteCambio[] =>
 function enDisco(c: Cambio, aceptados: readonly number[]): string | null {
   if (c.antes === null || c.despues === null) return aceptados.includes(0) ? c.despues : c.antes;
   return componer(partes(c), new Set(aceptados));
+}
+
+/** Un cambio tal como se enseña. null si no queda ningún bloque. */
+function publicoDe(ruta: string, c: Cambio, real: string | null | undefined): CambioAgente | null {
+  const ps = partes(c);
+  const bloques = bloquesDe(ps);
+  if (bloques.length === 0) return null;
+  const { mas, menos } = contar(ps);
+  return {
+    ruta,
+    tipo: c.antes === null ? 'nuevo' : c.despues === null ? 'borra' : 'cambia',
+    mas,
+    menos,
+    partes: ps.map((p) =>
+      p.tipo === 'igual'
+        ? p
+        : {
+            ...p,
+            estado: c.aceptados.includes(p.n)
+              ? 'aceptado'
+              : c.rechazados.includes(p.n)
+                ? 'rechazado'
+                : 'pendiente',
+          },
+    ),
+    pendientes: bloques.filter((n) => !c.aceptados.includes(n) && !c.rechazados.includes(n)).length,
+    aceptados: c.aceptados.length,
+    ajeno: real !== enDisco(c, c.aceptados),
+  };
 }
 
 export class SesionesAgente {
@@ -279,38 +310,65 @@ export class SesionesAgente {
   async publica(s: Sesion): Promise<SesionPublicaAgente> {
     const archivos: CambioAgente[] = [];
     for (const [ruta, c] of Object.entries(s.archivos)) {
-      const ps = partes(c);
-      const bloques = bloquesDe(ps);
-      if (bloques.length === 0) continue;
       const real = await leerArchivo(s.carpeta, ruta).then(
         (t) => t?.texto ?? null,
         () => undefined,
       );
-      const { mas, menos } = contar(ps);
-      archivos.push({
-        ruta,
-        tipo: c.antes === null ? 'nuevo' : c.despues === null ? 'borra' : 'cambia',
-        mas,
-        menos,
-        partes: ps.map((p) =>
-          p.tipo === 'igual'
-            ? p
-            : {
-                ...p,
-                estado: c.aceptados.includes(p.n)
-                  ? 'aceptado'
-                  : c.rechazados.includes(p.n)
-                    ? 'rechazado'
-                    : 'pendiente',
-              },
-        ),
-        pendientes: bloques.filter((n) => !c.aceptados.includes(n) && !c.rechazados.includes(n))
-          .length,
-        aceptados: c.aceptados.length,
-        ajeno: real !== enDisco(c, c.aceptados),
-      });
+      const pub = publicoDe(ruta, c, real);
+      if (pub) archivos.push(pub);
     }
     return { id: s.id, sitioId: s.sitioId, creada: s.creada, turnos: s.turnos, archivos };
+  }
+
+  /**
+   * Cómo se verá un archivo que el agente está proponiendo ahora mismo, antes de cerrar el turno:
+   * contra el disco y lo que ya había pendiente en la sesión. No guarda nada.
+   */
+  async vistaPrevia(
+    s: Sesion,
+    cruda: string,
+    despues: string | null,
+  ): Promise<CambioAgente | null> {
+    const ruta = rutaAgente(cruda);
+    const antes = (await leerArchivo(s.carpeta, ruta).catch(() => null))?.texto ?? null;
+    if (antes === despues) return null;
+    const c: Cambio = {
+      original: antes,
+      antes,
+      despues,
+      formato: { crlf: false, bom: false },
+      aceptados: [],
+      rechazados: [],
+    };
+    return publicoDe(ruta, c, antes);
+  }
+
+  /** Lo que quedaría en el archivo con todo lo propuesto menos lo rechazado: de ahí parte editarlo. */
+  contenido(id: string, cruda: string): Promise<string | null> {
+    return this.enFila(async () => {
+      const s = await this.obtener(id);
+      const ruta = rutaAgente(cruda);
+      const c = Object.hasOwn(s.archivos, ruta) ? s.archivos[ruta] : undefined;
+      if (!c) throw new ErrorWolf('agente.sesion_no_existe', 'Ese cambio ya no existe.');
+      const vivos = bloquesDe(partes(c)).filter((n) => !c.rechazados.includes(n));
+      return enDisco(c, vivos);
+    });
+  }
+
+  /**
+   * La persona retoca a mano lo propuesto (añadir un texto, un emoji…): lo suyo pasa a ser la
+   * propuesta de ese archivo, comparada con lo que hay ahora en el disco, y se acepta como las demás.
+   */
+  editar(id: string, cruda: string, texto: string): Promise<SesionPublicaAgente> {
+    return this.enFila(async () => {
+      const s = await this.obtener(id);
+      const ruta = rutaAgente(cruda);
+      if (!Object.hasOwn(s.archivos, ruta))
+        throw new ErrorWolf('agente.sesion_no_existe', 'Ese cambio ya no existe.');
+      await this.proponer(s, ruta, texto);
+      await this.guardar(s);
+      return this.publica(s);
+    });
   }
 
   private async ids(): Promise<string[]> {

@@ -218,3 +218,34 @@ export function aplicarReemplazos(texto: string, cambios: readonly Reemplazo[]):
   }
   return { texto: t };
 }
+
+const PLAN =
+  /^\s*(?:\*\*)?(?:PLAN|Plan)(?:\*\*)?\s*:?\s*(?:\*\*)?\s*\n((?:[ \t]*(?:[-*•]|\d+[.)])[ \t]+.+\n?){1,8})/;
+
+/**
+ * Separa el plan con el que el modelo empieza («PLAN:» y unas viñetas) del resto de lo que dice.
+ * Sin plan, devuelve el texto tal cual.
+ */
+export function separarPlan(texto: string): { plan: string[]; resto: string } {
+  const m = PLAN.exec(texto);
+  if (!m) return { plan: [], resto: texto };
+  const plan = m[1]!
+    .split('\n')
+    .map((l) => l.replace(/^[ \t]*(?:[-*•]|\d+[.)])[ \t]+/, '').trim())
+    .filter(Boolean)
+    .slice(0, 8)
+    .map((l) => l.slice(0, 200));
+  return { plan, resto: texto.slice(m.index + m[0].length).trim() };
+}
+
+/** El archivo que el modelo está escribiendo ahora mismo (una `<edit>` o `<create>` sin cerrar). */
+export function archivoEnCurso(parcial: string): string | null {
+  let ultimo: string | null = null;
+  for (const m of parcial.matchAll(
+    /<(edit|create)\s[^>\n]*?path\s*=\s*["']([^"'\n]{1,300})["'][^>\n]*>/gi,
+  )) {
+    const cierre = new RegExp(`</${m[1]!}>`, 'i');
+    ultimo = cierre.test(parcial.slice(m.index + m[0].length)) ? null : m[2]!;
+  }
+  return ultimo;
+}

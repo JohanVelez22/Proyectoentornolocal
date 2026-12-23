@@ -9,9 +9,9 @@
  * - si nada coincide, lo dice: «No se encontraron resultados para «x»».
  * Quien no quiera búsqueda pasa `:filterable="false"`; un `filter` o un `#empty` propios mandan.
  *
- * Naive UI no expone el volteo del menú (el `VFollower` interno lo lleva activo), así que
- * en lugar de dejarlo subir se acorta su altura al espacio que queda bajo el campo
- * (`height` del menú interno): como siempre cabe abajo, no hay volteo y el menú hace scroll.
+ * El menú abre hacia abajo con la altura que quepa (`height` del menú interno). Si abajo no
+ * caben ni unas pocas opciones (un campo al pie de la ventana, como «Archivos en los que fijarse»)
+ * y arriba hay más sitio, abre hacia arriba: antes se quedaba en tres opciones y media.
  */
 import { NSelect, type SelectGroupOption, type SelectOption, type SelectProps } from 'naive-ui';
 import { computed, ref, useSlots } from 'vue';
@@ -40,13 +40,22 @@ const MARGEN = 12;
 
 const campo = ref<InstanceType<typeof NSelect> | null>(null);
 const altura = ref(ALTURA_MAXIMA);
+/** Abajo salvo que no quepa y arriba sí. */
+const colocacion = ref<'bottom-start' | 'top-start'>('bottom-start');
+/** Con menos sitio que esto abajo, se mira si arriba cabe más. */
+const COMODA = 200;
 /** Lo que la persona está escribiendo en el campo (vacío con el menú cerrado). */
 const patron = ref('');
 
 function medir(): void {
   const el = campo.value?.$el as HTMLElement | undefined;
   if (!el) return;
-  const libre = window.innerHeight - el.getBoundingClientRect().bottom - MARGEN;
+  const r = el.getBoundingClientRect();
+  const abajo = window.innerHeight - r.bottom - MARGEN;
+  const arriba = r.top - MARGEN;
+  const sube = abajo < COMODA && arriba > abajo;
+  colocacion.value = sube ? 'top-start' : 'bottom-start';
+  const libre = sube ? arriba : abajo;
   altura.value = Math.max(ALTURA_MINIMA, Math.min(ALTURA_MAXIMA, Math.floor(libre)));
 }
 
@@ -78,7 +87,7 @@ const filtrar = (p: string, o: SelectOption): boolean => coincideBusqueda(p, o);
     :filter="filtrar"
     v-bind="$attrs"
     :options="opciones"
-    placement="bottom-start"
+    :placement="colocacion"
     :theme-overrides="sobreescrituras"
     @update:show="alAbrir"
     @search="(p: string) => (patron = p)"

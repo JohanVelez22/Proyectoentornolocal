@@ -3,7 +3,7 @@ import { NOMBRES_IDIOMA_IA } from '../lobo/asistente';
 import { ErrorWolf, esErrorWolf } from '../errores';
 import { lanzarPorLineas } from '../plataforma/lanzarPorLineas';
 import { quitarSecretos } from '../chat/guardia';
-import { trabajar, type PasoAgente } from './agente';
+import { trabajar, type FaseAgente, type PasoAgente } from './agente';
 import {
   esAsistenteAgente,
   PLAZO_ASISTENTE_MS,
@@ -11,7 +11,7 @@ import {
   type IdAsistenteAgente,
 } from './asistentes';
 import { listarProyecto, rutaAgente } from './proyecto';
-import type { SesionesAgente, SesionPublicaAgente } from './sesiones';
+import type { CambioAgente, SesionesAgente, SesionPublicaAgente } from './sesiones';
 
 /** Con qué se trabaja: un modelo (los mismos del Chat) o un asistente de suscripción ya instalado. */
 export type MotorAgente = SeleccionChat | { tipo: 'asistente'; id: IdAsistenteAgente };
@@ -30,7 +30,11 @@ export interface PeticionAgente {
 export type EventoAgente =
   | { tipo: 'paso'; peticion: string; paso: PasoAgente }
   | { tipo: 'texto'; peticion: string; texto: string }
-  | { tipo: 'motor'; peticion: string; nombre: string; modelo: string; local: boolean };
+  | { tipo: 'motor'; peticion: string; nombre: string; modelo: string; local: boolean }
+  | { tipo: 'fase'; peticion: string; fase: FaseAgente }
+  | { tipo: 'plan'; peticion: string; pasos: string[] }
+  /** Un archivo que acaba de proponer, para verlo en «Cambios» antes de que termine. */
+  | { tipo: 'borrador'; peticion: string; cambio: CambioAgente };
 
 export interface AsistenteDisponible {
   id: IdAsistenteAgente;
@@ -115,6 +119,7 @@ export class ServicioAgente {
       const propuesto = this.sesiones.propuesto(s);
       const cambios = new Map<string, string | null>();
       let dicho = '';
+      let plan: string[] = [];
       let aMedias = false;
       let nombreMotor: string;
       const parada = (e: unknown): boolean => {
@@ -130,6 +135,7 @@ export class ServicioAgente {
         const l = await this.d.ejecutable(id);
         nombreMotor = l.nombre;
         o.alEvento({ tipo: 'motor', peticion: p.id, nombre: l.nombre, modelo: '', local: false });
+        o.alEvento({ tipo: 'fase', peticion: p.id, fase: { fase: 'pensando' } });
         const previos = this.sesiones
           .previos(s)
           .map((m) => `${m.rol === 'usuario' ? 'PERSON' : 'YOU'}: ${m.texto}`);
@@ -183,7 +189,20 @@ export class ServicioAgente {
               }),
             alPaso,
             alTexto,
-            alCambiar: (ruta, contenido) => cambios.set(ruta, contenido),
+            alCambiar: (ruta, contenido) => {
+              cambios.set(ruta, contenido);
+              void this.sesiones
+                .vistaPrevia(s, ruta, contenido)
+                .then((cambio) => {
+                  if (cambio) o.alEvento({ tipo: 'borrador', peticion: p.id, cambio });
+                })
+                .catch(() => undefined);
+            },
+            alFase: (fase) => o.alEvento({ tipo: 'fase', peticion: p.id, fase }),
+            alPlan: (pasos) => {
+              plan = pasos.map((x) => quitarSecretos(x));
+              o.alEvento({ tipo: 'plan', peticion: p.id, pasos: plan });
+            },
             senal: o.senal,
           });
           dicho = r.texto;
@@ -212,6 +231,7 @@ export class ServicioAgente {
         pasos,
         archivos,
         aMedias,
+        ...(plan.length > 0 ? { plan } : {}),
       });
       return await this.sesiones.publica(s);
     } finally {

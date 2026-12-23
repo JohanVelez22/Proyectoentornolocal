@@ -1,22 +1,82 @@
 <script setup lang="ts">
-import { ArrowUndo, Checkmark, ChevronDown, ChevronForward, Close } from '@vicons/ionicons5';
-import { NButton, NIcon, NTag } from 'naive-ui';
-import { computed, reactive, ref } from 'vue';
-import type { CambioAgente, DecisionAgente } from '../../../shared/api';
+import {
+  ArrowUndo,
+  Checkmark,
+  ChevronDown,
+  ChevronForward,
+  Close,
+  CreateOutline,
+} from '@vicons/ionicons5';
+import { NButton, NIcon, NSpin, NTag, useMessage } from 'naive-ui';
+import { computed, reactive, ref, watch } from 'vue';
+import type { CambioAgente, DecisionAgente, SesionPublicaAgente } from '../../../shared/api';
+import { api } from '../../api';
+import { useAccion } from '../../composables/useAccion';
 import { textos } from '../../i18n';
 import { tramosDe, type LineaCambio, type TramoCambio } from '../../utilidades/diffAgente';
+import EditorPropuesta from './EditorPropuesta.vue';
 
 /**
  * Un archivo propuesto: en rojo lo que se quita y en verde lo que se pone, con sus números de línea.
  * Se decide el archivo entero (arriba) o bloque por bloque. Además del color, cada línea lleva su
  * signo: quien no distingue rojo de verde lo ve igual.
  */
-const props = defineProps<{ cambio: CambioAgente; ocupado: string | null; trabajando: boolean }>();
-const emit = defineEmits<{ decidir: [decision: DecisionAgente, bloques?: number[]] }>();
+const props = defineProps<{
+  cambio: CambioAgente;
+  ocupado: string | null;
+  trabajando: boolean;
+  /** Para editarlo a mano; sin sesión (o en borrador) no se edita. */
+  sesionId?: string | null;
+  /** Lo está proponiendo ahora mismo: solo se mira, todavía no se decide. */
+  borrador?: boolean;
+}>();
+const emit = defineEmits<{
+  decidir: [decision: DecisionAgente, bloques?: number[]];
+  sesion: [s: SesionPublicaAgente];
+}>();
 
 const t = textos.r19.editarIa;
-const plegado = ref(false);
+const message = useMessage();
+const { ejecutar, ocupado: ocupadoEdicion } = useAccion();
 const abiertos = reactive(new Set<string>());
+/** Todo rechazado: no queda nada suyo en el proyecto, así que se pliega (se puede deshacer). */
+const todoRechazado = computed(
+  () => !props.borrador && props.cambio.pendientes === 0 && props.cambio.aceptados === 0,
+);
+const plegado = ref(todoRechazado.value);
+watch(todoRechazado, (v) => (plegado.value = v));
+
+/* ───── Editar a mano ───── */
+const editando = ref(false);
+const textoEdicion = ref('');
+const puedeEditar = computed(
+  () =>
+    !props.borrador &&
+    !todoRechazado.value &&
+    !!props.sesionId &&
+    !props.cambio.ajeno &&
+    props.cambio.tipo !== 'borra',
+);
+async function abrirEdicion(): Promise<void> {
+  const id = props.sesionId;
+  if (!id) return;
+  const r = await ejecutar('abrir', () => api().agente.contenido(id, props.cambio.ruta));
+  if (r === undefined) return;
+  textoEdicion.value = r ?? '';
+  plegado.value = false;
+  editando.value = true;
+}
+async function guardarEdicion(): Promise<void> {
+  const id = props.sesionId;
+  if (!id || ocupadoEdicion('guardar')) return;
+  const r = await ejecutar('guardar', () =>
+    api().agente.editar(id, props.cambio.ruta, textoEdicion.value),
+  );
+  if (!r) return;
+  editando.value = false;
+  emit('sesion', r);
+  message.success(t.editado);
+}
 
 const tramos = computed(() => tramosDe(props.cambio));
 const bloques = computed(() => tramos.value.filter((x) => x.tipo === 'bloque'));
@@ -28,8 +88,14 @@ const quieto = computed(() => props.trabajando || props.ocupado !== null);
 const cargando = (d: DecisionAgente, b?: number): boolean =>
   props.ocupado === `${props.cambio.ruta}:${d}:${b ?? ''}`;
 
-/** Lo que se ve de un tramo: con su contexto a los lados y lo demás tras un botón. */
+/**
+ * Lo que se ve de un tramo: con su contexto a los lados y lo demás tras un botón. De un bloque
+ * aceptado solo queda lo nuevo, y de uno rechazado nada (lo dice una línea, con «Deshacer»).
+ */
 function visibles(x: TramoCambio): LineaCambio[][] {
+  if (x.tipo === 'bloque' && x.estado === 'rechazado') return [];
+  if (x.tipo === 'bloque' && x.estado === 'aceptado')
+    return [x.lineas.filter((l) => l.clase !== 'quita')];
   if (!x.plegadas || abiertos.has(x.id)) return [x.lineas];
   return [x.lineas.slice(0, x.corte), x.lineas.slice(x.corte + x.plegadas)];
 }
@@ -41,7 +107,12 @@ const signo = { igual: ' ', quita: '−', pone: '+' } as const;
 </script>
 
 <template>
-  <section class="cambio" :aria-label="cambio.ruta" data-testid="cambio-archivo">
+  <section
+    class="cambio"
+    :class="{ descartado: todoRechazado, borrador }"
+    :aria-label="cambio.ruta"
+    data-testid="cambio-archivo"
+  >
     <header>
       <button
         type="button"
@@ -67,7 +138,27 @@ const signo = { igual: ' ', quita: '−', pone: '+' } as const;
         <span class="menos">−{{ cambio.menos }}</span></span
       >
       <span class="botones">
-        <template v-if="cambio.pendientes > 0 && !cambio.ajeno">
+        <span v-if="borrador" class="proponiendo" role="status"
+          ><NSpin :size="12" />{{ t.proponiendo }}</span
+        >
+        <NButton
+          v-if="puedeEditar && !editando"
+          size="small"
+          type="info"
+          ghost
+          :loading="ocupadoEdicion('abrir')"
+          :disabled="quieto"
+          :title="t.editarAyuda"
+          data-editar-propuesta
+          @click="abrirEdicion"
+        >
+          <template #icon
+            ><NIcon><CreateOutline /></NIcon
+          ></template>
+          {{ t.editar }}
+        </NButton>
+        <template v-if="borrador" />
+        <template v-else-if="cambio.pendientes > 0 && !cambio.ajeno">
           <NButton
             size="small"
             type="success"
@@ -119,14 +210,41 @@ const signo = { igual: ' ', quita: '−', pone: '+' } as const;
       </span>
     </header>
     <p v-if="cambio.ajeno" class="ajeno" role="status">{{ t.ajeno }}</p>
-    <div v-show="!plegado" class="codigo">
+    <div v-if="editando" class="edicion">
+      <EditorPropuesta
+        v-model="textoEdicion"
+        :ruta="cambio.ruta"
+        :etiqueta="`${t.editar}: ${cambio.ruta}`"
+        @guardar="guardarEdicion"
+        @cancelar="editando = false"
+      />
+      <div class="pie-edicion">
+        <small>{{ t.editarAyuda }}</small>
+        <NButton size="small" ghost @click="editando = false">{{
+          textos.acciones.cancelar
+        }}</NButton>
+        <NButton
+          size="small"
+          type="primary"
+          ghost
+          :loading="ocupadoEdicion('guardar')"
+          data-guardar-propuesta
+          @click="guardarEdicion"
+          >{{ t.guardarEdicion }}</NButton
+        >
+      </div>
+    </div>
+    <div v-show="!plegado && !editando" class="codigo">
       <div
         v-for="x in tramos"
         :key="x.id"
         class="tramo"
         :class="[x.tipo, x.tipo === 'bloque' ? x.estado : '']"
       >
-        <div v-if="x.tipo === 'bloque' && varios && !cambio.ajeno" class="decidir">
+        <p v-if="x.tipo === 'bloque' && x.estado === 'rechazado' && !varios" class="nota-bloque">
+          {{ t.descartado }}
+        </p>
+        <div v-if="x.tipo === 'bloque' && varios && !cambio.ajeno && !borrador" class="decidir">
           <template v-if="x.estado === 'pendiente'">
             <NButton
               size="tiny"
@@ -150,7 +268,7 @@ const signo = { igual: ' ', quita: '−', pone: '+' } as const;
             >
           </template>
           <template v-else>
-            <span class="estado">{{ x.estado === 'aceptado' ? t.aceptado : t.rechazado }}</span>
+            <span class="estado">{{ x.estado === 'aceptado' ? t.aceptado : t.descartado }}</span>
             <NButton
               size="tiny"
               type="warning"
@@ -295,14 +413,41 @@ mark {
 .quita mark {
   background: rgb(var(--quita) / 0.3);
 }
-/* Ya decidido: lo que no quedó en el proyecto se apaga. */
-.aceptado .linea.quita,
-.rechazado .linea.pone {
-  opacity: 0.5;
+/* Todo rechazado: plegado y en segundo plano (se puede abrir o deshacer). */
+.cambio.descartado {
+  opacity: 0.72;
 }
-.aceptado .linea.quita code,
-.rechazado .linea.pone code {
-  text-decoration: line-through;
+.cambio.borrador {
+  border-style: dashed;
+}
+.proponiendo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wc-esp-2);
+  color: var(--wc-texto-secundario);
+  font-size: var(--wc-texto-sm);
+}
+.nota-bloque {
+  margin: 0;
+  padding: var(--wc-esp-2) var(--wc-esp-3);
+  color: var(--wc-texto-secundario);
+  font-family: var(--fuente);
+}
+.edicion {
+  display: flex;
+  flex-direction: column;
+}
+.pie-edicion {
+  display: flex;
+  align-items: center;
+  gap: var(--wc-esp-2);
+  padding: var(--wc-esp-2) var(--wc-esp-3);
+  border-top: 1px solid var(--wc-borde-suave);
+  background: var(--wc-superficie-elevada);
+}
+.pie-edicion small {
+  flex: 1;
+  color: var(--wc-texto-secundario);
 }
 .decidir {
   display: flex;

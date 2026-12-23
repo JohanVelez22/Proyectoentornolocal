@@ -22,11 +22,13 @@ describe('desplegables', () => {
     expect(fallos).toEqual([]);
   });
 
-  it('los envoltorios abren hacia abajo; el de acciones, además, mide para no cortarse', () => {
+  it('abren hacia abajo; al pie de la ventana, si arriba cabe más, el desplegable sube', () => {
     const base = join(RAIZ, 'componentes');
     const d = readFileSync(join(base, 'Desplegable.vue'), 'utf8');
     const m = readFileSync(join(base, 'MenuDesplegable.vue'), 'utf8');
-    expect(d).toContain('placement="bottom-start"');
+    expect(d).toContain(':placement="colocacion"');
+    expect(d).toContain("ref<'bottom-start' | 'top-start'>('bottom-start')");
+    expect(d).toContain('abajo < COMODA && arriba > abajo');
     expect(m).toContain(':placement="sitio.colocacion"');
     expect(m).toContain("'bottom-start'");
     expect(m).toContain(':flip="false"');

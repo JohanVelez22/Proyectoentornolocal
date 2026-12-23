@@ -167,6 +167,8 @@ const api: ApiEntorno = {
     decidir: (id, ruta, decision, bloques) =>
       invocar('agente.decidir', id, ruta, decision, bloques),
     decidirTodo: (id, decision) => invocar('agente.decidirTodo', id, decision),
+    contenido: (id, ruta) => invocar('agente.contenido', id, ruta),
+    editar: (id, ruta, contenido) => invocar('agente.editar', id, ruta, contenido),
   },
   vista: {
     abrir: (sitioId, hueco) => invocar('vista.abrir', sitioId, hueco),
