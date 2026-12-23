@@ -4,6 +4,30 @@ WolfCore Dev sigue [SemVer](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`. 
 
 Para preparar una versión nueva: suba el número en los tres `package.json` (raíz, `apps/desktop` y `packages/core`), agregue su sección arriba de esta lista y corra las pruebas (`versionado.test.ts` exige que coincidan).
 
+## [1.0.1] - 2026-12-23
+
+### Novedades
+
+- «Editar con IA» enseña lo que hace mientras trabaja (pensando, leyendo, editando tal archivo, revisando), con su plan paso a paso y los cambios apareciendo en vivo. Lo propuesto se puede retocar a mano antes de aceptarlo, y lo rechazado desaparece en vez de quedar tachado. Si el modelo dice que cambió algo sin hacerlo, se le pide que lo haga y, si no, se avisa.
+- Editor de código: el minimapa baja con suavidad, el editor ocupa todo el alto, «Ir a archivo» funciona también sin carpeta abierta y el editor puede ir en claro aunque la app esté en oscuro.
+- Agenda › Sincronizar: mande su agenda a Google Calendar, copie los eventos de Google a la suya, añada un evento suelto con un clic, o deje que su asistente de IA la lea y cree eventos por MCP. Crear un evento pide su confirmación; si tenía activado «Permitir sin preguntar» en Ajustes › Servidor MCP, ese ajuste ahora también vale para crear eventos. Los asistentes conectados pueden leer la agenda, también lo que trae de Google Calendar.
+- Temas: los temas propios se pueden borrar. Los proyectos sin datos reales llevan una franja verde, como la roja de los que sí los tienen.
+- GitHub: las cifras de cada repositorio (estrellas, descargas, problemas, propuestas, copias, observadores y visitas) van en tarjetas de color y llevan a su detalle: a su pestaña dentro de la herramienta o a su página en GitHub. «Siga cualquier repositorio» ahora busca primero y usted elige cuál seguir.
+- IA local › Su equipo: la memoria dice su tipo (DDR4, DDR5…) y su frecuencia.
+- Recuperar el PIN por correo: «Configurar con Gmail» lleva al formulario ya preparado y explica paso a paso cómo crear la contraseña de aplicación de Google, con un botón a su página.
+- Personalizar terminal y Utilidades de terminal: cada utilidad muestra un ejemplo de cómo se ve en la terminal.
+- «Abrir carpeta» aparece también al exportar diagramas, conversaciones, código, plantillas, uso de IA, la agenda, peticiones y eventos.
+
+### Correcciones
+
+- Proyectos › Versiones: una versión fijada que no está instalada lo dice, y «Aplicar» explica por qué no se puede pulsar.
+- Seguridad: el Chat y «Editar con IA» quitan también los secretos que van dentro de una dirección (webhooks de Slack y Discord, tokens de GitLab).
+- Proyectos: el botón «Reparar todo» aparece siempre que hay algo que arreglar, no solo cuando falta una versión: también si un servicio que el proyecto usa está apagado (su base de datos, su PHP, Nginx…) o si uno de sus procesos se paró o falló. Al pasar el ratón dice qué hará.
+- Más herramientas ofrecen «Pedir ayuda a Zen-Pas» cuando algo falla: archivo hosts, configuración de Nginx, Ediciones de Windows, Limpieza del disco, Terminal remota, WSL, modelos de IA y la guía de la nube.
+- Capturar pantalla: al elegir Región, Ventana o Pantalla completa ya no se ve la herramienta un instante antes.
+- Proyectos: el aviso de una versión que falta lleva a «Reparar todo», que la instala, en vez de repetir un botón aparte.
+- Proyecto › Compartir: Túnel, Red local y FTP quedan alineados y «Compartir una carpeta o un archivo» va a la derecha, como los demás botones.
+
 ## [1.0.0] - 2026-12-22
 
 Primera versión oficial. Desde esta versión, WolfCore Dev se descarga y se actualiza desde [lacuevadezenpas/WolfCore-Dev](https://github.com/lacuevadezenpas/WolfCore-Dev); si ya la tenía instalada, se actualiza sola como siempre.
@@ -20,10 +44,6 @@ Primera versión oficial. Desde esta versión, WolfCore Dev se descarga y se act
 - GitHub: los repositorios públicos van en verde y los privados en ámbar, con un filtro para cada uno. «Siga cualquier repositorio» entiende cualquier dirección de GitHub, también una página de temas.
 - El editor de código se parece más a un IDE, y los errores de cada pantalla ofrecen «Reintentar» y «Pedir ayuda a Zen-Pas».
 - Al guardar o descargar un archivo (imágenes, conversor, PDF, grabaciones, texto a voz, códigos QR…), el aviso ofrece «Abrir carpeta», como un navegador.
-- «Editar con IA» enseña lo que hace mientras trabaja (pensando, leyendo, editando tal archivo, revisando), con su plan paso a paso y los cambios apareciendo en vivo. Lo propuesto se puede retocar a mano antes de aceptarlo, y lo rechazado desaparece en vez de quedar tachado. Si el modelo dice que cambió algo sin hacerlo, se le pide que lo haga y, si no, se avisa.
-- Editor de código: el minimapa baja con suavidad, el editor ocupa todo el alto, «Ir a archivo» funciona también sin carpeta abierta y el editor puede ir en claro aunque la app esté en oscuro.
-- Agenda › Sincronizar: mande su agenda a Google Calendar, copie los eventos de Google a la suya, añada un evento suelto con un clic, o deje que su asistente de IA la lea y cree eventos por MCP. Crear un evento pide su confirmación; si tenía activado «Permitir sin preguntar» en Ajustes › Servidor MCP, ese ajuste ahora también vale para crear eventos. Los asistentes conectados pueden leer la agenda, también lo que trae de Google Calendar.
-- Temas: los temas propios se pueden borrar. Los proyectos sin datos reales llevan una franja verde, como la roja de los que sí los tienen.
 
 ### Correcciones
 
@@ -33,8 +53,6 @@ Primera versión oficial. Desde esta versión, WolfCore Dev se descarga y se act
 - Un proyecto de Python con su entorno `.venv` ya no avisa que falta la versión pedida.
 - Al subir a leer un chat o un registro ya no salta al final; «Ir al final» lo lleva cuando quiera.
 - La papelera de los procesos de un proyecto va en rojo, y «Editar con IA» aparece una sola vez.
-- Proyectos › Versiones: una versión fijada que no está instalada lo dice, y «Aplicar» explica por qué no se puede pulsar.
-- Seguridad: el Chat y «Editar con IA» quitan también los secretos que van dentro de una dirección (webhooks de Slack y Discord, tokens de GitLab).
 - Seguridad: al copiar las bases de MySQL o MariaDB a una versión nueva, las rutinas, los disparadores y los eventos ya no pasan por el cliente `mysql` como administrador; se vuelven a crear uno por uno. Una rutina preparada con `delimiter` ya no puede colar sentencias.
 
 ## [0.4.0] - 2026-12-21
