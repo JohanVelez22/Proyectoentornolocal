@@ -1,17 +1,10 @@
 <script setup lang="ts">
 import { BarChartOutline, DownloadOutline, Refresh, TrashOutline } from '@vicons/ionicons5';
-import {
-  NButton,
-  NIcon,
-  NRadioButton,
-  NRadioGroup,
-  NSkeleton,
-  useDialog,
-  useMessage,
-} from 'naive-ui';
+import { NButton, NIcon, NRadioButton, NRadioGroup, NSkeleton, useDialog } from 'naive-ui';
 import { computed, onMounted, ref, watch } from 'vue';
 import type { DiasUsoIa, OrigenUsoIa, ResumenUsoIa } from '../../shared/api';
 import { api } from '../api';
+import { useAvisoGuardado } from '../composables/useAvisoGuardado';
 import { useAccion } from '../composables/useAccion';
 import { formatearNumero, textos } from '../i18n';
 import { rellenar } from '../utilidades/equipo';
@@ -20,6 +13,8 @@ import Desplegable from './Desplegable.vue';
 import EstadoVacio from './EstadoVacio.vue';
 import GraficaUsoIa from './GraficaUsoIa.vue';
 
+const { avisarGuardado } = useAvisoGuardado();
+
 /**
  * IA › Uso (G2i): historial LOCAL de las solicitudes a modelos. Solo cifras (fecha, origen,
  * proveedor, modelo, tokens, duración, resultado): nunca el texto de las preguntas ni de las
@@ -27,7 +22,6 @@ import GraficaUsoIa from './GraficaUsoIa.vue';
  */
 const t = textos.iaUso;
 const dialog = useDialog();
-const message = useMessage();
 const { ejecutar, ocupado } = useAccion();
 
 const tg = textos.graficoUso;
@@ -130,7 +124,7 @@ async function exportar(): Promise<void> {
   const r = await ejecutar('exportar', () =>
     api().ia.usoExportar(origen.value === 'todos' ? undefined : origen.value),
   );
-  if (r?.guardado) message.success(t.exportado);
+  if (r?.guardado) avisarGuardado(r.ruta, t.exportado);
 }
 
 function pedirBorrar(): void {

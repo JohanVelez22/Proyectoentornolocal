@@ -363,7 +363,8 @@ describe('IPC del Chat (G3c)', () => {
     const et = { usuario: 'Usted', asistente: 'Modelo', exportadoEl: 'Exportado el', con: 'con' };
     const r = await llamar('chat.exportar', CONV, et);
     expect(r.ok).toBe(true);
-    expect(r.valor).toEqual({ guardado: true });
+    // Vuelve la ruta que quedó escrita (con el .md añadido) solo para «Abrir carpeta».
+    expect(r.valor).toEqual({ guardado: true, ruta: `${destino}.md` });
     expect(guardarArchivo).toHaveBeenCalledWith('Mi-chat-2026-11-30.md', ['md']);
     expect(readFileSync(`${destino}.md`, 'utf8')).toBe('# Mi chat\n');
     const llamada = chat.exportarMarkdown.mock.calls[0] as unknown as [
@@ -392,7 +393,7 @@ describe('IPC del Chat: guardar un bloque de código (Q11)', () => {
     const destino = path.join(carpeta, 'script.ts');
     const { guardarArchivo, llamar } = montar(undefined, destino);
     const r = await llamar('chat.guardarCodigo', 'const a = 1;\n', 'typescript');
-    expect(r).toEqual({ ok: true, valor: { guardado: true } });
+    expect(r).toEqual({ ok: true, valor: { guardado: true, ruta: destino } });
     expect(guardarArchivo).toHaveBeenCalledWith('codigo.ts', ['ts']);
     expect(readFileSync(destino, 'utf8')).toBe('const a = 1;\n');
   });

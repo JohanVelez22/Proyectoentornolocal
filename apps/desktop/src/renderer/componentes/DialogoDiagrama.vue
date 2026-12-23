@@ -6,6 +6,7 @@ import { NAlert, NButton, NIcon, NModal, NSkeleton, useMessage } from 'naive-ui'
 import { computed, nextTick, onBeforeUnmount, provide, ref, shallowRef, watch } from 'vue';
 import type { EsquemaBase, MotorSql, ObjetivoSqlIpc, RefTabla } from '../../shared/api';
 import { api } from '../api';
+import { useAvisoGuardado } from '../composables/useAvisoGuardado';
 import { useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
 import { mensajeDeError } from '../utilidades/errores';
@@ -29,6 +30,8 @@ import Desplegable from './Desplegable.vue';
 import EstadoVacio from './EstadoVacio.vue';
 import NodoTablaDiagrama from './NodoTablaDiagrama.vue';
 import PanelTablaDiagrama from './PanelTablaDiagrama.vue';
+
+const { avisarGuardado } = useAvisoGuardado();
 
 /**
  * Diagrama de la base (F5, idea 17), solo lectura: tablas con sus columnas, PK y FK, y las
@@ -340,7 +343,7 @@ async function exportar(formato: 'svg' | 'png'): Promise<void> {
     message.error(mensajeDeError(e));
     return undefined;
   });
-  if (r?.guardado) message.success(d.exportado);
+  if (r?.guardado) avisarGuardado(r.ruta, d.exportado);
 }
 
 const hayNodos = computed(() => (diagrama.value?.nodos.length ?? 0) > 0);

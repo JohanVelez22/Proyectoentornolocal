@@ -8,6 +8,7 @@ import { localeIntl, textos } from '../../../i18n';
 import { rellenar } from '../../../utilidades/equipo';
 import { useAgenda } from '../../../stores/agenda';
 import BotonPedirAyuda from '../../comun/BotonPedirAyuda.vue';
+import BotonAbrirCarpeta from '../../BotonAbrirCarpeta.vue';
 
 const t = textos.agenda.sincronizar;
 const agenda = useAgenda();
@@ -16,6 +17,8 @@ const { ejecutar, ocupado } = useAccion();
 const google = computed(() => agenda.estado?.google ?? null);
 const direccion = ref('');
 const resumen = ref<string | null>(null);
+/** Archivo que acaba de exportarse, para «Abrir carpeta» junto al aviso. */
+const rutaExportada = ref('');
 const confirmandoQuitar = ref(false);
 
 const fecha = (ms: number): string =>
@@ -23,8 +26,11 @@ const fecha = (ms: number): string =>
 
 async function exportar(): Promise<void> {
   resumen.value = null;
+  rutaExportada.value = '';
   const r = await ejecutar('ics-exportar', () => api().agenda.exportarIcs());
-  if (r?.guardado) resumen.value = t.exportado;
+  if (!r?.guardado) return;
+  resumen.value = t.exportado;
+  rutaExportada.value = r.ruta;
 }
 
 async function importar(): Promise<void> {
@@ -78,7 +84,9 @@ const mensajeError = computed(() => {
             t.importar
           }}</NButton>
         </div>
-        <p v-if="resumen" class="herr-ok" role="status">{{ resumen }}</p>
+        <p v-if="resumen" class="herr-ok" role="status">
+          {{ resumen }}<BotonAbrirCarpeta v-if="rutaExportada" :ruta="rutaExportada" />
+        </p>
       </section>
 
       <section class="wc-tarjeta-tema wc-tarjeta-tema--fija tarjeta">

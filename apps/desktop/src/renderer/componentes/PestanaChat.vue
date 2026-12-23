@@ -25,6 +25,7 @@ import {
 import { idioma, textos } from '../i18n';
 import { destinoIa } from '../rutas';
 import { useLectura } from '../composables/useLectura';
+import { useAvisoGuardado } from '../composables/useAvisoGuardado';
 import { useDesplazamientoPegado } from '../composables/useDesplazamientoPegado';
 import BotonIrAlFinal from './BotonIrAlFinal.vue';
 import { useChat } from '../stores/chat';
@@ -51,6 +52,8 @@ import {
   respuestaChatConDocumentos,
 } from '../utilidades/lecturaNubeDocumentos';
 import SelectorModeloIa from './SelectorModeloIa.vue';
+
+const { avisarGuardado } = useAvisoGuardado();
 
 /**
  * Pestaña «Chat» del módulo IA (G3c): conversar de cualquier tema con el modelo que se elija. No ve
@@ -332,7 +335,8 @@ function pedirBorrarTodo(): void {
 async function exportar(): Promise<void> {
   const id = chat.actual?.id;
   if (!id) return;
-  if (await chat.exportar(id)) message.success(t.exportado);
+  const ruta = await chat.exportar(id);
+  if (ruta) avisarGuardado(ruta, t.exportado);
 }
 
 const donde = computed(() => chat.uso.usando);

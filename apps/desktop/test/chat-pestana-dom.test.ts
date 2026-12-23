@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { createPinia } from 'pinia';
-import { NDialogProvider, NMessageProvider } from 'naive-ui';
+import { NDialogProvider, NMessageProvider, NNotificationProvider } from 'naive-ui';
 import { createApp, h, nextTick, type App } from 'vue';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -155,7 +155,10 @@ async function montar(o: Opciones = {}) {
   const el = document.createElement('div');
   document.body.appendChild(el);
   const app = createApp({
-    render: () => h(NMessageProvider, null, () => h(NDialogProvider, null, () => h(PestanaChat))),
+    render: () =>
+      h(NMessageProvider, null, () =>
+        h(NNotificationProvider, null, () => h(NDialogProvider, null, () => h(PestanaChat))),
+      ),
   });
   app.use(pinia);
   app.use(router);

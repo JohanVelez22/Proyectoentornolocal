@@ -5,9 +5,12 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import type { EventoTelegram } from '@pel/core';
 import { api } from '../../api';
+import { useAvisoGuardado } from '../../composables/useAvisoGuardado';
 import { mensajeDeError } from '../../composables/useAccion';
 import { textos } from '../../i18n';
 import TituloSeccion from '../TituloSeccion.vue';
+
+const { avisarGuardado } = useAvisoGuardado();
 
 /**
  * Telegram › Eventos (P9a): cada mensaje, comando y respuesta del bot con su id, hora, chat, usuario,
@@ -64,7 +67,7 @@ async function exportar(): Promise<void> {
   ocupado.value = true;
   try {
     const r = await fuente().exportarEventos();
-    if (r.guardado) notification.success({ title: t.exportado, duration: 3000 });
+    if (r.guardado) avisarGuardado(r.ruta, t.exportado);
   } catch (x) {
     fallo(x, t.errorExportar);
   } finally {

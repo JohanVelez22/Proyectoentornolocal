@@ -17,7 +17,7 @@ Servidor web, PHP, bases de datos, HTTPS, túneles, correo de prueba e IA, sin c
   <a href="../../issues/new/choose">Reportar un problema</a>
 </p>
 
-https://github.com/user-attachments/assets/3cdf855a-0c09-4458-a973-e52a4d85513e
+https://github.com/user-attachments/assets/72983150-3767-4d53-b321-76c1f4478ca6
 
 <p align="center">
   Video de presentación (49 segundos) · Voz: Microsoft Azure (Alonso)

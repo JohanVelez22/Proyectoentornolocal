@@ -120,7 +120,7 @@ function montar(
       };
     }),
     revocarNube: vi.fn(async () => undefined),
-    exportar: vi.fn(async () => ({ guardado: true })),
+    exportar: vi.fn(async () => ({ guardado: true, ruta: 'C:\\chats\\conversacion.md' })),
   };
   (window as unknown as { entorno: unknown }).entorno = {
     chat: api,
@@ -603,7 +603,7 @@ describe('Chat: selección y conversaciones', () => {
     expect(m.chat.actual?.id).toBe(CONV);
     await m.chat.renombrar(CONV, 'Nuevo');
     expect(m.api['renombrar']).toHaveBeenCalledWith(CONV, 'Nuevo');
-    expect(await m.chat.exportar(CONV)).toBe(true);
+    expect(await m.chat.exportar(CONV)).toBe('C:\\chats\\conversacion.md');
     const et = m.api['exportar']!.mock.calls[0]![1] as Record<string, string>;
     expect(Object.keys(et).sort()).toEqual(['asistente', 'con', 'exportadoEl', 'usuario']);
     await m.chat.borrar(CONV);

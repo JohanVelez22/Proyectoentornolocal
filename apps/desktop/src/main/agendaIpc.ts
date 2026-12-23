@@ -194,7 +194,7 @@ export const MANEJADORES_AGENDA = {
     }
     // Escritura por un temporal y un rename: el diálogo ya preguntó por pisar el archivo.
     await escribirDiagrama(destino, Buffer.from(contenido, 'utf8'));
-    return { guardado: true };
+    return { guardado: true, ruta: destino };
   },
   'agenda.importarIcs': async (n, s) => {
     const ruta = await s.elegirArchivo(['ics']);

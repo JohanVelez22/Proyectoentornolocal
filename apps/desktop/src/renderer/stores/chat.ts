@@ -764,8 +764,8 @@ export const useChat = defineStore('chat', () => {
     await cargarLista();
   }
 
-  /** Abre «Guardar como» y escribe la conversación en un .md; true si se guardó. */
-  async function exportar(id: string): Promise<boolean> {
+  /** Abre «Guardar como» y escribe la conversación en un .md; la ruta del archivo, o null. */
+  async function exportar(id: string): Promise<string | null> {
     const t = textos.chat;
     try {
       const r = await api().chat.exportar(id, {
@@ -774,10 +774,10 @@ export const useChat = defineStore('chat', () => {
         exportadoEl: t.exportadoEl,
         con: t.con,
       });
-      return r.guardado;
+      return r.guardado ? r.ruta : null;
     } catch (e) {
       error.value = mensajeDeError(e);
-      return false;
+      return null;
     }
   }
 

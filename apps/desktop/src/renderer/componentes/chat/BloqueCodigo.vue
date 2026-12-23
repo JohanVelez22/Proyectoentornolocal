@@ -3,7 +3,10 @@ import { Checkmark, CopyOutline, DownloadOutline } from '@vicons/ionicons5';
 import { NButton, NIcon } from 'naive-ui';
 import { onBeforeUnmount, ref } from 'vue';
 import { api } from '../../api';
+import { useAvisoGuardado } from '../../composables/useAvisoGuardado';
 import { textos } from '../../i18n';
+
+const { avisarGuardado } = useAvisoGuardado();
 
 /**
  * Bloque de código de una respuesta del Chat: el texto va como texto (nunca como HTML). «Copiar»
@@ -43,6 +46,7 @@ async function guardar(): Promise<void> {
   try {
     const r = await api().chat.guardarCodigo(props.codigo, props.lenguaje, props.archivo);
     if (!r.guardado) return;
+    avisarGuardado(r.ruta, t11.archivoGuardado);
   } catch {
     return;
   } finally {

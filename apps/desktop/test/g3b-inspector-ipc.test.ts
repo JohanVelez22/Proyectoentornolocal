@@ -9,7 +9,7 @@ import { EVENTOS_IPC, RUTAS_IPC } from '../src/shared/api';
 
 /**
  * G3b: IPC del inspector de peticiones. Valida en la frontera, exporta solo por el diálogo nativo
- * (la ruta no viaja a la ventana) y el secreto de la firma pasa al núcleo sin quedarse en ningún
+ * (la ruta solo vuelve para «Abrir carpeta») y el secreto de la firma pasa al núcleo sin quedarse en ningún
  * sitio.
  */
 const temporales: string[] = [];

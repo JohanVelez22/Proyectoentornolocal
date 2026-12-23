@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { NMessageProvider, NNotificationProvider } from 'naive-ui';
 import { createApp, h, nextTick, type App } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import BloqueCodigo from '../src/renderer/componentes/chat/BloqueCodigo.vue';
@@ -27,7 +28,12 @@ function api() {
 async function montar(componente: unknown, props: Record<string, unknown>) {
   const el = document.createElement('div');
   document.body.appendChild(el);
-  const app = createApp({ render: () => h(componente as never, props) });
+  const app = createApp({
+    render: () =>
+      h(NMessageProvider, null, () =>
+        h(NNotificationProvider, null, () => h(componente as never, props)),
+      ),
+  });
   app.mount(el);
   montados.push({ app, el });
   await nextTick();

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { createPinia, type Pinia } from 'pinia';
-import { NDialogProvider, NMessageProvider } from 'naive-ui';
+import { NDialogProvider, NMessageProvider, NNotificationProvider } from 'naive-ui';
 import { createApp, h, nextTick, type App, type Component } from 'vue';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -146,7 +146,10 @@ async function montarApp(raiz: Component, entorno: Record<string, unknown>, ruta
   const el = document.createElement('div');
   document.body.appendChild(el);
   const app = createApp({
-    render: () => h(NMessageProvider, null, () => h(NDialogProvider, null, () => h(raiz))),
+    render: () =>
+      h(NMessageProvider, null, () =>
+        h(NNotificationProvider, null, () => h(NDialogProvider, null, () => h(raiz))),
+      ),
   });
   app.use(pinia);
   app.use(router);
@@ -443,16 +446,25 @@ describe('Q11 · Zen-Pas: modo «Hablar»', () => {
 
 // ---------------------------------------------------------------- Bloque de código
 
+/** Monta con los proveedores de avisos de la aplicación (el aviso de «guardado» los usa). */
+function conAvisos(c: Component, props: Record<string, unknown>) {
+  return createApp({
+    render: () =>
+      h(NMessageProvider, null, () => h(NNotificationProvider, null, () => h(c, props))),
+  });
+}
+
 describe('Q11 · bloque de código: «Guardar como archivo»', () => {
   it('pide guardar el código con su lenguaje y confirma', async () => {
-    const guardarCodigo = vi.fn(async () => ({ guardado: true }));
+    const guardarCodigo = vi.fn(async () => ({ guardado: true, ruta: 'C:\\codigo\\a.ts' }));
+    const mostrarEnCarpeta = vi.fn(async () => undefined);
     (window as unknown as { entorno: unknown }).entorno = {
       chat: { guardarCodigo },
-      sistema: { copiar: vi.fn(async () => undefined) },
+      sistema: { copiar: vi.fn(async () => undefined), mostrarEnCarpeta },
     };
     const el = document.createElement('div');
     document.body.appendChild(el);
-    const app = createApp(BloqueCodigo, { codigo: 'const a = 1;\n', lenguaje: 'ts' });
+    const app = conAvisos(BloqueCodigo, { codigo: 'const a = 1;\n', lenguaje: 'ts' });
     app.mount(el);
     montados.push({ app, el });
     const b = el.querySelector<HTMLButtonElement>('[data-testid="bloque-codigo-guardar"]')!;
@@ -463,6 +475,11 @@ describe('Q11 · bloque de código: «Guardar como archivo»', () => {
     await hueco();
     expect(guardarCodigo).toHaveBeenCalledWith('const a = 1;\n', 'ts', undefined);
     expect(b.textContent).toContain(t11.chat.archivoGuardado);
+    // Como una descarga del navegador: el aviso ofrece «Abrir carpeta» con el archivo escrito.
+    const abrir = document.body.querySelector<HTMLButtonElement>('[data-abrir-carpeta]')!;
+    expect(abrir.textContent).toContain(es.acciones.abrirCarpeta);
+    abrir.click();
+    expect(mostrarEnCarpeta).toHaveBeenCalledWith('C:\\codigo\\a.ts');
   });
 
   it('si se cancela el cuadro de guardar no dice que se guardó', async () => {
@@ -470,7 +487,7 @@ describe('Q11 · bloque de código: «Guardar como archivo»', () => {
     (window as unknown as { entorno: unknown }).entorno = { chat: { guardarCodigo } };
     const el = document.createElement('div');
     document.body.appendChild(el);
-    const app = createApp(BloqueCodigo, { codigo: 'x', lenguaje: '' });
+    const app = conAvisos(BloqueCodigo, { codigo: 'x', lenguaje: '' });
     app.mount(el);
     montados.push({ app, el });
     const b = el.querySelector<HTMLButtonElement>('[data-testid="bloque-codigo-guardar"]')!;
@@ -478,5 +495,6 @@ describe('Q11 · bloque de código: «Guardar como archivo»', () => {
     await hueco();
     expect(guardarCodigo).toHaveBeenCalledWith('x', '', undefined);
     expect(b.textContent).toContain(t11.chat.guardarArchivo);
+    expect(document.body.querySelector('[data-abrir-carpeta]')).toBeNull();
   });
 });

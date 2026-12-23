@@ -1180,6 +1180,12 @@ export type {
   TablaVersiones,
   TipoRespaldoDatos,
 };
+/**
+ * Resultado de un «Guardar como» que el proceso principal abre y escribe. `ruta` es el archivo que
+ * quedó escrito (con la extensión que se le haya añadido): la eligió la persona en el diálogo y la
+ * ventana solo la usa para ofrecer «Abrir carpeta».
+ */
+export type ResultadoGuardado = { guardado: false } | { guardado: true; ruta: string };
 /** Resultado de guardar en el editor de código (D43): lo que la ventana sabe resolver va tipado. */
 export type ResultadoGuardarEditor =
   | ({ estado: 'guardado' } & ResultadoGuardarArchivo)
@@ -2036,13 +2042,13 @@ export interface ApiEntorno {
     esquema(motor: ObjetivoSqlIpc, base: string): Promise<EsquemaBase>;
     /**
      * Guarda el diagrama (SVG o PNG en base64). El proceso principal abre el diálogo de guardar y
-     * escribe; la ventana nunca elige la ruta. `guardado` es falso si se canceló el diálogo.
+     * escribe; la ventana nunca elige la ruta (solo recibe la elegida). `guardado` es falso si se canceló el diálogo.
      */
     exportarDiagrama(
       formato: 'svg' | 'png',
       datos: string,
       base: string,
-    ): Promise<{ guardado: boolean }>;
+    ): Promise<ResultadoGuardado>;
     /** Carpeta real de respaldos y copias de seguridad automáticas (Documentos\WolfCore Dev\Respaldos). */
     carpetaRespaldos(): Promise<string>;
     tieneTablas(motor: ObjetivoSqlIpc, base: string): Promise<boolean>;
@@ -2347,16 +2353,12 @@ export interface ApiEntorno {
     exportar(
       id: string,
       etiquetas: Omit<EtiquetasExportacion, 'fecha'>,
-    ): Promise<{ guardado: boolean }>;
+    ): Promise<ResultadoGuardado>;
     /**
      * Q11: abre «Guardar como» con un nombre sugerido por el lenguaje del bloque (`codigo.ts`) y
      * escribe el código; `guardado: false` si se canceló. La ventana no elige la ruta.
      */
-    guardarCodigo(
-      codigo: string,
-      lenguaje: string,
-      nombre?: string,
-    ): Promise<{ guardado: boolean }>;
+    guardarCodigo(codigo: string, lenguaje: string, nombre?: string): Promise<ResultadoGuardado>;
     /** 17-dic: varios archivos de una respuesta a la carpeta que elige la persona (sin pisar nada). */
     guardarArchivos(
       archivos: { nombre: string; contenido: string }[],
@@ -2366,7 +2368,7 @@ export interface ApiEntorno {
       texto: string,
       formato: FormatoRespuestaChat,
       titulo: string,
-    ): Promise<{ guardado: boolean }>;
+    ): Promise<ResultadoGuardado>;
   };
   /**
    * Dictado por voz (G4): whisper.cpp local (catálogo con huella) o un proveedor con
@@ -2569,7 +2571,7 @@ export interface ApiEntorno {
       nombres?: string[],
     ): Promise<ProveedorIaPublico[]>;
     /** D2b: guarda las plantillas en un .json con el diálogo nativo (sin ids ni claves). */
-    plantillasExportarArchivo(): Promise<{ guardado: boolean }>;
+    plantillasExportarArchivo(): Promise<ResultadoGuardado>;
     /**
      * D2b: abre un .json con el diálogo nativo (≤ 256 KB), lo valida y devuelve su vista previa;
      * null si se cancela. La ruta no sale del proceso principal.
@@ -2670,7 +2672,7 @@ export interface ApiEntorno {
      */
     usoResumen(filtro: { dias: DiasUsoIa; origen?: OrigenUsoIa }): Promise<ResumenUsoIa>;
     /** Exporta el historial a CSV: el proceso principal abre «Guardar como» y escribe. */
-    usoExportar(origen?: OrigenUsoIa): Promise<{ guardado: boolean }>;
+    usoExportar(origen?: OrigenUsoIa): Promise<ResultadoGuardado>;
     /** Borra todo el historial. Exige `confirmado === true`. Devuelve cuántas solicitudes había. */
     usoBorrar(confirmado: true): Promise<number>;
     combos(): Promise<ComboIa[]>;
@@ -4204,7 +4206,7 @@ export interface ApiEntorno {
     editarNota(id: string, n: EntradaAgendaNota): Promise<Nota>;
     borrarNota(id: string): Promise<void>;
     /** «Guardar como» y escritura del `.ics`; `guardado: false` si se cancela. */
-    exportarIcs(): Promise<{ guardado: boolean }>;
+    exportarIcs(): Promise<ResultadoGuardado>;
     /** Diálogo para abrir un `.ics` e importarlo; null si se cancela. */
     importarIcs(): Promise<ResultadoImportacion | null>;
     /** Guarda (cifrada) la dirección secreta de Google Calendar y baja el calendario. */
@@ -4423,7 +4425,7 @@ export interface ApiEntorno {
       cabecera?: string,
     ): Promise<ResultadoFirma>;
     /** Exporta lo capturado por el diálogo nativo (la ruta no sale del proceso principal). */
-    exportar(formato: 'json' | 'har'): Promise<{ guardado: boolean }>;
+    exportar(formato: 'json' | 'har'): Promise<ResultadoGuardado>;
     /** Expone el inspector por un túnel; `confirmado` solo vale `true` tras el diálogo. */
     abrirTunel(proveedor: ProveedorTunelInspector, confirmado: true): Promise<EstadoInspector>;
     cerrarTunel(): Promise<EstadoInspector>;
@@ -4692,7 +4694,7 @@ export interface ApiEntorno {
     borrarRegistro(): Promise<void>;
     eventos(): Promise<EventoTelegram[]>;
     borrarEventos(): Promise<void>;
-    exportarEventos(): Promise<{ guardado: boolean }>;
+    exportarEventos(): Promise<ResultadoGuardado>;
   };
   telegram: {
     estado(): Promise<EstadoTelegram>;
@@ -4728,7 +4730,7 @@ export interface ApiEntorno {
     eventos(): Promise<EventoTelegram[]>;
     borrarEventos(): Promise<void>;
     /** Elige dónde guardar y escribe el CSV (fórmulas neutralizadas). */
-    exportarEventos(): Promise<{ guardado: boolean }>;
+    exportarEventos(): Promise<ResultadoGuardado>;
     /**
      * P9b: crea el PIN de las acciones remotas (6 a 12 dígitos; solo desde la app). Devuelve el
      * código de recuperación, que no se vuelve a ver.

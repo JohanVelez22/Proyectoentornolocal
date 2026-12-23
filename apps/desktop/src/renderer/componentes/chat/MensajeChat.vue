@@ -24,6 +24,7 @@ import MarkdownChat from './MarkdownChat';
 import BotonLeer from '../BotonLeer.vue';
 import ChipsDocumento from './ChipsDocumento.vue';
 import { tablasACsv, type DocumentoMensaje } from '@pel/core';
+import BotonAbrirCarpeta from '../BotonAbrirCarpeta.vue';
 
 /**
  * Un mensaje del Chat: lo de la persona va como texto y lo del modelo como Markdown dibujado sin
@@ -91,15 +92,23 @@ const formatos = computed(() =>
 const guardando = ref<'todos' | 'respuesta' | null>(null);
 /** Lo que se acaba de guardar (se borra solo) y lo que falló. */
 const guardado = ref('');
+/** Archivo (o carpeta) que acaba de guardarse, para «Abrir carpeta» junto al aviso. */
+const rutaGuardada = ref('');
 const fallo = ref('');
 let quitarGuardado: ReturnType<typeof setTimeout> | null = null;
-async function guardar(cual: 'todos' | 'respuesta', hacer: () => Promise<string>): Promise<void> {
+async function guardar(
+  cual: 'todos' | 'respuesta',
+  hacer: () => Promise<{ texto: string; ruta: string } | null>,
+): Promise<void> {
   if (guardando.value) return;
   guardando.value = cual;
   guardado.value = '';
+  rutaGuardada.value = '';
   fallo.value = '';
   try {
-    guardado.value = await hacer();
+    const hecho = await hacer();
+    guardado.value = hecho?.texto ?? '';
+    rutaGuardada.value = hecho?.ruta ?? '';
     if (quitarGuardado) clearTimeout(quitarGuardado);
     quitarGuardado = setTimeout(() => (guardado.value = ''), 6000);
   } catch (e) {
@@ -111,7 +120,9 @@ async function guardar(cual: 'todos' | 'respuesta', hacer: () => Promise<string>
 const guardarTodos = (): Promise<void> =>
   guardar('todos', async () => {
     const r = await api().chat.guardarArchivos(archivos.value);
-    return r ? `${t19.guardados(r.guardados.length)} · ${r.carpeta}` : '';
+    return r
+      ? { texto: `${t19.guardados(r.guardados.length)} · ${r.carpeta}`, ruta: r.carpeta }
+      : null;
   });
 const guardarRespuesta = (f: string): Promise<void> =>
   guardar('respuesta', async () => {
@@ -121,7 +132,7 @@ const guardarRespuesta = (f: string): Promise<void> =>
       f as FormatoRespuestaChat,
       tituloDeRespuesta(respuesta),
     );
-    return r.guardado ? t19.guardado : '';
+    return r.guardado ? { texto: t19.guardado, ruta: r.ruta } : null;
   });
 onBeforeUnmount(() => {
   if (quitarGuardado) clearTimeout(quitarGuardado);
@@ -229,7 +240,9 @@ onBeforeUnmount(() => {
         <span>{{ t.reintentar }}</span>
       </button>
     </footer>
-    <p v-if="guardado" class="nota hecho" role="status">{{ guardado }}</p>
+    <p v-if="guardado" class="nota hecho" role="status">
+      {{ guardado }}<BotonAbrirCarpeta v-if="rutaGuardada" :ruta="rutaGuardada" />
+    </p>
     <p v-if="fallo" class="nota aviso" role="alert">{{ fallo }}</p>
   </article>
 </template>

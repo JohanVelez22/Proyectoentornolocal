@@ -2059,8 +2059,9 @@ const TABLA: Record<RutaIpc, Manejador> = {
     const { formato: f, bytes } = validarDiagrama(formato, datos);
     const ruta = await s.guardarArchivo(nombreSugeridoDiagrama(base, f), [f]);
     if (!ruta) return { guardado: false };
-    await escribirDiagrama(conExtensionDiagrama(ruta, f), bytes);
-    return { guardado: true };
+    const destino = conExtensionDiagrama(ruta, f);
+    await escribirDiagrama(destino, bytes);
+    return { guardado: true, ruta: destino };
   },
   'bd.carpetaRespaldos': (n) => n.carpetaRespaldos(),
   'bd.tieneTablas': (n, _s, motor, base) => {
@@ -2429,7 +2430,7 @@ const TABLA: Record<RutaIpc, Manejador> = {
       throw new ErrorWolf('ia.uso_destino_existe', 'Ya existe un archivo con ese nombre.');
     }
     await escribirDiagrama(destino, Buffer.from(texto, 'utf8'));
-    return { guardado: true };
+    return { guardado: true, ruta: destino };
   },
   'ia.plantillasAbrirArchivo': async (n, s) => {
     const ruta = await s.elegirArchivo(['json']);
@@ -2605,7 +2606,7 @@ const TABLA: Record<RutaIpc, Manejador> = {
     }
     // El BOM UTF-8 ya va en el texto: la hoja de cálculo lee bien los acentos.
     await escribirDiagrama(destino, Buffer.from(csv, 'utf8'));
-    return { guardado: true };
+    return { guardado: true, ruta: destino };
   },
   'ia.usoBorrar': (n, _s, confirmado) => {
     confirmadoUsoIa(confirmado);
@@ -2911,11 +2912,9 @@ const TABLA: Record<RutaIpc, Manejador> = {
     });
     const ruta = await s.guardarArchivo(x.nombre, ['md']);
     if (!ruta) return { guardado: false };
-    await escribirDiagrama(
-      ruta.toLowerCase().endsWith('.md') ? ruta : `${ruta}.md`,
-      Buffer.from(x.contenido, 'utf8'),
-    );
-    return { guardado: true };
+    const destino = ruta.toLowerCase().endsWith('.md') ? ruta : `${ruta}.md`;
+    await escribirDiagrama(destino, Buffer.from(x.contenido, 'utf8'));
+    return { guardado: true, ruta: destino };
   },
   // Q11: un bloque de código del Chat a un archivo. La ruta la elige la persona en «Guardar como»;
   // el nombre y la extensión sugeridos salen de la lista cerrada del núcleo.
@@ -2928,7 +2927,7 @@ const TABLA: Record<RutaIpc, Manejador> = {
     const ruta = await s.guardarArchivo(a.nombre, a.extension ? [a.extension] : []);
     if (!ruta) return { guardado: false };
     await escribirDiagrama(ruta, Buffer.from(c.codigo, 'utf8'));
-    return { guardado: true };
+    return { guardado: true, ruta };
   },
   'chat.guardarArchivos': async (_n, s, archivos) => {
     const lista = archivosGuardarChat(archivos);
@@ -2945,7 +2944,7 @@ const TABLA: Record<RutaIpc, Manejador> = {
       final,
       await documentoDeRespuesta(r.texto, r.formato, (o, a, d) => n.convertirDocumento(o, a, d)),
     );
-    return { guardado: true };
+    return { guardado: true, ruta: final };
   },
   'ia.comboAplicar': (n, _s, sitioId, comboId, opciones) =>
     n.ia.aplicarCombo(idSitioIa(sitioId), idComboIa(comboId), opcionesComboIa(opciones)),
@@ -4979,7 +4978,7 @@ const TABLA: Record<RutaIpc, Manejador> = {
       cabecera === undefined ? undefined : textoAcotado(cabecera, 1, 128, 'cabecera'),
     );
   },
-  // La ruta la elige el diálogo nativo de este proceso y nunca viaja a la ventana.
+  // La ruta la elige el diálogo nativo de este proceso; vuelve a la ventana solo para ofrecer «Abrir carpeta».
   'inspector.exportar': async (n, s, formato) => {
     if (formato !== 'json' && formato !== 'har') throw new Error('Argumento no válido: formato');
     const texto = n.inspector.exportar(formato);
@@ -4991,7 +4990,7 @@ const TABLA: Record<RutaIpc, Manejador> = {
       throw new ErrorWolf('ia.uso_destino_existe', 'Ya existe un archivo con ese nombre.');
     }
     await escribirDiagrama(destino, Buffer.from(texto, 'utf8'));
-    return { guardado: true };
+    return { guardado: true, ruta: destino };
   },
   'inspector.abrirTunel': (n, _s, proveedor, confirmacion) =>
     n.inspector.abrirTunel({

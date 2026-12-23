@@ -1,13 +1,14 @@
 import { existsSync } from 'node:fs';
 import { ErrorWolf } from '@pel/core';
 import { escribirDiagrama } from './diagramaExportar';
+import type { ResultadoGuardado } from '../shared/api';
 
 /** Guarda el CSV de eventos (Telegram o WhatsApp) donde la persona elija, sin pisar nada sin preguntar. */
 export async function guardarCsvEventos(
   guardarArchivo: (nombre: string, extensiones: string[]) => Promise<string | null>,
   nombre: string,
   csv: string,
-): Promise<{ guardado: boolean }> {
+): Promise<ResultadoGuardado> {
   const ruta = await guardarArchivo(nombre, ['csv']);
   if (!ruta) return { guardado: false };
   const anadida = !ruta.toLowerCase().endsWith('.csv');
@@ -17,5 +18,5 @@ export async function guardarCsvEventos(
     throw new ErrorWolf('ia.uso_destino_existe', 'Ya existe un archivo con ese nombre.');
   }
   await escribirDiagrama(destino, Buffer.from(csv, 'utf8'));
-  return { guardado: true };
+  return { guardado: true, ruta: destino };
 }

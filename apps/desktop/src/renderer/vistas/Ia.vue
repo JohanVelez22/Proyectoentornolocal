@@ -41,6 +41,7 @@ import type {
   SugerenciaEquipo,
 } from '../../shared/api';
 import { api } from '../api';
+import { useAvisoGuardado } from '../composables/useAvisoGuardado';
 import { useAccion } from '../composables/useAccion';
 import { useCronometroSegun } from '../composables/useCronometro';
 import ProgresoInstalacion from '../componentes/ProgresoInstalacion.vue';
@@ -82,6 +83,8 @@ import {
   motorLocalPorDefecto,
   type EstadoMotorLocal,
 } from '../utilidades/iaLocal';
+
+const { avisarGuardado } = useAvisoGuardado();
 
 const t = textos.iaLocal;
 const tn = textos.ia;
@@ -220,7 +223,9 @@ const dialogoPlantillas = ref(false);
  */
 async function exportarPlantillas(): Promise<void> {
   const r = await ejecutar('plantillas-exportar', () => api().ia.plantillasExportarArchivo());
-  if (r?.guardado) message.success(tn.plantillas.guardadoArchivo(ia.proveedores?.length ?? 0));
+  if (r?.guardado) {
+    avisarGuardado(r.ruta, tn.plantillas.guardadoArchivo(ia.proveedores?.length ?? 0));
+  }
 }
 const enEdicion = ref<ProveedorIaPublico | null>(null);
 const dialogoEnv = ref(false);

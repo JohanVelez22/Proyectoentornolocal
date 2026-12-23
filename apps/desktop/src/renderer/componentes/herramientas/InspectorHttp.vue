@@ -55,6 +55,7 @@ import EstadoVacio from '../EstadoVacio.vue';
 import MenuDesplegable from '../MenuDesplegable.vue';
 import EditorPares from './clientehttp/EditorPares.vue';
 import PanelRespuesta from './clientehttp/PanelRespuesta.vue';
+import BotonAbrirCarpeta from '../BotonAbrirCarpeta.vue';
 
 /**
  * Inspector de peticiones HTTP / webhooks (G3b), pestaña del Cliente HTTP: el cliente envía, el
@@ -319,12 +320,15 @@ const opcionesExportar = computed(() => [
 async function exportar(formato: string | number): Promise<void> {
   if (formato !== 'json' && formato !== 'har') return;
   const r = await ejecutar('exportar', () => api().inspector.exportar(formato));
-  if (r?.guardado) mostrarExportado();
+  if (r?.guardado) mostrarExportado(r.ruta);
 }
 const avisoExportado = ref(false);
-function mostrarExportado(): void {
+/** Archivo que acaba de exportarse, para «Abrir carpeta» junto al aviso. */
+const rutaExportada = ref('');
+function mostrarExportado(ruta: string): void {
+  rutaExportada.value = ruta;
   avisoExportado.value = true;
-  setTimeout(() => (avisoExportado.value = false), 4000);
+  setTimeout(() => (avisoExportado.value = false), 8000);
 }
 
 const hora = (ms: number): string => formatearFecha(ms, { timeStyle: 'medium' });
@@ -457,7 +461,9 @@ const claseMetodo = (m: string): string => `metodo-${m.toLowerCase()}`;
         }}</span>
       </div>
       <p class="herr-tenue">{{ t.tope }}</p>
-      <p v-if="avisoExportado" class="herr-ok" role="status">{{ t.exportado }}</p>
+      <p v-if="avisoExportado" class="herr-ok" role="status">
+        {{ t.exportado }}<BotonAbrirCarpeta :ruta="rutaExportada" />
+      </p>
     </section>
 
     <EstadoVacio

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { createPinia } from 'pinia';
-import { NDialogProvider, NNotificationProvider } from 'naive-ui';
+import { NDialogProvider, NMessageProvider, NNotificationProvider } from 'naive-ui';
 import { createApp, h, nextTick, type App, type Component } from 'vue';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -128,7 +128,10 @@ async function montar(c: Component, e: EstadoTelegram): Promise<HTMLElement> {
     ],
   });
   const app = createApp({
-    render: () => h(NNotificationProvider, null, () => h(NDialogProvider, null, () => h(c))),
+    render: () =>
+      h(NMessageProvider, null, () =>
+        h(NNotificationProvider, null, () => h(NDialogProvider, null, () => h(c))),
+      ),
   });
   app.use(createPinia());
   app.use(router);
