@@ -279,8 +279,8 @@ extraResources:
 # la release la sube `scripts/publicar-release.mjs` (lo ejecuta el usuario con `gh`).
 publish:
   provider: github
-  owner: JohanVelez22
-  repo: wolfcore-dev
+  owner: lacuevadezenpas
+  repo: WolfCore-Dev
 win:
   target: nsis
   # Firma de código (cuando haya certificado): con `publisherName`, electron-updater exige que el

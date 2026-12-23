@@ -6,6 +6,8 @@ on:
 
 jobs:
   verificar:
+    # Solo en el repositorio de desarrollo: la copia privada de lacuevadezenpas no gasta minutos.
+    if: github.repository == 'JohanVelez22/Proyectoentornolocal'
     strategy:
       fail-fast: false
       matrix:
@@ -36,6 +38,8 @@ jobs:
   # avisos de consola (CSP incluidos). El CI normal no lo veía: el build ocultaba un renderer que
   # en `npm run dev` salía en blanco.
   humo:
+    # Solo en el repositorio de desarrollo: la copia privada de lacuevadezenpas no gasta minutos.
+    if: github.repository == 'JohanVelez22/Proyectoentornolocal'
     name: empaquetado y humo (${{ matrix.os }})
     strategy:
       fail-fast: false
@@ -91,6 +95,8 @@ jobs:
   # ejecutor y no en el equipo de nadie. Los binarios salen de los sitios oficiales y se comprueban
   # con su SHA-256. Cada motor lleva dos versiones: el traslado va de una a la otra.
   bases:
+    # Solo en el repositorio de desarrollo: la copia privada de lacuevadezenpas no gasta minutos.
+    if: github.repository == 'JohanVelez22/Proyectoentornolocal'
     name: bases de datos reales (windows-latest)
     runs-on: windows-latest
     timeout-minutes: 45

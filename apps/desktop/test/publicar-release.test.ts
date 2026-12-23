@@ -43,7 +43,7 @@ describe('publicar-release: lógica pura', () => {
   });
 
   it('valida el repositorio dueño/nombre', () => {
-    expect(repoValido('JohanVelez22/wolfcore-dev')).toBe(true);
+    expect(repoValido('lacuevadezenpas/WolfCore-Dev')).toBe(true);
     for (const r of ['', 'solo', 'a/b/c', '/b', 'a/', 'a b/c', 'a/b c', 'a/..', '-a/b', 'a/b;x']) {
       expect(repoValido(r), r).toBe(false);
     }

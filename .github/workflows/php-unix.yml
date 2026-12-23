@@ -17,6 +17,8 @@ permissions:
 
 jobs:
   compilar:
+    # Solo en el repositorio de desarrollo: la copia privada de lacuevadezenpas no gasta minutos.
+    if: github.repository == 'JohanVelez22/Proyectoentornolocal'
     name: PHP ${{ matrix.php }} (${{ matrix.sis.id }})
     strategy:
       fail-fast: false

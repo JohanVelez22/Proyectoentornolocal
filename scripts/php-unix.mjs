@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 
 const raiz = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LISTA = path.join(raiz, 'packages', 'core', 'src', 'catalogo', 'phpUnix.json');
-const REPO = 'JohanVelez22/wolfcore-dev';
+const REPO = 'lacuevadezenpas/WolfCore-Dev';
 const NOMBRE = /^php-(\d\.\d+\.\d+)-(linux-x64|linux-arm64|mac-x64|mac-arm64)\.tar\.gz$/;
 
 const abortar = (m) => {

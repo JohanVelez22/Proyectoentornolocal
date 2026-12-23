@@ -41,7 +41,7 @@ export function paquetesPhpUnix(id: IdCatalogo, ahora: Date): VersionDisponible[
         servicio: 'php',
         version: p.version,
         rama,
-        url: `https://github.com/JohanVelez22/wolfcore-dev/releases/download/${LISTA.etiqueta}/php-${p.version}-${p.id}.tar.gz`,
+        url: `https://github.com/lacuevadezenpas/WolfCore-Dev/releases/download/${LISTA.etiqueta}/php-${p.version}-${p.id}.tar.gz`,
         sha256: p.sha256,
         huella: { algoritmo: 'sha256', valor: p.sha256 },
         formato: 'tgz',

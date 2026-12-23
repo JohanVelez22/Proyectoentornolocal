@@ -12,6 +12,8 @@ concurrency:
 
 jobs:
   abrir:
+    # Solo en el repositorio de desarrollo: la copia privada de lacuevadezenpas no gasta minutos.
+    if: github.repository == 'JohanVelez22/Proyectoentornolocal'
     name: abrir la aplicación (${{ matrix.os }})
     strategy:
       fail-fast: false
@@ -50,6 +52,8 @@ jobs:
   # Los instaladores que se publican: cada uno se empaqueta en un equipo de su arquitectura, se
   # instala de verdad y se abre. `scripts/publicar-release.mjs` los baja de aquí.
   instalador:
+    # Solo en el repositorio de desarrollo: la copia privada de lacuevadezenpas no gasta minutos.
+    if: github.repository == 'JohanVelez22/Proyectoentornolocal'
     name: instalador (${{ matrix.sis.id }})
     strategy:
       fail-fast: false
@@ -115,6 +119,8 @@ jobs:
           retention-days: 14
 
   programas:
+    # Solo en el repositorio de desarrollo: la copia privada de lacuevadezenpas no gasta minutos.
+    if: github.repository == 'JohanVelez22/Proyectoentornolocal'
     name: ${{ matrix.que.nombre }} (${{ matrix.os }})
     strategy:
       fail-fast: false
@@ -171,6 +177,8 @@ jobs:
 
   # La máquina desechable de verdad: baja la imagen oficial, la abre con QEMU y escribe dentro.
   desechable:
+    # Solo en el repositorio de desarrollo: la copia privada de lacuevadezenpas no gasta minutos.
+    if: github.repository == 'JohanVelez22/Proyectoentornolocal'
     name: máquina desechable (${{ matrix.sistema }})
     strategy:
       fail-fast: false

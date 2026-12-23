@@ -9,8 +9,8 @@
  * repositorio, cámbielo aquí y en `electron-builder.yml` (la prueba avisa si no coinciden).
  */
 export const REPO_PUBLICO_RELEASES = {
-  owner: 'JohanVelez22',
-  repo: 'wolfcore-dev',
+  owner: 'lacuevadezenpas',
+  repo: 'WolfCore-Dev',
 } as const;
 
 const BASE = `https://github.com/${REPO_PUBLICO_RELEASES.owner}/${REPO_PUBLICO_RELEASES.repo}`;

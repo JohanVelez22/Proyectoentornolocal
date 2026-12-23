@@ -1,10 +1,12 @@
 # Notas de versión
 
-WolfCore Dev sigue [SemVer](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`. Mientras la versión mayor sea 0, un cambio de `MENOR` puede traer novedades grandes y uno de `PARCHE` solo correcciones. Cada versión publicada lleva aquí su sección `## [x.y.z] - AAAA-MM-DD`; esa sección es la que se muestra en **Ajustes › Acerca de** y la que va como notas de la release (ver `scripts/publicar-release.mjs`).
+WolfCore Dev sigue [SemVer](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`. Un cambio de `MENOR` trae novedades y uno de `PARCHE` solo correcciones. Cada versión publicada lleva aquí su sección `## [x.y.z] - AAAA-MM-DD`; esa sección es la que se muestra en **Ajustes › Acerca de** y la que va como notas de la release (ver `scripts/publicar-release.mjs`).
 
 Para preparar una versión nueva: suba el número en los tres `package.json` (raíz, `apps/desktop` y `packages/core`), agregue su sección arriba de esta lista y corra las pruebas (`versionado.test.ts` exige que coincidan).
 
-## [0.4.1] - 2026-12-22
+## [1.0.0] - 2026-12-22
+
+Primera versión oficial. Desde esta versión, WolfCore Dev se descarga y se actualiza desde [lacuevadezenpas/WolfCore-Dev](https://github.com/lacuevadezenpas/WolfCore-Dev); si ya la tenía instalada, se actualiza sola como siempre.
 
 ### Novedades
 

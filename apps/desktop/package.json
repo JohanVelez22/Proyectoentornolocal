@@ -1,12 +1,12 @@
 {
   "name": "@pel/desktop",
   "productName": "WolfCore Dev",
-  "version": "0.4.1",
+  "version": "1.0.0",
   "private": true,
   "description": "WolfCore Dev: aplicación de escritorio",
   "author": "Johan Velez",
   "desktopName": "wolfcore-dev.desktop",
-  "homepage": "https://github.com/JohanVelez22/wolfcore-dev",
+  "homepage": "https://github.com/lacuevadezenpas/WolfCore-Dev",
   "type": "module",
   "main": "./out/main/index.js",
   "scripts": {
