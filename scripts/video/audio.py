@@ -252,7 +252,7 @@ def disena_voz():
     return v['voice_id']
 
 
-MYSQL = ['Mai es kiu el']  # como lo dicen los desarrolladores latinos
+MYSQL = ['Mai sí cuel']  # elegida por el usuario (opción D)
 MUESTRAS_MYSQL = {'A': 'Mai es kiu el', 'B': 'Mai ese cu ele', 'C': 'Mai es cu el', 'D': 'Mai sí cuel', 'E': 'Mai sícuel'}
 
 
