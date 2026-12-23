@@ -7,6 +7,7 @@ import type { PasoAgente } from './agente';
 import { bloquesDe, componer, contar, partesDe, type ParteCambio } from './bloques';
 import {
   borrarArchivo,
+  MAX_ARCHIVO_AGENTE,
   escribirArchivo,
   leerArchivo,
   rutaAgente,
@@ -365,6 +366,11 @@ export class SesionesAgente {
       const ruta = rutaAgente(cruda);
       if (!Object.hasOwn(s.archivos, ruta))
         throw new ErrorWolf('agente.sesion_no_existe', 'Ese cambio ya no existe.');
+      // En bytes, como al leerlo del disco: si no, luego no se podría deshacer.
+      if (Buffer.byteLength(texto, 'utf8') > MAX_ARCHIVO_AGENTE)
+        throw new ErrorWolf('chat.mensaje_largo', 'El archivo es demasiado grande.', {
+          maximo: MAX_ARCHIVO_AGENTE,
+        });
       await this.proponer(s, ruta, texto);
       await this.guardar(s);
       return this.publica(s);

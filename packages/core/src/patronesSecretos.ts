@@ -35,6 +35,14 @@ export const PATRONES_SECRETOS: readonly (readonly [RegExp, string])[] = [
   // Claves de Stripe (secretas y restringidas) y el secreto de sus webhooks
   [/\b([sr]k_(?:live|test)_)[A-Za-z0-9]{8,}/g, '$1***'],
   [/\bwhsec_[A-Za-z0-9]{8,}/g, 'whsec_***'],
+  // Tokens de GitLab (personales, de proyecto y de despliegue)
+  [/\b(gl(?:pat|dt|ptt|rt))-[A-Za-z0-9_-]{16,}/g, '$1-***'],
+  // Webhooks de Slack y Discord: quien tenga la dirección puede publicar en el canal
+  [/(https:\/\/hooks\.slack\.com\/services\/)[A-Za-z0-9/_-]+/g, '$1***'],
+  [
+    /(https:\/\/(?:ptb\.|canary\.)?discord(?:app)?\.com\/api\/webhooks\/)[0-9]+\/[A-Za-z0-9_-]+/g,
+    '$1***',
+  ],
   // Tokens de Slack (xoxb-, xoxp-, xoxa-, xoxr-, xoxs-)
   [/\b(xox[abprs])-[A-Za-z0-9-]{8,}/g, '$1-***'],
   // JWT sueltos (cabecera.cuerpo.firma, las dos primeras partes son JSON en base64url)

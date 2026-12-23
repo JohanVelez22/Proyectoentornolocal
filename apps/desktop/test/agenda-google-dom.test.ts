@@ -56,6 +56,14 @@ describe('enlace «Añadir a Google Calendar»', () => {
       }),
     );
     expect(u.searchParams.get('details')!.length).toBeLessThanOrEqual(1501);
+    const cjk = enlaceGoogleCalendar({
+      titulo: 'x',
+      inicio: 0,
+      duracionMin: 0,
+      todoElDia: false,
+      notas: '会議の資料を準備する'.repeat(300),
+    });
+    expect(cjk.length).toBeLessThan(5000);
   });
 });
 

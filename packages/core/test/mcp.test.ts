@@ -1710,6 +1710,18 @@ describe('ServidorMcp: agenda (sincronizar con otro calendario)', () => {
     );
   });
 
+  it('crear_evento_agenda rechaza antes de preguntar lo que no se podría guardar', async () => {
+    const m = await montar();
+    const c = await conectar(m.url);
+    const r = await c.callTool({
+      name: 'crear_evento_agenda',
+      arguments: { titulo: 'Viejo', inicio: '1960-01-01T00:00:00Z' },
+    });
+    expect(r.isError).toBe(true);
+    expect(m.confirmaciones).toHaveLength(0);
+    expect(m.ops.crearEventoAgenda).not.toHaveBeenCalled();
+  });
+
   it('listar_agenda rechaza un intervalo al revés o de más de 400 días', async () => {
     const m = await montar();
     const c = await conectar(m.url);

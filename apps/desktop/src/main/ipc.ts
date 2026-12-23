@@ -397,7 +397,9 @@ function textoAcotadoEnv(v: unknown): string {
 /** Lo que la persona escribe a mano en una propuesta del agente: texto, como mucho un archivo. */
 function textoPropuesta(v: unknown): string {
   const t = texto(v, 'contenido');
-  if (t.length > MAX_ARCHIVO_AGENTE) throw new Error('Argumento no válido: contenido');
+  // En bytes (UTF-8), igual que el tope con que se lee del disco.
+  if (Buffer.byteLength(t, 'utf8') > MAX_ARCHIVO_AGENTE)
+    throw new Error('Argumento no válido: contenido');
   return t;
 }
 
@@ -1803,7 +1805,7 @@ const TABLA: Record<RutaIpc, Manejador> = {
     n.agenteCodigo.sesiones.contenido(idSesionAgente(id), rutaAgente(ruta)),
   // Lo que la persona retoca a mano pasa a ser la propuesta: se acepta igual que las del agente.
   'agente.editar': (n, _s, id, ruta, contenido) =>
-    n.agenteCodigo.sesiones.editar(idSesionAgente(id), rutaAgente(ruta), textoPropuesta(contenido)),
+    n.agenteCodigo.editar(idSesionAgente(id), rutaAgente(ruta), textoPropuesta(contenido)),
   'agente.decidirTodo': async (n, _s, id, decision) => {
     const d = decisionAgente(decision);
     const res = await n.agenteCodigo.sesiones.decidirTodo(idSesionAgente(id), d);

@@ -403,12 +403,12 @@ describe('Agenda: importar y exportar .ics', () => {
 
 // ------------------------------------------------------------------ Google Calendar
 
-const ICS_GOOGLE = (titulo: string, inicio: number): string =>
+const ICS_GOOGLE = (titulo: string, inicio: number, uid = 'g1@google.com'): string =>
   [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
     'BEGIN:VEVENT',
-    'UID:g1@google.com',
+    `UID:${uid}`,
     `DTSTART:${new Date(inicio).toISOString().replace(/[-:]|\.\d{3}/g, '')}`,
     `SUMMARY:${titulo}`,
     'END:VEVENT',
@@ -518,6 +518,27 @@ describe('Agenda: Google Calendar de solo lectura', () => {
     // Para sincronizar: los dos, cada uno con su origen.
     const lista = await a.paraSincronizar(ahora, ahora + 7 * DIA);
     expect(lista.map((x) => x.origen).sort()).toEqual(['google', 'wolfcore']);
+  });
+
+  it('lo que se mandó de aquí a Google y vuelve no se copia ni se lista dos veces', async () => {
+    const sec = secretoFalso();
+    let ics = '';
+    const buscar = vi.fn<FetchIcal>(async () => respuestaOk(ics));
+    const a = crear({ fetch: buscar, secreto: () => sec });
+    const propio = await a.crearEvento({
+      titulo: 'Mío',
+      inicio: ahora + DIA,
+      duracionMin: 30,
+      todoElDia: false,
+      notas: '',
+      proyectoId: null,
+    });
+    // Google lo devuelve con el UID con que se exportó, y con la hora movida allí.
+    ics = ICS_GOOGLE('Mío', ahora + DIA + 3600_000, `${propio.id}@wolfcore.local`);
+    await a.configurarGoogle(URL_GOOGLE);
+    expect(await a.copiarGoogle()).toMatchObject({ importados: 0, duplicados: 1 });
+    const lista = await a.paraSincronizar(ahora, ahora + 7 * DIA);
+    expect(lista.map((x) => x.origen)).toEqual(['wolfcore']);
   });
 
   it('se refresca cada 30 minutos con el programador, no antes', async () => {

@@ -50,6 +50,15 @@ function esOpacaDeVerdad(s: string): boolean {
   return /[A-Za-z]/.test(s) && /[0-9]/.test(s) && !HEX_GIT_O_SHA256.test(s) && !UUID.test(s);
 }
 
+/**
+ * Un tramo de ruta hecho de palabras cortas con guiones (`fondo-principal-de-la-portada-v2`) es un
+ * nombre legible, no un token: al menos tres trozos y ninguno de más de 12 caracteres.
+ */
+function esSlug(tramo: string): boolean {
+  const trozos = tramo.split(/[-_]/);
+  return trozos.length >= 3 && trozos.every((t) => t.length > 0 && t.length <= 12);
+}
+
 /** Todos los hallazgos, ordenados y sin solaparse (los que se tocan se unen). */
 function todos(texto: string): HallazgoSecreto[] {
   const crudos: { tipo: TipoSecreto; inicio: number; fin: number }[] = [];
@@ -63,14 +72,23 @@ function todos(texto: string): HallazgoSecreto[] {
   for (const m of texto.matchAll(global(SECRETO_ROTULADO))) {
     crudos.push({ tipo: 'rotulado', inicio: m.index, fin: m.index + m[0].length });
   }
-  // La ruta de una dirección web (…/commons/6/6b/WhatsApp.svg) no es un secreto: una cadena
-  // opaca dentro de una URL solo cuenta si no es un trozo de ruta (un `?token=` sí cuenta).
+  // Dentro de una dirección web, `/` separa tramos de la ruta: la cadena opaca se mira tramo a
+  // tramo. Así …/commons/6/6b/WhatsApp.svg no es un secreto (ningún tramo lo parece), pero un
+  // token que ocupa un tramo entero (…/webhooks/123/<token>, …/download/<token>) sí lo es.
   const urls = [...texto.matchAll(URL_WEB)].map((u) => [u.index, u.index + u[0].length] as const);
-  const rutaDeUrl = (i: number, f: number, s: string): boolean =>
-    s.includes('/') && !s.includes('=') && urls.some(([a, b]) => i >= a && f <= b);
+  const enUrl = (i: number, f: number): boolean => urls.some(([a, b]) => i >= a && f <= b);
   for (const m of texto.matchAll(OPACA)) {
-    if (esOpacaDeVerdad(m[0]) && !rutaDeUrl(m.index, m.index + m[0].length, m[0])) {
-      crudos.push({ tipo: 'opaca', inicio: m.index, fin: m.index + m[0].length });
+    if (!enUrl(m.index, m.index + m[0].length) || !m[0].includes('/')) {
+      if (esOpacaDeVerdad(m[0]))
+        crudos.push({ tipo: 'opaca', inicio: m.index, fin: m.index + m[0].length });
+      continue;
+    }
+    let desde = m.index;
+    for (const tramo of m[0].split('/')) {
+      if (tramo.length >= 32 && esOpacaDeVerdad(tramo) && !esSlug(tramo)) {
+        crudos.push({ tipo: 'opaca', inicio: desde, fin: desde + tramo.length });
+      }
+      desde += tramo.length + 1;
     }
   }
   crudos.sort((a, b) => a.inicio - b.inicio || b.fin - a.fin);

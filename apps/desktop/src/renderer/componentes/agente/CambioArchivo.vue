@@ -52,10 +52,18 @@ const textoEdicion = ref('');
 const puedeEditar = computed(
   () =>
     !props.borrador &&
+    !props.trabajando &&
     !todoRechazado.value &&
     !!props.sesionId &&
     !props.cambio.ajeno &&
     props.cambio.tipo !== 'borra',
+);
+// Si el agente empieza a trabajar, lo que se estaba editando se cierra (su turno lo pisaría).
+watch(
+  () => props.trabajando,
+  (si) => {
+    if (si) editando.value = false;
+  },
 );
 async function abrirEdicion(): Promise<void> {
   const id = props.sesionId;

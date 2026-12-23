@@ -1499,16 +1499,29 @@ export class ServidorMcp {
       ({ titulo, inicio, duracionMin, todoElDia, notas }, extra) =>
         ejecutar(() => {
           const ms = Date.parse(inicio);
-          const t = limpiar(titulo);
-          const cuando = new Date(ms).toISOString().slice(0, 16).replace('T', ' ');
+          // Lo que no se podría guardar se rechaza antes de pedir la confirmación.
+          if (!(ms >= 0)) throw new Error('La fecha de inicio no es válida.');
+          // Se guarda exactamente lo que se enseña: el título en una línea, sin invisibles.
+          const t = limpiar(titulo, 200);
+          if (!t) throw new Error('Falta el título.');
+          // Hora local con su zona (en UTC se aprobaba una hora que no era la que se quería).
+          const cuando = new Intl.DateTimeFormat('es', {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+            ...(todoElDia ? {} : { hour: '2-digit', minute: '2-digit', timeZoneName: 'short' }),
+          }).format(ms);
+          const duracion = todoElDia ? 'todo el día' : `${duracionMin} min`;
+          const nota = notas.trim() ? ` Notas: «${limpiar(notas, 160)}».` : '';
           return this.confirmarSalvoPermiso(
             'crear_evento_agenda',
-            `Crear en la agenda el evento «${t}» (${cuando} UTC, ${todoElDia ? 'todo el día' : `${duracionMin} min`}).`,
+            `Crear en la agenda el evento «${t}»: ${cuando} (${duracion}).${nota}`,
             { nombre: t },
             senal(extra),
             () =>
               disponible(ops.crearEventoAgenda, 'crear_evento_agenda').call(ops, {
-                titulo,
+                titulo: t,
                 inicio: ms,
                 duracionMin,
                 todoElDia,

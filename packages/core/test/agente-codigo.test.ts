@@ -36,7 +36,7 @@ const INDEX =
 /** Un modelo de mentira: contesta lo que toca en cada vuelta y anota lo que recibió. */
 function modelo(
   respuestas: string[],
-  o: { local?: boolean } = {},
+  o: { local?: boolean; letraALetra?: boolean } = {},
 ): { recibido: string[]; chat: { prepararMotor(): Promise<MotorPreparado> } } {
   const recibido: string[] = [];
   return {
@@ -49,7 +49,9 @@ function modelo(
         conversar: async (mensajes, x) => {
           recibido.push(mensajes.map((m) => m.texto).join('\n---\n'));
           const t = respuestas.shift() ?? 'Listo.';
-          x.alTexto(t);
+          // Como un modelo que manda pocos caracteres por trozo.
+          if (o.letraALetra) for (const c of t) x.alTexto(c);
+          else x.alTexto(t);
           return { texto: t };
         },
       }),
@@ -251,6 +253,21 @@ describe('lo que se enseña mientras trabaja', () => {
     const s = await pedir(m, pet('pon un emoji'));
     expect(m.recibido[1]).toContain('NOTHING was read or changed');
     expect(s.archivos.map((a) => a.ruta)).toEqual(['index.php']);
+  });
+  it('con el texto llegando letra a letra, el plan que queda es el completo', async () => {
+    const m = modelo(
+      [
+        `PLAN:\n- Leer la función\n- Corregir la suma\n${EDITAR('    return $a - $b;', '    return $a + $b;')}`,
+      ],
+      { letraALetra: true },
+    );
+    const s = await pedir(m, pet('la suma está mal'));
+    expect(s.turnos[0]!.plan).toEqual(['Leer la función', 'Corregir la suma']);
+  });
+  it('«ANSWERED. …» también cuenta y se queda la respuesta de antes', async () => {
+    const m = modelo(['La suma está en total().', 'ANSWERED. Ya respondí arriba.']);
+    const s = await pedir(m, pet('¿dónde se suma?'));
+    expect(s.turnos[0]).toMatchObject({ respuesta: 'La suma está en total().' });
   });
   it('una pregunta: tras el recordatorio contesta ANSWERED y se queda su respuesta', async () => {
     const m = modelo(['La suma está en total().', 'ANSWERED']);
@@ -514,5 +531,42 @@ describe('asistentes de suscripción', () => {
         .texto,
     ).toBe('Ho');
     expect(leerLineaAsistente('basura', c)).toEqual({ pasos: [] });
+  });
+});
+
+describe('editar a mano: límites', () => {
+  it('no se edita mientras el agente trabaja en ese proyecto, ni por encima del tope en bytes', async () => {
+    const s = await pedir(
+      modelo([EDITAR('    return $a - $b;', '    return $a + $b;')]),
+      pet('la suma está mal'),
+    );
+    // Más de 400 KB en UTF-8 aunque sean menos de 400 000 caracteres.
+    await expect(servicio.editar(s.id, 'index.php', '😀'.repeat(150_000))).rejects.toMatchObject({
+      codigo: 'chat.mensaje_largo',
+    });
+    // Con un turno en curso en el mismo proyecto.
+    let soltar: () => void = () => undefined;
+    const lento = {
+      prepararMotor: async () => ({
+        nombre: 'Prueba',
+        modelo: 'mini',
+        local: true,
+        conversar: () =>
+          new Promise<{ texto: string }>((r) => {
+            soltar = () => r({ texto: 'ANSWERED' });
+          }),
+      }),
+    } as unknown as ReturnType<typeof modelo>['chat'];
+    const turno = servicio.proponer(pet('otra cosa', { sesionId: s.id, id: 'p2' }), {
+      chat: lento,
+      clave: async () => null,
+      alEvento: () => undefined,
+    });
+    await new Promise((r) => setTimeout(r, 20));
+    await expect(servicio.editar(s.id, 'index.php', 'x')).rejects.toMatchObject({
+      codigo: 'agente.ocupado',
+    });
+    soltar();
+    await turno.catch(() => undefined);
   });
 });

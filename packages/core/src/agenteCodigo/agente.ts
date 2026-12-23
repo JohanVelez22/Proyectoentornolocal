@@ -67,7 +67,8 @@ const LIMITES = {
 } as const;
 const MAX_CORRECCIONES = 3;
 /** Lo que contesta, tras el recordatorio, si de verdad solo era una pregunta. */
-const SOLO_RESPUESTA = /^\s*ANSWERED\.?\s*$/i;
+/** «ANSWERED» (solo o al principio): la respuesta buena es la de antes, no lo que siga. */
+const SOLO_RESPUESTA = /^\s*(?:\*\*)?ANSWERED\b/i;
 const MAX_REGLAS = 6000;
 const QUITADO = '(Content removed to save space. Read the file again if you need it.)';
 
@@ -200,16 +201,27 @@ export async function trabajar(
 
   let dicho = '';
   let plan: string[] = [];
+  /** El plan solo se da por bueno con el texto completo: a mitad de streaming va a medias. */
+  let planFijo = false;
+  let planVisto = '';
   let correcciones = 0;
   let avisado = false;
   let cambiados = 0;
   const hechas = new Set<string>();
   /** Quita el plan de lo que se le enseña a la persona (va aparte, como lista). */
-  const sinPlan = (t: string): string => {
+  const sinPlan = (t: string, completo: boolean): string => {
     const p = separarPlan(t);
-    if (p.plan.length > 0 && plan.length === 0) {
-      plan = p.plan;
-      d.alPlan?.(plan);
+    if (p.plan.length > 0 && !planFijo) {
+      // Mientras llega se va enseñando tal cual; con el texto completo queda fijo.
+      const clave = JSON.stringify(p.plan);
+      if (clave !== planVisto) {
+        planVisto = clave;
+        d.alPlan?.(p.plan);
+      }
+      if (completo) {
+        plan = p.plan;
+        planFijo = true;
+      }
     }
     return p.plan.length > 0 ? p.resto : t;
   };
@@ -227,11 +239,11 @@ export async function trabajar(
         enCurso = archivo;
         d.alFase?.(archivo ? { fase: 'editando', archivo } : { fase: 'escribiendo' });
       }
-      d.alTexto(sinPlan(textoVisible(parcial)));
+      d.alTexto(sinPlan(textoVisible(parcial), false));
     });
     d.senal?.throwIfAborted();
     const visto = interpretar(r.texto);
-    const limpio = sinPlan(visto.texto);
+    const limpio = sinPlan(visto.texto, true);
     if (SOLO_RESPUESTA.test(limpio)) d.alTexto(dicho);
     else if (limpio) dicho = limpio;
     mensajes.push({ rol: 'asistente', texto: r.texto.trim() || '(empty)' });

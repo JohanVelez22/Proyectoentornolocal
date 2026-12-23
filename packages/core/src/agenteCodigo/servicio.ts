@@ -78,6 +78,17 @@ export class ServicioAgente {
     return (await listarProyecto(carpeta)).archivos.map((a) => a.ruta);
   }
 
+  /**
+   * «Editar a mano» una propuesta. No mientras el agente trabaja en ese proyecto: su turno se
+   * cerraría sobre la propuesta de antes y lo escrito a mano se perdería sin aviso.
+   */
+  async editar(id: string, ruta: string, texto: string): Promise<SesionPublicaAgente> {
+    const s = await this.sesiones.obtener(id);
+    if (this.ocupados.has(s.sitioId))
+      throw new ErrorWolf('agente.ocupado', 'Ya hay un cambio en curso en este proyecto.');
+    return this.sesiones.editar(id, ruta, texto);
+  }
+
   async proponer(
     p: PeticionAgente,
     o: {

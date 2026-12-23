@@ -506,14 +506,17 @@ export class Agenda {
         todoElDia: e.todoElDia,
         notas: corta(e.notas),
       })),
-      ...this.googleEventos.filter(dentro).map((g) => ({
-        origen: 'google' as const,
-        titulo: g.titulo,
-        inicio: g.inicio,
-        duracionMin: g.duracionMin,
-        todoElDia: g.todoElDia,
-        notas: corta(g.notas),
-      })),
+      // Lo que se mandó desde aquí a Google vuelve con su UID: no se lista dos veces.
+      ...this.googleEventos
+        .filter((g) => dentro(g) && !esPropio(g.id.slice(0, g.id.lastIndexOf('|')), a.eventos))
+        .map((g) => ({
+          origen: 'google' as const,
+          titulo: g.titulo,
+          inicio: g.inicio,
+          duracionMin: g.duracionMin,
+          todoElDia: g.todoElDia,
+          notas: corta(g.notas),
+        })),
     ];
     return lista.sort((x, y) => x.inicio - y.inicio).slice(0, 500);
   }
@@ -775,9 +778,7 @@ export class Agenda {
       throw new ErrorWolf('agenda.ics_vacio', 'El archivo no tiene eventos.');
     }
     const r = await this.mutar((a) => {
-      const existentes = new Set(
-        a.eventos.filter((e) => e.uidIcs).map((e) => `${e.uidIcs}|${e.inicio}`),
-      );
+      const existentes = clavesPropias(a.eventos);
       let importados = 0;
       let duplicados = 0;
       let truncado = leidos.truncado;
@@ -886,9 +887,7 @@ export class Agenda {
     const origen = this.googleEventos.filter((g) => !elegidos || elegidos.has(g.id));
     const ahora = this.ahora();
     const r = await this.mutar((a) => {
-      const existentes = new Set(
-        a.eventos.filter((e) => e.uidIcs).map((e) => `${e.uidIcs}|${e.inicio}`),
-      );
+      const existentes = clavesPropias(a.eventos);
       let importados = 0;
       let duplicados = 0;
       let truncado = false;
@@ -896,7 +895,7 @@ export class Agenda {
         // El id es «UID|inicio»; sin UID de Google, el título hace de UID (como al bajarlo).
         const uid = g.id.slice(0, g.id.lastIndexOf('|')) || g.titulo;
         const clave = `${uid}|${g.inicio}`;
-        if (existentes.has(clave)) {
+        if (existentes.has(clave) || esPropio(uid, a.eventos)) {
           duplicados++;
           continue;
         }
@@ -977,6 +976,20 @@ export class Agenda {
         : new ErrorWolf('agenda.google_fallo', 'No se pudo leer el calendario de Google.');
     }
   }
+}
+
+/**
+ * «UID|inicio» de los eventos propios, con el UID con que se exportan (`<id>@wolfcore.local` si no
+ * vinieron de un `.ics`): así lo exportado que vuelve de Google no se importa ni se copia otra vez.
+ */
+function clavesPropias(eventos: readonly Evento[]): Set<string> {
+  return new Set(eventos.map((e) => `${e.uidIcs ?? `${e.id}@wolfcore.local`}|${e.inicio}`));
+}
+
+/** ¿Ese UID es el de un evento propio exportado (aunque en Google le hayan cambiado la hora)? */
+function esPropio(uid: string, eventos: readonly Evento[]): boolean {
+  const m = /^(.+)@wolfcore\.local$/.exec(uid);
+  return m !== null && eventos.some((e) => e.id === m[1]);
 }
 
 function limite(maximo: number): ErrorWolf {

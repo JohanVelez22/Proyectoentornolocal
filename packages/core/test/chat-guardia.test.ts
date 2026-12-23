@@ -35,6 +35,26 @@ describe('guardia de secretos del chat', () => {
     const conToken = `https://api.ejemplo.com/v1?token=${'aB3'.repeat(12)}`;
     expect(quitarSecretos(conToken)).toContain('[secreto quitado]');
   });
+
+  it('los tokens que van en la ruta, webhooks y remotos de GitLab sí se quitan', () => {
+    const tok = 'Xy7'.repeat(23);
+    const slack = `https://hooks.slack.com/services/T0ABCDEF1/B0ABCDEF2/${'aB3d'.repeat(6)}`;
+    const discord = `https://discord.com/api/webhooks/123456789012345678/${tok}`;
+    const gitlab = `https://glpat-${'q9W'.repeat(7)}@gitlab.com/equipo/app.git`;
+    const ruta = `https://x.com/download/${'k4M'.repeat(12)}`;
+    for (const [url, secreto] of [
+      [slack, 'aB3d'.repeat(6)],
+      [discord, tok],
+      [gitlab, 'q9W'.repeat(7)],
+      [ruta, 'k4M'.repeat(12)],
+    ] as const) {
+      const t = quitarSecretos(`Use ${url} por favor`);
+      expect(t, url).not.toContain(secreto);
+    }
+    // Y la ruta normal de una imagen sigue entera.
+    const img = 'https://cdn.ejemplo.com/assets/2026/12/fondo-principal-de-la-portada-version2.png';
+    expect(quitarSecretos(img)).toBe(img);
+  });
   it('detecta claves de IA, GitHub, AWS, tokens de Telegram y cabeceras', () => {
     for (const secreto of [KEY_SK, KEY_GH, KEY_AWS, TG, 'Bearer abcdef0123456789abcdef']) {
       const t = `Mi clave es ${secreto} gracias`;
