@@ -252,7 +252,8 @@ def disena_voz():
     return v['voice_id']
 
 
-MYSQL = ['Mai ese cu ele', 'Mai es cu el', 'Mái-es-kiú-el', 'MySQL', 'Mai Ese Cú Ele', 'Mai, es, cu, ele']
+MYSQL = ['Mai es kiu el']  # como lo dicen los desarrolladores latinos
+MUESTRAS_MYSQL = {'A': 'Mai es kiu el', 'B': 'Mai ese cu ele', 'C': 'Mai es cu el', 'D': 'Mai sí cuel', 'E': 'Mai sícuel'}
 
 
 def elige_palabra(guion, oido, carpeta, sintetiza, escena, marcador, opciones, meta, plantilla):
@@ -328,6 +329,10 @@ def voces_edge(guion, voces_lista):
     for e in g:
         shutil.copy(carpeta / (e['id'] + '.wav'), destino / (e['id'] + '.wav'))
     print('VOZ ELEGIDA:', voz)
+    muestras = AQUI / 'salida' / 'muestras-mysql'
+    muestras.mkdir(parents=True, exist_ok=True)
+    for k, v in MUESTRAS_MYSQL.items():
+        asyncio.run(edge_tts.Communicate(f'PHP, {v}, Postgres y Redis.', voz).save(str(muestras / f'MySQL-opcion-{k}.mp3')))
     return largos
 
 
