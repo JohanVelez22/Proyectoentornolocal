@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import ErrorConAyuda from './comun/ErrorConAyuda.vue';
-import { GitBranchOutline, LockClosed, Search } from '@vicons/ionicons5';
+import { GitBranchOutline, Search } from '@vicons/ionicons5';
 import { NButton, NEmpty, NIcon, NInput, NSpin, NTag, NTooltip } from 'naive-ui';
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { mensajeDeError } from '../composables/useAccion';
@@ -78,12 +78,9 @@ const fecha = (iso: string): string => formatearFecha(iso, { dateStyle: 'medium'
         >
           <div class="linea">
             <strong class="nombre">{{ r.completo }}</strong>
-            <NTag v-if="r.privado" size="tiny" :bordered="false" type="warning">
-              <template #icon
-                ><NIcon><LockClosed /></NIcon
-              ></template>
-              {{ t.privado }}
-            </NTag>
+            <NTag v-if="r.privado" size="tiny" :bordered="false" type="warning">{{
+              t.privado
+            }}</NTag>
             <NTag v-else size="tiny" :bordered="false" type="success">{{
               textos.r19.github.publico
             }}</NTag>

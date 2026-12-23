@@ -10,7 +10,6 @@ import {
   CloudDownloadOutline,
   GitBranchOutline,
   GitPullRequestOutline,
-  LockClosed,
   OpenOutline,
   Refresh,
   StarOutline,
@@ -383,9 +382,6 @@ onMounted(() => {
                 :type="TONO_VISIBILIDAD[claseDe(r)]"
                 :data-visibilidad="claseDe(r)"
               >
-                <template v-if="claseDe(r) === 'privados'" #icon
-                  ><NIcon :component="LockClosed"
-                /></template>
                 {{ r.propio ? (r.privado ? t.privado : t.publico) : t.siguiendo }}
               </NTag>
             </span>

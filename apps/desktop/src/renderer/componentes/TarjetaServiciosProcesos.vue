@@ -45,9 +45,9 @@ const resto = computed(() => servicios.visibles.filter((s) => !enTabla.value.has
             :title="ti.irA(nombreServicio(s.nombre))"
             @click="router.push(destinoServicio(s.id))"
           >
-            {{ nombreServicio(s.nombre) }}
+            <span class="nombre">{{ nombreServicio(s.nombre) }}</span>
+            <span v-if="s.puertos.length" class="meta">{{ s.puertos.join(' · ') }}</span>
           </button>
-          <span class="meta">{{ s.puertos.join(' · ') }}</span>
           <EstadoPunto :estado="s.estado" />
         </li>
       </ul>
@@ -76,35 +76,48 @@ const resto = computed(() => servicios.visibles.filter((s) => !enTabla.value.has
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  column-gap: var(--wc-esp-6);
+  /* Fichas del mismo ancho, juntas: nombre y puerto con su estado al lado, sin huecos enormes. */
+  grid-template-columns: repeat(auto-fill, minmax(210px, 250px));
+  gap: var(--wc-esp-2);
 }
 .lista li {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: var(--wc-esp-3);
-  min-height: 36px;
-  border-top: 1px solid rgba(var(--wc-tinte-rgb), 0.1);
+  padding: var(--wc-esp-2) var(--wc-esp-3);
+  border: 1px solid rgba(var(--wc-tinte-rgb), 0.12);
+  border-radius: var(--wc-radio-md);
+  background: rgba(var(--wc-tinte-rgb), 0.04);
 }
 .enlace {
-  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
   min-width: 0;
   padding: 0;
   border: 0;
   background: none;
   color: inherit;
   font: inherit;
-  font-weight: 500;
   text-align: left;
   cursor: pointer;
 }
-.enlace:hover,
-.enlace:focus-visible {
+.nombre {
+  font-weight: 500;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.enlace:hover .nombre,
+.enlace:focus-visible .nombre {
   text-decoration: underline;
 }
 .meta {
   font-family: var(--fuente-mono);
   font-size: var(--wc-texto-xs);
-  opacity: 0.72;
+  color: var(--wc-texto-secundario);
 }
 </style>

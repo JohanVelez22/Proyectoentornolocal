@@ -963,9 +963,27 @@ function abrirCarpeta(): void {
 .fila {
   /* El relleno lo ponen sus filas internas (.principal y los paneles). */
   padding: 0;
+  /*
+   * Franja a la izquierda en todas las tarjetas, del mismo grosor: verde para un proyecto de
+   * trabajo y roja para uno con datos reales, así se distinguen de un vistazo.
+   */
+  --franja: rgba(34, 197, 94, 0.5);
+  /* La franja se suma al brillo y la sombra de la tarjeta del tema (no los reemplaza). */
+  box-shadow:
+    inset 3px 0 0 var(--franja),
+    inset 0 1px 0 var(--wc-tarjeta-brillo),
+    var(--wc-sombra-1);
+}
+.fila:hover,
+.fila:focus-within {
+  box-shadow:
+    inset 3px 0 0 var(--franja),
+    inset 0 1px 0 var(--wc-tarjeta-brillo),
+    0 10px 24px -8px rgba(var(--acento-rgb), 0.32),
+    var(--wc-sombra-1);
 }
 .fila.reales {
-  box-shadow: inset 3px 0 0 rgba(220, 38, 38, 0.55);
+  --franja: rgba(220, 38, 38, 0.55);
 }
 /*
  * Dos filas: arriba el nombre y TODAS las etiquetas, a lo ancho de la tarjeta; debajo las direcciones
