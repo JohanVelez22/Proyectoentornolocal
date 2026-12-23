@@ -17,9 +17,10 @@ Servidor web, PHP, bases de datos, HTTPS, túneles, correo de prueba e IA, sin c
   <a href="../../issues/new/choose">Reportar un problema</a>
 </p>
 
+https://github.com/user-attachments/assets/3cdf855a-0c09-4458-a973-e52a4d85513e
+
 <p align="center">
-  <a href="docs/video/WolfCore-Dev-presentacion.mp4"><img src="docs/video/portada.jpg" width="820" alt="Video de presentación de WolfCore Dev (49 segundos)" /></a><br />
-  <a href="docs/video/WolfCore-Dev-presentacion.mp4"><strong>▶ Ver el video de presentación</strong></a> (49 segundos) · <a href="docs/video/WolfCore-Dev-vertical.mp4">Versión vertical para el teléfono</a> · Voz: Microsoft Azure (Alonso)
+  Video de presentación (49 segundos) · <a href="docs/video/WolfCore-Dev-vertical.mp4">Versión vertical para el teléfono</a> · Voz: Microsoft Azure (Alonso)
 </p>
 
 ![Pantalla de Inicio: servicios encendidos, proyectos, rendimiento del equipo y procesos](docs/capturas/inicio.png)
