@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { firmar, generarPar } from '../../../scripts/lib/clavePublicacion.mjs';
 import {
   argumentosGh,
+  argumentosReemplazo,
   armarNotas,
   clavePublicaEmbebida,
   confirmacionEsperada,
@@ -149,6 +150,30 @@ describe('publicar-release: lógica pura', () => {
     ).toThrow();
   });
 
+  it('reemplazar sube con --clobber y luego edita las notas de la misma etiqueta', () => {
+    const r = argumentosReemplazo({
+      repo: 'a/b',
+      version: '1.0.0',
+      archivoNotas: 'n.md',
+      archivos: ['x.exe', 'latest.yml'],
+    });
+    expect(r.subir).toEqual([
+      'release',
+      'upload',
+      'v1.0.0',
+      '--repo',
+      'a/b',
+      '--clobber',
+      'x.exe',
+      'latest.yml',
+    ]);
+    expect(r.notas.slice(0, 5)).toEqual(['release', 'edit', 'v1.0.0', '--repo', 'a/b']);
+    expect(r.notas).toContain('--notes-file');
+    expect(() =>
+      argumentosReemplazo({ repo: 'a/b', version: '1.0.0', archivoNotas: 'n', archivos: [] }),
+    ).toThrow();
+  });
+
   it('las notas llevan la huella y no datos personales', () => {
     const sha = 'a'.repeat(64);
     const n = armarNotas({
@@ -206,6 +231,7 @@ describe('publicar-release: lógica pura', () => {
 
   it('la confirmación nombra la etiqueta y el repositorio', () => {
     expect(confirmacionEsperada('0.1.0', 'a/b')).toBe('publicar v0.1.0 en a/b');
+    expect(confirmacionEsperada('1.0.0', 'a/b', true)).toBe('reemplazar v1.0.0 en a/b');
   });
 
   it('el script nunca imprime la frase ni sube sin confirmar y respeta --simular', () => {

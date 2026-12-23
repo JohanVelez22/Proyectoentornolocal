@@ -6,6 +6,7 @@
  *   $env:WOLF_CLAVE_PRIVADA = 'C:\Claves\wolfcore\wolfcore-publicacion.key.pem'
  *   node scripts/publicar-release.mjs --simular     # hace todo menos subir (--limpiar borra la carpeta temporal)
  *   node scripts/publicar-release.mjs               # y luego sube
+ *   node scripts/publicar-release.mjs --reemplazar  # vuelve a subir la MISMA versión (ya publicada)
  *
  * Pasos: comprueba árbol limpio, versión, clave pública embebida, `gh` y su sesión; compila el
  * instalador de Windows (`npm run dist:win`); baja los de Linux y macOS que GitHub Actions empaquetó
@@ -37,6 +38,7 @@ import { fileURLToPath } from 'node:url';
 import {
   ARTEFACTOS_UNIX,
   argumentosGh,
+  argumentosReemplazo,
   armarNotas,
   clavePublicaEmbebida,
   confirmacionEsperada,
@@ -85,9 +87,12 @@ function correr(programa, args, { heredar = false, env } = {}) {
 const args = process.argv.slice(2);
 const simular = args.includes('--simular');
 const limpiar = args.includes('--limpiar');
+// Vuelve a subir una versión ya publicada (los instaladores firmados y las notas). Quien ya la
+// tiene instalada no recibe el aviso de actualización: el número es el mismo.
+const reemplazar = args.includes('--reemplazar');
 for (const a of args) {
-  if (a !== '--simular' && a !== '--limpiar') {
-    abortar(`argumento desconocido «${a}». Existen --simular y --limpiar.`);
+  if (a !== '--simular' && a !== '--limpiar' && a !== '--reemplazar') {
+    abortar(`argumento desconocido «${a}». Existen --simular, --limpiar y --reemplazar.`);
   }
 }
 if (limpiar && !simular) abortar('--limpiar solo se usa junto con --simular.');
@@ -140,12 +145,16 @@ if (!correr('gh', ['auth', 'status']).ok) {
   abortar('`gh` no tiene una sesión iniciada. Ejecute `gh auth login` y vuelva a intentarlo.');
 }
 const existente = correr('gh', ['release', 'view', etiquetaDe(version), '--repo', repo]);
-if (existente.ok) {
+if (existente.ok && !reemplazar) {
   abortar(
-    `la release ${etiquetaDe(version)} ya existe en ${repo}. Suba la versión en apps/desktop/package.json.`,
+    `la release ${etiquetaDe(version)} ya existe en ${repo}. Suba la versión en apps/desktop/package.json, ` +
+      'o use --reemplazar para volver a subir la misma.',
   );
 }
-if (!/not found/i.test(existente.salida)) {
+if (!existente.ok && reemplazar && /not found/i.test(existente.salida)) {
+  abortar(`--reemplazar: la release ${etiquetaDe(version)} todavía no existe en ${repo}.`);
+}
+if (!existente.ok && !/not found/i.test(existente.salida)) {
   abortar(`no se pudo comprobar si la release ya existe en ${repo}:\n${existente.salida}`);
 }
 
@@ -380,11 +389,15 @@ writeFileSync(
 );
 
 const ordenGh = argumentosGh({ repo, version, archivoNotas, archivos, producto });
+const reemplazo = argumentosReemplazo({ repo, version, archivoNotas, archivos, producto });
+const mostrar = (o) => `gh ${o.map((x) => (/\s/.test(x) ? `"${x}"` : x)).join(' ')}`;
 console.log('\nArchivos de la release:');
 for (const f of archivos) console.log(`  - ${path.basename(f)}`);
 console.log(`\nSHA-256 del instalador: ${sha256}`);
 console.log(
-  `\nOrden que se ejecutaría:\n  gh ${ordenGh.map((x) => (/\s/.test(x) ? `"${x}"` : x)).join(' ')}`,
+  reemplazar
+    ? `\nÓrdenes que se ejecutarían:\n  ${mostrar(reemplazo.subir)}\n  ${mostrar(reemplazo.notas)}`
+    : `\nOrden que se ejecutaría:\n  ${mostrar(ordenGh)}`,
 );
 
 if (simular) {
@@ -402,7 +415,7 @@ if (simular) {
 }
 
 // 8. Confirmación escrita y subida.
-const esperado = confirmacionEsperada(version, repo);
+const esperado = confirmacionEsperada(version, repo, reemplazar);
 const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
 const respuesta = await rl.question(`\nPara subir, escriba exactamente «${esperado}»: `);
 rl.close();
@@ -410,7 +423,15 @@ if (respuesta.trim() !== esperado) {
   rmSync(temporal, { recursive: true, force: true });
   abortar('la confirmación no coincide; no se subió nada.');
 }
-const subida = correr('gh', ordenGh, { heredar: true });
-rmSync(temporal, { recursive: true, force: true });
-if (!subida.ok) abortar('`gh release create` falló; revise el mensaje de arriba.');
+if (reemplazar) {
+  const subida = correr('gh', reemplazo.subir, { heredar: true });
+  const notas = subida.ok ? correr('gh', reemplazo.notas, { heredar: true }) : subida;
+  rmSync(temporal, { recursive: true, force: true });
+  if (!subida.ok) abortar('`gh release upload` falló; revise el mensaje de arriba.');
+  if (!notas.ok) abortar('los archivos se subieron, pero `gh release edit` (las notas) falló.');
+} else {
+  const subida = correr('gh', ordenGh, { heredar: true });
+  rmSync(temporal, { recursive: true, force: true });
+  if (!subida.ok) abortar('`gh release create` falló; revise el mensaje de arriba.');
+}
 console.log(`\nListo: https://github.com/${repo}/releases/tag/${etiquetaDe(version)}`);

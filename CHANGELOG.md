@@ -20,6 +20,10 @@ Primera versión oficial. Desde esta versión, WolfCore Dev se descarga y se act
 - GitHub: los repositorios públicos van en verde y los privados en ámbar, con un filtro para cada uno. «Siga cualquier repositorio» entiende cualquier dirección de GitHub, también una página de temas.
 - El editor de código se parece más a un IDE, y los errores de cada pantalla ofrecen «Reintentar» y «Pedir ayuda a Zen-Pas».
 - Al guardar o descargar un archivo (imágenes, conversor, PDF, grabaciones, texto a voz, códigos QR…), el aviso ofrece «Abrir carpeta», como un navegador.
+- «Editar con IA» enseña lo que hace mientras trabaja (pensando, leyendo, editando tal archivo, revisando), con su plan paso a paso y los cambios apareciendo en vivo. Lo propuesto se puede retocar a mano antes de aceptarlo, y lo rechazado desaparece en vez de quedar tachado. Si el modelo dice que cambió algo sin hacerlo, se le pide que lo haga y, si no, se avisa.
+- Editor de código: el minimapa baja con suavidad, el editor ocupa todo el alto, «Ir a archivo» funciona también sin carpeta abierta y el editor puede ir en claro aunque la app esté en oscuro.
+- Agenda › Sincronizar: mande su agenda a Google Calendar, copie los eventos de Google a la suya, añada un evento suelto con un clic, o deje que su asistente de IA la lea y cree eventos por MCP (siempre con su permiso).
+- Temas: los temas propios se pueden borrar. Los proyectos sin datos reales llevan una franja verde, como la roja de los que sí los tienen.
 
 ### Correcciones
 
@@ -29,6 +33,8 @@ Primera versión oficial. Desde esta versión, WolfCore Dev se descarga y se act
 - Un proyecto de Python con su entorno `.venv` ya no avisa que falta la versión pedida.
 - Al subir a leer un chat o un registro ya no salta al final; «Ir al final» lo lleva cuando quiera.
 - La papelera de los procesos de un proyecto va en rojo, y «Editar con IA» aparece una sola vez.
+- Proyectos › Versiones: una versión fijada que no está instalada lo dice, y «Aplicar» explica por qué no se puede pulsar.
+- Seguridad: el Chat y «Editar con IA» quitan también los secretos que van dentro de una dirección (webhooks de Slack y Discord, tokens de GitLab).
 - Seguridad: al copiar las bases de MySQL o MariaDB a una versión nueva, las rutinas, los disparadores y los eventos ya no pasan por el cliente `mysql` como administrador; se vuelven a crear uno por uno. Una rutina preparada con `delimiter` ya no puede colar sentencias.
 
 ## [0.4.0] - 2026-12-21

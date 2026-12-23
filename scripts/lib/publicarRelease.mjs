@@ -194,8 +194,35 @@ export function argumentosGh({ repo, version, archivoNotas, archivos, producto }
   ];
 }
 
-/** Texto que el usuario debe escribir para confirmar la subida. */
-export const confirmacionEsperada = (version, repo) => `publicar ${etiquetaDe(version)} en ${repo}`;
+/**
+ * Argumentos para REEMPLAZAR una release que ya existe (misma versión): primero `gh release upload
+ * --clobber` con los archivos nuevos (mismos nombres, así que pisan a los de antes) y después
+ * `gh release edit` con el título y las notas.
+ */
+export function argumentosReemplazo({ repo, version, archivoNotas, archivos, producto }) {
+  if (!repoValido(repo)) throw new Error('Repositorio no válido.');
+  if (!versionValida(version)) throw new Error('Versión no válida.');
+  if (!Array.isArray(archivos) || archivos.length === 0) throw new Error('Sin archivos que subir.');
+  const etiqueta = etiquetaDe(version);
+  return {
+    subir: ['release', 'upload', etiqueta, '--repo', repo, '--clobber', ...archivos],
+    notas: [
+      'release',
+      'edit',
+      etiqueta,
+      '--repo',
+      repo,
+      '--title',
+      tituloDe(version, producto),
+      '--notes-file',
+      archivoNotas,
+    ],
+  };
+}
+
+/** Texto que el usuario debe escribir para confirmar la subida (o el reemplazo). */
+export const confirmacionEsperada = (version, repo, reemplazar = false) =>
+  `${reemplazar ? 'reemplazar' : 'publicar'} ${etiquetaDe(version)} en ${repo}`;
 
 /** Nombre de archivo (sin carpetas) de una ruta de `latest.yml`. */
 export const nombreDeRuta = (r) => path.posix.basename(String(r).replace(/\\/g, '/'));

@@ -39,7 +39,14 @@ export function argumentosGh(o: {
   archivos: string[];
   producto?: string;
 }): string[];
-export function confirmacionEsperada(version: string, repo: string): string;
+export function argumentosReemplazo(o: {
+  repo: string;
+  version: string;
+  archivoNotas: string;
+  archivos: string[];
+  producto?: string;
+}): { subir: string[]; notas: string[] };
+export function confirmacionEsperada(version: string, repo: string, reemplazar?: boolean): string;
 export function nombreDeRuta(r: string): string;
 export interface EntradaYml {
   url: string;
