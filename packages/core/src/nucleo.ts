@@ -1901,8 +1901,8 @@ export class Nucleo {
       respaldo: {
         listarBases: async (id): Promise<string[]> =>
           (await bd.listar(id as ObjetivoBd)).map((b: BaseListada) => b.nombre),
-        respaldar: async (id, base, carpeta) =>
-          (await respaldosRef.respaldarEntera(id as ObjetivoBd, base, carpeta)).archivo,
+        respaldar: async (id, base, carpeta, o) =>
+          (await respaldosRef.respaldarEntera(id as ObjetivoBd, base, carpeta, o)).archivo,
         restaurar: async (id, archivo, base) =>
           (await respaldosRef.restaurarVolcadoPropio(id as ObjetivoBd, archivo, base)).advertencias,
         inventario: (id, base) => bd.inventarioTraslado(id as ObjetivoBd, base),

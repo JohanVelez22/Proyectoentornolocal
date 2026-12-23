@@ -1917,13 +1917,14 @@ export class ServiciosDatos {
   private async volcados(
     inst: InstanciaResuelta,
     carpeta: string,
+    o: { paraTraslado?: boolean } = {},
   ): Promise<{ base: string; archivo: string }[]> {
     if (!(CON_VOLCADO as readonly string[]).includes(inst.servicio) || !this.d.respaldo) return [];
     const r = this.d.respaldo;
     const res: { base: string; archivo: string }[] = [];
     await mkdir(carpeta, { recursive: true });
     for (const base of await r.listarBases(inst.id)) {
-      res.push({ base, archivo: await r.respaldar(inst.id, base, carpeta) });
+      res.push({ base, archivo: await r.respaldar(inst.id, base, carpeta, o) });
     }
     return res;
   }
@@ -2152,7 +2153,7 @@ export class ServiciosDatos {
       const inventarios = new Map<string, unknown>();
       try {
         if (!estaba) await this.arrancarYEsperar(def, origen, true);
-        volcados = await this.volcados(origen, carpeta);
+        volcados = await this.volcados(origen, carpeta, { paraTraslado: true });
         if (r.inventario) {
           for (const v of volcados) {
             const inv = await r.inventario(origen.id, v.base).catch(() => null);

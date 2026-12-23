@@ -115,22 +115,14 @@ describe('traslado de una base de MySQL o MariaDB', () => {
       inventario().usuarios[0]!.crear,
       inventario().usuarios[0]!.permisos[0],
     ]);
-    expect(r.recreados).toBe(1);
-    expect(r.avisos).toHaveLength(2);
-    expect(r.avisos[0]!.texto).toMatch(/el disparador antes.*No hay que hacer nada/);
-    expect(r.avisos[1]!.texto).toMatch(
+    // El disparador no venía en el volcado (un traslado no lleva código): crearlo no se avisa.
+    expect(r.recreados).toBe(0);
+    expect(r.avisos).toHaveLength(1);
+    expect(r.avisos[0]!.texto).toMatch(
       /el evento limpiar.*sigue en mysql@8\.0.*SHOW CREATE EVENT `limpiar`/,
     );
     // El aviso viaja como dato: código y lo necesario para escribirlo en otro idioma.
     expect(r.avisos[0]).toMatchObject({
-      codigo: 'traslado.recreados',
-      base: 'tienda',
-      objetos: [{ tipo: 'disparador', nombre: 'antes' }],
-      total: 1,
-      origen: NOMBRES.origen,
-      destino: NOMBRES.destino,
-    });
-    expect(r.avisos[1]).toMatchObject({
       codigo: 'traslado.objeto_no_trasladado',
       base: 'tienda',
       objeto: { tipo: 'evento', nombre: 'limpiar' },

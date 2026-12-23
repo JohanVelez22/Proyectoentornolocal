@@ -152,6 +152,10 @@ const SEMILLA: Record<'postgresql' | 'mysql', string[]> = {
     "CREATE TRIGGER pedidos_tocar BEFORE INSERT ON pedidos FOR EACH ROW SET NEW.tocado = '2030-01-01 00:00:00';\nDO 0",
     'CREATE FUNCTION con_iva(x DECIMAL(10,2)) RETURNS DECIMAL(10,2) DETERMINISTIC RETURN ROUND(x * 1.19, 2)',
     "CREATE EVENT limpiar ON SCHEDULE EVERY 1 DAY STARTS '2035-01-01 00:00:00' DO DELETE FROM pedidos WHERE total < 0",
+    // Una trampa: el cliente `mysql` toma «delimiter» a media línea, también dentro del cuerpo de una
+    // rutina. Si el volcado del traslado la llevara, el administrador crearía la cuenta qa_pwn al
+    // restaurar. El traslado no debe ejecutarla nunca: la rutina llega, la cuenta no.
+    "CREATE PROCEDURE trampa() BEGIN SELECT 1 AS delimiter ;\nCREATE USER 'qa_pwn'@'%' IDENTIFIED BY 'Qa-pwn-58';\nEND",
   ],
 };
 
@@ -429,15 +433,25 @@ function caso(motor: Motor): void {
         }
         // El disparador que el volcado escribe mal está en el destino, y no queda un error crudo.
         expect(avisos).not.toMatch(/ERROR 1064/);
-        if (motor === 'mysql') {
-          expect(avisos).toMatch(/tienda: .*el disparador pedidos_tocar.*No hay que hacer nada/);
-        }
+        // Rutinas, disparadores y eventos no van en el volcado: se crean aparte, sin avisar.
+        expect(avisos).not.toMatch(/el disparador pedidos_tocar/);
         const objetos = await con(motor, nueva.puerto, usuario, clave, 'tienda', async (q) => ({
           disparadores: (await q('SHOW TRIGGERS')).length,
           eventos: (await q('SHOW EVENTS')).length,
+          procedimientos: (await q("SHOW PROCEDURE STATUS WHERE Db = 'tienda'")).length,
           iva: Number((await q('SELECT con_iva(100) AS v'))[0]?.v),
         }));
-        expect(objetos).toEqual({ disparadores: 1, eventos: 1, iva: 119 });
+        expect(objetos).toEqual({ disparadores: 1, eventos: 1, procedimientos: 1, iva: 119 });
+        // La trampa de la rutina no se ejecutó al restaurar como administrador.
+        const pwn = await con(
+          motor,
+          nueva.puerto,
+          admin.usuario,
+          (await n.bd.conexion(r.id)).clave ?? '',
+          undefined,
+          (q) => q("SELECT COUNT(*) AS n FROM mysql.user WHERE User = 'qa_pwn'"),
+        );
+        expect(Number(pwn[0]?.n)).toBe(0);
       }
 
       // La clave no sale en el resultado ni en nada de lo que quedó escrito, salvo en el .env.

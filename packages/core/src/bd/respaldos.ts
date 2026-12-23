@@ -74,6 +74,14 @@ export interface OpcionesRespaldar {
   soloEsquema?: boolean;
   /** MySQL y MariaDB: incluir los eventos programados (las instantáneas los guardan). */
   eventos?: boolean;
+  /**
+   * MySQL y MariaDB: sin rutinas, disparadores ni eventos (solo tablas, vistas y filas). Es el
+   * volcado de un traslado a otra instancia: el cliente `mysql` lo ejecuta como administrador, y
+   * el cuerpo de una rutina es texto tal como lo escribió quien la creó (podría desordenar al
+   * cliente con un `delimiter` y colar sentencias). Esos objetos los vuelve a crear después
+   * `completarMysql`, de uno en uno y por el conector, a partir de SHOW CREATE del origen.
+   */
+  sinCodigo?: boolean;
   /** Cancela el volcado (mata solo el que lanzó). */
   senal?: AbortSignal;
 }
@@ -1515,7 +1523,9 @@ export class Respaldos {
    * Como `restaurar`, pero sin revisión previa: solo para un volcado que WolfCore Dev acaba de
    * hacer de este mismo equipo (el traslado de bases entre versiones de un motor). Nunca para un
    * archivo que elige la persona. En PostgreSQL lo ejecuta la cuenta limitada de la base (con las
-   * extensiones del volcado ya creadas por el administrador); en MySQL y MariaDB, el administrador.
+   * extensiones del volcado ya creadas por el administrador); en MySQL y MariaDB, el administrador,
+   * por eso ese volcado se hace sin rutinas, disparadores ni eventos (`respaldarEntera` con
+   * `paraTraslado`): solo lleva lo que el servidor escribe escapado (tablas, vistas y filas).
    */
   async restaurarVolcadoPropio(
     objetivo: ObjetivoBd,
@@ -2108,6 +2118,8 @@ export class Respaldos {
     soloDatos = false,
     senal?: AbortSignal,
     eventos = false,
+    /** Solo MySQL y MariaDB: sin rutinas, disparadores ni eventos (ver `OpcionesRespaldar`). */
+    sinCodigo = false,
   ): Promise<Salida> {
     // Windows pasa MYSQL_PWD en la página de códigos local: una clave con acentos llegaría cambiada.
     if (motor !== 'postgresql' && [...origen.clave].some((ch) => ch.charCodeAt(0) > 0x7e)) {
@@ -2145,8 +2157,8 @@ export class Respaldos {
         `--user=${origen.usuario}`,
         // Una transacción de solo lectura con instantánea: sin bloquear ni escribir.
         '--single-transaction',
-        ...(soloDatos
-          ? ['--skip-triggers']
+        ...(soloDatos || sinCodigo
+          ? ['--skip-triggers', '--skip-routines', '--skip-events']
           : ['--routines', '--triggers', ...(eventos ? ['--events'] : [])]),
         '--no-tablespaces',
         '--default-character-set=utf8mb4',
@@ -2734,8 +2746,15 @@ export class Respaldos {
     objetivo: ObjetivoBd,
     base: string,
     carpetaDestino: string,
+    o: { paraTraslado?: boolean } = {},
   ): Promise<{ archivo: string }> {
-    return this.respaldar(objetivo, base, carpetaDestino, { eventos: true });
+    // El de un traslado se restaura como administrador: sin el código de la base (ver `sinCodigo`).
+    return this.respaldar(
+      objetivo,
+      base,
+      carpetaDestino,
+      o.paraTraslado === true ? { sinCodigo: true } : { eventos: true },
+    );
   }
 
   /** Respalda `base` en `<carpeta>\<prefijo>-<AAAAMMDD-HHmm>.dump|.sql`. */
@@ -2770,6 +2789,7 @@ export class Respaldos {
         false,
         opciones.senal,
         opciones.eventos === true,
+        opciones.sinCodigo === true,
       );
       await rename(parcial, final);
     } catch (e) {

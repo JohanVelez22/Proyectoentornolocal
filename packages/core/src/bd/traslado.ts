@@ -267,9 +267,12 @@ export async function completarMysql(
       faltan = siguen;
     }
   }
-  if (recreados.length > 0) {
+  // El volcado de un traslado no lleva rutinas, disparadores ni eventos (ver `sinCodigo` en
+  // respaldos.ts): crearlos aquí es lo normal y no se avisa. Una vista sí venía en el volcado.
+  const vistas = recreados.filter((o) => o.tipo === 'vista');
+  if (vistas.length > 0) {
     const { lista: objetos, total } = acotarLista(
-      recreados.map((o): ObjetoAviso => ({ tipo: o.tipo, nombre: o.nombre })),
+      vistas.map((o): ObjetoAviso => ({ tipo: o.tipo, nombre: o.nombre })),
     );
     avisos.push({
       codigo: 'traslado.recreados',
@@ -278,7 +281,7 @@ export async function completarMysql(
       total,
       origen: n.origen,
       destino: n.destino,
-      texto: `El volcado de ${base} no trajo bien ${lista(recreados.map((o) => `${NOMBRE_TIPO[o.tipo]} ${o.nombre}`))}: se ${recreados.length === 1 ? 'creó' : 'crearon'} de nuevo en ${n.destino} a partir de ${n.origen}. No hay que hacer nada.`,
+      texto: `El volcado de ${base} no trajo bien ${lista(vistas.map((o) => `${NOMBRE_TIPO[o.tipo]} ${o.nombre}`))}: se ${vistas.length === 1 ? 'creó' : 'crearon'} de nuevo en ${n.destino} a partir de ${n.origen}. No hay que hacer nada.`,
     });
   }
   for (const o of faltan) {
@@ -355,7 +358,7 @@ export async function completarMysql(
       texto: `En la base ${base} hay vistas, rutinas, disparadores o eventos a nombre de ${lista(sinCuenta)}, que no ${sinCuenta.length === 1 ? 'existe' : 'existen'} en ${n.destino}: fallarán al usarse. Cree allí ${sinCuenta.length === 1 ? 'esa cuenta' : 'esas cuentas'} o vuelva a crear esos objetos con otro DEFINER.`,
     });
   }
-  return { avisos, recreados: recreados.length };
+  return { avisos, recreados: vistas.length };
 }
 
 // ───────────────────────────── PostgreSQL ─────────────────────────────

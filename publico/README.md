@@ -4,7 +4,7 @@
 Servidor web, PHP, bases de datos, HTTPS, túneles, correo de prueba e IA, sin consolas ni configuración a mano.</p>
 
 <p align="center">
-  <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/lacuevadezenpas/WolfCore-Dev?label=versi%C3%B3n&color=5b5bd6" alt="Última versión publicada" /></a>
+  <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/lacuevadezenpas/WolfCore-Dev?filter=v*&label=versi%C3%B3n&color=5b5bd6" alt="Última versión publicada" /></a>
   <img src="https://img.shields.io/badge/Windows-10%20y%2011-0078d4" alt="Windows 10 y 11" />
   <img src="https://img.shields.io/badge/Linux-x64%20y%20ARM-e95420" alt="Linux x64 y ARM" />
   <img src="https://img.shields.io/badge/macOS-13%20o%20posterior-555555" alt="macOS 13 o posterior" />

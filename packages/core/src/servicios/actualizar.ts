@@ -12,8 +12,16 @@ import type { IdInstancia } from '../tipos';
 export interface OperacionesRespaldo {
   /** Bases de la instancia (encendida), sin las del sistema. */
   listarBases(id: IdInstancia): Promise<string[]>;
-  /** Vuelca `base` en `carpeta`; devuelve el archivo. */
-  respaldar(id: IdInstancia, base: string, carpeta: string): Promise<string>;
+  /**
+   * Vuelca `base` en `carpeta`; devuelve el archivo. `paraTraslado`: el volcado que se restaurará
+   * en otra instancia, sin rutinas, disparadores ni eventos (los recrea `completar`).
+   */
+  respaldar(
+    id: IdInstancia,
+    base: string,
+    carpeta: string,
+    o?: { paraTraslado?: boolean },
+  ): Promise<string>;
   /** Restaura `archivo` en la base `base` (vacía) de la instancia; devuelve sus advertencias. */
   restaurar(id: IdInstancia, archivo: string, base: string): Promise<string[] | void>;
   /**

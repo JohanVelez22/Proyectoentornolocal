@@ -19,6 +19,7 @@ Primera versión oficial. Desde esta versión, WolfCore Dev se descarga y se act
 - Portapapeles: guarda las imágenes de Recortes (Win+Mayús+S) y de los navegadores, y deja ordenar la lista arrastrando.
 - GitHub: los repositorios públicos van en verde y los privados en ámbar, con un filtro para cada uno. «Siga cualquier repositorio» entiende cualquier dirección de GitHub, también una página de temas.
 - El editor de código se parece más a un IDE, y los errores de cada pantalla ofrecen «Reintentar» y «Pedir ayuda a Zen-Pas».
+- Al guardar o descargar un archivo (imágenes, conversor, PDF, grabaciones, texto a voz, códigos QR…), el aviso ofrece «Abrir carpeta», como un navegador.
 
 ### Correcciones
 
@@ -28,6 +29,7 @@ Primera versión oficial. Desde esta versión, WolfCore Dev se descarga y se act
 - Un proyecto de Python con su entorno `.venv` ya no avisa que falta la versión pedida.
 - Al subir a leer un chat o un registro ya no salta al final; «Ir al final» lo lleva cuando quiera.
 - La papelera de los procesos de un proyecto va en rojo, y «Editar con IA» aparece una sola vez.
+- Seguridad: al copiar las bases de MySQL o MariaDB a una versión nueva, las rutinas, los disparadores y los eventos ya no pasan por el cliente `mysql` como administrador; se vuelven a crear uno por uno. Una rutina preparada con `delimiter` ya no puede colar sentencias.
 
 ## [0.4.0] - 2026-12-21
 

@@ -1303,6 +1303,19 @@ describe('respaldar', () => {
     expect(lanzados[1]!.args).not.toContain('--events');
   });
 
+  it('el volcado de un traslado no lleva rutinas, disparadores ni eventos (los recrea completarMysql)', async () => {
+    // Ese volcado lo ejecuta el cliente mysql como administrador: el cuerpo de una rutina es texto
+    // de quien la creó y un `delimiter` dentro podría colar sentencias.
+    await armar().respaldarEntera('mysql', 'tienda', path.join(dir, 'traslado'), {
+      paraTraslado: true,
+    });
+    const args = lanzados[0]!.args;
+    expect(args).toEqual(
+      expect.arrayContaining(['--skip-triggers', '--skip-routines', '--skip-events']),
+    );
+    for (const a of ['--routines', '--triggers', '--events']) expect(args).not.toContain(a);
+  });
+
   it('soloEsquema: mysqldump --no-data y pg_dump --schema-only; sin la opción nunca', async () => {
     // El volcado falso solo trae filas (la centinela) si no se le pidió solo estructura.
     respuestaLanzar = (l) => {
