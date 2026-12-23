@@ -14,15 +14,15 @@ body:
     attributes:
       label: Versión de WolfCore Dev
       description: Está en Ajustes › Actualizaciones o en el nombre del instalador.
-      placeholder: '0.3.4'
+      placeholder: '1.0.0'
     validations:
       required: true
   - type: input
-    id: windows
+    id: sistema
     attributes:
-      label: Versión de Windows
-      description: 'Pulse Win + R, escriba winver y copie la versión.'
-      placeholder: 'Windows 11 23H2 (64 bits)'
+      label: Sistema operativo
+      description: 'En Windows: pulse Win + R, escriba winver y copie la versión. En Linux o macOS: nombre y versión.'
+      placeholder: 'Windows 11 23H2 (64 bits), Ubuntu 24.04 o macOS 15'
     validations:
       required: true
   - type: textarea

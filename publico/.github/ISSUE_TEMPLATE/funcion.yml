@@ -23,7 +23,7 @@ body:
     id: version
     attributes:
       label: Versión de WolfCore Dev
-      placeholder: '0.3.4'
+      placeholder: '1.0.0'
   - type: dropdown
     id: importancia
     attributes:
