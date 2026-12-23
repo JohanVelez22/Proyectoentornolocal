@@ -235,6 +235,11 @@ export const r19Hi: TextosR19 = {
       encender: 'चालू किया',
       proceso: 'शुरू किया',
     },
+    porReparar: {
+      instalar: 'इंस्टॉल करें',
+      encender: 'चालू करें',
+      iniciar: 'शुरू करें',
+    },
     faltaVersion: (nombre: string, pide: string): string =>
       `प्रोजेक्ट को ${nombre} ${pide} चाहिए, जो इंस्टॉल नहीं है।`,
     faltaPista: 'इसे इंस्टॉल करने के लिए दाईं ओर «सब ठीक करें» दबाएँ।',

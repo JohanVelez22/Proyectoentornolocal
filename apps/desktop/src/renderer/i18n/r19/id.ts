@@ -239,6 +239,11 @@ export const r19Id: TextosR19 = {
       encender: 'Dinyalakan',
       proceso: 'Dimulai',
     },
+    porReparar: {
+      instalar: 'Pasang',
+      encender: 'Nyalakan',
+      iniciar: 'Jalankan',
+    },
     faltaVersion: (nombre: string, pide: string): string =>
       `Proyek meminta ${nombre} ${pide}, yang belum terpasang.`,
     faltaPista: 'Tekan «Perbaiki semua» di kanan untuk memasangnya.',

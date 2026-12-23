@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BotonPedirAyuda from '../../comun/BotonPedirAyuda.vue';
 /**
  * Una pestaña de la terminal remota: barra (estado, grabar, buscar, copiar, pegar, reconectar,
  * cerrar), la terminal xterm y los avisos fijos (Telnet sin cifrar, huella cambiada, errores).
@@ -346,6 +347,13 @@ function cerrar(): void {
     </NAlert>
     <NAlert v-else-if="textoError" type="error" data-testid="tr-error-sesion">
       {{ textoError }}
+      <div class="wc-ayuda-error">
+        <BotonPedirAyuda
+          :error="textoError"
+          :herramienta="textos.herramientas.lista.terminalRemota.nombre"
+          size="small"
+        />
+      </div>
     </NAlert>
     <p v-if="error" class="herr-error" role="alert">{{ error }}</p>
 

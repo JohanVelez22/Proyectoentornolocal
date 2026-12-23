@@ -242,6 +242,11 @@ export const r19It: TextosR19 = {
       encender: 'Avviato',
       proceso: 'Avviato',
     },
+    porReparar: {
+      instalar: 'Installare',
+      encender: 'Avviare',
+      iniciar: 'Avviare',
+    },
     faltaVersion: (nombre: string, pide: string): string =>
       `Il progetto richiede ${nombre} ${pide}, che non è installato.`,
     faltaPista: 'Premi «Ripara tutto», a destra, per installarla.',

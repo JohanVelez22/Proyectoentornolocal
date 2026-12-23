@@ -1630,3 +1630,8 @@ html.cambiando-tema *::after {
   align-items: center;
   gap: var(--wc-esp-1) var(--wc-esp-3);
 }
+
+/* «Pedir ayuda a Zen-Pas» debajo del texto de un aviso de error (las herramientas sin ErrorConAyuda). */
+.wc-ayuda-error {
+  margin-top: var(--wc-esp-2);
+}

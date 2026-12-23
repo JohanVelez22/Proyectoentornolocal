@@ -240,6 +240,11 @@ export const r19Tr: TextosR19 = {
       encender: 'Başlatıldı',
       proceso: 'Başlatıldı',
     },
+    porReparar: {
+      instalar: 'Kur',
+      encender: 'Aç',
+      iniciar: 'Başlat',
+    },
     faltaVersion: (nombre: string, pide: string): string =>
       `Proje ${nombre} ${pide} istiyor, ancak kurulu değil.`,
     faltaPista: 'Yüklemek için sağdaki «Tümünü onar»a basın.',

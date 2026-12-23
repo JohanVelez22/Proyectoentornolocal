@@ -241,6 +241,11 @@ export const r19Pt: TextosR19 = {
       encender: 'Ligado',
       proceso: 'Iniciado',
     },
+    porReparar: {
+      instalar: 'Instalar',
+      encender: 'Ligar',
+      iniciar: 'Iniciar',
+    },
     faltaVersion: (nombre: string, pide: string): string =>
       `O projeto pede ${nombre} ${pide}, que não está instalado.`,
     faltaPista: 'Clique em «Reparar tudo», à direita, para instalá-la.',

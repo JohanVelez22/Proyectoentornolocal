@@ -16,7 +16,10 @@ describe('Aviso de versión que falta y «Reparar todo»', () => {
 
   it('«Reparar todo» no repite el ícono de «Reinstalar dependencias»', () => {
     const tarjeta = leer('TarjetaProyecto.vue');
-    const reparar = /<BotonIcono\s+v-if="faltantes\.length"\s+:icono="(\w+)"/.exec(tarjeta);
+    const reparar =
+      /<BotonIcono\s+v-if="listaReparar\.length \|\| faltantes\.length"\s+:icono="(\w+)"/.exec(
+        tarjeta,
+      );
     expect(reparar?.[1]).toBe('Medkit');
     expect(tarjeta).toMatch(/<NIcon><Construct \/><\/NIcon/);
   });

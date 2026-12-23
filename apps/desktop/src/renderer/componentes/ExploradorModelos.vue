@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BotonPedirAyuda from './comun/BotonPedirAyuda.vue';
 import { Refresh, Search } from '@vicons/ionicons5';
 import { NAlert, NButton, NIcon, NInput, NSpin, useMessage } from 'naive-ui';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
@@ -335,6 +336,9 @@ async function actualizarCatalogo(): Promise<void> {
     <NAlert v-if="errorCarga" type="error" data-testid="explorador-error">
       <p class="error-texto">{{ esOllama ? errorCarga : t.errorBusqueda }}</p>
       <NButton size="small" type="info" ghost @click="cargar">{{ t.reintentar }}</NButton>
+      <div class="wc-ayuda-error">
+        <BotonPedirAyuda :error="errorCarga" :herramienta="textos.nav.ia" size="small" />
+      </div>
     </NAlert>
     <p v-else-if="cargando && !entradas.length" class="tenue" role="status">
       <NSpin :size="14" /> {{ t.cargando }}

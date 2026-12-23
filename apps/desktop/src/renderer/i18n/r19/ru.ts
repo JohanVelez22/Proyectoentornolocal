@@ -239,6 +239,11 @@ export const r19Ru: TextosR19 = {
       encender: 'Запущено',
       proceso: 'Запущено',
     },
+    porReparar: {
+      instalar: 'Установить',
+      encender: 'Включить',
+      iniciar: 'Запустить',
+    },
     faltaVersion: (nombre: string, pide: string): string =>
       `Проекту нужен ${nombre} ${pide}, но он не установлен.`,
     faltaPista: 'Нажмите «Исправить всё» справа, чтобы установить её.',

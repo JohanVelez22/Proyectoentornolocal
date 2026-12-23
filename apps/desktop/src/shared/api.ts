@@ -88,6 +88,7 @@ import type {
   RepoRemoto,
   ComprobacionSitio,
   ResultadoRepararProyecto,
+  PendientesReparacion,
   ElementoPlan,
   RequisitoProyecto,
   EstadoPrimerosPasos,
@@ -2810,6 +2811,8 @@ export interface ApiEntorno {
     comprobarSitio(sitioId: string): Promise<ComprobacionSitio>;
     /** «Reparar» de un clic: instala, regenera, enciende, inicia y vuelve a comprobar. */
     reparar(sitioId: string): Promise<ResultadoRepararProyecto>;
+    /** Lo que «Reparar» arreglaría ahora (versiones que faltan, servicios y procesos parados). Solo lee. */
+    pendientesReparacion(sitioId: string): Promise<PendientesReparacion>;
   };
   /** Limpieza de versiones sin uso (D30): solo `bin/<servicio>/<versión>`, nunca `data/`. */
   limpiezaVersiones: {
@@ -5245,6 +5248,7 @@ export const RUTAS_IPC = [
   'primerosPasos.deshacerSitio',
   'primerosPasos.comprobarSitio',
   'proyectos.reparar',
+  'proyectos.pendientesReparacion',
   'limpiezaVersiones.sinUso',
   'limpiezaVersiones.limpiar',
   'limpiezaVersiones.papelera',

@@ -37,7 +37,7 @@ import {
   type DropdownOption,
 } from 'naive-ui';
 import MenuDesplegable from './MenuDesplegable.vue';
-import { computed, h, onMounted, ref, type Component } from 'vue';
+import { computed, h, onBeforeUnmount, onMounted, ref, type Component } from 'vue';
 import { useRouter } from 'vue-router';
 import type {
   EditorDisponible,
@@ -78,7 +78,7 @@ import LogoTecnologia from './LogoTecnologia.vue';
 import GitProyecto from './GitProyecto.vue';
 import ProcesosProyecto from './ProcesosProyecto.vue';
 import AvisoRuntimeFaltante from './AvisoRuntimeFaltante.vue';
-import type { RuntimesProyecto } from '@pel/core';
+import type { PendientesReparacion, RuntimesProyecto } from '@pel/core';
 import SeccionReverb from './SeccionReverb.vue';
 import InterruptorLan from './InterruptorLan.vue';
 import InterruptorTunel from './InterruptorTunel.vue';
@@ -278,11 +278,51 @@ const avance = computed(() => avanceReceta(receta.value));
 const runtimes = ref<RuntimesProyecto | null>(null);
 /** Las versiones que faltan salen con su «Instalar»; el resto de avisos, como texto. */
 const faltantes = computed(() => runtimes.value?.faltantes ?? []);
+/**
+ * Lo que «Reparar todo» arreglaría ahora: una versión que falta, un servicio que el proyecto usa
+ * y está apagado (su base, su PHP, Nginx…) o un proceso principal parado o con error. El botón
+ * sale siempre que hay algo, no solo cuando falta una versión, y su ayuda dice qué hará.
+ */
+const pendientes = ref<PendientesReparacion | null>(null);
+const listaReparar = computed(() => {
+  const t = textos.r19.abre.porReparar;
+  const p = pendientes.value;
+  return [
+    ...(p?.instalar ?? []).map((x) => `${t.instalar} ${x}`),
+    ...(p?.encender ?? []).map((x) => `${t.encender} ${x}`),
+    ...(p?.procesos ?? []).map((x) => `${t.iniciar} ${x}`),
+  ];
+});
+const ayudaReparar = computed(() =>
+  listaReparar.value.length
+    ? `${textos.r19.abre.reparar}: ${listaReparar.value.join(' · ')}`
+    : textos.r19.abre.repararAyuda,
+);
+function cargarPendientes(): void {
+  void Promise.resolve()
+    .then(() => api().primerosPasos.pendientesReparacion(props.sitio.id))
+    .then((p) => {
+      pendientes.value = p;
+    })
+    .catch(() => undefined);
+}
+let relojPendientes: ReturnType<typeof setTimeout> | undefined;
+/** Un servicio o un proceso cambió de estado: se vuelve a mirar, agrupando los avisos seguidos. */
+function cargarPendientesPronto(): void {
+  clearTimeout(relojPendientes);
+  relojPendientes = setTimeout(cargarPendientes, 800);
+}
+let bajaEstados: (() => void) | null = null;
+onBeforeUnmount(() => {
+  clearTimeout(relojPendientes);
+  bajaEstados?.();
+});
 const avisosRuntimes = computed(() => {
   const propios = new Set(faltantes.value.map((f) => f.aviso));
   return (runtimes.value?.avisos ?? []).filter((a) => !propios.has(a));
 });
 function cargarRuntimes(): void {
+  cargarPendientes();
   void api()
     .runtimes.proyecto(props.sitio.id)
     .then((r) => {
@@ -313,6 +353,12 @@ async function repararTodo(): Promise<void> {
 onMounted(() => {
   void proyectos.cargarReceta(props.sitio.id).catch(() => undefined);
   cargarRuntimes();
+  // Los servicios y los procesos de este proyecto avisan al cambiar (los de otros proyectos no).
+  const otroProyecto = (id: string): boolean =>
+    id.startsWith('proy-') && !id.startsWith(`proy-${props.sitio.id}-`);
+  bajaEstados = api().on('servicio:estado', (e) => {
+    if (!otroProyecto(e.id)) cargarPendientesPronto();
+  });
 });
 
 /**
@@ -708,10 +754,10 @@ function abrirCarpeta(): void {
       <div class="acciones">
         <!-- Solo cuando falta algo: el mismo botón de ícono que los demás accesos. -->
         <BotonIcono
-          v-if="faltantes.length"
+          v-if="listaReparar.length || faltantes.length"
           :icono="Medkit"
           :etiqueta="textos.r19.abre.reparar"
-          :ayuda="textos.r19.abre.repararAyuda"
+          :ayuda="ayudaReparar"
           :cargando="ocupado('reparar')"
           data-reparar-proyecto
           @click="repararTodo"

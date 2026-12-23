@@ -244,6 +244,11 @@ export const r19De: TextosR19 = {
       encender: 'Gestartet',
       proceso: 'Gestartet',
     },
+    porReparar: {
+      instalar: 'Installieren',
+      encender: 'Starten',
+      iniciar: 'Starten',
+    },
     faltaVersion: (nombre: string, pide: string): string =>
       `Das Projekt verlangt ${nombre} ${pide}, das nicht installiert ist.`,
     faltaPista: 'Klicken Sie rechts auf „Alles reparieren“, um sie zu installieren.',

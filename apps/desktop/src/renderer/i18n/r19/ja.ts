@@ -240,6 +240,11 @@ export const r19Ja: TextosR19 = {
       encender: '起動',
       proceso: '開始',
     },
+    porReparar: {
+      instalar: 'インストール',
+      encender: '起動',
+      iniciar: '開始',
+    },
     faltaVersion: (nombre: string, pide: string): string =>
       `プロジェクトは ${nombre} ${pide} を必要としていますが、インストールされていません。`,
     faltaPista: '右側の「すべて修復」を押すとインストールされます。',

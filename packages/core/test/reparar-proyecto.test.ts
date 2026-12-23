@@ -3,7 +3,7 @@ import { ErrorWolf } from '../src/errores';
 import { accionDeFrase, extraerAcciones } from '../src/lobo/acciones';
 import { esEjecutablePropio } from '../src/doctor/revisiones/puertos';
 import { generarVhost, HTML_NO_RESPONDE, PAGINA_NO_RESPONDE } from '../src/nginx/plantillas';
-import { repararProyecto, type DepsReparar } from '../src/proyectos/reparar';
+import { pendientesReparacion, repararProyecto, type DepsReparar } from '../src/proyectos/reparar';
 import { SitioSchema } from '../src/tipos';
 
 const LISTO = { url: 'http://tienda.test/', bloqueos: [] };
@@ -136,5 +136,35 @@ describe('Doctor: proceso propio suelto', () => {
     );
     expect(esEjecutablePropio('C:\\FlyEnv\\php\\php-cgi.exe', 'C:\\Datos\\WolfCore')).toBe(false);
     expect(esEjecutablePropio('', 'C:\\Datos')).toBe(false);
+  });
+});
+
+describe('pendientesReparacion', () => {
+  it('dice qué arreglaría sin instalar ni encender nada', async () => {
+    const d = deps({
+      faltantes: async () => [{ servicio: 'python', pide: '3.12', nombre: 'Python' }],
+      parados: async () => [{ id: 'postgresql', nombre: 'PostgreSQL' }],
+      procesosParados: async () => [{ id: 'web', nombre: 'uvicorn' }],
+    });
+    expect(await pendientesReparacion(d)).toEqual({
+      instalar: ['Python 3.12'],
+      encender: ['PostgreSQL'],
+      procesos: ['uvicorn'],
+    });
+    expect(d.llamadas).toEqual([]);
+  });
+
+  it('si una consulta falla, las demás siguen y no se inventa nada', async () => {
+    const d = deps({
+      parados: async () => {
+        throw new Error('sin acceso');
+      },
+      procesosParados: async () => [{ id: 'web', nombre: 'vite' }],
+    });
+    expect(await pendientesReparacion(d)).toEqual({
+      instalar: [],
+      encender: [],
+      procesos: ['vite'],
+    });
   });
 });

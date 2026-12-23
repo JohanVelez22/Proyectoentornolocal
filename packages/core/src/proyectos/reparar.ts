@@ -101,3 +101,28 @@ export async function repararProyecto(d: DepsReparar): Promise<ResultadoRepararP
   }
   return { pasos, comprobacion: await d.comprobar() };
 }
+
+/** Lo que «Reparar» arreglaría ahora (solo lee): para mostrar el botón solo cuando hay algo. */
+export interface PendientesReparacion {
+  /** Versiones que pide y faltan («Python 3.12»). */
+  instalar: string[];
+  /** Servicios que necesita y están parados («PostgreSQL»). */
+  encender: string[];
+  /** Procesos principales parados o con error («uvicorn»). */
+  procesos: string[];
+}
+
+export async function pendientesReparacion(
+  d: Pick<DepsReparar, 'faltantes' | 'parados' | 'procesosParados'>,
+): Promise<PendientesReparacion> {
+  const [faltan, parados, procesos] = await Promise.all([
+    d.faltantes().catch(() => []),
+    d.parados().catch(() => []),
+    d.procesosParados().catch(() => []),
+  ]);
+  return {
+    instalar: faltan.map((f) => `${f.nombre} ${f.pide}`),
+    encender: parados.map((s) => s.nombre),
+    procesos: procesos.map((p) => p.nombre),
+  };
+}

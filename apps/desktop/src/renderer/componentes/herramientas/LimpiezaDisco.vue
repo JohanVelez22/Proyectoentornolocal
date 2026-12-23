@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BotonPedirAyuda from '../comun/BotonPedirAyuda.vue';
 import { CheckmarkCircleOutline } from '@vicons/ionicons5';
 import { NAlert, NButton, NCheckbox, NEmpty, NProgress, NTag } from 'naive-ui';
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
@@ -227,6 +228,13 @@ const motivos = computed(() =>
       </NAlert>
       <NAlert v-if="resultado.registroFallido" type="error" class="nota">
         {{ t.registroFallido }}
+        <div class="wc-ayuda-error">
+          <BotonPedirAyuda
+            :error="t.registroFallido"
+            :herramienta="textos.herramientas.lista.limpiezaDisco.nombre"
+            size="small"
+          />
+        </div>
       </NAlert>
       <p class="herr-tenue registro">{{ t.registroEn(resultado.registro) }}</p>
       <div class="acciones">

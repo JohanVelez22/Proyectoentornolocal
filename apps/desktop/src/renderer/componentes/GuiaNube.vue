@@ -356,6 +356,13 @@ async function anadirYProbar(): Promise<void> {
                   size="small"
                 />
               </div>
+              <div class="wc-ayuda-error">
+                <BotonPedirAyuda
+                  :error="to.errorProceso"
+                  :herramienta="textos.nav.ia"
+                  size="small"
+                />
+              </div>
             </NAlert>
             <NAlert v-if="estado.sinAtar" type="warning">{{ to.sinAtar }}</NAlert>
             <div class="acciones">

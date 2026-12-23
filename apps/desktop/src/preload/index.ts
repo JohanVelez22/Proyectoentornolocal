@@ -599,6 +599,7 @@ const api: ApiEntorno = {
       invocar('primerosPasos.deshacerSitio', id, carpeta, confirmado),
     comprobarSitio: (id) => invocar('primerosPasos.comprobarSitio', id),
     reparar: (id) => invocar('proyectos.reparar', id),
+    pendientesReparacion: (id) => invocar('proyectos.pendientesReparacion', id),
   },
   limpiezaVersiones: {
     sinUso: () => invocar('limpiezaVersiones.sinUso'),

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BotonPedirAyuda from '../comun/BotonPedirAyuda.vue';
 import type { EstadoWslGuiado, RegistroPaso, TriEstado } from '@pel/core';
 import { ShieldCheckmarkOutline } from '@vicons/ionicons5';
 import { NAlert, NButton, NCheckbox, NIcon, NModal, NSpin, NTag } from 'naive-ui';
@@ -520,7 +521,16 @@ async function abrir(nombre: string): Promise<void> {
       <NAlert v-else-if="resultado === 'tiempo'" type="warning" data-testid="wsl-resultado">{{
         t.resTiempo
       }}</NAlert>
-      <NAlert v-else type="error" data-testid="wsl-resultado">{{ t.resFallo }}</NAlert>
+      <NAlert v-else type="error" data-testid="wsl-resultado"
+        >{{ t.resFallo }}
+        <div class="wc-ayuda-error">
+          <BotonPedirAyuda
+            :error="t.resFallo"
+            :herramienta="textos.herramientas.lista.wsl.nombre"
+            size="small"
+          />
+        </div>
+      </NAlert>
       <RegistroPasos :pasos="pasos" />
     </div>
 

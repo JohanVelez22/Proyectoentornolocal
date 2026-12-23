@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BotonPedirAyuda from './comun/BotonPedirAyuda.vue';
 import { Copy } from '@vicons/ionicons5';
 import { NAlert, NButton, NIcon, NModal, NSpace, NTag, useMessage } from 'naive-ui';
 import { computed, ref } from 'vue';
@@ -62,6 +63,9 @@ function copiar(): void {
     </NSpace>
     <NAlert v-if="fallo" type="error" class="fallo">
       {{ textoMotivo }}
+      <div class="wc-ayuda-error">
+        <BotonPedirAyuda :error="textoMotivo" :herramienta="'hosts'" size="small" />
+      </div>
     </NAlert>
     <NSpace size="small">
       <NButton type="warning" ghost :loading="ocupado('hosts')" @click="corregir">

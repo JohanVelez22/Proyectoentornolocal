@@ -228,6 +228,11 @@ export const r19Zh: TextosR19 = {
       encender: '已启动',
       proceso: '已启动',
     },
+    porReparar: {
+      instalar: '安装',
+      encender: '开启',
+      iniciar: '启动',
+    },
     faltaVersion: (nombre: string, pide: string): string =>
       `项目需要 ${nombre} ${pide}，但尚未安装。`,
     faltaPista: '点击右侧的“全部修复”即可安装。',

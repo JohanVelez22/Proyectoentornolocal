@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BotonPedirAyuda from './comun/BotonPedirAyuda.vue';
 import { ChevronDown, Play, Time } from '@vicons/ionicons5';
 import {
   NAlert,
@@ -222,6 +223,9 @@ function confirmarRestaurar(v: VersionVhost): void {
         <NAlert v-if="salida" type="error" :title="t.fallo" closable @close="salida = null">
           <span class="tenue">{{ t.salidaTitulo }}</span>
           <pre class="salida">{{ salida }}</pre>
+          <div class="wc-ayuda-error">
+            <BotonPedirAyuda :error="salida" :herramienta="'Nginx'" size="small" />
+          </div>
         </NAlert>
 
         <NAlert v-if="vista.desactivado" type="warning" :show-icon="true">

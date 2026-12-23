@@ -429,8 +429,11 @@ import {
   type TipoRuntime,
 } from './runtimes/runtimes';
 import {
+  pendientesReparacion,
   repararProyecto,
+  type DepsReparar,
   type FaltanteReparable,
+  type PendientesReparacion,
   type ResultadoRepararProyecto,
 } from './proyectos/reparar';
 import { idSupervisor, ProcesosProyecto, type EstadoProcesoProyecto } from './proyectos/procesos';
@@ -7368,8 +7371,17 @@ export class Nucleo {
    * proyecto necesita, inicia sus procesos principales y vuelve a comprobar si abre.
    */
   async repararProyecto(sitioId: string): Promise<ResultadoRepararProyecto> {
+    return repararProyecto(await this.depsReparar(sitioId));
+  }
+
+  /** Lo que «Reparar» arreglaría ahora en el proyecto (solo lee: no instala ni enciende nada). */
+  async pendientesReparacion(sitioId: string): Promise<PendientesReparacion> {
+    return pendientesReparacion(await this.depsReparar(sitioId));
+  }
+
+  private async depsReparar(sitioId: string): Promise<DepsReparar> {
     const sitio = await this.sitioPorId(sitioId);
-    return repararProyecto({
+    return {
       faltantes: () => this.faltantesProyecto(sitio),
       versionParaInstalar: (servicio, pide) => this.versionParaInstalar(servicio, pide),
       instalar: async (servicio, version) => {
@@ -7414,7 +7426,7 @@ export class Nucleo {
           .map((p) => ({ id: p.procesoId, nombre: p.nombre || p.procesoId })),
       iniciarProceso: (id) => this.procesos.iniciar(sitioId, id),
       comprobar: () => this.comprobarPrimerSitio(sitioId),
-    });
+    };
   }
 
   /**

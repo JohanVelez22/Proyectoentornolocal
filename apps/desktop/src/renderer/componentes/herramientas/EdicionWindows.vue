@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BotonPedirAyuda from '../comun/BotonPedirAyuda.vue';
 import type { EdicionWindows, ProteccionSistema, RegistroPaso } from '@pel/core';
 import {
   ArrowForward,
@@ -360,9 +361,16 @@ async function cambiar(): Promise<void> {
         <NAlert v-else-if="punto === 'tiempo'" type="warning" data-testid="edw-punto-res">{{
           t.puntoTiempo
         }}</NAlert>
-        <NAlert v-else-if="punto === 'fallo'" type="error" data-testid="edw-punto-res">{{
-          t.puntoFallo
-        }}</NAlert>
+        <NAlert v-else-if="punto === 'fallo'" type="error" data-testid="edw-punto-res"
+          >{{ t.puntoFallo }}
+          <div class="wc-ayuda-error">
+            <BotonPedirAyuda
+              :error="t.puntoFallo"
+              :herramienta="textos.herramientas.lista.edicionWindows.nombre"
+              size="small"
+            />
+          </div>
+        </NAlert>
       </section>
 
       <section class="edw-paso">
@@ -394,9 +402,16 @@ async function cambiar(): Promise<void> {
         <NAlert v-else-if="resultado === 'tiempo'" type="warning" data-testid="edw-res">{{
           t.resTiempo
         }}</NAlert>
-        <NAlert v-else-if="resultado === 'fallo'" type="error" data-testid="edw-res">{{
-          t.resFallo
-        }}</NAlert>
+        <NAlert v-else-if="resultado === 'fallo'" type="error" data-testid="edw-res"
+          >{{ t.resFallo }}
+          <div class="wc-ayuda-error">
+            <BotonPedirAyuda
+              :error="t.resFallo"
+              :herramienta="textos.herramientas.lista.edicionWindows.nombre"
+              size="small"
+            />
+          </div>
+        </NAlert>
         <RegistroPasos :pasos="pasos" />
       </section>
 

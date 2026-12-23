@@ -237,6 +237,11 @@ export const r19Ko: TextosR19 = {
       encender: '켜짐',
       proceso: '시작됨',
     },
+    porReparar: {
+      instalar: '설치',
+      encender: '켜기',
+      iniciar: '시작',
+    },
     faltaVersion: (nombre: string, pide: string): string =>
       `프로젝트에 ${nombre} ${pide}이(가) 필요하지만 설치되어 있지 않습니다.`,
     faltaPista: '오른쪽의 «모두 복구»를 눌러 설치하세요.',

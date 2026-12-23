@@ -3354,6 +3354,8 @@ const TABLA: Record<RutaIpc, Manejador> = {
   // «Reparar» de un clic: instala lo que falta (solo con huella oficial), regenera, enciende y
   // vuelve a comprobar. Solo recibe el id del sitio.
   'proyectos.reparar': (n, _s, id) => n.repararProyecto(idCorto(id, 'sitio')),
+  // Lo que «Reparar» arreglaría ahora: solo lee (el botón de la tarjeta sale solo si hay algo).
+  'proyectos.pendientesReparacion': (n, _s, id) => n.pendientesReparacion(idCorto(id, 'sitio')),
   'primerosPasos.deshacerSitio': async (n, s, id, carpeta, confirmacion) => {
     confirmado(confirmacion);
     if (typeof carpeta !== 'boolean') throw new Error('Argumento no válido: carpeta');

@@ -239,6 +239,11 @@ export const r19Es = {
       encender: 'Encendido',
       proceso: 'Iniciado',
     },
+    porReparar: {
+      instalar: 'Instalar',
+      encender: 'Encender',
+      iniciar: 'Iniciar',
+    },
     faltaVersion: (nombre: string, pide: string): string =>
       `El proyecto pide ${nombre} ${pide}, que no está instalado.`,
     faltaPista: 'Pulse «Reparar todo», a la derecha, para instalarla.',
