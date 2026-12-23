@@ -129,7 +129,7 @@ export class ServicioPortapapeles {
     const actual = await this.leer();
     if (!actual || actual.firma === this.ultimaFirma) return false;
     this.ultimaFirma = actual.firma;
-    if (await this.oculto()) return false;
+    if (await this.oculto(!!actual.imagen)) return false;
     const nuevo = this.elemento(actual);
     if (!nuevo) return false;
     this.elementos = [nuevo, ...this.elementos.filter((e) => e.firma !== nuevo.firma)].slice(
@@ -178,7 +178,8 @@ export class ServicioPortapapeles {
     return e;
   }
 
-  private async oculto(): Promise<boolean> {
+  /** `imagen`: lo copiado es una imagen (decide cuando la marca de Windows no se puede leer). */
+  private async oculto(imagen: boolean): Promise<boolean> {
     let formatos: string[] = [];
     try {
       formatos = await this.d.formatos();
@@ -194,7 +195,7 @@ export class ServicioPortapapeles {
           /* ese formato no existe en este sistema */
         }
       }
-      if (esta && !(f === FORMATO_HISTORIAL_WINDOWS && (await this.historialPermitido()))) {
+      if (esta && !(f === FORMATO_HISTORIAL_WINDOWS && (await this.historialPermitido(imagen)))) {
         return true;
       }
     }
@@ -203,15 +204,19 @@ export class ServicioPortapapeles {
 
   /**
    * `CanIncludeInClipboardHistory` con valor distinto de 0: el programa (Recortes de Windows,
-   * navegadores al copiar una imagen) permite el historial. Si no se puede leer, se oculta.
+   * Impr Pant, navegadores al copiar una imagen) permite el historial; con 0 lo prohíbe. Si el
+   * valor no se puede leer (Electron no siempre deja ver ese formato), una imagen se guarda —son
+   * capturas, no claves— y un texto se oculta, por si viene de un gestor de contraseñas.
    */
-  private async historialPermitido(): Promise<boolean> {
+  private async historialPermitido(imagen: boolean): Promise<boolean> {
+    let b: Buffer | null | undefined;
     try {
-      const b = await this.d.valor?.(FORMATO_HISTORIAL_WINDOWS);
-      return !!b && b.length >= 4 && b.readUInt32LE(0) !== 0;
+      b = await this.d.valor?.(FORMATO_HISTORIAL_WINDOWS);
     } catch {
-      return false;
+      b = null;
     }
+    if (!b || b.length < 4) return imagen;
+    return b.readUInt32LE(0) !== 0;
   }
 
   /** Lo que hay ahora, con su huella. null si está vacío o no se pudo leer. */

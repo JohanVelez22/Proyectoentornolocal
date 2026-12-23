@@ -131,12 +131,35 @@ describe('ServicioPortapapeles', () => {
     valores['CanIncludeInClipboardHistory'] = Buffer.from([1, 0, 0, 0]);
     expect(await s.revisar()).toBe(true);
     expect(s.estado(EXTRA).elementos[0]?.tipo).toBe('imagen');
-    // Con 0, o si no se puede leer el valor, se respeta y no se guarda.
+    // Con 0 se respeta y no se guarda.
     pp.png = Buffer.from([4, 5, 6]);
     valores['CanIncludeInClipboardHistory'] = Buffer.from([0, 0, 0, 0]);
     expect(await s.revisar()).toBe(false);
-    delete valores['CanIncludeInClipboardHistory'];
+    expect(s.estado(EXTRA).elementos).toHaveLength(1);
+  });
+
+  it('una captura (Recortes, Impr Pant) con la marca de Windows ilegible se guarda; un texto no', async () => {
+    const { pp, deps } = falso();
+    const s = new ServicioPortapapeles({ ...deps, valor: async () => null });
+    await s.iniciar();
+    await s.activar(true);
     pp.png = Buffer.from([7, 8, 9]);
+    pp.formatos = ['image/png', 'CanIncludeInClipboardHistory'];
+    expect(await s.revisar()).toBe(true);
+    expect(s.estado(EXTRA).elementos[0]?.tipo).toBe('imagen');
+    // Un texto con la marca ilegible puede venir de un gestor de contraseñas: no se apunta.
+    pp.png = null;
+    pp.texto = 'clave-secreta';
+    pp.formatos = ['text/plain', 'CanIncludeInClipboardHistory'];
+    expect(await s.revisar()).toBe(false);
+    // Y si además lleva la marca de «no vigilar», tampoco la imagen.
+    pp.texto = '';
+    pp.png = Buffer.from([1, 1, 1]);
+    pp.formatos = [
+      'image/png',
+      'CanIncludeInClipboardHistory',
+      'ExcludeClipboardContentFromMonitorProcessing',
+    ];
     expect(await s.revisar()).toBe(false);
     expect(s.estado(EXTRA).elementos).toHaveLength(1);
   });

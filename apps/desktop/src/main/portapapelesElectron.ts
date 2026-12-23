@@ -89,11 +89,23 @@ export function crearPortapapeles(o: {
     tiene: async (f) =>
       (await clipboard.has(`electron application/osclipboard;format="${f}"`)) ||
       (await clipboard.has(f)),
+    // El formato propio del sistema no siempre sale en `types`: se pide igual a cada elemento.
     valor: async (f) => {
       const tipo = `electron application/osclipboard;format="${f}"`;
-      const item = (await clipboard.read()).find((x) => x.types.includes(tipo));
-      if (!item) return null;
-      return Buffer.from(await ((await item.getType(tipo)) as Blob).arrayBuffer());
+      const items = await clipboard.read();
+      const ordenados = [
+        ...items.filter((x) => x.types.includes(tipo)),
+        ...items.filter((x) => !x.types.includes(tipo)),
+      ];
+      for (const item of ordenados) {
+        try {
+          const b = Buffer.from(await ((await item.getType(tipo)) as Blob).arrayBuffer());
+          if (b.length) return b;
+        } catch {
+          /* ese elemento no lo tiene */
+        }
+      }
+      return null;
     },
     leerTexto: () => clipboard.readText(),
     leerImagen,
