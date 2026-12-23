@@ -27,6 +27,18 @@ export const r20Pt: TextosR20 = {
       'O código pode chegar a qualquer e-mail, inclusive Outlook ou Hotmail. Para enviá-lo, use o Gmail com uma senha de app; a Microsoft não permite mais enviar com senha pelo Outlook nem pelo Hotmail.',
     quitarCorreoTexto:
       'Se esquecer o PIN, só poderá redefini-lo com o código de recuperação ou esperando 24 horas.',
+    sinProveedorGuia:
+      'Para enviar o código, o app precisa de uma conta que envie e-mails. O mais fácil é seu Gmail: fica pronto em um minuto. O código pode chegar a qualquer endereço, inclusive Outlook ou Hotmail.',
+    configurarGmail: 'Configurar com Gmail',
+  },
+  gmail: {
+    titulo: 'Como enviar com seu Gmail',
+    paso1: 'Ative a verificação em duas etapas da sua conta Google, se ainda não tiver.',
+    paso2:
+      'Crie uma senha de app (16 letras). Não é a senha da sua conta e você pode apagá-la quando quiser.',
+    paso3:
+      'Digite abaixo seu endereço do Gmail como usuário e cole essa senha de app. O remetente se preenche sozinho.',
+    boton: 'Criar senha de app',
   },
   comandos: {
     proyectos: 'Seus projetos e se estão ligados',

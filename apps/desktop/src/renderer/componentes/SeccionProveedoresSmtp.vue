@@ -6,6 +6,7 @@ import { computed, onMounted, ref } from 'vue';
 import type { PresetSmtp, ProveedorSmtpPublico } from '../../shared/api';
 import { api } from '../api';
 import { useAccion, mensajeDeError } from '../composables/useAccion';
+import { solicitudes } from '../composables/solicitudes';
 import { textos } from '../i18n';
 import DialogoEnvSmtp from './DialogoEnvSmtp.vue';
 import EstadoHecho from './comun/EstadoHecho.vue';
@@ -45,10 +46,18 @@ async function recargar(): Promise<void> {
     errorLista.value = mensajeDeError(e);
   }
 }
-onMounted(() => void recargar());
+/** Plantilla con la que se abre el formulario (la pide «Configurar con Gmail» de Telegram). */
+const presetInicial = ref<string | null>(null);
+onMounted(async () => {
+  await recargar();
+  const pedido = solicitudes.nuevoSmtp;
+  solicitudes.nuevoSmtp = null;
+  if (pedido && presets.value.some((p) => p.id === pedido)) nuevo(pedido);
+});
 
-function nuevo(): void {
+function nuevo(plantilla: string | null = null): void {
   enEdicion.value = null;
+  presetInicial.value = plantilla;
   dialogo.value = true;
 }
 function editar(p: ProveedorSmtpPublico): void {
@@ -184,7 +193,7 @@ const estadoClave = (p: ProveedorSmtpPublico): string =>
         size="small"
         type="primary"
         ghost
-        @click="nuevo"
+        @click="nuevo()"
       >
         <template #icon
           ><NIcon><Add /></NIcon
@@ -208,7 +217,7 @@ const estadoClave = (p: ProveedorSmtpPublico): string =>
       :titulo="textos.avisoPlegable.sinProveedores"
       :texto="t.vacio"
     >
-      <NButton size="small" type="primary" ghost @click="nuevo">
+      <NButton size="small" type="primary" ghost @click="nuevo()">
         <template #icon
           ><NIcon><Add /></NIcon
         ></template>
@@ -322,6 +331,7 @@ const estadoClave = (p: ProveedorSmtpPublico): string =>
       v-model:show="dialogo"
       :proveedor="enEdicion"
       :presets="presets"
+      :preset-inicial="presetInicial"
       :existentes="ids"
       @guardado="alGuardar"
       @borrar-clave="borrarClave"

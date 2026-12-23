@@ -27,6 +27,18 @@ export const r20En: TextosR20 = {
       'The code can be sent to any address, including Outlook or Hotmail. To send it, use Gmail with an app password; Microsoft no longer allows sending with a password from Outlook or Hotmail.',
     quitarCorreoTexto:
       'If you forget the PIN, you can only reset it with the recovery code or by waiting 24 hours.',
+    sinProveedorGuia:
+      'To send you the code, the app needs an account that sends email. The easiest is your Gmail: it takes a minute. The code can arrive at any address, Outlook or Hotmail too.',
+    configurarGmail: 'Set up with Gmail',
+  },
+  gmail: {
+    titulo: 'How to send with your Gmail',
+    paso1: 'Turn on 2-Step Verification for your Google account, if you haven’t yet.',
+    paso2:
+      'Create an app password (16 letters). It isn’t your account password and you can delete it anytime.',
+    paso3:
+      'Type your Gmail address below as the user and paste that app password. The sender fills in by itself.',
+    boton: 'Create app password',
   },
   comandos: {
     proyectos: 'Your projects and whether they are running',

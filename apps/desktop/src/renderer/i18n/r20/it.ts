@@ -27,6 +27,18 @@ export const r20It: TextosR20 = {
       "Il codice può arrivare a qualsiasi indirizzo, anche Outlook o Hotmail. Per inviarlo va bene Gmail con una password per le app; Microsoft non permette più l'invio con password da Outlook o Hotmail.",
     quitarCorreoTexto:
       'Se dimentica il PIN, potrà reimpostarlo solo con il codice di recupero o attendendo 24 ore.',
+    sinProveedorGuia:
+      'Per inviarti il codice, l’app ha bisogno di un account che invii email. Il modo più semplice è il tuo Gmail: si configura in un minuto. Il codice può arrivare a qualsiasi indirizzo, anche Outlook o Hotmail.',
+    configurarGmail: 'Configura con Gmail',
+  },
+  gmail: {
+    titulo: 'Come inviare con il tuo Gmail',
+    paso1: 'Attiva la verifica in due passaggi del tuo account Google, se non l’hai già fatto.',
+    paso2:
+      'Crea una password per le app (16 lettere). Non è la password del tuo account e puoi eliminarla quando vuoi.',
+    paso3:
+      'Scrivi qui sotto il tuo indirizzo Gmail come utente e incolla quella password per le app. Il mittente si compila da solo.',
+    boton: 'Crea password per le app',
   },
   comandos: {
     proyectos: 'I suoi progetti e se sono accesi',

@@ -27,6 +27,19 @@ export const r20Fr: TextosR20 = {
       "Le code peut arriver sur n'importe quelle adresse, y compris Outlook ou Hotmail. Pour l'envoyer, utilisez Gmail avec un mot de passe d'application ; Microsoft n'autorise plus l'envoi par mot de passe depuis Outlook ni Hotmail.",
     quitarCorreoTexto:
       "Si vous oubliez le PIN, vous ne pourrez le réinitialiser qu'avec le code de récupération ou en attendant 24 heures.",
+    sinProveedorGuia:
+      'Pour vous envoyer le code, l’app a besoin d’un compte qui envoie des e-mails. Le plus simple est votre Gmail : c’est prêt en une minute. Le code peut arriver à n’importe quelle adresse, Outlook ou Hotmail compris.',
+    configurarGmail: 'Configurer avec Gmail',
+  },
+  gmail: {
+    titulo: 'Comment envoyer avec votre Gmail',
+    paso1:
+      'Activez la validation en deux étapes de votre compte Google, si ce n’est pas déjà fait.',
+    paso2:
+      'Créez un mot de passe d’application (16 lettres). Ce n’est pas le mot de passe de votre compte et vous pouvez le supprimer à tout moment.',
+    paso3:
+      'Saisissez ci-dessous votre adresse Gmail comme utilisateur et collez ce mot de passe d’application. L’expéditeur se remplit tout seul.',
+    boton: 'Créer un mot de passe d’application',
   },
   comandos: {
     proyectos: "Vos projets et s'ils sont démarrés",

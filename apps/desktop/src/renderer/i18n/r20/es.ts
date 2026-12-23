@@ -26,6 +26,18 @@ export const r20Es = {
       'El código puede llegar a cualquier correo, también de Outlook o Hotmail. Para enviarlo sirve Gmail con una contraseña de aplicación; Microsoft ya no permite enviar con contraseña desde Outlook ni Hotmail.',
     quitarCorreoTexto:
       'Si olvida el PIN, solo podrá restablecerlo con el código de recuperación o esperando 24 horas.',
+    sinProveedorGuia:
+      'Para enviarle el código, la app necesita una cuenta que envíe correos. Lo más fácil es su Gmail: se configura en un minuto. El código puede llegar a cualquier correo, también de Outlook o Hotmail.',
+    configurarGmail: 'Configurar con Gmail',
+  },
+  gmail: {
+    titulo: 'Cómo enviar con su Gmail',
+    paso1: 'Active la verificación en dos pasos de su cuenta de Google, si aún no la tiene.',
+    paso2:
+      'Cree una contraseña de aplicación (16 letras). No es la clave de su cuenta y la puede borrar cuando quiera.',
+    paso3:
+      'Escriba abajo su dirección de Gmail como usuario y pegue esa contraseña de aplicación. El remitente se rellena solo.',
+    boton: 'Crear contraseña de aplicación',
   },
   comandos: {
     proyectos: 'Sus proyectos y si están encendidos',

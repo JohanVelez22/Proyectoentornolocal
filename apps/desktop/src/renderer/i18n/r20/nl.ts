@@ -27,6 +27,18 @@ export const r20Nl: TextosR20 = {
       'De code kan naar elk adres, ook Outlook of Hotmail. Versturen kan met Gmail en een app-wachtwoord; Microsoft staat versturen met een wachtwoord via Outlook en Hotmail niet meer toe.',
     quitarCorreoTexto:
       'Als u de pincode vergeet, kunt u die alleen herstellen met de herstelcode of door 24 uur te wachten.',
+    sinProveedorGuia:
+      'Om u de code te sturen heeft de app een account nodig dat e-mail verstuurt. Het makkelijkst is uw Gmail: in een minuut ingesteld. De code kan naar elk adres, ook Outlook of Hotmail.',
+    configurarGmail: 'Instellen met Gmail',
+  },
+  gmail: {
+    titulo: 'Zo verstuurt u met uw Gmail',
+    paso1: 'Schakel verificatie in twee stappen in voor uw Google-account, als dat nog niet zo is.',
+    paso2:
+      'Maak een app-wachtwoord (16 letters). Het is niet het wachtwoord van uw account en u kunt het altijd verwijderen.',
+    paso3:
+      'Typ hieronder uw Gmail-adres als gebruiker en plak dat app-wachtwoord. De afzender vult zich vanzelf in.',
+    boton: 'App-wachtwoord maken',
   },
   comandos: {
     proyectos: 'Uw projecten en of ze aan staan',

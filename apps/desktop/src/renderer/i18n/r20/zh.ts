@@ -25,6 +25,16 @@ export const r20Zh: TextosR20 = {
     correoCuales:
       '验证码可以发送到任何邮箱，包括 Outlook 或 Hotmail。发送可使用 Gmail 加应用专用密码；微软已不再允许用密码通过 Outlook 或 Hotmail 发送。',
     quitarCorreoTexto: '如果忘记 PIN，只能使用恢复代码或等待 24 小时来重置。',
+    sinProveedorGuia:
+      '为了把验证码发给您，应用需要一个能发送邮件的账号。最简单的是您的 Gmail：一分钟即可设置。验证码可以发到任何邮箱，包括 Outlook 或 Hotmail。',
+    configurarGmail: '用 Gmail 设置',
+  },
+  gmail: {
+    titulo: '如何用您的 Gmail 发送',
+    paso1: '如果还没有开启，请为您的 Google 账号开启两步验证。',
+    paso2: '创建一个应用专用密码（16 个字母）。它不是您的账号密码，可随时删除。',
+    paso3: '在下方用户处填写您的 Gmail 地址并粘贴该应用专用密码。发件人会自动填写。',
+    boton: '创建应用专用密码',
   },
   comandos: {
     proyectos: '您的项目及其运行状态',

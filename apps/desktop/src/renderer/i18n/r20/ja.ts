@@ -26,6 +26,18 @@ export const r20Ja: TextosR20 = {
       'コードは Outlook や Hotmail を含むどのアドレスでも受け取れます。送信にはアプリ パスワードを使った Gmail が使えます。Microsoft は Outlook と Hotmail でのパスワードによる送信を許可していません。',
     quitarCorreoTexto:
       'PIN を忘れた場合、回復コードを使うか 24 時間待つ以外に再設定できなくなります。',
+    sinProveedorGuia:
+      'コードを送るには、メールを送信できるアカウントが必要です。いちばん簡単なのは Gmail で、1 分で設定できます。コードは Outlook や Hotmail を含むどのアドレスにも届きます。',
+    configurarGmail: 'Gmail で設定',
+  },
+  gmail: {
+    titulo: 'Gmail で送信する方法',
+    paso1: 'まだの場合は、Google アカウントの 2 段階認証プロセスを有効にします。',
+    paso2:
+      'アプリ パスワード（16 文字）を作成します。アカウントのパスワードではなく、いつでも削除できます。',
+    paso3:
+      '下のユーザーに Gmail アドレスを入力し、そのアプリ パスワードを貼り付けます。送信者は自動で入ります。',
+    boton: 'アプリ パスワードを作成',
   },
   comandos: {
     proyectos: 'プロジェクトと稼働状況',

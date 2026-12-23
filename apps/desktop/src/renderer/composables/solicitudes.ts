@@ -13,6 +13,8 @@ export const solicitudes = reactive({
   pestanaHerramienta: null as string | null,
   /** Proyecto cuya carpeta se verá en la máquina desechable (Linux y macOS). */
   desechable: null as { id: string; nombre: string } | null,
+  /** Proveedor de correo (id de su plantilla, p. ej. 'gmail') cuyo formulario Correo abre al llegar. */
+  nuevoSmtp: null as string | null,
   /** Repositorio (`dueño/nombre`) que la herramienta GitHub debe abrir al llegar. */
   repoGithub: null as string | null,
   /** Petición que el cliente HTTP debe cargar (la pide `abrirConPeticion`, D49). */

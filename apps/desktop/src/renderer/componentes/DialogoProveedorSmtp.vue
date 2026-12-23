@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { KeyOutline, TrashOutline } from '@vicons/ionicons5';
+import { KeyOutline, OpenOutline, TrashOutline } from '@vicons/ionicons5';
 import {
   NButton,
   NForm,
@@ -12,7 +12,7 @@ import {
   useMessage,
   type SelectOption,
 } from 'naive-ui';
-import { computed, ref, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import type { PresetSmtp, ProveedorSmtpPublico } from '../../shared/api';
 import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
@@ -28,6 +28,8 @@ const props = defineProps<{
   proveedor: ProveedorSmtpPublico | null;
   presets: PresetSmtp[];
   existentes: string[];
+  /** Plantilla ya elegida al abrir (p. ej. 'gmail' desde la recuperación del PIN). */
+  presetInicial?: string | null;
 }>();
 const mostrar = defineModel<boolean>('show', { required: true });
 const emit = defineEmits<{
@@ -36,6 +38,7 @@ const emit = defineEmits<{
 }>();
 
 const t = textos.correo.proveedores.dialogo;
+const tg = textos.r20.gmail;
 const dialog = useDialog();
 const message = useMessage();
 const { ejecutar, ocupado } = useAccion();
@@ -98,6 +101,11 @@ watch(mostrar, (v) => {
   if (!v) return;
   const p = props.proveedor;
   preset.value = OTRO;
+  const inicial = props.presetInicial;
+  if (!p && inicial && props.presets.some((x) => x.id === inicial)) {
+    // Después de vaciar el formulario: el watch de `preset` lo rellena con la plantilla.
+    void nextTick(() => (preset.value = inicial));
+  }
   region.value = null;
   nombre.value = p?.nombre ?? '';
   host.value = p?.host ?? '';
@@ -216,6 +224,17 @@ async function guardar(): Promise<void> {
   }
 }
 
+/** Gmail: el remitente es la misma dirección con la que se entra (mientras no se cambie a mano). */
+const esGmail = computed(() => preset.value === 'gmail' && !editando.value);
+watch(usuario, (u, antes) => {
+  if (esGmail.value && (remitente.value === '' || remitente.value === antes)) remitente.value = u;
+});
+/** Página oficial de Google para crear la contraseña de aplicación (no es la clave de la cuenta). */
+const URL_CLAVE_APP_GOOGLE = 'https://myaccount.google.com/apppasswords';
+function abrirClaveAppGoogle(): void {
+  void ejecutar('documentacion', () => api().sistema.abrirUrl(URL_CLAVE_APP_GOOGLE));
+}
+
 function abrirDocumentacion(): void {
   const u = presetActual.value?.fuente;
   if (u) void ejecutar('documentacion', () => api().sistema.abrirUrl(u));
@@ -243,6 +262,29 @@ function abrirDocumentacion(): void {
           >{{ t.documentacion }}</a
         >
       </NFormItem>
+      <!-- Gmail paso a paso: lo que más cuesta es la contraseña de aplicación. -->
+      <div v-if="esGmail" class="guia" data-guia-gmail role="note">
+        <strong>{{ tg.titulo }}</strong>
+        <ol>
+          <li>{{ tg.paso1 }}</li>
+          <li>
+            {{ tg.paso2 }}
+            <NButton
+              size="tiny"
+              type="primary"
+              ghost
+              data-clave-app-google
+              @click="abrirClaveAppGoogle"
+            >
+              <template #icon
+                ><NIcon><OpenOutline /></NIcon
+              ></template>
+              {{ tg.boton }}
+            </NButton>
+          </li>
+          <li>{{ tg.paso3 }}</li>
+        </ol>
+      </div>
       <NFormItem v-if="conRegion && !editando" :label="t.region">
         <Desplegable v-model:value="region" :options="opcionesRegion" />
       </NFormItem>
@@ -356,6 +398,26 @@ function abrirDocumentacion(): void {
   margin-left: 12px;
   font-size: 12px;
   white-space: nowrap;
+}
+.guia {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: var(--wc-esp-3);
+  padding: var(--wc-esp-3);
+  border: 1px solid var(--wc-borde-suave);
+  border-radius: var(--wc-radio-md);
+  font-size: var(--wc-texto-sm);
+}
+.guia ol {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding-inline-start: 1.2em;
+}
+.guia li :deep(.n-button) {
+  margin-inline-start: 6px;
 }
 .ayuda {
   margin: -6px 0 0;

@@ -26,6 +26,17 @@ export const r20Ko: TextosR20 = {
     correoCuales:
       '코드는 Outlook이나 Hotmail을 포함한 모든 주소로 받을 수 있습니다. 보내기에는 앱 비밀번호를 쓰는 Gmail이 적합합니다. Microsoft는 Outlook과 Hotmail에서 비밀번호로 보내는 것을 더 이상 허용하지 않습니다.',
     quitarCorreoTexto: 'PIN을 잊으면 복구 코드를 쓰거나 24시간을 기다려야만 재설정할 수 있습니다.',
+    sinProveedorGuia:
+      '코드를 보내려면 이메일을 보낼 계정이 필요합니다. 가장 쉬운 방법은 Gmail로, 1분이면 설정됩니다. 코드는 Outlook이나 Hotmail을 포함해 어느 주소로든 받을 수 있습니다.',
+    configurarGmail: 'Gmail로 설정',
+  },
+  gmail: {
+    titulo: 'Gmail로 보내는 방법',
+    paso1: '아직 안 했다면 Google 계정의 2단계 인증을 켜세요.',
+    paso2: '앱 비밀번호(16자)를 만드세요. 계정 비밀번호가 아니며 언제든 삭제할 수 있습니다.',
+    paso3:
+      '아래 사용자에 Gmail 주소를 입력하고 그 앱 비밀번호를 붙여 넣으세요. 보낸 사람은 자동으로 채워집니다.',
+    boton: '앱 비밀번호 만들기',
   },
   comandos: {
     proyectos: '프로젝트와 실행 여부',

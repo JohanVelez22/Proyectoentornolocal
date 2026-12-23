@@ -27,6 +27,17 @@ export const r20Id: TextosR20 = {
       'Kode dapat dikirim ke alamat mana pun, termasuk Outlook atau Hotmail. Untuk mengirimnya, gunakan Gmail dengan sandi aplikasi; Microsoft tidak lagi mengizinkan pengiriman dengan kata sandi dari Outlook maupun Hotmail.',
     quitarCorreoTexto:
       'Jika lupa PIN, Anda hanya dapat menyetel ulangnya dengan kode pemulihan atau menunggu 24 jam.',
+    sinProveedorGuia:
+      'Untuk mengirim kode, aplikasi perlu akun yang mengirim email. Yang paling mudah adalah Gmail Anda: siap dalam semenit. Kode bisa sampai ke alamat mana pun, termasuk Outlook atau Hotmail.',
+    configurarGmail: 'Atur dengan Gmail',
+  },
+  gmail: {
+    titulo: 'Cara mengirim dengan Gmail Anda',
+    paso1: 'Aktifkan Verifikasi 2 Langkah di akun Google Anda, jika belum.',
+    paso2: 'Buat sandi aplikasi (16 huruf). Itu bukan sandi akun Anda dan bisa dihapus kapan saja.',
+    paso3:
+      'Ketik alamat Gmail Anda di bawah sebagai pengguna dan tempel sandi aplikasi itu. Pengirim terisi sendiri.',
+    boton: 'Buat sandi aplikasi',
   },
   comandos: {
     proyectos: 'Proyek Anda dan apakah sedang menyala',

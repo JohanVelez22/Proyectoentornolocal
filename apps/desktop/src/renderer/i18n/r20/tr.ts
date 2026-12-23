@@ -27,6 +27,18 @@ export const r20Tr: TextosR20 = {
       "Kod, Outlook veya Hotmail dahil her adrese gelebilir. Göndermek için uygulama parolasıyla Gmail uygundur; Microsoft artık Outlook ve Hotmail'den parolayla göndermeye izin vermiyor.",
     quitarCorreoTexto:
       "PIN'i unutursanız yalnızca kurtarma koduyla ya da 24 saat bekleyerek sıfırlayabilirsiniz.",
+    sinProveedorGuia:
+      'Size kodu göndermek için uygulamanın e-posta gönderen bir hesaba ihtiyacı var. En kolayı Gmail’inizdir: bir dakikada kurulur. Kod, Outlook veya Hotmail dahil her adrese gelebilir.',
+    configurarGmail: 'Gmail ile ayarla',
+  },
+  gmail: {
+    titulo: 'Gmail ile nasıl gönderilir',
+    paso1: 'Henüz yapmadıysanız Google hesabınızda 2 Adımlı Doğrulama’yı açın.',
+    paso2:
+      'Bir uygulama şifresi oluşturun (16 harf). Hesap şifreniz değildir ve istediğiniz zaman silebilirsiniz.',
+    paso3:
+      'Aşağıya kullanıcı olarak Gmail adresinizi yazın ve o uygulama şifresini yapıştırın. Gönderen kendiliğinden dolar.',
+    boton: 'Uygulama şifresi oluştur',
   },
   comandos: {
     proyectos: 'Projeleriniz ve açık olup olmadıkları',

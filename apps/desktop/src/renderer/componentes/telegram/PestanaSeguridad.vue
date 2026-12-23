@@ -13,6 +13,7 @@ import { computed, onMounted, ref, watchEffect } from 'vue';
 import { useRouter } from 'vue-router';
 import type { ProveedorSmtpPublico } from '../../../shared/api';
 import { api } from '../../api';
+import { solicitudes } from '../../composables/solicitudes';
 import { mensajeDeError } from '../../composables/useAccion';
 import { textos } from '../../i18n';
 import { useTelegram } from '../../stores/telegram';
@@ -260,6 +261,11 @@ const autorizado = computed(() => {
   return formatoBien(autPin.value) || /^\d{8}$/.test(autCodigo.value.trim());
 });
 
+/** Abre Correo con el formulario de Gmail ya elegido (el camino más corto para el código). */
+function configurarGmail(): void {
+  solicitudes.nuevoSmtp = 'gmail';
+  void router.push({ name: 'correo' });
+}
 function abrirCorreo(m: 'cambiar' | 'quitar'): void {
   autPin.value = '';
   autCodigo.value = '';
@@ -734,10 +740,15 @@ function quitarCorreo(): void {
           </div>
           <template v-if="(!seg.correo || cambiandoCorreo) && conClave.length === 0">
             <div class="nota" role="note">
-              <span>{{ t.sinProveedores }}</span>
-              <NButton size="small" type="primary" ghost @click="router.push({ name: 'correo' })">
-                {{ t.irCorreo }}
-              </NButton>
+              <span>{{ tp.sinProveedorGuia }}</span>
+              <span class="nota-botones">
+                <NButton size="small" type="primary" data-configurar-gmail @click="configurarGmail">
+                  {{ tp.configurarGmail }}
+                </NButton>
+                <NButton size="small" ghost @click="router.push({ name: 'correo' })">
+                  {{ t.irCorreo }}
+                </NButton>
+              </span>
             </div>
           </template>
           <template v-else-if="!seg.correo || cambiandoCorreo">
@@ -916,6 +927,11 @@ small.ayuda {
   background: color-mix(in srgb, var(--texto-aviso) 10%, transparent);
   font-size: var(--wc-texto-sm);
   line-height: var(--wc-interlineado);
+}
+.nota-botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wc-esp-2);
 }
 .nota.error {
   border-color: color-mix(in srgb, var(--texto-error) 45%, transparent);

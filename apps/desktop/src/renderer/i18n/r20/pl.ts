@@ -27,6 +27,18 @@ export const r20Pl: TextosR20 = {
       'Kod może trafić na dowolny adres, także Outlook lub Hotmail. Do wysyłania nadaje się Gmail z hasłem aplikacji; Microsoft nie pozwala już wysyłać z hasłem przez Outlook ani Hotmail.',
     quitarCorreoTexto:
       'Jeśli zapomnisz PIN-u, zresetujesz go tylko kodem odzyskiwania albo po 24 godzinach oczekiwania.',
+    sinProveedorGuia:
+      'Aby wysłać Ci kod, aplikacja potrzebuje konta, które wysyła e-maile. Najprościej użyć Gmaila: konfiguracja zajmuje minutę. Kod może trafić na dowolny adres, także Outlook lub Hotmail.',
+    configurarGmail: 'Skonfiguruj z Gmailem',
+  },
+  gmail: {
+    titulo: 'Jak wysyłać przez Gmaila',
+    paso1: 'Włącz weryfikację dwuetapową na koncie Google, jeśli jeszcze jej nie masz.',
+    paso2:
+      'Utwórz hasło do aplikacji (16 liter). To nie jest hasło do konta i możesz je w każdej chwili usunąć.',
+    paso3:
+      'Wpisz poniżej swój adres Gmail jako użytkownika i wklej to hasło do aplikacji. Nadawca uzupełni się sam.',
+    boton: 'Utwórz hasło do aplikacji',
   },
   comandos: {
     proyectos: 'Twoje projekty i czy są włączone',

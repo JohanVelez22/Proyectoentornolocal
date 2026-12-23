@@ -27,6 +27,19 @@ export const r20De: TextosR20 = {
       'Der Code kann an jede Adresse gehen, auch Outlook oder Hotmail. Zum Senden eignet sich Gmail mit einem App-Passwort; Microsoft erlaubt das Senden mit Passwort über Outlook und Hotmail nicht mehr.',
     quitarCorreoTexto:
       'Wenn Sie die PIN vergessen, können Sie sie nur mit dem Wiederherstellungscode oder nach 24 Stunden Wartezeit zurücksetzen.',
+    sinProveedorGuia:
+      'Um Ihnen den Code zu senden, braucht die App ein Konto, das E-Mails verschickt. Am einfachsten ist Ihr Gmail: in einer Minute eingerichtet. Der Code kann an jede Adresse gehen, auch an Outlook oder Hotmail.',
+    configurarGmail: 'Mit Gmail einrichten',
+  },
+  gmail: {
+    titulo: 'So senden Sie mit Ihrem Gmail',
+    paso1:
+      'Aktivieren Sie die Bestätigung in zwei Schritten für Ihr Google-Konto, falls noch nicht geschehen.',
+    paso2:
+      'Erstellen Sie ein App-Passwort (16 Buchstaben). Es ist nicht Ihr Kontopasswort und lässt sich jederzeit löschen.',
+    paso3:
+      'Geben Sie unten Ihre Gmail-Adresse als Benutzer ein und fügen Sie das App-Passwort ein. Der Absender wird automatisch ausgefüllt.',
+    boton: 'App-Passwort erstellen',
   },
   comandos: {
     proyectos: 'Ihre Projekte und ob sie laufen',
