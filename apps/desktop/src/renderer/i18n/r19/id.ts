@@ -205,8 +205,11 @@ export const r19Id: TextosR19 = {
   },
   abre: {
     reparar: 'Perbaiki semua',
+    repararAyuda:
+      'Memasang versi yang kurang, menyalakan yang dibutuhkan proyek, dan memulai ulang prosesnya.',
     errorComprobar: 'Tidak dapat memeriksa proyek',
     reparando: 'Memperbaiki…',
+    nadaQueReparar: 'Tidak ada yang perlu diperbaiki: proyek sudah punya yang dibutuhkan.',
     hecho: 'Inilah yang dilakukan:',
     pasos: {
       instalar: 'Terpasang',

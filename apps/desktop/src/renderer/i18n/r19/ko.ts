@@ -204,8 +204,10 @@ export const r19Ko: TextosR19 = {
   },
   abre: {
     reparar: '모두 복구',
+    repararAyuda: '없는 버전을 설치하고, 프로젝트에 필요한 것을 켜고, 프로세스를 다시 시작합니다.',
     errorComprobar: '프로젝트를 확인하지 못했습니다',
     reparando: '복구 중…',
+    nadaQueReparar: '복구할 것이 없었습니다. 프로젝트에 필요한 것이 이미 있습니다.',
     hecho: '수행한 작업:',
     pasos: {
       instalar: '설치됨',

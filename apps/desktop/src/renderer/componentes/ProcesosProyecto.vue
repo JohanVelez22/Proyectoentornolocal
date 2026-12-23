@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
   Add,
+  CheckmarkCircle,
   ConstructOutline,
   CreateOutline,
   DocumentText,
@@ -26,6 +27,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { EstadoProcesoPublico, ResultadoAplicar, Sitio } from '../../shared/api';
 import { api, plano } from '../api';
 import { mensajeDeError, useAccion } from '../composables/useAccion';
+import { resumenReparacion } from '../utilidades/aperturaSitio';
 import { textos } from '../i18n';
 import {
   conProceso,
@@ -71,7 +73,7 @@ async function repararProceso(): Promise<void> {
       { duration: 10000 },
     );
   } else {
-    message.success(textos.r19.abre.hecho);
+    message.success(resumenReparacion(r.pasos), { duration: 6000 });
   }
 }
 
@@ -187,6 +189,16 @@ function alternar(procesoId: string, valor: boolean): void {
   void ejecutar(`p:${procesoId}`, async () => {
     if (valor) await api().procesos.iniciar(props.sitio.id, procesoId);
     else await api().procesos.detener(props.sitio.id, procesoId);
+    await cargar();
+  });
+}
+
+/** Lo que faltaba al arrancar ya está instalado: un reinicio hace que el proceso lo use. */
+const resueltoEn = (id: string): boolean => !!estadoDe(id)?.avisosResueltos && encendido(id);
+function reiniciar(procesoId: string): void {
+  void ejecutar(`r:${procesoId}`, async () => {
+    await api().procesos.detener(props.sitio.id, procesoId);
+    await api().procesos.iniciar(props.sitio.id, procesoId);
     await cargar();
   });
 }
@@ -404,6 +416,19 @@ function quitar(p: ProcesoProyectoPublico): void {
             size="tiny"
           />
         </div>
+        <p v-if="resueltoEn(p.id)" class="resuelto" role="status" data-proceso-resuelto>
+          <NIcon aria-hidden="true"><CheckmarkCircle /></NIcon>
+          <span>{{ t.resuelto }}</span>
+          <NButton
+            text
+            size="tiny"
+            type="primary"
+            :loading="ocupado(`r:${p.id}`)"
+            data-reiniciar-proceso
+            @click="reiniciar(p.id)"
+            >{{ t.reiniciarAhora }}</NButton
+          >
+        </p>
         <ul v-if="avisosDe(p.id).length" class="avisos">
           <li v-for="(a, i) in avisosDe(p.id)" :key="i">
             <NIcon aria-hidden="true"><Warning /></NIcon>{{ a }}
@@ -602,6 +627,17 @@ function quitar(p: ProcesoProyectoPublico): void {
 .avisos .n-icon {
   margin-top: 2px;
   flex: none;
+}
+.resuelto {
+  margin: 2px 0 0 44px;
+  display: flex;
+  align-items: center;
+  gap: var(--wc-esp-2);
+  font-size: 12px;
+  color: var(--texto-ok);
+}
+.resuelto > span {
+  color: var(--wc-texto-secundario);
 }
 .log {
   margin: 6px 0 4px 44px;

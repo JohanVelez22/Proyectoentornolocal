@@ -206,8 +206,11 @@ export const r19Ja: TextosR19 = {
   },
   abre: {
     reparar: 'すべて修復',
+    repararAyuda:
+      '足りないバージョンをインストールし、プロジェクトに必要なものを起動して、プロセスを再起動します。',
     errorComprobar: 'プロジェクトを確認できませんでした',
     reparando: '修復中…',
+    nadaQueReparar: '修復するものはありませんでした。プロジェクトに必要なものはそろっています。',
     hecho: '実行した内容:',
     pasos: {
       instalar: 'インストール済み',

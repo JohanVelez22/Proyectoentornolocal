@@ -3318,6 +3318,9 @@ export const nl: TextosParciales = {
         'Het proces is actief: wijzigingen in commando, map of poort worden toegepast na herstarten.',
       reinicieAhora:
         'Opgeslagen. Stop en start het proces opnieuw om de wijzigingen toe te passen.',
+      resuelto:
+        'Wat bij het starten ontbrak, is nu geïnstalleerd: start het proces opnieuw om het te gebruiken.',
+      reiniciarAhora: 'Opnieuw starten',
       guardado: 'Proces opgeslagen',
       errores: {
         comando: 'Voer het commando in',

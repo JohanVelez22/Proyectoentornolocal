@@ -3322,6 +3322,9 @@ export const pl: TextosParciales = {
       requiereReinicio:
         'Proces jest uruchomiony: zmiany polecenia, folderu lub portu zostaną zastosowane po jego ponownym uruchomieniu.',
       reinicieAhora: 'Zapisano. Należy wyłączyć i włączyć proces, aby zastosować zmiany.',
+      resuelto:
+        'To, czego brakowało przy uruchomieniu, jest już zainstalowane: uruchom proces ponownie, aby z tego korzystać.',
+      reiniciarAhora: 'Uruchom ponownie',
       guardado: 'Proces zapisany',
       errores: {
         comando: 'Proszę wpisać polecenie',

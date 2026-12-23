@@ -206,8 +206,11 @@ export const r19Tr: TextosR19 = {
   },
   abre: {
     reparar: 'Tümünü onar',
+    repararAyuda:
+      'Eksik sürümü kurar, projenin ihtiyaç duyduklarını açar ve işlemlerini yeniden başlatır.',
     errorComprobar: 'Proje kontrol edilemedi',
     reparando: 'Onarılıyor…',
+    nadaQueReparar: 'Onarılacak bir şey yoktu: projede ihtiyaç duyduğu her şey var.',
     hecho: 'Yapılanlar:',
     pasos: {
       instalar: 'Kuruldu',

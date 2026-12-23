@@ -3350,6 +3350,9 @@ export const de: TextosParciales = {
         'Der Prozess läuft: Änderungen an Befehl, Ordner oder Port greifen erst nach einem Neustart.',
       reinicieAhora:
         'Gespeichert. Stoppen und starten Sie den Prozess neu, um die Änderungen anzuwenden.',
+      resuelto:
+        'Was beim Start fehlte, ist jetzt installiert: Starten Sie den Prozess neu, um es zu verwenden.',
+      reiniciarAhora: 'Neu starten',
       guardado: 'Prozess gespeichert',
       errores: {
         comando: 'Geben Sie den Befehl ein',

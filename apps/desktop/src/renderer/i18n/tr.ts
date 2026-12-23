@@ -3216,6 +3216,9 @@ export const tr: TextosParciales = {
       requiereReinicio:
         'İşlem çalışıyor: komut, klasör veya bağlantı noktası değişiklikleri yeniden başlatınca uygulanır.',
       reinicieAhora: 'Kaydedildi. Değişiklikleri uygulamak için işlemi durdurup başlatın.',
+      resuelto:
+        'Başlatılırken eksik olan şey artık kurulu: kullanmak için işlemi yeniden başlatın.',
+      reiniciarAhora: 'Yeniden başlat',
       guardado: 'İşlem kaydedildi',
       errores: {
         comando: 'Komutu yazın',

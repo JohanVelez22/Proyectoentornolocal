@@ -4677,6 +4677,8 @@ export const pt: Textos = {
       requiereReinicio:
         'O processo está em andamento: as mudanças de comando, pasta ou porta são aplicadas ao reiniciá-lo.',
       reinicieAhora: 'Salvo. Desligue e ligue o processo para aplicar as mudanças.',
+      resuelto: 'O que faltava ao iniciar já está instalado: reinicie o processo para usá-lo.',
+      reiniciarAhora: 'Reiniciar',
       guardado: 'Processo salvo',
       errores: {
         comando: 'Digite o comando',

@@ -263,6 +263,12 @@ function respaldar(): void {
 .tenue {
   color: var(--wc-texto-secundario);
 }
+/* Lo que va debajo empieza donde los valores de la fila, no bajo la etiqueta. */
+.explicacion,
+.origen,
+.acciones {
+  padding-left: calc(8.5rem + var(--wc-esp-3));
+}
 .explicacion,
 .origen {
   margin: var(--wc-esp-1) 0 0;

@@ -210,8 +210,11 @@ export const r19Nl: TextosR19 = {
   },
   abre: {
     reparar: 'Alles repareren',
+    repararAyuda:
+      'Installeert de ontbrekende versie, zet aan wat het project nodig heeft en start de processen opnieuw.',
     errorComprobar: 'Kan het project niet controleren',
     reparando: 'Bezig met repareren…',
+    nadaQueReparar: 'Er was niets te repareren: het project heeft al wat het nodig heeft.',
     hecho: 'Dit is er gedaan:',
     pasos: {
       instalar: 'Geïnstalleerd',

@@ -4671,6 +4671,8 @@ export const es = {
       requiereReinicio:
         'El proceso está en marcha: los cambios de comando, carpeta o puerto se aplican al reiniciarlo.',
       reinicieAhora: 'Guardado. Apague y encienda el proceso para aplicar los cambios.',
+      resuelto: 'Lo que faltaba al encenderlo ya está instalado: reinicie el proceso para usarlo.',
+      reiniciarAhora: 'Reiniciar',
       guardado: 'Proceso guardado',
       errores: {
         comando: 'Escriba el comando',

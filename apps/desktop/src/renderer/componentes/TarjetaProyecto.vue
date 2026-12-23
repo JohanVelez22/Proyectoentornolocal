@@ -51,6 +51,7 @@ import { avisoEditorSustituido } from '../utilidades/editores';
 import { destinoBase } from '../utilidades/foco';
 import { api } from '../api';
 import { mensajeDeError, useAccion } from '../composables/useAccion';
+import { resumenReparacion } from '../utilidades/aperturaSitio';
 import { useAbrirBd } from '../composables/useAbrirBd';
 import { textos } from '../i18n';
 import { useHosts } from '../stores/hosts';
@@ -287,6 +288,25 @@ function cargarRuntimes(): void {
       runtimes.value = r;
     })
     .catch(() => undefined);
+}
+
+/**
+ * «Reparar todo» junto a las demás acciones cuando falta una versión: instala lo que falta,
+ * enciende lo que el proyecto necesita y vuelve a iniciar sus procesos.
+ */
+async function repararTodo(): Promise<void> {
+  const r = await ejecutar('reparar', () => api().primerosPasos.reparar(props.sitio.id));
+  cargarRuntimes();
+  if (!r) return;
+  const fallidos = r.pasos.filter((x) => !x.ok);
+  if (fallidos.length) {
+    message.error(
+      fallidos.map((x) => `${x.nombre}: ${x.error ? mensajeDeError(x.error) : ''}`).join(' · '),
+      { duration: 10000 },
+    );
+  } else {
+    message.success(resumenReparacion(r.pasos), { duration: 6000 });
+  }
 }
 
 onMounted(() => {
@@ -686,6 +706,22 @@ function abrirCarpeta(): void {
       </div>
 
       <div class="acciones">
+        <NButton
+          v-if="faltantes.length"
+          size="small"
+          type="warning"
+          ghost
+          class="reparar"
+          :title="textos.r19.abre.repararAyuda"
+          :loading="ocupado('reparar')"
+          data-reparar-proyecto
+          @click="repararTodo"
+        >
+          <template #icon
+            ><NIcon aria-hidden="true"><Construct /></NIcon
+          ></template>
+          {{ textos.r19.abre.reparar }}
+        </NButton>
         <BotonIcono
           :icono="Open"
           :etiqueta="tp.tarjeta.abrirSitio"
@@ -901,6 +937,7 @@ function abrirCarpeta(): void {
       <SeccionPruebasSitio :sitio="sitio" @preparar="(s) => emit('revisarReceta', s)" />
       <SeccionVersionesSitio
         :sitio="sitio"
+        :runtimes="runtimes"
         @aplicado="(r) => emit('aplicado', r)"
         @cambiado="cargarRuntimes"
       />

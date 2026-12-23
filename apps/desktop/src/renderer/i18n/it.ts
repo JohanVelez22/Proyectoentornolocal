@@ -3292,6 +3292,8 @@ export const it: TextosParciales = {
       requiereReinicio:
         'Il processo è in esecuzione: le modifiche a comando, cartella o porta si applicano al riavvio.',
       reinicieAhora: 'Salvato. Arresti e riavvii il processo per applicare le modifiche.',
+      resuelto: 'Quello che mancava all’avvio ora è installato: riavvii il processo per usarlo.',
+      reiniciarAhora: 'Riavvia',
       guardado: 'Processo salvato',
       errores: {
         comando: 'Inserisca il comando',

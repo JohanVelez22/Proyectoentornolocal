@@ -206,8 +206,11 @@ export const r19En: TextosR19 = {
   },
   abre: {
     reparar: 'Repair all',
+    repararAyuda:
+      'Installs the missing version, turns on what the project needs and starts its processes again.',
     errorComprobar: "Couldn't check the project",
     reparando: 'Repairing…',
+    nadaQueReparar: 'There was nothing to repair: the project already has what it needs.',
     hecho: 'This is what was done:',
     pasos: {
       instalar: 'Installed',

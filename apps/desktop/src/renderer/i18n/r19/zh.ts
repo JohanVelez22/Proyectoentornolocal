@@ -196,8 +196,10 @@ export const r19Zh: TextosR19 = {
   },
   abre: {
     reparar: '全部修复',
+    repararAyuda: '安装缺少的版本，开启项目需要的服务，并重新启动其进程。',
     errorComprobar: '无法检查项目',
     reparando: '正在修复…',
+    nadaQueReparar: '没有需要修复的内容：项目已具备所需的一切。',
     hecho: '已完成以下操作：',
     pasos: {
       instalar: '已安装',

@@ -205,8 +205,11 @@ export const r19Es = {
   },
   abre: {
     reparar: 'Reparar todo',
+    repararAyuda:
+      'Instala la versión que falta, enciende lo que el proyecto necesita y vuelve a iniciar sus procesos.',
     errorComprobar: 'No se pudo comprobar el proyecto',
     reparando: 'Reparando…',
+    nadaQueReparar: 'No había nada que reparar: el proyecto ya tiene lo que necesita.',
     hecho: 'Esto es lo que se hizo:',
     pasos: {
       instalar: 'Instalado',

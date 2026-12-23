@@ -2951,6 +2951,8 @@ export const zh: TextosParciales = {
       esProxy: '作为 Nginx 代理目标',
       requiereReinicio: '进程正在运行：命令、目录或端口的更改将在重启后生效。',
       reinicieAhora: '已保存。请停止并重新启动该进程以应用更改。',
+      resuelto: '启动时缺少的内容现已安装：请重启该进程以使用它。',
+      reiniciarAhora: '重新启动',
       guardado: '进程已保存',
       errores: {
         comando: '请输入命令',

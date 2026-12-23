@@ -3259,6 +3259,9 @@ export const id: TextosParciales = {
       requiereReinicio:
         'Proses sedang berjalan: perubahan perintah, folder, atau port akan diterapkan saat dimulai ulang.',
       reinicieAhora: 'Disimpan. Matikan dan nyalakan kembali proses untuk menerapkan perubahan.',
+      resuelto:
+        'Yang kurang saat dinyalakan kini sudah terpasang: mulai ulang prosesnya untuk memakainya.',
+      reiniciarAhora: 'Mulai ulang',
       guardado: 'Proses disimpan',
       errores: {
         comando: 'Masukkan perintah',

@@ -207,8 +207,11 @@ export const r19Pt: TextosR19 = {
   },
   abre: {
     reparar: 'Reparar tudo',
+    repararAyuda:
+      'Instala a versão que falta, liga o que o projeto precisa e reinicia os seus processos.',
     errorComprobar: 'Não foi possível verificar o projeto',
     reparando: 'Reparando…',
+    nadaQueReparar: 'Não havia nada a reparar: o projeto já tem o que precisa.',
     hecho: 'Isto foi o que se fez:',
     pasos: {
       instalar: 'Instalado',

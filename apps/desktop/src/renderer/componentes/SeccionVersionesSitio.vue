@@ -20,11 +20,15 @@ import type { ResultadoAplicar, Sitio } from '../../shared/api';
 import { api, plano } from '../api';
 import { mensajeDeError, useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
-import { nombreServicio } from '../utilidades/aperturaSitio';
+import { nombreServicio, resumenReparacion } from '../utilidades/aperturaSitio';
 import { destinoVersion } from '../utilidades/foco';
 import Desplegable from './Desplegable.vue';
 
-const props = defineProps<{ sitio: Sitio }>();
+const props = defineProps<{
+  sitio: Sitio;
+  /** Lo que la tarjeta ya comprobó: el resumen se ve sin abrir la sección. */
+  runtimes?: RuntimesProyecto | null;
+}>();
 const emit = defineEmits<{ aplicado: [r: ResultadoAplicar]; cambiado: [] }>();
 
 const t = textos.r19.versiones;
@@ -62,13 +66,30 @@ const error = ref<string | null>(null);
 const reparado = ref<string | null>(null);
 const idPanel = computed(() => `versiones-${props.sitio.id}`);
 const usaPhp = computed(() => CON_PHP.includes(props.sitio.tipo));
-const resumen = computed(() => {
-  const partes = filas.value
-    .map((f) =>
-      f.actual ? `${f.nombre} ${f.actual}` : f.falta ? t.falta(f.nombre, f.falta) : null,
-    )
-    .filter((x): x is string => x !== null);
-  return partes.length ? partes.join(' · ') : t.resumenVacio;
+/** Partes del resumen («Python 3.12.10», «Python 3.12 (sin instalar)»): lo que falta va marcado. */
+const partesResumen = computed((): { texto: string; falta: boolean }[] => {
+  if (filas.value.length) {
+    return filas.value.flatMap((f): { texto: string; falta: boolean }[] =>
+      f.actual
+        ? [{ texto: `${f.nombre} ${f.actual}`, falta: false }]
+        : f.falta
+          ? [{ texto: t.falta(f.nombre, f.falta), falta: true }]
+          : [],
+    );
+  }
+  const rt = props.runtimes;
+  if (!rt) return [];
+  const partes: { texto: string; falta: boolean }[] = [];
+  if (usaPhp.value && props.sitio.php)
+    partes.push({ texto: `PHP ${props.sitio.php}`, falta: false });
+  for (const [tipo, v] of Object.entries(rt)) {
+    if (tipo === 'avisos' || tipo === 'faltantes' || typeof v !== 'string') continue;
+    partes.push({ texto: `${nombreServicio(tipo)} ${v}`, falta: false });
+  }
+  for (const f of rt.faltantes ?? []) {
+    if (!f.usa) partes.push({ texto: t.falta(nombreServicio(f.tipo), f.pide), falta: true });
+  }
+  return partes;
 });
 const original = (f: Fila): string =>
   f.servicio === 'php'
@@ -177,7 +198,7 @@ async function reparar(): Promise<void> {
   const fallidos = r.pasos.filter((p) => !p.ok);
   if (!fallidos.length && !r.comprobacion.bloqueos.length) {
     error.value = null;
-    reparado.value = textos.r19.abre.hecho;
+    reparado.value = resumenReparacion(r.pasos);
     await cargar();
   } else {
     error.value =
@@ -195,7 +216,15 @@ function instalarOtra(servicio: string): void {
     <div class="cabeza">
       <span class="etiqueta">{{ t.titulo }}</span>
       <div class="detalle">
-        <span class="tenue resumen">{{ abierto || filas.length ? resumen : t.verResumen }}</span>
+        <span class="tenue resumen">
+          <template v-if="partesResumen.length">
+            <template v-for="(p, i) in partesResumen" :key="i"
+              ><span v-if="i" aria-hidden="true"> · </span
+              ><span :class="{ falta: p.falta }">{{ p.texto }}</span></template
+            >
+          </template>
+          <template v-else>{{ abierto ? t.resumenVacio : t.verResumen }}</template>
+        </span>
         <NButton
           text
           size="tiny"
@@ -215,7 +244,7 @@ function instalarOtra(servicio: string): void {
     </div>
 
     <div v-if="abierto" :id="idPanel" class="panel">
-      <small class="tenue">{{ t.explicacion }}</small>
+      <small class="tenue explicacion">{{ t.explicacion }}</small>
       <p v-if="!filas.length && !ocupado('cargar')" class="tenue">{{ t.ninguna }}</p>
       <div v-for="f in filas" :key="f.servicio" class="fila-version">
         <span class="nombre">{{ f.nombre }}</span>
@@ -278,21 +307,27 @@ function instalarOtra(servicio: string): void {
   flex-direction: column;
   gap: var(--wc-esp-2);
 }
+/* Como las demás filas del detalle: etiqueta, valor y «Cambiar» seguidos, a la izquierda. */
 .cabeza {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: var(--wc-esp-3);
+  min-height: calc(var(--wc-esp-6) + var(--wc-esp-1));
 }
 .etiqueta {
   font-weight: 600;
-  font-size: 13px;
+  font-size: var(--wc-texto-sm);
+  flex: none;
 }
 .detalle {
   display: flex;
   align-items: center;
-  gap: var(--wc-esp-2);
+  gap: var(--wc-esp-3);
   min-width: 0;
+  flex: 1;
+}
+.falta {
+  color: var(--texto-aviso);
 }
 .resumen {
   overflow: hidden;
@@ -300,8 +335,7 @@ function instalarOtra(servicio: string): void {
   white-space: nowrap;
 }
 .tenue {
-  opacity: 0.75;
-  font-size: 12px;
+  color: var(--wc-texto-secundario);
 }
 .chevron {
   transition: transform 0.15s ease;
@@ -314,19 +348,21 @@ function instalarOtra(servicio: string): void {
   flex-direction: column;
   gap: var(--wc-esp-2);
 }
+/* Cada lenguaje en la misma columna que las etiquetas de la ficha; el selector, donde los valores. */
 .fila-version {
   display: grid;
-  grid-template-columns: 112px minmax(160px, 280px) auto;
+  grid-template-columns: 8.5rem minmax(160px, 280px) auto;
   justify-content: start;
   align-items: center;
-  gap: var(--wc-esp-2);
+  gap: var(--wc-esp-2) var(--wc-esp-3);
 }
 .nombre {
-  font-size: 13px;
+  font-size: var(--wc-texto-sm);
 }
-.acciones {
+.acciones,
+.explicacion {
   display: flex;
-  justify-content: flex-end;
+  padding-left: calc(8.5rem + var(--wc-esp-3));
 }
 .alerta .mensaje {
   margin: 0 0 var(--wc-esp-2);

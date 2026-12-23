@@ -3265,6 +3265,9 @@ export const ja: TextosParciales = {
       requiereReinicio:
         'プロセスは実行中です。コマンド・フォルダ・ポートの変更は再起動後に反映されます。',
       reinicieAhora: '保存しました。変更を反映するにはプロセスを停止して再起動してください。',
+      resuelto:
+        '起動時に足りなかったものはインストール済みです。使うにはプロセスを再起動してください。',
+      reiniciarAhora: '再起動',
       guardado: 'プロセスを保存しました',
       errores: {
         comando: 'コマンドを入力してください',

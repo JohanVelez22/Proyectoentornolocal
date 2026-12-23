@@ -123,8 +123,9 @@ function elegirOtra(): void {
   flex: none;
   color: var(--wc-etiqueta-aviso);
 }
+/* El botón va justo después del aviso (no al otro extremo de la tarjeta). */
 .texto {
-  flex: 1;
+  flex: 0 1 auto;
   min-width: 0;
   display: flex;
   flex-direction: column;

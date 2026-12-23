@@ -211,8 +211,11 @@ export const r19De: TextosR19 = {
   },
   abre: {
     reparar: 'Alles reparieren',
+    repararAyuda:
+      'Installiert die fehlende Version, schaltet ein, was das Projekt braucht, und startet seine Prozesse neu.',
     errorComprobar: 'Projekt konnte nicht geprüft werden',
     reparando: 'Wird repariert…',
+    nadaQueReparar: 'Es gab nichts zu reparieren: Das Projekt hat bereits, was es braucht.',
     hecho: 'Das wurde erledigt:',
     pasos: {
       instalar: 'Installiert',

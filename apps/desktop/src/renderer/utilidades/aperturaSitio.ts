@@ -1,5 +1,5 @@
 /** Qué impide abrir un sitio, en palabras, y a dónde lleva su arreglo. Puro (sin Vue ni IPC). */
-import type { BloqueoSitio, CausaRespuesta } from '@pel/core';
+import type { BloqueoSitio, CausaRespuesta, ResultadoRepararProyecto } from '@pel/core';
 import { textos } from '../i18n';
 import { nombreRequisito } from './requisitosProyecto';
 
@@ -58,3 +58,17 @@ export const claveBloqueo = (b: BloqueoSitio): string =>
       : b.tipo === 'puerto'
         ? `p-${b.puerto}`
         : b.tipo;
+
+/**
+ * Qué hizo «Reparar todo», en una línea para un aviso: «Esto es lo que se hizo: Instalado
+ * Python 3.12.8 · Iniciado uvicorn». Sin pasos, que no había nada que reparar.
+ */
+export function resumenReparacion(pasos: ResultadoRepararProyecto['pasos']): string {
+  const t = textos.r19.abre;
+  const hechos = pasos
+    .filter((p) => p.ok)
+    .map((p) =>
+      p.accion === 'configuracion' ? t.pasos.configuracion : `${t.pasos[p.accion]} ${p.nombre}`,
+    );
+  return hechos.length ? `${t.hecho} ${hechos.join(' · ')}` : t.nadaQueReparar;
+}

@@ -188,6 +188,11 @@ export interface EstadoProcesoProyecto {
   mensaje?: string;
   /** Avisos del último arranque (runtimes que faltan, rangos de versión…). */
   avisos: string[];
+  /**
+   * Avisos de ese arranque que ya no aplican (se instaló la versión que faltaba): el proceso
+   * sigue con lo de antes hasta que se reinicie.
+   */
+  avisosResueltos?: number;
   /** Reinicios seguidos tras caídas (vuelve a 0 tras 60 s encendido). */
   reinicios: number;
   autoIniciar: boolean;
@@ -436,7 +441,21 @@ export class ProcesosProyecto {
   async estados(sitioId: string): Promise<EstadoProcesoProyecto[]> {
     const sitio = (await this.d.leerSitios()).find((s) => s.id === sitioId);
     if (!sitio) throw new ErrorWolf('proyectos.no_existe', `No existe el proyecto ${sitioId}`);
-    return sitio.procesos.map((p) => this.estadoDe(sitio, p));
+    const lista = sitio.procesos.map((p) => this.estadoDe(sitio, p));
+    if (!lista.some((e) => e.avisos.length)) return lista;
+    // Los avisos son una foto del arranque: lo que ya no falta (se instaló después) no se repite
+    // como si faltara; se cuenta aparte para ofrecer reiniciar el proceso.
+    const vivos = await this.d.runtimes.paraProyecto(sitio).then(
+      (r) => new Set(r.avisos.map((a) => sanear(a))),
+      () => null,
+    );
+    if (!vivos) return lista;
+    return lista.map((e) => {
+      const siguen = e.avisos.filter((a) => vivos.has(a));
+      return siguen.length === e.avisos.length
+        ? e
+        : { ...e, avisos: siguen, avisosResueltos: e.avisos.length - siguen.length };
+    });
   }
 
   /**

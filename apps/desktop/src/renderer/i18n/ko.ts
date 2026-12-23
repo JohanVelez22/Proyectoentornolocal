@@ -3225,6 +3225,9 @@ export const ko: TextosParciales = {
       requiereReinicio:
         '프로세스가 실행 중입니다. 명령어, 폴더 또는 포트 변경 사항은 재시작 시 적용됩니다.',
       reinicieAhora: '저장되었습니다. 변경 사항을 적용하려면 프로세스를 껐다가 다시 켜십시오.',
+      resuelto:
+        '시작할 때 없던 항목이 이제 설치되었습니다. 사용하려면 프로세스를 다시 시작하십시오.',
+      reiniciarAhora: '다시 시작',
       guardado: '프로세스가 저장되었습니다',
       errores: {
         comando: '명령어를 입력하십시오',

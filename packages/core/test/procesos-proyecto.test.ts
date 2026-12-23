@@ -395,6 +395,26 @@ describe('iniciar', () => {
     ]);
   });
 
+  it('un aviso que ya no aplica (se instaló lo que faltaba) se quita y se cuenta como resuelto', async () => {
+    const falta = 'El proyecto pide Python 3.12, que no está instalado. Instálelo desde Servicios.';
+    const otro = 'No se pudo leer .python-version. Se ignora.';
+    const a = await armar({ avisos: [falta, otro] });
+    await a.procesos.iniciar('demo', 'vite');
+    expect((await a.procesos.estados('demo'))[0]!.avisos).toEqual([falta, otro]);
+    // Después se instala Python 3.12: la comprobación de ahora ya no lo pide.
+    a.procesos['d'].runtimes.paraProyecto = async () => ({ node: '22.1.0', avisos: [otro] });
+    const [e] = await a.procesos.estados('demo');
+    expect(e!.avisos).toEqual([otro]);
+    expect(e!.avisosResueltos).toBe(1);
+    // Si la comprobación falla, se muestra lo del arranque tal cual.
+    a.procesos['d'].runtimes.paraProyecto = async () => {
+      throw new Error('sin acceso');
+    };
+    const [f] = await a.procesos.estados('demo');
+    expect(f!.avisos).toEqual([falta, otro]);
+    expect(f!.avisosResueltos).toBeUndefined();
+  });
+
   it('sin Node: no llega al supervisor, queda en error con el motivo en el log', async () => {
     const a = await armar({ sinNode: true });
     await expect(a.procesos.iniciar('demo', 'vite')).rejects.toThrow(/No hay Node instalado/);

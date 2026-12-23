@@ -116,7 +116,7 @@ const SITIOS = [
       {
         id: 'uvicorn',
         nombre: 'API (uvicorn)',
-        comando: 'uvicorn app.main:app --reload --port {PUERTO}',
+        comando: ['uvicorn', 'app.main:app', '--reload', '--port', '{PUERTO}'],
         puerto: 8001,
         autoIniciar: true,
         proxy: true,

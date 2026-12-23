@@ -4637,6 +4637,8 @@ export const en: Textos = {
       requiereReinicio:
         'The process is running: command, folder or port changes apply when it restarts.',
       reinicieAhora: 'Saved. Stop and start the process to apply the changes.',
+      resuelto: 'What was missing when it started is now installed: restart the process to use it.',
+      reiniciarAhora: 'Restart',
       guardado: 'Process saved',
       errores: {
         comando: 'Enter the command',

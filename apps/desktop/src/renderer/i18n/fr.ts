@@ -4805,6 +4805,9 @@ export const fr: Textos = {
         'Le processus est en cours d’exécution : les changements de commande, de dossier ou de port s’appliquent à son redémarrage.',
       reinicieAhora:
         'Enregistré. Éteignez et rallumez le processus pour appliquer les changements.',
+      resuelto:
+        'Ce qui manquait au démarrage est maintenant installé : redémarrez le processus pour l’utiliser.',
+      reiniciarAhora: 'Redémarrer',
       guardado: 'Processus enregistré',
       errores: {
         comando: 'Saisissez la commande',
