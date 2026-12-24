@@ -3464,6 +3464,18 @@ export class Nucleo {
   }
 
   /**
+   * El proceso principal entrega su almacén de secretos para la clave del usuario de SOLO LECTURA
+   * del explorador (`lector:<instancia>`). El modo lectura conecta con ese usuario, nunca con el
+   * administrador; sin esto, se rechaza (1.0.1).
+   */
+  fijarSecretosLector(fn: {
+    leer(clave: string): Promise<string | null>;
+    guardar(clave: string, valor: string): Promise<void>;
+  }): void {
+    this.bd.fijarSecretosLector(fn);
+  }
+
+  /**
    * Instalación de PostgreSQL donde vive pgAdmin: la carpeta de la versión y su clave. pgAdmin es
    * el mismo en todas las versiones (viaja en el zip), así que basta con una instalada; se elige la
    * última carpeta. null si no hay ninguna.

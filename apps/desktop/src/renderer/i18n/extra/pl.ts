@@ -746,6 +746,8 @@ export const plExtra: TextosParciales = {
       'bd.explorador_una_sentencia': 'Wykonuj jedną instrukcję na zapis.',
       'bd.explorador_solo_lectura':
         'W trybie odczytu dozwolone są tylko zapytania (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN, TABLE lub VALUES). Aby zmienić dane, użyj trybu zapisu.',
+      'bd.lector_no_disponible':
+        'Nie można otworzyć trybu odczytu: użytkownik tylko do odczytu jest niedostępny.',
       'bd.pgadmin_no_disponible': 'Nie można otworzyć pgAdmin stąd.',
       'bd.pgadmin_clave_perdida':
         'Hasło pgAdmin zostało utracone. Użyj «Zresetuj pgAdmin», aby zacząć od nowa.',

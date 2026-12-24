@@ -6,6 +6,13 @@ import { createHash, randomBytes } from 'node:crypto';
  */
 export const PREFIJO_USUARIO_PROYECTO = 'wolf_u_';
 
+/**
+ * Usuario/rol dedicado de SOLO LECTURA del explorador de datos (QA 1.0.1). WolfCore lo crea en las
+ * instancias que gestiona, con permisos mínimos, para que el modo lectura NO entre con la cuenta de
+ * administrador. El modo escritura sigue con el administrador y confirmación nativa.
+ */
+export const USUARIO_LECTOR = 'wolfcore_lector';
+
 /** Largo máximo de un usuario de MySQL (el límite más estricto de los motores). */
 const MAX_USUARIO = 32;
 

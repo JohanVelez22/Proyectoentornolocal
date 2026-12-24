@@ -1152,6 +1152,8 @@ export const fr: Textos = {
       'bd.explorador_una_sentencia': 'Exécutez une seule instruction par écriture.',
       'bd.explorador_solo_lectura':
         'En mode lecture, seules les requêtes sont autorisées (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN, TABLE ou VALUES). Utilisez le mode écriture pour modifier des données.',
+      'bd.lector_no_disponible':
+        'Impossible d’ouvrir le mode lecture : l’utilisateur en lecture seule est indisponible.',
       'bd.pgadmin_no_disponible': 'pgAdmin ne peut pas être ouvert d’ici.',
       'bd.pgadmin_clave_perdida':
         'Le mot de passe de pgAdmin a été perdu. Utilisez « Réinitialiser pgAdmin » pour recommencer.',

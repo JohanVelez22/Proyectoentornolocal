@@ -744,6 +744,8 @@ export const itExtra: TextosParciales = {
       'bd.explorador_una_sentencia': 'Esegui una sola istruzione per ogni scrittura.',
       'bd.explorador_solo_lectura':
         'In modalità lettura sono consentite solo query (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN, TABLE o VALUES). Usa la modalità scrittura per modificare i dati.',
+      'bd.lector_no_disponible':
+        'Impossibile aprire la modalità lettura: l’utente di sola lettura non è disponibile.',
       'bd.pgadmin_no_disponible': 'Impossibile aprire pgAdmin da qui.',
       'bd.pgadmin_clave_perdida':
         'La password di pgAdmin è andata persa. Usa «Reimposta pgAdmin» per ricominciare.',

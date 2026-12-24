@@ -121,9 +121,14 @@ function armar(motor: Motor, version: string, puerto: number, raiz: string) {
   };
   const servicios = { estados: () => Promise.resolve([estado]) };
   const rutas = new RutasPrueba(path.join(raiz, 'wolf'));
+  const secretosLector = new Map<string, string>();
   const bd = new BasesDeDatos({
     servicios,
     credenciales: { leer: () => Promise.resolve({ clave: CLAVE_ADMIN }) } as never,
+    secretosLector: {
+      leer: (c: string) => Promise.resolve(secretosLector.get(c) ?? null),
+      guardar: (c: string, v: string) => Promise.resolve(void secretosLector.set(c, v)),
+    },
     rutas,
     exec: ejecutorPorDefecto,
   });
@@ -744,9 +749,17 @@ CREATE MATERIALIZED VIEW public.resumen AS SELECT public.anotar('materializada')
           ]) {
             await a.bd.exploradorConsulta('postgresql', 'explorar', ataque).catch(() => undefined);
           }
-          // Lista del modo lectura (QA 1.0.1): el explorador conecta como superusuario, así que se
-          // rechazan ANTES de enviar las funciones que leen ficheros del servidor, cuelgan o tienen
-          // efectos fuera de la transacción READ ONLY. No llegan a ejecutarse (pg_sleep no duerme).
+          // El modo lectura conecta con el usuario dedicado wolfcore_lector, NO con el superusuario
+          // (QA 1.0.1): rol sin superusuario y con pg_read_all_data.
+          const quien = await a.bd.exploradorConsulta(
+            'postgresql',
+            'explorar',
+            "SELECT current_user AS u, current_setting('is_superuser') AS sup",
+          );
+          expect(quien.filas).toEqual([{ u: 'wolfcore_lector', sup: 'off' }]);
+          // Lista del modo lectura (QA 1.0.1): aun con un usuario de solo lectura, se rechazan ANTES
+          // de enviar las funciones que leen ficheros del servidor, cuelgan o tienen efectos fuera de
+          // la transacción READ ONLY (barrera doble). No llegan a ejecutarse (pg_sleep no duerme).
           for (const mala of [
             "SELECT pg_read_file('/etc/hostname')",
             'SELECT pg_sleep(30)',
@@ -1276,6 +1289,9 @@ function suiteMysql(v: 'mysql' | 'mariadb'): void {
         // Ni se creó otra tabla ni se renombró la existente.
         const tablas = await conMy(a, 'explorar', (q) => q('SHOW TABLES'));
         expect(tablas.map((f) => String(Object.values(f)[0]))).toEqual(['t']);
+        // El modo lectura conecta con wolfcore_lector, NO con root (QA 1.0.1): usuario dedicado.
+        const quien = await a.bd.exploradorConsulta(v, 'explorar', 'SELECT CURRENT_USER() AS u');
+        expect(String(quien.filas[0]!.u)).toMatch(/^wolfcore_lector@/);
         // Una lectura legítima sí pasa la lista blanca.
         const lec = await a.bd.exploradorConsulta(v, 'explorar', 'SELECT count(*) AS n FROM t');
         expect(Number(lec.filas[0]!.n)).toBe(2);

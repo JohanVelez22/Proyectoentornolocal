@@ -1100,6 +1100,8 @@ export const es = {
       'bd.explorador_una_sentencia': 'Ejecute una sola sentencia por escritura.',
       'bd.explorador_solo_lectura':
         'En modo lectura solo se permiten consultas (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN, TABLE o VALUES). Use el modo escritura para cambiar datos.',
+      'bd.lector_no_disponible':
+        'No se puede abrir el modo lectura: falta el usuario de solo lectura.',
       'bd.pgadmin_no_disponible': 'pgAdmin no se puede abrir desde aquí.',
       'bd.pgadmin_clave_perdida':
         'Se perdió la contraseña de pgAdmin. Use «Restablecer pgAdmin» para volver a empezar.',

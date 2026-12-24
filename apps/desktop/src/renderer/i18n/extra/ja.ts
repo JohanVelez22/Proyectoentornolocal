@@ -742,6 +742,8 @@ export const jaExtra: TextosParciales = {
       'bd.explorador_una_sentencia': '書き込みは1回につき1文だけ実行してください。',
       'bd.explorador_solo_lectura':
         '読み取りモードではクエリ（SELECT、WITH、SHOW、DESCRIBE、EXPLAIN、TABLE、VALUES）のみ使えます。データを変更するには書き込みモードを使ってください。',
+      'bd.lector_no_disponible':
+        '読み取りモードを開けません：読み取り専用ユーザーを利用できません。',
       'bd.pgadmin_no_disponible': 'ここから pgAdmin を開けません。',
       'bd.pgadmin_clave_perdida':
         'pgAdmin のパスワードが失われました。「pgAdmin をリセット」で最初からやり直してください。',

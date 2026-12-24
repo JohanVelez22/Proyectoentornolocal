@@ -552,6 +552,59 @@ export class ClientePostgres {
     return { usuario, clave };
   }
 
+  /** Versión mayor del servidor (p. ej. 17), desde `server_version_num` (170002 → 17). */
+  async mayorVersionPg(): Promise<number> {
+    const f = await this.filas("SELECT current_setting('server_version_num') AS n");
+    return Math.floor(Number(f[0]?.n ?? 0) / 10000);
+  }
+
+  /**
+   * Rol dedicado de SOLO LECTURA del explorador (QA 1.0.1): `wolfcore_lector`, con LOGIN
+   * NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS y, en PG14+, `IN ROLE
+   * pg_read_all_data`; en PG<14, SELECT por esquema (y por defecto para las tablas futuras). Nunca
+   * cae al superusuario. Idempotente: crea o alterar el rol (reseteando atributos), RETIRA roles
+   * heredados de más y sincroniza la clave (ya hasheada, nunca en claro ni en logs). Debe correr
+   * conectado a `base` (los permisos por esquema y CONNECT son de esa base).
+   */
+  async asegurarRolLector(usuario: string, clave: string, base: string): Promise<void> {
+    validarNombrePg(base);
+    const rol = id(usuario);
+    const existe =
+      (await this.filas('SELECT 1 AS n FROM pg_roles WHERE rolname = $1', [usuario])).length > 0;
+    const verbo = existe ? 'ALTER ROLE' : 'CREATE ROLE';
+    const [orden] = await this.filas(
+      `SELECT format('${verbo} %I LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD %L', $1::text, $2::text) AS s`,
+      [usuario, hashScramSha256(clave)],
+    );
+    await this.filas(String(orden?.s ?? ''));
+    // Si ya existía con roles heredados de más, los retira: queda solo el de lectura.
+    const heredados = (await this.filas(
+      'SELECT g.rolname AS rol FROM pg_auth_members m JOIN pg_roles g ON g.oid = m.roleid JOIN pg_roles u ON u.oid = m.member WHERE u.rolname = $1',
+      [usuario],
+    )) as { rol: string }[];
+    for (const { rol: r } of heredados) {
+      if (r !== 'pg_read_all_data') await this.filas(`REVOKE ${id(String(r))} FROM ${rol}`);
+    }
+    await this.filas(`GRANT CONNECT ON DATABASE ${id(base)} TO ${rol}`);
+    if ((await this.mayorVersionPg()) >= 14) {
+      await this.filas(`GRANT pg_read_all_data TO ${rol}`);
+    } else {
+      // PG < 14 no tiene pg_read_all_data: SELECT por cada esquema no-sistema de la base y por
+      // omisión para las tablas futuras (se reaplica en cada aprovisionamiento).
+      const esquemas = (await this.filas(
+        "SELECT nspname AS n FROM pg_namespace WHERE nspname NOT LIKE 'pg\\_%' AND nspname <> 'information_schema'",
+      )) as { n: string }[];
+      for (const { n } of esquemas) {
+        const esq = id(String(n));
+        await this.filas(`GRANT USAGE ON SCHEMA ${esq} TO ${rol}`);
+        await this.filas(`GRANT SELECT ON ALL TABLES IN SCHEMA ${esq} TO ${rol}`);
+        await this.filas(
+          `ALTER DEFAULT PRIVILEGES IN SCHEMA ${esq} GRANT SELECT ON TABLES TO ${rol}`,
+        );
+      }
+    }
+  }
+
   /**
    * Pasa la base y sus objetos a un rol por base sin login ni privilegios (`wolf_dueno_…`), no al
    * administrador: una función SECURITY DEFINER del esquema nunca corre como superusuario. Luego

@@ -734,6 +734,8 @@ export const ruExtra: TextosParciales = {
       'bd.explorador_una_sentencia': 'Выполняйте по одной инструкции за одну запись.',
       'bd.explorador_solo_lectura':
         'В режиме чтения разрешены только запросы (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN, TABLE или VALUES). Чтобы изменить данные, используйте режим записи.',
+      'bd.lector_no_disponible':
+        'Не удалось открыть режим чтения: пользователь только для чтения недоступен.',
       'bd.pgadmin_no_disponible': 'pgAdmin нельзя открыть отсюда.',
       'bd.pgadmin_clave_perdida':
         'Пароль pgAdmin потерян. Нажмите «Сбросить pgAdmin», чтобы начать заново.',

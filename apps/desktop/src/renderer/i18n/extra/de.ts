@@ -783,6 +783,8 @@ export const deExtra: TextosParciales = {
       'bd.explorador_una_sentencia': 'Führen Sie pro Schreibvorgang nur eine Anweisung aus.',
       'bd.explorador_solo_lectura':
         'Im Lesemodus sind nur Abfragen erlaubt (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN, TABLE oder VALUES). Verwenden Sie den Schreibmodus, um Daten zu ändern.',
+      'bd.lector_no_disponible':
+        'Der Lesemodus kann nicht geöffnet werden: Der Nur-Lese-Benutzer ist nicht verfügbar.',
       'bd.pgadmin_no_disponible': 'pgAdmin kann von hier aus nicht geöffnet werden.',
       'bd.pgadmin_clave_perdida':
         'Das pgAdmin-Passwort ist verloren. Verwenden Sie „pgAdmin zurücksetzen“, um neu zu beginnen.',

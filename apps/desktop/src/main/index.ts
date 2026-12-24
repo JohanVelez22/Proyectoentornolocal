@@ -796,6 +796,12 @@ if (errorCarpetaDatos !== null) {
         return null;
       }
     });
+    // Usuario de SOLO LECTURA del explorador (lector:<instancia>): el modo lectura entra con él, no
+    // con el administrador. El núcleo lee/genera su clave por llamada y nunca la muestra (1.0.1).
+    n.fijarSecretosLector({
+      leer: (clave) => secretos.leer(clave as `lector:${string}`),
+      guardar: (clave, valor) => secretos.guardar(clave as `lector:${string}`, valor),
+    });
     // Credenciales de los túneles con nombre (tunel:<proveedor>:<túnel>): el núcleo las lee al
     // abrir el túnel (también desde el MCP) y las guarda al crearlo; nunca van al renderer.
     n.fijarSecretosTunel(() => ({

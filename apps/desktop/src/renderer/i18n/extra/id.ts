@@ -719,6 +719,8 @@ export const idExtra: TextosParciales = {
       'bd.explorador_una_sentencia': 'Jalankan satu pernyataan per penulisan.',
       'bd.explorador_solo_lectura':
         'Mode baca hanya mengizinkan kueri (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN, TABLE, atau VALUES). Gunakan mode tulis untuk mengubah data.',
+      'bd.lector_no_disponible':
+        'Tidak dapat membuka mode baca: pengguna hanya-baca tidak tersedia.',
       'bd.pgadmin_no_disponible': 'pgAdmin tidak bisa dibuka dari sini.',
       'bd.pgadmin_clave_perdida':
         'Kata sandi pgAdmin hilang. Gunakan «Setel ulang pgAdmin» untuk memulai lagi.',

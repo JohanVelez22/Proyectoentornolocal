@@ -1086,6 +1086,7 @@ export const en: Textos = {
       'bd.explorador_una_sentencia': 'Run a single statement per write.',
       'bd.explorador_solo_lectura':
         'Read mode allows only queries (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN, TABLE or VALUES). Use write mode to change data.',
+      'bd.lector_no_disponible': 'Cannot open read mode: the read-only user is unavailable.',
       'bd.pgadmin_no_disponible': 'pgAdmin can’t be opened from here.',
       'bd.pgadmin_clave_perdida':
         'The pgAdmin password was lost. Use “Reset pgAdmin” to start over.',

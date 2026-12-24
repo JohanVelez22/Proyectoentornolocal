@@ -729,6 +729,8 @@ export const ukExtra: TextosParciales = {
       'bd.explorador_una_sentencia': 'Виконуйте лише одну інструкцію за один запис.',
       'bd.explorador_solo_lectura':
         'У режимі читання дозволені лише запити (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN, TABLE або VALUES). Щоб змінити дані, скористайтеся режимом запису.',
+      'bd.lector_no_disponible':
+        'Не вдалося відкрити режим читання: користувач лише для читання недоступний.',
       'bd.pgadmin_no_disponible': 'pgAdmin не можна відкрити звідси.',
       'bd.pgadmin_clave_perdida':
         'Пароль pgAdmin втрачено. Натисніть «Скинути pgAdmin», щоб почати заново.',

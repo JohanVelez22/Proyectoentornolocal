@@ -60,9 +60,14 @@ function deps(
   fabricas: DepsBasesDeDatos['fabricas'],
   confirmar?: DepsBasesDeDatos['confirmarEscritura'],
 ): DepsBasesDeDatos {
+  const secretos = new Map<string, string>();
   return {
     servicios: { estados: async () => [] },
     credenciales: { leer: async () => ({ usuario: 'u', clave: 'x' }) },
+    secretosLector: {
+      leer: async (c: string) => secretos.get(c) ?? null,
+      guardar: async (c: string, v: string) => void secretos.set(c, v),
+    },
     rutas: new Rutas('C:/tmp/pel-test'),
     exec: async () => ({ codigo: 0, stdout: '', stderr: '' }),
     fabricas,

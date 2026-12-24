@@ -28,6 +28,7 @@ import {
   type ResultadoCrearBasePg,
 } from './clientePostgres';
 import { bloqueEnv, type DatosConexion, type MotorBd } from './env';
+import { USUARIO_LECTOR, generarClaveBd } from './usuarioProyecto';
 import type { InventarioTraslado, NombresTraslado, ResultadoCompletar } from './traslado';
 import {
   leerEsquemaMysql,
@@ -117,6 +118,15 @@ export interface DepsBasesDeDatos {
     instancias?(servicio: MotorBd): Promise<EstadoInstancia[]>;
   };
   credenciales: { leer(id: ClaveCredencial): Promise<Credenciales | null> };
+  /**
+   * Almacén cifrado para la clave del usuario de SOLO LECTURA del explorador (QA 1.0.1). Lo cablea
+   * el proceso principal a `AlmacenSecretos`. Sin esto, el modo lectura no puede usar el usuario de
+   * solo lectura y se rechaza (nunca cae al administrador).
+   */
+  secretosLector?: {
+    leer(clave: string): Promise<string | null>;
+    guardar(clave: string, valor: string): Promise<void>;
+  };
   rutas: Rutas;
   exec: Ejecutor;
   fabricas?: { mysql?: FabricaConexion; postgres?: FabricaConexionPg };
@@ -184,6 +194,14 @@ export class BasesDeDatos {
     this.confirmarEscr = fn;
   }
 
+  /** Almacén cifrado para la clave del usuario de solo lectura, puesto por el proceso principal. */
+  private secretosLectorIny?: DepsBasesDeDatos['secretosLector'];
+
+  /** El proceso principal inyecta aquí su `AlmacenSecretos` para la clave del usuario de lectura. */
+  fijarSecretosLector(fn: NonNullable<DepsBasesDeDatos['secretosLector']>): void {
+    this.secretosLectorIny = fn;
+  }
+
   /**
    * Puerto y credencial de un objetivo encendido. Un motor = su predeterminada; una instancia,
    * la suya (con la forma de una sola instancia, la credencial del servicio).
@@ -242,6 +260,79 @@ export class BasesDeDatos {
       );
     }
     return { host: '127.0.0.1', puerto, usuario: USUARIO[motor], clave: cred.clave, ...extra };
+  }
+
+  /** Instancias (motor+credencial+base) con el usuario de solo lectura ya aprovisionado este proceso. */
+  private readonly lectorListo = new Set<string>();
+
+  /**
+   * Datos de conexión del explorador en modo LECTURA: nunca el administrador, sino el usuario
+   * dedicado de solo lectura (`wolfcore_lector`). Lo aprovisiona (crea o repara, idempotente) en la
+   * instancia que gestiona WolfCore usando la cuenta admin, guarda su clave en el almacén cifrado
+   * (la genera si falta) y devuelve los datos para conectar con ese usuario. Sin almacén de secretos
+   * se rechaza: jamás se cae al administrador (QA 1.0.1).
+   */
+  private async conexionLectura(objetivo: ObjetivoBd, base: string): Promise<DatosConexion> {
+    const secretos = this.secretosLectorIny ?? this.d.secretosLector;
+    if (!secretos) {
+      throw new ErrorWolf(
+        'bd.lector_no_disponible',
+        'No se puede abrir el modo lectura con el usuario de solo lectura.',
+      );
+    }
+    const motor = motorDe(objetivo);
+    const admin = await this.conexion(objetivo);
+    const idInstancia = admin.instancia ?? motor;
+    const claveSecreto = `lector:${idInstancia}`;
+    let clave = await secretos.leer(claveSecreto).catch(() => null);
+    if (!clave) {
+      clave = generarClaveBd();
+      await secretos.guardar(claveSecreto, clave);
+    }
+    const cacheKey = `${motor}:${idInstancia}:${base}`;
+    if (!this.lectorListo.has(cacheKey)) {
+      await this.provisionarLector(motor, base, admin, clave);
+      this.lectorListo.add(cacheKey);
+    }
+    const extra = admin.instancia ? { instancia: admin.instancia } : {};
+    return { host: '127.0.0.1', puerto: admin.puerto, usuario: USUARIO_LECTOR, clave, ...extra };
+  }
+
+  /** Crea o repara (idempotente) el usuario de solo lectura en la instancia, con la cuenta admin. */
+  private async provisionarLector(
+    motor: MotorBd,
+    base: string,
+    admin: DatosConexion,
+    clave: string,
+  ): Promise<void> {
+    if (motor === 'postgresql') {
+      const c = new ClientePostgres(this.d.fabricas?.postgres);
+      try {
+        await c.conectar({
+          host: admin.host,
+          puerto: admin.puerto,
+          usuario: admin.usuario,
+          clave: admin.clave ?? '',
+          base,
+        });
+        await c.asegurarRolLector(USUARIO_LECTOR, clave, base);
+      } finally {
+        await c.cerrar();
+      }
+    } else {
+      const c = new ClienteMysql(this.d.fabricas?.mysql);
+      try {
+        await c.conectar({
+          host: admin.host,
+          puerto: admin.puerto,
+          usuario: admin.usuario,
+          clave: admin.clave ?? '',
+        });
+        await c.asegurarUsuarioLector(USUARIO_LECTOR, clave);
+      } finally {
+        await c.cerrar();
+      }
+    }
   }
 
   async bloqueEnv(
@@ -720,7 +811,7 @@ export class BasesDeDatos {
     base: string,
     fn: (c: ClientePostgres) => Promise<T>,
   ): Promise<T> {
-    const x = await this.conexion(objetivo);
+    const x = await this.conexionLectura(objetivo, base);
     validarNombrePg(base);
     const c = new ClientePostgres(this.d.fabricas?.postgres);
     try {
@@ -749,7 +840,7 @@ export class BasesDeDatos {
     base: string,
     fn: (c: ClienteMysql) => Promise<T>,
   ): Promise<T> {
-    const x = await this.conexion(objetivo);
+    const x = await this.conexionLectura(objetivo, base);
     validarNombreBd(base);
     const c = new ClienteMysql(this.d.fabricas?.mysql);
     try {

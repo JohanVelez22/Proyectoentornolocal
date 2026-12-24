@@ -596,6 +596,7 @@ export const zhExtra: TextosParciales = {
       'bd.explorador_una_sentencia': '每次写入只能执行一条语句。',
       'bd.explorador_solo_lectura':
         '只读模式只允许查询（SELECT、WITH、SHOW、DESCRIBE、EXPLAIN、TABLE 或 VALUES）。要修改数据，请使用写入模式。',
+      'bd.lector_no_disponible': '无法打开只读模式：只读用户不可用。',
       'bd.pgadmin_no_disponible': '无法从这里打开 pgAdmin。',
       'bd.pgadmin_clave_perdida': 'pgAdmin 的密码已丢失。请使用「重置 pgAdmin」重新开始。',
       'herramienta.dbeaver_no_disponible': '无法从这里打开 DBeaver。',

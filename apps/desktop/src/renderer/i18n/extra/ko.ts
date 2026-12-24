@@ -709,6 +709,8 @@ export const koExtra: TextosParciales = {
       'bd.explorador_una_sentencia': '쓰기당 하나의 문만 실행하세요.',
       'bd.explorador_solo_lectura':
         '읽기 모드에서는 조회(SELECT, WITH, SHOW, DESCRIBE, EXPLAIN, TABLE, VALUES)만 허용됩니다. 데이터를 변경하려면 쓰기 모드를 사용하세요.',
+      'bd.lector_no_disponible':
+        '읽기 모드를 열 수 없습니다: 읽기 전용 사용자를 사용할 수 없습니다.',
       'bd.pgadmin_no_disponible': '여기서 pgAdmin을 열 수 없습니다.',
       'bd.pgadmin_clave_perdida':
         'pgAdmin 비밀번호를 잃었습니다. 「pgAdmin 재설정」으로 다시 시작하세요.',

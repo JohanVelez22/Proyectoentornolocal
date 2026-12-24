@@ -56,6 +56,7 @@ export type IdSecreto =
   | `ia:${string}`
   | `voz:${'azure' | 'elevenlabs'}`
   | `bd:${string}`
+  | `lector:${string}`
   | `smtp:${string}`
   | `tunel:${string}`
   | `http:${string}`

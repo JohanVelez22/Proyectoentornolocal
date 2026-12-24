@@ -512,6 +512,24 @@ export class ClienteMysql {
   }
 
   /**
+   * Usuario dedicado de SOLO LECTURA del explorador (QA 1.0.1): `wolfcore_lector`, solo desde
+   * `localhost` y `127.0.0.1` (nunca `'%'`), con `GRANT SELECT, SHOW VIEW ON *.*` y NADA más (sin
+   * FILE, PROCESS, SUPER, EXECUTE…). Idempotente: crea la cuenta si falta, sincroniza la clave y
+   * RETIRA cualquier privilegio de más (REVOKE ALL antes de conceder los dos permisos). Así, aunque
+   * el filtro se apague, el SERVIDOR impide INTO OUTFILE, LOAD_FILE, DROP, GRANT… La clave viaja por
+   * un placeholder (no se concatena ni se loguea).
+   */
+  async asegurarUsuarioLector(usuario: string, clave: string): Promise<void> {
+    for (const host of ['localhost', '127.0.0.1']) {
+      await this.filas(`CREATE USER IF NOT EXISTS ?@'${host}' IDENTIFIED BY ?`, [usuario, clave]);
+      await this.filas(`ALTER USER ?@'${host}' IDENTIFIED BY ?`, [usuario, clave]);
+      await this.filas(`REVOKE ALL PRIVILEGES, GRANT OPTION ON *.* FROM ?@'${host}'`, [usuario]);
+      await this.filas(`GRANT SELECT, SHOW VIEW ON *.* TO ?@'${host}'`, [usuario]);
+    }
+    await this.filas('FLUSH PRIVILEGES');
+  }
+
+  /**
    * Cuenta que figura como DEFINER de las vistas, rutinas y disparadores de una base importada:
    * bloqueada (nadie puede entrar con ella) y con permisos solo sobre `base`.*. Se conserva
    * mientras la base exista (los objetos la nombran).
