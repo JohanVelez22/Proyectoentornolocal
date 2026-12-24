@@ -26,15 +26,15 @@ afterAll(() => {
 });
 
 /** Compila un lanzador cuyo script escribe en `dir`, no en %LOCALAPPDATA%. */
-function compilar(tipo: 'bat' | 'ps1', script: string): string {
-  const local = path.join(dir, `local-${tipo}`);
+function compilar(tipo: 'bat' | 'ps1', script: string, carpeta = `local-${tipo}`): string {
+  const local = path.join(dir, carpeta);
   const fuente = fuenteLanzador({ tipo, nombre: `prueba-${tipo}`, consola: true }).replace(
     'Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)',
     `@"${local}"`,
   );
   const f = path.join(dir, `${tipo}.cs`);
   const s = path.join(dir, `${tipo}.script`);
-  const exe = path.join(dir, `${tipo}.exe`);
+  const exe = path.join(dir, `${tipo}-${carpeta.replace(/[^A-Za-z0-9-]/g, '_')}.exe`);
   writeFileSync(f, fuente);
   writeFileSync(s, script);
   const r = spawnSync(CSC, argumentosCsc({ fuente: f, script: s, salida: exe, consola: true }), {
@@ -82,5 +82,25 @@ describe.skipIf(!hayCsc)('lanzador .exe real (csc.exe)', () => {
     expect(r.status).toBe(5);
     expect(r.stdout).toContain('ARG=[x&echo PWN>marca.txt]');
     expect(readdirSync(trabajo)).not.toContain('marca.txt');
+  });
+
+  // La carpeta del script cuelga de %LOCALAPPDATA%: una cuenta «Juan (casa)» u otra con & ! %
+  // en el nombre debe funcionar igual, sin abrir la puerta a colar órdenes.
+  it.each(['Juan (casa) !', 'Ana & Co', 'Pepe^2 (x)'])(
+    '.bat en una carpeta de usuario «%s»',
+    (carpeta) => {
+      const exe = compilar('bat', '@echo off\r\necho ARG=[%~1]\r\nexit /b 7\r\n', carpeta);
+      const r = spawnSync(exe, ['hola mundo'], { encoding: 'utf8', windowsHide: true });
+      expect(r.stderr).toBe('');
+      expect(r.status).toBe(7);
+      expect(r.stdout).toContain('ARG=[hola mundo]');
+    },
+  );
+
+  it('.bat en una carpeta con %: usa la ruta corta o se niega, nunca expande', () => {
+    const exe = compilar('bat', '@echo off\r\necho ARG=[%~1]\r\nexit /b 7\r\n', 'por%PATH%cien');
+    const r = spawnSync(exe, ['hola'], { encoding: 'utf8', windowsHide: true });
+    expect([7, 87]).toContain(r.status);
+    if (r.status === 7) expect(r.stdout).toContain('ARG=[hola]');
   });
 });

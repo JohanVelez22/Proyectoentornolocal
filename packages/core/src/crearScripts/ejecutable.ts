@@ -57,6 +57,7 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -74,6 +75,10 @@ internal static class Lanzador
     private static readonly bool SinVentana = ${o.consola ? 'false' : 'true'};
     // Caracteres que cmd.exe interpreta aunque vayan entre comillas, o que cierran las comillas.
     private static readonly char[] PeligrososCmd = new char[] { '"', '%', '!', '^', '&', '|', '<', '>', '(', ')', '\\r', '\\n' };
+    // En la ruta del script (siempre entre comillas) solo % y las comillas son un problema.
+    private static readonly char[] PeligrososRuta = new char[] { '"', '%' };
+    private static readonly string AvisoRuta =
+        "WolfCore Dev: la carpeta del script tiene % en su nombre y Windows no da una ruta corta sin ese signo; no se puede ejecutar con seguridad. / The script folder name contains % and no safe short path exists.";
     private static readonly string AvisoArgumento =
         "WolfCore Dev: argumento rechazado. Con un script .bat o .cmd no se admiten \\" % ! ^ & | < > ( ) ni saltos de linea en los argumentos, porque cmd.exe podria ejecutarlos como otra orden. / Argument rejected: .bat/.cmd launchers do not accept \\" % ! ^ & | < > ( ) or line breaks.";
 
@@ -106,13 +111,17 @@ internal static class Lanzador
                         return 87;
                     }
                 }
-                if (ruta.IndexOfAny(PeligrososCmd) >= 0)
+                // La ruta del script va SIEMPRE entre comillas, donde cmd toma ( ) & | < > ^ como
+                // texto: una cuenta «Juan (casa)» funciona. Solo % se expandiría aun entre comillas
+                // (y ! con la expansión retrasada, que /v:off apaga): entonces, la ruta corta 8.3.
+                string rutaCmd = RutaParaCmd(ruta);
+                if (rutaCmd == null)
                 {
-                    if (!SinVentana) Console.Error.WriteLine(AvisoArgumento);
+                    if (!SinVentana) Console.Error.WriteLine(AvisoRuta);
                     return 87;
                 }
                 inicio.FileName = Path.Combine(sistema, "cmd.exe");
-                linea.Append("/d /c \\"").Append(Citar(ruta));
+                linea.Append("/d /v:off /c \\"\\"").Append(rutaCmd).Append('"');
                 foreach (string a in args) linea.Append(' ').Append(Citar(a));
                 linea.Append('"');
             }
@@ -160,6 +169,21 @@ internal static class Lanzador
         string ruta = Path.Combine(carpeta, Nombre + Extension);
         if (!File.Exists(ruta) || !Iguales(File.ReadAllBytes(ruta), datos)) File.WriteAllBytes(ruta, datos);
         return ruta;
+    }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern uint GetShortPathName(string larga, StringBuilder corta, uint tamano);
+
+    // La ruta tal cual si cmd no puede malinterpretarla entre comillas; si tiene % (o comillas),
+    // su forma corta 8.3; null si tampoco esa sirve (volumen sin nombres cortos).
+    private static string RutaParaCmd(string ruta)
+    {
+        if (ruta.IndexOfAny(PeligrososRuta) < 0) return ruta;
+        StringBuilder corta = new StringBuilder(1024);
+        uint n = GetShortPathName(ruta, corta, (uint)corta.Capacity);
+        if (n == 0 || n >= corta.Capacity) return null;
+        string r = corta.ToString();
+        return r.IndexOfAny(PeligrososRuta) < 0 ? r : null;
     }
 
     private static bool Iguales(byte[] a, byte[] b)
