@@ -51,6 +51,7 @@ import {
   claseEscrituraExplorador,
   dividirSentencias,
   esConsultaLecturaMysql,
+  esConsultaLecturaPg,
 } from './sqlPermitido';
 import {
   activarVectorEnBases,
@@ -858,15 +859,18 @@ export class BasesDeDatos {
         'Ejecute una sola sentencia por consulta.',
       );
     }
-    // Lista blanca en MySQL/MariaDB: su DDL hace un COMMIT implícito que cierra la transacción de
-    // solo lectura, así que esa transacción no basta. Se rechaza ANTES de enviar todo lo que no sea
-    // una lectura declarada (DROP/TRUNCATE/CREATE/RENAME/GRANT…); READ ONLY queda de segunda
-    // barrera. En PostgreSQL el DDL sí es transaccional y la transacción READ ONLY lo deshace.
-    if (
-      dialecto === 'mysql' &&
-      sentencias[0] !== undefined &&
-      !esConsultaLecturaMysql(sentencias[0])
-    ) {
+    // Lista del modo lectura: se rechaza ANTES de enviar todo lo que no sea una lectura declarada.
+    // En MySQL/MariaDB el DDL hace un COMMIT implícito que cierra `START TRANSACTION READ ONLY`, así
+    // que esa transacción no basta (DROP/TRUNCATE/CREATE/RENAME/GRANT…). En PostgreSQL el DDL sí es
+    // transaccional, pero el explorador conecta como superusuario y hay funciones (pg_read_file,
+    // pg_sleep, pg_terminate_backend, set_config, COPY … TO/FROM PROGRAM…) que leen ficheros,
+    // cuelgan o tienen efectos fuera de la transacción READ ONLY. En ambos, READ ONLY queda de
+    // segunda barrera (QA 1.0.1).
+    const primera = sentencias[0];
+    const esLectura =
+      primera === undefined ||
+      (dialecto === 'mysql' ? esConsultaLecturaMysql(primera) : esConsultaLecturaPg(primera));
+    if (!esLectura) {
       throw new ErrorWolf(
         'bd.explorador_solo_lectura',
         'En modo lectura solo se permiten consultas (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN, TABLE o VALUES). Use el modo escritura para cambiar datos.',

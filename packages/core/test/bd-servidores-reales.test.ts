@@ -744,6 +744,27 @@ CREATE MATERIALIZED VIEW public.resumen AS SELECT public.anotar('materializada')
           ]) {
             await a.bd.exploradorConsulta('postgresql', 'explorar', ataque).catch(() => undefined);
           }
+          // Lista del modo lectura (QA 1.0.1): el explorador conecta como superusuario, así que se
+          // rechazan ANTES de enviar las funciones que leen ficheros del servidor, cuelgan o tienen
+          // efectos fuera de la transacción READ ONLY. No llegan a ejecutarse (pg_sleep no duerme).
+          for (const mala of [
+            "SELECT pg_read_file('/etc/hostname')",
+            'SELECT pg_sleep(30)',
+            'SELECT pg_terminate_backend(1)',
+            "SELECT set_config('statement_timeout', '0', false)",
+            'SELECT pg_reload_conf()',
+            "COPY t FROM PROGRAM 'echo x'",
+          ]) {
+            await expect(a.bd.exploradorConsulta('postgresql', 'explorar', mala)).rejects.toThrow();
+          }
+          // Una lectura legítima sí pasa la lista.
+          expect(
+            await a.bd.exploradorConsulta(
+              'postgresql',
+              'explorar',
+              'SELECT count(*)::int AS n FROM t',
+            ),
+          ).toMatchObject({ filas: [{ n: 2 }] });
           // La tabla y sus filas siguen intactas.
           expect(await conPg(a, 'explorar', (q) => q('SELECT count(*)::int AS n FROM t'))).toEqual([
             { n: 2 },

@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { esConsultaLecturaMysql, dividirSentencias } from '../src/bd/sqlPermitido';
+import {
+  esConsultaLecturaMysql,
+  esConsultaLecturaPg,
+  dividirSentencias,
+} from '../src/bd/sqlPermitido';
 
 /**
  * Lista blanca del modo lectura del explorador en MySQL/MariaDB (QA 1.0.1). En esos motores el DDL
@@ -84,4 +88,78 @@ describe('esConsultaLecturaMysql: lista blanca del modo lectura (MySQL/MariaDB)'
     expect(sent).toBeDefined();
     expect(esConsultaLecturaMysql(sent!)).toBe(false);
   });
+});
+
+/**
+ * Lista del modo lectura del explorador en PostgreSQL (QA 1.0.1). Aquí el DDL/DML sí es
+ * transaccional y la transacción READ ONLY lo deshace, pero el explorador conecta como superusuario,
+ * así que hay funciones que leen ficheros del servidor (pg_read_file…), cuelgan (pg_sleep) o tienen
+ * efectos fuera de la transacción (pg_terminate_backend, set_config, pg_reload_conf…). Se rechazan
+ * antes de enviar, con una lista específica sobre el código con cadenas y comentarios enmascarados.
+ */
+describe('esConsultaLecturaPg: lista del modo lectura (PostgreSQL)', () => {
+  const lecturas = [
+    'SELECT 1',
+    'select * from t',
+    '   SELECT 1',
+    'WITH x AS (SELECT 1) SELECT * FROM x',
+    'TABLE t',
+    'VALUES (1), (2)',
+    'SHOW statement_timeout',
+    'EXPLAIN SELECT 1',
+    '(SELECT 1) UNION (SELECT 2)',
+    'SELECT * FROM programas',
+    'SELECT dblink_id FROM t',
+  ];
+  for (const s of lecturas) {
+    it(`acepta: ${s}`, () => {
+      expect(esConsultaLecturaPg(s)).toBe(true);
+    });
+  }
+
+  const literales = [
+    "SELECT 'pg_read_file' AS nota",
+    "SELECT nombre FROM t WHERE nombre = 'pg_sleep(5)'",
+    "SELECT c FROM t WHERE c = 'copy x from program ''cmd'''",
+    "SELECT $$pg_read_file('x')$$ AS s",
+  ];
+  for (const s of literales) {
+    it(`acepta (la palabra peligrosa va dentro de un texto o dollar-quote): ${s}`, () => {
+      expect(esConsultaLecturaPg(s)).toBe(true);
+    });
+  }
+
+  const rechazos = [
+    '',
+    'DROP TABLE t',
+    'INSERT INTO t VALUES (1)',
+    'UPDATE t SET a = 1',
+    'DELETE FROM t',
+    'CREATE TABLE z (i int)',
+    'GRANT SELECT ON t TO u',
+    'SET statement_timeout = 0',
+    "COPY t FROM PROGRAM 'curl evil'",
+    "COPY t TO PROGRAM 'cat > x'",
+    "SELECT pg_read_file('/etc/passwd')",
+    "SELECT pg_read_binary_file('/etc/passwd')",
+    "SELECT pg_ls_dir('/')",
+    "SELECT pg_stat_file('/etc/passwd')",
+    "SELECT lo_import('/etc/passwd')",
+    "SELECT lo_export(1, '/tmp/x')",
+    "SELECT * FROM dblink('h', 'SELECT 1') AS t(a int)",
+    "SELECT dblink_exec('h', 'DROP TABLE t')",
+    'SELECT pg_terminate_backend(123)',
+    'SELECT pg_cancel_backend(123)',
+    'SELECT pg_reload_conf()',
+    "SELECT set_config('x', 'y', false)",
+    'SELECT pg_sleep(5)',
+    "SELECT pg_sleep_for('5 seconds')",
+    'SELECT 1 FROM t WHERE x OR pg_sleep(5) IS NULL',
+    'SELECT "pg_sleep"(5)',
+  ];
+  for (const s of rechazos) {
+    it(`rechaza: ${JSON.stringify(s)}`, () => {
+      expect(esConsultaLecturaPg(s)).toBe(false);
+    });
+  }
 });

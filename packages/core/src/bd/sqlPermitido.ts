@@ -357,6 +357,160 @@ export function esConsultaLecturaMysql(sentencia: string): boolean {
   return !PELIGROSO.test(codigo);
 }
 
+/**
+ * Pasa `fn` sobre el código de una sentencia de PostgreSQL con las cadenas y los comentarios
+ * enmascarados, igual que `sobreCodigoMysql` pero con las reglas de PostgreSQL: en una cadena
+ * normal `'…'` la barra invertida NO escapa (standard_conforming_strings), solo `''` duplica la
+ * comilla; `E'…'` sí escapa con `\`; el dollar-quoting `$tag$ … $tag$` deja su interior como texto;
+ * y un identificador entre comillas dobles `"…"` se «desnuda» a su nombre (sin las comillas) para
+ * que `"pg_sleep"(…)` se vea como el código `pg_sleep(…)` y no pase la lista.
+ */
+export function sobreCodigoPg(texto: string, fn: (codigo: string) => string): string {
+  const piezas: string[] = [];
+  const guardar = (p: string): string => `\uE000${piezas.push(p) - 1}\uE000`;
+  let salida = '';
+  let i = 0;
+  const n = texto.length;
+  const palabra = (c: string | undefined): boolean => c !== undefined && /\w/.test(c);
+  while (i < n) {
+    const c = texto[i]!;
+    // Dollar-quoting: $tag$ … $tag$ (tag vacío o un identificador). Su interior no es código.
+    const abre = /^\$(?:[A-Za-z_]\w*)?\$/.exec(texto.slice(i, i + 64));
+    if (abre) {
+      const etiqueta = abre[0];
+      const cierre = texto.indexOf(etiqueta, i + etiqueta.length);
+      const hasta = cierre === -1 ? n : cierre + etiqueta.length;
+      salida += guardar(texto.slice(i, hasta));
+      i = hasta;
+      continue;
+    }
+    // Cadena con escape E'…': la barra invertida escapa; '' también duplica la comilla.
+    if ((c === 'E' || c === 'e') && texto[i + 1] === "'" && !palabra(texto[i - 1])) {
+      let j = i + 2;
+      while (j < n) {
+        if (texto[j] === '\\') {
+          j += 2;
+          continue;
+        }
+        if (texto[j] === "'") {
+          if (texto[j + 1] === "'") {
+            j += 2;
+            continue;
+          }
+          break;
+        }
+        j++;
+      }
+      salida += guardar(texto.slice(i, Math.min(j + 1, n)));
+      i = j + 1;
+      continue;
+    }
+    // Cadena normal '…': la barra invertida NO escapa; solo '' duplica la comilla.
+    if (c === "'") {
+      let j = i + 1;
+      while (j < n) {
+        if (texto[j] === "'") {
+          if (texto[j + 1] === "'") {
+            j += 2;
+            continue;
+          }
+          break;
+        }
+        j++;
+      }
+      salida += guardar(texto.slice(i, Math.min(j + 1, n)));
+      i = j + 1;
+      continue;
+    }
+    // Identificador entre comillas dobles: se desnuda a su nombre (sin comillas) y queda como código.
+    if (c === '"') {
+      let j = i + 1;
+      let dentro = '';
+      while (j < n) {
+        if (texto[j] === '"') {
+          if (texto[j + 1] === '"') {
+            dentro += '"';
+            j += 2;
+            continue;
+          }
+          break;
+        }
+        dentro += texto[j];
+        j++;
+      }
+      salida += dentro;
+      i = j + 1;
+      continue;
+    }
+    // Comentario de línea --…
+    if (c === '-' && texto[i + 1] === '-') {
+      const fin = texto.indexOf('\n', i);
+      const hasta = fin === -1 ? n : fin;
+      salida += guardar(texto.slice(i, hasta));
+      i = hasta;
+      continue;
+    }
+    // Comentario de bloque /* … */ (en PostgreSQL anida; basta con el primer cierre para enmascarar).
+    if (c === '/' && texto[i + 1] === '*') {
+      const fin = texto.indexOf('*/', i + 2);
+      const hasta = fin === -1 ? n : fin + 2;
+      salida += guardar(texto.slice(i, hasta));
+      i = hasta;
+      continue;
+    }
+    salida += c;
+    i++;
+  }
+  return fn(salida).replace(/\uE000(\d+)\uE000/g, (_m, k: string) => piezas[Number(k)] ?? '');
+}
+
+/**
+ * Funciones y construcciones de PostgreSQL que se rechazan en el modo lectura del explorador aunque
+ * la sentencia empiece por una lectura: leen ficheros del servidor (el explorador conecta como
+ * superusuario, así que `pg_read_file` alcanza cualquier fichero del proceso), cuelgan la conexión
+ * (`pg_sleep`) o tienen efectos fuera de la transacción READ ONLY (`pg_terminate_backend`,
+ * `set_config`, `pg_reload_conf`, `COPY … TO/FROM PROGRAM`…). Lista específica para no romper
+ * lecturas legítimas. Las funciones exigen el paréntesis de llamada para no marcar una columna que
+ * se llame igual.
+ */
+const PELIGROSO_PG = new RegExp(
+  [
+    String.raw`\bpg_read_file\s*\(`,
+    String.raw`\bpg_read_binary_file\s*\(`,
+    String.raw`\bpg_ls_dir\s*\(`,
+    String.raw`\bpg_stat_file\s*\(`,
+    String.raw`\blo_import\s*\(`,
+    String.raw`\blo_export\s*\(`,
+    String.raw`\bdblink\w*\s*\(`,
+    String.raw`\bpg_terminate_backend\s*\(`,
+    String.raw`\bpg_cancel_backend\s*\(`,
+    String.raw`\bpg_reload_conf\s*\(`,
+    String.raw`\bset_config\s*\(`,
+    String.raw`\bpg_sleep\w*\s*\(`,
+    String.raw`\bCOPY\b[^;]{0,400}?\b(?:TO|FROM)\s+PROGRAM\b`,
+  ].join('|'),
+  'i',
+);
+
+/**
+ * El modo lectura del explorador en PostgreSQL acepta una sentencia (ya sin comentarios). A
+ * diferencia de MySQL/MariaDB, aquí el DDL/DML es transaccional y la transacción READ ONLY lo
+ * deshace, pero el explorador conecta como superusuario: hay que rechazar ANTES de enviar las
+ * funciones peligrosas (lectura de ficheros, pg_sleep, efectos fuera de la transacción…). Solo se
+ * aceptan lecturas declaradas y se rechaza la lista de PELIGROSO_PG sobre el código enmascarado.
+ */
+export function esConsultaLecturaPg(sentencia: string): boolean {
+  if (!/^[\s(]*(?:SELECT|WITH|SHOW|DESCRIBE|DESC|EXPLAIN|TABLE|VALUES)\b/i.test(sentencia)) {
+    return false;
+  }
+  let codigo = '';
+  sobreCodigoPg(sentencia, (c) => {
+    codigo = c;
+    return c;
+  });
+  return !PELIGROSO_PG.test(codigo);
+}
+
 /* ───────────── Lista de sentencias permitidas ───────────── */
 
 const norm = (s: string): string => s.replace(/\s+/g, ' ').trim().toUpperCase();
