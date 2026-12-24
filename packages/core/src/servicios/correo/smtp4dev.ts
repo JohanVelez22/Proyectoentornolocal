@@ -2,7 +2,7 @@ import { nombreEjecutable } from '../../plataforma/sistema';
 import { DIRECCION_LOCAL, PUERTO_SMTP_POR_DEFECTO, type DefCaptador } from './tipos';
 
 /**
- * smtp4dev (rnwood/smtp4dev): el binario `win-x64` trae su runtime. Opciones verificadas con la
+ * smtp4dev (smtp4dev/smtp4dev): el binario `win-x64` trae su runtime. Opciones verificadas con la
  * 3.16.1: `--bindaddress` + `--allowremoteconnections-` fijan SMTP en loopback, `--urls` la web, y
  * `--imapport=`/`--pop3port=` vacíos apagan IMAP y POP3 (por defecto escucharían en 143 y 110).
  * `AllowedHosts` (filtro de Host de ASP.NET) rechaza con 400 un `Host` ajeno: protege la web de

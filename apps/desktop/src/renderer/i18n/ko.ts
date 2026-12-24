@@ -1707,7 +1707,7 @@ export const ko: TextosParciales = {
       mongodb: { nombre: 'MongoDB', detalle: '문서형 데이터베이스 (mongodb.com)' },
       mongosh: { nombre: 'mongosh', detalle: 'MongoDB 콘솔 (mongodb.com)' },
       mailpit: { nombre: 'Mailpit', detalle: '테스트 메일 (github.com/axllent)' },
-      smtp4dev: { nombre: 'smtp4dev', detalle: '테스트 메일 (github.com/rnwood)' },
+      smtp4dev: { nombre: 'smtp4dev', detalle: '테스트 메일 (github.com/smtp4dev)' },
       inbucket: { nombre: 'Inbucket', detalle: '테스트 메일 (github.com/inbucket)' },
       papercut: {
         nombre: 'Papercut SMTP',

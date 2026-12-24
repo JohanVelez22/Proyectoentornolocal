@@ -1512,7 +1512,7 @@ export const zh: TextosParciales = {
       mongodb: { nombre: 'MongoDB', detalle: '文档数据库 (mongodb.com)' },
       mongosh: { nombre: 'mongosh', detalle: 'MongoDB 命令行工具 (mongodb.com)' },
       mailpit: { nombre: 'Mailpit', detalle: '测试邮件服务器 (github.com/axllent)' },
-      smtp4dev: { nombre: 'smtp4dev', detalle: '测试邮件服务器 (github.com/rnwood)' },
+      smtp4dev: { nombre: 'smtp4dev', detalle: '测试邮件服务器 (github.com/smtp4dev)' },
       inbucket: { nombre: 'Inbucket', detalle: '测试邮件服务器 (github.com/inbucket)' },
       papercut: {
         nombre: 'Papercut SMTP',

@@ -2561,7 +2561,7 @@ export const en: Textos = {
       mongodb: { nombre: 'MongoDB', detalle: 'Document database (mongodb.com)' },
       mongosh: { nombre: 'mongosh', detalle: 'MongoDB shell (mongodb.com)' },
       mailpit: { nombre: 'Mailpit', detalle: 'Test mail (github.com/axllent)' },
-      smtp4dev: { nombre: 'smtp4dev', detalle: 'Test mail (github.com/rnwood)' },
+      smtp4dev: { nombre: 'smtp4dev', detalle: 'Test mail (github.com/smtp4dev)' },
       inbucket: { nombre: 'Inbucket', detalle: 'Test mail (github.com/inbucket)' },
       papercut: { nombre: 'Papercut SMTP', detalle: 'Test mail (github.com/ChangemakerStudios)' },
       ollama: { nombre: 'Ollama', detalle: 'Local AI (ollama.com)' },

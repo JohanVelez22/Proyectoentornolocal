@@ -282,7 +282,9 @@ export const fuenteMailpit = fuenteGithub({
  */
 export const fuenteSmtp4dev = fuenteGithub({
   servicio: 'smtp4dev',
-  dueno: 'rnwood',
+  // El repositorio se transfirió de `rnwood/smtp4dev` a `smtp4dev/smtp4dev` (los
+  // `browser_download_url` llevan el nuevo dueño; el antiguo solo redirige). 1.0.1.
+  dueno: 'smtp4dev',
   repo: 'smtp4dev',
   asset: (v) => `Rnwood.Smtp4dev-win-x64-${v}.zip`,
   formato: 'zip',

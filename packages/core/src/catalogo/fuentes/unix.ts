@@ -237,7 +237,8 @@ export const FUENTES_UNIX: Partial<Record<ServicioInstalable, FuenteVersiones>> 
   }),
   smtp4dev: fuenteGithub({
     servicio: 'smtp4dev',
-    dueno: 'rnwood',
+    // Repositorio transferido a `smtp4dev/smtp4dev` (antes `rnwood/smtp4dev`). 1.0.1.
+    dueno: 'smtp4dev',
     repo: 'smtp4dev',
     ejecutable: 'Rnwood.Smtp4dev',
     soloUltima: true,

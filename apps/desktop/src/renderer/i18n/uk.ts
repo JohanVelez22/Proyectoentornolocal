@@ -1710,7 +1710,7 @@ export const uk: TextosParciales = {
       mongodb: { nombre: 'MongoDB', detalle: 'Документна база даних (mongodb.com)' },
       mongosh: { nombre: 'mongosh', detalle: 'Консоль MongoDB (mongodb.com)' },
       mailpit: { nombre: 'Mailpit', detalle: 'Тестова пошта (github.com/axllent)' },
-      smtp4dev: { nombre: 'smtp4dev', detalle: 'Тестова пошта (github.com/rnwood)' },
+      smtp4dev: { nombre: 'smtp4dev', detalle: 'Тестова пошта (github.com/smtp4dev)' },
       inbucket: { nombre: 'Inbucket', detalle: 'Тестова пошта (github.com/inbucket)' },
       papercut: {
         nombre: 'Papercut SMTP',

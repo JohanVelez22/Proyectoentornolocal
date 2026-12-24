@@ -1643,7 +1643,7 @@ export const hi: TextosParciales = {
       mongodb: { nombre: 'MongoDB', detalle: 'डॉक्यूमेंट डेटाबेस (mongodb.com)' },
       mongosh: { nombre: 'mongosh', detalle: 'MongoDB कंसोल (mongodb.com)' },
       mailpit: { nombre: 'Mailpit', detalle: 'परीक्षण ईमेल (github.com/axllent)' },
-      smtp4dev: { nombre: 'smtp4dev', detalle: 'परीक्षण ईमेल (github.com/rnwood)' },
+      smtp4dev: { nombre: 'smtp4dev', detalle: 'परीक्षण ईमेल (github.com/smtp4dev)' },
       inbucket: { nombre: 'Inbucket', detalle: 'परीक्षण ईमेल (github.com/inbucket)' },
       papercut: {
         nombre: 'Papercut SMTP',

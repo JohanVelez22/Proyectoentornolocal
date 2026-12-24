@@ -1752,7 +1752,7 @@ export const ja: TextosParciales = {
       mongodb: { nombre: 'MongoDB', detalle: 'ドキュメントデータベース (mongodb.com)' },
       mongosh: { nombre: 'mongosh', detalle: 'MongoDB シェル (mongodb.com)' },
       mailpit: { nombre: 'Mailpit', detalle: 'テストメール (github.com/axllent)' },
-      smtp4dev: { nombre: 'smtp4dev', detalle: 'テストメール (github.com/rnwood)' },
+      smtp4dev: { nombre: 'smtp4dev', detalle: 'テストメール (github.com/smtp4dev)' },
       inbucket: { nombre: 'Inbucket', detalle: 'テストメール (github.com/inbucket)' },
       papercut: {
         nombre: 'Papercut SMTP',

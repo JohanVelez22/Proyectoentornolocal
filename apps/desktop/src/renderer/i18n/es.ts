@@ -2585,7 +2585,7 @@ export const es = {
       mongodb: { nombre: 'MongoDB', detalle: 'Base de datos de documentos (mongodb.com)' },
       mongosh: { nombre: 'mongosh', detalle: 'Consola de MongoDB (mongodb.com)' },
       mailpit: { nombre: 'Mailpit', detalle: 'Correo de prueba (github.com/axllent)' },
-      smtp4dev: { nombre: 'smtp4dev', detalle: 'Correo de prueba (github.com/rnwood)' },
+      smtp4dev: { nombre: 'smtp4dev', detalle: 'Correo de prueba (github.com/smtp4dev)' },
       inbucket: { nombre: 'Inbucket', detalle: 'Correo de prueba (github.com/inbucket)' },
       papercut: {
         nombre: 'Papercut SMTP',

@@ -1772,7 +1772,7 @@ export const pl: TextosParciales = {
       mongodb: { nombre: 'MongoDB', detalle: 'Dokumentowa baza danych (mongodb.com)' },
       mongosh: { nombre: 'mongosh', detalle: 'Konsola MongoDB (mongodb.com)' },
       mailpit: { nombre: 'Mailpit', detalle: 'Poczta testowa (github.com/axllent)' },
-      smtp4dev: { nombre: 'smtp4dev', detalle: 'Poczta testowa (github.com/rnwood)' },
+      smtp4dev: { nombre: 'smtp4dev', detalle: 'Poczta testowa (github.com/smtp4dev)' },
       inbucket: { nombre: 'Inbucket', detalle: 'Poczta testowa (github.com/inbucket)' },
       papercut: {
         nombre: 'Papercut SMTP',

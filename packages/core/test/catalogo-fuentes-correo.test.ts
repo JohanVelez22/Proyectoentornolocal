@@ -12,7 +12,7 @@ import { FUENTES_VERSIONES } from '../src/catalogo/vivo';
 import { CAPTADORES_DESCARTADOS } from '../src/servicios/correo/captadores';
 import { fetchFalso, fixture, HOY, type Ruta } from './catalogo-falso';
 
-const URL_SMTP4DEV = 'https://api.github.com/repos/rnwood/smtp4dev/releases/latest';
+const URL_SMTP4DEV = 'https://api.github.com/repos/smtp4dev/smtp4dev/releases/latest';
 const URL_INBUCKET = 'https://api.github.com/repos/inbucket/inbucket/releases?per_page=10';
 const URL_PAPERCUT =
   'https://api.github.com/repos/ChangemakerStudios/Papercut-SMTP/releases?per_page=10';
@@ -36,7 +36,7 @@ describe('fuentes de los captadores de correo (D21)', () => {
     expect(v[0]).toMatchObject({
       servicio: 'smtp4dev',
       version: '3.16.1',
-      url: 'https://github.com/rnwood/smtp4dev/releases/download/3.16.1/Rnwood.Smtp4dev-win-x64-3.16.1.zip',
+      url: 'https://github.com/smtp4dev/smtp4dev/releases/download/3.16.1/Rnwood.Smtp4dev-win-x64-3.16.1.zip',
       huella: {
         algoritmo: 'sha256',
         valor: '0c69374d909ab7b61312f8c4edce4da46474d6dd4f25e289fe1d61643e62a3a1',
