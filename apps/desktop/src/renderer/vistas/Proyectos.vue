@@ -8,9 +8,10 @@ import {
   Search,
 } from '@vicons/ionicons5';
 import { NButton, NIcon, NInput, NModal } from 'naive-ui';
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { ResultadoAplicar, Sitio } from '../../shared/api';
 import AgregarProyecto from '../componentes/AgregarProyecto.vue';
+import { alSalirDeProyectos } from '../utilidades/proyectosPlegado';
 import AsistenteImportar from '../componentes/AsistenteImportar.vue';
 import AsistenteImportarProyecto from '../componentes/AsistenteImportarProyecto.vue';
 import DialogoRevision from '../componentes/DialogoRevision.vue';
@@ -247,6 +248,8 @@ watch(
   () => void https.cargar(),
 );
 
+// Al irse a otra sección, la tarjeta que solo se abrió (sin usarla) vuelve plegada.
+onBeforeUnmount(alSalirDeProyectos);
 onMounted(() => {
   limpiarVistaAntigua();
   // Para el selector de PHP y para saber si el túnel se puede abrir.

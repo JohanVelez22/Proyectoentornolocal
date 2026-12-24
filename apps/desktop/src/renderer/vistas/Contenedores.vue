@@ -22,6 +22,17 @@ import EnlaceManual from '../componentes/EnlaceManual.vue';
 
 const t = textos.contenedores;
 const tv = textos.estadosVacios;
+/**
+ * El aviso sin contenedores nombra la orden del motor en uso (23-dic): con Podman decía «docker
+ * run». Las órdenes no se traducen, así que basta con cambiarlas en el texto de cada idioma.
+ */
+const textoVacio = computed(() =>
+  tienda.motor === 'podman'
+    ? tv.contenedoresVacio.texto
+        .replaceAll('docker run', 'podman run')
+        .replaceAll('docker compose', 'podman compose')
+    : tv.contenedoresVacio.texto,
+);
 const tg = textos.p3.contenedores;
 const tienda = useContenedores();
 const { ejecutar, ocupado } = useAccion();
@@ -246,7 +257,7 @@ function registros(c: Contenedor): void {
           marco
           :icono="Cube"
           :titulo="tv.contenedoresVacio.titulo"
-          :texto="tv.contenedoresVacio.texto"
+          :texto="textoVacio"
         >
           <NButton
             type="primary"

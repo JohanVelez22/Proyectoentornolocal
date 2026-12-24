@@ -180,6 +180,24 @@ export function botonesPrincipales(r: TemaResuelto): Record<string, string> {
 }
 
 /**
+ * Botones neutros (sin `type`: Cancelar, Cerrar, Volver, Más…). Naive les pone el acento al pasar el
+ * ratón, al pulsar y con el foco, y entonces «Cerrar» se confundía con el «Guardar» de al lado
+ * (23-dic). Aquí siguen neutros: el texto principal del tema y un borde más marcado; el tinte al
+ * pasar el ratón sale de `estilos.css` con su propio color. El foco del teclado conserva su anillo
+ * del acento (`:focus-visible`).
+ */
+export function botonesNeutros(r: TemaResuelto): Record<string, string> {
+  const fuerte = `1px solid ${fundir(r.texto, r.oscuro ? 0.5 : 0.45, tarjetaSolida(r))}`;
+  const res: Record<string, string> = {};
+  for (const e of ['Hover', 'Pressed', 'Focus']) {
+    res[`textColor${e}`] = r.texto;
+    res[`textColorGhost${e}`] = r.texto;
+    res[`border${e}`] = fuerte;
+  }
+  return res;
+}
+
+/**
  * Etiquetas neutras (`NTag` sin tipo: el marco, el puerto, la rama, «Sin preparar»…). Naive les pone
  * un gris fijo casi negro, igual en los 31 temas; aquí llevan un tinte del acento sobre la tarjeta,
  * un borde fino del mismo tono y el texto principal del tema, que sigue en AA
@@ -369,6 +387,7 @@ export function temaDe(
       paddingMedium: '0 10px',
       ...botonesPrincipales(r),
       ...textoBotonesSinRelleno(r),
+      ...botonesNeutros(r),
       // Los botones "secundarios" y las etiquetas tiñen su fondo con el color del tipo: con menos
       // tinte el texto del mismo color llega a 4.5:1 (con el 16 % de Naive se quedaba en 3.5–4.1:1).
       colorOpacitySecondary: oscuro ? '0.07' : '0.05',

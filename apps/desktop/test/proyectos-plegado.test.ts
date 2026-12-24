@@ -2,8 +2,12 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
+  abiertaActual,
   ALTO_TARJETA_PLEGADA,
+  alSalirDeProyectos,
   alternarAbierta,
+  alternarTarjeta,
+  marcarUsada,
   CLAVE_ABIERTA,
   guardarAbierta,
   leerAbierta,
@@ -128,5 +132,45 @@ describe('Proyectos: una sola acción principal', () => {
       barra.indexOf('@click="nuevo"'),
     );
     expect(agregar).toContain('ghost');
+  });
+});
+
+describe('tarjeta abierta al volver a Proyectos (23-dic)', () => {
+  it('abierta y sin usar: al salir se pliega', () => {
+    alternarTarjeta('demo');
+    expect(abiertaActual.value).toBe('demo');
+    alSalirDeProyectos();
+    expect(abiertaActual.value).toBeNull();
+  });
+
+  it('abierta y usada (p. ej. para ir a su base): sigue abierta, y la siguiente visita empieza de cero', () => {
+    alternarTarjeta('demo');
+    marcarUsada('demo');
+    alSalirDeProyectos();
+    expect(abiertaActual.value).toBe('demo');
+    // Vuelve, no hace nada y se va otra vez: ahora sí se pliega.
+    alSalirDeProyectos();
+    expect(abiertaActual.value).toBeNull();
+  });
+
+  it('usar otra tarjeta (plegada) no cuenta para la abierta', () => {
+    alternarTarjeta('demo');
+    marcarUsada('otra');
+    alSalirDeProyectos();
+    expect(abiertaActual.value).toBeNull();
+  });
+
+  it('la tarjeta lo marca con cualquier control salvo «Detalles», y la vista avisa al salir', () => {
+    const tarjeta = readFileSync(
+      path.join(__dirname, '..', 'src', 'renderer', 'componentes', 'TarjetaProyecto.vue'),
+      'utf8',
+    );
+    expect(tarjeta).toContain('@click.capture="usoTarjeta"');
+    expect(tarjeta).toContain("el.closest('.detalles')");
+    const vista = readFileSync(
+      path.join(__dirname, '..', 'src', 'renderer', 'vistas', 'Proyectos.vue'),
+      'utf8',
+    );
+    expect(vista).toContain('onBeforeUnmount(alSalirDeProyectos)');
   });
 });

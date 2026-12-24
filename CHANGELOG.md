@@ -23,6 +23,9 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 - Proyectos › Versiones: una versión fijada que no está instalada lo dice, y «Aplicar» explica por qué no se puede pulsar.
 - Seguridad: el Chat y «Editar con IA» quitan también los secretos que van dentro de una dirección (webhooks de Slack y Discord, tokens de GitLab).
 - Proyectos: el botón «Reparar todo» aparece siempre que hay algo que arreglar, no solo cuando falta una versión: también si un servicio que el proyecto usa está apagado (su base de datos, su PHP, Nginx…) o si uno de sus procesos se paró o falló. Al pasar el ratón dice qué hará.
+- Botones: «Cancelar», «Cerrar», «Volver» y los demás botones neutros ya no se pintan del color principal al pasar el ratón; así no se confunden con «Guardar» o con la acción principal de al lado.
+- Proyectos: si abre el detalle de un proyecto y se va a otra sección sin usar nada de él, al volver lo encuentra plegado; si lo usó (por ejemplo, para ir a su base de datos), sigue abierto para seguir donde estaba.
+- Contenedores: con Podman, el aviso «No hay contenedores» dice «podman run» en vez de «docker run».
 - Más herramientas ofrecen «Pedir ayuda a Zen-Pas» cuando algo falla: archivo hosts, configuración de Nginx, Ediciones de Windows, Limpieza del disco, Terminal remota, WSL, modelos de IA y la guía de la nube.
 - Capturar pantalla: al elegir Región, Ventana o Pantalla completa ya no se ve la herramienta un instante antes.
 - Proyectos: el aviso de una versión que falta lleva a «Reparar todo», que la instala, en vez de repetir un botón aparte.

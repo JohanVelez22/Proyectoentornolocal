@@ -55,7 +55,29 @@ const almacenVentana = (): AlmacenAbierta | undefined => {
 };
 export const abiertaActual = ref<string | null>(leerAbierta(almacenVentana()));
 
+/**
+ * Si se usó algo de la tarjeta abierta (23-dic): un botón, un enlace, un campo. Al salir de
+ * Proyectos sin haberla usado, la tarjeta se pliega; si se usó (por ejemplo, para ir a su base de
+ * datos), sigue abierta al volver, para seguir donde estaba.
+ */
+let usada = false;
+
 export function alternarTarjeta(id: string): void {
   abiertaActual.value = alternarAbierta(abiertaActual.value, id);
+  usada = false;
   guardarAbierta(almacenVentana(), abiertaActual.value);
+}
+
+/** Algo de la tarjeta `id` se usó; solo cuenta si es la abierta. */
+export function marcarUsada(id: string): void {
+  if (abiertaActual.value === id) usada = true;
+}
+
+/** Al salir de Proyectos: pliega la tarjeta que se abrió y no se usó. La próxima visita empieza de cero. */
+export function alSalirDeProyectos(): void {
+  if (!usada && abiertaActual.value !== null) {
+    abiertaActual.value = null;
+    guardarAbierta(almacenVentana(), null);
+  }
+  usada = false;
 }

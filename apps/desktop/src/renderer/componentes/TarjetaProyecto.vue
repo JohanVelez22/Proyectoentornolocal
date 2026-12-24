@@ -98,7 +98,7 @@ import SeccionSandboxSitio from './SeccionSandboxSitio.vue';
 import SeccionTopologiaSitio from './SeccionTopologiaSitio.vue';
 import SeccionBaseProyecto from './SeccionBaseProyecto.vue';
 import { destinoIa } from '../rutas';
-import { abiertaActual, alternarTarjeta } from '../utilidades/proyectosPlegado';
+import { abiertaActual, alternarTarjeta, marcarUsada } from '../utilidades/proyectosPlegado';
 
 const props = defineProps<{ sitio: Sitio }>();
 const emit = defineEmits<{
@@ -150,6 +150,23 @@ function clicCuerpo(e: MouseEvent): void {
   if (objetivo?.closest('a, button, input, select, textarea, [role="button"], [tabindex]')) return;
   if (window.getSelection()?.toString()) return;
   alternar();
+}
+
+/**
+ * Usar algo de la tarjeta (un botón, un enlace, un campo; no «Detalles» ni el texto que la pliega)
+ * hace que siga abierta al volver a Proyectos.
+ */
+const INTERACTIVO =
+  'a, button, input, select, textarea, [role="button"], [role="switch"], [role="tab"], [role="menuitem"]';
+/** Escribir en un campo de la tarjeta también cuenta. */
+function usoCampo(e: FocusEvent): void {
+  if ((e.target as HTMLElement | null)?.closest('input, textarea, select')) usoTarjeta(e);
+}
+function usoTarjeta(e: Event): void {
+  const objetivo = e.target as HTMLElement | null;
+  const el = objetivo?.closest(INTERACTIVO);
+  if (!el || el.closest('.detalles')) return;
+  marcarUsada(props.sitio.id);
 }
 
 const nginx = computed(() => servicios.porId['nginx']);
@@ -612,6 +629,8 @@ function abrirCarpeta(): void {
     class="fila wc-tarjeta-tema wc-tarjeta-tema--fija"
     :class="{ reales: sitio.datosReales }"
     :data-foco="`sitio:${sitio.id}`"
+    @click.capture="usoTarjeta"
+    @focusin="usoCampo"
   >
     <div class="principal">
       <EstadoPunto :estado="estado.punto" :etiqueta="estado.etiqueta" solo-punto class="punto" />

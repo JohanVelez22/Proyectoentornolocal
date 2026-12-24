@@ -22,6 +22,10 @@ Reglas:
 
 - **Nada va de color sólido** (20 de diciembre). La acción principal es el mismo contorno con el
   fondo apenas teñido de su color («cristal»); donde abajo se dice «rellena» se refiere a eso.
+- **Los neutros siguen neutros al pasar el ratón** (23 de diciembre): Cancelar, Cerrar o Volver
+  aclaran su texto y su borde, pero no toman el acento; si no, «Cerrar» se confundía con el
+  «Guardar» de al lado. El foco del teclado sí lleva el anillo del acento. Lo vigila
+  `botones-neutros-tema.test.ts`.
 - **Dos botones seguidos nunca llevan el mismo color.** Si coinciden por su función, uno pasa al
   color siguiente que también le corresponda. Lo vigila `botones-vecinos-distintos.test.ts`.
 - **Elegir una opción entre varias se hace con `componentes/Segmentos.vue`**, también en las
