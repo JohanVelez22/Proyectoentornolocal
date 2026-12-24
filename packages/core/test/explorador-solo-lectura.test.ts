@@ -63,6 +63,9 @@ describe('esConsultaLecturaMysql: lista blanca del modo lectura (MySQL/MariaDB)'
     'SELECT SLEEP(5)',
     "SELECT BENCHMARK(1000000, MD5('a'))",
     'SELECT * FROM t WHERE a = 1 OR SLEEP(5)',
+    "SELECT GET_LOCK('x', 10)",
+    "SELECT RELEASE_LOCK('x')",
+    'SELECT RELEASE_ALL_LOCKS()',
   ];
   for (const s of noLecturas) {
     it(`rechaza: ${s || '(vacío)'}`, () => {
@@ -74,6 +77,7 @@ describe('esConsultaLecturaMysql: lista blanca del modo lectura (MySQL/MariaDB)'
     "SELECT 'into outfile' AS nota",
     "SELECT nombre FROM t WHERE nombre = 'sleep(5)'",
     "SELECT * FROM t WHERE texto = 'load_file(x)'",
+    "SELECT * FROM t WHERE texto = 'get_lock(x)'",
   ];
   for (const s of lecturasConLiteral) {
     it(`acepta (la palabra peligrosa va dentro de un texto): ${s}`, () => {
