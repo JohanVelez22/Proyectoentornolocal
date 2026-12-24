@@ -587,6 +587,13 @@ export {
 export * from './proyectos/reverb';
 export * from './revision/tipos';
 export { RevisionSitios } from './revision/revision';
+export * from './auditoria/tipos';
+export {
+  analizarArchivo as analizarArchivoAuditoria,
+  envVersionado,
+  REGLAS_ESTATICAS,
+} from './auditoria/estaticas';
+export { auditar } from './auditoria/auditoria';
 export * from './clientehttp/tipos';
 export { ClienteHttp, type DepsClienteHttp, type SecretosHttp } from './clientehttp/cliente';
 export {
