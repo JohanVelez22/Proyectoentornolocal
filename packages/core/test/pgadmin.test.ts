@@ -50,7 +50,11 @@ describe('estadoPgAdmin', () => {
 
   it('Linux con pgadmin4 en el PATH: sistema, con su ruta', async () => {
     const e = await estadoPgAdmin(
-      deps({ sistema: 'linux', binPostgres: null, enPath: () => Promise.resolve('/usr/bin/pgadmin4') }),
+      deps({
+        sistema: 'linux',
+        binPostgres: null,
+        enPath: () => Promise.resolve('/usr/bin/pgadmin4'),
+      }),
     );
     expect(e.estado).toBe('sistema');
     if (e.estado === 'sistema') expect(e.ruta).toBe('/usr/bin/pgadmin4');
