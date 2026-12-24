@@ -114,30 +114,49 @@ describe('extraerZip', () => {
     await expect(extraerZip(archivo, path.join(dir, 'salida'))).rejects.toThrow();
   });
 
-  it('extrae también los paquetes .asar (pgAdmin 4 viene en el zip de PostgreSQL)', async () => {
+  it('extrae los paquetes .asar sin tocar el interruptor global process.noAsar', async () => {
     // El zip de PostgreSQL de EnterpriseDB trae pgAdmin 4 (una app de Electron) con, por ejemplo,
     // runtime/resources/default_app.asar. Dentro de Electron, `fs` trata cualquier ruta con un
-    // tramo "*.asar" como un paquete y escribirla falla ("Invalid package"); por eso la extracción
-    // activa `process.noAsar` alrededor de cada escritura (y lo restaura). Así pgAdmin queda entero.
-    const archivo = path.join(dir, 'pg.zip');
-    writeFileSync(
-      archivo,
-      zipDeflate({
-        'pgsql/bin/postgres.exe': 'pg',
-        'pgsql/pgAdmin 4/runtime/resources/default_app.asar': 'asar',
-        'pgsql/pgAdmin 4/runtime/resources/App.ASAR/dentro.txt': 'x',
-        'pgsql/pgAdmin 4/runtime/resources/app.asar.unpacked/ok.txt': 'ok',
-      }),
-    );
-    const destino = path.join(dir, 'salida');
-    await extraerZip(archivo, destino);
-    const res = path.join(destino, 'pgsql', 'pgAdmin 4', 'runtime', 'resources');
-    expect(readFileSync(path.join(destino, 'pgsql', 'bin', 'postgres.exe'), 'utf8')).toBe('pg');
-    expect(readFileSync(path.join(res, 'default_app.asar'), 'utf8')).toBe('asar');
-    expect(readFileSync(path.join(res, 'App.ASAR', 'dentro.txt'), 'utf8')).toBe('x');
-    expect(readFileSync(path.join(res, 'app.asar.unpacked', 'ok.txt'), 'utf8')).toBe('ok');
-    // `process.noAsar` queda como estaba (lo restaura un finally).
-    expect((process as { noAsar?: boolean }).noAsar ?? false).toBe(false);
+    // tramo "*.asar" como un paquete y escribirla falla ("Invalid package"); la extracción las
+    // escribe con `original-fs`, SIN activar el interruptor global `process.noAsar` (que se quedaba
+    // activo durante los await y podía romper una carga perezosa del app.asar del proceso principal).
+    const proc = process as { noAsar?: boolean };
+    const previo = proc.noAsar;
+    let seActivo = false;
+    Object.defineProperty(process, 'noAsar', {
+      configurable: true,
+      get: () => previo,
+      set: (v: boolean) => {
+        if (v) seActivo = true;
+      },
+    });
+    try {
+      const archivo = path.join(dir, 'pg.zip');
+      writeFileSync(
+        archivo,
+        zipDeflate({
+          'pgsql/bin/postgres.exe': 'pg',
+          'pgsql/pgAdmin 4/runtime/resources/default_app.asar': 'asar',
+          'pgsql/pgAdmin 4/runtime/resources/App.ASAR/dentro.txt': 'x',
+          'pgsql/pgAdmin 4/runtime/resources/app.asar.unpacked/ok.txt': 'ok',
+        }),
+      );
+      const destino = path.join(dir, 'salida');
+      await extraerZip(archivo, destino);
+      const res = path.join(destino, 'pgsql', 'pgAdmin 4', 'runtime', 'resources');
+      expect(readFileSync(path.join(destino, 'pgsql', 'bin', 'postgres.exe'), 'utf8')).toBe('pg');
+      expect(readFileSync(path.join(res, 'default_app.asar'), 'utf8')).toBe('asar');
+      expect(readFileSync(path.join(res, 'App.ASAR', 'dentro.txt'), 'utf8')).toBe('x');
+      expect(readFileSync(path.join(res, 'app.asar.unpacked', 'ok.txt'), 'utf8')).toBe('ok');
+      // El arreglo no usa el interruptor global en ningún momento.
+      expect(seActivo).toBe(false);
+    } finally {
+      Object.defineProperty(process, 'noAsar', {
+        configurable: true,
+        writable: true,
+        value: previo,
+      });
+    }
   });
 
   it('no escribe un .asar fuera del destino (sigue el control de zip-slip)', async () => {

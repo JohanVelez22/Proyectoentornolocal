@@ -1,14 +1,33 @@
-import { createWriteStream } from 'node:fs';
-import { chmod, mkdir } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import yauzl from 'yauzl';
 import { ErrorWolf } from '../errores';
 
-/** true si algún tramo de la ruta termina en ".asar" (sin distinguir mayúsculas). */
-function esAsar(nombre: string): boolean {
-  return nombre.split('/').some((tramo) => /\.asar$/i.test(tramo));
+/**
+ * `original-fs` es el `fs` de Electron SIN la intercepción de paquetes .asar: con él una entrada
+ * cuyo nombre lleve un tramo "*.asar" (pgAdmin 4, dentro del zip de PostgreSQL, trae varias) se
+ * escribe como bytes normales. Así no hace falta el interruptor global `process.noAsar`, que se
+ * quedaba activo durante los `await` del flujo y podía romper cualquier carga perezosa del propio
+ * app.asar del proceso principal (por ejemplo al instalar PostgreSQL a la vez). Fuera de Electron
+ * (Node, tests) `original-fs` no existe y se usa `node:fs`, que allí no intercepta nada.
+ */
+interface FsEscritura {
+  createWriteStream: typeof import('node:fs').createWriteStream;
+  promises: {
+    mkdir: typeof import('node:fs/promises').mkdir;
+    chmod: typeof import('node:fs/promises').chmod;
+  };
 }
+const requerir = typeof require === 'function' ? require : createRequire(import.meta.url);
+function cargarFs(): FsEscritura {
+  try {
+    return requerir('original-fs') as FsEscritura;
+  } catch {
+    return requerir('node:fs') as FsEscritura;
+  }
+}
+const fs = cargarFs();
 
 /**
  * Topes de un zip: holgados para que quepan el JDK, el SDK de .NET (decenas de miles de
@@ -38,7 +57,7 @@ export async function extraerZip(
   let entradas = 0;
   let bytes = 0;
   const raiz = path.resolve(destino);
-  await mkdir(raiz, { recursive: true });
+  await fs.promises.mkdir(raiz, { recursive: true });
   const zip = await new Promise<yauzl.ZipFile>((resolve, reject) => {
     yauzl.open(archivo, { lazyEntries: true, autoClose: false }, (e, z) =>
       e || !z ? reject(e ?? new Error('No se pudo abrir el zip')) : resolve(z),
@@ -75,31 +94,22 @@ export async function extraerZip(
           if (rel === '..' || rel.startsWith('..' + path.sep) || path.isAbsolute(rel)) {
             throw new Error(`El zip contiene una ruta fuera del destino: ${entrada.fileName}`);
           }
-          // Dentro de Electron, `fs` trata cualquier ruta con un tramo "*.asar" como un paquete y
-          // escribirla falla ("Invalid package"). pgAdmin 4 (en el zip de PostgreSQL) trae varios,
-          // así que para esas entradas se desactiva esa intercepción con `process.noAsar` solo
-          // durante la escritura y se restaura en el `finally` (el zip-slip ya se comprobó arriba).
-          const proc = process as { noAsar?: boolean };
-          const asar = esAsar(nombre);
-          const noAsarPrevio = proc.noAsar;
-          if (asar) proc.noAsar = true;
-          try {
-            if (nombre.endsWith('/')) {
-              await mkdir(final, { recursive: true });
-            } else {
-              await mkdir(path.dirname(final), { recursive: true });
-              const lectura = await new Promise<NodeJS.ReadableStream>((res, rej) => {
-                zip.openReadStream(entrada, (e, s) =>
-                  e || !s ? rej(e ?? new Error('No se pudo leer la entrada')) : res(s),
-                );
-              });
-              await pipeline(lectura, createWriteStream(final));
-              // Unix: el permiso de ejecución viene en el zip y la escritura no lo conserva.
-              if (path.sep === '/' && ((entrada.externalFileAttributes >>> 16) & 0o111) !== 0)
-                await chmod(final, 0o755);
-            }
-          } finally {
-            if (asar) proc.noAsar = noAsarPrevio;
+          // El `fs` de Electron trata cualquier ruta con un tramo "*.asar" como un paquete y
+          // escribirla falla ("Invalid package"); `original-fs` (arriba) la escribe como bytes
+          // normales, sin tocar ningún interruptor global (el zip-slip ya se comprobó arriba).
+          if (nombre.endsWith('/')) {
+            await fs.promises.mkdir(final, { recursive: true });
+          } else {
+            await fs.promises.mkdir(path.dirname(final), { recursive: true });
+            const lectura = await new Promise<NodeJS.ReadableStream>((res, rej) => {
+              zip.openReadStream(entrada, (e, s) =>
+                e || !s ? rej(e ?? new Error('No se pudo leer la entrada')) : res(s),
+              );
+            });
+            await pipeline(lectura, fs.createWriteStream(final));
+            // Unix: el permiso de ejecución viene en el zip y la escritura no lo conserva.
+            if (path.sep === '/' && ((entrada.externalFileAttributes >>> 16) & 0o111) !== 0)
+              await fs.promises.chmod(final, 0o755);
           }
           if (!fallo) zip.readEntry();
         })().catch(abortar);
