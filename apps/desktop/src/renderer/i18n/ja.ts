@@ -958,6 +958,7 @@ export const ja: TextosParciales = {
       'auditoria.cancelada': '監査をキャンセルしました。',
       'auditoria.usuario_invalido': 'ユーザー名は 1〜256 文字で入力してください。',
       'auditoria.en_curso': '別の監査が進行中です。完了を待つかキャンセルしてください。',
+      'auditoria.sin_sitio': '監査するプロジェクトが見つかりませんでした。',
       'auditoria.base_sistema':
         'システムデータベースは監査できません。プロジェクトのデータベースを選択してください。',
       'auditoria.esquema_invalido': 'そのデータベースに該当するスキーマは存在しません。',

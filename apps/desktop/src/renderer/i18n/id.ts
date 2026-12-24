@@ -929,6 +929,7 @@ export const id: TextosParciales = {
       'auditoria.usuario_invalido': 'Pengguna harus terdiri dari 1 hingga 256 karakter.',
       'auditoria.en_curso':
         'Sudah ada audit yang sedang berlangsung: tunggu hingga selesai atau batalkan.',
+      'auditoria.sin_sitio': 'Proyek yang akan diaudit tidak ditemukan.',
       'auditoria.base_sistema': 'Basis data sistem tidak diaudit: pilih basis data proyek.',
       'auditoria.esquema_invalido': 'Skema tidak ada di basis data tersebut.',
       'auditoria.fila_cambio': 'Akun berubah sementara itu: tidak diatur ulang. Coba lagi.',

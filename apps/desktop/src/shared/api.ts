@@ -147,6 +147,15 @@ import type {
   ProgresoRevision,
   TipoHallazgo,
   OpcionesRevision,
+  EstadoAuditoriaSeguridad,
+  ResultadoAuditoriaSeguridad,
+  ProgresoAuditoriaSeguridad,
+  OpcionesAuditoria,
+  HallazgoAuditoria,
+  CasoAuditoria,
+  CapturaAuditoria,
+  NivelAuditoria,
+  TipoHallazgoAuditoria,
   AsistenteDisponible,
   CambioAgente,
   DecisionAgente,
@@ -858,6 +867,15 @@ export type {
   EstadoRevision,
   HallazgoRevision,
   OpcionesRevision,
+  EstadoAuditoriaSeguridad,
+  ResultadoAuditoriaSeguridad,
+  ProgresoAuditoriaSeguridad,
+  OpcionesAuditoria,
+  HallazgoAuditoria,
+  CasoAuditoria,
+  CapturaAuditoria,
+  NivelAuditoria,
+  TipoHallazgoAuditoria,
   ProgresoRevision,
   AsistenteDisponible,
   CambioAgente,
@@ -1881,8 +1899,21 @@ export interface ApiEntorno {
       arreglos: ArregloRevision[],
       confirmado: true,
     ): Promise<ResultadoArreglo>;
-    /** Proyectos cuya última revisión dejó algo grave. */
     resumen(): Promise<ResumenRevision[]>;
+  };
+  /**
+   * «Auditar seguridad» (R20): revisa un proyecto LOCAL en busca de fallos de seguridad conocidos.
+   * Solo lee: analiza el código y, si se piden sondas, pide páginas al sitio local con GET. Nunca
+   * ejecuta el proyecto ni toca su base de datos, y nunca sale a internet. Va una auditoría a la vez.
+   */
+  auditoria: {
+    estado(sitioId: string): Promise<EstadoAuditoriaSeguridad>;
+    iniciar(sitioId: string, opciones: OpcionesAuditoria): Promise<ResultadoAuditoriaSeguridad>;
+    /** Avance de la auditoría en curso, o null si no hay ninguna. */
+    progreso(): Promise<ProgresoAuditoriaSeguridad | null>;
+    cancelar(): Promise<boolean>;
+    /** Borra las capturas de evidencia de una auditoría (el informe se conserva). */
+    borrarCapturas(sitioId: string): Promise<void>;
   };
   /**
    * Windows Sandbox (G5c y P1): por proyecto, la carpeta del proyecto en SOLO LECTURA, sin otras
@@ -5172,6 +5203,11 @@ export const RUTAS_IPC = [
   'revision.cancelar',
   'revision.arreglar',
   'revision.resumen',
+  'auditoria.estado',
+  'auditoria.iniciar',
+  'auditoria.progreso',
+  'auditoria.cancelar',
+  'auditoria.borrarCapturas',
   'sandbox.disponibilidad',
   'sandbox.maquinasVirtuales',
   'sandbox.abrirMaquinaVirtual',

@@ -870,6 +870,7 @@ export const hi: TextosParciales = {
       'auditoria.cancelada': 'ऑडिट रद्द किया गया।',
       'auditoria.usuario_invalido': 'उपयोगकर्ता नाम 1 से 256 वर्णों के बीच होना चाहिए।',
       'auditoria.en_curso': 'एक ऑडिट पहले से चल रहा है: उसके पूरा होने की प्रतीक्षा करें या उसे रद्द करें।',
+      'auditoria.sin_sitio': 'ऑडिट करने वाली परियोजना नहीं मिली।',
       'auditoria.base_sistema': 'सिस्टम डेटाबेस का ऑडिट नहीं किया जा सकता: किसी प्रोजेक्ट का डेटाबेस चुनें।',
       'auditoria.esquema_invalido': 'वह स्कीमा उस डेटाबेस में मौजूद नहीं है।',
       'auditoria.fila_cambio': 'इस बीच खाता बदल गया: रीसेट नहीं किया गया। पुनः प्रयास करें।',

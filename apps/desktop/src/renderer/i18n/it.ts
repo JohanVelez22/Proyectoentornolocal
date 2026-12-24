@@ -957,6 +957,7 @@ export const it: TextosParciales = {
       'auditoria.cancelada': 'Audit annullato.',
       'auditoria.usuario_invalido': 'Il nome utente deve contenere tra 1 e 256 caratteri.',
       'auditoria.en_curso': 'È già in corso un audit: attenda il termine o lo annulli.',
+      'auditoria.sin_sitio': 'Progetto da verificare non trovato.',
       'auditoria.base_sistema':
         'Non è possibile eseguire un audit su un database di sistema: scelga il database di un progetto.',
       'auditoria.esquema_invalido': 'Lo schema non esiste in quel database.',

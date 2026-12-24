@@ -964,6 +964,7 @@ export const nl: TextosParciales = {
       'auditoria.cancelada': 'Audit geannuleerd.',
       'auditoria.usuario_invalido': 'De gebruikersnaam moet tussen 1 en 256 tekens lang zijn.',
       'auditoria.en_curso': 'Er loopt al een audit: wacht tot deze is voltooid of annuleer deze.',
+      'auditoria.sin_sitio': 'Het te controleren project is niet gevonden.',
       'auditoria.base_sistema':
         'Een systeemdatabase wordt niet geaudit: kies de database van een project.',
       'auditoria.esquema_invalido': 'Het schema bestaat niet in die database.',

@@ -967,6 +967,7 @@ export const pl: TextosParciales = {
       'auditoria.usuario_invalido': 'Nazwa użytkownika musi mieć od 1 do 256 znaków.',
       'auditoria.en_curso':
         'Audyt jest już w toku: proszę poczekać na jego zakończenie lub go anulować.',
+      'auditoria.sin_sitio': 'Nie znaleziono projektu do audytu.',
       'auditoria.base_sistema':
         'Bazy systemowe nie podlegają audytowi: proszę wybrać bazę projektu.',
       'auditoria.esquema_invalido': 'Schemat nie istnieje w tej bazie danych.',

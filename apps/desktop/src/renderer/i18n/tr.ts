@@ -914,6 +914,7 @@ export const tr: TextosParciales = {
       'auditoria.cancelada': 'Denetim iptal edildi.',
       'auditoria.usuario_invalido': 'Kullanıcı adı 1 ile 256 karakter arasında olmalıdır.',
       'auditoria.en_curso': 'Zaten bir denetim sürüyor: bitmesini bekleyin veya iptal edin.',
+      'auditoria.sin_sitio': 'Denetlenecek proje bulunamadı.',
       'auditoria.base_sistema': 'Sistem veritabanı denetlenmez: bir proje veritabanı seçin.',
       'auditoria.esquema_invalido': 'Şema bu veritabanında mevcut değil.',
       'auditoria.fila_cambio': 'Hesap bu sırada değişti: sıfırlanmadı. Tekrar deneyin.',

@@ -1685,6 +1685,7 @@ export const es = {
       'auditoria.cancelada': 'Auditoría cancelada.',
       'auditoria.usuario_invalido': 'El usuario debe tener entre 1 y 256 caracteres.',
       'auditoria.en_curso': 'Ya hay una auditoría en curso: espere a que termine o cancélela.',
+      'auditoria.sin_sitio': 'No se encontró el proyecto que se quería auditar.',
       'auditoria.base_sistema': 'No se audita una base del sistema: elija la base de un proyecto.',
       'auditoria.esquema_invalido': 'El esquema no existe en esa base.',
       'auditoria.fila_cambio':

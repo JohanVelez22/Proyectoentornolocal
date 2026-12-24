@@ -918,6 +918,7 @@ export const uk: TextosParciales = {
       'auditoria.cancelada': 'Аудит скасовано.',
       'auditoria.usuario_invalido': "Ім'я користувача має містити від 1 до 256 символів.",
       'auditoria.en_curso': 'Аудит уже триває: дочекайтеся завершення або скасуйте його.',
+      'auditoria.sin_sitio': 'Проєкт для аудиту не знайдено.',
       'auditoria.base_sistema': 'Системна база не підлягає аудиту: оберіть базу проєкту.',
       'auditoria.esquema_invalido': 'Схема не існує в цій базі.',
       'auditoria.fila_cambio':

@@ -187,6 +187,13 @@ const api: ApiEntorno = {
       invocar('revision.arreglar', sitioId, arreglos, confirmado),
     resumen: () => invocar('revision.resumen'),
   },
+  auditoria: {
+    estado: (sitioId) => invocar('auditoria.estado', sitioId),
+    iniciar: (sitioId, opciones) => invocar('auditoria.iniciar', sitioId, opciones),
+    progreso: () => invocar('auditoria.progreso'),
+    cancelar: () => invocar('auditoria.cancelar'),
+    borrarCapturas: (sitioId) => invocar('auditoria.borrarCapturas', sitioId),
+  },
   clavesSsh: {
     estado: () => invocar('clavesSsh.estado'),
     crear: (peticion) => invocar('clavesSsh.crear', peticion),

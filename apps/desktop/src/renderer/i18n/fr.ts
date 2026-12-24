@@ -1770,6 +1770,7 @@ export const fr: Textos = {
       'auditoria.cancelada': 'Audit annulé.',
       'auditoria.usuario_invalido': "L'utilisateur doit comporter entre 1 et 256 caractères.",
       'auditoria.en_curso': "Un audit est déjà en cours : attendez qu'il se termine ou annulez-le.",
+      'auditoria.sin_sitio': 'Le projet à auditer est introuvable.',
       'auditoria.base_sistema':
         "Une base système n'est pas auditée : choisissez la base d'un projet.",
       'auditoria.esquema_invalido': "Le schéma n'existe pas dans cette base.",

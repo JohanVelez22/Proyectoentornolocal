@@ -930,6 +930,7 @@ export const ru: TextosParciales = {
       'auditoria.cancelada': 'Аудит отменён.',
       'auditoria.usuario_invalido': 'Имя пользователя должно содержать от 1 до 256 символов.',
       'auditoria.en_curso': 'Аудит уже выполняется: дождитесь его завершения или отмените его.',
+      'auditoria.sin_sitio': 'Проект для аудита не найден.',
       'auditoria.base_sistema': 'Системную базу данных проверять нельзя: выберите базу проекта.',
       'auditoria.esquema_invalido': 'Схема не существует в этой базе данных.',
       'auditoria.fila_cambio':

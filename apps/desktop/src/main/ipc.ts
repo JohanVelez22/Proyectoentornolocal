@@ -306,6 +306,7 @@ import {
   idSitioTarea,
   arreglosRevision,
   opcionesRevision,
+  opcionesAuditoria,
   tituloRevision,
   idTarea,
   huellaDeTarea,
@@ -1929,6 +1930,12 @@ const TABLA: Record<RutaIpc, Manejador> = {
     n.revision.arreglar(idSitioTarea(sitioId), arreglosRevision(arreglos), confirmado === true),
   'revision.resumen': (n) => n.revision.resumen(),
   'revision.cancelar': async (n, _s, sitioId) => n.revision.cancelar(idSitioTarea(sitioId)),
+  'auditoria.estado': (n, _s, sitioId) => n.auditoria.estado(idSitioTarea(sitioId)),
+  'auditoria.iniciar': (n, _s, sitioId, opciones) =>
+    n.auditoria.iniciar(idSitioTarea(sitioId), opcionesAuditoria(opciones)),
+  'auditoria.progreso': (n) => n.auditoria.progreso(),
+  'auditoria.cancelar': (n) => n.auditoria.cancelar(),
+  'auditoria.borrarCapturas': (n, _s, sitioId) => n.auditoria.borrarCapturas(idSitioTarea(sitioId)),
   // Windows Sandbox (G5c): red y confirmado estrictamente booleanos; abrir exige confirmado === true.
   'sandbox.disponibilidad': (n) => n.sandboxDisponibilidad(),
   'sandbox.maquinasVirtuales': async (n) => n.maquinasVirtuales(),

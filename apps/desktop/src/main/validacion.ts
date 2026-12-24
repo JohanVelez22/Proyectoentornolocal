@@ -123,6 +123,7 @@ import {
   PAGINAS_REVISION,
   type ArregloRevision,
   type OpcionesRevision,
+  type OpcionesAuditoria,
   type EjecutorPruebas,
   MAX_BYTES_DOCUMENTO,
   MAX_DOCUMENTOS_CHAT,
@@ -1626,6 +1627,15 @@ export function opcionesRevision(v: unknown): OpcionesRevision {
   )
     throw new ErrorWolf('revision.opcion_invalida', 'Las opciones de la revisión no son válidas.');
   return { maxPaginas: maxPaginas as number, externos, conSesion };
+}
+
+/** Opciones de «Auditar seguridad»: dos booleanos y nada más. */
+export function opcionesAuditoria(v: unknown): OpcionesAuditoria {
+  const o = v !== null && typeof v === 'object' && !Array.isArray(v) ? (v as object) : {};
+  const { sondas, capturas, ...resto } = o as Record<string, unknown>;
+  if (Object.keys(resto).length > 0 || typeof sondas !== 'boolean' || typeof capturas !== 'boolean')
+    throw new ErrorWolf('revision.opcion_invalida', 'Las opciones de la auditoría no son válidas.');
+  return { sondas, capturas };
 }
 
 /** Título de la ventana de inicio de sesión: una línea corta. */

@@ -104,6 +104,7 @@ import { crearEjecutorUtilityProcess } from './conversorProceso';
 import { crearEjecutorOcrUtilityProcess } from './ocrProceso';
 import { instalarPermisosPrincipal } from './permisosPrincipal';
 import { prepararRevision } from './revisionElectron';
+import { prepararCapturaAuditoria } from './capturaAuditoriaElectron';
 import { crearVistaViva } from './vistaViva';
 import { crearUrlPropia, urlRendererDev } from './urlPropia';
 import { crearEjecutorDiffUtilityProcess } from './diffProceso';
@@ -1112,6 +1113,7 @@ if (errorCarpetaDatos !== null) {
       },
     );
     n.iniciarSondeo();
+    prepararCapturaAuditoria(n); // captura de evidencia de «Auditar seguridad» (R20)
     // El Doctor revisa una vez en segundo plano (nunca si la app ya se está cerrando) y, si hay
     // errores, publica su aviso.
     programarDoctorAlIniciar({

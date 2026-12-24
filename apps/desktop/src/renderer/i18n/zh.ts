@@ -767,6 +767,7 @@ export const zh: TextosParciales = {
       'auditoria.cancelada': '审计已取消。',
       'auditoria.usuario_invalido': '用户名长度必须在 1 到 256 个字符之间。',
       'auditoria.en_curso': '已有正在进行的审计：请等待其完成或先取消。',
+      'auditoria.sin_sitio': '未找到要审计的项目。',
       'auditoria.base_sistema': '无法审计系统数据库：请选择项目数据库。',
       'auditoria.esquema_invalido': '该数据库中不存在此模式（Schema）。',
       'auditoria.fila_cambio': '该账户在此期间发生了变更：未执行重置。请重试。',

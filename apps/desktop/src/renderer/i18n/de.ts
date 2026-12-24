@@ -988,6 +988,7 @@ export const de: TextosParciales = {
       'auditoria.usuario_invalido': 'Der Benutzername muss zwischen 1 und 256 Zeichen lang sein.',
       'auditoria.en_curso':
         'Eine Prüfung läuft bereits: Warten Sie auf den Abschluss oder brechen Sie sie ab.',
+      'auditoria.sin_sitio': 'Das zu prüfende Projekt wurde nicht gefunden.',
       'auditoria.base_sistema':
         'Eine Systemdatenbank wird nicht geprüft: Wählen Sie eine Projektdatenbank.',
       'auditoria.esquema_invalido': 'Das Schema existiert in dieser Datenbank nicht.',
