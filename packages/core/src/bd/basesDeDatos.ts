@@ -47,7 +47,7 @@ import {
   type ResultadoConsultaExplorador,
   type ResultadoEscrituraExplorador,
 } from './explorador';
-import { dividirSentencias } from './sqlPermitido';
+import { claseEscrituraExplorador, dividirSentencias } from './sqlPermitido';
 import {
   activarVectorEnBases,
   activarVectorEnPlantilla,
@@ -844,10 +844,20 @@ export class BasesDeDatos {
     if (typeof sql !== 'string' || sql.trim() === '') {
       throw new ErrorWolf('bd.explorador_sql_vacio', 'Escriba una consulta.');
     }
+    // Una sola sentencia: así una transacción de solo lectura no se puede «abrir» con un
+    // `COMMIT; …` ni `ROLLBACK; …` encadenado (fuga de solo lectura, 1.0.1).
+    const dialecto = motor === 'postgresql' ? 'postgresql' : 'mysql';
+    if (dividirSentencias(sql, dialecto).filter((s) => s.trim() !== '').length > 1) {
+      throw new ErrorWolf(
+        'bd.explorador_una_sentencia',
+        'Ejecute una sola sentencia por consulta.',
+      );
+    }
     const correr = async (
       c: ClienteMysql | ClientePostgres,
     ): Promise<ResultadoConsultaExplorador> => {
-      const det = await c.consultarDetalle(sql);
+      // `extendido`: fuerza el protocolo extendido en PostgreSQL (una sola sentencia por envío).
+      const det = await c.consultarDetalle(sql, [], true);
       const truncado = det.filas.length > MAX_FILAS_CONSULTA;
       return {
         columnas: det.columnas,
@@ -884,11 +894,18 @@ export class BasesDeDatos {
         'Ejecute una sola sentencia por escritura.',
       );
     }
+    if (sentencias.length === 0) {
+      throw new ErrorWolf('bd.explorador_sql_vacio', 'Escriba una sentencia.');
+    }
     const confirmarFn = this.confirmarEscr ?? this.d.confirmarEscritura;
     const confirmar = async (filas: number): Promise<boolean> =>
       confirmarFn ? confirmarFn({ base, motor, sql, filas }) : Promise.resolve(false);
-    const esDdlMysql =
-      dialecto === 'mysql' && /^\s*(create|drop|alter|truncate|rename)\b/i.test(sql);
+    // Clasificación sobre la sentencia SIN comentarios: solo el DML simple (y, en PostgreSQL, el
+    // DDL transaccional) se «ejecuta y luego se confirma»; todo lo demás se confirma ANTES de tocar
+    // nada, porque sus efectos no los deshace un ROLLBACK (QA 1.0.1).
+    const claseEscr = claseEscrituraExplorador(sentencias[0]!, dialecto);
+    // En MySQL/MariaDB el DDL auto-confirma, así que también se pregunta antes.
+    const preguntarAntes = claseEscr === 'otra' || (dialecto === 'mysql' && claseEscr === 'ddl');
 
     if (motor === 'postgresql') {
       const x = await this.conexion(objetivo);
@@ -904,9 +921,23 @@ export class BasesDeDatos {
           base,
         });
         await c.consultar(`SET statement_timeout = ${PLAZO_ESQUEMA_MS}`);
+        if (preguntarAntes) {
+          // No es DML ni DDL: puede tener efectos que un ROLLBACK no deshace (COPY TO PROGRAM,
+          // nextval, dblink, pg_terminate_backend…). Se pregunta ANTES de ejecutar.
+          const ok = await confirmar(0);
+          if (!ok) return { aplicado: false, filasAfectadas: 0, columnas: [], filas: [] };
+          // `extendido`: el propio servidor solo acepta una sentencia (defensa en profundidad).
+          const det = await c.consultarDetalle(sql, [], true);
+          return {
+            aplicado: true,
+            filasAfectadas: det.filasAfectadas,
+            columnas: det.columnas,
+            filas: det.filas.slice(0, MAX_FILAS_CONSULTA),
+          };
+        }
         await c.consultar('BEGIN');
         try {
-          const det = await c.consultarDetalle(sql);
+          const det = await c.consultarDetalle(sql, [], true);
           const ok = await confirmar(det.filasAfectadas);
           await c.consultar(ok ? 'COMMIT' : 'ROLLBACK').catch(() => undefined);
           cerrado = true;
@@ -935,8 +966,9 @@ export class BasesDeDatos {
         clave: x.clave ?? '',
       });
       await c.consultar(`USE ${escaparIdMysql(base)}`);
-      if (esDdlMysql) {
-        // El DDL auto-confirma en MySQL/MariaDB: no hay vuelta atrás, así que se pregunta antes.
+      if (preguntarAntes) {
+        // El DDL auto-confirma y GRANT/SET GLOBAL/CALL/LOCK/LOAD DATA… tienen efectos fuera de la
+        // transacción: no hay vuelta atrás, así que se pregunta ANTES de ejecutar.
         const ok = await confirmar(0);
         if (!ok) return { aplicado: false, filasAfectadas: 0, columnas: [], filas: [] };
         const det = await c.consultarDetalle(sql);

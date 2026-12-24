@@ -735,6 +735,15 @@ CREATE MATERIALIZED VIEW public.resumen AS SELECT public.anotar('materializada')
               'WITH d AS (DELETE FROM t RETURNING *) SELECT * FROM d',
             ),
           ).rejects.toThrow();
+          // Cadenas que con el protocolo SIMPLE de node-pg se escapaban de la transacción de solo
+          // lectura (QA 1.0.1): el protocolo extendido más el troceo las rechazan, y nada cambia.
+          for (const ataque of [
+            'COMMIT; DROP TABLE t',
+            'ROLLBACK; DELETE FROM t',
+            'SET TRANSACTION READ WRITE; DELETE FROM t',
+          ]) {
+            await a.bd.exploradorConsulta('postgresql', 'explorar', ataque).catch(() => undefined);
+          }
           // La tabla y sus filas siguen intactas.
           expect(await conPg(a, 'explorar', (q) => q('SELECT count(*)::int AS n FROM t'))).toEqual([
             { n: 2 },
@@ -1226,6 +1235,9 @@ function suiteMysql(v: 'mysql' | 'mariadb'): void {
         await expect(
           a.bd.exploradorConsulta(v, 'explorar', 'WITH d AS (DELETE FROM t) SELECT 1'),
         ).rejects.toThrow();
+        // Una sola sentencia DDL en el modo lectura: la transacción READ ONLY la rechaza (error
+        // 1792), así que la tabla sigue intacta (QA 1.0.1: el modo lectura protege los datos).
+        await expect(a.bd.exploradorConsulta(v, 'explorar', 'DROP TABLE t')).rejects.toThrow();
         expect(await cuenta()).toBe(2);
 
         let permitir = false;
@@ -1250,6 +1262,11 @@ function suiteMysql(v: 'mysql' | 'mariadb'): void {
         });
         const noAplica = await bdW.exploradorEscritura(v, 'explorar', 'DELETE FROM t WHERE id = 1');
         expect(noAplica.aplicado).toBe(false);
+        expect(await cuenta()).toBe(2);
+        // DDL escondido tras un comentario: se pregunta ANTES de ejecutar; rechazada, no toca nada
+        // (antes `esDdlMysql` no lo detectaba y lo ejecutaba con auto-commit — QA 1.0.1).
+        const ddlNo = await bdW.exploradorEscritura(v, 'explorar', '/* c */ DROP TABLE t');
+        expect(ddlNo.aplicado).toBe(false);
         expect(await cuenta()).toBe(2);
         permitir = true;
         const aplica = await bdW.exploradorEscritura(v, 'explorar', 'DELETE FROM t WHERE id = 1');

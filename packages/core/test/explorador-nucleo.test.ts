@@ -10,21 +10,26 @@ function fabricaPgFalsa(respuestas: {
   columnas?: string[];
   filas?: Record<string, unknown>[];
   rowCount?: number;
-}): { fabrica: FabricaConexionPg; sqls: string[] } {
+}): { fabrica: FabricaConexionPg; sqls: string[]; extendidas: string[] } {
   const sqls: string[] = [];
+  // Textos que se pidieron con el protocolo extendido (queryMode: 'extended'): fuerzan una sola
+  // sentencia y no dejan encadenar varias (fuga de solo lectura, 1.0.1).
+  const extendidas: string[] = [];
   const query: ConexionBajaPg['query'] = async (sql) => {
-    sqls.push(sql);
-    if (/information_schema\.columns/i.test(sql)) {
+    const texto = typeof sql === 'string' ? sql : sql.text;
+    if (typeof sql !== 'string' && sql.queryMode === 'extended') extendidas.push(texto);
+    sqls.push(texto);
+    if (/information_schema\.columns/i.test(texto)) {
       return { rows: (respuestas.columnas ?? ['id', 'nombre']).map((n) => ({ nombre: n })) };
     }
-    if (/^\s*(set|begin|start|rollback|commit|use)/i.test(sql)) return { rows: [] };
+    if (/^\s*(set|begin|start|rollback|commit|use)/i.test(texto)) return { rows: [] };
     return {
       rows: respuestas.filas ?? [],
       rowCount: respuestas.rowCount ?? respuestas.filas?.length ?? 0,
       fields: (respuestas.columnas ?? ['id', 'nombre']).map((name) => ({ name })),
     };
   };
-  return { fabrica: async () => ({ query, end: async () => undefined }), sqls };
+  return { fabrica: async () => ({ query, end: async () => undefined }), sqls, extendidas };
 }
 
 /** Fabrica de MySQL falsa (devuelve tuplas [filas|cabecera, campos]). */
@@ -170,6 +175,81 @@ describe('explorador: MySQL', () => {
     const r = await bd.exploradorEscritura('mysql', 'demo', 'DROP TABLE clientes');
     expect(r.aplicado).toBe(false);
     expect(f.sqls.some((s) => /DROP TABLE/i.test(s))).toBe(false);
+  });
+});
+
+describe('explorador: fuga de solo lectura (PostgreSQL)', () => {
+  it('una consulta libre con varias sentencias se rechaza (no se encadena)', async () => {
+    const f = fabricaPgFalsa({ filas: [{ id: 1 }] });
+    const bd = new BasesDeDatos(deps({ postgres: f.fabrica }));
+    prepararConexion(bd, 'postgresql');
+    await expect(
+      bd.exploradorConsulta('postgresql', 'demo', 'SELECT 1; DROP TABLE t'),
+    ).rejects.toMatchObject({ codigo: 'bd.explorador_una_sentencia' });
+    expect(f.sqls.some((s) => /DROP TABLE/i.test(s))).toBe(false);
+  });
+
+  it('una consulta libre se ejecuta con el protocolo extendido (una sola sentencia)', async () => {
+    const f = fabricaPgFalsa({ filas: [{ id: 1 }] });
+    const bd = new BasesDeDatos(deps({ postgres: f.fabrica }));
+    prepararConexion(bd, 'postgresql');
+    await bd.exploradorConsulta('postgresql', 'demo', 'SELECT * FROM clientes');
+    expect(f.extendidas.some((s) => /SELECT \* FROM clientes/i.test(s))).toBe(true);
+  });
+});
+
+describe('explorador: escritura que no es DML se confirma ANTES de ejecutar', () => {
+  it('PostgreSQL: pg_terminate_backend se pregunta antes; si se rechaza, no se ejecuta', async () => {
+    const f = fabricaPgFalsa({ rowCount: 0 });
+    const bd = new BasesDeDatos(deps({ postgres: f.fabrica }, async () => false));
+    prepararConexion(bd, 'postgresql');
+    const r = await bd.exploradorEscritura(
+      'postgresql',
+      'demo',
+      'SELECT pg_terminate_backend(123)',
+    );
+    expect(r.aplicado).toBe(false);
+    expect(f.sqls.some((s) => /pg_terminate_backend/i.test(s))).toBe(false);
+  });
+
+  it('MySQL: un DROP escondido tras un comentario se pregunta antes; si se rechaza, no se ejecuta', async () => {
+    const f = fabricaMysqlFalsa({ affectedRows: 0 });
+    const bd = new BasesDeDatos(deps({ mysql: f.fabrica }, async () => false));
+    prepararConexion(bd, 'mysql');
+    const r = await bd.exploradorEscritura('mysql', 'demo', '/* c */ DROP TABLE t');
+    expect(r.aplicado).toBe(false);
+    expect(f.sqls.some((s) => /DROP TABLE/i.test(s))).toBe(false);
+  });
+
+  it('MySQL: GRANT no es DML, se pregunta antes; si se rechaza, no se ejecuta', async () => {
+    const f = fabricaMysqlFalsa({ affectedRows: 0 });
+    const bd = new BasesDeDatos(deps({ mysql: f.fabrica }, async () => false));
+    prepararConexion(bd, 'mysql');
+    const r = await bd.exploradorEscritura(
+      'mysql',
+      'demo',
+      "GRANT ALL PRIVILEGES ON *.* TO 'x'@'localhost'",
+    );
+    expect(r.aplicado).toBe(false);
+    expect(f.sqls.some((s) => /GRANT/i.test(s))).toBe(false);
+  });
+});
+
+describe('explorador: la escritura en PostgreSQL usa el protocolo extendido', () => {
+  it('el DML (vía BEGIN) se ejecuta con protocolo extendido (una sola sentencia)', async () => {
+    const f = fabricaPgFalsa({ rowCount: 1 });
+    const bd = new BasesDeDatos(deps({ postgres: f.fabrica }, async () => true));
+    prepararConexion(bd, 'postgresql');
+    await bd.exploradorEscritura('postgresql', 'demo', 'DELETE FROM clientes WHERE id = 1');
+    expect(f.extendidas.some((s) => /DELETE FROM clientes/i.test(s))).toBe(true);
+  });
+
+  it('lo que se confirma antes también se ejecuta con protocolo extendido', async () => {
+    const f = fabricaPgFalsa({ rowCount: 0 });
+    const bd = new BasesDeDatos(deps({ postgres: f.fabrica }, async () => true));
+    prepararConexion(bd, 'postgresql');
+    await bd.exploradorEscritura('postgresql', 'demo', 'SELECT pg_terminate_backend(1)');
+    expect(f.extendidas.some((s) => /pg_terminate_backend/i.test(s))).toBe(true);
   });
 });
 

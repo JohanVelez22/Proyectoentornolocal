@@ -305,6 +305,32 @@ export function dividirSentencias(texto: string, dialecto: DialectoSql): string[
   return sentencias;
 }
 
+/**
+ * Clase de una ESCRITURA del explorador, sobre la sentencia YA SIN COMENTARIOS (la que devuelve
+ * `dividirSentencias`). Decide qué puede «ejecutar y luego confirmar» (si no se confirma, un
+ * ROLLBACK lo deshace) y qué hay que confirmar ANTES de ejecutar:
+ * - `dml`: INSERT/UPDATE/DELETE/REPLACE (MySQL/MariaDB) o INSERT/UPDATE/DELETE/MERGE (PostgreSQL).
+ *   Lo único que una transacción deshace de forma fiable.
+ * - `ddl`: CREATE/DROP/ALTER/TRUNCATE/RENAME. En PostgreSQL es transaccional; en MySQL/MariaDB
+ *   auto-confirma, así que quien llama trata el DDL de MySQL como «confirmar antes».
+ * - `otra`: todo lo demás (GRANT, CREATE USER, SET GLOBAL, LOCK, CALL, LOAD DATA, COPY, funciones
+ *   con efectos como nextval, dblink o pg_terminate_backend…). Puede tener efectos que un ROLLBACK
+ *   no deshace: se confirma ANTES de ejecutar.
+ */
+export function claseEscrituraExplorador(
+  sentencia: string,
+  dialecto: DialectoSql,
+): 'dml' | 'ddl' | 'otra' {
+  const s = sentencia.trim();
+  const dml =
+    dialecto === 'postgresql'
+      ? /^(?:insert|update|delete|merge)\b/i
+      : /^(?:insert|update|delete|replace)\b/i;
+  if (dml.test(s)) return 'dml';
+  if (/^(?:create|drop|alter|truncate|rename)\b/i.test(s)) return 'ddl';
+  return 'otra';
+}
+
 /* ───────────── Lista de sentencias permitidas ───────────── */
 
 const norm = (s: string): string => s.replace(/\s+/g, ' ').trim().toUpperCase();

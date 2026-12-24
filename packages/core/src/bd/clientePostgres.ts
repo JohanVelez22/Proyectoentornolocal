@@ -40,9 +40,20 @@ export interface BasePostgres {
 }
 
 /** Lo mínimo que se usa de un cliente `pg` (permite inyectar uno falso en pruebas). */
+/**
+ * Consulta con el protocolo EXTENDIDO (Parse/Bind/Execute). `queryMode: 'extended'` obliga a node-pg
+ * a usarlo aunque no haya parámetros: así una sola sentencia por envío, sin encadenar varias (un
+ * `COMMIT; DROP…` no se cuela). Lo usa la consulta libre del explorador en modo solo lectura.
+ */
+export interface ConsultaExtendidaPg {
+  text: string;
+  values?: unknown[];
+  queryMode?: 'extended';
+}
+
 export interface ConexionBajaPg {
   query(
-    sql: string,
+    sql: string | ConsultaExtendidaPg,
     params?: unknown[],
   ): Promise<{ rows: unknown[]; rowCount?: number | null; fields?: { name: string }[] }>;
   end(): Promise<void>;
@@ -293,8 +304,12 @@ export class ClientePostgres {
   async consultarDetalle(
     sql: string,
     params: unknown[] = [],
+    extendido = false,
   ): Promise<{ filas: Record<string, unknown>[]; columnas: string[]; filasAfectadas: number }> {
-    const r = await (await this.conexion()).query(sql, params);
+    const con = await this.conexion();
+    const r = await (extendido
+      ? con.query({ text: sql, values: params, queryMode: 'extended' })
+      : con.query(sql, params));
     return {
       filas: r.rows as Record<string, unknown>[],
       columnas: (r.fields ?? []).map((f) => f.name),

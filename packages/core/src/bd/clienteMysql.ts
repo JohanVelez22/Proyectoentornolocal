@@ -568,7 +568,11 @@ export class ClienteMysql {
   async consultarDetalle(
     sql: string,
     params: unknown[] = [],
+    // MySQL/MariaDB no encadena varias sentencias (multipleStatements: false), así que el protocolo
+    // extendido que pide el explorador en PostgreSQL aquí no hace falta; se acepta para la misma firma.
+    extendido = false,
   ): Promise<{ filas: Record<string, unknown>[]; columnas: string[]; filasAfectadas: number }> {
+    void extendido;
     const [res, campos] = await this.conLimite(this.conexion().query(sql, params));
     const filas = Array.isArray(res) ? (res as Record<string, unknown>[]) : [];
     const cab = Array.isArray(campos)
