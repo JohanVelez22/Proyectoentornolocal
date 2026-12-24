@@ -1083,6 +1083,11 @@ export abstract class PlataformaUnix implements PlataformaCompleta {
     return this.delSistema('ssh-keygen');
   }
 
+  /** Convertir un script en .exe es solo de Windows. */
+  compiladorCsharp(): string | null {
+    return null;
+  }
+
   async antivirus(): Promise<EstadoAntivirus | null> {
     return null;
   }

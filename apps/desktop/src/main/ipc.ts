@@ -5,6 +5,13 @@ import { GUIAS_EXPORTABLES, MAX_MARKDOWN_GUIA, type PedidoExportarGuia } from '.
 import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import {
+  esTipoScript,
+  MAX_BYTES_ICONO,
+  MAX_BYTES_SCRIPT,
+  MAX_DESCRIPCION_IA,
+  medidasPng,
+  nombreSencillo,
+  type TipoScript,
   IDS_DESECHABLES,
   type IdDesechable,
   IDS_MAQUINAS_VIRTUALES,
@@ -191,6 +198,7 @@ import {
   idsProveedorChat,
   peticionChat,
   peticionAgente,
+  seleccionChat,
   idSesionAgente,
   decisionAgente,
   bloquesAgente,
@@ -1526,6 +1534,25 @@ function errorSinClaves(e: unknown, claves: readonly string[]): unknown {
   if (e instanceof Error) return Object.assign(new Error(limpiar(e.message)), { name: e.name });
   return e;
 }
+
+/* ───── Crear scripts: formas de lo que llega de la ventana ───── */
+
+/** Idioma de la interfaz (dos letras); cualquier otra cosa, inglés. */
+const idiomaScript = (v: unknown): string =>
+  typeof v === 'string' && /^[a-z]{2}$/.test(v) ? v : 'en';
+
+function tipoScriptIpc(v: unknown): TipoScript {
+  if (!esTipoScript(v)) throw new Error('Argumento no válido: tipo');
+  return v;
+}
+
+/** Nombre sugerido en «Guardar como»: sencillo y con la extensión pedida (nunca una ruta). */
+function nombreScriptIpc(v: unknown, extension: string): string {
+  const t = textoAcotado(v, 1, 120, 'nombre');
+  return `${nombreSencillo(t.replace(/\.[A-Za-z0-9]{1,8}$/, ''), 'script')}.${extension}`;
+}
+
+const nombreDeRuta = (ruta: string): string => ruta.split(/[\\/]/).pop() ?? ruta;
 
 /** `AAAA-MM-DD` de hoy en la hora local (para el nombre del archivo exportado). */
 function fechaLocalIso(d = new Date()): string {
@@ -4899,6 +4926,131 @@ const TABLA: Record<RutaIpc, Manejador> = {
       comentario: textoAcotado(o['comentario'], 0, 200, 'comentario'),
       frase: textoAcotado(o['frase'], 0, 300, 'frase'),
     });
+  },
+  // Crear scripts: el núcleo valida plantilla, sistema, tipo y parámetros de forma estricta; aquí
+  // se acotan formas y largos. Las rutas salen SIEMPRE de «Guardar como» o «Abrir»; nada se ejecuta.
+  'crearScripts.estado': (n) => n.crearScripts.estado(),
+  'crearScripts.plantilla': (n, _s, peticion) => {
+    const o = acotadoJson<Record<string, unknown>>(
+      objetoPlano<Record<string, unknown>>(peticion, 'peticion'),
+      8_000,
+      'peticion',
+    );
+    return n.crearScripts.plantilla({
+      plantilla: textoAcotado(o['plantilla'], 1, 40, 'plantilla'),
+      sistema: textoAcotado(o['sistema'], 1, 20, 'sistema'),
+      tipo: textoAcotado(o['tipo'], 1, 20, 'tipo'),
+      parametros: objetoPlano<Record<string, unknown>>(o['parametros'] ?? {}, 'parametros'),
+      idioma: idiomaScript(o['idioma']),
+    });
+  },
+  'crearScripts.generarIa': async (n, s, peticion) => {
+    const o = objetoPlano<Record<string, unknown>>(peticion, 'peticion');
+    const id = idPeticionChat(o['id']);
+    const seleccion = seleccionChat(o['seleccion']);
+    if (s.peticionesChat.has(id)) {
+      throw new ErrorWolf('chat.argumento_invalido', 'Argumento no válido: id', { campo: 'id' });
+    }
+    if (s.peticionesChat.size >= MAX_PETICIONES_CHAT) {
+      throw new ErrorWolf('chat.demasiadas', 'Hay demasiadas respuestas en curso.');
+    }
+    const p = {
+      descripcion: textoLibre(o['descripcion'], 1, MAX_DESCRIPCION_IA, 'descripcion'),
+      sistema: textoAcotado(o['sistema'], 1, 20, 'sistema'),
+      tipo: textoAcotado(o['tipo'], 1, 20, 'tipo'),
+      idioma: idiomaScript(o['idioma']),
+    };
+    const ctl = new AbortController();
+    s.peticionesChat.set(id, ctl);
+    const usadas: string[] = [];
+    try {
+      const r = await n.crearScripts.generarConIa(p, {
+        senal: ctl.signal,
+        preparar: () =>
+          s.chat().prepararMotor(seleccion, async (proveedor) => {
+            if (IDS_LOCALES_CHAT.has(proveedor)) return null;
+            const k = await claveIaGuardada(s, proveedor);
+            if (k) usadas.push(k);
+            return k;
+          }),
+      });
+      if (usadas.some((k) => !esClaveCorta(k) && JSON.stringify(r).includes(k))) {
+        throw new ErrorWolf('ia.respuesta_rara', 'La respuesta contenía la clave y no se envió.');
+      }
+      return r;
+    } catch (e) {
+      if (ctl.signal.aborted) return { ok: false, motivo: 'cancelada' };
+      throw errorSinClaves(e, usadas);
+    } finally {
+      s.peticionesChat.delete(id);
+    }
+  },
+  'crearScripts.cancelarIa': (_n, s, id) => {
+    s.peticionesChat.get(idPeticionChat(id))?.abort();
+  },
+  'crearScripts.guardar': async (n, s, peticion) => {
+    const o = objetoPlano<Record<string, unknown>>(peticion, 'peticion');
+    const tipo = tipoScriptIpc(o['tipo']);
+    const contenido = textoLibre(o['contenido'], 1, MAX_BYTES_SCRIPT, 'contenido');
+    const sistema = textoAcotado(o['sistema'], 1, 20, 'sistema');
+    const hora = o['hora'] === undefined ? undefined : textoAcotado(o['hora'], 5, 5, 'hora');
+    const nombre = nombreScriptIpc(o['nombre'], tipo);
+    const elegida = await s.guardarArchivo(nombre, [tipo]);
+    if (!elegida) return { guardado: false };
+    const ruta = elegida.toLowerCase().endsWith(`.${tipo}`) ? elegida : `${elegida}.${tipo}`;
+    const r = await n.crearScripts.guardar(ruta, { contenido, tipo });
+    if (!r.ok) return { guardado: false, motivo: r.motivo };
+    return {
+      guardado: true,
+      ruta: r.ruta,
+      ejecutable: r.ejecutable,
+      programacion:
+        hora === undefined ? null : n.crearScripts.programacion(sistema, tipo, r.ruta, hora),
+    };
+  },
+  'crearScripts.elegirIcono': async (n, s) => {
+    const ruta = await s.elegirArchivo(['ico', 'png']);
+    if (!ruta) return null;
+    const info = await stat(ruta);
+    if (!info.isFile() || info.size === 0 || info.size > MAX_BYTES_ICONO) {
+      return {
+        nombre: nombreDeRuta(ruta),
+        tipo: 'ico',
+        base64: '',
+        ancho: null,
+        alto: null,
+        valido: false,
+      };
+    }
+    const bytes = await readFile(ruta);
+    const medidas = medidasPng(bytes);
+    const comprobado = n.crearScripts.icono(bytes.toString('base64'));
+    return {
+      nombre: nombreDeRuta(ruta),
+      tipo: medidas ? 'png' : 'ico',
+      base64: bytes.toString('base64'),
+      ancho: medidas?.ancho ?? null,
+      alto: medidas?.alto ?? null,
+      // Un PNG grande es válido: la ventana lo reduce a 256×256 antes de compilar.
+      valido: comprobado.ok || comprobado.motivo === 'pngGrande',
+    };
+  },
+  'crearScripts.compilar': async (n, s, peticion, confirmacion) => {
+    const o = objetoPlano<Record<string, unknown>>(peticion, 'peticion');
+    const tipo = tipoScriptIpc(o['tipo']);
+    const contenido = textoLibre(o['contenido'], 1, MAX_BYTES_SCRIPT, 'contenido');
+    const icono =
+      o['icono'] === null || o['icono'] === undefined
+        ? null
+        : textoAcotado(o['icono'], 1, Math.ceil((MAX_BYTES_ICONO * 4) / 3) + 4, 'icono');
+    const consola = booleano(o['consola'], 'consola');
+    const nombre = nombreScriptIpc(o['nombre'], 'exe');
+    if (confirmacion !== true) return { ok: false, motivo: 'sinConfirmar' };
+    if (!n.crearScripts.estado().compilador) return { ok: false, motivo: 'sinCompilador' };
+    const elegida = await s.guardarArchivo(nombre, ['exe']);
+    if (!elegida) return { ok: false, motivo: 'cancelado' };
+    const destino = elegida.toLowerCase().endsWith('.exe') ? elegida : `${elegida}.exe`;
+    return n.crearScripts.compilar(destino, { contenido, tipo, consola, icono }, true);
   },
   'miRed.escanear': (n, _s, confirmacion) => n.miRed.escanear(confirmado(confirmacion)),
   'miRed.cancelarEscaneo': (n) => n.miRed.cancelarEscaneo(),

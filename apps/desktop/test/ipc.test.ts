@@ -1692,6 +1692,13 @@ describe('registrarIpc', () => {
         'miRed.cancelarVelocidad',
         'clavesSsh.estado',
         'clavesSsh.crear',
+        'crearScripts.estado',
+        'crearScripts.plantilla',
+        'crearScripts.generarIa',
+        'crearScripts.cancelarIa',
+        'crearScripts.guardar',
+        'crearScripts.elegirIcono',
+        'crearScripts.compilar',
         'compartir.elegir',
         'compartir.vista',
         'compartir.estado',
@@ -2526,6 +2533,15 @@ describe('IPC de la Etapa B', () => {
         ['mcp.responderConfirmacion', ['', true]],
         ['mcp.responderConfirmacion', ['abc', 'si']],
         ['sistema.guardarArchivo', [largo]],
+        ['crearScripts.plantilla', ['no-objeto']],
+        ['crearScripts.guardar', [{ contenido: '', tipo: 'ps1', sistema: 'windows', nombre: 'a' }]],
+        [
+          'crearScripts.guardar',
+          [{ contenido: 'x', tipo: 'exe', sistema: 'windows', nombre: 'a' }],
+        ],
+        ['crearScripts.compilar', [{ contenido: 'x', tipo: 'bat', nombre: 'a', consola: 1 }, true]],
+        ['crearScripts.generarIa', [{ id: '', descripcion: 'x', sistema: 'linux', tipo: 'sh' }]],
+        ['crearScripts.cancelarIa', [42]],
       ] as [string, unknown[]][]) {
         const r = await llamar(ruta, ...args);
         expect(r.ok, `${ruta} ${JSON.stringify(args).slice(0, 80)}`).toBe(false);

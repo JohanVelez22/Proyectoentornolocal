@@ -1702,6 +1702,16 @@ export class PlataformaWindows implements PlataformaCompleta {
     return this.existeRuta(ruta) ? ruta : null;
   }
 
+  /** csc.exe del .NET Framework 4 bajo la carpeta de Windows (64 bits primero). */
+  compiladorCsharp(): string | null {
+    const raiz = raizSistema(this.entorno);
+    for (const marco of ['Framework64', 'Framework']) {
+      const ruta = path.win32.join(raiz, 'Microsoft.NET', marco, 'v4.0.30319', 'csc.exe');
+      if (this.existeRuta(ruta)) return ruta;
+    }
+    return null;
+  }
+
   /** `WindowsSandbox.exe <archivo.wsb>` por ruta absoluta, ventana propia, sin elevar. */
   async abrirWindowsSandbox(archivoWsb: string): Promise<void> {
     const ruta = rutaWindowsSandbox(this.entorno);

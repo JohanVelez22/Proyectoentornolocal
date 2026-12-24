@@ -50,6 +50,7 @@ vi.mock('../src/renderer/componentes/herramientas/Cripto.vue', doble('Cripto'));
 vi.mock('../src/renderer/componentes/herramientas/Colores.vue', doble('Colores'));
 vi.mock('../src/renderer/componentes/herramientas/Dns.vue', doble('Dns'));
 vi.mock('../src/renderer/componentes/herramientas/ClavesSsh.vue', doble('ClavesSsh'));
+vi.mock('../src/renderer/componentes/herramientas/CrearScripts.vue', doble('CrearScripts'));
 vi.mock('../src/renderer/componentes/herramientas/SqlFormato.vue', doble('SqlFormato'));
 vi.mock('../src/renderer/componentes/herramientas/DatosPrueba.vue', doble('DatosPrueba'));
 vi.mock('../src/renderer/componentes/herramientas/HtaccessNginx.vue', doble('HtaccessNginx'));

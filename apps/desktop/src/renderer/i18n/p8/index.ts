@@ -8,6 +8,7 @@ import { textosColores } from './colores';
 import { textosCron } from './cron';
 import { textosDns } from './dns';
 import { textosClavesSsh } from './clavesSsh';
+import { textosCrearScripts } from './crearScripts';
 import { textosHtaccess } from './htaccess';
 import { textosSql } from './sql';
 import { textosTexto } from './texto';
@@ -24,6 +25,7 @@ export function textosP8(i: IdiomaP8) {
       htaccess: textosHtaccess[i].tarjeta,
       dns: textosDns[i].tarjeta,
       clavesSsh: textosClavesSsh[i].tarjeta,
+      crearScripts: textosCrearScripts[i].tarjeta,
     },
     tarjetas: { texto: textosTexto[i].tarjeta, sql: textosSql[i].tarjeta },
     pestanas: {
@@ -39,6 +41,7 @@ export function textosP8(i: IdiomaP8) {
       htaccess: textosHtaccess[i].claves,
       dns: textosDns[i].claves,
       clavesSsh: textosClavesSsh[i].claves,
+      crearScripts: textosCrearScripts[i].claves,
     },
     cron: textosCron[i],
     colores: textosColores[i],
@@ -47,5 +50,6 @@ export function textosP8(i: IdiomaP8) {
     htaccess: textosHtaccess[i],
     dns: textosDns[i],
     clavesSsh: textosClavesSsh[i],
+    crearScripts: textosCrearScripts[i],
   };
 }

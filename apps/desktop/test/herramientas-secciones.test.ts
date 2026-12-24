@@ -78,6 +78,7 @@ describe('Herramientas por secciones (D38a)', () => {
         'reloj',
         'agenda',
         'chmod',
+        'crearScripts',
         'ohMyPosh',
         'utilidadesTerminal',
         'grabadorTerminal',

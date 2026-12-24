@@ -157,7 +157,7 @@ const powershell: StreamParser<EstadoPs> = {
       flujo.match(/^[\w.-]*/);
       const p = flujo.current();
       if (PALABRAS_PS.has(p.toLowerCase())) return 'keyword';
-      if (/^[A-Z][a-z]+-[A-Z]/.test(p)) return 'function';
+      if (/^[A-Z][a-z]+-[A-Z]/.test(p)) return 'variableName.function';
       return null;
     }
     if ('|&;<>()[]{}=!+*/%,.'.includes(c)) return 'operator';

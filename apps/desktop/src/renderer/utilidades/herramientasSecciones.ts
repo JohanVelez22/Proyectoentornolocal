@@ -93,6 +93,7 @@ export const TARJETAS_POR_SECCION: Record<SeccionHerramientas, readonly string[]
     'reloj',
     'agenda',
     'chmod',
+    'crearScripts',
     'ohMyPosh',
     'utilidadesTerminal',
     'grabadorTerminal',
@@ -190,6 +191,8 @@ export const CLAVES_TECNICAS: Readonly<Record<string, string>> = {
   datosPrueba: 'faker mock seed json csv insert dummy data',
   htaccess: 'htaccess apache nginx rewrite mod_rewrite rewriterule redirect',
   clavesSsh: 'ssh ed25519 ssh-keygen github id_ed25519 pub git',
+  crearScripts:
+    'script bat cmd ps1 powershell sh bash command exe cron schtasks launchd mysqldump pg_dump',
 };
 
 /** Minúsculas y sin tildes: «Túneles» y «tuneles» son lo mismo. */
@@ -233,7 +236,12 @@ export function pajarTarjeta(
 }
 
 /** Herramientas que piden el panel más ancho posible (visores y editores). */
-export const HERRAMIENTAS_MUY_ANCHAS: readonly string[] = ['editorPdf', 'editor', 'editarIa'];
+export const HERRAMIENTAS_MUY_ANCHAS: readonly string[] = [
+  'editorPdf',
+  'editor',
+  'editarIa',
+  'crearScripts',
+];
 
 /**
  * Herramientas que necesitan el panel mediano: dos columnas, tablas, listas largas o guías. Las

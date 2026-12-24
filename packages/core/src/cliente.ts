@@ -79,6 +79,15 @@ export { esNombreSecreto, esSoloVariables } from './clientehttp/sensibles';
 export { PAISES_REGION } from './region/paises';
 export { nombreDeRuta, segmentosDeRuta } from './rutas/nombreDeRuta';
 export { PLAN_VELOCIDAD } from './miRed/velocidad';
+export { SISTEMAS_SCRIPT, TIPOS_CONVERTIBLES, TIPOS_DEL_SISTEMA } from './crearScripts/tipos';
+export {
+  DEFINICIONES_PLANTILLA,
+  LIMITES_PLANTILLA_SCRIPT,
+  MOTORES_BD_SCRIPT,
+  PLANTILLAS_SCRIPT,
+  parametrosPorDefectoScript,
+} from './crearScripts/plantillas';
+export { detectarRiesgos } from './crearScripts/riesgos';
 export { UMBRALES_DISCO, limiteTemperatura } from './discos/veredicto';
 export { DIAS_EVENTOS_DISCO, MAX_EVENTOS_DISCO } from './discos/eventos';
 export {

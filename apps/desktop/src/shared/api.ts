@@ -625,6 +625,19 @@ import type {
   EstadoClavesSsh,
   ResultadoCrearClaveSsh,
   MotivoClaveSsh,
+  EstadoCrearScripts,
+  ResultadoPlantillaScript,
+  ProgramacionScript,
+  RiesgoScript,
+  TipoRiesgo,
+  ResultadoScriptIa,
+  ResultadoCompilar,
+  MotivoCompilar,
+  SistemaScript,
+  TipoScript,
+  IdPlantillaScript,
+  ParametrosPlantillaScript,
+  CampoPlantillaScript,
   EstadoSpf,
   EstadoDmarc,
   TipoDns,
@@ -723,6 +736,19 @@ export type {
   EstadoClavesSsh,
   ResultadoCrearClaveSsh,
   MotivoClaveSsh,
+  EstadoCrearScripts,
+  ResultadoPlantillaScript,
+  ProgramacionScript,
+  RiesgoScript,
+  TipoRiesgo,
+  ResultadoScriptIa,
+  ResultadoCompilar,
+  MotivoCompilar,
+  SistemaScript,
+  TipoScript,
+  IdPlantillaScript,
+  ParametrosPlantillaScript,
+  CampoPlantillaScript,
   EstadoSpf,
   EstadoDmarc,
   TipoDns,
@@ -1812,6 +1838,73 @@ export interface ApiEntorno {
       comentario: string;
       frase: string;
     }): Promise<ResultadoCrearClaveSsh>;
+  };
+  /**
+   * Crear scripts: plantillas, IA, guardar con su extensión y convertir a .exe (solo Windows).
+   * Nunca se ejecuta el script ni el .exe; las rutas salen siempre de los diálogos del sistema.
+   */
+  crearScripts: {
+    /** ¿Se puede convertir a .exe en este equipo? Solo consulta. */
+    estado(): Promise<EstadoCrearScripts>;
+    plantilla(peticion: {
+      plantilla: IdPlantillaScript;
+      sistema: SistemaScript;
+      tipo: TipoScript;
+      parametros: ParametrosPlantillaScript;
+      idioma: string;
+    }): Promise<ResultadoPlantillaScript>;
+    /** Pide el script a la IA configurada (la misma del Chat). `id` sirve para cancelar. */
+    generarIa(peticion: {
+      id: string;
+      descripcion: string;
+      sistema: SistemaScript;
+      tipo: TipoScript;
+      idioma: string;
+      seleccion: PeticionChat['seleccion'];
+    }): Promise<ResultadoScriptIa>;
+    cancelarIa(id: string): Promise<void>;
+    /**
+     * Abre «Guardar como» con la extensión del tipo y escribe el script (ejecutable en .sh y
+     * .command). Con `hora`, devuelve la orden para programarlo con su ruta real (no la ejecuta).
+     */
+    guardar(peticion: {
+      contenido: string;
+      tipo: TipoScript;
+      sistema: SistemaScript;
+      nombre: string;
+      hora?: string;
+    }): Promise<
+      | { guardado: false; motivo?: 'tipo' | 'contenido' | 'fallo' }
+      | {
+          guardado: true;
+          ruta: string;
+          ejecutable: boolean;
+          programacion: ProgramacionScript | null;
+        }
+    >;
+    /** Elige un .ico o .png en el diálogo; vuelven sus bytes (base64) y sus medidas. */
+    elegirIcono(): Promise<{
+      nombre: string;
+      tipo: 'ico' | 'png';
+      base64: string;
+      ancho: number | null;
+      alto: number | null;
+      valido: boolean;
+    } | null>;
+    /**
+     * Abre «Guardar como» (.exe) y compila el lanzador con el csc de Windows. Exige
+     * `confirmado === true`. `icono`: .ico o .png de hasta 256×256 en base64.
+     */
+    compilar(
+      peticion: {
+        contenido: string;
+        tipo: TipoScript;
+        nombre: string;
+        consola: boolean;
+        icono: string | null;
+      },
+      confirmado: boolean,
+    ): Promise<ResultadoCompilar | { ok: false; motivo: 'cancelado' }>;
   };
   sandbox: {
     disponibilidad(): Promise<DisponibilidadSandbox>;
@@ -5696,6 +5789,13 @@ export const RUTAS_IPC = [
   'miRed.cancelarVelocidad',
   'clavesSsh.estado',
   'clavesSsh.crear',
+  'crearScripts.estado',
+  'crearScripts.plantilla',
+  'crearScripts.generarIa',
+  'crearScripts.cancelarIa',
+  'crearScripts.guardar',
+  'crearScripts.elegirIcono',
+  'crearScripts.compilar',
   'compartir.elegir',
   'compartir.vista',
   'compartir.estado',

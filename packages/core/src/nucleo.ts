@@ -834,6 +834,7 @@ import { ejecutarUsoDiscoEnProceso, type EjecutorUsoDisco } from './herramientas
 import { UsoDisco } from './herramientas/usoDiscoServicio';
 import { MiRed, type DepsMiRed } from './miRed/servicio';
 import { ClavesSsh } from './clavesSsh/clavesSsh';
+import { CrearScripts } from './crearScripts/crearScripts';
 import { TerminalRemota } from './terminalRemota/servicio';
 import type { OpcionesConsolaLocal } from './terminalRemota/tipos';
 import { Agenda, type SecretoGoogle } from './agenda/servicio';
@@ -8654,6 +8655,19 @@ export class Nucleo {
     return (this.clavesSshServ ??= new ClavesSsh({
       carpetaInicio: () => this.plataforma.carpetaInicio(),
       generador: () => this.plataforma.generadorClavesSsh(),
+    }));
+  }
+
+  private crearScriptsServ?: CrearScripts;
+
+  /**
+   * Crear scripts: plantillas, IA, guardar y convertir a .exe en Windows con el csc del sistema.
+   * Nunca ejecuta lo que crea; compila en `run/crear-scripts` y lo borra al terminar.
+   */
+  get crearScripts(): CrearScripts {
+    return (this.crearScriptsServ ??= new CrearScripts({
+      carpetaTrabajo: () => this.rutas.crearScripts(),
+      compilador: () => this.plataforma.compiladorCsharp(),
     }));
   }
 

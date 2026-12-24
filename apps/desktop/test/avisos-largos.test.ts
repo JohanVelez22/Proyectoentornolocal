@@ -60,6 +60,8 @@ const SE_QUEDAN_A_LA_VISTA: Record<string, string> = {
     'honestidad: el túnel gratuito no sirve para FTP (TCP) y se avisa siempre',
   'componentes/herramientas/OhMyPosh.vue|t.politicaRebaja':
     'seguridad: se rebaja una política más estricta',
+  'componentes/herramientas/CrearScripts.vue|t.exe.aviso':
+    'seguridad y honestidad: el .exe no va firmado y algunos antivirus lo marcan; se ve antes de crearlo',
 };
 
 const ARCHIVOS_A_REVISAR = [

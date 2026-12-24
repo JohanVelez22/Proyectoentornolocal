@@ -15,6 +15,7 @@ import {
   Cube,
   DocumentAttach,
   CodeSlash,
+  CodeWorking,
   ColorPalette,
   Desktop,
   Globe,
@@ -153,6 +154,7 @@ const componentes: Record<Clave, Component> = {
   miRed: defineAsyncComponent(() => import('../componentes/herramientas/MiRed.vue')),
   dns: defineAsyncComponent(() => import('../componentes/herramientas/Dns.vue')),
   clavesSsh: defineAsyncComponent(() => import('../componentes/herramientas/ClavesSsh.vue')),
+  crearScripts: defineAsyncComponent(() => import('../componentes/herramientas/CrearScripts.vue')),
   terminalRemota: defineAsyncComponent(
     () => import('../componentes/herramientas/TerminalRemota.vue'),
   ),
@@ -213,6 +215,7 @@ const iconos: Record<string, Component> = {
   certificados: ShieldCheckmark,
   cripto: Key,
   clavesSsh: FingerPrint,
+  crearScripts: CodeWorking,
   markdown: DocumentText,
   entorno: Desktop,
   infoArchivo: InformationCircle,

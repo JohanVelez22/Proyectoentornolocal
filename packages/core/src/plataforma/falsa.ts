@@ -819,6 +819,12 @@ export class PlataformaFalsa implements PlataformaCompleta {
     return this.generadorSshFalso;
   }
 
+  /** Ruta inventada de csc.exe («Crear scripts»); null por omisión. Nunca se ejecuta. */
+  compiladorCsharpFalso: string | null = null;
+  compiladorCsharp(): string | null {
+    return this.compiladorCsharpFalso;
+  }
+
   carpetasVetadasSandbox(): CarpetasVetadasSandbox {
     return { usuario: [...this.vetadasSandbox.usuario], sistema: [...this.vetadasSandbox.sistema] };
   }

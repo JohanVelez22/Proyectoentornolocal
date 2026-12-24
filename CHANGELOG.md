@@ -8,6 +8,7 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 
 ### Novedades
 
+- Herramienta nueva **Crear scripts** (sección Sistema): scripts .ps1, .bat y .cmd para Windows, .sh para Linux y .sh o .command (doble clic) para macOS. Parta de una plantilla (copia diaria de una base MySQL o PostgreSQL con rotación, base con datos inventados, auditoría estilo Red Hat que solo lee, limpieza de temporales, respaldo de una carpeta, comprobar un sitio web, informe del equipo) o descríbalo y que lo escriba la IA con sus modelos, suscripciones o claves. Avisa de las líneas delicadas (borrar, formatear…), da la orden para programarlo cada día sin programar nada por su cuenta y, en Windows, convierte el .bat, .cmd o .ps1 en un .exe con su icono, sin descargar nada.
 - «Editar con IA» enseña lo que hace mientras trabaja (pensando, leyendo, editando tal archivo, revisando), con su plan paso a paso y los cambios apareciendo en vivo. Lo propuesto se puede retocar a mano antes de aceptarlo, y lo rechazado desaparece en vez de quedar tachado. Si el modelo dice que cambió algo sin hacerlo, se le pide que lo haga y, si no, se avisa.
 - Editor de código: el minimapa baja con suavidad, el editor ocupa todo el alto, «Ir a archivo» funciona también sin carpeta abierta y el editor puede ir en claro aunque la app esté en oscuro.
 - Agenda › Sincronizar: mande su agenda a Google Calendar, copie los eventos de Google a la suya, añada un evento suelto con un clic, o deje que su asistente de IA la lea y cree eventos por MCP. Crear un evento pide su confirmación; si tenía activado «Permitir sin preguntar» en Ajustes › Servidor MCP, ese ajuste ahora también vale para crear eventos. Los asistentes conectados pueden leer la agenda, también lo que trae de Google Calendar.
@@ -27,6 +28,7 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 - Proyectos: si abre el detalle de un proyecto y se va a otra sección sin usar nada de él, al volver lo encuentra plegado; si lo usó (por ejemplo, para ir a su base de datos), sigue abierto para seguir donde estaba.
 - Contenedores: con Podman, el aviso «No hay contenedores» dice «podman run» en vez de «docker run».
 - Más herramientas ofrecen «Pedir ayuda a Zen-Pas» cuando algo falla: archivo hosts, configuración de Nginx, Ediciones de Windows, Limpieza del disco, Terminal remota, WSL, modelos de IA y la guía de la nube.
+- Editor de código: los archivos .ps1 de PowerShell ya se colorean sin error.
 - Capturar pantalla: al elegir Región, Ventana o Pantalla completa ya no se ve la herramienta un instante antes.
 - Proyectos: el aviso de una versión que falta lleva a «Reparar todo», que la instala, en vez de repetir un botón aparte.
 - Proyecto › Compartir: Túnel, Red local y FTP quedan alineados y «Compartir una carpeta o un archivo» va a la derecha, como los demás botones.

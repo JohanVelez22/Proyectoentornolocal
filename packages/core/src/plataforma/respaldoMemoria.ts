@@ -32,6 +32,7 @@ export const RESPALDO_MEMORIA_NEUTRO: Pick<
   | 'abrirWindowsSandbox'
   | 'carpetasVetadasSandbox'
   | 'generadorClavesSsh'
+  | 'compiladorCsharp'
   | 'wslDistribuciones'
   | 'wslDiagnostico'
   | 'abrirCaracteristicasWindows'
@@ -98,6 +99,8 @@ export const RESPALDO_MEMORIA_NEUTRO: Pick<
   }),
   carpetasVetadasSandbox: () => ({ usuario: [], sistema: [] }),
   generadorClavesSsh: () => null,
+  // El .exe de «Crear scripts» se compila con el csc que solo trae Windows.
+  compiladorCsharp: () => null,
   abrirWindowsSandbox: async () => {
     throw new ErrorWolf('sandbox.no_disponible', 'Windows Sandbox no está disponible aquí.');
   },

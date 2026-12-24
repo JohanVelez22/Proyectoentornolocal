@@ -190,6 +190,15 @@ const api: ApiEntorno = {
     estado: () => invocar('clavesSsh.estado'),
     crear: (peticion) => invocar('clavesSsh.crear', peticion),
   },
+  crearScripts: {
+    estado: () => invocar('crearScripts.estado'),
+    plantilla: (peticion) => invocar('crearScripts.plantilla', peticion),
+    generarIa: (peticion) => invocar('crearScripts.generarIa', peticion),
+    cancelarIa: (id) => invocar('crearScripts.cancelarIa', id),
+    guardar: (peticion) => invocar('crearScripts.guardar', peticion),
+    elegirIcono: () => invocar('crearScripts.elegirIcono'),
+    compilar: (peticion, confirmado) => invocar('crearScripts.compilar', peticion, confirmado),
+  },
   sandbox: {
     disponibilidad: () => invocar('sandbox.disponibilidad'),
     maquinasVirtuales: () => invocar('sandbox.maquinasVirtuales'),

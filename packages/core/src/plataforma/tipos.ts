@@ -511,6 +511,12 @@ export interface CapacidadesPlataforma {
    * (`System32\OpenSSH`), o null si no está instalado. Solo consulta; nunca se busca en el PATH.
    */
   generadorClavesSsh(): string | null;
+  /**
+   * Compilador de C# del .NET Framework 4 que trae Windows («Crear scripts»: convertir un .bat o
+   * .ps1 en .exe): su ruta ABSOLUTA bajo la carpeta de Windows, o null si no está o fuera de
+   * Windows. Solo consulta; nunca se busca en el PATH.
+   */
+  compiladorCsharp(): string | null;
   /** ¿Se ejecuta con permisos de administrador? Solo consulta; nunca pide elevación. */
   esAdministrador(): Promise<boolean>;
   /**

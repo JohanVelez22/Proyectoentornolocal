@@ -423,6 +423,10 @@ export class Rutas {
     }
     return path.join(this.base, 'run', 'sandbox', `${sitioId}.wsb`);
   }
+  /** Carpeta de trabajo de «Crear scripts» (compilar un .exe); se vacía al terminar cada vez. */
+  crearScripts(): string {
+    return path.join(this.base, 'run', 'crear-scripts');
+  }
   /** `.wsb` de la herramienta Windows Sandbox (P1): aparte de los de los sitios. */
   sandboxWsbHerramienta(): string {
     return path.join(this.base, 'run', 'sandbox-herramienta', 'windows-sandbox.wsb');

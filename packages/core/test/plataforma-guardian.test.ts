@@ -20,10 +20,19 @@ const PROHIBIDOS: { nombre: string; patron: RegExp }[] = [
 ];
 
 /**
- * Excepciones explícitas (archivo relativo a src → motivo). Vacía: cualquier entrada nueva
+ * Excepciones explícitas (archivo relativo a src → motivo). Cualquier entrada nueva
  * necesita un motivo escrito aquí y en el informe de la tarea.
  */
-const PERMITIDOS: Record<string, string> = {};
+const MOTIVO_CREAR_SCRIPTS =
+  'Crear scripts: escribe el TEXTO de scripts .bat/.cmd/.ps1 y del lanzador C# (que nombra ' +
+  'cmd.exe y powershell.exe) para que la persona los guarde; no detecta el sistema ni ejecuta ' +
+  'nada. La ruta de csc.exe sale de plataforma.compiladorCsharp().';
+const PERMITIDOS: Record<string, string> = {
+  'crearScripts/tipos.ts': MOTIVO_CREAR_SCRIPTS,
+  'crearScripts/plantillas.ts': MOTIVO_CREAR_SCRIPTS,
+  'crearScripts/ejecutable.ts': MOTIVO_CREAR_SCRIPTS,
+  'crearScripts/crearScripts.ts': MOTIVO_CREAR_SCRIPTS,
+};
 
 /**
  * Excepciones de UNA línea: archivo exacto + patrón exacto + la línea entera (sin espacios a los

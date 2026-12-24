@@ -4084,7 +4084,7 @@ export function rectanguloVista(v: unknown): {
   return { x: n('x'), y: n('y'), ancho: n('ancho'), alto: n('alto') };
 }
 
-function seleccionChat(v: unknown): SeleccionChat {
+export function seleccionChat(v: unknown): SeleccionChat {
   let o: Record<string, unknown>;
   try {
     o = objetoPlano<Record<string, unknown>>(v, 'seleccion');
