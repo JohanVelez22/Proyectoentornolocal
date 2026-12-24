@@ -15,6 +15,19 @@ export const r24Ru: TextosR24 = {
     hintTexto:
       'В Linux и macOS pgAdmin не входит в комплект. Установите его с pgadmin.org; а пока смотрите и запрашивайте данные через «Просмотр данных».',
     irSitio: 'Открыть pgadmin.org',
+    contTitulo: 'pgAdmin в контейнере',
+    contIntro:
+      'pgAdmin в системе недоступен, но есть {motor}. pgAdmin откроется в локальном контейнере на этом компьютере, только на 127.0.0.1.',
+    contAbrir: 'Открыть pgAdmin (контейнер)',
+    contListo:
+      'pgAdmin готов. Войдите с этими данными (в первый раз это может занять несколько секунд):',
+    contCorreo: 'Эл. почта',
+    contClave: 'Пароль',
+    contAbrirNavegador: 'Открыть в браузере',
+    contDetener: 'Остановить',
+    contDetenido: 'pgAdmin остановлен.',
+    copiar: 'Копировать',
+    copiado: 'Скопировано',
     cerrar: 'Закрыть',
     cancelar: 'Отмена',
   },

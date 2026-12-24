@@ -238,26 +238,45 @@ const dlgExplorador = ref(false);
 const dlgDiagrama = ref(false);
 // pgAdmin (feature A, 1.0.1): solo PostgreSQL. El estado decide el botón; abrir no usa diálogo.
 const dlgPgAdmin = ref(false);
-const modoPgAdmin = ref<'reparar' | 'hint'>('hint');
+const modoPgAdmin = ref<'reparar' | 'contenedor' | 'hint'>('hint');
 const pgAdmin = ref<{
   estado: 'listo' | 'reparar' | 'sistema' | 'no_disponible';
   version: string | null;
 } | null>(null);
+// pgAdmin en contenedor (Linux/macOS, 1.0.1): se ofrece cuando no está el del sistema pero hay motor.
+const pgAdminCont = ref<{
+  motor: 'docker' | 'podman' | null;
+  corriendo: boolean;
+  url: string | null;
+  version: string;
+} | null>(null);
+/** ¿Se abre pgAdmin por contenedor? Solo si el del sistema no está y hay Docker o Podman. */
+const pgAdminPorContenedor = (): boolean =>
+  pgAdmin.value?.estado === 'no_disponible' && !!pgAdminCont.value?.motor;
 async function cargarPgAdmin(): Promise<void> {
   if (activo.value !== 'postgresql') {
     pgAdmin.value = null;
+    pgAdminCont.value = null;
     return;
   }
-  pgAdmin.value = await api()
-    .bd.pgAdminEstado('postgresql')
-    .catch(() => null);
+  const [sis, cont] = await Promise.all([
+    api()
+      .bd.pgAdminEstado('postgresql')
+      .catch(() => null),
+    api()
+      .bd.pgAdminContenedorEstado()
+      .catch(() => null),
+  ]);
+  pgAdmin.value = sis;
+  pgAdminCont.value = cont;
 }
 function accionPgAdmin(): void {
   const e = pgAdmin.value?.estado;
   if (e === 'listo' || e === 'sistema') {
     void ejecutar('pgadmin', () => api().bd.pgAdminAbrir('postgresql'));
   } else {
-    modoPgAdmin.value = e === 'reparar' ? 'reparar' : 'hint';
+    modoPgAdmin.value =
+      e === 'reparar' ? 'reparar' : pgAdminPorContenedor() ? 'contenedor' : 'hint';
     dlgPgAdmin.value = true;
   }
 }
@@ -406,15 +425,24 @@ const tarjetasDatos = computed<TarjetaDatosModelo[]>(() => {
           : e?.estado === 'reparar'
             ? 'reparar'
             : e?.estado === 'no_disponible'
-              ? 'sitio'
+              ? pgAdminPorContenedor()
+                ? 'abrir'
+                : 'sitio'
               : 'ninguna',
       accionEtiqueta:
         e?.estado === 'reparar'
           ? t25.reparar
           : e?.estado === 'no_disponible'
-            ? textos.r24.pgadmin.irSitio
+            ? pgAdminPorContenedor()
+              ? textos.r24.pgadmin.contAbrir
+              : textos.r24.pgadmin.irSitio
             : t25.abrir,
-      aviso: e?.estado === 'no_disponible' ? t25.noSistema : null,
+      aviso:
+        e?.estado === 'no_disponible'
+          ? pgAdminPorContenedor()
+            ? t25.porContenedor
+            : t25.noSistema
+          : null,
       ocupado: ocupado('pgadmin'),
       version: e?.version ?? null,
     });

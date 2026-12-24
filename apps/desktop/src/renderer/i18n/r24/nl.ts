@@ -15,6 +15,19 @@ export const r24Nl: TextosR24 = {
     hintTexto:
       'Op Linux en macOS wordt pgAdmin niet meegeleverd. Installeer het via pgadmin.org; ondertussen kun je je gegevens bekijken en bevragen met Gegevens verkennen.',
     irSitio: 'Naar pgadmin.org',
+    contTitulo: 'pgAdmin in een container',
+    contIntro:
+      'De pgAdmin van het systeem is niet beschikbaar, maar {motor} wel. pgAdmin wordt geopend in een lokale container op deze computer, alleen op 127.0.0.1.',
+    contAbrir: 'pgAdmin openen (container)',
+    contListo:
+      'pgAdmin is klaar. Meld u aan met deze gegevens (de eerste keer kan het enkele seconden duren):',
+    contCorreo: 'E-mail',
+    contClave: 'Wachtwoord',
+    contAbrirNavegador: 'In de browser openen',
+    contDetener: 'Stoppen',
+    contDetenido: 'pgAdmin gestopt.',
+    copiar: 'Kopiëren',
+    copiado: 'Gekopieerd',
     cerrar: 'Sluiten',
     cancelar: 'Annuleren',
   },

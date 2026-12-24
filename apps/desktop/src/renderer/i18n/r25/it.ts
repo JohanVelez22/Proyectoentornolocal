@@ -19,6 +19,7 @@ export const r25It: TextosR25 = {
     necesitaPhp: 'Serve PHP avviato.',
     irDbeaver: 'Vai a dbeaver.io',
     noSistema: 'Non è sul tuo sistema. Usa intanto l’Esploratore.',
+    porContenedor: 'Si aprirà in un contenitore locale (Docker o Podman).',
     sinJava: 'DBeaver su ARM richiede Java. Installalo o usa l’Esploratore.',
   },
 };

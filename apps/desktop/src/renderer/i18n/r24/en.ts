@@ -15,6 +15,19 @@ export const r24En: TextosR24 = {
     hintTexto:
       'On Linux and macOS pgAdmin is not bundled. Install it from pgadmin.org; meanwhile, you can view and query your data with the Data Explorer.',
     irSitio: 'Go to pgadmin.org',
+    contTitulo: 'pgAdmin in a container',
+    contIntro:
+      'The system pgAdmin is not available, but {motor} is. pgAdmin will open in a local container on this computer, on 127.0.0.1 only.',
+    contAbrir: 'Open pgAdmin (container)',
+    contListo:
+      'pgAdmin is ready. Sign in with these credentials (the first time may take a few seconds):',
+    contCorreo: 'Email',
+    contClave: 'Password',
+    contAbrirNavegador: 'Open in the browser',
+    contDetener: 'Stop',
+    contDetenido: 'pgAdmin stopped.',
+    copiar: 'Copy',
+    copiado: 'Copied',
     cerrar: 'Close',
     cancelar: 'Cancel',
   },

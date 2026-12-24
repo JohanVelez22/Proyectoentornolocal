@@ -19,6 +19,7 @@ export const r25Ko: TextosR25 = {
     necesitaPhp: 'PHP가 켜져 있어야 합니다.',
     irDbeaver: 'dbeaver.io 열기',
     noSistema: '시스템에 없습니다. 당분간 탐색기를 사용하세요.',
+    porContenedor: '로컬 컨테이너(Docker 또는 Podman)에서 열립니다.',
     sinJava: 'ARM용 DBeaver에는 Java가 필요합니다. Java를 설치하거나 탐색기를 사용하세요.',
   },
 };

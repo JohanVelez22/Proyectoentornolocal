@@ -15,6 +15,19 @@ export const r24Id: TextosR24 = {
     hintTexto:
       'Di Linux dan macOS pgAdmin tidak disertakan. Pasang dari pgadmin.org; sementara itu, Anda bisa melihat dan mengueri data dengan Jelajahi data.',
     irSitio: 'Buka pgadmin.org',
+    contTitulo: 'pgAdmin dalam kontainer',
+    contIntro:
+      'pgAdmin sistem tidak tersedia, tetapi {motor} ada. pgAdmin akan dibuka di kontainer lokal di komputer ini, hanya pada 127.0.0.1.',
+    contAbrir: 'Buka pgAdmin (kontainer)',
+    contListo:
+      'pgAdmin siap. Masuk dengan kredensial ini (pertama kali mungkin perlu beberapa detik):',
+    contCorreo: 'Email',
+    contClave: 'Kata sandi',
+    contAbrirNavegador: 'Buka di peramban',
+    contDetener: 'Hentikan',
+    contDetenido: 'pgAdmin dihentikan.',
+    copiar: 'Salin',
+    copiado: 'Disalin',
     cerrar: 'Tutup',
     cancelar: 'Batal',
   },

@@ -2345,9 +2345,30 @@ export interface ApiEntorno {
      */
     pgAdminEstado(
       motor: ObjetivoSqlIpc,
-    ): Promise<{ estado: 'listo' | 'reparar' | 'sistema' | 'no_disponible'; version: string | null }>;
+    ): Promise<{
+      estado: 'listo' | 'reparar' | 'sistema' | 'no_disponible';
+      version: string | null;
+    }>;
     /** Abre pgAdmin (sin argumentos; la contraseña nunca pasa por la línea de órdenes). */
     pgAdminAbrir(motor: ObjetivoSqlIpc): Promise<void>;
+    /**
+     * pgAdmin en un CONTENEDOR (Linux/macOS, 1.0.1), para cuando no está el del sistema pero hay
+     * Docker o Podman. Estado para la tarjeta: motor disponible (o null), si corre y su URL de
+     * 127.0.0.1.
+     */
+    pgAdminContenedorEstado(): Promise<{
+      motor: 'docker' | 'podman' | null;
+      corriendo: boolean;
+      url: string | null;
+      version: string;
+    }>;
+    /**
+     * Arranca pgAdmin en contenedor (si no corría ya) y devuelve su URL y las credenciales iniciales
+     * para que el dueño entre. La contraseña viaja por `--env-file` (nunca por la línea de órdenes).
+     */
+    pgAdminContenedorAbrir(): Promise<{ url: string; correo: string; clave: string }>;
+    /** Detiene el contenedor de pgAdmin (su configuración sigue en el volumen). */
+    pgAdminContenedorDetener(): Promise<void>;
     /**
      * Guarda el diagrama (SVG o PNG en base64). El proceso principal abre el diálogo de guardar y
      * escribe; la ventana nunca elige la ruta (solo recibe la elegida). `guardado` es falso si se canceló el diálogo.
@@ -5350,6 +5371,9 @@ export const RUTAS_IPC = [
   'bd.exploradorEscritura',
   'bd.pgAdminEstado',
   'bd.pgAdminAbrir',
+  'bd.pgAdminContenedorEstado',
+  'bd.pgAdminContenedorAbrir',
+  'bd.pgAdminContenedorDetener',
   'dbeaver.estado',
   'dbeaver.instalar',
   'dbeaver.abrir',

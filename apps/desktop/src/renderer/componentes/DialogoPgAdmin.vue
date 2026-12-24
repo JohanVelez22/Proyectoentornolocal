@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { OpenOutline } from '@vicons/ionicons5';
-import { NButton, NIcon, NModal, useMessage } from 'naive-ui';
+import { OpenOutline, CopyOutline } from '@vicons/ionicons5';
+import { NButton, NIcon, NInput, NModal, useMessage } from 'naive-ui';
 import { onBeforeUnmount, ref, watch } from 'vue';
 import type { ObjetivoSqlIpc } from '../../shared/api';
 import { api } from '../api';
@@ -9,16 +9,18 @@ import { textos } from '../i18n';
 import ProgresoInstalacion from './ProgresoInstalacion.vue';
 
 /**
- * pgAdmin (feature A, 1.0.1). Dos usos:
+ * pgAdmin (1.0.1). Tres usos:
  *  - `reparar` (Windows): pgAdmin viaja dentro de PostgreSQL; una extracción vieja se saltó su
- *    `.asar`. Reinstalar PostgreSQL lo repara (ya con el arreglo de la 1.0.1). Reusa el progreso de
- *    instalación normal; los datos no se tocan.
- *  - `hint` (Linux/macOS sin `pgadmin4`): no se instala nada; se remite a pgadmin.org y al
- *    Explorador de datos. Abrir pgAdmin cuando está listo NO usa este diálogo (lo lanza el botón).
+ *    `.asar`. Reinstalar PostgreSQL lo repara. Reusa el progreso de instalación normal.
+ *  - `contenedor` (Linux/macOS con Docker o Podman, sin el pgAdmin del sistema): se abre pgAdmin en
+ *    un contenedor local (solo 127.0.0.1). La contraseña va por `--env-file`, nunca por la línea de
+ *    órdenes; aquí se le muestra al dueño para que entre, con un botón para detenerlo.
+ *  - `hint` (Linux/macOS sin nada): se remite a pgadmin.org y al Explorador de datos.
+ * Abrir pgAdmin del sistema cuando está listo NO usa este diálogo (lo lanza el botón).
  */
 const props = defineProps<{
   motor: ObjetivoSqlIpc;
-  modo: 'reparar' | 'hint';
+  modo: 'reparar' | 'contenedor' | 'hint';
   version: string | null;
 }>();
 const mostrar = defineModel<boolean>('show', { required: true });
@@ -56,9 +58,54 @@ async function reinstalar(): Promise<void> {
   }
 }
 
+// ---- Modo contenedor (Linux/macOS) ----
+const motorContenedor = ref<string | null>(null);
+const cred = ref<{ url: string; correo: string; clave: string } | null>(null);
+
+function introContenedor(): string {
+  return t.contIntro.replace('{motor}', motorContenedor.value ?? 'Docker/Podman');
+}
+
+async function cargarContenedor(): Promise<void> {
+  const e = await api()
+    .bd.pgAdminContenedorEstado()
+    .catch(() => null);
+  motorContenedor.value = e?.motor ?? null;
+}
+
+async function abrirContenedor(): Promise<void> {
+  const r = await ejecutar('pgadmin-cont', () => api().bd.pgAdminContenedorAbrir());
+  if (r) cred.value = r;
+}
+
+async function detenerContenedor(): Promise<void> {
+  const ok = await ejecutar('pgadmin-detener', async () => {
+    await api().bd.pgAdminContenedorDetener();
+    return true;
+  });
+  if (ok) {
+    cred.value = null;
+    message.success(t.contDetenido);
+  }
+}
+
+async function copiar(texto: string): Promise<void> {
+  try {
+    await navigator.clipboard.writeText(texto);
+    message.success(t.copiado);
+  } catch {
+    // El texto sigue visible y seleccionable si el portapapeles no está disponible.
+  }
+}
+
 watch(mostrar, (v) => {
-  if (v) segundos.value = 0;
-  else pararReloj();
+  if (v) {
+    segundos.value = 0;
+    cred.value = null;
+    if (props.modo === 'contenedor') void cargarContenedor();
+  } else {
+    pararReloj();
+  }
 });
 onBeforeUnmount(pararReloj);
 </script>
@@ -67,7 +114,9 @@ onBeforeUnmount(pararReloj);
   <NModal
     v-model:show="mostrar"
     preset="card"
-    :title="modo === 'reparar' ? t.repararTitulo : t.hintTitulo"
+    :title="
+      modo === 'reparar' ? t.repararTitulo : modo === 'contenedor' ? t.contTitulo : t.hintTitulo
+    "
     size="small"
     :bordered="false"
     :style="{ width: '520px', maxWidth: 'calc(100vw - 32px)' }"
@@ -97,6 +146,68 @@ onBeforeUnmount(pararReloj);
       </div>
     </template>
 
+    <template v-else-if="modo === 'contenedor'">
+      <template v-if="!cred">
+        <p class="texto">{{ introContenedor() }}</p>
+        <div class="pie">
+          <NButton
+            type="primary"
+            :loading="ocupado('pgadmin-cont')"
+            data-testid="pgadmin-cont-abrir"
+            @click="abrirContenedor"
+          >
+            {{ t.contAbrir }}
+          </NButton>
+          <NButton ghost @click="mostrar = false">{{ t.cerrar }}</NButton>
+        </div>
+      </template>
+      <template v-else>
+        <p class="texto">{{ t.contListo }}</p>
+        <div class="campo">
+          <span class="etq">{{ t.contCorreo }}</span>
+          <NInput :value="cred.correo" readonly size="small" />
+          <NButton quaternary size="small" :title="t.copiar" @click="copiar(cred.correo)">
+            <template #icon
+              ><NIcon><CopyOutline /></NIcon
+            ></template>
+          </NButton>
+        </div>
+        <div class="campo">
+          <span class="etq">{{ t.contClave }}</span>
+          <NInput
+            :value="cred.clave"
+            type="password"
+            show-password-on="click"
+            readonly
+            size="small"
+          />
+          <NButton quaternary size="small" :title="t.copiar" @click="copiar(cred.clave)">
+            <template #icon
+              ><NIcon><CopyOutline /></NIcon
+            ></template>
+          </NButton>
+        </div>
+        <div class="pie">
+          <NButton type="primary" ghost @click="api().sistema.abrirUrl(cred.url)">
+            <template #icon
+              ><NIcon><OpenOutline /></NIcon
+            ></template>
+            {{ t.contAbrirNavegador }}
+          </NButton>
+          <NButton
+            type="error"
+            ghost
+            :loading="ocupado('pgadmin-detener')"
+            data-testid="pgadmin-cont-detener"
+            @click="detenerContenedor"
+          >
+            {{ t.contDetener }}
+          </NButton>
+          <NButton ghost @click="mostrar = false">{{ t.cerrar }}</NButton>
+        </div>
+      </template>
+    </template>
+
     <template v-else>
       <p class="texto">{{ t.hintTexto }}</p>
       <div class="pie">
@@ -121,9 +232,21 @@ onBeforeUnmount(pararReloj);
 .progreso {
   margin-bottom: 16px;
 }
+.campo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.etq {
+  min-width: 90px;
+  font-size: 12px;
+  opacity: 0.8;
+}
 .pie {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
+  margin-top: 16px;
 }
 </style>

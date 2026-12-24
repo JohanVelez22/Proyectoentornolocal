@@ -191,6 +191,15 @@ export class Rutas {
     return path.join(this.base, 'etc', 'whatsapp.json');
   }
 
+  /**
+   * Fichero de entorno de pgAdmin (`--env-file`) con sus credenciales iniciales. En `run/` (se
+   * reescribe en cada arranque desde el almacén de secretos) y lo crea el proceso principal con
+   * permisos restringidos; nunca lleva la contraseña a la línea de órdenes.
+   */
+  pgadminEnv(): string {
+    return path.join(this.base, 'run', 'pgadmin.env');
+  }
+
   /** Conversar por WhatsApp: vía, número y contenedor (sin claves): etc/whatsapp-conversacion.json. */
   whatsappConversacion(): string {
     return path.join(this.base, 'etc', 'whatsapp-conversacion.json');

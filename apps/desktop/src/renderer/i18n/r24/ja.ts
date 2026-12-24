@@ -15,6 +15,19 @@ export const r24Ja: TextosR24 = {
     hintTexto:
       'Linux と macOS では pgAdmin は同梱されていません。pgadmin.org からインストールしてください。それまでは「データを見る」でデータを表示・問い合わせできます。',
     irSitio: 'pgadmin.org を開く',
+    contTitulo: 'コンテナで pgAdmin を使う',
+    contIntro:
+      'システムの pgAdmin はありませんが、{motor} があります。pgAdmin はこのコンピューターのローカルコンテナで、127.0.0.1 のみで開きます。',
+    contAbrir: 'pgAdmin を開く（コンテナ）',
+    contListo:
+      'pgAdmin の準備ができました。次の資格情報でログインしてください（初回は数秒かかることがあります）:',
+    contCorreo: 'メール',
+    contClave: 'パスワード',
+    contAbrirNavegador: 'ブラウザーで開く',
+    contDetener: '停止',
+    contDetenido: 'pgAdmin を停止しました。',
+    copiar: 'コピー',
+    copiado: 'コピーしました',
     cerrar: '閉じる',
     cancelar: 'キャンセル',
   },

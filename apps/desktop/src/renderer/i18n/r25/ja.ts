@@ -19,6 +19,7 @@ export const r25Ja: TextosR25 = {
     necesitaPhp: 'PHP の起動が必要です。',
     irDbeaver: 'dbeaver.io を開く',
     noSistema: 'システムにありません。当面はエクスプローラーをご利用ください。',
+    porContenedor: 'ローカルコンテナ（Docker または Podman）で開きます。',
     sinJava:
       'ARM 版 DBeaver には Java が必要です。Java を入れるか、エクスプローラーをご利用ください。',
   },

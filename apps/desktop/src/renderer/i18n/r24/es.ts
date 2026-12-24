@@ -13,6 +13,19 @@ export const r24Es = {
     hintTexto:
       'En Linux y macOS pgAdmin no viene incluido. Instálelo desde pgadmin.org; mientras tanto, puede ver y consultar sus datos con el Explorador de datos.',
     irSitio: 'Ir a pgadmin.org',
+    contTitulo: 'pgAdmin en un contenedor',
+    contIntro:
+      'No está el pgAdmin del sistema, pero sí {motor}. pgAdmin se abrirá en un contenedor local de este equipo, solo en 127.0.0.1.',
+    contAbrir: 'Abrir pgAdmin (contenedor)',
+    contListo:
+      'pgAdmin está listo. Entre con estas credenciales (la primera vez puede tardar unos segundos):',
+    contCorreo: 'Correo',
+    contClave: 'Contraseña',
+    contAbrirNavegador: 'Abrir en el navegador',
+    contDetener: 'Detener',
+    contDetenido: 'pgAdmin se detuvo.',
+    copiar: 'Copiar',
+    copiado: 'Copiado',
     cerrar: 'Cerrar',
     cancelar: 'Cancelar',
   },

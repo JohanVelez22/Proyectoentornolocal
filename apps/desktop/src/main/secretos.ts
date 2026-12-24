@@ -47,6 +47,7 @@ export type IdSecreto =
   | 'whatsapp'
   | 'whatsapp:waha'
   | 'whatsapp:secreto'
+  | 'pgadmin:clave'
   | 'omniroute'
   | 'agenda:google'
   | 'virustotal'
@@ -118,6 +119,7 @@ function archivoDe(id: IdSecreto): string {
   if (id === 'whatsapp') return 'whatsapp.bin';
   if (id === 'whatsapp:waha') return 'whatsapp-waha.bin';
   if (id === 'whatsapp:secreto') return 'whatsapp-secreto.bin';
+  if (id === 'pgadmin:clave') return 'pgadmin-clave.bin';
   if (id === 'agenda:google') return 'agenda-google.bin';
   if (id === 'virustotal') return 'virustotal.bin';
   if (typeof id === 'string' && id.startsWith('asciinema:') && ID_HOST_SSH.test(id.slice(10))) {

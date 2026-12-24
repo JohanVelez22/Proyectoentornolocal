@@ -24,6 +24,7 @@ import {
   ejecutorPorDefecto,
   ErrorWolf,
   Nucleo,
+  puertoLibreAhora,
   rutaBasePorDefecto,
   rutaCsc,
   VARIABLE_DATOS,
@@ -81,6 +82,7 @@ import { crearTelegram } from './telegram';
 import { capturarParaChat } from './capturaChat';
 import { crearPreguntaSalida } from './preguntaSalida';
 import { crearConversacionWhatsApp, crearWhatsApp } from './whatsapp';
+import { PgAdminContenedor } from './pgadminContenedor';
 import { manualEmbebido } from './manualLobo';
 import { crearOrdenes, ordenDeArgs } from './ordenes';
 import { cerrarNucleoTrasTelegram } from './cierre';
@@ -145,6 +147,7 @@ let formatoHora: FormatoHora = 'sistema';
 let telegram: ServicioTelegram | null = null;
 let whatsapp: ServicioWhatsApp | null = null;
 let conversacionWhatsApp: ConversacionWhatsApp | null = null;
+let pgAdminContenedor: PgAdminContenedor | null = null;
 let accionesBandeja: AccionesBandeja | null = null;
 /** Captura de pantalla (D35): su atajo global se libera al cerrar. */
 let captura: ServicioCaptura | null = null;
@@ -869,6 +872,19 @@ if (errorCarpetaDatos !== null) {
       telegram: tg,
     });
     conversacionWhatsApp = conversacion;
+    // pgAdmin en contenedor (Linux/macOS): su contraseña vive cifrada en el almacén de secretos y
+    // viaja al contenedor por --env-file, nunca por la línea de órdenes.
+    pgAdminContenedor = new PgAdminContenedor({
+      contenedores: n.contenedores,
+      secretos,
+      rutaEnv: n.rutas.pgadminEnv(),
+      puertoLibre: async (preferido) => {
+        for (let p = preferido; p < preferido + 50 && p <= 65535; p++) {
+          if (await puertoLibreAhora(p)) return p;
+        }
+        throw new ErrorWolf('bd.pgadmin_no_disponible', 'No hay un puerto libre para pgAdmin.');
+      },
+    });
     n.eventos.on('aviso:nuevo', (a) => {
       // Si ya salen por la plantilla de Meta, no se repiten.
       if (conversacion.recibeAvisos && !wa.avisosActivos) {
@@ -1076,6 +1092,7 @@ if (errorCarpetaDatos !== null) {
         telegram: tg,
         ...(whatsapp ? { whatsapp } : {}),
         ...(conversacionWhatsApp ? { conversacionWhatsApp } : {}),
+        ...(pgAdminContenedor ? { pgAdminContenedor } : {}),
         metricas,
         actualizador,
         correoAvisos,

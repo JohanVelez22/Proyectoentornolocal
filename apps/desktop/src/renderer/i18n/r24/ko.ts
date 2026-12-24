@@ -15,6 +15,19 @@ export const r24Ko: TextosR24 = {
     hintTexto:
       'Linux와 macOS에는 pgAdmin이 포함되어 있지 않습니다. pgadmin.org에서 설치하세요. 그 전에는 "데이터 보기"로 데이터를 보고 조회할 수 있습니다.',
     irSitio: 'pgadmin.org 열기',
+    contTitulo: '컨테이너에서 pgAdmin 실행',
+    contIntro:
+      '시스템 pgAdmin은 없지만 {motor}이(가) 있습니다. pgAdmin은 이 컴퓨터의 로컬 컨테이너에서 127.0.0.1에서만 열립니다.',
+    contAbrir: 'pgAdmin 열기(컨테이너)',
+    contListo:
+      'pgAdmin이 준비되었습니다. 다음 자격 증명으로 로그인하세요(처음에는 몇 초 걸릴 수 있습니다):',
+    contCorreo: '이메일',
+    contClave: '비밀번호',
+    contAbrirNavegador: '브라우저에서 열기',
+    contDetener: '중지',
+    contDetenido: 'pgAdmin을 중지했습니다.',
+    copiar: '복사',
+    copiado: '복사됨',
     cerrar: '닫기',
     cancelar: '취소',
   },

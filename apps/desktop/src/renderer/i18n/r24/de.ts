@@ -15,6 +15,19 @@ export const r24De: TextosR24 = {
     hintTexto:
       'Unter Linux und macOS ist pgAdmin nicht enthalten. Installieren Sie es von pgadmin.org; in der Zwischenzeit können Sie Ihre Daten mit dem Daten-Explorer ansehen und abfragen.',
     irSitio: 'Zu pgadmin.org',
+    contTitulo: 'pgAdmin in einem Container',
+    contIntro:
+      'Das pgAdmin des Systems ist nicht verfügbar, aber {motor} schon. pgAdmin wird in einem lokalen Container auf diesem Computer geöffnet, nur auf 127.0.0.1.',
+    contAbrir: 'pgAdmin öffnen (Container)',
+    contListo:
+      'pgAdmin ist bereit. Melden Sie sich mit diesen Zugangsdaten an (beim ersten Mal kann es einige Sekunden dauern):',
+    contCorreo: 'E-Mail',
+    contClave: 'Passwort',
+    contAbrirNavegador: 'Im Browser öffnen',
+    contDetener: 'Stoppen',
+    contDetenido: 'pgAdmin wurde gestoppt.',
+    copiar: 'Kopieren',
+    copiado: 'Kopiert',
     cerrar: 'Schließen',
     cancelar: 'Abbrechen',
   },

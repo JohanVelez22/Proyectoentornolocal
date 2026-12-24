@@ -15,6 +15,18 @@ export const r24Zh: TextosR24 = {
     hintTexto:
       '在 Linux 和 macOS 上不附带 pgAdmin。请从 pgadmin.org 安装；在此期间，可用“浏览数据”查看和查询数据。',
     irSitio: '前往 pgadmin.org',
+    contTitulo: '在容器中运行 pgAdmin',
+    contIntro:
+      '系统中没有 pgAdmin，但有 {motor}。pgAdmin 将在本机的本地容器中打开，仅监听 127.0.0.1。',
+    contAbrir: '打开 pgAdmin（容器）',
+    contListo: 'pgAdmin 已就绪。请使用以下凭据登录（首次可能需要几秒钟）：',
+    contCorreo: '邮箱',
+    contClave: '密码',
+    contAbrirNavegador: '在浏览器中打开',
+    contDetener: '停止',
+    contDetenido: 'pgAdmin 已停止。',
+    copiar: '复制',
+    copiado: '已复制',
     cerrar: '关闭',
     cancelar: '取消',
   },

@@ -394,6 +394,7 @@ import {
   idsDocumentosChat,
 } from './validacion';
 import { abrirPgAdmin, resolverEstadoPgAdmin } from './pgadmin';
+import type { PgAdminContenedor } from './pgadminContenedor';
 import { abrirDbeaver, resolverEstadoDbeaver } from './dbeaver';
 import type { VistaViva } from './vistaViva';
 
@@ -895,6 +896,8 @@ export interface OpcionesIpc {
   whatsapp?: ServicioWhatsApp;
   /** Conversar por WhatsApp (WAHA o Meta). */
   conversacionWhatsApp?: ConversacionWhatsApp;
+  /** pgAdmin en contenedor (Linux/macOS, 1.0.1); sin él no se ofrece esa vía. */
+  pgAdminContenedor?: PgAdminContenedor;
   /** Captura de pantalla (D35); sin ella, la captura no está disponible. */
   captura?: CapturaIpc;
   /** Grabación de pantalla (G2g); sin ella, no se puede grabar. */
@@ -967,6 +970,8 @@ type Contexto = SistemaPrincipal & {
   telegram: () => ServicioTelegram;
   whatsapp: () => ServicioWhatsApp;
   conversacion: () => ConversacionWhatsApp;
+  /** pgAdmin en contenedor (Linux/macOS); lanza si no está disponible (pruebas). */
+  pgAdminContenedor: () => PgAdminContenedor;
   captura: CapturaIpc;
   grabacion: GrabacionIpc;
   /** Portapapeles de WolfCore Dev; lanza si no está disponible (pruebas). */
@@ -2200,6 +2205,11 @@ const TABLA: Record<RutaIpc, Manejador> = {
       throw new ErrorWolf('bd.pgadmin_no_disponible', 'pgAdmin no se puede abrir desde aquí.');
     }
   },
+  // pgAdmin en contenedor (Linux/macOS, 1.0.1): cuando no está el del sistema pero hay Docker/Podman.
+  // La contraseña va por --env-file (nunca por la línea de órdenes) y se le muestra al dueño aquí.
+  'bd.pgAdminContenedorEstado': (_n, s) => s.pgAdminContenedor().estado(),
+  'bd.pgAdminContenedorAbrir': (_n, s) => s.pgAdminContenedor().abrir(),
+  'bd.pgAdminContenedorDetener': (_n, s) => s.pgAdminContenedor().detener(),
   // DBeaver (1.0.1): herramienta de todos los motores. En Windows se instala el zip portátil del
   // catálogo (con su SHA-256) y se abre su ejecutable; en Linux/macOS se abre el `dbeaver` del
   // sistema si lo hay. El ejecutable se lanza SIN argumentos: la contraseña nunca va en la orden.
@@ -2213,7 +2223,10 @@ const TABLA: Record<RutaIpc, Manejador> = {
     const i = await n.instalacionDbeaver();
     const estado = resolverEstadoDbeaver(i?.dir ?? null);
     if (!abrirDbeaver(estado)) {
-      throw new ErrorWolf('herramienta.dbeaver_no_disponible', 'DBeaver no se puede abrir desde aquí.');
+      throw new ErrorWolf(
+        'herramienta.dbeaver_no_disponible',
+        'DBeaver no se puede abrir desde aquí.',
+      );
     }
   },
   // Exportar el diagrama (F5): el proceso principal valida el contenido, abre el diálogo de
@@ -5991,6 +6004,15 @@ export function registrarIpc(
         throw new ErrorWolf('whatsapp.incompleto', 'WhatsApp no está disponible.');
       }
       return opciones.conversacionWhatsApp;
+    },
+    pgAdminContenedor: () => {
+      if (!opciones.pgAdminContenedor) {
+        throw new ErrorWolf(
+          'bd.pgadmin_no_disponible',
+          'pgAdmin en contenedor no está disponible.',
+        );
+      }
+      return opciones.pgAdminContenedor;
     },
     peticionesChat,
     voz,

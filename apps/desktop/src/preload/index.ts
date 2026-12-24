@@ -341,6 +341,9 @@ const api: ApiEntorno = {
     exploradorEscritura: (motor, base, sql) => invocar('bd.exploradorEscritura', motor, base, sql),
     pgAdminEstado: (motor) => invocar('bd.pgAdminEstado', motor),
     pgAdminAbrir: (motor) => invocar('bd.pgAdminAbrir', motor),
+    pgAdminContenedorEstado: () => invocar('bd.pgAdminContenedorEstado'),
+    pgAdminContenedorAbrir: () => invocar('bd.pgAdminContenedorAbrir'),
+    pgAdminContenedorDetener: () => invocar('bd.pgAdminContenedorDetener'),
     exportarDiagrama: (formato, datos, base) =>
       invocar('bd.exportarDiagrama', formato, datos, base),
     carpetaRespaldos: () => invocar('bd.carpetaRespaldos'),

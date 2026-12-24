@@ -15,6 +15,19 @@ export const r24Tr: TextosR24 = {
     hintTexto:
       'Linux ve macOS’ta pgAdmin birlikte gelmez. pgadmin.org’dan kurun; bu arada verilerinizi “Verileri incele” ile görüntüleyip sorgulayabilirsiniz.',
     irSitio: 'pgadmin.org’a git',
+    contTitulo: 'Kapsayıcıda pgAdmin',
+    contIntro:
+      'Sistemdeki pgAdmin yok, ama {motor} var. pgAdmin bu bilgisayarda yerel bir kapsayıcıda, yalnızca 127.0.0.1 üzerinde açılacak.',
+    contAbrir: 'pgAdmin’i aç (kapsayıcı)',
+    contListo:
+      'pgAdmin hazır. Bu kimlik bilgileriyle oturum açın (ilk seferde birkaç saniye sürebilir):',
+    contCorreo: 'E-posta',
+    contClave: 'Parola',
+    contAbrirNavegador: 'Tarayıcıda aç',
+    contDetener: 'Durdur',
+    contDetenido: 'pgAdmin durduruldu.',
+    copiar: 'Kopyala',
+    copiado: 'Kopyalandı',
     cerrar: 'Kapat',
     cancelar: 'İptal',
   },

@@ -19,6 +19,7 @@ export const r25Id: TextosR25 = {
     necesitaPhp: 'Perlu PHP menyala.',
     irDbeaver: 'Buka dbeaver.io',
     noSistema: 'Tidak ada di sistem Anda. Sementara gunakan Penjelajah.',
+    porContenedor: 'Akan dibuka di kontainer lokal (Docker atau Podman).',
     sinJava: 'DBeaver di ARM memerlukan Java. Pasang Java atau gunakan Penjelajah.',
   },
 };
