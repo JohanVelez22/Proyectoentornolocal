@@ -20,5 +20,6 @@ export const r25Nl: TextosR25 = {
     necesitaPhp: 'PHP moet draaien.',
     irDbeaver: 'Ga naar dbeaver.io',
     noSistema: 'Niet op uw systeem. Gebruik intussen de Verkenner.',
+    sinJava: 'DBeaver op ARM heeft Java nodig. Installeer het of gebruik de Verkenner.',
   },
 };

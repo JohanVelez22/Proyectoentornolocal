@@ -3481,9 +3481,11 @@ export class Nucleo {
    * vuelve a instalar la versión del catálogo sobre una instalación a medias.
    */
   async instalarDbeaver(): Promise<void> {
-    const v = catalogo.dbeaver[0];
+    // En Windows es la entrada fija (catalogo.json); en Linux/macOS, la fuente viva anclada a la
+    // misma versión, que elige el .tar.gz o el .dmg de este equipo. El instalador exige la huella.
+    const v = (await this.listarVersiones('dbeaver'))[0];
     if (!v) throw new Error('No hay ninguna versión de DBeaver en el catálogo');
-    await this.instalador.instalar({ servicio: 'dbeaver', ...v });
+    await this.instalador.instalar(v);
   }
 
   /**

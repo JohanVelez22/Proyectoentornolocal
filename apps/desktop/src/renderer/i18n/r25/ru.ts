@@ -19,5 +19,6 @@ export const r25Ru: TextosR25 = {
     necesitaPhp: 'Нужен запущенный PHP.',
     irDbeaver: 'Открыть dbeaver.io',
     noSistema: 'Нет в системе. Пока используйте Обозреватель.',
+    sinJava: 'DBeaver на ARM требует Java. Установите её или используйте Обозреватель.',
   },
 };

@@ -136,7 +136,7 @@ function esquemaVersion(servicio: ServicioInstalable) {
           .regex(/^[0-9a-f]{64}$/)
           .nullable(),
         huella: HuellaSchema.nullable(),
-        formato: z.enum(['zip', 'exe', 'archivo', '7z', 'msi', 'tgz', 'tbz2', 'conda']),
+        formato: z.enum(['zip', 'exe', 'archivo', '7z', 'msi', 'tgz', 'tbz2', 'conda', 'dmg']),
         subcarpeta: z.string().refine(rutaRelativaSegura, 'Subcarpeta no válida').optional(),
         ejecutable: z.string().refine(rutaRelativaSegura, 'Ejecutable no válido').optional(),
         soporte: z.enum(SOPORTES).optional(),

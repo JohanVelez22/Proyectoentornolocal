@@ -19,5 +19,6 @@ export const r25Pt: TextosR25 = {
     necesitaPhp: 'Precisa do PHP ligado.',
     irDbeaver: 'Ir a dbeaver.io',
     noSistema: 'Não está no seu sistema. Use o Explorador entretanto.',
+    sinJava: 'O DBeaver em ARM precisa de Java. Instale-o ou use o Explorador.',
   },
 };

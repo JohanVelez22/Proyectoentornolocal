@@ -63,7 +63,8 @@ export type ServicioInstalable =
  * el bsdtar del sistema (RubyInstaller publica un `.7z` sin instalador). Con 'conda' lo arma
  * `micromamba` (Linux y macOS, ver `conda.ts`).
  */
-export type FormatoPaquete = 'zip' | 'exe' | 'archivo' | '7z' | 'msi' | 'tgz' | 'tbz2' | 'conda';
+export type FormatoPaquete =
+  'zip' | 'exe' | 'archivo' | '7z' | 'msi' | 'tgz' | 'tbz2' | 'conda' | 'dmg';
 
 /** Ruta relativa, dentro del paquete, del binario principal que confirma la instalación. */
 export const EJECUTABLE_POR_SERVICIO: Record<ServicioInstalable, string> = {
@@ -108,7 +109,12 @@ export const EJECUTABLE_POR_SERVICIO: Record<ServicioInstalable, string> = {
   adminer: 'adminer.php',
   phpmyadmin: 'index.php',
   // DBeaver Community portátil: el zip de Windows trae `dbeaver/dbeaver.exe` (la `subcarpeta`).
-  dbeaver: nombreEjecutable('dbeaver'),
+  dbeaver:
+    sistemaBinarios() === 'win32'
+      ? nombreEjecutable('dbeaver')
+      : sistemaBinarios() === 'darwin'
+        ? 'DBeaver.app/Contents/MacOS/dbeaver'
+        : 'dbeaver',
   'pgvector-src': 'Makefile.win',
   node: nombreEjecutable('node'),
   python: nombreEjecutable('python'),

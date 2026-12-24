@@ -89,6 +89,34 @@ const LTS_JAVA = { '8': null, '11': null, '17': null, '21': null, '25': null } a
  * sistemas: se dice en la pantalla en vez de ofrecer algo que fallaría.
  */
 export const FUENTES_UNIX: Partial<Record<ServicioInstalable, FuenteVersiones>> = {
+  // DBeaver Community portátil, anclado a la MISMA versión que Windows (catalogo.json): el .tar.gz
+  // oficial en Linux (x86_64 trae su Java; aarch64 es «nojdk» y necesita el Java del sistema) y el
+  // .dmg oficial en macOS (del que el instalador copia DBeaver.app). Huella del «digest» de GitHub.
+  dbeaver: fuenteGithub({
+    servicio: 'dbeaver',
+    dueno: 'dbeaver',
+    repo: 'dbeaver',
+    tagFijo: '25.1.5',
+    unix: (v, id) => {
+      if (id === 'linux-x64') {
+        return {
+          asset: `dbeaver-ce-${v}-linux.gtk.x86_64.tar.gz`,
+          formato: 'tgz',
+          subcarpeta: 'dbeaver',
+        };
+      }
+      if (id === 'linux-arm64') {
+        return {
+          asset: `dbeaver-ce-${v}-linux.gtk.aarch64-nojdk.tar.gz`,
+          formato: 'tgz',
+          subcarpeta: 'dbeaver',
+        };
+      }
+      if (id === 'mac-x64') return { asset: `dbeaver-ce-${v}-macos-x86_64.dmg`, formato: 'dmg' };
+      if (id === 'mac-arm64') return { asset: `dbeaver-ce-${v}-macos-aarch64.dmg`, formato: 'dmg' };
+      return null;
+    },
+  }),
   nginx: fuenteConda({ servicio: 'nginx', paquete: 'nginx', vigentes: 2, ramas: 4 }),
   php: fuentePhpUnix,
   mysql: fuenteConda({

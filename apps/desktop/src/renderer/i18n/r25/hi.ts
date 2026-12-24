@@ -19,5 +19,6 @@ export const r25Hi: TextosR25 = {
     necesitaPhp: 'PHP चालू होना चाहिए।',
     irDbeaver: 'dbeaver.io पर जाएँ',
     noSistema: 'आपके सिस्टम में नहीं है। तब तक एक्सप्लोरर का उपयोग करें।',
+    sinJava: 'ARM पर DBeaver को Java चाहिए। उसे इंस्टॉल करें या एक्सप्लोरर का उपयोग करें।',
   },
 };

@@ -17,6 +17,7 @@ export const r25Es = {
     necesitaPhp: 'Necesita PHP encendido.',
     irDbeaver: 'Ir a dbeaver.io',
     noSistema: 'No está en el sistema. Use el Explorador mientras tanto.',
+    sinJava: 'DBeaver en ARM necesita Java. Instálelo o use el Explorador.',
   },
 };
 

@@ -58,12 +58,18 @@ export interface OpcionesGithub {
   /** Linux y macOS: el archivo de esa versión y ese equipo (null si el proyecto no lo publica). */
   unix?: (version: string, id: IdCatalogo) => AssetUnix | null;
   subcarpeta?: (version: string) => string;
-  ejecutable: string;
+  /** Binario principal; si falta, el instalador usa el de EJECUTABLE_POR_SERVICIO (por sistema). */
+  ejecutable?: string;
   /**
    * Lee solo `releases/latest` (la última estable): para repositorios que publican decenas de
    * prereleases de integración continua y llenarían la página de 10 releases sin ninguna estable
    * (smtp4dev). La respuesta es una sola release, no una lista.
    */
+  /**
+   * Fija la fuente a una etiqueta concreta (/releases/tags/<tag>): para anclar una versión
+   * (DBeaver usa la misma 25.1.5 que en Windows) en vez de seguir la última estable.
+   */
+  tagFijo?: string;
   soloUltima?: boolean;
 }
 
@@ -161,9 +167,11 @@ export function fuenteGithub(o: OpcionesGithub): FuenteVersiones {
       if (!paquete('0.0.0')) return [];
       const indice = await leerIndiceJson(
         ctx,
-        o.soloUltima
-          ? `https://api.github.com/repos/${o.dueno}/${o.repo}/releases/latest`
-          : `https://api.github.com/repos/${o.dueno}/${o.repo}/releases?per_page=${POR_PAGINA}`,
+        o.tagFijo
+          ? `https://api.github.com/repos/${o.dueno}/${o.repo}/releases/tags/${o.tagFijo}`
+          : o.soloUltima
+            ? `https://api.github.com/repos/${o.dueno}/${o.repo}/releases/latest`
+            : `https://api.github.com/repos/${o.dueno}/${o.repo}/releases?per_page=${POR_PAGINA}`,
         {
           encabezados: {
             accept: 'application/vnd.github+json',
@@ -171,7 +179,7 @@ export function fuenteGithub(o: OpcionesGithub): FuenteVersiones {
           },
         },
       );
-      const crudo = Releases.safeParse(o.soloUltima ? [indice] : indice);
+      const crudo = Releases.safeParse(o.tagFijo || o.soloUltima ? [indice] : indice);
       if (!crudo.success) throw new IndiceMalformado(`Releases de ${o.repo} con forma rara`);
       const salida: VersionDisponible[] = [];
       for (const r of crudo.data) {
@@ -239,7 +247,7 @@ export function fuenteGithub(o: OpcionesGithub): FuenteVersiones {
           huella,
           formato: p.formato,
           ...(p.subcarpeta ? { subcarpeta: p.subcarpeta } : {}),
-          ejecutable: o.ejecutable,
+          ...(o.ejecutable ? { ejecutable: o.ejecutable } : {}),
           soporte: r.prerelease ? 'preview' : 'actual',
           finSoporte: null,
           origen: 'vivo',

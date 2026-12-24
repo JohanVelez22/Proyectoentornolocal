@@ -17,6 +17,7 @@ import {
 import path from 'node:path';
 import { extraerZip } from './zip';
 import { extraer7z } from './extraer7z';
+import { extraerDmg } from './extraerDmg';
 import type { Eventos, EventosNucleo } from '../eventos';
 import type { Rutas } from '../rutas';
 import type { ProgresoInstalacion } from '../tipos';
@@ -737,6 +738,9 @@ export class Instalador {
         if (v.subcarpeta) origen = path.join(stage, v.subcarpeta);
         else if (CON_RAIZ_BUSCADA.has(v.servicio))
           origen = (await localizarRaiz(stage, exe)) ?? stage;
+      } else if (v.formato === 'dmg') {
+        // macOS: se monta el .dmg y se copia su DBeaver.app al stage (que queda como `origen`).
+        await extraerDmg(this.opciones.exec ?? ejecutorPorDefecto, archivo, stage);
       } else {
         // 'exe' y 'archivo': el archivo se copia tal cual con el nombre de `ejecutable`.
         await mkdir(path.dirname(path.join(stage, exe)), { recursive: true });

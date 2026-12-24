@@ -38,9 +38,14 @@ function enPath(programa: string, entorno: NodeJS.ProcessEnv = process.env): str
 export function resolverEstadoDbeaver(
   dir: string | null,
   sistema: NodeJS.Platform = process.platform,
+  arquitectura: string = process.arch,
 ): EstadoDbeaver {
   return estadoDbeaver({
     sistema,
+    arm: arquitectura === 'arm64',
+    // La compilación de DBeaver para Linux ARM es «nojdk»: solo hace falta mirar el Java del
+    // sistema en ese caso, pero comprobarlo siempre es barato y mantiene la función pura en el núcleo.
+    hayJava: enPath('java') !== null,
     binDbeaver: dir,
     existe: existeSync,
     enPath: (p) => enPath(p),

@@ -19,5 +19,6 @@ export const r25Zh: TextosR25 = {
     necesitaPhp: '需要启动 PHP。',
     irDbeaver: '前往 dbeaver.io',
     noSistema: '系统中没有。暂时请使用数据浏览器。',
+    sinJava: 'ARM 上的 DBeaver 需要 Java。请安装 Java，或使用数据浏览器。',
   },
 };

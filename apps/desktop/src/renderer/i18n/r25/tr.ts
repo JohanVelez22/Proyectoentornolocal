@@ -19,5 +19,6 @@ export const r25Tr: TextosR25 = {
     necesitaPhp: 'PHP’nin çalışması gerekir.',
     irDbeaver: 'dbeaver.io’ya git',
     noSistema: 'Sisteminizde yok. Bu arada Gezgin’i kullanın.',
+    sinJava: 'ARM’de DBeaver için Java gerekir. Java’yı kurun ya da Gezgin’i kullanın.',
   },
 };

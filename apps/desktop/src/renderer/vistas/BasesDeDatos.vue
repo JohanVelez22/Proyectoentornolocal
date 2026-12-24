@@ -273,7 +273,7 @@ const baseElegida = ref('');
 const td = computed(() => textos.r25.datos);
 const phpmyadmin = ref<DisponibilidadPhpMyAdmin | null>(null);
 const dbeaver = ref<{
-  estado: 'listo' | 'instalar' | 'reparar' | 'sistema' | 'no_disponible';
+  estado: 'listo' | 'instalar' | 'reparar' | 'sistema' | 'sin_java' | 'no_disponible';
   version: string | null;
 } | null>(null);
 
@@ -445,10 +445,15 @@ const tarjetasDatos = computed<TarjetaDatosModelo[]>(() => {
           ? t25.instalar
           : e.estado === 'reparar'
             ? t25.reparar
-            : e.estado === 'no_disponible'
+            : e.estado === 'no_disponible' || e.estado === 'sin_java'
               ? t25.irDbeaver
               : t25.abrir,
-      aviso: e?.estado === 'no_disponible' ? t25.noSistema : null,
+      aviso:
+        e?.estado === 'sin_java'
+          ? t25.sinJava
+          : e?.estado === 'no_disponible'
+            ? t25.noSistema
+            : null,
       servicio: 'dbeaver',
       ocupado: ocup,
       version: e?.version ?? null,
