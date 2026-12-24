@@ -35,14 +35,16 @@ está pensado para que alguien que empieza pueda usarlo sin pelear con archivos 
 
 - **Proyectos:** cree uno nuevo, clónelo de GitHub o use una carpeta que ya tenga. WolfCore Dev reconoce
   qué es, instala lo que le falta y le da su dirección `.test` con HTTPS. Si algo impide arrancarlo,
-  «Reparar todo» lo arregla en un clic, y desde el mismo proyecto cambia la versión de PHP, Node o Python.
+  «Reparar todo» lo arregla en un clic y le explica qué falló y qué hizo; desde el mismo proyecto cambia
+  la versión de PHP, Node o Python.
 
 - **Revisar mi proyecto:** lo recorre como un visitante, dice en palabras sencillas qué falla y arregla con
   un clic lo que tiene una causa conocida. «Comprobar si abre» explica los errores 404, 500 y 502.
 
 - **Editar con IA:** pida un cambio con sus palabras y vea en rojo lo que se quita y en verde lo que se pone,
-  con el proyecto funcionando al lado. Usted acepta o rechaza; nada se escribe antes. Con la IA de su equipo,
-  sus claves de la nube o su suscripción.
+  con el proyecto funcionando al lado. Revise cambio a cambio (Anterior, Siguiente, Ctrl+Z y Ctrl+Y) y acepte
+  o rechace cada uno; nada se escribe antes. Con el **Modo aprender**, cada cambio explica qué hace y por qué.
+  Con la IA de su equipo, sus claves de la nube o su suscripción.
 
 - **GitHub en cada proyecto:** avisa si hay cambios por traer; guardar, subir, traer, deshacer cambios y seguir
   la actividad sin consolas. La IA (local, de la nube o de su suscripción) le sugiere el mensaje de cada cambio.
@@ -77,8 +79,9 @@ está pensado para que alguien que empieza pueda usarlo sin pelear con archivos 
   Le explica qué tipo de amenaza es y le propone mandarlo a la papelera o comprobar si es un falso positivo.
 
 - **Crear scripts:** .ps1, .bat y .cmd para Windows, .sh para Linux y .command para macOS, desde plantillas
-  (copia diaria de una base, datos de prueba, auditoría estilo Red Hat…) o escritos por la IA. En Windows los
-  convierte en un .exe con su icono.
+  (copia diaria de una base, datos de prueba, auditoría estilo Red Hat…), desde sus propias plantillas
+  (que puede importar y exportar) o escritos por la IA. Una consola de prueba simulada muestra lo que haría el
+  script sin ejecutar nada. En Windows los convierte en un .exe con su icono.
 
 - **57 herramientas:** editor de código, cliente HTTP, editor de PDF, conversor de documentos, texto a voz,
   portapapeles con historial cifrado (también imágenes), grabador de voz con ecualizador, grabador de terminal con enlaces de asciinema, captura y grabación de

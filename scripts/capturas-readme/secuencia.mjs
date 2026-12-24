@@ -240,13 +240,22 @@ export const CAPTURAS = [
           },
         ],
       },
+      'agente.explicar': {
+        texto:
+          'Cambia el fondo gris del botón por un verde y le redondea las esquinas. El verde se asocia a «seguir adelante», así que el botón de comprar destaca más, y 999px hace que las esquinas queden totalmente redondas sea cual sea su alto.',
+        local: true,
+        motor: 'qwen2.5-coder:7b',
+      },
     },
     antes: async (pag) => {
+      // Con el modo aprender encendido: cada cambio explica qué hace y por qué.
+      await pag.evaluate(() => localStorage.setItem('wc-editar-ia-aprender', '1'));
       await pag.evaluate(() => {
         const e = document.querySelector('[data-herramienta="editarIa"]');
         (e.matches('button') ? e : (e.querySelector('button') ?? e)).click();
       });
       await pag.waitForSelector('[data-testid="cambio-archivo"]');
+      await pag.waitForTimeout(1200);
     },
   },
   {
@@ -332,6 +341,7 @@ export const CAPTURAS = [
     datos: {
       'crearScripts.estado': { compilador: true },
       'crearScripts.plantilla': PLANTILLA_SCRIPT,
+      'crearScripts.propias': [],
     },
     antes: async (pag) => {
       await abrirHerramienta('Crear scripts')(pag);
@@ -340,10 +350,12 @@ export const CAPTURAS = [
         .first()
         .click();
       await pag.waitForTimeout(1200);
-      // Que se vea el script: el editor arriba, bajo la cabecera del cajón.
-      await pag.locator('[data-testid=scripts-editor]').evaluate((e) => {
+      // La consola de prueba simulada, con el final del script encima.
+      await pag.locator('[data-testid=scripts-probar-consola]').click();
+      await pag.waitForTimeout(1200);
+      await pag.locator('[data-testid=scripts-consola]').evaluate((e) => {
         const caja = e.closest('.n-drawer-body-content-wrapper');
-        if (caja) caja.scrollTop = e.getBoundingClientRect().top - 260;
+        if (caja) caja.scrollTop += e.getBoundingClientRect().top - 420;
       });
       await pag.waitForTimeout(400);
     },
