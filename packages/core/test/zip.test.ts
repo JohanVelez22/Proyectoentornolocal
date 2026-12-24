@@ -114,10 +114,11 @@ describe('extraerZip', () => {
     await expect(extraerZip(archivo, path.join(dir, 'salida'))).rejects.toThrow();
   });
 
-  it('omite los paquetes .asar (Electron los intercepta y la extracción fallaba con PostgreSQL)', async () => {
-    // El zip de PostgreSQL de EnterpriseDB trae pgAdmin 4 (una app de Electron) con
-    // runtime/resources/default_app.asar: dentro de Electron, escribir ese archivo con fs da
-    // "Invalid package". Ningún servicio necesita un .asar, así que se omite.
+  it('extrae también los paquetes .asar (pgAdmin 4 viene en el zip de PostgreSQL)', async () => {
+    // El zip de PostgreSQL de EnterpriseDB trae pgAdmin 4 (una app de Electron) con, por ejemplo,
+    // runtime/resources/default_app.asar. Dentro de Electron, `fs` trata cualquier ruta con un
+    // tramo "*.asar" como un paquete y escribirla falla ("Invalid package"); por eso la extracción
+    // activa `process.noAsar` alrededor de cada escritura (y lo restaura). Así pgAdmin queda entero.
     const archivo = path.join(dir, 'pg.zip');
     writeFileSync(
       archivo,
@@ -132,9 +133,18 @@ describe('extraerZip', () => {
     await extraerZip(archivo, destino);
     const res = path.join(destino, 'pgsql', 'pgAdmin 4', 'runtime', 'resources');
     expect(readFileSync(path.join(destino, 'pgsql', 'bin', 'postgres.exe'), 'utf8')).toBe('pg');
-    expect(existsSync(path.join(res, 'default_app.asar'))).toBe(false);
-    expect(existsSync(path.join(res, 'App.ASAR'))).toBe(false);
+    expect(readFileSync(path.join(res, 'default_app.asar'), 'utf8')).toBe('asar');
+    expect(readFileSync(path.join(res, 'App.ASAR', 'dentro.txt'), 'utf8')).toBe('x');
     expect(readFileSync(path.join(res, 'app.asar.unpacked', 'ok.txt'), 'utf8')).toBe('ok');
+    // `process.noAsar` queda como estaba (lo restaura un finally).
+    expect((process as { noAsar?: boolean }).noAsar ?? false).toBe(false);
+  });
+
+  it('no escribe un .asar fuera del destino (sigue el control de zip-slip)', async () => {
+    const archivo = path.join(dir, 'malo.zip');
+    writeFileSync(archivo, zipDeflate({ '../fuera/evasion.asar': 'x' }));
+    await expect(extraerZip(archivo, path.join(dir, 'salida'))).rejects.toThrow();
+    expect(existsSync(path.join(dir, 'fuera', 'evasion.asar'))).toBe(false);
   });
 
   it('falla con un archivo que no es zip', async () => {

@@ -75,26 +75,31 @@ export async function extraerZip(
           if (rel === '..' || rel.startsWith('..' + path.sep) || path.isAbsolute(rel)) {
             throw new Error(`El zip contiene una ruta fuera del destino: ${entrada.fileName}`);
           }
-          if (esAsar(nombre)) {
-            // Dentro de Electron, fs trata cualquier ruta con un tramo "*.asar" como un paquete
-            // y escribirla falla ("Invalid package"). Solo aparecen en apps de Electron que
-            // vienen de regalo (pgAdmin 4 en el zip de PostgreSQL); ningún servicio los usa.
-            if (!fallo) zip.readEntry();
-            return;
-          }
-          if (nombre.endsWith('/')) {
-            await mkdir(final, { recursive: true });
-          } else {
-            await mkdir(path.dirname(final), { recursive: true });
-            const lectura = await new Promise<NodeJS.ReadableStream>((res, rej) => {
-              zip.openReadStream(entrada, (e, s) =>
-                e || !s ? rej(e ?? new Error('No se pudo leer la entrada')) : res(s),
-              );
-            });
-            await pipeline(lectura, createWriteStream(final));
-            // Unix: el permiso de ejecución viene en el zip y la escritura no lo conserva.
-            if (path.sep === '/' && ((entrada.externalFileAttributes >>> 16) & 0o111) !== 0)
-              await chmod(final, 0o755);
+          // Dentro de Electron, `fs` trata cualquier ruta con un tramo "*.asar" como un paquete y
+          // escribirla falla ("Invalid package"). pgAdmin 4 (en el zip de PostgreSQL) trae varios,
+          // así que para esas entradas se desactiva esa intercepción con `process.noAsar` solo
+          // durante la escritura y se restaura en el `finally` (el zip-slip ya se comprobó arriba).
+          const proc = process as { noAsar?: boolean };
+          const asar = esAsar(nombre);
+          const noAsarPrevio = proc.noAsar;
+          if (asar) proc.noAsar = true;
+          try {
+            if (nombre.endsWith('/')) {
+              await mkdir(final, { recursive: true });
+            } else {
+              await mkdir(path.dirname(final), { recursive: true });
+              const lectura = await new Promise<NodeJS.ReadableStream>((res, rej) => {
+                zip.openReadStream(entrada, (e, s) =>
+                  e || !s ? rej(e ?? new Error('No se pudo leer la entrada')) : res(s),
+                );
+              });
+              await pipeline(lectura, createWriteStream(final));
+              // Unix: el permiso de ejecución viene en el zip y la escritura no lo conserva.
+              if (path.sep === '/' && ((entrada.externalFileAttributes >>> 16) & 0o111) !== 0)
+                await chmod(final, 0o755);
+            }
+          } finally {
+            if (asar) proc.noAsar = noAsarPrevio;
           }
           if (!fallo) zip.readEntry();
         })().catch(abortar);
