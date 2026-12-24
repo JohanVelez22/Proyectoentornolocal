@@ -72,6 +72,7 @@ import {
   recordarExplicacion,
   type EstadoExplicacion,
 } from '../../utilidades/explicarCambio';
+import { posicionFlotante } from '../../utilidades/posicionFlotante';
 import CambioArchivo from '../agente/CambioArchivo.vue';
 import VistaViva from '../agente/VistaViva.vue';
 import DialogoNubeChat from '../chat/DialogoNubeChat.vue';
@@ -900,12 +901,24 @@ function alSeleccionar(): void {
   const base = derecha.value?.getBoundingClientRect();
   const el = nodo instanceof Element ? nodo : (nodo?.parentElement ?? null);
   const ruta = el?.closest<HTMLElement>('[data-ruta]')?.dataset['ruta'];
+  // Posición inicial (debajo de la selección, a su izquierda); se afina tras pintar, midiendo el
+  // botón para que no se salga del panel por ningún borde (derecha e inferior incluidas).
   flotante.value = {
     x: Math.max(0, r.left - (base?.left ?? 0)),
     y: r.bottom - (base?.top ?? 0) + 6,
     texto,
     ...(ruta ? { ruta } : {}),
   };
+  void nextTick(() => {
+    const btn = derecha.value?.querySelector<HTMLElement>('[data-explicar-seleccion]');
+    if (!btn || !base || !flotante.value) return;
+    const { x, y } = posicionFlotante(
+      { left: r.left, top: r.top, bottom: r.bottom },
+      { left: base.left, top: base.top, width: base.width, height: base.height },
+      { ancho: btn.offsetWidth, alto: btn.offsetHeight },
+    );
+    flotante.value = { ...flotante.value, x, y };
+  });
 }
 function alPegar(e: ClipboardEvent): void {
   const pegado = e.clipboardData?.getData('text') ?? '';
