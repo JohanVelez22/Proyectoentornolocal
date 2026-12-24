@@ -480,16 +480,29 @@ const PELIGROSO_PG = new RegExp(
   [
     String.raw`\bpg_read_file\s*\(`,
     String.raw`\bpg_read_binary_file\s*\(`,
-    String.raw`\bpg_ls_dir\s*\(`,
+    String.raw`\bpg_ls_\w+\s*\(`,
     String.raw`\bpg_stat_file\s*\(`,
+    String.raw`\bpg_current_logfile\s*\(`,
+    String.raw`\bpg_file_\w+\s*\(`,
     String.raw`\blo_import\s*\(`,
     String.raw`\blo_export\s*\(`,
+    String.raw`\blo_get\s*\(`,
+    String.raw`\blo_from_bytea\s*\(`,
+    String.raw`\blo_put\s*\(`,
     String.raw`\bdblink\w*\s*\(`,
     String.raw`\bpg_terminate_backend\s*\(`,
     String.raw`\bpg_cancel_backend\s*\(`,
     String.raw`\bpg_reload_conf\s*\(`,
     String.raw`\bset_config\s*\(`,
     String.raw`\bpg_sleep\w*\s*\(`,
+    // Funciones que ejecutan SQL recibido en una cadena (el payload va enmascarado, hay que
+    // rechazar la función en sí): …_to_xml y ts_stat.
+    String.raw`\bquery_to_xml\w*\s*\(`,
+    String.raw`\bcursor_to_xml\w*\s*\(`,
+    String.raw`\btable_to_xml\w*\s*\(`,
+    String.raw`\bdatabase_to_xml\w*\s*\(`,
+    String.raw`\bschema_to_xml\w*\s*\(`,
+    String.raw`\bts_stat\s*\(`,
     String.raw`\bCOPY\b[^;]{0,400}?\b(?:TO|FROM)\s+PROGRAM\b`,
   ].join('|'),
   'i',
@@ -504,6 +517,12 @@ const PELIGROSO_PG = new RegExp(
  */
 export function esConsultaLecturaPg(sentencia: string): boolean {
   if (!/^[\s(]*(?:SELECT|WITH|SHOW|DESCRIBE|DESC|EXPLAIN|TABLE|VALUES)\b/i.test(sentencia)) {
+    return false;
+  }
+  // Cadenas e identificadores con escape Unicode (U&'…' / U&"…"): no se decodifican, así que un
+  // nombre como U&"pg\0072ead_file" evitaría la lista. Una lectura normal nunca los necesita: se
+  // rechaza cualquier U&' o U&" (QA 1.0.1).
+  if (/U&['"]/i.test(sentencia)) {
     return false;
   }
   let codigo = '';

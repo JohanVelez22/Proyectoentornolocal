@@ -114,6 +114,8 @@ describe('esConsultaLecturaPg: lista del modo lectura (PostgreSQL)', () => {
     '(SELECT 1) UNION (SELECT 2)',
     'SELECT * FROM programas',
     'SELECT dblink_id FROM t',
+    "SELECT current_setting('search_path')",
+    "SELECT 'query_to_xml' AS n",
   ];
   for (const s of lecturas) {
     it(`acepta: ${s}`, () => {
@@ -160,6 +162,25 @@ describe('esConsultaLecturaPg: lista del modo lectura (PostgreSQL)', () => {
     "SELECT pg_sleep_for('5 seconds')",
     'SELECT 1 FROM t WHERE x OR pg_sleep(5) IS NULL',
     'SELECT "pg_sleep"(5)',
+    // Casos reportados por QA (1.0.1):
+    'SELECT U&"pg\\0072ead_file"(\'/etc/passwd\')',
+    "SELECT query_to_xml('select pg_read_file(''/etc/passwd'')', true, true, '')",
+    "SELECT * FROM ts_stat('select pg_read_file(''/etc/passwd'')')",
+    'SELECT pg_ls_logdir()',
+    'SELECT pg_ls_waldir()',
+    'SELECT pg_ls_tmpdir()',
+    'SELECT pg_ls_archive_statusdir()',
+    // Resto de la lista ampliada:
+    'SELECT pg_current_logfile()',
+    "SELECT pg_file_read('x', 0, 10)",
+    'SELECT lo_get(1)',
+    "SELECT lo_put(1, 0, 'x')",
+    "SELECT lo_from_bytea(0, 'x')",
+    "SELECT table_to_xml('t', true, true, '')",
+    "SELECT database_to_xml(true, true, '')",
+    "SELECT schema_to_xml('public', true, true, '')",
+    "SELECT query_to_xmlschema('select 1', true, true, '')",
+    "SELECT U&'\\0070'",
   ];
   for (const s of rechazos) {
     it(`rechaza: ${JSON.stringify(s)}`, () => {
