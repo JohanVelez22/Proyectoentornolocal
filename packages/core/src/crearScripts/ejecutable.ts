@@ -72,6 +72,10 @@ internal static class Lanzador
     private static readonly string Extension = ".${o.tipo}";
     private static readonly bool EsPowerShell = ${powershell ? 'true' : 'false'};
     private static readonly bool SinVentana = ${o.consola ? 'false' : 'true'};
+    // Caracteres que cmd.exe interpreta aunque vayan entre comillas, o que cierran las comillas.
+    private static readonly char[] PeligrososCmd = new char[] { '"', '%', '!', '^', '&', '|', '<', '>', '(', ')', '\\r', '\\n' };
+    private static readonly string AvisoArgumento =
+        "WolfCore Dev: argumento rechazado. Con un script .bat o .cmd no se admiten \\" % ! ^ & | < > ( ) ni saltos de linea en los argumentos, porque cmd.exe podria ejecutarlos como otra orden. / Argument rejected: .bat/.cmd launchers do not accept \\" % ! ^ & | < > ( ) or line breaks.";
 
     [STAThread]
     private static int Main(string[] args)
@@ -92,6 +96,21 @@ internal static class Lanzador
             }
             else
             {
+                // cmd.exe no sigue las reglas de comillas de Windows (BatBadBut, CVE-2024-24576):
+                // un argumento con & | < > ^ % ! ( ) o comillas podría colar otra orden. Se rechaza.
+                foreach (string a in args)
+                {
+                    if (a.IndexOfAny(PeligrososCmd) >= 0)
+                    {
+                        if (!SinVentana) Console.Error.WriteLine(AvisoArgumento);
+                        return 87;
+                    }
+                }
+                if (ruta.IndexOfAny(PeligrososCmd) >= 0)
+                {
+                    if (!SinVentana) Console.Error.WriteLine(AvisoArgumento);
+                    return 87;
+                }
                 inicio.FileName = Path.Combine(sistema, "cmd.exe");
                 linea.Append("/d /c \\"").Append(Citar(ruta));
                 foreach (string a in args) linea.Append(' ').Append(Citar(a));
