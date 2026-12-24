@@ -78,8 +78,8 @@ export async function auditar(
   let archivosMirados = 0;
 
   // ── Fase 1: el código y la configuración ──
-  const arbol = (await deps.arbol()).filter(analizable).slice(0, MAX_ARCHIVOS);
-  const todo = await deps.arbol().catch(() => arbol);
+  const todo = await deps.arbol();
+  const arbol = todo.filter(analizable).slice(0, MAX_ARCHIVOS);
   let gitignore: string | null = null;
   try {
     gitignore = await deps.leer('.gitignore');
@@ -113,8 +113,7 @@ export async function auditar(
     const portada = await sonda('/', { senal }).catch<RespuestaSonda | null>(() => null);
     if (portada && portada.fallo === null && portada.codigo !== null) {
       conSondas = true;
-      url = '/';
-      const esHttps = false; // el sitio local; la app lo ajusta si de verdad usa https
+      url = deps.urlSitio ?? '/';
       const dinamicos: CasoDinamico[] = [];
       paso('archivos sensibles');
       dinamicos.push(...(await archivosExpuestos(sonda, senal)));
@@ -124,9 +123,17 @@ export async function auditar(
       dinamicos.push(...(await sqlError(sonda, senal)));
       paso('XSS reflejado');
       dinamicos.push(...(await xssReflejado(sonda, senal)));
-      dinamicos.push(...cabecerasYcookies(portada, esHttps));
+      dinamicos.push(...cabecerasYcookies(portada, deps.esHttps === true));
       for (const c of dinamicos) casos.push(c);
     }
+  }
+
+  // ── Fase 3: una captura de la portada como evidencia (opcional, mejor esfuerzo) ──
+  const capturas: ResultadoAuditoriaSeguridad['capturas'] = [];
+  if (opciones.capturas && deps.captura && conSondas && !senal.aborted) {
+    avanzar({ fase: 'capturas', hechos: 0, total: 1, actual: '/' });
+    const archivo = await deps.captura('/', senal).catch(() => null);
+    if (archivo) capturas.push({ titulo: '/', archivo });
   }
 
   const hallazgos = agrupar(casos, limpiar);
@@ -144,6 +151,6 @@ export async function auditar(
     conSondas,
     archivosMirados,
     hallazgos,
-    capturas: [],
+    capturas,
   };
 }

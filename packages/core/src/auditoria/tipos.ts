@@ -65,12 +65,12 @@ export interface ProgresoAuditoriaSeguridad {
   actual: string;
 }
 
-export interface EstadoAuditoria {
+export interface EstadoAuditoriaSeguridad {
   enCurso: ProgresoAuditoriaSeguridad | null;
   ultimo: ResultadoAuditoriaSeguridad | null;
 }
 
-export type EventoAuditoria =
+export type EventoAuditoriaSeguridad =
   | { sitioId: string; tipo: 'progreso'; progreso: ProgresoAuditoriaSeguridad }
   | { sitioId: string; tipo: 'fin'; resultado: ResultadoAuditoriaSeguridad };
 
@@ -103,6 +103,10 @@ export interface DepsAuditoria {
   sonda?: (ruta: string, o: OpcionesSonda) => Promise<RespuestaSonda>;
   /** Guarda una captura PNG de una ruta del sitio local y devuelve el nombre del archivo. */
   captura?: (ruta: string, senal: AbortSignal) => Promise<string | null>;
+  /** Dirección local del sitio, para enseñarla en el resultado (`http://miapp.test/`). */
+  urlSitio?: string;
+  /** El sitio local usa https (ajusta qué cabeceras se esperan). */
+  esHttps?: boolean;
   /** Quita los secretos del proyecto de cualquier texto que vaya al resultado. */
   limpiar?: (texto: string) => string;
   alAvance?: (p: ProgresoAuditoriaSeguridad) => void;

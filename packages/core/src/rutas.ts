@@ -416,6 +416,20 @@ export class Rutas {
     }
     return path.join(this.base, 'run', 'revision', `${sitioId}.json`);
   }
+  /** Última auditoría de seguridad de un sitio: run/auditoria/<id>.json (id validado). */
+  resultadoAuditoria(sitioId: string): string {
+    if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/.test(sitioId)) {
+      throw new Error(`Id de sitio no válido: ${sitioId}`);
+    }
+    return path.join(this.base, 'run', 'auditoria', `${sitioId}.json`);
+  }
+  /** Carpeta de las capturas de evidencia de una auditoría: run/auditoria/<id>/ (id validado). */
+  capturasAuditoria(sitioId: string): string {
+    if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/.test(sitioId)) {
+      throw new Error(`Id de sitio no válido: ${sitioId}`);
+    }
+    return path.join(this.base, 'run', 'auditoria', sitioId);
+  }
   /** `.wsb` de Windows Sandbox de un sitio (G5c): run/sandbox/<id>.wsb (id validado). */
   sandboxWsb(sitioId: string): string {
     if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/.test(sitioId)) {

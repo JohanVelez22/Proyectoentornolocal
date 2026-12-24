@@ -515,6 +515,7 @@ export const PARAMETROS_ERROR = {
   'auditoria.verificacion_fallo': [],
   'auditoria.columna_corta': ['largo', 'necesario'],
   'auditoria.datos_reales_sin_confirmar': [],
+  'auditoria.sin_sitio': [], // R20: no se encontró el proyecto a auditar
   // búsqueda
   'buscar.consulta_invalida': [],
   'buscar.raiz_invalida': [],

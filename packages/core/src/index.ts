@@ -594,6 +594,7 @@ export {
   REGLAS_ESTATICAS,
 } from './auditoria/estaticas';
 export { auditar } from './auditoria/auditoria';
+export { AuditoriaSeguridad, type DepsAuditoriaSeguridad } from './auditoria/servicio';
 export * from './clientehttp/tipos';
 export { ClienteHttp, type DepsClienteHttp, type SecretosHttp } from './clientehttp/cliente';
 export {
