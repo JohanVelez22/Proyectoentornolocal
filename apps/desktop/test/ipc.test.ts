@@ -953,6 +953,7 @@ describe('registrarIpc', () => {
         'agente.decidirTodo',
         'agente.contenido',
         'agente.editar',
+        'agente.explicar',
         'vista.abrir',
         'vista.colocar',
         'vista.mover',

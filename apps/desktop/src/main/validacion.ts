@@ -105,6 +105,8 @@ import {
   MAX_TEXTO_CHAT,
   MAX_PETICION_AGENTE,
   MAX_ADJUNTOS_AGENTE,
+  MAX_CODIGO_EXPLICAR,
+  type PeticionExplicacion,
   esAsistenteAgente,
   type MotorAgente,
   type PeticionAgente,
@@ -4053,6 +4055,39 @@ export function peticionAgente(v: unknown): PeticionAgente {
     adjuntos: adjuntos as string[],
     idioma,
   };
+}
+/** «Aprender» y «Explicar esto»: solo campos conocidos, cada trozo con su tope. */
+export function peticionExplicacion(v: unknown): PeticionExplicacion {
+  const o = objetoPlano<Record<string, unknown>>(v, 'peticion');
+  const permitidas = ['id', 'motor', 'idioma', 'tipo', 'ruta', 'quita', 'pone', 'codigo', 'pedido'];
+  for (const k of Object.keys(o)) if (!permitidas.includes(k)) throw argumentoChat('peticion');
+  const { tipo, idioma } = o;
+  if (tipo !== 'bloque' && tipo !== 'codigo') throw argumentoChat('tipo');
+  if (typeof idioma !== 'string' || !/^[a-z]{2}$/.test(idioma)) throw argumentoChat('idioma');
+  const texto = (k: string, max: number): string | undefined => {
+    const x = o[k];
+    if (x === undefined) return undefined;
+    if (typeof x !== 'string' || x.length > max) throw argumentoChat(k);
+    return x;
+  };
+  const r: PeticionExplicacion = {
+    id: idPeticionChat(o['id']),
+    motor: seleccionChat(o['motor']),
+    idioma,
+    tipo,
+  };
+  const campos: [keyof PeticionExplicacion & string, number][] = [
+    ['ruta', 300],
+    ['quita', MAX_CODIGO_EXPLICAR],
+    ['pone', MAX_CODIGO_EXPLICAR],
+    ['codigo', MAX_CODIGO_EXPLICAR],
+    ['pedido', MAX_PETICION_AGENTE],
+  ];
+  for (const [k, max] of campos) {
+    const x = texto(k, max);
+    if (x !== undefined) Object.assign(r, { [k]: x });
+  }
+  return r;
 }
 export function idSesionAgente(v: unknown): string {
   if (typeof v !== 'string' || !/^[0-9a-f-]{36}$/.test(v)) throw argumentoChat('sesionId');

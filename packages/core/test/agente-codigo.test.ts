@@ -570,3 +570,48 @@ describe('editar a mano: límites', () => {
     await turno.catch(() => undefined);
   });
 });
+
+describe('explicar un cambio o un trozo de código', () => {
+  const explicar = (
+    m: ReturnType<typeof modelo>,
+    p: Partial<Parameters<ServicioAgente['explicar']>[0]>,
+  ) =>
+    servicio.explicar(
+      { id: 'e1', motor: { tipo: 'auto' }, idioma: 'es', tipo: 'bloque', ...p },
+      { chat: m.chat, clave: async () => null },
+    );
+
+  it('manda lo quitado y lo puesto, y devuelve el texto sin el razonamiento', async () => {
+    const m = modelo(['<think>a ver</think>Cambia el color a azul.']);
+    const r = await explicar(m, {
+      ruta: 'css/a.css',
+      quita: 'color: red;',
+      pone: 'color: blue;',
+      pedido: 'texto azul',
+    });
+    expect(r).toEqual({ texto: 'Cambia el color a azul.', local: true, motor: 'mini' });
+    expect(m.recibido[0]).toContain('REMOVED LINES:\ncolor: red;');
+    expect(m.recibido[0]).toContain('ADDED LINES:\ncolor: blue;');
+    expect(m.recibido[0]).toContain('FILE: css/a.css');
+  });
+
+  it('a la nube no le llega una clave escrita en el código', async () => {
+    const m = modelo(['Guarda una clave.'], { local: false });
+    await explicar(m, {
+      tipo: 'codigo',
+      codigo: 'const k = "sk-ant-api03-abcdefghijklmnopqrstuvwxyz0123456789ABCD";',
+    });
+    expect(m.recibido[0]).not.toContain('abcdefghijklmnopqrstuvwxyz0123456789');
+  });
+
+  it('nada que explicar o demasiado largo: no llama al modelo', async () => {
+    const m = modelo([]);
+    await expect(explicar(m, { tipo: 'codigo', codigo: '   ' })).rejects.toMatchObject({
+      codigo: 'agente.peticion_vacia',
+    });
+    await expect(explicar(m, { pone: 'x'.repeat(6001) })).rejects.toMatchObject({
+      codigo: 'chat.mensaje_largo',
+    });
+    expect(m.recibido).toEqual([]);
+  });
+});

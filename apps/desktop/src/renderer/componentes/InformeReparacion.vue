@@ -53,7 +53,7 @@ const t = textos.r19.abre.informe;
 .informe {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 .intro {
   margin: 0;
@@ -66,7 +66,7 @@ const t = textos.r19.abre.informe;
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 .lineas li {
   display: flex;
@@ -76,7 +76,7 @@ const t = textos.r19.abre.informe;
 }
 .icono {
   flex: none;
-  margin-top: 2px;
+  margin-top: 4px;
 }
 .ok .icono,
 .resultado.ok {
@@ -96,7 +96,7 @@ const t = textos.r19.abre.informe;
   font-weight: 600;
 }
 .pendientes {
-  padding-left: 18px;
+  padding-left: 16px;
   list-style: disc;
 }
 </style>

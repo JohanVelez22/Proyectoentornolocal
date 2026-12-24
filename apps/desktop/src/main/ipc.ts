@@ -201,6 +201,7 @@ import {
   idsProveedorChat,
   peticionChat,
   peticionAgente,
+  peticionExplicacion,
   seleccionChat,
   idSesionAgente,
   decisionAgente,
@@ -1849,6 +1850,31 @@ const TABLA: Record<RutaIpc, Manejador> = {
           return k;
         },
         alEvento: (e) => n.eventos.emit('agente:evento', e),
+      });
+    } catch (e) {
+      throw errorSinClaves(e, usadas);
+    } finally {
+      s.peticionesChat.delete(p.id);
+    }
+  },
+  // Solo lee: cuatro frases sobre un bloque o una selección, con el mismo aviso de la nube.
+  'agente.explicar': async (n, s, peticion) => {
+    const p = peticionExplicacion(peticion);
+    if (s.peticionesChat.has(p.id))
+      throw new ErrorWolf('chat.argumento_invalido', 'Argumento no válido: id', { campo: 'id' });
+    const ctl = new AbortController();
+    s.peticionesChat.set(p.id, ctl);
+    const usadas: string[] = [];
+    try {
+      return await n.agenteCodigo.explicar(p, {
+        chat: s.chat(),
+        senal: ctl.signal,
+        clave: async (id) => {
+          if (IDS_LOCALES_CHAT.has(id)) return null;
+          const k = await claveIaGuardada(s, id);
+          if (k) usadas.push(k);
+          return k;
+        },
       });
     } catch (e) {
       throw errorSinClaves(e, usadas);

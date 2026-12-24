@@ -155,6 +155,7 @@ import type {
   PasoAgente,
   MotorAgente,
   PeticionAgente,
+  PeticionExplicacion,
   ResumenSesionAgente,
   SesionPublicaAgente,
   TurnoAgente,
@@ -866,6 +867,7 @@ export type {
   PasoAgente,
   MotorAgente,
   PeticionAgente,
+  PeticionExplicacion,
   ResumenSesionAgente,
   SesionPublicaAgente,
   TurnoAgente,
@@ -1841,6 +1843,14 @@ export interface ApiEntorno {
     contenido(id: string, ruta: string): Promise<string | null>;
     /** Lo que la persona deja escrito pasa a ser la propuesta del archivo. */
     editar(id: string, ruta: string, contenido: string): Promise<SesionPublicaAgente>;
+    /**
+     * «Aprender» y «Explicar esto»: cuatro frases sobre un bloque o un trozo de código, con el modelo
+     * elegido (no un asistente). Exige el aviso de la nube; lo que sale va sin claves. No guarda nada.
+     * Se detiene con `detener(id)`.
+     */
+    explicar(
+      peticion: PeticionExplicacion,
+    ): Promise<{ texto: string; local: boolean; motor: string }>;
   };
   /** El sitio del proyecto, en vivo, dentro de la pantalla. Solo navega por el propio proyecto. */
   vista: {
@@ -5152,6 +5162,7 @@ export const RUTAS_IPC = [
   'agente.decidirTodo',
   'agente.contenido',
   'agente.editar',
+  'agente.explicar',
   'vista.abrir',
   'vista.colocar',
   'vista.mover',

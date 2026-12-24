@@ -6,6 +6,7 @@ import {
   ChevronForward,
   Close,
   CreateOutline,
+  Sparkles,
 } from '@vicons/ionicons5';
 import { NButton, NIcon, NSpin, NTag, useMessage } from 'naive-ui';
 import { computed, reactive, ref, watch } from 'vue';
@@ -14,6 +15,7 @@ import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
 import { textos } from '../../i18n';
 import { tramosDe, type LineaCambio, type TramoCambio } from '../../utilidades/diffAgente';
+import { analizarCambio, describir, type EstadoExplicacion } from '../../utilidades/explicarCambio';
 import EditorPropuesta from './EditorPropuesta.vue';
 
 /**
@@ -29,13 +31,23 @@ const props = defineProps<{
   sesionId?: string | null;
   /** Lo está proponiendo ahora mismo: solo se mira, todavía no se decide. */
   borrador?: boolean;
+  /** El bloque (su número) en el que está la revisión cambio a cambio. */
+  activo?: number | null;
+  /** Modo aprender: cada bloque lleva su explicación breve. */
+  aprender?: boolean;
+  /** Hay una IA con la que explicar; sin ella solo queda la explicación básica. */
+  iaDisponible?: boolean;
+  /** La explicación de la IA de un bloque (lo que se quita y lo que se pone), si ya se pidió. */
+  explicacionDe?: (quita: string, pone: string) => EstadoExplicacion | null;
 }>();
 const emit = defineEmits<{
   decidir: [decision: DecisionAgente, bloques?: number[]];
   sesion: [s: SesionPublicaAgente];
+  explicar: [n: number, quita: string, pone: string];
 }>();
 
 const t = textos.r19.editarIa;
+const tr = textos.p8.revisionIa;
 const message = useMessage();
 const { ejecutar, ocupado: ocupadoEdicion } = useAccion();
 const abiertos = reactive(new Set<string>());
@@ -45,6 +57,14 @@ const todoRechazado = computed(
 );
 const plegado = ref(todoRechazado.value);
 watch(todoRechazado, (v) => (plegado.value = v));
+// La revisión cambio a cambio llega a un bloque de este archivo: se abre para verlo (al abrir la
+// sesión no: lo rechazado sigue plegado).
+watch(
+  () => props.activo,
+  (n) => {
+    if (n !== null && n !== undefined) plegado.value = false;
+  },
+);
 
 /* ───── Editar a mano ───── */
 const editando = ref(false);
@@ -90,6 +110,29 @@ const tramos = computed(() => tramosDe(props.cambio));
 const bloques = computed(() => tramos.value.filter((x) => x.tipo === 'bloque'));
 const varios = computed(() => bloques.value.length > 1);
 const decididos = computed(() => bloques.value.filter((b) => b.estado !== 'pendiente').length);
+const cuentas = computed(() => {
+  const de = (e: string): number => bloques.value.filter((b) => b.estado === e).length;
+  return tr.cuentas(de('pendiente'), de('aceptado'), de('rechazado'));
+});
+/** Lo que se quita y lo que se pone en cada bloque, tal cual (para explicarlo). */
+const textoBloque = computed(() => {
+  const m = new Map<number, { quita: string; pone: string }>();
+  for (const p of props.cambio.partes)
+    if (p.tipo === 'bloque') m.set(p.n, { quita: p.quita, pone: p.pone });
+  return m;
+});
+function basica(n: number): string {
+  const b = textoBloque.value.get(n);
+  return b ? describir(analizarCambio(b.quita, b.pone, props.cambio.ruta), tr.heur) : '';
+}
+function explicacion(n: number): EstadoExplicacion | null {
+  const b = textoBloque.value.get(n);
+  return b && props.explicacionDe ? props.explicacionDe(b.quita, b.pone) : null;
+}
+function pedirExplicacion(n: number): void {
+  const b = textoBloque.value.get(n);
+  if (b) emit('explicar', n, b.quita, b.pone);
+}
 const carpeta = computed(() => props.cambio.ruta.replace(/[^/]*$/, ''));
 const nombre = computed(() => props.cambio.ruta.slice(carpeta.value.length));
 const quieto = computed(() => props.trabajando || props.ocupado !== null);
@@ -119,6 +162,7 @@ const signo = { igual: ' ', quita: '−', pone: '+' } as const;
     class="cambio"
     :class="{ descartado: todoRechazado, borrador }"
     :aria-label="cambio.ruta"
+    :data-ruta="cambio.ruta"
     data-testid="cambio-archivo"
   >
     <header>
@@ -145,6 +189,9 @@ const signo = { igual: ' ', quita: '−', pone: '+' } as const;
         ><span class="mas">+{{ cambio.mas }}</span>
         <span class="menos">−{{ cambio.menos }}</span></span
       >
+      <small v-if="!borrador && !cambio.ajeno && bloques.length" class="cuentas" data-cuentas>{{
+        cuentas
+      }}</small>
       <span class="botones">
         <span v-if="borrador" class="proponiendo" role="status"
           ><NSpin :size="12" />{{ t.proponiendo }}</span
@@ -247,7 +294,14 @@ const signo = { igual: ' ', quita: '−', pone: '+' } as const;
         v-for="x in tramos"
         :key="x.id"
         class="tramo"
-        :class="[x.tipo, x.tipo === 'bloque' ? x.estado : '']"
+        :class="[
+          x.tipo,
+          x.tipo === 'bloque' ? x.estado : '',
+          { activo: x.tipo === 'bloque' && x.n === activo },
+        ]"
+        :data-bloque="x.tipo === 'bloque' ? `${cambio.ruta}#${x.n}` : undefined"
+        :tabindex="x.tipo === 'bloque' ? -1 : undefined"
+        :aria-current="x.tipo === 'bloque' && x.n === activo ? 'step' : undefined"
       >
         <p v-if="x.tipo === 'bloque' && x.estado === 'rechazado' && !varios" class="nota-bloque">
           {{ t.descartado }}
@@ -288,6 +342,32 @@ const signo = { igual: ' ', quita: '−', pone: '+' } as const;
               >{{ t.deshacer }}</NButton
             >
           </template>
+        </div>
+        <div v-if="aprender && x.tipo === 'bloque' && !borrador" class="aprender" data-aprender>
+          <NIcon class="chispa" :size="14" aria-hidden="true"><Sparkles /></NIcon>
+          <div class="textos">
+            <p class="basica">{{ basica(x.n) }}</p>
+            <template v-if="explicacion(x.n)?.estado === 'cargando'">
+              <p class="estado-ia" role="status"><NSpin :size="12" /> {{ tr.explicando }}</p>
+            </template>
+            <template v-else-if="explicacion(x.n)?.estado === 'lista'">
+              <p class="ia" data-explicacion-ia>
+                {{ (explicacion(x.n) as { texto: string }).texto }}
+              </p>
+              <small>{{ tr.conIa((explicacion(x.n) as { motor: string }).motor) }}</small>
+            </template>
+            <small v-else-if="explicacion(x.n)?.estado === 'error'">{{ tr.falloIa }}</small>
+            <small v-else-if="!iaDisponible">{{ tr.basica }}</small>
+          </div>
+          <NButton
+            v-if="iaDisponible && !explicacion(x.n)"
+            size="tiny"
+            type="info"
+            ghost
+            data-explicar-bloque
+            @click="pedirExplicacion(x.n)"
+            >{{ tr.explicarIa }}</NButton
+          >
         </div>
         <template v-for="(grupo, g) in visibles(x)" :key="g">
           <button v-if="g === 1" type="button" class="plegadas" @click="abiertos.add(x.id)">
@@ -484,7 +564,54 @@ mark {
 .plegadas:hover {
   color: var(--wc-texto-principal);
 }
+.cuentas {
+  color: var(--wc-texto-secundario);
+  font-size: var(--wc-texto-sm);
+  white-space: nowrap;
+}
+/* El bloque en el que está la revisión cambio a cambio. */
+.tramo.activo {
+  box-shadow: inset 0 0 0 2px var(--acento);
+}
+.tramo:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: -2px;
+}
+.aprender {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--wc-esp-2);
+  padding: var(--wc-esp-2) var(--wc-esp-3);
+  border-top: 1px solid var(--wc-borde-suave);
+  background: color-mix(in srgb, var(--acento) 8%, var(--wc-superficie-hundida));
+  font-family: var(--fuente);
+}
+.aprender .chispa {
+  flex: none;
+  margin-top: var(--wc-esp-1);
+  color: var(--acento);
+}
+.aprender .textos {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-1);
+}
+.aprender p {
+  margin: 0;
+}
+.aprender .basica,
+.aprender small {
+  color: var(--wc-texto-secundario);
+}
+.estado-ia {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wc-esp-2);
+}
 .solo-lector {
+  user-select: none;
   position: absolute;
   width: 1px;
   height: 1px;

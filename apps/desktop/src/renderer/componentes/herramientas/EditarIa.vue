@@ -1,7 +1,13 @@
 <script setup lang="ts">
 import {
   Add,
+  ArrowRedo,
+  ArrowUndo,
+  Checkmark,
   CheckmarkCircle,
+  ChevronDown,
+  ChevronUp,
+  Close,
   CreateOutline,
   DocumentTextOutline,
   EllipseOutline,
@@ -14,8 +20,18 @@ import {
   TrashOutline,
   WarningOutline,
 } from '@vicons/ionicons5';
-import { NAlert, NBadge, NButton, NIcon, NInput, NSpin, useDialog, useMessage } from 'naive-ui';
-import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import {
+  NAlert,
+  NBadge,
+  NButton,
+  NIcon,
+  NInput,
+  NSpin,
+  NSwitch,
+  useDialog,
+  useMessage,
+} from 'naive-ui';
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import { routerKey } from 'vue-router';
 import type {
   AsistenteDisponible,
@@ -25,6 +41,7 @@ import type {
   EventoAgente,
   MotorAgente,
   PasoAgente,
+  PeticionExplicacion,
   ResumenSesionAgente,
   SesionPublicaAgente,
 } from '../../../shared/api';
@@ -40,8 +57,17 @@ import {
   cargarSeleccion,
   guardarSeleccion,
   seleccionVigente,
+  usoDelModelo,
   type SeleccionModeloIa,
 } from '../../utilidades/selectorModelo';
+import {
+  analizarCodigo,
+  claveExplicacion,
+  describir,
+  explicacionRecordada,
+  recordarExplicacion,
+  type EstadoExplicacion,
+} from '../../utilidades/explicarCambio';
 import CambioArchivo from '../agente/CambioArchivo.vue';
 import VistaViva from '../agente/VistaViva.vue';
 import DialogoNubeChat from '../chat/DialogoNubeChat.vue';
@@ -57,6 +83,7 @@ import SelectorModeloIa from '../SelectorModeloIa.vue';
  * solo lo que se acepta.
  */
 const t = textos.r19.editarIa;
+const tr = textos.p8.revisionIa;
 const sitios = useSitios();
 const router = inject(routerKey, null);
 const dialogo = useDialog();
@@ -65,6 +92,7 @@ const { ejecutar } = useAccion();
 const CLAVE_MODELO = 'wc-editar-ia-modelo';
 const CLAVE_QUIEN = 'wc-editar-ia-quien';
 const CLAVE_PROYECTO = 'wc-editar-ia-proyecto';
+const CLAVE_APRENDER = 'wc-editar-ia-aprender';
 const guardado = (k: string): string | null => {
   try {
     return localStorage.getItem(k);
@@ -142,14 +170,15 @@ const motor = computed<MotorAgente | null>(() =>
       : null,
 );
 /** Los proveedores de la nube que recibirían el código y aún no tienen el sí de la persona. */
-const porAceptar = computed<{ id: string; nombre: string }[]>(() => {
+function nubeSinAceptar(): { id: string; nombre: string }[] {
   const e = estadoIa.value;
   const s = modelo.value;
-  if (!e || quien.value !== 'modelo' || (s.tipo !== 'proveedor' && s.tipo !== 'combo')) return [];
+  if (!e || (s.tipo !== 'proveedor' && s.tipo !== 'combo')) return [];
   const ids =
     s.tipo === 'proveedor' ? [s.id] : (e.combos.find((c) => c.id === s.id)?.proveedorIds ?? []);
   return e.proveedores.filter((p) => ids.includes(p.id) && p.sale && !p.nubeAceptada);
-});
+}
+const porAceptar = computed(() => (quien.value === 'modelo' ? nubeSinAceptar() : []));
 const sale = computed(() => {
   const e = estadoIa.value;
   const s = modelo.value;
@@ -386,6 +415,59 @@ function alTeclear(e: KeyboardEvent): void {
 
 /* ───── Decidir ───── */
 const decidiendo = ref<string | null>(null);
+type EstadoBloque = 'pendiente' | 'aceptado' | 'rechazado';
+/** Cómo queda un bloque: lo que se guarda para deshacer y rehacer una decisión. */
+interface Marca {
+  ruta: string;
+  n: number;
+  estado: EstadoBloque;
+}
+interface PasoDecision {
+  antes: Marca[];
+  despues: Marca[];
+}
+const DESTINO: Record<DecisionAgente, EstadoBloque> = {
+  aceptar: 'aceptado',
+  rechazar: 'rechazado',
+  deshacer: 'pendiente',
+};
+const DECISION: Record<EstadoBloque, DecisionAgente> = {
+  pendiente: 'deshacer',
+  aceptado: 'aceptar',
+  rechazado: 'rechazar',
+};
+/** Ctrl+Z y Ctrl+Y recorren las últimas decisiones de esta sesión (no más de 50). */
+const MAX_PILA = 50;
+const pilaDeshacer = ref<PasoDecision[]>([]);
+const pilaRehacer = ref<PasoDecision[]>([]);
+/** Con más cambios que estos, «Aceptar todo» y «Rechazar todo» preguntan antes. */
+const UMBRAL_CONFIRMAR = 5;
+
+const marcasDe = (c: CambioAgente, bloques?: number[]): Marca[] =>
+  c.partes.flatMap((p) =>
+    p.tipo === 'bloque' && (!bloques || bloques.includes(p.n))
+      ? [{ ruta: c.ruta, n: p.n, estado: p.estado ?? 'pendiente' }]
+      : [],
+  );
+/** Los bloques que una decisión va a cambiar, con cómo estaban. */
+function afectados(c: CambioAgente | null, d: DecisionAgente, bloques?: number[]): Marca[] {
+  const base = c
+    ? marcasDe(c, bloques)
+    : cambios.value
+        .filter((x) => !x.ajeno)
+        .flatMap((x) => marcasDe(x))
+        .filter((m) => (d === 'deshacer' ? m.estado !== 'pendiente' : m.estado === 'pendiente'));
+  return base.filter((m) => m.estado !== DESTINO[d]);
+}
+function apuntar(antes: Marca[], d: DecisionAgente): void {
+  if (!antes.length) return;
+  pilaDeshacer.value = [
+    ...pilaDeshacer.value,
+    { antes, despues: antes.map((m) => ({ ...m, estado: DESTINO[d] })) },
+  ].slice(-MAX_PILA);
+  pilaRehacer.value = [];
+}
+
 async function decidir(
   c: CambioAgente | null,
   decision: DecisionAgente,
@@ -394,15 +476,22 @@ async function decidir(
   const s = sesion.value;
   if (!s || decidiendo.value) return;
   decidiendo.value = `${c?.ruta ?? '*'}:${decision}:${bloques?.[0] ?? ''}`;
-  await ejecutar('decidir', async () => {
+  const antes = afectados(c, decision, bloques);
+  const ok = await ejecutar('decidir', async () => {
     if (c) sesion.value = await api().agente.decidir(s.id, c.ruta, decision, bloques);
     else {
       const r = await api().agente.decidirTodo(s.id, decision);
       sesion.value = r.sesion;
       if (r.fallos.length) message.warning(t.fallos(r.fallos.join(', ')));
+      apuntar(
+        antes.filter((m) => !r.fallos.includes(m.ruta)),
+        decision,
+      );
     }
     if (decision !== 'rechazar') vista.value?.recargar();
+    return true;
   });
+  if (ok && c) apuntar(antes, decision);
   // Si falló porque el archivo cambió por fuera, la tarjeta lo tiene que decir.
   if (c && sesion.value === s)
     sesion.value = await api()
@@ -410,6 +499,338 @@ async function decidir(
       .catch(() => s);
   decidiendo.value = null;
   void cargarHistorial().catch(() => undefined);
+  // Aceptado o rechazado uno: la revisión sigue sola en el siguiente que queda.
+  if (ok && c && decision !== 'deshacer') {
+    const desde = `${c.ruta}#${bloques?.[0] ?? antes[0]?.n ?? ''}`;
+    const sig = siguientePendiente(desde);
+    if (sig) void irA(sig);
+    else if (!pendientes.value) message.success(tr.todoDecidido);
+  }
+}
+function decidirTodo(d: 'aceptar' | 'rechazar'): void {
+  const n = pendientes.value;
+  if (n <= UMBRAL_CONFIRMAR) {
+    void decidir(null, d);
+    return;
+  }
+  const titulo = d === 'aceptar' ? t.aceptarTodo : t.rechazarTodo;
+  dialogo.warning({
+    title: titulo,
+    content: d === 'aceptar' ? tr.confirmarAceptarTodo(n) : tr.confirmarRechazarTodo(n),
+    positiveText: titulo,
+    negativeText: textos.acciones.cancelar,
+    onPositiveClick: () => void decidir(null, d),
+  });
+}
+
+/** Deja esos bloques como estaban (o como quedaron): lo que hacen Deshacer y Rehacer. */
+async function aplicarMarcas(marcas: Marca[]): Promise<boolean> {
+  const s = sesion.value;
+  if (!s || decidiendo.value || !marcas.length) return false;
+  decidiendo.value = 'historial';
+  const grupos = new Map<string, Marca[]>();
+  for (const m of marcas) {
+    const k = `${m.estado}\u0000${m.ruta}`;
+    grupos.set(k, [...(grupos.get(k) ?? []), m]);
+  }
+  const ok = await ejecutar('decidir', async () => {
+    for (const ms of grupos.values())
+      sesion.value = await api().agente.decidir(
+        s.id,
+        ms[0]!.ruta,
+        DECISION[ms[0]!.estado],
+        ms.map((m) => m.n),
+      );
+    vista.value?.recargar();
+    return true;
+  });
+  if (!ok)
+    sesion.value = await api()
+      .agente.sesion(s.id)
+      .catch(() => sesion.value);
+  decidiendo.value = null;
+  void cargarHistorial().catch(() => undefined);
+  return ok === true;
+}
+async function deshacerDecision(): Promise<void> {
+  const paso = pilaDeshacer.value.at(-1);
+  if (!paso) {
+    message.info(tr.nadaDeshacer);
+    return;
+  }
+  if (!(await aplicarMarcas(paso.antes))) return;
+  pilaDeshacer.value = pilaDeshacer.value.slice(0, -1);
+  pilaRehacer.value = [...pilaRehacer.value, paso];
+  void irA(`${paso.antes[0]!.ruta}#${paso.antes[0]!.n}`);
+}
+async function rehacerDecision(): Promise<void> {
+  const paso = pilaRehacer.value.at(-1);
+  if (!paso) {
+    message.info(tr.nadaRehacer);
+    return;
+  }
+  if (!(await aplicarMarcas(paso.despues))) return;
+  pilaRehacer.value = pilaRehacer.value.slice(0, -1);
+  pilaDeshacer.value = [...pilaDeshacer.value, paso];
+  void irA(`${paso.despues[0]!.ruta}#${paso.despues[0]!.n}`);
+}
+// Otra sesión, otro turno o una edición a mano: los bloques ya no son los mismos.
+watch(
+  () => `${sesion.value?.id ?? ''}:${sesion.value?.turnos.length ?? 0}`,
+  () => {
+    pilaDeshacer.value = [];
+    pilaRehacer.value = [];
+  },
+);
+function alEditarAMano(s: SesionPublicaAgente): void {
+  sesion.value = s;
+  pilaDeshacer.value = [];
+  pilaRehacer.value = [];
+}
+
+/* ───── Revisar cambio a cambio ───── */
+const cuerpoCambios = ref<HTMLElement | null>(null);
+const derecha = ref<HTMLElement | null>(null);
+/** Los archivos que se ven en «Cambios» (lo que se está proponiendo ahora va aparte). */
+const visiblesCambios = computed(() =>
+  cambios.value.filter((x) => !enCurso.value?.borradores.some((b) => b.ruta === x.ruta)),
+);
+interface Parada extends Marca {
+  clave: string;
+}
+/** Todos los bloques en el orden en que se ven: por los que se va con Anterior y Siguiente. */
+const paradas = computed<Parada[]>(() =>
+  visiblesCambios.value
+    .filter((c) => !c.ajeno)
+    .flatMap((c) => marcasDe(c).map((m) => ({ ...m, clave: `${m.ruta}#${m.n}` }))),
+);
+const actual = ref<string | null>(null);
+const indiceActual = computed(() => paradas.value.findIndex((p) => p.clave === actual.value));
+const paradaActual = computed(() => paradas.value[indiceActual.value] ?? null);
+const cuentaTotal = computed(() => {
+  const de = (e: EstadoBloque): number => paradas.value.filter((p) => p.estado === e).length;
+  return tr.cuentas(de('pendiente'), de('aceptado'), de('rechazado'));
+});
+const posicion = computed(() =>
+  indiceActual.value >= 0
+    ? tr.cambioDe(indiceActual.value + 1, paradas.value.length)
+    : tr.cambiosSinElegir(paradas.value.length),
+);
+const activoDe = (ruta: string): number | null =>
+  paradaActual.value?.ruta === ruta ? paradaActual.value.n : null;
+// Al abrir una sesión, la revisión empieza en el primero que queda por decidir.
+watch(
+  paradas,
+  (l) => {
+    if (!l.some((p) => p.clave === actual.value))
+      actual.value = (l.find((p) => p.estado === 'pendiente') ?? l[0])?.clave ?? null;
+  },
+  { immediate: true },
+);
+const sinMovimiento = (): boolean =>
+  typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** Lleva la vista a un bloque, lo resalta y le da el foco (sin saltos bruscos). */
+async function irA(clave: string): Promise<void> {
+  actual.value = clave;
+  await nextTick();
+  await nextTick();
+  const el = cuerpoCambios.value?.querySelector<HTMLElement>(
+    `[data-bloque="${clave.replace(/["\\]/g, '\\$&')}"]`,
+  );
+  if (!el) return;
+  el.scrollIntoView?.({ behavior: sinMovimiento() ? 'auto' : 'smooth', block: 'center' });
+  el.focus?.({ preventScroll: true });
+}
+function mover(paso: 1 | -1): void {
+  const l = paradas.value;
+  if (!l.length) return;
+  const i = indiceActual.value;
+  const j = i < 0 ? (paso > 0 ? 0 : l.length - 1) : Math.min(l.length - 1, Math.max(0, i + paso));
+  void irA(l[j]!.clave);
+}
+/** El siguiente que queda por decidir después de ese; al llegar al final, vuelve al principio. */
+function siguientePendiente(desde: string): string | null {
+  const l = paradas.value;
+  const i = l.findIndex((p) => p.clave === desde);
+  const orden = i < 0 ? l : [...l.slice(i + 1), ...l.slice(0, i)];
+  return orden.find((p) => p.estado === 'pendiente')?.clave ?? null;
+}
+function decidirActual(d: 'aceptar' | 'rechazar'): void {
+  const p = paradaActual.value;
+  const c = p && cambios.value.find((x) => x.ruta === p.ruta);
+  if (!p || !c || enCurso.value || p.estado === DESTINO[d]) return;
+  void decidir(c, d, [p.n]);
+}
+/** Dentro de un campo o del editor, las teclas son del campo (Ctrl+Z deshace lo escrito). */
+const esCampo = (t: EventTarget | null): boolean =>
+  t instanceof Element &&
+  t.closest(
+    'input, textarea, select, [contenteditable=""], [contenteditable="true"], .cm-editor, [role="combobox"]',
+  ) !== null;
+function alTeclaRevision(e: KeyboardEvent): void {
+  if (pestana.value !== 'cambios' || e.isComposing || !sesion.value) return;
+  const campo = esCampo(e.target);
+  const mod = e.ctrlKey || e.metaKey;
+  const k = e.key.toLowerCase();
+  const solo = !campo && !e.altKey && !e.shiftKey;
+  if (mod && !e.altKey && (k === 'z' || k === 'y')) {
+    if (campo) return;
+    if (k === 'y' || e.shiftKey) void rehacerDecision();
+    else void deshacerDecision();
+  } else if (mod) return;
+  else if (e.key === 'F7') mover(e.shiftKey ? -1 : 1);
+  else if (e.altKey && e.key === 'ArrowDown') mover(1);
+  else if (e.altKey && e.key === 'ArrowUp') mover(-1);
+  else if (e.altKey && !campo && e.key === 'Enter') decidirActual('aceptar');
+  else if (e.altKey && !campo && e.key === 'Backspace') decidirActual('rechazar');
+  else if (solo && k === 'j') mover(1);
+  else if (solo && k === 'k') mover(-1);
+  else return;
+  e.preventDefault();
+  e.stopPropagation();
+}
+
+/* ───── Aprender y «Explicar esto» ───── */
+/** Tope de lo que se manda a explicar (lo mismo que acepta el núcleo). */
+const MAX_EXPLICAR = 6000;
+const aprender = ref(guardado(CLAVE_APRENDER) === '1');
+watch(aprender, (v) => guardar(CLAVE_APRENDER, v ? '1' : '0'));
+/** Hay un modelo con el que explicar (los asistentes de suscripción no se usan para esto). */
+const iaExplicar = computed(() => usoDelModelo(modelo.value, estadoIa.value).usando !== null);
+const estadosExplicacion = reactive(new Map<string, EstadoExplicacion>());
+const enVuelo = new Set<string>();
+const avisoNubeExplicar = ref<{ id: string; nombre: string }[] | null>(null);
+let trasNube: (() => void) | null = null;
+type PartesExplicacion = Omit<PeticionExplicacion, 'id' | 'motor' | 'idioma'>;
+
+function estadoExplicacion(clave: string): EstadoExplicacion | null {
+  const e = estadosExplicacion.get(clave);
+  if (e) return e;
+  const r = explicacionRecordada(clave);
+  return r ? { estado: 'lista', ...r } : null;
+}
+const explicacionBloque =
+  (ruta: string) =>
+  (quita: string, pone: string): EstadoExplicacion | null =>
+    estadoExplicacion(claveExplicacion({ tipo: 'bloque', ruta, quita, pone }, idioma.value));
+
+/**
+ * Pide la explicación a la IA, una sola vez por trozo. Nunca sin modelo; con uno de la nube, solo
+ * tras su aviso (y si la pidió el modo aprender por su cuenta, ni siquiera lo enseña).
+ */
+async function pedirExplicacion(p: PartesExplicacion, automatica = false): Promise<void> {
+  const clave = claveExplicacion(p, idioma.value);
+  const ya = estadoExplicacion(clave);
+  if ((ya && ya.estado !== 'error') || !iaExplicar.value) return;
+  const nube = nubeSinAceptar();
+  if (nube.length) {
+    if (automatica) return;
+    avisoNubeExplicar.value = nube;
+    trasNube = () => void pedirExplicacion(p);
+    return;
+  }
+  const id = crypto.randomUUID();
+  enVuelo.add(id);
+  estadosExplicacion.set(clave, { estado: 'cargando' });
+  try {
+    const r = await api().agente.explicar({
+      id,
+      motor: modelo.value,
+      idioma: idioma.value,
+      ...p,
+    });
+    if (!r.texto.trim()) throw new Error('empty');
+    recordarExplicacion(clave, { texto: r.texto, motor: r.motor });
+    estadosExplicacion.set(clave, { estado: 'lista', texto: r.texto, motor: r.motor });
+  } catch {
+    estadosExplicacion.set(clave, { estado: 'error' });
+  } finally {
+    enVuelo.delete(id);
+  }
+}
+async function decidirNubeExplicar(acepta: boolean): Promise<void> {
+  const ids = (avisoNubeExplicar.value ?? []).map((p) => p.id);
+  const seguir = trasNube;
+  avisoNubeExplicar.value = null;
+  trasNube = null;
+  if (!acepta) return;
+  await ejecutar('nube', async () => {
+    await api().chat.aceptarNube(ids, true);
+    estadoIa.value = await api().chat.estado();
+    seguir?.();
+  });
+}
+const pedidoActual = (): string | undefined =>
+  sesion.value?.turnos.at(-1)?.peticion.slice(0, 1000) || undefined;
+function explicarBloque(ruta: string, quita: string, pone: string, automatica = false): void {
+  if (!aprender.value) return;
+  const pedido = pedidoActual();
+  void pedirExplicacion(
+    { tipo: 'bloque', ruta, quita, pone, ...(pedido ? { pedido } : {}) },
+    automatica,
+  );
+}
+// Con el modo aprender, el bloque en el que está la revisión se explica solo (y nada más).
+watch(
+  [aprender, actual, iaExplicar],
+  () => {
+    const p = paradaActual.value;
+    if (!aprender.value || !p || !iaExplicar.value) return;
+    const b = cambios.value
+      .find((c) => c.ruta === p.ruta)
+      ?.partes.find((x) => x.tipo === 'bloque' && x.n === p.n);
+    if (b?.tipo === 'bloque') explicarBloque(p.ruta, b.quita, b.pone, true);
+  },
+  { immediate: true },
+);
+
+/** «Explicar esta selección» y «¿Qué hace este código?»: una tarjeta con su explicación. */
+const suelta = ref<{
+  titulo: string;
+  basica: string;
+  clave: string;
+  recortado: boolean;
+} | null>(null);
+const estadoSuelta = computed(() => (suelta.value ? estadoExplicacion(suelta.value.clave) : null));
+const codigoPegado = ref('');
+const flotante = ref<{ x: number; y: number; texto: string; ruta?: string } | null>(null);
+function explicarSuelto(texto: string, titulo: string, ruta?: string): void {
+  if (!texto.trim()) return;
+  const codigo = texto.slice(0, MAX_EXPLICAR);
+  const p: PartesExplicacion = { tipo: 'codigo', codigo, ...(ruta ? { ruta } : {}) };
+  suelta.value = {
+    titulo,
+    basica: describir(analizarCodigo(codigo, ruta), tr.heur, 'codigo'),
+    clave: claveExplicacion(p, idioma.value),
+    recortado: texto.length > MAX_EXPLICAR,
+  };
+  flotante.value = null;
+  void pedirExplicacion(p);
+}
+/** Al soltar el ratón (o mover la selección con el teclado) sobre el código, sale el botón. */
+function alSeleccionar(): void {
+  const sel = typeof window.getSelection === 'function' ? window.getSelection() : null;
+  const texto = sel?.toString() ?? '';
+  const nodo = sel?.anchorNode ?? null;
+  if (!sel || !sel.rangeCount || texto.trim().length < 2 || !cuerpoCambios.value?.contains(nodo)) {
+    flotante.value = null;
+    return;
+  }
+  const r = sel.getRangeAt(0).getBoundingClientRect();
+  const base = derecha.value?.getBoundingClientRect();
+  const el = nodo instanceof Element ? nodo : (nodo?.parentElement ?? null);
+  const ruta = el?.closest<HTMLElement>('[data-ruta]')?.dataset['ruta'];
+  flotante.value = {
+    x: Math.max(0, r.left - (base?.left ?? 0)),
+    y: r.bottom - (base?.top ?? 0) + 6,
+    texto,
+    ...(ruta ? { ruta } : {}),
+  };
+}
+function alPegar(e: ClipboardEvent): void {
+  const pegado = e.clipboardData?.getData('text') ?? '';
+  if (pegado.trim()) explicarSuelto(pegado, tr.explicacionPegado);
+  else void nextTick(() => explicarSuelto(codigoPegado.value, tr.explicacionPegado));
 }
 
 function corregir(url: string, errores: string[]): void {
@@ -460,6 +881,10 @@ onBeforeUnmount(() => {
   if (reloj) clearInterval(reloj);
   baja?.();
   detener();
+  for (const id of enVuelo)
+    void api()
+      .agente.detener(id)
+      .catch(() => undefined);
 });
 const fecha = (f: string): string =>
   new Date(f).toLocaleString(localeIntl.value, { dateStyle: 'medium', timeStyle: 'short' });
@@ -675,7 +1100,7 @@ const fecha = (f: string): string =>
       </div>
     </section>
 
-    <section class="derecha">
+    <section ref="derecha" class="derecha" @keydown="alTeclaRevision">
       <div class="cabeza">
         <Segmentos v-model="pestana" :opciones="opcionesPestana" :etiqueta="t.cambios" />
         <div v-if="pestana === 'cambios' && cambios.length" class="decidir-todo">
@@ -691,7 +1116,7 @@ const fecha = (f: string): string =>
               :loading="decidiendo === '*:aceptar:'"
               :title="t.aceptarTodo"
               data-testid="aceptar-todo"
-              @click="decidir(null, 'aceptar')"
+              @click="decidirTodo('aceptar')"
               >{{ t.aceptarTodo }}</NButton
             >
             <NButton
@@ -701,7 +1126,7 @@ const fecha = (f: string): string =>
               :disabled="decidiendo !== null || enCurso !== null"
               :loading="decidiendo === '*:rechazar:'"
               :title="t.rechazarTodo"
-              @click="decidir(null, 'rechazar')"
+              @click="decidirTodo('rechazar')"
               >{{ t.rechazarTodo }}</NButton
             >
           </template>
@@ -722,7 +1147,208 @@ const fecha = (f: string): string =>
           </template>
         </div>
       </div>
-      <div v-show="pestana === 'cambios'" class="cuerpo">
+      <template v-if="pestana === 'cambios' && paradas.length">
+        <div class="revision" role="toolbar" :aria-label="tr.navegacion" data-revision>
+          <span class="grupo">
+            <NButton
+              size="small"
+              type="info"
+              ghost
+              :title="tr.anteriorAyuda"
+              aria-keyshortcuts="Alt+ArrowUp Shift+F7 K"
+              data-anterior
+              @click="mover(-1)"
+            >
+              <template #icon
+                ><NIcon><ChevronUp /></NIcon
+              ></template>
+              {{ tr.anterior }}
+            </NButton>
+            <span class="posicion" role="status" aria-live="polite" data-posicion>{{
+              posicion
+            }}</span>
+            <NButton
+              size="small"
+              type="primary"
+              ghost
+              :title="tr.siguienteAyuda"
+              aria-keyshortcuts="Alt+ArrowDown F7 J"
+              data-siguiente
+              @click="mover(1)"
+            >
+              <template #icon
+                ><NIcon><ChevronDown /></NIcon
+              ></template>
+              {{ tr.siguiente }}
+            </NButton>
+          </span>
+          <small class="cuentas" data-cuentas-total>{{ cuentaTotal }}</small>
+          <span v-if="paradaActual && !enCurso" class="grupo">
+            <NButton
+              size="small"
+              type="success"
+              ghost
+              :loading="decidiendo === `${paradaActual.ruta}:aceptar:${paradaActual.n}`"
+              :title="tr.aceptarEsteAyuda"
+              aria-keyshortcuts="Alt+Enter"
+              data-aceptar-actual
+              @click="decidirActual('aceptar')"
+            >
+              <template #icon
+                ><NIcon><Checkmark /></NIcon
+              ></template>
+              {{ tr.aceptarEste }}
+            </NButton>
+            <NButton
+              size="small"
+              type="error"
+              ghost
+              :loading="decidiendo === `${paradaActual.ruta}:rechazar:${paradaActual.n}`"
+              :title="tr.rechazarEsteAyuda"
+              aria-keyshortcuts="Alt+Backspace"
+              data-rechazar-actual
+              @click="decidirActual('rechazar')"
+            >
+              <template #icon
+                ><NIcon><Close /></NIcon
+              ></template>
+              {{ tr.rechazarEste }}
+            </NButton>
+          </span>
+          <span class="grupo">
+            <NButton
+              size="small"
+              type="warning"
+              ghost
+              :loading="decidiendo === 'historial' && pilaDeshacer.length > 0"
+              :disabled="!pilaDeshacer.length"
+              :title="tr.deshacerAyuda"
+              aria-keyshortcuts="Control+Z"
+              data-deshacer-decision
+              @click="deshacerDecision"
+            >
+              <template #icon
+                ><NIcon><ArrowUndo /></NIcon
+              ></template>
+              {{ tr.deshacer }}
+            </NButton>
+            <NButton
+              size="small"
+              type="info"
+              ghost
+              :disabled="!pilaRehacer.length"
+              :title="tr.rehacerAyuda"
+              aria-keyshortcuts="Control+Y Control+Shift+Z"
+              data-rehacer-decision
+              @click="rehacerDecision"
+            >
+              <template #icon
+                ><NIcon><ArrowRedo /></NIcon
+              ></template>
+              {{ tr.rehacer }}
+            </NButton>
+          </span>
+        </div>
+        <div class="ayudas">
+          <label class="interruptor" :title="tr.aprenderAyuda">
+            <NSwitch v-model:value="aprender" size="small" data-aprender-interruptor />
+            <span>{{ tr.aprender }}</span>
+          </label>
+          <span class="leyenda" :aria-label="tr.leyenda" role="note">
+            <span class="muestra pone" aria-hidden="true">+</span>{{ tr.leyendaPone }}
+            <span class="muestra quita" aria-hidden="true">−</span>{{ tr.leyendaQuita }}
+          </span>
+          <details class="plegable">
+            <summary>{{ tr.atajos }}</summary>
+            <dl class="atajos">
+              <dt><kbd>Alt+↓</kbd> <kbd>F7</kbd> <kbd>J</kbd></dt>
+              <dd>{{ tr.atajo.siguiente }}</dd>
+              <dt><kbd>Alt+↑</kbd> <kbd>Shift+F7</kbd> <kbd>K</kbd></dt>
+              <dd>{{ tr.atajo.anterior }}</dd>
+              <dt><kbd>Alt+Enter</kbd></dt>
+              <dd>{{ tr.atajo.aceptar }}</dd>
+              <dt><kbd>Alt+⌫</kbd></dt>
+              <dd>{{ tr.atajo.rechazar }}</dd>
+              <dt><kbd>Ctrl+Z</kbd></dt>
+              <dd>{{ tr.atajo.deshacer }}</dd>
+              <dt><kbd>Ctrl+Y</kbd> <kbd>Ctrl+Shift+Z</kbd></dt>
+              <dd>{{ tr.atajo.rehacer }}</dd>
+            </dl>
+            <p class="nota">{{ tr.atajosNota }}</p>
+          </details>
+          <details class="plegable">
+            <summary>{{ tr.queHace }}</summary>
+            <div class="que-hace">
+              <NInput
+                v-model:value="codigoPegado"
+                type="textarea"
+                size="small"
+                :autosize="{ minRows: 2, maxRows: 8 }"
+                :placeholder="tr.queHaceMarcador"
+                :input-props="{ 'aria-label': tr.queHace, onPaste: alPegar }"
+                data-testid="que-hace"
+              />
+              <NButton
+                size="small"
+                type="info"
+                ghost
+                data-explicar-pegado
+                @click="explicarSuelto(codigoPegado, tr.explicacionPegado)"
+                >{{ tr.explicar }}</NButton
+              >
+            </div>
+          </details>
+        </div>
+      </template>
+      <section
+        v-if="pestana === 'cambios' && suelta"
+        class="suelta"
+        :aria-label="suelta.titulo"
+        data-explicacion-suelta
+      >
+        <div class="suelta-cabeza">
+          <strong>{{ suelta.titulo }}</strong>
+          <NButton size="tiny" ghost @click="suelta = null">{{ tr.cerrar }}</NButton>
+        </div>
+        <div aria-live="polite">
+          <p class="basica">{{ suelta.basica }}</p>
+          <p v-if="suelta.recortado" class="nota">{{ tr.recortado(MAX_EXPLICAR) }}</p>
+          <p v-if="estadoSuelta?.estado === 'cargando'" class="estado-ia">
+            <NSpin :size="12" /> {{ tr.explicando }}
+          </p>
+          <template v-else-if="estadoSuelta?.estado === 'lista'">
+            <p data-explicacion-ia>{{ estadoSuelta.texto }}</p>
+            <small>{{ tr.conIa(estadoSuelta.motor) }}</small>
+          </template>
+          <small v-else-if="estadoSuelta?.estado === 'error'">{{ tr.falloIa }}</small>
+          <small v-else-if="!iaExplicar">{{ tr.basica }}</small>
+        </div>
+      </section>
+      <NButton
+        v-if="flotante && pestana === 'cambios'"
+        class="flotante"
+        size="tiny"
+        type="info"
+        ghost
+        :style="{ left: `${flotante.x}px`, top: `${flotante.y}px` }"
+        data-explicar-seleccion
+        @mousedown.prevent
+        @click="explicarSuelto(flotante.texto, tr.explicacionSeleccion, flotante.ruta)"
+      >
+        <template #icon
+          ><NIcon><Sparkles /></NIcon
+        ></template>
+        {{ tr.explicarSeleccion }}
+      </NButton>
+      <div
+        v-show="pestana === 'cambios'"
+        ref="cuerpoCambios"
+        class="cuerpo"
+        tabindex="-1"
+        @mouseup="alSeleccionar"
+        @keyup="alSeleccionar"
+        @scroll.passive="flotante = null"
+      >
         <p v-if="!cambios.length && !enCurso?.borradores.length" class="sin">
           <template v-if="enCurso"><NSpin :size="14" /> {{ textoFase }}</template>
           <template v-else>{{ t.sinCambios }}</template>
@@ -737,14 +1363,19 @@ const fecha = (f: string): string =>
           borrador
         />
         <CambioArchivo
-          v-for="c in cambios.filter((x) => !enCurso?.borradores.some((b) => b.ruta === x.ruta))"
+          v-for="c in visiblesCambios"
           :key="`${sesion!.id}:${c.ruta}`"
           :cambio="c"
           :ocupado="decidiendo"
           :trabajando="enCurso !== null"
           :sesion-id="sesion?.id ?? null"
+          :activo="activoDe(c.ruta)"
+          :aprender="aprender"
+          :ia-disponible="iaExplicar"
+          :explicacion-de="explicacionBloque(c.ruta)"
           @decidir="(d, b) => decidir(c, d, b)"
-          @sesion="(s) => (sesion = s)"
+          @sesion="alEditarAMano"
+          @explicar="(_n, quita, pone) => explicarBloque(c.ruta, quita, pone)"
         />
       </div>
       <div v-show="pestana === 'vista'" class="cuerpo vista">
@@ -796,6 +1427,7 @@ const fecha = (f: string): string =>
       </div>
     </section>
     <DialogoNubeChat :proveedores="avisoNube" @decidir="decidirNube" />
+    <DialogoNubeChat :proveedores="avisoNubeExplicar" @decidir="decidirNubeExplicar" />
   </div>
 </template>
 
@@ -809,6 +1441,7 @@ const fecha = (f: string): string =>
 }
 .izquierda,
 .derecha {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--wc-esp-3);
@@ -1047,6 +1680,136 @@ summary {
   max-width: 420px;
   color: var(--wc-texto-secundario);
   text-align: center;
+}
+.revision {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--wc-esp-2) var(--wc-esp-3);
+  padding: var(--wc-esp-2) var(--wc-esp-3);
+  border: 1px solid var(--wc-borde);
+  border-radius: var(--wc-radio-md);
+  background: var(--wc-superficie-elevada);
+}
+.revision .grupo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wc-esp-2);
+}
+.posicion {
+  min-width: 9ch;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.revision .cuentas {
+  flex: 1;
+  white-space: nowrap;
+}
+.ayudas {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: var(--wc-esp-2) var(--wc-esp-4);
+  font-size: var(--wc-texto-sm);
+}
+.interruptor {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wc-esp-2);
+  cursor: pointer;
+}
+.leyenda {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wc-esp-1);
+  color: var(--wc-texto-secundario);
+}
+.muestra {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2ch;
+  margin-inline-start: var(--wc-esp-2);
+  border-radius: var(--wc-radio-sm);
+  font-family: var(--fuente-mono);
+}
+.muestra.pone {
+  background: rgb(22 163 74 / 0.18);
+  box-shadow: inset 3px 0 rgb(22 163 74 / 0.75);
+}
+.muestra.quita {
+  background: rgb(220 38 38 / 0.18);
+  box-shadow: inset 3px 0 rgb(220 38 38 / 0.75);
+}
+.plegable summary {
+  border-radius: var(--wc-radio-sm);
+}
+.plegable summary:focus-visible,
+.cuerpo:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+}
+.atajos {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--wc-esp-1) var(--wc-esp-3);
+  margin: var(--wc-esp-2) 0;
+}
+.atajos dt,
+.atajos dd {
+  margin: 0;
+}
+kbd {
+  padding: 0 var(--wc-esp-1);
+  border: 1px solid var(--wc-borde);
+  border-radius: var(--wc-radio-sm);
+  background: var(--wc-superficie-tarjeta);
+  font-family: var(--fuente-mono);
+  font-size: var(--wc-texto-xs);
+}
+.que-hace {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--wc-esp-2);
+  width: min(520px, 100%);
+  margin-top: var(--wc-esp-2);
+}
+.suelta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-1);
+  padding: var(--wc-esp-2) var(--wc-esp-3);
+  border: 1px solid var(--wc-borde);
+  border-inline-start: 3px solid var(--acento);
+  border-radius: var(--wc-radio-md);
+  background: var(--wc-superficie-tarjeta);
+}
+.suelta p {
+  margin: 0;
+}
+.suelta-cabeza {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wc-esp-2);
+}
+.suelta .basica,
+.suelta small {
+  color: var(--wc-texto-secundario);
+}
+.estado-ia {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wc-esp-2);
+}
+.flotante {
+  position: absolute;
+  z-index: 3;
+  box-shadow: var(--wc-sombra-1);
 }
 .sesiones {
   list-style: none;
