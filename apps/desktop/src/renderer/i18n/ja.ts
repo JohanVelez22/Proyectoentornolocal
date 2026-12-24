@@ -4,11 +4,13 @@
  * WolfCore Dev は翻訳しません。です・ます調；Git 以外では「ブランチ」ではなく「バージョン」を使用。
  */
 import type { TextosParciales } from './es';
+import { r22Ja } from './r22';
 import { p12Ja } from './p12/ja';
 
 const plural = (n: number, texto: string): string => `${n}${texto}`;
 
 export const ja: TextosParciales = {
+  r22: r22Ja,
   app: {
     nombre: 'WolfCore Dev',
     /** Desplegable con búsqueda: nada coincide con lo escrito. */

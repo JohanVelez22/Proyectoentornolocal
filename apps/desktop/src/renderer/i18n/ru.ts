@@ -4,6 +4,7 @@
  * WolfCore Dev не переводятся. Обращение на «вы»; вне Git всегда «версия», не «ветка».
  */
 import type { TextosParciales } from './es';
+import { r22Ru } from './r22';
 import { p12Ru } from './p12/ru';
 
 const prRu = new Intl.PluralRules('ru');
@@ -13,6 +14,7 @@ const plural = (n: number, one: string, few: string, many: string): string => {
 };
 
 export const ru: TextosParciales = {
+  r22: r22Ru,
   app: {
     nombre: 'WolfCore Dev',
     /** Desplegable con búsqueda: nada coincide con lo escrito. */

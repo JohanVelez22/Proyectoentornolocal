@@ -4,11 +4,13 @@
  * अनुवाद न करें। औपचारिक 'आप' शैली; Git के बाहर 'शाखा' नहीं, 'संस्करण' लिखें।
  */
 import type { TextosParciales } from './es';
+import { r22Hi } from './r22';
 import { p12Hi } from './p12/hi';
 
 const plural = (n: number, ek: string, anek: string): string => `${n} ${n === 1 ? ek : anek}`;
 
 export const hi: TextosParciales = {
+  r22: r22Hi,
   app: {
     nombre: 'WolfCore Dev',
     /** Desplegable con búsqueda: nada coincide con lo escrito. */

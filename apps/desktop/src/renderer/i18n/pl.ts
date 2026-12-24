@@ -4,6 +4,7 @@
  * WolfCore Dev nie są tłumaczone. Ton formalny i neutralny; poza Git zawsze „wersja”.
  */
 import type { TextosParciales } from './es';
+import { r22Pl } from './r22';
 import { p12Pl } from './p12/pl';
 
 const prPl = new Intl.PluralRules('pl');
@@ -13,6 +14,7 @@ const plural = (n: number, one: string, few: string, many: string): string => {
 };
 
 export const pl: TextosParciales = {
+  r22: r22Pl,
   app: {
     nombre: 'WolfCore Dev',
     /** Desplegable con búsqueda: nada coincide con lo escrito. */

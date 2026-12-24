@@ -4,11 +4,13 @@
  * 正式中性语气；除 Git 外一律使用“版本”而非“分支”。
  */
 import type { TextosParciales } from './es';
+import { r22Zh } from './r22';
 import { p12Zh } from './p12/zh';
 
 const plural = (n: number, texto: string): string => `${n} ${texto}`;
 
 export const zh: TextosParciales = {
+  r22: r22Zh,
   app: {
     nombre: 'WolfCore Dev',
     /** Desplegable con búsqueda: nada coincide con lo escrito. */

@@ -21,6 +21,7 @@ import { textosP8 } from './p8';
 import { r17Fr } from './r17';
 import { r18Fr } from './r18';
 import { r19Fr } from './r19';
+import { r22Fr } from './r22';
 import { trasladoFr } from './traslado/fr';
 import { p10Fr } from './p10/fr';
 import { p4vozFr } from './p4voz/fr';
@@ -12897,6 +12898,7 @@ export const fr: Textos = {
   r17: r17Fr,
   r18: r18Fr,
   r19: r19Fr,
+  r22: r22Fr,
   traslado: trasladoFr,
   p10: p10Fr,
   p4voz: p4vozFr,

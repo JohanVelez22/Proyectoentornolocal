@@ -22,6 +22,68 @@ const ARCHIVO_SOSPECHOSO = {
   origen: { zona: 3, sitio: 'descargas.ejemplo.com' },
 };
 
+/** «Auditar seguridad»: hallazgos de ejemplo de un proyecto local (rutas y datos ficticios). */
+const AUDITORIA_DEMO = {
+  inicio: '2026-12-24T10:00:00Z',
+  duracionMs: 4200,
+  estado: 'lista',
+  url: 'http://tienda-demo.test/',
+  conSondas: true,
+  archivosMirados: 214,
+  hallazgos: [
+    {
+      tipo: 'inyeccion_sql',
+      nivel: 'critico',
+      total: 3,
+      casos: [
+        {
+          donde: 'app/Http/Controllers/BuscarController.php:48',
+          detalle: 'DB::select("... WHERE nombre LIKE \'%$termino%\'")',
+        },
+        { donde: 'app/Http/Controllers/BuscarController.php:71' },
+        { donde: 'app/Models/Pedido.php:132' },
+      ],
+    },
+    {
+      tipo: 'archivo_expuesto',
+      nivel: 'critico',
+      total: 1,
+      casos: [{ donde: '/.env', detalle: 'HTTP 200 — el archivo de configuración responde' }],
+    },
+    {
+      tipo: 'secreto_en_codigo',
+      nivel: 'alto',
+      total: 2,
+      casos: [
+        { donde: 'config/services.php:19', detalle: "'secret' => '•••• (secreto enmascarado)'" },
+        { donde: 'resources/js/app.js:4' },
+      ],
+    },
+    {
+      tipo: 'depuracion_activa',
+      nivel: 'alto',
+      total: 1,
+      casos: [{ donde: '.env:5', detalle: 'APP_DEBUG=true' }],
+    },
+    {
+      tipo: 'sin_cabeceras',
+      nivel: 'medio',
+      total: 2,
+      casos: [
+        { donde: 'http://tienda-demo.test/', detalle: 'Falta Content-Security-Policy' },
+        { donde: 'http://tienda-demo.test/', detalle: 'Falta X-Content-Type-Options' },
+      ],
+    },
+    {
+      tipo: 'revela_version',
+      nivel: 'bajo',
+      total: 1,
+      casos: [{ donde: 'http://tienda-demo.test/', detalle: 'Server: nginx/1.27.2' }],
+    },
+  ],
+  capturas: [],
+};
+
 const abrirHerramienta = (nombre) => async (pag) => {
   await pag.getByText(nombre, { exact: true }).first().click();
   await pag.waitForTimeout(1500);
@@ -333,6 +395,26 @@ export const CAPTURAS = [
       await abrirHerramienta('Revisar archivo')(pag);
       await pag.locator('[data-testid=revisar-elegir]').first().click();
       await pag.waitForTimeout(1500);
+    },
+  },
+  {
+    archivo: 'auditar-proyecto',
+    ruta: '/herramientas',
+    datos: {
+      'auditoria.estado': { enCurso: null, ultimo: null },
+      'auditoria.iniciar': AUDITORIA_DEMO,
+    },
+    antes: async (pag) => {
+      await pag.evaluate(() => {
+        const e = document.querySelector('[data-herramienta="revisarProyecto"]');
+        (e.matches('button') ? e : (e.querySelector('button') ?? e)).click();
+      });
+      await pag.waitForTimeout(1200);
+      await pag.locator('[data-testid=revisar-auditar]').first().click();
+      await pag.waitForTimeout(600);
+      await pag.locator('[data-testid=auditar-iniciar]').click();
+      await pag.waitForSelector('[data-testid=auditar-hallazgo-0]');
+      await pag.waitForTimeout(1000);
     },
   },
   {

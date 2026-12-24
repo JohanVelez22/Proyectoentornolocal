@@ -4,11 +4,13 @@
  * 번역하지 않습니다. 격식체(합니다체) 사용; Git 외에는 '브랜치' 대신 '버전'을 사용합니다.
  */
 import type { TextosParciales } from './es';
+import { r22Ko } from './r22';
 import { p12Ko } from './p12/ko';
 
 const plural = (n: number, texto: string): string => `${n}${texto}`;
 
 export const ko: TextosParciales = {
+  r22: r22Ko,
   app: {
     nombre: 'WolfCore Dev',
     /** Desplegable con búsqueda: nada coincide con lo escrito. */

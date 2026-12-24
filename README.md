@@ -23,6 +23,7 @@ Se tomaron como referencia varias herramientas actuales y se construyó una apli
 - Detecta el tipo de proyecto y propone una receta editable (Composer, `.env`, base de datos, migraciones, `npm` o `pip`, sitio con HTTPS). La receta solo corre si usted marca **Confío en este repositorio**.
 - Un archivo `wolfcore.yml` en la raíz del proyecto fija el tipo, el dominio, las versiones y los procesos.
 - **Revisar mi proyecto** lo recorre como un visitante, dice en palabras sencillas qué falla y arregla con un clic lo que tiene una causa conocida. **Comprobar si abre** explica los errores 404, 500 y 502.
+- **Auditar seguridad** busca fallos de seguridad conocidos en un proyecto local y da un informe por gravedad, con dónde está cada cosa y cómo arreglarla. Solo lee: revisa el código (inyección de SQL, secretos en el código, `.env` versionado, depuración activa…) y, si lo deja, hace sondas de solo lectura al sitio local (archivos expuestos, listados de carpetas, cabeceras). Nunca ejecuta nada, nunca toca la base de datos y nunca sale del equipo.
 - Cada proyecto muestra su **diagrama de servicios**: servidor web, lenguaje, bases, procesos y todo lo que usa según su `.env`, con su estado real y un botón para encender lo que falta.
 - **Pruebas** busca las que trae el proyecto (PHP, Node.js, Python, Go, Rust, .NET, Java, Rails…), las ejecuta sin tocar la base de datos real y dice cuáles fallaron.
 - **Git y GitHub**: avisa de los cambios por traer, guarda y sube sin salir de la aplicación, y no deja subir un archivo con una clave dentro.
@@ -98,6 +99,9 @@ Se tomaron como referencia varias herramientas actuales y se construyó una apli
   <tr>
     <td align="center"><img src="docs/capturas/herramientas.png" alt="Herramientas: tarjetas de utilidades de código y red" width="440" /><br /><sub>Herramientas</sub></td>
     <td align="center"><img src="docs/capturas/doctor.png" alt="Doctor: avisos con reparación guiada" width="440" /><br /><sub>Doctor</sub></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2"><img src="docs/capturas/auditar-proyecto.png" alt="Auditar seguridad: informe de hallazgos ordenado por gravedad, con dónde está cada fallo y cómo arreglarlo" width="890" /><br /><sub>Auditar seguridad</sub></td>
   </tr>
 </table>
 

@@ -4,12 +4,14 @@
  * WolfCore Dev worden niet vertaald. Formele aanspreekvorm (u); buiten Git altijd 'versie'.
  */
 import type { TextosParciales } from './es';
+import { r22Nl } from './r22';
 import { p12Nl } from './p12/nl';
 
 const plural = (n: number, een: string, meerdere: string): string =>
   `${n} ${n === 1 ? een : meerdere}`;
 
 export const nl: TextosParciales = {
+  r22: r22Nl,
   app: {
     nombre: 'WolfCore Dev',
     /** Desplegable con búsqueda: nada coincide con lo escrito. */

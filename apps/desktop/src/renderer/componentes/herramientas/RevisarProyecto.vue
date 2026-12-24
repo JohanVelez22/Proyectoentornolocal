@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { FolderOpenOutline, Search } from '@vicons/ionicons5';
+import { FolderOpenOutline, Search, ShieldCheckmarkOutline } from '@vicons/ionicons5';
 import { NButton, NIcon } from 'naive-ui';
 import { inject, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { routerKey } from 'vue-router';
@@ -8,6 +8,7 @@ import { api } from '../../api';
 import { localeIntl, textos } from '../../i18n';
 import { useSitios } from '../../stores/sitios';
 import DialogoRevision from '../DialogoRevision.vue';
+import AuditarProyecto from '../AuditarProyecto.vue';
 import RegistrosProyecto from '../RegistrosProyecto.vue';
 
 /**
@@ -19,7 +20,9 @@ const tr = textos.r19.revision;
 const sitios = useSitios();
 const router = inject(routerKey, null);
 const elegido = ref<Sitio | null>(null);
+const auditado = ref<Sitio | null>(null);
 const registros = ref<Sitio | null>(null);
+const ta = textos.r22.auditoria;
 const ultimas = ref<Record<string, ResultadoRevision | null>>({});
 
 async function cargar(): Promise<void> {
@@ -75,18 +78,33 @@ function resumen(s: Sitio): string {
             <strong>{{ s.nombre || s.dominio }}</strong>
             <small>{{ resumen(s) }}</small>
           </span>
-          <NButton
-            size="small"
-            type="primary"
-            ghost
-            :aria-label="tr.titulo(s.dominio)"
-            @click="elegido = s"
-          >
-            <template #icon
-              ><NIcon><Search /></NIcon
-            ></template>
-            {{ t.revisar }}
-          </NButton>
+          <span class="acciones">
+            <NButton
+              size="small"
+              type="primary"
+              ghost
+              :aria-label="tr.titulo(s.dominio)"
+              @click="elegido = s"
+            >
+              <template #icon
+                ><NIcon><Search /></NIcon
+              ></template>
+              {{ t.revisar }}
+            </NButton>
+            <NButton
+              size="small"
+              type="warning"
+              ghost
+              :aria-label="ta.titulo"
+              data-testid="revisar-auditar"
+              @click="auditado = s"
+            >
+              <template #icon
+                ><NIcon><ShieldCheckmarkOutline /></NIcon
+              ></template>
+              {{ ta.auditar }}
+            </NButton>
+          </span>
         </li>
       </ul>
       <p class="herr-tenue">{{ tr.limite }}</p>
@@ -105,6 +123,7 @@ function resumen(s: Sitio): string {
       @cerrar="elegido = null"
       @ver-registros="(x: Sitio) => (registros = x)"
     />
+    <AuditarProyecto :sitio="auditado" @cerrar="auditado = null" />
     <RegistrosProyecto :sitio="registros" @cerrar="registros = null" />
   </div>
 </template>
@@ -129,6 +148,11 @@ li {
   border: 1px solid var(--wc-borde);
   border-radius: var(--wc-radio-md);
   background: rgba(var(--wc-tinte-rgb), 0.06);
+}
+.acciones {
+  display: flex;
+  gap: var(--wc-esp-2);
+  flex-shrink: 0;
 }
 .datos {
   flex: 1;

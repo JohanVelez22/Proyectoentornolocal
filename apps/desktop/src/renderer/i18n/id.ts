@@ -4,11 +4,13 @@
  * WolfCore Dev tidak diterjemahkan. Nada formal dan netral; di luar Git selalu 'versi'.
  */
 import type { TextosParciales } from './es';
+import { r22Id } from './r22';
 import { p12Id } from './p12/id';
 
 const plural = (n: number, texto: string): string => `${n} ${texto}`;
 
 export const id: TextosParciales = {
+  r22: r22Id,
   app: {
     nombre: 'WolfCore Dev',
     /** Desplegable con búsqueda: nada coincide con lo escrito. */

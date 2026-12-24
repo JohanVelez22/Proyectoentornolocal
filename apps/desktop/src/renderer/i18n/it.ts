@@ -4,11 +4,13 @@
  * non si traducono. Tono formale e neutro (Lei), mai «tu»; fuori da Git sempre «versione».
  */
 import type { TextosParciales } from './es';
+import { r22It } from './r22';
 import { p12It } from './p12/it';
 
 const plural = (n: number, uno: string, molti: string): string => `${n} ${n === 1 ? uno : molti}`;
 
 export const it: TextosParciales = {
+  r22: r22It,
   app: {
     nombre: 'WolfCore Dev',
     /** Desplegable con búsqueda: nada coincide con lo escrito. */

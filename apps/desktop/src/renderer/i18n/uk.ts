@@ -4,6 +4,7 @@
  * WolfCore Dev не перекладаються. Звертання на «Ви»; поза Git завжди «версія», не «гілка».
  */
 import type { TextosParciales } from './es';
+import { r22Uk } from './r22';
 import { p12Uk } from './p12/uk';
 
 const prUk = new Intl.PluralRules('uk');
@@ -13,6 +14,7 @@ const plural = (n: number, one: string, few: string, many: string): string => {
 };
 
 export const uk: TextosParciales = {
+  r22: r22Uk,
   app: {
     nombre: 'WolfCore Dev',
     /** Desplegable con búsqueda: nada coincide con lo escrito. */

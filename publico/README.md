@@ -41,6 +41,13 @@ está pensado para que alguien que empieza pueda usarlo sin pelear con archivos 
 - **Revisar mi proyecto:** lo recorre como un visitante, dice en palabras sencillas qué falla y arregla con
   un clic lo que tiene una causa conocida. «Comprobar si abre» explica los errores 404, 500 y 502.
 
+- **Auditar seguridad:** busca fallos de seguridad conocidos en el proyecto y le da un informe ordenado por
+  gravedad, con dónde está cada cosa y cómo arreglarla. Solo lee: revisa el código (inyección de SQL, secretos
+  escritos en el código, `.env` versionado, depuración activa, CORS abierto…) y, si lo deja, hace sondas de solo
+  lectura al sitio local (archivos expuestos, listados de carpetas, cabeceras y cookies de seguridad). Nunca
+  ejecuta nada, nunca toca su base de datos y nunca sale de su equipo. Guarda capturas como evidencia, que puede
+  borrar, y copia el informe.
+
 - **Editar con IA:** pida un cambio con sus palabras y vea en rojo lo que se quita y en verde lo que se pone,
   con el proyecto funcionando al lado. Revise cambio a cambio (Anterior, Siguiente, Ctrl+Z y Ctrl+Y) y acepte
   o rechace cada uno; nada se escribe antes. Deje un **comentario** en cualquier cambio («usa una constante
@@ -116,6 +123,10 @@ está pensado para que alguien que empieza pueda usarlo sin pelear con archivos 
 | Revisar archivo: ¿es seguro abrirlo?                  | Crear scripts con plantillas o con IA             |
 | ----------------------------------------------------- | ------------------------------------------------- |
 | ![Revisar archivo](docs/capturas/revisar-archivo.png) | ![Crear scripts](docs/capturas/crear-scripts.png) |
+
+| Auditar seguridad: informe por gravedad                  |
+| -------------------------------------------------------- |
+| ![Auditar seguridad](docs/capturas/auditar-proyecto.png) |
 
 | Crear un tema propio              | Tema claro                                       |
 | --------------------------------- | ------------------------------------------------ |

@@ -5,12 +5,14 @@
  * immer „Version“ statt „Zweig“.
  */
 import type { TextosParciales } from './es';
+import { r22De } from './r22';
 import { p12De } from './p12/de';
 
 const plural = (n: number, eins: string, mehrere: string): string =>
   `${n} ${n === 1 ? eins : mehrere}`;
 
 export const de: TextosParciales = {
+  r22: r22De,
   app: {
     nombre: 'WolfCore Dev',
     /** Desplegable con búsqueda: nada coincide con lo escrito. */

@@ -4,12 +4,14 @@
  * çevrilmez. Resmî 'siz' dili; Git dışında 'dal' yerine her zaman 'sürüm' kullanılır.
  */
 import type { TextosParciales } from './es';
+import { r22Tr } from './r22';
 import { p12Tr } from './p12/tr';
 
 const plural = (n: number, tekil: string, cogul: string): string =>
   `${n} ${n === 1 ? tekil : cogul}`;
 
 export const tr: TextosParciales = {
+  r22: r22Tr,
   app: {
     nombre: 'WolfCore Dev',
     /** Desplegable con búsqueda: nada coincide con lo escrito. */
