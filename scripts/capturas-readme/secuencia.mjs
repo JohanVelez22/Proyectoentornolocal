@@ -249,7 +249,7 @@ export const CAPTURAS = [
     },
     antes: async (pag) => {
       // Con el modo aprender encendido: cada cambio explica qué hace y por qué.
-      await pag.evaluate(() => localStorage.setItem('wc-editar-ia-aprender', '1'));
+      await pag.evaluate(() => globalThis.localStorage.setItem('wc-editar-ia-aprender', '1'));
       await pag.evaluate(() => {
         const e = document.querySelector('[data-herramienta="editarIa"]');
         (e.matches('button') ? e : (e.querySelector('button') ?? e)).click();
