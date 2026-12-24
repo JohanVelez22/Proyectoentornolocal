@@ -18,6 +18,12 @@ import {
 } from './compose';
 import { MaquinaPodman, type ProgresoMaquinaPodman } from './maquinaPodman';
 import { IMAGEN_WAHA } from '../whatsapp/waha';
+import {
+  IMAGEN_PGADMIN,
+  NOMBRE_PGADMIN,
+  PUERTO_INTERNO_PGADMIN,
+  puertoPgAdminPublicado,
+} from '../bd/pgadminContenedor';
 import { IMAGEN_PRUEBA } from './imagenPrueba';
 import {
   entradasJson,
@@ -1044,6 +1050,109 @@ export class Contenedores {
     if (r.codigo !== 0 && !/no such volume/i.test(r.stderr)) {
       throw this.fallo(r, 'borrar la sesión de WAHA');
     }
+  }
+
+  /* ───────────── pgAdmin: PostgreSQL en el navegador, en un contenedor ───────────── */
+
+  /** ¿Está ya descargada la imagen de pgAdmin? */
+  async imagenPgAdmin(motorCrudo: MotorContenedores): Promise<boolean> {
+    const inv = await this.invocacion(exigirMotor(motorCrudo));
+    const r = await this.correr(
+      inv,
+      ['image', 'inspect', '--format', '{{.Id}}', IMAGEN_PGADMIN],
+      PLAZO_LISTA_MS,
+    );
+    return r.codigo === 0 && r.stdout.trim() !== '';
+  }
+
+  /**
+   * Crea y arranca el contenedor de pgAdmin (descarga su imagen fijada por huella si falta). Solo en
+   * 127.0.0.1, sin privilegios añadidos, con un volumen propio y las credenciales por `--env-file`
+   * (NUNCA por `-e`: la contraseña no pasa por la línea de órdenes). La ruta del fichero de entorno
+   * la fija el proceso principal. Uno anterior con el mismo nombre se sustituye.
+   */
+  async arrancarPgAdmin(
+    motorCrudo: MotorContenedores,
+    o: { puerto: number; rutaEnv: string },
+    confirmado: true,
+  ): Promise<void> {
+    const motor = exigirMotor(motorCrudo);
+    if (confirmado !== true) {
+      throw new ErrorWolf('contenedores.sin_confirmar', 'Falta confirmar la acción.');
+    }
+    if (!Number.isInteger(o.puerto) || o.puerto < 1024 || o.puerto > 65535) {
+      throw new ErrorWolf('contenedores.argumento_invalido', 'Puerto no válido.', {
+        campo: 'puerto',
+      });
+    }
+    if (typeof o.rutaEnv !== 'string' || o.rutaEnv === '' || /[\r\n]/.test(o.rutaEnv)) {
+      throw new ErrorWolf('contenedores.argumento_invalido', 'Ruta de entorno no válida.', {
+        campo: 'env',
+      });
+    }
+    const inv = await this.invocacion(motor);
+    if (!(await this.imagenPgAdmin(motor))) {
+      const baja = await this.correr(inv, ['pull', IMAGEN_PGADMIN], PLAZO_IMAGEN_WAHA_MS);
+      if (baja.codigo !== 0) throw this.fallo(baja, 'descargar pgAdmin');
+    }
+    await this.correr(inv, ['rm', '-f', NOMBRE_PGADMIN], PLAZO_ACCION_MS);
+    const r = await this.correr(
+      inv,
+      [
+        'run',
+        '-d',
+        '--name',
+        NOMBRE_PGADMIN,
+        '--security-opt',
+        'no-new-privileges',
+        '-p',
+        `127.0.0.1:${o.puerto}:${PUERTO_INTERNO_PGADMIN}`,
+        '-v',
+        `${NOMBRE_PGADMIN}:/var/lib/pgadmin`,
+        '--env-file',
+        o.rutaEnv,
+        IMAGEN_PGADMIN,
+      ],
+      PLAZO_PRUEBA_MS,
+    );
+    if (r.codigo !== 0) throw this.fallo(r, 'arrancar pgAdmin');
+  }
+
+  /** Detiene pgAdmin (botón «Detener» o al cerrar la app). Su configuración sigue en el volumen. */
+  async detenerPgAdmin(motorCrudo: MotorContenedores): Promise<void> {
+    const motor = exigirMotor(motorCrudo);
+    const inv = await this.invocacion(motor);
+    for (const c of await this.lista(motor).catch(() => [])) {
+      if (c.nombre === NOMBRE_PGADMIN) this.propias.set(`${motor}:${c.id}`, this.ahora);
+    }
+    await this.correr(inv, ['stop', NOMBRE_PGADMIN], PLAZO_ACCION_MS);
+  }
+
+  /** Borra el contenedor de pgAdmin y su volumen (toda su configuración). Nada más. */
+  async quitarPgAdmin(motorCrudo: MotorContenedores, confirmado: true): Promise<void> {
+    const motor = exigirMotor(motorCrudo);
+    if (confirmado !== true) {
+      throw new ErrorWolf('contenedores.sin_confirmar', 'Falta confirmar la acción.');
+    }
+    const inv = await this.invocacion(motor);
+    await this.correr(inv, ['rm', '-f', NOMBRE_PGADMIN], PLAZO_ACCION_MS);
+    const r = await this.correr(inv, ['volume', 'rm', NOMBRE_PGADMIN], PLAZO_ACCION_MS);
+    if (r.codigo !== 0 && !/no such volume/i.test(r.stderr)) {
+      throw this.fallo(r, 'borrar los datos de pgAdmin');
+    }
+  }
+
+  /**
+   * Estado del contenedor de pgAdmin: si está corriendo y con qué puerto de 127.0.0.1. Solo lee;
+   * sin motor o sin respuesta devuelve «no corriendo», nunca un error.
+   */
+  async estadoPgAdminContenedor(
+    motorCrudo: MotorContenedores,
+  ): Promise<{ corriendo: boolean; puerto: number | null }> {
+    const lista = await this.lista(exigirMotor(motorCrudo)).catch(() => []);
+    const c = lista.find((x) => x.nombre === NOMBRE_PGADMIN);
+    if (!c || c.estado !== 'corriendo') return { corriendo: false, puerto: null };
+    return { corriendo: true, puerto: puertoPgAdminPublicado(c.puertos) };
   }
 
   /* ───────────── Compose por proyecto (G3a) ───────────── */

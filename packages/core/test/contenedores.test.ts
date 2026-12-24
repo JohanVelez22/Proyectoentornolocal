@@ -994,3 +994,97 @@ describe('el contenedor de WAHA', () => {
     for (const a of borrados) expect(a.at(-1)).toBe('wolfcore-waha');
   });
 });
+
+/* ───────────── pgAdmin (PostgreSQL en el navegador, en un contenedor) ───────────── */
+
+describe('el contenedor de pgAdmin', () => {
+  const OPC = { puerto: 5050, rutaEnv: path.join('/datos', 'pgadmin.env') };
+  const hecho = { codigo: 0, stdout: 'ok\n' };
+  const base = { ...DOCKER_OK, rm: hecho, run: hecho, stop: hecho, pull: hecho };
+
+  it('solo en 127.0.0.1, sin privilegios, con --env-file (NUNCA -e) y la imagen fijada por huella', async () => {
+    const { c, docker } = montar({ docker: { ...base, 'image inspect': hecho } });
+    await c.arrancarPgAdmin('docker', OPC, true);
+    const run = docker.llamadas.find((l) => l.args.includes('run'))!.args;
+    expect(run).toContain('127.0.0.1:5050:80');
+    expect(run).toContain('no-new-privileges');
+    expect(run).toContain('--env-file');
+    expect(run).toContain(OPC.rutaEnv);
+    expect(run).toContain('wolfcore-pgadmin:/var/lib/pgadmin');
+    expect(run.at(-1)).toMatch(/@sha256:[a-f0-9]{64}$/);
+    // La contraseña NUNCA va por la línea de órdenes.
+    expect(run).not.toContain('-e');
+    expect(run.some((a) => /PGADMIN_DEFAULT_PASSWORD/.test(a))).toBe(false);
+    expect(run).not.toContain('--privileged');
+    // Con la imagen presente no se descarga.
+    expect(docker.llamadas.some((l) => l.args.includes('pull'))).toBe(false);
+  });
+
+  it('descarga la imagen solo si falta, y un fallo de descarga no arranca nada', async () => {
+    const { c, docker } = montar({ docker: base });
+    expect(await c.imagenPgAdmin('docker')).toBe(false);
+    await c.arrancarPgAdmin('docker', OPC, true);
+    expect(docker.llamadas.some((l) => l.args.includes('pull'))).toBe(true);
+    const mal = montar({ docker: { ...base, pull: { codigo: 1, stderr: 'sin red' } } });
+    await expect(mal.c.arrancarPgAdmin('docker', OPC, true)).rejects.toBeInstanceOf(ErrorWolf);
+    expect(mal.docker.llamadas.some((l) => l.args.includes('run'))).toBe(false);
+  });
+
+  it('sin confirmación o con datos raros no toca el motor', async () => {
+    const { c } = montar({ docker: base });
+    await expect(c.arrancarPgAdmin('docker', OPC, 'true' as never)).rejects.toThrow();
+    await expect(c.arrancarPgAdmin('docker', { ...OPC, puerto: 80 }, true)).rejects.toThrow();
+    await expect(c.arrancarPgAdmin('docker', { ...OPC, rutaEnv: 'a\nb' }, true)).rejects.toThrow();
+    await expect(c.quitarPgAdmin('docker', undefined as never)).rejects.toThrow();
+  });
+
+  it('sustituye un contenedor anterior con el mismo nombre antes de arrancar', async () => {
+    const { c, docker } = montar({ docker: { ...base, 'image inspect': hecho } });
+    await c.arrancarPgAdmin('docker', OPC, true);
+    const idx = (n: string) => docker.llamadas.findIndex((l) => l.args.includes(n));
+    expect(idx('rm')).toBeGreaterThanOrEqual(0);
+    expect(idx('rm')).toBeLessThan(idx('run'));
+  });
+
+  it('informa de si el contenedor corre y con qué puerto de 127.0.0.1', async () => {
+    const ps = [
+      JSON.stringify({
+        ID: 'c'.repeat(12),
+        Image: 'dpage/pgadmin4',
+        Labels: '',
+        Names: 'wolfcore-pgadmin',
+        Ports: '127.0.0.1:5050->80/tcp',
+        State: 'running',
+        Status: 'Up 1 minute',
+      }),
+      '',
+    ].join('\n');
+    const { c } = montar({ docker: { ...base, 'ps -a': { codigo: 0, stdout: ps } } });
+    expect(await c.estadoPgAdminContenedor('docker')).toEqual({ corriendo: true, puerto: 5050 });
+    const vacio = montar({ docker: base });
+    expect(await vacio.c.estadoPgAdminContenedor('docker')).toEqual({
+      corriendo: false,
+      puerto: null,
+    });
+  });
+
+  it('detener marca el contenedor como propio y lo para', async () => {
+    const ps = [
+      JSON.stringify({
+        ID: 'd'.repeat(12),
+        Image: 'dpage/pgadmin4',
+        Labels: '',
+        Names: 'wolfcore-pgadmin',
+        Ports: '127.0.0.1:5050->80/tcp',
+        State: 'running',
+        Status: 'Up 1 minute',
+      }),
+      '',
+    ].join('\n');
+    const { c, docker } = montar({ docker: { ...base, 'ps -a': { codigo: 0, stdout: ps } } });
+    await c.detenerPgAdmin('docker');
+    expect(
+      docker.llamadas.some((l) => l.args.includes('stop') && l.args.includes('wolfcore-pgadmin')),
+    ).toBe(true);
+  });
+});

@@ -122,6 +122,15 @@ export * from './nucleo';
 export * from './doctor/doctor';
 export type { RutasPgAdmin, EstadoPgAdmin, DepsEstadoPgAdmin } from './bd/pgadmin';
 export { rutasPgAdmin, estadoPgAdmin } from './bd/pgadmin';
+export {
+  IMAGEN_PGADMIN,
+  VERSION_PGADMIN,
+  NOMBRE_PGADMIN,
+  PUERTO_INTERNO_PGADMIN,
+  CORREO_PGADMIN,
+  contenidoEnvPgAdmin,
+  puertoPgAdminPublicado,
+} from './bd/pgadminContenedor';
 export * from './bd/formato';
 export * from './bd/respaldos';
 export * from './bd/instantaneas';
