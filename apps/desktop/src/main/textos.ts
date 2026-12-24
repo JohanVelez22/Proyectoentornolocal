@@ -152,8 +152,8 @@ const TEXTOS = {
     escrTitulo: 'Confirmar a gravação',
     escrAfecta: 'A instrução afetará {n} linha(s) do banco «{base}».',
     escrPregunta: 'Aplicar as alterações?',
-    escrAplicar: 'Aplicar',
-    escrCancelar: 'Cancelar',
+    escrAplicar: 'Aplicar alterações',
+    escrCancelar: 'Não aplicar',
     actTitulo: 'Instalar a atualização',
     actMensaje:
       'O WolfCore Dev será fechado para instalar a versão {version} e os serviços ligados serão desligados. Antes, é guardado um backup das suas configurações. Continuar?',
@@ -296,6 +296,11 @@ const TEXTOS = {
       'Un enregistrement d’une session précédente n’a pas été sauvegardé. Sauvegardez-le ou supprimez-le dans l’outil de capture, onglet Enregistrement.',
   },
   de: {
+    escrTitulo: 'Schreibvorgang bestätigen',
+    escrAfecta: 'Die Anweisung betrifft {n} Zeile(n) der Datenbank „{base}".',
+    escrPregunta: 'Änderungen anwenden?',
+    escrAplicar: 'Anwenden',
+    escrCancelar: 'Abbrechen',
     actTitulo: 'Aktualisierung installieren',
     actMensaje:
       'WolfCore Dev wird geschlossen, um Version {version} zu installieren, und laufende Dienste werden beendet. Vorher wird eine Sicherung Ihrer Einstellungen gespeichert. Fortfahren?',
@@ -365,6 +370,11 @@ const TEXTOS = {
       'Eine Aufnahme aus einer früheren Sitzung ist nicht gespeichert. Speichern oder verwerfen Sie sie im Aufnahmewerkzeug, Reiter Aufnahme.',
   },
   it: {
+    escrTitulo: 'Conferma la scrittura',
+    escrAfecta: "L'istruzione riguarderà {n} riga/righe del database «{base}».",
+    escrPregunta: 'Applicare le modifiche?',
+    escrAplicar: 'Applica',
+    escrCancelar: 'Annulla',
     actTitulo: "Installare l'aggiornamento",
     actMensaje:
       'WolfCore Dev si chiuderà per installare la versione {version} e i servizi attivi verranno spenti. Prima viene salvato un backup delle sue impostazioni. Continuare?',
@@ -434,6 +444,11 @@ const TEXTOS = {
       'C’è una registrazione di una sessione precedente non salvata. La salvi o la scarti nello strumento di cattura, scheda Registrazione.',
   },
   ru: {
+    escrTitulo: 'Подтвердить запись',
+    escrAfecta: 'Инструкция затронет строк: {n} в базе «{base}».',
+    escrPregunta: 'Применить изменения?',
+    escrAplicar: 'Применить',
+    escrCancelar: 'Отмена',
     actTitulo: 'Установить обновление',
     actMensaje:
       'WolfCore Dev закроется, чтобы установить версию {version}, а запущенные службы будут остановлены. Перед этим сохраняется резервная копия ваших настроек. Продолжить?',
@@ -500,6 +515,11 @@ const TEXTOS = {
       'Есть несохранённая запись из предыдущего сеанса. Сохраните или удалите её в инструменте захвата, вкладка «Запись».',
   },
   zh: {
+    escrTitulo: '确认写入',
+    escrAfecta: '该语句将影响数据库“{base}”中的 {n} 行。',
+    escrPregunta: '应用更改？',
+    escrAplicar: '应用',
+    escrCancelar: '取消',
     actTitulo: '安装更新',
     actMensaje:
       'WolfCore Dev 将关闭以安装版本 {version}，正在运行的服务将被停止。此前会保存您的设置备份。是否继续？',
@@ -561,6 +581,11 @@ const TEXTOS = {
     grabAvisoRecuperada: '有一段上次会话中未保存的录制。请在截图工具的“录制”选项卡中保存或丢弃。',
   },
   ja: {
+    escrTitulo: '書き込みの確認',
+    escrAfecta: 'この文はデータベース「{base}」の {n} 行に影響します。',
+    escrPregunta: '変更を適用しますか？',
+    escrAplicar: '適用',
+    escrCancelar: 'キャンセル',
     actTitulo: 'アップデートのインストール',
     actMensaje:
       'バージョン {version} をインストールするため WolfCore Dev を終了し、実行中のサービスを停止します。事前に設定のバックアップを保存します。続行しますか？',
@@ -625,6 +650,11 @@ const TEXTOS = {
       '前回のセッションの未保存の録画があります。キャプチャツールの「録画」タブで保存または破棄してください。',
   },
   ko: {
+    escrTitulo: '쓰기 확인',
+    escrAfecta: '이 문은 "{base}" 데이터베이스의 {n}행에 영향을 줍니다.',
+    escrPregunta: '변경 사항을 적용할까요?',
+    escrAplicar: '적용',
+    escrCancelar: '취소',
     actTitulo: '업데이트 설치',
     actMensaje:
       '버전 {version}을(를) 설치하기 위해 WolfCore Dev가 종료되고 실행 중인 서비스가 중지됩니다. 먼저 설정 백업이 저장됩니다. 계속하시겠습니까?',
@@ -690,6 +720,11 @@ const TEXTOS = {
       '이전 세션의 저장되지 않은 녹화가 있습니다. 캡처 도구의 녹화 탭에서 저장하거나 삭제하세요.',
   },
   hi: {
+    escrTitulo: 'लेखन की पुष्टि करें',
+    escrAfecta: 'यह कथन "{base}" डेटाबेस की {n} पंक्ति(याँ) प्रभावित करेगा।',
+    escrPregunta: 'परिवर्तन लागू करें?',
+    escrAplicar: 'लागू करें',
+    escrCancelar: 'रद्द करें',
     actTitulo: 'अपडेट इंस्टॉल करें',
     actMensaje:
       'संस्करण {version} इंस्टॉल करने के लिए WolfCore Dev बंद होगा और चल रही सेवाएँ रोक दी जाएँगी। पहले आपकी सेटिंग्स का बैकअप सहेजा जाता है। जारी रखें?',
@@ -753,6 +788,11 @@ const TEXTOS = {
       'पिछले सत्र की एक रिकॉर्डिंग सहेजी नहीं गई है। उसे कैप्चर टूल के रिकॉर्डिंग टैब में सहेजें या हटाएँ।',
   },
   tr: {
+    escrTitulo: 'Yazmayı onayla',
+    escrAfecta: 'Bu ifade "{base}" veritabanındaki {n} satırı etkileyecek.',
+    escrPregunta: 'Değişiklikler uygulansın mı?',
+    escrAplicar: 'Uygula',
+    escrCancelar: 'İptal',
     actTitulo: 'Güncellemeyi yükle',
     actMensaje:
       'WolfCore Dev, {version} sürümünü yüklemek için kapanacak ve çalışan hizmetler durdurulacak. Önce ayarlarınızın bir yedeği kaydedilir. Devam edilsin mi?',
@@ -818,6 +858,11 @@ const TEXTOS = {
       'Önceki oturumdan kaydedilmemiş bir kayıt var. Yakalama aracının Kayıt sekmesinde kaydedin veya silin.',
   },
   id: {
+    escrTitulo: 'Konfirmasi penulisan',
+    escrAfecta: 'Pernyataan ini akan memengaruhi {n} baris di basis data "{base}".',
+    escrPregunta: 'Terapkan perubahan?',
+    escrAplicar: 'Terapkan',
+    escrCancelar: 'Batal',
     actTitulo: 'Pasang pembaruan',
     actMensaje:
       'WolfCore Dev akan ditutup untuk memasang versi {version} dan layanan yang berjalan akan dihentikan. Cadangan pengaturan Anda disimpan lebih dulu. Lanjutkan?',
@@ -884,6 +929,11 @@ const TEXTOS = {
       'Ada rekaman dari sesi sebelumnya yang belum disimpan. Simpan atau buang di alat tangkapan, tab Perekaman.',
   },
   pl: {
+    escrTitulo: 'Potwierdź zapis',
+    escrAfecta: 'Instrukcja dotknie {n} wierszy w bazie „{base}".',
+    escrPregunta: 'Zastosować zmiany?',
+    escrAplicar: 'Zastosuj',
+    escrCancelar: 'Anuluj',
     actTitulo: 'Zainstaluj aktualizację',
     actMensaje:
       'WolfCore Dev zamknie się, aby zainstalować wersję {version}, a uruchomione usługi zostaną zatrzymane. Wcześniej zapisywana jest kopia zapasowa ustawień. Kontynuować?',
@@ -950,6 +1000,11 @@ const TEXTOS = {
       'Jest niezapisane nagranie z poprzedniej sesji. Zapisz je lub odrzuć w narzędziu przechwytywania, na karcie Nagrywanie.',
   },
   nl: {
+    escrTitulo: 'Schrijfactie bevestigen',
+    escrAfecta: 'De instructie raakt {n} rij(en) in de database "{base}".',
+    escrPregunta: 'Wijzigingen toepassen?',
+    escrAplicar: 'Toepassen',
+    escrCancelar: 'Annuleren',
     actTitulo: 'Update installeren',
     actMensaje:
       'WolfCore Dev wordt gesloten om versie {version} te installeren en draaiende diensten worden gestopt. Eerst wordt een back-up van uw instellingen opgeslagen. Doorgaan?',
@@ -1015,6 +1070,11 @@ const TEXTOS = {
       'Er is een niet-opgeslagen opname van een vorige sessie. Sla hem op of verwijder hem in het opnamehulpmiddel, tabblad Opname.',
   },
   uk: {
+    escrTitulo: 'Підтвердити запис',
+    escrAfecta: 'Інструкція вплине на {n} рядків у базі «{base}».',
+    escrPregunta: 'Застосувати зміни?',
+    escrAplicar: 'Застосувати',
+    escrCancelar: 'Скасувати',
     actTitulo: 'Встановити оновлення',
     actMensaje:
       'WolfCore Dev закриється, щоб встановити версію {version}, а запущені служби буде зупинено. Перед цим зберігається резервна копія ваших налаштувань. Продовжити?',

@@ -2339,6 +2339,16 @@ export interface ApiEntorno {
       sql: string,
     ): Promise<ResultadoEscrituraExplorador>;
     /**
+     * pgAdmin 4 (feature A, 1.0.1). Estado para decidir qué ofrecer: `listo`/`sistema` → «Abrir
+     * pgAdmin»; `reparar` (Windows, falta el `.asar`) → «Reparar pgAdmin» (reinstala PostgreSQL,
+     * `version` es la instalada); `no_disponible` (Linux/macOS sin `pgadmin4`) → remite a pgadmin.org.
+     */
+    pgAdminEstado(
+      motor: ObjetivoSqlIpc,
+    ): Promise<{ estado: 'listo' | 'reparar' | 'sistema' | 'no_disponible'; version: string | null }>;
+    /** Abre pgAdmin (sin argumentos; la contraseña nunca pasa por la línea de órdenes). */
+    pgAdminAbrir(motor: ObjetivoSqlIpc): Promise<void>;
+    /**
      * Guarda el diagrama (SVG o PNG en base64). El proceso principal abre el diálogo de guardar y
      * escribe; la ventana nunca elige la ruta (solo recibe la elegida). `guardado` es falso si se canceló el diálogo.
      */
@@ -2533,6 +2543,21 @@ export interface ApiEntorno {
   phpmyadmin: {
     instalar(): Promise<void>;
     disponibilidad(): Promise<DisponibilidadPhpMyAdmin>;
+  };
+  /**
+   * DBeaver Community (cliente de escritorio para todos los motores). En Windows se instala el zip
+   * portátil del catálogo; en Linux/macOS se abre el `dbeaver` del sistema si lo hay.
+   */
+  dbeaver: {
+    /** Qué puede ofrecer la tarjeta: Instalar, Abrir, Reparar o un aviso. `version` si está instalado. */
+    estado(): Promise<{
+      estado: 'listo' | 'instalar' | 'reparar' | 'sistema' | 'no_disponible';
+      version: string | null;
+    }>;
+    /** Instala (o repara reinstalando) el paquete portátil oficial, con su SHA-256. */
+    instalar(): Promise<void>;
+    /** Abre DBeaver sin pasar la contraseña por la línea de órdenes. */
+    abrir(): Promise<void>;
   };
   accesoBd: {
     /**
@@ -5323,6 +5348,11 @@ export const RUTAS_IPC = [
   'bd.exploradorFilas',
   'bd.exploradorConsulta',
   'bd.exploradorEscritura',
+  'bd.pgAdminEstado',
+  'bd.pgAdminAbrir',
+  'dbeaver.estado',
+  'dbeaver.instalar',
+  'dbeaver.abrir',
   'bd.exportarDiagrama',
   'bd.carpetaRespaldos',
   'bd.tieneTablas',
@@ -6226,6 +6256,11 @@ export type {
   EstadoConsultasLentas,
   RefTabla,
   TablaEsquema,
+  OpcionesFilas,
+  OperadorFiltro,
+  FilasExplorador,
+  ResultadoConsultaExplorador,
+  ResultadoEscrituraExplorador,
 } from '@pel/core';
 export type RutaIpc = (typeof RUTAS_IPC)[number];
 

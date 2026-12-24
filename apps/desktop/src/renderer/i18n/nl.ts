@@ -5,6 +5,9 @@
  */
 import type { TextosParciales } from './es';
 import { r22Nl } from './r22';
+import { r23Nl } from './r23';
+import { r24Nl } from './r24';
+import { r25Nl } from './r25';
 import { p12Nl } from './p12/nl';
 
 const plural = (n: number, een: string, meerdere: string): string =>
@@ -12,6 +15,9 @@ const plural = (n: number, een: string, meerdere: string): string =>
 
 export const nl: TextosParciales = {
   r22: r22Nl,
+  r23: r23Nl,
+  r24: r24Nl,
+  r25: r25Nl,
   app: {
     nombre: 'WolfCore Dev',
     /** Desplegable con búsqueda: nada coincide con lo escrito. */

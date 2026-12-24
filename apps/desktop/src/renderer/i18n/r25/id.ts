@@ -1,0 +1,23 @@
+/* Textos del bloque «Herramientas para ver sus datos» (R25). Generado; editar con cuidado. */
+import type { TextosR25 } from './es';
+
+export const r25Id: TextosR25 = {
+  datos: {
+    bloqueTitulo: 'Alat untuk melihat data Anda',
+    bloqueIntro: 'Lihat dan kueri basis data Anda dengan alat yang Anda suka.',
+    explorador: 'Penjelajah Data',
+    descExplorador: 'Tertanam di WolfCore. Lihat dan kueri tabel tanpa memasang apa pun.',
+    descPhpmyadmin: 'Alat klasik di peramban untuk MySQL dan MariaDB.',
+    descAdminer: 'Alat ringan di peramban, satu berkas saja.',
+    descPgadmin: 'Administrator desktop resmi PostgreSQL.',
+    descDbeaver: 'Klien desktop untuk semua mesin.',
+    abrir: 'Buka',
+    instalar: 'Pasang',
+    reparar: 'Perbaiki',
+    verDatos: 'Lihat data',
+    encenderPhp: 'Nyalakan PHP',
+    necesitaPhp: 'Perlu PHP menyala.',
+    irDbeaver: 'Buka dbeaver.io',
+    noSistema: 'Tidak ada di sistem Anda. Sementara gunakan Penjelajah.',
+  },
+};

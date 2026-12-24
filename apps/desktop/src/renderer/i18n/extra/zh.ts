@@ -594,6 +594,8 @@ export const zhExtra: TextosParciales = {
       'bd.explorador_filtro_no_valido': '筛选或排序无效。',
       'bd.explorador_sql_vacio': '请输入查询。',
       'bd.explorador_una_sentencia': '每次写入只能执行一条语句。',
+      'bd.pgadmin_no_disponible': '无法从这里打开 pgAdmin。',
+      'herramienta.dbeaver_no_disponible': '无法从这里打开 DBeaver。',
       'bd.esquema_base_no_existe': '该服务器上不存在此数据库。',
       'bd.esquema_motor_no_soportado': '结构查看器适用于 MySQL、MariaDB 和 PostgreSQL。',
       'bd.esquema_lectura_fallo': '无法读取数据库结构。请确认服务器正在运行。',

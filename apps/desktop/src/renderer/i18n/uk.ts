@@ -5,6 +5,9 @@
  */
 import type { TextosParciales } from './es';
 import { r22Uk } from './r22';
+import { r23Uk } from './r23';
+import { r24Uk } from './r24';
+import { r25Uk } from './r25';
 import { p12Uk } from './p12/uk';
 
 const prUk = new Intl.PluralRules('uk');
@@ -15,6 +18,9 @@ const plural = (n: number, one: string, few: string, many: string): string => {
 
 export const uk: TextosParciales = {
   r22: r22Uk,
+  r23: r23Uk,
+  r24: r24Uk,
+  r25: r25Uk,
   app: {
     nombre: 'WolfCore Dev',
     /** Desplegable con búsqueda: nada coincide con lo escrito. */

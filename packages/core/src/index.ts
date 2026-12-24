@@ -120,6 +120,8 @@ export * from './tuneles/url';
 export * from './tuneles/tuneles';
 export * from './nucleo';
 export * from './doctor/doctor';
+export type { RutasPgAdmin, EstadoPgAdmin, DepsEstadoPgAdmin } from './bd/pgadmin';
+export { rutasPgAdmin, estadoPgAdmin } from './bd/pgadmin';
 export * from './bd/formato';
 export * from './bd/respaldos';
 export * from './bd/instantaneas';
@@ -169,6 +171,8 @@ export {
 export { ejecutorPorDefecto } from './plataforma/win';
 export * from './herramientas/adminer';
 export * from './herramientas/phpmyadmin';
+export type { EstadoDbeaver, DepsEstadoDbeaver } from './herramientas/dbeaver';
+export { estadoDbeaver, rutaDbeaverWin, EXE_DBEAVER_WIN } from './herramientas/dbeaver';
 export type { CredencialesAcceso, HerramientaBd } from './herramientas/accesoBd';
 export { HERRAMIENTAS_BD } from './herramientas/accesoBd';
 export * from './ftp/servidorFtp';

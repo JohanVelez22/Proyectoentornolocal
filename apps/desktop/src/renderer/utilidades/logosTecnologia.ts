@@ -39,6 +39,7 @@ const LOGO_DE_ID: Record<string, ClaveLogo | ClaveGenerica> = {
   composer: 'composer',
   adminer: 'adminer',
   phpmyadmin: 'phpmyadmin',
+  dbeaver: 'dbeaver',
   // Bases de datos y servicios de datos
   mysql: 'mysql',
   mariadb: 'mariadb',

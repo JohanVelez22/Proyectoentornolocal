@@ -744,6 +744,8 @@ export const plExtra: TextosParciales = {
       'bd.explorador_filtro_no_valido': 'Filtr lub sortowanie są nieprawidłowe.',
       'bd.explorador_sql_vacio': 'Wpisz zapytanie.',
       'bd.explorador_una_sentencia': 'Wykonuj jedną instrukcję na zapis.',
+      'bd.pgadmin_no_disponible': 'Nie można otworzyć pgAdmin stąd.',
+      'herramienta.dbeaver_no_disponible': 'Nie można otworzyć DBeaver stąd.',
       'bd.esquema_base_no_existe': 'Ta baza danych nie istnieje na tym serwerze.',
       'bd.esquema_motor_no_soportado':
         'Podgląd schematu jest przeznaczony dla MySQL, MariaDB i PostgreSQL.',

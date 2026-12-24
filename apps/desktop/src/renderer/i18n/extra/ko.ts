@@ -707,6 +707,8 @@ export const koExtra: TextosParciales = {
       'bd.explorador_filtro_no_valido': '필터 또는 정렬 순서가 올바르지 않습니다.',
       'bd.explorador_sql_vacio': '쿼리를 입력하세요.',
       'bd.explorador_una_sentencia': '쓰기당 하나의 문만 실행하세요.',
+      'bd.pgadmin_no_disponible': '여기서 pgAdmin을 열 수 없습니다.',
+      'herramienta.dbeaver_no_disponible': '여기에서 DBeaver를 열 수 없습니다.',
       'bd.esquema_base_no_existe': '해당 서버에 데이터베이스가 없습니다.',
       'bd.esquema_motor_no_soportado': '스키마 뷰어는 MySQL, MariaDB, PostgreSQL용입니다.',
       'bd.esquema_lectura_fallo':

@@ -5,12 +5,18 @@
  */
 import type { TextosParciales } from './es';
 import { r22Id } from './r22';
+import { r23Id } from './r23';
+import { r24Id } from './r24';
+import { r25Id } from './r25';
 import { p12Id } from './p12/id';
 
 const plural = (n: number, texto: string): string => `${n} ${texto}`;
 
 export const id: TextosParciales = {
   r22: r22Id,
+  r23: r23Id,
+  r24: r24Id,
+  r25: r25Id,
   app: {
     nombre: 'WolfCore Dev',
     /** Desplegable con búsqueda: nada coincide con lo escrito. */

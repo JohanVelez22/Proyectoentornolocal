@@ -41,6 +41,7 @@ export type ServicioInstalable =
   | 'composer'
   | 'adminer'
   | 'phpmyadmin'
+  | 'dbeaver'
   | 'pgvector-src'
   | 'node'
   | 'python'
@@ -106,6 +107,8 @@ export const EJECUTABLE_POR_SERVICIO: Record<ServicioInstalable, string> = {
   composer: 'composer.phar',
   adminer: 'adminer.php',
   phpmyadmin: 'index.php',
+  // DBeaver Community portátil: el zip de Windows trae `dbeaver/dbeaver.exe` (la `subcarpeta`).
+  dbeaver: nombreEjecutable('dbeaver'),
   'pgvector-src': 'Makefile.win',
   node: nombreEjecutable('node'),
   python: nombreEjecutable('python'),
@@ -318,6 +321,7 @@ export const CatalogoSchema = z.object({
   composer: Lista,
   adminer: Lista,
   phpmyadmin: Lista,
+  dbeaver: Lista,
   'pgvector-src': Lista,
   node: Lista,
   python: Lista,

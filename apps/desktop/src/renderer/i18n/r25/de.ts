@@ -1,0 +1,24 @@
+/* Textos del bloque «Herramientas para ver sus datos» (R25). Generado; editar con cuidado. */
+import type { TextosR25 } from './es';
+
+export const r25De: TextosR25 = {
+  datos: {
+    bloqueTitulo: 'Werkzeuge, um Ihre Daten zu sehen',
+    bloqueIntro: 'Sehen und befragen Sie Ihre Datenbanken mit dem Werkzeug Ihrer Wahl.',
+    explorador: 'Daten-Explorer',
+    descExplorador:
+      'In WolfCore integriert. Tabellen ansehen und abfragen, ohne etwas zu installieren.',
+    descPhpmyadmin: 'Der Klassiker im Browser für MySQL und MariaDB.',
+    descAdminer: 'Leichtgewichtig im Browser, eine einzige Datei.',
+    descPgadmin: 'Die offizielle Desktop-Verwaltung für PostgreSQL.',
+    descDbeaver: 'Desktop-Client für alle Engines.',
+    abrir: 'Öffnen',
+    instalar: 'Installieren',
+    reparar: 'Reparieren',
+    verDatos: 'Daten ansehen',
+    encenderPhp: 'PHP starten',
+    necesitaPhp: 'PHP muss laufen.',
+    irDbeaver: 'Zu dbeaver.io',
+    noSistema: 'Nicht auf Ihrem System. Nutzen Sie solange den Explorer.',
+  },
+};

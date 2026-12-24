@@ -350,6 +350,7 @@ import {
   objetivoBd,
   objetivoConexionServicio,
   objetivoSql,
+  exigirPostgres,
   opcionesExplorador,
   sqlExplorador,
   pedidoLentas,
@@ -392,6 +393,8 @@ import {
   documentoIpc,
   idsDocumentosChat,
 } from './validacion';
+import { abrirPgAdmin, resolverEstadoPgAdmin } from './pgadmin';
+import { abrirDbeaver, resolverEstadoDbeaver } from './dbeaver';
 import type { VistaViva } from './vistaViva';
 
 /** Topes de lo que la ventana puede mandar por los canales sin forma fija (ver `acotado`). */
@@ -2180,6 +2183,38 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'bd.exploradorEscritura': (n, _s, motor, base, sql) => {
     const { objetivo, motor: m } = objetivoSql(motor);
     return n.exploradorEscritura(objetivo, nombreBase(m, base), sqlExplorador(sql));
+  },
+  // pgAdmin (feature A, 1.0.1): solo PostgreSQL. El estado y el ejecutable salen del núcleo y del
+  // proceso principal; la ventana solo decide qué botón mostrar y nunca recibe la contraseña.
+  'bd.pgAdminEstado': async (n, _s, motor) => {
+    exigirPostgres(motor);
+    const pg = await n.instalacionPostgresPgAdmin();
+    const estado = await resolverEstadoPgAdmin(pg?.dir ?? null);
+    return { estado: estado.estado, version: pg?.version ?? null };
+  },
+  'bd.pgAdminAbrir': async (n, _s, motor) => {
+    exigirPostgres(motor);
+    const pg = await n.instalacionPostgresPgAdmin();
+    const estado = await resolverEstadoPgAdmin(pg?.dir ?? null);
+    if (!abrirPgAdmin(estado)) {
+      throw new ErrorWolf('bd.pgadmin_no_disponible', 'pgAdmin no se puede abrir desde aquí.');
+    }
+  },
+  // DBeaver (1.0.1): herramienta de todos los motores. En Windows se instala el zip portátil del
+  // catálogo (con su SHA-256) y se abre su ejecutable; en Linux/macOS se abre el `dbeaver` del
+  // sistema si lo hay. El ejecutable se lanza SIN argumentos: la contraseña nunca va en la orden.
+  'dbeaver.estado': async (n) => {
+    const i = await n.instalacionDbeaver();
+    const estado = resolverEstadoDbeaver(i?.dir ?? null);
+    return { estado: estado.estado, version: i?.version ?? null };
+  },
+  'dbeaver.instalar': (n) => n.instalarDbeaver(),
+  'dbeaver.abrir': async (n) => {
+    const i = await n.instalacionDbeaver();
+    const estado = resolverEstadoDbeaver(i?.dir ?? null);
+    if (!abrirDbeaver(estado)) {
+      throw new ErrorWolf('herramienta.dbeaver_no_disponible', 'DBeaver no se puede abrir desde aquí.');
+    }
   },
   // Exportar el diagrama (F5): el proceso principal valida el contenido, abre el diálogo de
   // guardar y escribe; la ventana no elige la ruta y la ruta no vuelve como «permitida».

@@ -339,6 +339,8 @@ const api: ApiEntorno = {
       invocar('bd.exploradorFilas', motor, base, opciones),
     exploradorConsulta: (motor, base, sql) => invocar('bd.exploradorConsulta', motor, base, sql),
     exploradorEscritura: (motor, base, sql) => invocar('bd.exploradorEscritura', motor, base, sql),
+    pgAdminEstado: (motor) => invocar('bd.pgAdminEstado', motor),
+    pgAdminAbrir: (motor) => invocar('bd.pgAdminAbrir', motor),
     exportarDiagrama: (formato, datos, base) =>
       invocar('bd.exportarDiagrama', formato, datos, base),
     carpetaRespaldos: () => invocar('bd.carpetaRespaldos'),
@@ -441,6 +443,11 @@ const api: ApiEntorno = {
   phpmyadmin: {
     instalar: () => invocar('phpmyadmin.instalar'),
     disponibilidad: () => invocar('phpmyadmin.disponibilidad'),
+  },
+  dbeaver: {
+    estado: () => invocar('dbeaver.estado'),
+    instalar: () => invocar('dbeaver.instalar'),
+    abrir: () => invocar('dbeaver.abrir'),
   },
   accesoBd: {
     abrir: (sitioId, herramienta) => invocar('accesoBd.abrir', sitioId, herramienta),

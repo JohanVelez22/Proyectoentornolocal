@@ -17,6 +17,9 @@ import { r17En } from './r17';
 import { r18En } from './r18';
 import { r19En } from './r19';
 import { r22En } from './r22';
+import { r23En } from './r23';
+import { r24En } from './r24';
+import { r25En } from './r25';
 import { trasladoEn } from './traslado/en';
 import { p10En } from './p10/en';
 import { p4vozEn } from './p4voz/en';
@@ -1081,6 +1084,8 @@ export const en: Textos = {
       'bd.explorador_filtro_no_valido': 'The filter or sort order is not valid.',
       'bd.explorador_sql_vacio': 'Type a query.',
       'bd.explorador_una_sentencia': 'Run a single statement per write.',
+      'bd.pgadmin_no_disponible': 'pgAdmin can’t be opened from here.',
+      'herramienta.dbeaver_no_disponible': 'DBeaver can’t be opened from here.',
       'perfiles.destino_invalido': 'Choose where to save the profile (a .wolfperfil file).',
       'perfiles.frase_debil': 'The CA passphrase must have at least {minimo} characters.',
       'respaldo_nube.carpeta_invalida':
@@ -12544,6 +12549,9 @@ export const en: Textos = {
   r18: r18En,
   r19: r19En,
   r22: r22En,
+  r23: r23En,
+  r24: r24En,
+  r25: r25En,
   traslado: trasladoEn,
   p10: p10En,
   p4voz: p4vozEn,

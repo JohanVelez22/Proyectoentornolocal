@@ -22,6 +22,9 @@ import { r17Pt } from './r17';
 import { r18Pt } from './r18';
 import { r19Pt } from './r19';
 import { r22Pt } from './r22';
+import { r23Pt } from './r23';
+import { r24Pt } from './r24';
+import { r25Pt } from './r25';
 import { trasladoPt } from './traslado/pt';
 import { p10Pt } from './p10/pt';
 import { p4vozPt } from './p4voz/pt';
@@ -1095,6 +1098,8 @@ export const pt: Textos = {
       'bd.explorador_filtro_no_valido': 'O filtro ou a ordenação não são válidos.',
       'bd.explorador_sql_vacio': 'Escreva uma consulta.',
       'bd.explorador_una_sentencia': 'Execute uma única instrução por gravação.',
+      'bd.pgadmin_no_disponible': 'Não é possível abrir o pgAdmin a partir daqui.',
+      'herramienta.dbeaver_no_disponible': 'Não é possível abrir o DBeaver a partir daqui.',
       'perfiles.destino_invalido': 'Escolha onde salvar o perfil (um arquivo .wolfperfil).',
       'perfiles.frase_debil': 'A frase da CA deve ter pelo menos {minimo} caracteres.',
       'respaldo_nube.carpeta_invalida':
@@ -12606,6 +12611,9 @@ export const pt: Textos = {
   r18: r18Pt,
   r19: r19Pt,
   r22: r22Pt,
+  r23: r23Pt,
+  r24: r24Pt,
+  r25: r25Pt,
   traslado: trasladoPt,
   p10: p10Pt,
   p4voz: p4vozPt,

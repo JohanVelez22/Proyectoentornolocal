@@ -727,6 +727,8 @@ export const ukExtra: TextosParciales = {
       'bd.explorador_filtro_no_valido': 'Фільтр або порядок сортування недійсні.',
       'bd.explorador_sql_vacio': 'Введіть запит.',
       'bd.explorador_una_sentencia': 'Виконуйте лише одну інструкцію за один запис.',
+      'bd.pgadmin_no_disponible': 'pgAdmin не можна відкрити звідси.',
+      'herramienta.dbeaver_no_disponible': 'DBeaver не можна відкрити звідси.',
       'bd.esquema_base_no_existe': 'Такої бази даних немає на цьому сервері.',
       'bd.esquema_motor_no_soportado':
         'Перегляд схеми призначений для MySQL, MariaDB і PostgreSQL.',

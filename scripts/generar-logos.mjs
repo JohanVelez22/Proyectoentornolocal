@@ -30,6 +30,7 @@ export const LOGOS = {
   codeigniter: 'Codeigniter',
   composer: 'Composer',
   dart: 'Dart',
+  dbeaver: 'Dbeaver',
   deno: 'Deno',
   docker: 'Docker',
   dotnet: 'Dotnet',

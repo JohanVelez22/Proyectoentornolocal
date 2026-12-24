@@ -660,6 +660,8 @@ export const hiExtra: TextosParciales = {
       'bd.explorador_filtro_no_valido': 'फ़िल्टर या क्रम मान्य नहीं है।',
       'bd.explorador_sql_vacio': 'एक क्वेरी लिखें।',
       'bd.explorador_una_sentencia': 'हर लेखन में केवल एक कथन चलाएँ।',
+      'bd.pgadmin_no_disponible': 'pgAdmin यहाँ से नहीं खोला जा सकता।',
+      'herramienta.dbeaver_no_disponible': 'DBeaver यहाँ से नहीं खोला जा सकता।',
       'bd.esquema_base_no_existe': 'यह डेटाबेस उस सर्वर पर मौजूद नहीं है।',
       'bd.esquema_motor_no_soportado': 'स्कीमा व्यूअर MySQL, MariaDB और PostgreSQL के लिए है।',
       'bd.esquema_lectura_fallo': 'डेटाबेस का स्कीमा पढ़ा नहीं जा सका। जाँचें कि सर्वर चालू है।',

@@ -1980,6 +1980,11 @@ export function objetivoSql(v: unknown): {
   };
 }
 
+/** pgAdmin es solo de PostgreSQL: cualquier otro motor (o una instancia que no sea suya) se rechaza. */
+export function exigirPostgres(v: unknown): void {
+  if (objetivoSql(v).motor !== 'postgresql') throw new Error('Argumento no válido: motor');
+}
+
 // ---- Explorador de datos (1.0.1): lo que manda la ventana (nunca credenciales) ----
 
 const MAX_FILTROS_EXPLORADOR = 20;

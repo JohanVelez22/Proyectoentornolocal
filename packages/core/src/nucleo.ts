@@ -3463,6 +3463,40 @@ export class Nucleo {
     this.bd.fijarConfirmarEscritura(fn);
   }
 
+  /**
+   * Instalación de PostgreSQL donde vive pgAdmin: la carpeta de la versión y su clave. pgAdmin es
+   * el mismo en todas las versiones (viaja en el zip), así que basta con una instalada; se elige la
+   * última carpeta. null si no hay ninguna.
+   */
+  async instalacionPostgresPgAdmin(): Promise<{ dir: string; version: string } | null> {
+    const carpetas = await this.instalador.instalados('postgresql');
+    if (!carpetas.length) return null;
+    const version = carpetas[carpetas.length - 1]!;
+    return { dir: this.rutas.bin('postgresql', version), version };
+  }
+
+  /**
+   * Instala DBeaver Community (zip portátil oficial de la release de GitHub, con su SHA-256). El
+   * instalador exige la huella antes de dejar nada en `bin/`. También sirve para «Reparar»:
+   * vuelve a instalar la versión del catálogo sobre una instalación a medias.
+   */
+  async instalarDbeaver(): Promise<void> {
+    const v = catalogo.dbeaver[0];
+    if (!v) throw new Error('No hay ninguna versión de DBeaver en el catálogo');
+    await this.instalador.instalar({ servicio: 'dbeaver', ...v });
+  }
+
+  /**
+   * Carpeta de la última versión de DBeaver instalada por el catálogo (Windows), o null si no hay
+   * ninguna. La interfaz decide con esto si ofrecer Instalar, Abrir o Reparar.
+   */
+  async instalacionDbeaver(): Promise<{ dir: string; version: string } | null> {
+    const carpetas = await this.instalador.instalados('dbeaver');
+    if (!carpetas.length) return null;
+    const version = carpetas[carpetas.length - 1]!;
+    return { dir: this.rutas.bin('dbeaver', version), version };
+  }
+
   /** Datos de conexión del motor, con su clave (uso interno: nunca llega tal cual a la interfaz). */
   conexionBd(motor: ObjetivoBd): Promise<DatosConexion> {
     return this.bd.conexion(motor);

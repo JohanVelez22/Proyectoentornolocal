@@ -781,6 +781,8 @@ export const deExtra: TextosParciales = {
       'bd.explorador_filtro_no_valido': 'Der Filter oder die Sortierung ist ungültig.',
       'bd.explorador_sql_vacio': 'Geben Sie eine Abfrage ein.',
       'bd.explorador_una_sentencia': 'Führen Sie pro Schreibvorgang nur eine Anweisung aus.',
+      'bd.pgadmin_no_disponible': 'pgAdmin kann von hier aus nicht geöffnet werden.',
+      'herramienta.dbeaver_no_disponible': 'DBeaver kann von hier aus nicht geöffnet werden.',
       'bd.esquema_base_no_existe': 'Die Datenbank existiert auf diesem Server nicht.',
       'bd.esquema_motor_no_soportado':
         'Die Schema-Ansicht ist für MySQL, MariaDB und PostgreSQL gedacht.',

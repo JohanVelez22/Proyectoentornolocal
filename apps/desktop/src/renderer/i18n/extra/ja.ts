@@ -740,6 +740,8 @@ export const jaExtra: TextosParciales = {
       'bd.explorador_filtro_no_valido': 'フィルターまたは並び順が正しくありません。',
       'bd.explorador_sql_vacio': 'クエリを入力してください。',
       'bd.explorador_una_sentencia': '書き込みは1回につき1文だけ実行してください。',
+      'bd.pgadmin_no_disponible': 'ここから pgAdmin を開けません。',
+      'herramienta.dbeaver_no_disponible': 'ここから DBeaver を開けません。',
       'bd.esquema_base_no_existe': 'そのサーバーにデータベースが存在しません。',
       'bd.esquema_motor_no_soportado': 'スキーマビューアーは MySQL、MariaDB、PostgreSQL 用です。',
       'bd.esquema_lectura_fallo':

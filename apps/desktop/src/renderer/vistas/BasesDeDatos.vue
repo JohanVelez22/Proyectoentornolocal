@@ -7,6 +7,7 @@ import {
   EllipsisHorizontal,
   Enter,
   GitNetworkOutline,
+  GridOutline,
   KeyOutline,
   Layers,
   List,
@@ -40,12 +41,15 @@ import { computed, h, onMounted, ref, watch, type Component } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import type {
   DisponibilidadAdminer,
+  DisponibilidadPhpMyAdmin,
   MotorBd,
   MotorSql,
   ObjetivoSqlIpc,
   RefTabla,
 } from '../../shared/api';
 import { api } from '../api';
+import { useAbrirBd } from '../composables/useAbrirBd';
+import { PUERTO_PHPMYADMIN } from '../../shared/api';
 import ErrorConAyuda from '../componentes/comun/ErrorConAyuda.vue';
 import DialogoConexion from '../componentes/DialogoConexion.vue';
 import SeccionPlegable from '../componentes/SeccionPlegable.vue';
@@ -53,6 +57,9 @@ import DialogoConsultasLentas from '../componentes/DialogoConsultasLentas.vue';
 import DialogoRegistroSql from '../componentes/DialogoRegistroSql.vue';
 import DialogoDiagrama from '../componentes/DialogoDiagrama.vue';
 import DialogoEsquema from '../componentes/DialogoEsquema.vue';
+import DialogoExplorador from '../componentes/DialogoExplorador.vue';
+import DialogoPgAdmin from '../componentes/DialogoPgAdmin.vue';
+import TarjetaDatos from '../componentes/TarjetaDatos.vue';
 import DialogoImportar from '../componentes/DialogoImportar.vue';
 import DialogoNuevaBase from '../componentes/DialogoNuevaBase.vue';
 import EstadoVacio from '../componentes/EstadoVacio.vue';
@@ -98,6 +105,7 @@ const route = useRoute();
 const servicios = useServicios();
 const bd = useBd();
 const { ejecutar, ocupado } = useAccion();
+const abrirBd = useAbrirBd();
 const dialog = useDialog();
 const message = useMessage();
 const notification = useNotification();
@@ -226,9 +234,296 @@ const dlgInstantaneas = ref(false);
 const dlgLentas = ref(false);
 const dlgRegistro = ref(false);
 const dlgEsquema = ref(false);
+const dlgExplorador = ref(false);
 const dlgDiagrama = ref(false);
+// pgAdmin (feature A, 1.0.1): solo PostgreSQL. El estado decide el botón; abrir no usa diálogo.
+const dlgPgAdmin = ref(false);
+const modoPgAdmin = ref<'reparar' | 'hint'>('hint');
+const pgAdmin = ref<{
+  estado: 'listo' | 'reparar' | 'sistema' | 'no_disponible';
+  version: string | null;
+} | null>(null);
+async function cargarPgAdmin(): Promise<void> {
+  if (activo.value !== 'postgresql') {
+    pgAdmin.value = null;
+    return;
+  }
+  pgAdmin.value = await api()
+    .bd.pgAdminEstado('postgresql')
+    .catch(() => null);
+}
+function accionPgAdmin(): void {
+  const e = pgAdmin.value?.estado;
+  if (e === 'listo' || e === 'sistema') {
+    void ejecutar('pgadmin', () => api().bd.pgAdminAbrir('postgresql'));
+  } else {
+    modoPgAdmin.value = e === 'reparar' ? 'reparar' : 'hint';
+    dlgPgAdmin.value = true;
+  }
+}
+watch(activo, () => void cargarPgAdmin(), { immediate: true });
 const baseFija = ref<string | null>(null);
 const baseElegida = ref('');
+
+// ---- Bloque «Herramientas para ver sus datos» (1.0.1) ----
+// El Explorador integrado, phpMyAdmin, Adminer, pgAdmin y DBeaver, todas con el mismo aspecto y los
+// mismos estados (Instalar / Abrir / Reparar). Cada tarjeta se muestra solo con los motores a los
+// que sirve y el motor activo. «Abrir» abre la base elegida donde la herramienta lo permite sin
+// filtrar la contraseña; pgAdmin y DBeaver abren su aplicación.
+const td = computed(() => textos.r25.datos);
+const phpmyadmin = ref<DisponibilidadPhpMyAdmin | null>(null);
+const dbeaver = ref<{
+  estado: 'listo' | 'instalar' | 'reparar' | 'sistema' | 'no_disponible';
+  version: string | null;
+} | null>(null);
+
+async function recargarHerramientasDatos(): Promise<void> {
+  void servicios.cargarInstalados('adminer').catch(() => undefined);
+  void servicios.cargarInstalados('phpmyadmin').catch(() => undefined);
+  const [a, p, d] = await Promise.all([
+    api()
+      .adminer.disponibilidad()
+      .catch(() => adminer.value),
+    api()
+      .phpmyadmin.disponibilidad()
+      .catch(() => phpmyadmin.value),
+    api()
+      .dbeaver.estado()
+      .catch(() => null),
+  ]);
+  adminer.value = a;
+  phpmyadmin.value = p;
+  dbeaver.value = d;
+}
+onMounted(() => void recargarHerramientasDatos());
+
+/** Base sobre la que actúa «Abrir» de las herramientas web: la elegida o la primera de la lista. */
+function baseActual(): string {
+  return baseElegida.value || bases.value?.[0]?.nombre || '';
+}
+
+interface TarjetaDatosModelo {
+  id: string;
+  logo: string;
+  nombre: string;
+  descripcion: string;
+  motores: string;
+  accionTipo: 'abrir' | 'instalar' | 'reparar' | 'bloqueado' | 'sitio' | 'ninguna';
+  accionEtiqueta: string;
+  aviso: string | null;
+  servicio?: string;
+  ocupado: boolean;
+  version: string | null;
+}
+
+const nombresMotores = (ms: MotorBd[]): string => ms.map((m) => nombre(m)).join(' · ');
+
+const tarjetasDatos = computed<TarjetaDatosModelo[]>(() => {
+  const m = activo.value;
+  if (!m) return [];
+  const t25 = td.value;
+  const sql = esMotorSql(m);
+  const lista: TarjetaDatosModelo[] = [];
+
+  // Explorador integrado: solo motores SQL; siempre listo (no se instala nada).
+  if (sql) {
+    lista.push({
+      id: 'explorador',
+      logo: 'explorador',
+      nombre: t25.explorador,
+      descripcion: t25.descExplorador,
+      motores: nombresMotores(['mysql', 'mariadb', 'postgresql']),
+      accionTipo: bases.value?.length ? 'abrir' : 'ninguna',
+      accionEtiqueta: t25.verDatos,
+      aviso: null,
+      ocupado: false,
+      version: null,
+    });
+  }
+
+  // phpMyAdmin: MySQL y MariaDB.
+  if (m === 'mysql' || m === 'mariadb') {
+    const d = phpmyadmin.value;
+    const ocup = ocupado('instalar-phpmyadmin');
+    lista.push({
+      id: 'phpmyadmin',
+      logo: 'phpmyadmin',
+      nombre: 'phpMyAdmin',
+      descripcion: t25.descPhpmyadmin,
+      motores: nombresMotores(['mysql', 'mariadb']),
+      accionTipo: !d
+        ? 'ninguna'
+        : d.disponible
+          ? 'abrir'
+          : d.causa === 'sin_instalar'
+            ? 'instalar'
+            : 'bloqueado',
+      accionEtiqueta:
+        d && !d.disponible && d.causa === 'sin_instalar'
+          ? t25.instalar
+          : d && !d.disponible
+            ? t25.encenderPhp
+            : t25.abrir,
+      aviso: d && !d.disponible && d.causa !== 'sin_instalar' ? t25.necesitaPhp : null,
+      servicio: 'phpmyadmin',
+      ocupado: ocup,
+      version: null,
+    });
+  }
+
+  // Adminer: MySQL, MariaDB y PostgreSQL.
+  if (sql) {
+    const d = adminer.value;
+    const instalado = (servicios.instalados['adminer']?.length ?? 0) > 0;
+    const ocup = ocupado('instalar-adminer');
+    lista.push({
+      id: 'adminer',
+      logo: 'adminer',
+      nombre: 'Adminer',
+      descripcion: t25.descAdminer,
+      motores: nombresMotores(['mysql', 'mariadb', 'postgresql']),
+      accionTipo: !instalado ? 'instalar' : d?.disponible ? 'abrir' : 'bloqueado',
+      accionEtiqueta: !instalado ? t25.instalar : d?.disponible ? t25.abrir : t25.encenderPhp,
+      aviso: instalado && !d?.disponible ? t25.necesitaPhp : null,
+      servicio: 'adminer',
+      ocupado: ocup,
+      version: null,
+    });
+  }
+
+  // pgAdmin: solo PostgreSQL.
+  if (m === 'postgresql') {
+    const e = pgAdmin.value;
+    lista.push({
+      id: 'pgadmin',
+      logo: 'postgresql',
+      nombre: 'pgAdmin',
+      descripcion: t25.descPgadmin,
+      motores: nombresMotores(['postgresql']),
+      accionTipo:
+        e?.estado === 'listo' || e?.estado === 'sistema'
+          ? 'abrir'
+          : e?.estado === 'reparar'
+            ? 'reparar'
+            : e?.estado === 'no_disponible'
+              ? 'sitio'
+              : 'ninguna',
+      accionEtiqueta:
+        e?.estado === 'reparar'
+          ? t25.reparar
+          : e?.estado === 'no_disponible'
+            ? textos.r24.pgadmin.irSitio
+            : t25.abrir,
+      aviso: e?.estado === 'no_disponible' ? t25.noSistema : null,
+      ocupado: ocupado('pgadmin'),
+      version: e?.version ?? null,
+    });
+  }
+
+  // DBeaver: todos los motores.
+  {
+    const e = dbeaver.value;
+    const ocup = ocupado('dbeaver-instalar');
+    lista.push({
+      id: 'dbeaver',
+      logo: 'dbeaver',
+      nombre: 'DBeaver',
+      descripcion: t25.descDbeaver,
+      motores: nombresMotores(['mysql', 'mariadb', 'postgresql']),
+      accionTipo: !e
+        ? 'ninguna'
+        : e.estado === 'listo' || e.estado === 'sistema'
+          ? 'abrir'
+          : e.estado === 'instalar'
+            ? 'instalar'
+            : e.estado === 'reparar'
+              ? 'reparar'
+              : 'sitio',
+      accionEtiqueta: !e
+        ? ''
+        : e.estado === 'instalar'
+          ? t25.instalar
+          : e.estado === 'reparar'
+            ? t25.reparar
+            : e.estado === 'no_disponible'
+              ? t25.irDbeaver
+              : t25.abrir,
+      aviso: e?.estado === 'no_disponible' ? t25.noSistema : null,
+      servicio: 'dbeaver',
+      ocupado: ocup,
+      version: e?.version ?? null,
+    });
+  }
+
+  return lista;
+});
+
+function accionTarjeta(id: string): void {
+  if (id === 'explorador') {
+    abrirExplorador(baseActual());
+  } else if (id === 'phpmyadmin') {
+    const d = phpmyadmin.value;
+    if (!d) return;
+    if (d.disponible) abrirPhpMyAdmin();
+    else if (d.causa === 'sin_instalar') instalarHerramientaWeb('phpmyadmin');
+    else void encenderPhpMasNuevo();
+  } else if (id === 'adminer') {
+    const instalado = (servicios.instalados['adminer']?.length ?? 0) > 0;
+    if (!instalado) instalarHerramientaWeb('adminer');
+    else if (adminer.value?.disponible) abrirAdminer(baseActual());
+    else void encenderPhpMasNuevo();
+  } else if (id === 'pgadmin') {
+    accionPgAdmin();
+  } else if (id === 'dbeaver') {
+    const e = dbeaver.value;
+    if (!e) return;
+    if (e.estado === 'listo' || e.estado === 'sistema') {
+      void ejecutar('dbeaver-abrir', () => api().dbeaver.abrir());
+    } else if (e.estado === 'instalar' || e.estado === 'reparar') {
+      void ejecutar('dbeaver-instalar', () => api().dbeaver.instalar()).then(
+        () => void recargarHerramientasDatos(),
+      );
+    } else {
+      void api().sistema.abrirUrl('https://dbeaver.io/download/');
+    }
+  }
+}
+
+function instalarHerramientaWeb(h: 'adminer' | 'phpmyadmin'): void {
+  void ejecutar(`instalar-${h}`, () =>
+    h === 'adminer' ? api().adminer.instalar() : api().phpmyadmin.instalar(),
+  ).then(() => void recargarHerramientasDatos());
+}
+
+/**
+ * Abre phpMyAdmin. Si la base elegida es la de un proyecto, entra ya autenticada por el mismo
+ * camino que la tarjeta del proyecto (token de un solo uso; la contraseña no pasa por la URL). Si
+ * no hay proyecto, abre phpMyAdmin en 127.0.0.1 y la persona entra con sus datos.
+ */
+function abrirPhpMyAdmin(): void {
+  const base = baseActual();
+  const proyecto = base ? proyectosDeBase(base)[0] : undefined;
+  if (proyecto) {
+    void ejecutar('phpmyadmin', () => abrirBd.abrir(proyecto.id, 'phpmyadmin'));
+  } else {
+    void api().sistema.abrirUrl(`http://127.0.0.1:${PUERTO_PHPMYADMIN}/`);
+  }
+}
+
+/** Enciende el PHP más nuevo instalado (para phpMyAdmin/Adminer sin PHP) y recarga el estado. */
+async function encenderPhpMasNuevo(): Promise<void> {
+  const php = servicios.lista
+    .filter((x) => x.id.startsWith('php-') && x.estado !== 'encendido')
+    .sort((x, y) => y.id.localeCompare(x.id, undefined, { numeric: true }))[0];
+  if (!php) {
+    irAServicios();
+    return;
+  }
+  await ejecutar('encender-php', () => api().servicios.iniciar(php.id));
+  await recargarHerramientasDatos();
+}
+
+watch(activo, () => void recargarHerramientasDatos());
 
 function abrirRestaurar(base: string | null): void {
   if (!motorSql.value || ocupadaBd.value) return;
@@ -272,6 +567,10 @@ function abrirEsquema(base: string, tabla: RefTabla | null = null): void {
   baseElegida.value = base;
   tablaEsquema.value = tabla;
   dlgEsquema.value = true;
+}
+function abrirExplorador(base: string): void {
+  baseElegida.value = base;
+  dlgExplorador.value = true;
 }
 /** El esquema se abrió desde el diagrama: ofrece volver a él y el diagrama se reanuda tal cual. */
 const esquemaDesdeDiagrama = ref(false);
@@ -320,6 +619,7 @@ function opcionesFila(): Record<string, unknown>[] {
             icon: icono(Camera),
             disabled: ocupada,
           },
+          { key: 'explorar', label: textos.r25.datos.verDatos, icon: icono(GridOutline) },
           { key: 'esquema', label: textos.esquemaBd.boton, icon: icono(List) },
           { key: 'diagrama', label: textos.diagramaBd.boton, icon: icono(GitNetworkOutline) },
         ]
@@ -343,6 +643,7 @@ function opcionesFila(): Record<string, unknown>[] {
 function accionFila(clave: string, base: string): void {
   if (clave === 'restaurar') abrirRestaurar(base);
   else if (clave === 'instantaneas') abrirInstantaneas(base);
+  else if (clave === 'explorar') abrirExplorador(base);
   else if (clave === 'esquema') abrirEsquema(base);
   else if (clave === 'diagrama') abrirDiagrama(base);
   else if (clave === 'conexion') abrirConexion(base);
@@ -892,6 +1193,33 @@ const textoSinMotor = computed(() =>
         </table>
       </section>
 
+      <!-- Herramientas para ver sus datos (1.0.1): Explorador, phpMyAdmin, Adminer, pgAdmin, DBeaver. -->
+      <section
+        v-if="tarjetasDatos.length"
+        class="bloque-datos"
+        aria-labelledby="bd-herramientas-datos"
+      >
+        <h2 id="bd-herramientas-datos" class="wc-etiqueta-seccion">{{ td.bloqueTitulo }}</h2>
+        <p class="intro-datos">{{ td.bloqueIntro }}</p>
+        <div class="rejilla-datos">
+          <TarjetaDatos
+            v-for="c in tarjetasDatos"
+            :key="c.id"
+            :logo="c.logo"
+            :nombre="c.nombre"
+            :descripcion="c.descripcion"
+            :motores="c.motores"
+            :accion-tipo="c.accionTipo"
+            :accion-etiqueta="c.accionEtiqueta"
+            :aviso="c.aviso"
+            :ocupado="c.ocupado"
+            :servicio="c.servicio"
+            :version="c.version"
+            @accion="accionTarjeta(c.id)"
+          />
+        </div>
+      </section>
+
       <!-- Q10: algo que casi nunca hace falta va plegado, con su resumen de una línea. -->
       <SeccionPlegable
         v-if="basesConInstantaneas.length"
@@ -969,6 +1297,22 @@ const textoSinMotor = computed(() =>
       :tabla-inicial="tablaEsquema"
       :desde-diagrama="esquemaDesdeDiagrama"
       @volver-al-diagrama="volverAlDiagrama"
+    />
+    <DialogoExplorador
+      v-if="motorSql"
+      v-model:show="dlgExplorador"
+      :motor="motorSql"
+      :objetivo="bd.objetivo(motorSql) as ObjetivoSqlIpc"
+      :base="baseElegida"
+      :nombre="nombre(motorSql)"
+    />
+    <DialogoPgAdmin
+      v-if="activo === 'postgresql'"
+      v-model:show="dlgPgAdmin"
+      :motor="bd.objetivo('postgresql') as ObjetivoSqlIpc"
+      :modo="modoPgAdmin"
+      :version="pgAdmin?.version ?? null"
+      @reparado="cargarPgAdmin"
     />
     <DialogoDiagrama
       v-if="motorSql"
@@ -1131,6 +1475,19 @@ const textoSinMotor = computed(() =>
   gap: 6px;
 }
 /* Las instantáneas huérfanas van tras la tabla de bases o el aviso de motor apagado: nunca pegadas. */
+.bloque-datos {
+  margin-top: 24px;
+}
+.intro-datos {
+  margin: 4px 0 12px;
+  font-size: 13px;
+  color: var(--wc-texto-secundario);
+}
+.rejilla-datos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 12px;
+}
 .bloque-plegable {
   margin-top: var(--wc-esp-4);
 }

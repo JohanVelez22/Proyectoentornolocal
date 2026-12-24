@@ -732,6 +732,8 @@ export const ruExtra: TextosParciales = {
       'bd.explorador_filtro_no_valido': 'Фильтр или порядок сортировки недействительны.',
       'bd.explorador_sql_vacio': 'Введите запрос.',
       'bd.explorador_una_sentencia': 'Выполняйте по одной инструкции за одну запись.',
+      'bd.pgadmin_no_disponible': 'pgAdmin нельзя открыть отсюда.',
+      'herramienta.dbeaver_no_disponible': 'DBeaver нельзя открыть отсюда.',
       'bd.esquema_base_no_existe': 'Такой базы данных нет на этом сервере.',
       'bd.esquema_motor_no_soportado':
         'Просмотр схемы предназначен для MySQL, MariaDB и PostgreSQL.',

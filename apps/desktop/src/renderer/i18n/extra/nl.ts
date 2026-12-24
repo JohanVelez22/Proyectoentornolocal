@@ -751,6 +751,8 @@ export const nlExtra: TextosParciales = {
       'bd.explorador_filtro_no_valido': 'Het filter of de sortering is ongeldig.',
       'bd.explorador_sql_vacio': 'Typ een query.',
       'bd.explorador_una_sentencia': 'Voer één instructie per schrijfbewerking uit.',
+      'bd.pgadmin_no_disponible': 'pgAdmin kan hier niet worden geopend.',
+      'herramienta.dbeaver_no_disponible': 'DBeaver kan hier niet worden geopend.',
       'bd.esquema_base_no_existe': 'De database bestaat niet op die server.',
       'bd.esquema_motor_no_soportado': 'De schemaweergave is voor MySQL, MariaDB en PostgreSQL.',
       'bd.esquema_lectura_fallo':

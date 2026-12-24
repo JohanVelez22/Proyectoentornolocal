@@ -1,0 +1,51 @@
+/* Textos del explorador de datos (R23). Generado; editar con cuidado. */
+export const r23Es = {
+  explorador: {
+    boton: 'Explorar datos',
+    titulo: 'Explorar datos',
+    intro:
+      'Mire y consulte los datos de esta base. La lectura va en solo lectura; una escritura pide confirmación.',
+    cargando: 'Cargando…',
+    error: 'No se pudieron leer los datos. Compruebe que el servidor está encendido.',
+    reintentar: 'Reintentar',
+    vacioTitulo: 'Sin tablas',
+    vacioTexto: 'Esta base no tiene tablas que explorar.',
+    buscar: 'Buscar tabla',
+    tablas: 'Tablas: {n}',
+    sinResultados: 'Sin resultados',
+    elegir: 'Elija una tabla',
+    tabDatos: 'Datos',
+    tabSql: 'Consulta SQL',
+    filtros: 'Filtros',
+    anadirFiltro: 'Añadir filtro',
+    valor: 'Valor',
+    aplicar: 'Aplicar',
+    limpiar: 'Limpiar',
+    opContiene: 'contiene',
+    opVacio: 'está vacío',
+    opNoVacio: 'no está vacío',
+    anterior: 'Anterior',
+    siguiente: 'Siguiente',
+    pagina: 'Página {n}',
+    sinFilas: 'No hay filas.',
+    nulo: '(vacío)',
+    lectura: 'Solo lectura',
+    escritura: 'Permitir escritura',
+    ayudaEscritura:
+      'Con la escritura activada, una sentencia que cambie datos pedirá confirmación en una ventana del sistema.',
+    ayudaLectura: 'El modo de solo lectura protege los datos, no la configuración del servidor.',
+    editorPlaceholder: 'SELECT * FROM …',
+    ejecutar: 'Ejecutar',
+    atajo: 'Ctrl+Intro',
+    devueltas: '{n} fila(s)',
+    truncado: 'Se muestran las primeras {n} filas.',
+    sinResultadosSql: 'La consulta no devolvió filas.',
+    aplicada: 'Cambios aplicados ({n} fila(s)).',
+    cancelada: 'No se aplicó: los cambios se deshicieron.',
+    copiar: 'Copiar',
+    copiado: 'Copiado',
+  },
+};
+
+/** Forma de los textos del explorador de datos; los demás idiomas la cumplen. */
+export type TextosR23 = typeof r23Es;

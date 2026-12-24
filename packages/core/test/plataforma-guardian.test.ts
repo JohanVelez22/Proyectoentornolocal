@@ -58,6 +58,24 @@ const EXCEPCIONES_LINEA: { archivo: string; patron: string; linea: string; motiv
     linea: 'const ordenes = /^(?:sh|bash|zsh|shell|console|ps1?|powershell|pwsh|bat|batch|cmd)$/i;',
     motivo: 'Etiqueta de lenguaje de un bloque de código Markdown; no ejecuta nada.',
   },
+  {
+    archivo: 'bd/pgadmin.ts',
+    patron: "nombre '.exe'",
+    linea: "exe: path.join(runtime, 'pgAdmin4.exe'),",
+    motivo:
+      'Solo NOMBRA el ejecutable de pgAdmin en Windows para armar su ruta; la rama es de la capa ' +
+      'de arriba (recibe el sistema), no detecta nada ni abre procesos. pgAdmin solo viene en el ' +
+      'paquete de Windows de PostgreSQL.',
+  },
+  {
+    archivo: 'herramientas/dbeaver.ts',
+    patron: "nombre '.exe'",
+    linea: "export const EXE_DBEAVER_WIN = 'dbeaver.exe';",
+    motivo:
+      'Solo NOMBRA el ejecutable de DBeaver en Windows para armar su ruta; el estado recibe el ' +
+      'sistema como parámetro, no detecta nada ni abre procesos. DBeaver portátil solo se instala ' +
+      'desde el catálogo en Windows.',
+  },
 ];
 
 export function lineaPermitida(archivo: string, patron: string, linea: string): boolean {
