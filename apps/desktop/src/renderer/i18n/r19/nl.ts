@@ -237,6 +237,29 @@ export const r19Nl: TextosR19 = {
     errorComprobar: 'Kan het project niet controleren',
     reparando: 'Bezig met repareren…',
     nadaQueReparar: 'Er was niets te repareren: het project heeft al wat het nodig heeft.',
+    informe: {
+      titulo: 'Herstelrapport',
+      intro: 'Dit vond „Alles repareren” en dit deed het, stap voor stap.',
+      hecho: {
+        instalar: (x: string) => `${x} ontbrak: het is geïnstalleerd.`,
+        configuracion: 'De Nginx-configuratie van uw sites is opnieuw gemaakt.',
+        encender: (x: string) => `${x} stond uit: het is gestart.`,
+        proceso: (x: string) => `${x} was gestopt: het is opnieuw gestart.`,
+      },
+      fallo: {
+        instalar: (x: string) => `${x} ontbreekt en kon niet worden geïnstalleerd.`,
+        configuracion: 'De Nginx-configuratie kon niet opnieuw worden gemaakt.',
+        encender: (x: string) => `${x} staat uit en kon niet worden gestart.`,
+        proceso: (x: string) => `${x} is gestopt en kon niet worden gestart.`,
+      },
+      abre: (x: string) => `Resultaat: het project opent nu op ${x}`,
+      noAbre: 'Resultaat: iets houdt het openen nog tegen:',
+      puertoAjeno:
+        'Herstellen sluit geen programma’s buiten WolfCore: sluit het zelf of wijzig de poort in Instellingen.',
+      entendido: 'Begrepen',
+      copiar: 'Rapport kopiëren',
+      copiado: 'Rapport gekopieerd',
+    },
     hecho: 'Dit is er gedaan:',
     pasos: {
       instalar: 'Geïnstalleerd',

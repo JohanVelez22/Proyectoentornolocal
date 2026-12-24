@@ -233,6 +233,29 @@ export const r19Ja: TextosR19 = {
     errorComprobar: 'プロジェクトを確認できませんでした',
     reparando: '修復中…',
     nadaQueReparar: '修復するものはありませんでした。プロジェクトに必要なものはそろっています。',
+    informe: {
+      titulo: '修復レポート',
+      intro: '「すべて修復」が見つけたことと行ったことを順に示します。',
+      hecho: {
+        instalar: (x: string) => `${x} がありませんでした：インストールしました。`,
+        configuracion: 'サイトの Nginx 設定を作り直しました。',
+        encender: (x: string) => `${x} が停止していました：起動しました。`,
+        proceso: (x: string) => `${x} が止まっていました：再起動しました。`,
+      },
+      fallo: {
+        instalar: (x: string) => `${x} がなく、インストールできませんでした。`,
+        configuracion: 'Nginx の設定を作り直せませんでした。',
+        encender: (x: string) => `${x} が停止しており、起動できませんでした。`,
+        proceso: (x: string) => `${x} が止まっており、起動できませんでした。`,
+      },
+      abre: (x: string) => `結果：プロジェクトは ${x} で開けます`,
+      noAbre: '結果：まだ開けない原因があります：',
+      puertoAjeno:
+        '修復は WolfCore 以外のプログラムを閉じません。ご自身で閉じるか、設定でポートを変更してください。',
+      entendido: '了解',
+      copiar: 'レポートをコピー',
+      copiado: 'レポートをコピーしました',
+    },
     hecho: '実行した内容:',
     pasos: {
       instalar: 'インストール済み',

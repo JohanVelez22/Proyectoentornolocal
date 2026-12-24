@@ -233,6 +233,29 @@ export const r19En: TextosR19 = {
     errorComprobar: "Couldn't check the project",
     reparando: 'Repairing…',
     nadaQueReparar: 'There was nothing to repair: the project already has what it needs.',
+    informe: {
+      titulo: 'Repair report',
+      intro: 'This is what “Repair all” found and what it did, step by step.',
+      hecho: {
+        instalar: (x: string) => `${x} was missing: it was installed.`,
+        configuracion: 'The Nginx configuration of your sites was rebuilt.',
+        encender: (x: string) => `${x} was off: it was started.`,
+        proceso: (x: string) => `${x} was stopped: it was started again.`,
+      },
+      fallo: {
+        instalar: (x: string) => `${x} is missing and could not be installed.`,
+        configuracion: 'The Nginx configuration could not be rebuilt.',
+        encender: (x: string) => `${x} is off and could not be started.`,
+        proceso: (x: string) => `${x} is stopped and could not be started.`,
+      },
+      abre: (x: string) => `Result: the project now opens at ${x}`,
+      noAbre: 'Result: something still keeps it from opening:',
+      puertoAjeno:
+        'Repair does not close programs outside WolfCore: close it yourself or change the port in Settings.',
+      entendido: 'Got it',
+      copiar: 'Copy report',
+      copiado: 'Report copied',
+    },
     hecho: 'This is what was done:',
     pasos: {
       instalar: 'Installed',

@@ -235,6 +235,29 @@ export const r19Pl: TextosR19 = {
     errorComprobar: 'Nie udało się sprawdzić projektu',
     reparando: 'Naprawianie…',
     nadaQueReparar: 'Nie było nic do naprawienia: projekt ma już to, czego potrzebuje.',
+    informe: {
+      titulo: 'Raport z naprawy',
+      intro: 'Oto co znalazło „Napraw wszystko” i co zrobiło, krok po kroku.',
+      hecho: {
+        instalar: (x: string) => `Brakowało ${x}: zainstalowano.`,
+        configuracion: 'Odtworzono konfigurację Nginx Twoich witryn.',
+        encender: (x: string) => `${x} był wyłączony: uruchomiono.`,
+        proceso: (x: string) => `${x} był zatrzymany: uruchomiono ponownie.`,
+      },
+      fallo: {
+        instalar: (x: string) => `Brakuje ${x} i nie udało się zainstalować.`,
+        configuracion: 'Nie udało się odtworzyć konfiguracji Nginx.',
+        encender: (x: string) => `${x} jest wyłączony i nie udało się go uruchomić.`,
+        proceso: (x: string) => `${x} jest zatrzymany i nie udało się go uruchomić.`,
+      },
+      abre: (x: string) => `Wynik: projekt otwiera się teraz pod ${x}`,
+      noAbre: 'Wynik: coś nadal blokuje otwarcie:',
+      puertoAjeno:
+        'Naprawa nie zamyka programów spoza WolfCore: zamknij go sam lub zmień port w Ustawieniach.',
+      entendido: 'Rozumiem',
+      copiar: 'Kopiuj raport',
+      copiado: 'Skopiowano raport',
+    },
     hecho: 'Oto co zrobiono:',
     pasos: {
       instalar: 'Zainstalowano',

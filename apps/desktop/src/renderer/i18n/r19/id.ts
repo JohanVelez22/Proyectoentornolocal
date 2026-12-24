@@ -232,6 +232,29 @@ export const r19Id: TextosR19 = {
     errorComprobar: 'Tidak dapat memeriksa proyek',
     reparando: 'Memperbaiki…',
     nadaQueReparar: 'Tidak ada yang perlu diperbaiki: proyek sudah punya yang dibutuhkan.',
+    informe: {
+      titulo: 'Laporan perbaikan',
+      intro: 'Inilah yang ditemukan «Perbaiki semua» dan yang dilakukannya, langkah demi langkah.',
+      hecho: {
+        instalar: (x: string) => `${x} belum ada: sudah dipasang.`,
+        configuracion: 'Konfigurasi Nginx situs Anda dibuat ulang.',
+        encender: (x: string) => `${x} mati: sudah dinyalakan.`,
+        proceso: (x: string) => `${x} berhenti: sudah dijalankan lagi.`,
+      },
+      fallo: {
+        instalar: (x: string) => `${x} belum ada dan tidak bisa dipasang.`,
+        configuracion: 'Konfigurasi Nginx tidak bisa dibuat ulang.',
+        encender: (x: string) => `${x} mati dan tidak bisa dinyalakan.`,
+        proceso: (x: string) => `${x} berhenti dan tidak bisa dijalankan.`,
+      },
+      abre: (x: string) => `Hasil: proyek kini terbuka di ${x}`,
+      noAbre: 'Hasil: masih ada yang menghalangi proyek terbuka:',
+      puertoAjeno:
+        'Perbaikan tidak menutup program di luar WolfCore: tutup sendiri atau ganti port di Pengaturan.',
+      entendido: 'Mengerti',
+      copiar: 'Salin laporan',
+      copiado: 'Laporan disalin',
+    },
     hecho: 'Inilah yang dilakukan:',
     pasos: {
       instalar: 'Terpasang',

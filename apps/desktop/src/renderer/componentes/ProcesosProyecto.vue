@@ -27,7 +27,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { EstadoProcesoPublico, ResultadoAplicar, Sitio } from '../../shared/api';
 import { api, plano } from '../api';
 import { mensajeDeError, useAccion } from '../composables/useAccion';
-import { resumenReparacion } from '../utilidades/aperturaSitio';
+import { mostrarInformeReparacion } from '../utilidades/mostrarInformeReparacion';
 import { textos } from '../i18n';
 import {
   conProceso,
@@ -66,15 +66,8 @@ const textoMensaje = (m: string): string => (m === MENSAJE_TERMINADO ? t.termina
 async function repararProceso(): Promise<void> {
   const r = await ejecutar('reparar', () => api().primerosPasos.reparar(props.sitio.id));
   if (!r) return;
-  const fallidos = r.pasos.filter((x) => !x.ok);
-  if (fallidos.length) {
-    message.error(
-      fallidos.map((x) => `${x.nombre}: ${x.error ? mensajeDeError(x.error) : ''}`).join(' · '),
-      { duration: 10000 },
-    );
-  } else {
-    message.success(resumenReparacion(r.pasos), { duration: 6000 });
-  }
+  // Un informe con lo que encontró, lo que hizo y lo que falló, para que se entienda qué pasaba.
+  mostrarInformeReparacion(dialog, r);
 }
 
 const dialog = useDialog();

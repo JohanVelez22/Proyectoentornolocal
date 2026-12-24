@@ -221,6 +221,28 @@ export const r19Zh: TextosR19 = {
     errorComprobar: '无法检查项目',
     reparando: '正在修复…',
     nadaQueReparar: '没有需要修复的内容：项目已具备所需的一切。',
+    informe: {
+      titulo: '修复报告',
+      intro: '以下是「全部修复」发现的问题和逐步所做的处理。',
+      hecho: {
+        instalar: (x: string) => `缺少 ${x}：已安装。`,
+        configuracion: '已重新生成站点的 Nginx 配置。',
+        encender: (x: string) => `${x} 未运行：已启动。`,
+        proceso: (x: string) => `${x} 已停止：已重新启动。`,
+      },
+      fallo: {
+        instalar: (x: string) => `缺少 ${x}，且无法安装。`,
+        configuracion: '无法重新生成 Nginx 配置。',
+        encender: (x: string) => `${x} 未运行，且无法启动。`,
+        proceso: (x: string) => `${x} 已停止，且无法启动。`,
+      },
+      abre: (x: string) => `结果：项目现在可在 ${x} 打开`,
+      noAbre: '结果：仍有问题阻止打开：',
+      puertoAjeno: '修复不会关闭 WolfCore 以外的程序：请自行关闭，或在设置中更改端口。',
+      entendido: '知道了',
+      copiar: '复制报告',
+      copiado: '报告已复制',
+    },
     hecho: '已完成以下操作：',
     pasos: {
       instalar: '已安装',

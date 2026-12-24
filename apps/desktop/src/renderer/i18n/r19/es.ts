@@ -232,6 +232,29 @@ export const r19Es = {
     errorComprobar: 'No se pudo comprobar el proyecto',
     reparando: 'Reparando…',
     nadaQueReparar: 'No había nada que reparar: el proyecto ya tiene lo que necesita.',
+    informe: {
+      titulo: 'Informe de la reparación',
+      intro: 'Esto es lo que encontró «Reparar todo» y lo que hizo, paso a paso.',
+      hecho: {
+        instalar: (x: string) => `Faltaba ${x}: se instaló.`,
+        configuracion: 'Se rehízo la configuración de Nginx de sus sitios.',
+        encender: (x: string) => `${x} estaba apagado: se encendió.`,
+        proceso: (x: string) => `${x} estaba detenido: se volvió a iniciar.`,
+      },
+      fallo: {
+        instalar: (x: string) => `Falta ${x} y no se pudo instalar.`,
+        configuracion: 'No se pudo rehacer la configuración de Nginx.',
+        encender: (x: string) => `${x} está apagado y no se pudo encender.`,
+        proceso: (x: string) => `${x} está detenido y no se pudo iniciar.`,
+      },
+      abre: (x: string) => `Resultado: el proyecto ya abre en ${x}`,
+      noAbre: 'Resultado: todavía hay algo que impide abrirlo:',
+      puertoAjeno:
+        'Reparar no cierra programas ajenos a WolfCore: ciérrelo usted o cambie el puerto en Ajustes.',
+      entendido: 'Entendido',
+      copiar: 'Copiar informe',
+      copiado: 'Informe copiado',
+    },
     hecho: 'Esto es lo que se hizo:',
     pasos: {
       instalar: 'Instalado',

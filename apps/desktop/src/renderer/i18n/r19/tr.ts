@@ -233,6 +233,29 @@ export const r19Tr: TextosR19 = {
     errorComprobar: 'Proje kontrol edilemedi',
     reparando: 'Onarılıyor…',
     nadaQueReparar: 'Onarılacak bir şey yoktu: projede ihtiyaç duyduğu her şey var.',
+    informe: {
+      titulo: 'Onarım raporu',
+      intro: '«Tümünü onar» işte bunları buldu ve adım adım şunları yaptı.',
+      hecho: {
+        instalar: (x: string) => `${x} eksikti: kuruldu.`,
+        configuracion: 'Sitelerinizin Nginx yapılandırması yeniden oluşturuldu.',
+        encender: (x: string) => `${x} kapalıydı: başlatıldı.`,
+        proceso: (x: string) => `${x} durmuştu: yeniden başlatıldı.`,
+      },
+      fallo: {
+        instalar: (x: string) => `${x} eksik ve kurulamadı.`,
+        configuracion: 'Nginx yapılandırması yeniden oluşturulamadı.',
+        encender: (x: string) => `${x} kapalı ve başlatılamadı.`,
+        proceso: (x: string) => `${x} durmuş ve başlatılamadı.`,
+      },
+      abre: (x: string) => `Sonuç: proje artık ${x} adresinde açılıyor`,
+      noAbre: 'Sonuç: açılmasını hâlâ engelleyen bir şey var:',
+      puertoAjeno:
+        'Onarım, WolfCore dışındaki programları kapatmaz: kendiniz kapatın ya da Ayarlar’dan bağlantı noktasını değiştirin.',
+      entendido: 'Anladım',
+      copiar: 'Raporu kopyala',
+      copiado: 'Rapor kopyalandı',
+    },
     hecho: 'Yapılanlar:',
     pasos: {
       instalar: 'Kuruldu',

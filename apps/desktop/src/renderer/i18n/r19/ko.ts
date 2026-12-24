@@ -230,6 +230,29 @@ export const r19Ko: TextosR19 = {
     errorComprobar: '프로젝트를 확인하지 못했습니다',
     reparando: '복구 중…',
     nadaQueReparar: '복구할 것이 없었습니다. 프로젝트에 필요한 것이 이미 있습니다.',
+    informe: {
+      titulo: '복구 보고서',
+      intro: '「모두 복구」가 찾은 문제와 한 일을 단계별로 보여 줍니다.',
+      hecho: {
+        instalar: (x: string) => `${x}이(가) 없었습니다: 설치했습니다.`,
+        configuracion: '사이트의 Nginx 설정을 다시 만들었습니다.',
+        encender: (x: string) => `${x}이(가) 꺼져 있었습니다: 켰습니다.`,
+        proceso: (x: string) => `${x}이(가) 멈춰 있었습니다: 다시 시작했습니다.`,
+      },
+      fallo: {
+        instalar: (x: string) => `${x}이(가) 없고 설치하지 못했습니다.`,
+        configuracion: 'Nginx 설정을 다시 만들지 못했습니다.',
+        encender: (x: string) => `${x}이(가) 꺼져 있고 켜지 못했습니다.`,
+        proceso: (x: string) => `${x}이(가) 멈춰 있고 시작하지 못했습니다.`,
+      },
+      abre: (x: string) => `결과: 이제 ${x}에서 프로젝트가 열립니다`,
+      noAbre: '결과: 아직 열리지 않게 막는 것이 있습니다:',
+      puertoAjeno:
+        '복구는 WolfCore 밖의 프로그램을 닫지 않습니다. 직접 닫거나 설정에서 포트를 바꾸세요.',
+      entendido: '확인',
+      copiar: '보고서 복사',
+      copiado: '보고서를 복사했습니다',
+    },
     hecho: '수행한 작업:',
     pasos: {
       instalar: '설치됨',

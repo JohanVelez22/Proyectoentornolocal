@@ -12,7 +12,7 @@ import {
   DownloadOutline,
   GitCompareOutline,
 } from '@vicons/ionicons5';
-import { NAlert, NButton, NIcon, useMessage } from 'naive-ui';
+import { NAlert, NButton, NIcon, useDialog, useMessage } from 'naive-ui';
 import type { RuntimesProyecto, TipoRuntime } from '@pel/core';
 import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
@@ -22,6 +22,7 @@ import { mensajeDeError, useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
 import { nombreServicio, resumenReparacion } from '../utilidades/aperturaSitio';
 import { destinoVersion } from '../utilidades/foco';
+import { mostrarInformeReparacion } from '../utilidades/mostrarInformeReparacion';
 import BotonConMotivo from './comun/BotonConMotivo.vue';
 import Desplegable from './Desplegable.vue';
 
@@ -34,6 +35,7 @@ const emit = defineEmits<{ aplicado: [r: ResultadoAplicar]; cambiado: [] }>();
 
 const t = textos.r19.versiones;
 const message = useMessage();
+const dialog = useDialog();
 const router = useRouter();
 const { ejecutar, ocupado } = useAccion();
 
@@ -208,6 +210,8 @@ async function reparar(): Promise<void> {
   } else {
     error.value =
       fallidos.map((p) => `${p.nombre}: ${p.error?.mensaje ?? ''}`).join(' · ') || t.fallo;
+    // Qué encontró, qué hizo y qué falló, paso a paso.
+    mostrarInformeReparacion(dialog, r);
   }
 }
 
