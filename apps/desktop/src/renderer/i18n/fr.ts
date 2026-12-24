@@ -1139,6 +1139,14 @@ export const fr: Textos = {
         'Le visualiseur de schéma est destiné à MySQL, MariaDB et PostgreSQL.',
       'bd.esquema_lectura_fallo':
         'Impossible de lire le schéma de la base. Vérifiez que le serveur est démarré.',
+      'bd.explorador_motor_no_soportado':
+        "L'explorateur de données est pour MySQL, MariaDB et PostgreSQL.",
+      'bd.explorador_base_no_existe': "La base n'existe pas sur ce serveur.",
+      'bd.explorador_tabla_no_valida': 'Choisissez une table à explorer.',
+      'bd.explorador_tabla_no_existe': "La table n'existe pas dans cette base.",
+      'bd.explorador_filtro_no_valido': "Le filtre ou le tri n'est pas valide.",
+      'bd.explorador_sql_vacio': 'Saisissez une requête.',
+      'bd.explorador_una_sentencia': 'Exécutez une seule instruction par écriture.',
       'perfiles.destino_invalido': 'Choisissez où enregistrer le profil (un fichier .wolfperfil).',
       'perfiles.frase_debil': 'La phrase de la CA doit comporter au moins {minimo} caractères.',
       'respaldo_nube.carpeta_invalida':

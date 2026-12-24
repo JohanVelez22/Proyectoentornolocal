@@ -734,6 +734,14 @@ export const itExtra: TextosParciales = {
         'Lo spegnimento automatico deve essere tra {min} e {max} minuti.',
       'bd.registro_fallo':
         'Impossibile leggere o cambiare il registro delle query. Controlla che il server sia acceso.',
+      'bd.explorador_motor_no_soportado':
+        "L'esploratore di dati è per MySQL, MariaDB e PostgreSQL.",
+      'bd.explorador_base_no_existe': 'Il database non esiste su quel server.',
+      'bd.explorador_tabla_no_valida': 'Scegli una tabella da esplorare.',
+      'bd.explorador_tabla_no_existe': 'La tabella non esiste in quel database.',
+      'bd.explorador_filtro_no_valido': "Il filtro o l'ordinamento non è valido.",
+      'bd.explorador_sql_vacio': 'Scrivi una query.',
+      'bd.explorador_una_sentencia': 'Esegui una sola istruzione per ogni scrittura.',
       'bd.esquema_base_no_existe': 'Il database non esiste su quel server.',
       'bd.esquema_motor_no_soportado':
         'Il visualizzatore dello schema è per MySQL, MariaDB e PostgreSQL.',

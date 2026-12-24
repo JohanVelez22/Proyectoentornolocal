@@ -724,6 +724,14 @@ export const ruExtra: TextosParciales = {
       'bd.registro_minutos_invalidos': 'Автоотключение должно быть от {min} до {max} минут.',
       'bd.registro_fallo':
         'Не удалось прочитать или изменить журнал запросов. Проверьте, что сервер запущен.',
+      'bd.explorador_motor_no_soportado':
+        'Обозреватель данных работает с MySQL, MariaDB и PostgreSQL.',
+      'bd.explorador_base_no_existe': 'База данных не существует на этом сервере.',
+      'bd.explorador_tabla_no_valida': 'Выберите таблицу для просмотра.',
+      'bd.explorador_tabla_no_existe': 'Таблица не существует в этой базе данных.',
+      'bd.explorador_filtro_no_valido': 'Фильтр или порядок сортировки недействительны.',
+      'bd.explorador_sql_vacio': 'Введите запрос.',
+      'bd.explorador_una_sentencia': 'Выполняйте по одной инструкции за одну запись.',
       'bd.esquema_base_no_existe': 'Такой базы данных нет на этом сервере.',
       'bd.esquema_motor_no_soportado':
         'Просмотр схемы предназначен для MySQL, MariaDB и PostgreSQL.',

@@ -698,6 +698,92 @@ CREATE MATERIALIZED VIEW public.resumen AS SELECT public.anotar('materializada')
         },
         LARGO,
       );
+
+      it(
+        'el explorador en modo lectura rechaza escrituras y multisentencia, y los datos quedan intactos',
+        async () => {
+          await a.bd.crear('postgresql', 'explorar', {});
+          await conPg(a, 'explorar', (q) =>
+            q(
+              "CREATE TABLE t (id int primary key, nombre text); INSERT INTO t VALUES (1, 'ana'), (2, 'luis')",
+            ),
+          );
+          // Lectura normal: funciona.
+          const filas = await a.bd.exploradorFilas('postgresql', 'explorar', {
+            tabla: 't',
+            orden: [{ columna: 'id' }],
+          });
+          expect(filas.filas).toEqual([
+            { id: 1, nombre: 'ana' },
+            { id: 2, nombre: 'luis' },
+          ]);
+          const consulta = await a.bd.exploradorConsulta(
+            'postgresql',
+            'explorar',
+            'SELECT nombre FROM t ORDER BY id',
+          );
+          expect(consulta.filas).toEqual([{ nombre: 'ana' }, { nombre: 'luis' }]);
+          // Multisentencia con un DROP: la rechaza el servidor (transacción de solo lectura).
+          await expect(
+            a.bd.exploradorConsulta('postgresql', 'explorar', 'SELECT 1; DROP TABLE t'),
+          ).rejects.toThrow();
+          // CTE que escribe: también la rechaza.
+          await expect(
+            a.bd.exploradorConsulta(
+              'postgresql',
+              'explorar',
+              'WITH d AS (DELETE FROM t RETURNING *) SELECT * FROM d',
+            ),
+          ).rejects.toThrow();
+          // La tabla y sus filas siguen intactas.
+          expect(await conPg(a, 'explorar', (q) => q('SELECT count(*)::int AS n FROM t'))).toEqual([
+            { n: 2 },
+          ]);
+
+          // Escritura: sin confirmar se deshace; al confirmar se aplica.
+          let permitir = false;
+          const bdW = new BasesDeDatos({
+            servicios: {
+              estados: () =>
+                Promise.resolve([
+                  {
+                    id: 'postgresql',
+                    nombre: 'postgresql',
+                    version: b.version,
+                    estado: 'encendido',
+                    puertos: [a.puerto],
+                    pid: null,
+                  },
+                ]),
+            },
+            credenciales: { leer: () => Promise.resolve({ clave: CLAVE_ADMIN }) } as never,
+            rutas: new RutasPrueba(path.join(a.raiz, 'wolf')),
+            exec: ejecutorPorDefecto,
+            confirmarEscritura: () => Promise.resolve(permitir),
+          });
+          const noAplica = await bdW.exploradorEscritura(
+            'postgresql',
+            'explorar',
+            'DELETE FROM t WHERE id = 1',
+          );
+          expect(noAplica.aplicado).toBe(false);
+          expect(noAplica.filasAfectadas).toBe(1);
+          expect(await conPg(a, 'explorar', (q) => q('SELECT count(*)::int AS n FROM t'))).toEqual([
+            { n: 2 },
+          ]);
+          permitir = true;
+          const aplica = await bdW.exploradorEscritura(
+            'postgresql',
+            'explorar',
+            'DELETE FROM t WHERE id = 1',
+          );
+          expect(aplica.aplicado).toBe(true);
+          expect(await conPg(a, 'explorar', (q) => q('SELECT count(*)::int AS n FROM t'))).toEqual([
+            { n: 1 },
+          ]);
+        },
+        LARGO,
+      );
     });
   }
 }
@@ -1113,6 +1199,62 @@ function suiteMysql(v: 'mysql' | 'mariadb'): void {
         );
         await d.bd.crear(v, 'ajena', { usuario: 'app_ajena', clave: CLAVE_PROYECTO });
         expect(await usoProyectoMy(d, 'ajena', 'app_ajena')).toEqual([]);
+      },
+      LARGO,
+    );
+
+    it(
+      'el explorador en modo lectura rechaza escrituras y multisentencia, y los datos quedan intactos',
+      async () => {
+        await conMy(a, undefined, (q) => q('CREATE DATABASE explorar CHARACTER SET utf8mb4'));
+        await conMy(a, 'explorar', (q) =>
+          q('CREATE TABLE t (id int primary key, nombre varchar(20))'),
+        );
+        await conMy(a, 'explorar', (q) => q("INSERT INTO t VALUES (1,'ana'),(2,'luis')"));
+        const cuenta = async (): Promise<number> =>
+          Number((await conMy(a, 'explorar', (q) => q('SELECT count(*) AS n FROM t')))[0]!.n);
+
+        const filas = await a.bd.exploradorFilas(v, 'explorar', {
+          tabla: 't',
+          orden: [{ columna: 'id' }],
+        });
+        expect(filas.filas.map((f) => f.nombre)).toEqual(['ana', 'luis']);
+        // Multisentencia (mysql2 no admite varias sentencias) y CTE con escritura: rechazadas.
+        await expect(
+          a.bd.exploradorConsulta(v, 'explorar', 'SELECT 1; DROP TABLE t'),
+        ).rejects.toThrow();
+        await expect(
+          a.bd.exploradorConsulta(v, 'explorar', 'WITH d AS (DELETE FROM t) SELECT 1'),
+        ).rejects.toThrow();
+        expect(await cuenta()).toBe(2);
+
+        let permitir = false;
+        const bdW = new BasesDeDatos({
+          servicios: {
+            estados: () =>
+              Promise.resolve([
+                {
+                  id: v,
+                  nombre: v,
+                  version: b.version,
+                  estado: 'encendido',
+                  puertos: [a.puerto],
+                  pid: null,
+                },
+              ]),
+          },
+          credenciales: { leer: () => Promise.resolve({ clave: CLAVE_ADMIN }) } as never,
+          rutas: new RutasPrueba(path.join(a.raiz, 'wolf')),
+          exec: ejecutorPorDefecto,
+          confirmarEscritura: () => Promise.resolve(permitir),
+        });
+        const noAplica = await bdW.exploradorEscritura(v, 'explorar', 'DELETE FROM t WHERE id = 1');
+        expect(noAplica.aplicado).toBe(false);
+        expect(await cuenta()).toBe(2);
+        permitir = true;
+        const aplica = await bdW.exploradorEscritura(v, 'explorar', 'DELETE FROM t WHERE id = 1');
+        expect(aplica.aplicado).toBe(true);
+        expect(await cuenta()).toBe(1);
       },
       LARGO,
     );

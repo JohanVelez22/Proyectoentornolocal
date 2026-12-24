@@ -1074,6 +1074,13 @@ export const en: Textos = {
       'bd.esquema_motor_no_soportado': 'The schema viewer is for MySQL, MariaDB and PostgreSQL.',
       'bd.esquema_lectura_fallo':
         'The database schema could not be read. Check that the server is running.',
+      'bd.explorador_motor_no_soportado': 'The data explorer is for MySQL, MariaDB and PostgreSQL.',
+      'bd.explorador_base_no_existe': 'The database does not exist on that server.',
+      'bd.explorador_tabla_no_valida': 'Choose a table to explore.',
+      'bd.explorador_tabla_no_existe': 'The table does not exist in that database.',
+      'bd.explorador_filtro_no_valido': 'The filter or sort order is not valid.',
+      'bd.explorador_sql_vacio': 'Type a query.',
+      'bd.explorador_una_sentencia': 'Run a single statement per write.',
       'perfiles.destino_invalido': 'Choose where to save the profile (a .wolfperfil file).',
       'perfiles.frase_debil': 'The CA passphrase must have at least {minimo} characters.',
       'respaldo_nube.carpeta_invalida':

@@ -41,7 +41,10 @@ export interface BasePostgres {
 
 /** Lo mínimo que se usa de un cliente `pg` (permite inyectar uno falso en pruebas). */
 export interface ConexionBajaPg {
-  query(sql: string, params?: unknown[]): Promise<{ rows: unknown[] }>;
+  query(
+    sql: string,
+    params?: unknown[],
+  ): Promise<{ rows: unknown[]; rowCount?: number | null; fields?: { name: string }[] }>;
   end(): Promise<void>;
   /** Avisa de errores asíncronos de la conexión (cierre por el administrador, red caída). */
   on?(evento: 'error', fn: (e: unknown) => void): void;
@@ -280,6 +283,23 @@ export class ClientePostgres {
    */
   async consultar(sql: string, params: unknown[] = []): Promise<Record<string, unknown>[]> {
     return this.filas(sql, params);
+  }
+
+  /**
+   * Como `consultar`, pero además devuelve los nombres de las columnas (para la cabecera de una
+   * tabla aunque no haya filas) y cuántas filas tocó la sentencia (para avisar antes de confirmar
+   * una escritura). Lo usa el explorador de datos; el SQL lo arma quien llama de forma segura.
+   */
+  async consultarDetalle(
+    sql: string,
+    params: unknown[] = [],
+  ): Promise<{ filas: Record<string, unknown>[]; columnas: string[]; filasAfectadas: number }> {
+    const r = await (await this.conexion()).query(sql, params);
+    return {
+      filas: r.rows as Record<string, unknown>[],
+      columnas: (r.fields ?? []).map((f) => f.name),
+      filasAfectadas: typeof r.rowCount === 'number' ? r.rowCount : 0,
+    };
   }
 
   /** Abre una conexión breve a otra base con las mismas credenciales. */

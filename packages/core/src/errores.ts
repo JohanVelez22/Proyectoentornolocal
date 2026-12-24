@@ -825,6 +825,14 @@ export const PARAMETROS_ERROR = {
   'bd.esquema_base_no_existe': [],
   'bd.esquema_motor_no_soportado': [],
   'bd.esquema_lectura_fallo': [],
+  // explorador de datos (1.0.1)
+  'bd.explorador_motor_no_soportado': [],
+  'bd.explorador_base_no_existe': [],
+  'bd.explorador_tabla_no_valida': [],
+  'bd.explorador_tabla_no_existe': [],
+  'bd.explorador_filtro_no_valido': [],
+  'bd.explorador_sql_vacio': [],
+  'bd.explorador_una_sentencia': [],
   // perfiles del entorno (D26)
   'perfiles.destino_invalido': [],
   'perfiles.frase_debil': ['minimo'],

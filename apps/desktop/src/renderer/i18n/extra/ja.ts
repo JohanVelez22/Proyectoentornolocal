@@ -732,6 +732,14 @@ export const jaExtra: TextosParciales = {
       'bd.registro_minutos_invalidos': '自動停止は {min}〜{max} 分の範囲で指定してください。',
       'bd.registro_fallo':
         'クエリログを読み取れないか変更できませんでした。サーバーが起動しているか確認してください。',
+      'bd.explorador_motor_no_soportado':
+        'データエクスプローラーは MySQL、MariaDB、PostgreSQL に対応しています。',
+      'bd.explorador_base_no_existe': 'そのサーバーにデータベースが存在しません。',
+      'bd.explorador_tabla_no_valida': '参照するテーブルを選んでください。',
+      'bd.explorador_tabla_no_existe': 'そのデータベースにテーブルが存在しません。',
+      'bd.explorador_filtro_no_valido': 'フィルターまたは並び順が正しくありません。',
+      'bd.explorador_sql_vacio': 'クエリを入力してください。',
+      'bd.explorador_una_sentencia': '書き込みは1回につき1文だけ実行してください。',
       'bd.esquema_base_no_existe': 'そのサーバーにデータベースが存在しません。',
       'bd.esquema_motor_no_soportado': 'スキーマビューアーは MySQL、MariaDB、PostgreSQL 用です。',
       'bd.esquema_lectura_fallo':

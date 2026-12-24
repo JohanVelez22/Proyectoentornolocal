@@ -773,6 +773,14 @@ export const deExtra: TextosParciales = {
         'Die automatische Abschaltung muss zwischen {min} und {max} Minuten liegen.',
       'bd.registro_fallo':
         'Das Abfrageprotokoll konnte nicht gelesen oder geändert werden. Prüfen Sie, ob der Server läuft.',
+      'bd.explorador_motor_no_soportado':
+        'Der Datenexplorer ist für MySQL, MariaDB und PostgreSQL gedacht.',
+      'bd.explorador_base_no_existe': 'Die Datenbank existiert auf diesem Server nicht.',
+      'bd.explorador_tabla_no_valida': 'Wählen Sie eine Tabelle zum Erkunden.',
+      'bd.explorador_tabla_no_existe': 'Die Tabelle existiert in dieser Datenbank nicht.',
+      'bd.explorador_filtro_no_valido': 'Der Filter oder die Sortierung ist ungültig.',
+      'bd.explorador_sql_vacio': 'Geben Sie eine Abfrage ein.',
+      'bd.explorador_una_sentencia': 'Führen Sie pro Schreibvorgang nur eine Anweisung aus.',
       'bd.esquema_base_no_existe': 'Die Datenbank existiert auf diesem Server nicht.',
       'bd.esquema_motor_no_soportado':
         'Die Schema-Ansicht ist für MySQL, MariaDB und PostgreSQL gedacht.',

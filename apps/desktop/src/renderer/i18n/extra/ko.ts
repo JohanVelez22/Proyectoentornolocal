@@ -699,6 +699,14 @@ export const koExtra: TextosParciales = {
         'WolfCore Dev가 관리하는 서버에서만 사용할 수 있습니다. 외부 서버에서는 다른 프로그램의 설정을 바꾸게 됩니다.',
       'bd.registro_minutos_invalidos': '자동 끄기는 {min}분에서 {max}분 사이여야 합니다.',
       'bd.registro_fallo': '쿼리 로그를 읽거나 변경할 수 없습니다. 서버가 실행 중인지 확인하세요.',
+      'bd.explorador_motor_no_soportado':
+        '데이터 탐색기는 MySQL, MariaDB, PostgreSQL을 지원합니다.',
+      'bd.explorador_base_no_existe': '해당 서버에 데이터베이스가 없습니다.',
+      'bd.explorador_tabla_no_valida': '탐색할 테이블을 선택하세요.',
+      'bd.explorador_tabla_no_existe': '해당 데이터베이스에 테이블이 없습니다.',
+      'bd.explorador_filtro_no_valido': '필터 또는 정렬 순서가 올바르지 않습니다.',
+      'bd.explorador_sql_vacio': '쿼리를 입력하세요.',
+      'bd.explorador_una_sentencia': '쓰기당 하나의 문만 실행하세요.',
       'bd.esquema_base_no_existe': '해당 서버에 데이터베이스가 없습니다.',
       'bd.esquema_motor_no_soportado': '스키마 뷰어는 MySQL, MariaDB, PostgreSQL용입니다.',
       'bd.esquema_lectura_fallo':

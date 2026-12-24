@@ -1087,6 +1087,14 @@ export const es = {
       'bd.esquema_motor_no_soportado': 'El visor de esquema es para MySQL, MariaDB y PostgreSQL.',
       'bd.esquema_lectura_fallo':
         'No se pudo leer el esquema de la base. Compruebe que el servidor está encendido.',
+      'bd.explorador_motor_no_soportado':
+        'El explorador de datos es para MySQL, MariaDB y PostgreSQL.',
+      'bd.explorador_base_no_existe': 'La base no existe en ese servidor.',
+      'bd.explorador_tabla_no_valida': 'Falta la tabla a explorar.',
+      'bd.explorador_tabla_no_existe': 'La tabla no existe en esa base.',
+      'bd.explorador_filtro_no_valido': 'El filtro o el orden no son válidos.',
+      'bd.explorador_sql_vacio': 'Escriba una consulta.',
+      'bd.explorador_una_sentencia': 'Ejecute una sola sentencia por escritura.',
       'perfiles.destino_invalido': 'Elija dónde guardar el perfil (un archivo .wolfperfil).',
       'perfiles.frase_debil': 'La frase de la CA debe tener al menos {minimo} caracteres.',
       'respaldo_nube.carpeta_invalida':

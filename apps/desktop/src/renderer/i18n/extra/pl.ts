@@ -736,6 +736,14 @@ export const plExtra: TextosParciales = {
         'Automatyczne wyłączenie musi wynosić od {min} do {max} minut.',
       'bd.registro_fallo':
         'Nie udało się odczytać ani zmienić dziennika zapytań. Sprawdź, czy serwer działa.',
+      'bd.explorador_motor_no_soportado':
+        'Eksplorator danych działa z MySQL, MariaDB i PostgreSQL.',
+      'bd.explorador_base_no_existe': 'Baza danych nie istnieje na tym serwerze.',
+      'bd.explorador_tabla_no_valida': 'Wybierz tabelę do przeglądania.',
+      'bd.explorador_tabla_no_existe': 'Tabela nie istnieje w tej bazie danych.',
+      'bd.explorador_filtro_no_valido': 'Filtr lub sortowanie są nieprawidłowe.',
+      'bd.explorador_sql_vacio': 'Wpisz zapytanie.',
+      'bd.explorador_una_sentencia': 'Wykonuj jedną instrukcję na zapis.',
       'bd.esquema_base_no_existe': 'Ta baza danych nie istnieje na tym serwerze.',
       'bd.esquema_motor_no_soportado':
         'Podgląd schematu jest przeznaczony dla MySQL, MariaDB i PostgreSQL.',

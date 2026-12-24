@@ -700,6 +700,13 @@ export const trExtra: TextosParciales = {
         'Otomatik kapanma {min} ile {max} dakika arasında olmalıdır.',
       'bd.registro_fallo':
         'Sorgu günlüğü okunamadı veya değiştirilemedi. Sunucunun çalıştığını kontrol edin.',
+      'bd.explorador_motor_no_soportado': 'Veri gezgini MySQL, MariaDB ve PostgreSQL içindir.',
+      'bd.explorador_base_no_existe': 'Veritabanı o sunucuda yok.',
+      'bd.explorador_tabla_no_valida': 'İncelemek için bir tablo seçin.',
+      'bd.explorador_tabla_no_existe': 'Tablo o veritabanında yok.',
+      'bd.explorador_filtro_no_valido': 'Filtre veya sıralama geçerli değil.',
+      'bd.explorador_sql_vacio': 'Bir sorgu yazın.',
+      'bd.explorador_una_sentencia': 'Her yazma işleminde tek bir ifade çalıştırın.',
       'bd.esquema_base_no_existe': 'Veritabanı o sunucuda mevcut değil.',
       'bd.esquema_motor_no_soportado': 'Şema görüntüleyici MySQL, MariaDB ve PostgreSQL içindir.',
       'bd.esquema_lectura_fallo':

@@ -560,6 +560,30 @@ export class ClienteMysql {
     return this.filas(sql, params);
   }
 
+  /**
+   * Como `consultar`, pero además devuelve los nombres de las columnas (para la cabecera de una
+   * tabla aunque no haya filas) y cuántas filas tocó la sentencia (para avisar antes de confirmar
+   * una escritura). Lo usa el explorador de datos; el SQL lo arma quien llama de forma segura.
+   */
+  async consultarDetalle(
+    sql: string,
+    params: unknown[] = [],
+  ): Promise<{ filas: Record<string, unknown>[]; columnas: string[]; filasAfectadas: number }> {
+    const [res, campos] = await this.conLimite(this.conexion().query(sql, params));
+    const filas = Array.isArray(res) ? (res as Record<string, unknown>[]) : [];
+    const cab = Array.isArray(campos)
+      ? (campos as { name?: string }[]).map((c) => c.name ?? '').filter((n) => n !== '')
+      : [];
+    const columnas = cab.length ? cab : filas[0] ? Object.keys(filas[0]) : [];
+    const afectadas =
+      !Array.isArray(res) &&
+      res &&
+      typeof (res as { affectedRows?: unknown }).affectedRows === 'number'
+        ? (res as { affectedRows: number }).affectedRows
+        : 0;
+    return { filas, columnas, filasAfectadas: afectadas };
+  }
+
   async ejecutarUna(sentencia: string): Promise<void> {
     await this.conLimite(this.conexion().query(sentencia));
   }

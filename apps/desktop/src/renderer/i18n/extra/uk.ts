@@ -720,6 +720,13 @@ export const ukExtra: TextosParciales = {
       'bd.registro_minutos_invalidos': 'Автовимкнення має бути від {min} до {max} хвилин.',
       'bd.registro_fallo':
         'Не вдалося прочитати чи змінити журнал запитів. Перевірте, що сервер запущено.',
+      'bd.explorador_motor_no_soportado': 'Оглядач даних працює з MySQL, MariaDB та PostgreSQL.',
+      'bd.explorador_base_no_existe': 'База даних не існує на цьому сервері.',
+      'bd.explorador_tabla_no_valida': 'Виберіть таблицю для перегляду.',
+      'bd.explorador_tabla_no_existe': 'Таблиця не існує в цій базі даних.',
+      'bd.explorador_filtro_no_valido': 'Фільтр або порядок сортування недійсні.',
+      'bd.explorador_sql_vacio': 'Введіть запит.',
+      'bd.explorador_una_sentencia': 'Виконуйте лише одну інструкцію за один запис.',
       'bd.esquema_base_no_existe': 'Такої бази даних немає на цьому сервері.',
       'bd.esquema_motor_no_soportado':
         'Перегляд схеми призначений для MySQL, MariaDB і PostgreSQL.',

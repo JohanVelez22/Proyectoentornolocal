@@ -743,6 +743,14 @@ export const nlExtra: TextosParciales = {
         'Het automatisch uitschakelen moet tussen {min} en {max} minuten liggen.',
       'bd.registro_fallo':
         'Het querylogboek kon niet worden gelezen of gewijzigd. Controleer of de server draait.',
+      'bd.explorador_motor_no_soportado':
+        'De gegevensverkenner is voor MySQL, MariaDB en PostgreSQL.',
+      'bd.explorador_base_no_existe': 'De database bestaat niet op die server.',
+      'bd.explorador_tabla_no_valida': 'Kies een tabel om te verkennen.',
+      'bd.explorador_tabla_no_existe': 'De tabel bestaat niet in die database.',
+      'bd.explorador_filtro_no_valido': 'Het filter of de sortering is ongeldig.',
+      'bd.explorador_sql_vacio': 'Typ een query.',
+      'bd.explorador_una_sentencia': 'Voer één instructie per schrijfbewerking uit.',
       'bd.esquema_base_no_existe': 'De database bestaat niet op die server.',
       'bd.esquema_motor_no_soportado': 'De schemaweergave is voor MySQL, MariaDB en PostgreSQL.',
       'bd.esquema_lectura_fallo':

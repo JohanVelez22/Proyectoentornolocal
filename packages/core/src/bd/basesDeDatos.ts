@@ -37,6 +37,15 @@ import {
 } from './esquema';
 import { nombreEjecutable } from '../plataforma/sistema';
 import {
+  construirConsultaFilas,
+  escaparIdMysql,
+  normalizarPagina,
+  MAX_FILAS_CONSULTA,
+  type MotorExplorador,
+  type OpcionesFilas,
+} from './explorador';
+import { dividirSentencias } from './sqlPermitido';
+import {
   activarVectorEnBases,
   activarVectorEnPlantilla,
   estadoPlantilla,
@@ -103,6 +112,17 @@ export interface DepsBasesDeDatos {
   rutas: Rutas;
   exec: Ejecutor;
   fabricas?: { mysql?: FabricaConexion; postgres?: FabricaConexionPg };
+  /**
+   * Confirma una escritura del explorador de datos. La pone el proceso principal con un diálogo
+   * NATIVO (no un booleano de la ventana): recibe cuántas filas tocaría la sentencia y decide si
+   * se aplica. Sin esto, una escritura del explorador nunca se confirma (se deshace).
+   */
+  confirmarEscritura?(info: {
+    base: string;
+    motor: MotorBd;
+    sql: string;
+    filas: number;
+  }): Promise<boolean>;
 }
 
 /** Nombres de base válidos en MongoDB. */
@@ -647,6 +667,310 @@ export class BasesDeDatos {
       throw e instanceof ErrorWolf ? e : fallo();
     } finally {
       clearTimeout(fin);
+      await c.cerrar();
+    }
+  }
+
+  // ---------------------------------------------------------------------------------------------
+  // Explorador de datos (ronda 1.0.1): ver y consultar los DATOS de una base.
+  //
+  // Toda lectura va dentro de una transacción de SOLO LECTURA de la propia base (PostgreSQL:
+  // `BEGIN TRANSACTION READ ONLY`; MySQL/MariaDB: `START TRANSACTION READ ONLY`). Es el servidor,
+  // no un filtro de palabras, quien rechaza cualquier escritura: un `DROP`, un `DELETE` o un CTE
+  // que escriba fallan y la transacción se deshace, así que los datos quedan intactos. Las
+  // credenciales nunca salen a la ventana. La confirmación de una escritura la pone el proceso
+  // principal con un diálogo nativo (`confirmarEscritura`), nunca un booleano de la ventana.
+  // ---------------------------------------------------------------------------------------------
+
+  private motorExplorador(motor: MotorBd): MotorExplorador {
+    if (motor === 'mongodb') {
+      throw new ErrorWolf(
+        'bd.explorador_motor_no_soportado',
+        'El explorador de datos es para MySQL, MariaDB y PostgreSQL.',
+      );
+    }
+    return motor;
+  }
+
+  private async comprobarBaseExplorador(objetivo: ObjetivoBd, base: string): Promise<void> {
+    if (typeof base !== 'string' || !(await this.listar(objetivo)).some((b) => b.nombre === base)) {
+      throw new ErrorWolf('bd.explorador_base_no_existe', 'La base no existe en ese servidor.');
+    }
+  }
+
+  /** Conecta a `base` y corre `fn` dentro de una transacción de solo lectura (PostgreSQL). */
+  private async pgSoloLectura<T>(
+    objetivo: ObjetivoBd,
+    base: string,
+    fn: (c: ClientePostgres) => Promise<T>,
+  ): Promise<T> {
+    const x = await this.conexion(objetivo);
+    validarNombrePg(base);
+    const c = new ClientePostgres(this.d.fabricas?.postgres);
+    try {
+      await c.conectar({
+        host: x.host,
+        puerto: x.puerto,
+        usuario: x.usuario,
+        clave: x.clave ?? '',
+        base,
+      });
+      await c.consultar(`SET statement_timeout = ${PLAZO_ESQUEMA_MS}`);
+      await c.consultar('BEGIN TRANSACTION READ ONLY');
+      try {
+        return await fn(c);
+      } finally {
+        await c.consultar('ROLLBACK').catch(() => undefined);
+      }
+    } finally {
+      await c.cerrar();
+    }
+  }
+
+  /** Conecta a `base` y corre `fn` dentro de una transacción de solo lectura (MySQL/MariaDB). */
+  private async mysqlSoloLectura<T>(
+    objetivo: ObjetivoBd,
+    base: string,
+    fn: (c: ClienteMysql) => Promise<T>,
+  ): Promise<T> {
+    const x = await this.conexion(objetivo);
+    validarNombreBd(base);
+    const c = new ClienteMysql(this.d.fabricas?.mysql);
+    try {
+      await c.conectar({
+        host: x.host,
+        puerto: x.puerto,
+        usuario: x.usuario,
+        clave: x.clave ?? '',
+      });
+      await c.consultar(`USE ${escaparIdMysql(base)}`);
+      await c.consultar('START TRANSACTION READ ONLY');
+      try {
+        return await fn(c);
+      } finally {
+        await c.consultar('ROLLBACK').catch(() => undefined);
+      }
+    } finally {
+      await c.cerrar();
+    }
+  }
+
+  /**
+   * Una página de una tabla: fila por fila, con filtros y orden. Devuelve `hayMas` (pide una fila
+   * de más que el tamaño) para saber si existe la página siguiente sin un COUNT costoso.
+   */
+  async exploradorFilas(
+    objetivo: ObjetivoBd,
+    base: string,
+    opc: OpcionesFilas,
+  ): Promise<{
+    columnas: string[];
+    filas: Record<string, unknown>[];
+    pagina: number;
+    tamano: number;
+    hayMas: boolean;
+  }> {
+    const motor = this.motorExplorador(motorDe(objetivo));
+    await this.comprobarBaseExplorador(objetivo, base);
+    if (!opc || typeof opc.tabla !== 'string' || opc.tabla === '') {
+      throw new ErrorWolf('bd.explorador_tabla_no_valida', 'Falta la tabla a explorar.');
+    }
+    const { pagina, tamano } = normalizarPagina(opc.pagina, opc.tamano);
+    const correr = async (
+      c: ClienteMysql | ClientePostgres,
+      columnasValidas: string[],
+    ): Promise<{
+      columnas: string[];
+      filas: Record<string, unknown>[];
+      pagina: number;
+      tamano: number;
+      hayMas: boolean;
+    }> => {
+      if (!columnasValidas.length) {
+        throw new ErrorWolf('bd.explorador_tabla_no_existe', 'La tabla no existe en esa base.');
+      }
+      let armada: { sql: string; params: unknown[] };
+      try {
+        armada = construirConsultaFilas(motor, columnasValidas, { ...opc, pagina, tamano });
+      } catch (e) {
+        throw new ErrorWolf(
+          'bd.explorador_filtro_no_valido',
+          e instanceof Error ? e.message : 'El filtro o el orden no son válidos.',
+        );
+      }
+      const det = await c.consultarDetalle(armada.sql, armada.params);
+      const hayMas = det.filas.length > tamano;
+      return {
+        columnas: det.columnas.length ? det.columnas : columnasValidas,
+        filas: hayMas ? det.filas.slice(0, tamano) : det.filas,
+        pagina,
+        tamano,
+        hayMas,
+      };
+    };
+    const SQL_COLS_PG =
+      'SELECT column_name AS nombre FROM information_schema.columns WHERE table_schema = $1 AND table_name = $2 ORDER BY ordinal_position';
+    const SQL_COLS_MYSQL =
+      'SELECT column_name AS nombre FROM information_schema.columns WHERE table_schema = ? AND table_name = ? ORDER BY ordinal_position';
+    if (motor === 'postgresql') {
+      return this.pgSoloLectura(objetivo, base, async (c) => {
+        const esq = opc.esquema && opc.esquema !== '' ? opc.esquema : 'public';
+        const cols = await c.consultar(SQL_COLS_PG, [esq, opc.tabla]);
+        return correr(
+          c,
+          cols.map((f) => String(f.nombre)),
+        );
+      });
+    }
+    return this.mysqlSoloLectura(objetivo, base, async (c) => {
+      const cols = await c.consultar(SQL_COLS_MYSQL, [base, opc.tabla]);
+      return correr(
+        c,
+        cols.map((f) => String(f.nombre)),
+      );
+    });
+  }
+
+  /**
+   * Una consulta SQL libre en modo SOLO LECTURA. Cualquier escritura la rechaza el servidor (va en
+   * una transacción de solo lectura). El resultado se recorta a `MAX_FILAS_CONSULTA` filas.
+   */
+  async exploradorConsulta(
+    objetivo: ObjetivoBd,
+    base: string,
+    sql: string,
+  ): Promise<{ columnas: string[]; filas: Record<string, unknown>[]; truncado: boolean }> {
+    const motor = this.motorExplorador(motorDe(objetivo));
+    await this.comprobarBaseExplorador(objetivo, base);
+    if (typeof sql !== 'string' || sql.trim() === '') {
+      throw new ErrorWolf('bd.explorador_sql_vacio', 'Escriba una consulta.');
+    }
+    const correr = async (
+      c: ClienteMysql | ClientePostgres,
+    ): Promise<{ columnas: string[]; filas: Record<string, unknown>[]; truncado: boolean }> => {
+      const det = await c.consultarDetalle(sql);
+      const truncado = det.filas.length > MAX_FILAS_CONSULTA;
+      return {
+        columnas: det.columnas,
+        filas: truncado ? det.filas.slice(0, MAX_FILAS_CONSULTA) : det.filas,
+        truncado,
+      };
+    };
+    if (motor === 'postgresql') return this.pgSoloLectura(objetivo, base, correr);
+    return this.mysqlSoloLectura(objetivo, base, correr);
+  }
+
+  /**
+   * Una escritura SQL (una sola sentencia). El proceso principal la confirma con un diálogo NATIVO
+   * (`confirmarEscritura`), al que se le dice cuántas filas tocaría. En PostgreSQL y en las
+   * sentencias DML de MySQL/MariaDB se ejecuta dentro de una transacción: si no se confirma, se
+   * deshace. El DDL de MySQL/MariaDB (CREATE/DROP/ALTER/TRUNCATE/RENAME) no es transaccional, así
+   * que ahí se confirma ANTES de ejecutar. Sin `confirmarEscritura`, nunca se aplica.
+   */
+  async exploradorEscritura(
+    objetivo: ObjetivoBd,
+    base: string,
+    sql: string,
+  ): Promise<{
+    aplicado: boolean;
+    filasAfectadas: number;
+    columnas: string[];
+    filas: Record<string, unknown>[];
+  }> {
+    const motor = this.motorExplorador(motorDe(objetivo));
+    await this.comprobarBaseExplorador(objetivo, base);
+    if (typeof sql !== 'string' || sql.trim() === '') {
+      throw new ErrorWolf('bd.explorador_sql_vacio', 'Escriba una sentencia.');
+    }
+    const dialecto = motor === 'postgresql' ? 'postgresql' : 'mysql';
+    const sentencias = dividirSentencias(sql, dialecto).filter((s) => s.trim() !== '');
+    if (sentencias.length > 1) {
+      throw new ErrorWolf(
+        'bd.explorador_una_sentencia',
+        'Ejecute una sola sentencia por escritura.',
+      );
+    }
+    const confirmar = async (filas: number): Promise<boolean> =>
+      this.d.confirmarEscritura
+        ? this.d.confirmarEscritura({ base, motor, sql, filas })
+        : Promise.resolve(false);
+    const esDdlMysql =
+      dialecto === 'mysql' && /^\s*(create|drop|alter|truncate|rename)\b/i.test(sql);
+
+    if (motor === 'postgresql') {
+      const x = await this.conexion(objetivo);
+      validarNombrePg(base);
+      const c = new ClientePostgres(this.d.fabricas?.postgres);
+      let cerrado = false;
+      try {
+        await c.conectar({
+          host: x.host,
+          puerto: x.puerto,
+          usuario: x.usuario,
+          clave: x.clave ?? '',
+          base,
+        });
+        await c.consultar(`SET statement_timeout = ${PLAZO_ESQUEMA_MS}`);
+        await c.consultar('BEGIN');
+        try {
+          const det = await c.consultarDetalle(sql);
+          const ok = await confirmar(det.filasAfectadas);
+          await c.consultar(ok ? 'COMMIT' : 'ROLLBACK').catch(() => undefined);
+          cerrado = true;
+          return {
+            aplicado: ok,
+            filasAfectadas: det.filasAfectadas,
+            columnas: det.columnas,
+            filas: det.filas.slice(0, MAX_FILAS_CONSULTA),
+          };
+        } finally {
+          if (!cerrado) await c.consultar('ROLLBACK').catch(() => undefined);
+        }
+      } finally {
+        await c.cerrar();
+      }
+    }
+
+    const x = await this.conexion(objetivo);
+    validarNombreBd(base);
+    const c = new ClienteMysql(this.d.fabricas?.mysql);
+    try {
+      await c.conectar({
+        host: x.host,
+        puerto: x.puerto,
+        usuario: x.usuario,
+        clave: x.clave ?? '',
+      });
+      await c.consultar(`USE ${escaparIdMysql(base)}`);
+      if (esDdlMysql) {
+        // El DDL auto-confirma en MySQL/MariaDB: no hay vuelta atrás, así que se pregunta antes.
+        const ok = await confirmar(0);
+        if (!ok) return { aplicado: false, filasAfectadas: 0, columnas: [], filas: [] };
+        const det = await c.consultarDetalle(sql);
+        return {
+          aplicado: true,
+          filasAfectadas: det.filasAfectadas,
+          columnas: det.columnas,
+          filas: det.filas.slice(0, MAX_FILAS_CONSULTA),
+        };
+      }
+      await c.consultar('START TRANSACTION');
+      let cerrado = false;
+      try {
+        const det = await c.consultarDetalle(sql);
+        const ok = await confirmar(det.filasAfectadas);
+        await c.consultar(ok ? 'COMMIT' : 'ROLLBACK').catch(() => undefined);
+        cerrado = true;
+        return {
+          aplicado: ok,
+          filasAfectadas: det.filasAfectadas,
+          columnas: det.columnas,
+          filas: det.filas.slice(0, MAX_FILAS_CONSULTA),
+        };
+      } finally {
+        if (!cerrado) await c.consultar('ROLLBACK').catch(() => undefined);
+      }
+    } finally {
       await c.cerrar();
     }
   }

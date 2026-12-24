@@ -710,6 +710,13 @@ export const idExtra: TextosParciales = {
       'bd.registro_minutos_invalidos': 'Mati otomatis harus antara {min} dan {max} menit.',
       'bd.registro_fallo':
         'Log kueri tidak dapat dibaca atau diubah. Pastikan server sedang berjalan.',
+      'bd.explorador_motor_no_soportado': 'Penjelajah data untuk MySQL, MariaDB, dan PostgreSQL.',
+      'bd.explorador_base_no_existe': 'Basis data tidak ada di server itu.',
+      'bd.explorador_tabla_no_valida': 'Pilih tabel untuk dijelajahi.',
+      'bd.explorador_tabla_no_existe': 'Tabel tidak ada di basis data itu.',
+      'bd.explorador_filtro_no_valido': 'Filter atau urutan tidak valid.',
+      'bd.explorador_sql_vacio': 'Tulis kueri.',
+      'bd.explorador_una_sentencia': 'Jalankan satu pernyataan per penulisan.',
       'bd.esquema_base_no_existe': 'Basis data itu tidak ada di server tersebut.',
       'bd.esquema_motor_no_soportado':
         'Penampil skema ditujukan untuk MySQL, MariaDB, dan PostgreSQL.',
