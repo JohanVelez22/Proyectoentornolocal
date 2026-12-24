@@ -40,7 +40,9 @@ function secretosEnMemoria(): SecretosIpc & { datos: Map<string, string> } {
   } as unknown as SecretosIpc & { datos: Map<string, string> };
 }
 
-async function preparar(o: { fetch?: FetchVirusTotal; elegido?: string | null } = {}) {
+async function preparar(
+  o: { fetch?: FetchVirusTotal; elegido?: string | null; aceptaSubida?: boolean } = {},
+) {
   const base = await fs.mkdtemp(path.join(os.tmpdir(), 'wolfcore-revisar-ipc-'));
   temporales.push(base);
   const canales = new Map<string, Manejador>();
@@ -81,6 +83,9 @@ async function preparar(o: { fetch?: FetchVirusTotal; elegido?: string | null } 
     version: vi.fn(async () => '1'),
     guardarArchivo: vi.fn(async () => null),
     elegirArchivos: vi.fn(async () => []),
+    ...(o.aceptaSubida === undefined
+      ? {}
+      : { confirmarSubidaVirusTotal: vi.fn(async () => o.aceptaSubida === true) }),
   };
   const secretos = secretosEnMemoria();
   registrarIpc(nucleo, ipcMain, ventana, sistema, undefined, undefined, {
@@ -89,7 +94,17 @@ async function preparar(o: { fetch?: FetchVirusTotal; elegido?: string | null } 
   });
   const llamar = (c: string, ...a: unknown[]) =>
     canales.get(`entorno:${c}`)!({}, ...a) as Promise<Respuesta>;
-  return { llamar, base, escanear, papelera, abrirUrl, mostrarEnCarpeta, secretos, pedidos };
+  return {
+    llamar,
+    base,
+    escanear,
+    papelera,
+    abrirUrl,
+    mostrarEnCarpeta,
+    secretos,
+    pedidos,
+    sistema,
+  };
 }
 
 describe('Revisar archivo: IPC', () => {
@@ -165,5 +180,31 @@ describe('Revisar archivo: IPC', () => {
       ok: true,
     });
     expect(papelera).toHaveBeenCalledWith(f);
+  });
+
+  it('subir pide además el diálogo nativo: sin él o rechazado, no sale nada', async () => {
+    for (const aceptaSubida of [undefined, false]) {
+      const { llamar, base, pedidos } = await preparar({ aceptaSubida });
+      await llamar('revisarArchivo.guardarClave', CLAVE);
+      const f = path.join(base, 'd.txt');
+      await fs.writeFile(f, 'x');
+      const r = (await llamar('revisarArchivo.soltado', f)).valor as { archivo: { id: string } };
+      expect((await llamar('revisarArchivo.subir', r.archivo.id, true)).valor).toEqual({
+        ok: false,
+        motivo: 'cancelado',
+      });
+      expect(pedidos).toHaveLength(0);
+    }
+  });
+
+  it('subir: con el diálogo nativo aceptado, se sube y el diálogo nombra el archivo', async () => {
+    const { llamar, base, pedidos, sistema } = await preparar({ aceptaSubida: true });
+    await llamar('revisarArchivo.guardarClave', CLAVE);
+    const f = path.join(base, 'informe.txt');
+    await fs.writeFile(f, 'x');
+    const r = (await llamar('revisarArchivo.soltado', f)).valor as { archivo: { id: string } };
+    await llamar('revisarArchivo.subir', r.archivo.id, true);
+    expect(sistema.confirmarSubidaVirusTotal).toHaveBeenCalledWith('informe.txt');
+    expect(pedidos.length).toBeGreaterThan(0);
   });
 });

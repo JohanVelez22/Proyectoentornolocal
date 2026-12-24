@@ -167,7 +167,8 @@ export type ResultadoSubida =
   | { ok: true; analisis: string }
   | {
       ok: false;
-      motivo: MotivoFalloVirusTotal | 'sinConfirmar' | 'grande' | 'cambiado' | 'ilegible';
+      motivo:
+        MotivoFalloVirusTotal | 'sinConfirmar' | 'cancelado' | 'grande' | 'cambiado' | 'ilegible';
     };
 
 export type ResultadoAnalisis =

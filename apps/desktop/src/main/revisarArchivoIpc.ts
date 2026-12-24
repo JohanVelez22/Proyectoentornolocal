@@ -7,7 +7,8 @@
  *  - La clave de VirusTotal viaja una vez hacia dentro y se guarda cifrada en el almacén de
  *    secretos (como las claves de IA); la ventana solo ve si hay una y sus 4 últimos caracteres.
  *    Solo se manda a virustotal.com y nunca aparece en una respuesta ni en un error.
- *  - Subir el archivo y mandarlo a la papelera exigen `confirmado === true`.
+ *  - Subir el archivo y mandarlo a la papelera exigen `confirmado === true`; subir pide además
+ *    un diálogo nativo de este proceso (la ventana no puede saltárselo).
  *  - Nunca se ejecuta, se abre ni se borra el archivo revisado.
  */
 import { validarRutaInfo, type Nucleo } from '@pel/core';
@@ -17,6 +18,11 @@ export interface ContextoRevisarArchivo {
   elegirArchivo(extensiones?: string[]): Promise<string | null>;
   abrirUrl(url: string): Promise<void>;
   mostrarEnCarpeta(ruta: string): void;
+  /**
+   * Diálogo NATIVO de este proceso antes de subir un archivo a VirusTotal: aunque la ventana
+   * mande `confirmado: true`, nada se sube sin que la persona lo acepte aquí. true = subir.
+   */
+  confirmarSubidaVirusTotal?(nombre: string): Promise<boolean>;
   secretos: Pick<AlmacenSecretos, 'guardar' | 'leer' | 'borrar' | 'estado' | 'disponible'>;
 }
 
@@ -91,6 +97,13 @@ export const MANEJADORES_REVISAR_ARCHIVO = {
   'revisarArchivo.subir': async (n, s, id, confirmado) => {
     const i = idRevision(id);
     if (confirmado !== true) return { ok: false, motivo: 'sinConfirmar' };
+    const ruta = n.revisarArchivo.ruta(i);
+    const nombre = ruta ? (ruta.split(/[\\/]/).pop() ?? '') : '';
+    // Sin diálogo nativo (pruebas, otro proceso) no se sube nada.
+    const aceptada = s.confirmarSubidaVirusTotal
+      ? await s.confirmarSubidaVirusTotal(nombre)
+      : false;
+    if (!aceptada) return { ok: false, motivo: 'cancelado' };
     const clave = await claveGuardada(s);
     return sinClave(await n.revisarArchivo.subir(i, clave, true), clave);
   },

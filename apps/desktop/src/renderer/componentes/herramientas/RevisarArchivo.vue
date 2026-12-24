@@ -234,18 +234,11 @@ function verEnVirusTotal(): void {
 
 /* ───── Subir a VirusTotal (con confirmación) ───── */
 
+// La confirmación la pide un diálogo nativo del proceso principal (explica que lo subido lo
+// pueden ver los clientes de VirusTotal): la ventana no puede saltársela.
 function pedirSubir(): void {
   if (!archivo.value || subida.value) return;
-  dialogo.warning({
-    title: t.subir.confirmarTitulo,
-    content: t.subir.confirmarTexto,
-    positiveText: t.subir.confirmar,
-    negativeText: textos.acciones.cancelar,
-    autoFocus: false,
-    onPositiveClick: () => {
-      void subir();
-    },
-  });
+  void subir();
 }
 
 async function subir(): Promise<void> {
@@ -257,6 +250,7 @@ async function subir(): Promise<void> {
     const r = await api().revisarArchivo.subir(a.id, true);
     if (!r.ok) {
       subida.value = null;
+      if (r.motivo === 'cancelado') return;
       avisoSubida.value =
         r.motivo in t.subir.fallos
           ? t.subir.fallos[r.motivo as keyof typeof t.subir.fallos]

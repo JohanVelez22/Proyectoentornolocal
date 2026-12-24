@@ -937,7 +937,10 @@ export interface VentanaRevision {
  * Lo que aporta el proceso principal como «sistema». `mostrarEnCarpeta` no va aquí: llega por
  * `OpcionesIpc` (el mismo que usa «Abrir ubicación» de Buscar).
  */
-export type SistemaPrincipal = Omit<ApiSistema, 'mostrarEnCarpeta'>;
+export type SistemaPrincipal = Omit<ApiSistema, 'mostrarEnCarpeta'> & {
+  /** Diálogo nativo antes de subir un archivo a VirusTotal (solo del proceso principal). */
+  confirmarSubidaVirusTotal?(nombre: string): Promise<boolean>;
+};
 
 type Contexto = SistemaPrincipal & {
   elegidas: RutasElegidas;

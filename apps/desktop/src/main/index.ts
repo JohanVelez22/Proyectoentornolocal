@@ -187,6 +187,25 @@ const sistema: SistemaPrincipal = {
       : await dialog.showOpenDialog(opciones);
     return r.canceled || !r.filePaths[0] ? null : r.filePaths[0];
   },
+  async confirmarSubidaVirusTotal(nombre) {
+    // Diálogo nativo: la ventana no puede contestarlo por la persona. «Cancelar» es lo que se
+    // elige por omisión (Intro o Esc no suben nada).
+    const t = textosMain(idioma);
+    const opciones: Electron.MessageBoxOptions = {
+      type: 'warning',
+      title: 'WolfCore Dev',
+      message: t.vtSubirTitulo,
+      detail: t.vtSubirTexto.replace('{n}', nombre),
+      buttons: [t.vtSubirSi, t.vtSubirNo],
+      defaultId: 1,
+      cancelId: 1,
+      noLink: true,
+    };
+    const r = ventana
+      ? await dialog.showMessageBox(ventana, opciones)
+      : await dialog.showMessageBox(opciones);
+    return r.response === 0;
+  },
   async abrirUrl(url) {
     const segura = urlAbrible(url);
     // ftp:// va al Explorador de archivos: el navegador por omisión se queda en blanco.

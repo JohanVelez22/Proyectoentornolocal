@@ -29,6 +29,11 @@ const TEXTOS = {
     temporizadorTitulo: 'Temporizador terminado',
     temporizadorCuerpo: 'El tiempo se agotó.',
     sinGuardarTitulo: 'Cambios sin guardar',
+    vtSubirTitulo: '¿Subir este archivo a VirusTotal?',
+    vtSubirTexto:
+      'Se subirá «{n}». Lo que se sube a VirusTotal queda guardado allí y lo pueden ver y descargar sus clientes (empresas de seguridad). No suba documentos con datos privados.',
+    vtSubirSi: 'Subir',
+    vtSubirNo: 'Cancelar',
     sinGuardarTexto: 'El editor de código tiene cambios sin guardar. Si sigue, se pierden.',
     sinGuardarSalir: 'Salir sin guardar',
     sinGuardarSeguir: 'Seguir editando',
@@ -92,6 +97,11 @@ const TEXTOS = {
     temporizadorTitulo: 'Timer finished',
     temporizadorCuerpo: 'Time is up.',
     sinGuardarTitulo: 'Unsaved changes',
+    vtSubirTitulo: 'Upload this file to VirusTotal?',
+    vtSubirTexto:
+      '“{n}” will be uploaded. Files uploaded to VirusTotal are stored there and can be seen and downloaded by its customers (security companies). Do not upload documents with private data.',
+    vtSubirSi: 'Upload',
+    vtSubirNo: 'Cancel',
     sinGuardarTexto: 'The code editor has unsaved changes. If you continue, they are lost.',
     sinGuardarSalir: 'Leave without saving',
     sinGuardarSeguir: 'Keep editing',
@@ -154,6 +164,11 @@ const TEXTOS = {
     temporizadorTitulo: 'Temporizador concluído',
     temporizadorCuerpo: 'O tempo acabou.',
     sinGuardarTitulo: 'Alterações não salvas',
+    vtSubirTitulo: 'Enviar este arquivo ao VirusTotal?',
+    vtSubirTexto:
+      '“{n}” será enviado. O que é enviado ao VirusTotal fica guardado lá e pode ser visto e baixado pelos clientes dele (empresas de segurança). Não envie documentos com dados privados.',
+    vtSubirSi: 'Enviar',
+    vtSubirNo: 'Não enviar',
     sinGuardarTexto: 'O editor de código tem alterações não salvas. Se continuar, elas se perdem.',
     sinGuardarSalir: 'Sair sem salvar',
     sinGuardarSeguir: 'Continuar editando',
@@ -216,6 +231,11 @@ const TEXTOS = {
     temporizadorTitulo: 'Minuteur terminé',
     temporizadorCuerpo: 'Le temps est écoulé.',
     sinGuardarTitulo: 'Modifications non enregistrées',
+    vtSubirTitulo: 'Envoyer ce fichier à VirusTotal ?',
+    vtSubirTexto:
+      '« {n} » sera envoyé. Ce qui est envoyé à VirusTotal y reste stocké et peut être vu et téléchargé par ses clients (sociétés de sécurité). N’envoyez pas de documents contenant des données privées.',
+    vtSubirSi: 'Envoyer',
+    vtSubirNo: 'Annuler',
     sinGuardarTexto:
       'L’éditeur de code contient des modifications non enregistrées. Si vous continuez, elles sont perdues.',
     sinGuardarSalir: 'Quitter sans enregistrer',
@@ -296,6 +316,11 @@ const TEXTOS = {
     carpetaDatosInvalida:
       'WOLFCORE_DATOS ist kein gültiger Datenordner: Er muss absolut sein, kein Systemordner und verschieden vom echten (und vorherigen) Ordner. Die App wird ohne Änderungen geschlossen.',
     sinGuardarTitulo: 'Nicht gespeicherte Änderungen',
+    vtSubirTitulo: 'Diese Datei zu VirusTotal hochladen?',
+    vtSubirTexto:
+      '„{n}“ wird hochgeladen. Was zu VirusTotal hochgeladen wird, bleibt dort gespeichert und kann von dessen Kunden (Sicherheitsfirmen) gesehen und heruntergeladen werden. Laden Sie keine Dokumente mit privaten Daten hoch.',
+    vtSubirSi: 'Hochladen',
+    vtSubirNo: 'Abbrechen',
     sinGuardarTexto:
       'Der Code-Editor hat nicht gespeicherte Änderungen. Wenn Sie fortfahren, gehen sie verloren.',
     sinGuardarSalir: 'Ohne Speichern beenden',
@@ -361,6 +386,11 @@ const TEXTOS = {
     carpetaDatosInvalida:
       'WOLFCORE_DATOS non è una cartella dati valida: deve essere assoluta, non di sistema e diversa dalla cartella reale (e dalla precedente). L’app si chiude senza modificare nulla.',
     sinGuardarTitulo: 'Modifiche non salvate',
+    vtSubirTitulo: 'Caricare questo file su VirusTotal?',
+    vtSubirTexto:
+      'Verrà caricato «{n}». Ciò che si carica su VirusTotal resta salvato lì e i suoi clienti (aziende di sicurezza) possono vederlo e scaricarlo. Non carichi documenti con dati privati.',
+    vtSubirSi: 'Carica',
+    vtSubirNo: 'Annulla',
     sinGuardarTexto: "L'editor di codice ha modifiche non salvate. Se continua, andranno perse.",
     sinGuardarSalir: 'Esci senza salvare',
     sinGuardarSeguir: 'Continua a modificare',
@@ -423,6 +453,11 @@ const TEXTOS = {
     carpetaDatosInvalida:
       'WOLFCORE_DATOS не является допустимой папкой данных: путь должен быть абсолютным, не системным и отличным от основной (и предыдущей) папки. Приложение закрывается без изменений.',
     sinGuardarTitulo: 'Несохранённые изменения',
+    vtSubirTitulo: 'Загрузить этот файл в VirusTotal?',
+    vtSubirTexto:
+      'Будет загружен «{n}». Загруженное в VirusTotal хранится там, и его клиенты (компании по безопасности) могут его видеть и скачивать. Не загружайте документы с личными данными.',
+    vtSubirSi: 'Загрузить',
+    vtSubirNo: 'Отмена',
     sinGuardarTexto:
       'В редакторе кода есть несохранённые изменения. Если вы продолжите, они будут потеряны.',
     sinGuardarSalir: 'Выйти без сохранения',
@@ -483,6 +518,11 @@ const TEXTOS = {
     carpetaDatosInvalida:
       'WOLFCORE_DATOS 不是有效的数据文件夹：必须为绝对路径、非系统目录且不同于真实（及先前的）文件夹。应用将关闭且不做任何更改。',
     sinGuardarTitulo: '有未保存的更改',
+    vtSubirTitulo: '将此文件上传到 VirusTotal？',
+    vtSubirTexto:
+      '将上传“{n}”。上传到 VirusTotal 的文件会保存在那里，其客户（安全公司）可以查看和下载。请勿上传含有隐私数据的文档。',
+    vtSubirSi: '上传',
+    vtSubirNo: '取消',
     sinGuardarTexto: '代码编辑器中有未保存的更改。如果继续，这些更改将丢失。',
     sinGuardarSalir: '不保存并退出',
     sinGuardarSeguir: '继续编辑',
@@ -541,6 +581,11 @@ const TEXTOS = {
     carpetaDatosInvalida:
       'WOLFCORE_DATOS は有効なデータフォルダではありません。絶対パスであり、システムフォルダでなく、本来の（および以前の）フォルダと異なる必要があります。何も変更せず終了します。',
     sinGuardarTitulo: '未保存の変更',
+    vtSubirTitulo: 'このファイルを VirusTotal にアップロードしますか？',
+    vtSubirTexto:
+      '「{n}」をアップロードします。VirusTotal にアップロードしたものはそこに保存され、その顧客（セキュリティ企業）が閲覧・ダウンロードできます。個人情報を含む文書はアップロードしないでください。',
+    vtSubirSi: 'アップロード',
+    vtSubirNo: 'キャンセル',
     sinGuardarTexto: 'コードエディターに未保存の変更があります。続行すると失われます。',
     sinGuardarSalir: '保存せずに終了',
     sinGuardarSeguir: '編集を続ける',
@@ -600,6 +645,11 @@ const TEXTOS = {
     carpetaDatosInvalida:
       'WOLFCORE_DATOS가 올바른 데이터 폴더가 아닙니다. 절대 경로여야 하며, 시스템 폴더가 아니어야 하고, 실제 데이터 폴더(및 이전 폴더)와 달라야 합니다. 아무것도 변경하지 않고 앱을 종료합니다.',
     sinGuardarTitulo: '저장되지 않은 변경 사항',
+    vtSubirTitulo: '이 파일을 VirusTotal에 업로드할까요?',
+    vtSubirTexto:
+      '“{n}”을(를) 업로드합니다. VirusTotal에 올린 파일은 그곳에 저장되며 고객사(보안 기업)가 보고 내려받을 수 있습니다. 개인 정보가 담긴 문서는 올리지 마세요.',
+    vtSubirSi: '업로드',
+    vtSubirNo: '취소',
     sinGuardarTexto:
       '코드 편집기에 저장되지 않은 변경 사항이 있습니다. 계속하면 변경 사항이 사라집니다.',
     sinGuardarSalir: '저장하지 않고 나가기',
@@ -659,6 +709,11 @@ const TEXTOS = {
     carpetaDatosInvalida:
       'WOLFCORE_DATOS एक मान्य डेटा फ़ोल्डर नहीं है: यह पूर्ण पथ होना चाहिए, सिस्टम फ़ोल्डर नहीं होना चाहिए और वास्तविक फ़ोल्डर (तथा पिछले फ़ोल्डर) से भिन्न होना चाहिए। ऐप बिना किसी बदलाव के बंद हो रहा है।',
     sinGuardarTitulo: 'बिना सहेजे बदलाव',
+    vtSubirTitulo: 'यह फ़ाइल VirusTotal पर अपलोड करें?',
+    vtSubirTexto:
+      '«{n}» अपलोड होगी। VirusTotal पर अपलोड की गई चीज़ें वहीं सहेजी रहती हैं और उसके ग्राहक (सुरक्षा कंपनियाँ) उन्हें देख और डाउनलोड कर सकते हैं। निजी जानकारी वाले दस्तावेज़ अपलोड न करें।',
+    vtSubirSi: 'अपलोड करें',
+    vtSubirNo: 'रद्द करें',
     sinGuardarTexto: 'कोड एडिटर में बिना सहेजे बदलाव हैं। यदि आप आगे बढ़ते हैं, तो वे खो जाएँगे।',
     sinGuardarSalir: 'बिना सहेजे बाहर निकलें',
     sinGuardarSeguir: 'संपादन जारी रखें',
@@ -718,6 +773,11 @@ const TEXTOS = {
     carpetaDatosInvalida:
       'WOLFCORE_DATOS geçerli bir veri klasörü değil: mutlak olmalı, sistem klasörü olmamalı ve gerçek (ve önceki) klasörden farklı olmalıdır. Uygulama hiçbir şeye dokunmadan kapanıyor.',
     sinGuardarTitulo: 'Kaydedilmemiş değişiklikler',
+    vtSubirTitulo: 'Bu dosya VirusTotal’a yüklensin mi?',
+    vtSubirTexto:
+      '“{n}” yüklenecek. VirusTotal’a yüklenenler orada saklanır ve müşterileri (güvenlik şirketleri) tarafından görülüp indirilebilir. Özel veri içeren belgeleri yüklemeyin.',
+    vtSubirSi: 'Yükle',
+    vtSubirNo: 'İptal',
     sinGuardarTexto:
       'Kod düzenleyicide kaydedilmemiş değişiklikler var. Devam ederseniz kaybolurlar.',
     sinGuardarSalir: 'Kaydetmeden çık',
@@ -779,6 +839,11 @@ const TEXTOS = {
     carpetaDatosInvalida:
       'WOLFCORE_DATOS bukan folder data yang valid: harus berupa jalur absolut, bukan folder sistem, dan berbeda dari folder data asli (maupun sebelumnya). Aplikasi ditutup tanpa mengubah apa pun.',
     sinGuardarTitulo: 'Perubahan belum disimpan',
+    vtSubirTitulo: 'Unggah file ini ke VirusTotal?',
+    vtSubirTexto:
+      '“{n}” akan diunggah. Yang diunggah ke VirusTotal disimpan di sana dan dapat dilihat serta diunduh oleh pelanggannya (perusahaan keamanan). Jangan unggah dokumen berisi data pribadi.',
+    vtSubirSi: 'Unggah',
+    vtSubirNo: 'Batal',
     sinGuardarTexto:
       'Editor kode memiliki perubahan yang belum disimpan. Jika Anda melanjutkan, perubahan itu akan hilang.',
     sinGuardarSalir: 'Keluar tanpa menyimpan',
@@ -840,6 +905,11 @@ const TEXTOS = {
     carpetaDatosInvalida:
       'WOLFCORE_DATOS nie jest prawidłowym folderem danych: ścieżka musi być bezwzględna, nie może być folderem systemowym i musi różnić się od rzeczywistego (oraz poprzedniego) folderu. Aplikacja zamknie się bez wprowadzania zmian.',
     sinGuardarTitulo: 'Niezapisane zmiany',
+    vtSubirTitulo: 'Przesłać ten plik do VirusTotal?',
+    vtSubirTexto:
+      'Zostanie przesłany „{n}”. To, co trafia do VirusTotal, zostaje tam zapisane i mogą to oglądać oraz pobierać jego klienci (firmy zajmujące się bezpieczeństwem). Nie przesyłaj dokumentów z prywatnymi danymi.',
+    vtSubirSi: 'Prześlij',
+    vtSubirNo: 'Anuluj',
     sinGuardarTexto:
       'Edytor kodu zawiera niezapisane zmiany. Kontynuowanie spowoduje utratę zmian.',
     sinGuardarSalir: 'Wyjdź bez zapisywania',
@@ -900,6 +970,11 @@ const TEXTOS = {
     carpetaDatosInvalida:
       'WOLFCORE_DATOS is geen geldige gegevensmap: deze moet absoluut zijn, geen systeemmap zijn en verschillen van de echte map (en de vorige). De app sluit af zonder iets te wijzigen.',
     sinGuardarTitulo: 'Niet-opgeslagen wijzigingen',
+    vtSubirTitulo: 'Dit bestand naar VirusTotal uploaden?',
+    vtSubirTexto:
+      '“{n}” wordt geüpload. Wat naar VirusTotal wordt geüpload, blijft daar bewaard en kan door de klanten (beveiligingsbedrijven) worden bekeken en gedownload. Upload geen documenten met privégegevens.',
+    vtSubirSi: 'Uploaden',
+    vtSubirNo: 'Annuleren',
     sinGuardarTexto:
       'De code-editor heeft niet-opgeslagen wijzigingen. Als u doorgaat, gaan ze verloren.',
     sinGuardarSalir: 'Afsluiten zonder opslaan',
@@ -959,6 +1034,11 @@ const TEXTOS = {
     carpetaDatosInvalida:
       'WOLFCORE_DATOS не є дійсною папкою даних: шлях має бути абсолютним, не системним і відрізнятися від основної папки (та від попередньої). Програма закриється, нічого не змінюючи.',
     sinGuardarTitulo: 'Незбережені зміни',
+    vtSubirTitulo: 'Завантажити цей файл у VirusTotal?',
+    vtSubirTexto:
+      'Буде завантажено «{n}». Те, що завантажено у VirusTotal, зберігається там, і його клієнти (компанії з безпеки) можуть це бачити й завантажувати. Не завантажуйте документи з особистими даними.',
+    vtSubirSi: 'Завантажити',
+    vtSubirNo: 'Скасувати',
     sinGuardarTexto: 'У редакторі коду є незбережені зміни. Якщо ви продовжите, їх буде втрачено.',
     sinGuardarSalir: 'Вийти без збереження',
     sinGuardarSeguir: 'Продовжити редагування',

@@ -197,7 +197,7 @@ describe('Revisar archivo: la pantalla', () => {
     expect(api.virusTotal).toHaveBeenCalledTimes(1);
   });
 
-  it('papelera y subida piden confirmación; nunca actúan sin ella', async () => {
+  it('la papelera pide confirmación; la subida la confirma el diálogo nativo del proceso principal', async () => {
     const { el, api } = await montar({ clave: true });
     porId(el, 'revisar-elegir')!.click();
     await asentar();
@@ -205,10 +205,12 @@ describe('Revisar archivo: la pantalla', () => {
     await asentar();
     expect(api.papelera).not.toHaveBeenCalled();
     expect(document.body.textContent).toContain(t.acciones.confirmarTitulo);
+    // La subida va al proceso principal, que abre su propio diálogo; si se cancela, sin aviso.
+    api.subir.mockResolvedValueOnce({ ok: false, motivo: 'cancelado' } as never);
     porId(el, 'revisar-subir')!.click();
     await asentar();
-    expect(api.subir).not.toHaveBeenCalled();
-    expect(document.body.textContent).toContain(t.subir.confirmarTitulo);
+    expect(api.subir).toHaveBeenCalledWith(ARCHIVO.id, true);
+    expect(porId(el, 'revisar-subida-aviso')).toBeNull();
   });
 
   it('ver en VirusTotal y abrir carpeta solo mandan el id; revisar otro vuelve al principio', async () => {
