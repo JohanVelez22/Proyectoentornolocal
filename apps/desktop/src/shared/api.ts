@@ -638,6 +638,24 @@ import type {
   IdPlantillaScript,
   ParametrosPlantillaScript,
   CampoPlantillaScript,
+  ArchivoRevisado,
+  ResultadoPrepararRevision,
+  ResultadoAntivirusLocal,
+  ResultadoVirusTotal,
+  ResultadoSubida,
+  ResultadoAnalisis,
+  ResultadoPapelera,
+  EstadoRevisarArchivo,
+  DatosVirusTotal,
+  DeteccionMotor,
+  SenalRevision,
+  CodigoSenal,
+  CategoriaAmenaza,
+  TipoReal,
+  VeredictoArchivo,
+  MotivoVeredictoArchivo,
+  VeredictoCombinado,
+  MotorLocal,
   EstadoSpf,
   EstadoDmarc,
   TipoDns,
@@ -749,6 +767,24 @@ export type {
   IdPlantillaScript,
   ParametrosPlantillaScript,
   CampoPlantillaScript,
+  ArchivoRevisado,
+  ResultadoPrepararRevision,
+  ResultadoAntivirusLocal,
+  ResultadoVirusTotal,
+  ResultadoSubida,
+  ResultadoAnalisis,
+  ResultadoPapelera,
+  EstadoRevisarArchivo,
+  DatosVirusTotal,
+  DeteccionMotor,
+  SenalRevision,
+  CodigoSenal,
+  CategoriaAmenaza,
+  TipoReal,
+  VeredictoArchivo,
+  MotivoVeredictoArchivo,
+  VeredictoCombinado,
+  MotorLocal,
   EstadoSpf,
   EstadoDmarc,
   TipoDns,
@@ -1905,6 +1941,43 @@ export interface ApiEntorno {
       },
       confirmado: boolean,
     ): Promise<ResultadoCompilar | { ok: false; motivo: 'cancelado' }>;
+  };
+  /**
+   * Revisar archivo: huella SHA-256, antivirus del equipo (solo su resultado), VirusTotal por
+   * huella y señales. La ruta solo sale del diálogo «Abrir» o del arrastre (el preload la saca del
+   * `File`); después todo va por el `id` de la revisión. Nunca se ejecuta ni se borra el archivo.
+   */
+  revisarArchivo: {
+    estado(): Promise<
+      EstadoRevisarArchivo & {
+        clave: { configurada: boolean; final: string | null };
+        cifrado: boolean;
+      }
+    >;
+    /** Diálogo «Abrir»; null si se cancela. */
+    elegir(): Promise<ResultadoPrepararRevision | null>;
+    /** Un archivo soltado en la ventana (la ruta la saca el preload; el renderer no la escribe). */
+    soltado(archivo: unknown): Promise<ResultadoPrepararRevision>;
+    antivirus(id: string): Promise<ResultadoAntivirusLocal>;
+    /** Consulta la huella con la clave guardada (nunca se envía el archivo). */
+    virusTotal(id: string): Promise<ResultadoVirusTotal>;
+    /** Sube el archivo a VirusTotal. Exige `confirmado === true`. */
+    subir(id: string, confirmado: boolean): Promise<ResultadoSubida>;
+    analisis(idAnalisis: string): Promise<ResultadoAnalisis>;
+    /** Corta la huella, el antivirus o VirusTotal en curso. */
+    cancelar(): Promise<void>;
+    /** A la papelera del sistema (nunca se borra definitivamente). Exige `confirmado === true`. */
+    papelera(id: string, confirmado: boolean): Promise<ResultadoPapelera>;
+    abrirCarpeta(id: string): Promise<{ ok: boolean }>;
+    /** Abre la página de VirusTotal del archivo en el navegador (solo viaja la huella). */
+    verEnVirusTotal(id: string): Promise<{ ok: boolean }>;
+    guardarClave(
+      clave: string,
+    ): Promise<
+      | { ok: true; clave: { configurada: boolean; final: string | null } }
+      | { ok: false; motivo: 'formato' | 'sinCifrado' }
+    >;
+    borrarClave(): Promise<{ configurada: boolean; final: string | null }>;
   };
   sandbox: {
     disponibilidad(): Promise<DisponibilidadSandbox>;
@@ -5796,6 +5869,19 @@ export const RUTAS_IPC = [
   'crearScripts.guardar',
   'crearScripts.elegirIcono',
   'crearScripts.compilar',
+  'revisarArchivo.estado',
+  'revisarArchivo.elegir',
+  'revisarArchivo.soltado',
+  'revisarArchivo.antivirus',
+  'revisarArchivo.virusTotal',
+  'revisarArchivo.subir',
+  'revisarArchivo.analisis',
+  'revisarArchivo.cancelar',
+  'revisarArchivo.papelera',
+  'revisarArchivo.abrirCarpeta',
+  'revisarArchivo.verEnVirusTotal',
+  'revisarArchivo.guardarClave',
+  'revisarArchivo.borrarClave',
   'compartir.elegir',
   'compartir.vista',
   'compartir.estado',

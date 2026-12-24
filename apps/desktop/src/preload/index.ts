@@ -199,6 +199,26 @@ const api: ApiEntorno = {
     elegirIcono: () => invocar('crearScripts.elegirIcono'),
     compilar: (peticion, confirmado) => invocar('crearScripts.compilar', peticion, confirmado),
   },
+  revisarArchivo: {
+    estado: () => invocar('revisarArchivo.estado'),
+    elegir: () => invocar('revisarArchivo.elegir'),
+    // La ruta sale del propio `File` (solo el preload puede pedirla); el renderer no la escribe.
+    soltado: (archivo) =>
+      invocar(
+        'revisarArchivo.soltado',
+        webUtils.getPathForFile(archivo as Parameters<typeof webUtils.getPathForFile>[0]),
+      ),
+    antivirus: (id) => invocar('revisarArchivo.antivirus', id),
+    virusTotal: (id) => invocar('revisarArchivo.virusTotal', id),
+    subir: (id, confirmado) => invocar('revisarArchivo.subir', id, confirmado),
+    analisis: (idAnalisis) => invocar('revisarArchivo.analisis', idAnalisis),
+    cancelar: () => invocar('revisarArchivo.cancelar'),
+    papelera: (id, confirmado) => invocar('revisarArchivo.papelera', id, confirmado),
+    abrirCarpeta: (id) => invocar('revisarArchivo.abrirCarpeta', id),
+    verEnVirusTotal: (id) => invocar('revisarArchivo.verEnVirusTotal', id),
+    guardarClave: (clave) => invocar('revisarArchivo.guardarClave', clave),
+    borrarClave: () => invocar('revisarArchivo.borrarClave'),
+  },
   sandbox: {
     disponibilidad: () => invocar('sandbox.disponibilidad'),
     maquinasVirtuales: () => invocar('sandbox.maquinasVirtuales'),

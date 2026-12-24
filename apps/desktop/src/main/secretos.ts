@@ -38,7 +38,8 @@ export interface CifradoSeguro {
  * asciinema; uno por servidor, el hex sale del origen) u `omniroute` (clave que WolfCore Dev genera
  * para el OmniRoute que arranca: la exige con `REQUIRE_API_KEY=true`) o `agenda:google` (dirección
  * secreta en formato iCal de Google Calendar, P10: quien la tiene lee el calendario) o
- * `voz:<azure|elevenlabs>` (clave de un proveedor de voz en la nube, P4a).
+ * `voz:<azure|elevenlabs>` (clave de un proveedor de voz en la nube, P4a) o `virustotal` (clave de
+ * la API de VirusTotal de «Revisar archivo»: solo se manda a virustotal.com).
  */
 export type IdSecreto =
   | 'github'
@@ -48,6 +49,7 @@ export type IdSecreto =
   | 'whatsapp:secreto'
   | 'omniroute'
   | 'agenda:google'
+  | 'virustotal'
   | `asciinema:${string}`
   | `ssh:${string}`
   | `ia:${string}`
@@ -117,6 +119,7 @@ function archivoDe(id: IdSecreto): string {
   if (id === 'whatsapp:waha') return 'whatsapp-waha.bin';
   if (id === 'whatsapp:secreto') return 'whatsapp-secreto.bin';
   if (id === 'agenda:google') return 'agenda-google.bin';
+  if (id === 'virustotal') return 'virustotal.bin';
   if (typeof id === 'string' && id.startsWith('asciinema:') && ID_HOST_SSH.test(id.slice(10))) {
     return `asciinema-${id.slice(10)}.bin`;
   }

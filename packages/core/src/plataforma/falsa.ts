@@ -17,6 +17,7 @@ import {
 } from './firewallCambiosWin';
 import { PROGRAMAS_VIGILADOS, type PerfilRed, type ReglasEntrada } from './firewallWin';
 import { resolverReal } from './rutaReal';
+import type { EscanerLocal, SalidaEscanerLocal } from './escanerLocal';
 import { argumentosPing } from './redWin';
 import type { InterfazConexion } from './conexionRed';
 import type {
@@ -823,6 +824,24 @@ export class PlataformaFalsa implements PlataformaCompleta {
   compiladorCsharpFalso: string | null = null;
   compiladorCsharp(): string | null {
     return this.compiladorCsharpFalso;
+  }
+
+  /** Antivirus inventado de «Revisar archivo»; por omisión, ninguno (nunca se ejecuta nada real). */
+  escanerLocalFalso: EscanerLocal = {
+    disponible: false,
+    motor: 'clamav',
+    instalar: ['sudo apt install clamav'],
+  };
+  /** Lo que «responde» el antivirus falso (null: no hay antivirus). */
+  salidaEscanerFalsa: SalidaEscanerLocal | null = null;
+  /** Archivos que se pidieron revisar al antivirus falso. */
+  readonly escaneados: string[] = [];
+  escanerLocal(): EscanerLocal {
+    return this.escanerLocalFalso;
+  }
+  async escanearConAntivirus(archivo: string): Promise<SalidaEscanerLocal | null> {
+    this.escaneados.push(archivo);
+    return this.escanerLocalFalso.disponible ? this.salidaEscanerFalsa : null;
   }
 
   carpetasVetadasSandbox(): CarpetasVetadasSandbox {

@@ -835,6 +835,7 @@ import { UsoDisco } from './herramientas/usoDiscoServicio';
 import { MiRed, type DepsMiRed } from './miRed/servicio';
 import { ClavesSsh } from './clavesSsh/clavesSsh';
 import { CrearScripts } from './crearScripts/crearScripts';
+import { RevisarArchivo } from './revisarArchivo/servicio';
 import { TerminalRemota } from './terminalRemota/servicio';
 import type { OpcionesConsolaLocal } from './terminalRemota/tipos';
 import { Agenda, type SecretoGoogle } from './agenda/servicio';
@@ -848,7 +849,7 @@ import { consolasLocales } from './plataforma/terminalLocal';
 import { rutaAgenteSsh } from './plataforma/terminalRemota';
 import { Compartir } from './compartir/compartir';
 import { CompartirFtp } from './compartir/ftpLocal';
-import { marcarZonaInternet } from './plataforma/marcaOrigen';
+import { leerOrigenDescarga, marcarZonaInternet } from './plataforma/marcaOrigen';
 import { InspectorHttp } from './inspector/inspector';
 import { emitirCertificadoLibre } from './herramientas/certificadosLibres';
 import { entornoSistema, PLAZO_VERSION_MS, type EntornoSistema } from './herramientas/entorno';
@@ -8668,6 +8669,21 @@ export class Nucleo {
     return (this.crearScriptsServ ??= new CrearScripts({
       carpetaTrabajo: () => this.rutas.crearScripts(),
       compilador: () => this.plataforma.compiladorCsharp(),
+    }));
+  }
+
+  private revisarArchivoServ?: RevisarArchivo;
+
+  /**
+   * Revisar archivo: huella, antivirus del equipo (Defender o ClamAV, solo lectura del
+   * resultado), VirusTotal por huella y señales. Nunca ejecuta ni borra el archivo revisado.
+   */
+  get revisarArchivo(): RevisarArchivo {
+    return (this.revisarArchivoServ ??= new RevisarArchivo({
+      escaner: () => this.plataforma.escanerLocal(),
+      escanear: (archivo, o) => this.plataforma.escanearConAntivirus(archivo, o),
+      papelera: (archivo) => this.plataforma.aPapelera(archivo),
+      origen: (archivo) => leerOrigenDescarga(archivo),
     }));
   }
 

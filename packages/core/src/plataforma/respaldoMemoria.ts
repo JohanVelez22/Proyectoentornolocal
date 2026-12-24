@@ -33,6 +33,8 @@ export const RESPALDO_MEMORIA_NEUTRO: Pick<
   | 'carpetasVetadasSandbox'
   | 'generadorClavesSsh'
   | 'compiladorCsharp'
+  | 'escanerLocal'
+  | 'escanearConAntivirus'
   | 'wslDistribuciones'
   | 'wslDiagnostico'
   | 'abrirCaracteristicasWindows'
@@ -101,6 +103,9 @@ export const RESPALDO_MEMORIA_NEUTRO: Pick<
   generadorClavesSsh: () => null,
   // El .exe de «Crear scripts» se compila con el csc que solo trae Windows.
   compiladorCsharp: () => null,
+  // «Revisar archivo»: sin antivirus conocido aquí; la herramienta sigue con la huella y VirusTotal.
+  escanerLocal: () => ({ disponible: false, motor: 'clamav', instalar: [] }),
+  escanearConAntivirus: async () => null,
   abrirWindowsSandbox: async () => {
     throw new ErrorWolf('sandbox.no_disponible', 'Windows Sandbox no está disponible aquí.');
   },

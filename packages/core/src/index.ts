@@ -386,6 +386,17 @@ export * from './crearScripts/plantillas';
 export * from './crearScripts/riesgos';
 export * from './crearScripts/ejecutable';
 export * from './crearScripts/crearScripts';
+export * from './revisarArchivo/tipos';
+export * from './revisarArchivo/analisis';
+export * from './revisarArchivo/antivirus';
+export * from './revisarArchivo/virusTotal';
+export * from './revisarArchivo/veredicto';
+export * from './revisarArchivo/servicio';
+export type {
+  EscanerLocal,
+  MotorEscanerLocal,
+  SalidaEscanerLocal,
+} from './plataforma/escanerLocal';
 export * from './miRed/fabricante';
 export { PLAN_VELOCIDAD, BASE_VELOCIDAD, medirVelocidad } from './miRed/velocidad';
 export type { FaseVelocidad, ResultadoVelocidad } from './miRed/velocidad';

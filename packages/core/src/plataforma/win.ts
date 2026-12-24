@@ -1,10 +1,17 @@
 import { ordenesCaracteristicas } from './caracteristicasWin';
 import { raizSistema } from './raizSistema';
+import {
+  argsDefender,
+  PLAZO_ESCANER_MS,
+  rutaDefender,
+  type EscanerLocal,
+  type SalidaEscanerLocal,
+} from './escanerLocal';
 import { rutaWinget } from './winget';
 import { execFile } from 'node:child_process';
 import { entornoDelHijo } from '../procesos/entorno';
 import { randomUUID } from 'node:crypto';
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { open, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { arch, homedir, tmpdir, userInfo } from 'node:os';
 import path from 'node:path';
@@ -616,6 +623,8 @@ export interface OpcionesPlataformaWindows {
   anclasLimpieza?: () => Promise<AnclasLimpieza | null>;
   /** Tipo de unidad (`Win32_LogicalDisk.DriveType`) de una letra; por defecto, con PowerShell. */
   tipoUnidad?: (letra: string) => Promise<number | null>;
+  /** Nombres dentro de una carpeta (versiones de Defender); por defecto `readdirSync`. */
+  listarCarpeta?: (carpeta: string) => string[];
 }
 
 /** Script que compara el dueño de la ruta (SID) con el del usuario actual. La ruta va como literal. */
@@ -649,6 +658,7 @@ export class PlataformaWindows implements PlataformaCompleta {
   private readonly escribirTemporal: (ruta: string, datos: Buffer) => Promise<void>;
   private readonly entorno: NodeJS.ProcessEnv;
   private readonly existeRuta: (ruta: string) => boolean;
+  private readonly listarCarpeta: (carpeta: string) => string[];
   private readonly lanzarSeparado: LanzadorSeparado;
   private readonly lanzarGui: LanzadorSeparado;
   private readonly ejecutarWsl: EjecutarWsl;
@@ -666,6 +676,15 @@ export class PlataformaWindows implements PlataformaCompleta {
   ) {
     this.entorno = o.entorno ?? process.env;
     this.existeRuta = o.existeRuta ?? ((r) => existsSync(r) || existeEntrada(r));
+    this.listarCarpeta =
+      o.listarCarpeta ??
+      ((c) => {
+        try {
+          return readdirSync(c);
+        } catch {
+          return [];
+        }
+      });
     this.lanzarSeparado = o.lanzarSeparado ?? lanzarEnConsolaNueva;
     this.lanzarGui = o.lanzarGui ?? lanzarSeparado;
     this.ejecutarWsl = o.ejecutarWsl ?? ejecutarWslReal;
@@ -1710,6 +1729,28 @@ export class PlataformaWindows implements PlataformaCompleta {
       if (this.existeRuta(ruta)) return ruta;
     }
     return null;
+  }
+
+  /** Microsoft Defender (`MpCmdRun`) por ruta absoluta; si no está, no hay nada que instalar. */
+  escanerLocal(): EscanerLocal {
+    const ruta = rutaDefender(this.entorno, this.existeRuta, this.listarCarpeta);
+    return ruta
+      ? { disponible: true, motor: 'defender', ejecutable: ruta }
+      : { disponible: false, motor: 'defender', instalar: [] };
+  }
+
+  /** Defender revisa UN archivo sin reparar nada; sin shell, sin elevar y con plazo. */
+  async escanearConAntivirus(
+    archivo: string,
+    o: { senal?: AbortSignal } = {},
+  ): Promise<SalidaEscanerLocal | null> {
+    const e = this.escanerLocal();
+    if (!e.disponible) return null;
+    const r = await this.ejecutar(e.ejecutable, argsDefender(archivo), {
+      timeoutMs: PLAZO_ESCANER_MS,
+      ...(o.senal ? { senal: o.senal } : {}),
+    });
+    return { motor: 'defender', codigo: r.codigo, salida: `${r.stdout}\n${r.stderr}` };
   }
 
   /** `WindowsSandbox.exe <archivo.wsb>` por ruta absoluta, ventana propia, sin elevar. */

@@ -163,6 +163,8 @@ const CAPACIDADES: readonly (keyof CapacidadesPlataforma)[] = [
   'carpetasVetadasSandbox',
   'generadorClavesSsh',
   'compiladorCsharp',
+  'escanerLocal',
+  'escanearConAntivirus',
   'wslDistribuciones',
   'wslDiagnostico',
   'abrirCaracteristicasWindows',

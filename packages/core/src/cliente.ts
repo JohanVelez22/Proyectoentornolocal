@@ -88,6 +88,8 @@ export {
   parametrosPorDefectoScript,
 } from './crearScripts/plantillas';
 export { detectarRiesgos } from './crearScripts/riesgos';
+export { CATEGORIAS_AMENAZA, MAX_BYTES_REVISAR } from './revisarArchivo/tipos';
+export { combinarVeredicto } from './revisarArchivo/veredicto';
 export { UMBRALES_DISCO, limiteTemperatura } from './discos/veredicto';
 export { DIAS_EVENTOS_DISCO, MAX_EVENTOS_DISCO } from './discos/eventos';
 export {

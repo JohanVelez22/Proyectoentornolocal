@@ -68,7 +68,7 @@ export const TARJETAS_POR_SECCION: Record<SeccionHerramientas, readonly string[]
     'terminalRemota',
     'guias',
   ],
-  seguridad: ['contrasenas', 'cripto', 'clavesSsh', 'entorno'],
+  seguridad: ['contrasenas', 'cripto', 'clavesSsh', 'revisarArchivo', 'entorno'],
   archivos: [
     'editorPdf',
     'imagenes',
@@ -193,6 +193,7 @@ export const CLAVES_TECNICAS: Readonly<Record<string, string>> = {
   clavesSsh: 'ssh ed25519 ssh-keygen github id_ed25519 pub git',
   crearScripts:
     'script bat cmd ps1 powershell sh bash command exe cron schtasks launchd mysqldump pg_dump',
+  revisarArchivo: 'virustotal defender clamav malware sha256 hash scan eicar mpcmdrun clamscan',
 };
 
 /** Minúsculas y sin tildes: «Túneles» y «tuneles» son lo mismo. */
@@ -251,6 +252,7 @@ export const HERRAMIENTAS_MUY_ANCHAS: readonly string[] = [
  */
 export const HERRAMIENTAS_ANCHAS: readonly string[] = [
   'github',
+  'revisarArchivo',
   'revisarProyecto',
   'editarIa',
   'editorPdf',

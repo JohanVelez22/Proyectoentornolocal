@@ -51,6 +51,12 @@ export async function leerZonaOrigen(
   archivo: string,
   sistema: NodeJS.Platform = sistemaActual(),
 ): Promise<ZonaOrigen | null> {
+  const texto = await leerMarcaBruta(archivo, sistema);
+  return texto === null ? null : interpretarMarca(texto).zona;
+}
+
+/** El texto del flujo `Zone.Identifier` (solo lectura, acotado), o null si no hay. */
+async function leerMarcaBruta(archivo: string, sistema: NodeJS.Platform): Promise<string | null> {
   if (sistema !== 'win32') return null;
   let bruto: Buffer;
   try {
@@ -66,15 +72,49 @@ export async function leerZonaOrigen(
     // Sin flujo (lo normal), o un sistema de archivos que no los tiene: no hay marca.
     return null;
   }
-  const texto =
-    bruto.length >= 2 && bruto[0] === 0xff && bruto[1] === 0xfe
-      ? bruto.subarray(2).toString('utf16le')
-      : bruto.toString('latin1');
+  return bruto.length >= 2 && bruto[0] === 0xff && bruto[1] === 0xfe
+    ? bruto.subarray(2).toString('utf16le')
+    : bruto.toString('latin1');
+}
+
+/**
+ * Zona y SITIO de una marca. Del `HostUrl` solo sale el nombre del servidor (`descargas.ejemplo.com`):
+ * nunca la ruta, los parámetros ni un usuario o clave que pudiera llevar. `ReferrerUrl` no se lee.
+ */
+export function interpretarMarca(texto: string): { zona: ZonaOrigen | null; sitio: string | null } {
   const m = /^\s*ZoneId\s*=\s*(\d{1,9})\s*$/im.exec(texto);
-  if (!m) return 3;
-  const zona = Number(m[1]);
-  if (zona <= 2) return null;
-  return zona === 4 ? 4 : 3;
+  const n = m ? Number(m[1]) : 3;
+  const zona: ZonaOrigen | null = n <= 2 ? null : n === 4 ? 4 : 3;
+  let sitio: string | null = null;
+  const h = /^\s*HostUrl\s*=\s*(\S{1,2048})\s*$/im.exec(texto);
+  if (h) {
+    try {
+      const u = new URL(h[1]!);
+      if (
+        (u.protocol === 'https:' || u.protocol === 'http:') &&
+        /^[a-z0-9.-]{1,253}$/i.test(u.hostname)
+      ) {
+        sitio = u.hostname.toLowerCase();
+      }
+    } catch {
+      sitio = null;
+    }
+  }
+  return { zona, sitio };
+}
+
+/**
+ * «Revisar archivo»: si el archivo llegó de internet (zona 3 o 4) y desde qué sitio. null si no
+ * tiene marca, si es del equipo o la intranet, o fuera de Windows. Solo lectura.
+ */
+export async function leerOrigenDescarga(
+  archivo: string,
+  sistema: NodeJS.Platform = sistemaActual(),
+): Promise<{ zona: ZonaOrigen; sitio: string | null } | null> {
+  const texto = await leerMarcaBruta(archivo, sistema);
+  if (texto === null) return null;
+  const r = interpretarMarca(texto);
+  return r.zona === null ? null : { zona: r.zona, sitio: r.sitio };
 }
 
 /** Cómo se escribe la marca en un archivo (en las pruebas, uno de mentira). */

@@ -135,6 +135,7 @@ import {
   listarCarpetaEditor,
 } from './editorCarpeta';
 import { MANEJADORES_P4 } from './p4Ipc';
+import { MANEJADORES_REVISAR_ARCHIVO } from './revisarArchivoIpc';
 import type { RespuestaSalida } from './preguntaSalida';
 import { MANEJADORES_WHATSAPP } from './whatsappIpc';
 import { guardarCsvEventos } from './exportarEventos';
@@ -4911,6 +4912,7 @@ const TABLA: Record<RutaIpc, Manejador> = {
   ...MANEJADORES_AGENDA,
   ...MANEJADORES_P4,
   ...MANEJADORES_WHATSAPP,
+  ...MANEJADORES_REVISAR_ARCHIVO,
   'miRed.lectura': (n) => n.miRed.lectura(),
   'miRed.conexion': (n) => n.miRed.conexion(),
   'miRed.ipPublica': (n, _s, confirmacion) => n.miRed.ipPublica(confirmado(confirmacion)),

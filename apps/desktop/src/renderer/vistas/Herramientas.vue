@@ -41,6 +41,7 @@ import {
   Server,
   SwapHorizontal,
   Search,
+  ScanCircle,
   ShieldCheckmark,
   SwapVertical,
   Time,
@@ -155,6 +156,9 @@ const componentes: Record<Clave, Component> = {
   dns: defineAsyncComponent(() => import('../componentes/herramientas/Dns.vue')),
   clavesSsh: defineAsyncComponent(() => import('../componentes/herramientas/ClavesSsh.vue')),
   crearScripts: defineAsyncComponent(() => import('../componentes/herramientas/CrearScripts.vue')),
+  revisarArchivo: defineAsyncComponent(
+    () => import('../componentes/herramientas/RevisarArchivo.vue'),
+  ),
   terminalRemota: defineAsyncComponent(
     () => import('../componentes/herramientas/TerminalRemota.vue'),
   ),
@@ -216,6 +220,7 @@ const iconos: Record<string, Component> = {
   cripto: Key,
   clavesSsh: FingerPrint,
   crearScripts: CodeWorking,
+  revisarArchivo: ScanCircle,
   markdown: DocumentText,
   entorno: Desktop,
   infoArchivo: InformationCircle,

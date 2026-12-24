@@ -21,6 +21,7 @@ import type { EntornoVirtualizado } from './virtualizacionWin';
 import type { LanzadorOculto } from './lanzarOculto';
 import type { InfoEquipo } from '../equipo/tipos';
 import type { InterfazConexion } from './conexionRed';
+import type { EscanerLocal, SalidaEscanerLocal } from './escanerLocal';
 import type {
   EventoDisco,
   FormatoUnidad,
@@ -517,6 +518,20 @@ export interface CapacidadesPlataforma {
    * Windows. Solo consulta; nunca se busca en el PATH.
    */
   compiladorCsharp(): string | null;
+  /**
+   * Antivirus del equipo para «Revisar archivo»: Microsoft Defender en Windows y ClamAV
+   * (`clamscan`) en Linux y macOS, con su ruta ABSOLUTA, o cómo instalarlo si no está. Solo
+   * consulta; nunca se busca en el PATH.
+   */
+  escanerLocal(): EscanerLocal;
+  /**
+   * Pide al antivirus del equipo que revise UN archivo, sin reparar, mover ni borrar nada (sin
+   * shell, sin elevar, con plazo; la señal lo corta). null si no hay antivirus que usar.
+   */
+  escanearConAntivirus(
+    archivo: string,
+    o?: { senal?: AbortSignal },
+  ): Promise<SalidaEscanerLocal | null>;
   /** ¿Se ejecuta con permisos de administrador? Solo consulta; nunca pide elevación. */
   esAdministrador(): Promise<boolean>;
   /**

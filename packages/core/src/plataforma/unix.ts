@@ -1,6 +1,14 @@
 import { createHash, randomUUID, X509Certificate } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import {
+  argsClamscan,
+  ordenesInstalarClamav,
+  PLAZO_ESCANER_MS,
+  rutaClamscan,
+  type EscanerLocal,
+  type SalidaEscanerLocal,
+} from './escanerLocal';
+import {
   chmod,
   lstat,
   mkdtemp,
@@ -1086,6 +1094,29 @@ export abstract class PlataformaUnix implements PlataformaCompleta {
   /** Convertir un script en .exe es solo de Windows. */
   compiladorCsharp(): string | null {
     return null;
+  }
+
+  /** ClamAV (`clamscan`) en una carpeta del sistema o de Homebrew; si no, cómo instalarlo. */
+  escanerLocal(): EscanerLocal {
+    const ruta = rutaClamscan(this.existe);
+    return ruta
+      ? { disponible: true, motor: 'clamav', ejecutable: ruta }
+      : { disponible: false, motor: 'clamav', instalar: ordenesInstalarClamav(this.sistema) };
+  }
+
+  /** clamscan revisa UN archivo (solo informa: no borra ni mueve); sin shell y con plazo. */
+  async escanearConAntivirus(
+    archivo: string,
+    o: { senal?: AbortSignal } = {},
+  ): Promise<SalidaEscanerLocal | null> {
+    const e = this.escanerLocal();
+    if (!e.disponible) return null;
+    const r = await this.ejecutar(e.ejecutable, argsClamscan(archivo), {
+      timeoutMs: PLAZO_ESCANER_MS,
+      env: { LC_ALL: 'C', LANG: 'C' },
+      ...(o.senal ? { senal: o.senal } : {}),
+    });
+    return { motor: 'clamav', codigo: r.codigo, salida: `${r.stdout}\n${r.stderr}` };
   }
 
   async antivirus(): Promise<EstadoAntivirus | null> {
