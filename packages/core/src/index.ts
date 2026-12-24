@@ -105,6 +105,16 @@ export * from './servicios/ollama';
 export * from './servicios/meilisearch';
 export * from './bd/clientePostgres';
 export * from './bd/basesDeDatos';
+export type {
+  FiltroColumna,
+  OrdenColumna,
+  OperadorFiltro,
+  OpcionesFilas,
+  FilasExplorador,
+  ResultadoConsultaExplorador,
+  ResultadoEscrituraExplorador,
+} from './bd/explorador';
+export { OPERADORES_FILTRO, MAX_TAMANO_PAGINA, TAMANO_PAGINA_POR_DEFECTO } from './bd/explorador';
 export * from './sitios/urlbase';
 export * from './tuneles/url';
 export * from './tuneles/tuneles';

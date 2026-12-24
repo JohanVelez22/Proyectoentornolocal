@@ -41,8 +41,11 @@ import {
   escaparIdMysql,
   normalizarPagina,
   MAX_FILAS_CONSULTA,
+  type FilasExplorador,
   type MotorExplorador,
   type OpcionesFilas,
+  type ResultadoConsultaExplorador,
+  type ResultadoEscrituraExplorador,
 } from './explorador';
 import { dividirSentencias } from './sqlPermitido';
 import {
@@ -167,6 +170,14 @@ const SALIDA_LOG_VALIDA = /^(?:FILE|TABLE|NONE)(?:,(?:FILE|TABLE|NONE))*$/i;
 
 export class BasesDeDatos {
   constructor(private readonly d: DepsBasesDeDatos) {}
+
+  /** Confirmación de escritura del explorador puesta por el proceso principal (diálogo nativo). */
+  private confirmarEscr?: DepsBasesDeDatos['confirmarEscritura'];
+
+  /** El proceso principal inyecta aquí el diálogo nativo que confirma una escritura del explorador. */
+  fijarConfirmarEscritura(fn: NonNullable<DepsBasesDeDatos['confirmarEscritura']>): void {
+    this.confirmarEscr = fn;
+  }
 
   /**
    * Puerto y credencial de un objetivo encendido. Un motor = su predeterminada; una instancia,
@@ -763,13 +774,7 @@ export class BasesDeDatos {
     objetivo: ObjetivoBd,
     base: string,
     opc: OpcionesFilas,
-  ): Promise<{
-    columnas: string[];
-    filas: Record<string, unknown>[];
-    pagina: number;
-    tamano: number;
-    hayMas: boolean;
-  }> {
+  ): Promise<FilasExplorador> {
     const motor = this.motorExplorador(motorDe(objetivo));
     await this.comprobarBaseExplorador(objetivo, base);
     if (!opc || typeof opc.tabla !== 'string' || opc.tabla === '') {
@@ -779,13 +784,7 @@ export class BasesDeDatos {
     const correr = async (
       c: ClienteMysql | ClientePostgres,
       columnasValidas: string[],
-    ): Promise<{
-      columnas: string[];
-      filas: Record<string, unknown>[];
-      pagina: number;
-      tamano: number;
-      hayMas: boolean;
-    }> => {
+    ): Promise<FilasExplorador> => {
       if (!columnasValidas.length) {
         throw new ErrorWolf('bd.explorador_tabla_no_existe', 'La tabla no existe en esa base.');
       }
@@ -839,7 +838,7 @@ export class BasesDeDatos {
     objetivo: ObjetivoBd,
     base: string,
     sql: string,
-  ): Promise<{ columnas: string[]; filas: Record<string, unknown>[]; truncado: boolean }> {
+  ): Promise<ResultadoConsultaExplorador> {
     const motor = this.motorExplorador(motorDe(objetivo));
     await this.comprobarBaseExplorador(objetivo, base);
     if (typeof sql !== 'string' || sql.trim() === '') {
@@ -847,7 +846,7 @@ export class BasesDeDatos {
     }
     const correr = async (
       c: ClienteMysql | ClientePostgres,
-    ): Promise<{ columnas: string[]; filas: Record<string, unknown>[]; truncado: boolean }> => {
+    ): Promise<ResultadoConsultaExplorador> => {
       const det = await c.consultarDetalle(sql);
       const truncado = det.filas.length > MAX_FILAS_CONSULTA;
       return {
@@ -871,12 +870,7 @@ export class BasesDeDatos {
     objetivo: ObjetivoBd,
     base: string,
     sql: string,
-  ): Promise<{
-    aplicado: boolean;
-    filasAfectadas: number;
-    columnas: string[];
-    filas: Record<string, unknown>[];
-  }> {
+  ): Promise<ResultadoEscrituraExplorador> {
     const motor = this.motorExplorador(motorDe(objetivo));
     await this.comprobarBaseExplorador(objetivo, base);
     if (typeof sql !== 'string' || sql.trim() === '') {
@@ -890,10 +884,9 @@ export class BasesDeDatos {
         'Ejecute una sola sentencia por escritura.',
       );
     }
+    const confirmarFn = this.confirmarEscr ?? this.d.confirmarEscritura;
     const confirmar = async (filas: number): Promise<boolean> =>
-      this.d.confirmarEscritura
-        ? this.d.confirmarEscritura({ base, motor, sql, filas })
-        : Promise.resolve(false);
+      confirmarFn ? confirmarFn({ base, motor, sql, filas }) : Promise.resolve(false);
     const esDdlMysql =
       dialecto === 'mysql' && /^\s*(create|drop|alter|truncate|rename)\b/i.test(sql);
 

@@ -4,6 +4,11 @@ import { TEXTOS_NUEVOS } from './textosNuevos';
 /** Textos del proceso principal (bandeja y diálogos nativos) en los idiomas de la interfaz. */
 const TEXTOS = {
   es: {
+    escrTitulo: 'Confirmar la escritura',
+    escrAfecta: 'La sentencia afectará a {n} fila(s) de la base «{base}».',
+    escrPregunta: '¿Aplicar los cambios?',
+    escrAplicar: 'Aplicar',
+    escrCancelar: 'Cancelar',
     actTitulo: 'Instalar la actualización',
     actMensaje:
       'WolfCore Dev se cerrará para instalar la versión {version} y los servicios encendidos se apagarán. Antes se guarda un respaldo de su configuración. ¿Continuar?',
@@ -72,6 +77,11 @@ const TEXTOS = {
       'Hay una grabación de una sesión anterior sin guardar. Guárdela o descártela en la herramienta de captura, pestaña Grabación.',
   },
   en: {
+    escrTitulo: 'Confirm the write',
+    escrAfecta: 'The statement will affect {n} row(s) in the "{base}" database.',
+    escrPregunta: 'Apply the changes?',
+    escrAplicar: 'Apply',
+    escrCancelar: 'Cancel',
     actTitulo: 'Install the update',
     actMensaje:
       'WolfCore Dev will close to install version {version} and any running services will be stopped. A backup of your settings is saved first. Continue?',
@@ -139,6 +149,11 @@ const TEXTOS = {
       'There is an unsaved recording from a previous session. Save or discard it in the capture tool, Recording tab.',
   },
   pt: {
+    escrTitulo: 'Confirmar a gravação',
+    escrAfecta: 'A instrução afetará {n} linha(s) do banco «{base}».',
+    escrPregunta: 'Aplicar as alterações?',
+    escrAplicar: 'Aplicar',
+    escrCancelar: 'Cancelar',
     actTitulo: 'Instalar a atualização',
     actMensaje:
       'O WolfCore Dev será fechado para instalar a versão {version} e os serviços ligados serão desligados. Antes, é guardado um backup das suas configurações. Continuar?',
@@ -206,6 +221,11 @@ const TEXTOS = {
       'Há uma gravação de uma sessão anterior sem salvar. Salve-a ou descarte-a na ferramenta de captura, aba Gravação.',
   },
   fr: {
+    escrTitulo: "Confirmer l'écriture",
+    escrAfecta: '{n} ligne(s) de la base « {base} » seront touchées par cette instruction.',
+    escrPregunta: 'Appliquer les modifications ?',
+    escrAplicar: 'Appliquer',
+    escrCancelar: 'Annuler',
     actTitulo: 'Installer la mise à jour',
     actMensaje:
       'WolfCore Dev va se fermer pour installer la version {version} et les services en marche seront arrêtés. Une sauvegarde de vos réglages est faite avant. Continuer ?',

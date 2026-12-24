@@ -760,6 +760,27 @@ if (errorCarpetaDatos !== null) {
     // token viejo de etc/github.token pasa solo al almacén nuevo la primera vez que se lee.
     const secretos = new AlmacenSecretos(n.rutas.secretos(), n.rutas.tokenGithub(), safeStorage);
     n.fijarProveedorTokenGithub(() => secretos.leerTokenGithub());
+    // Explorador de datos (1.0.1): una escritura la confirma AQUÍ, con un diálogo nativo (no un
+    // booleano de la ventana). Se muestra cuántas filas tocaría y la sentencia; el botón por
+    // omisión es cancelar, así que un Intro no aplica nada.
+    n.fijarConfirmarEscrituraExplorador(async ({ base, sql, filas }) => {
+      const t = textosMain(idioma);
+      const afecta = t.escrAfecta.replace('{n}', String(filas)).replace('{base}', base);
+      const opciones = {
+        type: 'warning' as const,
+        title: 'WolfCore Dev',
+        message: t.escrTitulo,
+        detail: `${afecta}\n\n${sql}\n\n${t.escrPregunta}`,
+        buttons: [t.escrAplicar, t.escrCancelar],
+        defaultId: 1,
+        cancelId: 1,
+        noLink: true,
+      };
+      const r = ventana
+        ? await dialog.showMessageBox(ventana, opciones)
+        : await dialog.showMessageBox(opciones);
+      return r.response === 0;
+    });
     // Clave del OmniRoute que arranca WolfCore Dev: se genera una vez, se guarda cifrada y el núcleo
     // la pasa solo por entorno al proceso.
     n.fijarProveedorClaveOmniRoute(crearClaveOmniRoute(secretos));

@@ -350,6 +350,8 @@ import {
   objetivoBd,
   objetivoConexionServicio,
   objetivoSql,
+  opcionesExplorador,
+  sqlExplorador,
   pedidoLentas,
   pedidoRegistroSql,
   pedidoVectorBases,
@@ -2164,6 +2166,20 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'bd.esquema': (n, _s, motor, base) => {
     const { objetivo, motor: m } = objetivoSql(motor);
     return n.esquemaBd(objetivo, nombreBase(m, base));
+  },
+  // Explorador de datos (1.0.1): lectura en SOLO LECTURA; la escritura la confirma el proceso
+  // principal con un diálogo nativo (ver `fijarConfirmarEscrituraExplorador` en index.ts).
+  'bd.exploradorFilas': (n, _s, motor, base, opciones) => {
+    const { objetivo, motor: m } = objetivoSql(motor);
+    return n.exploradorFilas(objetivo, nombreBase(m, base), opcionesExplorador(opciones));
+  },
+  'bd.exploradorConsulta': (n, _s, motor, base, sql) => {
+    const { objetivo, motor: m } = objetivoSql(motor);
+    return n.exploradorConsulta(objetivo, nombreBase(m, base), sqlExplorador(sql));
+  },
+  'bd.exploradorEscritura': (n, _s, motor, base, sql) => {
+    const { objetivo, motor: m } = objetivoSql(motor);
+    return n.exploradorEscritura(objetivo, nombreBase(m, base), sqlExplorador(sql));
   },
   // Exportar el diagrama (F5): el proceso principal valida el contenido, abre el diálogo de
   // guardar y escribe; la ventana no elige la ruta y la ruta no vuelve como «permitida».

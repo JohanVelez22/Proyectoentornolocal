@@ -88,6 +88,33 @@ export interface ConsultaArmada {
   params: unknown[];
 }
 
+/** Una página de una tabla del explorador de datos. */
+export interface FilasExplorador {
+  columnas: string[];
+  filas: Record<string, unknown>[];
+  pagina: number;
+  tamano: number;
+  /** Había al menos una fila más allá de esta página. */
+  hayMas: boolean;
+}
+
+/** Resultado de una consulta SQL libre (solo lectura). */
+export interface ResultadoConsultaExplorador {
+  columnas: string[];
+  filas: Record<string, unknown>[];
+  /** El resultado se recortó a `MAX_FILAS_CONSULTA` filas. */
+  truncado: boolean;
+}
+
+/** Resultado de una escritura del explorador. */
+export interface ResultadoEscrituraExplorador {
+  /** Si se confirmó y se aplicó (en otro caso se deshizo o no se ejecutó). */
+  aplicado: boolean;
+  filasAfectadas: number;
+  columnas: string[];
+  filas: Record<string, unknown>[];
+}
+
 /**
  * Arma el `SELECT` paginado de una tabla. `columnasValidas` son las columnas reales de la tabla
  * (del esquema): cualquier columna de un filtro u orden que no esté ahí se rechaza. Los

@@ -360,6 +360,10 @@ import type {
   EstadoRegistroSql,
   LecturaRegistroSql,
   EsquemaBase,
+  OpcionesFilas,
+  FilasExplorador,
+  ResultadoConsultaExplorador,
+  ResultadoEscrituraExplorador,
   ProgresoAuditoria,
   VistaPreviaRestablecer,
   ResultadoRestablecer,
@@ -2310,6 +2314,30 @@ export interface ApiEntorno {
     registroBorrar(motor: ObjetivoSqlIpc, confirmado: true): Promise<EstadoRegistroSql>;
     /** Esquema (solo metadatos) de una base: tablas, columnas, claves, índices y relaciones. */
     esquema(motor: ObjetivoSqlIpc, base: string): Promise<EsquemaBase>;
+    /**
+     * Explorador de datos (1.0.1): una página de una tabla, en SOLO LECTURA. Los identificadores
+     * se escapan y las columnas de filtros y orden se comprueban contra el esquema en el núcleo.
+     */
+    exploradorFilas(
+      motor: ObjetivoSqlIpc,
+      base: string,
+      opciones: OpcionesFilas,
+    ): Promise<FilasExplorador>;
+    /** Una consulta SQL libre en SOLO LECTURA: el servidor rechaza cualquier escritura. */
+    exploradorConsulta(
+      motor: ObjetivoSqlIpc,
+      base: string,
+      sql: string,
+    ): Promise<ResultadoConsultaExplorador>;
+    /**
+     * Una escritura SQL (una sola sentencia). El proceso principal la confirma con un diálogo
+     * nativo; la ventana no manda ningún booleano de confirmación.
+     */
+    exploradorEscritura(
+      motor: ObjetivoSqlIpc,
+      base: string,
+      sql: string,
+    ): Promise<ResultadoEscrituraExplorador>;
     /**
      * Guarda el diagrama (SVG o PNG en base64). El proceso principal abre el diálogo de guardar y
      * escribe; la ventana nunca elige la ruta (solo recibe la elegida). `guardado` es falso si se canceló el diálogo.
@@ -5292,6 +5320,9 @@ export const RUTAS_IPC = [
   'bd.registroLeer',
   'bd.registroBorrar',
   'bd.esquema',
+  'bd.exploradorFilas',
+  'bd.exploradorConsulta',
+  'bd.exploradorEscritura',
   'bd.exportarDiagrama',
   'bd.carpetaRespaldos',
   'bd.tieneTablas',

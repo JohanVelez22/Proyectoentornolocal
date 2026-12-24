@@ -245,3 +245,41 @@ describe('acotado: tope de tamaño y forma de datos en la frontera', () => {
     }
   });
 });
+
+describe('explorador de datos: opciones y SQL', () => {
+  it('acepta tabla, filtros, orden y página válidos', async () => {
+    const { opcionesExplorador } = await import('../src/main/validacion');
+    const o = opcionesExplorador({
+      tabla: 'clientes',
+      esquema: 'public',
+      pagina: 2,
+      tamano: 25,
+      filtros: [{ columna: 'nombre', operador: 'contiene', valor: 'ana' }],
+      orden: [{ columna: 'id', desc: true }],
+    });
+    expect(o.tabla).toBe('clientes');
+    expect(o.filtros?.[0]).toEqual({ columna: 'nombre', operador: 'contiene', valor: 'ana' });
+    expect(o.orden?.[0]).toEqual({ columna: 'id', desc: true });
+  });
+
+  it('rechaza un operador fuera de la lista y un tamaño por encima del máximo', async () => {
+    const { opcionesExplorador } = await import('../src/main/validacion');
+    expect(() =>
+      opcionesExplorador({ tabla: 't', filtros: [{ columna: 'a', operador: 'DROP' }] }),
+    ).toThrow(/Argumento no válido/);
+    expect(() => opcionesExplorador({ tabla: 't', tamano: 100000 })).toThrow(/Argumento no válido/);
+  });
+
+  it('rechaza claves de más y una tabla vacía', async () => {
+    const { opcionesExplorador } = await import('../src/main/validacion');
+    expect(() => opcionesExplorador({ tabla: 't', otra: 1 })).toThrow(/Argumento no válido/);
+    expect(() => opcionesExplorador({ tabla: '' })).toThrow(/Argumento no válido/);
+  });
+
+  it('el SQL permite saltos de línea pero no cadenas vacías ni caracteres de control', async () => {
+    const { sqlExplorador } = await import('../src/main/validacion');
+    expect(sqlExplorador('SELECT 1\nFROM t')).toBe('SELECT 1\nFROM t');
+    expect(() => sqlExplorador('')).toThrow(/Argumento no válido/);
+    expect(() => sqlExplorador('SELECT\u0000 1')).toThrow(/Argumento no válido/);
+  });
+});

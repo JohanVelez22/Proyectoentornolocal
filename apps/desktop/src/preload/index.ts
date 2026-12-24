@@ -335,6 +335,10 @@ const api: ApiEntorno = {
     registroLeer: (motor, cursor) => invocar('bd.registroLeer', motor, cursor),
     registroBorrar: (motor, confirmado) => invocar('bd.registroBorrar', motor, confirmado),
     esquema: (motor, base) => invocar('bd.esquema', motor, base),
+    exploradorFilas: (motor, base, opciones) =>
+      invocar('bd.exploradorFilas', motor, base, opciones),
+    exploradorConsulta: (motor, base, sql) => invocar('bd.exploradorConsulta', motor, base, sql),
+    exploradorEscritura: (motor, base, sql) => invocar('bd.exploradorEscritura', motor, base, sql),
     exportarDiagrama: (formato, datos, base) =>
       invocar('bd.exportarDiagrama', formato, datos, base),
     carpetaRespaldos: () => invocar('bd.carpetaRespaldos'),

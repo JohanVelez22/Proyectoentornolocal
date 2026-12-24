@@ -30,6 +30,7 @@ import {
   type OpcionesCrearBase,
   type ResultadoCrear,
 } from './bd/basesDeDatos';
+import type { OpcionesFilas } from './bd/explorador';
 import { vistaConexion } from './bd/env';
 import { clavesDeProyectos } from './bd/clavesProyecto';
 import type { InventarioTraslado } from './bd/traslado';
@@ -3426,6 +3427,40 @@ export class Nucleo {
   /** Esquema (solo metadatos) de una base; el nombre se valida contra las bases reales (D45d). */
   esquemaBd(motor: ObjetivoBd, base: string): Promise<EsquemaBase> {
     return this.bd.esquema(motor, base);
+  }
+
+  /** Explorador de datos (1.0.1): una página de una tabla (solo lectura). */
+  exploradorFilas(
+    motor: ObjetivoBd,
+    base: string,
+    opc: OpcionesFilas,
+  ): ReturnType<BasesDeDatos['exploradorFilas']> {
+    return this.bd.exploradorFilas(motor, base, opc);
+  }
+
+  /** Explorador de datos: una consulta SQL libre en modo solo lectura. */
+  exploradorConsulta(
+    motor: ObjetivoBd,
+    base: string,
+    sql: string,
+  ): ReturnType<BasesDeDatos['exploradorConsulta']> {
+    return this.bd.exploradorConsulta(motor, base, sql);
+  }
+
+  /** Explorador de datos: una escritura SQL (la confirma el diálogo nativo del proceso principal). */
+  exploradorEscritura(
+    motor: ObjetivoBd,
+    base: string,
+    sql: string,
+  ): ReturnType<BasesDeDatos['exploradorEscritura']> {
+    return this.bd.exploradorEscritura(motor, base, sql);
+  }
+
+  /** El proceso principal pone aquí el diálogo nativo que confirma una escritura del explorador. */
+  fijarConfirmarEscrituraExplorador(
+    fn: (info: { base: string; motor: MotorBd; sql: string; filas: number }) => Promise<boolean>,
+  ): void {
+    this.bd.fijarConfirmarEscritura(fn);
   }
 
   /** Datos de conexión del motor, con su clave (uso interno: nunca llega tal cual a la interfaz). */

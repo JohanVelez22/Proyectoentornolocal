@@ -138,6 +138,12 @@ import {
   MAX_NOMBRE_HABILIDAD,
   MAX_TEXTO_HABILIDAD,
   type DatosHabilidad,
+  OPERADORES_FILTRO,
+  MAX_TAMANO_PAGINA,
+  type FiltroColumna,
+  type OperadorFiltro,
+  type OpcionesFilas,
+  type OrdenColumna,
 } from '@pel/core';
 
 /** Terminal elegida: un id conocido; `undefined` o null = la predeterminada. */
@@ -1972,6 +1978,81 @@ export function objetivoSql(v: unknown): {
     objetivo: Exclude<MotorBd, 'mongodb'> | IdInstancia;
     motor: Exclude<MotorBd, 'mongodb'>;
   };
+}
+
+// ---- Explorador de datos (1.0.1): lo que manda la ventana (nunca credenciales) ----
+
+const MAX_FILTROS_EXPLORADOR = 20;
+const MAX_ORDEN_EXPLORADOR = 8;
+/** Tope del SQL libre del explorador (holgado, pero acotado para no tragar un pegado enorme). */
+export const MAX_SQL_EXPLORADOR = 100_000;
+
+/** Texto corto de un identificador o valor de filtro: sin saltos de línea ni control. */
+const textoSinControl = (v: unknown, max: number, nombre: string): string =>
+  textoAcotado(v, 0, max, nombre);
+
+/** Opciones de `exploradorFilas`: tabla, esquema, página, tamaño, filtros y orden. */
+export function opcionesExplorador(v: unknown): OpcionesFilas {
+  const o = objetoPlano<Record<string, unknown>>(v, 'opciones');
+  soloClaves(o, ['tabla', 'esquema', 'pagina', 'tamano', 'filtros', 'orden'], 'opciones');
+  const salida: OpcionesFilas = { tabla: textoAcotado(o['tabla'], 1, 128, 'tabla') };
+  if (o['esquema'] !== undefined) salida.esquema = textoAcotado(o['esquema'], 1, 128, 'esquema');
+  if (o['pagina'] !== undefined) {
+    salida.pagina = enteroEn(o['pagina'], 0, Number.MAX_SAFE_INTEGER, 'pagina');
+  }
+  if (o['tamano'] !== undefined)
+    salida.tamano = enteroEn(o['tamano'], 1, MAX_TAMANO_PAGINA, 'tamano');
+  if (o['filtros'] !== undefined) {
+    const f = o['filtros'];
+    if (!Array.isArray(f) || f.length > MAX_FILTROS_EXPLORADOR) {
+      throw new Error('Argumento no válido: filtros');
+    }
+    salida.filtros = f.map((x): FiltroColumna => {
+      const fo = objetoPlano<Record<string, unknown>>(x, 'filtro');
+      soloClaves(fo, ['columna', 'operador', 'valor'], 'filtro');
+      const operador = fo['operador'];
+      if (typeof operador !== 'string' || !OPERADORES_FILTRO.includes(operador as OperadorFiltro)) {
+        throw new Error('Argumento no válido: operador');
+      }
+      const base: FiltroColumna = {
+        columna: textoAcotado(fo['columna'], 1, 128, 'columna'),
+        operador: operador as OperadorFiltro,
+      };
+      if (fo['valor'] !== undefined) base.valor = textoSinControl(fo['valor'], 4096, 'valor');
+      return base;
+    });
+  }
+  if (o['orden'] !== undefined) {
+    const r = o['orden'];
+    if (!Array.isArray(r) || r.length > MAX_ORDEN_EXPLORADOR) {
+      throw new Error('Argumento no válido: orden');
+    }
+    salida.orden = r.map((x): OrdenColumna => {
+      const ro = objetoPlano<Record<string, unknown>>(x, 'orden');
+      soloClaves(ro, ['columna', 'desc'], 'orden');
+      const columna = textoAcotado(ro['columna'], 1, 128, 'columna');
+      return ro['desc'] === undefined
+        ? { columna }
+        : { columna, desc: booleano(ro['desc'], 'desc') };
+    });
+  }
+  return salida;
+}
+
+/** SQL libre del explorador: una cadena acotada; se permiten saltos de línea y tabuladores. */
+export function sqlExplorador(v: unknown): string {
+  if (
+    typeof v !== 'string' ||
+    v.length < 1 ||
+    v.length > MAX_SQL_EXPLORADOR ||
+    [...v].some((c) => {
+      const n = c.charCodeAt(0);
+      return n < 0x20 && n !== 0x09 && n !== 0x0a && n !== 0x0d;
+    })
+  ) {
+    throw new Error('Argumento no válido: consulta');
+  }
+  return v;
 }
 
 /** Pedido de activar o desactivar las consultas lentas (D45b): el núcleo exige `confirmado === true`. */
