@@ -211,7 +211,7 @@ async function reparar(): Promise<void> {
     error.value =
       fallidos.map((p) => `${p.nombre}: ${p.error?.mensaje ?? ''}`).join(' · ') || t.fallo;
     // Qué encontró, qué hizo y qué falló, paso a paso.
-    mostrarInformeReparacion(dialog, r);
+    mostrarInformeReparacion(dialog, message, r);
   }
 }
 

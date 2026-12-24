@@ -357,7 +357,7 @@ async function repararTodo(): Promise<void> {
   cargarRuntimes();
   if (!r) return;
   // Un informe con lo que encontró, lo que hizo y lo que falló, para que se entienda qué pasaba.
-  mostrarInformeReparacion(dialog, r);
+  mostrarInformeReparacion(dialog, message, r);
 }
 
 onMounted(() => {

@@ -4,23 +4,12 @@
  * hizo con ella (o por qué no pudo) y si el proyecto ya abre.
  */
 import { CheckmarkCircle, CloseCircle } from '@vicons/ionicons5';
-import { NButton, NIcon, useMessage } from 'naive-ui';
+import { NIcon } from 'naive-ui';
 import type { InformeReparacion } from '../utilidades/informeReparacion';
-import { textoInformeReparacion } from '../utilidades/informeReparacion';
 import { textos } from '../i18n';
 
-const props = defineProps<{ informe: InformeReparacion }>();
+defineProps<{ informe: InformeReparacion }>();
 const t = textos.r19.abre.informe;
-const message = useMessage();
-
-async function copiar(): Promise<void> {
-  try {
-    await navigator.clipboard.writeText(textoInformeReparacion(props.informe));
-    message.success(t.copiado);
-  } catch {
-    message.error(textos.errores.desconocido);
-  }
-}
 </script>
 
 <template>
@@ -57,11 +46,6 @@ async function copiar(): Promise<void> {
         <span v-if="p.ayuda" class="detalle">{{ p.ayuda }}</span>
       </li>
     </ul>
-    <div class="acciones">
-      <NButton type="info" ghost size="small" data-testid="informe-copiar" @click="copiar">
-        {{ t.copiar }}
-      </NButton>
-    </div>
   </div>
 </template>
 
@@ -114,9 +98,5 @@ async function copiar(): Promise<void> {
 .pendientes {
   padding-left: 18px;
   list-style: disc;
-}
-.acciones {
-  display: flex;
-  justify-content: flex-end;
 }
 </style>
