@@ -3,9 +3,11 @@ import {
   Add,
   ArrowRedo,
   ArrowUndo,
+  ChatbubbleEllipsesOutline,
   Checkmark,
   CheckmarkCircle,
   ChevronDown,
+  ChevronForward,
   ChevronUp,
   Close,
   CreateOutline,
@@ -26,8 +28,10 @@ import {
   NButton,
   NIcon,
   NInput,
+  NModal,
   NSpin,
   NSwitch,
+  NTag,
   useDialog,
   useMessage,
 } from 'naive-ui';
@@ -338,7 +342,7 @@ async function elegirProyecto(id: string | null): Promise<void> {
 }
 
 async function enviar(): Promise<void> {
-  const pedido = texto.value.trim();
+  const pedido = pedidoConComentarios(texto.value.trim());
   const sitio = sitioId.value;
   const m = motor.value;
   if (!pedido || !sitio || !m || enCurso.value) return;
@@ -360,6 +364,7 @@ async function enviar(): Promise<void> {
   };
   ahora.value = Date.now();
   texto.value = '';
+  comentarios.value = [];
   bajar(true);
   // El núcleo quita las claves de lo que sale; aquí solo se le cuenta a la persona.
   if (sale.value)
@@ -411,6 +416,73 @@ function alTeclear(e: KeyboardEvent): void {
   if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
   e.preventDefault();
   void enviar();
+}
+
+/* ───── Comentarios para la IA (como en Antigravity: se mandan con el próximo mensaje) ───── */
+interface ComentarioIa {
+  id: string;
+  ruta: string;
+  n: number;
+  texto: string;
+  codigo: string;
+}
+/** Tope del trozo de código que acompaña a cada comentario. */
+const MAX_CODIGO_COMENTARIO = 600;
+const comentarios = ref<ComentarioIa[]>([]);
+const comentando = ref<{ ruta: string; n: number; codigo: string } | null>(null);
+const textoComentario = ref('');
+const comentable = computed(() => sesion.value !== null && !enCurso.value);
+const comentariosDe =
+  (ruta: string) =>
+  (n: number): number =>
+    comentarios.value.filter((c) => c.ruta === ruta && c.n === n).length;
+/** Quita la sangría común para que el trozo se lea bien en el diálogo y en el mensaje. */
+function sinSangria(codigo: string): string {
+  const lineas = codigo.replace(/\s+$/, '').split('\n');
+  const sangria = Math.min(
+    ...lineas.filter((l) => l.trim()).map((l) => l.length - l.trimStart().length),
+  );
+  return Number.isFinite(sangria) ? lineas.map((l) => l.slice(sangria)).join('\n') : codigo;
+}
+/** El nombre del archivo sin su carpeta (para la etiqueta del comentario). */
+const nombreDe = (ruta: string): string => ruta.slice(ruta.lastIndexOf('/') + 1);
+function abrirComentario(ruta: string, n: number, quita: string, pone: string): void {
+  const codigo = sinSangria((pone || quita).slice(0, MAX_CODIGO_COMENTARIO));
+  comentando.value = { ruta, n, codigo };
+  textoComentario.value = '';
+}
+function guardarComentario(): void {
+  const c = comentando.value;
+  const txt = textoComentario.value.trim();
+  if (!c || !txt) return;
+  comentarios.value = [
+    ...comentarios.value,
+    { id: crypto.randomUUID(), ruta: c.ruta, n: c.n, texto: txt, codigo: c.codigo },
+  ];
+  comentando.value = null;
+}
+function quitarComentario(id: string): void {
+  comentarios.value = comentarios.value.filter((c) => c.id !== id);
+}
+/** El mensaje que se manda: lo escrito y, debajo, cada comentario con su archivo y su código. */
+function pedidoConComentarios(escrito: string): string {
+  if (!comentarios.value.length) return escrito;
+  const lineas = comentarios.value.map((c) => {
+    const codigo = c.codigo.trim()
+      ? `\n  ${tr.codigoDelCambio}:\n  ${c.codigo.trim().split('\n').join('\n  ')}`
+      : '';
+    return tr.comentarioLinea(c.ruta, c.n + 1, c.texto) + codigo;
+  });
+  return [escrito, `${tr.comentariosIntro}\n${lineas.join('\n')}`].filter(Boolean).join('\n\n');
+}
+const hayQueEnviar = computed(() => texto.value.trim() !== '' || comentarios.value.length > 0);
+
+/* ───── Plegar o desplegar todos los archivos ───── */
+const plegarTodo = ref<{ valor: boolean; vez: number } | null>(null);
+const todoPlegado = ref(false);
+function alternarPlegado(): void {
+  todoPlegado.value = !todoPlegado.value;
+  plegarTodo.value = { valor: todoPlegado.value, vez: (plegarTodo.value?.vez ?? 0) + 1 };
 }
 
 /* ───── Decidir ───── */
@@ -673,14 +745,22 @@ function alTeclaRevision(e: KeyboardEvent): void {
   const mod = e.ctrlKey || e.metaKey;
   const k = e.key.toLowerCase();
   const solo = !campo && !e.altKey && !e.shiftKey;
+  const libre = decidiendo.value === null && enCurso.value === null;
   if (mod && !e.altKey && (k === 'z' || k === 'y')) {
     if (campo) return;
     if (k === 'y' || e.shiftKey) void rehacerDecision();
     else void deshacerDecision();
+  } else if (mod && !e.altKey && !e.shiftKey && !campo && e.key === 'Enter') {
+    // Como en Cursor: Ctrl+Intro acepta todo y Ctrl+Mayús+Retroceso lo rechaza.
+    if (libre && pendientes.value) decidirTodo('aceptar');
+  } else if (mod && !e.altKey && e.shiftKey && !campo && e.key === 'Backspace') {
+    if (libre && pendientes.value) decidirTodo('rechazar');
   } else if (mod) return;
   else if (e.key === 'F7') mover(e.shiftKey ? -1 : 1);
   else if (e.altKey && e.key === 'ArrowDown') mover(1);
   else if (e.altKey && e.key === 'ArrowUp') mover(-1);
+  // Como en Antigravity: Alt+Mayús+Intro rechaza (antes que Alt+Intro, que acepta).
+  else if (e.altKey && e.shiftKey && !campo && e.key === 'Enter') decidirActual('rechazar');
   else if (e.altKey && !campo && e.key === 'Enter') decidirActual('aceptar');
   else if (e.altKey && !campo && e.key === 'Backspace') decidirActual('rechazar');
   else if (solo && k === 'j') mover(1);
@@ -1054,6 +1134,25 @@ const fecha = (f: string): string =>
           size="small"
           clearable
         />
+        <div v-if="comentarios.length" class="comentarios" data-testid="comentarios-ia">
+          <span class="titulo-comentarios">
+            <NIcon aria-hidden="true"><ChatbubbleEllipsesOutline /></NIcon>
+            {{ tr.comentarios(comentarios.length) }}
+          </span>
+          <NTag
+            v-for="c in comentarios"
+            :key="c.id"
+            size="small"
+            type="info"
+            closable
+            :title="c.texto"
+            :close-button-props="{ 'aria-label': tr.quitarComentario }"
+            data-comentario
+            @close="quitarComentario(c.id)"
+            >{{ nombreDe(c.ruta) }} · {{ c.n + 1 }}: {{ c.texto }}</NTag
+          >
+          <small class="nota-comentarios">{{ tr.comentariosNota }}</small>
+        </div>
         <NInput
           v-model:value="texto"
           type="textarea"
@@ -1080,13 +1179,13 @@ const fecha = (f: string): string =>
           </NButton>
           <BotonConMotivo
             v-else
-            :motivo="!motor ? t.elegirAsistente : !texto.trim() ? t.vacioTitulo : null"
+            :motivo="!motor ? t.elegirAsistente : !hayQueEnviar ? t.vacioTitulo : null"
           >
             <NButton
               size="small"
               type="primary"
               ghost
-              :disabled="!motor || !texto.trim()"
+              :disabled="!motor || !hayQueEnviar"
               data-testid="agente-enviar"
               @click="enviar"
             >
@@ -1258,6 +1357,19 @@ const fecha = (f: string): string =>
             <span class="muestra pone" aria-hidden="true">+</span>{{ tr.leyendaPone }}
             <span class="muestra quita" aria-hidden="true">−</span>{{ tr.leyendaQuita }}
           </span>
+          <NButton
+            v-if="cambios.length > 1"
+            size="tiny"
+            type="primary"
+            ghost
+            data-plegar-todo
+            @click="alternarPlegado"
+          >
+            <template #icon
+              ><NIcon><ChevronForward v-if="!todoPlegado" /><ChevronDown v-else /></NIcon
+            ></template>
+            {{ todoPlegado ? tr.desplegarTodo : tr.plegarTodo }}
+          </NButton>
           <details class="plegable">
             <summary>{{ tr.atajos }}</summary>
             <dl class="atajos">
@@ -1267,8 +1379,12 @@ const fecha = (f: string): string =>
               <dd>{{ tr.atajo.anterior }}</dd>
               <dt><kbd>Alt+Enter</kbd></dt>
               <dd>{{ tr.atajo.aceptar }}</dd>
-              <dt><kbd>Alt+⌫</kbd></dt>
+              <dt><kbd>Alt+⌫</kbd> <kbd>Alt+Shift+Enter</kbd></dt>
               <dd>{{ tr.atajo.rechazar }}</dd>
+              <dt><kbd>Ctrl+Enter</kbd></dt>
+              <dd>{{ tr.atajoAceptarTodo }}</dd>
+              <dt><kbd>Ctrl+Shift+⌫</kbd></dt>
+              <dd>{{ tr.atajoRechazarTodo }}</dd>
               <dt><kbd>Ctrl+Z</kbd></dt>
               <dd>{{ tr.atajo.deshacer }}</dd>
               <dt><kbd>Ctrl+Y</kbd> <kbd>Ctrl+Shift+Z</kbd></dt>
@@ -1373,7 +1489,11 @@ const fecha = (f: string): string =>
           :aprender="aprender"
           :ia-disponible="iaExplicar"
           :explicacion-de="explicacionBloque(c.ruta)"
+          :comentable="comentable"
+          :comentarios-de="comentariosDe(c.ruta)"
+          :plegar-todo="plegarTodo"
           @decidir="(d, b) => decidir(c, d, b)"
+          @comentar="(n, quita, pone) => abrirComentario(c.ruta, n, quita, pone)"
           @sesion="alEditarAMano"
           @explicar="(_n, quita, pone) => explicarBloque(c.ruta, quita, pone)"
         />
@@ -1428,6 +1548,46 @@ const fecha = (f: string): string =>
     </section>
     <DialogoNubeChat :proveedores="avisoNube" @decidir="decidirNube" />
     <DialogoNubeChat :proveedores="avisoNubeExplicar" @decidir="decidirNubeExplicar" />
+    <NModal
+      :show="comentando !== null"
+      preset="card"
+      :title="comentando ? tr.comentarTitulo(comentando.ruta, comentando.n + 1) : ''"
+      style="width: min(560px, 94vw)"
+      data-testid="dialogo-comentario"
+      @update:show="(v: boolean) => !v && (comentando = null)"
+    >
+      <form class="pila-comentario" @submit.prevent="guardarComentario">
+        <pre v-if="comentando?.codigo" class="codigo-comentario">{{ comentando.codigo }}</pre>
+        <NInput
+          v-model:value="textoComentario"
+          type="textarea"
+          :autosize="{ minRows: 2, maxRows: 6 }"
+          :maxlength="1000"
+          :placeholder="tr.comentarMarcador"
+          :input-props="{ 'aria-label': tr.comentar }"
+          autofocus
+          data-testid="texto-comentario"
+          @keydown.enter.exact.prevent="guardarComentario"
+        />
+        <small>{{ tr.comentariosNota }}</small>
+        <div class="acciones-comentario">
+          <NButton size="small" type="error" ghost @click="comentando = null">{{
+            textos.acciones.cancelar
+          }}</NButton>
+          <BotonConMotivo :motivo="!textoComentario.trim() ? tr.comentarMarcador : null">
+            <NButton
+              size="small"
+              type="success"
+              ghost
+              attr-type="submit"
+              :disabled="!textoComentario.trim()"
+              data-testid="guardar-comentario"
+              >{{ tr.comentarGuardar }}</NButton
+            >
+          </BotonConMotivo>
+        </div>
+      </form>
+    </NModal>
   </div>
 </template>
 
@@ -1456,6 +1616,51 @@ const fecha = (f: string): string =>
 .redactar {
   display: flex;
   flex-direction: column;
+  gap: var(--wc-esp-2);
+}
+.comentarios {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wc-esp-1) var(--wc-esp-2);
+}
+.comentarios :deep(.n-tag) {
+  max-width: 100%;
+}
+.comentarios :deep(.n-tag__content) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.titulo-comentarios {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wc-esp-1);
+  font-size: var(--wc-texto-sm);
+  font-weight: 600;
+}
+.nota-comentarios {
+  flex-basis: 100%;
+}
+.pila-comentario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-3);
+}
+.codigo-comentario {
+  margin: 0;
+  max-height: 160px;
+  overflow: auto;
+  padding: var(--wc-esp-2) var(--wc-esp-3);
+  border-radius: var(--wc-radio-sm);
+  background: var(--wc-superficie-hundida);
+  font-family: var(--fuente-mono);
+  font-size: var(--wc-texto-sm);
+  white-space: pre-wrap;
+}
+.acciones-comentario {
+  display: flex;
+  justify-content: flex-end;
   gap: var(--wc-esp-2);
 }
 .campo {

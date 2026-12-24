@@ -762,6 +762,9 @@ onBeforeUnmount(() => {
             </NButton>
           </div>
           <span class="herr-tenue dato">{{ t.vt.claveNota }}</span>
+          <span class="herr-tenue dato" data-testid="revisar-uso-personal">{{
+            textos.p8.revisionIa.vtUsoPersonal
+          }}</span>
         </template>
       </section>
 

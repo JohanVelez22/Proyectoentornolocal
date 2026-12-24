@@ -5,6 +5,7 @@ import {
   ChevronDown,
   ChevronForward,
   Close,
+  ChatbubbleEllipsesOutline,
   CreateOutline,
   Sparkles,
 } from '@vicons/ionicons5';
@@ -39,11 +40,18 @@ const props = defineProps<{
   iaDisponible?: boolean;
   /** La explicación de la IA de un bloque (lo que se quita y lo que se pone), si ya se pidió. */
   explicacionDe?: (quita: string, pone: string) => EstadoExplicacion | null;
+  /** Se pueden dejar comentarios para la IA (hay una conversación a la que mandarlos). */
+  comentable?: boolean;
+  /** Cuántos comentarios tiene ya cada bloque (por su número). */
+  comentariosDe?: (n: number) => number;
+  /** Orden de plegar o desplegar todos los archivos («vez» cambia en cada orden). */
+  plegarTodo?: { valor: boolean; vez: number } | null;
 }>();
 const emit = defineEmits<{
   decidir: [decision: DecisionAgente, bloques?: number[]];
   sesion: [s: SesionPublicaAgente];
   explicar: [n: number, quita: string, pone: string];
+  comentar: [n: number, quita: string, pone: string];
 }>();
 
 const t = textos.r19.editarIa;
@@ -57,6 +65,12 @@ const todoRechazado = computed(
 );
 const plegado = ref(todoRechazado.value);
 watch(todoRechazado, (v) => (plegado.value = v));
+watch(
+  () => props.plegarTodo?.vez,
+  () => {
+    if (props.plegarTodo) plegado.value = props.plegarTodo.valor;
+  },
+);
 // La revisión cambio a cambio llega a un bloque de este archivo: se abre para verlo (al abrir la
 // sesión no: lo rechazado sigue plegado).
 watch(
@@ -132,6 +146,10 @@ function explicacion(n: number): EstadoExplicacion | null {
 function pedirExplicacion(n: number): void {
   const b = textoBloque.value.get(n);
   if (b) emit('explicar', n, b.quita, b.pone);
+}
+function comentar(n: number): void {
+  const b = textoBloque.value.get(n);
+  if (b) emit('comentar', n, b.quita, b.pone);
 }
 const carpeta = computed(() => props.cambio.ruta.replace(/[^/]*$/, ''));
 const nombre = computed(() => props.cambio.ruta.slice(carpeta.value.length));
@@ -306,8 +324,12 @@ const signo = { igual: ' ', quita: '−', pone: '+' } as const;
         <p v-if="x.tipo === 'bloque' && x.estado === 'rechazado' && !varios" class="nota-bloque">
           {{ t.descartado }}
         </p>
-        <div v-if="x.tipo === 'bloque' && varios && !cambio.ajeno && !borrador" class="decidir">
-          <template v-if="x.estado === 'pendiente'">
+        <div
+          v-if="x.tipo === 'bloque' && (varios || comentable) && !cambio.ajeno && !borrador"
+          class="decidir"
+        >
+          <template v-if="!varios" />
+          <template v-else-if="x.estado === 'pendiente'">
             <NButton
               size="tiny"
               type="success"
@@ -342,6 +364,23 @@ const signo = { igual: ' ', quita: '−', pone: '+' } as const;
               >{{ t.deshacer }}</NButton
             >
           </template>
+          <NButton
+            v-if="comentable"
+            size="tiny"
+            type="info"
+            ghost
+            :title="tr.comentarAyuda"
+            data-comentar-bloque
+            @click="comentar(x.n)"
+          >
+            <template #icon
+              ><NIcon><ChatbubbleEllipsesOutline /></NIcon
+            ></template>
+            {{ tr.comentar
+            }}<template v-if="(comentariosDe?.(x.n) ?? 0) > 0">
+              · {{ comentariosDe?.(x.n) }}</template
+            >
+          </NButton>
         </div>
         <div v-if="aprender && x.tipo === 'bloque' && !borrador" class="aprender" data-aprender>
           <NIcon class="chispa" :size="14" aria-hidden="true"><Sparkles /></NIcon>

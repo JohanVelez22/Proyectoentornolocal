@@ -243,6 +243,62 @@ describe('revisar cambio a cambio', () => {
   });
 });
 
+describe('como Antigravity y Cursor', () => {
+  it('Alt+Mayús+Intro rechaza el actual; Ctrl+Intro acepta todo y Ctrl+Mayús+Retroceso rechaza todo', async () => {
+    const { agente } = poner();
+    await asentar();
+    await tecla(cuerpo(), 'Enter', { altKey: true, shiftKey: true });
+    expect(agente.decidir).toHaveBeenLastCalledWith(ID, 'css/a.css', 'rechazar', [0]);
+    await tecla(cuerpo(), 'z', { ctrlKey: true });
+    const todo = await tecla(cuerpo(), 'Enter', { ctrlKey: true });
+    expect(todo.defaultPrevented).toBe(true);
+    expect(agente.decidirTodo).toHaveBeenCalledTimes(1);
+    expect(agente.decidirTodo.mock.calls.at(-1)).toContain('aceptar');
+    // En un campo, Ctrl+Intro es del campo.
+    const campo = q<HTMLTextAreaElement>('[data-testid="que-hace"] textarea')!;
+    const dentro = await tecla(campo, 'Enter', { ctrlKey: true });
+    expect(dentro.defaultPrevented).toBe(false);
+  });
+
+  it('un comentario sobre un cambio va con el siguiente mensaje, con su archivo y su código', async () => {
+    const { agente } = poner({ estado: CON_IA });
+    await asentar();
+    const botones = document.body.querySelectorAll<HTMLButtonElement>('[data-comentar-bloque]');
+    expect(botones.length).toBe(2);
+    botones[0]!.click();
+    await asentar();
+    expect(q('[data-testid="dialogo-comentario"]')).not.toBeNull();
+    expect(q('.codigo-comentario')!.textContent).toContain('color: blue;');
+    const area = q<HTMLTextAreaElement>('[data-testid="texto-comentario"] textarea')!;
+    area.value = 'usa una variable CSS';
+    area.dispatchEvent(new Event('input', { bubbles: true }));
+    await asentar();
+    await pulsar('[data-testid="guardar-comentario"]');
+    expect(q('[data-testid="dialogo-comentario"]')).toBeNull();
+    expect(document.body.querySelectorAll('[data-comentario]').length).toBe(1);
+    expect(q('[data-comentario]')!.textContent).toContain('usa una variable CSS');
+    expect(botones[0]!.textContent).toContain('· 1');
+
+    // Se puede enviar sin escribir nada más.
+    const enviar = q<HTMLButtonElement>('[data-testid="agente-enviar"]')!;
+    expect(enviar.disabled).toBe(false);
+    enviar.click();
+    await asentar();
+    expect(agente.proponer).toHaveBeenCalledTimes(1);
+    const texto = (agente.proponer.mock.calls[0] as unknown as [{ texto: string }])[0].texto;
+    expect(texto).toContain(tr.comentariosIntro);
+    expect(texto).toContain(tr.comentarioLinea('css/a.css', 1, 'usa una variable CSS'));
+    expect(texto).toContain('color: blue;');
+    expect(document.body.querySelectorAll('[data-comentario]').length).toBe(0);
+  });
+
+  it('«Plegar todo» solo sale con varios archivos', async () => {
+    poner();
+    await asentar();
+    expect(q('[data-plegar-todo]')).toBeNull();
+  });
+});
+
 describe('modo aprender', () => {
   it('apagado no pide nada a la IA aunque la haya; encendido explica el bloque actual y se recuerda', async () => {
     const { agente } = poner({ estado: CON_IA });

@@ -43,8 +43,9 @@ está pensado para que alguien que empieza pueda usarlo sin pelear con archivos 
 
 - **Editar con IA:** pida un cambio con sus palabras y vea en rojo lo que se quita y en verde lo que se pone,
   con el proyecto funcionando al lado. Revise cambio a cambio (Anterior, Siguiente, Ctrl+Z y Ctrl+Y) y acepte
-  o rechace cada uno; nada se escribe antes. Con el **Modo aprender**, cada cambio explica qué hace y por qué.
-  Con la IA de su equipo, sus claves de la nube o su suscripción.
+  o rechace cada uno; nada se escribe antes. Deje un **comentario** en cualquier cambio («usa una constante
+  aquí») y la IA lo corrige con su siguiente mensaje, como en Antigravity. Con el **Modo aprender**, cada cambio
+  explica qué hace y por qué. Con la IA de su equipo, sus claves de la nube o su suscripción.
 
 - **GitHub en cada proyecto:** avisa si hay cambios por traer; guardar, subir, traer, deshacer cambios y seguir
   la actividad sin consolas. La IA (local, de la nube o de su suscripción) le sugiere el mensaje de cada cambio.
@@ -75,7 +76,8 @@ está pensado para que alguien que empieza pueda usarlo sin pelear con archivos 
   compartido para que responda con método.
 
 - **Revisar archivo:** arrastre un archivo y sepa si está limpio, es sospechoso o es malicioso, con el
-  antivirus de su equipo, VirusTotal (solo se envía la huella) y señales de engaño como «factura.pdf.exe».
+  antivirus de su equipo, VirusTotal (con su clave gratuita de uso personal; solo se envía la huella) y señales de
+  engaño como «factura.pdf.exe».
   Le explica qué tipo de amenaza es y le propone mandarlo a la papelera o comprobar si es un falso positivo.
 
 - **Crear scripts:** .ps1, .bat y .cmd para Windows, .sh para Linux y .command para macOS, desde plantillas
