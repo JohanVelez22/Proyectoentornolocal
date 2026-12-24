@@ -1,5 +1,31 @@
-/* global document, getComputedStyle */
+/* global document, getComputedStyle, URL */
+import { readFileSync } from 'node:fs';
 import { DATOS } from './datos-demo.mjs';
+
+/** Script de ejemplo de «Crear scripts» (copia diaria de una base), generado por su plantilla. */
+const PLANTILLA_SCRIPT = JSON.parse(
+  readFileSync(new URL('./plantilla-script-demo.json', import.meta.url), 'utf8'),
+);
+
+/** «Revisar archivo»: un archivo inventado que se hace pasar por una factura. */
+const ARCHIVO_SOSPECHOSO = {
+  id: '0b8f1d2e-3c4a-4b5c-8d6e-7f8091a2b3c4',
+  nombre: 'factura.pdf.exe',
+  extension: 'exe',
+  tamano: 248320,
+  sha256: '9f2c4e1ab37d5c8e0f6a2b9d4c7e1f3a8b5d2c6e9f0a1b4c7d2e5f8a3b6c9d0e',
+  tipo: 'pe',
+  senales: [
+    { codigo: 'dobleExtension', nivel: 'alta', dato: 'pdf.exe' },
+    { codigo: 'ejecutableDescargado', nivel: 'media' },
+  ],
+  origen: { zona: 3, sitio: 'descargas.ejemplo.com' },
+};
+
+const abrirHerramienta = (nombre) => async (pag) => {
+  await pag.getByText(nombre, { exact: true }).first().click();
+  await pag.waitForTimeout(1500);
+};
 
 // Las pantallas que se capturan para el README, en orden. `antes(pag)` prepara la pantalla
 // (abrir una pestaña, un panel…) antes de la foto; `claro: true` la hace con el tema claro.
@@ -250,6 +276,76 @@ export const CAPTURAS = [
         await pag.click('.editor-tema .lado-titulo');
         await pag.waitForTimeout(300);
       }
+    },
+  },
+  {
+    archivo: 'revisar-archivo',
+    ruta: '/herramientas',
+    datos: {
+      'revisarArchivo.estado': {
+        motor: 'defender',
+        antivirus: true,
+        instalar: [],
+        clave: { configurada: true, final: 'abcd' },
+        cifrado: true,
+      },
+      'revisarArchivo.elegir': { ok: true, archivo: ARCHIVO_SOSPECHOSO },
+      'revisarArchivo.antivirus': {
+        estado: 'amenaza',
+        motor: 'defender',
+        amenazas: ['Trojan:Win32/AgentTesla!ml'],
+        categorias: ['trojan'],
+      },
+      'revisarArchivo.virusTotal': {
+        ok: true,
+        conocido: true,
+        datos: {
+          estadisticas: { malicioso: 38, sospechoso: 2, inofensivo: 0, sinDetectar: 32, total: 72 },
+          detecciones: [
+            { motor: 'Microsoft', categoria: 'malicious', resultado: 'Trojan:Win32/AgentTesla' },
+            { motor: 'ESET-NOD32', categoria: 'malicious', resultado: 'MSIL/Spy.AgentTesla.F' },
+          ],
+          etiqueta: 'trojan.agenttesla/msil',
+          categorias: [
+            { categoria: 'trojan', votos: 30 },
+            { categoria: 'spyware', votos: 12 },
+          ],
+          familias: ['agenttesla'],
+          nombre: 'factura.exe',
+          tipo: 'Win32 EXE',
+          primeraVez: 1_766_000_000_000,
+          ultimoAnalisis: 1_766_400_000_000,
+          reputacion: -56,
+          firma: null,
+        },
+      },
+    },
+    antes: async (pag) => {
+      await abrirHerramienta('Revisar archivo')(pag);
+      await pag.locator('[data-testid=revisar-elegir]').first().click();
+      await pag.waitForTimeout(1500);
+    },
+  },
+  {
+    archivo: 'crear-scripts',
+    ruta: '/herramientas',
+    datos: {
+      'crearScripts.estado': { compilador: true },
+      'crearScripts.plantilla': PLANTILLA_SCRIPT,
+    },
+    antes: async (pag) => {
+      await abrirHerramienta('Crear scripts')(pag);
+      await pag
+        .getByRole('button', { name: /Generar script/ })
+        .first()
+        .click();
+      await pag.waitForTimeout(1200);
+      // Que se vea el script: el editor arriba, bajo la cabecera del cajón.
+      await pag.locator('[data-testid=scripts-editor]').evaluate((e) => {
+        const caja = e.closest('.n-drawer-body-content-wrapper');
+        if (caja) caja.scrollTop = e.getBoundingClientRect().top - 260;
+      });
+      await pag.waitForTimeout(400);
     },
   },
 ];

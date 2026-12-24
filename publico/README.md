@@ -72,7 +72,15 @@ está pensado para que alguien que empieza pueda usarlo sin pelear con archivos 
   asistente, responde dudas y ayuda cuando algo falla. Habilidades (`SKILL.md`), reglas por proyecto y contexto
   compartido para que responda con método.
 
-- **55 herramientas:** editor de código, cliente HTTP, editor de PDF, conversor de documentos, texto a voz,
+- **Revisar archivo:** arrastre un archivo y sepa si está limpio, es sospechoso o es malicioso, con el
+  antivirus de su equipo, VirusTotal (solo se envía la huella) y señales de engaño como «factura.pdf.exe».
+  Le explica qué tipo de amenaza es y le propone mandarlo a la papelera o comprobar si es un falso positivo.
+
+- **Crear scripts:** .ps1, .bat y .cmd para Windows, .sh para Linux y .command para macOS, desde plantillas
+  (copia diaria de una base, datos de prueba, auditoría estilo Red Hat…) o escritos por la IA. En Windows los
+  convierte en un .exe con su icono.
+
+- **57 herramientas:** editor de código, cliente HTTP, editor de PDF, conversor de documentos, texto a voz,
   portapapeles con historial cifrado (también imágenes), grabador de voz con ecualizador, grabador de terminal con enlaces de asciinema, captura y grabación de
   pantalla, uso del disco, agenda y más.
 
@@ -99,6 +107,10 @@ está pensado para que alguien que empieza pueda usarlo sin pelear con archivos 
 | Editar con IA: aceptar o rechazar cada cambio |
 | --------------------------------------------- |
 | ![Editar con IA](docs/capturas/editar-ia.png) |
+
+| Revisar archivo: ¿es seguro abrirlo?                  | Crear scripts con plantillas o con IA             |
+| ----------------------------------------------------- | ------------------------------------------------- |
+| ![Revisar archivo](docs/capturas/revisar-archivo.png) | ![Crear scripts](docs/capturas/crear-scripts.png) |
 
 | Crear un tema propio              | Tema claro                                       |
 | --------------------------------- | ------------------------------------------------ |

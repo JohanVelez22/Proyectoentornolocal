@@ -1,0 +1,13 @@
+{
+  "ok": true,
+  "script": {
+    "nombre": "copia-tienda.ps1",
+    "tipo": "ps1",
+    "sistema": "windows",
+    "contenido": "# Copia diaria de la base «tienda» (MySQL/MariaDB), guardando 7 días.\n# La contraseña NO va aquí: póngala en el archivo de opciones de MySQL (~/.my.cnf o my.ini) o en MYSQL_PWD.\n# Al terminar borra SOLO las copias de esta base con más de 7 días.\n# Generado con WolfCore Dev. Revíselo antes de usarlo.\n$ErrorActionPreference = 'Stop'\n\n$Base = 'tienda'\n$Usuario = 'root'\n$Servidor = '127.0.0.1'\n$Puerto = 3306\n$Carpeta = 'C:\\Respaldos\\bd'\n$Dias = 7\n\nNew-Item -ItemType Directory -Force -Path $Carpeta | Out-Null\n$Fecha = Get-Date -Format 'yyyy-MM-dd_HHmm'\n$Archivo = Join-Path $Carpeta \"$Base-$Fecha.sql\"\n& mysqldump --host=$Servidor --port=$Puerto --user=$Usuario --single-transaction --routines --events --result-file=$Archivo $Base\nif ($LASTEXITCODE -ne 0) { Write-Error 'mysqldump failed'; exit 1 }\nCompress-Archive -LiteralPath $Archivo -DestinationPath \"$Archivo.zip\" -Force\nRemove-Item -LiteralPath $Archivo\n$Archivo = \"$Archivo.zip\"\n\n# Rotación: solo las copias de esta base.\nGet-ChildItem -LiteralPath $Carpeta -Filter \"$Base-*.sql.zip\" |\n  Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-$Dias) } |\n  Remove-Item\nWrite-Output \"Copia creada: $Archivo\"\n"
+  },
+  "programacion": {
+    "sistema": "windows",
+    "orden": "schtasks /Create /TN \"WolfCore\\copia-tienda-ps1\" /TR \"powershell.exe -NoProfile -ExecutionPolicy Bypass -File \\\"C:\\Scripts\\copia-tienda.ps1\\\"\" /SC DAILY /ST 02:00"
+  }
+}
