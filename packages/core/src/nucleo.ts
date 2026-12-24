@@ -8669,6 +8669,7 @@ export class Nucleo {
     return (this.crearScriptsServ ??= new CrearScripts({
       carpetaTrabajo: () => this.rutas.crearScripts(),
       compilador: () => this.plataforma.compiladorCsharp(),
+      rutaPropias: () => this.rutas.plantillasScripts(),
     }));
   }
 

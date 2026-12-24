@@ -32,6 +32,11 @@ const PERMITIDOS: Record<string, string> = {
   'crearScripts/plantillas.ts': MOTIVO_CREAR_SCRIPTS,
   'crearScripts/ejecutable.ts': MOTIVO_CREAR_SCRIPTS,
   'crearScripts/crearScripts.ts': MOTIVO_CREAR_SCRIPTS,
+  // La familia «powershell» de un script (texto); el simulador LEE ese texto sin ejecutar nada.
+  'crearScripts/propiasFormato.ts': MOTIVO_CREAR_SCRIPTS,
+  'crearScripts/simulador.ts':
+    'Consola de prueba de Crear scripts: interpreta en seco el TEXTO de un script .bat/.ps1/.sh ' +
+    'para mostrar qué haría; no detecta el sistema, no abre procesos ni ejecuta nada.',
 };
 
 /**

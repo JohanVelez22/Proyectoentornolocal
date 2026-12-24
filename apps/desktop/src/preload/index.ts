@@ -198,6 +198,12 @@ const api: ApiEntorno = {
     guardar: (peticion) => invocar('crearScripts.guardar', peticion),
     elegirIcono: () => invocar('crearScripts.elegirIcono'),
     compilar: (peticion, confirmado) => invocar('crearScripts.compilar', peticion, confirmado),
+    propias: () => invocar('crearScripts.propias'),
+    crearPropia: (peticion) => invocar('crearScripts.crearPropia', peticion),
+    actualizarPropia: (id, peticion) => invocar('crearScripts.actualizarPropia', id, peticion),
+    borrarPropia: (id, confirmado) => invocar('crearScripts.borrarPropia', id, confirmado),
+    exportarPropias: (ids) => invocar('crearScripts.exportarPropias', ids),
+    importarPropias: () => invocar('crearScripts.importarPropias'),
   },
   revisarArchivo: {
     estado: () => invocar('revisarArchivo.estado'),

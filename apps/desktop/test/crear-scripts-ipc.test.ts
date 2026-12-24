@@ -36,6 +36,7 @@ async function preparar(o: { compilador?: string | null; destino?: string | null
         ? 'C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\csc.exe'
         : o.compilador,
     ejecutar,
+    rutaPropias: () => path.join(base, 'etc', 'plantillas-scripts.json'),
   });
   const nucleo = { eventos: { on: () => () => undefined }, crearScripts } as unknown as NucleoIpc;
   const ventana: VentanaLike = { isDestroyed: () => false, webContents: { send: () => undefined } };
@@ -56,7 +57,7 @@ async function preparar(o: { compilador?: string | null; destino?: string | null
   registrarIpc(nucleo, ipcMain, ventana, sistema);
   const llamar = (c: string, ...a: unknown[]) =>
     canales.get(`entorno:${c}`)!({}, ...a) as Promise<Respuesta>;
-  return { llamar, base, ejecutar, guardarArchivo };
+  return { llamar, base, ejecutar, guardarArchivo, sistema };
 }
 
 describe('Crear scripts: IPC', () => {
@@ -169,5 +170,97 @@ describe('Crear scripts: IPC', () => {
       expect(r.ok, `${canal} ${JSON.stringify(args).slice(0, 80)}`).toBe(false);
     }
     expect(guardarArchivo).not.toHaveBeenCalled();
+  });
+
+  it('plantillas propias: crear, editar una familia, exportar e importar con los diálogos', async () => {
+    const { llamar, base, guardarArchivo, sistema } = await preparar({
+      destino: null,
+    });
+    const c = await llamar('crearScripts.crearPropia', {
+      nombre: 'Mi copia',
+      descripcion: 'Copia los documentos',
+      familia: 'batch',
+      contenido: '@echo off\necho copia\n',
+    });
+    const creada = c.valor as { ok: true; plantilla: { id: string; nombre: string } };
+    expect(creada.ok).toBe(true);
+    const a = await llamar('crearScripts.actualizarPropia', creada.plantilla.id, {
+      familia: 'posix',
+      contenido: 'echo copia\n',
+    });
+    expect((a.valor as { plantilla: { cuerpos: object } }).plantilla.cuerpos).toEqual({
+      batch: '@echo off\necho copia\n',
+      posix: 'echo copia\n',
+    });
+    // Exportar: la ruta la da el diálogo nativo; sin extensión se le añade .json.
+    const destino = path.join(base, 'exportadas');
+    guardarArchivo.mockResolvedValueOnce(destino);
+    const e = await llamar('crearScripts.exportarPropias');
+    expect(e.valor).toEqual({ guardado: true, ruta: `${destino}.json`, cantidad: 1 });
+    expect(guardarArchivo).toHaveBeenLastCalledWith('plantillas-scripts.json', ['json']);
+    // Si ya existe el .json añadido, no se pisa sin preguntar.
+    guardarArchivo.mockResolvedValueOnce(destino);
+    expect((await llamar('crearScripts.exportarPropias', [creada.plantilla.id])).valor).toEqual({
+      guardado: false,
+      motivo: 'existe',
+    });
+    // Importar el mismo archivo: entra con « (2)».
+    sistema.elegirArchivo.mockResolvedValueOnce(`${destino}.json` as never);
+    const i = await llamar('crearScripts.importarPropias');
+    expect(i.valor).toMatchObject({ ok: true, importadas: 1, renombradas: 1 });
+    const lista = (await llamar('crearScripts.propias')).valor as { nombre: string }[];
+    expect(lista.map((x) => x.nombre)).toEqual(['Mi copia', 'Mi copia (2)']);
+    // Cancelar el diálogo de abrir no hace nada.
+    expect((await llamar('crearScripts.importarPropias')).valor).toBeNull();
+    // Borrar exige el sí exacto.
+    expect((await llamar('crearScripts.borrarPropia', creada.plantilla.id, 'si')).valor).toEqual({
+      ok: false,
+      motivo: 'sinConfirmar',
+    });
+    expect((await llamar('crearScripts.borrarPropia', creada.plantilla.id, true)).valor).toEqual({
+      ok: true,
+    });
+  });
+
+  it('importar mira el tamaño antes de leer y rechaza un archivo que no es de plantillas', async () => {
+    const { llamar, base, sistema } = await preparar();
+    const grande = path.join(base, 'grande.json');
+    await fs.writeFile(grande, Buffer.alloc(5 * 1024 * 1024, 0x20));
+    sistema.elegirArchivo.mockResolvedValueOnce(grande as never);
+    expect((await llamar('crearScripts.importarPropias')).valor).toEqual({
+      ok: false,
+      motivo: 'grande',
+    });
+    const otro = path.join(base, 'otro.json');
+    await fs.writeFile(otro, JSON.stringify({ formato: 'otro', version: 1, plantillas: [] }));
+    sistema.elegirArchivo.mockResolvedValueOnce(otro as never);
+    expect((await llamar('crearScripts.importarPropias')).valor).toEqual({
+      ok: false,
+      motivo: 'formato',
+    });
+    expect((await llamar('crearScripts.propias')).valor).toEqual([]);
+    // Sin plantillas no hay nada que exportar (ni se abre el diálogo).
+    expect((await llamar('crearScripts.exportarPropias')).valor).toEqual({
+      guardado: false,
+      motivo: 'vacio',
+    });
+  });
+
+  it('rechaza peticiones mal formadas de plantillas propias', async () => {
+    const { llamar } = await preparar();
+    for (const [canal, args] of [
+      ['crearScripts.crearPropia', [{ nombre: 'a', familia: 'posix' }]],
+      [
+        'crearScripts.crearPropia',
+        [{ nombre: 'a', familia: 'posix', contenido: 'x'.repeat(600 * 1024) }],
+      ],
+      ['crearScripts.actualizarPropia', ['0123', { nombre: 'b' }]],
+      ['crearScripts.actualizarPropia', ['0123456789abcdef', 'x']],
+      ['crearScripts.borrarPropia', [null, true]],
+      ['crearScripts.exportarPropias', ['todas']],
+    ] as [string, unknown[]][]) {
+      const r = await llamar(canal, ...args);
+      expect(r.ok, `${canal} ${JSON.stringify(args).slice(0, 60)}`).toBe(false);
+    }
   });
 });

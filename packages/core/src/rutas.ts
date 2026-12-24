@@ -423,6 +423,10 @@ export class Rutas {
     }
     return path.join(this.base, 'run', 'sandbox', `${sitioId}.wsb`);
   }
+  /** Plantillas propias de «Crear scripts» (las que crea o importa la persona). */
+  plantillasScripts(): string {
+    return path.join(this.base, 'etc', 'plantillas-scripts.json');
+  }
   /** Carpeta de trabajo de «Crear scripts» (compilar un .exe); se vacía al terminar cada vez. */
   crearScripts(): string {
     return path.join(this.base, 'run', 'crear-scripts');

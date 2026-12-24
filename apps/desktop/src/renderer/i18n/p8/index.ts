@@ -9,6 +9,7 @@ import { textosCron } from './cron';
 import { textosDns } from './dns';
 import { textosClavesSsh } from './clavesSsh';
 import { textosCrearScripts } from './crearScripts';
+import { textosCrearScriptsMas } from './crearScriptsMas';
 import { textosRevisarArchivo } from './revisarArchivo';
 import { textosHtaccess } from './htaccess';
 import { textosSql } from './sql';
@@ -53,7 +54,7 @@ export function textosP8(i: IdiomaP8) {
     htaccess: textosHtaccess[i],
     dns: textosDns[i],
     clavesSsh: textosClavesSsh[i],
-    crearScripts: textosCrearScripts[i],
+    crearScripts: { ...textosCrearScripts[i], ...textosCrearScriptsMas[i] },
     revisarArchivo: textosRevisarArchivo[i],
   };
 }

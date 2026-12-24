@@ -638,6 +638,16 @@ import type {
   IdPlantillaScript,
   ParametrosPlantillaScript,
   CampoPlantillaScript,
+  FamiliaScript,
+  PlantillaPropia,
+  ResultadoPropia,
+  MotivoPropia,
+  ResultadoImportarPropias,
+  MotivoImportarPropias,
+  ResultadoSimulacion,
+  LineaConsola,
+  NotaOrden,
+  BloqueSimulacion,
   ArchivoRevisado,
   ResultadoPrepararRevision,
   ResultadoAntivirusLocal,
@@ -767,6 +777,16 @@ export type {
   IdPlantillaScript,
   ParametrosPlantillaScript,
   CampoPlantillaScript,
+  FamiliaScript,
+  PlantillaPropia,
+  ResultadoPropia,
+  MotivoPropia,
+  ResultadoImportarPropias,
+  MotivoImportarPropias,
+  ResultadoSimulacion,
+  LineaConsola,
+  NotaOrden,
+  BloqueSimulacion,
   ArchivoRevisado,
   ResultadoPrepararRevision,
   ResultadoAntivirusLocal,
@@ -1897,6 +1917,8 @@ export interface ApiEntorno {
       tipo: TipoScript;
       idioma: string;
       seleccion: PeticionChat['seleccion'];
+      /** Adaptar este script (de otro tipo) al `tipo` pedido; la descripción pasa a opcional. */
+      adaptar?: { tipo: TipoScript; contenido: string };
     }): Promise<ResultadoScriptIa>;
     cancelarIa(id: string): Promise<void>;
     /**
@@ -1941,6 +1963,42 @@ export interface ApiEntorno {
       },
       confirmado: boolean,
     ): Promise<ResultadoCompilar | { ok: false; motivo: 'cancelado' }>;
+    /** Las plantillas propias de la persona (las que creó o importó), por nombre. */
+    propias(): Promise<PlantillaPropia[]>;
+    /**
+     * Crea una plantilla propia con el cuerpo de una familia (también «Guardar como nueva»). Un
+     * nombre repetido recibe « (2)».
+     */
+    crearPropia(peticion: {
+      nombre: string;
+      descripcion?: string;
+      familia: FamiliaScript;
+      contenido: string;
+    }): Promise<ResultadoPropia>;
+    /** Cambia el nombre, la descripción o el cuerpo de UNA familia (los demás se quedan). */
+    actualizarPropia(
+      id: string,
+      peticion: {
+        nombre?: string;
+        descripcion?: string;
+        familia?: FamiliaScript;
+        contenido?: string;
+      },
+    ): Promise<ResultadoPropia>;
+    /** Borra una plantilla propia. Exige `confirmado === true`. */
+    borrarPropia(
+      id: string,
+      confirmado: boolean,
+    ): Promise<{ ok: true } | { ok: false; motivo: 'noExiste' | 'sinConfirmar' }>;
+    /** Abre «Guardar como» (.json) y exporta todas las propias o solo las de `ids`. */
+    exportarPropias(
+      ids?: string[],
+    ): Promise<
+      | { guardado: false; motivo?: 'vacio' | 'existe' }
+      | { guardado: true; ruta: string; cantidad: number }
+    >;
+    /** Abre «Abrir» (.json), valida el archivo entero y añade sus plantillas (null si se cancela). */
+    importarPropias(): Promise<ResultadoImportarPropias | null>;
   };
   /**
    * Revisar archivo: huella SHA-256, antivirus del equipo (solo su resultado), VirusTotal por
@@ -5869,6 +5927,12 @@ export const RUTAS_IPC = [
   'crearScripts.guardar',
   'crearScripts.elegirIcono',
   'crearScripts.compilar',
+  'crearScripts.propias',
+  'crearScripts.crearPropia',
+  'crearScripts.actualizarPropia',
+  'crearScripts.borrarPropia',
+  'crearScripts.exportarPropias',
+  'crearScripts.importarPropias',
   'revisarArchivo.estado',
   'revisarArchivo.elegir',
   'revisarArchivo.soltado',

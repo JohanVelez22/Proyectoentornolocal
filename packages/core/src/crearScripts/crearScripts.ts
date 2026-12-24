@@ -26,6 +26,7 @@ import {
   type ResultadoIconoScript,
 } from './ejecutable';
 import { generarPlantilla, ordenProgramacion, horaValidaScript } from './plantillas';
+import { PlantillasPropias } from './propias';
 import type {
   PeticionPlantillaScript,
   ProgramacionScript,
@@ -50,6 +51,8 @@ export const PLAZO_COMPILAR_MS = 60_000;
 export const MAX_DESCRIPCION_IA = 4000;
 /** Largo máximo de la explicación que se muestra. */
 export const MAX_EXPLICACION_IA = 6000;
+/** Tope del script que se pide a la IA que adapte a otro tipo (lo demás no cabe en un pedido). */
+export const MAX_ADAPTAR_IA = 64 * 1024;
 
 export interface EstadoCrearScripts {
   /** ¿Se puede convertir a .exe? (Windows con el csc del .NET Framework 4). */
@@ -70,6 +73,8 @@ export interface DepsCrearScripts {
   compilador: () => string | null;
   /** Solo pruebas: cómo se ejecuta csc. */
   ejecutar?: EjecutarCompilador;
+  /** Archivo de las plantillas propias (`etc/plantillas-scripts.json`). */
+  rutaPropias?: () => string;
 }
 
 export interface PeticionGuardarScript {
@@ -110,6 +115,11 @@ export interface PeticionScriptIa {
   tipo?: unknown;
   /** Idioma de la interfaz (dos letras): el de la explicación y los comentarios. */
   idioma?: unknown;
+  /**
+   * Adaptar un script que ya existe (de otra plantilla o tipo) al `tipo` pedido. Con esto, la
+   * descripción es opcional: se usa como indicación extra.
+   */
+  adaptar?: { tipo?: unknown; contenido?: unknown };
 }
 
 export type ResultadoScriptIa =
@@ -180,6 +190,28 @@ export function instruccionScriptIa(
   ].join('\n');
 }
 
+/** El pedido para traducir un script a otro tipo, con el original entre vallas de código. */
+export function pedidoAdaptarIa(
+  desde: TipoScript,
+  hacia: TipoScript,
+  contenido: string,
+  indicacion: string,
+): string {
+  const valla = contenido.includes('```') ? '~~~~' : '```';
+  return [
+    `Rewrite this ${DESCRIPCION_TIPO[desde].split(';')[0]} as ${DESCRIPCION_TIPO[hacia].split(';')[0]}.`,
+    'Keep exactly the same behaviour, the same variables at the top and the same safety checks.',
+    'If something has no direct equivalent, use the closest safe option and say it in the explanation.',
+    indicacion ? `Extra instructions from the person: ${indicacion}` : '',
+    '',
+    `${valla}${desde}`,
+    contenido.replace(/\s+$/, ''),
+    valla,
+  ]
+    .filter((l, i, a) => l !== '' || a[i - 1] !== '')
+    .join('\n');
+}
+
 /** Separa la respuesta de la IA: el primer bloque de código es el script; el resto, la explicación. */
 export function separarRespuestaIa(
   texto: string,
@@ -236,6 +268,15 @@ export class CrearScripts {
   estado(): EstadoCrearScripts {
     const csc = this.deps.compilador();
     return { compilador: csc !== null };
+  }
+
+  private propiasServ?: PlantillasPropias;
+
+  /** Las plantillas propias de la persona (crear, editar, borrar, importar y exportar). */
+  get propias(): PlantillasPropias {
+    const ruta = this.deps.rutaPropias;
+    if (!ruta) throw new Error('Plantillas propias no disponibles');
+    return (this.propiasServ ??= new PlantillasPropias({ ruta: ruta() }));
   }
 
   plantilla(peticion: PeticionPlantillaScript): ResultadoPlantillaScript {
@@ -374,16 +415,33 @@ export class CrearScripts {
   ): Promise<ResultadoScriptIa> {
     const p = peticion !== null && typeof peticion === 'object' ? peticion : {};
     const descripcion = typeof p.descripcion === 'string' ? p.descripcion.trim() : '';
-    if (descripcion.length < 4 || descripcion.length > MAX_DESCRIPCION_IA) {
+    const adaptar =
+      p.adaptar !== undefined && p.adaptar !== null && typeof p.adaptar === 'object'
+        ? p.adaptar
+        : null;
+    if (p.adaptar !== undefined && !adaptar) return { ok: false, motivo: 'descripcion' };
+    if ((!adaptar && descripcion.length < 4) || descripcion.length > MAX_DESCRIPCION_IA) {
       return { ok: false, motivo: 'descripcion' };
     }
     if (!esSistemaScript(p.sistema)) return { ok: false, motivo: 'sistema' };
     if (!esTipoScript(p.tipo) || !tipoDelSistema(p.sistema, p.tipo)) {
       return { ok: false, motivo: 'tipo' };
     }
+    let original: { tipo: TipoScript; contenido: string } | null = null;
+    if (adaptar) {
+      const contenido = textoScript(adaptar.contenido);
+      if (!esTipoScript(adaptar.tipo)) return { ok: false, motivo: 'tipo' };
+      if (contenido === null || Buffer.byteLength(contenido, 'utf8') > MAX_ADAPTAR_IA) {
+        return { ok: false, motivo: 'descripcion' };
+      }
+      original = { tipo: adaptar.tipo, contenido };
+    }
     const idioma = typeof p.idioma === 'string' && /^[a-z]{2}$/.test(p.idioma) ? p.idioma : 'en';
     const motor = await o.preparar();
-    const pedido = motor.local ? descripcion : quitarSecretos(descripcion);
+    const texto = original
+      ? pedidoAdaptarIa(original.tipo, p.tipo, original.contenido, descripcion)
+      : descripcion;
+    const pedido = motor.local ? texto : quitarSecretos(texto);
     const r = await motor.conversar([{ rol: 'usuario', texto: pedido }], {
       sistema: instruccionScriptIa(p.sistema, p.tipo, idioma),
       alTexto: () => undefined,

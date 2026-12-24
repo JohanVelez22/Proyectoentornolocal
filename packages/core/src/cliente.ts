@@ -79,7 +79,12 @@ export { esNombreSecreto, esSoloVariables } from './clientehttp/sensibles';
 export { PAISES_REGION } from './region/paises';
 export { nombreDeRuta, segmentosDeRuta } from './rutas/nombreDeRuta';
 export { PLAN_VELOCIDAD } from './miRed/velocidad';
-export { SISTEMAS_SCRIPT, TIPOS_CONVERTIBLES, TIPOS_DEL_SISTEMA } from './crearScripts/tipos';
+export {
+  familiaDe,
+  SISTEMAS_SCRIPT,
+  TIPOS_CONVERTIBLES,
+  TIPOS_DEL_SISTEMA,
+} from './crearScripts/tipos';
 export {
   DEFINICIONES_PLANTILLA,
   LIMITES_PLANTILLA_SCRIPT,
@@ -88,6 +93,20 @@ export {
   parametrosPorDefectoScript,
 } from './crearScripts/plantillas';
 export { detectarRiesgos } from './crearScripts/riesgos';
+export {
+  BLOQUES_SIMULACION,
+  LIMITES_SIMULACION,
+  NOTAS_ORDEN,
+  partirArgumentos,
+  simularScript,
+} from './crearScripts/simulador';
+export {
+  cuerpoParaTipo,
+  esqueletoScript,
+  FAMILIAS_SCRIPT,
+  LIMITES_PROPIAS,
+  TIPOS_DE_FAMILIA,
+} from './crearScripts/propiasFormato';
 export { CATEGORIAS_AMENAZA, MAX_BYTES_REVISAR } from './revisarArchivo/tipos';
 export { combinarVeredicto } from './revisarArchivo/veredicto';
 export { UMBRALES_DISCO, limiteTemperatura } from './discos/veredicto';

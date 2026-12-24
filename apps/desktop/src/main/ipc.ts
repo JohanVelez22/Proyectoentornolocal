@@ -6,9 +6,11 @@ import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path';
 import {
   esTipoScript,
+  MAX_ADAPTAR_IA,
   MAX_BYTES_ICONO,
   MAX_BYTES_SCRIPT,
   MAX_DESCRIPCION_IA,
+  LIMITES_PROPIAS,
   medidasPng,
   nombreSencillo,
   type TipoScript,
@@ -1548,6 +1550,37 @@ const idiomaScript = (v: unknown): string =>
 function tipoScriptIpc(v: unknown): TipoScript {
   if (!esTipoScript(v)) throw new Error('Argumento no válido: tipo');
   return v;
+}
+
+/** Id de una plantilla propia de «Crear scripts»: 16 cifras hexadecimales. */
+function idPropiaIpc(v: unknown): string {
+  const t = textoAcotado(v, 16, 16, 'id');
+  if (!/^[0-9a-f]{16}$/.test(t)) throw new Error('Argumento no válido: id');
+  return t;
+}
+
+/** Nombre, descripción, familia y cuerpo de una plantilla propia (al crear, todos menos la descripción). */
+function peticionPropiaIpc(
+  v: unknown,
+  crear: boolean,
+): { nombre?: string; descripcion?: string; familia?: string; contenido?: string } {
+  const o = objetoPlano<Record<string, unknown>>(v, 'peticion');
+  const opcional = <T>(clave: string, leer: (x: unknown) => T): T | undefined =>
+    o[clave] === undefined && !(crear && clave !== 'descripcion') ? undefined : leer(o[clave]);
+  const nombre = opcional('nombre', (x) =>
+    textoAcotado(x, 1, LIMITES_PROPIAS.nombre * 2, 'nombre'),
+  );
+  const descripcion = opcional('descripcion', (x) =>
+    textoAcotado(x, 0, LIMITES_PROPIAS.descripcion * 2, 'descripcion'),
+  );
+  const familia = opcional('familia', (x) => textoAcotado(x, 1, 20, 'familia'));
+  const contenido = opcional('contenido', (x) => textoLibre(x, 1, MAX_BYTES_SCRIPT, 'contenido'));
+  return {
+    ...(nombre !== undefined ? { nombre } : {}),
+    ...(descripcion !== undefined ? { descripcion } : {}),
+    ...(familia !== undefined ? { familia } : {}),
+    ...(contenido !== undefined ? { contenido } : {}),
+  };
 }
 
 /** Nombre sugerido en «Guardar como»: sencillo y con la extensión pedida (nunca una ruta). */
@@ -4959,11 +4992,23 @@ const TABLA: Record<RutaIpc, Manejador> = {
     if (s.peticionesChat.size >= MAX_PETICIONES_CHAT) {
       throw new ErrorWolf('chat.demasiadas', 'Hay demasiadas respuestas en curso.');
     }
+    // Adaptar un script ya escrito (otra versión de una plantilla) al tipo elegido.
+    const adaptar =
+      o['adaptar'] === undefined
+        ? undefined
+        : (() => {
+            const a = objetoPlano<Record<string, unknown>>(o['adaptar'], 'adaptar');
+            return {
+              tipo: tipoScriptIpc(a['tipo']),
+              contenido: textoLibre(a['contenido'], 1, MAX_ADAPTAR_IA, 'contenido'),
+            };
+          })();
     const p = {
-      descripcion: textoLibre(o['descripcion'], 1, MAX_DESCRIPCION_IA, 'descripcion'),
+      descripcion: textoLibre(o['descripcion'], adaptar ? 0 : 1, MAX_DESCRIPCION_IA, 'descripcion'),
       sistema: textoAcotado(o['sistema'], 1, 20, 'sistema'),
       tipo: textoAcotado(o['tipo'], 1, 20, 'tipo'),
       idioma: idiomaScript(o['idioma']),
+      ...(adaptar ? { adaptar } : {}),
     };
     const ctl = new AbortController();
     s.peticionesChat.set(id, ctl);
@@ -5056,6 +5101,47 @@ const TABLA: Record<RutaIpc, Manejador> = {
     if (!elegida) return { ok: false, motivo: 'cancelado' };
     const destino = elegida.toLowerCase().endsWith('.exe') ? elegida : `${elegida}.exe`;
     return n.crearScripts.compilar(destino, { contenido, tipo, consola, icono }, true);
+  },
+  // Plantillas propias: el núcleo valida nombre, familia y cuerpo (y exige el sí para borrar);
+  // aquí se acotan formas y largos. Exportar e importar usan los diálogos nativos de este proceso:
+  // la ruta nunca viaja a la ventana ni sale de ella.
+  'crearScripts.propias': (n) => n.crearScripts.propias.listar(),
+  'crearScripts.crearPropia': (n, _s, peticion) =>
+    n.crearScripts.propias.crear(peticionPropiaIpc(peticion, true)),
+  'crearScripts.actualizarPropia': (n, _s, id, peticion) =>
+    n.crearScripts.propias.actualizar(idPropiaIpc(id), peticionPropiaIpc(peticion, false)),
+  'crearScripts.borrarPropia': (n, _s, id, confirmacion) =>
+    n.crearScripts.propias.borrar(idPropiaIpc(id), confirmacion === true),
+  'crearScripts.exportarPropias': async (n, s, ids) => {
+    const lista =
+      ids === undefined || ids === null
+        ? undefined
+        : (() => {
+            if (!Array.isArray(ids) || ids.length === 0 || ids.length > LIMITES_PROPIAS.maximo) {
+              throw new Error('Argumento no válido: ids');
+            }
+            return ids.map(idPropiaIpc);
+          })();
+    const archivo = await n.crearScripts.propias.exportar(lista);
+    if (!archivo) return { guardado: false, motivo: 'vacio' };
+    const ruta = await s.guardarArchivo(archivo.nombreArchivo, ['json']);
+    if (!ruta) return { guardado: false };
+    const anadida = !ruta.toLowerCase().endsWith('.json');
+    const destino = anadida ? `${ruta}.json` : ruta;
+    // El diálogo preguntó por pisar `ruta`; con la extensión añadida nadie confirmó pisar otro.
+    if (anadida && existsSync(destino)) return { guardado: false, motivo: 'existe' };
+    await escribirDiagrama(destino, Buffer.from(archivo.texto, 'utf8'));
+    return { guardado: true, ruta: destino, cantidad: archivo.cantidad };
+  },
+  'crearScripts.importarPropias': async (n, s) => {
+    const ruta = await s.elegirArchivo(['json']);
+    if (!ruta) return null;
+    // El tamaño se mira antes de leer: un archivo enorme no llega a cargarse en memoria.
+    const info = await stat(ruta);
+    if (!info.isFile() || info.size > LIMITES_PROPIAS.bytesImportar) {
+      return { ok: false, motivo: 'grande' };
+    }
+    return n.crearScripts.propias.importar(await readFile(ruta, 'utf8'));
   },
   'miRed.escanear': (n, _s, confirmacion) => n.miRed.escanear(confirmado(confirmacion)),
   'miRed.cancelarEscaneo': (n) => n.miRed.cancelarEscaneo(),
