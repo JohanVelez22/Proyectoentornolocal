@@ -78,9 +78,15 @@ export interface OrigenDescarga {
 }
 
 export interface ArchivoRevisado {
-  /** Identificador de esta revisión (la ventana nunca maneja la ruta). */
+  /** Identificador de esta revisión; las acciones (antivirus, papelera…) van por este id. */
   id: string;
   nombre: string;
+  /**
+   * Ruta completa del archivo, para mostrársela a la persona (sabe qué archivo revisa y dónde
+   * está). Solo se enseña: ninguna acción la usa, van todas por `id`. Las capturas usan rutas de
+   * ejemplo, nunca una carpeta real.
+   */
+  ruta: string;
   /** Extensión en minúsculas, sin punto ('' si no tiene). */
   extension: string;
   tamano: number;

@@ -112,6 +112,7 @@ export class RevisarArchivo {
     const archivo: ArchivoRevisado = {
       id: randomUUID(),
       nombre,
+      ruta,
       extension: extensionRevisada(nombre),
       tamano: leido.leidos,
       sha256: leido.sha256,

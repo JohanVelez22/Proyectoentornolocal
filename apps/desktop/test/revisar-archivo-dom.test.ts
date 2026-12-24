@@ -32,6 +32,7 @@ async function asentar(): Promise<void> {
 const ARCHIVO: ArchivoRevisado = {
   id: '0b8f1d2e-3c4a-4b5c-8d6e-7f8091a2b3c4',
   nombre: 'factura.pdf.exe',
+  ruta: 'C:\\Descargas\\factura.pdf.exe',
   extension: 'exe',
   tamano: 2048,
   sha256: 'b'.repeat(64),
@@ -137,6 +138,7 @@ describe('Revisar archivo: la pantalla', () => {
     expect(v.dataset['veredicto']).toBe('sospechoso');
     expect(v.textContent).toContain(t.veredicto.titulos.sospechoso);
     expect(porId(el, 'revisar-huella')!.textContent).toBe(ARCHIVO.sha256);
+    expect(porId(el, 'revisar-ruta')!.textContent).toBe(ARCHIVO.ruta);
     expect(porId(el, 'revisar-origen')!.textContent).toContain('descargas.ejemplo.com');
     expect(el.querySelectorAll('[data-testid="revisar-senal"]')).toHaveLength(1);
     expect(porId(el, 'revisar-guardar-clave')).not.toBeNull();

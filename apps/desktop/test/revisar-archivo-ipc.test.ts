@@ -114,15 +114,17 @@ describe('Revisar archivo: IPC', () => {
     await fs.writeFile(f, 'texto normal');
     const r = await llamar('revisarArchivo.soltado', f);
     expect(r.ok).toBe(true);
-    const v = r.valor as { ok: true; archivo: { id: string; sha256: string } };
+    const v = r.valor as { ok: true; archivo: { id: string; sha256: string; ruta: string } };
     expect(v.ok).toBe(true);
-    expect(JSON.stringify(v)).not.toContain(base);
+    // El archivo lleva su ruta para enseñársela a la persona; las acciones siguen yendo por id.
+    expect(v.archivo.ruta).toBe(f);
     // Una carpeta no es un archivo.
     const c = await llamar('revisarArchivo.soltado', base);
     expect(c.valor).toEqual({ ok: false, motivo: 'noEsArchivo' });
-    // Antivirus por id.
+    // Antivirus por id: su respuesta no incluye la ruta (va por id).
     const av = await llamar('revisarArchivo.antivirus', v.archivo.id);
     expect(av.valor).toEqual({ estado: 'limpio', motor: 'clamav' });
+    expect(JSON.stringify(av.valor)).not.toContain(base);
     expect(escanear.mock.calls[0]![0]).toBe(f);
     // Abrir carpeta y ver en VirusTotal: la ruta y la dirección las pone el proceso principal.
     await llamar('revisarArchivo.abrirCarpeta', v.archivo.id);

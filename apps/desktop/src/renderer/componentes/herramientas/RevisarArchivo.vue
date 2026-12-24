@@ -532,6 +532,22 @@ onBeforeUnmount(() => {
               ></template>
             </NButton>
           </dd>
+          <dt>{{ t.archivo.ruta }}</dt>
+          <dd class="huella">
+            <code class="herr-mono ruta" data-testid="revisar-ruta">{{ archivo.ruta }}</code>
+            <NButton
+              quaternary
+              circle
+              size="tiny"
+              :aria-label="t.archivo.copiarRuta"
+              data-testid="revisar-copiar-ruta"
+              @click="copiar(archivo.ruta)"
+            >
+              <template #icon
+                ><NIcon><Copy /></NIcon
+              ></template>
+            </NButton>
+          </dd>
         </dl>
         <span v-if="archivo.origen" class="herr-tenue dato" data-testid="revisar-origen">{{
           archivo.origen.sitio
