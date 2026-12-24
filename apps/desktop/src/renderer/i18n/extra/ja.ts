@@ -740,6 +740,8 @@ export const jaExtra: TextosParciales = {
       'bd.explorador_filtro_no_valido': 'フィルターまたは並び順が正しくありません。',
       'bd.explorador_sql_vacio': 'クエリを入力してください。',
       'bd.explorador_una_sentencia': '書き込みは1回につき1文だけ実行してください。',
+      'bd.explorador_solo_lectura':
+        '読み取りモードではクエリ（SELECT、WITH、SHOW、DESCRIBE、EXPLAIN、TABLE、VALUES）のみ使えます。データを変更するには書き込みモードを使ってください。',
       'bd.pgadmin_no_disponible': 'ここから pgAdmin を開けません。',
       'herramienta.dbeaver_no_disponible': 'ここから DBeaver を開けません。',
       'bd.esquema_base_no_existe': 'そのサーバーにデータベースが存在しません。',

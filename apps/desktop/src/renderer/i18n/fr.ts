@@ -1150,6 +1150,8 @@ export const fr: Textos = {
       'bd.explorador_filtro_no_valido': "Le filtre ou le tri n'est pas valide.",
       'bd.explorador_sql_vacio': 'Saisissez une requête.',
       'bd.explorador_una_sentencia': 'Exécutez une seule instruction par écriture.',
+      'bd.explorador_solo_lectura':
+        'En mode lecture, seules les requêtes sont autorisées (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN, TABLE ou VALUES). Utilisez le mode écriture pour modifier des données.',
       'bd.pgadmin_no_disponible': 'pgAdmin ne peut pas être ouvert d’ici.',
       'herramienta.dbeaver_no_disponible': 'DBeaver ne peut pas être ouvert d’ici.',
       'perfiles.destino_invalido': 'Choisissez où enregistrer le profil (un fichier .wolfperfil).',

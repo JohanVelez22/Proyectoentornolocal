@@ -1098,6 +1098,8 @@ export const pt: Textos = {
       'bd.explorador_filtro_no_valido': 'O filtro ou a ordenação não são válidos.',
       'bd.explorador_sql_vacio': 'Escreva uma consulta.',
       'bd.explorador_una_sentencia': 'Execute uma única instrução por gravação.',
+      'bd.explorador_solo_lectura':
+        'No modo leitura só são permitidas consultas (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN, TABLE ou VALUES). Use o modo escrita para alterar dados.',
       'bd.pgadmin_no_disponible': 'Não é possível abrir o pgAdmin a partir daqui.',
       'herramienta.dbeaver_no_disponible': 'Não é possível abrir o DBeaver a partir daqui.',
       'perfiles.destino_invalido': 'Escolha onde salvar o perfil (um arquivo .wolfperfil).',

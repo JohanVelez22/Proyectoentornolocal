@@ -744,6 +744,8 @@ export const plExtra: TextosParciales = {
       'bd.explorador_filtro_no_valido': 'Filtr lub sortowanie są nieprawidłowe.',
       'bd.explorador_sql_vacio': 'Wpisz zapytanie.',
       'bd.explorador_una_sentencia': 'Wykonuj jedną instrukcję na zapis.',
+      'bd.explorador_solo_lectura':
+        'W trybie odczytu dozwolone są tylko zapytania (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN, TABLE lub VALUES). Aby zmienić dane, użyj trybu zapisu.',
       'bd.pgadmin_no_disponible': 'Nie można otworzyć pgAdmin stąd.',
       'herramienta.dbeaver_no_disponible': 'Nie można otworzyć DBeaver stąd.',
       'bd.esquema_base_no_existe': 'Ta baza danych nie istnieje na tym serwerze.',

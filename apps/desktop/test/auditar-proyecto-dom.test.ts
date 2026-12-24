@@ -73,7 +73,9 @@ function apiFalsa(
 
 async function montar(resultado: ResultadoAuditoriaSeguridad | null = RESULTADO) {
   const auditoria = apiFalsa(resultado);
-  const copiar = vi.fn(async (_texto: string) => undefined);
+  const copiar = vi.fn(async (texto: string) => {
+    void texto; // el tipo `string` fija `copiar.mock.calls[0][0]` como texto para las aserciones
+  });
   (window as unknown as { entorno: unknown }).entorno = {
     sistema: { copiar, abrirUrl: vi.fn(async () => undefined) },
     auditoria,

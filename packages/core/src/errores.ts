@@ -833,6 +833,7 @@ export const PARAMETROS_ERROR = {
   'bd.explorador_filtro_no_valido': [],
   'bd.explorador_sql_vacio': [],
   'bd.explorador_una_sentencia': [],
+  'bd.explorador_solo_lectura': [],
   'bd.pgadmin_no_disponible': [],
   'herramienta.dbeaver_no_disponible': [],
   // perfiles del entorno (D26)

@@ -1239,6 +1239,25 @@ function suiteMysql(v: 'mysql' | 'mariadb'): void {
         // 1792), así que la tabla sigue intacta (QA 1.0.1: el modo lectura protege los datos).
         await expect(a.bd.exploradorConsulta(v, 'explorar', 'DROP TABLE t')).rejects.toThrow();
         expect(await cuenta()).toBe(2);
+        // Lista blanca del modo lectura (QA 1.0.1): en MySQL 8.4 y MariaDB 11.8 el DDL hace un
+        // COMMIT implícito que cierra `START TRANSACTION READ ONLY`, así que esa transacción no
+        // basta. Cada una de estas se rechaza ANTES de enviarla y los datos quedan intactos.
+        for (const mala of [
+          '/* c */ TRUNCATE t',
+          'TRUNCATE TABLE t',
+          'CREATE TABLE z (i int)',
+          'RENAME TABLE t TO u',
+          'GRANT SELECT ON explorar.* TO root',
+        ]) {
+          await expect(a.bd.exploradorConsulta(v, 'explorar', mala)).rejects.toThrow();
+        }
+        expect(await cuenta()).toBe(2);
+        // Ni se creó otra tabla ni se renombró la existente.
+        const tablas = await conMy(a, 'explorar', (q) => q('SHOW TABLES'));
+        expect(tablas.map((f) => String(Object.values(f)[0]))).toEqual(['t']);
+        // Una lectura legítima sí pasa la lista blanca.
+        const lec = await a.bd.exploradorConsulta(v, 'explorar', 'SELECT count(*) AS n FROM t');
+        expect(Number(lec.filas[0]!.n)).toBe(2);
 
         let permitir = false;
         const bdW = new BasesDeDatos({

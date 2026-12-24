@@ -707,6 +707,8 @@ export const trExtra: TextosParciales = {
       'bd.explorador_filtro_no_valido': 'Filtre veya sıralama geçerli değil.',
       'bd.explorador_sql_vacio': 'Bir sorgu yazın.',
       'bd.explorador_una_sentencia': 'Her yazma işleminde tek bir ifade çalıştırın.',
+      'bd.explorador_solo_lectura':
+        'Okuma modunda yalnızca sorgulara izin verilir (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN, TABLE veya VALUES). Verileri değiştirmek için yazma modunu kullanın.',
       'bd.pgadmin_no_disponible': 'pgAdmin buradan açılamıyor.',
       'herramienta.dbeaver_no_disponible': 'DBeaver buradan açılamıyor.',
       'bd.esquema_base_no_existe': 'Veritabanı o sunucuda mevcut değil.',

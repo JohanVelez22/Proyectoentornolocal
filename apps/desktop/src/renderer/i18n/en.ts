@@ -1084,6 +1084,8 @@ export const en: Textos = {
       'bd.explorador_filtro_no_valido': 'The filter or sort order is not valid.',
       'bd.explorador_sql_vacio': 'Type a query.',
       'bd.explorador_una_sentencia': 'Run a single statement per write.',
+      'bd.explorador_solo_lectura':
+        'Read mode allows only queries (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN, TABLE or VALUES). Use write mode to change data.',
       'bd.pgadmin_no_disponible': 'pgAdmin can’t be opened from here.',
       'herramienta.dbeaver_no_disponible': 'DBeaver can’t be opened from here.',
       'perfiles.destino_invalido': 'Choose where to save the profile (a .wolfperfil file).',

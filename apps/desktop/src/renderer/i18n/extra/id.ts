@@ -717,6 +717,8 @@ export const idExtra: TextosParciales = {
       'bd.explorador_filtro_no_valido': 'Filter atau urutan tidak valid.',
       'bd.explorador_sql_vacio': 'Tulis kueri.',
       'bd.explorador_una_sentencia': 'Jalankan satu pernyataan per penulisan.',
+      'bd.explorador_solo_lectura':
+        'Mode baca hanya mengizinkan kueri (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN, TABLE, atau VALUES). Gunakan mode tulis untuk mengubah data.',
       'bd.pgadmin_no_disponible': 'pgAdmin tidak bisa dibuka dari sini.',
       'herramienta.dbeaver_no_disponible': 'DBeaver tidak dapat dibuka dari sini.',
       'bd.esquema_base_no_existe': 'Basis data itu tidak ada di server tersebut.',

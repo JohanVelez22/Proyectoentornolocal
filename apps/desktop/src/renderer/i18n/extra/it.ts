@@ -742,6 +742,8 @@ export const itExtra: TextosParciales = {
       'bd.explorador_filtro_no_valido': "Il filtro o l'ordinamento non è valido.",
       'bd.explorador_sql_vacio': 'Scrivi una query.',
       'bd.explorador_una_sentencia': 'Esegui una sola istruzione per ogni scrittura.',
+      'bd.explorador_solo_lectura':
+        'In modalità lettura sono consentite solo query (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN, TABLE o VALUES). Usa la modalità scrittura per modificare i dati.',
       'bd.pgadmin_no_disponible': 'Impossibile aprire pgAdmin da qui.',
       'herramienta.dbeaver_no_disponible': 'DBeaver non può essere aperto da qui.',
       'bd.esquema_base_no_existe': 'Il database non esiste su quel server.',

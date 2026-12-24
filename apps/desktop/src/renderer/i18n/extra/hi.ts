@@ -660,6 +660,8 @@ export const hiExtra: TextosParciales = {
       'bd.explorador_filtro_no_valido': 'फ़िल्टर या क्रम मान्य नहीं है।',
       'bd.explorador_sql_vacio': 'एक क्वेरी लिखें।',
       'bd.explorador_una_sentencia': 'हर लेखन में केवल एक कथन चलाएँ।',
+      'bd.explorador_solo_lectura':
+        'पठन मोड में केवल क्वेरी की अनुमति है (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN, TABLE या VALUES)। डेटा बदलने के लिए लेखन मोड का उपयोग करें।',
       'bd.pgadmin_no_disponible': 'pgAdmin यहाँ से नहीं खोला जा सकता।',
       'herramienta.dbeaver_no_disponible': 'DBeaver यहाँ से नहीं खोला जा सकता।',
       'bd.esquema_base_no_existe': 'यह डेटाबेस उस सर्वर पर मौजूद नहीं है।',

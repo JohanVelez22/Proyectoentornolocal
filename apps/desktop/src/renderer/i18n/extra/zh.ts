@@ -594,6 +594,8 @@ export const zhExtra: TextosParciales = {
       'bd.explorador_filtro_no_valido': '筛选或排序无效。',
       'bd.explorador_sql_vacio': '请输入查询。',
       'bd.explorador_una_sentencia': '每次写入只能执行一条语句。',
+      'bd.explorador_solo_lectura':
+        '只读模式只允许查询（SELECT、WITH、SHOW、DESCRIBE、EXPLAIN、TABLE 或 VALUES）。要修改数据，请使用写入模式。',
       'bd.pgadmin_no_disponible': '无法从这里打开 pgAdmin。',
       'herramienta.dbeaver_no_disponible': '无法从这里打开 DBeaver。',
       'bd.esquema_base_no_existe': '该服务器上不存在此数据库。',

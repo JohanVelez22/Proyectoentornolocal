@@ -331,6 +331,32 @@ export function claseEscrituraExplorador(
   return 'otra';
 }
 
+/**
+ * ¿La sentencia (YA SIN COMENTARIOS, como la devuelve `dividirSentencias`) es una LECTURA de
+ * MySQL/MariaDB? Lista blanca, denegar por defecto (QA 1.0.1): en esos motores un DDL hace un
+ * COMMIT implícito que cierra `START TRANSACTION READ ONLY`, así que la transacción de solo lectura
+ * no basta como única defensa. Se acepta solo lo que empieza por una palabra de lectura declarada
+ * (admite un paréntesis inicial, como en `(SELECT …) UNION (SELECT …)`); todo lo demás —DDL, DML,
+ * GRANT, SET, CALL, LOCK, LOAD, USE, comentarios ejecutables `/*! … *\/`…— se rechaza ANTES de
+ * enviarlo al servidor. La transacción READ ONLY queda como segunda barrera.
+ */
+export function esConsultaLecturaMysql(sentencia: string): boolean {
+  if (!/^[\s(]*(?:SELECT|WITH|SHOW|DESCRIBE|DESC|EXPLAIN|TABLE|VALUES)\b/i.test(sentencia)) {
+    return false;
+  }
+  // Aunque empiece por una lectura, rechaza construcciones peligrosas: `SELECT … INTO
+  // OUTFILE/DUMPFILE` (escribe ficheros del servidor), `LOAD_FILE`, `SLEEP`/`BENCHMARK` (DoS por
+  // tiempo)… El explorador conecta con un usuario con permisos, así que esto es una barrera por sí
+  // misma, no solo el READ ONLY (QA 1.0.1). Se mira el código con cadenas y comentarios
+  // enmascarados, para que un literal como `'into outfile'` no dé un falso positivo.
+  let codigo = '';
+  sobreCodigoMysql(sentencia, (c) => {
+    codigo = c;
+    return c;
+  });
+  return !PELIGROSO.test(codigo);
+}
+
 /* ───────────── Lista de sentencias permitidas ───────────── */
 
 const norm = (s: string): string => s.replace(/\s+/g, ' ').trim().toUpperCase();

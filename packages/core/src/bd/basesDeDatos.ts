@@ -47,7 +47,11 @@ import {
   type ResultadoConsultaExplorador,
   type ResultadoEscrituraExplorador,
 } from './explorador';
-import { claseEscrituraExplorador, dividirSentencias } from './sqlPermitido';
+import {
+  claseEscrituraExplorador,
+  dividirSentencias,
+  esConsultaLecturaMysql,
+} from './sqlPermitido';
 import {
   activarVectorEnBases,
   activarVectorEnPlantilla,
@@ -847,10 +851,25 @@ export class BasesDeDatos {
     // Una sola sentencia: así una transacción de solo lectura no se puede «abrir» con un
     // `COMMIT; …` ni `ROLLBACK; …` encadenado (fuga de solo lectura, 1.0.1).
     const dialecto = motor === 'postgresql' ? 'postgresql' : 'mysql';
-    if (dividirSentencias(sql, dialecto).filter((s) => s.trim() !== '').length > 1) {
+    const sentencias = dividirSentencias(sql, dialecto).filter((s) => s.trim() !== '');
+    if (sentencias.length > 1) {
       throw new ErrorWolf(
         'bd.explorador_una_sentencia',
         'Ejecute una sola sentencia por consulta.',
+      );
+    }
+    // Lista blanca en MySQL/MariaDB: su DDL hace un COMMIT implícito que cierra la transacción de
+    // solo lectura, así que esa transacción no basta. Se rechaza ANTES de enviar todo lo que no sea
+    // una lectura declarada (DROP/TRUNCATE/CREATE/RENAME/GRANT…); READ ONLY queda de segunda
+    // barrera. En PostgreSQL el DDL sí es transaccional y la transacción READ ONLY lo deshace.
+    if (
+      dialecto === 'mysql' &&
+      sentencias[0] !== undefined &&
+      !esConsultaLecturaMysql(sentencias[0])
+    ) {
+      throw new ErrorWolf(
+        'bd.explorador_solo_lectura',
+        'En modo lectura solo se permiten consultas (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN, TABLE o VALUES). Use el modo escritura para cambiar datos.',
       );
     }
     const correr = async (

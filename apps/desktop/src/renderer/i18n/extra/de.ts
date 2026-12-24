@@ -781,6 +781,8 @@ export const deExtra: TextosParciales = {
       'bd.explorador_filtro_no_valido': 'Der Filter oder die Sortierung ist ungültig.',
       'bd.explorador_sql_vacio': 'Geben Sie eine Abfrage ein.',
       'bd.explorador_una_sentencia': 'Führen Sie pro Schreibvorgang nur eine Anweisung aus.',
+      'bd.explorador_solo_lectura':
+        'Im Lesemodus sind nur Abfragen erlaubt (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN, TABLE oder VALUES). Verwenden Sie den Schreibmodus, um Daten zu ändern.',
       'bd.pgadmin_no_disponible': 'pgAdmin kann von hier aus nicht geöffnet werden.',
       'herramienta.dbeaver_no_disponible': 'DBeaver kann von hier aus nicht geöffnet werden.',
       'bd.esquema_base_no_existe': 'Die Datenbank existiert auf diesem Server nicht.',
