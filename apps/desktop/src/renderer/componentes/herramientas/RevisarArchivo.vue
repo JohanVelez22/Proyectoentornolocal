@@ -4,6 +4,7 @@ import {
   Copy,
   DocumentOutline,
   FolderOpenOutline,
+  KeyOutline,
   Open,
   Refresh,
   SaveOutline,
@@ -705,6 +706,9 @@ onBeforeUnmount(() => {
               data-testid="revisar-quitar-clave"
               @click="quitarClave"
             >
+              <template #icon
+                ><NIcon><KeyOutline /></NIcon
+              ></template>
               {{ t.vt.quitarClave }}
             </NButton>
           </div>
