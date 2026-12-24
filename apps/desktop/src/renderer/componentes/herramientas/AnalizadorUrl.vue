@@ -118,7 +118,7 @@ function decodificar(): void {
         data-testid="url-entrada"
         :aria-label="t.entrada"
       />
-      <NButton ghost size="small" :disabled="texto === ''" @click="limpiar">{{
+      <NButton type="warning" ghost size="small" :disabled="texto === ''" @click="limpiar">{{
         t.limpiar
       }}</NButton>
     </div>

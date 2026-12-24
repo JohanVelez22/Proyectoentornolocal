@@ -63,6 +63,7 @@ onMounted(() => void cargar());
         {{ t.actualizar }}
       </NButton>
       <NButton
+        type="primary"
         ghost
         size="small"
         :disabled="!eventos || eventos.length === 0"

@@ -280,8 +280,9 @@ function cerrar(): void {
       <NButton size="small" type="info" ghost @click="busqueda.visible = !busqueda.visible">
         {{ t.buscar }}
       </NButton>
-      <NButton size="small" ghost @click="copiar">{{ t.copiar }}</NButton>
+      <NButton type="primary" size="small" ghost @click="copiar">{{ t.copiar }}</NButton>
       <NButton
+        type="info"
         size="small"
         ghost
         :disabled="sesion.fase !== 'conectado'"
@@ -373,7 +374,7 @@ function cerrar(): void {
         @keyup.enter="buscar(true)"
       />
       <NButton ghost size="small" @click="buscar(false)">{{ t.anterior }}</NButton>
-      <NButton ghost size="small" @click="buscar(true)">{{ t.siguiente }}</NButton>
+      <NButton type="primary" ghost size="small" @click="buscar(true)">{{ t.siguiente }}</NButton>
     </div>
 
     <div ref="contenedor" class="terminal" data-testid="tr-terminal" />

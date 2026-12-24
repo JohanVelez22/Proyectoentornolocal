@@ -349,7 +349,7 @@ const hora = (f: string | null): string => {
             ></template>
             {{ pausado ? t.seguir : t.pausar }}
           </NButton>
-          <NButton size="small" ghost @click="filas = []">{{ t.limpiarVista }}</NButton>
+          <NButton type="info" size="small" ghost @click="filas = []">{{ t.limpiarVista }}</NButton>
           <NTooltip>
             <template #trigger>
               <NButton

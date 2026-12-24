@@ -270,7 +270,7 @@ function limpiar(): void {
           />
           <NPopconfirm @positive-click="limpiar">
             <template #trigger>
-              <NButton size="small" ghost :loading="ocupado('limpiar')">
+              <NButton type="warning" size="small" ghost :loading="ocupado('limpiar')">
                 <template #icon
                   ><NIcon><Trash /></NIcon
                 ></template>

@@ -451,7 +451,7 @@ async function optimizar(): Promise<void> {
             <NButton type="primary" ghost size="small" @click="abrirCarpeta">{{
               tp.abrirCarpeta
             }}</NButton>
-            <NButton ghost size="small" @click="otro">{{ tp.otro }}</NButton>
+            <NButton type="success" ghost size="small" @click="otro">{{ tp.otro }}</NButton>
           </div>
         </div>
         <NAlert v-else-if="resultado" type="info" data-testid="comprimir-cancelado">{{
@@ -495,7 +495,7 @@ async function optimizar(): Promise<void> {
       <h3 class="titulo" data-foco="comprimir-pdf">{{ t.pdf }}</h3>
       <p class="herr-tenue">{{ t.pdfAyuda }}</p>
       <div class="herr-fila">
-        <NButton ghost :loading="ocupado('elegirPdf')" @click="elegirPdf">{{
+        <NButton type="info" ghost :loading="ocupado('elegirPdf')" @click="elegirPdf">{{
           t.elegirPdf
         }}</NButton>
         <span v-if="pdfOrigen" class="herr-tenue" :title="pdfOrigen">{{

@@ -53,11 +53,7 @@ const EXCEPCIONES: Record<string, string> = {
 
 /** Van en neutro porque su vecino ya lleva el azul o el ámbar que les tocaría. */
 const NEUTROS_POR_SU_VECINO = [
-  'componentes/FilaEnv.vue :: {{ t.deshacer }}',
-  'componentes/herramientas/EventosDisco.vue :: {{ t.copiar }}',
   'componentes/herramientas/Nit.vue :: {{ t.copiarSinPuntos(resultado.plano) }}',
-  'componentes/herramientas/TarjetaConexion.vue :: {{ t.copiarIp }}',
-  'componentes/herramientas/terminalRemota/VistaSesion.vue :: {{ t.copiar }}',
 ];
 
 const ELEMENTO = 1;

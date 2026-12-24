@@ -382,6 +382,7 @@ async function guardar(): Promise<void> {
               {{ t.olvidar }}
             </NButton>
             <NButton
+              type="warning"
               ghost
               :loading="ocupado('tunel-olvidar-aqui')"
               @click="confirmarTunel('olvidar-aqui')"

@@ -235,7 +235,13 @@ function ver(a: Aviso): void {
             <NButton size="small" ghost type="primary" @click="abrirGithub(f.aviso)">
               {{ tgh.abrir }}
             </NButton>
-            <NButton v-if="!f.aviso.leido" size="small" ghost @click="marcarGithub(f.aviso)">
+            <NButton
+              v-if="!f.aviso.leido"
+              type="info"
+              size="small"
+              ghost
+              @click="marcarGithub(f.aviso)"
+            >
               {{ tgh.marcarLeido }}
             </NButton>
           </div>

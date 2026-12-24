@@ -817,7 +817,7 @@ onBeforeUnmount(() => {
             ></template>
             {{ t.acciones.abrirCarpeta }}
           </NButton>
-          <NButton ghost data-testid="revisar-otro" @click="limpiar">
+          <NButton type="success" ghost data-testid="revisar-otro" @click="limpiar">
             {{ t.acciones.otro }}
           </NButton>
         </div>

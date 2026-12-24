@@ -87,7 +87,7 @@ async function intentar(f: () => Promise<void>): Promise<void> {
       <strong v-if="!terminada" class="titulo">{{ sesion.titulo }}</strong>
       <span class="hueco" />
       <template v-if="grabando">
-        <NButton size="small" ghost @click="pegarDesdePortapapeles(sesion.clave)">
+        <NButton type="info" size="small" ghost @click="pegarDesdePortapapeles(sesion.clave)">
           {{ t.pegar }}
         </NButton>
         <NButton
@@ -129,7 +129,7 @@ async function intentar(f: () => Promise<void>): Promise<void> {
           >
             {{ t.subir }}
           </NButton>
-          <NButton size="small" ghost data-testid="gt-otra" @click="cerrarLocal()">
+          <NButton type="primary" size="small" ghost data-testid="gt-otra" @click="cerrarLocal()">
             {{ g.otra }}
           </NButton>
         </div>
@@ -146,7 +146,7 @@ async function intentar(f: () => Promise<void>): Promise<void> {
           >
             {{ g.reintentar }}
           </NButton>
-          <NButton size="small" ghost @click="cerrarLocal()">{{ g.otra }}</NButton>
+          <NButton type="success" size="small" ghost @click="cerrarLocal()">{{ g.otra }}</NButton>
         </div>
       </template>
     </div>

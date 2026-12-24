@@ -234,7 +234,13 @@ onBeforeUnmount(() => {
               >
                 {{ t.posponer(m) }}
               </NButton>
-              <NButton ghost size="small" data-testid="alarma-otra-hora" @click="abrirOtraHora(a)">
+              <NButton
+                type="warning"
+                ghost
+                size="small"
+                data-testid="alarma-otra-hora"
+                @click="abrirOtraHora(a)"
+              >
                 {{ t.otraHora }}
               </NButton>
             </template>

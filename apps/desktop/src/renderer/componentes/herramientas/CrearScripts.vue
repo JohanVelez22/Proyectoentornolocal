@@ -813,7 +813,13 @@ const PROPS_TEXTO = { spellcheck: false, autocomplete: 'off', autocapitalize: 'o
               data-testid="scripts-icono-vista"
             />
             <span class="herr-tenue ruta-larga">{{ icono ? icono.nombre : t.exe.sinIcono }}</span>
-            <NButton ghost size="small" data-testid="scripts-elegir-icono" @click="elegirIcono">
+            <NButton
+              type="info"
+              ghost
+              size="small"
+              data-testid="scripts-elegir-icono"
+              @click="elegirIcono"
+            >
               <template #icon
                 ><NIcon><ImageOutline /></NIcon
               ></template>

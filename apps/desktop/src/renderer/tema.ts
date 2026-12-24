@@ -4,7 +4,7 @@ import { SUPERFICIES } from '../shared/superficies';
 import { materialDe, variablesMaterial } from './material';
 import { popupDe, popupsNaive, variablesPopup } from './popups';
 import { resolverTema, type TemaResuelto } from './temas';
-import { contraste, fundir, mezclar, rgba } from './utilidades/colores';
+import { aHsl, asegurar, contraste, deHsl, fundir, mezclar, rgba } from './utilidades/colores';
 
 export { SUPERFICIES };
 export { contraste, mezclar, rgba, textoSobre } from './utilidades/colores';
@@ -180,19 +180,40 @@ export function botonesPrincipales(r: TemaResuelto): Record<string, string> {
 }
 
 /**
- * Botones neutros (sin `type`: Cancelar, Cerrar, Volver, Más…). Naive les pone el acento al pasar el
- * ratón, al pulsar y con el foco, y entonces «Cerrar» se confundía con el «Guardar» de al lado
- * (23-dic). Aquí siguen neutros: el texto principal del tema y un borde más marcado; el tinte al
- * pasar el ratón sale de `estilos.css` con su propio color. El foco del teclado conserva su anillo
- * del acento (`:focus-visible`).
+ * Color de los botones de salida (Cancelar, Cerrar, Volver, Descartar): un turquesa tranquilo que no
+ * es ninguno de los colores de acción (verde, azul, ámbar, rojo) ni el acento del tema (23-dic, pedido
+ * del usuario: «un color afín a su función, no solo gris»). Si el acento del tema ya es de esa gama,
+ * pasa a un rosa suave. Llega a 4,6:1 sobre la tarjeta en los 31 temas.
+ */
+export function colorSalida(r: TemaResuelto): string {
+  const distancia = (a: number, b: number): number => {
+    const d = Math.abs(a - b) % 360;
+    return Math.min(d, 360 - d);
+  };
+  const [hAcento, sAcento] = aHsl(r.primario);
+  const tono = sAcento > 0.15 && distancia(hAcento, 180) < 40 ? 325 : 180;
+  const base = deHsl(tono, 0.62, r.oscuro ? 0.62 : 0.32);
+  return asegurar(base, [tarjetaSolida(r)], 4.6, r.oscuro);
+}
+
+/**
+ * Botones neutros (sin `type`: Cancelar, Cerrar, Volver…). Naive les pone el acento al pasar el ratón
+ * y entonces «Cerrar» se confundía con el «Guardar» de al lado (23-dic); luego quedaron grises y el
+ * usuario pidió color. Ahora llevan el color de salida (`colorSalida`) en reposo, al pasar el ratón,
+ * al pulsar y con el foco; el tinte al pasar el ratón sale de `estilos.css` con ese mismo color. Los
+ * de solo icono (`quaternary`) conservan el texto del tema.
  */
 export function botonesNeutros(r: TemaResuelto): Record<string, string> {
-  const fuerte = `1px solid ${fundir(r.texto, r.oscuro ? 0.5 : 0.45, tarjetaSolida(r))}`;
-  const res: Record<string, string> = {};
+  const salida = colorSalida(r);
+  const base = tarjetaSolida(r);
+  const res: Record<string, string> = {
+    textColorGhost: salida,
+    border: `1px solid ${fundir(salida, r.oscuro ? 0.55 : 0.6, base)}`,
+  };
   for (const e of ['Hover', 'Pressed', 'Focus']) {
     res[`textColor${e}`] = r.texto;
-    res[`textColorGhost${e}`] = r.texto;
-    res[`border${e}`] = fuerte;
+    res[`textColorGhost${e}`] = salida;
+    res[`border${e}`] = `1px solid ${salida}`;
   }
   return res;
 }

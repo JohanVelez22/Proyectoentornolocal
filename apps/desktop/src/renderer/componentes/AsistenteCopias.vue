@@ -551,7 +551,13 @@ const opcionesDia = computed<SelectOption[]>(() =>
             >
               {{ ta.nubeAppBuscar }}
             </NButton>
-            <NButton size="small" ghost :loading="ocupado('elegir')" @click="elegirCarpetaApp">
+            <NButton
+              type="primary"
+              size="small"
+              ghost
+              :loading="ocupado('elegir')"
+              @click="elegirCarpetaApp"
+            >
               {{ ta.nubeAppElegir }}
             </NButton>
           </div>

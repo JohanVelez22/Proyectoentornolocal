@@ -128,6 +128,7 @@ function empezarCambio(): void {
       </template>
       <NButton
         v-if="cambio !== undefined"
+        type="warning"
         size="tiny"
         ghost
         :aria-label="t.deshacerEtiqueta(fila.clave)"

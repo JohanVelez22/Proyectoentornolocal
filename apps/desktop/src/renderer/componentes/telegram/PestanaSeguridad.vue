@@ -745,7 +745,7 @@ function quitarCorreo(): void {
                 <NButton size="small" type="primary" data-configurar-gmail @click="configurarGmail">
                   {{ tp.configurarGmail }}
                 </NButton>
-                <NButton size="small" ghost @click="router.push({ name: 'correo' })">
+                <NButton type="info" size="small" ghost @click="router.push({ name: 'correo' })">
                   {{ t.irCorreo }}
                 </NButton>
               </span>

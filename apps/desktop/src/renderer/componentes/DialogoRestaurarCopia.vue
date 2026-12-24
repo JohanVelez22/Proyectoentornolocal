@@ -259,7 +259,13 @@ const fecha = (iso: string): string =>
           <div class="ruta-destino">
             <NIcon :size="18"><Folder /></NIcon>
             <code>{{ carpeta ?? t.sinCarpeta }}</code>
-            <NButton ghost size="small" :loading="ocupado('carpeta')" @click="elegirCarpeta">
+            <NButton
+              type="info"
+              ghost
+              size="small"
+              :loading="ocupado('carpeta')"
+              @click="elegirCarpeta"
+            >
               {{ t.elegirCarpeta }}
             </NButton>
           </div>

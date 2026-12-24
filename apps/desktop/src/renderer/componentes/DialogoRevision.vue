@@ -391,6 +391,7 @@ function instalarCertificado(): void {
           </NButton>
           <NButton
             v-if="resultado?.hallazgos.length"
+            type="info"
             ghost
             data-testid="revision-doctor"
             @click="buscarCausa"
@@ -546,6 +547,7 @@ function instalarCertificado(): void {
               </NButton>
               <NButton
                 v-if="PARA_DOCTOR.includes(h.tipo)"
+                type="info"
                 size="small"
                 ghost
                 data-doctor

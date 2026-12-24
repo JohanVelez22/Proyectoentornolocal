@@ -571,7 +571,7 @@ function etiquetaHistorial(e: EstadoClienteHttp['historial'][number]): string {
               t.curl.incluir
             }}</NCheckbox>
             <MenuDesplegable trigger="click" alinear-fin :options="opcionesMas" @select="elegirMas">
-              <NButton size="small" ghost data-testid="http-mas">{{ t.mas }} ▾</NButton>
+              <NButton type="info" size="small" ghost data-testid="http-mas">{{ t.mas }} ▾</NButton>
             </MenuDesplegable>
           </div>
           <p class="herr-tenue">{{ t.ayudaVariables }}</p>

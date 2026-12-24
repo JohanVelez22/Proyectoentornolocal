@@ -262,7 +262,7 @@ const marcar = (ids: string[] | null): Promise<void> =>
               <span class="texto" :title="n.titulo">{{ n.titulo }}</span>
               <span class="meta">{{ n.autor }}</span>
               <time class="meta" :datetime="n.fecha">{{ fecha(n.fecha) }}</time>
-              <NButton v-if="!n.leido" size="tiny" ghost @click="marcar([n.id])">
+              <NButton v-if="!n.leido" type="info" size="tiny" ghost @click="marcar([n.id])">
                 {{ t.marcarLeido }}
               </NButton>
               <NButton size="tiny" type="primary" ghost @click="abrir(n.id)">

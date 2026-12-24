@@ -195,6 +195,7 @@ function cambiarModo(m: 'fijo' | 'sistema'): void {
         </NButton>
         <NButton
           v-if="!editando"
+          type="warning"
           size="small"
           ghost
           data-personalizar-temas

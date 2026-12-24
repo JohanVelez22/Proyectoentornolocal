@@ -381,7 +381,7 @@ function abrirSitio(): void {
           <div class="fila">
             <span v-if="form.carpeta" class="ruta" :title="form.carpeta">{{ form.carpeta }}</span>
             <span v-else class="ayuda">{{ t.archivos.sinCarpeta }}</span>
-            <NButton ghost data-elegir-carpeta @click="elegirCarpeta">{{
+            <NButton type="info" ghost data-elegir-carpeta @click="elegirCarpeta">{{
               t.archivos.elegirCarpeta
             }}</NButton>
           </div>

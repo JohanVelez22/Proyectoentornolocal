@@ -138,9 +138,14 @@ const fecha = (iso: string): string => new Date(iso).toLocaleString();
       <strong class="rotulo">{{ t.carpeta }}</strong>
       <code v-if="carpeta" class="ruta">{{ carpeta }}</code>
       <span v-else class="ayuda">{{ t.sinCarpeta }}</span>
-      <NButton size="small" ghost :loading="ocupado('nube-elegir')" @click="elegirCarpeta">{{
-        t.elegir
-      }}</NButton>
+      <NButton
+        type="info"
+        size="small"
+        ghost
+        :loading="ocupado('nube-elegir')"
+        @click="elegirCarpeta"
+        >{{ t.elegir }}</NButton
+      >
     </div>
     <div v-if="sugerencias.length" class="fila">
       <span class="ayuda">{{ t.sugeridas }}:</span>

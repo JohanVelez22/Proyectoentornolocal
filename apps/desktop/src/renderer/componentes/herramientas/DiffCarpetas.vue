@@ -226,6 +226,7 @@ onBeforeUnmount(() => {
         <div class="herr-etiqueta">{{ lado === 'a' ? t.carpetaA : t.carpetaB }}</div>
         <div class="herr-fila">
           <NButton
+            type="info"
             ghost
             :loading="ocupado('elegir')"
             :disabled="comparando"

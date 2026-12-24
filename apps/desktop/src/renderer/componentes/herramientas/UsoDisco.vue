@@ -246,6 +246,7 @@ function irAVersiones(): void {
         </span>
       </NButton>
       <NButton
+        type="info"
         ghost
         class="unidad"
         :disabled="analizando"

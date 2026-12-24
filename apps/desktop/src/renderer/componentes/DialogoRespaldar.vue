@@ -113,7 +113,13 @@ function cerrar(): void {
           }}</code>
         </div>
         <div class="botones">
-          <NButton ghost size="small" :loading="ocupado('elegir')" @click="elegirCarpeta">
+          <NButton
+            type="info"
+            ghost
+            size="small"
+            :loading="ocupado('elegir')"
+            @click="elegirCarpeta"
+          >
             {{ t.cambiar }}
           </NButton>
           <NButton v-if="carpeta" size="small" type="warning" ghost @click="carpeta = null">

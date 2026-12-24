@@ -81,6 +81,7 @@ const asignacion = (i: InterfazConexion): string | null => {
       <strong id="titulo-conexion">{{ t.titulo }}</strong>
       <div class="herr-fila">
         <NButton
+          type="primary"
           size="small"
           ghost
           :disabled="!ip"

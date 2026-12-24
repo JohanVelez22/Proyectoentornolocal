@@ -348,7 +348,9 @@ const MOTIVO: Record<string, string> = {
         <strong class="ruta" :title="destino ?? ''">{{
           destino ? destino : rellenar(t.destinoNueva, { nombre: nombreNueva })
         }}</strong>
-        <NButton size="small" ghost @click="elegirCarpeta">{{ t.elegirCarpeta }}</NButton>
+        <NButton type="info" size="small" ghost @click="elegirCarpeta">{{
+          t.elegirCarpeta
+        }}</NButton>
         <NButton v-if="destino" size="small" type="primary" ghost @click="usarNueva">{{
           t.usarNueva
         }}</NButton>

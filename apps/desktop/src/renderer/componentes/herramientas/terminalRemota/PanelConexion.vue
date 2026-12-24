@@ -461,7 +461,13 @@ const opcionesAgente = computed(() => [
             <div class="herr-etiqueta">{{ t.clave }}</div>
             <div class="herr-fila">
               <span class="ruta herr-mono">{{ form.rutaClave ?? t.sinClave }}</span>
-              <NButton size="small" ghost data-testid="tr-elegir-clave" @click="elegirClave">
+              <NButton
+                type="info"
+                size="small"
+                ghost
+                data-testid="tr-elegir-clave"
+                @click="elegirClave"
+              >
                 {{ t.elegirClave }}
               </NButton>
             </div>

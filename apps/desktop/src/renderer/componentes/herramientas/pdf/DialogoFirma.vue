@@ -265,7 +265,7 @@ async function borrarGuardada(f: FirmaGuardada): Promise<void> {
           @change="elegirImagen"
         />
         <div class="herr-fila">
-          <NButton size="small" ghost @click="entradaArchivo?.click()">{{
+          <NButton type="info" size="small" ghost @click="entradaArchivo?.click()">{{
             t.elegirImagen
           }}</NButton>
         </div>

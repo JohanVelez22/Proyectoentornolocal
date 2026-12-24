@@ -360,7 +360,12 @@ const recientes = computed(() => [...accesos.value].reverse());
         <template v-else>
           <div class="herr-etiqueta">{{ tr.destino }}</div>
           <div class="herr-fila">
-            <NButton ghost data-testid="compartir-elegir-destino" @click="elegirDestino">
+            <NButton
+              type="info"
+              ghost
+              data-testid="compartir-elegir-destino"
+              @click="elegirDestino"
+            >
               <template #icon
                 ><NIcon><FolderOpenOutline /></NIcon
               ></template>
