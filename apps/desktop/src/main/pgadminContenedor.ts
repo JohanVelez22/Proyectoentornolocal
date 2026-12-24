@@ -3,6 +3,7 @@ import { chmod, mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import {
   CORREO_PGADMIN,
+  NOMBRE_PGADMIN,
   VERSION_PGADMIN,
   contenidoEnvPgAdmin,
   ErrorWolf,
@@ -31,6 +32,12 @@ export interface EstadoPgAdminContenedorVista {
   /** URL local si está corriendo. */
   url: string | null;
   version: string;
+  /**
+   * Clave perdida (QA 1.0.1): no hay clave en el almacén pero el volumen de pgAdmin ya existe. Como
+   * pgAdmin solo aplica `PGADMIN_DEFAULT_PASSWORD` al CREAR el volumen, una clave nueva no entraría;
+   * la interfaz ofrece entonces «Restablecer pgAdmin» en vez de «Abrir».
+   */
+  clavePerdida: boolean;
 }
 
 export interface CredencialesPgAdmin {
@@ -42,7 +49,12 @@ export interface CredencialesPgAdmin {
 export interface DepsPgAdminContenedor {
   contenedores: Pick<
     Contenedores,
-    'motores' | 'estadoPgAdminContenedor' | 'arrancarPgAdmin' | 'detenerPgAdmin'
+    | 'motores'
+    | 'estadoPgAdminContenedor'
+    | 'arrancarPgAdmin'
+    | 'detenerPgAdmin'
+    | 'volumenes'
+    | 'quitarPgAdmin'
   >;
   secretos: Pick<AlmacenSecretos, 'leer' | 'guardar'>;
   /** Ruta del fichero de entorno (la da `rutas.pgadminEnv()`). */
@@ -81,7 +93,15 @@ export class PgAdminContenedor {
 
   async estado(): Promise<EstadoPgAdminContenedorVista> {
     const motor = await this.motorDisponible();
-    if (!motor) return { motor: null, corriendo: false, url: null, version: VERSION_PGADMIN };
+    if (!motor) {
+      return {
+        motor: null,
+        corriendo: false,
+        url: null,
+        version: VERSION_PGADMIN,
+        clavePerdida: false,
+      };
+    }
     const e = await this.d.contenedores
       .estadoPgAdminContenedor(motor)
       .catch(() => ({ corriendo: false, puerto: null }));
@@ -90,7 +110,21 @@ export class PgAdminContenedor {
       corriendo: e.corriendo,
       url: e.corriendo && e.puerto ? `http://127.0.0.1:${e.puerto}` : null,
       version: VERSION_PGADMIN,
+      clavePerdida: await this.clavePerdida(motor),
     };
+  }
+
+  /** ¿Existe ya el volumen de pgAdmin (su configuración está inicializada)? */
+  private async volumenExiste(motor: MotorContenedores): Promise<boolean> {
+    const vols = await this.d.contenedores.volumenes(motor).catch(() => []);
+    return vols.some((v) => v.nombre === NOMBRE_PGADMIN);
+  }
+
+  /** Se perdió la clave si no está en el almacén pero el volumen ya existe (QA 1.0.1). */
+  private async clavePerdida(motor: MotorContenedores): Promise<boolean> {
+    const guardada = await this.d.secretos.leer('pgadmin:clave').catch(() => null);
+    if (guardada) return false;
+    return this.volumenExiste(motor);
   }
 
   /** Arranca pgAdmin (si no corría ya) y devuelve URL y credenciales para mostrárselas al dueño. */
@@ -98,6 +132,14 @@ export class PgAdminContenedor {
     const motor = await this.motorDisponible();
     if (!motor) {
       throw new ErrorWolf('bd.pgadmin_no_disponible', 'No hay Docker ni Podman para pgAdmin.');
+    }
+    // Si se perdió la clave y el volumen ya existe, una clave nueva no entraría (pgAdmin solo la
+    // aplica al crear el volumen): no se muestra una clave que no sirve, se pide restablecer.
+    if (await this.clavePerdida(motor)) {
+      throw new ErrorWolf(
+        'bd.pgadmin_clave_perdida',
+        'Se perdió la contraseña de pgAdmin. Use «Restablecer pgAdmin» para volver a empezar.',
+      );
     }
     const clave = await this.clave();
     const ya = await this.d.contenedores
@@ -122,6 +164,22 @@ export class PgAdminContenedor {
   async detener(): Promise<void> {
     const motor = await this.motorDisponible();
     if (motor) await this.d.contenedores.detenerPgAdmin(motor);
+  }
+
+  /**
+   * Restablece pgAdmin (QA 1.0.1): borra el contenedor y su volumen, olvida la clave y arranca de
+   * cero con una clave nueva. Para cuando se perdió la clave del almacén y el volumen seguía (así
+   * la clave no servía). La confirmación del dueño la pone la interfaz antes de llamar aquí.
+   */
+  async restablecer(): Promise<CredencialesPgAdmin> {
+    const motor = await this.motorDisponible();
+    if (!motor) {
+      throw new ErrorWolf('bd.pgadmin_no_disponible', 'No hay Docker ni Podman para pgAdmin.');
+    }
+    // Borra contenedor + volumen (toda la configuración). `true` es de origen local, no de la ventana.
+    await this.d.contenedores.quitarPgAdmin(motor, true);
+    // Sin volumen y sin clave vieja: `abrir` genera una clave nueva y la guarda al crear el volumen.
+    return this.abrir();
   }
 
   /** Contraseña inicial: la del almacén si existe (estable entre reinicios), o una nueva guardada. */

@@ -19,6 +19,10 @@ export const r24Tr: TextosR24 = {
     contIntro:
       'Sistemdeki pgAdmin yok, ama {motor} var. pgAdmin bu bilgisayarda yerel bir kapsayıcıda, yalnızca 127.0.0.1 üzerinde açılacak.',
     contAbrir: 'pgAdmin’i aç (kapsayıcı)',
+    contResetTitulo: 'pgAdmin’i sıfırla',
+    contResetAviso:
+      'pgAdmin parolası kayboldu ve yapılandırması zaten var, bu yüzden yeni bir parola işe yaramaz. Sıfırlamak pgAdmin yapılandırmasını siler (veritabanlarınızı değil) ve yeni bir parolayla baştan başlar. Sıfırlansın mı?',
+    contRestablecer: 'pgAdmin’i sıfırla',
     contListo:
       'pgAdmin hazır. Bu kimlik bilgileriyle oturum açın (ilk seferde birkaç saniye sürebilir):',
     contCorreo: 'E-posta',

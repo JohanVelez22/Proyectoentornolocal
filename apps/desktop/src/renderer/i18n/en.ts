@@ -1087,6 +1087,8 @@ export const en: Textos = {
       'bd.explorador_solo_lectura':
         'Read mode allows only queries (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN, TABLE or VALUES). Use write mode to change data.',
       'bd.pgadmin_no_disponible': 'pgAdmin can’t be opened from here.',
+      'bd.pgadmin_clave_perdida':
+        'The pgAdmin password was lost. Use “Reset pgAdmin” to start over.',
       'herramienta.dbeaver_no_disponible': 'DBeaver can’t be opened from here.',
       'perfiles.destino_invalido': 'Choose where to save the profile (a .wolfperfil file).',
       'perfiles.frase_debil': 'The CA passphrase must have at least {minimo} characters.',

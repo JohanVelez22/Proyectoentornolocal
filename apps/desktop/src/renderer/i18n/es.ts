@@ -1101,6 +1101,8 @@ export const es = {
       'bd.explorador_solo_lectura':
         'En modo lectura solo se permiten consultas (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN, TABLE o VALUES). Use el modo escritura para cambiar datos.',
       'bd.pgadmin_no_disponible': 'pgAdmin no se puede abrir desde aquí.',
+      'bd.pgadmin_clave_perdida':
+        'Se perdió la contraseña de pgAdmin. Use «Restablecer pgAdmin» para volver a empezar.',
       'herramienta.dbeaver_no_disponible': 'DBeaver no se puede abrir desde aquí.',
       'perfiles.destino_invalido': 'Elija dónde guardar el perfil (un archivo .wolfperfil).',
       'perfiles.frase_debil': 'La frase de la CA debe tener al menos {minimo} caracteres.',

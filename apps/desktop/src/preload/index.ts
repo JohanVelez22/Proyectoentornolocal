@@ -344,6 +344,7 @@ const api: ApiEntorno = {
     pgAdminContenedorEstado: () => invocar('bd.pgAdminContenedorEstado'),
     pgAdminContenedorAbrir: () => invocar('bd.pgAdminContenedorAbrir'),
     pgAdminContenedorDetener: () => invocar('bd.pgAdminContenedorDetener'),
+    pgAdminContenedorRestablecer: () => invocar('bd.pgAdminContenedorRestablecer'),
     exportarDiagrama: (formato, datos, base) =>
       invocar('bd.exportarDiagrama', formato, datos, base),
     carpetaRespaldos: () => invocar('bd.carpetaRespaldos'),

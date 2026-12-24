@@ -2343,9 +2343,7 @@ export interface ApiEntorno {
      * pgAdmin»; `reparar` (Windows, falta el `.asar`) → «Reparar pgAdmin» (reinstala PostgreSQL,
      * `version` es la instalada); `no_disponible` (Linux/macOS sin `pgadmin4`) → remite a pgadmin.org.
      */
-    pgAdminEstado(
-      motor: ObjetivoSqlIpc,
-    ): Promise<{
+    pgAdminEstado(motor: ObjetivoSqlIpc): Promise<{
       estado: 'listo' | 'reparar' | 'sistema' | 'no_disponible';
       version: string | null;
     }>;
@@ -2361,6 +2359,8 @@ export interface ApiEntorno {
       corriendo: boolean;
       url: string | null;
       version: string;
+      /** Se perdió la clave pero el volumen ya existe: hay que restablecer, no abrir (QA 1.0.1). */
+      clavePerdida: boolean;
     }>;
     /**
      * Arranca pgAdmin en contenedor (si no corría ya) y devuelve su URL y las credenciales iniciales
@@ -2369,6 +2369,11 @@ export interface ApiEntorno {
     pgAdminContenedorAbrir(): Promise<{ url: string; correo: string; clave: string }>;
     /** Detiene el contenedor de pgAdmin (su configuración sigue en el volumen). */
     pgAdminContenedorDetener(): Promise<void>;
+    /**
+     * Restablece pgAdmin: borra el contenedor y su volumen y arranca de cero con una clave nueva.
+     * Para cuando se perdió la clave y el volumen seguía. La confirmación la pone la ventana antes.
+     */
+    pgAdminContenedorRestablecer(): Promise<{ url: string; correo: string; clave: string }>;
     /**
      * Guarda el diagrama (SVG o PNG en base64). El proceso principal abre el diálogo de guardar y
      * escribe; la ventana nunca elige la ruta (solo recibe la elegida). `guardado` es falso si se canceló el diálogo.
@@ -5374,6 +5379,7 @@ export const RUTAS_IPC = [
   'bd.pgAdminContenedorEstado',
   'bd.pgAdminContenedorAbrir',
   'bd.pgAdminContenedorDetener',
+  'bd.pgAdminContenedorRestablecer',
   'dbeaver.estado',
   'dbeaver.instalar',
   'dbeaver.abrir',

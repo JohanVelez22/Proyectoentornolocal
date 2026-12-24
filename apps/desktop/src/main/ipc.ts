@@ -2210,6 +2210,7 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'bd.pgAdminContenedorEstado': (_n, s) => s.pgAdminContenedor().estado(),
   'bd.pgAdminContenedorAbrir': (_n, s) => s.pgAdminContenedor().abrir(),
   'bd.pgAdminContenedorDetener': (_n, s) => s.pgAdminContenedor().detener(),
+  'bd.pgAdminContenedorRestablecer': (_n, s) => s.pgAdminContenedor().restablecer(),
   // DBeaver (1.0.1): herramienta de todos los motores. En Windows se instala el zip portátil del
   // catálogo (con su SHA-256) y se abre su ejecutable; en Linux/macOS se abre el `dbeaver` del
   // sistema si lo hay. El ejecutable se lanza SIN argumentos: la contraseña nunca va en la orden.

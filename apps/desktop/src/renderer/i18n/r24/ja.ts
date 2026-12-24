@@ -19,6 +19,10 @@ export const r24Ja: TextosR24 = {
     contIntro:
       'システムの pgAdmin はありませんが、{motor} があります。pgAdmin はこのコンピューターのローカルコンテナで、127.0.0.1 のみで開きます。',
     contAbrir: 'pgAdmin を開く（コンテナ）',
+    contResetTitulo: 'pgAdmin をリセット',
+    contResetAviso:
+      'pgAdmin のパスワードが失われ、設定はすでに存在するため、新しいパスワードは使えません。リセットすると pgAdmin の設定（データベースは除く）が消え、新しいパスワードで最初からやり直します。リセットしますか？',
+    contRestablecer: 'pgAdmin をリセット',
     contListo:
       'pgAdmin の準備ができました。次の資格情報でログインしてください（初回は数秒かかることがあります）:',
     contCorreo: 'メール',

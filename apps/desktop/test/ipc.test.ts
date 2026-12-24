@@ -1063,6 +1063,7 @@ describe('registrarIpc', () => {
         'bd.pgAdminContenedorEstado',
         'bd.pgAdminContenedorAbrir',
         'bd.pgAdminContenedorDetener',
+        'bd.pgAdminContenedorRestablecer',
         'dbeaver.estado',
         'dbeaver.instalar',
         'dbeaver.abrir',

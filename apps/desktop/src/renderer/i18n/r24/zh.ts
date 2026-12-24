@@ -19,6 +19,10 @@ export const r24Zh: TextosR24 = {
     contIntro:
       '系统中没有 pgAdmin，但有 {motor}。pgAdmin 将在本机的本地容器中打开，仅监听 127.0.0.1。',
     contAbrir: '打开 pgAdmin（容器）',
+    contResetTitulo: '重置 pgAdmin',
+    contResetAviso:
+      'pgAdmin 的密码已丢失，而其配置已存在，因此新密码不会生效。重置会清除 pgAdmin 的配置（不含您的数据库）并用新密码重新开始。要重置吗？',
+    contRestablecer: '重置 pgAdmin',
     contListo: 'pgAdmin 已就绪。请使用以下凭据登录（首次可能需要几秒钟）：',
     contCorreo: '邮箱',
     contClave: '密码',

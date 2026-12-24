@@ -19,6 +19,10 @@ export const r24En: TextosR24 = {
     contIntro:
       'The system pgAdmin is not available, but {motor} is. pgAdmin will open in a local container on this computer, on 127.0.0.1 only.',
     contAbrir: 'Open pgAdmin (container)',
+    contResetTitulo: 'Reset pgAdmin',
+    contResetAviso:
+      'The pgAdmin password was lost and its configuration already exists, so a new password wouldn’t work. Resetting clears pgAdmin’s configuration (not your databases) and starts over with a new password. Reset?',
+    contRestablecer: 'Reset pgAdmin',
     contListo:
       'pgAdmin is ready. Sign in with these credentials (the first time may take a few seconds):',
     contCorreo: 'Email',

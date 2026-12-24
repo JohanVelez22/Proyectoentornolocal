@@ -19,6 +19,10 @@ export const r24Fr: TextosR24 = {
     contIntro:
       'pgAdmin du système n’est pas disponible, mais {motor} l’est. pgAdmin s’ouvrira dans un conteneur local de cet ordinateur, uniquement sur 127.0.0.1.',
     contAbrir: 'Ouvrir pgAdmin (conteneur)',
+    contResetTitulo: 'Réinitialiser pgAdmin',
+    contResetAviso:
+      'Le mot de passe de pgAdmin a été perdu et sa configuration existe déjà, donc un nouveau mot de passe ne fonctionnerait pas. La réinitialisation efface la configuration de pgAdmin (pas vos bases de données) et repart avec un nouveau mot de passe. Réinitialiser ?',
+    contRestablecer: 'Réinitialiser pgAdmin',
     contListo:
       'pgAdmin est prêt. Connectez-vous avec ces identifiants (la première fois peut prendre quelques secondes) :',
     contCorreo: 'E-mail',

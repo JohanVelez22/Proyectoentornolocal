@@ -747,6 +747,8 @@ export const plExtra: TextosParciales = {
       'bd.explorador_solo_lectura':
         'W trybie odczytu dozwolone są tylko zapytania (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN, TABLE lub VALUES). Aby zmienić dane, użyj trybu zapisu.',
       'bd.pgadmin_no_disponible': 'Nie można otworzyć pgAdmin stąd.',
+      'bd.pgadmin_clave_perdida':
+        'Hasło pgAdmin zostało utracone. Użyj «Zresetuj pgAdmin», aby zacząć od nowa.',
       'herramienta.dbeaver_no_disponible': 'Nie można otworzyć DBeaver stąd.',
       'bd.esquema_base_no_existe': 'Ta baza danych nie istnieje na tym serwerze.',
       'bd.esquema_motor_no_soportado':

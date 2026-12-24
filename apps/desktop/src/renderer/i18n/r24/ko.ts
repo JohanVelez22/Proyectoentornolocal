@@ -19,6 +19,10 @@ export const r24Ko: TextosR24 = {
     contIntro:
       '시스템 pgAdmin은 없지만 {motor}이(가) 있습니다. pgAdmin은 이 컴퓨터의 로컬 컨테이너에서 127.0.0.1에서만 열립니다.',
     contAbrir: 'pgAdmin 열기(컨테이너)',
+    contResetTitulo: 'pgAdmin 재설정',
+    contResetAviso:
+      'pgAdmin 비밀번호를 잃었고 설정이 이미 있어 새 비밀번호는 작동하지 않습니다. 재설정하면 pgAdmin 설정(데이터베이스는 제외)이 지워지고 새 비밀번호로 다시 시작합니다. 재설정할까요?',
+    contRestablecer: 'pgAdmin 재설정',
     contListo:
       'pgAdmin이 준비되었습니다. 다음 자격 증명으로 로그인하세요(처음에는 몇 초 걸릴 수 있습니다):',
     contCorreo: '이메일',

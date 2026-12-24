@@ -784,6 +784,8 @@ export const deExtra: TextosParciales = {
       'bd.explorador_solo_lectura':
         'Im Lesemodus sind nur Abfragen erlaubt (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN, TABLE oder VALUES). Verwenden Sie den Schreibmodus, um Daten zu ändern.',
       'bd.pgadmin_no_disponible': 'pgAdmin kann von hier aus nicht geöffnet werden.',
+      'bd.pgadmin_clave_perdida':
+        'Das pgAdmin-Passwort ist verloren. Verwenden Sie „pgAdmin zurücksetzen“, um neu zu beginnen.',
       'herramienta.dbeaver_no_disponible': 'DBeaver kann von hier aus nicht geöffnet werden.',
       'bd.esquema_base_no_existe': 'Die Datenbank existiert auf diesem Server nicht.',
       'bd.esquema_motor_no_soportado':

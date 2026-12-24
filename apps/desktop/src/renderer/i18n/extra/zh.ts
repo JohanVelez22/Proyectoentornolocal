@@ -597,6 +597,7 @@ export const zhExtra: TextosParciales = {
       'bd.explorador_solo_lectura':
         '只读模式只允许查询（SELECT、WITH、SHOW、DESCRIBE、EXPLAIN、TABLE 或 VALUES）。要修改数据，请使用写入模式。',
       'bd.pgadmin_no_disponible': '无法从这里打开 pgAdmin。',
+      'bd.pgadmin_clave_perdida': 'pgAdmin 的密码已丢失。请使用「重置 pgAdmin」重新开始。',
       'herramienta.dbeaver_no_disponible': '无法从这里打开 DBeaver。',
       'bd.esquema_base_no_existe': '该服务器上不存在此数据库。',
       'bd.esquema_motor_no_soportado': '结构查看器适用于 MySQL、MariaDB 和 PostgreSQL。',

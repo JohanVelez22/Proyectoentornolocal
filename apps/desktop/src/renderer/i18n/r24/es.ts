@@ -17,6 +17,10 @@ export const r24Es = {
     contIntro:
       'No está el pgAdmin del sistema, pero sí {motor}. pgAdmin se abrirá en un contenedor local de este equipo, solo en 127.0.0.1.',
     contAbrir: 'Abrir pgAdmin (contenedor)',
+    contResetTitulo: 'Restablecer pgAdmin',
+    contResetAviso:
+      'Se perdió la contraseña de pgAdmin y su configuración ya existe, así que una contraseña nueva no serviría. Restablecer borra la configuración de pgAdmin (no sus bases de datos) y empieza de cero con una contraseña nueva. ¿Restablecer?',
+    contRestablecer: 'Restablecer pgAdmin',
     contListo:
       'pgAdmin está listo. Entre con estas credenciales (la primera vez puede tardar unos segundos):',
     contCorreo: 'Correo',

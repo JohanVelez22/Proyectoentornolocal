@@ -735,6 +735,8 @@ export const ruExtra: TextosParciales = {
       'bd.explorador_solo_lectura':
         'В режиме чтения разрешены только запросы (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN, TABLE или VALUES). Чтобы изменить данные, используйте режим записи.',
       'bd.pgadmin_no_disponible': 'pgAdmin нельзя открыть отсюда.',
+      'bd.pgadmin_clave_perdida':
+        'Пароль pgAdmin потерян. Нажмите «Сбросить pgAdmin», чтобы начать заново.',
       'herramienta.dbeaver_no_disponible': 'DBeaver нельзя открыть отсюда.',
       'bd.esquema_base_no_existe': 'Такой базы данных нет на этом сервере.',
       'bd.esquema_motor_no_soportado':

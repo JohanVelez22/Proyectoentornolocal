@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { CORREO_PGADMIN } from '@pel/core';
+import { CORREO_PGADMIN, NOMBRE_PGADMIN } from '@pel/core';
 import { PgAdminContenedor, type DepsPgAdminContenedor } from '../src/main/pgadminContenedor';
 
 type EstadoCont = { corriendo: boolean; puerto: number | null };
@@ -8,20 +8,31 @@ function montar(o: {
   motores?: { motor: string; responde: boolean; ruta: string | null }[];
   estadoCont?: EstadoCont;
   claveGuardada?: string | null;
+  /** ¿Existe ya el volumen de pgAdmin (configuración inicializada)? */
+  volumenPresente?: boolean;
 }) {
   const arrancado: { puerto: number; rutaEnv: string }[] = [];
   const detenido: string[] = [];
+  const quitado: string[] = [];
   const guardado: Record<string, string> = {};
   const envEscrito: { ruta: string; contenido: string }[] = [];
   const envBorrado: string[] = [];
+  let volumen = o.volumenPresente ?? false;
   const contenedores = {
     motores: vi.fn(async () => o.motores ?? [{ motor: 'podman', responde: true, ruta: '/podman' }]),
     estadoPgAdminContenedor: vi.fn(async () => o.estadoCont ?? { corriendo: false, puerto: null }),
+    volumenes: vi.fn(async () => (volumen ? [{ nombre: NOMBRE_PGADMIN }] : [])),
     arrancarPgAdmin: vi.fn(async (_m: string, opc: { puerto: number; rutaEnv: string }) => {
       arrancado.push(opc);
+      volumen = true; // arrancar crea el volumen si no existía
     }),
     detenerPgAdmin: vi.fn(async (m: string) => {
       detenido.push(m);
+    }),
+    quitarPgAdmin: vi.fn(async (m: string, confirmado: true) => {
+      expect(confirmado).toBe(true);
+      quitado.push(m);
+      volumen = false; // borra el contenedor y su volumen
     }),
   };
   const secretos = {
@@ -49,6 +60,7 @@ function montar(o: {
     secretos,
     arrancado,
     detenido,
+    quitado,
     guardado,
     envEscrito,
     envBorrado,
@@ -63,6 +75,7 @@ describe('PgAdminContenedor (proceso principal)', () => {
       corriendo: false,
       url: null,
       version: expect.any(String),
+      clavePerdida: false,
     });
   });
 
@@ -120,5 +133,47 @@ describe('PgAdminContenedor (proceso principal)', () => {
     const { svc, detenido } = montar({ estadoCont: { corriendo: true, puerto: 5050 } });
     await svc.detener();
     expect(detenido).toEqual(['podman']);
+  });
+
+  // QA 1.0.1: pgAdmin solo aplica PGADMIN_DEFAULT_PASSWORD al CREAR el volumen. Si se pierde la
+  // clave del almacén pero el volumen sigue, una clave nueva no entraría: hay que restablecer.
+  it('clavePerdida: sin clave en el almacén pero con el volumen ya creado', async () => {
+    const { svc } = montar({ claveGuardada: null, volumenPresente: true });
+    const e = await svc.estado();
+    expect(e.clavePerdida).toBe(true);
+  });
+
+  it('no es clavePerdida si hay clave, o si no hay volumen todavía', async () => {
+    expect(
+      (await montar({ claveGuardada: 'K', volumenPresente: true }).svc.estado()).clavePerdida,
+    ).toBe(false);
+    expect(
+      (await montar({ claveGuardada: null, volumenPresente: false }).svc.estado()).clavePerdida,
+    ).toBe(false);
+  });
+
+  it('abrir con la clave perdida NO muestra una clave que no sirve: falla pidiendo restablecer', async () => {
+    const { svc, arrancado } = montar({ claveGuardada: null, volumenPresente: true });
+    await expect(svc.abrir()).rejects.toThrow();
+    expect(arrancado).toHaveLength(0);
+  });
+
+  it('restablecer borra el contenedor y su volumen (confirmado) y arranca con una clave nueva', async () => {
+    const { svc, quitado, arrancado, guardado } = montar({
+      claveGuardada: null,
+      volumenPresente: true,
+    });
+    const cred = await svc.restablecer();
+    expect(quitado).toEqual(['podman']);
+    expect(cred.clave).toBe('CLAVE-GENERADA');
+    expect(guardado['pgadmin:clave']).toBe('CLAVE-GENERADA');
+    expect(arrancado).toHaveLength(1);
+    expect(cred.url).toBe('http://127.0.0.1:5050');
+  });
+
+  it('sin motor, restablecer falla y no borra nada', async () => {
+    const { svc, quitado } = montar({ motores: [] });
+    await expect(svc.restablecer()).rejects.toThrow();
+    expect(quitado).toHaveLength(0);
   });
 });

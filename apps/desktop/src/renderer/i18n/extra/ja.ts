@@ -743,6 +743,8 @@ export const jaExtra: TextosParciales = {
       'bd.explorador_solo_lectura':
         '読み取りモードではクエリ（SELECT、WITH、SHOW、DESCRIBE、EXPLAIN、TABLE、VALUES）のみ使えます。データを変更するには書き込みモードを使ってください。',
       'bd.pgadmin_no_disponible': 'ここから pgAdmin を開けません。',
+      'bd.pgadmin_clave_perdida':
+        'pgAdmin のパスワードが失われました。「pgAdmin をリセット」で最初からやり直してください。',
       'herramienta.dbeaver_no_disponible': 'ここから DBeaver を開けません。',
       'bd.esquema_base_no_existe': 'そのサーバーにデータベースが存在しません。',
       'bd.esquema_motor_no_soportado': 'スキーマビューアーは MySQL、MariaDB、PostgreSQL 用です。',

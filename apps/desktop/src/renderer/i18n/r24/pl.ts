@@ -19,6 +19,10 @@ export const r24Pl: TextosR24 = {
     contIntro:
       'pgAdmin systemowy jest niedostępny, ale jest {motor}. pgAdmin otworzy się w lokalnym kontenerze na tym komputerze, tylko na 127.0.0.1.',
     contAbrir: 'Otwórz pgAdmin (kontener)',
+    contResetTitulo: 'Zresetuj pgAdmin',
+    contResetAviso:
+      'Hasło pgAdmin zostało utracone, a jego konfiguracja już istnieje, więc nowe hasło nie zadziała. Zresetowanie usuwa konfigurację pgAdmin (nie Twoje bazy danych) i zaczyna od nowa z nowym hasłem. Zresetować?',
+    contRestablecer: 'Zresetuj pgAdmin',
     contListo:
       'pgAdmin jest gotowy. Zaloguj się tymi danymi (za pierwszym razem może to potrwać kilka sekund):',
     contCorreo: 'E-mail',

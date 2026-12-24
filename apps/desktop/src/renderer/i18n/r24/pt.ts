@@ -19,6 +19,10 @@ export const r24Pt: TextosR24 = {
     contIntro:
       'O pgAdmin do sistema não está disponível, mas o {motor} sim. O pgAdmin abrirá num contêiner local deste computador, apenas em 127.0.0.1.',
     contAbrir: 'Abrir pgAdmin (contêiner)',
+    contResetTitulo: 'Redefinir pgAdmin',
+    contResetAviso:
+      'A senha do pgAdmin foi perdida e a sua configuração já existe, então uma senha nova não funcionaria. Redefinir apaga a configuração do pgAdmin (não as suas bases de dados) e começa de novo com uma senha nova. Redefinir?',
+    contRestablecer: 'Redefinir pgAdmin',
     contListo:
       'O pgAdmin está pronto. Entre com estas credenciais (a primeira vez pode demorar alguns segundos):',
     contCorreo: 'E-mail',

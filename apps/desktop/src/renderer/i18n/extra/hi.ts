@@ -663,6 +663,8 @@ export const hiExtra: TextosParciales = {
       'bd.explorador_solo_lectura':
         'पठन मोड में केवल क्वेरी की अनुमति है (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN, TABLE या VALUES)। डेटा बदलने के लिए लेखन मोड का उपयोग करें।',
       'bd.pgadmin_no_disponible': 'pgAdmin यहाँ से नहीं खोला जा सकता।',
+      'bd.pgadmin_clave_perdida':
+        'pgAdmin का पासवर्ड खो गया। फिर से शुरू करने के लिए «pgAdmin रीसेट करें» का उपयोग करें।',
       'herramienta.dbeaver_no_disponible': 'DBeaver यहाँ से नहीं खोला जा सकता।',
       'bd.esquema_base_no_existe': 'यह डेटाबेस उस सर्वर पर मौजूद नहीं है।',
       'bd.esquema_motor_no_soportado': 'स्कीमा व्यूअर MySQL, MariaDB और PostgreSQL के लिए है।',

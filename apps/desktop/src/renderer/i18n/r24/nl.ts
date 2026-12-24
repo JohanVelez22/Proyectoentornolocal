@@ -19,6 +19,10 @@ export const r24Nl: TextosR24 = {
     contIntro:
       'De pgAdmin van het systeem is niet beschikbaar, maar {motor} wel. pgAdmin wordt geopend in een lokale container op deze computer, alleen op 127.0.0.1.',
     contAbrir: 'pgAdmin openen (container)',
+    contResetTitulo: 'pgAdmin opnieuw instellen',
+    contResetAviso:
+      'Het pgAdmin-wachtwoord is verloren en de configuratie bestaat al, dus een nieuw wachtwoord zou niet werken. Opnieuw instellen wist de pgAdmin-configuratie (niet uw databases) en begint opnieuw met een nieuw wachtwoord. Opnieuw instellen?',
+    contRestablecer: 'pgAdmin opnieuw instellen',
     contListo:
       'pgAdmin is klaar. Meld u aan met deze gegevens (de eerste keer kan het enkele seconden duren):',
     contCorreo: 'E-mail',

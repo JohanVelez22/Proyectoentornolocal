@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { OpenOutline, CopyOutline } from '@vicons/ionicons5';
-import { NButton, NIcon, NInput, NModal, useMessage } from 'naive-ui';
+import { NButton, NIcon, NInput, NModal, useDialog, useMessage } from 'naive-ui';
 import { onBeforeUnmount, ref, watch } from 'vue';
 import type { ObjetivoSqlIpc } from '../../shared/api';
 import { api } from '../api';
@@ -29,6 +29,7 @@ const emit = defineEmits<{ reparado: [] }>();
 const t = textos.r24.pgadmin;
 const SITIO = 'https://www.pgadmin.org/';
 const message = useMessage();
+const dialog = useDialog();
 const { ejecutar, ocupado } = useAccion();
 
 const segundos = ref(0);
@@ -61,6 +62,9 @@ async function reinstalar(): Promise<void> {
 // ---- Modo contenedor (Linux/macOS) ----
 const motorContenedor = ref<string | null>(null);
 const cred = ref<{ url: string; correo: string; clave: string } | null>(null);
+// Se perdió la clave pero el volumen sigue: no se puede abrir con una clave nueva, hay que
+// restablecer (QA 1.0.1). La interfaz muestra «Restablecer pgAdmin» en vez de «Abrir».
+const clavePerdida = ref(false);
 
 function introContenedor(): string {
   return t.contIntro.replace('{motor}', motorContenedor.value ?? 'Docker/Podman');
@@ -71,11 +75,28 @@ async function cargarContenedor(): Promise<void> {
     .bd.pgAdminContenedorEstado()
     .catch(() => null);
   motorContenedor.value = e?.motor ?? null;
+  clavePerdida.value = e?.clavePerdida ?? false;
 }
 
 async function abrirContenedor(): Promise<void> {
   const r = await ejecutar('pgadmin-cont', () => api().bd.pgAdminContenedorAbrir());
   if (r) cred.value = r;
+}
+
+function restablecerContenedor(): void {
+  dialog.warning({
+    title: t.contResetTitulo,
+    content: t.contResetAviso,
+    positiveText: t.contRestablecer,
+    negativeText: t.cancelar,
+    onPositiveClick: async () => {
+      const r = await ejecutar('pgadmin-cont', () => api().bd.pgAdminContenedorRestablecer());
+      if (r) {
+        cred.value = r;
+        clavePerdida.value = false;
+      }
+    },
+  });
 }
 
 async function detenerContenedor(): Promise<void> {
@@ -147,7 +168,21 @@ onBeforeUnmount(pararReloj);
     </template>
 
     <template v-else-if="modo === 'contenedor'">
-      <template v-if="!cred">
+      <template v-if="!cred && clavePerdida">
+        <p class="texto">{{ t.contResetAviso }}</p>
+        <div class="pie">
+          <NButton
+            type="warning"
+            :loading="ocupado('pgadmin-cont')"
+            data-testid="pgadmin-cont-restablecer"
+            @click="restablecerContenedor"
+          >
+            {{ t.contRestablecer }}
+          </NButton>
+          <NButton ghost @click="mostrar = false">{{ t.cerrar }}</NButton>
+        </div>
+      </template>
+      <template v-else-if="!cred">
         <p class="texto">{{ introContenedor() }}</p>
         <div class="pie">
           <NButton
