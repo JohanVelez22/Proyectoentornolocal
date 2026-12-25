@@ -12,6 +12,7 @@ import { ErrorWolf } from '../src/errores';
 import type { NavegadorAbierto } from '../src/recorridos/servicio';
 import { ServicioRecorridos } from '../src/recorridos/servicio';
 import type { EventoRecorrido } from '../src/recorridos/motor';
+import { MAX_PASOS_PRUEBA } from '../src/recorridos/probar';
 import type { Recorrido } from '../src/recorridos/tipos';
 import type { Sitio } from '../src/tipos';
 
@@ -41,6 +42,9 @@ class NavFalso implements NavegadorAbierto {
   }
   async verTexto(texto: string) {
     return this.textos.has(texto);
+  }
+  async textoVisible() {
+    return `TITLE: Prueba\nURL: ${this.url}\nTEXT: ${[...this.textos].join(' ')}`;
   }
   estadoActual() {
     return this.estado;
@@ -192,6 +196,18 @@ const motorFalso = (texto: string, local = true) => ({
 });
 const enBloque = (pasos: unknown) => '```json\n' + JSON.stringify(pasos) + '\n```';
 
+/** Motor con guion: devuelve una respuesta por turno (la última se repite si se agotan). */
+const motorGuion = (respuestas: string[], local = true) => {
+  let i = 0;
+  return {
+    nombre: 'Falso',
+    modelo: 'modelo-x',
+    local,
+    conversar: async () => ({ texto: respuestas[Math.min(i++, respuestas.length - 1)] ?? '' }),
+  };
+};
+const accion = (o: unknown) => '```json\n' + JSON.stringify(o) + '\n```';
+
 describe('ServicioRecorridos.generarConIa', () => {
   it('valida la propuesta y convierte el campo sensible en referencia sin guardar el valor inventado', async () => {
     const { svc, secretos } = montar();
@@ -253,5 +269,112 @@ describe('ServicioRecorridos.generarConIa', () => {
       },
     );
     expect(r).toMatchObject({ ok: false, motivo: 'invalido' });
+  });
+});
+
+describe('ServicioRecorridos.probarConIa', () => {
+  it('la IA conduce el navegador de uno en uno y propone un recorrido con los pasos que salieron bien', async () => {
+    const { svc, nav } = montar();
+    nav.textos.add('Panel'); // el verTexto final encontrará esto
+    const r = await svc.probarConIa(
+      { sitioId: 's1', descripcion: 'Entrar al panel y ver «Panel»', idioma: 'es' },
+      {
+        preparar: async () =>
+          motorGuion([
+            accion({ tipo: 'ir', ruta: '/login' }),
+            accion({ tipo: 'escribir', campo: 'usuario', valor: { texto: 'demo' } }),
+            accion({ tipo: 'pulsar', objetivo: 'Entrar' }),
+            accion({ tipo: 'verTexto', texto: 'Panel' }),
+            accion({ fin: true }),
+          ]),
+      },
+    );
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.recorrido.pasos.map((p) => p.tipo)).toEqual([
+        'ir',
+        'escribir',
+        'pulsar',
+        'verTexto',
+      ]);
+      expect(r.pasos.every((p) => p.ok)).toBe(true);
+      expect(r.modelo).toBe('modelo-x');
+    }
+    expect(nav.cerrado).toBe(true);
+    expect(nav.escrito).toContainEqual({ campo: 'usuario', valor: 'demo' });
+  });
+
+  it('nunca teclea una credencial inventada: el campo sensible va vacío y queda como referencia sin guardar', async () => {
+    const { svc, secretos, nav } = montar();
+    const r = await svc.probarConIa(
+      { sitioId: 's1', descripcion: 'Entrar con usuario y contraseña', idioma: 'es' },
+      {
+        preparar: async () =>
+          motorGuion([
+            accion({ tipo: 'escribir', campo: 'contraseña', valor: { texto: 'inventada123' } }),
+            accion({ fin: true }),
+          ]),
+      },
+    );
+    // No se tecleó el valor inventado en el sitio (se escribió vacío).
+    expect(nav.escrito.some((e) => e.valor === 'inventada123')).toBe(false);
+    expect(nav.escrito).toContainEqual({ campo: 'contraseña', valor: '' });
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      const paso = r.recorrido.pasos[0]!;
+      expect(paso.tipo).toBe('escribir');
+      if (paso.tipo === 'escribir') expect('secreto' in paso.valor).toBe(true);
+      expect(JSON.stringify(r.recorrido)).not.toContain('inventada123');
+    }
+    expect(secretos.size).toBe(0); // nada se guardó en el almacén
+  });
+
+  it('corta en el límite duro de pasos aunque la IA nunca termine', async () => {
+    const { svc } = montar();
+    const r = await svc.probarConIa(
+      { sitioId: 's1', descripcion: 'Un bucle que no acaba', idioma: 'es' },
+      { preparar: async () => motorGuion([accion({ tipo: 'esperar', ms: 1 })]) },
+    );
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.pasos).toHaveLength(MAX_PASOS_PRUEBA);
+  });
+
+  it('no deja salir del sitio local: una ruta externa que pida la IA se rechaza y no navega', async () => {
+    const { svc, nav } = montar();
+    const r = await svc.probarConIa(
+      { sitioId: 's1', descripcion: 'Intentar ir fuera del sitio', idioma: 'es' },
+      {
+        preparar: async () =>
+          motorGuion([
+            accion({ tipo: 'ir', ruta: 'https://evil.example.com' }),
+            accion({ fin: true }),
+          ]),
+      },
+    );
+    expect(nav.url).not.toContain('evil.example.com');
+    // El paso externo se registró como fallido y no entró en la propuesta.
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.motivo).toBe('sinPasos');
+  });
+
+  it('rechaza una descripción demasiado corta', async () => {
+    const { svc } = montar();
+    const r = await svc.probarConIa(
+      { sitioId: 's1', descripcion: 'ok', idioma: 'es' },
+      { preparar: async () => motorGuion([accion({ fin: true })]) },
+    );
+    expect(r).toMatchObject({ ok: false, motivo: 'descripcion' });
+  });
+
+  it('una señal ya abortada termina sin pasos como «cancelada»', async () => {
+    const { svc } = montar();
+    const r = await svc.probarConIa(
+      { sitioId: 's1', descripcion: 'Empezar y cancelar al vuelo', idioma: 'es' },
+      {
+        preparar: async () => motorGuion([accion({ tipo: 'ir', ruta: '/x' })]),
+        senal: AbortSignal.abort(),
+      },
+    );
+    expect(r).toMatchObject({ ok: false, motivo: 'cancelada' });
   });
 });

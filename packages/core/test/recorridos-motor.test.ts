@@ -38,6 +38,9 @@ class NavFalso implements NavegadorRecorrido {
   async verTexto(texto: string) {
     return this.textos.has(texto);
   }
+  async textoVisible() {
+    return [...this.textos].join('\n');
+  }
   estadoActual() {
     return this.estado;
   }

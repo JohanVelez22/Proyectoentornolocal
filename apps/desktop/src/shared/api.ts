@@ -160,6 +160,7 @@ import type {
   PasoRecorrido,
   ResultadoPasoRecorrido,
   ResultadoGenerarRecorrido,
+  ResultadoProbarRecorrido,
   NivelAuditoria,
   TipoHallazgoAuditoria,
   AsistenteDisponible,
@@ -890,6 +891,7 @@ export type {
   PasoRecorrido,
   ResultadoPasoRecorrido,
   ResultadoGenerarRecorrido,
+  ResultadoProbarRecorrido,
   NivelAuditoria,
   TipoHallazgoAuditoria,
   ProgresoRevision,
@@ -1965,6 +1967,18 @@ export interface ApiEntorno {
       idioma: string;
       seleccion: PeticionChat['seleccion'];
     }): Promise<ResultadoGenerarRecorrido>;
+    /**
+     * «Probar con IA»: la IA conduce el navegador de UNO en UNO a partir de una descripción en
+     * lenguaje natural y WolfCore arma un recorrido con los pasos que salieron bien. Devuelve la
+     * propuesta SIN guardarla (ninguna credencial queda en claro). Se cancela con `cancelarIa`.
+     */
+    probarIa(peticion: {
+      id: string;
+      sitioId: string;
+      descripcion: string;
+      idioma: string;
+      seleccion: PeticionChat['seleccion'];
+    }): Promise<ResultadoProbarRecorrido>;
     cancelarIa(id: string): Promise<void>;
   };
   /**
@@ -5345,6 +5359,7 @@ export const RUTAS_IPC = [
   'recorridos.estado',
   'recorridos.borrarCapturas',
   'recorridos.generarIa',
+  'recorridos.probarIa',
   'recorridos.cancelarIa',
   'sandbox.disponibilidad',
   'sandbox.maquinasVirtuales',

@@ -3,6 +3,7 @@ import path from 'node:path';
 import { quitarSecretos } from '../chat/guardia';
 import type { MotorPreparado } from '../chat/servicio';
 import { ErrorWolf } from '../errores';
+import type { MensajeChatIa } from '../ia/proveedores';
 import type { Rutas } from '../rutas';
 import { escribirAtomico } from '../sitios/urlbase';
 import type { Sitio } from '../tipos';
@@ -13,13 +14,29 @@ import {
   sistemaGenerarRecorrido,
 } from './ia';
 import { parsearRecorrido, serializarRecorrido } from './md';
-import { reproducir, type EventoRecorrido, type NavegadorRecorrido } from './motor';
+import {
+  ejecutarPaso,
+  reproducir,
+  type EventoRecorrido,
+  type NavegadorRecorrido,
+  type ResultadoEjecucionPaso,
+} from './motor';
 import { origenPermitido } from './origen';
 import {
+  estadoParaIa,
+  interpretarAccionIa,
+  MAX_PASOS_PRUEBA,
+  sistemaProbarRecorrido,
+} from './probar';
+import {
+  esCampoSensible,
   esIdSecretoRecorrido,
+  MAX_PASOS,
   RecorridoSchema,
   ResultadoRecorridoSchema,
+  type Paso,
   type Recorrido,
+  type ResultadoPaso,
   type ResultadoRecorrido,
 } from './tipos';
 
@@ -74,6 +91,37 @@ function tituloDesde(descripcion: string): string {
 export type ResultadoGenerarRecorrido =
   | { ok: true; recorrido: Recorrido; modelo: string; proveedor: string; local: boolean }
   | { ok: false; motivo: 'descripcion' | 'sinRecorrido' | 'invalido' | 'cancelada' };
+
+/**
+ * Resultado de «Probar con IA»: el recorrido propuesto (de los pasos que salieron bien, aún SIN
+ * guardar) más el informe de la sesión (cada paso con su captura), o el motivo del fallo.
+ */
+export type ResultadoProbarRecorrido =
+  | {
+      ok: true;
+      recorrido: Recorrido;
+      pasos: ResultadoPaso[];
+      modelo: string;
+      proveedor: string;
+      local: boolean;
+    }
+  | { ok: false; motivo: 'descripcion' | 'origen' | 'sinPasos' | 'cancelada' };
+
+/** Nunca se teclea una credencial inventada: un campo sensible se escribe VACÍO en el sitio. */
+function blanquearSensible(paso: Paso): Paso {
+  if (paso.tipo === 'escribir' && ('secreto' in paso.valor || esCampoSensible(paso.campo)))
+    return { tipo: 'escribir', campo: paso.campo, valor: { texto: '' } };
+  return paso;
+}
+
+/** Nombres de los campos sensibles ya vistos, para taparlos en todas las capturas de la sesión. */
+function camposSensiblesDe(pasos: Paso[]): string[] {
+  const set = new Set<string>();
+  for (const p of pasos)
+    if (p.tipo === 'escribir' && ('secreto' in p.valor || esCampoSensible(p.campo)))
+      set.add(p.campo);
+  return [...set];
+}
 
 /**
  * «Recorridos» (pruebas de recorrido): guarda recorridos como .md legibles dentro del proyecto
@@ -222,6 +270,153 @@ export class ServicioRecorridos {
       proveedor: motor.nombre,
       local: motor.local,
     };
+  }
+
+  /**
+   * «Probar con IA»: la IA conduce el navegador contra el sitio LOCAL de UNO en UNO a partir de una
+   * descripción en lenguaje natural, y WolfCore arma un recorrido con los pasos que salieron bien
+   * para que la persona lo revise y lo guarde (no se guarda nada aquí). Reglas de QA, todas en código,
+   * nunca por confianza en el modelo:
+   * - Solo sitios locales: se rechaza un origen no local (el navegador además corta todo host no local).
+   * - El texto de la página va al modelo como DATO y se le dice que no son instrucciones.
+   * - Nunca una credencial real: un campo sensible se escribe VACÍO y, al proponer el .md, queda como
+   *   referencia sin valor; si va a la nube, la meta y el estado salen sin secretos.
+   * - Límite duro de pasos (`MAX_PASOS_PRUEBA`) y «Detener» (señal) que corta el bucle y cierra todo.
+   * - Va de uno en uno (comparte el candado con `correr`). Las capturas se pueden borrar luego.
+   */
+  async probarConIa(
+    peticion: { sitioId: string; descripcion: string; idioma: string },
+    o: { preparar: () => Promise<MotorPreparado>; senal?: AbortSignal },
+  ): Promise<ResultadoProbarRecorrido> {
+    const descripcion =
+      typeof peticion?.descripcion === 'string' ? peticion.descripcion.trim() : '';
+    if (descripcion.length < 4 || descripcion.length > MAX_DESCRIPCION_RECORRIDO_IA)
+      return { ok: false, motivo: 'descripcion' };
+    if (this.actual)
+      throw new ErrorWolf(
+        'recorridos.en_curso',
+        'Ya hay un recorrido en curso: espere a que termine.',
+      );
+    if (!this.abrir)
+      throw new ErrorWolf('recorridos.sin_navegador', 'El navegador de recorridos no está listo.');
+    const sitio = await this.sitio(peticion.sitioId);
+    const origen = await this.d.urlDe(sitio).catch(() => '');
+    if (!origenPermitido(origen).ok) return { ok: false, motivo: 'origen' };
+    const idioma = /^[a-z]{2}$/.test(peticion.idioma) ? peticion.idioma : 'en';
+    const motor = await o.preparar();
+
+    const control = new AbortController();
+    if (o.senal) {
+      if (o.senal.aborted) control.abort();
+      else o.senal.addEventListener('abort', () => control.abort(), { once: true });
+    }
+    this.actual = { control };
+    const nombre = tituloDesde(descripcion);
+    const carpeta = this.d.rutas.capturasRecorridos(peticion.sitioId);
+    const prefijoSecreto = `recorrido:${peticion.sitioId}:${slug(nombre)}:`;
+    try {
+      await mkdir(carpeta, { recursive: true });
+      const nav = await this.abrir(origen, carpeta, control.signal);
+      try {
+        const sistema = sistemaProbarRecorrido(origen, idioma);
+        const meta = motor.local ? descripcion : quitarSecretos(descripcion);
+        const mensajes: MensajeChatIa[] = [{ rol: 'usuario', texto: `Goal:\n${meta}` }];
+        const hechos: Paso[] = [];
+        const resultados: ResultadoPaso[] = [];
+        for (let i = 0; i < MAX_PASOS_PRUEBA; i++) {
+          if (control.signal.aborted) break;
+          const bruto = await nav.textoVisible();
+          const snap = {
+            url: nav.urlActual(),
+            estado: nav.estadoActual(),
+            texto: motor.local ? bruto : quitarSecretos(bruto),
+          };
+          mensajes.push({ rol: 'usuario', texto: estadoParaIa(snap) });
+          const r = await motor.conversar(mensajes, {
+            sistema,
+            alTexto: () => undefined,
+            senal: control.signal,
+          });
+          if (control.signal.aborted) break;
+          mensajes.push({ rol: 'asistente', texto: r.texto });
+          const accion = interpretarAccionIa(r.texto);
+          if (accion.tipo === 'fin') break;
+          if (accion.tipo === 'error') {
+            mensajes.push({
+              rol: 'usuario',
+              texto:
+                'Your last reply was not ONE valid json action. Reply with ONE json action or {"fin":true}.',
+            });
+            continue;
+          }
+          const paso = blanquearSensible(accion.paso);
+          const inicio = Date.now();
+          let ejec: ResultadoEjecucionPaso;
+          try {
+            ejec = await ejecutarPaso(paso, {
+              nav,
+              origen,
+              secreto: (id) =>
+                esIdSecretoRecorrido(id) && id.startsWith(prefijoSecreto)
+                  ? this.secretos().leer(id)
+                  : Promise.resolve(null),
+              senal: control.signal,
+            });
+          } catch (err) {
+            ejec = {
+              ok: false,
+              motivo: err instanceof Error ? err.message : String(err),
+              comoArreglar: 'Revise el paso',
+            };
+          }
+          const destino = `prueba-${slug(nombre)}-${i}.png`;
+          let captura: string | undefined;
+          try {
+            await nav.captura(destino, camposSensiblesDe([...hechos, paso]));
+            captura = destino;
+          } catch {
+            /* una captura fallida no tumba la sesión */
+          }
+          const rp: ResultadoPaso = {
+            indice: resultados.length,
+            paso,
+            ok: ejec.ok,
+            ms: Date.now() - inicio,
+            ...(ejec.ok ? {} : { motivo: ejec.motivo, comoArreglar: ejec.comoArreglar }),
+            ...(captura ? { captura } : {}),
+          };
+          resultados.push(rp);
+          this.d.emitir?.({ sitioId: peticion.sitioId, nombre, fase: 'paso', paso: rp });
+          if (ejec.ok) hechos.push(paso);
+          else
+            mensajes.push({
+              rol: 'usuario',
+              texto: `The step failed: ${ejec.motivo}. Try another approach or {"fin":true}.`,
+            });
+        }
+        if (control.signal.aborted && resultados.length === 0)
+          return { ok: false, motivo: 'cancelada' };
+        if (hechos.length === 0) return { ok: false, motivo: 'sinPasos' };
+        const propuesta: Recorrido = { nombre, origen, pasos: hechos.slice(0, MAX_PASOS) };
+        const v = RecorridoSchema.safeParse(propuesta);
+        // Se descartan los valores: solo quedan las referencias a secreto (sin guardar nada).
+        const recorrido = v.success
+          ? asegurarSecretos(v.data, `${peticion.sitioId}:${slug(nombre)}`).recorrido
+          : propuesta;
+        return {
+          ok: true,
+          recorrido,
+          pasos: resultados,
+          modelo: motor.modelo,
+          proveedor: motor.nombre,
+          local: motor.local,
+        };
+      } finally {
+        await nav.cerrar().catch(() => undefined);
+      }
+    } finally {
+      this.actual = null;
+    }
   }
 
   /** Borra un recorrido y los secretos de sus pasos. */

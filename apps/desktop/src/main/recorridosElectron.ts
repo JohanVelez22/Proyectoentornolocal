@@ -82,6 +82,34 @@ const JS_ESCRIBIR = (campo: string, valor: string): string => `(() => {
 const JS_VER_TEXTO = (texto: string): string =>
   `(() => (document.body ? document.body.innerText.includes(${JSON.stringify(texto)}) : false))()`;
 
+/**
+ * Instantánea legible de la página para la IA de «Probar con IA»: título, texto visible (recortado)
+ * y listas cortas de botones/enlaces y de campos. El valor de un campo NO se incluye (solo su
+ * etiqueta); los de contraseña ni se listan como editables con texto. Es dato para que la IA elija.
+ */
+const JS_SNAPSHOT = `(() => {
+  const vis = (el) => el && el.offsetParent !== null;
+  const corta = (s, n) => { s = (s || '').replace(/\\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n) + '…' : s; };
+  const titulo = document.title || '';
+  const texto = corta(document.body ? document.body.innerText : '', 1800);
+  const pulsables = [...document.querySelectorAll('button, a, [role=button], input[type=submit], input[type=button], summary')]
+    .filter(vis).map((e) => corta(e.innerText || e.value || '', 40)).filter(Boolean);
+  const campos = [...document.querySelectorAll('input, textarea, select')].filter(vis).map((e) => {
+    let s = e.getAttribute('aria-label') || e.getAttribute('placeholder') || e.name || e.id || '';
+    if (e.id) { const l = document.querySelector('label[for=' + CSS.escape(e.id) + ']'); if (l) s = s || l.innerText; }
+    const lp = e.closest('label'); if (lp && !s) s = lp.innerText;
+    const tipo = (e.getAttribute('type') || e.tagName).toLowerCase();
+    return corta(s, 40) + (tipo === 'password' ? ' [clave]' : '');
+  }).filter((s) => s.trim());
+  const uniq = (a) => [...new Set(a)].slice(0, 25);
+  return [
+    'TITLE: ' + titulo,
+    'TEXT: ' + texto,
+    'BUTTONS: ' + uniq(pulsables).join(' | '),
+    'FIELDS: ' + uniq(campos).join(' | '),
+  ].join('\\n');
+})()`;
+
 /** Tapa (o restaura) los campos indicados para que su valor no salga en la captura. */
 const JS_ENMASCARAR = (campos: string[], tapar: boolean): string => `(() => {
   const campos = ${JSON.stringify(campos)};
@@ -223,6 +251,9 @@ export function crearNavegadorRecorrido(
     },
     async verTexto(texto: string) {
       return (await ejecutar<boolean>(JS_VER_TEXTO(texto))) === true;
+    },
+    async textoVisible() {
+      return (await ejecutar<string>(JS_SNAPSHOT)) ?? '';
     },
     estadoActual() {
       return codigo;

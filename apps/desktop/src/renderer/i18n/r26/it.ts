@@ -33,6 +33,9 @@ export const r26It: TextosR26 = {
       generado: 'Percorso generato. Controllalo e provalo.',
       errorGenerar:
         'Non è stato possibile generare un percorso. Provi a descriverlo in modo più dettagliato.',
+      probar: 'Prova ora',
+      probado: 'Percorso provato e salvato. Controllalo.',
+      errorProbar: 'Impossibile completare la prova. Prova a descriverla in modo più dettagliato.',
     },
     detener: 'Ferma',
     borrar: 'Elimina',

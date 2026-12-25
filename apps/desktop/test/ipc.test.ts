@@ -979,6 +979,7 @@ describe('registrarIpc', () => {
         'recorridos.estado',
         'recorridos.borrarCapturas',
         'recorridos.generarIa',
+        'recorridos.probarIa',
         'recorridos.cancelarIa',
         'sandbox.disponibilidad',
         'sandbox.maquinasVirtuales',

@@ -2003,6 +2003,43 @@ const TABLA: Record<RutaIpc, Manejador> = {
       s.peticionesChat.delete(id);
     }
   },
+  'recorridos.probarIa': async (n, s, peticion) => {
+    const o = objetoPlano<Record<string, unknown>>(peticion, 'peticion');
+    const id = idPeticionChat(o['id']);
+    const seleccion = seleccionChat(o['seleccion']);
+    if (s.peticionesChat.has(id))
+      throw new ErrorWolf('chat.argumento_invalido', 'Argumento no válido: id', { campo: 'id' });
+    if (s.peticionesChat.size >= MAX_PETICIONES_CHAT)
+      throw new ErrorWolf('chat.demasiadas', 'Hay demasiadas respuestas en curso.');
+    const p = {
+      sitioId: idSitioTarea(o['sitioId']),
+      descripcion: textoLibre(o['descripcion'], 1, MAX_DESCRIPCION_RECORRIDO_IA, 'descripcion'),
+      idioma: idiomaScript(o['idioma']),
+    };
+    const ctl = new AbortController();
+    s.peticionesChat.set(id, ctl);
+    const usadas: string[] = [];
+    try {
+      const r = await n.recorridos.probarConIa(p, {
+        senal: ctl.signal,
+        preparar: () =>
+          s.chat().prepararMotor(seleccion, async (proveedor) => {
+            if (IDS_LOCALES_CHAT.has(proveedor)) return null;
+            const k = await claveIaGuardada(s, proveedor);
+            if (k) usadas.push(k);
+            return k;
+          }),
+      });
+      if (usadas.some((k) => !esClaveCorta(k) && JSON.stringify(r).includes(k)))
+        throw new ErrorWolf('ia.respuesta_rara', 'La respuesta contenía la clave y no se envió.');
+      return r;
+    } catch (e) {
+      if (ctl.signal.aborted) return { ok: false, motivo: 'cancelada' };
+      throw errorSinClaves(e, usadas);
+    } finally {
+      s.peticionesChat.delete(id);
+    }
+  },
   'recorridos.cancelarIa': (_n, s, id) => {
     s.peticionesChat.get(idPeticionChat(id))?.abort();
   },

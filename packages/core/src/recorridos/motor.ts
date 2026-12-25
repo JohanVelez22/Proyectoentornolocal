@@ -31,6 +31,12 @@ export interface NavegadorRecorrido {
   escribir(campo: string, valor: string): Promise<void>;
   /** ¿Aparece ese texto en la página? */
   verTexto(texto: string): Promise<boolean>;
+  /**
+   * Instantánea legible de la página actual para que la IA de «Probar con IA» decida el paso
+   * siguiente: título, texto visible y una lista breve de botones/enlaces y campos. Es DATO, no
+   * instrucciones; el valor de un campo sensible nunca se incluye (se tapa en origen).
+   */
+  textoVisible(): Promise<string>;
   /** Último código HTTP observado (de la última navegación). */
   estadoActual(): number | null;
   /** URL actual del navegador (tras posibles clics/redirecciones); null si no se sabe. */
@@ -42,19 +48,27 @@ export interface NavegadorRecorrido {
   captura(destino: string, enmascarar: string[]): Promise<void>;
 }
 
-export interface EntradaMotor {
-  recorrido: Recorrido;
+/** Lo mínimo para ejecutar UN paso: el navegador, el origen local y cómo resolver un secreto. */
+export interface ContextoPaso {
   /** Origen local actual del proyecto (para las rutas relativas). */
   origen: string;
   nav: NavegadorRecorrido;
   /** Resuelve una referencia a secreto (id → valor). Nunca se registra el valor. */
   secreto: (id: string) => Promise<string | null>;
+  senal?: AbortSignal;
+}
+
+export interface EntradaMotor extends ContextoPaso {
+  recorrido: Recorrido;
   /** Devuelve la ruta de destino de la captura del paso `i` (0-based). */
   rutaCaptura: (i: number) => string;
   /** Se llama tras cada paso (para emitir el evento al renderer). */
   alPaso?: (r: ResultadoPaso) => void;
-  senal?: AbortSignal;
 }
+
+/** Resultado de ejecutar un paso: ok, o el porqué y la pista de arreglo (sin valores sensibles). */
+export type ResultadoEjecucionPaso =
+  { ok: true } | { ok: false; motivo: string; comoArreglar: string };
 
 /** Nombres de los campos sensibles del recorrido, para taparlos en todas las capturas. */
 function camposAenmascarar(pasos: Paso[]): string[] {
@@ -65,10 +79,12 @@ function camposAenmascarar(pasos: Paso[]): string[] {
   return [...set];
 }
 
-async function correrPaso(
-  paso: Paso,
-  e: EntradaMotor,
-): Promise<{ ok: true } | { ok: false; motivo: string; comoArreglar: string }> {
+/**
+ * Ejecuta UN paso de la gramática cerrada contra el navegador. No toma captura ni lanza por un paso
+ * fallido: devuelve `ok:false` con el motivo. Lo usan la reproducción (`reproducir`) y el bucle de
+ * «Probar con IA», que comparten exactamente estas reglas de seguridad.
+ */
+export async function ejecutarPaso(paso: Paso, e: ContextoPaso): Promise<ResultadoEjecucionPaso> {
   const { nav } = e;
   switch (paso.tipo) {
     case 'ir': {
@@ -187,9 +203,9 @@ export async function reproducir(e: EntradaMotor): Promise<ResultadoRecorrido> {
     if (e.senal?.aborted) break;
     const paso = recorrido.pasos[i]!;
     const inicio = Date.now();
-    let res: Awaited<ReturnType<typeof correrPaso>>;
+    let res: ResultadoEjecucionPaso;
     try {
-      res = await correrPaso(paso, e);
+      res = await ejecutarPaso(paso, e);
     } catch (err) {
       res = { ok: false, ...pistaFallo(paso, err instanceof Error ? err.message : String(err)) };
     }

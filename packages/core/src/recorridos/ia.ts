@@ -38,7 +38,7 @@ export function sistemaGenerarRecorrido(origen: string, idioma: string): string 
 }
 
 /** Extrae el primer bloque cercado (```…```); null si no hay uno con contenido. */
-function extraerBloque(texto: string): string | null {
+export function extraerBloque(texto: string): string | null {
   const m = /```[^\n`]*\n([\s\S]*?)```/.exec(texto);
   if (!m) return null;
   const dentro = (m[1] ?? '').trim();

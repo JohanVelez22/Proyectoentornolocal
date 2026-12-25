@@ -61,6 +61,7 @@ const corriendo = computed(() => corriendoNombre.value !== null);
 const router = inject(routerKey, null);
 const CLAVE_MODELO = 'wc-recorridos-modelo';
 const panelIa = ref(false);
+const modoIa = ref<'generar' | 'probar'>('generar');
 const estadoIa = ref<EstadoChat | null>(null);
 const modelo = ref<SeleccionModeloIa>(
   cargarSeleccion(typeof localStorage === 'undefined' ? null : localStorage, CLAVE_MODELO, true),
@@ -217,10 +218,6 @@ async function borrarCapturas(): Promise<void> {
     };
 }
 
-function proximamente(): void {
-  message.info(t.value.iaProximamente);
-}
-
 async function cargarModelos(): Promise<void> {
   let e: EstadoChat | null = null;
   try {
@@ -239,7 +236,13 @@ function elegirModelo(s: SeleccionModeloIa): void {
     /* sin almacén: no se recuerda */
   }
 }
-function abrirGenerar(): void {
+/** El rótulo del botón de acción del panel según el modo. */
+const accionIa = computed(() =>
+  modoIa.value === 'probar' ? t.value.ia.probar : t.value.ia.generar,
+);
+
+function abrirIa(modo: 'generar' | 'probar'): void {
+  modoIa.value = modo;
   panelIa.value = true;
   errorIa.value = null;
   void cargarModelos();
@@ -248,7 +251,7 @@ function cerrarGenerar(): void {
   if (enCursoIa.value) detenerGenerar();
   panelIa.value = false;
 }
-async function generar(): Promise<void> {
+async function ejecutarIa(): Promise<void> {
   const id = props.sitio?.id;
   if (!id || enCursoIa.value || descripcion.value.trim().length < 4) return;
   if (porAceptar.value.length) {
@@ -256,19 +259,24 @@ async function generar(): Promise<void> {
     return;
   }
   const pid = crypto.randomUUID();
+  const probar = modoIa.value === 'probar';
   enCursoIa.value = pid;
   errorIa.value = null;
   try {
-    const r = await api().recorridos.generarIa({
+    const peticion = {
       id: pid,
       sitioId: id,
       descripcion: descripcion.value.trim(),
       idioma: idioma.value,
       seleccion: modelo.value,
-    });
+    };
+    const r = probar
+      ? await api().recorridos.probarIa(peticion)
+      : await api().recorridos.generarIa(peticion);
     if (enCursoIa.value !== pid) return;
     if (!r.ok) {
-      if (r.motivo !== 'cancelada') errorIa.value = t.value.ia.errorGenerar;
+      if (r.motivo !== 'cancelada')
+        errorIa.value = probar ? t.value.ia.errorProbar : t.value.ia.errorGenerar;
       return;
     }
     // La propuesta ya viene con las credenciales como referencia (sin valor); guardar no filtra nada.
@@ -276,7 +284,7 @@ async function generar(): Promise<void> {
     if (props.sitio?.id === id) {
       panelIa.value = false;
       descripcion.value = '';
-      message.success(t.value.ia.generado);
+      message.success(probar ? t.value.ia.probado : t.value.ia.generado);
       await cargar();
     }
   } catch (e) {
@@ -300,7 +308,7 @@ async function decidirNube(acepta: boolean): Promise<void> {
   try {
     await api().chat.aceptarNube(ids, true);
     await cargarModelos();
-    if (!porAceptar.value.length) await generar();
+    if (!porAceptar.value.length) await ejecutarIa();
   } catch (e) {
     errorIa.value = mensajeDeError(e);
   }
@@ -363,16 +371,24 @@ function cerrar(): void {
           type="success"
           ghost
           :disabled="corriendo || panelIa"
-          :loading="enCursoIa !== null"
+          :loading="enCursoIa !== null && modoIa === 'generar'"
           data-testid="recorridos-generar-ia"
-          @click="abrirGenerar"
+          @click="abrirIa('generar')"
         >
           <template #icon
             ><NIcon><SparklesOutline /></NIcon
           ></template>
           {{ t.generarIa }}
         </NButton>
-        <NButton size="small" type="info" ghost @click="proximamente">
+        <NButton
+          size="small"
+          type="info"
+          ghost
+          :disabled="corriendo || panelIa"
+          :loading="enCursoIa !== null && modoIa === 'probar'"
+          data-testid="recorridos-probar-ia"
+          @click="abrirIa('probar')"
+        >
           <template #icon
             ><NIcon><FlaskOutline /></NIcon
           ></template>
@@ -436,12 +452,13 @@ function cerrar(): void {
             :loading="enCursoIa !== null"
             :disabled="descripcion.trim().length < 4"
             data-testid="recorridos-generar"
-            @click="generar"
+            @click="ejecutarIa"
           >
             <template #icon
-              ><NIcon><SparklesOutline /></NIcon
+              ><NIcon
+                ><component :is="modoIa === 'probar' ? FlaskOutline : SparklesOutline" /></NIcon
             ></template>
-            {{ t.ia.generar }}
+            {{ accionIa }}
           </NButton>
           <NButton v-if="enCursoIa" size="small" type="error" ghost @click="detenerGenerar">
             {{ t.detener }}
