@@ -1,0 +1,219 @@
+import { origenPermitido } from './origen';
+import { esCampoSensible, type Paso, type Recorrido } from './tipos';
+
+/**
+ * Motor de reproducción de un recorrido. Es lógica pura del núcleo: conduce un navegador a través
+ * de un PUERTO inyectado (`NavegadorRecorrido`), sin saber si detrás hay Electron o un falso de
+ * prueba. Así el núcleo no abre ningún navegador (eso lo pone la app, reutilizando la ventana de
+ * capturas de la auditoría) y el motor se prueba entero con un navegador falso.
+ *
+ * Reglas de seguridad (QA):
+ * - El valor de un campo sensible se resuelve del almacén de secretos justo al escribirlo y no se
+ *   guarda ni se registra en ningún sitio; los `motivo` del informe se arman con metadatos (campo,
+ *   id), nunca con el valor.
+ * - La captura de cada paso tapa los campos sensibles (se pasa su nombre al navegador).
+ * - Un recorrido cuyo origen no es local NO se corre (defensa en profundidad sobre `origenPermitido`).
+ */
+
+/** Puerto del navegador que conduce el motor. Lo implementa la app con la ventana de Electron. */
+export interface NavegadorRecorrido {
+  /** Navega a una ruta (relativa al origen) y devuelve el código HTTP de la respuesta. */
+  ir(ruta: string): Promise<{ estado: number }>;
+  /** Pulsa un elemento por texto visible o selector CSS. Lanza si no lo encuentra. */
+  pulsar(objetivo: string): Promise<void>;
+  /** Escribe un valor en un campo por etiqueta o selector. Lanza si no lo encuentra. */
+  escribir(campo: string, valor: string): Promise<void>;
+  /** ¿Aparece ese texto en la página? */
+  verTexto(texto: string): Promise<boolean>;
+  /** Último código HTTP observado (de la última navegación). */
+  estadoActual(): number | null;
+  /**
+   * Guarda una captura PNG en `destino`, tapando antes los campos indicados en `enmascarar`
+   * (nombres/selectores de campos sensibles) para que no se vea ningún valor de credencial.
+   */
+  captura(destino: string, enmascarar: string[]): Promise<void>;
+}
+
+export interface ResultadoPaso {
+  indice: number;
+  paso: Paso;
+  ok: boolean;
+  motivo?: string;
+  comoArreglar?: string;
+  captura?: string;
+  ms: number;
+}
+
+export interface ResultadoRecorrido {
+  nombre: string;
+  ok: boolean;
+  pasos: ResultadoPaso[];
+  /** Índice (0-based) del primer paso que falló, si lo hubo. */
+  fallo?: number;
+  /** Motivo por el que no se corrió nada (p. ej. origen externo). */
+  rechazo?: string;
+}
+
+export interface EntradaMotor {
+  recorrido: Recorrido;
+  /** Origen local actual del proyecto (para las rutas relativas). */
+  origen: string;
+  nav: NavegadorRecorrido;
+  /** Resuelve una referencia a secreto (id → valor). Nunca se registra el valor. */
+  secreto: (id: string) => Promise<string | null>;
+  /** Devuelve la ruta de destino de la captura del paso `i` (0-based). */
+  rutaCaptura: (i: number) => string;
+  /** Se llama tras cada paso (para emitir el evento al renderer). */
+  alPaso?: (r: ResultadoPaso) => void;
+  senal?: AbortSignal;
+}
+
+/** Nombres de los campos sensibles del recorrido, para taparlos en todas las capturas. */
+function camposAenmascarar(pasos: Paso[]): string[] {
+  const set = new Set<string>();
+  for (const p of pasos)
+    if (p.tipo === 'escribir' && ('secreto' in p.valor || esCampoSensible(p.campo)))
+      set.add(p.campo);
+  return [...set];
+}
+
+async function correrPaso(
+  paso: Paso,
+  e: EntradaMotor,
+): Promise<{ ok: true } | { ok: false; motivo: string; comoArreglar: string }> {
+  const { nav } = e;
+  switch (paso.tipo) {
+    case 'ir': {
+      await nav.ir(paso.ruta);
+      return { ok: true };
+    }
+    case 'pulsar': {
+      await nav.pulsar(paso.objetivo);
+      return { ok: true };
+    }
+    case 'escribir': {
+      let valor: string | null;
+      if ('secreto' in paso.valor) {
+        valor = await e.secreto(paso.valor.secreto);
+        if (valor === null)
+          return {
+            ok: false,
+            motivo: `Falta la credencial «${paso.valor.secreto}» en el almacén de secretos`,
+            comoArreglar:
+              'Guarde la credencial de prueba en el almacén antes de correr el recorrido',
+          };
+      } else {
+        valor = paso.valor.texto;
+      }
+      await nav.escribir(paso.campo, valor);
+      return { ok: true };
+    }
+    case 'verTexto': {
+      if (await nav.verTexto(paso.texto)) return { ok: true };
+      return {
+        ok: false,
+        motivo: `No apareció «${paso.texto}» en la página`,
+        comoArreglar:
+          'Revise que el texto sea exacto y que el paso anterior lo haya hecho aparecer',
+      };
+    }
+    case 'verEstado': {
+      const real = nav.estadoActual();
+      if (real === paso.codigo) return { ok: true };
+      return {
+        ok: false,
+        motivo: `Respondió ${real ?? 'sin estado'}, se esperaba ${paso.codigo}`,
+        comoArreglar: 'Revise la ruta anterior y que el sitio responda ese código',
+      };
+    }
+    case 'esperar': {
+      await new Promise<void>((res, rej) => {
+        if (e.senal?.aborted) return rej(new Error('cancelado'));
+        const t = setTimeout(res, paso.ms);
+        e.senal?.addEventListener('abort', () => {
+          clearTimeout(t);
+          rej(new Error('cancelado'));
+        });
+      });
+      return { ok: true };
+    }
+  }
+}
+
+function pistaFallo(paso: Paso, msg: string): { motivo: string; comoArreglar: string } {
+  switch (paso.tipo) {
+    case 'ir':
+      return {
+        motivo: `No se pudo ir a ${paso.ruta}: ${msg}`,
+        comoArreglar: 'Revise que el sitio esté levantado y que la ruta exista',
+      };
+    case 'pulsar':
+      return {
+        motivo: `No se encontró «${paso.objetivo}» para pulsar: ${msg}`,
+        comoArreglar: 'Revise el texto visible o el selector CSS del elemento',
+      };
+    case 'escribir':
+      return {
+        motivo: `No se pudo escribir en «${paso.campo}»: ${msg}`,
+        comoArreglar: 'Revise la etiqueta o el selector del campo',
+      };
+    default:
+      return { motivo: msg, comoArreglar: 'Revise el paso' };
+  }
+}
+
+/**
+ * Reproduce un recorrido paso a paso. Se detiene en el PRIMER paso que falla (informa cuál y por
+ * qué). Toma una captura por paso. Devuelve el resultado; no lanza por un paso fallido.
+ */
+export async function reproducir(e: EntradaMotor): Promise<ResultadoRecorrido> {
+  const { recorrido } = e;
+  const permiso = origenPermitido(recorrido.origen);
+  if (!permiso.ok)
+    return { nombre: recorrido.nombre, ok: true, pasos: [], rechazo: permiso.motivo };
+
+  const enmascarar = camposAenmascarar(recorrido.pasos);
+  const pasos: ResultadoPaso[] = [];
+  let fallo: number | undefined;
+
+  for (let i = 0; i < recorrido.pasos.length; i++) {
+    if (e.senal?.aborted) break;
+    const paso = recorrido.pasos[i]!;
+    const inicio = Date.now();
+    let res: Awaited<ReturnType<typeof correrPaso>>;
+    try {
+      res = await correrPaso(paso, e);
+    } catch (err) {
+      res = { ok: false, ...pistaFallo(paso, err instanceof Error ? err.message : String(err)) };
+    }
+    const destino = e.rutaCaptura(i);
+    let captura: string | undefined;
+    try {
+      await e.nav.captura(destino, enmascarar);
+      captura = destino;
+    } catch {
+      /* una captura fallida no tumba el recorrido */
+    }
+    const r: ResultadoPaso = {
+      indice: i,
+      paso,
+      ok: res.ok,
+      ms: Date.now() - inicio,
+      ...(res.ok ? {} : { motivo: res.motivo, comoArreglar: res.comoArreglar }),
+      ...(captura ? { captura } : {}),
+    };
+    pasos.push(r);
+    e.alPaso?.(r);
+    if (!res.ok) {
+      fallo = i;
+      break;
+    }
+  }
+
+  return {
+    nombre: recorrido.nombre,
+    ok: fallo === undefined,
+    pasos,
+    ...(fallo !== undefined ? { fallo } : {}),
+  };
+}
