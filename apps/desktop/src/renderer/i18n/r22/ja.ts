@@ -36,6 +36,8 @@ export const r22Ja: TextosR22 = {
     guardarInforme: 'レポートを保存',
     informeCopiado: 'レポートをコピーしました。',
     evidenciaTitulo: '証拠',
+    personalizadosTitulo: 'プロジェクト独自の監査',
+    arregloLabel: '直し方',
     borrarCapturas: 'スクリーンショットを削除',
     capturasBorradas: 'スクリーンショットを削除しました。',
     resumenTitulo: '結果',

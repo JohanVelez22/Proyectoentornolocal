@@ -24,6 +24,12 @@ import {
   xssReflejado,
   type CasoDinamico,
 } from './dinamicas';
+import {
+  ejecutarReglas,
+  parsearRegla,
+  type HallazgoPersonalizado,
+  type ReglaPersonalizada,
+} from './personalizadas';
 
 type Caso = { tipo: TipoHallazgoAuditoria; donde: string; detalle?: string };
 
@@ -75,6 +81,7 @@ export async function auditar(
   const senal = deps.senal;
   const avanzar = (p: ProgresoAuditoriaSeguridad): void => deps.alAvance?.(p);
   const casos: Caso[] = [];
+  const personalizados: HallazgoPersonalizado[] = [];
   let archivosMirados = 0;
 
   // ── Fase 1: el código y la configuración ──
@@ -125,6 +132,25 @@ export async function auditar(
       dinamicos.push(...(await xssReflejado(sonda, senal)));
       dinamicos.push(...cabecerasYcookies(portada, deps.esHttps === true));
       for (const c of dinamicos) casos.push(c);
+
+      // Auditorías propias del proyecto (.wolfcore/auditorias/*.md). Una regla mal escrita se salta.
+      if (deps.reglasPersonalizadas && !senal.aborted) {
+        const reglas: ReglaPersonalizada[] = [];
+        for (const def of await deps.reglasPersonalizadas().catch(() => [])) {
+          try {
+            reglas.push(parsearRegla(def.md));
+          } catch {
+            /* un .md inválido no rompe la auditoría */
+          }
+        }
+        personalizados.push(
+          ...(await ejecutarReglas(reglas, sonda, {
+            senal,
+            limpiar,
+            alPaso: (ruta) => paso(limpiar(ruta).slice(0, 200)),
+          })),
+        );
+      }
     }
   }
 
@@ -152,5 +178,6 @@ export async function auditar(
     archivosMirados,
     hallazgos,
     capturas,
+    personalizados,
   };
 }

@@ -56,6 +56,16 @@ const RESULTADO: ResultadoAuditoriaSeguridad = {
     },
   ],
   capturas: [{ titulo: '/', archivo: 'portada.png' }],
+  personalizados: [
+    {
+      nombre: 'Panel de administración expuesto',
+      nivel: 'alto',
+      mensaje: 'Hay un panel accesible sin restricción.',
+      arreglo: 'Protégelo con autenticación.',
+      donde: '/admin',
+      detalle: '<h1>phpMyAdmin</h1>',
+    },
+  ],
 };
 
 function apiFalsa(
@@ -127,6 +137,12 @@ describe('Auditar seguridad: la pantalla', () => {
     expect(h0.textContent).toContain(ta.tipos.inyeccion_sql.titulo);
     expect(h0.textContent).toContain('app/Controllers/Buscar.php:42');
     expect(porId('auditar-limpio')).toBeNull();
+    // Auditorías propias del proyecto (.md)
+    const prop = porId('auditar-personalizados')!;
+    expect(prop).not.toBeNull();
+    expect(prop.textContent).toContain('Panel de administración expuesto');
+    expect(prop.textContent).toContain('/admin');
+    expect(prop.textContent).toContain(ta.arregloLabel);
   });
 
   it('no filtra secretos reales en el informe y copia el texto', async () => {

@@ -37,6 +37,8 @@ export const r22Ko: TextosR22 = {
     guardarInforme: '보고서 저장',
     informeCopiado: '보고서를 복사했습니다.',
     evidenciaTitulo: '증거',
+    personalizadosTitulo: '프로젝트 자체 감사',
+    arregloLabel: '해결 방법',
     borrarCapturas: '스크린샷 삭제',
     capturasBorradas: '스크린샷을 삭제했습니다.',
     resumenTitulo: '결과',

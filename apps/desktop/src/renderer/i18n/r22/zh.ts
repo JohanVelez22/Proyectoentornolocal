@@ -35,6 +35,8 @@ export const r22Zh: TextosR22 = {
     guardarInforme: '保存报告',
     informeCopiado: '报告已复制。',
     evidenciaTitulo: '证据',
+    personalizadosTitulo: '项目自定义审计',
+    arregloLabel: '如何修复',
     borrarCapturas: '删除截图',
     capturasBorradas: '截图已删除。',
     resumenTitulo: '结果',

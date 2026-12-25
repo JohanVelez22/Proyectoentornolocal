@@ -131,7 +131,15 @@ function informeTexto(r: ResultadoAuditoriaSeguridad): string {
     ];
     return lineas;
   });
-  return [...cab, ...cuerpo].join('\n');
+  const propias = (r.personalizados ?? []).flatMap((p) => [
+    `[${t.value.niveles[p.nivel]}] ${p.nombre}`,
+    `  ${p.mensaje}`,
+    `  - ${p.donde}${p.detalle ? `: ${p.detalle}` : ''}`,
+    ...(p.arreglo ? [`  ${t.value.arregloLabel}: ${p.arreglo}`] : []),
+    '',
+  ]);
+  const seccionPropias = propias.length ? [`${t.value.personalizadosTitulo}:`, '', ...propias] : [];
+  return [...cab, ...cuerpo, ...seccionPropias].join('\n');
 }
 
 async function copiar(): Promise<void> {
@@ -242,6 +250,36 @@ function cerrar(): void {
           </li>
         </ul>
 
+        <div
+          v-if="resultado.personalizados && resultado.personalizados.length"
+          class="personalizados"
+          data-testid="auditar-personalizados"
+        >
+          <h4 class="herr-tenue titulo-prop">{{ t.personalizadosTitulo }}</h4>
+          <ul class="hallazgos">
+            <li
+              v-for="(p, i) in resultado.personalizados"
+              :key="i"
+              :data-testid="`auditar-personalizado-${i}`"
+            >
+              <div class="cabh">
+                <NTag :type="TIPO_NIVEL[p.nivel]" size="small" round>{{ t.niveles[p.nivel] }}</NTag>
+                <strong>{{ p.nombre }}</strong>
+              </div>
+              <p class="texto">{{ p.mensaje }}</p>
+              <ul class="casos">
+                <li>
+                  <code class="herr-mono donde">{{ p.donde }}</code>
+                  <span v-if="p.detalle" class="detalle herr-mono">{{ p.detalle }}</span>
+                </li>
+              </ul>
+              <p v-if="p.arreglo" class="texto arreglo-prop">
+                <strong>{{ t.arregloLabel }}:</strong> {{ p.arreglo }}
+              </p>
+            </li>
+          </ul>
+        </div>
+
         <div v-if="resultado.capturas.length" class="evidencia" data-testid="auditar-evidencia">
           <span>{{ t.evidenciaTitulo }}: {{ resultado.capturas.length }}</span>
           <NButton
@@ -345,6 +383,15 @@ function cerrar(): void {
 }
 .blindado p {
   margin: var(--wc-esp-1) 0 0;
+}
+.personalizados {
+  margin-top: var(--wc-esp-4);
+}
+.titulo-prop {
+  margin: 0 0 var(--wc-esp-2);
+}
+.arreglo-prop {
+  margin-top: var(--wc-esp-1);
 }
 .hallazgos {
   list-style: none;

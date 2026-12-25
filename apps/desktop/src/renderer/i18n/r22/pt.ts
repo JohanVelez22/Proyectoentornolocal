@@ -37,6 +37,8 @@ export const r22Pt: TextosR22 = {
     guardarInforme: 'Guardar relatório',
     informeCopiado: 'Relatório copiado.',
     evidenciaTitulo: 'Evidência',
+    personalizadosTitulo: 'Auditorias próprias do projeto',
+    arregloLabel: 'Como corrigir',
     borrarCapturas: 'Apagar capturas',
     capturasBorradas: 'Capturas apagadas.',
     resumenTitulo: 'Resultado',

@@ -35,6 +35,8 @@ export const r22Es = {
     guardarInforme: 'Guardar informe',
     informeCopiado: 'Informe copiado.',
     evidenciaTitulo: 'Evidencia',
+    personalizadosTitulo: 'Auditorías propias del proyecto',
+    arregloLabel: 'Cómo arreglarlo',
     borrarCapturas: 'Borrar capturas',
     capturasBorradas: 'Capturas borradas.',
     resumenTitulo: 'Resultado',

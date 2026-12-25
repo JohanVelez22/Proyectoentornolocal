@@ -36,6 +36,8 @@ export const r22Pl: TextosR22 = {
     guardarInforme: 'Zapisz raport',
     informeCopiado: 'Raport skopiowany.',
     evidenciaTitulo: 'Dowód',
+    personalizadosTitulo: 'Własne audyty projektu',
+    arregloLabel: 'Jak to naprawić',
     borrarCapturas: 'Usuń zrzuty',
     capturasBorradas: 'Zrzuty usunięte.',
     resumenTitulo: 'Wynik',

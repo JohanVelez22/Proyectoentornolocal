@@ -35,6 +35,8 @@ export const r22Hi: TextosR22 = {
     guardarInforme: 'रिपोर्ट सहेजें',
     informeCopiado: 'रिपोर्ट कॉपी हो गई।',
     evidenciaTitulo: 'सबूत',
+    personalizadosTitulo: 'प्रोजेक्ट की अपनी ऑडिट',
+    arregloLabel: 'कैसे ठीक करें',
     borrarCapturas: 'स्क्रीनशॉट हटाएँ',
     capturasBorradas: 'स्क्रीनशॉट हटा दिए गए।',
     resumenTitulo: 'परिणाम',

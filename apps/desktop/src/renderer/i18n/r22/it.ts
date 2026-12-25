@@ -37,6 +37,8 @@ export const r22It: TextosR22 = {
     guardarInforme: 'Salva il report',
     informeCopiado: 'Report copiato.',
     evidenciaTitulo: 'Prova',
+    personalizadosTitulo: 'Audit propri del progetto',
+    arregloLabel: 'Come risolverlo',
     borrarCapturas: 'Elimina gli screenshot',
     capturasBorradas: 'Screenshot eliminati.',
     resumenTitulo: 'Risultato',

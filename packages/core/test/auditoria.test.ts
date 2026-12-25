@@ -229,4 +229,34 @@ describe('auditoría: orquestador', () => {
     });
     expect(ResultadoAuditoriaSeguridadSchema.safeParse(r).success).toBe(true);
   });
+
+  it('corre las auditorías propias del proyecto (.md) en la fase dinámica', async () => {
+    const sonda: DepsAuditoria['sonda'] = async (ruta) =>
+      ruta === '/' ? resp({ cuerpo: 'ok' }) : resp({ cuerpo: '<h1>phpMyAdmin</h1>' });
+    const d: DepsAuditoria = {
+      ...deps({ 'a.js': 'const x=1;' }, sonda),
+      reglasPersonalizadas: async () => [
+        {
+          nombre: 'admin',
+          md: '# Auditoría: Panel\nNivel: alto\nPedir: /admin\nSi aparece: «phpMyAdmin»\nMensaje: Panel expuesto',
+        },
+        { nombre: 'rota', md: 'esto no es una auditoría válida' },
+      ],
+    };
+    const r = await auditar(d, { sondas: true, capturas: false });
+    expect(r.personalizados).toHaveLength(1); // la regla rota se salta
+    expect(r.personalizados[0]!.donde).toBe('/admin');
+    expect(r.personalizados[0]!.nivel).toBe('alto');
+  });
+
+  it('no carga auditorías propias sin sondas', async () => {
+    const d: DepsAuditoria = {
+      ...deps({ 'a.js': 'const x=1;' }),
+      reglasPersonalizadas: async () => [
+        { nombre: 'x', md: '# Auditoría: X\nNivel: alto\nPedir: /x\nSi responde: 200\nMensaje: m' },
+      ],
+    };
+    const r = await auditar(d, { sondas: false, capturas: false });
+    expect(r.personalizados).toEqual([]);
+  });
 });

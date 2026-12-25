@@ -619,6 +619,16 @@ export {
 export { auditar } from './auditoria/auditoria';
 export { AuditoriaSeguridad, type DepsAuditoriaSeguridad } from './auditoria/servicio';
 export {
+  MAX_REGLAS,
+  ReglaMalFormada,
+  ejecutarReglas,
+  parsearRegla,
+  serializarRegla,
+  type Condicion as CondicionAuditoria,
+  type HallazgoPersonalizado,
+  type ReglaPersonalizada,
+} from './auditoria/personalizadas';
+export {
   ServicioRecorridos,
   type AlmacenRecorridos,
   type DepsRecorridos,

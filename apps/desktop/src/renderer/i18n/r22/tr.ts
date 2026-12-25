@@ -37,6 +37,8 @@ export const r22Tr: TextosR22 = {
     guardarInforme: 'Raporu kaydet',
     informeCopiado: 'Rapor kopyalandı.',
     evidenciaTitulo: 'Kanıt',
+    personalizadosTitulo: 'Projeye özel denetimler',
+    arregloLabel: 'Nasıl düzeltilir',
     borrarCapturas: 'Ekran görüntülerini sil',
     capturasBorradas: 'Ekran görüntüleri silindi.',
     resumenTitulo: 'Sonuç',

@@ -7,6 +7,7 @@ import type { Sitio } from '../tipos';
 import { escribirAtomico } from '../sitios/urlbase';
 import { auditar } from './auditoria';
 import { CARPETAS_IGNORADAS, MAX_ARCHIVOS, MAX_BYTES_ARCHIVO } from './constantes';
+import { MAX_REGLAS } from './personalizadas';
 import {
   ResultadoAuditoriaSeguridadSchema,
   type DepsAuditoria,
@@ -65,6 +66,32 @@ async function leerArchivo(raiz: string, rel: string): Promise<string | null> {
   } catch {
     return null;
   }
+}
+
+const MAX_MD_REGLA = 64 * 1024;
+
+/** Lee las auditorías propias del proyecto en `<proyecto>/.wolfcore/auditorias/*.md`. */
+async function leerReglas(carpeta: string): Promise<{ nombre: string; md: string }[]> {
+  const dir = path.join(carpeta, '.wolfcore', 'auditorias');
+  let entradas;
+  try {
+    entradas = await readdir(dir, { withFileTypes: true });
+  } catch {
+    return [];
+  }
+  const salida: { nombre: string; md: string }[] = [];
+  for (const e of entradas) {
+    if (salida.length >= MAX_REGLAS) break;
+    if (!e.isFile() || !e.name.toLowerCase().endsWith('.md')) continue;
+    try {
+      const buf = await readFile(path.join(dir, e.name));
+      if (buf.length <= MAX_MD_REGLA)
+        salida.push({ nombre: e.name.replace(/\.md$/i, ''), md: buf.toString('utf8') });
+    } catch {
+      /* un archivo ilegible se salta */
+    }
+  }
+  return salida;
 }
 
 /** Una sonda GET atada al origen local del sitio: nunca sale de ese equipo. */
@@ -171,6 +198,8 @@ export class AuditoriaSeguridad {
         arbol: () => recorrer(sitio.carpeta, MAX_ARCHIVOS + 100),
         leer: (rel) => leerArchivo(sitio.carpeta, rel),
         sonda: opciones.sondas && local ? crearSonda(origen, buscar) : undefined,
+        reglasPersonalizadas:
+          opciones.sondas && local ? () => leerReglas(sitio.carpeta) : undefined,
         captura:
           opciones.capturas && local && this.captura
             ? async (ruta, senal) => {

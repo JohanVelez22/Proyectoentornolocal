@@ -38,6 +38,8 @@ export const r22Fr: TextosR22 = {
     guardarInforme: 'Enregistrer le rapport',
     informeCopiado: 'Rapport copié.',
     evidenciaTitulo: 'Preuve',
+    personalizadosTitulo: 'Audits propres au projet',
+    arregloLabel: 'Comment corriger',
     borrarCapturas: 'Supprimer les captures',
     capturasBorradas: 'Captures supprimées.',
     resumenTitulo: 'Résultat',

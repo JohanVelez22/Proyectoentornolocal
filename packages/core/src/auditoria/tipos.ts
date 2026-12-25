@@ -4,6 +4,7 @@ import {
   TIPOS_HALLAZGO_AUDITORIA,
   type TipoHallazgoAuditoria,
 } from './constantes';
+import { HallazgoPersonalizadoSchema, MAX_REGLAS } from './personalizadas';
 
 export * from './constantes';
 
@@ -46,6 +47,8 @@ export const ResultadoAuditoriaSeguridadSchema = z.object({
   archivosMirados: z.number().int().min(0),
   hallazgos: z.array(HallazgoAuditoriaSchema).max(TIPOS_HALLAZGO_AUDITORIA.length),
   capturas: z.array(CapturaAuditoriaSchema).max(50),
+  /** Avisos de las auditorías propias del proyecto (.wolfcore/auditorias/*.md). */
+  personalizados: z.array(HallazgoPersonalizadoSchema).max(MAX_REGLAS).default([]),
 });
 export type ResultadoAuditoriaSeguridad = z.infer<typeof ResultadoAuditoriaSeguridadSchema>;
 
@@ -109,6 +112,11 @@ export interface DepsAuditoria {
   esHttps?: boolean;
   /** Quita los secretos del proyecto de cualquier texto que vaya al resultado. */
   limpiar?: (texto: string) => string;
+  /**
+   * Auditorías propias del proyecto, cada una el contenido de un `.md` de
+   * `<proyecto>/.wolfcore/auditorias/`. Se corren con las mismas sondas locales; ausente: no se cargan.
+   */
+  reglasPersonalizadas?: () => Promise<{ nombre: string; md: string }[]>;
   alAvance?: (p: ProgresoAuditoriaSeguridad) => void;
   senal: AbortSignal;
   ahora?: () => Date;

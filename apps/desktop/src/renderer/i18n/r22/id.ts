@@ -36,6 +36,8 @@ export const r22Id: TextosR22 = {
     guardarInforme: 'Simpan laporan',
     informeCopiado: 'Laporan disalin.',
     evidenciaTitulo: 'Bukti',
+    personalizadosTitulo: 'Audit khusus proyek',
+    arregloLabel: 'Cara memperbaiki',
     borrarCapturas: 'Hapus tangkapan layar',
     capturasBorradas: 'Tangkapan layar dihapus.',
     resumenTitulo: 'Hasil',

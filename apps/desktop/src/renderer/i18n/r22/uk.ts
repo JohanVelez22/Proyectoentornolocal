@@ -37,6 +37,8 @@ export const r22Uk: TextosR22 = {
     guardarInforme: 'Зберегти звіт',
     informeCopiado: 'Звіт скопійовано.',
     evidenciaTitulo: 'Доказ',
+    personalizadosTitulo: 'Власні перевірки проєкту',
+    arregloLabel: 'Як виправити',
     borrarCapturas: 'Видалити знімки',
     capturasBorradas: 'Знімки видалено.',
     resumenTitulo: 'Результат',

@@ -38,6 +38,8 @@ export const r22Nl: TextosR22 = {
     guardarInforme: 'Rapport opslaan',
     informeCopiado: 'Rapport gekopieerd.',
     evidenciaTitulo: 'Bewijs',
+    personalizadosTitulo: 'Projecteigen audits',
+    arregloLabel: 'Hoe op te lossen',
     borrarCapturas: 'Schermafbeeldingen verwijderen',
     capturasBorradas: 'Schermafbeeldingen verwijderd.',
     resumenTitulo: 'Resultaat',
