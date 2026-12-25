@@ -51,7 +51,12 @@ const visita = (url: string, x: Partial<VisitaPagina> = {}): VisitaPagina => ({
   desborde: null,
   ...x,
 });
-const OPC: OpcionesRevision = { maxPaginas: 30, externos: false, conSesion: false };
+const OPC: OpcionesRevision = {
+  maxPaginas: 30,
+  externos: false,
+  conSesion: false,
+  capturas: false,
+};
 
 /** Un proyecto de mentira: rutas → lo que vería el navegador. */
 function navegador(
@@ -402,7 +407,10 @@ describe('RevisionSitios', () => {
   const crear = (n: NavegadorRevision | null) => {
     const emitidos: string[] = [];
     const s = new RevisionSitios({
-      rutas: { resultadoRevision: (id) => path.join(base, 'run', `${id}.json`) },
+      rutas: {
+        resultadoRevision: (id) => path.join(base, 'run', `${id}.json`),
+        capturasRevision: (id) => path.join(base, 'run', id),
+      },
       leerSitios: async () => [
         {
           id: 's1',
@@ -434,6 +442,37 @@ describe('RevisionSitios', () => {
     expect(ultimo?.hallazgos[0]?.casos[0]?.detalle).toBe('fallo con ••••');
     expect(n.cerrar).toHaveBeenCalledOnce();
     expect(emitidos.at(-1)).toBe('fin');
+  });
+
+  it('guarda capturas de evidencia cuando se piden y las borra a petición', async () => {
+    const n = navegador({ '/': { consola: ['fallo'] } });
+    const { s } = crear(n);
+    const pedidas: string[] = [];
+    s.fijarCaptura(async (url) => {
+      pedidas.push(url);
+      return true;
+    });
+    const r = await s.iniciar('s1', { ...OPC, capturas: true });
+    expect(r.capturas.length).toBeGreaterThanOrEqual(1);
+    expect(r.capturas[0]).toEqual({ titulo: '/', archivo: 'pagina-0.png' });
+    expect(pedidas[0]).toBe(`${O}/`);
+    // Se guardan en el resultado persistido.
+    expect((await s.ultimo('s1'))?.capturas.length).toBe(r.capturas.length);
+    await s.borrarCapturas('s1');
+    expect((await s.ultimo('s1'))?.capturas).toEqual([]);
+  });
+
+  it('sin capturas si no se piden, aunque haya con qué', async () => {
+    const n = navegador({ '/': {} });
+    const { s } = crear(n);
+    let llamada = false;
+    s.fijarCaptura(async () => {
+      llamada = true;
+      return true;
+    });
+    const r = await s.iniciar('s1', OPC);
+    expect(r.capturas).toEqual([]);
+    expect(llamada).toBe(false);
   });
 
   it('va una a la vez; detenerla no borra la última completa', async () => {

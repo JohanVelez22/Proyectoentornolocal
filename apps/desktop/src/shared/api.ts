@@ -1908,6 +1908,8 @@ export interface ApiEntorno {
     /** Cierra la ventana de inicio de sesión y empieza a recorrer. */
     continuar(): Promise<void>;
     cancelar(sitioId: string): Promise<boolean>;
+    /** Borra las capturas de evidencia de la revisión (el resultado se queda sin ellas). */
+    borrarCapturas(sitioId: string): Promise<void>;
     /**
      * Aplica arreglos conocidos (los de `estado().arreglos`). `confirmado` sale SOLO del diálogo que
      * mostró los comandos. Antes de cambiar una base se guarda su copia.
@@ -5350,6 +5352,7 @@ export const RUTAS_IPC = [
   'revision.iniciar',
   'revision.continuar',
   'revision.cancelar',
+  'revision.borrarCapturas',
   'revision.arreglar',
   'revision.resumen',
   'auditoria.estado',

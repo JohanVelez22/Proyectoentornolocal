@@ -12,6 +12,7 @@ import {
   Search,
   Sparkles,
   StopCircleOutline,
+  TrashOutline,
   Warning,
 } from '@vicons/ionicons5';
 import { PAGINAS_REVISION } from '@pel/core';
@@ -76,6 +77,7 @@ const CASOS_VISTOS = 3;
 const maxPaginas = ref<number>(PAGINAS_REVISION[1]);
 const externos = ref(false);
 const conSesion = ref(false);
+const capturas = ref(false);
 const progreso = ref<ProgresoRevision | null>(null);
 const resultado = ref<ResultadoRevision | null>(null);
 const arreglos = ref<ArregloPropuesto[]>([]);
@@ -165,7 +167,12 @@ async function revisar(): Promise<void> {
       .catch(() => null);
     return api().revision.iniciar(
       s.id,
-      { maxPaginas: maxPaginas.value, externos: externos.value, conSesion: conSesion.value },
+      {
+        maxPaginas: maxPaginas.value,
+        externos: externos.value,
+        conSesion: conSesion.value,
+        capturas: capturas.value,
+      },
       t.ventanaSesion,
     );
   });
@@ -207,6 +214,15 @@ function copiar(): void {
     exito: t.copiado,
   });
 }
+async function borrarCapturas(): Promise<void> {
+  const id = props.sitio?.id;
+  if (!id) return;
+  await ejecutar('borrar-capturas', () => api().revision.borrarCapturas(id), {
+    exito: t.capturasBorradas,
+  });
+  if (resultado.value) resultado.value = { ...resultado.value, capturas: [] };
+}
+
 const arreglosDe = (h: HallazgoRevision): ArregloPropuesto[] =>
   arreglos.value.filter((a) => a.tipos.includes(h.tipo));
 
@@ -336,6 +352,12 @@ function instalarCertificado(): void {
           <NCheckbox v-model:checked="externos">{{ t.externos }}</NCheckbox>
           <small>{{ t.externosAyuda }}</small>
         </div>
+        <div class="casilla">
+          <NCheckbox v-model:checked="capturas" data-testid="revision-capturas">{{
+            t.capturas
+          }}</NCheckbox>
+          <small>{{ t.capturasAyuda }}</small>
+        </div>
         <NAlert v-if="sitio.datosReales" type="warning">{{ t.reales }}</NAlert>
         <div class="acciones">
           <NButton type="primary" data-testid="revision-empezar" @click="revisar">
@@ -444,6 +466,26 @@ function instalarCertificado(): void {
           <span>{{ t.vistas(resultado.paginas.length) }}</span>
           <span v-if="resultado.resueltos" class="ok">{{ t.resueltos(resultado.resueltos) }}</span>
         </p>
+        <div
+          v-if="resultado.capturas && resultado.capturas.length"
+          class="evidencia"
+          data-testid="revision-evidencia"
+        >
+          <span>{{ t.evidenciaTitulo }}: {{ resultado.capturas.length }}</span>
+          <NButton
+            size="tiny"
+            type="error"
+            quaternary
+            :loading="ocupado('borrar-capturas')"
+            data-testid="revision-borrar-capturas"
+            @click="borrarCapturas"
+          >
+            <template #icon
+              ><NIcon><TrashOutline /></NIcon
+            ></template>
+            {{ t.borrarCapturas }}
+          </NButton>
+        </div>
         <NAlert v-if="resultado.estado === 'cancelada'" type="info">{{ t.cancelada }}</NAlert>
         <!-- La portada no contestó: qué lo impide y el arreglo de un clic. -->
         <AperturaSitio
@@ -701,6 +743,11 @@ ul {
   display: flex;
   flex-wrap: wrap;
   gap: var(--wc-esp-1) var(--wc-esp-4);
+}
+.evidencia {
+  display: flex;
+  align-items: center;
+  gap: var(--wc-esp-2);
 }
 .bien {
   display: flex;

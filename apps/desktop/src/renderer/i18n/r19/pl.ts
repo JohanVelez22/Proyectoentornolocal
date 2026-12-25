@@ -342,6 +342,11 @@ export const r19Pl: TextosR19 = {
     hasta: (n: number): string => `Do ${n}`,
     externos: 'Sprawdź też linki do innych witryn',
     externosAyuda: 'Pyta te witryny, czy strona istnieje. Wymaga Internetu.',
+    capturas: 'Zapisz zrzuty jako dowód',
+    capturasAyuda: 'Obraz strony głównej i stron z problemami. Przechowywane na Twoim urządzeniu.',
+    evidenciaTitulo: 'Dowód',
+    borrarCapturas: 'Usuń zrzuty',
+    capturasBorradas: 'Zrzuty usunięte.',
     sesion: 'Zaloguj się przed sprawdzeniem',
     sesionAyuda:
       'Otworzy się okno projektu, aby się zalogować i sprawdzić też strony prywatne. Po zakończeniu sesja jest zapominana.',

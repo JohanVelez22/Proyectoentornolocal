@@ -350,6 +350,12 @@ export const r19Fr: TextosR19 = {
     hasta: (n: number): string => `Jusqu’à ${n}`,
     externos: 'Vérifier aussi les liens vers d’autres sites',
     externosAyuda: 'Demande à ces sites si la page existe. Nécessite Internet.',
+    capturas: 'Enregistrer des captures comme preuve',
+    capturasAyuda:
+      'Une image de la page d’accueil et des pages à problèmes. Stockées sur votre ordinateur.',
+    evidenciaTitulo: 'Preuve',
+    borrarCapturas: 'Supprimer les captures',
+    capturasBorradas: 'Captures supprimées.',
     sesion: 'Se connecter avant de vérifier',
     sesionAyuda:
       'Une fenêtre s’ouvre avec votre projet pour vous connecter et vérifier aussi les pages privées. La session est oubliée à la fin.',

@@ -340,6 +340,11 @@ export const r19Ja: TextosR19 = {
     hasta: (n: number): string => `最大 ${n}`,
     externos: '他サイトへのリンクも点検する',
     externosAyuda: '相手のサイトにページがあるか確認します。インターネットが必要です。',
+    capturas: '証拠のスクリーンショットを保存',
+    capturasAyuda: 'トップページと問題のあるページの画像。お使いの端末に保存されます。',
+    evidenciaTitulo: '証拠',
+    borrarCapturas: 'スクリーンショットを削除',
+    capturasBorradas: 'スクリーンショットを削除しました。',
     sesion: '点検の前にログインする',
     sesionAyuda:
       'プロジェクトのウィンドウが開くのでログインしてください。非公開ページも点検します。セッションは終了時に破棄されます。',

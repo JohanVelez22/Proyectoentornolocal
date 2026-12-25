@@ -86,7 +86,8 @@ async function capturar(url: string, destino: string, senal: AbortSignal): Promi
   }
 }
 
-/** Da al núcleo la forma de capturar evidencia de una auditoría. */
+/** Da al núcleo la forma de capturar evidencia de una auditoría y de una revisión funcional. */
 export function prepararCapturaAuditoria(nucleo: Nucleo): void {
   nucleo.auditoria.fijarCaptura(capturar);
+  nucleo.revision.fijarCaptura(capturar);
 }

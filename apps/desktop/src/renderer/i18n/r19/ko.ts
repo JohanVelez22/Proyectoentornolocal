@@ -333,6 +333,11 @@ export const r19Ko: TextosR19 = {
     hasta: (n: number): string => `최대 ${n}`,
     externos: '다른 사이트 링크도 점검',
     externosAyuda: '해당 사이트에 페이지가 있는지 확인합니다. 인터넷이 필요합니다.',
+    capturas: '증거 스크린샷 저장',
+    capturasAyuda: '첫 페이지와 문제가 있는 페이지의 이미지. 기기에 저장됩니다.',
+    evidenciaTitulo: '증거',
+    borrarCapturas: '스크린샷 삭제',
+    capturasBorradas: '스크린샷을 삭제했습니다.',
     sesion: '점검 전에 로그인',
     sesionAyuda:
       '프로젝트 창이 열리면 로그인하세요. 비공개 페이지도 함께 점검합니다. 세션은 끝나면 지워집니다.',

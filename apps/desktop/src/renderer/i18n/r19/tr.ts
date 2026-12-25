@@ -337,6 +337,11 @@ export const r19Tr: TextosR19 = {
     hasta: (n: number): string => `En çok ${n}`,
     externos: 'Başka sitelere giden bağlantıları da denetle',
     externosAyuda: 'O sitelere sayfanın var olup olmadığını sorar. İnternet gerekir.',
+    capturas: 'Kanıt ekran görüntüleri kaydet',
+    capturasAyuda: 'Ana sayfanın ve sorunlu sayfaların bir görüntüsü. Cihazınızda saklanır.',
+    evidenciaTitulo: 'Kanıt',
+    borrarCapturas: 'Ekran görüntülerini sil',
+    capturasBorradas: 'Ekran görüntüleri silindi.',
     sesion: 'Denetlemeden önce oturum aç',
     sesionAyuda:
       'Oturum açmanız ve özel sayfaların da denetlenmesi için projenizin penceresi açılır. Oturum, bitince unutulur.',

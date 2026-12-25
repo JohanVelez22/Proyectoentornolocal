@@ -337,6 +337,11 @@ export const r19Id: TextosR19 = {
     hasta: (n: number): string => `Hingga ${n}`,
     externos: 'Periksa juga tautan ke situs lain',
     externosAyuda: 'Menanyakan ke situs itu apakah halamannya ada. Perlu Internet.',
+    capturas: 'Simpan tangkapan layar bukti',
+    capturasAyuda: 'Gambar halaman depan dan halaman bermasalah. Disimpan di perangkat Anda.',
+    evidenciaTitulo: 'Bukti',
+    borrarCapturas: 'Hapus tangkapan layar',
+    capturasBorradas: 'Tangkapan layar dihapus.',
     sesion: 'Masuk sebelum memeriksa',
     sesionAyuda:
       'Jendela proyek Anda terbuka agar Anda dapat masuk dan halaman privat ikut diperiksa. Sesi dilupakan setelah selesai.',

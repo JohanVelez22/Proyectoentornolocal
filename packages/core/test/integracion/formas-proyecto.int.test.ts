@@ -485,7 +485,12 @@ describe('Las demás formas de tener un proyecto (real)', () => {
       const en = (...p: string[]): string => path.join(s.carpeta, ...p);
       x.revision.fijarNavegador(() => navegadorHttp(s.dominio));
       const revisar = () =>
-        x.revision.iniciar(s.id, { maxPaginas: 10, externos: false, conSesion: false });
+        x.revision.iniciar(s.id, {
+          maxPaginas: 10,
+          externos: false,
+          conSesion: false,
+          capturas: false,
+        });
       const propuestos = async () => {
         const e = await x.revision.estado(s.id);
         log(JSON.stringify(e.ultimo?.hallazgos), JSON.stringify(e.arreglos));

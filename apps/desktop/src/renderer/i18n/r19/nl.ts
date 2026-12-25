@@ -347,6 +347,12 @@ export const r19Nl: TextosR19 = {
     hasta: (n: number): string => `Tot ${n}`,
     externos: 'Ook links naar andere sites controleren',
     externosAyuda: 'Vraagt die sites of de pagina bestaat. Internet vereist.',
+    capturas: 'Bewijsschermafbeeldingen opslaan',
+    capturasAyuda:
+      'Een afbeelding van de homepage en van pagina’s met problemen. Op uw apparaat opgeslagen.',
+    evidenciaTitulo: 'Bewijs',
+    borrarCapturas: 'Schermafbeeldingen verwijderen',
+    capturasBorradas: 'Schermafbeeldingen verwijderd.',
     sesion: 'Eerst inloggen, dan controleren',
     sesionAyuda:
       'Er opent een venster met uw project zodat u kunt inloggen en ook privépagina’s worden gecontroleerd. De sessie wordt daarna vergeten.',

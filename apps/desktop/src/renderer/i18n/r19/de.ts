@@ -347,6 +347,12 @@ export const r19De: TextosR19 = {
     hasta: (n: number): string => `Bis zu ${n}`,
     externos: 'Auch Links zu anderen Websites prüfen',
     externosAyuda: 'Fragt diese Websites, ob die Seite existiert. Benötigt Internet.',
+    capturas: 'Beweis-Screenshots speichern',
+    capturasAyuda:
+      'Ein Bild der Startseite und der Seiten mit Problemen. Auf Ihrem Gerät gespeichert.',
+    evidenciaTitulo: 'Beweis',
+    borrarCapturas: 'Screenshots löschen',
+    capturasBorradas: 'Screenshots gelöscht.',
     sesion: 'Vor der Prüfung anmelden',
     sesionAyuda:
       'Ein Fenster mit Ihrem Projekt öffnet sich, damit Sie sich anmelden und auch private Seiten geprüft werden. Die Sitzung wird danach vergessen.',

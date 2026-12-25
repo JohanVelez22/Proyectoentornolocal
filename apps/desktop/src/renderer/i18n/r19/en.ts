@@ -339,6 +339,11 @@ export const r19En: TextosR19 = {
     hasta: (n: number): string => `Up to ${n}`,
     externos: 'Also check links to other sites',
     externosAyuda: 'It asks those sites whether the page exists. Needs Internet.',
+    capturas: 'Save evidence screenshots',
+    capturasAyuda: 'An image of the home page and of pages with problems. Stored on your computer.',
+    evidenciaTitulo: 'Evidence',
+    borrarCapturas: 'Delete screenshots',
+    capturasBorradas: 'Screenshots deleted.',
     sesion: 'Sign in before checking',
     sesionAyuda:
       'A window opens with your project so you can sign in and private pages are checked too. The session is forgotten when it ends.',

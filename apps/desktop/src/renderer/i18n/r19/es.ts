@@ -338,6 +338,12 @@ export const r19Es = {
     hasta: (n: number): string => `Hasta ${n}`,
     externos: 'Comprobar también los enlaces a otros sitios',
     externosAyuda: 'Pregunta a esos sitios si la página existe. Necesita Internet.',
+    capturas: 'Guardar capturas de evidencia',
+    capturasAyuda:
+      'Una imagen de la portada y de las páginas con problemas. Se guardan en su equipo.',
+    evidenciaTitulo: 'Evidencia',
+    borrarCapturas: 'Borrar capturas',
+    capturasBorradas: 'Capturas borradas.',
     sesion: 'Iniciar sesión antes de revisar',
     sesionAyuda:
       'Se abre una ventana con su proyecto para que entre con su usuario y se revisen también las páginas privadas. La sesión se olvida al terminar.',

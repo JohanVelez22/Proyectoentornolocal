@@ -341,6 +341,12 @@ export const r19Pt: TextosR19 = {
     hasta: (n: number): string => `Até ${n}`,
     externos: 'Verificar também os links para outros sites',
     externosAyuda: 'Pergunta a esses sites se a página existe. Precisa de Internet.',
+    capturas: 'Guardar capturas de evidência',
+    capturasAyuda:
+      'Uma imagem da página inicial e das páginas com problemas. Guardadas no seu equipamento.',
+    evidenciaTitulo: 'Evidência',
+    borrarCapturas: 'Apagar capturas',
+    capturasBorradas: 'Capturas apagadas.',
     sesion: 'Entrar antes de revisar',
     sesionAyuda:
       'Abre-se uma janela com seu projeto para você entrar e revisar também as páginas privadas. A sessão é esquecida ao terminar.',

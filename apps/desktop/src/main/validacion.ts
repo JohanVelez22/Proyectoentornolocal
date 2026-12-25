@@ -1626,15 +1626,16 @@ export function arreglosRevision(v: unknown): ArregloRevision[] {
 
 export function opcionesRevision(v: unknown): OpcionesRevision {
   const o = v !== null && typeof v === 'object' && !Array.isArray(v) ? (v as object) : {};
-  const { maxPaginas, externos, conSesion, ...resto } = o as Record<string, unknown>;
+  const { maxPaginas, externos, conSesion, capturas, ...resto } = o as Record<string, unknown>;
   if (
     Object.keys(resto).length > 0 ||
     !(PAGINAS_REVISION as readonly unknown[]).includes(maxPaginas) ||
     typeof externos !== 'boolean' ||
-    typeof conSesion !== 'boolean'
+    typeof conSesion !== 'boolean' ||
+    typeof capturas !== 'boolean'
   )
     throw new ErrorWolf('revision.opcion_invalida', 'Las opciones de la revisión no son válidas.');
-  return { maxPaginas: maxPaginas as number, externos, conSesion };
+  return { maxPaginas: maxPaginas as number, externos, conSesion, capturas };
 }
 
 /** Opciones de «Auditar seguridad»: dos booleanos y nada más. */

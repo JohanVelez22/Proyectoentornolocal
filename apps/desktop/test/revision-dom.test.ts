@@ -48,6 +48,7 @@ const resultado = (x: Partial<ResultadoRevision> = {}): ResultadoRevision => ({
   totalOmitidos: 0,
   pidenSesion: 0,
   resueltos: null,
+  capturas: [],
   ...x,
 });
 
@@ -63,6 +64,7 @@ async function montar(
   const abrirUrl = vi.fn(async () => undefined);
   const copiar = vi.fn<(texto: string) => Promise<void>>(async () => undefined);
   const cancelar = vi.fn(async () => true);
+  const borrarCapturas = vi.fn(async () => undefined);
   (window as unknown as { entorno: unknown }).entorno = {
     on: vi.fn((c: string, f: (e: EventoRevision) => void) => {
       if (c === 'revision:evento') emitir = f;
@@ -73,6 +75,7 @@ async function montar(
       estado: vi.fn(async () => ({ enCurso: null, ultimo, arreglos })),
       iniciar,
       cancelar,
+      borrarCapturas,
       arreglar,
     },
     sistema: { abrirUrl, copiar },
@@ -96,7 +99,14 @@ async function montar(
   app.use(pinia).mount(el);
   montados.push({ app, el });
   await vi.waitFor(() => expect(q('revision-empezar')).not.toBeNull());
-  return { pinia, abrirUrl, copiar, cancelar, emitir: (e: EventoRevision) => emitir(e) };
+  return {
+    pinia,
+    abrirUrl,
+    copiar,
+    cancelar,
+    borrarCapturas,
+    emitir: (e: EventoRevision) => emitir(e),
+  };
 }
 const q = (id: string): HTMLElement | null => document.querySelector(`[data-testid="${id}"]`);
 
@@ -106,6 +116,16 @@ describe('Revisar mi proyecto', () => {
       expect(textos.r19.revision.tipo[t].length, t).toBeGreaterThan(5);
       expect(textos.r19.revision.ayuda[t].length, t).toBeGreaterThan(20);
     }
+  });
+
+  it('muestra la evidencia y borra las capturas a petición', async () => {
+    const { borrarCapturas } = await montar(
+      resultado({ capturas: [{ titulo: '/', archivo: 'pagina-0.png' }] }),
+    );
+    await vi.waitFor(() => expect(q('revision-evidencia')).not.toBeNull());
+    expect(q('revision-evidencia')!.textContent).toContain('1');
+    q('revision-borrar-capturas')!.click();
+    await vi.waitFor(() => expect(borrarCapturas).toHaveBeenCalledWith('s1'));
   });
 
   it('enseña el último resultado, abre la página y pregunta al bot con el problema escrito', async () => {
@@ -163,7 +183,7 @@ describe('Revisar mi proyecto', () => {
     await vi.waitFor(() => expect(iniciar).toHaveBeenCalled());
     expect(iniciar).toHaveBeenCalledWith(
       's1',
-      { maxPaginas: 30, externos: false, conSesion: false },
+      { maxPaginas: 30, externos: false, conSesion: false, capturas: false },
       textos.r19.revision.ventanaSesion,
     );
     emitir({

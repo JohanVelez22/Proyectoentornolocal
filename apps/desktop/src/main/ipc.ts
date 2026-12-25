@@ -1945,6 +1945,7 @@ const TABLA: Record<RutaIpc, Manejador> = {
     n.revision.arreglar(idSitioTarea(sitioId), arreglosRevision(arreglos), confirmado === true),
   'revision.resumen': (n) => n.revision.resumen(),
   'revision.cancelar': async (n, _s, sitioId) => n.revision.cancelar(idSitioTarea(sitioId)),
+  'revision.borrarCapturas': (n, _s, sitioId) => n.revision.borrarCapturas(idSitioTarea(sitioId)),
   'auditoria.estado': (n, _s, sitioId) => n.auditoria.estado(idSitioTarea(sitioId)),
   'auditoria.iniciar': (n, _s, sitioId, opciones) =>
     n.auditoria.iniciar(idSitioTarea(sitioId), opcionesAuditoria(opciones)),

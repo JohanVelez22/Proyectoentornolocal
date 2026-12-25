@@ -249,6 +249,7 @@ export async function recorrerProyecto(p: PedidoRevision): Promise<ResultadoRevi
     pidenSesion,
     hallazgos: agrupar(hallados, limpiar),
     resueltos: null,
+    capturas: [],
   };
 }
 

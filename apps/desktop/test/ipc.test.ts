@@ -962,6 +962,7 @@ describe('registrarIpc', () => {
         'revision.iniciar',
         'revision.continuar',
         'revision.cancelar',
+        'revision.borrarCapturas',
         'revision.arreglar',
         'revision.resumen',
         'auditoria.estado',

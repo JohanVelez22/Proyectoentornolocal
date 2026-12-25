@@ -183,6 +183,7 @@ const api: ApiEntorno = {
       invocar('revision.iniciar', sitioId, opciones, tituloSesion),
     continuar: () => invocar('revision.continuar'),
     cancelar: (sitioId) => invocar('revision.cancelar', sitioId),
+    borrarCapturas: (sitioId) => invocar('revision.borrarCapturas', sitioId),
     arreglar: (sitioId, arreglos, confirmado) =>
       invocar('revision.arreglar', sitioId, arreglos, confirmado),
     resumen: () => invocar('revision.resumen'),

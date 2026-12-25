@@ -9,6 +9,9 @@ export * from './constantes';
  */
 export type NivelRevision = (typeof NIVELES_REVISION)[number];
 
+/** Tope de capturas de evidencia de una revisión (portada + páginas con problemas). */
+export const MAX_CAPTURAS_REVISION = 10;
+
 /** Cada problema que se sabe reconocer, con su nivel. El orden es el de la lista de resultados. */
 export const NIVEL_HALLAZGO = {
   no_abre: 'grave',
@@ -80,8 +83,21 @@ export const ResultadoRevisionSchema = z.object({
   hallazgos: z.array(HallazgoSchema).max(TIPOS_HALLAZGO.length),
   /** Problemas de la revisión anterior que ya no están (null: no hay con qué comparar). */
   resueltos: z.number().int().min(0).nullable(),
+  /** Capturas de evidencia (portada y páginas con problemas), opcionales. */
+  capturas: z
+    .array(
+      z.object({
+        /** La ruta local de la que es (`/contacto`). */
+        titulo: z.string().max(2000),
+        /** Nombre del PNG dentro de la carpeta de la revisión (nunca una ruta completa). */
+        archivo: z.string().max(200),
+      }),
+    )
+    .max(MAX_CAPTURAS_REVISION)
+    .default([]),
 });
 export type ResultadoRevision = z.infer<typeof ResultadoRevisionSchema>;
+export type CapturaRevision = ResultadoRevision['capturas'][number];
 
 export interface OpcionesRevision {
   /** Tope de páginas (una de `PAGINAS_REVISION`). */
@@ -90,6 +106,8 @@ export interface OpcionesRevision {
   externos: boolean;
   /** Abrir antes una ventana para que la persona inicie sesión en su proyecto. */
   conSesion: boolean;
+  /** Guardar capturas de la portada y de las páginas con problemas, como evidencia. */
+  capturas: boolean;
 }
 
 export interface ProgresoRevision {

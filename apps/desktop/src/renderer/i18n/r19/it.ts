@@ -342,6 +342,12 @@ export const r19It: TextosR19 = {
     hasta: (n: number): string => `Fino a ${n}`,
     externos: 'Controlla anche i link ad altri siti',
     externosAyuda: 'Chiede a quei siti se la pagina esiste. Richiede Internet.',
+    capturas: 'Salvare screenshot come prova',
+    capturasAyuda:
+      'Un’immagine della home e delle pagine con problemi. Salvate sul tuo dispositivo.',
+    evidenciaTitulo: 'Prova',
+    borrarCapturas: 'Elimina screenshot',
+    capturasBorradas: 'Screenshot eliminati.',
     sesion: 'Accedi prima del controllo',
     sesionAyuda:
       'Si apre una finestra con il progetto per accedere e controllare anche le pagine private. La sessione viene dimenticata alla fine.',

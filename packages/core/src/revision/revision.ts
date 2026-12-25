@@ -1,4 +1,4 @@
-import { mkdir, readFile } from 'node:fs/promises';
+import { mkdir, readFile, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { ErrorWolf } from '../errores';
 import { sanear } from '../proyectos/recetas';
@@ -13,6 +13,7 @@ import { arreglosDeResultado, cambiaLaBase, pasosDeArreglo, causaDelRegistro } f
 import { ARREGLOS_REVISION } from './constantes';
 import { contarResueltos, recorrerProyecto } from './motor';
 import {
+  MAX_CAPTURAS_REVISION,
   PAGINAS_REVISION,
   ResultadoRevisionSchema,
   type ArregloPropuesto,
@@ -28,7 +29,7 @@ import {
 } from './tipos';
 
 export interface DepsRevision {
-  rutas: Pick<Rutas, 'resultadoRevision'>;
+  rutas: Pick<Rutas, 'resultadoRevision' | 'capturasRevision'>;
   leerSitios: () => Promise<Sitio[]>;
   /** Dirección local del proyecto, con el puerto y el https que de verdad usa. */
   urlDe: (sitio: Sitio) => Promise<string>;
@@ -66,6 +67,8 @@ interface EnCurso {
  */
 export class RevisionSitios {
   private navegador: ((url: string) => NavegadorRevision) | null = null;
+  private captura: ((url: string, destino: string, senal: AbortSignal) => Promise<boolean>) | null =
+    null;
   private enCurso: EnCurso | null = null;
   private arreglando = false;
 
@@ -73,6 +76,11 @@ export class RevisionSitios {
 
   fijarNavegador(fabrica: (url: string) => NavegadorRevision): void {
     this.navegador = fabrica;
+  }
+
+  /** La app da el navegador que guarda una captura PNG de una dirección local. */
+  fijarCaptura(fn: (url: string, destino: string, senal: AbortSignal) => Promise<boolean>): void {
+    this.captura = fn;
   }
 
   private async sitio(id: string): Promise<Sitio> {
@@ -271,7 +279,12 @@ export class RevisionSitios {
       navegador = this.navegador(url);
       const r = await recorrerProyecto({
         url,
-        opciones: { maxPaginas: o.maxPaginas, externos: o.externos, conSesion: o.conSesion },
+        opciones: {
+          maxPaginas: o.maxPaginas,
+          externos: o.externos,
+          conSesion: o.conSesion,
+          capturas: o.capturas,
+        },
         navegador,
         senal: c.control.signal,
         limpiar,
@@ -282,6 +295,9 @@ export class RevisionSitios {
         ...(this.d.ahora ? { ahora: this.d.ahora } : {}),
       });
       r.resueltos = contarResueltos(await this.ultimo(sitioId), r);
+      if (o.capturas && this.captura && r.estado === 'lista' && !c.control.signal.aborted) {
+        r.capturas = await this.capturarEvidencia(sitioId, url, r, c.control.signal);
+      }
       // Detenerla a medias no borra la última revisión completa.
       if (r.estado !== 'cancelada')
         await this.guardar(sitioId, r).catch((e: unknown) =>
@@ -300,6 +316,50 @@ export class RevisionSitios {
     const ruta = this.d.rutas.resultadoRevision(sitioId);
     await mkdir(path.dirname(ruta), { recursive: true });
     await escribirAtomico(ruta, Buffer.from(`${JSON.stringify(r, null, 2)}\n`, 'utf8'));
+  }
+
+  /** Captura la portada y las páginas con problemas (hasta el tope), como evidencia. */
+  private async capturarEvidencia(
+    sitioId: string,
+    url: string,
+    r: ResultadoRevision,
+    senal: AbortSignal,
+  ): Promise<ResultadoRevision['capturas']> {
+    const captura = this.captura;
+    if (!captura) return [];
+    let origen: string;
+    try {
+      origen = new URL(url).origin;
+    } catch {
+      return [];
+    }
+    const rutas = ['/', ...r.paginas.filter((p) => p.problemas > 0).map((p) => p.ruta)];
+    const unicas = [...new Set(rutas)].slice(0, MAX_CAPTURAS_REVISION);
+    const carpeta = this.d.rutas.capturasRevision(sitioId);
+    await rm(carpeta, { recursive: true, force: true }).catch(() => undefined);
+    await mkdir(carpeta, { recursive: true }).catch(() => undefined);
+    const capturas: ResultadoRevision['capturas'] = [];
+    for (let i = 0; i < unicas.length; i++) {
+      if (senal.aborted) break;
+      const ruta = unicas[i]!;
+      const archivo = `pagina-${i}.png`;
+      const destino = path.join(carpeta, archivo);
+      const absoluta = origen + (ruta.startsWith('/') ? ruta : '/' + ruta);
+      const ok = await captura(absoluta, destino, senal).catch(() => false);
+      if (ok) capturas.push({ titulo: ruta.slice(0, 2000), archivo });
+    }
+    return capturas;
+  }
+
+  /** Borra las capturas de evidencia de una revisión (el resultado se queda sin ellas). */
+  async borrarCapturas(sitioId: string): Promise<void> {
+    await rm(this.d.rutas.capturasRevision(sitioId), { recursive: true, force: true }).catch(
+      () => undefined,
+    );
+    const u = await this.ultimo(sitioId);
+    if (u && u.capturas.length > 0) {
+      await this.guardar(sitioId, { ...u, capturas: [] }).catch(() => undefined);
+    }
   }
 
   cancelar(sitioId: string): boolean {
