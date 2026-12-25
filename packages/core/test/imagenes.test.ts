@@ -190,6 +190,58 @@ describe('clientes de imagen (con fetch falso)', () => {
     expect(Buffer.from(r.base64, 'base64').length).toBeGreaterThan(0);
   });
 
+  it('ComfyUI corta una imagen demasiado grande con ia.respuesta_grande', async () => {
+    // Igual que el caso bueno, pero `/view` anuncia 20 MB (por encima del tope de 16 MB).
+    const fetchGrande = (async (url: string) => {
+      if (url.includes('/object_info'))
+        return new Response(
+          JSON.stringify({
+            CheckpointLoaderSimple: {
+              input: { required: { ckpt_name: [['modelo.safetensors']] } },
+            },
+          }),
+          { status: 200, headers: { 'content-type': 'application/json' } },
+        );
+      if (url.includes('/prompt'))
+        return new Response(JSON.stringify({ prompt_id: 'abc' }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        });
+      if (url.includes('/history/'))
+        return new Response(
+          JSON.stringify({
+            abc: {
+              outputs: { '9': { images: [{ filename: 'w.png', subfolder: '', type: 'output' }] } },
+            },
+          }),
+          { status: 200, headers: { 'content-type': 'application/json' } },
+        );
+      if (url.includes('/view'))
+        return new Response('x', {
+          status: 200,
+          headers: { 'content-type': 'image/png', 'content-length': String(20 * 1024 * 1024) },
+        });
+      return new Response('{}', { status: 404 });
+    }) as never;
+    await expect(clienteImagenComfyui().generar(PET, opc(fetchGrande))).rejects.toMatchObject({
+      codigo: 'ia.respuesta_grande',
+    });
+  });
+
+  it('OpenAI (edición) corta una respuesta demasiado grande con ia.respuesta_grande', async () => {
+    const grande = (async () =>
+      new Response(JSON.stringify({ data: [{ b64_json: 'x' }] }), {
+        status: 200,
+        headers: { 'content-type': 'application/json', 'content-length': String(20 * 1024 * 1024) },
+      })) as never;
+    await expect(
+      clienteImagenOpenai().generar(
+        { ...PET, base: { base64: PNG, tipo: 'image/png' } },
+        opc(grande),
+      ),
+    ).rejects.toMatchObject({ codigo: 'ia.respuesta_grande' });
+  });
+
   it('ComfyUI avisa claramente si el servidor no está en marcha', async () => {
     const caido = (async () => {
       throw new Error('ECONNREFUSED');

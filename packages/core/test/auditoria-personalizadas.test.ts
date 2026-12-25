@@ -63,6 +63,13 @@ describe('parsearRegla / serializarRegla', () => {
     expect(() => parsearRegla(md)).toThrow(ReglaMalFormada);
   });
 
+  it('rechaza una ruta con «\\» (acabaría en otro host/puerto)', () => {
+    for (const pedir of ['/\\127.0.0.1:3306/', '/\\/otro.test/', '/\\\\malo']) {
+      const md = `# Auditoría: X\nNivel: alto\nPedir: ${pedir}\nSi responde: 200\nMensaje: m`;
+      expect(() => parsearRegla(md)).toThrow(ReglaMalFormada);
+    }
+  });
+
   it('exige cabecera, condición y mensaje', () => {
     expect(() => parsearRegla('Nivel: alto\nPedir: /x\nSi responde: 200\nMensaje: m')).toThrow(
       /Auditoría/,

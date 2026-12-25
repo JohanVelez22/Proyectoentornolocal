@@ -14,6 +14,8 @@ export const instalacionesNl: TextosInstalaciones = {
     'ia.explorador_nombre': 'De modelnaam is ongeldig.',
     'ia.servidor_imagen':
       'Kan geen verbinding maken met de lokale afbeeldingsserver. Controleer of ComfyUI of Stable Diffusion WebUI draait en probeer het opnieuw.',
+    'ia.respuesta_grande':
+      'De provider gaf een te grote afbeelding terug. Probeer een kleiner formaat of een andere provider.',
     'ia.imagen_no_generada': 'De aanbieder gaf geen afbeelding terug.',
     'ia.sin_modelo_imagen':
       'Deze aanbieder heeft geen model dat afbeeldingen maakt: kies een andere of installeer er een die afbeeldingen ondersteunt.',

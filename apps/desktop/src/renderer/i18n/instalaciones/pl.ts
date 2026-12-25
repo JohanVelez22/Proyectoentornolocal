@@ -14,6 +14,8 @@ export const instalacionesPl: TextosInstalaciones = {
     'ia.explorador_nombre': 'Nazwa modelu jest nieprawidłowa.',
     'ia.servidor_imagen':
       'Nie można połączyć się z lokalnym serwerem obrazów. Upewnij się, że ComfyUI lub Stable Diffusion WebUI działa, i spróbuj ponownie.',
+    'ia.respuesta_grande':
+      'Dostawca zwrócił zbyt duży obraz. Spróbuj mniejszego rozmiaru lub innego dostawcy.',
     'ia.imagen_no_generada': 'Dostawca nie zwrócił żadnego obrazu.',
     'ia.sin_modelo_imagen':
       'Ten dostawca nie ma modelu generującego obrazy: wybierz innego lub zainstaluj taki, który je obsługuje.',

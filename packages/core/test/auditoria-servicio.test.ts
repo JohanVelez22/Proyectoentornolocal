@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { AuditoriaSeguridad } from '../src/auditoria/servicio';
+import { AuditoriaSeguridad, crearSonda } from '../src/auditoria/servicio';
 import { Rutas } from '../src/rutas';
 import type { Sitio } from '../src/tipos';
 
@@ -111,5 +111,34 @@ describe('AuditoriaSeguridad: servicio', () => {
 
   it('un proyecto desconocido falla con claridad', async () => {
     await expect(servicio().iniciar('otro', { sondas: false, capturas: false })).rejects.toThrow();
+  });
+});
+
+describe('crearSonda: nunca sale del propio sitio (anti-SSRF)', () => {
+  const senal = new AbortController().signal;
+  // `fetch` falso que responde 200 a cualquier URL (solo comprobamos la decisión de salir o no).
+  const buscar = (async () =>
+    new Response('ok', { status: 200, headers: { 'content-type': 'text/plain' } })) as typeof fetch;
+
+  it('una ruta del propio sitio sí se pide', async () => {
+    const sonda = crearSonda('http://tienda.test:8080', buscar)!;
+    const r = await sonda('/admin', { senal });
+    expect(r.fallo).toBeNull();
+    expect(r.codigo).toBe(200);
+  });
+
+  it('rechaza una ruta con «\\» que apuntaría a otro puerto local', async () => {
+    const sonda = crearSonda('http://tienda.test:8080', buscar)!;
+    expect((await sonda('/\\127.0.0.1:9/', { senal })).fallo).toBe('no_local');
+    // La variante que de verdad escapa el origen («\\\\» o «\\/») también se bloquea.
+    expect((await sonda('/\\\\127.0.0.1:9/', { senal })).fallo).toBe('no_local');
+    expect((await sonda('/\\/otro.test/', { senal })).fallo).toBe('no_local');
+  });
+
+  it('rechaza una ruta absoluta a otro puerto local (chequeo de origen)', async () => {
+    const sonda = crearSonda('http://127.0.0.1:8080', buscar)!;
+    // Una URL absoluta sin «\» (otro puerto, el de pgAdmin/MySQL): la frena el chequeo de origen.
+    expect((await sonda('http://127.0.0.1:5050/', { senal })).fallo).toBe('no_local');
+    expect((await sonda('http://127.0.0.1:3306/', { senal })).fallo).toBe('no_local');
   });
 });

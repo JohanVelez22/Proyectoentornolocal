@@ -20,10 +20,25 @@ const t = textos.p8.crearImagenes;
 const router = useRouter();
 const sitios = useSitios();
 
-type Fase = 'cargando' | 'hecha' | 'sinProveedor' | 'error';
+type Fase = 'cargando' | 'nube' | 'hecha' | 'sinProveedor' | 'error';
 const fase = ref<Fase>('cargando');
 const url = ref('');
 const msgError = ref('');
+/** Proveedor y proyecto ya resueltos, a la espera de que se acepte el aviso de la nube. */
+const pendiente = ref<{ id: string; proveedor: 'gemini' | 'openai' } | null>(null);
+
+/** Aviso de la nube aceptado para este proyecto (se recuerda; mismo texto que el panel). */
+const claveAceptado = (id: string): string => `wc-imagen-nube-aceptada:${id}`;
+function nubeAceptada(id: string): boolean {
+  try {
+    return localStorage.getItem(claveAceptado(id)) === '1';
+  } catch {
+    return false;
+  }
+}
+const nombreProveedor = (p: 'gemini' | 'openai'): string => t.proveedores[p];
+const avisoNube = (p: 'gemini' | 'openai'): string =>
+  t.avisoNube.replace('{proveedor}', nombreProveedor(p));
 
 onMounted(async () => {
   try {
@@ -34,23 +49,51 @@ onMounted(async () => {
       fase.value = 'sinProveedor';
       return;
     }
-    const im = await api().imagenes.crear({
-      sitioId: id,
-      proveedor,
-      modelo: null,
-      prompt: props.prompt,
-      tamano: 'cuadrada',
-      estilo: 'ninguno',
-      base: null,
-    });
-    const leida = await api().imagenes.leer(id, im.archivo);
-    url.value = `data:${leida.tipo};base64,${leida.base64}`;
-    fase.value = 'hecha';
+    // Gemini y OpenAI salen a la nube: la primera vez en este proyecto se pide confirmación.
+    if (!nubeAceptada(id)) {
+      pendiente.value = { id, proveedor };
+      fase.value = 'nube';
+      return;
+    }
+    await generar(id, proveedor);
   } catch (e) {
     msgError.value = mensajeDeError(e);
     fase.value = 'error';
   }
 });
+
+/** La persona acepta el aviso: se recuerda para el proyecto y se genera. */
+async function aceptarNube(): Promise<void> {
+  const p = pendiente.value;
+  if (!p) return;
+  try {
+    localStorage.setItem(claveAceptado(p.id), '1');
+  } catch {
+    /* sin localStorage: se vuelve a preguntar la próxima vez */
+  }
+  fase.value = 'cargando';
+  try {
+    await generar(p.id, p.proveedor);
+  } catch (e) {
+    msgError.value = mensajeDeError(e);
+    fase.value = 'error';
+  }
+}
+
+async function generar(id: string, proveedor: 'gemini' | 'openai'): Promise<void> {
+  const im = await api().imagenes.crear({
+    sitioId: id,
+    proveedor,
+    modelo: null,
+    prompt: props.prompt,
+    tamano: 'cuadrada',
+    estilo: 'ninguno',
+    base: null,
+  });
+  const leida = await api().imagenes.leer(id, im.archivo);
+  url.value = `data:${leida.tipo};base64,${leida.base64}`;
+  fase.value = 'hecha';
+}
 
 function abrir(): void {
   pedirHerramienta({ id: 'crearImagenes' });
@@ -64,6 +107,22 @@ function abrir(): void {
       <NSpin size="small" />
       <span>{{ t.chatGenerando }}</span>
     </div>
+
+    <template v-else-if="fase === 'nube' && pendiente">
+      <p class="gen-aviso" data-testid="gen-img-aviso-nube">
+        <NIcon :component="ColorWand" />
+        <span>{{ avisoNube(pendiente.proveedor) }}</span>
+      </p>
+      <NButton
+        size="small"
+        type="primary"
+        ghost
+        data-testid="gen-img-aceptar-nube"
+        @click="aceptarNube"
+      >
+        {{ t.chatNubeAceptar }}
+      </NButton>
+    </template>
 
     <template v-else-if="fase === 'hecha'">
       <img :src="url" :alt="props.prompt" class="gen-imagen" data-testid="gen-img-imagen" />

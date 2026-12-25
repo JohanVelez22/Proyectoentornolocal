@@ -13,6 +13,8 @@ export const instalacionesId: TextosInstalaciones = {
     'ia.explorador_nombre': 'Nama model tidak valid.',
     'ia.servidor_imagen':
       'Tidak dapat terhubung ke server gambar lokal. Pastikan ComfyUI atau Stable Diffusion WebUI berjalan lalu coba lagi.',
+    'ia.respuesta_grande':
+      'Penyedia mengembalikan gambar yang terlalu besar. Coba ukuran lebih kecil atau penyedia lain.',
     'ia.imagen_no_generada': 'Penyedia tidak mengembalikan gambar apa pun.',
     'ia.sin_modelo_imagen':
       'Penyedia ini tidak punya model yang menghasilkan gambar: pilih yang lain atau pasang yang mendukung gambar.',

@@ -15,6 +15,8 @@ export const instalacionesJa: TextosInstalaciones = {
     'ia.explorador_nombre': 'モデル名が無効です。',
     'ia.servidor_imagen':
       'ローカル画像サーバーに接続できませんでした。ComfyUI または Stable Diffusion WebUI が起動しているか確認して、もう一度お試しください。',
+    'ia.respuesta_grande':
+      'プロバイダーが返した画像が大きすぎます。小さいサイズか別のプロバイダーをお試しください。',
     'ia.imagen_no_generada': 'プロバイダーは画像を返しませんでした。',
     'ia.sin_modelo_imagen':
       'このプロバイダーには画像を生成するモデルがありません。別のものを選ぶか、画像に対応したモデルをインストールしてください。',

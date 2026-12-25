@@ -1,11 +1,59 @@
+import type { ErrorWolf } from '../errores';
 import { errorIa } from '../ia/errores';
 import { objeto, pedirJsonIa, type FetchIa } from '../ia/http';
 import {
   promptConEstilo,
+  MAX_IMAGEN_RESPUESTA,
   PIXELES_TAMANO,
   type PeticionImagen,
   type TipoProveedorImagen,
 } from './tipos';
+
+/**
+ * Lee los bytes de una respuesta de imagen sin pasar de `MAX_IMAGEN_RESPUESTA` (16 MB): si el
+ * servidor anuncia o manda más, se corta con `ia.respuesta_grande` sin cargar el resto en memoria.
+ * Protege las lecturas que NO pasan por `pedirJsonIa` (que ya acota el JSON por su cuenta): la
+ * descarga binaria de ComfyUI `/view` y los JSON de ComfyUI y de la edición de OpenAI.
+ */
+async function leerBytesAcotadoIa(res: Response, max = MAX_IMAGEN_RESPUESTA): Promise<Buffer> {
+  const grande = (): ErrorWolf =>
+    errorIa(
+      'ia.respuesta_grande',
+      { maximo: max },
+      `La respuesta pasa del máximo de ${Math.round(max / (1024 * 1024))} MB.`,
+    );
+  const anunciado = Number(res.headers.get('content-length') ?? 0);
+  if (anunciado > max) {
+    await res.body?.cancel().catch(() => undefined);
+    throw grande();
+  }
+  if (!res.body) return Buffer.alloc(0);
+  const lector = res.body.getReader();
+  const trozos: Uint8Array[] = [];
+  let total = 0;
+  try {
+    for (;;) {
+      const { done, value } = await lector.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > max) throw grande();
+      trozos.push(value);
+    }
+  } finally {
+    await lector.cancel().catch(() => undefined);
+  }
+  return Buffer.concat(trozos);
+}
+
+/** Lee JSON de una respuesta de imagen con el mismo tope; `null` si no es JSON (como `.json().catch`). */
+async function leerJsonAcotadoIa(res: Response): Promise<unknown> {
+  const texto = (await leerBytesAcotadoIa(res)).toString('utf8');
+  try {
+    return JSON.parse(texto);
+  } catch {
+    return null;
+  }
+}
 
 /** Datos que el servicio pasa al cliente tras resolver clave, URL y modelo. */
 export interface GenerarImagenOpciones {
@@ -99,7 +147,7 @@ export function clienteImagenOpenai(): ClienteImagen {
         if (r.status === 402) throw errorIa('ia.sin_saldo');
         if (r.status === 429) throw errorIa('ia.limite');
         if (!r.ok) throw errorIa('ia.respuesta_rara');
-        return leerB64Openai(objeto(await r.json().catch(() => null)));
+        return leerB64Openai(objeto(await leerJsonAcotadoIa(r)));
       }
       const d = objeto(
         await pedirJsonIa({
@@ -198,7 +246,7 @@ export function clienteImagenComfyui(): ClienteImagen {
 
       const infoR = await pedir('/object_info/CheckpointLoaderSimple');
       if (!infoR.ok) throw errorIa('ia.servidor_imagen');
-      const info = objeto(await infoR.json().catch(() => null));
+      const info = objeto(await leerJsonAcotadoIa(infoR));
       const nodo = objeto(info?.['CheckpointLoaderSimple']);
       const req = objeto(objeto(nodo?.['input'])?.['required']);
       const campo = Array.isArray(req?.['ckpt_name']) ? req!['ckpt_name'] : null;
@@ -243,7 +291,7 @@ export function clienteImagenComfyui(): ClienteImagen {
         body: JSON.stringify({ prompt: grafo, client_id: 'wolfcore' }),
       });
       if (!envioR.ok) throw errorIa('ia.servidor_imagen');
-      const envio = objeto(await envioR.json().catch(() => null));
+      const envio = objeto(await leerJsonAcotadoIa(envioR));
       const id = typeof envio?.['prompt_id'] === 'string' ? (envio['prompt_id'] as string) : null;
       if (!id) throw errorIa('ia.imagen_no_generada');
 
@@ -252,7 +300,7 @@ export function clienteImagenComfyui(): ClienteImagen {
         if (o.senal?.aborted) throw errorIa('ia.cancelado');
         const histR = await pedir(`/history/${encodeURIComponent(id)}`);
         if (histR.ok) {
-          const hist = objeto(await histR.json().catch(() => null));
+          const hist = objeto(await leerJsonAcotadoIa(histR));
           const salidas = objeto(objeto(hist?.[id])?.['outputs']);
           for (const valor of Object.values(salidas ?? {})) {
             const imgs = objeto(valor)?.['images'];
@@ -275,7 +323,7 @@ export function clienteImagenComfyui(): ClienteImagen {
       const consulta = new URLSearchParams(salida).toString();
       const vistaR = await pedir(`/view?${consulta}`);
       if (!vistaR.ok) throw errorIa('ia.imagen_no_generada');
-      const bytes = Buffer.from(await vistaR.arrayBuffer());
+      const bytes = await leerBytesAcotadoIa(vistaR);
       if (bytes.length === 0) throw errorIa('ia.imagen_no_generada');
       return { base64: bytes.toString('base64'), tipo: 'image/png' };
     },

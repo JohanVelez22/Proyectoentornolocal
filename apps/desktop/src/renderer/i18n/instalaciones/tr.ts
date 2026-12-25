@@ -13,6 +13,8 @@ export const instalacionesTr: TextosInstalaciones = {
     'ia.explorador_nombre': 'Model adı geçerli değil.',
     'ia.servidor_imagen':
       'Yerel görsel sunucusuna bağlanılamadı. ComfyUI veya Stable Diffusion WebUI’nin çalıştığından emin olup yeniden deneyin.',
+    'ia.respuesta_grande':
+      'Sağlayıcı çok büyük bir görsel döndürdü. Daha küçük bir boyut veya başka bir sağlayıcı deneyin.',
     'ia.imagen_no_generada': 'Sağlayıcı hiçbir görsel döndürmedi.',
     'ia.sin_modelo_imagen':
       'Bu sağlayıcıda görsel üreten bir model yok: başka birini seçin veya görselleri destekleyen bir model kurun.',

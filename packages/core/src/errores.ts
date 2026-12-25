@@ -1048,6 +1048,7 @@ export const PARAMETROS_ERROR = {
   'ia.url_invalida': [],
   'ia.plazo': ['segundos'],
   'ia.respuesta_rara': ['estado', 'detalle'],
+  'ia.respuesta_grande': ['maximo'],
   'ia.cancelado': [],
   'ia.sin_clave': [],
   'ia.clave_mal_formada': [],

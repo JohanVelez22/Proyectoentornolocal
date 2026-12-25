@@ -12,6 +12,7 @@ export const instalacionesHi: TextosInstalaciones = {
     'ia.explorador_nombre': 'मॉडल का नाम मान्य नहीं है।',
     'ia.servidor_imagen':
       'स्थानीय छवि सर्वर से कनेक्ट नहीं हो सका। सुनिश्चित करें कि ComfyUI या Stable Diffusion WebUI चल रहा है और फिर से प्रयास करें।',
+    'ia.respuesta_grande': 'प्रदाता ने बहुत बड़ी छवि लौटाई। छोटा आकार या कोई दूसरा प्रदाता आज़माएँ।',
     'ia.imagen_no_generada': 'प्रदाता ने कोई छवि नहीं लौटाई।',
     'ia.sin_modelo_imagen':
       'इस प्रदाता के पास छवियाँ बनाने वाला कोई मॉडल नहीं है: दूसरा चुनें या ऐसा मॉडल इंस्टॉल करें जो छवियों का समर्थन करता हो।',

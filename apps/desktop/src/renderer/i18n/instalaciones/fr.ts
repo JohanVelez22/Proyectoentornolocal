@@ -14,6 +14,8 @@ export const instalacionesFr: TextosInstalaciones = {
     'ia.explorador_nombre': 'Le nom du modèle n’est pas valide.',
     'ia.servidor_imagen':
       "Impossible de se connecter au serveur local d'images. Vérifiez que ComfyUI ou Stable Diffusion WebUI est en cours d'exécution, puis réessayez.",
+    'ia.respuesta_grande':
+      'Le fournisseur a renvoyé une image trop volumineuse. Essayez une taille plus petite ou un autre fournisseur.',
     'ia.imagen_no_generada': "Le fournisseur n'a renvoyé aucune image.",
     'ia.sin_modelo_imagen':
       "Ce fournisseur n'a aucun modèle capable de générer des images : choisissez-en un autre ou installez-en un qui les prend en charge.",

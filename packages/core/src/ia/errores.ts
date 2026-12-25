@@ -124,6 +124,8 @@ const MENSAJES: Partial<Record<CodigoError, string>> = {
     'Este proveedor no tiene ningún modelo que genere imágenes: elija otro o instale uno que las admita.',
   'ia.servidor_imagen':
     'No se pudo conectar con el servidor local de imágenes. Compruebe que ComfyUI o Stable Diffusion WebUI está en marcha y vuelva a intentarlo.',
+  'ia.respuesta_grande':
+    'El proveedor devolvió una imagen demasiado grande. Pruebe con un tamaño menor o con otro proveedor.',
 };
 
 /** ErrorWolf de IA con el mensaje en español de respaldo; `datos` nunca lleva la clave. */

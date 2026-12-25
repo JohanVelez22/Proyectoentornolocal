@@ -15,6 +15,7 @@ afterEach(() => {
   }
   document.body.replaceChildren();
   cambiarIdioma('es');
+  localStorage.clear();
   vi.restoreAllMocks();
 });
 
@@ -30,7 +31,10 @@ async function montar(opts: {
   claves?: { gemini: boolean; openai: boolean };
   crear?: (p: { sitioId: string; prompt: string }) => Promise<unknown>;
   conProyecto?: boolean;
+  /** El aviso de la nube ya aceptado para el proyecto «demo» (para probar el camino directo). */
+  nubeAceptada?: boolean;
 }) {
+  if (opts.nubeAceptada) localStorage.setItem('wc-imagen-nube-aceptada:demo', '1');
   const crear = vi.fn(
     opts.crear ??
       (async (p: { sitioId: string; prompt: string }) => ({
@@ -74,7 +78,10 @@ async function montar(opts: {
 
 describe('Generador de imágenes del Chat', () => {
   it('genera la imagen con el proveedor configurado y la muestra en línea', async () => {
-    const { crear, leer } = await montar({ claves: { gemini: true, openai: false } });
+    const { crear, leer } = await montar({
+      claves: { gemini: true, openai: false },
+      nubeAceptada: true,
+    });
     expect(crear).toHaveBeenCalledOnce();
     expect(crear.mock.calls[0]![0]).toMatchObject({
       sitioId: 'demo',
@@ -105,7 +112,28 @@ describe('Generador de imágenes del Chat', () => {
     const crear = vi.fn(async () => {
       throw new Error('No se pudo conectar con el servidor local de imágenes.');
     });
-    await montar({ claves: { gemini: true, openai: false }, crear });
+    await montar({ claves: { gemini: true, openai: false }, crear, nubeAceptada: true });
     expect(q('gen-img-error')!.textContent).toContain('servidor local');
+  });
+
+  it('la primera vez en un proyecto pide confirmar el aviso de la nube antes de generar', async () => {
+    const { crear } = await montar({ claves: { gemini: true, openai: false } });
+    // No se ha generado nada todavía: primero el aviso de la nube.
+    expect(crear).not.toHaveBeenCalled();
+    const aviso = q('gen-img-aviso-nube');
+    expect(aviso).not.toBeNull();
+    expect(aviso!.textContent).toContain('Gemini');
+    // Al aceptar, genera y lo recuerda para el proyecto.
+    (q('gen-img-aceptar-nube') as HTMLElement).click();
+    await asentar();
+    expect(crear).toHaveBeenCalledOnce();
+    expect(q('gen-img-imagen')).not.toBeNull();
+    expect(localStorage.getItem('wc-imagen-nube-aceptada:demo')).toBe('1');
+  });
+
+  it('si ya se aceptó el aviso en el proyecto, genera sin volver a preguntar', async () => {
+    const { crear } = await montar({ claves: { gemini: true, openai: false }, nubeAceptada: true });
+    expect(q('gen-img-aviso-nube')).toBeNull();
+    expect(crear).toHaveBeenCalledOnce();
   });
 });

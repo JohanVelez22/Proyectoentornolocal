@@ -95,12 +95,19 @@ async function leerReglas(carpeta: string): Promise<{ nombre: string; md: string
 }
 
 /** Una sonda GET atada al origen local del sitio: nunca sale de ese equipo. */
-function crearSonda(origen: string, buscar: typeof fetch): DepsAuditoria['sonda'] {
+export function crearSonda(origen: string, buscar: typeof fetch): DepsAuditoria['sonda'] {
   const raiz = origen.endsWith('/') ? origen : origen + '/';
+  const origenRaiz = new URL(raiz).origin;
   return async (ruta: string, o: OpcionesSonda): Promise<RespuestaSonda> => {
     try {
+      // La barra invertida la normaliza el analizador de URL como «/», así que `/\\x` o `/\/x`
+      // acabarían en otro host/puerto: se rechaza de raíz (defensa aunque el esquema ya la filtre).
+      if (ruta.includes('\\'))
+        return { codigo: null, cabeceras: {}, cuerpo: '', fallo: 'no_local' };
       const u = new URL(ruta.replace(/^\//, ''), raiz);
-      if (!esLocal(u.hostname))
+      // Nunca salir del propio sitio: mismo esquema, host Y puerto. Así una regla «.md» no puede
+      // sondar otro equipo ni otro puerto local (p. ej. 3306 de MySQL o el de pgAdmin/Docker).
+      if (u.origin !== origenRaiz || !esLocal(u.hostname))
         return { codigo: null, cabeceras: {}, cuerpo: '', fallo: 'no_local' };
       for (const [k, v] of Object.entries(o.consulta ?? {})) u.searchParams.set(k, v);
       const control = new AbortController();

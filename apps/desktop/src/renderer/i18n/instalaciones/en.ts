@@ -13,6 +13,8 @@ export const instalacionesEn: TextosInstalaciones = {
     'ia.explorador_nombre': 'The model name is not valid.',
     'ia.servidor_imagen':
       'Could not connect to the local image server. Make sure ComfyUI or Stable Diffusion WebUI is running and try again.',
+    'ia.respuesta_grande':
+      'The provider returned an image that is too large. Try a smaller size or another provider.',
     'ia.imagen_no_generada': 'The provider returned no image.',
     'ia.sin_modelo_imagen':
       'This provider has no image-generating model: choose another or install one that supports images.',

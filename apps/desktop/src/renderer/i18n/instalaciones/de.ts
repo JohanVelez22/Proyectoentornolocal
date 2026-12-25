@@ -15,6 +15,8 @@ export const instalacionesDe: TextosInstalaciones = {
     'ia.explorador_nombre': 'Der Modellname ist ungültig.',
     'ia.servidor_imagen':
       'Verbindung zum lokalen Bildserver nicht möglich. Stellen Sie sicher, dass ComfyUI oder Stable Diffusion WebUI läuft, und versuchen Sie es erneut.',
+    'ia.respuesta_grande':
+      'Der Anbieter hat ein zu großes Bild zurückgegeben. Versuchen Sie eine kleinere Größe oder einen anderen Anbieter.',
     'ia.imagen_no_generada': 'Der Anbieter hat kein Bild zurückgegeben.',
     'ia.sin_modelo_imagen':
       'Dieser Anbieter hat kein Modell, das Bilder erzeugt: Wählen Sie ein anderes oder installieren Sie eines, das Bilder unterstützt.',

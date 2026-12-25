@@ -54,6 +54,7 @@ const es = {
   avisoNube: 'Su descripción y la imagen que suba se envían a {proveedor}.',
   chatGenerando: 'Creando la imagen…',
   chatAbrir: 'Abrir en Crear imágenes',
+  chatNubeAceptar: 'Entendido, generar',
   chatSinProveedor: 'Para crear imágenes, configure antes un proveedor en «Crear imágenes».',
   chatHecha: 'Imagen creada y guardada en el proyecto.',
 };
@@ -109,6 +110,7 @@ const en: TextosCrearImagenes = {
   avisoNube: 'Your description and any image you upload are sent to {proveedor}.',
   chatGenerando: 'Creating the image…',
   chatAbrir: 'Open in Create images',
+  chatNubeAceptar: 'Got it, generate',
   chatSinProveedor: 'To create images, set up a provider first in Create images.',
   chatHecha: 'Image created and saved in the project.',
 };
@@ -163,6 +165,7 @@ const pt: TextosCrearImagenes = {
   avisoNube: 'A sua descrição e a imagem que carregar são enviadas para {proveedor}.',
   chatGenerando: 'A criar a imagem…',
   chatAbrir: 'Abrir em Criar imagens',
+  chatNubeAceptar: 'Entendi, gerar',
   chatSinProveedor: 'Para criar imagens, configure antes um provedor em «Criar imagens».',
   chatHecha: 'Imagem criada e guardada no projeto.',
 };
@@ -219,6 +222,7 @@ const fr: TextosCrearImagenes = {
   avisoNube: 'Votre description et l’image importée sont envoyées à {proveedor}.',
   chatGenerando: "Création de l'image…",
   chatAbrir: 'Ouvrir dans Créer des images',
+  chatNubeAceptar: 'Compris, générer',
   chatSinProveedor:
     "Pour créer des images, configurez d'abord un fournisseur dans « Créer des images ».",
   chatHecha: 'Image créée et enregistrée dans le projet.',
@@ -276,6 +280,7 @@ const de: TextosCrearImagenes = {
   avisoNube: 'Ihre Beschreibung und das hochgeladene Bild werden an {proveedor} gesendet.',
   chatGenerando: 'Bild wird erstellt…',
   chatAbrir: 'In Bilder erstellen öffnen',
+  chatNubeAceptar: 'Verstanden, erstellen',
   chatSinProveedor:
     'Um Bilder zu erstellen, richten Sie zuerst einen Anbieter in „Bilder erstellen“ ein.',
   chatHecha: 'Bild erstellt und im Projekt gespeichert.',
@@ -332,6 +337,7 @@ const it: TextosCrearImagenes = {
   avisoNube: 'La tua descrizione e l’immagine caricata vengono inviate a {proveedor}.',
   chatGenerando: "Creazione dell'immagine…",
   chatAbrir: 'Apri in Crea immagini',
+  chatNubeAceptar: 'Ho capito, genera',
   chatSinProveedor: 'Per creare immagini, configura prima un fornitore in «Crea immagini».',
   chatHecha: 'Immagine creata e salvata nel progetto.',
 };
@@ -388,6 +394,7 @@ const nl: TextosCrearImagenes = {
   avisoNube: 'Uw beschrijving en de geüploade afbeelding worden naar {proveedor} gestuurd.',
   chatGenerando: 'Bezig met maken…',
   chatAbrir: 'Openen in Afbeeldingen maken',
+  chatNubeAceptar: 'Begrepen, genereren',
   chatSinProveedor: 'Stel eerst een aanbieder in bij Afbeeldingen maken om afbeeldingen te maken.',
   chatHecha: 'Afbeelding gemaakt en opgeslagen in het project.',
 };
@@ -442,6 +449,7 @@ const pl: TextosCrearImagenes = {
   avisoNube: 'Twój opis i przesłany obraz są wysyłane do {proveedor}.',
   chatGenerando: 'Tworzenie obrazu…',
   chatAbrir: 'Otwórz w Tworzenie obrazów',
+  chatNubeAceptar: 'Rozumiem, generuj',
   chatSinProveedor: 'Aby tworzyć obrazy, najpierw skonfiguruj dostawcę w „Tworzenie obrazów”.',
   chatHecha: 'Obraz utworzony i zapisany w projekcie.',
 };
@@ -497,6 +505,7 @@ const ru: TextosCrearImagenes = {
   avisoNube: 'Ваше описание и загруженное изображение отправляются в {proveedor}.',
   chatGenerando: 'Создаём изображение…',
   chatAbrir: 'Открыть в «Создание изображений»',
+  chatNubeAceptar: 'Понятно, создать',
   chatSinProveedor:
     'Чтобы создавать изображения, сначала настройте провайдера в «Создании изображений».',
   chatHecha: 'Изображение создано и сохранено в проекте.',
@@ -553,6 +562,7 @@ const uk: TextosCrearImagenes = {
   avisoNube: 'Ваш опис і завантажене зображення надсилаються до {proveedor}.',
   chatGenerando: 'Створюємо зображення…',
   chatAbrir: 'Відкрити в «Створення зображень»',
+  chatNubeAceptar: 'Зрозуміло, створити',
   chatSinProveedor:
     'Щоб створювати зображення, спершу налаштуйте провайдера у «Створенні зображень».',
   chatHecha: 'Зображення створено та збережено в проєкті.',
@@ -609,6 +619,7 @@ const tr: TextosCrearImagenes = {
   avisoNube: 'Açıklamanız ve yüklediğiniz görsel {proveedor} sağlayıcısına gönderilir.',
   chatGenerando: 'Görsel oluşturuluyor…',
   chatAbrir: 'Görsel oluştur’da aç',
+  chatNubeAceptar: 'Anladım, oluştur',
   chatSinProveedor: 'Görsel oluşturmak için önce «Görsel oluştur» içinde bir sağlayıcı ayarlayın.',
   chatHecha: 'Görsel oluşturuldu ve projeye kaydedildi.',
 };
@@ -663,6 +674,7 @@ const hi: TextosCrearImagenes = {
   avisoNube: 'आपका विवरण और अपलोड की गई छवि {proveedor} को भेजी जाती है।',
   chatGenerando: 'छवि बनाई जा रही है…',
   chatAbrir: '«छवियाँ बनाएँ» में खोलें',
+  chatNubeAceptar: 'समझ गया, बनाएँ',
   chatSinProveedor: 'छवियाँ बनाने के लिए पहले «छवियाँ बनाएँ» में एक प्रदाता सेट करें।',
   chatHecha: 'छवि बनाई गई और परियोजना में सहेजी गई।',
 };
@@ -718,6 +730,7 @@ const id: TextosCrearImagenes = {
   avisoNube: 'Deskripsi Anda dan gambar yang diunggah dikirim ke {proveedor}.',
   chatGenerando: 'Membuat gambar…',
   chatAbrir: 'Buka di Buat gambar',
+  chatNubeAceptar: 'Mengerti, buat',
   chatSinProveedor: 'Untuk membuat gambar, atur dulu penyedia di «Buat gambar».',
   chatHecha: 'Gambar dibuat dan disimpan di proyek.',
 };
@@ -773,6 +786,7 @@ const ja: TextosCrearImagenes = {
   avisoNube: '説明とアップロードした画像は {proveedor} に送信されます。',
   chatGenerando: '画像を作成しています…',
   chatAbrir: '「画像を作成」で開く',
+  chatNubeAceptar: '了解、生成する',
   chatSinProveedor: '画像を作成するには、先に「画像を作成」でプロバイダーを設定してください。',
   chatHecha: '画像を作成し、プロジェクトに保存しました。',
 };
@@ -827,6 +841,7 @@ const ko: TextosCrearImagenes = {
   avisoNube: '설명과 업로드한 이미지는 {proveedor}로 전송됩니다.',
   chatGenerando: '이미지를 만드는 중…',
   chatAbrir: '«이미지 만들기»에서 열기',
+  chatNubeAceptar: '확인, 생성',
   chatSinProveedor: '이미지를 만들려면 먼저 «이미지 만들기»에서 제공자를 설정하세요.',
   chatHecha: '이미지를 만들어 프로젝트에 저장했습니다.',
 };
@@ -881,6 +896,7 @@ const zh: TextosCrearImagenes = {
   avisoNube: '您的描述和上传的图像会发送给 {proveedor}。',
   chatGenerando: '正在生成图像…',
   chatAbrir: '在「生成图像」中打开',
+  chatNubeAceptar: '明白了，生成',
   chatSinProveedor: '要生成图像，请先在「生成图像」中配置一个提供方。',
   chatHecha: '图像已生成并保存到项目。',
 };

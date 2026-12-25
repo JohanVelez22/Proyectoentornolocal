@@ -30,13 +30,20 @@ const CondicionSchema = z.discriminatedUnion('tipo', [
 ]);
 export type Condicion = z.infer<typeof CondicionSchema>;
 
-/** Una ruta local: empieza por «/» y no lleva host ni esquema (no sale del sitio). */
+/**
+ * Una ruta local: empieza por «/» y no lleva host ni esquema (no sale del sitio). Se rechaza también
+ * la barra invertida «\», porque el analizador de URL la trata como «/» y `/\otro.test/` acabaría
+ * apuntando a otro equipo o puerto (protección contra SSRF; el origen se vuelve a comprobar al sondar).
+ */
 const RutaLocal = z
   .string()
   .min(1)
   .max(2000)
   .regex(/^\/(?!\/)/, 'La ruta debe empezar por «/» y no por «//».')
-  .refine((r) => !/:\/\//.test(r) && !/[\s]/.test(r), 'La ruta no puede llevar host ni espacios.');
+  .refine(
+    (r) => !/:\/\//.test(r) && !/[\s\\]/.test(r),
+    'La ruta no puede llevar host, espacios ni «\\».',
+  );
 
 export const ReglaPersonalizadaSchema = z.object({
   nombre: z.string().min(1).max(200),

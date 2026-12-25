@@ -14,6 +14,8 @@ export const instalacionesKo: TextosInstalaciones = {
     'ia.explorador_nombre': '모델 이름이 올바르지 않습니다.',
     'ia.servidor_imagen':
       '로컬 이미지 서버에 연결할 수 없습니다. ComfyUI 또는 Stable Diffusion WebUI가 실행 중인지 확인하고 다시 시도하세요.',
+    'ia.respuesta_grande':
+      '제공자가 반환한 이미지가 너무 큽니다. 더 작은 크기나 다른 제공자를 사용해 보세요.',
     'ia.imagen_no_generada': '제공자가 이미지를 반환하지 않았습니다.',
     'ia.sin_modelo_imagen':
       '이 제공자에는 이미지를 생성하는 모델이 없습니다. 다른 제공자를 선택하거나 이미지를 지원하는 모델을 설치하세요.',

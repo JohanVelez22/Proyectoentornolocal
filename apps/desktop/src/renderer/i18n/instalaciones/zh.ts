@@ -10,6 +10,7 @@ export const instalacionesZh: TextosInstalaciones = {
     'ia.explorador_nombre': '模型名称无效。',
     'ia.servidor_imagen':
       '无法连接到本地图像服务器。请确认 ComfyUI 或 Stable Diffusion WebUI 正在运行，然后重试。',
+    'ia.respuesta_grande': '提供商返回的图片过大。请尝试更小的尺寸或其他提供商。',
     'ia.imagen_no_generada': '提供方没有返回任何图像。',
     'ia.sin_modelo_imagen': '该提供方没有可生成图像的模型：请选择其他提供方或安装支持图像的模型。',
     'ia.lmstudio_servidor_fallo': '无法启动 LM Studio 服务器（代码 {codigo}）。',
