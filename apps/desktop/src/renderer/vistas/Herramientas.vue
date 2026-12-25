@@ -23,6 +23,7 @@ import {
   DocumentText,
   GitCompare,
   Image,
+  ColorWand,
   InformationCircle,
   FingerPrint,
   Key,
@@ -121,6 +122,9 @@ const componentes: Record<Clave, Component> = {
   contrasenas: defineAsyncComponent(() => import('../componentes/herramientas/Contrasenas.vue')),
   qrWifi: defineAsyncComponent(() => import('../componentes/herramientas/QrWifi.vue')),
   imagenes: defineAsyncComponent(() => import('../componentes/herramientas/Imagenes.vue')),
+  crearImagenes: defineAsyncComponent(
+    () => import('../componentes/herramientas/CrearImagenes.vue'),
+  ),
   comprimir: defineAsyncComponent(() => import('../componentes/herramientas/Comprimir.vue')),
   areaJuego: defineAsyncComponent(() => import('../componentes/herramientas/AreaJuego.vue')),
   analizadorUrl: defineAsyncComponent(
@@ -228,6 +232,7 @@ const iconos: Record<string, Component> = {
   buscar: Search,
   contrasenas: LockClosed,
   imagenes: Image,
+  crearImagenes: ColorWand,
   comprimir: Archive,
   descomprimir: Archive,
   areaJuego: Play,

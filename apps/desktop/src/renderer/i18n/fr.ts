@@ -6230,6 +6230,7 @@ export const fr: Textos = {
       utilidadesTerminal: piezasTerminalFr.lista,
       github: r19Fr.githubFicha,
       editarIa: r19Fr.editarIaFicha,
+      crearImagenes: r19Fr.crearImagenesFicha,
       revisarProyecto: r19Fr.revisarFicha,
       saludDiscos: {
         nombre: 'Santé des disques',

@@ -13,6 +13,11 @@ export const instalacionesJa: TextosInstalaciones = {
     'ia.lmstudio_descarga_fallo':
       'LM Studio がモデルをダウンロードできませんでした(コード {codigo})。',
     'ia.explorador_nombre': 'モデル名が無効です。',
+    'ia.servidor_imagen':
+      'ローカル画像サーバーに接続できませんでした。ComfyUI または Stable Diffusion WebUI が起動しているか確認して、もう一度お試しください。',
+    'ia.imagen_no_generada': 'プロバイダーは画像を返しませんでした。',
+    'ia.sin_modelo_imagen':
+      'このプロバイダーには画像を生成するモデルがありません。別のものを選ぶか、画像に対応したモデルをインストールしてください。',
     'ia.lmstudio_servidor_fallo': 'LM Studio のサーバーを起動できませんでした（コード {codigo}）。',
     'ia.lmstudio_sin_app': 'このパソコンで LM Studio が見つかりませんでした。',
   },

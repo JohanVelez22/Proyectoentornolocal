@@ -109,6 +109,8 @@ import {
   MAX_TEXTO_TRADUCIR,
   type PeticionExplicacion,
   type PeticionTraducir,
+  PeticionImagenSchema,
+  type PeticionImagen,
   esAsistenteAgente,
   type MotorAgente,
   type PeticionAgente,
@@ -4211,6 +4213,29 @@ export function peticionExplicacion(v: unknown): PeticionExplicacion {
     if (x !== undefined) Object.assign(r, { [k]: x });
   }
   return r;
+}
+export function peticionImagen(v: unknown): PeticionImagen {
+  const r = PeticionImagenSchema.safeParse(v);
+  if (!r.success) throw argumentoChat('peticion');
+  return r.data;
+}
+export function tipoClaveImagen(v: unknown): 'gemini' | 'openai' {
+  if (v !== 'gemini' && v !== 'openai') throw argumentoChat('tipo');
+  return v;
+}
+export function idSitioImagen(v: unknown): string {
+  if (typeof v !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/.test(v))
+    throw argumentoChat('sitioId');
+  return v;
+}
+export function nombreArchivoImagen(v: unknown): string {
+  if (
+    typeof v !== 'string' ||
+    !/^[A-Za-z0-9][A-Za-z0-9._-]{0,150}\.png$/.test(v) ||
+    v.includes('..')
+  )
+    throw argumentoChat('archivo');
+  return v;
 }
 export function peticionTraducir(v: unknown): PeticionTraducir {
   const o = objetoPlano<Record<string, unknown>>(v, 'peticion');

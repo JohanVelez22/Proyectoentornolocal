@@ -803,6 +803,17 @@ if (errorCarpetaDatos !== null) {
       leer: (clave) => secretos.leer(clave as `lector:${string}`),
       guardar: (clave, valor) => secretos.guardar(clave as `lector:${string}`, valor),
     });
+    // «Crear imágenes» (1.0.1): clave de Gemini/OpenAI (imagen:<proveedor>) cifrada; los proveedores
+    // locales no usan clave. El borrado de una imagen va a la papelera del sistema.
+    n.fijarClaveImagen(async (tipo) => {
+      if (tipo !== 'gemini' && tipo !== 'openai') return null;
+      try {
+        return await secretos.leer(`imagen:${tipo}`);
+      } catch {
+        return null;
+      }
+    });
+    n.fijarPapeleraImagen((ruta) => shell.trashItem(ruta));
     // Credenciales de los túneles con nombre (tunel:<proveedor>:<túnel>): el núcleo las lee al
     // abrir el túnel (también desde el MCP) y las guarda al crearlo; nunca van al renderer.
     n.fijarSecretosTunel(() => ({

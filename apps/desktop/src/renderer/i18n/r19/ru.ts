@@ -570,6 +570,11 @@ export const r19Ru: TextosR19 = {
     recuperarAyuda: 'Отменённые изменения сохранены в копии.',
     recuperado: 'Отменённое возвращено.',
   },
+  crearImagenesFicha: {
+    nombre: 'Создание изображений',
+    descripcion:
+      'Создавайте изображения ИИ по описанию или редактируйте загруженное; через Gemini, OpenAI или локальный сервер.',
+  },
   editarIaFicha: {
     nombre: 'Изменить с ИИ',
     descripcion:

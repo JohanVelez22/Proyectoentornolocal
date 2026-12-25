@@ -72,6 +72,7 @@ export const TARJETAS_POR_SECCION: Record<SeccionHerramientas, readonly string[]
   archivos: [
     'editorPdf',
     'imagenes',
+    'crearImagenes',
     'comprimir',
     'descomprimir',
     'conversor',
@@ -159,6 +160,8 @@ export const CLAVES_TECNICAS: Readonly<Record<string, string>> = {
   descomprimir: 'zip 7z tar gz rar',
   captura: 'png gif mp4 webm screenshot',
   imagenes: 'png jpg jpeg webp ico svg avif',
+  crearImagenes:
+    'ia ai generar imagen dibujo arte gemini nano banana openai dall-e dalle stable diffusion comfyui ollama sd webui png',
   imagenATexto: 'ocr tesseract',
   vozATexto: 'whisper stt srt',
   grabadorVoz: 'audio wav ogg opus mic eq podcast',
@@ -271,6 +274,7 @@ export const HERRAMIENTAS_ANCHAS: readonly string[] = [
   'utilidadesTerminal',
   'imagenATexto',
   'vozATexto',
+  'crearImagenes',
   'saludDiscos',
   'usoDisco',
   'compartir',

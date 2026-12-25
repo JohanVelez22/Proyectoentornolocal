@@ -3077,6 +3077,7 @@ export const deExtra: TextosParciales = {
       utilidadesTerminal: piezasTerminalDe.lista,
       github: r19De.githubFicha,
       editarIa: r19De.editarIaFicha,
+      crearImagenes: r19De.crearImagenesFicha,
       revisarProyecto: r19De.revisarFicha,
       saludDiscos: {
         nombre: 'Laufwerkszustand',

@@ -13,6 +13,11 @@ export const instalacionesIt: TextosInstalaciones = {
     'ia.lmstudio_descarga_fallo':
       'LM Studio non è riuscito a scaricare il modello (codice {codigo}).',
     'ia.explorador_nombre': 'Il nome del modello non è valido.',
+    'ia.servidor_imagen':
+      'Impossibile connettersi al server locale di immagini. Verifica che ComfyUI o Stable Diffusion WebUI sia in esecuzione e riprova.',
+    'ia.imagen_no_generada': 'Il provider non ha restituito alcuna immagine.',
+    'ia.sin_modelo_imagen':
+      'Questo provider non ha nessun modello che generi immagini: scegline un altro o installane uno che le supporti.',
     'ia.lmstudio_servidor_fallo': 'Impossibile avviare il server di LM Studio (codice {codigo}).',
     'ia.lmstudio_sin_app': 'LM Studio non è stato trovato su questo computer.',
   },

@@ -12,6 +12,11 @@ export const instalacionesFr: TextosInstalaciones = {
       'La réponse du catalogue en ligne n’est pas valide ou est trop volumineuse : elle a été écartée et celui que l’application possède déjà reste utilisé.',
     'ia.lmstudio_descarga_fallo': 'LM Studio n’a pas pu télécharger le modèle (code {codigo}).',
     'ia.explorador_nombre': 'Le nom du modèle n’est pas valide.',
+    'ia.servidor_imagen':
+      'Impossible de se connecter au serveur local d\'images. Vérifiez que ComfyUI ou Stable Diffusion WebUI est en cours d\'exécution, puis réessayez.',
+    'ia.imagen_no_generada': "Le fournisseur n'a renvoyé aucune image.",
+    'ia.sin_modelo_imagen':
+      "Ce fournisseur n'a aucun modèle capable de générer des images : choisissez-en un autre ou installez-en un qui les prend en charge.",
     'ia.lmstudio_servidor_fallo': 'Impossible de démarrer le serveur de LM Studio (code {codigo}).',
     'ia.lmstudio_sin_app': 'LM Studio est introuvable sur cet ordinateur.',
   },

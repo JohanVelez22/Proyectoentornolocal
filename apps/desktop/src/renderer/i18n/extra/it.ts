@@ -2996,6 +2996,7 @@ export const itExtra: TextosParciales = {
       utilidadesTerminal: piezasTerminalIt.lista,
       github: r19It.githubFicha,
       editarIa: r19It.editarIaFicha,
+      crearImagenes: r19It.crearImagenesFicha,
       revisarProyecto: r19It.revisarFicha,
       saludDiscos: {
         nombre: 'Salute dei dischi',

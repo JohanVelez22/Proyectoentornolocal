@@ -2985,6 +2985,7 @@ export const plExtra: TextosParciales = {
       utilidadesTerminal: piezasTerminalPl.lista,
       github: r19Pl.githubFicha,
       editarIa: r19Pl.editarIaFicha,
+      crearImagenes: r19Pl.crearImagenesFicha,
       revisarProyecto: r19Pl.revisarFicha,
       saludDiscos: {
         nombre: 'Kondycja dysków',

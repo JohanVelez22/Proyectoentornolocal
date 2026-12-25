@@ -14,6 +14,7 @@ import { textosRevisarArchivo } from './revisarArchivo';
 import { textosRevisionIa } from './revisionIa';
 import { textosRevisionIaMas } from './revisionIaMas';
 import { textosTraducir } from './traducirExplicar';
+import { textosCrearImagenes } from './crearImagenes';
 import { textosHtaccess } from './htaccess';
 import { textosSql } from './sql';
 import { textosTexto } from './texto';
@@ -61,5 +62,6 @@ export function textosP8(i: IdiomaP8) {
     revisarArchivo: textosRevisarArchivo[i],
     revisionIa: { ...textosRevisionIa[i], ...textosRevisionIaMas[i] },
     traducir: textosTraducir[i],
+    crearImagenes: textosCrearImagenes[i],
   };
 }

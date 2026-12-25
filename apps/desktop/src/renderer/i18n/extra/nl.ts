@@ -3024,6 +3024,7 @@ export const nlExtra: TextosParciales = {
       utilidadesTerminal: piezasTerminalNl.lista,
       github: r19Nl.githubFicha,
       editarIa: r19Nl.editarIaFicha,
+      crearImagenes: r19Nl.crearImagenesFicha,
       revisarProyecto: r19Nl.revisarFicha,
       saludDiscos: {
         nombre: 'Schijfgezondheid',

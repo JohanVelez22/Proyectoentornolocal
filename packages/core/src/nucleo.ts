@@ -400,6 +400,8 @@ import { VhostsAuxiliares } from './nginx/auxiliares';
 import { PruebasSitios, secretosEnvProyecto } from './proyectos/pruebas';
 import { RevisionSitios, type BaseRevision } from './revision/revision';
 import { AuditoriaSeguridad } from './auditoria/servicio';
+import { ServicioImagenes } from './imagenes';
+import type { TipoProveedorImagen } from './imagenes';
 import { ServicioRecorridos } from './recorridos/servicio';
 import {
   GestorLan,
@@ -1348,6 +1350,9 @@ export class Nucleo {
   readonly pruebas: PruebasSitios;
   /** «Revisar mi proyecto»: lo recorre como un visitante y dice qué falla. */
   readonly revision: RevisionSitios;
+  readonly imagenes: ServicioImagenes;
+  private claveImagen: ((tipo: TipoProveedorImagen) => Promise<string | null>) | null = null;
+  private papeleraImagen: ((ruta: string) => Promise<void>) | null = null;
   /** «Auditar seguridad» (R20): revisa el proyecto local y su sitio en busca de fallos de seguridad. */
   readonly auditoria: AuditoriaSeguridad;
   /** «Recorridos» (R26): pruebas de recorrido funcionales contra el sitio local. */
@@ -1677,6 +1682,17 @@ export class Nucleo {
       correr: (sitio, pasos) => this.ejecutarReceta(sitio.id, { receta: pasos, suelta: true }),
       base: (sitio) => this.baseParaRevision(sitio),
       emitir: (e) => this.eventos.emit('revision:evento', e),
+    });
+    this.imagenes = new ServicioImagenes({
+      carpetaImagenes: async (sitioId) => {
+        const s = (await this.sitios.listar()).find((x) => x.id === sitioId);
+        if (!s) throw new ErrorWolf('proyectos.no_existe', 'El proyecto no existe.');
+        return path.join(s.carpeta, '.wolfcore', 'imagenes');
+      },
+      clave: async (tipo) => (this.claveImagen ? this.claveImagen(tipo) : null),
+      aPapelera: async (ruta) =>
+        this.papeleraImagen ? this.papeleraImagen(ruta) : rm(ruta, { force: true }),
+      fetchImpl: (u, i) => fetch(u, i),
     });
     this.auditoria = new AuditoriaSeguridad({
       rutas: this.rutas,
@@ -3489,6 +3505,18 @@ export class Nucleo {
     guardar(clave: string, valor: string): Promise<void>;
   }): void {
     this.bd.fijarSecretosLector(fn);
+  }
+
+  /**
+   * El proceso principal entrega la clave de cada proveedor de imágenes (de su AlmacenSecretos) y la
+   * función que manda un archivo a la papelera (`shell.trashItem`). Sin ellas, los proveedores de nube
+   * no tienen clave y el borrado cae a un borrado normal (1.0.1, «Crear imágenes»).
+   */
+  fijarClaveImagen(fn: (tipo: TipoProveedorImagen) => Promise<string | null>): void {
+    this.claveImagen = fn;
+  }
+  fijarPapeleraImagen(fn: (ruta: string) => Promise<void>): void {
+    this.papeleraImagen = fn;
   }
 
   /**

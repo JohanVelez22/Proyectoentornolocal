@@ -588,6 +588,11 @@ export const r19De: TextosR19 = {
     recuperarAyuda: 'Rückgängig gemachte Änderungen sind in einer Kopie gespeichert.',
     recuperado: 'Das Rückgängige wurde wiederhergestellt.',
   },
+  crearImagenesFicha: {
+    nombre: 'Bilder erstellen',
+    descripcion:
+      'Erzeugen Sie Bilder per KI aus einer Beschreibung oder bearbeiten Sie ein hochgeladenes; mit Gemini, OpenAI oder einem lokalen Server.',
+  },
   editarIaFicha: {
     nombre: 'Mit KI bearbeiten',
     descripcion:

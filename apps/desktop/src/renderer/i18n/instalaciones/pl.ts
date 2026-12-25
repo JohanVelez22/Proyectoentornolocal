@@ -12,6 +12,11 @@ export const instalacionesPl: TextosInstalaciones = {
       'Odpowiedź katalogu online jest nieprawidłowa lub zbyt duża: została odrzucona i nadal używany jest katalog, który aplikacja już ma.',
     'ia.lmstudio_descarga_fallo': 'LM Studio nie mogło pobrać modelu (kod {codigo}).',
     'ia.explorador_nombre': 'Nazwa modelu jest nieprawidłowa.',
+    'ia.servidor_imagen':
+      'Nie można połączyć się z lokalnym serwerem obrazów. Upewnij się, że ComfyUI lub Stable Diffusion WebUI działa, i spróbuj ponownie.',
+    'ia.imagen_no_generada': 'Dostawca nie zwrócił żadnego obrazu.',
+    'ia.sin_modelo_imagen':
+      'Ten dostawca nie ma modelu generującego obrazy: wybierz innego lub zainstaluj taki, który je obsługuje.',
     'ia.lmstudio_servidor_fallo': 'Nie udało się uruchomić serwera LM Studio (kod {codigo}).',
     'ia.lmstudio_sin_app': 'Nie znaleziono LM Studio na tym komputerze.',
   },

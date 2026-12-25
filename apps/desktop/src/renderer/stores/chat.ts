@@ -85,10 +85,12 @@ export interface AvisoNormasChat {
   conversacionId: string | null;
   /** Cuántos mensajes tenía entonces la conversación (para verlo en su sitio). */
   despuesDe: number;
-  /** Por qué contesta la ventana: normas del Chat, algo reservado, una acción o lo ya apuntado. */
-  motivo: 'normas' | 'reservado' | 'accion' | 'consulta';
+  /** Por qué contesta la ventana: normas, algo reservado, una acción, lo ya apuntado o crear una imagen. */
+  motivo: 'normas' | 'reservado' | 'accion' | 'consulta' | 'imagen';
   propuesta?: PropuestaZenPas;
   consulta?: ConsultaZenPas;
+  /** Descripción para «Crear imágenes» cuando `motivo === 'imagen'`. */
+  prompt?: string;
 }
 
 /**
@@ -328,6 +330,10 @@ export const useChat = defineStore('chat', () => {
         registrarAvisoNormas(texto, { motivo: 'consulta', consulta: e.consulta });
         return true;
       }
+      if (e?.imagen) {
+        registrarAvisoNormas(texto, { motivo: 'imagen', prompt: e.imagen });
+        return true;
+      }
     }
     return fueraDeNormas(texto);
   }
@@ -348,7 +354,9 @@ export const useChat = defineStore('chat', () => {
   }
   function registrarAvisoNormas(
     texto: string,
-    que: Pick<AvisoNormasChat, 'motivo' | 'propuesta' | 'consulta'> = { motivo: 'normas' },
+    que: Pick<AvisoNormasChat, 'motivo' | 'propuesta' | 'consulta' | 'prompt'> = {
+      motivo: 'normas',
+    },
   ): void {
     avisosNormas.value = [
       ...avisosNormas.value,

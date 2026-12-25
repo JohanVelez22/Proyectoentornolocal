@@ -2663,6 +2663,7 @@ export const zhExtra: TextosParciales = {
       utilidadesTerminal: piezasTerminalZh.lista,
       github: r19Zh.githubFicha,
       editarIa: r19Zh.editarIaFicha,
+      crearImagenes: r19Zh.crearImagenesFicha,
       revisarProyecto: r19Zh.revisarFicha,
       saludDiscos: { nombre: '磁盘健康', descripcion: '每个磁盘的状态、事件以及结论的判定方式。' },
       analizadorUrl: {

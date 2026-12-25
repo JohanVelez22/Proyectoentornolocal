@@ -97,6 +97,7 @@ describe('Herramientas desde el Chat', () => {
       accion: null,
       consulta: null,
       reservado: true,
+      imagen: null,
     });
     for (const libre of [
       'escribe una nota de agradecimiento para mi jefe',
@@ -107,7 +108,44 @@ describe('Herramientas desde el Chat', () => {
         accion: null,
         consulta: null,
         reservado: false,
+        imagen: null,
       });
+  });
+
+  it('reconoce que se pide crear una imagen en los 16 idiomas y saca solo la descripción', () => {
+    const casos: [string, string, string][] = [
+      ['es', 'créame una imagen de un zorro con gafas', 'un zorro con gafas'],
+      ['es', 'dibuja un gato naranja', 'gato naranja'],
+      ['en', 'draw a picture of a fox wearing glasses', 'a fox wearing glasses'],
+      ['en', 'create an image of a sunset over mountains', 'a sunset over mountains'],
+      ['pt', 'cria uma imagem de um gato astronauta', 'um gato astronauta'],
+      ['pt', 'desenha um cão azul', 'cão azul'],
+      ['fr', 'dessine un chat noir', 'chat noir'],
+      ['de', 'erstelle ein bild von einer katze', 'einer katze'],
+      ['de', 'zeichne einen hund', 'hund'],
+      ['it', 'crea un’immagine di un gatto', 'un gatto'],
+      ['nl', 'maak een afbeelding van een vos', 'een vos'],
+      ['pl', 'stwórz obrazek kota', 'kota'],
+      ['ru', 'создай изображение кота', 'кота'],
+      ['uk', 'створи зображення кота', 'кота'],
+      ['tr', 'bir tilki resmi oluştur', 'bir tilki'],
+      ['tr', 'turuncu bir kedi çiz', 'turuncu bir kedi'],
+      ['id', 'buat gambar rubah lucu', 'rubah lucu'],
+      ['hi', 'एक लोमड़ी की छवि बनाओ', 'एक लोमड़ी'],
+      ['ja', '犬の画像を作成して', '犬'],
+      ['ko', '고양이 이미지를 만들어 줘', '고양이'],
+      ['zh', '画一张狐狸的图片', '狐狸'],
+      ['zh', '生成一只猫的图像', '猫'],
+    ];
+    for (const [lng, frase, esperado] of casos) {
+      expect(entenderFrase(frase, ahora, zona).imagen, `${lng}: ${frase}`).toBe(esperado);
+    }
+    // Sin descripción o sin verbo de crear: no es una petición de imagen.
+    expect(entenderFrase('¿puedes generar imágenes?', ahora, zona).imagen).toBeNull();
+    expect(entenderFrase('enséñame una foto de gatos', ahora, zona).imagen).toBeNull();
+    expect(entenderFrase('what is an image?', ahora, zona).imagen).toBeNull();
+    // Una petición de imagen no deja además una consulta a las herramientas.
+    expect(entenderFrase('créame una imagen de un zorro', ahora, zona).consulta).toBeNull();
   });
 
   it('una marca a medias no llega a verse mientras escribe', () => {

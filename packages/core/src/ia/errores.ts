@@ -119,6 +119,11 @@ const MENSAJES: Partial<Record<CodigoError, string>> = {
     'La respuesta del catálogo en línea no es válida o es demasiado grande: se descartó y se sigue usando el que ya tiene la aplicación.',
   'ia.lmstudio_descarga_fallo': 'LM Studio no pudo descargar el modelo.',
   'ia.explorador_nombre': 'El nombre del modelo no es válido.',
+  'ia.imagen_no_generada': 'El proveedor no devolvió ninguna imagen.',
+  'ia.sin_modelo_imagen':
+    'Este proveedor no tiene ningún modelo que genere imágenes: elija otro o instale uno que las admita.',
+  'ia.servidor_imagen':
+    'No se pudo conectar con el servidor local de imágenes. Compruebe que ComfyUI o Stable Diffusion WebUI está en marcha y vuelva a intentarlo.',
 };
 
 /** ErrorWolf de IA con el mensaje en español de respaldo; `datos` nunca lleva la clave. */

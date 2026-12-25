@@ -12,6 +12,11 @@ export const instalacionesPt: TextosInstalaciones = {
       'A resposta do catálogo online não é válida ou é grande demais: foi descartada e continua em uso o que o aplicativo já tem.',
     'ia.lmstudio_descarga_fallo': 'O LM Studio não conseguiu baixar o modelo (código {codigo}).',
     'ia.explorador_nombre': 'O nome do modelo não é válido.',
+    'ia.servidor_imagen':
+      'Não foi possível ligar ao servidor local de imagens. Verifique se o ComfyUI ou o Stable Diffusion WebUI está em execução e tente novamente.',
+    'ia.imagen_no_generada': 'O provedor não devolveu nenhuma imagem.',
+    'ia.sin_modelo_imagen':
+      'Este provedor não tem nenhum modelo que gere imagens: escolha outro ou instale um que as suporte.',
     'ia.lmstudio_servidor_fallo':
       'Não foi possível iniciar o servidor do LM Studio (código {codigo}).',
     'ia.lmstudio_sin_app': 'O LM Studio não foi encontrado neste computador.',

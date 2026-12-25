@@ -11,6 +11,7 @@ import { textos } from '../../i18n';
 import { useLoQueHay } from '../../composables/useLoQueHay';
 import type { AvisoNormasChat } from '../../stores/chat';
 import { confirmar, descartar } from '../../utilidades/propuestas';
+import GeneradorImagenChat from './GeneradorImagenChat.vue';
 import ListaZenPas from '../ListaZenPas.vue';
 import TarjetaAccionZenPas from '../TarjetaAccionZenPas.vue';
 
@@ -32,6 +33,8 @@ const texto = computed(() => {
       return propuesta.value?.estado === 'pendiente' && parecida(propuesta.value.accion)
         ? t.yaTieneAntes
         : textos.r17.zenpas.listo;
+    case 'imagen':
+      return '';
     default:
       return t11.fueraDeNormas;
   }
@@ -46,7 +49,8 @@ async function hacer(): Promise<void> {
 <template>
   <div class="aviso-normas" role="note" data-testid="chat-aviso-normas" :data-motivo="aviso.motivo">
     <p class="aviso-pregunta">{{ aviso.pregunta }}</p>
-    <p>{{ texto }}</p>
+    <p v-if="texto">{{ texto }}</p>
+    <GeneradorImagenChat v-if="aviso.motivo === 'imagen' && aviso.prompt" :prompt="aviso.prompt" />
     <TarjetaAccionZenPas
       v-if="propuesta"
       :propuesta="propuesta"
@@ -67,6 +71,7 @@ async function hacer(): Promise<void> {
     <button
       v-else-if="
         aviso.motivo === 'consulta' ||
+        aviso.motivo === 'imagen' ||
         (propuesta && ['pendiente', 'descartada'].includes(propuesta.estado))
       "
       type="button"

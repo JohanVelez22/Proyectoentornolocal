@@ -54,6 +54,7 @@ export type IdSecreto =
   | `asciinema:${string}`
   | `ssh:${string}`
   | `ia:${string}`
+  | `imagen:${'gemini' | 'openai'}`
   | `voz:${'azure' | 'elevenlabs'}`
   | `bd:${string}`
   | `lector:${string}`
@@ -135,6 +136,8 @@ function archivoDe(id: IdSecreto): string {
   if (typeof id === 'string' && id.startsWith('ia:') && ID_PROVEEDOR_IA.test(id.slice(3))) {
     return `ia-${id.slice(3)}.bin`;
   }
+  if (id === 'imagen:gemini') return 'imagen-gemini.bin';
+  if (id === 'imagen:openai') return 'imagen-openai.bin';
   if (id === 'voz:azure') return 'voz-azure.bin';
   if (id === 'voz:elevenlabs') return 'voz-elevenlabs.bin';
   if (typeof id === 'string' && id.startsWith('bd:') && ID_SITIO_BD.test(id.slice(3))) {

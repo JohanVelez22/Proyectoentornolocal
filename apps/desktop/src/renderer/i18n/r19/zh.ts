@@ -529,6 +529,10 @@ export const r19Zh: TextosR19 = {
     recuperarAyuda: '有已撤销的更改保存在副本中。',
     recuperado: '已恢复撤销的内容。',
   },
+  crearImagenesFicha: {
+    nombre: '生成图像',
+    descripcion: '用 AI 根据描述生成图像，或编辑您上传的图像；可用 Gemini、OpenAI 或本地服务器。',
+  },
   editarIaFicha: {
     nombre: '用 AI 修改',
     descripcion: '提出对项目的修改，接受前以红绿对照查看，旁边即是实时页面。',

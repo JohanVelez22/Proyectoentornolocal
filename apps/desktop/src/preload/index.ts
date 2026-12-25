@@ -189,6 +189,14 @@ const api: ApiEntorno = {
       invocar('revision.arreglar', sitioId, arreglos, confirmado),
     resumen: () => invocar('revision.resumen'),
   },
+  imagenes: {
+    crear: (peticion) => invocar('imagenes.crear', peticion),
+    listar: (sitioId) => invocar('imagenes.listar', sitioId),
+    leer: (sitioId, archivo) => invocar('imagenes.leer', sitioId, archivo),
+    borrar: (sitioId, archivo) => invocar('imagenes.borrar', sitioId, archivo),
+    guardarClave: (tipo, clave) => invocar('imagenes.guardarClave', tipo, clave),
+    claves: () => invocar('imagenes.claves'),
+  },
   auditoria: {
     estado: (sitioId) => invocar('auditoria.estado', sitioId),
     iniciar: (sitioId, opciones) => invocar('auditoria.iniciar', sitioId, opciones),

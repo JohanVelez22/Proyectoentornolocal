@@ -204,6 +204,10 @@ import {
   peticionAgente,
   peticionExplicacion,
   peticionTraducir,
+  peticionImagen,
+  tipoClaveImagen,
+  idSitioImagen,
+  nombreArchivoImagen,
   seleccionChat,
   idSesionAgente,
   decisionAgente,
@@ -1926,6 +1930,25 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'agente.detener': (_n, s, id) => {
     s.peticionesChat.get(idPeticionChat(id))?.abort();
   },
+  // «Crear imágenes» (1.0.1): las claves de Gemini/OpenAI se guardan cifradas y nunca salen; el borrado
+  // va a la papelera (lo hace el núcleo con la función que el proceso principal le entregó).
+  'imagenes.crear': (n, _s, peticion) => n.imagenes.crear(peticionImagen(peticion)),
+  'imagenes.listar': (n, _s, sitioId) => n.imagenes.listar(idSitioImagen(sitioId)),
+  'imagenes.leer': (n, _s, sitioId, archivo) =>
+    n.imagenes.leer(idSitioImagen(sitioId), nombreArchivoImagen(archivo)),
+  'imagenes.borrar': (n, _s, sitioId, archivo) =>
+    n.imagenes.borrar(idSitioImagen(sitioId), nombreArchivoImagen(archivo)),
+  'imagenes.guardarClave': async (_n, s, tipo, clave) => {
+    const t = tipoClaveImagen(tipo);
+    const k = (typeof clave === 'string' ? clave : '').trim();
+    if (k === '') await s.secretos.borrar(`imagen:${t}`);
+    else await sinClave(k, () => s.secretos.guardar(`imagen:${t}`, k));
+    return s.secretos.estado(`imagen:${t}`);
+  },
+  'imagenes.claves': async (_n, s) => ({
+    gemini: (await s.secretos.estado('imagen:gemini')).configurada,
+    openai: (await s.secretos.estado('imagen:openai')).configurada,
+  }),
   'agente.decidir': async (n, _s, id, ruta, decision, bloques) => {
     const [sesion, r, d] = [idSesionAgente(id), rutaAgente(ruta), decisionAgente(decision)];
     const res = await n.agenteCodigo.sesiones.decidir(sesion, r, d, bloquesAgente(bloques));

@@ -6026,6 +6026,7 @@ export const en: Textos = {
       utilidadesTerminal: piezasTerminalEn.lista,
       github: r19En.githubFicha,
       editarIa: r19En.editarIaFicha,
+      crearImagenes: r19En.crearImagenesFicha,
       revisarProyecto: r19En.revisarFicha,
       saludDiscos: {
         nombre: 'Disk health',

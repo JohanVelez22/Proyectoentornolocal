@@ -2802,6 +2802,7 @@ export const hiExtra: TextosParciales = {
       utilidadesTerminal: piezasTerminalHi.lista,
       github: r19Hi.githubFicha,
       editarIa: r19Hi.editarIaFicha,
+      crearImagenes: r19Hi.crearImagenesFicha,
       revisarProyecto: r19Hi.revisarFicha,
       saludDiscos: {
         nombre: 'डिस्क की सेहत',

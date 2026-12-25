@@ -2918,6 +2918,7 @@ export const trExtra: TextosParciales = {
       utilidadesTerminal: piezasTerminalTr.lista,
       github: r19Tr.githubFicha,
       editarIa: r19Tr.editarIaFicha,
+      crearImagenes: r19Tr.crearImagenesFicha,
       revisarProyecto: r19Tr.revisarFicha,
       saludDiscos: {
         nombre: 'Disk sağlığı',

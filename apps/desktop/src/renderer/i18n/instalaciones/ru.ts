@@ -12,6 +12,11 @@ export const instalacionesRu: TextosInstalaciones = {
       'Ответ онлайн-каталога недействителен или слишком велик: он отброшен, продолжает использоваться каталог, который уже есть в приложении.',
     'ia.lmstudio_descarga_fallo': 'LM Studio не удалось скачать модель (код {codigo}).',
     'ia.explorador_nombre': 'Недопустимое название модели.',
+    'ia.servidor_imagen':
+      'Не удалось подключиться к локальному серверу изображений. Убедитесь, что ComfyUI или Stable Diffusion WebUI запущен, и повторите попытку.',
+    'ia.imagen_no_generada': 'Провайдер не вернул ни одного изображения.',
+    'ia.sin_modelo_imagen':
+      'У этого провайдера нет модели, создающей изображения: выберите другого или установите модель с их поддержкой.',
     'ia.lmstudio_servidor_fallo': 'Не удалось запустить сервер LM Studio (код {codigo}).',
     'ia.lmstudio_sin_app': 'LM Studio не найдена на этом компьютере.',
   },

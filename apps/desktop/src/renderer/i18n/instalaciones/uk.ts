@@ -11,6 +11,11 @@ export const instalacionesUk: TextosInstalaciones = {
       'Відповідь онлайн-каталогу недійсна або завелика: її відкинуто, і далі використовується каталог, який уже є в застосунку.',
     'ia.lmstudio_descarga_fallo': 'LM Studio не вдалося завантажити модель (код {codigo}).',
     'ia.explorador_nombre': 'Недійсна назва моделі.',
+    'ia.servidor_imagen':
+      'Не вдалося під’єднатися до локального сервера зображень. Переконайтеся, що ComfyUI або Stable Diffusion WebUI запущено, і повторіть спробу.',
+    'ia.imagen_no_generada': 'Провайдер не повернув жодного зображення.',
+    'ia.sin_modelo_imagen':
+      'У цього провайдера немає моделі, що створює зображення: виберіть іншого або встановіть модель із їх підтримкою.',
     'ia.lmstudio_servidor_fallo': 'Не вдалося запустити сервер LM Studio (код {codigo}).',
     'ia.lmstudio_sin_app': 'LM Studio не знайдено на цьому комп’ютері.',
   },

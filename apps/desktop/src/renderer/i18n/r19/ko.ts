@@ -564,6 +564,11 @@ export const r19Ko: TextosR19 = {
     recuperarAyuda: '되돌린 변경 사항이 사본에 보관되어 있습니다.',
     recuperado: '되돌린 내용을 복원했습니다.',
   },
+  crearImagenesFicha: {
+    nombre: '이미지 만들기',
+    descripcion:
+      '설명으로 AI 이미지를 생성하거나 올린 이미지를 편집하세요. Gemini, OpenAI 또는 로컬 서버를 사용합니다.',
+  },
   editarIaFicha: {
     nombre: 'AI로 편집',
     descripcion:

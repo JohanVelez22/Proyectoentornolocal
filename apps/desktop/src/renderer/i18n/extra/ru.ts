@@ -2952,6 +2952,7 @@ export const ruExtra: TextosParciales = {
       utilidadesTerminal: piezasTerminalRu.lista,
       github: r19Ru.githubFicha,
       editarIa: r19Ru.editarIaFicha,
+      crearImagenes: r19Ru.crearImagenesFicha,
       revisarProyecto: r19Ru.revisarFicha,
       saludDiscos: {
         nombre: 'Состояние дисков',

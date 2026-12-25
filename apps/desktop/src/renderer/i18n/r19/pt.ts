@@ -578,6 +578,11 @@ export const r19Pt: TextosR19 = {
     recuperarAyuda: 'Há alterações desfeitas guardadas numa cópia.',
     recuperado: 'O desfeito foi recuperado.',
   },
+  crearImagenesFicha: {
+    nombre: 'Criar imagens',
+    descripcion:
+      'Gere imagens com IA a partir de uma descrição, ou edite uma que você envie; com Gemini, OpenAI ou um servidor local.',
+  },
   editarIaFicha: {
     nombre: 'Editar com IA',
     descripcion:

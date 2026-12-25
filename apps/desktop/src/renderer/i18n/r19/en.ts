@@ -575,6 +575,11 @@ export const r19En: TextosR19 = {
     recuperarAyuda: 'Some undone changes are kept in a copy.',
     recuperado: 'What was undone has been restored.',
   },
+  crearImagenesFicha: {
+    nombre: 'Create images',
+    descripcion:
+      'Generate images from a description with AI, or edit one you upload; with Gemini, OpenAI or a local server.',
+  },
   editarIaFicha: {
     nombre: 'Edit with AI',
     descripcion:

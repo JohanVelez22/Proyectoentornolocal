@@ -591,6 +591,11 @@ export const r19Fr: TextosR19 = {
     recuperarAyuda: 'Des modifications annulées sont gardées dans une copie.',
     recuperado: 'L’annulé a été récupéré.',
   },
+  crearImagenesFicha: {
+    nombre: 'Créer des images',
+    descripcion:
+      "Générez des images par IA à partir d'une description, ou modifiez-en une que vous importez ; avec Gemini, OpenAI ou un serveur local.",
+  },
   editarIaFicha: {
     nombre: 'Modifier avec l’IA',
     descripcion:

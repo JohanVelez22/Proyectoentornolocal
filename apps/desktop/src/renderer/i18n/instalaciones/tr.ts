@@ -11,6 +11,11 @@ export const instalacionesTr: TextosInstalaciones = {
       'Çevrimiçi katalog yanıtı geçersiz veya çok büyük: atıldı ve uygulamada zaten bulunan katalog kullanılmaya devam ediyor.',
     'ia.lmstudio_descarga_fallo': 'LM Studio modeli indiremedi (kod {codigo}).',
     'ia.explorador_nombre': 'Model adı geçerli değil.',
+    'ia.servidor_imagen':
+      'Yerel görsel sunucusuna bağlanılamadı. ComfyUI veya Stable Diffusion WebUI’nin çalıştığından emin olup yeniden deneyin.',
+    'ia.imagen_no_generada': 'Sağlayıcı hiçbir görsel döndürmedi.',
+    'ia.sin_modelo_imagen':
+      'Bu sağlayıcıda görsel üreten bir model yok: başka birini seçin veya görselleri destekleyen bir model kurun.',
     'ia.lmstudio_servidor_fallo': 'LM Studio sunucusu başlatılamadı (kod {codigo}).',
     'ia.lmstudio_sin_app': 'LM Studio bu bilgisayarda bulunamadı.',
   },

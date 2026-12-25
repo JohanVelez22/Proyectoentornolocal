@@ -6077,6 +6077,7 @@ export const pt: Textos = {
       utilidadesTerminal: piezasTerminalPt.lista,
       github: r19Pt.githubFicha,
       editarIa: r19Pt.editarIaFicha,
+      crearImagenes: r19Pt.crearImagenesFicha,
       revisarProyecto: r19Pt.revisarFicha,
       saludDiscos: {
         nombre: 'Saúde dos discos',

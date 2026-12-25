@@ -575,6 +575,11 @@ export const r19Es = {
     recuperarAyuda: 'Hay cambios deshechos guardados en una copia.',
     recuperado: 'Se recuperó lo deshecho.',
   },
+  crearImagenesFicha: {
+    nombre: 'Crear imágenes',
+    descripcion:
+      'Genere imágenes con IA a partir de una descripción, o edite una que suba; con Gemini, OpenAI o un servidor local.',
+  },
   editarIaFicha: {
     nombre: 'Editar con IA',
     descripcion:

@@ -10,6 +10,11 @@ export const instalacionesHi: TextosInstalaciones = {
       'ऑनलाइन कैटलॉग का उत्तर मान्य नहीं है या बहुत बड़ा है: उसे हटा दिया गया और ऐप में पहले से मौजूद कैटलॉग ही इस्तेमाल हो रहा है।',
     'ia.lmstudio_descarga_fallo': 'LM Studio मॉडल डाउनलोड नहीं कर सका (कोड {codigo})।',
     'ia.explorador_nombre': 'मॉडल का नाम मान्य नहीं है।',
+    'ia.servidor_imagen':
+      'स्थानीय छवि सर्वर से कनेक्ट नहीं हो सका। सुनिश्चित करें कि ComfyUI या Stable Diffusion WebUI चल रहा है और फिर से प्रयास करें।',
+    'ia.imagen_no_generada': 'प्रदाता ने कोई छवि नहीं लौटाई।',
+    'ia.sin_modelo_imagen':
+      'इस प्रदाता के पास छवियाँ बनाने वाला कोई मॉडल नहीं है: दूसरा चुनें या ऐसा मॉडल इंस्टॉल करें जो छवियों का समर्थन करता हो।',
     'ia.lmstudio_servidor_fallo': 'LM Studio सर्वर शुरू नहीं हो सका (कोड {codigo})।',
     'ia.lmstudio_sin_app': 'इस कंप्यूटर पर LM Studio नहीं मिला।',
   },

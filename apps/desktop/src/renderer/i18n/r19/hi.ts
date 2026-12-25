@@ -548,6 +548,11 @@ export const r19Hi: TextosR19 = {
     recuperarAyuda: 'पूर्ववत किए गए बदलाव एक कॉपी में रखे हैं।',
     recuperado: 'पूर्ववत किया गया वापस आ गया।',
   },
+  crearImagenesFicha: {
+    nombre: 'छवियाँ बनाएँ',
+    descripcion:
+      'विवरण से AI द्वारा छवियाँ बनाएँ, या अपलोड की गई छवि संपादित करें; Gemini, OpenAI या स्थानीय सर्वर के साथ।',
+  },
   editarIaFicha: {
     nombre: 'AI से बदलें',
     descripcion: 'अपने प्रोजेक्ट में बदलाव माँगें और स्वीकार करने से पहले उसे लाल और हरे रंग में देखें, साथ में लाइव पेज।',

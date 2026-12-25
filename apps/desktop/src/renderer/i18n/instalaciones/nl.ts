@@ -12,6 +12,11 @@ export const instalacionesNl: TextosInstalaciones = {
       'Het antwoord van de online catalogus is ongeldig of te groot: het is genegeerd en de catalogus die de app al heeft blijft in gebruik.',
     'ia.lmstudio_descarga_fallo': 'LM Studio kon het model niet downloaden (code {codigo}).',
     'ia.explorador_nombre': 'De modelnaam is ongeldig.',
+    'ia.servidor_imagen':
+      'Kan geen verbinding maken met de lokale afbeeldingsserver. Controleer of ComfyUI of Stable Diffusion WebUI draait en probeer het opnieuw.',
+    'ia.imagen_no_generada': 'De aanbieder gaf geen afbeelding terug.',
+    'ia.sin_modelo_imagen':
+      'Deze aanbieder heeft geen model dat afbeeldingen maakt: kies een andere of installeer er een die afbeeldingen ondersteunt.',
     'ia.lmstudio_servidor_fallo':
       'De server van LM Studio kon niet worden gestart (code {codigo}).',
     'ia.lmstudio_sin_app': 'LM Studio is niet gevonden op deze computer.',

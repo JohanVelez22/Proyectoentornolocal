@@ -2926,6 +2926,7 @@ export const idExtra: TextosParciales = {
       utilidadesTerminal: piezasTerminalId.lista,
       github: r19Id.githubFicha,
       editarIa: r19Id.editarIaFicha,
+      crearImagenes: r19Id.crearImagenesFicha,
       revisarProyecto: r19Id.revisarFicha,
       saludDiscos: {
         nombre: 'Kesehatan disk',

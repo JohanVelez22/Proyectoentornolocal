@@ -571,6 +571,11 @@ export const r19Uk: TextosR19 = {
     recuperarAyuda: 'Скасовані зміни збережено в копії.',
     recuperado: 'Скасоване повернуто.',
   },
+  crearImagenesFicha: {
+    nombre: 'Створення зображень',
+    descripcion:
+      'Створюйте зображення ШІ за описом або редагуйте завантажене; через Gemini, OpenAI чи локальний сервер.',
+  },
   editarIaFicha: {
     nombre: 'Змінити з ШІ',
     descripcion:

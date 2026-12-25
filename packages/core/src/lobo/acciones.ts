@@ -30,6 +30,7 @@ export const HERRAMIENTAS_ZENPAS = [
   'descomprimir',
   'conversor',
   'imagenes',
+  'crearImagenes',
   'imagenATexto',
   'vozATexto',
   'textoAVoz',
@@ -509,4 +510,334 @@ export function accionDeFrase(frase: string, ahora: number, zona: string): Accio
     cuando = futura;
   }
   return esInstante({ tipo: 'recordatorio', titulo, cuando, repetir: rep.repetir }, ahora);
+}
+
+// ---------------------------------------------------------------- pedir una imagen (Chat, 16 idiomas)
+
+const alternativa = (xs: readonly string[]): string => xs.join('|');
+
+// Verbos de «crear/generar/hacer» que van DELANTE (lenguas latinas y cirílicas).
+const VERBOS_CREAR = [
+  'cr[eéií][ae](?:me)?',
+  'gen[eé]ra(?:me)?',
+  'gen[eé]re(?:me)?',
+  'h[aá]z(?:me)?',
+  'dise[nñ]a(?:me)?',
+  'dise[nñ]e(?:me)?',
+  'render[ií]za',
+  'renderiza',
+  'create',
+  'generate',
+  'make',
+  'design',
+  'render',
+  'gera',
+  'gere',
+  'faz',
+  'fa[çc]a',
+  'projeta',
+  'projete',
+  'cr[eé]e(?:r|z)?',
+  'g[eé]n[eè]re(?:r|z)?',
+  'fais(?:-moi)?',
+  'con[çc]ois',
+  'r[eé]alise',
+  'erstelle',
+  'erzeuge',
+  'generiere',
+  'mach(?:e)?',
+  'entwirf',
+  'gestalte',
+  'crea(?:mi)?',
+  'genera(?:mi)?',
+  'fai',
+  'fammi',
+  'progetta',
+  'maak',
+  'genereer',
+  'ontwerp',
+  'cre[eë]er',
+  'stw[oó]rz',
+  'utw[oó]rz',
+  'wygeneruj',
+  'zr[oó]b',
+  'zaprojektuj',
+  'созда[йи]',
+  'сгенерируй',
+  'сделай',
+  'створи',
+  'згенеруй',
+  'зроби',
+  'buat(?:kan|lah)?',
+  'hasilkan',
+  'rancang',
+] as const;
+
+// Verbos de «dibujar/pintar»: implican imagen aunque no se diga la palabra «imagen».
+const VERBOS_DIBUJAR = [
+  'dib[uú]ja(?:me)?',
+  'p[ií]nta(?:me)?',
+  'ilustra',
+  'draw',
+  'paint',
+  'sketch',
+  'illustrate',
+  'desenha',
+  'desenhe',
+  'pinta',
+  'ilustra',
+  'dessine(?:-moi)?',
+  'peins',
+  'illustre',
+  'zeichne(?:\\s+mir)?',
+  'male',
+  'illustriere',
+  'disegna(?:mi)?',
+  'dipingi',
+  'teken',
+  'schilder',
+  'narysuj',
+  'namaluj',
+  'нарисуй(?:\\s+мне)?',
+  'нама[лл]юй',
+  'намалюй',
+  'gambarkan',
+  'lukis',
+] as const;
+
+// Sustantivos de imagen (todos los idiomas con alfabeto latino/cirílico y algunos CJK sueltos).
+const SUST_IMAGEN = [
+  'im[aá]gen(?:es)?',
+  'im[aá]genes',
+  'foto(?:graf[ií]as?)?',
+  'fotos',
+  'ilustraci[oó]n(?:es)?',
+  'dibujos?',
+  'logos?',
+  'logotipos?',
+  '[ií]conos?',
+  'carteles?',
+  'p[oó]steres?',
+  'renders?',
+  'images?',
+  'pictures?',
+  'photos?',
+  'photographs?',
+  'illustrations?',
+  'drawings?',
+  'icons?',
+  'posters?',
+  'imagem',
+  'imagens',
+  'fotografia',
+  'ilustra[çc][aã]o',
+  'desenho',
+  'log[oó]tipo',
+  '[ií]cone',
+  'cartaz',
+  'p[oô]ster',
+  'photographie',
+  'dessin',
+  'ic[oô]ne',
+  'affiche',
+  'rendu',
+  'bild(?:er)?',
+  'foto(?:grafie)?',
+  'zeichnung',
+  'symbol',
+  'plakat',
+  'immagine',
+  'immagini',
+  'fotografia',
+  'illustrazione',
+  'disegno',
+  'icona',
+  'manifesto',
+  'afbeelding(?:en)?',
+  'illustratie',
+  'tekening',
+  'icoon',
+  'obraz(?:ek|ki)?',
+  'zdj[eę]cie',
+  'ilustracj[aę]',
+  'rysunek',
+  'ikon[aę]',
+  'plakat',
+  'изображени[ея]',
+  'картин(?:ку|ка|ы)',
+  'фото(?:графи[июя])?',
+  'иллюстраци[июя]',
+  'рисун(?:ок|ка)',
+  'логотип',
+  'иконк[уа]',
+  'постер',
+  'зображенн[яі]',
+  'картин(?:ку|ка)',
+  'фотографі[яю]',
+  'ілюстраці[яю]',
+  'малюнок',
+  'логотип',
+  'resim',
+  'resmi',
+  'g[oö]rsel',
+  'g[oö]rseli',
+  'foto[ğg]raf',
+  '[çc]izim',
+  'afi[şs]',
+  'gambar',
+  'ilustrasi',
+  'lukisan',
+  'ikon',
+] as const;
+
+const CONECTORES = [
+  'de(?:l|\\s+(?:la|los|las|el))?',
+  'con',
+  'para',
+  'que',
+  'sobre',
+  'of',
+  'for',
+  'with',
+  'that',
+  'about',
+  'showing',
+  'depicting',
+  'do',
+  'da',
+  'com',
+  'du',
+  'des',
+  "d['’]",
+  'avec',
+  'sur',
+  'qui',
+  'repr[eé]sentant',
+  'von',
+  'vom',
+  'mit',
+  'f[uü]r',
+  '[uü]ber',
+  'di',
+  'della',
+  'del',
+  'su',
+  'che',
+  'van',
+  'met',
+  'voor',
+  'over',
+  'przedstawiaj[aą]cy',
+  'z',
+  'dla',
+  'o',
+  'с',
+  'для',
+  'про',
+  'о',
+  'изображающ(?:ую|ий|ее)',
+  'з',
+  'для',
+  'про',
+  'tentang',
+  'dengan',
+  'dari',
+  'bergambar',
+] as const;
+
+const ARTICULOS = [
+  'una?',
+  'unos',
+  'unas',
+  'el',
+  'la',
+  'los',
+  'las',
+  'lo',
+  'an?',
+  'the',
+  'some',
+  'uma?',
+  'uns',
+  'umas',
+  'une',
+  'des',
+  'le',
+  'les',
+  'eine?',
+  'einen',
+  'der',
+  'die',
+  'das',
+  'dei',
+  'degli',
+  "un['’]",
+  'een',
+  'de',
+  'het',
+  'sebuah',
+  'suatu',
+  'satu',
+  'bir',
+] as const;
+
+// Para el patrón con sustantivo vale cualquier verbo (crear o dibujar); el de «solo dibujar» usa D.
+const V = alternativa([...VERBOS_CREAR, ...VERBOS_DIBUJAR]);
+const D = alternativa(VERBOS_DIBUJAR);
+const N = alternativa(SUST_IMAGEN);
+const C = alternativa(CONECTORES);
+const A = alternativa(ARTICULOS);
+
+// Cada patrón deja la DESCRIPCIÓN en el grupo 1. El orden importa: primero los específicos (CJK,
+// hindi, turco), que son SOV o con partículas, y al final los de verbo-delante (latín/cirílico).
+const PATRONES_IMAGEN: readonly RegExp[] = [
+  // Japonés: «<desc>の画像を作成して».
+  /^(.+?)(?:の)?\s*(?:画像|写真|イラスト|絵|ロゴ|アイコン|ポスター)\s*(?:を)?\s*(?:作成|作っ|作り|作れ|描い|描け|生成|えがい|書い)/u,
+  // Coreano: «<desc> 이미지를 만들어 줘», «<desc> 그려 줘».
+  /^(.+?)\s*(?:이미지|사진|일러스트|그림|로고|아이콘|포스터)\s*(?:를|을)?\s*(?:만들|그려|생성|제작|그림)/u,
+  /^(.+?)\s*(?:그려|그려줘|그려\s*줘|그려주세요)\s*$/u,
+  // Chino: «画一张<desc>的图片», «生成<desc>的图».
+  /(?:画|畫|绘制|繪製|生成|创建|創建|制作|製作|设计|設計|做)\s*(?:一[张張幅个個只隻]?)?\s*(.+?)(?:的)?\s*(?:图片|圖片|图像|圖像|照片|插图|插畫|画作|图|圖|标志|標誌|图标|圖示|海报|海報)/u,
+  // Hindi (SOV): «एक लोमड़ी की छवि बनाओ».
+  /^(.+?)\s*(?:की|का|के)?\s*(?:छवि|तस्वीर|फ़ोटो|फोटो|चित्र|लोगो|आइकन|पोस्टर)\s+(?:बना|बनाओ|बनाइए|बनाएं|बनाकर|जनरेट)/u,
+  // Turco (SOV): «... resmi/görseli oluştur / çiz».
+  new RegExp(
+    '^(.+?)\\s+(?:resim|resmi|resmini|g[oö]rsel(?:i|ini)?|foto[ğg]raf[ıi]?|[çc]izim(?:ini)?|logo(?:su|sunu)?|afi[şs]|poster)\\s+(?:' +
+      '(?:olu[şs]tur|[uü]ret|yap|[çc]iz|tasarla|resmet|[çc]izdir)\\w*)',
+    'iu',
+  ),
+  new RegExp('^(.+?)\\s+(?:[çc]iz|resmet)\\w*\\s*$', 'iu'),
+  // Verbo-delante + (artículo elidido pegado, p. ej. «un'immagine»)? + sustantivo + (conector)? + desc.
+  new RegExp(
+    '^(?:' +
+      V +
+      ")(?:\\s+\\S{1,15}){0,2}?\\s+(?:\\S{1,6}['’])?(?:" +
+      N +
+      ')(?:\\s+(?:' +
+      C +
+      '))?\\s+(.+)$',
+    'iu',
+  ),
+  // Verbo de dibujar/pintar (ya implica imagen) + (artículo)? + descripción.
+  new RegExp('^(?:' + D + ')(?:\\s+(?:' + A + '))?\\s+(.+)$', 'iu'),
+];
+
+/**
+ * Si la frase pide crear una imagen («créame una imagen de un zorro», «draw a fox», «犬の画像を作って»),
+ * devuelve SOLO la descripción para el modelo de imágenes; si no, `null`. No usa ningún modelo. Cubre
+ * los 16 idiomas base; en el resto, la petición pasa al modelo del Chat como una frase normal.
+ */
+export function imagenDeFrase(frase: string): string | null {
+  const t = limpio(frase.normalize('NFC'))
+    .replace(/[¿?¡!。．.！？]+$/gu, '')
+    .trim();
+  if (t === '' || t.length > 400) return null;
+  for (const p of PATRONES_IMAGEN) {
+    const desc = p.exec(t)?.[1]?.trim();
+    // Un solo carácter vale en chino/japonés/coreano («犬», «猫»); en el resto se piden al menos dos.
+    const vale =
+      desc && (desc.length >= 2 || /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(desc));
+    if (vale) return desc.slice(0, 300);
+  }
+  return null;
 }

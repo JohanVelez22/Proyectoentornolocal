@@ -12,6 +12,11 @@ export const instalacionesKo: TextosInstalaciones = {
       '온라인 카탈로그의 응답이 올바르지 않거나 너무 커서 폐기했습니다. 앱에 이미 있는 카탈로그를 계속 사용합니다.',
     'ia.lmstudio_descarga_fallo': 'LM Studio가 모델을 다운로드하지 못했습니다(코드 {codigo}).',
     'ia.explorador_nombre': '모델 이름이 올바르지 않습니다.',
+    'ia.servidor_imagen':
+      '로컬 이미지 서버에 연결할 수 없습니다. ComfyUI 또는 Stable Diffusion WebUI가 실행 중인지 확인하고 다시 시도하세요.',
+    'ia.imagen_no_generada': '제공자가 이미지를 반환하지 않았습니다.',
+    'ia.sin_modelo_imagen':
+      '이 제공자에는 이미지를 생성하는 모델이 없습니다. 다른 제공자를 선택하거나 이미지를 지원하는 모델을 설치하세요.',
     'ia.lmstudio_servidor_fallo': 'LM Studio 서버를 시작할 수 없습니다(코드 {codigo}).',
     'ia.lmstudio_sin_app': '이 컴퓨터에서 LM Studio를 찾을 수 없습니다.',
   },

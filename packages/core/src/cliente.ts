@@ -138,6 +138,18 @@ export {
   type TipoImagenChat,
 } from './chat/limites';
 export * from './chat/limitesDocumentos';
+export {
+  ESTILOS_IMAGEN,
+  IMAGEN_CON_CLAVE,
+  TAMANOS_IMAGEN,
+  TIPOS_IMAGEN,
+  type EstiloImagen,
+  type ImagenBase,
+  type ImagenGenerada,
+  type PeticionImagen,
+  type TamanoImagen,
+  type TipoProveedorImagen,
+} from './imagenes/tipos';
 export { cabeceraCodigo, tablasACsv } from './chat/archivos';
 export { nombrarBloquePedido } from './chat/archivoPedido';
 export { preguntaReservada } from './lobo/reservado';

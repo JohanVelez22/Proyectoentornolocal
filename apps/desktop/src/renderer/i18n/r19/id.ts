@@ -572,6 +572,11 @@ export const r19Id: TextosR19 = {
     recuperarAyuda: 'Ada perubahan yang diurungkan dan disimpan dalam salinan.',
     recuperado: 'Yang diurungkan telah dipulihkan.',
   },
+  crearImagenesFicha: {
+    nombre: 'Buat gambar',
+    descripcion:
+      'Hasilkan gambar dengan AI dari deskripsi, atau edit gambar yang Anda unggah; dengan Gemini, OpenAI, atau server lokal.',
+  },
   editarIaFicha: {
     nombre: 'Edit dengan AI',
     descripcion:

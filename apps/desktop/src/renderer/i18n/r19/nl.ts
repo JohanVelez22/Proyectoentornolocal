@@ -585,6 +585,11 @@ export const r19Nl: TextosR19 = {
     recuperarAyuda: 'Er zijn ongedaan gemaakte wijzigingen bewaard in een kopie.',
     recuperado: 'Het ongedane is hersteld.',
   },
+  crearImagenesFicha: {
+    nombre: 'Afbeeldingen maken',
+    descripcion:
+      'Genereer met AI afbeeldingen uit een beschrijving, of bewerk er een die u uploadt; met Gemini, OpenAI of een lokale server.',
+  },
   editarIaFicha: {
     nombre: 'Bewerken met AI',
     descripcion:

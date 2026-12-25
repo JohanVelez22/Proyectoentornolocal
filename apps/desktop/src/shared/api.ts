@@ -177,6 +177,8 @@ import type {
   SesionPublicaAgente,
   TurnoAgente,
   ResultadoRevision,
+  PeticionImagen,
+  ImagenGenerada,
   IdMaquinaVirtual,
   IdDesechable,
   EstadoDesechables,
@@ -910,6 +912,8 @@ export type {
   SesionPublicaAgente,
   TurnoAgente,
   ResultadoRevision,
+  PeticionImagen,
+  ImagenGenerada,
   TipoHallazgo,
   DisponibilidadSandbox,
   EstadoSandboxGuiado,
@@ -1928,6 +1932,23 @@ export interface ApiEntorno {
       confirmado: true,
     ): Promise<ResultadoArreglo>;
     resumen(): Promise<ResumenRevision[]>;
+  };
+  /**
+   * «Crear imágenes» (1.0.1): genera imágenes con Gemini (Nano Banana), OpenAI, un servidor local de
+   * ComfyUI / Stable Diffusion WebUI, o un modelo de Ollama que las admita. Las claves de nube se
+   * guardan cifradas en el proceso principal y nunca llegan aquí; las imágenes se guardan en la
+   * carpeta del proyecto y el historial vive con ellas. Borrar manda el archivo a la papelera.
+   */
+  imagenes: {
+    crear(peticion: PeticionImagen): Promise<ImagenGenerada>;
+    listar(sitioId: string): Promise<ImagenGenerada[]>;
+    /** El PNG de una imagen del historial en base64, para enseñarla. */
+    leer(sitioId: string, archivo: string): Promise<{ base64: string; tipo: string }>;
+    borrar(sitioId: string, archivo: string): Promise<void>;
+    /** Guarda (o borra, con cadena vacía) la clave de un proveedor de nube. */
+    guardarClave(tipo: 'gemini' | 'openai', clave: string): Promise<EstadoClaveIa>;
+    /** Qué proveedores de nube tienen clave guardada. */
+    claves(): Promise<{ gemini: boolean; openai: boolean }>;
   };
   /**
    * «Auditar seguridad» (R20): revisa un proyecto LOCAL en busca de fallos de seguridad conocidos.
@@ -5364,6 +5385,12 @@ export const RUTAS_IPC = [
   'revision.borrarCapturas',
   'revision.arreglar',
   'revision.resumen',
+  'imagenes.crear',
+  'imagenes.listar',
+  'imagenes.leer',
+  'imagenes.borrar',
+  'imagenes.guardarClave',
+  'imagenes.claves',
   'auditoria.estado',
   'auditoria.iniciar',
   'auditoria.progreso',

@@ -57,6 +57,7 @@ describe('Herramientas por secciones (D38a)', () => {
       archivos: [
         'editorPdf',
         'imagenes',
+        'crearImagenes',
         'comprimir',
         'descomprimir',
         'conversor',

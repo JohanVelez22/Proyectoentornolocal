@@ -571,6 +571,11 @@ export const r19Tr: TextosR19 = {
     recuperarAyuda: 'Geri alınan değişiklikler bir kopyada saklanıyor.',
     recuperado: 'Geri alınan kurtarıldı.',
   },
+  crearImagenesFicha: {
+    nombre: 'Görsel oluştur',
+    descripcion:
+      'Bir açıklamadan yapay zekâ ile görsel üretin ya da yüklediğiniz bir görseli düzenleyin; Gemini, OpenAI veya yerel bir sunucuyla.',
+  },
   editarIaFicha: {
     nombre: 'YZ ile düzenle',
     descripcion:

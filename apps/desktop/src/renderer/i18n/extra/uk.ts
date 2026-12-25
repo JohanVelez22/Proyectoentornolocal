@@ -2949,6 +2949,7 @@ export const ukExtra: TextosParciales = {
       utilidadesTerminal: piezasTerminalUk.lista,
       github: r19Uk.githubFicha,
       editarIa: r19Uk.editarIaFicha,
+      crearImagenes: r19Uk.crearImagenesFicha,
       revisarProyecto: r19Uk.revisarFicha,
       saludDiscos: {
         nombre: 'Стан дисків',

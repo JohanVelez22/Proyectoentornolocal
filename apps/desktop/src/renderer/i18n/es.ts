@@ -6073,6 +6073,7 @@ export const es = {
       utilidadesTerminal: piezasTerminalEs.lista,
       github: r19Es.githubFicha,
       editarIa: r19Es.editarIaFicha,
+      crearImagenes: r19Es.crearImagenesFicha,
       revisarProyecto: r19Es.revisarFicha,
       saludDiscos: {
         nombre: 'Salud de discos',

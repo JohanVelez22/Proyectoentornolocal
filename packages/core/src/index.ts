@@ -282,6 +282,7 @@ export * from './ia/transcripcionIa';
 export * from './lobo/asistente';
 export {
   HERRAMIENTAS_ZENPAS,
+  imagenDeFrase,
   type AccionZenPas,
   type HerramientaZenPas,
   type OperacionServicio,
@@ -382,6 +383,7 @@ export * from './git/publicarGithub';
 export * from './git/guardarGit';
 export * from './git/unionGit';
 export * from './agenteCodigo';
+export * from './imagenes';
 export * from './monitor/metricas';
 export * from './monitor/registros';
 export * from './herramientas/puertos';

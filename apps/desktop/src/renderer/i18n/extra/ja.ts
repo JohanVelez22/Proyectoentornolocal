@@ -2966,6 +2966,7 @@ export const jaExtra: TextosParciales = {
       utilidadesTerminal: piezasTerminalJa.lista,
       github: r19Ja.githubFicha,
       editarIa: r19Ja.editarIaFicha,
+      crearImagenes: r19Ja.crearImagenesFicha,
       revisarProyecto: r19Ja.revisarFicha,
       saludDiscos: {
         nombre: 'ディスクの状態',

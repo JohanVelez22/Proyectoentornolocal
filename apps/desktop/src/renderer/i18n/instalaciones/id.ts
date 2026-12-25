@@ -11,6 +11,11 @@ export const instalacionesId: TextosInstalaciones = {
       'Respons katalog daring tidak valid atau terlalu besar: dibuang dan katalog yang sudah ada di aplikasi tetap digunakan.',
     'ia.lmstudio_descarga_fallo': 'LM Studio tidak dapat mengunduh model (kode {codigo}).',
     'ia.explorador_nombre': 'Nama model tidak valid.',
+    'ia.servidor_imagen':
+      'Tidak dapat terhubung ke server gambar lokal. Pastikan ComfyUI atau Stable Diffusion WebUI berjalan lalu coba lagi.',
+    'ia.imagen_no_generada': 'Penyedia tidak mengembalikan gambar apa pun.',
+    'ia.sin_modelo_imagen':
+      'Penyedia ini tidak punya model yang menghasilkan gambar: pilih yang lain atau pasang yang mendukung gambar.',
     'ia.lmstudio_servidor_fallo': 'Server LM Studio tidak dapat dijalankan (kode {codigo}).',
     'ia.lmstudio_sin_app': 'LM Studio tidak ditemukan di komputer ini.',
   },

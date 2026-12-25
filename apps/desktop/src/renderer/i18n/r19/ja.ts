@@ -573,6 +573,11 @@ export const r19Ja: TextosR19 = {
     recuperarAyuda: '元に戻した変更がコピーに保存されています。',
     recuperado: '元に戻したものを復元しました。',
   },
+  crearImagenesFicha: {
+    nombre: '画像を作成',
+    descripcion:
+      '説明からAIで画像を生成したり、アップロードした画像を編集したりできます。Gemini、OpenAI、ローカルサーバーに対応。',
+  },
   editarIaFicha: {
     nombre: 'AI で編集',
     descripcion:

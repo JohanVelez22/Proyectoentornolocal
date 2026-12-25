@@ -11,6 +11,11 @@ export const instalacionesEn: TextosInstalaciones = {
       'The online catalog response is not valid or is too large: it was discarded and the one the app already has is still in use.',
     'ia.lmstudio_descarga_fallo': 'LM Studio could not download the model (code {codigo}).',
     'ia.explorador_nombre': 'The model name is not valid.',
+    'ia.servidor_imagen':
+      'Could not connect to the local image server. Make sure ComfyUI or Stable Diffusion WebUI is running and try again.',
+    'ia.imagen_no_generada': 'The provider returned no image.',
+    'ia.sin_modelo_imagen':
+      'This provider has no image-generating model: choose another or install one that supports images.',
     'ia.lmstudio_servidor_fallo': 'The LM Studio server could not be started (code {codigo}).',
     'ia.lmstudio_sin_app': 'LM Studio was not found on this computer.',
   },

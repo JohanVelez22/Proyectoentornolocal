@@ -2,7 +2,7 @@
  * Antes de repetir (17-dic): ¿ya existe lo que Zen-Pas propone crear? Y «¿qué recordatorios
  * tengo?», contestado con lo que hay en el equipo, sin modelo y sin que la agenda salga de aquí.
  */
-import { accionDeFrase, type AccionZenPas } from './acciones';
+import { accionDeFrase, imagenDeFrase, type AccionZenPas } from './acciones';
 import { normalizarCharla } from './conversacion';
 import { preguntaReservada } from './reservado';
 
@@ -154,6 +154,8 @@ export interface FraseEntendida {
   consulta: ConsultaZenPas | null;
   /** Pregunta cómo está hecho el programa. */
   reservado: boolean;
+  /** Descripción de la imagen que se pide crear («crea una imagen de…»), o null. */
+  imagen: string | null;
 }
 
 /**
@@ -170,5 +172,11 @@ export function entenderFrase(frase: string, ahora: number, zona: string): Frase
     )
       ? null
       : a;
-  return { accion, consulta: accion || reservado ? null : consultaDeFrase(frase), reservado };
+  const imagen = accion || reservado ? null : imagenDeFrase(frase);
+  return {
+    accion,
+    consulta: accion || reservado || imagen ? null : consultaDeFrase(frase),
+    reservado,
+    imagen,
+  };
 }

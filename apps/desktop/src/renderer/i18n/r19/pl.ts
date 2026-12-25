@@ -578,6 +578,11 @@ export const r19Pl: TextosR19 = {
     recuperarAyuda: 'Cofnięte zmiany są zapisane w kopii.',
     recuperado: 'Odzyskano cofnięte zmiany.',
   },
+  crearImagenesFicha: {
+    nombre: 'Tworzenie obrazów',
+    descripcion:
+      'Generuj obrazy przez SI na podstawie opisu lub edytuj przesłany; z Gemini, OpenAI lub serwerem lokalnym.',
+  },
   editarIaFicha: {
     nombre: 'Edytuj z AI',
     descripcion:
