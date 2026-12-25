@@ -3,6 +3,7 @@ import type { TextosR26 } from './es';
 
 export const r26Uk: TextosR26 = {
   recorridos: {
+    noMientrasCorre: 'Не можна видалити, поки виконується сценарій.',
     paraguas: {
       titulo: 'Перевірити проєкт',
       funcionamiento: 'Робота',

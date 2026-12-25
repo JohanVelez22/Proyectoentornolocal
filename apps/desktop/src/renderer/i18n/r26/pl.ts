@@ -3,6 +3,7 @@ import type { TextosR26 } from './es';
 
 export const r26Pl: TextosR26 = {
   recorridos: {
+    noMientrasCorre: 'Nie można usunąć, gdy przebieg jest uruchomiony.',
     paraguas: {
       titulo: 'Sprawdź projekt',
       funcionamiento: 'Działanie',

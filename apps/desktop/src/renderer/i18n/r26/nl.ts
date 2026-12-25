@@ -3,6 +3,7 @@ import type { TextosR26 } from './es';
 
 export const r26Nl: TextosR26 = {
   recorridos: {
+    noMientrasCorre: 'Verwijderen kan niet terwijl een doorloop loopt.',
     paraguas: {
       titulo: 'Project nakijken',
       funcionamiento: 'Werking',

@@ -3,6 +3,7 @@ import type { TextosR26 } from './es';
 
 export const r26Fr: TextosR26 = {
   recorridos: {
+    noMientrasCorre: "Impossible de supprimer pendant l'exécution d'un parcours.",
     paraguas: {
       titulo: 'Vérifier le projet',
       funcionamiento: 'Fonctionnement',

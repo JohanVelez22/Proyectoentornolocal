@@ -3,6 +3,7 @@ import type { TextosR26 } from './es';
 
 export const r26It: TextosR26 = {
   recorridos: {
+    noMientrasCorre: 'Non puoi eliminare mentre un percorso è in esecuzione.',
     paraguas: {
       titulo: 'Controlla progetto',
       funcionamiento: 'Funzionamento',

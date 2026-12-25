@@ -3,6 +3,7 @@ import type { TextosR26 } from './es';
 
 export const r26Zh: TextosR26 = {
   recorridos: {
+    noMientrasCorre: '流程运行时无法删除。',
     paraguas: {
       titulo: '检查项目',
       funcionamiento: '功能',

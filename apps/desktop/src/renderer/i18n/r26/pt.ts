@@ -3,6 +3,7 @@ import type { TextosR26 } from './es';
 
 export const r26Pt: TextosR26 = {
   recorridos: {
+    noMientrasCorre: 'Não é possível apagar enquanto um percurso está em execução.',
     paraguas: {
       titulo: 'Revisar projeto',
       funcionamiento: 'Funcionamento',

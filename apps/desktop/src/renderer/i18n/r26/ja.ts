@@ -3,6 +3,7 @@ import type { TextosR26 } from './es';
 
 export const r26Ja: TextosR26 = {
   recorridos: {
+    noMientrasCorre: '実行中は削除できません。',
     paraguas: {
       titulo: 'プロジェクトを確認',
       funcionamiento: '動作',

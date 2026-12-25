@@ -3,6 +3,7 @@ import type { TextosR26 } from './es';
 
 export const r26En: TextosR26 = {
   recorridos: {
+    noMientrasCorre: "You can't delete while a walkthrough is running.",
     paraguas: {
       titulo: 'Review project',
       funcionamiento: 'Functionality',
@@ -27,7 +28,7 @@ export const r26En: TextosR26 = {
     ia: {
       describe: 'Describe in plain language the walkthrough you want to test',
       marcador:
-        'For example: go to /login, type the email and password, click «Sign in» and check that «Dashboard» appears.',
+        'For example: go to /login, type the email and password, click "Sign in" and check that "Dashboard" appears.',
       generar: 'Generate walkthrough',
       generado: 'Walkthrough generated. Review it and try it.',
       errorGenerar: 'Could not generate a walkthrough. Try describing it in more detail.',

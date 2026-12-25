@@ -3,6 +3,7 @@ import type { TextosR26 } from './es';
 
 export const r26Ko: TextosR26 = {
   recorridos: {
+    noMientrasCorre: '실행 중에는 삭제할 수 없습니다.',
     paraguas: {
       titulo: '프로젝트 점검',
       funcionamiento: '작동',

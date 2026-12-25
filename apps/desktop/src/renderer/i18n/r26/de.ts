@@ -3,6 +3,7 @@ import type { TextosR26 } from './es';
 
 export const r26De: TextosR26 = {
   recorridos: {
+    noMientrasCorre: 'Löschen ist nicht möglich, während ein Ablauf läuft.',
     paraguas: {
       titulo: 'Projekt prüfen',
       funcionamiento: 'Funktion',

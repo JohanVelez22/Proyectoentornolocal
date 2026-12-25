@@ -3,6 +3,7 @@ import type { TextosR26 } from './es';
 
 export const r26Id: TextosR26 = {
   recorridos: {
+    noMientrasCorre: 'Tidak bisa menghapus saat alur berjalan.',
     paraguas: {
       titulo: 'Periksa proyek',
       funcionamiento: 'Fungsi',

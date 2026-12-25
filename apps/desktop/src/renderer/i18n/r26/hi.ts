@@ -3,6 +3,7 @@ import type { TextosR26 } from './es';
 
 export const r26Hi: TextosR26 = {
   recorridos: {
+    noMientrasCorre: 'जब कोई प्रवाह चल रहा हो तो हटाया नहीं जा सकता।',
     paraguas: {
       titulo: 'प्रोजेक्ट जाँचें',
       funcionamiento: 'कार्यप्रणाली',

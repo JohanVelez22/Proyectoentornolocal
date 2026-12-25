@@ -3,6 +3,7 @@ import type { TextosR26 } from './es';
 
 export const r26Tr: TextosR26 = {
   recorridos: {
+    noMientrasCorre: 'Bir akış çalışırken silemezsiniz.',
     paraguas: {
       titulo: 'Projeyi denetle',
       funcionamiento: 'İşleyiş',

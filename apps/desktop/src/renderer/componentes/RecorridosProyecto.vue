@@ -35,6 +35,7 @@ import {
   seleccionVigente,
   type SeleccionModeloIa,
 } from '../utilidades/selectorModelo';
+import BotonConMotivo from './comun/BotonConMotivo.vue';
 import DialogoNubeChat from './chat/DialogoNubeChat.vue';
 import SelectorModeloIa from './SelectorModeloIa.vue';
 
@@ -345,6 +346,8 @@ function cerrar(): void {
       <div class="botonera">
         <NButton
           size="small"
+          type="primary"
+          ghost
           :disabled="corriendo || !lista.length || lista.every((r) => r.error)"
           :loading="ocupado('correr-todos')"
           data-testid="recorridos-correr-todos"
@@ -357,6 +360,28 @@ function cerrar(): void {
         </NButton>
         <NButton
           size="small"
+          type="success"
+          ghost
+          :disabled="corriendo || panelIa"
+          :loading="enCursoIa !== null"
+          data-testid="recorridos-generar-ia"
+          @click="abrirGenerar"
+        >
+          <template #icon
+            ><NIcon><SparklesOutline /></NIcon
+          ></template>
+          {{ t.generarIa }}
+        </NButton>
+        <NButton size="small" type="info" ghost @click="proximamente">
+          <template #icon
+            ><NIcon><FlaskOutline /></NIcon
+          ></template>
+          {{ t.probarIa }}
+        </NButton>
+        <NButton
+          size="small"
+          type="success"
+          ghost
           :disabled="corriendo"
           :loading="ocupado('nuevo')"
           data-testid="recorridos-nuevo"
@@ -368,27 +393,9 @@ function cerrar(): void {
           {{ t.nuevo }}
         </NButton>
         <NButton
-          size="small"
-          ghost
-          :disabled="corriendo || panelIa"
-          data-testid="recorridos-generar-ia"
-          @click="abrirGenerar"
-        >
-          <template #icon
-            ><NIcon><SparklesOutline /></NIcon
-          ></template>
-          {{ t.generarIa }}
-        </NButton>
-        <NButton size="small" ghost :disabled="corriendo" @click="proximamente">
-          <template #icon
-            ><NIcon><FlaskOutline /></NIcon
-          ></template>
-          {{ t.probarIa }}
-        </NButton>
-        <NButton
           v-if="corriendo"
           size="small"
-          type="warning"
+          type="error"
           ghost
           data-testid="recorridos-detener"
           @click="detener"
@@ -436,7 +443,7 @@ function cerrar(): void {
             ></template>
             {{ t.ia.generar }}
           </NButton>
-          <NButton v-if="enCursoIa" size="small" type="warning" ghost @click="detenerGenerar">
+          <NButton v-if="enCursoIa" size="small" type="error" ghost @click="detenerGenerar">
             {{ t.detener }}
           </NButton>
           <NButton v-else size="small" ghost @click="cerrarGenerar">
@@ -469,18 +476,20 @@ function cerrar(): void {
               ></template>
               {{ t.correr }}
             </NButton>
-            <NButton
-              size="small"
-              type="error"
-              quaternary
-              :disabled="corriendo"
-              :aria-label="t.borrar"
-              @click="borrar(r.nombre)"
-            >
-              <template #icon
-                ><NIcon><TrashOutline /></NIcon
-              ></template>
-            </NButton>
+            <BotonConMotivo :motivo="corriendo ? t.noMientrasCorre : null">
+              <NButton
+                size="small"
+                type="error"
+                quaternary
+                :disabled="corriendo"
+                :aria-label="t.borrar"
+                @click="borrar(r.nombre)"
+              >
+                <template #icon
+                  ><NIcon><TrashOutline /></NIcon
+                ></template>
+              </NButton>
+            </BotonConMotivo>
           </div>
         </li>
       </ul>
@@ -506,7 +515,7 @@ function cerrar(): void {
 
         <ul class="pasos" data-testid="recorridos-pasos">
           <li v-for="(p, i) in pasosMostrados" :key="i" :class="{ mal: !p.ok }" :data-ok="p.ok">
-            <NIcon :size="18" :color="p.ok ? 'var(--texto-ok)' : 'var(--wc-texto-peligro, #e88)'">
+            <NIcon :size="18" :color="p.ok ? 'var(--texto-ok)' : 'var(--texto-error)'">
               <CheckmarkCircle v-if="p.ok" />
               <CloseCircle v-else />
             </NIcon>
@@ -590,8 +599,8 @@ function cerrar(): void {
   gap: var(--wc-esp-3);
   padding: var(--wc-esp-4);
   border: 1px solid var(--wc-borde);
-  border-radius: var(--wc-radio-2);
-  background: var(--wc-fondo-2);
+  border-radius: var(--wc-radio-md);
+  background: var(--wc-superficie-hundida);
 }
 .acciones-ia {
   display: flex;
@@ -632,7 +641,7 @@ function cerrar(): void {
   white-space: nowrap;
 }
 .err {
-  color: var(--wc-texto-peligro, #e88);
+  color: var(--texto-error);
 }
 .acciones {
   display: flex;
@@ -672,7 +681,7 @@ function cerrar(): void {
   border-radius: var(--wc-radio-sm, var(--wc-radio-md));
 }
 .pasos > li.mal {
-  border-color: var(--wc-texto-peligro, #e88);
+  border-color: var(--texto-error);
 }
 .paso-cuerpo {
   flex: 1;

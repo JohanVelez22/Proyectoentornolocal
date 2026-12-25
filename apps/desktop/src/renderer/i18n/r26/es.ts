@@ -34,6 +34,7 @@ export const r26Es = {
     borrar: 'Borrar',
     confirmarBorrar:
       '¿Borrar el recorrido «{nombre}»? También se borran sus credenciales de prueba.',
+    noMientrasCorre: 'No se puede borrar mientras corre un recorrido.',
     corriendo: 'Reproduciendo «{nombre}»…',
     pasoActual: 'Paso {n}',
     exito: 'Todos los pasos pasaron.',
