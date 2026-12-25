@@ -747,6 +747,8 @@ export const jaExtra: TextosParciales = {
       'bd.pgadmin_no_disponible': 'ここから pgAdmin を開けません。',
       'bd.pgadmin_clave_perdida':
         'pgAdmin のパスワードが失われました。「pgAdmin をリセット」で最初からやり直してください。',
+      'bd.pgadmin_restablecer_innecesario':
+        'pgAdmin はパスワードを紛失したときのみ再設定できます。',
       'herramienta.dbeaver_no_disponible': 'ここから DBeaver を開けません。',
       'bd.esquema_base_no_existe': 'そのサーバーにデータベースが存在しません。',
       'bd.esquema_motor_no_soportado': 'スキーマビューアーは MySQL、MariaDB、PostgreSQL 用です。',

@@ -890,6 +890,25 @@ if (errorCarpetaDatos !== null) {
         }
         throw new ErrorWolf('bd.pgadmin_no_disponible', 'No hay un puerto libre para pgAdmin.');
       },
+      // Restablecer pgAdmin borra sus conexiones y ajustes guardados: se confirma AQUÍ con un diálogo
+      // nativo (no un booleano de la ventana), con el botón por omisión en cancelar (QA 1.0.1).
+      confirmarRestablecer: async () => {
+        const t = textosMain(idioma);
+        const opciones = {
+          type: 'warning' as const,
+          title: 'WolfCore Dev',
+          message: t.pgResetTitulo,
+          detail: t.pgResetDetalle,
+          buttons: [t.pgResetAplicar, t.escrCancelar],
+          defaultId: 1,
+          cancelId: 1,
+          noLink: true,
+        };
+        const r = ventana
+          ? await dialog.showMessageBox(ventana, opciones)
+          : await dialog.showMessageBox(opciones);
+        return r.response === 0;
+      },
     });
     n.eventos.on('aviso:nuevo', (a) => {
       // Si ya salen por la plantilla de Meta, no se repiten.

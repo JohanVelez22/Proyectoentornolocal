@@ -10,6 +10,10 @@ function montar(o: {
   claveGuardada?: string | null;
   /** ¿Existe ya el volumen de pgAdmin (configuración inicializada)? */
   volumenPresente?: boolean;
+  /** Qué responde el diálogo nativo de confirmación de «Restablecer» (por omisión, confirma). */
+  confirmar?: boolean;
+  /** No inyectar la confirmación (simula un cableado incompleto: debe fallar cerrado). */
+  sinConfirmar?: boolean;
 }) {
   const arrancado: { puerto: number; rutaEnv: string }[] = [];
   const detenido: string[] = [];
@@ -17,6 +21,7 @@ function montar(o: {
   const guardado: Record<string, string> = {};
   const envEscrito: { ruta: string; contenido: string }[] = [];
   const envBorrado: string[] = [];
+  const confirmaciones: number[] = [];
   let volumen = o.volumenPresente ?? false;
   const contenedores = {
     motores: vi.fn(async () => o.motores ?? [{ motor: 'podman', responde: true, ruta: '/podman' }]),
@@ -53,6 +58,14 @@ function montar(o: {
       envBorrado.push(ruta);
     },
     generarClave: () => 'CLAVE-GENERADA',
+    ...(o.sinConfirmar
+      ? {}
+      : {
+          confirmarRestablecer: async () => {
+            confirmaciones.push(1);
+            return o.confirmar ?? true;
+          },
+        }),
   };
   return {
     svc: new PgAdminContenedor(deps),
@@ -64,6 +77,7 @@ function montar(o: {
     guardado,
     envEscrito,
     envBorrado,
+    confirmaciones,
   };
 }
 
@@ -158,22 +172,63 @@ describe('PgAdminContenedor (proceso principal)', () => {
     expect(arrancado).toHaveLength(0);
   });
 
-  it('restablecer borra el contenedor y su volumen (confirmado) y arranca con una clave nueva', async () => {
-    const { svc, quitado, arrancado, guardado } = montar({
+  it('restablecer (clave perdida y confirmado) borra el contenedor y su volumen y arranca con una clave nueva', async () => {
+    const { svc, quitado, arrancado, guardado, confirmaciones } = montar({
       claveGuardada: null,
       volumenPresente: true,
     });
     const cred = await svc.restablecer();
+    expect(confirmaciones).toHaveLength(1);
     expect(quitado).toEqual(['podman']);
-    expect(cred.clave).toBe('CLAVE-GENERADA');
+    expect(cred).not.toBeNull();
+    expect(cred?.clave).toBe('CLAVE-GENERADA');
     expect(guardado['pgadmin:clave']).toBe('CLAVE-GENERADA');
     expect(arrancado).toHaveLength(1);
-    expect(cred.url).toBe('http://127.0.0.1:5050');
+    expect(cred?.url).toBe('http://127.0.0.1:5050');
   });
 
   it('sin motor, restablecer falla y no borra nada', async () => {
     const { svc, quitado } = montar({ motores: [] });
     await expect(svc.restablecer()).rejects.toThrow();
     expect(quitado).toHaveLength(0);
+  });
+
+  // QA 1.0.1: no borra el volumen (conexiones y ajustes guardados) salvo que de verdad se haya
+  // perdido la clave, y solo tras confirmar en el diálogo nativo.
+  it('con la clave presente, restablecer NO borra el volumen y falla (no hace falta)', async () => {
+    const { svc, quitado, confirmaciones } = montar({
+      claveGuardada: 'LA-TENGO',
+      volumenPresente: true,
+    });
+    await expect(svc.restablecer()).rejects.toMatchObject({
+      codigo: 'bd.pgadmin_restablecer_innecesario',
+    });
+    expect(quitado).toHaveLength(0);
+    expect(confirmaciones).toHaveLength(0); // ni siquiera se pregunta
+  });
+
+  it('a prueba de fallos: sin confirmación inyectada, restablecer NO borra el volumen y devuelve null', async () => {
+    const { svc, quitado, arrancado } = montar({
+      claveGuardada: null,
+      volumenPresente: true,
+      sinConfirmar: true,
+    });
+    const cred = await svc.restablecer();
+    expect(cred).toBeNull();
+    expect(quitado).toHaveLength(0);
+    expect(arrancado).toHaveLength(0);
+  });
+
+  it('si se cancela el diálogo nativo, restablecer NO borra el volumen y devuelve null', async () => {
+    const { svc, quitado, arrancado, confirmaciones } = montar({
+      claveGuardada: null,
+      volumenPresente: true,
+      confirmar: false,
+    });
+    const cred = await svc.restablecer();
+    expect(cred).toBeNull();
+    expect(confirmaciones).toHaveLength(1);
+    expect(quitado).toHaveLength(0);
+    expect(arrancado).toHaveLength(0);
   });
 });

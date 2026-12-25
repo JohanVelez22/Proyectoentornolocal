@@ -749,6 +749,8 @@ export const itExtra: TextosParciales = {
       'bd.pgadmin_no_disponible': 'Impossibile aprire pgAdmin da qui.',
       'bd.pgadmin_clave_perdida':
         'La password di pgAdmin è andata persa. Usa «Reimposta pgAdmin» per ricominciare.',
+      'bd.pgadmin_restablecer_innecesario':
+        'pgAdmin può essere reimpostato solo quando la password è stata persa.',
       'herramienta.dbeaver_no_disponible': 'DBeaver non può essere aperto da qui.',
       'bd.esquema_base_no_existe': 'Il database non esiste su quel server.',
       'bd.esquema_motor_no_soportado':

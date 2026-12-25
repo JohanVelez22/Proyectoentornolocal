@@ -751,6 +751,7 @@ export const plExtra: TextosParciales = {
       'bd.pgadmin_no_disponible': 'Nie można otworzyć pgAdmin stąd.',
       'bd.pgadmin_clave_perdida':
         'Hasło pgAdmin zostało utracone. Użyj «Zresetuj pgAdmin», aby zacząć od nowa.',
+      'bd.pgadmin_restablecer_innecesario': 'pgAdmin można zresetować tylko po utracie hasła.',
       'herramienta.dbeaver_no_disponible': 'Nie można otworzyć DBeaver stąd.',
       'bd.esquema_base_no_existe': 'Ta baza danych nie istnieje na tym serwerze.',
       'bd.esquema_motor_no_soportado':

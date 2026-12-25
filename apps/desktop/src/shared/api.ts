@@ -2373,7 +2373,7 @@ export interface ApiEntorno {
      * Restablece pgAdmin: borra el contenedor y su volumen y arranca de cero con una clave nueva.
      * Para cuando se perdió la clave y el volumen seguía. La confirmación la pone la ventana antes.
      */
-    pgAdminContenedorRestablecer(): Promise<{ url: string; correo: string; clave: string }>;
+    pgAdminContenedorRestablecer(): Promise<{ url: string; correo: string; clave: string } | null>;
     /**
      * Guarda el diagrama (SVG o PNG en base64). El proceso principal abre el diálogo de guardar y
      * escribe; la ventana nunca elige la ruta (solo recibe la elegida). `guardado` es falso si se canceló el diálogo.

@@ -837,6 +837,7 @@ export const PARAMETROS_ERROR = {
   'bd.lector_no_disponible': [],
   'bd.pgadmin_no_disponible': [],
   'bd.pgadmin_clave_perdida': [],
+  'bd.pgadmin_restablecer_innecesario': [],
   'herramienta.dbeaver_no_disponible': [],
   // perfiles del entorno (D26)
   'perfiles.destino_invalido': [],

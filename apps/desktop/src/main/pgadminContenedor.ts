@@ -67,6 +67,12 @@ export interface DepsPgAdminContenedor {
   borrarEnv?: (ruta: string) => Promise<void>;
   /** Genera la contraseña inicial (inyectable en pruebas). */
   generarClave?: () => string;
+  /**
+   * Confirmación del dueño ANTES de restablecer, con un diálogo nativo del proceso principal (no un
+   * booleano de la ventana): avisa de que se borran las conexiones y ajustes guardados de pgAdmin y
+   * de que las bases de datos NO se tocan. `false` cancela y no borra nada (QA 1.0.1).
+   */
+  confirmarRestablecer?: () => Promise<boolean>;
 }
 
 /** Escribe el fichero de entorno con 0600 (POSIX); en Windows el modo se ignora, pero pgAdmin en
@@ -168,14 +174,26 @@ export class PgAdminContenedor {
 
   /**
    * Restablece pgAdmin (QA 1.0.1): borra el contenedor y su volumen, olvida la clave y arranca de
-   * cero con una clave nueva. Para cuando se perdió la clave del almacén y el volumen seguía (así
-   * la clave no servía). La confirmación del dueño la pone la interfaz antes de llamar aquí.
+   * cero con una clave nueva. SOLO cuando se perdió la clave del almacén y el volumen seguía (si no,
+   * «Abrir» funciona y no hay por qué borrar las conexiones guardadas). La confirmación la da el
+   * proceso principal con un diálogo nativo; si se cancela, no se borra nada y devuelve `null`.
    */
-  async restablecer(): Promise<CredencialesPgAdmin> {
+  async restablecer(): Promise<CredencialesPgAdmin | null> {
     const motor = await this.motorDisponible();
     if (!motor) {
       throw new ErrorWolf('bd.pgadmin_no_disponible', 'No hay Docker ni Podman para pgAdmin.');
     }
+    // Barrera 1: solo si de verdad se perdió la clave. Evita que una llamada (incluso desde la
+    // ventana) borre el volumen —y las conexiones guardadas— cuando no hace falta.
+    if (!(await this.clavePerdida(motor))) {
+      throw new ErrorWolf(
+        'bd.pgadmin_restablecer_innecesario',
+        'Solo se puede restablecer pgAdmin cuando se perdió la contraseña.',
+      );
+    }
+    // Barrera 2: confirmación nativa del proceso principal (no un booleano de la ventana). A prueba
+    // de fallos: sin confirmación inyectada, o si se cancela, NO se toca el volumen.
+    if (!this.d.confirmarRestablecer || !(await this.d.confirmarRestablecer())) return null;
     // Borra contenedor + volumen (toda la configuración). `true` es de origen local, no de la ventana.
     await this.d.contenedores.quitarPgAdmin(motor, true);
     // Sin volumen y sin clave vieja: `abrir` genera una clave nueva y la guarda al crear el volumen.

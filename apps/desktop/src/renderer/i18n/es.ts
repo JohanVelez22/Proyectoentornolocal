@@ -1105,6 +1105,8 @@ export const es = {
       'bd.pgadmin_no_disponible': 'pgAdmin no se puede abrir desde aquí.',
       'bd.pgadmin_clave_perdida':
         'Se perdió la contraseña de pgAdmin. Use «Restablecer pgAdmin» para volver a empezar.',
+      'bd.pgadmin_restablecer_innecesario':
+        'Solo se puede restablecer pgAdmin cuando se perdió la contraseña.',
       'herramienta.dbeaver_no_disponible': 'DBeaver no se puede abrir desde aquí.',
       'perfiles.destino_invalido': 'Elija dónde guardar el perfil (un archivo .wolfperfil).',
       'perfiles.frase_debil': 'La frase de la CA debe tener al menos {minimo} caracteres.',

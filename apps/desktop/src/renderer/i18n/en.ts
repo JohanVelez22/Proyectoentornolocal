@@ -1090,6 +1090,8 @@ export const en: Textos = {
       'bd.pgadmin_no_disponible': 'pgAdmin can’t be opened from here.',
       'bd.pgadmin_clave_perdida':
         'The pgAdmin password was lost. Use “Reset pgAdmin” to start over.',
+      'bd.pgadmin_restablecer_innecesario':
+        'pgAdmin can only be reset when the password has been lost.',
       'herramienta.dbeaver_no_disponible': 'DBeaver can’t be opened from here.',
       'perfiles.destino_invalido': 'Choose where to save the profile (a .wolfperfil file).',
       'perfiles.frase_debil': 'The CA passphrase must have at least {minimo} characters.',

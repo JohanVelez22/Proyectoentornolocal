@@ -739,6 +739,7 @@ export const ruExtra: TextosParciales = {
       'bd.pgadmin_no_disponible': 'pgAdmin нельзя открыть отсюда.',
       'bd.pgadmin_clave_perdida':
         'Пароль pgAdmin потерян. Нажмите «Сбросить pgAdmin», чтобы начать заново.',
+      'bd.pgadmin_restablecer_innecesario': 'Сбросить pgAdmin можно только при утере пароля.',
       'herramienta.dbeaver_no_disponible': 'DBeaver нельзя открыть отсюда.',
       'bd.esquema_base_no_existe': 'Такой базы данных нет на этом сервере.',
       'bd.esquema_motor_no_soportado':

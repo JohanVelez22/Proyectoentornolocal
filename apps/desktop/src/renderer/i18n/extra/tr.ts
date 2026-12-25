@@ -713,6 +713,7 @@ export const trExtra: TextosParciales = {
       'bd.pgadmin_no_disponible': 'pgAdmin buradan açılamıyor.',
       'bd.pgadmin_clave_perdida':
         'pgAdmin parolası kayboldu. Yeniden başlamak için «pgAdmin’i sıfırla» kullanın.',
+      'bd.pgadmin_restablecer_innecesario': 'pgAdmin yalnızca parola kaybolduğunda sıfırlanabilir.',
       'herramienta.dbeaver_no_disponible': 'DBeaver buradan açılamıyor.',
       'bd.esquema_base_no_existe': 'Veritabanı o sunucuda mevcut değil.',
       'bd.esquema_motor_no_soportado': 'Şema görüntüleyici MySQL, MariaDB ve PostgreSQL içindir.',

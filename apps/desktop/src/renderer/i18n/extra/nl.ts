@@ -758,6 +758,8 @@ export const nlExtra: TextosParciales = {
       'bd.pgadmin_no_disponible': 'pgAdmin kan hier niet worden geopend.',
       'bd.pgadmin_clave_perdida':
         'Het pgAdmin-wachtwoord is verloren. Gebruik «pgAdmin opnieuw instellen» om opnieuw te beginnen.',
+      'bd.pgadmin_restablecer_innecesario':
+        'pgAdmin kan alleen worden hersteld wanneer het wachtwoord verloren is.',
       'herramienta.dbeaver_no_disponible': 'DBeaver kan hier niet worden geopend.',
       'bd.esquema_base_no_existe': 'De database bestaat niet op die server.',
       'bd.esquema_motor_no_soportado': 'De schemaweergave is voor MySQL, MariaDB en PostgreSQL.',

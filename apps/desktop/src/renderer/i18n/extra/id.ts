@@ -724,6 +724,8 @@ export const idExtra: TextosParciales = {
       'bd.pgadmin_no_disponible': 'pgAdmin tidak bisa dibuka dari sini.',
       'bd.pgadmin_clave_perdida':
         'Kata sandi pgAdmin hilang. Gunakan «Setel ulang pgAdmin» untuk memulai lagi.',
+      'bd.pgadmin_restablecer_innecesario':
+        'pgAdmin hanya dapat disetel ulang saat kata sandi hilang.',
       'herramienta.dbeaver_no_disponible': 'DBeaver tidak dapat dibuka dari sini.',
       'bd.esquema_base_no_existe': 'Basis data itu tidak ada di server tersebut.',
       'bd.esquema_motor_no_soportado':

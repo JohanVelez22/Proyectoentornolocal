@@ -666,6 +666,8 @@ export const hiExtra: TextosParciales = {
       'bd.pgadmin_no_disponible': 'pgAdmin यहाँ से नहीं खोला जा सकता।',
       'bd.pgadmin_clave_perdida':
         'pgAdmin का पासवर्ड खो गया। फिर से शुरू करने के लिए «pgAdmin रीसेट करें» का उपयोग करें।',
+      'bd.pgadmin_restablecer_innecesario':
+        'pgAdmin केवल तभी रीसेट किया जा सकता है जब पासवर्ड खो गया हो।',
       'herramienta.dbeaver_no_disponible': 'DBeaver यहाँ से नहीं खोला जा सकता।',
       'bd.esquema_base_no_existe': 'यह डेटाबेस उस सर्वर पर मौजूद नहीं है।',
       'bd.esquema_motor_no_soportado': 'स्कीमा व्यूअर MySQL, MariaDB और PostgreSQL के लिए है।',

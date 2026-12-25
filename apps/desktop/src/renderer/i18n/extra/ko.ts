@@ -714,6 +714,8 @@ export const koExtra: TextosParciales = {
       'bd.pgadmin_no_disponible': '여기서 pgAdmin을 열 수 없습니다.',
       'bd.pgadmin_clave_perdida':
         'pgAdmin 비밀번호를 잃었습니다. 「pgAdmin 재설정」으로 다시 시작하세요.',
+      'bd.pgadmin_restablecer_innecesario':
+        'pgAdmin은 비밀번호를 분실한 경우에만 재설정할 수 있습니다.',
       'herramienta.dbeaver_no_disponible': '여기에서 DBeaver를 열 수 없습니다.',
       'bd.esquema_base_no_existe': '해당 서버에 데이터베이스가 없습니다.',
       'bd.esquema_motor_no_soportado': '스키마 뷰어는 MySQL, MariaDB, PostgreSQL용입니다.',

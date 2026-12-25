@@ -9,6 +9,10 @@ const TEXTOS = {
     escrPregunta: '¿Aplicar los cambios?',
     escrAplicar: 'Aplicar',
     escrCancelar: 'Cancelar',
+    pgResetTitulo: 'Restablecer pgAdmin',
+    pgResetDetalle:
+      'Se borrarán las conexiones y los ajustes guardados de pgAdmin. Sus bases de datos NO se tocan.\n\n¿Restablecer pgAdmin?',
+    pgResetAplicar: 'Restablecer',
     actTitulo: 'Instalar la actualización',
     actMensaje:
       'WolfCore Dev se cerrará para instalar la versión {version} y los servicios encendidos se apagarán. Antes se guarda un respaldo de su configuración. ¿Continuar?',
@@ -82,6 +86,10 @@ const TEXTOS = {
     escrPregunta: 'Apply the changes?',
     escrAplicar: 'Apply',
     escrCancelar: 'Cancel',
+    pgResetTitulo: 'Reset pgAdmin',
+    pgResetDetalle:
+      'pgAdmin’s saved connections and settings will be deleted. Your databases are NOT touched.\n\nReset pgAdmin?',
+    pgResetAplicar: 'Reset',
     actTitulo: 'Install the update',
     actMensaje:
       'WolfCore Dev will close to install version {version} and any running services will be stopped. A backup of your settings is saved first. Continue?',
@@ -154,6 +162,10 @@ const TEXTOS = {
     escrPregunta: 'Aplicar as alterações?',
     escrAplicar: 'Aplicar alterações',
     escrCancelar: 'Não aplicar',
+    pgResetTitulo: 'Redefinir o pgAdmin',
+    pgResetDetalle:
+      'As conexões e configurações salvas do pgAdmin serão apagadas. Seus bancos de dados NÃO são afetados.\n\nRedefinir o pgAdmin?',
+    pgResetAplicar: 'Redefinir',
     actTitulo: 'Instalar a atualização',
     actMensaje:
       'O WolfCore Dev será fechado para instalar a versão {version} e os serviços ligados serão desligados. Antes, é guardado um backup das suas configurações. Continuar?',
@@ -226,6 +238,10 @@ const TEXTOS = {
     escrPregunta: 'Appliquer les modifications ?',
     escrAplicar: 'Appliquer',
     escrCancelar: 'Annuler',
+    pgResetTitulo: 'Réinitialiser pgAdmin',
+    pgResetDetalle:
+      'Les connexions et réglages enregistrés de pgAdmin seront supprimés. Vos bases de données ne sont PAS touchées.\n\nRéinitialiser pgAdmin ?',
+    pgResetAplicar: 'Réinitialiser',
     actTitulo: 'Installer la mise à jour',
     actMensaje:
       'WolfCore Dev va se fermer pour installer la version {version} et les services en marche seront arrêtés. Une sauvegarde de vos réglages est faite avant. Continuer ?',
@@ -301,6 +317,10 @@ const TEXTOS = {
     escrPregunta: 'Änderungen anwenden?',
     escrAplicar: 'Anwenden',
     escrCancelar: 'Abbrechen',
+    pgResetTitulo: 'pgAdmin zurücksetzen',
+    pgResetDetalle:
+      'Die gespeicherten Verbindungen und Einstellungen von pgAdmin werden gelöscht. Ihre Datenbanken werden NICHT verändert.\n\npgAdmin zurücksetzen?',
+    pgResetAplicar: 'Zurücksetzen',
     actTitulo: 'Aktualisierung installieren',
     actMensaje:
       'WolfCore Dev wird geschlossen, um Version {version} zu installieren, und laufende Dienste werden beendet. Vorher wird eine Sicherung Ihrer Einstellungen gespeichert. Fortfahren?',
@@ -375,6 +395,10 @@ const TEXTOS = {
     escrPregunta: 'Applicare le modifiche?',
     escrAplicar: 'Applica',
     escrCancelar: 'Annulla',
+    pgResetTitulo: 'Reimposta pgAdmin',
+    pgResetDetalle:
+      'Le connessioni e le impostazioni salvate di pgAdmin verranno eliminate. I tuoi database NON vengono toccati.\n\nReimpostare pgAdmin?',
+    pgResetAplicar: 'Reimposta',
     actTitulo: "Installare l'aggiornamento",
     actMensaje:
       'WolfCore Dev si chiuderà per installare la versione {version} e i servizi attivi verranno spenti. Prima viene salvato un backup delle sue impostazioni. Continuare?',
@@ -449,6 +473,10 @@ const TEXTOS = {
     escrPregunta: 'Применить изменения?',
     escrAplicar: 'Применить',
     escrCancelar: 'Отмена',
+    pgResetTitulo: 'Сбросить pgAdmin',
+    pgResetDetalle:
+      'Сохранённые подключения и настройки pgAdmin будут удалены. Ваши базы данных НЕ затрагиваются.\n\nСбросить pgAdmin?',
+    pgResetAplicar: 'Сбросить',
     actTitulo: 'Установить обновление',
     actMensaje:
       'WolfCore Dev закроется, чтобы установить версию {version}, а запущенные службы будут остановлены. Перед этим сохраняется резервная копия ваших настроек. Продолжить?',
@@ -520,6 +548,10 @@ const TEXTOS = {
     escrPregunta: '应用更改？',
     escrAplicar: '应用',
     escrCancelar: '取消',
+    pgResetTitulo: '重置 pgAdmin',
+    pgResetDetalle:
+      '将删除 pgAdmin 已保存的连接和设置。您的数据库不会受到影响。\n\n要重置 pgAdmin 吗？',
+    pgResetAplicar: '重置',
     actTitulo: '安装更新',
     actMensaje:
       'WolfCore Dev 将关闭以安装版本 {version}，正在运行的服务将被停止。此前会保存您的设置备份。是否继续？',
@@ -586,6 +618,10 @@ const TEXTOS = {
     escrPregunta: '変更を適用しますか？',
     escrAplicar: '適用',
     escrCancelar: 'キャンセル',
+    pgResetTitulo: 'pgAdmin を再設定',
+    pgResetDetalle:
+      'pgAdmin の保存された接続と設定が削除されます。データベースには影響しません。\n\npgAdmin を再設定しますか？',
+    pgResetAplicar: '再設定',
     actTitulo: 'アップデートのインストール',
     actMensaje:
       'バージョン {version} をインストールするため WolfCore Dev を終了し、実行中のサービスを停止します。事前に設定のバックアップを保存します。続行しますか？',
@@ -655,6 +691,10 @@ const TEXTOS = {
     escrPregunta: '변경 사항을 적용할까요?',
     escrAplicar: '적용',
     escrCancelar: '취소',
+    pgResetTitulo: 'pgAdmin 재설정',
+    pgResetDetalle:
+      'pgAdmin에 저장된 연결과 설정이 삭제됩니다. 데이터베이스는 영향을 받지 않습니다.\n\npgAdmin을 재설정할까요?',
+    pgResetAplicar: '재설정',
     actTitulo: '업데이트 설치',
     actMensaje:
       '버전 {version}을(를) 설치하기 위해 WolfCore Dev가 종료되고 실행 중인 서비스가 중지됩니다. 먼저 설정 백업이 저장됩니다. 계속하시겠습니까?',
@@ -725,6 +765,10 @@ const TEXTOS = {
     escrPregunta: 'परिवर्तन लागू करें?',
     escrAplicar: 'लागू करें',
     escrCancelar: 'रद्द करें',
+    pgResetTitulo: 'pgAdmin रीसेट करें',
+    pgResetDetalle:
+      'pgAdmin के सहेजे गए कनेक्शन और सेटिंग्स हटा दी जाएंगी। आपके डेटाबेस को नहीं छुआ जाता।\n\npgAdmin रीसेट करें?',
+    pgResetAplicar: 'रीसेट करें',
     actTitulo: 'अपडेट इंस्टॉल करें',
     actMensaje:
       'संस्करण {version} इंस्टॉल करने के लिए WolfCore Dev बंद होगा और चल रही सेवाएँ रोक दी जाएँगी। पहले आपकी सेटिंग्स का बैकअप सहेजा जाता है। जारी रखें?',
@@ -793,6 +837,10 @@ const TEXTOS = {
     escrPregunta: 'Değişiklikler uygulansın mı?',
     escrAplicar: 'Uygula',
     escrCancelar: 'İptal',
+    pgResetTitulo: 'pgAdmin’i sıfırla',
+    pgResetDetalle:
+      'pgAdmin’in kayıtlı bağlantıları ve ayarları silinecek. Veritabanlarınıza DOKUNULMAZ.\n\npgAdmin sıfırlansın mı?',
+    pgResetAplicar: 'Sıfırla',
     actTitulo: 'Güncellemeyi yükle',
     actMensaje:
       'WolfCore Dev, {version} sürümünü yüklemek için kapanacak ve çalışan hizmetler durdurulacak. Önce ayarlarınızın bir yedeği kaydedilir. Devam edilsin mi?',
@@ -863,6 +911,10 @@ const TEXTOS = {
     escrPregunta: 'Terapkan perubahan?',
     escrAplicar: 'Terapkan',
     escrCancelar: 'Batal',
+    pgResetTitulo: 'Setel ulang pgAdmin',
+    pgResetDetalle:
+      'Koneksi dan pengaturan pgAdmin yang tersimpan akan dihapus. Basis data Anda TIDAK tersentuh.\n\nSetel ulang pgAdmin?',
+    pgResetAplicar: 'Setel ulang',
     actTitulo: 'Pasang pembaruan',
     actMensaje:
       'WolfCore Dev akan ditutup untuk memasang versi {version} dan layanan yang berjalan akan dihentikan. Cadangan pengaturan Anda disimpan lebih dulu. Lanjutkan?',
@@ -934,6 +986,10 @@ const TEXTOS = {
     escrPregunta: 'Zastosować zmiany?',
     escrAplicar: 'Zastosuj',
     escrCancelar: 'Anuluj',
+    pgResetTitulo: 'Zresetuj pgAdmin',
+    pgResetDetalle:
+      'Zapisane połączenia i ustawienia pgAdmin zostaną usunięte. Twoje bazy danych NIE są naruszane.\n\nZresetować pgAdmin?',
+    pgResetAplicar: 'Zresetuj',
     actTitulo: 'Zainstaluj aktualizację',
     actMensaje:
       'WolfCore Dev zamknie się, aby zainstalować wersję {version}, a uruchomione usługi zostaną zatrzymane. Wcześniej zapisywana jest kopia zapasowa ustawień. Kontynuować?',
@@ -1005,6 +1061,10 @@ const TEXTOS = {
     escrPregunta: 'Wijzigingen toepassen?',
     escrAplicar: 'Toepassen',
     escrCancelar: 'Annuleren',
+    pgResetTitulo: 'pgAdmin herstellen',
+    pgResetDetalle:
+      'De opgeslagen verbindingen en instellingen van pgAdmin worden verwijderd. Je databases worden NIET aangeraakt.\n\npgAdmin herstellen?',
+    pgResetAplicar: 'Herstellen',
     actTitulo: 'Update installeren',
     actMensaje:
       'WolfCore Dev wordt gesloten om versie {version} te installeren en draaiende diensten worden gestopt. Eerst wordt een back-up van uw instellingen opgeslagen. Doorgaan?',
@@ -1075,6 +1135,10 @@ const TEXTOS = {
     escrPregunta: 'Застосувати зміни?',
     escrAplicar: 'Застосувати',
     escrCancelar: 'Скасувати',
+    pgResetTitulo: 'Скинути pgAdmin',
+    pgResetDetalle:
+      'Збережені підключення та налаштування pgAdmin буде видалено. Ваші бази даних НЕ зачіпаються.\n\nСкинути pgAdmin?',
+    pgResetAplicar: 'Скинути',
     actTitulo: 'Встановити оновлення',
     actMensaje:
       'WolfCore Dev закриється, щоб встановити версію {version}, а запущені служби буде зупинено. Перед цим зберігається резервна копія ваших налаштувань. Продовжити?',
