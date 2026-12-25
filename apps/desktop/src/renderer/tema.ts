@@ -531,6 +531,9 @@ export function variablesDe(
     '--wc-superficie-hundida': r.hundida,
     '--wc-borde': r.borde,
     '--wc-borde-control': r.bordeControl,
+    // Botones de solo icono (`.wc-boton-herramienta`): neutros en todos los temas.
+    '--wc-boton-icono': r.texto2,
+    '--wc-boton-icono-borde': bordeDeCampo(r),
     '--wc-texto-principal': r.texto,
     '--wc-texto-secundario': r.textoSecundario,
     '--texto-ok': r.textoEstado.ok,

@@ -211,7 +211,7 @@ const aumento = (bytes: number | null): string =>
             ref="disparador"
             size="small"
             ghost
-            class="boton-memoria"
+            class="boton-memoria wc-boton-herramienta"
             :loading="trabajando"
             :aria-label="t.tituloEtiqueta"
             aria-haspopup="menu"

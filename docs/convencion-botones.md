@@ -27,6 +27,9 @@ Reglas:
   acento ni gris, para que no se confundan con «Guardar» y no se vean apagados. Elegir, Copiar, Ver,
   Limpiar o Deshacer ya no son neutros: llevan el color de su función. Lo vigila
   `botones-neutros-tema.test.ts`.
+- **Los de solo icono van neutros** (25 de diciembre): los accesos de cada proyecto, memoria y disco
+  (`BotonIcono` y la clase `wc-boton-herramienta`) llevan el color del texto del tema, nunca el de
+  salida. Lo vigila `botones-neutros-tema.test.ts`.
 - **Dos botones seguidos nunca llevan el mismo color.** Si coinciden por su función, uno pasa al
   color siguiente que también le corresponda. Lo vigila `botones-vecinos-distintos.test.ts`.
 - **Elegir una opción entre varias se hace con `componentes/Segmentos.vue`**, también en las

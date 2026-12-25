@@ -808,7 +808,7 @@ function abrirCarpeta(): void {
             <NButton
               size="small"
               ghost
-              class="grupo-der"
+              class="grupo-der wc-boton-herramienta"
               :loading="ocupado('bdMenu')"
               :aria-label="tp.tarjeta.elegirBd"
               :title="tp.tarjeta.elegirBd"
@@ -839,7 +839,7 @@ function abrirCarpeta(): void {
             <NButton
               size="small"
               ghost
-              class="grupo-der"
+              class="grupo-der wc-boton-herramienta"
               :loading="ocupado('editores')"
               :aria-label="textos.editorSitio.elegir"
               :title="textos.editorSitio.elegir"
@@ -870,7 +870,7 @@ function abrirCarpeta(): void {
             <NButton
               size="small"
               ghost
-              class="grupo-der"
+              class="grupo-der wc-boton-herramienta"
               :loading="ocupado('terminales')"
               :aria-label="textos.terminalSitio.elegir"
               :title="textos.terminalSitio.elegir"

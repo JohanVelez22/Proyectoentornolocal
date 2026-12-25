@@ -1,6 +1,15 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { IDS_TEMAS } from '@pel/core';
 import { describe, expect, it } from 'vitest';
-import { botonesNeutros, colorSalida, contraste, resolverTema, temaDe } from '../src/renderer/tema';
+import {
+  botonesNeutros,
+  colorSalida,
+  contraste,
+  resolverTema,
+  temaDe,
+  variablesDe,
+} from '../src/renderer/tema';
 import { aHsl } from '../src/renderer/utilidades/colores';
 
 /**
@@ -38,4 +47,25 @@ describe('botones de salida con su propio color', () => {
     const r = resolverTema(IDS_TEMAS[0]!, null);
     expect(tema.Button?.textColorGhostHover).toBe(colorSalida(r));
   });
+});
+
+/** Accesos de cada proyecto, memoria y disco: nunca turquesa ni rosa (25-dic, pedido del usuario). */
+describe('botones de solo icono, neutros', () => {
+  it.each(IDS_TEMAS)('%s: color del texto del tema, legible y no el de salida', (id) => {
+    const r = resolverTema(id, null);
+    const v = variablesDe(r);
+    expect(v['--wc-boton-icono']).toBe(r.texto2);
+    expect(v['--wc-boton-icono']).not.toBe(colorSalida(r));
+    // WolfCore oscuro usa un texto translúcido, que `contraste` no sabe leer.
+    if (r.texto2.startsWith('#') && r.tarjeta.startsWith('#'))
+      expect(contraste(r.texto2, r.tarjeta)).toBeGreaterThan(3);
+  });
+
+  it.each(['BotonIcono', 'BotonMemoria', 'BotonDisco', 'TarjetaProyecto'])(
+    '%s lleva la clase',
+    (n) => {
+      const ruta = path.join(__dirname, '..', 'src', 'renderer', 'componentes', `${n}.vue`);
+      expect(readFileSync(ruta, 'utf8')).toContain('wc-boton-herramienta');
+    },
+  );
 });

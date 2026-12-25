@@ -31,7 +31,7 @@ const control = useAyudaBoton(toRef(props, 'deshabilitado'));
       <NButton
         size="small"
         ghost
-        class="boton-icono"
+        class="boton-icono wc-boton-herramienta"
         :class="{ pegado }"
         :aria-label="etiqueta"
         :loading="cargando"

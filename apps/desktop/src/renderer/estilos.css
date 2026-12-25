@@ -102,6 +102,8 @@
    * degradado). Estos son los valores de WolfCore claro, de respaldo hasta que carga la ventana.
    */
   --wc-borde-control: #858b96;
+  --wc-boton-icono: var(--wc-texto-principal);
+  --wc-boton-icono-borde: var(--wc-borde-control);
   --wc-etiqueta-ok: #1d6b3f;
   --wc-etiqueta-aviso: #8a5300;
   --wc-etiqueta-error: #b0243f;
@@ -873,6 +875,22 @@ p.wc-descripcion-vista:not(.wc-cabecera-vista *) {
     [style*='--n-border: none']
   ):active {
   background-color: color-mix(in srgb, currentColor 22%, transparent);
+}
+
+/*
+ * Botones de solo icono (accesos de cada proyecto, memoria, disco…): el color del texto del tema.
+ * No son de salida, así que no llevan el turquesa o rosa de «Cancelar» (25-dic, pedido del usuario).
+ * Naive pone estas variables en el estilo en línea; por eso `!important`.
+ */
+.n-button.wc-boton-herramienta:not(.n-button--disabled) {
+  --n-text-color: var(--wc-boton-icono) !important;
+  --n-text-color-hover: var(--wc-texto-principal) !important;
+  --n-text-color-pressed: var(--wc-texto-principal) !important;
+  --n-text-color-focus: var(--wc-texto-principal) !important;
+  --n-border: 1px solid var(--wc-boton-icono-borde) !important;
+  --n-border-hover: 1px solid var(--wc-texto-secundario) !important;
+  --n-border-pressed: 1px solid var(--wc-texto-secundario) !important;
+  --n-border-focus: 1px solid var(--wc-texto-secundario) !important;
 }
 
 /*

@@ -292,7 +292,7 @@ const enlaces = [
             ref="disparador"
             size="small"
             ghost
-            class="boton-disco"
+            class="boton-disco wc-boton-herramienta"
             :loading="trabajando"
             :aria-label="textos.barra.discoEtiqueta"
             aria-haspopup="dialog"
