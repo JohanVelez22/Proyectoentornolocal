@@ -8,6 +8,7 @@ import {
   armarNotas,
   clavePublicaEmbebida,
   confirmacionEsperada,
+  entornoDeGh,
   entornoSinClave,
   entradasDeYml,
   firmaCoincide,
@@ -307,6 +308,15 @@ describe('publicar-release: lógica pura', () => {
     expect(usos.length).toBeGreaterThan(0);
     // correr() (gh y git), el npm de la compilación y el entorno de firmar-release.
     expect(s.match(/entornoSinClave\(process\.env\)/g)?.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('gh resuelve los nombres con Go, sin pisar lo que ya haya en GODEBUG', () => {
+    expect(entornoDeGh({ PATH: '/bin' })).toEqual({ PATH: '/bin', GODEBUG: 'netdns=go' });
+    expect(entornoDeGh({ GODEBUG: 'http2debug=1' }).GODEBUG).toBe('http2debug=1,netdns=go');
+    expect(entornoDeGh({ GODEBUG: 'netdns=cgo' }).GODEBUG).toBe('netdns=cgo');
+    const s = readFileSync(path.join(raiz, 'scripts', 'publicar-release.mjs'), 'utf8');
+    expect(s).toContain("programa === 'gh' ? entornoDeGh(entorno) : entorno");
+    expect(s).toContain('bajada.salida');
   });
 
   it('la simulación avisa de la carpeta temporal y ofrece --limpiar', () => {

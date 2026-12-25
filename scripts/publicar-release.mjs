@@ -42,6 +42,7 @@ import {
   armarNotas,
   clavePublicaEmbebida,
   confirmacionEsperada,
+  entornoDeGh,
   entornoSinClave,
   entradasDeYml,
   esInstaladorUnix,
@@ -69,12 +70,13 @@ function abortar(texto) {
 
 /** Ejecuta un programa SIN shell (salvo `npm` en Windows) y devuelve { ok, salida }. */
 function correr(programa, args, { heredar = false, env } = {}) {
+  const entorno = env ?? entornoSinClave(process.env);
   const r = spawnSync(programa, args, {
     cwd: raiz,
     encoding: 'utf8',
     stdio: heredar ? 'inherit' : 'pipe',
     // Por omisión SIN la clave privada: solo `firmar-release.mjs` la recibe (se le pasa aparte).
-    env: env ?? entornoSinClave(process.env),
+    env: programa === 'gh' ? entornoDeGh(entorno) : entorno,
     shell: false,
   });
   return {
@@ -272,8 +274,12 @@ const indicesUnix = new Map();
       destino,
     ]);
     const rutaIndice = path.join(destino, a.indice);
-    if (!bajada.ok || !existsSync(rutaIndice)) {
-      abortar(`falta el instalador de ${a.sistema} (${a.nombre}): revise GitHub Actions.`);
+    if (!bajada.ok) {
+      const motivo = bajada.salida || bajada.error?.message || 'gh no dio más detalles';
+      abortar(`no se pudo bajar el instalador de ${a.sistema} (${a.nombre}):\n${motivo}`);
+    }
+    if (!existsSync(rutaIndice)) {
+      abortar(`${a.nombre} no trae ${a.indice}: revise GitHub Actions.`);
     }
     const indice = readFileSync(rutaIndice, 'utf8');
     if (/^version:\s*['"]?([^\s'"]+)/m.exec(indice)?.[1] !== version) {

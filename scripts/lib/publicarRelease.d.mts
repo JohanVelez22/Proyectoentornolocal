@@ -65,3 +65,6 @@ export function instaladoresABorrar(
 export function entornoSinClave(
   env: Record<string, string | undefined>,
 ): Record<string, string | undefined>;
+export function entornoDeGh(
+  env: Record<string, string | undefined>,
+): Record<string, string | undefined>;

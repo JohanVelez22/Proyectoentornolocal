@@ -283,3 +283,13 @@ export function entornoSinClave(env) {
   delete resto.WOLF_CLAVE_PRIVADA;
   return resto;
 }
+
+/**
+ * Entorno para `gh`: resuelve los nombres con Go y no con Windows, que a veces no encuentra el
+ * almacén de GitHub (`productionresults….blob.core.windows.net`). Respeta un `netdns` ya elegido.
+ */
+export function entornoDeGh(env) {
+  const actual = env.GODEBUG ?? '';
+  if (/(^|,)netdns=/.test(actual)) return { ...env };
+  return { ...env, GODEBUG: actual ? `${actual},netdns=go` : 'netdns=go' };
+}
