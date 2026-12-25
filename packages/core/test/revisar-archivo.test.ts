@@ -553,7 +553,11 @@ describe('servicio RevisarArchivo', () => {
     expect(r.archivo.tipo).toBe('pe');
     expect(r.archivo.extension).toBe('exe');
     expect(r.archivo.senales.map((x) => x.codigo)).toContain('dobleExtension');
-    expect(JSON.stringify(r)).not.toContain(d);
+    // La ruta del archivo revisado SÍ va en el resultado a propósito (la persona eligió ese archivo
+    // y la interfaz se la muestra con un botón para copiarla, feat d1247e60): es su ruta, no una
+    // fuga. Debe ser exactamente la del archivo, sin añadir nada más del entorno.
+    expect(r.archivo.ruta).toBe(f);
+    expect(r.archivo.nombre).toBe('informe.pdf.exe');
     expect(await s.preparar(d)).toEqual({ ok: false, motivo: 'noEsArchivo' });
     const vacio = path.join(d, 'vacio.txt');
     await fs.writeFile(vacio, '');
