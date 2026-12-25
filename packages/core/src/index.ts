@@ -623,8 +623,10 @@ export {
   type AlmacenRecorridos,
   type DepsRecorridos,
   type NavegadorAbierto,
+  type ResultadoGenerarRecorrido,
   type ResumenRecorrido,
 } from './recorridos/servicio';
+export { MAX_DESCRIPCION_RECORRIDO_IA } from './recorridos/ia';
 export type { EventoRecorrido, NavegadorRecorrido } from './recorridos/motor';
 export type {
   Paso as PasoRecorrido,

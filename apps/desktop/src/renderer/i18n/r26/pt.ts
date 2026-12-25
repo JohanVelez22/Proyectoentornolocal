@@ -24,6 +24,14 @@ export const r26Pt: TextosR26 = {
     nuevo: 'Novo percurso',
     generarIa: 'Gerar com IA',
     probarIa: 'Testar com IA',
+    ia: {
+      describe: 'Descreva em linguagem natural o percurso que quer testar',
+      marcador:
+        'Por exemplo: ir a /login, escrever o e-mail e a palavra-passe, clicar «Entrar» e verificar que aparece «Painel».',
+      generar: 'Gerar percurso',
+      generado: 'Percurso gerado. Reveja-o e teste-o.',
+      errorGenerar: 'Não foi possível gerar um percurso. Tente descrevê-lo com mais detalhe.',
+    },
     detener: 'Parar',
     borrar: 'Excluir',
     confirmarBorrar:

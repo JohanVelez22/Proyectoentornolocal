@@ -12,9 +12,11 @@ import {
   StopCircleOutline,
   TrashOutline,
 } from '@vicons/ionicons5';
-import { NButton, NIcon, NModal, NSpin, NTag, useDialog, useMessage } from 'naive-ui';
-import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { NButton, NIcon, NInput, NModal, NSpin, NTag, useDialog, useMessage } from 'naive-ui';
+import { computed, inject, onBeforeUnmount, ref, watch } from 'vue';
+import { routerKey } from 'vue-router';
 import type {
+  EstadoChat,
   PasoRecorrido,
   ResultadoPasoRecorrido,
   ResultadoRecorrido,
@@ -23,8 +25,18 @@ import type {
 } from '../../shared/api';
 import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
-import { textos } from '../i18n';
+import { idioma, textos } from '../i18n';
+import { destinoIa } from '../rutas';
+import { mensajeDeError } from '../utilidades/errores';
 import { crearPlantillaReutilizable } from '../utilidades/reutilizarPlantilla';
+import {
+  cargarSeleccion,
+  guardarSeleccion,
+  seleccionVigente,
+  type SeleccionModeloIa,
+} from '../utilidades/selectorModelo';
+import DialogoNubeChat from './chat/DialogoNubeChat.vue';
+import SelectorModeloIa from './SelectorModeloIa.vue';
 
 const props = defineProps<{ sitio: Sitio | null; embebido?: boolean }>();
 const emit = defineEmits<{ cerrar: [] }>();
@@ -43,6 +55,27 @@ const corriendoNombre = ref<string | null>(null);
 const vivos = ref<ResultadoPasoRecorrido[]>([]);
 const abierto = computed(() => props.sitio !== null);
 const corriendo = computed(() => corriendoNombre.value !== null);
+
+// «Generar con IA»: mismo motor y consentimiento de nube que el Chat (ver CrearScripts).
+const router = inject(routerKey, null);
+const CLAVE_MODELO = 'wc-recorridos-modelo';
+const panelIa = ref(false);
+const estadoIa = ref<EstadoChat | null>(null);
+const modelo = ref<SeleccionModeloIa>(
+  cargarSeleccion(typeof localStorage === 'undefined' ? null : localStorage, CLAVE_MODELO, true),
+);
+const descripcion = ref('');
+const enCursoIa = ref<string | null>(null);
+const errorIa = ref<string | null>(null);
+const avisoNube = ref<{ id: string; nombre: string }[] | null>(null);
+const porAceptar = computed<{ id: string; nombre: string }[]>(() => {
+  const e = estadoIa.value;
+  const s = modelo.value;
+  if (!e || (s.tipo !== 'proveedor' && s.tipo !== 'combo')) return [];
+  const ids =
+    s.tipo === 'proveedor' ? [s.id] : (e.combos.find((c) => c.id === s.id)?.proveedorIds ?? []);
+  return e.proveedores.filter((p) => ids.includes(p.id) && p.sale && !p.nubeAceptada);
+});
 
 /** Reemplaza {clave} por su valor en un texto del i18n. */
 function fmt(txt: string, params: Record<string, string | number>): string {
@@ -187,6 +220,91 @@ function proximamente(): void {
   message.info(t.value.iaProximamente);
 }
 
+async function cargarModelos(): Promise<void> {
+  let e: EstadoChat | null = null;
+  try {
+    e = await api().chat.estado();
+  } catch {
+    /* sin IA disponible: el selector lo explica */
+  }
+  estadoIa.value = e;
+  modelo.value = seleccionVigente(modelo.value, e);
+}
+function elegirModelo(s: SeleccionModeloIa): void {
+  modelo.value = s;
+  try {
+    guardarSeleccion(localStorage, s, CLAVE_MODELO);
+  } catch {
+    /* sin almacén: no se recuerda */
+  }
+}
+function abrirGenerar(): void {
+  panelIa.value = true;
+  errorIa.value = null;
+  void cargarModelos();
+}
+function cerrarGenerar(): void {
+  if (enCursoIa.value) detenerGenerar();
+  panelIa.value = false;
+}
+async function generar(): Promise<void> {
+  const id = props.sitio?.id;
+  if (!id || enCursoIa.value || descripcion.value.trim().length < 4) return;
+  if (porAceptar.value.length) {
+    avisoNube.value = porAceptar.value;
+    return;
+  }
+  const pid = crypto.randomUUID();
+  enCursoIa.value = pid;
+  errorIa.value = null;
+  try {
+    const r = await api().recorridos.generarIa({
+      id: pid,
+      sitioId: id,
+      descripcion: descripcion.value.trim(),
+      idioma: idioma.value,
+      seleccion: modelo.value,
+    });
+    if (enCursoIa.value !== pid) return;
+    if (!r.ok) {
+      if (r.motivo !== 'cancelada') errorIa.value = t.value.ia.errorGenerar;
+      return;
+    }
+    // La propuesta ya viene con las credenciales como referencia (sin valor); guardar no filtra nada.
+    await api().recorridos.guardar(id, r.recorrido);
+    if (props.sitio?.id === id) {
+      panelIa.value = false;
+      descripcion.value = '';
+      message.success(t.value.ia.generado);
+      await cargar();
+    }
+  } catch (e) {
+    if (enCursoIa.value === pid) errorIa.value = mensajeDeError(e);
+  } finally {
+    if (enCursoIa.value === pid) enCursoIa.value = null;
+  }
+}
+function detenerGenerar(): void {
+  const pid = enCursoIa.value;
+  enCursoIa.value = null;
+  if (pid)
+    void api()
+      .recorridos.cancelarIa(pid)
+      .catch(() => undefined);
+}
+async function decidirNube(acepta: boolean): Promise<void> {
+  const ids = (avisoNube.value ?? []).map((p) => p.id);
+  avisoNube.value = null;
+  if (!acepta) return;
+  try {
+    await api().chat.aceptarNube(ids, true);
+    await cargarModelos();
+    if (!porAceptar.value.length) await generar();
+  } catch (e) {
+    errorIa.value = mensajeDeError(e);
+  }
+}
+
 function informeTexto(r: ResultadoRecorrido): string {
   const estado = r.rechazo
     ? fmt(t.value.rechazado, { motivo: r.rechazo })
@@ -213,6 +331,7 @@ async function copiar(): Promise<void> {
 
 function cerrar(): void {
   if (corriendo.value) detener();
+  if (enCursoIa.value) detenerGenerar();
   emit('cerrar');
 }
 </script>
@@ -248,7 +367,13 @@ function cerrar(): void {
           ></template>
           {{ t.nuevo }}
         </NButton>
-        <NButton size="small" ghost :disabled="corriendo" @click="proximamente">
+        <NButton
+          size="small"
+          ghost
+          :disabled="corriendo || panelIa"
+          data-testid="recorridos-generar-ia"
+          @click="abrirGenerar"
+        >
           <template #icon
             ><NIcon><SparklesOutline /></NIcon
           ></template>
@@ -273,6 +398,51 @@ function cerrar(): void {
           ></template>
           {{ t.detener }}
         </NButton>
+      </div>
+
+      <div v-if="panelIa" class="panel-ia" data-testid="recorridos-panel-ia">
+        <SelectorModeloIa
+          id-control="recorridos-modelo"
+          :estado="estadoIa"
+          :model-value="modelo"
+          :deshabilitado="enCursoIa !== null"
+          @update:model-value="elegirModelo"
+          @buscar="cargarModelos"
+          @ir-a-local="router?.push(destinoIa('local'))"
+          @ir-a-gratis="router?.push(destinoIa('nube'))"
+        />
+        <label class="herr-etiqueta" for="recorridos-descripcion">{{ t.ia.describe }}</label>
+        <NInput
+          v-model:value="descripcion"
+          type="textarea"
+          :autosize="{ minRows: 3, maxRows: 7 }"
+          :maxlength="2000"
+          :placeholder="t.ia.marcador"
+          :disabled="enCursoIa !== null"
+          :input-props="{ id: 'recorridos-descripcion' }"
+        />
+        <p v-if="errorIa" class="herr-tenue err" role="alert">{{ errorIa }}</p>
+        <div class="acciones-ia">
+          <NButton
+            size="small"
+            type="primary"
+            :loading="enCursoIa !== null"
+            :disabled="descripcion.trim().length < 4"
+            data-testid="recorridos-generar"
+            @click="generar"
+          >
+            <template #icon
+              ><NIcon><SparklesOutline /></NIcon
+            ></template>
+            {{ t.ia.generar }}
+          </NButton>
+          <NButton v-if="enCursoIa" size="small" type="warning" ghost @click="detenerGenerar">
+            {{ t.detener }}
+          </NButton>
+          <NButton v-else size="small" ghost @click="cerrarGenerar">
+            {{ textos.acciones.cancelar }}
+          </NButton>
+        </div>
       </div>
 
       <ul v-if="lista.length" class="lista" data-testid="recorridos-lista">
@@ -379,6 +549,8 @@ function cerrar(): void {
           </NButton>
         </div>
       </template>
+
+      <DialogoNubeChat :proveedores="avisoNube" @decidir="decidirNube" />
     </div>
   </DefCuerpo>
   <NModal
@@ -411,6 +583,19 @@ function cerrar(): void {
 }
 .aviso {
   font-size: 12px;
+}
+.panel-ia {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-3);
+  padding: var(--wc-esp-4);
+  border: 1px solid var(--wc-borde);
+  border-radius: var(--wc-radio-2);
+  background: var(--wc-fondo-2);
+}
+.acciones-ia {
+  display: flex;
+  gap: var(--wc-esp-2);
 }
 .botonera {
   display: flex;

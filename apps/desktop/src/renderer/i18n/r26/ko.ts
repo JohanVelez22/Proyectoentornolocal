@@ -24,6 +24,14 @@ export const r26Ko: TextosR26 = {
     nuevo: '새 여정',
     generarIa: 'AI로 생성',
     probarIa: 'AI로 테스트',
+    ia: {
+      describe: '테스트할 흐름을 일상 언어로 설명하세요',
+      marcador:
+        '예: /login으로 이동해 이메일과 비밀번호를 입력하고 «로그인»을 눌러 «대시보드»가 나타나는지 확인.',
+      generar: '흐름 생성',
+      generado: '흐름을 생성했습니다. 검토하고 실행해 보세요.',
+      errorGenerar: '흐름을 생성하지 못했습니다. 더 자세히 설명해 보세요.',
+    },
     detener: '중지',
     borrar: '삭제',
     confirmarBorrar: '여정 「{nombre}」을(를) 삭제할까요? 해당 테스트 자격 증명도 함께 삭제됩니다.',

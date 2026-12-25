@@ -22,6 +22,14 @@ export const r26Es = {
     nuevo: 'Nuevo recorrido',
     generarIa: 'Generar con IA',
     probarIa: 'Probar con IA',
+    ia: {
+      describe: 'Describa en lenguaje natural el recorrido que quiere probar',
+      marcador:
+        'Por ejemplo: ir a /login, escribir el correo y la contraseña, pulsar «Entrar» y comprobar que aparece «Panel».',
+      generar: 'Generar recorrido',
+      generado: 'Recorrido generado. Revíselo y pruébelo.',
+      errorGenerar: 'No se pudo generar un recorrido. Pruebe a describirlo con más detalle.',
+    },
     detener: 'Detener',
     borrar: 'Borrar',
     confirmarBorrar:

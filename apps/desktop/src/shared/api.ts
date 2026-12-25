@@ -159,6 +159,7 @@ import type {
   ResultadoRecorrido,
   PasoRecorrido,
   ResultadoPasoRecorrido,
+  ResultadoGenerarRecorrido,
   NivelAuditoria,
   TipoHallazgoAuditoria,
   AsistenteDisponible,
@@ -888,6 +889,7 @@ export type {
   ResultadoRecorrido,
   PasoRecorrido,
   ResultadoPasoRecorrido,
+  ResultadoGenerarRecorrido,
   NivelAuditoria,
   TipoHallazgoAuditoria,
   ProgresoRevision,
@@ -1951,6 +1953,19 @@ export interface ApiEntorno {
     estado(sitioId: string): Promise<{ enCurso: boolean; ultimo: ResultadoRecorrido | null }>;
     /** Borra las capturas de los recorridos de un proyecto (los informes se conservan). */
     borrarCapturas(sitioId: string): Promise<void>;
+    /**
+     * «Generar con IA»: convierte una descripción en lenguaje natural en un recorrido validado
+     * (misma IA que el Chat). Devuelve la propuesta SIN guardarla; ninguna credencial queda en
+     * claro. `id` sirve para cancelar.
+     */
+    generarIa(peticion: {
+      id: string;
+      sitioId: string;
+      descripcion: string;
+      idioma: string;
+      seleccion: PeticionChat['seleccion'];
+    }): Promise<ResultadoGenerarRecorrido>;
+    cancelarIa(id: string): Promise<void>;
   };
   /**
    * Windows Sandbox (G5c y P1): por proyecto, la carpeta del proyecto en SOLO LECTURA, sin otras
@@ -5329,6 +5344,8 @@ export const RUTAS_IPC = [
   'recorridos.cancelar',
   'recorridos.estado',
   'recorridos.borrarCapturas',
+  'recorridos.generarIa',
+  'recorridos.cancelarIa',
   'sandbox.disponibilidad',
   'sandbox.maquinasVirtuales',
   'sandbox.abrirMaquinaVirtual',

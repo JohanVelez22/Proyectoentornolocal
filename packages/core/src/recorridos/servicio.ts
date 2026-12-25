@@ -1,10 +1,17 @@
 import { mkdir, readdir, readFile, rm } from 'node:fs/promises';
 import path from 'node:path';
+import { quitarSecretos } from '../chat/guardia';
+import type { MotorPreparado } from '../chat/servicio';
 import { ErrorWolf } from '../errores';
 import type { Rutas } from '../rutas';
 import { escribirAtomico } from '../sitios/urlbase';
 import type { Sitio } from '../tipos';
 import { asegurarSecretos } from './construir';
+import {
+  interpretarRecorridoIa,
+  MAX_DESCRIPCION_RECORRIDO_IA,
+  sistemaGenerarRecorrido,
+} from './ia';
 import { parsearRecorrido, serializarRecorrido } from './md';
 import { reproducir, type EventoRecorrido, type NavegadorRecorrido } from './motor';
 import { origenPermitido } from './origen';
@@ -56,6 +63,17 @@ function slug(s: string): string {
     .slice(0, 80);
   return b || 'recorrido';
 }
+
+/** Un título corto para el recorrido generado, sacado de la primera línea de la descripción. */
+function tituloDesde(descripcion: string): string {
+  const linea = descripcion.split('\n')[0]?.trim() ?? '';
+  return (linea || descripcion.trim() || 'Recorrido').slice(0, 60).trim() || 'Recorrido';
+}
+
+/** Resultado de «Generar con IA»: el recorrido propuesto (aún sin guardar) o el motivo del fallo. */
+export type ResultadoGenerarRecorrido =
+  | { ok: true; recorrido: Recorrido; modelo: string; proveedor: string; local: boolean }
+  | { ok: false; motivo: 'descripcion' | 'sinRecorrido' | 'invalido' | 'cancelada' };
 
 /**
  * «Recorridos» (pruebas de recorrido): guarda recorridos como .md legibles dentro del proyecto
@@ -160,6 +178,50 @@ export class ServicioRecorridos {
       Buffer.from(serializarRecorrido(recorrido)),
     );
     return recorrido;
+  }
+
+  /**
+   * «Generar con IA»: convierte una descripción en lenguaje natural en un recorrido validado contra
+   * la lista cerrada de pasos. El modelo es el mismo del Chat (local, suscripción o clave); `preparar`
+   * lo da quien llama (exige el aviso de la nube igual que el Chat). NO guarda nada: devuelve la
+   * propuesta para que la persona la revise y la guarde. Ninguna credencial inventada por la IA se
+   * conserva: los campos sensibles quedan como referencia sin valor (al correr falla cerrado y la
+   * persona rellena la credencial en privado). Si va a la nube, la descripción sale sin secretos.
+   */
+  async generarConIa(
+    peticion: { sitioId: string; descripcion: string; idioma: string },
+    o: { preparar: () => Promise<MotorPreparado>; senal?: AbortSignal },
+  ): Promise<ResultadoGenerarRecorrido> {
+    const descripcion =
+      typeof peticion?.descripcion === 'string' ? peticion.descripcion.trim() : '';
+    if (descripcion.length < 4 || descripcion.length > MAX_DESCRIPCION_RECORRIDO_IA)
+      return { ok: false, motivo: 'descripcion' };
+    const sitio = await this.sitio(peticion.sitioId);
+    const origen = await this.d.urlDe(sitio).catch(() => '');
+    const idioma = /^[a-z]{2}$/.test(peticion.idioma) ? peticion.idioma : 'en';
+    const motor = await o.preparar();
+    const pedido = motor.local ? descripcion : quitarSecretos(descripcion);
+    const r = await motor.conversar([{ rol: 'usuario', texto: pedido }], {
+      sistema: sistemaGenerarRecorrido(origen, idioma),
+      alTexto: () => undefined,
+      ...(o.senal ? { senal: o.senal } : {}),
+    });
+    if (o.senal?.aborted) return { ok: false, motivo: 'cancelada' };
+    const interp = interpretarRecorridoIa(r.texto, tituloDesde(descripcion), origen);
+    if (!interp.ok)
+      return { ok: false, motivo: interp.motivo === 'sinJson' ? 'sinRecorrido' : 'invalido' };
+    // Se descartan los valores: solo quedan las referencias a secreto (sin guardar nada).
+    const { recorrido } = asegurarSecretos(
+      interp.recorrido,
+      `${peticion.sitioId}:${slug(interp.recorrido.nombre)}`,
+    );
+    return {
+      ok: true,
+      recorrido,
+      modelo: motor.modelo,
+      proveedor: motor.nombre,
+      local: motor.local,
+    };
   }
 
   /** Borra un recorrido y los secretos de sus pasos. */

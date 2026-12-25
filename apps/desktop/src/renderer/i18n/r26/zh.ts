@@ -23,6 +23,13 @@ export const r26Zh: TextosR26 = {
     nuevo: '新建流程',
     generarIa: '用 AI 生成',
     probarIa: '用 AI 测试',
+    ia: {
+      describe: '用自然语言描述你想测试的流程',
+      marcador: '例如：打开 /login，输入邮箱和密码，点击「登录」，确认出现「面板」。',
+      generar: '生成流程',
+      generado: '已生成流程。请检查并试运行。',
+      errorGenerar: '无法生成流程。请尝试描述得更详细些。',
+    },
     detener: '停止',
     borrar: '删除',
     confirmarBorrar: '删除流程「{nombre}」？其测试凭据也会被一并删除。',

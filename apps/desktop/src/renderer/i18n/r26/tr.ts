@@ -24,6 +24,14 @@ export const r26Tr: TextosR26 = {
     nuevo: 'Yeni senaryo',
     generarIa: 'Yapay zekâ ile oluştur',
     probarIa: 'Yapay zekâ ile test et',
+    ia: {
+      describe: 'Test etmek istediğiniz akışı günlük dille anlatın',
+      marcador:
+        "Örneğin: /login'e git, e-posta ve parolayı yaz, «Giriş»e tıkla ve «Panel»in göründüğünü doğrula.",
+      generar: 'Akış oluştur',
+      generado: 'Akış oluşturuldu. İnceleyip deneyin.',
+      errorGenerar: 'Akış oluşturulamadı. Daha ayrıntılı anlatmayı deneyin.',
+    },
     detener: 'Durdur',
     borrar: 'Sil',
     confirmarBorrar: '«{nombre}» senaryosu silinsin mi? Test kimlik bilgileri de silinir.',

@@ -24,6 +24,14 @@ export const r26De: TextosR26 = {
     nuevo: 'Neuer Durchlauf',
     generarIa: 'Mit KI erzeugen',
     probarIa: 'Mit KI testen',
+    ia: {
+      describe: 'Beschreiben Sie in normaler Sprache den Ablauf, den Sie testen möchten',
+      marcador:
+        'Zum Beispiel: /login öffnen, E-Mail und Passwort eingeben, «Anmelden» klicken und prüfen, dass «Übersicht» erscheint.',
+      generar: 'Ablauf erzeugen',
+      generado: 'Ablauf erzeugt. Prüfen und ausprobieren.',
+      errorGenerar: 'Es konnte kein Ablauf erzeugt werden. Beschreiben Sie ihn genauer.',
+    },
     detener: 'Stoppen',
     borrar: 'Löschen',
     confirmarBorrar:

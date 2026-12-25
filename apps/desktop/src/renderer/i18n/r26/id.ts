@@ -24,6 +24,14 @@ export const r26Id: TextosR26 = {
     nuevo: 'Alur baru',
     generarIa: 'Buat dengan AI',
     probarIa: 'Uji dengan AI',
+    ia: {
+      describe: 'Jelaskan dengan bahasa biasa alur yang ingin Anda uji',
+      marcador:
+        'Misalnya: buka /login, ketik email dan kata sandi, klik «Masuk» lalu periksa «Dasbor» muncul.',
+      generar: 'Buat alur',
+      generado: 'Alur dibuat. Tinjau dan coba.',
+      errorGenerar: 'Tidak dapat membuat alur. Coba jelaskan lebih rinci.',
+    },
     detener: 'Hentikan',
     borrar: 'Hapus',
     confirmarBorrar: 'Hapus alur «{nombre}»? Kredensial ujinya juga akan dihapus.',

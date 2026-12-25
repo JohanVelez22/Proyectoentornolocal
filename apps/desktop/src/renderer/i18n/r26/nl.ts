@@ -24,6 +24,14 @@ export const r26Nl: TextosR26 = {
     nuevo: 'Nieuwe route',
     generarIa: 'Genereren met AI',
     probarIa: 'Testen met AI',
+    ia: {
+      describe: 'Beschrijf in gewone taal de doorloop die u wilt testen',
+      marcador:
+        'Bijvoorbeeld: ga naar /login, typ het e-mailadres en wachtwoord, klik «Inloggen» en controleer dat «Dashboard» verschijnt.',
+      generar: 'Doorloop genereren',
+      generado: 'Doorloop gegenereerd. Bekijk en probeer het.',
+      errorGenerar: 'Kon geen doorloop genereren. Beschrijf het wat uitgebreider.',
+    },
     detener: 'Stoppen',
     borrar: 'Verwijderen',
     confirmarBorrar:

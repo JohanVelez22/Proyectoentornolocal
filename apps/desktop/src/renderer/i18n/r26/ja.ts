@@ -24,6 +24,14 @@ export const r26Ja: TextosR26 = {
     nuevo: '新しいツアー',
     generarIa: 'AI で生成',
     probarIa: 'AI でテスト',
+    ia: {
+      describe: 'テストしたい流れを普通の言葉で説明してください',
+      marcador:
+        '例：/login を開き、メールとパスワードを入力し、「ログイン」を押して「ダッシュボード」が表示されることを確認。',
+      generar: '流れを生成',
+      generado: '流れを生成しました。確認して試してください。',
+      errorGenerar: '流れを生成できませんでした。もっと詳しく説明してみてください。',
+    },
     detener: '停止',
     borrar: '削除',
     confirmarBorrar: 'ツアー「{nombre}」を削除しますか？そのテスト用認証情報も削除されます。',

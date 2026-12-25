@@ -24,6 +24,14 @@ export const r26Fr: TextosR26 = {
     nuevo: 'Nouveau parcours',
     generarIa: 'Générer avec l’IA',
     probarIa: 'Tester avec l’IA',
+    ia: {
+      describe: 'Décrivez en langage naturel le parcours que vous voulez tester',
+      marcador:
+        "Par exemple : aller à /login, saisir l'e-mail et le mot de passe, cliquer «Se connecter» et vérifier que «Tableau de bord» apparaît.",
+      generar: 'Générer le parcours',
+      generado: 'Parcours généré. Vérifiez-le et testez-le.',
+      errorGenerar: 'Impossible de générer un parcours. Essayez de le décrire plus en détail.',
+    },
     detener: 'Arrêter',
     borrar: 'Supprimer',
     confirmarBorrar:

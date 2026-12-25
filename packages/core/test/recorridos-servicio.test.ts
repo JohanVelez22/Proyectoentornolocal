@@ -183,3 +183,75 @@ describe('ServicioRecorridos', () => {
     expect(res.pasos[1]?.ok).toBe(false);
   });
 });
+
+const motorFalso = (texto: string, local = true) => ({
+  nombre: 'Falso',
+  modelo: 'modelo-x',
+  local,
+  conversar: async () => ({ texto }),
+});
+const enBloque = (pasos: unknown) => '```json\n' + JSON.stringify(pasos) + '\n```';
+
+describe('ServicioRecorridos.generarConIa', () => {
+  it('valida la propuesta y convierte el campo sensible en referencia sin guardar el valor inventado', async () => {
+    const { svc, secretos } = montar();
+    const r = await svc.generarConIa(
+      { sitioId: 's1', descripcion: 'Probar el inicio de sesión del panel', idioma: 'es' },
+      {
+        preparar: async () =>
+          motorFalso(
+            enBloque([
+              { tipo: 'ir', ruta: '/login' },
+              { tipo: 'escribir', campo: 'usuario', valor: { texto: 'demo' } },
+              { tipo: 'escribir', campo: 'contraseña', valor: { texto: 'inventada123' } },
+              { tipo: 'pulsar', objetivo: 'Entrar' },
+            ]),
+          ),
+      },
+    );
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.recorrido.pasos).toHaveLength(4);
+      const paso = r.recorrido.pasos[2]!;
+      expect(paso.tipo).toBe('escribir');
+      if (paso.tipo === 'escribir') {
+        expect('secreto' in paso.valor).toBe(true);
+        if ('secreto' in paso.valor) expect(paso.valor.secreto).toMatch(/^recorrido:s1:/);
+      }
+      // El valor inventado no aparece en la propuesta...
+      expect(JSON.stringify(r.recorrido)).not.toContain('inventada123');
+    }
+    // ...ni se guardó nada en el almacén (la persona rellena la credencial luego).
+    expect(secretos.size).toBe(0);
+  });
+
+  it('rechaza una descripción demasiado corta', async () => {
+    const { svc } = montar();
+    const r = await svc.generarConIa(
+      { sitioId: 's1', descripcion: 'ok', idioma: 'es' },
+      { preparar: async () => motorFalso('x') },
+    );
+    expect(r).toMatchObject({ ok: false, motivo: 'descripcion' });
+  });
+
+  it('sin un recorrido en la respuesta → sinRecorrido', async () => {
+    const { svc } = montar();
+    const r = await svc.generarConIa(
+      { sitioId: 's1', descripcion: 'Probar algo del panel', idioma: 'es' },
+      { preparar: async () => motorFalso('No sabría por dónde empezar.') },
+    );
+    expect(r).toMatchObject({ ok: false, motivo: 'sinRecorrido' });
+  });
+
+  it('una propuesta con una ruta fuera del sitio local → invalido', async () => {
+    const { svc } = montar();
+    const r = await svc.generarConIa(
+      { sitioId: 's1', descripcion: 'Ir a un sitio externo', idioma: 'es' },
+      {
+        preparar: async () =>
+          motorFalso(enBloque([{ tipo: 'ir', ruta: 'https://evil.example.com' }])),
+      },
+    );
+    expect(r).toMatchObject({ ok: false, motivo: 'invalido' });
+  });
+});

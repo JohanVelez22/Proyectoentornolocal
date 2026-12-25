@@ -24,6 +24,14 @@ export const r26Pl: TextosR26 = {
     nuevo: 'Nowy scenariusz',
     generarIa: 'Wygeneruj z SI',
     probarIa: 'Przetestuj z SI',
+    ia: {
+      describe: 'Opisz zwykłym językiem przebieg, który chcesz przetestować',
+      marcador:
+        'Na przykład: wejdź na /login, wpisz e-mail i hasło, kliknij «Zaloguj» i sprawdź, że pojawia się «Panel».',
+      generar: 'Utwórz przebieg',
+      generado: 'Przebieg utworzony. Sprawdź go i przetestuj.',
+      errorGenerar: 'Nie udało się utworzyć przebiegu. Spróbuj opisać go dokładniej.',
+    },
     detener: 'Zatrzymaj',
     borrar: 'Usuń',
     confirmarBorrar:

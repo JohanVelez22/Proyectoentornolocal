@@ -24,6 +24,14 @@ export const r26En: TextosR26 = {
     nuevo: 'New journey',
     generarIa: 'Generate with AI',
     probarIa: 'Test with AI',
+    ia: {
+      describe: 'Describe in plain language the walkthrough you want to test',
+      marcador:
+        'For example: go to /login, type the email and password, click «Sign in» and check that «Dashboard» appears.',
+      generar: 'Generate walkthrough',
+      generado: 'Walkthrough generated. Review it and try it.',
+      errorGenerar: 'Could not generate a walkthrough. Try describing it in more detail.',
+    },
     detener: 'Stop',
     borrar: 'Delete',
     confirmarBorrar: 'Delete the journey “{nombre}”? Its test credentials will be deleted too.',

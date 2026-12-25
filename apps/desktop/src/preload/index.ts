@@ -204,6 +204,8 @@ const api: ApiEntorno = {
     cancelar: () => invocar('recorridos.cancelar'),
     estado: (sitioId) => invocar('recorridos.estado', sitioId),
     borrarCapturas: (sitioId) => invocar('recorridos.borrarCapturas', sitioId),
+    generarIa: (peticion) => invocar('recorridos.generarIa', peticion),
+    cancelarIa: (id) => invocar('recorridos.cancelarIa', id),
   },
   clavesSsh: {
     estado: () => invocar('clavesSsh.estado'),
