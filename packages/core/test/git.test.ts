@@ -1,10 +1,17 @@
 import { spawnSync } from 'node:child_process';
 import { lookup } from 'node:dns/promises';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { rm } from 'node:fs/promises';
 import { devNull } from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { Git, MENSAJE_CAMBIOS_LOCALES, MENSAJE_DIVERGENCIA, validarUrlGit } from '../src/git/git';
+import {
+  Git,
+  MENSAJE_CAMBIOS_LOCALES,
+  MENSAJE_DIVERGENCIA,
+  type OpcionesClonar,
+  validarUrlGit,
+} from '../src/git/git';
 import { nombreEjecutable } from '../src/plataforma/sistema';
 import type { Ejecutor, Lanzador, OpcionesLanzar } from '../src/plataforma/tipos';
 import { carpetaTemporal } from './temporales';
@@ -572,45 +579,78 @@ describe.skipIf(!hayGit)('Git real (local)', { timeout: 30_000 }, () => {
   });
 });
 
-describe.skipIf(!hayRed)('Git real con red', () => {
-  it('clona un repositorio público pequeño en una carpeta temporal', async () => {
-    const dir = await carpetaTemporal('pel-git-red-');
-    const destino = path.join(dir, 'hola mundo');
-    const progreso: string[] = [];
-    const git = new Git();
-    await git.clonar('https://github.com/octocat/Hello-World.git', destino, {
-      alProgreso: (l) => progreso.push(l),
-    });
-    expect(existsSync(path.join(destino, 'README'))).toBe(true);
-    expect(await git.estado(destino)).toMatchObject({
-      remoto: 'https://github.com/octocat/Hello-World.git',
-      cambiosLocales: 0,
-    });
-    expect(progreso.length).toBeGreaterThan(0);
-    const config = readFileSync(path.join(destino, '.git', 'config'), 'utf8');
-    expect(config).not.toMatch(/extraheader|Authorization/i);
-  }, 120_000);
+// Un repo público minúsculo y estable; el clon va contra la red de verdad.
+const REPO_RED = 'https://github.com/octocat/Hello-World.git';
+const pausaRed = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
+// Reintenta el clon ante un fallo TRANSITORIO de red (estancamiento/timeout), no ante uno esperado
+// (p. ej. un token rechazado), que decide `esperado`. Cada intento lleva un plazo acotado para que
+// un estancamiento se corte y se reintente, en vez de agotar el plazo del test.
+async function clonarConReintentos(
+  destino: string,
+  opc: OpcionesClonar,
+  esperado: (e: Error) => boolean = () => false,
+  intentos = 3,
+): Promise<Error | null> {
+  const git = new Git({ plazoClonMs: 40_000 });
+  let ultimo: Error | null = null;
+  for (let i = 1; i <= intentos; i++) {
+    const e = await git.clonar(REPO_RED, destino, opc).then(
+      () => null,
+      (x: Error) => x,
+    );
+    if (e === null || esperado(e)) return e;
+    ultimo = e;
+    await rm(destino, { recursive: true, force: true }).catch(() => undefined);
+    if (i < intentos) await pausaRed(2000 * i);
+  }
+  throw new Error(
+    `Clon de red con fallo transitorio tras ${intentos} intentos: ${ultimo?.message}`,
+  );
+}
 
-  it('con un token rechazado: falla sin colgarse, sin filtrar el token y sin dejar la carpeta', async () => {
-    const dir = await carpetaTemporal('pel-git-red-');
-    const destino = path.join(dir, 'repo');
-    const progreso: string[] = [];
-    const git = new Git();
-    const e = (await git
-      .clonar('https://github.com/octocat/Hello-World.git', destino, {
-        token: TOKEN,
-        alProgreso: (l) => progreso.push(l),
-      })
-      .catch((x: Error) => x)) as Error;
-    expect(e).toBeInstanceOf(Error);
-    expect(e.message).toMatch(/rechazó el acceso/);
-    for (const t of [e.message, ...progreso]) {
-      expect(t).not.toContain(TOKEN);
-      expect(t).not.toContain(BASIC);
-    }
-    expect(existsSync(destino)).toBe(false);
-  }, 120_000);
-});
+if (!hayRed) {
+  // No se salta en silencio: deja constancia de por qué (QA 1.0.1 · CI).
+  describe('Git real con red', () => {
+    it('SE SALTA: sin acceso a la red (no se resolvió github.com en 3 s)', () => {
+      console.info('[git.test] «Git real con red» SALTADO: sin acceso a github.com');
+      expect(hayRed).toBe(false);
+    });
+  });
+} else {
+  describe('Git real con red', () => {
+    it('clona un repositorio público pequeño en una carpeta temporal', async () => {
+      const dir = await carpetaTemporal('pel-git-red-');
+      const destino = path.join(dir, 'hola mundo');
+      const progreso: string[] = [];
+      await clonarConReintentos(destino, { alProgreso: (l) => progreso.push(l) });
+      const git = new Git();
+      expect(existsSync(path.join(destino, 'README'))).toBe(true);
+      expect(await git.estado(destino)).toMatchObject({ remoto: REPO_RED, cambiosLocales: 0 });
+      expect(progreso.length).toBeGreaterThan(0);
+      const config = readFileSync(path.join(destino, '.git', 'config'), 'utf8');
+      expect(config).not.toMatch(/extraheader|Authorization/i);
+    }, 160_000);
+
+    it('con un token rechazado: falla sin colgarse, sin filtrar el token y sin dejar la carpeta', async () => {
+      const dir = await carpetaTemporal('pel-git-red-');
+      const destino = path.join(dir, 'repo');
+      const progreso: string[] = [];
+      // El rechazo del token es el resultado ESPERADO (no se reintenta); un estancamiento de red sí.
+      const e = await clonarConReintentos(
+        destino,
+        { token: TOKEN, alProgreso: (l) => progreso.push(l) },
+        (x) => /rechazó el acceso/.test(x.message),
+      );
+      expect(e).toBeInstanceOf(Error);
+      expect(e?.message).toMatch(/rechazó el acceso/);
+      for (const t of [e?.message ?? '', ...progreso]) {
+        expect(t).not.toContain(TOKEN);
+        expect(t).not.toContain(BASIC);
+      }
+      expect(existsSync(destino)).toBe(false);
+    }, 160_000);
+  });
+}
 
 describe('Git.versionado', () => {
   const gitReal = (cwd: string, ...args: string[]): void => {
