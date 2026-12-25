@@ -24,9 +24,13 @@ import type {
 import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
+import { crearPlantillaReutilizable } from '../utilidades/reutilizarPlantilla';
 
-const props = defineProps<{ sitio: Sitio | null }>();
+const props = defineProps<{ sitio: Sitio | null; embebido?: boolean }>();
 const emit = defineEmits<{ cerrar: [] }>();
+
+// El contenido se escribe una vez y se usa suelto (en un NModal) o embebido en el paraguas.
+const [DefCuerpo, UsaCuerpo] = crearPlantillaReutilizable();
 
 const t = computed(() => textos.r26.recorridos);
 const { ejecutar, ocupado } = useAccion();
@@ -214,19 +218,7 @@ function cerrar(): void {
 </script>
 
 <template>
-  <NModal
-    :show="abierto"
-    preset="card"
-    class="recorridos-modal"
-    :title="t.titulo"
-    :bordered="false"
-    size="small"
-    :mask-closable="!corriendo"
-    :closable="!corriendo"
-    data-testid="recorridos"
-    @close="cerrar"
-    @update:show="(v: boolean) => !v && cerrar()"
-  >
+  <DefCuerpo>
     <div class="recorridos">
       <p class="herr-tenue">{{ t.intro }}</p>
       <p class="herr-tenue aviso">{{ t.aviso }}</p>
@@ -388,7 +380,24 @@ function cerrar(): void {
         </div>
       </template>
     </div>
+  </DefCuerpo>
+  <NModal
+    v-if="!embebido"
+    :show="abierto"
+    preset="card"
+    class="recorridos-modal"
+    :title="t.titulo"
+    :bordered="false"
+    size="small"
+    :mask-closable="!corriendo"
+    :closable="!corriendo"
+    data-testid="recorridos"
+    @close="cerrar"
+    @update:show="(v: boolean) => !v && cerrar()"
+  >
+    <UsaCuerpo />
   </NModal>
+  <UsaCuerpo v-else />
 </template>
 
 <style scoped>

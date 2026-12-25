@@ -1,6 +1,11 @@
 /* Textos de «Recorridos» (R26): pruebas funcionales que se reproducen contra el sitio local. */
 export const r26Es = {
   recorridos: {
+    paraguas: {
+      titulo: 'Revisar proyecto',
+      funcionamiento: 'Funcionamiento',
+      seguridad: 'Seguridad',
+    },
     titulo: 'Recorridos',
     intro:
       'Pruebas que recorren su sitio local como lo haría una persona: cada paso deja una captura y, si algo falla, le decimos en qué paso y cómo arreglarlo.',

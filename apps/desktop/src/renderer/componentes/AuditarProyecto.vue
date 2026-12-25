@@ -17,9 +17,13 @@ import type {
 import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
 import { localeIntl, textos } from '../i18n';
+import { crearPlantillaReutilizable } from '../utilidades/reutilizarPlantilla';
 
-const props = defineProps<{ sitio: Sitio | null }>();
+const props = defineProps<{ sitio: Sitio | null; embebido?: boolean }>();
 const emit = defineEmits<{ cerrar: [] }>();
+
+// El contenido se escribe una vez y se usa suelto (en un NModal) o embebido en el paraguas.
+const [DefCuerpo, UsaCuerpo] = crearPlantillaReutilizable();
 
 const t = computed(() => textos.r22.auditoria);
 const { ejecutar, ocupado } = useAccion();
@@ -146,19 +150,7 @@ function cerrar(): void {
 </script>
 
 <template>
-  <NModal
-    :show="abierto"
-    preset="card"
-    class="auditar-modal"
-    :title="t.titulo"
-    :bordered="false"
-    size="small"
-    :mask-closable="!corriendo"
-    :closable="!corriendo"
-    data-testid="auditar"
-    @close="cerrar"
-    @update:show="(v: boolean) => !v && cerrar()"
-  >
+  <DefCuerpo>
     <div class="auditar">
       <p class="herr-tenue">{{ t.intro }}</p>
       <NAlert type="warning" data-testid="auditar-aviso">
@@ -277,7 +269,24 @@ function cerrar(): void {
         </div>
       </template>
     </div>
+  </DefCuerpo>
+  <NModal
+    v-if="!embebido"
+    :show="abierto"
+    preset="card"
+    class="auditar-modal"
+    :title="t.titulo"
+    :bordered="false"
+    size="small"
+    :mask-closable="!corriendo"
+    :closable="!corriendo"
+    data-testid="auditar"
+    @close="cerrar"
+    @update:show="(v: boolean) => !v && cerrar()"
+  >
+    <UsaCuerpo />
   </NModal>
+  <UsaCuerpo v-else />
 </template>
 
 <style scoped>

@@ -3,6 +3,11 @@ import type { TextosR26 } from './es';
 
 export const r26Ko: TextosR26 = {
   recorridos: {
+    paraguas: {
+      titulo: '프로젝트 점검',
+      funcionamiento: '작동',
+      seguridad: '보안',
+    },
     titulo: '여정',
     intro:
       '사람이 하듯 로컬 사이트를 따라가는 테스트입니다. 각 단계마다 스크린샷을 남기며, 무언가 실패하면 어느 단계에서 어떻게 고칠지 알려 드립니다.',

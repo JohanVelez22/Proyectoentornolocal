@@ -3,6 +3,11 @@ import type { TextosR26 } from './es';
 
 export const r26Id: TextosR26 = {
   recorridos: {
+    paraguas: {
+      titulo: 'Periksa proyek',
+      funcionamiento: 'Fungsi',
+      seguridad: 'Keamanan',
+    },
     titulo: 'Alur',
     intro:
       'Pengujian yang menelusuri situs lokal Anda seperti yang dilakukan seseorang: setiap langkah meninggalkan tangkapan layar dan, jika ada yang gagal, kami memberi tahu di langkah mana dan cara memperbaikinya.',

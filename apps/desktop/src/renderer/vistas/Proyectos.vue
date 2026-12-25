@@ -14,7 +14,7 @@ import AgregarProyecto from '../componentes/AgregarProyecto.vue';
 import { alSalirDeProyectos } from '../utilidades/proyectosPlegado';
 import AsistenteImportar from '../componentes/AsistenteImportar.vue';
 import AsistenteImportarProyecto from '../componentes/AsistenteImportarProyecto.vue';
-import DialogoRevision from '../componentes/DialogoRevision.vue';
+import DialogoRevisarProyecto from '../componentes/DialogoRevisarProyecto.vue';
 import DialogoExportarProyecto from '../componentes/DialogoExportarProyecto.vue';
 import AsistenteNuevoProyecto from '../componentes/AsistenteNuevoProyecto.vue';
 import AperturaSitio from '../componentes/AperturaSitio.vue';
@@ -410,7 +410,7 @@ onMounted(() => {
       @cerrar="((envDe = null), (propuestaEnv = null))"
     />
     <AsistenteReceta :objetivo="asistente" @cerrar="asistente = null" @aplicado="alAplicar" />
-    <DialogoRevision
+    <DialogoRevisarProyecto
       :sitio="revisandoDe"
       @cerrar="revisandoDe = null"
       @ver-registros="(x: Sitio) => (registros = x)"

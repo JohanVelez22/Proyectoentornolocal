@@ -43,6 +43,7 @@ import { localeIntl, textos } from '../i18n';
 import { useLobo } from '../stores/lobo';
 import { prepararPregunta } from '../utilidades/ayudaError';
 import { irADoctor } from '../utilidades/irADoctor';
+import { crearPlantillaReutilizable } from '../utilidades/reutilizarPlantilla';
 import {
   ayudaHallazgo,
   informeTexto,
@@ -57,8 +58,11 @@ import BotonIcono from './BotonIcono.vue';
  * «Revisar mi proyecto»: lo recorre como un visitante y dice, en palabras sencillas, qué falla,
  * dónde y cómo se arregla. Cerrar el diálogo no detiene la revisión: al volver sigue aquí.
  */
-const props = defineProps<{ sitio: Sitio | null }>();
+const props = defineProps<{ sitio: Sitio | null; embebido?: boolean }>();
 const emit = defineEmits<{ cerrar: []; verRegistros: [sitio: Sitio] }>();
+
+// El contenido se escribe una vez y se usa suelto (en un NModal) o embebido en el paraguas.
+const [DefCuerpo, UsaCuerpo] = crearPlantillaReutilizable();
 
 const t = textos.r19.revision;
 const { ejecutar, ocupado } = useAccion();
@@ -300,14 +304,7 @@ function instalarCertificado(): void {
 </script>
 
 <template>
-  <NModal
-    :show="sitio !== null"
-    preset="card"
-    :title="sitio ? t.titulo(sitio.nombre || sitio.dominio) : ''"
-    :style="{ width: '780px', maxWidth: '94vw' }"
-    :content-style="{ maxHeight: '72vh', overflow: 'auto' }"
-    @update:show="(v: boolean) => !v && emit('cerrar')"
-  >
+  <DefCuerpo>
     <div v-if="sitio" class="revision">
       <p class="intro">{{ t.intro }} {{ t.limite }}</p>
 
@@ -611,7 +608,19 @@ function instalarCertificado(): void {
         </template>
       </div>
     </div>
+  </DefCuerpo>
+  <NModal
+    v-if="!embebido"
+    :show="sitio !== null"
+    preset="card"
+    :title="sitio ? t.titulo(sitio.nombre || sitio.dominio) : ''"
+    :style="{ width: '780px', maxWidth: '94vw' }"
+    :content-style="{ maxHeight: '72vh', overflow: 'auto' }"
+    @update:show="(v: boolean) => !v && emit('cerrar')"
+  >
+    <UsaCuerpo />
   </NModal>
+  <UsaCuerpo v-else />
 </template>
 
 <style scoped>

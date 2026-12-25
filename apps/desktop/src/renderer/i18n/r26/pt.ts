@@ -3,6 +3,11 @@ import type { TextosR26 } from './es';
 
 export const r26Pt: TextosR26 = {
   recorridos: {
+    paraguas: {
+      titulo: 'Revisar projeto',
+      funcionamiento: 'Funcionamento',
+      seguridad: 'Segurança',
+    },
     titulo: 'Percursos',
     intro:
       'Testes que percorrem o seu site local como uma pessoa faria: cada passo deixa uma captura e, se algo falhar, dizemos em que passo e como corrigir.',

@@ -3,6 +3,11 @@ import type { TextosR26 } from './es';
 
 export const r26Nl: TextosR26 = {
   recorridos: {
+    paraguas: {
+      titulo: 'Project nakijken',
+      funcionamiento: 'Werking',
+      seguridad: 'Beveiliging',
+    },
     titulo: 'Routes',
     intro:
       'Tests die door je lokale site lopen zoals een persoon dat zou doen: elke stap laat een schermafbeelding achter en als er iets misgaat, vertellen we je bij welke stap en hoe je het oplost.',

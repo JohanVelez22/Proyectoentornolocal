@@ -3,6 +3,11 @@ import type { TextosR26 } from './es';
 
 export const r26Zh: TextosR26 = {
   recorridos: {
+    paraguas: {
+      titulo: '检查项目',
+      funcionamiento: '功能',
+      seguridad: '安全',
+    },
     titulo: '流程',
     intro:
       '像真人一样走过你本地站点的测试：每一步都会留下一张截图，如果出现失败，我们会告诉你在哪一步失败以及如何修复。',

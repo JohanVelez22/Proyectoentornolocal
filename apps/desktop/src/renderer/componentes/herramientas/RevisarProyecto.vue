@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { FolderOpenOutline, PlayOutline, Search, ShieldCheckmarkOutline } from '@vicons/ionicons5';
+import { FolderOpenOutline, Search } from '@vicons/ionicons5';
 import { NButton, NIcon } from 'naive-ui';
 import { inject, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { routerKey } from 'vue-router';
@@ -7,9 +7,7 @@ import type { ResultadoRevision, Sitio } from '../../../shared/api';
 import { api } from '../../api';
 import { localeIntl, textos } from '../../i18n';
 import { useSitios } from '../../stores/sitios';
-import DialogoRevision from '../DialogoRevision.vue';
-import AuditarProyecto from '../AuditarProyecto.vue';
-import RecorridosProyecto from '../RecorridosProyecto.vue';
+import DialogoRevisarProyecto from '../DialogoRevisarProyecto.vue';
 import RegistrosProyecto from '../RegistrosProyecto.vue';
 
 /**
@@ -21,10 +19,7 @@ const tr = textos.r19.revision;
 const sitios = useSitios();
 const router = inject(routerKey, null);
 const elegido = ref<Sitio | null>(null);
-const auditado = ref<Sitio | null>(null);
-const recorriendo = ref<Sitio | null>(null);
 const registros = ref<Sitio | null>(null);
-const ta = textos.r22.auditoria;
 const trec = textos.r26.recorridos;
 const ultimas = ref<Record<string, ResultadoRevision | null>>({});
 
@@ -86,39 +81,14 @@ function resumen(s: Sitio): string {
               size="small"
               type="primary"
               ghost
-              :aria-label="tr.titulo(s.dominio)"
+              :aria-label="trec.paraguas.titulo"
+              data-testid="revisar-abrir"
               @click="elegido = s"
             >
               <template #icon
                 ><NIcon><Search /></NIcon
               ></template>
-              {{ t.revisar }}
-            </NButton>
-            <NButton
-              size="small"
-              type="warning"
-              ghost
-              :aria-label="ta.titulo"
-              data-testid="revisar-auditar"
-              @click="auditado = s"
-            >
-              <template #icon
-                ><NIcon><ShieldCheckmarkOutline /></NIcon
-              ></template>
-              {{ ta.auditar }}
-            </NButton>
-            <NButton
-              size="small"
-              type="info"
-              ghost
-              :aria-label="trec.titulo"
-              data-testid="revisar-recorridos"
-              @click="recorriendo = s"
-            >
-              <template #icon
-                ><NIcon><PlayOutline /></NIcon
-              ></template>
-              {{ trec.titulo }}
+              {{ trec.paraguas.titulo }}
             </NButton>
           </span>
         </li>
@@ -134,13 +104,11 @@ function resumen(s: Sitio): string {
         {{ t.irProyectos }}
       </NButton>
     </div>
-    <DialogoRevision
+    <DialogoRevisarProyecto
       :sitio="elegido"
       @cerrar="elegido = null"
       @ver-registros="(x: Sitio) => (registros = x)"
     />
-    <AuditarProyecto :sitio="auditado" @cerrar="auditado = null" />
-    <RecorridosProyecto :sitio="recorriendo" @cerrar="recorriendo = null" />
     <RegistrosProyecto :sitio="registros" @cerrar="registros = null" />
   </div>
 </template>
