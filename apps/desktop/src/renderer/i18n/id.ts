@@ -946,6 +946,7 @@ export const id: TextosParciales = {
       'recorridos.en_curso':
         'Sudah ada penelusuran yang berjalan: tunggu hingga selesai atau batalkan.',
       'recorridos.sin_navegador': 'Browser penelusuran belum siap.',
+      'recorridos.sin_almacen': 'Penyimpanan rahasia belum siap.',
       'auditoria.base_sistema': 'Basis data sistem tidak diaudit: pilih basis data proyek.',
       'auditoria.esquema_invalido': 'Skema tidak ada di basis data tersebut.',
       'auditoria.fila_cambio': 'Akun berubah sementara itu: tidak diatur ulang. Coba lagi.',

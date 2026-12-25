@@ -1715,6 +1715,7 @@ export const es = {
         'Un recorrido solo puede correr contra un sitio local, no uno externo.',
       'recorridos.en_curso': 'Ya hay un recorrido en curso: espere a que termine o cancélelo.',
       'recorridos.sin_navegador': 'El navegador de recorridos no está listo todavía.',
+      'recorridos.sin_almacen': 'El almacén de secretos no está listo todavía.',
       'auditoria.base_sistema': 'No se audita una base del sistema: elija la base de un proyecto.',
       'auditoria.esquema_invalido': 'El esquema no existe en esa base.',
       'auditoria.fila_cambio':

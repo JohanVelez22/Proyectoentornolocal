@@ -934,6 +934,7 @@ export const uk: TextosParciales = {
         'Сценарій можна запускати лише на локальному сайті, не на зовнішньому.',
       'recorridos.en_curso': 'Сценарій уже виконується: зачекайте завершення або скасуйте його.',
       'recorridos.sin_navegador': 'Браузер сценаріїв ще не готовий.',
+      'recorridos.sin_almacen': 'Сховище секретів ще не готове.',
       'auditoria.base_sistema': 'Системна база не підлягає аудиту: оберіть базу проєкту.',
       'auditoria.esquema_invalido': 'Схема не існує в цій базі.',
       'auditoria.fila_cambio':

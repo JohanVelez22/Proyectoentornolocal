@@ -975,6 +975,7 @@ export const ja: TextosParciales = {
       'recorridos.en_curso':
         'すでにウォークスルーが実行中です。終了を待つかキャンセルしてください。',
       'recorridos.sin_navegador': 'ウォークスルー用のブラウザーがまだ準備できていません。',
+      'recorridos.sin_almacen': 'シークレットの保管庫がまだ準備できていません。',
       'auditoria.base_sistema':
         'システムデータベースは監査できません。プロジェクトのデータベースを選択してください。',
       'auditoria.esquema_invalido': 'そのデータベースに該当するスキーマは存在しません。',

@@ -23,11 +23,17 @@ export interface DepsRecorridos {
   leerSitios: () => Promise<Sitio[]>;
   /** Origen local actual del proyecto (http/https + puerto reales). */
   urlDe: (sitio: Sitio) => Promise<string>;
-  /** Almacén de secretos: nunca devuelve el valor al renderer. */
-  leerSecreto: (id: string) => Promise<string | null>;
-  guardarSecreto: (id: string, valor: string) => Promise<void>;
-  borrarSecreto: (id: string) => Promise<void>;
   emitir?: (e: EventoRecorrido) => void;
+}
+
+/**
+ * Acceso al almacén de secretos (lo conecta la app, como el navegador): guarda y lee credenciales
+ * de prueba por id; el valor nunca llega al renderer.
+ */
+export interface AlmacenRecorridos {
+  leer: (id: string) => Promise<string | null>;
+  guardar: (id: string, valor: string) => Promise<void>;
+  borrar: (id: string) => Promise<void>;
 }
 
 /** Resumen de un recorrido guardado, para la lista del renderer. */
@@ -62,6 +68,7 @@ export class ServicioRecorridos {
   private abrir:
     | ((origen: string, carpetaCapturas: string, senal: AbortSignal) => Promise<NavegadorAbierto>)
     | null = null;
+  private almacen: AlmacenRecorridos | null = null;
 
   constructor(private readonly d: DepsRecorridos) {}
 
@@ -70,6 +77,17 @@ export class ServicioRecorridos {
     fn: (origen: string, carpetaCapturas: string, senal: AbortSignal) => Promise<NavegadorAbierto>,
   ): void {
     this.abrir = fn;
+  }
+
+  /** La app conecta el almacén de secretos (para las credenciales de prueba por referencia). */
+  fijarAlmacen(almacen: AlmacenRecorridos): void {
+    this.almacen = almacen;
+  }
+
+  private secretos(): AlmacenRecorridos {
+    if (!this.almacen)
+      throw new ErrorWolf('recorridos.sin_almacen', 'El almacén de secretos no está listo.');
+    return this.almacen;
   }
 
   private async sitio(sitioId: string): Promise<Sitio> {
@@ -134,7 +152,7 @@ export class ServicioRecorridos {
     const permiso = origenPermitido(v.data.origen);
     if (!permiso.ok) throw new ErrorWolf('recorridos.origen_externo', permiso.motivo);
     const { recorrido, secretos } = asegurarSecretos(v.data, `${sitioId}:${slug(v.data.nombre)}`);
-    for (const s of secretos) await this.d.guardarSecreto(s.id, s.valor);
+    for (const s of secretos) await this.secretos().guardar(s.id, s.valor);
     await mkdir(this.carpetaMd(sitio), { recursive: true });
     await escribirAtomico(
       this.archivoMd(sitio, recorrido.nombre),
@@ -151,7 +169,9 @@ export class ServicioRecorridos {
     if (rec)
       for (const p of rec.pasos)
         if (p.tipo === 'escribir' && 'secreto' in p.valor)
-          await this.d.borrarSecreto(p.valor.secreto).catch(() => undefined);
+          await this.secretos()
+            .borrar(p.valor.secreto)
+            .catch(() => undefined);
   }
 
   /** Reproduce un recorrido por nombre contra el sitio local. Va de uno en uno. */
@@ -188,7 +208,7 @@ export class ServicioRecorridos {
           recorrido: { ...recorrido, origen },
           origen,
           nav,
-          secreto: (id) => this.d.leerSecreto(id),
+          secreto: (id) => this.secretos().leer(id),
           rutaCaptura: (i) => `${slug(nombre)}-${i}.png`,
           alPaso: (p) =>
             this.d.emitir?.({ sitioId, nombre: recorrido.nombre, fase: 'paso', paso: p }),

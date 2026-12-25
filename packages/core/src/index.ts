@@ -618,6 +618,20 @@ export {
 } from './auditoria/estaticas';
 export { auditar } from './auditoria/auditoria';
 export { AuditoriaSeguridad, type DepsAuditoriaSeguridad } from './auditoria/servicio';
+export {
+  ServicioRecorridos,
+  type AlmacenRecorridos,
+  type DepsRecorridos,
+  type NavegadorAbierto,
+  type ResumenRecorrido,
+} from './recorridos/servicio';
+export type { EventoRecorrido, NavegadorRecorrido } from './recorridos/motor';
+export type {
+  Paso as PasoRecorrido,
+  Recorrido,
+  ResultadoPaso as ResultadoPasoRecorrido,
+  ResultadoRecorrido,
+} from './recorridos/tipos';
 export * from './clientehttp/tipos';
 export { ClienteHttp, type DepsClienteHttp, type SecretosHttp } from './clientehttp/cliente';
 export {

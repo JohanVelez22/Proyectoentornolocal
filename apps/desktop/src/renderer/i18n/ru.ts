@@ -946,6 +946,7 @@ export const ru: TextosParciales = {
         'Сценарий можно запускать только на локальном сайте, не на внешнем.',
       'recorridos.en_curso': 'Сценарий уже выполняется: дождитесь завершения или отмените его.',
       'recorridos.sin_navegador': 'Браузер сценариев ещё не готов.',
+      'recorridos.sin_almacen': 'Хранилище секретов ещё не готово.',
       'auditoria.base_sistema': 'Системную базу данных проверять нельзя: выберите базу проекта.',
       'auditoria.esquema_invalido': 'Схема не существует в этой базе данных.',
       'auditoria.fila_cambio':

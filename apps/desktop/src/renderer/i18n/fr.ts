@@ -1800,6 +1800,7 @@ export const fr: Textos = {
         "Un parcours ne peut s'exécuter que sur un site local, pas externe.",
       'recorridos.en_curso': 'Un parcours est déjà en cours : attendez la fin ou annulez-le.',
       'recorridos.sin_navegador': "Le navigateur des parcours n'est pas encore prêt.",
+      'recorridos.sin_almacen': "Le coffre des secrets n'est pas encore prêt.",
       'auditoria.base_sistema':
         "Une base système n'est pas auditée : choisissez la base d'un projet.",
       'auditoria.esquema_invalido': "Le schéma n'existe pas dans cette base.",

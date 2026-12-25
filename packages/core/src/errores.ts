@@ -523,6 +523,7 @@ export const PARAMETROS_ERROR = {
   'recorridos.origen_externo': [],
   'recorridos.en_curso': [],
   'recorridos.sin_navegador': [],
+  'recorridos.sin_almacen': [],
   // búsqueda
   'buscar.consulta_invalida': [],
   'buscar.raiz_invalida': [],

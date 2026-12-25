@@ -400,6 +400,7 @@ import { VhostsAuxiliares } from './nginx/auxiliares';
 import { PruebasSitios, secretosEnvProyecto } from './proyectos/pruebas';
 import { RevisionSitios, type BaseRevision } from './revision/revision';
 import { AuditoriaSeguridad } from './auditoria/servicio';
+import { ServicioRecorridos } from './recorridos/servicio';
 import {
   GestorLan,
   ipLocal,
@@ -1349,6 +1350,8 @@ export class Nucleo {
   readonly revision: RevisionSitios;
   /** «Auditar seguridad» (R20): revisa el proyecto local y su sitio en busca de fallos de seguridad. */
   readonly auditoria: AuditoriaSeguridad;
+  /** «Recorridos» (R26): pruebas de recorrido funcionales contra el sitio local. */
+  readonly recorridos: ServicioRecorridos;
   /** Limpieza de versiones sin uso: solo `bin/<servicio>/<versión>`, nunca `data/` (D30). */
   readonly limpiezaVersiones: Limpieza;
   private readonly almacenCredenciales: AlmacenCredenciales;
@@ -1687,6 +1690,19 @@ export class Nucleo {
         return puerto === (seguro ? 443 : 80) ? `${base}/` : `${base}:${puerto}/`;
       },
       secretos: (sitio) => secretosEnvProyecto(sitio.carpeta),
+    });
+    this.recorridos = new ServicioRecorridos({
+      rutas: this.rutas,
+      leerSitios: () => this.sitios.listar(),
+      urlDe: async (sitio) => {
+        const c = await this.config.leer();
+        const seguro =
+          sitio.https && (sitio.redirigirHttps || (await this.https.estado()).caInstalada);
+        const puerto = seguro ? c.https.puerto : c.servicios.nginx.puerto;
+        const base = `${seguro ? 'https' : 'http'}://${sitio.dominio}`;
+        return puerto === (seguro ? 443 : 80) ? `${base}/` : `${base}:${puerto}/`;
+      },
+      emitir: (e) => this.eventos.emit('recorrido:evento', e),
     });
     this.tareas = new GestorTareas({
       leerSitios: () => this.sitios.listar(),

@@ -60,12 +60,14 @@ function montar(nav = new NavFalso()) {
     rutas: rutasFalsas(),
     leerSitios: async () => [sitio],
     urlDe: async () => 'http://localhost:8080/',
-    leerSecreto: async (id) => secretos.get(id) ?? null,
-    guardarSecreto: async (id, v) => void secretos.set(id, v),
-    borrarSecreto: async (id) => void secretos.delete(id),
     emitir: (e) => eventos.push(e),
   });
   svc.fijarNavegador(async () => nav);
+  svc.fijarAlmacen({
+    leer: async (id) => secretos.get(id) ?? null,
+    guardar: async (id, v) => void secretos.set(id, v),
+    borrar: async (id) => void secretos.delete(id),
+  });
   return { svc, secretos, eventos, nav };
 }
 

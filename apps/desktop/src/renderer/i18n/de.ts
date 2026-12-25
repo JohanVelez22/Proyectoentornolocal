@@ -1005,6 +1005,7 @@ export const de: TextosParciales = {
       'recorridos.en_curso':
         'Es läuft bereits ein Durchlauf: Warten Sie, bis er fertig ist, oder brechen Sie ihn ab.',
       'recorridos.sin_navegador': 'Der Durchlauf-Browser ist noch nicht bereit.',
+      'recorridos.sin_almacen': 'Der Geheimnisspeicher ist noch nicht bereit.',
       'auditoria.base_sistema':
         'Eine Systemdatenbank wird nicht geprüft: Wählen Sie eine Projektdatenbank.',
       'auditoria.esquema_invalido': 'Das Schema existiert in dieser Datenbank nicht.',
