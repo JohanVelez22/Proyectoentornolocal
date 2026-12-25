@@ -206,8 +206,8 @@ const TEXTOS = {
     vtSubirNo: 'Não enviar',
     recProbarConfTitulo: 'Confirmar uma ação do teste',
     recProbarConfMensaje:
-      'A IA quer clicar em «{objetivo}», que pode ser uma ação destrutiva ou de envio. Permitir?',
-    recProbarPermitir: 'Permitir',
+      'A IA quer clicar em «{objetivo}», que pode ser uma ação destrutiva ou de envio. Autorizar?',
+    recProbarPermitir: 'Autorizar',
     sinGuardarTexto: 'O editor de código tem alterações não salvas. Se continuar, elas se perdem.',
     sinGuardarSalir: 'Sair sem salvar',
     sinGuardarSeguir: 'Continuar editando',
