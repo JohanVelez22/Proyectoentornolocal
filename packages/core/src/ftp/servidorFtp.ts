@@ -97,6 +97,12 @@ const AVISO_INTRUSO = Symbol.for('wolfcore.ftp.intruso');
 const PARCHEADO = Symbol.for('wolfcore.ftp.pasivo');
 /** Lo que ftp-srv espera a que el cliente abra el canal pasivo (igual que el original). */
 const PLAZO_PASIVO_MS = 30_000;
+/**
+ * Veces que se prueba otro puerto pasivo cuando el que `getNextPasvPort` dio libre resulta ocupado
+ * al abrirlo de verdad (carrera). El rango pasivo es fijo y pequeño, y en Windows se solapa con los
+ * efímeros y con lo que reserva Hyper-V/WinNAT, así que la carrera ocurre bajo carga.
+ */
+const MAX_INTENTOS_PASIVO = 10;
 
 interface ConectorPasivo {
   closeServer(): void;
@@ -129,56 +135,73 @@ function endurecerPasivo(conector: ConectorFtpSrv): void {
   proto['setupServer'] = function (this: ConectorPasivo): Promise<net.Server> {
     this.closeServer();
     const avisar = this[AVISO_INTRUSO];
-    return Promise.resolve(this.server!.getNextPasvPort()).then((puerto) => {
-      this.dataSocket = null;
-      let espera: ReturnType<typeof setTimeout> | undefined;
-      const alConectar = (socket: net.Socket): void => {
-        const esperada = ipNormal(this.connection.commandSocket.remoteAddress);
-        const llega = ipNormal(socket.remoteAddress);
-        if (esperada !== llega) {
-          // Solo se corta al intruso: la sesión legítima y su puerto pasivo siguen.
-          socket.destroy();
-          try {
-            avisar?.(llega);
-          } catch {
-            /* el aviso no debe tumbar el servidor */
-          }
-          return;
-        }
-        if (espera) clearTimeout(espera);
-        const datos = socket as net.Socket & { connected?: boolean };
-        this.dataSocket = datos;
-        datos.on('error', (error) =>
-          this.server?.emit('client-error', {
-            connection: this.connection,
-            context: 'dataSocket',
-            error,
+    // Si el puerto que `getNextPasvPort` vio libre está ocupado al abrirlo de verdad (carrera con
+    // los efímeros/WinNAT en Windows), el error de `listen` NO debe escaparse tal cual: ftp-srv
+    // respondería a PASV/EPSV con `err.code` = 'EADDRINUSE' (un código no numérico) y el cliente se
+    // quedaría colgado hasta su propio tiempo de espera. Se prueba el siguiente puerto y, si de
+    // verdad no hay ninguno, se falla con un código numérico (425) para que el cliente lo sepa ya.
+    const abrir = (restantes: number): Promise<net.Server> =>
+      Promise.resolve(this.server!.getNextPasvPort()).then(
+        (puerto) =>
+          new Promise<net.Server>((resolver, rechazar) => {
+            this.dataSocket = null;
+            let espera: ReturnType<typeof setTimeout> | undefined;
+            const alConectar = (socket: net.Socket): void => {
+              const esperada = ipNormal(this.connection.commandSocket.remoteAddress);
+              const llega = ipNormal(socket.remoteAddress);
+              if (esperada !== llega) {
+                // Solo se corta al intruso: la sesión legítima y su puerto pasivo siguen.
+                socket.destroy();
+                try {
+                  avisar?.(llega);
+                } catch {
+                  /* el aviso no debe tumbar el servidor */
+                }
+                return;
+              }
+              if (espera) clearTimeout(espera);
+              const datos = socket as net.Socket & { connected?: boolean };
+              this.dataSocket = datos;
+              datos.on('error', (error) =>
+                this.server?.emit('client-error', {
+                  connection: this.connection,
+                  context: 'dataSocket',
+                  error,
+                }),
+              );
+              datos.once('close', () => this.closeServer());
+              if (!this.connection.secure) datos.connected = true;
+            };
+            const servidor = net.createServer({ pauseOnConnect: true }, alConectar);
+            servidor.maxConnections = 1;
+            const alFallarAlAbrir = (error: NodeJS.ErrnoException): void => {
+              servidor.removeListener('error', alFallarAlAbrir);
+              servidor.close(() => undefined);
+              if (restantes > 0 && (error.code === 'EADDRINUSE' || error.code === 'EACCES')) {
+                abrir(restantes - 1).then(resolver, rechazar);
+              } else {
+                rechazar(Object.assign(new Error('No hay un puerto pasivo libre'), { code: 425 }));
+              }
+            };
+            servidor.once('error', alFallarAlAbrir);
+            servidor.listen(puerto, this.server!.url.hostname, () => {
+              servidor.removeListener('error', alFallarAlAbrir);
+              this.dataServer = servidor;
+              servidor.on('error', (error) =>
+                this.server?.emit('client-error', {
+                  connection: this.connection,
+                  context: 'dataServer',
+                  error,
+                }),
+              );
+              servidor.once('close', () => this.end());
+              espera = setTimeout(() => this.closeServer(), PLAZO_PASIVO_MS);
+              espera.unref?.();
+              resolver(servidor);
+            });
           }),
-        );
-        datos.once('close', () => this.closeServer());
-        if (!this.connection.secure) datos.connected = true;
-      };
-      const servidor = net.createServer({ pauseOnConnect: true }, alConectar);
-      servidor.maxConnections = 1;
-      this.dataServer = servidor;
-      servidor.on('error', (error) =>
-        this.server?.emit('client-error', {
-          connection: this.connection,
-          context: 'dataServer',
-          error,
-        }),
       );
-      servidor.once('close', () => this.end());
-      return new Promise<net.Server>((resolver, rechazar) => {
-        servidor.once('error', rechazar);
-        servidor.listen(puerto, this.server!.url.hostname, () => {
-          servidor.removeListener('error', rechazar);
-          espera = setTimeout(() => this.closeServer(), PLAZO_PASIVO_MS);
-          espera.unref?.();
-          resolver(servidor);
-        });
-      });
-    });
+    return abrir(MAX_INTENTOS_PASIVO);
   };
 }
 
