@@ -17,6 +17,7 @@ import {
   RemoveCircleOutline,
   SearchOutline,
   Send,
+  LanguageOutline,
   Sparkles,
   Stop,
   TrashOutline,
@@ -53,6 +54,7 @@ import { api } from '../../api';
 import { solicitudes } from '../../composables/solicitudes';
 import { useAccion } from '../../composables/useAccion';
 import { useDesplazamientoPegado } from '../../composables/useDesplazamientoPegado';
+import { useTraducir } from '../../composables/useTraducir';
 import BotonIrAlFinal from '../BotonIrAlFinal.vue';
 import { idioma, localeIntl, textos } from '../../i18n';
 import { destinoIa } from '../../rutas';
@@ -873,6 +875,18 @@ const suelta = ref<{
   recortado: boolean;
 } | null>(null);
 const estadoSuelta = computed(() => (suelta.value ? estadoExplicacion(suelta.value.clave) : null));
+/** «Traducir y explicar» la selección: usa el composable compartido y lo muestra como «suelta». */
+const {
+  resultado: tradTexto,
+  cargando: tradCargando,
+  error: tradError,
+  traducir: tradPedir,
+  limpiar: tradLimpiar,
+} = useTraducir();
+function traducirSuelto(texto: string): void {
+  flotante.value = null;
+  void tradPedir(texto);
+}
 const codigoPegado = ref('');
 const flotante = ref<{ x: number; y: number; texto: string; ruta?: string } | null>(null);
 function explicarSuelto(texto: string, titulo: string, ruta?: string): void {
@@ -1453,22 +1467,55 @@ const fecha = (f: string): string =>
           <small v-else-if="!iaExplicar">{{ tr.basica }}</small>
         </div>
       </section>
-      <NButton
+      <div
         v-if="flotante && pestana === 'cambios'"
         class="flotante"
-        size="tiny"
-        type="info"
-        ghost
         :style="{ left: `${flotante.x}px`, top: `${flotante.y}px` }"
-        data-explicar-seleccion
         @mousedown.prevent
-        @click="explicarSuelto(flotante.texto, tr.explicacionSeleccion, flotante.ruta)"
       >
-        <template #icon
-          ><NIcon><Sparkles /></NIcon
-        ></template>
-        {{ tr.explicarSeleccion }}
-      </NButton>
+        <NButton
+          size="tiny"
+          type="info"
+          ghost
+          data-explicar-seleccion
+          @click="explicarSuelto(flotante.texto, tr.explicacionSeleccion, flotante.ruta)"
+        >
+          <template #icon
+            ><NIcon><Sparkles /></NIcon
+          ></template>
+          {{ tr.explicarSeleccion }}
+        </NButton>
+        <NButton
+          size="tiny"
+          ghost
+          data-traducir-seleccion
+          :title="textos.p8.traducir.ayuda"
+          @click="traducirSuelto(flotante.texto)"
+        >
+          <template #icon
+            ><NIcon><LanguageOutline /></NIcon
+          ></template>
+          {{ textos.p8.traducir.accion }}
+        </NButton>
+      </div>
+      <section
+        v-if="pestana === 'cambios' && (tradCargando || tradTexto || tradError)"
+        class="suelta"
+        :aria-label="textos.p8.traducir.titulo"
+        data-traduccion-suelta
+      >
+        <div class="suelta-cabeza">
+          <strong>{{ textos.p8.traducir.titulo }}</strong>
+          <NButton size="tiny" ghost @click="tradLimpiar()">{{ tr.cerrar }}</NButton>
+        </div>
+        <div aria-live="polite">
+          <p v-if="tradCargando" class="estado-ia">
+            <NSpin :size="12" /> {{ textos.p8.traducir.traduciendo }}
+          </p>
+          <p v-else-if="tradTexto" data-traduccion-ia>{{ tradTexto }}</p>
+          <small v-else-if="tradError">{{ tradError }}</small>
+        </div>
+      </section>
       <div
         v-show="pestana === 'cambios'"
         ref="cuerpoCambios"
@@ -2027,6 +2074,8 @@ kbd {
 .flotante {
   position: absolute;
   z-index: 3;
+  display: flex;
+  gap: var(--wc-esp-1);
   box-shadow: var(--wc-sombra-1);
 }
 .sesiones {

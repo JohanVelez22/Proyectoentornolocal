@@ -454,6 +454,36 @@ describe('lo que sale hacia la nube', () => {
   });
 });
 
+describe('traducir y explicar', () => {
+  const traducir = (m: ReturnType<typeof modelo>, texto: string, senal?: AbortSignal) =>
+    servicio.traducir(
+      { id: 't1', motor: { tipo: 'auto' }, idioma: 'es', texto },
+      { chat: m.chat, clave: async () => null, ...(senal ? { senal } : {}) },
+    );
+
+  it('traduce el texto con el modelo elegido', async () => {
+    const m = modelo(['Error: no se pudo conectar. Significa que el servidor está apagado.']);
+    const r = await traducir(m, 'Error: connection refused');
+    expect(r.texto).toContain('servidor está apagado');
+    expect(m.recibido.join()).toContain('connection refused');
+  });
+
+  it('nunca manda secretos, ni siquiera a un modelo local', async () => {
+    const clave = `sk-ant-${'a1B2'.repeat(10)}`;
+    const local = modelo(['Traducción.'], { local: true });
+    await traducir(local, `Falló con la clave ${clave} y la contraseña hunter2`);
+    expect(local.recibido.join()).not.toContain(clave);
+  });
+
+  it('rechaza texto vacío y texto demasiado largo', async () => {
+    const m = modelo([]);
+    await expect(traducir(m, '   ')).rejects.toMatchObject({ codigo: 'agente.peticion_vacia' });
+    await expect(traducir(m, 'x'.repeat(6001))).rejects.toMatchObject({
+      codigo: 'chat.mensaje_largo',
+    });
+  });
+});
+
 describe('asistentes de suscripción', () => {
   const falso = (cuerpo: string): Promise<void> =>
     writeFile(

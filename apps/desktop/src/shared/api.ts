@@ -172,6 +172,7 @@ import type {
   MotorAgente,
   PeticionAgente,
   PeticionExplicacion,
+  PeticionTraducir,
   ResumenSesionAgente,
   SesionPublicaAgente,
   TurnoAgente,
@@ -904,6 +905,7 @@ export type {
   MotorAgente,
   PeticionAgente,
   PeticionExplicacion,
+  PeticionTraducir,
   ResumenSesionAgente,
   SesionPublicaAgente,
   TurnoAgente,
@@ -1887,6 +1889,12 @@ export interface ApiEntorno {
     explicar(
       peticion: PeticionExplicacion,
     ): Promise<{ texto: string; local: boolean; motor: string }>;
+    /**
+     * «Traducir y explicar»: traduce un texto (un log, la salida de un terminal, un error, una
+     * selección) al idioma de la app y, si es un error, explica qué significa y cómo arreglarlo. Usa
+     * el modelo elegido; siempre va sin claves. Se detiene con `detener(id)`.
+     */
+    traducir(peticion: PeticionTraducir): Promise<{ texto: string; local: boolean; motor: string }>;
   };
   /** El sitio del proyecto, en vivo, dentro de la pantalla. Solo navega por el propio proyecto. */
   vista: {
@@ -5345,6 +5353,7 @@ export const RUTAS_IPC = [
   'agente.contenido',
   'agente.editar',
   'agente.explicar',
+  'agente.traducir',
   'vista.abrir',
   'vista.colocar',
   'vista.mover',

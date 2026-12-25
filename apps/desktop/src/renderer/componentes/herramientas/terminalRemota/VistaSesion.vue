@@ -21,6 +21,7 @@ import {
   terminalDe,
 } from './sesiones';
 import BotonAbrirCarpeta from '../../BotonAbrirCarpeta.vue';
+import TraducirExplicar from '../../comun/TraducirExplicar.vue';
 
 const props = defineProps<{ clave: number }>();
 const emit = defineEmits<{ reproducir: [ruta: string]; subir: [ruta: string] }>();
@@ -49,11 +50,22 @@ const frase = reactive({
 });
 
 let observador: ResizeObserver | null = null;
+/** Texto seleccionado en la terminal, para «Traducir y explicar». */
+const seleccion = ref('');
+let soltarSeleccion: { dispose(): void } | null = null;
 
 function colgar(): void {
   if (!contenedor.value) return;
   montar(props.clave, contenedor.value);
-  terminalDe(props.clave)?.term.focus();
+  const x = terminalDe(props.clave);
+  x?.term.focus();
+  soltarSeleccion?.dispose();
+  soltarSeleccion =
+    typeof x?.term.onSelectionChange === 'function'
+      ? x.term.onSelectionChange(() => {
+          seleccion.value = x.term.getSelection().trim();
+        })
+      : null;
 }
 
 onMounted(() => {
@@ -63,7 +75,10 @@ onMounted(() => {
     observador.observe(contenedor.value);
   }
 });
-onBeforeUnmount(() => observador?.disconnect());
+onBeforeUnmount(() => {
+  observador?.disconnect();
+  soltarSeleccion?.dispose();
+});
 watch(
   () => props.clave,
   () => void nextTick(colgar),
@@ -378,6 +393,7 @@ function cerrar(): void {
     </div>
 
     <div ref="contenedor" class="terminal" data-testid="tr-terminal" />
+    <TraducirExplicar v-if="seleccion" :texto="seleccion" size="small" />
     <p class="herr-tenue">{{ t.atajos }}</p>
 
     <NModal

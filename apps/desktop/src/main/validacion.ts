@@ -106,7 +106,9 @@ import {
   MAX_PETICION_AGENTE,
   MAX_ADJUNTOS_AGENTE,
   MAX_CODIGO_EXPLICAR,
+  MAX_TEXTO_TRADUCIR,
   type PeticionExplicacion,
+  type PeticionTraducir,
   esAsistenteAgente,
   type MotorAgente,
   type PeticionAgente,
@@ -4209,6 +4211,15 @@ export function peticionExplicacion(v: unknown): PeticionExplicacion {
     if (x !== undefined) Object.assign(r, { [k]: x });
   }
   return r;
+}
+export function peticionTraducir(v: unknown): PeticionTraducir {
+  const o = objetoPlano<Record<string, unknown>>(v, 'peticion');
+  const permitidas = ['id', 'motor', 'idioma', 'texto'];
+  for (const k of Object.keys(o)) if (!permitidas.includes(k)) throw argumentoChat('peticion');
+  const { idioma, texto } = o;
+  if (typeof idioma !== 'string' || !/^[a-z]{2}$/.test(idioma)) throw argumentoChat('idioma');
+  if (typeof texto !== 'string' || texto.length > MAX_TEXTO_TRADUCIR) throw argumentoChat('texto');
+  return { id: idPeticionChat(o['id']), motor: seleccionChat(o['motor']), idioma, texto };
 }
 export function idSesionAgente(v: unknown): string {
   if (typeof v !== 'string' || !/^[0-9a-f-]{36}$/.test(v)) throw argumentoChat('sesionId');

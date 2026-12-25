@@ -13,6 +13,7 @@ import { textosCrearScriptsMas } from './crearScriptsMas';
 import { textosRevisarArchivo } from './revisarArchivo';
 import { textosRevisionIa } from './revisionIa';
 import { textosRevisionIaMas } from './revisionIaMas';
+import { textosTraducir } from './traducirExplicar';
 import { textosHtaccess } from './htaccess';
 import { textosSql } from './sql';
 import { textosTexto } from './texto';
@@ -59,5 +60,6 @@ export function textosP8(i: IdiomaP8) {
     crearScripts: { ...textosCrearScripts[i], ...textosCrearScriptsMas[i] },
     revisarArchivo: textosRevisarArchivo[i],
     revisionIa: { ...textosRevisionIa[i], ...textosRevisionIaMas[i] },
+    traducir: textosTraducir[i],
   };
 }

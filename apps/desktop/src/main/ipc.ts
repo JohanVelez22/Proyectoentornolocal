@@ -203,6 +203,7 @@ import {
   peticionChat,
   peticionAgente,
   peticionExplicacion,
+  peticionTraducir,
   seleccionChat,
   idSesionAgente,
   decisionAgente,
@@ -1883,6 +1884,30 @@ const TABLA: Record<RutaIpc, Manejador> = {
     const usadas: string[] = [];
     try {
       return await n.agenteCodigo.explicar(p, {
+        chat: s.chat(),
+        senal: ctl.signal,
+        clave: async (id) => {
+          if (IDS_LOCALES_CHAT.has(id)) return null;
+          const k = await claveIaGuardada(s, id);
+          if (k) usadas.push(k);
+          return k;
+        },
+      });
+    } catch (e) {
+      throw errorSinClaves(e, usadas);
+    } finally {
+      s.peticionesChat.delete(p.id);
+    }
+  },
+  'agente.traducir': async (n, s, peticion) => {
+    const p = peticionTraducir(peticion);
+    if (s.peticionesChat.has(p.id))
+      throw new ErrorWolf('chat.argumento_invalido', 'Argumento no válido: id', { campo: 'id' });
+    const ctl = new AbortController();
+    s.peticionesChat.set(p.id, ctl);
+    const usadas: string[] = [];
+    try {
+      return await n.agenteCodigo.traducir(p, {
         chat: s.chat(),
         senal: ctl.signal,
         clave: async (id) => {

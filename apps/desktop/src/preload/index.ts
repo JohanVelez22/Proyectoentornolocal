@@ -170,6 +170,7 @@ const api: ApiEntorno = {
     contenido: (id, ruta) => invocar('agente.contenido', id, ruta),
     editar: (id, ruta, contenido) => invocar('agente.editar', id, ruta, contenido),
     explicar: (peticion) => invocar('agente.explicar', peticion),
+    traducir: (peticion) => invocar('agente.traducir', peticion),
   },
   vista: {
     abrir: (sitioId, hueco) => invocar('vista.abrir', sitioId, hueco),

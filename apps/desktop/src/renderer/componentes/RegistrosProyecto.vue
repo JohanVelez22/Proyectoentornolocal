@@ -2,13 +2,14 @@
 import { DocumentTextOutline, FolderOpen, Refresh } from '@vicons/ionicons5';
 import { NButton, NEmpty, NIcon, NModal, NSpin, type SelectOption } from 'naive-ui';
 import Desplegable from './Desplegable.vue';
-import { computed, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { FuenteRegistroPublica, Sitio } from '../../shared/api';
 import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
 import PanelProgreso from './PanelProgreso.vue';
 import IlustracionVacia from './IlustracionVacia.vue';
+import TraducirExplicar from './comun/TraducirExplicar.vue';
 
 /**
  * Registros de un proyecto (Nginx del sitio, laravel.log, procesos y túnel), por id de fuente:
@@ -61,6 +62,17 @@ function abrirCarpeta(): void {
   const f = fuente.value;
   if (f) void ejecutar('carpeta', () => api().registros.abrirCarpeta(f));
 }
+
+/** Texto que la persona selecciona dentro del visor, para «Traducir y explicar». */
+const visor = ref<HTMLElement | null>(null);
+const seleccion = ref('');
+function alSeleccionar(): void {
+  const sel = typeof window.getSelection === 'function' ? window.getSelection() : null;
+  const dentro = sel?.anchorNode && visor.value?.contains(sel.anchorNode);
+  seleccion.value = dentro ? (sel?.toString().trim() ?? '') : '';
+}
+onMounted(() => document.addEventListener('selectionchange', alSeleccionar));
+onBeforeUnmount(() => document.removeEventListener('selectionchange', alSeleccionar));
 </script>
 
 <template>
@@ -76,7 +88,7 @@ function abrirCarpeta(): void {
       <NEmpty v-if="!cargando && !fuentes.length" :description="t.ninguna" class="vacio">
         <template #icon><IlustracionVacia :icono="DocumentTextOutline" pequena /></template>
       </NEmpty>
-      <div v-else class="visor">
+      <div v-else ref="visor" class="visor">
         <div class="barra">
           <Desplegable
             v-model:value="fuente"
@@ -99,6 +111,7 @@ function abrirCarpeta(): void {
           </NButton>
         </div>
         <PanelProgreso :lineas="lineasPanel" :limite="500" :alto="360" />
+        <TraducirExplicar v-if="seleccion" :texto="seleccion" size="small" />
       </div>
     </NSpin>
   </NModal>

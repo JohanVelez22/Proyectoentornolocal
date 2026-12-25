@@ -4,6 +4,7 @@ import { NButton, NIcon, NTag, NTooltip } from 'naive-ui';
 import { computed } from 'vue';
 import type { ErrorAgrupado } from '../../shared/api';
 import { formatearFecha, textos } from '../i18n';
+import TraducirExplicar from './comun/TraducirExplicar.vue';
 
 /**
  * Un error agrupado. Mensaje y traza van en elementos de texto con interpolación de Vue
@@ -22,6 +23,13 @@ const fecha = (f: string): string => formatearFecha(f, { dateStyle: 'short', tim
 /** Solo se abre un archivo con línea de un sitio (el núcleo comprueba que esté dentro). */
 const puedeAbrir = computed(
   () => props.error.sitioId !== null && props.error.archivo !== null && props.error.linea !== null,
+);
+
+/** El texto que se traduce y explica: el mensaje y, si la hay, la traza. */
+const textoError = computed(() =>
+  props.error.traza.length > 0
+    ? `${props.error.mensaje}\n${props.error.traza.join('\n')}`
+    : props.error.mensaje,
 );
 </script>
 
@@ -73,6 +81,7 @@ const puedeAbrir = computed(
     <h4>{{ t.traza }}</h4>
     <pre v-if="error.traza.length > 0" class="traza">{{ error.traza.join('\n') }}</pre>
     <p v-else class="sin-traza">{{ t.sinTraza }}</p>
+    <TraducirExplicar :texto="textoError" size="small" />
   </article>
 </template>
 
