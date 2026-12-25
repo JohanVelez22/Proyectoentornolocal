@@ -4,6 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
+  esPulsarPeligroso,
   estadoParaIa,
   interpretarAccionIa,
   MAX_TEXTO_PAGINA_IA,
@@ -86,5 +87,32 @@ describe('interpretarAccionIa', () => {
       tipo: 'error',
       motivo: 'invalido',
     });
+  });
+});
+
+describe('esPulsarPeligroso', () => {
+  it('marca verbos destructivos o de envío en es/en (y alguno más)', () => {
+    for (const o of [
+      'Eliminar cliente',
+      'Borrar todo',
+      'Vaciar papelera',
+      'Pagar ahora',
+      'Confirmar compra',
+      'Delete account',
+      'Remove item',
+      'Pay now',
+      'Submit order',
+      'Publish',
+      'Supprimer',
+      'Löschen',
+      'Verwijderen',
+      '删除',
+      '삭제',
+    ])
+      expect(esPulsarPeligroso(o), o).toBe(true);
+  });
+  it('no marca acciones inocuas', () => {
+    for (const o of ['Entrar', 'Ver detalles', 'Siguiente', 'Buscar', 'Cancel', 'Open', 'Filtrar'])
+      expect(esPulsarPeligroso(o), o).toBe(false);
   });
 });

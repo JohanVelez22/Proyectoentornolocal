@@ -35,7 +35,10 @@ export const r26Tr: TextosR26 = {
       probar: 'Şimdi dene',
       probado: 'Akış test edilip kaydedildi. Gözden geçirin.',
       errorProbar: 'Test tamamlanamadı. Daha ayrıntılı açıklamayı deneyin.',
+      avisoNubePaginas:
+        'Yerel sayfalarınızın içeriği {proveedor} hizmetine gönderilecek. Devam edilsin mi?',
     },
+    informeAgente: '«Yapay zekâ ile test» tarafından oluşturuldu',
     detener: 'Durdur',
     borrar: 'Sil',
     confirmarBorrar: '«{nombre}» senaryosu silinsin mi? Test kimlik bilgileri de silinir.',

@@ -113,6 +113,8 @@ export const ResultadoRecorridoSchema = z.object({
   fallo: z.number().int().optional(),
   /** Motivo por el que no se corrió nada (p. ej. origen externo). */
   rechazo: z.string().optional(),
+  /** El informe lo produjo «Probar con IA» (la IA condujo el navegador), no una reproducción. */
+  agente: z.boolean().optional(),
 });
 export type ResultadoRecorrido = z.infer<typeof ResultadoRecorridoSchema>;
 

@@ -35,7 +35,10 @@ export const r26Ru: TextosR26 = {
       probar: 'Проверить',
       probado: 'Сценарий проверен и сохранён. Проверьте его.',
       errorProbar: 'Не удалось завершить проверку. Опишите её подробнее.',
+      avisoNubePaginas:
+        'Содержимое ваших локальных страниц будет отправлено в {proveedor}. Продолжить?',
     },
+    informeAgente: 'Создано «Проверкой с ИИ»',
     detener: 'Остановить',
     borrar: 'Удалить',
     confirmarBorrar:

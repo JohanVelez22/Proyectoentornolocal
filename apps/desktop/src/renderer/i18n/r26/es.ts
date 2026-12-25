@@ -32,6 +32,7 @@ export const r26Es = {
       probar: 'Probar ahora',
       probado: 'Recorrido probado y guardado. Revíselo.',
       errorProbar: 'No se pudo completar la prueba. Pruebe a describirla con más detalle.',
+      avisoNubePaginas: 'El contenido de sus páginas locales se enviará a {proveedor}. ¿Continuar?',
     },
     detener: 'Detener',
     borrar: 'Borrar',
@@ -42,6 +43,7 @@ export const r26Es = {
     pasoActual: 'Paso {n}',
     exito: 'Todos los pasos pasaron.',
     falloEn: 'Falló en el paso {n}.',
+    informeAgente: 'Hecho por «Probar con IA»',
     rechazado: 'No se pudo correr: {motivo}',
     comoArreglar: 'Cómo arreglarlo',
     descripcionPaso: {

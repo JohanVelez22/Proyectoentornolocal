@@ -35,7 +35,10 @@ export const r26Pt: TextosR26 = {
       probar: 'Testar agora',
       probado: 'Percurso testado e salvo. Revise-o.',
       errorProbar: 'Não foi possível concluir o teste. Tente descrevê-lo com mais detalhe.',
+      avisoNubePaginas:
+        'O conteúdo das suas páginas locais será enviado para {proveedor}. Continuar?',
     },
+    informeAgente: 'Feito por «Testar com IA»',
     detener: 'Parar',
     borrar: 'Excluir',
     confirmarBorrar:

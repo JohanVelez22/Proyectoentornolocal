@@ -79,6 +79,41 @@ const porAceptar = computed<{ id: string; nombre: string }[]>(() => {
   return e.proveedores.filter((p) => ids.includes(p.id) && p.sale && !p.nubeAceptada);
 });
 
+// «Probar con IA»: si el modelo no es local, el contenido de las páginas locales saldría hacia el
+// proveedor. Se avisa una vez por proyecto antes de empezar (se recuerda la aceptación).
+const CLAVE_NUBE_PAGINAS = 'wc-recorridos-nube-paginas';
+const proveedorNubeSel = computed<string | null>(() => {
+  const e = estadoIa.value;
+  const s = modelo.value;
+  if (!e || (s.tipo !== 'proveedor' && s.tipo !== 'combo')) return null;
+  const ids =
+    s.tipo === 'proveedor' ? [s.id] : (e.combos.find((c) => c.id === s.id)?.proveedorIds ?? []);
+  const nube = e.proveedores.filter((p) => ids.includes(p.id) && p.sale);
+  return nube.length ? nube.map((p) => p.nombre).join(', ') : null;
+});
+function nubePaginasRecordada(sitioId: string): boolean {
+  if (typeof localStorage === 'undefined') return false;
+  return localStorage.getItem(`${CLAVE_NUBE_PAGINAS}:${sitioId}`) === '1';
+}
+function recordarNubePaginas(sitioId: string): void {
+  if (typeof localStorage !== 'undefined')
+    localStorage.setItem(`${CLAVE_NUBE_PAGINAS}:${sitioId}`, '1');
+}
+function confirmarNubePaginas(proveedor: string): Promise<boolean> {
+  return new Promise((resolve) => {
+    dialog.warning({
+      title: t.value.ia.probar,
+      content: fmt(t.value.ia.avisoNubePaginas, { proveedor }),
+      positiveText: t.value.ia.probar,
+      negativeText: textos.acciones.cancelar,
+      onPositiveClick: () => resolve(true),
+      onNegativeClick: () => resolve(false),
+      onClose: () => resolve(false),
+      onMaskClick: () => resolve(false),
+    });
+  });
+}
+
 /** Reemplaza {clave} por su valor en un texto del i18n. */
 function fmt(txt: string, params: Record<string, string | number>): string {
   return txt.replace(/\{(\w+)\}/g, (_, k: string) => String(params[k] ?? `{${k}}`));
@@ -258,8 +293,13 @@ async function ejecutarIa(): Promise<void> {
     avisoNube.value = porAceptar.value;
     return;
   }
-  const pid = crypto.randomUUID();
   const probar = modoIa.value === 'probar';
+  if (probar && proveedorNubeSel.value && !nubePaginasRecordada(id)) {
+    const ok = await confirmarNubePaginas(proveedorNubeSel.value);
+    if (!ok) return;
+    recordarNubePaginas(id);
+  }
+  const pid = crypto.randomUUID();
   enCursoIa.value = pid;
   errorIa.value = null;
   try {
@@ -527,6 +567,15 @@ function cerrar(): void {
           }}</NTag>
           <NTag v-else :type="resultado.ok ? 'success' : 'error'" size="small" round>
             {{ resultado.ok ? t.exito : fmt(t.falloEn, { n: (resultado.fallo ?? 0) + 1 }) }}
+          </NTag>
+          <NTag
+            v-if="resultado.agente"
+            type="info"
+            size="small"
+            round
+            data-testid="recorridos-agente"
+          >
+            {{ t.informeAgente }}
           </NTag>
         </div>
 

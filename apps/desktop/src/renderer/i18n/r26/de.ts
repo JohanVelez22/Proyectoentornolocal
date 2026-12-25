@@ -35,7 +35,9 @@ export const r26De: TextosR26 = {
       probar: 'Jetzt testen',
       probado: 'Ablauf getestet und gespeichert. Prüfen Sie ihn.',
       errorProbar: 'Der Test konnte nicht abgeschlossen werden. Beschreiben Sie ihn ausführlicher.',
+      avisoNubePaginas: 'Der Inhalt Ihrer lokalen Seiten wird an {proveedor} gesendet. Fortfahren?',
     },
+    informeAgente: 'Erstellt von „Mit KI testen“',
     detener: 'Stoppen',
     borrar: 'Löschen',
     confirmarBorrar:

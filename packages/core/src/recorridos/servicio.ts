@@ -23,10 +23,12 @@ import {
 } from './motor';
 import { origenPermitido } from './origen';
 import {
+  esPulsarPeligroso,
   estadoParaIa,
   interpretarAccionIa,
   MAX_PASOS_PRUEBA,
   sistemaProbarRecorrido,
+  TOPE_TIEMPO_PRUEBA_MS,
 } from './probar';
 import {
   esCampoSensible,
@@ -136,6 +138,7 @@ export class ServicioRecorridos {
     | ((origen: string, carpetaCapturas: string, senal: AbortSignal) => Promise<NavegadorAbierto>)
     | null = null;
   private almacen: AlmacenRecorridos | null = null;
+  private confirmador: ((paso: Paso) => Promise<boolean>) | null = null;
 
   constructor(private readonly d: DepsRecorridos) {}
 
@@ -149,6 +152,15 @@ export class ServicioRecorridos {
   /** La app conecta el almacén de secretos (para las credenciales de prueba por referencia). */
   fijarAlmacen(almacen: AlmacenRecorridos): void {
     this.almacen = almacen;
+  }
+
+  /**
+   * La app conecta la confirmación NATIVA (diálogo del proceso principal) que «Probar con IA» pide
+   * antes de pulsar algo que suene a acción destructiva o de envío. Sin ella, esos pasos NO se
+   * corren (falla cerrado). La decisión nace en el proceso principal, nunca en la ventana.
+   */
+  fijarConfirmador(fn: (paso: Paso) => Promise<boolean>): void {
+    this.confirmador = fn;
   }
 
   private secretos(): AlmacenRecorridos {
@@ -323,8 +335,10 @@ export class ServicioRecorridos {
         const mensajes: MensajeChatIa[] = [{ rol: 'usuario', texto: `Goal:\n${meta}` }];
         const hechos: Paso[] = [];
         const resultados: ResultadoPaso[] = [];
+        const inicio0 = Date.now();
         for (let i = 0; i < MAX_PASOS_PRUEBA; i++) {
           if (control.signal.aborted) break;
+          if (Date.now() - inicio0 > TOPE_TIEMPO_PRUEBA_MS) break;
           const bruto = await nav.textoVisible();
           const snap = {
             url: nav.urlActual(),
@@ -350,6 +364,32 @@ export class ServicioRecorridos {
             continue;
           }
           const paso = blanquearSensible(accion.paso);
+          // Regla 2 (QA): antes de pulsar algo que suene a destructivo o de envío, confirmación
+          // NATIVA del proceso principal. Sin confirmador, o si se rechaza, el paso NO se corre.
+          if (paso.tipo === 'pulsar' && esPulsarPeligroso(paso.objetivo)) {
+            const permitido = this.confirmador ? await this.confirmador(paso) : false;
+            if (control.signal.aborted) break;
+            if (!permitido) {
+              const rp: ResultadoPaso = {
+                indice: resultados.length,
+                paso,
+                ok: false,
+                ms: 0,
+                motivo: this.confirmador
+                  ? 'La persona no autorizó esta acción.'
+                  : 'Acción potencialmente destructiva: sin confirmación nativa no se corre.',
+                comoArreglar: 'La IA debe intentar otra vía o terminar.',
+              };
+              resultados.push(rp);
+              this.d.emitir?.({ sitioId: peticion.sitioId, nombre, fase: 'paso', paso: rp });
+              mensajes.push({
+                rol: 'usuario',
+                texto:
+                  'The person did not authorize that action (it looked destructive or like a submit). Try another way or {"fin":true}.',
+              });
+              continue;
+            }
+          }
           const inicio = Date.now();
           let ejec: ResultadoEjecucionPaso;
           try {
@@ -396,6 +436,20 @@ export class ServicioRecorridos {
         }
         if (control.signal.aborted && resultados.length === 0)
           return { ok: false, motivo: 'cancelada' };
+        // Informe de la sesión para el panel: las capturas quedan marcadas como de la IA (`agente`).
+        if (resultados.length > 0) {
+          const fallo = resultados.findIndex((p) => !p.ok);
+          const informe: ResultadoRecorrido = {
+            nombre,
+            ok: fallo < 0,
+            pasos: resultados,
+            agente: true,
+            ...(fallo >= 0 ? { fallo } : {}),
+          };
+          this.ultimos.set(peticion.sitioId, informe);
+          await this.guardarResultado(peticion.sitioId, informe).catch(() => undefined);
+          this.d.emitir?.({ sitioId: peticion.sitioId, nombre, fase: 'fin', resultado: informe });
+        }
         if (hechos.length === 0) return { ok: false, motivo: 'sinPasos' };
         const propuesta: Recorrido = { nombre, origen, pasos: hechos.slice(0, MAX_PASOS) };
         const v = RecorridoSchema.safeParse(propuesta);

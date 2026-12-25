@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { BrowserWindow, session, type Session } from 'electron';
+import { BrowserWindow, dialog, session, type Session } from 'electron';
 import { esIdSecretoRecorrido } from '@pel/core';
 import type { AlmacenRecorridos, NavegadorAbierto, Nucleo } from '@pel/core';
 import { opcionesVentanaBase } from './iconoApp';
 import type { AlmacenSecretos } from './secretos';
+import type { TextosMain } from './textos';
 
 /**
  * El navegador de «Recorridos»: el Chromium de Electron en una ventana oculta, como el de la
@@ -284,10 +285,38 @@ export function crearNavegadorRecorrido(
 }
 
 /** Conecta al núcleo el navegador de recorridos y el almacén de secretos (credenciales de prueba). */
-export function prepararRecorridos(nucleo: Nucleo, secretos: AlmacenSecretos): void {
+export function prepararRecorridos(
+  nucleo: Nucleo,
+  secretos: AlmacenSecretos,
+  dialogo?: { textos: () => TextosMain; ventana: () => BrowserWindow | null },
+): void {
   nucleo.recorridos.fijarNavegador(async (origen, carpetaCapturas, senal) =>
     crearNavegadorRecorrido(origen, carpetaCapturas, senal),
   );
+  // Regla 2 de QA: «Probar con IA» pide esta confirmación NATIVA antes de pulsar algo que suene a
+  // destructivo o de envío. La decisión nace aquí (proceso principal), muestra el paso y, sin este
+  // confirmador, esos pasos no se corren (el núcleo falla cerrado).
+  if (dialogo) {
+    nucleo.recorridos.fijarConfirmador(async (paso) => {
+      if (paso.tipo !== 'pulsar') return true;
+      const t = dialogo.textos();
+      const opciones = {
+        type: 'warning' as const,
+        title: t.recProbarConfTitulo,
+        message: t.recProbarConfTitulo,
+        detail: t.recProbarConfMensaje.replace('{objetivo}', paso.objetivo),
+        buttons: [t.recProbarPermitir, t.cancelar],
+        defaultId: 1,
+        cancelId: 1,
+        noLink: true,
+      };
+      const win = dialogo.ventana();
+      const r = win
+        ? await dialog.showMessageBox(win, opciones)
+        : await dialog.showMessageBox(opciones);
+      return r.response === 0;
+    });
+  }
   // Falla cerrado: el almacén de recorridos SOLO toca ids con forma `recorrido:<id>:<campo>`. Aunque
   // algo saltara las comprobaciones del núcleo, nunca podría leer ni escribir un secreto de otro
   // prefijo (pgadmin, lector, bd, la clave de VirusTotal, tokens MCP…).

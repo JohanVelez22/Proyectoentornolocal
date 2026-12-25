@@ -35,7 +35,10 @@ export const r26Nl: TextosR26 = {
       probar: 'Nu testen',
       probado: 'Doorloop getest en opgeslagen. Controleer het.',
       errorProbar: 'De test kon niet worden voltooid. Beschrijf het gedetailleerder.',
+      avisoNubePaginas:
+        "De inhoud van uw lokale pagina's wordt naar {proveedor} verzonden. Doorgaan?",
     },
+    informeAgente: 'Gemaakt door «Testen met AI»',
     detener: 'Stoppen',
     borrar: 'Verwijderen',
     confirmarBorrar:

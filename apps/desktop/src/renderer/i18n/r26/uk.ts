@@ -35,7 +35,9 @@ export const r26Uk: TextosR26 = {
       probar: 'Перевірити',
       probado: 'Сценарій перевірено й збережено. Перегляньте його.',
       errorProbar: 'Не вдалося завершити перевірку. Опишіть її докладніше.',
+      avisoNubePaginas: 'Вміст ваших локальних сторінок буде надіслано до {proveedor}. Продовжити?',
     },
+    informeAgente: 'Зроблено «Перевіркою з ШІ»',
     detener: 'Зупинити',
     borrar: 'Видалити',
     confirmarBorrar:

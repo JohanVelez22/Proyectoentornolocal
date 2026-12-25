@@ -43,6 +43,10 @@ const TEXTOS = {
       'Se subirá «{n}». Lo que se sube a VirusTotal queda guardado allí y lo pueden ver y descargar sus clientes (empresas de seguridad). No suba documentos con datos privados.',
     vtSubirSi: 'Subir',
     vtSubirNo: 'Cancelar',
+    recProbarConfTitulo: 'Confirmar una acción de la prueba',
+    recProbarConfMensaje:
+      'La IA quiere pulsar «{objetivo}», que puede ser una acción destructiva o de envío. ¿Permitirla?',
+    recProbarPermitir: 'Permitir',
     sinGuardarTexto: 'El editor de código tiene cambios sin guardar. Si sigue, se pierden.',
     sinGuardarSalir: 'Salir sin guardar',
     sinGuardarSeguir: 'Seguir editando',
@@ -120,6 +124,10 @@ const TEXTOS = {
       '“{n}” will be uploaded. Files uploaded to VirusTotal are stored there and can be seen and downloaded by its customers (security companies). Do not upload documents with private data.',
     vtSubirSi: 'Upload',
     vtSubirNo: 'Cancel',
+    recProbarConfTitulo: 'Confirm a test action',
+    recProbarConfMensaje:
+      'The AI wants to click "{objetivo}", which may be a destructive or submitting action. Allow it?',
+    recProbarPermitir: 'Allow',
     sinGuardarTexto: 'The code editor has unsaved changes. If you continue, they are lost.',
     sinGuardarSalir: 'Leave without saving',
     sinGuardarSeguir: 'Keep editing',
@@ -196,6 +204,10 @@ const TEXTOS = {
       '“{n}” será enviado. O que é enviado ao VirusTotal fica guardado lá e pode ser visto e baixado pelos clientes dele (empresas de segurança). Não envie documentos com dados privados.',
     vtSubirSi: 'Enviar',
     vtSubirNo: 'Não enviar',
+    recProbarConfTitulo: 'Confirmar uma ação do teste',
+    recProbarConfMensaje:
+      'A IA quer clicar em «{objetivo}», que pode ser uma ação destrutiva ou de envio. Permitir?',
+    recProbarPermitir: 'Permitir',
     sinGuardarTexto: 'O editor de código tem alterações não salvas. Se continuar, elas se perdem.',
     sinGuardarSalir: 'Sair sem salvar',
     sinGuardarSeguir: 'Continuar editando',
@@ -272,6 +284,10 @@ const TEXTOS = {
       '« {n} » sera envoyé. Ce qui est envoyé à VirusTotal y reste stocké et peut être vu et téléchargé par ses clients (sociétés de sécurité). N’envoyez pas de documents contenant des données privées.',
     vtSubirSi: 'Envoyer',
     vtSubirNo: 'Annuler',
+    recProbarConfTitulo: 'Confirmer une action du test',
+    recProbarConfMensaje:
+      'L’IA veut cliquer sur « {objetivo} », qui peut être une action destructive ou d’envoi. Autoriser ?',
+    recProbarPermitir: 'Autoriser',
     sinGuardarTexto:
       'L’éditeur de code contient des modifications non enregistrées. Si vous continuez, elles sont perdues.',
     sinGuardarSalir: 'Quitter sans enregistrer',
@@ -366,6 +382,10 @@ const TEXTOS = {
       '„{n}“ wird hochgeladen. Was zu VirusTotal hochgeladen wird, bleibt dort gespeichert und kann von dessen Kunden (Sicherheitsfirmen) gesehen und heruntergeladen werden. Laden Sie keine Dokumente mit privaten Daten hoch.',
     vtSubirSi: 'Hochladen',
     vtSubirNo: 'Abbrechen',
+    recProbarConfTitulo: 'Eine Aktion des Tests bestätigen',
+    recProbarConfMensaje:
+      'Die KI möchte auf „{objetivo}" klicken, was eine zerstörerische oder absendende Aktion sein kann. Erlauben?',
+    recProbarPermitir: 'Erlauben',
     sinGuardarTexto:
       'Der Code-Editor hat nicht gespeicherte Änderungen. Wenn Sie fortfahren, gehen sie verloren.',
     sinGuardarSalir: 'Ohne Speichern beenden',
@@ -445,6 +465,10 @@ const TEXTOS = {
       'Verrà caricato «{n}». Ciò che si carica su VirusTotal resta salvato lì e i suoi clienti (aziende di sicurezza) possono vederlo e scaricarlo. Non carichi documenti con dati privati.',
     vtSubirSi: 'Carica',
     vtSubirNo: 'Annulla',
+    recProbarConfTitulo: 'Conferma un’azione del test',
+    recProbarConfMensaje:
+      'L’IA vuole fare clic su «{objetivo}», che può essere un’azione distruttiva o di invio. Consentire?',
+    recProbarPermitir: 'Consenti',
     sinGuardarTexto: "L'editor di codice ha modifiche non salvate. Se continua, andranno perse.",
     sinGuardarSalir: 'Esci senza salvare',
     sinGuardarSeguir: 'Continua a modificare',
@@ -521,6 +545,10 @@ const TEXTOS = {
       'Будет загружен «{n}». Загруженное в VirusTotal хранится там, и его клиенты (компании по безопасности) могут его видеть и скачивать. Не загружайте документы с личными данными.',
     vtSubirSi: 'Загрузить',
     vtSubirNo: 'Отмена',
+    recProbarConfTitulo: 'Подтвердите действие проверки',
+    recProbarConfMensaje:
+      'ИИ хочет нажать «{objetivo}» — это может быть необратимое действие или отправка. Разрешить?',
+    recProbarPermitir: 'Разрешить',
     sinGuardarTexto:
       'В редакторе кода есть несохранённые изменения. Если вы продолжите, они будут потеряны.',
     sinGuardarSalir: 'Выйти без сохранения',
@@ -595,6 +623,9 @@ const TEXTOS = {
       '将上传“{n}”。上传到 VirusTotal 的文件会保存在那里，其客户（安全公司）可以查看和下载。请勿上传含有隐私数据的文档。',
     vtSubirSi: '上传',
     vtSubirNo: '取消',
+    recProbarConfTitulo: '确认测试的一个操作',
+    recProbarConfMensaje: 'AI 想要点击「{objetivo}」，这可能是破坏性或提交操作。允许吗？',
+    recProbarPermitir: '允许',
     sinGuardarTexto: '代码编辑器中有未保存的更改。如果继续，这些更改将丢失。',
     sinGuardarSalir: '不保存并退出',
     sinGuardarSeguir: '继续编辑',
@@ -667,6 +698,10 @@ const TEXTOS = {
       '「{n}」をアップロードします。VirusTotal にアップロードしたものはそこに保存され、その顧客（セキュリティ企業）が閲覧・ダウンロードできます。個人情報を含む文書はアップロードしないでください。',
     vtSubirSi: 'アップロード',
     vtSubirNo: 'キャンセル',
+    recProbarConfTitulo: 'テストの操作を確認',
+    recProbarConfMensaje:
+      'AIが「{objetivo}」をクリックしようとしています。破壊的または送信の操作かもしれません。許可しますか？',
+    recProbarPermitir: '許可',
     sinGuardarTexto: 'コードエディターに未保存の変更があります。続行すると失われます。',
     sinGuardarSalir: '保存せずに終了',
     sinGuardarSeguir: '編集を続ける',
@@ -740,6 +775,10 @@ const TEXTOS = {
       '“{n}”을(를) 업로드합니다. VirusTotal에 올린 파일은 그곳에 저장되며 고객사(보안 기업)가 보고 내려받을 수 있습니다. 개인 정보가 담긴 문서는 올리지 마세요.',
     vtSubirSi: '업로드',
     vtSubirNo: '취소',
+    recProbarConfTitulo: '테스트 동작 확인',
+    recProbarConfMensaje:
+      'AI가 「{objetivo}」을(를) 클릭하려고 합니다. 파괴적이거나 전송 동작일 수 있습니다. 허용할까요?',
+    recProbarPermitir: '허용',
     sinGuardarTexto:
       '코드 편집기에 저장되지 않은 변경 사항이 있습니다. 계속하면 변경 사항이 사라집니다.',
     sinGuardarSalir: '저장하지 않고 나가기',
@@ -813,6 +852,10 @@ const TEXTOS = {
       '«{n}» अपलोड होगी। VirusTotal पर अपलोड की गई चीज़ें वहीं सहेजी रहती हैं और उसके ग्राहक (सुरक्षा कंपनियाँ) उन्हें देख और डाउनलोड कर सकते हैं। निजी जानकारी वाले दस्तावेज़ अपलोड न करें।',
     vtSubirSi: 'अपलोड करें',
     vtSubirNo: 'रद्द करें',
+    recProbarConfTitulo: 'जाँच की एक क्रिया की पुष्टि करें',
+    recProbarConfMensaje:
+      'AI «{objetivo}» पर क्लिक करना चाहता है, जो विनाशकारी या भेजने वाली क्रिया हो सकती है। अनुमति दें?',
+    recProbarPermitir: 'अनुमति दें',
     sinGuardarTexto: 'कोड एडिटर में बिना सहेजे बदलाव हैं। यदि आप आगे बढ़ते हैं, तो वे खो जाएँगे।',
     sinGuardarSalir: 'बिना सहेजे बाहर निकलें',
     sinGuardarSeguir: 'संपादन जारी रखें',
@@ -886,6 +929,10 @@ const TEXTOS = {
       '“{n}” yüklenecek. VirusTotal’a yüklenenler orada saklanır ve müşterileri (güvenlik şirketleri) tarafından görülüp indirilebilir. Özel veri içeren belgeleri yüklemeyin.',
     vtSubirSi: 'Yükle',
     vtSubirNo: 'İptal',
+    recProbarConfTitulo: 'Testin bir işlemini onayla',
+    recProbarConfMensaje:
+      'Yapay zekâ «{objetivo}» ögesine tıklamak istiyor; bu yıkıcı veya gönderen bir işlem olabilir. İzin verilsin mi?',
+    recProbarPermitir: 'İzin ver',
     sinGuardarTexto:
       'Kod düzenleyicide kaydedilmemiş değişiklikler var. Devam ederseniz kaybolurlar.',
     sinGuardarSalir: 'Kaydetmeden çık',
@@ -961,6 +1008,10 @@ const TEXTOS = {
       '“{n}” akan diunggah. Yang diunggah ke VirusTotal disimpan di sana dan dapat dilihat serta diunduh oleh pelanggannya (perusahaan keamanan). Jangan unggah dokumen berisi data pribadi.',
     vtSubirSi: 'Unggah',
     vtSubirNo: 'Batal',
+    recProbarConfTitulo: 'Konfirmasi tindakan pengujian',
+    recProbarConfMensaje:
+      'AI ingin mengeklik «{objetivo}», yang mungkin merupakan tindakan destruktif atau pengiriman. Izinkan?',
+    recProbarPermitir: 'Izinkan',
     sinGuardarTexto:
       'Editor kode memiliki perubahan yang belum disimpan. Jika Anda melanjutkan, perubahan itu akan hilang.',
     sinGuardarSalir: 'Keluar tanpa menyimpan',
@@ -1036,6 +1087,10 @@ const TEXTOS = {
       'Zostanie przesłany „{n}”. To, co trafia do VirusTotal, zostaje tam zapisane i mogą to oglądać oraz pobierać jego klienci (firmy zajmujące się bezpieczeństwem). Nie przesyłaj dokumentów z prywatnymi danymi.',
     vtSubirSi: 'Prześlij',
     vtSubirNo: 'Anuluj',
+    recProbarConfTitulo: 'Potwierdź działanie testu',
+    recProbarConfMensaje:
+      'SI chce kliknąć „{objetivo}”, co może być działaniem niszczącym lub wysyłającym. Zezwolić?',
+    recProbarPermitir: 'Zezwól',
     sinGuardarTexto:
       'Edytor kodu zawiera niezapisane zmiany. Kontynuowanie spowoduje utratę zmian.',
     sinGuardarSalir: 'Wyjdź bez zapisywania',
@@ -1110,6 +1165,10 @@ const TEXTOS = {
       '“{n}” wordt geüpload. Wat naar VirusTotal wordt geüpload, blijft daar bewaard en kan door de klanten (beveiligingsbedrijven) worden bekeken en gedownload. Upload geen documenten met privégegevens.',
     vtSubirSi: 'Uploaden',
     vtSubirNo: 'Annuleren',
+    recProbarConfTitulo: 'Een testactie bevestigen',
+    recProbarConfMensaje:
+      'De AI wil op «{objetivo}» klikken, wat een destructieve of verzendende actie kan zijn. Toestaan?',
+    recProbarPermitir: 'Toestaan',
     sinGuardarTexto:
       'De code-editor heeft niet-opgeslagen wijzigingen. Als u doorgaat, gaan ze verloren.',
     sinGuardarSalir: 'Afsluiten zonder opslaan',
@@ -1183,6 +1242,10 @@ const TEXTOS = {
       'Буде завантажено «{n}». Те, що завантажено у VirusTotal, зберігається там, і його клієнти (компанії з безпеки) можуть це бачити й завантажувати. Не завантажуйте документи з особистими даними.',
     vtSubirSi: 'Завантажити',
     vtSubirNo: 'Скасувати',
+    recProbarConfTitulo: 'Підтвердьте дію перевірки',
+    recProbarConfMensaje:
+      'ШІ хоче натиснути «{objetivo}» — це може бути руйнівна дія або надсилання. Дозволити?',
+    recProbarPermitir: 'Дозволити',
     sinGuardarTexto: 'У редакторі коду є незбережені зміни. Якщо ви продовжите, їх буде втрачено.',
     sinGuardarSalir: 'Вийти без збереження',
     sinGuardarSeguir: 'Продовжити редагування',

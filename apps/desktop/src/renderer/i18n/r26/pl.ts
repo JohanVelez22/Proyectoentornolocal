@@ -35,7 +35,10 @@ export const r26Pl: TextosR26 = {
       probar: 'Przetestuj',
       probado: 'Przebieg przetestowany i zapisany. Sprawdź go.',
       errorProbar: 'Nie udało się ukończyć testu. Opisz go dokładniej.',
+      avisoNubePaginas:
+        'Zawartość Twoich lokalnych stron zostanie wysłana do {proveedor}. Kontynuować?',
     },
+    informeAgente: 'Utworzone przez «Testuj z AI»',
     detener: 'Zatrzymaj',
     borrar: 'Usuń',
     confirmarBorrar:

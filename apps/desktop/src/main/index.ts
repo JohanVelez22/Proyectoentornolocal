@@ -1178,7 +1178,11 @@ if (errorCarpetaDatos !== null) {
     );
     n.iniciarSondeo();
     prepararCapturaAuditoria(n); // captura de evidencia de «Auditar seguridad» (R20)
-    prepararRecorridos(n, secretos); // navegador y almacén de las pruebas de recorrido (R26)
+    // navegador, almacén y confirmación nativa de «Probar con IA» (R26)
+    prepararRecorridos(n, secretos, {
+      textos: () => textosMain(idioma),
+      ventana: () => ventana,
+    });
     // El Doctor revisa una vez en segundo plano (nunca si la app ya se está cerrando) y, si hay
     // errores, publica su aviso.
     programarDoctorAlIniciar({

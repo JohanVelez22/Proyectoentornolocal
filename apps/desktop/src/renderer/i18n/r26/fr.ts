@@ -35,7 +35,9 @@ export const r26Fr: TextosR26 = {
       probar: 'Tester',
       probado: 'Parcours testé et enregistré. Vérifiez-le.',
       errorProbar: "Le test n'a pas pu aboutir. Essayez de le décrire plus en détail.",
+      avisoNubePaginas: 'Le contenu de vos pages locales sera envoyé à {proveedor}. Continuer ?',
     },
+    informeAgente: 'Fait par « Tester avec l’IA »',
     detener: 'Arrêter',
     borrar: 'Supprimer',
     confirmarBorrar:
