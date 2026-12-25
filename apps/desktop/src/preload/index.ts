@@ -194,6 +194,17 @@ const api: ApiEntorno = {
     cancelar: () => invocar('auditoria.cancelar'),
     borrarCapturas: (sitioId) => invocar('auditoria.borrarCapturas', sitioId),
   },
+  recorridos: {
+    listar: (sitioId) => invocar('recorridos.listar', sitioId),
+    leer: (sitioId, nombre) => invocar('recorridos.leer', sitioId, nombre),
+    guardar: (sitioId, recorrido) => invocar('recorridos.guardar', sitioId, recorrido),
+    borrar: (sitioId, nombre) => invocar('recorridos.borrar', sitioId, nombre),
+    correr: (sitioId, nombre) => invocar('recorridos.correr', sitioId, nombre),
+    correrTodos: (sitioId) => invocar('recorridos.correrTodos', sitioId),
+    cancelar: () => invocar('recorridos.cancelar'),
+    estado: (sitioId) => invocar('recorridos.estado', sitioId),
+    borrarCapturas: (sitioId) => invocar('recorridos.borrarCapturas', sitioId),
+  },
   clavesSsh: {
     estado: () => invocar('clavesSsh.estado'),
     crear: (peticion) => invocar('clavesSsh.crear', peticion),

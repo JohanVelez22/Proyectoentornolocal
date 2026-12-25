@@ -144,6 +144,8 @@ import {
   type OperadorFiltro,
   type OpcionesFilas,
   type OrdenColumna,
+  RecorridoSchema,
+  type Recorrido,
 } from '@pel/core';
 
 /** Terminal elegida: un id conocido; `undefined` o null = la predeterminada. */
@@ -1642,6 +1644,18 @@ export function opcionesAuditoria(v: unknown): OpcionesAuditoria {
   if (Object.keys(resto).length > 0 || typeof sondas !== 'boolean' || typeof capturas !== 'boolean')
     throw new ErrorWolf('revision.opcion_invalida', 'Las opciones de la auditoría no son válidas.');
   return { sondas, capturas };
+}
+
+/** Nombre de un recorrido tal como llega del renderer: un texto corto. */
+export function nombreRecorrido(v: unknown): string {
+  return textoAcotado(v, 1, 200, 'recorrido');
+}
+
+/** Un recorrido tal como llega del renderer: lo valida el esquema del núcleo. */
+export function recorridoDeEntrada(v: unknown): Recorrido {
+  const r = RecorridoSchema.safeParse(v);
+  if (!r.success) throw new ErrorWolf('recorridos.invalido', 'El recorrido no es válido.');
+  return r.data;
 }
 
 /** Título de la ventana de inicio de sesión: una línea corta. */

@@ -632,6 +632,7 @@ export type {
   ResultadoPaso as ResultadoPasoRecorrido,
   ResultadoRecorrido,
 } from './recorridos/tipos';
+export { RecorridoSchema } from './recorridos/tipos';
 export * from './clientehttp/tipos';
 export { ClienteHttp, type DepsClienteHttp, type SecretosHttp } from './clientehttp/cliente';
 export {

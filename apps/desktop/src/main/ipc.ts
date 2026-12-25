@@ -307,6 +307,8 @@ import {
   arreglosRevision,
   opcionesRevision,
   opcionesAuditoria,
+  nombreRecorrido,
+  recorridoDeEntrada,
   tituloRevision,
   idTarea,
   huellaDeTarea,
@@ -1946,6 +1948,22 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'auditoria.progreso': (n) => n.auditoria.progreso(),
   'auditoria.cancelar': (n) => n.auditoria.cancelar(),
   'auditoria.borrarCapturas': (n, _s, sitioId) => n.auditoria.borrarCapturas(idSitioTarea(sitioId)),
+  // Recorridos (R26): pruebas de humo funcionales contra el sitio local. El recorrido lo valida el
+  // esquema del núcleo; el nombre, un texto corto. Va uno a la vez (el servicio lo garantiza).
+  'recorridos.listar': (n, _s, sitioId) => n.recorridos.listar(idSitioTarea(sitioId)),
+  'recorridos.leer': (n, _s, sitioId, nombre) =>
+    n.recorridos.leer(idSitioTarea(sitioId), nombreRecorrido(nombre)),
+  'recorridos.guardar': (n, _s, sitioId, recorrido) =>
+    n.recorridos.guardar(idSitioTarea(sitioId), recorridoDeEntrada(recorrido)),
+  'recorridos.borrar': (n, _s, sitioId, nombre) =>
+    n.recorridos.borrar(idSitioTarea(sitioId), nombreRecorrido(nombre)),
+  'recorridos.correr': (n, _s, sitioId, nombre) =>
+    n.recorridos.correr(idSitioTarea(sitioId), nombreRecorrido(nombre)),
+  'recorridos.correrTodos': (n, _s, sitioId) => n.recorridos.correrTodos(idSitioTarea(sitioId)),
+  'recorridos.cancelar': (n) => n.recorridos.cancelar(),
+  'recorridos.estado': (n, _s, sitioId) => n.recorridos.estado(idSitioTarea(sitioId)),
+  'recorridos.borrarCapturas': (n, _s, sitioId) =>
+    n.recorridos.borrarCapturas(idSitioTarea(sitioId)),
   // Windows Sandbox (G5c): red y confirmado estrictamente booleanos; abrir exige confirmado === true.
   'sandbox.disponibilidad': (n) => n.sandboxDisponibilidad(),
   'sandbox.maquinasVirtuales': async (n) => n.maquinasVirtuales(),

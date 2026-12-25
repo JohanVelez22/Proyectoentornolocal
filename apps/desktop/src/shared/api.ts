@@ -154,6 +154,9 @@ import type {
   HallazgoAuditoria,
   CasoAuditoria,
   CapturaAuditoria,
+  Recorrido,
+  ResumenRecorrido,
+  ResultadoRecorrido,
   NivelAuditoria,
   TipoHallazgoAuditoria,
   AsistenteDisponible,
@@ -878,6 +881,9 @@ export type {
   HallazgoAuditoria,
   CasoAuditoria,
   CapturaAuditoria,
+  Recorrido,
+  ResumenRecorrido,
+  ResultadoRecorrido,
   NivelAuditoria,
   TipoHallazgoAuditoria,
   ProgresoRevision,
@@ -1917,6 +1923,29 @@ export interface ApiEntorno {
     progreso(): Promise<ProgresoAuditoriaSeguridad | null>;
     cancelar(): Promise<boolean>;
     /** Borra las capturas de evidencia de una auditoría (el informe se conserva). */
+    borrarCapturas(sitioId: string): Promise<void>;
+  };
+  /**
+   * «Recorridos» (R26): pruebas de humo funcionales que se reproducen contra el sitio LOCAL en un
+   * navegador oculto. Mismos límites que la auditoría (solo host local, una a la vez) y, además,
+   * las credenciales de prueba viajan por referencia a un almacén cifrado, nunca en claro.
+   */
+  recorridos: {
+    /** Los recorridos guardados del proyecto (nombre y nº de pasos), sin cargar los pasos. */
+    listar(sitioId: string): Promise<ResumenRecorrido[]>;
+    /** Un recorrido completo por su nombre. */
+    leer(sitioId: string, nombre: string): Promise<Recorrido>;
+    /** Guarda (crea o reemplaza) un recorrido; devuelve el recorrido ya validado. */
+    guardar(sitioId: string, recorrido: Recorrido): Promise<Recorrido>;
+    borrar(sitioId: string, nombre: string): Promise<void>;
+    /** Reproduce un recorrido y devuelve su informe (qué paso falló y por qué). */
+    correr(sitioId: string, nombre: string): Promise<ResultadoRecorrido>;
+    /** Reproduce todos los recorridos del proyecto, uno tras otro. */
+    correrTodos(sitioId: string): Promise<ResultadoRecorrido[]>;
+    cancelar(): Promise<boolean>;
+    /** Si hay uno en curso y el último informe del proyecto. */
+    estado(sitioId: string): Promise<{ enCurso: boolean; ultimo: ResultadoRecorrido | null }>;
+    /** Borra las capturas de los recorridos de un proyecto (los informes se conservan). */
     borrarCapturas(sitioId: string): Promise<void>;
   };
   /**
@@ -5287,6 +5316,15 @@ export const RUTAS_IPC = [
   'auditoria.progreso',
   'auditoria.cancelar',
   'auditoria.borrarCapturas',
+  'recorridos.listar',
+  'recorridos.leer',
+  'recorridos.guardar',
+  'recorridos.borrar',
+  'recorridos.correr',
+  'recorridos.correrTodos',
+  'recorridos.cancelar',
+  'recorridos.estado',
+  'recorridos.borrarCapturas',
   'sandbox.disponibilidad',
   'sandbox.maquinasVirtuales',
   'sandbox.abrirMaquinaVirtual',
