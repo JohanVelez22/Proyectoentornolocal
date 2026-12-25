@@ -66,7 +66,9 @@ describe('ClienteMysql.asegurarUsuarioLector', () => {
     const texto = f.sqls.join('\n');
     expect(texto).toMatch(/CREATE USER IF NOT EXISTS \?@'localhost' IDENTIFIED BY \?/);
     expect(texto).toMatch(/CREATE USER IF NOT EXISTS \?@'127\.0\.0\.1' IDENTIFIED BY \?/);
-    expect(texto).toMatch(/REVOKE ALL PRIVILEGES, GRANT OPTION ON \*\.\* FROM \?@'localhost'/);
+    expect(texto).toMatch(/REVOKE ALL PRIVILEGES, GRANT OPTION FROM \?@'localhost'/);
+    // Nunca con `ON *.*`: esa forma del REVOKE da error de sintaxis en MySQL/MariaDB.
+    expect(texto).not.toMatch(/REVOKE ALL PRIVILEGES, GRANT OPTION ON/);
     expect(texto).toMatch(/GRANT SELECT, SHOW VIEW ON \*\.\* TO \?@'localhost'/);
     expect(texto).toMatch(/GRANT SELECT, SHOW VIEW ON \*\.\* TO \?@'127\.0\.0\.1'/);
     expect(texto).toMatch(/FLUSH PRIVILEGES/);

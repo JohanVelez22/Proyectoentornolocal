@@ -523,7 +523,9 @@ export class ClienteMysql {
     for (const host of ['localhost', '127.0.0.1']) {
       await this.filas(`CREATE USER IF NOT EXISTS ?@'${host}' IDENTIFIED BY ?`, [usuario, clave]);
       await this.filas(`ALTER USER ?@'${host}' IDENTIFIED BY ?`, [usuario, clave]);
-      await this.filas(`REVOKE ALL PRIVILEGES, GRANT OPTION ON *.* FROM ?@'${host}'`, [usuario]);
+      // `REVOKE ALL PRIVILEGES, GRANT OPTION` va SIN `ON *.*` (es la forma especial que lo quita
+      // todo); con `ON *.*` MySQL/MariaDB dan error de sintaxis (1064).
+      await this.filas(`REVOKE ALL PRIVILEGES, GRANT OPTION FROM ?@'${host}'`, [usuario]);
       await this.filas(`GRANT SELECT, SHOW VIEW ON *.* TO ?@'${host}'`, [usuario]);
     }
     await this.filas('FLUSH PRIVILEGES');
