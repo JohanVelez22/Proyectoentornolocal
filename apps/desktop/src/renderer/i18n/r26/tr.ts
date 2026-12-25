@@ -1,0 +1,49 @@
+/* Textos de «Recorridos» (R26): pruebas funcionales que se reproducen contra el sitio local. */
+import type { TextosR26 } from './es';
+
+export const r26Tr: TextosR26 = {
+  recorridos: {
+    titulo: 'Senaryolar',
+    intro:
+      'Yerel sitenizi bir kişinin yapacağı gibi gezen testler: her adım bir ekran görüntüsü bırakır ve bir şey başarısız olursa hangi adımda olduğunu ve nasıl düzelteceğinizi size söyleriz.',
+    aviso:
+      'Yalnızca projenin yerel sitesine karşı çalıştırılır. Test kimlik bilgileri ayrı olarak şifrelenmiş biçimde saklanır, asla senaryo dosyasının içinde tutulmaz.',
+    sinRecorridos: 'Bu projede henüz senaryo yok.',
+    sinRecorridosNota:
+      'Bir tane oluşturun ya da yapay zekâya anlatın. .wolfcore/recorridos içinde okunabilir .md dosyaları olarak kaydedilir; böylece projenizle birlikte sürümleyebilirsiniz.',
+    paso: 'adım',
+    pasos: 'adım',
+    noSePudoLeer: 'Bu senaryo okunamadı',
+    correr: 'Çalıştır',
+    correrTodos: 'Tümünü çalıştır',
+    nuevo: 'Yeni senaryo',
+    generarIa: 'Yapay zekâ ile oluştur',
+    probarIa: 'Yapay zekâ ile test et',
+    detener: 'Durdur',
+    borrar: 'Sil',
+    confirmarBorrar: '«{nombre}» senaryosu silinsin mi? Test kimlik bilgileri de silinir.',
+    corriendo: '«{nombre}» oynatılıyor…',
+    pasoActual: 'Adım {n}',
+    exito: 'Tüm adımlar geçti.',
+    falloEn: '{n}. adımda başarısız oldu.',
+    rechazado: 'Çalıştırılamadı: {motivo}',
+    comoArreglar: 'Nasıl düzeltilir',
+    descripcionPaso: {
+      ir: '{ruta} adresine git',
+      pulsar: '«{objetivo}» ögesine tıkla',
+      escribir: '«{campo}» alanına yaz',
+      escribirSecreto: '«{campo}» alanına bir test kimlik bilgisi yaz',
+      verTexto: '«{texto}» ifadesinin göründüğünü doğrula',
+      verEstado: 'Yanıt kodu {codigo} değerini doğrula',
+      esperar: '{ms} ms bekle',
+    },
+    evidenciaTitulo: 'Ekran görüntüleri',
+    borrarCapturas: 'Ekran görüntülerini sil',
+    capturasBorradas: 'Ekran görüntüleri silindi.',
+    copiarInforme: 'Raporu kopyala',
+    informeCopiado: 'Rapor kopyalandı.',
+    nombreNuevo: 'Yeni senaryo',
+    nuevoCreado: 'Senaryo oluşturuldu. Adım eklemek için .wolfcore/recorridos içinde düzenleyin.',
+    iaProximamente: 'Senaryolar için yapay zekâ yardımı tam da bu sürümde geliyor.',
+  },
+};

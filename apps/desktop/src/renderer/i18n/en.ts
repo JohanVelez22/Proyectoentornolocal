@@ -20,6 +20,7 @@ import { r22En } from './r22';
 import { r23En } from './r23';
 import { r24En } from './r24';
 import { r25En } from './r25';
+import { r26En } from './r26';
 import { trasladoEn } from './traslado/en';
 import { p10En } from './p10/en';
 import { p4vozEn } from './p4voz/en';
@@ -12568,6 +12569,7 @@ export const en: Textos = {
   r23: r23En,
   r24: r24En,
   r25: r25En,
+  r26: r26En,
   traslado: trasladoEn,
   p10: p10En,
   p4voz: p4vozEn,

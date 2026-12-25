@@ -8,6 +8,7 @@ import { r22Uk } from './r22';
 import { r23Uk } from './r23';
 import { r24Uk } from './r24';
 import { r25Uk } from './r25';
+import { r26Uk } from './r26';
 import { p12Uk } from './p12/uk';
 
 const prUk = new Intl.PluralRules('uk');
@@ -21,6 +22,7 @@ export const uk: TextosParciales = {
   r23: r23Uk,
   r24: r24Uk,
   r25: r25Uk,
+  r26: r26Uk,
   app: {
     nombre: 'WolfCore Dev',
     /** Desplegable con búsqueda: nada coincide con lo escrito. */

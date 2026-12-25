@@ -8,6 +8,7 @@ import { r22Ja } from './r22';
 import { r23Ja } from './r23';
 import { r24Ja } from './r24';
 import { r25Ja } from './r25';
+import { r26Ja } from './r26';
 import { p12Ja } from './p12/ja';
 
 const plural = (n: number, texto: string): string => `${n}${texto}`;
@@ -17,6 +18,7 @@ export const ja: TextosParciales = {
   r23: r23Ja,
   r24: r24Ja,
   r25: r25Ja,
+  r26: r26Ja,
   app: {
     nombre: 'WolfCore Dev',
     /** Desplegable con búsqueda: nada coincide con lo escrito. */

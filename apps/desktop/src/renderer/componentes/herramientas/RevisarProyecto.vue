@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { FolderOpenOutline, Search, ShieldCheckmarkOutline } from '@vicons/ionicons5';
+import { FolderOpenOutline, PlayOutline, Search, ShieldCheckmarkOutline } from '@vicons/ionicons5';
 import { NButton, NIcon } from 'naive-ui';
 import { inject, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { routerKey } from 'vue-router';
@@ -9,6 +9,7 @@ import { localeIntl, textos } from '../../i18n';
 import { useSitios } from '../../stores/sitios';
 import DialogoRevision from '../DialogoRevision.vue';
 import AuditarProyecto from '../AuditarProyecto.vue';
+import RecorridosProyecto from '../RecorridosProyecto.vue';
 import RegistrosProyecto from '../RegistrosProyecto.vue';
 
 /**
@@ -21,8 +22,10 @@ const sitios = useSitios();
 const router = inject(routerKey, null);
 const elegido = ref<Sitio | null>(null);
 const auditado = ref<Sitio | null>(null);
+const recorriendo = ref<Sitio | null>(null);
 const registros = ref<Sitio | null>(null);
 const ta = textos.r22.auditoria;
+const trec = textos.r26.recorridos;
 const ultimas = ref<Record<string, ResultadoRevision | null>>({});
 
 async function cargar(): Promise<void> {
@@ -104,6 +107,19 @@ function resumen(s: Sitio): string {
               ></template>
               {{ ta.auditar }}
             </NButton>
+            <NButton
+              size="small"
+              type="info"
+              ghost
+              :aria-label="trec.titulo"
+              data-testid="revisar-recorridos"
+              @click="recorriendo = s"
+            >
+              <template #icon
+                ><NIcon><PlayOutline /></NIcon
+              ></template>
+              {{ trec.titulo }}
+            </NButton>
           </span>
         </li>
       </ul>
@@ -124,6 +140,7 @@ function resumen(s: Sitio): string {
       @ver-registros="(x: Sitio) => (registros = x)"
     />
     <AuditarProyecto :sitio="auditado" @cerrar="auditado = null" />
+    <RecorridosProyecto :sitio="recorriendo" @cerrar="recorriendo = null" />
     <RegistrosProyecto :sitio="registros" @cerrar="registros = null" />
   </div>
 </template>

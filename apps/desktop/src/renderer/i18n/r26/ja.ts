@@ -1,0 +1,50 @@
+/* Textos de «Recorridos» (R26): pruebas funcionales que se reproducen contra el sitio local. */
+import type { TextosR26 } from './es';
+
+export const r26Ja: TextosR26 = {
+  recorridos: {
+    titulo: 'ツアー',
+    intro:
+      '人が操作するようにローカルサイトをたどるテストです。各ステップでスクリーンショットを残し、失敗した場合はどのステップでどう直すかをお知らせします。',
+    aviso:
+      'プロジェクトのローカルサイトに対してのみ実行されます。テスト用の認証情報は暗号化して別に保存され、ツアーのファイル内には決して含まれません。',
+    sinRecorridos: 'このプロジェクトにはまだツアーがありません。',
+    sinRecorridosNota:
+      'ツアーを作成するか、AI に説明してください。読みやすい .md ファイルとして .wolfcore/recorridos 内に保存されるため、プロジェクトと一緒にバージョン管理できます。',
+    paso: 'ステップ',
+    pasos: 'ステップ',
+    noSePudoLeer: 'このツアーを読み込めませんでした',
+    correr: '実行',
+    correrTodos: 'すべて実行',
+    nuevo: '新しいツアー',
+    generarIa: 'AI で生成',
+    probarIa: 'AI でテスト',
+    detener: '停止',
+    borrar: '削除',
+    confirmarBorrar: 'ツアー「{nombre}」を削除しますか？そのテスト用認証情報も削除されます。',
+    corriendo: '「{nombre}」を再生中…',
+    pasoActual: 'ステップ {n}',
+    exito: 'すべてのステップに合格しました。',
+    falloEn: 'ステップ {n} で失敗しました。',
+    rechazado: '実行できませんでした：{motivo}',
+    comoArreglar: '直し方',
+    descripcionPaso: {
+      ir: '{ruta} へ移動',
+      pulsar: '「{objetivo}」をクリック',
+      escribir: '「{campo}」に入力',
+      escribirSecreto: '「{campo}」にテスト用認証情報を入力',
+      verTexto: '「{texto}」が表示されることを確認',
+      verEstado: 'レスポンスコード {codigo} を確認',
+      esperar: '{ms} ms 待機',
+    },
+    evidenciaTitulo: 'スクリーンショット',
+    borrarCapturas: 'スクリーンショットを削除',
+    capturasBorradas: 'スクリーンショットを削除しました。',
+    copiarInforme: 'レポートをコピー',
+    informeCopiado: 'レポートをコピーしました。',
+    nombreNuevo: '新しいツアー',
+    nuevoCreado:
+      'ツアーを作成しました。.wolfcore/recorridos で編集してステップを追加してください。',
+    iaProximamente: 'ツアー向けの AI 支援は、まさにこのバージョンで登場します。',
+  },
+};

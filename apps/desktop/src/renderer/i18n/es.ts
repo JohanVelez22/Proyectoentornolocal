@@ -18,6 +18,7 @@ import { r22Es } from './r22';
 import { r23Es } from './r23';
 import { r24Es } from './r24';
 import { r25Es } from './r25';
+import { r26Es } from './r26';
 import { trasladoEs } from './traslado/es';
 import { p10Es } from './p10/es';
 import { p4vozEs } from './p4voz/es';
@@ -12629,6 +12630,7 @@ export const es = {
   r23: r23Es,
   r24: r24Es,
   r25: r25Es,
+  r26: r26Es,
   traslado: trasladoEs,
   p10: p10Es,
   p4voz: p4vozEs,

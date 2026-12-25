@@ -25,6 +25,7 @@ import { r22Pt } from './r22';
 import { r23Pt } from './r23';
 import { r24Pt } from './r24';
 import { r25Pt } from './r25';
+import { r26Pt } from './r26';
 import { trasladoPt } from './traslado/pt';
 import { p10Pt } from './p10/pt';
 import { p4vozPt } from './p4voz/pt';
@@ -12630,6 +12631,7 @@ export const pt: Textos = {
   r23: r23Pt,
   r24: r24Pt,
   r25: r25Pt,
+  r26: r26Pt,
   traslado: trasladoPt,
   p10: p10Pt,
   p4voz: p4vozPt,
