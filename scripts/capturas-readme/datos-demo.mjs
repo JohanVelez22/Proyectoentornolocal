@@ -394,7 +394,7 @@ export const DATOS = {
     },
   ],
   'workspaces.estados': { 'tienda-completa': 'encendido', 'api-con-ia': 'encendido' },
-  'miRed.conexion': { enUso: { nombre: 'Wi-Fi', ipv4: [{ ip: '192.168.1.24' }], ipv6: [] } },
+  'miRed.conexion': { enUso: { nombre: 'Red local', ipv4: [{ ip: '203.0.113.24' }], ipv6: [] } },
   'herramientas.saludDiscos': { discos: [{ medio: 'ssd', bus: 'nvme', unidades: ['C:'] }] },
   'ia.modelos': [
     { nombre: 'qwen2.5-coder:7b', tamanoBytes: 4.7 * 1e9, modificado: haceMin(60 * 24 * 6) },

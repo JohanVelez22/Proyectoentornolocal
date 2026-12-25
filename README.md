@@ -22,7 +22,7 @@ Se tomaron como referencia varias herramientas actuales y se construyó una apli
 - Cada proyecto es una carpeta con su sitio `.test`. Se crea desde cero (Laravel, CodeIgniter 3 y 4, Symfony, FastAPI, WordPress o sitio estático), se clona desde GitHub o una URL de git, o se vincula una carpeta que ya existe.
 - Detecta el tipo de proyecto y propone una receta editable (Composer, `.env`, base de datos, migraciones, `npm` o `pip`, sitio con HTTPS). La receta solo corre si usted marca **Confío en este repositorio**.
 - Un archivo `wolfcore.yml` en la raíz del proyecto fija el tipo, el dominio, las versiones y los procesos.
-- **Revisar mi proyecto** lo recorre como un visitante, dice en palabras sencillas qué falla y arregla con un clic lo que tiene una causa conocida. **Comprobar si abre** explica los errores 404, 500 y 502.
+- **Revisar proyecto** es un paraguas con tres pestañas: **Funcionamiento** (lo recorre como un visitante, dice qué falla y lo arregla con un clic; «Comprobar si abre» explica los 404, 500 y 502), **Seguridad** (los fallos conocidos y las **auditorías propias** del proyecto definidas en archivos `.md` dentro de `.wolfcore/auditorias/`, extensibles sin tocar el programa) y **Recorridos** (pruebas que recorren el sitio como una persona —ir, escribir, pulsar, comprobar un texto—, creadas a mano o **generadas con IA**; con **Probar con IA** se describen en lenguaje natural y la IA conduce el navegador paso a paso). Todo contra el sitio local, en solo lectura.
 - **Auditar seguridad** busca fallos de seguridad conocidos en un proyecto local y da un informe por gravedad, con dónde está cada cosa y cómo arreglarla. Solo lee: revisa el código (inyección de SQL, secretos en el código, `.env` versionado, depuración activa…) y, si lo deja, hace sondas de solo lectura al sitio local (archivos expuestos, listados de carpetas, cabeceras). Nunca ejecuta nada, nunca toca la base de datos y nunca sale del equipo.
 - Cada proyecto muestra su **diagrama de servicios**: servidor web, lenguaje, bases, procesos y todo lo que usa según su `.env`, con su estado real y un botón para encender lo que falta.
 - **Pruebas** busca las que trae el proyecto (PHP, Node.js, Python, Go, Rust, .NET, Java, Rails…), las ejecuta sin tocar la base de datos real y dice cuáles fallaron.
@@ -42,6 +42,7 @@ Se tomaron como referencia varias herramientas actuales y se construyó una apli
 
 - MySQL, MariaDB, PostgreSQL (con pgvector), Redis y MongoDB, escuchando solo en `127.0.0.1`.
 - Crear, respaldar, restaurar e importar bases; instantáneas; visor de esquema; consultas lentas; Adminer y phpMyAdmin.
+- **Explorador de datos** integrado para MySQL, MariaDB y PostgreSQL: ver tablas, recorrer filas con filtros y una pestaña de SQL en solo lectura; con el interruptor de escritura, cada cambio pide confirmación en una ventana del sistema. Un bloque **«Herramientas para ver sus datos»** reúne el Explorador, **pgAdmin** (viene dentro de PostgreSQL), **DBeaver**, phpMyAdmin y Adminer, cada uno con Instalar, Abrir o Reparar.
 - El bloque de conexión para el `.env` sale listo para copiar. Restaurar nunca mezcla datos: siempre va a una base nueva o la reemplaza con copia previa.
 
 ### HTTPS y dominios locales
@@ -72,7 +73,11 @@ Se tomaron como referencia varias herramientas actuales y se construyó una apli
 
 ### Herramientas y diagnóstico
 
-- **Editar con IA:** pida un cambio en un proyecto, véalo en rojo y verde y acéptelo o rechácelo con el proyecto funcionando al lado. Con un modelo local, una clave de la nube o Claude Code, Codex, Gemini CLI o Qwen Code.
+- **Editar con IA:** pida un cambio en un proyecto y revíselo **cambio a cambio** (Anterior, Siguiente, Ctrl+Z y Ctrl+Y), en rojo y verde, con el proyecto funcionando al lado; nada se escribe antes de aceptarlo. Deje un **comentario** en cualquier cambio y la IA lo corrige en el siguiente mensaje, y con el **Modo aprender** cada cambio explica qué hace y por qué. Con un modelo local, una clave de la nube o Claude Code, Codex, Gemini CLI o Qwen Code.
+- **Traducir y explicar:** en el editor, los registros, los errores y los terminales, un botón pide a la IA una explicación en lenguaje llano y en su idioma de lo que está mirando.
+- **Crear imágenes:** genere imágenes con IA desde la herramienta o desde el Chat (Gemini, OpenAI, Stable Diffusion o ComfyUI en su equipo, u Ollama), con galería, historial y la clave guardada cifrada.
+- **Crear scripts:** .ps1, .bat y .cmd para Windows, .sh para Linux y .command para macOS, desde plantillas (propias o incluidas) o escritos por la IA, con una consola de prueba que simula lo que harían sin ejecutar nada; en Windows los convierte en un .exe con su icono.
+- **Revisar archivo:** arrastre un archivo y sepa si está limpio, es sospechoso o es malicioso, con el antivirus del equipo, VirusTotal (solo se envía la huella) y señales de engaño como «factura.pdf.exe».
 - **Herramientas** sin conexión: editor de código, buscador, comparador, expresiones regulares, JSON, Markdown, cliente HTTP y WebSocket, puertos y procesos, certificados, terminal remota, editor de PDF, conversor de documentos, texto a voz, captura de pantalla, uso del disco y más.
 - **Doctor:** revisa puertos ocupados, certificados, el archivo `hosts`, el PATH, el antivirus y el cortafuegos, y propone reparaciones guiadas que solo corren con su confirmación.
 - **Registros** en vivo de Nginx, PHP, servicios, sitios y procesos; **Depuración** de `dump()` y `dd()`; avisos en la campana y notificaciones del sistema.
@@ -102,6 +107,14 @@ Se tomaron como referencia varias herramientas actuales y se construyó una apli
   </tr>
   <tr>
     <td align="center" colspan="2"><img src="docs/capturas/auditar-proyecto.png" alt="Auditar seguridad: informe de hallazgos ordenado por gravedad, con dónde está cada fallo y cómo arreglarlo" width="890" /><br /><sub>Auditar seguridad</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/capturas/revisar-proyecto.png" alt="Revisar proyecto: pestañas de Funcionamiento, Seguridad y Recorridos" width="440" /><br /><sub>Revisar proyecto: Funcionamiento, Seguridad y Recorridos</sub></td>
+    <td align="center"><img src="docs/capturas/explorador-datos.png" alt="Explorador de datos: tabla y consulta SQL en solo lectura" width="440" /><br /><sub>Explorador de datos</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/capturas/crear-imagenes.png" alt="Crear imágenes con IA: descripción, tamaño y estilo con galería" width="440" /><br /><sub>Crear imágenes con IA</sub></td>
+    <td align="center"><img src="docs/capturas/traducir-explicar.png" alt="Traducir y explicar: la IA explica un error o un fragmento de código en lenguaje llano" width="440" /><br /><sub>Traducir y explicar</sub></td>
   </tr>
 </table>
 

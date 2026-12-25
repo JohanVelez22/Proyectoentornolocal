@@ -38,8 +38,13 @@ está pensado para que alguien que empieza pueda usarlo sin pelear con archivos 
   «Reparar todo» lo arregla en un clic y le explica qué falló y qué hizo; desde el mismo proyecto cambia
   la versión de PHP, Node o Python.
 
-- **Revisar mi proyecto:** lo recorre como un visitante, dice en palabras sencillas qué falla y arregla con
-  un clic lo que tiene una causa conocida. «Comprobar si abre» explica los errores 404, 500 y 502.
+- **Revisar proyecto:** un paraguas con tres pestañas. **Funcionamiento** lo recorre como un visitante y avisa
+  de páginas rotas y enlaces caídos (puede iniciar sesión antes y guardar capturas; no envía formularios ni
+  borra nada). **Seguridad** reúne los fallos conocidos y las **auditorías propias** que cada proyecto define en
+  archivos `.md`. **Recorridos** son pruebas que recorren el sitio como una persona (ir a una página, escribir,
+  pulsar, comprobar un texto), creadas a mano o **generadas con IA**; con **Probar con IA** describe en lenguaje
+  natural lo que quiere probar y la IA conduce el navegador paso a paso. «Comprobar si abre» explica los errores
+  404, 500 y 502.
 
 - **Auditar seguridad:** busca fallos de seguridad conocidos en el proyecto y le da un informe ordenado por
   gravedad, con dónde está cada cosa y cómo arreglarla. Solo lee: revisa el código (inyección de SQL, secretos
@@ -67,6 +72,12 @@ está pensado para que alguien que empieza pueda usarlo sin pelear con archivos 
 
 - **Bases de datos:** crear, respaldar, restaurar e importar, y ver a qué proyecto pertenece cada una.
 
+- **Explorador de datos:** vea las tablas de MySQL, MariaDB y PostgreSQL y recorra las filas con filtros, sin salir
+  de WolfCore Dev. En **solo lectura** por defecto (el servidor rechaza cualquier escritura); con el interruptor de
+  escritura, una sentencia que cambie datos pide confirmación en una ventana del sistema que dice cuántas filas
+  afecta. Un bloque **«Herramientas para ver sus datos»** reúne el Explorador, **pgAdmin** (viene dentro de
+  PostgreSQL), **DBeaver**, phpMyAdmin y Adminer, cada uno con Instalar, Abrir o Reparar.
+
 - **Copias de seguridad:** de sus proyectos, bases y ajustes, cifradas si quiere, en una carpeta, directamente
   en Google Drive, OneDrive, Dropbox, MEGA, pCloud o Box con su cuenta, o en un almacenamiento S3.
 
@@ -81,6 +92,14 @@ está pensado para que alguien que empieza pueda usarlo sin pelear con archivos 
 - **IA:** modelos en su propio equipo con Ollama o LM Studio, o en la nube con sus cuentas. **Zen-Pas**, el
   asistente, responde dudas y ayuda cuando algo falla. Habilidades (`SKILL.md`), reglas por proyecto y contexto
   compartido para que responda con método.
+
+- **Crear imágenes:** genere imágenes con IA desde la herramienta o pidiéndoselas al Chat: Gemini (Nano Banana) y
+  OpenAI con su clave, Stable Diffusion WebUI y ComfyUI en su propio equipo, o un modelo de Ollama que sepa de
+  imágenes. Con galería, historial y la clave guardada cifrada; la primera vez que usa un proveedor de nube pide
+  confirmar el aviso.
+
+- **Traducir y explicar:** en el editor de código, los registros, los errores y los terminales, un botón pide a la
+  IA una explicación en lenguaje llano y en su idioma de lo que está mirando.
 
 - **Revisar archivo:** arrastre un archivo y sepa si está limpio, es sospechoso o es malicioso, con el
   antivirus de su equipo, VirusTotal (con su clave gratuita de uso personal; solo se envía la huella) y señales de
@@ -127,6 +146,18 @@ está pensado para que alguien que empieza pueda usarlo sin pelear con archivos 
 | Auditar seguridad: informe por gravedad                  |
 | -------------------------------------------------------- |
 | ![Auditar seguridad](docs/capturas/auditar-proyecto.png) |
+
+| Revisar proyecto: Funcionamiento, Seguridad y Recorridos | Recorridos: pruebas que recorren el sitio   |
+| -------------------------------------------------------- | ------------------------------------------- |
+| ![Revisar proyecto](docs/capturas/revisar-proyecto.png)  | ![Recorridos](docs/capturas/recorridos.png) |
+
+| Explorador de datos: ver y consultar en solo lectura       | Crear imágenes con IA                               |
+| ---------------------------------------------------------- | --------------------------------------------------- |
+| ![Explorador de datos](docs/capturas/explorador-datos.png) | ![Crear imágenes](docs/capturas/crear-imagenes.png) |
+
+| Traducir y explicar en el editor, los registros y las terminales |
+| ---------------------------------------------------------------- |
+| ![Traducir y explicar](docs/capturas/traducir-explicar.png)      |
 
 | Crear un tema propio              | Tema claro                                       |
 | --------------------------------- | ------------------------------------------------ |
