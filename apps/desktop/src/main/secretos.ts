@@ -60,6 +60,7 @@ export type IdSecreto =
   | `smtp:${string}`
   | `tunel:${string}`
   | `http:${string}`
+  | `recorrido:${string}`
   | `copias:${'s3-clave' | 's3-secreta' | 'contrasena' | 'nube'}`;
 
 /** Lo único que ve el renderer de un secreto: si hay uno y sus 4 últimos caracteres. */
@@ -89,6 +90,8 @@ const ID_SITIO_BD = /^[a-z0-9][a-z0-9-]{0,127}$/;
 
 /** Ids del cliente HTTP: 16 caracteres hexadecimales. */
 const ID_HTTP = /^[a-f0-9]{16}$/;
+/** Ids de credencial de un recorrido: `<sitio>:<recorrido>:<campo>` (sin separadores de ruta). */
+const ID_RECORRIDO = /^[A-Za-z0-9][A-Za-z0-9:_-]{0,200}$/;
 /** Valores del cliente HTTP (cookies, contraseñas…): UTF-8 sin saltos de línea ni NUL, hasta 16 KB. */
 const MAX_BYTES_HTTP = 16 * 1024;
 /** Un sustituto UTF-16 sin su pareja no es UTF-8 válido. */
@@ -145,6 +148,9 @@ function archivoDe(id: IdSecreto): string {
   }
   if (typeof id === 'string' && id.startsWith('copias:') && IDS_COPIAS.has(id.slice(7))) {
     return `copias-${id.slice(7)}.bin`;
+  }
+  if (typeof id === 'string' && id.startsWith('recorrido:') && ID_RECORRIDO.test(id.slice(10))) {
+    return `recorrido-${id.slice(10).replace(/:/g, '-')}.bin`;
   }
   if (typeof id === 'string' && id.startsWith('tunel:')) {
     const m = ID_TUNEL.exec(id.slice(6));
@@ -244,7 +250,14 @@ export class AlmacenSecretos {
     const esHttp = id.startsWith('http:') || id.startsWith('ssh:');
     // La contraseña de las copias tampoco se recorta: un espacio al final es parte de ella.
     const esContrasena = id === 'copias:contrasena';
-    const v = typeof valor === 'string' ? (esHttp || esContrasena ? valor : valor.trim()) : '';
+    // Una credencial de prueba de un recorrido se guarda tal cual (puede llevar espacios).
+    const esRecorrido = id.startsWith('recorrido:');
+    const v =
+      typeof valor === 'string'
+        ? esHttp || esContrasena || esRecorrido
+          ? valor
+          : valor.trim()
+        : '';
     if (id === 'github') validarToken(v);
     else if (id.startsWith('asciinema:')) {
       if (!VALOR_ASCIINEMA.test(v)) throw new Error(MENSAJE_VALOR);
@@ -253,7 +266,7 @@ export class AlmacenSecretos {
     } else if (id === 'agenda:google') {
       // Solo una dirección iCal de Google Calendar (https, sin credenciales ni parámetros).
       if (validarUrlGoogleIcal(v) !== v) throw new Error(MENSAJE_VALOR);
-    } else if (esHttp) {
+    } else if (esHttp || esRecorrido) {
       if (!valorHttpValido(v)) throw new Error(MENSAJE_VALOR);
     } else if (esContrasena) {
       if (!contrasenaValida(v)) throw new Error(MENSAJE_VALOR);
