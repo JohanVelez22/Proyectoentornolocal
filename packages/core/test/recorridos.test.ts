@@ -51,6 +51,22 @@ describe('Recorridos · modelo y .md', () => {
     ]);
   });
 
+  it('rechaza una ruta «ir» a un sitio externo o protocolo-relativa (QA)', () => {
+    for (const ruta of ['https://example.com', '//example.com', 'javascript:alert(1)']) {
+      const md = ['# Recorrido: Mala', 'Origen: http://localhost:8080', '', `1. Ir a ${ruta}`].join(
+        '\n',
+      );
+      expect(() => parsearRecorrido(md), ruta).toThrow(RecorridoMalFormado);
+    }
+  });
+
+  it('acepta rutas relativas del mismo sitio', () => {
+    const md = ['# Recorrido: Bien', 'Origen: http://localhost:8080', '', '1. Ir a /panel'].join(
+      '\n',
+    );
+    expect(parsearRecorrido(md).pasos[0]).toEqual({ tipo: 'ir', ruta: '/panel' });
+  });
+
   it('una línea inválida se rechaza con su número de línea y no devuelve nada', () => {
     const md = ['# Recorrido: Mala', '', '1. Ir a /x', '2. Haz algo raro'].join('\n');
     try {

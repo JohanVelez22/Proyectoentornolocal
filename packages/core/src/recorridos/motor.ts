@@ -1,4 +1,4 @@
-import { origenPermitido } from './origen';
+import { mismoOrigenActual, origenPermitido, rutaMismoOrigen } from './origen';
 import {
   esCampoSensible,
   type Paso,
@@ -33,6 +33,8 @@ export interface NavegadorRecorrido {
   verTexto(texto: string): Promise<boolean>;
   /** Último código HTTP observado (de la última navegación). */
   estadoActual(): number | null;
+  /** URL actual del navegador (tras posibles clics/redirecciones); null si no se sabe. */
+  urlActual(): string | null;
   /**
    * Guarda una captura PNG en `destino`, tapando antes los campos indicados en `enmascarar`
    * (nombres/selectores de campos sensibles) para que no se vea ningún valor de credencial.
@@ -70,6 +72,13 @@ async function correrPaso(
   const { nav } = e;
   switch (paso.tipo) {
     case 'ir': {
+      const seguro = rutaMismoOrigen(paso.ruta, e.origen);
+      if (!seguro.ok)
+        return {
+          ok: false,
+          motivo: seguro.motivo,
+          comoArreglar: 'Use una ruta del mismo sitio local (por ejemplo «/login»), no una externa',
+        };
       await nav.ir(paso.ruta);
       return { ok: true };
     }
@@ -78,6 +87,18 @@ async function correrPaso(
       return { ok: true };
     }
     case 'escribir': {
+      // Antes de teclear una credencial (o un campo sensible), el navegador tiene que seguir en el
+      // mismo sitio local: un clic pudo llevarlo fuera. Si no, no se escribe nada.
+      const sensible = 'secreto' in paso.valor || esCampoSensible(paso.campo);
+      if (sensible) {
+        const aqui = mismoOrigenActual(nav.urlActual(), e.origen);
+        if (!aqui.ok)
+          return {
+            ok: false,
+            motivo: `No se escribió la credencial: ${aqui.motivo}`,
+            comoArreglar: 'Revise que el paso anterior no lleve el navegador a otro sitio',
+          };
+      }
       let valor: string | null;
       if ('secreto' in paso.valor) {
         valor = await e.secreto(paso.valor.secreto);

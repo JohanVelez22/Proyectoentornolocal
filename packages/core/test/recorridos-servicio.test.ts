@@ -25,13 +25,14 @@ const rutasFalsas = () => ({
 
 class NavFalso implements NavegadorAbierto {
   estado: number | null = null;
+  url = 'http://localhost:8080/';
   escrito: { campo: string; valor: string }[] = [];
   capturas: string[] = [];
   cerrado = false;
   textos = new Set<string>();
   async ir(ruta: string) {
-    void ruta;
     this.estado = 200;
+    this.url = new URL(ruta, 'http://localhost:8080').href;
     return { estado: 200 };
   }
   async pulsar() {}
@@ -43,6 +44,9 @@ class NavFalso implements NavegadorAbierto {
   }
   estadoActual() {
     return this.estado;
+  }
+  urlActual() {
+    return this.url;
   }
   async captura(destino: string) {
     this.capturas.push(destino);

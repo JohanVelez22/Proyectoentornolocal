@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { rutaMismoOrigen } from './origen';
 
 /**
  * Recorridos: pruebas de recorrido FUNCIONALES (smoke test de los flujos del usuario). Un recorrido
@@ -47,15 +48,30 @@ export const PasoSchema = z.discriminatedUnion('tipo', [
 export type Paso = z.infer<typeof PasoSchema>;
 export type PasoEscribir = z.infer<typeof PasoEscribir>;
 
-export const RecorridoSchema = z.object({
-  nombre: z.string().min(1).max(200),
-  /**
-   * Origen local donde se grabó («http://localhost:8080»). Vacío en uno nuevo que aún no se grabó.
-   * Un recorrido solo corre contra este origen o la allowlist local (ver `origen.ts`).
-   */
-  origen: z.string().max(400),
-  pasos: z.array(PasoSchema).max(MAX_PASOS),
-});
+export const RecorridoSchema = z
+  .object({
+    nombre: z.string().min(1).max(200),
+    /**
+     * Origen local donde se grabó («http://localhost:8080»). Vacío en uno nuevo que aún no se grabó.
+     * Un recorrido solo corre contra este origen o la allowlist local (ver `origen.ts`).
+     */
+    origen: z.string().max(400),
+    pasos: z.array(PasoSchema).max(MAX_PASOS),
+  })
+  .superRefine((r, ctx) => {
+    // Cada paso «ir» debe quedarse en el mismo origen local: nada de URLs a otro sitio, «//otro»
+    // ni esquemas peligrosos (si no, un «escribir» posterior teclearía un secreto fuera del sitio).
+    r.pasos.forEach((p, i) => {
+      if (p.tipo !== 'ir') return;
+      const chk = rutaMismoOrigen(p.ruta, r.origen);
+      if (!chk.ok)
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: chk.motivo,
+          path: ['pasos', i, 'ruta'],
+        });
+    });
+  });
 export type Recorrido = z.infer<typeof RecorridoSchema>;
 
 /** Resultado de reproducir un paso (lo que se guarda y viaja al renderer; sin valores de secreto). */

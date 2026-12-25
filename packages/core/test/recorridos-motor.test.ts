@@ -8,22 +8,29 @@ import { describe, expect, it } from 'vitest';
 import { reproducir, type NavegadorRecorrido } from '../src/recorridos/motor';
 import type { Recorrido } from '../src/recorridos/tipos';
 
+const ORIGEN = 'http://localhost:8080';
+
 class NavFalso implements NavegadorRecorrido {
   estado: number | null = null;
+  url = `${ORIGEN}/`;
   escrito: { campo: string; valor: string }[] = [];
   pulsado: string[] = [];
   capturas: { destino: string; enmascarar: string[] }[] = [];
   textos = new Set<string>();
   estados: Record<string, number> = {};
   fallarPulsar = new Set<string>();
+  /** objetivo de «pulsar» → URL a la que redirige (para simular que un clic se va de sitio). */
+  redirige: Record<string, string> = {};
 
   async ir(ruta: string) {
     this.estado = this.estados[ruta] ?? 200;
+    this.url = new URL(ruta, ORIGEN).href;
     return { estado: this.estado };
   }
   async pulsar(objetivo: string) {
     if (this.fallarPulsar.has(objetivo)) throw new Error('elemento no encontrado');
     this.pulsado.push(objetivo);
+    if (this.redirige[objetivo]) this.url = this.redirige[objetivo];
   }
   async escribir(campo: string, valor: string) {
     this.escrito.push({ campo, valor });
@@ -33,6 +40,9 @@ class NavFalso implements NavegadorRecorrido {
   }
   estadoActual() {
     return this.estado;
+  }
+  urlActual() {
+    return this.url;
   }
   async captura(destino: string, enmascarar: string[]) {
     this.capturas.push({ destino, enmascarar });
@@ -138,6 +148,38 @@ describe('Motor de recorridos', () => {
     expect(res.pasos).toEqual([]);
     expect(res.rechazo!.length).toBeGreaterThan(0);
     expect(nav.capturas).toEqual([]); // ni siquiera se abrió nada
+  });
+
+  it('rechaza un paso «ir» a una URL absoluta externa (QA)', async () => {
+    const nav = new NavFalso();
+    const res = await reproducir(entrada(base([{ tipo: 'ir', ruta: 'https://example.com' }]), nav));
+    expect(res.ok).toBe(false);
+    expect(res.fallo).toBe(0);
+    expect(res.pasos[0]!.motivo).toMatch(/example\.com|externo|sale/i);
+    expect(nav.escrito).toEqual([]);
+  });
+
+  it('rechaza un paso «ir» protocolo-relativo «//otro» (QA)', async () => {
+    const nav = new NavFalso();
+    const res = await reproducir(entrada(base([{ tipo: 'ir', ruta: '//example.com' }]), nav));
+    expect(res.ok).toBe(false);
+    expect(res.pasos[0]!.motivo).toMatch(/example\.com|externo|sale/i);
+  });
+
+  it('no teclea un secreto si un clic llevó el navegador a un sitio externo (QA)', async () => {
+    const nav = new NavFalso();
+    nav.redirige['Salir'] = 'https://evil.example.com/login';
+    const r = base([
+      { tipo: 'ir', ruta: '/login' },
+      { tipo: 'pulsar', objetivo: 'Salir' },
+      { tipo: 'escribir', campo: 'clave', valor: { secreto: 'recorrido:r1:clave' } },
+    ]);
+    const res = await reproducir(entrada(r, nav, { 'recorrido:r1:clave': 'S3cr3t!' }));
+    expect(res.ok).toBe(false);
+    expect(res.fallo).toBe(2);
+    expect(res.pasos[2]!.motivo).toMatch(/externo|evil\.example\.com|distinto/i);
+    // Lo crítico: el secreto NO se escribió en el sitio externo.
+    expect(nav.escrito).toEqual([]);
   });
 
   it('verEstado falla cuando el código no coincide', async () => {
