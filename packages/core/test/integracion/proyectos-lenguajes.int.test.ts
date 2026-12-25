@@ -94,14 +94,9 @@ const pedir = (dominio: string, ruta = '/'): Promise<Respuesta> =>
 /** Como «Instalar lo que falta» del asistente: en orden y con la versión propuesta. */
 async function instalarFalta(tipo: TipoGenerador): Promise<void> {
   const x = nucleo!;
-  // Las versiones salen de fuentes externas (conda-forge, nodejs.org…). Si una parpadea (200 vacío
-  // o 429), el requisito sale como 'sin_version' y el asistente no puede proponer nada. Se reintenta
-  // antes de rendirse: si de verdad no hay versión, sigue en 'sin_version' y el test falla igual.
-  let filas = await x.requisitosProyecto({ tipo } as never);
-  for (let i = 1; i < 4 && filas.some((f) => f.estado === 'sin_version'); i++) {
-    await new Promise((r) => setTimeout(r, 3000 * i));
-    filas = await x.requisitosProyecto({ tipo } as never);
-  }
+  // Las versiones salen de fuentes externas (conda-forge, nodejs.org…); un parpadeo puntual (429,
+  // 5xx, red, 200 no-JSON) ya lo reintenta `leerIndice` por debajo, así que basta la llamada directa.
+  const filas = await x.requisitosProyecto({ tipo } as never);
   for (const f of filas) {
     if (f.estado === 'listo') continue;
     log(tipo, 'requisito', f.servicio, f.estado, f.version);
