@@ -339,7 +339,7 @@ export const r19Fr: TextosR19 = {
   },
   revision: {
     titulo: (dominio: string): string => `Vérifier ${dominio}`,
-    menu: 'Vérifier mon projet',
+    menu: 'Vérifier un projet',
     etiqueta: 'Vérification',
     sinHacer: 'Pas encore vérifié',
     intro:

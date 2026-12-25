@@ -332,7 +332,7 @@ export const r19It: TextosR19 = {
   },
   revision: {
     titulo: (dominio: string): string => `Controlla ${dominio}`,
-    menu: 'Controlla il mio progetto',
+    menu: 'Controlla progetto',
     etiqueta: 'Controllo',
     sinHacer: 'Non ancora controllato',
     intro:

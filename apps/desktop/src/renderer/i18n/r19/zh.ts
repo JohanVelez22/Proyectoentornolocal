@@ -305,7 +305,7 @@ export const r19Zh: TextosR19 = {
   },
   revision: {
     titulo: (dominio: string): string => `检查 ${dominio}`,
-    menu: '检查我的项目',
+    menu: '检查项目',
     etiqueta: '检查',
     sinHacer: '尚未检查',
     intro:

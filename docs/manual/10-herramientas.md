@@ -27,7 +27,7 @@ Hay **54 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **
   - Si otro programa lo cambió mientras estaba abierto, aparece **El archivo cambió fuera del editor**: elija **Recargar y descartar mis cambios** o **Sobrescribir…**.
   - Al salir con cambios sin guardar, pide **Descartar cambios** o **Seguir editando**.
 - **Editar con IA:** pida un cambio en un proyecto, vea en rojo y verde lo que propone la IA y acéptelo o rechácelo con el proyecto funcionando al lado. Detalle en «Editar con IA (Código)», más abajo.
-- **Revisar mi proyecto:** recorre un proyecto como un visitante y dice qué falla y cómo arreglarlo. Detalle en el capítulo 4.
+- **Revisar proyecto:** recorre un proyecto como un visitante y dice qué falla y cómo arreglarlo. Detalle en el capítulo 4.
 - **Buscar:** busca texto literal o expresiones regulares en nombres y contenido de un proyecto, carpeta o archivo (omite `node_modules`, `vendor`, `.git` y binarios por defecto, sin seguir enlaces). Elija **Dónde buscar**, el modo (**Nombres**, **Contenido** o **Ambos**) y pulse **Buscar**; cada coincidencia se abre en la línea exacta con **Abrir en el editor** (el editor predeterminado). Los archivos sensibles indican que hay coincidencia pero no muestran su contenido.
 - **Comparar** (2 pestañas):
   - **Textos:** compara dos textos o dos archivos lado a lado (hasta 5 MB cada uno) con **Cargar archivo** y **Comparar**.

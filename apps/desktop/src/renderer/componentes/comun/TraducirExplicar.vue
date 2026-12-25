@@ -76,7 +76,14 @@ function cerrar(): void {
       </p>
       <template v-else-if="resultado">
         <p class="texto" data-testid="traducir-texto">{{ resultado }}</p>
-        <NButton size="tiny" type="info" ghost data-testid="traducir-copiar" @click="copiar">
+        <NButton
+          class="copiar"
+          size="tiny"
+          type="info"
+          ghost
+          data-testid="traducir-copiar"
+          @click="copiar"
+        >
           <template #icon>
             <NIcon :component="CopyOutline" />
           </template>
@@ -96,6 +103,7 @@ function cerrar(): void {
   align-items: flex-start;
 }
 .caja {
+  box-sizing: border-box;
   width: 100%;
   border: 1px solid var(--wc-borde);
   border-radius: var(--wc-radio-md);
@@ -122,6 +130,9 @@ function cerrar(): void {
   margin: 0;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+.copiar {
+  align-self: flex-start;
 }
 .error {
   margin: 0;

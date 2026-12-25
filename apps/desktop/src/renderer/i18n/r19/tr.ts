@@ -326,7 +326,7 @@ export const r19Tr: TextosR19 = {
   },
   revision: {
     titulo: (dominio: string): string => `${dominio} denetimi`,
-    menu: 'Projemi denetle',
+    menu: 'Projeyi denetle',
     etiqueta: 'Denetim',
     sinHacer: 'Henüz denetlenmedi',
     intro:

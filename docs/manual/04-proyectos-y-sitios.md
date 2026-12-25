@@ -159,9 +159,9 @@ Quiere migrar un proyecto existente en `C:\Proyectos\mi-portal` desde Laragon y 
 2. En la tarjeta de `mi-portal.test`, abra la sección de **PHP**, active **Xdebug** en modo `debug` y pulse la opción para escribir `.vscode/launch.json`.
 3. Pulse **Editor** para abrir el proyecto en VS Code y empiece a depurar en `https://mi-portal.test`.
 
-## Revisar mi proyecto
+## Revisar proyecto
 
-Antes de publicar, o cuando algo no va bien, pulse **Revisar mi proyecto** en **Herramientas**, en **Detalles** (fila **Revisión**) o en el menú de la tarjeta. WolfCore Dev recorre el proyecto como un visitante, con una ventana oculta, y le dice en palabras sencillas qué falla, en qué página y cómo arreglarlo:
+Antes de publicar, o cuando algo no va bien, pulse **Revisar proyecto** en **Herramientas**, en **Detalles** (fila **Revisión**) o en el menú de la tarjeta. WolfCore Dev recorre el proyecto como un visitante, con una ventana oculta, y le dice en palabras sencillas qué falla, en qué página y cómo arreglarlo:
 
 - **Por arreglar:** páginas que no abren o fallan por dentro, errores a la vista, páginas en blanco, enlaces rotos y archivos privados (como `.env`) que cualquiera podría ver.
 - **Conviene mirar:** archivos o imágenes que faltan, errores de JavaScript, páginas lentas, páginas que no caben en el celular y problemas con el candado.

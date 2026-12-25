@@ -326,7 +326,7 @@ export const r19Id: TextosR19 = {
   },
   revision: {
     titulo: (dominio: string): string => `Periksa ${dominio}`,
-    menu: 'Periksa proyek saya',
+    menu: 'Periksa proyek',
     etiqueta: 'Pemeriksaan',
     sinHacer: 'Belum diperiksa',
     intro:

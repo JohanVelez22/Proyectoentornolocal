@@ -315,7 +315,7 @@ export const r19Hi: TextosR19 = {
   },
   revision: {
     titulo: (dominio: string): string => `${dominio} की जाँच`,
-    menu: 'मेरा प्रोजेक्ट जाँचें',
+    menu: 'प्रोजेक्ट जाँचें',
     etiqueta: 'जाँच',
     sinHacer: 'अभी जाँचा नहीं गया',
     intro:

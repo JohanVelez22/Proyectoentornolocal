@@ -51,6 +51,11 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 - Capturar pantalla: al elegir Región, Ventana o Pantalla completa ya no se ve la herramienta un instante antes.
 - Proyectos: el aviso de una versión que falta lleva a «Reparar todo», que la instala, en vez de repetir un botón aparte.
 - Proyecto › Compartir: Túnel, Red local y FTP quedan alineados y «Compartir una carpeta o un archivo» va a la derecha, como los demás botones.
+- Proyectos, memoria y disco: sus botones de icono conservan el color del texto del tema. En la primera edición de la 1.0.1 salían en turquesa, o en rosado con un tema turquesa.
+- «Traducir y explicar»: la tarjeta con el resultado ya no se sale por la derecha del panel.
+- El botón y el menú de cada proyecto dicen **Revisar proyecto**, como la herramienta que abren.
+
+La 1.0.1 se volvió a publicar el 25 de diciembre con estos tres últimos arreglos. Como el número es el mismo, la aplicación no avisa: si la instaló antes, descargue el instalador e instálelo encima. Sus proyectos y datos se conservan.
 
 ## [1.0.0] - 2026-12-22
 

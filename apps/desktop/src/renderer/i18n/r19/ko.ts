@@ -323,7 +323,7 @@ export const r19Ko: TextosR19 = {
   },
   revision: {
     titulo: (dominio: string): string => `${dominio} 점검`,
-    menu: '내 프로젝트 점검',
+    menu: '프로젝트 점검',
     etiqueta: '점검',
     sinHacer: '아직 점검하지 않음',
     intro:

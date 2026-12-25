@@ -330,7 +330,7 @@ export const r19Pt: TextosR19 = {
   },
   revision: {
     titulo: (dominio: string): string => `Revisar ${dominio}`,
-    menu: 'Revisar meu projeto',
+    menu: 'Revisar projeto',
     etiqueta: 'Revisão',
     sinHacer: 'Ainda não revisado',
     intro:

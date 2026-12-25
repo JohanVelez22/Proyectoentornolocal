@@ -328,7 +328,7 @@ export const r19Es = {
   },
   revision: {
     titulo: (dominio: string): string => `Revisar ${dominio}`,
-    menu: 'Revisar mi proyecto',
+    menu: 'Revisar proyecto',
     etiqueta: 'Revisión',
     sinHacer: 'Sin revisar todavía',
     intro:

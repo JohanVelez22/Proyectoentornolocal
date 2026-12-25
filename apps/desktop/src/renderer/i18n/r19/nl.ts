@@ -336,7 +336,7 @@ export const r19Nl: TextosR19 = {
   },
   revision: {
     titulo: (dominio: string): string => `${dominio} controleren`,
-    menu: 'Mijn project controleren',
+    menu: 'Project controleren',
     etiqueta: 'Controle',
     sinHacer: 'Nog niet gecontroleerd',
     intro:

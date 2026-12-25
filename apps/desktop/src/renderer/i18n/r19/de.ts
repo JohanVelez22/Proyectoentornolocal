@@ -336,7 +336,7 @@ export const r19De: TextosR19 = {
   },
   revision: {
     titulo: (dominio: string): string => `${dominio} prüfen`,
-    menu: 'Mein Projekt prüfen',
+    menu: 'Projekt prüfen',
     etiqueta: 'Prüfung',
     sinHacer: 'Noch nicht geprüft',
     intro:

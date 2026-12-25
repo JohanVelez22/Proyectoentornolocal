@@ -331,7 +331,7 @@ export const r19Pl: TextosR19 = {
   },
   revision: {
     titulo: (dominio: string): string => `Sprawdź ${dominio}`,
-    menu: 'Sprawdź mój projekt',
+    menu: 'Sprawdź projekt',
     etiqueta: 'Kontrola',
     sinHacer: 'Jeszcze nie sprawdzono',
     intro:

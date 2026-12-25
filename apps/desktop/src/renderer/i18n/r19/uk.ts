@@ -326,7 +326,7 @@ export const r19Uk: TextosR19 = {
   },
   revision: {
     titulo: (dominio: string): string => `Перевірити ${dominio}`,
-    menu: 'Перевірити мій проєкт',
+    menu: 'Перевірити проєкт',
     etiqueta: 'Перевірка',
     sinHacer: 'Ще не перевірявся',
     intro:
