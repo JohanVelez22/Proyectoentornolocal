@@ -608,17 +608,14 @@ async function clonarConReintentos(
   );
 }
 
-if (!hayRed) {
-  // No se salta en silencio: deja constancia de por qué (QA 1.0.1 · CI).
-  describe('Git real con red', () => {
-    it('SE SALTA: sin acceso a la red (no se resolvió github.com en 3 s)', () => {
-      console.info('[git.test] «Git real con red» SALTADO: sin acceso a github.com');
-      expect(hayRed).toBe(false);
-    });
-  });
-} else {
-  describe('Git real con red', () => {
-    it('clona un repositorio público pequeño en una carpeta temporal', async () => {
+// Sin red, los dos tests salen como SKIPPED en el log (nunca «passed»); no se saltan en silencio:
+// se deja constancia del motivo una sola vez.
+if (!hayRed) console.info('[git.test] «Git real con red» SE SALTA: sin acceso a github.com');
+
+describe('Git real con red', () => {
+  it.skipIf(!hayRed)(
+    'clona un repositorio público pequeño en una carpeta temporal',
+    async () => {
       const dir = await carpetaTemporal('pel-git-red-');
       const destino = path.join(dir, 'hola mundo');
       const progreso: string[] = [];
@@ -629,9 +626,13 @@ if (!hayRed) {
       expect(progreso.length).toBeGreaterThan(0);
       const config = readFileSync(path.join(destino, '.git', 'config'), 'utf8');
       expect(config).not.toMatch(/extraheader|Authorization/i);
-    }, 160_000);
+    },
+    160_000,
+  );
 
-    it('con un token rechazado: falla sin colgarse, sin filtrar el token y sin dejar la carpeta', async () => {
+  it.skipIf(!hayRed)(
+    'con un token rechazado: falla sin colgarse, sin filtrar el token y sin dejar la carpeta',
+    async () => {
       const dir = await carpetaTemporal('pel-git-red-');
       const destino = path.join(dir, 'repo');
       const progreso: string[] = [];
@@ -648,9 +649,10 @@ if (!hayRed) {
         expect(t).not.toContain(BASIC);
       }
       expect(existsSync(destino)).toBe(false);
-    }, 160_000);
-  });
-}
+    },
+    160_000,
+  );
+});
 
 describe('Git.versionado', () => {
   const gitReal = (cwd: string, ...args: string[]): void => {
