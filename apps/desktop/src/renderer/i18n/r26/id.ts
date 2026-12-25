@@ -38,6 +38,14 @@ export const r26Id: TextosR26 = {
       avisoNubePaginas: 'Konten halaman lokal Anda akan dikirim ke {proveedor}. Lanjutkan?',
     },
     informeAgente: 'Dibuat oleh «Uji dengan AI»',
+    credenciales: {
+      titulo: 'Kredensial uji proyek',
+      descripcion:
+        'Agar «Uji dengan AI» bisa masuk. Disimpan terenkripsi di perangkat Anda; AI hanya merujuknya berdasarkan nama dan tidak pernah melihat nilainya.',
+      campo: 'Nama (mis. pengguna, kata sandi)',
+      valor: 'Nilai',
+      vacias: 'Belum ada kredensial uji.',
+    },
     detener: 'Hentikan',
     borrar: 'Hapus',
     confirmarBorrar: 'Hapus alur «{nombre}»? Kredensial ujinya juga akan dihapus.',

@@ -38,6 +38,14 @@ export const r26De: TextosR26 = {
       avisoNubePaginas: 'Der Inhalt Ihrer lokalen Seiten wird an {proveedor} gesendet. Fortfahren?',
     },
     informeAgente: 'Erstellt von „Mit KI testen“',
+    credenciales: {
+      titulo: 'Test-Zugangsdaten des Projekts',
+      descripcion:
+        'Damit „Mit KI testen“ sich anmelden kann. Verschlüsselt auf Ihrem Gerät gespeichert; die KI referenziert sie nur per Name und sieht den Wert nie.',
+      campo: 'Name (z. B. Benutzer, Passwort)',
+      valor: 'Wert',
+      vacias: 'Noch keine Test-Zugangsdaten.',
+    },
     detener: 'Stoppen',
     borrar: 'Löschen',
     confirmarBorrar:

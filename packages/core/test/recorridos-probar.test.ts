@@ -4,6 +4,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
+  esAfirmativo,
+  esObjetivoPeligroso,
   esPulsarPeligroso,
   estadoParaIa,
   interpretarAccionIa,
@@ -114,5 +116,34 @@ describe('esPulsarPeligroso', () => {
   it('no marca acciones inocuas', () => {
     for (const o of ['Entrar', 'Ver detalles', 'Siguiente', 'Buscar', 'Cancel', 'Open', 'Filtrar'])
       expect(esPulsarPeligroso(o), o).toBe(false);
+  });
+});
+
+describe('esAfirmativo', () => {
+  it('reconoce confirmaciones cortas y no las frases normales', () => {
+    for (const s of ['Sí', 'si', 'OK', 'Yes', 'Ja', 'Sim', '是', 'はい'])
+      expect(esAfirmativo(s), s).toBe(true);
+    for (const s of ['Siguiente', 'Guardar cambios', 'Buscar', 'Yesterday'])
+      expect(esAfirmativo(s), s).toBe(false);
+  });
+});
+
+describe('esObjetivoPeligroso', () => {
+  it('se fija en el texto real del elemento, no solo en el objetivo escrito', () => {
+    expect(esObjetivoPeligroso('#btn-3', { texto: 'Eliminar' }, '')).toBe(true);
+    expect(esObjetivoPeligroso('.x', { aria: 'Borrar cuenta' }, '')).toBe(true);
+    expect(esObjetivoPeligroso('#btn-3', { texto: 'Ver detalles' }, '')).toBe(false);
+  });
+  it('un envío de formulario POST/PUT/DELETE es peligroso', () => {
+    expect(
+      esObjetivoPeligroso('Guardar', { esEnvio: true, formulario: { metodo: 'post' } }, ''),
+    ).toBe(true);
+    expect(
+      esObjetivoPeligroso('Guardar', { esEnvio: true, formulario: { metodo: 'get' } }, ''),
+    ).toBe(false);
+  });
+  it('un «Sí» es peligroso solo si la página habla de algo peligroso', () => {
+    expect(esObjetivoPeligroso('Sí', { texto: 'Sí' }, '¿Eliminar el cliente?')).toBe(true);
+    expect(esObjetivoPeligroso('Sí', { texto: 'Sí' }, 'Bienvenido al panel')).toBe(false);
   });
 });

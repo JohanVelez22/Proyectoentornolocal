@@ -38,6 +38,14 @@ export const r26Ko: TextosR26 = {
       avisoNubePaginas: '로컬 페이지의 내용이 {proveedor}(으)로 전송됩니다. 계속할까요?',
     },
     informeAgente: '"AI로 테스트"가 생성',
+    credenciales: {
+      titulo: '프로젝트 테스트 자격 증명',
+      descripcion:
+        '"AI로 테스트"가 로그인할 수 있도록 합니다. 기기에 암호화되어 저장되며, AI는 이름으로만 참조하고 값은 절대 보지 않습니다.',
+      campo: '이름 (예: 사용자, 비밀번호)',
+      valor: '값',
+      vacias: '아직 테스트 자격 증명이 없습니다.',
+    },
     detener: '중지',
     borrar: '삭제',
     confirmarBorrar: '여정 「{nombre}」을(를) 삭제할까요? 해당 테스트 자격 증명도 함께 삭제됩니다.',

@@ -23,7 +23,7 @@ import {
 } from './motor';
 import { origenPermitido } from './origen';
 import {
-  esPulsarPeligroso,
+  esObjetivoPeligroso,
   estadoParaIa,
   interpretarAccionIa,
   MAX_PASOS_PRUEBA,
@@ -61,6 +61,12 @@ export interface AlmacenRecorridos {
   leer: (id: string) => Promise<string | null>;
   guardar: (id: string, valor: string) => Promise<void>;
   borrar: (id: string) => Promise<void>;
+  /**
+   * Lista los ids guardados que empiezan por `prefijo` (para enumerar las credenciales de prueba
+   * del proyecto). Opcional: si el almacén no sabe enumerar, «Probar con IA» simplemente no sugiere
+   * ids a la IA (sigue pudiendo usarlos si la persona los nombra en la descripción).
+   */
+  listar?: (prefijo: string) => Promise<string[]>;
 }
 
 /** Resumen de un recorrido guardado, para la lista del renderer. */
@@ -109,11 +115,23 @@ export type ResultadoProbarRecorrido =
     }
   | { ok: false; motivo: 'descripcion' | 'origen' | 'sinPasos' | 'cancelada' };
 
-/** Nunca se teclea una credencial inventada: un campo sensible se escribe VACÍO en el sitio. */
-function blanquearSensible(paso: Paso): Paso {
-  if (paso.tipo === 'escribir' && ('secreto' in paso.valor || esCampoSensible(paso.campo)))
-    return { tipo: 'escribir', campo: paso.campo, valor: { texto: '' } };
-  return paso;
+/**
+ * «Probar con IA»: en un campo sensible deja PASAR una única
+ * cosa, la referencia a una credencial de prueba del proyecto (id bajo el prefijo fijo
+ * `recorrido:<sitio>:_prueba:`); la persona la guardó en la pestaña y la IA nunca ve su valor.
+ * Cualquier otra referencia a secreto, o un texto literal en un campo sensible, se escribe VACÍO.
+ */
+function prepararSensible(paso: Paso, prefijoPrueba: string): Paso {
+  if (paso.tipo !== 'escribir') return paso;
+  const sensible = 'secreto' in paso.valor || esCampoSensible(paso.campo);
+  if (!sensible) return paso;
+  if (
+    'secreto' in paso.valor &&
+    esIdSecretoRecorrido(paso.valor.secreto) &&
+    paso.valor.secreto.startsWith(prefijoPrueba)
+  )
+    return paso;
+  return { tipo: 'escribir', campo: paso.campo, valor: { texto: '' } };
 }
 
 /** Nombres de los campos sensibles ya vistos, para taparlos en todas las capturas de la sesión. */
@@ -326,11 +344,19 @@ export class ServicioRecorridos {
     const nombre = tituloDesde(descripcion);
     const carpeta = this.d.rutas.capturasRecorridos(peticion.sitioId);
     const prefijoSecreto = `recorrido:${peticion.sitioId}:${slug(nombre)}:`;
+    // Credenciales de prueba del proyecto: la IA sólo puede referenciar ids bajo este prefijo fijo.
+    const prefijoPrueba = `recorrido:${peticion.sitioId}:_prueba:`;
+    // Tope de tiempo DURO: aborta aunque la IA (o el navegador) se quede colgada dentro de un paso;
+    // así la señal llega a `conversar` y al navegador. Se limpia en el finally.
+    const tope = setTimeout(() => control.abort(), TOPE_TIEMPO_PRUEBA_MS);
     try {
       await mkdir(carpeta, { recursive: true });
       const nav = await this.abrir(origen, carpeta, control.signal);
       try {
-        const sistema = sistemaProbarRecorrido(origen, idioma);
+        const idsPrueba = this.almacen?.listar
+          ? await this.almacen.listar(prefijoPrueba).catch(() => [])
+          : [];
+        const sistema = sistemaProbarRecorrido(origen, idioma, idsPrueba);
         const meta = motor.local ? descripcion : quitarSecretos(descripcion);
         const mensajes: MensajeChatIa[] = [{ rol: 'usuario', texto: `Goal:\n${meta}` }];
         const hechos: Paso[] = [];
@@ -346,11 +372,17 @@ export class ServicioRecorridos {
             texto: motor.local ? bruto : quitarSecretos(bruto),
           };
           mensajes.push({ rol: 'usuario', texto: estadoParaIa(snap) });
-          const r = await motor.conversar(mensajes, {
-            sistema,
-            alTexto: () => undefined,
-            senal: control.signal,
-          });
+          let r: { texto: string; cortada?: boolean };
+          try {
+            r = await motor.conversar(mensajes, {
+              sistema,
+              alTexto: () => undefined,
+              senal: control.signal,
+            });
+          } catch (err) {
+            if (control.signal.aborted) break; // el tope de tiempo o «Detener» cortó la llamada
+            throw err;
+          }
           if (control.signal.aborted) break;
           mensajes.push({ rol: 'asistente', texto: r.texto });
           const accion = interpretarAccionIa(r.texto);
@@ -363,31 +395,37 @@ export class ServicioRecorridos {
             });
             continue;
           }
-          const paso = blanquearSensible(accion.paso);
+          const paso = prepararSensible(accion.paso, prefijoPrueba);
           // Regla 2 (QA): antes de pulsar algo que suene a destructivo o de envío, confirmación
-          // NATIVA del proceso principal. Sin confirmador, o si se rechaza, el paso NO se corre.
-          if (paso.tipo === 'pulsar' && esPulsarPeligroso(paso.objetivo)) {
-            const permitido = this.confirmador ? await this.confirmador(paso) : false;
-            if (control.signal.aborted) break;
-            if (!permitido) {
-              const rp: ResultadoPaso = {
-                indice: resultados.length,
-                paso,
-                ok: false,
-                ms: 0,
-                motivo: this.confirmador
-                  ? 'La persona no autorizó esta acción.'
-                  : 'Acción potencialmente destructiva: sin confirmación nativa no se corre.',
-                comoArreglar: 'La IA debe intentar otra vía o terminar.',
-              };
-              resultados.push(rp);
-              this.d.emitir?.({ sitioId: peticion.sitioId, nombre, fase: 'paso', paso: rp });
-              mensajes.push({
-                rol: 'usuario',
-                texto:
-                  'The person did not authorize that action (it looked destructive or like a submit). Try another way or {"fin":true}.',
-              });
-              continue;
+          // NATIVA del proceso principal. Se mira el elemento REAL que se tocaría (nombre, texto,
+          // value, aria, id, clases y el formulario), no solo el texto que escribió la IA: así un
+          // selector neutro o el «Sí» de un modal de borrado no se cuelan. Sin confirmador, o si se
+          // rechaza, el paso NO se corre.
+          if (paso.tipo === 'pulsar') {
+            const elemento = await nav.describirObjetivo(paso.objetivo).catch(() => null);
+            if (esObjetivoPeligroso(paso.objetivo, elemento, bruto)) {
+              const permitido = this.confirmador ? await this.confirmador(paso) : false;
+              if (control.signal.aborted) break;
+              if (!permitido) {
+                const rp: ResultadoPaso = {
+                  indice: resultados.length,
+                  paso,
+                  ok: false,
+                  ms: 0,
+                  motivo: this.confirmador
+                    ? 'La persona no autorizó esta acción.'
+                    : 'Acción potencialmente destructiva: sin confirmación nativa no se corre.',
+                  comoArreglar: 'La IA debe intentar otra vía o terminar.',
+                };
+                resultados.push(rp);
+                this.d.emitir?.({ sitioId: peticion.sitioId, nombre, fase: 'paso', paso: rp });
+                mensajes.push({
+                  rol: 'usuario',
+                  texto:
+                    'The person did not authorize that action (it looked destructive or like a submit). Try another way or {"fin":true}.',
+                });
+                continue;
+              }
             }
           }
           const inicio = Date.now();
@@ -397,7 +435,8 @@ export class ServicioRecorridos {
               nav,
               origen,
               secreto: (id) =>
-                esIdSecretoRecorrido(id) && id.startsWith(prefijoSecreto)
+                esIdSecretoRecorrido(id) &&
+                (id.startsWith(prefijoSecreto) || id.startsWith(prefijoPrueba))
                   ? this.secretos().leer(id)
                   : Promise.resolve(null),
               senal: control.signal,
@@ -469,6 +508,7 @@ export class ServicioRecorridos {
         await nav.cerrar().catch(() => undefined);
       }
     } finally {
+      clearTimeout(tope);
       this.actual = null;
     }
   }
@@ -484,6 +524,43 @@ export class ServicioRecorridos {
           await this.secretos()
             .borrar(p.valor.secreto)
             .catch(() => undefined);
+  }
+
+  /**
+   * Credenciales de prueba del proyecto: la persona las guarda en la pestaña Recorridos bajo el
+   * prefijo fijo `recorrido:<sitio>:_prueba:<campo>`. «Probar con IA» sólo puede REFERENCIARLAS
+   * (nunca ve el valor) para iniciar sesión; el valor sólo se teclea en el sitio local al correr.
+   */
+  private idCredencialPrueba(sitioId: string, campo: string): string {
+    const clave = slug(campo);
+    if (!clave)
+      throw new ErrorWolf(
+        'recorridos.credencial_invalida',
+        'El nombre de la credencial de prueba no es válido.',
+      );
+    return `recorrido:${sitioId}:_prueba:${clave}`;
+  }
+
+  /** Guarda (o reemplaza) una credencial de prueba del proyecto. El valor nunca vuelve al renderer. */
+  async guardarCredencialPrueba(sitioId: string, campo: string, valor: string): Promise<void> {
+    await this.secretos().guardar(this.idCredencialPrueba(sitioId, campo), valor);
+  }
+
+  /** Nombres de las credenciales de prueba guardadas (sin valores), para la lista del renderer. */
+  async listarCredencialesPrueba(sitioId: string): Promise<string[]> {
+    const pref = `recorrido:${sitioId}:_prueba:`;
+    const ids = this.almacen?.listar ? await this.almacen.listar(pref).catch(() => []) : [];
+    return ids
+      .map((id) => id.slice(pref.length))
+      .filter((c) => c.length > 0)
+      .sort();
+  }
+
+  /** Borra una credencial de prueba del proyecto. */
+  async borrarCredencialPrueba(sitioId: string, campo: string): Promise<void> {
+    await this.secretos()
+      .borrar(this.idCredencialPrueba(sitioId, campo))
+      .catch(() => undefined);
   }
 
   /** Reproduce un recorrido por nombre contra el sitio local. Va de uno en uno. */

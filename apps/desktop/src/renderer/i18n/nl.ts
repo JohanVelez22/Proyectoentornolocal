@@ -983,6 +983,7 @@ export const nl: TextosParciales = {
       'recorridos.en_curso': 'Er loopt al een doorloop: wacht tot die klaar is of annuleer hem.',
       'recorridos.sin_navegador': 'De doorloopbrowser is nog niet gereed.',
       'recorridos.sin_almacen': 'De geheimenopslag is nog niet gereed.',
+      'recorridos.credencial_invalida': 'De naam van de testgegevens is ongeldig.',
       'auditoria.base_sistema':
         'Een systeemdatabase wordt niet geaudit: kies de database van een project.',
       'auditoria.esquema_invalido': 'Het schema bestaat niet in die database.',

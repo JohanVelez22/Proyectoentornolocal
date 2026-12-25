@@ -1651,6 +1651,16 @@ export function nombreRecorrido(v: unknown): string {
   return textoAcotado(v, 1, 200, 'recorrido');
 }
 
+/** Nombre (campo) de una credencial de prueba de recorrido: corto. El núcleo lo normaliza a slug. */
+export function campoCredencialPrueba(v: unknown): string {
+  return textoAcotado(v, 1, 80, 'campo');
+}
+
+/** Valor de una credencial de prueba: nunca se registra; se guarda cifrado en el proceso principal. */
+export function valorCredencialPrueba(v: unknown): string {
+  return textoAcotado(v, 1, 4096, 'valor');
+}
+
 /** Un recorrido tal como llega del renderer: lo valida el esquema del núcleo. */
 export function recorridoDeEntrada(v: unknown): Recorrido {
   const r = RecorridoSchema.safeParse(v);

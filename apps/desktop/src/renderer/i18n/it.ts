@@ -976,6 +976,7 @@ export const it: TextosParciales = {
       'recorridos.en_curso': 'È già in corso un percorso: attendi che finisca o annullalo.',
       'recorridos.sin_navegador': 'Il browser dei percorsi non è ancora pronto.',
       'recorridos.sin_almacen': 'Il deposito dei segreti non è ancora pronto.',
+      'recorridos.credencial_invalida': 'Il nome della credenziale di prova non è valido.',
       'auditoria.base_sistema':
         'Non è possibile eseguire un audit su un database di sistema: scelga il database di un progetto.',
       'auditoria.esquema_invalido': 'Lo schema non esiste in quel database.',

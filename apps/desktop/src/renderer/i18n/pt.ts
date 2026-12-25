@@ -1719,6 +1719,7 @@ export const pt: Textos = {
       'recorridos.en_curso': 'Já há um percurso em andamento: aguarde terminar ou cancele.',
       'recorridos.sin_navegador': 'O navegador de percursos ainda não está pronto.',
       'recorridos.sin_almacen': 'O armazenamento de segredos ainda não está pronto.',
+      'recorridos.credencial_invalida': 'O nome da credencial de teste não é válido.',
       'auditoria.base_sistema': 'Uma base do sistema não é auditada: escolha a base de um projeto.',
       'auditoria.esquema_invalido': 'O esquema não existe nessa base.',
       'auditoria.fila_cambio': 'A conta mudou entretanto: nada foi redefinido. Tente de novo.',

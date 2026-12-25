@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { randomBytes } from 'node:crypto';
 import {
@@ -317,6 +317,27 @@ export class AlmacenSecretos {
       if (id === 'github' && this.tokenGithubViejo)
         await rm(this.tokenGithubViejo, { force: true });
     });
+  }
+
+  /**
+   * Ids de las credenciales de prueba de recorrido guardadas de un sitio
+   * (`recorrido:<sitio>:_prueba:<campo>`), para que «Probar con IA» pueda referenciarlas y la
+   * pestaña listarlas. Nunca devuelve valores. `_prueba` es un segmento reservado (el `slug` de un
+   * nombre de recorrido nunca produce `_`), así que no colisiona con los secretos de un recorrido.
+   */
+  async listarPruebaRecorrido(sitioId: string): Promise<string[]> {
+    const pref = `recorrido-${sitioId}-_prueba-`;
+    let nombres: string[];
+    try {
+      nombres = await readdir(this.carpeta);
+    } catch {
+      return [];
+    }
+    const ids: string[] = [];
+    for (const n of nombres)
+      if (n.startsWith(pref) && n.endsWith('.bin'))
+        ids.push(`recorrido:${sitioId}:_prueba:${n.slice(pref.length, -4)}`);
+    return ids.sort();
   }
 
   /** Solo dice si hay uno guardado (nunca lo devuelve). */

@@ -40,6 +40,14 @@ export const r26It: TextosR26 = {
         'Il contenuto delle tue pagine locali verrà inviato a {proveedor}. Continuare?',
     },
     informeAgente: 'Fatto da «Prova con IA»',
+    credenciales: {
+      titulo: 'Credenziali di prova del progetto',
+      descripcion:
+        'Perché «Prova con IA» possa accedere. Salvate cifrate sul tuo dispositivo; l’IA le referenzia solo per nome e non vede mai il valore.',
+      campo: 'Nome (es. utente, password)',
+      valor: 'Valore',
+      vacias: 'Ancora nessuna credenziale di prova.',
+    },
     detener: 'Ferma',
     borrar: 'Elimina',
     confirmarBorrar:

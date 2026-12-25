@@ -524,6 +524,7 @@ export const PARAMETROS_ERROR = {
   'recorridos.en_curso': [],
   'recorridos.sin_navegador': [],
   'recorridos.sin_almacen': [],
+  'recorridos.credencial_invalida': [],
   // búsqueda
   'buscar.consulta_invalida': [],
   'buscar.raiz_invalida': [],

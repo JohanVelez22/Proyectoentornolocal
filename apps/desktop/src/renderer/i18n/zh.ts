@@ -785,6 +785,7 @@ export const zh: TextosParciales = {
       'recorridos.en_curso': '已有走查在进行中：请等待其完成或取消。',
       'recorridos.sin_navegador': '走查浏览器尚未就绪。',
       'recorridos.sin_almacen': '密钥存储尚未就绪。',
+      'recorridos.credencial_invalida': '测试凭据名称无效。',
       'auditoria.base_sistema': '无法审计系统数据库：请选择项目数据库。',
       'auditoria.esquema_invalido': '该数据库中不存在此模式（Schema）。',
       'auditoria.fila_cambio': '该账户在此期间发生了变更：未执行重置。请重试。',

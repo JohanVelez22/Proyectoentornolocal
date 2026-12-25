@@ -32,6 +32,9 @@ class NavFalso implements NavegadorRecorrido {
     this.pulsado.push(objetivo);
     if (this.redirige[objetivo]) this.url = this.redirige[objetivo];
   }
+  async describirObjetivo() {
+    return null;
+  }
   async escribir(campo: string, valor: string) {
     this.escrito.push({ campo, valor });
   }

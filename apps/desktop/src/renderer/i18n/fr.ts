@@ -1802,6 +1802,7 @@ export const fr: Textos = {
       'recorridos.en_curso': 'Un parcours est déjà en cours : attendez la fin ou annulez-le.',
       'recorridos.sin_navegador': "Le navigateur des parcours n'est pas encore prêt.",
       'recorridos.sin_almacen': "Le coffre des secrets n'est pas encore prêt.",
+      'recorridos.credencial_invalida': 'Le nom de l’identifiant de test n’est pas valide.',
       'auditoria.base_sistema':
         "Une base système n'est pas auditée : choisissez la base d'un projet.",
       'auditoria.esquema_invalido': "Le schéma n'existe pas dans cette base.",

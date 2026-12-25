@@ -39,6 +39,14 @@ export const r26Pl: TextosR26 = {
         'Zawartość Twoich lokalnych stron zostanie wysłana do {proveedor}. Kontynuować?',
     },
     informeAgente: 'Utworzone przez «Testuj z AI»',
+    credenciales: {
+      titulo: 'Testowe dane logowania projektu',
+      descripcion:
+        'Aby «Testuj z AI» mogło się zalogować. Przechowywane w postaci zaszyfrowanej na Twoim urządzeniu; AI odwołuje się do nich tylko po nazwie i nigdy nie widzi wartości.',
+      campo: 'Nazwa (np. użytkownik, hasło)',
+      valor: 'Wartość',
+      vacias: 'Brak testowych danych logowania.',
+    },
     detener: 'Zatrzymaj',
     borrar: 'Usuń',
     confirmarBorrar:

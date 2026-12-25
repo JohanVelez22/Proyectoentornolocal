@@ -38,6 +38,14 @@ export const r26En: TextosR26 = {
       avisoNubePaginas: "Your local pages' content will be sent to {proveedor}. Continue?",
     },
     informeAgente: 'Made by "Test with AI"',
+    credenciales: {
+      titulo: 'Project test credentials',
+      descripcion:
+        'So "Test with AI" can sign in. Stored encrypted on your computer; the AI only references them by name and never sees the value.',
+      campo: 'Name (e.g. username, password)',
+      valor: 'Value',
+      vacias: 'No test credentials yet.',
+    },
     detener: 'Stop',
     borrar: 'Delete',
     confirmarBorrar: 'Delete the journey “{nombre}”? Its test credentials will be deleted too.',

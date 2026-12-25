@@ -207,6 +207,11 @@ const api: ApiEntorno = {
     generarIa: (peticion) => invocar('recorridos.generarIa', peticion),
     probarIa: (peticion) => invocar('recorridos.probarIa', peticion),
     cancelarIa: (id) => invocar('recorridos.cancelarIa', id),
+    guardarCredencialPrueba: (sitioId, campo, valor) =>
+      invocar('recorridos.guardarCredencialPrueba', sitioId, campo, valor),
+    listarCredencialesPrueba: (sitioId) => invocar('recorridos.listarCredencialesPrueba', sitioId),
+    borrarCredencialPrueba: (sitioId, campo) =>
+      invocar('recorridos.borrarCredencialPrueba', sitioId, campo),
   },
   clavesSsh: {
     estado: () => invocar('clavesSsh.estado'),

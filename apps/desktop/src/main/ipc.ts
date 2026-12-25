@@ -309,6 +309,8 @@ import {
   opcionesRevision,
   opcionesAuditoria,
   nombreRecorrido,
+  campoCredencialPrueba,
+  valorCredencialPrueba,
   recorridoDeEntrada,
   tituloRevision,
   idTarea,
@@ -2043,6 +2045,16 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'recorridos.cancelarIa': (_n, s, id) => {
     s.peticionesChat.get(idPeticionChat(id))?.abort();
   },
+  'recorridos.guardarCredencialPrueba': (n, _s, sitioId, campo, valor) =>
+    n.recorridos.guardarCredencialPrueba(
+      idSitioTarea(sitioId),
+      campoCredencialPrueba(campo),
+      valorCredencialPrueba(valor),
+    ),
+  'recorridos.listarCredencialesPrueba': (n, _s, sitioId) =>
+    n.recorridos.listarCredencialesPrueba(idSitioTarea(sitioId)),
+  'recorridos.borrarCredencialPrueba': (n, _s, sitioId, campo) =>
+    n.recorridos.borrarCredencialPrueba(idSitioTarea(sitioId), campoCredencialPrueba(campo)),
   // Windows Sandbox (G5c): red y confirmado estrictamente booleanos; abrir exige confirmado === true.
   'sandbox.disponibilidad': (n) => n.sandboxDisponibilidad(),
   'sandbox.maquinasVirtuales': async (n) => n.maquinasVirtuales(),

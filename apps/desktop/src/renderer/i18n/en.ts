@@ -1696,6 +1696,7 @@ export const en: Textos = {
         'A walkthrough is already running: wait for it to finish or cancel it.',
       'recorridos.sin_navegador': 'The walkthrough browser is not ready yet.',
       'recorridos.sin_almacen': 'The secrets store is not ready yet.',
+      'recorridos.credencial_invalida': 'The test credential name is not valid.',
       'auditoria.base_sistema': 'A system database is not audited: choose a project database.',
       'auditoria.esquema_invalido': 'The schema does not exist in that database.',
       'auditoria.fila_cambio': 'The account changed in the meantime: nothing was reset. Try again.',

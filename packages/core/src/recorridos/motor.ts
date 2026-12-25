@@ -21,12 +21,44 @@ import {
  * - Un recorrido cuyo origen no es local NO se corre (defensa en profundidad sobre `origenPermitido`).
  */
 
+/**
+ * Lo que el navegador averigua del elemento REAL que un `pulsar` tocaría (resuelto por texto o por
+ * selector). Sirve para decidir si la acción es peligrosa mirando el elemento de verdad y no solo
+ * el texto que escribió la IA: así un selector neutro (`#btn-3`, `.danger`) o un «Sí» de un modal
+ * no se cuelan. Nunca lleva el valor de un campo sensible.
+ */
+export interface DescripcionObjetivo {
+  /** Nombre accesible calculado por el navegador. */
+  nombre?: string;
+  /** Texto visible del elemento. */
+  texto?: string;
+  /** `value` (p. ej. de un `<input type=submit value="Eliminar">`). */
+  valor?: string;
+  /** `aria-label`. */
+  aria?: string;
+  /** `title`. */
+  titulo?: string;
+  /** `id` del elemento. */
+  id?: string;
+  /** Lista de clases CSS, separadas por espacio. */
+  clases?: string;
+  /** El elemento envía un formulario (botón/entrada de tipo submit). */
+  esEnvio?: boolean;
+  /** Si está dentro de un formulario, su método y acción. */
+  formulario?: { metodo?: string; accion?: string };
+}
+
 /** Puerto del navegador que conduce el motor. Lo implementa la app con la ventana de Electron. */
 export interface NavegadorRecorrido {
   /** Navega a una ruta (relativa al origen) y devuelve el código HTTP de la respuesta. */
   ir(ruta: string): Promise<{ estado: number }>;
   /** Pulsa un elemento por texto visible o selector CSS. Lanza si no lo encuentra. */
   pulsar(objetivo: string): Promise<void>;
+  /**
+   * Describe el elemento REAL que `pulsar(objetivo)` tocaría, sin pulsarlo, para decidir si la
+   * acción es peligrosa (ver `esObjetivoPeligroso`). Devuelve null si no lo encuentra; nunca lanza.
+   */
+  describirObjetivo(objetivo: string): Promise<DescripcionObjetivo | null>;
   /** Escribe un valor en un campo por etiqueta o selector. Lanza si no lo encuentra. */
   escribir(campo: string, valor: string): Promise<void>;
   /** ¿Aparece ese texto en la página? */

@@ -38,6 +38,14 @@ export const r26Fr: TextosR26 = {
       avisoNubePaginas: 'Le contenu de vos pages locales sera envoyé à {proveedor}. Continuer ?',
     },
     informeAgente: 'Fait par « Tester avec l’IA »',
+    credenciales: {
+      titulo: 'Identifiants de test du projet',
+      descripcion:
+        'Pour que « Tester avec l’IA » puisse se connecter. Stockés chiffrés sur votre ordinateur ; l’IA ne les référence que par leur nom et ne voit jamais la valeur.',
+      campo: 'Nom (p. ex. utilisateur, mot de passe)',
+      valor: 'Valeur',
+      vacias: 'Aucun identifiant de test pour l’instant.',
+    },
     detener: 'Arrêter',
     borrar: 'Supprimer',
     confirmarBorrar:

@@ -949,6 +949,7 @@ export const ru: TextosParciales = {
       'recorridos.en_curso': 'Сценарий уже выполняется: дождитесь завершения или отмените его.',
       'recorridos.sin_navegador': 'Браузер сценариев ещё не готов.',
       'recorridos.sin_almacen': 'Хранилище секретов ещё не готово.',
+      'recorridos.credencial_invalida': 'Недопустимое имя тестовых учётных данных.',
       'auditoria.base_sistema': 'Системную базу данных проверять нельзя: выберите базу проекта.',
       'auditoria.esquema_invalido': 'Схема не существует в этой базе данных.',
       'auditoria.fila_cambio':

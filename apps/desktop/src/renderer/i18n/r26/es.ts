@@ -44,6 +44,14 @@ export const r26Es = {
     exito: 'Todos los pasos pasaron.',
     falloEn: 'Falló en el paso {n}.',
     informeAgente: 'Hecho por «Probar con IA»',
+    credenciales: {
+      titulo: 'Credenciales de prueba del proyecto',
+      descripcion:
+        'Para que «Probar con IA» pueda iniciar sesión. Se guardan cifradas en su equipo; la IA solo las referencia por nombre, nunca ve su valor.',
+      campo: 'Nombre (p. ej. usuario, clave)',
+      valor: 'Valor',
+      vacias: 'Sin credenciales de prueba todavía.',
+    },
     rechazado: 'No se pudo correr: {motivo}',
     comoArreglar: 'Cómo arreglarlo',
     descripcionPaso: {

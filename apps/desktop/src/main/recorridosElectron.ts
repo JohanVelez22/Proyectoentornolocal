@@ -3,7 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { BrowserWindow, dialog, session, type Session } from 'electron';
 import { esIdSecretoRecorrido } from '@pel/core';
-import type { AlmacenRecorridos, NavegadorAbierto, Nucleo } from '@pel/core';
+import type { AlmacenRecorridos, DescripcionObjetivo, NavegadorAbierto, Nucleo } from '@pel/core';
 import { opcionesVentanaBase } from './iconoApp';
 import type { AlmacenSecretos } from './secretos';
 import type { TextosMain } from './textos';
@@ -82,6 +82,48 @@ const JS_ESCRIBIR = (campo: string, valor: string): string => `(() => {
 
 const JS_VER_TEXTO = (texto: string): string =>
   `(() => (document.body ? document.body.innerText.includes(${JSON.stringify(texto)}) : false))()`;
+
+/**
+ * Describe el elemento REAL que `pulsar(objetivo)` tocaría (misma resolución que JS_PULSAR), sin
+ * pulsarlo: nombre, texto, value, aria, title, id, clases y, si está en un formulario, su método y
+ * acción. Así el núcleo decide si la acción es peligrosa mirando el elemento de verdad, no solo el
+ * texto que escribió la IA (un selector neutro, un «Sí» de un modal…). Devuelve null si no lo halla.
+ */
+const JS_DESCRIBIR = (objetivo: string): string => `(() => {
+  const obj = ${JSON.stringify(objetivo)};
+  const visible = (el) => el && el.offsetParent !== null;
+  let el = null;
+  try { el = document.querySelector(obj); } catch { el = null; }
+  if (!visible(el)) {
+    const t = obj.trim().toLowerCase();
+    const cand = [...document.querySelectorAll('button, a, [role=button], input[type=submit], input[type=button], summary, label')];
+    el = cand.find((e) => visible(e) && ((e.innerText || e.value || '').trim().toLowerCase().includes(t))) || null;
+  }
+  if (!el) return null;
+  const corta = (s, n) => String(s == null ? '' : s).replace(/\\s+/g, ' ').trim().slice(0, n);
+  const form = el.closest ? el.closest('form') : null;
+  const tipo = (el.getAttribute && (el.getAttribute('type') || '') || '').toLowerCase();
+  const esEnvio = !!form && (
+    (el.tagName === 'BUTTON' && tipo !== 'button' && tipo !== 'reset') ||
+    (el.tagName === 'INPUT' && (tipo === 'submit' || tipo === 'image'))
+  );
+  const clases = el.className && el.className.toString ? el.className.toString() : '';
+  const r = {
+    nombre: corta(el.getAttribute && el.getAttribute('aria-label') || el.innerText || el.value, 200),
+    texto: corta(el.innerText, 200),
+    valor: corta(el.value, 200),
+    aria: corta(el.getAttribute && el.getAttribute('aria-label'), 200),
+    titulo: corta(el.getAttribute && el.getAttribute('title'), 200),
+    id: corta(el.id, 100),
+    clases: corta(clases, 200),
+    esEnvio: !!esEnvio,
+  };
+  if (form) r.formulario = {
+    metodo: corta(form.getAttribute && form.getAttribute('method') || form.method, 20).toLowerCase(),
+    accion: corta(form.getAttribute && form.getAttribute('action'), 300),
+  };
+  return r;
+})()`;
 
 /**
  * Instantánea legible de la página para la IA de «Probar con IA»: título, texto visible (recortado)
@@ -246,6 +288,9 @@ export function crearNavegadorRecorrido(
       if (!ok) throw new Error('no se encontró el elemento');
       await dormir(300); // deja que reaccione (navegación, validación…)
     },
+    async describirObjetivo(objetivo: string) {
+      return await ejecutar<DescripcionObjetivo>(JS_DESCRIBIR(objetivo));
+    },
     async escribir(campo: string, valor: string) {
       const ok = await ejecutar<boolean>(JS_ESCRIBIR(campo, valor));
       if (!ok) throw new Error('no se encontró el campo');
@@ -329,6 +374,11 @@ export function prepararRecorridos(
         : Promise.resolve(),
     borrar: (id) =>
       esIdSecretoRecorrido(id) ? secretos.borrar(id as `recorrido:${string}`) : Promise.resolve(),
+    // Sólo enumera las credenciales de prueba del proyecto (`recorrido:<sitio>:_prueba:<campo>`).
+    listar: (prefijo) => {
+      const m = /^recorrido:([^:]+):_prueba:$/.exec(prefijo);
+      return m && m[1] ? secretos.listarPruebaRecorrido(m[1]) : Promise.resolve([]);
+    },
   };
   nucleo.recorridos.fijarAlmacen(almacen);
 }

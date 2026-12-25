@@ -933,6 +933,7 @@ export const tr: TextosParciales = {
       'recorridos.en_curso': 'Zaten çalışan bir gezinti var: bitmesini bekleyin veya iptal edin.',
       'recorridos.sin_navegador': 'Gezinti tarayıcısı henüz hazır değil.',
       'recorridos.sin_almacen': 'Gizli dizi deposu henüz hazır değil.',
+      'recorridos.credencial_invalida': 'Test kimlik bilgisi adı geçersiz.',
       'auditoria.base_sistema': 'Sistem veritabanı denetlenmez: bir proje veritabanı seçin.',
       'auditoria.esquema_invalido': 'Şema bu veritabanında mevcut değil.',
       'auditoria.fila_cambio': 'Hesap bu sırada değişti: sıfırlanmadı. Tekrar deneyin.',

@@ -1980,6 +1980,14 @@ export interface ApiEntorno {
       seleccion: PeticionChat['seleccion'];
     }): Promise<ResultadoProbarRecorrido>;
     cancelarIa(id: string): Promise<void>;
+    /**
+     * Credenciales de prueba del proyecto (login): la persona las guarda por campo bajo el prefijo
+     * fijo `recorrido:<sitio>:_prueba:<campo>`. «Probar con IA» solo puede REFERENCIARLAS para
+     * iniciar sesión; el valor nunca vuelve al renderer ni sale del equipo. `listar` da los nombres.
+     */
+    guardarCredencialPrueba(sitioId: string, campo: string, valor: string): Promise<void>;
+    listarCredencialesPrueba(sitioId: string): Promise<string[]>;
+    borrarCredencialPrueba(sitioId: string, campo: string): Promise<void>;
   };
   /**
    * Windows Sandbox (G5c y P1): por proyecto, la carpeta del proyecto en SOLO LECTURA, sin otras
@@ -5361,6 +5369,9 @@ export const RUTAS_IPC = [
   'recorridos.generarIa',
   'recorridos.probarIa',
   'recorridos.cancelarIa',
+  'recorridos.guardarCredencialPrueba',
+  'recorridos.listarCredencialesPrueba',
+  'recorridos.borrarCredencialPrueba',
   'sandbox.disponibilidad',
   'sandbox.maquinasVirtuales',
   'sandbox.abrirMaquinaVirtual',

@@ -1,5 +1,6 @@
 import { NOMBRES_IDIOMA_IA } from '../lobo/asistente';
 import { extraerBloque } from './ia';
+import type { DescripcionObjetivo } from './motor';
 import { type Paso, PasoSchema } from './tipos';
 
 /**
@@ -183,12 +184,104 @@ export function esPulsarPeligroso(objetivo: string): boolean {
   return VERBOS_PELIGROSOS.some((v) => s.includes(v));
 }
 
+/**
+ * Palabras de confirmación afirmativa («Sí», «OK», «Yes»…) que por sí solas no son peligrosas, pero
+ * sí lo son cuando la página o el modal hablan de una acción peligrosa (p. ej. el «Sí» de un diálogo
+ * «¿Eliminar cliente?»). No incluye «Aceptar/Confirmar», que ya son verbos peligrosos de por sí.
+ */
+const AFIRMATIVOS = [
+  'si',
+  'sí',
+  'ok',
+  'okay',
+  'yes',
+  'yeah',
+  'yep',
+  'sim',
+  'oui',
+  'ja',
+  'да',
+  'так',
+  'tak',
+  'evet',
+  'ya',
+  '是',
+  '好',
+  'はい',
+  '예',
+  'de acuerdo',
+  'vale',
+  'proceed',
+  'proceder',
+];
+
+/** ¿El texto es una confirmación afirmativa corta (del tipo «Sí»/«OK»)? */
+export function esAfirmativo(texto: string): boolean {
+  const s = texto
+    .trim()
+    .toLowerCase()
+    .replace(/[.!¡¿?\s]+$/u, '');
+  return AFIRMATIVOS.some((a) => s === a || s.startsWith(`${a} `) || s.endsWith(` ${a}`));
+}
+
+/**
+ * ¿Es peligroso pulsar este objetivo MIRANDO el elemento real que el navegador resolvió, no solo el
+ * texto que escribió la IA? Evita que se cuele un selector neutro (`#btn-3`, `.danger`,
+ * `button[type=submit]`), el «Sí/OK» de un modal de borrado, o una inyección que pida pulsar por
+ * selector. Decide «sí» (mejor preguntar de más) cuando:
+ *  - el objetivo escrito ya suena peligroso; o
+ *  - el nombre/texto/valor/aria/título/id/clases del elemento real suenan peligrosos; o
+ *  - el elemento envía un formulario con método POST/PUT/DELETE; o
+ *  - el elemento (o el objetivo) es una confirmación afirmativa y la página habla de algo peligroso.
+ */
+export function esObjetivoPeligroso(
+  objetivo: string,
+  elemento: DescripcionObjetivo | null,
+  textoPagina: string,
+): boolean {
+  if (esPulsarPeligroso(objetivo)) return true;
+  if (elemento) {
+    const campos = [
+      elemento.nombre,
+      elemento.texto,
+      elemento.valor,
+      elemento.aria,
+      elemento.titulo,
+      elemento.id,
+      elemento.clases,
+    ]
+      .filter((x): x is string => typeof x === 'string')
+      .join(' ');
+    if (esPulsarPeligroso(campos)) return true;
+    const metodo = (elemento.formulario?.metodo ?? '').toLowerCase();
+    if (elemento.esEnvio && (metodo === 'post' || metodo === 'put' || metodo === 'delete'))
+      return true;
+    const textoElem = `${elemento.nombre ?? ''} ${elemento.texto ?? ''} ${elemento.valor ?? ''}`;
+    if (esAfirmativo(textoElem) && esPulsarPeligroso(textoPagina)) return true;
+  }
+  if (esAfirmativo(objetivo) && esPulsarPeligroso(textoPagina)) return true;
+  return false;
+}
+
 /** Tope del texto de página que se le pasa a la IA en cada turno (recorte defensivo). */
 export const MAX_TEXTO_PAGINA_IA = 2000;
 
 /** Instrucción de sistema del bucle de «Probar con IA». */
-export function sistemaProbarRecorrido(origen: string, idioma: string): string {
+export function sistemaProbarRecorrido(
+  origen: string,
+  idioma: string,
+  credenciales: readonly string[] = [],
+): string {
   const nombre = NOMBRES_IDIOMA_IA[idioma] ?? 'English';
+  const creds =
+    credenciales.length > 0
+      ? [
+          'The project has SAVED TEST CREDENTIALS. To sign in, fill the matching field with an',
+          '"escribir" step whose value references one of these ids VERBATIM (you never see the',
+          `value): ${credenciales.map((c) => `{"secreto":"${c}"}`).join(' ')}.`,
+          'Use a reference ONLY for its matching field; for any other secret field leave it empty.',
+        ]
+      : [];
   return [
     "You are driving a headless browser through a short functional check of the PERSON'S OWN local",
     'development website. You act ONE step at a time: each turn you receive the current page as a',
@@ -207,9 +300,11 @@ export function sistemaProbarRecorrido(origen: string, idioma: string): string {
     '  {"tipo":"verEstado","codigo":200}                    assert the current page HTTP status',
     '  {"tipo":"esperar","ms":500}                          wait up to 10000 ms',
     '  {"fin":true}                                         finish the session',
-    'NEVER type a real password, token, API key or any other credential. For a password, username or',
-    'other secret field, still emit an "escribir" step but leave the value empty ({"texto":""}):',
-    'WolfCore keeps credential fields as a private reference the person fills in before running.',
+    'NEVER type a real password, token, API key or any other credential as text. For a password,',
+    'username or other secret field, still emit an "escribir" step but leave the value empty',
+    '({"texto":""}) UNLESS you use a saved test-credential reference (see below): WolfCore keeps',
+    'credential fields as a private reference the person fills in before running.',
+    ...creds,
     'Prefer the shortest path to the goal; when the visible result confirms it, reply {"fin":true}.',
     `Put any explanation OUTSIDE the code block, in ${nombre}.`,
   ].join('\n');

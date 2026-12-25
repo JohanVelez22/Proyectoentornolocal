@@ -39,6 +39,14 @@ export const r26Pt: TextosR26 = {
         'O conteúdo das suas páginas locais será enviado para {proveedor}. Continuar?',
     },
     informeAgente: 'Feito por «Testar com IA»',
+    credenciales: {
+      titulo: 'Credenciais de teste do projeto',
+      descripcion:
+        'Para que «Testar com IA» possa iniciar sessão. Guardadas cifradas no seu equipamento; a IA só as referencia pelo nome, nunca vê o valor.',
+      campo: 'Nome (p. ex. utilizador, senha)',
+      valor: 'Valor',
+      vacias: 'Ainda não há credenciais de teste.',
+    },
     detener: 'Parar',
     borrar: 'Excluir',
     confirmarBorrar:

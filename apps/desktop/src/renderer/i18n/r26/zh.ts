@@ -36,6 +36,14 @@ export const r26Zh: TextosR26 = {
       avisoNubePaginas: '您本地页面的内容将发送给 {proveedor}。是否继续？',
     },
     informeAgente: '由「用 AI 测试」生成',
+    credenciales: {
+      titulo: '项目测试凭据',
+      descripcion:
+        '供「用 AI 测试」登录使用。加密保存在您的设备上；AI 只按名称引用，永远看不到其值。',
+      campo: '名称（如 用户名、密码）',
+      valor: '值',
+      vacias: '暂无测试凭据。',
+    },
     detener: '停止',
     borrar: '删除',
     confirmarBorrar: '删除流程「{nombre}」？其测试凭据也会被一并删除。',

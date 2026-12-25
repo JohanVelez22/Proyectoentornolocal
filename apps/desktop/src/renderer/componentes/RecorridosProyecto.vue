@@ -69,6 +69,10 @@ const modelo = ref<SeleccionModeloIa>(
 const descripcion = ref('');
 const enCursoIa = ref<string | null>(null);
 const errorIa = ref<string | null>(null);
+// Credenciales de prueba del proyecto (login): «Probar con IA» solo las referencia; no ve el valor.
+const credsPrueba = ref<string[]>([]);
+const nuevoCampo = ref('');
+const nuevoValor = ref('');
 const avisoNube = ref<{ id: string; nombre: string }[] | null>(null);
 const porAceptar = computed<{ id: string; nombre: string }[]>(() => {
   const e = estadoIa.value;
@@ -145,14 +149,35 @@ async function cargar(): Promise<void> {
   resultado.value = null;
   vivos.value = [];
   lista.value = [];
+  credsPrueba.value = [];
   if (!id) return;
-  const [ls, est] = await Promise.all([
+  const [ls, est, creds] = await Promise.all([
     ejecutar('cargar', () => api().recorridos.listar(id), { soloAbierta: true }),
     ejecutar('cargar', () => api().recorridos.estado(id), { soloAbierta: true }),
+    ejecutar('cargar', () => api().recorridos.listarCredencialesPrueba(id), { soloAbierta: true }),
   ]);
   if (props.sitio?.id !== id) return;
   if (ls) lista.value = ls;
   if (est) resultado.value = est.ultimo;
+  credsPrueba.value = creds ?? [];
+}
+
+async function guardarCredPrueba(): Promise<void> {
+  const id = props.sitio?.id;
+  const campo = nuevoCampo.value.trim();
+  const valor = nuevoValor.value;
+  if (!id || !campo || !valor) return;
+  await ejecutar('guardar', () => api().recorridos.guardarCredencialPrueba(id, campo, valor));
+  nuevoCampo.value = '';
+  nuevoValor.value = '';
+  if (props.sitio?.id === id) await cargar();
+}
+
+async function borrarCredPrueba(campo: string): Promise<void> {
+  const id = props.sitio?.id;
+  if (!id) return;
+  await ejecutar('borrar', () => api().recorridos.borrarCredencialPrueba(id, campo));
+  if (props.sitio?.id === id) await cargar();
 }
 watch(() => props.sitio?.id, cargar, { immediate: true });
 
@@ -509,6 +534,45 @@ function cerrar(): void {
         </div>
       </div>
 
+      <details class="creds" data-testid="recorridos-creds">
+        <summary>{{ t.credenciales.titulo }}</summary>
+        <p class="herr-tenue creds-ayuda">{{ t.credenciales.descripcion }}</p>
+        <div class="creds-nueva">
+          <NInput
+            v-model:value="nuevoCampo"
+            size="small"
+            :placeholder="t.credenciales.campo"
+            data-testid="recorridos-cred-campo"
+          />
+          <NInput
+            v-model:value="nuevoValor"
+            type="password"
+            show-password-on="click"
+            size="small"
+            :placeholder="t.credenciales.valor"
+            data-testid="recorridos-cred-valor"
+          />
+          <NButton
+            size="small"
+            type="success"
+            ghost
+            data-testid="recorridos-cred-guardar"
+            @click="guardarCredPrueba"
+          >
+            {{ textos.acciones.guardar }}
+          </NButton>
+        </div>
+        <ul v-if="credsPrueba.length" class="creds-lista" data-testid="recorridos-cred-lista">
+          <li v-for="c in credsPrueba" :key="c">
+            <code>{{ c }}</code>
+            <NButton size="tiny" type="error" ghost :data-cred="c" @click="borrarCredPrueba(c)">
+              {{ textos.acciones.quitar }}
+            </NButton>
+          </li>
+        </ul>
+        <p v-else class="herr-tenue">{{ t.credenciales.vacias }}</p>
+      </details>
+
       <ul v-if="lista.length" class="lista" data-testid="recorridos-lista">
         <li v-for="r in lista" :key="r.nombre" :data-nombre="r.nombre">
           <div class="datos">
@@ -667,6 +731,39 @@ function cerrar(): void {
   border: 1px solid var(--wc-borde);
   border-radius: var(--wc-radio-md);
   background: var(--wc-superficie-hundida);
+}
+.creds {
+  border: 1px solid var(--wc-borde);
+  border-radius: var(--wc-radio-md);
+  padding: var(--wc-esp-2) var(--wc-esp-4);
+  background: var(--wc-superficie-hundida);
+}
+.creds summary {
+  cursor: pointer;
+  padding: var(--wc-esp-1) 0;
+}
+.creds-ayuda {
+  margin: var(--wc-esp-1) 0 var(--wc-esp-2);
+}
+.creds-nueva {
+  display: flex;
+  gap: var(--wc-esp-2);
+  align-items: center;
+  flex-wrap: wrap;
+}
+.creds-lista {
+  list-style: none;
+  margin: var(--wc-esp-2) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-1);
+}
+.creds-lista li {
+  display: flex;
+  gap: var(--wc-esp-2);
+  align-items: center;
+  justify-content: space-between;
 }
 .acciones-ia {
   display: flex;

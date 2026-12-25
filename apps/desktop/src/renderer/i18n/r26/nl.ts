@@ -39,6 +39,14 @@ export const r26Nl: TextosR26 = {
         "De inhoud van uw lokale pagina's wordt naar {proveedor} verzonden. Doorgaan?",
     },
     informeAgente: 'Gemaakt door «Testen met AI»',
+    credenciales: {
+      titulo: 'Testgegevens van het project',
+      descripcion:
+        'Zodat «Testen met AI» kan inloggen. Versleuteld op uw apparaat opgeslagen; de AI verwijst er alleen met de naam naar en ziet de waarde nooit.',
+      campo: 'Naam (bijv. gebruiker, wachtwoord)',
+      valor: 'Waarde',
+      vacias: 'Nog geen testgegevens.',
+    },
     detener: 'Stoppen',
     borrar: 'Verwijderen',
     confirmarBorrar:

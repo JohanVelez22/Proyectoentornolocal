@@ -986,6 +986,7 @@ export const pl: TextosParciales = {
       'recorridos.en_curso': 'Przejście już trwa: poczekaj na zakończenie lub anuluj je.',
       'recorridos.sin_navegador': 'Przeglądarka przejść nie jest jeszcze gotowa.',
       'recorridos.sin_almacen': 'Magazyn sekretów nie jest jeszcze gotowy.',
+      'recorridos.credencial_invalida': 'Nazwa testowych danych logowania jest nieprawidłowa.',
       'auditoria.base_sistema':
         'Bazy systemowe nie podlegają audytowi: proszę wybrać bazę projektu.',
       'auditoria.esquema_invalido': 'Schemat nie istnieje w tej bazie danych.',

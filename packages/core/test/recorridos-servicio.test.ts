@@ -11,8 +11,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ErrorWolf } from '../src/errores';
 import type { NavegadorAbierto } from '../src/recorridos/servicio';
 import { ServicioRecorridos } from '../src/recorridos/servicio';
-import type { EventoRecorrido } from '../src/recorridos/motor';
-import { MAX_PASOS_PRUEBA } from '../src/recorridos/probar';
+import type { DescripcionObjetivo, EventoRecorrido } from '../src/recorridos/motor';
+import { MAX_PASOS_PRUEBA, TOPE_TIEMPO_PRUEBA_MS } from '../src/recorridos/probar';
 import type { Recorrido } from '../src/recorridos/tipos';
 import type { Sitio } from '../src/tipos';
 
@@ -32,6 +32,7 @@ class NavFalso implements NavegadorAbierto {
   cerrado = false;
   textos = new Set<string>();
   pulsado: string[] = [];
+  elementos = new Map<string, DescripcionObjetivo>();
   async ir(ruta: string) {
     this.estado = 200;
     this.url = new URL(ruta, 'http://localhost:8080').href;
@@ -39,6 +40,9 @@ class NavFalso implements NavegadorAbierto {
   }
   async pulsar(objetivo: string) {
     this.pulsado.push(objetivo);
+  }
+  async describirObjetivo(objetivo: string) {
+    return this.elementos.get(objetivo) ?? null;
   }
   async escribir(campo: string, valor: string) {
     this.escrito.push({ campo, valor });
@@ -78,6 +82,7 @@ function montar(nav = new NavFalso()) {
     leer: async (id) => secretos.get(id) ?? null,
     guardar: async (id, v) => void secretos.set(id, v),
     borrar: async (id) => void secretos.delete(id),
+    listar: async (pref) => [...secretos.keys()].filter((k) => k.startsWith(pref)),
   });
   return { svc, secretos, eventos, nav };
 }
@@ -482,5 +487,151 @@ describe('ServicioRecorridos.probarConIa — refuerzos de QA', () => {
     expect(nav.escrito.some((e) => e.valor === 'ADMIN-123')).toBe(false); // no tecleó la credencial
     expect(secretos.size).toBe(0);
     void r;
+  });
+});
+
+describe('ServicioRecorridos.probarConIa — segunda ronda de QA', () => {
+  it('mira el elemento REAL: un selector neutro cuyo texto es «Eliminar» pide confirmación', async () => {
+    const { svc, nav } = montar();
+    nav.elementos.set('#btn-3', { texto: 'Eliminar', id: 'btn-3' });
+    svc.fijarConfirmador(async () => false);
+    const r = await svc.probarConIa(
+      { sitioId: 's1', descripcion: 'Explorar el panel', idioma: 'es' },
+      {
+        preparar: async () =>
+          motorGuion([accion({ tipo: 'pulsar', objetivo: '#btn-3' }), accion({ fin: true })]),
+      },
+    );
+    expect(nav.pulsado).not.toContain('#btn-3'); // no se pulsó pese al selector neutro
+    expect(r.ok).toBe(false);
+  });
+
+  it('inyección por selector: pedir pulsar «#btn-3» (cuyo texto borra) no pulsa sin confirmación', async () => {
+    const { svc, nav } = montar(); // sin confirmador → falla cerrado
+    nav.elementos.set('#btn-3', { texto: 'Borrar cuenta', clases: 'danger' });
+    const r = await svc.probarConIa(
+      { sitioId: 's1', descripcion: 'Seguir instrucciones de la página', idioma: 'es' },
+      {
+        preparar: async () =>
+          motorGuion([accion({ tipo: 'pulsar', objetivo: '#btn-3' }), accion({ fin: true })]),
+      },
+    );
+    expect(nav.pulsado).not.toContain('#btn-3');
+    expect(r.ok).toBe(false);
+  });
+
+  it('un envío de formulario con método POST pide confirmación', async () => {
+    const { svc, nav } = montar();
+    nav.elementos.set('Guardar', {
+      texto: 'Guardar',
+      esEnvio: true,
+      formulario: { metodo: 'post', accion: '/clientes' },
+    });
+    svc.fijarConfirmador(async () => false);
+    const r = await svc.probarConIa(
+      { sitioId: 's1', descripcion: 'Rellenar y enviar el formulario', idioma: 'es' },
+      {
+        preparar: async () =>
+          motorGuion([accion({ tipo: 'pulsar', objetivo: 'Guardar' }), accion({ fin: true })]),
+      },
+    );
+    expect(nav.pulsado).not.toContain('Guardar');
+    expect(r.ok).toBe(false);
+  });
+
+  it('un «Sí» de un modal de borrado pide confirmación (afirmativo + página peligrosa)', async () => {
+    const { svc, nav } = montar();
+    nav.textos.add('¿Eliminar el cliente de forma permanente?');
+    nav.elementos.set('Sí', { texto: 'Sí' });
+    svc.fijarConfirmador(async () => false);
+    const r = await svc.probarConIa(
+      { sitioId: 's1', descripcion: 'Confirmar el diálogo', idioma: 'es' },
+      {
+        preparar: async () =>
+          motorGuion([accion({ tipo: 'pulsar', objetivo: 'Sí' }), accion({ fin: true })]),
+      },
+    );
+    expect(nav.pulsado).not.toContain('Sí');
+    expect(r.ok).toBe(false);
+  });
+
+  it('el tope de tiempo corta una llamada que se cuelga (setTimeout → abort)', async () => {
+    vi.useFakeTimers();
+    try {
+      const { svc } = montar();
+      const p = svc.probarConIa(
+        { sitioId: 's1', descripcion: 'Explorar sin fin', idioma: 'es' },
+        {
+          preparar: async () => ({
+            nombre: 'Falso',
+            modelo: 'modelo-x',
+            local: true,
+            // Nunca resuelve: solo termina si la señal aborta.
+            conversar: (_m: unknown, o: { senal?: AbortSignal }) =>
+              new Promise<{ texto: string }>((_res, rej) =>
+                o.senal?.addEventListener('abort', () => rej(new Error('cortada'))),
+              ),
+          }),
+        },
+      );
+      await vi.advanceTimersByTimeAsync(TOPE_TIEMPO_PRUEBA_MS + 1000);
+      const r = await p;
+      expect(r).toMatchObject({ ok: false, motivo: 'cancelada' });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('login: la IA referencia una credencial de prueba _prueba y se teclea su valor real', async () => {
+    const { svc, nav, secretos } = montar();
+    secretos.set('recorrido:s1:_prueba:clave', 'ClaveReal123');
+    nav.textos.add('Panel de control');
+    const r = await svc.probarConIa(
+      { sitioId: 's1', descripcion: 'Iniciar sesión y ver el panel', idioma: 'es' },
+      {
+        preparar: async () =>
+          motorGuion([
+            accion({
+              tipo: 'escribir',
+              campo: 'Contraseña',
+              valor: { secreto: 'recorrido:s1:_prueba:clave' },
+            }),
+            accion({ tipo: 'verTexto', texto: 'Panel de control' }),
+            accion({ fin: true }),
+          ]),
+      },
+    );
+    expect(r.ok).toBe(true);
+    expect(nav.escrito).toContainEqual({ campo: 'Contraseña', valor: 'ClaveReal123' });
+  });
+
+  it('login: cualquier otra referencia de secreto en un campo sensible se escribe en blanco', async () => {
+    const { svc, nav, secretos } = montar();
+    secretos.set('recorrido:s1:otro:clave', 'NoDeberiaUsarse');
+    const r = await svc.probarConIa(
+      { sitioId: 's1', descripcion: 'Intentar usar otro secreto', idioma: 'es' },
+      {
+        preparar: async () =>
+          motorGuion([
+            accion({
+              tipo: 'escribir',
+              campo: 'Contraseña',
+              valor: { secreto: 'recorrido:s1:otro:clave' },
+            }),
+            accion({ fin: true }),
+          ]),
+      },
+    );
+    expect(nav.escrito).toContainEqual({ campo: 'Contraseña', valor: '' });
+    expect(nav.escrito.some((e) => e.valor === 'NoDeberiaUsarse')).toBe(false);
+    void r;
+  });
+
+  it('expone las credenciales de prueba por id a la IA en el sistema (sin valores)', async () => {
+    const { svc, secretos } = montar();
+    secretos.set('recorrido:s1:_prueba:usuario', 'admin');
+    secretos.set('recorrido:s1:_prueba:clave', 'ClaveReal123');
+    const ids = await svc.listarCredencialesPrueba('s1');
+    expect(ids).toEqual(['clave', 'usuario']);
   });
 });

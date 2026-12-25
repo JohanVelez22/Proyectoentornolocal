@@ -888,6 +888,7 @@ export const hi: TextosParciales = {
       'recorridos.en_curso': 'एक वॉकथ्रू पहले से चल रहा है: समाप्त होने की प्रतीक्षा करें या इसे रद्द करें।',
       'recorridos.sin_navegador': 'वॉकथ्रू ब्राउज़र अभी तैयार नहीं है।',
       'recorridos.sin_almacen': 'सीक्रेट स्टोर अभी तैयार नहीं है।',
+      'recorridos.credencial_invalida': 'परीक्षण क्रेडेंशियल का नाम मान्य नहीं है।',
       'auditoria.base_sistema': 'सिस्टम डेटाबेस का ऑडिट नहीं किया जा सकता: किसी प्रोजेक्ट का डेटाबेस चुनें।',
       'auditoria.esquema_invalido': 'वह स्कीमा उस डेटाबेस में मौजूद नहीं है।',
       'auditoria.fila_cambio': 'इस बीच खाता बदल गया: रीसेट नहीं किया गया। पुनः प्रयास करें।',

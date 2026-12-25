@@ -38,6 +38,14 @@ export const r26Ja: TextosR26 = {
       avisoNubePaginas: 'ローカルページの内容が {proveedor} に送信されます。続けますか？',
     },
     informeAgente: '「AIでテスト」による作成',
+    credenciales: {
+      titulo: 'プロジェクトのテスト資格情報',
+      descripcion:
+        '「AIでテスト」がログインできるようにします。お使いの端末に暗号化して保存され、AIは名前で参照するだけで値は決して見ません。',
+      campo: '名前（例: ユーザー名、パスワード）',
+      valor: '値',
+      vacias: 'まだテスト資格情報はありません。',
+    },
     detener: '停止',
     borrar: '削除',
     confirmarBorrar: 'ツアー「{nombre}」を削除しますか？そのテスト用認証情報も削除されます。',

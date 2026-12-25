@@ -629,7 +629,7 @@ export {
 } from './recorridos/servicio';
 export { MAX_DESCRIPCION_RECORRIDO_IA } from './recorridos/ia';
 export { MAX_PASOS_PRUEBA } from './recorridos/probar';
-export type { EventoRecorrido, NavegadorRecorrido } from './recorridos/motor';
+export type { DescripcionObjetivo, EventoRecorrido, NavegadorRecorrido } from './recorridos/motor';
 export type {
   Paso as PasoRecorrido,
   Recorrido,

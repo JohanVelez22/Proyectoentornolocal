@@ -39,6 +39,14 @@ export const r26Tr: TextosR26 = {
         'Yerel sayfalarınızın içeriği {proveedor} hizmetine gönderilecek. Devam edilsin mi?',
     },
     informeAgente: '«Yapay zekâ ile test» tarafından oluşturuldu',
+    credenciales: {
+      titulo: 'Projenin test kimlik bilgileri',
+      descripcion:
+        '«Yapay zekâ ile test» oturum açabilsin diye. Cihazınızda şifreli saklanır; yapay zekâ bunlara yalnızca adlarıyla başvurur, değeri asla görmez.',
+      campo: 'Ad (örn. kullanıcı, parola)',
+      valor: 'Değer',
+      vacias: 'Henüz test kimlik bilgisi yok.',
+    },
     detener: 'Durdur',
     borrar: 'Sil',
     confirmarBorrar: '«{nombre}» senaryosu silinsin mi? Test kimlik bilgileri de silinir.',
