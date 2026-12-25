@@ -732,6 +732,8 @@ export const ukExtra: TextosParciales = {
       'bd.lector_no_disponible':
         'Не вдалося відкрити режим читання: користувач лише для читання недоступний.',
       'bd.pgadmin_no_disponible': 'pgAdmin не можна відкрити звідси.',
+      'bd.pgadmin_no_reparado':
+        'Не вдалося полагодити pgAdmin. Якщо він відкритий, закрийте його і спробуйте ще раз.',
       'bd.pgadmin_clave_perdida':
         'Пароль pgAdmin втрачено. Натисніть «Скинути pgAdmin», щоб почати заново.',
       'bd.pgadmin_restablecer_innecesario': 'Скинути pgAdmin можна лише в разі втрати пароля.',

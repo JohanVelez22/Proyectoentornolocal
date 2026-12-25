@@ -786,6 +786,8 @@ export const deExtra: TextosParciales = {
       'bd.lector_no_disponible':
         'Der Lesemodus kann nicht geöffnet werden: Der Nur-Lese-Benutzer ist nicht verfügbar.',
       'bd.pgadmin_no_disponible': 'pgAdmin kann von hier aus nicht geöffnet werden.',
+      'bd.pgadmin_no_reparado':
+        'pgAdmin konnte nicht repariert werden. Schließen Sie es, falls es geöffnet ist, und versuchen Sie es erneut.',
       'bd.pgadmin_clave_perdida':
         'Das pgAdmin-Passwort ist verloren. Verwenden Sie „pgAdmin zurücksetzen“, um neu zu beginnen.',
       'bd.pgadmin_restablecer_innecesario':

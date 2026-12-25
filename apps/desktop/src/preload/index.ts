@@ -370,6 +370,7 @@ const api: ApiEntorno = {
     exploradorEscritura: (motor, base, sql) => invocar('bd.exploradorEscritura', motor, base, sql),
     pgAdminEstado: (motor) => invocar('bd.pgAdminEstado', motor),
     pgAdminAbrir: (motor) => invocar('bd.pgAdminAbrir', motor),
+    pgAdminReparar: (motor) => invocar('bd.pgAdminReparar', motor),
     pgAdminContenedorEstado: () => invocar('bd.pgAdminContenedorEstado'),
     pgAdminContenedorAbrir: () => invocar('bd.pgAdminContenedorAbrir'),
     pgAdminContenedorDetener: () => invocar('bd.pgAdminContenedorDetener'),

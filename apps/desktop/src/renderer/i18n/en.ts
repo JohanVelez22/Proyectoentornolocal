@@ -1089,6 +1089,8 @@ export const en: Textos = {
         'Read mode allows only queries (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN, TABLE or VALUES). Use write mode to change data.',
       'bd.lector_no_disponible': 'Cannot open read mode: the read-only user is unavailable.',
       'bd.pgadmin_no_disponible': 'pgAdmin can’t be opened from here.',
+      'bd.pgadmin_no_reparado':
+        'pgAdmin couldn’t be repaired. If it’s open, close it and try again.',
       'bd.pgadmin_clave_perdida':
         'The pgAdmin password was lost. Use “Reset pgAdmin” to start over.',
       'bd.pgadmin_restablecer_innecesario':

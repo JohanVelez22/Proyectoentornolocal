@@ -121,7 +121,9 @@ export * from './tuneles/tuneles';
 export * from './nucleo';
 export * from './doctor/doctor';
 export type { RutasPgAdmin, EstadoPgAdmin, DepsEstadoPgAdmin } from './bd/pgadmin';
-export { rutasPgAdmin, estadoPgAdmin } from './bd/pgadmin';
+export { CARPETA_PGADMIN, rutasPgAdmin, estadoPgAdmin } from './bd/pgadmin';
+export type { ConexionCliente, HerramientasPgAdmin } from './bd/clientesVisuales';
+export { carpetaDbeaver, herramientasPgAdmin, servidoresPgAdmin } from './bd/clientesVisuales';
 export {
   IMAGEN_PGADMIN,
   VERSION_PGADMIN,
@@ -130,6 +132,8 @@ export {
   CORREO_PGADMIN,
   contenidoEnvPgAdmin,
   puertoPgAdminPublicado,
+  redPgAdmin,
+  ETIQUETA_PUERTO_PGADMIN,
 } from './bd/pgadminContenedor';
 export * from './bd/formato';
 export * from './bd/respaldos';

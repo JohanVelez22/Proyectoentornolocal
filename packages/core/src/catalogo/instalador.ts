@@ -161,6 +161,16 @@ export interface OpcionesInstalar {
    * `ActualizadorPhp`).
    */
   carpetaApartada?: string;
+  /**
+   * Reparar: descarga y verifica otra vez aunque ya figure instalado (sin esto, instalar algo
+   * instalado termina enseguida sin tocar nada).
+   */
+  reinstalar?: true;
+  /**
+   * Con `reinstalar`: cambia solo esta subcarpeta de la instalación (ruta relativa con `/`) y deja
+   * el resto intacto. Sirve para reparar pgAdmin sin apagar PostgreSQL.
+   */
+  soloCarpeta?: string;
 }
 
 const MARCA = '.pel-version';
@@ -538,9 +548,23 @@ export class Instalador {
     });
   }
 
+  /** ¿Un programa con huella guardada cambió después de instalarlo? Entonces instalar lo repone. */
+  private async alterado(servicio: string, clave: string): Promise<boolean> {
+    if (!CON_HUELLA_DE_EXE.has(servicio)) return false;
+    return (await this.integridadEjecutable(servicio, clave, { sinCache: true })) === 'alterado';
+  }
+
   async instalar(v: VersionDisponible, o: OpcionesInstalar = {}): Promise<void> {
     const clave = this.clave(v);
     validarVersion(v, clave);
+    if (
+      o.soloCarpeta !== undefined &&
+      (o.reinstalar !== true ||
+        path.isAbsolute(o.soloCarpeta) ||
+        o.soloCarpeta.split(/[\\/]/).some((t) => t === '' || t === '.' || t === '..'))
+    ) {
+      throw new Error('Carpeta no válida para reparar');
+    }
     if (v.servicio === 'rust')
       return this.rust.instalar(v.version, {
         ...(o.confirmarSinHuella ? { confirmarSinHuella: true as const } : {}),
@@ -561,7 +585,11 @@ export class Instalador {
         this.emitir(v, 'listo', 100);
         return;
       }
-    } else if (await this.instalado(v.servicio, clave)) {
+    } else if (
+      o.reinstalar !== true &&
+      (await this.instalado(v.servicio, clave)) &&
+      !(await this.alterado(v.servicio, clave))
+    ) {
       // Idempotente, salvo que PHP traiga un parche distinto al instalado.
       const actual = await readFile(path.join(destino, MARCA), 'utf8').catch(() => null);
       if (v.servicio !== 'php' || actual === null || actual === v.version) {
@@ -774,16 +802,21 @@ export class Instalador {
       // Mover la versión a su sitio es lo único que se cruza con la limpieza y el arranque de los
       // servicios: va con el cerrojo del servicio (la descarga, no).
       await this.cerrojos.con(v.servicio, async () => {
-        await mkdir(path.dirname(destino), { recursive: true });
-        if (existsSync(destino)) {
-          await renombrar(destino, previo);
+        const nuevo = o.soloCarpeta ? path.join(origen, o.soloCarpeta) : origen;
+        const final = o.soloCarpeta ? path.join(destino, o.soloCarpeta) : destino;
+        if (!existsSync(nuevo)) {
+          throw new Error(`El paquete descargado no contiene ${o.soloCarpeta}`);
+        }
+        await mkdir(path.dirname(final), { recursive: true });
+        if (existsSync(final)) {
+          await renombrar(final, previo);
           reemplazado = true;
         }
         try {
-          await renombrar(origen, destino);
+          await renombrar(nuevo, final);
         } catch (e) {
           if (reemplazado) {
-            const restaurado = await renombrar(previo, destino).then(
+            const restaurado = await renombrar(previo, final).then(
               () => true,
               () => false,
             );

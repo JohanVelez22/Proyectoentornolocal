@@ -711,6 +711,7 @@ export const trExtra: TextosParciales = {
         'Okuma modunda yalnızca sorgulara izin verilir (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN, TABLE veya VALUES). Verileri değiştirmek için yazma modunu kullanın.',
       'bd.lector_no_disponible': 'Okuma modu açılamıyor: salt okunur kullanıcı kullanılamıyor.',
       'bd.pgadmin_no_disponible': 'pgAdmin buradan açılamıyor.',
+      'bd.pgadmin_no_reparado': 'pgAdmin onarılamadı. Açıksa kapatıp yeniden deneyin.',
       'bd.pgadmin_clave_perdida':
         'pgAdmin parolası kayboldu. Yeniden başlamak için «pgAdmin’i sıfırla» kullanın.',
       'bd.pgadmin_restablecer_innecesario': 'pgAdmin yalnızca parola kaybolduğunda sıfırlanabilir.',

@@ -20,6 +20,10 @@ export const r25Zh: TextosR25 = {
     irDbeaver: '前往 dbeaver.io',
     noSistema: '系统中没有。暂时请使用数据浏览器。',
     porContenedor: '将在本地容器中打开（Docker 或 Podman）。',
+    dbeaverListo: '正在打开 DBeaver。您的数据库已在“WolfCore Dev”文件夹中，密码也已保存。',
+    dbeaverSinBases:
+      '正在打开 DBeaver。请启动一个数据库，然后从这里重新打开，即可看到已配置好的连接。',
+    clientesManual: '已打开，但无法配置您的数据库。请使用连接信息手动添加。',
     sinJava: 'ARM 上的 DBeaver 需要 Java。请安装 Java，或使用数据浏览器。',
   },
 };

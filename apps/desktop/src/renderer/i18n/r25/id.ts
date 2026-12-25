@@ -20,6 +20,12 @@ export const r25Id: TextosR25 = {
     irDbeaver: 'Buka dbeaver.io',
     noSistema: 'Tidak ada di sistem Anda. Sementara gunakan Penjelajah.',
     porContenedor: 'Akan dibuka di kontainer lokal (Docker atau Podman).',
+    dbeaverListo:
+      'Membuka DBeaver. Basis data Anda sudah ada di folder “WolfCore Dev”, dengan kata sandi tersimpan.',
+    dbeaverSinBases:
+      'Membuka DBeaver. Nyalakan sebuah basis data lalu buka lagi dari sini agar sudah terkonfigurasi.',
+    clientesManual:
+      'Aplikasi terbuka, tetapi basis data Anda tidak dapat dikonfigurasi. Tambahkan manual dengan data koneksi.',
     sinJava: 'DBeaver di ARM memerlukan Java. Pasang Java atau gunakan Penjelajah.',
   },
 };

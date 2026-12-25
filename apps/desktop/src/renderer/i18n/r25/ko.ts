@@ -20,6 +20,11 @@ export const r25Ko: TextosR25 = {
     irDbeaver: 'dbeaver.io 열기',
     noSistema: '시스템에 없습니다. 당분간 탐색기를 사용하세요.',
     porContenedor: '로컬 컨테이너(Docker 또는 Podman)에서 열립니다.',
+    dbeaverListo:
+      'DBeaver를 여는 중입니다. 데이터베이스가 “WolfCore Dev” 폴더에 비밀번호와 함께 이미 등록되어 있습니다.',
+    dbeaverSinBases:
+      'DBeaver를 여는 중입니다. 데이터베이스를 켠 뒤 여기서 다시 열면 이미 설정되어 있습니다.',
+    clientesManual: '열렸지만 데이터베이스를 설정하지 못했습니다. 연결 정보로 직접 추가하세요.',
     sinJava: 'ARM용 DBeaver에는 Java가 필요합니다. Java를 설치하거나 탐색기를 사용하세요.',
   },
 };

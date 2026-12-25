@@ -737,6 +737,8 @@ export const ruExtra: TextosParciales = {
       'bd.lector_no_disponible':
         'Не удалось открыть режим чтения: пользователь только для чтения недоступен.',
       'bd.pgadmin_no_disponible': 'pgAdmin нельзя открыть отсюда.',
+      'bd.pgadmin_no_reparado':
+        'Не удалось починить pgAdmin. Если он открыт, закройте его и повторите попытку.',
       'bd.pgadmin_clave_perdida':
         'Пароль pgAdmin потерян. Нажмите «Сбросить pgAdmin», чтобы начать заново.',
       'bd.pgadmin_restablecer_innecesario': 'Сбросить pgAdmin можно только при утере пароля.',

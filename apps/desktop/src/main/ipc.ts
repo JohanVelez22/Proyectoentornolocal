@@ -1,3 +1,4 @@
+import { homedir } from 'node:os';
 import { existsSync } from 'node:fs';
 import type { ArranqueSistema } from './arranqueSistema';
 import type { PedidoExportarAyuda } from './ayudaExportar';
@@ -101,6 +102,8 @@ import {
   nombreExportacion,
   MAX_CONTEXTO_IA,
   MAX_ARCHIVO_AGENTE,
+  carpetaDbeaver,
+  herramientasPgAdmin,
 } from '@pel/core';
 import { idiomaDeLocale } from '../shared/idiomas';
 import type { ResultadoAtajo } from '../shared/captura';
@@ -2359,9 +2362,37 @@ const TABLA: Record<RutaIpc, Manejador> = {
     exigirPostgres(motor);
     const pg = await n.instalacionPostgresPgAdmin();
     const estado = await resolverEstadoPgAdmin(pg?.dir ?? null);
+    // Sus servidores quedan ya registrados. Si no se puede, pgAdmin se abre igual y se añaden a mano.
+    let configuradas = true;
+    if (estado.estado === 'listo' || estado.estado === 'sistema') {
+      await n
+        .configurarPgAdmin(herramientasPgAdmin(process.platform, estado.ruta))
+        .catch((e: unknown) => {
+          configuradas = false;
+          console.error('No se pudieron registrar los servidores en pgAdmin:', e);
+        });
+    }
     if (!abrirPgAdmin(estado)) {
       throw new ErrorWolf('bd.pgadmin_no_disponible', 'pgAdmin no se puede abrir desde aquí.');
     }
+    return { configuradas };
+  },
+  // Repara y COMPRUEBA: la ventana solo dice «reparado» si de verdad quedó listo para abrir.
+  'bd.pgAdminReparar': async (n, _s, motor) => {
+    exigirPostgres(motor);
+    const fallo = (e?: unknown): ErrorWolf =>
+      new ErrorWolf(
+        'bd.pgadmin_no_reparado',
+        `No se pudo reparar pgAdmin${e instanceof Error ? `: ${e.message}` : '.'}`,
+      );
+    try {
+      await n.repararPgAdmin();
+    } catch (e) {
+      // Los errores con código (sin red, huella, versión) ya se explican solos.
+      throw e instanceof ErrorWolf ? e : fallo(e);
+    }
+    const pg = await n.instalacionPostgresPgAdmin();
+    if ((await resolverEstadoPgAdmin(pg?.dir ?? null)).estado !== 'listo') throw fallo();
   },
   // pgAdmin en contenedor (Linux/macOS, 1.0.1): cuando no está el del sistema pero hay Docker/Podman.
   // La contraseña va por --env-file (nunca por la línea de órdenes) y se le muestra al dueño aquí.
@@ -2381,12 +2412,20 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'dbeaver.abrir': async (n) => {
     const i = await n.instalacionDbeaver();
     const estado = resolverEstadoDbeaver(i?.dir ?? null);
+    // `null` = no se pudieron escribir (DBeaver se abre igual); 0 = no hay ninguna base encendida.
+    const conexiones = await n
+      .configurarDbeaver(carpetaDbeaver(process.platform, homedir(), process.env))
+      .catch((e: unknown) => {
+        console.error('No se pudieron preparar las conexiones de DBeaver:', e);
+        return null;
+      });
     if (!abrirDbeaver(estado)) {
       throw new ErrorWolf(
         'herramienta.dbeaver_no_disponible',
         'DBeaver no se puede abrir desde aquí.',
       );
     }
+    return { conexiones };
   },
   // Exportar el diagrama (F5): el proceso principal valida el contenido, abre el diálogo de
   // guardar y escribe; la ventana no elige la ruta y la ruta no vuelve como «permitida».

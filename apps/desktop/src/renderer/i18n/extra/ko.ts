@@ -712,6 +712,7 @@ export const koExtra: TextosParciales = {
       'bd.lector_no_disponible':
         '읽기 모드를 열 수 없습니다: 읽기 전용 사용자를 사용할 수 없습니다.',
       'bd.pgadmin_no_disponible': '여기서 pgAdmin을 열 수 없습니다.',
+      'bd.pgadmin_no_reparado': 'pgAdmin을 복구하지 못했습니다. 열려 있으면 닫고 다시 시도하세요.',
       'bd.pgadmin_clave_perdida':
         'pgAdmin 비밀번호를 잃었습니다. 「pgAdmin 재설정」으로 다시 시작하세요.',
       'bd.pgadmin_restablecer_innecesario':

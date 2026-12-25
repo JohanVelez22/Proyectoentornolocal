@@ -5,9 +5,7 @@ export const r24Es = {
     reparar: 'Reparar pgAdmin',
     repararTitulo: 'Reparar pgAdmin',
     repararAviso:
-      'pgAdmin viene dentro de PostgreSQL. Para repararlo hay que reinstalar PostgreSQL {version}, que se descarga de nuevo (puede tardar). Sus bases y sus datos no se tocan.',
-    reinstalar: 'Reinstalar PostgreSQL',
-    reinstalando: 'Reinstalando…',
+      'pgAdmin viene dentro del paquete oficial de PostgreSQL {version}. Se descarga de nuevo (unos 330 MB), se comprueba y se cambia solo la carpeta de pgAdmin. PostgreSQL puede seguir encendido; sus bases y sus datos no se tocan.',
     reparadoOk: 'pgAdmin quedó reparado.',
     hintTitulo: 'pgAdmin',
     hintTexto:

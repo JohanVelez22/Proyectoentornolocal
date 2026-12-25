@@ -896,6 +896,7 @@ if (errorCarpetaDatos !== null) {
       contenedores: n.contenedores,
       secretos,
       rutaEnv: n.rutas.pgadminEnv(),
+      servidores: () => n.servidoresPostgres(),
       puertoLibre: async (preferido) => {
         for (let p = preferido; p < preferido + 50 && p <= 65535; p++) {
           if (await puertoLibreAhora(p)) return p;

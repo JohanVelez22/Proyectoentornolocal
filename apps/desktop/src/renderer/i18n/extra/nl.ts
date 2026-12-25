@@ -756,6 +756,8 @@ export const nlExtra: TextosParciales = {
       'bd.lector_no_disponible':
         'Kan de leesmodus niet openen: de alleen-lezen-gebruiker is niet beschikbaar.',
       'bd.pgadmin_no_disponible': 'pgAdmin kan hier niet worden geopend.',
+      'bd.pgadmin_no_reparado':
+        'pgAdmin kon niet worden hersteld. Sluit het als het open is en probeer het opnieuw.',
       'bd.pgadmin_clave_perdida':
         'Het pgAdmin-wachtwoord is verloren. Gebruik «pgAdmin opnieuw instellen» om opnieuw te beginnen.',
       'bd.pgadmin_restablecer_innecesario':

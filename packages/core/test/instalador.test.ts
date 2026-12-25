@@ -58,6 +58,59 @@ const vGenerico = (zipBuf: Buffer, sha256 = sha(zipBuf)): VersionDisponible => (
   subcarpeta: 'mailpit-x',
 });
 
+describe('Instalador: reparar', () => {
+  const PG = {
+    'pgsql/bin/postgres.exe': 'SERVIDOR',
+    'pgsql/pgAdmin 4/runtime/pgAdmin4.exe': 'VENTANA',
+    'pgsql/pgAdmin 4/web/pgAdmin4.py': 'WEB',
+  };
+  const vPg = (b: Buffer, sha256 = sha(b)): VersionDisponible => ({
+    servicio: 'postgresql',
+    version: '17.12',
+    url: 'https://get.enterprisedb.com/postgresql/postgresql-17.12-1-windows-x64-binaries.zip',
+    sha256,
+    formato: 'zip',
+  });
+  const dir = () => rutas.bin('postgresql', '17.12');
+  const leer = (r: string) => readFile(path.join(dir(), 'pgsql', r), 'utf8');
+
+  it('instalar algo instalado no descarga; con soloCarpeta repone solo pgAdmin', async () => {
+    const z = zip(PG);
+    const f = vi.fn(fetchDe(z));
+    const inst = new Instalador(rutas, eventos, f as unknown as typeof fetch);
+    await inst.instalar(vPg(z));
+    await rm(path.join(dir(), 'pgsql', 'pgAdmin 4', 'web'), { recursive: true });
+    await writeFile(path.join(dir(), 'pgsql', 'bin', 'postgres.exe'), 'EL MIO');
+    await inst.instalar(vPg(z));
+    expect(f).toHaveBeenCalledTimes(1);
+    expect(existsSync(path.join(dir(), 'pgsql', 'pgAdmin 4', 'web'))).toBe(false);
+
+    await inst.instalar(vPg(z), { reinstalar: true, soloCarpeta: 'pgsql/pgAdmin 4' });
+    expect(f).toHaveBeenCalledTimes(2);
+    expect(await leer('pgAdmin 4/web/pgAdmin4.py')).toBe('WEB');
+    expect(await leer('bin/postgres.exe')).toBe('EL MIO');
+    expect(await readdir(rutas.tmp())).toEqual([]);
+  });
+
+  it('si la huella no coincide, lo instalado queda como estaba', async () => {
+    const z = zip(PG);
+    const inst = new Instalador(rutas, eventos, fetchDe(z));
+    await inst.instalar(vPg(z));
+    await expect(
+      inst.instalar(vPg(z, 'f'.repeat(64)), { reinstalar: true, soloCarpeta: 'pgsql/pgAdmin 4' }),
+    ).rejects.toThrow('huella');
+    expect(await leer('pgAdmin 4/runtime/pgAdmin4.exe')).toBe('VENTANA');
+  });
+
+  it.each(['../fuera', 'C:/x', 'a//b', ''])('rechaza la carpeta %j', async (soloCarpeta) => {
+    const z = zip(PG);
+    const inst = new Instalador(rutas, eventos, fetchDe(z));
+    await expect(inst.instalar(vPg(z), { reinstalar: true, soloCarpeta })).rejects.toThrow(
+      'Carpeta no válida',
+    );
+  });
+});
+
 describe('Instalador', () => {
   it('instala mailpit en bin/mailpit/<v> y emite las fases en orden', async () => {
     const inst = new Instalador(rutas, eventos, fetchDe(zipGenerico));

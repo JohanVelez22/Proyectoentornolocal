@@ -749,6 +749,8 @@ export const plExtra: TextosParciales = {
       'bd.lector_no_disponible':
         'Nie można otworzyć trybu odczytu: użytkownik tylko do odczytu jest niedostępny.',
       'bd.pgadmin_no_disponible': 'Nie można otworzyć pgAdmin stąd.',
+      'bd.pgadmin_no_reparado':
+        'Nie udało się naprawić pgAdmin. Jeśli jest otwarty, zamknij go i spróbuj ponownie.',
       'bd.pgadmin_clave_perdida':
         'Hasło pgAdmin zostało utracone. Użyj «Zresetuj pgAdmin», aby zacząć od nowa.',
       'bd.pgadmin_restablecer_innecesario': 'pgAdmin można zresetować tylko po utracie hasła.',

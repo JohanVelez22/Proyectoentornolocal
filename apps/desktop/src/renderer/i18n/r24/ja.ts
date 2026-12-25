@@ -7,9 +7,7 @@ export const r24Ja: TextosR24 = {
     reparar: 'pgAdmin を修復',
     repararTitulo: 'pgAdmin を修復',
     repararAviso:
-      'pgAdmin は PostgreSQL に同梱されています。修復するには PostgreSQL {version} を再インストールする必要があり、もう一度ダウンロードします（時間がかかることがあります）。データベースとデータは変更されません。',
-    reinstalar: 'PostgreSQL を再インストール',
-    reinstalando: '再インストール中…',
+      'pgAdmin は PostgreSQL {version} の公式パッケージに含まれています。もう一度ダウンロード（約 330 MB）して検証し、pgAdmin のフォルダーだけを入れ替えます。PostgreSQL は起動したままでかまいません。データベースとデータは変更されません。',
     reparadoOk: 'pgAdmin を修復しました。',
     hintTitulo: 'pgAdmin',
     hintTexto:

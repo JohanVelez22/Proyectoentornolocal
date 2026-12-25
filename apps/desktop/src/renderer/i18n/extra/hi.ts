@@ -664,6 +664,7 @@ export const hiExtra: TextosParciales = {
         'पठन मोड में केवल क्वेरी की अनुमति है (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN, TABLE या VALUES)। डेटा बदलने के लिए लेखन मोड का उपयोग करें।',
       'bd.lector_no_disponible': 'पढ़ने का मोड नहीं खुल सका: केवल-पढ़ने वाला उपयोगकर्ता उपलब्ध नहीं है।',
       'bd.pgadmin_no_disponible': 'pgAdmin यहाँ से नहीं खोला जा सकता।',
+      'bd.pgadmin_no_reparado': 'pgAdmin ठीक नहीं हो सका। अगर वह खुला है तो उसे बंद करके फिर से कोशिश करें।',
       'bd.pgadmin_clave_perdida':
         'pgAdmin का पासवर्ड खो गया। फिर से शुरू करने के लिए «pgAdmin रीसेट करें» का उपयोग करें।',
       'bd.pgadmin_restablecer_innecesario':

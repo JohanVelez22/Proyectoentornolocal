@@ -7,9 +7,7 @@ export const r24Id: TextosR24 = {
     reparar: 'Perbaiki pgAdmin',
     repararTitulo: 'Perbaiki pgAdmin',
     repararAviso:
-      'pgAdmin disertakan di dalam PostgreSQL. Untuk memperbaikinya, PostgreSQL {version} harus dipasang ulang; akan diunduh lagi (bisa memakan waktu). Basis data dan data Anda tidak disentuh.',
-    reinstalar: 'Pasang ulang PostgreSQL',
-    reinstalando: 'Memasang ulang…',
+      'pgAdmin disertakan dalam paket resmi PostgreSQL {version}. Paket diunduh lagi (sekitar 330 MB) dan diverifikasi, lalu hanya folder pgAdmin yang diganti. PostgreSQL boleh tetap menyala; basis data dan data Anda tidak disentuh.',
     reparadoOk: 'pgAdmin telah diperbaiki.',
     hintTitulo: 'pgAdmin',
     hintTexto:

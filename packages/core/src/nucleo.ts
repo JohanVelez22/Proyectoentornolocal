@@ -32,6 +32,13 @@ import {
 } from './bd/basesDeDatos';
 import type { OpcionesFilas } from './bd/explorador';
 import { vistaConexion } from './bd/env';
+import { CARPETA_PGADMIN } from './bd/pgadmin';
+import {
+  prepararDbeaver,
+  registrarEnPgAdmin,
+  type ConexionCliente,
+  type HerramientasPgAdmin,
+} from './bd/clientesVisuales';
 import { clavesDeProyectos } from './bd/clavesProyecto';
 import type { InventarioTraslado } from './bd/traslado';
 import { migrarInstancias } from './migraciones/instancias';
@@ -3532,6 +3539,20 @@ export class Nucleo {
   }
 
   /**
+   * Repara pgAdmin (Windows): baja de nuevo el paquete oficial de la versión instalada, comprueba
+   * su huella y cambia solo la carpeta de pgAdmin. PostgreSQL, sus bases y sus datos no se tocan y
+   * el servidor puede seguir encendido.
+   */
+  async repararPgAdmin(): Promise<void> {
+    const pg = await this.instalacionPostgresPgAdmin();
+    const v = pg ? await this.buscarVersion('postgresql', pg.version) : null;
+    if (!pg || !v) {
+      throw new ErrorWolf('bd.pgadmin_no_disponible', 'pgAdmin no se puede reparar desde aquí.');
+    }
+    await this.instalador.instalar(v, { reinstalar: true, soloCarpeta: CARPETA_PGADMIN });
+  }
+
+  /**
    * Instala DBeaver Community (zip portátil oficial de la release de GitHub, con su SHA-256). El
    * instalador exige la huella antes de dejar nada en `bin/`. También sirve para «Reparar»:
    * vuelve a instalar la versión del catálogo sobre una instalación a medias.
@@ -3541,7 +3562,9 @@ export class Nucleo {
     // misma versión, que elige el .tar.gz o el .dmg de este equipo. El instalador exige la huella.
     const v = (await this.listarVersiones('dbeaver'))[0];
     if (!v) throw new Error('No hay ninguna versión de DBeaver en el catálogo');
-    await this.instalador.instalar(v);
+    // Si ya hay una carpeta, quien llama quiere repararla: se vuelve a poner entera.
+    const reparar = existsSync(this.rutas.bin('dbeaver', v.version));
+    await this.instalador.instalar(v, reparar ? { reinstalar: true } : {});
   }
 
   /**
@@ -3553,6 +3576,60 @@ export class Nucleo {
     if (!carpetas.length) return null;
     const version = carpetas[carpetas.length - 1]!;
     return { dir: this.rutas.bin('dbeaver', version), version };
+  }
+
+  /** Bases SQL encendidas con su cuenta, y los ids de todas las que hay (para DBeaver y pgAdmin). */
+  private async conexionesClientes(): Promise<{ encendidas: ConexionCliente[]; ids: string[] }> {
+    const encendidas: ConexionCliente[] = [];
+    const ids: string[] = [];
+    for (const i of await this.servicios.datos.listaInstancias()) {
+      const motor = i.servicio;
+      if (motor !== 'mysql' && motor !== 'mariadb' && motor !== 'postgresql') continue;
+      ids.push(i.id);
+      if (i.estado !== 'encendido') continue;
+      const c = await this.bd.conexion(i.id).catch(() => null);
+      if (!c || c.clave === null) continue;
+      const { puerto, usuario, clave } = c;
+      encendidas.push({ id: i.id, motor, version: i.version, puerto, usuario, clave });
+    }
+    return { encendidas, ids };
+  }
+
+  private readonly restringirArchivo = (ruta: string): Promise<boolean> =>
+    this.plataforma.restringirAlUsuario(ruta);
+
+  /** Deja las bases encendidas ya configuradas en DBeaver (`carpeta` = su proyecto «General»). */
+  async configurarDbeaver(carpeta: string): Promise<number> {
+    const { encendidas, ids } = await this.conexionesClientes();
+    return prepararDbeaver(carpeta, encendidas, ids, { restringir: this.restringirArchivo });
+  }
+
+  /** Registra en pgAdmin los PostgreSQL encendidos que aún no conoce. Devuelve cuántos añadió. */
+  async configurarPgAdmin(h: HerramientasPgAdmin): Promise<number> {
+    if (!existsSync(h.python) || !existsSync(h.setup)) return 0;
+    const { encendidas } = await this.conexionesClientes();
+    return registrarEnPgAdmin(encendidas, {
+      carpeta: path.join(this.rutas.base, 'etc', 'clientes'),
+      restringir: this.restringirArchivo,
+      correr: async (args) => {
+        const r = await this.exec(h.python, ['-s', h.setup, ...args], {
+          cwd: path.dirname(h.setup),
+          timeoutMs: 90_000,
+          quitarEntorno: ['PYTHON'],
+          ...(h.bibliotecas
+            ? { env: { PATH: `${h.bibliotecas}${path.delimiter}${process.env.PATH ?? ''}` } }
+            : {}),
+        });
+        return r.codigo;
+      },
+    });
+  }
+
+  /** PostgreSQL encendidos, sin claves, para precargarlos en el pgAdmin de un contenedor. */
+  async servidoresPostgres(): Promise<{ version: string; puerto: number; usuario: string }[]> {
+    return (await this.conexionesClientes()).encendidas
+      .filter((c) => c.motor === 'postgresql')
+      .map(({ version, puerto, usuario }) => ({ version, puerto, usuario }));
   }
 
   /** Datos de conexión del motor, con su clave (uso interno: nunca llega tal cual a la interfaz). */
@@ -4946,7 +5023,7 @@ export class Nucleo {
         { servicio: 'ohmyposhtemas', version: '' },
       );
     }
-    if ((await this.instalador.instalados('ohmyposhtemas')).includes(v.version)) return;
+    // Si ya están y siguen intactos, el instalador no hace nada; si están alterados, los repone.
     await this.instalador.instalar(v);
   }
 

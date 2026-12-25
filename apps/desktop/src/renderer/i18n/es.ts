@@ -1104,6 +1104,8 @@ export const es = {
       'bd.lector_no_disponible':
         'No se puede abrir el modo lectura: falta el usuario de solo lectura.',
       'bd.pgadmin_no_disponible': 'pgAdmin no se puede abrir desde aquí.',
+      'bd.pgadmin_no_reparado':
+        'No se pudo reparar pgAdmin. Si lo tiene abierto, ciérrelo y vuelva a intentarlo.',
       'bd.pgadmin_clave_perdida':
         'Se perdió la contraseña de pgAdmin. Use «Restablecer pgAdmin» para volver a empezar.',
       'bd.pgadmin_restablecer_innecesario':

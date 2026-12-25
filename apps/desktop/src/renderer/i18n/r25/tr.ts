@@ -20,6 +20,12 @@ export const r25Tr: TextosR25 = {
     irDbeaver: 'dbeaver.io’ya git',
     noSistema: 'Sisteminizde yok. Bu arada Gezgin’i kullanın.',
     porContenedor: 'Yerel bir kapsayıcıda açılacak (Docker veya Podman).',
+    dbeaverListo:
+      'DBeaver açılıyor. Veritabanlarınız parolası kayıtlı olarak “WolfCore Dev” klasöründe hazır.',
+    dbeaverSinBases:
+      'DBeaver açılıyor. Bir veritabanını açın ve buradan yeniden açın; ayarlanmış olarak bulursunuz.',
+    clientesManual:
+      'Açıldı, ancak veritabanlarınız ayarlanamadı. Bağlantı bilgileriyle elle ekleyin.',
     sinJava: 'ARM’de DBeaver için Java gerekir. Java’yı kurun ya da Gezgin’i kullanın.',
   },
 };

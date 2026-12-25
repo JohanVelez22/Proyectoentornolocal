@@ -1156,6 +1156,8 @@ export const fr: Textos = {
       'bd.lector_no_disponible':
         'Impossible d’ouvrir le mode lecture : l’utilisateur en lecture seule est indisponible.',
       'bd.pgadmin_no_disponible': 'pgAdmin ne peut pas être ouvert d’ici.',
+      'bd.pgadmin_no_reparado':
+        'Impossible de réparer pgAdmin. S’il est ouvert, fermez-le et réessayez.',
       'bd.pgadmin_clave_perdida':
         'Le mot de passe de pgAdmin a été perdu. Utilisez « Réinitialiser pgAdmin » pour recommencer.',
       'bd.pgadmin_restablecer_innecesario':

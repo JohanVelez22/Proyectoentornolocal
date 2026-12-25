@@ -22,6 +22,7 @@ import {
   IMAGEN_PGADMIN,
   NOMBRE_PGADMIN,
   PUERTO_INTERNO_PGADMIN,
+  ETIQUETA_PUERTO_PGADMIN,
   puertoPgAdminPublicado,
 } from '../bd/pgadminContenedor';
 import { IMAGEN_PRUEBA } from './imagenPrueba';
@@ -1073,7 +1074,14 @@ export class Contenedores {
    */
   async arrancarPgAdmin(
     motorCrudo: MotorContenedores,
-    o: { puerto: number; rutaEnv: string },
+    o: {
+      puerto: number;
+      rutaEnv: string;
+      /** Linux: usa la red del equipo, para llegar al PostgreSQL de 127.0.0.1. */
+      redDelEquipo?: boolean;
+      /** Servidores precargados (sin claves); pgAdmin los lee al crear su configuración. */
+      rutaServidores?: string;
+    },
     confirmado: true,
   ): Promise<void> {
     const motor = exigirMotor(motorCrudo);
@@ -1083,6 +1091,11 @@ export class Contenedores {
     if (!Number.isInteger(o.puerto) || o.puerto < 1024 || o.puerto > 65535) {
       throw new ErrorWolf('contenedores.argumento_invalido', 'Puerto no válido.', {
         campo: 'puerto',
+      });
+    }
+    if (o.rutaServidores !== undefined && /[\r\n:]/.test(o.rutaServidores)) {
+      throw new ErrorWolf('contenedores.argumento_invalido', 'Ruta de servidores no válida.', {
+        campo: 'servidores',
       });
     }
     if (typeof o.rutaEnv !== 'string' || o.rutaEnv === '' || /[\r\n]/.test(o.rutaEnv)) {
@@ -1105,8 +1118,19 @@ export class Contenedores {
         NOMBRE_PGADMIN,
         '--security-opt',
         'no-new-privileges',
-        '-p',
-        `127.0.0.1:${o.puerto}:${PUERTO_INTERNO_PGADMIN}`,
+        '--label',
+        `${ETIQUETA_PUERTO_PGADMIN}=${o.puerto}`,
+        ...(o.redDelEquipo
+          ? [
+              '--network',
+              'host',
+              '-e',
+              'PGADMIN_LISTEN_ADDRESS=127.0.0.1',
+              '-e',
+              `PGADMIN_LISTEN_PORT=${o.puerto}`,
+            ]
+          : ['-p', `127.0.0.1:${o.puerto}:${PUERTO_INTERNO_PGADMIN}`]),
+        ...(o.rutaServidores ? ['-v', `${o.rutaServidores}:/pgadmin4/servers.json:ro`] : []),
         '-v',
         `${NOMBRE_PGADMIN}:/var/lib/pgadmin`,
         '--env-file',
@@ -1152,7 +1176,21 @@ export class Contenedores {
     const lista = await this.lista(exigirMotor(motorCrudo)).catch(() => []);
     const c = lista.find((x) => x.nombre === NOMBRE_PGADMIN);
     if (!c || c.estado !== 'corriendo') return { corriendo: false, puerto: null };
-    return { corriendo: true, puerto: puertoPgAdminPublicado(c.puertos) };
+    const publicado = puertoPgAdminPublicado(c.puertos);
+    if (publicado !== null) return { corriendo: true, puerto: publicado };
+    // Con la red del equipo no hay puertos publicados: el suyo va en la etiqueta.
+    const r = await this.correr(
+      await this.invocacion(exigirMotor(motorCrudo)),
+      [
+        'inspect',
+        '--format',
+        `{{index .Config.Labels "${ETIQUETA_PUERTO_PGADMIN}"}}`,
+        NOMBRE_PGADMIN,
+      ],
+      PLAZO_LISTA_MS,
+    ).catch(() => null);
+    const n = Number(r?.codigo === 0 ? r.stdout.trim() : NaN);
+    return { corriendo: true, puerto: Number.isInteger(n) && n >= 1024 && n <= 65535 ? n : null };
   }
 
   /* ───────────── Compose por proyecto (G3a) ───────────── */

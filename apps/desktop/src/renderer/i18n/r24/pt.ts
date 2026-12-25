@@ -7,9 +7,7 @@ export const r24Pt: TextosR24 = {
     reparar: 'Reparar pgAdmin',
     repararTitulo: 'Reparar pgAdmin',
     repararAviso:
-      'O pgAdmin vem dentro do PostgreSQL. Para repará-lo é preciso reinstalar o PostgreSQL {version}, que será baixado de novo (pode demorar). Seus bancos e dados não são tocados.',
-    reinstalar: 'Reinstalar o PostgreSQL',
-    reinstalando: 'Reinstalando…',
+      'O pgAdmin vem dentro do pacote oficial do PostgreSQL {version}. Ele é baixado de novo (cerca de 330 MB) e verificado, e só a pasta do pgAdmin é trocada. O PostgreSQL pode continuar ligado; seus bancos e dados não são tocados.',
     reparadoOk: 'O pgAdmin foi reparado.',
     hintTitulo: 'pgAdmin',
     hintTexto:

@@ -745,6 +745,8 @@ export const jaExtra: TextosParciales = {
       'bd.lector_no_disponible':
         '読み取りモードを開けません：読み取り専用ユーザーを利用できません。',
       'bd.pgadmin_no_disponible': 'ここから pgAdmin を開けません。',
+      'bd.pgadmin_no_reparado':
+        'pgAdmin を修復できませんでした。開いている場合は閉じてから、もう一度お試しください。',
       'bd.pgadmin_clave_perdida':
         'pgAdmin のパスワードが失われました。「pgAdmin をリセット」で最初からやり直してください。',
       'bd.pgadmin_restablecer_innecesario':

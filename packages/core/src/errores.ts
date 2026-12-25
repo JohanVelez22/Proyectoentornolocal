@@ -845,6 +845,7 @@ export const PARAMETROS_ERROR = {
   'bd.explorador_solo_lectura': [],
   'bd.lector_no_disponible': [],
   'bd.pgadmin_no_disponible': [],
+  'bd.pgadmin_no_reparado': [],
   'bd.pgadmin_clave_perdida': [],
   'bd.pgadmin_restablecer_innecesario': [],
   'herramienta.dbeaver_no_disponible': [],

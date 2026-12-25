@@ -48,6 +48,26 @@ export function contenidoEnvPgAdmin(correo: string, clave: string): string {
   );
 }
 
+/** Etiqueta del contenedor con su puerto, para cuando usa la red del equipo y no publica ninguno. */
+export const ETIQUETA_PUERTO_PGADMIN = 'dev.wolfcore.pgadmin.puerto';
+
+/**
+ * Cómo llega pgAdmin al PostgreSQL de este equipo, que solo escucha en 127.0.0.1. En Linux el
+ * contenedor usa la red del equipo (desde una red propia, 127.0.0.1 sería el propio contenedor) y
+ * escucha él también solo en 127.0.0.1. En macOS el motor corre en una máquina virtual y ofrece un
+ * nombre que lleva al equipo.
+ */
+export function redPgAdmin(
+  sistema: NodeJS.Platform,
+  motor: 'docker' | 'podman',
+): { redDelEquipo: boolean; host: string } {
+  if (sistema === 'linux') return { redDelEquipo: true, host: '127.0.0.1' };
+  return {
+    redDelEquipo: false,
+    host: motor === 'podman' ? 'host.containers.internal' : 'host.docker.internal',
+  };
+}
+
 /**
  * Puerto de 127.0.0.1 con el que se publicó el puerto interno de pgAdmin, leído de las
  * publicaciones del contenedor (`127.0.0.1:5050->80/tcp`), o null si no está publicado en local.

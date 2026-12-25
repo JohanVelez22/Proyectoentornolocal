@@ -7,9 +7,7 @@ export const r24Uk: TextosR24 = {
     reparar: 'Полагодити pgAdmin',
     repararTitulo: 'Полагодити pgAdmin',
     repararAviso:
-      'pgAdmin постачається разом із PostgreSQL. Щоб його полагодити, треба перевстановити PostgreSQL {version}; його буде завантажено знову (це може зайняти час). Ваші бази та дані не чіпаються.',
-    reinstalar: 'Перевстановити PostgreSQL',
-    reinstalando: 'Перевстановлення…',
+      'pgAdmin входить до офіційного пакета PostgreSQL {version}. Його буде завантажено знову (близько 330 МБ) і перевірено, замінюється лише папка pgAdmin. PostgreSQL можна не вимикати; ваші бази та дані не чіпаються.',
     reparadoOk: 'pgAdmin полагоджено.',
     hintTitulo: 'pgAdmin',
     hintTexto:

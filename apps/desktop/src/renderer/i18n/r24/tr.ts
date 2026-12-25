@@ -7,9 +7,7 @@ export const r24Tr: TextosR24 = {
     reparar: 'pgAdmin’i onar',
     repararTitulo: 'pgAdmin’i onar',
     repararAviso:
-      'pgAdmin, PostgreSQL ile birlikte gelir. Onarmak için PostgreSQL {version} yeniden kurulmalı; yeniden indirilecek (biraz sürebilir). Veritabanlarınıza ve verilerinize dokunulmaz.',
-    reinstalar: 'PostgreSQL’i yeniden kur',
-    reinstalando: 'Yeniden kuruluyor…',
+      'pgAdmin, resmi PostgreSQL {version} paketinin içinde gelir. Yeniden indirilir (yaklaşık 330 MB), doğrulanır ve yalnızca pgAdmin klasörü değiştirilir. PostgreSQL açık kalabilir; veritabanlarınıza ve verilerinize dokunulmaz.',
     reparadoOk: 'pgAdmin onarıldı.',
     hintTitulo: 'pgAdmin',
     hintTexto:

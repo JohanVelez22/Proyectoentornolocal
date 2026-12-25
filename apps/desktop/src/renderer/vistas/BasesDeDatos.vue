@@ -273,7 +273,9 @@ async function cargarPgAdmin(): Promise<void> {
 function accionPgAdmin(): void {
   const e = pgAdmin.value?.estado;
   if (e === 'listo' || e === 'sistema') {
-    void ejecutar('pgadmin', () => api().bd.pgAdminAbrir('postgresql'));
+    void ejecutar('pgadmin', () => api().bd.pgAdminAbrir('postgresql')).then((r) => {
+      if (r && !r.configuradas) message.warning(td.value.clientesManual);
+    });
   } else {
     modoPgAdmin.value =
       e === 'reparar' ? 'reparar' : pgAdminPorContenedor() ? 'contenedor' : 'hint';
@@ -511,7 +513,12 @@ function accionTarjeta(id: string): void {
     const e = dbeaver.value;
     if (!e) return;
     if (e.estado === 'listo' || e.estado === 'sistema') {
-      void ejecutar('dbeaver-abrir', () => api().dbeaver.abrir());
+      void ejecutar('dbeaver-abrir', () => api().dbeaver.abrir()).then((r) => {
+        if (!r) return;
+        if (r.conexiones === null) message.warning(td.value.clientesManual);
+        else if (r.conexiones === 0) message.info(td.value.dbeaverSinBases);
+        else message.success(td.value.dbeaverListo);
+      });
     } else if (e.estado === 'instalar' || e.estado === 'reparar') {
       void ejecutar('dbeaver-instalar', () => api().dbeaver.instalar()).then(
         () => void recargarHerramientasDatos(),

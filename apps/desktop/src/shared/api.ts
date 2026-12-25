@@ -2441,7 +2441,7 @@ export interface ApiEntorno {
     ): Promise<ResultadoEscrituraExplorador>;
     /**
      * pgAdmin 4 (feature A, 1.0.1). Estado para decidir qué ofrecer: `listo`/`sistema` → «Abrir
-     * pgAdmin»; `reparar` (Windows, falta el `.asar`) → «Reparar pgAdmin» (reinstala PostgreSQL,
+     * pgAdmin»; `reparar` (Windows, falta alguna pieza) → «Reparar pgAdmin» (repone su carpeta,
      * `version` es la instalada); `no_disponible` (Linux/macOS sin `pgadmin4`) → remite a pgadmin.org.
      */
     pgAdminEstado(motor: ObjetivoSqlIpc): Promise<{
@@ -2449,7 +2449,10 @@ export interface ApiEntorno {
       version: string | null;
     }>;
     /** Abre pgAdmin (sin argumentos; la contraseña nunca pasa por la línea de órdenes). */
-    pgAdminAbrir(motor: ObjetivoSqlIpc): Promise<void>;
+    /** Antes registra los PostgreSQL encendidos; `configuradas` false = no pudo y se abrió igual. */
+    pgAdminAbrir(motor: ObjetivoSqlIpc): Promise<{ configuradas: boolean }>;
+    /** Vuelve a poner la carpeta de pgAdmin (Windows) y comprueba que quedó lista; si no, lanza. */
+    pgAdminReparar(motor: ObjetivoSqlIpc): Promise<void>;
     /**
      * pgAdmin en un CONTENEDOR (Linux/macOS, 1.0.1), para cuando no está el del sistema pero hay
      * Docker o Podman. Estado para la tarjeta: motor disponible (o null), si corre y su URL de
@@ -2683,8 +2686,11 @@ export interface ApiEntorno {
     }>;
     /** Instala (o repara reinstalando) el paquete portátil oficial, con su SHA-256. */
     instalar(): Promise<void>;
-    /** Abre DBeaver sin pasar la contraseña por la línea de órdenes. */
-    abrir(): Promise<void>;
+    /**
+     * Deja las bases encendidas ya configuradas y abre DBeaver (la contraseña nunca va en la orden).
+     * `conexiones`: cuántas quedaron; null si no se pudieron preparar (se abre igual).
+     */
+    abrir(): Promise<{ conexiones: number | null }>;
   };
   accesoBd: {
     /**
@@ -5500,6 +5506,7 @@ export const RUTAS_IPC = [
   'bd.exploradorEscritura',
   'bd.pgAdminEstado',
   'bd.pgAdminAbrir',
+  'bd.pgAdminReparar',
   'bd.pgAdminContenedorEstado',
   'bd.pgAdminContenedorAbrir',
   'bd.pgAdminContenedorDetener',

@@ -7,9 +7,7 @@ export const r24Hi: TextosR24 = {
     reparar: 'pgAdmin ठीक करें',
     repararTitulo: 'pgAdmin ठीक करें',
     repararAviso:
-      'pgAdmin PostgreSQL के साथ आता है। इसे ठीक करने के लिए PostgreSQL {version} फिर से इंस्टॉल करना होगा, जो दोबारा डाउनलोड होगा (समय लग सकता है)। आपके डेटाबेस और डेटा को नहीं छुआ जाता।',
-    reinstalar: 'PostgreSQL फिर से इंस्टॉल करें',
-    reinstalando: 'फिर से इंस्टॉल हो रहा है…',
+      'pgAdmin, PostgreSQL {version} के आधिकारिक पैकेज में आता है। इसे दोबारा डाउनलोड (लगभग 330 MB) करके जाँचा जाता है और केवल pgAdmin का फ़ोल्डर बदला जाता है। PostgreSQL चालू रह सकता है; आपके डेटाबेस और डेटा को नहीं छुआ जाता।',
     reparadoOk: 'pgAdmin ठीक हो गया।',
     hintTitulo: 'pgAdmin',
     hintTexto:

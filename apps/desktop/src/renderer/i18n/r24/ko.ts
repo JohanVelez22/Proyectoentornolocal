@@ -7,9 +7,7 @@ export const r24Ko: TextosR24 = {
     reparar: 'pgAdmin 복구',
     repararTitulo: 'pgAdmin 복구',
     repararAviso:
-      'pgAdmin은 PostgreSQL에 포함되어 있습니다. 복구하려면 PostgreSQL {version}을(를) 다시 설치해야 하며, 다시 내려받습니다(시간이 걸릴 수 있음). 데이터베이스와 데이터는 그대로 둡니다.',
-    reinstalar: 'PostgreSQL 다시 설치',
-    reinstalando: '다시 설치 중…',
+      'pgAdmin은 PostgreSQL {version} 공식 패키지에 들어 있습니다. 다시 내려받아(약 330 MB) 확인한 뒤 pgAdmin 폴더만 바꿉니다. PostgreSQL은 켜 두어도 되며, 데이터베이스와 데이터는 그대로 둡니다.',
     reparadoOk: 'pgAdmin을 복구했습니다.',
     hintTitulo: 'pgAdmin',
     hintTexto:

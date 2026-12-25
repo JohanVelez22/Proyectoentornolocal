@@ -722,6 +722,8 @@ export const idExtra: TextosParciales = {
       'bd.lector_no_disponible':
         'Tidak dapat membuka mode baca: pengguna hanya-baca tidak tersedia.',
       'bd.pgadmin_no_disponible': 'pgAdmin tidak bisa dibuka dari sini.',
+      'bd.pgadmin_no_reparado':
+        'pgAdmin tidak dapat diperbaiki. Jika sedang terbuka, tutup lalu coba lagi.',
       'bd.pgadmin_clave_perdida':
         'Kata sandi pgAdmin hilang. Gunakan «Setel ulang pgAdmin» untuk memulai lagi.',
       'bd.pgadmin_restablecer_innecesario':

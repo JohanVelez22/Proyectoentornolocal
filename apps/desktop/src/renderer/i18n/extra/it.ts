@@ -747,6 +747,7 @@ export const itExtra: TextosParciales = {
       'bd.lector_no_disponible':
         'Impossibile aprire la modalità lettura: l’utente di sola lettura non è disponibile.',
       'bd.pgadmin_no_disponible': 'Impossibile aprire pgAdmin da qui.',
+      'bd.pgadmin_no_reparado': 'Impossibile riparare pgAdmin. Se è aperto, chiudilo e riprova.',
       'bd.pgadmin_clave_perdida':
         'La password di pgAdmin è andata persa. Usa «Reimposta pgAdmin» per ricominciare.',
       'bd.pgadmin_restablecer_innecesario':

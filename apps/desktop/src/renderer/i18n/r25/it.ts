@@ -20,6 +20,12 @@ export const r25It: TextosR25 = {
     irDbeaver: 'Vai a dbeaver.io',
     noSistema: 'Non è sul tuo sistema. Usa intanto l’Esploratore.',
     porContenedor: 'Si aprirà in un contenitore locale (Docker o Podman).',
+    dbeaverListo:
+      'Apertura di DBeaver. I tuoi database sono già nella cartella «WolfCore Dev», con la password salvata.',
+    dbeaverSinBases:
+      'Apertura di DBeaver. Accendi un database e riaprilo da qui per trovarlo già configurato.',
+    clientesManual:
+      'Si è aperto, ma non è stato possibile configurare i tuoi database. Aggiungili a mano con i dati di connessione.',
     sinJava: 'DBeaver su ARM richiede Java. Installalo o usa l’Esploratore.',
   },
 };

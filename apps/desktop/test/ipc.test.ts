@@ -1083,6 +1083,7 @@ describe('registrarIpc', () => {
         'bd.exploradorEscritura',
         'bd.pgAdminEstado',
         'bd.pgAdminAbrir',
+        'bd.pgAdminReparar',
         'bd.pgAdminContenedorEstado',
         'bd.pgAdminContenedorAbrir',
         'bd.pgAdminContenedorDetener',
