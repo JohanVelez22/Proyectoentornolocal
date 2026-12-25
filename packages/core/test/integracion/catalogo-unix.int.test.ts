@@ -75,10 +75,27 @@ describe.skipIf(esWindows)('Catálogo en Linux y macOS', () => {
     if (!esWindows) limpiarBase(base, log);
   }, 5 * MIN);
 
+  // Las fuentes de versiones son servicios externos (conda-forge, GitHub, nodejs.org…). Un 200 con
+  // cuerpo vacío o un 429 puntual deja la lista a 0: `catalogoVivo` traga el fallo de la fuente y
+  // devuelve [], y el test caía (un servicio distinto cada corrida). Se reintenta ANTE VACÍO: si la
+  // fuente de verdad no publica versiones, sigue dando 0 y el test falla igual.
+  const pausaCat = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
+  const listarConReintento = async (
+    s: ServicioInstalable,
+    intentos = 4,
+  ): Promise<Awaited<ReturnType<typeof n.catalogoVivo.listar>>> => {
+    let lista = await n.catalogoVivo.listar(s, { todas: true });
+    for (let i = 1; i < intentos && lista.versiones.length === 0 && !NO_HAY.has(s); i++) {
+      await pausaCat(3000 * i);
+      lista = await n.catalogoVivo.listar(s, { todas: true });
+    }
+    return lista;
+  };
+
   it.each(Object.keys(FUENTES_UNIX) as ServicioInstalable[])(
     '%s tiene versiones con huella SHA-256',
     async (s) => {
-      const lista = await n.catalogoVivo.listar(s, { todas: true });
+      const lista = await listarConReintento(s);
       log(
         s,
         lista.versiones
@@ -101,7 +118,15 @@ describe.skipIf(esWindows)('Catálogo en Linux y macOS', () => {
     '%s se instala y funciona',
     async (s) => {
       if (NO_HAY.has(s)) return;
-      const v = (await n.listarVersiones(s))[0]!;
+      // Mismo blindaje que arriba: si la fuente externa parpadea, se reintenta antes de rendirse,
+      // con un error claro en vez de un «undefined.servicio» cuando de verdad no hay versiones.
+      let versiones = await n.listarVersiones(s);
+      for (let i = 1; i < 4 && versiones.length === 0; i++) {
+        await pausaCat(3000 * i);
+        versiones = await n.listarVersiones(s);
+      }
+      const v = versiones[0];
+      if (!v) throw new Error(`${s}: la fuente externa no devolvió versiones tras reintentar`);
       const t = Date.now();
       await n.instalador.instalar(v);
       const rama = (await n.instalador.instalados(s))[0]!;
