@@ -30,11 +30,10 @@ function q(testid: string): HTMLElement | null {
 
 async function montar(texto: string, respuesta = 'Error: el servidor rechazó la conexión.') {
   const traducir = vi.fn(
-    async (_p: { id: string; motor: unknown; idioma: string; texto: string }) => ({
-      texto: respuesta,
-      local: true,
-      motor: 'mini',
-    }),
+    async (p: { id: string; motor: unknown; idioma: string; texto: string }) => {
+      void p;
+      return { texto: respuesta, local: true, motor: 'mini' };
+    },
   );
   const copiar = vi.fn(async (t: string) => void t);
   (window as unknown as { entorno: unknown }).entorno = {

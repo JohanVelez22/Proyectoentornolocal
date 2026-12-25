@@ -13,7 +13,7 @@ export const instalacionesFr: TextosInstalaciones = {
     'ia.lmstudio_descarga_fallo': 'LM Studio n’a pas pu télécharger le modèle (code {codigo}).',
     'ia.explorador_nombre': 'Le nom du modèle n’est pas valide.',
     'ia.servidor_imagen':
-      'Impossible de se connecter au serveur local d\'images. Vérifiez que ComfyUI ou Stable Diffusion WebUI est en cours d\'exécution, puis réessayez.',
+      "Impossible de se connecter au serveur local d'images. Vérifiez que ComfyUI ou Stable Diffusion WebUI est en cours d'exécution, puis réessayez.",
     'ia.imagen_no_generada': "Le fournisseur n'a renvoyé aucune image.",
     'ia.sin_modelo_imagen':
       "Ce fournisseur n'a aucun modèle capable de générer des images : choisissez-en un autre ou installez-en un qui les prend en charge.",
