@@ -8,7 +8,12 @@ import { describe, expect, it } from 'vitest';
 import { pasoEscribir } from '../src/recorridos/construir';
 import { parsearRecorrido, RecorridoMalFormado, serializarRecorrido } from '../src/recorridos/md';
 import { origenPermitido } from '../src/recorridos/origen';
-import { esCampoSensible, RecorridoSchema, type Recorrido } from '../src/recorridos/tipos';
+import {
+  esCampoSensible,
+  esIdSecretoRecorrido,
+  RecorridoSchema,
+  type Recorrido,
+} from '../src/recorridos/tipos';
 
 const EJEMPLO: Recorrido = {
   nombre: 'Iniciar sesión',
@@ -125,5 +130,55 @@ describe('Recorridos · solo origen local (QA 2)', () => {
     const r = origenPermitido('https://evil.example.com');
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.motivo.length).toBeGreaterThan(0);
+  });
+});
+
+describe('Recorridos · seguridad de la referencia a secreto (hueco de QA)', () => {
+  const conSecreto = (id: string): unknown => ({
+    nombre: 'Login',
+    origen: 'http://localhost:8080',
+    pasos: [
+      { tipo: 'ir', ruta: '/login' },
+      { tipo: 'escribir', campo: 'clave', valor: { secreto: id } },
+    ],
+  });
+
+  it('acepta solo ids con prefijo recorrido: y forma acotada', () => {
+    for (const id of [
+      'recorrido:abc:clave',
+      'recorrido:s1:iniciar-sesion:clave',
+      'recorrido:mi-sitio:flujo:token',
+    ])
+      expect(esIdSecretoRecorrido(id), id).toBe(true);
+    for (const id of [
+      'pgadmin:clave',
+      'lector:miapp',
+      'bd:miapp',
+      'ia:openai',
+      'http:deadbeef',
+      'virustotal',
+      'recorrido:../otro:clave',
+      'recorrido:abc:CLAVE', // el campo va en minúsculas
+      'recorrido:clave', // sin campo
+      'recorrido:a:b:c:d:e', // demasiados segmentos
+    ])
+      expect(esIdSecretoRecorrido(id), id).toBe(false);
+  });
+
+  it('el esquema rechaza una referencia a secreto de otro prefijo', () => {
+    for (const id of ['pgadmin:clave', 'lector:miapp', 'recorrido:../x:y', 'recorrido:clave'])
+      expect(RecorridoSchema.safeParse(conSecreto(id)).success, id).toBe(false);
+    expect(RecorridoSchema.safeParse(conSecreto('recorrido:abc:clave')).success).toBe(true);
+  });
+
+  it('el parser del .md rechaza una referencia a secreto peligrosa', () => {
+    const md = [
+      '# Recorrido: Login',
+      'Origen: http://localhost:8080',
+      '',
+      '1. Ir a /login',
+      '2. Escribir «clave» con el secreto «pgadmin:clave»',
+    ].join('\n');
+    expect(() => parsearRecorrido(md)).toThrow(RecorridoMalFormado);
   });
 });

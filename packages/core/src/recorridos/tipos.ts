@@ -13,10 +13,28 @@ export const TOPE_ESPERA_MS = 10_000;
 /** Máximo de pasos por recorrido. */
 export const MAX_PASOS = 200;
 
+/**
+ * Un id de secreto de recorrido SIEMPRE empieza por `recorrido:` y es una referencia acotada
+ * `recorrido:<idRecorrido>:<campo>` (el idRecorrido puede llevar sus propios dos puntos, p. ej.
+ * `<sitio>:<slug>`). Así una referencia venida de un .md importado NUNCA puede apuntar a otro
+ * prefijo del almacén —`pgadmin:…`, `lector:…`, `bd:…`, la clave de VirusTotal, tokens MCP— ni
+ * contener `/`, `.` ni esquemas: solo a un secreto propio de recorrido. La comprobación de que el
+ * id es del recorrido que corre (no de otro) la hace el servicio en tiempo de ejecución.
+ */
+export const ID_SECRETO_RECORRIDO = /^recorrido:(?:[A-Za-z0-9_-]{1,100}:){1,3}[a-z0-9_-]{1,80}$/;
+/** ¿Es `id` una referencia a secreto de recorrido con la forma segura? */
+export const esIdSecretoRecorrido = (id: string): boolean => ID_SECRETO_RECORRIDO.test(id);
+
 /** Un valor a escribir: texto literal, o la referencia a un secreto (credencial de prueba). */
 export const ValorPasoSchema = z.union([
   z.object({ texto: z.string().max(2000) }),
-  z.object({ secreto: z.string().min(1).max(200) }),
+  z.object({
+    secreto: z
+      .string()
+      .min(1)
+      .max(200)
+      .regex(ID_SECRETO_RECORRIDO, 'La referencia a secreto debe ser «recorrido:<id>:<campo>».'),
+  }),
 ]);
 export type ValorPaso = z.infer<typeof ValorPasoSchema>;
 

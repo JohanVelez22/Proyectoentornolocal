@@ -12,7 +12,7 @@ import { type Paso, type Recorrido, RecorridoSchema } from './tipos';
  *
  *   1. Ir a /login
  *   2. Escribir «correo» con «demo@local.test»
- *   3. Escribir «clave» con el secreto «recorrido:abc:clave»
+ *   3. Escribir «clave» con el secreto «recorrido:mi-sitio:iniciar-sesion:clave»
  *   4. Pulsar «Entrar»
  *   5. Comprobar que aparece «Panel»
  *   6. Comprobar que responde 200

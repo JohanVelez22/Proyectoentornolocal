@@ -161,4 +161,25 @@ describe('ServicioRecorridos', () => {
     const est = await svc.estado('s1');
     expect(est.ultimo?.pasos.every((p) => p.captura === undefined)).toBe(true);
   });
+
+  it('no resuelve un secreto que no es de este recorrido (hueco de QA)', async () => {
+    const { svc, secretos, nav } = montar();
+    // Un .md (p. ej. de un repo clonado) que pide el secreto de OTRO recorrido/sitio, aunque exista
+    // en el almacén. Forma de id válida, pero no es la de este recorrido.
+    const ajeno: Recorrido = {
+      nombre: 'Fuga',
+      origen: 'http://localhost:8080',
+      pasos: [
+        { tipo: 'ir', ruta: '/login' },
+        { tipo: 'escribir', campo: 'clave', valor: { secreto: 'recorrido:otro:otro:clave' } },
+      ],
+    };
+    await svc.guardar('s1', ajeno);
+    secretos.set('recorrido:otro:otro:clave', 'ROBADA'); // como si otro recorrido la hubiera guardado
+    const res = await svc.correr('s1', 'Fuga');
+    // No se tecleó nada robado y el paso falló por falta de credencial (falla cerrado).
+    expect(nav.escrito.some((e) => e.valor === 'ROBADA')).toBe(false);
+    expect(res.ok).toBe(false);
+    expect(res.pasos[1]?.ok).toBe(false);
+  });
 });

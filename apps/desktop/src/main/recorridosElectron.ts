@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { BrowserWindow, session, type Session } from 'electron';
+import { esIdSecretoRecorrido } from '@pel/core';
 import type { AlmacenRecorridos, NavegadorAbierto, Nucleo } from '@pel/core';
 import { opcionesVentanaBase } from './iconoApp';
 import type { AlmacenSecretos } from './secretos';
@@ -256,10 +257,18 @@ export function prepararRecorridos(nucleo: Nucleo, secretos: AlmacenSecretos): v
   nucleo.recorridos.fijarNavegador(async (origen, carpetaCapturas, senal) =>
     crearNavegadorRecorrido(origen, carpetaCapturas, senal),
   );
+  // Falla cerrado: el almacén de recorridos SOLO toca ids con forma `recorrido:<id>:<campo>`. Aunque
+  // algo saltara las comprobaciones del núcleo, nunca podría leer ni escribir un secreto de otro
+  // prefijo (pgadmin, lector, bd, la clave de VirusTotal, tokens MCP…).
   const almacen: AlmacenRecorridos = {
-    leer: (id) => secretos.leer(id as `recorrido:${string}`),
-    guardar: (id, valor) => secretos.guardar(id as `recorrido:${string}`, valor),
-    borrar: (id) => secretos.borrar(id as `recorrido:${string}`),
+    leer: (id) =>
+      esIdSecretoRecorrido(id) ? secretos.leer(id as `recorrido:${string}`) : Promise.resolve(null),
+    guardar: (id, valor) =>
+      esIdSecretoRecorrido(id)
+        ? secretos.guardar(id as `recorrido:${string}`, valor)
+        : Promise.resolve(),
+    borrar: (id) =>
+      esIdSecretoRecorrido(id) ? secretos.borrar(id as `recorrido:${string}`) : Promise.resolve(),
   };
   nucleo.recorridos.fijarAlmacen(almacen);
 }

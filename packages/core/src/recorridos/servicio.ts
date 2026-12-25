@@ -9,6 +9,7 @@ import { parsearRecorrido, serializarRecorrido } from './md';
 import { reproducir, type EventoRecorrido, type NavegadorRecorrido } from './motor';
 import { origenPermitido } from './origen';
 import {
+  esIdSecretoRecorrido,
   RecorridoSchema,
   ResultadoRecorridoSchema,
   type Recorrido,
@@ -204,11 +205,18 @@ export class ServicioRecorridos {
       await mkdir(carpeta, { recursive: true });
       const nav = await this.abrir(origen, carpeta, control.signal);
       try {
+        // Falla cerrado: solo se resuelve un secreto que sea de ESTE recorrido (mismo prefijo
+        // `recorrido:<sitio>:<slug>:`). Un .md importado que pida el secreto de otro recorrido, de
+        // otro prefijo del almacén o de otro proyecto no obtiene nada y el motor no teclea nada.
+        const prefijoSecreto = `recorrido:${sitioId}:${slug(recorrido.nombre)}:`;
         const res = await reproducir({
           recorrido: { ...recorrido, origen },
           origen,
           nav,
-          secreto: (id) => this.secretos().leer(id),
+          secreto: (id) =>
+            esIdSecretoRecorrido(id) && id.startsWith(prefijoSecreto)
+              ? this.secretos().leer(id)
+              : Promise.resolve(null),
           rutaCaptura: (i) => `${slug(nombre)}-${i}.png`,
           alPaso: (p) =>
             this.d.emitir?.({ sitioId, nombre: recorrido.nombre, fase: 'paso', paso: p }),
