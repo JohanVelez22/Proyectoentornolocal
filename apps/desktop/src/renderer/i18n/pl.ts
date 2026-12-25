@@ -976,6 +976,13 @@ export const pl: TextosParciales = {
       'auditoria.en_curso':
         'Audyt jest już w toku: proszę poczekać na jego zakończenie lub go anulować.',
       'auditoria.sin_sitio': 'Nie znaleziono projektu do audytu.',
+      'recorridos.sin_sitio': 'Nie znaleziono projektu przejścia.',
+      'recorridos.sin_recorrido': 'Nie znaleziono przejścia.',
+      'recorridos.invalido': 'Przejście jest nieprawidłowe.',
+      'recorridos.origen_externo':
+        'Przejście może działać tylko na lokalnej witrynie, nie zewnętrznej.',
+      'recorridos.en_curso': 'Przejście już trwa: poczekaj na zakończenie lub anuluj je.',
+      'recorridos.sin_navegador': 'Przeglądarka przejść nie jest jeszcze gotowa.',
       'auditoria.base_sistema':
         'Bazy systemowe nie podlegają audytowi: proszę wybrać bazę projektu.',
       'auditoria.esquema_invalido': 'Schemat nie istnieje w tej bazie danych.',

@@ -1,0 +1,265 @@
+import { mkdir, readdir, readFile, rm } from 'node:fs/promises';
+import path from 'node:path';
+import { ErrorWolf } from '../errores';
+import type { Rutas } from '../rutas';
+import { escribirAtomico } from '../sitios/urlbase';
+import type { Sitio } from '../tipos';
+import { asegurarSecretos } from './construir';
+import { parsearRecorrido, serializarRecorrido } from './md';
+import { reproducir, type EventoRecorrido, type NavegadorRecorrido } from './motor';
+import { origenPermitido } from './origen';
+import {
+  RecorridoSchema,
+  ResultadoRecorridoSchema,
+  type Recorrido,
+  type ResultadoRecorrido,
+} from './tipos';
+
+/** Navegador abierto para una reproducción: el puerto más `cerrar()`. Lo da la app (Electron). */
+export type NavegadorAbierto = NavegadorRecorrido & { cerrar: () => Promise<void> };
+
+export interface DepsRecorridos {
+  rutas: Pick<Rutas, 'resultadoRecorridos' | 'capturasRecorridos'>;
+  leerSitios: () => Promise<Sitio[]>;
+  /** Origen local actual del proyecto (http/https + puerto reales). */
+  urlDe: (sitio: Sitio) => Promise<string>;
+  /** Almacén de secretos: nunca devuelve el valor al renderer. */
+  leerSecreto: (id: string) => Promise<string | null>;
+  guardarSecreto: (id: string, valor: string) => Promise<void>;
+  borrarSecreto: (id: string) => Promise<void>;
+  emitir?: (e: EventoRecorrido) => void;
+}
+
+/** Resumen de un recorrido guardado, para la lista del renderer. */
+export interface ResumenRecorrido {
+  nombre: string;
+  pasos: number;
+  /** Si el .md no se pudo leer/validar. */
+  error?: string;
+}
+
+function slug(s: string): string {
+  const b = s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '') // quita acentos (ó→o) y la tilde de la ñ (ñ→n)
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 80);
+  return b || 'recorrido';
+}
+
+/**
+ * «Recorridos» (pruebas de recorrido): guarda recorridos como .md legibles dentro del proyecto
+ * (`<proyecto>/.wolfcore/recorridos/<nombre>.md`, versionables) y los reproduce contra el sitio
+ * LOCAL con el navegador que conecta la app (la misma ventana de capturas de la auditoría). Va de
+ * uno en uno. No abre ningún navegador por su cuenta: la app lo pone con `fijarNavegador`.
+ */
+export class ServicioRecorridos {
+  private actual: { control: AbortController } | null = null;
+  private readonly ultimos = new Map<string, ResultadoRecorrido>();
+  private abrir:
+    | ((origen: string, carpetaCapturas: string, senal: AbortSignal) => Promise<NavegadorAbierto>)
+    | null = null;
+
+  constructor(private readonly d: DepsRecorridos) {}
+
+  /** La app conecta el navegador (ventana de Electron) que conduce los recorridos. */
+  fijarNavegador(
+    fn: (origen: string, carpetaCapturas: string, senal: AbortSignal) => Promise<NavegadorAbierto>,
+  ): void {
+    this.abrir = fn;
+  }
+
+  private async sitio(sitioId: string): Promise<Sitio> {
+    const s = (await this.d.leerSitios()).find((x) => x.id === sitioId);
+    if (!s) throw new ErrorWolf('recorridos.sin_sitio', 'No se encontró el proyecto.');
+    return s;
+  }
+
+  private carpetaMd(sitio: Sitio): string {
+    return path.join(sitio.carpeta, '.wolfcore', 'recorridos');
+  }
+
+  private archivoMd(sitio: Sitio, nombre: string): string {
+    return path.join(this.carpetaMd(sitio), `${slug(nombre)}.md`);
+  }
+
+  /** Lista los recorridos guardados del proyecto (nombre y número de pasos). */
+  async listar(sitioId: string): Promise<ResumenRecorrido[]> {
+    const sitio = await this.sitio(sitioId);
+    let archivos: string[];
+    try {
+      archivos = (await readdir(this.carpetaMd(sitio))).filter((a) => a.endsWith('.md'));
+    } catch {
+      return [];
+    }
+    const out: ResumenRecorrido[] = [];
+    for (const a of archivos.sort()) {
+      try {
+        const r = parsearRecorrido(await readFile(path.join(this.carpetaMd(sitio), a), 'utf8'));
+        out.push({ nombre: r.nombre, pasos: r.pasos.length });
+      } catch (e) {
+        out.push({
+          nombre: a.replace(/\.md$/, ''),
+          pasos: 0,
+          error: e instanceof Error ? e.message : 'no se pudo leer',
+        });
+      }
+    }
+    return out;
+  }
+
+  /** Lee un recorrido por nombre. */
+  async leer(sitioId: string, nombre: string): Promise<Recorrido> {
+    const sitio = await this.sitio(sitioId);
+    let txt: string;
+    try {
+      txt = await readFile(this.archivoMd(sitio, nombre), 'utf8');
+    } catch {
+      throw new ErrorWolf('recorridos.sin_recorrido', 'No se encontró el recorrido.');
+    }
+    return parsearRecorrido(txt);
+  }
+
+  /**
+   * Guarda (o reemplaza) un recorrido como .md. Refuerza las reglas de QA: rechaza un origen no
+   * local, y pasa cualquier credencial en claro a una referencia a secreto antes de escribir el .md.
+   */
+  async guardar(sitioId: string, entrada: Recorrido): Promise<Recorrido> {
+    const sitio = await this.sitio(sitioId);
+    const v = RecorridoSchema.safeParse(entrada);
+    if (!v.success) throw new ErrorWolf('recorridos.invalido', 'El recorrido no es válido.');
+    const permiso = origenPermitido(v.data.origen);
+    if (!permiso.ok) throw new ErrorWolf('recorridos.origen_externo', permiso.motivo);
+    const { recorrido, secretos } = asegurarSecretos(v.data, `${sitioId}:${slug(v.data.nombre)}`);
+    for (const s of secretos) await this.d.guardarSecreto(s.id, s.valor);
+    await mkdir(this.carpetaMd(sitio), { recursive: true });
+    await escribirAtomico(
+      this.archivoMd(sitio, recorrido.nombre),
+      Buffer.from(serializarRecorrido(recorrido)),
+    );
+    return recorrido;
+  }
+
+  /** Borra un recorrido y los secretos de sus pasos. */
+  async borrar(sitioId: string, nombre: string): Promise<void> {
+    const sitio = await this.sitio(sitioId);
+    const rec = await this.leer(sitioId, nombre).catch(() => null);
+    await rm(this.archivoMd(sitio, nombre), { force: true }).catch(() => undefined);
+    if (rec)
+      for (const p of rec.pasos)
+        if (p.tipo === 'escribir' && 'secreto' in p.valor)
+          await this.d.borrarSecreto(p.valor.secreto).catch(() => undefined);
+  }
+
+  /** Reproduce un recorrido por nombre contra el sitio local. Va de uno en uno. */
+  async correr(sitioId: string, nombre: string): Promise<ResultadoRecorrido> {
+    if (this.actual)
+      throw new ErrorWolf(
+        'recorridos.en_curso',
+        'Ya hay un recorrido en curso: espere a que termine.',
+      );
+    if (!this.abrir)
+      throw new ErrorWolf('recorridos.sin_navegador', 'El navegador de recorridos no está listo.');
+    const sitio = await this.sitio(sitioId);
+    const recorrido = await this.leer(sitioId, nombre);
+    const origen = recorrido.origen || (await this.d.urlDe(sitio).catch(() => ''));
+    const permiso = origenPermitido(origen);
+    if (!permiso.ok) {
+      this.d.emitir?.({
+        sitioId,
+        nombre: recorrido.nombre,
+        fase: 'rechazo',
+        motivo: permiso.motivo,
+      });
+      return { nombre: recorrido.nombre, ok: true, pasos: [], rechazo: permiso.motivo };
+    }
+
+    const control = new AbortController();
+    this.actual = { control };
+    const carpeta = this.d.rutas.capturasRecorridos(sitioId);
+    try {
+      await mkdir(carpeta, { recursive: true });
+      const nav = await this.abrir(origen, carpeta, control.signal);
+      try {
+        const res = await reproducir({
+          recorrido: { ...recorrido, origen },
+          origen,
+          nav,
+          secreto: (id) => this.d.leerSecreto(id),
+          rutaCaptura: (i) => `${slug(nombre)}-${i}.png`,
+          alPaso: (p) =>
+            this.d.emitir?.({ sitioId, nombre: recorrido.nombre, fase: 'paso', paso: p }),
+          senal: control.signal,
+        });
+        this.ultimos.set(sitioId, res);
+        await this.guardarResultado(sitioId, res).catch(() => undefined);
+        this.d.emitir?.({ sitioId, nombre: recorrido.nombre, fase: 'fin', resultado: res });
+        return res;
+      } finally {
+        await nav.cerrar().catch(() => undefined);
+      }
+    } finally {
+      this.actual = null;
+    }
+  }
+
+  /** Reproduce todos los recorridos válidos del proyecto, uno tras otro. */
+  async correrTodos(sitioId: string): Promise<ResultadoRecorrido[]> {
+    const out: ResultadoRecorrido[] = [];
+    for (const r of await this.listar(sitioId)) {
+      if (r.error) continue;
+      out.push(await this.correr(sitioId, r.nombre));
+    }
+    return out;
+  }
+
+  cancelar(): boolean {
+    if (!this.actual) return false;
+    this.actual.control.abort();
+    return true;
+  }
+
+  async estado(sitioId: string): Promise<{ enCurso: boolean; ultimo: ResultadoRecorrido | null }> {
+    const ultimo = this.ultimos.get(sitioId) ?? (await this.cargar(sitioId));
+    return { enCurso: this.actual !== null, ultimo: ultimo ?? null };
+  }
+
+  /** Borra las capturas de los recorridos (el informe se queda, sin las referencias a captura). */
+  async borrarCapturas(sitioId: string): Promise<void> {
+    await rm(this.d.rutas.capturasRecorridos(sitioId), { recursive: true, force: true }).catch(
+      () => undefined,
+    );
+    const u = this.ultimos.get(sitioId);
+    if (u) {
+      const limpio: ResultadoRecorrido = {
+        ...u,
+        pasos: u.pasos.map((p) => ({ ...p, captura: undefined })),
+      };
+      this.ultimos.set(sitioId, limpio);
+      await this.guardarResultado(sitioId, limpio).catch(() => undefined);
+    }
+  }
+
+  private async guardarResultado(sitioId: string, r: ResultadoRecorrido): Promise<void> {
+    const f = this.d.rutas.resultadoRecorridos(sitioId);
+    await mkdir(path.dirname(f), { recursive: true });
+    await escribirAtomico(f, Buffer.from(JSON.stringify(r)));
+  }
+
+  private async cargar(sitioId: string): Promise<ResultadoRecorrido | null> {
+    try {
+      const txt = await readFile(this.d.rutas.resultadoRecorridos(sitioId), 'utf8');
+      const p = ResultadoRecorridoSchema.safeParse(JSON.parse(txt));
+      if (p.success) {
+        this.ultimos.set(sitioId, p.data);
+        return p.data;
+      }
+    } catch {
+      /* no hay resultado anterior */
+    }
+    return null;
+  }
+}

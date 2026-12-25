@@ -58,6 +58,30 @@ export const RecorridoSchema = z.object({
 });
 export type Recorrido = z.infer<typeof RecorridoSchema>;
 
+/** Resultado de reproducir un paso (lo que se guarda y viaja al renderer; sin valores de secreto). */
+export const ResultadoPasoSchema = z.object({
+  indice: z.number().int(),
+  paso: PasoSchema,
+  ok: z.boolean(),
+  motivo: z.string().optional(),
+  comoArreglar: z.string().optional(),
+  /** Nombre de archivo de la captura de este paso (nunca una ruta absoluta). */
+  captura: z.string().optional(),
+  ms: z.number(),
+});
+export type ResultadoPaso = z.infer<typeof ResultadoPasoSchema>;
+
+export const ResultadoRecorridoSchema = z.object({
+  nombre: z.string(),
+  ok: z.boolean(),
+  pasos: z.array(ResultadoPasoSchema),
+  /** Índice (0-based) del primer paso que falló, si lo hubo. */
+  fallo: z.number().int().optional(),
+  /** Motivo por el que no se corrió nada (p. ej. origen externo). */
+  rechazo: z.string().optional(),
+});
+export type ResultadoRecorrido = z.infer<typeof ResultadoRecorridoSchema>;
+
 /**
  * ¿El nombre de un campo huele a credencial? Un valor escrito en uno de estos NUNCA se guarda en
  * claro en el .md: va como referencia a un secreto (ver `construir.ts`). También se enmascara en

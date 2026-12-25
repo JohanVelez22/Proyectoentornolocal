@@ -1686,6 +1686,14 @@ export const en: Textos = {
       'auditoria.usuario_invalido': 'The user must be between 1 and 256 characters.',
       'auditoria.en_curso': 'An audit is already running: wait for it to finish or cancel it.',
       'auditoria.sin_sitio': 'The project to audit was not found.',
+      'recorridos.sin_sitio': 'The walkthrough project was not found.',
+      'recorridos.sin_recorrido': 'The walkthrough was not found.',
+      'recorridos.invalido': 'The walkthrough is not valid.',
+      'recorridos.origen_externo':
+        'A walkthrough can only run against a local site, not an external one.',
+      'recorridos.en_curso':
+        'A walkthrough is already running: wait for it to finish or cancel it.',
+      'recorridos.sin_navegador': 'The walkthrough browser is not ready yet.',
       'auditoria.base_sistema': 'A system database is not audited: choose a project database.',
       'auditoria.esquema_invalido': 'The schema does not exist in that database.',
       'auditoria.fila_cambio': 'The account changed in the meantime: nothing was reset. Try again.',

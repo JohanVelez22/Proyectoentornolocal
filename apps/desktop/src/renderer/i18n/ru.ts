@@ -939,6 +939,13 @@ export const ru: TextosParciales = {
       'auditoria.usuario_invalido': 'Имя пользователя должно содержать от 1 до 256 символов.',
       'auditoria.en_curso': 'Аудит уже выполняется: дождитесь его завершения или отмените его.',
       'auditoria.sin_sitio': 'Проект для аудита не найден.',
+      'recorridos.sin_sitio': 'Проект сценария не найден.',
+      'recorridos.sin_recorrido': 'Сценарий не найден.',
+      'recorridos.invalido': 'Сценарий недействителен.',
+      'recorridos.origen_externo':
+        'Сценарий можно запускать только на локальном сайте, не на внешнем.',
+      'recorridos.en_curso': 'Сценарий уже выполняется: дождитесь завершения или отмените его.',
+      'recorridos.sin_navegador': 'Браузер сценариев ещё не готов.',
       'auditoria.base_sistema': 'Системную базу данных проверять нельзя: выберите базу проекта.',
       'auditoria.esquema_invalido': 'Схема не существует в этой базе данных.',
       'auditoria.fila_cambio':

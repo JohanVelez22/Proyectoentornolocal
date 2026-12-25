@@ -1708,6 +1708,13 @@ export const es = {
       'auditoria.usuario_invalido': 'El usuario debe tener entre 1 y 256 caracteres.',
       'auditoria.en_curso': 'Ya hay una auditoría en curso: espere a que termine o cancélela.',
       'auditoria.sin_sitio': 'No se encontró el proyecto que se quería auditar.',
+      'recorridos.sin_sitio': 'No se encontró el proyecto del recorrido.',
+      'recorridos.sin_recorrido': 'No se encontró el recorrido.',
+      'recorridos.invalido': 'El recorrido no es válido.',
+      'recorridos.origen_externo':
+        'Un recorrido solo puede correr contra un sitio local, no uno externo.',
+      'recorridos.en_curso': 'Ya hay un recorrido en curso: espere a que termine o cancélelo.',
+      'recorridos.sin_navegador': 'El navegador de recorridos no está listo todavía.',
       'auditoria.base_sistema': 'No se audita una base del sistema: elija la base de un proyecto.',
       'auditoria.esquema_invalido': 'El esquema no existe en esa base.',
       'auditoria.fila_cambio':

@@ -1710,6 +1710,13 @@ export const pt: Textos = {
       'auditoria.usuario_invalido': 'O usuário deve ter entre 1 e 256 caracteres.',
       'auditoria.en_curso': 'Já há uma auditoria em curso: espere que termine ou cancele-a.',
       'auditoria.sin_sitio': 'Não foi encontrado o projeto a auditar.',
+      'recorridos.sin_sitio': 'O projeto do percurso não foi encontrado.',
+      'recorridos.sin_recorrido': 'O percurso não foi encontrado.',
+      'recorridos.invalido': 'O percurso não é válido.',
+      'recorridos.origen_externo':
+        'Um percurso só pode ser executado contra um site local, não um externo.',
+      'recorridos.en_curso': 'Já há um percurso em andamento: aguarde terminar ou cancele.',
+      'recorridos.sin_navegador': 'O navegador de percursos ainda não está pronto.',
       'auditoria.base_sistema': 'Uma base do sistema não é auditada: escolha a base de um projeto.',
       'auditoria.esquema_invalido': 'O esquema não existe nessa base.',
       'auditoria.fila_cambio': 'A conta mudou entretanto: nada foi redefinido. Tente de novo.',

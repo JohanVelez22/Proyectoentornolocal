@@ -31,6 +31,7 @@ import type { ProgresoPerfil } from './perfiles/tipos';
 import type { SugerenciaProyecto } from './proyectos/vigilar';
 import type { EventoPruebas } from './proyectos/pruebas';
 import type { EventoRevision } from './revision/tipos';
+import type { EventoRecorrido } from './recorridos/motor';
 import type { EventoAgente } from './agenteCodigo/servicio';
 import type { EstadoDispositivo } from './git/sesionGithub';
 import type { EstadoSondeoGithub } from './git/avisosGithub';
@@ -154,6 +155,8 @@ export type EventosNucleo = {
   'pruebas:evento': EventoPruebas;
   /** «Revisar mi proyecto»: por dónde va o el resultado. */
   'revision:evento': EventoRevision;
+  /** Recorridos (pruebas de recorrido): un paso reproducido, el fin, o el rechazo de un recorrido. */
+  'recorrido:evento': EventoRecorrido;
   'agente:evento': EventoAgente;
   'vista:estado': EstadoVista;
   /** Una línea de progreso (saneada, sin tokens) del clon de `destino`. */

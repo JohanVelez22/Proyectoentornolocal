@@ -516,6 +516,13 @@ export const PARAMETROS_ERROR = {
   'auditoria.columna_corta': ['largo', 'necesario'],
   'auditoria.datos_reales_sin_confirmar': [],
   'auditoria.sin_sitio': [], // R20: no se encontró el proyecto a auditar
+  // recorridos (pruebas de recorrido, R26)
+  'recorridos.sin_sitio': [],
+  'recorridos.sin_recorrido': [],
+  'recorridos.invalido': [],
+  'recorridos.origen_externo': [],
+  'recorridos.en_curso': [],
+  'recorridos.sin_navegador': [],
   // búsqueda
   'buscar.consulta_invalida': [],
   'buscar.raiz_invalida': [],

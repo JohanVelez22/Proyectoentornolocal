@@ -1793,6 +1793,13 @@ export const fr: Textos = {
       'auditoria.usuario_invalido': "L'utilisateur doit comporter entre 1 et 256 caractères.",
       'auditoria.en_curso': "Un audit est déjà en cours : attendez qu'il se termine ou annulez-le.",
       'auditoria.sin_sitio': 'Le projet à auditer est introuvable.',
+      'recorridos.sin_sitio': 'Le projet du parcours est introuvable.',
+      'recorridos.sin_recorrido': 'Le parcours est introuvable.',
+      'recorridos.invalido': "Le parcours n'est pas valide.",
+      'recorridos.origen_externo':
+        "Un parcours ne peut s'exécuter que sur un site local, pas externe.",
+      'recorridos.en_curso': 'Un parcours est déjà en cours : attendez la fin ou annulez-le.',
+      'recorridos.sin_navegador': "Le navigateur des parcours n'est pas encore prêt.",
       'auditoria.base_sistema':
         "Une base système n'est pas auditée : choisissez la base d'un projet.",
       'auditoria.esquema_invalido': "Le schéma n'existe pas dans cette base.",

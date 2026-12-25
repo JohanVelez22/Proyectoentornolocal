@@ -1,0 +1,158 @@
+/**
+ * ServicioRecorridos: guarda/lee/lista recorridos como .md dentro del proyecto, los reproduce con
+ * un navegador falso y persiste el resultado. Refuerza las reglas de QA en el borde del servicio:
+ * una credencial en claro se convierte en referencia a secreto antes de escribir el .md, y un
+ * origen externo se rechaza. Usa directorios temporales reales y un almacén de secretos en memoria.
+ */
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { ErrorWolf } from '../src/errores';
+import type { NavegadorAbierto } from '../src/recorridos/servicio';
+import { ServicioRecorridos } from '../src/recorridos/servicio';
+import type { EventoRecorrido } from '../src/recorridos/motor';
+import type { Recorrido } from '../src/recorridos/tipos';
+import type { Sitio } from '../src/tipos';
+
+let base: string; // carpeta de datos (run/recorridos)
+let proyecto: string; // carpeta del proyecto (.wolfcore/recorridos)
+
+const rutasFalsas = () => ({
+  resultadoRecorridos: (id: string) => path.join(base, 'run', 'recorridos', `${id}.json`),
+  capturasRecorridos: (id: string) => path.join(base, 'run', 'recorridos', id),
+});
+
+class NavFalso implements NavegadorAbierto {
+  estado: number | null = null;
+  escrito: { campo: string; valor: string }[] = [];
+  capturas: string[] = [];
+  cerrado = false;
+  textos = new Set<string>();
+  async ir(ruta: string) {
+    void ruta;
+    this.estado = 200;
+    return { estado: 200 };
+  }
+  async pulsar() {}
+  async escribir(campo: string, valor: string) {
+    this.escrito.push({ campo, valor });
+  }
+  async verTexto(texto: string) {
+    return this.textos.has(texto);
+  }
+  estadoActual() {
+    return this.estado;
+  }
+  async captura(destino: string) {
+    this.capturas.push(destino);
+  }
+  async cerrar() {
+    this.cerrado = true;
+  }
+}
+
+function montar(nav = new NavFalso()) {
+  const secretos = new Map<string, string>();
+  const eventos: EventoRecorrido[] = [];
+  const sitio = { id: 's1', carpeta: proyecto, dominio: 'miapp.test' } as unknown as Sitio;
+  const svc = new ServicioRecorridos({
+    rutas: rutasFalsas(),
+    leerSitios: async () => [sitio],
+    urlDe: async () => 'http://localhost:8080/',
+    leerSecreto: async (id) => secretos.get(id) ?? null,
+    guardarSecreto: async (id, v) => void secretos.set(id, v),
+    borrarSecreto: async (id) => void secretos.delete(id),
+    emitir: (e) => eventos.push(e),
+  });
+  svc.fijarNavegador(async () => nav);
+  return { svc, secretos, eventos, nav };
+}
+
+const recLogin = (origen = 'http://localhost:8080'): Recorrido => ({
+  nombre: 'Iniciar sesión',
+  origen,
+  pasos: [
+    { tipo: 'ir', ruta: '/login' },
+    { tipo: 'escribir', campo: 'correo', valor: { texto: 'demo@local.test' } },
+    { tipo: 'escribir', campo: 'clave', valor: { texto: 'Secreta99' } },
+    { tipo: 'pulsar', objetivo: 'Entrar' },
+  ],
+});
+
+beforeEach(async () => {
+  base = await mkdtemp(path.join(tmpdir(), 'wc-rec-base-'));
+  proyecto = await mkdtemp(path.join(tmpdir(), 'wc-rec-proj-'));
+});
+afterEach(async () => {
+  await rm(base, { recursive: true, force: true });
+  await rm(proyecto, { recursive: true, force: true });
+});
+
+describe('ServicioRecorridos', () => {
+  it('guarda un recorrido como .md sin la credencial en claro y la mete en el almacén', async () => {
+    const { svc, secretos } = montar();
+    await svc.guardar('s1', recLogin());
+    const md = await readFile(
+      path.join(proyecto, '.wolfcore', 'recorridos', 'iniciar-sesion.md'),
+      'utf8',
+    );
+    expect(md).not.toContain('Secreta99');
+    expect(md).toContain('con el secreto');
+    expect([...secretos.values()]).toContain('Secreta99');
+  });
+
+  it('lista y lee lo que guardó', async () => {
+    const { svc } = montar();
+    await svc.guardar('s1', recLogin());
+    const lista = await svc.listar('s1');
+    expect(lista).toEqual([{ nombre: 'Iniciar sesión', pasos: 4 }]);
+    const r = await svc.leer('s1', 'Iniciar sesión');
+    const paso = r.pasos[2]!;
+    expect(paso.tipo).toBe('escribir');
+    // Tras guardar, la credencial quedó como referencia a secreto, no como texto.
+    if (paso.tipo === 'escribir')
+      expect(paso.valor).toEqual({ secreto: 'recorrido:s1:iniciar-sesion:clave' });
+  });
+
+  it('rechaza guardar un recorrido con origen externo (QA 2)', async () => {
+    const { svc } = montar();
+    await expect(svc.guardar('s1', recLogin('https://evil.example.com'))).rejects.toBeInstanceOf(
+      ErrorWolf,
+    );
+  });
+
+  it('corre un recorrido: resuelve el secreto, captura por paso, emite eventos y guarda el resultado', async () => {
+    const { svc, eventos, nav } = montar();
+    await svc.guardar('s1', recLogin());
+    const res = await svc.correr('s1', 'Iniciar sesión');
+    expect(res.ok).toBe(true);
+    expect(res.pasos).toHaveLength(4);
+    // El secreto se resolvió y llegó al navegador, pero no al resultado.
+    expect(nav.escrito).toContainEqual({ campo: 'clave', valor: 'Secreta99' });
+    expect(JSON.stringify(res)).not.toContain('Secreta99');
+    expect(nav.cerrado).toBe(true);
+    expect(eventos.filter((e) => e.fase === 'paso')).toHaveLength(4);
+    expect(eventos.some((e) => e.fase === 'fin')).toBe(true);
+    const guardado = await svc.estado('s1');
+    expect(guardado.ultimo?.ok).toBe(true);
+  });
+
+  it('borra el recorrido y sus secretos', async () => {
+    const { svc, secretos } = montar();
+    await svc.guardar('s1', recLogin());
+    expect(secretos.size).toBe(1);
+    await svc.borrar('s1', 'Iniciar sesión');
+    expect(await svc.listar('s1')).toEqual([]);
+    expect(secretos.size).toBe(0);
+  });
+
+  it('borrarCapturas quita las referencias de captura del informe', async () => {
+    const { svc } = montar();
+    await svc.guardar('s1', recLogin());
+    await svc.correr('s1', 'Iniciar sesión');
+    await svc.borrarCapturas('s1');
+    const est = await svc.estado('s1');
+    expect(est.ultimo?.pasos.every((p) => p.captura === undefined)).toBe(true);
+  });
+});

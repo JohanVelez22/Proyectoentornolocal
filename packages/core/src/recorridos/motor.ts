@@ -1,5 +1,11 @@
 import { origenPermitido } from './origen';
-import { esCampoSensible, type Paso, type Recorrido } from './tipos';
+import {
+  esCampoSensible,
+  type Paso,
+  type Recorrido,
+  type ResultadoPaso,
+  type ResultadoRecorrido,
+} from './tipos';
 
 /**
  * Motor de reproducción de un recorrido. Es lógica pura del núcleo: conduce un navegador a través
@@ -32,26 +38,6 @@ export interface NavegadorRecorrido {
    * (nombres/selectores de campos sensibles) para que no se vea ningún valor de credencial.
    */
   captura(destino: string, enmascarar: string[]): Promise<void>;
-}
-
-export interface ResultadoPaso {
-  indice: number;
-  paso: Paso;
-  ok: boolean;
-  motivo?: string;
-  comoArreglar?: string;
-  captura?: string;
-  ms: number;
-}
-
-export interface ResultadoRecorrido {
-  nombre: string;
-  ok: boolean;
-  pasos: ResultadoPaso[];
-  /** Índice (0-based) del primer paso que falló, si lo hubo. */
-  fallo?: number;
-  /** Motivo por el que no se corrió nada (p. ej. origen externo). */
-  rechazo?: string;
 }
 
 export interface EntradaMotor {
@@ -217,3 +203,9 @@ export async function reproducir(e: EntradaMotor): Promise<ResultadoRecorrido> {
     ...(fallo !== undefined ? { fallo } : {}),
   };
 }
+
+/** Evento que el servicio emite al renderer durante una reproducción. */
+export type EventoRecorrido =
+  | { sitioId: string; nombre: string; fase: 'paso'; paso: ResultadoPaso }
+  | { sitioId: string; nombre: string; fase: 'fin'; resultado: ResultadoRecorrido }
+  | { sitioId: string; nombre: string; fase: 'rechazo'; motivo: string };

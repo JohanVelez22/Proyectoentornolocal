@@ -938,6 +938,14 @@ export const id: TextosParciales = {
       'auditoria.en_curso':
         'Sudah ada audit yang sedang berlangsung: tunggu hingga selesai atau batalkan.',
       'auditoria.sin_sitio': 'Proyek yang akan diaudit tidak ditemukan.',
+      'recorridos.sin_sitio': 'Proyek penelusuran tidak ditemukan.',
+      'recorridos.sin_recorrido': 'Penelusuran tidak ditemukan.',
+      'recorridos.invalido': 'Penelusuran tidak valid.',
+      'recorridos.origen_externo':
+        'Penelusuran hanya dapat dijalankan pada situs lokal, bukan situs eksternal.',
+      'recorridos.en_curso':
+        'Sudah ada penelusuran yang berjalan: tunggu hingga selesai atau batalkan.',
+      'recorridos.sin_navegador': 'Browser penelusuran belum siap.',
       'auditoria.base_sistema': 'Basis data sistem tidak diaudit: pilih basis data proyek.',
       'auditoria.esquema_invalido': 'Skema tidak ada di basis data tersebut.',
       'auditoria.fila_cambio': 'Akun berubah sementara itu: tidak diatur ulang. Coba lagi.',

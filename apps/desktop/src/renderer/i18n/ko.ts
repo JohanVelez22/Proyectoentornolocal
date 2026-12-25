@@ -928,6 +928,12 @@ export const ko: TextosParciales = {
       'auditoria.en_curso':
         '이미 진행 중인 감사가 있습니다. 완료될 때까지 기다리거나 취소하십시오.',
       'auditoria.sin_sitio': '감사할 프로젝트를 찾을 수 없습니다.',
+      'recorridos.sin_sitio': '워크스루 프로젝트를 찾을 수 없습니다.',
+      'recorridos.sin_recorrido': '워크스루를 찾을 수 없습니다.',
+      'recorridos.invalido': '워크스루가 유효하지 않습니다.',
+      'recorridos.origen_externo': '워크스루는 외부가 아닌 로컬 사이트에서만 실행할 수 있습니다.',
+      'recorridos.en_curso': '이미 워크스루가 실행 중입니다. 완료될 때까지 기다리거나 취소하세요.',
+      'recorridos.sin_navegador': '워크스루 브라우저가 아직 준비되지 않았습니다.',
       'auditoria.base_sistema':
         '시스템 데이터베이스는 감사할 수 없습니다. 프로젝트 데이터베이스를 선택하십시오.',
       'auditoria.esquema_invalido': '해당 데이터베이스에 스키마가 존재하지 않습니다.',

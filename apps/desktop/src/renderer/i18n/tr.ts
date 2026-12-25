@@ -923,6 +923,13 @@ export const tr: TextosParciales = {
       'auditoria.usuario_invalido': 'Kullanıcı adı 1 ile 256 karakter arasında olmalıdır.',
       'auditoria.en_curso': 'Zaten bir denetim sürüyor: bitmesini bekleyin veya iptal edin.',
       'auditoria.sin_sitio': 'Denetlenecek proje bulunamadı.',
+      'recorridos.sin_sitio': 'Gezinti projesi bulunamadı.',
+      'recorridos.sin_recorrido': 'Gezinti bulunamadı.',
+      'recorridos.invalido': 'Gezinti geçerli değil.',
+      'recorridos.origen_externo':
+        'Bir gezinti yalnızca yerel bir sitede çalışabilir, harici bir sitede değil.',
+      'recorridos.en_curso': 'Zaten çalışan bir gezinti var: bitmesini bekleyin veya iptal edin.',
+      'recorridos.sin_navegador': 'Gezinti tarayıcısı henüz hazır değil.',
       'auditoria.base_sistema': 'Sistem veritabanı denetlenmez: bir proje veritabanı seçin.',
       'auditoria.esquema_invalido': 'Şema bu veritabanında mevcut değil.',
       'auditoria.fila_cambio': 'Hesap bu sırada değişti: sıfırlanmadı. Tekrar deneyin.',

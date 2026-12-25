@@ -439,6 +439,20 @@ export class Rutas {
     }
     return path.join(this.base, 'run', 'auditoria', sitioId);
   }
+  /** Último resultado de los recorridos de un sitio: run/recorridos/<id>.json (id validado). */
+  resultadoRecorridos(sitioId: string): string {
+    if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/.test(sitioId)) {
+      throw new Error(`Id de sitio no válido: ${sitioId}`);
+    }
+    return path.join(this.base, 'run', 'recorridos', `${sitioId}.json`);
+  }
+  /** Carpeta de las capturas de los recorridos de un sitio: run/recorridos/<id>/ (id validado). */
+  capturasRecorridos(sitioId: string): string {
+    if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/.test(sitioId)) {
+      throw new Error(`Id de sitio no válido: ${sitioId}`);
+    }
+    return path.join(this.base, 'run', 'recorridos', sitioId);
+  }
   /** `.wsb` de Windows Sandbox de un sitio (G5c): run/sandbox/<id>.wsb (id validado). */
   sandboxWsb(sitioId: string): string {
     if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/.test(sitioId)) {

@@ -927,6 +927,13 @@ export const uk: TextosParciales = {
       'auditoria.usuario_invalido': "Ім'я користувача має містити від 1 до 256 символів.",
       'auditoria.en_curso': 'Аудит уже триває: дочекайтеся завершення або скасуйте його.',
       'auditoria.sin_sitio': 'Проєкт для аудиту не знайдено.',
+      'recorridos.sin_sitio': 'Проєкт сценарію не знайдено.',
+      'recorridos.sin_recorrido': 'Сценарій не знайдено.',
+      'recorridos.invalido': 'Сценарій недійсний.',
+      'recorridos.origen_externo':
+        'Сценарій можна запускати лише на локальному сайті, не на зовнішньому.',
+      'recorridos.en_curso': 'Сценарій уже виконується: зачекайте завершення або скасуйте його.',
+      'recorridos.sin_navegador': 'Браузер сценаріїв ще не готовий.',
       'auditoria.base_sistema': 'Системна база не підлягає аудиту: оберіть базу проєкту.',
       'auditoria.esquema_invalido': 'Схема не існує в цій базі.',
       'auditoria.fila_cambio':

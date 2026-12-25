@@ -967,6 +967,14 @@ export const ja: TextosParciales = {
       'auditoria.usuario_invalido': 'ユーザー名は 1〜256 文字で入力してください。',
       'auditoria.en_curso': '別の監査が進行中です。完了を待つかキャンセルしてください。',
       'auditoria.sin_sitio': '監査するプロジェクトが見つかりませんでした。',
+      'recorridos.sin_sitio': 'ウォークスルーのプロジェクトが見つかりません。',
+      'recorridos.sin_recorrido': 'ウォークスルーが見つかりません。',
+      'recorridos.invalido': 'ウォークスルーが無効です。',
+      'recorridos.origen_externo':
+        'ウォークスルーはローカルサイトに対してのみ実行できます。外部サイトには実行できません。',
+      'recorridos.en_curso':
+        'すでにウォークスルーが実行中です。終了を待つかキャンセルしてください。',
+      'recorridos.sin_navegador': 'ウォークスルー用のブラウザーがまだ準備できていません。',
       'auditoria.base_sistema':
         'システムデータベースは監査できません。プロジェクトのデータベースを選択してください。',
       'auditoria.esquema_invalido': 'そのデータベースに該当するスキーマは存在しません。',

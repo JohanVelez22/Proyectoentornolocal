@@ -997,6 +997,14 @@ export const de: TextosParciales = {
       'auditoria.en_curso':
         'Eine Prüfung läuft bereits: Warten Sie auf den Abschluss oder brechen Sie sie ab.',
       'auditoria.sin_sitio': 'Das zu prüfende Projekt wurde nicht gefunden.',
+      'recorridos.sin_sitio': 'Das Projekt des Durchlaufs wurde nicht gefunden.',
+      'recorridos.sin_recorrido': 'Der Durchlauf wurde nicht gefunden.',
+      'recorridos.invalido': 'Der Durchlauf ist ungültig.',
+      'recorridos.origen_externo':
+        'Ein Durchlauf kann nur gegen eine lokale Site laufen, nicht gegen eine externe.',
+      'recorridos.en_curso':
+        'Es läuft bereits ein Durchlauf: Warten Sie, bis er fertig ist, oder brechen Sie ihn ab.',
+      'recorridos.sin_navegador': 'Der Durchlauf-Browser ist noch nicht bereit.',
       'auditoria.base_sistema':
         'Eine Systemdatenbank wird nicht geprüft: Wählen Sie eine Projektdatenbank.',
       'auditoria.esquema_invalido': 'Das Schema existiert in dieser Datenbank nicht.',

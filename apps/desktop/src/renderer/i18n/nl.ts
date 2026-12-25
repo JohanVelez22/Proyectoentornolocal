@@ -973,6 +973,13 @@ export const nl: TextosParciales = {
       'auditoria.usuario_invalido': 'De gebruikersnaam moet tussen 1 en 256 tekens lang zijn.',
       'auditoria.en_curso': 'Er loopt al een audit: wacht tot deze is voltooid of annuleer deze.',
       'auditoria.sin_sitio': 'Het te controleren project is niet gevonden.',
+      'recorridos.sin_sitio': 'Het project van de doorloop is niet gevonden.',
+      'recorridos.sin_recorrido': 'De doorloop is niet gevonden.',
+      'recorridos.invalido': 'De doorloop is niet geldig.',
+      'recorridos.origen_externo':
+        'Een doorloop kan alleen op een lokale site draaien, niet op een externe.',
+      'recorridos.en_curso': 'Er loopt al een doorloop: wacht tot die klaar is of annuleer hem.',
+      'recorridos.sin_navegador': 'De doorloopbrowser is nog niet gereed.',
       'auditoria.base_sistema':
         'Een systeemdatabase wordt niet geaudit: kies de database van een project.',
       'auditoria.esquema_invalido': 'Het schema bestaat niet in die database.',
