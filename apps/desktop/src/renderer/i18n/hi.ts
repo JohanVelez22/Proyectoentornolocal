@@ -104,6 +104,7 @@ export const hi: TextosParciales = {
       'sintaxis.falta_llave': '«}» गायब है',
     },
     codigos: {
+      ...r28Hi.codigos,
       'sitios.servidor_web_invalido': 'Nginx या Apache चुनें।',
       'sitios.servidor_web_tipo':
         'इस प्रकार का प्रोजेक्ट Apache से नहीं परोसा जा सकता: केवल PHP और स्टैटिक साइटें।',

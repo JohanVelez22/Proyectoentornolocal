@@ -234,6 +234,8 @@ export type {
   RevisionImportado,
   ParImportado,
   DatosCrearTunel,
+  DatosConfirmarActivar,
+  DatosConfirmarBorrar,
   DepsServicioWireguard,
 } from './herramientas/wireguardServicio';
 export { ServicioWireguard } from './herramientas/wireguardServicio';
@@ -458,6 +460,13 @@ export * from './herramientas/diffCarpetas';
 export * from './herramientas/diffCarpetasServicio';
 export * from './herramientas/usoDisco';
 export * from './herramientas/usoDiscoServicio';
+export {
+  ServicioArchivosLocales,
+  nombreLocalValido,
+  rutaLocalValida,
+  type CarpetaLocal,
+  type EntradaLocal,
+} from './archivosLocales/servicio';
 export * from './compartir/compartir';
 export {
   CompartirFtp,

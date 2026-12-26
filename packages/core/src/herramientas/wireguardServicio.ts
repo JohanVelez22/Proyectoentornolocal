@@ -5,7 +5,8 @@
  * renderer. La activación real (servicio de Windows, con administrador) la hace la capa de escritorio
  * leyendo el `.conf` directamente; este servicio nunca envía la clave privada hacia la interfaz.
  */
-import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { access, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { ErrorWolf } from '../errores';
 import { protegerCarpetaPrivada } from '../plataforma/protegerCarpeta';
 import type { ResultadoEscritura } from '../plataforma/tipos';
 import type { Rutas } from '../rutas';
@@ -75,6 +76,22 @@ export interface DetalleTunel {
   pares: { publicKey: string; endpoint?: string; allowedIPs: string[] }[];
 }
 
+/**
+ * Datos que MAIN lee del `.conf` EN DISCO (nunca del renderer) para que el diálogo nativo de
+ * activación nombre el túnel y su destino antes del permiso de administrador.
+ */
+export interface DatosConfirmarActivar {
+  nombre: string;
+  endpoint?: string;
+  allowedIPs: string[];
+}
+
+/** Datos del diálogo nativo de borrado: avisa si el túnel está activo (borrar destruye la privada). */
+export interface DatosConfirmarBorrar {
+  nombre: string;
+  activo: boolean;
+}
+
 export interface DepsServicioWireguard {
   rutas: Rutas;
   /** Restringe la carpeta por ACL (Windows); en pruebas se inyecta un doble que no toca el sistema. */
@@ -83,6 +100,8 @@ export interface DepsServicioWireguard {
   activarPlataforma?: (conf: string) => Promise<ResultadoEscritura>;
   desactivarPlataforma?: (nombre: string) => Promise<ResultadoEscritura>;
   estadoPlataforma?: (nombre: string) => Promise<'activo' | 'inactivo' | 'ausente'>;
+  /** Envía el `.conf` a la papelera (borrar destruye la privada: nunca borrado duro si se puede). */
+  aPapelera?: (ruta: string) => Promise<boolean>;
 }
 
 export class ServicioWireguard {
@@ -93,6 +112,15 @@ export class ServicioWireguard {
   private readonly estadoPlataforma?: (
     nombre: string,
   ) => Promise<'activo' | 'inactivo' | 'ausente'>;
+  private readonly aPapelera?: (ruta: string) => Promise<boolean>;
+
+  /**
+   * Confirmaciones NATIVAS (proceso principal), al margen del renderer: defensa en profundidad para
+   * que un renderer comprometido no active ni borre túneles llamando al IPC directamente. Sin ellas,
+   * activar y borrar FALLAN CERRADO.
+   */
+  private confirmarActivarFn?: (d: DatosConfirmarActivar) => Promise<boolean>;
+  private confirmarBorrarFn?: (d: DatosConfirmarBorrar) => Promise<boolean>;
 
   constructor(d: DepsServicioWireguard) {
     this.rutas = d.rutas;
@@ -100,6 +128,27 @@ export class ServicioWireguard {
     this.activarPlataforma = d.activarPlataforma;
     this.desactivarPlataforma = d.desactivarPlataforma;
     this.estadoPlataforma = d.estadoPlataforma;
+    this.aPapelera = d.aPapelera;
+  }
+
+  /** La capa de escritorio pone aquí el diálogo nativo que confirma la activación antes del UAC. */
+  fijarConfirmadorActivar(fn: (d: DatosConfirmarActivar) => Promise<boolean>): void {
+    this.confirmarActivarFn = fn;
+  }
+
+  /** La capa de escritorio pone aquí el diálogo nativo que confirma el borrado de un túnel. */
+  fijarConfirmadorBorrar(fn: (d: DatosConfirmarBorrar) => Promise<boolean>): void {
+    this.confirmarBorrarFn = fn;
+  }
+
+  /** `true` si ya hay un `.conf` guardado con ese nombre. */
+  private async existe(nombre: string): Promise<boolean> {
+    try {
+      await access(this.rutas.wireguardConf(nombre));
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   /**
@@ -108,6 +157,11 @@ export class ServicioWireguard {
    * derivada + privada enmascarada).
    */
   async crear(d: DatosCrearTunel): Promise<DetalleTunel | null> {
+    if (!nombreTunelWgValido(d.nombre)) throw new Error('Nombre de túnel no válido');
+    if (await this.existe(d.nombre))
+      throw new ErrorWolf('wireguard.ya_existe', 'Ya hay un túnel con ese nombre.', {
+        nombre: d.nombre,
+      });
     const par = generarParDeClaves();
     const conf: ConfWireGuard = {
       interfaz: {
@@ -160,14 +214,23 @@ export class ServicioWireguard {
    * no es válido. Devuelve el detalle del túnel guardado (privada enmascarada).
    */
   async importar(nombre: string, texto: string): Promise<DetalleTunel | null> {
+    if (!nombreTunelWgValido(nombre)) throw new Error('Nombre de túnel no válido');
+    if (await this.existe(nombre))
+      throw new ErrorWolf('wireguard.ya_existe', 'Ya hay un túnel con ese nombre.', { nombre });
     const r = parsearConf(texto);
     if (!r.ok || !r.conf) throw new Error(r.errores[0] ?? 'La configuración no es válida');
     await this.guardar(nombre, r.conf);
     return this.detalle(nombre);
   }
 
-  /** Activa el túnel (servicio de Windows, con administrador). Lee el `.conf` directamente. */
+  /**
+   * Activa el túnel (servicio de Windows, con administrador). Antes del UAC exige una confirmación
+   * NATIVA en el proceso principal que nombra el túnel y su destino, leídos del `.conf` EN DISCO (no
+   * del renderer). Sin confirmador, o si se rechaza, no se toca nada: defensa en profundidad para
+   * que un renderer comprometido no active túneles llamando al IPC directamente.
+   */
   async activar(nombre: string): Promise<ResultadoEscritura> {
+    if (!nombreTunelWgValido(nombre)) throw new Error('Nombre de túnel no válido');
     if (!this.activarPlataforma) {
       return {
         ok: false,
@@ -175,6 +238,18 @@ export class ServicioWireguard {
         detalle: 'La activación de WireGuard solo está disponible en Windows.',
       };
     }
+    // El destino sale del `.conf` en disco, nunca de la ventana.
+    const det = await this.detalle(nombre);
+    if (!det) return { ok: false, motivo: 'error', detalle: 'El túnel ya no está.' };
+    // Falla cerrado: sin diálogo nativo no se activa.
+    if (!this.confirmarActivarFn)
+      return { ok: false, motivo: 'denegado', detalle: 'Falta la confirmación de activación.' };
+    const permitido = await this.confirmarActivarFn({
+      nombre,
+      endpoint: det.pares[0]?.endpoint,
+      allowedIPs: det.pares.flatMap((p) => p.allowedIPs),
+    });
+    if (!permitido) return { ok: false, motivo: 'cancelado' };
     return this.activarPlataforma(this.rutaConf(nombre));
   }
 
@@ -277,10 +352,30 @@ export class ServicioWireguard {
     };
   }
 
-  /** Borra un túnel guardado. */
+  /**
+   * Borra un túnel guardado. Borrar el `.conf` DESTRUYE la clave privada y no se puede recuperar, así
+   * que exige una confirmación NATIVA (que avisa si el túnel está activo) y envía el archivo a la
+   * PAPELERA en vez de borrarlo de golpe. Sin confirmador falla cerrado; si se rechaza, no borra.
+   */
   async borrar(nombre: string): Promise<void> {
     if (!nombreTunelWgValido(nombre)) throw new Error('Nombre de túnel no válido');
-    await rm(this.rutas.wireguardConf(nombre), { force: true });
+    const ruta = this.rutas.wireguardConf(nombre);
+    if (!(await this.existe(nombre))) return;
+    const activo = this.estadoPlataforma
+      ? (await this.estadoPlataforma(nombre)) === 'activo'
+      : false;
+    if (!this.confirmarBorrarFn)
+      throw new ErrorWolf('wireguard.sin_confirmacion', 'Falta la confirmación para borrar.');
+    const permitido = await this.confirmarBorrarFn({ nombre, activo });
+    if (!permitido) return;
+    // A la papelera (recuperable) si la plataforma la ofrece; si no, borrado directo.
+    if (this.aPapelera) {
+      const movido = await this.aPapelera(ruta);
+      if (!movido)
+        throw new ErrorWolf('wireguard.no_borrado', 'No se pudo enviar el túnel a la papelera.');
+    } else {
+      await rm(ruta, { force: true });
+    }
   }
 
   /** Ruta del `.conf` en disco; solo para la capa de escritorio (activación con administrador). */

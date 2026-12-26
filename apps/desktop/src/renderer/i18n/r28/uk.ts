@@ -82,6 +82,22 @@ export const r28Uk: TextosR28 = {
     errorDesactivar: 'Не вдалося вимкнути тунель.',
     noCopiado: 'Не вдалося скопіювати.',
   },
+  codigos: {
+    'archivos.ruta_invalida': 'That path is not valid.',
+    'archivos.nombre_invalido':
+      'That name is not valid: do not use folder separators or special characters.',
+    'archivos.no_existe': 'That is no longer here: read the folder again.',
+    'archivos.no_carpeta': 'That is not a folder.',
+    'archivos.sin_permiso': 'You do not have permission for that.',
+    'archivos.disco_lleno': 'There is no space left on the disk.',
+    'archivos.fallo': 'The file operation could not be completed.',
+    'archivos.ya_existe': 'There is already something named «{nombre}».',
+    'archivos.sin_confirmar': 'The deletion needs to be confirmed.',
+    'archivos.no_borrado': 'It could not be sent to the Recycle Bin.',
+    'wireguard.ya_existe': 'There is already a tunnel named «{nombre}».',
+    'wireguard.sin_confirmacion': 'The action needs to be confirmed.',
+    'wireguard.no_borrado': 'The tunnel could not be sent to the Recycle Bin.',
+  },
   ficha: {
     nombre: 'WireGuard (VPN)',
     descripcion: 'Створення або імпорт тунелів WireGuard і їх увімкнення як служби Windows.',

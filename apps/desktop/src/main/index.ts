@@ -109,6 +109,7 @@ import { instalarPermisosPrincipal } from './permisosPrincipal';
 import { prepararRevision } from './revisionElectron';
 import { prepararCapturaAuditoria } from './capturaAuditoriaElectron';
 import { prepararRecorridos } from './recorridosElectron';
+import { prepararWireguard } from './wireguardElectron';
 import { crearVistaViva } from './vistaViva';
 import { crearUrlPropia, urlRendererDev } from './urlPropia';
 import { crearEjecutorDiffUtilityProcess } from './diffProceso';
@@ -1196,6 +1197,10 @@ if (errorCarpetaDatos !== null) {
     prepararCapturaAuditoria(n); // captura de evidencia de «Auditar seguridad» (R20)
     // navegador, almacén y confirmación nativa de «Probar con IA» (R26)
     prepararRecorridos(n, secretos, {
+      textos: () => textosMain(idioma),
+      ventana: () => ventana,
+    });
+    prepararWireguard(n, {
       textos: () => textosMain(idioma),
       ventana: () => ventana,
     });

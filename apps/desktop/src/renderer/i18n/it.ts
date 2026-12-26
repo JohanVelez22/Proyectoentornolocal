@@ -105,6 +105,7 @@ export const it: TextosParciales = {
       'sintaxis.falta_llave': 'manca una «}»',
     },
     codigos: {
+      ...r28It.codigos,
       'sitios.servidor_web_invalido': 'Scegli Nginx o Apache.',
       'sitios.servidor_web_tipo':
         'Questo tipo di progetto non può essere servito da Apache: solo PHP e statici.',

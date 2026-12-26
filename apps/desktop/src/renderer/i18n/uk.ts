@@ -108,6 +108,7 @@ export const uk: TextosParciales = {
       'sintaxis.falta_llave': 'бракує «}»',
     },
     codigos: {
+      ...r28Uk.codigos,
       'sitios.servidor_web_invalido': 'Виберіть Nginx або Apache.',
       'sitios.servidor_web_tipo':
         'Цей тип проєкту не можна обслуговувати через Apache: лише PHP і статичні сайти.',

@@ -104,6 +104,7 @@ export const ko: TextosParciales = {
       'sintaxis.falta_llave': '"}"가 누락되었습니다',
     },
     codigos: {
+      ...r28Ko.codigos,
       'sitios.servidor_web_invalido': 'Nginx 또는 Apache를 선택하세요.',
       'sitios.servidor_web_tipo':
         '이 유형의 프로젝트는 Apache로 제공할 수 없습니다. PHP와 정적 사이트만 가능합니다.',

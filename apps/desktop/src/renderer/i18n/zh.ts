@@ -104,6 +104,7 @@ export const zh: TextosParciales = {
       'sintaxis.falta_llave': '缺少“}”',
     },
     codigos: {
+      ...r28Zh.codigos,
       'sitios.servidor_web_invalido': '请选择 Nginx 或 Apache。',
       'sitios.servidor_web_tipo': '此类项目无法由 Apache 提供：仅限 PHP 和静态站点。',
       'sitios.servidor_web_sin_confirmar': '请确认更换站点的 Web 服务器。',

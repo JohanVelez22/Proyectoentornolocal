@@ -171,6 +171,7 @@ export const pt: Textos = {
       ...p11dPt.codigos,
       ...r20Pt.codigos,
       ...r21Pt.codigos,
+      ...r28Pt.codigos,
       ...piezasTerminalPt.codigos,
       ...instalacionesPt.codigos,
       ...exportarProyectoPt.codigos,

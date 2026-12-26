@@ -21,6 +21,7 @@ import type {
   ConsolaDisponible,
   Grabacion,
   CarpetaRemota,
+  CarpetaLocal,
   HostGuardado,
   PantallaEscritorio,
   ResultadoEscritorio,
@@ -4902,6 +4903,18 @@ export interface ApiEntorno {
     /** Borra el túnel guardado. */
     borrar(nombre: string): Promise<void>;
   };
+  archivosLocales: {
+    /** Unidades del equipo (letras en Windows), para la vista de unidades del panel local. */
+    unidades(): Promise<UnidadDisco[]>;
+    /** Lista una carpeta local (o la del usuario si `ruta` es null). Carpetas primero, con tope. */
+    listar(ruta: string | null): Promise<CarpetaLocal>;
+    /** Crea una carpeta nueva dentro de otra. */
+    crearCarpeta(carpeta: string, nombre: string): Promise<void>;
+    /** Renombra un archivo o carpeta dentro de su misma carpeta. */
+    renombrar(ruta: string, nombre: string): Promise<void>;
+    /** Envía a la papelera del sistema (nunca borrado duro); exige confirmación. */
+    borrar(ruta: string, confirmado: boolean): Promise<void>;
+  };
   compartir: {
     /**
      * Elige con el diálogo nativo lo que se va a compartir (una carpeta o un archivo); la ruta solo
@@ -6338,6 +6351,11 @@ export const RUTAS_IPC = [
   'wireguard.activar',
   'wireguard.desactivar',
   'wireguard.borrar',
+  'archivosLocales.unidades',
+  'archivosLocales.listar',
+  'archivosLocales.crearCarpeta',
+  'archivosLocales.renombrar',
+  'archivosLocales.borrar',
   'clavesSsh.estado',
   'clavesSsh.crear',
   'crearScripts.estado',

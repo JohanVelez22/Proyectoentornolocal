@@ -104,6 +104,7 @@ export const id: TextosParciales = {
       'sintaxis.falta_llave': 'kurang «}»',
     },
     codigos: {
+      ...r28Id.codigos,
       'sitios.servidor_web_invalido': 'Pilih Nginx atau Apache.',
       'sitios.servidor_web_tipo':
         'Jenis proyek ini tidak dapat disajikan oleh Apache: hanya PHP dan situs statis.',

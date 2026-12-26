@@ -1553,6 +1553,13 @@ const api: ApiEntorno = {
     desactivar: (nombre) => invocar('wireguard.desactivar', nombre),
     borrar: (nombre) => invocar('wireguard.borrar', nombre),
   },
+  archivosLocales: {
+    unidades: () => invocar('archivosLocales.unidades'),
+    listar: (ruta) => invocar('archivosLocales.listar', ruta),
+    crearCarpeta: (carpeta, nombre) => invocar('archivosLocales.crearCarpeta', carpeta, nombre),
+    renombrar: (ruta, nombre) => invocar('archivosLocales.renombrar', ruta, nombre),
+    borrar: (ruta, confirmado) => invocar('archivosLocales.borrar', ruta, confirmado),
+  },
   compartir: {
     elegir: (tipo) => invocar('compartir.elegir', tipo),
     vista: (ruta, modo) => invocar('compartir.vista', ruta, modo),

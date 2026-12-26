@@ -83,11 +83,22 @@ describe('ServicioWireguard', () => {
     expect(lista[0]?.tienePrivada).toBe(true);
   });
 
-  it('borrar quita el túnel', async () => {
-    const s = new ServicioWireguard({ rutas, proteger });
+  it('borrar quita el túnel (con confirmación y a la papelera)', async () => {
+    const enPapelera: string[] = [];
+    const s = new ServicioWireguard({
+      rutas,
+      proteger,
+      aPapelera: async (r) => {
+        enPapelera.push(r);
+        await rm(r, { force: true });
+        return true;
+      },
+    });
+    s.fijarConfirmadorBorrar(async () => true);
     const { privada } = generarParDeClaves();
     await s.guardar('casa', confDe(privada));
     await s.borrar('casa');
+    expect(enPapelera).toEqual([rutas.wireguardConf('casa')]);
     expect(await s.listar()).toEqual([]);
     expect(await s.detalle('casa')).toBeNull();
   });
@@ -163,6 +174,7 @@ describe('ServicioWireguard', () => {
       desactivarPlataforma,
       estadoPlataforma,
     });
+    s.fijarConfirmadorActivar(async () => true);
     const { privada } = generarParDeClaves();
     await s.guardar('casa', confDe(privada));
     expect(await s.activar('casa')).toEqual({ ok: true });
@@ -174,5 +186,105 @@ describe('ServicioWireguard', () => {
     const sinPlat = new ServicioWireguard({ rutas, proteger });
     expect((await sinPlat.activar('casa')).ok).toBe(false);
     expect(await sinPlat.estado('casa')).toBe('ausente');
+  });
+
+  describe('defensa en profundidad (confirmación nativa en main)', () => {
+    it('activar SIN confirmador no llama al script elevado (falla cerrado)', async () => {
+      const activarPlataforma = vi.fn(async () => ({ ok: true }) as const);
+      const s = new ServicioWireguard({ rutas, proteger, activarPlataforma });
+      const { privada } = generarParDeClaves();
+      await s.guardar('casa', confDe(privada));
+      const r = await s.activar('casa');
+      expect(r.ok).toBe(false);
+      expect(activarPlataforma).not.toHaveBeenCalled();
+    });
+
+    it('activar con confirmador=false no llama al script elevado y queda cancelado', async () => {
+      const activarPlataforma = vi.fn(async () => ({ ok: true }) as const);
+      const s = new ServicioWireguard({ rutas, proteger, activarPlataforma });
+      s.fijarConfirmadorActivar(async () => false);
+      const { privada } = generarParDeClaves();
+      await s.guardar('casa', confDe(privada));
+      const r = await s.activar('casa');
+      expect(r).toEqual({ ok: false, motivo: 'cancelado' });
+      expect(activarPlataforma).not.toHaveBeenCalled();
+    });
+
+    it('el confirmador de activación recibe el destino leído del .conf en disco', async () => {
+      const activarPlataforma = vi.fn(async () => ({ ok: true }) as const);
+      const s = new ServicioWireguard({ rutas, proteger, activarPlataforma });
+      let visto: { nombre: string; endpoint?: string; allowedIPs: string[] } | null = null;
+      s.fijarConfirmadorActivar(async (d) => {
+        visto = d;
+        return true;
+      });
+      const { privada } = generarParDeClaves();
+      await s.guardar('casa', confDe(privada));
+      await s.activar('casa');
+      expect(visto).toEqual({
+        nombre: 'casa',
+        endpoint: 'vpn.ejemplo.com:51820',
+        allowedIPs: ['0.0.0.0/0'],
+      });
+    });
+
+    it('borrar SIN confirmador no borra el .conf (falla cerrado)', async () => {
+      const aPapelera = vi.fn(async () => true);
+      const s = new ServicioWireguard({ rutas, proteger, aPapelera });
+      const { privada } = generarParDeClaves();
+      await s.guardar('casa', confDe(privada));
+      await expect(s.borrar('casa')).rejects.toThrow();
+      expect(aPapelera).not.toHaveBeenCalled();
+      expect(await s.detalle('casa')).not.toBeNull();
+    });
+
+    it('borrar con confirmador=false no envía a la papelera ni borra', async () => {
+      const aPapelera = vi.fn(async () => true);
+      const s = new ServicioWireguard({ rutas, proteger, aPapelera });
+      s.fijarConfirmadorBorrar(async () => false);
+      const { privada } = generarParDeClaves();
+      await s.guardar('casa', confDe(privada));
+      await s.borrar('casa');
+      expect(aPapelera).not.toHaveBeenCalled();
+      expect(await s.detalle('casa')).not.toBeNull();
+    });
+
+    it('el confirmador de borrado sabe si el túnel está activo', async () => {
+      const estadoPlataforma = vi.fn(async () => 'activo' as const);
+      const s = new ServicioWireguard({
+        rutas,
+        proteger,
+        estadoPlataforma,
+        aPapelera: async () => true,
+      });
+      let activoVisto: boolean | null = null;
+      s.fijarConfirmadorBorrar(async (d) => {
+        activoVisto = d.activo;
+        return false;
+      });
+      const { privada } = generarParDeClaves();
+      await s.guardar('casa', confDe(privada));
+      await s.borrar('casa');
+      expect(activoVisto).toBe(true);
+    });
+
+    it('crear con un nombre ya existente no sobrescribe: lanza', async () => {
+      const s = new ServicioWireguard({ rutas, proteger });
+      const base = {
+        nombre: 'casa',
+        address: ['10.0.0.5/32'],
+        peer: { publicKey: PUB, allowedIPs: ['0.0.0.0/0'], endpoint: 'vpn.ejemplo.com:51820' },
+      };
+      await s.crear(base);
+      await expect(s.crear(base)).rejects.toThrow();
+    });
+
+    it('importar con un nombre ya existente no sobrescribe: lanza', async () => {
+      const s = new ServicioWireguard({ rutas, proteger });
+      const { privada } = generarParDeClaves();
+      const texto = `[Interface]\nPrivateKey = ${privada}\nAddress = 10.0.0.2/32\n[Peer]\nPublicKey = ${PUB}\nAllowedIPs = 0.0.0.0/0`;
+      await s.importar('casa', texto);
+      await expect(s.importar('casa', texto)).rejects.toThrow();
+    });
   });
 });

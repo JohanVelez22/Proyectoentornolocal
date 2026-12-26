@@ -166,6 +166,7 @@ export const en: Textos = {
       ...p11dEn.codigos,
       ...r20En.codigos,
       ...r21En.codigos,
+      ...r28En.codigos,
       ...piezasTerminalEn.codigos,
       ...instalacionesEn.codigos,
       ...exportarProyectoEn.codigos,

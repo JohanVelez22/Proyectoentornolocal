@@ -110,6 +110,7 @@ export const pl: TextosParciales = {
       'sintaxis.falta_llave': 'brak znaku „}”',
     },
     codigos: {
+      ...r28Pl.codigos,
       'sitios.servidor_web_invalido': 'Wybierz Nginx lub Apache.',
       'sitios.servidor_web_tipo':
         'Tego typu projektu nie można obsługiwać przez Apache: tylko PHP i strony statyczne.',

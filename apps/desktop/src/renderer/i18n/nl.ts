@@ -106,6 +106,7 @@ export const nl: TextosParciales = {
       'sintaxis.falta_llave': 'er ontbreekt een "}"',
     },
     codigos: {
+      ...r28Nl.codigos,
       'sitios.servidor_web_invalido': 'Kies Nginx of Apache.',
       'sitios.servidor_web_tipo':
         'Dit soort project kan niet door Apache worden geserveerd: alleen PHP en statische sites.',

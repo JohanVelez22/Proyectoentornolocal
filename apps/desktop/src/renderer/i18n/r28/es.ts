@@ -82,6 +82,22 @@ export const r28Es = {
     errorDesactivar: 'No se pudo desactivar el túnel.',
     noCopiado: 'No se pudo copiar.',
   },
+  codigos: {
+    'archivos.ruta_invalida': 'Esa ruta no vale.',
+    'archivos.nombre_invalido':
+      'Ese nombre no vale: no use separadores de carpeta ni caracteres especiales.',
+    'archivos.no_existe': 'Eso ya no está aquí: vuelva a leer la carpeta.',
+    'archivos.no_carpeta': 'Eso no es una carpeta.',
+    'archivos.sin_permiso': 'No tiene permiso para eso.',
+    'archivos.disco_lleno': 'No queda espacio en el disco.',
+    'archivos.fallo': 'No se pudo completar la operación con los archivos.',
+    'archivos.ya_existe': 'Ya hay algo con el nombre «{nombre}».',
+    'archivos.sin_confirmar': 'Falta confirmar el borrado.',
+    'archivos.no_borrado': 'No se pudo enviar a la papelera.',
+    'wireguard.ya_existe': 'Ya hay un túnel con el nombre «{nombre}».',
+    'wireguard.sin_confirmacion': 'Falta confirmar la acción.',
+    'wireguard.no_borrado': 'No se pudo enviar el túnel a la papelera.',
+  },
   ficha: {
     nombre: 'WireGuard (VPN)',
     descripcion: 'Crear o importar túneles WireGuard y activarlos como servicio de Windows.',

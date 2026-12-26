@@ -847,6 +847,7 @@ import { ejecutarDiffEnProceso, type EjecutorDiff } from './herramientas/diffCar
 import { DiffCarpetas } from './herramientas/diffCarpetasServicio';
 import { ejecutarUsoDiscoEnProceso, type EjecutorUsoDisco } from './herramientas/usoDisco';
 import { UsoDisco } from './herramientas/usoDiscoServicio';
+import { ServicioArchivosLocales } from './archivosLocales/servicio';
 import { MiRed, type DepsMiRed } from './miRed/servicio';
 import { ClavesSsh } from './clavesSsh/clavesSsh';
 import { CrearScripts } from './crearScripts/crearScripts';
@@ -1535,6 +1536,7 @@ export class Nucleo {
       activarPlataforma: (conf) => this.plataforma.wireguardActivar(conf),
       desactivarPlataforma: (nombre) => this.plataforma.wireguardDesactivar(nombre),
       estadoPlataforma: (nombre) => this.plataforma.wireguardEstado(nombre),
+      aPapelera: (ruta) => this.plataforma.aPapelera(ruta),
     });
     this.composer = m.composer;
     this.terminal = m.terminal;
@@ -8631,6 +8633,21 @@ export class Nucleo {
       ejecutor: this.ejecutorUsoDisco ?? ejecutarUsoDiscoEnProceso,
       unidades: () => this.plataforma.unidadesLocales(),
       progreso: (p) => this.eventos.emit('disco:progreso', p),
+    }));
+  }
+
+  private archivosLocalesServ?: ServicioArchivosLocales;
+
+  /**
+   * Archivos locales (ronda 1.0.2): el panel izquierdo del gestor de dos paneles. Navega el disco
+   * del usuario; las unidades y la papelera salen de la plataforma. Solo lectura y operaciones
+   * suaves (crear/renombrar/borrar a la papelera), nunca borrado duro.
+   */
+  get archivosLocales(): ServicioArchivosLocales {
+    return (this.archivosLocalesServ ??= new ServicioArchivosLocales({
+      unidadesLocales: () => this.plataforma.unidadesLocales(),
+      aPapelera: (ruta) => this.plataforma.aPapelera(ruta),
+      inicio: () => this.plataforma.carpetaInicio(),
     }));
   }
 

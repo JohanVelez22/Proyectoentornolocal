@@ -47,6 +47,16 @@ const TEXTOS = {
     recProbarConfMensaje:
       'La IA quiere pulsar «{objetivo}», que puede ser una acción destructiva o de envío. ¿Permitirla?',
     recProbarPermitir: 'Permitir',
+    wgActivarTitulo: 'Activar el túnel de WireGuard',
+    wgActivarMensaje:
+      'Se activará «{nombre}» y se conectará a {destino}. Windows pedirá permiso de administrador.',
+    wgActivarSinDestino: 'Se activará «{nombre}». Windows pedirá permiso de administrador.',
+    wgActivarPermitir: 'Activar',
+    wgBorrarTitulo: 'Borrar el túnel',
+    wgBorrarMensaje:
+      'Se enviará «{nombre}» a la papelera. Perderá su clave privada y no se podrá recuperar.',
+    wgBorrarActivo: ' El túnel está activo: conviene desactivarlo antes.',
+    wgBorrarConfirmar: 'Enviar a la papelera',
     sinGuardarTexto: 'El editor de código tiene cambios sin guardar. Si sigue, se pierden.',
     sinGuardarSalir: 'Salir sin guardar',
     sinGuardarSeguir: 'Seguir editando',
@@ -128,6 +138,17 @@ const TEXTOS = {
     recProbarConfMensaje:
       'The AI wants to click "{objetivo}", which may be a destructive or submitting action. Allow it?',
     recProbarPermitir: 'Allow',
+    wgActivarTitulo: 'Activate the WireGuard tunnel',
+    wgActivarMensaje:
+      '«{nombre}» will be activated and will connect to {destino}. Windows will ask for administrator permission.',
+    wgActivarSinDestino:
+      '«{nombre}» will be activated. Windows will ask for administrator permission.',
+    wgActivarPermitir: 'Activate',
+    wgBorrarTitulo: 'Delete the tunnel',
+    wgBorrarMensaje:
+      '«{nombre}» will be sent to the Recycle Bin. Its private key will be lost and cannot be recovered.',
+    wgBorrarActivo: ' The tunnel is active: it is best to deactivate it first.',
+    wgBorrarConfirmar: 'Send to Recycle Bin',
     sinGuardarTexto: 'The code editor has unsaved changes. If you continue, they are lost.',
     sinGuardarSalir: 'Leave without saving',
     sinGuardarSeguir: 'Keep editing',
@@ -208,6 +229,16 @@ const TEXTOS = {
     recProbarConfMensaje:
       'A IA quer clicar em «{objetivo}», que pode ser uma ação destrutiva ou de envio. Autorizar?',
     recProbarPermitir: 'Autorizar',
+    wgActivarTitulo: 'Ativar o túnel do WireGuard',
+    wgActivarMensaje:
+      '«{nombre}» será ativado e se conectará a {destino}. O Windows pedirá permissão de administrador.',
+    wgActivarSinDestino: '«{nombre}» será ativado. O Windows pedirá permissão de administrador.',
+    wgActivarPermitir: 'Ativar',
+    wgBorrarTitulo: 'Excluir o túnel',
+    wgBorrarMensaje:
+      '«{nombre}» será enviado para a lixeira. Perderá a sua chave privada e não poderá ser recuperada.',
+    wgBorrarActivo: ' O túnel está ativo: convém desativá-lo antes.',
+    wgBorrarConfirmar: 'Enviar para a lixeira',
     sinGuardarTexto: 'O editor de código tem alterações não salvas. Se continuar, elas se perdem.',
     sinGuardarSalir: 'Sair sem salvar',
     sinGuardarSeguir: 'Continuar editando',
@@ -288,6 +319,17 @@ const TEXTOS = {
     recProbarConfMensaje:
       'L’IA veut cliquer sur « {objetivo} », qui peut être une action destructive ou d’envoi. Autoriser ?',
     recProbarPermitir: 'Autoriser',
+    wgActivarTitulo: 'Activer le tunnel WireGuard',
+    wgActivarMensaje:
+      '« {nombre} » sera activé et se connectera à {destino}. Windows demandera une autorisation d’administrateur.',
+    wgActivarSinDestino:
+      '« {nombre} » sera activé. Windows demandera une autorisation d’administrateur.',
+    wgActivarPermitir: 'Activer',
+    wgBorrarTitulo: 'Supprimer le tunnel',
+    wgBorrarMensaje:
+      '« {nombre} » sera envoyé à la corbeille. Sa clé privée sera perdue et irrécupérable.',
+    wgBorrarActivo: ' Le tunnel est actif : il vaut mieux le désactiver d’abord.',
+    wgBorrarConfirmar: 'Envoyer à la corbeille',
     sinGuardarTexto:
       'L’éditeur de code contient des modifications non enregistrées. Si vous continuez, elles sont perdues.',
     sinGuardarSalir: 'Quitter sans enregistrer',
@@ -386,6 +428,16 @@ const TEXTOS = {
     recProbarConfMensaje:
       'Die KI möchte auf „{objetivo}" klicken, was eine zerstörerische oder absendende Aktion sein kann. Erlauben?',
     recProbarPermitir: 'Erlauben',
+    wgActivarTitulo: 'WireGuard-Tunnel aktivieren',
+    wgActivarMensaje:
+      '„{nombre}“ wird aktiviert und verbindet sich mit {destino}. Windows fragt nach Administratorrechten.',
+    wgActivarSinDestino: '„{nombre}“ wird aktiviert. Windows fragt nach Administratorrechten.',
+    wgActivarPermitir: 'Aktivieren',
+    wgBorrarTitulo: 'Tunnel löschen',
+    wgBorrarMensaje:
+      '„{nombre}“ wird in den Papierkorb verschoben. Der private Schlüssel geht verloren und kann nicht wiederhergestellt werden.',
+    wgBorrarActivo: ' Der Tunnel ist aktiv: Deaktivieren Sie ihn besser zuerst.',
+    wgBorrarConfirmar: 'In den Papierkorb',
     sinGuardarTexto:
       'Der Code-Editor hat nicht gespeicherte Änderungen. Wenn Sie fortfahren, gehen sie verloren.',
     sinGuardarSalir: 'Ohne Speichern beenden',
@@ -469,6 +521,17 @@ const TEXTOS = {
     recProbarConfMensaje:
       'L’IA vuole fare clic su «{objetivo}», che può essere un’azione distruttiva o di invio. Consentire?',
     recProbarPermitir: 'Consenti',
+    wgActivarTitulo: 'Attiva il tunnel WireGuard',
+    wgActivarMensaje:
+      '«{nombre}» verrà attivato e si connetterà a {destino}. Windows chiederà i permessi di amministratore.',
+    wgActivarSinDestino:
+      '«{nombre}» verrà attivato. Windows chiederà i permessi di amministratore.',
+    wgActivarPermitir: 'Attiva',
+    wgBorrarTitulo: 'Elimina il tunnel',
+    wgBorrarMensaje:
+      '«{nombre}» verrà spostato nel cestino. La sua chiave privata andrà persa e non sarà recuperabile.',
+    wgBorrarActivo: ' Il tunnel è attivo: meglio disattivarlo prima.',
+    wgBorrarConfirmar: 'Sposta nel cestino',
     sinGuardarTexto: "L'editor di codice ha modifiche non salvate. Se continua, andranno perse.",
     sinGuardarSalir: 'Esci senza salvare',
     sinGuardarSeguir: 'Continua a modificare',
@@ -549,6 +612,16 @@ const TEXTOS = {
     recProbarConfMensaje:
       'ИИ хочет нажать «{objetivo}» — это может быть необратимое действие или отправка. Разрешить?',
     recProbarPermitir: 'Разрешить',
+    wgActivarTitulo: 'Включить туннель WireGuard',
+    wgActivarMensaje:
+      '«{nombre}» будет включён и подключится к {destino}. Windows запросит права администратора.',
+    wgActivarSinDestino: '«{nombre}» будет включён. Windows запросит права администратора.',
+    wgActivarPermitir: 'Включить',
+    wgBorrarTitulo: 'Удалить туннель',
+    wgBorrarMensaje:
+      '«{nombre}» будет перемещён в корзину. Его закрытый ключ будет потерян и не подлежит восстановлению.',
+    wgBorrarActivo: ' Туннель активен: лучше сначала отключить его.',
+    wgBorrarConfirmar: 'В корзину',
     sinGuardarTexto:
       'В редакторе кода есть несохранённые изменения. Если вы продолжите, они будут потеряны.',
     sinGuardarSalir: 'Выйти без сохранения',
@@ -626,6 +699,14 @@ const TEXTOS = {
     recProbarConfTitulo: '确认测试的一个操作',
     recProbarConfMensaje: 'AI 想要点击「{objetivo}」，这可能是破坏性或提交操作。允许吗？',
     recProbarPermitir: '允许',
+    wgActivarTitulo: '激活 WireGuard 隧道',
+    wgActivarMensaje: '将激活「{nombre}」并连接到 {destino}。Windows 将请求管理员权限。',
+    wgActivarSinDestino: '将激活「{nombre}」。Windows 将请求管理员权限。',
+    wgActivarPermitir: '激活',
+    wgBorrarTitulo: '删除隧道',
+    wgBorrarMensaje: '「{nombre}」将被移到回收站。其私钥将丢失且无法恢复。',
+    wgBorrarActivo: ' 隧道处于激活状态：建议先停用。',
+    wgBorrarConfirmar: '移到回收站',
     sinGuardarTexto: '代码编辑器中有未保存的更改。如果继续，这些更改将丢失。',
     sinGuardarSalir: '不保存并退出',
     sinGuardarSeguir: '继续编辑',
@@ -702,6 +783,15 @@ const TEXTOS = {
     recProbarConfMensaje:
       'AIが「{objetivo}」をクリックしようとしています。破壊的または送信の操作かもしれません。許可しますか？',
     recProbarPermitir: '許可',
+    wgActivarTitulo: 'WireGuard トンネルを有効化',
+    wgActivarMensaje:
+      '「{nombre}」を有効化し、{destino} に接続します。Windows が管理者権限を要求します。',
+    wgActivarSinDestino: '「{nombre}」を有効化します。Windows が管理者権限を要求します。',
+    wgActivarPermitir: '有効化',
+    wgBorrarTitulo: 'トンネルを削除',
+    wgBorrarMensaje: '「{nombre}」をごみ箱に移動します。秘密鍵は失われ、復元できません。',
+    wgBorrarActivo: ' トンネルは有効です。先に無効化することをおすすめします。',
+    wgBorrarConfirmar: 'ごみ箱に移動',
     sinGuardarTexto: 'コードエディターに未保存の変更があります。続行すると失われます。',
     sinGuardarSalir: '保存せずに終了',
     sinGuardarSeguir: '編集を続ける',
@@ -779,6 +869,16 @@ const TEXTOS = {
     recProbarConfMensaje:
       'AI가 「{objetivo}」을(를) 클릭하려고 합니다. 파괴적이거나 전송 동작일 수 있습니다. 허용할까요?',
     recProbarPermitir: '허용',
+    wgActivarTitulo: 'WireGuard 터널 활성화',
+    wgActivarMensaje:
+      '「{nombre}」을(를) 활성화하고 {destino}에 연결합니다. Windows가 관리자 권한을 요청합니다.',
+    wgActivarSinDestino: '「{nombre}」을(를) 활성화합니다. Windows가 관리자 권한을 요청합니다.',
+    wgActivarPermitir: '활성화',
+    wgBorrarTitulo: '터널 삭제',
+    wgBorrarMensaje:
+      '「{nombre}」을(를) 휴지통으로 보냅니다. 개인 키가 사라지며 복구할 수 없습니다.',
+    wgBorrarActivo: ' 터널이 활성 상태입니다. 먼저 비활성화하는 것이 좋습니다.',
+    wgBorrarConfirmar: '휴지통으로 보내기',
     sinGuardarTexto:
       '코드 편집기에 저장되지 않은 변경 사항이 있습니다. 계속하면 변경 사항이 사라집니다.',
     sinGuardarSalir: '저장하지 않고 나가기',
@@ -856,6 +956,15 @@ const TEXTOS = {
     recProbarConfMensaje:
       'AI «{objetivo}» पर क्लिक करना चाहता है, जो विनाशकारी या भेजने वाली क्रिया हो सकती है। अनुमति दें?',
     recProbarPermitir: 'अनुमति दें',
+    wgActivarTitulo: 'WireGuard टनल चालू करें',
+    wgActivarMensaje: '«{nombre}» चालू होगा और {destino} से जुड़ेगा। Windows व्यवस्थापक अनुमति मांगेगा।',
+    wgActivarSinDestino: '«{nombre}» चालू होगा। Windows व्यवस्थापक अनुमति मांगेगा।',
+    wgActivarPermitir: 'चालू करें',
+    wgBorrarTitulo: 'टनल हटाएं',
+    wgBorrarMensaje:
+      '«{nombre}» को रीसायकल बिन में भेजा जाएगा। इसकी निजी कुंजी खो जाएगी और पुनर्प्राप्त नहीं की जा सकती।',
+    wgBorrarActivo: ' टनल सक्रिय है: पहले इसे बंद करना बेहतर है।',
+    wgBorrarConfirmar: 'रीसायकल बिन में भेजें',
     sinGuardarTexto: 'कोड एडिटर में बिना सहेजे बदलाव हैं। यदि आप आगे बढ़ते हैं, तो वे खो जाएँगे।',
     sinGuardarSalir: 'बिना सहेजे बाहर निकलें',
     sinGuardarSeguir: 'संपादन जारी रखें',
@@ -933,6 +1042,16 @@ const TEXTOS = {
     recProbarConfMensaje:
       'Yapay zekâ «{objetivo}» ögesine tıklamak istiyor; bu yıkıcı veya gönderen bir işlem olabilir. İzin verilsin mi?',
     recProbarPermitir: 'İzin ver',
+    wgActivarTitulo: 'WireGuard tünelini etkinleştir',
+    wgActivarMensaje:
+      '«{nombre}» etkinleştirilecek ve {destino} adresine bağlanacak. Windows yönetici izni isteyecek.',
+    wgActivarSinDestino: '«{nombre}» etkinleştirilecek. Windows yönetici izni isteyecek.',
+    wgActivarPermitir: 'Etkinleştir',
+    wgBorrarTitulo: 'Tüneli sil',
+    wgBorrarMensaje:
+      '«{nombre}» geri dönüşüm kutusuna gönderilecek. Özel anahtarı kaybolacak ve kurtarılamaz.',
+    wgBorrarActivo: ' Tünel etkin: önce devre dışı bırakmanız önerilir.',
+    wgBorrarConfirmar: 'Geri dönüşüm kutusuna gönder',
     sinGuardarTexto:
       'Kod düzenleyicide kaydedilmemiş değişiklikler var. Devam ederseniz kaybolurlar.',
     sinGuardarSalir: 'Kaydetmeden çık',
@@ -1012,6 +1131,16 @@ const TEXTOS = {
     recProbarConfMensaje:
       'AI ingin mengeklik «{objetivo}», yang mungkin merupakan tindakan destruktif atau pengiriman. Izinkan?',
     recProbarPermitir: 'Izinkan',
+    wgActivarTitulo: 'Aktifkan terowongan WireGuard',
+    wgActivarMensaje:
+      '«{nombre}» akan diaktifkan dan terhubung ke {destino}. Windows akan meminta izin administrator.',
+    wgActivarSinDestino: '«{nombre}» akan diaktifkan. Windows akan meminta izin administrator.',
+    wgActivarPermitir: 'Aktifkan',
+    wgBorrarTitulo: 'Hapus terowongan',
+    wgBorrarMensaje:
+      '«{nombre}» akan dikirim ke Recycle Bin. Kunci pribadinya akan hilang dan tidak dapat dipulihkan.',
+    wgBorrarActivo: ' Terowongan sedang aktif: sebaiknya nonaktifkan dulu.',
+    wgBorrarConfirmar: 'Kirim ke Recycle Bin',
     sinGuardarTexto:
       'Editor kode memiliki perubahan yang belum disimpan. Jika Anda melanjutkan, perubahan itu akan hilang.',
     sinGuardarSalir: 'Keluar tanpa menyimpan',
@@ -1091,6 +1220,17 @@ const TEXTOS = {
     recProbarConfMensaje:
       'SI chce kliknąć „{objetivo}”, co może być działaniem niszczącym lub wysyłającym. Zezwolić?',
     recProbarPermitir: 'Zezwól',
+    wgActivarTitulo: 'Włącz tunel WireGuard',
+    wgActivarMensaje:
+      '„{nombre}” zostanie włączony i połączy się z {destino}. Windows poprosi o uprawnienia administratora.',
+    wgActivarSinDestino:
+      '„{nombre}” zostanie włączony. Windows poprosi o uprawnienia administratora.',
+    wgActivarPermitir: 'Włącz',
+    wgBorrarTitulo: 'Usuń tunel',
+    wgBorrarMensaje:
+      '„{nombre}” zostanie przeniesiony do kosza. Jego klucz prywatny zostanie utracony i nie będzie można go odzyskać.',
+    wgBorrarActivo: ' Tunel jest aktywny: lepiej najpierw go wyłączyć.',
+    wgBorrarConfirmar: 'Przenieś do kosza',
     sinGuardarTexto:
       'Edytor kodu zawiera niezapisane zmiany. Kontynuowanie spowoduje utratę zmian.',
     sinGuardarSalir: 'Wyjdź bez zapisywania',
@@ -1169,6 +1309,16 @@ const TEXTOS = {
     recProbarConfMensaje:
       'De AI wil op «{objetivo}» klikken, wat een destructieve of verzendende actie kan zijn. Toestaan?',
     recProbarPermitir: 'Toestaan',
+    wgActivarTitulo: 'WireGuard-tunnel activeren',
+    wgActivarMensaje:
+      '„{nombre}” wordt geactiveerd en maakt verbinding met {destino}. Windows vraagt om beheerdersrechten.',
+    wgActivarSinDestino: '„{nombre}” wordt geactiveerd. Windows vraagt om beheerdersrechten.',
+    wgActivarPermitir: 'Activeren',
+    wgBorrarTitulo: 'Tunnel verwijderen',
+    wgBorrarMensaje:
+      '„{nombre}” wordt naar de prullenbak verplaatst. De privésleutel gaat verloren en kan niet worden hersteld.',
+    wgBorrarActivo: ' De tunnel is actief: schakel hem eerst beter uit.',
+    wgBorrarConfirmar: 'Naar prullenbak',
     sinGuardarTexto:
       'De code-editor heeft niet-opgeslagen wijzigingen. Als u doorgaat, gaan ze verloren.',
     sinGuardarSalir: 'Afsluiten zonder opslaan',
@@ -1246,6 +1396,16 @@ const TEXTOS = {
     recProbarConfMensaje:
       'ШІ хоче натиснути «{objetivo}» — це може бути руйнівна дія або надсилання. Дозволити?',
     recProbarPermitir: 'Дозволити',
+    wgActivarTitulo: 'Увімкнути тунель WireGuard',
+    wgActivarMensaje:
+      '«{nombre}» буде ввімкнено та підключено до {destino}. Windows запросить права адміністратора.',
+    wgActivarSinDestino: '«{nombre}» буде ввімкнено. Windows запросить права адміністратора.',
+    wgActivarPermitir: 'Увімкнути',
+    wgBorrarTitulo: 'Видалити тунель',
+    wgBorrarMensaje:
+      '«{nombre}» буде надіслано до кошика. Його приватний ключ буде втрачено й неможливо відновити.',
+    wgBorrarActivo: ' Тунель активний: краще спершу вимкнути його.',
+    wgBorrarConfirmar: 'До кошика',
     sinGuardarTexto: 'У редакторі коду є незбережені зміни. Якщо ви продовжите, їх буде втрачено.',
     sinGuardarSalir: 'Вийти без збереження',
     sinGuardarSeguir: 'Продовжити редагування',

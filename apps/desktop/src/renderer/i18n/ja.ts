@@ -105,6 +105,7 @@ export const ja: TextosParciales = {
       'sintaxis.falta_llave': '「}」が不足しています',
     },
     codigos: {
+      ...r28Ja.codigos,
       'sitios.servidor_web_invalido': 'Nginx または Apache を選択してください。',
       'sitios.servidor_web_tipo':
         'この種類のプロジェクトは Apache で配信できません。PHP と静的サイトのみです。',

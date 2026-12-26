@@ -105,6 +105,7 @@ export const tr: TextosParciales = {
       'sintaxis.falta_llave': 'eksik «}»',
     },
     codigos: {
+      ...r28Tr.codigos,
       'sitios.servidor_web_invalido': 'Nginx veya Apache seçin.',
       'sitios.servidor_web_tipo':
         'Bu proje türü Apache ile sunulamaz: yalnızca PHP ve statik siteler.',

@@ -52,8 +52,6 @@ const revision = ref<RevisionImportado | null>(null);
 
 // Detalle / confirmaciones
 const detalle = ref<DetalleTunel | null>(null);
-const borrarNombre = ref<string | null>(null);
-const activarTunel = ref<ResumenTunel | null>(null);
 
 const nombreValido = computed(() => /^[A-Za-z0-9_=+.-]{1,32}$/.test(nombre.value.trim()));
 const puedeCrear = computed(
@@ -124,17 +122,15 @@ async function verDetalle(nombreTunel: string): Promise<void> {
   });
 }
 
-function pedirActivar(tunel: ResumenTunel): void {
-  activarTunel.value = tunel;
-}
-
-async function confirmarActivar(): Promise<void> {
-  const tunel = activarTunel.value;
-  activarTunel.value = null;
-  if (!tunel) return;
+async function activar(tunel: ResumenTunel): Promise<void> {
+  // La confirmación que nombra el túnel y el destino, y el permiso de administrador, los pide el
+  // proceso principal con un diálogo nativo (lee el destino del .conf en disco). Aquí solo se llama.
   await ejecutar('wg-activar', async () => {
     const r = await api().wireguard.activar(tunel.nombre);
-    if (!r.ok) throw new Error(r.detalle ?? t.errorActivar);
+    if (!r.ok) {
+      if (r.motivo === 'cancelado') return; // el usuario dijo que no en el diálogo nativo
+      throw new Error(r.detalle ?? t.errorActivar);
+    }
     message.success(t.activado);
     await cargar();
   });
@@ -149,12 +145,11 @@ async function desactivar(nombreTunel: string): Promise<void> {
   });
 }
 
-async function borrar(): Promise<void> {
-  const n = borrarNombre.value;
-  borrarNombre.value = null;
-  if (!n) return;
+async function borrar(tunel: ResumenTunel): Promise<void> {
+  // El aviso (irreversible; avisa si está activo) y el envío a la papelera los hace el proceso
+  // principal con un diálogo nativo. Si el usuario lo cancela, no pasa nada.
   await ejecutar('wg-borrar', async () => {
-    await api().wireguard.borrar(n);
+    await api().wireguard.borrar(tunel.nombre);
     await cargar();
   });
 }
@@ -267,7 +262,7 @@ function abrirDescarga(): void {
               type="primary"
               ghost
               data-testid="wg-activar"
-              @click="pedirActivar(x)"
+              @click="activar(x)"
               >{{ t.activar }}</NButton
             >
             <NButton
@@ -282,7 +277,7 @@ function abrirDescarga(): void {
               quaternary
               type="error"
               data-testid="wg-borrar"
-              @click="borrarNombre = x.nombre"
+              @click="borrar(x)"
             >
               <template #icon><NIcon :component="TrashOutline" /></template>
             </NButton>
@@ -507,50 +502,9 @@ function abrirDescarga(): void {
       </template>
     </NModal>
 
-    <!-- Confirmar activación (nombra túnel y Endpoint antes del permiso de administrador) -->
-    <NModal
-      :show="activarTunel !== null"
-      preset="card"
-      :title="t.activarTitulo"
-      :style="{ width: '480px', maxWidth: '92vw' }"
-      data-testid="wg-activar-modal"
-      @update:show="(v: boolean) => !v && (activarTunel = null)"
-    >
-      <p v-if="activarTunel">
-        {{
-          activarTunel.endpoint
-            ? t.activarTexto(activarTunel.nombre, activarTunel.endpoint)
-            : t.activarSinEndpoint(activarTunel.nombre)
-        }}
-      </p>
-      <template #footer>
-        <NSpace justify="end">
-          <NButton ghost @click="activarTunel = null">{{ acc.cancelar }}</NButton>
-          <NButton type="primary" data-testid="wg-activar-ok" @click="confirmarActivar">{{
-            t.activarOk
-          }}</NButton>
-        </NSpace>
-      </template>
-    </NModal>
-
-    <!-- Confirmar borrado -->
-    <NModal
-      :show="borrarNombre !== null"
-      preset="card"
-      :title="acc.borrar"
-      :style="{ width: '460px', maxWidth: '92vw' }"
-      @update:show="(v: boolean) => !v && (borrarNombre = null)"
-    >
-      <p>{{ t.borrarConfirma }}</p>
-      <template #footer>
-        <NSpace justify="end">
-          <NButton ghost @click="borrarNombre = null">{{ acc.cancelar }}</NButton>
-          <NButton type="error" data-testid="wg-borrar-ok" @click="borrar">{{
-            acc.borrar
-          }}</NButton>
-        </NSpace>
-      </template>
-    </NModal>
+    <!-- Activar y borrar se confirman con un diálogo NATIVO del proceso principal (defensa en
+         profundidad): nombra el túnel y el destino antes del permiso de administrador, y el borrado
+         avisa de que es irreversible y va a la papelera. -->
   </section>
 </template>
 

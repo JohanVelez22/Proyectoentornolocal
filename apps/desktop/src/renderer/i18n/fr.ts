@@ -172,6 +172,7 @@ export const fr: Textos = {
       ...p11dFr.codigos,
       ...r20Fr.codigos,
       ...r21Fr.codigos,
+      ...r28Fr.codigos,
       ...piezasTerminalFr.codigos,
       ...instalacionesFr.codigos,
       ...exportarProyectoFr.codigos,

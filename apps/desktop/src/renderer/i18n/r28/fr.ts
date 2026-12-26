@@ -85,6 +85,22 @@ export const r28Fr: TextosR28 = {
     errorDesactivar: 'Impossible de désactiver le tunnel.',
     noCopiado: 'Impossible de copier.',
   },
+  codigos: {
+    'archivos.ruta_invalida': 'Ce chemin n’est pas valide.',
+    'archivos.nombre_invalido':
+      'Ce nom n’est pas valide : n’utilisez pas de séparateurs de dossier ni de caractères spéciaux.',
+    'archivos.no_existe': 'Cela n’est plus ici : relisez le dossier.',
+    'archivos.no_carpeta': 'Ce n’est pas un dossier.',
+    'archivos.sin_permiso': 'Vous n’avez pas l’autorisation pour cela.',
+    'archivos.disco_lleno': 'Il n’y a plus d’espace sur le disque.',
+    'archivos.fallo': 'L’opération sur les fichiers n’a pas pu aboutir.',
+    'archivos.ya_existe': 'Il y a déjà un élément nommé « {nombre} ».',
+    'archivos.sin_confirmar': 'La suppression doit être confirmée.',
+    'archivos.no_borrado': 'Impossible d’envoyer à la corbeille.',
+    'wireguard.ya_existe': 'Il y a déjà un tunnel nommé « {nombre} ».',
+    'wireguard.sin_confirmacion': 'L’action doit être confirmée.',
+    'wireguard.no_borrado': 'Impossible d’envoyer le tunnel à la corbeille.',
+  },
   ficha: {
     nombre: 'WireGuard (VPN)',
     descripcion: 'Créer ou importer des tunnels WireGuard et les activer comme service Windows.',

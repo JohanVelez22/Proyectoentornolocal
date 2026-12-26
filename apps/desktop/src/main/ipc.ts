@@ -5562,6 +5562,23 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'wireguard.desactivar': (n, _s, nombre) =>
     n.wireguard.desactivar(textoAcotado(nombre, 1, 32, 'nombre')),
   'wireguard.borrar': (n, _s, nombre) => n.wireguard.borrar(textoAcotado(nombre, 1, 32, 'nombre')),
+  // ---- Gestor de archivos local (ronda 1.0.2): panel izquierdo del gestor de dos paneles ----
+  // Navega el disco del usuario; borra SIEMPRE a la papelera. El núcleo revalida rutas y nombres.
+  'archivosLocales.unidades': (n) => n.archivosLocales.unidades(),
+  'archivosLocales.listar': (n, _s, ruta) =>
+    n.archivosLocales.listar(ruta == null ? null : textoAcotado(ruta, 1, 4096, 'ruta')),
+  'archivosLocales.crearCarpeta': (n, _s, carpeta, nombre) =>
+    n.archivosLocales.crearCarpeta(
+      textoAcotado(carpeta, 1, 4096, 'carpeta'),
+      textoAcotado(nombre, 1, 255, 'nombre'),
+    ),
+  'archivosLocales.renombrar': (n, _s, ruta, nombre) =>
+    n.archivosLocales.renombrar(
+      textoAcotado(ruta, 1, 4096, 'ruta'),
+      textoAcotado(nombre, 1, 255, 'nombre'),
+    ),
+  'archivosLocales.borrar': (n, _s, ruta, confirmado) =>
+    n.archivosLocales.borrar(textoAcotado(ruta, 1, 4096, 'ruta'), booleano(confirmado, 'confirmado')),
   // ---- Compartir carpeta o archivo (D52): publica en internet; la ruta solo sale del diálogo ----
   // `recibir` (G5a): la carpeta de DESTINO de una página de subida; se registra aparte y solo
   // sirve para recibir (una carpeta elegida para compartir no vale de destino, ni al revés).

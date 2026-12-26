@@ -109,6 +109,7 @@ export const ru: TextosParciales = {
       'sintaxis.falta_llave': 'отсутствует «}»',
     },
     codigos: {
+      ...r28Ru.codigos,
       'sitios.servidor_web_invalido': 'Выберите Nginx или Apache.',
       'sitios.servidor_web_tipo':
         'Этот тип проекта нельзя обслуживать через Apache: только PHP и статические сайты.',

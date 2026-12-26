@@ -165,6 +165,7 @@ export const es = {
       ...p11dEs.codigos,
       ...r20Es.codigos,
       ...r21Es.codigos,
+      ...r28Es.codigos,
       ...piezasTerminalEs.codigos,
       ...instalacionesEs.codigos,
       ...exportarProyectoEs.codigos,

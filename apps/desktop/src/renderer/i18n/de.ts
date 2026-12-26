@@ -107,6 +107,7 @@ export const de: TextosParciales = {
       'sintaxis.falta_llave': 'fehlende "}"',
     },
     codigos: {
+      ...r28De.codigos,
       'sitios.servidor_web_invalido': 'Wählen Sie Nginx oder Apache.',
       'sitios.servidor_web_tipo':
         'Diese Projektart kann nicht mit Apache ausgeliefert werden: nur PHP und statische Websites.',
