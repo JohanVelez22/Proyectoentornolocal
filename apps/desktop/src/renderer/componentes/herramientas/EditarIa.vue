@@ -1820,7 +1820,6 @@ const fecha = (f: string): string =>
   padding-inline-end: var(--wc-esp-4);
   border-inline-end: 1px solid var(--wc-borde-suave);
 }
-.ajustes,
 .origen {
   display: flex;
   align-items: center;
@@ -1832,6 +1831,7 @@ const fecha = (f: string): string =>
   font-size: var(--wc-texto-xs);
   overflow-wrap: anywhere;
 }
+.ajustes,
 .redactar {
   display: flex;
   flex-direction: column;
