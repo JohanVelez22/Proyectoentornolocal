@@ -4,6 +4,7 @@ import { copiaConFecha } from '../herramientas/copiaConFecha';
 import type { Eventos, EventosNucleo } from '../eventos';
 import { ErrorWolf } from '../errores';
 import { literal } from '../plataforma/hostsAdmin';
+import { margenPregunta } from '../plataforma/permisoAdmin';
 import { esDominioLocal } from '../plataforma/permisoHosts';
 import type { Plataforma, ResultadoEscritura } from '../plataforma/tipos';
 import type { EstadoHosts } from '../tipos';
@@ -321,9 +322,9 @@ export class GestorHosts {
   ): Promise<ResultadoEscritura> {
     let temporizador: ReturnType<typeof setTimeout> | undefined;
     const respaldo =
-      this.tiempoLimiteMs < MARGEN_PLAZO_MS
+      (this.tiempoLimiteMs < MARGEN_PLAZO_MS
         ? this.tiempoLimiteMs
-        : this.tiempoLimiteMs + MARGEN_PLAZO_MS;
+        : this.tiempoLimiteMs + MARGEN_PLAZO_MS) + margenPregunta();
     const vencido = new Promise<never>((_, rechazar) => {
       temporizador = setTimeout(
         () => rechazar(errorTiempoUac(Math.round(this.tiempoLimiteMs / 1000))),

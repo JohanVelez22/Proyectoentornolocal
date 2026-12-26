@@ -33,6 +33,7 @@ import {
 import type { OpcionesFilas } from './bd/explorador';
 import { vistaConexion } from './bd/env';
 import { CARPETA_PGADMIN } from './bd/pgadmin';
+import { PROCESO_DESCONOCIDO } from './plataforma/tipos';
 import {
   prepararDbeaver,
   registrarEnPgAdmin,
@@ -195,7 +196,9 @@ import {
 } from './herramientas/editor';
 import type { LanzadorSeparado } from './plataforma/terminalWin';
 import { Terminal } from './herramientas/terminal';
-import { DetectorEquipo } from './equipo/detector';
+import { DetectorEquipo, leerEquipoGuardado } from './equipo/detector';
+import { PreguntasPermiso } from './plataforma/permisoAdmin';
+import { Recordado } from './sistema/recordado';
 import type { CompatibilidadEtiquetada } from './equipo/etiquetasModelo';
 import { CacheFichasOllama, etiquetarConFicha, type FichaModeloOllama } from './ia/fichaModelo';
 import { SaludDiscos } from './discos/servicio';
@@ -858,6 +861,7 @@ import { ServicioTableroGithub } from './git/tableroGithub';
 import { NovedadesGithub, type EstadoNovedadesGithub } from './git/novedadesGithub';
 import { Reloj } from './reloj/servicio';
 import { consolasLocales } from './plataforma/terminalLocal';
+import { EscritorioRemoto } from './plataforma/escritorioRemoto';
 import { rutaAgenteSsh } from './plataforma/terminalRemota';
 import { Compartir } from './compartir/compartir';
 import { CompartirFtp } from './compartir/ftpLocal';
@@ -3236,12 +3240,18 @@ export class Nucleo {
   /** Reparación del Doctor: mueve el puerto de Nginx, el HTTPS o el de un servicio de datos. */
   async cambiarPuertoDesdeDoctor(servicio: string, puerto: number): Promise<void> {
     if (servicio === 'https') {
-      await this.cambiarPuertoHttps(puerto);
+      const r = await this.cambiarPuertoHttps(puerto);
+      if (!r.nginx.ok) throw new Error(r.nginx.salida);
       return;
     }
     if (servicio === 'nginx') {
       const cfg = await this.config.leer();
-      await this.guardarAjustes({ puerto, trabajadores: cfg.servicios.php.trabajadores });
+      const r = await this.guardarAjustes({
+        puerto,
+        trabajadores: cfg.servicios.php.trabajadores,
+      });
+      if (!r.aplicar.nginx.ok || r.errores.length)
+        throw new Error([...r.errores, r.aplicar.nginx.salida].join('\n'));
       return;
     }
     if (esIdServicioDatos(servicio)) {
@@ -4323,6 +4333,8 @@ export class Nucleo {
         return clave ? this.instalador.integridadEjecutable('realesrgan', clave) : 'ausente';
       },
       equipo: () => this.infoEquipo(),
+      instalable: async () =>
+        (await this.catalogoVivo.listar('realesrgan')).versiones[0]?.sha256 != null,
       // El cargador de Vulkan lo instala el controlador de la GPU en System32.
       hayVulkan: async () => existsSync(rutaSistema32(process.env, 'vulkan-1.dll')),
       carpetaTemporal: async () => {
@@ -4532,13 +4544,20 @@ export class Nucleo {
     confirmado: unknown,
     accion: AccionWinget = 'install',
   ): Promise<ResultadoInstalacionApp> {
-    return this.appsWinget().instalar(app, confirmado, accion);
+    return this.appsWinget()
+      .instalar(app, confirmado, accion)
+      .finally(() => this.appsGui?.olvidar());
   }
 
   /** Agentes con interfaz (OpenCode Desktop, Claude Desktop, Google Antigravity). */
   agentesAppsGui(): Promise<EstadoAppWinget[]> {
-    return Promise.all(APPS_AGENTES_GUI.map((a) => this.appsWinget().estado(a)));
+    this.appsGui ??= new Recordado(
+      () => Promise.all(APPS_AGENTES_GUI.map((a) => this.appsWinget().estado(a))),
+      { frescoMs: 5_000, viejoMs: 10 * 60_000 },
+    );
+    return this.appsGui.obtener();
   }
+  private appsGui?: Recordado<EstadoAppWinget[]>;
 
   private powerShell7Serv?: PowerShell7;
 
@@ -4768,8 +4787,13 @@ export class Nucleo {
 
   /** ¿Se puede abrir un proyecto en Windows Sandbox? (G5c; solo consulta, nunca la activa). */
   sandboxDisponibilidad(): Promise<DisponibilidadSandbox> {
-    return this.plataforma.windowsSandbox();
+    this.sandboxVisto ??= new Recordado(() => this.plataforma.windowsSandbox(), {
+      frescoMs: 5_000,
+      viejoMs: 5 * 60_000,
+    });
+    return this.sandboxVisto.obtener();
   }
+  private sandboxVisto?: Recordado<DisponibilidadSandbox>;
 
   /** Linux y macOS: programas de máquinas virtuales de ese sistema ([] en Windows). Solo lectura. */
   maquinasVirtuales(): ProgramaMaquinaVirtual[] {
@@ -4816,7 +4840,9 @@ export class Nucleo {
 
   /** Activa la característica con un UAC; exige `confirmado === true`. Nunca reinicia. */
   sandboxActivar(confirmado: unknown): Promise<ResultadoActivacionSandbox> {
-    return this.sandboxGuiado().activar(confirmado);
+    return this.sandboxGuiado()
+      .activar(confirmado)
+      .finally(() => this.sandboxVisto?.olvidar());
   }
 
   /** Programa el reinicio en 60 s (otra confirmación, cancelable). */
@@ -5410,8 +5436,20 @@ export class Nucleo {
 
   /** Datos del equipo (D55): una sola lectura, con caché y plazo; lo que falle queda «desconocido». */
   infoEquipo(forzar = false): Promise<InfoEquipo> {
-    this.detectorEquipoServ ??= new DetectorEquipo({ leer: () => this.plataforma.infoEquipo() });
-    return this.detectorEquipoServ.obtener(forzar);
+    return this.detectorEquipo().obtener(forzar);
+  }
+
+  private detectorEquipo(): DetectorEquipo {
+    const archivo = path.join(this.rutas.base, 'ia', 'equipo.json');
+    this.detectorEquipoServ ??= new DetectorEquipo({
+      leer: () => this.plataforma.infoEquipo(),
+      guardada: async () => leerEquipoGuardado(await readFile(archivo, 'utf8')),
+      guardar: async (e) => {
+        await mkdir(path.dirname(archivo), { recursive: true });
+        await writeFile(archivo, JSON.stringify(e), 'utf8');
+      },
+    });
+    return this.detectorEquipoServ;
   }
 
   /**
@@ -5990,7 +6028,7 @@ export class Nucleo {
 
   private explorador(): ExploradorModelos {
     this.exploradorServ ??= new ExploradorModelos({
-      equipo: () => this.infoEquipo(),
+      equipo: () => this.detectorEquipo().obtenerRapido(),
       libreOllama: () => this.ollama.libreModelos(),
       libreLmStudio: () =>
         libreDeCarpeta(path.join(this.plataforma.carpetaInicio(), '.lmstudio', 'models')),
@@ -7492,13 +7530,22 @@ export class Nucleo {
       caInstalada: async () => (await this.https.estado()).caInstalada,
       puertosWeb: async () => ({ http: config.servicios.nginx.puerto, https: config.https.puerto }),
       ocupantes: async (puertos) => {
-        const [duenos, propios] = await Promise.all([
-          this.plataforma.duenosDePuertos(puertos),
-          this.pidsPropiosPrimerosPasos(),
-        ]);
-        const res = new Map<number, string>();
-        for (const [p, d] of duenos) if (!propios.has(d.pid)) res.set(p, d.nombre);
-        return res;
+        // Nginx recién recargado cambia de procesos: durante un momento el puerto figura a nombre de
+        // uno que ya no existe («desconocido»). Se mira otra vez antes de culpar a otro programa.
+        for (let intento = 0; ; intento++) {
+          const [duenos, propios, estados] = await Promise.all([
+            this.plataforma.duenosDePuertos(puertos),
+            this.pidsPropiosPrimerosPasos(),
+            this.servicios.estados(),
+          ]);
+          const nginx = estados.some((e) => e.id === 'nginx' && e.estado === 'encendido');
+          const res = new Map<number, string>();
+          for (const [p, d] of duenos)
+            if (!propios.has(d.pid) && !(nginx && d.nombre === PROCESO_DESCONOCIDO))
+              res.set(p, d.nombre);
+          if (res.size === 0 || intento >= 3) return res;
+          await new Promise((ok) => setTimeout(ok, 700));
+        }
       },
       responde: (p) => this.sondaPuerto(p),
       faltantes: () => this.faltantesProyecto(sitio),
@@ -8817,6 +8864,8 @@ export class Nucleo {
       modificarConfig: (fn) => this.sitios.modificarConfig(fn),
       alDatos: (d) => this.eventos.emit('terminal:datos', d),
       alEstado: (e) => this.eventos.emit('terminal:estado', e),
+      alTransferir: (t) => this.eventos.emit('terminal:transferencia', t),
+      escritorio: new EscritorioRemoto(),
       agenteSsh: (tipo) => rutaAgenteSsh(tipo),
       sesionesPutty: () => this.plataforma.sesionesPutty?.() ?? Promise.resolve(''),
     }));
@@ -9277,6 +9326,12 @@ export class Nucleo {
   responderConfirmacionMcp(id: string, aprobado: boolean): boolean {
     return this.mcp.responderConfirmacion(id, aprobado);
   }
+
+  /** Las preguntas de permiso de administrador que enseña la ventana antes que el sistema. */
+  readonly permisos = new PreguntasPermiso({
+    pedir: (p) => this.eventos.emit('permiso:pedido', p),
+    cerrada: (id) => this.eventos.emit('permiso:cerrado', { id }),
+  });
 
   async estadoGeneral(): Promise<EstadoGeneral> {
     const sitios = await this.sitios.listar();
@@ -11085,6 +11140,7 @@ export class Nucleo {
 
   async cerrar(o: { detenerServicios: boolean }): Promise<void> {
     this.cerrado = true;
+    this.permisos.cancelarTodo();
     // Buscar y el diff de carpetas leen disco y, en el diff, hay un proceso de trabajo: se cortan.
     this.busquedasEnCurso?.cancelarTodas();
     this.compresionEnCurso?.abort();

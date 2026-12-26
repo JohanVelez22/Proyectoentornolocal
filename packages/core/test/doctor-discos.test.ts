@@ -57,6 +57,26 @@ describe('Doctor: salud de los discos', () => {
     );
   });
 
+  it('explica también los motivos propios de un NVMe', async () => {
+    const [h] = await revisarDiscos(
+      deps(
+        res([
+          disco(0, 'critico', {
+            motivos: ['aviso_nvme', 'repuesto_bajo', 'errores_medio'],
+            nvme: { repuestoPct: 4, repuestoUmbralPct: 10, erroresMedio: 2 } as DiscoSalud['nvme'],
+          }),
+        ]),
+      ),
+    );
+    expect(h!.evidencia).toMatchObject({
+      lineas: [
+        { codigo: 'disco_nvme' },
+        { codigo: 'disco_repuesto', datos: { repuesto: 4, umbralRepuesto: 10 } },
+        { codigo: 'disco_medio', datos: { medio: 2 } },
+      ],
+    });
+  });
+
   it('atención es un aviso y crítico un error, con lo que vio y sin series', async () => {
     const h = await revisarDiscos(
       deps(

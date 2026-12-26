@@ -98,6 +98,7 @@ import type {
   TerminalDisponible,
   UnidadDisco,
 } from './tipos';
+import { permisoAceptado, type MotivoPermiso } from './permisoAdmin';
 import { ENTORNO_REAL, type EntornoVirtualizado } from './virtualizacionWin';
 
 /** Un proceso de la tabla del sistema (Linux: `/proc`; macOS: `ps`). */
@@ -365,11 +366,18 @@ export abstract class PlataformaUnix implements PlataformaCompleta {
     args: string[] = [],
     plazoMs = 120_000,
     vencimiento?: number,
+    motivo: MotivoPermiso = 'general',
   ): Promise<ResultadoEscritura> {
     const generacion = this.generacion;
     const p = this.cola.then(async (): Promise<ResultadoEscritura> => {
-      const queda = vencimiento === undefined ? plazoMs : vencimiento - Date.now();
       if (generacion !== this.generacion) return { ok: false, motivo: 'cancelado' };
+      if (vencimiento !== undefined && vencimiento <= Date.now()) {
+        return { ok: false, motivo: 'tiempo' };
+      }
+      if (!(await permisoAceptado(motivo))) return { ok: false, motivo: 'cancelado' };
+      if (generacion !== this.generacion) return { ok: false, motivo: 'cancelado' };
+      // Lo que quede tras leer el aviso.
+      const queda = vencimiento === undefined ? plazoMs : vencimiento - Date.now();
       if (queda <= 0) return { ok: false, motivo: 'tiempo' };
       const control = new AbortController();
       this.elevaciones.add(control);
@@ -464,6 +472,7 @@ export abstract class PlataformaUnix implements PlataformaCompleta {
         [origen, destino, huella, o.hashPrevio ?? '-'],
         o.tiempoLimiteMs ?? 120_000,
         o.vencimientoUnixMs,
+        'hosts',
       );
     } finally {
       await rm(dir, { recursive: true, force: true }).catch(() => undefined);
@@ -471,7 +480,7 @@ export abstract class PlataformaUnix implements PlataformaCompleta {
   }
 
   async quitarSoloLecturaHosts(): Promise<ResultadoEscritura> {
-    return this.elevar('chmod u+w /etc/hosts');
+    return this.elevar('chmod u+w /etc/hosts', [], 120_000, undefined, 'hosts');
   }
 
   async esAdministrador(): Promise<boolean> {
@@ -717,6 +726,9 @@ export abstract class PlataformaUnix implements PlataformaCompleta {
     const r = await this.elevar(
       'kill -TERM "$1" && sleep 2; kill -0 "$1" 2>/dev/null && kill -KILL "$1"; exit 0',
       [String(o.pid)],
+      120_000,
+      undefined,
+      'proceso',
     );
     if (!r.ok) return r.motivo === 'error' ? 'error' : r.motivo;
     const despues = await this.fila(o.pid).catch(() => null);

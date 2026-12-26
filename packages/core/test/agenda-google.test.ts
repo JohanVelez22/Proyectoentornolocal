@@ -142,7 +142,7 @@ describe('Google Calendar: descarga', () => {
       codigo: 'agenda.google_grande',
     });
     const trozo = new Uint8Array(1024 * 1024);
-    const sinAviso: FetchIcal = async () => respuesta(Array.from({ length: 8 }, () => trozo));
+    const sinAviso: FetchIcal = async () => respuesta(Array.from({ length: 12 }, () => trozo));
     await expect(bajarIcal(BUENA, sinAviso)).rejects.toMatchObject({
       codigo: 'agenda.google_grande',
     });

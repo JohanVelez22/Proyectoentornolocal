@@ -269,6 +269,7 @@ import type {
   UsoProceso,
   ContadorDisco,
 } from './tipos';
+import { permisoAceptado, type MotivoPermiso } from './permisoAdmin';
 
 export const ejecutorPorDefecto: Ejecutor = (cmd, args, opts) =>
   new Promise((resolve) => {
@@ -883,7 +884,7 @@ export class PlataformaWindows implements PlataformaCompleta {
   pathSistema(): AccesoPathSistema {
     return new PathSistemaWindows({
       exec: this.ejecutar,
-      elevar: (script) => this.elevar(script, 120_000),
+      elevar: (script) => this.elevar(script, 120_000, 'variables'),
       entorno: this.entorno,
     });
   }
@@ -1091,13 +1092,11 @@ export class PlataformaWindows implements PlataformaCompleta {
         timeoutMs: 15000,
       },
     );
-    return r.codigo === 0 && r.stdout.trim() === '1';
+    // No poder mirar no es «no está»: el Doctor lo dice como revisión sin hacer, no como un fallo.
+    if (r.codigo !== 0) throw new Error('No se pudo leer si Visual C++ está instalado.');
+    return r.stdout.trim() === '1';
   }
 
-  /**
-   * Corre `interno` en una PowerShell elevada (UAC) y espera su código. Se corta al cerrar la app
-   * (`cancelarEscriturasAdmin`) o al vencer `tiempoLimiteMs`.
-   */
   /**
    * Corre `fn` cuando terminó la elevación anterior. Si mientras esperaba se cerró la app
    * (`cancelarEscriturasAdmin`), no abre ningún UAC.
@@ -1117,8 +1116,29 @@ export class PlataformaWindows implements PlataformaCompleta {
     return p;
   }
 
-  private elevar(interno: string, tiempoLimiteMs = 120_000): Promise<ResultadoEscritura> {
-    return this.enCola(() => this.elevarAhora(interno, tiempoLimiteMs));
+  /** `enCola`, con la ventana propia que anuncia el permiso antes de la del sistema. */
+  private enColaConPermiso(
+    motivo: MotivoPermiso,
+    fn: () => Promise<ResultadoEscritura>,
+  ): Promise<ResultadoEscritura> {
+    return this.enCola(async () => {
+      const generacion = this.generacion;
+      if (!(await permisoAceptado(motivo))) return { ok: false, motivo: 'cancelado' };
+      if (generacion !== this.generacion) return { ok: false, motivo: 'tiempo' };
+      return fn();
+    });
+  }
+
+  /**
+   * Corre `interno` en una PowerShell elevada (UAC) y espera su código. Se corta al cerrar la app
+   * (`cancelarEscriturasAdmin`) o al vencer `tiempoLimiteMs`.
+   */
+  private elevar(
+    interno: string,
+    tiempoLimiteMs = 120_000,
+    motivo: MotivoPermiso = 'general',
+  ): Promise<ResultadoEscritura> {
+    return this.enColaConPermiso(motivo, () => this.elevarAhora(interno, tiempoLimiteMs));
   }
 
   private async elevarAhora(interno: string, tiempoLimiteMs: number): Promise<ResultadoEscritura> {
@@ -1169,6 +1189,7 @@ export class PlataformaWindows implements PlataformaCompleta {
         'exit 0',
       ].join('\n'),
       180_000,
+      'servicio',
     );
   }
 
@@ -1180,6 +1201,8 @@ export class PlataformaWindows implements PlataformaCompleta {
         '[IO.File]::SetAttributes($d, ([IO.File]::GetAttributes($d) -band -bnot [IO.FileAttributes]::ReadOnly))',
         'exit 0',
       ].join('\n'),
+      120_000,
+      'hosts',
     );
   }
 
@@ -1192,7 +1215,7 @@ export class PlataformaWindows implements PlataformaCompleta {
   private async elevarPasos(pasos: PasoElevado[], plazo: number): Promise<ResultadoPasosElevados> {
     scriptPasos(pasos, null); // valida antes de pedir nada
     let empezo = 0;
-    const r = await this.enCola(() => {
+    const r = await this.enColaConPermiso('sistema', () => {
       empezo = Date.now();
       return this.elevarAhora(scriptPasos(pasos, empezo + 120_000), plazo);
     });
@@ -1229,7 +1252,9 @@ export class PlataformaWindows implements PlataformaCompleta {
 
   /** Punto de restauración con `Checkpoint-Computer`, elevado (un UAC). */
   async crearPuntoRestauracion(): Promise<ResultadoEscritura> {
-    const r = await this.enCola(() => this.elevarAhora(scriptPuntoRestauracion(), 5 * 60_000));
+    const r = await this.enColaConPermiso('sistema', () =>
+      this.elevarAhora(scriptPuntoRestauracion(), 5 * 60_000),
+    );
     if (r.ok || r.motivo !== 'error') return r;
     const codigo = /^código (\d+)$/.exec(r.detalle ?? '')?.[1];
     const detalle = codigo === undefined ? null : detalleSalidaPunto(Number(codigo));
@@ -1266,7 +1291,7 @@ export class PlataformaWindows implements PlataformaCompleta {
    */
   async instalarMsiElevado(ruta: string, sha256: string): Promise<ResultadoEscritura> {
     validarMsi(ruta, sha256);
-    return this.enCola(() =>
+    return this.enColaConPermiso('sistema', () =>
       this.elevarAhora(scriptInstalarMsi(ruta, sha256, Date.now() + 120_000), 30 * 60_000),
     );
   }
@@ -1280,7 +1305,8 @@ export class PlataformaWindows implements PlataformaCompleta {
     try {
       // El instalador de Microsoft pide su propio permiso de administrador.
       const r = await this.ejecutar(winget, [...ARGS_WINGET_VCREDIST], { timeoutMs: 15 * 60_000 });
-      if (r.codigo === 0 || (await this.vcRedistInstalado())) return { ok: true };
+      if (r.codigo === 0 || (await this.vcRedistInstalado().catch(() => false)))
+        return { ok: true };
       return { ok: false, motivo: 'error', detalle: `winget terminó con el código ${r.codigo}` };
     } catch (e) {
       return { ok: false, motivo: 'error', detalle: e instanceof Error ? e.message : String(e) };
@@ -1484,7 +1510,7 @@ export class PlataformaWindows implements PlataformaCompleta {
 
   /** Vacía la lista de espera y la caché de archivos con UAC (cola de elevaciones, plazo, sin salida). */
   async purgarListaEspera(): Promise<ResultadoPurga> {
-    const r = await this.elevar(scriptPurgarListaEspera(), 150_000);
+    const r = await this.elevar(scriptPurgarListaEspera(), 150_000, 'memoria');
     if (r.ok || r.motivo !== 'error') return r;
     const salida = /^código (\d+)$/.exec(r.detalle ?? '')?.[1];
     if (salida === String(SALIDA_PURGA.privilegio)) {
@@ -1876,7 +1902,7 @@ export class PlataformaWindows implements PlataformaCompleta {
     try {
       const datos = Buffer.from(cuerpoSaludDiscosAdmin(id), 'utf8');
       await this.escribirTemporal(cuerpoRuta, datos);
-      const r = await this.enCola(() =>
+      const r = await this.enColaConPermiso('general', () =>
         this.elevarAhora(scriptCargador(cuerpoRuta, sha256Hex(datos)), plazo),
       );
       if (!r.ok) {
@@ -1974,7 +2000,7 @@ export class PlataformaWindows implements PlataformaCompleta {
     const plazo = 90_000;
     const margen = 15_000;
     let empezo = 0;
-    const r = await this.enCola(() => {
+    const r = await this.enColaConPermiso('general', () => {
       empezo = Date.now();
       return this.elevarAhora(scriptQuitarCarpeta(nombre, ruta, empezo + plazo - margen), plazo);
     });
@@ -2097,7 +2123,7 @@ export class PlataformaWindows implements PlataformaCompleta {
       `${PREFIJO_TEMPORAL_HOSTS}${process.pid}-${++this.contador}-${randomUUID().slice(0, 8)}.txt`,
     );
     try {
-      const r = await this.enCola(async () => {
+      const r = await this.enColaConPermiso('cortafuegos', async () => {
         const datos = Buffer.from(cuerpo(Date.now() + plazo - margen), 'utf8');
         await this.escribirTemporal(tmp, datos);
         return this.elevarAhora(scriptCargador(tmp, sha256Hex(datos)), plazo);
@@ -2237,7 +2263,11 @@ export class PlataformaWindows implements PlataformaCompleta {
     const sid = await this.sidUsuario();
     if (!sid) return { ok: false, motivo: 'error', detalle: 'no se pudo identificar al usuario' };
     this.permisoHostsPuesto = false;
-    const r = await this.elevar(scriptInstalarPermiso(sid, this.rutaPeticionHosts()));
+    const r = await this.elevar(
+      scriptInstalarPermiso(sid, this.rutaPeticionHosts()),
+      120_000,
+      'hosts',
+    );
     if (!r.ok) return r;
     return (await this.permisoHosts())
       ? r
@@ -2255,7 +2285,7 @@ export class PlataformaWindows implements PlataformaCompleta {
       ['/Delete', '/F', '/TN', rutaTareaHosts(sid, this.rutaPeticionHosts())],
       { timeoutMs: 15_000 },
     ).catch(() => null);
-    return r?.codigo === 0 ? { ok: true } : this.elevar(scriptQuitarPermiso(sid));
+    return r?.codigo === 0 ? { ok: true } : this.elevar(scriptQuitarPermiso(sid), 120_000, 'hosts');
   }
 
   /** Escribe hosts con la tarea, sin ventanas. `false`: no se pudo y toca pedir el permiso normal. */
@@ -2341,6 +2371,8 @@ export class PlataformaWindows implements PlataformaCompleta {
       // temporal que no se pudo borrar) no escribe nada.
       // El hosts del sistema lo ubica el script elevado con la API (no con %SystemRoot%).
       const esHostsSistema = destino.toLowerCase() === this.rutaHosts().toLowerCase();
+      if (!(await permisoAceptado('hosts'))) return { ok: false, motivo: 'cancelado' };
+      if (ctl.signal.aborted) return { ok: false, motivo: 'tiempo' };
       const interno = scriptCopiaHosts({
         temporal: tmp,
         destino: esHostsSistema ? null : destino,
@@ -2448,12 +2480,17 @@ export class PlataformaWindows implements PlataformaCompleta {
     );
     const pids = interpretarNetstatVarios(r.stdout, puertos);
     if (pids.size === 0) return res;
-    const t = await this.ejecutar(
-      rutaSistema32(this.entorno, 'tasklist.exe'),
-      ['/FO', 'CSV', '/NH'],
-      { timeoutMs: 15000 },
+    // Preguntar por uno o dos procesos tarda la mitad que pedir la lista entera.
+    const distintos = [...new Set(pids.values())];
+    const filtros = distintos.length <= 2 ? distintos.map((p) => ['/FI', `PID eq ${p}`]) : [[]];
+    const salidas = await Promise.all(
+      filtros.map((f) =>
+        this.ejecutar(rutaSistema32(this.entorno, 'tasklist.exe'), [...f, '/FO', 'CSV', '/NH'], {
+          timeoutMs: 15000,
+        }),
+      ),
     );
-    const nombres = interpretarTasklistTodos(t.stdout);
+    const nombres = interpretarTasklistTodos(salidas.map((t) => t.stdout).join('\n'));
     for (const [puerto, pid] of pids)
       res.set(puerto, { pid, nombre: nombres.get(pid) ?? 'desconocido' });
     return res;
@@ -2584,7 +2621,7 @@ export class PlataformaWindows implements PlataformaCompleta {
   async finalizarProcesoElevado(o: ObjetivoFinalizarElevado): Promise<ResultadoFinalizarElevado> {
     // Valida antes de pedir nada: un PID, una ruta o una hora raros no llegan a abrir el UAC.
     const interno = scriptFinalizarElevado(o);
-    const r = await this.elevar(interno);
+    const r = await this.elevar(interno, 120_000, 'proceso');
     if (r.ok) return 'finalizado';
     if (r.motivo === 'cancelado' || r.motivo === 'tiempo' || r.motivo === 'denegado')
       return r.motivo;

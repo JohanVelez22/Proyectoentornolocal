@@ -36,7 +36,7 @@ const MAX_CONSULTA = 80;
 const PLAZO_MS = 15_000;
 const MAX_BYTES_LISTA = 2 * 1024 * 1024;
 const MAX_BYTES_REPO = 1024 * 1024;
-const SIMULTANEAS = 4;
+const SIMULTANEAS = 6;
 
 export interface CuantizacionGguf {
   nombre: string;

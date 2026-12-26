@@ -72,6 +72,9 @@ export const CODIGOS_EVIDENCIA = [
   'disco_desgaste',
   'disco_temperatura',
   'disco_corregidos',
+  'disco_repuesto',
+  'disco_medio',
+  'disco_nvme',
   'proceso_aislado',
   'copia_aislada',
 ] as const;

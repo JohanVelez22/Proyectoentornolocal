@@ -6,7 +6,7 @@
  *    direcciones: nunca se descarga nada, no hay ninguna petición de red aquí);
  *  - un evento mal formado se omite sin tumbar el resto;
  *  - las repeticiones (RRULE) se expanden con tope y solo las formas habituales (diaria, semanal con
- *    días, mensual por día del mes, anual); lo demás deja solo la primera ocurrencia.
+ *    días, mensual o anual por día del mes o por «segundo martes»); lo demás deja solo la primera.
  * Es una función pura: ni lee archivos ni abre conexiones.
  */
 import { ErrorWolf } from '../errores';
@@ -17,6 +17,7 @@ const MAX_LINEAS = 400_000;
 const MAX_LARGO_LINEA = 8192;
 const MAX_ANIDAMIENTO = 8;
 const MAX_POR_SERIE = 400;
+const MAX_CRUDOS = 60_000;
 const MAX_ITERACIONES = 100_000;
 const DIA_MS = 86_400_000;
 
@@ -44,6 +45,8 @@ export interface OpcionesIcs {
   ventana: { desde: number; hasta: number };
   /** También los eventos sueltos se recortan a la ventana (la vista de Google). */
   soloVentana?: boolean;
+  /** Tope de tamaño (por omisión, el de un archivo que se importa). */
+  maxBytes?: number;
 }
 
 // ---------------------------------------------------------------- líneas y propiedades
@@ -183,13 +186,15 @@ interface Regla {
   cuenta: number | null;
   hasta: number | null;
   dias: number[];
-  diaDelMes: number | null;
+  /** «Segundo martes» (n = 2), «último viernes» (n = -1) o todos los lunes del mes (n = 0). */
+  ordinales: { n: number; dia: number }[];
+  diasDelMes: number[];
 }
 
 const DIA_SEMANA: Record<string, number> = { SU: 0, MO: 1, TU: 2, WE: 3, TH: 4, FR: 5, SA: 6 };
 
 /** null = una regla que no se sabe expandir (solo se mantiene la primera ocurrencia). */
-function reglaDe(valor: string, zona: string): Regla | null {
+function reglaDe(valor: string, zona: string, mesInicio: number): Regla | null {
   const p: Record<string, string> = {};
   for (const trozo of valor.split(';')) {
     const i = trozo.indexOf('=');
@@ -203,7 +208,9 @@ function reglaDe(valor: string, zona: string): Regla | null {
   if (freq !== 'DAILY' && freq !== 'WEEKLY' && freq !== 'MONTHLY' && freq !== 'YEARLY') return null;
   // Cualquier modificador que no se entienda: no se inventa una serie distinta.
   for (const k of Object.keys(p)) {
-    if (!['FREQ', 'INTERVAL', 'COUNT', 'UNTIL', 'BYDAY', 'BYMONTHDAY', 'WKST'].includes(k))
+    if (
+      !['FREQ', 'INTERVAL', 'COUNT', 'UNTIL', 'BYDAY', 'BYMONTHDAY', 'BYMONTH', 'WKST'].includes(k)
+    )
       return null;
   }
   const intervalo = p['INTERVAL'] ? Number(p['INTERVAL']) : 1;
@@ -221,20 +228,58 @@ function reglaDe(valor: string, zona: string): Regla | null {
     hasta = f.soloFecha ? f.ms + DIA_MS - 1 : f.ms;
   }
   const dias: number[] = [];
+  const ordinales: Regla['ordinales'] = [];
   if (p['BYDAY']) {
     for (const x of p['BYDAY'].split(',')) {
-      if (!(x in DIA_SEMANA)) return null; // «1MO», «-1FR»…: sin soporte
-      dias.push(DIA_SEMANA[x] as number);
+      const m = /^([+-]?\d)?(SU|MO|TU|WE|TH|FR|SA)$/.exec(x);
+      if (!m) return null;
+      const n = Number(m[1] ?? 0);
+      const dia = DIA_SEMANA[m[2] as string] as number;
+      if (Math.abs(n) > 5) return null;
+      if (freq === 'MONTHLY' || (freq === 'YEARLY' && p['BYMONTH'])) ordinales.push({ n, dia });
+      else if (n === 0 && freq !== 'YEARLY') dias.push(dia);
+      else return null;
     }
-    if (freq !== 'WEEKLY') return null;
   }
-  let diaDelMes: number | null = null;
+  // «Cada año en noviembre»: solo si es el mes en que empieza la serie.
+  if (p['BYMONTH'] && (freq !== 'YEARLY' || Number(p['BYMONTH']) !== mesInicio)) return null;
+  const diasDelMes: number[] = [];
   if (p['BYMONTHDAY']) {
-    const n = Number(p['BYMONTHDAY']);
-    if (freq !== 'MONTHLY' || !Number.isInteger(n) || n < 1 || n > 31) return null;
-    diaDelMes = n;
+    if (ordinales.length > 0 || (freq !== 'MONTHLY' && !(freq === 'YEARLY' && p['BYMONTH'])))
+      return null;
+    for (const x of p['BYMONTHDAY'].split(',')) {
+      const n = Number(x);
+      if (!Number.isInteger(n) || n === 0 || Math.abs(n) > 31) return null;
+      diasDelMes.push(n);
+    }
   }
-  return { freq, intervalo, cuenta, hasta, dias: [...new Set(dias)].sort(), diaDelMes };
+  return {
+    freq,
+    intervalo,
+    cuenta,
+    hasta,
+    dias: [...new Set(dias)].sort(),
+    ordinales,
+    diasDelMes,
+  };
+}
+
+/** Los días de ese mes que pide la regla, en orden (sin ordinales ni días, el de inicio). */
+function diasDeRegla(regla: Regla, a: number, m: number, diaInicio: number): number[] {
+  const total = diasDelMes(a, m);
+  const dias = new Set<number>();
+  if (regla.ordinales.length > 0) {
+    const primero = new Date(Date.UTC(a, m - 1, 1)).getUTCDay();
+    for (const { n, dia } of regla.ordinales) {
+      const todos: number[] = [];
+      for (let d = 1 + ((dia - primero + 7) % 7); d <= total; d += 7) todos.push(d);
+      if (n === 0) for (const d of todos) dias.add(d);
+      else dias.add(todos[n > 0 ? n - 1 : todos.length + n] ?? 0);
+    }
+  } else
+    for (const n of regla.diasDelMes.length > 0 ? regla.diasDelMes : [diaInicio])
+      dias.add(n > 0 ? n : total + 1 + n);
+  return [...dias].filter((d) => d >= 1 && d <= total).sort((x, y) => x - y);
 }
 
 /** Todas las ocurrencias de la serie (instantes) que caen en la ventana, con tope. */
@@ -264,7 +309,8 @@ function expandir(
   for (let k = 0; k < MAX_ITERACIONES; k++) {
     if (regla.freq === 'DAILY') {
       const f = new Date(base + k * regla.intervalo * DIA_MS);
-      if (anotar(instante(f.getUTCFullYear(), f.getUTCMonth() + 1, f.getUTCDate()))) break;
+      const toca = regla.dias.length === 0 || regla.dias.includes(f.getUTCDay());
+      if (toca && anotar(instante(f.getUTCFullYear(), f.getUTCMonth() + 1, f.getUTCDate()))) break;
     } else if (regla.freq === 'WEEKLY') {
       const dias = regla.dias.length > 0 ? regla.dias : [new Date(base).getUTCDay()];
       // La semana empieza el lunes.
@@ -276,17 +322,13 @@ function expandir(
         if (parar) break;
       }
       if (parar) break;
-    } else if (regla.freq === 'MONTHLY') {
-      const total = inicio.a * 12 + (inicio.m - 1) + k * regla.intervalo;
+    } else {
+      // Un mes sin ese día (31 de abril, 29 de febrero) se salta.
+      const total =
+        inicio.a * 12 + (inicio.m - 1) + k * regla.intervalo * (regla.freq === 'YEARLY' ? 12 : 1);
       const a = Math.floor(total / 12);
       const m = (total % 12) + 1;
-      const d = regla.diaDelMes ?? inicio.d;
-      if (d > diasDelMes(a, m)) continue; // ese mes no tiene ese día: se salta
-      if (anotar(instante(a, m, d))) break;
-    } else {
-      const a = inicio.a + k * regla.intervalo;
-      if (inicio.d > diasDelMes(a, inicio.m)) continue; // 29 de febrero
-      if (anotar(instante(a, inicio.m, inicio.d))) break;
+      if (diasDeRegla(regla, a, m, inicio.d).some((d) => anotar(instante(a, m, d)))) break;
     }
     if (pasadoDeFin(k, regla, inicio, fin)) break;
   }
@@ -316,12 +358,10 @@ function una(b: Borrador, nombre: string): Propiedad | undefined {
  */
 export function analizarIcs(texto: string, o: OpcionesIcs): ResultadoIcs {
   if (typeof texto !== 'string') throw new ErrorWolf('agenda.ics_invalido', 'Archivo no válido.');
-  if (
-    texto.length > LIMITES_AGENDA.icsBytes ||
-    Buffer.byteLength(texto, 'utf8') > LIMITES_AGENDA.icsBytes
-  ) {
+  const maxBytes = o.maxBytes ?? LIMITES_AGENDA.icsBytes;
+  if (texto.length > maxBytes || Buffer.byteLength(texto, 'utf8') > maxBytes) {
     throw new ErrorWolf('agenda.ics_grande', 'El archivo es demasiado grande.', {
-      maximo: Math.round(LIMITES_AGENDA.icsBytes / 1024 / 1024),
+      maximo: Math.round(maxBytes / 1024 / 1024),
     });
   }
   const lineas = lineasDesdobladas(texto);
@@ -332,6 +372,7 @@ export function analizarIcs(texto: string, o: OpcionesIcs): ResultadoIcs {
   const pila: string[] = [];
   let actual: Borrador | null = null;
   let omitidos = 0;
+  let truncado = false;
   for (const l of lineas) {
     const p = propiedadDe(l);
     if (!p) continue;
@@ -349,7 +390,8 @@ export function analizarIcs(texto: string, o: OpcionesIcs): ResultadoIcs {
       const nombre = p.valor.trim().toUpperCase();
       if (pila[pila.length - 1] === nombre) pila.pop();
       if (nombre === 'VEVENT' && actual && pila.length === 1) {
-        if (eventosCrudos.length < LIMITES_AGENDA.eventos * 2) eventosCrudos.push(actual);
+        if (eventosCrudos.length < MAX_CRUDOS) eventosCrudos.push(actual);
+        else truncado = true;
         actual = null;
       }
       continue;
@@ -372,7 +414,6 @@ export function analizarIcs(texto: string, o: OpcionesIcs): ResultadoIcs {
   }
 
   const eventos: EventoIcs[] = [];
-  let truncado = false;
   const agregar = (e: EventoIcs): void => {
     if (eventos.length >= LIMITES_AGENDA.eventos) truncado = true;
     else eventos.push(e);
@@ -412,7 +453,7 @@ export function analizarIcs(texto: string, o: OpcionesIcs): ResultadoIcs {
     const base = { uid, titulo, duracionMin, todoElDia: f.soloFecha, notas };
     const rr = una(b, 'RRULE');
     const esInstancia = una(b, 'RECURRENCE-ID') !== undefined;
-    const regla = rr && !esInstancia ? reglaDe(rr.valor, f.zona) : null;
+    const regla = rr && !esInstancia ? reglaDe(rr.valor, f.zona, f.m) : null;
     if (rr && !esInstancia && regla) {
       const exdates = new Set<number>(uid ? (excluidas.get(uid) ?? []) : []);
       for (const x of b.props.filter((p) => p.nombre === 'EXDATE')) {
@@ -490,10 +531,21 @@ export function generarIcs(
     'PRODID:-//WolfCore Dev//Agenda//ES',
     'CALSCALE:GREGORIAN',
   ];
+  // Varios eventos con el mismo UID son ocurrencias de una serie: cada una lleva su RECURRENCE-ID;
+  // sin él, Google y Outlook se quedan solo con una.
+  const veces = new Map<string, number>();
+  for (const e of eventos) if (e.uidIcs) veces.set(e.uidIcs, (veces.get(e.uidIcs) ?? 0) + 1);
   for (const e of eventos) {
     l.push('BEGIN:VEVENT');
     l.push(`UID:${escapar(e.uidIcs ?? `${e.id}@wolfcore.local`)}`);
     l.push(`DTSTAMP:${compactaUtc(o.ahora)}`);
+    const deSerie = e.uidIcs !== null && (veces.get(e.uidIcs) ?? 0) > 1;
+    if (deSerie)
+      l.push(
+        e.todoElDia
+          ? `RECURRENCE-ID;VALUE=DATE:${compactaFecha(e.inicio, o.zona)}`
+          : `RECURRENCE-ID:${compactaUtc(e.inicio)}`,
+      );
     if (e.todoElDia) {
       const dias = Math.max(1, Math.round(e.duracionMin / 1440));
       const p = partesEnZona(e.inicio, o.zona);

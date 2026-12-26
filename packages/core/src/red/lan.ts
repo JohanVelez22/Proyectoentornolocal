@@ -4,6 +4,7 @@ import { ErrorWolf } from '../errores';
 import { generarVhostProxy, type VhostsAuxiliares } from '../nginx/auxiliares';
 import { NOMBRE_VPN, type InterfazConexion } from '../plataforma/conexionRed';
 import type { PerfilRed } from '../plataforma/firewallWin';
+import { Recordado } from '../sistema/recordado';
 import type { Sitio } from '../tipos';
 
 type Interfaces = NodeJS.Dict<os.NetworkInterfaceInfo[]>;
@@ -355,6 +356,20 @@ export class GestorLan {
     return this.marcas;
   }
 
+  private readonly perfilesVistos = new Map<string, Recordado<PerfilRed | null>>();
+  /** El perfil de una red para enseñarlo: al momento, y se renueva por detrás (PowerShell). */
+  private perfilVisto(ip: string): Promise<PerfilRed | null> {
+    let r = this.perfilesVistos.get(ip);
+    if (!r) {
+      r = new Recordado(async () => (await this.d.perfilRedDe?.(ip)) ?? null, {
+        frescoMs: 10_000,
+        viejoMs: 5 * 60_000,
+      });
+      this.perfilesVistos.set(ip, r);
+    }
+    return r.obtener().catch(() => null);
+  }
+
   async estado(): Promise<{
     ips: string[];
     /** Lo mismo que `ips`, con el adaptador de cada una: la primera es la que se propone. */
@@ -383,7 +398,11 @@ export class GestorLan {
     const redes = await this.redes();
     const ips = redes.map((r) => r.ip);
     const perfiles: Record<string, PerfilRed | null> = {};
-    for (const ip of ips) perfiles[ip] = (await this.d.perfilRedDe?.(ip).catch(() => null)) ?? null;
+    await Promise.all(
+      ips.map(async (ip) => {
+        perfiles[ip] = await this.perfilVisto(ip);
+      }),
+    );
     return { ips, redes, sitios, perfiles, redCambio };
   }
 

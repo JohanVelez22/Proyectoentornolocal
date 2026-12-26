@@ -12,6 +12,7 @@ export {
   AVISOS_POSPONER_MIN,
   AVISOS_PREVIOS_MIN,
   GOOGLE_REFRESCO_MS,
+  GOOGLE_REINTENTO_MS,
   LIMITES_AGENDA,
   PREVIOS_EVENTO_MIN,
 } from './constantes';
@@ -155,6 +156,8 @@ export interface EstadoGoogle {
   /** Código del último fallo (`agenda.google_*`), o null. */
   error: string | null;
   cantidad: number;
+  /** Se alcanzó el tope de eventos: hay más en Google de los que se muestran. */
+  cortado: boolean;
 }
 
 export interface EstadoAgenda {

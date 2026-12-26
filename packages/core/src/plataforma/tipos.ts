@@ -856,6 +856,9 @@ export interface CarpetaNubeDetectada {
 
 export type PlataformaCompleta = Plataforma & CapacidadesPlataforma;
 
+/** Nombre que lleva el dueño de un puerto cuyo proceso ya no existe (o no se puede leer). */
+export const PROCESO_DESCONOCIDO = 'desconocido';
+
 export type Ejecutor = (
   cmd: string,
   args: string[],

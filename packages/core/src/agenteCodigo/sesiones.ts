@@ -34,6 +34,20 @@ interface Cambio {
   aceptados: number[];
   rechazados: number[];
 }
+/** De qué hallazgo viene un cambio: permite ver después qué se arregló y volver a comprobarlo. */
+export const SECCIONES_ORIGEN = [
+  'funcionamiento',
+  'seguridad',
+  'recorridos',
+  'pruebas',
+  'apertura',
+] as const;
+export interface OrigenArreglo {
+  seccion: (typeof SECCIONES_ORIGEN)[number];
+  /** El hallazgo dentro de su sección (`inyeccion_sql`, `imagen_rota`, el nombre del recorrido…). */
+  clave: string;
+  titulo: string;
+}
 export interface TurnoAgente {
   peticion: string;
   respuesta: string;
@@ -46,6 +60,7 @@ export interface TurnoAgente {
   aMedias: boolean;
   /** El plan con el que empezó, si lo dio. */
   plan?: string[];
+  origen?: OrigenArreglo;
 }
 interface Sesion {
   v: 1;
@@ -83,6 +98,8 @@ export interface ResumenSesionAgente {
   archivos: number;
   pendientes: number;
   aceptados: number;
+  /** Los hallazgos de «Revisar proyecto» que se quisieron arreglar en ella. */
+  origenes: OrigenArreglo[];
 }
 
 const ID = /^[0-9a-f-]{36}$/;
@@ -401,6 +418,7 @@ export class SesionesAgente {
         archivos: cs.length,
         pendientes: decididos.reduce((a, b) => a + b, 0),
         aceptados: cs.reduce((a, c) => a + c.aceptados.length, 0),
+        origenes: s.turnos.flatMap((t) => (t.origen ? [t.origen] : [])),
       });
     }
     return r.sort((a, b) => b.fecha.localeCompare(a.fecha));

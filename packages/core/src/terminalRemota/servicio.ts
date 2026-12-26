@@ -10,10 +10,20 @@ import { randomBytes } from 'node:crypto';
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { TextDecoder } from 'node:util';
+import type { SFTPWrapper } from 'ssh2';
 import { ErrorWolf, datosPermitidos } from '../errores';
 import { abrirNuevo } from '../herramientas/salidaNueva';
 import type { Config } from '../tipos';
 import { abrirPty, type ConsolaLocal } from '../plataforma/terminalLocal';
+import type { EscritorioRemoto, ResultadoEscritorio } from '../plataforma/escritorioRemoto';
+import {
+  bajarRemoto,
+  borrarRemoto,
+  crearCarpetaRemota,
+  listarRemota,
+  renombrarRemoto,
+  subirRemoto,
+} from './archivos';
 import { GrabadorCast, leerCast, revisarCast } from './asciicast';
 import { subirAsciinema, servidorAsciinemaValido } from './asciinema';
 import { GrabacionesTerminal, tituloGrabacion } from './grabaciones';
@@ -33,6 +43,7 @@ import {
   USUARIO_SSH,
   VISIBILIDADES_ASCIINEMA,
   type AgenteSsh,
+  type CarpetaRemota,
   type CastLeido,
   type ConsolaDisponible,
   type DatosTerminal,
@@ -50,6 +61,7 @@ import {
   type RevisionCast,
   type SecretosConexion,
   type SesionPutty,
+  type TransferenciaRemota,
   type VisibilidadAsciinema,
 } from './tipos';
 
@@ -64,6 +76,10 @@ export interface DepsTerminalRemota {
   modificarConfig(fn: (c: Config) => void): Promise<void>;
   alDatos(d: DatosTerminal): void;
   alEstado(e: EstadoTerminal): void;
+  /** Avance de una subida o bajada de archivos. */
+  alTransferir?(t: TransferenciaRemota): void;
+  /** Cliente de Escritorio remoto del sistema (capa de plataforma). */
+  escritorio?: Pick<EscritorioRemoto, 'abrir' | 'olvidar'>;
   /** Ruta del agente SSH del sistema (capa de plataforma); null si no hay. */
   agenteSsh(tipo: AgenteSsh): string | null;
   /** Salida de `reg query` de las sesiones de PuTTY (capa de plataforma); '' si no hay. */
@@ -83,6 +99,8 @@ interface Conexion {
   /** Contrapresión: deja de leer del servidor un momento. */
   pausar(): void;
   reanudar(): void;
+  /** Solo SSH. */
+  sftp?(): Promise<SFTPWrapper>;
 }
 
 interface Sesion {
@@ -106,6 +124,8 @@ interface Sesion {
   huellaPendiente: { resolver: (ok: boolean) => void; temporizador: NodeJS.Timeout } | null;
   /** Quien espera a saber si la sesión llegó a `conectado` (true) o se cerró antes (false). */
   esperas: ((ok: boolean) => void)[];
+  /** Subida o bajada en curso (una a la vez), para poder cancelarla. */
+  transferencia: AbortController | null;
   /** Fuente pausada por contrapresión hasta este temporizador. */
   pausa: NodeJS.Timeout | null;
   /** Cerrada: cuándo, y el temporizador que la saca del mapa (con su grabación). */
@@ -145,7 +165,8 @@ export class TerminalRemota {
   // ------------------------------------------------------------------ hosts guardados
 
   async hosts(): Promise<HostGuardado[]> {
-    return (await this.d.leerConfig()).terminalRemota.hosts;
+    const c = (await this.d.leerConfig()).terminalRemota;
+    return [...c.hosts, ...c.escritorios];
   }
 
   /** Crea (sin `id`) o reemplaza un host. Nunca lleva secretos. */
@@ -176,15 +197,22 @@ export class TerminalRemota {
     const previo = (await this.hosts()).find((h) => h.id === id);
     if (!previo || !mismaIdentidad(previo, nuevo)) nuevo.recordarContrasena = false;
     await this.d.modificarConfig((c) => {
-      const lista = c.terminalRemota.hosts.filter((h) => h.id !== id);
-      if (lista.length >= LIMITES_TERMINAL.hosts) {
+      const t = c.terminalRemota;
+      const otros = [...t.hosts, ...t.escritorios].filter((h) => h.id !== id);
+      if (otros.length >= LIMITES_TERMINAL.hosts) {
         throw new ErrorWolf('terminal.demasiados_hosts', 'Hay demasiados servidores guardados.', {
           maximo: LIMITES_TERMINAL.hosts,
         });
       }
-      const i = c.terminalRemota.hosts.findIndex((h) => h.id === id);
-      if (i >= 0) c.terminalRemota.hosts[i] = nuevo;
-      else c.terminalRemota.hosts.push(nuevo);
+      // Cambiar de terminal a escritorio (o al revés) lo pasa de una lista a la otra.
+      const [suya, otra] =
+        nuevo.protocolo === 'rdp'
+          ? (['escritorios', 'hosts'] as const)
+          : (['hosts', 'escritorios'] as const);
+      t[otra] = t[otra].filter((h) => h.id !== id);
+      const i = t[suya].findIndex((h) => h.id === id);
+      if (i >= 0) t[suya][i] = nuevo;
+      else t[suya].push(nuevo);
     });
     return nuevo;
   }
@@ -194,7 +222,9 @@ export class TerminalRemota {
     if (!ID_HOST.test(id))
       throw new ErrorWolf('terminal.host_no_existe', 'Ese servidor no está guardado.');
     await this.d.modificarConfig((c) => {
-      c.terminalRemota.hosts = c.terminalRemota.hosts.filter((h) => h.id !== id);
+      const t = c.terminalRemota;
+      t.hosts = t.hosts.filter((h) => h.id !== id);
+      t.escritorios = t.escritorios.filter((h) => h.id !== id);
     });
   }
 
@@ -223,6 +253,114 @@ export class TerminalRemota {
     if (!this.d.sesionesPutty) return [];
     const salida = await this.d.sesionesPutty().catch(() => '');
     return sesionesDePutty(salida);
+  }
+
+  // ------------------------------------------------------------------ escritorio remoto (RDP)
+
+  /**
+   * Abre el Escritorio remoto del sistema contra ese servidor. Antes comprueba que el puerto
+   * responda, para explicar aquí el fallo. La contraseña se usa y se olvida.
+   */
+  async abrirEscritorio(
+    o: Pick<HostGuardado, 'host' | 'puerto' | 'usuario' | 'pantalla' | 'administrar'>,
+    contrasena: string | null,
+  ): Promise<ResultadoEscritorio> {
+    const host = normalizarHost(o.host);
+    if (!host) {
+      throw new ErrorWolf(
+        'terminal.host_invalido',
+        'El servidor no es un nombre o una IP válidos.',
+      );
+    }
+    if (!puertoValido(o.puerto)) {
+      throw new ErrorWolf('terminal.puerto_invalido', 'El puerto va de 1 a 65535.');
+    }
+    const usuario = (o.usuario ?? '').trim() || null;
+    if (usuario && !USUARIO_SSH.test(usuario)) {
+      throw new ErrorWolf('terminal.usuario_invalido', 'El usuario no es válido.');
+    }
+    if (!this.d.escritorio) {
+      throw new ErrorWolf('escritorio.sin_cliente', 'No hay programa de Escritorio remoto.');
+    }
+    try {
+      return await this.d.escritorio.abrir({ ...o, host, usuario }, contrasena);
+    } catch (e) {
+      throw errorDeConexion(e);
+    }
+  }
+
+  // ------------------------------------------------------------------ archivos del servidor (SFTP)
+
+  private async sftp(id: string): Promise<{ s: Sesion; a: SFTPWrapper }> {
+    const s = this.sesion(id);
+    if (s.fase !== 'conectado' || !s.conexion) {
+      throw new ErrorWolf('terminal.conexion_cortada', 'La conexión se cortó.');
+    }
+    if (!s.conexion.sftp) {
+      throw new ErrorWolf('sftp.no_disponible', 'El servidor no permite ver sus archivos.');
+    }
+    return { s, a: await s.conexion.sftp() };
+  }
+
+  async listarArchivos(id: string, ruta: string | null): Promise<CarpetaRemota> {
+    return listarRemota((await this.sftp(id)).a, ruta);
+  }
+
+  async crearCarpeta(id: string, carpeta: string, nombre: string): Promise<void> {
+    await crearCarpetaRemota((await this.sftp(id)).a, carpeta, nombre);
+  }
+
+  async renombrarArchivo(id: string, ruta: string, nombre: string): Promise<void> {
+    await renombrarRemoto((await this.sftp(id)).a, ruta, nombre);
+  }
+
+  async borrarArchivo(id: string, ruta: string, confirmado: unknown): Promise<void> {
+    confirmacion(confirmado);
+    await borrarRemoto((await this.sftp(id)).a, ruta);
+  }
+
+  async bajarArchivo(id: string, ruta: string, destino: string): Promise<{ ruta: string }> {
+    return this.transferir(id, 'bajar', (a, o) => bajarRemoto(a, ruta, destino, o));
+  }
+
+  async subirArchivo(
+    id: string,
+    local: string,
+    carpeta: string,
+    reemplazar: boolean,
+  ): Promise<{ nombre: string }> {
+    return this.transferir(id, 'subir', (a, o) => subirRemoto(a, local, carpeta, reemplazar, o));
+  }
+
+  cancelarTransferencia(id: string): void {
+    this.sesion(id).transferencia?.abort();
+  }
+
+  private async transferir<T>(
+    id: string,
+    sentido: TransferenciaRemota['sentido'],
+    hacer: (
+      a: SFTPWrapper,
+      o: {
+        senal: AbortSignal;
+        avisar(t: Pick<TransferenciaRemota, 'nombre' | 'hechos' | 'total'>): void;
+      },
+    ) => Promise<T>,
+  ): Promise<T> {
+    const { s, a } = await this.sftp(id);
+    if (s.transferencia) {
+      throw new ErrorWolf('sftp.ocupado', 'Ya hay una transferencia en curso.');
+    }
+    const c = new AbortController();
+    s.transferencia = c;
+    try {
+      return await hacer(a, {
+        senal: c.signal,
+        avisar: (t) => this.d.alTransferir?.({ id, sentido, ...t }),
+      });
+    } finally {
+      s.transferencia = null;
+    }
   }
 
   // ------------------------------------------------------------------ huellas
@@ -415,6 +553,7 @@ export class TerminalRemota {
       grabada: null,
       huellaPendiente: null,
       esperas: [],
+      transferencia: null,
       pausa: null,
       cerradaEn: 0,
       caducidad: null,
@@ -432,6 +571,7 @@ export class TerminalRemota {
     this.vaciar(s);
     s.fase = 'cerrado';
     s.conexion = null;
+    s.transferencia?.abort();
     s.cerradaEn = Date.now();
     if (s.pausa) clearTimeout(s.pausa);
     s.pausa = null;
@@ -693,6 +833,7 @@ export class TerminalRemota {
   /** Cierra la conexión (si sigue) y olvida la sesión, con su grabación sin guardar. */
   cerrar(id: string): void {
     const s = this.sesion(id);
+    s.transferencia?.abort();
     s.conexion?.cerrar();
     if (s.huellaPendiente) {
       clearTimeout(s.huellaPendiente.temporizador);
@@ -733,6 +874,7 @@ export class TerminalRemota {
       }
     }
     await Promise.all([...this.guardando]);
+    await this.d.escritorio?.olvidar().catch(() => undefined);
   }
 
   get abiertas(): number {

@@ -1,5 +1,6 @@
 import type { ProgresoDesechable } from './sandbox/desechable';
 import type { EstadoActualizador } from './actualizador/tipos';
+import type { PeticionPermiso } from './plataforma/permisoAdmin';
 import type { EstadoGrabacion } from './grabacion/tipos';
 import type { Aviso } from './avisos/avisos';
 import type { EventoChat } from './chat/servicio';
@@ -23,7 +24,7 @@ import type { AvanceAnalisisLimpieza, ProgresoLimpiezaDisco } from './sistema/li
 import type { ProgresoDescompresion } from './herramientas/descomprimir';
 import type { ProgresoCompresion } from './herramientas/comprimir';
 import type { ProgresoEscaneoRed, ProgresoVelocidad } from './miRed/servicio';
-import type { DatosTerminal, EstadoTerminal } from './terminalRemota/tipos';
+import type { DatosTerminal, EstadoTerminal, TransferenciaRemota } from './terminalRemota/tipos';
 import type { ResumenDump } from './depuracion/receptor';
 import type { CierreConfirmacion, SolicitudConfirmacion } from './mcp/servidor';
 import type { MuestraSistema } from './monitor/metricas';
@@ -201,6 +202,10 @@ export type EventosNucleo = {
   'registro:lineas': { id: string; lineas: string[] };
   /** Un cliente MCP pide una acción destructiva: la ventana responde con responderConfirmacionMcp. */
   'mcp:confirmar': SolicitudConfirmacion;
+  /** Hace falta permiso de administrador: la ventana lo explica y contesta con `responderPermiso`. */
+  'permiso:pedido': PeticionPermiso;
+  /** Esa pregunta ya no espera respuesta. */
+  'permiso:cerrado': { id: string };
   /** Esa confirmación ya no está pendiente (aprobada, rechazada, vencida, cancelada o detenido). */
   'mcp:confirmacion-cerrada': CierreConfirmacion;
   /** El actualizador de la app cambió de estado (F3). */
@@ -257,6 +262,8 @@ export type EventosNucleo = {
   'terminal:datos': DatosTerminal;
   /** Cambió la fase de una sesión de la terminal remota (huella, conectada, cerrada, error). */
   'terminal:estado': EstadoTerminal;
+  /** Avance de una subida o bajada de archivos por SSH. */
+  'terminal:transferencia': TransferenciaRemota;
   /** Sonó (o se perdió con la app cerrada) un recordatorio de la Agenda (P10). */
   'agenda:aviso': AvisoAgenda;
   /** Cambió la agenda (eventos, recordatorios, notas o la vista de Google): la ventana recarga. */

@@ -250,6 +250,10 @@ export class ServicioNginx {
   }
 
   async iniciar(): Promise<void> {
+    // Ya en marcha: nada que hacer. En Windows el puerto lo tiene el proceso hijo de nginx, no el
+    // maestro, y sin esto «Iniciar todo» lo tomaba por un programa ajeno.
+    const e = this.supervisor.estado('nginx');
+    if (e === 'encendido' || e === 'iniciando') return;
     const cfg = await this.leerConfig();
     const puerto = cfg.servicios.nginx.puerto;
     await verificarPuerto(this.plataforma, this.supervisor, 'nginx', puerto);

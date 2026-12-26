@@ -372,7 +372,12 @@ export class ClienteRclone {
       if (r.codigo !== 0 || !s || s['type'] !== TIPO_RCLONE[servicio] || !s['token']) {
         throw r.codigo === 0
           ? new ErrorWolf('copias.nube_sesion', 'No se completó el inicio de sesión.')
-          : errorDeRclone(r);
+          : r.error.toLowerCase().includes('[plazo vencido]')
+            ? new ErrorWolf(
+                'copias.nube_sin_respuesta',
+                'No se terminó el inicio de sesión a tiempo.',
+              )
+            : errorDeRclone(r);
       }
       return s;
     } finally {

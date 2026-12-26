@@ -338,6 +338,12 @@ describe('GestorLan: certificado, red y perfil', () => {
   it('el estado trae el perfil de cada red (para avisar de una red pública)', async () => {
     perfiles = { '192.168.1.50': 'publico' };
     expect((await lan.estado()).perfiles).toEqual({ '192.168.1.50': 'publico' });
+    // Si una lectura posterior falla, se conserva lo último que se supo (no desaparece el aviso).
+    perfiles = {};
+    expect((await lan.estado()).perfiles).toEqual({ '192.168.1.50': 'publico' });
+  });
+
+  it('una red cuyo perfil no se puede leer queda como desconocida', async () => {
     perfiles = {};
     expect((await lan.estado()).perfiles).toEqual({ '192.168.1.50': null });
   });

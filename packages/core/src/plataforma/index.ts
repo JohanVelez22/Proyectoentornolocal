@@ -62,6 +62,12 @@ export {
   type OpcionesPlataformaWindows,
 } from './win';
 export { PlataformaLinux } from './linux';
+export {
+  conPermisoExplicado,
+  ponerPreguntaPermiso,
+  type MotivoPermiso,
+  type PeticionPermiso,
+} from './permisoAdmin';
 export { PlataformaMac } from './mac';
 export { PlataformaFalsa, type OpcionesPlataformaFalsa } from './falsa';
 export { ordenTerminalUnix, terminalesUnix } from './terminalUnix';

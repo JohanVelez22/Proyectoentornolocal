@@ -239,14 +239,17 @@ describe('PlataformaWindows con un ejecutor falso', () => {
   });
 
   it('vcRedistInstalado lee el valor Installed del registro', async () => {
-    const respuesta = { stdout: '1' };
+    const respuesta = { stdout: '1', codigo: 0 };
     const p = new PlataformaWindows(async (_c, args) => {
       expect(script(args)).toContain('VC\\Runtimes\\x64');
-      return { codigo: 0, stdout: respuesta.stdout, stderr: '' };
+      return { codigo: respuesta.codigo, stdout: respuesta.stdout, stderr: '' };
     });
     expect(await p.vcRedistInstalado()).toBe(true);
     respuesta.stdout = '';
     expect(await p.vcRedistInstalado()).toBe(false);
+    // No poder mirar no es «no está instalado».
+    respuesta.codigo = 1;
+    await expect(p.vcRedistInstalado()).rejects.toThrow();
   });
 
   it('variableUsuario escribe y borra en HKCU\\Environment con el valor en Base64', async () => {

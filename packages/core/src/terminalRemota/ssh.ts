@@ -5,7 +5,7 @@
  *  - las credenciales (contraseña, clave descifrada, frase) viven solo en esta conexión;
  *  - los errores salen como `ErrorWolf` con código del catálogo y sin la causa en bruto.
  */
-import ssh2, { type ClientChannel, type ConnectConfig } from 'ssh2';
+import ssh2, { type ClientChannel, type ConnectConfig, type SFTPWrapper } from 'ssh2';
 import { ErrorWolf } from '../errores';
 import { huellaSha256 } from './huellas';
 import { LIMITES_TERMINAL, type HuellaServidor } from './tipos';
@@ -43,6 +43,8 @@ export interface ConexionSsh {
   cerrar(): void;
   pausar(): void;
   reanudar(): void;
+  /** Archivos del servidor por esta misma conexión (se abre una vez). */
+  sftp(): Promise<SFTPWrapper>;
 }
 
 /** Algoritmo de una clave pública en formato SSH (`ssh-ed25519`, `rsa-sha2-512`…). */
@@ -112,6 +114,7 @@ export function errorDeConexion(e: unknown): ErrorWolf {
 export function conectarSsh(o: OpcionesSsh): ConexionSsh {
   const cliente = new Client();
   let canal: ClientChannel | null = null;
+  let archivos: Promise<SFTPWrapper> | null = null;
   let cerrado = false;
   /** Motivo propio del cierre (huella, plazo…): manda sobre el error genérico de ssh2. */
   let motivo: ErrorWolf | null = null;
@@ -262,6 +265,24 @@ export function conectarSsh(o: OpcionesSsh): ConexionSsh {
     },
     reanudar() {
       if (!cerrado && canal) canal.resume();
+    },
+    sftp() {
+      if (cerrado || !canal) {
+        return Promise.reject(new ErrorWolf('terminal.conexion_cortada', 'La conexión se cortó.'));
+      }
+      archivos ??= new Promise<SFTPWrapper>((ok, no) => {
+        cliente.sftp((err, s) => {
+          if (err) {
+            archivos = null;
+            no(new ErrorWolf('sftp.no_disponible', 'El servidor no permite ver sus archivos.'));
+            return;
+          }
+          s.on('error', () => undefined);
+          s.on('close', () => (archivos = null));
+          ok(s);
+        });
+      });
+      return archivos;
     },
     cerrar() {
       if (cerrado) return;

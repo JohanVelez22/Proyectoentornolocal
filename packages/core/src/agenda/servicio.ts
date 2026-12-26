@@ -26,6 +26,7 @@ import {
   AVISOS_POSPONER_MIN,
   AVISOS_PREVIOS_MIN,
   GOOGLE_REFRESCO_MS,
+  GOOGLE_REINTENTO_MS,
   LIMITES_AGENDA,
   PREVIOS_EVENTO_MIN,
   type ArchivoAgenda,
@@ -183,11 +184,15 @@ export class Agenda {
     ultima: number | null;
     error: string | null;
     proximo: number;
+    fallos: number;
+    cortado: boolean;
   } = {
     final: null,
     ultima: null,
     error: null,
     proximo: 0,
+    fallos: 0,
+    cortado: false,
   };
   private refrescandoGoogle: Promise<void> | null = null;
 
@@ -825,6 +830,7 @@ export class Agenda {
       ultimaActualizacion: this.google.ultima,
       error: this.google.error,
       cantidad: this.googleEventos.length,
+      cortado: this.google.cortado,
     };
   }
 
@@ -869,7 +875,14 @@ export class Agenda {
       a.google.activo = false;
     });
     this.googleEventos = [];
-    this.google = { final: null, ultima: null, error: null, proximo: 0 };
+    this.google = {
+      final: null,
+      ultima: null,
+      error: null,
+      proximo: 0,
+      fallos: 0,
+      cortado: false,
+    };
     this.cambio();
   }
 
@@ -955,6 +968,7 @@ export class Agenda {
         zona: this.zona(),
         ventana: { desde: ahora - 90 * DIA_MS, hasta: ahora + 366 * DIA_MS },
         soloVentana: true,
+        maxBytes: LIMITES_AGENDA.googleBytes,
       });
       this.googleEventos = r.eventos.map((e) => ({
         id: `${e.uid ?? e.titulo}|${e.inicio}`,
@@ -966,10 +980,14 @@ export class Agenda {
       }));
       this.google.ultima = ahora;
       this.google.error = null;
+      this.google.fallos = 0;
+      this.google.cortado = r.truncado;
       this.cambio();
     } catch (e) {
       // El error se guarda sin detalles: nada de la dirección sale a registros ni a la ventana.
       this.google.error = esErrorWolf(e) ? e.codigo : 'agenda.google_fallo';
+      this.google.proximo =
+        ahora + Math.min(GOOGLE_REFRESCO_MS, GOOGLE_REINTENTO_MS * 2 ** this.google.fallos++);
       this.cambio();
       throw e instanceof ErrorWolf
         ? e

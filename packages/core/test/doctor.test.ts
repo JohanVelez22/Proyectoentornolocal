@@ -158,6 +158,30 @@ describe('Doctor: puertos', () => {
     });
   });
 
+  it('un servicio propio suelto se reconoce aunque el sistema solo dé su nombre', async () => {
+    estados = [servicio({ id: 'mysql', puertos: [3306] })];
+    plat.puertos.set(3306, { pid: 7100, nombre: 'mysqld.exe' });
+    plat.procesos.set(7100, 'mysqld.exe');
+    plat.rutasProceso.set(7100, join(datos, 'bin', 'mysql', '8.4', 'bin', 'mysqld.exe'));
+    const d = new Doctor(deps());
+    const [h] = await solo(d, ['puertos']);
+    expect(h).toMatchObject({
+      codigo: 'doctor.puerto_huerfano',
+      reparacion: { id: 'cerrar-huerfano' },
+    });
+    await d.reparar(h!.id, true);
+    expect(plat.matados).toEqual([7100]);
+    expect(reintentos).toEqual(['mysql']);
+  });
+
+  it('el 443 ocupado no es un problema si no se usa HTTPS (sin autoridad creada)', async () => {
+    plat.puertos.set(443, { pid: 7200, nombre: 'vmware-hostd.exe' });
+    const con = (creada: boolean) =>
+      deps({ confianza: { caCreada: () => creada } as unknown as DepsDoctor['confianza'] });
+    expect(await solo(new Doctor(con(false)), ['puertos'])).toEqual([]);
+    expect(await solo(new Doctor(con(true)), ['puertos'])).toHaveLength(1);
+  });
+
   it('FlyEnv: se reconoce por la ruta del ejecutable y NUNCA recibe acción', async () => {
     plat.puertos.set(80, { pid: 7000, nombre: 'nginx.exe' });
     plat.procesos.set(7000, 'C:\\Program Files\\FlyEnv\\resources\\nginx\\nginx.exe');

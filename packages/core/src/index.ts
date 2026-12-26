@@ -691,6 +691,7 @@ export {
   type ResumenPeticionInspector,
   type TipoCuerpo,
 } from './inspector/captura';
+export type { ClienteEscritorio, ResultadoEscritorio } from './plataforma/escritorioRemoto';
 export { TerminalRemota, type DepsTerminalRemota } from './terminalRemota/servicio';
 export {
   Agenda,
@@ -746,6 +747,8 @@ export {
   ID_SESION,
   LIMITES_TERMINAL,
   METODOS_AUTH_SSH,
+  PANTALLAS_ESCRITORIO,
+  PROTOCOLOS_CONEXION,
   PROTOCOLOS_TERMINAL,
   VISIBILIDADES_ASCIINEMA,
   mismaIdentidad,
@@ -753,11 +756,13 @@ export {
   puertoValido,
   rutaClaveAdmisible,
   type AgenteSsh,
+  type CarpetaRemota,
   type CastLeido,
   type ConfigTerminalRemota,
   type DatosTerminal,
   type ConsolaDisponible,
   type EnlaceGrabacion,
+  type EntradaRemota,
   type EstadoTerminal,
   type FaseTerminal,
   type Grabacion,
@@ -767,6 +772,8 @@ export {
   type HuellaServidor,
   type MetodoAuthSsh,
   type OpcionesConexionTerminal,
+  type PantallaEscritorio,
+  type ProtocoloConexion,
   type ProtocoloSesion,
   type ProtocoloTerminal,
   type ResultadoSubidaAsciinema,
@@ -774,6 +781,7 @@ export {
   type RevisionCast,
   type SecretosConexion,
   type SesionPutty,
+  type TransferenciaRemota,
   type VisibilidadAsciinema,
 } from './terminalRemota/tipos';
 export {
