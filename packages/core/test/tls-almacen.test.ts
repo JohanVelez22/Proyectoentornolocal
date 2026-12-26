@@ -9,6 +9,12 @@ import {
   comandoProteccionWindows,
   idDeDominios,
 } from '../src/tls/almacen';
+import {
+  type EjecutarPrograma,
+  comandoSidWindows,
+  protegerCarpetaPrivada,
+  sidDesdeCsv,
+} from '../src/plataforma/protegerCarpeta';
 import type { CertificadoAcme } from '../src/tls/acme';
 
 /** Almacén en disco de los certificados de Let's Encrypt: clave de cuenta, guardar/leer, renovación. */
@@ -107,17 +113,87 @@ describe('almacén ACME', () => {
   });
 
   describe('comandoProteccionWindows', () => {
-    it('usa icacls de System32 por ruta absoluta y concede solo al usuario y a SYSTEM', () => {
-      const { exe, args } = comandoProteccionWindows('C:\\datos\\tls\\acme', 'ana');
+    it('usa icacls de System32 por ruta absoluta y concede solo al usuario (por SID) y a SYSTEM', () => {
+      const sid = 'S-1-5-21-1111111111-2222222222-3333333333-1001';
+      const { exe, args } = comandoProteccionWindows('C:\\datos\\tls\\acme', sid);
       const raiz = process.env['SystemRoot'] ?? 'C:\\Windows';
       expect(exe).toBe(path.join(raiz, 'System32', 'icacls.exe'));
       expect(exe.toLowerCase().endsWith('icacls.exe')).toBe(true);
       expect(args[0]).toBe('C:\\datos\\tls\\acme');
       expect(args).toContain('/inheritance:r');
-      expect(args).toContain('ana:(OI)(CI)F');
+      expect(args).toContain(`*${sid}:(OI)(CI)F`); // el usuario por su SID, con prefijo *
       expect(args).toContain('*S-1-5-18:(OI)(CI)F'); // SYSTEM
       // No concede a ningún grupo amplio (Usuarios/Everyone/Authenticated Users).
       expect(args.join(' ')).not.toMatch(/Everyone|Todos|\bBU\b|\bAU\b|Users/i);
+    });
+  });
+
+  describe('comandoSidWindows', () => {
+    it('pide el SID con whoami de System32 por ruta absoluta, en CSV sin cabecera', () => {
+      const { exe, args } = comandoSidWindows();
+      const raiz = process.env['SystemRoot'] ?? 'C:\\Windows';
+      expect(exe).toBe(path.join(raiz, 'System32', 'whoami.exe'));
+      expect(args).toEqual(['/user', '/fo', 'csv', '/nh']);
+    });
+  });
+
+  describe('sidDesdeCsv', () => {
+    it('extrae el SID de la línea CSV de whoami /user', () => {
+      const linea = '"contoso\\ana","S-1-5-21-1111111111-2222222222-3333333333-1001"\r\n';
+      expect(sidDesdeCsv(linea)).toBe('S-1-5-21-1111111111-2222222222-3333333333-1001');
+    });
+    it('devuelve null si no hay SID', () => {
+      expect(sidDesdeCsv('"contoso\\ana",""')).toBeNull();
+      expect(sidDesdeCsv('')).toBeNull();
+    });
+  });
+
+  describe('protegerCarpetaPrivada (con fakes, sin tocar ACLs reales)', () => {
+    const SID = 'S-1-5-21-9-8-7-1001';
+    const sidCsv = `"dominio\\ana","${SID}"\r\n`;
+
+    it('fuera de Windows no ejecuta nada', async () => {
+      const ejecutar = vi.fn(async () => ({ stdout: '' }));
+      await protegerCarpetaPrivada('C:\\datos\\acme', { plataforma: 'linux', ejecutar });
+      expect(ejecutar).not.toHaveBeenCalled();
+    });
+
+    it('en Windows obtiene el SID con whoami y luego restringe con icacls', async () => {
+      const ejecutar = vi.fn<EjecutarPrograma>(async (exe) => ({
+        stdout: exe.toLowerCase().endsWith('whoami.exe') ? sidCsv : '',
+      }));
+      const avisar = vi.fn();
+      await protegerCarpetaPrivada('C:\\datos\\acme', { plataforma: 'win32', ejecutar, avisar });
+      expect(ejecutar).toHaveBeenCalledTimes(2);
+      const [exeWhoami] = ejecutar.mock.calls[0]!;
+      const [exeIcacls, argsIcacls] = ejecutar.mock.calls[1]!;
+      expect(exeWhoami.toLowerCase().endsWith('whoami.exe')).toBe(true);
+      expect(exeIcacls.toLowerCase().endsWith('icacls.exe')).toBe(true);
+      expect(argsIcacls).toContain(`*${SID}:(OI)(CI)F`);
+      expect(argsIcacls).toContain('C:\\datos\\acme');
+      expect(avisar).not.toHaveBeenCalled();
+    });
+
+    it('si no se obtiene el SID, avisa sin rutas y no llama a icacls', async () => {
+      const ejecutar = vi.fn(async () => ({ stdout: '"dominio\\ana",""' }));
+      const avisar = vi.fn();
+      await protegerCarpetaPrivada('C:\\datos\\acme', { plataforma: 'win32', ejecutar, avisar });
+      expect(ejecutar).toHaveBeenCalledTimes(1); // solo whoami, no icacls
+      expect(avisar).toHaveBeenCalledTimes(1);
+      expect(avisar.mock.calls[0]![0]).not.toContain('C:\\datos\\acme');
+    });
+
+    it('si icacls falla, avisa sin rutas y no interrumpe', async () => {
+      const ejecutar = vi.fn(async (exe: string) => {
+        if (exe.toLowerCase().endsWith('whoami.exe')) return { stdout: sidCsv };
+        throw new Error('icacls: Acceso denegado');
+      });
+      const avisar = vi.fn();
+      await expect(
+        protegerCarpetaPrivada('C:\\datos\\acme', { plataforma: 'win32', ejecutar, avisar }),
+      ).resolves.toBeUndefined();
+      expect(avisar).toHaveBeenCalledTimes(1);
+      expect(avisar.mock.calls[0]![0]).not.toContain('C:\\datos\\acme');
     });
   });
 
