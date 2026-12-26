@@ -1366,7 +1366,10 @@ const PROPS_TEXTO = { spellcheck: false, autocomplete: 'off', autocapitalize: 'o
           <p class="herr-tenue parrafo">{{ t.tipos[tipo].ejecutar }}</p>
         </div>
 
-        <MarkdownChat v-if="explicacion" class="explicacion" :texto="explicacion" />
+        <div v-if="explicacion" class="subbloque" data-testid="scripts-explicacion">
+          <h4 class="subtitulo">{{ t.resultado.explicacion }}</h4>
+          <MarkdownChat class="explicacion" :texto="explicacion" />
+        </div>
 
         <div v-if="programacion" class="subbloque" data-testid="scripts-programar">
           <h4 class="subtitulo">{{ t.programar.titulo }}</h4>
