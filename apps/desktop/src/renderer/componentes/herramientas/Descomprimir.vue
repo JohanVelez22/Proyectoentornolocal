@@ -335,6 +335,7 @@ const MOTIVO: Record<string, string> = {
       <NButton
         :type="ruta ? 'default' : 'primary'"
         :ghost="!!ruta"
+        :class="{ 'wc-boton-herramienta': ruta }"
         :loading="ocupado('elegir')"
         @click="elegir"
       >

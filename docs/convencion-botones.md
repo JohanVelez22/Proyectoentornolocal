@@ -90,6 +90,11 @@ Vigilancia:
 - `botones-guardar-verdes.test.ts`: ningún verde relleno; ningún «Guardar» fuera de verde o principal.
 - `botones-misma-fila.test.ts` y `detener-rojo.test.ts` completan la regla.
 
+- **Segmentados e interruptores llevan el color de su apartado** (25 de diciembre): los selectores
+  (`Segmentos`, `NTabs type="segment"`), los `NSwitch` y el subrayado de las subpestañas usan
+  `var(--wc-marca, var(--acento))`, no el acento fijo. Así, dentro de una sección con `data-marca`
+  (IA, Bases de datos, Telegram, Contenedores…) toman el color de esa sección; fuera, el del tema.
+
 ## Emojis e iconos
 
 - **Emojis**: solo para lo que sabe hacer un modelo de IA (visión, herramientas, razonamiento,

@@ -1149,23 +1149,28 @@ html.cambiando-tema *::after {
  * contraste de 3:1 del control apagado (WCAG 1.4.11); encendido, acento pleno con un brillo arriba.
  */
 .n-switch.n-switch .n-switch__rail {
-  background-color: color-mix(in srgb, var(--acento) 14%, var(--wc-superficie-hundida));
+  background-color: color-mix(
+    in srgb,
+    var(--wc-marca, var(--acento)) 14%,
+    var(--wc-superficie-hundida)
+  );
   background-image: linear-gradient(
     180deg,
     color-mix(in srgb, var(--wc-texto-principal) 8%, transparent),
     transparent 60%
   );
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acento) 30%, var(--wc-borde-control));
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--wc-marca, var(--acento)) 30%, var(--wc-borde-control));
   transition:
     background-color 220ms ease,
     box-shadow 220ms ease;
 }
 .n-switch.n-switch--active .n-switch__rail {
-  background-color: var(--acento);
+  background-color: var(--wc-marca, var(--acento));
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.28), transparent 55%);
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--acento) 80%, #000),
-    0 2px 8px -2px rgba(var(--acento-rgb), 0.55);
+    inset 0 0 0 1px color-mix(in srgb, var(--wc-marca, var(--acento)) 80%, #000),
+    0 2px 8px -2px rgba(var(--wc-marca-rgb, var(--acento-rgb)), 0.55);
 }
 .n-switch.n-switch .n-switch__button {
   background-image: linear-gradient(180deg, #fff, #eceef5);
@@ -1190,8 +1195,9 @@ html.cambiando-tema *::after {
 .n-tabs.n-tabs--segment-type .n-tabs-rail {
   padding: 2px;
   border-radius: calc(var(--wc-radio-sm) + 2px);
-  background: color-mix(in srgb, var(--acento) 6%, var(--wc-superficie-hundida));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acento) 22%, var(--wc-borde-suave));
+  background: color-mix(in srgb, var(--wc-marca, var(--acento)) 6%, var(--wc-superficie-hundida));
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--wc-marca, var(--acento)) 22%, var(--wc-borde-suave));
 }
 .n-tabs.n-tabs--segment-type .n-tabs-capsule {
   border-radius: 6px;
@@ -1300,9 +1306,9 @@ html.cambiando-tema *::after {
   width: fit-content;
   max-width: 100%;
   padding: 1px;
-  border: 1px solid color-mix(in srgb, var(--acento) 22%, var(--wc-borde-suave));
+  border: 1px solid color-mix(in srgb, var(--wc-marca, var(--acento)) 22%, var(--wc-borde-suave));
   border-radius: calc(var(--wc-radio-sm) + 2px);
-  background: color-mix(in srgb, var(--acento) 6%, var(--wc-superficie-hundida));
+  background: color-mix(in srgb, var(--wc-marca, var(--acento)) 6%, var(--wc-superficie-hundida));
   white-space: normal;
 }
 .n-radio-group--button-group > .n-radio-group__splitor {
@@ -1310,7 +1316,7 @@ html.cambiando-tema *::after {
 }
 .wc-segmentos > .wc-segmento,
 .n-radio-group--button-group > .n-radio-button.n-radio-button {
-  --tono-opcion: var(--acento);
+  --tono-opcion: var(--wc-marca, var(--acento));
   /* Naive centra el texto con un interlineado igual al alto, sin contar el borde: quedaba bajo. */
   display: inline-flex;
   align-items: center;

@@ -332,6 +332,7 @@ const mmss = (s: number): string =>
           :type="fuente?.tipo === 'archivo' ? 'default' : 'primary'"
           ghost
           :loading="ocupado('abrir')"
+          :class="{ 'wc-boton-herramienta': fuente?.tipo === 'archivo' }"
           @click="elegir"
         >
           {{ fuente?.tipo === 'archivo' ? t.cambiar : t.elegir }}

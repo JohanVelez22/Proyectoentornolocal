@@ -21,7 +21,7 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 - **pgAdmin**: «Reparar» arregla de verdad la instalación, sin tocar sus bases.
 - **Agenda y Google**: corregidos el envío y la copia de eventos.
 - **Más rápido**: los apartados que tardaban entre 3 y 8 segundos en cargar ahora muestran lo último que se supo y se actualizan por detrás.
-- **Colores**: los botones de detener vuelven a un rojo vivo, y cada botón lleva el color de lo que hace. El naranja queda solo para cancelar, cerrar y volver.
+- **Colores**: los botones de detener vuelven a un rojo vivo, y cada botón lleva el color de lo que hace. El naranja queda solo para cancelar, cerrar y volver. Los selectores (segmentados), los interruptores y las subpestañas toman el color de su apartado (el azul de Telegram, el verde de un motor…), no un morado fijo.
 - **Barra superior**: notificaciones y tema llevan el mismo borde que memoria y disco.
 - **Iconos y emojis**: cada cosa se ve igual en todas partes. Las acciones llevan siempre icono y las capacidades de un modelo de IA, siempre el mismo emoji, con su nombre al pasar el ratón.
 - **«Iniciar todo»** ya no dice que falló cuando Nginx ya estaba encendido.

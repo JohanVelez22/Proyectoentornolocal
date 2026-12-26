@@ -813,6 +813,7 @@ function reintentar(id: string): void {
           <NButton
             :type="paso.estado === 'hecho' ? 'default' : 'primary'"
             :ghost="paso.estado === 'hecho'"
+            :class="{ 'wc-boton-herramienta': paso.estado === 'hecho' }"
             :loading="ocupado('probar')"
             data-testid="ia-guia-probar"
             @click="probar"
