@@ -159,6 +159,10 @@ export const fr: Textos = {
       'sintaxis.falta_llave': 'il manque une « } »',
     },
     codigos: {
+      'acme.fallo': 'Impossible de terminer la demande auprès de Let’s Encrypt.',
+      'acme.dns_sin_verificar':
+        'Let’s Encrypt ne voit pas encore l’enregistrement TXT « _acme-challenge ». Vérifiez que vous l’avez créé dans le DNS de votre domaine et réessayez dans quelques minutes.',
+      'acme.pedido_caducado': 'La demande à Let’s Encrypt a expiré. Recommencez.',
       ...terminalRemotaFr.codigos,
       ...agendaFr.codigos,
       ...p7Fr.codigos,

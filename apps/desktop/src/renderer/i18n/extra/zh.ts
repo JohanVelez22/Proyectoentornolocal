@@ -85,6 +85,10 @@ export const zhExtra: TextosParciales = {
   errores: {
     uacHuerfano: '如果出现 Windows 权限窗口，您可以将其取消：它已不会再执行任何操作。',
     codigos: {
+      'acme.fallo': '无法完成向 Let’s Encrypt 的请求。',
+      'acme.dns_sin_verificar':
+        'Let’s Encrypt 尚未看到「_acme-challenge」TXT 记录。请确认您已在域名的 DNS 中创建该记录，几分钟后重试。',
+      'acme.pedido_caducado': '向 Let’s Encrypt 的请求已过期。请重新开始。',
       ...terminalRemotaZh.codigos,
       ...agendaZh.codigos,
       ...p7Zh.codigos,

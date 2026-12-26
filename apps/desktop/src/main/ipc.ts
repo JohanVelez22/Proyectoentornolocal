@@ -5484,6 +5484,23 @@ const TABLA: Record<RutaIpc, Manejador> = {
   },
   'miRed.medirVelocidad': (n, _s, confirmacion) => n.miRed.medirVelocidad(confirmado(confirmacion)),
   'miRed.cancelarVelocidad': (n) => n.miRed.cancelarVelocidad(),
+  // ---- Let's Encrypt (ACME DNS-01 comodín): certificados reales para un dominio propio ----
+  'acme.preparar': (n, _s, dominios, pruebas) => {
+    if (!Array.isArray(dominios) || dominios.some((d) => typeof d !== 'string'))
+      throw new Error('Argumento no válido: dominios');
+    return n.acme.preparar(
+      (dominios as string[]).slice(0, 20).map((d) => d.slice(0, 253)),
+      pruebas === true,
+    );
+  },
+  'acme.estado': (n) => Promise.resolve(n.acme.estadoPreparacion()),
+  'acme.finalizar': (n) => n.acme.finalizar(),
+  'acme.cancelar': (n) => {
+    n.acme.cancelar();
+    return Promise.resolve();
+  },
+  'acme.listar': (n) => n.acme.listar(),
+  'acme.borrar': (n, _s, id) => n.acme.borrar(textoAcotado(id, 1, 253, 'id')),
   // ---- Compartir carpeta o archivo (D52): publica en internet; la ruta solo sale del diálogo ----
   // `recibir` (G5a): la carpeta de DESTINO de una página de subida; se registra aparte y solo
   // sirve para recibir (una carpeta elegida para compartir no vale de destino, ni al revés).

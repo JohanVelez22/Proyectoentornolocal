@@ -96,6 +96,10 @@ export const ukExtra: TextosParciales = {
     uacHuerfano:
       'Якщо з’явиться вікно дозволу Windows, ви можете його скасувати: воно вже нічого не робить.',
     codigos: {
+      'acme.fallo': 'Не вдалося виконати запит до Let’s Encrypt.',
+      'acme.dns_sin_verificar':
+        'Let’s Encrypt поки не бачить TXT-запис «_acme-challenge». Переконайтеся, що ви створили його в DNS свого домену, і повторіть спробу за кілька хвилин.',
+      'acme.pedido_caducado': 'Термін запиту до Let’s Encrypt вичерпано. Почніть заново.',
       ...terminalRemotaUk.codigos,
       ...agendaUk.codigos,
       ...p7Uk.codigos,

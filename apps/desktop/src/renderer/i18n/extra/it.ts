@@ -90,6 +90,10 @@ export const itExtra: TextosParciales = {
     uacHuerfano:
       'Se compare una finestra di autorizzazione di Windows, può annullarla: non fa più nulla.',
     codigos: {
+      'acme.fallo': 'Non è stato possibile completare la richiesta a Let’s Encrypt.',
+      'acme.dns_sin_verificar':
+        'Let’s Encrypt non vede ancora il record TXT «_acme-challenge». Verifica di averlo creato nel DNS del tuo dominio e riprova tra qualche minuto.',
+      'acme.pedido_caducado': 'La richiesta a Let’s Encrypt è scaduta. Ricomincia.',
       ...terminalRemotaIt.codigos,
       ...agendaIt.codigos,
       ...p7It.codigos,

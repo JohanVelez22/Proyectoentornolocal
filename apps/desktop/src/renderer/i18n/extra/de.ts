@@ -91,6 +91,10 @@ export const deExtra: TextosParciales = {
     uacHuerfano:
       'Falls ein Windows-Berechtigungsfenster erscheint, können Sie es abbrechen: Es bewirkt nichts mehr.',
     codigos: {
+      'acme.fallo': 'Die Anfrage an Let’s Encrypt konnte nicht abgeschlossen werden.',
+      'acme.dns_sin_verificar':
+        'Let’s Encrypt sieht den TXT-Eintrag „_acme-challenge“ noch nicht. Prüfen Sie, ob Sie ihn im DNS Ihrer Domain angelegt haben, und versuchen Sie es in einigen Minuten erneut.',
+      'acme.pedido_caducado': 'Die Anfrage an Let’s Encrypt ist abgelaufen. Beginnen Sie von vorn.',
       ...terminalRemotaDe.codigos,
       ...agendaDe.codigos,
       ...p7De.codigos,

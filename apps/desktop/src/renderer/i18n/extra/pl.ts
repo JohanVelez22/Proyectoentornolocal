@@ -96,6 +96,10 @@ export const plExtra: TextosParciales = {
     uacHuerfano:
       'Jeśli pojawi się okno zgody systemu Windows, można je anulować: nic już nie robi.',
     codigos: {
+      'acme.fallo': 'Nie udało się zrealizować żądania do Let’s Encrypt.',
+      'acme.dns_sin_verificar':
+        'Let’s Encrypt nie widzi jeszcze rekordu TXT „_acme-challenge“. Sprawdź, czy utworzono go w DNS Twojej domeny, i spróbuj ponownie za kilka minut.',
+      'acme.pedido_caducado': 'Żądanie do Let’s Encrypt wygasło. Zacznij od nowa.',
       ...terminalRemotaPl.codigos,
       ...agendaPl.codigos,
       ...p7Pl.codigos,

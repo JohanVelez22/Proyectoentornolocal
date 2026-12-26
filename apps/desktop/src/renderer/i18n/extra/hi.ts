@@ -87,6 +87,10 @@ export const hiExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'यदि Windows की अनुमति विंडो दिखे, तो आप उसे रद्द कर सकते हैं: अब वह कुछ नहीं करेगी।',
     codigos: {
+      'acme.fallo': 'Let’s Encrypt के साथ अनुरोध पूरा नहीं हो सका।',
+      'acme.dns_sin_verificar':
+        'Let’s Encrypt को अभी «_acme-challenge» TXT रिकॉर्ड नहीं दिख रहा। सुनिश्चित करें कि आपने इसे अपने डोमेन के DNS में बनाया है और कुछ मिनटों बाद फिर से प्रयास करें।',
+      'acme.pedido_caducado': 'Let’s Encrypt का अनुरोध समाप्त हो गया। फिर से शुरू करें।',
       ...terminalRemotaHi.codigos,
       ...agendaHi.codigos,
       ...p7Hi.codigos,

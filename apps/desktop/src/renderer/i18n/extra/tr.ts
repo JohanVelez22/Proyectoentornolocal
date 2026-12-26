@@ -89,6 +89,10 @@ export const trExtra: TextosParciales = {
     uacHuerfano:
       'Bir Windows izin penceresi görünürse iptal edebilirsiniz: artık hiçbir şey yapmaz.',
     codigos: {
+      'acme.fallo': 'Let’s Encrypt isteği tamamlanamadı.',
+      'acme.dns_sin_verificar':
+        'Let’s Encrypt «_acme-challenge» TXT kaydını henüz görmüyor. Alan adınızın DNS’inde oluşturduğunuzdan emin olun ve birkaç dakika sonra tekrar deneyin.',
+      'acme.pedido_caducado': 'Let’s Encrypt isteğinin süresi doldu. Yeniden başlayın.',
       ...terminalRemotaTr.codigos,
       ...agendaTr.codigos,
       ...p7Tr.codigos,

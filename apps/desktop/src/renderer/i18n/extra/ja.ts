@@ -86,6 +86,10 @@ export const jaExtra: TextosParciales = {
     uacHuerfano:
       'Windows の許可ウィンドウが表示された場合は、キャンセルしてください。もう何も実行されません。',
     codigos: {
+      'acme.fallo': 'Let’s Encrypt への要求を完了できませんでした。',
+      'acme.dns_sin_verificar':
+        'Let’s Encrypt はまだ TXT レコード「_acme-challenge」を確認できません。ドメインの DNS に作成したか確認し、数分後にもう一度お試しください。',
+      'acme.pedido_caducado': 'Let’s Encrypt への要求は期限切れです。最初からやり直してください。',
       ...terminalRemotaJa.codigos,
       ...agendaJa.codigos,
       ...p7Ja.codigos,

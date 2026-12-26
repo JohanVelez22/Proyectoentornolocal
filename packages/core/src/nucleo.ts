@@ -868,6 +868,7 @@ import { CompartirFtp } from './compartir/ftpLocal';
 import { leerOrigenDescarga, marcarZonaInternet } from './plataforma/marcaOrigen';
 import { InspectorHttp } from './inspector/inspector';
 import { emitirCertificadoLibre } from './herramientas/certificadosLibres';
+import { ServicioAcme } from './tls/servicio';
 import { entornoSistema, PLAZO_VERSION_MS, type EntornoSistema } from './herramientas/entorno';
 import { medidorDelSistema } from './plataforma/procesosSistema';
 import { lanzadorPorDefecto } from './plataforma/lanzar';
@@ -1335,6 +1336,8 @@ export class Nucleo {
   readonly respaldos: Respaldos;
   readonly pgvector: InstaladorPgvector;
   readonly https: GestorHttps;
+  /** Let's Encrypt (ACME DNS-01 comodín): certificados reales para dominios propios. */
+  readonly acme: ServicioAcme;
   readonly composer: Composer;
   readonly terminal: Terminal;
   readonly pathUsuario: PathUsuario;
@@ -1523,6 +1526,7 @@ export class Nucleo {
     this.respaldos = m.respaldos;
     this.pgvector = m.pgvector;
     this.https = m.https;
+    this.acme = new ServicioAcme({ rutas: this.rutas });
     this.composer = m.composer;
     this.terminal = m.terminal;
     this.pathUsuario = m.pathUsuario;

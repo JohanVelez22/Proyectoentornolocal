@@ -31,6 +31,8 @@ import type {
   RevisionCast,
   SesionPutty,
   VisibilidadAsciinema,
+  CertificadoVista,
+  PreparacionVista,
 } from '@pel/core';
 import type {
   OpcionesExportarProyecto,
@@ -4836,6 +4838,28 @@ export interface ApiEntorno {
     >;
     cancelarVelocidad(): Promise<boolean>;
   };
+  /**
+   * Let's Encrypt (ACME DNS-01 comodín): certificados reales para un dominio propio, por el camino
+   * manual. La clave privada nunca sale del equipo.
+   */
+  acme: {
+    /**
+     * Paso 1: crea el pedido y devuelve los registros TXT `_acme-challenge` que la persona debe
+     * crear en el DNS de su dominio. `pruebas` usa el entorno de pruebas de Let's Encrypt
+     * (recomendado la primera vez; no valida en navegadores pero no tiene límites).
+     */
+    preparar(dominios: readonly string[], pruebas: boolean): Promise<PreparacionVista>;
+    /** La preparación en curso (para recuperarla al volver a la ventana), o null si no hay. */
+    estado(): Promise<PreparacionVista | null>;
+    /** Paso 2: valida el TXT, emite el certificado y lo guarda. Devuelve el certificado guardado. */
+    finalizar(): Promise<CertificadoVista>;
+    /** Descarta la emisión en curso (no borra certificados ya guardados). */
+    cancelar(): Promise<void>;
+    /** Certificados guardados, los que caducan antes primero. */
+    listar(): Promise<CertificadoVista[]>;
+    /** Borra un certificado guardado por su identificador (el dominio base). */
+    borrar(id: string): Promise<void>;
+  };
   compartir: {
     /**
      * Elige con el diálogo nativo lo que se va a compartir (una carpeta o un archivo); la ruta solo
@@ -6256,6 +6280,12 @@ export const RUTAS_IPC = [
   'miRed.abrirRecurso',
   'miRed.medirVelocidad',
   'miRed.cancelarVelocidad',
+  'acme.preparar',
+  'acme.estado',
+  'acme.finalizar',
+  'acme.cancelar',
+  'acme.listar',
+  'acme.borrar',
   'clavesSsh.estado',
   'clavesSsh.crear',
   'crearScripts.estado',

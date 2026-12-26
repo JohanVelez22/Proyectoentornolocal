@@ -152,6 +152,10 @@ export const es = {
       'sintaxis.falta_llave': 'falta una «}»',
     },
     codigos: {
+      'acme.fallo': 'No se pudo completar la gestión con Let’s Encrypt.',
+      'acme.dns_sin_verificar':
+        'Let’s Encrypt todavía no ve el registro TXT «_acme-challenge». Compruebe que lo ha creado en el DNS de su dominio y vuelva a intentarlo en unos minutos.',
+      'acme.pedido_caducado': 'La solicitud a Let’s Encrypt caducó. Empiece de nuevo.',
       ...terminalRemotaEs.codigos,
       ...agendaEs.codigos,
       ...p7Es.codigos,

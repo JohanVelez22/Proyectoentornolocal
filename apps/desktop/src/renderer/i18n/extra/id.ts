@@ -88,6 +88,10 @@ export const idExtra: TextosParciales = {
     uacHuerfano:
       'Jika muncul jendela izin Windows, Anda dapat membatalkannya: jendela itu tidak lagi melakukan apa pun.',
     codigos: {
+      'acme.fallo': 'Permintaan ke Let’s Encrypt tidak dapat diselesaikan.',
+      'acme.dns_sin_verificar':
+        'Let’s Encrypt belum melihat catatan TXT «_acme-challenge». Pastikan Anda sudah membuatnya di DNS domain Anda dan coba lagi beberapa menit lagi.',
+      'acme.pedido_caducado': 'Permintaan ke Let’s Encrypt kedaluwarsa. Mulai lagi.',
       ...terminalRemotaId.codigos,
       ...agendaId.codigos,
       ...p7Id.codigos,

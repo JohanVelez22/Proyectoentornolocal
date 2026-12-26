@@ -85,6 +85,10 @@ export const koExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'Windows 권한 창이 나타나면 취소하셔도 됩니다. 더 이상 아무 작업도 하지 않습니다.',
     codigos: {
+      'acme.fallo': 'Let’s Encrypt 요청을 완료할 수 없습니다.',
+      'acme.dns_sin_verificar':
+        'Let’s Encrypt가 아직 「_acme-challenge」 TXT 레코드를 확인하지 못했습니다. 도메인의 DNS에 만들었는지 확인하고 몇 분 후에 다시 시도하세요.',
+      'acme.pedido_caducado': 'Let’s Encrypt 요청이 만료되었습니다. 다시 시작하세요.',
       ...terminalRemotaKo.codigos,
       ...agendaKo.codigos,
       ...p7Ko.codigos,

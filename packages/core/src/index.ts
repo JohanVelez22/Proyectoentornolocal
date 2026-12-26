@@ -43,6 +43,29 @@ export { HORA_VALIDA as HORA_COPIA_VALIDA } from './copias/programa';
 export * from './rutas';
 export * from './rutas/nombreDeRuta';
 export * from './almacen';
+export {
+  ClienteAcme,
+  generarClaveCuentaAcme,
+  ACME_LETSENCRYPT,
+  ACME_LETSENCRYPT_PRUEBAS,
+  type RetoDns,
+  type PreparadoAcme,
+  type CertificadoAcme,
+  type DepsAcme,
+} from './tls/acme';
+export {
+  AlmacenAcme,
+  idDeDominios,
+  DIAS_RENOVAR,
+  type CertificadoGuardado,
+  type DepsAlmacenAcme,
+} from './tls/almacen';
+export {
+  ServicioAcme,
+  type CertificadoVista,
+  type PreparacionVista,
+  type DepsServicioAcme,
+} from './tls/servicio';
 export * from './eventos';
 export * from './sitios/confianza';
 export * from './sitios/detectar';

@@ -1533,6 +1533,14 @@ const api: ApiEntorno = {
     medirVelocidad: (confirmado) => invocar('miRed.medirVelocidad', confirmado),
     cancelarVelocidad: () => invocar('miRed.cancelarVelocidad'),
   },
+  acme: {
+    preparar: (dominios, pruebas) => invocar('acme.preparar', dominios, pruebas),
+    estado: () => invocar('acme.estado'),
+    finalizar: () => invocar('acme.finalizar'),
+    cancelar: () => invocar('acme.cancelar'),
+    listar: () => invocar('acme.listar'),
+    borrar: (id) => invocar('acme.borrar', id),
+  },
   compartir: {
     elegir: (tipo) => invocar('compartir.elegir', tipo),
     vista: (ruta, modo) => invocar('compartir.vista', ruta, modo),

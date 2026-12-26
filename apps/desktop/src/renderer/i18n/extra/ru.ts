@@ -96,6 +96,10 @@ export const ruExtra: TextosParciales = {
     uacHuerfano:
       'Если появится окно разрешения Windows, вы можете его отменить: оно больше ничего не делает.',
     codigos: {
+      'acme.fallo': 'Не удалось выполнить запрос к Let’s Encrypt.',
+      'acme.dns_sin_verificar':
+        'Let’s Encrypt пока не видит TXT-запись «_acme-challenge». Убедитесь, что вы создали её в DNS своего домена, и повторите попытку через несколько минут.',
+      'acme.pedido_caducado': 'Срок запроса к Let’s Encrypt истёк. Начните заново.',
       ...terminalRemotaRu.codigos,
       ...agendaRu.codigos,
       ...p7Ru.codigos,

@@ -91,6 +91,10 @@ export const nlExtra: TextosParciales = {
     uacHuerfano:
       'Als er een Windows-toestemmingsvenster verschijnt, kunt u het annuleren: het doet niets meer.',
     codigos: {
+      'acme.fallo': 'De aanvraag bij Let’s Encrypt kon niet worden voltooid.',
+      'acme.dns_sin_verificar':
+        'Let’s Encrypt ziet het TXT-record «_acme-challenge» nog niet. Controleer of u het in de DNS van uw domein hebt aangemaakt en probeer het over enkele minuten opnieuw.',
+      'acme.pedido_caducado': 'De aanvraag bij Let’s Encrypt is verlopen. Begin opnieuw.',
       ...terminalRemotaNl.codigos,
       ...agendaNl.codigos,
       ...p7Nl.codigos,
