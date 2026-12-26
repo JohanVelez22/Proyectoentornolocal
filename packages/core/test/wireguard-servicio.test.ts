@@ -1,0 +1,106 @@
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { Rutas } from '../src/rutas';
+import { ServicioWireguard } from '../src/herramientas/wireguardServicio';
+import { generarParDeClaves, parsearConf, type ConfWireGuard } from '../src/herramientas/wireguard';
+
+const PUB = 'B'.repeat(43) + '=';
+
+function confDe(privada: string): ConfWireGuard {
+  return {
+    interfaz: {
+      privateKey: privada,
+      address: ['10.0.0.2/32'],
+      dns: ['1.1.1.1'],
+      listenPort: 51820,
+    },
+    pares: [{ publicKey: PUB, allowedIPs: ['0.0.0.0/0'], endpoint: 'vpn.ejemplo.com:51820' }],
+  };
+}
+
+describe('ServicioWireguard', () => {
+  let base: string;
+  let rutas: Rutas;
+  const proteger = vi.fn(async () => undefined);
+
+  beforeEach(async () => {
+    base = await mkdtemp(path.join(tmpdir(), 'wg-'));
+    rutas = new Rutas(path.join(base, 'datos'));
+    proteger.mockClear();
+  });
+  afterEach(async () => {
+    await rm(base, { recursive: true, force: true });
+  });
+
+  it('genera un par de claves válido', () => {
+    const s = new ServicioWireguard({ rutas, proteger });
+    const par = s.generarClaves();
+    expect(par.privada).toMatch(/^[A-Za-z0-9+/]{43}=$/);
+    expect(par.publica).toMatch(/^[A-Za-z0-9+/]{43}=$/);
+  });
+
+  it('guardar restringe la carpeta por ACL y escribe el .conf', async () => {
+    const s = new ServicioWireguard({ rutas, proteger });
+    const { privada } = generarParDeClaves();
+    await s.guardar('casa', confDe(privada));
+    expect(proteger).toHaveBeenCalledWith(rutas.wireguardDir());
+    const texto = await readFile(rutas.wireguardConf('casa'), 'utf8');
+    expect(parsearConf(texto).ok).toBe(true);
+  });
+
+  it('nunca persiste directivas de comando aunque vinieran importadas', async () => {
+    const s = new ServicioWireguard({ rutas, proteger });
+    const { privada } = generarParDeClaves();
+    const importado = `[Interface]\nPrivateKey = ${privada}\nAddress = 10.0.0.2/32\nPostUp = rm -rf x\n[Peer]\nPublicKey = ${PUB}\nAllowedIPs = 0.0.0.0/0`;
+    const r = parsearConf(importado);
+    expect(r.comandos).toHaveLength(1); // se detecta
+    await s.guardar('importado', r.conf as ConfWireGuard); // se guarda la versión limpia
+    const texto = await readFile(rutas.wireguardConf('importado'), 'utf8');
+    expect(texto).not.toContain('PostUp'); // nunca llega al disco
+  });
+
+  it('detalle enmascara la privada y expone la pública derivada', async () => {
+    const s = new ServicioWireguard({ rutas, proteger });
+    const { privada, publica } = generarParDeClaves();
+    await s.guardar('casa', confDe(privada));
+    const d = await s.detalle('casa');
+    expect(d?.publica).toBe(publica);
+    expect(d?.privadaEnmascarada).toBeDefined();
+    expect(d?.privadaEnmascarada).not.toBe(privada);
+    expect(JSON.stringify(d)).not.toContain(privada); // la privada no sale en el detalle
+  });
+
+  it('listar devuelve los túneles sin clave privada', async () => {
+    const s = new ServicioWireguard({ rutas, proteger });
+    const { privada } = generarParDeClaves();
+    await s.guardar('casa', confDe(privada));
+    await s.guardar('oficina', confDe(privada));
+    const lista = await s.listar();
+    expect(lista.map((t) => t.nombre)).toEqual(['casa', 'oficina']);
+    expect(JSON.stringify(lista)).not.toContain(privada);
+    expect(lista[0]?.tienePrivada).toBe(true);
+  });
+
+  it('borrar quita el túnel', async () => {
+    const s = new ServicioWireguard({ rutas, proteger });
+    const { privada } = generarParDeClaves();
+    await s.guardar('casa', confDe(privada));
+    await s.borrar('casa');
+    expect(await s.listar()).toEqual([]);
+    expect(await s.detalle('casa')).toBeNull();
+  });
+
+  it('rechaza nombres de túnel no válidos', async () => {
+    const s = new ServicioWireguard({ rutas, proteger });
+    const { privada } = generarParDeClaves();
+    await expect(s.guardar('..\\x', confDe(privada))).rejects.toThrow();
+    expect(() => s.rutaConf('con espacio')).toThrow();
+  });
+
+  it('listar sin carpeta devuelve vacío', async () => {
+    const s = new ServicioWireguard({ rutas, proteger });
+    expect(await s.listar()).toEqual([]);
+  });
+});

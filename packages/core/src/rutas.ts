@@ -519,6 +519,16 @@ export class Rutas {
   acmeMeta(id: string): string {
     return path.join(this.acmeDir(), id, 'meta.json');
   }
+  /**
+   * Carpeta de los túneles de WireGuard. Cada túnel es un `<nombre>.conf` con la clave privada, por
+   * lo que esta carpeta se restringe por ACL (igual que el almacén ACME). Nunca sale del equipo.
+   */
+  wireguardDir(): string {
+    return path.join(this.base, 'wireguard');
+  }
+  wireguardConf(nombre: string): string {
+    return path.join(this.wireguardDir(), `${nombre}.conf`);
+  }
   phpIni(version: string): string {
     return path.join(this.base, 'etc', 'php', version, 'php.ini');
   }

@@ -210,6 +210,40 @@ export * from './herramientas/adminer';
 export * from './herramientas/phpmyadmin';
 export type { EstadoDbeaver, DepsEstadoDbeaver } from './herramientas/dbeaver';
 export { estadoDbeaver, rutaDbeaverWin, EXE_DBEAVER_WIN } from './herramientas/dbeaver';
+export type {
+  ParWireGuard,
+  InterfazWg,
+  ParWg,
+  ConfWireGuard,
+  ComandoConf,
+  ResultadoParseoConf,
+} from './herramientas/wireguard';
+export {
+  generarParDeClaves,
+  publicaDesdePrivada,
+  claveValida,
+  parsearConf,
+  generarConf,
+  enmascararClaveWg,
+  nombreTunelWgValido,
+} from './herramientas/wireguard';
+export type {
+  ResumenTunel,
+  DetalleTunel,
+  DepsServicioWireguard,
+} from './herramientas/wireguardServicio';
+export { ServicioWireguard } from './herramientas/wireguardServicio';
+export {
+  SALIDA_WG,
+  scriptActivarTunel,
+  scriptDesactivarTunel,
+  scriptEstadoTunel,
+  scriptVerificarFirmaInstalador,
+  interpretarEstadoTunel,
+  validarExeWireguard,
+  validarRutaConf,
+  validarNombreTunel,
+} from './plataforma/wireguardWin';
 export type { CredencialesAcceso, HerramientaBd } from './herramientas/accesoBd';
 export { HERRAMIENTAS_BD } from './herramientas/accesoBd';
 export * from './ftp/servidorFtp';
