@@ -4,6 +4,36 @@ WolfCore Dev sigue [SemVer](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`. 
 
 Para preparar una versión nueva: suba el número en los tres `package.json` (raíz, `apps/desktop` y `packages/core`), agregue su sección arriba de esta lista y corra las pruebas (`versionado.test.ts` exige que coincidan).
 
+## [1.0.2] - 2026-12-25
+
+### Novedades
+
+- **Conexión remota**: la terminal remota pasa a ser un solo sitio para entrar a sus servidores con su IP, usuario y contraseña. Con Linux o un VPS abre la terminal SSH de siempre y, ahora, un panel **Archivos** para subir, bajar, renombrar y borrar archivos del servidor. Con Windows abre el **Escritorio remoto** con todo ya escrito, en pantalla completa, en todos los monitores o en ventana. Los servidores se guardan por grupos, con buscador, y la contraseña, cifrada.
+- **Editor de código con IA dentro**: el botón **IA** abre un panel junto al código, como en Cursor o Antigravity. Pide el cambio, lo revisa en su propia pestaña y sigue editando sin cambiar de herramienta. Seleccione unas líneas y pulse Ctrl+L para preguntar solo por ellas. «Editar con IA» sigue como acceso directo.
+- **Solucionar**: lo que encuentra **Revisar proyecto** lleva un botón que abre «Editar con IA» con el problema y los archivos exactos ya puestos, y después comprueba si quedó resuelto.
+- **Permisos explicados**: cuando algo necesita permiso de administrador, WolfCore Dev pregunta primero en su propia ventana, dice para qué es y qué verá en la de Windows. La de Windows sigue saliendo: es del sistema y ningún programa puede quitarla.
+- **Doctor**: «Volver a comprobar» en una tarjeta revisa solo esa, sin repetir las demás.
+- **pgAdmin y DBeaver** se abren con sus bases ya configuradas.
+
+### Correcciones
+
+- **«Editar con IA» con modelos pequeños**: acierta mejor los archivos, aplica cambios que antes se perdían y, si no lo consigue, dice por qué y qué hacer.
+- **pgAdmin**: «Reparar» arregla de verdad la instalación, sin tocar sus bases.
+- **Agenda y Google**: corregidos el envío y la copia de eventos.
+- **Más rápido**: los apartados que tardaban entre 3 y 8 segundos en cargar ahora muestran lo último que se supo y se actualizan por detrás.
+- **Colores**: los botones de detener vuelven a un rojo vivo, y cada botón lleva el color de lo que hace. El naranja queda solo para cancelar, cerrar y volver.
+- **Barra superior**: notificaciones y tema llevan el mismo borde que memoria y disco.
+- **Iconos y emojis**: cada cosa se ve igual en todas partes. Las acciones llevan siempre icono y las capacidades de un modelo de IA, siempre el mismo emoji, con su nombre al pasar el ratón.
+- **«Iniciar todo»** ya no dice que falló cuando Nginx ya estaba encendido.
+- **Doctor**: reconoce un servicio propio que quedó suelto y lo cierra, en vez de tomarlo por otro programa; no avisa del puerto 443 si usted no usa HTTPS; no dice que falta Visual C++ cuando solo no pudo mirarlo; al cambiar un puerto comprueba que Nginx haya arrancado; y explica por qué marca un disco NVMe.
+- **Revisar archivo**: si elige otro archivo mientras se revisa el primero, el resultado de uno ya no aparece sobre el otro.
+- **Chat**: al volver a una conversación, la imagen que pidió se muestra otra vez en lugar de crearse (y cobrarse) de nuevo.
+- **Restaurar una copia** hecha con otra contraseña: ahora la pide.
+- **Contenedores**: al cambiar entre Docker y Podman se vuelve a leer la lista, en vez de decir que no hay nada.
+- **Control remoto y LM Studio**: si falla la lectura, hay un botón para reintentar.
+- **Crear scripts**: la consola de prueba es negra, como una consola real, sin el azul ni los tres puntos de ventana.
+- **Mejorar imagen**: ya no ofrece instalar un programa que no se podía instalar.
+
 ## [1.0.1] - 2026-12-25
 
 ### Novedades

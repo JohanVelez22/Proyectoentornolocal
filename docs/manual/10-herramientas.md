@@ -26,6 +26,7 @@ Hay **54 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **
   - Si el archivo es un enlace duro, avisa de que al guardar se rompe ese enlace.
   - Si otro programa lo cambió mientras estaba abierto, aparece **El archivo cambió fuera del editor**: elija **Recargar y descartar mis cambios** o **Sobrescribir…**.
   - Al salir con cambios sin guardar, pide **Descartar cambios** o **Seguir editando**.
+  - **IA:** abre a la derecha el panel de IA sin salir del editor. Pida un cambio, revíselo en la pestaña **Cambios de la IA** y ábralo en el editor si quiere retocarlo. Para preguntar solo por unas líneas, selecciónelas y pulse **Ctrl+L**.
 - **Editar con IA:** pida un cambio en un proyecto, vea en rojo y verde lo que propone la IA y acéptelo o rechácelo con el proyecto funcionando al lado. Detalle en «Editar con IA (Código)», más abajo.
 - **Revisar proyecto:** recorre un proyecto como un visitante y dice qué falla y cómo arreglarlo. Detalle en el capítulo 4.
 - **Buscar:** busca texto literal o expresiones regulares en nombres y contenido de un proyecto, carpeta o archivo (omite `node_modules`, `vendor`, `.git` y binarios por defecto, sin seguir enlaces). Elija **Dónde buscar**, el modo (**Nombres**, **Contenido** o **Ambos**) y pulse **Buscar**; cada coincidencia se abre en la línea exacta con **Abrir en el editor** (el editor predeterminado). Los archivos sensibles indican que hay coincidencia pero no muestran su contenido.
@@ -85,7 +86,7 @@ Hay **54 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **
 - **Mi red** (2 pestañas; detalle en «Mi red y equipos de la red (Red)», más abajo):
   - **Mi red:** cómo sale su equipo a la red, las carpetas que comparte, los equipos de su red local y una prueba de velocidad.
   - **DNS:** los registros de un dominio (A, AAAA, CNAME, MX, TXT y NS) y una revisión sencilla de su SPF y su DMARC.
-- **Terminal remota (SSH y Telnet):** se conecta a un servidor por SSH (o por Telnet) como con PuTTY, en pestañas, con la huella del servidor verificada, grabación `.cast` y un reproductor. Ver [Terminal remota (Red)](#terminal-remota-ssh-y-telnet-red).
+- **Conexión remota (SSH, escritorio y archivos):** entre a un servidor o VPS con su IP, usuario y contraseña. Con Linux abre una terminal SSH en pestañas y le deja subir y bajar archivos; con Windows abre el Escritorio remoto. Guarda sus servidores por grupos. Ver [Conexión remota (Red)](#conexión-remota-ssh-escritorio-y-archivos-red).
 - **Guías** (3 pestañas):
   - **HTTP:** referencia buscable (**Buscar por número, nombre o texto**) con dos vistas, **Métodos** y **Códigos de estado** (con filtro por **Familia**: 1xx a 5xx). Cada entrada explica sus **Causas comunes** y **Cómo solucionarlo**, y trae un **Ejemplo** que puede copiar (**Copiar el ejemplo**) o abrir en el **Cliente HTTP** con el botón **Probar**; no se envía nada hasta que usted pulse **Enviar**. Los ejemplos apuntan a un servidor de ejemplo que WolfCore Dev levanta solo en `127.0.0.1` (accesible únicamente desde su equipo) mientras usa la guía o el cliente, y que se apaga al salir o tras 10 minutos sin uso.
   - **Túneles:** guía paso a paso de Cloudflare y ngrok con comandos listos para copiar (**Copiar el comando**). Al final, **Túneles a mano: órdenes por herramienta**: escriba su **Puerto local**, su **Sitio (.test)** y una **Carpeta**, elija **cloudflared**, **ngrok**, **Expose** o **Tailscale** y verá, con botón de copiar en cada una, las órdenes para compartir un puerto local, un sitio `.test` (reescribiendo la cabecera Host), una carpeta o archivo (con el servidor de archivos de ngrok o Tailscale, o un servidor estático local en `127.0.0.1` más el túnel), con contraseña (política de tráfico de ngrok, `--basicAuth` de Expose; cloudflared y Tailscale explican su alternativa), abrir un puerto de prueba rápido, ver el estado o el inspector y cerrar. En ngrok 3 se usan archivos de política (`--traffic-policy-file`) porque `--host-header` y `--basic-auth` están obsoletos. Si el puerto, el sitio o la carpeta no son válidos (por ejemplo, una carpeta con comillas o con `$`, `%` o acento grave, que la consola interpretaría), se avisa y las órdenes usan el valor de ejemplo; la barra final de la carpeta se quita. WolfCore Dev no ejecuta ninguna orden. **Probar … en el Cliente HTTP** abre el cliente con la dirección local (sin enviarla) y arriba aparece **Volver a Túneles**, que regresa a la guía en el mismo punto, con la herramienta y los datos que tenía. Lo mismo ocurre con **Probar** de la guía HTTP.
@@ -248,15 +249,37 @@ Se guarda cifrado en este equipo y nunca sale de él. Lo que un gestor de contra
 - **Ecualizador:** elija un estilo (Voz clara, Pódcast, Radio, Cálida, Teléfono) o mueva las seis bandas mientras escucha. Lo que oye es lo que se guarda.
 - **Guardar…** crea un archivo **WAV** (sin pérdida, para seguir editando) u **OGG** (unas ocho veces más ligero, para enviar).
 
-### Terminal remota: SSH y Telnet (Red)
+### Conexión remota: SSH, escritorio y archivos (Red)
 
-**Herramientas → Red → Terminal remota (SSH y Telnet)** abre una terminal contra un servidor, al estilo de PuTTY. La conexión la hace WolfCore Dev (no hace falta tener PuTTY ni OpenSSH instalados) y nunca abre una consola de su propio equipo: para eso está **Grabar terminal**.
+**Herramientas → Red → Conexión remota** reúne lo que hacen Conexión a Escritorio remoto, Remmina y PuTTY: sus servidores guardados en un solo sitio, y cada uno se abre como le toca.
+
+| Elija                    | Para                                 | Qué se abre                                              |
+| ------------------------ | ------------------------------------ | -------------------------------------------------------- |
+| **Linux o VPS (SSH)**    | Servidores Linux, casi todos los VPS | Una terminal en una pestaña y el panel **Archivos**      |
+| **Windows (escritorio)** | Servidores y equipos con Windows     | El Escritorio remoto de su sistema, en su propia ventana |
+| **Telnet**               | Equipos antiguos o probar un puerto  | Una terminal sin cifrar                                  |
+
+**Escritorio de Windows**
+
+1. Elija **Windows (escritorio)** y escriba el **Servidor**, el **Usuario** y la **Contraseña**. El puerto habitual es el 3389.
+2. En **Pantalla** elija pantalla completa, todos los monitores o una ventana de un tamaño fijo. **Entrar a la sesión de administración del servidor** sirve para administrar un Windows Server cuando sus sesiones están ocupadas.
+3. Pulse **Conectar**. En Windows se abre la Conexión a Escritorio remoto; en Linux, FreeRDP o Remmina; en Mac, Windows App. Si falta el programa, se le dice cuál instalar.
+
+El servidor debe tener activado el Escritorio remoto (en Windows: **Configuración → Sistema → Escritorio remoto**; las ediciones Home no lo ofrecen). La contraseña nunca va en la línea de órdenes. Si usted ya tenía una guardada en Windows para ese servidor, se respeta y se le avisa. WolfCore Dev no ofrece VNC.
+
+**Archivos del servidor**
+
+Con una conexión SSH abierta, pulse **Archivos**. Entre en las carpetas con un clic o escriba la ruta; un clic en un archivo lo **baja** al sitio que elija. **Subir archivos** envía los que escoja a la carpeta abierta: si ya hay uno con ese nombre, pregunta antes de reemplazarlo, y el archivo del servidor solo se cambia cuando el nuevo llegó entero. También puede crear carpetas, cambiar nombres y borrar (con confirmación; una carpeta, solo si está vacía). Para pasar una carpeta entera, comprímala antes.
+
+**La terminal**
+
+La conexión la hace WolfCore Dev (no hace falta tener PuTTY ni OpenSSH instalados) y nunca abre una consola de su propio equipo: para eso está **Grabar terminal**.
 
 **Conectar**
 
-1. En **Nueva conexión** elija **SSH** o **Telnet**, escriba el **Servidor** (un nombre como `servidor.ejemplo.com` o una IP, IPv4 o IPv6) y el **Puerto** (22 para SSH y 23 para Telnet por omisión, de 1 a 65535).
+1. En **Nueva conexión** elija **Linux o VPS (SSH)** o **Telnet**, escriba el **Servidor** (un nombre como `servidor.ejemplo.com` o una IP, IPv4 o IPv6) y el **Puerto** (22 para SSH y 23 para Telnet por omisión, de 1 a 65535).
 2. Con SSH escriba el **Usuario** y elija la **Autenticación**:
-   - **Contraseña:** se usa para esa conexión y se olvida. Si guardó el servidor, puede marcar **Recordar la contraseña en este equipo (cifrada)**: se guarda cifrada con el almacén del sistema, nunca en la configuración ni en los registros, y **Olvidar la contraseña** la borra.
+   - **Contraseña:** se usa para esa conexión y se olvida. Si marca **Guardar este servidor y recordar la contraseña (cifrada)**, el servidor queda en su lista y la contraseña se guarda cifrada con el almacén del sistema, nunca en la configuración ni en los registros, y **Olvidar la contraseña** la borra.
    - **Clave privada:** pulse **Elegir…** y escoja el archivo (ed25519, ECDSA o RSA, en formato OpenSSH, PEM o PuTTY `.ppk`). Si la clave tiene **frase de paso**, se le pide al conectar en un cuadro aparte y **no se guarda**.
    - **Agente SSH:** usa las claves cargadas en el servicio **OpenSSH Authentication Agent** de Windows o en **Pageant** (PuTTY).
      **Mantener viva la conexión (keep-alive)** envía una señal cada 15 segundos para que un cortafuegos no la corte.
@@ -271,7 +294,7 @@ Se guarda cifrado en este equipo y nunca sale de él. Lo que un gestor de contra
 
 **En la pestaña:** **Buscar** busca en lo que hay en pantalla y en el historial (5000 líneas); **Copiar** copia la selección y **Pegar** pega el portapapeles (también con **Ctrl+Mayús+C** y **Ctrl+Mayús+V**; **Ctrl+C** sigue interrumpiendo la orden en el servidor). Si lo que pega tiene **varias líneas**, se le pide confirmación antes, porque cada salto de línea puede ejecutar una orden. Los enlaces de la terminal se abren con un clic en su navegador. Si la conexión se cae, **Reconectar** vuelve a abrirla en la misma pestaña (con contraseña, se la vuelve a pedir). Los colores siguen al tema claro u oscuro de la app y la letra es la que tenga configurada para sus terminales (por ejemplo una Nerd Font) o Cascadia/Consolas.
 
-**Servidores guardados:** **Guardar servidor** guarda el nombre, el servidor, el puerto, el usuario, el tipo de autenticación y la ruta de la clave (nunca contraseñas ni frases). **Importar de PuTTY** lee (solo lee) las sesiones SSH y Telnet guardadas en PuTTY y le deja elegir cuáles copiar.
+**Servidores guardados:** **Guardar servidor** guarda el nombre, el servidor, el puerto, el usuario, el tipo de autenticación y la ruta de la clave (nunca contraseñas ni frases). Con el campo **Grupo** los ordena por cliente o por entorno, y desde cinco servidores aparece un buscador. **Importar de PuTTY** lee (solo lee) las sesiones SSH y Telnet guardadas en PuTTY y le deja elegir cuáles copiar.
 
 **Grabar la sesión (formato asciinema):** **Grabar** guarda en formato **asciicast v2** (`.cast`, el de [asciinema](https://asciinema.org)) todo lo que aparece en pantalla desde ese momento. Antes se avisa de que **lo que se vea en pantalla, incluidos secretos impresos** (claves, tokens, variables de entorno), quedará en el archivo. La opción **Grabar también lo que escribo** (eventos de entrada) está **desactivada por omisión** porque capturaría lo que escribe sin eco, como las contraseñas. **Detener** muestra la duración y el tamaño; **Guardar .cast…** abre el diálogo de Windows, **Guardar en Mis grabaciones** la deja en **Grabar terminal**, y nunca se sobrescribe un archivo (si ya existe, añade « (1)»). Una grabación tiene un tope de 32 MB: al llegar, se detiene sola y lo grabado se puede guardar igual. Si la conexión se cae mientras graba, lo grabado se conserva para guardarlo.
 
@@ -281,7 +304,7 @@ Se guarda cifrado en este equipo y nunca sale de él. Lo que un gestor de contra
 
 - WolfCore Dev se identifica ante asciinema con un **identificador de instalación** que crea la primera vez y guarda cifrado; nunca aparece en registros ni en pantalla. Sin vincularlo, la grabación se sube de forma anónima y el servidor puede borrarla pasado un tiempo. Para guardarla en su cuenta pulse **Vincular con mi cuenta**: se abre en su navegador la página de asciinema donde inicia sesión y asocia este equipo.
 
-Pendiente para más adelante: transferencia de archivos (SFTP) y reenvío de puertos.
+Pendiente para más adelante: reenvío de puertos.
 
 ### Cambiar su dirección IP (Red)
 
@@ -334,7 +357,7 @@ WolfCore Dev **no integra ninguna VPN ni Tor**: es una guía para que la haga us
 
 ### Editar con IA (Código)
 
-Ábrala aquí o con el botón **✦** de la tarjeta del proyecto, que la abre ya en ese proyecto.
+Ábrala aquí, con el botón **✦** de la tarjeta del proyecto, que la abre ya en ese proyecto, o con el botón **IA** del **Editor de código**, para tener el código y la IA en la misma ventana.
 
 1. Elija con qué trabajar: **Modelo de IA** (el de su equipo o uno de la nube con su clave) o **Suscripción** (Claude Code, Codex, Gemini CLI o Qwen Code, instalados y con la sesión iniciada).
 2. Escriba el cambio que quiere y pulse **Proponer cambios**. Si sabe qué archivos son, elíjalos en **Archivos en los que fijarse**: acierta más y tarda menos.
