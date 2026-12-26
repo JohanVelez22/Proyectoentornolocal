@@ -1526,8 +1526,19 @@ const textoSinMotor = computed(() =>
 }
 .rejilla-datos {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 12px;
+  /* Bloques de 4 en una fila (evita que una 4.ª tarjeta quede suelta); baja a 2 y a 1 al estrechar. */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--wc-esp-3);
+}
+@media (max-width: 1080px) {
+  .rejilla-datos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .rejilla-datos {
+    grid-template-columns: 1fr;
+  }
 }
 .bloque-plegable {
   margin-top: var(--wc-esp-4);
