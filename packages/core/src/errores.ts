@@ -236,6 +236,10 @@ export const PARAMETROS_ERROR = {
   'herramientas.dominio_invalido': [],
   'herramientas.fuera_de_la_ca': ['dominio'],
   'herramientas.demasiados_dominios': ['maximo'],
+  // Let's Encrypt (ACME DNS-01 comodín): obtener un certificado real para un dominio propio.
+  'acme.fallo': [],
+  'acme.dns_sin_verificar': [],
+  'acme.pedido_caducado': [],
   // Procesos que la app no puede finalizar (P6b): elevados, de otra cuenta o protegidos
   /** `elevable` es 1 si se puede ofrecer «Finalizar con permisos de administrador», 0 si no. */
   'procesos.acceso_denegado': ['pid', 'nombre', 'elevable'],
