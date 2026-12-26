@@ -3499,6 +3499,8 @@ export const plExtra: TextosParciales = {
           soloArp: 'Widoczny w tabeli ARP',
           esteEquipo: 'Ten komputer',
           puerta: 'Brama sieciowa',
+          desconocido: 'Nieznane',
+          suyo: 'Twoje',
           ayudaSoloArp:
             'Ten komputer niedawno z nim rozmawiał, ale nie odpowiedział na ping: może być wyłączony albo nie odpowiadać.',
         },
@@ -3538,6 +3540,25 @@ export const plExtra: TextosParciales = {
         },
         ping: 'Wyślij ping',
         verCarpetas: 'Pokaż foldery',
+        ayudaDesconocido: 'Nie oznaczono go jako swojego: to może być intruz w Twojej sieci.',
+        esMio: 'Jest moje',
+        quitarConocido: 'Usuń z moich urządzeń',
+        bloquear: 'Zablokuj w routerze',
+        guiaBloqueo: {
+          titulo: 'Zablokuj to urządzenie w routerze',
+          intro:
+            'Pewnym sposobem na wykluczenie intruza jest panel Twojego routera, który należy do Ciebie: wtedy naprawdę zostaje poza siecią, a nie tylko gdy Twoje urządzenie jest włączone. WolfCore Dev nie przerywa połączenia innych urządzeń (to byłby atak); prawdziwą blokadę wykonuje router.',
+          pasos: [
+            'Skopiuj adres MAC urządzenia przyciskiem poniżej.',
+            'Otwórz panel routera. Zwykle prosi o nazwę użytkownika i hasło, które są na naklejce na routerze.',
+            'Znajdź „Kontrolę dostępu”, „Filtrowanie MAC” lub listę podłączonych urządzeń.',
+            'Dodaj ten adres MAC do listy blokowania albo zmień hasło Wi-Fi (WPA2/WPA3), aby nieznane urządzenia przestały się łączyć.',
+          ],
+          abrir: 'Otwórz router',
+          copiarMac: 'Kopiuj MAC',
+          sinRouter: 'Routera tej sieci nie ma na liście. Odczytaj sieć ponownie.',
+          cerrar: 'Rozumiem',
+        },
         confirmar: {
           nombres:
             'Aby poznać nazwy, zapytanie o nazwę (DNS, NetBIOS i mDNS) jest wysyłane tylko do znalezionych komputerów. Po 16 naraz i najwyżej 40 adresów na sekundę.',
@@ -5822,6 +5843,13 @@ export const plExtra: TextosParciales = {
     viaLocal: (modelo: string) => `${modelo} odpowiedział na tym komputerze`,
     viaNube: (nombre: string) => `${nombre} odpowiedział (pytanie opuściło komputer)`,
     nuevaConversacion: 'Nowa rozmowa',
+    ocultar: {
+      boton: 'Ukryj asystenta',
+      ayuda: 'Ukryj Zen-Pas. Wróci po naciśnięciu „Poproś Zen-Pas o pomoc” lub z Ustawień.',
+      mostrar: 'Pokaż asystenta Zen-Pas',
+      descripcion:
+        'Pływający wilk, który objaśnia aplikację i jej błędy. Jeśli wolisz go nie widzieć, możesz go ukryć; wróci, gdy poprosisz Zen-Pas o pomoc lub włączysz go tutaj.',
+    },
     pensando: 'Myślę…',
     dondeSeProcesa: 'Gdzie jest przetwarzane',
     local: 'Na tym komputerze (Ollama)',

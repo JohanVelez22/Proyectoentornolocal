@@ -17,6 +17,7 @@ import {
   NInputGroup,
   NInputNumber,
   NSkeleton,
+  NSwitch,
   useDialog,
   useMessage,
   useNotification,
@@ -25,6 +26,7 @@ import {
 } from 'naive-ui';
 import PermisoDominios from '../componentes/PermisoDominios.vue';
 import { useHosts } from '../stores/hosts';
+import { useLobo } from '../stores/lobo';
 import Desplegable from '../componentes/Desplegable.vue';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
@@ -403,6 +405,7 @@ function abrirCarpeta(): void {
 }
 
 const hosts = useHosts();
+const lobo = useLobo();
 onMounted(() => void hosts.cargarPermiso());
 
 const autoridad = useAutoridad(async () => {
@@ -583,6 +586,16 @@ async function aplicarPath(activar: boolean): Promise<void> {
                     </NButton>
                   </div>
                   <small class="ayuda">{{ textos.primerosPasos.reabrir.ajustesAyuda }}</small>
+                </div>
+              </NFormItem>
+              <NFormItem :label="textos.lobo.ocultar.mostrar">
+                <div class="campo">
+                  <NSwitch
+                    :value="!lobo.oculto"
+                    data-testid="ajustes-mostrar-lobo"
+                    @update:value="(v: boolean) => (v ? lobo.mostrar(false) : lobo.ocultar())"
+                  />
+                  <small class="ayuda">{{ textos.lobo.ocultar.descripcion }}</small>
                 </div>
               </NFormItem>
             </NForm>

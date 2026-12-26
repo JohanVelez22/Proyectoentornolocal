@@ -3112,6 +3112,8 @@ export const zhExtra: TextosParciales = {
           soloArp: '在 ARP 表中',
           esteEquipo: '此电脑',
           puerta: '网关',
+          desconocido: '未知',
+          suyo: '您的设备',
           ayudaSoloArp: '此电脑最近与它通信过，但它没有响应 ping：可能已关机或不响应。',
         },
         titulo: '本地网络中的设备',
@@ -3149,6 +3151,25 @@ export const zhExtra: TextosParciales = {
         },
         ping: '执行 Ping',
         verCarpetas: '查看文件夹',
+        ayudaDesconocido: '您没有把它标记为自己的设备：可能是网络中的入侵者。',
+        esMio: '是我的',
+        quitarConocido: '从我的设备中移除',
+        bloquear: '在路由器中拦截',
+        guiaBloqueo: {
+          titulo: '在您的路由器中拦截此设备',
+          intro:
+            '把入侵者挡在外面的可靠办法是进入属于您自己的路由器管理界面：这样它才真正被挡住，而不只是在您的电脑开机时。WolfCore Dev 不会切断其他设备的连接（那会是一种攻击）；真正的拦截由路由器完成。',
+          pasos: [
+            '用下方按钮复制该设备的 MAC 地址。',
+            '打开路由器管理界面。通常会要求输入用户名和密码，它们印在路由器本体的贴纸上。',
+            '找到“访问控制”“MAC 过滤”或已连接设备列表。',
+            '把该 MAC 加入拦截列表，或更改 Wi-Fi 密码（WPA2/WPA3），让陌生设备无法再接入。',
+          ],
+          abrir: '打开路由器',
+          copiarMac: '复制 MAC',
+          sinRouter: '列表中没有此网络的路由器。请重新读取网络。',
+          cerrar: '明白了',
+        },
         confirmar: {
           nombres:
             '为了获取名称，只会向已找到的电脑发送名称查询（DNS、NetBIOS 和 mDNS）。一次最多 16 个，每秒最多 40 个地址。',
@@ -5226,6 +5247,13 @@ export const zhExtra: TextosParciales = {
     viaLocal: (modelo: string) => `${modelo} 在这台电脑上作答`,
     viaNube: (nombre: string) => `${nombre} 已作答（问题已离开这台电脑）`,
     nuevaConversacion: '新对话',
+    ocultar: {
+      boton: '隐藏助手',
+      ayuda: '隐藏 Zen-Pas。点按“向 Zen-Pas 求助”或在设置中可让它重新出现。',
+      mostrar: '显示助手 Zen-Pas',
+      descripcion:
+        '解释应用及其错误的悬浮狼。如果不想看到它，可以隐藏；当您向 Zen-Pas 求助或在此开启时，它会回来。',
+    },
     pensando: '思考中…',
     dondeSeProcesa: '在哪里处理',
     local: '在这台电脑上（Ollama）',

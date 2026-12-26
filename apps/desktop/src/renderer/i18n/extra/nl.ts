@@ -3542,6 +3542,8 @@ export const nlExtra: TextosParciales = {
           soloArp: 'Gezien in de ARP-tabel',
           esteEquipo: 'Deze computer',
           puerta: 'Gateway',
+          desconocido: 'Onbekend',
+          suyo: 'Van u',
           ayudaSoloArp:
             'Deze computer heeft onlangs met hem gecommuniceerd, maar hij beantwoordde de ping niet: hij staat misschien uit of reageert niet.',
         },
@@ -3583,6 +3585,26 @@ export const nlExtra: TextosParciales = {
         },
         ping: 'Ping uitvoeren',
         verCarpetas: 'Mappen bekijken',
+        ayudaDesconocido:
+          'U hebt het niet als het uwe gemarkeerd: het kan een indringer in uw netwerk zijn.',
+        esMio: 'Is van mij',
+        quitarConocido: 'Uit mijn apparaten verwijderen',
+        bloquear: 'Blokkeren in mijn router',
+        guiaBloqueo: {
+          titulo: 'Dit apparaat in uw router blokkeren',
+          intro:
+            'De betrouwbare manier om een indringer buiten te sluiten is via het paneel van uw router, dat van u is: zo blijft hij echt buiten, niet alleen zolang uw apparaat aanstaat. WolfCore Dev verbreekt de verbinding van andere apparaten niet (dat zou een aanval zijn); de echte blokkade doet de router.',
+          pasos: [
+            'Kopieer het MAC-adres van het apparaat met de knop hieronder.',
+            'Open het paneel van uw router. Meestal vraagt het om gebruikersnaam en wachtwoord, die op een sticker op de router staan.',
+            'Zoek naar «Toegangscontrole», «MAC-filter» of de lijst met verbonden apparaten.',
+            'Voeg dat MAC-adres toe aan de blokkeerlijst, of wijzig het wifi-wachtwoord (WPA2/WPA3) zodat onbekende apparaten niet meer binnenkomen.',
+          ],
+          abrir: 'Router openen',
+          copiarMac: 'MAC kopiëren',
+          sinRouter: 'De router van dit netwerk staat niet in de lijst. Lees het netwerk opnieuw.',
+          cerrar: 'Begrepen',
+        },
         confirmar: {
           nombres:
             'Om de namen te achterhalen wordt alleen naar de gevonden computers een naamopvraag (DNS, NetBIOS en mDNS) gestuurd. Maximaal 16 tegelijk en 40 adressen per seconde.',
@@ -5855,6 +5877,14 @@ export const nlExtra: TextosParciales = {
     viaLocal: (modelo: string) => `${modelo} antwoordde op deze computer`,
     viaNube: (nombre: string) => `${nombre} antwoordde (de vraag verliet de computer)`,
     nuevaConversacion: 'Nieuw gesprek',
+    ocultar: {
+      boton: 'Assistent verbergen',
+      ayuda:
+        'Zen-Pas verbergen. Hij komt terug als u op «Zen-Pas om hulp vragen» tikt of via Instellingen.',
+      mostrar: 'De assistent Zen-Pas tonen',
+      descripcion:
+        'De zwevende wolf die de app en de fouten uitlegt. Wilt u hem liever niet zien, dan kunt u hem verbergen; hij komt terug als u Zen-Pas om hulp vraagt of hem hier inschakelt.',
+    },
     pensando: 'Aan het nadenken…',
     dondeSeProcesa: 'Waar het wordt verwerkt',
     local: 'Op deze computer (Ollama)',

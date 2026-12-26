@@ -3431,6 +3431,8 @@ export const idExtra: TextosParciales = {
           soloArp: 'Terlihat di tabel ARP',
           esteEquipo: 'Komputer ini',
           puerta: 'Gateway',
+          desconocido: 'Tidak dikenal',
+          suyo: 'Milik Anda',
           ayudaSoloArp:
             'Komputer ini baru saja berkomunikasi dengannya, tetapi ia tidak menjawab ping: mungkin mati atau tidak merespons.',
         },
@@ -3472,6 +3474,26 @@ export const idExtra: TextosParciales = {
         },
         ping: 'Kirim ping',
         verCarpetas: 'Lihat folder',
+        ayudaDesconocido:
+          'Anda belum menandainya sebagai milik Anda: bisa jadi penyusup di jaringan Anda.',
+        esMio: 'Ini milik saya',
+        quitarConocido: 'Hapus dari perangkat saya',
+        bloquear: 'Blokir di router saya',
+        guiaBloqueo: {
+          titulo: 'Blokir perangkat ini di router Anda',
+          intro:
+            'Cara andal untuk mengusir penyusup adalah lewat panel router Anda, yang memang milik Anda: dengan begitu ia benar-benar di luar, bukan hanya selama perangkat Anda menyala. WolfCore Dev tidak memutus koneksi perangkat lain (itu akan menjadi serangan); pemblokiran yang sesungguhnya dilakukan oleh router.',
+          pasos: [
+            'Salin alamat MAC perangkat dengan tombol di bawah.',
+            'Buka panel router Anda. Biasanya meminta nama pengguna dan kata sandi, yang ada di stiker pada router itu sendiri.',
+            'Cari «Kontrol akses», «Penyaringan MAC», atau daftar perangkat yang terhubung.',
+            'Tambahkan MAC itu ke daftar blokir, atau ubah kata sandi Wi-Fi (WPA2/WPA3) agar perangkat tak dikenal tidak masuk lagi.',
+          ],
+          abrir: 'Buka router',
+          copiarMac: 'Salin MAC',
+          sinRouter: 'Router jaringan ini tidak ada dalam daftar. Baca jaringan lagi.',
+          cerrar: 'Mengerti',
+        },
         confirmar: {
           nombres:
             'Untuk mengetahui namanya, kueri nama (DNS, NetBIOS, dan mDNS) hanya dikirim ke komputer yang ditemukan. Maksimal 16 sekaligus dan 40 alamat per detik.',
@@ -5708,6 +5730,14 @@ export const idExtra: TextosParciales = {
     viaLocal: (modelo: string) => `${modelo} menjawab di komputer ini`,
     viaNube: (nombre: string) => `${nombre} menjawab (pertanyaan keluar dari komputer)`,
     nuevaConversacion: 'Percakapan baru',
+    ocultar: {
+      boton: 'Sembunyikan asisten',
+      ayuda:
+        'Sembunyikan Zen-Pas. Ia muncul lagi saat Anda menekan «Minta bantuan Zen-Pas» atau dari Pengaturan.',
+      mostrar: 'Tampilkan asisten Zen-Pas',
+      descripcion:
+        'Serigala mengambang yang menjelaskan aplikasi dan kesalahannya. Jika Anda lebih suka tidak melihatnya, Anda dapat menyembunyikannya; ia kembali saat Anda minta bantuan Zen-Pas atau mengaktifkannya di sini.',
+    },
     pensando: 'Sedang berpikir…',
     dondeSeProcesa: 'Tempat pemrosesan',
     local: 'Di komputer ini (Ollama)',

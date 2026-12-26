@@ -10930,6 +10930,13 @@ export const en: Textos = {
     viaLocal: (modelo: string) => `${modelo} answered on this computer`,
     viaNube: (nombre: string) => `${nombre} answered (your question left this computer)`,
     nuevaConversacion: 'New conversation',
+    ocultar: {
+      boton: 'Hide the assistant',
+      ayuda: 'Hide Zen-Pas. It comes back when you press “Ask Zen-Pas for help” or from Settings.',
+      mostrar: 'Show the Zen-Pas assistant',
+      descripcion:
+        'The floating wolf that explains the app and its errors. If you would rather not see it, you can hide it; it returns when you ask Zen-Pas for help or turn it on here.',
+    },
     pensando: 'Thinking…',
     dondeSeProcesa: 'Where it is processed',
     local: 'On this computer (Ollama)',

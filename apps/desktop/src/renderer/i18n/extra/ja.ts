@@ -3469,6 +3469,8 @@ export const jaExtra: TextosParciales = {
           soloArp: 'ARP テーブルにあり',
           esteEquipo: 'このコンピューター',
           puerta: 'ゲートウェイ',
+          desconocido: '不明',
+          suyo: 'あなたの端末',
           ayudaSoloArp:
             'このコンピューターは最近このホストと通信しましたが、ping に応答しませんでした。電源が切れているか、応答しない設定かもしれません。',
         },
@@ -3509,6 +3511,27 @@ export const jaExtra: TextosParciales = {
         },
         ping: 'ping を実行',
         verCarpetas: 'フォルダーを表示',
+        ayudaDesconocido:
+          '自分の端末として登録していません。ネットワークへの侵入者かもしれません。',
+        esMio: '自分の端末です',
+        quitarConocido: '自分の端末から外す',
+        bloquear: 'ルーターでブロック',
+        guiaBloqueo: {
+          titulo: 'この端末をルーターでブロックする',
+          intro:
+            '侵入者を締め出す確実な方法は、あなたのものであるルーターの管理画面です。こうすれば、パソコンが起動している間だけでなく、本当に締め出せます。WolfCore Dev は他の端末の接続を切りません（それは攻撃になります）。実際のブロックはルーターが行います。',
+          pasos: [
+            '下のボタンで端末の MAC アドレスをコピーします。',
+            'ルーターの管理画面を開きます。たいていユーザー名とパスワードを求められます。ルーター本体のシールに記載されています。',
+            '「アクセス制御」「MAC フィルタリング」または接続中の端末一覧を探します。',
+            'その MAC をブロック一覧に追加するか、見知らぬ端末が入らないように Wi-Fi のパスワード（WPA2/WPA3）を変更します。',
+          ],
+          abrir: 'ルーターを開く',
+          copiarMac: 'MAC をコピー',
+          sinRouter:
+            'このネットワークのルーターが一覧にありません。ネットワークをもう一度読み取ってください。',
+          cerrar: '了解',
+        },
         confirmar: {
           nombres:
             '名前を調べるため、見つかったコンピューターにだけ名前の問い合わせ（DNS、NetBIOS、mDNS）を送ります。同時に 16 件まで、1 秒あたり最大 40 アドレスです。',
@@ -5744,6 +5767,13 @@ export const jaExtra: TextosParciales = {
     viaNube: (nombre: string) =>
       `${nombre} が回答しました（質問はコンピューターの外に送信されました）`,
     nuevaConversacion: '新しい会話',
+    ocultar: {
+      boton: 'アシスタントを隠す',
+      ayuda: 'Zen-Pas を隠します。「Zen-Pas に助けを求める」を押すか、設定から再び表示されます。',
+      mostrar: 'アシスタント Zen-Pas を表示',
+      descripcion:
+        'アプリとそのエラーを説明する浮かぶオオカミです。見たくない場合は隠せます。Zen-Pas に助けを求めたり、ここでオンにすると戻ります。',
+    },
     pensando: '考え中…',
     dondeSeProcesa: '処理される場所',
     local: 'このコンピューター（Ollama）',

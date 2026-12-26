@@ -3362,6 +3362,8 @@ export const koExtra: TextosParciales = {
           soloArp: 'ARP 표에서 확인됨',
           esteEquipo: '이 컴퓨터',
           puerta: '게이트웨이',
+          desconocido: '알 수 없음',
+          suyo: '내 기기',
           ayudaSoloArp:
             '이 컴퓨터가 최근 이 장치와 통신했지만 ping에 응답하지 않았습니다. 꺼져 있거나 응답하지 않는 설정일 수 있습니다.',
         },
@@ -3402,6 +3404,25 @@ export const koExtra: TextosParciales = {
         },
         ping: 'ping 실행',
         verCarpetas: '폴더 보기',
+        ayudaDesconocido: '내 기기로 표시하지 않았습니다. 네트워크의 침입자일 수 있습니다.',
+        esMio: '내 기기예요',
+        quitarConocido: '내 기기에서 제거',
+        bloquear: '내 공유기에서 차단',
+        guiaBloqueo: {
+          titulo: '이 기기를 공유기에서 차단',
+          intro:
+            '침입자를 확실히 막는 방법은 본인 소유인 공유기 관리 페이지입니다. 그래야 기기가 켜져 있는 동안뿐 아니라 실제로 차단됩니다. WolfCore Dev는 다른 기기의 연결을 끊지 않습니다(그것은 공격입니다). 실제 차단은 공유기가 합니다.',
+          pasos: [
+            '아래 버튼으로 기기의 MAC 주소를 복사하세요.',
+            '공유기 관리 페이지를 여세요. 보통 사용자 이름과 비밀번호를 묻는데, 공유기에 붙은 스티커에 적혀 있습니다.',
+            '«액세스 제어», «MAC 필터링» 또는 연결된 기기 목록을 찾으세요.',
+            '그 MAC을 차단 목록에 추가하거나, 모르는 기기가 더는 들어오지 못하도록 Wi-Fi 비밀번호(WPA2/WPA3)를 바꾸세요.',
+          ],
+          abrir: '공유기 열기',
+          copiarMac: 'MAC 복사',
+          sinRouter: '이 네트워크의 공유기가 목록에 없습니다. 네트워크를 다시 읽으세요.',
+          cerrar: '확인',
+        },
         confirmar: {
           nombres:
             '이름을 알아내기 위해 찾은 컴퓨터에만 이름 조회(DNS, NetBIOS, mDNS)를 보냅니다. 한 번에 16개, 초당 최대 40개 주소입니다.',
@@ -5595,6 +5616,13 @@ export const koExtra: TextosParciales = {
     viaLocal: (modelo: string) => `${modelo}이(가) 이 컴퓨터에서 답했습니다`,
     viaNube: (nombre: string) => `${nombre}이(가) 답했습니다(질문이 컴퓨터 밖으로 전송되었습니다)`,
     nuevaConversacion: '새 대화',
+    ocultar: {
+      boton: '도우미 숨기기',
+      ayuda: 'Zen-Pas를 숨깁니다. «Zen-Pas에게 도움 요청»을 누르거나 설정에서 다시 나타납니다.',
+      mostrar: 'Zen-Pas 도우미 표시',
+      descripcion:
+        '앱과 오류를 설명하는 떠다니는 늑대입니다. 보고 싶지 않으면 숨길 수 있으며, Zen-Pas에게 도움을 요청하거나 여기서 켜면 다시 나타납니다.',
+    },
     pensando: '생각 중…',
     dondeSeProcesa: '처리되는 위치',
     local: '이 컴퓨터(Ollama)',

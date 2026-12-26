@@ -3513,6 +3513,8 @@ export const itExtra: TextosParciales = {
           soloArp: 'Visto nella tabella ARP',
           esteEquipo: 'Questo computer',
           puerta: 'Gateway',
+          desconocido: 'Sconosciuto',
+          suyo: 'Tuo',
           ayudaSoloArp:
             'Questo computer ha comunicato con lui di recente, ma non ha risposto al ping: potrebbe essere spento o non rispondere.',
         },
@@ -3552,6 +3554,26 @@ export const itExtra: TextosParciales = {
         },
         ping: 'Esegui ping',
         verCarpetas: 'Vedi cartelle',
+        ayudaDesconocido:
+          'Non l’hai contrassegnato come tuo: potrebbe essere un intruso nella tua rete.',
+        esMio: 'È mio',
+        quitarConocido: 'Rimuovi dai miei dispositivi',
+        bloquear: 'Blocca nel router',
+        guiaBloqueo: {
+          titulo: 'Bloccare questo dispositivo nel router',
+          intro:
+            'Il modo affidabile per escludere un intruso è dal pannello del tuo router, che è tuo: così resta davvero fuori, non solo finché il tuo dispositivo è acceso. WolfCore Dev non interrompe la connessione di altri dispositivi (sarebbe un attacco); il blocco vero lo fa il router.',
+          pasos: [
+            'Copia l’indirizzo MAC del dispositivo con il pulsante qui sotto.',
+            'Apri il pannello del tuo router. Di solito chiede nome utente e password, riportati su un’etichetta del router stesso.',
+            'Cerca «Controllo accessi», «Filtro MAC» o l’elenco dei dispositivi connessi.',
+            'Aggiungi quel MAC all’elenco di blocco, oppure cambia la password del Wi-Fi (WPA2/WPA3) perché i dispositivi sconosciuti non entrino più.',
+          ],
+          abrir: 'Apri il router',
+          copiarMac: 'Copia il MAC',
+          sinRouter: 'Il router di questa rete non è nell’elenco. Rileggi la rete.',
+          cerrar: 'Ho capito',
+        },
         confirmar: {
           nombres:
             'Per scoprire i nomi si invia una richiesta di nome (DNS, NetBIOS e mDNS) solo ai computer trovati. Procede a 16 per volta e al massimo 40 indirizzi al secondo.',
@@ -5814,6 +5836,14 @@ export const itExtra: TextosParciales = {
     viaLocal: (modelo: string) => `${modelo} ha risposto su questo computer`,
     viaNube: (nombre: string) => `${nombre} ha risposto (la domanda ha lasciato il computer)`,
     nuevaConversacion: 'Nuova conversazione',
+    ocultar: {
+      boton: 'Nascondi l’assistente',
+      ayuda:
+        'Nascondi Zen-Pas. Riappare quando premi «Chiedi aiuto a Zen-Pas» o dalle Impostazioni.',
+      mostrar: 'Mostra l’assistente Zen-Pas',
+      descripcion:
+        'Il lupo fluttuante che spiega l’app e i suoi errori. Se preferisci non vederlo, puoi nasconderlo; torna quando chiedi aiuto a Zen-Pas o quando lo attivi qui.',
+    },
     pensando: 'Sto pensando…',
     dondeSeProcesa: 'Dove viene elaborata',
     local: 'Su questo computer (Ollama)',

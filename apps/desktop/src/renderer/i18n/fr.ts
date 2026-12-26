@@ -11249,6 +11249,14 @@ export const fr: Textos = {
     viaLocal: (modelo: string) => `${modelo} a répondu sur cet ordinateur`,
     viaNube: (nombre: string) => `${nombre} a répondu (la question a quitté l’ordinateur)`,
     nuevaConversacion: 'Nouvelle conversation',
+    ocultar: {
+      boton: 'Masquer l’assistant',
+      ayuda:
+        'Masquer Zen-Pas. Il revient quand vous appuyez sur « Demander de l’aide à Zen-Pas » ou depuis les Réglages.',
+      mostrar: 'Afficher l’assistant Zen-Pas',
+      descripcion:
+        'Le loup flottant qui explique l’application et ses erreurs. Si vous préférez ne pas le voir, vous pouvez le masquer ; il revient quand vous demandez de l’aide à Zen-Pas ou en l’activant ici.',
+    },
     pensando: 'Réflexion…',
     dondeSeProcesa: 'Où le traitement a lieu',
     local: 'Sur cet ordinateur (Ollama)',

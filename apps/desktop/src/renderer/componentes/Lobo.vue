@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { hayDialogo } from '../utilidades/irADoctor';
 import { COLORES_PANEL_TEMA } from '../utilidades/coloresPanel';
-import { AttachOutline, CreateOutline, TimeOutline } from '@vicons/ionicons5';
+import { AttachOutline, CreateOutline, EyeOffOutline, TimeOutline } from '@vicons/ionicons5';
 import {
   ACEPTA_DOCUMENTOS_CHAT,
   MAX_BYTES_ARCHIVO_IMAGEN,
@@ -350,6 +350,8 @@ watch(
     texto.value = b;
     lobo.borrador = '';
     delante.value = hayDialogo();
+    // «Pedir ayuda a Zen-Pas» funciona aunque el asistente esté oculto: reaparece.
+    lobo.oculto = false;
     lobo.abierto = true;
   },
   { immediate: true },
@@ -519,7 +521,15 @@ function alTeclaBoton(e: KeyboardEvent): void {
 }
 
 function alternar(): void {
+  // El atajo (F10) también trae de vuelta al asistente si estaba oculto.
+  if (lobo.oculto) {
+    lobo.mostrar();
+    return;
+  }
   lobo.abierto = !lobo.abierto;
+}
+function ocultar(): void {
+  lobo.ocultar();
 }
 function cerrar(): void {
   lobo.abierto = false;
@@ -908,6 +918,16 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
           </button>
           <button
             type="button"
+            class="nueva"
+            data-testid="lobo-ocultar"
+            :aria-label="t.ocultar.boton"
+            :title="t.ocultar.ayuda"
+            @click="ocultar"
+          >
+            <NIcon :component="EyeOffOutline" :size="18" />
+          </button>
+          <button
+            type="button"
             class="cerrar"
             :aria-label="t.cerrar"
             :title="t.cerrar"
@@ -1168,6 +1188,7 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
     </Transition>
 
     <button
+      v-show="!lobo.oculto"
       ref="boton"
       type="button"
       class="lobito"

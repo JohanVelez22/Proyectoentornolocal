@@ -10990,6 +10990,14 @@ export const pt: Textos = {
     viaLocal: (modelo: string) => `${modelo} respondeu neste computador`,
     viaNube: (nombre: string) => `${nombre} respondeu (a pergunta saiu do computador)`,
     nuevaConversacion: 'Nova conversa',
+    ocultar: {
+      boton: 'Ocultar o assistente',
+      ayuda:
+        'Ocultar o Zen-Pas. Ele volta ao tocar em “Pedir ajuda ao Zen-Pas” ou nas Configurações.',
+      mostrar: 'Mostrar o assistente Zen-Pas',
+      descripcion:
+        'O lobo flutuante que explica o app e os erros. Se preferir não vê-lo, pode ocultá-lo; ele volta ao pedir ajuda ao Zen-Pas ou ao ativá-lo aqui.',
+    },
     pensando: 'Pensando…',
     dondeSeProcesa: 'Onde é processado',
     local: 'Neste computador (Ollama)',

@@ -10978,6 +10978,13 @@ export const es = {
     viaLocal: (modelo: string) => `Respondió ${modelo} en este equipo`,
     viaNube: (nombre: string) => `Respondió ${nombre} (la pregunta salió del equipo)`,
     nuevaConversacion: 'Nueva conversación',
+    ocultar: {
+      boton: 'Ocultar el asistente',
+      ayuda: 'Ocultar a Zen-Pas. Reaparece al pulsar «Pedir ayuda a Zen-Pas» o desde Ajustes.',
+      mostrar: 'Mostrar el asistente Zen-Pas',
+      descripcion:
+        'El lobo flotante que explica la app y los errores. Si no quiere verlo, puede ocultarlo; vuelve al pedir ayuda a Zen-Pas o al activarlo aquí.',
+    },
     pensando: 'Pensando…',
     dondeSeProcesa: 'Dónde se procesa',
     local: 'En este equipo (Ollama)',

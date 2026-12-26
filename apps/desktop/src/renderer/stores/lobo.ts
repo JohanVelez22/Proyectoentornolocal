@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import type { EstadoLobo, FuenteLobo, ResumenConversacion, RutaLobo } from '../../shared/api';
 import {
   MAX_IMAGENES_CHAT,
@@ -46,6 +46,20 @@ const almacenLocal = (): Storage | null => {
     return null;
   }
 };
+
+const CLAVE_OCULTO = 'zenpas.oculto';
+/** Si la persona ocultó el asistente (se recuerda entre sesiones). */
+function leerOculto(): boolean {
+  return almacenLocal()?.getItem(CLAVE_OCULTO) === '1';
+}
+function guardarOculto(v: boolean): void {
+  try {
+    if (v) almacenLocal()?.setItem(CLAVE_OCULTO, '1');
+    else almacenLocal()?.removeItem(CLAVE_OCULTO);
+  } catch {
+    // Sin almacén la preferencia vale solo para esta sesión.
+  }
+}
 
 export const MAX_MENSAJES_LOBO = 30;
 /** Historial que acompaña a cada pregunta (≈6 turnos); el núcleo lo vuelve a acotar. */
@@ -120,6 +134,23 @@ export function historialDe(
  */
 export const useLobo = defineStore('lobo', () => {
   const abierto = ref(false);
+  /**
+   * La persona ocultó el asistente flotante (desde Ajustes o desde el propio panel). Mientras está
+   * oculto no se ve el botón ni el panel; «pedir ayuda a Zen-Pas» o el interruptor de Ajustes lo
+   * hacen reaparecer. Ocultar NO es minimizar: no se encoge ni se pliega, desaparece del todo.
+   */
+  const oculto = ref(leerOculto());
+  watch(oculto, (v) => guardarOculto(v));
+  /** Oculta el asistente por completo y cierra el panel si estaba abierto. */
+  function ocultar(): void {
+    abierto.value = false;
+    oculto.value = true;
+  }
+  /** Vuelve a mostrar el asistente (y lo abre). Lo usan «pedir ayuda» y Ajustes. */
+  function mostrar(abrir = true): void {
+    oculto.value = false;
+    if (abrir) abierto.value = true;
+  }
   /** Pregunta que otra pantalla deja escrita (p. ej. Ayuda sin resultados); Lobo la recoge al verla. */
   const borrador = ref('');
   const estado = ref<EstadoLobo | null>(null);
@@ -561,6 +592,9 @@ export const useLobo = defineStore('lobo', () => {
 
   return {
     abierto,
+    oculto,
+    ocultar,
+    mostrar,
     borrador,
     estado,
     mensajes,

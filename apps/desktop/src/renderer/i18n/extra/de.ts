@@ -3598,6 +3598,8 @@ export const deExtra: TextosParciales = {
           soloArp: 'In der ARP-Tabelle gesehen',
           esteEquipo: 'Dieser Rechner',
           puerta: 'Gateway',
+          desconocido: 'Unbekannt',
+          suyo: 'Ihres',
           ayudaSoloArp:
             'Dieser Rechner hat kürzlich mit ihm kommuniziert, aber er hat nicht auf den Ping geantwortet: Er ist vielleicht aus oder antwortet nicht.',
         },
@@ -3638,6 +3640,27 @@ export const deExtra: TextosParciales = {
         },
         ping: 'Ping senden',
         verCarpetas: 'Ordner anzeigen',
+        ayudaDesconocido:
+          'Sie haben es nicht als Ihres markiert: Es könnte ein Eindringling in Ihrem Netzwerk sein.',
+        esMio: 'Gehört mir',
+        quitarConocido: 'Aus meinen Geräten entfernen',
+        bloquear: 'Im Router blockieren',
+        guiaBloqueo: {
+          titulo: 'Dieses Gerät in Ihrem Router blockieren',
+          intro:
+            'Der zuverlässige Weg, einen Eindringling auszusperren, führt über die Oberfläche Ihres Routers, die Ihnen gehört: So bleibt er wirklich draußen, nicht nur solange Ihr Gerät eingeschaltet ist. WolfCore Dev trennt die Verbindung anderer Geräte nicht (das wäre ein Angriff); die echte Sperre übernimmt der Router.',
+          pasos: [
+            'Kopieren Sie die MAC-Adresse des Geräts mit der Schaltfläche unten.',
+            'Öffnen Sie die Oberfläche Ihres Routers. Meist werden Benutzername und Passwort verlangt, die auf einem Aufkleber am Router stehen.',
+            'Suchen Sie nach „Zugriffskontrolle“, „MAC-Filter“ oder der Liste der verbundenen Geräte.',
+            'Fügen Sie diese MAC der Sperrliste hinzu oder ändern Sie das WLAN-Passwort (WPA2/WPA3), damit unbekannte Geräte nicht mehr hereinkommen.',
+          ],
+          abrir: 'Router öffnen',
+          copiarMac: 'MAC kopieren',
+          sinRouter:
+            'Der Router dieses Netzwerks ist nicht in der Liste. Lesen Sie das Netzwerk erneut.',
+          cerrar: 'Verstanden',
+        },
         confirmar: {
           nombres:
             'Um die Namen zu ermitteln, wird nur an die gefundenen Rechner eine Namensabfrage (DNS, NetBIOS und mDNS) gesendet. Es sind höchstens 16 gleichzeitig und 40 Adressen pro Sekunde.',
@@ -5935,6 +5958,14 @@ export const deExtra: TextosParciales = {
     viaLocal: (modelo: string) => `${modelo} hat auf diesem Computer geantwortet`,
     viaNube: (nombre: string) => `${nombre} hat geantwortet (die Frage hat den Computer verlassen)`,
     nuevaConversacion: 'Neue Unterhaltung',
+    ocultar: {
+      boton: 'Assistenten ausblenden',
+      ayuda:
+        'Zen-Pas ausblenden. Er erscheint wieder, wenn Sie auf „Zen-Pas um Hilfe bitten“ tippen oder in den Einstellungen.',
+      mostrar: 'Den Assistenten Zen-Pas anzeigen',
+      descripcion:
+        'Der schwebende Wolf, der die App und ihre Fehler erklärt. Wenn Sie ihn nicht sehen möchten, können Sie ihn ausblenden; er kehrt zurück, wenn Sie Zen-Pas um Hilfe bitten oder ihn hier aktivieren.',
+    },
     pensando: 'Denke nach…',
     dondeSeProcesa: 'Wo es verarbeitet wird',
     local: 'Auf diesem Computer (Ollama)',

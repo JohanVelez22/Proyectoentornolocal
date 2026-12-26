@@ -3420,6 +3420,8 @@ export const trExtra: TextosParciales = {
           soloArp: 'ARP tablosunda görüldü',
           esteEquipo: 'Bu bilgisayar',
           puerta: 'Ağ geçidi',
+          desconocido: 'Bilinmiyor',
+          suyo: 'Sizin',
           ayudaSoloArp:
             'Bu bilgisayar kısa süre önce onunla konuştu ama ping’e yanıt vermedi: kapalı olabilir veya yanıt vermiyor olabilir.',
         },
@@ -3460,6 +3462,26 @@ export const trExtra: TextosParciales = {
         },
         ping: 'Ping at',
         verCarpetas: 'Klasörleri gör',
+        ayudaDesconocido:
+          'Kendinize ait olarak işaretlemediniz: ağınızda bir davetsiz misafir olabilir.',
+        esMio: 'Benim',
+        quitarConocido: 'Cihazlarımdan çıkar',
+        bloquear: 'Yönlendiricimde engelle',
+        guiaBloqueo: {
+          titulo: 'Bu cihazı yönlendiricinizde engelleyin',
+          intro:
+            'Bir davetsiz misafiri dışarıda tutmanın güvenilir yolu, size ait olan yönlendiricinizin panelidir: böylece yalnızca cihazınız açıkken değil, gerçekten dışarıda kalır. WolfCore Dev başka cihazların bağlantısını kesmez (bu bir saldırı olurdu); gerçek engellemeyi yönlendirici yapar.',
+          pasos: [
+            'Aşağıdaki düğmeyle cihazın MAC adresini kopyalayın.',
+            'Yönlendiricinizin panelini açın. Genellikle kullanıcı adı ve parola ister; bunlar yönlendiricinin üzerindeki etikettedir.',
+            '«Erişim denetimi», «MAC filtreleme» ya da bağlı cihazlar listesini bulun.',
+            'Bu MAC’i engelleme listesine ekleyin ya da bilinmeyen cihazlar artık girmesin diye Wi-Fi parolasını (WPA2/WPA3) değiştirin.',
+          ],
+          abrir: 'Yönlendiriciyi aç',
+          copiarMac: 'MAC’i kopyala',
+          sinRouter: 'Bu ağın yönlendiricisi listede yok. Ağı yeniden okuyun.',
+          cerrar: 'Anlaşıldı',
+        },
         confirmar: {
           nombres:
             'Adları öğrenmek için yalnızca bulunan bilgisayarlara ad sorgusu (DNS, NetBIOS ve mDNS) gönderilir. Aynı anda en fazla 16, saniyede en fazla 40 adres.',
@@ -5680,6 +5702,13 @@ export const trExtra: TextosParciales = {
     viaLocal: (modelo: string) => `${modelo} bu bilgisayarda yanıtladı`,
     viaNube: (nombre: string) => `${nombre} yanıtladı (soru bilgisayardan çıktı)`,
     nuevaConversacion: 'Yeni sohbet',
+    ocultar: {
+      boton: 'Yardımcıyı gizle',
+      ayuda: 'Zen-Pas’ı gizle. «Zen-Pas’tan yardım iste»ye dokununca ya da Ayarlar’dan geri gelir.',
+      mostrar: 'Zen-Pas yardımcısını göster',
+      descripcion:
+        'Uygulamayı ve hatalarını açıklayan yüzen kurt. Görmek istemiyorsanız gizleyebilirsiniz; Zen-Pas’tan yardım istediğinizde ya da buradan açtığınızda geri gelir.',
+    },
     pensando: 'Düşünüyor…',
     dondeSeProcesa: 'Nerede işlenir',
     local: 'Bu bilgisayarda (Ollama)',
