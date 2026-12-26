@@ -10,6 +10,7 @@ import { r24Tr } from './r24';
 import { r25Tr } from './r25';
 import { r26Tr } from './r26';
 import { r27Tr } from './r27';
+import { r28Tr } from './r28';
 import { p12Tr } from './p12/tr';
 
 const plural = (n: number, tekil: string, cogul: string): string =>
@@ -22,6 +23,7 @@ export const tr: TextosParciales = {
   r25: r25Tr,
   r26: r26Tr,
   r27: r27Tr,
+  r28: r28Tr,
   app: {
     nombre: 'WolfCore Dev',
     /** Desplegable con búsqueda: nada coincide con lo escrito. */
@@ -3544,6 +3546,7 @@ export const tr: TextosParciales = {
         nombre: 'Sertifikalar',
         descripcion: 'Herhangi bir ad için WolfCore Dev CA ile sertifika verin.',
       },
+      wireguard: r28Tr.ficha,
       cripto: {
         nombre: 'Kripto',
         descripcion: 'Hash, Base64, URL, UUID, parolalar ve JWT.',

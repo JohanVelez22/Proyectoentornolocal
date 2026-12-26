@@ -10,6 +10,7 @@ import { r24Nl } from './r24';
 import { r25Nl } from './r25';
 import { r26Nl } from './r26';
 import { r27Nl } from './r27';
+import { r28Nl } from './r28';
 import { p12Nl } from './p12/nl';
 
 const plural = (n: number, een: string, meerdere: string): string =>
@@ -22,6 +23,7 @@ export const nl: TextosParciales = {
   r25: r25Nl,
   r26: r26Nl,
   r27: r27Nl,
+  r28: r28Nl,
   app: {
     nombre: 'WolfCore Dev',
     /** Desplegable con búsqueda: nada coincide con lo escrito. */
@@ -3659,6 +3661,7 @@ export const nl: TextosParciales = {
         nombre: 'Certificaten',
         descripcion: 'Uitgeven met de CA van WolfCore Dev voor elke naam.',
       },
+      wireguard: r28Nl.ficha,
       cripto: {
         nombre: 'Crypto',
         descripcion: 'Hash, base64, URL, UUID, wachtwoorden en JWT.',

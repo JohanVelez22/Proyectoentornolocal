@@ -1542,6 +1542,17 @@ const api: ApiEntorno = {
     listar: () => invocar('acme.listar'),
     borrar: (id) => invocar('acme.borrar', id),
   },
+  wireguard: {
+    listar: () => invocar('wireguard.listar'),
+    detalle: (nombre) => invocar('wireguard.detalle', nombre),
+    estado: (nombre) => invocar('wireguard.estado', nombre),
+    revisarImportado: (texto) => invocar('wireguard.revisarImportado', texto),
+    crear: (datos) => invocar('wireguard.crear', datos),
+    importar: (nombre, texto) => invocar('wireguard.importar', nombre, texto),
+    activar: (nombre) => invocar('wireguard.activar', nombre),
+    desactivar: (nombre) => invocar('wireguard.desactivar', nombre),
+    borrar: (nombre) => invocar('wireguard.borrar', nombre),
+  },
   compartir: {
     elegir: (tipo) => invocar('compartir.elegir', tipo),
     vista: (ruta, modo) => invocar('compartir.vista', ruta, modo),

@@ -33,6 +33,10 @@ import type {
   VisibilidadAsciinema,
   CertificadoVista,
   PreparacionVista,
+  ResumenTunel,
+  DetalleTunel,
+  RevisionImportado,
+  DatosCrearTunel,
 } from '@pel/core';
 import type {
   OpcionesExportarProyecto,
@@ -746,6 +750,11 @@ export interface RectanguloVista {
   ancho: number;
   alto: number;
 }
+
+/** Resultado de activar/desactivar un túnel de WireGuard (misma forma que la capa Plataforma). */
+export type ResultadoActivacionWireguard =
+  | { ok: true }
+  | { ok: false; motivo?: 'cancelado' | 'denegado' | 'error' | 'tiempo'; detalle?: string };
 export type { EstadoDictado, ConfigDictado, EstadoLecturaNube, ConfigLecturaNube };
 export type { EstadoVocesNube, ProveedorVozNube, VozNube, VozWindows, ResultadoVozWindows };
 export type {
@@ -4862,6 +4871,37 @@ export interface ApiEntorno {
     /** Borra un certificado guardado por su identificador (el dominio base). */
     borrar(id: string): Promise<void>;
   };
+  /**
+   * WireGuard asistido: túneles VPN como servicio de Windows. La clave privada se genera en el
+   * proceso principal y NUNCA llega a la interfaz (solo la pública y la privada enmascarada). Al
+   * importar un `.conf`, las directivas de comando (PostUp/…) se muestran pero no se aplican.
+   */
+  wireguard: {
+    /** Túneles guardados (sin clave privada). */
+    listar(): Promise<ResumenTunel[]>;
+    /** Detalle de un túnel (privada enmascarada, pública derivada), o null si no existe. */
+    detalle(nombre: string): Promise<DetalleTunel | null>;
+    /** Estado del servicio del túnel. */
+    estado(nombre: string): Promise<'activo' | 'inactivo' | 'ausente'>;
+    /**
+     * Revisa un `.conf` importado SIN exponer la clave privada: errores, directivas de comando
+     * halladas (para avisar de que no se aplicarán) y un resumen de lo que se importaría.
+     */
+    revisarImportado(texto: string): Promise<RevisionImportado>;
+    /**
+     * Crea un túnel nuevo: la clave privada se genera en el proceso principal y se guarda en el
+     * `.conf` protegido; vuelve el detalle (pública + privada enmascarada), nunca la privada.
+     */
+    crear(datos: DatosCrearTunel): Promise<DetalleTunel | null>;
+    /** Importa un `.conf` (se guarda regenerado y limpio, sin directivas de comando). */
+    importar(nombre: string, texto: string): Promise<DetalleTunel | null>;
+    /** Activa el túnel (servicio de Windows; pide administrador). */
+    activar(nombre: string): Promise<ResultadoActivacionWireguard>;
+    /** Desactiva (quita) el túnel por su nombre. */
+    desactivar(nombre: string): Promise<ResultadoActivacionWireguard>;
+    /** Borra el túnel guardado. */
+    borrar(nombre: string): Promise<void>;
+  };
   compartir: {
     /**
      * Elige con el diálogo nativo lo que se va a compartir (una carpeta o un archivo); la ruta solo
@@ -6289,6 +6329,15 @@ export const RUTAS_IPC = [
   'acme.cancelar',
   'acme.listar',
   'acme.borrar',
+  'wireguard.listar',
+  'wireguard.detalle',
+  'wireguard.estado',
+  'wireguard.revisarImportado',
+  'wireguard.crear',
+  'wireguard.importar',
+  'wireguard.activar',
+  'wireguard.desactivar',
+  'wireguard.borrar',
   'clavesSsh.estado',
   'clavesSsh.crear',
   'crearScripts.estado',

@@ -62,6 +62,7 @@ export const TARJETAS_POR_SECCION: Record<SeccionHerramientas, readonly string[]
     'puertos',
     'websocket',
     'certificados',
+    'wireguard',
     'htaccess',
     'compartir',
     'miRed',
@@ -149,6 +150,7 @@ export function resolverHerramienta(id: string): DestinoHerramienta | null {
  * «grabar»…) van traducidas en `textos.qa022.palabrasClave`.
  */
 export const CLAVES_TECNICAS: Readonly<Record<string, string>> = {
+  wireguard: 'wireguard vpn tunel tunnel wg conf peer endpoint allowedips vpn red privada',
   editarIa: 'antigravity cursor codex copilot claude code agente agent diff vibe coding programar',
   revisarProyecto: 'test testing tests qa bug bugs debug lighthouse 404 500',
   github: 'git stars issues pull request fork release commit',

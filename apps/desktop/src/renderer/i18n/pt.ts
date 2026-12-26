@@ -27,6 +27,7 @@ import { r24Pt } from './r24';
 import { r25Pt } from './r25';
 import { r26Pt } from './r26';
 import { r27Pt } from './r27';
+import { r28Pt } from './r28';
 import { trasladoPt } from './traslado/pt';
 import { p10Pt } from './p10/pt';
 import { p4vozPt } from './p4voz/pt';
@@ -6163,6 +6164,7 @@ export const pt: Textos = {
         nombre: 'Certificados',
         descripcion: 'Emitir com a CA do WolfCore Dev para qualquer nome.',
       },
+      wireguard: r28Pt.ficha,
       cripto: {
         nombre: 'Cripto',
         descripcion: 'Hash, base64, URL, UUID, senhas e JWT.',
@@ -12677,6 +12679,7 @@ export const pt: Textos = {
   r25: r25Pt,
   r26: r26Pt,
   r27: r27Pt,
+  r28: r28Pt,
   traslado: trasladoPt,
   p10: p10Pt,
   p4voz: p4vozPt,

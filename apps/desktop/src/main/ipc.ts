@@ -470,6 +470,46 @@ function opcionesCrear(
   };
 }
 
+/** Lista de textos acotados (p. ej. direcciones CIDR o DNS de un túnel); el núcleo revalida a fondo. */
+function listaTextosWg(v: unknown, nombre: string, maxItems = 20): string[] {
+  if (v === undefined) return [];
+  if (!Array.isArray(v) || v.length > maxItems) throw new Error(`Argumento no válido: ${nombre}`);
+  return v.map((x) => textoAcotado(x, 1, 256, nombre));
+}
+
+/**
+ * Datos para crear un túnel de WireGuard. Validación de FORMA (tipos y largos); el núcleo valida a
+ * fondo cada campo (CIDR, endpoint, claves) y rechaza cualquier inyección al generar el `.conf`.
+ */
+function datosCrearWireguard(v: unknown): {
+  nombre: string;
+  address: string[];
+  dns: string[];
+  listenPort?: number;
+  peer: { publicKey: string; endpoint?: string; allowedIPs: string[]; presharedKey?: string };
+} {
+  const o = objetoPlano<Record<string, unknown>>(v, 'datos');
+  const p = objetoPlano<Record<string, unknown>>(o['peer'], 'peer');
+  return {
+    nombre: textoAcotado(o['nombre'], 1, 32, 'nombre'),
+    address: listaTextosWg(o['address'], 'address'),
+    dns: listaTextosWg(o['dns'], 'dns'),
+    ...(o['listenPort'] === undefined
+      ? {}
+      : { listenPort: enteroEn(o['listenPort'], 1, 65535, 'listenPort') }),
+    peer: {
+      publicKey: textoAcotado(p['publicKey'], 1, 64, 'publicKey'),
+      allowedIPs: listaTextosWg(p['allowedIPs'], 'allowedIPs'),
+      ...(p['endpoint'] === undefined
+        ? {}
+        : { endpoint: textoAcotado(p['endpoint'], 1, 256, 'endpoint') }),
+      ...(p['presharedKey'] === undefined
+        ? {}
+        : { presharedKey: textoAcotado(p['presharedKey'], 1, 64, 'presharedKey') }),
+    },
+  };
+}
+
 /** Servidor de origen de una importación; los errores nunca repiten la clave. */
 function origenImportar(v: unknown): {
   host: string;
@@ -5502,6 +5542,26 @@ const TABLA: Record<RutaIpc, Manejador> = {
   },
   'acme.listar': (n) => n.acme.listar(),
   'acme.borrar': (n, _s, id) => n.acme.borrar(textoAcotado(id, 1, 253, 'id')),
+  // ---- WireGuard asistido: túneles como servicio de Windows; la clave privada nunca sale del equipo.
+  // La clave se genera en MAIN (crear) y nunca vuelve al renderer; al importar, los comandos del .conf
+  // se muestran pero no se aplican; activar/desactivar piden administrador en la capa Plataforma.
+  'wireguard.listar': (n) => n.wireguard.listar(),
+  'wireguard.detalle': (n, _s, nombre) =>
+    n.wireguard.detalle(textoAcotado(nombre, 1, 32, 'nombre')),
+  'wireguard.estado': (n, _s, nombre) => n.wireguard.estado(textoAcotado(nombre, 1, 32, 'nombre')),
+  'wireguard.revisarImportado': (n, _s, texto) =>
+    Promise.resolve(n.wireguard.revisarImportado(textoAcotado(texto, 1, 100_000, 'configuración'))),
+  'wireguard.crear': (n, _s, datos) => n.wireguard.crear(datosCrearWireguard(datos)),
+  'wireguard.importar': (n, _s, nombre, texto) =>
+    n.wireguard.importar(
+      textoAcotado(nombre, 1, 32, 'nombre'),
+      textoAcotado(texto, 1, 100_000, 'configuración'),
+    ),
+  'wireguard.activar': (n, _s, nombre) =>
+    n.wireguard.activar(textoAcotado(nombre, 1, 32, 'nombre')),
+  'wireguard.desactivar': (n, _s, nombre) =>
+    n.wireguard.desactivar(textoAcotado(nombre, 1, 32, 'nombre')),
+  'wireguard.borrar': (n, _s, nombre) => n.wireguard.borrar(textoAcotado(nombre, 1, 32, 'nombre')),
   // ---- Compartir carpeta o archivo (D52): publica en internet; la ruta solo sale del diálogo ----
   // `recibir` (G5a): la carpeta de DESTINO de una página de subida; se registra aparte y solo
   // sirve para recibir (una carpeta elegida para compartir no vale de destino, ni al revés).

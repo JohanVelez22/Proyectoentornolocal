@@ -10,6 +10,7 @@ import { r24Hi } from './r24';
 import { r25Hi } from './r25';
 import { r26Hi } from './r26';
 import { r27Hi } from './r27';
+import { r28Hi } from './r28';
 import { p12Hi } from './p12/hi';
 
 const plural = (n: number, ek: string, anek: string): string => `${n} ${n === 1 ? ek : anek}`;
@@ -21,6 +22,7 @@ export const hi: TextosParciales = {
   r25: r25Hi,
   r26: r26Hi,
   r27: r27Hi,
+  r28: r28Hi,
   app: {
     nombre: 'WolfCore Dev',
     /** Desplegable con búsqueda: nada coincide con lo escrito. */
@@ -3480,6 +3482,7 @@ export const hi: TextosParciales = {
         nombre: 'प्रमाणपत्र',
         descripcion: 'किसी भी नाम के लिए WolfCore Dev के CA से जारी करें।',
       },
+      wireguard: r28Hi.ficha,
       cripto: {
         nombre: 'क्रिप्टो',
         descripcion: 'हैश, base64, URL, UUID, पासवर्ड और JWT।',

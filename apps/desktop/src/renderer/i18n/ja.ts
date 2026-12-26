@@ -10,6 +10,7 @@ import { r24Ja } from './r24';
 import { r25Ja } from './r25';
 import { r26Ja } from './r26';
 import { r27Ja } from './r27';
+import { r28Ja } from './r28';
 import { p12Ja } from './p12/ja';
 
 const plural = (n: number, texto: string): string => `${n}${texto}`;
@@ -21,6 +22,7 @@ export const ja: TextosParciales = {
   r25: r25Ja,
   r26: r26Ja,
   r27: r27Ja,
+  r28: r28Ja,
   app: {
     nombre: 'WolfCore Dev',
     /** Desplegable con búsqueda: nada coincide con lo escrito. */
@@ -3589,6 +3591,7 @@ export const ja: TextosParciales = {
         nombre: '証明書',
         descripcion: 'WolfCore Dev の CA で任意の名前の証明書を発行します。',
       },
+      wireguard: r28Ja.ficha,
       cripto: {
         nombre: '暗号ツール',
         descripcion: 'ハッシュ、Base64、URL、UUID、パスワード、JWT。',

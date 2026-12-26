@@ -1,0 +1,90 @@
+import type { TextosR28 } from './es';
+
+export const r28Pl: TextosR28 = {
+  wireguard: {
+    titulo: 'WireGuard (VPN)',
+    intro:
+      'Utwórz lub zaimportuj tunel WireGuard i włącz go jako usługę systemu Windows. Służy do szyfrowanego łączenia się z Twoim serwerem lub siecią prywatną.',
+    privadaNunca:
+      'Klucz prywatny jest tworzony na Twoim komputerze i nigdy go nie opuszcza: nie jest pokazywany ani wysyłany na ten ekran.',
+    guiaTitulo: 'Jak działa tu WireGuard',
+    guia1:
+      'WireGuard to nowoczesny VPN: łączy Twój komputer z drugim punktem końcowym (serwerem lub siecią) przez szyfrowany tunel.',
+    guia2:
+      'Podczas TWORZENIA tunelu WolfCore Dev generuje parę kluczy na Twoim komputerze. Klucz prywatny jest zapisywany w sposób chroniony i nie jest pokazywany; skopiuj klucz PUBLICZNY i przekaż go serwerowi.',
+    guia3:
+      'Podczas IMPORTU pliku `.conf` zapisywana jest oczyszczona kopia. Jeśli plik zawiera polecenia systemowe (PostUp/PreUp/PostDown/PreDown), są one pokazywane, ale ze względów bezpieczeństwa NIE są wykonywane.',
+    guia4:
+      'WŁĄCZENIE tunelu instaluje go jako usługę systemu Windows i wymaga uprawnień administratora. Najpierw potwierdzane są nazwa i cel (Endpoint).',
+    guia5:
+      'Program WireGuard musi być zainstalowany na komputerze (z oficjalnej strony). WolfCore Dev sprawdza wcześniej jego podpis.',
+    necesitaInstalar: 'Aby włączać tunele, program WireGuard musi być zainstalowany na komputerze.',
+    enlaceDescarga: 'Pobierz WireGuard (oficjalna strona)',
+
+    tusTuneles: 'Twoje tunele',
+    sinTuneles: 'Na razie brak tuneli. Utwórz jeden lub zaimportuj plik `.conf`.',
+    estadoActivo: 'Aktywny',
+    estadoInactivo: 'Nieaktywny',
+    estadoAusente: 'Nie zainstalowano',
+    activar: 'Włącz',
+    desactivar: 'Wyłącz',
+    verDetalle: 'Zobacz szczegóły',
+
+    crearTitulo: 'Utwórz tunel',
+    importarTitulo: 'Importuj .conf',
+
+    nombre: 'Nazwa tunelu',
+    nombreEjemplo: 'dom, biuro…',
+    nombreAyuda:
+      'Litery, cyfry oraz „-”, „_”, „.” (do 32). Będzie to nazwa usługi systemu Windows.',
+    direcciones: 'Adresy (Address)',
+    direccionesAyuda: 'Twój adres IP w sieci VPN, np. 10.0.0.2/32. Kilka oddziel przecinkami.',
+    dns: 'DNS (opcjonalnie)',
+    dnsAyuda: 'Serwery DNS sieci VPN, np. 1.1.1.1. Kilka oddziel przecinkami.',
+    listenPort: 'Port nasłuchu (opcjonalnie)',
+    peerTitulo: 'Peer',
+    clavePublicaPeer: 'Klucz publiczny serwera',
+    endpoint: 'Endpoint (host:port)',
+    endpointAyuda: 'Publiczny adres serwera, np. vpn.przyklad.com:51820.',
+    allowedIPs: 'Dozwolone adresy IP (AllowedIPs)',
+    allowedIpsAyuda: 'Jaki ruch przechodzi przez VPN. 0.0.0.0/0, ::/0 wysyła wszystko.',
+    presharedKey: 'Klucz współdzielony (opcjonalnie)',
+    crear: 'Utwórz tunel',
+    creado: 'Tunel utworzony. Przekaż ten klucz PUBLICZNY serwerowi, aby ukończyć połączenie:',
+    copiarPublica: 'Kopiuj klucz publiczny',
+    privadaGuardada:
+      'Klucz prywatny został zapisany i zabezpieczony na Twoim komputerze; nigdy nie jest pokazywany.',
+    listo: 'Gotowe',
+
+    pegar: 'Wklej tutaj zawartość pliku `.conf`',
+    revisar: 'Sprawdź',
+    revisionTitulo: 'To zostanie zaimportowane:',
+    comandosAviso:
+      'Plik zawiera polecenia systemowe (PostUp/PreUp/PostDown/PreDown). Ze względów bezpieczeństwa NIE zostaną wykonane:',
+    importarGuardar: 'Importuj i zapisz',
+    importado: 'Tunel zaimportowany.',
+
+    detalleTitulo: 'Szczegóły tunelu',
+    clavePublica: 'Klucz publiczny',
+    clavePrivada: 'Klucz prywatny (ukryty)',
+
+    borrarConfirma:
+      'Zapisany tunel zostanie usunięty. Nie wyłącza to tunelu, który jest już aktywny; w razie potrzeby wyłącz go najpierw.',
+
+    activarTitulo: 'Włącz tunel',
+    activarTexto: (nombre: string, endpoint: string): string =>
+      `„${nombre}” zostanie włączony i połączy się z ${endpoint}. Windows poprosi o uprawnienia administratora.`,
+    activarSinEndpoint: (nombre: string): string =>
+      `„${nombre}” zostanie włączony. Windows poprosi o uprawnienia administratora.`,
+    activarOk: 'Włącz',
+    activado: 'Tunel włączony.',
+    desactivado: 'Tunel wyłączony.',
+    errorActivar: 'Nie udało się włączyć tunelu.',
+    errorDesactivar: 'Nie udało się wyłączyć tunelu.',
+    noCopiado: 'Nie udało się skopiować.',
+  },
+  ficha: {
+    nombre: 'WireGuard (VPN)',
+    descripcion: 'Tworzenie lub import tuneli WireGuard i włączanie ich jako usługi Windows.',
+  },
+};

@@ -97,6 +97,7 @@ vi.mock('../src/renderer/componentes/herramientas/VozATexto.vue', doble('VozATex
 vi.mock('../src/renderer/componentes/herramientas/GrabadorVoz.vue', doble('GrabadorVoz'));
 vi.mock('../src/renderer/componentes/herramientas/GrabadorTerminal.vue', doble('GrabadorTerminal'));
 vi.mock('../src/renderer/componentes/herramientas/WebSocket.vue', doble('WebSocket'));
+vi.mock('../src/renderer/componentes/herramientas/WireGuard.vue', doble('WireGuard'));
 vi.mock(
   '../src/renderer/componentes/herramientas/UtilidadesTerminal.vue',
   doble('UtilidadesTerminal'),

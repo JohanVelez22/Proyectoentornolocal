@@ -10,6 +10,7 @@ import { r24Zh } from './r24';
 import { r25Zh } from './r25';
 import { r26Zh } from './r26';
 import { r27Zh } from './r27';
+import { r28Zh } from './r28';
 import { p12Zh } from './p12/zh';
 
 const plural = (n: number, texto: string): string => `${n} ${texto}`;
@@ -21,6 +22,7 @@ export const zh: TextosParciales = {
   r25: r25Zh,
   r26: r26Zh,
   r27: r27Zh,
+  r28: r28Zh,
   app: {
     nombre: 'WolfCore Dev',
     /** Desplegable con búsqueda: nada coincide con lo escrito. */
@@ -3264,6 +3266,7 @@ export const zh: TextosParciales = {
         nombre: '证书',
         descripcion: '使用 WolfCore Dev CA 为任意名称签发证书。',
       },
+      wireguard: r28Zh.ficha,
       cripto: {
         nombre: '加密工具',
         descripcion: '哈希、Base64、URL、UUID、密码与 JWT。',

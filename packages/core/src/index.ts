@@ -231,6 +231,9 @@ export {
 export type {
   ResumenTunel,
   DetalleTunel,
+  RevisionImportado,
+  ParImportado,
+  DatosCrearTunel,
   DepsServicioWireguard,
 } from './herramientas/wireguardServicio';
 export { ServicioWireguard } from './herramientas/wireguardServicio';

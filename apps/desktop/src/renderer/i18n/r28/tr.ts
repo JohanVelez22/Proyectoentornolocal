@@ -1,0 +1,92 @@
+import type { TextosR28 } from './es';
+
+export const r28Tr: TextosR28 = {
+  wireguard: {
+    titulo: 'WireGuard (VPN)',
+    intro:
+      'Bir WireGuard tüneli oluşturun veya içe aktarın ve Windows hizmeti olarak etkinleştirin. Sunucunuza veya özel ağınıza şifreli bağlanmak için kullanılır.',
+    privadaNunca:
+      'Özel anahtar bilgisayarınızda oluşturulur ve asla dışarı çıkmaz: gösterilmez ve bu ekrana gönderilmez.',
+    guiaTitulo: 'WireGuard burada nasıl çalışır',
+    guia1:
+      'WireGuard modern bir VPN’dir: bilgisayarınızı şifreli bir tünelle başka bir uç noktaya (bir sunucu veya ağ) bağlar.',
+    guia2:
+      'Bir tünel OLUŞTURDUĞUNUZDA, WolfCore Dev anahtar çiftini bilgisayarınızda üretir. Özel anahtar korumalı olarak saklanır ve gösterilmez; AÇIK anahtarı kopyalayıp sunucuya verin.',
+    guia3:
+      'Bir `.conf` İÇE AKTARDIĞINIZDA temiz bir kopya kaydedilir. Dosyada sistem komutları (PostUp/PreUp/PostDown/PreDown) varsa gösterilir, ancak güvenlik için UYGULANMAZ.',
+    guia4:
+      'Bir tüneli ETKİNLEŞTİRMEK onu Windows hizmeti olarak kurar ve yönetici izni gerektirir. Önce ad ve hedef (Endpoint) onaylanır.',
+    guia5:
+      'WireGuard programı bilgisayarda kurulu olmalıdır (resmi siteden). WolfCore Dev kullanmadan önce imzasını denetler.',
+    necesitaInstalar:
+      'Tünelleri etkinleştirmek için bilgisayarda WireGuard programı kurulu olmalıdır.',
+    enlaceDescarga: 'WireGuard’ı indir (resmi site)',
+
+    tusTuneles: 'Tünelleriniz',
+    sinTuneles: 'Henüz tünel yok. Bir tane oluşturun veya bir `.conf` dosyası içe aktarın.',
+    estadoActivo: 'Açık',
+    estadoInactivo: 'Kapalı',
+    estadoAusente: 'Kurulu değil',
+    activar: 'Etkinleştir',
+    desactivar: 'Devre dışı bırak',
+    verDetalle: 'Ayrıntıları gör',
+
+    crearTitulo: 'Tünel oluştur',
+    importarTitulo: '.conf içe aktar',
+
+    nombre: 'Tünel adı',
+    nombreEjemplo: 'ev, ofis…',
+    nombreAyuda:
+      'Harfler, rakamlar ve «-», «_», «.» (en çok 32). Windows hizmetinin adı olacaktır.',
+    direcciones: 'Adresler (Address)',
+    direccionesAyuda: 'VPN içindeki IP’niz, örn. 10.0.0.2/32. Birkaçını virgülle ayırın.',
+    dns: 'DNS (isteğe bağlı)',
+    dnsAyuda: 'VPN’in DNS sunucuları, örn. 1.1.1.1. Birkaçını virgülle ayırın.',
+    listenPort: 'Dinleme bağlantı noktası (isteğe bağlı)',
+    peerTitulo: 'Eş (Peer)',
+    clavePublicaPeer: 'Sunucunun açık anahtarı',
+    endpoint: 'Endpoint (ana bilgisayar:port)',
+    endpointAyuda: 'Sunucunun genel adresi, örn. vpn.ornek.com:51820.',
+    allowedIPs: 'İzin verilen IP’ler (AllowedIPs)',
+    allowedIpsAyuda: 'Hangi trafiğin VPN’den geçeceği. 0.0.0.0/0, ::/0 her şeyi gönderir.',
+    presharedKey: 'Önceden paylaşılan anahtar (isteğe bağlı)',
+    crear: 'Tünel oluştur',
+    creado: 'Tünel oluşturuldu. Bağlantıyı tamamlamak için bu AÇIK anahtarı sunucuya verin:',
+    copiarPublica: 'Açık anahtarı kopyala',
+    privadaGuardada:
+      'Özel anahtar bilgisayarınızda korumalı olarak kaydedildi; hiçbir zaman gösterilmez.',
+    listo: 'Tamam',
+
+    pegar: '`.conf` dosyasının içeriğini buraya yapıştırın',
+    revisar: 'Gözden geçir',
+    revisionTitulo: 'Şu içe aktarılacak:',
+    comandosAviso:
+      'Dosya sistem komutları (PostUp/PreUp/PostDown/PreDown) içeriyor. Güvenlik için UYGULANMAYACAK:',
+    importarGuardar: 'İçe aktar ve kaydet',
+    importado: 'Tünel içe aktarıldı.',
+
+    detalleTitulo: 'Tünel ayrıntıları',
+    clavePublica: 'Açık anahtar',
+    clavePrivada: 'Özel anahtar (gizli)',
+
+    borrarConfirma:
+      'Kaydedilen tünel silinecek. Bu, zaten açık olan bir tüneli devre dışı bırakmaz; gerekirse önce devre dışı bırakın.',
+
+    activarTitulo: 'Tüneli etkinleştir',
+    activarTexto: (nombre: string, endpoint: string): string =>
+      `«${nombre}» etkinleştirilecek ve ${endpoint} adresine bağlanacak. Windows yönetici izni isteyecek.`,
+    activarSinEndpoint: (nombre: string): string =>
+      `«${nombre}» etkinleştirilecek. Windows yönetici izni isteyecek.`,
+    activarOk: 'Etkinleştir',
+    activado: 'Tünel etkinleştirildi.',
+    desactivado: 'Tünel devre dışı bırakıldı.',
+    errorActivar: 'Tünel etkinleştirilemedi.',
+    errorDesactivar: 'Tünel devre dışı bırakılamadı.',
+    noCopiado: 'Kopyalanamadı.',
+  },
+  ficha: {
+    nombre: 'WireGuard (VPN)',
+    descripcion:
+      'WireGuard tünelleri oluşturun veya içe aktarın ve Windows hizmeti olarak etkinleştirin.',
+  },
+};

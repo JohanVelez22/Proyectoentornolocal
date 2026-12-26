@@ -1,0 +1,90 @@
+import type { TextosR28 } from './es';
+
+export const r28Pt: TextosR28 = {
+  wireguard: {
+    titulo: 'WireGuard (VPN)',
+    intro:
+      'Crie ou importe um túnel WireGuard e ative-o como serviço do Windows. Serve para se conectar de forma cifrada ao seu servidor ou rede privada.',
+    privadaNunca:
+      'A chave privada é gerada no seu computador e nunca sai dele: não é mostrada nem enviada para esta tela.',
+    guiaTitulo: 'Como o WireGuard funciona aqui',
+    guia1:
+      'O WireGuard é uma VPN moderna: conecta o seu computador a outro extremo (um servidor ou uma rede) por um túnel cifrado.',
+    guia2:
+      'Ao CRIAR um túnel, o WolfCore Dev gera o par de chaves no seu computador. A chave privada é guardada protegida e não é mostrada; copie a chave PÚBLICA e entregue-a ao servidor.',
+    guia3:
+      'Ao IMPORTAR um `.conf`, guarda-se uma cópia limpa. Se o arquivo trouxer ordens do sistema (PostUp/PreUp/PostDown/PreDown), elas são mostradas, mas por segurança NÃO são aplicadas.',
+    guia4:
+      'ATIVAR um túnel o instala como serviço do Windows e precisa de permissão de administrador. Antes, confirmam-se o nome e o destino (Endpoint).',
+    guia5:
+      'O programa WireGuard deve estar instalado no computador (a partir do site oficial). O WolfCore Dev verifica a assinatura dele antes de usá-lo.',
+    necesitaInstalar:
+      'Para ativar túneis você precisa do programa WireGuard instalado no computador.',
+    enlaceDescarga: 'Baixar o WireGuard (site oficial)',
+
+    tusTuneles: 'Seus túneis',
+    sinTuneles: 'Ainda não há túneis. Crie um ou importe um arquivo `.conf`.',
+    estadoActivo: 'Ativo',
+    estadoInactivo: 'Inativo',
+    estadoAusente: 'Não instalado',
+    activar: 'Ativar',
+    desactivar: 'Desativar',
+    verDetalle: 'Ver detalhes',
+
+    crearTitulo: 'Criar um túnel',
+    importarTitulo: 'Importar um .conf',
+
+    nombre: 'Nome do túnel',
+    nombreEjemplo: 'casa, escritório…',
+    nombreAyuda: 'Letras, números e «-», «_», «.» (até 32). Será o nome do serviço do Windows.',
+    direcciones: 'Endereços (Address)',
+    direccionesAyuda: 'Seu IP dentro da VPN, p. ex. 10.0.0.2/32. Separe vários com vírgulas.',
+    dns: 'DNS (opcional)',
+    dnsAyuda: 'Servidores DNS da VPN, p. ex. 1.1.1.1. Separe vários com vírgulas.',
+    listenPort: 'Porta de escuta (opcional)',
+    peerTitulo: 'Extremo (Peer)',
+    clavePublicaPeer: 'Chave pública do servidor',
+    endpoint: 'Endpoint (host:porta)',
+    endpointAyuda: 'O endereço público do servidor, p. ex. vpn.exemplo.com:51820.',
+    allowedIPs: 'IPs permitidos (AllowedIPs)',
+    allowedIpsAyuda: 'Qual tráfego passa pela VPN. 0.0.0.0/0, ::/0 envia tudo.',
+    presharedKey: 'Chave pré-compartilhada (opcional)',
+    crear: 'Criar túnel',
+    creado: 'Túnel criado. Entregue esta chave PÚBLICA ao servidor para concluir a conexão:',
+    copiarPublica: 'Copiar a chave pública',
+    privadaGuardada:
+      'A chave privada ficou guardada e protegida no seu computador; não é mostrada em nenhum momento.',
+    listo: 'Pronto',
+
+    pegar: 'Cole aqui o conteúdo do arquivo `.conf`',
+    revisar: 'Revisar',
+    revisionTitulo: 'Isto será importado:',
+    comandosAviso:
+      'O arquivo traz ordens do sistema (PostUp/PreUp/PostDown/PreDown). Por segurança elas NÃO serão aplicadas:',
+    importarGuardar: 'Importar e salvar',
+    importado: 'Túnel importado.',
+
+    detalleTitulo: 'Detalhes do túnel',
+    clavePublica: 'Chave pública',
+    clavePrivada: 'Chave privada (oculta)',
+
+    borrarConfirma:
+      'O túnel guardado será apagado. Isto não desativa um túnel que já esteja ativo; desative-o antes se precisar.',
+
+    activarTitulo: 'Ativar o túnel',
+    activarTexto: (nombre: string, endpoint: string): string =>
+      `«${nombre}» será ativado, conectando-se a ${endpoint}. O Windows pedirá permissão de administrador.`,
+    activarSinEndpoint: (nombre: string): string =>
+      `«${nombre}» será ativado. O Windows pedirá permissão de administrador.`,
+    activarOk: 'Ativar',
+    activado: 'Túnel ativado.',
+    desactivado: 'Túnel desativado.',
+    errorActivar: 'Não foi possível ativar o túnel.',
+    errorDesactivar: 'Não foi possível desativar o túnel.',
+    noCopiado: 'Não foi possível copiar.',
+  },
+  ficha: {
+    nombre: 'WireGuard (VPN)',
+    descripcion: 'Criar ou importar túneis WireGuard e ativá-los como serviço do Windows.',
+  },
+};

@@ -113,4 +113,66 @@ describe('ServicioWireguard', () => {
     const s = new ServicioWireguard({ rutas, proteger });
     expect(await s.listar()).toEqual([]);
   });
+
+  it('crear genera las claves en main y nunca devuelve la privada en claro', async () => {
+    const s = new ServicioWireguard({ rutas, proteger });
+    const d = await s.crear({
+      nombre: 'nuevo',
+      address: ['10.0.0.5/32'],
+      dns: ['1.1.1.1'],
+      peer: { publicKey: PUB, allowedIPs: ['0.0.0.0/0'], endpoint: 'vpn.ejemplo.com:51820' },
+    });
+    expect(d?.publica).toMatch(/^[A-Za-z0-9+/]{43}=$/);
+    expect(d?.privadaEnmascarada).toBeDefined();
+    // la privada real está en el .conf en disco, pero no en lo que vuelve al renderer
+    const texto = await readFile(rutas.wireguardConf('nuevo'), 'utf8');
+    const priv = parsearConf(texto).conf?.interfaz.privateKey ?? '';
+    expect(priv).toMatch(/^[A-Za-z0-9+/]{43}=$/);
+    expect(JSON.stringify(d)).not.toContain(priv);
+  });
+
+  it('revisarImportado no expone la privada y muestra los comandos hallados', async () => {
+    const s = new ServicioWireguard({ rutas, proteger });
+    const { privada } = generarParDeClaves();
+    const texto = `[Interface]\nPrivateKey = ${privada}\nAddress = 10.0.0.2/32\nPostUp = rm -rf x\n[Peer]\nPublicKey = ${PUB}\nAllowedIPs = 0.0.0.0/0`;
+    const r = s.revisarImportado(texto);
+    expect(r.ok).toBe(true);
+    expect(r.comandos).toEqual([{ clave: 'PostUp', valor: 'rm -rf x' }]);
+    expect(r.resumen?.tienePrivada).toBe(true);
+    expect(JSON.stringify(r)).not.toContain(privada); // la privada nunca sale en la revisión
+  });
+
+  it('importar guarda la versión limpia y rechaza texto inválido', async () => {
+    const s = new ServicioWireguard({ rutas, proteger });
+    const { privada } = generarParDeClaves();
+    const texto = `[Interface]\nPrivateKey = ${privada}\nAddress = 10.0.0.2/32\nPostUp = rm -rf x\n[Peer]\nPublicKey = ${PUB}\nAllowedIPs = 0.0.0.0/0`;
+    await s.importar('importado', texto);
+    const enDisco = await readFile(rutas.wireguardConf('importado'), 'utf8');
+    expect(enDisco).not.toContain('PostUp');
+    await expect(s.importar('vacio', 'no es una config')).rejects.toThrow();
+  });
+
+  it('activar/desactivar usan la plataforma inyectada; sin ella, resultado de error', async () => {
+    const activarPlataforma = vi.fn(async () => ({ ok: true }) as const);
+    const desactivarPlataforma = vi.fn(async () => ({ ok: true }) as const);
+    const estadoPlataforma = vi.fn(async () => 'activo' as const);
+    const s = new ServicioWireguard({
+      rutas,
+      proteger,
+      activarPlataforma,
+      desactivarPlataforma,
+      estadoPlataforma,
+    });
+    const { privada } = generarParDeClaves();
+    await s.guardar('casa', confDe(privada));
+    expect(await s.activar('casa')).toEqual({ ok: true });
+    expect(activarPlataforma).toHaveBeenCalledWith(rutas.wireguardConf('casa'));
+    expect(await s.desactivar('casa')).toEqual({ ok: true });
+    expect(desactivarPlataforma).toHaveBeenCalledWith('casa');
+    expect(await s.estado('casa')).toBe('activo');
+
+    const sinPlat = new ServicioWireguard({ rutas, proteger });
+    expect((await sinPlat.activar('casa')).ok).toBe(false);
+    expect(await sinPlat.estado('casa')).toBe('ausente');
+  });
 });

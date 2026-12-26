@@ -869,6 +869,7 @@ import { leerOrigenDescarga, marcarZonaInternet } from './plataforma/marcaOrigen
 import { InspectorHttp } from './inspector/inspector';
 import { emitirCertificadoLibre } from './herramientas/certificadosLibres';
 import { ServicioAcme } from './tls/servicio';
+import { ServicioWireguard } from './herramientas/wireguardServicio';
 import { entornoSistema, PLAZO_VERSION_MS, type EntornoSistema } from './herramientas/entorno';
 import { medidorDelSistema } from './plataforma/procesosSistema';
 import { lanzadorPorDefecto } from './plataforma/lanzar';
@@ -1338,6 +1339,8 @@ export class Nucleo {
   readonly https: GestorHttps;
   /** Let's Encrypt (ACME DNS-01 comodín): certificados reales para dominios propios. */
   readonly acme: ServicioAcme;
+  /** WireGuard asistido: túneles como servicio de Windows; la clave privada nunca sale del equipo. */
+  readonly wireguard: ServicioWireguard;
   readonly composer: Composer;
   readonly terminal: Terminal;
   readonly pathUsuario: PathUsuario;
@@ -1527,6 +1530,12 @@ export class Nucleo {
     this.pgvector = m.pgvector;
     this.https = m.https;
     this.acme = new ServicioAcme({ rutas: this.rutas });
+    this.wireguard = new ServicioWireguard({
+      rutas: this.rutas,
+      activarPlataforma: (conf) => this.plataforma.wireguardActivar(conf),
+      desactivarPlataforma: (nombre) => this.plataforma.wireguardDesactivar(nombre),
+      estadoPlataforma: (nombre) => this.plataforma.wireguardEstado(nombre),
+    });
     this.composer = m.composer;
     this.terminal = m.terminal;
     this.pathUsuario = m.pathUsuario;

@@ -7,6 +7,7 @@
  */
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { protegerCarpetaPrivada } from '../plataforma/protegerCarpeta';
+import type { ResultadoEscritura } from '../plataforma/tipos';
 import type { Rutas } from '../rutas';
 import {
   type ConfWireGuard,
@@ -28,6 +29,41 @@ export interface ResumenTunel {
   tienePrivada: boolean;
 }
 
+/** Un par importado del `.conf`, para enseñarlo en la UI (sin clave privada). */
+export interface ParImportado {
+  publicKey: string;
+  endpoint?: string;
+  allowedIPs: string[];
+}
+
+/**
+ * Revisión de un `.conf` importado, SEGURA para el renderer: nunca lleva la clave privada. Incluye
+ * las directivas de comando encontradas (PostUp/…) como texto, para avisar de que NO se aplicarán.
+ */
+export interface RevisionImportado {
+  ok: boolean;
+  errores: string[];
+  /** Directivas de comando halladas (clave y valor), solo para mostrarlas; nunca se guardan. */
+  comandos: { clave: string; valor: string }[];
+  /** Resumen de lo que se importaría (sin la privada); solo si `ok`. */
+  resumen?: {
+    direcciones: string[];
+    dns: string[];
+    listenPort?: number;
+    tienePrivada: boolean;
+    pares: ParImportado[];
+  };
+}
+
+/** Datos para crear un túnel nuevo: la clave privada se genera en MAIN, nunca llega del renderer. */
+export interface DatosCrearTunel {
+  nombre: string;
+  address: string[];
+  dns?: string[];
+  listenPort?: number;
+  peer: { publicKey: string; endpoint?: string; allowedIPs: string[]; presharedKey?: string };
+}
+
 /** Detalle de un túnel para la UI: la privada va ENMASCARADA; la pública se deriva y sí se muestra. */
 export interface DetalleTunel {
   nombre: string;
@@ -43,15 +79,122 @@ export interface DepsServicioWireguard {
   rutas: Rutas;
   /** Restringe la carpeta por ACL (Windows); en pruebas se inyecta un doble que no toca el sistema. */
   proteger?: (dir: string) => Promise<void>;
+  /** Activación real (servicio de Windows elevado); la pone el núcleo desde la capa Plataforma. */
+  activarPlataforma?: (conf: string) => Promise<ResultadoEscritura>;
+  desactivarPlataforma?: (nombre: string) => Promise<ResultadoEscritura>;
+  estadoPlataforma?: (nombre: string) => Promise<'activo' | 'inactivo' | 'ausente'>;
 }
 
 export class ServicioWireguard {
   private readonly rutas: Rutas;
   private readonly proteger: (dir: string) => Promise<void>;
+  private readonly activarPlataforma?: (conf: string) => Promise<ResultadoEscritura>;
+  private readonly desactivarPlataforma?: (nombre: string) => Promise<ResultadoEscritura>;
+  private readonly estadoPlataforma?: (
+    nombre: string,
+  ) => Promise<'activo' | 'inactivo' | 'ausente'>;
 
   constructor(d: DepsServicioWireguard) {
     this.rutas = d.rutas;
     this.proteger = d.proteger ?? protegerCarpetaPrivada;
+    this.activarPlataforma = d.activarPlataforma;
+    this.desactivarPlataforma = d.desactivarPlataforma;
+    this.estadoPlataforma = d.estadoPlataforma;
+  }
+
+  /**
+   * Crea un túnel nuevo: genera el par de claves EN MAIN (la privada se escribe en el `.conf`
+   * protegido y nunca vuelve al renderer) y guarda la configuración. Devuelve el detalle (pública
+   * derivada + privada enmascarada).
+   */
+  async crear(d: DatosCrearTunel): Promise<DetalleTunel | null> {
+    const par = generarParDeClaves();
+    const conf: ConfWireGuard = {
+      interfaz: {
+        privateKey: par.privada,
+        address: d.address,
+        dns: d.dns ?? [],
+        listenPort: d.listenPort,
+      },
+      pares: [
+        {
+          publicKey: d.peer.publicKey,
+          endpoint: d.peer.endpoint,
+          allowedIPs: d.peer.allowedIPs,
+          presharedKey: d.peer.presharedKey,
+        },
+      ],
+    };
+    await this.guardar(d.nombre, conf);
+    return this.detalle(d.nombre);
+  }
+
+  /**
+   * Revisa un `.conf` importado SIN exponer la clave privada: valida con el parser cerrado y devuelve
+   * los errores, las directivas de comando halladas (para avisar de que no se aplican) y un resumen.
+   */
+  revisarImportado(texto: string): RevisionImportado {
+    const r = parsearConf(texto);
+    const comandos = r.comandos.map((c) => ({ clave: c.clave, valor: c.valor }));
+    if (!r.ok || !r.conf) return { ok: false, errores: r.errores, comandos };
+    return {
+      ok: true,
+      errores: [],
+      comandos,
+      resumen: {
+        direcciones: r.conf.interfaz.address,
+        dns: r.conf.interfaz.dns,
+        listenPort: r.conf.interfaz.listenPort,
+        tienePrivada: Boolean(r.conf.interfaz.privateKey),
+        pares: r.conf.pares.map((p) => ({
+          publicKey: p.publicKey,
+          endpoint: p.endpoint,
+          allowedIPs: p.allowedIPs,
+        })),
+      },
+    };
+  }
+
+  /**
+   * Importa un `.conf`: lo valida y lo guarda (regenerado limpio, sin directivas de comando). Lanza si
+   * no es válido. Devuelve el detalle del túnel guardado (privada enmascarada).
+   */
+  async importar(nombre: string, texto: string): Promise<DetalleTunel | null> {
+    const r = parsearConf(texto);
+    if (!r.ok || !r.conf) throw new Error(r.errores[0] ?? 'La configuración no es válida');
+    await this.guardar(nombre, r.conf);
+    return this.detalle(nombre);
+  }
+
+  /** Activa el túnel (servicio de Windows, con administrador). Lee el `.conf` directamente. */
+  async activar(nombre: string): Promise<ResultadoEscritura> {
+    if (!this.activarPlataforma) {
+      return {
+        ok: false,
+        motivo: 'error',
+        detalle: 'La activación de WireGuard solo está disponible en Windows.',
+      };
+    }
+    return this.activarPlataforma(this.rutaConf(nombre));
+  }
+
+  /** Desactiva (quita) el túnel por su nombre. */
+  async desactivar(nombre: string): Promise<ResultadoEscritura> {
+    if (!nombreTunelWgValido(nombre)) throw new Error('Nombre de túnel no válido');
+    if (!this.desactivarPlataforma) {
+      return {
+        ok: false,
+        motivo: 'error',
+        detalle: 'La activación de WireGuard solo está disponible en Windows.',
+      };
+    }
+    return this.desactivarPlataforma(nombre);
+  }
+
+  /** Estado del servicio del túnel. */
+  async estado(nombre: string): Promise<'activo' | 'inactivo' | 'ausente'> {
+    if (!nombreTunelWgValido(nombre) || !this.estadoPlataforma) return 'ausente';
+    return this.estadoPlataforma(nombre);
   }
 
   /** Genera un par de claves nuevo (la privada se devuelve una sola vez, para armar la config). */

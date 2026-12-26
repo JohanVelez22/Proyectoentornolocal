@@ -10,6 +10,7 @@ import { r24It } from './r24';
 import { r25It } from './r25';
 import { r26It } from './r26';
 import { r27It } from './r27';
+import { r28It } from './r28';
 import { p12It } from './p12/it';
 
 const plural = (n: number, uno: string, molti: string): string => `${n} ${n === 1 ? uno : molti}`;
@@ -21,6 +22,7 @@ export const it: TextosParciales = {
   r25: r25It,
   r26: r26It,
   r27: r27It,
+  r28: r28It,
   app: {
     nombre: 'WolfCore Dev',
     /** Desplegable con búsqueda: nada coincide con lo escrito. */
@@ -3627,6 +3629,7 @@ export const it: TextosParciales = {
         nombre: 'Certificati',
         descripcion: 'Emette certificati con la CA di WolfCore Dev per qualsiasi nome.',
       },
+      wireguard: r28It.ficha,
       cripto: {
         nombre: 'Crittografia',
         descripcion: 'Hash, base64, URL, UUID, password e JWT.',

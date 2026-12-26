@@ -1,0 +1,91 @@
+import type { TextosR28 } from './es';
+
+export const r28It: TextosR28 = {
+  wireguard: {
+    titulo: 'WireGuard (VPN)',
+    intro:
+      'Crea o importa un tunnel WireGuard e attivalo come servizio di Windows. Serve per connetterti in modo cifrato al tuo server o alla tua rete privata.',
+    privadaNunca:
+      'La chiave privata viene generata sul tuo computer e non lo lascia mai: non viene mostrata né inviata a questa schermata.',
+    guiaTitulo: 'Come funziona WireGuard qui',
+    guia1:
+      'WireGuard è una VPN moderna: collega il tuo computer a un altro estremo (un server o una rete) tramite un tunnel cifrato.',
+    guia2:
+      'Quando CREI un tunnel, WolfCore Dev genera la coppia di chiavi sul tuo computer. La chiave privata viene salvata protetta e non viene mostrata; copia la chiave PUBBLICA e consegnala al server.',
+    guia3:
+      'Quando IMPORTI un `.conf`, viene salvata una copia pulita. Se il file contiene comandi di sistema (PostUp/PreUp/PostDown/PreDown) ti vengono mostrati, ma per sicurezza NON vengono applicati.',
+    guia4:
+      'ATTIVARE un tunnel lo installa come servizio di Windows e richiede l’autorizzazione di amministratore. Prima vengono confermati il nome e la destinazione (Endpoint).',
+    guia5:
+      'Il programma WireGuard deve essere installato sul computer (dal sito ufficiale). WolfCore Dev ne verifica la firma prima di usarlo.',
+    necesitaInstalar: 'Per attivare i tunnel serve il programma WireGuard installato sul computer.',
+    enlaceDescarga: 'Scarica WireGuard (sito ufficiale)',
+
+    tusTuneles: 'I tuoi tunnel',
+    sinTuneles: 'Ancora nessun tunnel. Creane uno o importa un file `.conf`.',
+    estadoActivo: 'Attivo',
+    estadoInactivo: 'Inattivo',
+    estadoAusente: 'Non installato',
+    activar: 'Attiva',
+    desactivar: 'Disattiva',
+    verDetalle: 'Vedi dettagli',
+
+    crearTitulo: 'Crea un tunnel',
+    importarTitulo: 'Importa un .conf',
+
+    nombre: 'Nome del tunnel',
+    nombreEjemplo: 'casa, ufficio…',
+    nombreAyuda:
+      'Lettere, numeri e «-», «_», «.» (fino a 32). Sarà il nome del servizio di Windows.',
+    direcciones: 'Indirizzi (Address)',
+    direccionesAyuda: 'Il tuo IP dentro la VPN, es. 10.0.0.2/32. Separa più voci con le virgole.',
+    dns: 'DNS (facoltativo)',
+    dnsAyuda: 'Server DNS della VPN, es. 1.1.1.1. Separa più voci con le virgole.',
+    listenPort: 'Porta di ascolto (facoltativa)',
+    peerTitulo: 'Peer',
+    clavePublicaPeer: 'Chiave pubblica del server',
+    endpoint: 'Endpoint (host:porta)',
+    endpointAyuda: 'L’indirizzo pubblico del server, es. vpn.esempio.com:51820.',
+    allowedIPs: 'IP consentiti (AllowedIPs)',
+    allowedIpsAyuda: 'Quale traffico passa dalla VPN. 0.0.0.0/0, ::/0 invia tutto.',
+    presharedKey: 'Chiave precondivisa (facoltativa)',
+    crear: 'Crea tunnel',
+    creado:
+      'Tunnel creato. Consegna questa chiave PUBBLICA al server per completare la connessione:',
+    copiarPublica: 'Copia la chiave pubblica',
+    privadaGuardada:
+      'La chiave privata è stata salvata e protetta sul tuo computer; non viene mai mostrata.',
+    listo: 'Fatto',
+
+    pegar: 'Incolla qui il contenuto del file `.conf`',
+    revisar: 'Rivedi',
+    revisionTitulo: 'Verrà importato questo:',
+    comandosAviso:
+      'Il file contiene comandi di sistema (PostUp/PreUp/PostDown/PreDown). Per sicurezza NON verranno applicati:',
+    importarGuardar: 'Importa e salva',
+    importado: 'Tunnel importato.',
+
+    detalleTitulo: 'Dettagli del tunnel',
+    clavePublica: 'Chiave pubblica',
+    clavePrivada: 'Chiave privata (nascosta)',
+
+    borrarConfirma:
+      'Il tunnel salvato verrà eliminato. Questo non disattiva un tunnel già attivo; disattivalo prima se necessario.',
+
+    activarTitulo: 'Attiva il tunnel',
+    activarTexto: (nombre: string, endpoint: string): string =>
+      `«${nombre}» verrà attivato, connettendosi a ${endpoint}. Windows chiederà l’autorizzazione di amministratore.`,
+    activarSinEndpoint: (nombre: string): string =>
+      `«${nombre}» verrà attivato. Windows chiederà l’autorizzazione di amministratore.`,
+    activarOk: 'Attiva',
+    activado: 'Tunnel attivato.',
+    desactivado: 'Tunnel disattivato.',
+    errorActivar: 'Impossibile attivare il tunnel.',
+    errorDesactivar: 'Impossibile disattivare il tunnel.',
+    noCopiado: 'Impossibile copiare.',
+  },
+  ficha: {
+    nombre: 'WireGuard (VPN)',
+    descripcion: 'Creare o importare tunnel WireGuard e attivarli come servizio di Windows.',
+  },
+};
