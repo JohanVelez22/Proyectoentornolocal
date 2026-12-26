@@ -7,6 +7,7 @@ import {
   nombreTunelWgValido,
   parsearConf,
   publicaDesdePrivada,
+  textoConfSeguro,
   type ConfWireGuard,
 } from '../src/herramientas/wireguard';
 
@@ -157,5 +158,48 @@ describe('WireGuard: nombreTunelWgValido', () => {
     expect(nombreTunelWgValido('..\\x')).toBe(false);
     expect(nombreTunelWgValido('con espacio')).toBe(false);
     expect(nombreTunelWgValido('')).toBe(false);
+  });
+});
+
+describe('WireGuard: anti-inyección al generar (DNS/Table/campos)', () => {
+  it('el parser rechaza un DNS con salto de línea que inyecta PostUp', () => {
+    const r = parsearConf(
+      `[Interface]\nPrivateKey = ${PRIV}\nAddress = 10.0.0.2/32\nDNS = 1.1.1.1\nPostUp = cmd /c calc\n[Peer]\nPublicKey = ${PUB}\nAllowedIPs = 0.0.0.0/0`,
+    );
+    // En texto, el salto ya separa la línea: PostUp cae en «comandos», no se aplica.
+    expect(r.comandos.map((c) => c.clave)).toContain('PostUp');
+  });
+
+  it('generarConf LANZA si un campo trae un salto de línea (inyección desde el renderer)', () => {
+    const malo: ConfWireGuard = {
+      interfaz: { privateKey: PRIV, address: ['10.0.0.2/32'], dns: ['1.1.1.1\nPostUp = x'] },
+      pares: [{ publicKey: PUB, allowedIPs: ['0.0.0.0/0'] }],
+    };
+    expect(() => generarConf(malo)).toThrow();
+  });
+
+  it('generarConf LANZA con Table inválido o DNS no-IP/no-host', () => {
+    const base = { privateKey: PRIV, address: ['10.0.0.2/32'], dns: ['1.1.1.1'] };
+    const peer = [{ publicKey: PUB, allowedIPs: ['0.0.0.0/0'] }];
+    expect(() => generarConf({ interfaz: { ...base, table: 'rm -rf' }, pares: peer })).toThrow();
+    expect(() => generarConf({ interfaz: { ...base, dns: ['a b c'] }, pares: peer })).toThrow();
+  });
+
+  it('acepta Table off/auto/número y DNS por IP o nombre', () => {
+    const base = { privateKey: PRIV, address: ['10.0.0.2/32'] };
+    const peer = [{ publicKey: PUB, allowedIPs: ['0.0.0.0/0'] }];
+    expect(() =>
+      generarConf({ interfaz: { ...base, dns: ['dns.ejemplo.com'], table: 'off' }, pares: peer }),
+    ).not.toThrow();
+  });
+
+  it('textoConfSeguro devuelve texto estable y sin comandos para una config válida', () => {
+    const conf: ConfWireGuard = {
+      interfaz: { privateKey: PRIV, address: ['10.0.0.2/32'], dns: ['1.1.1.1'] },
+      pares: [{ publicKey: PUB, allowedIPs: ['0.0.0.0/0'], endpoint: '1.2.3.4:51820' }],
+    };
+    const texto = textoConfSeguro(conf);
+    expect(texto).not.toContain('PostUp');
+    expect(parsearConf(texto).ok).toBe(true);
   });
 });

@@ -25,6 +25,7 @@ import { scriptFinalizarElevado } from '../src/plataforma/inspeccionProcesosWin'
 import { pasosInstalarWsl, SCRIPT_REQUISITOS_WSL } from '../src/plataforma/wslGuiadoWin';
 import { cuerpoSaludDiscosAdmin } from '../src/plataforma/saludDiscosWin';
 import { scriptEscribirPathSistema } from '../src/plataforma/pathSistemaWin';
+import { scriptActivarTunel, scriptDesactivarTunel } from '../src/plataforma/wireguardWin';
 import { PlataformaWindows } from '../src/plataforma/win';
 import { carpetaTemporal } from './temporales';
 import {
@@ -98,6 +99,11 @@ async function cuerposElevados(): Promise<Record<string, string>> {
       ruta: 'C:\\Datos\\bin\\php\\8.4\\php-cgi.exe',
       creadoExacto: '134403994551408927',
     }),
+    'activar túnel de WireGuard': scriptActivarTunel(
+      'C:\\Datos\\WolfCoreDev\\wireguard\\casa.conf',
+      1_800_000_000_000,
+    ),
+    'desactivar túnel de WireGuard': scriptDesactivarTunel('casa', 1_800_000_000_000),
   };
   // Los comandos elevados que viven dentro de `win.ts`: se capturan con un ejecutor falso.
   const capturados: string[] = [];
@@ -170,6 +176,8 @@ describe('I3: ningún script elevado compila ni carga código de disco', () => {
       ['instalarMsiElevado (PowerShell 7 sin winget)', 'MSI de PowerShell 7'],
       ['pathSistema (escribir el PATH del sistema)', 'PATH del sistema'],
       ['finalizarProcesoElevado (P6b)', 'finalizar un proceso de WolfCore Dev (P6b)'],
+      ['wireguardActivar', 'activar túnel de WireGuard'],
+      ['wireguardDesactivar', 'desactivar túnel de WireGuard'],
     ];
     expect(llamadas).toHaveLength(cubiertas.length);
     const cuerpos = await cuerposElevados();

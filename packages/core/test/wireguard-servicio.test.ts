@@ -92,6 +92,16 @@ describe('ServicioWireguard', () => {
     expect(await s.detalle('casa')).toBeNull();
   });
 
+  it('rechaza guardar una config con un campo inyectado (salto de línea en DNS)', async () => {
+    const s = new ServicioWireguard({ rutas, proteger });
+    const { privada } = generarParDeClaves();
+    const malo: ConfWireGuard = {
+      interfaz: { privateKey: privada, address: ['10.0.0.2/32'], dns: ['1.1.1.1\nPostUp = x'] },
+      pares: [{ publicKey: PUB, allowedIPs: ['0.0.0.0/0'] }],
+    };
+    await expect(s.guardar('inyectado', malo)).rejects.toThrow();
+  });
+
   it('rechaza nombres de túnel no válidos', async () => {
     const s = new ServicioWireguard({ rutas, proteger });
     const { privada } = generarParDeClaves();

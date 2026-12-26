@@ -532,17 +532,17 @@ export class PlataformaFalsa implements PlataformaCompleta {
   }
 
   /** Túneles de WireGuard que se habrían activado/desactivado (pruebas); nada toca el sistema. */
-  readonly wireguardActivados: { exe: string; conf: string }[] = [];
-  readonly wireguardDesactivados: { exe: string; nombre: string }[] = [];
+  readonly wireguardActivados: string[] = [];
+  readonly wireguardDesactivados: string[] = [];
   resultadoWireguard: ResultadoEscritura = { ok: true };
   estadoWireguard: 'activo' | 'inactivo' | 'ausente' = 'ausente';
 
-  async wireguardActivar(exe: string, conf: string): Promise<ResultadoEscritura> {
-    this.wireguardActivados.push({ exe, conf });
+  async wireguardActivar(conf: string): Promise<ResultadoEscritura> {
+    this.wireguardActivados.push(conf);
     return this.resultadoWireguard;
   }
-  async wireguardDesactivar(exe: string, nombre: string): Promise<ResultadoEscritura> {
-    this.wireguardDesactivados.push({ exe, nombre });
+  async wireguardDesactivar(nombre: string): Promise<ResultadoEscritura> {
+    this.wireguardDesactivados.push(nombre);
     return this.resultadoWireguard;
   }
   async wireguardEstado(): Promise<'activo' | 'inactivo' | 'ausente'> {

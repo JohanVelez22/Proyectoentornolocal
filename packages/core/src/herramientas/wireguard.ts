@@ -114,8 +114,28 @@ function cidrValido(valor: string): boolean {
   return mascara >= 0 && mascara <= 32;
 }
 
+/** Ningún valor puede llevar un salto de línea ni `[` `]` `=`: eso rompería la estructura del .conf. */
+const SIN_SALTOS = /^[^\r\n[\]=]*$/;
+
+/** DNS válido: una IP (v4/v6) o un nombre de host; nunca con saltos de línea. */
+function dnsValido(valor: string): boolean {
+  if (!SIN_SALTOS.test(valor) || valor.length === 0 || valor.length > 253) return false;
+  if (/^[0-9.]+$/.test(valor)) {
+    const o = valor.split('.');
+    return o.length === 4 && o.every((x) => /^\d{1,3}$/.test(x) && Number(x) <= 255);
+  }
+  if (/^[0-9a-fA-F:]+$/.test(valor)) return valor.includes(':');
+  return /^[A-Za-z0-9.-]+$/.test(valor);
+}
+
+/** Table válido: `off`, `auto` o un número de tabla. */
+function tableValido(valor: string): boolean {
+  return /^(off|auto|\d+)$/.test(valor);
+}
+
 /** Valida un Endpoint `host:puerto` (host = dominio o IP; puerto 1..65535). */
 function endpointValido(valor: string): boolean {
+  if (!SIN_SALTOS.test(valor)) return false;
   const i = valor.lastIndexOf(':');
   if (i <= 0 || i === valor.length - 1) return false;
   const host = valor.slice(0, i);
@@ -229,7 +249,9 @@ function aplicarInterfaz(
         else errores.push(`Línea ${linea}: Address «${c}» no es un CIDR válido.`);
       break;
     case 'dns':
-      it.dns.push(...lista(valor));
+      for (const d of lista(valor))
+        if (dnsValido(d)) it.dns.push(d);
+        else errores.push(`Línea ${linea}: DNS «${d}» no es una IP ni un nombre válido.`);
       break;
     case 'listenport': {
       const n = esEnteroEnRango(valor, 1, 65535);
@@ -244,7 +266,8 @@ function aplicarInterfaz(
       break;
     }
     case 'table':
-      it.table = valor;
+      if (tableValido(valor)) it.table = valor;
+      else errores.push(`Línea ${linea}: Table «${valor}» no es off/auto/número.`);
       break;
     // fwmark: aceptada y conocida, sin uso en la UI; se ignora su valor.
   }
@@ -286,25 +309,78 @@ function aplicarPar(
 
 /**
  * Arma el texto de un `.conf` a partir de una configuración estructurada. No incluye nunca
- * directivas de comando. El resultado es apto para guardarlo en una carpeta protegida por ACL.
+ * directivas de comando. VALIDA cada campo: si alguno trae un salto de línea, `[`, `]`, `=` u otra
+ * sintaxis inválida (p. ej. un DNS inyectado `1.1.1.1\nPostUp = …`), LANZA en vez de escribirlo. El
+ * resultado es apto para guardarlo en una carpeta protegida por ACL.
  */
 export function generarConf(conf: ConfWireGuard): string {
+  const exige = (ok: boolean, campo: string): void => {
+    if (!ok) throw new Error(`Valor no permitido en ${campo}.`);
+  };
   const l: string[] = ['[Interface]'];
-  if (conf.interfaz.privateKey) l.push(`PrivateKey = ${conf.interfaz.privateKey}`);
-  if (conf.interfaz.address.length) l.push(`Address = ${conf.interfaz.address.join(', ')}`);
-  if (conf.interfaz.dns.length) l.push(`DNS = ${conf.interfaz.dns.join(', ')}`);
-  if (conf.interfaz.listenPort !== undefined) l.push(`ListenPort = ${conf.interfaz.listenPort}`);
-  if (conf.interfaz.mtu !== undefined) l.push(`MTU = ${conf.interfaz.mtu}`);
-  if (conf.interfaz.table !== undefined) l.push(`Table = ${conf.interfaz.table}`);
+  if (conf.interfaz.privateKey) {
+    exige(claveValida(conf.interfaz.privateKey), 'PrivateKey');
+    l.push(`PrivateKey = ${conf.interfaz.privateKey}`);
+  }
+  if (conf.interfaz.address.length) {
+    for (const c of conf.interfaz.address) exige(cidrValido(c), 'Address');
+    l.push(`Address = ${conf.interfaz.address.join(', ')}`);
+  }
+  if (conf.interfaz.dns.length) {
+    for (const d of conf.interfaz.dns) exige(dnsValido(d), 'DNS');
+    l.push(`DNS = ${conf.interfaz.dns.join(', ')}`);
+  }
+  if (conf.interfaz.listenPort !== undefined) {
+    exige(Number.isInteger(conf.interfaz.listenPort), 'ListenPort');
+    l.push(`ListenPort = ${conf.interfaz.listenPort}`);
+  }
+  if (conf.interfaz.mtu !== undefined) {
+    exige(Number.isInteger(conf.interfaz.mtu), 'MTU');
+    l.push(`MTU = ${conf.interfaz.mtu}`);
+  }
+  if (conf.interfaz.table !== undefined) {
+    exige(tableValido(conf.interfaz.table), 'Table');
+    l.push(`Table = ${conf.interfaz.table}`);
+  }
   for (const p of conf.pares) {
+    exige(claveValida(p.publicKey), 'PublicKey');
     l.push('', '[Peer]', `PublicKey = ${p.publicKey}`);
-    if (p.presharedKey) l.push(`PresharedKey = ${p.presharedKey}`);
-    if (p.allowedIPs.length) l.push(`AllowedIPs = ${p.allowedIPs.join(', ')}`);
-    if (p.endpoint) l.push(`Endpoint = ${p.endpoint}`);
-    if (p.persistentKeepalive !== undefined)
+    if (p.presharedKey) {
+      exige(claveValida(p.presharedKey), 'PresharedKey');
+      l.push(`PresharedKey = ${p.presharedKey}`);
+    }
+    if (p.allowedIPs.length) {
+      for (const c of p.allowedIPs) exige(cidrValido(c), 'AllowedIPs');
+      l.push(`AllowedIPs = ${p.allowedIPs.join(', ')}`);
+    }
+    if (p.endpoint) {
+      exige(endpointValido(p.endpoint), 'Endpoint');
+      l.push(`Endpoint = ${p.endpoint}`);
+    }
+    if (p.persistentKeepalive !== undefined) {
+      exige(Number.isInteger(p.persistentKeepalive), 'PersistentKeepalive');
       l.push(`PersistentKeepalive = ${p.persistentKeepalive}`);
+    }
   }
   return l.join('\n') + '\n';
+}
+
+/**
+ * Texto de un `.conf` LISTO para guardar, con una última barrera: se genera, se vuelve a parsear y
+ * se exige que sea válido, SIN directivas de comando y ESTABLE (volver a generarlo da el mismo
+ * texto). Así, aunque un campo trajera una inyección que `generarConf` no cubriera, aquí se corta.
+ * Lanza si no supera la comprobación.
+ */
+export function textoConfSeguro(conf: ConfWireGuard): string {
+  const texto = generarConf(conf);
+  const r = parsearConf(texto);
+  if (!r.ok || !r.conf || r.comandos.length > 0) {
+    throw new Error('La configuración contiene contenido no permitido.');
+  }
+  if (generarConf(r.conf) !== texto) {
+    throw new Error('La configuración no es estable al validarla.');
+  }
+  return texto;
 }
 
 /** Oculta una clave privada para mostrarla: deja ver solo los primeros caracteres. */

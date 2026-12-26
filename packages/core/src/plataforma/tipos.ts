@@ -328,9 +328,9 @@ export interface CapacidadesPlataforma {
    * ELEVADO (un UAC). Antes comprueba la firma Authenticode de «WireGuard LLC». SOLO tras la
    * confirmación de la persona.
    */
-  wireguardActivar(exe: string, conf: string): Promise<ResultadoEscritura>;
+  wireguardActivar(conf: string): Promise<ResultadoEscritura>;
   /** Desactiva (quita) un túnel de WireGuard por su nombre, ELEVADO (un UAC). */
-  wireguardDesactivar(exe: string, nombre: string): Promise<ResultadoEscritura>;
+  wireguardDesactivar(nombre: string): Promise<ResultadoEscritura>;
   /** Estado del servicio del túnel (sin elevar): activo, inactivo o ausente. */
   wireguardEstado(nombre: string): Promise<'activo' | 'inactivo' | 'ausente'>;
   /** Estado del antivirus para `carpeta`; null si no hay o no se pudo leer. */

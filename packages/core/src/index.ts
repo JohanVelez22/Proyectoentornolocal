@@ -224,6 +224,7 @@ export {
   claveValida,
   parsearConf,
   generarConf,
+  textoConfSeguro,
   enmascararClaveWg,
   nombreTunelWgValido,
 } from './herramientas/wireguard';
@@ -240,7 +241,6 @@ export {
   scriptEstadoTunel,
   scriptVerificarFirmaInstalador,
   interpretarEstadoTunel,
-  validarExeWireguard,
   validarRutaConf,
   validarNombreTunel,
 } from './plataforma/wireguardWin';

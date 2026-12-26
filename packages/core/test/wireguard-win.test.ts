@@ -6,24 +6,18 @@ import {
   scriptDesactivarTunel,
   scriptEstadoTunel,
   scriptVerificarFirmaInstalador,
-  validarExeWireguard,
   validarNombreTunel,
   validarRutaConf,
 } from '../src/plataforma/wireguardWin';
 
-const EXE = 'C:\\Program Files\\WireGuard\\wireguard.exe';
 const CONF = 'C:\\Users\\ana\\AppData\\Local\\WolfCoreDev\\wireguard\\casa.conf';
 
 describe('WireGuard Windows: validadores', () => {
-  it('acepta rutas y nombres correctos', () => {
-    expect(() => validarExeWireguard(EXE)).not.toThrow();
+  it('acepta rutas .conf y nombres correctos', () => {
     expect(() => validarRutaConf(CONF)).not.toThrow();
     expect(() => validarNombreTunel('casa')).not.toThrow();
   });
-
   it('rechaza rutas/nombres peligrosos', () => {
-    expect(() => validarExeWireguard('C:\\x\\otro.exe')).toThrow();
-    expect(() => validarExeWireguard('C:\\x\\..\\wireguard.exe')).toThrow();
     expect(() => validarRutaConf('C:\\x\\casa.txt')).toThrow();
     expect(() => validarRutaConf('C:\\x\\..\\casa.conf')).toThrow();
     expect(() => validarNombreTunel('con espacio')).toThrow();
@@ -31,18 +25,31 @@ describe('WireGuard Windows: validadores', () => {
   });
 });
 
-describe('WireGuard Windows: script de activación', () => {
-  const s = scriptActivarTunel(EXE, CONF, null);
+describe('WireGuard Windows: script de activación (endurecido)', () => {
+  const s = scriptActivarTunel(CONF, null);
 
-  it('verifica la firma Authenticode de WireGuard LLC antes de instalar el servicio', () => {
-    expect(s).toContain('Get-AuthenticodeSignature');
-    expect(s).toContain("'Valid'");
-    expect(s).toContain('WireGuard LLC');
-    // La verificación de firma va ANTES de lanzar el proceso.
-    expect(s.indexOf('WireGuard LLC')).toBeLessThan(s.indexOf('/installtunnelservice'));
+  it('construye el exe desde Program Files (no se recibe de fuera) y lo bloquea', () => {
+    expect(s).toContain("[IO.Path]::Combine($env:ProgramFiles, 'WireGuard', 'wireguard.exe')");
+    expect(s).toContain('[IO.FileShare]::Read'); // candado contra swap (TOCTOU)
   });
 
-  it('lanza /installtunnelservice sin shell y sin ventana', () => {
+  it('comprueba la firma a fondo: RDN exactos y raíz en LocalMachine\\Root, antes de instalar', () => {
+    expect(s).toContain('Get-AuthenticodeSignature');
+    expect(s).toContain("-ceq 'CN=WireGuard LLC'"); // exacto, no subcadena
+    expect(s).toContain("-ceq 'O=WireGuard LLC'");
+    expect(s).toContain('Cert:\\LocalMachine\\Root');
+    expect(s.indexOf('CN=WireGuard LLC')).toBeLessThan(s.indexOf('/installtunnelservice'));
+  });
+
+  it('rechaza scripts peligrosos y re-valida el .conf dentro del script elevado', () => {
+    expect(s).toContain('DangerousScriptExecution');
+    expect(s).toContain('[IO.File]::ReadAllText($conf)');
+    expect(s).toContain('PostUp|PreUp|PostDown|PreDown');
+    // la re-lectura del .conf va antes de lanzar el servicio
+    expect(s.indexOf('ReadAllText')).toBeLessThan(s.indexOf('/installtunnelservice'));
+  });
+
+  it('lanza sin shell, sin ventana, sin Add-Type ni %TEMP%', () => {
     expect(s).toContain('/installtunnelservice');
     expect(s).toContain('$i.UseShellExecute = $false');
     expect(s).toContain('$i.CreateNoWindow = $true');
@@ -50,26 +57,22 @@ describe('WireGuard Windows: script de activación', () => {
     expect(s).not.toMatch(/TEMP/);
   });
 
-  it('respeta el plazo del permiso si se pasa', () => {
-    const conPlazo = scriptActivarTunel(EXE, CONF, 1000);
-    expect(conPlazo).toContain('ToUnixTimeMilliseconds');
-    expect(conPlazo).toContain('1000');
-  });
-
-  it('rechaza un exe o conf inválidos', () => {
-    expect(() => scriptActivarTunel('C:\\x\\malo.exe', CONF, null)).toThrow();
-    expect(() => scriptActivarTunel(EXE, 'C:\\x\\malo.txt', null)).toThrow();
+  it('respeta el plazo del permiso y rechaza un conf inválido', () => {
+    expect(scriptActivarTunel(CONF, 1000)).toContain('1000');
+    expect(() => scriptActivarTunel('C:\\x\\malo.txt', null)).toThrow();
   });
 });
 
 describe('WireGuard Windows: desactivar y estado', () => {
-  it('desactiva por nombre con /uninstalltunnelservice', () => {
-    const s = scriptDesactivarTunel(EXE, 'casa', null);
+  it('desactiva por nombre con /uninstalltunnelservice, con exe de Program Files y firma', () => {
+    const s = scriptDesactivarTunel('casa', null);
     expect(s).toContain('/uninstalltunnelservice');
-    expect(s).toContain('Get-AuthenticodeSignature');
+    expect(s).toContain("'WireGuard', 'wireguard.exe'");
+    expect(s).toContain("-ceq 'CN=WireGuard LLC'");
+    expect(() => scriptDesactivarTunel('mal nombre', null)).toThrow();
   });
 
-  it('el script de estado consulta el servicio del túnel sin elevar', () => {
+  it('el estado consulta el servicio sin elevar', () => {
     const s = scriptEstadoTunel('casa');
     expect(s).toContain('Get-Service');
     expect(s).toContain('WireGuardTunnel$');
@@ -84,11 +87,11 @@ describe('WireGuard Windows: desactivar y estado', () => {
   });
 });
 
-describe('WireGuard Windows: verificar firma del instalador', () => {
-  it('comprueba firma válida de WireGuard LLC', () => {
+describe('WireGuard Windows: verificar firma del instalador (a fondo)', () => {
+  it('exige estado Valid, RDN exactos y raíz en LocalMachine\\Root', () => {
     const s = scriptVerificarFirmaInstalador('C:\\tmp\\wireguard-installer.exe');
-    expect(s).toContain('Get-AuthenticodeSignature');
-    expect(s).toContain('WireGuard LLC');
+    expect(s).toContain("-ceq 'CN=WireGuard LLC'");
+    expect(s).toContain('Cert:\\LocalMachine\\Root');
     expect(s).toContain("'valida'");
   });
   it('rechaza una ruta de instalador inválida', () => {
@@ -98,7 +101,7 @@ describe('WireGuard Windows: verificar firma del instalador', () => {
 
 describe('WireGuard Windows: códigos de salida distintos', () => {
   it('cada fallo tiene su propio código', () => {
-    const codigos = new Set(Object.values(SALIDA_WG));
-    expect(codigos.size).toBe(Object.values(SALIDA_WG).length);
+    const codigos = Object.values(SALIDA_WG);
+    expect(new Set(codigos).size).toBe(codigos.length);
   });
 });

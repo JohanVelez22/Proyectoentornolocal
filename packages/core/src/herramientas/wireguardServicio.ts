@@ -13,11 +13,11 @@ import {
   type ParWireGuard,
   type ResultadoParseoConf,
   enmascararClaveWg,
-  generarConf,
   generarParDeClaves,
   nombreTunelWgValido,
   parsearConf,
   publicaDesdePrivada,
+  textoConfSeguro,
 } from './wireguard';
 
 /** Resumen de un túnel para listarlo; NUNCA incluye la clave privada. */
@@ -76,8 +76,10 @@ export class ServicioWireguard {
    */
   async guardar(nombre: string, conf: ConfWireGuard): Promise<void> {
     if (!nombreTunelWgValido(nombre)) throw new Error('Nombre de túnel no válido');
+    // Última barrera anti-inyección antes de tocar el disco (ídem para el camino «crear» del renderer).
+    const texto = textoConfSeguro(conf);
     await this.asegurarDir();
-    await writeFile(this.rutas.wireguardConf(nombre), generarConf(conf), { mode: 0o600 });
+    await writeFile(this.rutas.wireguardConf(nombre), texto, { mode: 0o600 });
   }
 
   /** Lista los túneles guardados (sin clave privada). */

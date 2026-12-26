@@ -21,7 +21,6 @@ import {
   scriptActivarTunel,
   scriptDesactivarTunel,
   scriptEstadoTunel,
-  validarExeWireguard,
   validarNombreTunel as validarNombreTunelWin,
   validarRutaConf,
 } from './wireguardWin';
@@ -1305,19 +1304,17 @@ export class PlataformaWindows implements PlataformaCompleta {
     );
   }
 
-  async wireguardActivar(exe: string, conf: string): Promise<ResultadoEscritura> {
-    validarExeWireguard(exe);
+  async wireguardActivar(conf: string): Promise<ResultadoEscritura> {
     validarRutaConf(conf);
     return this.enColaConPermiso('sistema', () =>
-      this.elevarAhora(scriptActivarTunel(exe, conf, Date.now() + 120_000), 30 * 60_000),
+      this.elevarAhora(scriptActivarTunel(conf, Date.now() + 120_000), 30 * 60_000),
     );
   }
 
-  async wireguardDesactivar(exe: string, nombre: string): Promise<ResultadoEscritura> {
-    validarExeWireguard(exe);
+  async wireguardDesactivar(nombre: string): Promise<ResultadoEscritura> {
     validarNombreTunelWin(nombre);
     return this.enColaConPermiso('sistema', () =>
-      this.elevarAhora(scriptDesactivarTunel(exe, nombre, Date.now() + 120_000), 30 * 60_000),
+      this.elevarAhora(scriptDesactivarTunel(nombre, Date.now() + 120_000), 30 * 60_000),
     );
   }
 
