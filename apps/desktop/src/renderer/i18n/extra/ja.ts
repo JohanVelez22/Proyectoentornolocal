@@ -618,6 +618,7 @@ export const jaExtra: TextosParciales = {
       'red.equipo_no_valido': 'ローカルネットワークのプライベート IPv4 アドレスのみ使用できます。',
       'red.equipo_desconocido':
         'その機器は一覧にありません。ネットワークをもう一度読み取ってください。',
+      'red.mac_invalida': 'MACアドレスが正しくありません。',
       'red.recurso_no_valido': 'そのリソースは、機器の一覧にありません。',
       'red.carpeta_no_valida': 'その共有フォルダーは、ここから削除できません。',
       'red.lectura_fallo': 'このコンピューターのネットワークを読み取れませんでした。',

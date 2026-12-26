@@ -5462,6 +5462,13 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'miRed.cancelarEscaneo': (n) => n.miRed.cancelarEscaneo(),
   'miRed.ping': (n, _s, ip) => n.miRed.ping(textoAcotado(ip, 7, 15, 'ip')),
   'miRed.carpetasDeEquipo': (n, _s, ip) => n.miRed.carpetasDeEquipo(textoAcotado(ip, 7, 15, 'ip')),
+  'miRed.marcarConocido': (n, _s, mac, etiqueta) =>
+    n.miRed.marcarConocido(
+      textoAcotado(mac, 11, 20, 'mac'),
+      typeof etiqueta === 'string' ? etiqueta.slice(0, 80) : undefined,
+    ),
+  'miRed.olvidarConocido': (n, _s, mac) =>
+    n.miRed.olvidarConocido(textoAcotado(mac, 11, 20, 'mac')),
   'miRed.abrirRecurso': async (n, s, ip, recurso) => {
     if (!s.abrirRecursoRed) throw new Error('No disponible');
     await s.abrirRecursoRed(

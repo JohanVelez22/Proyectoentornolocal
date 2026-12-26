@@ -625,6 +625,7 @@ export const plExtra: TextosParciales = {
       'red.ocupado': 'Trwa już inna operacja w Mojej sieci: proszę poczekać na jej zakończenie.',
       'red.equipo_no_valido': 'Akceptowane są tylko prywatne adresy IPv4 sieci lokalnej.',
       'red.equipo_desconocido': 'Tego urządzenia nie ma na liście: proszę ponownie odczytać sieć.',
+      'red.mac_invalida': 'Adres MAC jest nieprawidłowy.',
       'red.recurso_no_valido': 'Tego zasobu nie ma na liście urządzenia.',
       'red.carpeta_no_valida': 'Tego udostępnionego folderu nie można stąd usunąć.',
       'red.lectura_fallo': 'Nie udało się odczytać sieci tego komputera.',

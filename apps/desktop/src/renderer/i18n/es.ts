@@ -806,6 +806,7 @@ export const es = {
       'red.ocupado': 'Ya hay otra operación de Mi red en curso: espere a que termine.',
       'red.equipo_no_valido': 'Solo se admiten direcciones IPv4 privadas de la red local.',
       'red.equipo_desconocido': 'Ese equipo no está en la lista: vuelva a leer la red.',
+      'red.mac_invalida': 'La dirección MAC no es válida.',
       'red.recurso_no_valido': 'Ese recurso no está en la lista del equipo.',
       'red.carpeta_no_valida': 'Esa carpeta compartida no se puede quitar desde aquí.',
       'red.lectura_fallo': 'No se pudo leer la red de este equipo.',

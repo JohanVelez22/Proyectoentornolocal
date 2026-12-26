@@ -828,3 +828,61 @@ describe('Mi red en el núcleo (D53)', () => {
     expect(nucleo.miRed).toBe(nucleo.miRed);
   });
 });
+
+describe('Mi red: equipos conocidos e intrusos (1.0.2)', () => {
+  function conStore(inicial: Record<string, string> = {}) {
+    let datos: Record<string, string> = { ...inicial };
+    const falsa = new PlataformaFalsa();
+    falsa.adaptadoresFalsos = [{ ...WIFI, puerta: '192.168.1.1' }];
+    falsa.vecinosFalsos = [
+      { ip: '192.168.1.1', mac: 'b8:27:eb:12:34:56', estado: 'Reachable', indice: 12 },
+      { ip: '192.168.1.40', mac: 'da:a1:19:00:00:01', estado: 'Stale', indice: 12 },
+    ];
+    const servicio = new MiRed({
+      plataforma: falsa,
+      nombreEquipo: () => 'MI-PC',
+      reloj: relojVirtual(),
+      conocidos: {
+        leer: async () => datos,
+        guardar: async (m) => {
+          datos = m;
+        },
+      },
+    });
+    return { servicio, lee: () => datos };
+  }
+  const porIp = (l: { equipos: { ip: string }[] }, ip: string) =>
+    l.equipos.find((e) => e.ip === ip)!;
+
+  it('marca como intruso el equipo con MAC que no es propio ni el router', async () => {
+    const { servicio } = conStore();
+    const l = await servicio.lectura();
+    expect(porIp(l, '192.168.1.20')).toMatchObject({ esteEquipo: true, conocido: true });
+    expect(porIp(l, '192.168.1.1')).toMatchObject({ puerta: true, conocido: true });
+    expect(porIp(l, '192.168.1.40')).toMatchObject({ conocido: false, etiqueta: null });
+  });
+
+  it('al marcarlo como propio deja de ser intruso y guarda la etiqueta, y olvidarlo lo revierte', async () => {
+    const { servicio, lee } = conStore();
+    await servicio.marcarConocido('da:a1:19:00:00:01', 'Móvil de Ana');
+    expect(Object.keys(lee())).toEqual(['da:a1:19:00:00:01']);
+    let l = await servicio.lectura();
+    expect(porIp(l, '192.168.1.40')).toMatchObject({ conocido: true, etiqueta: 'Móvil de Ana' });
+    await servicio.olvidarConocido('DA-A1-19-00-00-01');
+    expect(lee()).toEqual({});
+    l = await servicio.lectura();
+    expect(porIp(l, '192.168.1.40')).toMatchObject({ conocido: false, etiqueta: null });
+  });
+
+  it('una MAC inválida no se guarda', async () => {
+    const { servicio } = conStore();
+    await rechaza(servicio.marcarConocido('no-es-mac'), 'red.mac_invalida');
+    await rechaza(servicio.olvidarConocido(42), 'red.mac_invalida');
+  });
+
+  it('recuerda entre arranques lo que ya estaba guardado', async () => {
+    const { servicio } = conStore({ 'DA:A1:19:00:00:01': '' }); // se normaliza a minúsculas al leer
+    const l = await servicio.lectura();
+    expect(porIp(l, '192.168.1.40')).toMatchObject({ conocido: true, etiqueta: null });
+  });
+});

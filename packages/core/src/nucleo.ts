@@ -8907,10 +8907,29 @@ export class Nucleo {
    * ventana la usa; el MCP y la CLI no la exponen.
    */
   get miRed(): MiRed {
+    const archivoConocidos = path.join(this.rutas.base, 'etc', 'mi-red-conocidos.json');
     return (this.miRedServ ??= new MiRed({
       plataforma: this.plataforma,
       alEscaneo: (p) => this.eventos.emit('red:escaneo', p),
       alVelocidad: (p) => this.eventos.emit('red:velocidad', p),
+      conocidos: {
+        leer: async () => {
+          try {
+            const bruto: unknown = JSON.parse(await readFile(archivoConocidos, 'utf8'));
+            if (typeof bruto !== 'object' || bruto === null) return {};
+            const r: Record<string, string> = {};
+            for (const [k, v] of Object.entries(bruto as Record<string, unknown>))
+              if (typeof v === 'string') r[k] = v;
+            return r;
+          } catch {
+            return {};
+          }
+        },
+        guardar: async (m) => {
+          await mkdir(path.dirname(archivoConocidos), { recursive: true });
+          await writeFile(archivoConocidos, JSON.stringify(m), 'utf8');
+        },
+      },
       ...this.depsMiRed,
     }));
   }

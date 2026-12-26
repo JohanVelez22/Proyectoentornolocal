@@ -4817,6 +4817,10 @@ export interface ApiEntorno {
     carpetasDeEquipo(ip: string): Promise<ResultadoCarpetasDeEquipo>;
     /** Abre un recurso listado por `carpetasDeEquipo`, solo por el clic de la persona. */
     abrirRecurso(ip: string, recurso: string): Promise<void>;
+    /** Marca un equipo como propio (por su MAC) para que deje de salir como posible intruso. */
+    marcarConocido(mac: string, etiqueta?: string): Promise<void>;
+    /** Quita un equipo de la lista de conocidos (vuelve a salir como posible intruso). */
+    olvidarConocido(mac: string): Promise<void>;
     /**
      * Prueba de velocidad con speed.cloudflare.com (unos 25 MB de bajada y 10 MB de subida).
      * `confirmado` solo vale `true` tras el aviso de datos; cancelable; no envía datos personales.
@@ -6242,6 +6246,8 @@ export const RUTAS_IPC = [
   'miRed.cancelarEscaneo',
   'miRed.ping',
   'miRed.carpetasDeEquipo',
+  'miRed.marcarConocido',
+  'miRed.olvidarConocido',
   'miRed.abrirRecurso',
   'miRed.medirVelocidad',
   'miRed.cancelarVelocidad',

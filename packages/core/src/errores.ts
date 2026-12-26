@@ -569,6 +569,7 @@ export const PARAMETROS_ERROR = {
   'red.ocupado': [],
   'red.equipo_no_valido': [],
   'red.equipo_desconocido': [],
+  'red.mac_invalida': [],
   'red.recurso_no_valido': [],
   'red.carpeta_no_valida': [],
   'red.lectura_fallo': [],

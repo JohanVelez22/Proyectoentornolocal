@@ -653,6 +653,7 @@ export const deExtra: TextosParciales = {
         'Es werden nur private IPv4-Adressen des lokalen Netzwerks akzeptiert.',
       'red.equipo_desconocido':
         'Dieses Gerät ist nicht in der Liste: Lesen Sie das Netzwerk erneut.',
+      'red.mac_invalida': 'Die MAC-Adresse ist ungültig.',
       'red.recurso_no_valido': 'Diese Ressource ist nicht in der Liste des Geräts.',
       'red.carpeta_no_valida': 'Diese Freigabe kann von hier aus nicht entfernt werden.',
       'red.lectura_fallo': 'Das Netzwerk dieses Computers konnte nicht gelesen werden.',

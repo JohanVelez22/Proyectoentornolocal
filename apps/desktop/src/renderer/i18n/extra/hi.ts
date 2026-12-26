@@ -553,6 +553,7 @@ export const hiExtra: TextosParciales = {
       'red.ocupado': 'मेरा नेटवर्क का कोई अन्य कार्य पहले से चल रहा है: उसके समाप्त होने तक प्रतीक्षा करें।',
       'red.equipo_no_valido': 'केवल स्थानीय नेटवर्क के निजी IPv4 पते स्वीकार किए जाते हैं।',
       'red.equipo_desconocido': 'वह डिवाइस सूची में नहीं है: नेटवर्क को दोबारा पढ़ें।',
+      'red.mac_invalida': 'वह MAC पता मान्य नहीं है।',
       'red.recurso_no_valido': 'वह संसाधन डिवाइस की सूची में नहीं है।',
       'red.carpeta_no_valida': 'वह साझा फ़ोल्डर यहाँ से हटाया नहीं जा सकता।',
       'red.lectura_fallo': 'इस कंप्यूटर का नेटवर्क पढ़ा नहीं जा सका।',

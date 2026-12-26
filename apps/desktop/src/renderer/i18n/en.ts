@@ -799,6 +799,7 @@ export const en: Textos = {
       'red.ocupado': 'Another My network operation is already running: wait for it to finish.',
       'red.equipo_no_valido': 'Only private IPv4 addresses of the local network are accepted.',
       'red.equipo_desconocido': 'That device is not in the list: read the network again.',
+      'red.mac_invalida': 'That MAC address is not valid.',
       'red.recurso_no_valido': 'That resource is not in the device’s list.',
       'red.carpeta_no_valida': 'That shared folder cannot be removed from here.',
       'red.lectura_fallo': 'Could not read this computer’s network.',

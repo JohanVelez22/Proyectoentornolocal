@@ -622,6 +622,7 @@ export const itExtra: TextosParciales = {
       'red.ocupado': 'È già in corso un’altra operazione di La mia rete: attenda che termini.',
       'red.equipo_no_valido': 'Sono accettati solo indirizzi IPv4 privati della rete locale.',
       'red.equipo_desconocido': 'Quel dispositivo non è nell’elenco: legga di nuovo la rete.',
+      'red.mac_invalida': 'L’indirizzo MAC non è valido.',
       'red.recurso_no_valido': 'Quella risorsa non è nell’elenco del dispositivo.',
       'red.carpeta_no_valida': 'Quella cartella condivisa non può essere rimossa da qui.',
       'red.lectura_fallo': 'Non è stato possibile leggere la rete di questo computer.',
