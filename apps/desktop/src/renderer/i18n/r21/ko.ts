@@ -523,6 +523,29 @@ export const r21Ko: TextosR21 = {
       '클라우드에 백업을 저장할 공간이 없습니다. 공간을 비우거나 보관할 백업 수를 줄이세요.',
     'copias.nube_red': '클라우드에 연결할 수 없습니다. 인터넷 연결을 확인하고 다시 시도하세요.',
     'copias.nube_fallo': '클라우드가 오류를 반환했습니다. 몇 분 뒤 다시 시도하세요.',
+    'copias.nube_sin_respuesta':
+      '5분 안에 브라우저 로그인을 완료하지 않았습니다. 연결을 다시 누르고 열리는 페이지에서 권한을 허용하세요.',
+    'ia.bloqueada':
+      '공급자의 콘텐츠 필터가 응답을 차단했습니다. 요청을 다르게 쓰거나 다른 모델을 사용하세요.',
+    'escritorio.sin_cliente':
+      '이 컴퓨터에 원격 데스크톱 프로그램이 없습니다. Linux에서는 FreeRDP나 Remmina를, Mac에서는 App Store에서 “Windows App”을 설치한 뒤 다시 연결을 누르세요.',
+    'escritorio.no_abrio':
+      '원격 데스크톱이 바로 닫혔습니다. 사용자와 비밀번호, 그리고 그 사용자가 원격 데스크톱으로 로그인할 수 있는지 확인하세요.',
+    'sftp.nombre_invalido': '서버에서 쓸 수 없는 이름입니다. 슬래시를 쓰거나 비워 두지 마세요.',
+    'sftp.cancelado': '전송을 취소했습니다.',
+    'sftp.no_existe': '서버에 더 이상 없습니다. 폴더를 다시 읽으세요.',
+    'sftp.sin_permiso':
+      '서버에서 이 작업을 할 권한이 없습니다. 개인 폴더에서 해 보거나 다른 사용자로 연결하세요.',
+    'sftp.disco_lleno': '디스크 공간이 없습니다. 공간을 확보한 뒤 다시 시도하세요.',
+    'sftp.fallo': '서버가 작업을 마치지 못했습니다. 폴더를 다시 읽고 다시 시도하세요.',
+    'sftp.solo_archivos': '개별 파일만 주고받을 수 있습니다. 폴더 전체를 옮기려면 압축하세요.',
+    'sftp.ya_existe': '서버에 “{nombre}”이(가) 이미 있습니다. 다른 이름을 고르세요.',
+    'sftp.no_reemplazable': '“{nombre}”은(는) 서버의 폴더라서 파일로 바꿀 수 없습니다.',
+    'sftp.carpeta_no_vacia': '폴더가 비어 있지 않습니다. 먼저 안의 내용을 삭제하세요.',
+    'sftp.no_disponible':
+      '이 서버는 SSH로 파일을 볼 수 없습니다(SFTP 꺼짐). 터미널은 계속 작동합니다.',
+    'sftp.ocupado': '이미 전송 중입니다. 끝날 때까지 기다리거나 취소하세요.',
+    'proyectos.destino_no_elegido': '프로젝트 폴더 또는 “폴더 선택”으로 고른 폴더 안에 복제하세요.',
     'copias.nube_cancelada': '로그인을 취소했습니다.',
     'copias.nube_carpeta':
       '클라우드 폴더 이름이 올바르지 않습니다. 문자, 숫자, 공백, 마침표, 하이픈, 괄호를 사용하세요.',

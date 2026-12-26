@@ -4233,6 +4233,11 @@ export const deExtra: TextosParciales = {
       disco_desgaste: 'Verschleiß von {desgaste} % (Schwelle: {umbral} %).',
       disco_temperatura: 'Temperatur von {temperatura} °C (Grenzwert: {limite} °C).',
       disco_corregidos: 'Die korrigierten Lesefehler sind gestiegen (insgesamt {cantidad}).',
+      disco_repuesto:
+        'Die verfügbare Reserve der NVMe sank auf {repuesto} % (der Herstelleralarm liegt bei {umbralRepuesto} %).',
+      disco_medio: 'Das NVMe-Laufwerk verzeichnet {medio} Medien- und Datenintegritätsfehler.',
+      disco_nvme:
+        'Das NVMe-Laufwerk hat seine eigene kritische Warnung ausgelöst (wenig Reserve, Temperatur, beeinträchtigte Zuverlässigkeit oder schreibgeschützt).',
       texto: '{texto}',
       puerto_dueno: 'Port {puerto}: {proceso} (PID {pid})',
       puerto_dueno_exe: 'Port {puerto}: {proceso} (PID {pid}) — {ejecutable}',

@@ -174,6 +174,7 @@ onBeforeUnmount(() => {
           size="tiny"
           ghost
           :type="etiquetaFiltro === null ? 'primary' : 'default'"
+          :class="{ 'wc-boton-herramienta': !(etiquetaFiltro === null) }"
           @click="etiquetaFiltro = null"
           >{{ t.todas }}</NButton
         >
@@ -183,6 +184,7 @@ onBeforeUnmount(() => {
           size="tiny"
           ghost
           :type="etiquetaFiltro === e.etiqueta ? 'primary' : 'default'"
+          :class="{ 'wc-boton-herramienta': !(etiquetaFiltro === e.etiqueta) }"
           @click="etiquetaFiltro = etiquetaFiltro === e.etiqueta ? null : e.etiqueta"
           >#{{ e.etiqueta }}</NButton
         >
@@ -226,7 +228,7 @@ onBeforeUnmount(() => {
             maxlength="200"
             class="campo-titulo"
           />
-          <NButton ghost :aria-pressed="fijada" @click="fijada = !fijada">
+          <NButton type="info" ghost :aria-pressed="fijada" @click="fijada = !fijada">
             <template #icon><NIcon :component="fijada ? Pin : PinOutline" /></template>
             {{ fijada ? t.desanclar : t.anclar }}
           </NButton>
@@ -235,12 +237,17 @@ onBeforeUnmount(() => {
           <NButton
             ghost
             :type="modo === 'escribir' ? 'primary' : 'default'"
+            :class="{ 'wc-boton-herramienta': !(modo === 'escribir') }"
             @click="modo = 'escribir'"
             >{{ t.editar }}</NButton
           >
-          <NButton ghost :type="modo === 'vista' ? 'primary' : 'default'" @click="modo = 'vista'">{{
-            t.vistaPrevia
-          }}</NButton>
+          <NButton
+            ghost
+            :type="modo === 'vista' ? 'primary' : 'default'"
+            :class="{ 'wc-boton-herramienta': !(modo === 'vista') }"
+            @click="modo = 'vista'"
+            >{{ t.vistaPrevia }}</NButton
+          >
           <span class="herr-tenue estado" aria-live="polite">
             {{
               estadoGuardado === 'guardando'

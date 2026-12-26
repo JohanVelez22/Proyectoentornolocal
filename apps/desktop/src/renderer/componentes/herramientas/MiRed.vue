@@ -19,6 +19,7 @@ import { useAccion } from '../../composables/useAccion';
 import { useCopiar } from '../../composables/useHerramienta';
 import { textos } from '../../i18n';
 import EstadoVacio from '../EstadoVacio.vue';
+import NotaPermiso from '../comun/NotaPermiso.vue';
 
 /**
  * Mi red (D53): carpetas que este equipo comparte, equipos de la red local y una prueba de
@@ -617,7 +618,7 @@ const perfilTexto = (p: string | null): string =>
         <p class="pregunta">{{ t.carpetas.confirmar.pregunta(quitando.nombre) }}</p>
         <code class="ruta-exacta">{{ quitando.ruta }}</code>
         <p>{{ t.carpetas.confirmar.efecto }}</p>
-        <NAlert type="warning" class="aviso">{{ t.carpetas.confirmar.uac }}</NAlert>
+        <NotaPermiso class="aviso" />
         <NCheckbox v-model:checked="entiendeUac" data-testid="mi-red-entiendo">{{
           t.carpetas.confirmar.entiendo
         }}</NCheckbox>

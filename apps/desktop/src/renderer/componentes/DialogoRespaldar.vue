@@ -154,7 +154,7 @@ function cerrar(): void {
             {{ t.boton }}
           </NButton>
         </template>
-        <NButton v-else size="small" type="primary" :disabled="corriendo" @click="cerrar">
+        <NButton v-else size="small" ghost :disabled="corriendo" @click="cerrar">
           {{ textos.acciones.cerrar }}
         </NButton>
       </div>

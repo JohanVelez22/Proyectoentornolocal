@@ -104,6 +104,7 @@ import {
   MAX_IMAGENES_CHAT,
   MAX_TEXTO_CHAT,
   MAX_PETICION_AGENTE,
+  SECCIONES_ORIGEN,
   MAX_ADJUNTOS_AGENTE,
   MAX_CODIGO_EXPLICAR,
   MAX_TEXTO_TRADUCIR,
@@ -114,6 +115,7 @@ import {
   esAsistenteAgente,
   type MotorAgente,
   type PeticionAgente,
+  type OrigenArreglo,
   type DecisionAgente,
   TIPOS_IMAGEN_CHAT,
   type EtiquetasExportacion,
@@ -776,6 +778,8 @@ export type PropositoRuta =
   | 'restaurarCopia'
   | 'pdf'
   | 'proyectoPortable'
+  /** Archivo elegido para subirlo a un servidor (conexión remota). */
+  | 'subir'
   | 'comprimir';
 
 /**
@@ -4147,10 +4151,41 @@ export function idConversacionChat(v: unknown): string {
   return v;
 }
 
+/** De qué hallazgo viene un arreglo: sección conocida y dos textos cortos. */
+export function origenAgente(v: unknown): OrigenArreglo {
+  const o = objetoPlano<Record<string, unknown>>(v, 'origen');
+  const { seccion, clave, titulo } = o;
+  if (
+    Object.keys(o).some((k) => !['seccion', 'clave', 'titulo'].includes(k)) ||
+    !(SECCIONES_ORIGEN as readonly unknown[]).includes(seccion) ||
+    typeof clave !== 'string' ||
+    clave.length > 2000 ||
+    typeof titulo !== 'string' ||
+    titulo === '' ||
+    titulo.length > 300
+  )
+    throw argumentoChat('origen');
+  return { seccion: seccion as OrigenArreglo['seccion'], clave, titulo };
+}
+/** Una nota corta que la ventana deja escrita en la sesión. */
+export function notaAgente(v: unknown): string {
+  if (typeof v !== 'string' || v.length > 1000) throw argumentoChat('nota');
+  return v;
+}
+
 /** Lo que pide «Editar con IA»: solo campos conocidos, con su forma y su tope. */
 export function peticionAgente(v: unknown): PeticionAgente {
   const o = objetoPlano<Record<string, unknown>>(v, 'peticion');
-  const permitidas = ['id', 'sitioId', 'sesionId', 'texto', 'motor', 'adjuntos', 'idioma'];
+  const permitidas = [
+    'id',
+    'sitioId',
+    'sesionId',
+    'texto',
+    'motor',
+    'adjuntos',
+    'idioma',
+    'origen',
+  ];
   for (const k of Object.keys(o)) if (!permitidas.includes(k)) throw argumentoChat('peticion');
   const { texto, idioma, sitioId } = o;
   const adjuntos = o['adjuntos'] ?? [];
@@ -4179,6 +4214,7 @@ export function peticionAgente(v: unknown): PeticionAgente {
     motor,
     adjuntos: adjuntos as string[],
     idioma,
+    ...(o['origen'] === undefined ? {} : { origen: origenAgente(o['origen']) }),
   };
 }
 /** «Aprender» y «Explicar esto»: solo campos conocidos, cada trozo con su tope. */

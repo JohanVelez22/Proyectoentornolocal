@@ -486,6 +486,27 @@ export const r21Zh: TextosR21 = {
     'copias.nube_sin_espacio': '您的云盘空间不足以保存此备份。请释放空间或减少保留的备份数。',
     'copias.nube_red': '无法连接到云端。请检查网络后重试。',
     'copias.nube_fallo': '云端返回了错误。请几分钟后重试。',
+    'copias.nube_sin_respuesta':
+      '未在 5 分钟内完成浏览器登录。请再次点击“连接”，并在打开的页面中同意授权。',
+    'ia.bloqueada': '提供商的内容过滤器拦截了回复。请换一种说法或使用其他模型。',
+    'escritorio.sin_cliente':
+      '这台电脑上没有远程桌面程序。Linux 请安装 FreeRDP 或 Remmina；Mac 请从 App Store 安装“Windows App”。然后再次点击“连接”。',
+    'escritorio.no_abrio':
+      '远程桌面立即关闭了：请检查用户名和密码，以及该用户是否可以通过远程桌面登录。',
+    'sftp.nombre_invalido': '该名称在服务器上无效：不要使用斜杠，也不要留空。',
+    'sftp.cancelado': '传输已取消。',
+    'sftp.no_existe': '它已不在服务器上：请重新读取文件夹。',
+    'sftp.sin_permiso':
+      '您的用户在服务器上没有此权限。请在您的个人文件夹中尝试，或使用其他用户登录。',
+    'sftp.disco_lleno': '磁盘空间不足：请释放空间后重试。',
+    'sftp.fallo': '服务器无法完成该操作。请重新读取文件夹后再试。',
+    'sftp.solo_archivos': '只能上传和下载单个文件。如需传输整个文件夹，请先压缩。',
+    'sftp.ya_existe': '服务器上已有名为“{nombre}”的内容：请选择其他名称。',
+    'sftp.no_reemplazable': '“{nombre}”在服务器上是文件夹，不能用文件替换。',
+    'sftp.carpeta_no_vacia': '文件夹不为空：请先删除其中的内容。',
+    'sftp.no_disponible': '此服务器不允许通过 SSH 查看文件（SFTP 已关闭）。终端仍可正常使用。',
+    'sftp.ocupado': '已有传输正在进行：请等待完成或取消。',
+    'proyectos.destino_no_elegido': '请克隆到您的项目文件夹，或通过“选择文件夹”选定的文件夹。',
     'copias.nube_cancelada': '已取消登录。',
     'copias.nube_carpeta': '云端文件夹名称无效：请使用字母、数字、空格、点、连字符或括号。',
     'cast.no_existe': '该录制已不在文件夹中。',

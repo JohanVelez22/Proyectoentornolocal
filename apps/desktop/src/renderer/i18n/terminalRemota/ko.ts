@@ -2,9 +2,9 @@ import type { TextosTerminalRemota } from './es';
 
 export const terminalRemotaKo: TextosTerminalRemota = {
   lista: {
-    nombre: '원격 터미널(SSH 및 Telnet)',
+    nombre: '원격 연결(SSH, 데스크톱, 파일)',
     descripcion:
-      'PuTTY처럼 SSH(또는 Telnet)로 서버에 연결합니다. 여러 탭, 검증된 지문, .cast 녹화 및 플레이어를 제공합니다.',
+      'IP, 사용자, 비밀번호로 서버나 VPS에 연결하세요. SSH 터미널, 서버 파일, Windows 데스크톱을 지원하고 서버를 그룹별로 저장합니다.',
   },
   codigos: {
     'terminal.host_invalido': '서버가 올바른 이름 또는 IP 주소가 아닙니다.',
@@ -80,7 +80,6 @@ export const terminalRemotaKo: TextosTerminalRemota = {
     contrasena: '비밀번호',
     contrasenaAyuda: '이 연결에만 사용되며, «기억»을 선택하지 않으면 저장되지 않습니다.',
     recordar: '이 컴퓨터에 비밀번호 기억(암호화됨)',
-    recordarSoloGuardado: '비밀번호를 기억하려면 먼저 서버를 저장하십시오.',
     contrasenaGuardada: '이 서버의 비밀번호가 기억되어 있습니다.',
     olvidarContrasena: '비밀번호 지우기',
     contrasenaOlvidada: '비밀번호를 지웠습니다',

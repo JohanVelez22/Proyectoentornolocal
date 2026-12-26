@@ -20,7 +20,7 @@ import { textos } from '../i18n';
 import { useProyectos } from '../stores/proyectos';
 import { useSitios } from '../stores/sitios';
 import {
-  CARPETA_PROYECTOS,
+  dentroDe,
   mismaRuta,
   nombreDeUrl,
   porcentajeGit,
@@ -89,12 +89,14 @@ const conectado = computed(() => proyectos.conexion !== 'ninguna');
 /** Carpeta padre elegida con el diálogo; null = la carpeta de proyectos. */
 const padreElegido = ref<string | null>(null);
 const nombreCarpeta = ref('');
-const padre = computed(() => padreElegido.value ?? proyectos.carpetaProyectos ?? CARPETA_PROYECTOS);
+const padre = computed(
+  () => padreElegido.value ?? proyectos.carpetaProyectos ?? proyectos.carpetaPorDefecto,
+);
 const nombreValido = computed(
   () => !!nombreCarpeta.value.trim() && !/[\\/:*?"<>|]|^\.+$/.test(nombreCarpeta.value.trim()),
 );
 const destino = computed(() =>
-  nombreValido.value ? `${padre.value.replace(/[\\/]+$/, '')}\\${nombreCarpeta.value.trim()}` : '',
+  nombreValido.value ? dentroDe(padre.value, nombreCarpeta.value.trim()) : '',
 );
 
 async function elegirPadre(): Promise<void> {
@@ -271,7 +273,13 @@ function alCambiarVisible(v: boolean): void {
                   : t.carpeta.sinVigilar
               }}
             </span>
-            <NButton size="small" ghost :loading="ocupado('vigilar')" @click="vigilar">
+            <NButton
+              type="primary"
+              size="small"
+              ghost
+              :loading="ocupado('vigilar')"
+              @click="vigilar"
+            >
               {{ proyectos.carpetaProyectos ? t.carpeta.cambiarVigilada : t.carpeta.vigilar }}
             </NButton>
             <NButton

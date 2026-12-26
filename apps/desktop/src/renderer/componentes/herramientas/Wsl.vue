@@ -18,6 +18,7 @@ import ProgresoInstalacion from '../ProgresoInstalacion.vue';
 import { comandoInstalarWsl } from '../../utilidades/comandosEdicion';
 import type { PasoAsistente } from '../../utilidades/asistentePasos';
 import { PASOS_WSL, estadosWsl } from '../../utilidades/pasosAsistentes';
+import NotaPermiso from '../comun/NotaPermiso.vue';
 
 /**
  * WSL guiado (G3s): estado y requisitos sin administrador, instalación con UN permiso de
@@ -621,7 +622,7 @@ async function abrir(nombre: string): Promise<void> {
         testid="wsl-dlg-comando"
       />
       <p>{{ t.dlgEfecto }}</p>
-      <NAlert type="warning" class="wsl-aviso">{{ t.dlgUac }}</NAlert>
+      <NotaPermiso class="wsl-aviso" />
       <p>{{ t.dlgReinicio }}</p>
       <NCheckbox v-model:checked="entiendeInstalar" data-testid="wsl-entiendo">{{
         t.dlgEntiendo

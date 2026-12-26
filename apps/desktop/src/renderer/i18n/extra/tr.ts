@@ -4034,6 +4034,11 @@ export const trExtra: TextosParciales = {
       disco_desgaste: '%{desgaste} aşınma (eşik: %{umbral}).',
       disco_temperatura: 'Sıcaklık {temperatura} °C (sınır: {limite} °C).',
       disco_corregidos: 'Düzeltilen okuma hataları arttı (toplam {cantidad}).',
+      disco_repuesto:
+        "NVMe'nin kullanılabilir yedeği %{repuesto} değerine düştü (üretici alarmı %{umbralRepuesto}).",
+      disco_medio: 'NVMe sürücüsü {medio} ortam ve veri bütünlüğü hatası kaydetmiş.',
+      disco_nvme:
+        'NVMe sürücüsü kendi kritik uyarısını verdi (düşük yedek, sıcaklık, bozulmuş güvenilirlik veya salt okunur).',
       texto: '{texto}',
       puerto_dueno: 'Bağlantı noktası {puerto}: {proceso} (PID {pid})',
       puerto_dueno_exe: 'Bağlantı noktası {puerto}: {proceso} (PID {pid}) — {ejecutable}',

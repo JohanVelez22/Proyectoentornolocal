@@ -557,6 +557,33 @@ export const r21Pl: TextosR21 = {
       'W chmurze brakuje miejsca na kopię. Zwolnij miejsce lub przechowuj mniej kopii.',
     'copias.nube_red': 'Nie udało się połączyć z chmurą. Sprawdź internet i spróbuj ponownie.',
     'copias.nube_fallo': 'Chmura zwróciła błąd. Spróbuj ponownie za kilka minut.',
+    'copias.nube_sin_respuesta':
+      'Logowanie w przeglądarce nie zostało ukończone w ciągu 5 minut. Naciśnij ponownie Połącz i zaakceptuj uprawnienie na otwartej stronie.',
+    'ia.bloqueada':
+      'Dostawca zablokował odpowiedź swoimi filtrami treści. Sformułuj prośbę inaczej lub użyj innego modelu.',
+    'escritorio.sin_cliente':
+      'Na tym komputerze nie ma programu Pulpitu zdalnego. W Linuksie zainstaluj FreeRDP lub Remminę; na Macu zainstaluj „Windows App” z App Store. Potem ponownie kliknij Połącz.',
+    'escritorio.no_abrio':
+      'Pulpit zdalny od razu się zamknął: sprawdź użytkownika i hasło oraz czy ten użytkownik może się logować przez Pulpit zdalny.',
+    'sftp.nombre_invalido':
+      'Ta nazwa jest nieprawidłowa na serwerze: nie używaj ukośników i nie zostawiaj jej pustej.',
+    'sftp.cancelado': 'Przesyłanie anulowano.',
+    'sftp.no_existe': 'Tego nie ma już na serwerze: odczytaj folder ponownie.',
+    'sftp.sin_permiso':
+      'Twój użytkownik nie ma do tego uprawnień na serwerze. Spróbuj w swoim folderze domowym lub zaloguj się jako inny użytkownik.',
+    'sftp.disco_lleno': 'Brak miejsca na dysku: zwolnij miejsce i spróbuj ponownie.',
+    'sftp.fallo':
+      'Serwer nie mógł dokończyć operacji. Odczytaj folder ponownie i spróbuj jeszcze raz.',
+    'sftp.solo_archivos':
+      'Można przesyłać tylko pojedyncze pliki. Skompresuj folder, aby przesłać go w całości.',
+    'sftp.ya_existe': 'Na serwerze jest już coś o nazwie „{nombre}”: wybierz inną nazwę.',
+    'sftp.no_reemplazable': '„{nombre}” to folder na serwerze i nie można go zastąpić plikiem.',
+    'sftp.carpeta_no_vacia': 'Folder nie jest pusty: najpierw usuń jego zawartość.',
+    'sftp.no_disponible':
+      'Ten serwer nie pozwala przeglądać plików przez SSH (SFTP wyłączone). Terminal nadal działa.',
+    'sftp.ocupado': 'Trwa już przesyłanie: poczekaj na koniec albo je anuluj.',
+    'proyectos.destino_no_elegido':
+      'Sklonuj do folderu projektów lub do folderu wybranego przyciskiem „Wybierz folder”.',
     'copias.nube_cancelada': 'Logowanie anulowano.',
     'copias.nube_carpeta':
       'Nazwa folderu w chmurze jest nieprawidłowa: użyj liter, cyfr, spacji, kropek, łączników lub nawiasów.',

@@ -422,7 +422,7 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
           {{ tipo === 'pantalla' ? tp.pantallaAyuda : tp.ventanaAyuda }}
         </p>
         <div v-else class="herr-fila">
-          <NButton ghost :loading="ocupado('grab-area')" @click="elegirArea">
+          <NButton type="primary" ghost :loading="ocupado('grab-area')" @click="elegirArea">
             {{ areaElegida ? t.otraArea : t.elegirArea }}
           </NButton>
           <span v-if="areaElegida" class="herr-tenue">{{

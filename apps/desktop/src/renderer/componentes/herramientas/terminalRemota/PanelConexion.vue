@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /**
- * Nueva conexión: formulario (SSH o Telnet), servidores guardados e importación de PuTTY. Los
+ * Nueva conexión: SSH (Linux o VPS), escritorio de Windows (RDP) o Telnet, con los servidores
+ * guardados (por grupos y con búsqueda) y la importación de PuTTY. Los
  * secretos solo viven en este formulario mientras se conecta: la contraseña se olvida al conectar
  * (salvo «Recordar», que la guarda cifrada en el proceso principal) y la frase de paso se pide en
  * un diálogo y no se guarda.
@@ -22,7 +23,13 @@ import {
 } from 'naive-ui';
 import { ServerOutline } from '@vicons/ionicons5';
 import { computed, onMounted, reactive, ref } from 'vue';
-import type { HostGuardado, MetodoAuthSsh, ProtocoloTerminal, SesionPutty } from '@pel/core';
+import type {
+  HostGuardado,
+  MetodoAuthSsh,
+  PantallaEscritorio,
+  ProtocoloConexion,
+  SesionPutty,
+} from '@pel/core';
 import { api } from '../../../api';
 import Desplegable from '../../Desplegable.vue';
 import IlustracionVacia from '../../IlustracionVacia.vue';
@@ -32,12 +39,13 @@ import { PUERTO_POR_DEFECTO } from '../../../utilidades/terminalRemota';
 import { abrirSesion } from './sesiones';
 
 const t = textos.terminalRemota;
+const tc = textos.r27.conexion;
 
 const hosts = ref<HostGuardado[]>([]);
 const form = reactive({
   id: null as string | null,
   nombre: '',
-  protocolo: 'ssh' as ProtocoloTerminal,
+  protocolo: 'ssh' as ProtocoloConexion,
   host: '',
   puerto: 22 as number | null,
   usuario: '',
@@ -47,7 +55,12 @@ const form = reactive({
   keepalive: true,
   contrasena: '',
   recordar: false,
+  grupo: '',
+  pantalla: 'completa' as PantallaEscritorio,
+  administrar: false,
 });
+/** Cómo quedó el último escritorio remoto que se abrió. */
+const abierto = ref<string | null>(null);
 const hayGuardada = ref(false);
 /** Host guardado que se está editando, tal como está guardado (para saber si cambió el destino). */
 const original = ref<HostGuardado | null>(null);
@@ -71,14 +84,34 @@ async function cargar(): Promise<void> {
 }
 onMounted(cargar);
 
-function cambiarProtocolo(p: ProtocoloTerminal): void {
-  const otro = p === 'ssh' ? PUERTO_POR_DEFECTO.telnet : PUERTO_POR_DEFECTO.ssh;
-  if (form.puerto === otro || form.puerto === null) form.puerto = PUERTO_POR_DEFECTO[p];
+function cambiarProtocolo(p: ProtocoloConexion): void {
+  // El puerto cambia con el tipo solo si seguía siendo el normal del anterior.
+  if (form.puerto === null || form.puerto === PUERTO_POR_DEFECTO[form.protocolo]) {
+    form.puerto = PUERTO_POR_DEFECTO[p];
+  }
   form.protocolo = p;
+  if (p === 'rdp') form.auth = 'contrasena';
+  abierto.value = null;
 }
 
+const busqueda = ref('');
+/** Los servidores que coinciden, por grupos (los que no tienen grupo, primero). */
+const grupos = computed(() => {
+  const q = busqueda.value.trim().toLowerCase();
+  const m = new Map<string, HostGuardado[]>();
+  for (const h of hosts.value) {
+    const g = h.grupo ?? '';
+    if (q && ![h.nombre, h.host, h.usuario ?? '', g].some((x) => x.toLowerCase().includes(q))) {
+      continue;
+    }
+    m.set(g, [...(m.get(g) ?? []), h]);
+  }
+  return [...m].sort(([a], [b]) => a.localeCompare(b));
+});
+const ETIQUETA = { ssh: 'SSH', telnet: 'Telnet', rdp: 'Windows' } as const;
+
 const destino = computed(() =>
-  form.protocolo === 'ssh' && form.usuario ? `${form.usuario}@${form.host}` : form.host,
+  form.protocolo !== 'telnet' && form.usuario ? `${form.usuario}@${form.host}` : form.host,
 );
 /**
  * ¿El formulario sigue apuntando al mismo destino que el host guardado? La contraseña recordada
@@ -108,7 +141,10 @@ const puedeConectar = computed(
   () =>
     form.host.trim() !== '' &&
     form.puerto !== null &&
-    (form.protocolo === 'telnet' || form.usuario.trim() !== ''),
+    // El escritorio sin usuario ni contraseña también vale: los pide Windows.
+    (form.protocolo === 'telnet' ||
+      form.usuario.trim() !== '' ||
+      (form.protocolo === 'rdp' && form.contrasena === '')),
 );
 
 function limpiar(): void {
@@ -125,7 +161,11 @@ function limpiar(): void {
     keepalive: true,
     contrasena: '',
     recordar: false,
+    grupo: '',
+    pantalla: 'completa',
+    administrar: false,
   });
+  abierto.value = null;
   hayGuardada.value = false;
   original.value = null;
   error.value = null;
@@ -145,7 +185,11 @@ async function editar(h: HostGuardado): Promise<void> {
     keepalive: h.keepalive,
     contrasena: '',
     recordar: false,
+    grupo: h.grupo ?? '',
+    pantalla: h.pantalla ?? 'completa',
+    administrar: h.administrar === true,
   });
+  abierto.value = null;
   original.value = { ...h };
   error.value = null;
   hayGuardada.value =
@@ -162,16 +206,19 @@ function entradaHost(): Omit<HostGuardado, 'id'> & { id: string | null } {
     protocolo: form.protocolo,
     host: form.host.trim(),
     puerto: form.puerto ?? PUERTO_POR_DEFECTO[form.protocolo],
-    usuario: form.protocolo === 'ssh' ? form.usuario.trim() || null : null,
+    usuario: form.protocolo === 'telnet' ? null : form.usuario.trim() || null,
     auth: form.auth,
     rutaClave: form.auth === 'clave' ? form.rutaClave : null,
     agente: form.agente,
     recordarContrasena: hayGuardada.value,
     keepalive: form.keepalive,
+    grupo: form.grupo.trim(),
+    pantalla: form.pantalla,
+    administrar: form.administrar,
   };
 }
 
-async function guardar(): Promise<void> {
+async function guardar(): Promise<boolean> {
   error.value = null;
   try {
     const h = await api().terminalRemota.guardarHost(entradaHost());
@@ -182,8 +229,10 @@ async function guardar(): Promise<void> {
     hayGuardada.value = h.recordarContrasena;
     mensaje.success(t.guardado);
     await cargar();
+    return true;
   } catch (e) {
     error.value = mensajeDeError(e);
+    return false;
   }
 }
 
@@ -236,11 +285,17 @@ async function conectar(h?: HostGuardado): Promise<void> {
   if (h) await editar(h);
   if (!puedeConectar.value) return;
   error.value = null;
+  abierto.value = null;
+  const recordar = form.recordar && form.contrasena !== '' && form.auth === 'contrasena';
+  // «Recordar» en un servidor nuevo (o con otro destino) lo guarda primero: la contraseña cifrada
+  // es siempre de un servidor guardado.
+  if (recordar && !mismoDestino.value && !(await guardar())) return;
   conectando.value = true;
+  if (form.protocolo === 'rdp') return abrirEscritorio(recordar);
   const datos = entradaHost();
   const titulo = form.nombre.trim() || destino.value;
   const conexion = {
-    protocolo: datos.protocolo,
+    protocolo: form.protocolo,
     host: datos.host,
     puerto: datos.puerto,
     usuario: datos.usuario,
@@ -265,7 +320,7 @@ async function conectar(h?: HostGuardado): Promise<void> {
           contrasena: form.auth === 'contrasena' ? form.contrasena || null : null,
           frase: fraseActual,
           usarGuardada,
-          recordar: form.recordar && form.id !== null && mismoDestino.value,
+          recordar,
         });
         // La contraseña escrita no se queda en el formulario.
         form.contrasena = '';
@@ -290,6 +345,46 @@ async function conectar(h?: HostGuardado): Promise<void> {
     conectando.value = false;
   }
 }
+
+async function abrirEscritorio(recordar: boolean): Promise<void> {
+  try {
+    const r = await api().terminalRemota.abrirEscritorio(
+      {
+        host: form.host.trim(),
+        puerto: form.puerto ?? PUERTO_POR_DEFECTO.rdp,
+        usuario: form.usuario.trim() || null,
+        pantalla: form.pantalla,
+        administrar: form.administrar,
+        hostId: form.id,
+      },
+      {
+        contrasena: form.contrasena || null,
+        usarGuardada: !form.contrasena && guardadaAplica.value,
+        recordar,
+      },
+    );
+    abierto.value = tc.abierto[r.contrasena];
+    form.contrasena = '';
+    form.recordar = false;
+    if (recordar) {
+      hayGuardada.value = true;
+      await cargar();
+    }
+  } catch (e) {
+    error.value = mensajeDeError(e);
+  } finally {
+    conectando.value = false;
+  }
+}
+
+const opcionesPantalla = [
+  { label: tc.pantallas.completa, value: 'completa' },
+  { label: tc.pantallas.monitores, value: 'monitores' },
+  ...['1280x800', '1600x900', '1920x1080'].map((m) => ({
+    label: tc.pantallas.ventana(m.replace('x', ' × ')),
+    value: m,
+  })),
+];
 
 async function abrirPutty(): Promise<void> {
   putty.sesiones = await api()
@@ -346,35 +441,69 @@ const opcionesAgente = computed(() => [
       <NEmpty v-if="!hosts.length" :description="t.sinGuardados" size="small">
         <template #icon><IlustracionVacia :icono="ServerOutline" pequena /></template>
       </NEmpty>
-      <ul v-else class="lista">
-        <li v-for="h in hosts" :key="h.id" class="fila" :class="{ elegido: form.id === h.id }">
-          <button type="button" class="datos" @click="editar(h)">
-            <span class="nombre">{{ h.nombre }}</span>
-            <span class="destino herr-mono"
-              >{{ h.usuario ? `${h.usuario}@` : '' }}{{ h.host }}:{{ h.puerto }}</span
+      <template v-else>
+        <NInput
+          v-if="hosts.length > 4"
+          v-model:value="busqueda"
+          size="small"
+          clearable
+          :placeholder="tc.buscar"
+          :input-props="{ 'aria-label': tc.buscar }"
+          data-testid="tr-buscar-servidor"
+        />
+        <p v-if="!grupos.length" class="herr-tenue">{{ tc.sinResultados }}</p>
+      </template>
+      <div v-for="[grupo, lista] in grupos" :key="grupo" class="grupo">
+        <h4 v-if="grupo">{{ grupo }}</h4>
+        <ul class="lista">
+          <li v-for="h in lista" :key="h.id" class="fila" :class="{ elegido: form.id === h.id }">
+            <button type="button" class="datos" @click="editar(h)">
+              <span class="nombre">{{ h.nombre }}</span>
+              <span class="destino herr-mono"
+                >{{ h.usuario ? `${h.usuario}@` : '' }}{{ h.host }}:{{ h.puerto }}</span
+              >
+            </button>
+            <NTag
+              size="small"
+              :type="
+                h.protocolo === 'telnet' ? 'warning' : h.protocolo === 'rdp' ? 'info' : 'default'
+              "
+              round
             >
-          </button>
-          <NTag size="small" :type="h.protocolo === 'telnet' ? 'warning' : 'default'" round>
-            {{ h.protocolo === 'ssh' ? 'SSH' : 'Telnet' }}
-          </NTag>
-          <NButton size="small" type="primary" ghost @click="conectar(h)">
-            {{ t.conectar }}
-          </NButton>
-          <NButton type="error" size="small" ghost @click="borrar(h)">{{ t.borrar }}</NButton>
-        </li>
-      </ul>
+              {{ ETIQUETA[h.protocolo] }}
+            </NTag>
+            <NButton size="small" type="primary" ghost @click="conectar(h)">
+              {{ t.conectar }}
+            </NButton>
+            <NButton type="error" size="small" ghost @click="borrar(h)">{{ t.borrar }}</NButton>
+          </li>
+        </ul>
+      </div>
     </section>
 
     <section class="formulario" :aria-label="t.nuevaConexion">
-      <h3>{{ t.nuevaConexion }}</h3>
+      <div class="cabecera">
+        <h3>{{ form.id ? form.nombre : t.nuevaConexion }}</h3>
+        <NButton
+          v-if="form.id"
+          size="small"
+          type="success"
+          ghost
+          data-testid="tr-otra"
+          @click="limpiar"
+        >
+          {{ t.nuevaConexion }}
+        </NButton>
+      </div>
       <div>
-        <div class="herr-etiqueta">{{ t.protocolo }}</div>
+        <div class="herr-etiqueta">{{ tc.tipo }}</div>
         <NRadioGroup
           :value="form.protocolo"
           size="small"
-          @update:value="(p: ProtocoloTerminal) => cambiarProtocolo(p)"
+          @update:value="(p: ProtocoloConexion) => cambiarProtocolo(p)"
         >
-          <NRadioButton value="ssh" data-testid="tr-ssh">SSH</NRadioButton>
+          <NRadioButton value="ssh" data-testid="tr-ssh">{{ tc.ssh }}</NRadioButton>
+          <NRadioButton value="rdp" data-testid="tr-rdp">{{ tc.rdp }}</NRadioButton>
           <NRadioButton value="telnet" data-testid="tr-telnet">Telnet</NRadioButton>
         </NRadioGroup>
       </div>
@@ -409,12 +538,13 @@ const opcionesAgente = computed(() => [
           />
         </label>
       </div>
-      <template v-if="form.protocolo === 'ssh'">
+      <p v-if="form.protocolo === 'rdp'" class="herr-tenue">{{ tc.rdpAyuda }}</p>
+      <template v-if="form.protocolo !== 'telnet'">
         <label class="campo">
           <span class="herr-etiqueta">{{ t.usuario }}</span>
           <NInput v-model:value="form.usuario" class="herr-mono" data-testid="tr-usuario" />
         </label>
-        <div>
+        <div v-if="form.protocolo === 'ssh'">
           <div class="herr-etiqueta">{{ t.autenticacion }}</div>
           <NRadioGroup v-model:value="form.auth" size="small">
             <NRadioButton value="contrasena">{{ t.authContrasena }}</NRadioButton>
@@ -445,16 +575,13 @@ const opcionesAgente = computed(() => [
           <p v-else-if="hayGuardada" class="herr-tenue" data-testid="tr-guardada-no-aplica">
             {{ t.guardadaNoAplica(destinoOriginal) }}
           </p>
-          <!-- La condición va en texto legible, no en la etiqueta atenuada de una casilla deshabilitada. -->
           <NCheckbox
-            v-if="!guardadaAplica && form.id && mismoDestino"
+            v-if="!guardadaAplica"
             v-model:checked="form.recordar"
+            data-testid="tr-recordar"
           >
-            {{ t.recordar }}
+            {{ mismoDestino ? t.recordar : tc.guardarYRecordar }}
           </NCheckbox>
-          <p v-else-if="!guardadaAplica" class="herr-tenue" data-testid="tr-recordar-solo-guardado">
-            {{ t.recordarSoloGuardado }}
-          </p>
         </template>
         <template v-else-if="form.auth === 'clave'">
           <div>
@@ -478,20 +605,40 @@ const opcionesAgente = computed(() => [
           <span class="herr-etiqueta">{{ t.agente }}</span>
           <Desplegable v-model:value="form.agente" :options="opcionesAgente" />
         </label>
-        <div class="herr-fila">
+        <label v-if="form.protocolo === 'ssh'" class="herr-fila">
           <NSwitch v-model:value="form.keepalive" size="small" />
           <span>{{ t.keepalive }}</span>
-        </div>
+        </label>
+        <template v-else>
+          <label class="campo">
+            <span class="herr-etiqueta">{{ tc.pantalla }}</span>
+            <Desplegable v-model:value="form.pantalla" :options="opcionesPantalla" />
+          </label>
+          <NCheckbox v-model:checked="form.administrar">{{ tc.administrar }}</NCheckbox>
+        </template>
       </template>
-      <label class="campo">
-        <span class="herr-etiqueta">{{ t.nombre }}</span>
-        <NInput v-model:value="form.nombre" :placeholder="t.nombrePlaceholder" :maxlength="64" />
-      </label>
+      <div class="mitades">
+        <label class="campo">
+          <span class="herr-etiqueta">{{ t.nombre }}</span>
+          <NInput v-model:value="form.nombre" :placeholder="t.nombrePlaceholder" :maxlength="64" />
+        </label>
+        <label class="campo">
+          <span class="herr-etiqueta">{{ tc.grupo }}</span>
+          <NInput
+            v-model:value="form.grupo"
+            :placeholder="tc.grupoEjemplo"
+            :maxlength="40"
+            data-testid="tr-grupo"
+          />
+        </label>
+      </div>
+      <p v-if="abierto" class="herr-ok" role="status" data-testid="tr-abierto">{{ abierto }}</p>
       <p v-if="error" class="herr-error" role="alert" data-testid="tr-error">{{ error }}</p>
       <div class="herr-fila acciones">
         <NButton
           type="primary"
           :disabled="!puedeConectar"
+          :title="puedeConectar ? undefined : tc.faltan"
           :loading="conectando"
           data-testid="tr-conectar"
           @click="conectar()"
@@ -644,6 +791,17 @@ h3 {
   display: grid;
   grid-template-columns: 1fr 120px;
   gap: var(--wc-esp-3);
+}
+.mitades {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--wc-esp-3);
+}
+.grupo h4 {
+  margin: 0 0 var(--wc-esp-1);
+  color: var(--wc-texto-secundario);
+  font-size: var(--wc-texto-sm);
+  font-weight: 600;
 }
 .campo {
   display: flex;

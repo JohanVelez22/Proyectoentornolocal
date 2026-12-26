@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CloseOutline, Copy, TerminalOutline } from '@vicons/ionicons5';
+import { CloseOutline, Copy, TerminalOutline, WarningOutline } from '@vicons/ionicons5';
 import { partirArgumentos, simularScript } from '@pel/core';
 import { NButton, NIcon, NInput } from 'naive-ui';
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
@@ -163,10 +163,8 @@ const transcripcion = computed(() =>
         </li>
       </ul>
 
-      <div class="terminal" :class="`shell-${shell}`">
+      <div class="terminal" :data-shell="shell">
         <div class="barra" aria-hidden="true">
-          <span class="punto rojo"></span><span class="punto ambar"></span
-          ><span class="punto verde"></span>
           <span class="barra-titulo">{{ tc.shells[shell] }} · {{ tc.simulacion }}</span>
         </div>
         <ol class="lineas" role="log" :aria-label="tc.titulo" data-testid="scripts-consola-lineas">
@@ -199,7 +197,8 @@ const transcripcion = computed(() =>
               <template v-else-if="l.clase === 'orden'">
                 <span class="etq">▶ {{ tc.ejecutaria }}</span> {{ l.texto }}
                 <span v-if="l.riesgo" class="riesgo" :data-riesgo="l.riesgo"
-                  >⚠ {{ tr[l.riesgo] }}</span
+                  ><NIcon class="wc-icono-texto" aria-hidden="true"><WarningOutline /></NIcon>
+                  {{ tr[l.riesgo] }}</span
                 >
                 <span v-if="l.nota && l.nota !== 'generica'" class="nota">
                   — {{ tc.notas[l.nota] }}</span
@@ -344,7 +343,8 @@ const transcripcion = computed(() =>
   font-weight: 600;
 }
 
-/* La terminal: oscura en cualquier tema, con el fondo típico de cada shell. */
+/* La terminal: el negro de la consola de Windows (Campbell) en cualquier tema y con cualquier shell.
+   Sin botones de ventana: es una simulación, no hay nada que minimizar ni cerrar (25-dic). */
 .terminal {
   --t-fondo: #0c0c0c;
   --t-texto: #cccccc;
@@ -362,18 +362,6 @@ const transcripcion = computed(() =>
   background: var(--t-fondo);
   color: var(--t-texto);
 }
-.terminal.shell-powershell {
-  --t-fondo: #012456;
-  --t-texto: #eeedf0;
-  --t-tenue: #9fb3d1;
-}
-.terminal.shell-bash,
-.terminal.shell-sh {
-  --t-fondo: #1e1e1e;
-}
-.terminal.shell-zsh {
-  --t-fondo: #1d1f21;
-}
 .barra {
   display: flex;
   align-items: center;
@@ -382,22 +370,7 @@ const transcripcion = computed(() =>
   background: rgba(255, 255, 255, 0.06);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
-.punto {
-  width: var(--wc-esp-3);
-  height: var(--wc-esp-3);
-  border-radius: var(--wc-radio-completo);
-}
-.punto.rojo {
-  background: #ff5f57;
-}
-.punto.ambar {
-  background: #febc2e;
-}
-.punto.verde {
-  background: #28c840;
-}
 .barra-titulo {
-  margin-left: var(--wc-esp-2);
   color: var(--t-tenue);
   font-size: var(--wc-texto-xs);
 }

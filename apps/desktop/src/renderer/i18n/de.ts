@@ -10,6 +10,7 @@ import { r23De } from './r23';
 import { r24De } from './r24';
 import { r25De } from './r25';
 import { r26De } from './r26';
+import { r27De } from './r27';
 import { p12De } from './p12/de';
 
 const plural = (n: number, eins: string, mehrere: string): string =>
@@ -21,6 +22,7 @@ export const de: TextosParciales = {
   r24: r24De,
   r25: r25De,
   r26: r26De,
+  r27: r27De,
   app: {
     nombre: 'WolfCore Dev',
     /** Desplegable con búsqueda: nada coincide con lo escrito. */

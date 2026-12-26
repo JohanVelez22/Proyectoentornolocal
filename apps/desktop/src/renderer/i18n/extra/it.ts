@@ -4139,6 +4139,11 @@ export const itExtra: TextosParciales = {
       disco_desgaste: 'Usura del {desgaste}% (soglia: {umbral}%).',
       disco_temperatura: 'Temperatura di {temperatura} °C (limite: {limite} °C).',
       disco_corregidos: 'Gli errori di lettura corretti sono aumentati ({cantidad} in totale).',
+      disco_repuesto:
+        "La riserva disponibile dell'NVMe è scesa al {repuesto} % (l'allarme del produttore è al {umbralRepuesto} %).",
+      disco_medio: 'Il disco NVMe registra {medio} errori di supporto e integrità dei dati.',
+      disco_nvme:
+        'Il disco NVMe ha attivato il proprio avviso critico (riserva bassa, temperatura, affidabilità ridotta o sola lettura).',
       texto: '{texto}',
       puerto_dueno: 'Porta {puerto}: {proceso} (PID {pid})',
       puerto_dueno_exe: 'Porta {puerto}: {proceso} (PID {pid}) — {ejecutable}',

@@ -90,7 +90,14 @@ async function cargarEstado(): Promise<void> {
 
 /* ───── Elegir o soltar ───── */
 
+/** Una respuesta que llega tarde es del archivo anterior: no se enseña sobre el de ahora. */
+const sigue = (a: { id: string }): boolean => archivo.value?.id === a.id;
+
 function limpiar(): void {
+  // Se corta lo que quedara del archivo anterior: su resultado ya no interesa.
+  if (avCargando.value || vtCargando.value || subida.value) cancelar();
+  avCargando.value = false;
+  vtCargando.value = false;
   pararEspera();
   archivo.value = null;
   av.value = null;
@@ -150,11 +157,12 @@ async function revisarAntivirus(): Promise<void> {
   avCargando.value = true;
   av.value = null;
   try {
-    av.value = await api().revisarArchivo.antivirus(a.id);
+    const r = await api().revisarArchivo.antivirus(a.id);
+    if (sigue(a)) av.value = r;
   } catch (e) {
-    errorInesperado.value = mensajeDeError(e);
+    if (sigue(a)) errorInesperado.value = mensajeDeError(e);
   } finally {
-    avCargando.value = false;
+    if (sigue(a)) avCargando.value = false;
   }
 }
 
@@ -183,11 +191,12 @@ async function consultarVt(): Promise<void> {
   if (!a || vtCargando.value) return;
   vtCargando.value = true;
   try {
-    vt.value = await api().revisarArchivo.virusTotal(a.id);
+    const r = await api().revisarArchivo.virusTotal(a.id);
+    if (sigue(a)) vt.value = r;
   } catch (e) {
-    errorInesperado.value = mensajeDeError(e);
+    if (sigue(a)) errorInesperado.value = mensajeDeError(e);
   } finally {
-    vtCargando.value = false;
+    if (sigue(a)) vtCargando.value = false;
   }
 }
 
@@ -249,6 +258,7 @@ async function subir(): Promise<void> {
   subida.value = 'subiendo';
   try {
     const r = await api().revisarArchivo.subir(a.id, true);
+    if (!sigue(a)) return;
     if (!r.ok) {
       subida.value = null;
       if (r.motivo === 'cancelado') return;
@@ -260,21 +270,22 @@ async function subir(): Promise<void> {
     }
     subida.value = 'enCola';
     consultasAnalisis = 0;
-    esperarAnalisis(r.analisis);
+    esperarAnalisis(r.analisis, a);
   } catch (e) {
+    if (!sigue(a)) return;
     subida.value = null;
     errorInesperado.value = mensajeDeError(e);
   }
 }
 
-function esperarAnalisis(id: string): void {
+function esperarAnalisis(id: string, a: { id: string }): void {
   temporizador = setTimeout(() => {
     void (async () => {
       temporizador = null;
       consultasAnalisis++;
       try {
         const r = await api().revisarArchivo.analisis(id);
-        if (subida.value === null) return;
+        if (subida.value === null || !sigue(a)) return;
         if (r.ok) {
           if (r.estado === 'terminado') {
             subida.value = null;
@@ -289,6 +300,7 @@ function esperarAnalisis(id: string): void {
           return;
         }
       } catch (e) {
+        if (!sigue(a)) return;
         subida.value = null;
         errorInesperado.value = mensajeDeError(e);
         return;
@@ -298,7 +310,7 @@ function esperarAnalisis(id: string): void {
         avisoSubida.value = t.subir.tarda;
         return;
       }
-      esperarAnalisis(id);
+      esperarAnalisis(id, a);
     })();
   }, ESPERA_ANALISIS_MS);
 }

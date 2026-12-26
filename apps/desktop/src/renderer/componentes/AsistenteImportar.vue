@@ -351,9 +351,7 @@ const textoCodigo = (codigo: string | undefined, datos?: Record<string, string |
         <NButton v-if="fase === 'importando'" ghost :loading="cancelando" @click="cancelar">{{
           t.resultado.cancelar
         }}</NButton>
-        <NButton v-else-if="fase === 'fin'" type="primary" @click="emit('cerrar')">{{
-          t.cerrar
-        }}</NButton>
+        <NButton v-else-if="fase === 'fin'" ghost @click="emit('cerrar')">{{ t.cerrar }}</NButton>
         <template v-else>
           <NButton ghost @click="fase === 'confirmar' ? (fase = 'vista') : emit('cerrar')">{{
             fase === 'confirmar' ? t.volver : t.cancelar

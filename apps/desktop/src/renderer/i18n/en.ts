@@ -21,6 +21,7 @@ import { r23En } from './r23';
 import { r24En } from './r24';
 import { r25En } from './r25';
 import { r26En } from './r26';
+import { r27En } from './r27';
 import { trasladoEn } from './traslado/en';
 import { p10En } from './p10/en';
 import { p4vozEn } from './p4voz/en';
@@ -8061,6 +8062,11 @@ export const en: Textos = {
       disco_desgaste: 'Wear of {desgaste}% (threshold: {umbral}%).',
       disco_temperatura: 'Temperature of {temperatura} °C (limit: {limite} °C).',
       disco_corregidos: 'Corrected read errors went up ({cantidad} in total).',
+      disco_repuesto:
+        'The NVMe available spare dropped to {repuesto} % (the manufacturer alarm is at {umbralRepuesto} %).',
+      disco_medio: 'The NVMe drive records {medio} media and data integrity errors.',
+      disco_nvme:
+        'The NVMe drive raised its own critical warning (low spare, temperature, degraded reliability or read-only).',
       vcredist_ausente: 'Microsoft Visual C++ 2015-2022 (x64) is not installed.',
       firewall_no_comprobado: 'The firewall rules could not be read (administrator may be needed).',
       firewall_reglas: 'WolfCore Dev: {propias} · Leftovers from WolfCore tests: {pruebas}',
@@ -12574,6 +12580,7 @@ export const en: Textos = {
   r24: r24En,
   r25: r25En,
   r26: r26En,
+  r27: r27En,
   traslado: trasladoEn,
   p10: p10En,
   p4voz: p4vozEn,

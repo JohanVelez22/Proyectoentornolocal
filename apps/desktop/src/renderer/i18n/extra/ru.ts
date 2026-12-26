@@ -4093,6 +4093,11 @@ export const ruExtra: TextosParciales = {
       disco_desgaste: 'Износ {desgaste} % (порог: {umbral} %).',
       disco_temperatura: 'Температура {temperatura} °C (предел: {limite} °C).',
       disco_corregidos: 'Число исправленных ошибок чтения выросло (всего {cantidad}).',
+      disco_repuesto:
+        'Доступный резерв NVMe снизился до {repuesto} % (тревога производителя — при {umbralRepuesto} %).',
+      disco_medio: 'Диск NVMe зарегистрировал ошибок носителя и целостности данных: {medio}.',
+      disco_nvme:
+        'Диск NVMe выдал собственное критическое предупреждение (малый резерв, температура, сниженная надёжность или только чтение).',
       texto: '{texto}',
       puerto_dueno: 'Порт {puerto}: {proceso} (PID {pid})',
       puerto_dueno_exe: 'Порт {puerto}: {proceso} (PID {pid}) — {ejecutable}',

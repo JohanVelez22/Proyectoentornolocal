@@ -10,7 +10,7 @@ import {
   type PeticionHttp,
   type RespuestaHttp,
 } from '@pel/core';
-import { Archive, Time } from '@vicons/ionicons5';
+import { Archive, Time, ChevronDown } from '@vicons/ionicons5';
 import {
   NAlert,
   NButton,
@@ -24,6 +24,7 @@ import {
   NTag,
   NTooltip,
   useMessage,
+  NIcon,
 } from 'naive-ui';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { api, plano } from '../../api';
@@ -571,7 +572,9 @@ function etiquetaHistorial(e: EstadoClienteHttp['historial'][number]): string {
               t.curl.incluir
             }}</NCheckbox>
             <MenuDesplegable trigger="click" alinear-fin :options="opcionesMas" @select="elegirMas">
-              <NButton type="info" size="small" ghost data-testid="http-mas">{{ t.mas }} ▾</NButton>
+              <NButton type="info" size="small" ghost data-testid="http-mas"
+                >{{ t.mas }} <NIcon class="wc-icono-texto" aria-hidden="true"><ChevronDown /></NIcon
+              ></NButton>
             </MenuDesplegable>
           </div>
           <p class="herr-tenue">{{ t.ayudaVariables }}</p>

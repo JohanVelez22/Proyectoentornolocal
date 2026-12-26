@@ -4,19 +4,24 @@ import {
   CheckmarkCircle,
   CloseCircle,
   ConstructOutline,
+  Open,
+  Sparkles,
 } from '@vicons/ionicons5';
-import { NAlert, NButton, NIcon, NSpin } from 'naive-ui';
+import { NAlert, NButton, NIcon, NSpin, useDialog, useMessage } from 'naive-ui';
 import type { BloqueoSitio, ComprobacionSitio, ResultadoRepararProyecto } from '@pel/core';
 import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { api } from '../api';
 import { solicitudes } from '../composables/solicitudes';
+import { solucionarConIa } from '../composables/solucionar';
 import { useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
 import { useLobo } from '../stores/lobo';
 import { useSitios } from '../stores/sitios';
 import { prepararPregunta } from '../utilidades/ayudaError';
+import { textoReparacion } from '../utilidades/doctor';
 import { mensajeDeError } from '../utilidades/errores';
+import { irADoctor } from '../utilidades/irADoctor';
 import { accionDeCausa, claveBloqueo, textoBloqueo } from '../utilidades/aperturaSitio';
 
 /**
@@ -36,6 +41,8 @@ const router = useRouter();
 const lobo = useLobo();
 const sitios = useSitios();
 const { ejecutar } = useAccion();
+const dialogo = useDialog();
+const message = useMessage();
 
 const resultado = ref<ComprobacionSitio | null>(null);
 /** La comprobación misma falló: se dice por qué y se ofrece reintentar, reparar o preguntar. */
@@ -83,7 +90,7 @@ function etiquetaArreglo(b: BloqueoSitio): string | null {
   if (b.tipo === 'servicio_apagado') return tf.encender;
   if (b.tipo === 'falta_version') return t.instalar;
   if (b.tipo === 'ca') return textos.primerosPasos.https.instalar;
-  if (b.tipo === 'puerto' || b.tipo === 'no_responde') return t.acciones.servicios;
+  if (b.tipo === 'puerto' || b.tipo === 'no_responde') return textos.r19.revision.arreglar;
   const a = accionDeCausa(b.causa);
   if (a === 'encender') return procesoDelSitio.value ? tf.encender : null;
   return a ? t.acciones[a] : null;
@@ -101,7 +108,8 @@ function irAServicios(): void {
 
 async function arreglar(b: BloqueoSitio): Promise<void> {
   // Instalar la versión que falta es parte de «Reparar»: instala, regenera y enciende.
-  if (b.tipo === 'falta_version') return reparar();
+  if (b.tipo === 'falta_version' || b.tipo === 'no_responde') return reparar();
+  if (b.tipo === 'puerto') return arreglarPuerto(b);
   const accion =
     b.tipo === 'respuesta'
       ? accionDeCausa(b.causa)
@@ -124,6 +132,77 @@ async function arreglar(b: BloqueoSitio): Promise<void> {
   await comprobar();
 }
 
+/**
+ * Un puerto ocupado: el Doctor sabe quién lo tiene y qué se puede hacer (detener IIS, cerrar un resto
+ * de WolfCore Dev o usar otro puerto). Se dice qué se hará y, con el sí, se hace y se comprueba. Si el
+ * Doctor ya no ve ningún programa ajeno, basta con rehacer la configuración y encender lo parado.
+ */
+async function arreglarPuerto(b: Extract<BloqueoSitio, { tipo: 'puerto' }>): Promise<void> {
+  arreglando.value = claveBloqueo(b);
+  try {
+    const hallazgos = await ejecutar('puerto', () => api().doctor.revisar(['puertos']));
+    if (!hallazgos) return;
+    const h = hallazgos.find((x) => x.id === `puertos:${b.puerto}`);
+    if (!h) return await reparar();
+    const r = h.reparacion;
+    if (!r || r.soloInforma) {
+      message.warning(textos.primerosPasos.servidor.sinArreglo);
+      emit('ir');
+      irADoctor();
+      return;
+    }
+    const si = await new Promise<boolean>((ok) => {
+      dialogo.warning({
+        title: textoBloqueo(b),
+        content: textoReparacion(r.codigo),
+        positiveText: textos.r19.revision.arreglar,
+        negativeText: textos.acciones.cancelar,
+        onPositiveClick: () => ok(true),
+        onNegativeClick: () => ok(false),
+        onClose: () => ok(false),
+        onMaskClick: () => ok(false),
+        onEsc: () => ok(false),
+      });
+    });
+    if (!si) return;
+    const hecho = await ejecutar('puerto', () => api().doctor.reparar(h.id, true));
+    if (!hecho) return;
+    if (!hecho.ok) message.error(mensajeDeError({ codigo: hecho.codigo ?? '' }));
+    await reparar();
+  } finally {
+    arreglando.value = null;
+  }
+}
+
+/** La dirección que de verdad contestó (con su esquema y su puerto). */
+function abrir(): void {
+  const url = resultado.value?.url;
+  if (url) void ejecutar('abrir', () => api().sistema.abrirUrl(url));
+}
+
+/** El fallo está en el código del proyecto: se lleva a «Editar con IA» con lo que se vio. */
+function corregirConIa(): void {
+  const r = resultado.value;
+  if (!r) return;
+  emit('ir');
+  solucionarConIa(router, {
+    sitioId: props.sitioId,
+    texto: `${textos.r19.avance.corregir(sitio.value?.nombre || r.url)}\n${r.bloqueos
+      .map((b) => `- ${r.url} ${textoBloqueo(b)}`)
+      .join('\n')}`,
+    origen: {
+      seccion: 'apertura',
+      clave: 'apertura',
+      titulo: textos.r19.abre.titulo(sitio.value?.nombre || r.url),
+    },
+  });
+}
+const deCodigo = computed(() =>
+  (resultado.value?.bloqueos ?? []).some(
+    (b) => b.tipo === 'respuesta' && (b.causa === 'error_proyecto' || b.causa === 'host_rechazado'),
+  ),
+);
+
 /** «Reparar todo»: el mismo arreglo de un clic que Zen-Pas, Revisar y el Doctor. */
 async function reparar(): Promise<void> {
   if (reparando.value) return;
@@ -141,16 +220,15 @@ async function reparar(): Promise<void> {
   }
 }
 
-/** Se ofrece cuando hay algo que un clic puede arreglar (no un puerto ajeno ni el código). */
-const reparable = computed(() =>
-  (resultado.value?.bloqueos ?? []).some(
-    (b) =>
-      b.tipo === 'servicio_apagado' ||
-      b.tipo === 'falta_version' ||
-      b.tipo === 'no_responde' ||
-      (b.tipo === 'respuesta' && (b.causa === 'proceso' || b.causa === 'sitio_desconocido')),
-  ),
+/** Siempre que algo impida abrirlo hay un arreglo que probar: nadie se queda solo con el aviso. */
+const reparable = computed(
+  () => !soloAviso.value && (resultado.value?.bloqueos ?? []).some((b) => b.tipo !== 'ca'),
 );
+/** Con un puerto de otro programa, «Reparar todo» lo resuelve también (con su confirmación). */
+function repararTodo(): Promise<void> {
+  const p = resultado.value?.bloqueos.find((b) => b.tipo === 'puerto');
+  return p?.tipo === 'puerto' ? arreglarPuerto(p) : reparar();
+}
 
 const textoPaso = (p: ResultadoRepararProyecto['pasos'][number]): string => {
   const base =
@@ -193,7 +271,15 @@ function preguntar(): void {
       type="success"
       data-proyecto-listo
     >
-      {{ textos.nuevoProyecto.final.listoEn(resultado.url) }}
+      <div class="abierto">
+        <span>{{ textos.nuevoProyecto.final.listoEn(resultado.url) }}</span>
+        <NButton size="small" type="primary" ghost data-abrir-sitio @click="abrir">
+          <template #icon
+            ><NIcon><Open /></NIcon
+          ></template>
+          {{ tf.abrir }}
+        </NButton>
+      </div>
     </NAlert>
     <NAlert
       v-else-if="!resultado && errorComprobar"
@@ -239,7 +325,9 @@ function preguntar(): void {
         <NButton
           v-if="etiquetaArreglo(b)"
           size="small"
-          type="primary"
+          :type="
+            b.tipo === 'respuesta' && accionDeCausa(b.causa) !== 'encender' ? 'primary' : 'success'
+          "
           ghost
           data-arreglar
           :loading="arreglando === claveBloqueo(b)"
@@ -255,7 +343,7 @@ function preguntar(): void {
           ghost
           data-reparar
           :loading="reparando"
-          @click="reparar"
+          @click="repararTodo"
         >
           <template #icon
             ><NIcon><ConstructOutline /></NIcon
@@ -265,6 +353,19 @@ function preguntar(): void {
         <NButton size="small" type="info" ghost data-comprobar @click="comprobar">{{
           tf.comprobar
         }}</NButton>
+        <NButton
+          v-if="deCodigo"
+          size="small"
+          type="success"
+          ghost
+          data-corregir-ia
+          @click="corregirConIa"
+        >
+          <template #icon
+            ><NIcon><Sparkles /></NIcon
+          ></template>
+          {{ textos.r21.revisionArreglo.conIa }}
+        </NButton>
         <NButton type="primary" size="small" ghost data-preguntar @click="preguntar">
           <template #icon
             ><NIcon><ChatbubbleEllipsesOutline /></NIcon
@@ -286,13 +387,17 @@ function preguntar(): void {
   align-items: center;
   gap: var(--wc-esp-2);
 }
+.abierto,
 .bloqueo {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--wc-esp-3);
+}
+.bloqueo {
   margin-top: var(--wc-esp-2);
 }
+.abierto > span,
 .bloqueo > span {
   flex: 1;
   min-width: 0;

@@ -26,6 +26,7 @@ import { r23Pt } from './r23';
 import { r24Pt } from './r24';
 import { r25Pt } from './r25';
 import { r26Pt } from './r26';
+import { r27Pt } from './r27';
 import { trasladoPt } from './traslado/pt';
 import { p10Pt } from './p10/pt';
 import { p4vozPt } from './p4voz/pt';
@@ -8116,6 +8117,11 @@ export const pt: Textos = {
       disco_desgaste: 'Desgaste de {desgaste}% (limite: {umbral}%).',
       disco_temperatura: 'Temperatura de {temperatura} °C (limite: {limite} °C).',
       disco_corregidos: 'Os erros de leitura corrigidos aumentaram ({cantidad} no total).',
+      disco_repuesto:
+        'A reserva disponível do NVMe caiu para {repuesto} % (o alarme do fabricante é em {umbralRepuesto} %).',
+      disco_medio: 'O disco NVMe registra {medio} erros de mídia e integridade de dados.',
+      disco_nvme:
+        'O disco NVMe ativou o seu próprio aviso crítico (reserva baixa, temperatura, confiabilidade degradada ou somente leitura).',
       vcredist_ausente: 'O Microsoft Visual C++ 2015-2022 (x64) não está instalado.',
       firewall_no_comprobado:
         'Não foi possível ler as regras do firewall (pode ser preciso ser administrador).',
@@ -12636,6 +12642,7 @@ export const pt: Textos = {
   r24: r24Pt,
   r25: r25Pt,
   r26: r26Pt,
+  r27: r27Pt,
   traslado: trasladoPt,
   p10: p10Pt,
   p4voz: p4vozPt,

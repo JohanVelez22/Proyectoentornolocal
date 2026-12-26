@@ -20,7 +20,10 @@ import type {
   CastLeido,
   ConsolaDisponible,
   Grabacion,
+  CarpetaRemota,
   HostGuardado,
+  PantallaEscritorio,
+  ResultadoEscritorio,
   HuellaConocida,
   OpcionesConexionTerminal,
   ResultadoSubidaAsciinema,
@@ -173,6 +176,7 @@ import type {
   PeticionAgente,
   PeticionExplicacion,
   PeticionTraducir,
+  OrigenArreglo,
   ResumenSesionAgente,
   SesionPublicaAgente,
   TurnoAgente,
@@ -389,6 +393,7 @@ import type {
   ResumenReceta,
   RuntimesProyecto,
   SolicitudConfirmacion,
+  PeticionPermiso,
   SugerenciaProyecto,
   TipoRuntime,
   AjustesServicios,
@@ -908,6 +913,7 @@ export type {
   PeticionAgente,
   PeticionExplicacion,
   PeticionTraducir,
+  OrigenArreglo,
   ResumenSesionAgente,
   SesionPublicaAgente,
   TurnoAgente,
@@ -1081,6 +1087,7 @@ export type {
   ResumenReceta,
   RuntimesProyecto,
   SolicitudConfirmacion,
+  PeticionPermiso,
   SugerenciaProyecto,
   TipoRuntime,
   AjustesServicios,
@@ -1869,6 +1876,8 @@ export interface ApiEntorno {
     sesion(id: string): Promise<SesionPublicaAgente>;
     borrarSesion(id: string): Promise<void>;
     proponer(peticion: PeticionAgente): Promise<SesionPublicaAgente>;
+    /** Propone (sin IA y sin escribir nada) añadir el `.env` a `.gitignore`. */
+    ignorarEnv(sitioId: string, origen: OrigenArreglo, nota: string): Promise<SesionPublicaAgente>;
     detener(peticionId: string): Promise<void>;
     /** Escribe en el proyecto (aceptar, deshacer) solo si el archivo sigue como se mostró. */
     decidir(
@@ -4573,6 +4582,39 @@ export interface ApiEntorno {
         recordar?: boolean;
       },
     ): Promise<{ id: string }>;
+    /**
+     * Abre el Escritorio remoto del sistema (RDP). `usarGuardada` y `recordar` exigen el servidor
+     * guardado `hostId` con los mismos datos.
+     */
+    abrirEscritorio(
+      o: {
+        host: string;
+        puerto: number;
+        usuario: string | null;
+        pantalla: PantallaEscritorio;
+        administrar: boolean;
+        hostId: string | null;
+      },
+      secretos: { contrasena: string | null; usarGuardada: boolean; recordar: boolean },
+    ): Promise<ResultadoEscritorio>;
+    /** Archivos del servidor por la sesión SSH abierta (null: la carpeta personal). */
+    archivos(id: string, ruta: string | null): Promise<CarpetaRemota>;
+    crearCarpeta(id: string, carpeta: string, nombre: string): Promise<void>;
+    renombrarArchivo(id: string, ruta: string, nombre: string): Promise<void>;
+    /** Un archivo, un enlace o una carpeta vacía. Solo con `true`. */
+    borrarArchivo(id: string, ruta: string, confirmado: true): Promise<void>;
+    /** «Guardar como» y descarga; null si se cancela el diálogo. */
+    bajarArchivo(id: string, ruta: string): Promise<{ ruta: string } | null>;
+    /** Diálogo para elegir los archivos que se suben ([] si se cancela). */
+    elegirSubida(): Promise<string[]>;
+    /** Sube uno de los elegidos; si ya existe, `sftp.ya_existe` salvo con `reemplazar`. */
+    subirArchivo(
+      id: string,
+      local: string,
+      carpeta: string,
+      reemplazar: boolean,
+    ): Promise<{ nombre: string }>;
+    cancelarTransferencia(id: string): Promise<void>;
     hayContrasena(hostId: string): Promise<boolean>;
     olvidarContrasena(hostId: string): Promise<void>;
     escribir(id: string, datos: string): Promise<void>;
@@ -4970,6 +5012,12 @@ export interface ApiEntorno {
       idBusqueda: string,
       idResultado: number,
     ): Promise<{ ruta: string; esCarpeta: boolean }>;
+  };
+  /** La ventana propia que explica el permiso de administrador antes que la del sistema. */
+  permiso: {
+    pendientes(): Promise<PeticionPermiso[]>;
+    /** false si esa pregunta ya no espera respuesta (venció o se contestó). */
+    responder(id: string, aceptado: boolean): Promise<boolean>;
   };
   mcp: {
     estado(): Promise<EstadoMcp>;
@@ -5374,6 +5422,7 @@ export const RUTAS_IPC = [
   'agente.sesion',
   'agente.borrarSesion',
   'agente.proponer',
+  'agente.ignorarEnv',
   'agente.detener',
   'agente.decidir',
   'agente.decidirTodo',
@@ -6093,6 +6142,15 @@ export const RUTAS_IPC = [
   'miRed.carpetas',
   'miRed.dejarDeCompartir',
   'terminalRemota.hosts',
+  'terminalRemota.abrirEscritorio',
+  'terminalRemota.archivos',
+  'terminalRemota.crearCarpeta',
+  'terminalRemota.renombrarArchivo',
+  'terminalRemota.borrarArchivo',
+  'terminalRemota.bajarArchivo',
+  'terminalRemota.elegirSubida',
+  'terminalRemota.subirArchivo',
+  'terminalRemota.cancelarTransferencia',
   'terminalRemota.guardarHost',
   'terminalRemota.borrarHost',
   'terminalRemota.sesionesPutty',
@@ -6263,6 +6321,8 @@ export const RUTAS_IPC = [
   'buscar.copiarRuta',
   'buscar.abrirTerminal',
   'buscar.prepararArchivador',
+  'permiso.pendientes',
+  'permiso.responder',
   'mcp.estado',
   'mcp.iniciar',
   'mcp.detener',
@@ -6463,6 +6523,8 @@ export const EVENTOS_IPC = [
   'proyectos:sugerencias',
   'metricas:muestra',
   'registro:lineas',
+  'permiso:pedido',
+  'permiso:cerrado',
   'mcp:confirmar',
   'mcp:confirmacion-cerrada',
   'dump:nuevo',
@@ -6491,6 +6553,7 @@ export const EVENTOS_IPC = [
   'grabacion:estado',
   'terminal:datos',
   'terminal:estado',
+  'terminal:transferencia',
   'agenda:aviso',
   'agenda:cambio',
   'reloj:aviso',

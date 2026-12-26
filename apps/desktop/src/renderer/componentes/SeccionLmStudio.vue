@@ -105,14 +105,8 @@ onBeforeUnmount(detenerEspera);
 
 async function comprobar(): Promise<void> {
   const r = await ejecutar('comprobar', () => api().ia.lmStudioEstado());
-  estado.value = r ?? {
-    estado: 'apagado',
-    puerto: 1234,
-    modelos: [],
-    instalado: false,
-    cli: false,
-    comando: '',
-  };
+  // Si falló, no se afirma «no instalado»: se conserva lo que se sabía y se ofrece reintentar.
+  if (r) estado.value = r;
 }
 
 /** Arranca el servidor (solo 127.0.0.1) tras ver el comando y confirmarlo. */
@@ -188,7 +182,6 @@ onMounted(() => void comprobar());
               :estimadas="m.estimadas"
               :detalle="m.detalle"
               origen="lmstudio"
-              con-nombre
             />
           </li>
         </ul>
@@ -215,6 +208,14 @@ onMounted(() => void comprobar());
         </div>
         <small class="tenue">{{ t.soloLectura }}</small>
       </template>
+      <NButton
+        v-else-if="!estado && !ocupado('comprobar')"
+        type="info"
+        ghost
+        data-reintentar
+        @click="comprobar"
+        >{{ textos.acciones.reintentar }}</NButton
+      >
       <template v-else-if="estado">
         <p class="tenue" data-testid="ia-lmstudio-apagado">{{ t.descripcionApagado }}</p>
         <!-- Sin instalar: con un botón, por winget (comando y acuerdos a la vista). -->

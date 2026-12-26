@@ -131,11 +131,13 @@ async function borrarClave(p: ProveedorSmtpPublico): Promise<void> {
 
 /** Proveedores cuya prueba dijo que el servidor es de este equipo o de la red local. */
 const hostLocal = ref<Record<string, boolean>>({});
+const gmailRechazado = ref<Record<string, boolean>>({});
 
 async function probar(p: ProveedorSmtpPublico): Promise<void> {
   const para = (destinos.value[p.id] ?? '').trim();
   delete resultados.value[p.id];
   hostLocal.value[p.id] = false;
+  gmailRechazado.value[p.id] = false;
   const r = await ejecutar(`probar-${p.id}`, async () => {
     try {
       return await api().correo.probarEnvio(p.id, para);
@@ -147,6 +149,8 @@ async function probar(p: ProveedorSmtpPublico): Promise<void> {
     }
   });
   if (!r) return;
+  gmailRechazado.value[p.id] =
+    !r.ok && r.codigo === 'correo.auth' && p.host.toLowerCase() === 'smtp.gmail.com';
   resultados.value[p.id] = r.ok
     ? { ok: true, texto: t.tarjeta.enviado(para) }
     : { ok: false, texto: t.tarjeta.fallos[r.codigo] };
@@ -329,6 +333,13 @@ const estadoClave = (p: ProveedorSmtpPublico): string =>
         <p v-if="resultados[p.id] && !resultados[p.id]!.ok" class="resultado mal" role="alert">
           {{ resultados[p.id]!.texto }}
         </p>
+        <!-- Gmail rechaza la clave de la cuenta: hace falta una de aplicación, y la guía lo explica. -->
+        <div v-if="gmailRechazado[p.id]" class="resultado mal">
+          {{ textos.r20.gmail.paso2 }}
+          <NButton size="tiny" type="primary" ghost data-guia-gmail-tarjeta @click="editar(p)">
+            {{ textos.r20.gmail.titulo }}
+          </NButton>
+        </div>
       </article>
     </div>
 

@@ -9,6 +9,7 @@ import { r23Pl } from './r23';
 import { r24Pl } from './r24';
 import { r25Pl } from './r25';
 import { r26Pl } from './r26';
+import { r27Pl } from './r27';
 import { p12Pl } from './p12/pl';
 
 const prPl = new Intl.PluralRules('pl');
@@ -23,6 +24,7 @@ export const pl: TextosParciales = {
   r24: r24Pl,
   r25: r25Pl,
   r26: r26Pl,
+  r27: r27Pl,
   app: {
     nombre: 'WolfCore Dev',
     /** Desplegable con búsqueda: nada coincide con lo escrito. */

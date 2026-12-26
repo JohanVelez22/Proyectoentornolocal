@@ -357,11 +357,15 @@ onBeforeUnmount(() => {
   align-items: center;
   padding: 0 14px;
   height: 34px;
+  border: 1px solid var(--wc-vivo-primary);
   border-radius: 6px;
-  background: var(--acento);
-  color: var(--sobre-acento);
+  background: color-mix(in srgb, var(--wc-vivo-primary) 14%, transparent);
+  color: var(--wc-vivo-primary);
   font-size: 14px;
   cursor: pointer;
+}
+.boton:hover {
+  background: color-mix(in srgb, var(--wc-vivo-primary) 22%, transparent);
 }
 .boton:focus-within {
   outline: 2px solid rgba(var(--acento-rgb), 0.5);

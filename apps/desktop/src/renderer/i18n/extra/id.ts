@@ -4052,6 +4052,11 @@ export const idExtra: TextosParciales = {
       disco_desgaste: 'Keausan {desgaste}% (ambang: {umbral}%).',
       disco_temperatura: 'Suhu {temperatura} °C (batas: {limite} °C).',
       disco_corregidos: 'Galat baca yang dikoreksi meningkat (total {cantidad}).',
+      disco_repuesto:
+        'Cadangan tersedia NVMe turun menjadi {repuesto} % (alarm pabrikan di {umbralRepuesto} %).',
+      disco_medio: 'Drive NVMe mencatat {medio} kesalahan media dan integritas data.',
+      disco_nvme:
+        'Drive NVMe mengaktifkan peringatan kritisnya sendiri (cadangan rendah, suhu, keandalan menurun, atau hanya-baca).',
       texto: '{texto}',
       puerto_dueno: 'Port {puerto}: {proceso} (PID {pid})',
       puerto_dueno_exe: 'Port {puerto}: {proceso} (PID {pid}) — {ejecutable}',

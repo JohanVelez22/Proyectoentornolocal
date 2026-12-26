@@ -299,9 +299,9 @@ function registros(c: Contenedor): void {
         </div>
       </template>
 
-      <PanelImagenes v-else-if="pestana === 'imagenes'" />
-      <PanelVolumenes v-else-if="pestana === 'volumenes'" />
-      <PanelCompose v-else />
+      <PanelImagenes v-else-if="pestana === 'imagenes'" :key="String(tienda.motor)" />
+      <PanelVolumenes v-else-if="pestana === 'volumenes'" :key="String(tienda.motor)" />
+      <PanelCompose v-else :key="String(tienda.motor)" />
 
       <VisorRegistro
         v-if="tienda.registro"

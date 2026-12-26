@@ -563,6 +563,34 @@ export const r21It: TextosR21 = {
     'copias.nube_red':
       'Impossibile raggiungere il cloud. Controlla la connessione a Internet e riprova.',
     'copias.nube_fallo': 'Il cloud ha risposto con un errore. Riprova tra qualche minuto.',
+    'copias.nube_sin_respuesta':
+      'L’accesso nel browser non è stato completato entro 5 minuti. Premi di nuovo Connetti e accetta l’autorizzazione nella pagina che si apre.',
+    'ia.bloqueada':
+      'Il fornitore ha bloccato la risposta con i suoi filtri sui contenuti. Riformula la richiesta o usa un altro modello.',
+    'escritorio.sin_cliente':
+      'Su questo computer non c’è nessun programma di Desktop remoto. Su Linux installi FreeRDP o Remmina; su Mac installi «Windows App» dall’App Store. Poi prema di nuovo Connetti.',
+    'escritorio.no_abrio':
+      'Desktop remoto si è chiuso subito: controlli l’utente e la password, e che quell’utente possa accedere con Desktop remoto.',
+    'sftp.nombre_invalido':
+      'Quel nome non è valido sul server: non usi barre e non lo lasci vuoto.',
+    'sftp.cancelado': 'Il trasferimento è stato annullato.',
+    'sftp.no_existe': 'Non è più sul server: rilegga la cartella.',
+    'sftp.sin_permiso':
+      'Il suo utente non ha il permesso di farlo sul server. Provi nella sua cartella personale o acceda con un altro utente.',
+    'sftp.disco_lleno': 'Non c’è più spazio sul disco: liberi spazio e riprovi.',
+    'sftp.fallo':
+      'Il server non è riuscito a completare l’operazione. Rilegga la cartella e riprovi.',
+    'sftp.solo_archivos':
+      'Si possono caricare e scaricare solo file singoli. Comprima la cartella per trasferirla intera.',
+    'sftp.ya_existe': 'Sul server c’è già qualcosa chiamato «{nombre}»: scelga un altro nome.',
+    'sftp.no_reemplazable':
+      '«{nombre}» è una cartella sul server e non può essere sostituita da un file.',
+    'sftp.carpeta_no_vacia': 'La cartella non è vuota: elimini prima ciò che contiene.',
+    'sftp.no_disponible':
+      'Questo server non permette di vedere i suoi file via SSH (SFTP disattivato). Il terminale continua a funzionare.',
+    'sftp.ocupado': 'C’è già un trasferimento in corso: attenda la fine o lo annulli.',
+    'proyectos.destino_no_elegido':
+      'Clona nella tua cartella dei progetti o in una scelta con “Scegli cartella”.',
     'copias.nube_cancelada': 'L’accesso è stato annullato.',
     'copias.nube_carpeta':
       'Il nome della cartella cloud non è valido: usa lettere, numeri, spazi, punti, trattini o parentesi.',

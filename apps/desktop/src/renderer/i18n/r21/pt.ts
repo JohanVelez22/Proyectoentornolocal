@@ -558,6 +558,33 @@ export const r21Pt: TextosR21 = {
       'Sua nuvem não tem espaço para a cópia. Libere espaço ou guarde menos cópias.',
     'copias.nube_red': 'Não foi possível conectar à nuvem. Verifique a internet e tente de novo.',
     'copias.nube_fallo': 'A nuvem respondeu com um erro. Tente de novo em alguns minutos.',
+    'copias.nube_sin_respuesta':
+      'O login não foi concluído no navegador em 5 minutos. Clique em Conectar novamente e aceite a permissão na página que se abre.',
+    'ia.bloqueada':
+      'O provedor bloqueou a resposta com seus filtros de conteúdo. Escreva o pedido de outra forma ou use outro modelo.',
+    'escritorio.sin_cliente':
+      'Não há nenhum programa de Área de Trabalho Remota neste computador. No Linux instale o FreeRDP ou o Remmina; no Mac instale o “Windows App” pela App Store. Depois clique em Conectar novamente.',
+    'escritorio.no_abrio':
+      'A Área de Trabalho Remota fechou logo em seguida: confira o usuário e a senha, e se esse usuário pode entrar pela Área de Trabalho Remota.',
+    'sftp.nombre_invalido': 'Esse nome não vale no servidor: não use barras nem o deixe vazio.',
+    'sftp.cancelado': 'A transferência foi cancelada.',
+    'sftp.no_existe': 'Isso não está mais no servidor: leia a pasta novamente.',
+    'sftp.sin_permiso':
+      'Seu usuário não tem permissão para isso no servidor. Tente na sua pasta pessoal ou entre com outro usuário.',
+    'sftp.disco_lleno': 'Não há mais espaço no disco: libere espaço e tente novamente.',
+    'sftp.fallo':
+      'O servidor não conseguiu concluir a operação. Leia a pasta novamente e tente outra vez.',
+    'sftp.solo_archivos':
+      'Só é possível enviar e baixar arquivos avulsos. Compacte a pasta para transferi-la inteira.',
+    'sftp.ya_existe': 'Já existe algo chamado “{nombre}” no servidor: escolha outro nome.',
+    'sftp.no_reemplazable':
+      '“{nombre}” é uma pasta no servidor e não pode ser substituída por um arquivo.',
+    'sftp.carpeta_no_vacia': 'A pasta não está vazia: exclua antes o que há dentro.',
+    'sftp.no_disponible':
+      'Este servidor não permite ver seus arquivos por SSH (SFTP desativado). O terminal continua funcionando.',
+    'sftp.ocupado': 'Já há uma transferência em andamento: espere terminar ou cancele-a.',
+    'proyectos.destino_no_elegido':
+      'Clone dentro da sua pasta de projetos ou de uma escolhida com “Escolher pasta”.',
     'copias.nube_cancelada': 'O login foi cancelado.',
     'copias.nube_carpeta':
       'O nome da pasta na nuvem não é válido: use letras, números, espaços, pontos, hifens ou parênteses.',

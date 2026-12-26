@@ -60,6 +60,10 @@ export const useDoctor = defineStore('doctor', () => {
         .catch(() => false));
   }
 
+  /** Hallazgos que se están volviendo a comprobar uno por uno (su botón, no el de los demás). */
+  const comprobando = ref<Record<string, boolean>>({});
+  const hayComprobacion = (): boolean => Object.keys(comprobando.value).length > 0;
+
   /** Cuándo terminó la última revisión hecha desde esta ventana. */
   let revisadoEn = 0;
   /**
@@ -70,22 +74,52 @@ export const useDoctor = defineStore('doctor', () => {
     return (
       hallazgos.value.length > 0 &&
       !revisando.value &&
+      !enSilencio &&
+      !hayComprobacion() &&
       enCurso.size === 0 &&
       Date.now() - revisadoEn > margenMs
     );
   }
 
-  async function revisar(): Promise<void> {
-    revisando.value = true;
+  /** Repaso en silencio en marcha: no se encima otro ni se ve en pantalla. */
+  let enSilencio = false;
+  async function revisar(callado = false): Promise<void> {
+    if (callado) enSilencio = true;
+    else revisando.value = true;
     try {
       // Sin ids revisa todas las áreas: el resultado ya es el estado completo.
-      hallazgos.value = await api().doctor.revisar();
+      const todos = await api().doctor.revisar();
+      // Si mientras tanto se pidió algo a mano, manda eso y no este repaso.
+      if (callado && (revisando.value || enCurso.size > 0 || hayComprobacion())) return;
+      hallazgos.value = todos;
       cargado.value = true;
       revisado.value = true;
       reparaciones.value = {};
     } finally {
       revisadoEn = Date.now();
-      revisando.value = false;
+      if (callado) enSilencio = false;
+      else revisando.value = false;
+    }
+  }
+
+  /** Vuelve a mirar solo el área de ese hallazgo. Devuelve si el problema sigue ahí. */
+  async function comprobar(h: Hallazgo): Promise<boolean> {
+    comprobando.value = { ...comprobando.value, [h.id]: true };
+    try {
+      const nuevos = await api().doctor.revisar([h.revision]);
+      const primero = hallazgos.value.findIndex((x) => x.revision === h.revision);
+      const otros = hallazgos.value.filter((x) => x.revision !== h.revision);
+      // En el mismo sitio de la lista: las demás tarjetas ni se mueven ni se vuelven a comprobar.
+      otros.splice(primero < 0 ? otros.length : primero, 0, ...nuevos);
+      hallazgos.value = otros;
+      const { [h.id]: _vieja, ...resto } = reparaciones.value;
+      void _vieja;
+      reparaciones.value = resto;
+      return nuevos.some((x) => x.id === h.id);
+    } finally {
+      const { [h.id]: _fin, ...resto } = comprobando.value;
+      void _fin;
+      comprobando.value = resto;
     }
   }
 
@@ -163,6 +197,8 @@ export const useDoctor = defineStore('doctor', () => {
     porGravedad,
     cargar,
     revisar,
+    comprobando,
+    comprobar,
     hayQueVolverAMirar,
     reparar,
     cargarConfianza,

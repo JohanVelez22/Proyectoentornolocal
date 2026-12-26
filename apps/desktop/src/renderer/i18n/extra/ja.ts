@@ -4088,6 +4088,12 @@ export const jaExtra: TextosParciales = {
       disco_desgaste: '消耗度は {desgaste}% です（しきい値: {umbral}%）。',
       disco_temperatura: '温度は {temperatura} °C です（上限: {limite} °C）。',
       disco_corregidos: '訂正済みの読み取りエラーが増えています（合計 {cantidad} 件）。',
+      disco_repuesto:
+        'NVMe の予備領域の残りが {repuesto} % に低下しました（メーカーの警告は {umbralRepuesto} %）。',
+      disco_medio:
+        'この NVMe ドライブでは、メディアおよびデータ整合性エラーが {medio} 件記録されています。',
+      disco_nvme:
+        'この NVMe ドライブが独自の重大警告を出しました（予備領域不足、温度、信頼性低下、または読み取り専用）。',
       texto: '{texto}',
       puerto_dueno: 'ポート {puerto}: {proceso}（PID {pid}）',
       puerto_dueno_exe: 'ポート {puerto}: {proceso}（PID {pid}）— {ejecutable}',

@@ -26,9 +26,7 @@ import {
 } from '@pel/core';
 import type {
   BaseStack,
-  BloqueoSitio,
   ComponenteStack,
-  ComprobacionSitio,
   ElementoPlan,
   EstadoPrimerosPasos,
   PerfilStack,
@@ -49,13 +47,13 @@ import { useSitios } from '../stores/sitios';
 import { mensajeDeError } from '../utilidades/errores';
 import { formatoBytes } from '../utilidades/metricas';
 import type { PlanIaAuto } from '../utilidades/primerArranqueIa';
+import AperturaSitio from './AperturaSitio.vue';
 import AsistenteImportar from './AsistenteImportar.vue';
 import EstadoHecho from './comun/EstadoHecho.vue';
 import AsistenteImportarPerfil from './AsistenteImportarPerfil.vue';
 import { hayParaEsteSistema } from '../utilidades/programasSistema';
 import LogoTecnologia from './LogoTecnologia.vue';
 import OpcionIaLocal from './OpcionIaLocal.vue';
-import { textoBloqueo as textoRespuesta } from '../utilidades/aperturaSitio';
 import PermisoDominios from './PermisoDominios.vue';
 import ProgresoIaAuto from './ProgresoIaAuto.vue';
 import SelectorIdioma from './SelectorIdioma.vue';
@@ -111,6 +109,8 @@ const hechosSesion = reactive(new Set<IdPaso>());
 /** Lo que el asistente cambió de verdad, para el resumen final (sin repetir). */
 const cambios = ref<string[]>([]);
 const confirmandoSalir = ref(false);
+/** Lo que impide seguir en este paso (la lista no cargó, la carpeta no se pudo preparar…). */
+const errorPaso = ref<string | null>(null);
 const raiz = ref<HTMLElement | null>(null);
 
 function anotar(c: string): void {
@@ -146,7 +146,13 @@ let bajaProgreso: (() => void) | null = null;
 watch(
   visible,
   (v) => {
-    if (v) {
+    if (v && ocupado.value) {
+      // Se cerró a mitad de una instalación y sigue: se vuelve a ella, no se empieza de cero.
+      confirmandoSalir.value = false;
+      bajaProgreso ??= api().on('instalacion:progreso', alProgreso);
+      void enfocar();
+    } else if (v) {
+      errorPaso.value = null;
       actual.value = 0;
       alcanzado.value = 0;
       confirmandoSalir.value = false;
@@ -203,11 +209,11 @@ function irA(n: number): void {
   actual.value = n;
   alcanzado.value = Math.max(alcanzado.value, n);
   confirmandoSalir.value = false;
+  errorPaso.value = null;
   // La lista de progreso es del paso que instaló: el siguiente empieza limpio.
   cola.value = [];
   if (n === FINAL) {
-    void comprobar();
-    if (iaMarcada.value && planIa.value && iaAuto.fase === 'inactivo') {
+    if (visible.value && iaMarcada.value && planIa.value && iaAuto.fase === 'inactivo') {
       void iaAuto.empezar(planIa.value);
     }
   }
@@ -354,7 +360,10 @@ const avisoPuerto = ref<{ puerto: number; texto: string } | null>(null);
 async function cargarCarpeta(): Promise<void> {
   carpeta.value = await api()
     .primerosPasos.carpeta()
-    .catch(() => null);
+    .catch((e: unknown) => {
+      errorPaso.value = mensajeDeError(e);
+      return null;
+    });
   if (carpeta.value?.vigilada) vigilar.value = true;
 }
 
@@ -363,12 +372,32 @@ const serviciosServidor = computed<ServicioPrimerosPasos[]>(() =>
   servidorWeb.value === 'apache' ? ['nginx', 'apache'] : ['nginx'],
 );
 
+/**
+ * Lo que falta por instalar. Si no se puede leer se dice y se ofrece reintentar: una lista vacía se
+ * tomaría por «ya está todo» y el paso seguiría sin instalar nada.
+ */
+async function leerPlan(servicios: ServicioPrimerosPasos[]): Promise<ElementoPlan[] | null> {
+  errorPaso.value = null;
+  try {
+    return await api().primerosPasos.plan(servicios);
+  } catch (e) {
+    errorPaso.value = mensajeDeError(e);
+    return null;
+  }
+}
+async function reintentarPaso(): Promise<void> {
+  errorPaso.value = null;
+  if (!carpeta.value) await cargarCarpeta();
+  const p = PASOS[actual.value];
+  if (p === 'servidor') await cargarPlanServidor();
+  if (p === 'stack') await cargarPlanStack();
+  if (p === 'sitio') await cargarPlanSitio();
+}
+
 async function cargarPlanServidor(): Promise<void> {
   planServidor.value = null;
   const pedido = serviciosServidor.value;
-  const r = await api()
-    .primerosPasos.plan(pedido)
-    .catch(() => []);
+  const r = await leerPlan(pedido);
   if (pedido === serviciosServidor.value) planServidor.value = r;
 }
 watch(servidorWeb, () => {
@@ -449,10 +478,14 @@ function confirmar(titulo: string, contenido: string, aceptar: string): Promise<
 const carpetaLista = ref<string | null>(null);
 async function prepararCarpeta(): Promise<string | null> {
   const c = carpeta.value;
+  errorPaso.value = null;
   if (!c) return null;
   const ruta = await api()
     .primerosPasos.prepararCarpeta(c.ruta, vigilar.value, true)
-    .catch(() => null);
+    .catch((e: unknown) => {
+      errorPaso.value = mensajeDeError(e);
+      return null;
+    });
   if (ruta) {
     if (carpetaLista.value !== ruta) anotar(t.final.cambio.carpeta(ruta));
     carpetaLista.value = ruta;
@@ -488,9 +521,7 @@ const TODO_STACK: ServicioPrimerosPasos[] = [
 ];
 async function cargarPlanStack(): Promise<void> {
   if (planStack.value) return;
-  planStack.value = await api()
-    .primerosPasos.plan(TODO_STACK)
-    .catch(() => []);
+  planStack.value = await leerPlan(TODO_STACK);
 }
 const elementoDe = (s: string): ElementoPlan | undefined =>
   planStack.value?.find((e) => e.servicio === s);
@@ -540,7 +571,12 @@ async function instalarAutoridad(): Promise<boolean> {
   if (confiarFirefox.value) {
     await api()
       .confianza.firefox(true, true)
-      .then(() => anotar(t.final.cambio.firefox))
+      .then((perfiles) => {
+        // Firefox abierto o sin perfiles: no se da por hecho lo que no se hizo.
+        if (perfiles.some((x) => x.ok)) anotar(t.final.cambio.firefox);
+        const mal = perfiles.find((x) => !x.ok);
+        if (mal) errorCa.value = mensajeDeError({ codigo: mal.codigo ?? 'firefox.error' });
+      })
       .catch((e: unknown) => (errorCa.value = mensajeDeError(e)));
   }
   if (confiarNode.value) {
@@ -596,7 +632,6 @@ function reiniciarSitio(): void {
   fallido.value = null;
   sitioCreado.value = null;
   avisoDeshacer.value = null;
-  comprobacion.value = null;
 }
 
 const defSitio = computed(() => SITIOS.find((s) => s.id === opcionSitio.value) ?? null);
@@ -617,9 +652,7 @@ async function cargarPlanSitio(): Promise<void> {
     return;
   }
   planSitio.value = null;
-  const r = await api()
-    .primerosPasos.plan(d.requisitos)
-    .catch(() => []);
+  const r = await leerPlan(d.requisitos);
   if (defSitio.value === d) planSitio.value = r;
 }
 watch(opcionSitio, () => {
@@ -686,78 +719,6 @@ function irAMiCarpeta(): void {
   cerrar();
   solicitudes.agregarCarpeta = true;
   void router.push({ name: 'proyectos' });
-}
-
-/* ───────────── Final: comprobación y resumen ───────────── */
-
-const comprobacion = ref<ComprobacionSitio | null>(null);
-const comprobando = ref(false);
-const arreglando = ref<string | null>(null);
-
-async function comprobar(): Promise<void> {
-  const s = sitioCreado.value;
-  if (!s) return;
-  comprobando.value = true;
-  try {
-    comprobacion.value = await api().primerosPasos.comprobarSitio(s.id);
-  } catch {
-    comprobacion.value = null;
-  } finally {
-    comprobando.value = false;
-  }
-}
-
-const textoBloqueo = (b: BloqueoSitio): string => {
-  switch (b.tipo) {
-    case 'servicio_apagado':
-      return t.final.bloqueos.servicio(nombreDe(b.servicio));
-    case 'puerto':
-      return t.final.bloqueos.puerto(b.puerto, b.programa);
-    case 'ca':
-      return t.final.bloqueos.ca;
-    case 'no_responde':
-      return t.final.bloqueos.noResponde(b.puerto);
-    case 'falta_version':
-      return textos.r19.abre.faltaVersion(nombreDe(b.servicio), b.pide);
-    case 'respuesta':
-      return textoRespuesta(b);
-  }
-};
-const claveBloqueo = (b: BloqueoSitio): string =>
-  b.tipo === 'servicio_apagado'
-    ? `s-${b.servicio}`
-    : b.tipo === 'puerto'
-      ? `p-${b.puerto}`
-      : b.tipo;
-
-/** El arreglo de cada bloqueo, siempre con su confirmación. */
-async function arreglar(b: BloqueoSitio): Promise<void> {
-  arreglando.value = claveBloqueo(b);
-  try {
-    if (b.tipo === 'servicio_apagado') {
-      const n = nombreDe(b.servicio);
-      if (await confirmar(t.final.encenderTitulo(n), t.final.encenderTexto, t.final.encender)) {
-        await api()
-          .servicios.iniciar(b.servicio)
-          .catch(() => undefined);
-      }
-    } else if (b.tipo === 'puerto') {
-      await usarOtroPuerto(b.puerto);
-    } else if (b.tipo === 'ca') {
-      await instalarAutoridad();
-    }
-  } finally {
-    arreglando.value = null;
-  }
-  await comprobar();
-}
-
-async function abrirSitio(): Promise<void> {
-  const url = comprobacion.value?.url;
-  if (url)
-    await api()
-      .sistema.abrirUrl(url)
-      .catch(() => undefined);
 }
 
 function verRecorrido(): void {
@@ -979,6 +940,14 @@ const tituloPaso = computed(() => {
           :texto="t.yaHecho"
           class="ya-hecho"
           data-ya-hecho
+        />
+        <ErrorConAyuda
+          v-if="errorPaso"
+          :mensaje="errorPaso"
+          :herramienta="tituloPaso"
+          reintentar
+          data-error-paso
+          @reintentar="reintentarPaso"
         />
 
         <!-- 0 · Bienvenida -->
@@ -1346,46 +1315,7 @@ const tituloPaso = computed(() => {
         <!-- Final -->
         <section v-else data-paso="final" class="paso">
           <template v-if="sitioCreado">
-            <p v-if="comprobando" class="nota" aria-live="polite">
-              <NSpin :size="14" /> {{ t.final.comprobando }}
-            </p>
-            <template v-else-if="comprobacion">
-              <div v-if="comprobacion.bloqueos.length === 0" class="exito" data-sitio-ok>
-                <NIcon :size="18"><Checkmark /></NIcon>
-                <span>{{ t.final.ok(comprobacion.url) }}</span>
-                <NButton size="small" type="primary" ghost @click="abrirSitio">{{
-                  t.final.abrir
-                }}</NButton>
-              </div>
-              <div v-else class="bloqueos" data-bloqueos>
-                <p class="texto">{{ t.final.bloqueado }}</p>
-                <div
-                  v-for="b in comprobacion.bloqueos"
-                  :key="claveBloqueo(b)"
-                  class="aviso con-accion"
-                  :data-bloqueo="b.tipo"
-                >
-                  <span>{{ textoBloqueo(b) }}</span>
-                  <NButton
-                    v-if="b.tipo !== 'no_responde' && b.tipo !== 'respuesta'"
-                    size="small"
-                    ghost
-                    :loading="arreglando === claveBloqueo(b)"
-                    @click="arreglar(b)"
-                    >{{
-                      b.tipo === 'servicio_apagado'
-                        ? t.final.encender
-                        : b.tipo === 'puerto'
-                          ? t.servidor.usarOtroPuerto
-                          : t.https.instalar
-                    }}</NButton
-                  >
-                  <NButton v-else size="small" type="info" ghost @click="comprobar">{{
-                    t.final.comprobar
-                  }}</NButton>
-                </div>
-              </div>
-            </template>
+            <AperturaSitio :sitio-id="sitioCreado.id" @ir="cerrar" />
           </template>
           <p v-else class="nota">{{ t.final.sinSitio }}</p>
           <ProgresoIaAuto />

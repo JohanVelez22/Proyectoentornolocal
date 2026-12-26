@@ -201,6 +201,7 @@ const marcar = (ids: string[] | null): Promise<void> =>
             </NButton>
             <NButton
               v-if="github.sinLeer > 0"
+              type="success"
               size="small"
               ghost
               data-testid="novedades-marcar-todo"

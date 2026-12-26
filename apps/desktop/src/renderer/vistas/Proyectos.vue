@@ -133,6 +133,7 @@ const envDe = ref<Sitio | null>(null);
 const comprobandoDe = ref<Sitio | null>(null);
 /** Proyecto que se está revisando por completo (null: cerrado). */
 const revisandoDe = ref<Sitio | null>(null);
+const seccionRevisar = ref<'funcionamiento' | 'seguridad' | 'recorridos' | undefined>();
 /** Variables propuestas (Reverb) que el gestor de .env carga y enseña en su vista previa. */
 const propuestaEnv = ref<Record<string, string> | null>(null);
 
@@ -224,8 +225,10 @@ watch(
     if (p.accion === 'editar') editar(s);
     else if (p.accion === 'preparar') revisarReceta(s);
     else if (p.accion === 'env') envDe.value = s;
-    else if (p.accion === 'revisar') revisandoDe.value = s;
-    else if (p.accion === 'comprobar') comprobandoDe.value = s;
+    else if (p.accion === 'revisar') {
+      seccionRevisar.value = p.seccion;
+      revisandoDe.value = s;
+    } else if (p.accion === 'comprobar') comprobandoDe.value = s;
     else registros.value = s;
   },
   { immediate: true },
@@ -412,7 +415,8 @@ onMounted(() => {
     <AsistenteReceta :objetivo="asistente" @cerrar="asistente = null" @aplicado="alAplicar" />
     <DialogoRevisarProyecto
       :sitio="revisandoDe"
-      @cerrar="revisandoDe = null"
+      :inicial="seccionRevisar"
+      @cerrar="((revisandoDe = null), (seccionRevisar = undefined))"
       @ver-registros="(x: Sitio) => (registros = x)"
     />
     <RegistrosProyecto :sitio="registros" @cerrar="registros = null" />

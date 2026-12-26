@@ -180,10 +180,27 @@ export function botonesPrincipales(r: TemaResuelto): Record<string, string> {
 }
 
 /**
- * Color de los botones de salida (Cancelar, Cerrar, Volver, Descartar): un turquesa tranquilo que no
- * es ninguno de los colores de acción (verde, azul, ámbar, rojo) ni el acento del tema (23-dic, pedido
- * del usuario: «un color afín a su función, no solo gris»). Si el acento del tema ya es de esa gama,
- * pasa a un rosa suave. Llega a 4,6:1 sobre la tarjeta en los 31 temas.
+ * Color vivo de los botones sin relleno ni borde (`quaternary`: Detener, Registros…). Naive los pinta
+ * con el color de relleno del tipo, que desde `botonesPrincipales` es un tinte oscuro: el rojo de
+ * «Detener» casi no se veía (25-dic). Son los mismos tonos que los botones con contorno. Van en variables que usa `estilos.css` sobre los que llevan
+ * `--wc-sin-relleno` de fondo.
+ */
+export function variablesSinRelleno(r: TemaResuelto): Record<string, string> {
+  return {
+    '--wc-sin-relleno': 'transparent',
+    '--wc-vivo-primary': asegurar(r.primario, [tarjetaSolida(r)], 4.5, r.oscuro),
+    '--wc-vivo-info': azulLegible(r),
+    '--wc-vivo-success': r.textoEstado.ok,
+    '--wc-vivo-warning': r.textoEstado.aviso,
+    '--wc-vivo-error': r.textoEstado.error,
+  };
+}
+
+/**
+ * Color de los botones de salida (Cancelar, Cerrar, Volver, Descartar): naranja, que se entiende como
+ * «salir de aquí» (25-dic, pedido del usuario: el turquesa de antes no decía nada de la acción). Está
+ * entre el ámbar de «cambiar» y el rojo de «quitar», sin ser ninguno de los dos. Si el acento del tema
+ * ya es de esa gama, se aparta: a un coral o a un naranja más claro. Llega a 4,6:1 sobre la tarjeta en los 31 temas.
  */
 export function colorSalida(r: TemaResuelto): string {
   const distancia = (a: number, b: number): number => {
@@ -191,8 +208,9 @@ export function colorSalida(r: TemaResuelto): string {
     return Math.min(d, 360 - d);
   };
   const [hAcento, sAcento] = aHsl(r.primario);
-  const tono = sAcento > 0.15 && distancia(hAcento, 180) < 40 ? 325 : 180;
-  const base = deHsl(tono, 0.62, r.oscuro ? 0.62 : 0.32);
+  const lejos = (t: number): number => (sAcento > 0.15 ? distancia(hAcento, t) : 180);
+  const tono = [20, 352, 28].find((t) => lejos(t) >= 24) ?? (lejos(352) > lejos(28) ? 352 : 28);
+  const base = deHsl(tono, r.oscuro ? 0.9 : 0.8, r.oscuro ? 0.66 : 0.36);
   return asegurar(base, [tarjetaSolida(r)], 4.6, r.oscuro);
 }
 
@@ -406,6 +424,8 @@ export function temaDe(
     Button: {
       ...bordeBoton,
       paddingMedium: '0 10px',
+      // Marca para `estilos.css`: así se reconocen los `quaternary` (ver `variablesSinRelleno`).
+      colorQuaternary: 'var(--wc-sin-relleno)',
       ...botonesPrincipales(r),
       ...textoBotonesSinRelleno(r),
       ...botonesNeutros(r),
@@ -532,6 +552,7 @@ export function variablesDe(
     '--wc-borde': r.borde,
     '--wc-borde-control': r.bordeControl,
     // Botones de solo icono (`.wc-boton-herramienta`): neutros en todos los temas.
+    ...variablesSinRelleno(r),
     '--wc-boton-icono': r.texto2,
     '--wc-boton-icono-borde': bordeDeCampo(r),
     '--wc-texto-principal': r.texto,

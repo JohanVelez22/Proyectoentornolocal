@@ -19,6 +19,7 @@ import { r23Es } from './r23';
 import { r24Es } from './r24';
 import { r25Es } from './r25';
 import { r26Es } from './r26';
+import { r27Es } from './r27';
 import { trasladoEs } from './traslado/es';
 import { p10Es } from './p10/es';
 import { p4vozEs } from './p4voz/es';
@@ -8108,6 +8109,11 @@ export const es = {
       disco_desgaste: 'Desgaste del {desgaste} % (umbral: {umbral} %).',
       disco_temperatura: 'Temperatura de {temperatura} °C (límite: {limite} °C).',
       disco_corregidos: 'Los errores de lectura corregidos subieron ({cantidad} en total).',
+      disco_repuesto:
+        'El repuesto disponible del NVMe bajó a {repuesto} % (el fabricante da la alarma en {umbralRepuesto} %).',
+      disco_medio: 'El disco NVMe registra {medio} errores de medio e integridad de datos.',
+      disco_nvme:
+        'El disco NVMe activó su propio aviso crítico (repuesto bajo, temperatura, fiabilidad degradada o solo lectura).',
       vcredist_ausente: 'No está instalado Microsoft Visual C++ 2015-2022 (x64).',
       firewall_no_comprobado:
         'No se pudieron leer las reglas del cortafuegos (puede hacer falta administrador).',
@@ -12635,6 +12641,7 @@ export const es = {
   r24: r24Es,
   r25: r25Es,
   r26: r26Es,
+  r27: r27Es,
   traslado: trasladoEs,
   p10: p10Es,
   p4voz: p4vozEs,

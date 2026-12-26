@@ -18,6 +18,8 @@ import {
   ID_SESION,
   LIMITES_TERMINAL,
   METODOS_AUTH_SSH,
+  PANTALLAS_ESCRITORIO,
+  PROTOCOLOS_CONEXION,
   PROTOCOLOS_TERMINAL,
   idSecretoAsciinema,
   mismaIdentidad,
@@ -35,6 +37,7 @@ export interface ContextoTerminalRemota {
   elegidas: RutasElegidas;
   secretos: Pick<AlmacenSecretos, 'guardar' | 'leer' | 'borrar' | 'hay' | 'disponible'>;
   elegirArchivo(extensiones?: string[]): Promise<string | null>;
+  elegirArchivos(): Promise<string[]>;
   guardarArchivo(nombreSugerido?: string, extensiones?: string[]): Promise<string | null>;
   abrirUrl(url: string): Promise<void>;
   version(): Promise<string>;
@@ -107,7 +110,8 @@ function rutaElegida(s: ContextoTerminalRemota, v: unknown): string {
 /** Host guardado de la configuración (sin secretos), sin su id. */
 function entradaHost(v: unknown): Omit<HostGuardado, 'id'> & { id: string | null } {
   const o = objeto(v, 'host');
-  const protocolo = de(o['protocolo'], PROTOCOLOS_TERMINAL, 'protocolo');
+  const protocolo = de(o['protocolo'], PROTOCOLOS_CONEXION, 'protocolo');
+  const grupo = textoOpcional(o['grupo'], 40, 'grupo')?.trim();
   return {
     id: o['id'] === undefined || o['id'] === null ? null : idHost(o['id']),
     nombre: texto(o['nombre'], 64, 'nombre'),
@@ -120,6 +124,13 @@ function entradaHost(v: unknown): Omit<HostGuardado, 'id'> & { id: string | null
     agente: de(o['agente'] ?? 'openssh', AGENTES_SSH, 'agente'),
     recordarContrasena: o['recordarContrasena'] === true,
     keepalive: o['keepalive'] !== false,
+    ...(grupo ? { grupo } : {}),
+    ...(protocolo === 'rdp'
+      ? {
+          pantalla: de(o['pantalla'] ?? 'completa', PANTALLAS_ESCRITORIO, 'pantalla'),
+          administrar: o['administrar'] === true,
+        }
+      : {}),
   };
 }
 
@@ -265,6 +276,84 @@ export const MANEJADORES_TERMINAL_REMOTA = {
     }
     return r;
   },
+  /**
+   * Abre el Escritorio remoto del sistema. La contraseña recordada sale del almacén cifrado y solo
+   * para el servidor, puerto y usuario con los que se guardó; nunca vuelve a la ventana.
+   */
+  'terminalRemota.abrirEscritorio': async (n, s, o, sec) => {
+    const op = objeto(o, 'conexión');
+    const se = sec === undefined ? {} : objeto(sec, 'secretos');
+    const hostId = op['hostId'] == null ? null : idHost(op['hostId']);
+    const datos = {
+      protocolo: 'rdp' as const,
+      auth: 'contrasena' as const,
+      host: texto(op['host'], 255, 'servidor'),
+      puerto: entero(op['puerto'], 1, 65535, 'puerto'),
+      usuario: textoOpcional(op['usuario'], 64, 'usuario'),
+      pantalla: de(op['pantalla'] ?? 'completa', PANTALLAS_ESCRITORIO, 'pantalla'),
+      administrar: op['administrar'] === true,
+    };
+    let contrasena = textoOpcional(se['contrasena'], 1024, 'contraseña');
+    const usar = se['usarGuardada'] === true;
+    const recordar = se['recordar'] === true;
+    let h: HostGuardado | null = null;
+    if (usar || recordar) {
+      if (!hostId) throw noCoincide();
+      h = await n.terminalRemota.host(hostId);
+      if (!mismaIdentidad(h, datos)) throw noCoincide();
+      if (!contrasena && usar && s.secretos.hay(`ssh:${hostId}`)) {
+        contrasena = await s.secretos.leer(`ssh:${hostId}`);
+      }
+    }
+    if (recordar && contrasena && !s.secretos.disponible()) throw sinCifrado();
+    const r = await n.terminalRemota.abrirEscritorio(datos, contrasena);
+    if (recordar && h && contrasena) {
+      await s.secretos.guardar(`ssh:${h.id}`, contrasena);
+      if (!h.recordarContrasena) {
+        await n.terminalRemota.guardarHost({ ...h, recordarContrasena: true });
+      }
+    }
+    return r;
+  },
+  'terminalRemota.archivos': (n, _s, id, ruta) =>
+    n.terminalRemota.listarArchivos(idSesion(id), textoOpcional(ruta, 4096, 'ruta')),
+  'terminalRemota.crearCarpeta': (n, _s, id, carpeta, nombre) =>
+    n.terminalRemota.crearCarpeta(
+      idSesion(id),
+      texto(carpeta, 4096, 'carpeta'),
+      texto(nombre, 255, 'nombre'),
+    ),
+  'terminalRemota.renombrarArchivo': (n, _s, id, ruta, nombre) =>
+    n.terminalRemota.renombrarArchivo(
+      idSesion(id),
+      texto(ruta, 4096, 'ruta'),
+      texto(nombre, 255, 'nombre'),
+    ),
+  'terminalRemota.borrarArchivo': (n, _s, id, ruta, conf) =>
+    n.terminalRemota.borrarArchivo(idSesion(id), texto(ruta, 4096, 'ruta'), confirmado(conf)),
+  /** El destino sale de «Guardar como»; null si se cancela. */
+  'terminalRemota.bajarArchivo': async (n, s, id, ruta) => {
+    const sesion = idSesion(id);
+    const origen = texto(ruta, 4096, 'ruta');
+    const nombre = origen.split('/').pop() || 'archivo';
+    // eslint-disable-next-line no-control-regex -- caracteres que Windows no admite en un nombre.
+    const destino = await s.guardarArchivo(nombre.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_'));
+    return destino ? n.terminalRemota.bajarArchivo(sesion, origen, destino) : null;
+  },
+  'terminalRemota.elegirSubida': async (_n, s) => {
+    const rutas = await s.elegirArchivos();
+    for (const r of rutas) s.elegidas.registrar(r, 'subir');
+    return rutas;
+  },
+  'terminalRemota.subirArchivo': (n, s, id, local, carpeta, reemplazar) =>
+    n.terminalRemota.subirArchivo(
+      idSesion(id),
+      s.elegidas.exigir(local, 'archivo', 'subir'),
+      texto(carpeta, 4096, 'carpeta'),
+      reemplazar === true,
+    ),
+  'terminalRemota.cancelarTransferencia': (n, _s, id) =>
+    n.terminalRemota.cancelarTransferencia(idSesion(id)),
   'terminalRemota.hayContrasena': (_n, s, id) => s.secretos.hay(`ssh:${idHost(id)}`),
   'terminalRemota.olvidarContrasena': async (n, s, id) => {
     const host = idHost(id);

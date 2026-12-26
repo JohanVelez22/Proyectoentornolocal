@@ -94,10 +94,12 @@ describe('LM Studio en Modelos locales', () => {
     const s = q(el, 'ia-lmstudio')!;
     expect(q(el, 'ia-lmstudio-estado')!.textContent).toContain(diccionarios.es.estado.encendido);
     expect(s.textContent).toContain('qwen2.5-7b-instruct');
-    // Las mismas etiquetas que en Ollama, con su nombre escrito (17-dic).
+    // Las mismas etiquetas que en Ollama: el emoji, con su nombre en la ayuda (25-dic).
     const capacidades = diccionarios.es.capacidadesModelo.nombres;
-    expect(s.textContent).toContain(capacidades.herramientas);
-    expect(s.textContent).toContain(capacidades.embeddings);
+    const ayuda = (c: string): string =>
+      s.querySelector(`[data-capacidad="${c}"]`)?.getAttribute('aria-label') ?? '';
+    expect(ayuda('herramientas')).toContain(capacidades.herramientas);
+    expect(ayuda('embeddings')).toContain(capacidades.embeddings);
     expect(s.textContent).toContain(tl.local);
     expect(s.textContent).toContain(tl.soloLectura);
     // Solo lectura: ni descargar ni borrar modelos de LM Studio.

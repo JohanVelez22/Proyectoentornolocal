@@ -12,6 +12,7 @@ import {
   FolderOutline,
   MoonOutline,
   SearchOutline,
+  Sparkles,
   SunnyOutline,
 } from '@vicons/ionicons5';
 import EstadoVacio from '../EstadoVacio.vue';
@@ -22,6 +23,7 @@ import IconoArchivo from './IconoArchivo.vue';
 import IrAArchivo from './IrAArchivo.vue';
 import {
   NAlert,
+  NBadge,
   NButton,
   NCheckbox,
   NIcon,
@@ -32,6 +34,7 @@ import {
 } from 'naive-ui';
 import {
   computed,
+  defineAsyncComponent,
   markRaw,
   nextTick,
   onBeforeUnmount,
@@ -319,6 +322,8 @@ function cambioDesde(id: string, enviado: EditorState['doc']): boolean {
 
 /** Muestra una pestaña en el editor (guardando antes el estado de la que estaba). */
 async function activar(id: string): Promise<void> {
+  centro.value = 'codigo';
+  if (await refrescarSiHaceFalta(id)) return;
   if (id === activaId.value) {
     vista.value?.focus();
     return;
@@ -956,6 +961,8 @@ const PREFS_PANEL = 'wolfcore.editorCodigo.panel';
 const ANCHO_MIN = 180;
 const ANCHO_MAX = 520;
 const carpeta = ref<string | null>(null);
+/** El proyecto de esa carpeta (null si se eligió con el diálogo). */
+const proyecto = ref<string | null>(null);
 const verOcultas = ref(false);
 const irAArchivo = ref(false);
 /** Para «Ir a archivo» sin carpeta: las pestañas abiertas y los recientes, sin repetir. */
@@ -989,6 +996,7 @@ async function elegirCarpeta(): Promise<void> {
     const r = await api().editorCodigo.elegirCarpeta();
     if (r) {
       carpeta.value = r;
+      proyecto.value = null;
       verPanel.value = true;
     }
   } catch (e) {
@@ -999,6 +1007,7 @@ async function elegirCarpeta(): Promise<void> {
 async function abrirCarpetaProyecto(id: string): Promise<void> {
   try {
     carpeta.value = await api().editorCodigo.carpetaProyecto(id);
+    proyecto.value = id;
     verPanel.value = true;
   } catch (e) {
     notificarError(e);
@@ -1024,6 +1033,104 @@ async function abrirDesdeArbol(ruta: string): Promise<void> {
   }
 }
 
+/* ───── La IA al lado (como en Cursor o Antigravity): se abre cuando se necesita ───── */
+const EditarIa = defineAsyncComponent(() => import('./EditarIa.vue'));
+const ti = textos.r27.editorIa;
+const PREF_IA = 'wolfcore.editorCodigo.ia';
+const verIa = ref(false);
+/** Una vez abierta sigue viva al ocultarla: esconder el panel no corta lo que está haciendo. */
+const iaMontada = ref(false);
+const panelIa = ref<{
+  citar: (ruta: string, desde: number, hasta: number) => void;
+  enfocar: () => void;
+} | null>(null);
+const huecoCambios = ref<HTMLElement | null>(null);
+/** Qué se ve en el centro: el código o los cambios que propone la IA. */
+const centro = ref<'codigo' | 'ia'>('codigo');
+const cambiosIa = ref({ total: 0, pendientes: 0 });
+function mostrarIa(si: boolean): void {
+  verIa.value = si;
+  if (si) iaMontada.value = true;
+  try {
+    localStorage.setItem(PREF_IA, si ? '1' : '0');
+  } catch {
+    // Sin almacenamiento: la próxima vez empieza cerrada.
+  }
+}
+/** La ruta dentro de la carpeta abierta, como la nombra la IA (con `/`); null si está fuera. */
+function relativa(ruta: string | null): string | null {
+  const raiz = carpeta.value?.replace(/[\\/]+$/, '');
+  if (!raiz || !ruta || !mismaRuta(ruta.slice(0, raiz.length), raiz)) return null;
+  const resto = ruta.slice(raiz.length);
+  return /^[\\/]./.test(resto) ? resto.slice(1).replaceAll('\\', '/') : null;
+}
+const archivoIa = computed(() => (proyecto.value ? relativa(activa.value?.ruta ?? null) : null));
+const sinGuardarIa = computed(() =>
+  proyecto.value
+    ? pestanas.value.filter((p) => p.modificado && relativa(p.ruta)).map((p) => p.nombre)
+    : [],
+);
+/** Ctrl+L: abre la IA; con unas líneas seleccionadas, pregunta por ellas. */
+function preguntarIa(): void {
+  mostrarIa(true);
+  const v = vista.value;
+  const sel = v?.state.selection.main;
+  const ruta = archivoIa.value;
+  const lineas =
+    v && sel && ruta && !sel.empty
+      ? [v.state.doc.lineAt(sel.from).number, v.state.doc.lineAt(sel.to).number]
+      : null;
+  let intentos = 0;
+  const hacer = (): void => {
+    if (panelIa.value) {
+      if (ruta && lineas) panelIa.value.citar(ruta, lineas[0]!, lineas[1]!);
+      else panelIa.value.enfocar();
+    } else if (intentos++ < 40) setTimeout(hacer, 50);
+  };
+  void nextTick(hacer);
+}
+function alProyectoIa(id: string, aMano: boolean): void {
+  // Una carpeta abierta a mano no se cambia sola; si la persona elige otro proyecto, sí.
+  if (id !== proyecto.value && (aMano || !carpeta.value || proyecto.value))
+    void abrirCarpetaProyecto(id);
+}
+function alCambiosIa(total: number, quedan: number): void {
+  const antes = cambiosIa.value.total;
+  cambiosIa.value = { total, pendientes: quedan };
+  if (total > 0 && antes === 0) centro.value = 'ia';
+  if (total === 0) verCodigo();
+}
+/** Pestañas cuyo archivo escribió la IA: se vuelven a leer al ir a ellas (si no tienen nada sin guardar). */
+const viejas = new Set<string>();
+function alEscribirIa(): void {
+  for (const p of pestanas.value) if (!p.modificado && relativa(p.ruta)) viejas.add(p.id);
+  // El que está a la vista se pone al día ya: no se deja leer ni guardar el texto de antes.
+  if (centro.value === 'codigo') verCodigo();
+}
+async function refrescarSiHaceFalta(id: string): Promise<boolean> {
+  const p = pestanas.value.find((q) => q.id === id);
+  if (!viejas.delete(id) || !p?.ruta || p.modificado) return false;
+  await abrirRuta(p.ruta, false, p.archivo?.riesgos, p.id);
+  return true;
+}
+function verCodigo(): void {
+  centro.value = 'codigo';
+  if (activaId.value) void refrescarSiHaceFalta(activaId.value);
+}
+function abrirDeIa(ruta: string): void {
+  const raiz = carpeta.value;
+  if (!raiz) return;
+  const sep = raiz.includes('\\') ? '\\' : '/';
+  void abrirDesdeArbol(raiz.replace(/[\\/]+$/, '') + sep + ruta.replaceAll('/', sep));
+}
+onMounted(() => {
+  try {
+    if (localStorage.getItem(PREF_IA) === '1') mostrarIa(true);
+  } catch {
+    // Sin almacenamiento: cerrada.
+  }
+});
+
 const migas = computed(() => {
   const p = activa.value;
   if (!p) return [];
@@ -1039,6 +1146,14 @@ function pestanaVecina(paso: 1 | -1): void {
   if (destino) void activar(destino.id);
 }
 
+/** Ctrl+L se atiende antes que CodeMirror, que lo usa para otra cosa. */
+function alAtajoIa(ev: KeyboardEvent): void {
+  if (!(ev.ctrlKey || ev.metaKey) || ev.altKey || ev.shiftKey || ev.key.toLowerCase() !== 'l')
+    return;
+  ev.preventDefault();
+  ev.stopPropagation();
+  preguntarIa();
+}
 /** Atajos del editor entero (también con el foco en el árbol o en las pestañas). */
 function alTecladoEditor(ev: KeyboardEvent): void {
   if (!(ev.ctrlKey || ev.metaKey) || ev.altKey) return;
@@ -1160,7 +1275,13 @@ watch(host, (h) => {
 
 <template>
   <!-- Zona de arrastre propia: los archivos que se sueltan se abren como pestañas. -->
-  <div ref="raizHerr" class="herr editor" data-zona-arrastre @keydown="alTecladoEditor">
+  <div
+    ref="raizHerr"
+    class="herr editor"
+    data-zona-arrastre
+    @keydown.capture="alAtajoIa"
+    @keydown="alTecladoEditor"
+  >
     <p class="herr-tenue">{{ t.intro(MAX_MB) }}</p>
 
     <div class="herr-fila">
@@ -1168,6 +1289,7 @@ watch(host, (h) => {
         size="small"
         ghost
         :type="verPanel ? 'primary' : 'default'"
+        :class="{ 'wc-boton-herramienta': !verPanel }"
         :aria-pressed="verPanel"
         :aria-label="verPanel ? ide.ocultarPanel : ide.mostrarPanel"
         :title="`${verPanel ? ide.ocultarPanel : ide.mostrarPanel} (Ctrl+B)`"
@@ -1229,6 +1351,20 @@ watch(host, (h) => {
         <template #icon><NIcon :component="SearchOutline" /></template>
         {{ ide.irAArchivo }}
       </NButton>
+      <NButton
+        size="small"
+        ghost
+        :type="verIa ? 'primary' : 'default'"
+        :class="{ 'wc-boton-herramienta': !verIa }"
+        :aria-pressed="verIa"
+        :title="`${verIa ? ti.ocultar : ti.mostrar} (Ctrl+L)`"
+        :aria-label="verIa ? ti.ocultar : ti.mostrar"
+        data-panel-ia
+        @click="mostrarIa(!verIa)"
+      >
+        <template #icon><NIcon :component="Sparkles" /></template>
+        {{ ti.ia }}
+      </NButton>
       <Desplegable
         :value="null"
         size="small"
@@ -1259,6 +1395,7 @@ watch(host, (h) => {
         size="small"
         ghost
         :type="ajusteLinea ? 'primary' : 'default'"
+        :class="{ 'wc-boton-herramienta': !ajusteLinea }"
         :aria-pressed="ajusteLinea"
         @click="alternarAjuste"
       >
@@ -1268,6 +1405,7 @@ watch(host, (h) => {
         size="small"
         ghost
         :type="verMinimapa ? 'primary' : 'default'"
+        :class="{ 'wc-boton-herramienta': !verMinimapa }"
         :aria-pressed="verMinimapa"
         @click="verMinimapa = !verMinimapa"
       >
@@ -1277,6 +1415,7 @@ watch(host, (h) => {
         size="small"
         ghost
         :type="temaPropio === 'app' ? 'default' : 'primary'"
+        :class="{ 'wc-boton-herramienta': temaPropio === 'app' }"
         :title="x.temaEditor.ayuda"
         data-tema-editor
         @click="alternarTemaEditor"
@@ -1295,8 +1434,16 @@ watch(host, (h) => {
       </NButton>
       <!-- Los tres de la letra van juntos: al estrecharse la ventana no se parten en dos filas. -->
       <div class="grupo-zoom">
-        <NButton size="small" ghost :aria-label="x.zoomMenos" @click="cambiarZoom(-1)">A−</NButton>
         <NButton
+          class="wc-boton-herramienta"
+          size="small"
+          ghost
+          :aria-label="x.zoomMenos"
+          @click="cambiarZoom(-1)"
+          >A−</NButton
+        >
+        <NButton
+          class="wc-boton-herramienta"
           size="small"
           ghost
           :aria-label="x.zoomRestablecer"
@@ -1305,7 +1452,14 @@ watch(host, (h) => {
         >
           {{ tamanoFuente }} px
         </NButton>
-        <NButton size="small" ghost :aria-label="x.zoomMas" @click="cambiarZoom(1)">A+</NButton>
+        <NButton
+          class="wc-boton-herramienta"
+          size="small"
+          ghost
+          :aria-label="x.zoomMas"
+          @click="cambiarZoom(1)"
+          >A+</NButton
+        >
       </div>
     </div>
 
@@ -1564,7 +1718,7 @@ watch(host, (h) => {
     <div
       ref="marcoIde"
       class="ide"
-      :class="{ 'con-panel': verPanel }"
+      :class="{ 'con-panel': verPanel, 'con-ia': verIa }"
       :style="{
         '--ancho-panel': `${anchoPanel}px`,
         ...(altoIde ? { height: `${altoIde}px` } : {}),
@@ -1579,7 +1733,7 @@ watch(host, (h) => {
         @abrir="abrirDesdeArbol"
         @elegir-carpeta="elegirCarpeta"
         @abrir-proyecto="abrirCarpetaProyecto"
-        @cerrar="carpeta = null"
+        @cerrar="((carpeta = null), (proyecto = null))"
       />
       <div
         v-if="verPanel"
@@ -1600,15 +1754,34 @@ watch(host, (h) => {
 
       <div class="columna">
         <!-- Pestañas de los archivos abiertos -->
-        <div v-if="pestanas.length" class="pestanas" role="tablist" :aria-label="x.pestanas">
+        <div
+          v-if="pestanas.length || cambiosIa.total"
+          class="pestanas"
+          role="tablist"
+          :aria-label="x.pestanas"
+        >
+          <button
+            v-if="iaMontada && cambiosIa.total"
+            type="button"
+            class="pestana de-ia"
+            :class="{ activa: centro === 'ia' }"
+            role="tab"
+            :aria-selected="centro === 'ia'"
+            data-pestana-ia
+            @click="centro = 'ia'"
+          >
+            <NIcon aria-hidden="true"><Sparkles /></NIcon>
+            <span class="nombre-pestana">{{ ti.cambios }}</span>
+            <NBadge v-if="cambiosIa.pendientes" :value="cambiosIa.pendientes" type="warning" />
+          </button>
           <div
             v-for="p in pestanas"
             :key="p.id"
             class="pestana"
-            :class="{ activa: p.id === activaId, modificada: p.modificado }"
+            :class="{ activa: p.id === activaId && centro === 'codigo', modificada: p.modificado }"
             role="tab"
             tabindex="0"
-            :aria-selected="p.id === activaId"
+            :aria-selected="p.id === activaId && centro === 'codigo'"
             :data-pestana="p.id"
             :title="p.ruta ?? p.nombre"
             @click="activar(p.id)"
@@ -1647,7 +1820,7 @@ watch(host, (h) => {
         </div>
 
         <!-- Migas: dónde está el archivo dentro de la carpeta abierta. -->
-        <nav v-if="activa" class="migas" :aria-label="ide.migas">
+        <nav v-if="activa" v-show="centro === 'codigo'" class="migas" :aria-label="ide.migas">
           <ol>
             <li
               v-for="(m, i) in migas"
@@ -1668,7 +1841,7 @@ watch(host, (h) => {
 
         <!-- Estado vacío ilustrado como el de las demás pantallas. -->
         <EstadoVacio
-          v-if="!pestanas.length && !pendiente"
+          v-if="!pestanas.length && !pendiente && centro === 'codigo'"
           class="vacio"
           :icono="DocumentTextOutline"
           :titulo="t.vacio"
@@ -1676,7 +1849,7 @@ watch(host, (h) => {
         />
 
         <div
-          v-show="pestanas.length"
+          v-show="pestanas.length && centro === 'codigo'"
           class="area"
           :class="{ soltando: arrastrando }"
           :style="coloresMinimapa"
@@ -1689,8 +1862,11 @@ watch(host, (h) => {
           <MinimapaCodigo v-if="verMinimapa && activa" :vista="vista" :version="version" />
         </div>
 
+        <!-- Los cambios que propone la IA, en verde y rojo, donde va el código. -->
+        <div v-if="iaMontada" v-show="centro === 'ia'" ref="huecoCambios" class="hueco-ia"></div>
+
         <!-- Barra de estado -->
-        <div v-if="activa" class="estado" role="status">
+        <div v-if="activa" v-show="centro === 'codigo'" class="estado" role="status">
           <Desplegable
             :value="activa.lenguaje"
             size="tiny"
@@ -1734,6 +1910,20 @@ watch(host, (h) => {
           @abrir-carpeta="elegirCarpeta"
         />
       </div>
+      <aside v-if="iaMontada" v-show="verIa" class="panel-ia" :aria-label="ti.ia">
+        <EditarIa
+          ref="panelIa"
+          integrado
+          :hueco="huecoCambios"
+          :proyecto="proyecto"
+          :archivo="archivoIa"
+          :sin-guardar="sinGuardarIa"
+          @proyecto="alProyectoIa"
+          @cambios="alCambiosIa"
+          @escrito="alEscribirIa"
+          @abrir="abrirDeIa"
+        />
+      </aside>
     </div>
     <p v-if="arrastrando" class="herr-tenue">{{ x.soltar }}</p>
     <p class="herr-tenue">
@@ -1788,6 +1978,49 @@ watch(host, (h) => {
 }
 .ide.con-panel {
   grid-template-columns: var(--ancho-panel) 5px minmax(0, 1fr);
+}
+.ide.con-ia {
+  grid-template-columns: minmax(0, 1fr) var(--ancho-ia);
+}
+.ide.con-panel.con-ia {
+  grid-template-columns: var(--ancho-panel) 5px minmax(0, 1fr) var(--ancho-ia);
+}
+.ide {
+  --ancho-ia: clamp(280px, 30%, 400px);
+}
+.panel-ia {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  padding: var(--wc-esp-3);
+  border-inline-start: 1px solid var(--wc-borde-suave);
+}
+.hueco-ia {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--wc-esp-3);
+  overflow: auto;
+}
+.hueco-ia > :deep(.derecha) {
+  flex: 1;
+}
+.pestana.de-ia {
+  border-block: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+/* Sin sitio para tres columnas: la IA ocupa el lugar del explorador. */
+@media (max-width: 1080px) {
+  .ide.con-panel.con-ia {
+    grid-template-columns: minmax(0, 1fr) var(--ancho-ia);
+  }
+  .ide.con-ia > .panel-arbol,
+  .ide.con-ia > .divisor {
+    display: none;
+  }
 }
 .panel-arbol {
   min-height: 0;

@@ -298,7 +298,7 @@ function cerrar(): void {
           >
             {{ textos.acciones.reintentar }}
           </NButton>
-          <NButton size="small" type="primary" :disabled="corriendo" @click="cerrar">
+          <NButton size="small" ghost :disabled="corriendo" @click="cerrar">
             {{ textos.acciones.cerrar }}
           </NButton>
         </template>

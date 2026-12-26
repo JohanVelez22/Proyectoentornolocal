@@ -43,7 +43,7 @@ async function cargar(): Promise<void> {
   try {
     eventos.value = await fuente().eventos();
   } catch {
-    eventos.value = [];
+    // Se conserva lo que ya se veía: un fallo al leer no es «no hay eventos». Vuelve a leer en 5 s.
   }
 }
 

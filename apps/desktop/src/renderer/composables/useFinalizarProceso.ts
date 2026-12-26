@@ -1,6 +1,7 @@
 import { useDialog, useMessage, useNotification } from 'naive-ui';
 import { h } from 'vue';
 import { api } from '../api';
+import NotaPermiso from '../componentes/comun/NotaPermiso.vue';
 import { textos } from '../i18n';
 import { mensajeDeError } from '../utilidades/errores';
 
@@ -66,6 +67,7 @@ export function useFinalizarProceso() {
             parrafo(ta.denegadoTexto(p.nombre, p.pid)),
             elevable ? parrafo(ta.denegadoAdmin) : null,
             parrafo(ta.denegadoAlternativas),
+            elevable ? h(NotaPermiso) : null,
           ]),
         positiveText: elevable ? ta.finalizarAdmin : textos.acciones.cerrar,
         ...(elevable ? { negativeText: textos.acciones.cancelar } : {}),

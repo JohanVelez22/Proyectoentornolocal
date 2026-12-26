@@ -1,10 +1,22 @@
 <script setup lang="ts">
+import { Ellipse } from '@vicons/ionicons5';
 import BotonPedirAyuda from '../../comun/BotonPedirAyuda.vue';
+import ArchivosRemotos from './ArchivosRemotos.vue';
 /**
  * Una pestaña de la terminal remota: barra (estado, grabar, buscar, copiar, pegar, reconectar,
  * cerrar), la terminal xterm y los avisos fijos (Telnet sin cifrar, huella cambiada, errores).
  */
-import { NAlert, NButton, NCheckbox, NInput, NModal, NTag, useDialog, useMessage } from 'naive-ui';
+import {
+  NAlert,
+  NButton,
+  NCheckbox,
+  NInput,
+  NModal,
+  NTag,
+  useDialog,
+  useMessage,
+  NIcon,
+} from 'naive-ui';
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import type { ResumenGrabacion } from '@pel/core';
 import { api } from '../../../api';
@@ -33,6 +45,8 @@ const contenedor = ref<HTMLElement | null>(null);
 const sesion = computed(() => sesionPorClave(props.clave));
 const error = ref<string | null>(null);
 
+/** Panel de archivos del servidor junto a la terminal (solo SSH). */
+const archivos = ref(false);
 const busqueda = reactive({ visible: false, texto: '' });
 const grabar = reactive({ visible: false, entrada: false });
 const resultado = reactive({
@@ -268,9 +282,22 @@ function cerrar(): void {
       </NTag>
       <span class="destino herr-mono">{{ destino }}</span>
       <NTag v-if="sesion.grabando" size="small" type="error" round data-testid="tr-grabando">
-        ● {{ t.grabando }}
+        <NIcon class="wc-icono-texto" aria-hidden="true"><Ellipse /></NIcon> {{ t.grabando }}
       </NTag>
       <span class="hueco" />
+      <NButton
+        v-if="sesion.protocolo === 'ssh'"
+        size="small"
+        type="primary"
+        :ghost="!archivos"
+        :aria-pressed="archivos"
+        :disabled="sesion.fase !== 'conectado'"
+        :title="sesion.fase === 'conectado' ? undefined : t.fases[sesion.fase]"
+        data-testid="tr-ver-archivos"
+        @click="archivos = !archivos"
+      >
+        {{ textos.r27.conexion.archivos.boton }}
+      </NButton>
       <NButton
         v-if="!sesion.grabando"
         size="small"
@@ -392,7 +419,14 @@ function cerrar(): void {
       <NButton type="primary" ghost size="small" @click="buscar(true)">{{ t.siguiente }}</NButton>
     </div>
 
-    <div ref="contenedor" class="terminal" data-testid="tr-terminal" />
+    <div class="cuerpo" :class="{ dividido: archivos && sesion.fase === 'conectado' }">
+      <div ref="contenedor" class="terminal" data-testid="tr-terminal" />
+      <ArchivosRemotos
+        v-if="archivos && sesion.id && sesion.fase === 'conectado'"
+        :key="sesion.id"
+        :sesion="sesion.id"
+      />
+    </div>
     <TraducirExplicar v-if="seleccion" :texto="seleccion" size="small" />
     <p class="herr-tenue">{{ t.atajos }}</p>
 
@@ -553,6 +587,16 @@ function cerrar(): void {
 }
 .hueco {
   flex: 1;
+}
+.cuerpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--wc-esp-3);
+}
+@media (min-width: 1100px) {
+  .cuerpo.dividido {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
 }
 .terminal {
   height: 460px;

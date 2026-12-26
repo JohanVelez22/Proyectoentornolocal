@@ -75,10 +75,15 @@ export function nombreDeUrl(url: string): string {
   return limpio.split(/[\\/:]/).pop() ?? '';
 }
 
-/** Destino por defecto del clon: `<base>\<nombre>`. */
+/** `<base><separador><nombre>` con el separador del sistema de `base` (`/` en Linux y macOS). */
+export function dentroDe(base: string, nombre: string): string {
+  const sep = base.startsWith('/') ? '/' : '\\';
+  return `${base.replace(/[\\/]+$/, '')}${sep}${nombre}`;
+}
+
+/** Destino por defecto del clon: la carpeta de proyectos y el nombre. */
 export function destinoPorDefecto(nombre: string, base: string | null = null): string {
-  const b = (base?.trim() || CARPETA_PROYECTOS).replace(/[\\/]+$/, '');
-  return nombre ? `${b}\\${nombre}` : '';
+  return nombre ? dentroDe(base?.trim() || CARPETA_PROYECTOS, nombre) : '';
 }
 
 /** Remoto que se guarda con el sitio: owner/name pasa a la URL de GitHub; lo demás, tal cual. */

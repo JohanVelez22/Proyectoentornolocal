@@ -568,6 +568,35 @@ export const r21Nl: TextosR21 = {
     'copias.nube_red':
       'Kon de cloud niet bereiken. Controleer de internetverbinding en probeer het opnieuw.',
     'copias.nube_fallo': 'De cloud gaf een fout terug. Probeer het over enkele minuten opnieuw.',
+    'copias.nube_sin_respuesta':
+      'Het inloggen in de browser is niet binnen 5 minuten voltooid. Druk opnieuw op Verbinden en geef toestemming op de pagina die opent.',
+    'ia.bloqueada':
+      'De aanbieder heeft het antwoord geblokkeerd met zijn inhoudsfilters. Formuleer het verzoek anders of gebruik een ander model.',
+    'escritorio.sin_cliente':
+      'Er is geen programma voor Extern bureaublad op deze computer. Installeer op Linux FreeRDP of Remmina; installeer op de Mac ‘Windows App’ uit de App Store. Klik daarna opnieuw op Verbinden.',
+    'escritorio.no_abrio':
+      'Extern bureaublad sloot meteen: controleer de gebruiker en het wachtwoord, en of die gebruiker zich via Extern bureaublad mag aanmelden.',
+    'sftp.nombre_invalido':
+      'Die naam is niet geldig op de server: gebruik geen schuine strepen en laat hem niet leeg.',
+    'sftp.cancelado': 'De overdracht is geannuleerd.',
+    'sftp.no_existe': 'Dat staat niet meer op de server: lees de map opnieuw.',
+    'sftp.sin_permiso':
+      'Uw gebruiker heeft daar op de server geen toestemming voor. Probeer het in uw persoonlijke map of meld u aan als een andere gebruiker.',
+    'sftp.disco_lleno':
+      'Er is geen ruimte meer op de schijf: maak ruimte vrij en probeer het opnieuw.',
+    'sftp.fallo':
+      'De server kon de bewerking niet voltooien. Lees de map opnieuw en probeer het nog eens.',
+    'sftp.solo_archivos':
+      'Alleen losse bestanden kunnen worden geüpload en gedownload. Comprimeer de map om die in zijn geheel over te zetten.',
+    'sftp.ya_existe': 'Er staat al iets met de naam ‘{nombre}’ op de server: kies een andere naam.',
+    'sftp.no_reemplazable':
+      '‘{nombre}’ is een map op de server en kan niet door een bestand worden vervangen.',
+    'sftp.carpeta_no_vacia': 'De map is niet leeg: verwijder eerst wat erin staat.',
+    'sftp.no_disponible':
+      'Deze server laat zijn bestanden niet via SSH zien (SFTP uitgeschakeld). De terminal blijft werken.',
+    'sftp.ocupado': 'Er is al een overdracht bezig: wacht tot die klaar is of annuleer die.',
+    'proyectos.destino_no_elegido':
+      'Kloon in uw projectmap of in een map die u kiest met “Map kiezen”.',
     'copias.nube_cancelada': 'Inloggen is geannuleerd.',
     'copias.nube_carpeta':
       'De naam van de cloudmap is ongeldig: gebruik letters, cijfers, spaties, punten, streepjes of haakjes.',

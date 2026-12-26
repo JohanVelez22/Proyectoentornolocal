@@ -3973,6 +3973,11 @@ export const koExtra: TextosParciales = {
       disco_desgaste: '마모도 {desgaste}%(기준: {umbral}%).',
       disco_temperatura: '온도 {temperatura} °C(한계: {limite} °C).',
       disco_corregidos: '수정된 읽기 오류가 늘었습니다(총 {cantidad}건).',
+      disco_repuesto:
+        'NVMe의 사용 가능한 예비 공간이 {repuesto} %로 줄었습니다(제조사 경고 기준 {umbralRepuesto} %).',
+      disco_medio: '이 NVMe 드라이브에 미디어 및 데이터 무결성 오류가 {medio}건 기록되어 있습니다.',
+      disco_nvme:
+        '이 NVMe 드라이브가 자체 심각 경고를 발생시켰습니다(예비 공간 부족, 온도, 신뢰성 저하 또는 읽기 전용).',
       texto: '{texto}',
       puerto_dueno: '포트 {puerto}: {proceso}(PID {pid})',
       puerto_dueno_exe: '포트 {puerto}: {proceso}(PID {pid}) — {ejecutable}',

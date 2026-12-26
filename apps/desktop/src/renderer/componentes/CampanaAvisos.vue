@@ -21,9 +21,9 @@ const etiqueta = computed(() =>
 <template>
   <NBadge :value="cuenta" :max="99" :show="cuenta > 0" :offset="[-4, 4]">
     <NButton
-      quaternary
-      circle
+      ghost
       size="small"
+      class="wc-boton-herramienta wc-boton-cabecera"
       :aria-label="etiqueta"
       :title="etiqueta"
       @click="emit('abrir')"

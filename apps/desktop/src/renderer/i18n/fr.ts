@@ -26,6 +26,7 @@ import { r23Fr } from './r23';
 import { r24Fr } from './r24';
 import { r25Fr } from './r25';
 import { r26Fr } from './r26';
+import { r27Fr } from './r27';
 import { trasladoFr } from './traslado/fr';
 import { p10Fr } from './p10/fr';
 import { p4vozFr } from './p4voz/fr';
@@ -8321,6 +8322,12 @@ export const fr: Textos = {
       disco_desgaste: 'Usure de {desgaste} % (seuil : {umbral} %).',
       disco_temperatura: 'Température de {temperatura} °C (limite : {limite} °C).',
       disco_corregidos: 'Les erreurs de lecture corrigées ont augmenté ({cantidad} au total).',
+      disco_repuesto:
+        "La réserve disponible du NVMe est tombée à {repuesto} % (l'alarme du fabricant est à {umbralRepuesto} %).",
+      disco_medio:
+        "Le disque NVMe enregistre {medio} erreurs de support et d'intégrité des données.",
+      disco_nvme:
+        'Le disque NVMe a déclenché sa propre alerte critique (réserve faible, température, fiabilité dégradée ou lecture seule).',
       vcredist_ausente: 'Microsoft Visual C++ 2015-2022 (x64) n’est pas installé.',
       firewall_no_comprobado:
         'Les règles du pare-feu n’ont pas pu être lues (les droits d’administrateur peuvent être requis).',
@@ -12937,6 +12944,7 @@ export const fr: Textos = {
   r24: r24Fr,
   r25: r25Fr,
   r26: r26Fr,
+  r27: r27Fr,
   traslado: trasladoFr,
   p10: p10Fr,
   p4voz: p4vozFr,

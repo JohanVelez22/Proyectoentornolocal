@@ -17,6 +17,7 @@ import { textos } from '../../i18n';
 import { COMANDOS_HOME_A_PRO } from '../../utilidades/comandosEdicion';
 import { esHomeUnIdioma, lineaVersionWindows } from '../../utilidades/versionWindows';
 import RegistroPasos from './RegistroPasos.vue';
+import NotaPermiso from '../comun/NotaPermiso.vue';
 
 /**
  * Home a Pro (G3s): lee la edición de Windows (solo lectura) y, si es Home, explica ANTES de
@@ -453,6 +454,7 @@ async function cambiar(): Promise<void> {
       @update:show="(v: boolean) => !v && (dialogoPunto = false)"
     >
       <p>{{ t.puntoDlgTexto }}</p>
+      <NotaPermiso />
       <template #footer>
         <div class="edw-botones">
           <NButton ghost data-testid="edw-punto-cancelar" @click="dialogoPunto = false">{{
@@ -485,6 +487,7 @@ async function cambiar(): Promise<void> {
       </ol>
       <p class="herr-tenue">{{ t.dlgClave }}</p>
       <p>{{ t.dlgReinicio }}</p>
+      <NotaPermiso class="edw-aviso" />
       <NCheckbox v-model:checked="entiende" data-testid="edw-entiendo">{{
         t.dlgEntiendo
       }}</NCheckbox>

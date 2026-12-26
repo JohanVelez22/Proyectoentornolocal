@@ -1272,6 +1272,7 @@ const textoSinMotor = computed(() =>
           <NButton
             v-for="n in basesConInstantaneas"
             :key="n"
+            type="primary"
             size="small"
             ghost
             :disabled="ocupadaBd"

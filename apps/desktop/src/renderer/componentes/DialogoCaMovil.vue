@@ -162,7 +162,7 @@ onBeforeUnmount(() => {
     </div>
     <template #footer>
       <div class="pie">
-        <NButton type="primary" @click="emit('update:show', false)">
+        <NButton ghost @click="emit('update:show', false)">
           {{ textos.acciones.cerrar }}
         </NButton>
       </div>

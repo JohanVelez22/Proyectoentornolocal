@@ -545,6 +545,32 @@ export const r21Tr: TextosR21 = {
       'Bulutunuzda yedek için yer yok. Yer açın veya daha az yedek saklayın.',
     'copias.nube_red': 'Buluta bağlanılamadı. İnternet bağlantısını kontrol edip yeniden deneyin.',
     'copias.nube_fallo': 'Bulut bir hata döndürdü. Birkaç dakika sonra yeniden deneyin.',
+    'copias.nube_sin_respuesta':
+      'Tarayıcıda oturum açma 5 dakika içinde tamamlanmadı. Yeniden Bağlan’a basın ve açılan sayfada izni kabul edin.',
+    'ia.bloqueada':
+      'Sağlayıcı, içerik filtreleriyle yanıtı engelledi. İsteği farklı yazın veya başka bir model kullanın.',
+    'escritorio.sin_cliente':
+      "Bu bilgisayarda Uzak Masaüstü programı yok. Linux'ta FreeRDP veya Remmina'yı, Mac'te App Store'dan “Windows App”i kurun. Ardından yeniden Bağlan'a basın.",
+    'escritorio.no_abrio':
+      'Uzak Masaüstü hemen kapandı: kullanıcı adını ve parolayı, ayrıca bu kullanıcının Uzak Masaüstü ile girebildiğini denetleyin.',
+    'sftp.nombre_invalido':
+      'Bu ad sunucuda geçerli değil: eğik çizgi kullanmayın ve boş bırakmayın.',
+    'sftp.cancelado': 'Aktarım iptal edildi.',
+    'sftp.no_existe': 'Bu artık sunucuda yok: klasörü yeniden okuyun.',
+    'sftp.sin_permiso':
+      'Kullanıcınızın sunucuda buna izni yok. Kişisel klasörünüzde deneyin veya başka bir kullanıcıyla girin.',
+    'sftp.disco_lleno': 'Diskte yer kalmadı: yer açıp yeniden deneyin.',
+    'sftp.fallo': 'Sunucu işlemi tamamlayamadı. Klasörü yeniden okuyup tekrar deneyin.',
+    'sftp.solo_archivos':
+      'Yalnızca tek tek dosyalar aktarılabilir. Tümünü aktarmak için klasörü sıkıştırın.',
+    'sftp.ya_existe': 'Sunucuda “{nombre}” adında bir şey zaten var: başka bir ad seçin.',
+    'sftp.no_reemplazable': '“{nombre}” sunucuda bir klasör ve bir dosyayla değiştirilemez.',
+    'sftp.carpeta_no_vacia': 'Klasör boş değil: önce içindekileri silin.',
+    'sftp.no_disponible':
+      'Bu sunucu dosyalarını SSH üzerinden göstermiyor (SFTP kapalı). Terminal çalışmaya devam eder.',
+    'sftp.ocupado': 'Zaten süren bir aktarım var: bitmesini bekleyin veya iptal edin.',
+    'proyectos.destino_no_elegido':
+      'Proje klasörünüze veya “Klasör seç” ile seçtiğiniz bir klasöre klonlayın.',
     'copias.nube_cancelada': 'Oturum açma iptal edildi.',
     'copias.nube_carpeta':
       'Bulut klasörünün adı geçersiz: harf, rakam, boşluk, nokta, kısa çizgi veya parantez kullanın.',

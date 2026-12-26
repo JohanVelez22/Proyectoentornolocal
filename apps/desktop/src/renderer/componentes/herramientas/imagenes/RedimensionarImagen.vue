@@ -247,7 +247,7 @@ onBeforeUnmount(() => senal?.abort());
     </p>
 
     <div class="herr-fila">
-      <NButton ghost :loading="ocupado('elegirLote')" @click="elegirLote">{{
+      <NButton type="primary" ghost :loading="ocupado('elegirLote')" @click="elegirLote">{{
         t.elegirLote
       }}</NButton>
       <span v-if="lote.length" class="herr-tenue">{{ t.loteElegidas(lote.length) }}</span>

@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import AsistentePrimerosPasos from '../src/renderer/componentes/AsistentePrimerosPasos.vue';
 import { solicitudes } from '../src/renderer/composables/solicitudes';
 import { usePreferencias } from '../src/renderer/stores/preferencias';
-import { diccionarios } from '../src/renderer/i18n';
+import { diccionarios, textos } from '../src/renderer/i18n';
 import { anchoVisual } from './ayudas-i18n';
 
 /**
@@ -343,7 +343,7 @@ describe('Asistente de primeros pasos: flujo', () => {
     await esperar();
     expect(pasoActual()).toBe('final');
     expect(api.primerosPasos.comprobarSitio).toHaveBeenCalledWith('s1');
-    expect(q('[data-sitio-ok]')?.textContent).toContain('https://hola.test/');
+    expect(q('[data-proyecto-listo]')?.textContent).toContain('https://hola.test/');
     expect(q('[data-cambios]')?.textContent).toContain('hola.test');
     await clic('[data-ver-recorrido]');
     expect(solicitudes.asistente).toBe(true);
@@ -351,7 +351,7 @@ describe('Asistente de primeros pasos: flujo', () => {
     solicitudes.asistente = false;
   });
 
-  it('un bloqueo final se explica y su arreglo pide confirmación', async () => {
+  it('un bloqueo final se explica, se arregla con un clic y siempre ofrece «Reparar todo»', async () => {
     const api = apiFalsa({ estado: estadoBase({ ca: { creada: true, instalada: true } }) });
     api.primerosPasos.comprobarSitio.mockResolvedValueOnce({
       url: 'https://hola.test/',
@@ -366,10 +366,61 @@ describe('Asistente de primeros pasos: flujo', () => {
     await clic('[data-principal]');
     await esperar();
     expect(q('[data-bloqueo="servicio_apagado"]')?.textContent).toContain('Nginx');
+    expect(q('[data-reparar]')).not.toBeNull();
     await clic('[data-bloqueo="servicio_apagado"] button');
-    expect(api.servicios.iniciar).not.toHaveBeenCalled();
-    await aceptarDialogo();
     expect(api.servicios.iniciar).toHaveBeenCalledWith('nginx');
+  });
+});
+
+describe('Primeros pasos: nadie se queda sin salida', () => {
+  it('si no se puede leer qué falta, lo dice y deja reintentar (no lo da por instalado)', async () => {
+    const api = apiFalsa();
+    api.primerosPasos.plan.mockRejectedValueOnce(new Error('sin catálogo'));
+    await montar();
+    await clic('[data-principal]');
+    await clic('[data-principal]');
+    await esperar();
+    expect(pasoActual()).toBe('servidor');
+    expect(q('[data-error-paso]')?.textContent).toContain('sin catálogo');
+    expect(q<HTMLButtonElement>('[data-principal]')!.disabled).toBe(true);
+    const reintentar = [...q('[data-error-paso]')!.querySelectorAll('button')].find((b) =>
+      b.textContent!.includes(textos.acciones.reintentar),
+    )!;
+    reintentar.click();
+    await esperar();
+    expect(q('[data-error-paso]')).toBeNull();
+    expect(q<HTMLButtonElement>('[data-principal]')!.disabled).toBe(false);
+  });
+
+  it('si la carpeta de proyectos no se puede crear, explica por qué', async () => {
+    const api = apiFalsa();
+    api.primerosPasos.prepararCarpeta.mockRejectedValueOnce(new Error('sin permiso'));
+    await montar();
+    await clic('[data-principal]');
+    await clic('[data-principal]');
+    await esperar();
+    await clic('[data-principal]');
+    await esperar();
+    expect(pasoActual()).toBe('servidor');
+    expect(q('[data-error-paso]')?.textContent).toContain('sin permiso');
+  });
+
+  it('cerrar a mitad de una instalación y volver sigue en ella, sin botones bloqueados', async () => {
+    let terminar = (): void => undefined;
+    apiFalsa({ instalar: () => new Promise<void>((r) => (terminar = r)) });
+    await montar();
+    await clic('[data-principal]');
+    await clic('[data-principal]');
+    await esperar();
+    await clic('[data-principal]');
+    solicitudes.primerosPasos = false;
+    await esperar();
+    solicitudes.primerosPasos = true;
+    await esperar();
+    expect(pasoActual()).toBe('servidor');
+    terminar();
+    await esperar();
+    expect(pasoActual()).toBe('stack');
   });
 });
 

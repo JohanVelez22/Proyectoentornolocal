@@ -554,6 +554,34 @@ export const r21En: TextosR21 = {
       'Your cloud has no room for the backup. Free up space or keep fewer backups.',
     'copias.nube_red': 'Could not reach the cloud. Check the internet connection and try again.',
     'copias.nube_fallo': 'The cloud replied with an error. Try again in a few minutes.',
+    'copias.nube_sin_respuesta':
+      'Sign-in was not finished in the browser within 5 minutes. Press Connect again and accept the permission on the page that opens.',
+    'ia.bloqueada':
+      'The provider blocked the answer with its content filters. Word the request differently or use another model.',
+    'escritorio.sin_cliente':
+      'There is no Remote Desktop program on this computer. On Linux install FreeRDP or Remmina; on Mac install “Windows App” from the App Store. Then press Connect again.',
+    'escritorio.no_abrio':
+      'Remote Desktop closed right away: check the user name and password, and that this user may sign in through Remote Desktop.',
+    'sftp.nombre_invalido':
+      'That name is not valid on the server: do not use slashes or leave it empty.',
+    'sftp.cancelado': 'The transfer was canceled.',
+    'sftp.no_existe': 'That is no longer on the server: read the folder again.',
+    'sftp.sin_permiso':
+      'Your user does not have permission for that on the server. Try your home folder or sign in as another user.',
+    'sftp.disco_lleno': 'There is no space left on the disk: free some space and try again.',
+    'sftp.fallo': 'The server could not complete the operation. Read the folder again and retry.',
+    'sftp.solo_archivos':
+      'Only single files can be uploaded and downloaded. Compress the folder to transfer all of it.',
+    'sftp.ya_existe':
+      'There is already something called “{nombre}” on the server: choose another name.',
+    'sftp.no_reemplazable':
+      '“{nombre}” is a folder on the server and cannot be replaced by a file.',
+    'sftp.carpeta_no_vacia': 'The folder is not empty: delete what is inside first.',
+    'sftp.no_disponible':
+      'This server does not let you see its files over SSH (SFTP is off). The terminal keeps working.',
+    'sftp.ocupado': 'A transfer is already in progress: wait for it to finish or cancel it.',
+    'proyectos.destino_no_elegido':
+      'Clone inside your projects folder or one you pick with “Choose folder”.',
     'copias.nube_cancelada': 'Sign-in was cancelled.',
     'copias.nube_carpeta':
       'The cloud folder name is not valid: use letters, numbers, spaces, dots, hyphens or parentheses.',

@@ -5,9 +5,9 @@ const plural = (n: number, uno: string, varios: string): string =>
 
 export const terminalRemotaFr: TextosTerminalRemota = {
   lista: {
-    nombre: 'Terminal distant (SSH et Telnet)',
+    nombre: 'Connexion à distance (SSH, bureau et fichiers)',
     descripcion:
-      'Connectez-vous à un serveur en SSH (ou Telnet) comme avec PuTTY : plusieurs onglets, empreinte vérifiée, enregistrement .cast et lecteur.',
+      'Connectez-vous à un serveur ou VPS avec son IP, un utilisateur et un mot de passe : terminal SSH, fichiers du serveur et bureau Windows, avec vos serveurs enregistrés par groupes.',
   },
   codigos: {
     'terminal.host_invalido': 'Le serveur n’est pas un nom ou une adresse IP valide.',
@@ -86,7 +86,6 @@ export const terminalRemotaFr: TextosTerminalRemota = {
     contrasenaAyuda:
       'Il sert pour cette connexion et n’est pas enregistré, sauf si vous cochez « Mémoriser ».',
     recordar: 'Mémoriser le mot de passe sur cet ordinateur (chiffré)',
-    recordarSoloGuardado: 'Pour mémoriser le mot de passe, enregistrez d’abord le serveur.',
     contrasenaGuardada: 'Un mot de passe est mémorisé pour ce serveur.',
     olvidarContrasena: 'Oublier le mot de passe',
     contrasenaOlvidada: 'Mot de passe oublié',

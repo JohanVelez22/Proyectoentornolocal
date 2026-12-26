@@ -243,7 +243,12 @@ function elegirAMano(): void {
 
 /* ───────────── 4. Descargar ───────────── */
 
-const descargando = ref(false);
+const bajando = ref(false);
+/** La bajada en marcha de un modelo de la guía, también si se empezó antes de cerrarla y reabrirla. */
+const enMarcha = computed(
+  () => pendientes.value.find((m) => estadoFila(m) === 'descargando')?.nombre ?? null,
+);
+const descargando = computed(() => bajando.value || enMarcha.value !== null);
 const errorDescarga = ref(false);
 let cancelada = false;
 const enCurso = ref<string | null>(null);
@@ -279,7 +284,7 @@ async function descargar(): Promise<void> {
   if (lista.length === 0) return;
   cancelada = false;
   errorDescarga.value = false;
-  descargando.value = true;
+  bajando.value = true;
   cola.value = lista;
   try {
     // De uno en uno, con el `pull` de Ollama que ya usa IA › Local (el avance llega al almacén).
@@ -297,14 +302,14 @@ async function descargar(): Promise<void> {
     }
   } finally {
     enCurso.value = null;
-    descargando.value = false;
+    bajando.value = false;
     await comprobar();
   }
 }
 
 async function cancelarDescarga(): Promise<void> {
   cancelada = true;
-  const n = enCurso.value;
+  const n = enCurso.value ?? enMarcha.value;
   if (n) await ejecutar('cancelar', () => ia.cancelar(n));
 }
 
@@ -666,7 +671,7 @@ function reintentar(id: string): void {
                 {{ t.elegir.confirmar }}
               </NButton>
             </BotonConMotivo>
-            <NButton ghost data-testid="ia-guia-a-mano" @click="elegirAMano">
+            <NButton type="info" ghost data-testid="ia-guia-a-mano" @click="elegirAMano">
               {{ t.elegir.aMano }}
             </NButton>
           </div>

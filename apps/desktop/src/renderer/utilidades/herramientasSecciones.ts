@@ -170,7 +170,7 @@ export const CLAVES_TECNICAS: Readonly<Record<string, string>> = {
   textoAVoz: 'tts',
   miRed: 'ping ip lan wifi',
   puertos: 'tcp udp pid netstat',
-  terminalRemota: 'ssh sftp',
+  terminalRemota: 'ssh sftp rdp vps remmina putty mstsc',
   compartir: 'ftp',
   tiempo: 'unix epoch timestamp utc iso',
   certificados: 'ssl tls https ca',

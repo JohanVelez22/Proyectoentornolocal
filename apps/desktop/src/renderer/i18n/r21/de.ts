@@ -577,6 +577,37 @@ export const r21De: TextosR21 = {
       'Die Cloud ist nicht erreichbar. Prüfen Sie die Internetverbindung und versuchen Sie es erneut.',
     'copias.nube_fallo':
       'Die Cloud hat mit einem Fehler geantwortet. Versuchen Sie es in einigen Minuten erneut.',
+    'copias.nube_sin_respuesta':
+      'Die Anmeldung im Browser wurde nicht innerhalb von 5 Minuten abgeschlossen. Klicken Sie erneut auf Verbinden und erlauben Sie den Zugriff auf der geöffneten Seite.',
+    'ia.bloqueada':
+      'Der Anbieter hat die Antwort mit seinen Inhaltsfiltern blockiert. Formulieren Sie die Anfrage anders oder verwenden Sie ein anderes Modell.',
+    'escritorio.sin_cliente':
+      'Auf diesem Computer gibt es kein Remotedesktop-Programm. Installieren Sie unter Linux FreeRDP oder Remmina, auf dem Mac „Windows App“ aus dem App Store. Klicken Sie danach erneut auf Verbinden.',
+    'escritorio.no_abrio':
+      'Remotedesktop hat sich sofort geschlossen: Prüfen Sie Benutzer und Passwort und ob sich dieser Benutzer per Remotedesktop anmelden darf.',
+    'sftp.nombre_invalido':
+      'Dieser Name ist auf dem Server nicht gültig: keine Schrägstriche, nicht leer lassen.',
+    'sftp.cancelado': 'Die Übertragung wurde abgebrochen.',
+    'sftp.no_existe': 'Das ist nicht mehr auf dem Server: Lesen Sie den Ordner neu ein.',
+    'sftp.sin_permiso':
+      'Ihr Benutzer hat auf dem Server keine Berechtigung dafür. Versuchen Sie es in Ihrem persönlichen Ordner oder mit einem anderen Benutzer.',
+    'sftp.disco_lleno':
+      'Auf dem Datenträger ist kein Platz mehr: Schaffen Sie Platz und versuchen Sie es erneut.',
+    'sftp.fallo':
+      'Der Server konnte den Vorgang nicht abschließen. Lesen Sie den Ordner neu ein und versuchen Sie es noch einmal.',
+    'sftp.solo_archivos':
+      'Es lassen sich nur einzelne Dateien übertragen. Komprimieren Sie den Ordner, um ihn ganz zu übertragen.',
+    'sftp.ya_existe':
+      'Auf dem Server gibt es bereits etwas namens „{nombre}“: Wählen Sie einen anderen Namen.',
+    'sftp.no_reemplazable':
+      '„{nombre}“ ist auf dem Server ein Ordner und kann nicht durch eine Datei ersetzt werden.',
+    'sftp.carpeta_no_vacia': 'Der Ordner ist nicht leer: Löschen Sie zuerst seinen Inhalt.',
+    'sftp.no_disponible':
+      'Dieser Server zeigt seine Dateien nicht über SSH (SFTP deaktiviert). Das Terminal funktioniert weiter.',
+    'sftp.ocupado':
+      'Es läuft bereits eine Übertragung: Warten Sie das Ende ab oder brechen Sie sie ab.',
+    'proyectos.destino_no_elegido':
+      'Klonen Sie in Ihren Projektordner oder in einen, den Sie über „Ordner wählen“ auswählen.',
     'copias.nube_cancelada': 'Die Anmeldung wurde abgebrochen.',
     'copias.nube_carpeta':
       'Der Name des Cloud-Ordners ist ungültig: Verwenden Sie Buchstaben, Ziffern, Leerzeichen, Punkte, Bindestriche oder Klammern.',

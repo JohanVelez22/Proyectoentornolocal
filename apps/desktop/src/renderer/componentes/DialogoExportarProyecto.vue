@@ -304,9 +304,7 @@ function cerrar(): void {
 
     <template #footer>
       <div class="pie">
-        <NButton v-if="resultado" type="primary" @click="cerrar">{{
-          textos.acciones.cerrar
-        }}</NButton>
+        <NButton v-if="resultado" ghost @click="cerrar">{{ textos.acciones.cerrar }}</NButton>
         <template v-else>
           <NButton
             ghost

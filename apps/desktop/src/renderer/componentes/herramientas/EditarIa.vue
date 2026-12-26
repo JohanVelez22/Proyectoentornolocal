@@ -41,6 +41,7 @@ import { routerKey } from 'vue-router';
 import type {
   AsistenteDisponible,
   CambioAgente,
+  OrigenArreglo,
   DecisionAgente,
   EstadoChat,
   EventoAgente,
@@ -89,6 +90,31 @@ import SelectorModeloIa from '../SelectorModeloIa.vue';
  * rojo y verde, con el proyecto funcionando al lado. Aquí no se escribe nada: lo hace el núcleo, y
  * solo lo que se acepta.
  */
+const props = withDefaults(
+  defineProps<{
+    /** Dentro del editor de código: la charla en su panel y los cambios donde va el código. */
+    integrado?: boolean;
+    /** El hueco del editor donde se ven los cambios. */
+    hueco?: HTMLElement | null;
+    /** El proyecto de la carpeta abierta en el editor. */
+    proyecto?: string | null;
+    /** El archivo que se está viendo, relativo al proyecto. */
+    archivo?: string | null;
+    /** Archivos abiertos con cambios sin guardar. */
+    sinGuardar?: string[];
+  }>(),
+  { integrado: false, hueco: null, proyecto: null, archivo: null, sinGuardar: () => [] },
+);
+const emit = defineEmits<{
+  /** Otro proyecto: `aMano` si lo eligió la persona en la lista. */
+  proyecto: [id: string, aMano: boolean];
+  /** Hay algo que revisar (o cambió cuánto queda). */
+  cambios: [total: number, pendientes: number];
+  /** Se escribió en el proyecto: lo abierto en el editor puede ser viejo. */
+  escrito: [];
+  abrir: [ruta: string];
+}>();
+const ti = textos.r27.editorIa;
 const t = textos.r19.editarIa;
 const tr = textos.p8.revisionIa;
 const sitios = useSitios();
@@ -145,6 +171,8 @@ const opcionesAsistente = computed(() =>
 );
 const hayAsistente = computed(() => asistentes.value.some((a) => a.instalado));
 
+/** Con qué modelo se trabaja se sabe cuando termina la primera carga. */
+let motoresListos: Promise<void> = Promise.resolve();
 async function cargarMotores(): Promise<void> {
   const [e, a] = await Promise.all([
     api()
@@ -195,6 +223,56 @@ const sale = computed(() => {
   return false;
 });
 const avisoNube = ref<{ id: string; nombre: string }[] | null>(null);
+
+/* ───── Un hallazgo de «Revisar proyecto» ───── */
+const tsol = textos.r27.solucionar;
+/** Lo que se está pidiendo viene de un hallazgo: se guarda con el cambio para poder seguirlo. */
+const origenPedido = ref<OrigenArreglo | null>(null);
+/** De qué hallazgo es lo que se ve: para volver a revisar y comprobar que se arregló. */
+const origenVisto = computed<OrigenArreglo | null>(() => {
+  const turnos = sesion.value?.turnos ?? [];
+  for (let i = turnos.length - 1; i >= 0; i--) if (turnos[i]!.origen) return turnos[i]!.origen!;
+  return origenPedido.value;
+});
+function volverARevisar(): void {
+  const o = origenVisto.value;
+  const id = sitioId.value;
+  if (!o || !id) return;
+  solicitudes.proyecto =
+    o.seccion === 'apertura'
+      ? { id, accion: 'comprobar' }
+      : {
+          id,
+          accion: 'revisar',
+          seccion: o.seccion === 'pruebas' ? 'funcionamiento' : o.seccion,
+        };
+  void router?.push({ name: 'proyectos' });
+}
+async function atender(p: NonNullable<typeof solicitudes.editarIa>): Promise<void> {
+  // Con un cambio en marcha en ese proyecto no se corta: queda escrito para enviarlo después.
+  const ocupadoAqui = enCurso.value !== null && sitioId.value === p.sitioId;
+  await elegirProyecto(p.sitioId);
+  if (sitioId.value !== p.sitioId) return;
+  if (p.sesion) return abrirSesion(p.sesion);
+  if (p.texto) texto.value = p.texto;
+  if (!p.origen) return;
+  origenPedido.value = p.origen;
+  adjuntos.value = (p.archivos ?? []).filter((a) => archivos.value.includes(a));
+  if (ocupadoAqui) {
+    message.info(tsol.enCurso);
+    return;
+  }
+  nueva();
+  if (!p.enviar) return;
+  await motoresListos;
+  if (sitioId.value !== p.sitioId || texto.value !== p.texto) return;
+  // Un archivo con una clave escrita no sale del equipo: la persona elige un modelo local.
+  if (sale.value && p.origen.clave.split(',').includes('secreto_en_codigo')) {
+    message.warning(tsol.claveLocal, { duration: 12_000 });
+    return;
+  }
+  await enviar();
+}
 
 /* ───── La conversación ───── */
 const sesion = ref<SesionPublicaAgente | null>(null);
@@ -307,6 +385,7 @@ async function abrirSesion(id: string): Promise<void> {
 }
 function nueva(): void {
   sesion.value = null;
+  if (!texto.value) origenPedido.value = null;
   pestana.value = 'cambios';
 }
 function borrarSesion(s: ResumenSesionAgente): void {
@@ -324,16 +403,18 @@ function borrarSesion(s: ResumenSesionAgente): void {
   });
 }
 
-async function elegirProyecto(id: string | null): Promise<void> {
+async function elegirProyecto(id: string | null, aMano = false): Promise<void> {
   if (id === sitioId.value) return;
   detener();
   sitioId.value = id;
   sesion.value = null;
+  origenPedido.value = null;
   archivos.value = [];
   adjuntos.value = [];
   historial.value = [];
   if (!id) return;
   guardar(CLAVE_PROYECTO, id);
+  emit('proyecto', id, aMano);
   await ejecutar('proyecto', async () => {
     const [a] = await Promise.all([api().agente.archivos(id), cargarHistorial()]);
     if (sitioId.value !== id) return;
@@ -386,6 +467,7 @@ async function enviar(): Promise<void> {
         motor: m,
         adjuntos: [...adjuntos.value],
         idioma: idioma.value,
+        ...(origenPedido.value ? { origen: { ...origenPedido.value } } : {}),
       }),
     { soloAbierta: true },
   );
@@ -394,6 +476,7 @@ async function enviar(): Promise<void> {
   if (sitioId.value !== sitio) return;
   if (r) {
     sesion.value = r;
+    origenPedido.value = null;
     if (r.archivos.length) pestana.value = 'cambios';
   } else if (!texto.value) texto.value = pedido;
   bajar();
@@ -563,7 +646,10 @@ async function decidir(
         decision,
       );
     }
-    if (decision !== 'rechazar') vista.value?.recargar();
+    if (decision !== 'rechazar') {
+      vista.value?.recargar();
+      emit('escrito');
+    }
     return true;
   });
   if (ok && c) apuntar(antes, decision);
@@ -617,6 +703,7 @@ async function aplicarMarcas(marcas: Marca[]): Promise<boolean> {
         ms.map((m) => m.n),
       );
     vista.value?.recargar();
+    emit('escrito');
     return true;
   });
   if (!ok)
@@ -659,6 +746,7 @@ watch(
 );
 function alEditarAMano(s: SesionPublicaAgente): void {
   sesion.value = s;
+  emit('escrito');
   pilaDeshacer.value = [];
   pilaRehacer.value = [];
 }
@@ -948,6 +1036,40 @@ function corregir(url: string, errores: string[]): void {
   void enviar();
 }
 
+/* ───── Dentro del editor de código ───── */
+watch(
+  () => [cambios.value.length + (enCurso.value?.borradores.length ?? 0), pendientes.value] as const,
+  ([total, quedan]) => emit('cambios', total, quedan),
+);
+// La carpeta abierta en el editor manda: la IA trabaja en ese mismo proyecto.
+watch(
+  () => props.proyecto,
+  (id) => {
+    if (id && id !== sitioId.value && !enCurso.value) void elegirProyecto(id);
+  },
+);
+// El archivo que se está viendo acompaña al pedido, sin tocar los que se eligieron a mano.
+let adjuntoSolo: string | null = null;
+watch(
+  () => [props.archivo, archivos.value] as const,
+  ([a, lista]) => {
+    if (!props.integrado) return;
+    const elegidos = adjuntos.value.filter((x) => x !== adjuntoSolo);
+    if (elegidos.length) return;
+    adjuntoSolo = a && lista.includes(a) ? a : null;
+    adjuntos.value = adjuntoSolo ? [adjuntoSolo] : [];
+  },
+);
+/** Pregunta por unas líneas: quedan citadas y se escribe a continuación. */
+function citar(ruta: string, desde: number, hasta: number): void {
+  const cita = `\`${ruta}:${desde === hasta ? desde : `${desde}-${hasta}`}\` `;
+  if (!texto.value.includes(cita)) texto.value = texto.value ? `${texto.value} ${cita}` : cita;
+  enfocar();
+}
+const redactor = ref<InstanceType<typeof NInput> | null>(null);
+const enfocar = (): void => void nextTick(() => redactor.value?.focus());
+defineExpose({ citar, enfocar });
+
 /* ───── Al entrar y al salir ───── */
 watch(
   [() => solicitudes.editarIa, () => sitios.lista.map((s) => s.id).join()],
@@ -956,10 +1078,9 @@ watch(
     const p = solicitudes.editarIa;
     if (p) {
       solicitudes.editarIa = null;
-      void elegirProyecto(p.sitioId);
-      if (p.texto) texto.value = p.texto;
+      void atender(p);
     } else if (!sitioId.value || !sitios.lista.some((s) => s.id === sitioId.value)) {
-      const antes = sitios.lista.find((s) => s.id === guardado(CLAVE_PROYECTO));
+      const antes = sitios.lista.find((s) => s.id === (props.proyecto ?? guardado(CLAVE_PROYECTO)));
       void elegirProyecto((antes ?? sitios.lista[0]!).id);
     }
   },
@@ -967,7 +1088,7 @@ watch(
 );
 let baja: (() => void) | null = null;
 onMounted(() => {
-  void cargarMotores();
+  motoresListos = cargarMotores();
   baja = api().on('agente:evento', (e) => {
     const c = enCurso.value;
     if (!c || e.peticion !== c.id) return;
@@ -1007,7 +1128,7 @@ const fecha = (f: string): string =>
       {{ textos.r19.revisarHerr.irProyectos }}
     </NButton>
   </div>
-  <div v-else class="herr agente" data-testid="editar-ia">
+  <div v-else class="herr agente" :class="{ integrado }" data-testid="editar-ia">
     <section class="izquierda">
       <div class="ajustes">
         <div class="campo">
@@ -1018,7 +1139,7 @@ const fecha = (f: string): string =>
             :disabled="enCurso !== null"
             :aria-label="t.proyecto"
             size="small"
-            @update:value="(v: string) => elegirProyecto(v)"
+            @update:value="(v: string) => elegirProyecto(v, true)"
           />
         </div>
         <Segmentos v-model="quien" :opciones="opcionesQuien" :etiqueta="t.quien" />
@@ -1150,6 +1271,18 @@ const fecha = (f: string): string =>
         />
       </div>
 
+      <div v-if="origenVisto" class="origen" data-origen>
+        <span>{{ tsol.vieneDe(origenVisto.titulo) }}</span>
+        <NButton
+          v-if="!enCurso"
+          size="tiny"
+          type="info"
+          ghost
+          data-volver-revisar
+          @click="volverARevisar"
+          >{{ tsol.volver }}</NButton
+        >
+      </div>
       <div class="redactar">
         <Desplegable
           v-model:value="adjuntos"
@@ -1180,7 +1313,12 @@ const fecha = (f: string): string =>
           >
           <small class="nota-comentarios">{{ tr.comentariosNota }}</small>
         </div>
+        <p v-if="integrado && sinGuardar.length" class="nota" role="status" data-ia-sin-guardar>
+          {{ ti.sinGuardar(sinGuardar.join(', ')) }}
+        </p>
+        <p v-else-if="integrado && archivo && !sesion" class="nota">{{ ti.pista }}</p>
         <NInput
+          ref="redactor"
           v-model:value="texto"
           type="textarea"
           :autosize="{ minRows: 2, maxRows: 7 }"
@@ -1226,386 +1364,396 @@ const fecha = (f: string): string =>
       </div>
     </section>
 
-    <section ref="derecha" class="derecha" @keydown="alTeclaRevision">
-      <div class="cabeza">
-        <Segmentos v-model="pestana" :opciones="opcionesPestana" :etiqueta="t.cambios" />
-        <div v-if="pestana === 'cambios' && cambios.length" class="decidir-todo">
-          <span class="resumen" role="status">{{
-            pendientes ? t.quedan(pendientes) : aceptados ? t.enProyecto : t.decidido
-          }}</span>
-          <template v-if="pendientes">
-            <NButton
-              size="small"
-              type="success"
-              ghost
-              :disabled="decidiendo !== null || enCurso !== null"
-              :loading="decidiendo === '*:aceptar:'"
-              :title="t.aceptarTodo"
-              data-testid="aceptar-todo"
-              @click="decidirTodo('aceptar')"
-              >{{ t.aceptarTodo }}</NButton
-            >
-            <NButton
-              size="small"
-              type="error"
-              ghost
-              :disabled="decidiendo !== null || enCurso !== null"
-              :loading="decidiendo === '*:rechazar:'"
-              :title="t.rechazarTodo"
-              @click="decidirTodo('rechazar')"
-              >{{ t.rechazarTodo }}</NButton
-            >
-          </template>
-          <template v-else-if="aceptados">
-            <NButton size="small" type="info" ghost @click="pestana = 'vista'">{{
-              t.vista
-            }}</NButton>
-            <NButton
-              size="small"
-              type="warning"
-              ghost
-              :disabled="decidiendo !== null || enCurso !== null"
-              :loading="decidiendo === '*:deshacer:'"
-              :title="t.deshacerTodo"
-              @click="decidir(null, 'deshacer')"
-              >{{ t.deshacerTodo }}</NButton
-            >
-          </template>
-        </div>
-      </div>
-      <template v-if="pestana === 'cambios' && paradas.length">
-        <div class="revision" role="toolbar" :aria-label="tr.navegacion" data-revision>
-          <span class="grupo">
-            <NButton
-              size="small"
-              type="info"
-              ghost
-              :title="tr.anteriorAyuda"
-              aria-keyshortcuts="Alt+ArrowUp Shift+F7 K"
-              data-anterior
-              @click="mover(-1)"
-            >
-              <template #icon
-                ><NIcon><ChevronUp /></NIcon
-              ></template>
-              {{ tr.anterior }}
-            </NButton>
-            <span class="posicion" role="status" aria-live="polite" data-posicion>{{
-              posicion
+    <Teleport :to="hueco" :disabled="!integrado || !hueco">
+      <section
+        v-show="!integrado || hueco"
+        ref="derecha"
+        class="derecha"
+        @keydown="alTeclaRevision"
+      >
+        <div class="cabeza">
+          <Segmentos v-model="pestana" :opciones="opcionesPestana" :etiqueta="t.cambios" />
+          <div v-if="pestana === 'cambios' && cambios.length" class="decidir-todo">
+            <span class="resumen" role="status">{{
+              pendientes ? t.quedan(pendientes) : aceptados ? t.enProyecto : t.decidido
             }}</span>
-            <NButton
-              size="small"
-              type="primary"
-              ghost
-              :title="tr.siguienteAyuda"
-              aria-keyshortcuts="Alt+ArrowDown F7 J"
-              data-siguiente
-              @click="mover(1)"
-            >
-              <template #icon
-                ><NIcon><ChevronDown /></NIcon
-              ></template>
-              {{ tr.siguiente }}
-            </NButton>
-          </span>
-          <small class="cuentas" data-cuentas-total>{{ cuentaTotal }}</small>
-          <span v-if="paradaActual && !enCurso" class="grupo">
-            <NButton
-              size="small"
-              type="success"
-              ghost
-              :loading="decidiendo === `${paradaActual.ruta}:aceptar:${paradaActual.n}`"
-              :title="tr.aceptarEsteAyuda"
-              aria-keyshortcuts="Alt+Enter"
-              data-aceptar-actual
-              @click="decidirActual('aceptar')"
-            >
-              <template #icon
-                ><NIcon><Checkmark /></NIcon
-              ></template>
-              {{ tr.aceptarEste }}
-            </NButton>
-            <NButton
-              size="small"
-              type="error"
-              ghost
-              :loading="decidiendo === `${paradaActual.ruta}:rechazar:${paradaActual.n}`"
-              :title="tr.rechazarEsteAyuda"
-              aria-keyshortcuts="Alt+Backspace"
-              data-rechazar-actual
-              @click="decidirActual('rechazar')"
-            >
-              <template #icon
-                ><NIcon><Close /></NIcon
-              ></template>
-              {{ tr.rechazarEste }}
-            </NButton>
-          </span>
-          <span class="grupo">
-            <NButton
-              size="small"
-              type="warning"
-              ghost
-              :loading="decidiendo === 'historial' && pilaDeshacer.length > 0"
-              :disabled="!pilaDeshacer.length"
-              :title="tr.deshacerAyuda"
-              aria-keyshortcuts="Control+Z"
-              data-deshacer-decision
-              @click="deshacerDecision"
-            >
-              <template #icon
-                ><NIcon><ArrowUndo /></NIcon
-              ></template>
-              {{ tr.deshacer }}
-            </NButton>
-            <NButton
-              size="small"
-              type="info"
-              ghost
-              :disabled="!pilaRehacer.length"
-              :title="tr.rehacerAyuda"
-              aria-keyshortcuts="Control+Y Control+Shift+Z"
-              data-rehacer-decision
-              @click="rehacerDecision"
-            >
-              <template #icon
-                ><NIcon><ArrowRedo /></NIcon
-              ></template>
-              {{ tr.rehacer }}
-            </NButton>
-          </span>
-        </div>
-        <div class="ayudas">
-          <label class="interruptor" :title="tr.aprenderAyuda">
-            <NSwitch v-model:value="aprender" size="small" data-aprender-interruptor />
-            <span>{{ tr.aprender }}</span>
-          </label>
-          <span class="leyenda" :aria-label="tr.leyenda" role="note">
-            <span class="muestra pone" aria-hidden="true">+</span>{{ tr.leyendaPone }}
-            <span class="muestra quita" aria-hidden="true">−</span>{{ tr.leyendaQuita }}
-          </span>
-          <NButton
-            v-if="cambios.length > 1"
-            size="tiny"
-            type="primary"
-            ghost
-            data-plegar-todo
-            @click="alternarPlegado"
-          >
-            <template #icon
-              ><NIcon><ChevronForward v-if="!todoPlegado" /><ChevronDown v-else /></NIcon
-            ></template>
-            {{ todoPlegado ? tr.desplegarTodo : tr.plegarTodo }}
-          </NButton>
-          <details class="plegable">
-            <summary>{{ tr.atajos }}</summary>
-            <dl class="atajos">
-              <dt><kbd>Alt+↓</kbd> <kbd>F7</kbd> <kbd>J</kbd></dt>
-              <dd>{{ tr.atajo.siguiente }}</dd>
-              <dt><kbd>Alt+↑</kbd> <kbd>Shift+F7</kbd> <kbd>K</kbd></dt>
-              <dd>{{ tr.atajo.anterior }}</dd>
-              <dt><kbd>Alt+Enter</kbd></dt>
-              <dd>{{ tr.atajo.aceptar }}</dd>
-              <dt><kbd>Alt+⌫</kbd> <kbd>Alt+Shift+Enter</kbd></dt>
-              <dd>{{ tr.atajo.rechazar }}</dd>
-              <dt><kbd>Ctrl+Enter</kbd></dt>
-              <dd>{{ tr.atajoAceptarTodo }}</dd>
-              <dt><kbd>Ctrl+Shift+⌫</kbd></dt>
-              <dd>{{ tr.atajoRechazarTodo }}</dd>
-              <dt><kbd>Ctrl+Z</kbd></dt>
-              <dd>{{ tr.atajo.deshacer }}</dd>
-              <dt><kbd>Ctrl+Y</kbd> <kbd>Ctrl+Shift+Z</kbd></dt>
-              <dd>{{ tr.atajo.rehacer }}</dd>
-            </dl>
-            <p class="nota">{{ tr.atajosNota }}</p>
-          </details>
-          <details class="plegable">
-            <summary>{{ tr.queHace }}</summary>
-            <div class="que-hace">
-              <NInput
-                v-model:value="codigoPegado"
-                type="textarea"
+            <template v-if="pendientes">
+              <NButton
                 size="small"
-                :autosize="{ minRows: 2, maxRows: 8 }"
-                :placeholder="tr.queHaceMarcador"
-                :input-props="{ 'aria-label': tr.queHace, onPaste: alPegar }"
-                data-testid="que-hace"
-              />
+                type="success"
+                ghost
+                :disabled="decidiendo !== null || enCurso !== null"
+                :loading="decidiendo === '*:aceptar:'"
+                :title="t.aceptarTodo"
+                data-testid="aceptar-todo"
+                @click="decidirTodo('aceptar')"
+                >{{ t.aceptarTodo }}</NButton
+              >
+              <NButton
+                size="small"
+                type="error"
+                ghost
+                :disabled="decidiendo !== null || enCurso !== null"
+                :loading="decidiendo === '*:rechazar:'"
+                :title="t.rechazarTodo"
+                @click="decidirTodo('rechazar')"
+                >{{ t.rechazarTodo }}</NButton
+              >
+            </template>
+            <template v-else-if="aceptados">
+              <NButton size="small" type="info" ghost @click="pestana = 'vista'">{{
+                t.vista
+              }}</NButton>
+              <NButton
+                size="small"
+                type="warning"
+                ghost
+                :disabled="decidiendo !== null || enCurso !== null"
+                :loading="decidiendo === '*:deshacer:'"
+                :title="t.deshacerTodo"
+                @click="decidir(null, 'deshacer')"
+                >{{ t.deshacerTodo }}</NButton
+              >
+            </template>
+          </div>
+        </div>
+        <template v-if="pestana === 'cambios' && paradas.length">
+          <div class="revision" role="toolbar" :aria-label="tr.navegacion" data-revision>
+            <span class="grupo">
               <NButton
                 size="small"
                 type="info"
                 ghost
-                data-explicar-pegado
-                @click="explicarSuelto(codigoPegado, tr.explicacionPegado)"
-                >{{ tr.explicar }}</NButton
+                :title="tr.anteriorAyuda"
+                aria-keyshortcuts="Alt+ArrowUp Shift+F7 K"
+                data-anterior
+                @click="mover(-1)"
               >
-            </div>
-          </details>
-        </div>
-      </template>
-      <section
-        v-if="pestana === 'cambios' && suelta"
-        class="suelta"
-        :aria-label="suelta.titulo"
-        data-explicacion-suelta
-      >
-        <div class="suelta-cabeza">
-          <strong>{{ suelta.titulo }}</strong>
-          <NButton size="tiny" ghost @click="suelta = null">{{ tr.cerrar }}</NButton>
-        </div>
-        <div aria-live="polite">
-          <p class="basica">{{ suelta.basica }}</p>
-          <p v-if="suelta.recortado" class="nota">{{ tr.recortado(MAX_EXPLICAR) }}</p>
-          <p v-if="estadoSuelta?.estado === 'cargando'" class="estado-ia">
-            <NSpin :size="12" /> {{ tr.explicando }}
-          </p>
-          <template v-else-if="estadoSuelta?.estado === 'lista'">
-            <p data-explicacion-ia>{{ estadoSuelta.texto }}</p>
-            <small>{{ tr.conIa(estadoSuelta.motor) }}</small>
-          </template>
-          <small v-else-if="estadoSuelta?.estado === 'error'">{{ tr.falloIa }}</small>
-          <small v-else-if="!iaExplicar">{{ tr.basica }}</small>
-        </div>
-      </section>
-      <div
-        v-if="flotante && pestana === 'cambios'"
-        class="flotante"
-        :style="{ left: `${flotante.x}px`, top: `${flotante.y}px` }"
-        @mousedown.prevent
-      >
-        <NButton
-          size="tiny"
-          type="info"
-          ghost
-          data-explicar-seleccion
-          @click="explicarSuelto(flotante.texto, tr.explicacionSeleccion, flotante.ruta)"
-        >
-          <template #icon
-            ><NIcon><Sparkles /></NIcon
-          ></template>
-          {{ tr.explicarSeleccion }}
-        </NButton>
-        <NButton
-          size="tiny"
-          ghost
-          data-traducir-seleccion
-          :title="textos.p8.traducir.ayuda"
-          @click="traducirSuelto(flotante.texto)"
-        >
-          <template #icon
-            ><NIcon><LanguageOutline /></NIcon
-          ></template>
-          {{ textos.p8.traducir.accion }}
-        </NButton>
-      </div>
-      <section
-        v-if="pestana === 'cambios' && (tradCargando || tradTexto || tradError)"
-        class="suelta"
-        :aria-label="textos.p8.traducir.titulo"
-        data-traduccion-suelta
-      >
-        <div class="suelta-cabeza">
-          <strong>{{ textos.p8.traducir.titulo }}</strong>
-          <NButton size="tiny" ghost @click="tradLimpiar()">{{ tr.cerrar }}</NButton>
-        </div>
-        <div aria-live="polite">
-          <p v-if="tradCargando" class="estado-ia">
-            <NSpin :size="12" /> {{ textos.p8.traducir.traduciendo }}
-          </p>
-          <p v-else-if="tradTexto" data-traduccion-ia>{{ tradTexto }}</p>
-          <small v-else-if="tradError">{{ tradError }}</small>
-        </div>
-      </section>
-      <div
-        v-show="pestana === 'cambios'"
-        ref="cuerpoCambios"
-        class="cuerpo"
-        tabindex="-1"
-        @mouseup="alSeleccionar"
-        @keyup="alSeleccionar"
-        @scroll.passive="flotante = null"
-      >
-        <p v-if="!cambios.length && !enCurso?.borradores.length" class="sin">
-          <template v-if="enCurso"><NSpin :size="14" /> {{ textoFase }}</template>
-          <template v-else>{{ t.sinCambios }}</template>
-        </p>
-        <!-- Lo que está proponiendo ahora mismo: se ve antes de que termine. -->
-        <CambioArchivo
-          v-for="c in enCurso?.borradores ?? []"
-          :key="`borrador:${c.ruta}`"
-          :cambio="c"
-          :ocupado="decidiendo"
-          :trabajando="true"
-          borrador
-        />
-        <CambioArchivo
-          v-for="c in visiblesCambios"
-          :key="`${sesion!.id}:${c.ruta}`"
-          :cambio="c"
-          :ocupado="decidiendo"
-          :trabajando="enCurso !== null"
-          :sesion-id="sesion?.id ?? null"
-          :activo="activoDe(c.ruta)"
-          :aprender="aprender"
-          :ia-disponible="iaExplicar"
-          :explicacion-de="explicacionBloque(c.ruta)"
-          :comentable="comentable"
-          :comentarios-de="comentariosDe(c.ruta)"
-          :plegar-todo="plegarTodo"
-          @decidir="(d, b) => decidir(c, d, b)"
-          @comentar="(n, quita, pone) => abrirComentario(c.ruta, n, quita, pone)"
-          @sesion="alEditarAMano"
-          @explicar="(_n, quita, pone) => explicarBloque(c.ruta, quita, pone)"
-        />
-      </div>
-      <div v-show="pestana === 'vista'" class="cuerpo vista">
-        <VistaViva
-          v-if="sitioId"
-          ref="vista"
-          :sitio-id="sitioId"
-          :visible="pestana === 'vista'"
-          :trabajando="enCurso !== null"
-          @corregir="corregir"
-        />
-      </div>
-      <div v-if="pestana === 'historial'" class="cuerpo">
-        <p v-if="!historial.length" class="sin">{{ t.historialVacio }}</p>
-        <ul v-else class="sesiones">
-          <li v-for="s in historial" :key="s.id">
-            <span class="datos">
-              <strong><NBadge v-if="s.pendientes" dot type="warning" /> {{ s.titulo }}</strong>
-              <small
-                >{{ fecha(s.fecha) }} ·
-                {{ t.resumen(s.archivos, s.aceptados, s.pendientes) }}</small
-              >
-            </span>
-            <BotonConMotivo :motivo="enCurso ? t.trabajando : null">
+                <template #icon
+                  ><NIcon><ChevronUp /></NIcon
+                ></template>
+                {{ tr.anterior }}
+              </NButton>
+              <span class="posicion" role="status" aria-live="polite" data-posicion>{{
+                posicion
+              }}</span>
               <NButton
                 size="small"
                 type="primary"
                 ghost
-                :disabled="enCurso !== null"
-                @click="abrirSesion(s.id)"
-                >{{ t.abrir }}</NButton
+                :title="tr.siguienteAyuda"
+                aria-keyshortcuts="Alt+ArrowDown F7 J"
+                data-siguiente
+                @click="mover(1)"
               >
-            </BotonConMotivo>
+                <template #icon
+                  ><NIcon><ChevronDown /></NIcon
+                ></template>
+                {{ tr.siguiente }}
+              </NButton>
+            </span>
+            <small class="cuentas" data-cuentas-total>{{ cuentaTotal }}</small>
+            <span v-if="paradaActual && !enCurso" class="grupo">
+              <NButton
+                size="small"
+                type="success"
+                ghost
+                :loading="decidiendo === `${paradaActual.ruta}:aceptar:${paradaActual.n}`"
+                :title="tr.aceptarEsteAyuda"
+                aria-keyshortcuts="Alt+Enter"
+                data-aceptar-actual
+                @click="decidirActual('aceptar')"
+              >
+                <template #icon
+                  ><NIcon><Checkmark /></NIcon
+                ></template>
+                {{ tr.aceptarEste }}
+              </NButton>
+              <NButton
+                size="small"
+                type="error"
+                ghost
+                :loading="decidiendo === `${paradaActual.ruta}:rechazar:${paradaActual.n}`"
+                :title="tr.rechazarEsteAyuda"
+                aria-keyshortcuts="Alt+Backspace"
+                data-rechazar-actual
+                @click="decidirActual('rechazar')"
+              >
+                <template #icon
+                  ><NIcon><Close /></NIcon
+                ></template>
+                {{ tr.rechazarEste }}
+              </NButton>
+            </span>
+            <span class="grupo">
+              <NButton
+                size="small"
+                type="warning"
+                ghost
+                :loading="decidiendo === 'historial' && pilaDeshacer.length > 0"
+                :disabled="!pilaDeshacer.length"
+                :title="tr.deshacerAyuda"
+                aria-keyshortcuts="Control+Z"
+                data-deshacer-decision
+                @click="deshacerDecision"
+              >
+                <template #icon
+                  ><NIcon><ArrowUndo /></NIcon
+                ></template>
+                {{ tr.deshacer }}
+              </NButton>
+              <NButton
+                size="small"
+                type="info"
+                ghost
+                :disabled="!pilaRehacer.length"
+                :title="tr.rehacerAyuda"
+                aria-keyshortcuts="Control+Y Control+Shift+Z"
+                data-rehacer-decision
+                @click="rehacerDecision"
+              >
+                <template #icon
+                  ><NIcon><ArrowRedo /></NIcon
+                ></template>
+                {{ tr.rehacer }}
+              </NButton>
+            </span>
+          </div>
+          <div class="ayudas">
+            <label class="interruptor" :title="tr.aprenderAyuda">
+              <NSwitch v-model:value="aprender" size="small" data-aprender-interruptor />
+              <span>{{ tr.aprender }}</span>
+            </label>
+            <span class="leyenda" :aria-label="tr.leyenda" role="note">
+              <span class="muestra pone" aria-hidden="true">+</span>{{ tr.leyendaPone }}
+              <span class="muestra quita" aria-hidden="true">−</span>{{ tr.leyendaQuita }}
+            </span>
             <NButton
-              v-if="!enCurso"
-              size="small"
-              type="error"
+              v-if="cambios.length > 1"
+              size="tiny"
+              type="primary"
               ghost
-              :title="t.borrar"
-              :aria-label="t.borrar"
-              @click="borrarSesion(s)"
+              data-plegar-todo
+              @click="alternarPlegado"
             >
               <template #icon
-                ><NIcon><TrashOutline /></NIcon
+                ><NIcon><ChevronForward v-if="!todoPlegado" /><ChevronDown v-else /></NIcon
               ></template>
+              {{ todoPlegado ? tr.desplegarTodo : tr.plegarTodo }}
             </NButton>
-          </li>
-        </ul>
-      </div>
-    </section>
+            <details class="plegable">
+              <summary>{{ tr.atajos }}</summary>
+              <dl class="atajos">
+                <dt><kbd>Alt+↓</kbd> <kbd>F7</kbd> <kbd>J</kbd></dt>
+                <dd>{{ tr.atajo.siguiente }}</dd>
+                <dt><kbd>Alt+↑</kbd> <kbd>Shift+F7</kbd> <kbd>K</kbd></dt>
+                <dd>{{ tr.atajo.anterior }}</dd>
+                <dt><kbd>Alt+Enter</kbd></dt>
+                <dd>{{ tr.atajo.aceptar }}</dd>
+                <dt><kbd>Alt+⌫</kbd> <kbd>Alt+Shift+Enter</kbd></dt>
+                <dd>{{ tr.atajo.rechazar }}</dd>
+                <dt><kbd>Ctrl+Enter</kbd></dt>
+                <dd>{{ tr.atajoAceptarTodo }}</dd>
+                <dt><kbd>Ctrl+Shift+⌫</kbd></dt>
+                <dd>{{ tr.atajoRechazarTodo }}</dd>
+                <dt><kbd>Ctrl+Z</kbd></dt>
+                <dd>{{ tr.atajo.deshacer }}</dd>
+                <dt><kbd>Ctrl+Y</kbd> <kbd>Ctrl+Shift+Z</kbd></dt>
+                <dd>{{ tr.atajo.rehacer }}</dd>
+              </dl>
+              <p class="nota">{{ tr.atajosNota }}</p>
+            </details>
+            <details class="plegable">
+              <summary>{{ tr.queHace }}</summary>
+              <div class="que-hace">
+                <NInput
+                  v-model:value="codigoPegado"
+                  type="textarea"
+                  size="small"
+                  :autosize="{ minRows: 2, maxRows: 8 }"
+                  :placeholder="tr.queHaceMarcador"
+                  :input-props="{ 'aria-label': tr.queHace, onPaste: alPegar }"
+                  data-testid="que-hace"
+                />
+                <NButton
+                  size="small"
+                  type="info"
+                  ghost
+                  data-explicar-pegado
+                  @click="explicarSuelto(codigoPegado, tr.explicacionPegado)"
+                  >{{ tr.explicar }}</NButton
+                >
+              </div>
+            </details>
+          </div>
+        </template>
+        <section
+          v-if="pestana === 'cambios' && suelta"
+          class="suelta"
+          :aria-label="suelta.titulo"
+          data-explicacion-suelta
+        >
+          <div class="suelta-cabeza">
+            <strong>{{ suelta.titulo }}</strong>
+            <NButton size="tiny" ghost @click="suelta = null">{{ tr.cerrar }}</NButton>
+          </div>
+          <div aria-live="polite">
+            <p class="basica">{{ suelta.basica }}</p>
+            <p v-if="suelta.recortado" class="nota">{{ tr.recortado(MAX_EXPLICAR) }}</p>
+            <p v-if="estadoSuelta?.estado === 'cargando'" class="estado-ia">
+              <NSpin :size="12" /> {{ tr.explicando }}
+            </p>
+            <template v-else-if="estadoSuelta?.estado === 'lista'">
+              <p data-explicacion-ia>{{ estadoSuelta.texto }}</p>
+              <small>{{ tr.conIa(estadoSuelta.motor) }}</small>
+            </template>
+            <small v-else-if="estadoSuelta?.estado === 'error'">{{ tr.falloIa }}</small>
+            <small v-else-if="!iaExplicar">{{ tr.basica }}</small>
+          </div>
+        </section>
+        <div
+          v-if="flotante && pestana === 'cambios'"
+          class="flotante"
+          :style="{ left: `${flotante.x}px`, top: `${flotante.y}px` }"
+          @mousedown.prevent
+        >
+          <NButton
+            size="tiny"
+            type="info"
+            ghost
+            data-explicar-seleccion
+            @click="explicarSuelto(flotante.texto, tr.explicacionSeleccion, flotante.ruta)"
+          >
+            <template #icon
+              ><NIcon><Sparkles /></NIcon
+            ></template>
+            {{ tr.explicarSeleccion }}
+          </NButton>
+          <NButton
+            type="primary"
+            size="tiny"
+            ghost
+            data-traducir-seleccion
+            :title="textos.p8.traducir.ayuda"
+            @click="traducirSuelto(flotante.texto)"
+          >
+            <template #icon
+              ><NIcon><LanguageOutline /></NIcon
+            ></template>
+            {{ textos.p8.traducir.accion }}
+          </NButton>
+        </div>
+        <section
+          v-if="pestana === 'cambios' && (tradCargando || tradTexto || tradError)"
+          class="suelta"
+          :aria-label="textos.p8.traducir.titulo"
+          data-traduccion-suelta
+        >
+          <div class="suelta-cabeza">
+            <strong>{{ textos.p8.traducir.titulo }}</strong>
+            <NButton size="tiny" ghost @click="tradLimpiar()">{{ tr.cerrar }}</NButton>
+          </div>
+          <div aria-live="polite">
+            <p v-if="tradCargando" class="estado-ia">
+              <NSpin :size="12" /> {{ textos.p8.traducir.traduciendo }}
+            </p>
+            <p v-else-if="tradTexto" data-traduccion-ia>{{ tradTexto }}</p>
+            <small v-else-if="tradError">{{ tradError }}</small>
+          </div>
+        </section>
+        <div
+          v-show="pestana === 'cambios'"
+          ref="cuerpoCambios"
+          class="cuerpo"
+          tabindex="-1"
+          @mouseup="alSeleccionar"
+          @keyup="alSeleccionar"
+          @scroll.passive="flotante = null"
+        >
+          <p v-if="!cambios.length && !enCurso?.borradores.length" class="sin">
+            <template v-if="enCurso"><NSpin :size="14" /> {{ textoFase }}</template>
+            <template v-else>{{ t.sinCambios }}</template>
+          </p>
+          <!-- Lo que está proponiendo ahora mismo: se ve antes de que termine. -->
+          <CambioArchivo
+            v-for="c in enCurso?.borradores ?? []"
+            :key="`borrador:${c.ruta}`"
+            :cambio="c"
+            :ocupado="decidiendo"
+            :trabajando="true"
+            borrador
+          />
+          <CambioArchivo
+            v-for="c in visiblesCambios"
+            :key="`${sesion!.id}:${c.ruta}`"
+            :cambio="c"
+            :ocupado="decidiendo"
+            :trabajando="enCurso !== null"
+            :sesion-id="sesion?.id ?? null"
+            :activo="activoDe(c.ruta)"
+            :aprender="aprender"
+            :ia-disponible="iaExplicar"
+            :explicacion-de="explicacionBloque(c.ruta)"
+            :comentable="comentable"
+            :comentarios-de="comentariosDe(c.ruta)"
+            :plegar-todo="plegarTodo"
+            :abrible="integrado && c.tipo !== 'borra'"
+            @abrir="emit('abrir', c.ruta)"
+            @decidir="(d, b) => decidir(c, d, b)"
+            @comentar="(n, quita, pone) => abrirComentario(c.ruta, n, quita, pone)"
+            @sesion="alEditarAMano"
+            @explicar="(_n, quita, pone) => explicarBloque(c.ruta, quita, pone)"
+          />
+        </div>
+        <div v-show="pestana === 'vista'" class="cuerpo vista">
+          <VistaViva
+            v-if="sitioId"
+            ref="vista"
+            :sitio-id="sitioId"
+            :visible="pestana === 'vista'"
+            :trabajando="enCurso !== null"
+            @corregir="corregir"
+          />
+        </div>
+        <div v-if="pestana === 'historial'" class="cuerpo">
+          <p v-if="!historial.length" class="sin">{{ t.historialVacio }}</p>
+          <ul v-else class="sesiones">
+            <li v-for="s in historial" :key="s.id">
+              <span class="datos">
+                <strong><NBadge v-if="s.pendientes" dot type="warning" /> {{ s.titulo }}</strong>
+                <small
+                  >{{ fecha(s.fecha) }} ·
+                  {{ t.resumen(s.archivos, s.aceptados, s.pendientes) }}</small
+                >
+              </span>
+              <BotonConMotivo :motivo="enCurso ? t.trabajando : null">
+                <NButton
+                  size="small"
+                  type="primary"
+                  ghost
+                  :disabled="enCurso !== null"
+                  @click="abrirSesion(s.id)"
+                  >{{ t.abrir }}</NButton
+                >
+              </BotonConMotivo>
+              <NButton
+                v-if="!enCurso"
+                size="small"
+                type="error"
+                ghost
+                :title="t.borrar"
+                :aria-label="t.borrar"
+                @click="borrarSesion(s)"
+              >
+                <template #icon
+                  ><NIcon><TrashOutline /></NIcon
+                ></template>
+              </NButton>
+            </li>
+          </ul>
+        </div>
+      </section>
+    </Teleport>
     <DialogoNubeChat :proveedores="avisoNube" @decidir="decidirNube" />
     <DialogoNubeChat :proveedores="avisoNubeExplicar" @decidir="decidirNubeExplicar" />
     <NModal
@@ -1673,6 +1821,17 @@ const fecha = (f: string): string =>
   border-inline-end: 1px solid var(--wc-borde-suave);
 }
 .ajustes,
+.origen {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wc-esp-3);
+  padding: var(--wc-esp-2) var(--wc-esp-3);
+  border: 1px solid var(--wc-borde);
+  border-radius: var(--wc-radio-md);
+  font-size: var(--wc-texto-xs);
+  overflow-wrap: anywhere;
+}
 .redactar {
   display: flex;
   flex-direction: column;
@@ -2114,6 +2273,26 @@ kbd {
 }
 .vacio p {
   margin: 0;
+}
+/* Dentro del editor: solo la charla en su columna; los cambios van donde el código. */
+.agente.integrado {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  height: 100%;
+}
+/* La columna es estrecha: proyecto, quién y modelo van uno debajo de otro, a todo el ancho. */
+.integrado .ajustes {
+  flex-direction: column;
+  align-items: stretch;
+}
+.integrado .izquierda {
+  padding: 0;
+  border: 0;
+  overflow-y: auto;
+}
+.integrado .charla {
+  min-height: 120px;
+  max-height: none;
 }
 /* Ventana estrecha: una debajo de otra, con el desplazamiento del propio cajón. */
 @media (max-width: 900px) {

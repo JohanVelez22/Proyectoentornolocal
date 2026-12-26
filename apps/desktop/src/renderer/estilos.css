@@ -235,6 +235,12 @@
   --wc-hecho-borde: #99c7bb;
   --wc-sobre-hecho: #fcfcfd;
   --wc-hecho-dur: 220ms;
+  /* Botones sin relleno: el tono vivo de cada función. tema.ts los recalcula en cada tema. */
+  --wc-vivo-primary: #4f5bd5;
+  --wc-vivo-info: #0369a1;
+  --wc-vivo-success: #047857;
+  --wc-vivo-warning: #92400e;
+  --wc-vivo-error: #b91c1c;
 }
 :root[data-tema='oscuro'] {
   --wc-superficie-pagina: #11131f;
@@ -879,7 +885,7 @@ p.wc-descripcion-vista:not(.wc-cabecera-vista *) {
 
 /*
  * Botones de solo icono (accesos de cada proyecto, memoria, disco…): el color del texto del tema.
- * No son de salida, así que no llevan el turquesa o rosa de «Cancelar» (25-dic, pedido del usuario).
+ * No son de salida, así que no llevan el naranja de «Cancelar» (25-dic, pedido del usuario).
  * Naive pone estas variables en el estilo en línea; por eso `!important`.
  */
 .n-button.wc-boton-herramienta:not(.n-button--disabled) {
@@ -891,6 +897,39 @@ p.wc-descripcion-vista:not(.wc-cabecera-vista *) {
   --n-border-hover: 1px solid var(--wc-texto-secundario) !important;
   --n-border-pressed: 1px solid var(--wc-texto-secundario) !important;
   --n-border-focus: 1px solid var(--wc-texto-secundario) !important;
+}
+
+/* Los accesos de la barra superior (memoria, disco, avisos y tema): mismo cuadro, borde y foco. */
+.n-button.wc-boton-cabecera {
+  width: 30px;
+  padding: 0;
+}
+.n-button.wc-boton-cabecera:focus-visible {
+  outline: 2px solid rgba(var(--acento-rgb), 0.6);
+  outline-offset: -1px;
+}
+
+/* Botones sin relleno ni borde con tipo (Detener, Registros…): el color vivo del tipo (tema.ts). */
+.n-button.n-button--primary-type[style*='--wc-sin-relleno']:not(.n-button--disabled) {
+  --tinta-viva: var(--wc-vivo-primary);
+}
+.n-button.n-button--info-type[style*='--wc-sin-relleno']:not(.n-button--disabled) {
+  --tinta-viva: var(--wc-vivo-info);
+}
+.n-button.n-button--success-type[style*='--wc-sin-relleno']:not(.n-button--disabled) {
+  --tinta-viva: var(--wc-vivo-success);
+}
+.n-button.n-button--warning-type[style*='--wc-sin-relleno']:not(.n-button--disabled) {
+  --tinta-viva: var(--wc-vivo-warning);
+}
+.n-button.n-button--error-type[style*='--wc-sin-relleno']:not(.n-button--disabled) {
+  --tinta-viva: var(--wc-vivo-error);
+}
+.n-button:not(.n-button--default-type, .n-button--disabled)[style*='--wc-sin-relleno'] {
+  --n-text-color: var(--tinta-viva) !important;
+  --n-text-color-hover: var(--tinta-viva) !important;
+  --n-text-color-pressed: var(--tinta-viva) !important;
+  --n-text-color-focus: var(--tinta-viva) !important;
 }
 
 /*
@@ -1652,4 +1691,14 @@ html.cambiando-tema *::after {
 /* «Pedir ayuda a Zen-Pas» debajo del texto de un aviso de error (las herramientas sin ErrorConAyuda). */
 .wc-ayuda-error {
   margin-top: var(--wc-esp-2);
+}
+
+/* Emojis a color en los tres sistemas (solo para las capacidades de un modelo). */
+.wc-emoji {
+  font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
+  font-style: normal;
+}
+/* Icono de línea dentro de un texto: alineado con las letras. */
+.wc-icono-texto {
+  vertical-align: -0.15em;
 }

@@ -4092,6 +4092,11 @@ export const ukExtra: TextosParciales = {
       disco_desgaste: 'Знос {desgaste} % (поріг: {umbral} %).',
       disco_temperatura: 'Температура {temperatura} °C (межа: {limite} °C).',
       disco_corregidos: 'Кількість виправлених помилок читання зросла (усього {cantidad}).',
+      disco_repuesto:
+        'Доступний резерв NVMe знизився до {repuesto} % (тривога виробника — при {umbralRepuesto} %).',
+      disco_medio: 'Диск NVMe зареєстрував помилок носія та цілісності даних: {medio}.',
+      disco_nvme:
+        'Диск NVMe подав власне критичне попередження (малий резерв, температура, знижена надійність або лише читання).',
       texto: '{texto}',
       puerto_dueno: 'Порт {puerto}: {proceso} (PID {pid})',
       puerto_dueno_exe: 'Порт {puerto}: {proceso} (PID {pid}) — {ejecutable}',

@@ -222,7 +222,7 @@ function cerrar(): void {
     <template #action>
       <div class="acciones">
         <template v-if="hecho">
-          <NButton size="small" type="primary" @click="cerrar">
+          <NButton size="small" ghost @click="cerrar">
             {{ textos.instantaneas.cerrar }}
           </NButton>
         </template>

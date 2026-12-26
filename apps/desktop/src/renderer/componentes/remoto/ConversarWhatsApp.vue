@@ -54,9 +54,16 @@ function volcar(x: EstadoConversacion): void {
 }
 const quitarEvento = api().on('whatsapp:conversacion', volcar);
 onBeforeUnmount(quitarEvento);
-onMounted(async () => {
+/** No se pudo leer el estado: se ofrece reintentar en vez de cargar para siempre. */
+const fallo = ref(false);
+async function leer(): Promise<void> {
+  fallo.value = false;
   const x = await ejecutar('leer', () => api().whatsapp.conversacion());
+  fallo.value = !x;
   if (x) volcar(x);
+}
+onMounted(async () => {
+  await leer();
   // En un equipo que solo tiene Podman no se propone Docker (ni al revés).
   const hay = await motoresInstalados();
   sinMotor.value = hay?.length === 0;
@@ -166,7 +173,12 @@ export const MB_WAHA = 760;
     </header>
     <p class="ayuda">{{ t.texto }}</p>
 
-    <NSkeleton v-if="!e || !c" text :repeat="4" />
+    <div v-if="(!e || !c) && fallo">
+      <NButton type="info" ghost data-reintentar @click="leer">{{
+        textos.acciones.reintentar
+      }}</NButton>
+    </div>
+    <NSkeleton v-else-if="!e || !c" text :repeat="4" />
     <template v-else>
       <div class="bloque">
         <span class="nombre">{{ t.via }}</span>

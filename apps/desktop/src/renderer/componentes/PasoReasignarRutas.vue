@@ -58,9 +58,14 @@ const motivos = textos.perfiles.motivos as Record<string, string>;
           <code>{{ rutas[s.id] }}</code>
         </div>
         <div v-if="!s.omitido" class="acciones">
-          <NButton ghost size="small" :disabled="ocupado" @click="emit('elegir', s.id)">{{
-            s.existe || rutas[s.id] ? t.cambiar : t.buscar
-          }}</NButton>
+          <NButton
+            type="primary"
+            ghost
+            size="small"
+            :disabled="ocupado"
+            @click="emit('elegir', s.id)"
+            >{{ s.existe || rutas[s.id] ? t.cambiar : t.buscar }}</NButton
+          >
           <NCheckbox
             v-if="!s.existe && !rutas[s.id]"
             :checked="comoPendiente[s.id] === true"

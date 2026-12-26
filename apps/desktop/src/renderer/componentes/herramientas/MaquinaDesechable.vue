@@ -341,6 +341,7 @@ async function abrir(): Promise<void> {
             </NRadioGroup>
             <div v-if="modo === 'carpeta'" class="botones">
               <NButton
+                type="primary"
                 ghost
                 size="small"
                 :loading="ocupado('elegir')"

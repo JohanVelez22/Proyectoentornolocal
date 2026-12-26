@@ -4,6 +4,7 @@ import {
   CameraOutline,
   CheckmarkCircle,
   CloseCircle,
+  Construct,
   CopyOutline,
   FlaskOutline,
   PlayForwardOutline,
@@ -24,6 +25,7 @@ import type {
   Sitio,
 } from '../../shared/api';
 import { api } from '../api';
+import { solucionarConIa } from '../composables/solucionar';
 import { useAccion } from '../composables/useAccion';
 import { idioma, textos } from '../i18n';
 import { destinoIa } from '../rutas';
@@ -38,6 +40,7 @@ import {
 import BotonConMotivo from './comun/BotonConMotivo.vue';
 import DialogoNubeChat from './chat/DialogoNubeChat.vue';
 import SelectorModeloIa from './SelectorModeloIa.vue';
+import SolucionesAplicadas from './SolucionesAplicadas.vue';
 
 const props = defineProps<{ sitio: Sitio | null; embebido?: boolean }>();
 const emit = defineEmits<{ cerrar: [] }>();
@@ -53,6 +56,8 @@ const message = useMessage();
 const lista = ref<ResumenRecorrido[]>([]);
 const resultado = ref<ResultadoRecorrido | null>(null);
 const corriendoNombre = ref<string | null>(null);
+/** Cuándo terminó el último que se corrió aquí (el guardado de otro día no lleva fecha). */
+const revisado = ref<string | null>(null);
 const vivos = ref<ResultadoPasoRecorrido[]>([]);
 const abierto = computed(() => props.sitio !== null);
 const corriendo = computed(() => corriendoNombre.value !== null);
@@ -147,6 +152,7 @@ function describir(p: PasoRecorrido): string {
 async function cargar(): Promise<void> {
   const id = props.sitio?.id;
   resultado.value = null;
+  revisado.value = null;
   vivos.value = [];
   lista.value = [];
   credsPrueba.value = [];
@@ -212,7 +218,10 @@ async function correr(nombre: string): Promise<void> {
   resultado.value = null;
   vivos.value = [];
   const r = await ejecutar('correr', () => api().recorridos.correr(id, nombre));
-  if (props.sitio?.id === id && r) resultado.value = r;
+  if (props.sitio?.id === id && r) {
+    resultado.value = r;
+    revisado.value = new Date().toISOString();
+  }
   corriendoNombre.value = null;
 }
 
@@ -224,7 +233,10 @@ async function correrTodos(): Promise<void> {
   vivos.value = [];
   const rs = await ejecutar('correr-todos', () => api().recorridos.correrTodos(id));
   const ultimo = rs && rs.length ? rs[rs.length - 1] : null;
-  if (props.sitio?.id === id && ultimo) resultado.value = ultimo;
+  if (props.sitio?.id === id && ultimo) {
+    resultado.value = ultimo;
+    revisado.value = new Date().toISOString();
+  }
   corriendoNombre.value = null;
 }
 
@@ -377,6 +389,29 @@ async function decidirNube(acepta: boolean): Promise<void> {
   } catch (e) {
     errorIa.value = mensajeDeError(e);
   }
+}
+
+/** El paso que falló se lleva a «Editar con IA» con todo lo que se hizo antes de llegar a él. */
+function solucionar(): void {
+  const r = resultado.value;
+  const s = props.sitio;
+  if (!r || !s) return;
+  const pasos = r.pasos.map((p) =>
+    [
+      `- ${p.ok ? 'OK' : 'ERROR'}: ${describir(p.paso)}`,
+      ...(p.ok ? [] : [p.motivo, p.comoArreglar].filter(Boolean).map((x) => `  ${x}`)),
+    ].join('\n'),
+  );
+  emit('cerrar');
+  solucionarConIa(router, {
+    sitioId: s.id,
+    texto: [textos.r27.solucionar.encargoRecorrido(r.nombre), ...pasos].join('\n'),
+    origen: {
+      seccion: 'recorridos',
+      clave: r.nombre.replace(/,/g, ' ').slice(0, 200),
+      titulo: r.nombre || t.value.titulo,
+    },
+  });
 }
 
 function informeTexto(r: ResultadoRecorrido): string {
@@ -680,7 +715,21 @@ function cerrar(): void {
         </div>
 
         <div v-if="resultado && !corriendo" class="botonera">
-          <NButton size="small" quaternary :loading="ocupado('copiar')" @click="copiar">
+          <NButton
+            v-if="!resultado.ok && !resultado.rechazo"
+            size="small"
+            type="success"
+            ghost
+            :title="textos.r27.solucionar.queHara"
+            data-solucionar
+            @click="solucionar"
+          >
+            <template #icon
+              ><NIcon><Construct /></NIcon
+            ></template>
+            {{ textos.r27.solucionar.solucionar }}
+          </NButton>
+          <NButton size="small" type="info" ghost :loading="ocupado('copiar')" @click="copiar">
             <template #icon
               ><NIcon><CopyOutline /></NIcon
             ></template>
@@ -689,6 +738,15 @@ function cerrar(): void {
         </div>
       </template>
 
+      <SolucionesAplicadas
+        v-if="sitio && !corriendo"
+        :sitio-id="sitio.id"
+        seccion="recorridos"
+        :vigentes="resultado && !resultado.ok ? [resultado.nombre.replace(/,/g, ' ')] : []"
+        :revisado="revisado"
+        :comprobados="resultado ? [resultado.nombre.replace(/,/g, ' ')] : []"
+        @cerrar="emit('cerrar')"
+      />
       <DialogoNubeChat :proveedores="avisoNube" @decidir="decidirNube" />
     </div>
   </DefCuerpo>

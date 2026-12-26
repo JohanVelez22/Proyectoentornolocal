@@ -347,7 +347,7 @@ const tipoDe = (e: string): 'success' | 'warning' | 'error' | 'default' =>
       <div class="archivo">
         <span v-if="archivo" class="nombre" :title="archivo">{{ nombreArchivo }}</span>
         <span v-else class="vacio">{{ t.archivo.ninguno }}</span>
-        <NButton ghost :loading="cargando" @click="elegirArchivo">{{
+        <NButton type="primary" ghost :loading="cargando" @click="elegirArchivo">{{
           archivo ? t.archivo.cambiar : t.archivo.elegir
         }}</NButton>
       </div>
@@ -739,7 +739,7 @@ const tipoDe = (e: string): 'success' | 'warning' | 'error' | 'default' =>
             t.confirmar.importar
           }}</NButton>
         </template>
-        <NButton v-else-if="fase === 'fin'" type="primary" @click="cerrar">{{
+        <NButton v-else-if="fase === 'fin'" ghost @click="cerrar">{{
           textos.acciones.cerrar
         }}</NButton>
       </div>

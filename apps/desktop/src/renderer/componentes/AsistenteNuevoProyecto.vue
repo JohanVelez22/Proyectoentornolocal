@@ -687,7 +687,13 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
             <code class="ruta" :title="form.carpetaPadre ?? ''">{{
               form.carpetaPadre ?? '—'
             }}</code>
-            <NButton size="small" ghost :loading="ocupado('carpeta')" @click="elegirCarpeta">
+            <NButton
+              type="primary"
+              size="small"
+              ghost
+              :loading="ocupado('carpeta')"
+              @click="elegirCarpeta"
+            >
               <template #icon
                 ><NIcon><FolderOpen /></NIcon
               ></template>

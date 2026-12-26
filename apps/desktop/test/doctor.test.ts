@@ -240,6 +240,49 @@ describe('store del Doctor', () => {
     expect(d.revisando).toBe(false);
   });
 
+  it('volver a comprobar mira solo ese hallazgo y no toca los demás', async () => {
+    const d = useDoctor();
+    await d.revisar();
+    const otros = d.hallazgos.filter((h) => h.revision !== 'hosts');
+    let fin!: (v: unknown) => void;
+    api['doctor']!['revisar'] = vi.fn(() => new Promise((r) => (fin = r)));
+    const h = d.hallazgos.find((x) => x.id === 'hosts:x')!;
+    const p = d.comprobar(h);
+    expect(api['doctor']!['revisar']).toHaveBeenCalledWith(['hosts']);
+    expect(d.comprobando).toEqual({ 'hosts:x': true });
+    // El resto de tarjetas no gira ni se vuelve a mirar por su cuenta.
+    expect(d.revisando).toBe(false);
+    expect(d.hayQueVolverAMirar(-1)).toBe(false);
+    fin([]);
+    expect(await p).toBe(false);
+    expect(d.comprobando).toEqual({});
+    expect(d.hallazgos).toEqual(otros);
+  });
+
+  it('comprobar un problema que sigue lo deja en su sitio, y un fallo no pierde la lista', async () => {
+    const d = useDoctor();
+    await d.revisar();
+    const ids = d.hallazgos.map((h) => h.id);
+    const h = d.hallazgos.find((x) => x.id === 'hosts:x')!;
+    api['doctor']!['revisar'] = vi.fn(async () => [h]);
+    expect(await d.comprobar(h)).toBe(true);
+    expect(d.hallazgos.map((x) => x.id)).toEqual(ids);
+    api['doctor']!['revisar'] = vi.fn(async () => Promise.reject(new Error('x')));
+    await expect(d.comprobar(h)).rejects.toThrow();
+    expect(d.hallazgos.map((x) => x.id)).toEqual(ids);
+    expect(d.comprobando).toEqual({});
+  });
+
+  it('el repaso automático no enciende ningún botón', async () => {
+    const d = useDoctor();
+    await d.cargar();
+    const p = d.revisar(true);
+    expect(d.revisando).toBe(false);
+    expect(d.hayQueVolverAMirar(-1)).toBe(false);
+    await p;
+    expect(d.hallazgos).toHaveLength(3);
+  });
+
   it('reparación: aplicando → hecha, y vuelve a leer el último resultado', async () => {
     const d = useDoctor();
     await d.cargar();

@@ -38,6 +38,7 @@ import {
   type ServicioWhatsApp,
   type TemaUi,
   temaEsOscuro,
+  ponerPreguntaPermiso,
 } from '@pel/core';
 import { Notificador } from './notificaciones';
 import { AvisosAgenda } from './avisosAgenda';
@@ -1012,6 +1013,9 @@ if (errorCarpetaDatos !== null) {
       .catch((e: unknown) => console.error('Telegram:', e instanceof Error ? e.name : e));
     // Una acción destructiva pedida por un cliente MCP trae la ventana al frente.
     n.eventos.on('mcp:confirmar', () => mostrarVentana());
+    // Antes de la ventana de seguridad del sistema, la de WolfCore Dev dice qué se va a hacer.
+    ponerPreguntaPermiso((motivo) => n.permisos.preguntar(motivo));
+    n.eventos.on('permiso:pedido', () => mostrarVentana());
     // Captura de pantalla (D35): el atajo global solo se registra si el usuario lo activó; si otro
     // programa lo usa no se pisa (aviso nativo) y se libera al cerrar.
     const servicioCaptura = new ServicioCaptura({

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AperturaSitio from './AperturaSitio.vue';
 import ErrorConAyuda from './comun/ErrorConAyuda.vue';
 import { nombreDeRuta, normalizarSufijo, sufijoPideConfirmacion } from '@pel/core';
 import {
@@ -282,13 +283,6 @@ function textoPendiente(p: ResultadoImportarProyecto['pendientes'][number]): str
   const x = t.resumen.pendientes[p.codigo];
   return typeof x === 'function' ? x(p.detalle ?? '') : x;
 }
-function abrirSitio(): void {
-  if (!resultado.value || !m.value) return;
-  const esquema = m.value.proyecto.https ? 'https' : 'http';
-  void api()
-    .sistema.abrirUrl(`${esquema}://${resultado.value.dominio}`)
-    .catch(() => undefined);
-}
 </script>
 
 <template>
@@ -319,9 +313,14 @@ function abrirSitio(): void {
         <div class="fila">
           <span v-if="archivo" class="ruta" :title="archivo">{{ nombreDeRuta(archivo) }}</span>
           <span v-else class="ayuda">{{ t.archivo.ninguno }}</span>
-          <NButton ghost :loading="cargando" data-elegir-archivo @click="elegirArchivo">{{
-            archivo ? t.archivo.cambiar : t.archivo.elegir
-          }}</NButton>
+          <NButton
+            type="primary"
+            ghost
+            :loading="cargando"
+            data-elegir-archivo
+            @click="elegirArchivo"
+            >{{ archivo ? t.archivo.cambiar : t.archivo.elegir }}</NButton
+          >
         </div>
         <p v-if="cargando" class="ayuda" aria-live="polite">
           <NSpin :size="12" /> {{ t.archivo.leyendo }}
@@ -529,6 +528,7 @@ function abrirSitio(): void {
                 : t.resumen.sinSitio
           }}
         </NAlert>
+        <AperturaSitio v-if="resultado.sitioId" :sitio-id="resultado.sitioId" @ir="cerrar" />
         <section class="grupo">
           <h4 class="titulo">{{ t.resumen.hecho }}</h4>
           <ul class="lista pasos-hechos">
@@ -625,14 +625,6 @@ function abrirSitio(): void {
           >
         </template>
         <template v-else-if="paso === 'fin'">
-          <NButton
-            v-if="resultado?.sitioId"
-            type="primary"
-            ghost
-            data-abrir-sitio
-            @click="abrirSitio"
-            >{{ t.resumen.abrir }}</NButton
-          >
           <NButton ghost @click="cerrar">{{ textos.acciones.cerrar }}</NButton>
         </template>
       </div>

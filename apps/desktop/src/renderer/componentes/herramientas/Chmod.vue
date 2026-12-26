@@ -174,7 +174,7 @@ function copiar(texto: string): void {
           :key="h"
           size="small"
           ghost
-          class="herr-mono"
+          class="wc-boton-herramienta herr-mono"
           @click="poner(desdeOctal(h)!)"
         >
           {{ h }}

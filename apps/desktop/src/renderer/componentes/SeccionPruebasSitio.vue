@@ -14,7 +14,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import type { EjecutorPruebas, EstadoPruebas, ResultadoPruebas, Sitio } from '../../shared/api';
 import { api } from '../api';
-import { solicitudes } from '../composables/solicitudes';
+import { solucionarConIa } from '../composables/solucionar';
 import { useAccion } from '../composables/useAccion';
 import { useDesplazamientoPegado } from '../composables/useDesplazamientoPegado';
 import BotonIrAlFinal from './BotonIrAlFinal.vue';
@@ -104,9 +104,11 @@ const bloqueada = computed(
 
 /** Lleva el encargo escrito a «Editar con IA»: allí se ve cada cambio antes de guardarlo. */
 function conIa(texto: string): void {
-  solicitudes.editarIa = { sitioId: props.sitio.id, texto };
-  solicitudes.herramienta = 'editarIa';
-  void router?.push({ name: 'herramientas' });
+  solucionarConIa(router, {
+    sitioId: props.sitio.id,
+    texto,
+    origen: { seccion: 'pruebas', clave: 'pruebas', titulo: t.etiqueta },
+  });
 }
 function corregirConIa(): void {
   conIa([tp.encargoCorregir, ...fallidas.value.map((n) => `- ${n}`)].join('\n').slice(0, 3500));

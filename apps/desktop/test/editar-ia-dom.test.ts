@@ -162,6 +162,78 @@ describe('comparación en rojo y verde', () => {
   });
 });
 
+describe('Un «Solucionar» de Revisar proyecto', () => {
+  const pedido = (extra: object = {}) => ({
+    sitioId: 's2',
+    texto: 'Corrija css/a.css:3',
+    archivos: ['css/a.css', 'no/existe.php'],
+    origen: { seccion: 'seguridad' as const, clave: 'inyeccion_sql', titulo: 'Inyección SQL' },
+    enviar: true,
+    ...extra,
+  });
+
+  it('elige el proyecto, adjunta el archivo exacto y empieza solo, sin escribir nada', async () => {
+    solicitudes.editarIa = pedido();
+    const { agente } = poner();
+    await asentar();
+    expect(agente.proponer).toHaveBeenCalledTimes(1);
+    expect(agente.proponer).toHaveBeenCalledWith(
+      expect.objectContaining({
+        sitioId: 's2',
+        sesionId: null,
+        adjuntos: ['css/a.css'],
+        origen: pedido().origen,
+      }),
+    );
+    expect(agente.decidir).not.toHaveBeenCalled();
+  });
+
+  it('después ofrece volver a revisar en la misma pestaña', async () => {
+    const s = sesion(cambio('aceptado'));
+    s.turnos[0]!.origen = pedido().origen;
+    solicitudes.editarIa = { sitioId: 's1', sesion: ID };
+    const { agente } = poner({ sesion: vi.fn(async () => s) });
+    await asentar();
+    expect(agente.proponer).not.toHaveBeenCalled();
+    expect(q('[data-origen]')!.textContent).toContain('Inyección SQL');
+    q('[data-volver-revisar]')!.click();
+    expect(solicitudes.proyecto).toEqual({ id: 's1', accion: 'revisar', seccion: 'seguridad' });
+    solicitudes.proyecto = null;
+  });
+
+  it('un archivo con una clave escrita no se manda solo a la nube', async () => {
+    localStorage.setItem('wc-editar-ia-quien', 'codex');
+    solicitudes.editarIa = pedido({
+      origen: { seccion: 'seguridad', clave: 'secreto_en_codigo', titulo: 'Secreto' },
+    });
+    const { agente } = poner();
+    await asentar();
+    expect(agente.proponer).not.toHaveBeenCalled();
+    expect(q<HTMLTextAreaElement>('[data-testid="agente-texto"] textarea')!.value).toContain(
+      'Corrija',
+    );
+  });
+
+  it('del origen solo pasa lo conocido', () => {
+    const base = {
+      id: '22222222-2222-4222-8222-222222222222',
+      sitioId: 's1',
+      sesionId: null,
+      texto: 'x',
+      motor: { tipo: 'auto' },
+      idioma: 'es',
+    };
+    expect(peticionAgente({ ...base, origen: pedido().origen }).origen).toEqual(pedido().origen);
+    for (const origen of [
+      { ...pedido().origen, seccion: 'otra' },
+      { ...pedido().origen, mas: 1 },
+      { ...pedido().origen, titulo: '' },
+      'x',
+    ])
+      expect(() => peticionAgente({ ...base, origen })).toThrow();
+  });
+});
+
 describe('Editar con IA', () => {
   it('propone, enseña el cambio y solo escribe lo que se acepta, por trozos o todo', async () => {
     const { agente } = poner();

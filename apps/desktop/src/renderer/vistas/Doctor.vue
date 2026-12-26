@@ -9,6 +9,7 @@ import { api } from '../api';
 import ProyectosPorArreglar from '../componentes/ProyectosPorArreglar.vue';
 import AvisoAcuerdosWinget from '../componentes/AvisoAcuerdosWinget.vue';
 import EstadoVacio from '../componentes/EstadoVacio.vue';
+import NotaPermiso from '../componentes/comun/NotaPermiso.vue';
 import TarjetaHallazgo from '../componentes/TarjetaHallazgo.vue';
 import { useAccion } from '../composables/useAccion';
 import { useFoco } from '../composables/useFoco';
@@ -40,7 +41,8 @@ function revisarSiSePidio(): void {
 const MARGEN_REVISION_MS = 20_000;
 /** Vuelve a mirar si los problemas de la lista siguen ahí (sin tapar los que ya se ven). */
 function volverAMirar(margenMs = MARGEN_REVISION_MS): void {
-  if (doctor.hayQueVolverAMirar(margenMs)) void ejecutar('revisar', () => doctor.revisar());
+  // En silencio: nadie lo pidió, así que ni gira ningún botón ni un fallo pasajero molesta.
+  if (doctor.hayQueVolverAMirar(margenMs)) void doctor.revisar(true).catch(() => undefined);
 }
 const alVolverALaVentana = (): void => volverAMirar();
 onMounted(() => window.addEventListener('focus', alVolverALaVentana));
@@ -64,6 +66,14 @@ onMounted(() => {
     }
   });
 });
+
+/** «Volver a comprobar» de una tarjeta: solo esa, y dice qué encontró. */
+async function comprobarUno(h: Hallazgo): Promise<void> {
+  const r = await ejecutar(`comprobar-${h.id}`, async () => ({ sigue: await doctor.comprobar(h) }));
+  if (!r) return;
+  if (r.sigue) message.warning(textos.r27.comprobado.sigue);
+  else message.success(textos.r27.comprobado.resuelto);
+}
 
 /* ───────────── Reparación con diálogo ───────────── */
 
@@ -240,7 +250,7 @@ onBeforeUnmount(() => {
         :reparacion="doctor.reparaciones[h.id]"
         @pedir="(alt) => pedir(h, alt)"
         @copiar="copiar"
-        @comprobar="ejecutar('revisar', () => doctor.revisar())"
+        @comprobar="comprobarUno(h)"
         @antivirus="abrirAntivirus"
         @ir="(a) => ir(h, a)"
       />
@@ -281,15 +291,18 @@ onBeforeUnmount(() => {
           <p>{{ t.dialogo.reglasNota }}</p>
         </template>
         <p v-if="puertoNuevo !== null">{{ t.dialogo.puerto(puertoNuevo) }}</p>
-        <NAlert v-if="pedido.reparacion.requiereAdmin" type="warning">
-          {{ t.dialogo.admin }}
-        </NAlert>
+        <NotaPermiso v-if="pedido.reparacion.requiereAdmin" />
       </template>
       <template #footer>
         <NSpace justify="end">
           <NButton ghost @click="pedido = null">{{ t.dialogo.cancelar }}</NButton>
-          <NButton type="primary" :disabled="sinSeleccion" @click="aplicar">
-            {{ t.dialogo.aplicar }}
+          <NButton
+            :type="pedido?.reparacion.requiereAdmin ? 'success' : 'primary'"
+            :disabled="sinSeleccion"
+            data-aplicar
+            @click="aplicar"
+          >
+            {{ pedido?.reparacion.requiereAdmin ? textos.r27.permiso.permitir : t.dialogo.aplicar }}
           </NButton>
         </NSpace>
       </template>

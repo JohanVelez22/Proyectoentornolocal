@@ -51,9 +51,14 @@ async function callar(id: string, modo: 'tarde' | 'hora'): Promise<void> {
             @click="callar(f.id, 'tarde')"
             >{{ t.tarde }}</NButton
           >
-          <NButton size="tiny" ghost data-testid="cercano-hora" @click="callar(f.id, 'hora')">{{
-            t.hora
-          }}</NButton>
+          <NButton
+            size="tiny"
+            type="info"
+            ghost
+            data-testid="cercano-hora"
+            @click="callar(f.id, 'hora')"
+            >{{ t.hora }}</NButton
+          >
         </div>
       </div>
     </li>

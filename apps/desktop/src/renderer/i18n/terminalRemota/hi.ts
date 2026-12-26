@@ -4,9 +4,9 @@ const plural = (n: number, ek: string, anek: string): string => `${n} ${n === 1 
 
 export const terminalRemotaHi: TextosTerminalRemota = {
   lista: {
-    nombre: 'रिमोट टर्मिनल (SSH और Telnet)',
+    nombre: 'रिमोट कनेक्शन (SSH, डेस्कटॉप और फ़ाइलें)',
     descripcion:
-      'PuTTY की तरह SSH (या Telnet) से सर्वर से कनेक्ट करें: कई टैब, सत्यापित फ़िंगरप्रिंट, .cast रिकॉर्डिंग और प्लेयर।',
+      'IP, उपयोगकर्ता और पासवर्ड से सर्वर या VPS से जुड़ें: SSH टर्मिनल, सर्वर की फ़ाइलें और Windows डेस्कटॉप, आपके सहेजे सर्वर समूहों में।',
   },
   codigos: {
     'terminal.host_invalido': 'सर्वर कोई मान्य नाम या IP पता नहीं है।',
@@ -79,7 +79,6 @@ export const terminalRemotaHi: TextosTerminalRemota = {
     contrasenaAyuda:
       'केवल इस कनेक्शन के लिए उपयोग होता है और सहेजा नहीं जाता, जब तक आप «याद रखें» पर निशान न लगाएँ।',
     recordar: 'इस कंप्यूटर पर पासवर्ड याद रखें (एन्क्रिप्टेड)',
-    recordarSoloGuardado: 'पासवर्ड याद रखने के लिए पहले सर्वर सहेजें।',
     contrasenaGuardada: 'इस सर्वर के लिए एक पासवर्ड याद रखा गया है।',
     olvidarContrasena: 'पासवर्ड भूल जाएँ',
     contrasenaOlvidada: 'पासवर्ड भुला दिया गया',

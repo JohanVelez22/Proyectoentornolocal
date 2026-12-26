@@ -104,6 +104,7 @@ import {
   MAX_ARCHIVO_AGENTE,
   carpetaDbeaver,
   herramientasPgAdmin,
+  conPermisoExplicado,
 } from '@pel/core';
 import { idiomaDeLocale } from '../shared/idiomas';
 import type { ResultadoAtajo } from '../shared/captura';
@@ -204,6 +205,8 @@ import {
   idPeticionChat,
   idsProveedorChat,
   peticionChat,
+  notaAgente,
+  origenAgente,
   peticionAgente,
   peticionExplicacion,
   peticionTraducir,
@@ -1381,8 +1384,9 @@ async function claveBdGuardada(s: Contexto, sitioId: string): Promise<string | n
   }
 }
 
-/** Carpeta de proyectos por defecto si no hay carpeta vigilada (si existe). */
-export const CARPETA_PROYECTOS_POR_DEFECTO = 'C:\\Proyectos';
+/** Carpeta de proyectos por defecto si no hay carpeta vigilada: `C:\\Proyectos` o `~/Proyectos`. */
+export const CARPETA_PROYECTOS_POR_DEFECTO =
+  process.platform === 'win32' ? 'C:\\Proyectos' : join(homedir(), 'Proyectos');
 
 const mismaRuta = (a: string, b: string): boolean => {
   const k = (r: string): string =>
@@ -1408,7 +1412,8 @@ async function destinoClon(n: NucleoIpc, s: Contexto, v: unknown): Promise<strin
   const base = vigilada ?? (existsSync(defecto) ? defecto : null);
   const permitida = (base !== null && mismaRuta(padre, base)) || s.elegidas.tiene(padre, 'abrir');
   if (!permitida) {
-    throw new Error(
+    throw new ErrorWolf(
+      'proyectos.destino_no_elegido',
       'Clone dentro de la carpeta de proyectos o de una carpeta elegida con "Elegir carpeta".',
     );
   }
@@ -1416,7 +1421,10 @@ async function destinoClon(n: NucleoIpc, s: Contexto, v: unknown): Promise<strin
   try {
     const st = await stat(destino);
     if (!st.isDirectory() || (await readdir(destino)).length > 0) {
-      throw new Error('La carpeta de destino ya existe y no está vacía.');
+      throw new ErrorWolf(
+        'proyectos.carpeta_no_vacia',
+        'La carpeta de destino ya existe y no está vacía.',
+      );
     }
   } catch (e) {
     if ((e as NodeJS.ErrnoException).code !== 'ENOENT') throw e;
@@ -1807,9 +1815,10 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'sitios.borrar': (n, s, id) => {
     const sitioId = idNoVacio(id);
     s.seguimientos.dejarSitio(sitioId);
-    return n.borrarSitio(sitioId).then(async () => {
+    return n.borrarSitio(sitioId).then(async (nginx) => {
       // La clave del usuario propio de su base ya no sirve a nadie.
       await s.secretos.borrar(`bd:${sitioId}`).catch(() => undefined);
+      return nginx;
     });
   },
   'sitios.aplicar': (n) => n.sitios.aplicar(),
@@ -1856,6 +1865,8 @@ const TABLA: Record<RutaIpc, Manejador> = {
     return ss.publica(await ss.obtener(idSesionAgente(id)));
   },
   'agente.borrarSesion': (n, _s, id) => n.agenteCodigo.sesiones.borrar(idSesionAgente(id)),
+  'agente.ignorarEnv': (n, _s, sitioId, origen, nota) =>
+    n.agenteCodigo.ignorarEnv(idSitioTarea(sitioId), origenAgente(origen), notaAgente(nota)),
   'agente.proponer': async (n, s, peticion) => {
     const p = peticionAgente(peticion);
     const ctl = new AbortController();
@@ -2141,7 +2152,8 @@ const TABLA: Record<RutaIpc, Manejador> = {
     ),
   // P1: el asistente y el Sandbox de Herramientas. La carpeta solo puede salir del diálogo.
   'sandbox.estadoGuiado': (n) => n.sandboxGuiadoEstado(),
-  'sandbox.activar': (n, _s, confirmacion) => n.sandboxActivar(confirmadoExacto(confirmacion)),
+  'sandbox.activar': (n, _s, confirmacion) =>
+    conPermisoExplicado(() => n.sandboxActivar(confirmadoExacto(confirmacion))),
   'sandbox.reiniciar': (n, _s, confirmacion) => n.sandboxReiniciar(confirmadoExacto(confirmacion)),
   'sandbox.cancelarReinicio': (n) => n.sandboxCancelarReinicio(),
   'sandbox.vistaPreviaCarpeta': (n, s, carpeta, red, escritura) =>
@@ -4249,13 +4261,15 @@ const TABLA: Record<RutaIpc, Manejador> = {
   // de la interfaz.
   'herramientas.finalizarProcesoElevado': (n, _s, p, confirmacion, opciones) => {
     const o = objetoPlano<Record<string, unknown>>(opciones, 'opciones');
-    return n.finalizarProcesoElevado(pid(p), textoAcotado(confirmacion, 1, 260, 'confirmación'), {
-      creado:
-        o['creado'] === undefined || o['creado'] === null
-          ? null
-          : textoAcotado(o['creado'], 1, 40, 'creado'),
-      confirmado: confirmadoExacto(o['confirmado']),
-    });
+    return conPermisoExplicado(() =>
+      n.finalizarProcesoElevado(pid(p), textoAcotado(confirmacion, 1, 260, 'confirmación'), {
+        creado:
+          o['creado'] === undefined || o['creado'] === null
+            ? null
+            : textoAcotado(o['creado'], 1, 40, 'creado'),
+        confirmado: confirmadoExacto(o['confirmado']),
+      }),
+    );
   },
   'herramientas.limpiarBom': async (n, s, rutas, simular) => {
     const lista = listaTextos(rutas, 1000, 260, 'rutas').map((r) =>
@@ -4356,9 +4370,11 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'herramientas.wslDistrosOfrecidas': (n) => n.wslDistrosOfrecidas(),
   'herramientas.wslAbrirCaracteristicas': (n) => n.abrirCaracteristicasWindows(),
   'herramientas.wslInstalar': (n, _s, distro, confirmacion) =>
-    n.wslInstalar(
-      distro === null ? null : textoAcotado(distro, 1, 64, 'distribucion'),
-      confirmado(confirmacion),
+    conPermisoExplicado(() =>
+      n.wslInstalar(
+        distro === null ? null : textoAcotado(distro, 1, 64, 'distribucion'),
+        confirmado(confirmacion),
+      ),
     ),
   'herramientas.wslReiniciar': (n, _s, confirmacion) => n.wslReiniciar(confirmado(confirmacion)),
   'herramientas.wslCancelarReinicio': (n) => n.wslCancelarReinicio(),
@@ -4367,9 +4383,9 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'herramientas.edicionProteccion': (n) => n.edicionProteccion(),
   'herramientas.edicionAbrirProteccion': (n) => n.edicionAbrirProteccion(),
   'herramientas.edicionPuntoRestauracion': (n, _s, confirmacion) =>
-    n.edicionPuntoRestauracion(confirmado(confirmacion)),
+    conPermisoExplicado(() => n.edicionPuntoRestauracion(confirmado(confirmacion))),
   'herramientas.edicionCambiarAPro': (n, _s, confirmacion, entiende) =>
-    n.edicionCambiarAPro(confirmado(confirmacion), confirmado(entiende)),
+    conPermisoExplicado(() => n.edicionCambiarAPro(confirmado(confirmacion), confirmado(entiende))),
   'herramientas.ohMyPoshEstado': (n) => n.ohMyPoshEstado(),
   'herramientas.ohMyPoshInstalar': (n) => n.ohMyPoshInstalar(),
   'herramientas.ohMyPoshVista': (n, _s, perfil, accion, tema) => {
@@ -5040,9 +5056,11 @@ const TABLA: Record<RutaIpc, Manejador> = {
   // Profundo exige la confirmación exactamente `true` (pide el UAC); los demás niveles, solo el clic.
   'memoria.liberar': (n, _s, nivel, confirmacion) => {
     const elegido = unoDe(nivel, NIVELES_MEMORIA, 'nivel');
-    return n.liberarMemoria(
-      elegido,
-      elegido === 'profundo' ? confirmado(confirmacion) : confirmacion === true,
+    return conPermisoExplicado(() =>
+      n.liberarMemoria(
+        elegido,
+        elegido === 'profundo' ? confirmado(confirmacion) : confirmacion === true,
+      ),
     );
   },
   // ---- Limpieza de disco (D37): análisis visible primero, y solo se limpia con confirmación ----
@@ -5233,10 +5251,12 @@ const TABLA: Record<RutaIpc, Manejador> = {
   // a validar IP privadas, recursos y la red activa. Nada llega al sistema sin el clic de la persona.
   'miRed.carpetas': (n) => n.miRed.carpetas(),
   'miRed.dejarDeCompartir': (n, _s, nombre, ruta, confirmacion) =>
-    n.miRed.dejarDeCompartir(
-      textoAcotado(nombre, 1, 80, 'carpeta'),
-      textoAcotado(ruta, 1, 1000, 'ruta'),
-      confirmado(confirmacion),
+    conPermisoExplicado(() =>
+      n.miRed.dejarDeCompartir(
+        textoAcotado(nombre, 1, 80, 'carpeta'),
+        textoAcotado(ruta, 1, 1000, 'ruta'),
+        confirmado(confirmacion),
+      ),
     ),
   ...MANEJADORES_TERMINAL_REMOTA,
   ...MANEJADORES_GRABADOR_TERMINAL,
@@ -5608,6 +5628,10 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'mcp.regenerarToken': (n) => n.regenerarTokenMcp(),
   // «Permitir sin preguntar»: solo un booleano exacto cambia el ajuste.
   'mcp.permitirSinPreguntar': (n, _s, valor) => n.permitirMcpSinPreguntar(booleano(valor, 'valor')),
+  // La ventana que anuncia el permiso de administrador antes que la del sistema.
+  'permiso.pendientes': (n) => n.permisos.lista(),
+  'permiso.responder': (n, _s, id, aceptado) =>
+    n.permisos.responder(idCorto(id, 'permiso', 64), booleano(aceptado, 'aceptado')),
   'mcp.responderConfirmacion': (n, _s, id, aprobado) =>
     n.responderConfirmacionMcp(idCorto(id, 'confirmación', 64), booleano(aprobado, 'aprobado')),
 
@@ -5895,9 +5919,12 @@ const TABLA: Record<RutaIpc, Manejador> = {
     const alternativa = alternativaDoctor(reparacionId);
     const marcadas = seleccionDoctor(seleccion);
     // Sin selección, la llamada es la de siempre (solo tres argumentos).
-    return marcadas === undefined
-      ? n.doctor.reparar(hallazgo, conf, alternativa)
-      : n.doctor.reparar(hallazgo, conf, alternativa, marcadas);
+    // El diálogo del Doctor ya explicó el permiso: no se vuelve a anunciar.
+    return conPermisoExplicado(() =>
+      marcadas === undefined
+        ? n.doctor.reparar(hallazgo, conf, alternativa)
+        : n.doctor.reparar(hallazgo, conf, alternativa, marcadas),
+    );
   },
   'doctor.ultimo': (n) => n.doctor.ultimo(),
   'doctor.revisado': (n) => n.doctor.revisado(),

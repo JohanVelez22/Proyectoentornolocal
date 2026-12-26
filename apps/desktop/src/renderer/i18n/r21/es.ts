@@ -561,6 +561,33 @@ export const r21Es = {
     'copias.nube_red':
       'No se pudo conectar con la nube. Revise la conexión a internet y vuelva a intentarlo.',
     'copias.nube_fallo': 'La nube respondió con un error. Vuelva a intentarlo en unos minutos.',
+    'copias.nube_sin_respuesta':
+      'No se terminó de iniciar sesión en el navegador en 5 minutos. Pulse Conectar otra vez y acepte el permiso en la página que se abre.',
+    'ia.bloqueada':
+      'El proveedor bloqueó la respuesta por sus filtros de contenido. Escriba la petición de otra forma o use otro modelo.',
+    'escritorio.sin_cliente':
+      'No hay ningún programa de Escritorio remoto en este equipo. En Linux instale FreeRDP o Remmina; en Mac instale «Windows App» desde la App Store. Después vuelva a pulsar Conectar.',
+    'escritorio.no_abrio':
+      'El Escritorio remoto se cerró enseguida: revise el usuario y la contraseña, y que ese usuario pueda entrar por Escritorio remoto.',
+    'sftp.nombre_invalido': 'Ese nombre no vale en el servidor: no use barras ni lo deje vacío.',
+    'sftp.cancelado': 'La transferencia se canceló.',
+    'sftp.no_existe': 'Eso ya no está en el servidor: vuelva a leer la carpeta.',
+    'sftp.sin_permiso':
+      'Su usuario no tiene permiso para eso en el servidor. Pruebe en su carpeta personal o entre con otro usuario.',
+    'sftp.disco_lleno': 'No queda espacio en el disco: libere espacio y vuelva a intentarlo.',
+    'sftp.fallo':
+      'El servidor no pudo completar la operación. Vuelva a leer la carpeta e inténtelo de nuevo.',
+    'sftp.solo_archivos':
+      'Solo se pueden subir y bajar archivos sueltos. Comprima la carpeta para pasarla entera.',
+    'sftp.ya_existe': 'Ya hay algo llamado «{nombre}» en el servidor: elija otro nombre.',
+    'sftp.no_reemplazable':
+      '«{nombre}» es una carpeta en el servidor y no se puede reemplazar por un archivo.',
+    'sftp.carpeta_no_vacia': 'La carpeta no está vacía: borre antes lo que tiene dentro.',
+    'sftp.no_disponible':
+      'Este servidor no permite ver sus archivos por SSH (SFTP desactivado). La terminal sigue funcionando.',
+    'sftp.ocupado': 'Ya hay una transferencia en curso: espere a que termine o cancélela.',
+    'proyectos.destino_no_elegido':
+      'Clone dentro de su carpeta de proyectos o de una que elija con «Elegir carpeta».',
     'copias.nube_cancelada': 'Se canceló el inicio de sesión.',
     'copias.nube_carpeta':
       'El nombre de la carpeta de la nube no es válido: use letras, números, espacios, puntos, guiones o paréntesis.',

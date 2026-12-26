@@ -4,9 +4,9 @@ const plural = (n: number, texto: string): string => `${n} ${texto}`;
 
 export const terminalRemotaId: TextosTerminalRemota = {
   lista: {
-    nombre: 'Terminal jarak jauh (SSH dan Telnet)',
+    nombre: 'Koneksi jarak jauh (SSH, desktop, dan berkas)',
     descripcion:
-      'Hubungkan ke server melalui SSH (atau Telnet) seperti dengan PuTTY: beberapa tab, sidik jari terverifikasi, rekaman .cast, dan pemutar.',
+      'Terhubung ke server atau VPS dengan IP, pengguna, dan kata sandi: terminal SSH, berkas server, dan desktop Windows, dengan server tersimpan per grup.',
   },
   codigos: {
     'terminal.host_invalido': 'Server bukan nama atau alamat IP yang valid.',
@@ -83,7 +83,6 @@ export const terminalRemotaId: TextosTerminalRemota = {
     contrasenaAyuda:
       'Digunakan untuk koneksi ini dan tidak disimpan, kecuali Anda mencentang «Ingat».',
     recordar: 'Ingat kata sandi di komputer ini (terenkripsi)',
-    recordarSoloGuardado: 'Untuk mengingat kata sandi, simpan server terlebih dahulu.',
     contrasenaGuardada: 'Ada kata sandi yang diingat untuk server ini.',
     olvidarContrasena: 'Lupakan kata sandi',
     contrasenaOlvidada: 'Kata sandi dilupakan',

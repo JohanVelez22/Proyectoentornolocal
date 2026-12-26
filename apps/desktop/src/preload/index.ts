@@ -163,6 +163,7 @@ const api: ApiEntorno = {
     sesion: (id) => invocar('agente.sesion', id),
     borrarSesion: (id) => invocar('agente.borrarSesion', id),
     proponer: (peticion) => invocar('agente.proponer', peticion),
+    ignorarEnv: (sitioId, origen, nota) => invocar('agente.ignorarEnv', sitioId, origen, nota),
     detener: (id) => invocar('agente.detener', id),
     decidir: (id, ruta, decision, bloques) =>
       invocar('agente.decidir', id, ruta, decision, bloques),
@@ -1410,6 +1411,15 @@ const api: ApiEntorno = {
     sesionesPutty: () => invocar('terminalRemota.sesionesPutty'),
     elegirClave: () => invocar('terminalRemota.elegirClave'),
     conectar: (o, s) => invocar('terminalRemota.conectar', o, s),
+    abrirEscritorio: (o, s) => invocar('terminalRemota.abrirEscritorio', o, s),
+    archivos: (id, r) => invocar('terminalRemota.archivos', id, r),
+    crearCarpeta: (id, c, n) => invocar('terminalRemota.crearCarpeta', id, c, n),
+    renombrarArchivo: (id, r, n) => invocar('terminalRemota.renombrarArchivo', id, r, n),
+    borrarArchivo: (id, r, c) => invocar('terminalRemota.borrarArchivo', id, r, c),
+    bajarArchivo: (id, r) => invocar('terminalRemota.bajarArchivo', id, r),
+    elegirSubida: () => invocar('terminalRemota.elegirSubida'),
+    subirArchivo: (id, l, c, r) => invocar('terminalRemota.subirArchivo', id, l, c, r),
+    cancelarTransferencia: (id) => invocar('terminalRemota.cancelarTransferencia', id),
     hayContrasena: (id) => invocar('terminalRemota.hayContrasena', id),
     olvidarContrasena: (id) => invocar('terminalRemota.olvidarContrasena', id),
     escribir: (id, d) => invocar('terminalRemota.escribir', id, d),
@@ -1587,6 +1597,10 @@ const api: ApiEntorno = {
       invocar('buscar.abrirTerminal', idBusqueda, idResultado),
     prepararArchivador: (idBusqueda, idResultado) =>
       invocar('buscar.prepararArchivador', idBusqueda, idResultado),
+  },
+  permiso: {
+    pendientes: () => invocar('permiso.pendientes'),
+    responder: (id, aceptado) => invocar('permiso.responder', id, aceptado),
   },
   mcp: {
     estado: () => invocar('mcp.estado'),

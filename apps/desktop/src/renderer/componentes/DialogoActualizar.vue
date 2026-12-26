@@ -267,7 +267,7 @@ async function confirmar(): Promise<void> {
 
     <template #footer>
       <div class="pie">
-        <NButton v-if="resultado" size="small" type="primary" @click="mostrar = false">
+        <NButton v-if="resultado" size="small" ghost @click="mostrar = false">
           {{ textos.acciones.cerrar }}
         </NButton>
         <template v-else>

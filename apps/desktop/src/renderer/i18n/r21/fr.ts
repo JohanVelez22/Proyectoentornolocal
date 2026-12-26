@@ -577,6 +577,34 @@ export const r21Fr: TextosR21 = {
     'copias.nube_red':
       'Impossible de joindre le cloud. Vérifiez la connexion Internet et réessayez.',
     'copias.nube_fallo': 'Le cloud a répondu par une erreur. Réessayez dans quelques minutes.',
+    'copias.nube_sin_respuesta':
+      'La connexion n’a pas été terminée dans le navigateur en 5 minutes. Appuyez de nouveau sur Connecter et acceptez l’autorisation sur la page qui s’ouvre.',
+    'ia.bloqueada':
+      'Le fournisseur a bloqué la réponse avec ses filtres de contenu. Reformulez la demande ou utilisez un autre modèle.',
+    'escritorio.sin_cliente':
+      'Aucun programme de Bureau à distance sur cet ordinateur. Sous Linux, installez FreeRDP ou Remmina ; sur Mac, installez « Windows App » depuis l’App Store. Cliquez ensuite de nouveau sur Se connecter.',
+    'escritorio.no_abrio':
+      'Le Bureau à distance s’est fermé aussitôt : vérifiez le nom d’utilisateur et le mot de passe, et que cet utilisateur peut se connecter par le Bureau à distance.',
+    'sftp.nombre_invalido':
+      'Ce nom n’est pas valable sur le serveur : pas de barre oblique et pas de nom vide.',
+    'sftp.cancelado': 'Le transfert a été annulé.',
+    'sftp.no_existe': 'Cet élément n’est plus sur le serveur : relisez le dossier.',
+    'sftp.sin_permiso':
+      'Votre utilisateur n’a pas ce droit sur le serveur. Essayez dans votre dossier personnel ou connectez-vous avec un autre utilisateur.',
+    'sftp.disco_lleno': 'Il n’y a plus d’espace sur le disque : libérez de la place et réessayez.',
+    'sftp.fallo': 'Le serveur n’a pas pu terminer l’opération. Relisez le dossier et réessayez.',
+    'sftp.solo_archivos':
+      'Seuls des fichiers isolés peuvent être envoyés et téléchargés. Compressez le dossier pour le transférer en entier.',
+    'sftp.ya_existe':
+      'Il y a déjà un élément nommé « {nombre} » sur le serveur : choisissez un autre nom.',
+    'sftp.no_reemplazable':
+      '« {nombre} » est un dossier sur le serveur et ne peut pas être remplacé par un fichier.',
+    'sftp.carpeta_no_vacia': 'Le dossier n’est pas vide : supprimez d’abord son contenu.',
+    'sftp.no_disponible':
+      'Ce serveur ne permet pas de voir ses fichiers par SSH (SFTP désactivé). Le terminal continue de fonctionner.',
+    'sftp.ocupado': 'Un transfert est déjà en cours : attendez la fin ou annulez-le.',
+    'proyectos.destino_no_elegido':
+      'Clonez dans votre dossier de projets ou dans un dossier choisi avec « Choisir un dossier ».',
     'copias.nube_cancelada': 'La connexion a été annulée.',
     'copias.nube_carpeta':
       'Le nom du dossier cloud n’est pas valide : utilisez lettres, chiffres, espaces, points, tirets ou parenthèses.',

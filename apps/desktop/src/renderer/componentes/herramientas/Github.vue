@@ -511,7 +511,7 @@ onMounted(() => {
     <!-- 3. Una conversación -->
     <template v-else-if="hiloPedido !== null">
       <div class="barra">
-        <NButton size="small" ghost @click="hiloPedido = null">
+        <NButton size="small" ghost data-volver @click="hiloPedido = null">
           <template #icon><NIcon :component="ArrowBack" /></template>
           {{ repo.split('/')[1] }}
         </NButton>

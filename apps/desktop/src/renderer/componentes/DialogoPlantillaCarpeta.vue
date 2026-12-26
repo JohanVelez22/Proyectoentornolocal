@@ -157,7 +157,7 @@ async function guardar(): Promise<void> {
 
     <div class="campo">
       <div class="fila">
-        <NButton ghost :loading="ocupado('elegir')" @click="elegir">
+        <NButton type="primary" ghost :loading="ocupado('elegir')" @click="elegir">
           <template #icon
             ><NIcon><FolderOpen /></NIcon
           ></template>

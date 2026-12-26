@@ -403,7 +403,9 @@ const MOTIVO: Record<string, string> = {
         <template v-if="soloMarcado">
           <span class="herr-tenue">{{ rellenar(td.marcados, { n: marcados.size }) }}</span>
           <NButton type="info" size="tiny" ghost @click="marcarTodo">{{ td.marcarTodo }}</NButton>
-          <NButton size="tiny" ghost @click="desmarcarTodo">{{ td.desmarcarTodo }}</NButton>
+          <NButton type="warning" size="tiny" ghost @click="desmarcarTodo">{{
+            td.desmarcarTodo
+          }}</NButton>
         </template>
       </div>
 

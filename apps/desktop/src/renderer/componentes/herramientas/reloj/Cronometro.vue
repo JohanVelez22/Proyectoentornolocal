@@ -51,6 +51,7 @@ const copiarVueltas = (): Promise<void> =>
         {{ enMarcha ? t.pausar : hayTiempo ? t.reanudar : t.iniciar }}
       </NButton>
       <NButton
+        type="info"
         ghost
         :disabled="!enMarcha || e.vueltas.length >= MAX_VUELTAS"
         @click="reloj.vueltaCronometro()"

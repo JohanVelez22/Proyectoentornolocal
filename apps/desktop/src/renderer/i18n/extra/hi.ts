@@ -3875,6 +3875,11 @@ export const hiExtra: TextosParciales = {
       disco_desgaste: '{desgaste}% घिसावट (सीमा: {umbral}%)।',
       disco_temperatura: 'तापमान {temperatura} °C (सीमा: {limite} °C)।',
       disco_corregidos: 'सुधारी गई पढ़ने की त्रुटियाँ बढ़ी हैं (कुल {cantidad})।',
+      disco_repuesto:
+        'NVMe का उपलब्ध रिज़र्व घटकर {repuesto} % रह गया (निर्माता की चेतावनी {umbralRepuesto} % पर है)।',
+      disco_medio: 'NVMe ड्राइव में {medio} मीडिया और डेटा अखंडता त्रुटियाँ दर्ज हैं।',
+      disco_nvme:
+        'NVMe ड्राइव ने अपनी गंभीर चेतावनी दी है (कम रिज़र्व, तापमान, घटी विश्वसनीयता या केवल-पठन)।',
       texto: '{texto}',
       puerto_dueno: 'पोर्ट {puerto}: {proceso} (PID {pid})',
       puerto_dueno_exe: 'पोर्ट {puerto}: {proceso} (PID {pid}) — {ejecutable}',

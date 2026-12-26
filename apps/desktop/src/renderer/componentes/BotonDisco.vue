@@ -292,7 +292,7 @@ const enlaces = [
             ref="disparador"
             size="small"
             ghost
-            class="boton-disco wc-boton-herramienta"
+            class="boton-disco wc-boton-herramienta wc-boton-cabecera"
             :loading="trabajando"
             :aria-label="textos.barra.discoEtiqueta"
             aria-haspopup="dialog"
@@ -495,14 +495,6 @@ const enlaces = [
 
 <style scoped>
 /* Mismo tamaño y mismo aro que el botón de memoria: van juntos en la cabecera. */
-.boton-disco {
-  width: 30px;
-  padding: 0;
-}
-.boton-disco:focus-visible {
-  outline: 2px solid rgba(var(--acento-rgb), 0.6);
-  outline-offset: -1px;
-}
 .disco-panel {
   box-sizing: border-box;
   display: flex;

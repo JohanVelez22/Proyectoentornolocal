@@ -4170,6 +4170,11 @@ export const nlExtra: TextosParciales = {
       disco_desgaste: 'Slijtage van {desgaste}% (drempel: {umbral}%).',
       disco_temperatura: 'Temperatuur van {temperatura} °C (limiet: {limite} °C).',
       disco_corregidos: 'Gecorrigeerde leesfouten zijn toegenomen (in totaal {cantidad}).',
+      disco_repuesto:
+        'De beschikbare reserve van de NVMe daalde naar {repuesto} % (het alarm van de fabrikant ligt bij {umbralRepuesto} %).',
+      disco_medio: 'De NVMe-schijf registreert {medio} media- en gegevensintegriteitsfouten.',
+      disco_nvme:
+        'De NVMe-schijf gaf zijn eigen kritieke waarschuwing (weinig reserve, temperatuur, verminderde betrouwbaarheid of alleen-lezen).',
       texto: '{texto}',
       puerto_dueno: 'Poort {puerto}: {proceso} (PID {pid})',
       puerto_dueno_exe: 'Poort {puerto}: {proceso} (PID {pid}) — {ejecutable}',

@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import { Ellipse } from '@vicons/ionicons5';
 /**
  * La consola de este equipo mientras se graba y, al terminar, lo que se puede hacer con la
  * grabación. El guardado lo hace el núcleo solo, sea cual sea el motivo del final.
  */
-import { NAlert, NButton, NSpin, NTag } from 'naive-ui';
+import { NAlert, NButton, NSpin, NTag, NIcon } from 'naive-ui';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { textos } from '../../../i18n';
 import { mensajeDeError, traducirError } from '../../../utilidades/errores';
@@ -81,7 +82,8 @@ async function intentar(f: () => Promise<void>): Promise<void> {
   <div v-if="sesion" class="vista" data-testid="gt-sesion">
     <div v-if="!terminada" class="herr-fila">
       <NTag v-if="grabando" type="error" round size="small" data-testid="gt-grabando">
-        ● {{ t.grabando }} · {{ formatoTiempo(segundos) }}
+        <NIcon class="wc-icono-texto" aria-hidden="true"><Ellipse /></NIcon> {{ t.grabando }} ·
+        {{ formatoTiempo(segundos) }}
       </NTag>
       <NTag v-else-if="abriendo" type="info" round size="small">{{ g.abriendo }}</NTag>
       <strong v-if="!terminada" class="titulo">{{ sesion.titulo }}</strong>

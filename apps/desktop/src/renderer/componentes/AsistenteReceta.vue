@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import ErrorConAyuda from './comun/ErrorConAyuda.vue';
 import { conEj } from '../utilidades/ejemplo';
-import { ArrowDown, ArrowUp, DocumentText, Open, TrashOutline } from '@vicons/ionicons5';
+import { ArrowDown, ArrowUp, DocumentText, TrashOutline } from '@vicons/ionicons5';
 import {
   NAlert,
   NButton,
@@ -32,7 +32,6 @@ import { api, plano } from '../api';
 import { mensajeDeError, useAccion } from '../composables/useAccion';
 import { useRequisitosProyecto } from '../composables/requisitosProyecto';
 import { textos } from '../i18n';
-import { useHttps } from '../stores/https';
 import { useProyectos } from '../stores/proyectos';
 import { useServicios } from '../stores/servicios';
 import { useSitios } from '../stores/sitios';
@@ -66,8 +65,6 @@ import {
   elegirPhp,
   nombreDeCarpeta,
   opcionesRaizWeb,
-  urlHttps,
-  urlLocal,
   usaPhp,
   usaProxy,
 } from '../utilidades/sitios';
@@ -82,7 +79,6 @@ const tp = textos.proyectos;
 const proyectos = useProyectos();
 const sitios = useSitios();
 const servicios = useServicios();
-const https = useHttps();
 const dialog = useDialog();
 const router = useRouter();
 const { ejecutar, ocupado } = useAccion();
@@ -505,18 +501,6 @@ function cancelar(): void {
   if (id) void ejecutar('cancelar', () => proyectos.cancelar(id));
 }
 
-const urlSitio = computed(() => {
-  const s = sitio.value;
-  if (!s) return null;
-  return s.https
-    ? urlHttps(s.dominio, https.estado?.puerto ?? 443)
-    : urlLocal(s.dominio, servicios.porId['nginx']?.puertos[0]);
-});
-function abrirSitio(): void {
-  const u = urlSitio.value;
-  if (u) void ejecutar('abrir', () => api().sistema.abrirUrl(u));
-}
-
 function alCambiarVisible(v: boolean): void {
   if (!v && !montando.value) emit('cerrar');
 }
@@ -888,17 +872,6 @@ function alCambiarVisible(v: boolean): void {
           <NButton ghost @click="emit('cerrar')">{{
             corriendo ? t.cerrarCorriendo : t.cerrar
           }}</NButton>
-          <NButton
-            v-if="estado?.estado === 'lista' && urlSitio"
-            type="primary"
-            :loading="ocupado('abrir')"
-            @click="abrirSitio"
-          >
-            <template #icon
-              ><NIcon><Open /></NIcon
-            ></template>
-            {{ t.abrirSitio }}
-          </NButton>
         </template>
       </div>
     </template>

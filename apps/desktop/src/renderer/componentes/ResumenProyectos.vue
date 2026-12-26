@@ -148,6 +148,7 @@ const colores = computed(() => ({
       </template>
       <NButton
         v-if="otrosProblemas && datos.atencion.length"
+        type="warning"
         size="small"
         ghost
         @click="router.push({ name: 'inicio' })"

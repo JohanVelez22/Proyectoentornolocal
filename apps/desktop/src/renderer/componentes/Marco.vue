@@ -67,6 +67,7 @@ import BotonPlegarMenu from './BotonPlegarMenu.vue';
 import BotonMemoria from './BotonMemoria.vue';
 import CampanaAvisos from './CampanaAvisos.vue';
 import ConfirmacionMcp from './ConfirmacionMcp.vue';
+import DialogoPermiso from './DialogoPermiso.vue';
 import AvisosAgenda from './AvisosAgenda.vue';
 import DialogoActualizacion from './DialogoActualizacion.vue';
 import DialogoSalida from './DialogoSalida.vue';
@@ -686,6 +687,7 @@ onBeforeUnmount(() => {
     <!-- Confirmaciones del servidor MCP: una sola instancia para toda la ventana. -->
     <PanelAvisos v-model:visible="panelAvisos" @abrir="abrirAviso" />
     <ConfirmacionMcp />
+    <DialogoPermiso />
     <AvisosAgenda />
     <DialogoActualizacion />
     <DialogoReportar />
