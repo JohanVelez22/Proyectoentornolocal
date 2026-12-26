@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { CloseOutline, Copy, TerminalOutline, WarningOutline } from '@vicons/ionicons5';
 import { partirArgumentos, simularScript } from '@pel/core';
-import { NButton, NIcon, NInput } from 'naive-ui';
+import { NButton, NIcon, NInput, NSwitch } from 'naive-ui';
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
 import type {
   LineaConsola,
@@ -34,6 +34,13 @@ const argumentos = ref('');
 const resultado = shallowRef<ResultadoSimulacion | null>(null);
 let temporizador: ReturnType<typeof setTimeout> | null = null;
 
+/** Modo interactivo: la consola se detiene en cada punto que pide un dato. */
+const interactivo = ref(true);
+/** Las respuestas que la persona ya escribió, en orden de aparición. */
+const respuestas = ref<string[]>([]);
+/** Lo que está escribiendo ahora para el dato que el script espera. */
+const entradaActual = ref('');
+
 function simular(): void {
   if (!props.contenido.trim()) {
     resultado.value = null;
@@ -44,14 +51,43 @@ function simular(): void {
     argumentos: partirArgumentos(argumentos.value),
     sistema: props.sistema,
     ...(nombre ? { nombreArchivo: nombre } : {}),
+    interactivo: interactivo.value,
+    respuestas: respuestas.value,
   });
+}
+/** Reinicia la sesión interactiva (olvida las respuestas) y vuelve a simular. */
+function reiniciar(): void {
+  respuestas.value = [];
+  entradaActual.value = '';
+  simular();
+}
+/** La persona responde al dato que el script espera ahora. */
+function responder(): void {
+  if (!resultado.value?.esperando) return;
+  respuestas.value = [...respuestas.value, entradaActual.value];
+  entradaActual.value = '';
+  simular();
+}
+/** `pause`: seguir sin escribir nada (consume una respuesta vacía). */
+function continuar(): void {
+  if (!resultado.value?.esperando) return;
+  respuestas.value = [...respuestas.value, ''];
+  simular();
 }
 simular();
 watch(
-  () => [props.contenido, props.tipo, props.sistema, props.nombre, argumentos.value],
+  () => [
+    props.contenido,
+    props.tipo,
+    props.sistema,
+    props.nombre,
+    argumentos.value,
+    interactivo.value,
+  ],
   () => {
     if (temporizador) clearTimeout(temporizador);
-    temporizador = setTimeout(simular, 250);
+    // Un cambio en el script o los argumentos reinicia la sesión interactiva.
+    temporizador = setTimeout(reiniciar, 250);
   },
 );
 onBeforeUnmount(() => {
@@ -146,6 +182,18 @@ const transcripcion = computed(() =>
       <span class="herr-tenue ayuda">{{ tc.ayudaArgumentos(ejemploArgumentos) }}</span>
     </div>
 
+    <div class="campo-interactivo">
+      <label class="interruptor">
+        <NSwitch
+          v-model:value="interactivo"
+          size="small"
+          data-testid="scripts-consola-interactivo"
+        />
+        <span class="herr-etiqueta">{{ tc.interaccion.activar }}</span>
+      </label>
+      <span class="herr-tenue ayuda">{{ tc.interaccion.ayuda }}</span>
+    </div>
+
     <p v-if="!resultado" class="herr-tenue parrafo">{{ tc.vacia }}</p>
     <template v-else>
       <ul class="resumen" :aria-label="tc.resumenTitulo" data-testid="scripts-consola-resumen">
@@ -212,10 +260,27 @@ const transcripcion = computed(() =>
                 }}</span>
               </template>
               <template v-else-if="l.clase === 'lectura'">
-                {{ l.texto }}<span class="nota"> — {{ tc.pide(l.destino ?? '') }}</span>
+                {{ l.texto
+                }}<span v-if="l.respuesta !== undefined" class="respuesta">{{
+                  l.respuesta || '\u00a0'
+                }}</span>
+                <span v-if="l.respuesta !== undefined" class="nota">
+                  — {{ tc.interaccion.respondio(l.respuesta ?? '') }}</span
+                >
+                <span v-else-if="l.esperando" class="nota espera-marca">
+                  — {{ tc.interaccion.tituloLectura }}</span
+                >
+                <span v-else class="nota"> — {{ tc.pide(l.destino ?? '') }}</span>
               </template>
               <template v-else-if="l.clase === 'pausa'">
-                {{ tc.pausa }}<span class="nota"> — {{ tc.pausaNota }}</span>
+                {{ tc.pausa
+                }}<span v-if="l.respuesta !== undefined" class="nota">
+                  — {{ tc.interaccion.continuado }}</span
+                >
+                <span v-else-if="l.esperando" class="nota espera-marca">
+                  — {{ tc.interaccion.tituloPausa }}</span
+                >
+                <span v-else class="nota"> — {{ tc.pausaNota }}</span>
               </template>
               <template v-else-if="l.clase === 'fin'">
                 <span class="etq">■</span> {{ tc.fin(l.codigo ?? 0) }}
@@ -231,6 +296,53 @@ const transcripcion = computed(() =>
             <span class="num"></span><span class="cuerpo">{{ resultado.prompt }} ▌</span>
           </li>
         </ol>
+      </div>
+
+      <div
+        v-if="resultado.esperando"
+        class="espera"
+        :data-clase="resultado.esperando.clase"
+        data-testid="scripts-consola-espera"
+      >
+        <template v-if="resultado.esperando.clase === 'lectura'">
+          <label class="herr-etiqueta" for="scripts-consola-dato">{{
+            tc.interaccion.tituloLectura
+          }}</label>
+          <div class="espera-fila">
+            <NInput
+              v-model:value="entradaActual"
+              class="herr-mono"
+              :maxlength="400"
+              :placeholder="tc.interaccion.campo(resultado.esperando.destino ?? '')"
+              :input-props="{ id: 'scripts-consola-dato', spellcheck: false, autocomplete: 'off' }"
+              data-testid="scripts-consola-dato"
+              @keyup.enter="responder"
+            />
+            <NButton type="primary" data-testid="scripts-consola-responder" @click="responder">
+              {{ tc.interaccion.responder }}
+            </NButton>
+          </div>
+        </template>
+        <template v-else>
+          <span class="herr-etiqueta">{{ tc.interaccion.tituloPausa }}</span>
+          <NButton type="primary" data-testid="scripts-consola-continuar" @click="continuar">
+            {{ tc.interaccion.continuar }}
+          </NButton>
+        </template>
+        <NButton
+          v-if="respuestas.length"
+          quaternary
+          size="small"
+          data-testid="scripts-consola-reiniciar"
+          @click="reiniciar"
+        >
+          {{ tc.interaccion.reiniciar }}
+        </NButton>
+      </div>
+      <div v-else-if="respuestas.length" class="espera espera-fin">
+        <NButton quaternary size="small" data-testid="scripts-consola-reiniciar" @click="reiniciar">
+          {{ tc.interaccion.reiniciar }}
+        </NButton>
       </div>
 
       <p class="herr-tenue parrafo" data-testid="scripts-consola-final">
@@ -311,6 +423,43 @@ const transcripcion = computed(() =>
 }
 .ayuda {
   font-size: var(--wc-texto-xs);
+}
+.campo-interactivo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-1);
+  max-width: 480px;
+}
+.interruptor {
+  display: flex;
+  align-items: center;
+  gap: var(--wc-esp-2);
+  cursor: pointer;
+}
+.espera {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-2);
+  padding: var(--wc-esp-3);
+  border: 1px solid rgba(var(--acento-rgb), 0.6);
+  border-left-width: 3px;
+  border-radius: var(--wc-radio-md);
+  background: rgba(var(--acento-rgb), 0.06);
+}
+.espera-fila {
+  display: flex;
+  align-items: center;
+  gap: var(--wc-esp-2);
+}
+.espera-fila :deep(.n-input) {
+  flex: 1;
+  min-width: 0;
+}
+.espera-fin {
+  flex-direction: row;
+  justify-content: flex-end;
+  border-color: var(--wc-borde);
+  background: none;
 }
 .resumen {
   display: flex;
@@ -438,6 +587,18 @@ const transcripcion = computed(() =>
 .c-lectura,
 .c-pausa {
   color: var(--t-prompt);
+}
+.respuesta {
+  margin-left: var(--wc-esp-1);
+  padding: 0 var(--wc-esp-1);
+  border-bottom: 1px solid currentColor;
+  color: var(--t-salida, inherit);
+  font-weight: 600;
+  white-space: pre-wrap;
+}
+.espera-marca {
+  color: var(--t-prompt);
+  font-style: normal;
 }
 .nota,
 .marca {

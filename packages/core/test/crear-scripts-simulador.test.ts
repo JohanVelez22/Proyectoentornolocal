@@ -747,3 +747,99 @@ describe('simulador: utilidades', () => {
     expect(notaDeOrden('')).toBe('generica');
   });
 });
+
+describe('simulador: modo interactivo (se detiene a esperar cada dato)', () => {
+  const inter = (
+    texto: string,
+    tipo: Parameters<typeof simularScript>[1],
+    respuestas: string[] = [],
+  ) =>
+    simularScript(texto, tipo, {
+      ahora: AHORA,
+      nombreArchivo: `prueba.${tipo}`,
+      interactivo: true,
+      respuestas,
+    });
+
+  it('sin modo interactivo, la lectura no detiene nada (como siempre)', () => {
+    const r = sim('set /p RESP=¿Seguir? \necho hecho\n', 'bat');
+    expect(r.esperando).toBeNull();
+    expect(salidas('set /p RESP=¿Seguir? \necho hecho\n', 'bat')).toEqual(['hecho']);
+  });
+
+  it('cmd: set /p detiene la simulación hasta que llega la respuesta', () => {
+    const r = inter('@echo off\nset /p NOMBRE=¿Cómo te llamas? \necho Hola %NOMBRE%\n', 'bat');
+    expect(r.esperando).toMatchObject({
+      clase: 'lectura',
+      indice: 0,
+      pregunta: '¿Cómo te llamas? ',
+      destino: 'NOMBRE',
+    });
+    // Se detiene: todavía no muestra el saludo.
+    expect(de(r.lineas, 'salida')).toHaveLength(0);
+    const prompt = de(r.lineas, 'lectura')[0];
+    expect(prompt?.esperando).toBe(true);
+  });
+
+  it('cmd: con la respuesta, sigue y sustituye la variable', () => {
+    const r = inter('@echo off\nset /p NOMBRE=¿Cómo te llamas? \necho Hola %NOMBRE%\n', 'bat', [
+      'Ada',
+    ]);
+    expect(r.esperando).toBeNull();
+    expect(de(r.lineas, 'lectura')[0]).toMatchObject({ respuesta: 'Ada' });
+    expect(de(r.lineas, 'salida').map((l) => l.texto)).toEqual(['Hola Ada']);
+  });
+
+  it('PowerShell: Read-Host encadenado espera un dato tras otro', () => {
+    const guion = '$a = Read-Host "Primero"\n$b = Read-Host "Segundo"\nWrite-Host "$a y $b"\n';
+    const uno = inter(guion, 'ps1', []);
+    expect(uno.esperando).toMatchObject({ indice: 0, pregunta: 'Primero' });
+
+    const dos = inter(guion, 'ps1', ['uno']);
+    expect(dos.esperando).toMatchObject({ indice: 1, pregunta: 'Segundo' });
+
+    const tres = inter(guion, 'ps1', ['uno', 'dos']);
+    expect(tres.esperando).toBeNull();
+    expect(de(tres.lineas, 'salida').map((l) => l.texto)).toEqual(['uno y dos']);
+  });
+
+  it('bash: read -p se detiene y después reparte el dato', () => {
+    const guion = 'read -p "Nombre y apellido: " nom ape\necho "$nom / $ape"\n';
+    const cero = inter(guion, 'command', []);
+    expect(cero.esperando).toMatchObject({ clase: 'lectura', destino: 'nom ape' });
+    expect(de(cero.lineas, 'salida')).toHaveLength(0);
+
+    const lleno = inter(guion, 'command', ['Ada Lovelace']);
+    expect(lleno.esperando).toBeNull();
+    expect(de(lleno.lineas, 'salida').map((l) => l.texto)).toEqual(['Ada / Lovelace']);
+  });
+
+  it('pause también detiene y consume una respuesta (vacía basta)', () => {
+    const guion = '@echo off\necho Antes\npause\necho Después\n';
+    const parada = inter(guion, 'bat', []);
+    expect(parada.esperando).toMatchObject({ clase: 'pausa', indice: 0 });
+    expect(de(parada.lineas, 'salida').map((l) => l.texto)).toEqual(['Antes']);
+
+    const seguida = inter(guion, 'bat', ['']);
+    expect(seguida.esperando).toBeNull();
+    expect(de(seguida.lineas, 'salida').map((l) => l.texto)).toEqual(['Antes', 'Después']);
+  });
+
+  it('una lectura dentro de una rama que no se cumple no detiene nada', () => {
+    // La condición 1==2 es falsa y se sabe sin ejecutar: la lectura queda omitida.
+    const guion =
+      'if "1"=="2" (\n  set /p X=Dame algo \n) else (\n  echo rama buena\n)\necho fin\n';
+    const r = inter(guion, 'bat', []);
+    expect(r.esperando).toBeNull();
+    expect(de(r.lineas, 'salida').map((l) => l.texto)).toEqual(['rama buena', 'fin']);
+  });
+
+  it('sigue sin ejecutar nada: una orden delicada se cuenta, no se corre', () => {
+    const guion = 'set /p OK=¿Borrar? \ndel /f /q C:\\datos\\*\n';
+    const r = inter(guion, 'bat', ['s']);
+    expect(r.esperando).toBeNull();
+    const orden = de(r.lineas, 'orden').find((l) => l.nota === 'borrar');
+    expect(orden).toBeTruthy();
+    expect(orden?.riesgo).toBeTruthy();
+  });
+});

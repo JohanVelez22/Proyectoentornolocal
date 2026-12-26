@@ -15,6 +15,12 @@
  *   condiciones quedan «sin decidir». Todos los topes (líneas, largo, salida) son fijos.
  * - No se repiten bucles ni se salta hacia atrás: el recorrido es siempre de arriba abajo y
  *   termina, ponga lo que ponga el script.
+ *
+ * Modo interactivo (`interactivo: true`): el recorrido se detiene en cada punto que pide un
+ * dato (`read`, `Read-Host`, `set /p`, `pause`) y lo deja apuntado en `esperando`. No se
+ * suspende el estado: para seguir, la ventana vuelve a llamar con las respuestas ya escritas
+ * (`respuestas`), y la pasada —idéntica y determinista— avanza hasta el siguiente punto. Así
+ * se mantiene la pureza y la garantía de que siempre termina.
  */
 
 import { detectarRiesgos, type TipoRiesgo } from './riesgos';
@@ -136,6 +142,24 @@ export interface LineaConsola {
   destino?: string;
   /** De `fin`: el código de salida. */
   codigo?: number;
+  /** Modo interactivo: el dato que la persona ya escribió en este `lectura`/`pausa`. */
+  respuesta?: string;
+  /** Modo interactivo: esta es la pregunta en la que la simulación quedó esperando. */
+  esperando?: boolean;
+}
+
+/** Modo interactivo: el punto donde el script espera un dato de quien lo ejecuta. */
+export interface EsperaEntrada {
+  /** `lectura` pide un texto; `pausa` solo espera una tecla para seguir. */
+  clase: 'lectura' | 'pausa';
+  /** Orden del dato (0 el primero), para encajar las respuestas en los reintentos. */
+  indice: number;
+  /** La pregunta tal como la mostró el script (vacía en un `pause`). */
+  pregunta: string;
+  /** Nombre de la(s) variable(s) que recibirán el dato (solo en `lectura`). */
+  destino?: string;
+  /** Línea del script donde se detuvo. */
+  linea: number;
 }
 
 export type ShellSimulado = 'cmd' | 'powershell' | 'bash' | 'zsh' | 'sh';
@@ -151,6 +175,8 @@ export interface ResultadoSimulacion {
   codigoSalida: number;
   /** Línea del `exit` que lo terminó, o null si llega al final. */
   terminoEn: number | null;
+  /** Modo interactivo: el dato que el script espera ahora, o null si no espera ninguno. */
+  esperando: EsperaEntrada | null;
   resumen: {
     salidas: number;
     ordenes: number;
@@ -167,6 +193,19 @@ export interface OpcionesSimulacion {
   nombreArchivo?: string;
   /** Fecha y hora de la simulación (para `%date%`, `date +%F`, `Get-Date -Format`). */
   ahora?: Date;
+  /**
+   * Modo interactivo: el script se detiene en cada punto que pide un dato (`read`,
+   * `Read-Host`, `set /p`, `pause`) en vez de contarlo de un tirón. Sin esto, la
+   * simulación hace una sola pasada y deja esos datos vacíos, como siempre.
+   */
+  interactivo?: boolean;
+  /**
+   * Las respuestas que la persona ya escribió, en el mismo orden en que el script
+   * las pide. La simulación las usa para avanzar hasta el siguiente punto que espere
+   * un dato; un `pause` consume una respuesta (vacía basta). Solo se tienen en cuenta
+   * con `interactivo`.
+   */
+  respuestas?: readonly string[];
 }
 
 /** Valor de una variable: null = lo daría una orden que no se ejecuta (se muestra como ⟨$x⟩). */
@@ -722,6 +761,14 @@ class Simulacion {
   private ultimoCerrado: Marco | null = null;
   /** PowerShell: cabecera (`if (…)`) que espera su `{` en la línea siguiente. */
   private pendiente: string | null = null;
+
+  /* ── modo interactivo ── */
+  private readonly interactivo: boolean;
+  private readonly respuestas: readonly string[];
+  /** Cuántos puntos de entrada reales (no omitidos ni inciertos) se han alcanzado. */
+  private prompts = 0;
+  /** El punto de entrada en el que la simulación quedó esperando un dato, o null. */
+  private esperando: EsperaEntrada | null = null;
   /** `Write-Host -NoNewline`: la siguiente salida sigue en la misma línea. */
   private sinSalto = false;
 
@@ -736,6 +783,8 @@ class Simulacion {
       this.familia === 'batch' ? 'cmd' : this.familia === 'powershell' ? 'powershell' : 'bash';
     this.prompt =
       this.familia === 'batch' ? 'C:\\>' : this.familia === 'powershell' ? 'PS C:\\>' : '$';
+    this.interactivo = o.interactivo === true;
+    this.respuestas = o.respuestas ?? [];
     this.prepararEntorno();
   }
 
@@ -876,6 +925,55 @@ class Simulacion {
     });
   }
 
+  /**
+   * Punto donde el script espera un dato de quien lo ejecuta (`read`, `Read-Host`,
+   * `set /p`, `pause`). Devuelve el dato ya escrito para seguir la pasada, o `null`
+   * cuando no hay que usar ninguno: fuera del modo interactivo, en una rama que no se
+   * ejecuta o aún sin decidir, o cuando toca detenerse a esperar el dato. En ese último
+   * caso deja apuntado el punto en `esperando` y para la pasada. Nunca ejecuta nada.
+   */
+  private pedir(
+    clase: 'lectura' | 'pausa',
+    pregunta: string,
+    destino?: string,
+    vacias: string[] = [],
+  ): string | null {
+    // En una pasada normal, o en una rama omitida o sin decidir, solo se narra y sigue.
+    if (!this.interactivo || this.omitida() || this.incierto()) {
+      this.emitir({ clase, texto: pregunta, ...(destino ? { destino } : {}), vacias });
+      return null;
+    }
+    const indice = this.prompts++;
+    if (indice < this.respuestas.length) {
+      const valor = this.respuestas[indice] ?? '';
+      this.emitir({
+        clase,
+        texto: pregunta,
+        ...(destino ? { destino } : {}),
+        respuesta: valor,
+        vacias,
+      });
+      return valor;
+    }
+    // Todavía no hay respuesta: se muestra la pregunta y la simulación se detiene aquí.
+    this.emitir({
+      clase,
+      texto: pregunta,
+      ...(destino ? { destino } : {}),
+      esperando: true,
+      vacias,
+    });
+    this.esperando = {
+      clase,
+      indice,
+      pregunta,
+      ...(destino ? { destino } : {}),
+      linea: this.lineaActual,
+    };
+    this.parado = true;
+    return null;
+  }
+
   private abrir(m: Marco): void {
     this.marcos.push(m);
   }
@@ -973,6 +1071,7 @@ class Simulacion {
       truncado: this.truncado,
       codigoSalida: this.codigo,
       terminoEn: this.terminoEn,
+      esperando: this.esperando,
       resumen,
     };
   }
@@ -1286,7 +1385,7 @@ class Simulacion {
         return;
       }
       case 'pause':
-        this.emitir({ clase: 'pausa', texto: '' });
+        this.pedir('pausa', '');
         return;
       case 'setlocal':
         if (/enabledelayedexpansion/i.test(x)) this.retardada = true;
@@ -1360,8 +1459,8 @@ class Simulacion {
       const igual = cuerpo.indexOf('=');
       const nombre = (igual < 0 ? cuerpo : cuerpo.slice(0, igual)).trim();
       const pregunta = igual < 0 ? '' : cuerpo.slice(igual + 1);
-      this.emitir({ clase: 'lectura', texto: pregunta, destino: nombre, vacias });
-      if (!this.omitida() && nombre) this.vars.set(nombre.toUpperCase(), '');
+      const dato = this.pedir('lectura', pregunta, nombre, vacias);
+      if (!this.omitida() && nombre) this.vars.set(nombre.toUpperCase(), dato ?? '');
       return;
     }
     r = r.trimEnd();
@@ -2348,11 +2447,11 @@ class Simulacion {
         return;
       case 'read-host': {
         const r = this.argumentosSalidaPs(resto.replace(/^-Prompt\s+/i, ''));
-        this.emitir({ clase: 'lectura', texto: r.texto, vacias: r.vacias });
+        this.pedir('lectura', r.texto, undefined, r.vacias);
         return;
       }
       case 'pause':
-        this.emitir({ clase: 'pausa', texto: '' });
+        this.pedir('pausa', '');
         return;
       case 'break':
       case 'continue':
@@ -2394,8 +2493,8 @@ class Simulacion {
       const r = this.argumentosSalidaPs(
         derecha.replace(/^Read-Host\s*/i, '').replace(/^-Prompt\s+/i, ''),
       );
-      this.emitir({ clase: 'lectura', texto: r.texto, destino: visible, vacias: r.vacias });
-      if (!this.omitida()) this.vars.set(this.clave(nombre), '');
+      const dato = this.pedir('lectura', r.texto, visible, r.vacias);
+      if (!this.omitida()) this.vars.set(this.clave(nombre), dato ?? '');
       return;
     }
     let e = this.evaluarPs(derecha);
@@ -3134,14 +3233,17 @@ class Simulacion {
           else if (/^-[tnud]$/.test(args[k]!)) k++;
           else nombres.push(args[k]!);
         }
-        this.emitir({
-          clase: 'lectura',
-          texto: pregunta,
-          destino: nombres.join(' ') || 'REPLY',
-          vacias,
-        });
-        if (!this.omitida())
-          for (const n of nombres.length ? nombres : ['REPLY']) this.vars.set(n, '');
+        const dato = this.pedir('lectura', pregunta, nombres.join(' ') || 'REPLY', vacias);
+        if (!this.omitida()) {
+          const destinos = nombres.length ? nombres : ['REPLY'];
+          // El shell reparte el dato entre las variables; la última se queda con el resto.
+          const partes = (dato ?? '').split(/\s+/);
+          destinos.forEach((n, idx) => {
+            const v =
+              idx === destinos.length - 1 ? partes.slice(idx).join(' ') : (partes[idx] ?? '');
+            this.vars.set(n, v);
+          });
+        }
         return;
       }
       case 'export':

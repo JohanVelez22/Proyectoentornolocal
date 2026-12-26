@@ -52,6 +52,19 @@ const es = {
     truncado: 'La salida es muy larga: se muestran solo las primeras líneas.',
     copiar: 'Copiar resultado',
     cerrar: 'Cerrar consola',
+    interaccion: {
+      activar: 'Pedir los datos (modo interactivo)',
+      ayuda:
+        'La consola se detiene en cada punto que pide un dato (read, Read-Host, set /p, pause) y espera a que usted lo escriba. Nada se ejecuta.',
+      reiniciar: 'Empezar de nuevo',
+      tituloLectura: 'El script espera un dato',
+      tituloPausa: 'El script espera a que pulse una tecla',
+      campo: (destino: string) => (destino ? `Valor para ${destino}` : 'Escriba el valor'),
+      responder: 'Responder',
+      continuar: 'Continuar',
+      respondio: (v: string) => (v ? `escribió: ${v}` : 'dejó el dato vacío'),
+      continuado: 'continuó',
+    },
     bloques: {
       si: 'si',
       sinoSi: 'si no, si',
@@ -253,6 +266,19 @@ const en: TextosCrearScriptsMas = {
     truncado: 'The output is very long: only the first lines are shown.',
     copiar: 'Copy result',
     cerrar: 'Close console',
+    interaccion: {
+      activar: 'Ask for input (interactive mode)',
+      ayuda:
+        'The console stops at every point that asks for input (read, Read-Host, set /p, pause) and waits for you to type it. Nothing is run.',
+      reiniciar: 'Start over',
+      tituloLectura: 'The script is waiting for input',
+      tituloPausa: 'The script is waiting for a key press',
+      campo: (destino: string) => (destino ? `Value for ${destino}` : 'Type the value'),
+      responder: 'Submit',
+      continuar: 'Continue',
+      respondio: (v: string) => (v ? `you typed: ${v}` : 'left the value empty'),
+      continuado: 'continued',
+    },
     bloques: {
       si: 'if',
       sinoSi: 'else if',
@@ -450,6 +476,19 @@ const pt: TextosCrearScriptsMas = {
     truncado: 'A saída é muito longa: mostram-se apenas as primeiras linhas.',
     copiar: 'Copiar resultado',
     cerrar: 'Fechar consola',
+    interaccion: {
+      activar: 'Pedir os dados (modo interativo)',
+      ayuda:
+        'O console para em cada ponto que pede um dado (read, Read-Host, set /p, pause) e espera que você o digite. Nada é executado.',
+      reiniciar: 'Começar de novo',
+      tituloLectura: 'O script espera um dado',
+      tituloPausa: 'O script espera que pressione uma tecla',
+      campo: (destino: string) => (destino ? `Valor para ${destino}` : 'Digite o valor'),
+      responder: 'Responder',
+      continuar: 'Continuar',
+      respondio: (v: string) => (v ? `você digitou: ${v}` : 'deixou o dado vazio'),
+      continuado: 'continuou',
+    },
     bloques: {
       si: 'se',
       sinoSi: 'senão, se',
@@ -648,6 +687,19 @@ const fr: TextosCrearScriptsMas = {
     truncado: 'La sortie est très longue : seules les premières lignes sont affichées.',
     copiar: 'Copier le résultat',
     cerrar: 'Fermer la console',
+    interaccion: {
+      activar: 'Demander les données (mode interactif)',
+      ayuda:
+        'La console s’arrête à chaque point qui demande une donnée (read, Read-Host, set /p, pause) et attend que vous la saisissiez. Rien n’est exécuté.',
+      reiniciar: 'Recommencer',
+      tituloLectura: 'Le script attend une donnée',
+      tituloPausa: 'Le script attend que vous appuyiez sur une touche',
+      campo: (destino: string) => (destino ? `Valeur pour ${destino}` : 'Saisissez la valeur'),
+      responder: 'Valider',
+      continuar: 'Continuer',
+      respondio: (v: string) => (v ? `vous avez saisi : ${v}` : 'a laissé la donnée vide'),
+      continuado: 'a continué',
+    },
     bloques: {
       si: 'si',
       sinoSi: 'sinon, si',
@@ -849,6 +901,19 @@ const de: TextosCrearScriptsMas = {
     truncado: 'Die Ausgabe ist sehr lang: Es werden nur die ersten Zeilen gezeigt.',
     copiar: 'Ergebnis kopieren',
     cerrar: 'Konsole schließen',
+    interaccion: {
+      activar: 'Eingaben abfragen (interaktiv)',
+      ayuda:
+        'Die Konsole hält an jeder Stelle an, die eine Eingabe verlangt (read, Read-Host, set /p, pause), und wartet, bis Sie sie eingeben. Es wird nichts ausgeführt.',
+      reiniciar: 'Neu beginnen',
+      tituloLectura: 'Das Skript wartet auf eine Eingabe',
+      tituloPausa: 'Das Skript wartet auf einen Tastendruck',
+      campo: (destino: string) => (destino ? `Wert für ${destino}` : 'Wert eingeben'),
+      responder: 'Senden',
+      continuar: 'Weiter',
+      respondio: (v: string) => (v ? `Sie haben eingegeben: ${v}` : 'ließ den Wert leer'),
+      continuado: 'fortgesetzt',
+    },
     bloques: {
       si: 'wenn',
       sinoSi: 'sonst wenn',
@@ -1049,6 +1114,19 @@ const it: TextosCrearScriptsMas = {
     truncado: 'L’output è molto lungo: vengono mostrate solo le prime righe.',
     copiar: 'Copia risultato',
     cerrar: 'Chiudi console',
+    interaccion: {
+      activar: 'Chiedere i dati (modalità interattiva)',
+      ayuda:
+        'La console si ferma a ogni punto che chiede un dato (read, Read-Host, set /p, pause) e aspetta che lo scriva. Non viene eseguito nulla.',
+      reiniciar: 'Ricomincia',
+      tituloLectura: 'Lo script attende un dato',
+      tituloPausa: 'Lo script attende la pressione di un tasto',
+      campo: (destino: string) => (destino ? `Valore per ${destino}` : 'Scriva il valore'),
+      responder: 'Invia',
+      continuar: 'Continua',
+      respondio: (v: string) => (v ? `ha scritto: ${v}` : 'ha lasciato il dato vuoto'),
+      continuado: 'ha continuato',
+    },
     bloques: {
       si: 'se',
       sinoSi: 'altrimenti, se',
@@ -1248,6 +1326,19 @@ const nl: TextosCrearScriptsMas = {
     truncado: 'De uitvoer is erg lang: alleen de eerste regels worden getoond.',
     copiar: 'Resultaat kopiëren',
     cerrar: 'Console sluiten',
+    interaccion: {
+      activar: 'Om invoer vragen (interactief)',
+      ayuda:
+        'De console stopt bij elk punt dat om invoer vraagt (read, Read-Host, set /p, pause) en wacht tot u die typt. Er wordt niets uitgevoerd.',
+      reiniciar: 'Opnieuw beginnen',
+      tituloLectura: 'Het script wacht op invoer',
+      tituloPausa: 'Het script wacht op een toetsaanslag',
+      campo: (destino: string) => (destino ? `Waarde voor ${destino}` : 'Typ de waarde'),
+      responder: 'Verzenden',
+      continuar: 'Doorgaan',
+      respondio: (v: string) => (v ? `u typte: ${v}` : 'liet de waarde leeg'),
+      continuado: 'ging door',
+    },
     bloques: {
       si: 'als',
       sinoSi: 'anders als',
@@ -1449,6 +1540,19 @@ const pl: TextosCrearScriptsMas = {
     truncado: 'Wynik jest bardzo długi: pokazano tylko pierwsze wiersze.',
     copiar: 'Kopiuj wynik',
     cerrar: 'Zamknij konsolę',
+    interaccion: {
+      activar: 'Pytaj o dane (tryb interaktywny)',
+      ayuda:
+        'Konsola zatrzymuje się w każdym miejscu, które prosi o dane (read, Read-Host, set /p, pause) i czeka, aż je wpiszesz. Nic nie jest uruchamiane.',
+      reiniciar: 'Zacznij od nowa',
+      tituloLectura: 'Skrypt czeka na dane',
+      tituloPausa: 'Skrypt czeka na naciśnięcie klawisza',
+      campo: (destino: string) => (destino ? `Wartość dla ${destino}` : 'Wpisz wartość'),
+      responder: 'Wyślij',
+      continuar: 'Kontynuuj',
+      respondio: (v: string) => (v ? `wpisałeś: ${v}` : 'pozostawił wartość pustą'),
+      continuado: 'kontynuowano',
+    },
     bloques: {
       si: 'jeśli',
       sinoSi: 'w przeciwnym razie, jeśli',
@@ -1647,6 +1751,19 @@ const ru: TextosCrearScriptsMas = {
     truncado: 'Вывод очень длинный: показаны только первые строки.',
     copiar: 'Копировать результат',
     cerrar: 'Закрыть консоль',
+    interaccion: {
+      activar: 'Запрашивать данные (интерактивный режим)',
+      ayuda:
+        'Консоль останавливается в каждом месте, где запрашиваются данные (read, Read-Host, set /p, pause), и ждёт, пока вы их введёте. Ничего не выполняется.',
+      reiniciar: 'Начать заново',
+      tituloLectura: 'Скрипт ждёт данные',
+      tituloPausa: 'Скрипт ждёт нажатия клавиши',
+      campo: (destino: string) => (destino ? `Значение для ${destino}` : 'Введите значение'),
+      responder: 'Отправить',
+      continuar: 'Продолжить',
+      respondio: (v: string) => (v ? `вы ввели: ${v}` : 'оставил значение пустым'),
+      continuado: 'продолжил',
+    },
     bloques: {
       si: 'если',
       sinoSi: 'иначе если',
@@ -1846,6 +1963,19 @@ const uk: TextosCrearScriptsMas = {
     truncado: 'Вивід дуже довгий: показано лише перші рядки.',
     copiar: 'Копіювати результат',
     cerrar: 'Закрити консоль',
+    interaccion: {
+      activar: 'Запитувати дані (інтерактивний режим)',
+      ayuda:
+        'Консоль зупиняється в кожному місці, де запитуються дані (read, Read-Host, set /p, pause), і чекає, доки ви їх введете. Нічого не виконується.',
+      reiniciar: 'Почати заново',
+      tituloLectura: 'Скрипт очікує дані',
+      tituloPausa: 'Скрипт очікує натискання клавіші',
+      campo: (destino: string) => (destino ? `Значення для ${destino}` : 'Введіть значення'),
+      responder: 'Надіслати',
+      continuar: 'Продовжити',
+      respondio: (v: string) => (v ? `ви ввели: ${v}` : 'залишив значення порожнім'),
+      continuado: 'продовжив',
+    },
     bloques: {
       si: 'якщо',
       sinoSi: 'інакше якщо',
@@ -2040,6 +2170,19 @@ const tr: TextosCrearScriptsMas = {
     truncado: 'Çıktı çok uzun: yalnızca ilk satırlar gösteriliyor.',
     copiar: 'Sonucu kopyala',
     cerrar: 'Konsolu kapat',
+    interaccion: {
+      activar: 'Veri iste (etkileşimli mod)',
+      ayuda:
+        'Konsol, veri isteyen her noktada (read, Read-Host, set /p, pause) durur ve sizin yazmanızı bekler. Hiçbir şey çalıştırılmaz.',
+      reiniciar: 'Baştan başla',
+      tituloLectura: 'Komut dosyası bir veri bekliyor',
+      tituloPausa: 'Komut dosyası bir tuşa basmanızı bekliyor',
+      campo: (destino: string) => (destino ? `${destino} için değer` : 'Değeri yazın'),
+      responder: 'Gönder',
+      continuar: 'Devam',
+      respondio: (v: string) => (v ? `şunu yazdınız: ${v}` : 'değeri boş bıraktı'),
+      continuado: 'devam etti',
+    },
     bloques: {
       si: 'eğer',
       sinoSi: 'değilse, eğer',
@@ -2237,6 +2380,19 @@ const hi: TextosCrearScriptsMas = {
     truncado: 'आउटपुट बहुत लंबा है: केवल पहली पंक्तियाँ दिखाई जा रही हैं।',
     copiar: 'परिणाम कॉपी करें',
     cerrar: 'कंसोल बंद करें',
+    interaccion: {
+      activar: 'इनपुट माँगें (संवादात्मक मोड)',
+      ayuda:
+        'कंसोल हर उस बिंदु पर रुकता है जहाँ इनपुट माँगा जाता है (read, Read-Host, set /p, pause) और आपके टाइप करने की प्रतीक्षा करता है। कुछ भी नहीं चलाया जाता।',
+      reiniciar: 'फिर से शुरू करें',
+      tituloLectura: 'स्क्रिप्ट एक इनपुट की प्रतीक्षा कर रही है',
+      tituloPausa: 'स्क्रिप्ट किसी कुंजी दबाने की प्रतीक्षा कर रही है',
+      campo: (destino: string) => (destino ? `${destino} के लिए मान` : 'मान लिखें'),
+      responder: 'भेजें',
+      continuar: 'जारी रखें',
+      respondio: (v: string) => (v ? `आपने लिखा: ${v}` : 'मान खाली छोड़ा'),
+      continuado: 'जारी रखा',
+    },
     bloques: {
       si: 'यदि',
       sinoSi: 'अन्यथा यदि',
@@ -2430,6 +2586,19 @@ const id: TextosCrearScriptsMas = {
     truncado: 'Keluarannya sangat panjang: hanya baris pertama yang ditampilkan.',
     copiar: 'Salin hasil',
     cerrar: 'Tutup konsol',
+    interaccion: {
+      activar: 'Minta masukan (mode interaktif)',
+      ayuda:
+        'Konsol berhenti di setiap titik yang meminta masukan (read, Read-Host, set /p, pause) dan menunggu Anda mengetiknya. Tidak ada yang dijalankan.',
+      reiniciar: 'Mulai lagi',
+      tituloLectura: 'Skrip menunggu masukan',
+      tituloPausa: 'Skrip menunggu penekanan tombol',
+      campo: (destino: string) => (destino ? `Nilai untuk ${destino}` : 'Ketik nilainya'),
+      responder: 'Kirim',
+      continuar: 'Lanjut',
+      respondio: (v: string) => (v ? `Anda mengetik: ${v}` : 'membiarkan nilainya kosong'),
+      continuado: 'melanjutkan',
+    },
     bloques: {
       si: 'jika',
       sinoSi: 'jika tidak, jika',
@@ -2625,6 +2794,19 @@ const ja: TextosCrearScriptsMas = {
     truncado: '出力が非常に長いため、最初の行だけを表示しています。',
     copiar: '結果をコピー',
     cerrar: 'コンソールを閉じる',
+    interaccion: {
+      activar: '入力を求める（対話モード）',
+      ayuda:
+        'コンソールは入力を求める箇所（read、Read-Host、set /p、pause）ごとに停止し、入力されるまで待ちます。何も実行されません。',
+      reiniciar: '最初からやり直す',
+      tituloLectura: 'スクリプトが入力を待っています',
+      tituloPausa: 'スクリプトがキー入力を待っています',
+      campo: (destino: string) => (destino ? `${destino} の値` : '値を入力'),
+      responder: '送信',
+      continuar: '続ける',
+      respondio: (v: string) => (v ? `入力した値: ${v}` : '値を空のままにしました'),
+      continuado: '続行しました',
+    },
     bloques: {
       si: 'もし',
       sinoSi: 'そうでなくもし',
@@ -2823,6 +3005,19 @@ const ko: TextosCrearScriptsMas = {
     truncado: '출력이 매우 깁니다. 처음 몇 줄만 표시합니다.',
     copiar: '결과 복사',
     cerrar: '콘솔 닫기',
+    interaccion: {
+      activar: '입력 요청(대화형 모드)',
+      ayuda:
+        '콘솔은 입력을 요청하는 모든 지점(read, Read-Host, set /p, pause)에서 멈추고 입력할 때까지 기다립니다. 아무것도 실행되지 않습니다.',
+      reiniciar: '다시 시작',
+      tituloLectura: '스크립트가 입력을 기다리고 있습니다',
+      tituloPausa: '스크립트가 키 입력을 기다리고 있습니다',
+      campo: (destino: string) => (destino ? `${destino}의 값` : '값 입력'),
+      responder: '보내기',
+      continuar: '계속',
+      respondio: (v: string) => (v ? `입력한 값: ${v}` : '값을 비워 두었습니다'),
+      continuado: '계속했습니다',
+    },
     bloques: {
       si: '만약',
       sinoSi: '아니면 만약',
@@ -3014,6 +3209,19 @@ const zh: TextosCrearScriptsMas = {
     truncado: '输出很长：仅显示前面的行。',
     copiar: '复制结果',
     cerrar: '关闭控制台',
+    interaccion: {
+      activar: '请求输入（交互模式）',
+      ayuda:
+        '控制台会在每个请求输入的位置（read、Read-Host、set /p、pause）停下，等待您输入。不会执行任何内容。',
+      reiniciar: '重新开始',
+      tituloLectura: '脚本正在等待输入',
+      tituloPausa: '脚本正在等待按键',
+      campo: (destino: string) => (destino ? `${destino} 的值` : '输入值'),
+      responder: '提交',
+      continuar: '继续',
+      respondio: (v: string) => (v ? `您输入了：${v}` : '将值留空'),
+      continuado: '已继续',
+    },
     bloques: {
       si: '如果',
       sinoSi: '否则如果',
