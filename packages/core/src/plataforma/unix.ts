@@ -1168,6 +1168,15 @@ export abstract class PlataformaUnix implements PlataformaCompleta {
   async instalarMsiElevado(): Promise<ResultadoEscritura> {
     return { ok: false, motivo: 'error', detalle: 'Los paquetes MSI son de Windows' };
   }
+  async wireguardActivar(): Promise<ResultadoEscritura> {
+    return { ok: false, motivo: 'error', detalle: 'La activación de túnel-servicio es de Windows' };
+  }
+  async wireguardDesactivar(): Promise<ResultadoEscritura> {
+    return { ok: false, motivo: 'error', detalle: 'La activación de túnel-servicio es de Windows' };
+  }
+  async wireguardEstado(): Promise<'activo' | 'inactivo' | 'ausente'> {
+    return 'ausente';
+  }
   async reglasEntradaPermitidas(): Promise<ReglasEntrada> {
     return { ok: false, reglas: [] };
   }

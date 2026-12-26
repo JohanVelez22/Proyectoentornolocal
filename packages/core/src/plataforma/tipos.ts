@@ -323,6 +323,16 @@ export interface CapacidadesPlataforma {
    * SHA-256 con el archivo bloqueado. SOLO tras la confirmación de la persona.
    */
   instalarMsiElevado(ruta: string, sha256: string): Promise<ResultadoEscritura>;
+  /**
+   * Activa un túnel de WireGuard instalándolo como servicio (`wireguard.exe /installtunnelservice`),
+   * ELEVADO (un UAC). Antes comprueba la firma Authenticode de «WireGuard LLC». SOLO tras la
+   * confirmación de la persona.
+   */
+  wireguardActivar(exe: string, conf: string): Promise<ResultadoEscritura>;
+  /** Desactiva (quita) un túnel de WireGuard por su nombre, ELEVADO (un UAC). */
+  wireguardDesactivar(exe: string, nombre: string): Promise<ResultadoEscritura>;
+  /** Estado del servicio del túnel (sin elevar): activo, inactivo o ausente. */
+  wireguardEstado(nombre: string): Promise<'activo' | 'inactivo' | 'ausente'>;
   /** Estado del antivirus para `carpeta`; null si no hay o no se pudo leer. */
   antivirus(carpeta: string): Promise<EstadoAntivirus | null>;
   /** Texto del comando para la consola de administrador (no se ejecuta). */

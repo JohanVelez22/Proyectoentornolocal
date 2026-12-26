@@ -16,6 +16,15 @@ import { open, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { arch, homedir, tmpdir, userInfo } from 'node:os';
 import path from 'node:path';
 import { scriptInstalarMsi, validarMsi } from './msiElevadoWin';
+import {
+  interpretarEstadoTunel,
+  scriptActivarTunel,
+  scriptDesactivarTunel,
+  scriptEstadoTunel,
+  validarExeWireguard,
+  validarNombreTunel as validarNombreTunelWin,
+  validarRutaConf,
+} from './wireguardWin';
 import { entornoWindowsPowerShell } from './entornoPowerShell';
 import { literalPowerShell } from './literalPowerShell';
 import {
@@ -1294,6 +1303,36 @@ export class PlataformaWindows implements PlataformaCompleta {
     return this.enColaConPermiso('sistema', () =>
       this.elevarAhora(scriptInstalarMsi(ruta, sha256, Date.now() + 120_000), 30 * 60_000),
     );
+  }
+
+  async wireguardActivar(exe: string, conf: string): Promise<ResultadoEscritura> {
+    validarExeWireguard(exe);
+    validarRutaConf(conf);
+    return this.enColaConPermiso('sistema', () =>
+      this.elevarAhora(scriptActivarTunel(exe, conf, Date.now() + 120_000), 30 * 60_000),
+    );
+  }
+
+  async wireguardDesactivar(exe: string, nombre: string): Promise<ResultadoEscritura> {
+    validarExeWireguard(exe);
+    validarNombreTunelWin(nombre);
+    return this.enColaConPermiso('sistema', () =>
+      this.elevarAhora(scriptDesactivarTunel(exe, nombre, Date.now() + 120_000), 30 * 60_000),
+    );
+  }
+
+  async wireguardEstado(nombre: string): Promise<'activo' | 'inactivo' | 'ausente'> {
+    try {
+      const r = await this.ejecutar(
+        rutaPowerShell(this.entorno),
+        codificarPowerShell(scriptEstadoTunel(nombre)),
+        { timeoutMs: 15_000 },
+      );
+      if (r.codigo !== 0) return 'ausente';
+      return interpretarEstadoTunel(r.stdout);
+    } catch {
+      return 'ausente';
+    }
   }
 
   async instalarVcRedist(): Promise<ResultadoEscritura> {

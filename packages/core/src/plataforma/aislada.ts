@@ -16,6 +16,8 @@ export const BLOQUEOS_AISLADO = [
   'restaurarReglasFirewall',
   'instalarVcRedist',
   'instalarMsiElevado',
+  'wireguardActivar',
+  'wireguardDesactivar',
   'instalarWsl',
   'activarWindowsSandbox',
   'abrirCaracteristicasWindows',
@@ -64,6 +66,8 @@ export function aislarPlataforma<T extends object>(
     restaurarReglasFirewall: negado('restaurarReglasFirewall'),
     instalarVcRedist: negado('instalarVcRedist'),
     instalarMsiElevado: negado('instalarMsiElevado'),
+    wireguardActivar: negado('wireguardActivar'),
+    wireguardDesactivar: negado('wireguardDesactivar'),
     // Elevarían un UAC real, cambiarían la edición o reiniciarían el equipo: con datos de prueba nunca.
     instalarWsl: negadoPasos('instalarWsl'),
     activarWindowsSandbox: negadoPasos('activarWindowsSandbox'),
