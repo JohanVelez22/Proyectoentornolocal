@@ -972,19 +972,19 @@ const perfilTexto = (p: string | null): string =>
   gap: 8px;
 }
 .guia-bloqueo {
-  margin: 10px 0;
-  padding-left: 20px;
+  margin: 12px 0;
+  padding-left: 24px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 .guia-bloqueo li {
   line-height: 1.5;
 }
 .mac-bloqueo {
   margin: 0 0 4px;
-  padding: 6px 10px;
-  border-radius: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
   background: color-mix(in srgb, var(--acento) 8%, var(--wc-superficie-hundida));
   width: fit-content;
 }
