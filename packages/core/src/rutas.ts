@@ -502,6 +502,23 @@ export class Rutas {
   certKey(id: string): string {
     return path.join(this.base, 'certs', id + '.key');
   }
+  /** Carpeta de los certificados reales de Let's Encrypt (ACME), separada de la CA local. */
+  acmeDir(): string {
+    return path.join(this.base, 'tls', 'acme');
+  }
+  /** Clave de la cuenta ACME (se reutiliza entre emisiones). Nunca sale del equipo. */
+  acmeCuenta(): string {
+    return path.join(this.acmeDir(), 'cuenta.key');
+  }
+  acmeCert(id: string): string {
+    return path.join(this.acmeDir(), id, 'cert.crt');
+  }
+  acmeKey(id: string): string {
+    return path.join(this.acmeDir(), id, 'cert.key');
+  }
+  acmeMeta(id: string): string {
+    return path.join(this.acmeDir(), id, 'meta.json');
+  }
   phpIni(version: string): string {
     return path.join(this.base, 'etc', 'php', version, 'php.ini');
   }
