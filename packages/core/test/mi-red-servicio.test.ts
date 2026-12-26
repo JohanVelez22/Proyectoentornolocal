@@ -886,3 +886,22 @@ describe('Mi red: equipos conocidos e intrusos (1.0.2)', () => {
     expect(porIp(l, '192.168.1.40')).toMatchObject({ conocido: true, etiqueta: null });
   });
 });
+
+describe('Mi red: abrir el router (1.0.2)', () => {
+  it('arma la URL del panel del router con la puerta de enlace', async () => {
+    const falsa = new PlataformaFalsa();
+    falsa.adaptadoresFalsos = [{ ...WIFI, puerta: '192.168.1.1' }];
+    falsa.vecinosFalsos = [
+      { ip: '192.168.1.1', mac: 'b8:27:eb:12:34:56', estado: 'Reachable', indice: 12 },
+    ];
+    const s = new MiRed({ plataforma: falsa, nombreEquipo: () => 'PC', reloj: relojVirtual() });
+    expect(await s.urlRouter()).toBe('http://192.168.1.1');
+  });
+  it('sin puerta de enlace devuelve null', async () => {
+    const falsa = new PlataformaFalsa();
+    falsa.adaptadoresFalsos = [WIFI];
+    falsa.vecinosFalsos = [];
+    const s = new MiRed({ plataforma: falsa, nombreEquipo: () => 'PC', reloj: relojVirtual() });
+    expect(await s.urlRouter()).toBeNull();
+  });
+});

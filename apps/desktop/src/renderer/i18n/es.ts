@@ -7160,6 +7160,8 @@ export const es = {
           soloArp: 'Visto en la tabla ARP',
           esteEquipo: 'Este equipo',
           puerta: 'Puerta de enlace',
+          desconocido: 'Desconocido',
+          suyo: 'Suyo',
           ayudaSoloArp:
             'Este equipo habló con él hace poco, pero no respondió al ping: puede estar apagado o no contestar.',
         },
@@ -7199,6 +7201,25 @@ export const es = {
         },
         ping: 'Hacer ping',
         verCarpetas: 'Ver carpetas',
+        ayudaDesconocido: 'No lo ha marcado como suyo: podría ser un intruso en su red.',
+        esMio: 'Es mío',
+        quitarConocido: 'Quitar de mis equipos',
+        bloquear: 'Bloquear en mi router',
+        guiaBloqueo: {
+          titulo: 'Bloquear este equipo en su router',
+          intro:
+            'La forma fiable de sacar a un intruso es desde el panel de su router, que es suyo: así queda fuera de verdad, no solo mientras su equipo esté encendido. WolfCore Dev no corta la conexión de otros equipos (eso sería un ataque); el bloqueo real lo hace el router.',
+          pasos: [
+            'Copie la dirección MAC del equipo con el botón de abajo.',
+            'Abra el panel de su router. Suele pedir usuario y contraseña, que vienen en una pegatina del propio router.',
+            'Busque «Control de acceso», «Filtrado MAC» o la lista de dispositivos conectados.',
+            'Añada esa MAC a la lista de bloqueo, o cambie la contraseña del Wi-Fi (WPA2/WPA3) para que los equipos desconocidos dejen de entrar.',
+          ],
+          abrir: 'Abrir el router',
+          copiarMac: 'Copiar la MAC',
+          sinRouter: 'No se ve el router de esta red en la lista. Lea la red otra vez.',
+          cerrar: 'Entendido',
+        },
         confirmar: {
           nombres:
             'Para averiguar los nombres se hace una consulta de nombre (DNS, NetBIOS y mDNS) solo a los equipos encontrados. Va de 16 en 16 y como máximo 40 direcciones por segundo.',

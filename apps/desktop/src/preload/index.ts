@@ -1528,6 +1528,7 @@ const api: ApiEntorno = {
     carpetasDeEquipo: (ip) => invocar('miRed.carpetasDeEquipo', ip),
     marcarConocido: (mac, etiqueta) => invocar('miRed.marcarConocido', mac, etiqueta),
     olvidarConocido: (mac) => invocar('miRed.olvidarConocido', mac),
+    abrirRouter: () => invocar('miRed.abrirRouter'),
     abrirRecurso: (ip, recurso) => invocar('miRed.abrirRecurso', ip, recurso),
     medirVelocidad: (confirmado) => invocar('miRed.medirVelocidad', confirmado),
     cancelarVelocidad: () => invocar('miRed.cancelarVelocidad'),

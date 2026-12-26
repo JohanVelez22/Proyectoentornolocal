@@ -1601,6 +1601,17 @@ html.cambiando-tema *::after {
 .n-alert .n-alert-body__title {
   font-weight: 600;
 }
+/*
+ * Avisos de una sola fila con acciones a la derecha (la autoridad TLS y otros): Naive fija el icono
+ * arriba, y al ser la fila más alta que el texto por los botones, el icono quedaba por encima del
+ * texto (25-dic, pedido del usuario). Con `wc-aviso-fila` se centra en vertical, a la altura del texto.
+ */
+.wc-aviso-fila .n-alert__icon {
+  top: 50%;
+  bottom: auto;
+  margin-top: 0;
+  transform: translateY(-50%);
+}
 
 /*
  * Avisos dentro de una herramienta (QA 0.2.2, H-17): el cuerpo de los NAlert usa el mismo tamaño

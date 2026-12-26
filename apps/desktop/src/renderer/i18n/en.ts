@@ -7115,6 +7115,8 @@ export const en: Textos = {
           soloArp: 'Seen in the ARP table',
           esteEquipo: 'This computer',
           puerta: 'Gateway',
+          desconocido: 'Unknown',
+          suyo: 'Yours',
           ayudaSoloArp:
             'This computer talked to it recently, but it did not answer the ping: it may be off or not reply.',
         },
@@ -7154,6 +7156,26 @@ export const en: Textos = {
         },
         ping: 'Ping',
         verCarpetas: 'View folders',
+        ayudaDesconocido:
+          'You haven’t marked it as yours: it could be an intruder on your network.',
+        esMio: 'It’s mine',
+        quitarConocido: 'Remove from my devices',
+        bloquear: 'Block on my router',
+        guiaBloqueo: {
+          titulo: 'Block this device on your router',
+          intro:
+            'The reliable way to remove an intruder is from your router’s panel, which is yours: that keeps it out for good, not only while your computer is on. WolfCore Dev does not cut off other devices (that would be an attack); the real block is done by the router.',
+          pasos: [
+            'Copy the device’s MAC address with the button below.',
+            'Open your router’s panel. It usually asks for a username and password, found on a sticker on the router itself.',
+            'Look for “Access control”, “MAC filtering” or the list of connected devices.',
+            'Add that MAC to the block list, or change the Wi-Fi password (WPA2/WPA3) so unknown devices stop getting in.',
+          ],
+          abrir: 'Open the router',
+          copiarMac: 'Copy the MAC',
+          sinRouter: 'This network’s router isn’t in the list. Read the network again.',
+          cerrar: 'Got it',
+        },
         confirmar: {
           nombres:
             'To find the names, a name lookup (DNS, NetBIOS and mDNS) is sent only to the computers found. It goes 16 at a time and at most 40 addresses per second.',

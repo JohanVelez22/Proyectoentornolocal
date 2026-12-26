@@ -128,7 +128,12 @@ function confirmarConfianza(): void {
         <NButton size="small" type="success" ghost loading>{{ t.activar }}</NButton>
       </div>
     </NAlert>
-    <NAlert v-else-if="activa === false" type="warning" data-testid="certificados-falta">
+    <NAlert
+      v-else-if="activa === false"
+      type="warning"
+      class="wc-aviso-fila"
+      data-testid="certificados-falta"
+    >
       <div class="estado">
         <span>{{ t.falta }}</span>
         <NButton
@@ -143,7 +148,12 @@ function confirmarConfianza(): void {
         </NButton>
       </div>
     </NAlert>
-    <NAlert v-else-if="activa" type="success" data-testid="certificados-lista">
+    <NAlert
+      v-else-if="activa"
+      type="success"
+      class="wc-aviso-fila"
+      data-testid="certificados-lista"
+    >
       <template #icon
         ><NIcon><ShieldCheckmark /></NIcon
       ></template>

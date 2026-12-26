@@ -645,6 +645,7 @@ import type {
   HuellaArchivo,
   RedLocal,
   LecturaRed,
+  EquipoRed,
   ConexionRed,
   DireccionConPrefijo,
   InterfazConexion,
@@ -784,6 +785,7 @@ export type {
 
 export type {
   LecturaRed,
+  EquipoRed,
   ConexionRed,
   DireccionConPrefijo,
   InterfazConexion,
@@ -4821,6 +4823,8 @@ export interface ApiEntorno {
     marcarConocido(mac: string, etiqueta?: string): Promise<void>;
     /** Quita un equipo de la lista de conocidos (vuelve a salir como posible intruso). */
     olvidarConocido(mac: string): Promise<void>;
+    /** Abre el panel del router (la puerta de enlace de la red activa) en el navegador. */
+    abrirRouter(): Promise<void>;
     /**
      * Prueba de velocidad con speed.cloudflare.com (unos 25 MB de bajada y 10 MB de subida).
      * `confirmado` solo vale `true` tras el aviso de datos; cancelable; no envía datos personales.
@@ -6248,6 +6252,7 @@ export const RUTAS_IPC = [
   'miRed.carpetasDeEquipo',
   'miRed.marcarConocido',
   'miRed.olvidarConocido',
+  'miRed.abrirRouter',
   'miRed.abrirRecurso',
   'miRed.medirVelocidad',
   'miRed.cancelarVelocidad',

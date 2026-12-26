@@ -7168,6 +7168,8 @@ export const pt: Textos = {
           soloArp: 'Visto na tabela ARP',
           esteEquipo: 'Este computador',
           puerta: 'Gateway',
+          desconocido: 'Desconhecido',
+          suyo: 'Seu',
           ayudaSoloArp:
             'Este computador falou com ele há pouco, mas ele não respondeu ao ping: pode estar desligado ou não responder.',
         },
@@ -7207,6 +7209,25 @@ export const pt: Textos = {
         },
         ping: 'Fazer ping',
         verCarpetas: 'Ver pastas',
+        ayudaDesconocido: 'Você não o marcou como seu: pode ser um intruso na sua rede.',
+        esMio: 'É meu',
+        quitarConocido: 'Remover dos meus aparelhos',
+        bloquear: 'Bloquear no meu roteador',
+        guiaBloqueo: {
+          titulo: 'Bloquear este aparelho no seu roteador',
+          intro:
+            'A forma confiável de tirar um intruso é pelo painel do seu roteador, que é seu: assim ele fica de fora de verdade, não só enquanto o seu computador estiver ligado. O WolfCore Dev não corta a conexão de outros aparelhos (isso seria um ataque); o bloqueio real é feito pelo roteador.',
+          pasos: [
+            'Copie o endereço MAC do aparelho com o botão abaixo.',
+            'Abra o painel do seu roteador. Ele costuma pedir usuário e senha, que vêm em uma etiqueta do próprio roteador.',
+            'Procure «Controle de acesso», «Filtragem MAC» ou a lista de aparelhos conectados.',
+            'Adicione esse MAC à lista de bloqueio, ou troque a senha do Wi-Fi (WPA2/WPA3) para que aparelhos desconhecidos deixem de entrar.',
+          ],
+          abrir: 'Abrir o roteador',
+          copiarMac: 'Copiar o MAC',
+          sinRouter: 'O roteador desta rede não aparece na lista. Leia a rede novamente.',
+          cerrar: 'Entendi',
+        },
         confirmar: {
           nombres:
             'Para descobrir os nomes, é feita uma consulta de nome (DNS, NetBIOS e mDNS) só aos computadores encontrados. Vai de 16 em 16 e no máximo 40 endereços por segundo.',

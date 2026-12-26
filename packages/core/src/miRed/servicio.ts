@@ -368,6 +368,16 @@ export class MiRed {
     await this.deps.conocidos?.guardar(Object.fromEntries(m));
   }
 
+  /**
+   * Dirección del panel del router (la puerta de enlace de la red activa), o null si no se conoce.
+   * La arma el núcleo, no la ventana: así solo se abre el router de verdad, nunca una URL cualquiera.
+   */
+  async urlRouter(): Promise<string | null> {
+    const l = await this.lectura();
+    const r = l.equipos.find((e) => e.puerta);
+    return r ? `http://${r.ip}` : null;
+  }
+
   // ---- Equipos de la red local ----
 
   /**

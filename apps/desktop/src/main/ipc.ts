@@ -5469,6 +5469,10 @@ const TABLA: Record<RutaIpc, Manejador> = {
     ),
   'miRed.olvidarConocido': (n, _s, mac) =>
     n.miRed.olvidarConocido(textoAcotado(mac, 11, 20, 'mac')),
+  'miRed.abrirRouter': async (n, s) => {
+    const url = await n.miRed.urlRouter();
+    if (url) await s.abrirUrl(urlAbrible(url));
+  },
   'miRed.abrirRecurso': async (n, s, ip, recurso) => {
     if (!s.abrirRecursoRed) throw new Error('No disponible');
     await s.abrirRecursoRed(

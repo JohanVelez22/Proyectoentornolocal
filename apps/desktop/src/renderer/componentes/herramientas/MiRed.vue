@@ -9,6 +9,7 @@ import { PASOS_MS } from '../../utilidades/medidor';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import type {
   CarpetaCompartida,
+  EquipoRed,
   LecturaRed,
   ProgresoEscaneoRed,
   ResultadoCarpetasDeEquipo,
@@ -74,6 +75,34 @@ const visibles = computed(() =>
 );
 const hayAdministrativas = computed(() => (carpetas.value ?? []).some((c) => c.administrativa));
 const equipos = computed(() => lectura.value?.equipos ?? []);
+
+/**
+ * Posible intruso: tiene MAC (se puede identificar), no es este equipo ni el router, y la persona
+ * no lo ha marcado como suyo. «Suyo» es lo contrario: un equipo con MAC que ya marcó como conocido.
+ */
+const esIntruso = (e: EquipoRed): boolean => !!e.mac && !e.esteEquipo && !e.puerta && !e.conocido;
+const esMioMarcado = (e: EquipoRed): boolean => e.conocido && !e.esteEquipo && !e.puerta;
+/** El router de la red activa, para abrir su panel desde la guía de bloqueo. */
+const router = computed(() => equipos.value.find((x) => x.puerta) ?? null);
+/** Equipo cuya guía «Bloquear en mi router» está abierta. */
+const bloqueando = ref<EquipoRed | null>(null);
+
+async function marcarMio(e: EquipoRed): Promise<void> {
+  const mac = e.mac;
+  if (!mac) return;
+  await ejecutar(`conocido-${mac}`, () => api().miRed.marcarConocido(mac));
+  await leerRed();
+}
+async function quitarMio(e: EquipoRed): Promise<void> {
+  const mac = e.mac;
+  if (!mac) return;
+  await ejecutar(`conocido-${mac}`, () => api().miRed.olvidarConocido(mac));
+  await leerRed();
+}
+async function abrirRouter(): Promise<void> {
+  // El núcleo arma la dirección del router y la abre: la ventana nunca maneja una URL externa.
+  if (router.value) await ejecutar('abrir-router', () => api().miRed.abrirRouter());
+}
 const adaptadorActivo = computed(() => lectura.value?.adaptadores.find((a) => a.predeterminado));
 const escaneo = computed(() => lectura.value?.escaneo ?? null);
 
@@ -439,6 +468,24 @@ const perfilTexto = (p: string | null): string =>
                     :title="t.equipos.estado.ayudaSoloArp"
                     >{{ t.equipos.estado.soloArp }}</NTag
                   >
+                  <NTag
+                    v-if="esIntruso(e)"
+                    size="small"
+                    type="error"
+                    :bordered="false"
+                    :title="t.equipos.ayudaDesconocido"
+                    data-testid="mi-red-desconocido"
+                    >{{ t.equipos.estado.desconocido }}</NTag
+                  >
+                  <NTag
+                    v-else-if="esMioMarcado(e)"
+                    size="small"
+                    type="success"
+                    :bordered="false"
+                    data-testid="mi-red-suyo"
+                    >{{ t.equipos.estado.suyo
+                    }}<template v-if="e.etiqueta"> · {{ e.etiqueta }}</template></NTag
+                  >
                 </div>
                 <span
                   v-if="pings[e.ip]"
@@ -482,6 +529,34 @@ const perfilTexto = (p: string | null): string =>
                     data-testid="mi-red-ver-carpetas"
                     @click="verCarpetas(e.ip)"
                     >{{ t.equipos.verCarpetas }}</NButton
+                  >
+                  <NButton
+                    v-if="esIntruso(e)"
+                    size="small"
+                    type="success"
+                    ghost
+                    :loading="ocupado(`conocido-${e.mac}`)"
+                    data-testid="mi-red-es-mio"
+                    @click="marcarMio(e)"
+                    >{{ t.equipos.esMio }}</NButton
+                  >
+                  <NButton
+                    v-if="esIntruso(e)"
+                    size="small"
+                    type="warning"
+                    ghost
+                    data-testid="mi-red-bloquear"
+                    @click="bloqueando = e"
+                    >{{ t.equipos.bloquear }}</NButton
+                  >
+                  <NButton
+                    v-else-if="esMioMarcado(e)"
+                    size="small"
+                    quaternary
+                    :loading="ocupado(`conocido-${e.mac}`)"
+                    data-testid="mi-red-quitar-conocido"
+                    @click="quitarMio(e)"
+                    >{{ t.equipos.quitarConocido }}</NButton
                   >
                 </div>
               </td>
@@ -639,6 +714,50 @@ const perfilTexto = (p: string | null): string =>
             @click="quitar"
             >{{ t.carpetas.confirmar.boton }}</NButton
           >
+        </div>
+      </template>
+    </NModal>
+
+    <!-- Bloquear un equipo en el router: guía (no corta la conexión de nadie) -->
+    <NModal
+      :show="bloqueando !== null"
+      preset="card"
+      :title="t.equipos.guiaBloqueo.titulo"
+      style="max-width: 540px"
+      :auto-focus="false"
+      @update:show="(v: boolean) => !v && (bloqueando = null)"
+    >
+      <template v-if="bloqueando">
+        <p>{{ t.equipos.guiaBloqueo.intro }}</p>
+        <ol class="guia-bloqueo">
+          <li v-for="(paso, i) in t.equipos.guiaBloqueo.pasos" :key="i">{{ paso }}</li>
+        </ol>
+        <p v-if="bloqueando.mac" class="mac-bloqueo mono">{{ bloqueando.mac }}</p>
+        <p v-if="!router" class="herr-tenue">{{ t.equipos.guiaBloqueo.sinRouter }}</p>
+      </template>
+      <template #footer>
+        <div class="botones">
+          <NButton
+            size="small"
+            quaternary
+            :disabled="!bloqueando?.mac"
+            data-testid="mi-red-copiar-mac"
+            @click="copiar(bloqueando?.mac ?? '')"
+            >{{ t.equipos.guiaBloqueo.copiarMac }}</NButton
+          >
+          <NButton
+            size="small"
+            type="primary"
+            ghost
+            :disabled="!router"
+            :loading="ocupado('abrir-router')"
+            data-testid="mi-red-abrir-router"
+            @click="abrirRouter"
+            >{{ t.equipos.guiaBloqueo.abrir }}</NButton
+          >
+          <NButton size="small" data-testid="mi-red-bloqueo-cerrar" @click="bloqueando = null">{{
+            t.equipos.guiaBloqueo.cerrar
+          }}</NButton>
         </div>
       </template>
     </NModal>
@@ -851,5 +970,22 @@ const perfilTexto = (p: string | null): string =>
   display: flex;
   justify-content: flex-end;
   gap: 8px;
+}
+.guia-bloqueo {
+  margin: 10px 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.guia-bloqueo li {
+  line-height: 1.5;
+}
+.mac-bloqueo {
+  margin: 0 0 4px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--acento) 8%, var(--wc-superficie-hundida));
+  width: fit-content;
 }
 </style>

@@ -7359,6 +7359,8 @@ export const fr: Textos = {
           soloArp: 'Vu dans la table ARP',
           esteEquipo: 'Cet ordinateur',
           puerta: 'Passerelle',
+          desconocido: 'Inconnu',
+          suyo: 'À vous',
           ayudaSoloArp:
             'Cet ordinateur a communiqué avec lui récemment, mais il n’a pas répondu au ping : il est peut-être éteint ou ne répond pas.',
         },
@@ -7399,6 +7401,26 @@ export const fr: Textos = {
         },
         ping: 'Envoyer un ping',
         verCarpetas: 'Voir les dossiers',
+        ayudaDesconocido:
+          'Vous ne l’avez pas marqué comme vôtre : cela pourrait être un intrus sur votre réseau.',
+        esMio: 'Il est à moi',
+        quitarConocido: 'Retirer de mes appareils',
+        bloquear: 'Bloquer sur mon routeur',
+        guiaBloqueo: {
+          titulo: 'Bloquer cet appareil sur votre routeur',
+          intro:
+            'Le moyen fiable d’écarter un intrus se fait depuis le panneau de votre routeur, qui est le vôtre : il reste ainsi exclu pour de bon, et pas seulement tant que votre ordinateur est allumé. WolfCore Dev ne coupe pas la connexion des autres appareils (ce serait une attaque) ; le vrai blocage est fait par le routeur.',
+          pasos: [
+            'Copiez l’adresse MAC de l’appareil avec le bouton ci-dessous.',
+            'Ouvrez le panneau de votre routeur. Il demande en général un identifiant et un mot de passe, indiqués sur une étiquette du routeur.',
+            'Cherchez « Contrôle d’accès », « Filtrage MAC » ou la liste des appareils connectés.',
+            'Ajoutez cette MAC à la liste de blocage, ou changez le mot de passe du Wi-Fi (WPA2/WPA3) pour que les appareils inconnus ne puissent plus entrer.',
+          ],
+          abrir: 'Ouvrir le routeur',
+          copiarMac: 'Copier la MAC',
+          sinRouter: 'Le routeur de ce réseau n’apparaît pas dans la liste. Relisez le réseau.',
+          cerrar: 'Compris',
+        },
         confirmar: {
           nombres:
             'Pour trouver les noms, une requête de nom (DNS, NetBIOS et mDNS) est envoyée uniquement aux ordinateurs trouvés. Elle va par 16 et au maximum 40 adresses par seconde.',
