@@ -107,6 +107,17 @@ export const r27Ru: TextosR27 = {
       omitir: 'Пропустить',
       borrarTitulo: (x: string): string => `Удалить «${x}» с сервера`,
       borrarTexto: 'Удаление с сервера нельзя отменить. Папка удаляется, только если она пуста.',
+      dosPaneles: {
+        paneles: 'Две панели',
+        esteEquipo: 'Этот компьютер',
+        servidor: 'Сервер',
+        alServidor: 'Копировать на сервер',
+        aqui: 'Копировать сюда',
+        copiados: 'Скопировано',
+        elige: 'Выберите файлы для копирования.',
+        unidades: 'Диски',
+        aPapelera: 'Перемещается в корзину; оттуда можно восстановить.',
+      },
     },
   },
   google: {

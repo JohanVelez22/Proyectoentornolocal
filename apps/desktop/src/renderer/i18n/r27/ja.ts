@@ -106,6 +106,17 @@ export const r27Ja: TextosR27 = {
       omitir: 'スキップ',
       borrarTitulo: (x: string): string => `サーバーから「${x}」を削除`,
       borrarTexto: 'サーバーから削除され、元に戻せません。フォルダーは空の場合だけ削除できます。',
+      dosPaneles: {
+        paneles: '2ペイン',
+        esteEquipo: 'このパソコン',
+        servidor: 'サーバー',
+        alServidor: 'サーバーにコピー',
+        aqui: 'ここにコピー',
+        copiados: 'コピー済み',
+        elige: 'コピーするファイルを選んでください。',
+        unidades: 'ドライブ',
+        aPapelera: 'ごみ箱に移動します。そこから元に戻せます。',
+      },
     },
   },
   google: {

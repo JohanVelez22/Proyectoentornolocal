@@ -14,7 +14,18 @@ import {
   RefreshOutline,
   TrashOutline,
 } from '@vicons/ionicons5';
-import { NButton, NIcon, NInput, NModal, NProgress, NSpin, useDialog, useMessage } from 'naive-ui';
+import { SwapHorizontalOutline } from '@vicons/ionicons5';
+import {
+  NButton,
+  NCheckbox,
+  NIcon,
+  NInput,
+  NModal,
+  NProgress,
+  NSpin,
+  useDialog,
+  useMessage,
+} from 'naive-ui';
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 import type { CarpetaRemota, EntradaRemota, TransferenciaRemota } from '@pel/core';
 import { api } from '../../../api';
@@ -22,13 +33,25 @@ import { idioma, textos } from '../../../i18n';
 import { formatearTamano } from '../../../utilidades/bd';
 import { mensajeDeError } from '../../../utilidades/errores';
 import BotonAbrirCarpeta from '../../BotonAbrirCarpeta.vue';
+import PanelLocal from './PanelLocal.vue';
 
 const props = defineProps<{ sesion: string }>();
 
 const t = textos.terminalRemota;
 const ta = textos.r27.conexion.archivos;
+const dp = ta.dosPaneles;
 const dialogo = useDialog();
 const mensaje = useMessage();
+
+/** Modo dos paneles (estilo WinSCP): aparece el panel local y la copia directa entre ambos. */
+const dosPaneles = ref(false);
+const panelLocal = ref<InstanceType<typeof PanelLocal> | null>(null);
+/** Archivos remotos marcados para copiar a este equipo. */
+const seleccion = reactive(new Set<string>());
+function alternar(x: EntradaRemota): void {
+  if (seleccion.has(x.nombre)) seleccion.delete(x.nombre);
+  else seleccion.add(x.nombre);
+}
 
 const carpeta = ref<CarpetaRemota | null>(null);
 const ruta = ref('');
@@ -148,6 +171,50 @@ function cancelar(): void {
     .catch(() => undefined);
 }
 
+/** Copia directa: sube lo marcado en el panel local a la carpeta remota mostrada. */
+function copiarAlServidor(): Promise<void> {
+  return conTransferencia(async () => {
+    const origen = panelLocal.value?.rutaActual() ?? null;
+    const nombres = panelLocal.value?.seleccionActual() ?? [];
+    const destino = carpeta.value?.ruta;
+    if (!origen || !destino) return;
+    if (nombres.length === 0) {
+      mensaje.warning(dp.elige);
+      return;
+    }
+    const r = await api().terminalRemota.copiarARemoto(props.sesion, origen, nombres, destino);
+    if (!r.cancelado && r.copiados > 0) {
+      mensaje.success(`${dp.copiados}: ${r.copiados}`);
+      panelLocal.value?.limpiarSeleccion();
+      await recargar();
+    }
+  });
+}
+
+/** Copia directa: baja lo marcado en el panel remoto a la carpeta local mostrada. */
+function copiarAqui(): Promise<void> {
+  return conTransferencia(async () => {
+    const destino = panelLocal.value?.rutaActual() ?? null;
+    const origen = carpeta.value?.ruta;
+    if (!origen || !destino) return;
+    if (seleccion.size === 0) {
+      mensaje.warning(dp.elige);
+      return;
+    }
+    const r = await api().terminalRemota.copiarALocal(
+      props.sesion,
+      origen,
+      [...seleccion],
+      destino,
+    );
+    if (!r.cancelado && r.copiados > 0) {
+      mensaje.success(`${dp.copiados}: ${r.copiados}`);
+      seleccion.clear();
+      await panelLocal.value?.recargar();
+    }
+  });
+}
+
 function pedirNombre(de: EntradaRemota | null): void {
   nombre.de = de;
   nombre.valor = de?.nombre ?? '';
@@ -190,181 +257,270 @@ function borrar(x: EntradaRemota): void {
 </script>
 
 <template>
-  <section class="archivos" :aria-label="ta.titulo" data-testid="tr-archivos">
-    <div class="barra">
-      <NButton
-        class="wc-boton-herramienta"
-        size="small"
-        ghost
-        :disabled="!carpeta?.superior"
-        :title="ta.arriba"
-        :aria-label="ta.arriba"
-        data-testid="tr-arriba"
-        @click="abrir(carpeta?.superior ?? null)"
-      >
-        <template #icon
-          ><NIcon><ArrowUpOutline /></NIcon
-        ></template>
-      </NButton>
-      <NInput
-        v-model:value="ruta"
-        size="small"
-        class="herr-mono ruta"
-        :input-props="{ 'aria-label': ta.carpeta, spellcheck: false, autocomplete: 'off' }"
-        data-testid="tr-ruta"
-        @keyup.enter="abrir(ruta.trim() || null)"
-      />
-      <NButton
-        class="wc-boton-herramienta"
-        size="small"
-        ghost
-        :title="ta.recargar"
-        :aria-label="ta.recargar"
-        :loading="cargando"
-        @click="recargar"
-      >
-        <template #icon
-          ><NIcon><RefreshOutline /></NIcon
-        ></template>
-      </NButton>
-      <NButton
-        size="small"
-        type="success"
-        ghost
-        :disabled="!carpeta"
-        :title="carpeta ? undefined : ta.recargar"
-        @click="pedirNombre(null)"
-      >
-        {{ ta.nueva }}
-      </NButton>
+  <div class="gestor" :class="{ dos: dosPaneles }">
+    <PanelLocal v-if="dosPaneles" ref="panelLocal" />
+    <div v-if="dosPaneles" class="transfer" role="group" :aria-label="dp.paneles">
       <NButton
         size="small"
         type="primary"
-        :disabled="!carpeta"
-        :title="carpeta ? undefined : ta.recargar"
+        ghost
         :loading="ocupado"
-        data-testid="tr-subir"
-        @click="subir"
+        :title="dp.alServidor"
+        data-testid="tr-copiar-al-servidor"
+        @click="copiarAlServidor"
       >
         <template #icon
           ><NIcon><CloudUploadOutline /></NIcon
         ></template>
-        {{ ta.subir }}
+        {{ dp.alServidor }}
+      </NButton>
+      <NButton
+        size="small"
+        type="primary"
+        ghost
+        :loading="ocupado"
+        :title="dp.aqui"
+        data-testid="tr-copiar-aqui"
+        @click="copiarAqui"
+      >
+        <template #icon
+          ><NIcon><DownloadOutline /></NIcon
+        ></template>
+        {{ dp.aqui }}
       </NButton>
     </div>
+    <section class="archivos" :aria-label="ta.titulo" data-testid="tr-archivos">
+      <header v-if="dosPaneles" class="cabecera">
+        <NIcon :size="16" aria-hidden="true"><CloudUploadOutline /></NIcon>
+        <strong>{{ dp.servidor }}</strong>
+      </header>
+      <div class="barra">
+        <NButton
+          class="wc-boton-herramienta"
+          size="small"
+          ghost
+          :disabled="!carpeta?.superior"
+          :title="ta.arriba"
+          :aria-label="ta.arriba"
+          data-testid="tr-arriba"
+          @click="abrir(carpeta?.superior ?? null)"
+        >
+          <template #icon
+            ><NIcon><ArrowUpOutline /></NIcon
+          ></template>
+        </NButton>
+        <NInput
+          v-model:value="ruta"
+          size="small"
+          class="herr-mono ruta"
+          :input-props="{ 'aria-label': ta.carpeta, spellcheck: false, autocomplete: 'off' }"
+          data-testid="tr-ruta"
+          @keyup.enter="abrir(ruta.trim() || null)"
+        />
+        <NButton
+          class="wc-boton-herramienta"
+          size="small"
+          ghost
+          :title="ta.recargar"
+          :aria-label="ta.recargar"
+          :loading="cargando"
+          @click="recargar"
+        >
+          <template #icon
+            ><NIcon><RefreshOutline /></NIcon
+          ></template>
+        </NButton>
+        <NButton
+          class="wc-boton-herramienta"
+          size="small"
+          ghost
+          :type="dosPaneles ? 'primary' : 'default'"
+          :title="dp.paneles"
+          :aria-label="dp.paneles"
+          :aria-pressed="dosPaneles"
+          data-testid="tr-dos-paneles"
+          @click="dosPaneles = !dosPaneles"
+        >
+          <template #icon
+            ><NIcon><SwapHorizontalOutline /></NIcon
+          ></template>
+        </NButton>
+        <NButton
+          size="small"
+          type="success"
+          ghost
+          :disabled="!carpeta"
+          :title="carpeta ? undefined : ta.recargar"
+          @click="pedirNombre(null)"
+        >
+          {{ ta.nueva }}
+        </NButton>
+        <NButton
+          size="small"
+          type="primary"
+          :disabled="!carpeta"
+          :title="carpeta ? undefined : ta.recargar"
+          :loading="ocupado"
+          data-testid="tr-subir"
+          @click="subir"
+        >
+          <template #icon
+            ><NIcon><CloudUploadOutline /></NIcon
+          ></template>
+          {{ ta.subir }}
+        </NButton>
+      </div>
 
-    <div v-if="avance" class="avance" role="status" data-testid="tr-avance">
-      <span class="nombre">{{ avance.nombre }}</span>
-      <NProgress type="line" :percentage="porcentaje" :height="8" class="progreso" />
-      <span class="herr-tenue">{{ formatearTamano(avance.total) }}</span>
-      <NButton size="tiny" ghost data-testid="tr-cancelar" @click="cancelar">{{
-        t.cancelar
-      }}</NButton>
-    </div>
-    <p v-if="error" class="herr-error" role="alert">{{ error }}</p>
-    <p v-if="bajado" class="herr-ok">
-      {{ t.guardadaEn(bajado) }}<BotonAbrirCarpeta :ruta="bajado" />
-    </p>
+      <div v-if="avance" class="avance" role="status" data-testid="tr-avance">
+        <span class="nombre">{{ avance.nombre }}</span>
+        <NProgress type="line" :percentage="porcentaje" :height="8" class="progreso" />
+        <span class="herr-tenue">{{ formatearTamano(avance.total) }}</span>
+        <NButton size="tiny" ghost data-testid="tr-cancelar" @click="cancelar">{{
+          t.cancelar
+        }}</NButton>
+      </div>
+      <p v-if="error" class="herr-error" role="alert">{{ error }}</p>
+      <p v-if="bajado" class="herr-ok">
+        {{ t.guardadaEn(bajado) }}<BotonAbrirCarpeta :ruta="bajado" />
+      </p>
 
-    <NSpin :show="cargando" size="small">
-      <ul v-if="carpeta?.entradas.length" class="lista">
-        <li v-for="x in carpeta.entradas" :key="x.nombre" class="fila">
-          <button
-            type="button"
-            class="datos"
-            :title="x.carpeta ? undefined : ta.bajar"
-            :disabled="!x.carpeta && ocupado"
-            @click="x.carpeta ? abrir(dentro(x.nombre)) : bajar(x)"
-          >
-            <NIcon :size="16" aria-hidden="true"
-              ><Folder v-if="x.carpeta" /><DocumentOutline v-else
-            /></NIcon>
-            <span class="nombre">{{ x.nombre }}</span>
-          </button>
-          <span class="herr-tenue tamano">{{
-            x.bytes === null ? '' : formatearTamano(x.bytes)
-          }}</span>
-          <span class="herr-tenue fecha">{{ fecha(x.modificado) }}</span>
-          <span class="acciones">
-            <NButton
-              v-if="!x.carpeta"
-              size="tiny"
-              quaternary
-              :title="ta.bajar"
-              :aria-label="`${ta.bajar}: ${x.nombre}`"
-              :loading="ocupado && avance?.nombre === x.nombre"
-              @click="bajar(x)"
+      <NSpin :show="cargando" size="small">
+        <ul v-if="carpeta?.entradas.length" class="lista">
+          <li v-for="x in carpeta.entradas" :key="x.nombre" class="fila">
+            <NCheckbox
+              v-if="dosPaneles && !x.carpeta"
+              :checked="seleccion.has(x.nombre)"
+              :aria-label="x.nombre"
+              data-testid="tr-marca"
+              @update:checked="alternar(x)"
+            />
+            <span v-else-if="dosPaneles" class="hueco" aria-hidden="true" />
+            <button
+              type="button"
+              class="datos"
+              :title="x.carpeta ? undefined : ta.bajar"
+              :disabled="!x.carpeta && ocupado"
+              @click="x.carpeta ? abrir(dentro(x.nombre)) : dosPaneles ? alternar(x) : bajar(x)"
             >
-              <template #icon
-                ><NIcon><DownloadOutline /></NIcon
-              ></template>
-            </NButton>
-            <NButton
-              size="tiny"
-              quaternary
-              :title="ta.renombrar"
-              :aria-label="`${ta.renombrar}: ${x.nombre}`"
-              @click="pedirNombre(x)"
-            >
-              <template #icon
-                ><NIcon><CreateOutline /></NIcon
-              ></template>
-            </NButton>
-            <NButton
-              size="tiny"
-              quaternary
-              :title="t.borrar"
-              :aria-label="`${t.borrar}: ${x.nombre}`"
-              @click="borrar(x)"
-            >
-              <template #icon
-                ><NIcon><TrashOutline /></NIcon
-              ></template>
-            </NButton>
-          </span>
-        </li>
-      </ul>
-      <p v-else-if="carpeta" class="herr-tenue vacia">{{ ta.vacia }}</p>
-      <p v-else class="herr-tenue vacia">{{ cargando ? ta.leyendo : ta.titulo }}</p>
-    </NSpin>
-    <p v-if="carpeta?.recortada" class="herr-tenue">
-      {{ ta.recortada(carpeta.entradas.length) }}
-    </p>
+              <NIcon :size="16" aria-hidden="true"
+                ><Folder v-if="x.carpeta" /><DocumentOutline v-else
+              /></NIcon>
+              <span class="nombre">{{ x.nombre }}</span>
+            </button>
+            <span class="herr-tenue tamano">{{
+              x.bytes === null ? '' : formatearTamano(x.bytes)
+            }}</span>
+            <span class="herr-tenue fecha">{{ fecha(x.modificado) }}</span>
+            <span class="acciones">
+              <NButton
+                v-if="!x.carpeta"
+                size="tiny"
+                quaternary
+                :title="ta.bajar"
+                :aria-label="`${ta.bajar}: ${x.nombre}`"
+                :loading="ocupado && avance?.nombre === x.nombre"
+                @click="bajar(x)"
+              >
+                <template #icon
+                  ><NIcon><DownloadOutline /></NIcon
+                ></template>
+              </NButton>
+              <NButton
+                size="tiny"
+                quaternary
+                :title="ta.renombrar"
+                :aria-label="`${ta.renombrar}: ${x.nombre}`"
+                @click="pedirNombre(x)"
+              >
+                <template #icon
+                  ><NIcon><CreateOutline /></NIcon
+                ></template>
+              </NButton>
+              <NButton
+                size="tiny"
+                quaternary
+                :title="t.borrar"
+                :aria-label="`${t.borrar}: ${x.nombre}`"
+                @click="borrar(x)"
+              >
+                <template #icon
+                  ><NIcon><TrashOutline /></NIcon
+                ></template>
+              </NButton>
+            </span>
+          </li>
+        </ul>
+        <p v-else-if="carpeta" class="herr-tenue vacia">{{ ta.vacia }}</p>
+        <p v-else class="herr-tenue vacia">{{ cargando ? ta.leyendo : ta.titulo }}</p>
+      </NSpin>
+      <p v-if="carpeta?.recortada" class="herr-tenue">
+        {{ ta.recortada(carpeta.entradas.length) }}
+      </p>
 
-    <NModal
-      v-model:show="nombre.visible"
-      preset="card"
-      style="width: min(460px, 92vw)"
-      :title="nombre.de ? ta.renombrar : ta.nueva"
-    >
-      <NInput
-        v-model:value="nombre.valor"
-        :maxlength="255"
-        :input-props="{ 'aria-label': ta.nombre, spellcheck: false, autocomplete: 'off' }"
-        :placeholder="ta.nombre"
-        data-testid="tr-nombre"
-        @keyup.enter="aceptarNombre"
-      />
-      <template #footer>
-        <div class="herr-fila fin">
-          <NButton ghost @click="nombre.visible = false">{{ t.cancelar }}</NButton>
-          <NButton
-            type="success"
-            ghost
-            :disabled="!nombre.valor.trim()"
-            :title="nombre.valor.trim() ? undefined : ta.nombre"
-            data-testid="tr-nombre-aceptar"
-            @click="aceptarNombre"
-          >
-            {{ t.aceptar }}
-          </NButton>
-        </div>
-      </template>
-    </NModal>
-  </section>
+      <NModal
+        v-model:show="nombre.visible"
+        preset="card"
+        style="width: min(460px, 92vw)"
+        :title="nombre.de ? ta.renombrar : ta.nueva"
+      >
+        <NInput
+          v-model:value="nombre.valor"
+          :maxlength="255"
+          :input-props="{ 'aria-label': ta.nombre, spellcheck: false, autocomplete: 'off' }"
+          :placeholder="ta.nombre"
+          data-testid="tr-nombre"
+          @keyup.enter="aceptarNombre"
+        />
+        <template #footer>
+          <div class="herr-fila fin">
+            <NButton ghost @click="nombre.visible = false">{{ t.cancelar }}</NButton>
+            <NButton
+              type="success"
+              ghost
+              :disabled="!nombre.valor.trim()"
+              :title="nombre.valor.trim() ? undefined : ta.nombre"
+              data-testid="tr-nombre-aceptar"
+              @click="aceptarNombre"
+            >
+              {{ t.aceptar }}
+            </NButton>
+          </div>
+        </template>
+      </NModal>
+    </section>
+  </div>
 </template>
 
 <style scoped>
+.gestor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-2);
+  min-width: 0;
+}
+.gestor.dos {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+.gestor.dos .archivos {
+  flex: 1 1 0;
+}
+.transfer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-2);
+  align-self: center;
+}
+.cabecera {
+  display: flex;
+  align-items: center;
+  gap: var(--wc-esp-2);
+}
+.hueco {
+  width: 16px;
+  flex: none;
+}
 .archivos {
   display: flex;
   flex-direction: column;

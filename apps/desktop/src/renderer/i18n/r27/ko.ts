@@ -102,6 +102,17 @@ export const r27Ko: TextosR27 = {
       omitir: '건너뛰기',
       borrarTitulo: (x: string): string => `서버에서 “${x}” 삭제`,
       borrarTexto: '서버에서 삭제되며 되돌릴 수 없습니다. 폴더는 비어 있을 때만 삭제됩니다.',
+      dosPaneles: {
+        paneles: '두 패널',
+        esteEquipo: '이 컴퓨터',
+        servidor: '서버',
+        alServidor: '서버로 복사',
+        aqui: '여기로 복사',
+        copiados: '복사됨',
+        elige: '복사할 파일을 선택하세요.',
+        unidades: '드라이브',
+        aPapelera: '휴지통으로 이동하며, 거기서 복원할 수 있습니다.',
+      },
     },
   },
   google: {

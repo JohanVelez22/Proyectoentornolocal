@@ -109,6 +109,17 @@ export const r27Nl: TextosR27 = {
       borrarTitulo: (x: string): string => `‘${x}’ van de server verwijderen`,
       borrarTexto:
         'Het wordt van de server verwijderd en dat kan niet ongedaan worden gemaakt. Een map wordt alleen verwijderd als die leeg is.',
+      dosPaneles: {
+        paneles: 'Twee panelen',
+        esteEquipo: 'Deze computer',
+        servidor: 'Server',
+        alServidor: 'Naar de server kopiëren',
+        aqui: 'Hierheen kopiëren',
+        copiados: 'Gekopieerd',
+        elige: 'Kies bestanden om te kopiëren.',
+        unidades: 'Stations',
+        aPapelera: 'Gaat naar de prullenbak; vandaar te herstellen.',
+      },
     },
   },
   google: {

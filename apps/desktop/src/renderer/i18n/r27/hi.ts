@@ -101,6 +101,17 @@ export const r27Hi: TextosR27 = {
       omitir: 'छोड़ें',
       borrarTitulo: (x: string): string => `सर्वर से “${x}” हटाएँ`,
       borrarTexto: 'यह सर्वर से हट जाता है और वापस नहीं लाया जा सकता। फ़ोल्डर तभी हटता है जब वह खाली हो।',
+      dosPaneles: {
+        paneles: 'दो पैनल',
+        esteEquipo: 'यह कंप्यूटर',
+        servidor: 'सर्वर',
+        alServidor: 'सर्वर पर कॉपी करें',
+        aqui: 'यहाँ कॉपी करें',
+        copiados: 'कॉपी हुए',
+        elige: 'कॉपी करने के लिए फ़ाइलें चुनें।',
+        unidades: 'ड्राइव',
+        aPapelera: 'रीसायकल बिन में जाता है; वहाँ से पुनर्स्थापित कर सकते हैं।',
+      },
     },
   },
   google: {

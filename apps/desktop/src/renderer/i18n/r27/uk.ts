@@ -109,6 +109,17 @@ export const r27Uk: TextosR27 = {
       borrarTitulo: (x: string): string => `Видалити «${x}» із сервера`,
       borrarTexto:
         'Видалення із сервера не можна скасувати. Папка видаляється, лише якщо вона порожня.',
+      dosPaneles: {
+        paneles: 'Дві панелі',
+        esteEquipo: 'Цей комп’ютер',
+        servidor: 'Сервер',
+        alServidor: 'Копіювати на сервер',
+        aqui: 'Копіювати сюди',
+        copiados: 'Скопійовано',
+        elige: 'Виберіть файли для копіювання.',
+        unidades: 'Диски',
+        aPapelera: 'Переміщується до кошика; звідти можна відновити.',
+      },
     },
   },
   google: {

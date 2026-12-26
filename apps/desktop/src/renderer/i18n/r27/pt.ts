@@ -106,6 +106,17 @@ export const r27Pt: TextosR27 = {
       borrarTitulo: (x: string): string => `Excluir “${x}” do servidor`,
       borrarTexto:
         'É excluído do servidor e não pode ser desfeito. Uma pasta só é excluída se estiver vazia.',
+      dosPaneles: {
+        paneles: 'Dois painéis',
+        esteEquipo: 'Este computador',
+        servidor: 'Servidor',
+        alServidor: 'Copiar para o servidor',
+        aqui: 'Copiar aqui',
+        copiados: 'Copiados',
+        elige: 'Escolha arquivos para copiar.',
+        unidades: 'Unidades',
+        aPapelera: 'Vai para a lixeira; você pode restaurá-lo de lá.',
+      },
     },
   },
   google: {

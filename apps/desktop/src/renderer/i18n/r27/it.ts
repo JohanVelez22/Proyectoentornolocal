@@ -105,6 +105,17 @@ export const r27It: TextosR27 = {
       borrarTitulo: (x: string): string => `Elimina «${x}» dal server`,
       borrarTexto:
         'Viene eliminato dal server e non si può annullare. Una cartella si elimina solo se è vuota.',
+      dosPaneles: {
+        paneles: 'Due pannelli',
+        esteEquipo: 'Questo computer',
+        servidor: 'Server',
+        alServidor: 'Copia sul server',
+        aqui: 'Copia qui',
+        copiados: 'Copiati',
+        elige: 'Scegli i file da copiare.',
+        unidades: 'Unità',
+        aPapelera: 'Va nel cestino; puoi ripristinarlo da lì.',
+      },
     },
   },
   google: {

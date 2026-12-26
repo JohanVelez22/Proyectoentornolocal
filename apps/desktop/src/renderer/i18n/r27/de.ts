@@ -107,6 +107,17 @@ export const r27De: TextosR27 = {
       borrarTitulo: (x: string): string => `„${x}“ vom Server löschen`,
       borrarTexto:
         'Es wird auf dem Server gelöscht und kann nicht rückgängig gemacht werden. Ein Ordner wird nur gelöscht, wenn er leer ist.',
+      dosPaneles: {
+        paneles: 'Zwei Bereiche',
+        esteEquipo: 'Dieser Computer',
+        servidor: 'Server',
+        alServidor: 'Auf den Server kopieren',
+        aqui: 'Hierher kopieren',
+        copiados: 'Kopiert',
+        elige: 'Wählen Sie Dateien zum Kopieren.',
+        unidades: 'Laufwerke',
+        aPapelera: 'Wird in den Papierkorb verschoben; von dort wiederherstellbar.',
+      },
     },
   },
   google: {

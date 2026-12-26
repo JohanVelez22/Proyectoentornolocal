@@ -103,6 +103,17 @@ export const r27Es = {
       borrarTitulo: (x: string): string => `Borrar «${x}» del servidor`,
       borrarTexto:
         'Se borra del servidor y no se puede deshacer. Una carpeta solo se borra si está vacía.',
+      dosPaneles: {
+        paneles: 'Dos paneles',
+        esteEquipo: 'Este equipo',
+        servidor: 'Servidor',
+        alServidor: 'Copiar al servidor',
+        aqui: 'Copiar aquí',
+        copiados: 'Copiados',
+        elige: 'Elija archivos para copiar.',
+        unidades: 'Unidades',
+        aPapelera: 'Se envía a la papelera; puede recuperarlo desde ahí.',
+      },
     },
   },
   google: {

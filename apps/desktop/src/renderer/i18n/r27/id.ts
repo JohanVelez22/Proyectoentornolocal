@@ -106,6 +106,17 @@ export const r27Id: TextosR27 = {
       borrarTitulo: (x: string): string => `Hapus “${x}” dari server`,
       borrarTexto:
         'Dihapus dari server dan tidak dapat dibatalkan. Folder hanya dihapus jika kosong.',
+      dosPaneles: {
+        paneles: 'Dua panel',
+        esteEquipo: 'Komputer ini',
+        servidor: 'Server',
+        alServidor: 'Salin ke server',
+        aqui: 'Salin ke sini',
+        copiados: 'Tersalin',
+        elige: 'Pilih berkas untuk disalin.',
+        unidades: 'Drive',
+        aPapelera: 'Masuk ke Recycle Bin; bisa dipulihkan dari sana.',
+      },
     },
   },
   google: {

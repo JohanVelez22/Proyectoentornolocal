@@ -25,10 +25,16 @@ const esperar = async (): Promise<void> => {
   for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r, 0));
 };
 
-async function montar(c: Component, props: object, terminalRemota: object) {
+async function montar(
+  c: Component,
+  props: object,
+  terminalRemota: object,
+  archivosLocales?: object,
+) {
   (window as unknown as { entorno: unknown }).entorno = {
     on: () => () => undefined,
     terminalRemota,
+    archivosLocales,
   };
   const el = document.createElement('div');
   document.body.appendChild(el);
@@ -188,5 +194,99 @@ describe('archivos del servidor', () => {
     pulsar(el, 'tr-subir');
     await esperar();
     expect(el.querySelector('[role="alert"]')?.textContent).toContain('no tiene permiso');
+  });
+});
+
+describe('copia directa entre paneles (estilo WinSCP)', () => {
+  const dp = es.r27.conexion.archivos.dosPaneles;
+  const remota = (ruta: string) => ({
+    ruta,
+    superior: ruta === '/' ? null : '/',
+    entradas: [
+      { nombre: 'srv', carpeta: true, enlace: false, bytes: null, modificado: 1000 },
+      { nombre: 'informe.pdf', carpeta: false, enlace: false, bytes: 4096, modificado: 1000 },
+    ],
+    recortada: false,
+  });
+  const local = (ruta: string) => ({
+    ruta,
+    superior: ruta === 'C:\\' ? null : 'C:\\',
+    entradas: [
+      { nombre: 'docs', carpeta: true, bytes: null, modificado: 1000 },
+      { nombre: 'logo.png', carpeta: false, bytes: 1024, modificado: 1000 },
+    ],
+    recortada: false,
+  });
+  const apis = () => {
+    const terminalRemota = {
+      archivos: vi.fn(async () => remota('/casa')),
+      copiarARemoto: vi.fn(async () => ({ copiados: 1, cancelado: false })),
+      copiarALocal: vi.fn(async () => ({ copiados: 1, cancelado: false })),
+      cancelarTransferencia: vi.fn(async () => undefined),
+    };
+    const archivosLocales = {
+      listar: vi.fn(async (r: string | null) => local(r ?? 'C:\\Users\\ana')),
+      unidades: vi.fn(async () => []),
+    };
+    return { terminalRemota, archivosLocales };
+  };
+  const marca = (raiz: ParentNode, id: string): void =>
+    (raiz.querySelector(`[data-testid="${id}"]`) as HTMLElement).click();
+
+  it('el botón muestra el panel local y los botones de copia', async () => {
+    const a = apis();
+    const el = await montar(ArchivosRemotos, { sesion: 's' }, a.terminalRemota, a.archivosLocales);
+    expect(el.querySelector('[data-testid="tr-local"]')).toBeNull();
+    pulsar(el, 'tr-dos-paneles');
+    await esperar();
+    expect(el.querySelector('[data-testid="tr-local"]')).toBeTruthy();
+    expect(el.querySelector('[data-testid="tr-copiar-al-servidor"]')).toBeTruthy();
+    expect(a.archivosLocales.listar).toHaveBeenCalled();
+    expect(el.textContent).toContain(dp.esteEquipo);
+  });
+
+  it('sube al servidor lo marcado en el panel local', async () => {
+    const a = apis();
+    const el = await montar(ArchivosRemotos, { sesion: 's' }, a.terminalRemota, a.archivosLocales);
+    pulsar(el, 'tr-dos-paneles');
+    await esperar();
+    marca(el, 'tr-local-marca'); // logo.png (único archivo del panel local)
+    await esperar();
+    pulsar(el, 'tr-copiar-al-servidor');
+    await esperar();
+    expect(a.terminalRemota.copiarARemoto).toHaveBeenCalledWith(
+      's',
+      'C:\\Users\\ana',
+      ['logo.png'],
+      '/casa',
+    );
+  });
+
+  it('baja a este equipo lo marcado en el panel remoto', async () => {
+    const a = apis();
+    const el = await montar(ArchivosRemotos, { sesion: 's' }, a.terminalRemota, a.archivosLocales);
+    pulsar(el, 'tr-dos-paneles');
+    await esperar();
+    marca(el, 'tr-marca'); // informe.pdf (único archivo remoto)
+    await esperar();
+    pulsar(el, 'tr-copiar-aqui');
+    await esperar();
+    expect(a.terminalRemota.copiarALocal).toHaveBeenCalledWith(
+      's',
+      '/casa',
+      ['informe.pdf'],
+      'C:\\Users\\ana',
+    );
+  });
+
+  it('sin nada marcado avisa y no copia', async () => {
+    const a = apis();
+    const el = await montar(ArchivosRemotos, { sesion: 's' }, a.terminalRemota, a.archivosLocales);
+    pulsar(el, 'tr-dos-paneles');
+    await esperar();
+    pulsar(el, 'tr-copiar-al-servidor');
+    await esperar();
+    expect(a.terminalRemota.copiarARemoto).not.toHaveBeenCalled();
+    expect(document.body.textContent).toContain(dp.elige);
   });
 });

@@ -105,6 +105,17 @@ export const r27Tr: TextosR27 = {
       omitir: 'Atla',
       borrarTitulo: (x: string): string => `“${x}” sunucudan silinsin`,
       borrarTexto: 'Sunucudan silinir ve geri alınamaz. Bir klasör yalnızca boşsa silinir.',
+      dosPaneles: {
+        paneles: 'İki panel',
+        esteEquipo: 'Bu bilgisayar',
+        servidor: 'Sunucu',
+        alServidor: 'Sunucuya kopyala',
+        aqui: 'Buraya kopyala',
+        copiados: 'Kopyalandı',
+        elige: 'Kopyalanacak dosyaları seçin.',
+        unidades: 'Sürücüler',
+        aPapelera: 'Geri dönüşüm kutusuna gider; oradan geri alabilirsiniz.',
+      },
     },
   },
   google: {

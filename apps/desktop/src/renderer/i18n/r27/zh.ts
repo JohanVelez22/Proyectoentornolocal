@@ -97,6 +97,17 @@ export const r27Zh: TextosR27 = {
       omitir: '跳过',
       borrarTitulo: (x: string): string => `从服务器删除“${x}”`,
       borrarTexto: '将从服务器删除且无法撤消。只有空文件夹才能删除。',
+      dosPaneles: {
+        paneles: '双面板',
+        esteEquipo: '本机',
+        servidor: '服务器',
+        alServidor: '复制到服务器',
+        aqui: '复制到此处',
+        copiados: '已复制',
+        elige: '请选择要复制的文件。',
+        unidades: '驱动器',
+        aPapelera: '移到回收站；可从那里还原。',
+      },
     },
   },
   google: {

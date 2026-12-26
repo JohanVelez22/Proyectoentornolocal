@@ -104,6 +104,17 @@ export const r27En: TextosR27 = {
       borrarTitulo: (x: string): string => `Delete “${x}” from the server`,
       borrarTexto:
         'It is deleted from the server and cannot be undone. A folder is only deleted if it is empty.',
+      dosPaneles: {
+        paneles: 'Two panels',
+        esteEquipo: 'This computer',
+        servidor: 'Server',
+        alServidor: 'Copy to the server',
+        aqui: 'Copy here',
+        copiados: 'Copied',
+        elige: 'Choose files to copy.',
+        unidades: 'Drives',
+        aPapelera: 'It goes to the Recycle Bin; you can restore it from there.',
+      },
     },
   },
   google: {

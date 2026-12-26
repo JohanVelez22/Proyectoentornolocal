@@ -104,6 +104,17 @@ export const r27Pl: TextosR27 = {
       borrarTitulo: (x: string): string => `Usuń „${x}” z serwera`,
       borrarTexto:
         'Zostanie usunięte z serwera i nie można tego cofnąć. Folder jest usuwany tylko wtedy, gdy jest pusty.',
+      dosPaneles: {
+        paneles: 'Dwa panele',
+        esteEquipo: 'Ten komputer',
+        servidor: 'Serwer',
+        alServidor: 'Kopiuj na serwer',
+        aqui: 'Kopiuj tutaj',
+        copiados: 'Skopiowano',
+        elige: 'Wybierz pliki do skopiowania.',
+        unidades: 'Dyski',
+        aPapelera: 'Trafia do kosza; można go stamtąd przywrócić.',
+      },
     },
   },
   google: {

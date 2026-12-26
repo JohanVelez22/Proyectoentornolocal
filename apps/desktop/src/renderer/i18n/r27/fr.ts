@@ -110,6 +110,17 @@ export const r27Fr: TextosR27 = {
       borrarTitulo: (x: string): string => `Supprimer « ${x} » du serveur`,
       borrarTexto:
         'La suppression sur le serveur est définitive. Un dossier n’est supprimé que s’il est vide.',
+      dosPaneles: {
+        paneles: 'Deux panneaux',
+        esteEquipo: 'Cet ordinateur',
+        servidor: 'Serveur',
+        alServidor: 'Copier vers le serveur',
+        aqui: 'Copier ici',
+        copiados: 'Copiés',
+        elige: 'Choisissez des fichiers à copier.',
+        unidades: 'Lecteurs',
+        aPapelera: 'Envoyé à la corbeille ; vous pouvez le restaurer de là.',
+      },
     },
   },
   google: {
