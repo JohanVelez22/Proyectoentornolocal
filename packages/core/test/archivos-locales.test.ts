@@ -61,12 +61,29 @@ describe('validación de nombres y rutas', () => {
     expect(nombreLocalValido('a'.repeat(256))).toBe(false);
   });
 
+  it('rechaza los nombres de dispositivo reservados de Windows (con o sin extensión)', () => {
+    for (const n of ['con', 'CON', 'Nul', 'nul.txt', 'aux', 'prn', 'com1', 'COM9', 'lpt1', 'LPT9'])
+      expect(nombreLocalValido(n), n).toBe(false);
+    // No son reservados: un prefijo más largo o un número fuera de rango sí valen.
+    for (const n of ['console', 'com0', 'com10', 'lpt0', 'nulo'])
+      expect(nombreLocalValido(n), n).toBe(true);
+  });
+
   it('solo acepta rutas absolutas y acotadas', () => {
     expect(rutaLocalValida(raiz)).toBe(true);
     expect(rutaLocalValida('relativa/cosa')).toBe(false);
     expect(rutaLocalValida('')).toBe(false);
     expect(rutaLocalValida('con\u0000nulo')).toBe(false);
     expect(rutaLocalValida(42)).toBe(false);
+  });
+
+  it('rechaza rutas de red (UNC) y de dispositivo', () => {
+    // Abrir un recurso de red desde el panel local filtraría el hash NTLM: solo por el panel SMB.
+    expect(rutaLocalValida('\\\\1.2.3.4\\x')).toBe(false);
+    expect(rutaLocalValida('\\\\servidor\\recurso')).toBe(false);
+    expect(rutaLocalValida('//servidor/recurso')).toBe(false);
+    expect(rutaLocalValida('\\\\?\\C:\\Windows')).toBe(false);
+    expect(rutaLocalValida('\\\\.\\PhysicalDrive0')).toBe(false);
   });
 });
 
@@ -167,6 +184,12 @@ describe('renombrar', () => {
     await writeFile(path.join(raiz, 'a.txt'), 'x');
     await writeFile(path.join(raiz, 'b.txt'), 'y');
     await expect(servicio().renombrar(path.join(raiz, 'a.txt'), 'b.txt')).rejects.toThrow();
+  });
+
+  it('permite cambiar solo las mayúsculas del mismo archivo', async () => {
+    // En Windows `a.txt` y `A.txt` son la misma entrada: cambiar la caja no es un choque.
+    await writeFile(path.join(raiz, 'a.txt'), 'x');
+    await expect(servicio().renombrar(path.join(raiz, 'a.txt'), 'A.txt')).resolves.toBeUndefined();
   });
 });
 

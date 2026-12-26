@@ -51,6 +51,11 @@ export interface DepsArchivosLocales {
 // eslint-disable-next-line no-control-regex -- se rechazan justamente los caracteres de control.
 const CONTROL = /[\u0000-\u001f\u007f]/;
 const NOMBRE_ILEGAL = /[/\\:*?"<>|]/;
+/**
+ * Nombres de dispositivo reservados de Windows (con o sin extensión, sin distinguir mayúsculas):
+ * `nul`, `nul.txt`, `COM1`… no son archivos y abrirlos confunde o cuelga. Se rechazan como nombre.
+ */
+const NOMBRE_RESERVADO = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?$/i;
 
 /** Un nombre nuevo válido: sin separadores de ruta ni caracteres ilegales de Windows. */
 export function nombreLocalValido(v: unknown): v is string {
@@ -62,21 +67,31 @@ export function nombreLocalValido(v: unknown): v is string {
     v !== '..' &&
     !CONTROL.test(v) &&
     !NOMBRE_ILEGAL.test(v) &&
+    !NOMBRE_RESERVADO.test(v) &&
     // Ni punto ni espacio al final: Windows los recorta y confunde.
     !/[. ]$/.test(v)
   );
 }
 
-/** Una ruta válida para navegar: absoluta, acotada y sin caracteres de control. */
+/**
+ * Una ruta válida para navegar: absoluta, acotada y sin caracteres de control. Se rechazan las
+ * rutas de red (UNC, `\\servidor\recurso`) y de dispositivo (`\\?\`, `\\.\`): aunque
+ * `path.isAbsolute` las dé por absolutas, abrir `\\atacante\x` desde el panel local haría que
+ * Windows mandara el hash NTLM del usuario a ese servidor. Los recursos de red van por el panel SMB.
+ */
 export function rutaLocalValida(v: unknown): v is string {
   return (
-    typeof v === 'string' && v !== '' && v.length <= 4096 && !CONTROL.test(v) && path.isAbsolute(v)
+    typeof v === 'string' &&
+    v !== '' &&
+    v.length <= 4096 &&
+    !CONTROL.test(v) &&
+    !/^[\\/]{2}/.test(v) &&
+    path.isAbsolute(v)
   );
 }
 
 function exigirRuta(v: unknown): string {
-  if (!rutaLocalValida(v))
-    throw new ErrorWolf('archivos.ruta_invalida', 'Esa ruta no vale.', {});
+  if (!rutaLocalValida(v)) throw new ErrorWolf('archivos.ruta_invalida', 'Esa ruta no vale.', {});
   return path.normalize(v);
 }
 
@@ -194,7 +209,10 @@ export class ServicioArchivosLocales {
     const nom = exigirNombre(nombre);
     const destino = path.join(path.dirname(origen), nom);
     if (destino === origen) return;
-    if (await existe(destino))
+    // Cambiar solo las mayúsculas (`a.txt`→`A.txt`) es la MISMA entrada en Windows: no es un
+    // choque, así que no se comprueba `existe()` (diría que ya existe) y se deja pasar el renombre.
+    const soloMayusculas = destino.toLowerCase() === origen.toLowerCase();
+    if (!soloMayusculas && (await existe(destino)))
       throw new ErrorWolf('archivos.ya_existe', 'Ya hay algo con ese nombre.', { nombre: nom });
     try {
       await rename(origen, destino);
