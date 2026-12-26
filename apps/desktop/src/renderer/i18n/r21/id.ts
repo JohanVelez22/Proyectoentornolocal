@@ -235,6 +235,47 @@ export const r21Id: TextosR21 = {
     listo: 'Otoritas sudah dibuat dan sistem mempercayainya.',
     revisar: 'Periksa dengan Doctor',
   },
+  letsEncrypt: {
+    titulo: 'Sertifikat untuk domain Anda sendiri (Let’s Encrypt)',
+    descripcion:
+      'Jika Anda punya domain internet, dapatkan di sini sertifikat wildcard asli *.domainanda dari Let’s Encrypt, berlaku di semua peramban, lewat cara manual (tanpa memberikan kunci penyedia DNS Anda).',
+    queEs:
+      'Otoritas lokal di atas untuk domain .test di komputer ini. Domain internet asli memerlukan sertifikat dari otoritas publik seperti Let’s Encrypt.',
+    comodinNota:
+      'Diminta wildcard *.domainanda (dan domainanda sendiri), sehingga satu sertifikat mencakup semua subdomain Anda.',
+    pruebas: 'Lingkungan uji (disarankan untuk pertama kali)',
+    pruebasNota:
+      'Lingkungan uji Let’s Encrypt tidak punya batas, tetapi peramban tidak memercayai sertifikatnya. Gunakan untuk berlatih dan matikan untuk sertifikat final.',
+    dominio: 'Domain Anda',
+    pedir: 'Minta sertifikat',
+    terminosPre: 'Dengan melanjutkan, Anda menerima',
+    terminos: 'ketentuan Let’s Encrypt',
+    paso1: 'Langkah 1: buat catatan ini di DNS domain Anda',
+    paso1Nota:
+      'Buka panel tempat Anda mengelola domain dan buat catatan TXT yang ditunjukkan. Perambatannya bisa beberapa menit.',
+    nombre: 'Nama',
+    valor: 'Nilai',
+    paso2: 'Langkah 2: periksa dan terbitkan',
+    paso2Nota:
+      'Setelah catatan dibuat di DNS Anda, klik agar Let’s Encrypt memeriksanya dan menerbitkan sertifikat.',
+    emitir: 'Periksa dan terbitkan',
+    emitido: 'Sertifikat diterbitkan dan disimpan di komputer ini.',
+    guardados: 'Sertifikat tersimpan',
+    sinGuardados: 'Belum ada sertifikat Let’s Encrypt.',
+    caducado: 'Kedaluwarsa',
+    renovarPronto: 'Segera perbarui',
+    borrarConfirma:
+      'Hapus salinan tersimpan sertifikat ini? Tidak memengaruhi domain Anda maupun Let’s Encrypt; hanya menghapus salinan di komputer ini.',
+    claveNota: 'Kunci privat sertifikat disimpan di komputer ini dan tidak pernah keluar.',
+    guiaTitulo: 'Cara kerjanya',
+    guia1:
+      'Anda perlu domain internet sendiri (misalnya domainku.com) dan akses ke panel tempat DNS-nya dikelola.',
+    guia2:
+      'WolfCore Dev meminta sertifikat ke Let’s Encrypt dan menampilkan catatan TXT «_acme-challenge» yang Anda buat di DNS; begitulah Let’s Encrypt memeriksa bahwa domain itu milik Anda.',
+    guia3:
+      'Setelah diperiksa, ia menerbitkan sertifikat wildcard *.domainanda yang berlaku di semua peramban dan memperingatkan sebelum kedaluwarsa untuk diperbarui.',
+    caducaEn: (dias: number) => `Kedaluwarsa dalam ${dias} hari`,
+  },
   doctorAyuda: {
     antivirusAbrir: 'Buka pengecualian',
     antivirusNota:

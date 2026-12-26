@@ -236,6 +236,47 @@ export const r21Tr: TextosR21 = {
     listo: 'Yetkili oluşturuldu ve sistem ona güveniyor.',
     revisar: 'Doktorla denetle',
   },
+  letsEncrypt: {
+    titulo: 'Kendi alan adınız için sertifika (Let’s Encrypt)',
+    descripcion:
+      'Bir internet alan adınız varsa, buradan Let’s Encrypt’ten gerçek bir joker sertifika *.alanadiniz alın; her tarayıcıda geçerli, elle (DNS sağlayıcınızın anahtarlarını vermeden).',
+    queEs:
+      'Yukarıdaki yerel makam bu bilgisayardaki .test alan adları içindir. Gerçek bir internet alan adı, Let’s Encrypt gibi genel bir makamdan sertifika gerektirir.',
+    comodinNota:
+      'Bir joker *.alanadiniz (ve alanadiniz) istenir, böylece tek bir sertifika tüm alt alan adlarınızı kapsar.',
+    pruebas: 'Test ortamı (ilk seferde önerilir)',
+    pruebasNota:
+      'Let’s Encrypt test ortamının sınırı yoktur, ancak tarayıcılar sertifikalarına güvenmez. Prova için kullanın, kesin sertifika için kapatın.',
+    dominio: 'Alan adınız',
+    pedir: 'Sertifika iste',
+    terminosPre: 'Devam ederek şunları kabul edersiniz:',
+    terminos: 'Let’s Encrypt koşulları',
+    paso1: '1. adım: bu kaydı alan adınızın DNS’inde oluşturun',
+    paso1Nota:
+      'Alan adınızı yönettiğiniz paneli açın ve belirtilen TXT kaydını oluşturun. Yayılması birkaç dakika sürebilir.',
+    nombre: 'Ad',
+    valor: 'Değer',
+    paso2: '2. adım: doğrulayın ve verin',
+    paso2Nota:
+      'Kayıt DNS’inizde oluşturulunca, Let’s Encrypt’in doğrulayıp sertifikayı vermesi için tıklayın.',
+    emitir: 'Doğrula ve ver',
+    emitido: 'Sertifika verildi ve bu bilgisayara kaydedildi.',
+    guardados: 'Kayıtlı sertifikalar',
+    sinGuardados: 'Henüz Let’s Encrypt sertifikası yok.',
+    caducado: 'Süresi doldu',
+    renovarPronto: 'Yakında yenileyin',
+    borrarConfirma:
+      'Bu sertifikanın kayıtlı kopyası silinsin mi? Alan adınızı veya Let’s Encrypt’i etkilemez; yalnızca bu bilgisayardaki kopyayı kaldırır.',
+    claveNota: 'Sertifikanın özel anahtarı bu bilgisayarda saklanır ve asla dışarı çıkmaz.',
+    guiaTitulo: 'Nasıl çalışır',
+    guia1:
+      'Kendi internet alan adınız (örneğin alanim.com) ve DNS’inin yönetildiği panele erişiminiz gerekir.',
+    guia2:
+      'WolfCore Dev sertifikayı Let’s Encrypt’ten ister ve DNS’inizde oluşturduğunuz bir «_acme-challenge» TXT kaydı gösterir; böylece Let’s Encrypt alan adının sizin olduğunu doğrular.',
+    guia3:
+      'Doğruladıktan sonra her tarayıcıda geçerli bir joker sertifika *.alanadiniz verir ve yenilemeniz için süresi dolmadan uyarır.',
+    caducaEn: (dias: number) => `${dias} gün sonra sona erer`,
+  },
   doctorAyuda: {
     antivirusAbrir: 'Dışlamaları aç',
     antivirusNota:

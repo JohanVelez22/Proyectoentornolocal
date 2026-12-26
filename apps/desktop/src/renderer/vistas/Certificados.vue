@@ -25,6 +25,7 @@ import {
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import EnlaceManual from '../componentes/EnlaceManual.vue';
+import CertificadoLetsEncrypt from '../componentes/herramientas/CertificadoLetsEncrypt.vue';
 import { useAccion } from '../composables/useAccion';
 import { useAutoridad } from '../composables/useAutoridad';
 import { useFoco } from '../composables/useFoco';
@@ -258,6 +259,9 @@ function confirmarConfianza(): void {
         <p>{{ tc.python.texto }}</p>
       </article>
     </section>
+
+    <!-- Dominio propio de internet: certificado real de Let's Encrypt (comodín, camino manual). -->
+    <CertificadoLetsEncrypt />
 
     <NModal
       :show="confirmacion !== null"

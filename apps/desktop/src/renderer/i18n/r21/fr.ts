@@ -244,6 +244,47 @@ export const r21Fr: TextosR21 = {
     listo: 'L’autorité est créée et le système lui fait confiance.',
     revisar: 'Vérifier avec le Docteur',
   },
+  letsEncrypt: {
+    titulo: 'Certificat pour votre propre domaine (Let’s Encrypt)',
+    descripcion:
+      'Si vous avez un domaine internet, obtenez ici un vrai certificat générique *.votredomaine de Let’s Encrypt, valable dans tout navigateur, par la voie manuelle (sans fournir les clés de votre hébergeur DNS).',
+    queEs:
+      'L’autorité locale ci-dessus sert aux domaines .test sur cet ordinateur. Un vrai domaine internet exige un certificat d’une autorité publique comme Let’s Encrypt.',
+    comodinNota:
+      'On demande un certificat générique *.votredomaine (et votredomaine lui-même), ainsi un seul certificat couvre tous vos sous-domaines.',
+    pruebas: 'Environnement de test (recommandé la première fois)',
+    pruebasNota:
+      'L’environnement de test de Let’s Encrypt n’a pas de limites, mais les navigateurs ne reconnaissent pas ses certificats. Utilisez-le pour vous entraîner et désactivez-le pour le certificat définitif.',
+    dominio: 'Votre domaine',
+    pedir: 'Demander le certificat',
+    terminosPre: 'En continuant, vous acceptez les',
+    terminos: 'conditions de Let’s Encrypt',
+    paso1: 'Étape 1 : créez cet enregistrement dans le DNS de votre domaine',
+    paso1Nota:
+      'Ouvrez le panneau où vous gérez votre domaine et créez l’enregistrement TXT indiqué. La propagation peut prendre quelques minutes.',
+    nombre: 'Nom',
+    valor: 'Valeur',
+    paso2: 'Étape 2 : vérifiez et émettez',
+    paso2Nota:
+      'Une fois l’enregistrement créé dans votre DNS, cliquez pour que Let’s Encrypt le vérifie et émette le certificat.',
+    emitir: 'Vérifier et émettre',
+    emitido: 'Certificat émis et enregistré sur cet ordinateur.',
+    guardados: 'Certificats enregistrés',
+    sinGuardados: 'Aucun certificat Let’s Encrypt pour l’instant.',
+    caducado: 'Expiré',
+    renovarPronto: 'À renouveler bientôt',
+    borrarConfirma:
+      'Supprimer la copie enregistrée de ce certificat ? Cela n’affecte ni votre domaine ni Let’s Encrypt ; cela retire seulement la copie de cet ordinateur.',
+    claveNota: 'La clé privée du certificat est conservée sur cet ordinateur et n’en sort jamais.',
+    guiaTitulo: 'Comment ça marche',
+    guia1:
+      'Il vous faut votre propre domaine internet (par exemple mondomaine.com) et l’accès au panneau où son DNS est géré.',
+    guia2:
+      'WolfCore Dev demande le certificat à Let’s Encrypt et vous montre un enregistrement TXT «_acme-challenge» que vous créez dans votre DNS ; ainsi Let’s Encrypt vérifie que le domaine est le vôtre.',
+    guia3:
+      'Après vérification, il émet un certificat générique *.votredomaine valable dans tout navigateur et vous prévient avant son expiration pour le renouveler.',
+    caducaEn: (dias: number) => `Expire dans ${dias} jour${dias === 1 ? '' : 's'}`,
+  },
   doctorAyuda: {
     antivirusAbrir: 'Ouvrir les exclusions',
     antivirusNota:

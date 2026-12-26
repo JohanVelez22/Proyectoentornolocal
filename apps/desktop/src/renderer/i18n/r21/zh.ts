@@ -217,6 +217,42 @@ export const r21Zh: TextosR21 = {
     listo: '机构已创建，且系统信任它。',
     revisar: '用医生检查',
   },
+  letsEncrypt: {
+    titulo: '用于自有域名的证书（Let’s Encrypt）',
+    descripcion:
+      '如果您有互联网域名，可在此获取 Let’s Encrypt 的真实通配符证书 *.yourdomain，在任何浏览器中有效，采用手动方式（无需提供您 DNS 服务商的密钥）。',
+    queEs:
+      '上面的本地颁发机构用于本机的 .test 域名。真实的互联网域名需要 Let’s Encrypt 等公共机构颁发的证书。',
+    comodinNota:
+      '会申请通配符 *.yourdomain（以及 yourdomain 本身），因此一张证书即可覆盖您的所有子域名。',
+    pruebas: '测试环境（首次推荐）',
+    pruebasNota:
+      'Let’s Encrypt 的测试环境没有限制，但浏览器不信任其证书。用它来演练，正式证书时请关闭。',
+    dominio: '您的域名',
+    pedir: '申请证书',
+    terminosPre: '继续即表示您接受',
+    terminos: 'Let’s Encrypt 条款',
+    paso1: '第 1 步：在您域名的 DNS 中创建此记录',
+    paso1Nota: '打开您管理域名的面板，创建所示的 TXT 记录。传播可能需要几分钟。',
+    nombre: '名称',
+    valor: '值',
+    paso2: '第 2 步：检查并签发',
+    paso2Nota: '记录在 DNS 中创建后，点击让 Let’s Encrypt 检查并签发证书。',
+    emitir: '检查并签发',
+    emitido: '证书已签发并保存在本机。',
+    guardados: '已保存的证书',
+    sinGuardados: '还没有任何 Let’s Encrypt 证书。',
+    caducado: '已过期',
+    renovarPronto: '即将续期',
+    borrarConfirma: '删除此证书的本地副本？不影响您的域名或 Let’s Encrypt，仅删除本机上的副本。',
+    claveNota: '证书的私钥保存在本机，绝不外传。',
+    guiaTitulo: '工作原理',
+    guia1: '您需要自己的互联网域名（例如 mydomain.com）以及管理其 DNS 的面板访问权限。',
+    guia2:
+      'WolfCore Dev 向 Let’s Encrypt 申请证书，并向您显示一条 «_acme-challenge» TXT 记录，由您在 DNS 中创建；Let’s Encrypt 以此检查域名归您所有。',
+    guia3: '检查通过后，签发在任何浏览器中有效的通配符证书 *.yourdomain，并在过期前提醒您续期。',
+    caducaEn: (dias: number) => `${dias} 天后到期`,
+  },
   doctorAyuda: {
     antivirusAbrir: '打开排除项',
     antivirusNota:

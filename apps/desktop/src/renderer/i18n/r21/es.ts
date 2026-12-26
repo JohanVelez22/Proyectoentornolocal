@@ -239,6 +239,47 @@ export const r21Es = {
     listo: 'La autoridad está creada y el sistema confía en ella.',
     revisar: 'Revisar con el Doctor',
   },
+  letsEncrypt: {
+    titulo: 'Certificado para un dominio propio (Let’s Encrypt)',
+    descripcion:
+      'Si tiene un dominio de internet, obtenga aquí un certificado comodín real *.sudominio de Let’s Encrypt, válido en cualquier navegador, por el camino manual (sin dar las claves de su proveedor de DNS).',
+    queEs:
+      'La autoridad local de arriba vale para dominios .test en este equipo. Para un dominio real de internet hace falta un certificado de una autoridad pública como Let’s Encrypt.',
+    comodinNota:
+      'Se pide un comodín *.sudominio (y el propio sudominio), así un mismo certificado sirve para todos sus subdominios.',
+    pruebas: 'Entorno de pruebas (recomendado la primera vez)',
+    pruebasNota:
+      'El entorno de pruebas de Let’s Encrypt no tiene límites, pero los navegadores no reconocen sus certificados. Úselo para ensayar y quítelo para el certificado definitivo.',
+    dominio: 'Su dominio',
+    pedir: 'Pedir certificado',
+    terminosPre: 'Al continuar acepta los',
+    terminos: 'términos de Let’s Encrypt',
+    paso1: 'Paso 1: cree este registro en el DNS de su dominio',
+    paso1Nota:
+      'Entre en el panel donde gestiona su dominio y cree el registro TXT indicado. Puede tardar unos minutos en propagarse.',
+    nombre: 'Nombre',
+    valor: 'Valor',
+    paso2: 'Paso 2: compruebe y emita',
+    paso2Nota:
+      'Cuando el registro esté creado en su DNS, pulse para que Let’s Encrypt lo compruebe y emita el certificado.',
+    emitir: 'Comprobar y emitir',
+    emitido: 'Certificado emitido y guardado en este equipo.',
+    guardados: 'Certificados guardados',
+    sinGuardados: 'Todavía no hay ningún certificado de Let’s Encrypt.',
+    caducaEn: (dias: number) => `Caduca en ${dias} ${dias === 1 ? 'día' : 'días'}`,
+    caducado: 'Caducado',
+    renovarPronto: 'Conviene renovar',
+    borrarConfirma:
+      '¿Borrar la copia guardada de este certificado? No afecta a su dominio ni a Let’s Encrypt; solo quita la copia de este equipo.',
+    claveNota: 'La clave privada del certificado se guarda en este equipo y nunca sale de él.',
+    guiaTitulo: 'Cómo funciona',
+    guia1:
+      'Necesita un dominio propio de internet (por ejemplo midominio.com) y acceso al panel donde se gestiona su DNS.',
+    guia2:
+      'WolfCore Dev pide el certificado a Let’s Encrypt y le muestra un registro TXT «_acme-challenge» que usted crea en su DNS; así Let’s Encrypt comprueba que el dominio es suyo.',
+    guia3:
+      'Tras comprobarlo, emite un certificado comodín *.sudominio válido en cualquier navegador y le avisa antes de que caduque para renovarlo.',
+  },
   doctorAyuda: {
     antivirusAbrir: 'Abrir las exclusiones',
     antivirusNota:

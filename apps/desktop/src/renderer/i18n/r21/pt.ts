@@ -240,6 +240,47 @@ export const r21Pt: TextosR21 = {
     listo: 'A autoridade está criada e o sistema confia nela.',
     revisar: 'Verificar com o Doctor',
   },
+  letsEncrypt: {
+    titulo: 'Certificado para um domínio próprio (Let’s Encrypt)',
+    descripcion:
+      'Se tem um domínio de internet, obtenha aqui um certificado curinga real *.seudominio do Let’s Encrypt, válido em qualquer navegador, pelo caminho manual (sem dar as chaves do seu provedor de DNS).',
+    queEs:
+      'A autoridade local acima serve para domínios .test neste computador. Um domínio real de internet precisa de um certificado de uma autoridade pública como o Let’s Encrypt.',
+    comodinNota:
+      'Pede-se um curinga *.seudominio (e o próprio seudominio), assim um mesmo certificado serve para todos os seus subdomínios.',
+    pruebas: 'Ambiente de teste (recomendado na primeira vez)',
+    pruebasNota:
+      'O ambiente de teste do Let’s Encrypt não tem limites, mas os navegadores não reconhecem os seus certificados. Use-o para ensaiar e desative-o para o certificado definitivo.',
+    dominio: 'Seu domínio',
+    pedir: 'Pedir certificado',
+    terminosPre: 'Ao continuar, você aceita os',
+    terminos: 'termos do Let’s Encrypt',
+    paso1: 'Passo 1: crie este registro no DNS do seu domínio',
+    paso1Nota:
+      'Entre no painel onde gerencia o seu domínio e crie o registro TXT indicado. Pode levar alguns minutos para propagar.',
+    nombre: 'Nome',
+    valor: 'Valor',
+    paso2: 'Passo 2: verifique e emita',
+    paso2Nota:
+      'Quando o registro estiver criado no seu DNS, clique para que o Let’s Encrypt o verifique e emita o certificado.',
+    emitir: 'Verificar e emitir',
+    emitido: 'Certificado emitido e salvo neste computador.',
+    guardados: 'Certificados salvos',
+    sinGuardados: 'Ainda não há nenhum certificado do Let’s Encrypt.',
+    caducado: 'Expirado',
+    renovarPronto: 'Convém renovar',
+    borrarConfirma:
+      'Apagar a cópia salva deste certificado? Não afeta o seu domínio nem o Let’s Encrypt; só remove a cópia deste computador.',
+    claveNota: 'A chave privada do certificado fica salva neste computador e nunca sai dele.',
+    guiaTitulo: 'Como funciona',
+    guia1:
+      'Você precisa de um domínio de internet próprio (por exemplo meudominio.com) e acesso ao painel onde o DNS é gerenciado.',
+    guia2:
+      'O WolfCore Dev pede o certificado ao Let’s Encrypt e mostra um registro TXT «_acme-challenge» que você cria no seu DNS; assim o Let’s Encrypt verifica que o domínio é seu.',
+    guia3:
+      'Depois de verificar, emite um certificado curinga *.seudominio válido em qualquer navegador e avisa antes de expirar para você renovar.',
+    caducaEn: (dias: number) => `Expira em ${dias} ${dias === 1 ? 'dia' : 'dias'}`,
+  },
   doctorAyuda: {
     antivirusAbrir: 'Abrir as exclusões',
     antivirusNota:

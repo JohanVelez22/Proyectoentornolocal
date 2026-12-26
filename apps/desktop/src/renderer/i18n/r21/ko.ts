@@ -228,6 +228,46 @@ export const r21Ko: TextosR21 = {
     listo: '기관이 만들어졌고 시스템이 신뢰합니다.',
     revisar: '닥터로 확인',
   },
+  letsEncrypt: {
+    titulo: '내 도메인용 인증서 (Let’s Encrypt)',
+    descripcion:
+      '인터넷 도메인이 있다면 여기서 Let’s Encrypt의 실제 와일드카드 인증서 *.yourdomain을 받으세요. 모든 브라우저에서 유효하며 수동 방식입니다(DNS 공급자의 키를 제공하지 않음).',
+    queEs:
+      '위의 로컬 기관은 이 컴퓨터의 .test 도메인용입니다. 실제 인터넷 도메인에는 Let’s Encrypt 같은 공개 기관의 인증서가 필요합니다.',
+    comodinNota:
+      '와일드카드 *.yourdomain(및 yourdomain 자체)을 요청하므로 인증서 하나로 모든 하위 도메인을 포괄합니다.',
+    pruebas: '테스트 환경 (처음에는 권장)',
+    pruebasNota:
+      'Let’s Encrypt 테스트 환경은 제한이 없지만 브라우저가 그 인증서를 신뢰하지 않습니다. 연습용으로 쓰고 최종 인증서에는 끄세요.',
+    dominio: '당신의 도메인',
+    pedir: '인증서 요청',
+    terminosPre: '계속하면 다음에 동의합니다:',
+    terminos: 'Let’s Encrypt 약관',
+    paso1: '1단계: 이 레코드를 도메인의 DNS에 만듭니다',
+    paso1Nota:
+      '도메인을 관리하는 패널을 열고 표시된 TXT 레코드를 만드세요. 전파에 몇 분이 걸릴 수 있습니다.',
+    nombre: '이름',
+    valor: '값',
+    paso2: '2단계: 확인하고 발급',
+    paso2Nota: '레코드가 DNS에 만들어지면 Let’s Encrypt가 확인하고 인증서를 발급하도록 클릭하세요.',
+    emitir: '확인하고 발급',
+    emitido: '인증서를 발급하고 이 컴퓨터에 저장했습니다.',
+    guardados: '저장된 인증서',
+    sinGuardados: '아직 Let’s Encrypt 인증서가 없습니다.',
+    caducado: '만료됨',
+    renovarPronto: '곧 갱신',
+    borrarConfirma:
+      '이 인증서의 저장된 사본을 삭제할까요? 도메인이나 Let’s Encrypt에는 영향이 없으며 이 컴퓨터의 사본만 제거합니다.',
+    claveNota: '인증서의 개인 키는 이 컴퓨터에 저장되며 밖으로 나가지 않습니다.',
+    guiaTitulo: '작동 방식',
+    guia1:
+      '자신의 인터넷 도메인(예: mydomain.com)과 그 DNS를 관리하는 패널에 대한 접근이 필요합니다.',
+    guia2:
+      'WolfCore Dev가 Let’s Encrypt에 인증서를 요청하고, 당신이 DNS에 만드는 «_acme-challenge» TXT 레코드를 보여줍니다. 이렇게 Let’s Encrypt는 도메인이 당신 것인지 확인합니다.',
+    guia3:
+      '확인 후 모든 브라우저에서 유효한 와일드카드 인증서 *.yourdomain을 발급하고 만료 전에 갱신하도록 알립니다.',
+    caducaEn: (dias: number) => `${dias}일 후 만료`,
+  },
   doctorAyuda: {
     antivirusAbrir: '제외 항목 열기',
     antivirusNota:

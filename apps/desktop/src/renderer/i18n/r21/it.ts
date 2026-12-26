@@ -241,6 +241,47 @@ export const r21It: TextosR21 = {
     listo: 'L’autorità è creata e il sistema si fida di essa.',
     revisar: 'Controlla con il Dottore',
   },
+  letsEncrypt: {
+    titulo: 'Certificato per un dominio tuo (Let’s Encrypt)',
+    descripcion:
+      'Se hai un dominio internet, ottieni qui un vero certificato jolly *.tuodominio di Let’s Encrypt, valido in qualsiasi browser, per via manuale (senza fornire le chiavi del tuo provider DNS).',
+    queEs:
+      'L’autorità locale qui sopra serve per i domini .test su questo computer. Un dominio internet reale richiede un certificato di un’autorità pubblica come Let’s Encrypt.',
+    comodinNota:
+      'Si richiede un jolly *.tuodominio (e tuodominio stesso), così un unico certificato copre tutti i tuoi sottodomini.',
+    pruebas: 'Ambiente di prova (consigliato la prima volta)',
+    pruebasNota:
+      'L’ambiente di prova di Let’s Encrypt non ha limiti, ma i browser non riconoscono i suoi certificati. Usalo per fare pratica e disattivalo per il certificato definitivo.',
+    dominio: 'Il tuo dominio',
+    pedir: 'Richiedi certificato',
+    terminosPre: 'Continuando accetti i',
+    terminos: 'termini di Let’s Encrypt',
+    paso1: 'Passo 1: crea questo record nel DNS del tuo dominio',
+    paso1Nota:
+      'Apri il pannello dove gestisci il tuo dominio e crea il record TXT indicato. La propagazione può richiedere qualche minuto.',
+    nombre: 'Nome',
+    valor: 'Valore',
+    paso2: 'Passo 2: verifica ed emetti',
+    paso2Nota:
+      'Quando il record è stato creato nel tuo DNS, premi perché Let’s Encrypt lo verifichi ed emetta il certificato.',
+    emitir: 'Verifica ed emetti',
+    emitido: 'Certificato emesso e salvato su questo computer.',
+    guardados: 'Certificati salvati',
+    sinGuardados: 'Ancora nessun certificato Let’s Encrypt.',
+    caducado: 'Scaduto',
+    renovarPronto: 'Da rinnovare presto',
+    borrarConfirma:
+      'Eliminare la copia salvata di questo certificato? Non influisce sul tuo dominio né su Let’s Encrypt; rimuove solo la copia da questo computer.',
+    claveNota: 'La chiave privata del certificato resta su questo computer e non esce mai.',
+    guiaTitulo: 'Come funziona',
+    guia1:
+      'Serve un tuo dominio internet (per esempio ildominio.com) e l’accesso al pannello dove si gestisce il suo DNS.',
+    guia2:
+      'WolfCore Dev chiede il certificato a Let’s Encrypt e ti mostra un record TXT «_acme-challenge» che crei nel tuo DNS; così Let’s Encrypt verifica che il dominio sia tuo.',
+    guia3:
+      'Dopo la verifica, emette un certificato jolly *.tuodominio valido in qualsiasi browser e ti avvisa prima della scadenza per rinnovarlo.',
+    caducaEn: (dias: number) => `Scade tra ${dias} ${dias === 1 ? 'giorno' : 'giorni'}`,
+  },
   doctorAyuda: {
     antivirusAbrir: 'Apri le esclusioni',
     antivirusNota:

@@ -243,6 +243,48 @@ export const r21De: TextosR21 = {
     listo: 'Die Stelle ist erstellt und das System vertraut ihr.',
     revisar: 'Mit dem Doctor prüfen',
   },
+  letsEncrypt: {
+    titulo: 'Zertifikat für eine eigene Domain (Let’s Encrypt)',
+    descripcion:
+      'Wenn Sie eine Internet-Domain haben, holen Sie hier ein echtes Platzhalter-Zertifikat *.ihredomain von Let’s Encrypt — gültig in jedem Browser, auf manuellem Weg (ohne die Schlüssel Ihres DNS-Anbieters anzugeben).',
+    queEs:
+      'Die lokale Zertifizierungsstelle oben ist für .test-Domains auf diesem Computer. Eine echte Internet-Domain braucht ein Zertifikat einer öffentlichen Stelle wie Let’s Encrypt.',
+    comodinNota:
+      'Es wird ein Platzhalter *.ihredomain (und ihredomain selbst) angefordert, sodass ein Zertifikat für alle Ihre Subdomains gilt.',
+    pruebas: 'Testumgebung (beim ersten Mal empfohlen)',
+    pruebasNota:
+      'Die Testumgebung von Let’s Encrypt hat keine Grenzen, aber Browser vertrauen ihren Zertifikaten nicht. Nutzen Sie sie zum Üben und schalten Sie sie für das endgültige Zertifikat ab.',
+    dominio: 'Ihre Domain',
+    pedir: 'Zertifikat anfordern',
+    terminosPre: 'Mit dem Fortfahren akzeptieren Sie die',
+    terminos: 'Let’s Encrypt-Bedingungen',
+    paso1: 'Schritt 1: Legen Sie diesen Eintrag im DNS Ihrer Domain an',
+    paso1Nota:
+      'Öffnen Sie das Panel, in dem Sie Ihre Domain verwalten, und legen Sie den angegebenen TXT-Eintrag an. Die Verbreitung kann einige Minuten dauern.',
+    nombre: 'Name',
+    valor: 'Wert',
+    paso2: 'Schritt 2: prüfen und ausstellen',
+    paso2Nota:
+      'Sobald der Eintrag im DNS angelegt ist, klicken Sie, damit Let’s Encrypt ihn prüft und das Zertifikat ausstellt.',
+    emitir: 'Prüfen und ausstellen',
+    emitido: 'Zertifikat ausgestellt und auf diesem Computer gespeichert.',
+    guardados: 'Gespeicherte Zertifikate',
+    sinGuardados: 'Noch keine Let’s Encrypt-Zertifikate.',
+    caducado: 'Abgelaufen',
+    renovarPronto: 'Bald erneuern',
+    borrarConfirma:
+      'Die gespeicherte Kopie dieses Zertifikats löschen? Das betrifft weder Ihre Domain noch Let’s Encrypt; es entfernt nur die Kopie auf diesem Computer.',
+    claveNota:
+      'Der private Schlüssel des Zertifikats wird auf diesem Computer gespeichert und verlässt ihn nie.',
+    guiaTitulo: 'So funktioniert es',
+    guia1:
+      'Sie brauchen eine eigene Internet-Domain (zum Beispiel meinedomain.com) und Zugang zum Panel, in dem ihr DNS verwaltet wird.',
+    guia2:
+      'WolfCore Dev fordert das Zertifikat bei Let’s Encrypt an und zeigt Ihnen einen TXT-Eintrag „_acme-challenge“, den Sie in Ihrem DNS anlegen; so prüft Let’s Encrypt, dass die Domain Ihnen gehört.',
+    guia3:
+      'Nach der Prüfung stellt es ein Platzhalter-Zertifikat *.ihredomain aus, das in jedem Browser gültig ist, und warnt Sie vor Ablauf zur Erneuerung.',
+    caducaEn: (dias: number) => `Läuft in ${dias} ${dias === 1 ? 'Tag' : 'Tagen'} ab`,
+  },
   doctorAyuda: {
     antivirusAbrir: 'Ausschlüsse öffnen',
     antivirusNota:

@@ -240,6 +240,48 @@ export const r21Pl: TextosR21 = {
     listo: 'Urząd jest utworzony, a system mu ufa.',
     revisar: 'Sprawdź z Doktorem',
   },
+  letsEncrypt: {
+    titulo: 'Certyfikat dla własnej domeny (Let’s Encrypt)',
+    descripcion:
+      'Jeśli masz domenę internetową, pobierz tutaj prawdziwy certyfikat wieloznaczny *.twojadomena od Let’s Encrypt, ważny w każdej przeglądarce, drogą ręczną (bez podawania kluczy dostawcy DNS).',
+    queEs:
+      'Lokalny urząd powyżej służy do domen .test na tym komputerze. Prawdziwa domena internetowa wymaga certyfikatu publicznego urzędu, takiego jak Let’s Encrypt.',
+    comodinNota:
+      'Zamawiany jest certyfikat wieloznaczny *.twojadomena (oraz sama twojadomena), więc jeden certyfikat obejmuje wszystkie poddomeny.',
+    pruebas: 'Środowisko testowe (zalecane za pierwszym razem)',
+    pruebasNota:
+      'Środowisko testowe Let’s Encrypt nie ma limitów, ale przeglądarki nie ufają jego certyfikatom. Użyj go do próby i wyłącz dla ostatecznego certyfikatu.',
+    dominio: 'Twoja domena',
+    pedir: 'Poproś o certyfikat',
+    terminosPre: 'Kontynuując, akceptujesz',
+    terminos: 'warunki Let’s Encrypt',
+    paso1: 'Krok 1: utwórz ten rekord w DNS swojej domeny',
+    paso1Nota:
+      'Otwórz panel, w którym zarządzasz domeną, i utwórz wskazany rekord TXT. Propagacja może potrwać kilka minut.',
+    nombre: 'Nazwa',
+    valor: 'Wartość',
+    paso2: 'Krok 2: sprawdź i wystaw',
+    paso2Nota:
+      'Gdy rekord zostanie utworzony w DNS, kliknij, aby Let’s Encrypt go sprawdził i wystawił certyfikat.',
+    emitir: 'Sprawdź i wystaw',
+    emitido: 'Certyfikat wystawiony i zapisany na tym komputerze.',
+    guardados: 'Zapisane certyfikaty',
+    sinGuardados: 'Nie ma jeszcze żadnego certyfikatu Let’s Encrypt.',
+    caducado: 'Wygasł',
+    renovarPronto: 'Wkrótce odnowić',
+    borrarConfirma:
+      'Usunąć zapisaną kopię tego certyfikatu? Nie wpływa to na Twoją domenę ani na Let’s Encrypt; usuwa tylko kopię z tego komputera.',
+    claveNota:
+      'Klucz prywatny certyfikatu jest przechowywany na tym komputerze i nigdy go nie opuszcza.',
+    guiaTitulo: 'Jak to działa',
+    guia1:
+      'Potrzebujesz własnej domeny internetowej (na przykład mojadomena.com) i dostępu do panelu, w którym zarządza się jej DNS.',
+    guia2:
+      'WolfCore Dev prosi Let’s Encrypt o certyfikat i pokazuje rekord TXT «_acme-challenge», który tworzysz w swoim DNS; tak Let’s Encrypt sprawdza, że domena należy do Ciebie.',
+    guia3:
+      'Po sprawdzeniu wystawia certyfikat wieloznaczny *.twojadomena ważny w każdej przeglądarce i ostrzega przed wygaśnięciem, aby go odnowić.',
+    caducaEn: (dias: number) => `Wygasa za ${dias} dni`,
+  },
   doctorAyuda: {
     antivirusAbrir: 'Otwórz wykluczenia',
     antivirusNota:

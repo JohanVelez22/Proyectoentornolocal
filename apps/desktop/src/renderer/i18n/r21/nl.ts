@@ -242,6 +242,47 @@ export const r21Nl: TextosR21 = {
     listo: 'De autoriteit is aangemaakt en het systeem vertrouwt haar.',
     revisar: 'Controleren met de Doctor',
   },
+  letsEncrypt: {
+    titulo: 'Certificaat voor een eigen domein (Let’s Encrypt)',
+    descripcion:
+      'Als u een internetdomein hebt, haal hier een echt wildcard-certificaat *.uwdomein van Let’s Encrypt — geldig in elke browser, via de handmatige weg (zonder de sleutels van uw DNS-provider te geven).',
+    queEs:
+      'De lokale autoriteit hierboven is voor .test-domeinen op deze computer. Een echt internetdomein heeft een certificaat van een openbare autoriteit zoals Let’s Encrypt nodig.',
+    comodinNota:
+      'Er wordt een wildcard *.uwdomein (en uwdomein zelf) aangevraagd, zodat één certificaat al uw subdomeinen dekt.',
+    pruebas: 'Testomgeving (de eerste keer aanbevolen)',
+    pruebasNota:
+      'De testomgeving van Let’s Encrypt heeft geen limieten, maar browsers vertrouwen de certificaten niet. Gebruik die om te oefenen en zet die uit voor het definitieve certificaat.',
+    dominio: 'Uw domein',
+    pedir: 'Certificaat aanvragen',
+    terminosPre: 'Door door te gaan accepteert u de',
+    terminos: 'voorwaarden van Let’s Encrypt',
+    paso1: 'Stap 1: maak dit record aan in de DNS van uw domein',
+    paso1Nota:
+      'Open het paneel waar u uw domein beheert en maak het aangegeven TXT-record aan. Het verspreiden kan enkele minuten duren.',
+    nombre: 'Naam',
+    valor: 'Waarde',
+    paso2: 'Stap 2: controleer en geef uit',
+    paso2Nota:
+      'Zodra het record in uw DNS is aangemaakt, klik zodat Let’s Encrypt het controleert en het certificaat uitgeeft.',
+    emitir: 'Controleren en uitgeven',
+    emitido: 'Certificaat uitgegeven en op deze computer opgeslagen.',
+    guardados: 'Opgeslagen certificaten',
+    sinGuardados: 'Nog geen Let’s Encrypt-certificaten.',
+    caducado: 'Verlopen',
+    renovarPronto: 'Binnenkort vernieuwen',
+    borrarConfirma:
+      'De opgeslagen kopie van dit certificaat verwijderen? Dit raakt uw domein noch Let’s Encrypt; het verwijdert alleen de kopie op deze computer.',
+    claveNota: 'De privésleutel van het certificaat blijft op deze computer en verlaat die nooit.',
+    guiaTitulo: 'Hoe het werkt',
+    guia1:
+      'U hebt een eigen internetdomein nodig (bijvoorbeeld mijndomein.com) en toegang tot het paneel waar de DNS wordt beheerd.',
+    guia2:
+      'WolfCore Dev vraagt het certificaat aan bij Let’s Encrypt en toont u een TXT-record «_acme-challenge» dat u in uw DNS aanmaakt; zo controleert Let’s Encrypt dat het domein van u is.',
+    guia3:
+      'Na de controle geeft het een wildcard-certificaat *.uwdomein uit dat in elke browser geldig is, en waarschuwt u vóór het verloopt om te vernieuwen.',
+    caducaEn: (dias: number) => `Verloopt over ${dias} ${dias === 1 ? 'dag' : 'dagen'}`,
+  },
   doctorAyuda: {
     antivirusAbrir: 'Uitsluitingen openen',
     antivirusNota:

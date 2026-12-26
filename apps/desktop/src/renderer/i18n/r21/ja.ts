@@ -239,6 +239,47 @@ export const r21Ja: TextosR21 = {
     listo: '認証局は作成済みで、システムが信頼しています。',
     revisar: 'ドクターで確認',
   },
+  letsEncrypt: {
+    titulo: '自分のドメイン用の証明書（Let’s Encrypt）',
+    descripcion:
+      'インターネットのドメインをお持ちなら、ここで Let’s Encrypt の本物のワイルドカード証明書 *.yourdomain を取得できます。どのブラウザーでも有効で、手動の方法です（DNS事業者の鍵を渡しません）。',
+    queEs:
+      '上のローカル認証局はこのパソコンの .test ドメイン用です。本物のインターネットドメインには Let’s Encrypt のような公的認証局の証明書が必要です。',
+    comodinNota:
+      'ワイルドカード *.yourdomain（と yourdomain 自体）を要求するので、1つの証明書ですべてのサブドメインに使えます。',
+    pruebas: 'テスト環境（初回におすすめ）',
+    pruebasNota:
+      'Let’s Encrypt のテスト環境に制限はありませんが、ブラウザーはその証明書を信頼しません。練習に使い、本番の証明書では切ってください。',
+    dominio: 'あなたのドメイン',
+    pedir: '証明書を申請',
+    terminosPre: '続行すると次に同意します：',
+    terminos: 'Let’s Encrypt の規約',
+    paso1: '手順1：このレコードをドメインのDNSに作成します',
+    paso1Nota:
+      'ドメインを管理するパネルを開き、示されたTXTレコードを作成します。反映まで数分かかることがあります。',
+    nombre: '名前',
+    valor: '値',
+    paso2: '手順2：確認して発行',
+    paso2Nota:
+      'レコードがDNSに作成できたら、Let’s Encrypt が確認して証明書を発行するようクリックします。',
+    emitir: '確認して発行',
+    emitido: '証明書を発行し、このパソコンに保存しました。',
+    guardados: '保存した証明書',
+    sinGuardados: 'Let’s Encrypt の証明書はまだありません。',
+    caducado: '期限切れ',
+    renovarPronto: 'まもなく更新',
+    borrarConfirma:
+      'この証明書の保存コピーを削除しますか？ ドメインや Let’s Encrypt には影響せず、このパソコンのコピーを消すだけです。',
+    claveNota: '証明書の秘密鍵はこのパソコンに保存され、外に出ることはありません。',
+    guiaTitulo: '仕組み',
+    guia1:
+      '自分のインターネットドメイン（例：mydomain.com）と、そのDNSを管理するパネルへのアクセスが必要です。',
+    guia2:
+      'WolfCore Dev が Let’s Encrypt に証明書を申請し、あなたがDNSに作成する「_acme-challenge」TXTレコードを表示します。こうして Let’s Encrypt はドメインがあなたのものか確認します。',
+    guia3:
+      '確認後、どのブラウザーでも有効なワイルドカード証明書 *.yourdomain を発行し、期限切れ前に更新を知らせます。',
+    caducaEn: (dias: number) => `あと ${dias} 日で期限切れ`,
+  },
   doctorAyuda: {
     antivirusAbrir: '除外を開く',
     antivirusNota:
