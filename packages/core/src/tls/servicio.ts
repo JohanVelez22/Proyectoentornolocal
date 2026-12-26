@@ -42,6 +42,11 @@ export interface DepsServicioAcme {
   ahora?: () => Date;
   /** Correo de contacto para la cuenta (opcional). */
   correo?: () => string | null;
+  /**
+   * Restringe los permisos de la carpeta del almacén (en Windows). Inyectable para pruebas; por
+   * defecto, el del almacén (icacls en Windows, nada en el resto).
+   */
+  proteger?: (dir: string) => Promise<void>;
 }
 
 const fetchGlobal: FetchLike = (url, init) =>
@@ -55,10 +60,23 @@ export class ServicioAcme {
   private enCurso: { cliente: ClienteAcme; info: PreparacionVista } | null = null;
 
   constructor(d: DepsServicioAcme) {
-    this.almacen = new AlmacenAcme({ rutas: d.rutas, ahora: d.ahora });
+    this.almacen = new AlmacenAcme({ rutas: d.rutas, ahora: d.ahora, proteger: d.proteger });
     this.fetch = d.fetch ?? fetchGlobal;
     this.ahora = d.ahora ?? (() => new Date());
     this.correo = d.correo ?? (() => null);
+  }
+
+  /**
+   * Enlace a los términos del servicio de Let's Encrypt (del directorio remoto), para que la
+   * persona los LEA antes de aceptarlos. No crea cuenta ni pedido. `null` si no hay o falla la red.
+   */
+  async terminos(pruebas = false): Promise<string | null> {
+    const cliente = new ClienteAcme({
+      fetch: this.fetch,
+      ahora: this.ahora,
+      directorio: pruebas ? ACME_LETSENCRYPT_PRUEBAS : ACME_LETSENCRYPT,
+    });
+    return cliente.consultarTerminos();
   }
 
   /**
@@ -103,7 +121,8 @@ export class ServicioAcme {
     const id = await this.almacen.guardar(this.enCurso.info.dominios, cert);
     this.enCurso = null;
     const guardado = (await this.listar()).find((c) => c.id === id);
-    if (!guardado) throw new ErrorWolf('acme.fallo', 'El certificado se emitió pero no se pudo leer.');
+    if (!guardado)
+      throw new ErrorWolf('acme.fallo', 'El certificado se emitió pero no se pudo leer.');
     return guardado;
   }
 

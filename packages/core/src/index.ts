@@ -55,6 +55,7 @@ export {
 } from './tls/acme';
 export {
   AlmacenAcme,
+  comandoProteccionWindows,
   idDeDominios,
   DIAS_RENOVAR,
   type CertificadoGuardado,

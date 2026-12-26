@@ -7,8 +7,13 @@
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { protegerCarpetaPrivada } from '../plataforma/protegerCarpeta';
 import type { Rutas } from '../rutas';
 import type { CertificadoAcme } from './acme';
+
+// El endurecimiento de la ACL (icacls en Windows) vive en la capa Plataforma, que es donde se
+// permite detectar el sistema y nombrar el ejecutable; aquí solo se usa.
+export { comandoProteccionWindows } from '../plataforma/protegerCarpeta';
 
 /** Cuántos días antes de caducar conviene renovar (Let's Encrypt dura 90). */
 export const DIAS_RENOVAR = 30;
@@ -34,6 +39,8 @@ interface MetaDisco {
 export interface DepsAlmacenAcme {
   rutas: Pick<Rutas, 'acmeDir' | 'acmeCuenta' | 'acmeCert' | 'acmeKey' | 'acmeMeta'>;
   ahora?: () => Date;
+  /** Restringe la ACL de la carpeta (Windows). Inyectable para pruebas; por defecto, icacls. */
+  proteger?: (dir: string) => Promise<void>;
 }
 
 const DIA_MS = 86_400_000;
@@ -53,10 +60,18 @@ export function idDeDominios(dominios: readonly string[]): string {
 export class AlmacenAcme {
   private readonly rutas: DepsAlmacenAcme['rutas'];
   private readonly ahora: () => Date;
+  private readonly proteger: (dir: string) => Promise<void>;
 
   constructor(d: DepsAlmacenAcme) {
     this.rutas = d.rutas;
     this.ahora = d.ahora ?? (() => new Date());
+    this.proteger = d.proteger ?? protegerCarpetaPrivada;
+  }
+
+  /** Crea la carpeta del almacén (si no existe) y restringe sus permisos. */
+  private async asegurarDir(): Promise<void> {
+    await mkdir(this.rutas.acmeDir(), { recursive: true });
+    await this.proteger(this.rutas.acmeDir());
   }
 
   /** Clave de la cuenta ACME guardada, o `null` si aún no hay. */
@@ -69,13 +84,14 @@ export class AlmacenAcme {
   }
 
   async guardarCuenta(pem: string): Promise<void> {
-    await mkdir(this.rutas.acmeDir(), { recursive: true });
+    await this.asegurarDir();
     await writeFile(this.rutas.acmeCuenta(), pem, { encoding: 'utf8', mode: 0o600 });
   }
 
   /** Guarda un certificado emitido (clave con permisos restringidos) y sus metadatos. Devuelve el id. */
   async guardar(dominios: readonly string[], cert: CertificadoAcme): Promise<string> {
     const id = idDeDominios(dominios);
+    await this.asegurarDir();
     const dir = path.dirname(this.rutas.acmeCert(id));
     await mkdir(dir, { recursive: true });
     await writeFile(this.rutas.acmeKey(id), cert.keyPem, { encoding: 'utf8', mode: 0o600 });

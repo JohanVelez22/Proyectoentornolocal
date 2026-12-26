@@ -254,8 +254,8 @@ export const r21It: TextosR21 = {
       'L’ambiente di prova di Let’s Encrypt non ha limiti, ma i browser non riconoscono i suoi certificati. Usalo per fare pratica e disattivalo per il certificato definitivo.',
     dominio: 'Il tuo dominio',
     pedir: 'Richiedi certificato',
-    terminosPre: 'Continuando accetti i',
-    terminos: 'termini di Let’s Encrypt',
+    aceptoTerminos: 'Accetto i termini di Let’s Encrypt',
+    verTerminos: 'Leggi i termini',
     paso1: 'Passo 1: crea questo record nel DNS del tuo dominio',
     paso1Nota:
       'Apri il pannello dove gestisci il tuo dominio e crea il record TXT indicato. La propagazione può richiedere qualche minuto.',

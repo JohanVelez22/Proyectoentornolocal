@@ -42,7 +42,11 @@ function servidor(caducidad: Date) {
     const h: Record<string, string> = { 'replay-nonce': `n-${++nonce}`, ...extra };
     return { get: (k: string) => h[k.toLowerCase()] ?? null };
   };
-  const json = (status: number, cuerpo: unknown, extra?: Record<string, string>): RespuestaHttp => ({
+  const json = (
+    status: number,
+    cuerpo: unknown,
+    extra?: Record<string, string>,
+  ): RespuestaHttp => ({
     status,
     headers: cab(extra),
     text: async () => JSON.stringify(cuerpo),
@@ -79,7 +83,8 @@ function servidor(caducidad: Date) {
       return json(200, { status: 'processing' });
     }
     if (url === `${base}/finalize`) return json(200, { status: 'processing' });
-    if (url === `${base}/order/1`) return json(200, { status: 'valid', certificate: `${base}/cert/1` });
+    if (url === `${base}/order/1`)
+      return json(200, { status: 'valid', certificate: `${base}/cert/1` });
     if (url === `${base}/cert/1`) return { status: 200, headers: cab(), text: async () => certPem };
     return json(404, { detail: url });
   };
@@ -104,6 +109,8 @@ describe('ServicioAcme (motor + almacén)', () => {
     rutas,
     fetch: s.fetch,
     ahora: () => new Date('2027-01-01T00:00:00Z'),
+    // En pruebas no se ajusta la ACL real del sistema.
+    proteger: async () => {},
   });
 
   it('prepara, finaliza y guarda el certificado de extremo a extremo', async () => {
@@ -150,5 +157,14 @@ describe('ServicioAcme (motor + almacén)', () => {
     const serv = new ServicioAcme(deps(s));
     const prep = await serv.preparar(['*.midominio.com'], true);
     expect(prep.retos[0]!.valor).toMatch(/^[A-Za-z0-9_-]+$/);
+  });
+
+  it('lee el enlace a los términos del directorio sin crear cuenta ni pedido', async () => {
+    const s = servidor(new Date('2027-04-01T00:00:00Z'));
+    const serv = new ServicioAcme(deps(s));
+    const url = await serv.terminos(true);
+    expect(url).toBe(`${s.base}/tos`);
+    // No se registró ninguna cuenta al solo consultar los términos.
+    expect(s.cuentas()).toBe(0);
   });
 });

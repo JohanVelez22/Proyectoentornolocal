@@ -248,8 +248,8 @@ export const r21Id: TextosR21 = {
       'Lingkungan uji Let’s Encrypt tidak punya batas, tetapi peramban tidak memercayai sertifikatnya. Gunakan untuk berlatih dan matikan untuk sertifikat final.',
     dominio: 'Domain Anda',
     pedir: 'Minta sertifikat',
-    terminosPre: 'Dengan melanjutkan, Anda menerima',
-    terminos: 'ketentuan Let’s Encrypt',
+    aceptoTerminos: 'Saya menerima ketentuan Let’s Encrypt',
+    verTerminos: 'Baca ketentuan',
     paso1: 'Langkah 1: buat catatan ini di DNS domain Anda',
     paso1Nota:
       'Buka panel tempat Anda mengelola domain dan buat catatan TXT yang ditunjukkan. Perambatannya bisa beberapa menit.',

@@ -13,18 +13,8 @@ import {
   TimeOutline,
   TrashOutline,
 } from '@vicons/ionicons5';
-import {
-  NAlert,
-  NButton,
-  NCheckbox,
-  NIcon,
-  NInput,
-  NModal,
-  NSpace,
-  NTag,
-  useMessage,
-} from 'naive-ui';
-import { computed, onMounted, ref } from 'vue';
+import { NButton, NCheckbox, NIcon, NInput, NModal, NSpace, NTag, useMessage } from 'naive-ui';
+import { computed, onMounted, ref, watch } from 'vue';
 import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
 import { textos } from '../../i18n';
@@ -38,6 +28,9 @@ const { ejecutar, ocupado } = useAccion();
 
 const dominio = ref('');
 const pruebas = ref(true);
+const terminosAceptados = ref(false);
+const terminosUrl = ref<string | null>(null);
+const terminosPedidos = ref(false);
 const preparacion = ref<PreparacionVista | null>(null);
 const certificados = ref<CertificadoVista[]>([]);
 const guiaAbierta = ref(false);
@@ -46,6 +39,7 @@ const borrarId = ref<string | null>(null);
 const dominioValido = computed(() =>
   /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9-]+)+$/i.test(dominio.value.trim()),
 );
+const puedePedir = computed(() => dominioValido.value && terminosAceptados.value);
 
 async function cargar(): Promise<void> {
   const [lista, estado] = await Promise.all([api().acme.listar(), api().acme.estado()]);
@@ -54,9 +48,33 @@ async function cargar(): Promise<void> {
 }
 onMounted(() => void ejecutar('le-cargar', cargar));
 
+/**
+ * Lee el enlace a los términos del directorio de Let's Encrypt, para poder leerlos ANTES de
+ * aceptarlos. Se pide solo cuando la persona entra en el formulario (no al abrir Certificados), y
+ * en silencio: si no hay red, no aparece el enlace, pero la casilla sigue funcionando.
+ */
+async function cargarTerminos(): Promise<void> {
+  terminosPedidos.value = true;
+  try {
+    terminosUrl.value = await api().acme.terminos(pruebas.value);
+  } catch {
+    terminosUrl.value = null;
+  }
+}
+watch(pruebas, () => {
+  if (terminosPedidos.value) void cargarTerminos();
+});
+
+/** Abre los términos en el navegador del sistema, solo si son https (nunca dentro de la ventana). */
+function abrirTerminos(): void {
+  const url = terminosUrl.value;
+  if (!url || !/^https:\/\//i.test(url)) return;
+  void api().sistema.abrirUrl(url);
+}
+
 function pedir(): void {
   const d = dominio.value.trim().toLowerCase();
-  if (!dominioValido.value) return;
+  if (!puedePedir.value) return;
   void ejecutar('le-pedir', async () => {
     preparacion.value = await api().acme.preparar([`*.${d}`, d], pruebas.value);
   });
@@ -126,6 +144,7 @@ async function copiar(texto: string): Promise<void> {
           placeholder="midominio.com"
           data-testid="le-dominio"
           :input-props="{ autocapitalize: 'off', autocomplete: 'off', spellcheck: false }"
+          @focus="cargarTerminos"
           @keyup.enter="pedir"
         />
       </label>
@@ -135,35 +154,36 @@ async function copiar(texto: string): Promise<void> {
         <span>{{ t.pruebas }}</span>
       </label>
       <p class="nota">{{ t.pruebasNota }}</p>
+      <label class="interruptor terminos-acepto">
+        <NCheckbox v-model:checked="terminosAceptados" data-testid="le-terminos" />
+        <span>
+          {{ t.aceptoTerminos }}
+          <button
+            v-if="terminosUrl"
+            type="button"
+            class="enlace-terminos"
+            data-testid="le-terminos-enlace"
+            @click.prevent="abrirTerminos"
+          >
+            {{ t.verTerminos }}
+          </button>
+        </span>
+      </label>
       <div class="acciones-pedir">
         <NButton
           type="primary"
           data-testid="le-pedir"
-          :disabled="!dominioValido"
+          :disabled="!puedePedir"
           :loading="ocupado('le-pedir')"
           @click="pedir"
         >
           {{ t.pedir }}
         </NButton>
-        <small class="terminos">
-          {{ t.terminosPre }}
-          <a
-            v-if="preparacion?.terminos"
-            :href="preparacion.terminos"
-            target="_blank"
-            rel="noreferrer noopener"
-            >{{ t.terminos }}</a
-          >
-          <span v-else>{{ t.terminos }}</span>.
-        </small>
       </div>
     </div>
 
     <!-- Paso 1 y 2: aparecen tras preparar -->
     <div v-if="preparacion" class="pasos" data-testid="le-pasos">
-      <NAlert v-if="preparacion.pruebas" type="info" :show-icon="true" class="aviso-pruebas">
-        {{ t.pruebasNota }}
-      </NAlert>
       <div class="paso">
         <h4>{{ t.paso1 }}</h4>
         <p class="nota">{{ t.paso1Nota }}</p>
@@ -207,6 +227,7 @@ async function copiar(texto: string): Promise<void> {
         <NSpace size="small">
           <NButton
             type="success"
+            ghost
             data-testid="le-emitir"
             :loading="ocupado('le-emitir')"
             @click="emitir"
@@ -374,8 +395,18 @@ h4 {
   gap: var(--wc-esp-3);
   margin-top: var(--wc-esp-1);
 }
-.terminos {
-  color: var(--wc-texto-secundario);
+.terminos-acepto {
+  align-items: flex-start;
+  line-height: 1.5;
+}
+.enlace-terminos {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgb(var(--wc-tinte-rgb));
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
 }
 .paso {
   padding: var(--wc-esp-3);
@@ -402,9 +433,6 @@ h4 {
   flex: 1;
   overflow-wrap: anywhere;
   font-size: var(--wc-texto-xs);
-}
-.aviso-pruebas {
-  margin-bottom: var(--wc-esp-1);
 }
 .lista {
   display: flex;

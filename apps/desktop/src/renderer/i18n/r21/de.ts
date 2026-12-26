@@ -256,8 +256,8 @@ export const r21De: TextosR21 = {
       'Die Testumgebung von Let’s Encrypt hat keine Grenzen, aber Browser vertrauen ihren Zertifikaten nicht. Nutzen Sie sie zum Üben und schalten Sie sie für das endgültige Zertifikat ab.',
     dominio: 'Ihre Domain',
     pedir: 'Zertifikat anfordern',
-    terminosPre: 'Mit dem Fortfahren akzeptieren Sie die',
-    terminos: 'Let’s Encrypt-Bedingungen',
+    aceptoTerminos: 'Ich akzeptiere die Let’s Encrypt-Bedingungen',
+    verTerminos: 'Bedingungen lesen',
     paso1: 'Schritt 1: Legen Sie diesen Eintrag im DNS Ihrer Domain an',
     paso1Nota:
       'Öffnen Sie das Panel, in dem Sie Ihre Domain verwalten, und legen Sie den angegebenen TXT-Eintrag an. Die Verbreitung kann einige Minuten dauern.',

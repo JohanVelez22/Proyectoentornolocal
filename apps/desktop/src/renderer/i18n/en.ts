@@ -155,7 +155,7 @@ export const en: Textos = {
     codigos: {
       'acme.fallo': 'Could not complete the request to Let’s Encrypt.',
       'acme.dns_sin_verificar':
-        'Let’s Encrypt can’t see the «_acme-challenge» TXT record yet. Make sure you created it in your domain’s DNS and try again in a few minutes.',
+        'Let’s Encrypt can’t see the “_acme-challenge” TXT record yet. Make sure you created it in your domain’s DNS and try again in a few minutes.',
       'acme.pedido_caducado': 'The Let’s Encrypt request expired. Start again.',
       ...terminalRemotaEn.codigos,
       ...agendaEn.codigos,

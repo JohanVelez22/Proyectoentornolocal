@@ -250,8 +250,8 @@ export const r21En: TextosR21 = {
       'The Let’s Encrypt test environment has no limits, but browsers don’t trust its certificates. Use it to rehearse and turn it off for the real certificate.',
     dominio: 'Your domain',
     pedir: 'Request certificate',
-    terminosPre: 'By continuing you accept the',
-    terminos: 'Let’s Encrypt terms',
+    aceptoTerminos: 'I accept the Let’s Encrypt terms',
+    verTerminos: 'Read the terms',
     paso1: 'Step 1: create this record in your domain’s DNS',
     paso1Nota:
       'Open the panel where you manage your domain and create the TXT record below. It may take a few minutes to propagate.',
@@ -273,7 +273,7 @@ export const r21En: TextosR21 = {
     guia1:
       'You need your own internet domain (for example mydomain.com) and access to the panel where its DNS is managed.',
     guia2:
-      'WolfCore Dev asks Let’s Encrypt for the certificate and shows you a TXT record «_acme-challenge» that you create in your DNS; that is how Let’s Encrypt checks the domain is yours.',
+      'WolfCore Dev asks Let’s Encrypt for the certificate and shows you a TXT record “_acme-challenge” that you create in your DNS; that is how Let’s Encrypt checks the domain is yours.',
     guia3:
       'Once checked, it issues a wildcard certificate *.yourdomain valid in any browser and warns you before it expires so you can renew it.',
     caducaEn: (dias: number) => `Expires in ${dias} ${dias === 1 ? 'day' : 'days'}`,

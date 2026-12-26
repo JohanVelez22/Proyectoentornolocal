@@ -5493,6 +5493,7 @@ const TABLA: Record<RutaIpc, Manejador> = {
       pruebas === true,
     );
   },
+  'acme.terminos': (n, _s, pruebas) => n.acme.terminos(pruebas === true),
   'acme.estado': (n) => Promise.resolve(n.acme.estadoPreparacion()),
   'acme.finalizar': (n) => n.acme.finalizar(),
   'acme.cancelar': (n) => {

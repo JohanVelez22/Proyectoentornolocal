@@ -4849,6 +4849,8 @@ export interface ApiEntorno {
      * (recomendado la primera vez; no valida en navegadores pero no tiene límites).
      */
     preparar(dominios: readonly string[], pruebas: boolean): Promise<PreparacionVista>;
+    /** Enlace a los términos de Let's Encrypt (para leerlos antes de aceptar), o null. */
+    terminos(pruebas: boolean): Promise<string | null>;
     /** La preparación en curso (para recuperarla al volver a la ventana), o null si no hay. */
     estado(): Promise<PreparacionVista | null>;
     /** Paso 2: valida el TXT, emite el certificado y lo guarda. Devuelve el certificado guardado. */
@@ -6281,6 +6283,7 @@ export const RUTAS_IPC = [
   'miRed.medirVelocidad',
   'miRed.cancelarVelocidad',
   'acme.preparar',
+  'acme.terminos',
   'acme.estado',
   'acme.finalizar',
   'acme.cancelar',

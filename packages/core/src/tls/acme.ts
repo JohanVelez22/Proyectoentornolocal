@@ -251,6 +251,15 @@ export class ClienteAcme {
     return falloAcme(`Let’s Encrypt rechazó la petición: ${detalle}`);
   }
 
+  /**
+   * Solo el enlace a los términos del servicio, leído del directorio. No crea cuenta ni pedido:
+   * sirve para que la persona pueda LEER los términos antes de aceptarlos y preparar el pedido.
+   */
+  async consultarTerminos(): Promise<string | null> {
+    await this.directorioUrls();
+    return this.terminos;
+  }
+
   /* ───────────────────────── paso 1: preparar ───────────────────────── */
 
   async preparar(dominios: readonly string[]): Promise<PreparadoAcme> {

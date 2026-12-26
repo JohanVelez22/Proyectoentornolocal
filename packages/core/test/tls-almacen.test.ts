@@ -1,12 +1,20 @@
 import { mkdtemp, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Rutas } from '../src/rutas';
-import { AlmacenAcme, DIAS_RENOVAR, idDeDominios } from '../src/tls/almacen';
+import {
+  AlmacenAcme,
+  DIAS_RENOVAR,
+  comandoProteccionWindows,
+  idDeDominios,
+} from '../src/tls/almacen';
 import type { CertificadoAcme } from '../src/tls/acme';
 
 /** Almacén en disco de los certificados de Let's Encrypt: clave de cuenta, guardar/leer, renovación. */
+
+// En las pruebas no se ajusta la ACL real del sistema: se inyecta un «proteger» que no hace nada.
+const proteger = async (): Promise<void> => {};
 
 const cert = (caducidad: Date): CertificadoAcme => ({
   certPem: '-----BEGIN CERTIFICATE-----\nfalso\n-----END CERTIFICATE-----\n',
@@ -27,7 +35,7 @@ describe('almacén ACME', () => {
   });
 
   it('guarda y reutiliza la clave de la cuenta', async () => {
-    const a = new AlmacenAcme({ rutas });
+    const a = new AlmacenAcme({ rutas, proteger });
     expect(await a.cargarCuenta()).toBeNull();
     await a.guardarCuenta('CLAVE-CUENTA-PEM');
     expect(await a.cargarCuenta()).toBe('CLAVE-CUENTA-PEM');
@@ -35,7 +43,7 @@ describe('almacén ACME', () => {
 
   it('guarda el certificado con sus metadatos y lo vuelve a leer', async () => {
     const ahora = () => new Date('2027-01-01T00:00:00Z');
-    const a = new AlmacenAcme({ rutas, ahora });
+    const a = new AlmacenAcme({ rutas, ahora, proteger });
     const caducidad = new Date('2027-04-01T00:00:00Z');
     const id = await a.guardar(['*.midominio.com', 'midominio.com'], cert(caducidad));
     expect(id).toBe('midominio.com');
@@ -55,7 +63,7 @@ describe('almacén ACME', () => {
   });
 
   it('la clave privada del certificado no es legible por otros (modo 0600)', async () => {
-    const a = new AlmacenAcme({ rutas });
+    const a = new AlmacenAcme({ rutas, proteger });
     const id = await a.guardar(['*.midominio.com'], cert(new Date('2027-04-01T00:00:00Z')));
     const modo = (await stat(rutas.acmeKey(id))).mode & 0o777;
     // En Windows los permisos POSIX no aplican; al menos el dueño puede leer y escribir.
@@ -65,7 +73,7 @@ describe('almacén ACME', () => {
 
   it('marca para renovar los que caducan dentro de la ventana o ya caducaron', async () => {
     const ahora = () => new Date('2027-01-01T00:00:00Z');
-    const a = new AlmacenAcme({ rutas, ahora });
+    const a = new AlmacenAcme({ rutas, ahora, proteger });
     await a.guardar(['a.com'], cert(new Date('2027-06-01T00:00:00Z'))); // lejos
     await a.guardar(['b.org'], cert(new Date('2027-01-10T00:00:00Z'))); // dentro de 30 días
     await a.guardar(['c.net'], cert(new Date('2026-12-20T00:00:00Z'))); // ya caducó
@@ -78,7 +86,7 @@ describe('almacén ACME', () => {
   });
 
   it('borra un certificado sin tocar la clave de la cuenta', async () => {
-    const a = new AlmacenAcme({ rutas });
+    const a = new AlmacenAcme({ rutas, proteger });
     await a.guardarCuenta('CUENTA');
     const id = await a.guardar(['x.dev'], cert(new Date('2027-04-01T00:00:00Z')));
     await a.borrar(id);
@@ -88,7 +96,29 @@ describe('almacén ACME', () => {
   });
 
   it('lista vacía cuando no hay nada', async () => {
-    expect(await new AlmacenAcme({ rutas }).listar()).toEqual([]);
+    expect(await new AlmacenAcme({ rutas, proteger }).listar()).toEqual([]);
+  });
+
+  it('restringe la carpeta del almacén al guardar (ACL del sistema)', async () => {
+    const espia = vi.fn(async () => undefined);
+    const a = new AlmacenAcme({ rutas, proteger: espia });
+    await a.guardar(['midominio.com'], cert(new Date('2027-04-01T00:00:00Z')));
+    expect(espia).toHaveBeenCalledWith(rutas.acmeDir());
+  });
+
+  describe('comandoProteccionWindows', () => {
+    it('usa icacls de System32 por ruta absoluta y concede solo al usuario y a SYSTEM', () => {
+      const { exe, args } = comandoProteccionWindows('C:\\datos\\tls\\acme', 'ana');
+      const raiz = process.env['SystemRoot'] ?? 'C:\\Windows';
+      expect(exe).toBe(path.join(raiz, 'System32', 'icacls.exe'));
+      expect(exe.toLowerCase().endsWith('icacls.exe')).toBe(true);
+      expect(args[0]).toBe('C:\\datos\\tls\\acme');
+      expect(args).toContain('/inheritance:r');
+      expect(args).toContain('ana:(OI)(CI)F');
+      expect(args).toContain('*S-1-5-18:(OI)(CI)F'); // SYSTEM
+      // No concede a ningún grupo amplio (Usuarios/Everyone/Authenticated Users).
+      expect(args.join(' ')).not.toMatch(/Everyone|Todos|\bBU\b|\bAU\b|Users/i);
+    });
   });
 
   describe('idDeDominios', () => {

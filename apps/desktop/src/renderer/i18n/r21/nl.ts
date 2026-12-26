@@ -255,8 +255,8 @@ export const r21Nl: TextosR21 = {
       'De testomgeving van Let’s Encrypt heeft geen limieten, maar browsers vertrouwen de certificaten niet. Gebruik die om te oefenen en zet die uit voor het definitieve certificaat.',
     dominio: 'Uw domein',
     pedir: 'Certificaat aanvragen',
-    terminosPre: 'Door door te gaan accepteert u de',
-    terminos: 'voorwaarden van Let’s Encrypt',
+    aceptoTerminos: 'Ik accepteer de voorwaarden van Let’s Encrypt',
+    verTerminos: 'Voorwaarden lezen',
     paso1: 'Stap 1: maak dit record aan in de DNS van uw domein',
     paso1Nota:
       'Open het paneel waar u uw domein beheert en maak het aangegeven TXT-record aan. Het verspreiden kan enkele minuten duren.',

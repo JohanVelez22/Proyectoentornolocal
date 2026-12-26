@@ -253,8 +253,8 @@ export const r21Pt: TextosR21 = {
       'O ambiente de teste do Let’s Encrypt não tem limites, mas os navegadores não reconhecem os seus certificados. Use-o para ensaiar e desative-o para o certificado definitivo.',
     dominio: 'Seu domínio',
     pedir: 'Pedir certificado',
-    terminosPre: 'Ao continuar, você aceita os',
-    terminos: 'termos do Let’s Encrypt',
+    aceptoTerminos: 'Aceito os termos do Let’s Encrypt',
+    verTerminos: 'Ler os termos',
     paso1: 'Passo 1: crie este registro no DNS do seu domínio',
     paso1Nota:
       'Entre no painel onde gerencia o seu domínio e crie o registro TXT indicado. Pode levar alguns minutos para propagar.',

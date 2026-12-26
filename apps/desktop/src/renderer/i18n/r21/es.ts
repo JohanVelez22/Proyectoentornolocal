@@ -252,8 +252,8 @@ export const r21Es = {
       'El entorno de pruebas de Let’s Encrypt no tiene límites, pero los navegadores no reconocen sus certificados. Úselo para ensayar y quítelo para el certificado definitivo.',
     dominio: 'Su dominio',
     pedir: 'Pedir certificado',
-    terminosPre: 'Al continuar acepta los',
-    terminos: 'términos de Let’s Encrypt',
+    aceptoTerminos: 'Acepto los términos de Let’s Encrypt',
+    verTerminos: 'Leer los términos',
     paso1: 'Paso 1: cree este registro en el DNS de su dominio',
     paso1Nota:
       'Entre en el panel donde gestiona su dominio y cree el registro TXT indicado. Puede tardar unos minutos en propagarse.',

@@ -252,8 +252,8 @@ export const r21Ja: TextosR21 = {
       'Let’s Encrypt のテスト環境に制限はありませんが、ブラウザーはその証明書を信頼しません。練習に使い、本番の証明書では切ってください。',
     dominio: 'あなたのドメイン',
     pedir: '証明書を申請',
-    terminosPre: '続行すると次に同意します：',
-    terminos: 'Let’s Encrypt の規約',
+    aceptoTerminos: 'Let’s Encrypt の規約に同意します',
+    verTerminos: '規約を読む',
     paso1: '手順1：このレコードをドメインのDNSに作成します',
     paso1Nota:
       'ドメインを管理するパネルを開き、示されたTXTレコードを作成します。反映まで数分かかることがあります。',

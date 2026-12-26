@@ -249,8 +249,8 @@ export const r21Tr: TextosR21 = {
       'Let’s Encrypt test ortamının sınırı yoktur, ancak tarayıcılar sertifikalarına güvenmez. Prova için kullanın, kesin sertifika için kapatın.',
     dominio: 'Alan adınız',
     pedir: 'Sertifika iste',
-    terminosPre: 'Devam ederek şunları kabul edersiniz:',
-    terminos: 'Let’s Encrypt koşulları',
+    aceptoTerminos: 'Let’s Encrypt koşullarını kabul ediyorum',
+    verTerminos: 'Koşulları oku',
     paso1: '1. adım: bu kaydı alan adınızın DNS’inde oluşturun',
     paso1Nota:
       'Alan adınızı yönettiğiniz paneli açın ve belirtilen TXT kaydını oluşturun. Yayılması birkaç dakika sürebilir.',

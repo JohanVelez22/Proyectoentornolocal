@@ -1750,6 +1750,7 @@ describe('registrarIpc', () => {
         'miRed.olvidarConocido',
         'miRed.abrirRouter',
         'acme.preparar',
+        'acme.terminos',
         'acme.estado',
         'acme.finalizar',
         'acme.cancelar',

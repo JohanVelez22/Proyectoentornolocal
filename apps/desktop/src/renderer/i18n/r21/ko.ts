@@ -241,8 +241,8 @@ export const r21Ko: TextosR21 = {
       'Let’s Encrypt 테스트 환경은 제한이 없지만 브라우저가 그 인증서를 신뢰하지 않습니다. 연습용으로 쓰고 최종 인증서에는 끄세요.',
     dominio: '당신의 도메인',
     pedir: '인증서 요청',
-    terminosPre: '계속하면 다음에 동의합니다:',
-    terminos: 'Let’s Encrypt 약관',
+    aceptoTerminos: 'Let’s Encrypt 약관에 동의합니다',
+    verTerminos: '약관 읽기',
     paso1: '1단계: 이 레코드를 도메인의 DNS에 만듭니다',
     paso1Nota:
       '도메인을 관리하는 패널을 열고 표시된 TXT 레코드를 만드세요. 전파에 몇 분이 걸릴 수 있습니다.',

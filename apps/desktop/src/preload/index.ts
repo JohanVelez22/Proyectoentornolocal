@@ -1535,6 +1535,7 @@ const api: ApiEntorno = {
   },
   acme: {
     preparar: (dominios, pruebas) => invocar('acme.preparar', dominios, pruebas),
+    terminos: (pruebas) => invocar('acme.terminos', pruebas),
     estado: () => invocar('acme.estado'),
     finalizar: () => invocar('acme.finalizar'),
     cancelar: () => invocar('acme.cancelar'),

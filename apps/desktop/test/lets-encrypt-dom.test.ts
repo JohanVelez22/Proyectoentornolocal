@@ -45,10 +45,15 @@ const CERT: CertificadoVista = {
   renovar: false,
 };
 
-function apiFalsa(lista: CertificadoVista[]) {
+function apiFalsa(
+  lista: CertificadoVista[],
+  terminosUrl: string | null = 'https://letsencrypt.org/tos',
+) {
   const certs = [...lista];
-  return {
+  const abrirUrl = vi.fn(async () => undefined);
+  const acme = {
     estado: vi.fn(async () => null as PreparacionVista | null),
+    terminos: vi.fn(async () => terminosUrl),
     preparar: vi.fn(async () => PREP),
     finalizar: vi.fn(async () => {
       certs.push(CERT);
@@ -61,11 +66,15 @@ function apiFalsa(lista: CertificadoVista[]) {
       if (i >= 0) certs.splice(i, 1);
     }),
   };
+  return { acme, abrirUrl };
 }
 
-async function montar(lista: CertificadoVista[] = []) {
-  const acme = apiFalsa(lista);
-  (window as unknown as { entorno: unknown }).entorno = { acme };
+async function montar(
+  lista: CertificadoVista[] = [],
+  terminosUrl: string | null = 'https://letsencrypt.org/tos',
+) {
+  const { acme, abrirUrl } = apiFalsa(lista, terminosUrl);
+  (window as unknown as { entorno: unknown }).entorno = { acme, sistema: { abrirUrl } };
   Object.defineProperty(navigator, 'clipboard', {
     value: { writeText: vi.fn(async () => undefined) },
     configurable: true,
@@ -82,11 +91,25 @@ async function montar(lista: CertificadoVista[] = []) {
   app.mount(el);
   montados.push({ app, el });
   await asentar();
-  return { acme };
+  return { acme, abrirUrl };
 }
 
 const porId = (id: string): HTMLElement | null =>
   document.body.querySelector(`[data-testid="${id}"]`);
+
+/** Escribe el dominio y, con `@focus`, deja que se cargue el enlace de términos. */
+async function escribirDominio(valor = 'midominio.com'): Promise<void> {
+  const input = porId('le-dominio')!.querySelector('input')!;
+  input.dispatchEvent(new Event('focus'));
+  input.value = valor;
+  input.dispatchEvent(new Event('input'));
+  await asentar();
+}
+
+/** Marca la casilla «Acepto los términos» (clic en la raíz del NCheckbox). */
+function aceptarTerminos(): void {
+  (porId('le-terminos') as HTMLElement).click();
+}
 
 describe('Let’s Encrypt: la pantalla', () => {
   it('empieza sin certificados y con el botón de pedir deshabilitado sin dominio', async () => {
@@ -104,11 +127,20 @@ describe('Let’s Encrypt: la pantalla', () => {
     expect(porId('le-lista')!.textContent).toContain('80');
   });
 
+  it('exige aceptar los términos: con dominio válido pero sin marcar, pedir sigue deshabilitado', async () => {
+    await montar();
+    await escribirDominio();
+    const pedir = porId('le-pedir') as HTMLButtonElement;
+    expect(pedir.disabled).toBe(true);
+    aceptarTerminos();
+    await asentar();
+    expect(pedir.disabled).toBe(false);
+  });
+
   it('pide el certificado, muestra el registro TXT y luego lo emite', async () => {
     const { acme } = await montar();
-    const input = porId('le-dominio')!.querySelector('input')!;
-    input.value = 'midominio.com';
-    input.dispatchEvent(new Event('input'));
+    await escribirDominio();
+    aceptarTerminos();
     await asentar();
 
     const pedir = porId('le-pedir') as HTMLButtonElement;
@@ -125,5 +157,25 @@ describe('Let’s Encrypt: la pantalla', () => {
     expect(acme.finalizar).toHaveBeenCalled();
     expect(porId('le-lista')).not.toBeNull();
     expect(porId('le-lista')!.textContent).toContain('midominio.com');
+  });
+
+  it('el enlace de términos abre una dirección https con el navegador del sistema', async () => {
+    const { abrirUrl } = await montar([], 'https://letsencrypt.org/tos');
+    await escribirDominio();
+    const enlace = porId('le-terminos-enlace');
+    expect(enlace).not.toBeNull();
+    (enlace as HTMLButtonElement).click();
+    await asentar();
+    expect(abrirUrl).toHaveBeenCalledWith('https://letsencrypt.org/tos');
+  });
+
+  it('nunca abre un enlace de términos que no sea https', async () => {
+    const { abrirUrl } = await montar([], 'http://inseguro.example/tos');
+    await escribirDominio();
+    const enlace = porId('le-terminos-enlace');
+    expect(enlace).not.toBeNull();
+    (enlace as HTMLButtonElement).click();
+    await asentar();
+    expect(abrirUrl).not.toHaveBeenCalled();
   });
 });

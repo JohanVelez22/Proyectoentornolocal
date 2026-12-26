@@ -253,8 +253,8 @@ export const r21Pl: TextosR21 = {
       'Środowisko testowe Let’s Encrypt nie ma limitów, ale przeglądarki nie ufają jego certyfikatom. Użyj go do próby i wyłącz dla ostatecznego certyfikatu.',
     dominio: 'Twoja domena',
     pedir: 'Poproś o certyfikat',
-    terminosPre: 'Kontynuując, akceptujesz',
-    terminos: 'warunki Let’s Encrypt',
+    aceptoTerminos: 'Akceptuję warunki Let’s Encrypt',
+    verTerminos: 'Przeczytaj warunki',
     paso1: 'Krok 1: utwórz ten rekord w DNS swojej domeny',
     paso1Nota:
       'Otwórz panel, w którym zarządzasz domeną, i utwórz wskazany rekord TXT. Propagacja może potrwać kilka minut.',
