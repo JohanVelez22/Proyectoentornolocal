@@ -531,6 +531,15 @@ function alternar(): void {
 function ocultar(): void {
   lobo.ocultar();
 }
+/**
+ * Al acercar el cursor o enfocar el botón, se adelanta la carga del modelo local (Ollama o LM
+ * Studio) para que, al abrir, la primera respuesta no espere. `calentar` ya evita repetir mientras
+ * el modelo siga en memoria, así que no penaliza el rendimiento. La primera vez carga el estado.
+ */
+function precalentar(): void {
+  if (lobo.estado) lobo.calentar();
+  else void lobo.cargarEstado().then(() => lobo.calentar());
+}
 function cerrar(): void {
   lobo.abierto = false;
   void nextTick(() => boton.value?.focus());
@@ -1197,6 +1206,8 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
       :aria-expanded="lobo.abierto"
       :title="`${t.abrir} (${t.ayudaMover})`"
       aria-describedby="lobo-ayuda-mover"
+      @pointerenter="precalentar"
+      @focus="precalentar"
       @pointerdown="alPulsar"
       @pointermove="alMover"
       @pointerup="alSoltar"

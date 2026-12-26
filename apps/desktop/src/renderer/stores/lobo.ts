@@ -322,7 +322,8 @@ export const useLobo = defineStore('lobo', () => {
   function calentar(): void {
     const s = seleccion.value;
     if (s.tipo === 'proveedor') return;
-    if (s.tipo === 'local' && s.motor !== 'ollama') return;
+    // Precargamos Ollama y LM Studio; otros motores locales no saben precargar.
+    if (s.tipo === 'local' && s.motor !== 'ollama' && s.motor !== 'lmstudio') return;
     if (s.tipo === 'auto' && !estado.value?.local.disponible) return;
     const lobo = api().lobo;
     if (typeof lobo.calentar !== 'function') return;

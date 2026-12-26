@@ -286,6 +286,33 @@ describe('Zen-Pas: calentar el modelo local', () => {
     expect(llamadas).toHaveLength(0);
     expect(await lobo.calentar()).toBe(false);
   });
+
+  it('precarga LM Studio con una petición mínima a /v1/chat/completions', async () => {
+    const { lobo, llamadas } = montar(() => new Response('{}', { status: 200 }), {
+      detectarLocales: async () => ({
+        locales: [
+          { motor: 'lmstudio', puerto: 1234, modelo: 'qwen2.5-coder-7b', embedding: false },
+        ],
+        ollama: 'apagado',
+        lmstudio: 'encendido',
+      }),
+    });
+    expect(await lobo.calentar()).toBe(true);
+    expect(llamadas).toEqual([
+      {
+        url: 'http://127.0.0.1:1234/v1/chat/completions',
+        cuerpo: {
+          model: 'qwen2.5-coder-7b',
+          messages: [{ role: 'user', content: 'ok' }],
+          max_tokens: 1,
+          stream: false,
+        },
+      },
+    ]);
+    // Mientras sigue en memoria no se repite.
+    expect(await lobo.calentar()).toBe(false);
+    expect(llamadas).toHaveLength(1);
+  });
 });
 
 describe('Zen-Pas: vista parcial', () => {
