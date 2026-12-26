@@ -97,6 +97,7 @@ export function scriptActivarTunel(conf: string, limiteUnixMs: number | null): s
     ...preambulo(limiteUnixMs),
     `$conf = ${literalPowerShell(conf)}`,
     DEFINIR_EXE,
+    '$lock = $null',
     'try {',
     '  $lock = [IO.File]::Open($exe, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read)',
     `} catch { exit ${SALIDA_WG.sinArchivo} }`,
@@ -114,7 +115,7 @@ export function scriptActivarTunel(conf: string, limiteUnixMs: number | null): s
     '  $p.WaitForExit()',
     '  if ([int]$p.ExitCode -eq 0) { exit 0 }',
     `  exit ${SALIDA_WG.fallo}`,
-    `} catch { exit ${SALIDA_WG.fallo} } finally { $lock.Dispose() }`,
+    `} catch { exit ${SALIDA_WG.fallo} } finally { if ($lock) { $lock.Dispose() } }`,
   ].join('\n');
 }
 
@@ -127,6 +128,7 @@ export function scriptDesactivarTunel(nombre: string, limiteUnixMs: number | nul
   return [
     ...preambulo(limiteUnixMs),
     DEFINIR_EXE,
+    '$lock = $null',
     'try {',
     '  $lock = [IO.File]::Open($exe, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read)',
     `} catch { exit ${SALIDA_WG.sinArchivo} }`,
@@ -140,7 +142,7 @@ export function scriptDesactivarTunel(nombre: string, limiteUnixMs: number | nul
     '  $p.WaitForExit()',
     '  if ([int]$p.ExitCode -eq 0) { exit 0 }',
     `  exit ${SALIDA_WG.fallo}`,
-    `} catch { exit ${SALIDA_WG.fallo} } finally { $lock.Dispose() }`,
+    `} catch { exit ${SALIDA_WG.fallo} } finally { if ($lock) { $lock.Dispose() } }`,
   ].join('\n');
 }
 
