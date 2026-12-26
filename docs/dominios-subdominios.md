@@ -72,10 +72,16 @@ DNS, cuenta ACME, renovaciones), así que se propone como **opcional y clarament
   túnel (incluido dominio propio por Cloudflare con nombre), con su guía integrada, vistas
   previas de los cambios, confirmación con permiso de administrador y deshacer. Reutiliza los
   motores existentes; es sobre todo integración, explicación y pulido.
-- **A decidir con el usuario**: incluir ya el **motor Let's Encrypt (ACME DNS‑01 comodín)** en
-  esta versión, o dejarlo como paso siguiente. Recomendación: **incluir la guía manual** (mostrar
-  el TXT a crear y validar), y la **automatización con API de DNS** solo si da tiempo sin bajar la
-  calidad; si no, se documenta como la única pieza aplazada.
+- **Let's Encrypt (decidido con el usuario, 26‑dic‑2026 — se incluye)**: se añade el camino
+  **manual DNS‑01 comodín**: el programa pide el certificado real `*.midominio.com` a Let's
+  Encrypt, muestra el registro **TXT `_acme-challenge`** exacto que la persona debe crear en el
+  DNS de su dominio, valida y guarda el certificado (la clave privada nunca sale del equipo), y
+  programa el aviso/renovación antes de caducar. Es para quien tiene dominio propio y **no** usa
+  Cloudflare. Se construye con una biblioteca ACME y se prueba con un servidor ACME simulado
+  (no se puede emitir de verdad sin un dominio real, así que la emisión final la verifica el
+  usuario con su dominio). **Se aplaza** solo la **automatización con API de cada proveedor de
+  DNS** (crear el TXT sin intervención), por ser lo único que depende de credenciales y APIs
+  externas distintas por proveedor y no se puede validar con calidad sin el dominio del usuario.
 
 ## 4. Seguridad y límites (se respetan siempre)
 
