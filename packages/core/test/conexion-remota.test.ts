@@ -325,6 +325,89 @@ describe('archivos del servidor por la misma conexión SSH', () => {
   });
 });
 
+describe('copia entre paneles (estilo WinSCP, con confirmación en el proceso principal)', () => {
+  let local = '';
+  beforeEach(async () => {
+    local = await mkdtemp(path.join(base, 'local-'));
+    await writeFile(path.join(local, 'sube.txt'), 'contenido local');
+  });
+
+  it('sin confirmador no sube ni baja nada (falla cerrada)', async () => {
+    const r = await t.copiarARemoto(id, local, ['sube.txt'], '/casa');
+    expect(r).toEqual({ copiados: 0, cancelado: true });
+    await expect(readFile(path.join(raiz, 'casa', 'sube.txt'))).rejects.toThrow();
+    const b = await t.copiarALocal(id, '/casa', ['nota.txt'], local);
+    expect(b).toEqual({ copiados: 0, cancelado: true });
+    await expect(readFile(path.join(local, 'nota.txt'))).rejects.toThrow();
+  });
+
+  it('si el confirmador dice que no, tampoco copia', async () => {
+    t.fijarConfirmadorCopia(async () => false);
+    expect(await t.copiarARemoto(id, local, ['sube.txt'], '/casa')).toEqual({
+      copiados: 0,
+      cancelado: true,
+    });
+    await expect(readFile(path.join(raiz, 'casa', 'sube.txt'))).rejects.toThrow();
+  });
+
+  it('sube del panel local al remoto cuando se confirma', async () => {
+    t.fijarConfirmadorCopia(async () => true);
+    const r = await t.copiarARemoto(id, local, ['sube.txt'], '/casa');
+    expect(r).toEqual({ copiados: 1, cancelado: false });
+    expect(await readFile(path.join(raiz, 'casa', 'sube.txt'), 'utf8')).toBe('contenido local');
+  });
+
+  it('baja del panel remoto al local cuando se confirma', async () => {
+    t.fijarConfirmadorCopia(async () => true);
+    const r = await t.copiarALocal(id, '/casa', ['nota.txt'], local);
+    expect(r).toEqual({ copiados: 1, cancelado: false });
+    expect(await readFile(path.join(local, 'nota.txt'), 'utf8')).toBe('hola');
+  });
+
+  it('la bajada nunca pisa un archivo local: lo guarda como «(1)»', async () => {
+    t.fijarConfirmadorCopia(async () => true);
+    await writeFile(path.join(local, 'nota.txt'), 'ya estaba');
+    await t.copiarALocal(id, '/casa', ['nota.txt'], local);
+    expect(await readFile(path.join(local, 'nota.txt'), 'utf8')).toBe('ya estaba');
+    expect(await readFile(path.join(local, 'nota (1).txt'), 'utf8')).toBe('hola');
+  });
+
+  it('el confirmador recibe la lista de lo que se sobrescribiría al subir', async () => {
+    await writeFile(path.join(local, 'nota.txt'), 'nueva nota');
+    let visto: unknown = null;
+    t.fijarConfirmadorCopia(async (d) => {
+      visto = d;
+      return true;
+    });
+    await t.copiarARemoto(id, local, ['sube.txt', 'nota.txt'], '/casa');
+    expect(visto).toEqual({
+      sentido: 'subir',
+      cantidad: 2,
+      destino: '/casa',
+      sobrescribir: ['nota.txt'],
+    });
+    // «nota.txt» estaba en la lista, así que se reemplaza; «sube.txt» era nuevo.
+    expect(await readFile(path.join(raiz, 'casa', 'nota.txt'), 'utf8')).toBe('nueva nota');
+  });
+
+  it('rechaza nombres con salto de carpeta o reservados, contra la raíz del panel', async () => {
+    t.fijarConfirmadorCopia(async () => true);
+    await expect(t.copiarARemoto(id, local, ['../fuera.txt'], '/casa')).rejects.toEqual(
+      conCodigo('archivos.nombre_invalido'),
+    );
+    await expect(t.copiarARemoto(id, local, ['nul'], '/casa')).rejects.toEqual(
+      conCodigo('archivos.nombre_invalido'),
+    );
+    await expect(t.copiarALocal(id, '/casa', ['../secreta'], local)).rejects.toEqual(
+      conCodigo('sftp.nombre_invalido'),
+    );
+    // Una ruta local de red no vale como base.
+    await expect(t.copiarARemoto(id, '\\\\servidor\\x', ['sube.txt'], '/casa')).rejects.toEqual(
+      conCodigo('archivos.ruta_invalida'),
+    );
+  });
+});
+
 describe('servidores guardados', () => {
   const rdp = {
     nombre: 'VPS Windows',

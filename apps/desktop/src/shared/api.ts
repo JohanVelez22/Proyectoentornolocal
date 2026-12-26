@@ -22,6 +22,7 @@ import type {
   Grabacion,
   CarpetaRemota,
   CarpetaLocal,
+  ResultadoCopiaArchivos,
   HostGuardado,
   PantallaEscritorio,
   ResultadoEscritorio,
@@ -4629,6 +4630,24 @@ export interface ApiEntorno {
       reemplazar: boolean,
     ): Promise<{ nombre: string }>;
     cancelarTransferencia(id: string): Promise<void>;
+    /**
+     * Copia directa entre paneles (estilo WinSCP): sube los `nombres` de la carpeta local a la
+     * remota. El proceso principal confirma el lote con un diálogo nativo (falla cerrado) y avisa
+     * de lo que se sobrescribiría; los nombres se validan contra la raíz de cada panel.
+     */
+    copiarARemoto(
+      id: string,
+      carpetaLocal: string,
+      nombres: string[],
+      carpetaRemota: string,
+    ): Promise<ResultadoCopiaArchivos>;
+    /** Igual, del panel remoto al local; la bajada nunca pisa un archivo (lo guarda como «(1)»). */
+    copiarALocal(
+      id: string,
+      carpetaRemota: string,
+      nombres: string[],
+      carpetaLocal: string,
+    ): Promise<ResultadoCopiaArchivos>;
     hayContrasena(hostId: string): Promise<boolean>;
     olvidarContrasena(hostId: string): Promise<void>;
     escribir(id: string, datos: string): Promise<void>;
@@ -6238,6 +6257,8 @@ export const RUTAS_IPC = [
   'terminalRemota.elegirSubida',
   'terminalRemota.subirArchivo',
   'terminalRemota.cancelarTransferencia',
+  'terminalRemota.copiarARemoto',
+  'terminalRemota.copiarALocal',
   'terminalRemota.guardarHost',
   'terminalRemota.borrarHost',
   'terminalRemota.sesionesPutty',

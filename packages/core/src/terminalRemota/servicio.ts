@@ -16,11 +16,13 @@ import { abrirNuevo } from '../herramientas/salidaNueva';
 import type { Config } from '../tipos';
 import { abrirPty, type ConsolaLocal } from '../plataforma/terminalLocal';
 import type { EscritorioRemoto, ResultadoEscritorio } from '../plataforma/escritorioRemoto';
+import { nombreLocalValido, rutaLocalValida } from '../archivosLocales/servicio';
 import {
   bajarRemoto,
   borrarRemoto,
   crearCarpetaRemota,
   listarRemota,
+  nombreRemotoValido,
   renombrarRemoto,
   subirRemoto,
 } from './archivos';
@@ -92,6 +94,24 @@ export interface DepsTerminalRemota {
   plazoHuellaMs?: number;
 }
 
+/** Lo que ve el diálogo nativo que confirma una copia entre paneles. */
+export interface DatosConfirmarCopia {
+  /** `subir`: local → servidor; `bajar`: servidor → local. */
+  sentido: 'subir' | 'bajar';
+  /** Cuántos archivos tiene el lote. */
+  cantidad: number;
+  /** Carpeta de destino (remota al subir, local al bajar). */
+  destino: string;
+  /** Nombres que ya existen en el destino y se sobrescribirían (al bajar siempre va vacío). */
+  sobrescribir: string[];
+}
+
+/** Resultado de una copia por lotes entre paneles. */
+export interface ResultadoCopiaArchivos {
+  copiados: number;
+  cancelado: boolean;
+}
+
 interface Conexion {
   escribir(texto: string): void;
   redimensionar(columnas: number, filas: number): void;
@@ -126,6 +146,8 @@ interface Sesion {
   esperas: ((ok: boolean) => void)[];
   /** Subida o bajada en curso (una a la vez), para poder cancelarla. */
   transferencia: AbortController | null;
+  /** Copia por lotes: cancelar corta también lo que quede del lote, no solo el archivo en curso. */
+  loteCancelado: boolean;
   /** Fuente pausada por contrapresión hasta este temporizador. */
   pausa: NodeJS.Timeout | null;
   /** Cerrada: cuándo, y el temporizador que la saca del mapa (con su grabación). */
@@ -156,6 +178,11 @@ export class TerminalRemota {
   /** «Mis grabaciones». */
   readonly grabaciones: GrabacionesTerminal;
   private readonly guardando = new Set<Promise<unknown>>();
+  /**
+   * Confirmador de la copia entre paneles (diálogo nativo del proceso principal). Sin él, la copia
+   * FALLA CERRADA: nada se transfiere. Lo pone el proceso principal al arrancar.
+   */
+  private confirmarCopiaFn?: (d: DatosConfirmarCopia) => Promise<boolean>;
 
   constructor(private readonly d: DepsTerminalRemota) {
     this.huellas = new HuellasConocidas(d.rutaHuellas);
@@ -333,7 +360,131 @@ export class TerminalRemota {
   }
 
   cancelarTransferencia(id: string): void {
-    this.sesion(id).transferencia?.abort();
+    const s = this.sesion(id);
+    // Cortar también lo que quede del lote (entre archivos no hay nada que abortar).
+    s.loteCancelado = true;
+    s.transferencia?.abort();
+  }
+
+  /** Pone el confirmador de la copia entre paneles (diálogo nativo). Lo llama el proceso principal. */
+  fijarConfirmadorCopia(fn: (d: DatosConfirmarCopia) => Promise<boolean>): void {
+    this.confirmarCopiaFn = fn;
+  }
+
+  private async confirmarCopia(d: DatosConfirmarCopia): Promise<boolean> {
+    // Falla cerrada: sin confirmador no se copia nada (un renderer comprometido no puede saltárselo).
+    if (!this.confirmarCopiaFn) return false;
+    return (await this.confirmarCopiaFn(d)) === true;
+  }
+
+  /** Lista de nombres a copiar (1..500), cada uno un texto. */
+  private exigirNombres(v: unknown): string[] {
+    if (!Array.isArray(v) || v.length === 0 || v.length > 500)
+      throw new ErrorWolf('archivos.nombre_invalido', 'Ese nombre no vale.', {});
+    return v.map((x) => {
+      if (typeof x !== 'string')
+        throw new ErrorWolf('archivos.nombre_invalido', 'Ese nombre no vale.', {});
+      return x;
+    });
+  }
+
+  /** Carpeta local base, absoluta y sin rutas de red ni dispositivo (lo valida `rutaLocalValida`). */
+  private exigirBaseLocal(v: unknown): string {
+    if (!rutaLocalValida(v)) throw new ErrorWolf('archivos.ruta_invalida', 'Esa ruta no vale.', {});
+    return path.resolve(v);
+  }
+
+  /** Carpeta remota base (POSIX, absoluta). */
+  private exigirBaseRemota(v: unknown): string {
+    // eslint-disable-next-line no-control-regex -- se rechazan justamente los caracteres de control.
+    if (typeof v !== 'string' || !v.startsWith('/') || v.length > 4096 || /[\u0000-\u001f]/.test(v))
+      throw new ErrorWolf('sftp.nombre_invalido', 'Ese nombre o esa ruta no valen en el servidor.');
+    return v;
+  }
+
+  /**
+   * Copia archivos del panel LOCAL al panel REMOTO (subir). Los nombres se comprueban contra la raíz
+   * de cada panel: ni separadores, ni `..`, ni nombres reservados (local), ni barras (remoto); la
+   * ruta montada no puede salir de la carpeta mostrada. Un diálogo nativo confirma el lote (con la
+   * lista de lo que se sobrescribiría); sin confirmación no se sube nada. Las que ya existían solo
+   * se reemplazan si estaban en esa lista.
+   */
+  async copiarARemoto(
+    id: string,
+    carpetaLocal: unknown,
+    nombres: unknown,
+    carpetaRemota: unknown,
+  ): Promise<ResultadoCopiaArchivos> {
+    const base = this.exigirBaseLocal(carpetaLocal);
+    const remota = this.exigirBaseRemota(carpetaRemota);
+    const noms = this.exigirNombres(nombres);
+    for (const n of noms) {
+      if (!nombreLocalValido(n) || path.dirname(path.join(base, n)) !== base)
+        throw new ErrorWolf('archivos.nombre_invalido', 'Ese nombre no vale.', {});
+    }
+    const existentes = new Set(
+      (await this.listarArchivos(id, remota)).entradas.map((e) => e.nombre),
+    );
+    const sobrescribir = noms.filter((n) => existentes.has(n));
+    if (
+      !(await this.confirmarCopia({
+        sentido: 'subir',
+        cantidad: noms.length,
+        destino: remota,
+        sobrescribir,
+      }))
+    )
+      return { copiados: 0, cancelado: true };
+    const s = this.sesion(id);
+    s.loteCancelado = false;
+    let copiados = 0;
+    for (const n of noms) {
+      if (s.loteCancelado) return { copiados, cancelado: true };
+      await this.subirArchivo(id, path.join(base, n), remota, sobrescribir.includes(n));
+      copiados += 1;
+    }
+    return { copiados, cancelado: false };
+  }
+
+  /**
+   * Copia archivos del panel REMOTO al panel LOCAL (bajar). Igual de estricto con los nombres. La
+   * bajada NUNCA pisa un archivo local: si el nombre ya existe en destino se guarda como
+   * «nombre (1).ext». Un diálogo nativo confirma el lote; sin confirmación no se baja nada.
+   */
+  async copiarALocal(
+    id: string,
+    carpetaRemota: unknown,
+    nombres: unknown,
+    carpetaLocal: unknown,
+  ): Promise<ResultadoCopiaArchivos> {
+    const remota = this.exigirBaseRemota(carpetaRemota);
+    const base = this.exigirBaseLocal(carpetaLocal);
+    const noms = this.exigirNombres(nombres);
+    for (const n of noms) {
+      if (!nombreRemotoValido(n))
+        throw new ErrorWolf(
+          'sftp.nombre_invalido',
+          'Ese nombre o esa ruta no valen en el servidor.',
+        );
+    }
+    if (
+      !(await this.confirmarCopia({
+        sentido: 'bajar',
+        cantidad: noms.length,
+        destino: base,
+        sobrescribir: [],
+      }))
+    )
+      return { copiados: 0, cancelado: true };
+    const s = this.sesion(id);
+    s.loteCancelado = false;
+    let copiados = 0;
+    for (const n of noms) {
+      if (s.loteCancelado) return { copiados, cancelado: true };
+      await this.bajarArchivo(id, path.posix.join(remota, n), path.join(base, n));
+      copiados += 1;
+    }
+    return { copiados, cancelado: false };
   }
 
   private async transferir<T>(
@@ -554,6 +705,7 @@ export class TerminalRemota {
       huellaPendiente: null,
       esperas: [],
       transferencia: null,
+      loteCancelado: false,
       pausa: null,
       cerradaEn: 0,
       caducidad: null,

@@ -354,6 +354,15 @@ export const MANEJADORES_TERMINAL_REMOTA = {
     ),
   'terminalRemota.cancelarTransferencia': (n, _s, id) =>
     n.terminalRemota.cancelarTransferencia(idSesion(id)),
+  /**
+   * Copia directa entre paneles (estilo WinSCP). El núcleo valida los nombres contra la raíz de
+   * cada panel y confirma el lote con un diálogo NATIVO (falla cerrado). No pasa por «Guardar como»
+   * ni por la lista de archivos elegidos: la confirmación en el proceso principal es el control.
+   */
+  'terminalRemota.copiarARemoto': (n, _s, id, carpetaLocal, nombres, carpetaRemota) =>
+    n.terminalRemota.copiarARemoto(idSesion(id), carpetaLocal, nombres, carpetaRemota),
+  'terminalRemota.copiarALocal': (n, _s, id, carpetaRemota, nombres, carpetaLocal) =>
+    n.terminalRemota.copiarALocal(idSesion(id), carpetaRemota, nombres, carpetaLocal),
   'terminalRemota.hayContrasena': (_n, s, id) => s.secretos.hay(`ssh:${idHost(id)}`),
   'terminalRemota.olvidarContrasena': async (n, s, id) => {
     const host = idHost(id);

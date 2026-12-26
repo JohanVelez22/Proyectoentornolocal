@@ -762,7 +762,12 @@ export {
   type TipoCuerpo,
 } from './inspector/captura';
 export type { ClienteEscritorio, ResultadoEscritorio } from './plataforma/escritorioRemoto';
-export { TerminalRemota, type DepsTerminalRemota } from './terminalRemota/servicio';
+export {
+  TerminalRemota,
+  type DepsTerminalRemota,
+  type DatosConfirmarCopia,
+  type ResultadoCopiaArchivos,
+} from './terminalRemota/servicio';
 export {
   Agenda,
   finalDeDireccion,

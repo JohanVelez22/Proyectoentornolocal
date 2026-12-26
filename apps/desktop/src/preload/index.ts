@@ -1420,6 +1420,10 @@ const api: ApiEntorno = {
     elegirSubida: () => invocar('terminalRemota.elegirSubida'),
     subirArchivo: (id, l, c, r) => invocar('terminalRemota.subirArchivo', id, l, c, r),
     cancelarTransferencia: (id) => invocar('terminalRemota.cancelarTransferencia', id),
+    copiarARemoto: (id, carpetaLocal, nombres, carpetaRemota) =>
+      invocar('terminalRemota.copiarARemoto', id, carpetaLocal, nombres, carpetaRemota),
+    copiarALocal: (id, carpetaRemota, nombres, carpetaLocal) =>
+      invocar('terminalRemota.copiarALocal', id, carpetaRemota, nombres, carpetaLocal),
     hayContrasena: (id) => invocar('terminalRemota.hayContrasena', id),
     olvidarContrasena: (id) => invocar('terminalRemota.olvidarContrasena', id),
     escribir: (id, d) => invocar('terminalRemota.escribir', id, d),
