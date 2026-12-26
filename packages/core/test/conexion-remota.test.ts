@@ -1,7 +1,7 @@
 /** Conexión remota: archivos por SSH (SFTP) contra un servidor local de verdad y escritorio (RDP). */
 import { EventEmitter } from 'node:events';
 import * as fs from 'node:fs';
-import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
 import { createServer, type AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -380,14 +380,58 @@ describe('copia entre paneles (estilo WinSCP, con confirmación en el proceso pr
       return true;
     });
     await t.copiarARemoto(id, local, ['sube.txt', 'nota.txt'], '/casa');
-    expect(visto).toEqual({
+    // El diálogo recibe origen, servidor y los nombres exactos (no solo «N elementos»).
+    expect(visto).toMatchObject({
       sentido: 'subir',
       cantidad: 2,
+      origen: local,
       destino: '/casa',
+      nombres: ['sube.txt', 'nota.txt'],
       sobrescribir: ['nota.txt'],
+      sensibles: [],
+      enlaces: [],
     });
+    expect((visto as { servidor: string }).servidor).toBeTruthy();
     // «nota.txt» estaba en la lista, así que se reemplaza; «sube.txt» era nuevo.
     expect(await readFile(path.join(raiz, 'casa', 'nota.txt'), 'utf8')).toBe('nueva nota');
+  });
+
+  it('no sigue un enlace al subir: lo omite y lo lista en el diálogo', async () => {
+    await mkdir(path.join(local, 'secreto'));
+    await writeFile(path.join(local, 'secreto', 'clave'), 'NO DEBE SALIR');
+    // Un junction (enlace) dentro de la carpeta, sin privilegios de administrador en Windows.
+    await symlink(path.join(local, 'secreto'), path.join(local, 'atajo'), 'junction');
+    let visto: { nombres: string[]; enlaces: string[] } | null = null;
+    t.fijarConfirmadorCopia(async (d) => {
+      visto = d as typeof visto;
+      return true;
+    });
+    const r = await t.copiarARemoto(id, local, ['sube.txt', 'atajo'], '/casa');
+    expect(r).toEqual({ copiados: 1, cancelado: false });
+    expect(visto!.nombres).toEqual(['sube.txt']);
+    expect(visto!.enlaces).toEqual(['atajo']);
+    // El enlace no se subió al servidor.
+    await expect(readFile(path.join(raiz, 'casa', 'atajo'))).rejects.toThrow();
+  });
+
+  it('rechaza explícitamente copiar una carpeta (no hay subida recursiva)', async () => {
+    t.fijarConfirmadorCopia(async () => true);
+    await mkdir(path.join(local, 'documentos'));
+    await expect(t.copiarARemoto(id, local, ['documentos'], '/casa')).rejects.toEqual(
+      conCodigo('sftp.solo_archivos'),
+    );
+  });
+
+  it('avisa en el diálogo de los nombres con pinta de secreto', async () => {
+    await writeFile(path.join(local, '.env'), 'SECRET=1');
+    await writeFile(path.join(local, 'clave.pem'), 'x');
+    let sensibles: string[] = [];
+    t.fijarConfirmadorCopia(async (d) => {
+      sensibles = d.sensibles;
+      return false; // no copiar: solo comprobamos el aviso
+    });
+    await t.copiarARemoto(id, local, ['sube.txt', '.env', 'clave.pem'], '/casa');
+    expect(sensibles.sort()).toEqual(['.env', 'clave.pem']);
   });
 
   it('rechaza nombres con salto de carpeta o reservados, contra la raíz del panel', async () => {

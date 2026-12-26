@@ -7,7 +7,7 @@
  * sesiones, de escritura y de grabación; al cerrar la app se cierran todas las sesiones.
  */
 import { randomBytes } from 'node:crypto';
-import { readFile, stat } from 'node:fs/promises';
+import { lstat, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { TextDecoder } from 'node:util';
 import type { SFTPWrapper } from 'ssh2';
@@ -98,12 +98,22 @@ export interface DepsTerminalRemota {
 export interface DatosConfirmarCopia {
   /** `subir`: local → servidor; `bajar`: servidor → local. */
   sentido: 'subir' | 'bajar';
-  /** Cuántos archivos tiene el lote. */
+  /** Cuántos archivos tiene el lote (ya sin los enlaces omitidos). */
   cantidad: number;
+  /** Carpeta de ORIGEN (local al subir, remota al bajar): el diálogo dice DESDE dónde sale. */
+  origen: string;
   /** Carpeta de destino (remota al subir, local al bajar). */
   destino: string;
+  /** Servidor al que/desde el que se copia (título de la conexión o host), para no engañar. */
+  servidor: string;
+  /** Los nombres exactos del lote (el diálogo muestra los primeros y «y N más»). */
+  nombres: string[];
   /** Nombres que ya existen en el destino y se sobrescribirían (al bajar siempre va vacío). */
   sobrescribir: string[];
+  /** Nombres con pinta de secreto (.env, *.key, *.pem, id_rsa…): el diálogo avisa. */
+  sensibles: string[];
+  /** Nombres omitidos por ser enlaces/junctions (nunca se siguen); vacío al bajar. */
+  enlaces: string[];
 }
 
 /** Resultado de una copia por lotes entre paneles. */
@@ -170,6 +180,15 @@ const confirmacion = (v: unknown): void => {
 function entero(v: unknown, min: number, max: number): number | null {
   return typeof v === 'number' && Number.isInteger(v) && v >= min && v <= max ? v : null;
 }
+
+/**
+ * Nombres con pinta de archivo sensible (claves, secretos, volcados). No bloquea la copia: solo
+ * hace que el diálogo nativo avise, para que nadie suba por error una clave privada o un `.env` a
+ * un servidor (p. ej. a una raíz web pública) creyendo que es lo que seleccionó.
+ */
+const PATRON_SENSIBLE =
+  /^\.env|^id_rsa|^id_ed25519|^id_ecdsa|^\.git$|^wp-config\.php$|^\.htpasswd$|\.(key|pem|kdbx|ppk|sql|p12|pfx)$/i;
+const esSensible = (n: string): boolean => PATRON_SENSIBLE.test(n);
 
 export class TerminalRemota {
   private readonly sesiones = new Map<string, Sesion>();
@@ -422,23 +441,53 @@ export class TerminalRemota {
       if (!nombreLocalValido(n) || path.dirname(path.join(base, n)) !== base)
         throw new ErrorWolf('archivos.nombre_invalido', 'Ese nombre no vale.', {});
     }
+    // Defensa en profundidad: nunca seguir un enlace/junction (apuntaría fuera de la carpeta, p. ej.
+    // a ~/.ssh) y nunca intentar copiar una carpeta (no hay subida recursiva). Un enlace se OMITE y
+    // se avisa; una carpeta se rechaza explícitamente.
+    const aSubir: string[] = [];
+    const enlaces: string[] = [];
+    for (const n of noms) {
+      let e;
+      try {
+        e = await lstat(path.join(base, n));
+      } catch {
+        continue; // desapareció entre listar y copiar: se omite sin ruido
+      }
+      if (e.isSymbolicLink()) {
+        enlaces.push(n);
+        continue;
+      }
+      if (e.isDirectory())
+        throw new ErrorWolf('sftp.solo_archivos', 'Solo se copian archivos, no carpetas.', {});
+      if (!e.isFile()) {
+        enlaces.push(n);
+        continue;
+      }
+      aSubir.push(n);
+    }
+    if (aSubir.length === 0) return { copiados: 0, cancelado: enlaces.length === 0 };
     const existentes = new Set(
       (await this.listarArchivos(id, remota)).entradas.map((e) => e.nombre),
     );
-    const sobrescribir = noms.filter((n) => existentes.has(n));
+    const sobrescribir = aSubir.filter((n) => existentes.has(n));
+    const s = this.sesion(id);
     if (
       !(await this.confirmarCopia({
         sentido: 'subir',
-        cantidad: noms.length,
+        cantidad: aSubir.length,
+        origen: base,
         destino: remota,
+        servidor: s.titulo || s.host,
+        nombres: aSubir,
         sobrescribir,
+        sensibles: aSubir.filter(esSensible),
+        enlaces,
       }))
     )
       return { copiados: 0, cancelado: true };
-    const s = this.sesion(id);
     s.loteCancelado = false;
     let copiados = 0;
-    for (const n of noms) {
+    for (const n of aSubir) {
       if (s.loteCancelado) return { copiados, cancelado: true };
       await this.subirArchivo(id, path.join(base, n), remota, sobrescribir.includes(n));
       copiados += 1;
@@ -467,16 +516,21 @@ export class TerminalRemota {
           'Ese nombre o esa ruta no valen en el servidor.',
         );
     }
+    const s = this.sesion(id);
     if (
       !(await this.confirmarCopia({
         sentido: 'bajar',
         cantidad: noms.length,
+        origen: remota,
         destino: base,
+        servidor: s.titulo || s.host,
+        nombres: noms,
         sobrescribir: [],
+        sensibles: noms.filter(esSensible),
+        enlaces: [],
       }))
     )
       return { copiados: 0, cancelado: true };
-    const s = this.sesion(id);
     s.loteCancelado = false;
     let copiados = 0;
     for (const n of noms) {
