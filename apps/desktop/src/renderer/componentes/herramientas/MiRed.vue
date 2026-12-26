@@ -552,7 +552,8 @@ const perfilTexto = (p: string | null): string =>
                   <NButton
                     v-else-if="esMioMarcado(e)"
                     size="small"
-                    quaternary
+                    type="error"
+                    ghost
                     :loading="ocupado(`conocido-${e.mac}`)"
                     data-testid="mi-red-quitar-conocido"
                     @click="quitarMio(e)"
@@ -738,9 +739,10 @@ const perfilTexto = (p: string | null): string =>
       <template #footer>
         <div class="botones">
           <NButton
+            v-if="bloqueando?.mac"
             size="small"
-            quaternary
-            :disabled="!bloqueando?.mac"
+            type="info"
+            ghost
             data-testid="mi-red-copiar-mac"
             @click="copiar(bloqueando?.mac ?? '')"
             >{{ t.equipos.guiaBloqueo.copiarMac }}</NButton
@@ -755,9 +757,13 @@ const perfilTexto = (p: string | null): string =>
             @click="abrirRouter"
             >{{ t.equipos.guiaBloqueo.abrir }}</NButton
           >
-          <NButton size="small" data-testid="mi-red-bloqueo-cerrar" @click="bloqueando = null">{{
-            t.equipos.guiaBloqueo.cerrar
-          }}</NButton>
+          <NButton
+            size="small"
+            ghost
+            data-testid="mi-red-bloqueo-cerrar"
+            @click="bloqueando = null"
+            >{{ t.equipos.guiaBloqueo.cerrar }}</NButton
+          >
         </div>
       </template>
     </NModal>

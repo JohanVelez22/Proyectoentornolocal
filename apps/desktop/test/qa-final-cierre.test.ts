@@ -38,12 +38,15 @@ describe('QA final del cierre', () => {
   });
 
   it('I3: Certificados solo dice «todo listo» cuando el sistema confía en la CA', () => {
-    const v = fuente('vistas', 'Certificados.vue');
+    // Espacios normalizados: los atributos valen en una o en varias líneas (Prettier los parte) y
+    // puede haber un `class` entre medias; lo que importa es el estado de cada aviso.
+    const v = fuente('vistas', 'Certificados.vue').replace(/\s+/g, ' ');
+    // Comprobando: info. Falta la CA: warning. Confía: success (y solo entonces).
     expect(v).toContain('v-if="activa === null" type="info"');
-    expect(v).toContain(
-      'v-else-if="activa === false" type="warning" data-testid="certificados-falta"',
-    );
-    expect(v).toContain('v-else-if="activa" type="success" data-testid="certificados-lista"');
+    expect(v).toContain('v-else-if="activa === false" type="warning"');
+    expect(v).toContain('data-testid="certificados-falta"');
+    expect(v).toContain('v-else-if="activa" type="success"');
+    expect(v).toContain('data-testid="certificados-lista"');
   });
 
   it('I7: sin motor propio se nombran los externos y se va a «Instalar › Bases de datos»', () => {
