@@ -539,6 +539,14 @@ export class Rutas {
   wireguardInstaladorLog(): string {
     return path.join(this.wireguardInstaladorDir(), 'instalar.log');
   }
+  /** Carpeta de «Optimizar Windows» (estado previo para «Deshacer»); se restringe por ACL. */
+  optimizacionDir(): string {
+    return path.join(this.base, 'optimizacion');
+  }
+  /** Archivo con el estado previo del último «Aplicar» (DATO; se revalida al restaurar). */
+  optimizacionEstado(): string {
+    return path.join(this.optimizacionDir(), 'estado.json');
+  }
   phpIni(version: string): string {
     return path.join(this.base, 'etc', 'php', version, 'php.ini');
   }

@@ -1,0 +1,385 @@
+import { describe, it, expect } from 'vitest';
+import type { PasoElevado } from '../src/plataforma/pasosElevadosWin';
+import type { ResultadoEscritura } from '../src/plataforma/tipos';
+import {
+  AJUSTES_OPTIMIZACION,
+  ServicioOptimizacion,
+  pasosAplicar,
+  pasosDeshacer,
+  validarRegistroGuardado,
+  validarInicioGuardado,
+  inicioASc,
+  type DepsOptimizacion,
+  type EstadoOptimizacion,
+  type LecturaRegistro,
+  type LecturaServicio,
+  type ValorRegistro,
+} from '../src/herramientas/optimizacionWin';
+
+const GUID_ALTO = '8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c';
+const GUID_EQUILIBRADO = '381b4222-f694-41f0-9685-ff5bb260df2e';
+
+/** Doble de dependencias: registro y servicios en memoria; nunca toca el sistema real. */
+function dobles(init?: {
+  registro?: Record<string, { tipo: 'REG_DWORD' | 'REG_SZ'; dato: string }>;
+  servicios?: Record<string, LecturaServicio>;
+  planActivo?: string;
+  planes?: string[];
+  elevadoOk?: boolean;
+}) {
+  const registro = new Map<string, { tipo: 'REG_DWORD' | 'REG_SZ'; dato: string }>(
+    Object.entries(init?.registro ?? {}),
+  );
+  const servicios = new Map<string, LecturaServicio>(Object.entries(init?.servicios ?? {}));
+  const elevados: PasoElevado[][] = [];
+  const escritos: { ruta: string; nombre: string; tipo: string; dato: string }[] = [];
+  const borrados: string[] = [];
+  let estadoGuardado: EstadoOptimizacion | null = null;
+  let reinicios = 0;
+  const ok: ResultadoEscritura = { ok: true };
+  const deps: DepsOptimizacion = {
+    async leerRegistro(ruta, nombre): Promise<LecturaRegistro> {
+      const v = registro.get(`${ruta}|${nombre}`);
+      return v ? { tipo: v.tipo, dato: v.dato } : { ausente: true };
+    },
+    async escribirRegistro(ruta, nombre, tipo, dato) {
+      escritos.push({ ruta, nombre, tipo, dato });
+      registro.set(`${ruta}|${nombre}`, { tipo, dato });
+      return ok;
+    },
+    async borrarRegistro(ruta, nombre) {
+      borrados.push(`${ruta}|${nombre}`);
+      registro.delete(`${ruta}|${nombre}`);
+      return ok;
+    },
+    async leerServicios(nombres) {
+      const r: Record<string, LecturaServicio> = {};
+      for (const n of nombres) r[n] = servicios.get(n) ?? 'ausente';
+      return r;
+    },
+    async planesEnergia() {
+      return {
+        activo: init?.planActivo ?? GUID_EQUILIBRADO,
+        guids: init?.planes ?? [GUID_EQUILIBRADO, GUID_ALTO],
+      };
+    },
+    async aplicarElevado(pasos) {
+      elevados.push(pasos);
+      return init?.elevadoOk === false ? { ok: false, motivo: 'error', detalle: 'falló' } : ok;
+    },
+    async reiniciarExplorador() {
+      reinicios++;
+      return ok;
+    },
+    async guardarEstado(e) {
+      estadoGuardado = e;
+    },
+    async cargarEstadoReciente() {
+      return estadoGuardado;
+    },
+    ahora: () => 1_700_000_000_000,
+  };
+  return {
+    deps,
+    elevados,
+    escritos,
+    borrados,
+    get estado() {
+      return estadoGuardado;
+    },
+    set estado(e: EstadoOptimizacion | null) {
+      estadoGuardado = e;
+    },
+    get reinicios() {
+      return reinicios;
+    },
+  };
+}
+
+const defSZ: ValorRegistro = {
+  ruta: 'HKCU\\Control Panel\\Desktop\\WindowMetrics',
+  nombre: 'MinAnimate',
+  tipo: 'REG_SZ',
+  objetivo: '0',
+  permitidos: ['0', '1'],
+};
+const defDWORD: ValorRegistro = {
+  ruta: 'HKCU\\X',
+  nombre: 'Y',
+  tipo: 'REG_DWORD',
+  objetivo: '0',
+  permitidos: ['0', '1'],
+};
+
+describe('lista cerrada', () => {
+  it('no incluye ningún ajuste de seguridad prohibido', () => {
+    const texto = JSON.stringify(AJUSTES_OPTIMIZACION).toLowerCase();
+    for (const prohibido of [
+      'defender',
+      'firewall',
+      'windowsupdate',
+      'wuauserv',
+      'smartscreen',
+      'uac',
+      'bitlocker',
+      'deviceguard',
+      'hypervisor',
+    ]) {
+      expect(texto, prohibido).not.toContain(prohibido);
+    }
+  });
+
+  it('el mínimo es solo HKCU sin admin', () => {
+    for (const a of AJUSTES_OPTIMIZACION) {
+      if (a.minimo) expect(a.necesitaAdmin).toBe(false);
+    }
+  });
+});
+
+describe('validación del valor guardado (primera barrera)', () => {
+  it('conserva el tipo: un DWORD donde se espera SZ se rechaza', () => {
+    expect(validarRegistroGuardado(defSZ, { tipo: 'REG_DWORD', dato: '1' })).toBeNull();
+    expect(validarRegistroGuardado(defSZ, { tipo: 'REG_SZ', dato: '1' })).toEqual({
+      tipo: 'REG_SZ',
+      dato: '1',
+    });
+  });
+
+  it('rechaza un dato fuera del conjunto permitido', () => {
+    expect(validarRegistroGuardado(defDWORD, { tipo: 'REG_DWORD', dato: '999' })).toBeNull();
+    expect(validarRegistroGuardado(defDWORD, { tipo: 'REG_DWORD', dato: 'rm -rf' })).toBeNull();
+  });
+
+  it('acepta «ausente» (para borrar al restaurar)', () => {
+    expect(validarRegistroGuardado(defDWORD, { ausente: true })).toEqual({ ausente: true });
+  });
+
+  it('valida el inicio de servicio contra los cuatro válidos', () => {
+    expect(validarInicioGuardado('Manual')).toBe('Manual');
+    expect(validarInicioGuardado('auto; evil')).toBeNull();
+    expect(validarInicioGuardado(42)).toBeNull();
+  });
+
+  it('mapea el inicio a sc.exe', () => {
+    expect(inicioASc('Manual')).toBe('demand');
+    expect(inicioASc('AutomaticoRetrasado')).toBe('delayed-auto');
+  });
+});
+
+describe('pasos elevados (desde la lista, por ID)', () => {
+  it('aplicar: servicios de Xbox a Manual y plan de energía', () => {
+    const pasos = pasosAplicar(['svc-xbox', 'energia-alto-rendimiento'], [GUID_ALTO.toLowerCase()]);
+    expect(pasos).toContainEqual({
+      archivo: 'sc.exe',
+      args: ['config', 'XblAuthManager', 'start=', 'demand'],
+    });
+    expect(pasos).toContainEqual({ archivo: 'powercfg.exe', args: ['/setactive', GUID_ALTO] });
+  });
+
+  it('aplicar: la energía se omite si el plan no está disponible (Modern Standby)', () => {
+    const pasos = pasosAplicar(['energia-alto-rendimiento'], [GUID_EQUILIBRADO.toLowerCase()]);
+    expect(pasos).toHaveLength(0);
+  });
+
+  it('deshacer: usa solo el previo validado; un previo manipulado se ignora', () => {
+    const estado: EstadoOptimizacion = {
+      version: 1,
+      fecha: 'x',
+      ajustes: {
+        'svc-mapas': {
+          clase: 'servicio',
+          servicios: [{ servicio: 'MapsBroker', previo: 'Automatico' as LecturaServicio }],
+        },
+        'svc-xbox': {
+          clase: 'servicio',
+          // manipulado: servicio ajeno a la lista + inicio inválido
+          servicios: [
+            { servicio: 'EvilSvc', previo: 'Manual' as LecturaServicio },
+            { servicio: 'XblAuthManager', previo: 'auto; evil' as unknown as LecturaServicio },
+          ],
+        },
+      },
+    };
+    const { pasos, ignorados } = pasosDeshacer(estado, []);
+    expect(pasos).toEqual([
+      { archivo: 'sc.exe', args: ['config', 'MapsBroker', 'start=', 'auto'] },
+    ]);
+    expect(ignorados).toContain('svc-xbox:EvilSvc');
+    expect(ignorados).toContain('svc-xbox:XblAuthManager');
+  });
+});
+
+describe('ServicioOptimizacion.aplicar', () => {
+  it('sin confirmador FALLA CERRADO', async () => {
+    const h = dobles();
+    const s = new ServicioOptimizacion(h.deps);
+    const r = await s.aplicar(['priv-advertising-id']);
+    expect(r.ok).toBe(false);
+    expect(r.motivo).toBe('denegado');
+    expect(h.escritos).toHaveLength(0);
+  });
+
+  it('confirmador que dice no → cancelado, sin tocar nada', async () => {
+    const h = dobles();
+    const s = new ServicioOptimizacion(h.deps);
+    s.fijarConfirmador(async () => false);
+    const r = await s.aplicar(['priv-advertising-id']);
+    expect(r.motivo).toBe('cancelado');
+    expect(h.escritos).toHaveLength(0);
+    expect(h.estado).toBeNull();
+  });
+
+  it('camino feliz: guarda el previo, aplica HKCU y un solo lote elevado, pide reinicio del Explorador', async () => {
+    const h = dobles({ servicios: { MapsBroker: 'Automatico' } });
+    const s = new ServicioOptimizacion(h.deps);
+    s.fijarConfirmador(async () => true);
+    const r = await s.aplicar(['ui-animaciones', 'svc-mapas']);
+    expect(r.ok).toBe(true);
+    expect(r.hechos).toEqual(['ui-animaciones', 'svc-mapas']);
+    expect(r.requiereReinicioExplorador).toBe(true);
+    // MinAnimate se escribe como REG_SZ (no DWORD).
+    expect(h.escritos).toContainEqual({
+      ruta: 'HKCU\\Control Panel\\Desktop\\WindowMetrics',
+      nombre: 'MinAnimate',
+      tipo: 'REG_SZ',
+      dato: '0',
+    });
+    // Un solo lote elevado con MapsBroker a Manual.
+    expect(h.elevados).toHaveLength(1);
+    expect(h.elevados[0]).toContainEqual({
+      archivo: 'sc.exe',
+      args: ['config', 'MapsBroker', 'start=', 'demand'],
+    });
+    // Estado previo guardado para deshacer.
+    expect(h.estado?.ajustes['svc-mapas']).toEqual({
+      clase: 'servicio',
+      servicios: [{ servicio: 'MapsBroker', previo: 'Automatico' }],
+    });
+  });
+
+  it('omite lo ya aplicado y no eleva si nada cambia', async () => {
+    const h = dobles({
+      registro: {
+        'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo|Enabled': {
+          tipo: 'REG_DWORD',
+          dato: '0',
+        },
+      },
+    });
+    const s = new ServicioOptimizacion(h.deps);
+    s.fijarConfirmador(async () => true);
+    const r = await s.aplicar(['priv-advertising-id']);
+    expect(r.ok).toBe(true);
+    expect(r.hechos).toHaveLength(0);
+    expect(r.omitidos).toContain('priv-advertising-id');
+    expect(h.escritos).toHaveLength(0);
+  });
+
+  it('energía no disponible → se omite, no se eleva', async () => {
+    const h = dobles({ planes: [GUID_EQUILIBRADO], planActivo: GUID_EQUILIBRADO });
+    const s = new ServicioOptimizacion(h.deps);
+    s.fijarConfirmador(async () => true);
+    const r = await s.aplicar(['energia-alto-rendimiento']);
+    expect(r.omitidos).toContain('energia-alto-rendimiento');
+    expect(h.elevados).toHaveLength(0);
+  });
+
+  it('un ID fuera de la lista lanza', async () => {
+    const h = dobles();
+    const s = new ServicioOptimizacion(h.deps);
+    s.fijarConfirmador(async () => true);
+    await expect(s.aplicar(['evil'])).rejects.toThrow();
+  });
+});
+
+describe('ServicioOptimizacion.deshacer', () => {
+  it('restaura el valor previo con su tipo y borra lo que no existía', async () => {
+    const h = dobles();
+    h.estado = {
+      version: 1,
+      fecha: 'x',
+      ajustes: {
+        'ui-animaciones': {
+          clase: 'registro',
+          valores: [
+            {
+              ruta: 'HKCU\\Control Panel\\Desktop\\WindowMetrics',
+              nombre: 'MinAnimate',
+              previo: { tipo: 'REG_SZ', dato: '1' },
+            },
+            {
+              ruta: 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced',
+              nombre: 'TaskbarAnimations',
+              previo: { ausente: true },
+            },
+          ],
+        },
+      },
+    };
+    const s = new ServicioOptimizacion(h.deps);
+    const r = await s.deshacer();
+    expect(r.ok).toBe(true);
+    expect(h.escritos).toContainEqual({
+      ruta: 'HKCU\\Control Panel\\Desktop\\WindowMetrics',
+      nombre: 'MinAnimate',
+      tipo: 'REG_SZ',
+      dato: '1',
+    });
+    expect(h.borrados).toContain(
+      'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|TaskbarAnimations',
+    );
+  });
+
+  it('un archivo de estado manipulado no cambia nada fuera de la lista', async () => {
+    const h = dobles();
+    h.estado = {
+      version: 1,
+      fecha: 'x',
+      ajustes: {
+        // ruta/nombre ajenos a la definición del ajuste: se ignora
+        'ui-transparencia': {
+          clase: 'registro',
+          valores: [{ ruta: 'HKCU\\Evil', nombre: 'Pwn', previo: { tipo: 'REG_SZ', dato: 'x' } }],
+        },
+        // valor fuera del conjunto permitido: se ignora
+        'priv-advertising-id': {
+          clase: 'registro',
+          valores: [
+            {
+              ruta: 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo',
+              nombre: 'Enabled',
+              previo: { tipo: 'REG_DWORD', dato: '999' },
+            },
+          ],
+        },
+      },
+    };
+    const s = new ServicioOptimizacion(h.deps);
+    const r = await s.deshacer();
+    expect(h.escritos).toHaveLength(0);
+    expect(h.borrados).toHaveLength(0);
+    expect(r.ignorados).toContain('ui-transparencia:Pwn');
+    expect(r.ignorados).toContain('priv-advertising-id:Enabled');
+  });
+});
+
+describe('vistaPrevia', () => {
+  it('marca energía no disponible y lo ya aplicado', async () => {
+    const h = dobles({
+      planes: [GUID_EQUILIBRADO],
+      planActivo: GUID_EQUILIBRADO,
+      registro: {
+        'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo|Enabled': {
+          tipo: 'REG_DWORD',
+          dato: '0',
+        },
+      },
+    });
+    const s = new ServicioOptimizacion(h.deps);
+    const filas = await s.vistaPrevia();
+    const energia = filas.find((f) => f.id === 'energia-alto-rendimiento');
+    expect(energia?.noDisponible).toBe(true);
+    const adv = filas.find((f) => f.id === 'priv-advertising-id');
+    expect(adv?.yaAplicado).toBe(true);
+  });
+});

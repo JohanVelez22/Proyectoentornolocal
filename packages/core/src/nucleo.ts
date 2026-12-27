@@ -873,10 +873,15 @@ import { emitirCertificadoLibre } from './herramientas/certificadosLibres';
 import { ServicioAcme } from './tls/servicio';
 import { ServicioWireguard } from './herramientas/wireguardServicio';
 import { InstaladorWireguard } from './herramientas/wireguardInstalador';
+import {
+  ServicioOptimizacion,
+  type EstadoOptimizacion,
+  type LecturaServicio,
+} from './herramientas/optimizacionWin';
 import { entornoSistema, PLAZO_VERSION_MS, type EntornoSistema } from './herramientas/entorno';
 import { medidorDelSistema } from './plataforma/procesosSistema';
 import { lanzadorPorDefecto } from './plataforma/lanzar';
-import type { Lanzador, MuestraPlataforma } from './plataforma/tipos';
+import type { Lanzador, MuestraPlataforma, ResultadoEscritura } from './plataforma/tipos';
 import { PUERTO_ADMINER, PUERTO_PHPMYADMIN } from './nginx/principal';
 import {
   comprobarSitio,
@@ -1345,6 +1350,7 @@ export class Nucleo {
   /** WireGuard asistido: túneles como servicio de Windows; la clave privada nunca sale del equipo. */
   readonly wireguard: ServicioWireguard;
   readonly wireguardInstalador: InstaladorWireguard;
+  readonly optimizacion: ServicioOptimizacion;
   readonly composer: Composer;
   readonly terminal: Terminal;
   readonly pathUsuario: PathUsuario;
@@ -1546,6 +1552,46 @@ export class Nucleo {
       instalarElevado: (ruta, sha256, log) => this.plataforma.wireguardInstalar(ruta, sha256, log),
       verificarFirma: (ruta) => this.plataforma.wireguardVerificarFirmaInstalador(ruta),
       programaInstaladoPlataforma: () => this.plataforma.wireguardProgramaInstalado(),
+    });
+    const soloWindows = (): ResultadoEscritura => ({
+      ok: false,
+      motivo: 'error',
+      detalle: 'Optimizar Windows es solo para Windows.',
+    });
+    this.optimizacion = new ServicioOptimizacion({
+      leerRegistro: (r, n) =>
+        this.plataforma.optLeerRegistro?.(r, n) ?? Promise.resolve({ ausente: true }),
+      escribirRegistro: (r, n, t, d) =>
+        this.plataforma.optEscribirRegistro?.(r, n, t, d) ?? Promise.resolve(soloWindows()),
+      borrarRegistro: (r, n) =>
+        this.plataforma.optBorrarRegistro?.(r, n) ?? Promise.resolve(soloWindows()),
+      leerServicios: (ns) =>
+        this.plataforma.optLeerServicios?.(ns) ??
+        Promise.resolve(
+          Object.fromEntries(ns.map((n) => [n, 'ausente'])) as Record<string, LecturaServicio>,
+        ),
+      planesEnergia: () =>
+        this.plataforma.optPlanesEnergia?.() ?? Promise.resolve({ activo: '', guids: [] }),
+      aplicarElevado: (pasos) =>
+        this.plataforma.optAplicarElevado?.(pasos) ?? Promise.resolve(soloWindows()),
+      reiniciarExplorador: () =>
+        this.plataforma.reiniciarExplorador?.() ?? Promise.resolve(soloWindows()),
+      guardarEstado: async (e) => {
+        const dir = this.rutas.optimizacionDir();
+        await mkdir(dir, { recursive: true });
+        await this.plataforma.restringirAlUsuario(dir).catch(() => false);
+        await writeFile(this.rutas.optimizacionEstado(), JSON.stringify(e, null, 2), 'utf8');
+      },
+      cargarEstadoReciente: async () => {
+        try {
+          const txt = await readFile(this.rutas.optimizacionEstado(), 'utf8');
+          const e = JSON.parse(txt) as EstadoOptimizacion;
+          return e && e.version === 1 && e.ajustes ? e : null;
+        } catch {
+          return null;
+        }
+      },
+      ahora: () => Date.now(),
     });
     this.composer = m.composer;
     this.terminal = m.terminal;

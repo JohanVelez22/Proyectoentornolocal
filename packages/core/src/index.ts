@@ -139,6 +139,7 @@ export type {
   ResultadoEscrituraExplorador,
 } from './bd/explorador';
 export { OPERADORES_FILTRO, MAX_TAMANO_PAGINA, TAMANO_PAGINA_POR_DEFECTO } from './bd/explorador';
+export type { ResultadoEscritura } from './plataforma/tipos';
 export * from './sitios/urlbase';
 export * from './tuneles/url';
 export * from './tuneles/tuneles';
@@ -250,6 +251,27 @@ export {
   VERSION_WIREGUARD,
   PIN_WIREGUARD,
 } from './herramientas/wireguardInstalador';
+export type {
+  Ajuste,
+  FilaVistaPrevia,
+  ResultadoOptimizacion,
+  EstadoOptimizacion,
+  EstadoAjuste,
+  DatosConfirmarOptimizar,
+  DepsOptimizacion,
+} from './herramientas/optimizacionWin';
+export {
+  ServicioOptimizacion,
+  AJUSTES_OPTIMIZACION,
+  INICIOS_SERVICIO,
+  GUID_PLAN,
+  ajustePorId,
+  pasosAplicar,
+  pasosDeshacer,
+  validarRegistroGuardado,
+  validarInicioGuardado,
+  inicioASc,
+} from './herramientas/optimizacionWin';
 export {
   SALIDA_WG,
   scriptActivarTunel,

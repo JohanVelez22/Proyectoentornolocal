@@ -646,6 +646,7 @@ export const PARAMETROS_ERROR = {
   'wireguard.descarga_fallida': [],
   'wireguard.instalador_sha': [],
   'wireguard.instalador_firma': [],
+  'optimizar.ajuste_desconocido': [],
   'cast.invalido': [],
   'cast.demasiado_grande': ['megas'],
   'cast.sin_grabacion': [],

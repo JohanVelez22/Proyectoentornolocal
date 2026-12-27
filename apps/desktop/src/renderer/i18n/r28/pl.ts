@@ -118,6 +118,7 @@ export const r28Pl: TextosR28 = {
     'wireguard.instalador_sha':
       'Pobrany instalator nie zgadza się z przypiętą sumą kontrolną; nie zainstalowano.',
     'wireguard.instalador_firma': 'Podpis instalatora jest nieprawidłowy; nie zainstalowano.',
+    'optimizar.ajuste_desconocido': 'Ta opcja optymalizacji nie jest rozpoznawana.',
   },
   ficha: {
     nombre: 'WireGuard (VPN)',

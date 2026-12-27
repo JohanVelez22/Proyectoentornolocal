@@ -1559,6 +1559,12 @@ const api: ApiEntorno = {
     instalar: () => invocar('wireguard.instalar'),
     programaInstalado: () => invocar('wireguard.programaInstalado'),
   },
+  optimizar: {
+    vistaPrevia: () => invocar('optimizar.vistaPrevia'),
+    aplicar: (ids) => invocar('optimizar.aplicar', ids),
+    deshacer: () => invocar('optimizar.deshacer'),
+    reiniciarExplorador: () => invocar('optimizar.reiniciarExplorador'),
+  },
   archivosLocales: {
     unidades: () => invocar('archivosLocales.unidades'),
     listar: (ruta) => invocar('archivosLocales.listar', ruta),

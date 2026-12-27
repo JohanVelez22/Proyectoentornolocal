@@ -15,6 +15,7 @@ export const PROGRAMAS_ELEVADOS = [
   'sc.exe',
   'net.exe',
   'changepk.exe',
+  'powercfg.exe',
   'dism.exe',
 ] as const;
 export type ProgramaElevado = (typeof PROGRAMAS_ELEVADOS)[number];

@@ -117,6 +117,7 @@ export const r28Ko: TextosR28 = {
     'wireguard.instalador_sha':
       '내려받은 설치 프로그램이 고정된 해시와 일치하지 않아 설치하지 않았습니다.',
     'wireguard.instalador_firma': '설치 프로그램의 서명이 유효하지 않아 설치하지 않았습니다.',
+    'optimizar.ajuste_desconocido': '해당 최적화 설정을 인식할 수 없습니다.',
   },
   ficha: {
     nombre: 'WireGuard(VPN)',

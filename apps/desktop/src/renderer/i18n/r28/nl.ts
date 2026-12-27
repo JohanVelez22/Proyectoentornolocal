@@ -123,6 +123,7 @@ export const r28Nl: TextosR28 = {
       'Het gedownloade installatieprogramma komt niet overeen met de vastgezette hash; niet geïnstalleerd.',
     'wireguard.instalador_firma':
       'De handtekening van het installatieprogramma is ongeldig; niet geïnstalleerd.',
+    'optimizar.ajuste_desconocido': 'Die optimalisatie-instelling wordt niet herkend.',
   },
   ficha: {
     nombre: 'WireGuard (VPN)',

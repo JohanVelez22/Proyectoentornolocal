@@ -386,6 +386,7 @@ import type {
   FilasExplorador,
   ResultadoConsultaExplorador,
   ResultadoEscrituraExplorador,
+  ResultadoEscritura,
   ProgresoAuditoria,
   VistaPreviaRestablecer,
   ResultadoRestablecer,
@@ -744,8 +745,11 @@ import type {
   ResultadoLobo,
   FuenteLobo,
   RutaLobo,
+  FilaVistaPrevia,
+  ResultadoOptimizacion,
 } from '@pel/core';
 export type { EstadoLobo, ResultadoLobo, FuenteLobo, RutaLobo };
+export type { FilaVistaPrevia, ResultadoOptimizacion };
 export interface RectanguloVista {
   x: number;
   y: number;
@@ -4931,6 +4935,16 @@ export interface ApiEntorno {
     /** `true` si el programa WireGuard ya está instalado en el equipo. */
     programaInstalado(): Promise<boolean>;
   };
+  optimizar: {
+    /** Vista previa: estado actual de cada ajuste (ya aplicado, no disponible…). Solo lectura. */
+    vistaPrevia(): Promise<FilaVistaPrevia[]>;
+    /** Aplica los ajustes elegidos por ID. Guarda el estado previo y pide confirmación nativa. */
+    aplicar(ids: string[]): Promise<ResultadoOptimizacion>;
+    /** Deshace el último «Aplicar», restaurando el estado previo guardado. */
+    deshacer(): Promise<ResultadoOptimizacion>;
+    /** Reinicia el Explorador para que los cambios de HKCU se vean (nunca automático). */
+    reiniciarExplorador(): Promise<ResultadoEscritura>;
+  };
   archivosLocales: {
     /** Unidades del equipo (letras en Windows), para la vista de unidades del panel local. */
     unidades(): Promise<UnidadDisco[]>;
@@ -6403,6 +6417,10 @@ export const RUTAS_IPC = [
   'wireguard.borrar',
   'wireguard.instalar',
   'wireguard.programaInstalado',
+  'optimizar.vistaPrevia',
+  'optimizar.aplicar',
+  'optimizar.deshacer',
+  'optimizar.reiniciarExplorador',
   'archivosLocales.unidades',
   'archivosLocales.listar',
   'archivosLocales.crearCarpeta',

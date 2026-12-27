@@ -117,6 +117,7 @@ export const r28Es = {
     'wireguard.instalador_sha':
       'El instalador descargado no coincide con la huella fijada; no se instaló.',
     'wireguard.instalador_firma': 'La firma del instalador no es válida; no se instaló.',
+    'optimizar.ajuste_desconocido': 'Ese ajuste de optimización no se reconoce.',
   },
   ficha: {
     nombre: 'WireGuard (VPN)',

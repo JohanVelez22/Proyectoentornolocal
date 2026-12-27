@@ -122,6 +122,7 @@ export const r28Fr: TextosR28 = {
       'L’installateur téléchargé ne correspond pas à l’empreinte épinglée ; il n’a pas été installé.',
     'wireguard.instalador_firma':
       'La signature de l’installateur n’est pas valide ; il n’a pas été installé.',
+    'optimizar.ajuste_desconocido': 'Ce réglage d’optimisation n’est pas reconnu.',
   },
   ficha: {
     nombre: 'WireGuard (VPN)',

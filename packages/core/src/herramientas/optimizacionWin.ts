@@ -1,0 +1,706 @@
+/**
+ * Optimizar Windows (ronda 1.0.2). Una lista CERRADA y versionada de ajustes REVERSIBLES, cada uno
+ * explicado, con su estado previo guardado antes de tocar nada y un «Deshacer» que restaura ESE
+ * estado. Inspiración de ideas en hellzerg/optimizer (GPL-3.0); NO se copia su código ni sus listas,
+ * y se descartan los ajustes que debilitan la seguridad.
+ *
+ * PROHIBIDO (y nada de esta lista lo toca): Defender, Firewall, UAC, Windows Update, SmartScreen,
+ * Core Isolation/VBS, BitLocker, telemetría que afecte a actualizaciones de seguridad, editar
+ * `hosts`, quitar componentes del sistema.
+ *
+ * Cuatro barreras de seguridad (pedidas por la revisión):
+ *  1. El archivo de estado guardado es DATO, no instrucciones. La clave, el valor, el servicio y el
+ *     tipo salen SIEMPRE de esta lista cerrada por ID; del archivo se acepta solo el valor PREVIO,
+ *     validado por ID (DWORD/SZ dentro de su conjunto, inicio de servicio dentro de los cuatro
+ *     válidos, GUID de plan con formato estricto y presente en `powercfg /list`). Lo que se salga
+ *     de rango se ignora y se informa.
+ *  2. Se conserva el TIPO del registro (p. ej. MinAnimate es REG_SZ, no REG_DWORD): se guarda tipo y
+ *     valor y se restauran ambos.
+ *  3. Energía: en equipos con «Modern Standby» el plan «Alto rendimiento» no existe; se detecta con
+ *     `powercfg /list` y se muestra «no disponible» en vez de fallar. Nunca forma parte del mínimo.
+ *  4. Los cambios de HKCU piden reiniciar el Explorador o cerrar sesión para verse; se ofrece
+ *     «Reiniciar Explorador» como botón aparte, nunca automático.
+ *
+ * El script elevado (servicios y energía, un solo UAC) se arma SOLO desde esta lista por ID, con el
+ * marco `pasosElevadosWin` (programas de una lista cerrada de System32, argumentos validados). El
+ * renderer manda IDs, nunca texto libre ni rutas. HKCU no eleva.
+ */
+import { ErrorWolf } from '../errores';
+import type { PasoElevado } from '../plataforma/pasosElevadosWin';
+import type {
+  InicioServicio,
+  LecturaRegistro,
+  LecturaServicio,
+  ResultadoEscritura,
+  TipoRegistro,
+} from '../plataforma/tipos';
+
+export type { InicioServicio, LecturaRegistro, LecturaServicio, TipoRegistro };
+
+/** Los cuatro inicios de servicio válidos (para validar el valor guardado). */
+export const INICIOS_SERVICIO: readonly InicioServicio[] = [
+  'Automatico',
+  'AutomaticoRetrasado',
+  'Manual',
+  'Deshabilitado',
+];
+
+/** GUID de plan de energía con formato estricto (segunda barrera además de `powercfg /list`). */
+export const GUID_PLAN =
+  /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+
+/** Un valor concreto del registro que un ajuste cambia (clave + nombre + tipo + objetivo). */
+export interface ValorRegistro {
+  /** Clave completa, p. ej. `HKCU\Software\Microsoft\...`. */
+  ruta: string;
+  /** Nombre del valor. */
+  nombre: string;
+  /** Tipo del valor (se conserva al restaurar: segunda barrera). */
+  tipo: TipoRegistro;
+  /** Dato objetivo (DWORD en decimal, o cadena). */
+  objetivo: string;
+  /** Conjunto permitido para el dato (objetivo y valor GUARDADO): valida la primera barrera. */
+  permitidos: readonly string[];
+}
+
+/** Un ajuste de la lista cerrada. */
+export type Ajuste =
+  | {
+      id: string;
+      categoria: 'privacidad' | 'visual';
+      clase: 'registro';
+      necesitaAdmin: false;
+      /** `true` si entra también en el alcance «mínimo». */
+      minimo: boolean;
+      valores: readonly ValorRegistro[];
+    }
+  | {
+      id: string;
+      categoria: 'servicios';
+      clase: 'servicio';
+      necesitaAdmin: true;
+      minimo: false;
+      /** Servicios que el ajuste lleva a `objetivo`. */
+      servicios: readonly string[];
+      objetivo: InicioServicio;
+    }
+  | {
+      id: string;
+      categoria: 'energia';
+      clase: 'energia';
+      necesitaAdmin: true;
+      minimo: false;
+      /** Plan a activar (GUID oficial de Windows). */
+      planGuid: string;
+    };
+
+/** Nombre de servicio válido (letras, números y los pocos signos que usan los servicios de Windows). */
+const NOMBRE_SERVICIO = /^[A-Za-z0-9._-]{1,64}$/;
+
+/**
+ * LISTA CERRADA v1 (alcance conservador). `minimo:true` = también en el alcance mínimo.
+ * Todo HKCU no eleva; servicios y energía elevan (un solo UAC).
+ */
+export const AJUSTES_OPTIMIZACION: readonly Ajuste[] = [
+  // --- Privacidad (HKCU, sin admin) ---
+  {
+    id: 'priv-advertising-id',
+    categoria: 'privacidad',
+    clase: 'registro',
+    necesitaAdmin: false,
+    minimo: true,
+    valores: [
+      {
+        ruta: 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo',
+        nombre: 'Enabled',
+        tipo: 'REG_DWORD',
+        objetivo: '0',
+        permitidos: ['0', '1'],
+      },
+    ],
+  },
+  {
+    id: 'priv-tailored',
+    categoria: 'privacidad',
+    clase: 'registro',
+    necesitaAdmin: false,
+    minimo: true,
+    valores: [
+      {
+        ruta: 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Privacy',
+        nombre: 'TailoredExperiencesWithDiagnosticDataEnabled',
+        tipo: 'REG_DWORD',
+        objetivo: '0',
+        permitidos: ['0', '1'],
+      },
+    ],
+  },
+  {
+    id: 'priv-start-track',
+    categoria: 'privacidad',
+    clase: 'registro',
+    necesitaAdmin: false,
+    minimo: true,
+    valores: [
+      {
+        ruta: 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced',
+        nombre: 'Start_TrackProgs',
+        tipo: 'REG_DWORD',
+        objetivo: '0',
+        permitidos: ['0', '1'],
+      },
+    ],
+  },
+  {
+    id: 'priv-contenido-sugerido',
+    categoria: 'privacidad',
+    clase: 'registro',
+    necesitaAdmin: false,
+    minimo: true,
+    valores: [
+      {
+        ruta: 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager',
+        nombre: 'SubscribedContent-338388Enabled',
+        tipo: 'REG_DWORD',
+        objetivo: '0',
+        permitidos: ['0', '1'],
+      },
+      {
+        ruta: 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager',
+        nombre: 'SystemPaneSuggestionsEnabled',
+        tipo: 'REG_DWORD',
+        objetivo: '0',
+        permitidos: ['0', '1'],
+      },
+      {
+        ruta: 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager',
+        nombre: 'SilentInstalledAppsEnabled',
+        tipo: 'REG_DWORD',
+        objetivo: '0',
+        permitidos: ['0', '1'],
+      },
+    ],
+  },
+  // --- Rendimiento visual (HKCU, sin admin) ---
+  {
+    id: 'ui-transparencia',
+    categoria: 'visual',
+    clase: 'registro',
+    necesitaAdmin: false,
+    minimo: true,
+    valores: [
+      {
+        ruta: 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize',
+        nombre: 'EnableTransparency',
+        tipo: 'REG_DWORD',
+        objetivo: '0',
+        permitidos: ['0', '1'],
+      },
+    ],
+  },
+  {
+    id: 'ui-animaciones',
+    categoria: 'visual',
+    clase: 'registro',
+    necesitaAdmin: false,
+    minimo: true,
+    valores: [
+      {
+        // OJO: MinAnimate es REG_SZ ("0"/"1"), no REG_DWORD (segunda barrera).
+        ruta: 'HKCU\\Control Panel\\Desktop\\WindowMetrics',
+        nombre: 'MinAnimate',
+        tipo: 'REG_SZ',
+        objetivo: '0',
+        permitidos: ['0', '1'],
+      },
+      {
+        ruta: 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced',
+        nombre: 'TaskbarAnimations',
+        tipo: 'REG_DWORD',
+        objetivo: '0',
+        permitidos: ['0', '1'],
+      },
+    ],
+  },
+  // --- Servicios prescindibles (ELEVA; a Manual, nunca Deshabilitado) ---
+  {
+    id: 'svc-xbox',
+    categoria: 'servicios',
+    clase: 'servicio',
+    necesitaAdmin: true,
+    minimo: false,
+    servicios: ['XblAuthManager', 'XblGameSave', 'XboxGipSvc', 'XboxNetApiSvc'],
+    objetivo: 'Manual',
+  },
+  {
+    id: 'svc-mapas',
+    categoria: 'servicios',
+    clase: 'servicio',
+    necesitaAdmin: true,
+    minimo: false,
+    servicios: ['MapsBroker'],
+    objetivo: 'Manual',
+  },
+  // --- Energía (ELEVA; se ofrece, no se fuerza; nunca en mínimo) ---
+  {
+    id: 'energia-alto-rendimiento',
+    categoria: 'energia',
+    clase: 'energia',
+    necesitaAdmin: true,
+    minimo: false,
+    planGuid: '8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c',
+  },
+];
+
+/** Busca un ajuste por ID en la lista cerrada; lanza si no existe (nunca viene del renderer libre). */
+export function ajustePorId(id: string): Ajuste {
+  const a = AJUSTES_OPTIMIZACION.find((x) => x.id === id);
+  if (!a) throw new ErrorWolf('optimizar.ajuste_desconocido', `Ajuste no reconocido: ${id}`);
+  return a;
+}
+
+/**
+ * Valida un valor de registro GUARDADO contra la definición de la lista (primera barrera). Devuelve
+ * el valor si es aceptable para restaurar, o `null` si se sale de rango (se ignora y se informa).
+ */
+export function validarRegistroGuardado(
+  def: ValorRegistro,
+  guardado: LecturaRegistro,
+): LecturaRegistro | null {
+  if (guardado.ausente) return { ausente: true };
+  if (guardado.tipo !== def.tipo) return null; // el tipo debe coincidir (segunda barrera)
+  if (def.tipo === 'REG_DWORD' && !/^\d{1,10}$/.test(guardado.dato)) return null;
+  if (!def.permitidos.includes(guardado.dato)) return null; // dentro del conjunto permitido
+  return { tipo: guardado.tipo, dato: guardado.dato };
+}
+
+/** Valida un inicio de servicio GUARDADO (primera barrera). `null` si no es uno de los cuatro. */
+export function validarInicioGuardado(x: unknown): InicioServicio | null {
+  return typeof x === 'string' && (INICIOS_SERVICIO as readonly string[]).includes(x)
+    ? (x as InicioServicio)
+    : null;
+}
+
+/** Mapea el inicio de servicio al valor de `sc.exe config ... start=`. */
+export function inicioASc(inicio: InicioServicio): string {
+  switch (inicio) {
+    case 'Automatico':
+      return 'auto';
+    case 'AutomaticoRetrasado':
+      return 'delayed-auto';
+    case 'Manual':
+      return 'demand';
+    case 'Deshabilitado':
+      return 'disabled';
+  }
+}
+
+/** Paso elevado que lleva un servicio a un inicio (desde la lista; `sc.exe` ya está en la lista cerrada). */
+function pasoServicio(servicio: string, inicio: InicioServicio): PasoElevado {
+  if (!NOMBRE_SERVICIO.test(servicio)) {
+    throw new ErrorWolf('optimizar.ajuste_desconocido', `Servicio no válido: ${servicio}`);
+  }
+  return { archivo: 'sc.exe', args: ['config', servicio, 'start=', inicioASc(inicio)] };
+}
+
+/** Paso elevado que activa un plan de energía por GUID (formato estricto). */
+function pasoEnergia(guid: string): PasoElevado {
+  if (!GUID_PLAN.test(guid)) {
+    throw new ErrorWolf('optimizar.ajuste_desconocido', `GUID de plan no válido: ${guid}`);
+  }
+  return { archivo: 'powercfg.exe', args: ['/setactive', guid] };
+}
+
+/** Lo que se guarda por ajuste para poder deshacer (DATO; se revalida al restaurar). */
+export type EstadoAjuste =
+  | { clase: 'registro'; valores: { ruta: string; nombre: string; previo: LecturaRegistro }[] }
+  | { clase: 'servicio'; servicios: { servicio: string; previo: LecturaServicio }[] }
+  | { clase: 'energia'; guidPrevio: string };
+
+/** Archivo de estado (DATO). `version` para poder evolucionarlo sin romper. */
+export interface EstadoOptimizacion {
+  version: 1;
+  fecha: string;
+  ajustes: Record<string, EstadoAjuste>;
+}
+
+/**
+ * Construye los pasos elevados (servicios y energía) para APLICAR los ajustes dados. Solo ajustes
+ * que necesitan admin; HKCU se aplica aparte sin elevar. `planesDisponibles`: GUIDs de
+ * `powercfg /list` (energía se omite si su plan no está, barrera 3).
+ */
+export function pasosAplicar(
+  ids: readonly string[],
+  planesDisponibles: readonly string[],
+): PasoElevado[] {
+  const pasos: PasoElevado[] = [];
+  for (const id of ids) {
+    const a = ajustePorId(id);
+    if (a.clase === 'servicio') {
+      for (const s of a.servicios) pasos.push(pasoServicio(s, a.objetivo));
+    } else if (a.clase === 'energia') {
+      if (planesDisponibles.includes(a.planGuid.toLowerCase())) pasos.push(pasoEnergia(a.planGuid));
+    }
+  }
+  return pasos;
+}
+
+/**
+ * Construye los pasos elevados para DESHACER, usando SOLO el valor previo del estado, validado por
+ * ID (primera barrera). Un previo fuera de rango se ignora (se informa aparte). La clave/servicio y
+ * el tipo salen de la lista, nunca del archivo.
+ */
+export function pasosDeshacer(
+  estado: EstadoOptimizacion,
+  planesDisponibles: readonly string[],
+): { pasos: PasoElevado[]; ignorados: string[] } {
+  const pasos: PasoElevado[] = [];
+  const ignorados: string[] = [];
+  for (const [id, guardado] of Object.entries(estado.ajustes)) {
+    const a = ajustePorId(id);
+    if (a.clase === 'servicio' && guardado.clase === 'servicio') {
+      for (const { servicio, previo } of guardado.servicios) {
+        if (!a.servicios.includes(servicio)) {
+          ignorados.push(`${id}:${servicio}`);
+          continue;
+        }
+        const inicio = validarInicioGuardado(previo);
+        if (!inicio) {
+          // 'ausente' u otro: no se puede recrear un servicio; se informa y se deja.
+          ignorados.push(`${id}:${servicio}`);
+          continue;
+        }
+        pasos.push(pasoServicio(servicio, inicio));
+      }
+    } else if (a.clase === 'energia' && guardado.clase === 'energia') {
+      const guid = guardado.guidPrevio;
+      if (GUID_PLAN.test(guid) && planesDisponibles.includes(guid.toLowerCase())) {
+        pasos.push(pasoEnergia(guid));
+      } else {
+        ignorados.push(id);
+      }
+    }
+  }
+  return { pasos, ignorados };
+}
+
+/** Resultado renderer-safe de una operación del optimizador. */
+export interface ResultadoOptimizacion {
+  ok: boolean;
+  /** IDs aplicados/deshechos de verdad. */
+  hechos: string[];
+  /** IDs omitidos por «ya aplicado» o «no disponible». */
+  omitidos: string[];
+  /** Entradas ignoradas por valor previo fuera de rango (informe, nunca error silencioso). */
+  ignorados: string[];
+  /** `true` si cambió algún valor de HKCU (pedir «Reiniciar Explorador»). */
+  requiereReinicioExplorador: boolean;
+  motivo?: 'cancelado' | 'denegado' | 'error';
+  detalle?: string;
+}
+
+/** Fila de la vista previa para la interfaz. */
+export interface FilaVistaPrevia {
+  id: string;
+  categoria: Ajuste['categoria'];
+  necesitaAdmin: boolean;
+  minimo: boolean;
+  /** El estado actual ya coincide con el objetivo. */
+  yaAplicado: boolean;
+  /** Solo energía: el plan no existe en este equipo (Modern Standby). */
+  noDisponible?: boolean;
+}
+
+/** Dependencias inyectables del servicio (las pruebas pasan dobles; nunca tocan el sistema real). */
+export interface DepsOptimizacion {
+  leerRegistro(ruta: string, nombre: string): Promise<LecturaRegistro>;
+  escribirRegistro(
+    ruta: string,
+    nombre: string,
+    tipo: TipoRegistro,
+    dato: string,
+  ): Promise<ResultadoEscritura>;
+  borrarRegistro(ruta: string, nombre: string): Promise<ResultadoEscritura>;
+  leerServicios(nombres: readonly string[]): Promise<Record<string, LecturaServicio>>;
+  planesEnergia(): Promise<{ activo: string; guids: string[] }>;
+  /** Corre los pasos elevados (servicios/energía) con UN solo UAC. */
+  aplicarElevado(pasos: PasoElevado[]): Promise<ResultadoEscritura>;
+  reiniciarExplorador(): Promise<ResultadoEscritura>;
+  guardarEstado(estado: EstadoOptimizacion): Promise<void>;
+  cargarEstadoReciente(): Promise<EstadoOptimizacion | null>;
+  ahora(): number;
+}
+
+/** Datos que ve el confirmador nativo antes del UAC (fail-closed sin confirmador). */
+export interface DatosConfirmarOptimizar {
+  ids: string[];
+  adminIds: string[];
+}
+
+type Confirmador = (datos: DatosConfirmarOptimizar) => Promise<boolean>;
+
+/**
+ * Orquesta vista previa, aplicar, deshacer y reiniciar el Explorador. Guarda el estado previo antes
+ * de tocar nada; «Deshacer» restaura ESE estado (revalidado). Nunca aplica nada sin la confirmación
+ * nativa (fail-closed). HKCU no eleva; servicios y energía van en un solo UAC.
+ */
+export class ServicioOptimizacion {
+  private confirmador: Confirmador | null = null;
+
+  constructor(private readonly d: DepsOptimizacion) {}
+
+  fijarConfirmador(fn: Confirmador): void {
+    this.confirmador = fn;
+  }
+
+  /** Lee el estado actual de todos los ajustes y dice cuáles ya están aplicados o no disponibles. */
+  async vistaPrevia(): Promise<FilaVistaPrevia[]> {
+    const energia = await this.d.planesEnergia();
+    const disponibles = energia.guids.map((g) => g.toLowerCase());
+    const filas: FilaVistaPrevia[] = [];
+    for (const a of AJUSTES_OPTIMIZACION) {
+      if (a.clase === 'registro') {
+        let ya = true;
+        for (const v of a.valores) {
+          const act = await this.d.leerRegistro(v.ruta, v.nombre);
+          if (act.ausente || act.tipo !== v.tipo || act.dato !== v.objetivo) ya = false;
+        }
+        filas.push({
+          id: a.id,
+          categoria: a.categoria,
+          necesitaAdmin: false,
+          minimo: a.minimo,
+          yaAplicado: ya,
+        });
+      } else if (a.clase === 'servicio') {
+        const act = await this.d.leerServicios(a.servicios);
+        const ya = a.servicios.every((s) => act[s] === 'ausente' || act[s] === a.objetivo);
+        filas.push({
+          id: a.id,
+          categoria: a.categoria,
+          necesitaAdmin: true,
+          minimo: false,
+          yaAplicado: ya,
+        });
+      } else {
+        const noDisponible = !disponibles.includes(a.planGuid.toLowerCase());
+        filas.push({
+          id: a.id,
+          categoria: a.categoria,
+          necesitaAdmin: true,
+          minimo: false,
+          yaAplicado: !noDisponible && energia.activo.toLowerCase() === a.planGuid.toLowerCase(),
+          noDisponible,
+        });
+      }
+    }
+    return filas;
+  }
+
+  /** Aplica los ajustes elegidos (por ID). Guarda el estado previo y pide confirmación nativa. */
+  async aplicar(ids: readonly string[]): Promise<ResultadoOptimizacion> {
+    const vacio = (motivo: ResultadoOptimizacion['motivo']): ResultadoOptimizacion => ({
+      ok: false,
+      hechos: [],
+      omitidos: [],
+      ignorados: [],
+      requiereReinicioExplorador: false,
+      motivo,
+    });
+    const unicos = [...new Set(ids)];
+    const ajustes = unicos.map(ajustePorId); // lanza si alguno no está en la lista
+    const energia = await this.d.planesEnergia();
+    const disponibles = energia.guids.map((g) => g.toLowerCase());
+
+    // Decide qué cambiar de verdad (omite «ya aplicado» y energía «no disponible») y guarda el previo.
+    const estado: EstadoOptimizacion = {
+      version: 1,
+      fecha: new Date(this.d.ahora()).toISOString(),
+      ajustes: {},
+    };
+    const cambiar: string[] = [];
+    const omitidos: string[] = [];
+    let tocaHkcu = false;
+    for (const a of ajustes) {
+      if (a.clase === 'registro') {
+        const valores: { ruta: string; nombre: string; previo: LecturaRegistro }[] = [];
+        let ya = true;
+        for (const v of a.valores) {
+          const act = await this.d.leerRegistro(v.ruta, v.nombre);
+          valores.push({ ruta: v.ruta, nombre: v.nombre, previo: act });
+          if (act.ausente || act.tipo !== v.tipo || act.dato !== v.objetivo) ya = false;
+        }
+        if (ya) {
+          omitidos.push(a.id);
+          continue;
+        }
+        estado.ajustes[a.id] = { clase: 'registro', valores };
+        cambiar.push(a.id);
+        tocaHkcu = true;
+      } else if (a.clase === 'servicio') {
+        const act = await this.d.leerServicios(a.servicios);
+        const ya = a.servicios.every((s) => act[s] === 'ausente' || act[s] === a.objetivo);
+        if (ya) {
+          omitidos.push(a.id);
+          continue;
+        }
+        estado.ajustes[a.id] = {
+          clase: 'servicio',
+          servicios: a.servicios.map((s) => ({ servicio: s, previo: act[s] ?? 'ausente' })),
+        };
+        cambiar.push(a.id);
+      } else {
+        if (!disponibles.includes(a.planGuid.toLowerCase())) {
+          omitidos.push(a.id);
+          continue;
+        }
+        if (energia.activo.toLowerCase() === a.planGuid.toLowerCase()) {
+          omitidos.push(a.id);
+          continue;
+        }
+        estado.ajustes[a.id] = { clase: 'energia', guidPrevio: energia.activo };
+        cambiar.push(a.id);
+      }
+    }
+
+    if (cambiar.length === 0) {
+      return { ok: true, hechos: [], omitidos, ignorados: [], requiereReinicioExplorador: false };
+    }
+
+    // Sin confirmador, FALLA CERRADO.
+    if (!this.confirmador) return vacio('denegado');
+    const adminIds = cambiar.filter((id) => ajustePorId(id).necesitaAdmin);
+    const ok = await this.confirmador({ ids: cambiar, adminIds });
+    if (!ok) return vacio('cancelado');
+
+    await this.d.guardarEstado(estado);
+
+    // HKCU (sin elevar).
+    for (const id of cambiar) {
+      const a = ajustePorId(id);
+      if (a.clase !== 'registro') continue;
+      for (const v of a.valores) {
+        const r = await this.d.escribirRegistro(v.ruta, v.nombre, v.tipo, v.objetivo);
+        if (!r.ok) {
+          return {
+            ok: false,
+            hechos: [],
+            omitidos,
+            ignorados: [],
+            requiereReinicioExplorador: tocaHkcu,
+            motivo: 'error',
+            detalle: r.detalle,
+          };
+        }
+      }
+    }
+
+    // Servicios y energía (un solo UAC).
+    const pasos = pasosAplicar(adminIds, disponibles);
+    if (pasos.length > 0) {
+      const r = await this.d.aplicarElevado(pasos);
+      if (!r.ok) {
+        return {
+          ok: false,
+          hechos: cambiar.filter((id) => !ajustePorId(id).necesitaAdmin),
+          omitidos,
+          ignorados: [],
+          requiereReinicioExplorador: tocaHkcu,
+          motivo: r.motivo === 'cancelado' ? 'cancelado' : 'error',
+          detalle: r.detalle,
+        };
+      }
+    }
+
+    return {
+      ok: true,
+      hechos: cambiar,
+      omitidos,
+      ignorados: [],
+      requiereReinicioExplorador: tocaHkcu,
+    };
+  }
+
+  /** Deshace el último estado guardado: restaura el valor previo (revalidado por ID). */
+  async deshacer(): Promise<ResultadoOptimizacion> {
+    const estado = await this.d.cargarEstadoReciente();
+    if (!estado) {
+      return {
+        ok: true,
+        hechos: [],
+        omitidos: [],
+        ignorados: [],
+        requiereReinicioExplorador: false,
+      };
+    }
+    const energia = await this.d.planesEnergia();
+    const disponibles = energia.guids.map((g) => g.toLowerCase());
+    const ignorados: string[] = [];
+    const hechos: string[] = [];
+    let tocaHkcu = false;
+
+    // HKCU (sin elevar): restaura tipo + valor, o borra si no existía.
+    for (const [id, guardado] of Object.entries(estado.ajustes)) {
+      const a = ajustePorId(id);
+      if (a.clase !== 'registro' || guardado.clase !== 'registro') continue;
+      let algo = false;
+      for (const { ruta, nombre, previo } of guardado.valores) {
+        const def = a.valores.find((v) => v.ruta === ruta && v.nombre === nombre);
+        if (!def) {
+          ignorados.push(`${id}:${nombre}`);
+          continue;
+        }
+        const val = validarRegistroGuardado(def, previo);
+        if (!val) {
+          ignorados.push(`${id}:${nombre}`);
+          continue;
+        }
+        const r = val.ausente
+          ? await this.d.borrarRegistro(ruta, nombre)
+          : await this.d.escribirRegistro(ruta, nombre, val.tipo, val.dato);
+        if (!r.ok) {
+          return {
+            ok: false,
+            hechos,
+            omitidos: [],
+            ignorados,
+            requiereReinicioExplorador: tocaHkcu,
+            motivo: 'error',
+            detalle: r.detalle,
+          };
+        }
+        algo = true;
+        tocaHkcu = true;
+      }
+      if (algo) hechos.push(id);
+    }
+
+    // Servicios y energía (un solo UAC), con el previo validado.
+    const { pasos, ignorados: ign2 } = pasosDeshacer(estado, disponibles);
+    ignorados.push(...ign2);
+    if (pasos.length > 0) {
+      const r = await this.d.aplicarElevado(pasos);
+      if (!r.ok) {
+        return {
+          ok: false,
+          hechos,
+          omitidos: [],
+          ignorados,
+          requiereReinicioExplorador: tocaHkcu,
+          motivo: r.motivo === 'cancelado' ? 'cancelado' : 'error',
+          detalle: r.detalle,
+        };
+      }
+      for (const [id, g] of Object.entries(estado.ajustes)) {
+        if (g.clase !== 'registro') hechos.push(id);
+      }
+    }
+
+    return { ok: true, hechos, omitidos: [], ignorados, requiereReinicioExplorador: tocaHkcu };
+  }
+
+  /** Reinicia el Explorador (para que los cambios de HKCU se vean). Nunca automático. */
+  reiniciarExplorador(): Promise<ResultadoEscritura> {
+    return this.d.reiniciarExplorador();
+  }
+}

@@ -16,7 +16,7 @@ import type {
   ResultadoFinalizarElevado,
 } from './inspeccionProcesosWin';
 import type { DiagnosticoWsl, DistroWslInstalable } from './wslGuiadoWin';
-import type { ResultadoPasosElevados } from './pasosElevadosWin';
+import type { PasoElevado, ResultadoPasosElevados } from './pasosElevadosWin';
 import type { EntornoVirtualizado } from './virtualizacionWin';
 import type { LanzadorOculto } from './lanzarOculto';
 import type { InfoEquipo } from '../equipo/tipos';
@@ -780,6 +780,16 @@ export interface UnidadDisco {
   libre: number | null;
 }
 
+/** Optimizar Windows: tipos de registro que la herramienta sabe guardar y restaurar. */
+export type TipoRegistro = 'REG_DWORD' | 'REG_SZ';
+/** Valor leído del registro, o ausente. */
+export type LecturaRegistro =
+  { ausente: true } | { ausente?: false; tipo: TipoRegistro; dato: string };
+/** Estado de inicio de un servicio (los cuatro válidos de Windows). */
+export type InicioServicio = 'Automatico' | 'AutomaticoRetrasado' | 'Manual' | 'Deshabilitado';
+/** Inicio leído de un servicio, o ausente (no instalado). */
+export type LecturaServicio = InicioServicio | 'ausente';
+
 export interface Plataforma extends Partial<CapacidadesPlataforma> {
   rutaHosts(): string;
   escribirComoAdmin(
@@ -866,6 +876,26 @@ export interface Plataforma extends Partial<CapacidadesPlataforma> {
    * atributos, nunca descarga. null si no se puede saber en este sistema.
    */
   detectorSoloNube?(): Promise<((ruta: string) => boolean) | null>;
+  // --- Optimizar Windows (ronda 1.0.2) ---
+  /** Lee un valor de HKCU (sin elevar). Ausente si no existe. */
+  optLeerRegistro?(ruta: string, nombre: string): Promise<LecturaRegistro>;
+  /** Escribe un valor de HKCU (sin elevar), conservando el tipo. */
+  optEscribirRegistro?(
+    ruta: string,
+    nombre: string,
+    tipo: TipoRegistro,
+    dato: string,
+  ): Promise<ResultadoEscritura>;
+  /** Borra un valor de HKCU (sin elevar). */
+  optBorrarRegistro?(ruta: string, nombre: string): Promise<ResultadoEscritura>;
+  /** Inicio actual de los servicios dados (solo lectura, sin elevar). */
+  optLeerServicios?(nombres: readonly string[]): Promise<Record<string, LecturaServicio>>;
+  /** Plan de energía activo y GUIDs disponibles (`powercfg`, solo lectura). */
+  optPlanesEnergia?(): Promise<{ activo: string; guids: string[] }>;
+  /** Corre los pasos elevados del optimizador (servicios/energía) con UN solo UAC. */
+  optAplicarElevado?(pasos: PasoElevado[]): Promise<ResultadoEscritura>;
+  /** Reinicia el Explorador para que los cambios de HKCU se vean (nunca automático). */
+  reiniciarExplorador?(): Promise<ResultadoEscritura>;
 }
 
 /** Carpeta sincronizada que se detectó (copias de seguridad, G3d). */

@@ -115,6 +115,7 @@ export const r28Hi: TextosR28 = {
     'wireguard.descarga_fallida': 'WireGuard इंस्टॉलर डाउनलोड नहीं हो सका।',
     'wireguard.instalador_sha': 'डाउनलोड किया गया इंस्टॉलर तय हैश से मेल नहीं खाता; इंस्टॉल नहीं किया गया।',
     'wireguard.instalador_firma': 'इंस्टॉलर का हस्ताक्षर मान्य नहीं है; इंस्टॉल नहीं किया गया।',
+    'optimizar.ajuste_desconocido': 'वह ऑप्टिमाइज़ेशन सेटिंग पहचानी नहीं गई।',
   },
   ficha: {
     nombre: 'WireGuard (VPN)',

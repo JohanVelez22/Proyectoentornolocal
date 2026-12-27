@@ -111,6 +111,7 @@ import { prepararRevision } from './revisionElectron';
 import { prepararCapturaAuditoria } from './capturaAuditoriaElectron';
 import { prepararRecorridos } from './recorridosElectron';
 import { prepararWireguard } from './wireguardElectron';
+import { prepararOptimizar } from './optimizarElectron';
 import { prepararTransferencias } from './transferenciasElectron';
 import { prepararRecursosRed } from './recursosRedElectron';
 import { prepararDatosReales } from './datosRealesElectron';
@@ -1209,6 +1210,10 @@ if (errorCarpetaDatos !== null) {
       ventana: () => ventana,
     });
     prepararWireguard(n, {
+      textos: () => textosMain(idioma),
+      ventana: () => ventana,
+    });
+    prepararOptimizar(n, {
       textos: () => textosMain(idioma),
       ventana: () => ventana,
     });

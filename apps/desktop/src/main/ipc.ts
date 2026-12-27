@@ -5564,6 +5564,11 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'wireguard.borrar': (n, _s, nombre) => n.wireguard.borrar(textoAcotado(nombre, 1, 32, 'nombre')),
   'wireguard.instalar': (n) => n.wireguardInstalador.instalar(),
   'wireguard.programaInstalado': (n) => n.wireguardInstalador.programaInstalado(),
+  'optimizar.vistaPrevia': (n) => n.optimizacion.vistaPrevia(),
+  'optimizar.aplicar': (n, _s, ids) =>
+    n.optimizacion.aplicar(Array.isArray(ids) ? ids.filter((x) => typeof x === 'string') : []),
+  'optimizar.deshacer': (n) => n.optimizacion.deshacer(),
+  'optimizar.reiniciarExplorador': (n) => n.optimizacion.reiniciarExplorador(),
   // ---- Gestor de archivos local (ronda 1.0.2): panel izquierdo del gestor de dos paneles ----
   // Navega el disco del usuario; borra SIEMPRE a la papelera. El núcleo revalida rutas y nombres.
   'archivosLocales.unidades': (n) => n.archivosLocales.unidades(),

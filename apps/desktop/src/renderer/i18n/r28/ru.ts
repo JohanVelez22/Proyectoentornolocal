@@ -118,6 +118,7 @@ export const r28Ru: TextosR28 = {
     'wireguard.instalador_sha':
       'Загруженный установщик не совпадает с закреплённым хэшем; не установлен.',
     'wireguard.instalador_firma': 'Подпись установщика недействительна; не установлен.',
+    'optimizar.ajuste_desconocido': 'Эта настройка оптимизации не распознана.',
   },
   ficha: {
     nombre: 'WireGuard (VPN)',

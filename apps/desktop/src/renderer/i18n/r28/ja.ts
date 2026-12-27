@@ -117,6 +117,7 @@ export const r28Ja: TextosR28 = {
     'wireguard.instalador_sha':
       'ダウンロードしたインストーラーが固定ハッシュと一致しません。インストールしていません。',
     'wireguard.instalador_firma': 'インストーラーの署名が無効です。インストールしていません。',
+    'optimizar.ajuste_desconocido': 'その最適化設定は認識されません。',
   },
   ficha: {
     nombre: 'WireGuard（VPN）',

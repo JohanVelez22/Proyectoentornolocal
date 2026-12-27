@@ -109,6 +109,7 @@ export const r28Zh: TextosR28 = {
     'wireguard.descarga_fallida': '无法下载 WireGuard 安装程序。',
     'wireguard.instalador_sha': '下载的安装程序与固定的哈希值不符；未安装。',
     'wireguard.instalador_firma': '安装程序的签名无效；未安装。',
+    'optimizar.ajuste_desconocido': '无法识别该优化设置。',
   },
   ficha: {
     nombre: 'WireGuard（VPN）',

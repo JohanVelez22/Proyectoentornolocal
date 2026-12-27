@@ -118,6 +118,7 @@ export const r28Id: TextosR28 = {
     'wireguard.instalador_sha':
       'Pemasang yang diunduh tidak cocok dengan hash yang dipatok; tidak dipasang.',
     'wireguard.instalador_firma': 'Tanda tangan pemasang tidak valid; tidak dipasang.',
+    'optimizar.ajuste_desconocido': 'Pengaturan optimalisasi itu tidak dikenali.',
   },
   ficha: {
     nombre: 'WireGuard (VPN)',

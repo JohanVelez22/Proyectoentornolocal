@@ -117,6 +117,7 @@ export const r28Uk: TextosR28 = {
     'wireguard.instalador_sha':
       'Завантажений інсталятор не збігається із закріпленим хешем; не встановлено.',
     'wireguard.instalador_firma': 'Підпис інсталятора недійсний; не встановлено.',
+    'optimizar.ajuste_desconocido': 'Це налаштування оптимізації не розпізнано.',
   },
   ficha: {
     nombre: 'WireGuard (VPN)',

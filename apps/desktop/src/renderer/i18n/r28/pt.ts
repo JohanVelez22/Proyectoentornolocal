@@ -118,6 +118,7 @@ export const r28Pt: TextosR28 = {
     'wireguard.instalador_sha':
       'O instalador baixado não coincide com o hash fixado; não foi instalado.',
     'wireguard.instalador_firma': 'A assinatura do instalador não é válida; não foi instalado.',
+    'optimizar.ajuste_desconocido': 'Esse ajuste de otimização não é reconhecido.',
   },
   ficha: {
     nombre: 'WireGuard (VPN)',

@@ -118,6 +118,7 @@ export const r28Tr: TextosR28 = {
     'wireguard.descarga_fallida': 'WireGuard kurulum dosyası indirilemedi.',
     'wireguard.instalador_sha': 'İndirilen kurulum dosyası sabit karmayla eşleşmiyor; kurulmadı.',
     'wireguard.instalador_firma': 'Kurulum dosyasının imzası geçerli değil; kurulmadı.',
+    'optimizar.ajuste_desconocido': 'Bu optimizasyon ayarı tanınmıyor.',
   },
   ficha: {
     nombre: 'WireGuard (VPN)',

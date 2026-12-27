@@ -279,7 +279,17 @@ import type {
   UnidadDisco,
   UsoProceso,
   ContadorDisco,
+  LecturaRegistro,
+  LecturaServicio,
+  TipoRegistro,
 } from './tipos';
+import {
+  analizarPlanesEnergia,
+  analizarRegQuery,
+  analizarServicios,
+  validarDatoReg,
+  validarRutaReg,
+} from './optimizarRegistroWin';
 import { permisoAceptado, type MotivoPermiso } from './permisoAdmin';
 
 export const ejecutorPorDefecto: Ejecutor = (cmd, args, opts) =>
@@ -2787,5 +2797,105 @@ export class PlataformaWindows implements PlataformaCompleta {
       // se usa la ruta de siempre
     }
     return path.win32.join(process.env.USERPROFILE ?? homedir(), 'Documents');
+  }
+
+  // --- Optimizar Windows (ronda 1.0.2) ---
+  async optLeerRegistro(ruta: string, nombre: string): Promise<LecturaRegistro> {
+    validarRutaReg(ruta, nombre);
+    const reg = rutaSistema32(this.entorno, 'reg.exe');
+    try {
+      const r = await this.ejecutar(reg, ['query', ruta, '/v', nombre], { timeoutMs: 15_000 });
+      if (r.codigo !== 0) return { ausente: true };
+      return analizarRegQuery(r.stdout, nombre);
+    } catch {
+      return { ausente: true };
+    }
+  }
+
+  async optEscribirRegistro(
+    ruta: string,
+    nombre: string,
+    tipo: TipoRegistro,
+    dato: string,
+  ): Promise<ResultadoEscritura> {
+    validarRutaReg(ruta, nombre);
+    validarDatoReg(tipo, dato);
+    const reg = rutaSistema32(this.entorno, 'reg.exe');
+    try {
+      const r = await this.ejecutar(
+        reg,
+        ['add', ruta, '/v', nombre, '/t', tipo, '/d', dato, '/f'],
+        {
+          timeoutMs: 15_000,
+        },
+      );
+      return r.codigo === 0
+        ? { ok: true }
+        : {
+            ok: false,
+            motivo: 'error',
+            detalle: r.stderr.trim() || `reg add salió con ${r.codigo}`,
+          };
+    } catch (e) {
+      return { ok: false, motivo: 'error', detalle: e instanceof Error ? e.message : String(e) };
+    }
+  }
+
+  async optBorrarRegistro(ruta: string, nombre: string): Promise<ResultadoEscritura> {
+    validarRutaReg(ruta, nombre);
+    const reg = rutaSistema32(this.entorno, 'reg.exe');
+    try {
+      // Si el valor ya no existe, `reg delete` sale con código ≠ 0; se considera hecho igualmente.
+      await this.ejecutar(reg, ['delete', ruta, '/v', nombre, '/f'], { timeoutMs: 15_000 });
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, motivo: 'error', detalle: e instanceof Error ? e.message : String(e) };
+    }
+  }
+
+  async optLeerServicios(nombres: readonly string[]): Promise<Record<string, LecturaServicio>> {
+    const seguros = nombres.filter((n) => /^[A-Za-z0-9._-]{1,64}$/.test(n));
+    if (seguros.length === 0) return analizarServicios('', nombres);
+    const lista = seguros.join(',');
+    const guion = `Get-Service -Name ${lista} -ErrorAction SilentlyContinue | ForEach-Object { '{0}|{1}' -f $_.Name, $_.StartType }`;
+    try {
+      const r = await this.ejecutar(
+        rutaPowerShell(this.entorno),
+        ['-NoProfile', '-Command', guion],
+        { timeoutMs: 20_000 },
+      );
+      return analizarServicios(r.stdout, nombres);
+    } catch {
+      return analizarServicios('', nombres);
+    }
+  }
+
+  async optPlanesEnergia(): Promise<{ activo: string; guids: string[] }> {
+    try {
+      const r = await this.ejecutar(rutaSistema32(this.entorno, 'powercfg.exe'), ['/list'], {
+        timeoutMs: 15_000,
+      });
+      return analizarPlanesEnergia(r.stdout);
+    } catch {
+      return { activo: '', guids: [] };
+    }
+  }
+
+  async optAplicarElevado(pasos: PasoElevado[]): Promise<ResultadoEscritura> {
+    const r = await this.elevarPasos(pasos, 20 * 60_000);
+    return r.resultado;
+  }
+
+  async reiniciarExplorador(): Promise<ResultadoEscritura> {
+    const guion =
+      'Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 500; if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer.exe }';
+    try {
+      await this.ejecutar(rutaPowerShell(this.entorno), ['-NoProfile', '-Command', guion], {
+        timeoutMs: 20_000,
+      });
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, motivo: 'error', detalle: e instanceof Error ? e.message : String(e) };
+    }
   }
 }

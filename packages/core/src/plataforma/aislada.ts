@@ -31,6 +31,10 @@ export const BLOQUEOS_AISLADO = [
   'limpiarEntradaRustup',
   'firefoxActivar',
   'finalizarProcesoElevado',
+  'optEscribirRegistro',
+  'optBorrarRegistro',
+  'optAplicarElevado',
+  'reiniciarExplorador',
 ] as const;
 
 /**
@@ -70,6 +74,13 @@ export function aislarPlataforma<T extends object>(
     wireguardActivar: negado('wireguardActivar'),
     wireguardDesactivar: negado('wireguardDesactivar'),
     wireguardInstalar: negado('wireguardInstalar'),
+    // Optimizar Windows: escribir el registro real, los servicios/energía (UAC) y reiniciar el
+    // Explorador cambian el equipo, no la carpeta de prueba. La LECTURA (registro/servicios/energía)
+    // sí pasa, para poder ver el estado.
+    optEscribirRegistro: negado('optEscribirRegistro'),
+    optBorrarRegistro: negado('optBorrarRegistro'),
+    optAplicarElevado: negado('optAplicarElevado'),
+    reiniciarExplorador: negado('reiniciarExplorador'),
     // Elevarían un UAC real, cambiarían la edición o reiniciarían el equipo: con datos de prueba nunca.
     instalarWsl: negadoPasos('instalarWsl'),
     activarWindowsSandbox: negadoPasos('activarWindowsSandbox'),
