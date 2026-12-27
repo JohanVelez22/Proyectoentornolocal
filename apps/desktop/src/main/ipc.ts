@@ -5566,8 +5566,10 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'wireguard.programaInstalado': (n) => n.wireguardInstalador.programaInstalado(),
   'optimizar.vistaPrevia': (n) => n.optimizacion.vistaPrevia(),
   'optimizar.pendiente': (n) => n.optimizacion.idsGuardados(),
-  'optimizar.aplicar': (n, _s, ids) =>
-    n.optimizacion.aplicar(Array.isArray(ids) ? ids.filter((x) => typeof x === 'string') : []),
+  'optimizar.aplicar': (n, _s, ids, crearPunto) =>
+    n.optimizacion.aplicar(Array.isArray(ids) ? ids.filter((x) => typeof x === 'string') : [], {
+      crearPunto: crearPunto === true,
+    }),
   'optimizar.deshacer': (n) => n.optimizacion.deshacer(),
   'optimizar.reiniciarExplorador': (n) => n.optimizacion.reiniciarExplorador(),
   // ---- Gestor de archivos local (ronda 1.0.2): panel izquierdo del gestor de dos paneles ----

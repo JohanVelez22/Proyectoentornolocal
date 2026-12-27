@@ -409,7 +409,13 @@ export interface ResultadoOptimizacion {
   ignorados: string[];
   /** `true` si cambió algún valor de HKCU (pedir «Reiniciar Explorador»). */
   requiereReinicioExplorador: boolean;
-  motivo?: 'cancelado' | 'denegado' | 'error';
+  motivo?: 'cancelado' | 'denegado' | 'error' | 'punto';
+  /**
+   * Solo con `motivo === 'punto'`: por qué no se creó el punto de restauración, para que la interfaz
+   * ofrezca «Aplicar sin punto» / «Cancelar» (o «aplicar usándolo» si ya hay uno reciente). No se
+   * aplicó NADA todavía.
+   */
+  punto?: 'reciente' | 'proteccion-apagada' | 'fallo';
   detalle?: string;
 }
 
@@ -440,6 +446,13 @@ export interface DepsOptimizacion {
   /** Corre los pasos elevados (servicios/energía) con UN solo UAC. */
   aplicarElevado(pasos: PasoElevado[]): Promise<ResultadoEscritura>;
   reiniciarExplorador(): Promise<ResultadoEscritura>;
+  /**
+   * Crea un punto de restauración (elevación propia: OTRO UAC antes del de los cambios). Reutiliza la
+   * maquinaria ya revisada de edición Pro. `ok` → se creó; `motivo: 'cancelado'` → la persona cerró el
+   * UAC; `detalle: 'punto-reciente'` → Windows no creó uno nuevo porque ya hay uno de las últimas 24 h;
+   * `detalle: 'proteccion-sistema'` → la Protección del sistema está apagada.
+   */
+  crearPunto(): Promise<ResultadoEscritura>;
   guardarEstado(estado: EstadoOptimizacion): Promise<void>;
   cargarEstadoReciente(): Promise<EstadoOptimizacion | null>;
   ahora(): number;
@@ -449,6 +462,10 @@ export interface DepsOptimizacion {
 export interface DatosConfirmarOptimizar {
   ids: string[];
   adminIds: string[];
+  /** Qué se confirma, para que el diálogo nativo cambie el texto (aplicar o deshacer). */
+  accion: 'aplicar' | 'deshacer';
+  /** Solo en «aplicar»: si además se creará un punto de restauración (un UAC previo aparte). */
+  crearPunto: boolean;
 }
 
 type Confirmador = (datos: DatosConfirmarOptimizar) => Promise<boolean>;
@@ -512,7 +529,10 @@ export class ServicioOptimizacion {
   }
 
   /** Aplica los ajustes elegidos (por ID). Guarda el estado previo y pide confirmación nativa. */
-  async aplicar(ids: readonly string[]): Promise<ResultadoOptimizacion> {
+  async aplicar(
+    ids: readonly string[],
+    opciones: { crearPunto?: boolean } = {},
+  ): Promise<ResultadoOptimizacion> {
     const vacio = (motivo: ResultadoOptimizacion['motivo']): ResultadoOptimizacion => ({
       ok: false,
       hechos: [],
@@ -584,8 +604,25 @@ export class ServicioOptimizacion {
     // Sin confirmador, FALLA CERRADO.
     if (!this.confirmador) return vacio('denegado');
     const adminIds = cambiar.filter((id) => ajustePorId(id).necesitaAdmin);
-    const ok = await this.confirmador({ ids: cambiar, adminIds });
+    const crearPunto = opciones.crearPunto === true;
+    const ok = await this.confirmador({ ids: cambiar, adminIds, accion: 'aplicar', crearPunto });
     if (!ok) return vacio('cancelado');
+
+    // Punto de restauración ANTES de tocar nada (su propio UAC). Si no se crea, no se aplica nada:
+    // la interfaz decide entre «Aplicar sin punto» (vuelve a llamar con crearPunto:false) o «Cancelar».
+    if (crearPunto) {
+      const p = await this.d.crearPunto();
+      if (!p.ok) {
+        if (p.motivo === 'cancelado') return vacio('cancelado');
+        const punto =
+          p.detalle === 'punto-reciente'
+            ? 'reciente'
+            : p.detalle === 'proteccion-sistema'
+              ? 'proteccion-apagada'
+              : 'fallo';
+        return { ...vacio('punto'), punto };
+      }
+    }
 
     await this.d.guardarEstado(estado);
 
@@ -656,6 +693,28 @@ export class ServicioOptimizacion {
         requiereReinicioExplorador: false,
       };
     }
+
+    // Confirmación nativa, en paridad con «Aplicar»: sin confirmador, FALLA CERRADO. «Deshacer» no
+    // crea punto (restaura el estado guardado), así que crearPunto va en false.
+    const paraConfirmar = Object.keys(estado.ajustes).filter((id) => ajustePorIdOpcional(id));
+    const cerrado = (motivo: ResultadoOptimizacion['motivo']): ResultadoOptimizacion => ({
+      ok: false,
+      hechos: [],
+      omitidos: [],
+      ignorados: [],
+      requiereReinicioExplorador: false,
+      motivo,
+    });
+    if (!this.confirmador) return cerrado('denegado');
+    const adminDeshacer = paraConfirmar.filter((id) => !!ajustePorIdOpcional(id)?.necesitaAdmin);
+    const okDeshacer = await this.confirmador({
+      ids: paraConfirmar,
+      adminIds: adminDeshacer,
+      accion: 'deshacer',
+      crearPunto: false,
+    });
+    if (!okDeshacer) return cerrado('cancelado');
+
     const energia = await this.d.planesEnergia();
     const disponibles = energia.guids.map((g) => g.toLowerCase());
     const ignorados: string[] = [];

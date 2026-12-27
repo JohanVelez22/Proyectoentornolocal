@@ -1273,9 +1273,9 @@ export class PlataformaWindows implements PlataformaCompleta {
   }
 
   /** Punto de restauración con `Checkpoint-Computer`, elevado (un UAC). */
-  async crearPuntoRestauracion(): Promise<ResultadoEscritura> {
+  async crearPuntoRestauracion(descripcion?: string): Promise<ResultadoEscritura> {
     const r = await this.enColaConPermiso('sistema', () =>
-      this.elevarAhora(scriptPuntoRestauracion(), 5 * 60_000),
+      this.elevarAhora(scriptPuntoRestauracion(descripcion), 5 * 60_000),
     );
     if (r.ok || r.motivo !== 'error') return r;
     const codigo = /^código (\d+)$/.exec(r.detalle ?? '')?.[1];

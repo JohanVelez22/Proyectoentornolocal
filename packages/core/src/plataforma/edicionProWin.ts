@@ -42,6 +42,9 @@ export function detalleSalidaPunto(codigo: number): DetallePuntoRestauracion | n
 /** Descripción fija del punto de restauración (sin texto de la ventana). */
 export const DESCRIPCION_PUNTO = 'WolfCore Dev: antes de cambiar a Windows Pro';
 
+/** Descripción fija del punto de restauración del optimizador (otro literal cerrado, nunca de la UI). */
+export const DESCRIPCION_PUNTO_OPTIMIZAR = 'WolfCore Dev: antes de optimizar Windows';
+
 const CLAVE_RESTAURACION = String.raw`HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore`;
 /** Directiva de grupo que apaga Restaurar sistema (`DisableSR` = 1). */
 const CLAVE_DIRECTIVA_RESTAURACION = String.raw`HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\SystemRestore`;
@@ -54,7 +57,7 @@ const CLAVE_DIRECTIVA_RESTAURACION = String.raw`HKLM:\SOFTWARE\Policies\Microsof
  * directiva `DisableSR`), con 42 si el número de secuencia no subió y con 43 ante cualquier otro
  * error.
  */
-export function scriptPuntoRestauracion(): string {
+export function scriptPuntoRestauracion(descripcion: string = DESCRIPCION_PUNTO): string {
   return [
     "$ErrorActionPreference = 'Stop'",
     // Con un PSModulePath heredado de PowerShell 7, Windows PowerShell no cargaba el módulo.
@@ -73,7 +76,7 @@ export function scriptPuntoRestauracion(): string {
     `  $i = (Get-ItemProperty -Path ${literalPowerShell(CLAVE_RESTAURACION)} -Name 'RPSessionInterval' -ErrorAction SilentlyContinue).RPSessionInterval`,
     `  if ($null -ne $i -and $i -eq 0) { exit ${SALIDA_PUNTO_RESTAURACION.apagada} }`,
     '  $antes = Get-SecuenciaMaxima',
-    `  Checkpoint-Computer -Description ${literalPowerShell(DESCRIPCION_PUNTO)} -RestorePointType 'MODIFY_SETTINGS' -WarningAction SilentlyContinue`,
+    `  Checkpoint-Computer -Description ${literalPowerShell(descripcion)} -RestorePointType 'MODIFY_SETTINGS' -WarningAction SilentlyContinue`,
     '  $despues = Get-SecuenciaMaxima',
     `  if ($despues -le $antes) { exit ${SALIDA_PUNTO_RESTAURACION.reciente} }`,
     `} catch { exit ${SALIDA_PUNTO_RESTAURACION.fallo} }`,

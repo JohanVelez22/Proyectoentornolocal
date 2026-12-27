@@ -495,8 +495,11 @@ export interface CapacidadesPlataforma {
    * queda sin activar), con elevación (UN UAC). SOLO tras la confirmación firme de la persona.
    */
   cambiarEdicionAPro(): Promise<ResultadoPasosElevados>;
-  /** Punto de restauración (`Checkpoint-Computer`) con elevación; falla si la protección está apagada. */
-  crearPuntoRestauracion(): Promise<ResultadoEscritura>;
+  /**
+   * Punto de restauración (`Checkpoint-Computer`) con elevación; falla si la protección está apagada.
+   * `descripcion` es un literal fijo de un conjunto cerrado (nunca texto de la interfaz).
+   */
+  crearPuntoRestauracion(descripcion?: string): Promise<ResultadoEscritura>;
   /** Protección del sistema (puntos de restauración): solo lectura, sin administrador. */
   proteccionSistema(): Promise<ProteccionSistema>;
   /** Abre «Protección del sistema» (`SystemPropertiesProtection.exe` de System32). Sin elevar; false si no se pudo. */

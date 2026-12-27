@@ -11,6 +11,7 @@ import {
   stat,
   writeFile,
 } from 'node:fs/promises';
+import { DESCRIPCION_PUNTO_OPTIMIZAR } from './plataforma/edicionProWin';
 import { NOMBRE_EXE } from './plataforma/lanzadorWin';
 import path from 'node:path';
 import {
@@ -1576,6 +1577,7 @@ export class Nucleo {
         this.plataforma.optAplicarElevado?.(pasos) ?? Promise.resolve(soloWindows()),
       reiniciarExplorador: () =>
         this.plataforma.reiniciarExplorador?.() ?? Promise.resolve(soloWindows()),
+      crearPunto: () => this.plataforma.crearPuntoRestauracion(DESCRIPCION_PUNTO_OPTIMIZAR),
       guardarEstado: async (e) => {
         const dir = this.rutas.optimizacionDir();
         await mkdir(dir, { recursive: true });

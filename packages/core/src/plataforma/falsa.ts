@@ -761,6 +761,7 @@ export class PlataformaFalsa implements PlataformaCompleta {
   resultadoCambiarAPro: ResultadoPasosElevados['resultado'] | null = null;
   puntoRestauracionLlamadas = 0;
   resultadoPuntoRestauracion: ResultadoEscritura | null = null;
+  ultimaDescripcionPunto: string | undefined = undefined;
   reinicioPedidos = 0;
   cancelarReinicioPedidos = 0;
 
@@ -817,8 +818,9 @@ export class PlataformaFalsa implements PlataformaCompleta {
     return this.resultadoAbrirProteccion;
   }
 
-  async crearPuntoRestauracion(): Promise<ResultadoEscritura> {
+  async crearPuntoRestauracion(descripcion?: string): Promise<ResultadoEscritura> {
     this.puntoRestauracionLlamadas++;
+    this.ultimaDescripcionPunto = descripcion;
     if (this.uacCancelado) return { ok: false, motivo: 'cancelado' };
     return this.resultadoPuntoRestauracion ?? { ok: true };
   }

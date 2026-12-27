@@ -36,12 +36,18 @@ export function prepararOptimizar(
       })
       .join('\n');
     const admin = d.adminIds.length > 0 ? `\n\n${t.optConfirmarAdmin}` : '';
+    const esDeshacer = d.accion === 'deshacer';
+    const titulo = esDeshacer ? t.optDeshacerTitulo : t.optConfirmarTitulo;
+    const mensaje = esDeshacer ? t.optDeshacerMensaje : t.optConfirmarMensaje;
+    // Solo al aplicar con punto: avisa de que habrá DOS avisos de permiso (punto + cambios).
+    const punto = !esDeshacer && d.crearPunto ? `\n\n${t.optConfirmarPunto}` : '';
+    const permitir = esDeshacer ? t.optDeshacerPermitir : t.optConfirmarPermitir;
     const opciones: Electron.MessageBoxOptions = {
       type: 'warning',
-      title: t.optConfirmarTitulo,
-      message: t.optConfirmarTitulo,
-      detail: `${t.optConfirmarMensaje}\n\n${lista}${admin}`,
-      buttons: [t.optConfirmarPermitir, t.cancelar],
+      title: titulo,
+      message: titulo,
+      detail: `${mensaje}\n\n${lista}${admin}${punto}`,
+      buttons: [permitir, t.cancelar],
       defaultId: 1,
       cancelId: 1,
       noLink: true,

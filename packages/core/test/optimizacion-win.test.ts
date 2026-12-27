@@ -10,6 +10,7 @@ import {
   validarRegistroGuardado,
   validarInicioGuardado,
   inicioASc,
+  type DatosConfirmarOptimizar,
   type DepsOptimizacion,
   type EstadoOptimizacion,
   type LecturaRegistro,
@@ -27,6 +28,7 @@ function dobles(init?: {
   planActivo?: string;
   planes?: string[];
   elevadoOk?: boolean;
+  punto?: ResultadoEscritura;
 }) {
   const registro = new Map<string, { tipo: 'REG_DWORD' | 'REG_SZ'; dato: string }>(
     Object.entries(init?.registro ?? {}),
@@ -37,6 +39,7 @@ function dobles(init?: {
   const borrados: string[] = [];
   let estadoGuardado: EstadoOptimizacion | null = null;
   let reinicios = 0;
+  let puntoLlamado = 0;
   const ok: ResultadoEscritura = { ok: true };
   const deps: DepsOptimizacion = {
     async leerRegistro(ruta, nombre): Promise<LecturaRegistro> {
@@ -72,6 +75,10 @@ function dobles(init?: {
       reinicios++;
       return ok;
     },
+    async crearPunto() {
+      puntoLlamado++;
+      return init?.punto ?? ok;
+    },
     async guardarEstado(e) {
       estadoGuardado = e;
     },
@@ -93,6 +100,9 @@ function dobles(init?: {
     },
     get reinicios() {
       return reinicios;
+    },
+    get puntoLlamado() {
+      return puntoLlamado;
     },
   };
 }
@@ -293,6 +303,112 @@ describe('ServicioOptimizacion.aplicar', () => {
   });
 });
 
+describe('ServicioOptimizacion.aplicar — punto de restauración', () => {
+  it('con crearPunto crea el punto ANTES de aplicar y confirma con los datos correctos', async () => {
+    const h = dobles();
+    const s = new ServicioOptimizacion(h.deps);
+    let visto: DatosConfirmarOptimizar | null = null;
+    s.fijarConfirmador(async (d) => {
+      visto = d;
+      return true;
+    });
+    const r = await s.aplicar(['priv-advertising-id'], { crearPunto: true });
+    expect(r.ok).toBe(true);
+    expect(h.puntoLlamado).toBe(1);
+    expect(visto).toMatchObject({ accion: 'aplicar', crearPunto: true });
+    expect(h.escritos).toHaveLength(1);
+  });
+
+  it('sin crearPunto no crea ningún punto', async () => {
+    const h = dobles();
+    const s = new ServicioOptimizacion(h.deps);
+    s.fijarConfirmador(async () => true);
+    const r = await s.aplicar(['priv-advertising-id']);
+    expect(r.ok).toBe(true);
+    expect(h.puntoLlamado).toBe(0);
+  });
+
+  it('punto reciente (<24 h): no aplica nada y pide decidir', async () => {
+    const h = dobles({ punto: { ok: false, motivo: 'error', detalle: 'punto-reciente' } });
+    const s = new ServicioOptimizacion(h.deps);
+    s.fijarConfirmador(async () => true);
+    const r = await s.aplicar(['priv-advertising-id'], { crearPunto: true });
+    expect(r).toMatchObject({ ok: false, motivo: 'punto', punto: 'reciente' });
+    expect(h.escritos).toHaveLength(0);
+    expect(h.estado).toBeNull();
+  });
+
+  it('protección del sistema apagada: no aplica nada', async () => {
+    const h = dobles({ punto: { ok: false, motivo: 'error', detalle: 'proteccion-sistema' } });
+    const s = new ServicioOptimizacion(h.deps);
+    s.fijarConfirmador(async () => true);
+    const r = await s.aplicar(['priv-advertising-id'], { crearPunto: true });
+    expect(r).toMatchObject({ ok: false, motivo: 'punto', punto: 'proteccion-apagada' });
+    expect(h.escritos).toHaveLength(0);
+  });
+
+  it('fallo al crear el punto: no aplica nada', async () => {
+    const h = dobles({ punto: { ok: false, motivo: 'error', detalle: 'otro' } });
+    const s = new ServicioOptimizacion(h.deps);
+    s.fijarConfirmador(async () => true);
+    const r = await s.aplicar(['priv-advertising-id'], { crearPunto: true });
+    expect(r).toMatchObject({ ok: false, motivo: 'punto', punto: 'fallo' });
+    expect(h.escritos).toHaveLength(0);
+  });
+
+  it('UAC del punto cancelado: cancela todo, no aplica', async () => {
+    const h = dobles({ punto: { ok: false, motivo: 'cancelado' } });
+    const s = new ServicioOptimizacion(h.deps);
+    s.fijarConfirmador(async () => true);
+    const r = await s.aplicar(['priv-advertising-id'], { crearPunto: true });
+    expect(r.motivo).toBe('cancelado');
+    expect(h.escritos).toHaveLength(0);
+  });
+});
+
+describe('ServicioOptimizacion.deshacer', () => {
+  const estadoUnAjuste = (): EstadoOptimizacion => ({
+    version: 1,
+    fecha: 'x',
+    ajustes: {
+      'ui-animaciones': {
+        clase: 'registro',
+        valores: [
+          {
+            ruta: 'HKCU\\Control Panel\\Desktop\\WindowMetrics',
+            nombre: 'MinAnimate',
+            previo: { tipo: 'REG_SZ', dato: '1' },
+          },
+        ],
+      },
+    },
+  });
+
+  it('sin confirmador FALLA CERRADO y no restaura nada', async () => {
+    const h = dobles();
+    h.estado = estadoUnAjuste();
+    const s = new ServicioOptimizacion(h.deps);
+    const r = await s.deshacer();
+    expect(r.motivo).toBe('denegado');
+    expect(h.escritos).toHaveLength(0);
+  });
+
+  it('confirmador que dice no → cancelado, sin restaurar nada', async () => {
+    const h = dobles();
+    h.estado = estadoUnAjuste();
+    const s = new ServicioOptimizacion(h.deps);
+    let visto: DatosConfirmarOptimizar | null = null;
+    s.fijarConfirmador(async (d) => {
+      visto = d;
+      return false;
+    });
+    const r = await s.deshacer();
+    expect(r.motivo).toBe('cancelado');
+    expect(visto).toMatchObject({ accion: 'deshacer', crearPunto: false });
+    expect(h.escritos).toHaveLength(0);
+  });
+});
+
 describe('ServicioOptimizacion.deshacer', () => {
   it('restaura el valor previo con su tipo y borra lo que no existía', async () => {
     const h = dobles();
@@ -318,6 +434,7 @@ describe('ServicioOptimizacion.deshacer', () => {
       },
     };
     const s = new ServicioOptimizacion(h.deps);
+    s.fijarConfirmador(async () => true);
     const r = await s.deshacer();
     expect(r.ok).toBe(true);
     expect(h.escritos).toContainEqual({
@@ -356,6 +473,7 @@ describe('ServicioOptimizacion.deshacer', () => {
       },
     };
     const s = new ServicioOptimizacion(h.deps);
+    s.fijarConfirmador(async () => true);
     const r = await s.deshacer();
     expect(h.escritos).toHaveLength(0);
     expect(h.borrados).toHaveLength(0);
@@ -388,6 +506,7 @@ describe('ServicioOptimizacion.deshacer', () => {
       },
     };
     const s = new ServicioOptimizacion(h.deps);
+    s.fijarConfirmador(async () => true);
     const r = await s.deshacer();
     expect(r.ok).toBe(true);
     expect(r.ignorados).toContain('ajuste-inventado');
