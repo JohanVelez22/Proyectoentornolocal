@@ -86,6 +86,7 @@ const base = (id, nombre, carpeta, tipo, extra = {}) => ({
   reglasExtra: '',
   urlBaseVar: null,
   datosReales: false,
+  subdominios: { comodin: false, lista: [] },
   nota: '',
   https: true,
   redirigirHttps: true,
@@ -100,6 +101,7 @@ const base = (id, nombre, carpeta, tipo, extra = {}) => ({
 
 const SITIOS = [
   base('tienda-demo', 'Tienda demo', 'tienda-demo', 'laravel', {
+    subdominios: { comodin: true, lista: ['api', 'admin', 'panel'] },
     php: '8.4',
     urlBaseVar: 'APP_URL',
     git: { remoto: 'https://github.com/ejemplo/tienda-demo.git', rama: 'main' },

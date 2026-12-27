@@ -97,6 +97,45 @@ const abrirOptimizar = async (pag) => {
   await pag.waitForTimeout(600);
 };
 
+// ───────────────────── Let's Encrypt: certificados y aviso de vencimiento (/confianza) ─────────────────────
+// La vista Certificados ya toma CA/HTTPS/confianza de datos-demo.mjs; aquí solo los certificados ACME.
+const CERTS_LE = [
+  { id: 'tienda-demo.test', dominios: ['tienda-demo.test', 'www.tienda-demo.test'], emitido: '2026-10-02T09:00:00Z', caducidad: '2026-12-30T09:00:00Z', diasRestantes: 3, renovar: true },
+  { id: 'panel-demo.test', dominios: ['panel-demo.test'], emitido: '2026-11-10T09:00:00Z', caducidad: '2027-01-20T09:00:00Z', diasRestantes: 24, renovar: true },
+  { id: 'blog-demo.test', dominios: ['blog-demo.test'], emitido: '2026-12-05T09:00:00Z', caducidad: '2027-03-05T09:00:00Z', diasRestantes: 68, renovar: false },
+];
+const datosLetsEncrypt = (idioma, claro) => ({
+  ...prefs(idioma, claro),
+  'acme.estado': null,
+  'acme.terminos': 'https://letsencrypt.org/repository/',
+  'acme.listar': CERTS_LE,
+});
+const abrirLetsEncrypt = async (pag) => {
+  await pag.waitForTimeout(800);
+  await pag.locator('[data-testid="lets-encrypt"]').scrollIntoViewIfNeeded();
+  await pag.waitForTimeout(500);
+};
+
+// ───────────────────── Dominios y subdominios del proyecto (/proyectos) ─────────────────────
+// Los dominios salen del propio sitio (ya en datos-demo.mjs: tienda-demo con comodín + api/admin/panel).
+const datosDominios = (idioma, claro) => ({
+  ...prefs(idioma, claro),
+  'git.estado': { rama: 'main', cambiosLocales: 0, adelante: 0, atras: 0, remoto: 'https://github.com/ejemplo/tienda-demo.git' },
+  'remotos.estado': { activo: false },
+});
+const abrirDominios = async (pag) => {
+  await pag.getByRole('button', { name: 'Detalles' }).last().click();
+  await pag.waitForTimeout(900);
+  const sec = pag.locator('.dominios').first();
+  await sec.scrollIntoViewIfNeeded();
+  await pag.waitForTimeout(300);
+  const toggle = sec.locator('button[aria-expanded]').first();
+  if (await toggle.count()) await toggle.click();
+  await pag.waitForTimeout(600);
+  await sec.scrollIntoViewIfNeeded();
+  await pag.waitForTimeout(300);
+};
+
 export const NOVEDADES = [
   {
     archivo: 'wireguard-oscuro',
@@ -123,5 +162,31 @@ export const NOVEDADES = [
     claro: true,
     datos: datosOptimizar('es', true),
     antes: abrirOptimizar,
+  },
+  {
+    archivo: 'lets-encrypt-oscuro',
+    ruta: '/certificados',
+    datos: datosLetsEncrypt('es', false),
+    antes: abrirLetsEncrypt,
+  },
+  {
+    archivo: 'lets-encrypt-claro',
+    ruta: '/certificados',
+    claro: true,
+    datos: datosLetsEncrypt('es', true),
+    antes: abrirLetsEncrypt,
+  },
+  {
+    archivo: 'dominios-oscuro',
+    ruta: '/proyectos',
+    datos: datosDominios('es', false),
+    antes: abrirDominios,
+  },
+  {
+    archivo: 'dominios-claro',
+    ruta: '/proyectos',
+    claro: true,
+    datos: datosDominios('es', true),
+    antes: abrirDominios,
   },
 ];
