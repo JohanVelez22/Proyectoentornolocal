@@ -110,6 +110,11 @@ export const r29Fr: TextosR29 = {
       'Désactive l’horodatage NTFS du «dernier accès» : Windows cesse d’écrire la date à chaque lecture d’un fichier.',
     ajUltimoAccesoRiesgo:
       'Sans risque en usage normal ; un outil de sauvegarde qui s’appuie sur cette date pourrait le remarquer.',
+    ajPolTelemetriaNombre: 'Télémétrie de Windows au minimum',
+    ajPolTelemetriaDetalle:
+      'Règle la stratégie de données de diagnostic sur «Requis» (le niveau de base, le minimum sous Windows 11 Pro). Elle ne la désactive pas : le niveau 0 est réservé aux éditions Enterprise et nuirait à la distribution des mises à jour.',
+    ajPolTelemetriaRiesgo:
+      'Aucun risque de sécurité ; ne désactive jamais les mises à jour. Comme c’est une stratégie, Paramètres affichera «Certains paramètres sont gérés par votre organisation».',
     ajEnergiaNombre: 'Mode « Performances élevées »',
     ajEnergiaDetalle:
       'Active le mode de gestion de l’alimentation « Performances élevées » pour éviter le bridage lors des compilations et dans les services.',

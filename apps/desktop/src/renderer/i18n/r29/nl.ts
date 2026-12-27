@@ -107,6 +107,11 @@ export const r29Nl: TextosR29 = {
       'Schakelt de NTFS-stempel «laatste toegang» uit: Windows schrijft de datum niet meer telkens als een bestand wordt gelezen.',
     ajUltimoAccesoRiesgo:
       'Geen risico bij normaal gebruik; een back-uptool dat op die datum vertrouwt, kan het merken.',
+    ajPolTelemetriaNombre: 'Windows-telemetrie tot het minimum',
+    ajPolTelemetriaDetalle:
+      'Zet het beleid voor diagnostische gegevens op «Vereist» (het basisniveau, het laagste in Windows 11 Pro). Schakelt het niet uit: niveau 0 is alleen voor Enterprise-edities en zou de levering van updates beïnvloeden.',
+    ajPolTelemetriaRiesgo:
+      'Geen beveiligingsrisico; schakelt updates nooit uit. Omdat het beleid is, toont Instellingen «Sommige instellingen worden beheerd door uw organisatie».',
     ajEnergiaNombre: 'Energiebeheerschema “Hoge prestaties”',
     ajEnergiaDetalle:
       'Activeert het energiebeheerschema “Hoge prestaties” om vertraging bij compilaties en services te voorkomen.',

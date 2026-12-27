@@ -104,6 +104,11 @@ export const r29Ja: TextosR29 = {
       'NTFS の「最終アクセス」記録を無効にします。ファイルを読むたびに日付を書き込まなくなります。',
     ajUltimoAccesoRiesgo:
       '通常利用ではリスクなし。その日付に頼るバックアップツールは影響を受ける場合があります。',
+    ajPolTelemetriaNombre: 'Windows のテレメトリを最小に',
+    ajPolTelemetriaDetalle:
+      '診断データのポリシーを「必須」（基本レベル。Windows 11 Pro での最小）に設定します。無効化はしません。レベル 0 は Enterprise 版専用で、更新プログラムの配信に影響します。',
+    ajPolTelemetriaRiesgo:
+      'セキュリティ上のリスクはなく、更新を止めることはありません。ポリシーのため、設定に「一部の設定は組織によって管理されています」と表示されます。',
     ajEnergiaNombre: '「高パフォーマンス」プラン',
     ajEnergiaDetalle:
       '「高パフォーマンス」電源プランを有効にして、ビルドやサービスでの速度低下を防ぎます。',

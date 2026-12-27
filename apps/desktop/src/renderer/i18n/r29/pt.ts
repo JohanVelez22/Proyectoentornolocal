@@ -107,6 +107,11 @@ export const r29Pt: TextosR29 = {
       'Desativa a marca de «último acesso» do NTFS: o Windows deixa de gravar a data sempre que um arquivo é lido.',
     ajUltimoAccesoRiesgo:
       'Sem risco no uso normal; uma ferramenta de backup que use essa data pode notar.',
+    ajPolTelemetriaNombre: 'Telemetria do Windows ao mínimo',
+    ajPolTelemetriaDetalle:
+      'Define a política de dados de diagnóstico como «Obrigatório» (o nível básico, o mínimo no Windows 11 Pro). Não a desliga: o nível 0 é só para edições Enterprise e afetaria a entrega de atualizações.',
+    ajPolTelemetriaRiesgo:
+      'Sem risco para a segurança; nunca desliga as atualizações. Por ser uma política, as Configurações mostrarão «Algumas definições são geridas pela sua organização».',
     ajEnergiaNombre: 'Plano «Alto desempenho»',
     ajEnergiaDetalle:
       'Ativa o plano de energia «Alto desempenho» para evitar a limitação em compilações e serviços.',

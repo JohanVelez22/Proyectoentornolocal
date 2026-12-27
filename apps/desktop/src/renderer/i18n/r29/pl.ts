@@ -106,6 +106,11 @@ export const r29Pl: TextosR29 = {
       'Wyłącza znacznik «ostatni dostęp» NTFS: Windows przestaje zapisywać datę przy każdym odczycie pliku.',
     ajUltimoAccesoRiesgo:
       'Bez ryzyka w normalnym użyciu; narzędzie kopii zapasowych oparte na tej dacie może to zauważyć.',
+    ajPolTelemetriaNombre: 'Telemetria Windows do minimum',
+    ajPolTelemetriaDetalle:
+      'Ustawia zasady danych diagnostycznych na «Wymagane» (poziom podstawowy, minimum w Windows 11 Pro). Nie wyłącza jej: poziom 0 jest tylko dla edycji Enterprise i wpłynąłby na dostarczanie aktualizacji.',
+    ajPolTelemetriaRiesgo:
+      'Bez ryzyka dla bezpieczeństwa; nigdy nie wyłącza aktualizacji. Ponieważ to zasada, Ustawienia pokażą «Niektórymi ustawieniami zarządza Twoja organizacja».',
     ajEnergiaNombre: 'Plan „Wysoka wydajność”',
     ajEnergiaDetalle:
       'Włącza plan zasilania „Wysoka wydajność”, aby uniknąć spowalniania kompilacji i usług.',

@@ -108,6 +108,11 @@ export const r29Tr: TextosR29 = {
       'NTFS «son erişim» damgasını kapatır: Windows, bir dosya her okunduğunda tarihi yazmayı bırakır.',
     ajUltimoAccesoRiesgo:
       'Normal kullanımda risk yok; bu tarihe dayanan bir yedekleme aracı bunu fark edebilir.',
+    ajPolTelemetriaNombre: 'Windows telemetrisi en aza',
+    ajPolTelemetriaDetalle:
+      'Tanılama verisi ilkesini «Gerekli» düzeyine (temel düzey, Windows 11 Pro’daki en düşük) ayarlar. Kapatmaz: 0 düzeyi yalnızca Enterprise sürümleri içindir ve güncelleştirme dağıtımını etkiler.',
+    ajPolTelemetriaRiesgo:
+      'Güvenlik riski yok; güncelleştirmeleri asla kapatmaz. Bir ilke olduğu için Ayarlar «Bazı ayarlar kuruluşunuz tarafından yönetiliyor» gösterir.',
     ajEnergiaNombre: '“Yüksek performans” planı',
     ajEnergiaDetalle:
       'Derlemelerde ve hizmetlerde yavaşlamayı önlemek için “Yüksek performans” güç planını etkinleştirir.',

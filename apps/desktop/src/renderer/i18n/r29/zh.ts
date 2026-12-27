@@ -93,6 +93,11 @@ export const r29Zh: TextosR29 = {
     ajUltimoAccesoNombre: 'NTFS 最后访问时间戳',
     ajUltimoAccesoDetalle: '关闭 NTFS 的「最后访问」时间戳：Windows 不再在每次读取文件时写入日期。',
     ajUltimoAccesoRiesgo: '正常使用无风险；依赖该日期的备份工具可能会受影响。',
+    ajPolTelemetriaNombre: '将 Windows 遥测降到最低',
+    ajPolTelemetriaDetalle:
+      '将诊断数据策略设为「必需」（基本级别，Windows 11 Pro 的最低级别）。并不关闭它：级别 0 仅适用于企业版，且会影响更新的分发。',
+    ajPolTelemetriaRiesgo:
+      '对安全无风险；绝不关闭更新。由于是策略，设置中会显示「某些设置由你的组织管理」。',
     ajEnergiaNombre: '“高性能”计划',
     ajEnergiaDetalle: '启用“高性能”电源计划，避免编译和服务运行时降频。',
     ajEnergiaRiesgo: '在笔记本电脑上会更耗电；可以切换回原来的计划。',

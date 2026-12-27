@@ -104,6 +104,11 @@ export const r29En: TextosR29 = {
       'Disables the NTFS «last access» stamp, so Windows stops writing the date every time a file is read.',
     ajUltimoAccesoRiesgo:
       'No risk for normal use; a backup tool that relies on that date might notice.',
+    ajPolTelemetriaNombre: 'Windows telemetry to the minimum',
+    ajPolTelemetriaDetalle:
+      'Sets the diagnostic-data policy to «Required» (the basic level, the lowest Windows 11 Pro allows). It does not switch it off: level 0 is for Enterprise editions only and would affect update delivery.',
+    ajPolTelemetriaRiesgo:
+      'No security risk; it never turns off updates. Being a policy, Settings will show «Some settings are managed by your organization».',
     ajEnergiaNombre: '“High performance” plan',
     ajEnergiaDetalle:
       'Activates the “High performance” power plan to avoid throttling in builds and services.',

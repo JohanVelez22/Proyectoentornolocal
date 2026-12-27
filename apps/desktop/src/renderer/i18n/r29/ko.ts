@@ -100,6 +100,11 @@ export const r29Ko: TextosR29 = {
       'NTFS의 «마지막 액세스» 기록을 끕니다. 파일을 읽을 때마다 날짜를 쓰지 않게 됩니다.',
     ajUltimoAccesoRiesgo:
       '일반 사용에는 위험 없음; 그 날짜에 의존하는 백업 도구는 영향을 받을 수 있습니다.',
+    ajPolTelemetriaNombre: 'Windows 원격 측정 최소화',
+    ajPolTelemetriaDetalle:
+      '진단 데이터 정책을 «필수»(기본 수준, Windows 11 Pro의 최소)로 설정합니다. 끄지는 않습니다: 수준 0은 Enterprise 에디션 전용이며 업데이트 제공에 영향을 줍니다.',
+    ajPolTelemetriaRiesgo:
+      '보안 위험 없음; 업데이트를 끄지 않습니다. 정책이므로 설정에 «일부 설정은 조직에서 관리합니다»가 표시됩니다.',
     ajEnergiaNombre: '“고성능” 전원 관리 옵션',
     ajEnergiaDetalle: '“고성능” 전원 관리 옵션을 켜서 빌드와 서비스의 속도 저하를 방지합니다.',
     ajEnergiaRiesgo: '노트북에서는 배터리를 더 많이 사용합니다. 이전 옵션으로 되돌릴 수 있습니다.',

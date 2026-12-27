@@ -17,6 +17,7 @@ import type {
 } from './inspeccionProcesosWin';
 import type { DiagnosticoWsl, DistroWslInstalable } from './wslGuiadoWin';
 import type { PasoElevado, ResultadoPasosElevados } from './pasosElevadosWin';
+import type { OpHklm } from './registroHklmWin';
 import type { EntornoVirtualizado } from './virtualizacionWin';
 import type { LanzadorOculto } from './lanzarOculto';
 import type { InfoEquipo } from '../equipo/tipos';
@@ -905,8 +906,10 @@ export interface Plataforma extends Partial<CapacidadesPlataforma> {
   optDiscoSistemaSsd?(): Promise<boolean>;
   /** Estado de un comando de sistema (p. ej. último acceso NTFS), SIN elevar. `null` si no se lee. */
   optEstadoComando?(comando: string): Promise<string | null>;
-  /** Corre los pasos elevados del optimizador (servicios/energía) con UN solo UAC. */
-  optAplicarElevado?(pasos: PasoElevado[]): Promise<ResultadoEscritura>;
+  /** Lee un valor de DIRECTIVA de HKLM (SIN elevar, vista de 64 bits). Ausente si no está o no se lee. */
+  optLeerRegistroHklm?(clave: string, nombre: string): Promise<LecturaRegistro>;
+  /** Corre el trabajo elevado del optimizador (pasos exe + escrituras HKLM) con UN solo UAC. */
+  optAplicarElevado?(plan: { pasos: PasoElevado[]; regops: OpHklm[] }): Promise<ResultadoEscritura>;
   /** Reinicia el Explorador para que los cambios de HKCU se vean (nunca automático). */
   reiniciarExplorador?(): Promise<ResultadoEscritura>;
 }

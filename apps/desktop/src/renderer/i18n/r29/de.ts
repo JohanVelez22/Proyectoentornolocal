@@ -108,6 +108,11 @@ export const r29De: TextosR29 = {
       'Deaktiviert den NTFS-Stempel «letzter Zugriff», sodass Windows das Datum nicht mehr bei jedem Lesen einer Datei schreibt.',
     ajUltimoAccesoRiesgo:
       'Kein Risiko im normalen Betrieb; ein Backup-Tool, das sich auf dieses Datum stützt, könnte es bemerken.',
+    ajPolTelemetriaNombre: 'Windows-Telemetrie auf das Minimum',
+    ajPolTelemetriaDetalle:
+      'Setzt die Richtlinie für Diagnosedaten auf «Erforderlich» (die Basisstufe, das Minimum unter Windows 11 Pro). Sie wird nicht abgeschaltet: Stufe 0 ist nur für Enterprise-Editionen und würde die Update-Auslieferung beeinträchtigen.',
+    ajPolTelemetriaRiesgo:
+      'Kein Sicherheitsrisiko; Updates werden nie abgeschaltet. Da es eine Richtlinie ist, zeigt die Einstellungen-App «Einige Einstellungen werden von Ihrer Organisation verwaltet».',
     ajEnergiaNombre: 'Energiesparplan „Höchstleistung“',
     ajEnergiaDetalle:
       'Aktiviert den Energiesparplan „Höchstleistung“, um eine Drosselung bei Kompiliervorgängen und Diensten zu vermeiden.',

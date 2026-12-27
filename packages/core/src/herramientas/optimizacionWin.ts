@@ -32,6 +32,7 @@ import {
   EXE_SERVICIOS,
   type PasoElevado,
 } from '../plataforma/pasosElevadosWin';
+import { opHklmValida, opRestaurarHklm, type OpHklm } from '../plataforma/registroHklmWin';
 import type {
   InicioServicio,
   LecturaRegistro,
@@ -112,6 +113,19 @@ export type Ajuste =
       objetivo: string;
       /** Valores válidos: se exige al restaurar el previo (segunda barrera). */
       permitidos: readonly string[];
+    }
+  | {
+      id: string;
+      categoria: 'privacidad' | 'rendimiento' | 'comodidad';
+      clase: 'hklm';
+      necesitaAdmin: true;
+      minimo: false;
+      /**
+       * Valores de DIRECTIVA en HKLM (eleva). Cada `ruta` es una clave `HKLM\…` de la allowlist de
+       * `registroHklmWin`; el escritor .NET la revalida (segunda barrera). Lectura del previo SIN
+       * elevar. Reutiliza `ValorRegistro` (misma forma: clave, nombre, tipo, objetivo, permitidos).
+       */
+      valores: readonly ValorRegistro[];
     };
 
 /** Nombre de servicio válido (letras, números y los pocos signos que usan los servicios de Windows). */
@@ -391,6 +405,25 @@ export const AJUSTES_OPTIMIZACION: readonly Ajuste[] = [
     objetivo: '1',
     permitidos: ['0', '1', '2', '3'],
   },
+  // --- Directivas de HKLM añadidas en 1.0.2 (ELEVA; escritor .NET con allowlist). Destildadas. ---
+  {
+    id: 'hklm-telemetria',
+    categoria: 'privacidad',
+    clase: 'hklm',
+    necesitaAdmin: true,
+    minimo: false,
+    valores: [
+      {
+        ruta: 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection',
+        nombre: 'AllowTelemetry',
+        tipo: 'REG_DWORD',
+        // Requerido (básico). NUNCA 0: ese nivel solo es para Enterprise y afecta a la entrega de
+        // actualizaciones; por eso el objetivo es 1 y 0 queda solo como valor previo a restaurar.
+        objetivo: '1',
+        permitidos: ['0', '1', '2', '3'],
+      },
+    ],
+  },
 ];
 
 /** Busca un ajuste por ID en la lista cerrada; lanza si no existe (nunca viene del renderer libre). */
@@ -472,7 +505,22 @@ export type EstadoAjuste =
   | { clase: 'registro'; valores: { ruta: string; nombre: string; previo: LecturaRegistro }[] }
   | { clase: 'servicio'; servicios: { servicio: string; previo: LecturaServicio }[] }
   | { clase: 'energia'; guidPrevio: string }
-  | { clase: 'comando'; comando: string; previo: string };
+  | { clase: 'comando'; comando: string; previo: string }
+  | { clase: 'hklm'; valores: { ruta: string; nombre: string; previo: LecturaRegistro }[] };
+
+/**
+ * Trabajo elevado de un lote: pasos exe (servicios/energía/comandos) y escrituras de registro HKLM,
+ * en UN solo script (una sola UAC). Lo arma `pasosAplicar`/`pasosDeshacer` y lo corre `aplicarElevado`.
+ */
+export interface PlanElevado {
+  pasos: PasoElevado[];
+  regops: OpHklm[];
+}
+
+/** Operación «fijar» de HKLM desde un valor de la lista (el escritor .NET la revalida). */
+function opHklmFijar(v: ValorRegistro): OpHklm {
+  return { accion: 'fijar', clave: v.ruta, nombre: v.nombre, tipo: v.tipo, dato: v.objetivo };
+}
 
 /** Archivo de estado (DATO). `version` para poder evolucionarlo sin romper. */
 export interface EstadoOptimizacion {
@@ -489,8 +537,9 @@ export interface EstadoOptimizacion {
 export function pasosAplicar(
   ids: readonly string[],
   planesDisponibles: readonly string[],
-): PasoElevado[] {
+): PlanElevado {
   const pasos: PasoElevado[] = [];
+  const regops: OpHklm[] = [];
   for (const id of ids) {
     const a = ajustePorId(id);
     if (a.clase === 'servicio') {
@@ -499,9 +548,11 @@ export function pasosAplicar(
       if (planesDisponibles.includes(a.planGuid.toLowerCase())) pasos.push(pasoEnergia(a.planGuid));
     } else if (a.clase === 'comando') {
       pasos.push(pasoComando(a.comando, a.objetivo));
+    } else if (a.clase === 'hklm') {
+      for (const v of a.valores) regops.push(opHklmFijar(v));
     }
   }
-  return pasos;
+  return { pasos, regops };
 }
 
 /**
@@ -512,8 +563,9 @@ export function pasosAplicar(
 export function pasosDeshacer(
   estado: EstadoOptimizacion,
   planesDisponibles: readonly string[],
-): { pasos: PasoElevado[]; ignorados: string[] } {
+): { pasos: PasoElevado[]; regops: OpHklm[]; ignorados: string[] } {
   const pasos: PasoElevado[] = [];
+  const regops: OpHklm[] = [];
   const ignorados: string[] = [];
   for (const [id, guardado] of Object.entries(estado.ajustes)) {
     const a = ajustePorIdOpcional(id);
@@ -522,7 +574,25 @@ export function pasosDeshacer(
       ignorados.push(id);
       continue;
     }
-    if (a.clase === 'servicio' && guardado.clase === 'servicio') {
+    if (a.clase === 'hklm' && guardado.clase === 'hklm') {
+      // El previo es DATO: se revalida por ID (tipo + conjunto permitido). Se restaura al previo o
+      // se borra si no existía; una entrada inválida se ignora y se informa (no-op parcial).
+      for (const { ruta, nombre, previo } of guardado.valores) {
+        const def = a.valores.find((v) => v.ruta === ruta && v.nombre === nombre);
+        if (!def) {
+          ignorados.push(`${id}:${nombre}`);
+          continue;
+        }
+        const val = validarRegistroGuardado(def, previo);
+        if (!val) {
+          ignorados.push(`${id}:${nombre}`);
+          continue;
+        }
+        const op = opRestaurarHklm(ruta, nombre, val);
+        if (opHklmValida(op)) regops.push(op);
+        else ignorados.push(`${id}:${nombre}`);
+      }
+    } else if (a.clase === 'servicio' && guardado.clase === 'servicio') {
       for (const { servicio, previo } of guardado.servicios) {
         if (!a.servicios.includes(servicio)) {
           ignorados.push(`${id}:${servicio}`);
@@ -552,7 +622,7 @@ export function pasosDeshacer(
       }
     }
   }
-  return { pasos, ignorados };
+  return { pasos, regops, ignorados };
 }
 
 /** Resultado renderer-safe de una operación del optimizador. */
@@ -606,8 +676,10 @@ export interface DepsOptimizacion {
   discoSistemaSsd(): Promise<boolean>;
   /** Estado actual de un comando de sistema (lectura SIN elevar). `null` si no se pudo leer. */
   leerComando(comando: string): Promise<string | null>;
-  /** Corre los pasos elevados (servicios/energía) con UN solo UAC. */
-  aplicarElevado(pasos: PasoElevado[]): Promise<ResultadoEscritura>;
+  /** Lee un valor de DIRECTIVA de HKLM (SIN elevar, vista de 64 bits). `ausente` si no está o no se lee. */
+  leerRegistroHklm(clave: string, nombre: string): Promise<LecturaRegistro>;
+  /** Corre el trabajo elevado del lote (pasos exe + escrituras HKLM) con UN solo UAC. */
+  aplicarElevado(plan: PlanElevado): Promise<ResultadoEscritura>;
   reiniciarExplorador(): Promise<ResultadoEscritura>;
   /**
    * Crea un punto de restauración (elevación propia: OTRO UAC antes del de los cambios). Reutiliza la
@@ -694,7 +766,7 @@ export class ServicioOptimizacion {
           yaAplicado: !noDisponible && energia.activo.toLowerCase() === a.planGuid.toLowerCase(),
           noDisponible,
         });
-      } else {
+      } else if (a.clase === 'comando') {
         // comando de sistema: si no se puede leer el estado, no se ofrece (no habría forma de deshacer).
         const actual = await this.d.leerComando(a.comando);
         filas.push({
@@ -704,6 +776,21 @@ export class ServicioOptimizacion {
           minimo: false,
           yaAplicado: actual === a.objetivo,
           noDisponible: actual === null,
+        });
+      } else {
+        // directiva HKLM: ya aplicado solo si TODOS sus valores coinciden con el objetivo (si falta
+        // alguno, se ofrece; así un lote a medias no se marca entero como «ya aplicado»).
+        let ya = true;
+        for (const v of a.valores) {
+          const act = await this.d.leerRegistroHklm(v.ruta, v.nombre);
+          if (act.ausente || act.tipo !== v.tipo || act.dato !== v.objetivo) ya = false;
+        }
+        filas.push({
+          id: a.id,
+          categoria: a.categoria,
+          necesitaAdmin: true,
+          minimo: false,
+          yaAplicado: ya,
         });
       }
     }
@@ -786,7 +873,7 @@ export class ServicioOptimizacion {
         }
         estado.ajustes[a.id] = { clase: 'energia', guidPrevio: energia.activo };
         cambiar.push(a.id);
-      } else {
+      } else if (a.clase === 'comando') {
         // comando de sistema: sin poder leer el previo no se aplica (no habría cómo deshacer).
         const actual = await this.d.leerComando(a.comando);
         if (actual === null || actual === a.objetivo) {
@@ -794,6 +881,22 @@ export class ServicioOptimizacion {
           continue;
         }
         estado.ajustes[a.id] = { clase: 'comando', comando: a.comando, previo: actual };
+        cambiar.push(a.id);
+      } else {
+        // directiva HKLM: guarda el previo de cada valor (lectura SIN elevar) y aplica si alguno no
+        // coincide ya con el objetivo. La escritura va en el lote elevado (regops), no aquí.
+        const valores: { ruta: string; nombre: string; previo: LecturaRegistro }[] = [];
+        let ya = true;
+        for (const v of a.valores) {
+          const act = await this.d.leerRegistroHklm(v.ruta, v.nombre);
+          valores.push({ ruta: v.ruta, nombre: v.nombre, previo: act });
+          if (act.ausente || act.tipo !== v.tipo || act.dato !== v.objetivo) ya = false;
+        }
+        if (ya) {
+          omitidos.push(a.id);
+          continue;
+        }
+        estado.ajustes[a.id] = { clase: 'hklm', valores };
         cambiar.push(a.id);
       }
     }
@@ -850,10 +953,10 @@ export class ServicioOptimizacion {
       }
     }
 
-    // Servicios y energía (un solo UAC).
-    const pasos = pasosAplicar(adminIds, disponibles);
-    if (pasos.length > 0) {
-      const r = await this.d.aplicarElevado(pasos);
+    // Servicios, energía, comandos y directivas HKLM: un solo UAC (pasos exe + escrituras HKLM).
+    const plan = pasosAplicar(adminIds, disponibles);
+    if (plan.pasos.length > 0 || plan.regops.length > 0) {
+      const r = await this.d.aplicarElevado(plan);
       if (!r.ok) {
         return {
           ok: false,
@@ -968,11 +1071,11 @@ export class ServicioOptimizacion {
       if (algo) hechos.push(id);
     }
 
-    // Servicios y energía (un solo UAC), con el previo validado.
-    const { pasos, ignorados: ign2 } = pasosDeshacer(estado, disponibles);
+    // Servicios, energía, comandos y directivas HKLM (un solo UAC), con el previo validado.
+    const { pasos, regops, ignorados: ign2 } = pasosDeshacer(estado, disponibles);
     ignorados.push(...ign2);
-    if (pasos.length > 0) {
-      const r = await this.d.aplicarElevado(pasos);
+    if (pasos.length > 0 || regops.length > 0) {
+      const r = await this.d.aplicarElevado({ pasos, regops });
       if (!r.ok) {
         return {
           ok: false,

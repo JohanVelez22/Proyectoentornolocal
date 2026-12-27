@@ -106,6 +106,11 @@ export const r29It: TextosR29 = {
       'Disattiva la marca NTFS «ultimo accesso»: Windows smette di scrivere la data a ogni lettura di un file.',
     ajUltimoAccesoRiesgo:
       'Nessun rischio nell’uso normale; un software di backup che usa quella data potrebbe accorgersene.',
+    ajPolTelemetriaNombre: 'Telemetria di Windows al minimo',
+    ajPolTelemetriaDetalle:
+      'Imposta i criteri dei dati diagnostici su «Obbligatorio» (il livello base, il minimo in Windows 11 Pro). Non la disattiva: il livello 0 è solo per le edizioni Enterprise e inciderebbe sulla distribuzione degli aggiornamenti.',
+    ajPolTelemetriaRiesgo:
+      'Nessun rischio per la sicurezza; non disattiva mai gli aggiornamenti. Essendo un criterio, Impostazioni mostrerà «Alcune impostazioni sono gestite dall’organizzazione».',
     ajEnergiaNombre: 'Combinazione «Prestazioni elevate»',
     ajEnergiaDetalle:
       'Attiva la combinazione per il risparmio di energia «Prestazioni elevate» per evitare rallentamenti nelle compilazioni e nei servizi.',

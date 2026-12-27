@@ -106,6 +106,11 @@ export const r29Id: TextosR29 = {
       'Menonaktifkan stempel «akses terakhir» NTFS: Windows berhenti menulis tanggal setiap kali berkas dibaca.',
     ajUltimoAccesoRiesgo:
       'Tanpa risiko untuk penggunaan normal; alat cadangan yang mengandalkan tanggal itu mungkin menyadarinya.',
+    ajPolTelemetriaNombre: 'Telemetri Windows seminimal mungkin',
+    ajPolTelemetriaDetalle:
+      'Mengatur kebijakan data diagnostik ke «Wajib» (tingkat dasar, paling rendah di Windows 11 Pro). Tidak mematikannya: tingkat 0 hanya untuk edisi Enterprise dan akan memengaruhi pengiriman pembaruan.',
+    ajPolTelemetriaRiesgo:
+      'Tanpa risiko keamanan; tidak pernah mematikan pembaruan. Karena ini kebijakan, Pengaturan akan menampilkan «Beberapa pengaturan dikelola oleh organisasi Anda».',
     ajEnergiaNombre: 'Paket “Kinerja tinggi”',
     ajEnergiaDetalle:
       'Mengaktifkan paket daya “Kinerja tinggi” agar kompilasi dan layanan tidak diperlambat.',

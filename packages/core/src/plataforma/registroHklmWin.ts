@@ -173,3 +173,40 @@ export function scriptEscrituraHklm(ops: readonly OpHklm[], limiteUnixMs: number
     'exit 0',
   ].join('\n');
 }
+
+/**
+ * Script NO elevado para LEER un valor de directiva de HKLM (las claves de la allowlist son
+ * world-readable). Abre la vista de 64 bits, igual que el escritor, para no leer un `WOW6432Node`
+ * distinto del que se escribe. Imprime `AUSENTE`, o `DWord|<n>` / `String|<texto>`. Valida la pareja
+ * (clave, nombre) antes de nada (defensa; además viene de la lista cerrada).
+ */
+export function scriptLeerHklm(clave: string, nombre: string): string {
+  if (!rutaHklmPermitida(clave, nombre)) {
+    throw new Error(`Clave/valor HKLM fuera de la allowlist: ${clave} :: ${nombre}`);
+  }
+  const sub = lit(subruta(clave));
+  const n = lit(nombre);
+  return [
+    "$ErrorActionPreference = 'Stop'",
+    'try {',
+    `  $b = [Microsoft.Win32.RegistryKey]::OpenBaseKey('LocalMachine', 'Registry64')`,
+    `  $k = $b.OpenSubKey(${sub})`,
+    `  if (-not $k) { 'AUSENTE' } else {`,
+    `    $v = $k.GetValue(${n}, $null)`,
+    `    if ($null -eq $v) { 'AUSENTE' } else { '{0}|{1}' -f $k.GetValueKind(${n}), $v }`,
+    '    $k.Close()',
+    '  }',
+    '  $b.Close()',
+    `} catch { 'AUSENTE' }`,
+  ].join('\n');
+}
+
+/** Analiza la salida de `scriptLeerHklm`: `AUSENTE`, `DWord|<n>` o `String|<texto>`. */
+export function interpretarLecturaHklm(salida: string): LecturaRegistro {
+  const t = salida.trim();
+  const dword = t.match(/^DWord\|(\d{1,10})$/);
+  if (dword) return { tipo: 'REG_DWORD', dato: dword[1]! };
+  const cadena = t.match(/^(?:String|ExpandString)\|([\s\S]*)$/);
+  if (cadena) return { tipo: 'REG_SZ', dato: cadena[1]!.trim() };
+  return { ausente: true };
+}

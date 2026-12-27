@@ -128,6 +128,7 @@ import {
   type PasoElevado,
   type ResultadoPasosElevados,
 } from './pasosElevadosWin';
+import { interpretarLecturaHklm, scriptLeerHklm, type OpHklm } from './registroHklmWin';
 import { pasosHomeAPro, scriptPuntoRestauracion, detalleSalidaPunto } from './edicionProWin';
 import {
   leerProteccionSistema,
@@ -1245,12 +1246,16 @@ export class PlataformaWindows implements PlataformaCompleta {
    * qué se ejecutó. Si el proceso se corta a medias (plazo o cierre de la app), el registro dice
    * `desconocido` en vez de afirmar algo.
    */
-  private async elevarPasos(pasos: PasoElevado[], plazo: number): Promise<ResultadoPasosElevados> {
-    scriptPasos(pasos, null); // valida antes de pedir nada
+  private async elevarPasos(
+    pasos: PasoElevado[],
+    plazo: number,
+    regops: readonly OpHklm[] = [],
+  ): Promise<ResultadoPasosElevados> {
+    scriptPasos(pasos, null, regops); // valida antes de pedir nada
     let empezo = 0;
     const r = await this.enColaConPermiso('sistema', () => {
       empezo = Date.now();
-      return this.elevarAhora(scriptPasos(pasos, empezo + 120_000), plazo);
+      return this.elevarAhora(scriptPasos(pasos, empezo + 120_000, regops), plazo);
     });
     const con = (resultado: ResultadoEscritura, e: EstadoPasos): ResultadoPasosElevados => ({
       resultado,
@@ -2942,8 +2947,28 @@ export class PlataformaWindows implements PlataformaCompleta {
     }
   }
 
-  async optAplicarElevado(pasos: PasoElevado[]): Promise<ResultadoEscritura> {
-    const r = await this.elevarPasos(pasos, 20 * 60_000);
+  /**
+   * Lee un valor de DIRECTIVA de HKLM SIN elevar (las claves de la allowlist son world-readable), en
+   * la vista de 64 bits, igual que el escritor. `ausente` si no está o no se puede leer.
+   */
+  async optLeerRegistroHklm(clave: string, nombre: string): Promise<LecturaRegistro> {
+    try {
+      const r = await this.ejecutar(
+        rutaPowerShell(this.entorno),
+        codificarPowerShell(scriptLeerHklm(clave, nombre)),
+        { timeoutMs: 15_000 },
+      );
+      return interpretarLecturaHklm(r.stdout);
+    } catch {
+      return { ausente: true };
+    }
+  }
+
+  async optAplicarElevado(plan: {
+    pasos: PasoElevado[];
+    regops: OpHklm[];
+  }): Promise<ResultadoEscritura> {
+    const r = await this.elevarPasos(plan.pasos, 20 * 60_000, plan.regops);
     return r.resultado;
   }
 

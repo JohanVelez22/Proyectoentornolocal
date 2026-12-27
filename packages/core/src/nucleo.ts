@@ -1575,8 +1575,10 @@ export class Nucleo {
         this.plataforma.optPlanesEnergia?.() ?? Promise.resolve({ activo: '', guids: [] }),
       discoSistemaSsd: () => this.plataforma.optDiscoSistemaSsd?.() ?? Promise.resolve(false),
       leerComando: (c) => this.plataforma.optEstadoComando?.(c) ?? Promise.resolve(null),
-      aplicarElevado: (pasos) =>
-        this.plataforma.optAplicarElevado?.(pasos) ?? Promise.resolve(soloWindows()),
+      leerRegistroHklm: (c, n) =>
+        this.plataforma.optLeerRegistroHklm?.(c, n) ?? Promise.resolve({ ausente: true }),
+      aplicarElevado: (plan) =>
+        this.plataforma.optAplicarElevado?.(plan) ?? Promise.resolve(soloWindows()),
       reiniciarExplorador: () =>
         this.plataforma.reiniciarExplorador?.() ?? Promise.resolve(soloWindows()),
       crearPunto: () => this.plataforma.crearPuntoRestauracion(DESCRIPCION_PUNTO_OPTIMIZAR),

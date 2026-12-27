@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { scriptReiniciarExplorador } from '../src/plataforma/optimizarRegistroWin';
 import type { PasoElevado } from '../src/plataforma/pasosElevadosWin';
+import type { OpHklm } from '../src/plataforma/registroHklmWin';
 import type { ResultadoEscritura } from '../src/plataforma/tipos';
 import {
   AJUSTES_OPTIMIZACION,
@@ -35,12 +36,17 @@ function dobles(init?: {
   ssd?: boolean;
   /** Estado del comando «último acceso NTFS» ('0'..'3' o null). Por defecto '2' (predeterminado Win11). */
   ultimoAcceso?: string | null;
+  /** Valores de HKLM en memoria (directivas), por `clave|nombre`. */
+  hklm?: Record<string, { tipo: 'REG_DWORD' | 'REG_SZ'; dato: string }>;
 }) {
   const registro = new Map<string, { tipo: 'REG_DWORD' | 'REG_SZ'; dato: string }>(
     Object.entries(init?.registro ?? {}),
   );
+  const hklm = new Map<string, { tipo: 'REG_DWORD' | 'REG_SZ'; dato: string }>(
+    Object.entries(init?.hklm ?? {}),
+  );
   const servicios = new Map<string, LecturaServicio>(Object.entries(init?.servicios ?? {}));
-  const elevados: PasoElevado[][] = [];
+  const elevados: { pasos: PasoElevado[]; regops: OpHklm[] }[] = [];
   const escritos: { ruta: string; nombre: string; tipo: string; dato: string }[] = [];
   const borrados: string[] = [];
   let estadoGuardado: EstadoOptimizacion | null = null;
@@ -81,9 +87,20 @@ function dobles(init?: {
       if (comando !== 'ntfs-ultimo-acceso') return null;
       return init && 'ultimoAcceso' in init ? (init.ultimoAcceso ?? null) : '2';
     },
-    async aplicarElevado(pasos) {
-      elevados.push(pasos);
-      return init?.elevadoOk === false ? { ok: false, motivo: 'error', detalle: 'falló' } : ok;
+    async leerRegistroHklm(clave, nombre): Promise<LecturaRegistro> {
+      const v = hklm.get(`${clave}|${nombre}`);
+      return v ? { tipo: v.tipo, dato: v.dato } : { ausente: true };
+    },
+    async aplicarElevado(plan) {
+      elevados.push(plan);
+      if (init?.elevadoOk === false) return { ok: false, motivo: 'error', detalle: 'falló' };
+      // Aplica las escrituras HKLM al mapa en memoria (para comprobar round-trips de deshacer).
+      for (const op of plan.regops) {
+        const clave = `${op.clave}|${op.nombre}`;
+        if (op.accion === 'fijar') hklm.set(clave, { tipo: op.tipo, dato: op.dato });
+        else hklm.delete(clave);
+      }
+      return ok;
     },
     async reiniciarExplorador() {
       reinicios++;
@@ -193,17 +210,32 @@ describe('validación del valor guardado (primera barrera)', () => {
 
 describe('pasos elevados (desde la lista, por ID)', () => {
   it('aplicar: servicios de Xbox a Manual y plan de energía', () => {
-    const pasos = pasosAplicar(['svc-xbox', 'energia-alto-rendimiento'], [GUID_ALTO.toLowerCase()]);
-    expect(pasos).toContainEqual({
+    const plan = pasosAplicar(['svc-xbox', 'energia-alto-rendimiento'], [GUID_ALTO.toLowerCase()]);
+    expect(plan.pasos).toContainEqual({
       archivo: 'sc.exe',
       args: ['config', 'XblAuthManager', 'start=', 'demand'],
     });
-    expect(pasos).toContainEqual({ archivo: 'powercfg.exe', args: ['/setactive', GUID_ALTO] });
+    expect(plan.pasos).toContainEqual({ archivo: 'powercfg.exe', args: ['/setactive', GUID_ALTO] });
+    expect(plan.regops).toHaveLength(0);
   });
 
   it('aplicar: la energía se omite si el plan no está disponible (Modern Standby)', () => {
-    const pasos = pasosAplicar(['energia-alto-rendimiento'], [GUID_EQUILIBRADO.toLowerCase()]);
-    expect(pasos).toHaveLength(0);
+    const plan = pasosAplicar(['energia-alto-rendimiento'], [GUID_EQUILIBRADO.toLowerCase()]);
+    expect(plan.pasos).toHaveLength(0);
+  });
+
+  it('aplicar: una directiva HKLM produce una operación «fijar» (no un paso exe)', () => {
+    const plan = pasosAplicar(['hklm-telemetria'], []);
+    expect(plan.pasos).toHaveLength(0);
+    expect(plan.regops).toEqual([
+      {
+        accion: 'fijar',
+        clave: 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection',
+        nombre: 'AllowTelemetry',
+        tipo: 'REG_DWORD',
+        dato: '1',
+      },
+    ]);
   });
 
   it('deshacer: usa solo el previo validado; un previo manipulado se ignora', () => {
@@ -271,7 +303,7 @@ describe('ServicioOptimizacion.aplicar', () => {
     });
     // Un solo lote elevado con MapsBroker a Manual.
     expect(h.elevados).toHaveLength(1);
-    expect(h.elevados[0]).toContainEqual({
+    expect(h.elevados[0]!.pasos).toContainEqual({
       archivo: 'sc.exe',
       args: ['config', 'MapsBroker', 'start=', 'demand'],
     });
@@ -367,7 +399,7 @@ describe('ServicioOptimizacion.aplicar', () => {
     // Fax ya está en Manual → se omite; DiagTrack pasa a Manual (start= demand).
     expect(r.hechos).toContain('svc-telemetria');
     expect(r.omitidos).toContain('svc-fax');
-    expect(h.elevados[0]).toContainEqual({
+    expect(h.elevados[0]!.pasos).toContainEqual({
       archivo: 'sc.exe',
       args: ['config', 'DiagTrack', 'start=', 'demand'],
     });
@@ -383,7 +415,7 @@ describe('ServicioOptimizacion.aplicar', () => {
     s.fijarConfirmador(async () => true);
     const r = await s.aplicar(['svc-sysmain']);
     expect(r.hechos).toContain('svc-sysmain');
-    expect(h.elevados[0]).toContainEqual({
+    expect(h.elevados[0]!.pasos).toContainEqual({
       archivo: 'sc.exe',
       args: ['config', 'SysMain', 'start=', 'demand'],
     });
@@ -415,7 +447,7 @@ describe('ServicioOptimizacion.aplicar', () => {
     const r = await s.aplicar(['rend-ultimo-acceso']);
     expect(r.ok).toBe(true);
     expect(r.hechos).toContain('rend-ultimo-acceso');
-    expect(h.elevados[0]).toContainEqual({
+    expect(h.elevados[0]!.pasos).toContainEqual({
       archivo: 'fsutil.exe',
       args: ['behavior', 'set', 'disablelastaccess', '1'],
     });
@@ -582,6 +614,132 @@ describe('ServicioOptimizacion.aplicar — punto de restauración', () => {
     const r = await s.aplicar(['priv-advertising-id'], { crearPunto: true });
     expect(r.motivo).toBe('cancelado');
     expect(h.escritos).toHaveLength(0);
+  });
+});
+
+// Optimizar 1.0.2 (C2b-2): directivas de HKLM (telemetría AllowTelemetry=1), vía escritor .NET.
+const CLAVE_TELE = 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection';
+const K_TELE = `${CLAVE_TELE}|AllowTelemetry`;
+
+describe('ServicioOptimizacion — directivas HKLM', () => {
+  it('aplicar: guarda el previo (lectura sin elevar), eleva una operación «fijar» y no toca el Explorador', async () => {
+    const h = dobles(); // AllowTelemetry ausente
+    const s = new ServicioOptimizacion(h.deps);
+    s.fijarConfirmador(async () => true);
+    const r = await s.aplicar(['hklm-telemetria']);
+    expect(r.ok).toBe(true);
+    expect(r.hechos).toEqual(['hklm-telemetria']);
+    expect(r.requiereReinicioExplorador).toBe(false); // HKLM no es HKCU
+    expect(h.escritos).toHaveLength(0); // no pasa por el mecanismo HKCU
+    expect(h.elevados).toHaveLength(1);
+    expect(h.elevados[0]!.regops).toEqual([
+      {
+        accion: 'fijar',
+        clave: CLAVE_TELE,
+        nombre: 'AllowTelemetry',
+        tipo: 'REG_DWORD',
+        dato: '1',
+      },
+    ]);
+    expect(h.estado?.ajustes['hklm-telemetria']).toEqual({
+      clase: 'hklm',
+      valores: [{ ruta: CLAVE_TELE, nombre: 'AllowTelemetry', previo: { ausente: true } }],
+    });
+  });
+
+  it('ya aplicado (AllowTelemetry=1): se omite, nada que elevar', async () => {
+    const h = dobles({ hklm: { [K_TELE]: { tipo: 'REG_DWORD', dato: '1' } } });
+    const s = new ServicioOptimizacion(h.deps);
+    s.fijarConfirmador(async () => true);
+    const r = await s.aplicar(['hklm-telemetria']);
+    expect(r.ok).toBe(true);
+    expect(r.omitidos).toContain('hklm-telemetria');
+    expect(h.elevados).toHaveLength(0);
+  });
+
+  it('vista previa: «ya aplicado» solo si el valor coincide con el objetivo', async () => {
+    const aplicado = dobles({ hklm: { [K_TELE]: { tipo: 'REG_DWORD', dato: '1' } } });
+    const noAplicado = dobles({ hklm: { [K_TELE]: { tipo: 'REG_DWORD', dato: '3' } } });
+    const fila = async (h: ReturnType<typeof dobles>) =>
+      (await new ServicioOptimizacion(h.deps).vistaPrevia()).find(
+        (f) => f.id === 'hklm-telemetria',
+      );
+    expect((await fila(aplicado))?.yaAplicado).toBe(true);
+    expect((await fila(noAplicado))?.yaAplicado).toBe(false);
+  });
+
+  it('round-trip: deshacer BORRA el valor si antes no existía', async () => {
+    const h = dobles(); // ausente
+    const s = new ServicioOptimizacion(h.deps);
+    s.fijarConfirmador(async () => true);
+    await s.aplicar(['hklm-telemetria']);
+    expect(h.elevados[0]!.regops[0]).toMatchObject({ accion: 'fijar', dato: '1' });
+    const r = await s.deshacer();
+    expect(r.ok).toBe(true);
+    expect(r.hechos).toContain('hklm-telemetria');
+    expect(h.elevados[1]!.regops).toEqual([
+      { accion: 'borrar', clave: CLAVE_TELE, nombre: 'AllowTelemetry' },
+    ]);
+  });
+
+  it('deshacer: restaura el valor previo válido (3)', async () => {
+    const h = dobles();
+    const s = new ServicioOptimizacion(h.deps);
+    s.fijarConfirmador(async () => true);
+    h.estado = {
+      version: 1,
+      fecha: 'x',
+      ajustes: {
+        'hklm-telemetria': {
+          clase: 'hklm',
+          valores: [
+            {
+              ruta: CLAVE_TELE,
+              nombre: 'AllowTelemetry',
+              previo: { tipo: 'REG_DWORD', dato: '3' },
+            },
+          ],
+        },
+      },
+    };
+    const r = await s.deshacer();
+    expect(r.ok).toBe(true);
+    expect(h.elevados[0]!.regops).toEqual([
+      {
+        accion: 'fijar',
+        clave: CLAVE_TELE,
+        nombre: 'AllowTelemetry',
+        tipo: 'REG_DWORD',
+        dato: '3',
+      },
+    ]);
+  });
+
+  it('deshacer: un previo manipulado (fuera del conjunto permitido) se ignora', async () => {
+    const h = dobles();
+    const s = new ServicioOptimizacion(h.deps);
+    s.fijarConfirmador(async () => true);
+    h.estado = {
+      version: 1,
+      fecha: 'x',
+      ajustes: {
+        'hklm-telemetria': {
+          clase: 'hklm',
+          // '9' no está en permitidos; tipo cambiado tampoco valdría.
+          valores: [
+            {
+              ruta: CLAVE_TELE,
+              nombre: 'AllowTelemetry',
+              previo: { tipo: 'REG_DWORD', dato: '9' },
+            },
+          ],
+        },
+      },
+    };
+    const r = await s.deshacer();
+    expect(r.ok).toBe(true);
+    expect(r.ignorados).toContain('hklm-telemetria:AllowTelemetry');
+    expect(h.elevados).toHaveLength(0); // nada válido que elevar
   });
 });
 

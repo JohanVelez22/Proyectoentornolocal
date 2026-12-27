@@ -100,6 +100,11 @@ const ETIQUETAS: Record<string, { nombre: string; detalle: string; riesgo: strin
     detalle: t.ajUltimoAccesoDetalle,
     riesgo: t.ajUltimoAccesoRiesgo,
   },
+  'hklm-telemetria': {
+    nombre: t.ajPolTelemetriaNombre,
+    detalle: t.ajPolTelemetriaDetalle,
+    riesgo: t.ajPolTelemetriaRiesgo,
+  },
   'energia-alto-rendimiento': {
     nombre: t.ajEnergiaNombre,
     detalle: t.ajEnergiaDetalle,

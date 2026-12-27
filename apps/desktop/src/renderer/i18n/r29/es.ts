@@ -102,6 +102,11 @@ export const r29Es = {
       'Desactiva la marca de «último acceso» en NTFS: Windows deja de escribir la fecha cada vez que se lee un archivo.',
     ajUltimoAccesoRiesgo:
       'Sin riesgo en el uso normal; alguna copia de seguridad que mire esa fecha podría notarlo.',
+    ajPolTelemetriaNombre: 'Telemetría de Windows al mínimo',
+    ajPolTelemetriaDetalle:
+      'Fija la directiva de datos de diagnóstico en «Requerido» (el nivel básico, el mínimo en Windows 11 Pro). No la apaga: el nivel 0 es solo para ediciones Enterprise y afectaría a la entrega de actualizaciones.',
+    ajPolTelemetriaRiesgo:
+      'Sin riesgo para la seguridad; nunca desactiva las actualizaciones. Al ser una directiva, Configuración mostrará «Algunas opciones las gestiona su organización».',
     ajEnergiaNombre: 'Plan «Alto rendimiento»',
     ajEnergiaDetalle:
       'Activa el plan de energía «Alto rendimiento» para evitar el frenado en compilaciones y servicios.',
