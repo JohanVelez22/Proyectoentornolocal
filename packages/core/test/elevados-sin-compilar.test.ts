@@ -16,6 +16,7 @@ import {
   scriptTareaHosts,
 } from '../src/plataforma/permisoHosts';
 import { scriptPurgarListaEspera, scriptVaciarWorkingSets } from '../src/plataforma/memoriaWin';
+import { scriptReiniciarExplorador } from '../src/plataforma/optimizarRegistroWin';
 import { FIRMAS, lineasPInvoke } from '../src/plataforma/pinvokeWin';
 import { scriptQuitarCarpeta } from '../src/plataforma/redWin';
 import { pasosHomeAPro, scriptPuntoRestauracion } from '../src/plataforma/edicionProWin';
@@ -212,6 +213,19 @@ describe('I3: ningún script elevado compila ni carga código de disco', () => {
     for (const [nombre, cuerpo] of Object.entries(cuerpos)) {
       // `ProcessStartInfo.ArgumentList` es $null en Windows PowerShell 5.1: usar `Arguments`.
       expect(cuerpo, nombre).not.toContain('ArgumentList');
+    }
+  });
+
+  it('ningún script mata procesos por nombre (regla del proyecto: solo por PID)', async () => {
+    const cuerpos = await cuerposElevados();
+    const scripts: Record<string, string> = {
+      ...cuerpos,
+      reiniciarExplorador: scriptReiniciarExplorador(),
+    };
+    for (const [nombre, cuerpo] of Object.entries(scripts)) {
+      // Matar por nombre tumbaría otros procesos (otras ventanas, otras sesiones): solo por PID.
+      expect(cuerpo, `${nombre}: Stop-Process -Name`).not.toMatch(/Stop-Process\s+-Name/);
+      expect(cuerpo.toLowerCase(), `${nombre}: taskkill /IM`).not.toMatch(/taskkill\s+\/im/);
     }
   });
 

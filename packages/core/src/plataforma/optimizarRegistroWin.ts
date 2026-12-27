@@ -95,5 +95,23 @@ export function analizarServicios(
   return r;
 }
 
+/**
+ * Script (NO elevado) para reiniciar el Explorador y que los cambios de HKCU se vean. Mata SOLO el
+ * shell (barra de tareas) de ESTA sesión, por PID (regla del proyecto: nunca por nombre): de los
+ * `explorer` de la sesión con ventana principal, el más antiguo es el shell; las ventanas de carpeta
+ * son posteriores. Nunca `Stop-Process -Name` ni `taskkill /IM`, que tumbarían otros `explorer` de la
+ * sesión o de otras sesiones. Reinicia con ruta absoluta de System32.
+ */
+export function scriptReiniciarExplorador(): string {
+  return [
+    "$ErrorActionPreference = 'SilentlyContinue'",
+    '$sid = (Get-Process -Id $PID).SessionId',
+    '$shell = Get-Process explorer | Where-Object { $_.SessionId -eq $sid -and $_.MainWindowHandle -ne 0 } | Sort-Object StartTime | Select-Object -First 1',
+    'if ($shell) { Stop-Process -Id $shell.Id -Force }',
+    'Start-Sleep -Milliseconds 600',
+    "if (-not (Get-Process explorer | Where-Object { $_.SessionId -eq $sid })) { Start-Process (Join-Path $env:SystemRoot 'explorer.exe') }",
+  ].join('\n');
+}
+
 /** Exporta el tipo para quien lo necesite. */
 export type { InicioServicio };

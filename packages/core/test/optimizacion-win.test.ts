@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { scriptReiniciarExplorador } from '../src/plataforma/optimizarRegistroWin';
 import type { PasoElevado } from '../src/plataforma/pasosElevadosWin';
 import type { ResultadoEscritura } from '../src/plataforma/tipos';
 import {
@@ -360,6 +361,21 @@ describe('ServicioOptimizacion.deshacer', () => {
     expect(h.borrados).toHaveLength(0);
     expect(r.ignorados).toContain('ui-transparencia:Pwn');
     expect(r.ignorados).toContain('priv-advertising-id:Enabled');
+  });
+});
+
+describe('reiniciar el Explorador', () => {
+  const s = scriptReiniciarExplorador();
+  it('mata por PID (regla del proyecto), nunca por nombre', () => {
+    expect(s).toContain('Stop-Process -Id $shell.Id');
+    expect(s).not.toContain('-Name explorer');
+    expect(s).not.toMatch(/Stop-Process\s+-Name/);
+    expect(s.toLowerCase()).not.toContain('taskkill');
+  });
+  it('se limita al shell de ESTA sesión y reinicia con ruta absoluta', () => {
+    expect(s).toContain('$sid = (Get-Process -Id $PID).SessionId');
+    expect(s).toContain('$_.SessionId -eq $sid');
+    expect(s).toContain("Join-Path $env:SystemRoot 'explorer.exe'");
   });
 });
 

@@ -287,6 +287,7 @@ import {
   analizarPlanesEnergia,
   analizarRegQuery,
   analizarServicios,
+  scriptReiniciarExplorador,
   validarDatoReg,
   validarRutaReg,
 } from './optimizarRegistroWin';
@@ -2887,12 +2888,13 @@ export class PlataformaWindows implements PlataformaCompleta {
   }
 
   async reiniciarExplorador(): Promise<ResultadoEscritura> {
-    const guion =
-      'Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 500; if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer.exe }';
     try {
-      await this.ejecutar(rutaPowerShell(this.entorno), ['-NoProfile', '-Command', guion], {
-        timeoutMs: 20_000,
-      });
+      // Solo el shell de ESTA sesión, por PID (nunca por nombre); reinicio con ruta absoluta.
+      await this.ejecutar(
+        rutaPowerShell(this.entorno),
+        codificarPowerShell(scriptReiniciarExplorador()),
+        { timeoutMs: 20_000 },
+      );
       return { ok: true };
     } catch (e) {
       return { ok: false, motivo: 'error', detalle: e instanceof Error ? e.message : String(e) };
