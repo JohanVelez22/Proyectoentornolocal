@@ -1556,6 +1556,11 @@ export interface ApiSistema {
    * (IP privada y nombre de recurso) y solo se llama por el clic de la persona.
    */
   abrirRecursoRed?(ruta: string): Promise<void>;
+  /**
+   * «Conectar con Windows» del panel SMB (camino 3): abre el recurso UNC (`\\host\recurso`, hostname
+   * o IP) en el Explorador para que el SISTEMA pida las credenciales. Revalida la ruta con `partirUnc`.
+   */
+  abrirRecursoSmb?(ruta: string): Promise<void>;
   copiar(texto: string): Promise<void>;
   version(): Promise<string>;
   /**
@@ -4934,6 +4939,16 @@ export interface ApiEntorno {
     /** Envía a la papelera del sistema (nunca borrado duro); exige confirmación. */
     borrar(ruta: string, confirmado: boolean): Promise<void>;
   };
+  archivosRed: {
+    /** Lista una carpeta de un recurso de red por su ruta UNC (`\\host\recurso\sub…`). */
+    listar(ruta: string): Promise<CarpetaLocal>;
+    /** Crea una carpeta dentro de un recurso de red. */
+    crearCarpeta(carpeta: string, nombre: string): Promise<void>;
+    /** Renombra un archivo o carpeta dentro de su misma carpeta del recurso. */
+    renombrar(ruta: string, nombre: string): Promise<void>;
+    /** «Conectar con Windows»: abre el recurso en el Explorador para que el sistema autentique. */
+    conectar(ruta: string): Promise<void>;
+  };
   compartir: {
     /**
      * Elige con el diálogo nativo lo que se va a compartir (una carpeta o un archivo); la ruta solo
@@ -6377,6 +6392,10 @@ export const RUTAS_IPC = [
   'archivosLocales.crearCarpeta',
   'archivosLocales.renombrar',
   'archivosLocales.borrar',
+  'archivosRed.listar',
+  'archivosRed.crearCarpeta',
+  'archivosRed.renombrar',
+  'archivosRed.conectar',
   'clavesSsh.estado',
   'clavesSsh.crear',
   'crearScripts.estado',

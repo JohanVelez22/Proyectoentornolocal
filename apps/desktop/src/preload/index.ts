@@ -1564,6 +1564,12 @@ const api: ApiEntorno = {
     renombrar: (ruta, nombre) => invocar('archivosLocales.renombrar', ruta, nombre),
     borrar: (ruta, confirmado) => invocar('archivosLocales.borrar', ruta, confirmado),
   },
+  archivosRed: {
+    listar: (ruta) => invocar('archivosRed.listar', ruta),
+    crearCarpeta: (carpeta, nombre) => invocar('archivosRed.crearCarpeta', carpeta, nombre),
+    renombrar: (ruta, nombre) => invocar('archivosRed.renombrar', ruta, nombre),
+    conectar: (ruta) => invocar('archivosRed.conectar', ruta),
+  },
   compartir: {
     elegir: (tipo) => invocar('compartir.elegir', tipo),
     vista: (ruta, modo) => invocar('compartir.vista', ruta, modo),

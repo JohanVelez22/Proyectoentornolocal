@@ -5578,7 +5578,28 @@ const TABLA: Record<RutaIpc, Manejador> = {
       textoAcotado(nombre, 1, 255, 'nombre'),
     ),
   'archivosLocales.borrar': (n, _s, ruta, confirmado) =>
-    n.archivosLocales.borrar(textoAcotado(ruta, 1, 4096, 'ruta'), booleano(confirmado, 'confirmado')),
+    n.archivosLocales.borrar(
+      textoAcotado(ruta, 1, 4096, 'ruta'),
+      booleano(confirmado, 'confirmado'),
+    ),
+  // ---- Recursos de red SMB/Samba (ronda 1.0.2, camino 3): el SISTEMA autentica, la app nunca ve
+  // la contraseña. Se navega una ruta UNC con node:fs; «conectar» abre el recurso en el Explorador
+  // (o Finder) para que Windows pida las credenciales. El núcleo revalida la ruta UNC y los nombres.
+  'archivosRed.listar': (n, _s, ruta) => n.archivosRed.listar(textoAcotado(ruta, 3, 4096, 'ruta')),
+  'archivosRed.crearCarpeta': (n, _s, carpeta, nombre) =>
+    n.archivosRed.crearCarpeta(
+      textoAcotado(carpeta, 3, 4096, 'carpeta'),
+      textoAcotado(nombre, 1, 255, 'nombre'),
+    ),
+  'archivosRed.renombrar': (n, _s, ruta, nombre) =>
+    n.archivosRed.renombrar(
+      textoAcotado(ruta, 3, 4096, 'ruta'),
+      textoAcotado(nombre, 1, 255, 'nombre'),
+    ),
+  'archivosRed.conectar': async (n, s, ruta) => {
+    if (!s.abrirRecursoSmb) throw new Error('No disponible');
+    await s.abrirRecursoSmb(n.archivosRed.rutaParaConectar(textoAcotado(ruta, 3, 4096, 'ruta')));
+  },
   // ---- Compartir carpeta o archivo (D52): publica en internet; la ruta solo sale del diálogo ----
   // `recibir` (G5a): la carpeta de DESTINO de una página de subida; se registra aparte y solo
   // sirve para recibir (una carpeta elegida para compartir no vale de destino, ni al revés).

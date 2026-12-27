@@ -467,6 +467,7 @@ export {
   type CarpetaLocal,
   type EntradaLocal,
 } from './archivosLocales/servicio';
+export { ServicioArchivosRed, partirUnc, unirUnc, type RutaUnc } from './archivosRed/servicio';
 export * from './compartir/compartir';
 export {
   CompartirFtp,

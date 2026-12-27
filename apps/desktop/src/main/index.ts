@@ -100,6 +100,7 @@ import { abrirGrabadora } from './grabadora';
 import {
   abrirFtpEnExplorador,
   abrirRecursoEnExplorador,
+  abrirRecursoSmbEnExplorador,
   abrirVariablesEntorno,
 } from './explorador';
 import { imprimirHtmlAPdf, imprimirHtmlAPdfConOpciones } from './conversorPdf';
@@ -236,6 +237,10 @@ const sistema: SistemaPrincipal = {
   // ruta revalidada (la última barrera); no pasa por `shell.openPath`.
   async abrirRecursoRed(ruta) {
     abrirRecursoEnExplorador(ruta);
+  },
+  // «Conectar con Windows» del panel SMB (camino 3): abre el recurso para que el sistema autentique.
+  async abrirRecursoSmb(ruta) {
+    abrirRecursoSmbEnExplorador(ruta);
   },
   async abrirVariablesEntorno() {
     abrirVariablesEntorno();

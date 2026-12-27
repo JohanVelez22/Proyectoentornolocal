@@ -848,6 +848,7 @@ import { DiffCarpetas } from './herramientas/diffCarpetasServicio';
 import { ejecutarUsoDiscoEnProceso, type EjecutorUsoDisco } from './herramientas/usoDisco';
 import { UsoDisco } from './herramientas/usoDiscoServicio';
 import { ServicioArchivosLocales } from './archivosLocales/servicio';
+import { ServicioArchivosRed } from './archivosRed/servicio';
 import { MiRed, type DepsMiRed } from './miRed/servicio';
 import { ClavesSsh } from './clavesSsh/clavesSsh';
 import { CrearScripts } from './crearScripts/crearScripts';
@@ -8649,6 +8650,16 @@ export class Nucleo {
       aPapelera: (ruta) => this.plataforma.aPapelera(ruta),
       inicio: () => this.plataforma.carpetaInicio(),
     }));
+  }
+
+  private archivosRedServ?: ServicioArchivosRed;
+
+  /**
+   * Recursos de red SMB/Samba (ronda 1.0.2): otra raíz del panel, leída con `node:fs` a partir de
+   * una ruta UNC de formato cerrado. La autenticación es del sistema; la app nunca ve la contraseña.
+   */
+  get archivosRed(): ServicioArchivosRed {
+    return (this.archivosRedServ ??= new ServicioArchivosRed());
   }
 
   private agendaServ?: Agenda;
