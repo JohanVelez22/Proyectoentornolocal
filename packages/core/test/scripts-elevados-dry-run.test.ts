@@ -5,6 +5,10 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { scriptInstalarMsi, SALIDA_MSI } from '../src/plataforma/msiElevadoWin';
 import { scriptPasos, BASE_SALIDA_PASO } from '../src/plataforma/pasosElevadosWin';
+import {
+  scriptPuntoRestauracion,
+  SALIDA_PUNTO_RESTAURACION,
+} from '../src/plataforma/edicionProWin';
 import { carpetaTemporal } from './temporales';
 import { hayPowerShell, rutaPowerShellWindows } from './soporte/parserPowerShell';
 
@@ -171,6 +175,94 @@ describe.skipIf(process.platform !== 'win32' || !hayPowerShell())(
       });
       expect(r.exit).toBe(BASE_SALIDA_PASO + 1);
       expect(r.args['sc.exe']).toBe('config XboxGipSvc start= demand');
+    });
+  },
+);
+
+/**
+ * `scriptPuntoRestauracion` NO lanza procesos: usa cmdlets (`Checkpoint-Computer`,
+ * `Get-ComputerRestorePoint`, `Get-ItemProperty`). Para correrlo bajo PowerShell 5.1 real sin crear
+ * un punto de verdad, se anteponen FUNCIONES que SOMBREAN esos cmdlets (en PowerShell una función
+ * gana al cmdlet del mismo nombre). Así se comprueba que el script sale con el código correcto en
+ * los cuatro caminos: 0 (creado), 41 (protección apagada), 42 (ya hay uno reciente), 43 (fallo).
+ * No toca el sistema: ningún punto real, ninguna elevación.
+ */
+async function correrPunto(escenario: {
+  disableSR?: string;
+  rpInterval?: string;
+  checkpoint: 'ok' | 'reciente' | 'fallo';
+}): Promise<number> {
+  const stubs = [
+    '$script:maxSeq = 5',
+    'function Get-ItemProperty { [CmdletBinding()] param([string]$Path,[string]$Name)',
+    '  $v = $null',
+    "  if ($Name -eq 'DisableSR') { $v = $env:STUB_DISABLESR }",
+    "  elseif ($Name -eq 'RPSessionInterval') { $v = $env:STUB_RPINTERVAL }",
+    '  if ([string]::IsNullOrEmpty($v)) { return [pscustomobject]@{} }',
+    '  $o = [pscustomobject]@{}',
+    '  $o | Add-Member -NotePropertyName $Name -NotePropertyValue ([int]$v)',
+    '  return $o',
+    '}',
+    'function Get-ComputerRestorePoint { [CmdletBinding()] param([int]$RestorePoint)',
+    '  return [pscustomobject]@{ SequenceNumber = $script:maxSeq }',
+    '}',
+    'function Checkpoint-Computer { [CmdletBinding()] param([string]$Description,[string]$RestorePointType)',
+    '  switch ($env:STUB_CHECKPOINT) {',
+    "    'fallo' { throw 'boom' }",
+    "    'reciente' { }",
+    '    default { $script:maxSeq = $script:maxSeq + 1 }',
+    '  }',
+    '}',
+  ].join('\n');
+  const reescrito = stubs + '\n' + scriptPuntoRestauracion();
+  const orden = Buffer.from(reescrito, 'utf16le').toString('base64');
+  try {
+    execFileSync(PS(), ['-NoProfile', '-NonInteractive', '-EncodedCommand', orden], {
+      encoding: 'utf8',
+      timeout: 60_000,
+      windowsHide: true,
+      env: {
+        ...process.env,
+        STUB_DISABLESR: escenario.disableSR ?? '',
+        STUB_RPINTERVAL: escenario.rpInterval ?? '',
+        STUB_CHECKPOINT: escenario.checkpoint,
+      },
+    });
+    return 0;
+  } catch (e) {
+    return typeof (e as { status?: number }).status === 'number'
+      ? (e as { status: number }).status
+      : -1;
+  }
+}
+
+describe.skipIf(process.platform !== 'win32' || !hayPowerShell())(
+  'dry run: scriptPuntoRestauracion sale con el código correcto en cada caso (PowerShell 5.1)',
+  () => {
+    it('camino bueno: el punto se crea (la secuencia sube) → sale 0', async () => {
+      expect(await correrPunto({ checkpoint: 'ok' })).toBe(0);
+    });
+
+    it('protección apagada por intervalo 0 → sale 41, sin crear el punto', async () => {
+      expect(await correrPunto({ rpInterval: '0', checkpoint: 'ok' })).toBe(
+        SALIDA_PUNTO_RESTAURACION.apagada,
+      );
+    });
+
+    it('protección apagada por directiva DisableSR=1 → sale 41', async () => {
+      expect(await correrPunto({ disableSR: '1', checkpoint: 'ok' })).toBe(
+        SALIDA_PUNTO_RESTAURACION.apagada,
+      );
+    });
+
+    it('ya hay un punto reciente (la secuencia no sube) → sale 42', async () => {
+      expect(await correrPunto({ checkpoint: 'reciente' })).toBe(
+        SALIDA_PUNTO_RESTAURACION.reciente,
+      );
+    });
+
+    it('fallo al crear el punto → sale 43', async () => {
+      expect(await correrPunto({ checkpoint: 'fallo' })).toBe(SALIDA_PUNTO_RESTAURACION.fallo);
     });
   },
 );
