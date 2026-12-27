@@ -916,6 +916,9 @@ export const es = {
       'sitios.subdominio_ocupado': '{dominio} ya es un dominio del sitio {sitio}.',
       'sitios.subdominios_sin_confirmar':
         'Confirme el cambio del archivo hosts antes de guardar los subdominios.',
+      'sitios.datos_reales_sin_confirmar':
+        'Desactivar «datos reales» de «{nombre}» exige confirmarlo en WolfCore Dev.',
+      'sitios.datos_reales_cancelado': 'Se dejó «datos reales» activado en «{nombre}».',
       'sandbox.no_disponible': 'Windows Sandbox no está disponible en este equipo.',
       'sandbox.cambio':
         'La configuración o el proyecto cambiaron desde que se mostraron. Vuelva a pulsar «Abrir en Windows Sandbox».',

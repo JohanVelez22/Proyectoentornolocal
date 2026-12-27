@@ -388,6 +388,9 @@ export const de: TextosParciales = {
       'sitios.subdominio_ocupado': '{dominio} ist bereits eine Domain der Website {sitio}.',
       'sitios.subdominios_sin_confirmar':
         'Bestätigen Sie die Änderung der hosts-Datei, bevor Sie die Subdomains speichern.',
+      'sitios.datos_reales_sin_confirmar':
+        'Turning off «real data» for «{nombre}» must be confirmed in WolfCore Dev.',
+      'sitios.datos_reales_cancelado': '«Real data» was left enabled for «{nombre}».',
       'sandbox.no_disponible': 'Windows-Sandbox ist auf diesem Computer nicht verfügbar.',
       'sandbox.cambio':
         'Die Konfiguration oder das Projekt hat sich seit der Anzeige geändert. Klicken Sie erneut auf „In Windows-Sandbox öffnen“.',

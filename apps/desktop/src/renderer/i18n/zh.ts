@@ -325,6 +325,9 @@ export const zh: TextosParciales = {
         '{dominio} 存在于互联网：请确认此站点会在本机遮盖真实网站后再使用。',
       'sitios.subdominio_ocupado': '{dominio} 已是站点 {sitio} 的域名。',
       'sitios.subdominios_sin_confirmar': '保存子域名前，请先确认对 hosts 文件的更改。',
+      'sitios.datos_reales_sin_confirmar':
+        'Turning off «real data» for «{nombre}» must be confirmed in WolfCore Dev.',
+      'sitios.datos_reales_cancelado': '«Real data» was left enabled for «{nombre}».',
       'sandbox.no_disponible': '此计算机上无法使用 Windows 沙盒。',
       'sandbox.cambio': '显示之后配置或项目已更改。请再次点击“在 Windows 沙盒中打开”。',
       'sandbox.externas_sin_confirmar': '项目包含指向外部文件夹的链接：请另行确认它们也将可见。',

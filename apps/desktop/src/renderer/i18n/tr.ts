@@ -365,6 +365,9 @@ export const tr: TextosParciales = {
       'sitios.subdominio_ocupado': '{dominio} zaten {sitio} sitesinin bir alan adı.',
       'sitios.subdominios_sin_confirmar':
         'Alt alan adlarını kaydetmeden önce hosts dosyası değişikliğini onaylayın.',
+      'sitios.datos_reales_sin_confirmar':
+        'Turning off «real data» for «{nombre}» must be confirmed in WolfCore Dev.',
+      'sitios.datos_reales_cancelado': '«Real data» was left enabled for «{nombre}».',
       'sandbox.no_disponible': 'Windows Korumalı Alan bu bilgisayarda kullanılamıyor.',
       'sandbox.cambio':
         "Yapılandırma veya proje gösterildikten sonra değişti. “Windows Korumalı Alan'da aç” düğmesine yeniden basın.",

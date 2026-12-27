@@ -375,6 +375,9 @@ export const nl: TextosParciales = {
       'sitios.subdominio_ocupado': '{dominio} is al een domein van de site {sitio}.',
       'sitios.subdominios_sin_confirmar':
         'Bevestig de wijziging van het hosts-bestand voordat u de subdomeinen opslaat.',
+      'sitios.datos_reales_sin_confirmar':
+        'Turning off «real data» for «{nombre}» must be confirmed in WolfCore Dev.',
+      'sitios.datos_reales_cancelado': '«Real data» was left enabled for «{nombre}».',
       'sandbox.no_disponible': 'Windows Sandbox is niet beschikbaar op deze computer.',
       'sandbox.cambio':
         'De configuratie of het project is gewijzigd sinds ze werden getoond. Klik opnieuw op ‘Openen in Windows Sandbox’.',

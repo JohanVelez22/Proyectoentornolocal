@@ -384,6 +384,9 @@ export const pl: TextosParciales = {
       'sitios.subdominio_ocupado': '{dominio} jest już domeną witryny {sitio}.',
       'sitios.subdominios_sin_confirmar':
         'Proszę potwierdzić zmianę pliku hosts przed zapisaniem subdomen.',
+      'sitios.datos_reales_sin_confirmar':
+        'Turning off «real data» for «{nombre}» must be confirmed in WolfCore Dev.',
+      'sitios.datos_reales_cancelado': '«Real data» was left enabled for «{nombre}».',
       'sandbox.no_disponible': 'Piaskownica systemu Windows nie jest dostępna na tym komputerze.',
       'sandbox.cambio':
         'Konfiguracja lub projekt zmieniły się od czasu wyświetlenia. Należy ponownie kliknąć „Otwórz w piaskownicy systemu Windows”.',

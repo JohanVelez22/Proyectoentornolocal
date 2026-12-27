@@ -349,6 +349,9 @@ export const hi: TextosParciales = {
         '{dominio} इंटरनेट पर मौजूद है: इसका उपयोग करने के लिए पुष्टि करें कि यह साइट इस कंप्यूटर पर असली साइट को ढक देगी।',
       'sitios.subdominio_ocupado': '{dominio} पहले से साइट {sitio} का डोमेन है।',
       'sitios.subdominios_sin_confirmar': 'सबडोमेन सहेजने से पहले hosts फ़ाइल में बदलाव की पुष्टि करें।',
+      'sitios.datos_reales_sin_confirmar':
+        'Turning off «real data» for «{nombre}» must be confirmed in WolfCore Dev.',
+      'sitios.datos_reales_cancelado': '«Real data» was left enabled for «{nombre}».',
       'sandbox.no_disponible': 'इस कंप्यूटर पर Windows Sandbox उपलब्ध नहीं है।',
       'sandbox.cambio':
         'दिखाए जाने के बाद कॉन्फ़िगरेशन या प्रोजेक्ट बदल गया। «Windows Sandbox में खोलें» फिर से दबाएँ।',

@@ -378,6 +378,9 @@ export const ja: TextosParciales = {
       'sitios.subdominio_ocupado': '{dominio} はすでにサイト {sitio} のドメインです。',
       'sitios.subdominios_sin_confirmar':
         'サブドメインを保存する前に hosts ファイルの変更を確認してください。',
+      'sitios.datos_reales_sin_confirmar':
+        'Turning off «real data» for «{nombre}» must be confirmed in WolfCore Dev.',
+      'sitios.datos_reales_cancelado': '«Real data» was left enabled for «{nombre}».',
       'sandbox.no_disponible': 'このコンピューターでは Windows サンドボックスを利用できません。',
       'sandbox.cambio':
         '表示後に構成またはプロジェクトが変わりました。「Windows サンドボックスで開く」をもう一度押してください。',

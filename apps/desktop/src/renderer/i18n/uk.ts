@@ -370,6 +370,9 @@ export const uk: TextosParciales = {
       'sitios.subdominio_ocupado': '{dominio} уже є доменом сайту {sitio}.',
       'sitios.subdominios_sin_confirmar':
         'Підтвердьте зміну файлу hosts перед збереженням піддоменів.',
+      'sitios.datos_reales_sin_confirmar':
+        'Turning off «real data» for «{nombre}» must be confirmed in WolfCore Dev.',
+      'sitios.datos_reales_cancelado': '«Real data» was left enabled for «{nombre}».',
       'sandbox.no_disponible': 'Пісочниця Windows недоступна на цьому комп’ютері.',
       'sandbox.cambio':
         'Конфігурація або проєкт змінилися після показу. Знову натисніть «Відкрити в пісочниці Windows».',

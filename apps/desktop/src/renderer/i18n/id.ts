@@ -366,6 +366,9 @@ export const id: TextosParciales = {
       'sitios.subdominio_ocupado': '{dominio} sudah menjadi domain situs {sitio}.',
       'sitios.subdominios_sin_confirmar':
         'Konfirmasikan perubahan berkas hosts sebelum menyimpan subdomain.',
+      'sitios.datos_reales_sin_confirmar':
+        'Turning off «real data» for «{nombre}» must be confirmed in WolfCore Dev.',
+      'sitios.datos_reales_cancelado': '«Real data» was left enabled for «{nombre}».',
       'sandbox.no_disponible': 'Windows Sandbox tidak tersedia di komputer ini.',
       'sandbox.cambio':
         'Konfigurasi atau proyek berubah sejak ditampilkan. Klik “Buka di Windows Sandbox” lagi.',

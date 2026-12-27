@@ -14,7 +14,12 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { Almacen } from '../src/almacen';
 import { Eventos, type EventosNucleo } from '../src/eventos';
 import { Rutas } from '../src/rutas';
-import { GestorSitios, ramasEnUso, upstreamsPara } from '../src/sitios/sitios';
+import {
+  GestorSitios,
+  fijarConfirmadorDatosReales,
+  ramasEnUso,
+  upstreamsPara,
+} from '../src/sitios/sitios';
 import type { Sitio } from '../src/tipos';
 
 let base: string;
@@ -708,5 +713,56 @@ describe('GestorSitios.alinearVhosts (D40)', () => {
 
     expect(readFileSync(rutas.vhost(s.id), 'utf8')).toBe(bueno);
     expect(avisos).toEqual([{ sitio: 'roto', modo: 'manual', motivo: expect.any(String) }]);
+  });
+});
+
+describe('desactivar «datos reales» (barrera con confirmación nativa)', () => {
+  afterEach(() => fijarConfirmadorDatosReales(null));
+
+  it('sin confirmador, quitar datos reales falla cerrado y no cambia nada', async () => {
+    fijarConfirmadorDatosReales(null);
+    const g = gestor();
+    const s = await g.crear(datos('reales.test', { datosReales: true }));
+    await expect(g.editar(s.id, { datosReales: false })).rejects.toMatchObject({
+      codigo: 'sitios.datos_reales_sin_confirmar',
+    });
+    expect((await g.listar())[0]!.datosReales).toBe(true);
+  });
+
+  it('si la confirmación se cancela, se deja datos reales activado', async () => {
+    const g = gestor();
+    const s = await g.crear(datos('reales.test', { datosReales: true }));
+    let visto: string | null = null;
+    fijarConfirmadorDatosReales(async (d) => {
+      visto = d.nombre;
+      return false;
+    });
+    await expect(g.editar(s.id, { datosReales: false })).rejects.toMatchObject({
+      codigo: 'sitios.datos_reales_cancelado',
+    });
+    expect(visto).toBe('reales.test');
+    expect((await g.listar())[0]!.datosReales).toBe(true);
+  });
+
+  it('con la confirmación aceptada, se desactivan los datos reales', async () => {
+    const g = gestor();
+    const s = await g.crear(datos('reales.test', { datosReales: true }));
+    fijarConfirmadorDatosReales(async () => true);
+    const nuevo = await g.editar(s.id, { datosReales: false });
+    expect(nuevo.datosReales).toBe(false);
+    expect((await g.listar())[0]!.datosReales).toBe(false);
+  });
+
+  it('otros cambios y activar datos reales no piden confirmación', async () => {
+    fijarConfirmadorDatosReales(null); // sin confirmador: si lo pidiera, fallaría
+    const g = gestor();
+    const s = await g.crear(datos('normal.test'));
+    // false -> true no pide confirmación
+    const a = await g.editar(s.id, { datosReales: true });
+    expect(a.datosReales).toBe(true);
+    // true -> true (cambiando otra cosa) tampoco
+    const b = await g.editar(s.id, { nota: 'hola' });
+    expect(b.datosReales).toBe(true);
+    expect(b.nota).toBe('hola');
   });
 });

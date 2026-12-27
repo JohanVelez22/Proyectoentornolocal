@@ -906,6 +906,9 @@ export const en: Textos = {
       'sitios.subdominio_ocupado': '{dominio} is already a domain of the site {sitio}.',
       'sitios.subdominios_sin_confirmar':
         'Confirm the hosts file change before saving the subdomains.',
+      'sitios.datos_reales_sin_confirmar':
+        'Turning off «real data» for «{nombre}» must be confirmed in WolfCore Dev.',
+      'sitios.datos_reales_cancelado': '«Real data» was left enabled for «{nombre}».',
       'sandbox.no_disponible': 'Windows Sandbox is not available on this computer.',
       'sandbox.cambio':
         'The configuration or the project changed since they were shown. Click “Open in Windows Sandbox” again.',
