@@ -569,7 +569,7 @@ export const r19En: TextosR19 = {
     deshacerGrupoAyuda: 'Returns these files to how they were in the last commit',
     deshacerTitulo: 'Undo the changes?',
     deshacerTexto: (n: number, l: string): string =>
-      `They go back to how they were in the last commit; any new file is removed. Files: ${n} (${l}). A copy is kept first, which you can get back with «Restore what was undone».`,
+      `They go back to how they were in the last commit; any new file is removed. Files: ${n} (${l}). A copy is kept first, which you can get back with "Restore what was undone".`,
     deshecho: (n: number): string => `Changes undone: ${n}`,
     recuperar: (n: number): string => `Restore what was undone (${n})`,
     recuperarAyuda: 'Some undone changes are kept in a copy.',
