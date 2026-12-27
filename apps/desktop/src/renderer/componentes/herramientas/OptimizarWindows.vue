@@ -43,8 +43,12 @@ const deshacerAbierto = ref(false);
 const deshacerLista = ref<string[]>([]);
 /** Casilla «crear un punto de restauración antes de aplicar»: marcada por defecto. */
 const crearPunto = ref(true);
-/** El equipo está con batería (se detecta en el propio renderer con la API del navegador). */
-const enBateria = ref(false);
+/**
+ * ¿Es seguro marcar «Alto rendimiento» por defecto? Solo cuando SE SABE que el equipo está
+ * enchufado a la corriente (la API del navegador dice que está cargando). Con batería o si no se
+ * puede saber, se deja sin marcar (prudente, para no gastar batería sin querer).
+ */
+const altoRendSeguro = ref(false);
 
 /** Etiquetas de cada ajuste (nombre, detalle y riesgo), por ID; los textos viven en i18n. */
 const ETIQUETAS: Record<string, { nombre: string; detalle: string; riesgo: string }> = {
@@ -117,26 +121,32 @@ const hayCambiosVisuales = computed(() =>
   ),
 );
 
-/** Detecta si el equipo está con batería (solo lectura, con la API del navegador; nunca falla). */
+/** ¿Hay un ajuste de «Alto rendimiento» aplicable? (para explicar por qué va sin marcar). */
+const hayAltoRend = computed(() =>
+  filas.value.some((f) => f.id === ID_ENERGIA && seleccionable(f)),
+);
+
+/** Averigua si el equipo está enchufado (solo lectura, con la API del navegador; nunca falla). */
 async function detectarBateria(): Promise<void> {
   try {
     const nav = navigator as Navigator & { getBattery?: () => Promise<{ charging: boolean }> };
     if (typeof nav.getBattery === 'function') {
       const b = await nav.getBattery();
-      enBateria.value = b.charging === false;
+      // charging === true: enchufado y cargando (o un equipo sin batería). Solo entonces es seguro.
+      altoRendSeguro.value = b.charging === true;
     }
   } catch {
-    enBateria.value = false;
+    altoRendSeguro.value = false;
   }
 }
 
 async function cargar(): Promise<void> {
   filas.value = await api().optimizar.vistaPrevia();
-  // Por defecto, marcar todo lo que aún se puede aplicar; el usuario desmarca lo que no quiera.
-  // Excepción: con batería, «Alto rendimiento» se deja SIN marcar para no gastarla.
+  // Por defecto, marcar todo lo aplicable. Excepción: «Alto rendimiento» solo se marca si SE SABE
+  // que el equipo está enchufado; con batería o si no se puede saber, se deja sin marcar (prudente).
   const sel: Record<string, boolean> = {};
   for (const f of filas.value) {
-    sel[f.id] = seleccionable(f) && !(enBateria.value && f.id === ID_ENERGIA);
+    sel[f.id] = seleccionable(f) && (f.id !== ID_ENERGIA || altoRendSeguro.value);
   }
   seleccion.value = sel;
 }
@@ -260,7 +270,7 @@ async function reiniciarExplorador(): Promise<void> {
       <NIcon :component="ShieldCheckmarkOutline" :size="14" />
       {{ t.reversibleNota }}
     </p>
-    <p v-if="enBateria" class="nota bateria" data-testid="opt-bateria">
+    <p v-if="!altoRendSeguro && hayAltoRend" class="nota bateria" data-testid="opt-bateria">
       <NIcon :component="BatteryHalfOutline" :size="14" />
       {{ t.bateriaNota }}
     </p>

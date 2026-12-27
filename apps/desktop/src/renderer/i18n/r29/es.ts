@@ -90,7 +90,7 @@ export const r29Es = {
     crearPuntoNota:
       'Windows le pedirá permiso dos veces: una para el punto de restauración y otra para aplicar los cambios.',
     bateriaNota:
-      'El equipo está con batería: «Alto rendimiento» se ha dejado sin marcar para no gastarla.',
+      '«Alto rendimiento» se ha dejado sin marcar para no gastar batería; márquelo si el equipo está enchufado a la corriente.',
     puntoRecienteTitulo: 'Ya hay un punto de restauración reciente',
     puntoRecienteMsg:
       'Windows ya creó un punto de restauración en las últimas 24 horas y no crea otro tan seguido. Puede aplicar los cambios usando el punto reciente.',

@@ -94,7 +94,7 @@ export const r29Pl: TextosR29 = {
     crearPuntoNota:
       'Windows poprosi o pozwolenie dwa razy: raz dla punktu przywracania i raz dla zastosowania zmian.',
     bateriaNota:
-      'Komputer działa na baterii: „Wysoka wydajność” pozostała niezaznaczona, aby jej nie zużywać.',
+      '„Wysoka wydajność” pozostała niezaznaczona, aby oszczędzać baterię; zaznacz ją, jeśli komputer jest podłączony do zasilania.',
     puntoRecienteTitulo: 'Istnieje już niedawny punkt przywracania',
     puntoRecienteMsg:
       'System Windows utworzył już punkt przywracania w ciągu ostatnich 24 godzin i nie utworzy kolejnego tak szybko. Zmiany można zastosować, korzystając z niedawnego punktu.',

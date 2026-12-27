@@ -95,7 +95,7 @@ export const r29Nl: TextosR29 = {
     crearPuntoNota:
       'Windows vraagt twee keer om toestemming: één keer voor het herstelpunt en één keer om de wijzigingen toe te passen.',
     bateriaNota:
-      'De computer werkt op accu: Hoge prestaties is uitgevinkt gelaten om energie te besparen.',
+      'Hoge prestaties is uitgevinkt gelaten om de accu te sparen; vink het aan als de computer op netstroom is aangesloten.',
     puntoRecienteTitulo: 'Er bestaat al een recent herstelpunt',
     puntoRecienteMsg:
       'Windows heeft in de afgelopen 24 uur al een herstelpunt gemaakt en maakt niet zo snel een nieuw punt. U kunt de wijzigingen toepassen met het recente punt.',

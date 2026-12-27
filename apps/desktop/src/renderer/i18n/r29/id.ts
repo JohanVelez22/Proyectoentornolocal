@@ -94,7 +94,7 @@ export const r29Id: TextosR29 = {
     crearPuntoNota:
       'Windows akan meminta izin dua kali: sekali untuk titik pemulihan dan sekali untuk menerapkan perubahan.',
     bateriaNota:
-      'Komputer memakai baterai: “Kinerja tinggi” dibiarkan tidak tercentang agar hemat daya.',
+      'Untuk menghemat baterai, “Kinerja tinggi” dibiarkan tidak tercentang; centang jika komputer tersambung ke listrik.',
     puntoRecienteTitulo: 'Sudah ada titik pemulihan terbaru',
     puntoRecienteMsg:
       'Windows sudah membuat titik pemulihan dalam 24 jam terakhir dan tidak membuat yang baru secepat itu. Anda dapat menerapkan perubahan menggunakan titik terbaru.',

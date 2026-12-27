@@ -92,7 +92,7 @@ export const r29En: TextosR29 = {
     crearPuntoNota:
       'Windows will ask for permission twice: once for the restore point and once to apply the changes.',
     bateriaNota:
-      'The computer is on battery: High performance has been left unchecked to save power.',
+      'High performance has been left unchecked to save battery; tick it if the computer is plugged in.',
     puntoRecienteTitulo: 'A recent restore point already exists',
     puntoRecienteMsg:
       'Windows already created a restore point in the last 24 hours and will not create another so soon. You can apply the changes using the recent point.',

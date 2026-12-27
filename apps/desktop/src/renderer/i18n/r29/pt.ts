@@ -94,7 +94,7 @@ export const r29Pt: TextosR29 = {
     crearPuntoNota:
       'O Windows vai pedir permissão duas vezes: uma para o ponto de restauro e outra para aplicar as alterações.',
     bateriaNota:
-      'O computador está com bateria: «Alto desempenho» ficou sem marcar para poupar energia.',
+      '«Alto desempenho» ficou sem marcar para poupar bateria; marque-o se o computador estiver ligado à corrente.',
     puntoRecienteTitulo: 'Já existe um ponto de restauro recente',
     puntoRecienteMsg:
       'O Windows já criou um ponto de restauro nas últimas 24 horas e não cria outro tão cedo. Pode aplicar as alterações usando o ponto recente.',

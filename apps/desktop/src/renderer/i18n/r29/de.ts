@@ -97,7 +97,7 @@ export const r29De: TextosR29 = {
     crearPuntoNota:
       'Windows fragt zweimal nach der Berechtigung: einmal für den Wiederherstellungspunkt und einmal zum Anwenden der Änderungen.',
     bateriaNota:
-      'Der Computer läuft im Akkubetrieb: „Höchstleistung“ wurde nicht angehakt, um Strom zu sparen.',
+      '„Höchstleistung“ wurde nicht angehakt, um den Akku zu schonen; haken Sie es an, wenn der Computer am Stromnetz hängt.',
     puntoRecienteTitulo: 'Es gibt bereits einen aktuellen Wiederherstellungspunkt',
     puntoRecienteMsg:
       'Windows hat in den letzten 24 Stunden bereits einen Wiederherstellungspunkt erstellt und erstellt so schnell keinen weiteren. Sie können die Änderungen mit dem aktuellen Punkt anwenden.',

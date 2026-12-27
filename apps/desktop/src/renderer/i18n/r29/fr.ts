@@ -97,7 +97,7 @@ export const r29Fr: TextosR29 = {
     crearPuntoNota:
       'Windows demandera l’autorisation deux fois : une pour le point de restauration et une pour appliquer les modifications.',
     bateriaNota:
-      'L’ordinateur est sur batterie : « Hautes performances » a été laissé décoché pour l’économiser.',
+      '« Hautes performances » a été laissé décoché pour économiser la batterie ; cochez-le si l’ordinateur est branché.',
     puntoRecienteTitulo: 'Un point de restauration récent existe déjà',
     puntoRecienteMsg:
       'Windows a déjà créé un point de restauration dans les dernières 24 heures et n’en crée pas un autre aussi vite. Vous pouvez appliquer les modifications en utilisant le point récent.',

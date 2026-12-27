@@ -94,7 +94,7 @@ export const r29It: TextosR29 = {
     crearPuntoNota:
       'Windows chiederà l’autorizzazione due volte: una per il punto di ripristino e una per applicare le modifiche.',
     bateriaNota:
-      'Il computer è a batteria: «Prestazioni elevate» è stato lasciato deselezionato per risparmiarla.',
+      '«Prestazioni elevate» è stato lasciato deselezionato per risparmiare la batteria; selezionalo se il computer è collegato alla corrente.',
     puntoRecienteTitulo: 'Esiste già un punto di ripristino recente',
     puntoRecienteMsg:
       'Windows ha già creato un punto di ripristino nelle ultime 24 ore e non ne crea un altro così presto. Puoi applicare le modifiche usando il punto recente.',

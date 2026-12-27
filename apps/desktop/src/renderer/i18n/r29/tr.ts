@@ -95,7 +95,7 @@ export const r29Tr: TextosR29 = {
     crearPuntoNota:
       'Windows iki kez izin isteyecek: biri geri yükleme noktası, biri de değişiklikleri uygulamak için.',
     bateriaNota:
-      'Bilgisayar pilde çalışıyor: Pili tüketmemek için “Yüksek performans” işaretlenmedi.',
+      'Pili korumak için “Yüksek performans” işaretlenmedi; bilgisayar prize takılıysa işaretleyin.',
     puntoRecienteTitulo: 'Zaten yakın tarihli bir geri yükleme noktası var',
     puntoRecienteMsg:
       'Windows son 24 saat içinde zaten bir geri yükleme noktası oluşturdu ve bu kadar kısa sürede bir yenisini oluşturmaz. Değişiklikleri yakın tarihli noktayı kullanarak uygulayabilirsiniz.',
