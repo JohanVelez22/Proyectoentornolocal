@@ -349,6 +349,17 @@ export function interpretarNetstat(salida: string, puerto: number): number | nul
   return f ? f.pid : null;
 }
 
+/**
+ * Lee el valor 0..3 de la salida de `fsutil behavior query disablelastaccess`. Exige el `=` y que
+ * tras el dígito NO venga más hex, para no tomar el 0 de un valor hexadecimal como `0x80000002`
+ * (algunas compilaciones lo muestran así). `null` si no hay un 0..3 claro → el ajuste se trata como
+ * «no disponible» y no se aplica.
+ */
+export function interpretarUltimoAccesoNtfs(salida: string): string | null {
+  const m = salida.match(/disablelastaccess\s*=\s*([0-3])(?![0-9a-fx])/i);
+  return m ? m[1]! : null;
+}
+
 /* ───────────── Métricas (una sola consulta de PowerShell por muestra) ───────────── */
 
 const MUESTRA_VACIA = (): MuestraPlataforma => ({ procesos: [], red: null });
@@ -2925,8 +2936,7 @@ export class PlataformaWindows implements PlataformaCompleta {
         ['behavior', 'query', 'disablelastaccess'],
         { timeoutMs: 15_000 },
       );
-      const m = r.stdout.match(/disablelastaccess\s*=?\s*([0-3])/i);
-      return m ? m[1]! : null;
+      return interpretarUltimoAccesoNtfs(r.stdout);
     } catch {
       return null;
     }
