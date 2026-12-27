@@ -344,4 +344,37 @@ describe('M3 y B5: pruebas', () => {
     expect(await p.cancelarTodas(2000)).toBe(true);
     expect(terminado).toBe(true);
   });
+
+  it('B6b: si se cancela durante la detección, nunca se lanza el proceso', async () => {
+    escribir('vendor/bin/phpunit');
+    const comando = ['php', 'vendor/bin/phpunit'];
+    const huella = huellaPruebas(comando);
+    // La detección se queda parada hasta que la soltamos a mano, DESPUÉS de cancelar.
+    let soltar!: () => void;
+    const deteniendo = new Promise<void>((res) => {
+      soltar = res;
+    });
+    let lanzado = false;
+    const p = new PruebasSitios({
+      rutas: new Rutas(path.join(base, 'datos')),
+      leerSitios: async () => [conCarpeta({ confiado: true })],
+      detectar: async (c) => {
+        await deteniendo;
+        return detectarPruebas(c);
+      },
+      lanzar: async () => {
+        lanzado = true;
+        return { codigo: 0 };
+      },
+      emitir: () => undefined,
+    });
+    const pr = p.ejecutar('web', 'phpunit', comando, huella, true);
+    await new Promise((r) => setTimeout(r, 10)); // parado dentro de detectar()
+    // La corrida ya está registrada (se registra antes de los await de arranque), así que se cancela.
+    expect(p.cancelar('web')).toBe(true);
+    soltar(); // la detección termina DESPUÉS del abort
+    const r = await pr;
+    expect(r.estado).toBe('cancelada');
+    expect(lanzado).toBe(false);
+  });
 });

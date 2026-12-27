@@ -790,19 +790,26 @@ export class PruebasSitios {
     let mensaje: string | undefined;
     let faltaPrograma: string | undefined;
     try {
-      const r = await this.d.lanzar(s, [...det.comando], {
-        senal: corrida.control.signal,
-        ...(enMemoria ? { env: { ...ENTORNO_MEMORIA } } : {}),
-        alLinea: (bruta) => {
-          const linea = ocultar(sanear(bruta.replace(ANSI, '')), secretos);
-          corrida.salida.push(linea);
-          if (corrida.salida.length > MAX_LINEAS_VIVO) corrida.salida.shift();
-          pendientes.push(linea);
-          temporizador ??= setTimeout(enviar, this.d.intervaloLineasMs ?? 50);
-        },
-      });
-      codigo = r.codigo;
-      estado = corrida.control.signal.aborted ? 'cancelada' : r.codigo === 0 ? 'ok' : 'fallo';
+      // Si la cancelación llegó DURANTE el arranque (antes de este punto), no se lanza nada: Node
+      // podría crear el proceso hijo y matarlo justo después. Con la señal ya abortada, la corrida
+      // queda como 'cancelada' sin tocar el sistema.
+      if (corrida.control.signal.aborted) {
+        estado = 'cancelada';
+      } else {
+        const r = await this.d.lanzar(s, [...det.comando], {
+          senal: corrida.control.signal,
+          ...(enMemoria ? { env: { ...ENTORNO_MEMORIA } } : {}),
+          alLinea: (bruta) => {
+            const linea = ocultar(sanear(bruta.replace(ANSI, '')), secretos);
+            corrida.salida.push(linea);
+            if (corrida.salida.length > MAX_LINEAS_VIVO) corrida.salida.shift();
+            pendientes.push(linea);
+            temporizador ??= setTimeout(enviar, this.d.intervaloLineasMs ?? 50);
+          },
+        });
+        codigo = r.codigo;
+        estado = corrida.control.signal.aborted ? 'cancelada' : r.codigo === 0 ? 'ok' : 'fallo';
+      }
     } catch (e) {
       estado = corrida.control.signal.aborted ? 'cancelada' : 'error';
       if (estado === 'error') {
