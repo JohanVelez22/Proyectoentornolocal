@@ -362,6 +362,46 @@ describe('ServicioOptimizacion.deshacer', () => {
     expect(r.ignorados).toContain('ui-transparencia:Pwn');
     expect(r.ignorados).toContain('priv-advertising-id:Enabled');
   });
+
+  it('un ID desconocido en el estado no aborta el deshacer: va a ignorados y restaura el resto', async () => {
+    const h = dobles();
+    h.estado = {
+      version: 1,
+      fecha: 'x',
+      ajustes: {
+        // ID que ya no existe en la lista cerrada (JSON viejo o manipulado).
+        'ajuste-inventado': {
+          clase: 'registro',
+          valores: [{ ruta: 'HKCU\\X', nombre: 'Y', previo: { tipo: 'REG_SZ', dato: '1' } }],
+        },
+        // Ajuste válido que SÍ debe restaurarse.
+        'ui-animaciones': {
+          clase: 'registro',
+          valores: [
+            {
+              ruta: 'HKCU\\Control Panel\\Desktop\\WindowMetrics',
+              nombre: 'MinAnimate',
+              previo: { tipo: 'REG_SZ', dato: '1' },
+            },
+          ],
+        },
+      },
+    };
+    const s = new ServicioOptimizacion(h.deps);
+    const r = await s.deshacer();
+    expect(r.ok).toBe(true);
+    expect(r.ignorados).toContain('ajuste-inventado');
+    // El válido se restauró; nada del ID desconocido se tocó.
+    expect(h.escritos).toContainEqual({
+      ruta: 'HKCU\\Control Panel\\Desktop\\WindowMetrics',
+      nombre: 'MinAnimate',
+      tipo: 'REG_SZ',
+      dato: '1',
+    });
+    expect(h.escritos).toHaveLength(1);
+    expect(r.hechos).toContain('ui-animaciones');
+    expect(r.hechos).not.toContain('ajuste-inventado');
+  });
 });
 
 describe('reiniciar el Explorador', () => {

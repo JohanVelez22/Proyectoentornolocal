@@ -260,6 +260,15 @@ export function ajustePorId(id: string): Ajuste {
 }
 
 /**
+ * Como `ajustePorId` pero devuelve `undefined` si el ID no está en la lista cerrada, sin lanzar. Para
+ * recorrer un estado guardado (DATO): un ID viejo o manipulado va a «ignorados» y se sigue con el
+ * resto, en vez de abortar la operación entera.
+ */
+export function ajustePorIdOpcional(id: string): Ajuste | undefined {
+  return AJUSTES_OPTIMIZACION.find((x) => x.id === id);
+}
+
+/**
  * Valida un valor de registro GUARDADO contra la definición de la lista (primera barrera). Devuelve
  * el valor si es aceptable para restaurar, o `null` si se sale de rango (se ignora y se informa).
  */
@@ -357,7 +366,12 @@ export function pasosDeshacer(
   const pasos: PasoElevado[] = [];
   const ignorados: string[] = [];
   for (const [id, guardado] of Object.entries(estado.ajustes)) {
-    const a = ajustePorId(id);
+    const a = ajustePorIdOpcional(id);
+    if (!a) {
+      // ID desconocido en el estado guardado (JSON viejo/manipulado): se informa y se sigue.
+      ignorados.push(id);
+      continue;
+    }
     if (a.clase === 'servicio' && guardado.clase === 'servicio') {
       for (const { servicio, previo } of guardado.servicios) {
         if (!a.servicios.includes(servicio)) {
@@ -650,7 +664,12 @@ export class ServicioOptimizacion {
 
     // HKCU (sin elevar): restaura tipo + valor, o borra si no existía.
     for (const [id, guardado] of Object.entries(estado.ajustes)) {
-      const a = ajustePorId(id);
+      const a = ajustePorIdOpcional(id);
+      if (!a) {
+        // ID desconocido (JSON viejo/manipulado): se informa y se sigue, nunca aborta el deshacer.
+        ignorados.push(id);
+        continue;
+      }
       if (a.clase !== 'registro' || guardado.clase !== 'registro') continue;
       let algo = false;
       for (const { ruta, nombre, previo } of guardado.valores) {
@@ -701,7 +720,8 @@ export class ServicioOptimizacion {
         };
       }
       for (const [id, g] of Object.entries(estado.ajustes)) {
-        if (g.clase !== 'registro') hechos.push(id);
+        const a = ajustePorIdOpcional(id);
+        if (a && g.clase !== 'registro' && !ignorados.includes(id)) hechos.push(id);
       }
     }
 
