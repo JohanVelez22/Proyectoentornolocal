@@ -81,8 +81,8 @@ const VISTA_OPTIM = [
   { id: 'priv-tailored', categoria: 'privacidad', necesitaAdmin: false, minimo: true, yaAplicado: false },
   { id: 'priv-start-track', categoria: 'privacidad', necesitaAdmin: false, minimo: true, yaAplicado: false },
   { id: 'priv-contenido-sugerido', categoria: 'privacidad', necesitaAdmin: false, minimo: true, yaAplicado: false },
-  { id: 'ui-transparencia', categoria: 'visual', necesitaAdmin: false, minimo: false, yaAplicado: false },
-  { id: 'ui-animaciones', categoria: 'visual', necesitaAdmin: false, minimo: false, yaAplicado: false },
+  { id: 'ui-transparencia', categoria: 'visual', necesitaAdmin: false, minimo: true, yaAplicado: false },
+  { id: 'ui-animaciones', categoria: 'visual', necesitaAdmin: false, minimo: true, yaAplicado: false },
   { id: 'svc-xbox', categoria: 'servicios', necesitaAdmin: true, minimo: false, yaAplicado: false },
   { id: 'svc-mapas', categoria: 'servicios', necesitaAdmin: true, minimo: false, yaAplicado: false },
   { id: 'energia-alto-rendimiento', categoria: 'energia', necesitaAdmin: true, minimo: false, yaAplicado: false, noDisponible: false },
@@ -100,9 +100,9 @@ const abrirOptimizar = async (pag) => {
 // ───────────────────── Let's Encrypt: certificados y aviso de vencimiento (/confianza) ─────────────────────
 // La vista Certificados ya toma CA/HTTPS/confianza de datos-demo.mjs; aquí solo los certificados ACME.
 const CERTS_LE = [
-  { id: 'tienda-demo.test', dominios: ['tienda-demo.test', 'www.tienda-demo.test'], emitido: '2026-10-02T09:00:00Z', caducidad: '2026-12-30T09:00:00Z', diasRestantes: 3, renovar: true },
-  { id: 'panel-demo.test', dominios: ['panel-demo.test'], emitido: '2026-11-10T09:00:00Z', caducidad: '2027-01-20T09:00:00Z', diasRestantes: 24, renovar: true },
-  { id: 'blog-demo.test', dominios: ['blog-demo.test'], emitido: '2026-12-05T09:00:00Z', caducidad: '2027-03-05T09:00:00Z', diasRestantes: 68, renovar: false },
+  { id: 'example.com', dominios: ['example.com', 'www.example.com'], emitido: '2026-10-02T09:00:00Z', caducidad: '2026-12-30T09:00:00Z', diasRestantes: 3, renovar: true },
+  { id: 'panel.example.org', dominios: ['panel.example.org'], emitido: '2026-11-10T09:00:00Z', caducidad: '2027-01-20T09:00:00Z', diasRestantes: 24, renovar: true },
+  { id: 'blog.example.net', dominios: ['blog.example.net'], emitido: '2026-12-05T09:00:00Z', caducidad: '2027-03-05T09:00:00Z', diasRestantes: 68, renovar: false },
 ];
 const datosLetsEncrypt = (idioma, claro) => ({
   ...prefs(idioma, claro),
