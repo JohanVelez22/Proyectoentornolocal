@@ -24,38 +24,47 @@ export const RUTA_HKLM = /^HKLM\\[A-Za-z0-9 _\\().-]{1,250}$/;
 export const NOMBRE_HKLM = /^[A-Za-z0-9 _.-]{1,100}$/;
 
 /**
- * Subárboles de DIRECTIVAS permitidos (prefijo). Solo bajo `\Policies`: son world-readable, los
- * gestiona la directiva y se revierten por valor. Añadir aquí una clave es ampliar lo que la
- * herramienta puede tocar: hazlo con cuidado y nunca fuera de `\Policies`.
+ * Claves de DIRECTIVAS permitidas: la clave EXACTA (sin subclaves). Las directivas que usamos viven
+ * directas en la clave; cualquier nombre de valor bajo ella vale (validado por `NOMBRE_HKLM`), pero
+ * NUNCA una subclave (una subclave abarcaría políticas de seguridad que no queremos tocar). Solo bajo
+ * `\Policies`: son world-readable, las gestiona la directiva y se revierten por valor. Si algún tweak
+ * necesitara de verdad una subclave, se añadiría como su propia clave exacta, nunca por prefijo.
  */
-export const PREFIJOS_HKLM = [
+export const CLAVES_POLITICAS = [
   'HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection',
   'HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI',
   'HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsCopilot',
   'HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search',
   'HKLM\\SOFTWARE\\Policies\\Microsoft\\Dsh',
-  'HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge',
 ] as const;
 
 /**
- * Entradas EXACTAS fuera de `\Policies` (clave + nombre). Nunca un prefijo aquí: fuera de directivas
- * un prefijo abarcaría demasiado (p. ej. todo `…\Power` o `SYSTEM\CurrentControlSet`).
+ * Entradas EXACTAS (clave + nombre). Para lo que está fuera de `\Policies` (arranque rápido) y para
+ * `Edge`: su clave de directivas contiene también políticas de SEGURIDAD (SmartScreenEnabled,
+ * ExtensionInstallForcelist, DefaultSearchProviderSearchURL…), así que nunca se permite por clave,
+ * solo los pocos valores de telemetría/recomendaciones que la lista usa.
  */
 export const ENTRADAS_HKLM_EXACTAS = [
   {
     clave: 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power',
     nombre: 'HiberbootEnabled',
   },
+  { clave: 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge', nombre: 'MetricsReportingEnabled' },
+  { clave: 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge', nombre: 'PersonalizationReportingEnabled' },
+  { clave: 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge', nombre: 'ShowRecommendationsEnabled' },
 ] as const;
 
 /** Máximo de operaciones en un lote (defensa; los tweaks reales son pocos). */
 export const MAX_OPS_HKLM = 16;
 
-/** ¿La pareja (clave, nombre) está permitida? Prefijo de directivas, o entrada exacta fuera de él. */
+/**
+ * ¿La pareja (clave, nombre) está permitida? Clave de directivas EXACTA (cualquier nombre directo en
+ * ella), o entrada exacta (clave + nombre). La comparación es sensible a mayúsculas contra el literal:
+ * `hklm\software\…` en minúsculas se rechaza, no se da por buena.
+ */
 export function rutaHklmPermitida(clave: string, nombre: string): boolean {
   if (!RUTA_HKLM.test(clave) || !NOMBRE_HKLM.test(nombre)) return false;
-  const bajoPrefijo = PREFIJOS_HKLM.some((p) => clave === p || clave.startsWith(`${p}\\`));
-  if (bajoPrefijo) return true;
+  if ((CLAVES_POLITICAS as readonly string[]).includes(clave)) return true;
   return ENTRADAS_HKLM_EXACTAS.some((e) => e.clave === clave && e.nombre === nombre);
 }
 
@@ -103,45 +112,44 @@ export function opRestaurarHklm(clave: string, nombre: string, previo: LecturaRe
   return { accion: 'fijar', clave, nombre, tipo: previo.tipo, dato: previo.dato };
 }
 
-/** `HKLM\…` → nombre completo para la API estática (`HKEY_LOCAL_MACHINE\…`). */
-const nombreCompleto = (clave: string): string =>
-  `HKEY_LOCAL_MACHINE\\${clave.slice('HKLM\\'.length)}`;
-/** `HKLM\…` → subruta relativa a `LocalMachine` (sin la colmena), para `OpenSubKey`. */
+/** `HKLM\…` → subruta relativa a `LocalMachine` (sin la colmena), para `CreateSubKey`/`OpenSubKey`. */
 const subruta = (clave: string): string => clave.slice('HKLM\\'.length);
 
 const lit = literalPowerShell;
 
+/** Tipo del valor → `RegistryValueKind` (solo DWORD y cadena). */
+const claseValor = (tipo: TipoRegistro): string => (tipo === 'REG_DWORD' ? 'DWord' : 'String');
+/** Dato → literal PowerShell con el tipo correcto ([int] para DWORD; cadena si no). */
+const datoPs = (op: Extract<OpHklm, { accion: 'fijar' }>): string =>
+  op.tipo === 'REG_DWORD' ? `[int]${lit(op.dato)}` : lit(op.dato);
+
 /**
- * Líneas .NET para aplicar las operaciones (sin cabecera ni `exit`): SetValue crea la subclave si
- * falta; borrar abre la subclave en escritura y quita SOLO el valor (nunca DeleteSubKey). Valida CADA
- * operación (segunda barrera). Se usa tanto en el script HKLM suelto como dentro del script elevado
- * UNIFICADO de `pasosElevadosWin` (una sola UAC para pasos + registro). Con `$ErrorActionPreference`
- * en `Stop`, un fallo lanza y corta el script.
+ * Líneas .NET para aplicar las operaciones (sin cabecera ni `exit`): fijar CREA la subclave si falta y
+ * escribe el valor; borrar abre la subclave en escritura y quita SOLO el valor (nunca DeleteSubKey).
+ * Se abre SIEMPRE la vista de 64 bits (`OpenBaseKey('LocalMachine','Registry64')`), para que en un host
+ * de 32 bits no se redirija a `WOW6432Node`. Valida CADA operación (segunda barrera). La usan el script
+ * HKLM suelto y el script elevado UNIFICADO de `pasosElevadosWin` (una sola UAC para pasos + registro).
+ * Con `$ErrorActionPreference` en `Stop`, un fallo lanza y corta el script.
  */
 export function lineasEscrituraHklm(ops: readonly OpHklm[]): string[] {
   if (ops.length === 0 || ops.length > MAX_OPS_HKLM) {
     throw new Error('Cantidad de operaciones HKLM no válida');
   }
   ops.forEach(validarOpHklm);
+  const base = "[Microsoft.Win32.RegistryKey]::OpenBaseKey('LocalMachine', 'Registry64')";
   const lineas: string[] = [];
   for (const op of ops) {
+    const sub = lit(subruta(op.clave));
     if (op.accion === 'fijar') {
-      const clave = lit(nombreCompleto(op.clave));
-      const nombre = lit(op.nombre);
-      if (op.tipo === 'REG_DWORD') {
-        lineas.push(
-          `[Microsoft.Win32.Registry]::SetValue(${clave}, ${nombre}, [int]${lit(op.dato)}, [Microsoft.Win32.RegistryValueKind]::DWord)`,
-        );
-      } else {
-        lineas.push(
-          `[Microsoft.Win32.Registry]::SetValue(${clave}, ${nombre}, ${lit(op.dato)}, [Microsoft.Win32.RegistryValueKind]::String)`,
-        );
-      }
+      lineas.push(
+        `$b = ${base}`,
+        `try { $k = $b.CreateSubKey(${sub}); try { $k.SetValue(${lit(op.nombre)}, ${datoPs(op)}, [Microsoft.Win32.RegistryValueKind]::${claseValor(op.tipo)}) } finally { $k.Close() } } finally { $b.Close() }`,
+      );
     } else {
       // Borrar SOLO el valor; si la subclave no existe, no hay nada que hacer. Nunca DeleteSubKey.
       lineas.push(
-        `$k = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey(${lit(subruta(op.clave))}, $true)`,
-        `if ($k) { try { $k.DeleteValue(${lit(op.nombre)}, $false) } finally { $k.Close() } }`,
+        `$b = ${base}`,
+        `try { $k = $b.OpenSubKey(${sub}, $true); if ($k) { try { $k.DeleteValue(${lit(op.nombre)}, $false) } finally { $k.Close() } } } finally { $b.Close() }`,
       );
     }
   }

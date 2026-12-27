@@ -132,10 +132,10 @@ describe('pasos elevados: script unificado con registro HKLM', () => {
     },
   ];
 
-  it('solo registro (sin pasos exe): no define Invoke-PasoWolf y escribe con .NET', () => {
+  it('solo registro (sin pasos exe): no define Invoke-PasoWolf y escribe con .NET en 64 bits', () => {
     const s = scriptPasos([], null, REGOPS);
-    expect(s).toContain('[Microsoft.Win32.Registry]::SetValue(');
-    expect(s).toContain('HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies');
+    expect(s).toContain("[Microsoft.Win32.RegistryKey]::OpenBaseKey('LocalMachine', 'Registry64')");
+    expect(s).toContain('.SetValue(');
     expect(s).not.toContain('Invoke-PasoWolf');
     expect(s.trimEnd().endsWith('exit 0')).toBe(true);
   });
@@ -143,8 +143,8 @@ describe('pasos elevados: script unificado con registro HKLM', () => {
   it('pasos exe + registro en el MISMO script, el registro después de los pasos', () => {
     const s = scriptPasos(PASOS, null, REGOPS);
     expect(s).toContain('Invoke-PasoWolf');
-    expect(s).toContain('[Microsoft.Win32.Registry]::SetValue(');
-    expect(s.indexOf('Invoke-PasoWolf')).toBeLessThan(s.indexOf('SetValue'));
+    expect(s).toContain('.SetValue(');
+    expect(s.indexOf('Invoke-PasoWolf')).toBeLessThan(s.indexOf('.SetValue('));
     expect(s).not.toMatch(/DeleteSubKey|Add-Type/i);
   });
 

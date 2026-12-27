@@ -10,25 +10,41 @@ import {
 
 const TELEMETRIA = 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection';
 const POWER = 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power';
+const EDGE = 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge';
 
 describe('allowlist HKLM (rutaHklmPermitida)', () => {
-  it('permite valores bajo un prefijo de directivas', () => {
+  it('permite cualquier nombre DIRECTO en una clave de directivas exacta', () => {
     expect(rutaHklmPermitida(TELEMETRIA, 'AllowTelemetry')).toBe(true);
-    expect(rutaHklmPermitida('HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge', 'MetricsReporting')).toBe(
-      true,
-    );
-    // Subclave bajo el prefijo.
     expect(
-      rutaHklmPermitida('HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI\\Sub', 'X'),
+      rutaHklmPermitida(
+        'HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI',
+        'DisableAIDataAnalysis',
+      ),
     ).toBe(true);
   });
 
-  it('permite las entradas EXACTAS fuera de directivas (arranque rápido)', () => {
+  it('NO permite subclaves de una clave de directivas (solo el valor directo)', () => {
+    expect(rutaHklmPermitida(`${TELEMETRIA}\\Algo`, 'X')).toBe(false);
+    expect(
+      rutaHklmPermitida('HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI\\Sub', 'X'),
+    ).toBe(false);
+  });
+
+  it('permite las entradas EXACTAS (arranque rápido y los valores concretos de Edge)', () => {
     expect(rutaHklmPermitida(POWER, 'HiberbootEnabled')).toBe(true);
+    expect(rutaHklmPermitida(EDGE, 'MetricsReportingEnabled')).toBe(true);
+    expect(rutaHklmPermitida(EDGE, 'ShowRecommendationsEnabled')).toBe(true);
     // Misma clave, otro nombre: NO.
     expect(rutaHklmPermitida(POWER, 'OtraCosa')).toBe(false);
     // Una subclave de esa clave: NO (fuera de directivas no hay prefijo).
     expect(rutaHklmPermitida(`${POWER}\\Sub`, 'HiberbootEnabled')).toBe(false);
+  });
+
+  it('Edge NO se permite por clave: sus políticas de seguridad quedan fuera', () => {
+    // SmartScreen, forzar extensiones, proveedor de búsqueda… NUNCA, aunque la lista no los use.
+    expect(rutaHklmPermitida(EDGE, 'SmartScreenEnabled')).toBe(false);
+    expect(rutaHklmPermitida(EDGE, 'DefaultSearchProviderSearchURL')).toBe(false);
+    expect(rutaHklmPermitida(`${EDGE}\\ExtensionInstallForcelist`, '1')).toBe(false);
   });
 
   it('rechaza todo lo demás', () => {
@@ -38,10 +54,12 @@ describe('allowlist HKLM (rutaHklmPermitida)', () => {
     expect(rutaHklmPermitida('HKLM\\SYSTEM\\CurrentControlSet\\Services\\Foo', 'Start')).toBe(
       false,
     );
-    // Intento de colarse con un prefijo parecido.
+    // Intento de colarse con un nombre de clave parecido.
     expect(rutaHklmPermitida('HKLM\\SOFTWARE\\Policies\\Microsoft\\DshEvil', 'x')).toBe(false);
     // HKCU no es cosa de este escritor (va por el mecanismo HKCU).
     expect(rutaHklmPermitida('HKCU\\SOFTWARE\\Policies\\Microsoft\\office', 'x')).toBe(false);
+    // Comparación sensible a mayúsculas: en minúsculas se rechaza.
+    expect(rutaHklmPermitida(TELEMETRIA.toLowerCase(), 'AllowTelemetry')).toBe(false);
     // Caracteres peligrosos en la clave.
     expect(rutaHklmPermitida(`${TELEMETRIA}'; rm`, 'x')).toBe(false);
   });
@@ -129,12 +147,17 @@ describe('scriptEscrituraHklm', () => {
     { accion: 'borrar', clave: POWER, nombre: 'HiberbootEnabled' },
   ];
 
-  it('usa solo .NET: SetValue/DeleteValue, nunca DeleteSubKey ni Add-Type ni %TEMP%', () => {
+  it('usa la vista de 64 bits y solo .NET: CreateSubKey/SetValue/DeleteValue, nunca DeleteSubKey', () => {
     const s = scriptEscrituraHklm(ops, null);
-    expect(s).toContain('[Microsoft.Win32.Registry]::SetValue(');
+    expect(s).toContain("[Microsoft.Win32.RegistryKey]::OpenBaseKey('LocalMachine', 'Registry64')");
+    expect(s).toContain('.CreateSubKey(');
+    expect(s).toContain('.SetValue(');
     expect(s).toContain('[Microsoft.Win32.RegistryValueKind]::DWord');
     expect(s).toContain('.DeleteValue(');
-    expect(s).toContain('HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies');
+    // Subruta relativa (sin la colmena); nunca el nombre completo con HKEY_LOCAL_MACHINE.
+    expect(s).toContain("'SOFTWARE\\Policies");
+    expect(s).not.toContain('HKEY_LOCAL_MACHINE');
+    expect(s).not.toContain('[Microsoft.Win32.Registry]::LocalMachine');
     expect(s).not.toMatch(
       /DeleteSubKey|DeleteSubKeyTree|Add-Type|Remove-Item|TEMP|Invoke-Expression/i,
     );
