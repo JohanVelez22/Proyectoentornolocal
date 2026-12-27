@@ -345,7 +345,10 @@ export async function revisarVencimientos(
   acme?: FuenteVencimientos,
 ): Promise<void> {
   const pendientes = centro.lista().filter((a) => !a.leido);
-  const revisar = (vencimientos: { id: string; dias: number }[], accion: AccionAviso): void => {
+  const revisar = (
+    vencimientos: { id: string; dias: number }[],
+    opciones: { accion: AccionAviso },
+  ): void => {
     for (const v of vencimientos) {
       if (v.dias >= DIAS_AVISO_VENCIMIENTO) continue;
       // La CA mantiene su aviso único; la urgencia de 7 días es para los certificados.
@@ -368,11 +371,11 @@ export async function revisarVencimientos(
         tipo: 'certificado-por-vencer',
         codigo,
         datos: { fuente: v.id, dias: v.dias },
-        accion,
+        accion: opciones.accion,
       });
     }
   };
-  revisar(await https.vencimientos(), { ruta: 'ajustes', foco: 'https' });
+  revisar(await https.vencimientos(), { accion: { ruta: 'ajustes', foco: 'https' } });
   // Los de Let's Encrypt llevan a Certificados (su gestión), no a Ajustes › HTTPS.
-  if (acme) revisar(await acme.vencimientos(), { ruta: 'confianza' });
+  if (acme) revisar(await acme.vencimientos(), { accion: { ruta: 'confianza' } });
 }
