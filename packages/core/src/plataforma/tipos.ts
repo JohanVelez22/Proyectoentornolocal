@@ -39,7 +39,13 @@ import type {
 
 export type ResultadoEscritura =
   | { ok: true }
-  | { ok: false; motivo: 'cancelado' | 'denegado' | 'error' | 'tiempo'; detalle?: string };
+  | {
+      ok: false;
+      motivo: 'cancelado' | 'denegado' | 'error' | 'tiempo';
+      detalle?: string;
+      /** `true` cuando se negó por ser una carpeta de datos de prueba (`WOLFCORE_DATOS`). */
+      aislado?: true;
+    };
 
 /** Opciones de una escritura elevada (UAC). */
 export interface OpcionesEscrituraAdmin {

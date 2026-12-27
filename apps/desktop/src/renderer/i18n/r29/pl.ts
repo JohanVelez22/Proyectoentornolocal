@@ -48,6 +48,7 @@ export const r29Pl: TextosR29 = {
     exploradorOk: 'Eksplorator został uruchomiony ponownie.',
     cancelado: 'Anulowano; nic nie zostało zmienione.',
     denegado: 'Brak potwierdzenia, więc nic nie zostało zmienione.',
+    aislado: 'Zablokowano: to folder danych testowych, więc nic rzeczywistego nie zmieniono.',
     error: 'Nie udało się ukończyć operacji.',
     ignorados:
       'Niektóre zapisane wpisy były nieprawidłowe i pozostawiono je bez zmian (nie zmieniono niczego spoza listy).',

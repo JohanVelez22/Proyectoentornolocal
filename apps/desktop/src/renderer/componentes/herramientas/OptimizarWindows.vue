@@ -174,6 +174,7 @@ function limpiar(): void {
 
 function avisar(r: ResultadoOptimizacion, okMsg: string): void {
   if (!r.ok) {
+    if (r.aislado) return void message.warning(t.aislado);
     if (r.motivo === 'cancelado') return void message.info(t.cancelado);
     if (r.motivo === 'denegado') return void message.warning(t.denegado);
     return void message.error(r.detalle ?? t.error);

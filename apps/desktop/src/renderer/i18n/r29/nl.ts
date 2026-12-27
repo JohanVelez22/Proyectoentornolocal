@@ -48,6 +48,7 @@ export const r29Nl: TextosR29 = {
     exploradorOk: 'Verkenner is opnieuw gestart.',
     cancelado: 'Geannuleerd; er is niets gewijzigd.',
     denegado: 'Er is niet bevestigd, dus er is niets gewijzigd.',
+    aislado: 'Geblokkeerd: dit is een testgegevensmap, dus er is niets echts gewijzigd.',
     error: 'De bewerking kon niet worden voltooid.',
     ignorados:
       'Sommige opgeslagen vermeldingen waren niet geldig en zijn ongemoeid gelaten (buiten de lijst is niets gewijzigd).',

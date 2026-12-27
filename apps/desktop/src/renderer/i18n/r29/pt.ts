@@ -48,6 +48,7 @@ export const r29Pt: TextosR29 = {
     exploradorOk: 'Explorador reiniciado.',
     cancelado: 'Cancelado; nada foi alterado.',
     denegado: 'Não houve confirmação, por isso nada foi alterado.',
+    aislado: 'Bloqueado: esta é uma pasta de dados de teste, por isso nada real foi alterado.',
     error: 'Não foi possível concluir a operação.',
     ignorados:
       'Algumas entradas guardadas não eram válidas e foram deixadas intactas (nada fora da lista foi alterado).',

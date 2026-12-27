@@ -1,4 +1,4 @@
-/* global process, console */
+/* global process, console, window */
 // Capturas de las NOVEDADES 1.0.1 → 1.0.2 (docs/novedades-1.0.2/capturas/*.png), en claro y oscuro.
 // Reutiliza el arnés del README: sirve `apps/desktop/out/renderer` y lo abre en Edge sin cabeza con
 // un `window.entorno` SIMULADO (datos ficticios). No abre la app instalada ni toca nada del equipo.

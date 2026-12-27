@@ -46,6 +46,7 @@ export const r29Zh: TextosR29 = {
     exploradorOk: '资源管理器已重启。',
     cancelado: '已取消；未做任何更改。',
     denegado: '未获确认，因此未做任何更改。',
+    aislado: '已阻止：这是测试数据文件夹，因此没有更改任何实际内容。',
     error: '无法完成该操作。',
     ignorados: '部分已保存的条目无效，已原样保留（列表以外的内容未做任何更改）。',
 

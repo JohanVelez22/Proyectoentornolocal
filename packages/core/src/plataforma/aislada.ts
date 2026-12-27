@@ -54,6 +54,7 @@ export function aislarPlataforma<T extends object>(
       ok: false,
       motivo: 'denegado',
       detalle: 'carpeta de datos de prueba (WOLFCORE_DATOS)',
+      aislado: true,
     };
   };
   const negadoPasos = (que: string) => async (): Promise<ResultadoPasosElevados> => ({

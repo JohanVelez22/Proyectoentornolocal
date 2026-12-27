@@ -29,6 +29,8 @@ function dobles(init?: {
   planes?: string[];
   elevadoOk?: boolean;
   punto?: ResultadoEscritura;
+  /** Fuerza que `escribirRegistro` devuelva este resultado (p. ej. denegado por aislamiento). */
+  escrituraFalla?: ResultadoEscritura;
 }) {
   const registro = new Map<string, { tipo: 'REG_DWORD' | 'REG_SZ'; dato: string }>(
     Object.entries(init?.registro ?? {}),
@@ -47,6 +49,7 @@ function dobles(init?: {
       return v ? { tipo: v.tipo, dato: v.dato } : { ausente: true };
     },
     async escribirRegistro(ruta, nombre, tipo, dato) {
+      if (init?.escrituraFalla) return init.escrituraFalla;
       escritos.push({ ruta, nombre, tipo, dato });
       registro.set(`${ruta}|${nombre}`, { tipo, dato });
       return ok;
@@ -354,6 +357,38 @@ describe('ServicioOptimizacion.aplicar — punto de restauración', () => {
     const r = await s.aplicar(['priv-advertising-id'], { crearPunto: true });
     expect(r).toMatchObject({ ok: false, motivo: 'punto', punto: 'fallo' });
     expect(h.escritos).toHaveLength(0);
+  });
+
+  it('carpeta de datos de prueba: el punto bloqueado avisa de aislamiento, no es «punto»', async () => {
+    const h = dobles({
+      punto: {
+        ok: false,
+        motivo: 'denegado',
+        detalle: 'carpeta de datos de prueba (WOLFCORE_DATOS)',
+        aislado: true,
+      },
+    });
+    const s = new ServicioOptimizacion(h.deps);
+    s.fijarConfirmador(async () => true);
+    const r = await s.aplicar(['priv-advertising-id'], { crearPunto: true });
+    expect(r).toMatchObject({ ok: false, aislado: true });
+    expect(r.motivo).not.toBe('punto');
+    expect(h.escritos).toHaveLength(0);
+  });
+
+  it('carpeta de datos de prueba: la escritura bloqueada propaga aislado', async () => {
+    const h = dobles({
+      escrituraFalla: {
+        ok: false,
+        motivo: 'denegado',
+        detalle: 'carpeta de datos de prueba (WOLFCORE_DATOS)',
+        aislado: true,
+      },
+    });
+    const s = new ServicioOptimizacion(h.deps);
+    s.fijarConfirmador(async () => true);
+    const r = await s.aplicar(['priv-advertising-id']);
+    expect(r).toMatchObject({ ok: false, aislado: true });
   });
 
   it('UAC del punto cancelado: cancela todo, no aplica', async () => {

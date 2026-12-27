@@ -46,6 +46,7 @@ export const r29Es = {
     exploradorOk: 'Explorador reiniciado.',
     cancelado: 'Cancelado; no se cambió nada.',
     denegado: 'No se confirmó, así que no se cambió nada.',
+    aislado: 'Bloqueado: es una carpeta de datos de prueba, así que no se cambió nada real.',
     error: 'No se pudo completar la operación.',
     ignorados:
       'Algunas entradas guardadas no eran válidas y se dejaron sin tocar (no se cambió nada fuera de la lista).',

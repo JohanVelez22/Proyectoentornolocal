@@ -48,6 +48,8 @@ export const r29Tr: TextosR29 = {
     exploradorOk: 'Gezgin yeniden başlatıldı.',
     cancelado: 'İptal edildi; hiçbir şey değiştirilmedi.',
     denegado: 'Onay verilmediği için hiçbir şey değiştirilmedi.',
+    aislado:
+      'Engellendi: burası bir test verisi klasörü, bu yüzden gerçek hiçbir şey değiştirilmedi.',
     error: 'İşlem tamamlanamadı.',
     ignorados:
       'Kaydedilmiş bazı girdiler geçerli değildi ve olduğu gibi bırakıldı (liste dışında hiçbir şey değiştirilmedi).',

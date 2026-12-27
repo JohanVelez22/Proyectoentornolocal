@@ -48,6 +48,8 @@ export const r29Fr: TextosR29 = {
     exploradorOk: 'Explorateur redémarré.',
     cancelado: 'Annulé ; rien n’a été modifié.',
     denegado: 'Aucune confirmation n’a été donnée, rien n’a donc été modifié.',
+    aislado:
+      'Bloqué : il s’agit d’un dossier de données de test, donc rien de réel n’a été modifié.',
     error: 'L’opération n’a pas pu être effectuée.',
     ignorados:
       'Certaines entrées enregistrées n’étaient pas valides et ont été laissées telles quelles (rien n’a été modifié en dehors de la liste).',

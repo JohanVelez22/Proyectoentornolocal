@@ -48,6 +48,7 @@ export const r29Id: TextosR29 = {
     exploradorOk: 'Explorer telah dimulai ulang.',
     cancelado: 'Dibatalkan; tidak ada yang diubah.',
     denegado: 'Tidak dikonfirmasi, sehingga tidak ada yang diubah.',
+    aislado: 'Diblokir: ini folder data uji, jadi tidak ada yang nyata yang diubah.',
     error: 'Operasi tidak dapat diselesaikan.',
     ignorados:
       'Beberapa entri tersimpan tidak valid dan dibiarkan apa adanya (tidak ada yang diubah di luar daftar).',

@@ -48,6 +48,8 @@ export const r29It: TextosR29 = {
     exploradorOk: 'Esplora file riavviato.',
     cancelado: 'Operazione annullata; non è stato modificato nulla.',
     denegado: 'Non è stata data conferma, quindi non è stato modificato nulla.',
+    aislado:
+      'Bloccato: questa è una cartella di dati di prova, quindi non è stato modificato nulla di reale.',
     error: 'Non è stato possibile completare l’operazione.',
     ignorados:
       'Alcune voci salvate non erano valide e sono state lasciate invariate (non è stato modificato nulla al di fuori dell’elenco).',

@@ -48,6 +48,7 @@ export const r29De: TextosR29 = {
     exploradorOk: 'Explorer neu gestartet.',
     cancelado: 'Abgebrochen; es wurde nichts geändert.',
     denegado: 'Es wurde nicht bestätigt, daher wurde nichts geändert.',
+    aislado: 'Blockiert: Dies ist ein Testdatenordner, daher wurde nichts Echtes geändert.',
     error: 'Der Vorgang konnte nicht abgeschlossen werden.',
     ignorados:
       'Einige gespeicherte Einträge waren ungültig und wurden nicht angerührt (außerhalb der Liste wurde nichts geändert).',

@@ -417,6 +417,8 @@ export interface ResultadoOptimizacion {
    */
   punto?: 'reciente' | 'proteccion-apagada' | 'fallo';
   detalle?: string;
+  /** `true` si se bloqueó por ser una carpeta de datos de prueba (`WOLFCORE_DATOS`). */
+  aislado?: true;
 }
 
 /** Fila de la vista previa para la interfaz. */
@@ -614,6 +616,8 @@ export class ServicioOptimizacion {
       const p = await this.d.crearPunto();
       if (!p.ok) {
         if (p.motivo === 'cancelado') return vacio('cancelado');
+        // Carpeta de datos de prueba: el punto está bloqueado por aislamiento, no «falló».
+        if (p.aislado) return { ...vacio('error'), aislado: true, detalle: p.detalle };
         const punto =
           p.detalle === 'punto-reciente'
             ? 'reciente'
@@ -641,6 +645,7 @@ export class ServicioOptimizacion {
             requiereReinicioExplorador: tocaHkcu,
             motivo: 'error',
             detalle: r.detalle,
+            aislado: r.aislado,
           };
         }
       }
@@ -659,6 +664,7 @@ export class ServicioOptimizacion {
           requiereReinicioExplorador: tocaHkcu,
           motivo: r.motivo === 'cancelado' ? 'cancelado' : 'error',
           detalle: r.detalle,
+          aislado: r.aislado,
         };
       }
     }
@@ -754,6 +760,7 @@ export class ServicioOptimizacion {
             requiereReinicioExplorador: tocaHkcu,
             motivo: 'error',
             detalle: r.detalle,
+            aislado: r.aislado,
           };
         }
         algo = true;
@@ -776,6 +783,7 @@ export class ServicioOptimizacion {
           requiereReinicioExplorador: tocaHkcu,
           motivo: r.motivo === 'cancelado' ? 'cancelado' : 'error',
           detalle: r.detalle,
+          aislado: r.aislado,
         };
       }
       for (const [id, g] of Object.entries(estado.ajustes)) {

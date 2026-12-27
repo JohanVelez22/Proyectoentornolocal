@@ -48,6 +48,7 @@ export const r29En: TextosR29 = {
     exploradorOk: 'Explorer restarted.',
     cancelado: 'Cancelled; nothing was changed.',
     denegado: 'It was not confirmed, so nothing was changed.',
+    aislado: 'Blocked: this is a test-data folder, so nothing real was changed.',
     error: 'The operation could not be completed.',
     ignorados:
       'Some saved entries were not valid and were left untouched (nothing outside the list was changed).',
