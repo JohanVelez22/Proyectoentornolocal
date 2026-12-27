@@ -25,6 +25,8 @@ export const r29Pt: TextosR29 = {
     catVisual: 'Desempenho visual',
     catServicios: 'Serviços dispensáveis',
     catEnergia: 'Energia',
+    catRendimiento: 'Desempenho',
+    catComodidad: 'Comodidade',
 
     sinAdmin: 'Sem administrador',
     necesitaAdmin: 'Pede administrador',
@@ -91,6 +93,21 @@ export const r29Pt: TextosR29 = {
     ajEnergiaDetalle:
       'Ativa o plano de energia «Alto desempenho» para evitar a limitação em compilações e serviços.',
     ajEnergiaRiesgo: 'Num portátil gasta mais bateria; é possível voltar ao plano anterior.',
+    ajAppsFondoNombre: 'Aplicativos em segundo plano',
+    ajAppsFondoDetalle:
+      'Impede que aplicativos da Loja sejam executados em segundo plano na sua conta.',
+    ajAppsFondoRiesgo: 'Sem risco; cada aplicativo funciona ao abri-lo.',
+    ajAnunciosBloqueoNombre: 'Anúncios na tela de bloqueio',
+    ajAnunciosBloqueoDetalle:
+      'Remove curiosidades, dicas e anúncios do Windows Spotlight da tela de bloqueio.',
+    ajAnunciosBloqueoRiesgo: 'Sem risco; deixa de mostrar promoções.',
+    ajGrabacionNombre: 'Gravação em segundo plano (Game Bar)',
+    ajGrabacionDetalle:
+      'Desativa a gravação em segundo plano da Game Bar (Xbox DVR), que usa CPU e disco.',
+    ajGrabacionRiesgo: 'Sem risco; você ainda pode gravar manualmente.',
+    ajExtensionesNombre: 'Mostrar as extensões de arquivo',
+    ajExtensionesDetalle: 'Mostra a extensão de todos os arquivos (.exe, .txt…) no Explorador.',
+    ajExtensionesRiesgo: 'Sem risco; ajuda a reconhecer arquivos e evitar golpes.',
     crearPuntoEtiqueta: 'Criar um ponto de restauro antes de aplicar',
     crearPuntoNota:
       'O Windows vai pedir permissão duas vezes: uma para o ponto de restauro e outra para aplicar as alterações.',

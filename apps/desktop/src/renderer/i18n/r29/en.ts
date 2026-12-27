@@ -25,6 +25,8 @@ export const r29En: TextosR29 = {
     catVisual: 'Visual performance',
     catServicios: 'Non-essential services',
     catEnergia: 'Power',
+    catRendimiento: 'Performance',
+    catComodidad: 'Convenience',
 
     sinAdmin: 'No administrator needed',
     necesitaAdmin: 'Requires administrator',
@@ -89,6 +91,20 @@ export const r29En: TextosR29 = {
     ajEnergiaDetalle:
       'Activates the “High performance” power plan to avoid throttling in builds and services.',
     ajEnergiaRiesgo: 'On a laptop it uses more battery; you can return to the previous plan.',
+    ajAppsFondoNombre: 'Background apps',
+    ajAppsFondoDetalle: 'Stops Store apps from running in the background for your account.',
+    ajAppsFondoRiesgo: 'No risk; each app still works when you open it.',
+    ajAnunciosBloqueoNombre: 'Lock screen ads',
+    ajAnunciosBloqueoDetalle:
+      'Removes Windows Spotlight fun facts, tips and ads from the lock screen.',
+    ajAnunciosBloqueoRiesgo: 'No risk; it stops showing promotions.',
+    ajGrabacionNombre: 'Background recording (Game Bar)',
+    ajGrabacionDetalle:
+      'Turns off Game Bar background recording (Xbox DVR), which uses CPU and disk.',
+    ajGrabacionRiesgo: 'No risk; you can still record manually.',
+    ajExtensionesNombre: 'Show file extensions',
+    ajExtensionesDetalle: 'Shows the extension of every file (.exe, .txt…) in File Explorer.',
+    ajExtensionesRiesgo: 'No risk; it helps recognize files and avoid tricks.',
     crearPuntoEtiqueta: 'Create a restore point before applying',
     crearPuntoNota:
       'Windows will ask for permission twice: once for the restore point and once to apply the changes.',

@@ -25,6 +25,8 @@ export const r29Ja: TextosR29 = {
     catVisual: '視覚効果のパフォーマンス',
     catServicios: '不要なサービス',
     catEnergia: '電源',
+    catRendimiento: 'パフォーマンス',
+    catComodidad: '使いやすさ',
 
     sinAdmin: '管理者権限不要',
     necesitaAdmin: '管理者権限が必要',
@@ -89,6 +91,20 @@ export const r29Ja: TextosR29 = {
     ajEnergiaDetalle:
       '「高パフォーマンス」電源プランを有効にして、ビルドやサービスでの速度低下を防ぎます。',
     ajEnergiaRiesgo: 'ノート PC ではバッテリー消費が増えます。以前のプランに戻すことができます。',
+    ajAppsFondoNombre: 'バックグラウンドアプリ',
+    ajAppsFondoDetalle: 'ストアアプリがアカウントのバックグラウンドで実行されるのを防ぎます。',
+    ajAppsFondoRiesgo: 'リスクなし。各アプリは開けば動作します。',
+    ajAnunciosBloqueoNombre: 'ロック画面の広告',
+    ajAnunciosBloqueoDetalle:
+      'ロック画面から Windows スポットライトの豆知識・ヒント・広告を削除します。',
+    ajAnunciosBloqueoRiesgo: 'リスクなし。宣伝が表示されなくなります。',
+    ajGrabacionNombre: 'バックグラウンド録画（Game Bar）',
+    ajGrabacionDetalle:
+      'CPU とディスクを使う Game Bar（Xbox DVR）のバックグラウンド録画を無効にします。',
+    ajGrabacionRiesgo: 'リスクなし。手動での録画は引き続き可能です。',
+    ajExtensionesNombre: 'ファイル拡張子を表示',
+    ajExtensionesDetalle: 'エクスプローラーですべてのファイルの拡張子（.exe、.txt…）を表示します。',
+    ajExtensionesRiesgo: 'リスクなし。ファイルの識別と偽装の回避に役立ちます。',
     crearPuntoEtiqueta: '適用する前に復元ポイントを作成する',
     crearPuntoNota: 'Windows は許可を2回求めます。1回は復元ポイント用、もう1回は変更の適用用です。',
     bateriaNota:

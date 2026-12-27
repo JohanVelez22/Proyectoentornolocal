@@ -25,6 +25,8 @@ export const r29It: TextosR29 = {
     catVisual: 'Prestazioni visive',
     catServicios: 'Servizi non indispensabili',
     catEnergia: 'Alimentazione',
+    catRendimiento: 'Prestazioni',
+    catComodidad: 'Comodità',
 
     sinAdmin: 'Senza amministratore',
     necesitaAdmin: 'Richiede l’amministratore',
@@ -92,6 +94,21 @@ export const r29It: TextosR29 = {
       'Attiva la combinazione per il risparmio di energia «Prestazioni elevate» per evitare rallentamenti nelle compilazioni e nei servizi.',
     ajEnergiaRiesgo:
       'Su un portatile consuma più batteria; si può tornare alla combinazione precedente.',
+    ajAppsFondoNombre: 'App in background',
+    ajAppsFondoDetalle:
+      'Impedisce alle app dello Store di essere eseguite in background per il tuo account.',
+    ajAppsFondoRiesgo: 'Nessun rischio; ogni app funziona quando la apri.',
+    ajAnunciosBloqueoNombre: 'Annunci nella schermata di blocco',
+    ajAnunciosBloqueoDetalle:
+      'Rimuove curiosità, suggerimenti e annunci di Windows Spotlight dalla schermata di blocco.',
+    ajAnunciosBloqueoRiesgo: 'Nessun rischio; non mostra più promozioni.',
+    ajGrabacionNombre: 'Registrazione in background (Game Bar)',
+    ajGrabacionDetalle:
+      'Disattiva la registrazione in background della Game Bar (Xbox DVR), che usa CPU e disco.',
+    ajGrabacionRiesgo: 'Nessun rischio; puoi comunque registrare manualmente.',
+    ajExtensionesNombre: 'Mostra le estensioni dei file',
+    ajExtensionesDetalle: 'Mostra l’estensione di tutti i file (.exe, .txt…) in Esplora file.',
+    ajExtensionesRiesgo: 'Nessun rischio; aiuta a riconoscere i file ed evitare inganni.',
     crearPuntoEtiqueta: 'Crea un punto di ripristino prima di applicare',
     crearPuntoNota:
       'Windows chiederà l’autorizzazione due volte: una per il punto di ripristino e una per applicare le modifiche.',

@@ -25,6 +25,8 @@ export const r29Tr: TextosR29 = {
     catVisual: 'Görsel performans',
     catServicios: 'Gerekli olmayan hizmetler',
     catEnergia: 'Güç',
+    catRendimiento: 'Performans',
+    catComodidad: 'Kolaylık',
 
     sinAdmin: 'Yönetici gerekmez',
     necesitaAdmin: 'Yönetici ister',
@@ -93,6 +95,19 @@ export const r29Tr: TextosR29 = {
     ajEnergiaDetalle:
       'Derlemelerde ve hizmetlerde yavaşlamayı önlemek için “Yüksek performans” güç planını etkinleştirir.',
     ajEnergiaRiesgo: 'Dizüstü bilgisayarda daha fazla pil harcar; önceki plana dönülebilir.',
+    ajAppsFondoNombre: 'Arka plan uygulamaları',
+    ajAppsFondoDetalle: 'Mağaza uygulamalarının hesabınızda arka planda çalışmasını engeller.',
+    ajAppsFondoRiesgo: 'Risk yok; her uygulama açtığınızda çalışır.',
+    ajAnunciosBloqueoNombre: 'Kilit ekranı reklamları',
+    ajAnunciosBloqueoDetalle:
+      'Windows Spotlight bilgilerini, ipuçlarını ve reklamları kilit ekranından kaldırır.',
+    ajAnunciosBloqueoRiesgo: 'Risk yok; artık tanıtım gösterilmez.',
+    ajGrabacionNombre: 'Arka planda kayıt (Game Bar)',
+    ajGrabacionDetalle: 'CPU ve disk kullanan Game Bar (Xbox DVR) arka plan kaydını kapatır.',
+    ajGrabacionRiesgo: 'Risk yok; yine de elle kayıt yapabilirsiniz.',
+    ajExtensionesNombre: 'Dosya uzantılarını göster',
+    ajExtensionesDetalle: 'Dosya Gezgini’nde tüm dosyaların uzantısını (.exe, .txt…) gösterir.',
+    ajExtensionesRiesgo: 'Risk yok; dosyaları tanımaya ve aldatmacayı önlemeye yardımcı olur.',
     crearPuntoEtiqueta: 'Uygulamadan önce bir geri yükleme noktası oluştur',
     crearPuntoNota:
       'Windows iki kez izin isteyecek: biri geri yükleme noktası, biri de değişiklikleri uygulamak için.',

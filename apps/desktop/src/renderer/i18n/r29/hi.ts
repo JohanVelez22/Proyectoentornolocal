@@ -25,6 +25,8 @@ export const r29Hi: TextosR29 = {
     catVisual: 'विज़ुअल प्रदर्शन',
     catServicios: 'गैर-ज़रूरी सेवाएँ',
     catEnergia: 'पावर',
+    catRendimiento: 'प्रदर्शन',
+    catComodidad: 'सुविधा',
 
     sinAdmin: 'व्यवस्थापक के बिना',
     necesitaAdmin: 'व्यवस्थापक अनुमति चाहिए',
@@ -87,6 +89,19 @@ export const r29Hi: TextosR29 = {
     ajEnergiaNombre: '“उच्च प्रदर्शन” प्लान',
     ajEnergiaDetalle: 'बिल्ड और सेवाओं में गति घटने से बचने के लिए “उच्च प्रदर्शन” पावर प्लान चालू करता है।',
     ajEnergiaRiesgo: 'लैपटॉप पर बैटरी अधिक खर्च होती है; पिछले प्लान पर लौटा जा सकता है।',
+    ajAppsFondoNombre: 'पृष्ठभूमि ऐप्स',
+    ajAppsFondoDetalle: 'आपके खाते में Store ऐप्स को पृष्ठभूमि में चलने से रोकता है।',
+    ajAppsFondoRiesgo: 'कोई जोखिम नहीं; हर ऐप खोलने पर काम करता है।',
+    ajAnunciosBloqueoNombre: 'लॉक स्क्रीन विज्ञापन',
+    ajAnunciosBloqueoDetalle: 'लॉक स्क्रीन से Windows Spotlight के तथ्य, सुझाव और विज्ञापन हटाता है।',
+    ajAnunciosBloqueoRiesgo: 'कोई जोखिम नहीं; प्रचार दिखना बंद हो जाता है।',
+    ajGrabacionNombre: 'पृष्ठभूमि रिकॉर्डिंग (Game Bar)',
+    ajGrabacionDetalle:
+      'Game Bar (Xbox DVR) की पृष्ठभूमि रिकॉर्डिंग बंद करता है, जो CPU और डिस्क खर्च करती है।',
+    ajGrabacionRiesgo: 'कोई जोखिम नहीं; आप मैन्युअल रूप से रिकॉर्ड कर सकते हैं।',
+    ajExtensionesNombre: 'फ़ाइल एक्सटेंशन दिखाएँ',
+    ajExtensionesDetalle: 'Explorer में हर फ़ाइल का एक्सटेंशन (.exe, .txt…) दिखाता है।',
+    ajExtensionesRiesgo: 'कोई जोखिम नहीं; फ़ाइलें पहचानने और धोखे से बचने में मदद करता है।',
     crearPuntoEtiqueta: 'लागू करने से पहले एक पुनर्स्थापना बिंदु बनाएँ',
     crearPuntoNota:
       'Windows दो बार अनुमति माँगेगा: एक बार पुनर्स्थापना बिंदु के लिए और एक बार परिवर्तन लागू करने के लिए।',

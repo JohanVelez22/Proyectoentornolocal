@@ -25,6 +25,8 @@ export const r29Fr: TextosR29 = {
     catVisual: 'Performances visuelles',
     catServicios: 'Services non essentiels',
     catEnergia: 'Alimentation',
+    catRendimiento: 'Performance',
+    catComodidad: 'Confort',
 
     sinAdmin: 'Sans administrateur',
     necesitaAdmin: 'Demande un administrateur',
@@ -95,6 +97,22 @@ export const r29Fr: TextosR29 = {
       'Active le mode de gestion de l’alimentation « Performances élevées » pour éviter le bridage lors des compilations et dans les services.',
     ajEnergiaRiesgo:
       'Sur un ordinateur portable, la batterie se décharge plus vite ; il est possible de revenir au mode précédent.',
+    ajAppsFondoNombre: 'Applications en arrière-plan',
+    ajAppsFondoDetalle:
+      'Empêche les applications du Store de s’exécuter en arrière-plan pour votre compte.',
+    ajAppsFondoRiesgo: 'Sans risque ; chaque application fonctionne à l’ouverture.',
+    ajAnunciosBloqueoNombre: 'Publicités sur l’écran de verrouillage',
+    ajAnunciosBloqueoDetalle:
+      'Supprime les anecdotes, conseils et publicités de Windows Spotlight sur l’écran de verrouillage.',
+    ajAnunciosBloqueoRiesgo: 'Sans risque ; plus aucune promotion affichée.',
+    ajGrabacionNombre: 'Enregistrement en arrière-plan (Game Bar)',
+    ajGrabacionDetalle:
+      'Désactive l’enregistrement en arrière-plan de la Game Bar (Xbox DVR), qui consomme CPU et disque.',
+    ajGrabacionRiesgo: 'Sans risque ; vous pouvez encore enregistrer manuellement.',
+    ajExtensionesNombre: 'Afficher les extensions de fichier',
+    ajExtensionesDetalle:
+      'Affiche l’extension de tous les fichiers (.exe, .txt…) dans l’Explorateur.',
+    ajExtensionesRiesgo: 'Sans risque ; aide à reconnaître les fichiers et à éviter les pièges.',
     crearPuntoEtiqueta: 'Créer un point de restauration avant d’appliquer',
     crearPuntoNota:
       'Windows demandera l’autorisation deux fois : une pour le point de restauration et une pour appliquer les modifications.',

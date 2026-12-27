@@ -25,6 +25,8 @@ export const r29De: TextosR29 = {
     catVisual: 'Visuelle Leistung',
     catServicios: 'Entbehrliche Dienste',
     catEnergia: 'Energie',
+    catRendimiento: 'Leistung',
+    catComodidad: 'Komfort',
 
     sinAdmin: 'Ohne Administrator',
     necesitaAdmin: 'Erfordert Administrator',
@@ -94,6 +96,20 @@ export const r29De: TextosR29 = {
       'Aktiviert den Energiesparplan „Höchstleistung“, um eine Drosselung bei Kompiliervorgängen und Diensten zu vermeiden.',
     ajEnergiaRiesgo:
       'Auf einem Notebook wird mehr Akku verbraucht; Sie können zum vorherigen Plan zurückkehren.',
+    ajAppsFondoNombre: 'Apps im Hintergrund',
+    ajAppsFondoDetalle: 'Verhindert, dass Store-Apps in Ihrem Konto im Hintergrund laufen.',
+    ajAppsFondoRiesgo: 'Kein Risiko; jede App funktioniert beim Öffnen.',
+    ajAnunciosBloqueoNombre: 'Werbung im Sperrbildschirm',
+    ajAnunciosBloqueoDetalle:
+      'Entfernt Fakten, Tipps und Werbung von Windows-Spotlight aus dem Sperrbildschirm.',
+    ajAnunciosBloqueoRiesgo: 'Kein Risiko; es wird keine Werbung mehr angezeigt.',
+    ajGrabacionNombre: 'Hintergrundaufnahme (Game Bar)',
+    ajGrabacionDetalle:
+      'Deaktiviert die Hintergrundaufnahme der Game Bar (Xbox DVR), die CPU und Datenträger belastet.',
+    ajGrabacionRiesgo: 'Kein Risiko; Sie können weiterhin manuell aufnehmen.',
+    ajExtensionesNombre: 'Dateierweiterungen anzeigen',
+    ajExtensionesDetalle: 'Zeigt die Erweiterung aller Dateien (.exe, .txt…) im Explorer an.',
+    ajExtensionesRiesgo: 'Kein Risiko; hilft, Dateien zu erkennen und Täuschungen zu vermeiden.',
     crearPuntoEtiqueta: 'Vor dem Anwenden einen Wiederherstellungspunkt erstellen',
     crearPuntoNota:
       'Windows fragt zweimal nach der Berechtigung: einmal für den Wiederherstellungspunkt und einmal zum Anwenden der Änderungen.',

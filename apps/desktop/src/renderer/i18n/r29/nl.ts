@@ -25,6 +25,8 @@ export const r29Nl: TextosR29 = {
     catVisual: 'Visuele prestaties',
     catServicios: 'Overbodige services',
     catEnergia: 'Energie',
+    catRendimiento: 'Prestaties',
+    catComodidad: 'Gemak',
 
     sinAdmin: 'Zonder beheerder',
     necesitaAdmin: 'Vraagt om beheerder',
@@ -92,6 +94,20 @@ export const r29Nl: TextosR29 = {
       'Activeert het energiebeheerschema “Hoge prestaties” om vertraging bij compilaties en services te voorkomen.',
     ajEnergiaRiesgo:
       'Op een laptop verbruikt dit meer accu; u kunt terugkeren naar het vorige schema.',
+    ajAppsFondoNombre: 'Apps op de achtergrond',
+    ajAppsFondoDetalle: 'Voorkomt dat Store-apps op de achtergrond draaien voor uw account.',
+    ajAppsFondoRiesgo: 'Geen risico; elke app werkt zodra u die opent.',
+    ajAnunciosBloqueoNombre: 'Advertenties op het vergrendelscherm',
+    ajAnunciosBloqueoDetalle:
+      'Verwijdert weetjes, tips en advertenties van Windows Spotlight op het vergrendelscherm.',
+    ajAnunciosBloqueoRiesgo: 'Geen risico; er worden geen promoties meer getoond.',
+    ajGrabacionNombre: 'Opname op de achtergrond (Game Bar)',
+    ajGrabacionDetalle:
+      'Schakelt de achtergrondopname van de Game Bar (Xbox DVR) uit, die CPU en schijf gebruikt.',
+    ajGrabacionRiesgo: 'Geen risico; u kunt nog steeds handmatig opnemen.',
+    ajExtensionesNombre: 'Bestandsextensies tonen',
+    ajExtensionesDetalle: 'Toont de extensie van elk bestand (.exe, .txt…) in Verkenner.',
+    ajExtensionesRiesgo: 'Geen risico; helpt bestanden herkennen en misleiding voorkomen.',
     crearPuntoEtiqueta: 'Een herstelpunt maken voordat u toepast',
     crearPuntoNota:
       'Windows vraagt twee keer om toestemming: één keer voor het herstelpunt en één keer om de wijzigingen toe te passen.',

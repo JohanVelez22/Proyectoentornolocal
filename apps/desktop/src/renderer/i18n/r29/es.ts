@@ -23,6 +23,8 @@ export const r29Es = {
     catVisual: 'Rendimiento visual',
     catServicios: 'Servicios prescindibles',
     catEnergia: 'Energía',
+    catRendimiento: 'Rendimiento',
+    catComodidad: 'Comodidad',
 
     sinAdmin: 'Sin administrador',
     necesitaAdmin: 'Pide administrador',
@@ -87,6 +89,22 @@ export const r29Es = {
     ajEnergiaDetalle:
       'Activa el plan de energía «Alto rendimiento» para evitar el frenado en compilaciones y servicios.',
     ajEnergiaRiesgo: 'En un portátil gasta más batería; se puede volver al plan anterior.',
+    ajAppsFondoNombre: 'Apps en segundo plano',
+    ajAppsFondoDetalle:
+      'Impide que las apps de la Tienda se ejecuten en segundo plano en su cuenta.',
+    ajAppsFondoRiesgo: 'Sin riesgo; cada app funciona al abrirla.',
+    ajAnunciosBloqueoNombre: 'Anuncios en la pantalla de bloqueo',
+    ajAnunciosBloqueoDetalle:
+      'Quita los datos curiosos, sugerencias y anuncios de Windows Spotlight en la pantalla de bloqueo.',
+    ajAnunciosBloqueoRiesgo: 'Sin riesgo; deja de mostrar promociones.',
+    ajGrabacionNombre: 'Grabación en segundo plano (Game Bar)',
+    ajGrabacionDetalle:
+      'Desactiva la grabación en segundo plano del Game Bar (Xbox DVR), que gasta CPU y disco.',
+    ajGrabacionRiesgo: 'Sin riesgo; puede grabar a mano cuando quiera.',
+    ajExtensionesNombre: 'Mostrar las extensiones de archivo',
+    ajExtensionesDetalle:
+      'Muestra la extensión de todos los archivos (.exe, .txt…) en el Explorador.',
+    ajExtensionesRiesgo: 'Sin riesgo; ayuda a reconocer archivos y evitar engaños.',
     crearPuntoEtiqueta: 'Crear un punto de restauración antes de aplicar',
     crearPuntoNota:
       'Windows le pedirá permiso dos veces: una para el punto de restauración y otra para aplicar los cambios.',

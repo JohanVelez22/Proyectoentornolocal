@@ -89,11 +89,33 @@ const ETIQUETAS: Record<string, { nombre: string; detalle: string; riesgo: strin
     detalle: t.ajEnergiaDetalle,
     riesgo: t.ajEnergiaRiesgo,
   },
+  'priv-background-apps': {
+    nombre: t.ajAppsFondoNombre,
+    detalle: t.ajAppsFondoDetalle,
+    riesgo: t.ajAppsFondoRiesgo,
+  },
+  'priv-lockscreen-ads': {
+    nombre: t.ajAnunciosBloqueoNombre,
+    detalle: t.ajAnunciosBloqueoDetalle,
+    riesgo: t.ajAnunciosBloqueoRiesgo,
+  },
+  'rend-gamedvr': {
+    nombre: t.ajGrabacionNombre,
+    detalle: t.ajGrabacionDetalle,
+    riesgo: t.ajGrabacionRiesgo,
+  },
+  'com-extensiones': {
+    nombre: t.ajExtensionesNombre,
+    detalle: t.ajExtensionesDetalle,
+    riesgo: t.ajExtensionesRiesgo,
+  },
 };
 
 const CATEGORIAS: { clave: Categoria; titulo: string }[] = [
   { clave: 'privacidad', titulo: t.catPrivacidad },
+  { clave: 'rendimiento', titulo: t.catRendimiento },
   { clave: 'visual', titulo: t.catVisual },
+  { clave: 'comodidad', titulo: t.catComodidad },
   { clave: 'servicios', titulo: t.catServicios },
   { clave: 'energia', titulo: t.catEnergia },
 ];

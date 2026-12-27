@@ -67,7 +67,7 @@ export interface ValorRegistro {
 export type Ajuste =
   | {
       id: string;
-      categoria: 'privacidad' | 'visual';
+      categoria: 'privacidad' | 'visual' | 'rendimiento' | 'comodidad';
       clase: 'registro';
       necesitaAdmin: false;
       /** `true` si entra también en el alcance «mínimo». */
@@ -216,6 +216,87 @@ export const AJUSTES_OPTIMIZACION: readonly Ajuste[] = [
       {
         ruta: 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced',
         nombre: 'TaskbarAnimations',
+        tipo: 'REG_DWORD',
+        objetivo: '0',
+        permitidos: ['0', '1'],
+      },
+    ],
+  },
+  // --- Privacidad añadida en 1.0.2 (HKCU, sin admin). Todo destildado y fuera del mínimo. ---
+  {
+    id: 'priv-background-apps',
+    categoria: 'privacidad',
+    clase: 'registro',
+    necesitaAdmin: false,
+    minimo: false,
+    valores: [
+      {
+        ruta: 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\BackgroundAccessApplications',
+        nombre: 'GlobalUserDisabled',
+        tipo: 'REG_DWORD',
+        objetivo: '1',
+        permitidos: ['0', '1'],
+      },
+    ],
+  },
+  {
+    id: 'priv-lockscreen-ads',
+    categoria: 'privacidad',
+    clase: 'registro',
+    necesitaAdmin: false,
+    minimo: false,
+    valores: [
+      {
+        ruta: 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager',
+        nombre: 'RotatingLockScreenOverlayEnabled',
+        tipo: 'REG_DWORD',
+        objetivo: '0',
+        permitidos: ['0', '1'],
+      },
+      {
+        ruta: 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager',
+        nombre: 'SubscribedContent-338387Enabled',
+        tipo: 'REG_DWORD',
+        objetivo: '0',
+        permitidos: ['0', '1'],
+      },
+    ],
+  },
+  // --- Rendimiento (HKCU, sin admin) ---
+  {
+    id: 'rend-gamedvr',
+    categoria: 'rendimiento',
+    clase: 'registro',
+    necesitaAdmin: false,
+    minimo: false,
+    valores: [
+      {
+        ruta: 'HKCU\\System\\GameConfigStore',
+        nombre: 'GameDVR_Enabled',
+        tipo: 'REG_DWORD',
+        objetivo: '0',
+        permitidos: ['0', '1'],
+      },
+      {
+        ruta: 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR',
+        nombre: 'AppCaptureEnabled',
+        tipo: 'REG_DWORD',
+        objetivo: '0',
+        permitidos: ['0', '1'],
+      },
+    ],
+  },
+  // --- Comodidad (HKCU, sin admin) ---
+  {
+    id: 'com-extensiones',
+    categoria: 'comodidad',
+    clase: 'registro',
+    necesitaAdmin: false,
+    minimo: false,
+    valores: [
+      {
+        ruta: 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced',
+        nombre: 'HideFileExt',
         tipo: 'REG_DWORD',
         objetivo: '0',
         permitidos: ['0', '1'],

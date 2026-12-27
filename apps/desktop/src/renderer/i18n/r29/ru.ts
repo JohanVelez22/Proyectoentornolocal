@@ -25,6 +25,8 @@ export const r29Ru: TextosR29 = {
     catVisual: 'Визуальная производительность',
     catServicios: 'Необязательные службы',
     catEnergia: 'Электропитание',
+    catRendimiento: 'Производительность',
+    catComodidad: 'Удобство',
 
     sinAdmin: 'Без прав администратора',
     necesitaAdmin: 'Требуются права администратора',
@@ -92,6 +94,21 @@ export const r29Ru: TextosR29 = {
     ajEnergiaDetalle:
       'Включает схему электропитания «Высокая производительность», чтобы избежать замедления при сборке и в работе служб.',
     ajEnergiaRiesgo: 'На ноутбуке быстрее расходуется батарея; можно вернуться к предыдущей схеме.',
+    ajAppsFondoNombre: 'Приложения в фоне',
+    ajAppsFondoDetalle:
+      'Запрещает приложениям из Магазина работать в фоне для вашей учётной записи.',
+    ajAppsFondoRiesgo: 'Без риска; каждое приложение работает при открытии.',
+    ajAnunciosBloqueoNombre: 'Реклама на экране блокировки',
+    ajAnunciosBloqueoDetalle:
+      'Убирает факты, советы и рекламу Windows Spotlight с экрана блокировки.',
+    ajAnunciosBloqueoRiesgo: 'Без риска; промоакции больше не показываются.',
+    ajGrabacionNombre: 'Фоновая запись (Game Bar)',
+    ajGrabacionDetalle:
+      'Отключает фоновую запись Game Bar (Xbox DVR), нагружающую процессор и диск.',
+    ajGrabacionRiesgo: 'Без риска; запись вручную по-прежнему доступна.',
+    ajExtensionesNombre: 'Показывать расширения файлов',
+    ajExtensionesDetalle: 'Показывает расширение всех файлов (.exe, .txt…) в Проводнике.',
+    ajExtensionesRiesgo: 'Без риска; помогает распознавать файлы и избегать обмана.',
     crearPuntoEtiqueta: 'Создать точку восстановления перед применением',
     crearPuntoNota:
       'Windows дважды запросит разрешение: один раз для точки восстановления и один раз для применения изменений.',

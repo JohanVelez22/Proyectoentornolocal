@@ -304,6 +304,48 @@ describe('ServicioOptimizacion.aplicar', () => {
     s.fijarConfirmador(async () => true);
     await expect(s.aplicar(['evil'])).rejects.toThrow();
   });
+
+  it('com-extensiones (1.0.2) escribe HideFileExt=0 y pide reiniciar el Explorador', async () => {
+    const h = dobles();
+    const s = new ServicioOptimizacion(h.deps);
+    s.fijarConfirmador(async () => true);
+    const r = await s.aplicar(['com-extensiones']);
+    expect(r.ok).toBe(true);
+    expect(r.hechos).toContain('com-extensiones');
+    expect(h.escritos).toContainEqual({
+      ruta: 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced',
+      nombre: 'HideFileExt',
+      tipo: 'REG_DWORD',
+      dato: '0',
+    });
+    expect(r.requiereReinicioExplorador).toBe(true);
+  });
+
+  it('rend-gamedvr (1.0.2) escribe los dos valores HKCU del Game DVR', async () => {
+    const h = dobles();
+    const s = new ServicioOptimizacion(h.deps);
+    s.fijarConfirmador(async () => true);
+    const r = await s.aplicar(['rend-gamedvr']);
+    expect(r.ok).toBe(true);
+    expect(h.escritos.map((e) => e.nombre).sort()).toEqual([
+      'AppCaptureEnabled',
+      'GameDVR_Enabled',
+    ]);
+  });
+
+  it('los tweaks nuevos de 1.0.2 NO están en el mínimo', () => {
+    const nuevos = [
+      'priv-background-apps',
+      'priv-lockscreen-ads',
+      'rend-gamedvr',
+      'com-extensiones',
+    ];
+    for (const id of nuevos) {
+      const a = AJUSTES_OPTIMIZACION.find((x) => x.id === id);
+      expect(a, id).toBeDefined();
+      expect(a?.minimo, id).toBe(false);
+    }
+  });
 });
 
 describe('ServicioOptimizacion.aplicar — punto de restauración', () => {

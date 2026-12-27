@@ -25,6 +25,8 @@ export const r29Id: TextosR29 = {
     catVisual: 'Performa visual',
     catServicios: 'Layanan yang tidak perlu',
     catEnergia: 'Daya',
+    catRendimiento: 'Kinerja',
+    catComodidad: 'Kenyamanan',
 
     sinAdmin: 'Tanpa administrator',
     necesitaAdmin: 'Memerlukan administrator',
@@ -91,6 +93,19 @@ export const r29Id: TextosR29 = {
     ajEnergiaDetalle:
       'Mengaktifkan paket daya “Kinerja tinggi” agar kompilasi dan layanan tidak diperlambat.',
     ajEnergiaRiesgo: 'Pada laptop, baterai lebih boros; Anda dapat kembali ke paket sebelumnya.',
+    ajAppsFondoNombre: 'Aplikasi latar belakang',
+    ajAppsFondoDetalle: 'Mencegah aplikasi Store berjalan di latar belakang untuk akun Anda.',
+    ajAppsFondoRiesgo: 'Tanpa risiko; setiap aplikasi tetap berfungsi saat dibuka.',
+    ajAnunciosBloqueoNombre: 'Iklan layar kunci',
+    ajAnunciosBloqueoDetalle: 'Menghapus fakta, tip, dan iklan Windows Spotlight dari layar kunci.',
+    ajAnunciosBloqueoRiesgo: 'Tanpa risiko; berhenti menampilkan promosi.',
+    ajGrabacionNombre: 'Perekaman latar belakang (Game Bar)',
+    ajGrabacionDetalle:
+      'Menonaktifkan perekaman latar belakang Game Bar (Xbox DVR) yang memakai CPU dan disk.',
+    ajGrabacionRiesgo: 'Tanpa risiko; Anda masih bisa merekam secara manual.',
+    ajExtensionesNombre: 'Tampilkan ekstensi file',
+    ajExtensionesDetalle: 'Menampilkan ekstensi semua file (.exe, .txt…) di File Explorer.',
+    ajExtensionesRiesgo: 'Tanpa risiko; membantu mengenali file dan menghindari tipuan.',
     crearPuntoEtiqueta: 'Buat titik pemulihan sebelum menerapkan',
     crearPuntoNota:
       'Windows akan meminta izin dua kali: sekali untuk titik pemulihan dan sekali untuk menerapkan perubahan.',

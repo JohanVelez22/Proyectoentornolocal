@@ -25,6 +25,8 @@ export const r29Uk: TextosR29 = {
     catVisual: 'Візуальна продуктивність',
     catServicios: 'Необов’язкові служби',
     catEnergia: 'Живлення',
+    catRendimiento: 'Продуктивність',
+    catComodidad: 'Зручність',
 
     sinAdmin: 'Без прав адміністратора',
     necesitaAdmin: 'Потрібні права адміністратора',
@@ -93,6 +95,20 @@ export const r29Uk: TextosR29 = {
       'Вмикає схему живлення «Висока продуктивність», щоб уникнути сповільнення під час збирання та в роботі служб.',
     ajEnergiaRiesgo:
       'На ноутбуці швидше витрачається заряд батареї; можна повернутися до попередньої схеми.',
+    ajAppsFondoNombre: 'Застосунки у фоні',
+    ajAppsFondoDetalle:
+      'Забороняє застосункам із Крамниці працювати у фоні для вашого облікового запису.',
+    ajAppsFondoRiesgo: 'Без ризику; кожен застосунок працює після відкриття.',
+    ajAnunciosBloqueoNombre: 'Реклама на екрані блокування',
+    ajAnunciosBloqueoDetalle:
+      'Прибирає цікаві факти, поради та рекламу Windows Spotlight з екрана блокування.',
+    ajAnunciosBloqueoRiesgo: 'Без ризику; промоакції більше не показуються.',
+    ajGrabacionNombre: 'Фоновий запис (Game Bar)',
+    ajGrabacionDetalle: 'Вимикає фоновий запис Game Bar (Xbox DVR), що навантажує процесор і диск.',
+    ajGrabacionRiesgo: 'Без ризику; запис вручну залишається доступним.',
+    ajExtensionesNombre: 'Показувати розширення файлів',
+    ajExtensionesDetalle: 'Показує розширення всіх файлів (.exe, .txt…) у Провіднику.',
+    ajExtensionesRiesgo: 'Без ризику; допомагає розпізнавати файли й уникати підробок.',
     crearPuntoEtiqueta: 'Створити точку відновлення перед застосуванням',
     crearPuntoNota:
       'Windows двічі запитає дозвіл: один раз для точки відновлення та один раз для застосування змін.',

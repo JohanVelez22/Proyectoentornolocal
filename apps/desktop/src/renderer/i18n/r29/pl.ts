@@ -25,6 +25,8 @@ export const r29Pl: TextosR29 = {
     catVisual: 'Wydajność efektów wizualnych',
     catServicios: 'Zbędne usługi',
     catEnergia: 'Zasilanie',
+    catRendimiento: 'Wydajność',
+    catComodidad: 'Wygoda',
 
     sinAdmin: 'Bez administratora',
     necesitaAdmin: 'Wymaga administratora',
@@ -91,6 +93,20 @@ export const r29Pl: TextosR29 = {
     ajEnergiaDetalle:
       'Włącza plan zasilania „Wysoka wydajność”, aby uniknąć spowalniania kompilacji i usług.',
     ajEnergiaRiesgo: 'Na laptopie szybciej zużywa baterię; można wrócić do poprzedniego planu.',
+    ajAppsFondoNombre: 'Aplikacje w tle',
+    ajAppsFondoDetalle: 'Uniemożliwia aplikacjom ze Sklepu działanie w tle na Twoim koncie.',
+    ajAppsFondoRiesgo: 'Bez ryzyka; każda aplikacja działa po otwarciu.',
+    ajAnunciosBloqueoNombre: 'Reklamy na ekranie blokady',
+    ajAnunciosBloqueoDetalle:
+      'Usuwa ciekawostki, porady i reklamy Windows Spotlight z ekranu blokady.',
+    ajAnunciosBloqueoRiesgo: 'Bez ryzyka; przestaje pokazywać promocje.',
+    ajGrabacionNombre: 'Nagrywanie w tle (Game Bar)',
+    ajGrabacionDetalle:
+      'Wyłącza nagrywanie w tle Game Bar (Xbox DVR), które obciąża procesor i dysk.',
+    ajGrabacionRiesgo: 'Bez ryzyka; nadal można nagrywać ręcznie.',
+    ajExtensionesNombre: 'Pokaż rozszerzenia plików',
+    ajExtensionesDetalle: 'Pokazuje rozszerzenie wszystkich plików (.exe, .txt…) w Eksploratorze.',
+    ajExtensionesRiesgo: 'Bez ryzyka; pomaga rozpoznać pliki i uniknąć oszustw.',
     crearPuntoEtiqueta: 'Utwórz punkt przywracania przed zastosowaniem',
     crearPuntoNota:
       'Windows poprosi o pozwolenie dwa razy: raz dla punktu przywracania i raz dla zastosowania zmian.',
