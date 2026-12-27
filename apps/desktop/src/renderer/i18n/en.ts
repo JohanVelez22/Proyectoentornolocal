@@ -701,7 +701,7 @@ export const en: Textos = {
       'tuneles.expose_datos_reales':
         'Expose is not used with sites that have real data: its request inspector is visible on the whole local network. Use another provider.',
       'tuneles.datos_reales':
-        '{dominio}: has client data; turn off «real data» on its card before exposing it.',
+        '{dominio}: has client data; turn off "real data" on its card before exposing it.',
       'tuneles.confirmacion_requerida_tailnet':
         'Sharing {dominio} with your tailnet must be confirmed in WolfCore Dev.',
       'tuneles.tailscale_estado_ilegible':
@@ -908,10 +908,10 @@ export const en: Textos = {
       'sitios.subdominios_sin_confirmar':
         'Confirm the hosts file change before saving the subdomains.',
       'sitios.datos_reales_sin_confirmar':
-        'Turning off «real data» for «{nombre}» must be confirmed in WolfCore Dev.',
+        'Turning off "real data" for "{nombre}" must be confirmed in WolfCore Dev.',
       'sitios.datos_reales_borrar_sin_confirmar':
-        'Deleting «{nombre}», which has client data, must be confirmed in WolfCore Dev.',
-      'sitios.datos_reales_cancelado': '«Real data» was left enabled for «{nombre}».',
+        'Deleting "{nombre}", which has client data, must be confirmed in WolfCore Dev.',
+      'sitios.datos_reales_cancelado': '"Real data" was left enabled for "{nombre}".',
       'sandbox.no_disponible': 'Windows Sandbox is not available on this computer.',
       'sandbox.cambio':
         'The configuration or the project changed since they were shown. Click “Open in Windows Sandbox” again.',
