@@ -112,24 +112,18 @@ const subruta = (clave: string): string => clave.slice('HKLM\\'.length);
 const lit = literalPowerShell;
 
 /**
- * Script que corre ELEVADO (lo lanza `win.ts` con una sola UAC). Valida CADA operación (segunda
- * barrera, igual que al construirlas) y la aplica solo con .NET: SetValue crea la subclave si falta;
- * borrar abre la subclave en escritura y quita SOLO el valor. `limiteUnixMs`: si el permiso se
- * contestó tarde, sale sin tocar nada.
+ * Líneas .NET para aplicar las operaciones (sin cabecera ni `exit`): SetValue crea la subclave si
+ * falta; borrar abre la subclave en escritura y quita SOLO el valor (nunca DeleteSubKey). Valida CADA
+ * operación (segunda barrera). Se usa tanto en el script HKLM suelto como dentro del script elevado
+ * UNIFICADO de `pasosElevadosWin` (una sola UAC para pasos + registro). Con `$ErrorActionPreference`
+ * en `Stop`, un fallo lanza y corta el script.
  */
-export function scriptEscrituraHklm(ops: readonly OpHklm[], limiteUnixMs: number | null): string {
+export function lineasEscrituraHklm(ops: readonly OpHklm[]): string[] {
   if (ops.length === 0 || ops.length > MAX_OPS_HKLM) {
     throw new Error('Cantidad de operaciones HKLM no válida');
   }
   ops.forEach(validarOpHklm);
-  const lineas: string[] = [
-    "$ErrorActionPreference = 'Stop'",
-    ...(limiteUnixMs === null
-      ? []
-      : [
-          `if ([DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() -gt ${Math.floor(limiteUnixMs)}) { exit ${SALIDA_COPIA.vencido} }`,
-        ]),
-  ];
+  const lineas: string[] = [];
   for (const op of ops) {
     if (op.accion === 'fijar') {
       const clave = lit(nombreCompleto(op.clave));
@@ -151,6 +145,23 @@ export function scriptEscrituraHklm(ops: readonly OpHklm[], limiteUnixMs: number
       );
     }
   }
-  lineas.push('exit 0');
-  return lineas.join('\n');
+  return lineas;
+}
+
+/**
+ * Script que corre ELEVADO (lo lanza `win.ts` con una sola UAC), SOLO registro. `limiteUnixMs`: si el
+ * permiso se contestó tarde, sale sin tocar nada. Para un lote con pasos exe además de registro, se
+ * usa el script unificado de `pasosElevadosWin`, no este.
+ */
+export function scriptEscrituraHklm(ops: readonly OpHklm[], limiteUnixMs: number | null): string {
+  return [
+    "$ErrorActionPreference = 'Stop'",
+    ...(limiteUnixMs === null
+      ? []
+      : [
+          `if ([DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() -gt ${Math.floor(limiteUnixMs)}) { exit ${SALIDA_COPIA.vencido} }`,
+        ]),
+    ...lineasEscrituraHklm(ops),
+    'exit 0',
+  ].join('\n');
 }

@@ -1,5 +1,6 @@
 import { literalPowerShell } from './literalPowerShell';
 import { SALIDA_COPIA } from './hostsAdmin';
+import { lineasEscrituraHklm, MAX_OPS_HKLM, type OpHklm } from './registroHklmWin';
 import type { ResultadoEscritura } from './tipos';
 
 /**
@@ -84,12 +85,28 @@ export function validarPaso(p: PasoElevado): void {
 
 export const comandoDePaso = (p: PasoElevado): string => [p.archivo, ...p.args].join(' ');
 
-/** Script que corre ELEVADO. `limiteUnixMs`: si el permiso se contestó después, no hace nada. */
-export function scriptPasos(pasos: readonly PasoElevado[], limiteUnixMs: number | null): string {
-  if (pasos.length === 0 || pasos.length > MAX_PASOS_ELEVADOS) {
+/**
+ * Script que corre ELEVADO (un solo UAC). Corre primero los pasos exe (cada uno sale con `60 + índice`
+ * si falla) y luego, si las hay, las escrituras de registro HKLM (`regops`), para que un lote que
+ * mezcle servicios/energía con directivas de HKLM —o la hibernación con su `HiberbootEnabled`— use UNA
+ * sola elevación. Las escrituras de registro van después de los pasos y, con `$ErrorActionPreference`
+ * en `Stop`, un fallo corta el script (código distinto de 0; el lanzador lo da por error).
+ * `limiteUnixMs`: si el permiso se contestó después, no hace nada.
+ */
+export function scriptPasos(
+  pasos: readonly PasoElevado[],
+  limiteUnixMs: number | null,
+  regops: readonly OpHklm[] = [],
+): string {
+  if (
+    pasos.length + regops.length === 0 ||
+    pasos.length > MAX_PASOS_ELEVADOS ||
+    regops.length > MAX_OPS_HKLM
+  ) {
     throw new Error('Cantidad de pasos elevados no válida');
   }
   pasos.forEach(validarPaso);
+  const lineasRegistro = regops.length > 0 ? lineasEscrituraHklm(regops) : [];
   return [
     "$ErrorActionPreference = 'Stop'",
     ...(limiteUnixMs === null
@@ -99,21 +116,26 @@ export function scriptPasos(pasos: readonly PasoElevado[], limiteUnixMs: number 
         ]),
     // Solo .NET: el archivo sale de la carpeta del sistema que da la API, se espera su final y
     // se compara su código con los aceptados. Una excepción (no se pudo lanzar) cuenta como fallo.
-    'function Invoke-PasoWolf([string]$f, [string]$a, [int[]]$ok) {',
-    '  try {',
-    '    $i = [Diagnostics.ProcessStartInfo]::new([IO.Path]::Combine([Environment]::SystemDirectory, $f))',
-    '    $i.Arguments = $a',
-    '    $i.UseShellExecute = $false',
-    '    $i.CreateNoWindow = $true',
-    '    $p = [Diagnostics.Process]::Start($i)',
-    '    $p.WaitForExit()',
-    '    return ($ok -contains [int]$p.ExitCode)',
-    '  } catch { return $false }',
-    '}',
-    ...pasos.map(
-      (p, i) =>
-        `if (-not (Invoke-PasoWolf ${literalPowerShell(p.archivo)} ${literalPowerShell(p.args.join(' '))} @(${(p.ok ?? [0]).join(', ')}))) { exit ${BASE_SALIDA_PASO + i} }`,
-    ),
+    ...(pasos.length > 0
+      ? [
+          'function Invoke-PasoWolf([string]$f, [string]$a, [int[]]$ok) {',
+          '  try {',
+          '    $i = [Diagnostics.ProcessStartInfo]::new([IO.Path]::Combine([Environment]::SystemDirectory, $f))',
+          '    $i.Arguments = $a',
+          '    $i.UseShellExecute = $false',
+          '    $i.CreateNoWindow = $true',
+          '    $p = [Diagnostics.Process]::Start($i)',
+          '    $p.WaitForExit()',
+          '    return ($ok -contains [int]$p.ExitCode)',
+          '  } catch { return $false }',
+          '}',
+          ...pasos.map(
+            (p, i) =>
+              `if (-not (Invoke-PasoWolf ${literalPowerShell(p.archivo)} ${literalPowerShell(p.args.join(' '))} @(${(p.ok ?? [0]).join(', ')}))) { exit ${BASE_SALIDA_PASO + i} }`,
+          ),
+        ]
+      : []),
+    ...lineasRegistro,
     'exit 0',
   ].join('\n');
 }
