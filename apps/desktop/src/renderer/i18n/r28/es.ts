@@ -102,6 +102,7 @@ export const r28Es = {
     'red.no_carpeta': 'Eso no es una carpeta.',
     'red.fallo': 'No se pudo leer el recurso de red.',
     'red.ya_existe': 'Ya hay algo con el nombre «{nombre}».',
+    'red.no_agregado': 'Ese recurso de red no está en la lista. Añádalo primero.',
     'wireguard.ya_existe': 'Ya hay un túnel con el nombre «{nombre}».',
     'wireguard.sin_confirmacion': 'Falta confirmar la acción.',
     'wireguard.no_borrado': 'No se pudo enviar el túnel a la papelera.',

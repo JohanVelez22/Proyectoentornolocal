@@ -113,6 +113,11 @@ export const r27Es = {
         elige: 'Elija archivos para copiar.',
         unidades: 'Unidades',
         aPapelera: 'Se envía a la papelera; puede recuperarlo desde ahí.',
+        recursoRed: 'Recurso de red',
+        quitar: 'Quitar',
+        conectar: 'Conectar con Windows',
+        smbPista:
+          'Escriba la dirección del recurso; el sistema le pedirá su usuario. No active SMB1.',
       },
     },
   },

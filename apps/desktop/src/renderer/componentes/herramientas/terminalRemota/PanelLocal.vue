@@ -10,12 +10,13 @@ import {
   CreateOutline,
   DocumentOutline,
   Folder,
+  GlobeOutline,
   HardwareChipOutline,
   RefreshOutline,
   TrashOutline,
 } from '@vicons/ionicons5';
 import { NButton, NCheckbox, NIcon, NInput, NModal, NSpin, useDialog } from 'naive-ui';
-import { onMounted, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
 import type { CarpetaLocal, EntradaLocal, UnidadDisco } from '@pel/core';
 import { api } from '../../../api';
 import { idioma, textos } from '../../../i18n';
@@ -34,7 +35,16 @@ const cargando = ref(false);
 const error = ref<string | null>(null);
 const seleccion = reactive(new Set<string>());
 const nombre = reactive({ visible: false, valor: '', de: null as EntradaLocal | null });
+const red = reactive({ visible: false, valor: '' });
+/** Raíces de red añadidas (con confirmación nativa) en esta sesión, para reabrirlas sin volver a pedir. */
+const agregados = ref<string[]>([]);
+/** Ruta UNC a la que Windows aún no dejó entrar; mientras exista, se ofrece «Conectar con Windows». */
+const sinAcceso = ref<string | null>(null);
 let pedido = 0;
+
+/** ¿La carpeta mostrada es un recurso de red (UNC `\\…`)? Entonces se usa el servicio archivosRed. */
+const esUnc = (p: string): boolean => /^[\\/]{2}/.test(p);
+const enRed = computed(() => esUnc(carpeta.value?.ruta ?? ''));
 
 const separador = (base: string): string => (base.includes('\\') ? '\\' : '/');
 const dentro = (x: string): string => {
@@ -52,15 +62,24 @@ async function abrir(destino: string | null): Promise<void> {
   const n = ++pedido;
   cargando.value = true;
   error.value = null;
+  const unc = typeof destino === 'string' && esUnc(destino);
   try {
-    const r = await api().archivosLocales.listar(destino);
+    // Un recurso de red (UNC) se lee con archivosRed; el disco local, con archivosLocales.
+    const r = unc
+      ? await api().archivosRed.listar(destino as string)
+      : await api().archivosLocales.listar(destino);
     if (n !== pedido) return;
     carpeta.value = r;
     unidades.value = null;
     ruta.value = r.ruta;
     seleccion.clear();
+    sinAcceso.value = null;
   } catch (e) {
-    if (n === pedido) error.value = mensajeDeError(e);
+    if (n !== pedido) return;
+    error.value = mensajeDeError(e);
+    // Si Windows aún no tiene acceso al recurso, se ofrece abrirlo para que pida las credenciales.
+    sinAcceso.value =
+      unc && (e as { codigo?: string }).codigo === 'red.sin_acceso' ? destino : null;
   } finally {
     if (n === pedido) cargando.value = false;
   }
@@ -99,13 +118,74 @@ async function aceptarNombre(): Promise<void> {
   const c = carpeta.value;
   if (!valor || !c) return;
   nombre.visible = false;
+  const svc = enRed.value ? api().archivosRed : api().archivosLocales;
   try {
-    if (nombre.de) await api().archivosLocales.renombrar(dentro(nombre.de.nombre), valor);
-    else await api().archivosLocales.crearCarpeta(c.ruta, valor);
+    if (nombre.de) await svc.renombrar(dentro(nombre.de.nombre), valor);
+    else await svc.crearCarpeta(c.ruta, valor);
     await recargar();
   } catch (e) {
     error.value = mensajeDeError(e);
   }
+}
+
+/** Abre el modal para escribir la dirección de un recurso de red (`\\servidor\recurso`). */
+async function pedirRed(): Promise<void> {
+  red.valor = '';
+  red.visible = true;
+  await refrescarAgregados();
+}
+
+async function refrescarAgregados(): Promise<void> {
+  try {
+    agregados.value = await api().archivosRed.agregados();
+  } catch {
+    agregados.value = [];
+  }
+}
+
+/**
+ * Añade un recurso escrito a mano: el proceso principal pide confirmación nativa («Conectar a
+ * \\host\recurso»). Si se acepta, se abre; si se cancela (devuelve null), no pasa nada.
+ */
+async function aceptarRed(): Promise<void> {
+  const v = red.valor.trim();
+  if (!v) return;
+  try {
+    const raiz = await api().archivosRed.agregar(v);
+    if (!raiz) return;
+    red.visible = false;
+    await abrir(raiz);
+  } catch (e) {
+    error.value = mensajeDeError(e);
+  }
+}
+
+/** Abre un recurso ya añadido (sin volver a confirmar: su raíz ya está en la lista). */
+function abrirAgregado(raiz: string): void {
+  red.visible = false;
+  void abrir(raiz);
+}
+
+/** Quita un recurso de la lista de añadidos. */
+async function quitarAgregado(raiz: string): Promise<void> {
+  try {
+    await api().archivosRed.quitar(raiz);
+  } finally {
+    await refrescarAgregados();
+  }
+}
+
+/** «Conectar con Windows»: abre el recurso en el Explorador para que el sistema pida las credenciales. */
+async function conectar(): Promise<void> {
+  const r = sinAcceso.value;
+  if (!r) return;
+  try {
+    await api().archivosRed.conectar(r);
+  } catch (e) {
+    error.value = mensajeDeError(e);
+    return;
+  }
+  await abrir(r);
 }
 
 function borrar(x: EntradaLocal): void {
@@ -158,6 +238,19 @@ defineExpose({
         class="wc-boton-herramienta"
         size="small"
         ghost
+        :title="dp.recursoRed"
+        :aria-label="dp.recursoRed"
+        data-testid="tr-local-red"
+        @click="pedirRed"
+      >
+        <template #icon
+          ><NIcon><GlobeOutline /></NIcon
+        ></template>
+      </NButton>
+      <NButton
+        class="wc-boton-herramienta"
+        size="small"
+        ghost
         :disabled="!carpeta?.superior"
         :title="ta.arriba"
         :aria-label="ta.arriba"
@@ -195,6 +288,14 @@ defineExpose({
     </div>
 
     <p v-if="error" class="herr-error" role="alert">{{ error }}</p>
+    <div v-if="sinAcceso" class="conectar">
+      <NButton size="small" type="primary" ghost data-testid="tr-local-conectar" @click="conectar">
+        <template #icon
+          ><NIcon><GlobeOutline /></NIcon
+        ></template>
+        {{ dp.conectar }}
+      </NButton>
+    </div>
 
     <NSpin :show="cargando" size="small">
       <ul v-if="unidades" class="lista" data-testid="tr-local-discos">
@@ -246,6 +347,7 @@ defineExpose({
               ></template>
             </NButton>
             <NButton
+              v-if="!enRed"
               size="tiny"
               quaternary
               :title="t.borrar"
@@ -293,6 +395,57 @@ defineExpose({
         </div>
       </template>
     </NModal>
+
+    <NModal
+      v-model:show="red.visible"
+      preset="card"
+      style="width: min(520px, 92vw)"
+      :title="dp.recursoRed"
+    >
+      <NInput
+        v-model:value="red.valor"
+        :maxlength="4096"
+        :input-props="{ 'aria-label': dp.recursoRed, spellcheck: false, autocomplete: 'off' }"
+        placeholder="\\servidor\recurso"
+        class="herr-mono"
+        data-testid="tr-local-red-ruta"
+        @keyup.enter="aceptarRed"
+      />
+      <p class="herr-tenue smb-pista">{{ dp.smbPista }}</p>
+      <ul v-if="agregados.length" class="smb-agregados" data-testid="tr-local-agregados">
+        <li v-for="raiz in agregados" :key="raiz">
+          <button type="button" class="smb-abrir herr-mono" @click="abrirAgregado(raiz)">
+            <NIcon :size="14" aria-hidden="true"><GlobeOutline /></NIcon>
+            <span>{{ raiz }}</span>
+          </button>
+          <NButton
+            size="tiny"
+            quaternary
+            :title="dp.quitar"
+            :aria-label="`${dp.quitar}: ${raiz}`"
+            @click="quitarAgregado(raiz)"
+          >
+            <template #icon
+              ><NIcon><TrashOutline /></NIcon
+            ></template>
+          </NButton>
+        </li>
+      </ul>
+      <template #footer>
+        <div class="herr-fila fin">
+          <NButton ghost @click="red.visible = false">{{ t.cancelar }}</NButton>
+          <NButton
+            type="primary"
+            ghost
+            :disabled="!red.valor.trim()"
+            data-testid="tr-local-red-aceptar"
+            @click="aceptarRed"
+          >
+            {{ t.aceptar }}
+          </NButton>
+        </div>
+      </template>
+    </NModal>
   </section>
 </template>
 
@@ -303,6 +456,47 @@ defineExpose({
   flex-direction: column;
   gap: var(--wc-esp-2);
   min-width: 0;
+}
+.conectar {
+  display: flex;
+}
+.smb-pista {
+  margin: var(--wc-esp-2) 0 0;
+}
+.smb-agregados {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-1);
+  margin: var(--wc-esp-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.smb-agregados li {
+  display: flex;
+  align-items: center;
+  gap: var(--wc-esp-2);
+}
+.smb-abrir {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--wc-esp-2);
+  min-width: 0;
+  padding: var(--wc-esp-1) var(--wc-esp-2);
+  border: none;
+  border-radius: var(--wc-radio-1);
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.smb-abrir:hover {
+  background: var(--wc-fondo-2);
+}
+.smb-abrir span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .cabecera {
   display: flex;

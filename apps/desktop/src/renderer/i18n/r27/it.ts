@@ -115,6 +115,11 @@ export const r27It: TextosR27 = {
         elige: 'Scegli i file da copiare.',
         unidades: 'Unità',
         aPapelera: 'Va nel cestino; puoi ripristinarlo da lì.',
+        recursoRed: 'Risorsa di rete',
+        quitar: 'Rimuovi',
+        conectar: 'Connetti con Windows',
+        smbPista:
+          'Digita l’indirizzo della risorsa; il sistema chiederà le credenziali. Non attivare SMB1.',
       },
     },
   },

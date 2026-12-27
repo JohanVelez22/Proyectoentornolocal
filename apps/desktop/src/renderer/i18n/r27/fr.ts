@@ -120,6 +120,11 @@ export const r27Fr: TextosR27 = {
         elige: 'Choisissez des fichiers à copier.',
         unidades: 'Lecteurs',
         aPapelera: 'Envoyé à la corbeille ; vous pouvez le restaurer de là.',
+        recursoRed: 'Partage réseau',
+        quitar: 'Retirer',
+        conectar: 'Se connecter avec Windows',
+        smbPista:
+          'Saisissez l’adresse du partage ; le système demandera vos identifiants. N’activez pas SMB1.',
       },
     },
   },

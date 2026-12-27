@@ -5585,6 +5585,14 @@ const TABLA: Record<RutaIpc, Manejador> = {
   // ---- Recursos de red SMB/Samba (ronda 1.0.2, camino 3): el SISTEMA autentica, la app nunca ve
   // la contraseña. Se navega una ruta UNC con node:fs; «conectar» abre el recurso en el Explorador
   // (o Finder) para que Windows pida las credenciales. El núcleo revalida la ruta UNC y los nombres.
+  // `agregar` muestra la confirmación NATIVA «Conectar a \\host\recurso» en el main y, solo si se
+  // acepta, apunta la raíz en la lista blanca; el resto de operaciones fallan con red.no_agregado si
+  // la raíz no está, sin tocar la red. Así un renderer comprometido no filtra el hash NTLM.
+  'archivosRed.agregar': (n, _s, ruta) => n.archivosRed.agregar(textoAcotado(ruta, 3, 4096, 'ruta')),
+  'archivosRed.quitar': (n, _s, ruta) => {
+    n.archivosRed.quitar(textoAcotado(ruta, 3, 4096, 'ruta'));
+  },
+  'archivosRed.agregados': (n) => n.archivosRed.agregados(),
   'archivosRed.listar': (n, _s, ruta) => n.archivosRed.listar(textoAcotado(ruta, 3, 4096, 'ruta')),
   'archivosRed.crearCarpeta': (n, _s, carpeta, nombre) =>
     n.archivosRed.crearCarpeta(

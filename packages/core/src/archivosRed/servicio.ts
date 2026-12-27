@@ -12,6 +12,14 @@
  * nombres reservados y caracteres ilegales o de control. El recorrido se comprueba contra la raíz
  * del recurso: no se puede subir por encima de `\\host\recurso`. Ninguna ruta llega a un comando:
  * solo a `node:fs`.
+ *
+ * LISTA BLANCA (condición de seguridad de la revisión): la app NUNCA toca una raíz que la persona no
+ * haya AÑADIDO antes con `agregar()`, que muestra una confirmación NATIVA en el proceso principal
+ * («Conectar a \\host\recurso», con Cancelar por defecto). Así un renderer comprometido no puede
+ * hacer que Windows contacte un host cualquiera para filtrar el hash NTLM (crackeo offline o relay).
+ * `listar/crearCarpeta/renombrar/rutaParaConectar` comprueban que la raíz esté en la lista ANTES de
+ * tocar `node:fs`; si no, lanzan `red.no_agregado` sin ninguna operación de red. Sin confirmador
+ * inyectado, `agregar` falla cerrado. La lista vive en memoria (por sesión), no se guarda la clave.
  */
 import type { Dirent } from 'node:fs';
 import { lstat, mkdir, readdir, rename, stat } from 'node:fs/promises';
@@ -24,6 +32,27 @@ export type { CarpetaLocal, EntradaLocal };
 
 /** Tope de entradas de un nivel (igual que el panel local): más, y la lista se corta y se avisa. */
 export const TOPE_ENTRADAS_RED = 5000;
+
+/** Datos de la confirmación nativa que el proceso principal muestra al AÑADIR una raíz de red. */
+export interface DatosConfirmarRed {
+  /** La raíz canónica `\\host\recurso` que se va a añadir. */
+  raiz: string;
+  /** El host es una IP pública (ni RFC1918, ni loopback, ni enlace-local): avisar en el diálogo. */
+  publica: boolean;
+}
+
+/**
+ * Confirmador nativo (lo inyecta el proceso principal). Devuelve `true` solo si la persona acepta
+ * «Conectar». Sin confirmador, `agregar` falla cerrado: nunca se añade una raíz sin consentimiento.
+ */
+export type ConfirmadorRed = (datos: DatosConfirmarRed) => Promise<boolean>;
+
+let confirmadorRed: ConfirmadorRed | null = null;
+
+/** El proceso principal registra aquí su diálogo nativo de «Conectar a \\host\recurso». */
+export function fijarConfirmadorRecursoRed(fn: ConfirmadorRed | null): void {
+  confirmadorRed = fn;
+}
 
 // eslint-disable-next-line no-control-regex -- se rechazan justamente los caracteres de control.
 const CONTROL = /[\u0000-\u001f\u007f]/;
@@ -55,6 +84,32 @@ function hostValido(h: string): boolean {
   return /^(?=.{1,253}$)[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*$/i.test(
     h,
   );
+}
+
+/**
+ * ¿El host es una IP PÚBLICA? Solo para avisar en el diálogo. Un nombre (no IP) no se considera
+ * público aquí: puede ser un equipo de la LAN. Privadas: RFC1918, loopback, enlace-local y CGNAT en
+ * IPv4; loopback, enlace-local (fe80::/10) y ULA (fc00::/7) en IPv6.
+ */
+function esPublica(host: string): boolean {
+  if (isIPv4(host)) {
+    const o = host.split('.').map(Number);
+    if (o[0] === 10 || o[0] === 127) return false;
+    if (o[0] === 192 && o[1] === 168) return false;
+    if (o[0] === 172 && o[1]! >= 16 && o[1]! <= 31) return false;
+    if (o[0] === 169 && o[1] === 254) return false;
+    if (o[0] === 100 && o[1]! >= 64 && o[1]! <= 127) return false;
+    return true;
+  }
+  if (isIPv6(host)) {
+    const h = host.toLowerCase();
+    if (h === '::1' || h === '::') return false;
+    if (h.startsWith('fe8') || h.startsWith('fe9') || h.startsWith('fea') || h.startsWith('feb'))
+      return false; // fe80::/10 enlace-local
+    if (h.startsWith('fc') || h.startsWith('fd')) return false; // fc00::/7 ULA
+    return true;
+  }
+  return false;
 }
 
 /** `\\host\recurso[\sub…]` ya validado y partido. */
@@ -124,23 +179,75 @@ async function existe(ruta: string): Promise<boolean> {
   }
 }
 
+/** La raíz canónica `\\host\recurso` (sin subcarpetas) de una ruta ya partida. */
+function raizDe(r: RutaUnc): string {
+  return unirUnc({ host: r.host, recurso: r.recurso, sub: [] });
+}
+
 export class ServicioArchivosRed {
+  /** Raíces añadidas por la persona en esta sesión: clave en minúsculas → raíz canónica original. */
+  private agregadas = new Map<string, string>();
+
   /**
-   * La RAÍZ del recurso (`\\host\recurso`, sin subcarpetas) de una ruta UNC válida, para «Conectar
-   * con Windows»: el proceso principal la abre en el Explorador y Windows pide las credenciales en su
-   * propio diálogo. Lanza si la ruta no vale.
+   * Comprueba que la raíz de `r` esté en la lista blanca. Lanza `red.no_agregado` ANTES de cualquier
+   * operación de red si no lo está: así un renderer comprometido no puede forzar a Windows a contactar
+   * un host arbitrario (fuga del hash NTLM).
    */
-  rutaParaConectar(ruta: unknown): string {
-    const r = exigirUnc(ruta);
-    return unirUnc({ host: r.host, recurso: r.recurso, sub: [] });
+  private exigirAgregado(r: RutaUnc): string {
+    const raiz = raizDe(r);
+    if (!this.agregadas.has(raiz.toLowerCase()))
+      throw new ErrorWolf('red.no_agregado', 'Ese recurso de red no está en la lista.', {});
+    return raiz;
   }
 
   /**
-   * Lista una carpeta de un recurso de red. La ruta debe ser UNC de formato cerrado. La «carpeta
-   * superior» nunca sube por encima de la raíz del recurso (`\\host\recurso`).
+   * Añade una raíz `\\host\recurso` a la lista blanca tras una confirmación NATIVA en el proceso
+   * principal. Devuelve la raíz canónica si se acepta, o `null` si la persona cancela. Idempotente.
+   * Sin confirmador inyectado falla cerrado (`red.sin_confirmar`): nunca añade sin consentimiento.
+   */
+  async agregar(ruta: unknown): Promise<string | null> {
+    const r = exigirUnc(ruta);
+    const raiz = raizDe(r);
+    const clave = raiz.toLowerCase();
+    if (this.agregadas.has(clave)) return raiz;
+    if (!confirmadorRed)
+      throw new ErrorWolf('red.sin_confirmar', 'No se puede confirmar el recurso de red.', {});
+    const ok = await confirmadorRed({ raiz, publica: esPublica(r.host) });
+    if (!ok) return null;
+    this.agregadas.set(clave, raiz);
+    return raiz;
+  }
+
+  /** Quita una raíz de la lista blanca (no toca la red). */
+  quitar(ruta: unknown): void {
+    const r = partirUnc(ruta);
+    if (r) this.agregadas.delete(raizDe(r).toLowerCase());
+  }
+
+  /** Las raíces añadidas en esta sesión, en orden alfabético, para mostrarlas en el panel. */
+  agregados(): string[] {
+    return [...this.agregadas.values()].sort((a, b) =>
+      a.localeCompare(b, undefined, { sensitivity: 'base' }),
+    );
+  }
+
+  /**
+   * La RAÍZ del recurso (`\\host\recurso`, sin subcarpetas) de una ruta UNC válida y AÑADIDA, para
+   * «Conectar con Windows»: el proceso principal la abre en el Explorador y Windows pide las
+   * credenciales en su propio diálogo. Lanza si la ruta no vale o no está añadida.
+   */
+  rutaParaConectar(ruta: unknown): string {
+    const r = exigirUnc(ruta);
+    return this.exigirAgregado(r);
+  }
+
+  /**
+   * Lista una carpeta de un recurso de red. La ruta debe ser UNC de formato cerrado y su raíz debe
+   * estar añadida. La «carpeta superior» nunca sube por encima de la raíz del recurso.
    */
   async listar(ruta: unknown): Promise<CarpetaLocal> {
     const r = exigirUnc(ruta);
+    this.exigirAgregado(r);
     const real = unirUnc(r);
     try {
       const st = await stat(real);
@@ -197,6 +304,7 @@ export class ServicioArchivosRed {
   /** Crea una carpeta dentro de un recurso. Falla si ya hay algo con ese nombre. */
   async crearCarpeta(carpeta: unknown, nombre: unknown): Promise<void> {
     const r = exigirUnc(carpeta);
+    this.exigirAgregado(r);
     const nom = exigirNombre(nombre);
     const destino = unirUnc({ ...r, sub: [...r.sub, nom] });
     if (await existe(destino))
@@ -211,6 +319,7 @@ export class ServicioArchivosRed {
   /** Cambia el nombre de un archivo o carpeta dentro de su misma carpeta del recurso. */
   async renombrar(ruta: unknown, nombre: unknown): Promise<void> {
     const r = exigirUnc(ruta);
+    this.exigirAgregado(r);
     if (r.sub.length === 0)
       throw new ErrorWolf('red.nombre_invalido', 'No se puede cambiar el nombre de la raíz.', {});
     const nom = exigirNombre(nombre);

@@ -1565,6 +1565,9 @@ const api: ApiEntorno = {
     borrar: (ruta, confirmado) => invocar('archivosLocales.borrar', ruta, confirmado),
   },
   archivosRed: {
+    agregar: (ruta) => invocar('archivosRed.agregar', ruta),
+    quitar: (ruta) => invocar('archivosRed.quitar', ruta),
+    agregados: () => invocar('archivosRed.agregados'),
     listar: (ruta) => invocar('archivosRed.listar', ruta),
     crearCarpeta: (carpeta, nombre) => invocar('archivosRed.crearCarpeta', carpeta, nombre),
     renombrar: (ruta, nombre) => invocar('archivosRed.renombrar', ruta, nombre),

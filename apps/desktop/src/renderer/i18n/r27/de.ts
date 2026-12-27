@@ -117,6 +117,11 @@ export const r27De: TextosR27 = {
         elige: 'Wählen Sie Dateien zum Kopieren.',
         unidades: 'Laufwerke',
         aPapelera: 'Wird in den Papierkorb verschoben; von dort wiederherstellbar.',
+        recursoRed: 'Netzwerkfreigabe',
+        quitar: 'Entfernen',
+        conectar: 'Mit Windows verbinden',
+        smbPista:
+          'Geben Sie die Freigabeadresse ein; das System fragt nach Ihrer Anmeldung. Aktivieren Sie SMB1 nicht.',
       },
     },
   },

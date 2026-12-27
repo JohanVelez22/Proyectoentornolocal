@@ -102,6 +102,7 @@ export const r28Ja: TextosR28 = {
     'red.no_carpeta': 'That is not a folder.',
     'red.fallo': 'The network share could not be read.',
     'red.ya_existe': 'There is already something named «{nombre}».',
+    'red.no_agregado': 'That network share isn’t on the list. Add it first.',
     'wireguard.ya_existe': 'There is already a tunnel named «{nombre}».',
     'wireguard.sin_confirmacion': 'The action needs to be confirmed.',
     'wireguard.no_borrado': 'The tunnel could not be sent to the Recycle Bin.',

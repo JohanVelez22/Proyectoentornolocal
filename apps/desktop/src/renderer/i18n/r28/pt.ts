@@ -103,6 +103,7 @@ export const r28Pt: TextosR28 = {
     'red.no_carpeta': 'Isso não é uma pasta.',
     'red.fallo': 'Não foi possível ler o recurso de rede.',
     'red.ya_existe': 'Já existe algo com o nome «{nombre}».',
+    'red.no_agregado': 'Esse recurso de rede não está na lista. Adicione-o primeiro.',
     'wireguard.ya_existe': 'Já existe um túnel com o nome «{nombre}».',
     'wireguard.sin_confirmacion': 'Falta confirmar a ação.',
     'wireguard.no_borrado': 'Não foi possível enviar o túnel para a lixeira.',

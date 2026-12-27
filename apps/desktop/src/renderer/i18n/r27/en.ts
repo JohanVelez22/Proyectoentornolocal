@@ -114,6 +114,11 @@ export const r27En: TextosR27 = {
         elige: 'Choose files to copy.',
         unidades: 'Drives',
         aPapelera: 'It goes to the Recycle Bin; you can restore it from there.',
+        recursoRed: 'Network share',
+        quitar: 'Remove',
+        conectar: 'Connect with Windows',
+        smbPista:
+          'Type the share address; the system will ask for your sign-in. Do not enable SMB1.',
       },
     },
   },

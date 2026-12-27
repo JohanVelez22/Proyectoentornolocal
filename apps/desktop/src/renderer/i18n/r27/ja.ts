@@ -116,6 +116,11 @@ export const r27Ja: TextosR27 = {
         elige: 'コピーするファイルを選んでください。',
         unidades: 'ドライブ',
         aPapelera: 'ごみ箱に移動します。そこから元に戻せます。',
+        recursoRed: 'ネットワーク共有',
+        quitar: '削除',
+        conectar: 'Windows で接続',
+        smbPista:
+          '共有のアドレスを入力してください。システムがサインインを求めます。SMB1 は有効にしないでください。',
       },
     },
   },

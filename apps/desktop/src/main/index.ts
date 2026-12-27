@@ -112,6 +112,7 @@ import { prepararCapturaAuditoria } from './capturaAuditoriaElectron';
 import { prepararRecorridos } from './recorridosElectron';
 import { prepararWireguard } from './wireguardElectron';
 import { prepararTransferencias } from './transferenciasElectron';
+import { prepararRecursosRed } from './recursosRedElectron';
 import { crearVistaViva } from './vistaViva';
 import { crearUrlPropia, urlRendererDev } from './urlPropia';
 import { crearEjecutorDiffUtilityProcess } from './diffProceso';
@@ -1211,6 +1212,10 @@ if (errorCarpetaDatos !== null) {
       ventana: () => ventana,
     });
     prepararTransferencias(n, {
+      textos: () => textosMain(idioma),
+      ventana: () => ventana,
+    });
+    prepararRecursosRed({
       textos: () => textosMain(idioma),
       ventana: () => ventana,
     });

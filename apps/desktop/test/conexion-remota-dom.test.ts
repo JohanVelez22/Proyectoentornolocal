@@ -10,6 +10,7 @@ vi.mock('../src/renderer/componentes/herramientas/terminalRemota/sesiones', () =
 }));
 import ArchivosRemotos from '../src/renderer/componentes/herramientas/terminalRemota/ArchivosRemotos.vue';
 import PanelConexion from '../src/renderer/componentes/herramientas/terminalRemota/PanelConexion.vue';
+import PanelLocal from '../src/renderer/componentes/herramientas/terminalRemota/PanelLocal.vue';
 
 const tc = es.r27.conexion;
 const montados: { app: App; el: HTMLElement }[] = [];
@@ -30,11 +31,13 @@ async function montar(
   props: object,
   terminalRemota: object,
   archivosLocales?: object,
+  archivosRed?: object,
 ) {
   (window as unknown as { entorno: unknown }).entorno = {
     on: () => () => undefined,
     terminalRemota,
     archivosLocales,
+    archivosRed,
   };
   const el = document.createElement('div');
   document.body.appendChild(el);
@@ -52,7 +55,7 @@ async function montar(
 const poner = (raiz: ParentNode, id: string, v: string): void => {
   const c = raiz.querySelector(`[data-testid="${id}"] input`) as HTMLInputElement;
   c.value = v;
-  c.dispatchEvent(new Event('input'));
+  c.dispatchEvent(new Event('input', { bubbles: true }));
 };
 const pulsar = (raiz: ParentNode, id: string): void =>
   (raiz.querySelector(`[data-testid="${id}"]`) as HTMLElement).click();
@@ -288,5 +291,92 @@ describe('copia directa entre paneles (estilo WinSCP)', () => {
     await esperar();
     expect(a.terminalRemota.copiarARemoto).not.toHaveBeenCalled();
     expect(document.body.textContent).toContain(dp.elige);
+  });
+});
+
+describe('PanelLocal — recurso de red (SMB, camino 3)', () => {
+  const carp = (ruta: string, superior: string | null) => ({
+    ruta,
+    superior,
+    entradas: [{ nombre: 'compartido.txt', carpeta: false, bytes: 10, modificado: 1000 }],
+    recortada: false,
+  });
+
+  const localBase = () => ({
+    listar: vi.fn(async (r: string | null) => carp(r ?? 'C:\\Users\\ana', 'C:\\')),
+    unidades: vi.fn(async () => []),
+  });
+
+  it('añade (con confirmación nativa) y enruta la raíz al servicio archivosRed', async () => {
+    const archivosRed = {
+      agregar: vi.fn(async (r: string) => r), // el main confirma: devuelve la raíz
+      quitar: vi.fn(),
+      agregados: vi.fn(async () => []),
+      listar: vi.fn(async (r: string) => carp(r, null)),
+      crearCarpeta: vi.fn(),
+      renombrar: vi.fn(),
+      conectar: vi.fn(),
+    };
+    const el = await montar(PanelLocal, { sesion: 's' }, {}, localBase(), archivosRed);
+    pulsar(el, 'tr-local-red');
+    await esperar();
+    await esperar();
+    poner(document.body, 'tr-local-red-ruta', '\\\\servidor\\publico');
+    await esperar();
+    pulsar(document.body, 'tr-local-red-aceptar');
+    await esperar();
+    expect(archivosRed.agregar).toHaveBeenCalledWith('\\\\servidor\\publico');
+    expect(archivosRed.listar).toHaveBeenCalledWith('\\\\servidor\\publico');
+    expect(el.textContent).toContain('compartido.txt');
+  });
+
+  it('si la confirmación nativa se cancela (agregar=null), no navega', async () => {
+    const archivosRed = {
+      agregar: vi.fn(async () => null), // la persona canceló el diálogo del sistema
+      quitar: vi.fn(),
+      agregados: vi.fn(async () => []),
+      listar: vi.fn(async (r: string) => carp(r, null)),
+      crearCarpeta: vi.fn(),
+      renombrar: vi.fn(),
+      conectar: vi.fn(),
+    };
+    const el = await montar(PanelLocal, { sesion: 's' }, {}, localBase(), archivosRed);
+    pulsar(el, 'tr-local-red');
+    await esperar();
+    await esperar();
+    poner(document.body, 'tr-local-red-ruta', '\\\\servidor\\publico');
+    await esperar();
+    pulsar(document.body, 'tr-local-red-aceptar');
+    await esperar();
+    expect(archivosRed.agregar).toHaveBeenCalled();
+    expect(archivosRed.listar).not.toHaveBeenCalled();
+  });
+
+  it('ofrece «Conectar con Windows» cuando falta acceso y llama a conectar', async () => {
+    const archivosRed = {
+      agregar: vi.fn(async (r: string) => r),
+      quitar: vi.fn(),
+      agregados: vi.fn(async () => []),
+      listar: vi
+        .fn()
+        .mockRejectedValueOnce({ codigo: 'red.sin_acceso' })
+        .mockResolvedValue(carp('\\\\servidor\\publico', null)),
+      crearCarpeta: vi.fn(),
+      renombrar: vi.fn(),
+      conectar: vi.fn(async () => undefined),
+    };
+    const el = await montar(PanelLocal, { sesion: 's' }, {}, localBase(), archivosRed);
+    pulsar(el, 'tr-local-red');
+    await esperar();
+    await esperar();
+    poner(document.body, 'tr-local-red-ruta', '\\\\servidor\\publico');
+    await esperar();
+    pulsar(document.body, 'tr-local-red-aceptar');
+    await esperar();
+    expect(el.querySelector('[data-testid="tr-local-conectar"]')).not.toBeNull();
+    pulsar(el, 'tr-local-conectar');
+    await esperar();
+    expect(archivosRed.conectar).toHaveBeenCalledWith('\\\\servidor\\publico');
+    expect(archivosRed.listar).toHaveBeenCalledTimes(2);
   });
 });

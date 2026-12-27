@@ -637,6 +637,7 @@ export const PARAMETROS_ERROR = {
   'red.no_carpeta': [],
   'red.fallo': [],
   'red.ya_existe': ['nombre'],
+  'red.no_agregado': [],
   'wireguard.ya_existe': ['nombre'],
   'wireguard.sin_confirmacion': [],
   'wireguard.no_borrado': [],

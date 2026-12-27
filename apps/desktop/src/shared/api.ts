@@ -4940,6 +4940,16 @@ export interface ApiEntorno {
     borrar(ruta: string, confirmado: boolean): Promise<void>;
   };
   archivosRed: {
+    /**
+     * Añade una raíz `\\host\recurso` a la lista blanca tras la confirmación NATIVA del sistema
+     * («Conectar a \\host\recurso»). Devuelve la raíz canónica si se acepta, o null si se cancela.
+     * Hasta que una raíz se añade, el resto de operaciones fallan con red.no_agregado sin tocar la red.
+     */
+    agregar(ruta: string): Promise<string | null>;
+    /** Quita una raíz de la lista blanca (no toca la red). */
+    quitar(ruta: string): Promise<void>;
+    /** Las raíces añadidas en esta sesión, para mostrarlas en el panel. */
+    agregados(): Promise<string[]>;
     /** Lista una carpeta de un recurso de red por su ruta UNC (`\\host\recurso\sub…`). */
     listar(ruta: string): Promise<CarpetaLocal>;
     /** Crea una carpeta dentro de un recurso de red. */
@@ -6392,6 +6402,9 @@ export const RUTAS_IPC = [
   'archivosLocales.crearCarpeta',
   'archivosLocales.renombrar',
   'archivosLocales.borrar',
+  'archivosRed.agregar',
+  'archivosRed.quitar',
+  'archivosRed.agregados',
   'archivosRed.listar',
   'archivosRed.crearCarpeta',
   'archivosRed.renombrar',

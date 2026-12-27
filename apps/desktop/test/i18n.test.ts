@@ -313,8 +313,12 @@ describe('i18n', () => {
     }
     for (const id of ['pt', 'fr'] as const) {
       const t = textosMain(id) as Record<string, string>;
-      // Cognados como "Abrir" o "Cancelar" pueden coincidir; más de dos sería relleno.
-      expect(Object.keys(base).filter((k) => t[k] === base[k]).length, id).toBeLessThanOrEqual(2);
+      // Los cognados CORTOS (Abrir, Cancelar, Copiar, Servidor:, Recurso:, Conectar) coinciden de
+      // forma legítima en es↔pt/fr; lo que delata relleno sin traducir es una FRASE larga idéntica.
+      const relleno = Object.keys(base).filter(
+        (k) => t[k] === base[k] && (base[k]?.length ?? 0) > 15,
+      );
+      expect(relleno, `${id}: ${relleno.join(', ')}`).toEqual([]);
     }
   });
 

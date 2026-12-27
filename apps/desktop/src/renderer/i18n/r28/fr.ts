@@ -105,6 +105,7 @@ export const r28Fr: TextosR28 = {
     'red.no_carpeta': 'Ce n’est pas un dossier.',
     'red.fallo': 'Impossible de lire le partage réseau.',
     'red.ya_existe': 'Il existe déjà un élément nommé « {nombre} ».',
+    'red.no_agregado': 'Ce partage réseau n’est pas dans la liste. Ajoutez-le d’abord.',
     'wireguard.ya_existe': 'Il y a déjà un tunnel nommé « {nombre} ».',
     'wireguard.sin_confirmacion': 'L’action doit être confirmée.',
     'wireguard.no_borrado': 'Impossible d’envoyer le tunnel à la corbeille.',
