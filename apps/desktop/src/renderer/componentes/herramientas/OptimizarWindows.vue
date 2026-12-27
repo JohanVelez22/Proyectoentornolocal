@@ -455,10 +455,10 @@ async function reiniciarExplorador(): Promise<void> {
 .punto-opcion {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--wc-esp-1);
 }
 .punto-nota {
-  margin: 0 0 0 26px;
+  margin: 0 0 0 var(--wc-esp-6);
 }
 .acciones-sel {
   display: flex;
