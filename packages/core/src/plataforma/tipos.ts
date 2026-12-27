@@ -901,6 +901,8 @@ export interface Plataforma extends Partial<CapacidadesPlataforma> {
   optLeerServicios?(nombres: readonly string[]): Promise<Record<string, LecturaServicio>>;
   /** Plan de energía activo y GUIDs disponibles (`powercfg`, solo lectura). */
   optPlanesEnergia?(): Promise<{ activo: string; guids: string[] }>;
+  /** `true` si el disco donde reside Windows es SSD o NVMe. Conservador: ante la duda, `false`. */
+  optDiscoSistemaSsd?(): Promise<boolean>;
   /** Corre los pasos elevados del optimizador (servicios/energía) con UN solo UAC. */
   optAplicarElevado?(pasos: PasoElevado[]): Promise<ResultadoEscritura>;
   /** Reinicia el Explorador para que los cambios de HKCU se vean (nunca automático). */

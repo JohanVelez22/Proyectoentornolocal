@@ -31,6 +31,8 @@ function dobles(init?: {
   punto?: ResultadoEscritura;
   /** Fuerza que `escribirRegistro` devuelva este resultado (p. ej. denegado por aislamiento). */
   escrituraFalla?: ResultadoEscritura;
+  /** Disco de sistema SSD (para servicios con `requiereSsd`, p. ej. SysMain). Por defecto `true`. */
+  ssd?: boolean;
 }) {
   const registro = new Map<string, { tipo: 'REG_DWORD' | 'REG_SZ'; dato: string }>(
     Object.entries(init?.registro ?? {}),
@@ -69,6 +71,9 @@ function dobles(init?: {
         activo: init?.planActivo ?? GUID_EQUILIBRADO,
         guids: init?.planes ?? [GUID_EQUILIBRADO, GUID_ALTO],
       };
+    },
+    async discoSistemaSsd() {
+      return init?.ssd ?? true;
     },
     async aplicarElevado(pasos) {
       elevados.push(pasos);
@@ -345,6 +350,56 @@ describe('ServicioOptimizacion.aplicar', () => {
       expect(a, id).toBeDefined();
       expect(a?.minimo, id).toBe(false);
     }
+  });
+
+  it('svc-telemetria y svc-fax (1.0.2) van a Manual, nunca Deshabilitado', async () => {
+    const h = dobles({ servicios: { DiagTrack: 'Automatico', Fax: 'Manual' } });
+    const s = new ServicioOptimizacion(h.deps);
+    s.fijarConfirmador(async () => true);
+    const r = await s.aplicar(['svc-telemetria', 'svc-fax']);
+    expect(r.ok).toBe(true);
+    // Fax ya está en Manual → se omite; DiagTrack pasa a Manual (start= demand).
+    expect(r.hechos).toContain('svc-telemetria');
+    expect(r.omitidos).toContain('svc-fax');
+    expect(h.elevados[0]).toContainEqual({
+      archivo: 'sc.exe',
+      args: ['config', 'DiagTrack', 'start=', 'demand'],
+    });
+    expect(h.estado?.ajustes['svc-telemetria']).toEqual({
+      clase: 'servicio',
+      servicios: [{ servicio: 'DiagTrack', previo: 'Automatico' }],
+    });
+  });
+
+  it('svc-sysmain se aplica cuando el disco es SSD', async () => {
+    const h = dobles({ ssd: true, servicios: { SysMain: 'Automatico' } });
+    const s = new ServicioOptimizacion(h.deps);
+    s.fijarConfirmador(async () => true);
+    const r = await s.aplicar(['svc-sysmain']);
+    expect(r.hechos).toContain('svc-sysmain');
+    expect(h.elevados[0]).toContainEqual({
+      archivo: 'sc.exe',
+      args: ['config', 'SysMain', 'start=', 'demand'],
+    });
+  });
+
+  it('svc-sysmain NO se aplica si el disco no es SSD (se omite, no eleva)', async () => {
+    const h = dobles({ ssd: false, servicios: { SysMain: 'Automatico' } });
+    const s = new ServicioOptimizacion(h.deps);
+    s.fijarConfirmador(async () => true);
+    const r = await s.aplicar(['svc-sysmain']);
+    expect(r.omitidos).toContain('svc-sysmain');
+    expect(r.hechos).not.toContain('svc-sysmain');
+    expect(h.elevados).toHaveLength(0);
+  });
+
+  it('vista previa: svc-sysmain no disponible sin SSD, disponible con SSD', async () => {
+    const sinSsd = new ServicioOptimizacion(dobles({ ssd: false }).deps);
+    const filaSin = (await sinSsd.vistaPrevia()).find((f) => f.id === 'svc-sysmain');
+    expect(filaSin?.noDisponible).toBe(true);
+    const conSsd = new ServicioOptimizacion(dobles({ ssd: true }).deps);
+    const filaCon = (await conSsd.vistaPrevia()).find((f) => f.id === 'svc-sysmain');
+    expect(filaCon?.noDisponible).toBe(false);
   });
 });
 

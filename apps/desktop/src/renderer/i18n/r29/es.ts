@@ -85,6 +85,18 @@ export const r29Es = {
     ajMapasNombre: 'Descarga de mapas',
     ajMapasDetalle: 'Pone en «Manual» el servicio de descarga de mapas sin conexión.',
     ajMapasRiesgo: 'Sin riesgo si no usa mapas sin conexión.',
+    ajTelemetriaNombre: 'Telemetría (DiagTrack)',
+    ajTelemetriaDetalle:
+      'Pone en «Manual» el servicio de telemetría de Windows (Experiencias del usuario conectado).',
+    ajTelemetriaRiesgo:
+      'Sin riesgo; se mantiene la telemetría mínima que exige Windows, nunca se desactiva del todo.',
+    ajFaxNombre: 'Servicio de fax',
+    ajFaxDetalle: 'Pone en «Manual» el servicio de fax, que un entorno de desarrollo no usa.',
+    ajFaxRiesgo: 'Sin riesgo si no envía faxes desde este equipo.',
+    ajSysmainNombre: 'SysMain (Superfetch)',
+    ajSysmainDetalle:
+      'Pone en «Manual» SysMain. Solo se ofrece si el disco de Windows es SSD, donde su precarga apenas ayuda.',
+    ajSysmainRiesgo: 'Sin riesgo en discos SSD; en discos mecánicos ni se ofrece.',
     ajEnergiaNombre: 'Plan «Alto rendimiento»',
     ajEnergiaDetalle:
       'Activa el plan de energía «Alto rendimiento» para evitar el frenado en compilaciones y servicios.',

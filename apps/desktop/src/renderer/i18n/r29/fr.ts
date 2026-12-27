@@ -92,6 +92,19 @@ export const r29Fr: TextosR29 = {
     ajMapasNombre: 'Téléchargement de cartes',
     ajMapasDetalle: 'Passe en « Manuel » le service de téléchargement des cartes hors connexion.',
     ajMapasRiesgo: 'Sans risque si vous n’utilisez pas de cartes hors connexion.',
+    ajTelemetriaNombre: 'Télémétrie (DiagTrack)',
+    ajTelemetriaDetalle:
+      'Met le service de télémétrie de Windows (Expériences des utilisateurs connectés) sur «Manuel».',
+    ajTelemetriaRiesgo:
+      'Sans risque ; la télémétrie minimale exigée par Windows reste active, jamais totalement coupée.',
+    ajFaxNombre: 'Service de télécopie',
+    ajFaxDetalle:
+      'Met le service de télécopie, inutile à un environnement de développement, sur «Manuel».',
+    ajFaxRiesgo: 'Sans risque si vous n’envoyez pas de fax depuis ce PC.',
+    ajSysmainNombre: 'SysMain (Superfetch)',
+    ajSysmainDetalle:
+      'Met SysMain sur «Manuel». Proposé seulement si le disque de Windows est un SSD, où son préchargement n’aide guère.',
+    ajSysmainRiesgo: 'Sans risque sur SSD ; sur disque mécanique, il n’est même pas proposé.',
     ajEnergiaNombre: 'Mode « Performances élevées »',
     ajEnergiaDetalle:
       'Active le mode de gestion de l’alimentation « Performances élevées » pour éviter le bridage lors des compilations et dans les services.',

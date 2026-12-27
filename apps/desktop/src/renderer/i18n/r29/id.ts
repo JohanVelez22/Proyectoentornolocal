@@ -89,6 +89,18 @@ export const r29Id: TextosR29 = {
     ajMapasNombre: 'Pengunduhan peta',
     ajMapasDetalle: 'Mengatur layanan pengunduhan peta offline ke “Manual”.',
     ajMapasRiesgo: 'Tanpa risiko jika Anda tidak memakai peta offline.',
+    ajTelemetriaNombre: 'Telemetri (DiagTrack)',
+    ajTelemetriaDetalle:
+      'Mengatur layanan telemetri Windows (Connected User Experiences) ke «Manual».',
+    ajTelemetriaRiesgo:
+      'Tanpa risiko; telemetri minimum yang diwajibkan Windows tetap aktif, tidak pernah dimatikan penuh.',
+    ajFaxNombre: 'Layanan faks',
+    ajFaxDetalle: 'Mengatur layanan faks, yang tidak dipakai lingkungan pengembangan, ke «Manual».',
+    ajFaxRiesgo: 'Tanpa risiko selama Anda tidak mengirim faks dari PC ini.',
+    ajSysmainNombre: 'SysMain (Superfetch)',
+    ajSysmainDetalle:
+      'Mengatur SysMain ke «Manual». Hanya ditawarkan bila disk Windows berupa SSD, tempat prapemuatannya nyaris tak membantu.',
+    ajSysmainRiesgo: 'Tanpa risiko pada SSD; pada disk mekanis bahkan tidak ditawarkan.',
     ajEnergiaNombre: 'Paket “Kinerja tinggi”',
     ajEnergiaDetalle:
       'Mengaktifkan paket daya “Kinerja tinggi” agar kompilasi dan layanan tidak diperlambat.',

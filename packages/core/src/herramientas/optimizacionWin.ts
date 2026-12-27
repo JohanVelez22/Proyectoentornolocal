@@ -83,6 +83,8 @@ export type Ajuste =
       /** Servicios que el ajuste lleva a `objetivo`. */
       servicios: readonly string[];
       objetivo: InicioServicio;
+      /** Solo tiene sentido si el disco de sistema es SSD (p. ej. SysMain). Si no, «no disponible». */
+      requiereSsd?: true;
     }
   | {
       id: string;
@@ -322,6 +324,35 @@ export const AJUSTES_OPTIMIZACION: readonly Ajuste[] = [
     servicios: ['MapsBroker'],
     objetivo: 'Manual',
   },
+  // --- Servicios prescindibles añadidos en 1.0.2 (ELEVA; a Manual, nunca Deshabilitado) ---
+  {
+    id: 'svc-telemetria',
+    categoria: 'servicios',
+    clase: 'servicio',
+    necesitaAdmin: true,
+    minimo: false,
+    servicios: ['DiagTrack'],
+    objetivo: 'Manual',
+  },
+  {
+    id: 'svc-fax',
+    categoria: 'servicios',
+    clase: 'servicio',
+    necesitaAdmin: true,
+    minimo: false,
+    servicios: ['Fax'],
+    objetivo: 'Manual',
+  },
+  {
+    id: 'svc-sysmain',
+    categoria: 'servicios',
+    clase: 'servicio',
+    necesitaAdmin: true,
+    minimo: false,
+    servicios: ['SysMain'],
+    objetivo: 'Manual',
+    requiereSsd: true,
+  },
   // --- Energía (ELEVA; se ofrece, no se fuerza; nunca en mínimo) ---
   {
     id: 'energia-alto-rendimiento',
@@ -526,6 +557,8 @@ export interface DepsOptimizacion {
   borrarRegistro(ruta: string, nombre: string): Promise<ResultadoEscritura>;
   leerServicios(nombres: readonly string[]): Promise<Record<string, LecturaServicio>>;
   planesEnergia(): Promise<{ activo: string; guids: string[] }>;
+  /** `true` si el disco donde está Windows es SSD (o NVMe). Conservador: ante la duda, `false`. */
+  discoSistemaSsd(): Promise<boolean>;
   /** Corre los pasos elevados (servicios/energía) con UN solo UAC. */
   aplicarElevado(pasos: PasoElevado[]): Promise<ResultadoEscritura>;
   reiniciarExplorador(): Promise<ResultadoEscritura>;
@@ -571,6 +604,12 @@ export class ServicioOptimizacion {
   async vistaPrevia(): Promise<FilaVistaPrevia[]> {
     const energia = await this.d.planesEnergia();
     const disponibles = energia.guids.map((g) => g.toLowerCase());
+    // SSD se consulta como mucho una vez, y solo si algún servicio lo pide.
+    let ssd: boolean | null = null;
+    const esSsd = async (): Promise<boolean> => {
+      if (ssd === null) ssd = await this.d.discoSistemaSsd();
+      return ssd;
+    };
     const filas: FilaVistaPrevia[] = [];
     for (const a of AJUSTES_OPTIMIZACION) {
       if (a.clase === 'registro') {
@@ -587,6 +626,7 @@ export class ServicioOptimizacion {
           yaAplicado: ya,
         });
       } else if (a.clase === 'servicio') {
+        const noDisponible = a.requiereSsd ? !(await esSsd()) : false;
         const act = await this.d.leerServicios(a.servicios);
         const ya = a.servicios.every((s) => act[s] === 'ausente' || act[s] === a.objetivo);
         filas.push({
@@ -594,7 +634,8 @@ export class ServicioOptimizacion {
           categoria: a.categoria,
           necesitaAdmin: true,
           minimo: false,
-          yaAplicado: ya,
+          yaAplicado: !noDisponible && ya,
+          noDisponible,
         });
       } else {
         const noDisponible = !disponibles.includes(a.planGuid.toLowerCase());
@@ -628,6 +669,12 @@ export class ServicioOptimizacion {
     const ajustes = unicos.map(ajustePorId); // lanza si alguno no está en la lista
     const energia = await this.d.planesEnergia();
     const disponibles = energia.guids.map((g) => g.toLowerCase());
+    // SSD se consulta como mucho una vez, y solo si algún servicio elegido lo pide.
+    let ssd: boolean | null = null;
+    const esSsd = async (): Promise<boolean> => {
+      if (ssd === null) ssd = await this.d.discoSistemaSsd();
+      return ssd;
+    };
 
     // Decide qué cambiar de verdad (omite «ya aplicado» y energía «no disponible») y guarda el previo.
     const estado: EstadoOptimizacion = {
@@ -655,6 +702,10 @@ export class ServicioOptimizacion {
         cambiar.push(a.id);
         tocaHkcu = true;
       } else if (a.clase === 'servicio') {
+        if (a.requiereSsd && !(await esSsd())) {
+          omitidos.push(a.id);
+          continue;
+        }
         const act = await this.d.leerServicios(a.servicios);
         const ya = a.servicios.every((s) => act[s] === 'ausente' || act[s] === a.objetivo);
         if (ya) {

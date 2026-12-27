@@ -89,6 +89,19 @@ export const r29Pt: TextosR29 = {
     ajMapasNombre: 'Transferência de mapas',
     ajMapasDetalle: 'Coloca em «Manual» o serviço de transferência de mapas offline.',
     ajMapasRiesgo: 'Sem risco se não usar mapas offline.',
+    ajTelemetriaNombre: 'Telemetria (DiagTrack)',
+    ajTelemetriaDetalle:
+      'Define o serviço de telemetria do Windows (Experiências de Usuário Conectado) como «Manual».',
+    ajTelemetriaRiesgo:
+      'Sem risco; mantém-se a telemetria mínima exigida pelo Windows, nunca desligada por completo.',
+    ajFaxNombre: 'Serviço de fax',
+    ajFaxDetalle:
+      'Define como «Manual» o serviço de fax, que um ambiente de desenvolvimento não usa.',
+    ajFaxRiesgo: 'Sem risco, a menos que você envie fax deste computador.',
+    ajSysmainNombre: 'SysMain (Superfetch)',
+    ajSysmainDetalle:
+      'Define SysMain como «Manual». Só é oferecido se o disco do Windows for SSD, onde o pré-carregamento pouco ajuda.',
+    ajSysmainRiesgo: 'Sem risco em SSD; em discos mecânicos nem é oferecido.',
     ajEnergiaNombre: 'Plano «Alto desempenho»',
     ajEnergiaDetalle:
       'Ativa o plano de energia «Alto desempenho» para evitar a limitação em compilações e serviços.',

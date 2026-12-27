@@ -86,6 +86,18 @@ export const r29Hi: TextosR29 = {
     ajMapasNombre: 'मानचित्र डाउनलोड',
     ajMapasDetalle: 'ऑफ़लाइन मानचित्र डाउनलोड सेवा को “मैन्युअल” पर रखता है।',
     ajMapasRiesgo: 'यदि आप ऑफ़लाइन मानचित्र उपयोग नहीं करते, तो कोई जोखिम नहीं।',
+    ajTelemetriaNombre: 'टेलीमेट्री (DiagTrack)',
+    ajTelemetriaDetalle:
+      'Windows टेलीमेट्री सेवा (Connected User Experiences) को «Manual» पर सेट करता है।',
+    ajTelemetriaRiesgo:
+      'कोई जोखिम नहीं; Windows द्वारा आवश्यक न्यूनतम टेलीमेट्री चालू रहती है, पूरी तरह बंद नहीं होती।',
+    ajFaxNombre: 'फ़ैक्स सेवा',
+    ajFaxDetalle: 'फ़ैक्स सेवा को «Manual» पर सेट करता है, जिसे विकास परिवेश उपयोग नहीं करता।',
+    ajFaxRiesgo: 'कोई जोखिम नहीं, बशर्ते आप इस PC से फ़ैक्स न भेजें।',
+    ajSysmainNombre: 'SysMain (Superfetch)',
+    ajSysmainDetalle:
+      'SysMain को «Manual» पर सेट करता है। केवल तभी दिखता है जब Windows डिस्क SSD हो, जहाँ इसका प्रीलोड शायद ही मदद करता है।',
+    ajSysmainRiesgo: 'SSD पर कोई जोखिम नहीं; यांत्रिक डिस्क पर यह दिखता ही नहीं।',
     ajEnergiaNombre: '“उच्च प्रदर्शन” प्लान',
     ajEnergiaDetalle: 'बिल्ड और सेवाओं में गति घटने से बचने के लिए “उच्च प्रदर्शन” पावर प्लान चालू करता है।',
     ajEnergiaRiesgo: 'लैपटॉप पर बैटरी अधिक खर्च होती है; पिछले प्लान पर लौटा जा सकता है।',

@@ -2882,6 +2882,37 @@ export class PlataformaWindows implements PlataformaCompleta {
     }
   }
 
+  /**
+   * ¿El disco donde está Windows es SSD? Mapea la unidad de sistema (C:) a su partición, disco y
+   * disco físico, y lo trata como SSD solo si MediaType es SSD, o si es NVMe cuando MediaType viene
+   * «Unspecified» (controladores/VM/RAID que no lo informan). Cualquier otra cosa → `false`. Lectura
+   * pura, sin elevar. Ante cualquier fallo, `false` (conservador: no ofrecer SysMain por las dudas).
+   */
+  async optDiscoSistemaSsd(): Promise<boolean> {
+    const guion = [
+      "$ErrorActionPreference = 'Stop'",
+      'try {',
+      "  $sys = ($env:SystemDrive).TrimEnd(':')",
+      '  $pd = Get-Partition -DriveLetter $sys | Get-Disk | Get-PhysicalDisk | Select-Object -First 1',
+      "  $out = 'NO'",
+      '  if ($pd) {',
+      '    $mt = [string]$pd.MediaType; $bt = [string]$pd.BusType',
+      "    if ($mt -eq 'SSD') { $out = 'SSD' }",
+      "    elseif ($mt -eq 'Unspecified' -and $bt -eq 'NVMe') { $out = 'SSD' }",
+      '  }',
+      '  Write-Output $out',
+      "} catch { Write-Output 'NO' }",
+    ].join('\n');
+    try {
+      const r = await this.ejecutar(rutaPowerShell(this.entorno), codificarPowerShell(guion), {
+        timeoutMs: 20_000,
+      });
+      return r.stdout.trim() === 'SSD';
+    } catch {
+      return false;
+    }
+  }
+
   async optAplicarElevado(pasos: PasoElevado[]): Promise<ResultadoEscritura> {
     const r = await this.elevarPasos(pasos, 20 * 60_000);
     return r.resultado;

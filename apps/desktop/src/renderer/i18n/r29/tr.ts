@@ -91,6 +91,18 @@ export const r29Tr: TextosR29 = {
     ajMapasNombre: 'Harita indirme',
     ajMapasDetalle: 'Çevrimdışı harita indirme hizmetini “El ile” olarak ayarlar.',
     ajMapasRiesgo: 'Çevrimdışı harita kullanmıyorsanız risk yok.',
+    ajTelemetriaNombre: 'Telemetri (DiagTrack)',
+    ajTelemetriaDetalle:
+      'Windows telemetri hizmetini (Bağlı Kullanıcı Deneyimleri) «El ile» olarak ayarlar.',
+    ajTelemetriaRiesgo:
+      'Risk yok; Windows’un gerektirdiği en düşük telemetri açık kalır, tümden kapatılmaz.',
+    ajFaxNombre: 'Faks hizmeti',
+    ajFaxDetalle: 'Geliştirme ortamının kullanmadığı faks hizmetini «El ile» olarak ayarlar.',
+    ajFaxRiesgo: 'Bu bilgisayardan faks göndermiyorsanız risk yoktur.',
+    ajSysmainNombre: 'SysMain (Superfetch)',
+    ajSysmainDetalle:
+      'SysMain’i «El ile» olarak ayarlar. Yalnızca Windows diski SSD ise sunulur; orada ön yükleme pek işe yaramaz.',
+    ajSysmainRiesgo: 'SSD’lerde risk yok; mekanik disklerde hiç sunulmaz.',
     ajEnergiaNombre: '“Yüksek performans” planı',
     ajEnergiaDetalle:
       'Derlemelerde ve hizmetlerde yavaşlamayı önlemek için “Yüksek performans” güç planını etkinleştirir.',

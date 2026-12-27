@@ -84,6 +84,17 @@ const ETIQUETAS: Record<string, { nombre: string; detalle: string; riesgo: strin
   },
   'svc-xbox': { nombre: t.ajXboxNombre, detalle: t.ajXboxDetalle, riesgo: t.ajXboxRiesgo },
   'svc-mapas': { nombre: t.ajMapasNombre, detalle: t.ajMapasDetalle, riesgo: t.ajMapasRiesgo },
+  'svc-telemetria': {
+    nombre: t.ajTelemetriaNombre,
+    detalle: t.ajTelemetriaDetalle,
+    riesgo: t.ajTelemetriaRiesgo,
+  },
+  'svc-fax': { nombre: t.ajFaxNombre, detalle: t.ajFaxDetalle, riesgo: t.ajFaxRiesgo },
+  'svc-sysmain': {
+    nombre: t.ajSysmainNombre,
+    detalle: t.ajSysmainDetalle,
+    riesgo: t.ajSysmainRiesgo,
+  },
   'energia-alto-rendimiento': {
     nombre: t.ajEnergiaNombre,
     detalle: t.ajEnergiaDetalle,

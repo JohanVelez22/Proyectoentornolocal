@@ -89,6 +89,19 @@ export const r29Nl: TextosR29 = {
     ajMapasNombre: 'Kaarten downloaden',
     ajMapasDetalle: 'Zet de service voor het downloaden van offlinekaarten op “Handmatig”.',
     ajMapasRiesgo: 'Geen risico als u geen offlinekaarten gebruikt.',
+    ajTelemetriaNombre: 'Telemetrie (DiagTrack)',
+    ajTelemetriaDetalle:
+      'Zet de Windows-telemetrieservice (Connected User Experiences) op «Handmatig».',
+    ajTelemetriaRiesgo:
+      'Geen risico; de door Windows vereiste minimale telemetrie blijft aan, nooit helemaal uit.',
+    ajFaxNombre: 'Faxservice',
+    ajFaxDetalle: 'Zet de faxservice, die een ontwikkelomgeving niet gebruikt, op «Handmatig».',
+    ajFaxRiesgo: 'Geen risico tenzij u faxen verstuurt vanaf deze pc.',
+    ajSysmainNombre: 'SysMain (Superfetch)',
+    ajSysmainDetalle:
+      'Zet SysMain op «Handmatig». Alleen aangeboden als de Windows-schijf een SSD is, waar het vooraf laden nauwelijks helpt.',
+    ajSysmainRiesgo:
+      'Geen risico op SSD’s; op mechanische schijven wordt het niet eens aangeboden.',
     ajEnergiaNombre: 'Energiebeheerschema “Hoge prestaties”',
     ajEnergiaDetalle:
       'Activeert het energiebeheerschema “Hoge prestaties” om vertraging bij compilaties en services te voorkomen.',

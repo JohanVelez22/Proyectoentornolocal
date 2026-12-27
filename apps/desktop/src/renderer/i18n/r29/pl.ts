@@ -89,6 +89,18 @@ export const r29Pl: TextosR29 = {
     ajMapasNombre: 'Pobieranie map',
     ajMapasDetalle: 'Ustawia usługę pobierania map offline na „Ręczny”.',
     ajMapasRiesgo: 'Bez ryzyka, jeśli nie korzysta się z map offline.',
+    ajTelemetriaNombre: 'Telemetria (DiagTrack)',
+    ajTelemetriaDetalle:
+      'Ustawia usługę telemetrii Windows (Connected User Experiences) na «Ręczny».',
+    ajTelemetriaRiesgo:
+      'Bez ryzyka; minimalna telemetria wymagana przez Windows pozostaje włączona, nigdy w pełni wyłączona.',
+    ajFaxNombre: 'Usługa faksu',
+    ajFaxDetalle: 'Ustawia usługę faksu, nieużywaną przez środowisko programistyczne, na «Ręczny».',
+    ajFaxRiesgo: 'Bez ryzyka, o ile nie wysyłasz faksów z tego komputera.',
+    ajSysmainNombre: 'SysMain (Superfetch)',
+    ajSysmainDetalle:
+      'Ustawia SysMain na «Ręczny». Proponowane tylko, gdy dysk Windows to SSD, gdzie wczytywanie z wyprzedzeniem prawie nie pomaga.',
+    ajSysmainRiesgo: 'Bez ryzyka na SSD; na dyskach mechanicznych nie jest nawet proponowane.',
     ajEnergiaNombre: 'Plan „Wysoka wydajność”',
     ajEnergiaDetalle:
       'Włącza plan zasilania „Wysoka wydajność”, aby uniknąć spowalniania kompilacji i usług.',

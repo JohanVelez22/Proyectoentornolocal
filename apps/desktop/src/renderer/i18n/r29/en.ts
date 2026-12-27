@@ -87,6 +87,18 @@ export const r29En: TextosR29 = {
     ajMapasNombre: 'Map downloads',
     ajMapasDetalle: 'Sets the offline map download service to “Manual”.',
     ajMapasRiesgo: 'No risk if you do not use offline maps.',
+    ajTelemetriaNombre: 'Telemetry (DiagTrack)',
+    ajTelemetriaDetalle:
+      'Sets the Windows telemetry service (Connected User Experiences) to «Manual».',
+    ajTelemetriaRiesgo:
+      'No risk; the minimum telemetry Windows requires stays on, it is never fully disabled.',
+    ajFaxNombre: 'Fax service',
+    ajFaxDetalle: 'Sets the Fax service, unused by a dev environment, to «Manual».',
+    ajFaxRiesgo: 'No risk unless you send faxes from this PC.',
+    ajSysmainNombre: 'SysMain (Superfetch)',
+    ajSysmainDetalle:
+      'Sets SysMain to «Manual». Offered only if the Windows disk is an SSD, where its prefetch barely helps.',
+    ajSysmainRiesgo: 'No risk on SSDs; on mechanical disks it is not even offered.',
     ajEnergiaNombre: '“High performance” plan',
     ajEnergiaDetalle:
       'Activates the “High performance” power plan to avoid throttling in builds and services.',

@@ -83,6 +83,18 @@ export const r29Ko: TextosR29 = {
     ajMapasNombre: '지도 다운로드',
     ajMapasDetalle: '오프라인 지도 다운로드 서비스를 “수동”으로 설정합니다.',
     ajMapasRiesgo: '오프라인 지도를 사용하지 않으면 위험이 없습니다.',
+    ajTelemetriaNombre: '텔레메트리(DiagTrack)',
+    ajTelemetriaDetalle:
+      'Windows 텔레메트리 서비스(Connected User Experiences)를 «수동»으로 설정합니다.',
+    ajTelemetriaRiesgo:
+      '위험 없음; Windows가 요구하는 최소 텔레메트리는 유지되며 완전히 끄지 않습니다.',
+    ajFaxNombre: '팩스 서비스',
+    ajFaxDetalle: '개발 환경에서 쓰지 않는 팩스 서비스를 «수동»으로 설정합니다.',
+    ajFaxRiesgo: '이 PC에서 팩스를 보내지 않는다면 위험이 없습니다.',
+    ajSysmainNombre: 'SysMain(Superfetch)',
+    ajSysmainDetalle:
+      'SysMain을 «수동»으로 설정합니다. Windows 디스크가 SSD일 때만 표시됩니다(선읽기 효과가 거의 없음).',
+    ajSysmainRiesgo: 'SSD에서는 위험 없음; 기계식 디스크에서는 표시되지 않습니다.',
     ajEnergiaNombre: '“고성능” 전원 관리 옵션',
     ajEnergiaDetalle: '“고성능” 전원 관리 옵션을 켜서 빌드와 서비스의 속도 저하를 방지합니다.',
     ajEnergiaRiesgo: '노트북에서는 배터리를 더 많이 사용합니다. 이전 옵션으로 되돌릴 수 있습니다.',

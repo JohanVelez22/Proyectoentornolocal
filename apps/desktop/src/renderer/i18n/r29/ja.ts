@@ -87,6 +87,18 @@ export const r29Ja: TextosR29 = {
     ajMapasNombre: '地図のダウンロード',
     ajMapasDetalle: 'オフライン地図のダウンロードサービスを「手動」にします。',
     ajMapasRiesgo: 'オフライン地図を使わなければリスクはありません。',
+    ajTelemetriaNombre: 'テレメトリ（DiagTrack）',
+    ajTelemetriaDetalle:
+      'Windows のテレメトリ サービス（Connected User Experiences）を「手動」に設定します。',
+    ajTelemetriaRiesgo:
+      'リスクなし。Windows が必要とする最小限のテレメトリは残り、完全には無効化しません。',
+    ajFaxNombre: 'FAX サービス',
+    ajFaxDetalle: '開発環境では使わない FAX サービスを「手動」に設定します。',
+    ajFaxRiesgo: 'この PC から FAX を送らないかぎりリスクはありません。',
+    ajSysmainNombre: 'SysMain（Superfetch）',
+    ajSysmainDetalle:
+      'SysMain を「手動」に設定します。Windows のディスクが SSD の場合のみ表示されます（先読みの効果がほぼないため）。',
+    ajSysmainRiesgo: 'SSD ではリスクなし。機械式ディスクでは表示されません。',
     ajEnergiaNombre: '「高パフォーマンス」プラン',
     ajEnergiaDetalle:
       '「高パフォーマンス」電源プランを有効にして、ビルドやサービスでの速度低下を防ぎます。',

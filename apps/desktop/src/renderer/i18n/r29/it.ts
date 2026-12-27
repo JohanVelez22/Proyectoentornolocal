@@ -89,6 +89,18 @@ export const r29It: TextosR29 = {
     ajMapasNombre: 'Download delle mappe',
     ajMapasDetalle: 'Imposta su «Manuale» il servizio di download delle mappe offline.',
     ajMapasRiesgo: 'Nessun rischio se non usa le mappe offline.',
+    ajTelemetriaNombre: 'Telemetria (DiagTrack)',
+    ajTelemetriaDetalle:
+      'Imposta su «Manuale» il servizio di telemetria di Windows (Esperienze utente connesse).',
+    ajTelemetriaRiesgo:
+      'Nessun rischio; resta attiva la telemetria minima richiesta da Windows, mai disattivata del tutto.',
+    ajFaxNombre: 'Servizio fax',
+    ajFaxDetalle: 'Imposta su «Manuale» il servizio fax, che un ambiente di sviluppo non usa.',
+    ajFaxRiesgo: 'Nessun rischio se non invii fax da questo PC.',
+    ajSysmainNombre: 'SysMain (Superfetch)',
+    ajSysmainDetalle:
+      'Imposta su «Manuale» SysMain. Proposto solo se il disco di Windows è un SSD, dove il precaricamento aiuta poco.',
+    ajSysmainRiesgo: 'Nessun rischio sugli SSD; sui dischi meccanici non viene nemmeno proposto.',
     ajEnergiaNombre: 'Combinazione «Prestazioni elevate»',
     ajEnergiaDetalle:
       'Attiva la combinazione per il risparmio di energia «Prestazioni elevate» per evitare rallentamenti nelle compilazioni e nei servizi.',

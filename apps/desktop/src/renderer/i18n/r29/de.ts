@@ -91,6 +91,18 @@ export const r29De: TextosR29 = {
     ajMapasNombre: 'Kartendownload',
     ajMapasDetalle: 'Setzt den Dienst zum Herunterladen von Offlinekarten auf „Manuell“.',
     ajMapasRiesgo: 'Kein Risiko, wenn Sie keine Offlinekarten verwenden.',
+    ajTelemetriaNombre: 'Telemetrie (DiagTrack)',
+    ajTelemetriaDetalle:
+      'Setzt den Windows-Telemetriedienst (Benutzererfahrungen und Telemetrie) auf «Manuell».',
+    ajTelemetriaRiesgo:
+      'Kein Risiko; die von Windows geforderte Mindesttelemetrie bleibt aktiv, nie ganz aus.',
+    ajFaxNombre: 'Faxdienst',
+    ajFaxDetalle: 'Setzt den Faxdienst, den eine Entwicklungsumgebung nicht nutzt, auf «Manuell».',
+    ajFaxRiesgo: 'Kein Risiko, sofern Sie von diesem PC keine Faxe senden.',
+    ajSysmainNombre: 'SysMain (Superfetch)',
+    ajSysmainDetalle:
+      'Setzt SysMain auf «Manuell». Nur angeboten, wenn die Windows-Festplatte eine SSD ist, wo das Vorladen kaum hilft.',
+    ajSysmainRiesgo: 'Kein Risiko auf SSDs; auf mechanischen Festplatten wird es nicht angeboten.',
     ajEnergiaNombre: 'Energiesparplan „Höchstleistung“',
     ajEnergiaDetalle:
       'Aktiviert den Energiesparplan „Höchstleistung“, um eine Drosselung bei Kompiliervorgängen und Diensten zu vermeiden.',
