@@ -295,6 +295,8 @@ export const id: TextosParciales = {
         'Expose belum terpasang. Di Windows hanya berfungsi dengan expose.phar: letakkan di {carpeta}.',
       'tuneles.expose_datos_reales':
         'Expose tidak digunakan untuk situs dengan data nyata: inspektor permintaannya terlihat di seluruh jaringan lokal. Gunakan penyedia lain.',
+      'tuneles.datos_reales':
+        '{dominio}: has client data; turn off «real data» on its card before exposing it.',
       'tuneles.confirmacion_requerida_tailnet':
         'Membagikan {dominio} ke tailnet Anda memerlukan konfirmasi di WolfCore Dev.',
       'tuneles.tailscale_estado_ilegible':

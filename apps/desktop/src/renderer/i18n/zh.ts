@@ -266,6 +266,8 @@ export const zh: TextosParciales = {
         'Expose 未安装。在 Windows 上仅支持 expose.phar：请将其放入 {carpeta}。',
       'tuneles.expose_datos_reales':
         'Expose 不可用于包含真实数据的站点：其请求检查器对整个局域网可见。请更换其他提供商。',
+      'tuneles.datos_reales':
+        '{dominio}: has client data; turn off «real data» on its card before exposing it.',
       'tuneles.confirmacion_requerida_tailnet':
         '向您的 tailnet 共享 {dominio} 必须在 WolfCore Dev 中确认。',
       'tuneles.tailscale_estado_ilegible':

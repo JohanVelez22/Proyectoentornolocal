@@ -379,24 +379,35 @@ describe('Cloudflare con nombre: abrir', () => {
 });
 
 describe('Cloudflare con nombre: seguridad de la apertura', () => {
-  it.each([false, true])(
-    'sin confirmación no se abre (datos reales=%s): no lee secretos ni escribe nada',
-    async (datosReales) => {
-      sitios = [sitio({ datosReales })];
-      const t = crear();
-      await expect(t.abrir('wolf')).rejects.toMatchObject({
-        codigo: 'tuneles.confirmacion_requerida',
+  it('sin confirmación no se abre: no lee secretos ni escribe nada', async () => {
+    sitios = [sitio()];
+    const t = crear();
+    await expect(t.abrir('wolf')).rejects.toMatchObject({
+      codigo: 'tuneles.confirmacion_requerida',
+    });
+    await expect(t.renovar('wolf', { confirmado: false })).rejects.toMatchObject({
+      codigo: 'tuneles.confirmacion_requerida',
+    });
+    expect(secretosLeidos).toBe(0);
+    expect(iniciados).toEqual([]);
+    expect(existsSync(path.join(rutas.cloudflaredEtc(), 'wolf.yml'))).toBe(false);
+    expect(readFileSync(env(), 'utf8')).toBe(ENV_ORIGINAL);
+    await expect(t.abrir('wolf', SI)).resolves.toMatchObject({ estado: 'activo' });
+  });
+
+  it('con datos reales no se abre ni con confirmación: no lee secretos ni escribe nada', async () => {
+    sitios = [sitio({ datosReales: true })];
+    const t = crear();
+    for (const o of [undefined, SI]) {
+      await expect(t.abrir('wolf', o)).rejects.toMatchObject({
+        codigo: 'tuneles.datos_reales',
       });
-      await expect(t.renovar('wolf', { confirmado: false })).rejects.toMatchObject({
-        codigo: 'tuneles.confirmacion_requerida',
-      });
-      expect(secretosLeidos).toBe(0);
-      expect(iniciados).toEqual([]);
-      expect(existsSync(path.join(rutas.cloudflaredEtc(), 'wolf.yml'))).toBe(false);
-      expect(readFileSync(env(), 'utf8')).toBe(ENV_ORIGINAL);
-      await expect(t.abrir('wolf', SI)).resolves.toMatchObject({ estado: 'activo' });
-    },
-  );
+    }
+    expect(secretosLeidos).toBe(0);
+    expect(iniciados).toEqual([]);
+    expect(existsSync(path.join(rutas.cloudflaredEtc(), 'wolf.yml'))).toBe(false);
+    expect(readFileSync(env(), 'utf8')).toBe(ENV_ORIGINAL);
+  });
 
   it('el proveedor confirmado por el MCP debe ser el del sitio al abrir (sin TOCTOU)', async () => {
     const t = crear();

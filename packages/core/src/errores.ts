@@ -172,6 +172,7 @@ export const PARAMETROS_ERROR = {
   'tuneles.ngrok_sin_token': [],
   'tuneles.ngrok_desactualizado': [],
   'tuneles.expose_datos_reales': [],
+  'tuneles.datos_reales': ['dominio'],
   'tuneles.confirmacion_requerida_tailnet': ['dominio'],
   'tuneles.tailscale_estado_ilegible': [],
   'tuneles.tailscale_no_habilitado': ['enlace'],

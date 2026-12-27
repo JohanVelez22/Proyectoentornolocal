@@ -482,10 +482,11 @@ describe('Expose', () => {
     expect(existsSync(inicio)).toBe(false);
   });
 
-  it('con datos reales Expose se rechaza con su código y no se escribe nada (su inspector queda en la red local)', async () => {
+  it('con datos reales Expose se rechaza (guard central) y no se escribe nada (su inspector queda en la red local)', async () => {
     sitios = [sitio({ tunel: { proveedor: 'expose' }, datosReales: true })];
+    // El guard central de exposición se dispara antes que el despacho al proveedor.
     await expect(crear().abrir('wolf', SI)).rejects.toMatchObject({
-      codigo: 'tuneles.expose_datos_reales',
+      codigo: 'tuneles.datos_reales',
     });
     expect(iniciados).toEqual([]);
     expect(existsSync(rutas.exposeRun())).toBe(false);

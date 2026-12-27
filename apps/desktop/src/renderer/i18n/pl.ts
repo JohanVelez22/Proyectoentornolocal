@@ -310,6 +310,8 @@ export const pl: TextosParciales = {
         'Expose nie jest zainstalowane. W systemie Windows działa wyłącznie z plikiem expose.phar: należy umieścić go w {carpeta}.',
       'tuneles.expose_datos_reales':
         'Expose nie jest używane ze stronami zawierającymi rzeczywiste dane: jego inspektor żądań jest widoczny w całej sieci lokalnej. Należy wybrać innego dostawcę.',
+      'tuneles.datos_reales':
+        '{dominio}: has client data; turn off «real data» on its card before exposing it.',
       'tuneles.confirmacion_requerida_tailnet':
         'Udostępnienie domeny {dominio} w sieci tailnet wymaga potwierdzenia w WolfCore Dev.',
       'tuneles.tailscale_estado_ilegible':

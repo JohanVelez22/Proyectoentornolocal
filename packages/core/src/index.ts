@@ -467,6 +467,7 @@ export {
   type CarpetaLocal,
   type EntradaLocal,
 } from './archivosLocales/servicio';
+export { puedeExponerse, type SitioExponible } from './sitios/exposicion';
 export {
   ServicioArchivosRed,
   fijarConfirmadorRecursoRed,

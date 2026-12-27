@@ -296,6 +296,8 @@ export const tr: TextosParciales = {
         'Expose yüklü değil. Windows üzerinde yalnızca expose.phar ile çalışır: {carpeta} içine koyun.',
       'tuneles.expose_datos_reales':
         'Expose gerçek verili sitelerle kullanılmaz: istek denetçisi tüm yerel ağda görünür. Başka bir sağlayıcı seçin.',
+      'tuneles.datos_reales':
+        '{dominio}: has client data; turn off «real data» on its card before exposing it.',
       'tuneles.confirmacion_requerida_tailnet':
         '{dominio} sitesini tailnet ağınızla paylaşmak WolfCore Dev içinde onay gerektirir.',
       'tuneles.tailscale_estado_ilegible':

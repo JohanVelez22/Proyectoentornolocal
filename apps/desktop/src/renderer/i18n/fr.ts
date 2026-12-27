@@ -742,6 +742,8 @@ export const fr: Textos = {
         'Expose n’est pas installé. Sous Windows il ne fonctionne qu’avec expose.phar : placez-le dans {carpeta}.',
       'tuneles.expose_datos_reales':
         'Expose n’est pas utilisé avec des sites contenant de vraies données : son inspecteur de requêtes est visible sur tout le réseau local. Utilisez un autre fournisseur.',
+      'tuneles.datos_reales':
+        '{dominio} : contient des données clients ; désactivez « données réelles » sur sa carte pour pouvoir l’exposer.',
       'tuneles.confirmacion_requerida_tailnet':
         'Partager {dominio} avec votre tailnet doit être confirmé dans WolfCore Dev.',
       'tuneles.tailscale_estado_ilegible':

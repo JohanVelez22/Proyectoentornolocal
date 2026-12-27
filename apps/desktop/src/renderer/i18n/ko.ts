@@ -297,6 +297,8 @@ export const ko: TextosParciales = {
         'Expose가 설치되어 있지 않습니다. Windows에서는 expose.phar로만 작동하므로 {carpeta}에 배치하십시오.',
       'tuneles.expose_datos_reales':
         '실제 데이터가 있는 사이트에는 Expose를 사용할 수 없습니다. 요청 검사기가 로컬 네트워크 전체에 노출되므로 다른 공급자를 사용하십시오.',
+      'tuneles.datos_reales':
+        '{dominio}: has client data; turn off «real data» on its card before exposing it.',
       'tuneles.confirmacion_requerida_tailnet':
         '{dominio}을(를) tailnet과 공유하려면 WolfCore Dev에서 확인해야 합니다.',
       'tuneles.tailscale_estado_ilegible':

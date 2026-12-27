@@ -307,6 +307,8 @@ export const ja: TextosParciales = {
         'Expose はインストールされていません。Windows では expose.phar のみ動作するため、{carpeta} に配置してください。',
       'tuneles.expose_datos_reales':
         '実データを含むサイトでは Expose を使用できません。リクエストインスペクターがローカルネットワーク全体に公開されるため、別のプロバイダーを使用してください。',
+      'tuneles.datos_reales':
+        '{dominio}: has client data; turn off «real data» on its card before exposing it.',
       'tuneles.confirmacion_requerida_tailnet':
         '{dominio} を tailnet で共有するには、WolfCore Dev での確認が必要です。',
       'tuneles.tailscale_estado_ilegible':

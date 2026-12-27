@@ -5,6 +5,7 @@ import { generarVhostProxy, type VhostsAuxiliares } from '../nginx/auxiliares';
 import { NOMBRE_VPN, type InterfazConexion } from '../plataforma/conexionRed';
 import type { PerfilRed } from '../plataforma/firewallWin';
 import { Recordado } from '../sistema/recordado';
+import { puedeExponerse } from '../sitios/exposicion';
 import type { Sitio } from '../tipos';
 
 type Interfaces = NodeJS.Dict<os.NetworkInterfaceInfo[]>;
@@ -422,7 +423,7 @@ export class GestorLan {
     if (!sitio) throw new ErrorWolf('lan.sitio_no_encontrado', 'Sitio no encontrado');
     // Con datos reales no se comparte en la red, ni con confirmación (como Expose): cualquiera en
     // esa red los vería sin contraseña.
-    if (sitio.datosReales) {
+    if (!puedeExponerse(sitio)) {
       throw new ErrorWolf(
         'lan.datos_reales',
         `${sitio.dominio} tiene datos reales: no se comparte en la red local.`,

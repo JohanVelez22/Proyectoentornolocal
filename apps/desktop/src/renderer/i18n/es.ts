@@ -704,6 +704,8 @@ export const es = {
         'Expose no está instalado. En Windows solo funciona con expose.phar: póngalo en {carpeta}.',
       'tuneles.expose_datos_reales':
         'Expose no se usa con sitios con datos reales: su inspector de peticiones queda visible en toda la red local. Use otro proveedor.',
+      'tuneles.datos_reales':
+        '{dominio}: tiene datos de clientes; desactive «datos reales» en su tarjeta para poder exponerlo.',
       'tuneles.confirmacion_requerida_tailnet':
         'Compartir {dominio} con su tailnet exige confirmarlo en WolfCore Dev.',
       'tuneles.tailscale_estado_ilegible':

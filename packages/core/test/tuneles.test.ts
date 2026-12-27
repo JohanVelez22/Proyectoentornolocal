@@ -146,28 +146,54 @@ beforeEach(() => {
 afterEach(() => rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
 describe('Tuneles.abrir', () => {
-  it.each([false, true])(
-    'ningún sitio se publica sin confirmación (abrir ni renovar), con datos reales=%s',
-    async (datosReales) => {
-      sitios = [sitio({ datosReales })];
-      const t = crear();
-      for (const o of [undefined, {}, { confirmado: false }]) {
-        await expect(t.abrir('wolf', o)).rejects.toMatchObject({
-          codigo: 'tuneles.confirmacion_requerida',
-        });
-        await expect(t.renovar('wolf', o)).rejects.toMatchObject({
-          codigo: 'tuneles.confirmacion_requerida',
-        });
-      }
-      expect(iniciados).toEqual([]);
-      await expect(t.abrir('wolf', SI)).resolves.toMatchObject({ estado: 'activo' });
-      // Renovar sin confirmar tampoco cierra el que ya está abierto.
-      await expect(t.renovar('wolf')).rejects.toMatchObject({
+  it('ningún sitio se publica sin confirmación (abrir ni renovar)', async () => {
+    sitios = [sitio()];
+    const t = crear();
+    for (const o of [undefined, {}, { confirmado: false }]) {
+      await expect(t.abrir('wolf', o)).rejects.toMatchObject({
         codigo: 'tuneles.confirmacion_requerida',
       });
-      expect(detenidos).toEqual([]);
-    },
-  );
+      await expect(t.renovar('wolf', o)).rejects.toMatchObject({
+        codigo: 'tuneles.confirmacion_requerida',
+      });
+    }
+    expect(iniciados).toEqual([]);
+    await expect(t.abrir('wolf', SI)).resolves.toMatchObject({ estado: 'activo' });
+    // Renovar sin confirmar tampoco cierra el que ya está abierto.
+    await expect(t.renovar('wolf')).rejects.toMatchObject({
+      codigo: 'tuneles.confirmacion_requerida',
+    });
+    expect(detenidos).toEqual([]);
+  });
+
+  it('un sitio con datos reales NUNCA se publica, ni con confirmación (bloqueo duro)', async () => {
+    sitios = [sitio({ datosReales: true })];
+    const t = crear();
+    // Ni sin confirmar, ni confirmado, ni renovando: siempre datos_reales y sin arrancar nada.
+    for (const o of [undefined, {}, { confirmado: false }, SI]) {
+      await expect(t.abrir('wolf', o)).rejects.toMatchObject({
+        codigo: 'tuneles.datos_reales',
+      });
+      await expect(t.renovar('wolf', o)).rejects.toMatchObject({
+        codigo: 'tuneles.datos_reales',
+      });
+    }
+    expect(iniciados).toEqual([]);
+  });
+
+  it('un túnel ya activo no sirve para colar un sitio con datos reales', async () => {
+    sitios = [sitio()];
+    const t = crear();
+    await expect(t.abrir('wolf', SI)).resolves.toMatchObject({ estado: 'activo' });
+    // Ahora el sitio pasa a tener datos reales: reabrir/renovar queda bloqueado.
+    sitios = [sitio({ datosReales: true })];
+    await expect(t.abrir('wolf', SI)).rejects.toMatchObject({
+      codigo: 'tuneles.datos_reales',
+    });
+    await expect(t.renovar('wolf', SI)).rejects.toMatchObject({
+      codigo: 'tuneles.datos_reales',
+    });
+  });
 
   it('un sitio importado de un perfil sin confiar no se publica, ni siquiera confirmado', async () => {
     sitios = [sitio({ origen: 'perfil', confiado: false })];

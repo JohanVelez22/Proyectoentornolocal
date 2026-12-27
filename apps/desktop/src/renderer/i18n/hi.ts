@@ -284,6 +284,8 @@ export const hi: TextosParciales = {
         'Expose इंस्टॉल नहीं है। Windows पर यह केवल expose.phar के साथ काम करता है: इसे {carpeta} में रखें।',
       'tuneles.expose_datos_reales':
         'वास्तविक डेटा वाली साइटों के साथ Expose का उपयोग नहीं किया जाता: इसका रिक्वेस्ट इंस्पेक्टर पूरे स्थानीय नेटवर्क पर दिखाई देता है। कोई अन्य प्रदाता चुनें।',
+      'tuneles.datos_reales':
+        '{dominio}: has client data; turn off «real data» on its card before exposing it.',
       'tuneles.confirmacion_requerida_tailnet':
         '{dominio} को आपके tailnet के साथ साझा करने के लिए WolfCore Dev में पुष्टि आवश्यक है।',
       'tuneles.tailscale_estado_ilegible':

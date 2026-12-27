@@ -302,6 +302,8 @@ export const nl: TextosParciales = {
         'Expose is niet geïnstalleerd. Onder Windows werkt het alleen met expose.phar: plaats dit bestand in {carpeta}.',
       'tuneles.expose_datos_reales':
         'Expose wordt niet gebruikt voor sites met echte gegevens: de verzoekinspector is zichtbaar op het hele lokale netwerk. Gebruik een andere provider.',
+      'tuneles.datos_reales':
+        '{dominio}: has client data; turn off «real data» on its card before exposing it.',
       'tuneles.confirmacion_requerida_tailnet':
         'Het delen van {dominio} met uw tailnet vereist bevestiging in WolfCore Dev.',
       'tuneles.tailscale_estado_ilegible':

@@ -299,6 +299,8 @@ export const uk: TextosParciales = {
         'Expose не встановлено. У Windows він працює лише з expose.phar: помістіть його в {carpeta}.',
       'tuneles.expose_datos_reales':
         'Expose не використовується для сайтів із реальними даними: його інспектор запитів видно в усій локальній мережі. Використовуйте іншого провайдера.',
+      'tuneles.datos_reales':
+        '{dominio}: has client data; turn off «real data» on its card before exposing it.',
       'tuneles.confirmacion_requerida_tailnet':
         'Надання доступу до {dominio} у вашій tailnet вимагає підтвердження в WolfCore Dev.',
       'tuneles.tailscale_estado_ilegible':
