@@ -87,7 +87,7 @@ import EditorVhost from './EditorVhost.vue';
 import SeccionFtpSitio from './SeccionFtpSitio.vue';
 import SeccionTareasSitio from './SeccionTareasSitio.vue';
 import SeccionPhpSitio from './SeccionPhpSitio.vue';
-import SeccionSubdominiosSitio from './SeccionSubdominiosSitio.vue';
+import SeccionDominiosSitio from './SeccionDominiosSitio.vue';
 import SeccionBajoDemandaSitio from './SeccionBajoDemandaSitio.vue';
 import SeccionServidorWebSitio from './SeccionServidorWebSitio.vue';
 import SeccionVersionesSitio from './SeccionVersionesSitio.vue';
@@ -997,7 +997,7 @@ function abrirCarpeta(): void {
       <SeccionServidorWebSitio :sitio="sitio" @aplicado="(r) => emit('aplicado', r)" />
       <SeccionTopologiaSitio :sitio="sitio" :faltantes="faltantes" />
       <EditorVhost :sitio="sitio" />
-      <SeccionSubdominiosSitio :sitio="sitio" @aplicado="(r) => emit('aplicado', r)" />
+      <SeccionDominiosSitio :sitio="sitio" @aplicado="(r) => emit('aplicado', r)" />
       <SeccionBajoDemandaSitio :sitio="sitio" />
       <SeccionSandboxSitio v-if="EN_WINDOWS" :sitio="sitio" />
       <SeccionAisladoSitio v-else :sitio="sitio" />

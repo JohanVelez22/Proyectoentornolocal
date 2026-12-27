@@ -2810,6 +2810,7 @@ export const es = {
     },
   },
   tunel: {
+    datosReales: 'Tiene datos de clientes: nunca se publica',
     tokenCambiar: 'Cambiar',
     tokenGuardadoOk: 'Token guardado en este equipo (cifrado).',
     guardarSinToken: 'Falta el token: péguelo para poder guardar.',
@@ -3219,6 +3220,25 @@ export const es = {
         .replace('{pred}', pred)
         .replace('{usado}', usado),
     error: 'No se pudo abrir el editor',
+  },
+  dominiosSitio: {
+    etiqueta: 'Dominios',
+    mostrar: 'Ver dominios',
+    ocultar: 'Ocultar',
+    localTitulo: 'Dominio local',
+    localAyuda: (dominio: string) =>
+      `${dominio} resuelve en 127.0.0.1 en este equipo (archivo hosts). HTTPS con la autoridad local; no sale del equipo.`,
+    copiar: 'Copiar el dominio',
+    realesAviso: 'Este proyecto tiene datos de clientes: no se puede publicar en internet.',
+    irCertificados: 'Certificados HTTPS',
+    irTuneles: 'Compartir en internet',
+    guiaTitulo: '¿Cómo funcionan los dominios?',
+    guiaLocal:
+      'Local (.test): funciona solo en este equipo, sin configurar nada, con HTTPS de la autoridad local.',
+    guiaSubdominios:
+      'Subdominios comodín *.dominio para APIs, paneles o versiones: se configuran aquí mismo.',
+    guiaPublico:
+      'Dominio público propio: para abrirlo a internet con HTTPS de verdad, emita un certificado Let’s Encrypt desde Certificados (validación por DNS) y publíquelo con un túnel con nombre.',
   },
   subdominiosSitio: {
     etiqueta: 'Subdominios',

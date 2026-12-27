@@ -1881,6 +1881,7 @@ export const tr: TextosParciales = {
     },
   },
   tunel: {
+    datosReales: 'Müşteri verisi içerir: asla yayımlanmaz',
     interruptor: (dominio: string) => `${dominio} için genel tünel`,
     etiqueta: 'Tünel',
     apagadoAyuda: 'Bu siteyi geçici bir genel bağlantıyla paylaşın.',
@@ -2186,6 +2187,25 @@ export const tr: TextosParciales = {
     sustituido: (pred: string, usado: string) =>
       '{pred} yüklü değil: {usado} ile açıldı.'.replace('{pred}', pred).replace('{usado}', usado),
     error: 'Düzenleyici açılamadı',
+  },
+  dominiosSitio: {
+    etiqueta: 'Alan adları',
+    mostrar: 'Alan adlarını gör',
+    ocultar: 'Gizle',
+    localTitulo: 'Yerel alan adı',
+    localAyuda: (dominio: string) =>
+      `${dominio}, bu bilgisayarda 127.0.0.1 adresine çözümlenir (hosts dosyası). Yerel yetkiliyle HTTPS; bilgisayardan çıkmaz.`,
+    copiar: 'Alan adını kopyala',
+    realesAviso: 'Bu projede müşteri verisi var: internette yayımlanamaz.',
+    irCertificados: 'HTTPS sertifikaları',
+    irTuneles: 'İnternette paylaş',
+    guiaTitulo: 'Alan adları nasıl çalışır?',
+    guiaLocal:
+      'Yerel (.test): hiçbir ayar olmadan yalnızca bu bilgisayarda çalışır, yerel yetkilinin HTTPS’iyle.',
+    guiaSubdominios:
+      'API’ler, panolar veya sürümler için joker alt alan adları *.alanadı: tam burada ayarlayın.',
+    guiaPublico:
+      'Kendi genel alan adınız: gerçek HTTPS ile internete açmak için Sertifikalar’dan bir Let’s Encrypt sertifikası alın (DNS doğrulaması) ve adlandırılmış bir tünelle yayımlayın.',
   },
   subdominiosSitio: {
     etiqueta: 'Alt alan adları',

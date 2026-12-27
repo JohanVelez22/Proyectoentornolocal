@@ -1824,6 +1824,7 @@ export const hi: TextosParciales = {
     },
   },
   tunel: {
+    datosReales: 'ग्राहक डेटा मौजूद: कभी प्रकाशित नहीं होता',
     interruptor: (dominio: string) => `${dominio} के लिए सार्वजनिक टनल`,
     etiqueta: 'टनल',
     apagadoAyuda: 'इस साइट को एक अस्थायी सार्वजनिक लिंक के साथ साझा करें।',
@@ -2125,6 +2126,24 @@ export const hi: TextosParciales = {
         .replace('{pred}', pred)
         .replace('{usado}', usado),
     error: 'एडिटर नहीं खोला जा सका',
+  },
+  dominiosSitio: {
+    etiqueta: 'डोमेन',
+    mostrar: 'डोमेन देखें',
+    ocultar: 'छिपाएँ',
+    localTitulo: 'स्थानीय डोमेन',
+    localAyuda: (dominio: string) =>
+      `${dominio} इस कंप्यूटर पर 127.0.0.1 पर हल होता है (hosts फ़ाइल)। स्थानीय प्राधिकरण से HTTPS; यह कंप्यूटर से बाहर नहीं जाता।`,
+    copiar: 'डोमेन कॉपी करें',
+    realesAviso: 'इस प्रोजेक्ट में ग्राहक डेटा है: इसे इंटरनेट पर प्रकाशित नहीं किया जा सकता।',
+    irCertificados: 'HTTPS प्रमाणपत्र',
+    irTuneles: 'इंटरनेट पर साझा करें',
+    guiaTitulo: 'डोमेन कैसे काम करते हैं?',
+    guiaLocal:
+      'स्थानीय (.test): बिना कुछ कॉन्फ़िगर किए सिर्फ़ इसी कंप्यूटर पर चलता है, स्थानीय प्राधिकरण के HTTPS के साथ।',
+    guiaSubdominios: 'वाइल्डकार्ड सबडोमेन *.डोमेन — APIs, पैनल या संस्करणों के लिए: यहीं कॉन्फ़िगर करें।',
+    guiaPublico:
+      'अपना सार्वजनिक डोमेन: इसे असली HTTPS के साथ इंटरनेट पर खोलने के लिए, «प्रमाणपत्र» से Let’s Encrypt प्रमाणपत्र जारी करें (DNS सत्यापन) और नामित टनल से प्रकाशित करें।',
   },
   subdominiosSitio: {
     etiqueta: 'सबडोमेन',

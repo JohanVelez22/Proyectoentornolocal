@@ -1906,6 +1906,7 @@ export const id: TextosParciales = {
     },
   },
   tunel: {
+    datosReales: 'Berisi data pelanggan: tidak pernah dipublikasikan',
     interruptor: (dominio: string) => `Terowongan publik untuk ${dominio}`,
     etiqueta: 'Terowongan',
     apagadoAyuda: 'Bagikan situs ini dengan tautan publik sementara.',
@@ -2216,6 +2217,24 @@ export const id: TextosParciales = {
         .replace('{pred}', pred)
         .replace('{usado}', usado),
     error: 'Tidak dapat membuka editor',
+  },
+  dominiosSitio: {
+    etiqueta: 'Domain',
+    mostrar: 'Lihat domain',
+    ocultar: 'Sembunyikan',
+    localTitulo: 'Domain lokal',
+    localAyuda: (dominio: string) =>
+      `${dominio} mengarah ke 127.0.0.1 di komputer ini (berkas hosts). HTTPS dengan otoritas lokal; tidak keluar dari komputer.`,
+    copiar: 'Salin domain',
+    realesAviso: 'Proyek ini berisi data pelanggan: tidak dapat dipublikasikan ke internet.',
+    irCertificados: 'Sertifikat HTTPS',
+    irTuneles: 'Bagikan ke internet',
+    guiaTitulo: 'Bagaimana domain bekerja?',
+    guiaLocal:
+      'Lokal (.test): berjalan hanya di komputer ini tanpa konfigurasi, dengan HTTPS dari otoritas lokal.',
+    guiaSubdominios: 'Subdomain wildcard *.domain untuk API, panel, atau versi: atur di sini.',
+    guiaPublico:
+      'Domain publik Anda sendiri: untuk membukanya ke internet dengan HTTPS sungguhan, terbitkan sertifikat Let’s Encrypt dari Sertifikat (validasi DNS) dan publikasikan dengan terowongan bernama.',
   },
   subdominiosSitio: {
     etiqueta: 'Subdomain',

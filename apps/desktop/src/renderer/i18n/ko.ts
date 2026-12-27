@@ -1885,6 +1885,7 @@ export const ko: TextosParciales = {
     },
   },
   tunel: {
+    datosReales: '고객 데이터 포함: 절대 공개되지 않음',
     interruptor: (dominio: string) => `${dominio}용 공개 터널`,
     etiqueta: '터널',
     apagadoAyuda: '임시 공개 링크로 이 사이트를 공유합니다.',
@@ -2188,6 +2189,25 @@ export const ko: TextosParciales = {
         .replace('{pred}', pred)
         .replace('{usado}', usado),
     error: '편집기를 열지 못했습니다',
+  },
+  dominiosSitio: {
+    etiqueta: '도메인',
+    mostrar: '도메인 보기',
+    ocultar: '숨기기',
+    localTitulo: '로컬 도메인',
+    localAyuda: (dominio: string) =>
+      `${dominio}은(는) 이 컴퓨터에서 127.0.0.1로 연결됩니다(hosts 파일). 로컬 인증 기관의 HTTPS이며 이 컴퓨터를 벗어나지 않습니다.`,
+    copiar: '도메인 복사',
+    realesAviso: '이 프로젝트에는 고객 데이터가 있습니다: 인터넷에 공개할 수 없습니다.',
+    irCertificados: 'HTTPS 인증서',
+    irTuneles: '인터넷에 공유',
+    guiaTitulo: '도메인은 어떻게 작동하나요?',
+    guiaLocal:
+      '로컬(.test): 설정 없이 이 컴퓨터에서만 동작하며 로컬 인증 기관의 HTTPS를 사용합니다.',
+    guiaSubdominios:
+      '와일드카드 서브도메인 *.도메인(API, 대시보드, 버전용): 여기에서 바로 설정합니다.',
+    guiaPublico:
+      '자신의 공개 도메인: 진짜 HTTPS로 인터넷에 공개하려면 「인증서」에서 Let’s Encrypt 인증서를 발급하고(DNS 검증) 이름 있는 터널로 공개하세요.',
   },
   subdominiosSitio: {
     etiqueta: '하위 도메인',

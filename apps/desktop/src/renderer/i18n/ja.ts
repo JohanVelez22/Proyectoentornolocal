@@ -1931,6 +1931,7 @@ export const ja: TextosParciales = {
     },
   },
   tunel: {
+    datosReales: '顧客データあり：公開されません',
     interruptor: (dominio: string) => `${dominio} の公開トンネル`,
     etiqueta: 'トンネル',
     apagadoAyuda: '一時的な公開リンクでこのサイトを共有します。',
@@ -2233,6 +2234,25 @@ export const ja: TextosParciales = {
         .replace('{pred}', pred)
         .replace('{usado}', usado),
     error: 'エディターを開けませんでした',
+  },
+  dominiosSitio: {
+    etiqueta: 'ドメイン',
+    mostrar: 'ドメインを表示',
+    ocultar: '隠す',
+    localTitulo: 'ローカルドメイン',
+    localAyuda: (dominio: string) =>
+      `${dominio} はこのパソコンで 127.0.0.1 に解決されます（hosts ファイル）。ローカル認証局による HTTPS で、この端末の外には出ません。`,
+    copiar: 'ドメインをコピー',
+    realesAviso: 'このプロジェクトには顧客データがあります。インターネットには公開できません。',
+    irCertificados: 'HTTPS 証明書',
+    irTuneles: 'インターネットで共有',
+    guiaTitulo: 'ドメインのしくみ',
+    guiaLocal:
+      'ローカル（.test）：設定不要で、このパソコンだけで動作。ローカル認証局の HTTPS を使います。',
+    guiaSubdominios:
+      'ワイルドカードのサブドメイン *.ドメイン（API・管理画面・バージョン用）：ここで設定します。',
+    guiaPublico:
+      '自分の公開ドメイン：本物の HTTPS でインターネットに公開するには、「証明書」で Let’s Encrypt 証明書を発行し（DNS 検証）、名前付きトンネルで公開します。',
   },
   subdominiosSitio: {
     etiqueta: 'サブドメイン',

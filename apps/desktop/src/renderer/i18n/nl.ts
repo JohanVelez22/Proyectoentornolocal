@@ -1952,6 +1952,7 @@ export const nl: TextosParciales = {
     },
   },
   tunel: {
+    datosReales: 'Bevat klantgegevens: wordt nooit gepubliceerd',
     interruptor: (dominio: string) => `Openbare tunnel voor ${dominio}`,
     etiqueta: 'Tunnel',
     apagadoAyuda: 'Deel deze site met een tijdelijke openbare link.',
@@ -2264,6 +2265,25 @@ export const nl: TextosParciales = {
         .replace('{pred}', pred)
         .replace('{usado}', usado),
     error: 'De editor kon niet worden geopend',
+  },
+  dominiosSitio: {
+    etiqueta: 'Domeinen',
+    mostrar: 'Domeinen tonen',
+    ocultar: 'Verbergen',
+    localTitulo: 'Lokaal domein',
+    localAyuda: (dominio: string) =>
+      `${dominio} verwijst naar 127.0.0.1 op deze computer (hosts-bestand). HTTPS via de lokale autoriteit; verlaat de computer niet.`,
+    copiar: 'Domein kopiëren',
+    realesAviso: 'Dit project bevat klantgegevens: het kan niet op internet worden gepubliceerd.',
+    irCertificados: 'HTTPS-certificaten',
+    irTuneles: 'Delen op internet',
+    guiaTitulo: 'Hoe werken domeinen?',
+    guiaLocal:
+      'Lokaal (.test): werkt alleen op deze computer, zonder instellen, met HTTPS van de lokale autoriteit.',
+    guiaSubdominios:
+      'Wildcard-subdomeinen *.domein voor API’s, dashboards of versies: stel ze hier in.',
+    guiaPublico:
+      'Je eigen publieke domein: om het met echte HTTPS op internet te zetten, geef je in Certificaten een Let’s Encrypt-certificaat uit (DNS-validatie) en publiceer je het met een benoemde tunnel.',
   },
   subdominiosSitio: {
     etiqueta: 'Subdomeinen',

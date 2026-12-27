@@ -2812,6 +2812,7 @@ export const pt: Textos = {
     },
   },
   tunel: {
+    datosReales: 'Tem dados de clientes: nunca se publica',
     tokenCambiar: 'Alterar',
     tokenGuardadoOk: 'Token guardado neste computador (cifrado).',
     guardarSinToken: 'Falta o token: cole-o para poder guardar.',
@@ -3219,6 +3220,25 @@ export const pt: Textos = {
         .replace('{pred}', pred)
         .replace('{usado}', usado),
     error: 'Não foi possível abrir o editor',
+  },
+  dominiosSitio: {
+    etiqueta: 'Domínios',
+    mostrar: 'Ver domínios',
+    ocultar: 'Ocultar',
+    localTitulo: 'Domínio local',
+    localAyuda: (dominio: string) =>
+      `${dominio} resolve para 127.0.0.1 neste computador (arquivo hosts). HTTPS com a autoridade local; não sai do computador.`,
+    copiar: 'Copiar o domínio',
+    realesAviso: 'Este projeto tem dados de clientes: não pode ser publicado na internet.',
+    irCertificados: 'Certificados HTTPS',
+    irTuneles: 'Compartilhar na internet',
+    guiaTitulo: 'Como funcionam os domínios?',
+    guiaLocal:
+      'Local (.test): funciona só neste computador, sem configurar nada, com HTTPS da autoridade local.',
+    guiaSubdominios:
+      'Subdomínios curinga *.domínio para APIs, painéis ou versões: configure-os aqui mesmo.',
+    guiaPublico:
+      'Domínio público próprio: para abri-lo à internet com HTTPS de verdade, emita um certificado Let’s Encrypt em Certificados (validação por DNS) e publique-o com um túnel com nome.',
   },
   subdominiosSitio: {
     etiqueta: 'Subdomínios',

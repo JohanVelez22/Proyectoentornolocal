@@ -1910,6 +1910,7 @@ export const ru: TextosParciales = {
     },
   },
   tunel: {
+    datosReales: 'Содержит данные клиентов: никогда не публикуется',
     interruptor: (dominio: string) => `Публичный туннель для ${dominio}`,
     etiqueta: 'Туннель',
     apagadoAyuda: 'Поделитесь этим сайтом по временной публичной ссылке.',
@@ -2214,6 +2215,25 @@ export const ru: TextosParciales = {
     sustituido: (pred: string, usado: string) =>
       '{pred} не установлен: открыто в {usado}.'.replace('{pred}', pred).replace('{usado}', usado),
     error: 'Не удалось открыть редактор',
+  },
+  dominiosSitio: {
+    etiqueta: 'Домены',
+    mostrar: 'Показать домены',
+    ocultar: 'Скрыть',
+    localTitulo: 'Локальный домен',
+    localAyuda: (dominio: string) =>
+      `${dominio} указывает на 127.0.0.1 на этом компьютере (файл hosts). HTTPS через локальный центр сертификации; не покидает компьютер.`,
+    copiar: 'Скопировать домен',
+    realesAviso: 'В этом проекте есть данные клиентов: его нельзя опубликовать в интернете.',
+    irCertificados: 'Сертификаты HTTPS',
+    irTuneles: 'Поделиться в интернете',
+    guiaTitulo: 'Как работают домены?',
+    guiaLocal:
+      'Локально (.test): работает только на этом компьютере, без настройки, с HTTPS от локального центра.',
+    guiaSubdominios:
+      'Поддомены по маске *.домен для API, панелей или версий: настраиваются здесь же.',
+    guiaPublico:
+      'Собственный публичный домен: чтобы открыть его в интернет с настоящим HTTPS, выпустите сертификат Let’s Encrypt в разделе «Сертификаты» (проверка по DNS) и опубликуйте через именованный туннель.',
   },
   subdominiosSitio: {
     etiqueta: 'Поддомены',

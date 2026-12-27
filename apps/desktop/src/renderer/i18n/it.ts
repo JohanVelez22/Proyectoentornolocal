@@ -1940,6 +1940,7 @@ export const it: TextosParciales = {
     },
   },
   tunel: {
+    datosReales: 'Contiene dati dei clienti: non si pubblica mai',
     interruptor: (dominio: string) => `Tunnel pubblico per ${dominio}`,
     etiqueta: 'Tunnel',
     apagadoAyuda: 'Condivida questo sito con un link pubblico temporaneo.',
@@ -2248,6 +2249,25 @@ export const it: TextosParciales = {
         .replace('{pred}', pred)
         .replace('{usado}', usado),
     error: "Impossibile aprire l'editor",
+  },
+  dominiosSitio: {
+    etiqueta: 'Domini',
+    mostrar: 'Vedi domini',
+    ocultar: 'Nascondi',
+    localTitulo: 'Dominio locale',
+    localAyuda: (dominio: string) =>
+      `${dominio} risolve a 127.0.0.1 su questo computer (file hosts). HTTPS con l’autorità locale; non esce dal computer.`,
+    copiar: 'Copia il dominio',
+    realesAviso: 'Questo progetto ha dati dei clienti: non può essere pubblicato su internet.',
+    irCertificados: 'Certificati HTTPS',
+    irTuneles: 'Condividi su internet',
+    guiaTitulo: 'Come funzionano i domini?',
+    guiaLocal:
+      'Locale (.test): funziona solo su questo computer, senza configurare nulla, con HTTPS dell’autorità locale.',
+    guiaSubdominios:
+      'Sottodomini jolly *.dominio per API, pannelli o versioni: si configurano qui.',
+    guiaPublico:
+      'Dominio pubblico tuo: per aprirlo a internet con HTTPS vero, emetti un certificato Let’s Encrypt da Certificati (validazione DNS) e pubblicalo con un tunnel con nome.',
   },
   subdominiosSitio: {
     etiqueta: 'Sottodomini',

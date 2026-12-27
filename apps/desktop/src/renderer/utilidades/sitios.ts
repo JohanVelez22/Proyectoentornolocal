@@ -300,13 +300,22 @@ export function sitioNoConfiable(s: Pick<Sitio, 'origen' | 'confiado' | 'pendien
 export function motivoTunelBloqueado(o: {
   /** El sitio no es de confianza (ver `sitioPublicable`): no se publica, ni confirmado. */
   noConfiable?: boolean;
+  /**
+   * El sitio tiene datos de clientes: el núcleo lo bloquea en duro (`puedeExponerse`), así que el
+   * interruptor se deshabilita y se explica, en vez de dejar intentarlo para que falle al abrir.
+   */
+  datosReales?: boolean;
   nginx: EstadoNginx;
   /** undefined mientras no se sabe (no se bloquea: el núcleo igual lo explica). */
   cloudflaredInstalado: boolean | undefined;
   tunel: EstadoTunel['estado'];
 }): string | null {
   // Activo o abriéndose siempre se puede cerrar; apagado o con error se va a (re)abrir.
+  // (Un sitio con datos reales no debería llegar a tener un túnel activo —el núcleo lo bloquea—,
+  // pero si lo tuviera, dejar cerrarlo es lo seguro.)
   if (o.tunel === 'activo' || o.tunel === 'iniciando') return null;
+  // Datos de clientes: el núcleo lo bloquea en duro; aquí se deshabilita y se explica.
+  if (o.datosReales) return textos.tunel.datosReales;
   if (o.noConfiable) return textos.tunel.sinConfianza;
   if (o.cloudflaredInstalado === false) return textos.tunel.sinCloudflared;
   if (o.nginx !== 'encendido') return textos.tunel.sinNginx;

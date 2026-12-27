@@ -2912,6 +2912,7 @@ export const fr: Textos = {
     },
   },
   tunel: {
+    datosReales: 'Contient des données clients : jamais publié',
     tokenCambiar: 'Modifier',
     tokenGuardadoOk: 'Jeton enregistré sur cet ordinateur (chiffré).',
     guardarSinToken: 'Le jeton est manquant : collez-le pour pouvoir enregistrer.',
@@ -3329,6 +3330,26 @@ export const fr: Textos = {
         .replace('{pred}', pred)
         .replace('{usado}', usado),
     error: 'Impossible d’ouvrir l’éditeur',
+  },
+  dominiosSitio: {
+    etiqueta: 'Domaines',
+    mostrar: 'Voir les domaines',
+    ocultar: 'Masquer',
+    localTitulo: 'Domaine local',
+    localAyuda: (dominio: string) =>
+      `${dominio} pointe vers 127.0.0.1 sur cet ordinateur (fichier hosts). HTTPS via l’autorité locale ; ne quitte pas la machine.`,
+    copiar: 'Copier le domaine',
+    realesAviso:
+      'Ce projet contient des données clients : il ne peut pas être publié sur Internet.',
+    irCertificados: 'Certificats HTTPS',
+    irTuneles: 'Partager sur Internet',
+    guiaTitulo: 'Comment fonctionnent les domaines ?',
+    guiaLocal:
+      'Local (.test) : fonctionne uniquement sur cet ordinateur, sans configuration, avec le HTTPS de l’autorité locale.',
+    guiaSubdominios:
+      'Sous-domaines génériques *.domaine pour des API, tableaux de bord ou versions : configurez-les ici même.',
+    guiaPublico:
+      'Votre propre domaine public : pour l’ouvrir à Internet avec un vrai HTTPS, émettez un certificat Let’s Encrypt depuis Certificats (validation DNS) et publiez-le avec un tunnel nommé.',
   },
   subdominiosSitio: {
     etiqueta: 'Sous-domaines',

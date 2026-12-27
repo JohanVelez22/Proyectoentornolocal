@@ -1959,6 +1959,7 @@ export const pl: TextosParciales = {
     },
   },
   tunel: {
+    datosReales: 'Zawiera dane klientów: nigdy nie publikowane',
     interruptor: (dominio: string) => `Publiczny tunel dla ${dominio}`,
     etiqueta: 'Tunel',
     apagadoAyuda: 'Udostępnienie tej strony za pomocą tymczasowego publicznego linku.',
@@ -2267,6 +2268,24 @@ export const pl: TextosParciales = {
         .replace('{pred}', pred)
         .replace('{usado}', usado),
     error: 'Nie udało się otworzyć edytora',
+  },
+  dominiosSitio: {
+    etiqueta: 'Domeny',
+    mostrar: 'Pokaż domeny',
+    ocultar: 'Ukryj',
+    localTitulo: 'Domena lokalna',
+    localAyuda: (dominio: string) =>
+      `${dominio} wskazuje na 127.0.0.1 na tym komputerze (plik hosts). HTTPS z lokalnym urzędem; nie opuszcza komputera.`,
+    copiar: 'Kopiuj domenę',
+    realesAviso: 'Ten projekt zawiera dane klientów: nie można go opublikować w internecie.',
+    irCertificados: 'Certyfikaty HTTPS',
+    irTuneles: 'Udostępnij w internecie',
+    guiaTitulo: 'Jak działają domeny?',
+    guiaLocal:
+      'Lokalnie (.test): działa tylko na tym komputerze, bez konfiguracji, z HTTPS lokalnego urzędu.',
+    guiaSubdominios: 'Subdomeny wieloznaczne *.domena dla API, paneli lub wersji: ustaw je tutaj.',
+    guiaPublico:
+      'Własna domena publiczna: aby udostępnić ją w internecie z prawdziwym HTTPS, wystaw certyfikat Let’s Encrypt w sekcji Certyfikaty (weryfikacja DNS) i opublikuj przez nazwany tunel.',
   },
   subdominiosSitio: {
     etiqueta: 'Subdomeny',

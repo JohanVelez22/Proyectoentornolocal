@@ -1686,6 +1686,7 @@ export const zh: TextosParciales = {
     },
   },
   tunel: {
+    datosReales: '含有客户数据：绝不对外发布',
     interruptor: (dominio: string) => `${dominio} 的公网隧道`,
     etiqueta: '隧道',
     apagadoAyuda: '通过临时公网链接共享此站点。',
@@ -1967,6 +1968,23 @@ export const zh: TextosParciales = {
     sustituido: (pred: string, usado: string) =>
       '{pred} 未安装：已改用 {usado} 打开。'.replace('{pred}', pred).replace('{usado}', usado),
     error: '无法打开编辑器',
+  },
+  dominiosSitio: {
+    etiqueta: '域名',
+    mostrar: '查看域名',
+    ocultar: '隐藏',
+    localTitulo: '本地域名',
+    localAyuda: (dominio: string) =>
+      `${dominio} 在本机解析到 127.0.0.1（hosts 文件）。使用本地证书颁发机构的 HTTPS；不会离开本机。`,
+    copiar: '复制域名',
+    realesAviso: '此项目含有客户数据：不能发布到互联网。',
+    irCertificados: 'HTTPS 证书',
+    irTuneles: '分享到互联网',
+    guiaTitulo: '域名是如何工作的？',
+    guiaLocal: '本地（.test）：无需任何配置，仅在本机可用，使用本地证书颁发机构的 HTTPS。',
+    guiaSubdominios: '通配符子域名 *.域名，用于 API、面板或版本：就在这里配置。',
+    guiaPublico:
+      '自己的公网域名：要用真正的 HTTPS 发布到互联网，请在「证书」中签发 Let’s Encrypt 证书（DNS 验证），再用具名隧道发布。',
   },
   subdominiosSitio: {
     etiqueta: '子域名',

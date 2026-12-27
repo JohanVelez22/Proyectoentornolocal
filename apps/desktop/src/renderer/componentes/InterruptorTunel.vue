@@ -47,6 +47,7 @@ const cloudflared = computed(() => {
 const bloqueo = computed(() =>
   motivoTunelBloqueado({
     noConfiable: sitioNoConfiable(props.sitio),
+    datosReales: props.sitio.datosReales === true,
     nginx: servicios.porId['nginx']?.estado,
     cloudflaredInstalado: cloudflared.value,
     tunel: fase.value === 'apagado' ? 'apagado' : tunel.value.estado,

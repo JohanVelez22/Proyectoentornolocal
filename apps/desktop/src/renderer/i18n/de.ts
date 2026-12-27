@@ -1982,6 +1982,7 @@ export const de: TextosParciales = {
     },
   },
   tunel: {
+    datosReales: 'Enthält Kundendaten: wird nie veröffentlicht',
     interruptor: (dominio: string) => `Öffentlicher Tunnel für ${dominio}`,
     etiqueta: 'Tunnel',
     apagadoAyuda: 'Teilen Sie diese Website über einen temporären öffentlichen Link.',
@@ -2294,6 +2295,26 @@ export const de: TextosParciales = {
         .replace('{pred}', pred)
         .replace('{usado}', usado),
     error: 'Der Editor konnte nicht geöffnet werden',
+  },
+  dominiosSitio: {
+    etiqueta: 'Domains',
+    mostrar: 'Domains anzeigen',
+    ocultar: 'Ausblenden',
+    localTitulo: 'Lokale Domain',
+    localAyuda: (dominio: string) =>
+      `${dominio} zeigt auf diesem Rechner auf 127.0.0.1 (hosts-Datei). HTTPS über die lokale Zertifizierungsstelle; verlässt den Rechner nicht.`,
+    copiar: 'Domain kopieren',
+    realesAviso:
+      'Dieses Projekt enthält Kundendaten: Es kann nicht im Internet veröffentlicht werden.',
+    irCertificados: 'HTTPS-Zertifikate',
+    irTuneles: 'Im Internet teilen',
+    guiaTitulo: 'Wie funktionieren Domains?',
+    guiaLocal:
+      'Lokal (.test): funktioniert nur auf diesem Rechner, ohne Einrichtung, mit HTTPS der lokalen Zertifizierungsstelle.',
+    guiaSubdominios:
+      'Wildcard-Subdomains *.domain für APIs, Dashboards oder Versionen: hier direkt einrichten.',
+    guiaPublico:
+      'Eigene öffentliche Domain: um sie mit echtem HTTPS ins Internet zu bringen, stellen Sie unter Zertifikate ein Let’s-Encrypt-Zertifikat aus (DNS-Prüfung) und veröffentlichen Sie sie über einen benannten Tunnel.',
   },
   subdominiosSitio: {
     etiqueta: 'Subdomains',

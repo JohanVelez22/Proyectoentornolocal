@@ -2783,6 +2783,7 @@ export const en: Textos = {
     },
   },
   tunel: {
+    datosReales: 'Has customer data: never published',
     tokenCambiar: 'Change',
     tokenGuardadoOk: 'Token saved on this computer (encrypted).',
     guardarSinToken: 'The token is missing: paste it to be able to save.',
@@ -3192,6 +3193,25 @@ export const en: Textos = {
         .replace('{pred}', pred)
         .replace('{usado}', usado),
     error: 'Could not open the editor',
+  },
+  dominiosSitio: {
+    etiqueta: 'Domains',
+    mostrar: 'View domains',
+    ocultar: 'Hide',
+    localTitulo: 'Local domain',
+    localAyuda: (dominio: string) =>
+      `${dominio} resolves to 127.0.0.1 on this computer (hosts file). HTTPS via the local authority; it never leaves this machine.`,
+    copiar: 'Copy the domain',
+    realesAviso: 'This project has customer data: it cannot be published to the internet.',
+    irCertificados: 'HTTPS certificates',
+    irTuneles: 'Share on the internet',
+    guiaTitulo: 'How do domains work?',
+    guiaLocal:
+      'Local (.test): works only on this computer, with no setup, using HTTPS from the local authority.',
+    guiaSubdominios:
+      'Wildcard subdomains *.domain for APIs, dashboards or versions: set them up right here.',
+    guiaPublico:
+      'Your own public domain: to open it to the internet with real HTTPS, issue a Let’s Encrypt certificate from Certificates (DNS validation) and publish it with a named tunnel.',
   },
   subdominiosSitio: {
     etiqueta: 'Subdomains',

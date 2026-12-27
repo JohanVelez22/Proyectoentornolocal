@@ -1896,6 +1896,7 @@ export const uk: TextosParciales = {
     },
   },
   tunel: {
+    datosReales: 'Містить дані клієнтів: ніколи не публікується',
     interruptor: (dominio: string) => `Публічний тунель для ${dominio}`,
     etiqueta: 'Тунель',
     apagadoAyuda: 'Поділіться цим сайтом через тимчасове публічне посилання.',
@@ -2204,6 +2205,25 @@ export const uk: TextosParciales = {
         .replace('{pred}', pred)
         .replace('{usado}', usado),
     error: 'Не вдалося відкрити редактор',
+  },
+  dominiosSitio: {
+    etiqueta: 'Домени',
+    mostrar: 'Показати домени',
+    ocultar: 'Сховати',
+    localTitulo: 'Локальний домен',
+    localAyuda: (dominio: string) =>
+      `${dominio} вказує на 127.0.0.1 на цьому комп’ютері (файл hosts). HTTPS через локальний центр; не залишає комп’ютер.`,
+    copiar: 'Скопіювати домен',
+    realesAviso: 'У цьому проєкті є дані клієнтів: його не можна опублікувати в інтернеті.',
+    irCertificados: 'Сертифікати HTTPS',
+    irTuneles: 'Поділитися в інтернеті',
+    guiaTitulo: 'Як працюють домени?',
+    guiaLocal:
+      'Локально (.test): працює лише на цьому комп’ютері, без налаштувань, з HTTPS локального центру.',
+    guiaSubdominios:
+      'Шаблонні піддомени *.домен для API, панелей чи версій: налаштовуються тут само.',
+    guiaPublico:
+      'Власний публічний домен: щоб відкрити його в інтернет зі справжнім HTTPS, видайте сертифікат Let’s Encrypt у розділі «Сертифікати» (перевірка через DNS) і опублікуйте через іменований тунель.',
   },
   subdominiosSitio: {
     etiqueta: 'Піддомени',
