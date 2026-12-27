@@ -256,6 +256,7 @@ export const r21Ko: TextosR21 = {
     sinGuardados: '아직 Let’s Encrypt 인증서가 없습니다.',
     caducado: '만료됨',
     renovarPronto: '곧 갱신',
+    vencePronto: (dias: number) => `${dias}일 후 만료 — 지금 갱신`,
     borrarConfirma:
       '이 인증서의 저장된 사본을 삭제할까요? 도메인이나 Let’s Encrypt에는 영향이 없으며 이 컴퓨터의 사본만 제거합니다.',
     claveNota: '인증서의 개인 키는 이 컴퓨터에 저장되며 밖으로 나가지 않습니다.',

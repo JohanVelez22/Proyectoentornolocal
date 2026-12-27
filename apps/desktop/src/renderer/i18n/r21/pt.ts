@@ -269,6 +269,7 @@ export const r21Pt: TextosR21 = {
     sinGuardados: 'Ainda não há nenhum certificado do Let’s Encrypt.',
     caducado: 'Expirado',
     renovarPronto: 'Convém renovar',
+    vencePronto: (dias: number) => `Vence em ${dias} ${dias === 1 ? 'dia' : 'dias'} — renove já`,
     borrarConfirma:
       'Apagar a cópia salva deste certificado? Não afeta o seu domínio nem o Let’s Encrypt; só remove a cópia deste computador.',
     claveNota: 'A chave privada do certificado fica salva neste computador e nunca sai dele.',

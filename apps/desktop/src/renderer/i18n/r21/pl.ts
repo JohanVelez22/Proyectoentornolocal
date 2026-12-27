@@ -269,6 +269,7 @@ export const r21Pl: TextosR21 = {
     sinGuardados: 'Nie ma jeszcze żadnego certyfikatu Let’s Encrypt.',
     caducado: 'Wygasł',
     renovarPronto: 'Wkrótce odnowić',
+    vencePronto: (dias: number) => `Wygasa za ${dias} dni — odnów teraz`,
     borrarConfirma:
       'Usunąć zapisaną kopię tego certyfikatu? Nie wpływa to na Twoją domenę ani na Let’s Encrypt; usuwa tylko kopię z tego komputera.',
     claveNota:

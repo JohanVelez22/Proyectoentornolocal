@@ -269,6 +269,7 @@ export const r21Uk: TextosR21 = {
     sinGuardados: 'Поки немає жодного сертифіката Let’s Encrypt.',
     caducado: 'Прострочений',
     renovarPronto: 'Скоро поновити',
+    vencePronto: (dias: number) => `Спливає через ${dias} дн. — оновіть зараз`,
     borrarConfirma:
       'Видалити збережену копію цього сертифіката? Це не впливає на ваш домен чи Let’s Encrypt; видаляється лише копія на цьому комп’ютері.',
     claveNota:

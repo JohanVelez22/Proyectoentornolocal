@@ -146,4 +146,12 @@ export class ServicioAcme {
   async borrar(id: string): Promise<void> {
     await this.almacen.borrar(id);
   }
+
+  /**
+   * Vencimientos para el centro de avisos (misma forma que la fuente de HTTPS): el id es el del
+   * certificado y `dias` lo que le queda (negativo si ya venció). Sin autorrenovación: solo avisa.
+   */
+  async vencimientos(): Promise<{ id: string; dias: number }[]> {
+    return (await this.almacen.listar()).map((c) => ({ id: c.id, dias: c.diasRestantes }));
+  }
 }

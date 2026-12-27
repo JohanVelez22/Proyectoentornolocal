@@ -130,6 +130,9 @@ describe('ServicioAcme (motor + almacén)', () => {
 
     const lista = await serv.listar();
     expect(lista.map((c) => c.id)).toEqual(['midominio.com']);
+
+    // vencimientos() da la misma forma que la fuente de HTTPS, para el centro de avisos.
+    expect(await serv.vencimientos()).toEqual([{ id: 'midominio.com', dias: 90 }]);
   });
 
   it('reutiliza la clave de la cuenta en una segunda preparación', async () => {

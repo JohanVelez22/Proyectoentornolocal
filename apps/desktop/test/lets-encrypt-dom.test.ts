@@ -127,6 +127,13 @@ describe('Let’s Encrypt: la pantalla', () => {
     expect(porId('le-lista')!.textContent).toContain('80');
   });
 
+  it('a 7 días o menos el aviso es urgente (renovar ya)', async () => {
+    await montar([{ ...CERT, diasRestantes: 5, renovar: true }]);
+    const texto = porId('le-lista')!.textContent ?? '';
+    expect(texto).toContain('5');
+    expect(texto).toContain('renueve ya');
+  });
+
   it('exige aceptar los términos: con dominio válido pero sin marcar, pedir sigue deshabilitado', async () => {
     await montar();
     await escribirDominio();

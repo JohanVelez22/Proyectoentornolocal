@@ -244,6 +244,7 @@ export const r21Zh: TextosR21 = {
     sinGuardados: '还没有任何 Let’s Encrypt 证书。',
     caducado: '已过期',
     renovarPronto: '即将续期',
+    vencePronto: (dias: number) => `${dias} 天后到期 — 请立即续期`,
     borrarConfirma: '删除此证书的本地副本？不影响您的域名或 Let’s Encrypt，仅删除本机上的副本。',
     claveNota: '证书的私钥保存在本机，绝不外传。',
     guiaTitulo: '工作原理',

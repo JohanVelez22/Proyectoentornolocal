@@ -264,6 +264,7 @@ export const r21Id: TextosR21 = {
     sinGuardados: 'Belum ada sertifikat Let’s Encrypt.',
     caducado: 'Kedaluwarsa',
     renovarPronto: 'Segera perbarui',
+    vencePronto: (dias: number) => `Kedaluwarsa dalam ${dias} hari — perbarui sekarang`,
     borrarConfirma:
       'Hapus salinan tersimpan sertifikat ini? Tidak memengaruhi domain Anda maupun Let’s Encrypt; hanya menghapus salinan di komputer ini.',
     claveNota: 'Kunci privat sertifikat disimpan di komputer ini dan tidak pernah keluar.',

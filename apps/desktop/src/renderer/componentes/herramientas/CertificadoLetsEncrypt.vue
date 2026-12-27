@@ -23,6 +23,8 @@ import type { CertificadoVista, PreparacionVista } from '@pel/core';
 
 const t = textos.r21.letsEncrypt;
 const acc = textos.acciones;
+/** Días que convierten el aviso en urgente (mismo umbral que el centro de avisos). */
+const DIAS_URGENTE = 7;
 const message = useMessage();
 const { ejecutar, ocupado } = useAccion();
 
@@ -256,7 +258,7 @@ async function copiar(texto: string): Promise<void> {
             <code>{{ c.dominios.join(', ') }}</code>
             <NTag
               size="small"
-              :type="c.diasRestantes < 0 ? 'error' : c.renovar ? 'warning' : 'success'"
+              :type="c.diasRestantes <= DIAS_URGENTE ? 'error' : c.renovar ? 'warning' : 'success'"
               :bordered="false"
             >
               <template #icon
@@ -265,9 +267,11 @@ async function copiar(texto: string): Promise<void> {
               {{
                 c.diasRestantes < 0
                   ? t.caducado
-                  : c.renovar
-                    ? t.renovarPronto
-                    : t.caducaEn(c.diasRestantes)
+                  : c.diasRestantes <= DIAS_URGENTE
+                    ? t.vencePronto(c.diasRestantes)
+                    : c.renovar
+                      ? t.renovarPronto
+                      : t.caducaEn(c.diasRestantes)
               }}
             </NTag>
           </div>

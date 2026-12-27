@@ -271,6 +271,8 @@ export const r21Nl: TextosR21 = {
     sinGuardados: 'Nog geen Let’s Encrypt-certificaten.',
     caducado: 'Verlopen',
     renovarPronto: 'Binnenkort vernieuwen',
+    vencePronto: (dias: number) =>
+      `Verloopt over ${dias} ${dias === 1 ? 'dag' : 'dagen'} — nu vernieuwen`,
     borrarConfirma:
       'De opgeslagen kopie van dit certificaat verwijderen? Dit raakt uw domein noch Let’s Encrypt; het verwijdert alleen de kopie op deze computer.',
     claveNota: 'De privésleutel van het certificaat blijft op deze computer en verlaat die nooit.',

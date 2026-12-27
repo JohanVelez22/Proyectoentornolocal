@@ -269,6 +269,10 @@ const ES: Diccionario = {
       titulo: 'Un certificado vence pronto',
       cuerpo: `El certificado de ${limpio(d['fuente'], 'un sitio')} vence en ${limpio(d['dias'], '?')} días.`,
     }),
+    'avisos.certificado_vence_pronto': (d) => ({
+      titulo: 'Un certificado vence muy pronto',
+      cuerpo: `El certificado de ${limpio(d['fuente'], 'un sitio')} vence en ${limpio(d['dias'], '?')} días: renuévelo ya.`,
+    }),
     'avisos.certificado_vencido': (d) => ({
       titulo: 'Un certificado venció',
       cuerpo: `El certificado de ${limpio(d['fuente'], 'un sitio')} ya no es válido. Regenérelo.`,
@@ -520,6 +524,10 @@ const EN: Diccionario = {
     'avisos.certificado_por_vencer': (d) => ({
       titulo: 'A certificate expires soon',
       cuerpo: `The certificate for ${limpio(d['fuente'], 'a site')} expires in ${limpio(d['dias'], '?')} days.`,
+    }),
+    'avisos.certificado_vence_pronto': (d) => ({
+      titulo: 'A certificate expires very soon',
+      cuerpo: `The certificate for ${limpio(d['fuente'], 'a site')} expires in ${limpio(d['dias'], '?')} days: renew it now.`,
     }),
     'avisos.certificado_vencido': (d) => ({
       titulo: 'A certificate expired',
@@ -773,6 +781,10 @@ const PT: Diccionario = {
     'avisos.certificado_por_vencer': (d) => ({
       titulo: 'Um certificado vence em breve',
       cuerpo: `O certificado de ${limpio(d['fuente'], 'um site')} vence em ${limpio(d['dias'], '?')} dias.`,
+    }),
+    'avisos.certificado_vence_pronto': (d) => ({
+      titulo: 'Um certificado vence muito em breve',
+      cuerpo: `O certificado de ${limpio(d['fuente'], 'um site')} vence em ${limpio(d['dias'], '?')} dias: renove-o já.`,
     }),
     'avisos.certificado_vencido': (d) => ({
       titulo: 'Um certificado venceu',
@@ -1034,6 +1046,10 @@ const FR: Diccionario = {
       titulo: 'Un certificat expire bientôt',
       cuerpo: `Le certificat de ${limpio(d['fuente'], 'un site')} expire dans ${limpio(d['dias'], '?')} jours.`,
     }),
+    'avisos.certificado_vence_pronto': (d) => ({
+      titulo: 'Un certificat expire très bientôt',
+      cuerpo: `Le certificat de ${limpio(d['fuente'], 'un site')} expire dans ${limpio(d['dias'], '?')} jours : renouvelez-le maintenant.`,
+    }),
     'avisos.certificado_vencido': (d) => ({
       titulo: 'Un certificat a expiré',
       cuerpo: `Le certificat de ${limpio(d['fuente'], 'un site')} n’est plus valide. Régénérez-le.`,
@@ -1289,6 +1305,10 @@ const DE: Diccionario = {
     'avisos.certificado_por_vencer': (d) => ({
       titulo: 'Ein Zertifikat läuft bald ab',
       cuerpo: `Das Zertifikat für ${limpio(d['fuente'], 'eine Website')} läuft in ${limpio(d['dias'], '?')} Tagen ab.`,
+    }),
+    'avisos.certificado_vence_pronto': (d) => ({
+      titulo: 'Ein Zertifikat läuft sehr bald ab',
+      cuerpo: `Das Zertifikat von ${limpio(d['fuente'], 'einer Website')} läuft in ${limpio(d['dias'], '?')} Tagen ab: jetzt erneuern.`,
     }),
     'avisos.certificado_vencido': (d) => ({
       titulo: 'Ein Zertifikat ist abgelaufen',
@@ -1548,6 +1568,10 @@ const IT: Diccionario = {
       titulo: 'Un certificato scade presto',
       cuerpo: `Il certificato di ${limpio(d['fuente'], 'un sito')} scade tra ${limpio(d['dias'], '?')} giorni.`,
     }),
+    'avisos.certificado_vence_pronto': (d) => ({
+      titulo: 'Un certificato scade molto presto',
+      cuerpo: `Il certificato di ${limpio(d['fuente'], 'un sito')} scade tra ${limpio(d['dias'], '?')} giorni: rinnovalo subito.`,
+    }),
     'avisos.certificado_vencido': (d) => ({
       titulo: 'Un certificato è scaduto',
       cuerpo: `Il certificato di ${limpio(d['fuente'], 'un sito')} non è più valido. Lo rigeneri.`,
@@ -1804,6 +1828,10 @@ const RU: Diccionario = {
       titulo: 'Срок действия сертификата скоро истечёт',
       cuerpo: `Сертификат для ${limpio(d['fuente'], 'сайта')} истекает через ${limpio(d['dias'], '?')} дн.`,
     }),
+    'avisos.certificado_vence_pronto': (d) => ({
+      titulo: 'Сертификат истекает очень скоро',
+      cuerpo: `Сертификат ${limpio(d['fuente'], 'сайта')} истекает через ${limpio(d['dias'], '?')} дн.: обновите его сейчас.`,
+    }),
     'avisos.certificado_vencido': (d) => ({
       titulo: 'Срок действия сертификата истёк',
       cuerpo: `Сертификат для ${limpio(d['fuente'], 'сайта')} больше недействителен. Пересоздайте его.`,
@@ -2051,6 +2079,10 @@ const ZH: Diccionario = {
     'avisos.certificado_por_vencer': (d) => ({
       titulo: '证书即将过期',
       cuerpo: `${limpio(d['fuente'], '某个站点')} 的证书将在 ${limpio(d['dias'], '?')} 天后过期。`,
+    }),
+    'avisos.certificado_vence_pronto': (d) => ({
+      titulo: '证书即将到期',
+      cuerpo: `${limpio(d['fuente'], '某个站点')} 的证书将在 ${limpio(d['dias'], '?')} 天后到期：请立即续期。`,
     }),
     'avisos.certificado_vencido': (d) => ({
       titulo: '证书已过期',
@@ -2306,6 +2338,10 @@ const JA: Diccionario = {
       titulo: '証明書の有効期限が近づいています',
       cuerpo: `${limpio(d['fuente'], 'サイト')} の証明書はあと ${limpio(d['dias'], '?')} 日で期限切れになります。`,
     }),
+    'avisos.certificado_vence_pronto': (d) => ({
+      titulo: '証明書がまもなく失効します',
+      cuerpo: `${limpio(d['fuente'], 'あるサイト')} の証明書はあと ${limpio(d['dias'], '?')} 日で失効します。今すぐ更新してください。`,
+    }),
     'avisos.certificado_vencido': (d) => ({
       titulo: '証明書の有効期限が切れました',
       cuerpo: `${limpio(d['fuente'], 'サイト')} の証明書は無効になりました。再生成してください。`,
@@ -2558,6 +2594,10 @@ const KO: Diccionario = {
       titulo: '인증서의 만료가 임박했습니다',
       cuerpo: `${limpio(d['fuente'], '사이트')}의 인증서가 ${limpio(d['dias'], '?')}일 후 만료됩니다.`,
     }),
+    'avisos.certificado_vence_pronto': (d) => ({
+      titulo: '인증서가 곧 만료됩니다',
+      cuerpo: `${limpio(d['fuente'], '어떤 사이트')}의 인증서가 ${limpio(d['dias'], '?')}일 후 만료됩니다: 지금 갱신하세요.`,
+    }),
     'avisos.certificado_vencido': (d) => ({
       titulo: '인증서가 만료되었습니다',
       cuerpo: `${limpio(d['fuente'], '사이트')}의 인증서가 더 이상 유효하지 않습니다. 다시 생성하십시오.`,
@@ -2808,6 +2848,10 @@ const HI: Diccionario = {
     'avisos.certificado_por_vencer': (d) => ({
       titulo: 'एक प्रमाणपत्र जल्द समाप्त होने वाला है',
       cuerpo: `${limpio(d['fuente'], 'एक साइट')} का प्रमाणपत्र ${limpio(d['dias'], '?')} दिनों में समाप्त हो जाएगा।`,
+    }),
+    'avisos.certificado_vence_pronto': (d) => ({
+      titulo: 'एक प्रमाणपत्र बहुत जल्द समाप्त होगा',
+      cuerpo: `${limpio(d['fuente'], 'किसी साइट')} का प्रमाणपत्र ${limpio(d['dias'], '?')} दिनों में समाप्त होगा: इसे अभी नवीनीकृत करें।`,
     }),
     'avisos.certificado_vencido': (d) => ({
       titulo: 'एक प्रमाणपत्र समाप्त हो गया है',
@@ -3064,6 +3108,10 @@ const TR: Diccionario = {
       titulo: 'Bir sertifikanın süresi yakında doluyor',
       cuerpo: `${limpio(d['fuente'], 'Bir sitenin')} sertifikası ${limpio(d['dias'], '?')} gün içinde sona eriyor.`,
     }),
+    'avisos.certificado_vence_pronto': (d) => ({
+      titulo: 'Bir sertifikanın süresi çok yakında doluyor',
+      cuerpo: `${limpio(d['fuente'], 'bir site')} sertifikasının süresi ${limpio(d['dias'], '?')} gün içinde doluyor: şimdi yenileyin.`,
+    }),
     'avisos.certificado_vencido': (d) => ({
       titulo: 'Bir sertifikanın süresi doldu',
       cuerpo: `${limpio(d['fuente'], 'Bir sitenin')} sertifikası artık geçerli değil. Yeniden oluşturun.`,
@@ -3318,6 +3366,10 @@ const ID: Diccionario = {
       titulo: 'Sertifikat segera kedaluwarsa',
       cuerpo: `Sertifikat untuk ${limpio(d['fuente'], 'sebuah situs')} kedaluwarsa dalam ${limpio(d['dias'], '?')} hari.`,
     }),
+    'avisos.certificado_vence_pronto': (d) => ({
+      titulo: 'Sebuah sertifikat segera kedaluwarsa',
+      cuerpo: `Sertifikat ${limpio(d['fuente'], 'sebuah situs')} kedaluwarsa dalam ${limpio(d['dias'], '?')} hari: perbarui sekarang.`,
+    }),
     'avisos.certificado_vencido': (d) => ({
       titulo: 'Sertifikat telah kedaluwarsa',
       cuerpo: `Sertifikat untuk ${limpio(d['fuente'], 'sebuah situs')} tidak lagi valid. Buat ulang.`,
@@ -3571,6 +3623,10 @@ const PL: Diccionario = {
     'avisos.certificado_por_vencer': (d) => ({
       titulo: 'Certyfikat wkrótce wygaśnie',
       cuerpo: `Certyfikat dla ${limpio(d['fuente'], 'strony')} wygaśnie za ${limpio(d['dias'], '?')} dni.`,
+    }),
+    'avisos.certificado_vence_pronto': (d) => ({
+      titulo: 'Certyfikat wygasa już wkrótce',
+      cuerpo: `Certyfikat ${limpio(d['fuente'], 'witryny')} wygasa za ${limpio(d['dias'], '?')} dni: odnów go teraz.`,
     }),
     'avisos.certificado_vencido': (d) => ({
       titulo: 'Certyfikat wygasł',
@@ -3827,6 +3883,10 @@ const NL: Diccionario = {
       titulo: 'Een certificaat verloopt binnenkort',
       cuerpo: `Het certificaat van ${limpio(d['fuente'], 'een site')} verloopt over ${limpio(d['dias'], '?')} dagen.`,
     }),
+    'avisos.certificado_vence_pronto': (d) => ({
+      titulo: 'Een certificaat verloopt zeer binnenkort',
+      cuerpo: `Het certificaat van ${limpio(d['fuente'], 'een site')} verloopt over ${limpio(d['dias'], '?')} dagen: vernieuw het nu.`,
+    }),
     'avisos.certificado_vencido': (d) => ({
       titulo: 'Een certificaat is verlopen',
       cuerpo: `Het certificaat van ${limpio(d['fuente'], 'een site')} is niet meer geldig. Genereer het opnieuw.`,
@@ -4082,6 +4142,10 @@ const UK: Diccionario = {
     'avisos.certificado_por_vencer': (d) => ({
       titulo: 'Термін дії сертифіката скоро спливає',
       cuerpo: `Термін дії сертифіката для ${limpio(d['fuente'], 'сайту')} спливає через ${limpio(d['dias'], '?')} дн.`,
+    }),
+    'avisos.certificado_vence_pronto': (d) => ({
+      titulo: 'Сертифікат спливає дуже скоро',
+      cuerpo: `Сертифікат ${limpio(d['fuente'], 'сайту')} спливає через ${limpio(d['dias'], '?')} дн.: оновіть його зараз.`,
     }),
     'avisos.certificado_vencido': (d) => ({
       titulo: 'Термін дії сертифіката сплив',

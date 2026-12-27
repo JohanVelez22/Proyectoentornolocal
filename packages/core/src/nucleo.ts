@@ -11098,7 +11098,7 @@ export class Nucleo {
   private iniciarRevisionVencimientos(): void {
     const revisar = (): void => {
       if (this.cerrado) return;
-      revisarVencimientos(this.https, this.avisos).catch((e: unknown) => {
+      revisarVencimientos(this.https, this.avisos, this.acme).catch((e: unknown) => {
         console.error('No se pudo revisar el vencimiento de los certificados:', mensajeDe(e));
       });
     };

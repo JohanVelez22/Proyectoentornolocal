@@ -272,6 +272,8 @@ export const r21De: TextosR21 = {
     sinGuardados: 'Noch keine Let’s Encrypt-Zertifikate.',
     caducado: 'Abgelaufen',
     renovarPronto: 'Bald erneuern',
+    vencePronto: (dias: number) =>
+      `Läuft in ${dias} ${dias === 1 ? 'Tag' : 'Tagen'} ab — jetzt erneuern`,
     borrarConfirma:
       'Die gespeicherte Kopie dieses Zertifikats löschen? Das betrifft weder Ihre Domain noch Let’s Encrypt; es entfernt nur die Kopie auf diesem Computer.',
     claveNota:

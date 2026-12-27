@@ -269,6 +269,7 @@ export const r21Es = {
     caducaEn: (dias: number) => `Caduca en ${dias} ${dias === 1 ? 'día' : 'días'}`,
     caducado: 'Caducado',
     renovarPronto: 'Conviene renovar',
+    vencePronto: (dias: number) => `Vence en ${dias} ${dias === 1 ? 'día' : 'días'} — renueve ya`,
     borrarConfirma:
       '¿Borrar la copia guardada de este certificado? No afecta a su dominio ni a Let’s Encrypt; solo quita la copia de este equipo.',
     claveNota: 'La clave privada del certificado se guarda en este equipo y nunca sale de él.',

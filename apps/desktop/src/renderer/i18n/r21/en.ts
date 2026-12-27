@@ -266,6 +266,7 @@ export const r21En: TextosR21 = {
     sinGuardados: 'No Let’s Encrypt certificates yet.',
     caducado: 'Expired',
     renovarPronto: 'Renew soon',
+    vencePronto: (dias: number) => `Expires in ${dias} ${dias === 1 ? 'day' : 'days'} — renew now`,
     borrarConfirma:
       'Delete the saved copy of this certificate? It doesn’t affect your domain or Let’s Encrypt; it only removes the copy on this computer.',
     claveNota: 'The certificate’s private key is stored on this computer and never leaves it.',

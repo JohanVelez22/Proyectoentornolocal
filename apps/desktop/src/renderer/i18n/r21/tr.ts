@@ -265,6 +265,7 @@ export const r21Tr: TextosR21 = {
     sinGuardados: 'Henüz Let’s Encrypt sertifikası yok.',
     caducado: 'Süresi doldu',
     renovarPronto: 'Yakında yenileyin',
+    vencePronto: (dias: number) => `${dias} gün içinde doluyor — şimdi yenileyin`,
     borrarConfirma:
       'Bu sertifikanın kayıtlı kopyası silinsin mi? Alan adınızı veya Let’s Encrypt’i etkilemez; yalnızca bu bilgisayardaki kopyayı kaldırır.',
     claveNota: 'Sertifikanın özel anahtarı bu bilgisayarda saklanır ve asla dışarı çıkmaz.',

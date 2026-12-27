@@ -273,6 +273,8 @@ export const r21Fr: TextosR21 = {
     sinGuardados: 'Aucun certificat Let’s Encrypt pour l’instant.',
     caducado: 'Expiré',
     renovarPronto: 'À renouveler bientôt',
+    vencePronto: (dias: number) =>
+      `Expire dans ${dias} ${dias === 1 ? 'jour' : 'jours'} — renouvelez maintenant`,
     borrarConfirma:
       'Supprimer la copie enregistrée de ce certificat ? Cela n’affecte ni votre domaine ni Let’s Encrypt ; cela retire seulement la copie de cet ordinateur.',
     claveNota: 'La clé privée du certificat est conservée sur cet ordinateur et n’en sort jamais.',

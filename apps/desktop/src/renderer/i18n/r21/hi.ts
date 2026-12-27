@@ -262,6 +262,7 @@ export const r21Hi: TextosR21 = {
     sinGuardados: 'अभी तक कोई Let’s Encrypt प्रमाणपत्र नहीं।',
     caducado: 'समाप्त',
     renovarPronto: 'जल्द नवीनीकरण करें',
+    vencePronto: (dias: number) => `${dias} दिनों में समाप्त — अभी नवीनीकृत करें`,
     borrarConfirma:
       'इस प्रमाणपत्र की सहेजी प्रति हटाएँ? यह आपके डोमेन या Let’s Encrypt को प्रभावित नहीं करता; केवल इस कंप्यूटर की प्रति हटाता है।',
     claveNota: 'प्रमाणपत्र की निजी कुंजी इसी कंप्यूटर पर रहती है और कभी बाहर नहीं जाती।',

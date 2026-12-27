@@ -268,6 +268,7 @@ export const r21Ja: TextosR21 = {
     sinGuardados: 'Let’s Encrypt の証明書はまだありません。',
     caducado: '期限切れ',
     renovarPronto: 'まもなく更新',
+    vencePronto: (dias: number) => `あと ${dias} 日で失効 — 今すぐ更新`,
     borrarConfirma:
       'この証明書の保存コピーを削除しますか？ ドメインや Let’s Encrypt には影響せず、このパソコンのコピーを消すだけです。',
     claveNota: '証明書の秘密鍵はこのパソコンに保存され、外に出ることはありません。',
