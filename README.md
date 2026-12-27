@@ -49,6 +49,7 @@ Se tomaron como referencia varias herramientas actuales y se construyó una apli
 
 - Dominios `.test` para cada sitio, con el archivo `hosts` administrado solo en su propio bloque.
 - Autoridad de certificados propia: se instala en el almacén del usuario, sin pedir administrador, y Chrome y Edge confían de inmediato. Cada sitio tiene sus interruptores **HTTPS** y **Redirigir a HTTPS**.
+- **Subdominios comodín** `*.sitio.test` configurados desde el propio proyecto y, para un dominio de internet propio, un certificado **comodín real de Let’s Encrypt** por el camino manual (reto DNS), sin dar las claves de su proveedor de DNS; los certificados guardados avisan de su vencimiento.
 - Editor del vhost de Nginx con prueba previa (`nginx -t`) y vuelta atrás si algo falla.
 
 ### Túneles y compartir
@@ -56,6 +57,7 @@ Se tomaron como referencia varias herramientas actuales y se construyó una apli
 - Un interruptor por sitio lo publica con un túnel (Cloudflare, ngrok y otros), siempre tras confirmar que quedará público.
 - **Red local** con código QR para abrir el sitio desde el móvil.
 - Compartir una carpeta o un archivo suelto por un enlace temporal, de solo lectura.
+- **Túnel VPN con WireGuard** asistido: cree o importe un túnel y actívelo como servicio de Windows; la clave privada se genera en el equipo y nunca sale de él.
 
 ### IA local y en la nube, con Zen-Pas
 
@@ -78,6 +80,8 @@ Se tomaron como referencia varias herramientas actuales y se construyó una apli
 - **Crear imágenes:** genere imágenes con IA desde la herramienta o desde el Chat (Gemini, OpenAI, Stable Diffusion o ComfyUI en su equipo, u Ollama), con galería, historial y la clave guardada cifrada.
 - **Crear scripts:** .ps1, .bat y .cmd para Windows, .sh para Linux y .command para macOS, desde plantillas (propias o incluidas) o escritos por la IA, con una consola de prueba que simula lo que harían sin ejecutar nada; en Windows los convierte en un .exe con su icono.
 - **Revisar archivo:** arrastre un archivo y sepa si está limpio, es sospechoso o es malicioso, con el antivirus del equipo, VirusTotal (solo se envía la huella) y señales de engaño como «factura.pdf.exe».
+- **Conexión remota:** entre a sus servidores por SSH (terminal en pestañas y transferencia de archivos en dos paneles) o por Escritorio remoto en Windows; el panel local abre además carpetas de red `\\servidor\recurso`, con el acceso que concede Windows y sin que la aplicación vea su contraseña.
+- **Optimizar Windows:** ajustes reversibles de privacidad, apariencia, servicios y energía, con punto de restauración y nada aplicado sin confirmar; nunca toca la seguridad del sistema (Defender, Firewall, UAC, Windows Update…).
 - **Herramientas** sin conexión: editor de código, buscador, comparador, expresiones regulares, JSON, Markdown, cliente HTTP y WebSocket, puertos y procesos, certificados, terminal remota, editor de PDF, conversor de documentos, texto a voz, captura de pantalla, uso del disco y más.
 - **Doctor:** revisa puertos ocupados, certificados, el archivo `hosts`, el PATH, el antivirus y el cortafuegos, y propone reparaciones guiadas que solo corren con su confirmación.
 - **Registros** en vivo de Nginx, PHP, servicios, sitios y procesos; **Depuración** de `dump()` y `dd()`; avisos en la campana y notificaciones del sistema.

@@ -83,6 +83,20 @@ está pensado para que alguien que empieza pueda usarlo sin pelear con archivos 
 
 - **Compartir:** túneles para enseñar su sitio por internet, o la red local con un código QR para el móvil.
 
+- **Dominios y certificados:** cada sitio tiene su `.test` con HTTPS de una autoridad local, y **subdominios
+  comodín** `*.sitio.test`. Para un dominio de internet propio, pida un certificado **comodín real de Let’s
+  Encrypt** por el camino manual (un registro DNS que usted crea), sin dar las claves de su proveedor de DNS;
+  los certificados guardados avisan de su vencimiento.
+
+- **Conexión remota:** entre a sus servidores con su IP, usuario y contraseña. En Linux o un VPS, una terminal
+  **SSH** en pestañas y, al lado, sus archivos en dos paneles para subir, bajar, renombrar y borrar; en Windows,
+  el **Escritorio remoto** con todo ya escrito. El panel de su equipo abre además **carpetas de red**
+  `\\servidor\recurso`: el acceso lo concede Windows y la aplicación **nunca ve ni guarda su contraseña**.
+
+- **Túnel VPN con WireGuard:** cree o importe un túnel y actívelo como servicio de Windows, para entrar a una
+  red privada o unir equipos sin exponer nada a internet. La clave privada se genera en el equipo y nunca sale
+  de él; si WireGuard no está, se instala de forma verificada.
+
 - **Desde el teléfono:** avisos y órdenes por Telegram o WhatsApp, también con notas de voz: ver el estado,
   recibir una captura, abrir el enlace público de un proyecto o consultar sus cambios de Git. Solo responde a
   usted, y lo delicado pide un PIN.
@@ -111,12 +125,16 @@ está pensado para que alguien que empieza pueda usarlo sin pelear con archivos 
   (que puede importar y exportar) o escritos por la IA. Una consola de prueba simulada muestra lo que haría el
   script sin ejecutar nada. En Windows los convierte en un .exe con su icono.
 
-- **57 herramientas:** editor de código, cliente HTTP, editor de PDF, conversor de documentos, texto a voz,
+- **60 herramientas:** editor de código, cliente HTTP, editor de PDF, conversor de documentos, texto a voz,
   portapapeles con historial cifrado (también imágenes), grabador de voz con ecualizador, grabador de terminal con enlaces de asciinema, captura y grabación de
   pantalla, uso del disco, agenda y más.
 
 - **Doctor:** busca problemas del equipo y de sus proyectos (puertos ocupados, procesos huérfanos,
   certificados, antivirus…) y los corrige él mismo. Nada se cambia sin su confirmación.
+
+- **Optimizar Windows:** ajustes reversibles de privacidad, apariencia, servicios y energía, cada uno explicado.
+  Antes de tocar nada crea un punto de restauración, nada se aplica sin confirmar y «Deshacer» lo revierte. Nunca
+  toca la seguridad del sistema (Defender, Firewall, UAC, Windows Update, BitLocker…).
 
 - **A su gusto:** temas claros y oscuros, temas creados por usted, perfiles de uso (Novato, Intermedio,
   Experto o Personalizado) y 16 idiomas.
