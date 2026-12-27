@@ -5565,6 +5565,7 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'wireguard.instalar': (n) => n.wireguardInstalador.instalar(),
   'wireguard.programaInstalado': (n) => n.wireguardInstalador.programaInstalado(),
   'optimizar.vistaPrevia': (n) => n.optimizacion.vistaPrevia(),
+  'optimizar.pendiente': (n) => n.optimizacion.idsGuardados(),
   'optimizar.aplicar': (n, _s, ids) =>
     n.optimizacion.aplicar(Array.isArray(ids) ? ids.filter((x) => typeof x === 'string') : []),
   'optimizar.deshacer': (n) => n.optimizacion.deshacer(),

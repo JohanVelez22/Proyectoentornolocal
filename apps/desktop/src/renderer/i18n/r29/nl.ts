@@ -1,0 +1,100 @@
+/** Textos de «Optimizar Windows» (R29) en neerlandés. */
+import type { TextosR29 } from './es';
+
+export const r29Nl: TextosR29 = {
+  optimizar: {
+    titulo: 'Windows optimaliseren',
+    intro:
+      'OMKEERBARE instellingen voor een lichtere en privacyvriendelijkere Windows, bedoeld voor een ontwikkelcomputer. Voordat er iets wordt toegepast, wordt de vorige toestand opgeslagen en krijgt u een voorbeeld te zien; met “Ongedaan maken” herstelt u die.',
+    noWindows: 'Dit hulpmiddel is alleen voor Windows.',
+
+    guiaTitulo: 'Hoe het werkt en wat NIET wordt aangeraakt',
+    guia1:
+      'Kies de gewenste instellingen en klik op “Toepassen”: WolfCore Dev slaat eerst de vorige toestand op en vraagt u om een bevestiging waarin alles wordt OPGESOMD wat gaat veranderen.',
+    guia2:
+      'Voor de instellingen voor privacy en uiterlijk zijn geen beheerdersrechten nodig. Voor die van services en energie wel: ze worden allemaal samen toegepast met ÉÉN beheerdersprompt.',
+    guia3:
+      '“Ongedaan maken” herstelt precies de toestand van vóór de laatste keer dat u iets toepaste (oorspronkelijke waarde en type, of wat niet bestond wordt verwijderd).',
+    guia4:
+      'Wijzigingen in uiterlijk en privacy zijn pas volledig zichtbaar nadat u Verkenner opnieuw hebt gestart of u hebt afgemeld. U kunt de knop “Verkenner opnieuw starten” gebruiken wanneer u wilt.',
+    guia5:
+      'De beveiliging wordt NOOIT aangeraakt: niet Defender, de Firewall, Gebruikersaccountbeheer (UAC), Windows Update, SmartScreen, kernisolatie, BitLocker of het bestand “hosts”.',
+
+    cargando: 'De huidige toestand wordt gelezen…',
+    catPrivacidad: 'Privacy',
+    catVisual: 'Visuele prestaties',
+    catServicios: 'Overbodige services',
+    catEnergia: 'Energie',
+
+    sinAdmin: 'Zonder beheerder',
+    necesitaAdmin: 'Vraagt om beheerder',
+    yaAplicado: 'Al toegepast',
+    noDisponible: 'Niet beschikbaar op deze computer',
+
+    seleccionarTodo: 'Alles selecteren',
+    seleccionarMinimo: 'Alleen het minimum',
+    limpiar: 'Selectie wissen',
+    aplicar: 'Geselecteerde toepassen',
+    deshacer: 'Laatste wijziging ongedaan maken',
+    reiniciarExplorador: 'Verkenner opnieuw starten',
+
+    reversibleNota:
+      'Alles is omkeerbaar: de vorige toestand wordt opgeslagen en “Ongedaan maken” herstelt die. Er wordt niets toegepast zonder uw bevestiging.',
+    reinicioNota:
+      'Sommige wijzigingen in het uiterlijk zijn pas volledig zichtbaar nadat u Verkenner opnieuw hebt gestart of u hebt afgemeld.',
+    nadaSeleccionado: 'Kies ten minste één instelling.',
+    aplicadoOk: 'Instellingen toegepast.',
+    deshechoOk: 'De vorige toestand is hersteld.',
+    exploradorOk: 'Verkenner is opnieuw gestart.',
+    cancelado: 'Geannuleerd; er is niets gewijzigd.',
+    denegado: 'Er is niet bevestigd, dus er is niets gewijzigd.',
+    error: 'De bewerking kon niet worden voltooid.',
+    ignorados:
+      'Sommige opgeslagen vermeldingen waren niet geldig en zijn ongemoeid gelaten (buiten de lijst is niets gewijzigd).',
+
+    minimoEtiqueta: 'Opgenomen in «Alleen het minimum»',
+    deshacerTitulo: 'Ongedaan maken: dit wordt hersteld',
+    deshacerNada: 'Nog niets om ongedaan te maken.',
+    // Nombre, detalle y riesgo de cada ajuste (por ID).
+    ajPublicidadNombre: 'Reclame-id',
+    ajPublicidadDetalle: 'Schakelt de id uit die apps gebruiken om advertenties te personaliseren.',
+    ajPublicidadRiesgo: 'Geen risico; advertenties worden minder persoonlijk.',
+    ajExperienciasNombre: 'Aangepaste ervaringen',
+    ajExperienciasDetalle:
+      'Schakelt het gebruik van diagnostische gegevens voor persoonlijke tips en advertenties uit. Heeft geen invloed op updates.',
+    ajExperienciasRiesgo: 'Geen risico.',
+    ajRegistroAppsNombre: 'Bijhouden van geopende apps',
+    ajRegistroAppsDetalle:
+      'Houdt niet langer bij welke apps u opent om ze in Start voor te stellen.',
+    ajRegistroAppsRiesgo: 'Geen risico; het menu Start stelt geen recente apps meer voor.',
+    ajContenidoNombre: 'Voorgestelde inhoud en apps',
+    ajContenidoDetalle:
+      'Verwijdert voorgestelde inhoud en gepromote apps uit het menu Start en Instellingen.',
+    ajContenidoRiesgo: 'Geen risico.',
+    ajTransparenciaNombre: 'Transparantie-effecten',
+    ajTransparenciaDetalle:
+      'Verwijdert de transparantie-effecten om de schermopbouw te verlichten.',
+    ajTransparenciaRiesgo: 'Alleen cosmetisch.',
+    ajAnimacionesNombre: 'Animaties',
+    ajAnimacionesDetalle:
+      'Verwijdert de animaties bij het minimaliseren/maximaliseren van vensters en die van de taakbalk.',
+    ajAnimacionesRiesgo: 'Alleen cosmetisch; de interface voelt sneller aan.',
+    ajXboxNombre: 'Xbox-services',
+    ajXboxDetalle:
+      'Zet de Xbox-services op “Handmatig”, omdat een ontwikkelomgeving ze niet op de achtergrond nodig heeft.',
+    ajXboxRiesgo: 'Geen risico: als u Xbox of de Game Bar gebruikt, starten ze wanneer nodig.',
+    ajMapasNombre: 'Kaarten downloaden',
+    ajMapasDetalle: 'Zet de service voor het downloaden van offlinekaarten op “Handmatig”.',
+    ajMapasRiesgo: 'Geen risico als u geen offlinekaarten gebruikt.',
+    ajEnergiaNombre: 'Energiebeheerschema “Hoge prestaties”',
+    ajEnergiaDetalle:
+      'Activeert het energiebeheerschema “Hoge prestaties” om vertraging bij compilaties en services te voorkomen.',
+    ajEnergiaRiesgo:
+      'Op een laptop verbruikt dit meer accu; u kunt terugkeren naar het vorige schema.',
+  },
+  ficha: {
+    nombre: 'Windows optimaliseren',
+    descripcion:
+      'Omkeerbare instellingen voor privacy, prestaties en services, met “Ongedaan maken”.',
+  },
+};

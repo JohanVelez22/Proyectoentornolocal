@@ -1,0 +1,99 @@
+/** Textos de «Optimizar Windows» (R29) en indonesio. */
+import type { TextosR29 } from './es';
+
+export const r29Id: TextosR29 = {
+  optimizar: {
+    titulo: 'Optimalkan Windows',
+    intro:
+      'Pengaturan yang DAPAT DIKEMBALIKAN agar Windows lebih ringan dan lebih privat, dirancang untuk komputer pengembangan. Sebelum apa pun diterapkan, keadaan sebelumnya disimpan dan Anda ditampilkan pratinjau; “Urungkan” memulihkannya.',
+    noWindows: 'Alat ini hanya untuk Windows.',
+
+    guiaTitulo: 'Cara kerjanya dan apa yang TIDAK disentuh',
+    guia1:
+      'Pilih pengaturan yang Anda inginkan dan tekan “Terapkan”: WolfCore Dev terlebih dahulu menyimpan keadaan sebelumnya dan meminta konfirmasi yang MENCANTUMKAN semua yang akan diubah.',
+    guia2:
+      'Pengaturan privasi dan tampilan tidak memerlukan izin administrator. Pengaturan layanan dan daya memerlukannya: semuanya diterapkan sekaligus dengan SATU permintaan administrator.',
+    guia3:
+      '“Urungkan” memulihkan persis keadaan yang ada sebelum terakhir kali Anda menerapkan (nilai dan tipe asli, atau yang sebelumnya tidak ada akan dihapus).',
+    guia4:
+      'Perubahan tampilan dan privasi terlihat sepenuhnya setelah memulai ulang Explorer atau keluar dari sesi. Anda dapat menggunakan tombol “Mulai ulang Explorer” kapan saja.',
+    guia5:
+      'TIDAK PERNAH menyentuh keamanan: tidak Defender, Firewall, Kontrol Akun Pengguna (UAC), Windows Update, SmartScreen, isolasi inti, BitLocker, maupun berkas “hosts”.',
+
+    cargando: 'Membaca keadaan saat ini…',
+    catPrivacidad: 'Privasi',
+    catVisual: 'Performa visual',
+    catServicios: 'Layanan yang tidak perlu',
+    catEnergia: 'Daya',
+
+    sinAdmin: 'Tanpa administrator',
+    necesitaAdmin: 'Memerlukan administrator',
+    yaAplicado: 'Sudah diterapkan',
+    noDisponible: 'Tidak tersedia di komputer ini',
+
+    seleccionarTodo: 'Pilih semua',
+    seleccionarMinimo: 'Hanya yang minimum',
+    limpiar: 'Hapus pilihan',
+    aplicar: 'Terapkan yang dipilih',
+    deshacer: 'Urungkan perubahan terakhir',
+    reiniciarExplorador: 'Mulai ulang Explorer',
+
+    reversibleNota:
+      'Semuanya dapat dikembalikan: keadaan sebelumnya disimpan dan “Urungkan” memulihkannya. Tidak ada yang diterapkan tanpa konfirmasi Anda.',
+    reinicioNota:
+      'Beberapa perubahan tampilan terlihat sepenuhnya setelah memulai ulang Explorer atau keluar dari sesi.',
+    nadaSeleccionado: 'Pilih setidaknya satu pengaturan.',
+    aplicadoOk: 'Pengaturan diterapkan.',
+    deshechoOk: 'Keadaan sebelumnya telah dipulihkan.',
+    exploradorOk: 'Explorer telah dimulai ulang.',
+    cancelado: 'Dibatalkan; tidak ada yang diubah.',
+    denegado: 'Tidak dikonfirmasi, sehingga tidak ada yang diubah.',
+    error: 'Operasi tidak dapat diselesaikan.',
+    ignorados:
+      'Beberapa entri tersimpan tidak valid dan dibiarkan apa adanya (tidak ada yang diubah di luar daftar).',
+
+    minimoEtiqueta: 'Termasuk dalam «Hanya yang minimum»',
+    deshacerTitulo: 'Urungkan: ini akan dipulihkan',
+    deshacerNada: 'Belum ada yang bisa diurungkan.',
+    // Nombre, detalle y riesgo de cada ajuste (por ID).
+    ajPublicidadNombre: 'ID iklan',
+    ajPublicidadDetalle: 'Mematikan pengenal yang digunakan aplikasi untuk mempersonalisasi iklan.',
+    ajPublicidadRiesgo: 'Tanpa risiko; iklan akan kurang dipersonalisasi.',
+    ajExperienciasNombre: 'Pengalaman yang disesuaikan',
+    ajExperienciasDetalle:
+      'Mematikan penggunaan data diagnostik untuk mempersonalisasi tips dan iklan. Tidak memengaruhi pembaruan.',
+    ajExperienciasRiesgo: 'Tanpa risiko.',
+    ajRegistroAppsNombre: 'Pelacakan aplikasi yang dibuka',
+    ajRegistroAppsDetalle:
+      'Berhenti mencatat aplikasi yang Anda buka untuk disarankan di menu Mulai.',
+    ajRegistroAppsRiesgo: 'Tanpa risiko; menu Mulai tidak lagi menyarankan aplikasi terbaru.',
+    ajContenidoNombre: 'Konten dan aplikasi yang disarankan',
+    ajContenidoDetalle:
+      'Menghapus konten yang disarankan dan aplikasi yang dipromosikan dari menu Mulai dan Pengaturan.',
+    ajContenidoRiesgo: 'Tanpa risiko.',
+    ajTransparenciaNombre: 'Efek transparansi',
+    ajTransparenciaDetalle: 'Menghilangkan efek transparansi untuk meringankan komposisi tampilan.',
+    ajTransparenciaRiesgo: 'Hanya estetika.',
+    ajAnimacionesNombre: 'Animasi',
+    ajAnimacionesDetalle:
+      'Menghilangkan animasi saat meminimalkan/memaksimalkan jendela dan animasi bilah tugas.',
+    ajAnimacionesRiesgo: 'Hanya estetika; antarmuka terasa lebih cepat.',
+    ajXboxNombre: 'Layanan Xbox',
+    ajXboxDetalle:
+      'Mengatur layanan Xbox ke “Manual”, karena lingkungan pengembangan tidak membutuhkannya di latar belakang.',
+    ajXboxRiesgo:
+      'Tanpa risiko: jika Anda memakai Xbox atau Game Bar, layanan dimulai saat diperlukan.',
+    ajMapasNombre: 'Pengunduhan peta',
+    ajMapasDetalle: 'Mengatur layanan pengunduhan peta offline ke “Manual”.',
+    ajMapasRiesgo: 'Tanpa risiko jika Anda tidak memakai peta offline.',
+    ajEnergiaNombre: 'Paket “Kinerja tinggi”',
+    ajEnergiaDetalle:
+      'Mengaktifkan paket daya “Kinerja tinggi” agar kompilasi dan layanan tidak diperlambat.',
+    ajEnergiaRiesgo: 'Pada laptop, baterai lebih boros; Anda dapat kembali ke paket sebelumnya.',
+  },
+  ficha: {
+    nombre: 'Optimalkan Windows',
+    descripcion:
+      'Pengaturan privasi, performa, dan layanan yang dapat dikembalikan, dengan “Urungkan”.',
+  },
+};

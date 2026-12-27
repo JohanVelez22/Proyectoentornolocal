@@ -1,0 +1,102 @@
+/** Textos de «Optimizar Windows» (R29) en francés. */
+import type { TextosR29 } from './es';
+
+export const r29Fr: TextosR29 = {
+  optimizar: {
+    titulo: 'Optimiser Windows',
+    intro:
+      'Des réglages RÉVERSIBLES pour un Windows plus léger et plus respectueux de la vie privée, pensés pour un poste de développement. Avant toute application, l’état précédent est enregistré et un aperçu vous est présenté ; « Annuler » le restaure.',
+    noWindows: 'Cet outil est réservé à Windows.',
+
+    guiaTitulo: 'Comment cela fonctionne et ce qui n’est PAS modifié',
+    guia1:
+      'Choisissez les réglages souhaités et cliquez sur « Appliquer » : WolfCore Dev enregistre d’abord l’état précédent et vous demande une confirmation qui ÉNUMÈRE tout ce qui va changer.',
+    guia2:
+      'Les réglages de confidentialité et d’apparence ne demandent pas d’autorisation d’administrateur. Ceux des services et de l’alimentation, si : ils sont tous appliqués ensemble avec UNE seule demande d’administrateur.',
+    guia3:
+      '« Annuler » restaure exactement l’état qui existait avant votre dernière application (valeur et type d’origine, ou suppression de ce qui n’existait pas).',
+    guia4:
+      'Les changements d’apparence et de confidentialité sont pleinement visibles après le redémarrage de l’Explorateur ou la fermeture de session. Vous pouvez utiliser le bouton « Redémarrer l’Explorateur » quand vous le souhaitez.',
+    guia5:
+      'La sécurité n’est JAMAIS modifiée : ni Defender, ni le Firewall, ni le Contrôle de compte d’utilisateur (UAC), ni Windows Update, ni SmartScreen, ni l’isolation du noyau, ni BitLocker, ni le fichier « hosts ».',
+
+    cargando: 'Lecture de l’état actuel…',
+    catPrivacidad: 'Confidentialité',
+    catVisual: 'Performances visuelles',
+    catServicios: 'Services non essentiels',
+    catEnergia: 'Alimentation',
+
+    sinAdmin: 'Sans administrateur',
+    necesitaAdmin: 'Demande un administrateur',
+    yaAplicado: 'Déjà appliqué',
+    noDisponible: 'Non disponible sur cet ordinateur',
+
+    seleccionarTodo: 'Tout sélectionner',
+    seleccionarMinimo: 'Le strict minimum',
+    limpiar: 'Effacer la sélection',
+    aplicar: 'Appliquer la sélection',
+    deshacer: 'Annuler le dernier changement',
+    reiniciarExplorador: 'Redémarrer l’Explorateur',
+
+    reversibleNota:
+      'Tout est réversible : l’état précédent est enregistré et « Annuler » le restaure. Rien n’est appliqué sans votre confirmation.',
+    reinicioNota:
+      'Certains changements d’apparence sont pleinement visibles après le redémarrage de l’Explorateur ou la fermeture de session.',
+    nadaSeleccionado: 'Choisissez au moins un réglage.',
+    aplicadoOk: 'Réglages appliqués.',
+    deshechoOk: 'L’état précédent a été restauré.',
+    exploradorOk: 'Explorateur redémarré.',
+    cancelado: 'Annulé ; rien n’a été modifié.',
+    denegado: 'Aucune confirmation n’a été donnée, rien n’a donc été modifié.',
+    error: 'L’opération n’a pas pu être effectuée.',
+    ignorados:
+      'Certaines entrées enregistrées n’étaient pas valides et ont été laissées telles quelles (rien n’a été modifié en dehors de la liste).',
+
+    minimoEtiqueta: 'Inclus dans « Le minimum seulement »',
+    deshacerTitulo: 'Annuler : ceci sera rétabli',
+    deshacerNada: 'Rien à annuler pour l’instant.',
+    // Nombre, detalle y riesgo de cada ajuste (por ID).
+    ajPublicidadNombre: 'Identifiant de publicité',
+    ajPublicidadDetalle:
+      'Désactive l’identifiant que les applications utilisent pour personnaliser les publicités.',
+    ajPublicidadRiesgo: 'Sans risque ; les publicités seront moins personnalisées.',
+    ajExperienciasNombre: 'Expériences personnalisées',
+    ajExperienciasDetalle:
+      'Désactive l’utilisation des données de diagnostic pour personnaliser les conseils et les publicités. Les mises à jour ne sont pas concernées.',
+    ajExperienciasRiesgo: 'Sans risque.',
+    ajRegistroAppsNombre: 'Suivi des applications ouvertes',
+    ajRegistroAppsDetalle:
+      'Cesse d’enregistrer les applications que vous ouvrez pour les proposer dans le menu Démarrer.',
+    ajRegistroAppsRiesgo:
+      'Sans risque ; le menu Démarrer ne suggère plus les applications récentes.',
+    ajContenidoNombre: 'Contenu et applications suggérés',
+    ajContenidoDetalle:
+      'Supprime le contenu suggéré et les applications mises en avant dans le menu Démarrer et les Paramètres.',
+    ajContenidoRiesgo: 'Sans risque.',
+    ajTransparenciaNombre: 'Effets de transparence',
+    ajTransparenciaDetalle: 'Supprime les effets de transparence pour alléger la composition.',
+    ajTransparenciaRiesgo: 'Purement esthétique.',
+    ajAnimacionesNombre: 'Animations',
+    ajAnimacionesDetalle:
+      'Supprime les animations lors de la réduction/l’agrandissement des fenêtres et celles de la barre des tâches.',
+    ajAnimacionesRiesgo: 'Purement esthétique ; l’interface paraît plus rapide.',
+    ajXboxNombre: 'Services Xbox',
+    ajXboxDetalle:
+      'Passe en « Manuel » les services Xbox, dont un environnement de développement n’a pas besoin en arrière-plan.',
+    ajXboxRiesgo:
+      'Sans risque : si vous utilisez Xbox ou la Game Bar, ils démarrent quand c’est nécessaire.',
+    ajMapasNombre: 'Téléchargement de cartes',
+    ajMapasDetalle: 'Passe en « Manuel » le service de téléchargement des cartes hors connexion.',
+    ajMapasRiesgo: 'Sans risque si vous n’utilisez pas de cartes hors connexion.',
+    ajEnergiaNombre: 'Mode « Performances élevées »',
+    ajEnergiaDetalle:
+      'Active le mode de gestion de l’alimentation « Performances élevées » pour éviter le bridage lors des compilations et dans les services.',
+    ajEnergiaRiesgo:
+      'Sur un ordinateur portable, la batterie se décharge plus vite ; il est possible de revenir au mode précédent.',
+  },
+  ficha: {
+    nombre: 'Optimiser Windows',
+    descripcion:
+      'Réglages réversibles de confidentialité, de performances et de services, avec « Annuler ».',
+  },
+};

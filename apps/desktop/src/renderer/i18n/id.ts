@@ -11,6 +11,7 @@ import { r25Id } from './r25';
 import { r26Id } from './r26';
 import { r27Id } from './r27';
 import { r28Id } from './r28';
+import { r29Id } from './r29';
 import { p12Id } from './p12/id';
 
 const plural = (n: number, texto: string): string => `${n} ${texto}`;
@@ -23,6 +24,7 @@ export const id: TextosParciales = {
   r26: r26Id,
   r27: r27Id,
   r28: r28Id,
+  r29: r29Id,
   app: {
     nombre: 'WolfCore Dev',
     /** Desplegable con búsqueda: nada coincide con lo escrito. */
@@ -3628,6 +3630,7 @@ export const id: TextosParciales = {
         descripcion: 'Terbitkan dengan CA WolfCore Dev untuk nama apa pun.',
       },
       wireguard: r28Id.ficha,
+      optimizarWindows: r29Id.ficha,
       cripto: {
         nombre: 'Kripto',
         descripcion: 'Hash, base64, URL, UUID, kata sandi, dan JWT.',

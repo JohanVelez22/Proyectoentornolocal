@@ -4938,6 +4938,8 @@ export interface ApiEntorno {
   optimizar: {
     /** Vista previa: estado actual de cada ajuste (ya aplicado, no disponible…). Solo lectura. */
     vistaPrevia(): Promise<FilaVistaPrevia[]>;
+    /** IDs del último estado guardado (lo que «Deshacer» restauraría), para listarlos y confirmar. */
+    pendiente(): Promise<string[]>;
     /** Aplica los ajustes elegidos por ID. Guarda el estado previo y pide confirmación nativa. */
     aplicar(ids: string[]): Promise<ResultadoOptimizacion>;
     /** Deshace el último «Aplicar», restaurando el estado previo guardado. */
@@ -6418,6 +6420,7 @@ export const RUTAS_IPC = [
   'wireguard.instalar',
   'wireguard.programaInstalado',
   'optimizar.vistaPrevia',
+  'optimizar.pendiente',
   'optimizar.aplicar',
   'optimizar.deshacer',
   'optimizar.reiniciarExplorador',

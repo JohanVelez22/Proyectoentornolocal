@@ -115,6 +115,9 @@ const componentes: Record<Clave, Component> = {
   bom: defineAsyncComponent(() => import('../componentes/herramientas/Bom.vue')),
   certificados: defineAsyncComponent(() => import('../componentes/herramientas/Certificados.vue')),
   wireguard: defineAsyncComponent(() => import('../componentes/herramientas/WireGuard.vue')),
+  optimizarWindows: defineAsyncComponent(
+    () => import('../componentes/herramientas/OptimizarWindows.vue'),
+  ),
   cripto: defineAsyncComponent(() => import('../componentes/herramientas/Cripto.vue')),
   markdown: defineAsyncComponent(() => import('../componentes/herramientas/Markdown.vue')),
   entorno: defineAsyncComponent(() => import('../componentes/herramientas/Entorno.vue')),

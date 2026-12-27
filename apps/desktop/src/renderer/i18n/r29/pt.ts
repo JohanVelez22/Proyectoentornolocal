@@ -1,0 +1,98 @@
+/** Textos de «Optimizar Windows» (R29) en portugués. */
+import type { TextosR29 } from './es';
+
+export const r29Pt: TextosR29 = {
+  optimizar: {
+    titulo: 'Otimizar o Windows',
+    intro:
+      'Ajustes REVERSÍVEIS para um Windows mais leve e privado, pensados para um computador de desenvolvimento. Antes de aplicar qualquer coisa, o estado anterior é guardado e é-lhe mostrada uma pré-visualização; «Anular» restaura-o.',
+    noWindows: 'Esta ferramenta é apenas para Windows.',
+
+    guiaTitulo: 'Como funciona e o que NÃO altera',
+    guia1:
+      'Escolha os ajustes que pretende e prima «Aplicar»: o WolfCore Dev guarda primeiro o estado anterior e pede-lhe uma confirmação que LISTA tudo o que vai ser alterado.',
+    guia2:
+      'Os ajustes de privacidade e de aspeto não pedem permissão de administrador. Os de serviços e energia sim: são aplicados todos em conjunto com UM só pedido de administrador.',
+    guia3:
+      '«Anular» restaura exatamente o estado que existia antes da última vez que aplicou (valor e tipo originais, ou é eliminado o que não existia).',
+    guia4:
+      'As alterações de aspeto e privacidade ficam totalmente visíveis depois de reiniciar o Explorador ou terminar sessão. Pode usar o botão «Reiniciar o Explorador» quando quiser.',
+    guia5:
+      'NUNCA altera a segurança: nem o Defender, nem o Firewall, nem o Controlo de Conta de Utilizador (UAC), nem o Windows Update, nem o SmartScreen, nem o isolamento de núcleo, nem o BitLocker, nem o ficheiro «hosts».',
+
+    cargando: 'A ler o estado atual…',
+    catPrivacidad: 'Privacidade',
+    catVisual: 'Desempenho visual',
+    catServicios: 'Serviços dispensáveis',
+    catEnergia: 'Energia',
+
+    sinAdmin: 'Sem administrador',
+    necesitaAdmin: 'Pede administrador',
+    yaAplicado: 'Já aplicado',
+    noDisponible: 'Não disponível neste computador',
+
+    seleccionarTodo: 'Selecionar tudo',
+    seleccionarMinimo: 'Apenas o mínimo',
+    limpiar: 'Limpar seleção',
+    aplicar: 'Aplicar selecionados',
+    deshacer: 'Anular a última alteração',
+    reiniciarExplorador: 'Reiniciar o Explorador',
+
+    reversibleNota:
+      'Tudo é reversível: o estado anterior é guardado e «Anular» restaura-o. Nada é aplicado sem a sua confirmação.',
+    reinicioNota:
+      'Algumas alterações de aspeto ficam totalmente visíveis depois de reiniciar o Explorador ou terminar sessão.',
+    nadaSeleccionado: 'Escolha pelo menos um ajuste.',
+    aplicadoOk: 'Ajustes aplicados.',
+    deshechoOk: 'O estado anterior foi restaurado.',
+    exploradorOk: 'Explorador reiniciado.',
+    cancelado: 'Cancelado; nada foi alterado.',
+    denegado: 'Não houve confirmação, por isso nada foi alterado.',
+    error: 'Não foi possível concluir a operação.',
+    ignorados:
+      'Algumas entradas guardadas não eram válidas e foram deixadas intactas (nada fora da lista foi alterado).',
+
+    minimoEtiqueta: 'Incluído em «Apenas o mínimo»',
+    deshacerTitulo: 'Desfazer: isto será restaurado',
+    deshacerNada: 'Ainda não há nada para desfazer.',
+    // Nombre, detalle y riesgo de cada ajuste (por ID).
+    ajPublicidadNombre: 'ID de publicidade',
+    ajPublicidadDetalle:
+      'Desliga o identificador que as aplicações usam para personalizar anúncios.',
+    ajPublicidadRiesgo: 'Sem risco; os anúncios serão menos personalizados.',
+    ajExperienciasNombre: 'Experiências personalizadas',
+    ajExperienciasDetalle:
+      'Desliga a utilização de dados de diagnóstico para personalizar sugestões e anúncios. Não afeta as atualizações.',
+    ajExperienciasRiesgo: 'Sem risco.',
+    ajRegistroAppsNombre: 'Registo de aplicações abertas',
+    ajRegistroAppsDetalle:
+      'Deixa de registar as aplicações que abre para as propor no menu Iniciar.',
+    ajRegistroAppsRiesgo: 'Sem risco; o menu Iniciar deixa de sugerir aplicações recentes.',
+    ajContenidoNombre: 'Conteúdo e aplicações sugeridas',
+    ajContenidoDetalle:
+      'Remove o conteúdo sugerido e as aplicações promovidas do menu Iniciar e das Definições.',
+    ajContenidoRiesgo: 'Sem risco.',
+    ajTransparenciaNombre: 'Transparências',
+    ajTransparenciaDetalle: 'Remove os efeitos de transparência para aligeirar a composição.',
+    ajTransparenciaRiesgo: 'Apenas estético.',
+    ajAnimacionesNombre: 'Animações',
+    ajAnimacionesDetalle:
+      'Remove as animações ao minimizar/maximizar janelas e as da barra de tarefas.',
+    ajAnimacionesRiesgo: 'Apenas estético; a interface parece mais rápida.',
+    ajXboxNombre: 'Serviços Xbox',
+    ajXboxDetalle:
+      'Coloca em «Manual» os serviços Xbox, de que um ambiente de desenvolvimento não precisa em segundo plano.',
+    ajXboxRiesgo: 'Sem risco: se usar a Xbox ou a Game Bar, são iniciados quando necessário.',
+    ajMapasNombre: 'Transferência de mapas',
+    ajMapasDetalle: 'Coloca em «Manual» o serviço de transferência de mapas offline.',
+    ajMapasRiesgo: 'Sem risco se não usar mapas offline.',
+    ajEnergiaNombre: 'Plano «Alto desempenho»',
+    ajEnergiaDetalle:
+      'Ativa o plano de energia «Alto desempenho» para evitar a limitação em compilações e serviços.',
+    ajEnergiaRiesgo: 'Num portátil gasta mais bateria; é possível voltar ao plano anterior.',
+  },
+  ficha: {
+    nombre: 'Otimizar o Windows',
+    descripcion: 'Ajustes reversíveis de privacidade, desempenho e serviços, com «Anular».',
+  },
+};

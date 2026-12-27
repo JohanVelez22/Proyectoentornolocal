@@ -622,6 +622,15 @@ export class ServicioOptimizacion {
   }
 
   /** Deshace el último estado guardado: restaura el valor previo (revalidado por ID). */
+  /**
+   * IDs de los ajustes del último estado guardado (lo que «Deshacer» restauraría), para que la
+   * interfaz pueda listarlos y pedir confirmación. Solo IDs de la lista cerrada; ningún dato.
+   */
+  async idsGuardados(): Promise<string[]> {
+    const estado = await this.d.cargarEstadoReciente();
+    return estado ? Object.keys(estado.ajustes) : [];
+  }
+
   async deshacer(): Promise<ResultadoOptimizacion> {
     const estado = await this.d.cargarEstadoReciente();
     if (!estado) {

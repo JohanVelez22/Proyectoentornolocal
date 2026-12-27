@@ -1,0 +1,96 @@
+/** Textos de «Optimizar Windows» (R29) en inglés. */
+import type { TextosR29 } from './es';
+
+export const r29En: TextosR29 = {
+  optimizar: {
+    titulo: 'Optimize Windows',
+    intro:
+      'REVERSIBLE settings for a lighter and more private Windows, designed for a development machine. Before anything is applied, the previous state is saved and you are shown a preview; “Undo” restores it.',
+    noWindows: 'This tool is for Windows only.',
+
+    guiaTitulo: 'How it works and what it does NOT touch',
+    guia1:
+      'Choose the settings you want and click “Apply”: WolfCore Dev first saves the previous state and asks you for a confirmation that LISTS everything that is going to change.',
+    guia2:
+      'Privacy and appearance settings do not require administrator permission. Service and power settings do: they are all applied together with a SINGLE administrator prompt.',
+    guia3:
+      '“Undo” restores exactly the state that existed before the last time you applied (original value and type, or whatever did not exist is deleted).',
+    guia4:
+      'Appearance and privacy changes take full effect after restarting Explorer or signing out. You can use the “Restart Explorer” button whenever you like.',
+    guia5:
+      'It NEVER touches security: not Defender, the Firewall, User Account Control (UAC), Windows Update, SmartScreen, core isolation, BitLocker, or the “hosts” file.',
+
+    cargando: 'Reading the current state…',
+    catPrivacidad: 'Privacy',
+    catVisual: 'Visual performance',
+    catServicios: 'Non-essential services',
+    catEnergia: 'Power',
+
+    sinAdmin: 'No administrator needed',
+    necesitaAdmin: 'Requires administrator',
+    yaAplicado: 'Already applied',
+    noDisponible: 'Not available on this computer',
+
+    seleccionarTodo: 'Select all',
+    seleccionarMinimo: 'Only the minimum',
+    limpiar: 'Clear selection',
+    aplicar: 'Apply selected',
+    deshacer: 'Undo the last change',
+    reiniciarExplorador: 'Restart Explorer',
+
+    reversibleNota:
+      'Everything is reversible: the previous state is saved and “Undo” restores it. Nothing is applied without your confirmation.',
+    reinicioNota:
+      'Some appearance changes take full effect after restarting Explorer or signing out.',
+    nadaSeleccionado: 'Choose at least one setting.',
+    aplicadoOk: 'Settings applied.',
+    deshechoOk: 'The previous state was restored.',
+    exploradorOk: 'Explorer restarted.',
+    cancelado: 'Cancelled; nothing was changed.',
+    denegado: 'It was not confirmed, so nothing was changed.',
+    error: 'The operation could not be completed.',
+    ignorados:
+      'Some saved entries were not valid and were left untouched (nothing outside the list was changed).',
+
+    minimoEtiqueta: 'Included in "Only the minimum"',
+    deshacerTitulo: 'Undo: this will be restored',
+    deshacerNada: 'Nothing to undo yet.',
+    // Nombre, detalle y riesgo de cada ajuste (por ID).
+    ajPublicidadNombre: 'Advertising ID',
+    ajPublicidadDetalle: 'Turns off the identifier that apps use to personalize ads.',
+    ajPublicidadRiesgo: 'No risk; ads will be less personalized.',
+    ajExperienciasNombre: 'Tailored experiences',
+    ajExperienciasDetalle:
+      'Turns off the use of diagnostic data to personalize tips and ads. It does not affect updates.',
+    ajExperienciasRiesgo: 'No risk.',
+    ajRegistroAppsNombre: 'App launch tracking',
+    ajRegistroAppsDetalle: 'Stops tracking the apps you open in order to suggest them in Start.',
+    ajRegistroAppsRiesgo: 'No risk; the Start menu stops suggesting recent apps.',
+    ajContenidoNombre: 'Suggested content and apps',
+    ajContenidoDetalle:
+      'Removes suggested content and promoted apps from the Start menu and Settings.',
+    ajContenidoRiesgo: 'No risk.',
+    ajTransparenciaNombre: 'Transparency effects',
+    ajTransparenciaDetalle: 'Removes transparency effects to lighten desktop composition.',
+    ajTransparenciaRiesgo: 'Cosmetic only.',
+    ajAnimacionesNombre: 'Animations',
+    ajAnimacionesDetalle:
+      'Removes the animations when minimizing/maximizing windows and those on the taskbar.',
+    ajAnimacionesRiesgo: 'Cosmetic only; the interface feels faster.',
+    ajXboxNombre: 'Xbox services',
+    ajXboxDetalle:
+      'Sets the Xbox services to “Manual”, since a development environment does not need them in the background.',
+    ajXboxRiesgo: 'No risk: if you use Xbox or the Game Bar, they start when needed.',
+    ajMapasNombre: 'Map downloads',
+    ajMapasDetalle: 'Sets the offline map download service to “Manual”.',
+    ajMapasRiesgo: 'No risk if you do not use offline maps.',
+    ajEnergiaNombre: '“High performance” plan',
+    ajEnergiaDetalle:
+      'Activates the “High performance” power plan to avoid throttling in builds and services.',
+    ajEnergiaRiesgo: 'On a laptop it uses more battery; you can return to the previous plan.',
+  },
+  ficha: {
+    nombre: 'Optimize Windows',
+    descripcion: 'Reversible privacy, performance and service settings, with “Undo”.',
+  },
+};

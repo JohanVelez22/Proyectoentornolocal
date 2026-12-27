@@ -2010,6 +2010,7 @@ describe('registrarIpc', () => {
         'wireguard.instalar',
         'wireguard.programaInstalado',
         'optimizar.vistaPrevia',
+        'optimizar.pendiente',
         'optimizar.aplicar',
         'optimizar.deshacer',
         'optimizar.reiniciarExplorador',

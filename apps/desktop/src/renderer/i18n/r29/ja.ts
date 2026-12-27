@@ -1,0 +1,96 @@
+/** Textos de «Optimizar Windows» (R29) en japonés. */
+import type { TextosR29 } from './es';
+
+export const r29Ja: TextosR29 = {
+  optimizar: {
+    titulo: 'Windows の最適化',
+    intro:
+      '開発用コンピューター向けに、Windows をより軽く、プライバシーに配慮したものにする、元に戻せる設定です。適用する前に以前の状態を保存し、プレビューを表示します。「元に戻す」で復元できます。',
+    noWindows: 'このツールは Windows 専用です。',
+
+    guiaTitulo: '仕組みと、変更しないもの',
+    guia1:
+      '必要な設定を選んで「適用」を押してください。WolfCore Dev はまず以前の状態を保存し、変更される内容をすべて一覧にした確認画面を表示します。',
+    guia2:
+      'プライバシーと外観の設定には管理者権限は不要です。サービスと電源の設定には必要で、管理者の確認は 1 回だけ表示され、まとめて適用されます。',
+    guia3:
+      '「元に戻す」は、最後に適用する直前の状態を正確に復元します（元の値と種類に戻し、存在しなかったものは削除します）。',
+    guia4:
+      '外観とプライバシーの変更は、エクスプローラーを再起動するかサインアウトすると完全に反映されます。「エクスプローラーを再起動」ボタンはいつでも使用できます。',
+    guia5:
+      'セキュリティには一切手を加えません。Defender、Firewall、ユーザーアカウント制御 (UAC)、Windows Update、SmartScreen、コア分離、BitLocker、「hosts」ファイルは変更されません。',
+
+    cargando: '現在の状態を読み取っています…',
+    catPrivacidad: 'プライバシー',
+    catVisual: '視覚効果のパフォーマンス',
+    catServicios: '不要なサービス',
+    catEnergia: '電源',
+
+    sinAdmin: '管理者権限不要',
+    necesitaAdmin: '管理者権限が必要',
+    yaAplicado: '適用済み',
+    noDisponible: 'このコンピューターでは使用できません',
+
+    seleccionarTodo: 'すべて選択',
+    seleccionarMinimo: '最小限のみ',
+    limpiar: '選択を解除',
+    aplicar: '選択した項目を適用',
+    deshacer: '直前の変更を元に戻す',
+    reiniciarExplorador: 'エクスプローラーを再起動',
+
+    reversibleNota:
+      'すべて元に戻せます。以前の状態が保存され、「元に戻す」で復元できます。確認なしに適用されることはありません。',
+    reinicioNota:
+      '一部の外観の変更は、エクスプローラーを再起動するかサインアウトすると完全に反映されます。',
+    nadaSeleccionado: '設定を 1 つ以上選んでください。',
+    aplicadoOk: '設定を適用しました。',
+    deshechoOk: '以前の状態を復元しました。',
+    exploradorOk: 'エクスプローラーを再起動しました。',
+    cancelado: 'キャンセルしました。何も変更されていません。',
+    denegado: '確認されなかったため、何も変更されていません。',
+    error: '操作を完了できませんでした。',
+    ignorados:
+      '保存されていた一部の項目は無効だったため、そのままにしました（一覧にないものは変更していません）。',
+
+    minimoEtiqueta: '「最小限のみ」に含まれます',
+    deshacerTitulo: '元に戻す：次の項目が復元されます',
+    deshacerNada: '元に戻せる変更はまだありません。',
+    // Nombre, detalle y riesgo de cada ajuste (por ID).
+    ajPublicidadNombre: '広告識別子',
+    ajPublicidadDetalle: 'アプリが広告のパーソナライズに使う識別子をオフにします。',
+    ajPublicidadRiesgo: 'リスクはありません。広告のパーソナライズ度は下がります。',
+    ajExperienciasNombre: 'カスタマイズされたエクスペリエンス',
+    ajExperienciasDetalle:
+      'ヒントや広告のパーソナライズに診断データを使用しないようにします。更新プログラムには影響しません。',
+    ajExperienciasRiesgo: 'リスクはありません。',
+    ajRegistroAppsNombre: 'アプリの起動の追跡',
+    ajRegistroAppsDetalle: 'スタートに提案するために、開いたアプリを記録することを停止します。',
+    ajRegistroAppsRiesgo:
+      'リスクはありません。スタートメニューに最近のアプリが提案されなくなります。',
+    ajContenidoNombre: 'おすすめのコンテンツとアプリ',
+    ajContenidoDetalle:
+      'スタートメニューと設定から、おすすめのコンテンツと宣伝アプリを削除します。',
+    ajContenidoRiesgo: 'リスクはありません。',
+    ajTransparenciaNombre: '透明効果',
+    ajTransparenciaDetalle: '透明効果をなくして、画面合成の負荷を軽くします。',
+    ajTransparenciaRiesgo: '見た目のみの変更です。',
+    ajAnimacionesNombre: 'アニメーション',
+    ajAnimacionesDetalle: 'ウィンドウの最小化・最大化時とタスクバーのアニメーションをなくします。',
+    ajAnimacionesRiesgo: '見た目のみの変更です。操作が速く感じられます。',
+    ajXboxNombre: 'Xbox サービス',
+    ajXboxDetalle: '開発環境ではバックグラウンドで必要のない Xbox サービスを「手動」にします。',
+    ajXboxRiesgo: 'リスクはありません。Xbox や Game Bar を使う場合は、必要なときに開始されます。',
+    ajMapasNombre: '地図のダウンロード',
+    ajMapasDetalle: 'オフライン地図のダウンロードサービスを「手動」にします。',
+    ajMapasRiesgo: 'オフライン地図を使わなければリスクはありません。',
+    ajEnergiaNombre: '「高パフォーマンス」プラン',
+    ajEnergiaDetalle:
+      '「高パフォーマンス」電源プランを有効にして、ビルドやサービスでの速度低下を防ぎます。',
+    ajEnergiaRiesgo: 'ノート PC ではバッテリー消費が増えます。以前のプランに戻すことができます。',
+  },
+  ficha: {
+    nombre: 'Windows の最適化',
+    descripcion:
+      'プライバシー、パフォーマンス、サービスの元に戻せる設定。「元に戻す」に対応しています。',
+  },
+};

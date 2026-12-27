@@ -102,11 +102,12 @@ export const TARJETAS_POR_SECCION: Record<SeccionHerramientas, readonly string[]
     'wsl',
     'windowsSandbox',
     'edicionWindows',
+    'optimizarWindows',
   ],
 };
 
 /** Tarjetas que solo tienen sentido en Windows (la de Windows Sandbox cambia de contenido). */
-const SOLO_WINDOWS: readonly string[] = ['wsl', 'edicionWindows'];
+const SOLO_WINDOWS: readonly string[] = ['wsl', 'edicionWindows', 'optimizarWindows'];
 
 /** ¿Se ofrece esta tarjeta en el sistema en que corre la ventana? */
 export const tarjetaDelSistema = (tarjeta: string, windows: boolean = enWindows()): boolean =>
@@ -183,6 +184,8 @@ export const CLAVES_TECNICAS: Readonly<Record<string, string>> = {
   entorno: 'path',
   json: 'jwt yaml',
   wsl: 'linux ubuntu',
+  optimizarWindows:
+    'optimizar optimize rendimiento ligero privacidad telemetria debloat servicios xbox mapas energia alto rendimiento animaciones transparencias reversible deshacer',
   windowsSandbox:
     'sandbox wsb vm maquina virtual desechable aislado qemu kvm boxes virtualbox utm parallels vmware',
   cron: 'crontab cronjob laravel schedule scheduler',

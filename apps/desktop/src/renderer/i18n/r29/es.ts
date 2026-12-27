@@ -1,0 +1,97 @@
+/** Textos de «Optimizar Windows» (R29): ajustes reversibles de privacidad, rendimiento y servicios. */
+export const r29Es = {
+  optimizar: {
+    titulo: 'Optimizar Windows',
+    intro:
+      'Ajustes REVERSIBLES para un Windows más ligero y privado, pensados para un equipo de desarrollo. Antes de aplicar nada se guarda el estado anterior y se le muestra una vista previa; «Deshacer» lo restaura.',
+    noWindows: 'Esta herramienta es solo para Windows.',
+
+    guiaTitulo: 'Cómo funciona y qué NO toca',
+    guia1:
+      'Elija los ajustes que quiera y pulse «Aplicar»: WolfCore Dev guarda primero el estado anterior y le pide una confirmación que LISTA todo lo que va a cambiar.',
+    guia2:
+      'Los ajustes de privacidad y de aspecto no piden permiso de administrador. Los de servicios y energía sí: se aplican todos juntos con UN solo aviso de administrador.',
+    guia3:
+      '«Deshacer» restaura exactamente el estado que había antes de la última vez que aplicó (valor y tipo originales, o se borra lo que no existía).',
+    guia4:
+      'Los cambios de aspecto y privacidad se ven del todo al reiniciar el Explorador o cerrar sesión. Puede usar el botón «Reiniciar Explorador» cuando quiera.',
+    guia5:
+      'NUNCA toca la seguridad: ni Defender, ni el Firewall, ni el Control de cuentas (UAC), ni Windows Update, ni SmartScreen, ni el aislamiento del núcleo, ni BitLocker, ni el archivo «hosts».',
+
+    cargando: 'Leyendo el estado actual…',
+    catPrivacidad: 'Privacidad',
+    catVisual: 'Rendimiento visual',
+    catServicios: 'Servicios prescindibles',
+    catEnergia: 'Energía',
+
+    sinAdmin: 'Sin administrador',
+    necesitaAdmin: 'Pide administrador',
+    yaAplicado: 'Ya aplicado',
+    noDisponible: 'No disponible en este equipo',
+
+    seleccionarTodo: 'Seleccionar todo',
+    seleccionarMinimo: 'Solo lo mínimo',
+    limpiar: 'Quitar selección',
+    aplicar: 'Aplicar seleccionados',
+    deshacer: 'Deshacer el último cambio',
+    reiniciarExplorador: 'Reiniciar el Explorador',
+
+    reversibleNota:
+      'Todo es reversible: se guarda el estado anterior y «Deshacer» lo restaura. Nada se aplica sin su confirmación.',
+    reinicioNota:
+      'Algunos cambios de aspecto se ven del todo al reiniciar el Explorador o cerrar sesión.',
+    nadaSeleccionado: 'Elija al menos un ajuste.',
+    aplicadoOk: 'Ajustes aplicados.',
+    deshechoOk: 'Se restauró el estado anterior.',
+    exploradorOk: 'Explorador reiniciado.',
+    cancelado: 'Cancelado; no se cambió nada.',
+    denegado: 'No se confirmó, así que no se cambió nada.',
+    error: 'No se pudo completar la operación.',
+    ignorados:
+      'Algunas entradas guardadas no eran válidas y se dejaron sin tocar (no se cambió nada fuera de la lista).',
+    minimoEtiqueta: 'Incluido en «Solo lo mínimo»',
+    deshacerTitulo: 'Deshacer: esto se restaurará',
+    deshacerNada: 'Todavía no hay nada que deshacer.',
+
+    // Nombre, detalle y riesgo de cada ajuste (por ID).
+    ajPublicidadNombre: 'Identificador de publicidad',
+    ajPublicidadDetalle: 'Apaga el identificador que usan las apps para personalizar anuncios.',
+    ajPublicidadRiesgo: 'Sin riesgo; los anuncios serán menos personalizados.',
+    ajExperienciasNombre: 'Experiencias personalizadas',
+    ajExperienciasDetalle:
+      'Apaga el uso de datos de diagnóstico para personalizar consejos y anuncios. No afecta a las actualizaciones.',
+    ajExperienciasRiesgo: 'Sin riesgo.',
+    ajRegistroAppsNombre: 'Registro de apps abiertas',
+    ajRegistroAppsDetalle: 'Deja de registrar las apps que abre para proponerlas en Inicio.',
+    ajRegistroAppsRiesgo: 'Sin riesgo; el menú Inicio deja de sugerir apps recientes.',
+    ajContenidoNombre: 'Contenido y apps sugeridas',
+    ajContenidoDetalle:
+      'Quita el contenido sugerido y las apps promocionadas del menú Inicio y de Configuración.',
+    ajContenidoRiesgo: 'Sin riesgo.',
+    ajTransparenciaNombre: 'Transparencias',
+    ajTransparenciaDetalle: 'Quita los efectos de transparencia para aligerar la composición.',
+    ajTransparenciaRiesgo: 'Solo estético.',
+    ajAnimacionesNombre: 'Animaciones',
+    ajAnimacionesDetalle:
+      'Quita las animaciones al minimizar/maximizar ventanas y las de la barra de tareas.',
+    ajAnimacionesRiesgo: 'Solo estético; la interfaz se siente más rápida.',
+    ajXboxNombre: 'Servicios de Xbox',
+    ajXboxDetalle:
+      'Pone en «Manual» los servicios de Xbox, que un entorno de desarrollo no necesita en segundo plano.',
+    ajXboxRiesgo: 'Sin riesgo: si usa Xbox o la Game Bar, se inician cuando hacen falta.',
+    ajMapasNombre: 'Descarga de mapas',
+    ajMapasDetalle: 'Pone en «Manual» el servicio de descarga de mapas sin conexión.',
+    ajMapasRiesgo: 'Sin riesgo si no usa mapas sin conexión.',
+    ajEnergiaNombre: 'Plan «Alto rendimiento»',
+    ajEnergiaDetalle:
+      'Activa el plan de energía «Alto rendimiento» para evitar el frenado en compilaciones y servicios.',
+    ajEnergiaRiesgo: 'En un portátil gasta más batería; se puede volver al plan anterior.',
+  },
+  ficha: {
+    nombre: 'Optimizar Windows',
+    descripcion: 'Ajustes reversibles de privacidad, rendimiento y servicios, con «Deshacer».',
+  },
+};
+
+/** Forma de los textos de «Optimizar Windows»; los demás idiomas la cumplen. */
+export type TextosR29 = typeof r29Es;

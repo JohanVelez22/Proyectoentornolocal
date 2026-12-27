@@ -28,6 +28,7 @@ import { r25Fr } from './r25';
 import { r26Fr } from './r26';
 import { r27Fr } from './r27';
 import { r28Fr } from './r28';
+import { r29Fr } from './r29';
 import { trasladoFr } from './traslado/fr';
 import { p10Fr } from './p10/fr';
 import { p4vozFr } from './p4voz/fr';
@@ -6353,6 +6354,7 @@ export const fr: Textos = {
         descripcion: 'Émettre avec la CA de WolfCore Dev pour n’importe quel nom.',
       },
       wireguard: r28Fr.ficha,
+      optimizarWindows: r29Fr.ficha,
       cripto: {
         nombre: 'Crypto',
         descripcion: 'Hash, base64, URL, UUID, mots de passe et JWT.',
@@ -13012,6 +13014,7 @@ export const fr: Textos = {
   r26: r26Fr,
   r27: r27Fr,
   r28: r28Fr,
+  r29: r29Fr,
   traslado: trasladoFr,
   p10: p10Fr,
   p4voz: p4vozFr,

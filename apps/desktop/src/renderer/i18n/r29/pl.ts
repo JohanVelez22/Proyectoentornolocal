@@ -1,0 +1,98 @@
+/** Textos de «Optimizar Windows» (R29) en polaco. */
+import type { TextosR29 } from './es';
+
+export const r29Pl: TextosR29 = {
+  optimizar: {
+    titulo: 'Optymalizacja Windows',
+    intro:
+      'ODWRACALNE ustawienia, dzięki którym Windows działa lżej i z większą dbałością o prywatność, przygotowane z myślą o komputerze programisty. Zanim cokolwiek zostanie zastosowane, poprzedni stan jest zapisywany i wyświetlany jest podgląd; „Cofnij” go przywraca.',
+    noWindows: 'To narzędzie działa tylko w systemie Windows.',
+
+    guiaTitulo: 'Jak to działa i czego NIE zmienia',
+    guia1:
+      'Proszę wybrać ustawienia i nacisnąć „Zastosuj”: WolfCore Dev najpierw zapisuje poprzedni stan i prosi o potwierdzenie, w którym WYMIENIONE jest wszystko, co zostanie zmienione.',
+    guia2:
+      'Ustawienia prywatności i wyglądu nie wymagają uprawnień administratora. Ustawienia usług i zasilania wymagają: są stosowane razem po JEDNYM monicie administratora.',
+    guia3:
+      '„Cofnij” przywraca dokładnie ten stan, który istniał przed ostatnim zastosowaniem (pierwotną wartość i typ, a to, czego nie było, zostaje usunięte).',
+    guia4:
+      'Zmiany wyglądu i prywatności są w pełni widoczne po ponownym uruchomieniu Eksploratora lub wylogowaniu. Przycisku „Uruchom ponownie Eksploratora” można użyć w dowolnej chwili.',
+    guia5:
+      'NIGDY nie zmienia zabezpieczeń: ani Defender, ani Firewall, ani Kontroli konta użytkownika (UAC), ani Windows Update, ani SmartScreen, ani izolacji rdzenia, ani BitLocker, ani pliku „hosts”.',
+
+    cargando: 'Odczytywanie bieżącego stanu…',
+    catPrivacidad: 'Prywatność',
+    catVisual: 'Wydajność efektów wizualnych',
+    catServicios: 'Zbędne usługi',
+    catEnergia: 'Zasilanie',
+
+    sinAdmin: 'Bez administratora',
+    necesitaAdmin: 'Wymaga administratora',
+    yaAplicado: 'Już zastosowano',
+    noDisponible: 'Niedostępne na tym komputerze',
+
+    seleccionarTodo: 'Zaznacz wszystko',
+    seleccionarMinimo: 'Tylko minimum',
+    limpiar: 'Wyczyść zaznaczenie',
+    aplicar: 'Zastosuj zaznaczone',
+    deshacer: 'Cofnij ostatnią zmianę',
+    reiniciarExplorador: 'Uruchom ponownie Eksploratora',
+
+    reversibleNota:
+      'Wszystko jest odwracalne: poprzedni stan jest zapisywany, a „Cofnij” go przywraca. Nic nie zostaje zastosowane bez potwierdzenia.',
+    reinicioNota:
+      'Niektóre zmiany wyglądu są w pełni widoczne po ponownym uruchomieniu Eksploratora lub wylogowaniu.',
+    nadaSeleccionado: 'Proszę wybrać co najmniej jedno ustawienie.',
+    aplicadoOk: 'Ustawienia zostały zastosowane.',
+    deshechoOk: 'Przywrócono poprzedni stan.',
+    exploradorOk: 'Eksplorator został uruchomiony ponownie.',
+    cancelado: 'Anulowano; nic nie zostało zmienione.',
+    denegado: 'Brak potwierdzenia, więc nic nie zostało zmienione.',
+    error: 'Nie udało się ukończyć operacji.',
+    ignorados:
+      'Niektóre zapisane wpisy były nieprawidłowe i pozostawiono je bez zmian (nie zmieniono niczego spoza listy).',
+
+    minimoEtiqueta: 'Zawarte w „Tylko minimum”',
+    deshacerTitulo: 'Cofnij: zostanie przywrócone',
+    deshacerNada: 'Nie ma jeszcze nic do cofnięcia.',
+    // Nombre, detalle y riesgo de cada ajuste (por ID).
+    ajPublicidadNombre: 'Identyfikator reklamowy',
+    ajPublicidadDetalle:
+      'Wyłącza identyfikator, którego aplikacje używają do personalizowania reklam.',
+    ajPublicidadRiesgo: 'Bez ryzyka; reklamy będą mniej spersonalizowane.',
+    ajExperienciasNombre: 'Dostosowane środowiska',
+    ajExperienciasDetalle:
+      'Wyłącza wykorzystywanie danych diagnostycznych do personalizowania porad i reklam. Nie wpływa na aktualizacje.',
+    ajExperienciasRiesgo: 'Bez ryzyka.',
+    ajRegistroAppsNombre: 'Śledzenie uruchamianych aplikacji',
+    ajRegistroAppsDetalle:
+      'Przestaje rejestrować otwierane aplikacje w celu proponowania ich w menu Start.',
+    ajRegistroAppsRiesgo: 'Bez ryzyka; menu Start przestaje sugerować ostatnie aplikacje.',
+    ajContenidoNombre: 'Sugerowana zawartość i aplikacje',
+    ajContenidoDetalle: 'Usuwa sugerowaną zawartość i promowane aplikacje z menu Start i Ustawień.',
+    ajContenidoRiesgo: 'Bez ryzyka.',
+    ajTransparenciaNombre: 'Efekty przezroczystości',
+    ajTransparenciaDetalle: 'Usuwa efekty przezroczystości, aby odciążyć kompozycję obrazu.',
+    ajTransparenciaRiesgo: 'Wyłącznie estetyczne.',
+    ajAnimacionesNombre: 'Animacje',
+    ajAnimacionesDetalle:
+      'Usuwa animacje minimalizowania i maksymalizowania okien oraz animacje paska zadań.',
+    ajAnimacionesRiesgo: 'Wyłącznie estetyczne; interfejs sprawia wrażenie szybszego.',
+    ajXboxNombre: 'Usługi Xbox',
+    ajXboxDetalle:
+      'Ustawia usługi Xbox na „Ręczny”, ponieważ środowisko programistyczne nie potrzebuje ich w tle.',
+    ajXboxRiesgo:
+      'Bez ryzyka: jeśli korzysta się z Xbox lub Game Bar, usługi uruchomią się w razie potrzeby.',
+    ajMapasNombre: 'Pobieranie map',
+    ajMapasDetalle: 'Ustawia usługę pobierania map offline na „Ręczny”.',
+    ajMapasRiesgo: 'Bez ryzyka, jeśli nie korzysta się z map offline.',
+    ajEnergiaNombre: 'Plan „Wysoka wydajność”',
+    ajEnergiaDetalle:
+      'Włącza plan zasilania „Wysoka wydajność”, aby uniknąć spowalniania kompilacji i usług.',
+    ajEnergiaRiesgo: 'Na laptopie szybciej zużywa baterię; można wrócić do poprzedniego planu.',
+  },
+  ficha: {
+    nombre: 'Optymalizacja Windows',
+    descripcion: 'Odwracalne ustawienia prywatności, wydajności i usług z funkcją „Cofnij”.',
+  },
+};

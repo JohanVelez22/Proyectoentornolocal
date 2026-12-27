@@ -11,6 +11,7 @@ import { r25Uk } from './r25';
 import { r26Uk } from './r26';
 import { r27Uk } from './r27';
 import { r28Uk } from './r28';
+import { r29Uk } from './r29';
 import { p12Uk } from './p12/uk';
 
 const prUk = new Intl.PluralRules('uk');
@@ -27,6 +28,7 @@ export const uk: TextosParciales = {
   r26: r26Uk,
   r27: r27Uk,
   r28: r28Uk,
+  r29: r29Uk,
   app: {
     nombre: 'WolfCore Dev',
     /** Desplegable con búsqueda: nada coincide con lo escrito. */
@@ -3624,6 +3626,7 @@ export const uk: TextosParciales = {
         descripcion: 'Випуск через CA WolfCore Dev для будь-якого імені.',
       },
       wireguard: r28Uk.ficha,
+      optimizarWindows: r29Uk.ficha,
       cripto: {
         nombre: 'Криптографія',
         descripcion: 'Хеш, base64, URL, UUID, паролі та JWT.',

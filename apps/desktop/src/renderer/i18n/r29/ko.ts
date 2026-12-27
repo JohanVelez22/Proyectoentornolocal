@@ -1,0 +1,91 @@
+/** Textos de «Optimizar Windows» (R29) en coreano. */
+import type { TextosR29 } from './es';
+
+export const r29Ko: TextosR29 = {
+  optimizar: {
+    titulo: 'Windows 최적화',
+    intro:
+      '개발용 컴퓨터를 위해 Windows를 더 가볍고 개인 정보를 더 잘 보호하도록 만드는, 되돌릴 수 있는 설정입니다. 무엇이든 적용하기 전에 이전 상태를 저장하고 미리 보기를 보여 드리며, “실행 취소”로 복원할 수 있습니다.',
+    noWindows: '이 도구는 Windows 전용입니다.',
+
+    guiaTitulo: '작동 방식과 건드리지 않는 항목',
+    guia1:
+      '원하는 설정을 선택하고 “적용”을 누르십시오. WolfCore Dev는 먼저 이전 상태를 저장한 다음, 변경될 모든 항목을 나열한 확인 창을 표시합니다.',
+    guia2:
+      '개인 정보 및 모양 설정에는 관리자 권한이 필요하지 않습니다. 서비스 및 전원 설정에는 필요하며, 관리자 확인 한 번으로 모두 함께 적용됩니다.',
+    guia3:
+      '“실행 취소”는 마지막으로 적용하기 직전의 상태를 그대로 복원합니다(원래 값과 형식으로 되돌리고, 없던 항목은 삭제합니다).',
+    guia4:
+      '모양 및 개인 정보 변경 사항은 탐색기를 다시 시작하거나 로그아웃하면 완전히 반영됩니다. “탐색기 다시 시작” 버튼은 언제든지 사용할 수 있습니다.',
+    guia5:
+      '보안은 절대 건드리지 않습니다. Defender, Firewall, 사용자 계정 컨트롤(UAC), Windows Update, SmartScreen, 코어 격리, BitLocker, “hosts” 파일은 변경되지 않습니다.',
+
+    cargando: '현재 상태를 읽는 중…',
+    catPrivacidad: '개인 정보',
+    catVisual: '시각 성능',
+    catServicios: '불필요한 서비스',
+    catEnergia: '전원',
+
+    sinAdmin: '관리자 불필요',
+    necesitaAdmin: '관리자 필요',
+    yaAplicado: '이미 적용됨',
+    noDisponible: '이 컴퓨터에서는 사용할 수 없음',
+
+    seleccionarTodo: '모두 선택',
+    seleccionarMinimo: '최소 항목만',
+    limpiar: '선택 해제',
+    aplicar: '선택 항목 적용',
+    deshacer: '마지막 변경 실행 취소',
+    reiniciarExplorador: '탐색기 다시 시작',
+
+    reversibleNota:
+      '모든 항목은 되돌릴 수 있습니다. 이전 상태가 저장되며 “실행 취소”로 복원됩니다. 확인 없이는 아무것도 적용되지 않습니다.',
+    reinicioNota: '일부 모양 변경 사항은 탐색기를 다시 시작하거나 로그아웃하면 완전히 반영됩니다.',
+    nadaSeleccionado: '설정을 하나 이상 선택하십시오.',
+    aplicadoOk: '설정을 적용했습니다.',
+    deshechoOk: '이전 상태를 복원했습니다.',
+    exploradorOk: '탐색기를 다시 시작했습니다.',
+    cancelado: '취소되었습니다. 아무것도 변경되지 않았습니다.',
+    denegado: '확인되지 않아 아무것도 변경되지 않았습니다.',
+    error: '작업을 완료할 수 없습니다.',
+    ignorados:
+      '저장된 일부 항목이 올바르지 않아 그대로 두었습니다(목록에 없는 항목은 변경하지 않았습니다).',
+
+    minimoEtiqueta: '「최소한만」에 포함됨',
+    deshacerTitulo: '되돌리기: 다음 항목이 복원됩니다',
+    deshacerNada: '아직 되돌릴 항목이 없습니다.',
+    // Nombre, detalle y riesgo de cada ajuste (por ID).
+    ajPublicidadNombre: '광고 ID',
+    ajPublicidadDetalle: '앱이 광고를 맞춤 설정하는 데 사용하는 식별자를 끕니다.',
+    ajPublicidadRiesgo: '위험 없음. 광고의 맞춤 정도가 낮아집니다.',
+    ajExperienciasNombre: '맞춤형 환경',
+    ajExperienciasDetalle:
+      '팁과 광고를 맞춤 설정하는 데 진단 데이터를 사용하지 않도록 끕니다. 업데이트에는 영향이 없습니다.',
+    ajExperienciasRiesgo: '위험 없음.',
+    ajRegistroAppsNombre: '앱 실행 추적',
+    ajRegistroAppsDetalle: '시작 메뉴에서 추천하기 위해 열어 본 앱을 기록하는 것을 중지합니다.',
+    ajRegistroAppsRiesgo: '위험 없음. 시작 메뉴에서 최근 앱을 더 이상 추천하지 않습니다.',
+    ajContenidoNombre: '추천 콘텐츠 및 앱',
+    ajContenidoDetalle: '시작 메뉴와 설정에서 추천 콘텐츠와 홍보 앱을 제거합니다.',
+    ajContenidoRiesgo: '위험 없음.',
+    ajTransparenciaNombre: '투명 효과',
+    ajTransparenciaDetalle: '투명 효과를 제거하여 화면 합성 부담을 줄입니다.',
+    ajTransparenciaRiesgo: '모양에만 영향을 줍니다.',
+    ajAnimacionesNombre: '애니메이션',
+    ajAnimacionesDetalle: '창 최소화/최대화 애니메이션과 작업 표시줄 애니메이션을 제거합니다.',
+    ajAnimacionesRiesgo: '모양에만 영향을 줍니다. 인터페이스가 더 빠르게 느껴집니다.',
+    ajXboxNombre: 'Xbox 서비스',
+    ajXboxDetalle: '개발 환경에서 백그라운드로 필요하지 않은 Xbox 서비스를 “수동”으로 설정합니다.',
+    ajXboxRiesgo: '위험 없음. Xbox나 Game Bar를 사용하면 필요할 때 시작됩니다.',
+    ajMapasNombre: '지도 다운로드',
+    ajMapasDetalle: '오프라인 지도 다운로드 서비스를 “수동”으로 설정합니다.',
+    ajMapasRiesgo: '오프라인 지도를 사용하지 않으면 위험이 없습니다.',
+    ajEnergiaNombre: '“고성능” 전원 관리 옵션',
+    ajEnergiaDetalle: '“고성능” 전원 관리 옵션을 켜서 빌드와 서비스의 속도 저하를 방지합니다.',
+    ajEnergiaRiesgo: '노트북에서는 배터리를 더 많이 사용합니다. 이전 옵션으로 되돌릴 수 있습니다.',
+  },
+  ficha: {
+    nombre: 'Windows 최적화',
+    descripcion: '“실행 취소”를 지원하는, 되돌릴 수 있는 개인 정보·성능·서비스 설정입니다.',
+  },
+};

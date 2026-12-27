@@ -11,6 +11,7 @@ import { r25Ko } from './r25';
 import { r26Ko } from './r26';
 import { r27Ko } from './r27';
 import { r28Ko } from './r28';
+import { r29Ko } from './r29';
 import { p12Ko } from './p12/ko';
 
 const plural = (n: number, texto: string): string => `${n}${texto}`;
@@ -23,6 +24,7 @@ export const ko: TextosParciales = {
   r26: r26Ko,
   r27: r27Ko,
   r28: r28Ko,
+  r29: r29Ko,
   app: {
     nombre: 'WolfCore Dev',
     /** Desplegable con búsqueda: nada coincide con lo escrito. */
@@ -3585,6 +3587,7 @@ export const ko: TextosParciales = {
         descripcion: '원하는 이름으로 WolfCore Dev CA 인증서를 발급합니다.',
       },
       wireguard: r28Ko.ficha,
+      optimizarWindows: r29Ko.ficha,
       cripto: {
         nombre: '암호화 도구',
         descripcion: '해시, Base64, URL, UUID, 비밀번호 및 JWT 도구입니다.',

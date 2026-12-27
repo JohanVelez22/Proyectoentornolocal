@@ -1,0 +1,99 @@
+/** Textos de «Optimizar Windows» (R29) en turco. */
+import type { TextosR29 } from './es';
+
+export const r29Tr: TextosR29 = {
+  optimizar: {
+    titulo: 'Windows’u optimize et',
+    intro:
+      'Geliştirme bilgisayarı için tasarlanmış, daha hafif ve daha gizli bir Windows sağlayan GERİ ALINABİLİR ayarlar. Herhangi bir şey uygulanmadan önce önceki durum kaydedilir ve size bir önizleme gösterilir; “Geri al” onu geri yükler.',
+    noWindows: 'Bu araç yalnızca Windows içindir.',
+
+    guiaTitulo: 'Nasıl çalışır ve nelere DOKUNMAZ',
+    guia1:
+      'İstediğiniz ayarları seçip “Uygula” düğmesine basın: WolfCore Dev önce önceki durumu kaydeder ve sizden, değişecek her şeyi LİSTELEYEN bir onay ister.',
+    guia2:
+      'Gizlilik ve görünüm ayarları yönetici izni istemez. Hizmet ve güç ayarları ister: hepsi TEK bir yönetici istemiyle birlikte uygulanır.',
+    guia3:
+      '“Geri al”, en son uygulamanızdan önceki durumu aynen geri yükler (özgün değer ve tür; önceden var olmayanlar silinir).',
+    guia4:
+      'Görünüm ve gizlilik değişiklikleri, Gezgin yeniden başlatıldığında veya oturum kapatıldığında tam olarak görünür. “Gezgin’i yeniden başlat” düğmesini istediğiniz zaman kullanabilirsiniz.',
+    guia5:
+      'Güvenliğe ASLA dokunmaz: ne Defender, ne Firewall, ne Kullanıcı Hesabı Denetimi (UAC), ne Windows Update, ne SmartScreen, ne çekirdek yalıtımı, ne BitLocker, ne de “hosts” dosyası.',
+
+    cargando: 'Geçerli durum okunuyor…',
+    catPrivacidad: 'Gizlilik',
+    catVisual: 'Görsel performans',
+    catServicios: 'Gerekli olmayan hizmetler',
+    catEnergia: 'Güç',
+
+    sinAdmin: 'Yönetici gerekmez',
+    necesitaAdmin: 'Yönetici ister',
+    yaAplicado: 'Zaten uygulanmış',
+    noDisponible: 'Bu bilgisayarda kullanılamıyor',
+
+    seleccionarTodo: 'Tümünü seç',
+    seleccionarMinimo: 'Yalnızca en az',
+    limpiar: 'Seçimi temizle',
+    aplicar: 'Seçilenleri uygula',
+    deshacer: 'Son değişikliği geri al',
+    reiniciarExplorador: 'Gezgin’i yeniden başlat',
+
+    reversibleNota:
+      'Her şey geri alınabilir: önceki durum kaydedilir ve “Geri al” onu geri yükler. Onayınız olmadan hiçbir şey uygulanmaz.',
+    reinicioNota:
+      'Bazı görünüm değişiklikleri, Gezgin yeniden başlatıldığında veya oturum kapatıldığında tam olarak görünür.',
+    nadaSeleccionado: 'En az bir ayar seçin.',
+    aplicadoOk: 'Ayarlar uygulandı.',
+    deshechoOk: 'Önceki durum geri yüklendi.',
+    exploradorOk: 'Gezgin yeniden başlatıldı.',
+    cancelado: 'İptal edildi; hiçbir şey değiştirilmedi.',
+    denegado: 'Onay verilmediği için hiçbir şey değiştirilmedi.',
+    error: 'İşlem tamamlanamadı.',
+    ignorados:
+      'Kaydedilmiş bazı girdiler geçerli değildi ve olduğu gibi bırakıldı (liste dışında hiçbir şey değiştirilmedi).',
+
+    minimoEtiqueta: '«Yalnızca en az» içinde',
+    deshacerTitulo: 'Geri al: şunlar geri yüklenecek',
+    deshacerNada: 'Henüz geri alınacak bir şey yok.',
+    // Nombre, detalle y riesgo de cada ajuste (por ID).
+    ajPublicidadNombre: 'Reklam kimliği',
+    ajPublicidadDetalle:
+      'Uygulamaların reklamları kişiselleştirmek için kullandığı kimliği kapatır.',
+    ajPublicidadRiesgo: 'Risk yok; reklamlar daha az kişiselleştirilir.',
+    ajExperienciasNombre: 'Kişiselleştirilmiş deneyimler',
+    ajExperienciasDetalle:
+      'İpuçlarını ve reklamları kişiselleştirmek için tanılama verilerinin kullanılmasını kapatır. Güncelleştirmeleri etkilemez.',
+    ajExperienciasRiesgo: 'Risk yok.',
+    ajRegistroAppsNombre: 'Açılan uygulamaların izlenmesi',
+    ajRegistroAppsDetalle:
+      'Başlat menüsünde önermek için açtığınız uygulamaları kaydetmeyi durdurur.',
+    ajRegistroAppsRiesgo: 'Risk yok; Başlat menüsü son uygulamaları önermeyi bırakır.',
+    ajContenidoNombre: 'Önerilen içerik ve uygulamalar',
+    ajContenidoDetalle:
+      'Başlat menüsünden ve Ayarlar’dan önerilen içeriği ve tanıtılan uygulamaları kaldırır.',
+    ajContenidoRiesgo: 'Risk yok.',
+    ajTransparenciaNombre: 'Saydamlık efektleri',
+    ajTransparenciaDetalle:
+      'Görüntü birleştirmeyi hafifletmek için saydamlık efektlerini kaldırır.',
+    ajTransparenciaRiesgo: 'Yalnızca görseldir.',
+    ajAnimacionesNombre: 'Animasyonlar',
+    ajAnimacionesDetalle:
+      'Pencereleri simge durumuna küçültme/ekranı kaplama animasyonlarını ve görev çubuğu animasyonlarını kaldırır.',
+    ajAnimacionesRiesgo: 'Yalnızca görseldir; arayüz daha hızlı hissedilir.',
+    ajXboxNombre: 'Xbox hizmetleri',
+    ajXboxDetalle:
+      'Bir geliştirme ortamının arka planda ihtiyaç duymadığı Xbox hizmetlerini “El ile” olarak ayarlar.',
+    ajXboxRiesgo: 'Risk yok: Xbox veya Game Bar kullanıyorsanız gerektiğinde başlatılır.',
+    ajMapasNombre: 'Harita indirme',
+    ajMapasDetalle: 'Çevrimdışı harita indirme hizmetini “El ile” olarak ayarlar.',
+    ajMapasRiesgo: 'Çevrimdışı harita kullanmıyorsanız risk yok.',
+    ajEnergiaNombre: '“Yüksek performans” planı',
+    ajEnergiaDetalle:
+      'Derlemelerde ve hizmetlerde yavaşlamayı önlemek için “Yüksek performans” güç planını etkinleştirir.',
+    ajEnergiaRiesgo: 'Dizüstü bilgisayarda daha fazla pil harcar; önceki plana dönülebilir.',
+  },
+  ficha: {
+    nombre: 'Windows’u optimize et',
+    descripcion: '“Geri al” özellikli, geri alınabilir gizlilik, performans ve hizmet ayarları.',
+  },
+};

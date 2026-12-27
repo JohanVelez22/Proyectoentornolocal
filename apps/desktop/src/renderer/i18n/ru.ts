@@ -11,6 +11,7 @@ import { r25Ru } from './r25';
 import { r26Ru } from './r26';
 import { r27Ru } from './r27';
 import { r28Ru } from './r28';
+import { r29Ru } from './r29';
 import { p12Ru } from './p12/ru';
 
 const prRu = new Intl.PluralRules('ru');
@@ -27,6 +28,7 @@ export const ru: TextosParciales = {
   r26: r26Ru,
   r27: r27Ru,
   r28: r28Ru,
+  r29: r29Ru,
   app: {
     nombre: 'WolfCore Dev',
     /** Desplegable con búsqueda: nada coincide con lo escrito. */
@@ -3623,6 +3625,7 @@ export const ru: TextosParciales = {
         descripcion: 'Выпуск через CA WolfCore Dev для любых имён.',
       },
       wireguard: r28Ru.ficha,
+      optimizarWindows: r29Ru.ficha,
       cripto: {
         nombre: 'Крипто',
         descripcion: 'Хэш, Base64, URL, UUID, пароли и JWT.',

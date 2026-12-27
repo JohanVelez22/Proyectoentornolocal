@@ -23,6 +23,7 @@ import { r25En } from './r25';
 import { r26En } from './r26';
 import { r27En } from './r27';
 import { r28En } from './r28';
+import { r29En } from './r29';
 import { trasladoEn } from './traslado/en';
 import { p10En } from './p10/en';
 import { p4vozEn } from './p4voz/en';
@@ -6142,6 +6143,7 @@ export const en: Textos = {
         descripcion: 'Issue with the WolfCore Dev CA for any name.',
       },
       wireguard: r28En.ficha,
+      optimizarWindows: r29En.ficha,
       cripto: {
         nombre: 'Crypto',
         descripcion: 'Hash, base64, URL, UUID, passwords and JWT.',
@@ -12646,6 +12648,7 @@ export const en: Textos = {
   r26: r26En,
   r27: r27En,
   r28: r28En,
+  r29: r29En,
   traslado: trasladoEn,
   p10: p10En,
   p4voz: p4vozEn,

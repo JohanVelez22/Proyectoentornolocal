@@ -108,8 +108,12 @@ export function scriptReiniciarExplorador(): string {
     '$sid = (Get-Process -Id $PID).SessionId',
     '$shell = Get-Process explorer | Where-Object { $_.SessionId -eq $sid -and $_.MainWindowHandle -ne 0 } | Sort-Object StartTime | Select-Object -First 1',
     'if ($shell) { Stop-Process -Id $shell.Id -Force }',
-    'Start-Sleep -Milliseconds 600',
-    "if (-not (Get-Process explorer | Where-Object { $_.SessionId -eq $sid })) { Start-Process (Join-Path $env:SystemRoot 'explorer.exe') }",
+    // Windows suele recrear el shell solo (AutoRestartShell=1). Tras una pausa, si NO ha vuelto la
+    // barra de tareas (un explorer de la sesión con ventana principal), lo arrancamos con ruta
+    // absoluta. Comprobar la barra —y no «cualquier explorer»— evita no reiniciar si quedan ventanas
+    // de carpeta abiertas.
+    'Start-Sleep -Milliseconds 1200',
+    "if (-not (Get-Process explorer | Where-Object { $_.SessionId -eq $sid -and $_.MainWindowHandle -ne 0 })) { Start-Process (Join-Path $env:SystemRoot 'explorer.exe') }",
   ].join('\n');
 }
 

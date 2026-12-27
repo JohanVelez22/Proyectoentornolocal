@@ -21,6 +21,7 @@ import { r25Es } from './r25';
 import { r26Es } from './r26';
 import { r27Es } from './r27';
 import { r28Es } from './r28';
+import { r29Es } from './r29';
 import { trasladoEs } from './traslado/es';
 import { p10Es } from './p10/es';
 import { p4vozEs } from './p4voz/es';
@@ -6189,6 +6190,7 @@ export const es = {
         descripcion: 'Emitir con la CA de WolfCore Dev para cualquier nombre.',
       },
       wireguard: r28Es.ficha,
+      optimizarWindows: r29Es.ficha,
       cripto: {
         nombre: 'Cripto',
         descripcion: 'Hash, base64, URL, UUID, contraseñas y JWT.',
@@ -12706,6 +12708,7 @@ export const es = {
   r26: r26Es,
   r27: r27Es,
   r28: r28Es,
+  r29: r29Es,
   traslado: trasladoEs,
   p10: p10Es,
   p4voz: p4vozEs,

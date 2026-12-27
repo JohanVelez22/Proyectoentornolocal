@@ -1,0 +1,102 @@
+/** Textos de «Optimizar Windows» (R29) en alemán. */
+import type { TextosR29 } from './es';
+
+export const r29De: TextosR29 = {
+  optimizar: {
+    titulo: 'Windows optimieren',
+    intro:
+      'UMKEHRBARE Einstellungen für ein schlankeres und privateres Windows, gedacht für einen Entwicklungsrechner. Bevor etwas angewendet wird, wird der vorherige Zustand gespeichert und Ihnen eine Vorschau angezeigt; „Rückgängig“ stellt ihn wieder her.',
+    noWindows: 'Dieses Werkzeug ist nur für Windows.',
+
+    guiaTitulo: 'So funktioniert es und was NICHT angerührt wird',
+    guia1:
+      'Wählen Sie die gewünschten Einstellungen und klicken Sie auf „Anwenden“: WolfCore Dev speichert zuerst den vorherigen Zustand und bittet Sie um eine Bestätigung, die alles AUFLISTET, was geändert wird.',
+    guia2:
+      'Die Einstellungen für Datenschutz und Darstellung benötigen keine Administratorrechte. Die für Dienste und Energie schon: Sie werden alle zusammen mit EINER einzigen Administratorabfrage angewendet.',
+    guia3:
+      '„Rückgängig“ stellt genau den Zustand wieder her, der vor dem letzten Anwenden bestand (ursprünglicher Wert und Typ, oder nicht Vorhandenes wird gelöscht).',
+    guia4:
+      'Änderungen an Darstellung und Datenschutz werden erst nach einem Neustart des Explorers oder nach dem Abmelden vollständig sichtbar. Die Schaltfläche „Explorer neu starten“ können Sie jederzeit verwenden.',
+    guia5:
+      'Die Sicherheit wird NIEMALS angerührt: weder Defender noch die Firewall, die Benutzerkontensteuerung (UAC), Windows Update, SmartScreen, die Kernisolierung, BitLocker oder die Datei „hosts“.',
+
+    cargando: 'Aktueller Zustand wird gelesen…',
+    catPrivacidad: 'Datenschutz',
+    catVisual: 'Visuelle Leistung',
+    catServicios: 'Entbehrliche Dienste',
+    catEnergia: 'Energie',
+
+    sinAdmin: 'Ohne Administrator',
+    necesitaAdmin: 'Erfordert Administrator',
+    yaAplicado: 'Bereits angewendet',
+    noDisponible: 'Auf diesem Computer nicht verfügbar',
+
+    seleccionarTodo: 'Alles auswählen',
+    seleccionarMinimo: 'Nur das Minimum',
+    limpiar: 'Auswahl aufheben',
+    aplicar: 'Ausgewählte anwenden',
+    deshacer: 'Letzte Änderung rückgängig machen',
+    reiniciarExplorador: 'Explorer neu starten',
+
+    reversibleNota:
+      'Alles ist umkehrbar: Der vorherige Zustand wird gespeichert und „Rückgängig“ stellt ihn wieder her. Ohne Ihre Bestätigung wird nichts angewendet.',
+    reinicioNota:
+      'Einige Änderungen an der Darstellung werden erst nach einem Neustart des Explorers oder nach dem Abmelden vollständig sichtbar.',
+    nadaSeleccionado: 'Wählen Sie mindestens eine Einstellung.',
+    aplicadoOk: 'Einstellungen angewendet.',
+    deshechoOk: 'Der vorherige Zustand wurde wiederhergestellt.',
+    exploradorOk: 'Explorer neu gestartet.',
+    cancelado: 'Abgebrochen; es wurde nichts geändert.',
+    denegado: 'Es wurde nicht bestätigt, daher wurde nichts geändert.',
+    error: 'Der Vorgang konnte nicht abgeschlossen werden.',
+    ignorados:
+      'Einige gespeicherte Einträge waren ungültig und wurden nicht angerührt (außerhalb der Liste wurde nichts geändert).',
+
+    minimoEtiqueta: 'In „Nur das Minimum“ enthalten',
+    deshacerTitulo: 'Rückgängig: dies wird wiederhergestellt',
+    deshacerNada: 'Noch nichts zum Rückgängigmachen.',
+    // Nombre, detalle y riesgo de cada ajuste (por ID).
+    ajPublicidadNombre: 'Werbe-ID',
+    ajPublicidadDetalle: 'Deaktiviert die Kennung, mit der Apps Werbeanzeigen personalisieren.',
+    ajPublicidadRiesgo: 'Kein Risiko; die Werbung wird weniger personalisiert.',
+    ajExperienciasNombre: 'Personalisierte Erfahrungen',
+    ajExperienciasDetalle:
+      'Deaktiviert die Nutzung von Diagnosedaten zur Personalisierung von Tipps und Werbung. Updates sind davon nicht betroffen.',
+    ajExperienciasRiesgo: 'Kein Risiko.',
+    ajRegistroAppsNombre: 'Erfassung geöffneter Apps',
+    ajRegistroAppsDetalle:
+      'Erfasst nicht mehr, welche Apps Sie öffnen, um sie im Startmenü vorzuschlagen.',
+    ajRegistroAppsRiesgo:
+      'Kein Risiko; das Startmenü schlägt keine zuletzt verwendeten Apps mehr vor.',
+    ajContenidoNombre: 'Vorgeschlagene Inhalte und Apps',
+    ajContenidoDetalle:
+      'Entfernt vorgeschlagene Inhalte und beworbene Apps aus dem Startmenü und den Einstellungen.',
+    ajContenidoRiesgo: 'Kein Risiko.',
+    ajTransparenciaNombre: 'Transparenzeffekte',
+    ajTransparenciaDetalle:
+      'Entfernt die Transparenzeffekte, um die Darstellung des Desktops zu entlasten.',
+    ajTransparenciaRiesgo: 'Nur optisch.',
+    ajAnimacionesNombre: 'Animationen',
+    ajAnimacionesDetalle:
+      'Entfernt die Animationen beim Minimieren/Maximieren von Fenstern und die der Taskleiste.',
+    ajAnimacionesRiesgo: 'Nur optisch; die Oberfläche wirkt schneller.',
+    ajXboxNombre: 'Xbox-Dienste',
+    ajXboxDetalle:
+      'Setzt die Xbox-Dienste auf „Manuell“, da eine Entwicklungsumgebung sie nicht im Hintergrund benötigt.',
+    ajXboxRiesgo:
+      'Kein Risiko: Wenn Sie Xbox oder die Game Bar nutzen, werden sie bei Bedarf gestartet.',
+    ajMapasNombre: 'Kartendownload',
+    ajMapasDetalle: 'Setzt den Dienst zum Herunterladen von Offlinekarten auf „Manuell“.',
+    ajMapasRiesgo: 'Kein Risiko, wenn Sie keine Offlinekarten verwenden.',
+    ajEnergiaNombre: 'Energiesparplan „Höchstleistung“',
+    ajEnergiaDetalle:
+      'Aktiviert den Energiesparplan „Höchstleistung“, um eine Drosselung bei Kompiliervorgängen und Diensten zu vermeiden.',
+    ajEnergiaRiesgo:
+      'Auf einem Notebook wird mehr Akku verbraucht; Sie können zum vorherigen Plan zurückkehren.',
+  },
+  ficha: {
+    nombre: 'Windows optimieren',
+    descripcion:
+      'Umkehrbare Einstellungen für Datenschutz, Leistung und Dienste, mit „Rückgängig“.',
+  },
+};
