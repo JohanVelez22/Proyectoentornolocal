@@ -95,7 +95,7 @@ export const r29Pt: TextosR29 = {
     ajEnergiaRiesgo: 'Num portátil gasta mais bateria; é possível voltar ao plano anterior.',
     ajAppsFondoNombre: 'Aplicativos em segundo plano',
     ajAppsFondoDetalle:
-      'Impede que aplicativos da Loja sejam executados em segundo plano na sua conta.',
+      'Impede que aplicativos da Loja sejam executados em segundo plano na sua conta (efeito limitado no Windows 11, onde é gerido por aplicativo).',
     ajAppsFondoRiesgo: 'Sem risco; cada aplicativo funciona ao abri-lo.',
     ajAnunciosBloqueoNombre: 'Anúncios na tela de bloqueio',
     ajAnunciosBloqueoDetalle:

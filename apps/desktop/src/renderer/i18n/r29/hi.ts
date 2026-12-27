@@ -90,7 +90,8 @@ export const r29Hi: TextosR29 = {
     ajEnergiaDetalle: 'बिल्ड और सेवाओं में गति घटने से बचने के लिए “उच्च प्रदर्शन” पावर प्लान चालू करता है।',
     ajEnergiaRiesgo: 'लैपटॉप पर बैटरी अधिक खर्च होती है; पिछले प्लान पर लौटा जा सकता है।',
     ajAppsFondoNombre: 'पृष्ठभूमि ऐप्स',
-    ajAppsFondoDetalle: 'आपके खाते में Store ऐप्स को पृष्ठभूमि में चलने से रोकता है।',
+    ajAppsFondoDetalle:
+      'आपके खाते में Store ऐप्स को पृष्ठभूमि में चलने से रोकता है (Windows 11 पर सीमित असर, जहाँ यह प्रति-ऐप नियंत्रित होता है)।',
     ajAppsFondoRiesgo: 'कोई जोखिम नहीं; हर ऐप खोलने पर काम करता है।',
     ajAnunciosBloqueoNombre: 'लॉक स्क्रीन विज्ञापन',
     ajAnunciosBloqueoDetalle: 'लॉक स्क्रीन से Windows Spotlight के तथ्य, सुझाव और विज्ञापन हटाता है।',

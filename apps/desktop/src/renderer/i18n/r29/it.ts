@@ -96,7 +96,7 @@ export const r29It: TextosR29 = {
       'Su un portatile consuma più batteria; si può tornare alla combinazione precedente.',
     ajAppsFondoNombre: 'App in background',
     ajAppsFondoDetalle:
-      'Impedisce alle app dello Store di essere eseguite in background per il tuo account.',
+      'Impedisce alle app dello Store di essere eseguite in background per il tuo account (effetto limitato su Windows 11, dove si gestisce per singola app).',
     ajAppsFondoRiesgo: 'Nessun rischio; ogni app funziona quando la apri.',
     ajAnunciosBloqueoNombre: 'Annunci nella schermata di blocco',
     ajAnunciosBloqueoDetalle:

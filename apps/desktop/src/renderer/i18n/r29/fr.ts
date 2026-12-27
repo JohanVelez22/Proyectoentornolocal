@@ -99,7 +99,7 @@ export const r29Fr: TextosR29 = {
       'Sur un ordinateur portable, la batterie se décharge plus vite ; il est possible de revenir au mode précédent.',
     ajAppsFondoNombre: 'Applications en arrière-plan',
     ajAppsFondoDetalle:
-      'Empêche les applications du Store de s’exécuter en arrière-plan pour votre compte.',
+      'Empêche les applications du Store de s’exécuter en arrière-plan pour votre compte (effet limité sous Windows 11, où cela se gère par application).',
     ajAppsFondoRiesgo: 'Sans risque ; chaque application fonctionne à l’ouverture.',
     ajAnunciosBloqueoNombre: 'Publicités sur l’écran de verrouillage',
     ajAnunciosBloqueoDetalle:

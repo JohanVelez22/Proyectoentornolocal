@@ -84,7 +84,8 @@ export const r29Zh: TextosR29 = {
     ajEnergiaDetalle: '启用“高性能”电源计划，避免编译和服务运行时降频。',
     ajEnergiaRiesgo: '在笔记本电脑上会更耗电；可以切换回原来的计划。',
     ajAppsFondoNombre: '后台应用',
-    ajAppsFondoDetalle: '阻止商店应用在您的账户后台运行。',
+    ajAppsFondoDetalle:
+      '阻止商店应用在您的账户后台运行（在 Windows 11 上效果有限，改为按应用管理）。',
     ajAppsFondoRiesgo: '无风险；每个应用在打开时仍可使用。',
     ajAnunciosBloqueoNombre: '锁屏广告',
     ajAnunciosBloqueoDetalle: '从锁屏中移除 Windows 聚焦的趣味知识、提示和广告。',

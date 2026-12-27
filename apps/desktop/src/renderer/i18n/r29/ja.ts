@@ -92,7 +92,8 @@ export const r29Ja: TextosR29 = {
       '「高パフォーマンス」電源プランを有効にして、ビルドやサービスでの速度低下を防ぎます。',
     ajEnergiaRiesgo: 'ノート PC ではバッテリー消費が増えます。以前のプランに戻すことができます。',
     ajAppsFondoNombre: 'バックグラウンドアプリ',
-    ajAppsFondoDetalle: 'ストアアプリがアカウントのバックグラウンドで実行されるのを防ぎます。',
+    ajAppsFondoDetalle:
+      'ストアアプリがアカウントのバックグラウンドで実行されるのを防ぎます（Windows 11 では効果が限定的で、アプリごとに管理されます）。',
     ajAppsFondoRiesgo: 'リスクなし。各アプリは開けば動作します。',
     ajAnunciosBloqueoNombre: 'ロック画面の広告',
     ajAnunciosBloqueoDetalle:

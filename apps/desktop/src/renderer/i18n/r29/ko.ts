@@ -87,7 +87,8 @@ export const r29Ko: TextosR29 = {
     ajEnergiaDetalle: '“고성능” 전원 관리 옵션을 켜서 빌드와 서비스의 속도 저하를 방지합니다.',
     ajEnergiaRiesgo: '노트북에서는 배터리를 더 많이 사용합니다. 이전 옵션으로 되돌릴 수 있습니다.',
     ajAppsFondoNombre: '백그라운드 앱',
-    ajAppsFondoDetalle: 'Store 앱이 계정의 백그라운드에서 실행되지 않도록 합니다.',
+    ajAppsFondoDetalle:
+      'Store 앱이 계정의 백그라운드에서 실행되지 않도록 합니다(Windows 11에서는 앱별로 관리되어 효과가 제한적입니다).',
     ajAppsFondoRiesgo: '위험 없음; 각 앱은 열면 정상 작동합니다.',
     ajAnunciosBloqueoNombre: '잠금 화면 광고',
     ajAnunciosBloqueoDetalle: '잠금 화면에서 Windows 추천의 정보, 팁, 광고를 제거합니다.',

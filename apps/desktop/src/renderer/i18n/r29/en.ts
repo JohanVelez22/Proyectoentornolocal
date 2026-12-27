@@ -92,7 +92,8 @@ export const r29En: TextosR29 = {
       'Activates the “High performance” power plan to avoid throttling in builds and services.',
     ajEnergiaRiesgo: 'On a laptop it uses more battery; you can return to the previous plan.',
     ajAppsFondoNombre: 'Background apps',
-    ajAppsFondoDetalle: 'Stops Store apps from running in the background for your account.',
+    ajAppsFondoDetalle:
+      'Stops Store apps from running in the background for your account (limited effect on Windows 11, where it is managed per app).',
     ajAppsFondoRiesgo: 'No risk; each app still works when you open it.',
     ajAnunciosBloqueoNombre: 'Lock screen ads',
     ajAnunciosBloqueoDetalle:

@@ -97,7 +97,8 @@ export const r29De: TextosR29 = {
     ajEnergiaRiesgo:
       'Auf einem Notebook wird mehr Akku verbraucht; Sie können zum vorherigen Plan zurückkehren.',
     ajAppsFondoNombre: 'Apps im Hintergrund',
-    ajAppsFondoDetalle: 'Verhindert, dass Store-Apps in Ihrem Konto im Hintergrund laufen.',
+    ajAppsFondoDetalle:
+      'Verhindert, dass Store-Apps in Ihrem Konto im Hintergrund laufen (unter Windows 11 begrenzte Wirkung, da dort pro App verwaltet).',
     ajAppsFondoRiesgo: 'Kein Risiko; jede App funktioniert beim Öffnen.',
     ajAnunciosBloqueoNombre: 'Werbung im Sperrbildschirm',
     ajAnunciosBloqueoDetalle:

@@ -95,7 +95,8 @@ export const r29Nl: TextosR29 = {
     ajEnergiaRiesgo:
       'Op een laptop verbruikt dit meer accu; u kunt terugkeren naar het vorige schema.',
     ajAppsFondoNombre: 'Apps op de achtergrond',
-    ajAppsFondoDetalle: 'Voorkomt dat Store-apps op de achtergrond draaien voor uw account.',
+    ajAppsFondoDetalle:
+      'Voorkomt dat Store-apps op de achtergrond draaien voor uw account (beperkt effect op Windows 11, waar dit per app wordt beheerd).',
     ajAppsFondoRiesgo: 'Geen risico; elke app werkt zodra u die opent.',
     ajAnunciosBloqueoNombre: 'Advertenties op het vergrendelscherm',
     ajAnunciosBloqueoDetalle:

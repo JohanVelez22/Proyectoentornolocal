@@ -94,7 +94,8 @@ export const r29Pl: TextosR29 = {
       'Włącza plan zasilania „Wysoka wydajność”, aby uniknąć spowalniania kompilacji i usług.',
     ajEnergiaRiesgo: 'Na laptopie szybciej zużywa baterię; można wrócić do poprzedniego planu.',
     ajAppsFondoNombre: 'Aplikacje w tle',
-    ajAppsFondoDetalle: 'Uniemożliwia aplikacjom ze Sklepu działanie w tle na Twoim koncie.',
+    ajAppsFondoDetalle:
+      'Uniemożliwia aplikacjom ze Sklepu działanie w tle na Twoim koncie (ograniczony efekt w Windows 11, gdzie jest zarządzane dla każdej aplikacji).',
     ajAppsFondoRiesgo: 'Bez ryzyka; każda aplikacja działa po otwarciu.',
     ajAnunciosBloqueoNombre: 'Reklamy na ekranie blokady',
     ajAnunciosBloqueoDetalle:

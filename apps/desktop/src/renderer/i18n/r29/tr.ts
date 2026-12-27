@@ -96,7 +96,8 @@ export const r29Tr: TextosR29 = {
       'Derlemelerde ve hizmetlerde yavaşlamayı önlemek için “Yüksek performans” güç planını etkinleştirir.',
     ajEnergiaRiesgo: 'Dizüstü bilgisayarda daha fazla pil harcar; önceki plana dönülebilir.',
     ajAppsFondoNombre: 'Arka plan uygulamaları',
-    ajAppsFondoDetalle: 'Mağaza uygulamalarının hesabınızda arka planda çalışmasını engeller.',
+    ajAppsFondoDetalle:
+      'Mağaza uygulamalarının hesabınızda arka planda çalışmasını engeller (Windows 11’de sınırlı etki, uygulama başına yönetilir).',
     ajAppsFondoRiesgo: 'Risk yok; her uygulama açtığınızda çalışır.',
     ajAnunciosBloqueoNombre: 'Kilit ekranı reklamları',
     ajAnunciosBloqueoDetalle:

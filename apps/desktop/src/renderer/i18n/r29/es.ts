@@ -91,7 +91,7 @@ export const r29Es = {
     ajEnergiaRiesgo: 'En un portátil gasta más batería; se puede volver al plan anterior.',
     ajAppsFondoNombre: 'Apps en segundo plano',
     ajAppsFondoDetalle:
-      'Impide que las apps de la Tienda se ejecuten en segundo plano en su cuenta.',
+      'Impide que las apps de la Tienda se ejecuten en segundo plano en su cuenta (efecto limitado en Windows 11, donde se gestiona por app).',
     ajAppsFondoRiesgo: 'Sin riesgo; cada app funciona al abrirla.',
     ajAnunciosBloqueoNombre: 'Anuncios en la pantalla de bloqueo',
     ajAnunciosBloqueoDetalle:

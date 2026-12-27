@@ -94,7 +94,8 @@ export const r29Id: TextosR29 = {
       'Mengaktifkan paket daya “Kinerja tinggi” agar kompilasi dan layanan tidak diperlambat.',
     ajEnergiaRiesgo: 'Pada laptop, baterai lebih boros; Anda dapat kembali ke paket sebelumnya.',
     ajAppsFondoNombre: 'Aplikasi latar belakang',
-    ajAppsFondoDetalle: 'Mencegah aplikasi Store berjalan di latar belakang untuk akun Anda.',
+    ajAppsFondoDetalle:
+      'Mencegah aplikasi Store berjalan di latar belakang untuk akun Anda (efek terbatas di Windows 11, yang diatur per aplikasi).',
     ajAppsFondoRiesgo: 'Tanpa risiko; setiap aplikasi tetap berfungsi saat dibuka.',
     ajAnunciosBloqueoNombre: 'Iklan layar kunci',
     ajAnunciosBloqueoDetalle: 'Menghapus fakta, tip, dan iklan Windows Spotlight dari layar kunci.',
