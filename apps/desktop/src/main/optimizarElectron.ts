@@ -18,9 +18,23 @@ const ETIQUETAS: Record<string, keyof TextosMain> = {
   'priv-contenido-sugerido': 'optAjContenido',
   'ui-transparencia': 'optAjTransparencia',
   'ui-animaciones': 'optAjAnimaciones',
+  'priv-background-apps': 'optAjAppsSegundoPlano',
+  'priv-lockscreen-ads': 'optAjAnunciosBloqueo',
+  'rend-gamedvr': 'optAjGameDvr',
+  'com-extensiones': 'optAjExtensiones',
   'svc-xbox': 'optAjXbox',
   'svc-mapas': 'optAjMapas',
+  'svc-telemetria': 'optAjTelemetriaSvc',
+  'svc-fax': 'optAjFax',
+  'svc-sysmain': 'optAjSysmain',
   'energia-alto-rendimiento': 'optAjEnergia',
+  'rend-ultimo-acceso': 'optAjUltimoAcceso',
+  'hklm-telemetria': 'optAjPolTelemetria',
+  'hklm-copilot': 'optAjCopilot',
+  'hklm-recall': 'optAjRecall',
+  'priv-busqueda-web': 'optAjBusquedaWeb',
+  'hklm-widgets': 'optAjWidgets',
+  'hklm-edge-telemetria': 'optAjEdgeTelemetria',
 };
 
 export function prepararOptimizar(
@@ -36,6 +50,8 @@ export function prepararOptimizar(
       })
       .join('\n');
     const admin = d.adminIds.length > 0 ? `\n\n${t.optConfirmarAdmin}` : '';
+    // Si el lote lleva directivas HKLM, avisa de «administrado por su organización» (Configuración/Edge).
+    const hklm = d.tocaHklm ? `\n\n${t.optConfirmarHklm}` : '';
     const esDeshacer = d.accion === 'deshacer';
     const titulo = esDeshacer ? t.optDeshacerTitulo : t.optConfirmarTitulo;
     const mensaje = esDeshacer ? t.optDeshacerMensaje : t.optConfirmarMensaje;
@@ -46,7 +62,7 @@ export function prepararOptimizar(
       type: 'warning',
       title: titulo,
       message: titulo,
-      detail: `${mensaje}\n\n${lista}${admin}${punto}`,
+      detail: `${mensaje}\n\n${lista}${admin}${hklm}${punto}`,
       buttons: [permitir, t.cancelar],
       defaultId: 1,
       cancelId: 1,

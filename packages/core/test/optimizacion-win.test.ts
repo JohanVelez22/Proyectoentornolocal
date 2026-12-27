@@ -783,6 +783,22 @@ describe('ServicioOptimizacion — directivas HKLM', () => {
       ],
     });
   });
+
+  it('el confirmador recibe tocaHklm=true solo si el lote incluye alguna directiva HKLM', async () => {
+    const capturar = async (ids: string[]) => {
+      const h = dobles();
+      const s = new ServicioOptimizacion(h.deps);
+      let visto: DatosConfirmarOptimizar | null = null;
+      s.fijarConfirmador(async (d) => {
+        visto = d;
+        return true;
+      });
+      await s.aplicar(ids);
+      return visto!;
+    };
+    expect((await capturar(['priv-advertising-id'])).tocaHklm).toBe(false);
+    expect((await capturar(['priv-advertising-id', 'hklm-telemetria'])).tocaHklm).toBe(true);
+  });
 });
 
 describe('ServicioOptimizacion.deshacer', () => {

@@ -797,6 +797,16 @@ export interface DatosConfirmarOptimizar {
   accion: 'aplicar' | 'deshacer';
   /** Solo en «aplicar»: si además se creará un punto de restauración (un UAC previo aparte). */
   crearPunto: boolean;
+  /**
+   * `true` si el lote incluye alguna DIRECTIVA HKLM. El diálogo nativo avisa entonces de que
+   * Configuración (y Edge) mostrarán «administrado por su organización», que «Deshacer» retira.
+   */
+  tocaHklm: boolean;
+}
+
+/** `true` si alguno de los ids es una directiva HKLM (clase `hklm`). Tolera ids no reconocidos. */
+function incluyeDirectivaHklm(ids: string[]): boolean {
+  return ids.some((id) => ajustePorIdOpcional(id)?.clase === 'hklm');
 }
 
 type Confirmador = (datos: DatosConfirmarOptimizar) => Promise<boolean>;
@@ -1005,7 +1015,13 @@ export class ServicioOptimizacion {
     if (!this.confirmador) return vacio('denegado');
     const adminIds = cambiar.filter((id) => ajustePorId(id).necesitaAdmin);
     const crearPunto = opciones.crearPunto === true;
-    const ok = await this.confirmador({ ids: cambiar, adminIds, accion: 'aplicar', crearPunto });
+    const ok = await this.confirmador({
+      ids: cambiar,
+      adminIds,
+      accion: 'aplicar',
+      crearPunto,
+      tocaHklm: incluyeDirectivaHklm(cambiar),
+    });
     if (!ok) return vacio('cancelado');
 
     // Punto de restauración ANTES de tocar nada (su propio UAC). Si no se crea, no se aplica nada:
@@ -1116,6 +1132,7 @@ export class ServicioOptimizacion {
       adminIds: adminDeshacer,
       accion: 'deshacer',
       crearPunto: false,
+      tocaHklm: incluyeDirectivaHklm(paraConfirmar),
     });
     if (!okDeshacer) return cerrado('cancelado');
 
