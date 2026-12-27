@@ -100,6 +100,17 @@ Protecciones del FTP de Compartir (y del de los sitios, que comparte servidor):
 
 WolfCore Dev no toca el cortafuegos: si Windows pregunta, permita solo las **redes privadas**.
 
+### 8. Un certificado real para su dominio (Let's Encrypt)
+
+Si tiene un **dominio propio de internet** y quiere un certificado **comodín real** `*.sudominio`, válido en cualquier navegador, WolfCore Dev lo obtiene de **Let's Encrypt** por el **camino manual**, sin dar a nadie las claves de su proveedor de DNS. Está en **Certificados**, aparte de la autoridad local (que vale para los dominios `.test`).
+
+1. En **Certificados**, baje a **Certificado para un dominio propio (Let's Encrypt)** y escriba **su dominio**. Se pide un comodín `*.sudominio` (y el propio dominio), así un mismo certificado sirve para todos sus subdominios.
+2. Si es la primera vez, deje marcado **Entorno de pruebas**: el de Let's Encrypt no tiene límites, pero los navegadores no reconocen sus certificados; sirve para ensayar sin gastar las cuotas del entorno real. Quítelo para el certificado definitivo.
+3. Marque **Acepto los términos de Let's Encrypt** y pulse **Pedir certificado**. WolfCore Dev le muestra el registro **TXT `_acme-challenge`** que usted debe crear en el DNS de su dominio.
+4. Cree ese registro TXT en su proveedor de DNS y, cuando se haya propagado, vuelva y **compruebe y emita**. La **clave privada se guarda en su equipo y nunca sale de él**.
+
+Los **certificados guardados** avisan de su vencimiento con claridad: en **rojo** cuando vence en pocos días («renueve ya»), en **ámbar** cuando conviene renovar, y con los **días restantes en verde** cuando van sobrados. Cada uno se puede **Borrar**. Para publicar el sitio con ese dominio, use un **túnel con nombre** (paso 2) o su propia salida a internet.
+
 ## Ejemplo
 
 Necesita mostrar un avance de `mi-tienda.test` a un cliente remoto y probar el diseño en su teléfono:

@@ -87,6 +87,7 @@ Hay **54 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **
   - **Mi red:** cómo sale su equipo a la red, las carpetas que comparte, los equipos de su red local y una prueba de velocidad.
   - **DNS:** los registros de un dominio (A, AAAA, CNAME, MX, TXT y NS) y una revisión sencilla de su SPF y su DMARC.
 - **Conexión remota (SSH, escritorio y archivos):** entre a un servidor o VPS con su IP, usuario y contraseña. Con Linux abre una terminal SSH en pestañas y le deja subir y bajar archivos; con Windows abre el Escritorio remoto. Guarda sus servidores por grupos. Ver [Conexión remota (Red)](#conexión-remota-ssh-escritorio-y-archivos-red).
+- **WireGuard (VPN):** cree o importe un túnel VPN de WireGuard y actívelo como servicio de Windows, para entrar a una red privada o unir equipos sin exponer nada a internet. La clave privada se genera en el equipo y nunca sale de él. Detalle en «WireGuard (Red)», más abajo.
 - **Guías** (3 pestañas):
   - **HTTP:** referencia buscable (**Buscar por número, nombre o texto**) con dos vistas, **Métodos** y **Códigos de estado** (con filtro por **Familia**: 1xx a 5xx). Cada entrada explica sus **Causas comunes** y **Cómo solucionarlo**, y trae un **Ejemplo** que puede copiar (**Copiar el ejemplo**) o abrir en el **Cliente HTTP** con el botón **Probar**; no se envía nada hasta que usted pulse **Enviar**. Los ejemplos apuntan a un servidor de ejemplo que WolfCore Dev levanta solo en `127.0.0.1` (accesible únicamente desde su equipo) mientras usa la guía o el cliente, y que se apaga al salir o tras 10 minutos sin uso.
   - **Túneles:** guía paso a paso de Cloudflare y ngrok con comandos listos para copiar (**Copiar el comando**). Al final, **Túneles a mano: órdenes por herramienta**: escriba su **Puerto local**, su **Sitio (.test)** y una **Carpeta**, elija **cloudflared**, **ngrok**, **Expose** o **Tailscale** y verá, con botón de copiar en cada una, las órdenes para compartir un puerto local, un sitio `.test` (reescribiendo la cabecera Host), una carpeta o archivo (con el servidor de archivos de ngrok o Tailscale, o un servidor estático local en `127.0.0.1` más el túnel), con contraseña (política de tráfico de ngrok, `--basicAuth` de Expose; cloudflared y Tailscale explican su alternativa), abrir un puerto de prueba rápido, ver el estado o el inspector y cerrar. En ngrok 3 se usan archivos de política (`--traffic-policy-file`) porque `--host-header` y `--basic-auth` están obsoletos. Si el puerto, el sitio o la carpeta no son válidos (por ejemplo, una carpeta con comillas o con `$`, `%` o acento grave, que la consola interpretaría), se avisa y las órdenes usan el valor de ejemplo; la barra final de la carpeta se quita. WolfCore Dev no ejecuta ninguna orden. **Probar … en el Cliente HTTP** abre el cliente con la dirección local (sin enviarla) y arriba aparece **Volver a Túneles**, que regresa a la guía en el mismo punto, con la herramienta y los datos que tenía. Lo mismo ocurre con **Probar** de la guía HTTP.
@@ -129,6 +130,7 @@ Hay **54 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **
 #### Sistema
 
 - **Limpieza de disco:** pulse **Analizar** para ver cuánto ocupan categorías seguras (**Archivos temporales** con más de 24 h, cachés de **Chrome**, **Edge**, **Brave** y **Firefox** **solo con el navegador cerrado**, **Descargas en caché de WolfCore Dev**, **Registros de WolfCore Dev** de más de 30 días y, opcionalmente, **Prefetch de Windows** como administrador), marque las que quiera y pulse **Limpiar lo marcado**; solo se borra lo que usted confirme. Mientras limpia ve el porcentaje, los archivos procesados, el espacio liberado y lo que falta aproximadamente, y puede pulsar **Detener la limpieza**. Los temporales y cachés se borran definitivamente (se regeneran solos); los registros y descargas de WolfCore Dev van a la papelera del sistema. Nunca toca proyectos, bases de datos, respaldos ni `.env`.
+- **Optimizar Windows:** ajustes reversibles de privacidad, rendimiento visual, servicios prescindibles y energía, cada uno explicado. Todo pasa por una vista previa y nada se aplica sin confirmar; «Deshacer» restaura lo cambiado. Detalle en «Optimizar Windows (Sistema)», más abajo.
 - **Tiempo:** convierte entre _timestamps_ (segundos o milisegundos) y fechas con zonas horarias e ISO 8601.
 
 [CAPTURA: Panel lateral abierto con la herramienta Cliente HTTP probando un endpoint local en https://mi-tienda.test/api/demo]
@@ -304,7 +306,18 @@ La conexión la hace WolfCore Dev (no hace falta tener PuTTY ni OpenSSH instalad
 
 - WolfCore Dev se identifica ante asciinema con un **identificador de instalación** que crea la primera vez y guarda cifrado; nunca aparece en registros ni en pantalla. Sin vincularlo, la grabación se sube de forma anónima y el servidor puede borrarla pasado un tiempo. Para guardarla en su cuenta pulse **Vincular con mi cuenta**: se abre en su navegador la página de asciinema donde inicia sesión y asocia este equipo.
 
+**Archivos del servidor y carpetas de red:** con una conexión SSH abierta, **Archivos** muestra dos paneles —el del servidor y el de su equipo— para subir, bajar, renombrar y borrar; si ya existe un archivo con ese nombre, pregunta antes de reemplazarlo. El panel de su equipo abre además **carpetas de red** por su ruta `\\servidor\recurso`: el acceso lo concede Windows, que pide las credenciales en su propia ventana la primera vez, y **WolfCore Dev nunca ve ni guarda su contraseña** (no usa `net use` ni `cmdkey`). Solo se abren las rutas que usted añade a mano y confirma en una ventana del sistema; cada raíz confirmada queda en una lista para volver a abrirla sin repetir la confirmación, y **Quitar** la retira.
+
 Pendiente para más adelante: reenvío de puertos.
+
+### WireGuard (Red)
+
+Un túnel VPN de **WireGuard** para entrar a una red privada o unir equipos, asistido de principio a fin. Está en **Herramientas → Red → WireGuard**.
+
+- **Crear o importar:** **Crear** arma un túnel nuevo (nombre, **Direcciones**, **DNS**, **Endpoint**, **Puerto de escucha** y **Pares** con su clave pública y sus `AllowedIPs`); también puede **importar** un `.conf` existente. Al importar, las órdenes del sistema del archivo (`PostUp`/`PreUp`/`PostDown`/`PreDown`) **se muestran pero no se aplican**, para que usted las revise.
+- **La clave privada nunca llega a la pantalla:** se genera en el proceso principal; en la interfaz solo se ven la **clave pública** (con **Copiar**) y la privada **enmascarada**. Se guarda cifrada en el equipo y no sale de él.
+- **Activar y desactivar:** cada túnel se enciende o apaga como **servicio de Windows**. Activar pide **permiso de administrador**, y antes se confirma aquí nombrando el túnel y el Endpoint. El estado se ve como **activado**, **desactivado** o **ausente**.
+- **Instalar WireGuard:** si el programa no está, se puede instalar de forma **asistida y verificada** (versión oficial fijada, con huella SHA-256 y firma comprobadas, y un permiso de administrador), con el enlace al sitio oficial como alternativa. Cada función lleva su guía de uso.
 
 ### Cambiar su dirección IP (Red)
 
@@ -317,6 +330,16 @@ WolfCore Dev **no integra ninguna VPN ni Tor**: es una guía para que la haga us
 - **Proton VPN (plan gratuito):** cree una cuenta en protonvpn.com, descargue la aplicación para Windows desde ese sitio, inicie sesión y conéctese a uno de los países del plan gratuito. Mientras esté conectada, **todo el equipo** sale por esa red; desconéctela al terminar.
 - **Tor:** descargue el Navegador Tor desde torproject.org y úselo solo para navegar. No lo combine con sesiones en las que inicie sesión con su cuenta.
 - **Precauciones:** use siempre las páginas oficiales, no instale VPN «gratuitas» de origen dudoso, recuerde que una VPN o Tor pueden infringir los términos de algunos servicios y que no conviene probar pagos reales ni cuentas de producción así.
+
+### Optimizar Windows (Sistema)
+
+Ajustes **reversibles** de Windows reunidos en una lista por secciones —**privacidad**, **rendimiento visual**, **servicios prescindibles** y **energía**—, cada uno con su nombre, qué hace y su riesgo. Está en **Herramientas → Sistema → Optimizar Windows**.
+
+- **Vista previa primero:** cada ajuste muestra si ya está aplicado y si necesita administrador. **Nada se aplica sin la confirmación nativa** del sistema, que lista exactamente lo que va a cambiar.
+- **Reversible y con respaldo:** el núcleo guarda el estado anterior antes de tocar nada, y **Deshacer** lo restaura. La casilla **crear un punto de restauración antes de aplicar** viene **marcada por defecto**; si el punto no se puede crear, se dice por qué y usted decide si seguir.
+- **Permisos justos:** los cambios de privacidad y de apariencia (claves del usuario) **no piden administrador**; los de servicios y energía se aplican juntos con **un solo permiso de administrador**. **Reiniciar el Explorador** (para que algunos cambios visuales se vean) es un botón aparte y **nunca automático**.
+- **«Alto rendimiento»** (plan de energía) solo viene marcado de antemano si el portátil está **enchufado**.
+- **Nunca toca la seguridad del sistema:** ni Defender, ni el Firewall, ni UAC, ni Windows Update, ni SmartScreen, ni el aislamiento del núcleo, ni BitLocker, ni el archivo `hosts`.
 
 ### WSL (Sistema)
 
