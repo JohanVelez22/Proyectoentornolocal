@@ -95,6 +95,11 @@ export const r29Ko: TextosR29 = {
     ajSysmainDetalle:
       'SysMain을 «수동»으로 설정합니다. Windows 디스크가 SSD일 때만 표시됩니다(선읽기 효과가 거의 없음).',
     ajSysmainRiesgo: 'SSD에서는 위험 없음; 기계식 디스크에서는 표시되지 않습니다.',
+    ajUltimoAccesoNombre: 'NTFS 마지막 액세스 기록',
+    ajUltimoAccesoDetalle:
+      'NTFS의 «마지막 액세스» 기록을 끕니다. 파일을 읽을 때마다 날짜를 쓰지 않게 됩니다.',
+    ajUltimoAccesoRiesgo:
+      '일반 사용에는 위험 없음; 그 날짜에 의존하는 백업 도구는 영향을 받을 수 있습니다.',
     ajEnergiaNombre: '“고성능” 전원 관리 옵션',
     ajEnergiaDetalle: '“고성능” 전원 관리 옵션을 켜서 빌드와 서비스의 속도 저하를 방지합니다.',
     ajEnergiaRiesgo: '노트북에서는 배터리를 더 많이 사용합니다. 이전 옵션으로 되돌릴 수 있습니다.',

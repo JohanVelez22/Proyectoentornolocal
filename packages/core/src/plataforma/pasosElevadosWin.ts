@@ -26,6 +26,7 @@ export type ProgramaElevado = (typeof PROGRAMAS_ELEVADOS)[number];
 // pasos sin escribir ellas mismas un «.exe» (el guardián de la capa Plataforma vigila esos literales).
 export const EXE_SERVICIOS = 'sc.exe' satisfies ProgramaElevado;
 export const EXE_ENERGIA = 'powercfg.exe' satisfies ProgramaElevado;
+export const EXE_FSUTIL = 'fsutil.exe' satisfies ProgramaElevado;
 
 export interface PasoElevado {
   archivo: ProgramaElevado;

@@ -1574,6 +1574,7 @@ export class Nucleo {
       planesEnergia: () =>
         this.plataforma.optPlanesEnergia?.() ?? Promise.resolve({ activo: '', guids: [] }),
       discoSistemaSsd: () => this.plataforma.optDiscoSistemaSsd?.() ?? Promise.resolve(false),
+      leerComando: (c) => this.plataforma.optEstadoComando?.(c) ?? Promise.resolve(null),
       aplicarElevado: (pasos) =>
         this.plataforma.optAplicarElevado?.(pasos) ?? Promise.resolve(soloWindows()),
       reiniciarExplorador: () =>

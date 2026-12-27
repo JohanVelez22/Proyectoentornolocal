@@ -102,6 +102,11 @@ export const r29Nl: TextosR29 = {
       'Zet SysMain op «Handmatig». Alleen aangeboden als de Windows-schijf een SSD is, waar het vooraf laden nauwelijks helpt.',
     ajSysmainRiesgo:
       'Geen risico op SSD’s; op mechanische schijven wordt het niet eens aangeboden.',
+    ajUltimoAccesoNombre: 'NTFS-stempel laatste toegang',
+    ajUltimoAccesoDetalle:
+      'Schakelt de NTFS-stempel «laatste toegang» uit: Windows schrijft de datum niet meer telkens als een bestand wordt gelezen.',
+    ajUltimoAccesoRiesgo:
+      'Geen risico bij normaal gebruik; een back-uptool dat op die datum vertrouwt, kan het merken.',
     ajEnergiaNombre: 'Energiebeheerschema “Hoge prestaties”',
     ajEnergiaDetalle:
       'Activeert het energiebeheerschema “Hoge prestaties” om vertraging bij compilaties en services te voorkomen.',

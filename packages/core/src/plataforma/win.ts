@@ -2913,6 +2913,25 @@ export class PlataformaWindows implements PlataformaCompleta {
     }
   }
 
+  /**
+   * Estado actual de un comando de sistema, SIN elevar (solo lectura). Hoy solo el marcado de
+   * último acceso NTFS: `fsutil behavior query disablelastaccess` → '0'..'3'. `null` si no se lee.
+   */
+  async optEstadoComando(comando: string): Promise<string | null> {
+    if (comando !== 'ntfs-ultimo-acceso') return null;
+    try {
+      const r = await this.ejecutar(
+        rutaSistema32(this.entorno, 'fsutil.exe'),
+        ['behavior', 'query', 'disablelastaccess'],
+        { timeoutMs: 15_000 },
+      );
+      const m = r.stdout.match(/disablelastaccess\s*=?\s*([0-3])/i);
+      return m ? m[1]! : null;
+    } catch {
+      return null;
+    }
+  }
+
   async optAplicarElevado(pasos: PasoElevado[]): Promise<ResultadoEscritura> {
     const r = await this.elevarPasos(pasos, 20 * 60_000);
     return r.resultado;

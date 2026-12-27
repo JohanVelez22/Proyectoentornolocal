@@ -102,6 +102,11 @@ export const r29Pt: TextosR29 = {
     ajSysmainDetalle:
       'Define SysMain como «Manual». Só é oferecido se o disco do Windows for SSD, onde o pré-carregamento pouco ajuda.',
     ajSysmainRiesgo: 'Sem risco em SSD; em discos mecânicos nem é oferecido.',
+    ajUltimoAccesoNombre: 'Marca de último acesso NTFS',
+    ajUltimoAccesoDetalle:
+      'Desativa a marca de «último acesso» do NTFS: o Windows deixa de gravar a data sempre que um arquivo é lido.',
+    ajUltimoAccesoRiesgo:
+      'Sem risco no uso normal; uma ferramenta de backup que use essa data pode notar.',
     ajEnergiaNombre: 'Plano «Alto desempenho»',
     ajEnergiaDetalle:
       'Ativa o plano de energia «Alto desempenho» para evitar a limitação em compilações e serviços.',

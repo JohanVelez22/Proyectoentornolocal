@@ -101,6 +101,11 @@ export const r29Pl: TextosR29 = {
     ajSysmainDetalle:
       'Ustawia SysMain na «Ręczny». Proponowane tylko, gdy dysk Windows to SSD, gdzie wczytywanie z wyprzedzeniem prawie nie pomaga.',
     ajSysmainRiesgo: 'Bez ryzyka na SSD; na dyskach mechanicznych nie jest nawet proponowane.',
+    ajUltimoAccesoNombre: 'Znacznik ostatniego dostępu NTFS',
+    ajUltimoAccesoDetalle:
+      'Wyłącza znacznik «ostatni dostęp» NTFS: Windows przestaje zapisywać datę przy każdym odczycie pliku.',
+    ajUltimoAccesoRiesgo:
+      'Bez ryzyka w normalnym użyciu; narzędzie kopii zapasowych oparte na tej dacie może to zauważyć.',
     ajEnergiaNombre: 'Plan „Wysoka wydajność”',
     ajEnergiaDetalle:
       'Włącza plan zasilania „Wysoka wydajność”, aby uniknąć spowalniania kompilacji i usług.',

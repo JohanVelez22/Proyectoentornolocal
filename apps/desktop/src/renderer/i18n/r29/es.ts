@@ -97,6 +97,11 @@ export const r29Es = {
     ajSysmainDetalle:
       'Pone en «Manual» SysMain. Solo se ofrece si el disco de Windows es SSD, donde su precarga apenas ayuda.',
     ajSysmainRiesgo: 'Sin riesgo en discos SSD; en discos mecánicos ni se ofrece.',
+    ajUltimoAccesoNombre: 'Marca de último acceso NTFS',
+    ajUltimoAccesoDetalle:
+      'Desactiva la marca de «último acceso» en NTFS: Windows deja de escribir la fecha cada vez que se lee un archivo.',
+    ajUltimoAccesoRiesgo:
+      'Sin riesgo en el uso normal; alguna copia de seguridad que mire esa fecha podría notarlo.',
     ajEnergiaNombre: 'Plan «Alto rendimiento»',
     ajEnergiaDetalle:
       'Activa el plan de energía «Alto rendimiento» para evitar el frenado en compilaciones y servicios.',

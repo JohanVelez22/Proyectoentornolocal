@@ -90,6 +90,9 @@ export const r29Zh: TextosR29 = {
     ajSysmainDetalle:
       '将 SysMain 设为「手动」。仅当 Windows 磁盘为 SSD 时才提供，此时预读几乎没有帮助。',
     ajSysmainRiesgo: 'SSD 上无风险；机械硬盘上根本不会提供。',
+    ajUltimoAccesoNombre: 'NTFS 最后访问时间戳',
+    ajUltimoAccesoDetalle: '关闭 NTFS 的「最后访问」时间戳：Windows 不再在每次读取文件时写入日期。',
+    ajUltimoAccesoRiesgo: '正常使用无风险；依赖该日期的备份工具可能会受影响。',
     ajEnergiaNombre: '“高性能”计划',
     ajEnergiaDetalle: '启用“高性能”电源计划，避免编译和服务运行时降频。',
     ajEnergiaRiesgo: '在笔记本电脑上会更耗电；可以切换回原来的计划。',

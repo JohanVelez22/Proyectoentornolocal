@@ -103,6 +103,11 @@ export const r29Tr: TextosR29 = {
     ajSysmainDetalle:
       'SysMain’i «El ile» olarak ayarlar. Yalnızca Windows diski SSD ise sunulur; orada ön yükleme pek işe yaramaz.',
     ajSysmainRiesgo: 'SSD’lerde risk yok; mekanik disklerde hiç sunulmaz.',
+    ajUltimoAccesoNombre: 'NTFS son erişim damgası',
+    ajUltimoAccesoDetalle:
+      'NTFS «son erişim» damgasını kapatır: Windows, bir dosya her okunduğunda tarihi yazmayı bırakır.',
+    ajUltimoAccesoRiesgo:
+      'Normal kullanımda risk yok; bu tarihe dayanan bir yedekleme aracı bunu fark edebilir.',
     ajEnergiaNombre: '“Yüksek performans” planı',
     ajEnergiaDetalle:
       'Derlemelerde ve hizmetlerde yavaşlamayı önlemek için “Yüksek performans” güç planını etkinleştirir.',

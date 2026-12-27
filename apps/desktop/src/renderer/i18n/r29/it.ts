@@ -101,6 +101,11 @@ export const r29It: TextosR29 = {
     ajSysmainDetalle:
       'Imposta su «Manuale» SysMain. Proposto solo se il disco di Windows è un SSD, dove il precaricamento aiuta poco.',
     ajSysmainRiesgo: 'Nessun rischio sugli SSD; sui dischi meccanici non viene nemmeno proposto.',
+    ajUltimoAccesoNombre: 'Marca NTFS dell’ultimo accesso',
+    ajUltimoAccesoDetalle:
+      'Disattiva la marca NTFS «ultimo accesso»: Windows smette di scrivere la data a ogni lettura di un file.',
+    ajUltimoAccesoRiesgo:
+      'Nessun rischio nell’uso normale; un software di backup che usa quella data potrebbe accorgersene.',
     ajEnergiaNombre: 'Combinazione «Prestazioni elevate»',
     ajEnergiaDetalle:
       'Attiva la combinazione per il risparmio di energia «Prestazioni elevate» per evitare rallentamenti nelle compilazioni e nei servizi.',

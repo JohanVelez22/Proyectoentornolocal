@@ -105,6 +105,11 @@ export const r29Fr: TextosR29 = {
     ajSysmainDetalle:
       'Met SysMain sur «Manuel». Proposé seulement si le disque de Windows est un SSD, où son préchargement n’aide guère.',
     ajSysmainRiesgo: 'Sans risque sur SSD ; sur disque mécanique, il n’est même pas proposé.',
+    ajUltimoAccesoNombre: 'Horodatage NTFS du dernier accès',
+    ajUltimoAccesoDetalle:
+      'Désactive l’horodatage NTFS du «dernier accès» : Windows cesse d’écrire la date à chaque lecture d’un fichier.',
+    ajUltimoAccesoRiesgo:
+      'Sans risque en usage normal ; un outil de sauvegarde qui s’appuie sur cette date pourrait le remarquer.',
     ajEnergiaNombre: 'Mode « Performances élevées »',
     ajEnergiaDetalle:
       'Active le mode de gestion de l’alimentation « Performances élevées » pour éviter le bridage lors des compilations et dans les services.',

@@ -33,6 +33,8 @@ function dobles(init?: {
   escrituraFalla?: ResultadoEscritura;
   /** Disco de sistema SSD (para servicios con `requiereSsd`, p. ej. SysMain). Por defecto `true`. */
   ssd?: boolean;
+  /** Estado del comando «último acceso NTFS» ('0'..'3' o null). Por defecto '2' (predeterminado Win11). */
+  ultimoAcceso?: string | null;
 }) {
   const registro = new Map<string, { tipo: 'REG_DWORD' | 'REG_SZ'; dato: string }>(
     Object.entries(init?.registro ?? {}),
@@ -74,6 +76,10 @@ function dobles(init?: {
     },
     async discoSistemaSsd() {
       return init?.ssd ?? true;
+    },
+    async leerComando(comando) {
+      if (comando !== 'ntfs-ultimo-acceso') return null;
+      return init && 'ultimoAcceso' in init ? (init.ultimoAcceso ?? null) : '2';
     },
     async aplicarElevado(pasos) {
       elevados.push(pasos);
@@ -400,6 +406,87 @@ describe('ServicioOptimizacion.aplicar', () => {
     const conSsd = new ServicioOptimizacion(dobles({ ssd: true }).deps);
     const filaCon = (await conSsd.vistaPrevia()).find((f) => f.id === 'svc-sysmain');
     expect(filaCon?.noDisponible).toBe(false);
+  });
+
+  it('rend-ultimo-acceso (1.0.2) desactiva el último acceso NTFS y guarda el previo', async () => {
+    const h = dobles({ ultimoAcceso: '2' });
+    const s = new ServicioOptimizacion(h.deps);
+    s.fijarConfirmador(async () => true);
+    const r = await s.aplicar(['rend-ultimo-acceso']);
+    expect(r.ok).toBe(true);
+    expect(r.hechos).toContain('rend-ultimo-acceso');
+    expect(h.elevados[0]).toContainEqual({
+      archivo: 'fsutil.exe',
+      args: ['behavior', 'set', 'disablelastaccess', '1'],
+    });
+    expect(h.estado?.ajustes['rend-ultimo-acceso']).toEqual({
+      clase: 'comando',
+      comando: 'ntfs-ultimo-acceso',
+      previo: '2',
+    });
+  });
+
+  it('rend-ultimo-acceso se omite si ya está en el objetivo', async () => {
+    const h = dobles({ ultimoAcceso: '1' });
+    const s = new ServicioOptimizacion(h.deps);
+    s.fijarConfirmador(async () => true);
+    const r = await s.aplicar(['rend-ultimo-acceso']);
+    expect(r.omitidos).toContain('rend-ultimo-acceso');
+    expect(h.elevados).toHaveLength(0);
+  });
+
+  it('rend-ultimo-acceso NO se aplica si no se puede leer el estado (sin cómo deshacer)', async () => {
+    const h = dobles({ ultimoAcceso: null });
+    const s = new ServicioOptimizacion(h.deps);
+    s.fijarConfirmador(async () => true);
+    const r = await s.aplicar(['rend-ultimo-acceso']);
+    expect(r.omitidos).toContain('rend-ultimo-acceso');
+    expect(r.hechos).not.toContain('rend-ultimo-acceso');
+    expect(h.elevados).toHaveLength(0);
+  });
+
+  it('vista previa: rend-ultimo-acceso según el estado leído', async () => {
+    const yaOk = new ServicioOptimizacion(dobles({ ultimoAcceso: '1' }).deps);
+    expect((await yaOk.vistaPrevia()).find((f) => f.id === 'rend-ultimo-acceso')?.yaAplicado).toBe(
+      true,
+    );
+    const sinLeer = new ServicioOptimizacion(dobles({ ultimoAcceso: null }).deps);
+    expect(
+      (await sinLeer.vistaPrevia()).find((f) => f.id === 'rend-ultimo-acceso')?.noDisponible,
+    ).toBe(true);
+  });
+
+  it('deshacer de rend-ultimo-acceso restaura el valor previo, pero solo si es válido', () => {
+    const base = {
+      version: 1 as const,
+      fecha: '2024-01-01T00:00:00.000Z',
+      ajustes: {
+        'rend-ultimo-acceso': {
+          clase: 'comando' as const,
+          comando: 'ntfs-ultimo-acceso',
+          previo: '2',
+        },
+      },
+    };
+    const { pasos } = pasosDeshacer(base, []);
+    expect(pasos).toContainEqual({
+      archivo: 'fsutil.exe',
+      args: ['behavior', 'set', 'disablelastaccess', '2'],
+    });
+    // Un previo fuera de los valores válidos se ignora (no se restaura a ciegas).
+    const malo = {
+      ...base,
+      ajustes: {
+        'rend-ultimo-acceso': {
+          clase: 'comando' as const,
+          comando: 'ntfs-ultimo-acceso',
+          previo: '9',
+        },
+      },
+    };
+    const res = pasosDeshacer(malo, []);
+    expect(res.pasos).toHaveLength(0);
+    expect(res.ignorados).toContain('rend-ultimo-acceso');
   });
 });
 

@@ -103,6 +103,11 @@ export const r29De: TextosR29 = {
     ajSysmainDetalle:
       'Setzt SysMain auf «Manuell». Nur angeboten, wenn die Windows-Festplatte eine SSD ist, wo das Vorladen kaum hilft.',
     ajSysmainRiesgo: 'Kein Risiko auf SSDs; auf mechanischen Festplatten wird es nicht angeboten.',
+    ajUltimoAccesoNombre: 'NTFS-Stempel des letzten Zugriffs',
+    ajUltimoAccesoDetalle:
+      'Deaktiviert den NTFS-Stempel «letzter Zugriff», sodass Windows das Datum nicht mehr bei jedem Lesen einer Datei schreibt.',
+    ajUltimoAccesoRiesgo:
+      'Kein Risiko im normalen Betrieb; ein Backup-Tool, das sich auf dieses Datum stützt, könnte es bemerken.',
     ajEnergiaNombre: 'Energiesparplan „Höchstleistung“',
     ajEnergiaDetalle:
       'Aktiviert den Energiesparplan „Höchstleistung“, um eine Drosselung bei Kompiliervorgängen und Diensten zu vermeiden.',

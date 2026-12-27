@@ -26,7 +26,12 @@
  * renderer manda IDs, nunca texto libre ni rutas. HKCU no eleva.
  */
 import { ErrorWolf } from '../errores';
-import { EXE_ENERGIA, EXE_SERVICIOS, type PasoElevado } from '../plataforma/pasosElevadosWin';
+import {
+  EXE_ENERGIA,
+  EXE_FSUTIL,
+  EXE_SERVICIOS,
+  type PasoElevado,
+} from '../plataforma/pasosElevadosWin';
 import type {
   InicioServicio,
   LecturaRegistro,
@@ -94,6 +99,19 @@ export type Ajuste =
       minimo: false;
       /** Plan a activar (GUID oficial de Windows). */
       planGuid: string;
+    }
+  | {
+      id: string;
+      categoria: 'rendimiento';
+      clase: 'comando';
+      necesitaAdmin: true;
+      minimo: false;
+      /** Comando cerrado de sistema (eleva). Cada uno sabe leer su estado y construir su paso. */
+      comando: 'ntfs-ultimo-acceso';
+      /** Valor objetivo (p. ej. '1' para desactivar el último acceso). */
+      objetivo: string;
+      /** Valores válidos: se exige al restaurar el previo (segunda barrera). */
+      permitidos: readonly string[];
     };
 
 /** Nombre de servicio válido (letras, números y los pocos signos que usan los servicios de Windows). */
@@ -362,6 +380,17 @@ export const AJUSTES_OPTIMIZACION: readonly Ajuste[] = [
     minimo: false,
     planGuid: '8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c',
   },
+  // --- Comandos de sistema añadidos en 1.0.2 (ELEVA; guardan el valor previo) ---
+  {
+    id: 'rend-ultimo-acceso',
+    categoria: 'rendimiento',
+    clase: 'comando',
+    necesitaAdmin: true,
+    minimo: false,
+    comando: 'ntfs-ultimo-acceso',
+    objetivo: '1',
+    permitidos: ['0', '1', '2', '3'],
+  },
 ];
 
 /** Busca un ajuste por ID en la lista cerrada; lanza si no existe (nunca viene del renderer libre). */
@@ -432,11 +461,18 @@ function pasoEnergia(guid: string): PasoElevado {
   return { archivo: EXE_ENERGIA, args: ['/setactive', guid] };
 }
 
+/** Paso elevado de un comando de sistema. Hoy solo el marcado de último acceso NTFS (fsutil). */
+function pasoComando(comando: 'ntfs-ultimo-acceso', valor: string): PasoElevado {
+  // comando === 'ntfs-ultimo-acceso'
+  return { archivo: EXE_FSUTIL, args: ['behavior', 'set', 'disablelastaccess', valor] };
+}
+
 /** Lo que se guarda por ajuste para poder deshacer (DATO; se revalida al restaurar). */
 export type EstadoAjuste =
   | { clase: 'registro'; valores: { ruta: string; nombre: string; previo: LecturaRegistro }[] }
   | { clase: 'servicio'; servicios: { servicio: string; previo: LecturaServicio }[] }
-  | { clase: 'energia'; guidPrevio: string };
+  | { clase: 'energia'; guidPrevio: string }
+  | { clase: 'comando'; comando: string; previo: string };
 
 /** Archivo de estado (DATO). `version` para poder evolucionarlo sin romper. */
 export interface EstadoOptimizacion {
@@ -461,6 +497,8 @@ export function pasosAplicar(
       for (const s of a.servicios) pasos.push(pasoServicio(s, a.objetivo));
     } else if (a.clase === 'energia') {
       if (planesDisponibles.includes(a.planGuid.toLowerCase())) pasos.push(pasoEnergia(a.planGuid));
+    } else if (a.clase === 'comando') {
+      pasos.push(pasoComando(a.comando, a.objetivo));
     }
   }
   return pasos;
@@ -502,6 +540,13 @@ export function pasosDeshacer(
       const guid = guardado.guidPrevio;
       if (GUID_PLAN.test(guid) && planesDisponibles.includes(guid.toLowerCase())) {
         pasos.push(pasoEnergia(guid));
+      } else {
+        ignorados.push(id);
+      }
+    } else if (a.clase === 'comando' && guardado.clase === 'comando') {
+      // El previo es DATO: se restaura solo si es uno de los valores válidos del ajuste.
+      if (a.permitidos.includes(guardado.previo)) {
+        pasos.push(pasoComando(a.comando, guardado.previo));
       } else {
         ignorados.push(id);
       }
@@ -559,6 +604,8 @@ export interface DepsOptimizacion {
   planesEnergia(): Promise<{ activo: string; guids: string[] }>;
   /** `true` si el disco donde está Windows es SSD (o NVMe). Conservador: ante la duda, `false`. */
   discoSistemaSsd(): Promise<boolean>;
+  /** Estado actual de un comando de sistema (lectura SIN elevar). `null` si no se pudo leer. */
+  leerComando(comando: string): Promise<string | null>;
   /** Corre los pasos elevados (servicios/energía) con UN solo UAC. */
   aplicarElevado(pasos: PasoElevado[]): Promise<ResultadoEscritura>;
   reiniciarExplorador(): Promise<ResultadoEscritura>;
@@ -637,7 +684,7 @@ export class ServicioOptimizacion {
           yaAplicado: !noDisponible && ya,
           noDisponible,
         });
-      } else {
+      } else if (a.clase === 'energia') {
         const noDisponible = !disponibles.includes(a.planGuid.toLowerCase());
         filas.push({
           id: a.id,
@@ -646,6 +693,17 @@ export class ServicioOptimizacion {
           minimo: false,
           yaAplicado: !noDisponible && energia.activo.toLowerCase() === a.planGuid.toLowerCase(),
           noDisponible,
+        });
+      } else {
+        // comando de sistema: si no se puede leer el estado, no se ofrece (no habría forma de deshacer).
+        const actual = await this.d.leerComando(a.comando);
+        filas.push({
+          id: a.id,
+          categoria: a.categoria,
+          necesitaAdmin: true,
+          minimo: false,
+          yaAplicado: actual === a.objetivo,
+          noDisponible: actual === null,
         });
       }
     }
@@ -717,7 +775,7 @@ export class ServicioOptimizacion {
           servicios: a.servicios.map((s) => ({ servicio: s, previo: act[s] ?? 'ausente' })),
         };
         cambiar.push(a.id);
-      } else {
+      } else if (a.clase === 'energia') {
         if (!disponibles.includes(a.planGuid.toLowerCase())) {
           omitidos.push(a.id);
           continue;
@@ -727,6 +785,15 @@ export class ServicioOptimizacion {
           continue;
         }
         estado.ajustes[a.id] = { clase: 'energia', guidPrevio: energia.activo };
+        cambiar.push(a.id);
+      } else {
+        // comando de sistema: sin poder leer el previo no se aplica (no habría cómo deshacer).
+        const actual = await this.d.leerComando(a.comando);
+        if (actual === null || actual === a.objetivo) {
+          omitidos.push(a.id);
+          continue;
+        }
+        estado.ajustes[a.id] = { clase: 'comando', comando: a.comando, previo: actual };
         cambiar.push(a.id);
       }
     }

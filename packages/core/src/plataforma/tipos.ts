@@ -903,6 +903,8 @@ export interface Plataforma extends Partial<CapacidadesPlataforma> {
   optPlanesEnergia?(): Promise<{ activo: string; guids: string[] }>;
   /** `true` si el disco donde reside Windows es SSD o NVMe. Conservador: ante la duda, `false`. */
   optDiscoSistemaSsd?(): Promise<boolean>;
+  /** Estado de un comando de sistema (p. ej. último acceso NTFS), SIN elevar. `null` si no se lee. */
+  optEstadoComando?(comando: string): Promise<string | null>;
   /** Corre los pasos elevados del optimizador (servicios/energía) con UN solo UAC. */
   optAplicarElevado?(pasos: PasoElevado[]): Promise<ResultadoEscritura>;
   /** Reinicia el Explorador para que los cambios de HKCU se vean (nunca automático). */

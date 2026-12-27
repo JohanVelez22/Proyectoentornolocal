@@ -101,6 +101,11 @@ export const r29Id: TextosR29 = {
     ajSysmainDetalle:
       'Mengatur SysMain ke «Manual». Hanya ditawarkan bila disk Windows berupa SSD, tempat prapemuatannya nyaris tak membantu.',
     ajSysmainRiesgo: 'Tanpa risiko pada SSD; pada disk mekanis bahkan tidak ditawarkan.',
+    ajUltimoAccesoNombre: 'Stempel akses-terakhir NTFS',
+    ajUltimoAccesoDetalle:
+      'Menonaktifkan stempel «akses terakhir» NTFS: Windows berhenti menulis tanggal setiap kali berkas dibaca.',
+    ajUltimoAccesoRiesgo:
+      'Tanpa risiko untuk penggunaan normal; alat cadangan yang mengandalkan tanggal itu mungkin menyadarinya.',
     ajEnergiaNombre: 'Paket “Kinerja tinggi”',
     ajEnergiaDetalle:
       'Mengaktifkan paket daya “Kinerja tinggi” agar kompilasi dan layanan tidak diperlambat.',

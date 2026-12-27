@@ -99,6 +99,11 @@ export const r29Ja: TextosR29 = {
     ajSysmainDetalle:
       'SysMain を「手動」に設定します。Windows のディスクが SSD の場合のみ表示されます（先読みの効果がほぼないため）。',
     ajSysmainRiesgo: 'SSD ではリスクなし。機械式ディスクでは表示されません。',
+    ajUltimoAccesoNombre: 'NTFS の最終アクセス記録',
+    ajUltimoAccesoDetalle:
+      'NTFS の「最終アクセス」記録を無効にします。ファイルを読むたびに日付を書き込まなくなります。',
+    ajUltimoAccesoRiesgo:
+      '通常利用ではリスクなし。その日付に頼るバックアップツールは影響を受ける場合があります。',
     ajEnergiaNombre: '「高パフォーマンス」プラン',
     ajEnergiaDetalle:
       '「高パフォーマンス」電源プランを有効にして、ビルドやサービスでの速度低下を防ぎます。',

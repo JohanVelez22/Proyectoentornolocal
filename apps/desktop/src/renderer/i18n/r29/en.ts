@@ -99,6 +99,11 @@ export const r29En: TextosR29 = {
     ajSysmainDetalle:
       'Sets SysMain to «Manual». Offered only if the Windows disk is an SSD, where its prefetch barely helps.',
     ajSysmainRiesgo: 'No risk on SSDs; on mechanical disks it is not even offered.',
+    ajUltimoAccesoNombre: 'NTFS last-access stamp',
+    ajUltimoAccesoDetalle:
+      'Disables the NTFS «last access» stamp, so Windows stops writing the date every time a file is read.',
+    ajUltimoAccesoRiesgo:
+      'No risk for normal use; a backup tool that relies on that date might notice.',
     ajEnergiaNombre: '“High performance” plan',
     ajEnergiaDetalle:
       'Activates the “High performance” power plan to avoid throttling in builds and services.',

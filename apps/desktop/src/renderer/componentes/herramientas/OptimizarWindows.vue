@@ -95,6 +95,11 @@ const ETIQUETAS: Record<string, { nombre: string; detalle: string; riesgo: strin
     detalle: t.ajSysmainDetalle,
     riesgo: t.ajSysmainRiesgo,
   },
+  'rend-ultimo-acceso': {
+    nombre: t.ajUltimoAccesoNombre,
+    detalle: t.ajUltimoAccesoDetalle,
+    riesgo: t.ajUltimoAccesoRiesgo,
+  },
   'energia-alto-rendimiento': {
     nombre: t.ajEnergiaNombre,
     detalle: t.ajEnergiaDetalle,
