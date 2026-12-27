@@ -233,12 +233,10 @@ export function scriptInstalarWireguard(
     "  $h = -join ($sha.ComputeHash($lock) | ForEach-Object { $_.ToString('x2') })",
     `  if ($h -ne $esperada) { exit ${SALIDA_WG.shaDistinto} }`,
     "  $i = [Diagnostics.ProcessStartInfo]::new([IO.Path]::Combine([Environment]::SystemDirectory, 'msiexec.exe'))",
-    "  $i.ArgumentList.Add('/i')",
-    '  $i.ArgumentList.Add($exe)',
-    "  $i.ArgumentList.Add('/qn')",
-    "  $i.ArgumentList.Add('/norestart')",
-    "  $i.ArgumentList.Add('/l*v')",
-    '  $i.ArgumentList.Add($log)',
+    // Windows PowerShell 5.1 (donde corre lo elevado) NO tiene `ArgumentList`: se usa `Arguments`
+    // con cada parte entre comillas. `$exe` y `$log` son rutas ya validadas de la carpeta de datos,
+    // sin comillas ni metacaracteres (ver `validarInstaladorWg`), así que no se pueden inyectar.
+    "  $i.Arguments = '/i \"' + $exe + '\" /qn /norestart /l*v \"' + $log + '\"'",
     '  $i.UseShellExecute = $false',
     '  $i.CreateNoWindow = $true',
     '  $p = [Diagnostics.Process]::Start($i)',

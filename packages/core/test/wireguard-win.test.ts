@@ -136,14 +136,13 @@ describe('WireGuard Windows: script de instalación elevado (dos barreras, TOCTO
     expect(s).toContain(`if ($h -ne $esperada) { exit ${SALIDA_WG.shaDistinto} }`);
   });
 
-  it('lanza msiexec desde System32 con argumentos como lista, silencioso y con registro', () => {
+  it('lanza msiexec desde System32 con argumentos (compatible con PowerShell 5.1), silencioso y con registro', () => {
     expect(s).toContain("[IO.Path]::Combine([Environment]::SystemDirectory, 'msiexec.exe')");
-    expect(s).toContain("$i.ArgumentList.Add('/i')");
-    expect(s).toContain('$i.ArgumentList.Add($exe)');
-    expect(s).toContain("$i.ArgumentList.Add('/qn')");
-    expect(s).toContain("$i.ArgumentList.Add('/norestart')");
-    expect(s).toContain("$i.ArgumentList.Add('/l*v')");
-    expect(s).toContain('$i.ArgumentList.Add($log)');
+    // Windows PowerShell 5.1 (donde corre lo elevado) no tiene ArgumentList: se usa Arguments.
+    expect(s).not.toContain('ArgumentList');
+    expect(s).toContain(
+      "$i.Arguments = '/i \"' + $exe + '\" /qn /norestart /l*v \"' + $log + '\"'",
+    );
     expect(s).toContain('$i.UseShellExecute = $false');
     // La firma y el hash se comprueban ANTES de arrancar msiexec.
     expect(s.indexOf('ComputeHash($lock)')).toBeLessThan(s.indexOf('msiexec.exe'));

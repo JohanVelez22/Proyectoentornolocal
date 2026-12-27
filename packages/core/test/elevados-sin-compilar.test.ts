@@ -207,6 +207,14 @@ describe('I3: ningún script elevado compila ni carga código de disco', () => {
     analisis.forEach((a, i) => expect(a.errores, nombres[i] ?? 'vaciado').toEqual([]));
   });
 
+  it('ningún script elevado usa ArgumentList (solo existe en PowerShell 7, no en el 5.1 que eleva)', async () => {
+    const cuerpos = await cuerposElevados();
+    for (const [nombre, cuerpo] of Object.entries(cuerpos)) {
+      // `ProcessStartInfo.ArgumentList` es $null en Windows PowerShell 5.1: usar `Arguments`.
+      expect(cuerpo, nombre).not.toContain('ArgumentList');
+    }
+  });
+
   it('las firmas P/Invoke son DLL del sistema por nombre, sin estructuras ni SetLastError', () => {
     const todas = Object.values(FIRMAS).flat();
     expect(todas.length).toBeGreaterThanOrEqual(10);
