@@ -21,6 +21,12 @@ export const r28En: TextosR28 = {
     necesitaInstalar:
       'To turn tunnels on you need the WireGuard program installed on the computer.',
     enlaceDescarga: 'Download WireGuard (official site)',
+    instalarVerificado: 'Install WireGuard (verified)',
+    instaladoOk: 'WireGuard has been installed.',
+    errorInstalar: 'WireGuard could not be installed.',
+    yaInstalado: 'WireGuard is already installed on this computer.',
+    instalarNota:
+      'WolfCore Dev downloads the pinned official version (1.1.1), checks its hash and its signature, and installs it with one administrator permission.',
 
     tusTuneles: 'Your tunnels',
     sinTuneles: 'No tunnels yet. Create one or import a `.conf` file.',
@@ -107,6 +113,11 @@ export const r28En: TextosR28 = {
     'wireguard.ya_existe': 'There is already a tunnel named «{nombre}».',
     'wireguard.sin_confirmacion': 'The action needs to be confirmed.',
     'wireguard.no_borrado': 'The tunnel could not be sent to the Recycle Bin.',
+    'wireguard.arch_no_soportada': 'There is no installer for this computer’s architecture.',
+    'wireguard.descarga_fallida': 'The WireGuard installer could not be downloaded.',
+    'wireguard.instalador_sha':
+      'The downloaded installer does not match the pinned hash; it was not installed.',
+    'wireguard.instalador_firma': 'The installer’s signature is not valid; it was not installed.',
   },
   ficha: {
     nombre: 'WireGuard (VPN)',

@@ -5562,6 +5562,8 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'wireguard.desactivar': (n, _s, nombre) =>
     n.wireguard.desactivar(textoAcotado(nombre, 1, 32, 'nombre')),
   'wireguard.borrar': (n, _s, nombre) => n.wireguard.borrar(textoAcotado(nombre, 1, 32, 'nombre')),
+  'wireguard.instalar': (n) => n.wireguardInstalador.instalar(),
+  'wireguard.programaInstalado': (n) => n.wireguardInstalador.programaInstalado(),
   // ---- Gestor de archivos local (ronda 1.0.2): panel izquierdo del gestor de dos paneles ----
   // Navega el disco del usuario; borra SIEMPRE a la papelera. El núcleo revalida rutas y nombres.
   'archivosLocales.unidades': (n) => n.archivosLocales.unidades(),
@@ -5588,7 +5590,8 @@ const TABLA: Record<RutaIpc, Manejador> = {
   // `agregar` muestra la confirmación NATIVA «Conectar a \\host\recurso» en el main y, solo si se
   // acepta, apunta la raíz en la lista blanca; el resto de operaciones fallan con red.no_agregado si
   // la raíz no está, sin tocar la red. Así un renderer comprometido no filtra el hash NTLM.
-  'archivosRed.agregar': (n, _s, ruta) => n.archivosRed.agregar(textoAcotado(ruta, 3, 4096, 'ruta')),
+  'archivosRed.agregar': (n, _s, ruta) =>
+    n.archivosRed.agregar(textoAcotado(ruta, 3, 4096, 'ruta')),
   'archivosRed.quitar': (n, _s, ruta) => {
     n.archivosRed.quitar(textoAcotado(ruta, 3, 4096, 'ruta'));
   },

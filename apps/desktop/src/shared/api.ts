@@ -4926,6 +4926,10 @@ export interface ApiEntorno {
     desactivar(nombre: string): Promise<ResultadoActivacionWireguard>;
     /** Borra el túnel guardado. */
     borrar(nombre: string): Promise<void>;
+    /** Instala el programa WireGuard (versión fijada, verificado por huella y firma); pide administrador. */
+    instalar(): Promise<ResultadoActivacionWireguard>;
+    /** `true` si el programa WireGuard ya está instalado en el equipo. */
+    programaInstalado(): Promise<boolean>;
   };
   archivosLocales: {
     /** Unidades del equipo (letras en Windows), para la vista de unidades del panel local. */
@@ -6397,6 +6401,8 @@ export const RUTAS_IPC = [
   'wireguard.activar',
   'wireguard.desactivar',
   'wireguard.borrar',
+  'wireguard.instalar',
+  'wireguard.programaInstalado',
   'archivosLocales.unidades',
   'archivosLocales.listar',
   'archivosLocales.crearCarpeta',

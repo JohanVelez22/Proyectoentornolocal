@@ -5,12 +5,18 @@ import {
   scriptActivarTunel,
   scriptDesactivarTunel,
   scriptEstadoTunel,
+  scriptInstalarWireguard,
   scriptVerificarFirmaInstalador,
+  validarInstaladorWg,
   validarNombreTunel,
   validarRutaConf,
 } from '../src/plataforma/wireguardWin';
 
 const CONF = 'C:\\Users\\ana\\AppData\\Local\\WolfCoreDev\\wireguard\\casa.conf';
+const MSI =
+  'C:\\Users\\ana\\AppData\\Local\\WolfCoreDev\\wireguard\\instalador\\wireguard-amd64-1.1.1.msi';
+const LOG = 'C:\\Users\\ana\\AppData\\Local\\WolfCoreDev\\wireguard\\instalador\\instalar.log';
+const SHA = '7bfed60ad61b785c914b38b61555a975488e1d3ec472dbfb2fcdf498fca75242';
 
 describe('WireGuard Windows: validadores', () => {
   it('acepta rutas .conf y nombres correctos', () => {
@@ -103,5 +109,51 @@ describe('WireGuard Windows: códigos de salida distintos', () => {
   it('cada fallo tiene su propio código', () => {
     const codigos = Object.values(SALIDA_WG);
     expect(new Set(codigos).size).toBe(codigos.length);
+  });
+});
+
+describe('WireGuard Windows: script de instalación elevado (dos barreras, TOCTOU)', () => {
+  const s = scriptInstalarWireguard(MSI, SHA, LOG, null);
+
+  it('bloquea el archivo contra escritura antes de comprobarlo (candado anti-swap)', () => {
+    expect(s).toContain('[IO.FileShare]::Read');
+    // El candado se abre ANTES de la firma y el hash, y se suelta en finally.
+    expect(s.indexOf('[IO.File]::Open')).toBeLessThan(s.indexOf('Get-AuthenticodeSignature'));
+    expect(s).toContain('finally { if ($lock) { $lock.Dispose() } }');
+  });
+
+  it('repite la barrera de firma de «WireGuard LLC» DENTRO del script elevado', () => {
+    expect(s).toContain('Get-AuthenticodeSignature');
+    expect(s).toContain("-ceq 'CN=WireGuard LLC'");
+    expect(s).toContain("-ceq 'O=WireGuard LLC'");
+    expect(s).toContain('Cert:\\LocalMachine\\Root');
+  });
+
+  it('repite la barrera del SHA-256 contra el pin (literal) y corta si no coincide', () => {
+    expect(s).toContain('[Security.Cryptography.SHA256]::Create()');
+    expect(s).toContain('ComputeHash($lock)');
+    expect(s).toContain(SHA); // el pin entra como literal, no del renderer
+    expect(s).toContain(`if ($h -ne $esperada) { exit ${SALIDA_WG.shaDistinto} }`);
+  });
+
+  it('lanza msiexec desde System32 con argumentos como lista, silencioso y con registro', () => {
+    expect(s).toContain("[IO.Path]::Combine([Environment]::SystemDirectory, 'msiexec.exe')");
+    expect(s).toContain("$i.ArgumentList.Add('/i')");
+    expect(s).toContain('$i.ArgumentList.Add($exe)');
+    expect(s).toContain("$i.ArgumentList.Add('/qn')");
+    expect(s).toContain("$i.ArgumentList.Add('/norestart')");
+    expect(s).toContain("$i.ArgumentList.Add('/l*v')");
+    expect(s).toContain('$i.ArgumentList.Add($log)');
+    expect(s).toContain('$i.UseShellExecute = $false');
+    // La firma y el hash se comprueban ANTES de arrancar msiexec.
+    expect(s.indexOf('ComputeHash($lock)')).toBeLessThan(s.indexOf('msiexec.exe'));
+  });
+
+  it('valida ruta del MSI, huella y ruta del registro', () => {
+    expect(() => validarInstaladorWg(MSI, SHA, LOG)).not.toThrow();
+    expect(() => validarInstaladorWg('C:\\x\\a.txt', SHA, LOG)).toThrow();
+    expect(() => validarInstaladorWg('C:\\x\\..\\a.msi', SHA, LOG)).toThrow();
+    expect(() => validarInstaladorWg(MSI, 'no-hex', LOG)).toThrow();
+    expect(() => validarInstaladorWg(MSI, SHA, 'C:\\x\\a.txt')).toThrow();
   });
 });

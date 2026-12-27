@@ -21,6 +21,12 @@ export const r28Tr: TextosR28 = {
     necesitaInstalar:
       'Tünelleri etkinleştirmek için bilgisayarda WireGuard programı kurulu olmalıdır.',
     enlaceDescarga: 'WireGuard’ı indir (resmi site)',
+    instalarVerificado: 'WireGuard’ı kur (doğrulanmış)',
+    instaladoOk: 'WireGuard kuruldu.',
+    errorInstalar: 'WireGuard kurulamadı.',
+    yaInstalado: 'WireGuard bu bilgisayarda zaten kurulu.',
+    instalarNota:
+      'WolfCore Dev sabitlenmiş resmi sürümü (1.1.1) indirir, karmasını ve imzasını doğrular ve tek bir yönetici izniyle kurar.',
 
     tusTuneles: 'Tünelleriniz',
     sinTuneles: 'Henüz tünel yok. Bir tane oluşturun veya bir `.conf` dosyası içe aktarın.',
@@ -108,6 +114,10 @@ export const r28Tr: TextosR28 = {
     'wireguard.ya_existe': 'There is already a tunnel named «{nombre}».',
     'wireguard.sin_confirmacion': 'The action needs to be confirmed.',
     'wireguard.no_borrado': 'The tunnel could not be sent to the Recycle Bin.',
+    'wireguard.arch_no_soportada': 'Bu bilgisayarın mimarisi için kurulum dosyası yok.',
+    'wireguard.descarga_fallida': 'WireGuard kurulum dosyası indirilemedi.',
+    'wireguard.instalador_sha': 'İndirilen kurulum dosyası sabit karmayla eşleşmiyor; kurulmadı.',
+    'wireguard.instalador_firma': 'Kurulum dosyasının imzası geçerli değil; kurulmadı.',
   },
   ficha: {
     nombre: 'WireGuard (VPN)',

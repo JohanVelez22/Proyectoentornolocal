@@ -21,6 +21,12 @@ export const r28Id: TextosR28 = {
     necesitaInstalar:
       'Untuk mengaktifkan terowongan, program WireGuard harus terpasang di komputer.',
     enlaceDescarga: 'Unduh WireGuard (situs resmi)',
+    instalarVerificado: 'Pasang WireGuard (terverifikasi)',
+    instaladoOk: 'WireGuard telah dipasang.',
+    errorInstalar: 'WireGuard tidak dapat dipasang.',
+    yaInstalado: 'WireGuard sudah terpasang di komputer ini.',
+    instalarNota:
+      'WolfCore Dev mengunduh versi resmi yang dipatok (1.1.1), memeriksa hash dan tanda tangannya, lalu memasangnya dengan satu izin administrator.',
 
     tusTuneles: 'Terowongan Anda',
     sinTuneles: 'Belum ada terowongan. Buat satu atau impor berkas `.conf`.',
@@ -107,6 +113,11 @@ export const r28Id: TextosR28 = {
     'wireguard.ya_existe': 'There is already a tunnel named «{nombre}».',
     'wireguard.sin_confirmacion': 'The action needs to be confirmed.',
     'wireguard.no_borrado': 'The tunnel could not be sent to the Recycle Bin.',
+    'wireguard.arch_no_soportada': 'Tidak ada pemasang untuk arsitektur komputer ini.',
+    'wireguard.descarga_fallida': 'Pemasang WireGuard tidak dapat diunduh.',
+    'wireguard.instalador_sha':
+      'Pemasang yang diunduh tidak cocok dengan hash yang dipatok; tidak dipasang.',
+    'wireguard.instalador_firma': 'Tanda tangan pemasang tidak valid; tidak dipasang.',
   },
   ficha: {
     nombre: 'WireGuard (VPN)',

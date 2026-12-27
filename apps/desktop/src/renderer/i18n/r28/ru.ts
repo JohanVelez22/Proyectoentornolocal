@@ -21,6 +21,12 @@ export const r28Ru: TextosR28 = {
     necesitaInstalar:
       'Чтобы включать туннели, на компьютере должна быть установлена программа WireGuard.',
     enlaceDescarga: 'Скачать WireGuard (официальный сайт)',
+    instalarVerificado: 'Установить WireGuard (проверено)',
+    instaladoOk: 'WireGuard установлен.',
+    errorInstalar: 'Не удалось установить WireGuard.',
+    yaInstalado: 'WireGuard уже установлен на этом компьютере.',
+    instalarNota:
+      'WolfCore Dev загружает закреплённую официальную версию (1.1.1), проверяет её хэш и подпись и устанавливает с одним разрешением администратора.',
 
     tusTuneles: 'Ваши туннели',
     sinTuneles: 'Туннелей пока нет. Создайте туннель или импортируйте файл `.conf`.',
@@ -107,6 +113,11 @@ export const r28Ru: TextosR28 = {
     'wireguard.ya_existe': 'There is already a tunnel named «{nombre}».',
     'wireguard.sin_confirmacion': 'The action needs to be confirmed.',
     'wireguard.no_borrado': 'The tunnel could not be sent to the Recycle Bin.',
+    'wireguard.arch_no_soportada': 'Нет установщика для архитектуры этого компьютера.',
+    'wireguard.descarga_fallida': 'Не удалось загрузить установщик WireGuard.',
+    'wireguard.instalador_sha':
+      'Загруженный установщик не совпадает с закреплённым хэшем; не установлен.',
+    'wireguard.instalador_firma': 'Подпись установщика недействительна; не установлен.',
   },
   ficha: {
     nombre: 'WireGuard (VPN)',

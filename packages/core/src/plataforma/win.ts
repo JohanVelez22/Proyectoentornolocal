@@ -21,6 +21,9 @@ import {
   scriptActivarTunel,
   scriptDesactivarTunel,
   scriptEstadoTunel,
+  scriptInstalarWireguard,
+  scriptVerificarFirmaInstalador,
+  validarInstaladorWg,
   validarNombreTunel as validarNombreTunelWin,
   validarRutaConf,
 } from './wireguardWin';
@@ -1330,6 +1333,38 @@ export class PlataformaWindows implements PlataformaCompleta {
     } catch {
       return 'ausente';
     }
+  }
+
+  async wireguardInstalar(ruta: string, sha256: string, log: string): Promise<ResultadoEscritura> {
+    validarInstaladorWg(ruta, sha256, log);
+    return this.enColaConPermiso('sistema', () =>
+      this.elevarAhora(
+        scriptInstalarWireguard(ruta, sha256, log, Date.now() + 120_000),
+        30 * 60_000,
+      ),
+    );
+  }
+
+  async wireguardVerificarFirmaInstalador(ruta: string): Promise<boolean> {
+    try {
+      const r = await this.ejecutar(
+        rutaPowerShell(this.entorno),
+        codificarPowerShell(scriptVerificarFirmaInstalador(ruta)),
+        { timeoutMs: 30_000 },
+      );
+      return r.codigo === 0 && r.stdout.trim() === 'valida';
+    } catch {
+      return false;
+    }
+  }
+
+  async wireguardProgramaInstalado(): Promise<boolean> {
+    const exe = path.win32.join(
+      this.entorno.ProgramFiles || 'C:\\Program Files',
+      'WireGuard',
+      'wireguard.exe',
+    );
+    return this.existeRuta(exe);
   }
 
   async instalarVcRedist(): Promise<ResultadoEscritura> {

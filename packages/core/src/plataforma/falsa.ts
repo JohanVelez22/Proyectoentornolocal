@@ -549,6 +549,21 @@ export class PlataformaFalsa implements PlataformaCompleta {
     return this.estadoWireguard;
   }
 
+  readonly wireguardInstalados: { ruta: string; sha256: string; log: string }[] = [];
+  firmaInstaladorWgValida = true;
+  wireguardProgramaInstaladoVal = false;
+
+  async wireguardInstalar(ruta: string, sha256: string, log: string): Promise<ResultadoEscritura> {
+    this.wireguardInstalados.push({ ruta, sha256, log });
+    return this.resultadoWireguard;
+  }
+  async wireguardVerificarFirmaInstalador(): Promise<boolean> {
+    return this.firmaInstaladorWgValida;
+  }
+  async wireguardProgramaInstalado(): Promise<boolean> {
+    return this.wireguardProgramaInstaladoVal;
+  }
+
   async instalarVcRedist(): Promise<ResultadoEscritura> {
     this.vcRedistInstalaciones++;
     this.vcRedist = true;

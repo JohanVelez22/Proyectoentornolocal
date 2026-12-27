@@ -7,7 +7,12 @@
  */
 import { BrowserWindow, dialog } from 'electron';
 
-import type { DatosConfirmarActivar, DatosConfirmarBorrar, Nucleo } from '@pel/core';
+import type {
+  DatosConfirmarActivar,
+  DatosConfirmarBorrar,
+  DatosConfirmarInstalarWg,
+  Nucleo,
+} from '@pel/core';
 
 import type { TextosMain } from './textos';
 
@@ -35,6 +40,23 @@ export function prepararWireguard(
       message: t.wgActivarTitulo,
       detail,
       buttons: [t.wgActivarPermitir, t.cancelar],
+      defaultId: 1,
+      cancelId: 1,
+      noLink: true,
+    });
+  });
+
+  nucleo.wireguardInstalador.fijarConfirmador(async (d: DatosConfirmarInstalarWg) => {
+    const t = dialogo.textos();
+    const arquitectura = d.arquitectura === 'arm64' ? 'ARM64' : '64 bits';
+    return confirmar({
+      type: 'warning',
+      title: t.wgInstalarTitulo,
+      message: t.wgInstalarTitulo,
+      detail: t.wgInstalarMensaje
+        .replace('{version}', d.version)
+        .replace('{arquitectura}', arquitectura),
+      buttons: [t.wgInstalarPermitir, t.cancelar],
       defaultId: 1,
       cancelId: 1,
       noLink: true,

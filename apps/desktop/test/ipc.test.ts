@@ -2007,6 +2007,8 @@ describe('registrarIpc', () => {
         'wireguard.activar',
         'wireguard.desactivar',
         'wireguard.borrar',
+        'wireguard.instalar',
+        'wireguard.programaInstalado',
         'archivosLocales.unidades',
         'archivosLocales.listar',
         'archivosLocales.crearCarpeta',

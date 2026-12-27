@@ -1556,6 +1556,8 @@ const api: ApiEntorno = {
     activar: (nombre) => invocar('wireguard.activar', nombre),
     desactivar: (nombre) => invocar('wireguard.desactivar', nombre),
     borrar: (nombre) => invocar('wireguard.borrar', nombre),
+    instalar: () => invocar('wireguard.instalar'),
+    programaInstalado: () => invocar('wireguard.programaInstalado'),
   },
   archivosLocales: {
     unidades: () => invocar('archivosLocales.unidades'),

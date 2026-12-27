@@ -872,6 +872,7 @@ import { InspectorHttp } from './inspector/inspector';
 import { emitirCertificadoLibre } from './herramientas/certificadosLibres';
 import { ServicioAcme } from './tls/servicio';
 import { ServicioWireguard } from './herramientas/wireguardServicio';
+import { InstaladorWireguard } from './herramientas/wireguardInstalador';
 import { entornoSistema, PLAZO_VERSION_MS, type EntornoSistema } from './herramientas/entorno';
 import { medidorDelSistema } from './plataforma/procesosSistema';
 import { lanzadorPorDefecto } from './plataforma/lanzar';
@@ -1343,6 +1344,7 @@ export class Nucleo {
   readonly acme: ServicioAcme;
   /** WireGuard asistido: túneles como servicio de Windows; la clave privada nunca sale del equipo. */
   readonly wireguard: ServicioWireguard;
+  readonly wireguardInstalador: InstaladorWireguard;
   readonly composer: Composer;
   readonly terminal: Terminal;
   readonly pathUsuario: PathUsuario;
@@ -1538,6 +1540,12 @@ export class Nucleo {
       desactivarPlataforma: (nombre) => this.plataforma.wireguardDesactivar(nombre),
       estadoPlataforma: (nombre) => this.plataforma.wireguardEstado(nombre),
       aPapelera: (ruta) => this.plataforma.aPapelera(ruta),
+    });
+    this.wireguardInstalador = new InstaladorWireguard({
+      rutas: this.rutas,
+      instalarElevado: (ruta, sha256, log) => this.plataforma.wireguardInstalar(ruta, sha256, log),
+      verificarFirma: (ruta) => this.plataforma.wireguardVerificarFirmaInstalador(ruta),
+      programaInstaladoPlataforma: () => this.plataforma.wireguardProgramaInstalado(),
     });
     this.composer = m.composer;
     this.terminal = m.terminal;

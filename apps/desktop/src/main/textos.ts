@@ -52,6 +52,10 @@ const TEXTOS = {
       'Se activará «{nombre}» y se conectará a {destino}. Windows pedirá permiso de administrador.',
     wgActivarSinDestino: 'Se activará «{nombre}». Windows pedirá permiso de administrador.',
     wgActivarPermitir: 'Activar',
+    wgInstalarTitulo: 'Instalar WireGuard (verificado)',
+    wgInstalarMensaje:
+      'Se descargará e instalará WireGuard {version} ({arquitectura}), tras comprobar su huella y su firma oficial. Windows pedirá permiso de administrador.',
+    wgInstalarPermitir: 'Instalar',
     wgBorrarTitulo: 'Borrar el túnel',
     wgBorrarMensaje:
       'Se enviará «{nombre}» a la papelera. Perderá su clave privada y no se podrá recuperar.',
@@ -168,6 +172,10 @@ const TEXTOS = {
     wgActivarSinDestino:
       '«{nombre}» will be activated. Windows will ask for administrator permission.',
     wgActivarPermitir: 'Activate',
+    wgInstalarTitulo: 'Install WireGuard (verified)',
+    wgInstalarMensaje:
+      'WireGuard {version} ({arquitectura}) will be downloaded and installed, after checking its hash and official signature. Windows will ask for administrator permission.',
+    wgInstalarPermitir: 'Install',
     wgBorrarTitulo: 'Delete the tunnel',
     wgBorrarMensaje:
       '«{nombre}» will be sent to the Recycle Bin. Its private key will be lost and cannot be recovered.',
@@ -282,6 +290,10 @@ const TEXTOS = {
       '«{nombre}» será ativado e se conectará a {destino}. O Windows pedirá permissão de administrador.',
     wgActivarSinDestino: '«{nombre}» será ativado. O Windows pedirá permissão de administrador.',
     wgActivarPermitir: 'Ativar',
+    wgInstalarTitulo: 'Instalar o WireGuard (verificado)',
+    wgInstalarMensaje:
+      'O WireGuard {version} ({arquitectura}) será baixado e instalado, após verificar o seu hash e a sua assinatura oficial. O Windows pedirá permissão de administrador.',
+    wgInstalarPermitir: 'Instalar',
     wgBorrarTitulo: 'Excluir o túnel',
     wgBorrarMensaje:
       '«{nombre}» será enviado para a lixeira. Perderá a sua chave privada e não poderá ser recuperada.',
@@ -397,6 +409,10 @@ const TEXTOS = {
     wgActivarSinDestino:
       '« {nombre} » sera activé. Windows demandera une autorisation d’administrateur.',
     wgActivarPermitir: 'Activer',
+    wgInstalarTitulo: 'Installer WireGuard (vérifié)',
+    wgInstalarMensaje:
+      'WireGuard {version} ({arquitectura}) sera téléchargé et installé, après vérification de son empreinte et de sa signature officielle. Windows demandera une autorisation administrateur.',
+    wgInstalarPermitir: 'Installer',
     wgBorrarTitulo: 'Supprimer le tunnel',
     wgBorrarMensaje:
       '« {nombre} » sera envoyé à la corbeille. Sa clé privée sera perdue et irrécupérable.',
@@ -529,6 +545,10 @@ const TEXTOS = {
       '„{nombre}“ wird aktiviert und verbindet sich mit {destino}. Windows fragt nach Administratorrechten.',
     wgActivarSinDestino: '„{nombre}“ wird aktiviert. Windows fragt nach Administratorrechten.',
     wgActivarPermitir: 'Aktivieren',
+    wgInstalarTitulo: 'WireGuard installieren (geprüft)',
+    wgInstalarMensaje:
+      'WireGuard {version} ({arquitectura}) wird heruntergeladen und installiert, nach Prüfung von Prüfsumme und offizieller Signatur. Windows fragt nach Administratorrechten.',
+    wgInstalarPermitir: 'Installieren',
     wgBorrarTitulo: 'Tunnel löschen',
     wgBorrarMensaje:
       '„{nombre}“ wird in den Papierkorb verschoben. Der private Schlüssel geht verloren und kann nicht wiederhergestellt werden.',
@@ -647,6 +667,10 @@ const TEXTOS = {
     wgActivarSinDestino:
       '«{nombre}» verrà attivato. Windows chiederà i permessi di amministratore.',
     wgActivarPermitir: 'Attiva',
+    wgInstalarTitulo: 'Installa WireGuard (verificato)',
+    wgInstalarMensaje:
+      'WireGuard {version} ({arquitectura}) verrà scaricato e installato, dopo aver verificato l’hash e la firma ufficiale. Windows chiederà l’autorizzazione di amministratore.',
+    wgInstalarPermitir: 'Installa',
     wgBorrarTitulo: 'Elimina il tunnel',
     wgBorrarMensaje:
       '«{nombre}» verrà spostato nel cestino. La sua chiave privata andrà persa e non sarà recuperabile.',
@@ -761,6 +785,10 @@ const TEXTOS = {
       '«{nombre}» будет включён и подключится к {destino}. Windows запросит права администратора.',
     wgActivarSinDestino: '«{nombre}» будет включён. Windows запросит права администратора.',
     wgActivarPermitir: 'Включить',
+    wgInstalarTitulo: 'Установить WireGuard (проверено)',
+    wgInstalarMensaje:
+      'WireGuard {version} ({arquitectura}) будет загружен и установлен после проверки хэша и официальной подписи. Windows запросит права администратора.',
+    wgInstalarPermitir: 'Установить',
     wgBorrarTitulo: 'Удалить туннель',
     wgBorrarMensaje:
       '«{nombre}» будет перемещён в корзину. Его закрытый ключ будет потерян и не подлежит восстановлению.',
@@ -871,6 +899,10 @@ const TEXTOS = {
     wgActivarMensaje: '将激活「{nombre}」并连接到 {destino}。Windows 将请求管理员权限。',
     wgActivarSinDestino: '将激活「{nombre}」。Windows 将请求管理员权限。',
     wgActivarPermitir: '激活',
+    wgInstalarTitulo: '安装 WireGuard（已验证）',
+    wgInstalarMensaje:
+      '将下载并安装 WireGuard {version}（{arquitectura}），先核对其哈希值和官方签名。Windows 会请求管理员权限。',
+    wgInstalarPermitir: '安装',
     wgBorrarTitulo: '删除隧道',
     wgBorrarMensaje: '「{nombre}」将被移到回收站。其私钥将丢失且无法恢复。',
     wgBorrarActivo: ' 隧道处于激活状态：建议先停用。',
@@ -980,6 +1012,10 @@ const TEXTOS = {
       '「{nombre}」を有効化し、{destino} に接続します。Windows が管理者権限を要求します。',
     wgActivarSinDestino: '「{nombre}」を有効化します。Windows が管理者権限を要求します。',
     wgActivarPermitir: '有効化',
+    wgInstalarTitulo: 'WireGuard をインストール（検証済み）',
+    wgInstalarMensaje:
+      'WireGuard {version}（{arquitectura}）をダウンロードしてインストールします。ハッシュと公式署名を確認してから行います。Windows が管理者の許可を求めます。',
+    wgInstalarPermitir: 'インストール',
     wgBorrarTitulo: 'トンネルを削除',
     wgBorrarMensaje: '「{nombre}」をごみ箱に移動します。秘密鍵は失われ、復元できません。',
     wgBorrarActivo: ' トンネルは有効です。先に無効化することをおすすめします。',
@@ -1090,6 +1126,10 @@ const TEXTOS = {
       '「{nombre}」을(를) 활성화하고 {destino}에 연결합니다. Windows가 관리자 권한을 요청합니다.',
     wgActivarSinDestino: '「{nombre}」을(를) 활성화합니다. Windows가 관리자 권한을 요청합니다.',
     wgActivarPermitir: '활성화',
+    wgInstalarTitulo: 'WireGuard 설치(검증됨)',
+    wgInstalarMensaje:
+      'WireGuard {version}({arquitectura})을(를) 해시와 공식 서명을 확인한 뒤 내려받아 설치합니다. Windows가 관리자 권한을 요청합니다.',
+    wgInstalarPermitir: '설치',
     wgBorrarTitulo: '터널 삭제',
     wgBorrarMensaje:
       '「{nombre}」을(를) 휴지통으로 보냅니다. 개인 키가 사라지며 복구할 수 없습니다.',
@@ -1200,6 +1240,10 @@ const TEXTOS = {
     wgActivarMensaje: '«{nombre}» चालू होगा और {destino} से जुड़ेगा। Windows व्यवस्थापक अनुमति मांगेगा।',
     wgActivarSinDestino: '«{nombre}» चालू होगा। Windows व्यवस्थापक अनुमति मांगेगा।',
     wgActivarPermitir: 'चालू करें',
+    wgInstalarTitulo: 'WireGuard इंस्टॉल करें (सत्यापित)',
+    wgInstalarMensaje:
+      'WireGuard {version} ({arquitectura}) को उसके हैश और आधिकारिक हस्ताक्षर की जाँच के बाद डाउनलोड और इंस्टॉल किया जाएगा। Windows व्यवस्थापक अनुमति माँगेगा।',
+    wgInstalarPermitir: 'इंस्टॉल करें',
     wgBorrarTitulo: 'टनल हटाएं',
     wgBorrarMensaje:
       '«{nombre}» को रीसायकल बिन में भेजा जाएगा। इसकी निजी कुंजी खो जाएगी और पुनर्प्राप्त नहीं की जा सकती।',
@@ -1311,6 +1355,10 @@ const TEXTOS = {
       '«{nombre}» etkinleştirilecek ve {destino} adresine bağlanacak. Windows yönetici izni isteyecek.',
     wgActivarSinDestino: '«{nombre}» etkinleştirilecek. Windows yönetici izni isteyecek.',
     wgActivarPermitir: 'Etkinleştir',
+    wgInstalarTitulo: 'WireGuard’ı kur (doğrulanmış)',
+    wgInstalarMensaje:
+      'WireGuard {version} ({arquitectura}), karması ve resmi imzası doğrulandıktan sonra indirilip kurulacak. Windows yönetici izni isteyecek.',
+    wgInstalarPermitir: 'Kur',
     wgBorrarTitulo: 'Tüneli sil',
     wgBorrarMensaje:
       '«{nombre}» geri dönüşüm kutusuna gönderilecek. Özel anahtarı kaybolacak ve kurtarılamaz.',
@@ -1424,6 +1472,10 @@ const TEXTOS = {
       '«{nombre}» akan diaktifkan dan terhubung ke {destino}. Windows akan meminta izin administrator.',
     wgActivarSinDestino: '«{nombre}» akan diaktifkan. Windows akan meminta izin administrator.',
     wgActivarPermitir: 'Aktifkan',
+    wgInstalarTitulo: 'Pasang WireGuard (terverifikasi)',
+    wgInstalarMensaje:
+      'WireGuard {version} ({arquitectura}) akan diunduh dan dipasang, setelah memeriksa hash dan tanda tangan resminya. Windows akan meminta izin administrator.',
+    wgInstalarPermitir: 'Pasang',
     wgBorrarTitulo: 'Hapus terowongan',
     wgBorrarMensaje:
       '«{nombre}» akan dikirim ke Recycle Bin. Kunci pribadinya akan hilang dan tidak dapat dipulihkan.',
@@ -1538,6 +1590,10 @@ const TEXTOS = {
     wgActivarSinDestino:
       '„{nombre}” zostanie włączony. Windows poprosi o uprawnienia administratora.',
     wgActivarPermitir: 'Włącz',
+    wgInstalarTitulo: 'Zainstaluj WireGuard (zweryfikowano)',
+    wgInstalarMensaje:
+      'WireGuard {version} ({arquitectura}) zostanie pobrany i zainstalowany po sprawdzeniu sumy kontrolnej i oficjalnego podpisu. Windows poprosi o uprawnienia administratora.',
+    wgInstalarPermitir: 'Zainstaluj',
     wgBorrarTitulo: 'Usuń tunel',
     wgBorrarMensaje:
       '„{nombre}” zostanie przeniesiony do kosza. Jego klucz prywatny zostanie utracony i nie będzie można go odzyskać.',
@@ -1650,6 +1706,10 @@ const TEXTOS = {
       '„{nombre}” wordt geactiveerd en maakt verbinding met {destino}. Windows vraagt om beheerdersrechten.',
     wgActivarSinDestino: '„{nombre}” wordt geactiveerd. Windows vraagt om beheerdersrechten.',
     wgActivarPermitir: 'Activeren',
+    wgInstalarTitulo: 'WireGuard installeren (geverifieerd)',
+    wgInstalarMensaje:
+      'WireGuard {version} ({arquitectura}) wordt gedownload en geïnstalleerd, na controle van de hash en de officiële handtekening. Windows vraagt om beheerdersrechten.',
+    wgInstalarPermitir: 'Installeren',
     wgBorrarTitulo: 'Tunnel verwijderen',
     wgBorrarMensaje:
       '„{nombre}” wordt naar de prullenbak verplaatst. De privésleutel gaat verloren en kan niet worden hersteld.',
@@ -1761,6 +1821,10 @@ const TEXTOS = {
       '«{nombre}» буде ввімкнено та підключено до {destino}. Windows запросить права адміністратора.',
     wgActivarSinDestino: '«{nombre}» буде ввімкнено. Windows запросить права адміністратора.',
     wgActivarPermitir: 'Увімкнути',
+    wgInstalarTitulo: 'Встановити WireGuard (перевірено)',
+    wgInstalarMensaje:
+      'WireGuard {version} ({arquitectura}) буде завантажено та встановлено після перевірки хешу й офіційного підпису. Windows запитає дозвіл адміністратора.',
+    wgInstalarPermitir: 'Встановити',
     wgBorrarTitulo: 'Видалити тунель',
     wgBorrarMensaje:
       '«{nombre}» буде надіслано до кошика. Його приватний ключ буде втрачено й неможливо відновити.',

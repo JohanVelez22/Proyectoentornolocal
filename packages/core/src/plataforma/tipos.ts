@@ -333,6 +333,16 @@ export interface CapacidadesPlataforma {
   wireguardDesactivar(nombre: string): Promise<ResultadoEscritura>;
   /** Estado del servicio del túnel (sin elevar): activo, inactivo o ausente. */
   wireguardEstado(nombre: string): Promise<'activo' | 'inactivo' | 'ausente'>;
+  /**
+   * Instala el MSI de WireGuard ya descargado, ELEVADO (un UAC). El script repite DENTRO las dos
+   * barreras con el archivo bloqueado: firma de «WireGuard LLC» y SHA-256 contra el pin (literal del
+   * núcleo). SOLO tras la confirmación de la persona. `log`: ruta del registro detallado de msiexec.
+   */
+  wireguardInstalar(ruta: string, sha256: string, log: string): Promise<ResultadoEscritura>;
+  /** Filtro rápido SIN elevar: `true` si la firma Authenticode del MSI es de «WireGuard LLC». */
+  wireguardVerificarFirmaInstalador(ruta: string): Promise<boolean>;
+  /** `true` si el programa WireGuard ya está en Program Files (sin elevar). */
+  wireguardProgramaInstalado(): Promise<boolean>;
   /** Estado del antivirus para `carpeta`; null si no hay o no se pudo leer. */
   antivirus(carpeta: string): Promise<EstadoAntivirus | null>;
   /** Texto del comando para la consola de administrador (no se ejecuta). */

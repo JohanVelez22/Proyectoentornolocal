@@ -20,6 +20,12 @@ export const r28Ko: TextosR28 = {
       'WireGuard 프로그램이 컴퓨터에 설치되어 있어야 합니다(공식 사이트에서). WolfCore Dev는 사용하기 전에 서명을 확인합니다.',
     necesitaInstalar: '터널을 켜려면 컴퓨터에 WireGuard 프로그램이 설치되어 있어야 합니다.',
     enlaceDescarga: 'WireGuard 다운로드(공식 사이트)',
+    instalarVerificado: 'WireGuard 설치(검증됨)',
+    instaladoOk: 'WireGuard를 설치했습니다.',
+    errorInstalar: 'WireGuard를 설치하지 못했습니다.',
+    yaInstalado: 'WireGuard가 이미 이 컴퓨터에 설치되어 있습니다.',
+    instalarNota:
+      'WolfCore Dev는 고정된 공식 버전(1.1.1)을 내려받아 해시와 서명을 확인한 뒤 관리자 권한 한 번으로 설치합니다.',
 
     tusTuneles: '내 터널',
     sinTuneles: '아직 터널이 없습니다. 하나 만들거나 `.conf` 파일을 가져오세요.',
@@ -106,6 +112,11 @@ export const r28Ko: TextosR28 = {
     'wireguard.ya_existe': 'There is already a tunnel named «{nombre}».',
     'wireguard.sin_confirmacion': 'The action needs to be confirmed.',
     'wireguard.no_borrado': 'The tunnel could not be sent to the Recycle Bin.',
+    'wireguard.arch_no_soportada': '이 컴퓨터의 아키텍처에 맞는 설치 프로그램이 없습니다.',
+    'wireguard.descarga_fallida': 'WireGuard 설치 프로그램을 내려받지 못했습니다.',
+    'wireguard.instalador_sha':
+      '내려받은 설치 프로그램이 고정된 해시와 일치하지 않아 설치하지 않았습니다.',
+    'wireguard.instalador_firma': '설치 프로그램의 서명이 유효하지 않아 설치하지 않았습니다.',
   },
   ficha: {
     nombre: 'WireGuard(VPN)',

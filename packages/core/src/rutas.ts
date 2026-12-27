@@ -529,6 +529,16 @@ export class Rutas {
   wireguardConf(nombre: string): string {
     return path.join(this.wireguardDir(), `${nombre}.conf`);
   }
+  /** Carpeta del instalador verificado de WireGuard (MSI temporal + registro de msiexec). */
+  wireguardInstaladorDir(): string {
+    return path.join(this.wireguardDir(), 'instalador');
+  }
+  wireguardInstaladorMsi(archivo: string): string {
+    return path.join(this.wireguardInstaladorDir(), archivo);
+  }
+  wireguardInstaladorLog(): string {
+    return path.join(this.wireguardInstaladorDir(), 'instalar.log');
+  }
   phpIni(version: string): string {
     return path.join(this.base, 'etc', 'php', version, 'php.ini');
   }

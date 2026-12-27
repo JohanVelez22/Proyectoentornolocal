@@ -25,7 +25,11 @@ import { scriptFinalizarElevado } from '../src/plataforma/inspeccionProcesosWin'
 import { pasosInstalarWsl, SCRIPT_REQUISITOS_WSL } from '../src/plataforma/wslGuiadoWin';
 import { cuerpoSaludDiscosAdmin } from '../src/plataforma/saludDiscosWin';
 import { scriptEscribirPathSistema } from '../src/plataforma/pathSistemaWin';
-import { scriptActivarTunel, scriptDesactivarTunel } from '../src/plataforma/wireguardWin';
+import {
+  scriptActivarTunel,
+  scriptDesactivarTunel,
+  scriptInstalarWireguard,
+} from '../src/plataforma/wireguardWin';
 import { PlataformaWindows } from '../src/plataforma/win';
 import { carpetaTemporal } from './temporales';
 import {
@@ -104,6 +108,12 @@ async function cuerposElevados(): Promise<Record<string, string>> {
       1_800_000_000_000,
     ),
     'desactivar túnel de WireGuard': scriptDesactivarTunel('casa', 1_800_000_000_000),
+    'instalar WireGuard verificado': scriptInstalarWireguard(
+      'C:\\Datos\\WolfCoreDev\\wireguard\\instalador\\wireguard-amd64-1.1.1.msi',
+      '7bfed60ad61b785c914b38b61555a975488e1d3ec472dbfb2fcdf498fca75242',
+      'C:\\Datos\\WolfCoreDev\\wireguard\\instalador\\instalar.log',
+      1_800_000_000_000,
+    ),
   };
   // Los comandos elevados que viven dentro de `win.ts`: se capturan con un ejecutor falso.
   const capturados: string[] = [];
@@ -178,6 +188,7 @@ describe('I3: ningún script elevado compila ni carga código de disco', () => {
       ['finalizarProcesoElevado (P6b)', 'finalizar un proceso de WolfCore Dev (P6b)'],
       ['wireguardActivar', 'activar túnel de WireGuard'],
       ['wireguardDesactivar', 'desactivar túnel de WireGuard'],
+      ['wireguardInstalar', 'instalar WireGuard verificado'],
     ];
     expect(llamadas).toHaveLength(cubiertas.length);
     const cuerpos = await cuerposElevados();

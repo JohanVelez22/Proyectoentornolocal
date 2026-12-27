@@ -32,6 +32,8 @@ export const SALIDA_WG = {
   scriptsPeligrosos: 76,
   /** El .conf re-leído trae directivas de comando (se modificó tras validarlo): no se instala. */
   confComandos: 77,
+  /** El SHA-256 del MSI no coincide con el pin (se cambió tras el filtro rápido): no se instala. */
+  shaDistinto: 78,
 } as const;
 
 // Ruta absoluta de unidad, sin metacaracteres, que termina en .conf.
@@ -181,6 +183,71 @@ export function scriptVerificarFirmaInstalador(ruta: string): string {
     "  if ($ok -and ($rdns -ceq 'CN=WireGuard LLC') -and ($rdns -ceq 'O=WireGuard LLC') -and $enMaquina) { $res = 'valida' }",
     '}',
     '$res',
+  ].join('\n');
+}
+
+// Ruta absoluta de unidad, sin metacaracteres, que termina en .msi / .log.
+const RUTA_MSI = /^[A-Za-z]:\\[^"<>|?*\r\n\0%`$]{1,240}\.msi$/i;
+const RUTA_LOG = /^[A-Za-z]:\\[^"<>|?*\r\n\0%`$]{1,240}\.log$/i;
+const HUELLA_HEX = /^[0-9a-f]{64}$/;
+
+export function validarInstaladorWg(ruta: string, sha256: string, log: string): void {
+  if (typeof ruta !== 'string' || !RUTA_MSI.test(ruta) || ruta.includes('..')) {
+    throw new Error('Ruta del MSI de WireGuard no válida');
+  }
+  if (typeof sha256 !== 'string' || !HUELLA_HEX.test(sha256)) {
+    throw new Error('Huella del MSI de WireGuard no válida');
+  }
+  if (typeof log !== 'string' || !RUTA_LOG.test(log) || log.includes('..')) {
+    throw new Error('Ruta del registro de instalación no válida');
+  }
+}
+
+/**
+ * Script ELEVADO que instala el MSI de WireGuard ya descargado. Repite las DOS barreras con el
+ * archivo BLOQUEADO contra escritura (`FileShare.Read`), por si alguien lo cambió entre el filtro
+ * rápido sin elevar y este punto (TOCTOU): la firma a fondo de «WireGuard LLC» y el SHA-256 contra
+ * el pin (que llega como literal desde el núcleo, nunca del renderer). Solo entonces lanza
+ * `msiexec.exe` desde System32 (ruta absoluta, argumentos como lista, sin shell), en silencio, sin
+ * reiniciar y con registro detallado en la carpeta de datos. Suelta el candado en `finally`.
+ */
+export function scriptInstalarWireguard(
+  ruta: string,
+  sha256: string,
+  log: string,
+  limiteUnixMs: number | null,
+): string {
+  validarInstaladorWg(ruta, sha256, log);
+  return [
+    ...preambulo(limiteUnixMs),
+    `$exe = ${literalPowerShell(ruta)}`,
+    `$esperada = ${literalPowerShell(sha256)}`,
+    `$log = ${literalPowerShell(log)}`,
+    '$lock = $null',
+    'try {',
+    '  $lock = [IO.File]::Open($exe, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read)',
+    `} catch { exit ${SALIDA_WG.sinArchivo} }`,
+    'try {',
+    ...verificarFirmaEstricta(),
+    '  $sha = [Security.Cryptography.SHA256]::Create()',
+    "  $h = -join ($sha.ComputeHash($lock) | ForEach-Object { $_.ToString('x2') })",
+    `  if ($h -ne $esperada) { exit ${SALIDA_WG.shaDistinto} }`,
+    "  $i = [Diagnostics.ProcessStartInfo]::new([IO.Path]::Combine([Environment]::SystemDirectory, 'msiexec.exe'))",
+    "  $i.ArgumentList.Add('/i')",
+    '  $i.ArgumentList.Add($exe)',
+    "  $i.ArgumentList.Add('/qn')",
+    "  $i.ArgumentList.Add('/norestart')",
+    "  $i.ArgumentList.Add('/l*v')",
+    '  $i.ArgumentList.Add($log)',
+    '  $i.UseShellExecute = $false',
+    '  $i.CreateNoWindow = $true',
+    '  $p = [Diagnostics.Process]::Start($i)',
+    '  $p.WaitForExit()',
+    '  $c = [int]$p.ExitCode',
+    // 3010: instalado, pide reiniciar (no se reinicia nada desde aquí).
+    '  if ($c -eq 0 -or $c -eq 3010) { exit 0 }',
+    `  exit ${SALIDA_WG.fallo}`,
+    `} catch { exit ${SALIDA_WG.fallo} } finally { if ($lock) { $lock.Dispose() } }`,
   ].join('\n');
 }
 

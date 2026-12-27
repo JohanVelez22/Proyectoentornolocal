@@ -1177,6 +1177,15 @@ export abstract class PlataformaUnix implements PlataformaCompleta {
   async wireguardEstado(): Promise<'activo' | 'inactivo' | 'ausente'> {
     return 'ausente';
   }
+  async wireguardInstalar(): Promise<ResultadoEscritura> {
+    return { ok: false, motivo: 'error', detalle: 'El instalador de WireGuard es de Windows' };
+  }
+  async wireguardVerificarFirmaInstalador(): Promise<boolean> {
+    return false;
+  }
+  async wireguardProgramaInstalado(): Promise<boolean> {
+    return false;
+  }
   async reglasEntradaPermitidas(): Promise<ReglasEntrada> {
     return { ok: false, reglas: [] };
   }

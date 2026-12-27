@@ -20,6 +20,12 @@ export const r28Ja: TextosR28 = {
       'WireGuard 本体がコンピューターにインストールされている必要があります（公式サイトから）。WolfCore Dev は使用前に署名を確認します。',
     necesitaInstalar: 'トンネルを有効化するには、コンピューターに WireGuard 本体が必要です。',
     enlaceDescarga: 'WireGuard をダウンロード（公式サイト）',
+    instalarVerificado: 'WireGuard をインストール（検証済み）',
+    instaladoOk: 'WireGuard をインストールしました。',
+    errorInstalar: 'WireGuard をインストールできませんでした。',
+    yaInstalado: 'WireGuard はこの端末に既にインストールされています。',
+    instalarNota:
+      'WolfCore Dev は固定した公式版（1.1.1）をダウンロードし、ハッシュと署名を確認してから、管理者許可一回でインストールします。',
 
     tusTuneles: 'あなたのトンネル',
     sinTuneles: 'まだトンネルがありません。作成するか、`.conf` ファイルをインポートしてください。',
@@ -106,6 +112,11 @@ export const r28Ja: TextosR28 = {
     'wireguard.ya_existe': 'There is already a tunnel named «{nombre}».',
     'wireguard.sin_confirmacion': 'The action needs to be confirmed.',
     'wireguard.no_borrado': 'The tunnel could not be sent to the Recycle Bin.',
+    'wireguard.arch_no_soportada': 'この端末のアーキテクチャ向けのインストーラーがありません。',
+    'wireguard.descarga_fallida': 'WireGuard のインストーラーをダウンロードできませんでした。',
+    'wireguard.instalador_sha':
+      'ダウンロードしたインストーラーが固定ハッシュと一致しません。インストールしていません。',
+    'wireguard.instalador_firma': 'インストーラーの署名が無効です。インストールしていません。',
   },
   ficha: {
     nombre: 'WireGuard（VPN）',

@@ -16,6 +16,12 @@ export const r28Zh: TextosR28 = {
     guia5: 'WireGuard 程序必须安装在电脑上（来自官方网站）。WolfCore Dev 使用前会检查其签名。',
     necesitaInstalar: '要启用隧道，电脑上需要安装 WireGuard 程序。',
     enlaceDescarga: '下载 WireGuard（官方网站）',
+    instalarVerificado: '安装 WireGuard（已验证）',
+    instaladoOk: 'WireGuard 已安装。',
+    errorInstalar: '无法安装 WireGuard。',
+    yaInstalado: 'WireGuard 已安装在本机。',
+    instalarNota:
+      'WolfCore Dev 会下载固定的官方版本（1.1.1），核对其哈希值与签名，并以一次管理员授权完成安装。',
 
     tusTuneles: '你的隧道',
     sinTuneles: '还没有隧道。创建一个或导入 `.conf` 文件。',
@@ -99,6 +105,10 @@ export const r28Zh: TextosR28 = {
     'wireguard.ya_existe': 'There is already a tunnel named «{nombre}».',
     'wireguard.sin_confirmacion': 'The action needs to be confirmed.',
     'wireguard.no_borrado': 'The tunnel could not be sent to the Recycle Bin.',
+    'wireguard.arch_no_soportada': '没有适用于本机架构的安装程序。',
+    'wireguard.descarga_fallida': '无法下载 WireGuard 安装程序。',
+    'wireguard.instalador_sha': '下载的安装程序与固定的哈希值不符；未安装。',
+    'wireguard.instalador_firma': '安装程序的签名无效；未安装。',
   },
   ficha: {
     nombre: 'WireGuard（VPN）',

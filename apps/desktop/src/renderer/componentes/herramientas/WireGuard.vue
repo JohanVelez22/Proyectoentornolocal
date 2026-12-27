@@ -4,8 +4,9 @@
  * privada se genera en el proceso principal y NUNCA llega a esta interfaz (solo se muestra la pública
  * y la privada enmascarada). Al importar un `.conf`, las órdenes del sistema (PostUp/PreUp/PostDown/
  * PreDown) se muestran pero no se aplican. Activar pide permiso de administrador; antes se confirma
- * aquí nombrando el túnel y el Endpoint. La instalación del programa WireGuard se hace a mano desde
- * el sitio oficial (el instalador asistido queda pendiente de decisión).
+ * aquí nombrando el túnel y el Endpoint. El programa WireGuard se puede instalar de forma asistida y
+ * verificada (versión oficial fijada, con huella SHA-256 y firma comprobadas, y un permiso de
+ * administrador), con el enlace al sitio oficial como alternativa.
  */
 import {
   CopyOutline,
@@ -31,6 +32,7 @@ type EstadoTunel = 'activo' | 'inactivo' | 'ausente';
 
 const tuneles = ref<ResumenTunel[]>([]);
 const estados = ref<Record<string, EstadoTunel>>({});
+const programaInstalado = ref<boolean | null>(null);
 const guiaAbierta = ref(false);
 const modo = ref<'lista' | 'crear' | 'importar'>('lista');
 
@@ -79,8 +81,24 @@ async function cargar(): Promise<void> {
     lista.map(async (x) => [x.nombre, await api().wireguard.estado(x.nombre)] as const),
   );
   estados.value = Object.fromEntries(pares);
+  programaInstalado.value = await api().wireguard.programaInstalado();
 }
 onMounted(() => void ejecutar('wg-cargar', cargar));
+
+async function instalar(): Promise<void> {
+  // La descarga oficial fijada, las dos barreras (huella + firma) y el permiso de administrador los
+  // hace el núcleo; el proceso principal pide una confirmación nativa antes del UAC. Aquí solo se
+  // llama y se refresca el estado.
+  await ejecutar('wg-instalar', async () => {
+    const r = await api().wireguard.instalar();
+    if (!r.ok) {
+      if (r.motivo === 'cancelado') return; // el usuario dijo que no en el diálogo nativo
+      throw new Error(r.detalle ?? t.errorInstalar);
+    }
+    message.success(t.instaladoOk);
+    await cargar();
+  });
+}
 
 async function crear(): Promise<void> {
   await ejecutar('wg-crear', async () => {
@@ -212,14 +230,31 @@ function abrirDescarga(): void {
       {{ t.privadaNunca }}
     </p>
 
-    <!-- Aviso de instalación (el instalador asistido queda pendiente de decisión) -->
-    <div class="aviso-instalar" data-testid="wg-no-instalado">
+    <!-- Instalación asistida y verificada del programa WireGuard (versión fijada + huella + firma). -->
+    <div v-if="programaInstalado === false" class="aviso-instalar" data-testid="wg-no-instalado">
       <span>{{ t.necesitaInstalar }}</span>
-      <NButton size="tiny" ghost data-testid="wg-descargar" @click="abrirDescarga">
-        <template #icon><NIcon :component="DownloadOutline" /></template>
-        {{ t.enlaceDescarga }}
-      </NButton>
+      <p class="nota-instalar">{{ t.instalarNota }}</p>
+      <NSpace :size="8" align="center">
+        <NButton
+          type="primary"
+          size="small"
+          :loading="ocupado('wg-instalar')"
+          data-testid="wg-instalar"
+          @click="instalar"
+        >
+          <template #icon><NIcon :component="ShieldCheckmarkOutline" /></template>
+          {{ t.instalarVerificado }}
+        </NButton>
+        <NButton size="tiny" ghost data-testid="wg-descargar" @click="abrirDescarga">
+          <template #icon><NIcon :component="DownloadOutline" /></template>
+          {{ t.enlaceDescarga }}
+        </NButton>
+      </NSpace>
     </div>
+    <p v-else-if="programaInstalado === true" class="nota instalado" data-testid="wg-instalado">
+      <NIcon :component="ShieldCheckmarkOutline" :size="14" />
+      {{ t.yaInstalado }}
+    </p>
 
     <!-- Lista -->
     <div v-if="modo === 'lista'" class="lista-bloque">
@@ -542,16 +577,25 @@ function abrirDescarga(): void {
   align-items: center;
   gap: var(--wc-esp-1);
 }
-.aviso-instalar {
+.instalado {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--wc-esp-2);
+  gap: var(--wc-esp-1);
+}
+.aviso-instalar {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--wc-esp-1);
   padding: var(--wc-esp-2);
   border: 1px solid var(--wc-borde);
   border-radius: var(--wc-radio-2);
   background: var(--wc-fondo-2);
   font-size: 0.9em;
+}
+.nota-instalar {
+  margin: 0;
+  color: var(--wc-texto-3);
 }
 .acciones-arriba {
   display: flex;

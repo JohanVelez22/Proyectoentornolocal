@@ -239,12 +239,25 @@ export type {
   DepsServicioWireguard,
 } from './herramientas/wireguardServicio';
 export { ServicioWireguard } from './herramientas/wireguardServicio';
+export type {
+  DatosConfirmarInstalarWg,
+  ArquitecturaWireguard,
+  DepsInstaladorWireguard,
+  PinMsiWireguard,
+} from './herramientas/wireguardInstalador';
+export {
+  InstaladorWireguard,
+  VERSION_WIREGUARD,
+  PIN_WIREGUARD,
+} from './herramientas/wireguardInstalador';
 export {
   SALIDA_WG,
   scriptActivarTunel,
   scriptDesactivarTunel,
   scriptEstadoTunel,
+  scriptInstalarWireguard,
   scriptVerificarFirmaInstalador,
+  validarInstaladorWg,
   interpretarEstadoTunel,
   validarRutaConf,
   validarNombreTunel,

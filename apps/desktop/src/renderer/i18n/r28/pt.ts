@@ -21,6 +21,12 @@ export const r28Pt: TextosR28 = {
     necesitaInstalar:
       'Para ativar túneis você precisa do programa WireGuard instalado no computador.',
     enlaceDescarga: 'Baixar o WireGuard (site oficial)',
+    instalarVerificado: 'Instalar o WireGuard (verificado)',
+    instaladoOk: 'O WireGuard foi instalado.',
+    errorInstalar: 'Não foi possível instalar o WireGuard.',
+    yaInstalado: 'O WireGuard já está instalado no computador.',
+    instalarNota:
+      'O WolfCore Dev baixa a versão oficial fixada (1.1.1), verifica o seu hash e a sua assinatura e o instala com uma permissão de administrador.',
 
     tusTuneles: 'Seus túneis',
     sinTuneles: 'Ainda não há túneis. Crie um ou importe um arquivo `.conf`.',
@@ -107,6 +113,11 @@ export const r28Pt: TextosR28 = {
     'wireguard.ya_existe': 'Já existe um túnel com o nome «{nombre}».',
     'wireguard.sin_confirmacion': 'Falta confirmar a ação.',
     'wireguard.no_borrado': 'Não foi possível enviar o túnel para a lixeira.',
+    'wireguard.arch_no_soportada': 'Não há instalador para a arquitetura deste computador.',
+    'wireguard.descarga_fallida': 'Não foi possível baixar o instalador do WireGuard.',
+    'wireguard.instalador_sha':
+      'O instalador baixado não coincide com o hash fixado; não foi instalado.',
+    'wireguard.instalador_firma': 'A assinatura do instalador não é válida; não foi instalado.',
   },
   ficha: {
     nombre: 'WireGuard (VPN)',
