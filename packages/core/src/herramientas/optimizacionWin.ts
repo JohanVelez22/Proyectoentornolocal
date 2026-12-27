@@ -26,7 +26,7 @@
  * renderer manda IDs, nunca texto libre ni rutas. HKCU no eleva.
  */
 import { ErrorWolf } from '../errores';
-import type { PasoElevado } from '../plataforma/pasosElevadosWin';
+import { EXE_ENERGIA, EXE_SERVICIOS, type PasoElevado } from '../plataforma/pasosElevadosWin';
 import type {
   InicioServicio,
   LecturaRegistro,
@@ -309,7 +309,7 @@ function pasoServicio(servicio: string, inicio: InicioServicio): PasoElevado {
   if (!NOMBRE_SERVICIO.test(servicio)) {
     throw new ErrorWolf('optimizar.ajuste_desconocido', `Servicio no válido: ${servicio}`);
   }
-  return { archivo: 'sc.exe', args: ['config', servicio, 'start=', inicioASc(inicio)] };
+  return { archivo: EXE_SERVICIOS, args: ['config', servicio, 'start=', inicioASc(inicio)] };
 }
 
 /** Paso elevado que activa un plan de energía por GUID (formato estricto). */
@@ -317,7 +317,7 @@ function pasoEnergia(guid: string): PasoElevado {
   if (!GUID_PLAN.test(guid)) {
     throw new ErrorWolf('optimizar.ajuste_desconocido', `GUID de plan no válido: ${guid}`);
   }
-  return { archivo: 'powercfg.exe', args: ['/setactive', guid] };
+  return { archivo: EXE_ENERGIA, args: ['/setactive', guid] };
 }
 
 /** Lo que se guarda por ajuste para poder deshacer (DATO; se revalida al restaurar). */
