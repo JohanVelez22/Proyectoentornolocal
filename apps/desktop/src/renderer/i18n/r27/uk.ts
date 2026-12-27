@@ -89,6 +89,9 @@ export const r27Uk: TextosR27 = {
     },
     faltan: 'Укажіть сервер і користувача.',
     archivos: {
+      motivoSinCarpeta: 'Спочатку відкрийте папку.',
+      motivoSinNombre: 'Введіть назву.',
+      motivoSinRuta: 'Введіть адресу ресурсу.',
       boton: 'Файли',
       titulo: 'Файли сервера',
       carpeta: 'Папка на сервері',

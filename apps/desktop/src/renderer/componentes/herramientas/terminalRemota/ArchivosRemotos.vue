@@ -276,7 +276,7 @@ function borrar(x: EntradaRemota): void {
       </NButton>
       <NButton
         size="small"
-        type="primary"
+        type="info"
         ghost
         :loading="ocupado"
         :title="dp.aqui"

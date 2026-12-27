@@ -1110,6 +1110,7 @@ const tituloPaso = computed(() => {
               }}</code>
               <NButton
                 size="small"
+                type="info"
                 ghost
                 data-cambiar-carpeta
                 :disabled="instalando"

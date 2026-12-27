@@ -84,6 +84,9 @@ export const r27En: TextosR27 = {
     },
     faltan: 'Enter the server and the user name.',
     archivos: {
+      motivoSinCarpeta: 'Open a folder first.',
+      motivoSinNombre: 'Type a name.',
+      motivoSinRuta: 'Type the share address.',
       boton: 'Files',
       titulo: 'Server files',
       carpeta: 'Server folder',

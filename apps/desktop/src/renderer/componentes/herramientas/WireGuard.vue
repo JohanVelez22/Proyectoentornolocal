@@ -245,7 +245,7 @@ function abrirDescarga(): void {
           <template #icon><NIcon :component="ShieldCheckmarkOutline" /></template>
           {{ t.instalarVerificado }}
         </NButton>
-        <NButton size="tiny" ghost data-testid="wg-descargar" @click="abrirDescarga">
+        <NButton size="tiny" type="success" ghost data-testid="wg-descargar" @click="abrirDescarga">
           <template #icon><NIcon :component="DownloadOutline" /></template>
           {{ t.enlaceDescarga }}
         </NButton>
@@ -262,7 +262,7 @@ function abrirDescarga(): void {
         <NButton type="primary" data-testid="wg-nuevo" @click="modo = 'crear'">{{
           t.crearTitulo
         }}</NButton>
-        <NButton data-testid="wg-importar-ir" @click="modo = 'importar'">{{
+        <NButton type="success" ghost data-testid="wg-importar-ir" @click="modo = 'importar'">{{
           t.importarTitulo
         }}</NButton>
       </div>
@@ -287,6 +287,8 @@ function abrirDescarga(): void {
             <NButton
               v-if="estados[x.nombre] === 'activo'"
               size="small"
+              type="error"
+              ghost
               data-testid="wg-desactivar"
               @click="desactivar(x.nombre)"
               >{{ t.desactivar }}</NButton
@@ -302,7 +304,8 @@ function abrirDescarga(): void {
             >
             <NButton
               size="small"
-              quaternary
+              type="info"
+              ghost
               data-testid="wg-detalle"
               @click="verDetalle(x.nombre)"
               >{{ t.verDetalle }}</NButton
@@ -386,6 +389,7 @@ function abrirDescarga(): void {
           <NButton ghost @click="volverALista">{{ acc.cancelar }}</NButton>
           <NButton
             type="primary"
+            :loading="ocupado('wg-crear')"
             :disabled="!puedeCrear || ocupado('wg-crear')"
             data-testid="wg-crear-ok"
             @click="crear"
@@ -401,6 +405,7 @@ function abrirDescarga(): void {
           <code data-testid="wg-publica">{{ creado.publica }}</code>
           <NButton
             size="small"
+            type="info"
             ghost
             data-testid="wg-copiar-publica"
             @click="copiar(creado.publica ?? '')"
@@ -430,6 +435,9 @@ function abrirDescarga(): void {
       </label>
       <NSpace>
         <NButton
+          type="info"
+          ghost
+          :loading="ocupado('wg-revisar')"
           :disabled="!textoImportado.trim() || ocupado('wg-revisar')"
           data-testid="wg-revisar"
           @click="revisar"
@@ -473,6 +481,7 @@ function abrirDescarga(): void {
           <NSpace justify="end">
             <NButton
               type="primary"
+              :loading="ocupado('wg-importar')"
               :disabled="!nombreImportarValido || ocupado('wg-importar')"
               data-testid="wg-importar-ok"
               @click="importar"

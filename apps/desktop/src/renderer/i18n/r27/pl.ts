@@ -84,6 +84,9 @@ export const r27Pl: TextosR27 = {
     },
     faltan: 'Wpisz serwer i użytkownika.',
     archivos: {
+      motivoSinCarpeta: 'Najpierw otwórz folder.',
+      motivoSinNombre: 'Wpisz nazwę.',
+      motivoSinRuta: 'Wpisz adres zasobu.',
       boton: 'Pliki',
       titulo: 'Pliki serwera',
       carpeta: 'Folder na serwerze',

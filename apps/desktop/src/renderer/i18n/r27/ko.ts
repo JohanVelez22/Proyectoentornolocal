@@ -83,6 +83,9 @@ export const r27Ko: TextosR27 = {
     },
     faltan: '서버와 사용자를 입력하세요.',
     archivos: {
+      motivoSinCarpeta: '먼저 폴더를 여세요.',
+      motivoSinNombre: '이름을 입력하세요.',
+      motivoSinRuta: '공유 주소를 입력하세요.',
       boton: '파일',
       titulo: '서버 파일',
       carpeta: '서버 폴더',

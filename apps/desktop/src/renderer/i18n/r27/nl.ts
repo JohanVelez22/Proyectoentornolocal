@@ -89,6 +89,9 @@ export const r27Nl: TextosR27 = {
     },
     faltan: 'Voer de server en de gebruiker in.',
     archivos: {
+      motivoSinCarpeta: 'Open eerst een map.',
+      motivoSinNombre: 'Typ een naam.',
+      motivoSinRuta: 'Typ het adres van de share.',
       boton: 'Bestanden',
       titulo: 'Bestanden van de server',
       carpeta: 'Map op de server',

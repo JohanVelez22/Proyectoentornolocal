@@ -86,6 +86,9 @@ export const r27Tr: TextosR27 = {
     },
     faltan: 'Sunucuyu ve kullanıcıyı yazın.',
     archivos: {
+      motivoSinCarpeta: 'Önce bir klasör açın.',
+      motivoSinNombre: 'Bir ad yazın.',
+      motivoSinRuta: 'Paylaşım adresini yazın.',
       boton: 'Dosyalar',
       titulo: 'Sunucudaki dosyalar',
       carpeta: 'Sunucudaki klasör',

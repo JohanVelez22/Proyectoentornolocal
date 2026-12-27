@@ -684,6 +684,7 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
             }}</code>
             <NButton
               size="small"
+              type="info"
               ghost
               :loading="ocupado('carpeta')"
               data-cambiar-carpeta
@@ -994,12 +995,17 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
           <!-- Solo cuando la receta terminó bien; si falló, el error se muestra arriba y queda Cerrar.
                «Ver el sitio» se quitó: AperturaSitio (arriba) ya abre la URL real comprobada. -->
           <template v-if="exito">
-            <NButton ghost data-abrir-carpeta @click="abrirCarpeta">{{
+            <NButton type="primary" ghost data-abrir-carpeta @click="abrirCarpeta">{{
               t.final.abrirCarpeta
             }}</NButton>
-            <NButton ghost :loading="ocupado('editor')" data-editor @click="abrirEditor">{{
-              t.botones.abrirEditor
-            }}</NButton>
+            <NButton
+              type="info"
+              ghost
+              :loading="ocupado('editor')"
+              data-editor
+              @click="abrirEditor"
+              >{{ t.botones.abrirEditor }}</NButton
+            >
             <NButton type="primary" ghost data-ver-proyecto @click="verProyecto">{{
               t.botones.verProyecto
             }}</NButton>

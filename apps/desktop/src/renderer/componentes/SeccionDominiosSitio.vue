@@ -102,6 +102,7 @@ function irTuneles(): void {
         </NButton>
         <NButton
           size="small"
+          type="info"
           ghost
           :disabled="sitio.datosReales === true"
           :title="sitio.datosReales ? t.realesAviso : undefined"

@@ -89,6 +89,9 @@ export const r27Fr: TextosR27 = {
     },
     faltan: 'Saisissez le serveur et le nom d’utilisateur.',
     archivos: {
+      motivoSinCarpeta: 'Ouvrez d’abord un dossier.',
+      motivoSinNombre: 'Saisissez un nom.',
+      motivoSinRuta: 'Saisissez l’adresse de la ressource.',
       boton: 'Fichiers',
       titulo: 'Fichiers du serveur',
       carpeta: 'Dossier du serveur',

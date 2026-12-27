@@ -86,6 +86,9 @@ export const r27Pt: TextosR27 = {
     },
     faltan: 'Digite o servidor e o usuário.',
     archivos: {
+      motivoSinCarpeta: 'Abra uma pasta primeiro.',
+      motivoSinNombre: 'Escreva um nome.',
+      motivoSinRuta: 'Escreva o endereço do recurso.',
       boton: 'Arquivos',
       titulo: 'Arquivos do servidor',
       carpeta: 'Pasta do servidor',

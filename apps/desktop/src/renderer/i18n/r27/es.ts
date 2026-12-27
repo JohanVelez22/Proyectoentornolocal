@@ -83,6 +83,9 @@ export const r27Es = {
     },
     faltan: 'Escriba el servidor y el usuario.',
     archivos: {
+      motivoSinCarpeta: 'Abra una carpeta primero.',
+      motivoSinNombre: 'Escriba un nombre.',
+      motivoSinRuta: 'Escriba la dirección del recurso.',
       boton: 'Archivos',
       titulo: 'Archivos del servidor',
       carpeta: 'Carpeta del servidor',

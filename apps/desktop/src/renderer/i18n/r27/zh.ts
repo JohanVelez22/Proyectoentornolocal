@@ -78,6 +78,9 @@ export const r27Zh: TextosR27 = {
     },
     faltan: '请填写服务器和用户名。',
     archivos: {
+      motivoSinCarpeta: '请先打开一个文件夹。',
+      motivoSinNombre: '请输入名称。',
+      motivoSinRuta: '请输入共享地址。',
       boton: '文件',
       titulo: '服务器文件',
       carpeta: '服务器文件夹',

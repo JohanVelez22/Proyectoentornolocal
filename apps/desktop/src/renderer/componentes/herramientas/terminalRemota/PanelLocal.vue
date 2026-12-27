@@ -18,6 +18,7 @@ import {
 import { NButton, NCheckbox, NIcon, NInput, NModal, NSpin, useDialog } from 'naive-ui';
 import { computed, onMounted, reactive, ref } from 'vue';
 import type { CarpetaLocal, EntradaLocal, UnidadDisco } from '@pel/core';
+import BotonConMotivo from '../../comun/BotonConMotivo.vue';
 import { api } from '../../../api';
 import { idioma, textos } from '../../../i18n';
 import { formatearTamano } from '../../../utilidades/bd';
@@ -45,6 +46,11 @@ let pedido = 0;
 /** ¿La carpeta mostrada es un recurso de red (UNC `\\…`)? Entonces se usa el servicio archivosRed. */
 const esUnc = (p: string): boolean => /^[\\/]{2}/.test(p);
 const enRed = computed(() => esUnc(carpeta.value?.ruta ?? ''));
+
+// Motivos de los botones desactivados (globo + lector de pantalla; docs/convencion-botones.md).
+const motivoNueva = computed(() => (carpeta.value ? '' : ta.motivoSinCarpeta));
+const motivoNombre = computed(() => (nombre.valor.trim() ? '' : ta.motivoSinNombre));
+const motivoRuta = computed(() => (red.valor.trim() ? '' : ta.motivoSinRuta));
 
 const separador = (base: string): string => (base.includes('\\') ? '\\' : '/');
 const dentro = (x: string): string => {
@@ -282,9 +288,17 @@ defineExpose({
           ><NIcon><RefreshOutline /></NIcon
         ></template>
       </NButton>
-      <NButton size="small" type="success" ghost :disabled="!carpeta" @click="pedirNombre(null)">
-        {{ ta.nueva }}
-      </NButton>
+      <BotonConMotivo :motivo="motivoNueva">
+        <NButton
+          size="small"
+          type="success"
+          ghost
+          :disabled="!!motivoNueva"
+          @click="pedirNombre(null)"
+        >
+          {{ ta.nueva }}
+        </NButton>
+      </BotonConMotivo>
     </div>
 
     <p v-if="error" class="herr-error" role="alert">{{ error }}</p>
@@ -383,15 +397,17 @@ defineExpose({
       <template #footer>
         <div class="herr-fila fin">
           <NButton ghost @click="nombre.visible = false">{{ t.cancelar }}</NButton>
-          <NButton
-            type="success"
-            ghost
-            :disabled="!nombre.valor.trim()"
-            data-testid="tr-local-nombre-aceptar"
-            @click="aceptarNombre"
-          >
-            {{ t.aceptar }}
-          </NButton>
+          <BotonConMotivo :motivo="motivoNombre">
+            <NButton
+              type="success"
+              ghost
+              :disabled="!!motivoNombre"
+              data-testid="tr-local-nombre-aceptar"
+              @click="aceptarNombre"
+            >
+              {{ t.aceptar }}
+            </NButton>
+          </BotonConMotivo>
         </div>
       </template>
     </NModal>
@@ -434,15 +450,17 @@ defineExpose({
       <template #footer>
         <div class="herr-fila fin">
           <NButton ghost @click="red.visible = false">{{ t.cancelar }}</NButton>
-          <NButton
-            type="primary"
-            ghost
-            :disabled="!red.valor.trim()"
-            data-testid="tr-local-red-aceptar"
-            @click="aceptarRed"
-          >
-            {{ t.aceptar }}
-          </NButton>
+          <BotonConMotivo :motivo="motivoRuta">
+            <NButton
+              type="primary"
+              ghost
+              :disabled="!!motivoRuta"
+              data-testid="tr-local-red-aceptar"
+              @click="aceptarRed"
+            >
+              {{ t.aceptar }}
+            </NButton>
+          </BotonConMotivo>
         </div>
       </template>
     </NModal>

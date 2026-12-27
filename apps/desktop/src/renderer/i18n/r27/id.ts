@@ -86,6 +86,9 @@ export const r27Id: TextosR27 = {
     },
     faltan: 'Isi server dan pengguna.',
     archivos: {
+      motivoSinCarpeta: 'Buka folder dulu.',
+      motivoSinNombre: 'Ketik sebuah nama.',
+      motivoSinRuta: 'Ketik alamat sumber daya.',
       boton: 'Berkas',
       titulo: 'Berkas server',
       carpeta: 'Folder server',

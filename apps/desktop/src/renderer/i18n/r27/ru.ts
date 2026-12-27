@@ -88,6 +88,9 @@ export const r27Ru: TextosR27 = {
     },
     faltan: 'Укажите сервер и пользователя.',
     archivos: {
+      motivoSinCarpeta: 'Сначала откройте папку.',
+      motivoSinNombre: 'Введите имя.',
+      motivoSinRuta: 'Введите адрес ресурса.',
       boton: 'Файлы',
       titulo: 'Файлы сервера',
       carpeta: 'Папка на сервере',

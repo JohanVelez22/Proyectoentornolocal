@@ -86,6 +86,9 @@ export const r27De: TextosR27 = {
     },
     faltan: 'Geben Sie Server und Benutzer ein.',
     archivos: {
+      motivoSinCarpeta: 'Öffnen Sie zuerst einen Ordner.',
+      motivoSinNombre: 'Geben Sie einen Namen ein.',
+      motivoSinRuta: 'Geben Sie die Adresse der Freigabe ein.',
       boton: 'Dateien',
       titulo: 'Dateien des Servers',
       carpeta: 'Ordner auf dem Server',

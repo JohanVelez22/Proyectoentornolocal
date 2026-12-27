@@ -86,6 +86,9 @@ export const r27Ja: TextosR27 = {
     },
     faltan: 'サーバーとユーザーを入力してください。',
     archivos: {
+      motivoSinCarpeta: 'まずフォルダーを開いてください。',
+      motivoSinNombre: '名前を入力してください。',
+      motivoSinRuta: '共有のアドレスを入力してください。',
       boton: 'ファイル',
       titulo: 'サーバーのファイル',
       carpeta: 'サーバーのフォルダー',

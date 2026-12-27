@@ -276,15 +276,30 @@ async function reiniciarExplorador(): Promise<void> {
     </p>
 
     <div class="acciones-sel">
-      <NButton size="tiny" ghost data-testid="opt-todo" @click="marcarTodo">{{
-        t.seleccionarTodo
-      }}</NButton>
-      <NButton size="tiny" ghost data-testid="opt-minimo" @click="marcarMinimo">{{
-        t.seleccionarMinimo
-      }}</NButton>
-      <NButton size="tiny" ghost data-testid="opt-limpiar" @click="limpiar">{{
-        t.limpiar
-      }}</NButton>
+      <NButton
+        size="tiny"
+        ghost
+        class="wc-boton-herramienta"
+        data-testid="opt-todo"
+        @click="marcarTodo"
+        >{{ t.seleccionarTodo }}</NButton
+      >
+      <NButton
+        size="tiny"
+        ghost
+        class="wc-boton-herramienta"
+        data-testid="opt-minimo"
+        @click="marcarMinimo"
+        >{{ t.seleccionarMinimo }}</NButton
+      >
+      <NButton
+        size="tiny"
+        ghost
+        class="wc-boton-herramienta"
+        data-testid="opt-limpiar"
+        @click="limpiar"
+        >{{ t.limpiar }}</NButton
+      >
     </div>
 
     <div v-for="cat in CATEGORIAS" :key="cat.clave" class="categoria">
@@ -346,6 +361,7 @@ async function reiniciarExplorador(): Promise<void> {
           {{ t.aplicar }}
         </NButton>
         <NButton
+          type="warning"
           ghost
           :loading="ocupado('opt-deshacer')"
           data-testid="opt-deshacer"

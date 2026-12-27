@@ -82,6 +82,9 @@ export const r27Hi: TextosR27 = {
     },
     faltan: 'सर्वर और उपयोगकर्ता लिखें।',
     archivos: {
+      motivoSinCarpeta: 'पहले कोई फ़ोल्डर खोलें।',
+      motivoSinNombre: 'एक नाम लिखें।',
+      motivoSinRuta: 'संसाधन का पता लिखें।',
       boton: 'फ़ाइलें',
       titulo: 'सर्वर की फ़ाइलें',
       carpeta: 'सर्वर का फ़ोल्डर',
