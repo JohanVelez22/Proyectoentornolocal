@@ -711,35 +711,19 @@ export class PruebasSitios {
     ) {
       throw new ErrorWolf('pruebas.sin_ejecutor', 'No se encontró cómo ejecutar las pruebas.');
     }
-    const s = await this.sitio(sitioId);
-    if (!confiado(s)) throw new ErrorWolf('proyectos.no_confiado', MENSAJE_NO_CONFIADO);
-    const det = (await this.detectar(s.carpeta)).find((e) => e.id === ejecutor);
-    if (!det)
-      throw new ErrorWolf('pruebas.sin_ejecutor', 'No se encontró cómo ejecutar las pruebas.');
-    if (
-      !esComandoPruebas(comandoVisto) ||
-      JSON.stringify(comandoVisto) !== JSON.stringify(det.comando) ||
-      huellaVista !== det.huella
-    ) {
-      throw new ErrorWolf(
-        'pruebas.comando_cambio',
-        'El comando de las pruebas cambió desde que se mostró: revíselo otra vez.',
-      );
-    }
-    const base = det.comando[0] === 'php' ? await basePruebasLaravel(s.carpeta) : 'propia';
-    if (base === 'bloqueada')
-      throw new ErrorWolf(
-        'pruebas.base_real',
-        'Las pruebas usarían la base de datos de verdad y podrían vaciarla: no se ejecutaron.',
-      );
     if (this.enCurso.has(sitioId)) {
       throw new ErrorWolf('pruebas.en_curso', 'Las pruebas de este proyecto ya están en marcha.');
     }
+    // Se reserva el hueco y el AbortController ANTES de los `await` de arranque (leer el sitio,
+    // detectar el ejecutor, mirar la base de datos). Así una corrida que apenas empieza ya es
+    // visible y cancelable: `cancelar`/`cancelarTodas` la abortan y esperan su `fin` en vez de
+    // no verla todavía y darla por inexistente (si se registrara después de esos `await`, al
+    // cerrar la app una corrida recién lanzada se escaparía de la cancelación y seguiría viva).
     let terminar!: () => void;
     const corrida: Corrida = {
       control: new AbortController(),
-      ejecutor: det.id,
-      comando: [...det.comando],
+      ejecutor: ejecutor as EjecutorPruebas,
+      comando: [],
       inicio: this.ahora(),
       salida: [],
       fin: new Promise<void>((r) => {
@@ -748,6 +732,28 @@ export class PruebasSitios {
     };
     this.enCurso.set(sitioId, corrida);
     try {
+      const s = await this.sitio(sitioId);
+      if (!confiado(s)) throw new ErrorWolf('proyectos.no_confiado', MENSAJE_NO_CONFIADO);
+      const det = (await this.detectar(s.carpeta)).find((e) => e.id === ejecutor);
+      if (!det)
+        throw new ErrorWolf('pruebas.sin_ejecutor', 'No se encontró cómo ejecutar las pruebas.');
+      if (
+        !esComandoPruebas(comandoVisto) ||
+        JSON.stringify(comandoVisto) !== JSON.stringify(det.comando) ||
+        huellaVista !== det.huella
+      ) {
+        throw new ErrorWolf(
+          'pruebas.comando_cambio',
+          'El comando de las pruebas cambió desde que se mostró: revíselo otra vez.',
+        );
+      }
+      const base = det.comando[0] === 'php' ? await basePruebasLaravel(s.carpeta) : 'propia';
+      if (base === 'bloqueada')
+        throw new ErrorWolf(
+          'pruebas.base_real',
+          'Las pruebas usarían la base de datos de verdad y podrían vaciarla: no se ejecutaron.',
+        );
+      corrida.comando = [...det.comando];
       return await this.correr(s, det, corrida, base === 'memoria');
     } finally {
       this.enCurso.delete(sitioId);
