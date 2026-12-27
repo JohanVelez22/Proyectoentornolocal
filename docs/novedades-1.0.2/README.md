@@ -40,6 +40,18 @@ El escritorio de Windows se ve en la ventana del propio sistema, no dentro de Wo
 
 Además, el panel local de **Archivos** abre carpetas de red por su ruta `\\servidor\recurso`. WolfCore Dev **nunca ve ni guarda su contraseña**: quien da el acceso es Windows, que pide las credenciales en su propia ventana la primera vez. Solo se usan las rutas que usted añade a mano y confirma.
 
+Con una sesión abierta, el botón **Archivos** tiene un modo de **dos paneles** (estilo WinSCP): su equipo a un lado, el servidor al otro, y **Copiar al servidor** / **Copiar aquí** entre ambos. El panel de su equipo puede abrir una carpeta de red por su ruta `\\servidor\recurso`.
+
+| Tema oscuro | Tema claro |
+| --- | --- |
+| ![Dos paneles: carpeta de red y servidor, oscuro](capturas/smb-oscuro.png) | ![Dos paneles: carpeta de red y servidor, claro](capturas/smb-claro.png) |
+
+Para añadir una carpeta de red se escribe su ruta `\\servidor\recurso`; **el sistema pide el usuario** (no se activa SMB1) y la contraseña queda en Windows, nunca en WolfCore Dev. Las rutas añadidas se recuerdan para reabrirlas.
+
+| Tema oscuro | Tema claro |
+| --- | --- |
+| ![Añadir un recurso de red por su ruta, oscuro](capturas/smb-red-oscuro.png) | ![Añadir un recurso de red por su ruta, claro](capturas/smb-red-claro.png) |
+
 ## Editor de código con IA
 
 El editor y la IA quedan **juntos**, como en Cursor o Antigravity: el botón **IA** abre un panel al lado del código. **Editar con IA** sigue como acceso directo para quien solo quiere pedir un cambio.
