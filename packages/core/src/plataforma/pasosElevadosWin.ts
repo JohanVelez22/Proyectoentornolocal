@@ -17,6 +17,8 @@ export const PROGRAMAS_ELEVADOS = [
   'changepk.exe',
   'powercfg.exe',
   'dism.exe',
+  // Optimizar 1.0.2: solo para el marcado de último acceso NTFS (ver COMANDOS_ELEVADOS).
+  'fsutil.exe',
 ] as const;
 export type ProgramaElevado = (typeof PROGRAMAS_ELEVADOS)[number];
 
@@ -39,6 +41,28 @@ export const MAX_PASOS_ELEVADOS = 16;
 // `:` solo para las opciones de DISM (`/FeatureName:…`); los argumentos son siempre constantes.
 const ARGUMENTO = /^[A-Za-z0-9._=/:-]{1,64}$/;
 
+/** GUID de plan de energía, para la forma `powercfg /setactive <GUID>` (segunda barrera). */
+const GUID_PASO = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+
+/**
+ * Segunda barrera: los programas cuya SECUENCIA de argumentos es cerrada deben coincidir
+ * EXACTAMENTE con una de las formas permitidas (además de pasar `ARGUMENTO` uno a uno). Los demás
+ * programas de la lista conservan solo la validación genérica. Así `fsutil` nunca hace más que
+ * cambiar el marcado de último acceso NTFS, y `powercfg` solo activa un plan o la hibernación;
+ * cualquier otro subcomando (p. ej. `fsutil file`, `fsutil volume`, `powercfg /x`) se rechaza.
+ */
+const COMANDOS_ELEVADOS: Partial<Record<ProgramaElevado, (args: readonly string[]) => boolean>> = {
+  'fsutil.exe': (a) =>
+    a.length === 4 &&
+    a[0] === 'behavior' &&
+    a[1] === 'set' &&
+    a[2] === 'disablelastaccess' &&
+    (a[3] === '0' || a[3] === '1' || a[3] === '2' || a[3] === '3'),
+  'powercfg.exe': (a) =>
+    (a.length === 2 && a[0] === '/setactive' && GUID_PASO.test(a[1] ?? '')) ||
+    (a.length === 2 && a[0] === '/hibernate' && (a[1] === 'on' || a[1] === 'off')),
+};
+
 export function validarPaso(p: PasoElevado): void {
   if (!(PROGRAMAS_ELEVADOS as readonly string[]).includes(p.archivo)) {
     throw new Error(`Programa elevado no permitido: ${String(p.archivo)}`);
@@ -47,6 +71,10 @@ export function validarPaso(p: PasoElevado): void {
     if (typeof a !== 'string' || !ARGUMENTO.test(a)) {
       throw new Error(`Argumento elevado no permitido: ${JSON.stringify(a)}`);
     }
+  }
+  const comando = COMANDOS_ELEVADOS[p.archivo];
+  if (comando && !comando(p.args)) {
+    throw new Error(`Secuencia no permitida para ${p.archivo}: ${p.args.join(' ')}`);
   }
   for (const c of p.ok ?? []) {
     if (!Number.isInteger(c) || c < 0 || c > 65535) throw new Error(`Código no válido: ${c}`);

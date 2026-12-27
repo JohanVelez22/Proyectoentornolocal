@@ -33,6 +33,57 @@ describe('pasos elevados: validación', () => {
   });
 });
 
+// Optimizar 1.0.2: segunda barrera por-programa (secuencia de argumentos cerrada).
+describe('pasos elevados: segunda barrera (fsutil / powercfg)', () => {
+  it('fsutil solo cambia el marcado de último acceso NTFS, con valor 0..3', () => {
+    for (const d of ['0', '1', '2', '3']) {
+      expect(() =>
+        validarPaso({ archivo: 'fsutil.exe', args: ['behavior', 'set', 'disablelastaccess', d] }),
+      ).not.toThrow();
+    }
+    // Valor fuera de rango.
+    expect(() =>
+      validarPaso({ archivo: 'fsutil.exe', args: ['behavior', 'set', 'disablelastaccess', '4'] }),
+    ).toThrow();
+    // Otros subcomandos de fsutil, prohibidos.
+    expect(() =>
+      validarPaso({ archivo: 'fsutil.exe', args: ['file', 'createnew', 'x', '1'] }),
+    ).toThrow();
+    expect(() =>
+      validarPaso({ archivo: 'fsutil.exe', args: ['volume', 'deletejournal', 'c'] }),
+    ).toThrow();
+    // Incluso la consulta: la lectura va sin elevar, no como paso.
+    expect(() =>
+      validarPaso({ archivo: 'fsutil.exe', args: ['behavior', 'query', 'disablelastaccess'] }),
+    ).toThrow();
+  });
+
+  it('powercfg solo activa un plan (GUID) o la hibernación on/off', () => {
+    expect(() =>
+      validarPaso({
+        archivo: 'powercfg.exe',
+        args: ['/setactive', '8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c'],
+      }),
+    ).not.toThrow();
+    expect(() =>
+      validarPaso({ archivo: 'powercfg.exe', args: ['/hibernate', 'off'] }),
+    ).not.toThrow();
+    expect(() =>
+      validarPaso({ archivo: 'powercfg.exe', args: ['/hibernate', 'on'] }),
+    ).not.toThrow();
+    // GUID mal formado.
+    expect(() =>
+      validarPaso({ archivo: 'powercfg.exe', args: ['/setactive', 'no-es-guid'] }),
+    ).toThrow();
+    // Hibernación con valor raro, u otros subcomandos.
+    expect(() => validarPaso({ archivo: 'powercfg.exe', args: ['/hibernate', 'size'] })).toThrow();
+    expect(() => validarPaso({ archivo: 'powercfg.exe', args: ['/x'] })).toThrow();
+    expect(() =>
+      validarPaso({ archivo: 'powercfg.exe', args: ['/setactive', 'SCHEME_MIN'] }),
+    ).toThrow();
+  });
+});
+
 describe('pasos elevados: script', () => {
   it('ejecuta cada archivo desde SystemDirectory (API), sin PATH ni cmd', () => {
     const s = scriptPasos(PASOS, null);
