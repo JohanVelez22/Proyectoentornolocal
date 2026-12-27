@@ -565,10 +565,10 @@ function abrirDescarga(): void {
 }
 .intro {
   margin: 0;
-  color: var(--wc-texto-2);
+  color: var(--wc-texto-secundario);
 }
 .nota {
-  color: var(--wc-texto-3);
+  color: var(--wc-texto-secundario);
   font-size: 0.9em;
   margin: 0;
 }
@@ -589,13 +589,13 @@ function abrirDescarga(): void {
   gap: var(--wc-esp-1);
   padding: var(--wc-esp-2);
   border: 1px solid var(--wc-borde);
-  border-radius: var(--wc-radio-2);
-  background: var(--wc-fondo-2);
+  border-radius: var(--wc-radio-md);
+  background: var(--wc-superficie-hundida);
   font-size: 0.9em;
 }
 .nota-instalar {
   margin: 0;
-  color: var(--wc-texto-3);
+  color: var(--wc-texto-secundario);
 }
 .acciones-arriba {
   display: flex;
@@ -619,7 +619,7 @@ h4 {
   gap: var(--wc-esp-2);
   padding: var(--wc-esp-2);
   border: 1px solid var(--wc-borde);
-  border-radius: var(--wc-radio-2);
+  border-radius: var(--wc-radio-md);
 }
 .tunel-nombre {
   display: flex;
@@ -628,7 +628,7 @@ h4 {
 }
 .tunel-datos {
   font-size: 0.85em;
-  color: var(--wc-texto-3);
+  color: var(--wc-texto-secundario);
   display: flex;
   gap: var(--wc-esp-2);
 }
@@ -647,7 +647,7 @@ h4 {
   font-size: 0.9em;
 }
 .form label small {
-  color: var(--wc-texto-3);
+  color: var(--wc-texto-secundario);
 }
 .clave-publica {
   display: flex;
@@ -658,17 +658,17 @@ h4 {
 .clave-publica code,
 .detalle code {
   word-break: break-all;
-  background: var(--wc-fondo-2);
-  padding: 2px 6px;
-  border-radius: var(--wc-radio-1);
+  background: var(--wc-superficie-hundida);
+  padding: var(--wc-esp-1) var(--wc-esp-2);
+  border-radius: var(--wc-radio-sm);
 }
 .exito {
-  color: var(--wc-exito, #2a9d57);
+  color: var(--wc-etiqueta-ok);
   font-weight: 600;
   margin: 0;
 }
 .error {
-  color: var(--wc-error, #d03050);
+  color: var(--wc-etiqueta-error);
   margin: 0;
 }
 .resumen {
@@ -676,12 +676,12 @@ h4 {
   padding-left: 1.2em;
 }
 .comandos {
-  border: 1px solid var(--wc-advertencia, #e0a030);
-  border-radius: var(--wc-radio-2);
+  border: 1px solid var(--wc-etiqueta-aviso);
+  border-radius: var(--wc-radio-md);
   padding: var(--wc-esp-2);
 }
 .aviso-comandos {
-  color: var(--wc-advertencia, #c07a00);
+  color: var(--wc-etiqueta-aviso);
   font-weight: 600;
   margin: 0 0 var(--wc-esp-1);
 }

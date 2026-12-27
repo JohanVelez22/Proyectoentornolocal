@@ -445,10 +445,10 @@ async function reiniciarExplorador(): Promise<void> {
 }
 .intro {
   margin: 0;
-  color: var(--wc-texto-2);
+  color: var(--wc-texto-secundario);
 }
 .nota {
-  color: var(--wc-texto-3);
+  color: var(--wc-texto-secundario);
   font-size: 0.9em;
   margin: 0;
 }
@@ -491,8 +491,8 @@ async function reiniciarExplorador(): Promise<void> {
   gap: var(--wc-esp-2);
   padding: var(--wc-esp-2);
   border: 1px solid var(--wc-borde);
-  border-radius: var(--wc-radio-2);
-  background: var(--wc-fondo-2);
+  border-radius: var(--wc-radio-md);
+  background: var(--wc-superficie-hundida);
 }
 .ajuste-cuerpo {
   display: flex;
@@ -508,12 +508,12 @@ async function reiniciarExplorador(): Promise<void> {
 }
 .ajuste-detalle {
   margin: 0;
-  color: var(--wc-texto-2);
+  color: var(--wc-texto-secundario);
   font-size: 0.92em;
 }
 .ajuste-riesgo {
   margin: 0;
-  color: var(--wc-texto-3);
+  color: var(--wc-texto-secundario);
   font-size: 0.85em;
 }
 .pie {
@@ -529,8 +529,8 @@ async function reiniciarExplorador(): Promise<void> {
   gap: var(--wc-esp-1);
   padding: var(--wc-esp-2);
   border: 1px solid var(--wc-borde);
-  border-radius: var(--wc-radio-2);
-  background: var(--wc-fondo-2);
+  border-radius: var(--wc-radio-md);
+  background: var(--wc-superficie-hundida);
 }
 .guia {
   margin: 0;
@@ -538,7 +538,7 @@ async function reiniciarExplorador(): Promise<void> {
   display: flex;
   flex-direction: column;
   gap: var(--wc-esp-2);
-  color: var(--wc-texto-2);
+  color: var(--wc-texto-secundario);
 }
 .guia-seguridad {
   display: flex;
@@ -555,6 +555,6 @@ async function reiniciarExplorador(): Promise<void> {
   display: flex;
   flex-direction: column;
   gap: var(--wc-esp-1);
-  color: var(--wc-texto-2);
+  color: var(--wc-texto-secundario);
 }
 </style>

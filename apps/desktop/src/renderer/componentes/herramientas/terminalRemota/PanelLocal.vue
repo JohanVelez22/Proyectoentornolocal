@@ -484,14 +484,14 @@ defineExpose({
   min-width: 0;
   padding: var(--wc-esp-1) var(--wc-esp-2);
   border: none;
-  border-radius: var(--wc-radio-1);
+  border-radius: var(--wc-radio-sm);
   background: none;
   color: inherit;
   text-align: left;
   cursor: pointer;
 }
 .smb-abrir:hover {
-  background: var(--wc-fondo-2);
+  background: var(--wc-superficie-hundida);
 }
 .smb-abrir span {
   overflow: hidden;
