@@ -13,6 +13,13 @@ export function instalarPuente({ datos, espacios, registrar }) {
   window.__sinDatos = sinDatos;
   const clon = (v) => (v === undefined ? v : JSON.parse(JSON.stringify(v)));
   const esSuscripcion = (ultimo) => /^(al|on|escuchar|suscrib)/i.test(ultimo);
+  // Oyentes de `api().on(canal, cb)`: el puente los guarda para que una captura pueda emitir
+  // eventos de prueba (p. ej. `terminal:estado` con fase «conectado») con `window.__emitirPuente`.
+  const oyentes = new Map();
+  window.__emitirPuente = (canal, carga) => {
+    const set = oyentes.get(canal);
+    if (set) for (const cb of [...set]) cb(clon(carga));
+  };
   const porDefecto = (ultimo) =>
     /^(listar|lista|listado|catalogo|sugerencias|historial|estados|instalados|buscar)/i.test(ultimo)
       ? []
@@ -20,9 +27,19 @@ export function instalarPuente({ datos, espacios, registrar }) {
   const hoja =
     (ruta) =>
     (...args) => {
-      void args;
       const ultimo = ruta.split('.').pop();
-      if (esSuscripcion(ultimo)) return () => {};
+      if (esSuscripcion(ultimo)) {
+        // `on(canal, cb)`: se registra para poder emitirle eventos de prueba desde una captura.
+        if (ultimo === 'on' && typeof args[0] === 'string' && typeof args[1] === 'function') {
+          const canal = args[0];
+          let set = oyentes.get(canal);
+          if (!set) oyentes.set(canal, (set = new Set()));
+          set.add(args[1]);
+          return () => set.delete(args[1]);
+        }
+        return () => {};
+      }
+      void args;
       if (Object.prototype.hasOwnProperty.call(datos, ruta)) {
         const v = datos[ruta];
         // `{ __porArg: { nginx: [...], default: [...] } }`: la respuesta depende del primer argumento.

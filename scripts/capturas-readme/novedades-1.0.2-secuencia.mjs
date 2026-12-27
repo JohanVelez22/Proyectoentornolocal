@@ -136,6 +136,93 @@ const abrirDominios = async (pag) => {
   await pag.waitForTimeout(300);
 };
 
+// ───────────────────── SMB / dos paneles: transferencia en Conexión remota (/herramientas) ─────────────────────
+// La vista de dos paneles necesita una sesión SSH «activa». El puente mejorado registra `on(...)` y
+// expone window.__emitirPuente; aquí conectamos a un servidor guardado y avisamos de «conectado».
+const HOST_SMB = {
+  id: 'host-demo', nombre: 'Servidor demo', protocolo: 'ssh', host: 'servidor-demo',
+  puerto: 22, usuario: 'demo', auth: 'contrasena', rutaClave: null, agente: false,
+  keepalive: true, grupo: 'Demo', pantalla: 'completa', administrar: false, recordarContrasena: true,
+};
+const entradaFs = (nombre, carpeta, bytes, dias) => ({
+  nombre, carpeta, enlace: false, bytes: carpeta ? null : (bytes ?? 0),
+  modificado: Date.now() - (dias ?? 2) * 86400000,
+});
+const CARPETA_REMOTA = {
+  ruta: '/var/www/demo.test', superior: '/var/www', recortada: false,
+  entradas: [
+    entradaFs('app', true), entradaFs('public', true), entradaFs('storage', true),
+    entradaFs('vendor', true), entradaFs('.env', false, 820, 5),
+    entradaFs('composer.json', false, 2480, 7), entradaFs('artisan', false, 1680, 7),
+    entradaFs('README.md', false, 3120, 10),
+  ],
+};
+const CARPETA_LOCAL = {
+  ruta: 'C:\\Users\\demo\\Proyectos', superior: 'C:\\Users\\demo', cortada: false,
+  entradas: [
+    entradaFs('tienda-demo', true), entradaFs('api-demo', true), entradaFs('blog-demo', true),
+    entradaFs('notas.md', false, 1240, 3), entradaFs('backup.sql', false, 48200, 1),
+  ],
+};
+const CARPETA_RED = {
+  ruta: '\\\\nas-demo\\compartido', superior: null, cortada: false,
+  entradas: [
+    entradaFs('respaldos', true), entradaFs('imagenes', true), entradaFs('documentos', true),
+    entradaFs('lista-precios.xlsx', false, 18400, 2), entradaFs('informe-2026.pdf', false, 92400, 4),
+  ],
+};
+const datosSmb = (idioma, claro) => ({
+  ...prefs(idioma, claro),
+  'terminalRemota.hosts': [HOST_SMB],
+  'terminalRemota.hayContrasena': true,
+  'terminalRemota.conectar': { id: 'sesion-demo' },
+  'herramientas.fuenteTerminalesEstado': [],
+  'terminalRemota.archivos': CARPETA_REMOTA,
+  'archivosLocales.unidades': [
+    { ruta: 'C:\\', etiqueta: 'Sistema', tipo: 'fijo', total: 512000000000, libre: 210000000000 },
+  ],
+  'archivosLocales.listar': CARPETA_LOCAL,
+  'archivosRed.listar': CARPETA_RED,
+  'archivosRed.agregados': ['\\\\nas-demo\\compartido'],
+});
+const abrirSmb = (modo) => async (pag) => {
+  await abrirHerr('terminalRemota')(pag);
+  await pag.waitForTimeout(500);
+  await pag
+    .locator('[data-testid=tr-panel]')
+    .getByRole('button', { name: 'Conectar', exact: true })
+    .first()
+    .click();
+  await pag.waitForTimeout(900);
+  await pag.evaluate(() => {
+    window.__emitirPuente('terminal:estado', {
+      id: 'sesion-demo', fase: 'conectado', grabando: false, ecoLocal: false,
+    });
+    window.__emitirPuente('terminal:datos', {
+      id: 'sesion-demo',
+      datos: 'Bienvenido a servidor-demo (Ubuntu 24.04 LTS)\r\ndemo@servidor-demo:~$ ',
+    });
+  });
+  await pag.waitForTimeout(500);
+  await pag.locator('[data-testid=tr-ver-archivos]').click();
+  await pag.waitForTimeout(700);
+  // Modo dos paneles (estilo WinSCP): aparece el panel local junto al remoto.
+  await pag.locator('[data-testid=tr-dos-paneles]').click();
+  await pag.waitForTimeout(800);
+  if (modo === 'navegar') {
+    // Llevar el panel local a la carpeta de red (SMB): muestra su contenido junto al remoto.
+    const campo = pag.locator('[data-testid=tr-local-ruta] input');
+    await campo.fill('\\\\nas-demo\\compartido');
+    await campo.press('Enter');
+    await pag.waitForTimeout(800);
+  } else if (modo === 'modal') {
+    // Modal de recurso de red (camino 3): entrada \\servidor\recurso, la pista de seguridad
+    // y el recurso ya añadido. Es la UI más clara de SMB.
+    await pag.locator('[data-testid=tr-local-red]').click();
+    await pag.waitForTimeout(700);
+  }
+};
+
 export const NOVEDADES = [
   {
     archivo: 'wireguard-oscuro',
@@ -188,5 +275,31 @@ export const NOVEDADES = [
     claro: true,
     datos: datosDominios('es', true),
     antes: abrirDominios,
+  },
+  {
+    archivo: 'smb-oscuro',
+    ruta: '/herramientas',
+    datos: datosSmb('es', false),
+    antes: abrirSmb('navegar'),
+  },
+  {
+    archivo: 'smb-claro',
+    ruta: '/herramientas',
+    claro: true,
+    datos: datosSmb('es', true),
+    antes: abrirSmb('navegar'),
+  },
+  {
+    archivo: 'smb-red-oscuro',
+    ruta: '/herramientas',
+    datos: datosSmb('es', false),
+    antes: abrirSmb('modal'),
+  },
+  {
+    archivo: 'smb-red-claro',
+    ruta: '/herramientas',
+    claro: true,
+    datos: datosSmb('es', true),
+    antes: abrirSmb('modal'),
   },
 ];
