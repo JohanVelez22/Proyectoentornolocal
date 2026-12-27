@@ -16,7 +16,7 @@
  * LISTA BLANCA (condición de seguridad de la revisión): la app NUNCA toca una raíz que la persona no
  * haya AÑADIDO antes con `agregar()`, que muestra una confirmación NATIVA en el proceso principal
  * («Conectar a \\host\recurso», con Cancelar por defecto). Así un renderer comprometido no puede
- * hacer que Windows contacte un host cualquiera para filtrar el hash NTLM (crackeo offline o relay).
+ * hacer que Windows contacte un host cualquiera para filtrar el hash NTLM (descifrado offline o relay).
  * `listar/crearCarpeta/renombrar/rutaParaConectar` comprueban que la raíz esté en la lista ANTES de
  * tocar `node:fs`; si no, lanzan `red.no_agregado` sin ninguna operación de red. Sin confirmador
  * inyectado, `agregar` falla cerrado. La lista vive en memoria (por sesión), no se guarda la clave.
