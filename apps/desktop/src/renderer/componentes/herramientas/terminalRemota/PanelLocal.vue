@@ -271,6 +271,7 @@ defineExpose({
         v-model:value="ruta"
         size="small"
         class="herr-mono ruta"
+        :title="carpeta?.ruta || ruta"
         :input-props="{ 'aria-label': dp.esteEquipo, spellcheck: false, autocomplete: 'off' }"
         data-testid="tr-local-ruta"
         @keyup.enter="abrir(ruta.trim() || null)"
@@ -316,7 +317,9 @@ defineExpose({
         <li v-for="u in unidades" :key="u.ruta" class="fila">
           <button type="button" class="datos" @click="abrir(u.ruta)">
             <NIcon :size="16" aria-hidden="true"><HardwareChipOutline /></NIcon>
-            <span class="nombre">{{ u.etiqueta ? `${u.ruta} ${u.etiqueta}` : u.ruta }}</span>
+            <span class="nombre" :title="u.etiqueta ? `${u.ruta} ${u.etiqueta}` : u.ruta">{{
+              u.etiqueta ? `${u.ruta} ${u.etiqueta}` : u.ruta
+            }}</span>
           </button>
           <span class="herr-tenue tamano">{{
             u.libre === null ? '' : formatearTamano(u.libre)
@@ -342,7 +345,7 @@ defineExpose({
             <NIcon :size="16" aria-hidden="true"
               ><Folder v-if="x.carpeta" /><DocumentOutline v-else
             /></NIcon>
-            <span class="nombre">{{ x.nombre }}</span>
+            <span class="nombre" :title="x.nombre">{{ x.nombre }}</span>
           </button>
           <span class="herr-tenue tamano">{{
             x.bytes === null ? '' : formatearTamano(x.bytes)
@@ -474,6 +477,7 @@ defineExpose({
   flex-direction: column;
   gap: var(--wc-esp-2);
   min-width: 0;
+  container-type: inline-size;
 }
 .conectar {
   display: flex;
@@ -575,6 +579,7 @@ defineExpose({
   cursor: default;
 }
 .nombre {
+  flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -585,6 +590,18 @@ defineExpose({
   flex: none;
   font-size: var(--wc-texto-xs);
   white-space: nowrap;
+}
+/* El nombre es la columna principal; tamaño y fecha se retiran cuando el panel
+ * se queda sin anchura, para que el nombre nunca desaparezca. */
+@container (max-width: 340px) {
+  .fecha {
+    display: none;
+  }
+}
+@container (max-width: 240px) {
+  .tamano {
+    display: none;
+  }
 }
 .acciones {
   display: flex;

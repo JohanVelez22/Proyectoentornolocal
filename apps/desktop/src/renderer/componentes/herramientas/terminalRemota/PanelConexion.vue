@@ -457,7 +457,12 @@ const opcionesAgente = computed(() => [
         <h4 v-if="grupo">{{ grupo }}</h4>
         <ul class="lista">
           <li v-for="h in lista" :key="h.id" class="fila" :class="{ elegido: form.id === h.id }">
-            <button type="button" class="datos" @click="editar(h)">
+            <button
+              type="button"
+              class="datos"
+              :title="`${h.usuario ? `${h.usuario}@` : ''}${h.host}:${h.puerto}`"
+              @click="editar(h)"
+            >
               <span class="nombre">{{ h.nombre }}</span>
               <span class="destino herr-mono"
                 >{{ h.usuario ? `${h.usuario}@` : '' }}{{ h.host }}:{{ h.puerto }}</span

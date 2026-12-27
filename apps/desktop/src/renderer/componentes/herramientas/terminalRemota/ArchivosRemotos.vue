@@ -26,7 +26,7 @@ import {
   useDialog,
   useMessage,
 } from 'naive-ui';
-import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import type { CarpetaRemota, EntradaRemota, TransferenciaRemota } from '@pel/core';
 import { api } from '../../../api';
 import { idioma, textos } from '../../../i18n';
@@ -36,6 +36,9 @@ import BotonAbrirCarpeta from '../../BotonAbrirCarpeta.vue';
 import PanelLocal from './PanelLocal.vue';
 
 const props = defineProps<{ sesion: string }>();
+/** Avisa al contenedor (VistaSesion) cuando entra o sale el modo dos paneles,
+ * para que el terminal se encoja y los paneles ganen todo el ancho. */
+const emit = defineEmits<{ modo: [boolean] }>();
 
 const t = textos.terminalRemota;
 const ta = textos.r27.conexion.archivos;
@@ -45,6 +48,7 @@ const mensaje = useMessage();
 
 /** Modo dos paneles (estilo WinSCP): aparece el panel local y la copia directa entre ambos. */
 const dosPaneles = ref(false);
+watch(dosPaneles, (v) => emit('modo', v), { immediate: true });
 const panelLocal = ref<InstanceType<typeof PanelLocal> | null>(null);
 /** Archivos remotos marcados para copiar a este equipo. */
 const seleccion = reactive(new Set<string>());
@@ -266,13 +270,13 @@ function borrar(x: EntradaRemota): void {
         ghost
         :loading="ocupado"
         :title="dp.alServidor"
+        :aria-label="dp.alServidor"
         data-testid="tr-copiar-al-servidor"
         @click="copiarAlServidor"
       >
         <template #icon
           ><NIcon><CloudUploadOutline /></NIcon
         ></template>
-        {{ dp.alServidor }}
       </NButton>
       <NButton
         size="small"
@@ -280,13 +284,13 @@ function borrar(x: EntradaRemota): void {
         ghost
         :loading="ocupado"
         :title="dp.aqui"
+        :aria-label="dp.aqui"
         data-testid="tr-copiar-aqui"
         @click="copiarAqui"
       >
         <template #icon
           ><NIcon><DownloadOutline /></NIcon
         ></template>
-        {{ dp.aqui }}
       </NButton>
     </div>
     <section class="archivos" :aria-label="ta.titulo" data-testid="tr-archivos">
@@ -313,6 +317,7 @@ function borrar(x: EntradaRemota): void {
           v-model:value="ruta"
           size="small"
           class="herr-mono ruta"
+          :title="carpeta?.ruta || ruta"
           :input-props="{ 'aria-label': ta.carpeta, spellcheck: false, autocomplete: 'off' }"
           data-testid="tr-ruta"
           @keyup.enter="abrir(ruta.trim() || null)"
@@ -405,7 +410,7 @@ function borrar(x: EntradaRemota): void {
               <NIcon :size="16" aria-hidden="true"
                 ><Folder v-if="x.carpeta" /><DocumentOutline v-else
               /></NIcon>
-              <span class="nombre">{{ x.nombre }}</span>
+              <span class="nombre" :title="x.nombre">{{ x.nombre }}</span>
             </button>
             <span class="herr-tenue tamano">{{
               x.bytes === null ? '' : formatearTamano(x.bytes)
@@ -526,6 +531,7 @@ function borrar(x: EntradaRemota): void {
   flex-direction: column;
   gap: var(--wc-esp-2);
   min-width: 0;
+  container-type: inline-size;
 }
 .barra {
   display: flex;
@@ -585,6 +591,7 @@ function borrar(x: EntradaRemota): void {
   cursor: pointer;
 }
 .nombre {
+  flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -595,6 +602,18 @@ function borrar(x: EntradaRemota): void {
   flex: none;
   font-size: var(--wc-texto-xs);
   white-space: nowrap;
+}
+/* El nombre es la columna principal; tamaño y fecha se retiran cuando el panel
+ * se queda sin anchura, para que el nombre nunca desaparezca. */
+@container (max-width: 340px) {
+  .fecha {
+    display: none;
+  }
+}
+@container (max-width: 240px) {
+  .tamano {
+    display: none;
+  }
 }
 .acciones {
   display: flex;

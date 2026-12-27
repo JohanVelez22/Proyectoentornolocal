@@ -24,6 +24,7 @@ const EDGE = process.env.EDGE_EXE ?? 'C:/Program Files (x86)/Microsoft/Edge/Appl
 
 const args = process.argv.slice(2);
 const ALTO = Number((args.find((a) => a.startsWith('--alto=')) ?? '--alto=900').slice(7));
+const ANCHO = Number((args.find((a) => a.startsWith('--ancho=')) ?? '--ancho=1440').slice(8));
 const DESCUBRIR = args.includes('--descubrir');
 const solo = args.filter((a) => !a.startsWith('--'));
 
@@ -69,7 +70,7 @@ try {
   for (const c of NOVEDADES) {
     if (solo.length && !solo.includes(c.archivo)) continue;
     const ctx = await navegador.newContext({
-      viewport: { width: 1440, height: ALTO },
+      viewport: { width: ANCHO, height: ALTO },
       deviceScaleFactor: 1,
       colorScheme: c.claro ? 'light' : 'dark',
       locale: 'es-ES',

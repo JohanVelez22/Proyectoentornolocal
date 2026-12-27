@@ -47,6 +47,9 @@ const error = ref<string | null>(null);
 
 /** Panel de archivos del servidor junto a la terminal (solo SSH). */
 const archivos = ref(false);
+/** El panel de archivos entró en modo dos paneles: el terminal se encoge y baja
+ * para que los dos paneles de archivos ocupen todo el ancho (estilo WinSCP). */
+const dosPanelesActivo = ref(false);
 const busqueda = reactive({ visible: false, texto: '' });
 const grabar = reactive({ visible: false, entrada: false });
 const resultado = reactive({
@@ -419,12 +422,19 @@ function cerrar(): void {
       <NButton type="primary" ghost size="small" @click="buscar(true)">{{ t.siguiente }}</NButton>
     </div>
 
-    <div class="cuerpo" :class="{ dividido: archivos && sesion.fase === 'conectado' }">
+    <div
+      class="cuerpo"
+      :class="{
+        dividido: archivos && sesion.fase === 'conectado',
+        apilado: dosPanelesActivo && archivos && sesion.fase === 'conectado',
+      }"
+    >
       <div ref="contenedor" class="terminal" data-testid="tr-terminal" />
       <ArchivosRemotos
         v-if="archivos && sesion.id && sesion.fase === 'conectado'"
         :key="sesion.id"
         :sesion="sesion.id"
+        @modo="dosPanelesActivo = $event"
       />
     </div>
     <TraducirExplicar v-if="seleccion" :texto="seleccion" size="small" />
@@ -597,6 +607,14 @@ function cerrar(): void {
   .cuerpo.dividido {
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
   }
+}
+/* Modo dos paneles (estilo WinSCP): el terminal se encoge arriba y los dos
+ * paneles de archivos ocupan todo el ancho debajo, para que los nombres se lean. */
+.cuerpo.apilado {
+  grid-template-columns: minmax(0, 1fr);
+}
+.cuerpo.apilado .terminal {
+  height: 220px;
 }
 .terminal {
   height: 460px;
