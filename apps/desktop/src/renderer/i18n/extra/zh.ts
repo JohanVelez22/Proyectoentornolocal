@@ -6515,6 +6515,7 @@ export const zhExtra: TextosParciales = {
     },
     empezar: {
       titulo: '您想怎样开始？',
+      texto: '选择如何启动您的第一个项目：从零开始、从其他程序导入，或恢复一个配置。',
       cero: '从零开始',
       ceroTexto: '只安装您选择的内容。',
       importar: '导入我的项目',

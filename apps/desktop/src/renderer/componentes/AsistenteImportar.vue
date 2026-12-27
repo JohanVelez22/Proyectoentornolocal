@@ -27,7 +27,7 @@ import FilaImportar from './FilaImportar.vue';
  * reemplaza si se marca (con copia previa). La clave de origen solo vive en este componente.
  */
 const props = defineProps<{ show: boolean }>();
-const emit = defineEmits<{ cerrar: [] }>();
+const emit = defineEmits<{ cerrar: []; hecho: [] }>();
 
 type Fase = 'vista' | 'confirmar' | 'importando' | 'fin';
 
@@ -351,7 +351,7 @@ const textoCodigo = (codigo: string | undefined, datos?: Record<string, string |
         <NButton v-if="fase === 'importando'" ghost :loading="cancelando" @click="cancelar">{{
           t.resultado.cancelar
         }}</NButton>
-        <NButton v-else-if="fase === 'fin'" ghost @click="emit('cerrar')">{{ t.cerrar }}</NButton>
+        <NButton v-else-if="fase === 'fin'" ghost @click="emit('hecho')">{{ t.cerrar }}</NButton>
         <template v-else>
           <NButton ghost @click="fase === 'confirmar' ? (fase = 'vista') : emit('cerrar')">{{
             fase === 'confirmar' ? t.volver : t.cancelar

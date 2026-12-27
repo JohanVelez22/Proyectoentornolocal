@@ -7338,6 +7338,8 @@ export const deExtra: TextosParciales = {
     },
     empezar: {
       titulo: 'Wie möchten Sie beginnen?',
+      texto:
+        'Wählen Sie, wie Sie Ihr erstes Projekt starten: von Grund auf, durch Import aus einem anderen Programm oder durch Wiederherstellen eines Profils.',
       cero: 'Ganz neu anfangen',
       ceroTexto: 'Wir installieren nur, was Sie auswählen.',
       importar: 'Meine Projekte übernehmen',

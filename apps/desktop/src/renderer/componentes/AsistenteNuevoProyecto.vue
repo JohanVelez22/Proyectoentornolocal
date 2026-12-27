@@ -54,7 +54,6 @@ import {
 } from '../utilidades/nuevoProyecto';
 import { REGLA_NOMBRE } from '../utilidades/bd';
 import { avanceReceta, etiquetaPaso, pasoConError } from '../utilidades/proyectos';
-import { urlLocal } from '../utilidades/sitios';
 import AperturaSitio from './AperturaSitio.vue';
 import Desplegable from './Desplegable.vue';
 import PermisoDominios from './PermisoDominios.vue';
@@ -329,6 +328,11 @@ function irAVersiones(servicio: string): void {
   emit('cerrar');
   void router.push({ name: 'servicios.versiones', params: { servicio } });
 }
+/** No hay ningún motor de base de datos instalado: cierra y lleva a Servicios para encender uno. */
+function irAServicios(): void {
+  emit('cerrar');
+  void router.push({ name: 'servicios' });
+}
 
 const errorTotal = computed(
   () =>
@@ -560,8 +564,6 @@ async function hacerAccion(a: AccionError): Promise<void> {
 
 /* ───── Al terminar ───── */
 
-const nginx = computed(() => servicios.porId['nginx']);
-
 function abrirCarpeta(): void {
   const s = resultado.value?.sitio;
   if (s) void ejecutar('carpeta-proyecto', () => api().sistema.abrirCarpeta(s.carpeta));
@@ -573,14 +575,6 @@ function abrirEditor(): void {
     void ejecutar('editor', () => api().sistema.abrirEditor(id), {
       tituloError: t.progreso.editorFallo,
     });
-  }
-}
-function verSitio(): void {
-  const s = resultado.value?.sitio;
-  if (s) {
-    void ejecutar('sitio', () =>
-      api().sistema.abrirUrl(urlLocal(s.dominio, nginx.value?.puertos[0])),
-    );
   }
 }
 /** Cierra y deja la tarjeta del proyecto nuevo resaltada en la lista. */
@@ -609,7 +603,7 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
     :show="show"
     preset="card"
     :title="t.titulo"
-    :style="{ width: '720px', maxWidth: 'calc(100vw - 32px)' }"
+    :style="{ width: '720px', maxWidth: 'calc(100vw - var(--wc-esp-8))' }"
     :mask-closable="false"
     :closable="!corriendo"
     :close-on-esc="!corriendo"
@@ -618,6 +612,7 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
   >
     <!-- Asistente: tipo → datos → resumen -->
     <template v-if="fase === 'asistente'">
+      <p class="intro">{{ t.descripcion }}</p>
       <NSteps :current="paso + 1" size="small" class="pasos-cabecera">
         <NStep v-for="(titulo, i) in titulosPaso" :key="i" :title="titulo" />
       </NSteps>
@@ -688,10 +683,10 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
               form.carpetaPadre ?? '—'
             }}</code>
             <NButton
-              type="primary"
               size="small"
               ghost
               :loading="ocupado('carpeta')"
+              data-cambiar-carpeta
               @click="elegirCarpeta"
             >
               <template #icon
@@ -775,7 +770,12 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
             t.campos.conBase
           }}</NCheckbox>
           <template v-if="form.conBase">
-            <NAlert v-if="sinMotores" type="warning">{{ t.campos.sinMotores }}</NAlert>
+            <NAlert v-if="sinMotores" type="warning">
+              {{ t.campos.sinMotores }}
+              <NButton text type="primary" size="tiny" data-ir-servicios @click="irAServicios">
+                {{ t.acciones.servicios }}
+              </NButton>
+            </NAlert>
             <template v-else>
               <div class="campo">
                 <span>{{ t.campos.instancia }}</span>
@@ -958,13 +958,16 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
     <template #footer>
       <div class="pie">
         <template v-if="fase === 'asistente'">
-          <NButton ghost @click="emit('cerrar')">{{ textos.acciones.cancelar }}</NButton>
-          <NButton v-if="paso > 0" type="info" ghost @click="atras">{{ t.botones.atras }}</NButton>
+          <NButton ghost data-cancelar @click="emit('cerrar')">{{
+            textos.acciones.cancelar
+          }}</NButton>
+          <NButton v-if="paso > 0" ghost data-atras @click="atras">{{ t.botones.atras }}</NButton>
           <NButton
             v-if="paso < 2"
             type="primary"
             :disabled="paso === 1 && !!errorDatos"
             :title="paso === 1 && errorDatos ? errorDatos : undefined"
+            data-siguiente
             @click="siguiente"
           >
             {{ t.botones.siguiente }}
@@ -974,6 +977,7 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
             type="primary"
             :disabled="!!errorTotal"
             :title="errorTotal ?? undefined"
+            data-crear
             @click="crear"
           >
             {{ t.botones.crear }}
@@ -986,18 +990,19 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
           <NButton type="primary" loading disabled>{{ t.botones.creando }}</NButton>
         </template>
         <template v-else>
-          <NButton ghost @click="emit('cerrar')">{{ t.botones.cerrar }}</NButton>
-          <template v-if="resultado">
-            <NButton type="primary" ghost data-abrir-carpeta @click="abrirCarpeta">{{
+          <NButton ghost data-cerrar @click="emit('cerrar')">{{ t.botones.cerrar }}</NButton>
+          <!-- Solo cuando la receta terminó bien; si falló, el error se muestra arriba y queda Cerrar.
+               «Ver el sitio» se quitó: AperturaSitio (arriba) ya abre la URL real comprobada. -->
+          <template v-if="exito">
+            <NButton ghost data-abrir-carpeta @click="abrirCarpeta">{{
               t.final.abrirCarpeta
             }}</NButton>
-            <NButton type="info" ghost :loading="ocupado('sitio')" @click="verSitio">{{
-              t.botones.verSitio
-            }}</NButton>
-            <NButton type="primary" ghost :loading="ocupado('editor')" @click="abrirEditor">{{
+            <NButton ghost :loading="ocupado('editor')" data-editor @click="abrirEditor">{{
               t.botones.abrirEditor
             }}</NButton>
-            <NButton ghost type="info" @click="verProyecto">{{ t.botones.verProyecto }}</NButton>
+            <NButton type="primary" ghost data-ver-proyecto @click="verProyecto">{{
+              t.botones.verProyecto
+            }}</NButton>
           </template>
         </template>
       </div>
@@ -1006,8 +1011,12 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
 </template>
 
 <style scoped>
+.intro {
+  margin: 0 0 var(--wc-esp-2);
+  color: var(--wc-texto-secundario);
+}
 .pasos-cabecera {
-  margin-bottom: 16px;
+  margin-bottom: var(--wc-esp-4);
 }
 .seccion {
   min-height: 220px;
@@ -1015,33 +1024,37 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
 .datos {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--wc-esp-3);
 }
 .campo {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  font-size: 12px;
+  gap: var(--wc-esp-1);
+  font-size: var(--wc-texto-xs);
 }
 .campo > span {
-  opacity: 0.76;
+  color: var(--wc-texto-secundario);
 }
 .mono,
 .ruta {
   font-family: var(--fuente-mono);
 }
 .nota {
-  font-size: 12px;
-  opacity: 0.75;
+  margin: 0;
+  font-size: var(--wc-texto-xs);
+  color: var(--wc-texto-secundario);
 }
 .nota.error {
   color: var(--texto-error);
-  opacity: 1;
+}
+.aviso-devkit,
+.terminal-final {
+  margin-top: var(--wc-esp-3);
 }
 .fila-carpeta {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   min-width: 0;
 }
 .ruta {
@@ -1050,9 +1063,9 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 12px;
-  padding: 4px 8px;
-  border-radius: 6px;
+  font-size: var(--wc-texto-xs);
+  padding: var(--wc-esp-1) var(--wc-esp-2);
+  border-radius: var(--wc-radio-sm);
   background: rgba(var(--wc-tinte-rgb), 0.08);
 }
 .aviso-resultado,
@@ -1063,16 +1076,19 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
   margin: var(--wc-esp-3) 0;
 }
 .error-creacion {
-  margin-top: 12px;
+  margin-top: var(--wc-esp-3);
 }
 .error-creacion p {
-  margin: 0 0 8px;
+  margin: 0 0 var(--wc-esp-2);
+}
+.error-creacion p:last-child {
+  margin-bottom: 0;
 }
 .avance {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-bottom: 12px;
+  gap: var(--wc-esp-2);
+  margin-bottom: var(--wc-esp-3);
 }
 .lista-pasos {
   list-style: none;
@@ -1080,13 +1096,13 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--wc-esp-1);
   max-height: 340px;
   overflow: auto;
 }
 .pie {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 </style>

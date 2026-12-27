@@ -10738,6 +10738,8 @@ export const es = {
     },
     empezar: {
       titulo: '¿Cómo quiere empezar?',
+      texto:
+        'Elija cómo poner en marcha su primer proyecto: desde cero, trayendo los de otro programa o restaurando un perfil.',
       cero: 'Empezar desde cero',
       ceroTexto: 'Instalamos solo lo que elija.',
       importar: 'Traer mis proyectos',

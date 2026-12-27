@@ -7191,6 +7191,8 @@ export const plExtra: TextosParciales = {
     },
     empezar: {
       titulo: 'Jak chcesz zacząć?',
+      texto:
+        'Wybierz, jak uruchomić pierwszy projekt: od zera, importując z innego programu lub przywracając profil.',
       cero: 'Od zera',
       ceroTexto: 'Instalujemy tylko to, co wybierzesz.',
       importar: 'Przenieś moje projekty',

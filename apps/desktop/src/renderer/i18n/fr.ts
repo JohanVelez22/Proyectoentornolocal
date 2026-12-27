@@ -11006,6 +11006,8 @@ export const fr: Textos = {
     },
     empezar: {
       titulo: 'Comment voulez-vous commencer ?',
+      texto:
+        'Choisissez comment lancer votre premier projet : à partir de zéro, en important depuis un autre programme ou en restaurant un profil.',
       cero: 'Partir de zéro',
       ceroTexto: 'Nous n’installons que ce que vous choisissez.',
       importar: 'Reprendre mes projets',

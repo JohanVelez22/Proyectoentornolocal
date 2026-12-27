@@ -7252,6 +7252,8 @@ export const nlExtra: TextosParciales = {
     },
     empezar: {
       titulo: 'Hoe wilt u beginnen?',
+      texto:
+        'Kies hoe u uw eerste project start: vanaf nul, door te importeren uit een ander programma of door een profiel te herstellen.',
       cero: 'Helemaal opnieuw',
       ceroTexto: 'We installeren alleen wat u kiest.',
       importar: 'Mijn projecten meenemen',

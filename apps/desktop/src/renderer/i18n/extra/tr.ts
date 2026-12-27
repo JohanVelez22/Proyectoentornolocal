@@ -7042,6 +7042,8 @@ export const trExtra: TextosParciales = {
     },
     empezar: {
       titulo: 'Nasıl başlamak istersiniz?',
+      texto:
+        'İlk projenizi nasıl başlatacağınızı seçin: sıfırdan, başka bir programdan içe aktararak veya bir profili geri yükleyerek.',
       cero: 'Sıfırdan başla',
       ceroTexto: 'Yalnızca seçtiklerinizi kurarız.',
       importar: 'Projelerimi getir',

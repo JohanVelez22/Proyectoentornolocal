@@ -57,7 +57,7 @@ const props = defineProps<{
   carpetaPrueba: string | null;
   archivoInicial?: string | null;
 }>();
-const emit = defineEmits<{ cerrar: [] }>();
+const emit = defineEmits<{ cerrar: []; hecho: [] }>();
 
 type Fase = 'archivo' | 'revisar' | 'confirmar' | 'importando' | 'fin';
 
@@ -739,7 +739,7 @@ const tipoDe = (e: string): 'success' | 'warning' | 'error' | 'default' =>
             t.confirmar.importar
           }}</NButton>
         </template>
-        <NButton v-else-if="fase === 'fin'" ghost @click="cerrar">{{
+        <NButton v-else-if="fase === 'fin'" ghost @click="emit('hecho')">{{
           textos.acciones.cerrar
         }}</NButton>
       </div>

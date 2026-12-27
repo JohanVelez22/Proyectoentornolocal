@@ -7076,6 +7076,8 @@ export const idExtra: TextosParciales = {
     },
     empezar: {
       titulo: 'Bagaimana Anda ingin memulai?',
+      texto:
+        'Pilih cara memulai proyek pertama Anda: dari nol, mengimpor dari program lain, atau memulihkan profil.',
       cero: 'Mulai dari nol',
       ceroTexto: 'Kami hanya memasang yang Anda pilih.',
       importar: 'Bawa proyek saya',

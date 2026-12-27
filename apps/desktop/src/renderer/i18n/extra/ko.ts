@@ -6938,6 +6938,8 @@ export const koExtra: TextosParciales = {
     },
     empezar: {
       titulo: '어떻게 시작하시겠습니까?',
+      texto:
+        '첫 프로젝트를 시작하는 방법을 선택하세요: 처음부터, 다른 프로그램에서 가져오기 또는 프로필 복원.',
       cero: '처음부터 시작',
       ceroTexto: '선택한 것만 설치합니다.',
       importar: '내 프로젝트 가져오기',

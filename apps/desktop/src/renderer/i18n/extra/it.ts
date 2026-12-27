@@ -7197,6 +7197,8 @@ export const itExtra: TextosParciales = {
     },
     empezar: {
       titulo: 'Come vuole iniziare?',
+      texto:
+        'Scelga come avviare il suo primo progetto: da zero, importando da un altro programma o ripristinando un profilo.',
       cero: 'Partire da zero',
       ceroTexto: 'Installiamo solo ciò che sceglie.',
       importar: 'Porta i miei progetti',

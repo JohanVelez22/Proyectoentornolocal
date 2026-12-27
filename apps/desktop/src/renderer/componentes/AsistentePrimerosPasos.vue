@@ -339,10 +339,17 @@ const NOMBRE_PROGRAMA: Record<string, string> = {
   envkit: 'EnvKit',
 };
 
+/** El asistente hijo (importar/perfil) se cerró SIN completar: no marca «empezar» como hecho. */
 function cerrarSecundario(): void {
-  const era = secundario.value;
   secundario.value = null;
-  if (era) hechosSesion.add('empezar');
+  void cargarEstado();
+  void enfocar();
+}
+
+/** El asistente hijo terminó de verdad (llegó a su fin): ahí sí se da «empezar» por hecho. */
+function hechoSecundario(): void {
+  secundario.value = null;
+  hechosSesion.add('empezar');
   void cargarEstado();
   void enfocar();
 }
@@ -510,6 +517,17 @@ function alternar(c: ComponenteStack, marcado: boolean): void {
     ? [...new Set([...componentes.value, c])]
     : componentes.value.filter((x) => x !== c);
   perfil.value = 'personalizado';
+}
+
+/**
+ * Clic en cualquier parte de la fila (nombre o logo), no solo en la casilla: `NCheckbox` es un `div`
+ * con `role="checkbox"`, así que la etiqueta no le reenvía el clic. Si el clic cayó sobre la propia
+ * casilla, no se hace nada aquí (ya lo gestiona ella) para no alternar dos veces.
+ */
+function alternarFila(c: ComponenteStack, e: MouseEvent): void {
+  if (instalando.value) return;
+  if ((e.target as HTMLElement).closest('.n-checkbox')) return;
+  alternar(c, !componentes.value.includes(c));
 }
 
 /** Todo lo que el paso puede ofrecer, para saber qué está listo o sin versión antes de marcarlo. */
@@ -980,6 +998,7 @@ const tituloPaso = computed(() => {
 
         <!-- 1 · Empezar -->
         <section v-else-if="PASOS[actual] === 'empezar'" data-paso="empezar" class="paso">
+          <p class="texto">{{ t.empezar.texto }}</p>
           <div class="opciones" role="radiogroup" :aria-label="t.empezar.titulo">
             <button
               type="button"
@@ -1077,6 +1096,7 @@ const tituloPaso = computed(() => {
               type="primary"
               ghost
               :loading="arreglandoPuerto === p.puerto"
+              data-usar-otro-puerto
               @click="usarOtroPuerto(p.puerto)"
               >{{ t.servidor.usarOtroPuerto }}</NButton
             >
@@ -1090,8 +1110,8 @@ const tituloPaso = computed(() => {
               }}</code>
               <NButton
                 size="small"
-                type="warning"
                 ghost
+                data-cambiar-carpeta
                 :disabled="instalando"
                 @click="cambiarCarpeta"
                 >{{ t.servidor.cambiar }}</NButton
@@ -1129,17 +1149,23 @@ const tituloPaso = computed(() => {
               {{ t.stack.perfiles[p] }}
             </button>
           </div>
-          <div v-if="planStack === null" class="cargando-plan">
+          <div v-if="planStack === null && !errorPaso" class="cargando-plan">
             <NSpin :size="16" /><span>{{ t.plan.cargando }}</span>
           </div>
-          <div v-else-if="!cola.length" class="dos-columnas">
+          <div v-else-if="planStack !== null && !cola.length" class="dos-columnas">
             <fieldset class="grupo">
               <legend>{{ t.stack.lenguajes }}</legend>
               <template v-for="c in COMPONENTES_STACK" :key="c">
-                <label v-if="ofrecido(c)" class="fila-casilla" :data-componente="c">
+                <div
+                  v-if="ofrecido(c)"
+                  class="fila-casilla"
+                  :data-componente="c"
+                  @click="(e: MouseEvent) => alternarFila(c, e)"
+                >
                   <NCheckbox
                     :checked="componentes.includes(c)"
                     :disabled="instalando"
+                    :aria-label="nombreDe(c)"
                     @update:checked="(v: boolean) => alternar(c, v)"
                   />
                   <LogoTecnologia :id="c" />
@@ -1153,7 +1179,7 @@ const tituloPaso = computed(() => {
                     :data-estado="elementoDe(c)!.estado"
                     >{{ lineaPlan(elementoDe(c)!) }}</span
                   >
-                </label>
+                </div>
               </template>
             </fieldset>
             <fieldset class="grupo" role="radiogroup">
@@ -1329,7 +1355,7 @@ const tituloPaso = computed(() => {
             <NButton size="small" type="info" ghost data-ver-recorrido @click="verRecorrido">{{
               t.final.verRecorrido
             }}</NButton>
-            <NButton size="small" type="primary" ghost @click="irAProyectos">{{
+            <NButton size="small" type="primary" ghost data-ir-proyectos @click="irAProyectos">{{
               t.final.irProyectos
             }}</NButton>
           </div>
@@ -1402,7 +1428,6 @@ const tituloPaso = computed(() => {
         <span class="espacio" />
         <NButton
           v-if="actual > 0"
-          type="info"
           ghost
           size="medium"
           data-atras
@@ -1412,7 +1437,6 @@ const tituloPaso = computed(() => {
         >
         <NButton
           v-if="actual > 0 && actual < FINAL"
-          type="warning"
           size="medium"
           ghost
           data-omitir
@@ -1433,11 +1457,16 @@ const tituloPaso = computed(() => {
       </footer>
     </div>
   </NModal>
-  <AsistenteImportar :show="secundario === 'importar'" @cerrar="cerrarSecundario" />
+  <AsistenteImportar
+    :show="secundario === 'importar'"
+    @cerrar="cerrarSecundario"
+    @hecho="hechoSecundario"
+  />
   <AsistenteImportarPerfil
     :show="secundario === 'perfil'"
     :carpeta-prueba="null"
     @cerrar="cerrarSecundario"
+    @hecho="hechoSecundario"
   />
 </template>
 
@@ -1821,6 +1850,9 @@ h2 {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  /* Siempre en la 3.ª columna: la fila «Ninguna» no tiene logo y, sin esto, el texto caería en la
+     2.ª y quedaría desalineado respecto a las demás. */
+  grid-column: 3;
 }
 .fila-nombre {
   display: flex;
@@ -1914,25 +1946,6 @@ h2 {
 }
 .nombre {
   max-width: 320px;
-}
-.exito {
-  display: flex;
-  align-items: center;
-  gap: var(--wc-esp-2);
-  padding: var(--wc-esp-3);
-  border-radius: var(--wc-radio-md);
-  background: color-mix(in srgb, var(--wc-calidad-alta) 10%, transparent);
-  color: var(--wc-calidad-alta);
-  font-weight: 600;
-}
-.exito > span {
-  flex: 1;
-  color: var(--wc-texto-principal);
-}
-.bloqueos {
-  display: flex;
-  flex-direction: column;
-  gap: var(--wc-esp-2);
 }
 .recorrido {
   display: flex;

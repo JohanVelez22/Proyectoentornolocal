@@ -7113,6 +7113,8 @@ export const jaExtra: TextosParciales = {
     },
     empezar: {
       titulo: 'どのように始めますか？',
+      texto:
+        '最初のプロジェクトの始め方を選びます：ゼロから、別のプログラムから取り込む、またはプロファイルから復元します。',
       cero: '最初から始める',
       ceroTexto: '選んだものだけをインストールします。',
       importar: 'プロジェクトを取り込む',
