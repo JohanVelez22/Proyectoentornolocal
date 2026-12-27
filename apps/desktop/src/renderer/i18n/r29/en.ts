@@ -109,6 +109,29 @@ export const r29En: TextosR29 = {
       'Sets the diagnostic-data policy to «Required» (the basic level, the lowest Windows 11 Pro allows). It does not switch it off: level 0 is for Enterprise editions only and would affect update delivery.',
     ajPolTelemetriaRiesgo:
       'No security risk; it never turns off updates. Being a policy, Settings will show «Some settings are managed by your organization».',
+    ajCopilotNombre: 'Remove Windows Copilot',
+    ajCopilotDetalle:
+      'Applies the policy that turns off Windows Copilot (the built-in AI assistant) system-wide. Limited effect on recent builds (24H2/25H2): there the Copilot app is uninstalled separately.',
+    ajCopilotRiesgo: 'No risk; it only removes the Copilot button and pane. Reversible with Undo.',
+    ajRecallNombre: 'Turn off Recall analysis',
+    ajRecallDetalle:
+      'Applies DisableAIDataAnalysis: Windows stops analysing snapshots for Recall. It does not remove the component.',
+    ajRecallRiesgo:
+      'No risk; an AI feature that records your activity stops collecting. Reversible.',
+    ajBusquedaWebNombre: 'No web search in the Start menu',
+    ajBusquedaWebDetalle:
+      'Applies the policy that removes web and Bing suggestions from the Start menu search box.',
+    ajBusquedaWebRiesgo:
+      'No risk; local search still works, it just stops querying the web. Reversible.',
+    ajWidgetsNombre: 'Turn off Widgets and News',
+    ajWidgetsDetalle:
+      'Applies AllowNewsAndInterests=0: hides the Widgets board and «News and interests» from the taskbar.',
+    ajWidgetsRiesgo: 'No risk; it only removes that board. Reversible with Undo.',
+    ajEdgeTelemetriaNombre: 'Edge telemetry to the minimum',
+    ajEdgeTelemetriaDetalle:
+      'Applies Edge policies: turns off metrics reporting, diagnostic-based personalization and recommendations.',
+    ajEdgeTelemetriaRiesgo:
+      'No risk; it does not touch SmartScreen or browser security. Reversible.',
     ajEnergiaNombre: '“High performance” plan',
     ajEnergiaDetalle:
       'Activates the “High performance” power plan to avoid throttling in builds and services.',

@@ -109,6 +109,29 @@ export const r29Ja: TextosR29 = {
       '診断データのポリシーを「必須」（基本レベル。Windows 11 Pro での最小）に設定します。無効化はしません。レベル 0 は Enterprise 版専用で、更新プログラムの配信に影響します。',
     ajPolTelemetriaRiesgo:
       'セキュリティ上のリスクはなく、更新を止めることはありません。ポリシーのため、設定に「一部の設定は組織によって管理されています」と表示されます。',
+    ajCopilotNombre: 'Windows Copilot を外す',
+    ajCopilotDetalle:
+      'システム全体で Windows Copilot（内蔵の AI アシスタント）を無効にするポリシーを適用します。 最近のビルド（24H2/25H2）では効果は限定的で、Copilot アプリは別途アンインストールします。',
+    ajCopilotRiesgo:
+      'リスクなし。Copilot のボタンとパネルを外すだけです。「元に戻す」で復元できます。',
+    ajRecallNombre: 'Recall の分析を無効化',
+    ajRecallDetalle:
+      'DisableAIDataAnalysis を適用します。Windows は Recall 用のスナップショット分析を停止します。コンポーネントは削除しません。',
+    ajRecallRiesgo: 'リスクなし。操作を記録する AI 機能が収集を停止します。元に戻せます。',
+    ajBusquedaWebNombre: 'スタートメニューの Web 検索を無効化',
+    ajBusquedaWebDetalle:
+      'スタートメニューの検索ボックスから Web と Bing の候補を外すポリシーを適用します。',
+    ajBusquedaWebRiesgo:
+      'リスクなし。ローカル検索はそのまま、Web への問い合わせだけ止まります。元に戻せます。',
+    ajWidgetsNombre: 'ウィジェットとニュースを無効化',
+    ajWidgetsDetalle:
+      'AllowNewsAndInterests=0 を適用します。タスクバーのウィジェットと「ニュースと関心事項」を隠します。',
+    ajWidgetsRiesgo: 'リスクなし。そのパネルを外すだけです。「元に戻す」で復元できます。',
+    ajEdgeTelemetriaNombre: 'Edge のテレメトリを最小に',
+    ajEdgeTelemetriaDetalle:
+      'Edge のポリシーを適用します。メトリック送信、診断ベースの個人用設定、おすすめを無効にします。',
+    ajEdgeTelemetriaRiesgo:
+      'リスクなし。SmartScreen やブラウザーのセキュリティには触れません。元に戻せます。',
     ajEnergiaNombre: '「高パフォーマンス」プラン',
     ajEnergiaDetalle:
       '「高パフォーマンス」電源プランを有効にして、ビルドやサービスでの速度低下を防ぎます。',

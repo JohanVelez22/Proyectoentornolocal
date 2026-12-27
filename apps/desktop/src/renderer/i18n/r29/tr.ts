@@ -113,6 +113,30 @@ export const r29Tr: TextosR29 = {
       'Tanılama verisi ilkesini «Gerekli» düzeyine (temel düzey, Windows 11 Pro’daki en düşük) ayarlar. Kapatmaz: 0 düzeyi yalnızca Enterprise sürümleri içindir ve güncelleştirme dağıtımını etkiler.',
     ajPolTelemetriaRiesgo:
       'Güvenlik riski yok; güncelleştirmeleri asla kapatmaz. Bir ilke olduğu için Ayarlar «Bazı ayarlar kuruluşunuz tarafından yönetiliyor» gösterir.',
+    ajCopilotNombre: 'Windows Copilot’u kaldır',
+    ajCopilotDetalle:
+      'Windows Copilot’u (yerleşik yapay zekâ asistanı) sistem genelinde kapatan ilkeyi uygular. Yeni derlemelerde (24H2/25H2) etkisi sınırlıdır: orada Copilot uygulaması ayrıca kaldırılır.',
+    ajCopilotRiesgo:
+      'Risk yok; yalnızca Copilot düğmesini ve bölmesini kaldırır. «Geri al» ile geri alınır.',
+    ajRecallNombre: 'Recall analizini kapat',
+    ajRecallDetalle:
+      'DisableAIDataAnalysis uygular: Windows, Recall için anlık görüntüleri çözümlemeyi bırakır. Bileşeni kaldırmaz.',
+    ajRecallRiesgo:
+      'Risk yok; etkinliğinizi kaydeden bir yapay zekâ özelliği veri toplamayı bırakır. Geri alınabilir.',
+    ajBusquedaWebNombre: 'Başlat menüsünde web araması yok',
+    ajBusquedaWebDetalle:
+      'Başlat menüsü arama kutusundan web ve Bing önerilerini kaldıran ilkeyi uygular.',
+    ajBusquedaWebRiesgo:
+      'Risk yok; yerel arama sürer, yalnızca web sorgusu durur. Geri alınabilir.',
+    ajWidgetsNombre: 'Pencere Öğeleri ve Haberler’i kapat',
+    ajWidgetsDetalle:
+      'AllowNewsAndInterests=0 uygular: görev çubuğundan Pencere Öğeleri panosunu ve «Haberler ve ilgi alanları»nı gizler.',
+    ajWidgetsRiesgo: 'Risk yok; yalnızca o panoyu kaldırır. «Geri al» ile geri alınır.',
+    ajEdgeTelemetriaNombre: 'Edge telemetrisi en aza',
+    ajEdgeTelemetriaDetalle:
+      'Edge ilkelerini uygular: ölçüm gönderimini, tanılamaya dayalı kişiselleştirmeyi ve önerileri kapatır.',
+    ajEdgeTelemetriaRiesgo:
+      'Risk yok; SmartScreen’e veya tarayıcı güvenliğine dokunmaz. Geri alınabilir.',
     ajEnergiaNombre: '“Yüksek performans” planı',
     ajEnergiaDetalle:
       'Derlemelerde ve hizmetlerde yavaşlamayı önlemek için “Yüksek performans” güç planını etkinleştirir.',

@@ -115,6 +115,30 @@ export const r29Fr: TextosR29 = {
       'Règle la stratégie de données de diagnostic sur «Requis» (le niveau de base, le minimum sous Windows 11 Pro). Elle ne la désactive pas : le niveau 0 est réservé aux éditions Enterprise et nuirait à la distribution des mises à jour.',
     ajPolTelemetriaRiesgo:
       'Aucun risque de sécurité ; ne désactive jamais les mises à jour. Comme c’est une stratégie, Paramètres affichera «Certains paramètres sont gérés par votre organisation».',
+    ajCopilotNombre: 'Supprimer Windows Copilot',
+    ajCopilotDetalle:
+      'Applique la stratégie qui désactive Windows Copilot (l’assistant IA intégré) sur tout le système. Effet limité sur les versions récentes (24H2/25H2) : là, l’app Copilot se désinstalle à part.',
+    ajCopilotRiesgo:
+      'Sans risque ; supprime seulement le bouton et le volet Copilot. Réversible avec «Annuler».',
+    ajRecallNombre: 'Désactiver l’analyse de Recall',
+    ajRecallDetalle:
+      'Applique DisableAIDataAnalysis : Windows cesse d’analyser les captures pour Recall. Ne supprime pas le composant.',
+    ajRecallRiesgo:
+      'Sans risque ; une fonction IA qui enregistre votre activité cesse de collecter. Réversible.',
+    ajBusquedaWebNombre: 'Pas de recherche web dans le menu Démarrer',
+    ajBusquedaWebDetalle:
+      'Applique la stratégie qui retire les suggestions web et Bing de la zone de recherche du menu Démarrer.',
+    ajBusquedaWebRiesgo:
+      'Sans risque ; la recherche locale reste, seule l’interrogation du web cesse. Réversible.',
+    ajWidgetsNombre: 'Désactiver Widgets et Actualités',
+    ajWidgetsDetalle:
+      'Applique AllowNewsAndInterests=0 : masque le panneau Widgets et «Actualités et champs d’intérêt» de la barre des tâches.',
+    ajWidgetsRiesgo: 'Sans risque ; retire seulement ce panneau. Réversible avec «Annuler».',
+    ajEdgeTelemetriaNombre: 'Télémétrie d’Edge au minimum',
+    ajEdgeTelemetriaDetalle:
+      'Applique des stratégies Edge : désactive l’envoi de métriques, la personnalisation par diagnostic et les recommandations.',
+    ajEdgeTelemetriaRiesgo:
+      'Sans risque ; ne touche ni SmartScreen ni la sécurité du navigateur. Réversible.',
     ajEnergiaNombre: 'Mode « Performances élevées »',
     ajEnergiaDetalle:
       'Active le mode de gestion de l’alimentation « Performances élevées » pour éviter le bridage lors des compilations et dans les services.',

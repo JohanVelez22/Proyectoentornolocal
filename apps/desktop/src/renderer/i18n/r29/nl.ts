@@ -112,6 +112,30 @@ export const r29Nl: TextosR29 = {
       'Zet het beleid voor diagnostische gegevens op «Vereist» (het basisniveau, het laagste in Windows 11 Pro). Schakelt het niet uit: niveau 0 is alleen voor Enterprise-edities en zou de levering van updates beïnvloeden.',
     ajPolTelemetriaRiesgo:
       'Geen beveiligingsrisico; schakelt updates nooit uit. Omdat het beleid is, toont Instellingen «Sommige instellingen worden beheerd door uw organisatie».',
+    ajCopilotNombre: 'Windows Copilot verwijderen',
+    ajCopilotDetalle:
+      'Past het beleid toe dat Windows Copilot (de ingebouwde AI-assistent) systeembreed uitschakelt. Beperkt effect op recente builds (24H2/25H2): daar wordt de Copilot-app apart verwijderd.',
+    ajCopilotRiesgo:
+      'Geen risico; verwijdert alleen de Copilot-knop en het deelvenster. Omkeerbaar met «Ongedaan maken».',
+    ajRecallNombre: 'Recall-analyse uitschakelen',
+    ajRecallDetalle:
+      'Past DisableAIDataAnalysis toe: Windows analyseert geen momentopnamen meer voor Recall. Verwijdert het onderdeel niet.',
+    ajRecallRiesgo:
+      'Geen risico; een AI-functie die je activiteit vastlegt, stopt met verzamelen. Omkeerbaar.',
+    ajBusquedaWebNombre: 'Geen webzoeken in het Startmenu',
+    ajBusquedaWebDetalle:
+      'Past het beleid toe dat web- en Bing-suggesties uit het zoekvak van het Startmenu haalt.',
+    ajBusquedaWebRiesgo:
+      'Geen risico; lokaal zoeken blijft, alleen de webopvraging stopt. Omkeerbaar.',
+    ajWidgetsNombre: 'Widgets en Nieuws uitschakelen',
+    ajWidgetsDetalle:
+      'Past AllowNewsAndInterests=0 toe: verbergt het Widgets-paneel en «Nieuws en interesses» op de taakbalk.',
+    ajWidgetsRiesgo: 'Geen risico; verwijdert alleen dat paneel. Omkeerbaar met «Ongedaan maken».',
+    ajEdgeTelemetriaNombre: 'Edge-telemetrie tot het minimum',
+    ajEdgeTelemetriaDetalle:
+      'Past Edge-beleid toe: schakelt metrische rapportage, op diagnostiek gebaseerde personalisatie en aanbevelingen uit.',
+    ajEdgeTelemetriaRiesgo:
+      'Geen risico; raakt SmartScreen of de browserbeveiliging niet aan. Omkeerbaar.',
     ajEnergiaNombre: 'Energiebeheerschema “Hoge prestaties”',
     ajEnergiaDetalle:
       'Activeert het energiebeheerschema “Hoge prestaties” om vertraging bij compilaties en services te voorkomen.',

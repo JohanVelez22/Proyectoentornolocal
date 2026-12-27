@@ -111,6 +111,30 @@ export const r29It: TextosR29 = {
       'Imposta i criteri dei dati diagnostici su «Obbligatorio» (il livello base, il minimo in Windows 11 Pro). Non la disattiva: il livello 0 è solo per le edizioni Enterprise e inciderebbe sulla distribuzione degli aggiornamenti.',
     ajPolTelemetriaRiesgo:
       'Nessun rischio per la sicurezza; non disattiva mai gli aggiornamenti. Essendo un criterio, Impostazioni mostrerà «Alcune impostazioni sono gestite dall’organizzazione».',
+    ajCopilotNombre: 'Rimuovere Windows Copilot',
+    ajCopilotDetalle:
+      'Applica il criterio che disattiva Windows Copilot (l’assistente IA integrato) a livello di sistema. Effetto limitato sulle versioni recenti (24H2/25H2): lì l’app Copilot si disinstalla a parte.',
+    ajCopilotRiesgo:
+      'Nessun rischio; rimuove solo il pulsante e il pannello Copilot. Reversibile con «Annulla».',
+    ajRecallNombre: 'Disattivare l’analisi di Recall',
+    ajRecallDetalle:
+      'Applica DisableAIDataAnalysis: Windows smette di analizzare le istantanee per Recall. Non rimuove il componente.',
+    ajRecallRiesgo:
+      'Nessun rischio; una funzione IA che registra la tua attività smette di raccogliere. Reversibile.',
+    ajBusquedaWebNombre: 'Niente ricerca web nel menu Start',
+    ajBusquedaWebDetalle:
+      'Applica il criterio che toglie i suggerimenti web e Bing dalla casella di ricerca del menu Start.',
+    ajBusquedaWebRiesgo:
+      'Nessun rischio; la ricerca locale resta, si interrompe solo la query al web. Reversibile.',
+    ajWidgetsNombre: 'Disattivare Widget e Notizie',
+    ajWidgetsDetalle:
+      'Applica AllowNewsAndInterests=0: nasconde il pannello Widget e «Notizie e interessi» dalla barra delle applicazioni.',
+    ajWidgetsRiesgo: 'Nessun rischio; rimuove solo quel pannello. Reversibile con «Annulla».',
+    ajEdgeTelemetriaNombre: 'Telemetria di Edge al minimo',
+    ajEdgeTelemetriaDetalle:
+      'Applica criteri di Edge: disattiva l’invio di metriche, la personalizzazione da diagnostica e i consigli.',
+    ajEdgeTelemetriaRiesgo:
+      'Nessun rischio; non tocca SmartScreen né la sicurezza del browser. Reversibile.',
     ajEnergiaNombre: 'Combinazione «Prestazioni elevate»',
     ajEnergiaDetalle:
       'Attiva la combinazione per il risparmio di energia «Prestazioni elevate» per evitare rallentamenti nelle compilazioni e nei servizi.',

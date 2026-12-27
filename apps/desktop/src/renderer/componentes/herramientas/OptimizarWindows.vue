@@ -105,6 +105,31 @@ const ETIQUETAS: Record<string, { nombre: string; detalle: string; riesgo: strin
     detalle: t.ajPolTelemetriaDetalle,
     riesgo: t.ajPolTelemetriaRiesgo,
   },
+  'hklm-copilot': {
+    nombre: t.ajCopilotNombre,
+    detalle: t.ajCopilotDetalle,
+    riesgo: t.ajCopilotRiesgo,
+  },
+  'hklm-recall': {
+    nombre: t.ajRecallNombre,
+    detalle: t.ajRecallDetalle,
+    riesgo: t.ajRecallRiesgo,
+  },
+  'priv-busqueda-web': {
+    nombre: t.ajBusquedaWebNombre,
+    detalle: t.ajBusquedaWebDetalle,
+    riesgo: t.ajBusquedaWebRiesgo,
+  },
+  'hklm-widgets': {
+    nombre: t.ajWidgetsNombre,
+    detalle: t.ajWidgetsDetalle,
+    riesgo: t.ajWidgetsRiesgo,
+  },
+  'hklm-edge-telemetria': {
+    nombre: t.ajEdgeTelemetriaNombre,
+    detalle: t.ajEdgeTelemetriaDetalle,
+    riesgo: t.ajEdgeTelemetriaRiesgo,
+  },
   'energia-alto-rendimiento': {
     nombre: t.ajEnergiaNombre,
     detalle: t.ajEnergiaDetalle,

@@ -112,6 +112,30 @@ export const r29Pt: TextosR29 = {
       'Define a política de dados de diagnóstico como «Obrigatório» (o nível básico, o mínimo no Windows 11 Pro). Não a desliga: o nível 0 é só para edições Enterprise e afetaria a entrega de atualizações.',
     ajPolTelemetriaRiesgo:
       'Sem risco para a segurança; nunca desliga as atualizações. Por ser uma política, as Configurações mostrarão «Algumas definições são geridas pela sua organização».',
+    ajCopilotNombre: 'Remover o Windows Copilot',
+    ajCopilotDetalle:
+      'Aplica a política que desativa o Windows Copilot (o assistente de IA integrado) em todo o sistema. Efeito limitado em versões recentes (24H2/25H2): aí o app Copilot é desinstalado à parte.',
+    ajCopilotRiesgo:
+      'Sem risco; remove apenas o botão e o painel do Copilot. Reversível com «Desfazer».',
+    ajRecallNombre: 'Desativar a análise do Recall',
+    ajRecallDetalle:
+      'Aplica DisableAIDataAnalysis: o Windows deixa de analisar instantâneos para o Recall. Não remove o componente.',
+    ajRecallRiesgo:
+      'Sem risco; um recurso de IA que grava sua atividade para de coletar. Reversível.',
+    ajBusquedaWebNombre: 'Sem pesquisa na web no menu Iniciar',
+    ajBusquedaWebDetalle:
+      'Aplica a política que remove as sugestões da web e do Bing da caixa de pesquisa do menu Iniciar.',
+    ajBusquedaWebRiesgo:
+      'Sem risco; a pesquisa local continua, só para de consultar a web. Reversível.',
+    ajWidgetsNombre: 'Desativar Widgets e Notícias',
+    ajWidgetsDetalle:
+      'Aplica AllowNewsAndInterests=0: oculta o painel de Widgets e «Notícias e interesses» da barra de tarefas.',
+    ajWidgetsRiesgo: 'Sem risco; remove apenas esse painel. Reversível com «Desfazer».',
+    ajEdgeTelemetriaNombre: 'Telemetria do Edge ao mínimo',
+    ajEdgeTelemetriaDetalle:
+      'Aplica políticas do Edge: desativa o envio de métricas, a personalização por diagnóstico e as recomendações.',
+    ajEdgeTelemetriaRiesgo:
+      'Sem risco; não mexe no SmartScreen nem na segurança do navegador. Reversível.',
     ajEnergiaNombre: 'Plano «Alto desempenho»',
     ajEnergiaDetalle:
       'Ativa o plano de energia «Alto desempenho» para evitar a limitação em compilações e serviços.',

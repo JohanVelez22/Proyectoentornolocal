@@ -111,6 +111,30 @@ export const r29Pl: TextosR29 = {
       'Ustawia zasady danych diagnostycznych na «Wymagane» (poziom podstawowy, minimum w Windows 11 Pro). Nie wyłącza jej: poziom 0 jest tylko dla edycji Enterprise i wpłynąłby na dostarczanie aktualizacji.',
     ajPolTelemetriaRiesgo:
       'Bez ryzyka dla bezpieczeństwa; nigdy nie wyłącza aktualizacji. Ponieważ to zasada, Ustawienia pokażą «Niektórymi ustawieniami zarządza Twoja organizacja».',
+    ajCopilotNombre: 'Usuń Windows Copilot',
+    ajCopilotDetalle:
+      'Stosuje zasadę wyłączającą Windows Copilot (wbudowanego asystenta AI) w całym systemie. Ograniczony efekt na nowszych kompilacjach (24H2/25H2): tam aplikację Copilot odinstalowuje się osobno.',
+    ajCopilotRiesgo:
+      'Bez ryzyka; usuwa tylko przycisk i panel Copilota. Odwracalne przez «Cofnij».',
+    ajRecallNombre: 'Wyłącz analizę Recall',
+    ajRecallDetalle:
+      'Stosuje DisableAIDataAnalysis: Windows przestaje analizować migawki dla Recall. Nie usuwa składnika.',
+    ajRecallRiesgo:
+      'Bez ryzyka; funkcja AI zapisująca Twoją aktywność przestaje zbierać dane. Odwracalne.',
+    ajBusquedaWebNombre: 'Bez wyszukiwania w sieci w menu Start',
+    ajBusquedaWebDetalle:
+      'Stosuje zasadę usuwającą sugestie sieci Web i Bing z pola wyszukiwania menu Start.',
+    ajBusquedaWebRiesgo:
+      'Bez ryzyka; wyszukiwanie lokalne działa, ustaje tylko odpytywanie sieci. Odwracalne.',
+    ajWidgetsNombre: 'Wyłącz Widżety i Wiadomości',
+    ajWidgetsDetalle:
+      'Stosuje AllowNewsAndInterests=0: ukrywa panel Widżetów i «Wiadomości i zainteresowania» z paska zadań.',
+    ajWidgetsRiesgo: 'Bez ryzyka; usuwa tylko ten panel. Odwracalne przez «Cofnij».',
+    ajEdgeTelemetriaNombre: 'Telemetria Edge do minimum',
+    ajEdgeTelemetriaDetalle:
+      'Stosuje zasady Edge: wyłącza raportowanie metryk, personalizację na podstawie diagnostyki i rekomendacje.',
+    ajEdgeTelemetriaRiesgo:
+      'Bez ryzyka; nie narusza SmartScreen ani bezpieczeństwa przeglądarki. Odwracalne.',
     ajEnergiaNombre: 'Plan „Wysoka wydajność”',
     ajEnergiaDetalle:
       'Włącza plan zasilania „Wysoka wydajność”, aby uniknąć spowalniania kompilacji i usług.',

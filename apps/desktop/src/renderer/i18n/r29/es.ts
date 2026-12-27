@@ -107,6 +107,30 @@ export const r29Es = {
       'Fija la directiva de datos de diagnóstico en «Requerido» (el nivel básico, el mínimo en Windows 11 Pro). No la apaga: el nivel 0 es solo para ediciones Enterprise y afectaría a la entrega de actualizaciones.',
     ajPolTelemetriaRiesgo:
       'Sin riesgo para la seguridad; nunca desactiva las actualizaciones. Al ser una directiva, Configuración mostrará «Algunas opciones las gestiona su organización».',
+    ajCopilotNombre: 'Quitar Windows Copilot',
+    ajCopilotDetalle:
+      'Aplica la directiva que desactiva Windows Copilot (el asistente de IA integrado) en todo el sistema. Efecto limitado en versiones recientes (24H2/25H2): ahí la app Copilot se desinstala aparte.',
+    ajCopilotRiesgo:
+      'Sin riesgo; solo quita el botón y el panel de Copilot. Reversible con «Deshacer».',
+    ajRecallNombre: 'Desactivar el análisis de Recall',
+    ajRecallDetalle:
+      'Aplica DisableAIDataAnalysis: Windows deja de analizar instantáneas para Recall. No elimina el componente.',
+    ajRecallRiesgo:
+      'Sin riesgo; una función de IA que registra tu actividad deja de recopilar. Reversible.',
+    ajBusquedaWebNombre: 'Sin búsqueda web en el menú Inicio',
+    ajBusquedaWebDetalle:
+      'Aplica la directiva que quita las sugerencias web y de Bing del cuadro de búsqueda del menú Inicio.',
+    ajBusquedaWebRiesgo:
+      'Sin riesgo; la búsqueda local sigue igual, solo deja de consultar la web. Reversible.',
+    ajWidgetsNombre: 'Desactivar Widgets y Noticias',
+    ajWidgetsDetalle:
+      'Aplica AllowNewsAndInterests=0: oculta el panel de Widgets y «Noticias e intereses» de la barra de tareas.',
+    ajWidgetsRiesgo: 'Sin riesgo; solo retira ese panel. Reversible con «Deshacer».',
+    ajEdgeTelemetriaNombre: 'Telemetría de Edge al mínimo',
+    ajEdgeTelemetriaDetalle:
+      'Aplica directivas de Edge: desactiva el envío de métricas, la personalización por diagnóstico y las recomendaciones.',
+    ajEdgeTelemetriaRiesgo:
+      'Sin riesgo; no toca SmartScreen ni la seguridad del navegador. Reversible.',
     ajEnergiaNombre: 'Plan «Alto rendimiento»',
     ajEnergiaDetalle:
       'Activa el plan de energía «Alto rendimiento» para evitar el frenado en compilaciones y servicios.',

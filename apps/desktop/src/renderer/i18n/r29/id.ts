@@ -111,6 +111,31 @@ export const r29Id: TextosR29 = {
       'Mengatur kebijakan data diagnostik ke «Wajib» (tingkat dasar, paling rendah di Windows 11 Pro). Tidak mematikannya: tingkat 0 hanya untuk edisi Enterprise dan akan memengaruhi pengiriman pembaruan.',
     ajPolTelemetriaRiesgo:
       'Tanpa risiko keamanan; tidak pernah mematikan pembaruan. Karena ini kebijakan, Pengaturan akan menampilkan «Beberapa pengaturan dikelola oleh organisasi Anda».',
+    ajCopilotNombre: 'Hapus Windows Copilot',
+    ajCopilotDetalle:
+      'Menerapkan kebijakan yang menonaktifkan Windows Copilot (asisten AI bawaan) di seluruh sistem. Efek terbatas pada build terbaru (24H2/25H2): di sana aplikasi Copilot dicopot terpisah.',
+    ajCopilotRiesgo:
+      'Tanpa risiko; hanya menghapus tombol dan panel Copilot. Dapat dikembalikan dengan «Urungkan».',
+    ajRecallNombre: 'Matikan analisis Recall',
+    ajRecallDetalle:
+      'Menerapkan DisableAIDataAnalysis: Windows berhenti menganalisis snapshot untuk Recall. Tidak menghapus komponennya.',
+    ajRecallRiesgo:
+      'Tanpa risiko; fitur AI yang merekam aktivitas Anda berhenti mengumpulkan. Dapat dikembalikan.',
+    ajBusquedaWebNombre: 'Tanpa pencarian web di menu Mulai',
+    ajBusquedaWebDetalle:
+      'Menerapkan kebijakan yang menghapus saran web dan Bing dari kotak pencarian menu Mulai.',
+    ajBusquedaWebRiesgo:
+      'Tanpa risiko; pencarian lokal tetap jalan, hanya berhenti meminta ke web. Dapat dikembalikan.',
+    ajWidgetsNombre: 'Matikan Widget dan Berita',
+    ajWidgetsDetalle:
+      'Menerapkan AllowNewsAndInterests=0: menyembunyikan panel Widget dan «Berita dan minat» dari bilah tugas.',
+    ajWidgetsRiesgo:
+      'Tanpa risiko; hanya menghapus panel itu. Dapat dikembalikan dengan «Urungkan».',
+    ajEdgeTelemetriaNombre: 'Telemetri Edge seminimal mungkin',
+    ajEdgeTelemetriaDetalle:
+      'Menerapkan kebijakan Edge: mematikan pengiriman metrik, personalisasi berbasis diagnostik, dan rekomendasi.',
+    ajEdgeTelemetriaRiesgo:
+      'Tanpa risiko; tidak menyentuh SmartScreen atau keamanan browser. Dapat dikembalikan.',
     ajEnergiaNombre: 'Paket “Kinerja tinggi”',
     ajEnergiaDetalle:
       'Mengaktifkan paket daya “Kinerja tinggi” agar kompilasi dan layanan tidak diperlambat.',

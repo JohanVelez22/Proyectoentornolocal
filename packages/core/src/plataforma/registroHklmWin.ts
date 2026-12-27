@@ -34,7 +34,6 @@ export const CLAVES_POLITICAS = [
   'HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection',
   'HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI',
   'HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsCopilot',
-  'HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search',
   'HKLM\\SOFTWARE\\Policies\\Microsoft\\Dsh',
 ] as const;
 

@@ -741,6 +741,48 @@ describe('ServicioOptimizacion — directivas HKLM', () => {
     expect(r.ignorados).toContain('hklm-telemetria:AllowTelemetry');
     expect(h.elevados).toHaveLength(0); // nada válido que elevar
   });
+
+  it('un ajuste con varios valores (Edge) eleva una «fijar» por valor y guarda cada previo', async () => {
+    const CLAVE_EDGE = 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge';
+    const h = dobles(); // los tres ausentes
+    const s = new ServicioOptimizacion(h.deps);
+    s.fijarConfirmador(async () => true);
+    const r = await s.aplicar(['hklm-edge-telemetria']);
+    expect(r.ok).toBe(true);
+    expect(r.hechos).toEqual(['hklm-edge-telemetria']);
+    expect(h.elevados).toHaveLength(1);
+    expect(h.elevados[0]!.regops).toEqual([
+      {
+        accion: 'fijar',
+        clave: CLAVE_EDGE,
+        nombre: 'MetricsReportingEnabled',
+        tipo: 'REG_DWORD',
+        dato: '0',
+      },
+      {
+        accion: 'fijar',
+        clave: CLAVE_EDGE,
+        nombre: 'PersonalizationReportingEnabled',
+        tipo: 'REG_DWORD',
+        dato: '0',
+      },
+      {
+        accion: 'fijar',
+        clave: CLAVE_EDGE,
+        nombre: 'ShowRecommendationsEnabled',
+        tipo: 'REG_DWORD',
+        dato: '0',
+      },
+    ]);
+    expect(h.estado?.ajustes['hklm-edge-telemetria']).toEqual({
+      clase: 'hklm',
+      valores: [
+        { ruta: CLAVE_EDGE, nombre: 'MetricsReportingEnabled', previo: { ausente: true } },
+        { ruta: CLAVE_EDGE, nombre: 'PersonalizationReportingEnabled', previo: { ausente: true } },
+        { ruta: CLAVE_EDGE, nombre: 'ShowRecommendationsEnabled', previo: { ausente: true } },
+      ],
+    });
+  });
 });
 
 describe('ServicioOptimizacion.deshacer', () => {

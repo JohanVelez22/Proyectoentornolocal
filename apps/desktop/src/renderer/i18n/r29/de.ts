@@ -113,6 +113,30 @@ export const r29De: TextosR29 = {
       'Setzt die Richtlinie für Diagnosedaten auf «Erforderlich» (die Basisstufe, das Minimum unter Windows 11 Pro). Sie wird nicht abgeschaltet: Stufe 0 ist nur für Enterprise-Editionen und würde die Update-Auslieferung beeinträchtigen.',
     ajPolTelemetriaRiesgo:
       'Kein Sicherheitsrisiko; Updates werden nie abgeschaltet. Da es eine Richtlinie ist, zeigt die Einstellungen-App «Einige Einstellungen werden von Ihrer Organisation verwaltet».',
+    ajCopilotNombre: 'Windows Copilot entfernen',
+    ajCopilotDetalle:
+      'Wendet die Richtlinie an, die Windows Copilot (den integrierten KI-Assistenten) systemweit deaktiviert. Begrenzte Wirkung auf neueren Builds (24H2/25H2): dort wird die Copilot-App separat deinstalliert.',
+    ajCopilotRiesgo:
+      'Kein Risiko; entfernt nur die Copilot-Schaltfläche und das Panel. Mit «Rückgängig» umkehrbar.',
+    ajRecallNombre: 'Recall-Analyse deaktivieren',
+    ajRecallDetalle:
+      'Wendet DisableAIDataAnalysis an: Windows analysiert keine Snapshots mehr für Recall. Die Komponente wird nicht entfernt.',
+    ajRecallRiesgo:
+      'Kein Risiko; eine KI-Funktion, die Ihre Aktivität aufzeichnet, sammelt nicht mehr. Umkehrbar.',
+    ajBusquedaWebNombre: 'Keine Websuche im Startmenü',
+    ajBusquedaWebDetalle:
+      'Wendet die Richtlinie an, die Web- und Bing-Vorschläge aus dem Suchfeld des Startmenüs entfernt.',
+    ajBusquedaWebRiesgo:
+      'Kein Risiko; die lokale Suche bleibt, nur die Webabfrage entfällt. Umkehrbar.',
+    ajWidgetsNombre: 'Widgets und Neuigkeiten deaktivieren',
+    ajWidgetsDetalle:
+      'Wendet AllowNewsAndInterests=0 an: blendet das Widgets-Board und «Neuigkeiten und interessante Themen» aus der Taskleiste aus.',
+    ajWidgetsRiesgo: 'Kein Risiko; entfernt nur dieses Board. Mit «Rückgängig» umkehrbar.',
+    ajEdgeTelemetriaNombre: 'Edge-Telemetrie auf das Minimum',
+    ajEdgeTelemetriaDetalle:
+      'Wendet Edge-Richtlinien an: deaktiviert Metrikübermittlung, diagnosebasierte Personalisierung und Empfehlungen.',
+    ajEdgeTelemetriaRiesgo:
+      'Kein Risiko; SmartScreen und die Browsersicherheit bleiben unberührt. Umkehrbar.',
     ajEnergiaNombre: 'Energiesparplan „Höchstleistung“',
     ajEnergiaDetalle:
       'Aktiviert den Energiesparplan „Höchstleistung“, um eine Drosselung bei Kompiliervorgängen und Diensten zu vermeiden.',

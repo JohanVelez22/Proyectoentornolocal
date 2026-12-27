@@ -424,6 +424,102 @@ export const AJUSTES_OPTIMIZACION: readonly Ajuste[] = [
       },
     ],
   },
+  {
+    id: 'hklm-copilot',
+    categoria: 'comodidad',
+    clase: 'hklm',
+    necesitaAdmin: true,
+    minimo: false,
+    valores: [
+      {
+        ruta: 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsCopilot',
+        nombre: 'TurnOffWindowsCopilot',
+        tipo: 'REG_DWORD',
+        objetivo: '1',
+        permitidos: ['0', '1'],
+      },
+    ],
+  },
+  {
+    id: 'hklm-recall',
+    categoria: 'privacidad',
+    clase: 'hklm',
+    necesitaAdmin: true,
+    minimo: false,
+    valores: [
+      {
+        // Desactiva el análisis de datos de IA (Recall). No quita el componente: solo la directiva.
+        ruta: 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI',
+        nombre: 'DisableAIDataAnalysis',
+        tipo: 'REG_DWORD',
+        objetivo: '1',
+        permitidos: ['0', '1'],
+      },
+    ],
+  },
+  {
+    id: 'priv-busqueda-web',
+    categoria: 'privacidad',
+    clase: 'registro',
+    necesitaAdmin: false,
+    minimo: false,
+    valores: [
+      {
+        // Ubicación documentada de la directiva (HKCU, sin elevar): Explorer, no «Windows Search».
+        ruta: 'HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer',
+        nombre: 'DisableSearchBoxSuggestions',
+        tipo: 'REG_DWORD',
+        objetivo: '1',
+        permitidos: ['0', '1'],
+      },
+    ],
+  },
+  {
+    id: 'hklm-widgets',
+    categoria: 'comodidad',
+    clase: 'hklm',
+    necesitaAdmin: true,
+    minimo: false,
+    valores: [
+      {
+        ruta: 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Dsh',
+        nombre: 'AllowNewsAndInterests',
+        tipo: 'REG_DWORD',
+        objetivo: '0',
+        permitidos: ['0', '1'],
+      },
+    ],
+  },
+  {
+    id: 'hklm-edge-telemetria',
+    categoria: 'privacidad',
+    clase: 'hklm',
+    necesitaAdmin: true,
+    minimo: false,
+    valores: [
+      {
+        ruta: 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge',
+        nombre: 'MetricsReportingEnabled',
+        tipo: 'REG_DWORD',
+        objetivo: '0',
+        permitidos: ['0', '1'],
+      },
+      {
+        ruta: 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge',
+        nombre: 'PersonalizationReportingEnabled',
+        tipo: 'REG_DWORD',
+        objetivo: '0',
+        permitidos: ['0', '1'],
+      },
+      {
+        ruta: 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge',
+        nombre: 'ShowRecommendationsEnabled',
+        tipo: 'REG_DWORD',
+        objetivo: '0',
+        permitidos: ['0', '1'],
+      },
+    ],
+  },
 ];
 
 /** Busca un ajuste por ID en la lista cerrada; lanza si no existe (nunca viene del renderer libre). */

@@ -105,6 +105,27 @@ export const r29Ko: TextosR29 = {
       '진단 데이터 정책을 «필수»(기본 수준, Windows 11 Pro의 최소)로 설정합니다. 끄지는 않습니다: 수준 0은 Enterprise 에디션 전용이며 업데이트 제공에 영향을 줍니다.',
     ajPolTelemetriaRiesgo:
       '보안 위험 없음; 업데이트를 끄지 않습니다. 정책이므로 설정에 «일부 설정은 조직에서 관리합니다»가 표시됩니다.',
+    ajCopilotNombre: 'Windows Copilot 제거',
+    ajCopilotDetalle:
+      '시스템 전체에서 Windows Copilot(내장 AI 도우미)를 끄는 정책을 적용합니다. 최신 빌드(24H2/25H2)에서는 효과가 제한적이며 Copilot 앱은 별도로 제거합니다.',
+    ajCopilotRiesgo: '위험 없음; Copilot 버튼과 창만 제거합니다. «실행 취소»로 되돌릴 수 있습니다.',
+    ajRecallNombre: 'Recall 분석 끄기',
+    ajRecallDetalle:
+      'DisableAIDataAnalysis를 적용합니다. Windows가 Recall용 스냅샷 분석을 중단합니다. 구성 요소는 제거하지 않습니다.',
+    ajRecallRiesgo: '위험 없음; 활동을 기록하는 AI 기능이 수집을 멈춥니다. 되돌릴 수 있습니다.',
+    ajBusquedaWebNombre: '시작 메뉴 웹 검색 끄기',
+    ajBusquedaWebDetalle: '시작 메뉴 검색 상자에서 웹 및 Bing 제안을 제거하는 정책을 적용합니다.',
+    ajBusquedaWebRiesgo:
+      '위험 없음; 로컬 검색은 그대로이고 웹 조회만 멈춥니다. 되돌릴 수 있습니다.',
+    ajWidgetsNombre: '위젯 및 뉴스 끄기',
+    ajWidgetsDetalle:
+      'AllowNewsAndInterests=0을 적용합니다. 작업 표시줄에서 위젯 보드와 «뉴스 및 관심사»를 숨깁니다.',
+    ajWidgetsRiesgo: '위험 없음; 해당 보드만 제거합니다. «실행 취소»로 되돌릴 수 있습니다.',
+    ajEdgeTelemetriaNombre: 'Edge 원격 측정 최소화',
+    ajEdgeTelemetriaDetalle:
+      'Edge 정책을 적용합니다. 메트릭 보고, 진단 기반 개인 설정, 추천을 끕니다.',
+    ajEdgeTelemetriaRiesgo:
+      '위험 없음; SmartScreen이나 브라우저 보안은 건드리지 않습니다. 되돌릴 수 있습니다.',
     ajEnergiaNombre: '“고성능” 전원 관리 옵션',
     ajEnergiaDetalle: '“고성능” 전원 관리 옵션을 켜서 빌드와 서비스의 속도 저하를 방지합니다.',
     ajEnergiaRiesgo: '노트북에서는 배터리를 더 많이 사용합니다. 이전 옵션으로 되돌릴 수 있습니다.',
