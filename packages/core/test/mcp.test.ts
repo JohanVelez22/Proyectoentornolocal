@@ -630,6 +630,19 @@ describe('ServidorMcp: ciclo de vida', () => {
 });
 
 describe('ServidorMcp: herramientas', () => {
+  it('ninguna herramienta del MCP edita sitios (si se añade una, este test obliga a revisarla)', () => {
+    // El MCP es de solo lectura sobre los sitios (más abrir/cerrar túnel, que pasan por el guard
+    // central de exposición y nunca con datos reales). No hay herramienta que cree, edite o borre
+    // sitios, ni que desactive «datos reales». Si alguien añade una, este test falla: hay que
+    // revisarla y, si de verdad toca datosReales/exposición, pasar por la confirmación nativa.
+    const editaSitios = (n: string): boolean =>
+      /(guardar|crear|editar|actualizar|modificar|cambiar|poner|fijar|borrar|eliminar|renombrar)_.*(sitio|proyecto|dominio|subdominio)/.test(
+        n,
+      ) || /datos_reales/.test(n);
+    const ofensivas = HERRAMIENTAS_MCP.filter(editaSitios);
+    expect(ofensivas, `herramientas MCP que editarían sitios: ${ofensivas.join(', ')}`).toEqual([]);
+  });
+
   it('lista todas las herramientas', async () => {
     const m = await montar();
     const c = await conectar(m.url);
