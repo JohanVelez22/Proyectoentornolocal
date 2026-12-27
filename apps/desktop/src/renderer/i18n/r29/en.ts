@@ -88,6 +88,22 @@ export const r29En: TextosR29 = {
     ajEnergiaDetalle:
       'Activates the “High performance” power plan to avoid throttling in builds and services.',
     ajEnergiaRiesgo: 'On a laptop it uses more battery; you can return to the previous plan.',
+    crearPuntoEtiqueta: 'Create a restore point before applying',
+    crearPuntoNota:
+      'Windows will ask for permission twice: once for the restore point and once to apply the changes.',
+    bateriaNota:
+      'The computer is on battery: High performance has been left unchecked to save power.',
+    puntoRecienteTitulo: 'A recent restore point already exists',
+    puntoRecienteMsg:
+      'Windows already created a restore point in the last 24 hours and will not create another so soon. You can apply the changes using the recent point.',
+    puntoUsarlo: 'Apply using it',
+    puntoApagadaTitulo: 'System Protection is turned off',
+    puntoApagadaMsg:
+      'A restore point cannot be created because System Protection is turned off. You can turn it on yourself in Windows, or apply the changes without a point.',
+    puntoFalloTitulo: 'The restore point could not be created',
+    puntoFalloMsg:
+      'Windows could not create the restore point. You can try again later or apply the changes without a point.',
+    aplicarSinPunto: 'Apply without a point',
   },
   ficha: {
     nombre: 'Optimize Windows',

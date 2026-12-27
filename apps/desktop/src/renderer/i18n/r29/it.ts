@@ -90,6 +90,22 @@ export const r29It: TextosR29 = {
       'Attiva la combinazione per il risparmio di energia «Prestazioni elevate» per evitare rallentamenti nelle compilazioni e nei servizi.',
     ajEnergiaRiesgo:
       'Su un portatile consuma più batteria; si può tornare alla combinazione precedente.',
+    crearPuntoEtiqueta: 'Crea un punto di ripristino prima di applicare',
+    crearPuntoNota:
+      'Windows chiederà l’autorizzazione due volte: una per il punto di ripristino e una per applicare le modifiche.',
+    bateriaNota:
+      'Il computer è a batteria: «Prestazioni elevate» è stato lasciato deselezionato per risparmiarla.',
+    puntoRecienteTitulo: 'Esiste già un punto di ripristino recente',
+    puntoRecienteMsg:
+      'Windows ha già creato un punto di ripristino nelle ultime 24 ore e non ne crea un altro così presto. Puoi applicare le modifiche usando il punto recente.',
+    puntoUsarlo: 'Applica usandolo',
+    puntoApagadaTitulo: 'La Protezione sistema è disattivata',
+    puntoApagadaMsg:
+      'Non è possibile creare un punto di ripristino perché la Protezione sistema è disattivata. Puoi attivarla tu stesso in Windows oppure applicare le modifiche senza punto.',
+    puntoFalloTitulo: 'Non è stato possibile creare il punto di ripristino',
+    puntoFalloMsg:
+      'Windows non è riuscito a creare il punto di ripristino. Puoi riprovare più tardi oppure applicare le modifiche senza punto.',
+    aplicarSinPunto: 'Applica senza punto',
   },
   ficha: {
     nombre: 'Ottimizza Windows',

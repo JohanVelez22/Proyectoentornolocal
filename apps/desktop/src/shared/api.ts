@@ -4940,8 +4940,12 @@ export interface ApiEntorno {
     vistaPrevia(): Promise<FilaVistaPrevia[]>;
     /** IDs del último estado guardado (lo que «Deshacer» restauraría), para listarlos y confirmar. */
     pendiente(): Promise<string[]>;
-    /** Aplica los ajustes elegidos por ID. Guarda el estado previo y pide confirmación nativa. */
-    aplicar(ids: string[]): Promise<ResultadoOptimizacion>;
+    /**
+     * Aplica los ajustes elegidos por ID. Guarda el estado previo y pide confirmación nativa.
+     * `crearPunto` (por defecto false) crea antes un punto de restauración de Windows en su propio
+     * permiso de administrador; si no se puede crear, no se aplica nada.
+     */
+    aplicar(ids: string[], crearPunto?: boolean): Promise<ResultadoOptimizacion>;
     /** Deshace el último «Aplicar», restaurando el estado previo guardado. */
     deshacer(): Promise<ResultadoOptimizacion>;
     /** Reinicia el Explorador para que los cambios de HKCU se vean (nunca automático). */

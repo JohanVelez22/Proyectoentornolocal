@@ -91,6 +91,22 @@ export const r29Tr: TextosR29 = {
     ajEnergiaDetalle:
       'Derlemelerde ve hizmetlerde yavaşlamayı önlemek için “Yüksek performans” güç planını etkinleştirir.',
     ajEnergiaRiesgo: 'Dizüstü bilgisayarda daha fazla pil harcar; önceki plana dönülebilir.',
+    crearPuntoEtiqueta: 'Uygulamadan önce bir geri yükleme noktası oluştur',
+    crearPuntoNota:
+      'Windows iki kez izin isteyecek: biri geri yükleme noktası, biri de değişiklikleri uygulamak için.',
+    bateriaNota:
+      'Bilgisayar pilde çalışıyor: Pili tüketmemek için “Yüksek performans” işaretlenmedi.',
+    puntoRecienteTitulo: 'Zaten yakın tarihli bir geri yükleme noktası var',
+    puntoRecienteMsg:
+      'Windows son 24 saat içinde zaten bir geri yükleme noktası oluşturdu ve bu kadar kısa sürede bir yenisini oluşturmaz. Değişiklikleri yakın tarihli noktayı kullanarak uygulayabilirsiniz.',
+    puntoUsarlo: 'Onu kullanarak uygula',
+    puntoApagadaTitulo: 'Sistem Koruması kapalı',
+    puntoApagadaMsg:
+      'Sistem Koruması kapalı olduğundan geri yükleme noktası oluşturulamıyor. Bunu Windows’ta kendiniz açabilir veya değişiklikleri noktasız uygulayabilirsiniz.',
+    puntoFalloTitulo: 'Geri yükleme noktası oluşturulamadı',
+    puntoFalloMsg:
+      'Windows geri yükleme noktasını oluşturamadı. Daha sonra tekrar deneyebilir veya değişiklikleri noktasız uygulayabilirsiniz.',
+    aplicarSinPunto: 'Noktasız uygula',
   },
   ficha: {
     nombre: 'Windows’u optimize et',

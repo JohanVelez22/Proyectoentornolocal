@@ -86,6 +86,22 @@ export const r29Es = {
     ajEnergiaDetalle:
       'Activa el plan de energía «Alto rendimiento» para evitar el frenado en compilaciones y servicios.',
     ajEnergiaRiesgo: 'En un portátil gasta más batería; se puede volver al plan anterior.',
+    crearPuntoEtiqueta: 'Crear un punto de restauración antes de aplicar',
+    crearPuntoNota:
+      'Windows le pedirá permiso dos veces: una para el punto de restauración y otra para aplicar los cambios.',
+    bateriaNota:
+      'El equipo está con batería: «Alto rendimiento» se ha dejado sin marcar para no gastarla.',
+    puntoRecienteTitulo: 'Ya hay un punto de restauración reciente',
+    puntoRecienteMsg:
+      'Windows ya creó un punto de restauración en las últimas 24 horas y no crea otro tan seguido. Puede aplicar los cambios usando el punto reciente.',
+    puntoUsarlo: 'Aplicar usándolo',
+    puntoApagadaTitulo: 'La Protección del sistema está apagada',
+    puntoApagadaMsg:
+      'No se puede crear un punto de restauración porque la Protección del sistema está apagada. Puede activarla usted mismo en Windows, o aplicar los cambios sin punto.',
+    puntoFalloTitulo: 'No se pudo crear el punto de restauración',
+    puntoFalloMsg:
+      'Windows no pudo crear el punto de restauración. Puede volver a intentarlo más tarde o aplicar los cambios sin punto.',
+    aplicarSinPunto: 'Aplicar sin punto',
   },
   ficha: {
     nombre: 'Optimizar Windows',

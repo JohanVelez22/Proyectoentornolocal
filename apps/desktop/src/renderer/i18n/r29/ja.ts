@@ -87,6 +87,21 @@ export const r29Ja: TextosR29 = {
     ajEnergiaDetalle:
       '「高パフォーマンス」電源プランを有効にして、ビルドやサービスでの速度低下を防ぎます。',
     ajEnergiaRiesgo: 'ノート PC ではバッテリー消費が増えます。以前のプランに戻すことができます。',
+    crearPuntoEtiqueta: '適用する前に復元ポイントを作成する',
+    crearPuntoNota: 'Windows は許可を2回求めます。1回は復元ポイント用、もう1回は変更の適用用です。',
+    bateriaNota:
+      'この PC はバッテリー駆動です。電力を節約するため「高パフォーマンス」はオフのままにしています。',
+    puntoRecienteTitulo: '最近の復元ポイントがすでに存在します',
+    puntoRecienteMsg:
+      'Windows は過去24時間以内にすでに復元ポイントを作成しており、すぐには新しいものを作成しません。最近のポイントを使って変更を適用できます。',
+    puntoUsarlo: 'それを使って適用',
+    puntoApagadaTitulo: 'システムの保護が無効です',
+    puntoApagadaMsg:
+      'システムの保護が無効なため、復元ポイントを作成できません。Windows でご自身で有効にするか、ポイントなしで変更を適用できます。',
+    puntoFalloTitulo: '復元ポイントを作成できませんでした',
+    puntoFalloMsg:
+      'Windows は復元ポイントを作成できませんでした。後でやり直すか、ポイントなしで変更を適用できます。',
+    aplicarSinPunto: 'ポイントなしで適用',
   },
   ficha: {
     nombre: 'Windows の最適化',

@@ -93,6 +93,22 @@ export const r29Fr: TextosR29 = {
       'Active le mode de gestion de l’alimentation « Performances élevées » pour éviter le bridage lors des compilations et dans les services.',
     ajEnergiaRiesgo:
       'Sur un ordinateur portable, la batterie se décharge plus vite ; il est possible de revenir au mode précédent.',
+    crearPuntoEtiqueta: 'Créer un point de restauration avant d’appliquer',
+    crearPuntoNota:
+      'Windows demandera l’autorisation deux fois : une pour le point de restauration et une pour appliquer les modifications.',
+    bateriaNota:
+      'L’ordinateur est sur batterie : « Hautes performances » a été laissé décoché pour l’économiser.',
+    puntoRecienteTitulo: 'Un point de restauration récent existe déjà',
+    puntoRecienteMsg:
+      'Windows a déjà créé un point de restauration dans les dernières 24 heures et n’en crée pas un autre aussi vite. Vous pouvez appliquer les modifications en utilisant le point récent.',
+    puntoUsarlo: 'Appliquer en l’utilisant',
+    puntoApagadaTitulo: 'La protection du système est désactivée',
+    puntoApagadaMsg:
+      'Impossible de créer un point de restauration car la protection du système est désactivée. Vous pouvez l’activer vous-même dans Windows, ou appliquer les modifications sans point.',
+    puntoFalloTitulo: 'Le point de restauration n’a pas pu être créé',
+    puntoFalloMsg:
+      'Windows n’a pas pu créer le point de restauration. Vous pouvez réessayer plus tard ou appliquer les modifications sans point.',
+    aplicarSinPunto: 'Appliquer sans point',
   },
   ficha: {
     nombre: 'Optimiser Windows',

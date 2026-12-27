@@ -93,6 +93,22 @@ export const r29De: TextosR29 = {
       'Aktiviert den Energiesparplan „Höchstleistung“, um eine Drosselung bei Kompiliervorgängen und Diensten zu vermeiden.',
     ajEnergiaRiesgo:
       'Auf einem Notebook wird mehr Akku verbraucht; Sie können zum vorherigen Plan zurückkehren.',
+    crearPuntoEtiqueta: 'Vor dem Anwenden einen Wiederherstellungspunkt erstellen',
+    crearPuntoNota:
+      'Windows fragt zweimal nach der Berechtigung: einmal für den Wiederherstellungspunkt und einmal zum Anwenden der Änderungen.',
+    bateriaNota:
+      'Der Computer läuft im Akkubetrieb: „Höchstleistung“ wurde nicht angehakt, um Strom zu sparen.',
+    puntoRecienteTitulo: 'Es gibt bereits einen aktuellen Wiederherstellungspunkt',
+    puntoRecienteMsg:
+      'Windows hat in den letzten 24 Stunden bereits einen Wiederherstellungspunkt erstellt und erstellt so schnell keinen weiteren. Sie können die Änderungen mit dem aktuellen Punkt anwenden.',
+    puntoUsarlo: 'Damit anwenden',
+    puntoApagadaTitulo: 'Der Computerschutz ist deaktiviert',
+    puntoApagadaMsg:
+      'Es kann kein Wiederherstellungspunkt erstellt werden, da der Computerschutz deaktiviert ist. Sie können ihn selbst in Windows aktivieren oder die Änderungen ohne Punkt anwenden.',
+    puntoFalloTitulo: 'Der Wiederherstellungspunkt konnte nicht erstellt werden',
+    puntoFalloMsg:
+      'Windows konnte den Wiederherstellungspunkt nicht erstellen. Sie können es später erneut versuchen oder die Änderungen ohne Punkt anwenden.',
+    aplicarSinPunto: 'Ohne Punkt anwenden',
   },
   ficha: {
     nombre: 'Windows optimieren',

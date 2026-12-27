@@ -1562,7 +1562,7 @@ const api: ApiEntorno = {
   optimizar: {
     vistaPrevia: () => invocar('optimizar.vistaPrevia'),
     pendiente: () => invocar('optimizar.pendiente'),
-    aplicar: (ids) => invocar('optimizar.aplicar', ids),
+    aplicar: (ids, crearPunto) => invocar('optimizar.aplicar', ids, crearPunto),
     deshacer: () => invocar('optimizar.deshacer'),
     reiniciarExplorador: () => invocar('optimizar.reiniciarExplorador'),
   },

@@ -90,6 +90,22 @@ export const r29Pt: TextosR29 = {
     ajEnergiaDetalle:
       'Ativa o plano de energia «Alto desempenho» para evitar a limitação em compilações e serviços.',
     ajEnergiaRiesgo: 'Num portátil gasta mais bateria; é possível voltar ao plano anterior.',
+    crearPuntoEtiqueta: 'Criar um ponto de restauro antes de aplicar',
+    crearPuntoNota:
+      'O Windows vai pedir permissão duas vezes: uma para o ponto de restauro e outra para aplicar as alterações.',
+    bateriaNota:
+      'O computador está com bateria: «Alto desempenho» ficou sem marcar para poupar energia.',
+    puntoRecienteTitulo: 'Já existe um ponto de restauro recente',
+    puntoRecienteMsg:
+      'O Windows já criou um ponto de restauro nas últimas 24 horas e não cria outro tão cedo. Pode aplicar as alterações usando o ponto recente.',
+    puntoUsarlo: 'Aplicar usando-o',
+    puntoApagadaTitulo: 'A Proteção do sistema está desativada',
+    puntoApagadaMsg:
+      'Não é possível criar um ponto de restauro porque a Proteção do sistema está desativada. Pode ativá-la você mesmo no Windows ou aplicar as alterações sem ponto.',
+    puntoFalloTitulo: 'Não foi possível criar o ponto de restauro',
+    puntoFalloMsg:
+      'O Windows não conseguiu criar o ponto de restauro. Pode tentar novamente mais tarde ou aplicar as alterações sem ponto.',
+    aplicarSinPunto: 'Aplicar sem ponto',
   },
   ficha: {
     nombre: 'Otimizar o Windows',

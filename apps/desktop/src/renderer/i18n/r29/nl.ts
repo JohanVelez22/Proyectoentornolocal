@@ -91,6 +91,22 @@ export const r29Nl: TextosR29 = {
       'Activeert het energiebeheerschema “Hoge prestaties” om vertraging bij compilaties en services te voorkomen.',
     ajEnergiaRiesgo:
       'Op een laptop verbruikt dit meer accu; u kunt terugkeren naar het vorige schema.',
+    crearPuntoEtiqueta: 'Een herstelpunt maken voordat u toepast',
+    crearPuntoNota:
+      'Windows vraagt twee keer om toestemming: één keer voor het herstelpunt en één keer om de wijzigingen toe te passen.',
+    bateriaNota:
+      'De computer werkt op accu: Hoge prestaties is uitgevinkt gelaten om energie te besparen.',
+    puntoRecienteTitulo: 'Er bestaat al een recent herstelpunt',
+    puntoRecienteMsg:
+      'Windows heeft in de afgelopen 24 uur al een herstelpunt gemaakt en maakt niet zo snel een nieuw punt. U kunt de wijzigingen toepassen met het recente punt.',
+    puntoUsarlo: 'Toepassen met dat punt',
+    puntoApagadaTitulo: 'Systeembeveiliging is uitgeschakeld',
+    puntoApagadaMsg:
+      'Er kan geen herstelpunt worden gemaakt omdat Systeembeveiliging is uitgeschakeld. U kunt dit zelf in Windows inschakelen of de wijzigingen zonder punt toepassen.',
+    puntoFalloTitulo: 'Het herstelpunt kon niet worden gemaakt',
+    puntoFalloMsg:
+      'Windows kon het herstelpunt niet maken. U kunt het later opnieuw proberen of de wijzigingen zonder punt toepassen.',
+    aplicarSinPunto: 'Zonder punt toepassen',
   },
   ficha: {
     nombre: 'Windows optimaliseren',

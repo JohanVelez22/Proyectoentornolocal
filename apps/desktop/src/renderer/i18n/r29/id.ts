@@ -90,6 +90,22 @@ export const r29Id: TextosR29 = {
     ajEnergiaDetalle:
       'Mengaktifkan paket daya “Kinerja tinggi” agar kompilasi dan layanan tidak diperlambat.',
     ajEnergiaRiesgo: 'Pada laptop, baterai lebih boros; Anda dapat kembali ke paket sebelumnya.',
+    crearPuntoEtiqueta: 'Buat titik pemulihan sebelum menerapkan',
+    crearPuntoNota:
+      'Windows akan meminta izin dua kali: sekali untuk titik pemulihan dan sekali untuk menerapkan perubahan.',
+    bateriaNota:
+      'Komputer memakai baterai: “Kinerja tinggi” dibiarkan tidak tercentang agar hemat daya.',
+    puntoRecienteTitulo: 'Sudah ada titik pemulihan terbaru',
+    puntoRecienteMsg:
+      'Windows sudah membuat titik pemulihan dalam 24 jam terakhir dan tidak membuat yang baru secepat itu. Anda dapat menerapkan perubahan menggunakan titik terbaru.',
+    puntoUsarlo: 'Terapkan dengan itu',
+    puntoApagadaTitulo: 'Perlindungan Sistem dimatikan',
+    puntoApagadaMsg:
+      'Titik pemulihan tidak dapat dibuat karena Perlindungan Sistem dimatikan. Anda dapat menyalakannya sendiri di Windows, atau menerapkan perubahan tanpa titik.',
+    puntoFalloTitulo: 'Titik pemulihan tidak dapat dibuat',
+    puntoFalloMsg:
+      'Windows tidak dapat membuat titik pemulihan. Anda dapat mencoba lagi nanti atau menerapkan perubahan tanpa titik.',
+    aplicarSinPunto: 'Terapkan tanpa titik',
   },
   ficha: {
     nombre: 'Optimalkan Windows',

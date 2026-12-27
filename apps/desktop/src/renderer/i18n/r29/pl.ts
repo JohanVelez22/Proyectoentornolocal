@@ -90,6 +90,22 @@ export const r29Pl: TextosR29 = {
     ajEnergiaDetalle:
       'Włącza plan zasilania „Wysoka wydajność”, aby uniknąć spowalniania kompilacji i usług.',
     ajEnergiaRiesgo: 'Na laptopie szybciej zużywa baterię; można wrócić do poprzedniego planu.',
+    crearPuntoEtiqueta: 'Utwórz punkt przywracania przed zastosowaniem',
+    crearPuntoNota:
+      'Windows poprosi o pozwolenie dwa razy: raz dla punktu przywracania i raz dla zastosowania zmian.',
+    bateriaNota:
+      'Komputer działa na baterii: „Wysoka wydajność” pozostała niezaznaczona, aby jej nie zużywać.',
+    puntoRecienteTitulo: 'Istnieje już niedawny punkt przywracania',
+    puntoRecienteMsg:
+      'System Windows utworzył już punkt przywracania w ciągu ostatnich 24 godzin i nie utworzy kolejnego tak szybko. Zmiany można zastosować, korzystając z niedawnego punktu.',
+    puntoUsarlo: 'Zastosuj z nim',
+    puntoApagadaTitulo: 'Ochrona systemu jest wyłączona',
+    puntoApagadaMsg:
+      'Nie można utworzyć punktu przywracania, ponieważ ochrona systemu jest wyłączona. Możesz włączyć ją samodzielnie w systemie Windows lub zastosować zmiany bez punktu.',
+    puntoFalloTitulo: 'Nie udało się utworzyć punktu przywracania',
+    puntoFalloMsg:
+      'System Windows nie mógł utworzyć punktu przywracania. Możesz spróbować ponownie później lub zastosować zmiany bez punktu.',
+    aplicarSinPunto: 'Zastosuj bez punktu',
   },
   ficha: {
     nombre: 'Optymalizacja Windows',

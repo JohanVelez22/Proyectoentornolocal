@@ -83,6 +83,22 @@ export const r29Ko: TextosR29 = {
     ajEnergiaNombre: '“고성능” 전원 관리 옵션',
     ajEnergiaDetalle: '“고성능” 전원 관리 옵션을 켜서 빌드와 서비스의 속도 저하를 방지합니다.',
     ajEnergiaRiesgo: '노트북에서는 배터리를 더 많이 사용합니다. 이전 옵션으로 되돌릴 수 있습니다.',
+    crearPuntoEtiqueta: '적용하기 전에 복원 지점 만들기',
+    crearPuntoNota:
+      'Windows가 권한을 두 번 요청합니다. 한 번은 복원 지점용, 한 번은 변경 사항 적용용입니다.',
+    bateriaNota:
+      '컴퓨터가 배터리로 작동 중입니다. 전력을 아끼기 위해 “고성능”을 선택하지 않았습니다.',
+    puntoRecienteTitulo: '최근 복원 지점이 이미 있습니다',
+    puntoRecienteMsg:
+      'Windows가 지난 24시간 안에 이미 복원 지점을 만들었으며 이렇게 빨리 새로 만들지 않습니다. 최근 지점을 사용하여 변경 사항을 적용할 수 있습니다.',
+    puntoUsarlo: '그것을 사용하여 적용',
+    puntoApagadaTitulo: '시스템 보호가 꺼져 있습니다',
+    puntoApagadaMsg:
+      '시스템 보호가 꺼져 있어 복원 지점을 만들 수 없습니다. Windows에서 직접 켜거나 복원 지점 없이 변경 사항을 적용할 수 있습니다.',
+    puntoFalloTitulo: '복원 지점을 만들지 못했습니다',
+    puntoFalloMsg:
+      'Windows가 복원 지점을 만들지 못했습니다. 나중에 다시 시도하거나 복원 지점 없이 변경 사항을 적용할 수 있습니다.',
+    aplicarSinPunto: '복원 지점 없이 적용',
   },
   ficha: {
     nombre: 'Windows 최적화',

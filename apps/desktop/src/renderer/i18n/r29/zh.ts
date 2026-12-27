@@ -80,6 +80,19 @@ export const r29Zh: TextosR29 = {
     ajEnergiaNombre: '“高性能”计划',
     ajEnergiaDetalle: '启用“高性能”电源计划，避免编译和服务运行时降频。',
     ajEnergiaRiesgo: '在笔记本电脑上会更耗电；可以切换回原来的计划。',
+    crearPuntoEtiqueta: '应用前创建一个还原点',
+    crearPuntoNota: 'Windows 会请求两次权限：一次用于还原点，一次用于应用更改。',
+    bateriaNota: '计算机正在使用电池：已不勾选“高性能”以节省电量。',
+    puntoRecienteTitulo: '已存在一个最近的还原点',
+    puntoRecienteMsg:
+      'Windows 在过去 24 小时内已创建过还原点，不会这么快再创建一个。您可以使用最近的还原点来应用更改。',
+    puntoUsarlo: '使用它应用',
+    puntoApagadaTitulo: '系统保护已关闭',
+    puntoApagadaMsg:
+      '由于系统保护已关闭，无法创建还原点。您可以自己在 Windows 中开启它，或不使用还原点直接应用更改。',
+    puntoFalloTitulo: '无法创建还原点',
+    puntoFalloMsg: 'Windows 无法创建还原点。您可以稍后重试，或不使用还原点直接应用更改。',
+    aplicarSinPunto: '不使用还原点应用',
   },
   ficha: {
     nombre: '优化 Windows',

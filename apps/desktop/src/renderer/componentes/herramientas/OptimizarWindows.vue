@@ -9,6 +9,7 @@
  * UAC, Windows Update, SmartScreen, aislamiento del núcleo, BitLocker, «hosts»).
  */
 import {
+  BatteryHalfOutline,
   HelpCircleOutline,
   LockClosedOutline,
   RefreshOutline,
@@ -16,7 +17,7 @@ import {
   ShieldCheckmarkOutline,
   SpeedometerOutline,
 } from '@vicons/ionicons5';
-import { NButton, NCheckbox, NIcon, NModal, NSpace, NTag, useMessage } from 'naive-ui';
+import { NButton, NCheckbox, NIcon, NModal, NSpace, NTag, useDialog, useMessage } from 'naive-ui';
 import { computed, onMounted, ref } from 'vue';
 import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
@@ -26,7 +27,11 @@ import type { FilaVistaPrevia, ResultadoOptimizacion } from '@pel/core';
 const t = textos.r29.optimizar;
 const acc = textos.acciones;
 const message = useMessage();
+const dialog = useDialog();
 const { ejecutar, ocupado } = useAccion();
+
+/** ID del ajuste de plan de energía; con batería se deja SIN marcar por defecto. */
+const ID_ENERGIA = 'energia-alto-rendimiento';
 
 type Categoria = FilaVistaPrevia['categoria'];
 
@@ -36,6 +41,10 @@ const guiaAbierta = ref(false);
 const reinicioPendiente = ref(false);
 const deshacerAbierto = ref(false);
 const deshacerLista = ref<string[]>([]);
+/** Casilla «crear un punto de restauración antes de aplicar»: marcada por defecto. */
+const crearPunto = ref(true);
+/** El equipo está con batería (se detecta en el propio renderer con la API del navegador). */
+const enBateria = ref(false);
 
 /** Etiquetas de cada ajuste (nombre, detalle y riesgo), por ID; los textos viven en i18n. */
 const ETIQUETAS: Record<string, { nombre: string; detalle: string; riesgo: string }> = {
@@ -108,14 +117,36 @@ const hayCambiosVisuales = computed(() =>
   ),
 );
 
+/** Detecta si el equipo está con batería (solo lectura, con la API del navegador; nunca falla). */
+async function detectarBateria(): Promise<void> {
+  try {
+    const nav = navigator as Navigator & { getBattery?: () => Promise<{ charging: boolean }> };
+    if (typeof nav.getBattery === 'function') {
+      const b = await nav.getBattery();
+      enBateria.value = b.charging === false;
+    }
+  } catch {
+    enBateria.value = false;
+  }
+}
+
 async function cargar(): Promise<void> {
   filas.value = await api().optimizar.vistaPrevia();
   // Por defecto, marcar todo lo que aún se puede aplicar; el usuario desmarca lo que no quiera.
+  // Excepción: con batería, «Alto rendimiento» se deja SIN marcar para no gastarla.
   const sel: Record<string, boolean> = {};
-  for (const f of filas.value) sel[f.id] = seleccionable(f);
+  for (const f of filas.value) {
+    sel[f.id] = seleccionable(f) && !(enBateria.value && f.id === ID_ENERGIA);
+  }
   seleccion.value = sel;
 }
-onMounted(() => void ejecutar('opt-cargar', cargar));
+onMounted(
+  () =>
+    void ejecutar('opt-cargar', async () => {
+      await detectarBateria();
+      await cargar();
+    }),
+);
 
 function marcarTodo(): void {
   const sel: Record<string, boolean> = {};
@@ -142,13 +173,43 @@ function avisar(r: ResultadoOptimizacion, okMsg: string): void {
   if (r.requiereReinicioExplorador) reinicioPendiente.value = true;
 }
 
-async function aplicar(): Promise<void> {
-  if (!haySeleccion.value) return void message.info(t.nadaSeleccionado);
+async function aplicarAjustes(crear: boolean): Promise<void> {
   await ejecutar('opt-aplicar', async () => {
     // El proceso principal muestra una confirmación nativa que LISTA todo antes de cualquier cambio.
-    const r = await api().optimizar.aplicar([...seleccionados.value]);
+    const r = await api().optimizar.aplicar([...seleccionados.value], crear);
+    // Si se pidió punto de restauración y no se pudo crear, no se aplicó nada: se ofrece seguir sin él.
+    if (!r.ok && r.motivo === 'punto') return void pedirAplicarSinPunto(r.punto);
     avisar(r, t.aplicadoOk);
     await cargar();
+  });
+}
+
+async function aplicar(): Promise<void> {
+  if (!haySeleccion.value) return void message.info(t.nadaSeleccionado);
+  await aplicarAjustes(crearPunto.value);
+}
+
+/**
+ * El punto de restauración no se pudo crear (ya hay uno reciente, la protección está apagada o
+ * falló): se explica y se ofrece aplicar SIN punto —o usar el reciente que ya existe—. «Cancelar»
+ * no cambia nada. Nunca se enciende la Protección del sistema desde aquí.
+ */
+function pedirAplicarSinPunto(punto?: 'reciente' | 'proteccion-apagada' | 'fallo'): void {
+  const reciente = punto === 'reciente';
+  dialog.warning({
+    title: reciente
+      ? t.puntoRecienteTitulo
+      : punto === 'proteccion-apagada'
+        ? t.puntoApagadaTitulo
+        : t.puntoFalloTitulo,
+    content: reciente
+      ? t.puntoRecienteMsg
+      : punto === 'proteccion-apagada'
+        ? t.puntoApagadaMsg
+        : t.puntoFalloMsg,
+    positiveText: reciente ? t.puntoUsarlo : t.aplicarSinPunto,
+    negativeText: acc.cancelar,
+    onPositiveClick: () => void aplicarAjustes(false),
   });
 }
 
@@ -199,6 +260,10 @@ async function reiniciarExplorador(): Promise<void> {
       <NIcon :component="ShieldCheckmarkOutline" :size="14" />
       {{ t.reversibleNota }}
     </p>
+    <p v-if="enBateria" class="nota bateria" data-testid="opt-bateria">
+      <NIcon :component="BatteryHalfOutline" :size="14" />
+      {{ t.bateriaNota }}
+    </p>
 
     <div class="acciones-sel">
       <NButton size="tiny" ghost data-testid="opt-todo" @click="marcarTodo">{{
@@ -248,6 +313,17 @@ async function reiniciarExplorador(): Promise<void> {
     </div>
 
     <footer class="pie">
+      <div class="punto-opcion">
+        <NCheckbox
+          :checked="crearPunto"
+          data-testid="opt-crear-punto"
+          @update:checked="(v: boolean) => (crearPunto = v)"
+        >
+          {{ t.crearPuntoEtiqueta }}
+        </NCheckbox>
+        <p v-if="crearPunto" class="nota punto-nota">{{ t.crearPuntoNota }}</p>
+      </div>
+
       <NSpace :size="10" align="center">
         <NButton
           type="primary"
@@ -370,6 +446,19 @@ async function reiniciarExplorador(): Promise<void> {
   display: flex;
   align-items: center;
   gap: var(--wc-esp-1);
+}
+.bateria {
+  display: flex;
+  align-items: center;
+  gap: var(--wc-esp-1);
+}
+.punto-opcion {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.punto-nota {
+  margin: 0 0 0 26px;
 }
 .acciones-sel {
   display: flex;
