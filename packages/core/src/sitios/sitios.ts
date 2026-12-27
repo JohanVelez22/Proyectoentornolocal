@@ -35,12 +35,17 @@ import {
 } from './subdominios';
 import { mensajeProblemaDominio, problemaDominio } from './sufijos';
 
-/** Datos que el confirmador de «desactivar datos reales» recibe para el aviso nativo. */
+/** Datos que el confirmador de «datos reales» recibe para el aviso nativo. */
 export interface DatosDesactivarDatosReales {
   /** Nombre del sitio (para el aviso). */
   nombre: string;
+  /** Qué se va a hacer: desactivar la marca o borrar el sitio (ambos permiten luego exponerlo). */
+  accion: 'desactivar' | 'borrar';
 }
-/** Confirma en el proceso principal que la persona quiere QUITAR «datos reales» de un sitio. */
+/**
+ * Confirma en el proceso principal una acción sobre un sitio con «datos reales»: desactivar la
+ * marca, o borrar el sitio (borrar + recrear dejaría el sitio sin la marca). Ver exposicion.ts.
+ */
 export type ConfirmadorDatosReales = (datos: DatosDesactivarDatosReales) => Promise<boolean>;
 
 let confirmadorDatosReales: ConfirmadorDatosReales | null = null;
@@ -283,7 +288,7 @@ export class GestorSitios {
           { nombre: antes.nombre },
         );
       }
-      const ok = await confirmadorDatosReales({ nombre: antes.nombre });
+      const ok = await confirmadorDatosReales({ nombre: antes.nombre, accion: 'desactivar' });
       if (!ok) {
         throw new ErrorWolf(
           'sitios.datos_reales_cancelado',
@@ -338,6 +343,25 @@ export class GestorSitios {
 
   private async borrarSinCola(id: string): Promise<void> {
     const cfg = await this.d.almacen.leer();
+    const sitio = cfg.sitios.find((s) => s.id === id);
+    // Borrar un sitio con «datos reales» es otra forma de poder exponerlo (borrar + recrear la
+    // misma carpeta/dominio lo dejaría sin la marca). Exige la misma confirmación nativa; sin
+    // confirmador, falla cerrado.
+    if (sitio?.datosReales === true) {
+      if (!confirmadorDatosReales) {
+        throw new ErrorWolf(
+          'sitios.datos_reales_borrar_sin_confirmar',
+          `${sitio.nombre}: borrar un sitio con «datos reales» exige confirmarlo en la ventana de WolfCore Dev.`,
+          { nombre: sitio.nombre },
+        );
+      }
+      const ok = await confirmadorDatosReales({ nombre: sitio.nombre, accion: 'borrar' });
+      if (!ok) {
+        throw new ErrorWolf('sitios.datos_reales_cancelado', `${sitio.nombre}: no se borró.`, {
+          nombre: sitio.nombre,
+        });
+      }
+    }
     cfg.sitios = cfg.sitios.filter((s) => s.id !== id);
     await this.d.almacen.guardar(cfg);
     this.d.eventos.emit('sitio:cambio', cfg.sitios);

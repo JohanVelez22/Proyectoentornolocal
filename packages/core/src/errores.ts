@@ -739,6 +739,7 @@ export const PARAMETROS_ERROR = {
   'sitios.subdominio_ocupado': ['dominio', 'sitio'],
   'sitios.subdominios_sin_confirmar': [],
   'sitios.datos_reales_sin_confirmar': ['nombre'],
+  'sitios.datos_reales_borrar_sin_confirmar': ['nombre'],
   'sitios.datos_reales_cancelado': ['nombre'],
   'sitios.subdominios_cambiaron': [],
   'sitios.bajo_demanda_invalido': ['campo'],

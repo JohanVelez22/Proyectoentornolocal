@@ -351,6 +351,8 @@ export const hi: TextosParciales = {
       'sitios.subdominios_sin_confirmar': 'सबडोमेन सहेजने से पहले hosts फ़ाइल में बदलाव की पुष्टि करें।',
       'sitios.datos_reales_sin_confirmar':
         'Turning off «real data» for «{nombre}» must be confirmed in WolfCore Dev.',
+      'sitios.datos_reales_borrar_sin_confirmar':
+        'Deleting «{nombre}», which has client data, must be confirmed in WolfCore Dev.',
       'sitios.datos_reales_cancelado': '«Real data» was left enabled for «{nombre}».',
       'sandbox.no_disponible': 'इस कंप्यूटर पर Windows Sandbox उपलब्ध नहीं है।',
       'sandbox.cambio':

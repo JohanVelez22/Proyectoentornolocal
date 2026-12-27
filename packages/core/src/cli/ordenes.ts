@@ -6,6 +6,7 @@ import { datosPermitidos, ErrorWolf, type CodigoError } from '../errores';
 import { enmascararSecretos } from '../patronesSecretos';
 import { rutaComparable, rutaDentroDe } from '../plataforma/sistema';
 import { claveMayorMenor, esCarpetaDeSistema } from '../rutas';
+import { puedeExponerse } from '../sitios/exposicion';
 import type { ResultadoAplicar } from '../sitios/sitios';
 import {
   SitioSchema,
@@ -448,11 +449,13 @@ const compartir: Orden<'compartir'> = async (ops, a) => {
       sitio: sitio.id,
     });
   }
-  if (sitio.datosReales && a.confirmaDatosReales !== sitio.dominio) {
+  // Un sitio con datos de clientes NUNCA se expone, tampoco desde la terminal: no hay override
+  // (antes bastaba escribir el dominio). Mismo guard central que la interfaz (sitios/exposicion.ts).
+  if (!puedeExponerse(sitio)) {
     throw falla(
-      'cli.requiere_confirmacion_datos_reales',
-      'Este sitio tiene datos reales: confirme con su dominio.',
-      { sitio: sitio.id },
+      'tuneles.datos_reales',
+      `${sitio.dominio}: tiene datos de clientes; desactive «datos reales» en la ventana de WolfCore Dev para poder exponerlo.`,
+      { dominio: sitio.dominio },
     );
   }
   const proveedor = proveedorDeSitio(sitio);

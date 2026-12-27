@@ -766,3 +766,46 @@ describe('desactivar «datos reales» (barrera con confirmación nativa)', () =>
     expect(b.nota).toBe('hola');
   });
 });
+
+describe('borrar un sitio con «datos reales» (opción B: confirmación nativa)', () => {
+  afterEach(() => fijarConfirmadorDatosReales(null));
+
+  it('sin confirmador, borrar un sitio con datos reales falla cerrado', async () => {
+    fijarConfirmadorDatosReales(null);
+    const g = gestor();
+    const s = await g.crear(datos('reales.test', { datosReales: true }));
+    await expect(g.borrar(s.id)).rejects.toMatchObject({
+      codigo: 'sitios.datos_reales_borrar_sin_confirmar',
+    });
+    expect((await g.listar()).map((x) => x.id)).toContain(s.id);
+  });
+
+  it('si la confirmación se cancela, no se borra', async () => {
+    const g = gestor();
+    const s = await g.crear(datos('reales.test', { datosReales: true }));
+    let accion: string | null = null;
+    fijarConfirmadorDatosReales(async (d) => {
+      accion = d.accion;
+      return false;
+    });
+    await expect(g.borrar(s.id)).rejects.toMatchObject({ codigo: 'sitios.datos_reales_cancelado' });
+    expect(accion).toBe('borrar');
+    expect((await g.listar()).map((x) => x.id)).toContain(s.id);
+  });
+
+  it('con la confirmación aceptada, se borra', async () => {
+    const g = gestor();
+    const s = await g.crear(datos('reales.test', { datosReales: true }));
+    fijarConfirmadorDatosReales(async () => true);
+    await g.borrar(s.id);
+    expect((await g.listar()).map((x) => x.id)).not.toContain(s.id);
+  });
+
+  it('un sitio sin datos reales se borra sin pedir confirmación', async () => {
+    fijarConfirmadorDatosReales(null); // si lo pidiera, fallaría
+    const g = gestor();
+    const s = await g.crear(datos('normal.test'));
+    await g.borrar(s.id);
+    expect((await g.listar()).map((x) => x.id)).not.toContain(s.id);
+  });
+});

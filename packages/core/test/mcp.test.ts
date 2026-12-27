@@ -956,14 +956,13 @@ describe('ServidorMcp: acciones destructivas', () => {
   it('abrir_tunel pide confirmación en la ventana y solo abre si se aprueba', async () => {
     const m = await montar();
     vi.mocked(m.ops.listarProyectos).mockResolvedValue([
-      { id: 'demo', dominio: 'demo.test', datosReales: true },
+      { id: 'demo', dominio: 'demo.test', datosReales: false },
     ]);
     const c = await conectar(m.url);
     const llamada = c.callTool({ name: 'abrir_tunel', arguments: { sitioId: 'demo' } });
     const sol = await esperarConfirmacion(m);
     expect(sol.herramienta).toBe('abrir_tunel');
     expect(sol.resumen).toContain('demo.test');
-    expect(sol.resumen).toContain('DATOS REALES');
     expect(sol.datos).toEqual({ proyecto: 'demo.test' });
     expect(m.ops.abrirTunel).not.toHaveBeenCalled();
     m.servidor.responderConfirmacion(sol.id, true);
@@ -971,13 +970,13 @@ describe('ServidorMcp: acciones destructivas', () => {
     expect(m.ops.abrirTunel).toHaveBeenCalledWith('demo', { proveedor: 'cloudflare-rapido' });
   });
 
-  it('abrir_tunel con Cloudflare con nombre y datos reales: la confirmación dice el dominio público y los datos reales', async () => {
+  it('abrir_tunel con Cloudflare con nombre: la confirmación dice el dominio público', async () => {
     const m = await montar();
     vi.mocked(m.ops.listarProyectos).mockResolvedValue([
       {
         id: 'demo',
         dominio: 'demo.test',
-        datosReales: true,
+        datosReales: false,
         tunel: {
           proveedor: 'cloudflare-nombre',
           nombre: 'wolf-dev',
@@ -989,7 +988,6 @@ describe('ServidorMcp: acciones destructivas', () => {
     const llamada = c.callTool({ name: 'abrir_tunel', arguments: { sitioId: 'demo' } });
     const sol = await esperarConfirmacion(m);
     expect(sol.resumen).toContain('https://demo.midominio.com');
-    expect(sol.resumen).toContain('DATOS REALES');
     expect(m.ops.abrirTunel).not.toHaveBeenCalled();
     // Rechazada: no se abre nada.
     m.servidor.responderConfirmacion(sol.id, false);
@@ -1056,6 +1054,27 @@ describe('ServidorMcp: acciones destructivas', () => {
     expect(m.ops.abrirTunel).not.toHaveBeenCalled();
   });
 
+  it('abrir_tunel con datos reales: ningún proveedor expone; ni se pide confirmación', async () => {
+    const m = await montar();
+    const c = await conectar(m.url);
+    for (const tunel of [
+      { proveedor: 'ngrok' },
+      { proveedor: 'cloudflare-nombre', nombre: 'wolf-dev', dominio: 'demo.midominio.com' },
+      { proveedor: 'tailscale', modo: 'funnel' },
+      { proveedor: 'cloudflare-rapido' },
+    ]) {
+      m.confirmaciones.length = 0;
+      vi.mocked(m.ops.abrirTunel).mockClear();
+      vi.mocked(m.ops.listarProyectos).mockResolvedValue([
+        { id: 'demo', dominio: 'demo.test', datosReales: true, tunel },
+      ]);
+      const r = await c.callTool({ name: 'abrir_tunel', arguments: { sitioId: 'demo' } });
+      expect(r.isError, JSON.stringify(tunel)).toBe(true);
+      expect(m.confirmaciones, JSON.stringify(tunel)).toHaveLength(0);
+      expect(m.ops.abrirTunel, JSON.stringify(tunel)).not.toHaveBeenCalled();
+    }
+  });
+
   it('abrir_tunel con Tailscale: Serve dice que no sale a internet y Funnel que sí', async () => {
     const m = await montar();
     const c = await conectar(m.url);
@@ -1079,14 +1098,14 @@ describe('ServidorMcp: acciones destructivas', () => {
         modo: 'serve',
       });
     }
-    // Funnel: a todo internet, con datos reales también.
+    // Funnel: a todo internet.
     m.confirmaciones.length = 0;
     vi.mocked(m.ops.abrirTunel).mockClear();
     vi.mocked(m.ops.listarProyectos).mockResolvedValue([
       {
         id: 'demo',
         dominio: 'demo.test',
-        datosReales: true,
+        datosReales: false,
         tunel: { proveedor: 'tailscale', modo: 'funnel' },
       },
     ]);
@@ -1095,7 +1114,6 @@ describe('ServidorMcp: acciones destructivas', () => {
     expect(sol.resumen).toContain('Tailscale Funnel');
     expect(sol.resumen).toContain('todo internet');
     expect(sol.resumen).toContain('Publicar demo.test en internet');
-    expect(sol.resumen).toContain('DATOS REALES');
     m.servidor.responderConfirmacion(sol.id, true);
     await llamada;
     expect(m.ops.abrirTunel).toHaveBeenCalledWith('demo', {

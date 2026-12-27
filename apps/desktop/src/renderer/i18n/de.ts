@@ -390,6 +390,8 @@ export const de: TextosParciales = {
         'Bestätigen Sie die Änderung der hosts-Datei, bevor Sie die Subdomains speichern.',
       'sitios.datos_reales_sin_confirmar':
         'Turning off «real data» for «{nombre}» must be confirmed in WolfCore Dev.',
+      'sitios.datos_reales_borrar_sin_confirmar':
+        'Deleting «{nombre}», which has client data, must be confirmed in WolfCore Dev.',
       'sitios.datos_reales_cancelado': '«Real data» was left enabled for «{nombre}».',
       'sandbox.no_disponible': 'Windows-Sandbox ist auf diesem Computer nicht verfügbar.',
       'sandbox.cambio':

@@ -66,6 +66,10 @@ const TEXTOS = {
     datosRealesQuitarAviso:
       '«{nombre}» tiene datos de clientes. Si desactiva «datos reales», el sitio podrá exponerse a internet o a la red local. ¿Continuar?',
     datosRealesQuitar: 'Desactivar',
+    datosRealesBorrarTitulo: 'Borrar un sitio con datos reales',
+    datosRealesBorrarAviso:
+      '«{nombre}» tiene datos de clientes. Si lo borra, podría recrearse sin esa protección. ¿Borrarlo de todas formas?',
+    datosRealesBorrar: 'Borrar',
     transfBajarTitulo: 'Copiar a este equipo',
     transfMensaje: 'Se copiarán {cantidad} elemento(s) a:\n{destino}',
     transfSobrescribe: 'Ya existen y se sobrescribirán: {lista}',
@@ -178,6 +182,10 @@ const TEXTOS = {
     datosRealesQuitarAviso:
       '«{nombre}» has client data. If you turn off «real data», the site can be exposed to the internet or the local network. Continue?',
     datosRealesQuitar: 'Turn off',
+    datosRealesBorrarTitulo: 'Delete a site with real data',
+    datosRealesBorrarAviso:
+      '«{nombre}» has client data. If you delete it, it could be recreated without that protection. Delete it anyway?',
+    datosRealesBorrar: 'Delete',
     transfBajarTitulo: 'Copy to this computer',
     transfMensaje: '{cantidad} item(s) will be copied to:\n{destino}',
     transfSobrescribe: 'These already exist and will be overwritten: {lista}',
@@ -288,6 +296,10 @@ const TEXTOS = {
     datosRealesQuitarAviso:
       '«{nombre}» tem dados de clientes. Se desativar «dados reais», o site poderá ser exposto à internet ou à rede local. Continuar?',
     datosRealesQuitar: 'Desativar',
+    datosRealesBorrarTitulo: 'Apagar um site com dados reais',
+    datosRealesBorrarAviso:
+      '«{nombre}» tem dados de clientes. Se o apagar, poderia ser recriado sem essa proteção. Apagar mesmo assim?',
+    datosRealesBorrar: 'Apagar',
     transfBajarTitulo: 'Copiar para este computador',
     transfMensaje: 'Serão copiados {cantidad} item(ns) para:\n{destino}',
     transfSobrescribe: 'Já existem e serão substituídos: {lista}',
@@ -399,6 +411,10 @@ const TEXTOS = {
     datosRealesQuitarAviso:
       '« {nombre} » contient des données clients. Si vous désactivez « données réelles », le site pourra être exposé à internet ou au réseau local. Continuer ?',
     datosRealesQuitar: 'Désactiver',
+    datosRealesBorrarTitulo: 'Supprimer un site avec données réelles',
+    datosRealesBorrarAviso:
+      '« {nombre} » contient des données clients. Si vous le supprimez, il pourrait être recréé sans cette protection. Supprimer quand même ?',
+    datosRealesBorrar: 'Supprimer',
     transfBajarTitulo: 'Copier vers cet ordinateur',
     transfMensaje: '{cantidad} élément(s) seront copiés vers :\n{destino}',
     transfSobrescribe: 'Ceux-ci existent déjà et seront écrasés : {lista}',
@@ -527,6 +543,10 @@ const TEXTOS = {
     datosRealesQuitarAviso:
       '«{nombre}» enthält Kundendaten. Wenn Sie «echte Daten» deaktivieren, kann die Site im Internet oder lokalen Netzwerk veröffentlicht werden. Fortfahren?',
     datosRealesQuitar: 'Deaktivieren',
+    datosRealesBorrarTitulo: 'Site mit echten Daten löschen',
+    datosRealesBorrarAviso:
+      '«{nombre}» enthält Kundendaten. Wenn Sie es löschen, könnte es ohne diesen Schutz neu erstellt werden. Trotzdem löschen?',
+    datosRealesBorrar: 'Löschen',
     transfBajarTitulo: 'Auf diesen Computer kopieren',
     transfMensaje: '{cantidad} Element(e) werden kopiert nach:\n{destino}',
     transfSobrescribe: 'Diese sind bereits vorhanden und werden überschrieben: {lista}',
@@ -641,6 +661,10 @@ const TEXTOS = {
     datosRealesQuitarAviso:
       '«{nombre}» contiene dati dei clienti. Se disattivi «dati reali», il sito potrà essere esposto a internet o alla rete locale. Continuare?',
     datosRealesQuitar: 'Disattiva',
+    datosRealesBorrarTitulo: 'Elimina un sito con dati reali',
+    datosRealesBorrarAviso:
+      '«{nombre}» contiene dati dei clienti. Se lo elimini, potrebbe essere ricreato senza quella protezione. Eliminare comunque?',
+    datosRealesBorrar: 'Elimina',
     transfBajarTitulo: 'Copia su questo computer',
     transfMensaje: 'Verranno copiati {cantidad} elemento/i in:\n{destino}',
     transfSobrescribe: 'Esistono già e verranno sovrascritti: {lista}',
@@ -751,6 +775,10 @@ const TEXTOS = {
     datosRealesQuitarAviso:
       '«{nombre}» содержит данные клиентов. Если отключить «реальные данные», сайт можно будет открыть в интернет или локальную сеть. Продолжить?',
     datosRealesQuitar: 'Отключить',
+    datosRealesBorrarTitulo: 'Удалить сайт с реальными данными',
+    datosRealesBorrarAviso:
+      '«{nombre}» содержит данные клиентов. Если удалить, его можно пересоздать без этой защиты. Всё равно удалить?',
+    datosRealesBorrar: 'Удалить',
     transfBajarTitulo: 'Копировать на этот компьютер',
     transfMensaje: 'Будет скопировано элементов: {cantidad} в:\n{destino}',
     transfSobrescribe: 'Уже существуют и будут перезаписаны: {lista}',
@@ -856,6 +884,10 @@ const TEXTOS = {
     datosRealesQuitarAviso:
       '「{nombre}」包含客户数据。如果关闭「真实数据」，该站点可能会暴露到互联网或本地网络。是否继续？',
     datosRealesQuitar: '关闭',
+    datosRealesBorrarTitulo: '删除含真实数据的站点',
+    datosRealesBorrarAviso:
+      '「{nombre}」包含客户数据。如果删除，可能会在没有该保护的情况下重新创建。仍要删除吗？',
+    datosRealesBorrar: '删除',
     transfBajarTitulo: '复制到本机',
     transfMensaje: '将复制 {cantidad} 项到：\n{destino}',
     transfSobrescribe: '以下已存在，将被覆盖：{lista}',
@@ -961,6 +993,10 @@ const TEXTOS = {
     datosRealesQuitarAviso:
       '「{nombre}」には顧客データがあります。「実データ」を無効にすると、サイトをインターネットやローカルネットワークに公開できるようになります。続行しますか？',
     datosRealesQuitar: '無効にする',
+    datosRealesBorrarTitulo: '実データのあるサイトを削除',
+    datosRealesBorrarAviso:
+      '「{nombre}」には顧客データがあります。削除すると、その保護なしで再作成される可能性があります。それでも削除しますか？',
+    datosRealesBorrar: '削除',
     transfBajarTitulo: 'このパソコンにコピー',
     transfMensaje: '{cantidad} 件を次の場所にコピーします:\n{destino}',
     transfSobrescribe: '次はすでに存在し、上書きされます: {lista}',
@@ -1068,6 +1104,10 @@ const TEXTOS = {
     datosRealesQuitarAviso:
       '「{nombre}」에는 고객 데이터가 있습니다. 「실제 데이터」를 끄면 사이트가 인터넷이나 로컬 네트워크에 노출될 수 있습니다. 계속할까요?',
     datosRealesQuitar: '끄기',
+    datosRealesBorrarTitulo: '실제 데이터가 있는 사이트 삭제',
+    datosRealesBorrarAviso:
+      '「{nombre}」에는 고객 데이터가 있습니다. 삭제하면 해당 보호 없이 다시 만들어질 수 있습니다. 그래도 삭제할까요?',
+    datosRealesBorrar: '삭제',
     transfBajarTitulo: '이 컴퓨터로 복사',
     transfMensaje: '{cantidad}개 항목을 다음 위치로 복사합니다:\n{destino}',
     transfSobrescribe: '이미 있어 덮어씁니다: {lista}',
@@ -1174,6 +1214,10 @@ const TEXTOS = {
     datosRealesQuitarAviso:
       '«{nombre}» में ग्राहक डेटा है। «वास्तविक डेटा» बंद करने पर साइट इंटरनेट या लोकल नेटवर्क पर दिख सकती है। जारी रखें?',
     datosRealesQuitar: 'बंद करें',
+    datosRealesBorrarTitulo: 'वास्तविक डेटा वाली साइट हटाएँ',
+    datosRealesBorrarAviso:
+      '«{nombre}» में ग्राहक डेटा है। हटाने पर इसे उस सुरक्षा के बिना फिर से बनाया जा सकता है। फिर भी हटाएँ?',
+    datosRealesBorrar: 'हटाएँ',
     transfBajarTitulo: 'इस कंप्यूटर पर कॉपी करें',
     transfMensaje: '{cantidad} आइटम यहाँ कॉपी होंगे:\n{destino}',
     transfSobrescribe: 'ये पहले से मौजूद हैं और अधिलेखित होंगे: {lista}',
@@ -1281,6 +1325,10 @@ const TEXTOS = {
     datosRealesQuitarAviso:
       '«{nombre}» müşteri verisi içeriyor. «Gerçek veri»yi kapatırsanız site internete veya yerel ağa açılabilir. Devam edilsin mi?',
     datosRealesQuitar: 'Kapat',
+    datosRealesBorrarTitulo: 'Gerçek verili siteyi sil',
+    datosRealesBorrarAviso:
+      '«{nombre}» müşteri verisi içeriyor. Silerseniz bu koruma olmadan yeniden oluşturulabilir. Yine de silinsin mi?',
+    datosRealesBorrar: 'Sil',
     transfBajarTitulo: 'Bu bilgisayara kopyala',
     transfMensaje: '{cantidad} öğe şuraya kopyalanacak:\n{destino}',
     transfSobrescribe: 'Bunlar zaten var ve üzerine yazılacak: {lista}',
@@ -1390,6 +1438,10 @@ const TEXTOS = {
     datosRealesQuitarAviso:
       '«{nombre}» berisi data pelanggan. Jika «data nyata» dimatikan, situs dapat diekspos ke internet atau jaringan lokal. Lanjutkan?',
     datosRealesQuitar: 'Matikan',
+    datosRealesBorrarTitulo: 'Hapus situs dengan data nyata',
+    datosRealesBorrarAviso:
+      '«{nombre}» berisi data pelanggan. Jika dihapus, bisa dibuat ulang tanpa perlindungan itu. Tetap hapus?',
+    datosRealesBorrar: 'Hapus',
     transfBajarTitulo: 'Salin ke komputer ini',
     transfMensaje: '{cantidad} item akan disalin ke:\n{destino}',
     transfSobrescribe: 'Ini sudah ada dan akan ditimpa: {lista}',
@@ -1500,6 +1552,10 @@ const TEXTOS = {
     datosRealesQuitarAviso:
       '«{nombre}» zawiera dane klientów. Po wyłączeniu «danych rzeczywistych» witrynę można udostępnić w internecie lub sieci lokalnej. Kontynuować?',
     datosRealesQuitar: 'Wyłącz',
+    datosRealesBorrarTitulo: 'Usuń witrynę z danymi rzeczywistymi',
+    datosRealesBorrarAviso:
+      '«{nombre}» zawiera dane klientów. Po usunięciu można ją odtworzyć bez tej ochrony. Usunąć mimo to?',
+    datosRealesBorrar: 'Usuń',
     transfBajarTitulo: 'Kopiuj na ten komputer',
     transfMensaje: 'Zostanie skopiowanych elementów: {cantidad} do:\n{destino}',
     transfSobrescribe: 'Już istnieją i zostaną nadpisane: {lista}',
@@ -1608,6 +1664,10 @@ const TEXTOS = {
     datosRealesQuitarAviso:
       '«{nombre}» bevat klantgegevens. Als je «echte gegevens» uitschakelt, kan de site op internet of het lokale netwerk worden getoond. Doorgaan?',
     datosRealesQuitar: 'Uitschakelen',
+    datosRealesBorrarTitulo: 'Site met echte gegevens verwijderen',
+    datosRealesBorrarAviso:
+      '«{nombre}» bevat klantgegevens. Als je het verwijdert, kan het zonder die bescherming opnieuw worden gemaakt. Toch verwijderen?',
+    datosRealesBorrar: 'Verwijderen',
     transfBajarTitulo: 'Naar deze computer kopiëren',
     transfMensaje: 'Er worden {cantidad} item(s) gekopieerd naar:\n{destino}',
     transfSobrescribe: 'Deze bestaan al en worden overschreven: {lista}',
@@ -1715,6 +1775,10 @@ const TEXTOS = {
     datosRealesQuitarAviso:
       '«{nombre}» містить дані клієнтів. Якщо вимкнути «реальні дані», сайт можна буде відкрити в інтернет або локальну мережу. Продовжити?',
     datosRealesQuitar: 'Вимкнути',
+    datosRealesBorrarTitulo: 'Видалити сайт зі справжніми даними',
+    datosRealesBorrarAviso:
+      '«{nombre}» містить дані клієнтів. Після видалення його можна відтворити без цього захисту. Усе одно видалити?',
+    datosRealesBorrar: 'Видалити',
     transfBajarTitulo: 'Копіювати на цей комп’ютер',
     transfMensaje: 'Буде скопійовано елементів: {cantidad} до:\n{destino}',
     transfSobrescribe: 'Вже існують і будуть перезаписані: {lista}',

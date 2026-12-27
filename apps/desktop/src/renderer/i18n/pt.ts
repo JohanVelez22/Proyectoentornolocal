@@ -922,6 +922,8 @@ export const pt: Textos = {
         'Confirme a alteração do arquivo hosts antes de salvar os subdomínios.',
       'sitios.datos_reales_sin_confirmar':
         'Desativar «dados reais» de «{nombre}» exige confirmá-lo no WolfCore Dev.',
+      'sitios.datos_reales_borrar_sin_confirmar':
+        'Apagar «{nombre}», que tem dados de clientes, exige confirmá-lo no WolfCore Dev.',
       'sitios.datos_reales_cancelado': '«Dados reais» ficou ativado em «{nombre}».',
       'sandbox.no_disponible': 'O Windows Sandbox não está disponível neste computador.',
       'sandbox.cambio':

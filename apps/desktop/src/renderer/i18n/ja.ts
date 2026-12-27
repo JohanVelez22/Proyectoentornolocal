@@ -380,6 +380,8 @@ export const ja: TextosParciales = {
         'サブドメインを保存する前に hosts ファイルの変更を確認してください。',
       'sitios.datos_reales_sin_confirmar':
         'Turning off «real data» for «{nombre}» must be confirmed in WolfCore Dev.',
+      'sitios.datos_reales_borrar_sin_confirmar':
+        'Deleting «{nombre}», which has client data, must be confirmed in WolfCore Dev.',
       'sitios.datos_reales_cancelado': '«Real data» was left enabled for «{nombre}».',
       'sandbox.no_disponible': 'このコンピューターでは Windows サンドボックスを利用できません。',
       'sandbox.cambio':

@@ -19,12 +19,19 @@ export function prepararDatosReales(dialogo: {
   fijarConfirmadorDatosReales(async (d: DatosDesactivarDatosReales) => {
     const t = dialogo.textos();
     const win = dialogo.ventana();
+    const borrar = d.accion === 'borrar';
+    const titulo = borrar ? t.datosRealesBorrarTitulo : t.datosRealesQuitarTitulo;
+    const aviso = (borrar ? t.datosRealesBorrarAviso : t.datosRealesQuitarAviso).replace(
+      '{nombre}',
+      d.nombre,
+    );
+    const confirmar = borrar ? t.datosRealesBorrar : t.datosRealesQuitar;
     const opciones: Electron.MessageBoxOptions = {
       type: 'warning',
-      title: t.datosRealesQuitarTitulo,
-      message: t.datosRealesQuitarTitulo,
-      detail: t.datosRealesQuitarAviso.replace('{nombre}', d.nombre),
-      buttons: [t.datosRealesQuitar, t.cancelar],
+      title: titulo,
+      message: titulo,
+      detail: aviso,
+      buttons: [confirmar, t.cancelar],
       defaultId: 1,
       cancelId: 1,
       noLink: true,

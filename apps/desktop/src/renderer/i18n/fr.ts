@@ -963,6 +963,8 @@ export const fr: Textos = {
         'Confirmez la modification du fichier hosts avant d’enregistrer les sous-domaines.',
       'sitios.datos_reales_sin_confirmar':
         'Désactiver « données réelles » pour « {nombre} » doit être confirmé dans WolfCore Dev.',
+      'sitios.datos_reales_borrar_sin_confirmar':
+        'Supprimer « {nombre} », qui contient des données clients, doit être confirmé dans WolfCore Dev.',
       'sitios.datos_reales_cancelado': '« Données réelles » est resté activé pour « {nombre} ».',
       'sandbox.no_disponible': 'Windows Sandbox n’est pas disponible sur cet ordinateur.',
       'sandbox.cambio':

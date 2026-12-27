@@ -18,6 +18,7 @@ import { SERVICIOS_VERSIONES, type ServicioVersiones } from '../catalogo/tablaVe
 import type { Dump, FiltroDumps, ResumenDump } from '../depuracion/receptor';
 import type { ErrorAgrupado, FiltroErrores, ResumenError } from '../depuracion/errores';
 import { enmascararSecretos } from '../patronesSecretos';
+import { puedeExponerse } from '../sitios/exposicion';
 import { rutaComparable } from '../plataforma/sistema';
 
 /**
@@ -910,11 +911,14 @@ export class ServidorMcp {
               : serve
                 ? 'Tailscale Serve (solo los equipos de su tailnet, no internet)'
                 : 'un túnel público de Cloudflare';
-    // Expose abre un inspector en toda la red local: con datos reales ni se pregunta.
-    if (tt['proveedor'] === 'expose' && s['datosReales'] === true) {
+    // Un sitio con datos de clientes NUNCA se expone, por ningún proveedor: ni siquiera se ofrece
+    // la confirmación al asistente (el núcleo lo bloquearía igual, pero así no se presenta un
+    // «confirmar» engañoso). Mismo guard central que la interfaz (sitios/exposicion.ts).
+    if (!puedeExponerse({ datosReales: s['datosReales'] === true })) {
       throw new ErrorWolf(
-        'tuneles.expose_datos_reales',
-        'Expose no se usa con sitios con datos reales: su inspector queda visible en la red local.',
+        'tuneles.datos_reales',
+        `${limpiar(dominio, 200)}: tiene datos de clientes; desactive «datos reales» en su tarjeta para poder exponerlo.`,
+        { dominio: limpiar(dominio, 200) },
       );
     }
     // Lo confirmado queda fijado: el núcleo lo compara con el sitio al abrir (sin TOCTOU).
