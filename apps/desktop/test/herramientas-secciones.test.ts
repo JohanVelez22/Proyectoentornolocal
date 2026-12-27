@@ -87,6 +87,7 @@ describe('Herramientas por secciones (D38a)', () => {
         'wsl',
         'windowsSandbox',
         'edicionWindows',
+        'optimizarWindows',
       ],
     });
   });
