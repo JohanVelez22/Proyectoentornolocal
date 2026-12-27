@@ -10,6 +10,10 @@ Para actualizar, abra **Ajustes → Actualizaciones** o acepte el aviso de versi
 
 - [Conexión remota](#conexión-remota)
 - [Editor de código con IA](#editor-de-código-con-ia)
+- [Túnel VPN con WireGuard](#túnel-vpn-con-wireguard)
+- [Optimizar Windows](#optimizar-windows)
+- [Dominios y subdominios](#dominios-y-subdominios)
+- [Certificados Let's Encrypt](#certificados-lets-encrypt)
 - [Arreglar problemas](#arreglar-problemas)
 - [Diseño y velocidad](#diseño-y-velocidad)
 - [Correcciones](#correcciones)
@@ -34,6 +38,8 @@ Con una conexión SSH abierta, el botón **Archivos** deja subir, bajar, renombr
 
 El escritorio de Windows se ve en la ventana del propio sistema, no dentro de WolfCore Dev. No incluye VNC.
 
+Además, el panel local de **Archivos** abre carpetas de red por su ruta `\\servidor\recurso`. WolfCore Dev **nunca ve ni guarda su contraseña**: quien da el acceso es Windows, que pide las credenciales en su propia ventana la primera vez. Solo se usan las rutas que usted añade a mano y confirma.
+
 ## Editor de código con IA
 
 El editor y la IA quedan **juntos**, como en Cursor o Antigravity: el botón **IA** abre un panel al lado del código. **Editar con IA** sigue como acceso directo para quien solo quiere pedir un cambio.
@@ -49,6 +55,53 @@ Los cambios se revisan en su propia pestaña, en rojo y verde, y nada se escribe
 | ![Cambios propuestos por la IA dentro del editor, oscuro](capturas/editor-con-ia-cambios-oscuro.png) | ![Cambios propuestos por la IA dentro del editor, claro](capturas/editor-con-ia-cambios-claro.png) |
 
 **Con modelos pequeños** acierta mejor los archivos y, si no lo consigue, dice por qué y qué hacer.
+
+## Túnel VPN con WireGuard
+
+Desde **Herramientas → Red → WireGuard** se ven sus túneles VPN, con su estado, sus direcciones y sus pares. Sirve para entrar a una red privada o unir equipos sin exponer nada a internet.
+
+- La **clave privada nunca sale del equipo** ni se muestra: se guarda cifrada y en pantalla aparece enmascarada.
+- Cada túnel se enciende o apaga con un interruptor, y se ve si está activo, inactivo o ausente.
+- Si WireGuard no está instalado, WolfCore Dev lo dice y explica cómo ponerlo.
+
+| Tema oscuro | Tema claro |
+| --- | --- |
+| ![Túneles de WireGuard con su estado, oscuro](capturas/wireguard-oscuro.png) | ![Túneles de WireGuard con su estado, claro](capturas/wireguard-claro.png) |
+
+## Optimizar Windows
+
+**Herramientas → Sistema → Optimizar Windows** reúne ajustes de privacidad, apariencia, servicios y energía en una sola lista, cada uno explicado. Todo es **reversible** y **nada se aplica sin que usted lo confirme**.
+
+- Antes de tocar nada, crea un **punto de restauración** en su propia ventana de permiso; si no se puede, dice por qué y le deja decidir.
+- Los cambios se aplican en otra ventana de permiso, aparte de la del punto de restauración.
+- «Alto rendimiento» solo viene marcado de antemano si el portátil está enchufado.
+
+| Tema oscuro | Tema claro |
+| --- | --- |
+| ![Lista de optimizaciones reversibles, oscuro](capturas/optimizar-oscuro.png) | ![Lista de optimizaciones reversibles, claro](capturas/optimizar-claro.png) |
+
+## Dominios y subdominios
+
+En el detalle de un proyecto, el apartado **Dominios** reúne el dominio local, los subdominios comodín y los accesos a certificados y túneles.
+
+- El dominio local (por ejemplo `tienda-demo.test`) resuelve en `127.0.0.1` en su equipo, con HTTPS de la autoridad local; no sale del equipo.
+- Los **subdominios comodín** `*.dominio` se configuran ahí mismo, para APIs, paneles o versiones.
+- Desde ahí se salta a **Certificados HTTPS** o a **Compartir en internet** con un túnel.
+
+| Tema oscuro | Tema claro |
+| --- | --- |
+| ![Dominio local y subdominios del proyecto, oscuro](capturas/dominios-oscuro.png) | ![Dominio local y subdominios del proyecto, claro](capturas/dominios-claro.png) |
+
+## Certificados Let's Encrypt
+
+En **Certificados** puede pedir un certificado real de Let's Encrypt para un dominio de internet propio, por el camino manual, **sin dar las claves de su proveedor de DNS**. La clave privada se guarda en su equipo y nunca sale de él.
+
+- Un **entorno de pruebas** para ensayar sin límites antes del certificado definitivo.
+- Los certificados guardados avisan de su vencimiento con claridad: **«vence pronto»** en rojo cuando quedan pocos días, **«conviene renovar»** en ámbar, y los días restantes en verde cuando van sobrados.
+
+| Tema oscuro | Tema claro |
+| --- | --- |
+| ![Certificados Let's Encrypt con el aviso de vencimiento, oscuro](capturas/lets-encrypt-oscuro.png) | ![Certificados Let's Encrypt con el aviso de vencimiento, claro](capturas/lets-encrypt-claro.png) |
 
 ## Arreglar problemas
 
