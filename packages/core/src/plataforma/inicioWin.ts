@@ -154,7 +154,7 @@ export interface OpInicio {
  * solo se permite dentro de StartupApproved (garantizado por la clave de `CLAVE_ESTADO_INICIO`).
  */
 export function opInicioValida(op: OpInicio): boolean {
-  if (!(op.ubicacion in CLAVE_ESTADO_INICIO)) return false;
+  if (!Object.hasOwn(CLAVE_ESTADO_INICIO, op.ubicacion)) return false; // `in` recorre el prototipo
   if (!nombreInicioValido(op.nombre)) return false;
   if (op.accion === 'borrar') return op.hex === undefined;
   return op.accion === 'fijar' && esBinarioInicioValido(op.hex);

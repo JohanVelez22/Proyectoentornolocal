@@ -118,7 +118,7 @@ export class ServicioInicio {
         continue;
       }
       // Guarda el previo ORIGINAL (si el id ya estaba, no se pisa).
-      if (!(id in entradas)) {
+      if (!Object.hasOwn(entradas, id)) {
         const previo = previoValido(await this.d.leerEstadoInicio(e.ubicacion, e.nombre));
         entradas[id] = { ubicacion: e.ubicacion, nombre: e.nombre, previo };
       }

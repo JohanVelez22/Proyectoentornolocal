@@ -160,6 +160,23 @@ describe('inicioWin — opInicioValida (backstop del escritor)', () => {
     ).toBe(false); // 13 bytes
   });
 
+  it('una clave del prototipo como ubicación (toString, __proto__) se rechaza', () => {
+    expect(
+      opInicioValida({
+        ubicacion: 'toString' as never,
+        nombre: 'A',
+        accion: 'fijar',
+        hex: BIN_HABILITAR,
+      }),
+    ).toBe(false);
+    expect(opInicioValida({ ubicacion: '__proto__' as never, nombre: 'A', accion: 'borrar' })).toBe(
+      false,
+    );
+    expect(
+      opInicioValida({ ubicacion: 'constructor' as never, nombre: 'A', accion: 'borrar' }),
+    ).toBe(false);
+  });
+
   it('las claves de estado son exactamente las de StartupApproved', () => {
     expect(CLAVE_ESTADO_INICIO['hkcu-run']).toMatch(/\\StartupApproved\\Run$/);
     expect(CLAVE_ESTADO_INICIO['hkcu-carpeta']).toMatch(/\\StartupApproved\\StartupFolder$/);

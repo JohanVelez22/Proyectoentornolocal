@@ -1169,7 +1169,7 @@ export class ServicioOptimizacion {
       for (const [idPrevio, g] of Object.entries(anterior.ajustes)) fusion.ajustes[idPrevio] = g;
     }
     for (const [idNuevo, g] of Object.entries(estado.ajustes)) {
-      if (!(idNuevo in fusion.ajustes)) fusion.ajustes[idNuevo] = g;
+      if (!Object.hasOwn(fusion.ajustes, idNuevo)) fusion.ajustes[idNuevo] = g; // `in` recorre el prototipo
     }
     await this.d.guardarEstado(fusion);
 
