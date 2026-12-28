@@ -205,10 +205,14 @@ export class UnionGit {
   private async ramasRemotasVivas(raiz: string): Promise<string[]> {
     const r = await this.g.correr(raiz, ['branch', '--remotes', '--format=%(refname:short)']);
     if (r.codigo !== 0) return [];
-    return r.stdout
-      .split(/\r?\n/)
-      .map((l) => l.trim())
-      .filter((l) => l && !l.endsWith('/HEAD'));
+    return (
+      r.stdout
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        // Solo «remoto/rama»: fuera el puntero `origin/HEAD` (que `refname:short` deja en «origin»
+        // suelto, sin barra) y cualquier línea con flecha «origin/HEAD -> origin/main».
+        .filter((l) => l.includes('/') && !l.endsWith('/HEAD') && !l.includes(' -> '))
+    );
   }
 
   /**

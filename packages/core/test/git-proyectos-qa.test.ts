@@ -134,9 +134,12 @@ describe.skipIf(!hayGit)('QA Git en Proyectos (1.0.2)', () => {
       await real(dir, 'switch', 'main');
       await real(dir, 'branch', '-D', 'novedad');
       await real(dir, 'fetch', 'origin');
+      // `origin/HEAD` (que `refname:short` deja como «origin» suelto) no debe colarse como rama.
+      await real(dir, 'remote', 'set-head', 'origin', '-a');
       const g = await confiado().grafo(dir);
       expect(g.ramasRemotas).toContain('origin/novedad');
       expect(g.ramasRemotas).not.toContain('origin/main');
+      expect(g.ramasRemotas.every((n) => n.includes('/'))).toBe(true);
       expect(g.ramas.map((r) => r.nombre)).not.toContain('novedad');
     },
     PLAZO,

@@ -211,7 +211,8 @@ export function interpretarRamasRemotas(salida: string, locales: Iterable<string
   const res: string[] = [];
   for (const l of salida.split(/\r?\n/)) {
     const nombre = l.trim();
-    if (!nombre || !nombre.includes('/') || nombre.endsWith('/HEAD')) continue;
+    if (!nombre || !nombre.includes('/') || nombre.endsWith('/HEAD') || nombre.includes(' -> '))
+      continue;
     const corta = nombre.slice(nombre.indexOf('/') + 1);
     if (!corta || hayLocal.has(corta) || vistas.has(nombre)) continue;
     vistas.add(nombre);
