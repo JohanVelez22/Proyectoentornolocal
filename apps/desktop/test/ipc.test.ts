@@ -2028,6 +2028,11 @@ describe('registrarIpc', () => {
         'archivosRed.conectar',
         'terminalRemota.copiarARemoto',
         'terminalRemota.copiarALocal',
+        // P8 D3a: gestor de «Programas de inicio» (StartupApproved).
+        'inicio.listar',
+        'inicio.aplicar',
+        'inicio.deshacer',
+        'inicio.pendiente',
       ].sort(),
     );
   });
