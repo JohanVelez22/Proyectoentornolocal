@@ -194,6 +194,33 @@ export const r29Zh: TextosR29 = {
     nombre: '启动项',
     descripcion: '可逆地禁用在您账户下随 Windows 启动的程序。',
   },
+  apps: {
+    titulo: 'Windows 应用',
+    intro:
+      '从您的账户卸载不使用的 Microsoft Store 应用（例如 Copilot）。仅影响您的用户，无需管理员。注意：无法撤销；若要恢复，请从 Microsoft Store 重新安装。',
+    guiaTitulo: '工作原理与不会改动的内容',
+    guia1: '勾选要移除的应用，然后点击「卸载」。初始全部未勾选。',
+    guia2: '仅影响您的用户（而非整台电脑），且不需要管理员。',
+    guia3:
+      '只提供已知的 Microsoft Store 应用。绝不包括商店本身、浏览器、系统组件，或 Windows 标记为不可移除的内容。',
+    guia4: '没有自动撤销：若要恢复某个应用，请从 Microsoft Store 重新安装（已知时会提供链接）。',
+    guia5: '绝不使用「-AllUsers」或 DISM，也不触碰系统包或安全设置：只移除您账户中的副本。',
+    cargando: '正在读取已安装的应用…',
+    vacio: '您的账户中未安装列表中的任何应用。',
+    desinstalar: '卸载',
+    recargar: '刷新',
+    reinstalar: '从 Microsoft Store 重新安装',
+    buscarTienda: '在 Microsoft Store 中查找',
+    hechoOk: '应用已卸载。',
+    fallidasNota: '部分应用无法卸载。',
+    aislado: '在隔离环境中，应用为只读。',
+    error: '无法完成操作。',
+    ningunaSel: '请至少勾选一个应用。',
+  },
+  fichaApps: {
+    nombre: 'Windows 应用',
+    descripcion: '从您的账户卸载不使用的 Store 应用，例如 Copilot。',
+  },
   ficha: {
     nombre: '优化 Windows',
     descripcion: '可撤销的隐私、性能和服务设置，支持“撤销”。',

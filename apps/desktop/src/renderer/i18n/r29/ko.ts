@@ -214,6 +214,35 @@ export const r29Ko: TextosR29 = {
     descripcion:
       '사용자 계정에서 Windows와 함께 시작되는 항목을 되돌릴 수 있게 사용 안 함으로 설정합니다.',
   },
+  apps: {
+    titulo: 'Windows 앱',
+    intro:
+      '사용하지 않는 Microsoft Store 앱(예: Copilot)을 내 계정에서 제거합니다. 사용자 계정에만 적용되며 관리자 권한이 필요 없습니다. 주의: 실행 취소가 없습니다. 복원하려면 Microsoft Store에서 다시 설치하세요.',
+    guiaTitulo: '작동 방식과 건드리지 않는 것',
+    guia1: '제거할 앱을 선택하고 「제거」를 누르세요. 처음에는 모두 선택 해제되어 있습니다.',
+    guia2: '내 사용자 계정에만 적용되며(전체 PC가 아님) 관리자 권한이 필요 없습니다.',
+    guia3:
+      '알려진 Microsoft Store 앱만 제공합니다. 스토어 자체, 브라우저, 시스템 구성 요소, Windows가 제거 불가로 표시한 항목은 포함되지 않습니다.',
+    guia4:
+      '자동 실행 취소가 없습니다. 앱을 되돌리려면 Microsoft Store에서 다시 설치하세요(알려진 경우 링크 제공).',
+    guia5:
+      '「-AllUsers」나 DISM을 전혀 사용하지 않으며 시스템 패키지나 보안을 건드리지 않습니다. 내 계정의 복사본만 제거합니다.',
+    cargando: '설치된 앱을 읽는 중…',
+    vacio: '목록의 앱이 내 계정에 설치되어 있지 않습니다.',
+    desinstalar: '제거',
+    recargar: '새로 고침',
+    reinstalar: 'Microsoft Store에서 다시 설치',
+    buscarTienda: 'Microsoft Store에서 찾기',
+    hechoOk: '앱을 제거했습니다.',
+    fallidasNota: '일부는 제거하지 못했습니다.',
+    aislado: '격리 환경에서는 앱이 읽기 전용입니다.',
+    error: '작업을 완료할 수 없습니다.',
+    ningunaSel: '앱을 하나 이상 선택하세요.',
+  },
+  fichaApps: {
+    nombre: 'Windows 앱',
+    descripcion: '사용하지 않는 Store 앱(예: Copilot)을 계정에서 제거합니다.',
+  },
   ficha: {
     nombre: 'Windows 최적화',
     descripcion: '“실행 취소”를 지원하는, 되돌릴 수 있는 개인 정보·성능·서비스 설정입니다.',

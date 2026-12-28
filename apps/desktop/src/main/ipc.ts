@@ -6,6 +6,7 @@ import { GUIAS_EXPORTABLES, MAX_MARKDOWN_GUIA, type PedidoExportarGuia } from '.
 import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import {
+  APPS_DESINSTALABLES,
   CATEGORIAS_LIMPIEZA,
   type CategoriaLimpieza,
   esTipoScript,
@@ -488,6 +489,30 @@ function categoriasLimpieza(v: unknown): CategoriaLimpieza[] {
     if (!res.includes(c as CategoriaLimpieza)) res.push(c as CategoriaLimpieza);
   }
   return res;
+}
+
+const IDS_APPS = new Set<string>(APPS_DESINSTALABLES.map((a) => a.id));
+
+/**
+ * Ids de apps a desinstalar (Bloque F): LISTA CERRADA (`APPS_DESINSTALABLES`), como máximo 50, sin
+ * duplicados. Cualquier id fuera del enum rechaza el LOTE entero (defensa en profundidad; el núcleo
+ * revalida y vuelve a aplicar las exclusiones).
+ */
+function idsApps(v: unknown): string[] {
+  const lista = listaTextos(v, 50, 80, 'apps');
+  const res: string[] = [];
+  for (const id of lista) {
+    if (!IDS_APPS.has(id)) throw new ErrorWolf('apps.id_invalido', 'App desconocida.');
+    if (!res.includes(id)) res.push(id);
+  }
+  return res;
+}
+
+/** Un id de app de la lista cerrada (para abrir su ficha en la Store). */
+function idApp(v: unknown): string {
+  const id = textoAcotado(v, 1, 80, 'app');
+  if (!IDS_APPS.has(id)) throw new ErrorWolf('apps.id_invalido', 'App desconocida.');
+  return id;
 }
 
 /** Lista de textos acotados (p. ej. direcciones CIDR o DNS de un túnel); el núcleo revalida a fondo. */
@@ -1028,6 +1053,11 @@ export interface VentanaRevision {
 export type SistemaPrincipal = Omit<ApiSistema, 'mostrarEnCarpeta'> & {
   /** Diálogo nativo antes de subir un archivo a VirusTotal (solo del proceso principal). */
   confirmarSubidaVirusTotal?(nombre: string): Promise<boolean>;
+  /**
+   * Abre la ficha de una app en Microsoft Store (Bloque F). La URL la ARMA el proceso principal a
+   * partir del id (nunca se acepta una URL del renderer); sin enlace verificado no hace nada.
+   */
+  abrirTiendaApps?(id: string): Promise<void>;
 };
 
 type Contexto = SistemaPrincipal & {
@@ -5133,6 +5163,15 @@ const TABLA: Record<RutaIpc, Manejador> = {
     n.limpiarDisco(categoriasLimpieza(categorias), confirmado(confirmacion)),
   'limpiezaDisco.cancelar': async (n) => n.cancelarLimpieza(),
   'limpiezaDisco.abrirRegistros': async (n, s) => s.abrirCarpeta(await n.carpetaRegistroLimpieza()),
+  // ---- Aplicaciones de Windows (F): apps de la Store del usuario; desinstala con confirmación ----
+  // Los NOMBRES del diálogo nativo salen de main/textos.ts (por id), nunca del renderer.
+  'appsWindows.listar': (n) => n.listarAppsWindows(),
+  'appsWindows.desinstalar': (n, _s, ids, confirmacion) =>
+    n.desinstalarAppsWindows(idsApps(ids), confirmado(confirmacion)),
+  // El renderer solo manda el id; la URL de la Store la arma el proceso principal (idApp lo valida).
+  'appsWindows.abrirTienda': async (_n, s, id) => {
+    await s.abrirTiendaApps?.(idApp(id));
+  },
   // ---- Editor de código (D43): la ruta sale de un diálogo; guardar exige confirmado === true ----
   // Su propio diálogo: la ruta queda registrada con el propósito 'editor' (nada más la abre). D44
   // registra así los resultados de Buscar: lo hace este proceso, nunca la ventana.

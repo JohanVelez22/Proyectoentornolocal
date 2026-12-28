@@ -1205,6 +1205,8 @@ export const en: Textos = {
       'disco.sin_analisis': 'Analyze again before cleaning: the analysis expired or is missing.',
       'disco.ocupada': 'An analysis or cleanup is already running.',
       'disco.sin_registro': 'The cleanup log could not be created; nothing was deleted.',
+      'apps.sin_confirmar': 'Confirm the uninstall in the dialog before continuing.',
+      'apps.id_invalido': 'That app is not on the list of apps that can be uninstalled.',
       'editor.sin_confirmar': 'Confirm the save before continuing.',
       'editor.confirmacion_reforzada':
         'This file looks like it holds secrets or belongs to a site with real data: confirm with the extra check to save it.',
@@ -6145,6 +6147,7 @@ export const en: Textos = {
       wireguard: r28En.ficha,
       optimizarWindows: r29En.ficha,
       inicioWindows: r29En.fichaInicio,
+      appsWindows: r29En.fichaApps,
       cripto: {
         nombre: 'Crypto',
         descripcion: 'Hash, base64, URL, UUID, passwords and JWT.',
@@ -6285,6 +6288,7 @@ export const en: Textos = {
       guiaGit: 'Git',
       optimizarWindows: 'Settings',
       inicioWindows: 'Startup programs',
+      appsWindows: 'Windows apps',
     },
     grabar: {
       ayuda:

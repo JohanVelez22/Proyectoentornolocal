@@ -778,6 +778,8 @@ export const jaExtra: TextosParciales = {
         'クリーンアップの前にもう一度分析してください。分析の期限が切れたか、見つかりません。',
       'disco.ocupada': '分析またはクリーンアップがすでに実行中です。',
       'disco.sin_registro': 'クリーンアップのログを作成できなかったため、何も削除していません。',
+      'apps.sin_confirmar': '続行する前に、ダイアログでアンインストールを確認してください。',
+      'apps.id_invalido': 'そのアプリはアンインストールできるアプリの一覧にありません。',
       'editor.sin_confirmar': '続行する前に保存を確認してください。',
       'editor.confirmacion_reforzada':
         'このファイルはシークレットを含んでいるか、実データを持つサイトのものです。追加の確認を行って保存してください。',
@@ -3138,6 +3140,7 @@ export const jaExtra: TextosParciales = {
       guiaGit: 'Git',
       optimizarWindows: '設定',
       inicioWindows: 'スタートアップ',
+      appsWindows: 'Windows アプリ',
     },
     grabar: {
       ayuda:

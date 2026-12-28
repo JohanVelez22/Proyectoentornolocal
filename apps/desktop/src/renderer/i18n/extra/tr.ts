@@ -742,6 +742,8 @@ export const trExtra: TextosParciales = {
         'Temizlemeden önce yeniden çözümleyin: çözümlemenin süresi dolmuş veya yok.',
       'disco.ocupada': 'Bir çözümleme veya temizlik zaten çalışıyor.',
       'disco.sin_registro': 'Temizlik günlüğü oluşturulamadı; hiçbir şey silinmedi.',
+      'apps.sin_confirmar': 'Devam etmeden önce iletişim kutusunda kaldırmayı onaylayın.',
+      'apps.id_invalido': 'Bu uygulama, kaldırılabilecek uygulamalar listesinde yok.',
       'editor.sin_confirmar': 'Devam etmeden önce kaydetmeyi onaylayın.',
       'editor.confirmacion_reforzada':
         'Bu dosya gizli bilgiler içeriyor veya gerçek veri içeren bir siteye ait gibi görünüyor: kaydetmek için ek denetimle onaylayın.',
@@ -3092,6 +3094,7 @@ export const trExtra: TextosParciales = {
       guiaGit: 'Git',
       optimizarWindows: 'Ayarlar',
       inicioWindows: 'Başlangıç programları',
+      appsWindows: 'Windows uygulamaları',
     },
     grabar: {
       ayuda:

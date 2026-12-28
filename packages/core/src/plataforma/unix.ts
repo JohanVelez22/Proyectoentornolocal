@@ -97,6 +97,7 @@ import type {
   ServicioSistema,
   TerminalDisponible,
   UnidadDisco,
+  AppxInstalada,
 } from './tipos';
 import { permisoAceptado, type MotivoPermiso } from './permisoAdmin';
 import { ENTORNO_REAL, type EntornoVirtualizado } from './virtualizacionWin';
@@ -911,6 +912,14 @@ export abstract class PlataformaUnix implements PlataformaCompleta {
   }
 
   async vaciarPapelera(): Promise<boolean> {
+    return false;
+  }
+
+  async listarAppx(): Promise<AppxInstalada[]> {
+    return [];
+  }
+
+  async desinstalarAppx(): Promise<boolean> {
     return false;
   }
 

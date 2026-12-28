@@ -24,6 +24,7 @@ import {
   ejecutorPorDefecto,
   ErrorWolf,
   Nucleo,
+  productIdTienda,
   puertoLibreAhora,
   rutaBasePorDefecto,
   rutaCsc,
@@ -114,6 +115,7 @@ import { prepararWireguard } from './wireguardElectron';
 import { prepararOptimizar } from './optimizarElectron';
 import { prepararInicio } from './inicioElectron';
 import { prepararLimpieza } from './limpiezaElectron';
+import { prepararDesinstalarApps } from './desinstalarAppsElectron';
 import { prepararTransferencias } from './transferenciasElectron';
 import { prepararRecursosRed } from './recursosRedElectron';
 import { prepararDatosReales } from './datosRealesElectron';
@@ -228,6 +230,17 @@ const sistema: SistemaPrincipal = {
       return;
     }
     await shell.openExternal(segura);
+  },
+  async abrirTiendaApps(id) {
+    // El renderer solo manda el id. La URL la arma aquí el proceso principal a partir del Store id
+    // (literal fijo verificado de la lista cerrada), validado por su patrón; nunca se acepta una URL
+    // completa. Sin id verificado no hay enlace (la ventana muestra «búsquela en Microsoft Store»).
+    const pid = productIdTienda(id);
+    if (pid === null) return;
+    const url = `ms-windows-store://pdp/?productid=${pid}`;
+    // Barrera final: el esquema debe ser EXACTAMENTE el de la Store (no http, file, etc.).
+    if (!url.startsWith('ms-windows-store:')) return;
+    await shell.openExternal(url);
   },
   abrirGrabadora: () => abrirGrabadora(process.platform, (uri) => shell.openExternal(uri)),
   abrirActivacionWindows: () =>
@@ -1224,6 +1237,10 @@ if (errorCarpetaDatos !== null) {
       ventana: () => ventana,
     });
     prepararLimpieza(n, {
+      textos: () => textosMain(idioma),
+      ventana: () => ventana,
+    });
+    prepararDesinstalarApps(n, {
       textos: () => textosMain(idioma),
       ventana: () => ventana,
     });

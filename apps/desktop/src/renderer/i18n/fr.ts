@@ -1278,6 +1278,10 @@ export const fr: Textos = {
       'disco.sin_analisis': 'Analysez de nouveau avant de nettoyer : l’analyse a expiré ou manque.',
       'disco.ocupada': 'Une analyse ou un nettoyage est déjà en cours.',
       'disco.sin_registro': 'Le journal du nettoyage n’a pas pu être créé ; rien n’a été supprimé.',
+      'apps.sin_confirmar':
+        'Confirmez la désinstallation dans la boîte de dialogue avant de continuer.',
+      'apps.id_invalido':
+        'Cette application ne figure pas dans la liste de celles qui peuvent être désinstallées.',
       'editor.sin_confirmar': 'Confirmez l’enregistrement avant de continuer.',
       'editor.confirmacion_reforzada':
         'Ce fichier semble contenir des secrets ou appartient à un site avec des données réelles : confirmez avec la vérification renforcée pour l’enregistrer.',
@@ -6356,6 +6360,7 @@ export const fr: Textos = {
       wireguard: r28Fr.ficha,
       optimizarWindows: r29Fr.ficha,
       inicioWindows: r29Fr.fichaInicio,
+      appsWindows: r29Fr.fichaApps,
       cripto: {
         nombre: 'Crypto',
         descripcion: 'Hash, base64, URL, UUID, mots de passe et JWT.',
@@ -6505,6 +6510,7 @@ export const fr: Textos = {
       guiaGit: 'Git',
       optimizarWindows: 'Réglages',
       inicioWindows: 'Programmes au démarrage',
+      appsWindows: 'Applications Windows',
     },
     grabar: {
       ayuda:

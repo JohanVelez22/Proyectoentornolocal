@@ -229,6 +229,38 @@ export const r29Fr: TextosR29 = {
     aislado: 'Dans l’environnement isolé, les programmes au démarrage sont en lecture seule.',
     error: 'L’opération n’a pas pu être terminée.',
   },
+  apps: {
+    titulo: 'Applications Windows',
+    intro:
+      'Désinstallez de VOTRE compte les applications du Microsoft Store dont vous ne voulez plus (comme Copilot). Cela ne concerne que votre utilisateur et ne demande pas d’administrateur. Attention : aucune annulation ; pour les récupérer, réinstallez-les depuis le Microsoft Store.',
+    guiaTitulo: 'Fonctionnement et ce qui n’est PAS modifié',
+    guia1:
+      'Cochez les applications à supprimer et cliquez sur « Désinstaller ». Tout commence décoché.',
+    guia2:
+      'Cela ne concerne que VOTRE utilisateur (pas tout le poste) et ne demande PAS d’administrateur.',
+    guia3:
+      'Seules des applications connues du Microsoft Store sont proposées. Jamais le Store lui-même, le navigateur, les composants système ni ce que Windows marque comme non supprimable.',
+    guia4:
+      'Aucune annulation automatique : pour récupérer une application, réinstallez-la depuis le Microsoft Store (un lien est proposé si connu).',
+    guia5:
+      'Elle n’utilise JAMAIS « -AllUsers » ni DISM, et ne touche ni les paquets système ni la sécurité : seule la copie de votre compte est supprimée.',
+    cargando: 'Lecture des applications installées…',
+    vacio: 'Aucune application de la liste n’est installée dans votre compte.',
+    desinstalar: 'Désinstaller',
+    recargar: 'Actualiser',
+    reinstalar: 'Réinstaller depuis le Microsoft Store',
+    buscarTienda: 'Cherchez-la dans le Microsoft Store',
+    hechoOk: 'Applications désinstallées.',
+    fallidasNota: 'Certaines n’ont pas pu être désinstallées.',
+    aislado: 'Dans l’environnement isolé, les applications sont en lecture seule.',
+    error: 'Impossible de terminer l’opération.',
+    ningunaSel: 'Cochez au moins une application.',
+  },
+  fichaApps: {
+    nombre: 'Applications Windows',
+    descripcion:
+      'Désinstallez de votre compte des applications du Store inutilisées, comme Copilot.',
+  },
   ficha: {
     nombre: 'Optimiser Windows',
     descripcion:

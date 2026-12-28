@@ -431,6 +431,9 @@ export const PARAMETROS_ERROR = {
   'disco.sin_analisis': [],
   'disco.ocupada': [],
   'disco.sin_registro': [],
+  // desinstalar apps de la Store (F)
+  'apps.sin_confirmar': [],
+  'apps.id_invalido': [],
   // editor de código (D43)
   'editor.sin_confirmar': [],
   'editor.confirmacion_reforzada': ['riesgos'],

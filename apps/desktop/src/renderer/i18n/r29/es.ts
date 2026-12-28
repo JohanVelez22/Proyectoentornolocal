@@ -219,6 +219,32 @@ export const r29Es = {
     aislado: 'En el entorno aislado, los programas de inicio son de solo lectura.',
     error: 'No se pudo completar la operación.',
   },
+  apps: {
+    titulo: 'Aplicaciones de Windows',
+    intro:
+      'Desinstale de SU cuenta aplicaciones de la Microsoft Store que no use (como Copilot). Solo afecta a su usuario y no pide administrador. OJO: no hay «Deshacer»; para recuperarlas se reinstalan desde Microsoft Store.',
+    guiaTitulo: 'Cómo funciona y qué NO toca',
+    guia1:
+      'Marque las aplicaciones que quiera quitar y pulse «Desinstalar». Todo empieza sin marcar.',
+    guia2: 'Solo afecta a SU usuario (no a todo el equipo) y NO pide permiso de administrador.',
+    guia3:
+      'Solo se ofrecen aplicaciones conocidas de la Microsoft Store. Nunca la propia Tienda, el navegador, los componentes del sistema ni nada que Windows marque como no quitable.',
+    guia4:
+      'NO hay «Deshacer» automático: para recuperar una aplicación, reinstálela desde Microsoft Store (hay un enlace cuando se conoce).',
+    guia5:
+      'NUNCA usa «-AllUsers», DISM ni toca paquetes del sistema ni la seguridad: solo quita la copia de su cuenta.',
+    cargando: 'Leyendo las aplicaciones instaladas…',
+    vacio: 'No hay aplicaciones de la lista instaladas en su cuenta.',
+    desinstalar: 'Desinstalar',
+    recargar: 'Actualizar',
+    reinstalar: 'Reinstalar desde Microsoft Store',
+    buscarTienda: 'Búsquela en Microsoft Store',
+    hechoOk: 'Aplicaciones desinstaladas.',
+    fallidasNota: 'Algunas no se pudieron desinstalar.',
+    aislado: 'En el entorno aislado, las aplicaciones son de solo lectura.',
+    error: 'No se pudo completar la operación.',
+    ningunaSel: 'Marque al menos una aplicación.',
+  },
   ficha: {
     nombre: 'Optimizar Windows',
     descripcion: 'Ajustes reversibles de privacidad, rendimiento y servicios, con «Deshacer».',
@@ -226,6 +252,10 @@ export const r29Es = {
   fichaInicio: {
     nombre: 'Programas de inicio',
     descripcion: 'Deshabilite lo que arranca con Windows en su cuenta, de forma reversible.',
+  },
+  fichaApps: {
+    nombre: 'Aplicaciones de Windows',
+    descripcion: 'Desinstale de su cuenta apps de la Store que no use, como Copilot.',
   },
 };
 

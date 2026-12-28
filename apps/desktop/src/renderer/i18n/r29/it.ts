@@ -227,6 +227,36 @@ export const r29It: TextosR29 = {
     nombre: 'Programmi all’avvio',
     descripcion: 'Disattiva ciò che si avvia con Windows nel suo account, in modo reversibile.',
   },
+  apps: {
+    titulo: 'App di Windows',
+    intro:
+      'Disinstalli dal SUO account le app di Microsoft Store che non usa (come Copilot). Riguarda solo il suo utente e non richiede l’amministratore. Attenzione: non c’è annulla; per recuperarle, le reinstalli da Microsoft Store.',
+    guiaTitulo: 'Come funziona e cosa NON tocca',
+    guia1:
+      'Spunti le app che vuole rimuovere e prema «Disinstalla». All’inizio è tutto deselezionato.',
+    guia2: 'Riguarda solo il SUO utente (non tutto il computer) e NON richiede l’amministratore.',
+    guia3:
+      'Vengono offerte solo app note di Microsoft Store. Mai lo Store stesso, il browser, i componenti di sistema o ciò che Windows segna come non rimovibile.',
+    guia4:
+      'NON c’è un annulla automatico: per recuperare un’app, la reinstalli da Microsoft Store (c’è un link quando è noto).',
+    guia5:
+      'Non usa MAI «-AllUsers» né DISM e non tocca i pacchetti di sistema né la sicurezza: rimuove solo la copia del suo account.',
+    cargando: 'Lettura delle app installate…',
+    vacio: 'Nessuna delle app dell’elenco è installata nel suo account.',
+    desinstalar: 'Disinstalla',
+    recargar: 'Aggiorna',
+    reinstalar: 'Reinstalla da Microsoft Store',
+    buscarTienda: 'La cerchi in Microsoft Store',
+    hechoOk: 'App disinstallate.',
+    fallidasNota: 'Alcune non è stato possibile disinstallarle.',
+    aislado: 'Nell’ambiente isolato, le app sono di sola lettura.',
+    error: 'Impossibile completare l’operazione.',
+    ningunaSel: 'Spunti almeno un’app.',
+  },
+  fichaApps: {
+    nombre: 'App di Windows',
+    descripcion: 'Disinstalli dal suo account le app dello Store che non usa, come Copilot.',
+  },
   ficha: {
     nombre: 'Ottimizza Windows',
     descripcion: 'Impostazioni reversibili di privacy, prestazioni e servizi, con «Annulla».',

@@ -224,6 +224,36 @@ export const r29Pt: TextosR29 = {
     aislado: 'No ambiente isolado, os programas de arranque são só de leitura.',
     error: 'Não foi possível concluir a operação.',
   },
+  apps: {
+    titulo: 'Aplicativos do Windows',
+    intro:
+      'Desinstale da SUA conta aplicativos da Microsoft Store que não use (como o Copilot). Afeta apenas o seu usuário e não pede administrador. Atenção: não há desfazer; para recuperá-los, reinstale na Microsoft Store.',
+    guiaTitulo: 'Como funciona e o que NÃO toca',
+    guia1:
+      'Marque os aplicativos que quer remover e clique em «Desinstalar». Tudo começa desmarcado.',
+    guia2: 'Afeta apenas o SEU usuário (não o computador todo) e NÃO pede administrador.',
+    guia3:
+      'Só são oferecidos aplicativos conhecidos da Microsoft Store. Nunca a própria Loja, o navegador, os componentes do sistema nem nada que o Windows marque como não removível.',
+    guia4:
+      'NÃO há desfazer automático: para recuperar um aplicativo, reinstale-o na Microsoft Store (há um link quando é conhecido).',
+    guia5:
+      'NUNCA usa «-AllUsers» nem DISM, e nunca toca pacotes do sistema nem a segurança: só remove a cópia da sua conta.',
+    cargando: 'Lendo os aplicativos instalados…',
+    vacio: 'Nenhum dos aplicativos da lista está instalado na sua conta.',
+    desinstalar: 'Desinstalar',
+    recargar: 'Atualizar',
+    reinstalar: 'Reinstalar na Microsoft Store',
+    buscarTienda: 'Procure-o na Microsoft Store',
+    hechoOk: 'Aplicativos desinstalados.',
+    fallidasNota: 'Alguns não puderam ser desinstalados.',
+    aislado: 'No ambiente isolado, os aplicativos são somente leitura.',
+    error: 'Não foi possível concluir a operação.',
+    ningunaSel: 'Marque pelo menos um aplicativo.',
+  },
+  fichaApps: {
+    nombre: 'Aplicativos do Windows',
+    descripcion: 'Desinstale da sua conta aplicativos da Store que não use, como o Copilot.',
+  },
   ficha: {
     nombre: 'Otimizar o Windows',
     descripcion: 'Ajustes reversíveis de privacidade, desempenho e serviços, com «Anular».',

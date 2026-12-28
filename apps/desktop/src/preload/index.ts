@@ -1340,6 +1340,11 @@ const api: ApiEntorno = {
     cancelar: () => invocar('limpiezaDisco.cancelar'),
     abrirRegistros: () => invocar('limpiezaDisco.abrirRegistros'),
   },
+  appsWindows: {
+    listar: () => invocar('appsWindows.listar'),
+    desinstalar: (ids, confirmado) => invocar('appsWindows.desinstalar', ids, confirmado),
+    abrirTienda: (id) => invocar('appsWindows.abrirTienda', id),
+  },
   editorCodigo: {
     elegir: () => invocar('editorCodigo.elegir'),
     abrir: (ruta, opciones) => invocar('editorCodigo.abrir', ruta, opciones),

@@ -621,6 +621,17 @@ export interface CapacidadesPlataforma {
    */
   vaciarPapelera(): Promise<boolean>;
   /**
+   * Lista las apps de la Microsoft Store instaladas para el USUARIO ACTUAL (`Get-AppxPackage`, SIN
+   * `-AllUsers`). Solo lee; no eleva. `[]` si no se pudo consultar (Bloque F).
+   */
+  listarAppx(): Promise<AppxInstalada[]>;
+  /**
+   * Desinstala una app del USUARIO ACTUAL por su `PackageFullName` exacto (`Remove-AppxPackage`, SIN
+   * `-AllUsers`, sin DISM ni paquetes aprovisionados). No eleva. `false` si no se pudo. La
+   * confirmación del usuario se pide ANTES, en el proceso principal. NO se puede deshacer (Bloque F).
+   */
+  desinstalarAppx(nombreCompleto: string): Promise<boolean>;
+  /**
    * Carpetas y recursos que ESTE equipo comparte en la red (D53, «Mi red»), con las
    * administrativas marcadas. Solo consulta; `null` si no se pudo leer.
    */
@@ -674,6 +685,26 @@ export type CategoriaLimpieza =
   | 'papelera';
 
 export type NavegadorLimpieza = 'chrome' | 'edge' | 'brave' | 'firefox';
+
+/**
+ * Un paquete de la Microsoft Store instalado para el usuario actual, tal y como lo da
+ * `Get-AppxPackage` (Bloque F). `esMarco`/`noQuitable`/`firmaSistema` son las barreras de seguridad:
+ * un paquete con cualquiera de ellas NUNCA se ofrece ni se desinstala.
+ */
+export interface AppxInstalada {
+  /** `Name`, p. ej. `Microsoft.Copilot`. */
+  nombre: string;
+  /** `PackageFullName` con versión y arquitectura: lo que recibe `Remove-AppxPackage`. */
+  nombreCompleto: string;
+  /** `PackageFamilyName`, p. ej. `Microsoft.Copilot_8wekyb3d8bbwe`. */
+  familia: string;
+  /** `IsFramework`: runtime compartido (VCLibs, .NET, UI.Xaml…). Nunca se ofrece. */
+  esMarco: boolean;
+  /** `NonRemovable`: el sistema lo marca como no desinstalable. Nunca se ofrece. */
+  noQuitable: boolean;
+  /** `SignatureKind === 'System'`: parte de Windows. Nunca se ofrece. */
+  firmaSistema: boolean;
+}
 
 export interface RutasCategoriaLimpieza {
   categoria: CategoriaLimpieza;

@@ -783,6 +783,8 @@ export const plExtra: TextosParciales = {
         'Przeanalizuj ponownie przed czyszczeniem: analiza wygasła lub jej brakuje.',
       'disco.ocupada': 'Analiza lub czyszczenie już trwa.',
       'disco.sin_registro': 'Nie udało się utworzyć dziennika czyszczenia; nic nie usunięto.',
+      'apps.sin_confirmar': 'Przed kontynuacją potwierdź odinstalowanie w oknie dialogowym.',
+      'apps.id_invalido': 'Tej aplikacji nie ma na liście tych, które można odinstalować.',
       'editor.sin_confirmar': 'Przed kontynuowaniem należy potwierdzić zapis.',
       'editor.confirmacion_reforzada':
         'Ten plik wygląda na zawierający sekrety lub należący do strony z prawdziwymi danymi: aby go zapisać, należy potwierdzić dodatkową kontrolą.',
@@ -3158,6 +3160,7 @@ export const plExtra: TextosParciales = {
       guiaGit: 'Git',
       optimizarWindows: 'Ustawienia',
       inicioWindows: 'Programy startowe',
+      appsWindows: 'Aplikacje Windows',
     },
     grabar: {
       ayuda:

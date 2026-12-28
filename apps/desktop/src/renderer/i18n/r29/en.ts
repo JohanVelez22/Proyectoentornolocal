@@ -219,6 +219,35 @@ export const r29En: TextosR29 = {
     aislado: 'In the isolated environment, startup programs are read-only.',
     error: 'The operation could not be completed.',
   },
+  apps: {
+    titulo: 'Windows apps',
+    intro:
+      'Uninstall Microsoft Store apps you do not use (such as Copilot) from YOUR account. It affects only your user and needs no administrator. Note: there is no undo; to get them back, reinstall from Microsoft Store.',
+    guiaTitulo: 'How it works and what it does NOT touch',
+    guia1: 'Tick the apps you want to remove and click "Uninstall". Everything starts unticked.',
+    guia2: 'It affects only YOUR user (not the whole machine) and does NOT ask for administrator.',
+    guia3:
+      'Only known Microsoft Store apps are offered. Never the Store itself, the browser, system components, or anything Windows marks as non-removable.',
+    guia4:
+      'There is NO automatic undo: to get an app back, reinstall it from Microsoft Store (there is a link when known).',
+    guia5:
+      'It NEVER uses "-AllUsers" or DISM, and never touches system packages or security: it only removes your account copy.',
+    cargando: 'Reading the installed apps…',
+    vacio: 'None of the listed apps are installed in your account.',
+    desinstalar: 'Uninstall',
+    recargar: 'Refresh',
+    reinstalar: 'Reinstall from Microsoft Store',
+    buscarTienda: 'Find it in Microsoft Store',
+    hechoOk: 'Apps uninstalled.',
+    fallidasNota: 'Some could not be uninstalled.',
+    aislado: 'In the isolated environment, apps are read-only.',
+    error: 'The operation could not be completed.',
+    ningunaSel: 'Tick at least one app.',
+  },
+  fichaApps: {
+    nombre: 'Windows apps',
+    descripcion: 'Uninstall Store apps you do not use from your account, such as Copilot.',
+  },
   ficha: {
     nombre: 'Optimize Windows',
     descripcion: 'Reversible privacy, performance and service settings, with “Undo”.',

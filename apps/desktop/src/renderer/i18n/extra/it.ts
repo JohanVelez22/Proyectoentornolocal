@@ -780,6 +780,9 @@ export const itExtra: TextosParciales = {
       'disco.ocupada': "Un'analisi o una pulizia è già in corso.",
       'disco.sin_registro':
         'Non è stato possibile creare il registro della pulizia: non è stato eliminato nulla.',
+      'apps.sin_confirmar':
+        'Confermi la disinstallazione nella finestra di dialogo prima di continuare.',
+      'apps.id_invalido': 'Questa app non è tra quelle che si possono disinstallare.',
       'editor.sin_confirmar': 'Confermi il salvataggio prima di continuare.',
       'editor.confirmacion_reforzada':
         'Questo file sembra contenere segreti o appartenere a un sito con dati reali: confermi con la verifica aggiuntiva per salvarlo.',
@@ -3169,6 +3172,7 @@ export const itExtra: TextosParciales = {
       guiaGit: 'Git',
       optimizarWindows: 'Impostazioni',
       inicioWindows: 'Programmi all’avvio',
+      appsWindows: 'App di Windows',
     },
     grabar: {
       ayuda:

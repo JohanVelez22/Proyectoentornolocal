@@ -695,6 +695,8 @@ export const hiExtra: TextosParciales = {
         'साफ़ करने से पहले फिर से विश्लेषण करें: विश्लेषण की अवधि समाप्त हो गई है या वह मौजूद नहीं है।',
       'disco.ocupada': 'एक विश्लेषण या सफ़ाई पहले से चल रही है।',
       'disco.sin_registro': 'सफ़ाई का लॉग नहीं बनाया जा सका; कुछ भी नहीं हटाया गया।',
+      'apps.sin_confirmar': 'जारी रखने से पहले संवाद में अनइंस्टॉल की पुष्टि करें।',
+      'apps.id_invalido': 'वह ऐप अनइंस्टॉल की जा सकने वाली ऐप्स की सूची में नहीं है।',
       'editor.sin_confirmar': 'आगे बढ़ने से पहले सहेजने की पुष्टि करें।',
       'editor.confirmacion_reforzada':
         'यह फ़ाइल गोपनीय जानकारी वाली लगती है या वास्तविक डेटा वाली साइट की है: इसे सहेजने के लिए अतिरिक्त जाँच के साथ पुष्टि करें।',
@@ -2959,6 +2961,7 @@ export const hiExtra: TextosParciales = {
       guiaGit: 'Git',
       optimizarWindows: 'सेटिंग्स',
       inicioWindows: 'स्टार्टअप प्रोग्राम',
+      appsWindows: 'Windows ऐप्स',
     },
     grabar: {
       ayuda:

@@ -3694,6 +3694,7 @@ export const nl: TextosParciales = {
       wireguard: r28Nl.ficha,
       optimizarWindows: r29Nl.ficha,
       inicioWindows: r29Nl.fichaInicio,
+      appsWindows: r29Nl.fichaApps,
       cripto: {
         nombre: 'Crypto',
         descripcion: 'Hash, base64, URL, UUID, wachtwoorden en JWT.',

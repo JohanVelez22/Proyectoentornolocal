@@ -3624,6 +3624,7 @@ export const ja: TextosParciales = {
       wireguard: r28Ja.ficha,
       optimizarWindows: r29Ja.ficha,
       inicioWindows: r29Ja.fichaInicio,
+      appsWindows: r29Ja.fichaApps,
       cripto: {
         nombre: '暗号ツール',
         descripcion: 'ハッシュ、Base64、URL、UUID、パスワード、JWT。',

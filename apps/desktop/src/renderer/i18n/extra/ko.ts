@@ -743,6 +743,8 @@ export const koExtra: TextosParciales = {
       'disco.sin_analisis': '정리하기 전에 다시 분석하십시오. 분석이 만료되었거나 없습니다.',
       'disco.ocupada': '이미 분석 또는 정리가 실행 중입니다.',
       'disco.sin_registro': '정리 로그를 만들 수 없어 아무것도 삭제하지 않았습니다.',
+      'apps.sin_confirmar': '계속하기 전에 대화 상자에서 제거를 확인하세요.',
+      'apps.id_invalido': '해당 앱은 제거할 수 있는 앱 목록에 없습니다.',
       'editor.sin_confirmar': '계속하기 전에 저장을 확인하십시오.',
       'editor.confirmacion_reforzada':
         '이 파일에는 비밀이 있거나 실제 데이터가 있는 사이트에 속하는 것으로 보입니다. 저장하려면 추가 확인을 진행하십시오.',
@@ -3043,6 +3045,7 @@ export const koExtra: TextosParciales = {
       guiaGit: 'Git',
       optimizarWindows: '설정',
       inicioWindows: '시작 프로그램',
+      appsWindows: 'Windows 앱',
     },
     grabar: {
       ayuda:

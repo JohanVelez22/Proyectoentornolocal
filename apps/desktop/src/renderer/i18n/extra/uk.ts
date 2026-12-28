@@ -765,6 +765,8 @@ export const ukExtra: TextosParciales = {
         'Виконайте аналіз знову перед очищенням: аналіз застарів або відсутній.',
       'disco.ocupada': 'Аналіз або очищення вже виконуються.',
       'disco.sin_registro': 'Не вдалося створити журнал очищення; нічого не видалено.',
+      'apps.sin_confirmar': 'Підтвердьте видалення в діалоговому вікні, перш ніж продовжити.',
+      'apps.id_invalido': 'Цього застосунку немає в списку тих, які можна видалити.',
       'editor.sin_confirmar': 'Підтвердьте збереження, перш ніж продовжити.',
       'editor.confirmacion_reforzada':
         'Схоже, цей файл містить секрети або належить сайту зі справжніми даними: для збереження підтвердьте додатковою перевіркою.',
@@ -3124,6 +3126,7 @@ export const ukExtra: TextosParciales = {
       guiaGit: 'Git',
       optimizarWindows: 'Налаштування',
       inicioWindows: 'Програми автозапуску',
+      appsWindows: 'Застосунки Windows',
     },
     grabar: {
       ayuda:

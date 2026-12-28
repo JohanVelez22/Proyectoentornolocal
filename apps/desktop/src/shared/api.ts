@@ -610,6 +610,8 @@ import type {
   ResumenCategoria,
   ResultadoLimpiezaDisco,
   ResultadoCategoriaLimpieza,
+  AppOfrecida,
+  ResultadoDesinstalar,
   OpcionesAbrirArchivo,
   OpcionesGuardarArchivo,
   ResultadoAbrirArchivo,
@@ -1276,6 +1278,8 @@ export type {
   ResumenCategoria,
   ResultadoLimpiezaDisco,
   ResultadoCategoriaLimpieza,
+  AppOfrecida,
+  ResultadoDesinstalar,
   ArchivoEditor,
   RiesgoEditor,
   HuellaArchivo,
@@ -4431,6 +4435,26 @@ export interface ApiEntorno {
     /** Abre la carpeta con los registros de lo borrado. */
     abrirRegistros(): Promise<void>;
   };
+  appsWindows: {
+    /**
+     * Apps de la Microsoft Store instaladas para el usuario actual que se pueden ofrecer (solo lee):
+     * lista cerrada, sin marcos, componentes del sistema ni nada protegido. Cada una trae su enlace
+     * de reinstalación, o `null` si no hay uno verificado. En el entorno aislado lista igual.
+     */
+    listar(): Promise<AppOfrecida[]>;
+    /**
+     * Desinstala las apps elegidas (por id, máx. 50) para el usuario actual. `confirmado` debe ser
+     * `true`, pero el borrado lo autoriza un diálogo NATIVO (fail-closed), con los nombres puestos por
+     * el proceso principal. NO se puede deshacer: se reinstalan desde Microsoft Store. En el entorno
+     * aislado no desinstala nada.
+     */
+    desinstalar(ids: string[], confirmado: true): Promise<ResultadoDesinstalar>;
+    /**
+     * Abre la ficha de una app en Microsoft Store para reinstalarla. El renderer solo manda el id; la
+     * URL la arma el proceso principal. Sin enlace verificado no hace nada.
+     */
+    abrirTienda(id: string): Promise<void>;
+  };
   editorCodigo: {
     /** Diálogo nativo para elegir el archivo del editor: solo esa ruta se puede abrir y guardar. */
     elegir(): Promise<string | null>;
@@ -6281,6 +6305,9 @@ export const RUTAS_IPC = [
   'limpiezaDisco.limpiar',
   'limpiezaDisco.cancelar',
   'limpiezaDisco.abrirRegistros',
+  'appsWindows.listar',
+  'appsWindows.desinstalar',
+  'appsWindows.abrirTienda',
   'editorCodigo.elegir',
   'editorCodigo.abrir',
   'editorCodigo.guardar',

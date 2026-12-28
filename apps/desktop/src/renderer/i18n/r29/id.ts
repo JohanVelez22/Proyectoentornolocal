@@ -228,6 +228,36 @@ export const r29Id: TextosR29 = {
     descripcion:
       'Nonaktifkan apa yang berjalan bersama Windows di akun Anda, secara dapat diurungkan.',
   },
+  apps: {
+    titulo: 'Aplikasi Windows',
+    intro:
+      'Hapus aplikasi Microsoft Store yang tidak Anda gunakan (seperti Copilot) dari akun ANDA. Hanya memengaruhi pengguna Anda dan tidak memerlukan administrator. Perhatian: tidak ada urungkan; untuk memulihkannya, instal ulang dari Microsoft Store.',
+    guiaTitulo: 'Cara kerjanya dan apa yang TIDAK disentuh',
+    guia1: 'Centang aplikasi yang ingin dihapus lalu klik «Hapus». Semua dimulai tanpa centang.',
+    guia2:
+      'Hanya memengaruhi pengguna ANDA (bukan seluruh komputer) dan TIDAK meminta administrator.',
+    guia3:
+      'Hanya aplikasi Microsoft Store yang dikenal yang ditawarkan. Tidak pernah Store itu sendiri, browser, komponen sistem, atau apa pun yang ditandai Windows sebagai tidak dapat dihapus.',
+    guia4:
+      'TIDAK ada urungkan otomatis: untuk memulihkan aplikasi, instal ulang dari Microsoft Store (ada tautan jika diketahui).',
+    guia5:
+      'TIDAK PERNAH memakai «-AllUsers» atau DISM, dan tidak menyentuh paket sistem maupun keamanan: hanya menghapus salinan akun Anda.',
+    cargando: 'Membaca aplikasi yang terinstal…',
+    vacio: 'Tidak ada aplikasi dari daftar yang terinstal di akun Anda.',
+    desinstalar: 'Hapus',
+    recargar: 'Muat ulang',
+    reinstalar: 'Instal ulang dari Microsoft Store',
+    buscarTienda: 'Cari di Microsoft Store',
+    hechoOk: 'Aplikasi dihapus.',
+    fallidasNota: 'Beberapa tidak dapat dihapus.',
+    aislado: 'Di lingkungan terisolasi, aplikasi bersifat hanya-baca.',
+    error: 'Operasi tidak dapat diselesaikan.',
+    ningunaSel: 'Centang setidaknya satu aplikasi.',
+  },
+  fichaApps: {
+    nombre: 'Aplikasi Windows',
+    descripcion: 'Hapus aplikasi Store yang tidak Anda gunakan dari akun Anda, seperti Copilot.',
+  },
   ficha: {
     nombre: 'Optimalkan Windows',
     descripcion:

@@ -3589,6 +3589,7 @@ export const ko: TextosParciales = {
       wireguard: r28Ko.ficha,
       optimizarWindows: r29Ko.ficha,
       inicioWindows: r29Ko.fichaInicio,
+      appsWindows: r29Ko.fichaApps,
       cripto: {
         nombre: '암호화 도구',
         descripcion: '해시, Base64, URL, UUID, 비밀번호 및 JWT 도구입니다.',

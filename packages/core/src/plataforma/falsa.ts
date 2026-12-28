@@ -65,6 +65,7 @@ import type {
   TerminalDisponible,
   AtributosArchivo,
   UnidadDisco,
+  AppxInstalada,
 } from './tipos';
 import type { EdicionWindows } from './edicionWin';
 import type { ProteccionSistema } from './proteccionSistemaWin';
@@ -737,6 +738,12 @@ export class PlataformaFalsa implements PlataformaCompleta {
   vaciarPapeleraLlamadas = 0;
   /** Si es false, `vaciarPapelera` devuelve false (simula un fallo al vaciar). */
   puedeVaciarPapelera = true;
+  /** Bloque F: lo que devuelve `listarAppx` (apps instaladas del usuario). */
+  appxInstaladas: AppxInstalada[] = [];
+  /** Bloque F: PackageFullName de cada `desinstalarAppx` (las pruebas comprueban qué se quitó). */
+  appxDesinstaladas: string[] = [];
+  /** Si es false, `desinstalarAppx` devuelve false (simula un fallo al desinstalar). */
+  puedeDesinstalarAppx = true;
 
   async rutasLimpieza(): Promise<RutasCategoriaLimpieza[]> {
     return this.limpieza.map((c) => ({ ...c, rutas: [...c.rutas] }));
@@ -1003,6 +1010,17 @@ export class PlataformaFalsa implements PlataformaCompleta {
     this.vaciarPapeleraLlamadas++;
     if (!this.puedeVaciarPapelera) return false;
     if (this.tamanoPapeleraFalso !== null) this.tamanoPapeleraFalso = { bytes: 0, elementos: 0 };
+    return true;
+  }
+
+  async listarAppx(): Promise<AppxInstalada[]> {
+    return this.appxInstaladas.map((a) => ({ ...a }));
+  }
+
+  async desinstalarAppx(nombreCompleto: string): Promise<boolean> {
+    this.appxDesinstaladas.push(nombreCompleto);
+    if (!this.puedeDesinstalarAppx) return false;
+    this.appxInstaladas = this.appxInstaladas.filter((a) => a.nombreCompleto !== nombreCompleto);
     return true;
   }
 

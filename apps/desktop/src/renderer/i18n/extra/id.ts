@@ -756,6 +756,8 @@ export const idExtra: TextosParciales = {
         'Analisis ulang sebelum membersihkan: analisis kedaluwarsa atau tidak ada.',
       'disco.ocupada': 'Sebuah analisis atau pembersihan sedang berjalan.',
       'disco.sin_registro': 'Log pembersihan tidak dapat dibuat; tidak ada yang dihapus.',
+      'apps.sin_confirmar': 'Konfirmasikan penghapusan di dialog sebelum melanjutkan.',
+      'apps.id_invalido': 'Aplikasi itu tidak ada dalam daftar yang bisa dihapus.',
       'editor.sin_confirmar': 'Konfirmasikan penyimpanan sebelum melanjutkan.',
       'editor.confirmacion_reforzada':
         'Berkas ini tampaknya berisi rahasia atau milik situs dengan data nyata: konfirmasikan dengan pemeriksaan tambahan untuk menyimpannya.',
@@ -3100,6 +3102,7 @@ export const idExtra: TextosParciales = {
       guiaGit: 'Git',
       optimizarWindows: 'Pengaturan',
       inicioWindows: 'Program saat mulai',
+      appsWindows: 'Aplikasi Windows',
     },
     grabar: {
       ayuda:

@@ -84,6 +84,7 @@ export * from './plataforma/index';
 export * from './sistema/memoria';
 export * from './sistema/liberarMemoria';
 export * from './sistema/limpiezaDisco';
+export * from './sistema/desinstalarApps';
 export * from './herramientas/editorCodigo';
 export * from './herramientas/editorPdf';
 export { BYTES_TEXTO_DIFF, LIMITES_EDITOR_PDF, MAX_BYTES_EDITOR } from './constantesUi';

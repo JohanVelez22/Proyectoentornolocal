@@ -228,6 +228,36 @@ export const r29Tr: TextosR29 = {
     nombre: 'Başlangıç programları',
     descripcion: 'Hesabınızda Windows ile başlayanları geri alınabilir şekilde devre dışı bırakın.',
   },
+  apps: {
+    titulo: 'Windows uygulamaları',
+    intro:
+      'Kullanmadığınız Microsoft Store uygulamalarını (örneğin Copilot) KENDİ hesabınızdan kaldırın. Yalnızca kullanıcınızı etkiler ve yönetici gerektirmez. Dikkat: geri alma yoktur; geri yüklemek için Microsoft Store üzerinden yeniden yükleyin.',
+    guiaTitulo: 'Nasıl çalışır ve neye DOKUNMAZ',
+    guia1:
+      'Kaldırmak istediğiniz uygulamaları işaretleyin ve «Kaldır»a tıklayın. Başlangıçta hepsi işaretsizdir.',
+    guia2: 'Yalnızca KENDİ kullanıcınızı etkiler (tüm bilgisayarı değil) ve yönetici İSTEMEZ.',
+    guia3:
+      'Yalnızca bilinen Microsoft Store uygulamaları sunulur. Asla Mağazanın kendisi, tarayıcı, sistem bileşenleri veya Windows’un kaldırılamaz işaretlediği şeyler.',
+    guia4:
+      'Otomatik geri alma YOKTUR: bir uygulamayı geri getirmek için Microsoft Store üzerinden yeniden yükleyin (biliniyorsa bağlantı vardır).',
+    guia5:
+      'ASLA «-AllUsers» veya DISM kullanmaz; sistem paketlerine veya güvenliğe dokunmaz: yalnızca hesabınızdaki kopyayı kaldırır.',
+    cargando: 'Yüklü uygulamalar okunuyor…',
+    vacio: 'Listedeki hiçbir uygulama hesabınızda yüklü değil.',
+    desinstalar: 'Kaldır',
+    recargar: 'Yenile',
+    reinstalar: 'Microsoft Store’dan yeniden yükle',
+    buscarTienda: 'Microsoft Store’da arayın',
+    hechoOk: 'Uygulamalar kaldırıldı.',
+    fallidasNota: 'Bazıları kaldırılamadı.',
+    aislado: 'Yalıtılmış ortamda uygulamalar salt okunurdur.',
+    error: 'İşlem tamamlanamadı.',
+    ningunaSel: 'En az bir uygulama işaretleyin.',
+  },
+  fichaApps: {
+    nombre: 'Windows uygulamaları',
+    descripcion: 'Kullanmadığınız Store uygulamalarını hesabınızdan kaldırın, örneğin Copilot.',
+  },
   ficha: {
     nombre: 'Windows’u optimize et',
     descripcion: '“Geri al” özellikli, geri alınabilir gizlilik, performans ve hizmet ayarları.',

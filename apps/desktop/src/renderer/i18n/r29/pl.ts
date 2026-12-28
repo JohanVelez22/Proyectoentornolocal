@@ -227,6 +227,36 @@ export const r29Pl: TextosR29 = {
     nombre: 'Programy startowe',
     descripcion: 'Odwracalnie wyłącz to, co uruchamia się z Windows na Twoim koncie.',
   },
+  apps: {
+    titulo: 'Aplikacje Windows',
+    intro:
+      'Odinstaluj ze SWOJEGO konta aplikacje Microsoft Store, których nie używasz (np. Copilot). Dotyczy tylko Twojego użytkownika i nie wymaga administratora. Uwaga: nie ma cofania; aby je przywrócić, zainstaluj ponownie z Microsoft Store.',
+    guiaTitulo: 'Jak to działa i czego NIE narusza',
+    guia1:
+      'Zaznacz aplikacje do usunięcia i kliknij «Odinstaluj». Na początku nic nie jest zaznaczone.',
+    guia2: 'Dotyczy tylko TWOJEGO użytkownika (nie całego komputera) i NIE wymaga administratora.',
+    guia3:
+      'Oferowane są tylko znane aplikacje Microsoft Store. Nigdy sam Sklep, przeglądarka, składniki systemu ani nic, co Windows oznacza jako nieusuwalne.',
+    guia4:
+      'NIE ma automatycznego cofania: aby odzyskać aplikację, zainstaluj ją ponownie z Microsoft Store (link jest, gdy jest znany).',
+    guia5:
+      'NIGDY nie używa «-AllUsers» ani DISM i nie narusza pakietów systemowych ani zabezpieczeń: usuwa tylko kopię z Twojego konta.',
+    cargando: 'Odczytywanie zainstalowanych aplikacji…',
+    vacio: 'Żadna z aplikacji z listy nie jest zainstalowana na Twoim koncie.',
+    desinstalar: 'Odinstaluj',
+    recargar: 'Odśwież',
+    reinstalar: 'Zainstaluj ponownie z Microsoft Store',
+    buscarTienda: 'Znajdź w Microsoft Store',
+    hechoOk: 'Aplikacje odinstalowane.',
+    fallidasNota: 'Niektórych nie udało się odinstalować.',
+    aislado: 'W środowisku izolowanym aplikacje są tylko do odczytu.',
+    error: 'Nie można ukończyć operacji.',
+    ningunaSel: 'Zaznacz co najmniej jedną aplikację.',
+  },
+  fichaApps: {
+    nombre: 'Aplikacje Windows',
+    descripcion: 'Odinstaluj ze swojego konta nieużywane aplikacje Sklepu, np. Copilot.',
+  },
   ficha: {
     nombre: 'Optymalizacja Windows',
     descripcion: 'Odwracalne ustawienia prywatności, wydajności i usług z funkcją „Cofnij”.',

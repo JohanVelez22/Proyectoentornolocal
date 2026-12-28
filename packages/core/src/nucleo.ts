@@ -466,6 +466,12 @@ import {
   type ResumenCategoria,
 } from './sistema/limpiezaDisco';
 import {
+  type AppOfrecida,
+  type ConfirmadorDesinstalar,
+  DesinstalarApps,
+  type ResultadoDesinstalar,
+} from './sistema/desinstalarApps';
+import {
   EditorCodigo,
   type OpcionesAbrirArchivo,
   type OpcionesGuardarArchivo,
@@ -1508,6 +1514,7 @@ export class Nucleo {
   /** Liberar memoria en tres niveles (D54b): solo vacía conjuntos de trabajo, nada se cierra. */
   private readonly liberadorMemoria: LiberadorMemoria;
   private readonly limpiezaDisco: LimpiezaDisco;
+  private readonly desinstalarApps: DesinstalarApps;
   private readonly editorCodigo: EditorCodigo;
   private readonly editorPdf: EditorPdf;
 
@@ -1674,6 +1681,10 @@ export class Nucleo {
       aislado: () => this.aislado,
       progreso: (p) => this.eventos.emit('limpieza:progreso', p),
       avanceAnalisis: (a) => this.eventos.emit('limpieza:analisis', a),
+    });
+    this.desinstalarApps = new DesinstalarApps({
+      plataforma: this.plataforma,
+      aislado: () => this.aislado,
     });
     this.editorCodigo = new EditorCodigo({
       carpetaCopias: () => this.rutas.editorCopias(),
@@ -8032,6 +8043,21 @@ export class Nucleo {
   /** Corta el análisis o la limpieza en curso. */
   cancelarLimpieza(): void {
     this.limpiezaDisco.cancelar();
+  }
+
+  /** Apps de la Microsoft Store instaladas que se pueden ofrecer para desinstalar (solo lee). */
+  listarAppsWindows(): Promise<AppOfrecida[]> {
+    return this.desinstalarApps.listar();
+  }
+
+  /** Desinstala las apps elegidas (por id) tras el «sí» nativo; exige `confirmado === true`. */
+  desinstalarAppsWindows(ids: readonly string[], confirmado: true): Promise<ResultadoDesinstalar> {
+    return this.desinstalarApps.desinstalar(ids, confirmado);
+  }
+
+  /** El proceso principal registra aquí el diálogo nativo que confirma la desinstalación (fail-closed). */
+  fijarConfirmadorDesinstalarApps(fn: ConfirmadorDesinstalar): void {
+    this.desinstalarApps.fijarConfirmador(fn);
   }
 
   // ---- Editor de código (D43) ----

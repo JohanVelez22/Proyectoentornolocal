@@ -36,6 +36,12 @@ import {
   SCRIPT_VACIAR_PAPELERA,
 } from './papeleraWin';
 import {
+  interpretarDesinstalarAppx,
+  interpretarListaAppx,
+  SCRIPT_DESINSTALAR_APPX,
+  SCRIPT_LISTAR_APPX,
+} from './appxWin';
+import {
   DETALLE_SALIDA_FINALIZAR,
   interpretarInspeccion,
   scriptFinalizarElevado,
@@ -307,7 +313,7 @@ import {
   scriptLeerInicio,
   scriptListarInicio,
 } from './inicioWin';
-import type { EntradaInicio, UbicacionInicio } from './tipos';
+import type { AppxInstalada, EntradaInicio, UbicacionInicio } from './tipos';
 import { permisoAceptado, type MotivoPermiso } from './permisoAdmin';
 
 export const ejecutorPorDefecto: Ejecutor = (cmd, args, opts) =>
@@ -2197,6 +2203,36 @@ export class PlataformaWindows implements PlataformaCompleta {
       );
       if (r.codigo !== 0) return false;
       return interpretarVaciarPapelera(r.stdout);
+    } catch {
+      return false;
+    }
+  }
+
+  async listarAppx(): Promise<AppxInstalada[]> {
+    try {
+      const r = await this.ejecutar(
+        rutaPowerShell(this.entorno),
+        codificarPowerShell(SCRIPT_LISTAR_APPX),
+        { timeoutMs: 30_000 },
+      );
+      if (r.codigo !== 0) return [];
+      return interpretarListaAppx(r.stdout);
+    } catch {
+      return [];
+    }
+  }
+
+  async desinstalarAppx(nombreCompleto: string): Promise<boolean> {
+    if (nombreCompleto.trim() === '') return false;
+    try {
+      const r = await this.ejecutar(
+        rutaPowerShell(this.entorno),
+        codificarPowerShell(SCRIPT_DESINSTALAR_APPX),
+        // El nombre va por entorno en Base64 (UTF-16LE), NUNCA interpolado en el script.
+        { timeoutMs: 60_000, env: { WOLF_PKG: aBase64(nombreCompleto) } },
+      );
+      if (r.codigo !== 0) return false;
+      return interpretarDesinstalarAppx(r.stdout);
     } catch {
       return false;
     }

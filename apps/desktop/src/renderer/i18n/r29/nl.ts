@@ -229,6 +229,36 @@ export const r29Nl: TextosR29 = {
     nombre: 'Opstartprogramma’s',
     descripcion: 'Schakel omkeerbaar uit wat met Windows meestart op uw account.',
   },
+  apps: {
+    titulo: 'Windows-apps',
+    intro:
+      'Verwijder Microsoft Store-apps die u niet gebruikt (zoals Copilot) uit UW account. Dit treft alleen uw gebruiker en vereist geen beheerder. Let op: er is geen ongedaan maken; installeer ze opnieuw uit de Microsoft Store om ze terug te krijgen.',
+    guiaTitulo: 'Hoe het werkt en wat het NIET aanraakt',
+    guia1:
+      'Vink de apps aan die u wilt verwijderen en klik op «Verwijderen». Alles begint uitgevinkt.',
+    guia2: 'Dit treft alleen UW gebruiker (niet de hele computer) en vraagt GEEN beheerder.',
+    guia3:
+      'Alleen bekende Microsoft Store-apps worden aangeboden. Nooit de Store zelf, de browser, systeemonderdelen of iets wat Windows als niet-verwijderbaar markeert.',
+    guia4:
+      'Er is GEEN automatisch ongedaan maken: installeer een app opnieuw uit de Microsoft Store om hem terug te krijgen (er is een koppeling indien bekend).',
+    guia5:
+      'Gebruikt NOOIT «-AllUsers» of DISM en raakt geen systeempakketten of beveiliging aan: verwijdert alleen de kopie van uw account.',
+    cargando: 'Geïnstalleerde apps worden gelezen…',
+    vacio: 'Geen van de vermelde apps is in uw account geïnstalleerd.',
+    desinstalar: 'Verwijderen',
+    recargar: 'Vernieuwen',
+    reinstalar: 'Opnieuw installeren uit Microsoft Store',
+    buscarTienda: 'Zoek het in de Microsoft Store',
+    hechoOk: 'Apps verwijderd.',
+    fallidasNota: 'Sommige konden niet worden verwijderd.',
+    aislado: 'In de geïsoleerde omgeving zijn apps alleen-lezen.',
+    error: 'De bewerking kon niet worden voltooid.',
+    ningunaSel: 'Vink ten minste één app aan.',
+  },
+  fichaApps: {
+    nombre: 'Windows-apps',
+    descripcion: 'Verwijder ongebruikte Store-apps uit uw account, zoals Copilot.',
+  },
   ficha: {
     nombre: 'Windows optimaliseren',
     descripcion:

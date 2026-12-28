@@ -226,6 +226,37 @@ export const r29De: TextosR29 = {
     aislado: 'In der isolierten Umgebung sind die Autostart-Programme schreibgeschützt.',
     error: 'Der Vorgang konnte nicht abgeschlossen werden.',
   },
+  apps: {
+    titulo: 'Windows-Apps',
+    intro:
+      'Deinstallieren Sie Microsoft-Store-Apps, die Sie nicht nutzen (etwa Copilot), aus IHREM Konto. Betrifft nur Ihren Benutzer und benötigt kein Administratorrecht. Achtung: Es gibt kein Rückgängig; zum Wiederherstellen aus dem Microsoft Store neu installieren.',
+    guiaTitulo: 'So funktioniert es und was NICHT angetastet wird',
+    guia1:
+      'Haken Sie die Apps an, die Sie entfernen möchten, und klicken Sie auf «Deinstallieren». Alles beginnt ohne Haken.',
+    guia2:
+      'Betrifft nur IHREN Benutzer (nicht den ganzen Rechner) und verlangt KEIN Administratorrecht.',
+    guia3:
+      'Es werden nur bekannte Microsoft-Store-Apps angeboten. Niemals der Store selbst, der Browser, Systemkomponenten oder etwas, das Windows als nicht entfernbar markiert.',
+    guia4:
+      'Es gibt KEIN automatisches Rückgängig: Um eine App zurückzuholen, installieren Sie sie aus dem Microsoft Store neu (ein Link ist vorhanden, wenn bekannt).',
+    guia5:
+      'Verwendet NIEMALS «-AllUsers» oder DISM und berührt weder Systempakete noch die Sicherheit: Es wird nur die Kopie Ihres Kontos entfernt.',
+    cargando: 'Installierte Apps werden gelesen…',
+    vacio: 'Keine der aufgeführten Apps ist in Ihrem Konto installiert.',
+    desinstalar: 'Deinstallieren',
+    recargar: 'Aktualisieren',
+    reinstalar: 'Aus dem Microsoft Store neu installieren',
+    buscarTienda: 'Im Microsoft Store suchen',
+    hechoOk: 'Apps deinstalliert.',
+    fallidasNota: 'Einige konnten nicht deinstalliert werden.',
+    aislado: 'In der isolierten Umgebung sind die Apps schreibgeschützt.',
+    error: 'Der Vorgang konnte nicht abgeschlossen werden.',
+    ningunaSel: 'Haken Sie mindestens eine App an.',
+  },
+  fichaApps: {
+    nombre: 'Windows-Apps',
+    descripcion: 'Deinstallieren Sie ungenutzte Store-Apps aus Ihrem Konto, etwa Copilot.',
+  },
   ficha: {
     nombre: 'Windows optimieren',
     descripcion:

@@ -222,6 +222,36 @@ export const r29Ja: TextosR29 = {
     nombre: 'スタートアップ',
     descripcion: 'お使いのアカウントで Windows と一緒に起動するものを元に戻せる形で無効にします。',
   },
+  apps: {
+    titulo: 'Windows アプリ',
+    intro:
+      '使っていない Microsoft Store アプリ（Copilot など）をご自分のアカウントからアンインストールします。対象はお使いのユーザーのみで、管理者権限は不要です。注意：元に戻す操作はありません。復元するには Microsoft Store から再インストールしてください。',
+    guiaTitulo: 'しくみと、変更しないもの',
+    guia1:
+      '削除したいアプリにチェックを入れ、「アンインストール」を押します。最初はすべて未選択です。',
+    guia2: '対象はお使いのユーザーのみ（PC 全体ではありません）で、管理者権限は不要です。',
+    guia3:
+      '既知の Microsoft Store アプリのみを表示します。ストア本体、ブラウザー、システム構成要素、Windows が削除不可とするものは対象外です。',
+    guia4:
+      '自動の取り消しはありません。アプリを戻すには Microsoft Store から再インストールしてください（分かる場合はリンクを表示します）。',
+    guia5:
+      '「-AllUsers」や DISM は一切使わず、システムパッケージやセキュリティにも触れません。ご自分のアカウントのコピーだけを削除します。',
+    cargando: 'インストール済みのアプリを読み込み中…',
+    vacio: '一覧のアプリは、お使いのアカウントにインストールされていません。',
+    desinstalar: 'アンインストール',
+    recargar: '更新',
+    reinstalar: 'Microsoft Store から再インストール',
+    buscarTienda: 'Microsoft Store で探す',
+    hechoOk: 'アプリをアンインストールしました。',
+    fallidasNota: '一部はアンインストールできませんでした。',
+    aislado: '分離環境ではアプリは読み取り専用です。',
+    error: '操作を完了できませんでした。',
+    ningunaSel: 'アプリを 1 つ以上選んでください。',
+  },
+  fichaApps: {
+    nombre: 'Windows アプリ',
+    descripcion: '使っていない Store アプリ（Copilot など）をアカウントから削除します。',
+  },
   ficha: {
     nombre: 'Windows の最適化',
     descripcion:

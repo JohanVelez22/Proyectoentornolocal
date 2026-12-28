@@ -822,6 +822,8 @@ export const deExtra: TextosParciales = {
       'disco.ocupada': 'Eine Analyse oder Bereinigung läuft bereits.',
       'disco.sin_registro':
         'Das Bereinigungsprotokoll konnte nicht erstellt werden; es wurde nichts gelöscht.',
+      'apps.sin_confirmar': 'Bestätigen Sie die Deinstallation im Dialog, bevor Sie fortfahren.',
+      'apps.id_invalido': 'Diese App steht nicht auf der Liste der deinstallierbaren Apps.',
       'editor.sin_confirmar': 'Bestätigen Sie das Speichern, bevor Sie fortfahren.',
       'editor.confirmacion_reforzada':
         'Diese Datei enthält anscheinend Geheimnisse oder gehört zu einer Site mit echten Daten: Bestätigen Sie mit der zusätzlichen Prüfung, um sie zu speichern.',
@@ -3253,6 +3255,7 @@ export const deExtra: TextosParciales = {
       guiaGit: 'Git',
       optimizarWindows: 'Einstellungen',
       inicioWindows: 'Autostart-Programme',
+      appsWindows: 'Windows-Apps',
     },
     grabar: {
       ayuda:

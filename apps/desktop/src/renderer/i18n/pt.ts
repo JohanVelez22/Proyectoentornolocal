@@ -1221,6 +1221,8 @@ export const pt: Textos = {
       'disco.sin_analisis': 'Analise de novo antes de limpar: a análise expirou ou não existe.',
       'disco.ocupada': 'Já há uma análise ou limpeza em andamento.',
       'disco.sin_registro': 'Não foi possível criar o registro da limpeza; nada foi apagado.',
+      'apps.sin_confirmar': 'Confirme a desinstalação na caixa de diálogo antes de continuar.',
+      'apps.id_invalido': 'Esse aplicativo não está na lista dos que podem ser desinstalados.',
       'editor.sin_confirmar': 'Confirme o salvamento antes de continuar.',
       'editor.confirmacion_reforzada':
         'Este arquivo parece guardar segredos ou é de um site com dados reais: confirme com reforço para salvá-lo.',
@@ -6196,6 +6198,7 @@ export const pt: Textos = {
       wireguard: r28Pt.ficha,
       optimizarWindows: r29Pt.ficha,
       inicioWindows: r29Pt.fichaInicio,
+      appsWindows: r29Pt.fichaApps,
       cripto: {
         nombre: 'Cripto',
         descripcion: 'Hash, base64, URL, UUID, senhas e JWT.',
@@ -6339,6 +6342,7 @@ export const pt: Textos = {
       guiaGit: 'Git',
       optimizarWindows: 'Ajustes',
       inicioWindows: 'Programas de arranque',
+      appsWindows: 'Aplicativos do Windows',
     },
     grabar: {
       ayuda:
