@@ -3,6 +3,7 @@ import type { TextosR29 } from './es';
 
 export const r29Nl: TextosR29 = {
   optimizar: {
+    irLimpiezaDisco: 'Schijfruimte vrijmaken',
     titulo: 'Windows optimaliseren',
     intro:
       'OMKEERBARE instellingen voor een lichtere en privacyvriendelijkere Windows, bedoeld voor een ontwikkelcomputer. Voordat er iets wordt toegepast, wordt de vorige toestand opgeslagen en krijgt u een voorbeeld te zien; met “Ongedaan maken” herstelt u die.',

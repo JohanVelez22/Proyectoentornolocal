@@ -3,6 +3,7 @@ import type { TextosR29 } from './es';
 
 export const r29Fr: TextosR29 = {
   optimizar: {
+    irLimpiezaDisco: 'Libérer de l’espace disque',
     titulo: 'Optimiser Windows',
     intro:
       'Des réglages RÉVERSIBLES pour un Windows plus léger et plus respectueux de la vie privée, pensés pour un poste de développement. Avant toute application, l’état précédent est enregistré et un aperçu vous est présenté ; « Annuler » le restaure.',

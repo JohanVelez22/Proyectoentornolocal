@@ -3,6 +3,7 @@ import type { TextosR29 } from './es';
 
 export const r29Id: TextosR29 = {
   optimizar: {
+    irLimpiezaDisco: 'Kosongkan ruang disk',
     titulo: 'Optimalkan Windows',
     intro:
       'Pengaturan yang DAPAT DIKEMBALIKAN agar Windows lebih ringan dan lebih privat, dirancang untuk komputer pengembangan. Sebelum apa pun diterapkan, keadaan sebelumnya disimpan dan Anda ditampilkan pratinjau; “Urungkan” memulihkannya.',

@@ -3,6 +3,7 @@ import type { TextosR29 } from './es';
 
 export const r29En: TextosR29 = {
   optimizar: {
+    irLimpiezaDisco: 'Free up disk space',
     titulo: 'Optimize Windows',
     intro:
       'REVERSIBLE settings for a lighter and more private Windows, designed for a development machine. Before anything is applied, the previous state is saved and you are shown a preview; “Undo” restores it.',

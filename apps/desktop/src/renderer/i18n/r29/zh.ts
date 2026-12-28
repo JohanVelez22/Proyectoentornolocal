@@ -3,6 +3,7 @@ import type { TextosR29 } from './es';
 
 export const r29Zh: TextosR29 = {
   optimizar: {
+    irLimpiezaDisco: '释放磁盘空间',
     titulo: '优化 Windows',
     intro:
       '面向开发用电脑的可撤销设置，让 Windows 更轻快、更注重隐私。应用任何更改之前，会先保存原有状态并向您显示预览；“撤销”可将其还原。',

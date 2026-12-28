@@ -1,6 +1,7 @@
 /** Textos de «Optimizar Windows» (R29): ajustes reversibles de privacidad, rendimiento y servicios. */
 export const r29Es = {
   optimizar: {
+    irLimpiezaDisco: 'Liberar espacio en disco',
     titulo: 'Optimizar Windows',
     intro:
       'Ajustes REVERSIBLES para un Windows más ligero y privado, pensados para un equipo de desarrollo. Antes de aplicar nada se guarda el estado anterior y se le muestra una vista previa; «Deshacer» lo restaura.',

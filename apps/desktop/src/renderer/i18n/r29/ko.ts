@@ -3,6 +3,7 @@ import type { TextosR29 } from './es';
 
 export const r29Ko: TextosR29 = {
   optimizar: {
+    irLimpiezaDisco: '디스크 공간 확보',
     titulo: 'Windows 최적화',
     intro:
       '개발용 컴퓨터를 위해 Windows를 더 가볍고 개인 정보를 더 잘 보호하도록 만드는, 되돌릴 수 있는 설정입니다. 무엇이든 적용하기 전에 이전 상태를 저장하고 미리 보기를 보여 드리며, “실행 취소”로 복원할 수 있습니다.',

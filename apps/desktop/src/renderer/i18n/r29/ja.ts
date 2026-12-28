@@ -3,6 +3,7 @@ import type { TextosR29 } from './es';
 
 export const r29Ja: TextosR29 = {
   optimizar: {
+    irLimpiezaDisco: 'ディスクの空き容量を増やす',
     titulo: 'Windows の最適化',
     intro:
       '開発用コンピューター向けに、Windows をより軽く、プライバシーに配慮したものにする、元に戻せる設定です。適用する前に以前の状態を保存し、プレビューを表示します。「元に戻す」で復元できます。',

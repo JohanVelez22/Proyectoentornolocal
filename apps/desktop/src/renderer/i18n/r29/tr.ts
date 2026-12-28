@@ -3,6 +3,7 @@ import type { TextosR29 } from './es';
 
 export const r29Tr: TextosR29 = {
   optimizar: {
+    irLimpiezaDisco: 'Disk alanı aç',
     titulo: 'Windows’u optimize et',
     intro:
       'Geliştirme bilgisayarı için tasarlanmış, daha hafif ve daha gizli bir Windows sağlayan GERİ ALINABİLİR ayarlar. Herhangi bir şey uygulanmadan önce önceki durum kaydedilir ve size bir önizleme gösterilir; “Geri al” onu geri yükler.',

@@ -16,11 +16,13 @@ import {
   ReloadOutline,
   ShieldCheckmarkOutline,
   SpeedometerOutline,
+  TrashBinOutline,
 } from '@vicons/ionicons5';
 import { NButton, NCheckbox, NIcon, NModal, NSpace, NTag, useDialog, useMessage } from 'naive-ui';
 import { computed, onMounted, ref } from 'vue';
 import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
+import { solicitudes } from '../../composables/solicitudes';
 import { textos } from '../../i18n';
 import type { FilaVistaPrevia, ResultadoOptimizacion } from '@pel/core';
 
@@ -29,6 +31,11 @@ const acc = textos.acciones;
 const message = useMessage();
 const dialog = useDialog();
 const { ejecutar, ocupado } = useAccion();
+
+/** Abre la herramienta «Limpieza de disco» (D37) tal cual: aquí no se duplica, solo se accede a ella. */
+function irALimpieza(): void {
+  solicitudes.herramienta = 'limpiezaDisco';
+}
 
 /** ID del ajuste de plan de energía; con batería se deja SIN marcar por defecto. */
 const ID_ENERGIA = 'energia-alto-rendimiento';
@@ -354,6 +361,21 @@ async function reiniciarExplorador(): Promise<void> {
       {{ t.bateriaNota }}
     </p>
 
+    <!-- Acceso directo a «Limpieza de disco» (D37): liberar espacio es cosa de esa herramienta. -->
+    <p class="ir-limpieza">
+      <NButton
+        size="small"
+        ghost
+        type="default"
+        class="wc-boton-herramienta"
+        data-testid="opt-ir-limpieza"
+        @click="irALimpieza"
+      >
+        <template #icon><NIcon :component="TrashBinOutline" /></template>
+        {{ t.irLimpiezaDisco }}
+      </NButton>
+    </p>
+
     <div class="acciones-sel">
       <NButton
         size="tiny"
@@ -564,6 +586,9 @@ async function reiniciarExplorador(): Promise<void> {
 }
 .punto-nota {
   margin: 0 0 0 var(--wc-esp-6);
+}
+.ir-limpieza {
+  margin: var(--wc-esp-2) 0 0;
 }
 .acciones-sel {
   display: flex;

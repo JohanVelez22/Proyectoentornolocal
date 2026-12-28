@@ -3,6 +3,7 @@ import type { TextosR29 } from './es';
 
 export const r29Pl: TextosR29 = {
   optimizar: {
+    irLimpiezaDisco: 'Zwolnij miejsce na dysku',
     titulo: 'Optymalizacja Windows',
     intro:
       'ODWRACALNE ustawienia, dzięki którym Windows działa lżej i z większą dbałością o prywatność, przygotowane z myślą o komputerze programisty. Zanim cokolwiek zostanie zastosowane, poprzedni stan jest zapisywany i wyświetlany jest podgląd; „Cofnij” go przywraca.',

@@ -3,6 +3,7 @@ import type { TextosR29 } from './es';
 
 export const r29De: TextosR29 = {
   optimizar: {
+    irLimpiezaDisco: 'Speicherplatz freigeben',
     titulo: 'Windows optimieren',
     intro:
       'UMKEHRBARE Einstellungen für ein schlankeres und privateres Windows, gedacht für einen Entwicklungsrechner. Bevor etwas angewendet wird, wird der vorherige Zustand gespeichert und Ihnen eine Vorschau angezeigt; „Rückgängig“ stellt ihn wieder her.',
