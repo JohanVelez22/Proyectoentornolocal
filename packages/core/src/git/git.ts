@@ -925,9 +925,34 @@ export class Git {
     return interpretarStatus(r.stdout);
   }
 
+  /**
+   * Nombre del remoto del repositorio: el que sigue la rama actual (`branch.<rama>.remote`) o, si
+   * no sigue ninguna, el primero que haya. No se da por hecho que se llame «origin»: un repositorio
+   * clonado o configurado a mano puede tener el remoto con otro nombre (upstream, github, …).
+   */
+  private async nombreRemoto(carpeta: string, rama: string | null): Promise<string | null> {
+    const valido = (n: string): boolean => /^[A-Za-z0-9._][A-Za-z0-9._/-]*$/.test(n);
+    if (rama) {
+      const r = await this.git(carpeta, ['config', '--get', `branch.${rama}.remote`]);
+      const nombre = r.codigo === 0 ? r.stdout.trim() : '';
+      if (nombre && valido(nombre)) return nombre;
+    }
+    const lista = await this.git(carpeta, ['remote']);
+    if (lista.codigo !== 0) return null;
+    const primero =
+      lista.stdout
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .find(Boolean) ?? '';
+    return primero && valido(primero) ? primero : null;
+  }
+
   async estado(carpeta: string): Promise<EstadoGit> {
     const s = await this.status(carpeta, true);
-    const r = await this.git(carpeta, ['remote', 'get-url', 'origin']);
+    const nombre = await this.nombreRemoto(carpeta, s.rama);
+    const r = nombre
+      ? await this.git(carpeta, ['remote', 'get-url', nombre])
+      : { codigo: 1, stdout: '', stderr: '' };
     const remoto = r.codigo === 0 && r.stdout.trim() ? urlSinCredenciales(r.stdout.trim()) : null;
     return {
       rama: s.rama,
@@ -1380,7 +1405,9 @@ export class Git {
     }
     const r = await this.exec(
       this.rutaGit(),
-      await this.ordenSegura(carpeta, ['commit', '--file=-', '--cleanup=strip']),
+      // «whitespace» (no «strip») para no borrar las líneas que empiezan por «#»: son parte del
+      // mensaje (p. ej. «#12 arregla…»), no comentarios que haya que quitar.
+      await this.ordenSegura(carpeta, ['commit', '--file=-', '--cleanup=whitespace']),
       {
         cwd: carpeta,
         timeoutMs: 120_000,

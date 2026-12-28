@@ -331,6 +331,7 @@ describe('Git.estado', () => {
             entradas: ['1 .M N... 100644 100644 100644 a b x.php', '? nuevo.txt'],
           }),
         },
+        'config --get branch.main.remote': { stdout: 'origin\n' },
         'remote get-url origin': { stdout: 'https://usuario:ghp_xx@github.com/a/b.git\n' },
       }),
     });
@@ -1022,7 +1023,9 @@ describe('Git en un proyecto que no es de confianza', () => {
       'filter.lfs.process': 'git-lfs filter-process',
     });
     await git.estado('C:\\p');
-    expect(llamadas.map((l) => subcomando(l.args))).toEqual(['status', 'remote']);
+    // status, luego el nombre del remoto (config branch.<rama>.remote) y, al no haberlo en la
+    // config NORMAL, la lista de remotos: ya no se da por hecho «origin».
+    expect(llamadas.map((l) => subcomando(l.args))).toEqual(['status', 'config', 'remote']);
     for (const l of llamadas) {
       expect(l.args.slice(0, BASE.length)).toEqual(BASE);
       expect(l.args.join(' ')).not.toContain('hooksPath');
