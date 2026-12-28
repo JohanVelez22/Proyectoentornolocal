@@ -286,6 +286,17 @@ describe('dnsWin: scripts e intérprete', () => {
     expect(IP_SEGURA.test("1.1.1.1'")).toBe(false);
   });
 
+  it('scriptAplicarDns exige que el índice sea un entero positivo (el contrato dice «entero»)', () => {
+    for (const malo of [1.5, -1, 0, 0x1_0000, NaN]) {
+      expect(
+        () => scriptAplicarDns([{ indice: malo, ips: [] }], 9_999_999_999_999),
+        String(malo),
+      ).toThrow(/Índice de interfaz no válido/);
+    }
+    // Un entero válido en rango no lanza.
+    expect(() => scriptAplicarDns([{ indice: 12, ips: [] }], 9_999_999_999_999)).not.toThrow();
+  });
+
   it('interpretarListarDns decodifica el JSON en Base64', () => {
     const datos = [
       { i: 5, g: GUID_ETH, n: 'Ethernet', x: 'Realtek', up: true, v4: ['1.1.1.1'], v6: [] },

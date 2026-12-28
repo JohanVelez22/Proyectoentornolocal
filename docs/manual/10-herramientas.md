@@ -129,8 +129,8 @@ Hay **54 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **
 
 #### Sistema
 
-- **Limpieza de disco:** pulse **Analizar** para ver cuánto ocupan categorías seguras (**Archivos temporales** con más de 24 h, cachés de **Chrome**, **Edge**, **Brave** y **Firefox** **solo con el navegador cerrado**, **Descargas en caché de WolfCore Dev**, **Registros de WolfCore Dev** de más de 30 días y, opcionalmente, **Prefetch de Windows** como administrador), marque las que quiera y pulse **Limpiar lo marcado**; solo se borra lo que usted confirme. Mientras limpia ve el porcentaje, los archivos procesados, el espacio liberado y lo que falta aproximadamente, y puede pulsar **Detener la limpieza**. Los temporales y cachés se borran definitivamente (se regeneran solos); los registros y descargas de WolfCore Dev van a la papelera del sistema. Nunca toca proyectos, bases de datos, respaldos ni `.env`.
-- **Optimizar Windows:** ajustes reversibles de privacidad, rendimiento visual, servicios prescindibles y energía, cada uno explicado. Todo pasa por una vista previa y nada se aplica sin confirmar; «Deshacer» restaura lo cambiado. Detalle en «Optimizar Windows (Sistema)», más abajo.
+- **Limpieza de disco:** pulse **Analizar** para ver cuánto ocupan categorías seguras (**Archivos temporales** con más de 24 h, cachés de **Chrome**, **Edge**, **Brave** y **Firefox** **solo con el navegador cerrado**, **Descargas en caché de WolfCore Dev**, **Registros de WolfCore Dev** de más de 30 días y, opcionalmente, **Prefetch de Windows** como administrador), marque las que quiera y pulse **Limpiar lo marcado**; solo se borra lo que usted confirme. Mientras limpia ve el porcentaje, los archivos procesados, el espacio liberado y lo que falta aproximadamente, y puede pulsar **Detener la limpieza**. Los temporales y cachés se borran definitivamente (se regeneran solos); los registros y descargas de WolfCore Dev van a la papelera del sistema. Entre las categorías está **Vaciar la Papelera de reciclaje**: eso borra su contenido de forma **definitiva** y **no se puede deshacer**, por lo que aparece marcada aparte y con su propio aviso. Nunca toca proyectos, bases de datos, respaldos ni `.env`.
+- **Optimizar Windows:** tarjeta con cuatro pestañas —**Ajustes** (privacidad, rendimiento visual, servicios y energía), **Programas de inicio**, **Aplicaciones de Windows** (desinstalar apps de la Store) y **Servidores DNS** (cambiar el DNS del equipo)—. Todo pasa por una confirmación nativa; casi todo tiene «Deshacer» (desinstalar apps no, se reinstalan desde la Store). Detalle en «Optimizar Windows (Sistema)», más abajo.
 - **Tiempo:** convierte entre _timestamps_ (segundos o milisegundos) y fechas con zonas horarias e ISO 8601.
 
 [CAPTURA: Panel lateral abierto con la herramienta Cliente HTTP probando un endpoint local en https://mi-tienda.test/api/demo]
@@ -333,13 +333,31 @@ WolfCore Dev **no integra ninguna VPN ni Tor**: es una guía para que la haga us
 
 ### Optimizar Windows (Sistema)
 
-Ajustes **reversibles** de Windows reunidos en una lista por secciones —**privacidad**, **rendimiento visual**, **servicios prescindibles** y **energía**—, cada uno con su nombre, qué hace y su riesgo. Está en **Herramientas → Sistema → Optimizar Windows**.
+**Herramientas → Sistema → Optimizar Windows** es una tarjeta con cuatro pestañas: **Ajustes**, **Programas de inicio**, **Aplicaciones de Windows** y **Servidores DNS**. Cada pestaña dice qué toca y cómo volver atrás; ninguna cambia nada sin una confirmación nativa del sistema.
+
+**Pestaña «Ajustes».** Ajustes **reversibles** de Windows por secciones —**privacidad**, **rendimiento visual**, **servicios prescindibles** y **energía**—, cada uno con su nombre, qué hace y su riesgo.
 
 - **Vista previa primero:** cada ajuste muestra si ya está aplicado y si necesita administrador. **Nada se aplica sin la confirmación nativa** del sistema, que lista exactamente lo que va a cambiar.
 - **Reversible y con respaldo:** el núcleo guarda el estado anterior antes de tocar nada, y **Deshacer** lo restaura. La casilla **crear un punto de restauración antes de aplicar** viene **marcada por defecto**; si el punto no se puede crear, se dice por qué y usted decide si seguir.
 - **Permisos justos:** los cambios de privacidad y de apariencia (claves del usuario) **no piden administrador**; los de servicios y energía se aplican juntos con **un solo permiso de administrador**. **Reiniciar el Explorador** (para que algunos cambios visuales se vean) es un botón aparte y **nunca automático**.
 - **«Alto rendimiento»** (plan de energía) solo viene marcado de antemano si el portátil está **enchufado**.
 - **Nunca toca la seguridad del sistema:** ni Defender, ni el Firewall, ni UAC, ni Windows Update, ni SmartScreen, ni el aislamiento del núcleo, ni BitLocker, ni el archivo `hosts`.
+
+**Pestaña «Programas de inicio».** Lista los programas que arrancan con Windows (los de su usuario y, si es administrador, los de todo el equipo) y permite **habilitar** o **deshabilitar** cada uno.
+
+- **Qué toca:** solo el estado de arranque de cada entrada (claves `Run` del registro y la carpeta de Inicio). No borra el programa ni toca sus archivos.
+- **Cómo deshacer:** **Deshacer** restaura el estado anterior exacto de cada entrada que cambió (el núcleo lo guarda antes de aplicar).
+
+**Pestaña «Aplicaciones de Windows».** Desinstala de **su** cuenta aplicaciones de la Microsoft Store que no use (como Copilot), de una lista cerrada de apps conocidas.
+
+- **Qué toca:** solo la copia instalada para su usuario de las apps que usted marque. Nunca la propia Tienda, el navegador ni componentes del sistema.
+- **Cómo deshacer:** **no hay «Deshacer»**. Para recuperar una app se **reinstala desde Microsoft Store** (hay un enlace directo cuando se conoce).
+
+**Pestaña «Servidores DNS».** Cambia el servidor DNS del equipo, por conexión de red física, a un proveedor conocido (**Cloudflare**, **Google** o **Quad9**) o lo deja en **Automático (DHCP)**.
+
+- **Qué toca:** solo el servidor DNS de las conexiones de red físicas y activas que usted marque (nunca VPN ni adaptadores virtuales). Elige entre direcciones **fijas y conocidas**: usted nunca escribe una IP a mano. El cambio pide **un permiso de administrador** (una ventana de Windows).
+- **Cómo deshacer:** antes de cambiar nada, el núcleo guarda el DNS anterior de cada conexión; **Deshacer** lo restaura exactamente (incluido volver a **Automático/DHCP** si era lo que tenía).
+- La consulta **DNS de un dominio** de **Mi red** tiene un acceso directo a esta pestaña, y esta pestaña a aquella.
 
 ### WSL (Sistema)
 

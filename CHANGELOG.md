@@ -4,14 +4,17 @@ WolfCore Dev sigue [SemVer](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`. 
 
 Para preparar una versión nueva: suba el número en los tres `package.json` (raíz, `apps/desktop` y `packages/core`), agregue su sección arriba de esta lista y corra las pruebas (`versionado.test.ts` exige que coincidan).
 
-## [1.0.2] - 2026-12-25
+## [1.0.2] - 2026-12-28
 
 ### Novedades
 
 - **Conexión remota**: la terminal remota pasa a ser un solo sitio para entrar a sus servidores con su IP, usuario y contraseña. Con Linux o un VPS abre la terminal SSH de siempre y, ahora, un panel **Archivos** para subir, bajar, renombrar y borrar archivos del servidor. Con Windows abre el **Escritorio remoto** con todo ya escrito, en pantalla completa, en todos los monitores o en ventana. Los servidores se guardan por grupos, con buscador, y la contraseña, cifrada. El panel **Archivos** abre además carpetas de red por su ruta `\\servidor\recurso`: el acceso lo da Windows, que pide las credenciales en su propia ventana, y WolfCore Dev nunca ve ni guarda su contraseña.
 - **Editor de código con IA dentro**: el botón **IA** abre un panel junto al código, como en Cursor o Antigravity. Pide el cambio, lo revisa en su propia pestaña y sigue editando sin cambiar de herramienta. Seleccione unas líneas y pulse Ctrl+L para preguntar solo por ellas. «Editar con IA» sigue como acceso directo.
 - **Túnel VPN con WireGuard**: en **Herramientas › Red › WireGuard** se ven sus túneles, con su estado, direcciones y pares, y se encienden o apagan con un interruptor. La clave privada nunca sale del equipo ni se muestra: se guarda cifrada y en pantalla aparece enmascarada. Si WireGuard no está instalado, lo dice y explica cómo ponerlo. Cada función lleva su guía de uso.
-- **Optimizar Windows**: en **Herramientas › Sistema** reúne ajustes de privacidad, apariencia, servicios y energía en una lista, cada uno explicado. Todo es reversible y nada se aplica sin que usted lo confirme. Antes de tocar nada crea un punto de restauración en su propia ventana de permiso; si no se puede, dice por qué y le deja decidir. «Alto rendimiento» solo viene marcado si el portátil está enchufado.
+- **Optimizar Windows**: en **Herramientas › Sistema** reúne ajustes de privacidad, apariencia, servicios y energía en una lista, cada uno explicado. Todo es reversible y nada se aplica sin que usted lo confirme. Antes de tocar nada crea un punto de restauración en su propia ventana de permiso; si no se puede, dice por qué y le deja decidir. «Alto rendimiento» solo viene marcado si el portátil está enchufado. Ahora es una tarjeta con pestañas que añaden tres herramientas más.
+- **Programas de inicio** (pestaña de Optimizar Windows): vea los programas que arrancan con Windows y habilítelos o deshabilítelos. Solo cambia su estado de arranque, no borra nada, y «Deshacer» restaura el estado anterior exacto.
+- **Aplicaciones de Windows** (pestaña de Optimizar Windows): desinstale de su cuenta apps de la Microsoft Store que no use (como Copilot), de una lista cerrada de apps conocidas. Nunca toca la Tienda, el navegador ni el sistema. No hay «Deshacer»: se reinstalan desde Microsoft Store (con enlace cuando se conoce).
+- **Servidores DNS** (pestaña de Optimizar Windows): cambie el servidor DNS del equipo, por conexión de red, a Cloudflare, Google o Quad9, o déjelo en automático (DHCP). Elige entre direcciones fijas y conocidas (usted nunca escribe una IP), solo toca conexiones físicas y activas (nunca VPN), pide un permiso de administrador y guarda el estado anterior para que «Deshacer» lo restaure. La consulta DNS de «Mi red» lleva un acceso a esta pestaña y viceversa.
 - **Dominios y subdominios**: el apartado **Dominios** de un proyecto reúne el dominio local (resuelve en 127.0.0.1 con HTTPS de la autoridad local, no sale del equipo), los subdominios comodín `*.dominio` para APIs o paneles, y los accesos a certificados y a compartir con un túnel.
 - **Certificados Let's Encrypt**: en **Certificados** puede pedir un certificado real para un dominio de internet propio por el camino manual, sin dar las claves de su proveedor de DNS, con un entorno de pruebas para ensayar. Los certificados guardados avisan de su vencimiento con claridad: en rojo cuando vence pronto, en ámbar cuando conviene renovar, y los días restantes en verde cuando van sobrados.
 - **Solucionar**: lo que encuentra **Revisar proyecto** lleva un botón que abre «Editar con IA» con el problema y los archivos exactos ya puestos, y después comprueba si quedó resuelto.
@@ -37,6 +40,7 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 - **Control remoto y LM Studio**: si falla la lectura, hay un botón para reintentar.
 - **Crear scripts**: la consola de prueba es negra, como una consola real, sin el azul ni los tres puntos de ventana.
 - **Mejorar imagen**: ya no ofrece instalar un programa que no se podía instalar.
+- **Limpieza de disco**: el tamaño de la Papelera de reciclaje se calcula de verdad (recorre sus carpetas); si Windows no deja consultarlo, dice «desconocido» en vez de 0. Vaciarla sigue siendo definitivo y aparece marcada aparte con su aviso.
 
 ## [1.0.1] - 2026-12-25
 

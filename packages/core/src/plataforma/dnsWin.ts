@@ -61,8 +61,12 @@ export function scriptAplicarDns(items: readonly AplicacionDns[], limiteUnixMs: 
     `if ([DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() -gt ${Math.floor(limiteUnixMs)}) { exit ${SALIDA_DNS.vencido} }`,
   ];
   for (const it of items) {
-    const i = Math.trunc(it.indice);
-    if (!Number.isFinite(i) || i < 0) throw new Error(`Índice de interfaz no válido: ${it.indice}`);
+    const i = it.indice;
+    // El contrato dice «entero»: InterfaceIndex es un entero positivo (1..0xFFFF). Se rechaza un
+    // decimal (1.5), un negativo o algo fuera de rango en vez de truncarlo (defensa en profundidad).
+    if (!Number.isInteger(i) || i <= 0 || i > 0xffff) {
+      throw new Error(`Índice de interfaz no válido: ${it.indice}`);
+    }
     const ips = it.ips.filter((p) => IP_SEGURA.test(p));
     if (ips.length !== it.ips.length) throw new Error('IP de DNS no válida en la aplicación.');
     if (ips.length === 0) {
