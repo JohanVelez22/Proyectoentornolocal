@@ -40,7 +40,12 @@ export function prepararLimpieza(
   nucleo.fijarConfirmadorLimpieza(async (d: DatosConfirmarLimpieza) => {
     const t = dialogo.textos();
     const lista = d.categorias
-      .map((c) => `• ${t[CLAVE_CATEGORIA[c.categoria]]} — ${tamano(c.bytes)}`)
+      .map(
+        (c) =>
+          `• ${t[CLAVE_CATEGORIA[c.categoria]]} — ${
+            c.tamanoDesconocido === true ? t.limpiezaTamanoDesconocido : tamano(c.bytes)
+          }`,
+      )
       .join('\n');
     const aviso = d.hayPapelera ? `\n\n${t.limpiezaNoSeDeshace}` : '';
     const detalle = `${t.limpiezaConfIntro}\n\n${lista}\n\n${t.limpiezaConfTotal}: ${tamano(

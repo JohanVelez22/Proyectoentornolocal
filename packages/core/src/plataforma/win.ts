@@ -2178,7 +2178,8 @@ export class PlataformaWindows implements PlataformaCompleta {
       const r = await this.ejecutar(
         rutaPowerShell(this.entorno),
         codificarPowerShell(SCRIPT_TAMANO_PAPELERA),
-        { timeoutMs: 30_000 },
+        // Si no contesta en 20 s, se devuelve `null` (desconocido): nunca se bloquea ni se asume 0.
+        { timeoutMs: 20_000 },
       );
       if (r.codigo !== 0) return null;
       return interpretarTamanoPapelera(r.stdout);

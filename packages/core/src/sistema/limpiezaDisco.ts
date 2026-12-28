@@ -241,6 +241,11 @@ export interface ResumenCategoria {
    * frenan el análisis: se saltan y se cuentan.
    */
   ilegibles: number;
+  /**
+   * Solo la Papelera: `true` si no se pudo consultar su tamaño (la consulta falló o agotó su tiempo).
+   * Se ofrece igual (nunca se oculta por un fallo); el diálogo dirá «desconocido», no «0».
+   */
+  tamanoDesconocido?: boolean;
 }
 
 export interface ResultadoCategoriaLimpieza {
@@ -283,8 +288,12 @@ export interface ResultadoLimpiezaDisco {
  * de la Papelera sale de `SHQueryRecycleBin` en ese mismo instante.
  */
 export interface DatosConfirmarLimpieza {
-  /** Categorías elegidas con algo que limpiar, cada una con su tamaño recalculado (bytes). */
-  categorias: { categoria: CategoriaLimpieza; bytes: number }[];
+  /**
+   * Categorías elegidas con algo que limpiar, cada una con su tamaño recalculado (bytes).
+   * `tamanoDesconocido` solo lo pone la Papelera cuando no se pudo medir: el diálogo muestra
+   * «desconocido» en vez del tamaño, y la opción se ofrece igual.
+   */
+  categorias: { categoria: CategoriaLimpieza; bytes: number; tamanoDesconocido?: boolean }[];
   /** Suma de todos los tamaños (bytes). */
   totalBytes: number;
   /** true si entre las categorías está vaciar la Papelera de reciclaje (no se puede deshacer). */
@@ -1164,6 +1173,8 @@ export class LimpiezaDisco {
       carpetas: [],
       truncado: false,
       ilegibles: 0,
+      // Solo cuando NO se pudo consultar: así el objeto es idéntico al de antes cuando sí se conoce.
+      ...(info === null ? { tamanoDesconocido: true } : {}),
     };
   }
 
@@ -1215,18 +1226,28 @@ export class LimpiezaDisco {
     // se fía de números del renderer.
     const papeleraPedida = pedidas.includes('papelera');
     const infoPapelera = papeleraPedida ? await this.d.plataforma.tamanoPapelera() : null;
+    // La consulta falló o agotó su tiempo: tamaño DESCONOCIDO. No se oculta la opción ni se asume 0.
+    const papeleraDesconocida = papeleraPedida && infoPapelera === null;
     const elementosPapelera = infoPapelera?.elementos ?? 0;
     const bytesPapelera = infoPapelera?.bytes ?? 0;
     const tam = (c: CategoriaLimpieza): number =>
       c === 'papelera' ? bytesPapelera : (this.tamanos.get(c) ?? 0);
-    const conAlgo = pedidas.filter((c) => (c === 'papelera' ? elementosPapelera > 0 : tam(c) > 0));
+    // La Papelera se ofrece si tiene elementos O si no se pudo medir (desconocido): nunca se oculta
+    // por un fallo de consulta. Las demás, solo si tienen algo.
+    const conAlgo = pedidas.filter((c) =>
+      c === 'papelera' ? elementosPapelera > 0 || papeleraDesconocida : tam(c) > 0,
+    );
     // Solo se pide el «sí» si hay algo que limpiar; si no, se sigue el curso normal (que puede
     // rechazar por ruta vetada o no borrar nada), sin un diálogo vacío.
     if (conAlgo.length > 0) {
       const datosConfirmar: DatosConfirmarLimpieza = {
-        categorias: conAlgo.map((c) => ({ categoria: c, bytes: tam(c) })),
+        categorias: conAlgo.map((c) => ({
+          categoria: c,
+          bytes: tam(c),
+          ...(c === 'papelera' && papeleraDesconocida ? { tamanoDesconocido: true } : {}),
+        })),
         totalBytes: conAlgo.reduce((s, c) => s + tam(c), 0),
-        hayPapelera: papeleraPedida && elementosPapelera > 0,
+        hayPapelera: papeleraPedida && (elementosPapelera > 0 || papeleraDesconocida),
       };
       if (this.confirmador === null || !(await this.confirmador(datosConfirmar))) {
         return this.resultadoVacio({ denegado: true });
@@ -1512,7 +1533,9 @@ export class LimpiezaDisco {
         }
         if (cortes) resultado.truncado = true;
         // Papelera de reciclaje (categoría especial): una sola llamada de Shell, al final, solo si se
-        // pidió, no se canceló y el registro sigue bien. Si tiene 0 elementos no se llama a vaciar.
+        // pidió, no se canceló y el registro sigue bien. Con 0 elementos no se vacía, SALVO si su
+        // tamaño quedó desconocido (consulta fallida): se intenta igual, que vaciar una papelera ya
+        // vacía es un éxito y así nunca se omite la opción por un fallo de consulta.
         if (papeleraPedida && !resultado.cancelado && !resultado.registroFallido) {
           const elementos = elementosPapelera;
           const bytes = bytesPapelera;
@@ -1525,9 +1548,11 @@ export class LimpiezaDisco {
             bloqueada: null,
             cortada: false,
           };
-          if (elementos > 0) {
+          if (elementos > 0 || papeleraDesconocida) {
             await escribir([
-              `Papelera de reciclaje: vaciar (${elementos} elementos, ${bytes} bytes)`,
+              papeleraDesconocida
+                ? 'Papelera de reciclaje: vaciar (tamaño desconocido)'
+                : `Papelera de reciclaje: vaciar (${elementos} elementos, ${bytes} bytes)`,
             ]);
             if (await this.d.plataforma.vaciarPapelera()) {
               cat.archivos = elementos;

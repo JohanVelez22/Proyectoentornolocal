@@ -3,7 +3,9 @@
  * Windows). La E/S real vive en `win.ts`. NO se usa `Add-Type` (D54b/I3: en PowerShell 5.1
  * compilaría con csc y dejaría la `.dll` en el %TEMP% del usuario):
  *  - Consultar: COM `Shell.Application`, carpeta virtual de la Papelera (`NameSpace(0x0a)`), que ya
- *    agrupa TODAS las unidades. Cuenta los elementos y suma `System.Size`. Solo LEE.
+ *    agrupa TODAS las unidades. Cuenta los elementos del primer nivel y suma `System.Size` ENTRANDO
+ *    recursivamente en las carpetas (una carpeta borrada no trae `System.Size`, hay que recorrerla
+ *    con `GetFolder`, o el total se quedaría corto). Solo LEE.
  *  - Vaciar: `SHEmptyRecycleBin(0, null, NOCONFIRMATION|NOPROGRESSUI|NOSOUND)` de `shell32.dll`, pero
  *    con el P/Invoke EN MEMORIA (`System.Reflection.Emit`, ver `pinvokeWin.ts`), sin compilar ni
  *    estructuras. `pszRootPath = $null` abarca todas las unidades. NO se puede deshacer.
@@ -23,13 +25,21 @@ export const SCRIPT_TAMANO_PAPELERA: string = [
   '  $shell = New-Object -ComObject Shell.Application',
   '  $bin = $shell.NameSpace(0x0a)',
   "  if ($null -eq $bin) { Write-Output 'ERR'; exit 0 }",
-  '  $items = $bin.Items()',
-  '  $bytes = [int64]0',
-  '  foreach ($it in $items) {',
-  "    $v = $it.ExtendedProperty('System.Size')",
-  '    if ($v) { $bytes += [int64]$v }',
+  '  $top = $bin.Items()',
+  '  $script:bytes = [int64]0',
+  '  # Suma recursiva: una carpeta en la Papelera no trae System.Size, se entra con GetFolder.',
+  '  function Measure-WolfBin($carpeta) {',
+  '    foreach ($it in $carpeta.Items()) {',
+  '      if ($it.IsFolder) {',
+  '        $sub = $it.GetFolder',
+  '        if ($null -ne $sub) { Measure-WolfBin $sub; continue }',
+  '      }',
+  "      $v = $it.ExtendedProperty('System.Size')",
+  '      if ($v) { $script:bytes += [int64]$v }',
+  '    }',
   '  }',
-  "  Write-Output ('OK {0} {1}' -f $bytes, [int64]$items.Count)",
+  '  Measure-WolfBin $bin',
+  "  Write-Output ('OK {0} {1}' -f $script:bytes, [int64]$top.Count)",
   '} catch {',
   "  Write-Output 'ERR'",
   '}',

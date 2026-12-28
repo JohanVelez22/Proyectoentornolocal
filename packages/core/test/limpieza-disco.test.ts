@@ -1357,6 +1357,30 @@ describe('limpieza de disco: Papelera, confirmación nativa y aislado (Bloque E)
     expect(r.liberados).toBe(0);
   });
 
+  it('papelera no consultable: NO se oculta; se ofrece y el diálogo la marca «desconocido»', async () => {
+    const e = await escenario();
+    e.falsa.tamanoPapeleraFalso = null; // la consulta falló o agotó su tiempo
+    const l = servicio(e);
+    let visto: DatosConfirmarLimpieza | null = null;
+    l.fijarConfirmador(async (d) => {
+      visto = d;
+      return true;
+    });
+    const [pap] = await l.analizar(['papelera']);
+    // El análisis la marca desconocida, pero sigue listada y elegible (no se oculta por el fallo).
+    expect(pap!.tamanoDesconocido).toBe(true);
+    expect(pap!.bloqueada).toBeNull();
+    const r = await l.limpiar(['papelera'], true);
+    // Se ofreció (confirmador llamado) con la papelera como desconocida, y se vació tras el «sí».
+    expect(visto).not.toBeNull();
+    const datos = visto as unknown as DatosConfirmarLimpieza;
+    const cat = datos.categorias.find((c) => c.categoria === 'papelera')!;
+    expect(cat.tamanoDesconocido).toBe(true);
+    expect(datos.hayPapelera).toBe(true);
+    expect(e.falsa.vaciarPapeleraLlamadas).toBe(1);
+    expect(r.denegado).toBe(false);
+  });
+
   it('papelera: sin confirmador no se vacía (fail-closed)', async () => {
     const e = await escenario();
     e.falsa.tamanoPapeleraFalso = { bytes: 100, elementos: 2 };

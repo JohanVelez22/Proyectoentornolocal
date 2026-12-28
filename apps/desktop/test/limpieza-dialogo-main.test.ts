@@ -69,4 +69,27 @@ describe('Diálogo nativo de Limpieza de disco: los nombres salen de main, no de
     });
     expect(ok).toBe(false);
   });
+
+  it('papelera de tamaño desconocido: el diálogo dice «desconocido», nunca «0 B»', async () => {
+    let confirmador: ((d: DatosConfirmarLimpieza) => Promise<boolean>) | null = null;
+    const nucleo = {
+      fijarConfirmadorLimpieza: (fn: (d: DatosConfirmarLimpieza) => Promise<boolean>) => {
+        confirmador = fn;
+      },
+    } as unknown as Nucleo;
+    prepararLimpieza(nucleo, { textos: () => textosMain('es'), ventana: () => null });
+
+    showMessageBox.mockClear();
+    await confirmador!({
+      categorias: [{ categoria: 'papelera', bytes: 0, tamanoDesconocido: true }],
+      totalBytes: 0,
+      hayPapelera: true,
+    });
+
+    const t = textosMain('es');
+    const opciones = (showMessageBox.mock.calls.at(-1)?.[0] ?? {}) as { detail: string };
+    // La línea de la Papelera dice «desconocido», no un tamaño en bytes (que ocultaría la opción).
+    expect(opciones.detail).toContain(`${t.limpiezaCatPapelera} — ${t.limpiezaTamanoDesconocido}`);
+    expect(opciones.detail).not.toContain(`${t.limpiezaCatPapelera} — 0 B`);
+  });
 });
