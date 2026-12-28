@@ -77,15 +77,64 @@ const abrirWireguard = async (pag) => {
 
 // ───────────────────────── Optimizar Windows (/herramientas) ─────────────────────────
 const VISTA_OPTIM = [
-  { id: 'priv-advertising-id', categoria: 'privacidad', necesitaAdmin: false, minimo: true, yaAplicado: false },
-  { id: 'priv-tailored', categoria: 'privacidad', necesitaAdmin: false, minimo: true, yaAplicado: false },
-  { id: 'priv-start-track', categoria: 'privacidad', necesitaAdmin: false, minimo: true, yaAplicado: false },
-  { id: 'priv-contenido-sugerido', categoria: 'privacidad', necesitaAdmin: false, minimo: true, yaAplicado: false },
-  { id: 'ui-transparencia', categoria: 'visual', necesitaAdmin: false, minimo: true, yaAplicado: false },
-  { id: 'ui-animaciones', categoria: 'visual', necesitaAdmin: false, minimo: true, yaAplicado: false },
+  {
+    id: 'priv-advertising-id',
+    categoria: 'privacidad',
+    necesitaAdmin: false,
+    minimo: true,
+    yaAplicado: false,
+  },
+  {
+    id: 'priv-tailored',
+    categoria: 'privacidad',
+    necesitaAdmin: false,
+    minimo: true,
+    yaAplicado: false,
+  },
+  {
+    id: 'priv-start-track',
+    categoria: 'privacidad',
+    necesitaAdmin: false,
+    minimo: true,
+    yaAplicado: false,
+  },
+  {
+    id: 'priv-contenido-sugerido',
+    categoria: 'privacidad',
+    necesitaAdmin: false,
+    minimo: true,
+    yaAplicado: false,
+  },
+  {
+    id: 'ui-transparencia',
+    categoria: 'visual',
+    necesitaAdmin: false,
+    minimo: true,
+    yaAplicado: false,
+  },
+  {
+    id: 'ui-animaciones',
+    categoria: 'visual',
+    necesitaAdmin: false,
+    minimo: true,
+    yaAplicado: false,
+  },
   { id: 'svc-xbox', categoria: 'servicios', necesitaAdmin: true, minimo: false, yaAplicado: false },
-  { id: 'svc-mapas', categoria: 'servicios', necesitaAdmin: true, minimo: false, yaAplicado: false },
-  { id: 'energia-alto-rendimiento', categoria: 'energia', necesitaAdmin: true, minimo: false, yaAplicado: false, noDisponible: false },
+  {
+    id: 'svc-mapas',
+    categoria: 'servicios',
+    necesitaAdmin: true,
+    minimo: false,
+    yaAplicado: false,
+  },
+  {
+    id: 'energia-alto-rendimiento',
+    categoria: 'energia',
+    necesitaAdmin: true,
+    minimo: false,
+    yaAplicado: false,
+    noDisponible: false,
+  },
 ];
 const datosOptimizar = (idioma, claro) => ({
   ...prefs(idioma, claro),
@@ -100,9 +149,30 @@ const abrirOptimizar = async (pag) => {
 // ───────────────────── Let's Encrypt: certificados y aviso de vencimiento (/confianza) ─────────────────────
 // La vista Certificados ya toma CA/HTTPS/confianza de datos-demo.mjs; aquí solo los certificados ACME.
 const CERTS_LE = [
-  { id: 'example.com', dominios: ['example.com', 'www.example.com'], emitido: '2026-10-02T09:00:00Z', caducidad: '2026-12-30T09:00:00Z', diasRestantes: 3, renovar: true },
-  { id: 'panel.example.org', dominios: ['panel.example.org'], emitido: '2026-11-10T09:00:00Z', caducidad: '2027-01-20T09:00:00Z', diasRestantes: 24, renovar: true },
-  { id: 'blog.example.net', dominios: ['blog.example.net'], emitido: '2026-12-05T09:00:00Z', caducidad: '2027-03-05T09:00:00Z', diasRestantes: 68, renovar: false },
+  {
+    id: 'example.com',
+    dominios: ['example.com', 'www.example.com'],
+    emitido: '2026-10-02T09:00:00Z',
+    caducidad: '2026-12-30T09:00:00Z',
+    diasRestantes: 3,
+    renovar: true,
+  },
+  {
+    id: 'panel.example.org',
+    dominios: ['panel.example.org'],
+    emitido: '2026-11-10T09:00:00Z',
+    caducidad: '2027-01-20T09:00:00Z',
+    diasRestantes: 24,
+    renovar: true,
+  },
+  {
+    id: 'blog.example.net',
+    dominios: ['blog.example.net'],
+    emitido: '2026-12-05T09:00:00Z',
+    caducidad: '2027-03-05T09:00:00Z',
+    diasRestantes: 68,
+    renovar: false,
+  },
 ];
 const datosLetsEncrypt = (idioma, claro) => ({
   ...prefs(idioma, claro),
@@ -120,7 +190,13 @@ const abrirLetsEncrypt = async (pag) => {
 // Los dominios salen del propio sitio (ya en datos-demo.mjs: tienda-demo con comodín + api/admin/panel).
 const datosDominios = (idioma, claro) => ({
   ...prefs(idioma, claro),
-  'git.estado': { rama: 'main', cambiosLocales: 0, adelante: 0, atras: 0, remoto: 'https://github.com/ejemplo/tienda-demo.git' },
+  'git.estado': {
+    rama: 'main',
+    cambiosLocales: 0,
+    adelante: 0,
+    atras: 0,
+    remoto: 'https://github.com/ejemplo/tienda-demo.git',
+  },
   'remotos.estado': { activo: false },
 });
 const abrirDominios = async (pag) => {
@@ -140,35 +216,65 @@ const abrirDominios = async (pag) => {
 // La vista de dos paneles necesita una sesión SSH «activa». El puente mejorado registra `on(...)` y
 // expone window.__emitirPuente; aquí conectamos a un servidor guardado y avisamos de «conectado».
 const HOST_SMB = {
-  id: 'host-demo', nombre: 'Servidor demo', protocolo: 'ssh', host: 'servidor-demo',
-  puerto: 22, usuario: 'demo', auth: 'contrasena', rutaClave: null, agente: false,
-  keepalive: true, grupo: 'Demo', pantalla: 'completa', administrar: false, recordarContrasena: true,
+  id: 'host-demo',
+  nombre: 'Servidor demo',
+  protocolo: 'ssh',
+  host: 'servidor-demo',
+  puerto: 22,
+  usuario: 'demo',
+  auth: 'contrasena',
+  rutaClave: null,
+  agente: false,
+  keepalive: true,
+  grupo: 'Demo',
+  pantalla: 'completa',
+  administrar: false,
+  recordarContrasena: true,
 };
 const entradaFs = (nombre, carpeta, bytes, dias) => ({
-  nombre, carpeta, enlace: false, bytes: carpeta ? null : (bytes ?? 0),
+  nombre,
+  carpeta,
+  enlace: false,
+  bytes: carpeta ? null : (bytes ?? 0),
   modificado: Date.now() - (dias ?? 2) * 86400000,
 });
 const CARPETA_REMOTA = {
-  ruta: '/var/www/demo.test', superior: '/var/www', recortada: false,
+  ruta: '/var/www/demo.test',
+  superior: '/var/www',
+  recortada: false,
   entradas: [
-    entradaFs('app', true), entradaFs('public', true), entradaFs('storage', true),
-    entradaFs('vendor', true), entradaFs('.env', false, 820, 5),
-    entradaFs('composer.json', false, 2480, 7), entradaFs('artisan', false, 1680, 7),
+    entradaFs('app', true),
+    entradaFs('public', true),
+    entradaFs('storage', true),
+    entradaFs('vendor', true),
+    entradaFs('.env', false, 820, 5),
+    entradaFs('composer.json', false, 2480, 7),
+    entradaFs('artisan', false, 1680, 7),
     entradaFs('README.md', false, 3120, 10),
   ],
 };
 const CARPETA_LOCAL = {
-  ruta: 'C:\\Users\\demo\\Proyectos', superior: 'C:\\Users\\demo', cortada: false,
+  ruta: 'C:\\Users\\demo\\Proyectos',
+  superior: 'C:\\Users\\demo',
+  cortada: false,
   entradas: [
-    entradaFs('tienda-demo', true), entradaFs('api-demo', true), entradaFs('blog-demo', true),
-    entradaFs('notas.md', false, 1240, 3), entradaFs('backup.sql', false, 48200, 1),
+    entradaFs('tienda-demo', true),
+    entradaFs('api-demo', true),
+    entradaFs('blog-demo', true),
+    entradaFs('notas.md', false, 1240, 3),
+    entradaFs('backup.sql', false, 48200, 1),
   ],
 };
 const CARPETA_RED = {
-  ruta: '\\\\nas-demo\\compartido', superior: null, cortada: false,
+  ruta: '\\\\nas-demo\\compartido',
+  superior: null,
+  cortada: false,
   entradas: [
-    entradaFs('respaldos', true), entradaFs('imagenes', true), entradaFs('documentos', true),
-    entradaFs('lista-precios.xlsx', false, 18400, 2), entradaFs('informe-2026.pdf', false, 92400, 4),
+    entradaFs('respaldos', true),
+    entradaFs('imagenes', true),
+    entradaFs('documentos', true),
+    entradaFs('lista-precios.xlsx', false, 18400, 2),
+    entradaFs('informe-2026.pdf', false, 92400, 4),
   ],
 };
 const datosSmb = (idioma, claro) => ({
@@ -196,7 +302,10 @@ const abrirSmb = (modo) => async (pag) => {
   await pag.waitForTimeout(900);
   await pag.evaluate(() => {
     window.__emitirPuente('terminal:estado', {
-      id: 'sesion-demo', fase: 'conectado', grabando: false, ecoLocal: false,
+      id: 'sesion-demo',
+      fase: 'conectado',
+      grabando: false,
+      ecoLocal: false,
     });
     window.__emitirPuente('terminal:datos', {
       id: 'sesion-demo',
@@ -221,6 +330,169 @@ const abrirSmb = (modo) => async (pag) => {
     await pag.locator('[data-testid=tr-local-red]').click();
     await pag.waitForTimeout(700);
   }
+};
+
+// ───────── Pestañas de «Optimizar Windows»: Inicio, Aplicaciones, Servidores DNS (/herramientas) ─────────
+// Abre la tarjeta Optimizar Windows y pasa a una de sus pestañas por su texto (NTabs).
+const abrirPestana = (etiqueta) => async (pag) => {
+  await abrirHerr('optimizarWindows')(pag);
+  await pag.waitForTimeout(500);
+  await pag.locator('.n-tabs-tab', { hasText: etiqueta }).first().click();
+  await pag.waitForTimeout(1100);
+};
+
+// Programas de inicio: nombres inventados; una entrada deshabilitada y una crítica (solo-lectura).
+const INICIO_DEMO = [
+  {
+    id: 'hkcu-run|Ejemplo Updater',
+    nombre: 'Ejemplo Updater',
+    comando: 'C:\\Program Files\\Ejemplo\\updater.exe',
+    ubicacion: 'hkcu-run',
+    habilitado: true,
+    necesitaAdmin: false,
+    critico: false,
+    aviso: null,
+  },
+  {
+    id: 'hkcu-run|Demo Sync',
+    nombre: 'Demo Sync',
+    comando: 'C:\\Users\\demo\\AppData\\Local\\DemoSync\\sync.exe',
+    ubicacion: 'hkcu-run',
+    habilitado: true,
+    necesitaAdmin: false,
+    critico: false,
+    aviso: null,
+  },
+  {
+    id: 'hkcu-carpeta|Notas Demo',
+    nombre: 'Notas Demo',
+    comando: 'C:\\Users\\demo\\AppData\\Local\\NotasDemo\\notas.exe',
+    ubicacion: 'hkcu-carpeta',
+    habilitado: false,
+    necesitaAdmin: false,
+    critico: false,
+    aviso: null,
+  },
+  {
+    id: 'hkcu-run|Controlador de audio',
+    nombre: 'Controlador de audio',
+    comando: 'C:\\Program Files\\Audio Demo\\panel.exe',
+    ubicacion: 'hkcu-run',
+    habilitado: true,
+    necesitaAdmin: false,
+    critico: true,
+    aviso: null,
+  },
+];
+const datosInicio = (idioma, claro) => ({
+  ...datosOptimizar(idioma, claro),
+  'inicio.listar': INICIO_DEMO,
+  'inicio.pendiente': [],
+});
+
+// Aplicaciones de Windows: nombres públicos reales de la Store (lista cerrada de la app).
+const APPS_DEMO = [
+  { id: 'copilot', nombre: 'Microsoft Copilot', productId: '9NHT9RB2F4HD' },
+  { id: 'clipchamp', nombre: 'Clipchamp', productId: null },
+  { id: 'solitaire', nombre: 'Microsoft Solitaire Collection', productId: null },
+  { id: 'bingNews', nombre: 'Microsoft News', productId: null },
+  { id: 'bingWeather', nombre: 'MSN Weather', productId: null },
+  { id: 'getStarted', nombre: 'Tips', productId: null },
+  { id: 'teams', nombre: 'Microsoft Teams', productId: null },
+  { id: 'phoneLink', nombre: 'Phone Link', productId: null },
+];
+const datosApps = (idioma, claro) => ({
+  ...datosOptimizar(idioma, claro),
+  'appsWindows.listar': APPS_DEMO,
+});
+
+// Servidores DNS: interfaces inventadas (Ethernet en Cloudflare, Wi-Fi en automático), GUID enmascarados.
+const DNS_DEMO = {
+  proveedores: [
+    { id: 'automatico', nombre: 'Automático (DHCP)' },
+    { id: 'cloudflare', nombre: 'Cloudflare' },
+    { id: 'google', nombre: 'Google' },
+    { id: 'quad9', nombre: 'Quad9' },
+  ],
+  interfaces: [
+    {
+      id: '00000000-0000-0000-0000-000000000001',
+      nombre: 'Ethernet',
+      proveedor: 'cloudflare',
+      ipv4: ['1.1.1.1', '1.0.0.1'],
+      ipv6: ['2606:4700:4700::1111', '2606:4700:4700::1001'],
+    },
+    {
+      id: '00000000-0000-0000-0000-000000000002',
+      nombre: 'Wi-Fi',
+      proveedor: 'automatico',
+      ipv4: [],
+      ipv6: [],
+    },
+  ],
+};
+const datosDns = (idioma, claro) => ({
+  ...datosOptimizar(idioma, claro),
+  'dnsSistema.listar': DNS_DEMO,
+  'dnsSistema.hayEstado': true,
+});
+
+// Limpieza de disco con la Papelera: tamaño inventado y la Papelera marcada aparte (definitivo).
+const LIMPIEZA_DEMO = [
+  {
+    categoria: 'temp',
+    archivos: 1248,
+    bytes: 742 * 1024 * 1024,
+    bloqueada: null,
+    marcada: true,
+    borrado: 'definitivo',
+    carpetas: [],
+    truncado: false,
+    ilegibles: 0,
+  },
+  {
+    categoria: 'cache-chrome',
+    archivos: 860,
+    bytes: 410 * 1024 * 1024,
+    bloqueada: null,
+    marcada: true,
+    borrado: 'definitivo',
+    carpetas: [],
+    truncado: false,
+    ilegibles: 0,
+  },
+  {
+    categoria: 'wolfcore-registros',
+    archivos: 42,
+    bytes: 18 * 1024 * 1024,
+    bloqueada: null,
+    marcada: false,
+    borrado: 'papelera',
+    carpetas: [],
+    truncado: false,
+    ilegibles: 0,
+  },
+  {
+    categoria: 'papelera',
+    archivos: 73,
+    bytes: 1536 * 1024 * 1024,
+    bloqueada: null,
+    marcada: false,
+    borrado: 'definitivo',
+    carpetas: [],
+    truncado: false,
+    ilegibles: 0,
+  },
+];
+const datosPapelera = (idioma, claro) => ({
+  ...prefs(idioma, claro),
+  'limpiezaDisco.analizar': LIMPIEZA_DEMO,
+});
+const abrirPapelera = async (pag) => {
+  await abrirHerr('limpiezaDisco')(pag);
+  await pag.waitForTimeout(400);
+  await pag.locator('button', { hasText: 'Analizar' }).first().click();
+  await pag.waitForTimeout(1200);
 };
 
 export const NOVEDADES = [
@@ -301,5 +573,57 @@ export const NOVEDADES = [
     claro: true,
     datos: datosSmb('es', true),
     antes: abrirSmb('modal'),
+  },
+  {
+    archivo: 'inicio-oscuro',
+    ruta: '/herramientas',
+    datos: datosInicio('es', false),
+    antes: abrirPestana('Programas de inicio'),
+  },
+  {
+    archivo: 'inicio-claro',
+    ruta: '/herramientas',
+    claro: true,
+    datos: datosInicio('es', true),
+    antes: abrirPestana('Programas de inicio'),
+  },
+  {
+    archivo: 'apps-windows-oscuro',
+    ruta: '/herramientas',
+    datos: datosApps('es', false),
+    antes: abrirPestana('Aplicaciones de Windows'),
+  },
+  {
+    archivo: 'apps-windows-claro',
+    ruta: '/herramientas',
+    claro: true,
+    datos: datosApps('es', true),
+    antes: abrirPestana('Aplicaciones de Windows'),
+  },
+  {
+    archivo: 'servidores-dns-oscuro',
+    ruta: '/herramientas',
+    datos: datosDns('es', false),
+    antes: abrirPestana('Servidores DNS'),
+  },
+  {
+    archivo: 'servidores-dns-claro',
+    ruta: '/herramientas',
+    claro: true,
+    datos: datosDns('es', true),
+    antes: abrirPestana('Servidores DNS'),
+  },
+  {
+    archivo: 'papelera-oscuro',
+    ruta: '/herramientas',
+    datos: datosPapelera('es', false),
+    antes: abrirPapelera,
+  },
+  {
+    archivo: 'papelera-claro',
+    ruta: '/herramientas',
+    claro: true,
+    datos: datosPapelera('es', true),
+    antes: abrirPapelera,
   },
 ];
