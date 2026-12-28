@@ -82,14 +82,20 @@ export function interpretarTamanoPapelera(
 }
 
 /**
- * Interpreta la salida de `SCRIPT_VACIAR_PAPELERA`: `true` solo si imprimió `HR 0` (S_OK). Cualquier
- * otro código o `ERR` se trata como fallo (la Papelera queda como estaba o a medias; quien llama lo
- * cuenta como no vaciada).
+ * `SHEmptyRecycleBin` devuelve `E_UNEXPECTED` (0x8000FFFF = −2147418113 como int con signo) cuando la
+ * Papelera YA estaba vacía: eso es un éxito, no un fallo (no quedó nada por vaciar).
+ */
+const HR_YA_VACIA = '-2147418113';
+
+/**
+ * Interpreta la salida de `SCRIPT_VACIAR_PAPELERA`: `true` con `HR 0` (S_OK) o con el código de «ya
+ * estaba vacía». Cualquier otro código o `ERR` se trata como fallo (la Papelera queda como estaba o a
+ * medias; quien llama lo cuenta como no vaciada).
  */
 export function interpretarVaciarPapelera(stdout: string): boolean {
   for (const linea of stdout.split(/\r?\n/)) {
     const m = /^HR\s+(-?\d+)\s*$/.exec(linea.trim());
-    if (m !== null) return m[1] === '0';
+    if (m !== null) return m[1] === '0' || m[1] === HR_YA_VACIA;
   }
   return false;
 }

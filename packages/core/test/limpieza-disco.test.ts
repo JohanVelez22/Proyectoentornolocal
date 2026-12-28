@@ -26,6 +26,7 @@ import {
 import type { CategoriaLimpieza, RutasCategoriaLimpieza } from '../src/plataforma/tipos';
 import {
   CATEGORIAS_LIMPIEZA,
+  type DatosConfirmarLimpieza,
   LimpiezaDisco,
   type DepsLimpiezaDisco,
   type ProgresoLimpiezaDisco,
@@ -134,6 +135,8 @@ async function escenario(extra: Partial<DepsLimpiezaDisco> = {}) {
     ahora: () => T0,
     ...extra,
   });
+  // Confirmación nativa: por defecto se concede, para no cambiar lo que estas pruebas comprueban.
+  l.fijarConfirmador(async () => true);
   return { raiz, p, rutas, f, falsa, l, limpieza, datos };
 }
 
@@ -431,6 +434,7 @@ describe('limpieza de disco: limpiar', () => {
       rutasVetadas: async () => [path.join(e.rutas.temp, 'sitio')],
       carpetaRegistro: () => path.join(e.datos, 'logs', 'limpieza'),
     });
+    l.fijarConfirmador(async () => true);
     const [t] = await l.analizar(['temp']);
     expect(t!.bloqueada).toBe('ruta-vetada');
     await expect(l.limpiar(['temp'], true)).rejects.toBeInstanceOf(ErrorWolf);
@@ -1097,6 +1101,7 @@ describe('limpieza de disco: registro, edades y vetos (revisión de D37)', () =>
       carpetaRegistro: () => path.join(e.datos, 'logs', 'limpieza'),
       ahora: () => T0,
     });
+    l.fijarConfirmador(async () => true);
     await l.analizar(['prefetch', 'temp']);
     // Prefetch va primero: al comprobar el administrador, "se registra un sitio" dentro de TEMP.
     e.falsa.esAdministrador = async () => {
@@ -1269,5 +1274,119 @@ describe('limpieza de disco: avance de la limpieza', () => {
     expect(await codigo(l.limpiar(['temp'], false as unknown as true))).toBe('disco.sin_confirmar');
     expect(avisos).toHaveLength(0);
     expect(existe(f.tempViejo)).toBe(true);
+  });
+});
+
+describe('limpieza de disco: Papelera, confirmación nativa y aislado (Bloque E)', () => {
+  /** Servicio con los mismos datos del escenario; `aislado` y confirmador se controlan por prueba. */
+  const servicio = (e: Awaited<ReturnType<typeof escenario>>, aislado = false): LimpiezaDisco =>
+    new LimpiezaDisco({
+      plataforma: e.falsa,
+      carpetaDatos: () => e.datos,
+      rutasVetadas: async () => [],
+      carpetaRegistro: () => path.join(e.datos, 'logs', 'limpieza'),
+      ahora: () => T0,
+      aislado: () => aislado,
+    });
+
+  it('sin confirmador nativo no borra nada (fail-closed)', async () => {
+    const e = await escenario();
+    const l = servicio(e); // sin fijarConfirmador
+    await l.analizar(['temp']);
+    const r = await l.limpiar(['temp'], true);
+    expect(r.denegado).toBe(true);
+    expect(r.archivos).toBe(0);
+    expect(existe(e.f.tempViejo)).toBe(true);
+  });
+
+  it('si el confirmador dice que no, no borra nada', async () => {
+    const e = await escenario();
+    const l = servicio(e);
+    l.fijarConfirmador(async () => false);
+    await l.analizar(['temp']);
+    const r = await l.limpiar(['temp'], true);
+    expect(r.denegado).toBe(true);
+    expect(existe(e.f.tempViejo)).toBe(true);
+  });
+
+  it('el confirmador recibe las categorías y el total (tamaños del núcleo)', async () => {
+    const e = await escenario();
+    const l = servicio(e);
+    let visto: DatosConfirmarLimpieza | null = null;
+    l.fijarConfirmador(async (d) => {
+      visto = d;
+      return true;
+    });
+    const [temp] = await l.analizar(['temp']);
+    await l.limpiar(['temp'], true);
+    expect(visto).not.toBeNull();
+    const datos = visto as unknown as DatosConfirmarLimpieza;
+    expect(datos.categorias.map((c) => c.categoria)).toEqual(['temp']);
+    expect(datos.totalBytes).toBe(temp!.bytes);
+    expect(datos.hayPapelera).toBe(false);
+  });
+
+  it('papelera: el análisis muestra su tamaño (apagada) y solo se vacía tras confirmar', async () => {
+    const e = await escenario();
+    e.falsa.tamanoPapeleraFalso = { bytes: 2048, elementos: 5 };
+    const l = servicio(e);
+    l.fijarConfirmador(async () => true);
+    const [pap] = await l.analizar(['papelera']);
+    expect(pap!.categoria).toBe('papelera');
+    expect(pap!.bytes).toBe(2048);
+    expect(pap!.marcada).toBe(false);
+    const r = await l.limpiar(['papelera'], true);
+    expect(e.falsa.vaciarPapeleraLlamadas).toBe(1);
+    expect(r.liberados).toBe(2048);
+    expect(r.enPapelera).toBe(0); // se libera de verdad, no queda "en papelera"
+  });
+
+  it('papelera vacía (0 elementos): no se llama a vaciar ni se ofrece', async () => {
+    const e = await escenario();
+    e.falsa.tamanoPapeleraFalso = { bytes: 0, elementos: 0 };
+    const l = servicio(e);
+    let pedido = false;
+    l.fijarConfirmador(async () => {
+      pedido = true;
+      return true;
+    });
+    await l.analizar(['papelera']);
+    const r = await l.limpiar(['papelera'], true);
+    expect(e.falsa.vaciarPapeleraLlamadas).toBe(0);
+    expect(pedido).toBe(false);
+    expect(r.liberados).toBe(0);
+  });
+
+  it('papelera: sin confirmador no se vacía (fail-closed)', async () => {
+    const e = await escenario();
+    e.falsa.tamanoPapeleraFalso = { bytes: 100, elementos: 2 };
+    const l = servicio(e); // sin confirmador
+    await l.analizar(['papelera']);
+    const r = await l.limpiar(['papelera'], true);
+    expect(r.denegado).toBe(true);
+    expect(e.falsa.vaciarPapeleraLlamadas).toBe(0);
+  });
+
+  it('modo aislado: analiza pero no borra ni vacía (solo análisis)', async () => {
+    const e = await escenario();
+    e.falsa.tamanoPapeleraFalso = { bytes: 100, elementos: 2 };
+    const l = servicio(e, true);
+    l.fijarConfirmador(async () => true);
+    const res = await l.analizar(['temp', 'papelera']);
+    expect(res.length).toBeGreaterThan(0);
+    const r = await l.limpiar(['temp', 'papelera'], true);
+    expect(r.aislado).toBe(true);
+    expect(r.archivos).toBe(0);
+    expect(e.falsa.vaciarPapeleraLlamadas).toBe(0);
+    expect(existe(e.f.tempViejo)).toBe(true);
+  });
+
+  it('una categoría desconocida se rechaza (lista cerrada)', async () => {
+    const e = await escenario();
+    const l = servicio(e);
+    l.fijarConfirmador(async () => true);
+    expect(await codigo(l.limpiar(['noexiste'] as unknown as string[], true))).toBe(
+      'disco.categoria_invalida',
+    );
   });
 });

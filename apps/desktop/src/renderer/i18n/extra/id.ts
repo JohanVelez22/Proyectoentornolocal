@@ -4936,6 +4936,10 @@ export const idExtra: TextosParciales = {
         ayuda:
           'Opsional. Windows membuatnya ulang, tetapi memerlukan WolfCore Dev berjalan sebagai administrator.',
       },
+      papelera: {
+        nombre: 'Recycle Bin',
+        ayuda: 'Mengosongkan Recycle Bin di semua drive. Tidak dapat dibatalkan.',
+      },
     },
     bloqueos: {
       'navegador-abierto':
@@ -4959,6 +4963,7 @@ export const idExtra: TextosParciales = {
     limpiar: 'Bersihkan yang dipilih',
     confirmarTitulo: 'Bersihkan kategori ini?',
     confirmarTexto: (n) => `${n} kategori akan dibersihkan.`,
+    vaciarPapeleraAviso: 'Mengosongkan Recycle Bin tidak dapat dibatalkan.',
     confirmarDefinitivo: 'TEMP dan cache dihapus permanen (dibuat ulang dengan sendirinya).',
     confirmarPapelera: 'Log dan unduhan WolfCore Dev masuk ke tempat sampah.',
     confirmarPrefetch:

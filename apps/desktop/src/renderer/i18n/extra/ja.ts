@@ -4977,6 +4977,10 @@ export const jaExtra: TextosParciales = {
         ayuda:
           '任意です。Windows が再生成しますが、WolfCore Dev を管理者として実行する必要があります。',
       },
+      papelera: {
+        nombre: 'ごみ箱',
+        ayuda: 'すべてのドライブのごみ箱を空にします。元に戻せません。',
+      },
     },
     bloqueos: {
       'navegador-abierto':
@@ -5000,6 +5004,7 @@ export const jaExtra: TextosParciales = {
     limpiar: '選択した項目をクリーンアップ',
     confirmarTitulo: 'これらのカテゴリをクリーンアップしますか？',
     confirmarTexto: (n) => `${n} 件のカテゴリをクリーンアップします。`,
+    vaciarPapeleraAviso: 'ごみ箱を空にすると元に戻せません。',
     confirmarDefinitivo: 'TEMP とキャッシュは完全に削除されます（自動的に再生成されます）。',
     confirmarPapelera: 'WolfCore Dev のログとダウンロードはごみ箱に移動します。',
     confirmarPrefetch:

@@ -42,6 +42,8 @@ const final = {
   registro: 'C:/registro.log',
   registroFallido: false,
   sinAnotar: [],
+  aislado: false,
+  denegado: false,
 };
 
 describe('Limpieza de disco: barra de progreso con porcentaje', () => {
@@ -79,9 +81,8 @@ describe('Limpieza de disco: barra de progreso con porcentaje', () => {
     (el.querySelector('.acciones button') as HTMLButtonElement).click();
     await vi.waitFor(() => expect(boton('Limpiar lo marcado')).toBeTruthy());
     expect(progreso()).toBeNull();
+    // Un solo clic: la confirmación en firme la pide un diálogo nativo (aquí el IPC está simulado).
     boton('Limpiar lo marcado').click();
-    await nextTick();
-    boton(diccionarios.es.limpiezaDisco.confirmar).click();
     await vi.waitFor(() => expect(progreso()).not.toBeNull());
 
     emitir({ archivos: 4, saltados: 1, bytes: 2048, categoria: 'temp' });

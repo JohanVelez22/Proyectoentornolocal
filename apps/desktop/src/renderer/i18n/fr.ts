@@ -10064,6 +10064,10 @@ export const fr: Textos = {
         ayuda:
           'Facultatif. Windows le régénère, mais il faut lancer WolfCore Dev en administrateur.',
       },
+      papelera: {
+        nombre: 'Corbeille',
+        ayuda: 'Vide la Corbeille de tous les lecteurs. Action irréversible.',
+      },
     },
     bloqueos: {
       'navegador-abierto':
@@ -10087,6 +10091,7 @@ export const fr: Textos = {
     limpiar: 'Nettoyer la sélection',
     confirmarTitulo: 'Nettoyer ces catégories ?',
     confirmarTexto: (n: number) => `${n} catégories seront nettoyées.`,
+    vaciarPapeleraAviso: 'Vider la Corbeille est irréversible.',
     confirmarDefinitivo:
       'TEMP et les caches sont supprimés définitivement (ils se régénèrent seuls).',
     confirmarPapelera: 'Les journaux et téléchargements de WolfCore Dev vont à la corbeille.',

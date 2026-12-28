@@ -9762,6 +9762,10 @@ export const en: Textos = {
         ayuda:
           'Optional. Windows regenerates it, but it needs WolfCore Dev to run as administrator.',
       },
+      papelera: {
+        nombre: 'Recycle Bin',
+        ayuda: 'Empties the Recycle Bin on all drives. This cannot be undone.',
+      },
     },
     bloqueos: {
       'navegador-abierto':
@@ -9785,6 +9789,7 @@ export const en: Textos = {
     limpiar: 'Clean selected',
     confirmarTitulo: 'Clean these categories?',
     confirmarTexto: (n: number) => `${n} categories will be cleaned.`,
+    vaciarPapeleraAviso: 'Emptying the Recycle Bin cannot be undone.',
     confirmarDefinitivo: 'TEMP and caches are deleted permanently (they regenerate on their own).',
     confirmarPapelera: 'WolfCore Dev logs and downloads go to the recycle bin.',
     confirmarPrefetch:

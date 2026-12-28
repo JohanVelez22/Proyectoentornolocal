@@ -4726,6 +4726,10 @@ export const hiExtra: TextosParciales = {
         ayuda:
           'वैकल्पिक। Windows इसे फिर बना लेता है, पर इसके लिए WolfCore Dev का एडमिनिस्ट्रेटर के रूप में चलना ज़रूरी है।',
       },
+      papelera: {
+        nombre: 'रीसायकल बिन',
+        ayuda: 'सभी ड्राइव का रीसायकल बिन खाली करता है। इसे पूर्ववत नहीं किया जा सकता।',
+      },
     },
     bloqueos: {
       'navegador-abierto':
@@ -4749,6 +4753,7 @@ export const hiExtra: TextosParciales = {
     limpiar: 'चयनित साफ़ करें',
     confirmarTitulo: 'इन श्रेणियों को साफ़ करें?',
     confirmarTexto: (n) => `${n} श्रेणियाँ साफ़ की जाएँगी।`,
+    vaciarPapeleraAviso: 'रीसायकल बिन खाली करना पूर्ववत नहीं किया जा सकता।',
     confirmarDefinitivo: 'TEMP और कैश स्थायी रूप से हटाए जाते हैं (वे अपने-आप फिर बन जाते हैं)।',
     confirmarPapelera: 'WolfCore Dev के लॉग और डाउनलोड रीसायकल बिन में जाते हैं।',
     confirmarPrefetch:

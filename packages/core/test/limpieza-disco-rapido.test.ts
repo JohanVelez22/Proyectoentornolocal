@@ -88,8 +88,8 @@ async function montar(opciones: {
   }
   const crear = (
     extra: ConstructorParameters<typeof LimpiezaDisco>[0] extends infer D ? Partial<D> : never = {},
-  ) =>
-    new LimpiezaDisco({
+  ) => {
+    const l = new LimpiezaDisco({
       plataforma: falsa,
       carpetaDatos: () => datos,
       rutasVetadas: async () => [],
@@ -99,6 +99,9 @@ async function montar(opciones: {
       concurrencia: opciones.concurrencia,
       ...extra,
     });
+    l.fijarConfirmador(async () => true);
+    return l;
+  };
   return { raiz, p, l: crear(), crear, total, falsa };
 }
 

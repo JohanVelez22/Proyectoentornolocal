@@ -61,9 +61,11 @@ describe('papelera — intérpretes puros (sin PowerShell)', () => {
     expect(interpretarTamanoPapelera('')).toBeNull();
     expect(interpretarTamanoPapelera('OK abc 1')).toBeNull();
   });
-  it('interpretarVaciarPapelera: true solo con «HR 0»', () => {
+  it('interpretarVaciarPapelera: true con «HR 0» o con «ya estaba vacía» (0x8000FFFF)', () => {
     expect(interpretarVaciarPapelera('HR 0\n')).toBe(true);
-    expect(interpretarVaciarPapelera('HR -2147418113')).toBe(false);
+    // E_UNEXPECTED: la Papelera ya estaba vacía, se cuenta como éxito (no quedó nada por vaciar).
+    expect(interpretarVaciarPapelera('HR -2147418113')).toBe(true);
+    expect(interpretarVaciarPapelera('HR -1')).toBe(false);
     expect(interpretarVaciarPapelera('ERR')).toBe(false);
     expect(interpretarVaciarPapelera('')).toBe(false);
   });

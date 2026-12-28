@@ -5022,6 +5022,10 @@ export const plExtra: TextosParciales = {
         ayuda:
           'Opcjonalne. Windows tworzy go ponownie, ale wymaga to uruchomienia WolfCore Dev jako administrator.',
       },
+      papelera: {
+        nombre: 'Kosz',
+        ayuda: 'Opróżnia Kosz na wszystkich dyskach. Nie można tego cofnąć.',
+      },
     },
     bloqueos: {
       'navegador-abierto':
@@ -5045,6 +5049,7 @@ export const plExtra: TextosParciales = {
     limpiar: 'Wyczyść zaznaczone',
     confirmarTitulo: 'Wyczyścić te kategorie?',
     confirmarTexto: (n: number) => `Zostanie wyczyszczonych kategorii: ${n}.`,
+    vaciarPapeleraAviso: 'Opróżnienia Kosza nie można cofnąć.',
     confirmarDefinitivo: 'TEMP i pamięci podręczne są usuwane na stałe (tworzą się ponownie same).',
     confirmarPapelera: 'Dzienniki i pobrane pliki WolfCore Dev trafiają do kosza.',
     confirmarPrefetch:

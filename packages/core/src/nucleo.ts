@@ -460,6 +460,7 @@ import {
   type ResultadoLiberacion,
 } from './sistema/liberarMemoria';
 import {
+  type ConfirmadorLimpieza,
   LimpiezaDisco,
   type ResultadoLimpiezaDisco,
   type ResumenCategoria,
@@ -1670,6 +1671,7 @@ export class Nucleo {
       carpetaDatos: () => this.rutas.base,
       rutasVetadas: () => this.rutasVetadasLimpieza(),
       carpetaRegistro: () => this.rutas.logs('limpieza'),
+      aislado: () => this.aislado,
       progreso: (p) => this.eventos.emit('limpieza:progreso', p),
       avanceAnalisis: (a) => this.eventos.emit('limpieza:analisis', a),
     });
@@ -8013,6 +8015,11 @@ export class Nucleo {
   /** Limpia las categorías elegidas tras un análisis; exige `confirmado === true`. */
   limpiarDisco(categorias: readonly string[], confirmado: true): Promise<ResultadoLimpiezaDisco> {
     return this.limpiezaDisco.limpiar(categorias, confirmado);
+  }
+
+  /** El proceso principal registra aquí el diálogo nativo que confirma la limpieza (fail-closed). */
+  fijarConfirmadorLimpieza(fn: ConfirmadorLimpieza): void {
+    this.limpiezaDisco.fijarConfirmador(fn);
   }
 
   /** Carpeta de los registros de lo borrado (se crea si falta, para poder abrirla). */

@@ -4516,6 +4516,10 @@ export const zhExtra: TextosParciales = {
         nombre: 'Windows Prefetch',
         ayuda: '可选。Windows 会重新生成它，但需要 WolfCore Dev 以管理员身份运行。',
       },
+      papelera: {
+        nombre: '回收站',
+        ayuda: '清空所有驱动器的回收站。无法撤销。',
+      },
     },
     bloqueos: {
       'navegador-abierto':
@@ -4539,6 +4543,7 @@ export const zhExtra: TextosParciales = {
     limpiar: '清理所选项',
     confirmarTitulo: '要清理这些类别吗？',
     confirmarTexto: (n) => `将清理 ${n} 个类别。`,
+    vaciarPapeleraAviso: '清空回收站无法撤销。',
     confirmarDefinitivo: 'TEMP 和缓存将被永久删除（它们会自行重新生成）。',
     confirmarPapelera: 'WolfCore Dev 的日志和下载文件将移入回收站。',
     confirmarPrefetch: 'Prefetch：Windows 会重新生成它，但程序的最初几次启动可能会稍慢。',

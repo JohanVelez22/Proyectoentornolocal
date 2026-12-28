@@ -5141,6 +5141,10 @@ export const deExtra: TextosParciales = {
         nombre: 'Windows Prefetch',
         ayuda: 'Optional. Windows erzeugt es neu, aber WolfCore Dev muss als Administrator laufen.',
       },
+      papelera: {
+        nombre: 'Papierkorb',
+        ayuda: 'Leert den Papierkorb aller Laufwerke. Kann nicht rückgängig gemacht werden.',
+      },
     },
     bloqueos: {
       'navegador-abierto':
@@ -5164,6 +5168,7 @@ export const deExtra: TextosParciales = {
     limpiar: 'Auswahl bereinigen',
     confirmarTitulo: 'Diese Kategorien bereinigen?',
     confirmarTexto: (n) => `${n} Kategorien werden bereinigt.`,
+    vaciarPapeleraAviso: 'Das Leeren des Papierkorbs kann nicht rückgängig gemacht werden.',
     confirmarDefinitivo:
       'TEMP und Caches werden endgültig gelöscht (sie entstehen von selbst neu).',
     confirmarPapelera: 'Protokolle und Downloads von WolfCore Dev kommen in den Papierkorb.',

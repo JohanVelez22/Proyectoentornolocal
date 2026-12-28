@@ -9829,6 +9829,10 @@ export const pt: Textos = {
         ayuda:
           'Opcional. O Windows o regenera, mas exige executar o WolfCore Dev como administrador.',
       },
+      papelera: {
+        nombre: 'Lixeira',
+        ayuda: 'Esvazia a Lixeira de todas as unidades. Não pode ser desfeito.',
+      },
     },
     bloqueos: {
       'navegador-abierto':
@@ -9852,6 +9856,7 @@ export const pt: Textos = {
     limpiar: 'Limpar o marcado',
     confirmarTitulo: 'Limpar estas categorias?',
     confirmarTexto: (n: number) => `${n} categorias serão limpas.`,
+    vaciarPapeleraAviso: 'Esvaziar a Lixeira não pode ser desfeito.',
     confirmarDefinitivo: 'TEMP e caches são apagados definitivamente (se regeneram sozinhos).',
     confirmarPapelera: 'Registros e downloads do WolfCore Dev vão para a lixeira.',
     confirmarPrefetch:

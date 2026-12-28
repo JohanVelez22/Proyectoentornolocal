@@ -5037,6 +5037,10 @@ export const itExtra: TextosParciales = {
         ayuda:
           'Facoltativo. Windows lo rigenera, ma richiede che WolfCore Dev sia eseguito come amministratore.',
       },
+      papelera: {
+        nombre: 'Cestino',
+        ayuda: 'Svuota il Cestino di tutte le unità. Non può essere annullato.',
+      },
     },
     bloqueos: {
       'navegador-abierto':
@@ -5060,6 +5064,7 @@ export const itExtra: TextosParciales = {
     limpiar: 'Pulisci selezionati',
     confirmarTitulo: 'Pulire queste categorie?',
     confirmarTexto: (n) => `Verranno pulite ${n} categorie.`,
+    vaciarPapeleraAviso: 'Svuotare il Cestino non può essere annullato.',
     confirmarDefinitivo: 'TEMP e cache vengono eliminati definitivamente (si rigenerano da soli).',
     confirmarPapelera: 'I log e i download di WolfCore Dev vanno nel cestino.',
     confirmarPrefetch:

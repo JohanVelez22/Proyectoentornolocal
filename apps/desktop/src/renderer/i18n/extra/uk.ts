@@ -4975,6 +4975,10 @@ export const ukExtra: TextosParciales = {
         ayuda:
           "Необов'язково. Windows створює його знову, але для цього WolfCore Dev має працювати від імені адміністратора.",
       },
+      papelera: {
+        nombre: 'Кошик',
+        ayuda: 'Очищає Кошик на всіх дисках. Це не можна скасувати.',
+      },
     },
     bloqueos: {
       'navegador-abierto':
@@ -4998,6 +5002,7 @@ export const ukExtra: TextosParciales = {
     limpiar: 'Очистити вибране',
     confirmarTitulo: 'Очистити ці категорії?',
     confirmarTexto: (n: number) => `Буде очищено категорій: ${n}.`,
+    vaciarPapeleraAviso: 'Очищення Кошика не можна скасувати.',
     confirmarDefinitivo: 'TEMP і кеші видаляються безповоротно (створюються знову самі).',
     confirmarPapelera: 'Журнали й завантаження WolfCore Dev потрапляють до кошика.',
     confirmarPrefetch:

@@ -4837,6 +4837,10 @@ export const koExtra: TextosParciales = {
         ayuda:
           '선택 사항입니다. Windows가 다시 생성하지만 WolfCore Dev를 관리자 권한으로 실행해야 합니다.',
       },
+      papelera: {
+        nombre: '휴지통',
+        ayuda: '모든 드라이브의 휴지통을 비웁니다. 되돌릴 수 없습니다.',
+      },
     },
     bloqueos: {
       'navegador-abierto':
@@ -4860,6 +4864,7 @@ export const koExtra: TextosParciales = {
     limpiar: '선택 항목 정리',
     confirmarTitulo: '이 범주를 정리하시겠습니까?',
     confirmarTexto: (n) => `범주 ${n}개를 정리합니다.`,
+    vaciarPapeleraAviso: '휴지통 비우기는 되돌릴 수 없습니다.',
     confirmarDefinitivo: 'TEMP와 캐시는 영구 삭제됩니다(저절로 다시 생성됩니다).',
     confirmarPapelera: 'WolfCore Dev 로그와 다운로드는 휴지통으로 이동합니다.',
     confirmarPrefetch:

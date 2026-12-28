@@ -5071,6 +5071,10 @@ export const nlExtra: TextosParciales = {
         ayuda:
           'Optioneel. Windows maakt het opnieuw aan, maar WolfCore Dev moet als beheerder draaien.',
       },
+      papelera: {
+        nombre: 'Prullenbak',
+        ayuda: 'Leegt de Prullenbak op alle schijven. Dit kan niet ongedaan worden gemaakt.',
+      },
     },
     bloqueos: {
       'navegador-abierto':
@@ -5094,6 +5098,7 @@ export const nlExtra: TextosParciales = {
     limpiar: 'Geselecteerde opruimen',
     confirmarTitulo: 'Deze categorieën opruimen?',
     confirmarTexto: (n) => `${n} categorieën worden opgeruimd.`,
+    vaciarPapeleraAviso: 'Het legen van de Prullenbak kan niet ongedaan worden gemaakt.',
     confirmarDefinitivo:
       'TEMP en caches worden definitief verwijderd (ze worden vanzelf opnieuw aangemaakt).',
     confirmarPapelera: 'Logboeken en downloads van WolfCore Dev gaan naar de prullenbak.',

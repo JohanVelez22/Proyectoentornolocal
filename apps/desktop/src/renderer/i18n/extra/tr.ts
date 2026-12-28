@@ -4914,6 +4914,10 @@ export const trExtra: TextosParciales = {
         ayuda:
           "İsteğe bağlı. Windows onu yeniden oluşturur, ancak WolfCore Dev'in yönetici olarak çalışmasını gerektirir.",
       },
+      papelera: {
+        nombre: 'Geri Dönüşüm Kutusu',
+        ayuda: 'Tüm sürücülerdeki Geri Dönüşüm Kutusu’nu boşaltır. Geri alınamaz.',
+      },
     },
     bloqueos: {
       'navegador-abierto':
@@ -4937,6 +4941,7 @@ export const trExtra: TextosParciales = {
     limpiar: 'Seçilenleri temizle',
     confirmarTitulo: 'Bu kategoriler temizlensin mi?',
     confirmarTexto: (n) => `${n} kategori temizlenecek.`,
+    vaciarPapeleraAviso: 'Geri Dönüşüm Kutusu’nu boşaltmak geri alınamaz.',
     confirmarDefinitivo:
       'TEMP ve önbellekler kalıcı olarak silinir (kendiliğinden yeniden oluşurlar).',
     confirmarPapelera: 'WolfCore Dev günlükleri ve indirmeleri geri dönüşüm kutusuna gider.',

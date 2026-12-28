@@ -9816,6 +9816,10 @@ export const es = {
         ayuda:
           'Opcional. Windows lo regenera, pero necesita ejecutar WolfCore Dev como administrador.',
       },
+      papelera: {
+        nombre: 'Papelera de reciclaje',
+        ayuda: 'Vacía la Papelera de reciclaje de todas las unidades. No se puede deshacer.',
+      },
     },
     bloqueos: {
       'navegador-abierto':
@@ -9839,6 +9843,7 @@ export const es = {
     limpiar: 'Limpiar lo marcado',
     confirmarTitulo: '¿Limpiar estas categorías?',
     confirmarTexto: (n: number) => `Se limpiarán ${n} categorías.`,
+    vaciarPapeleraAviso: 'Vaciar la Papelera de reciclaje no se puede deshacer.',
     confirmarDefinitivo: 'Lo de TEMP y las cachés se borra definitivamente (se regenera solo).',
     confirmarPapelera: 'Los registros y descargas de WolfCore Dev van a la papelera.',
     confirmarPrefetch:

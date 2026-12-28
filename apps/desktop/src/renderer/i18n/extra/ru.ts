@@ -4980,6 +4980,10 @@ export const ruExtra: TextosParciales = {
         ayuda:
           'Необязательно. Windows создаёт его заново, но для этого WolfCore Dev должен работать от имени администратора.',
       },
+      papelera: {
+        nombre: 'Корзина',
+        ayuda: 'Очищает Корзину на всех дисках. Это нельзя отменить.',
+      },
     },
     bloqueos: {
       'navegador-abierto':
@@ -5003,6 +5007,7 @@ export const ruExtra: TextosParciales = {
     limpiar: 'Очистить выбранное',
     confirmarTitulo: 'Очистить эти категории?',
     confirmarTexto: (n: number) => `Будет очищено категорий: ${n}.`,
+    vaciarPapeleraAviso: 'Очистку Корзины нельзя отменить.',
     confirmarDefinitivo: 'TEMP и кэши удаляются безвозвратно (создаются заново сами).',
     confirmarPapelera: 'Журналы и загрузки WolfCore Dev попадают в корзину.',
     confirmarPrefetch:

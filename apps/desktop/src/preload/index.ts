@@ -1336,7 +1336,8 @@ const api: ApiEntorno = {
   },
   limpiezaDisco: {
     analizar: (categorias, breve) => invocar('limpiezaDisco.analizar', categorias, breve),
-    limpiar: (categorias, confirmado) => invocar('limpiezaDisco.limpiar', categorias, confirmado),
+    limpiar: (categorias, confirmado, etiquetas) =>
+      invocar('limpiezaDisco.limpiar', categorias, confirmado, etiquetas),
     cancelar: () => invocar('limpiezaDisco.cancelar'),
     abrirRegistros: () => invocar('limpiezaDisco.abrirRegistros'),
   },

@@ -668,7 +668,10 @@ export type CategoriaLimpieza =
   | 'cache-firefox'
   | 'wolfcore-descargas'
   | 'wolfcore-registros'
-  | 'prefetch';
+  | 'prefetch'
+  // Vaciar la Papelera de reciclaje del sistema (SHEmptyRecycleBin). No recorre archivos ni los manda
+  // a la papelera: la vacía entera. Apagada por defecto y NO se puede deshacer.
+  | 'papelera';
 
 export type NavegadorLimpieza = 'chrome' | 'edge' | 'brave' | 'firefox';
 
