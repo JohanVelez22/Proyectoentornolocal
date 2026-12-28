@@ -155,10 +155,17 @@ describe('unir y cambiar de rama (repositorios reales)', () => {
     await u.crear(mio, 'mejora/pago');
     expect(git(mio, 'branch', '--show-current')).toBe('mejora/pago');
     await expect(u.crear(mio, 'mejora/pago')).rejects.toMatchObject({ codigo: 'git.rama_existe' });
+    // Un nombre con tildes y ñ es válido para git y no debe rechazarse.
+    await u.crear(mio, 'corrección/añadir-función');
+    expect(git(mio, 'branch', '--show-current')).toBe('corrección/añadir-función');
     await u.cambiar(mio, 'solo-remota');
     expect(git(mio, 'rev-parse', '--abbrev-ref', '@{upstream}')).toBe('origin/solo-remota');
     await u.cambiar(mio, 'main');
+    await u.cambiar(mio, 'corrección/añadir-función');
+    await u.cambiar(mio, 'main');
     await expect(u.cambiar(mio, 'no-existe')).rejects.toMatchObject({ codigo: 'git.rama_fallo' });
+    for (const bien of ['versión-2', 'función', 'corrección', 'ñandú', 'release/1.0'])
+      expect(validarRama(bien)).toBe(bien);
     for (const mala of ['-f', 'a..b', 'a b', 'x.lock', 'HEAD', 'a/', '@{u}', '', null])
       expect(() => validarRama(mala)).toThrow();
   });

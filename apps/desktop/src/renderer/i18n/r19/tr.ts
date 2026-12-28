@@ -531,6 +531,8 @@ export const r19Tr: TextosR19 = {
     traerPrimero:
       'Hiçbir şey gönderilmedi: uzak depoda sizde olmayan commitler var. Değişiklikleri alın ve yeniden gönderin.',
     sinRemoto: "Bu proje henüz GitHub'da değil. Kartından yayımlayın.",
+    sinCommits:
+      'Hiçbir şey gönderilmedi: bu projede henüz hiç commit yok. En az bir tane yapıp yeniden gönderin.',
     bloqueadoSubir:
       'Hiçbir şey gönderilmedi: bu dosyalarda görünür hâle gelecek anahtarlar veya özel veriler var.',
     bloqueadoPreparar:

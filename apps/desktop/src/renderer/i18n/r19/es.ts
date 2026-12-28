@@ -536,6 +536,8 @@ export const r19Es = {
     traerPrimero:
       'No se subió nada: en el repositorio remoto hay commits que usted no tiene. Use «Traer cambios» y vuelva a subir.',
     sinRemoto: 'Este proyecto aún no está en GitHub. Use «Publicar en GitHub» en su tarjeta.',
+    sinCommits:
+      'No se subió nada: este proyecto todavía no tiene ningún commit. Guarde al menos uno y vuelva a subir.',
     bloqueadoSubir:
       'No se subió nada: estos archivos llevan claves o datos privados y quedarían a la vista.',
     bloqueadoPreparar: 'Se dejaron fuera por seguridad: parecen guardar claves o copias de datos.',

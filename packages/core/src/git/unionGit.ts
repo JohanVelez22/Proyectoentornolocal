@@ -25,9 +25,12 @@ export interface ResultadoUnion {
   conflictos: string[];
 }
 
-/** Nombre de rama que aceptan git y los tres sistemas: sin espacios, sin `..`, sin empezar por `-`. */
+/**
+ * Nombre de rama que aceptan git y los tres sistemas: sin espacios, sin `..`, sin empezar por `-`.
+ * Se admiten letras de cualquier idioma (tildes, ñ, …): git las acepta y el usuario las escribe.
+ */
 const RAMA =
-  /^(?!.*(?:\.\.|\/\/|@\{|\.lock(?:\/|$)|\/\.|\.\/|\.$|\/$))[A-Za-z0-9_][\w./#+-]{0,119}$/;
+  /^(?!.*(?:\.\.|\/\/|@\{|\.lock(?:\/|$)|\/\.|\.\/|\.$|\/$))[\p{L}\p{N}_][\p{L}\p{N}_./#+-]{0,119}$/u;
 
 export function validarRama(v: unknown): string {
   const n = typeof v === 'string' ? v.trim() : '';

@@ -152,6 +152,23 @@ describe('preparar, firmar y subir (repositorio real)', () => {
     await expect(g.guardarIdentidad(raiz, '--global', 'a@b.c')).rejects.toThrow();
     await expect(g.guardarIdentidad(raiz, 'Ana', 'no-es-correo')).rejects.toThrow();
   });
+
+  it('subir sin ningún commit (con remoto) avisa «sin_commits», no un error en crudo', async () => {
+    git(raiz, 'remote', 'add', 'origin', remoto);
+    const r = await g.subir(raiz, { confirmado: true });
+    expect(r.estado).toBe('sin_commits');
+  });
+
+  it('una rama con tilde/ñ no se confunde con «commit suelto» al subir', async () => {
+    escribir('a.txt', 'uno');
+    await g.guardarIdentidad(raiz, 'Ana', 'ana@ejemplo.test');
+    await g.preparar(raiz, ['a.txt'], true);
+    await lector.commitPreparado(raiz, 'uno');
+    git(raiz, 'branch', '-m', 'versión-ñ');
+    git(raiz, 'remote', 'add', 'origin', remoto);
+    const r = await g.subir(raiz, { confirmado: true });
+    expect(r.estado).toBe('subido');
+  });
 });
 
 describe('deshacer cambios y recuperarlos (repositorio real)', () => {

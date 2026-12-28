@@ -538,6 +538,8 @@ export const r19Pl: TextosR19 = {
     traerPrimero:
       'Nic nie wysłano: w zdalnym repozytorium są commity, których nie masz. Pobierz zmiany i wyślij ponownie.',
     sinRemoto: 'Tego projektu nie ma jeszcze na GitHubie. Opublikuj go z jego karty.',
+    sinCommits:
+      'Nic nie wysłano: ten projekt nie ma jeszcze żadnego commita. Utwórz przynajmniej jeden i wyślij ponownie.',
     bloqueadoSubir:
       'Nic nie wysłano: te pliki zawierają klucze lub prywatne dane, które stałyby się widoczne.',
     bloqueadoPreparar:
