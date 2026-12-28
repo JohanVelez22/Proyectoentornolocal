@@ -5572,6 +5572,16 @@ const TABLA: Record<RutaIpc, Manejador> = {
     }),
   'optimizar.deshacer': (n) => n.optimizacion.deshacer(),
   'optimizar.reiniciarExplorador': (n) => n.optimizacion.reiniciarExplorador(),
+  // ---- Gestor de programas de inicio (ronda 1.0.2, HKCU): enumerar, aplicar y deshacer ----
+  // El renderer manda SIEMPRE IDs de la enumeración viva (nunca nombres); el núcleo revalida.
+  'inicio.listar': (n) => n.inicio.listar(),
+  'inicio.aplicar': (n, _s, ids, accion) =>
+    n.inicio.aplicar(
+      Array.isArray(ids) ? ids.filter((x) => typeof x === 'string') : [],
+      accion === 'habilitar' ? 'habilitar' : 'deshabilitar',
+    ),
+  'inicio.deshacer': (n) => n.inicio.deshacer(),
+  'inicio.pendiente': (n) => n.inicio.idsGuardados(),
   // ---- Gestor de archivos local (ronda 1.0.2): panel izquierdo del gestor de dos paneles ----
   // Navega el disco del usuario; borra SIEMPRE a la papelera. El núcleo revalida rutas y nombres.
   'archivosLocales.unidades': (n) => n.archivosLocales.unidades(),

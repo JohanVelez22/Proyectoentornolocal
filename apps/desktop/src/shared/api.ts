@@ -747,9 +747,13 @@ import type {
   RutaLobo,
   FilaVistaPrevia,
   ResultadoOptimizacion,
+  EntradaInicio,
+  ResultadoInicio,
+  AccionInicio,
 } from '@pel/core';
 export type { EstadoLobo, ResultadoLobo, FuenteLobo, RutaLobo };
 export type { FilaVistaPrevia, ResultadoOptimizacion };
+export type { EntradaInicio, ResultadoInicio, AccionInicio };
 export interface RectanguloVista {
   x: number;
   y: number;
@@ -4951,6 +4955,24 @@ export interface ApiEntorno {
     /** Reinicia el Explorador para que los cambios de HKCU se vean (nunca automático). */
     reiniciarExplorador(): Promise<ResultadoEscritura>;
   };
+  /**
+   * Gestor de programas de inicio (HKCU): enumerar, deshabilitar/habilitar y deshacer. Reversible y
+   * versionado; nunca borra comandos de Run ni los `.lnk`, solo marca StartupApproved. Las entradas
+   * de seguridad son solo-lectura y los controladores OEM se muestran con aviso.
+   */
+  inicio: {
+    /** Enumera las entradas de inicio vivas (Run, Run32 y carpeta Inicio del usuario). Solo lectura. */
+    listar(): Promise<EntradaInicio[]>;
+    /**
+     * Deshabilita o habilita las entradas elegidas por ID. Reenumera y resuelve cada ID→nombre; las
+     * que ya no existen, ya están en ese estado o son de seguridad se omiten (nunca error silencioso).
+     */
+    aplicar(ids: string[], accion: AccionInicio): Promise<ResultadoInicio>;
+    /** Deshace el último «aplicar», restaurando el binario previo exacto de cada entrada. */
+    deshacer(): Promise<ResultadoInicio>;
+    /** IDs del último estado guardado (lo que «Deshacer» restauraría), para listarlos y confirmar. */
+    pendiente(): Promise<string[]>;
+  };
   archivosLocales: {
     /** Unidades del equipo (letras en Windows), para la vista de unidades del panel local. */
     unidades(): Promise<UnidadDisco[]>;
@@ -6428,6 +6450,10 @@ export const RUTAS_IPC = [
   'optimizar.aplicar',
   'optimizar.deshacer',
   'optimizar.reiniciarExplorador',
+  'inicio.listar',
+  'inicio.aplicar',
+  'inicio.deshacer',
+  'inicio.pendiente',
   'archivosLocales.unidades',
   'archivosLocales.listar',
   'archivosLocales.crearCarpeta',

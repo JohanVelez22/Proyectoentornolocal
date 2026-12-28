@@ -1566,6 +1566,12 @@ const api: ApiEntorno = {
     deshacer: () => invocar('optimizar.deshacer'),
     reiniciarExplorador: () => invocar('optimizar.reiniciarExplorador'),
   },
+  inicio: {
+    listar: () => invocar('inicio.listar'),
+    aplicar: (ids, accion) => invocar('inicio.aplicar', ids, accion),
+    deshacer: () => invocar('inicio.deshacer'),
+    pendiente: () => invocar('inicio.pendiente'),
+  },
   archivosLocales: {
     unidades: () => invocar('archivosLocales.unidades'),
     listar: (ruta) => invocar('archivosLocales.listar', ruta),
