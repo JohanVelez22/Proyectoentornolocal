@@ -547,6 +547,10 @@ export class Rutas {
   optimizacionEstado(): string {
     return path.join(this.optimizacionDir(), 'estado.json');
   }
+  /** Estado previo del gestor de programas de inicio (DATO; binario previo por entrada). */
+  inicioEstado(): string {
+    return path.join(this.optimizacionDir(), 'inicio.json');
+  }
   phpIni(version: string): string {
     return path.join(this.base, 'etc', 'php', version, 'php.ini');
   }

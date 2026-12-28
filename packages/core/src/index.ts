@@ -272,6 +272,27 @@ export {
   validarInicioGuardado,
   inicioASc,
 } from './herramientas/optimizacionWin';
+export type {
+  DepsInicio,
+  EstadoInicio,
+  EntradaEstadoInicio,
+  ResultadoInicio,
+  AccionInicio,
+} from './herramientas/inicioOptimizar';
+export { ServicioInicio } from './herramientas/inicioOptimizar';
+export type { EntradaInicio, UbicacionInicio, AvisoInicio } from './plataforma/tipos';
+export {
+  CLAVE_ESTADO_INICIO,
+  BIN_HABILITAR,
+  BIN_DESHABILITAR,
+  esBinarioInicioValido,
+  estaHabilitadoBin,
+  nombreInicioValido,
+  idInicio,
+  construirEntradasInicio,
+  opInicioValida,
+} from './plataforma/inicioWin';
+export type { CrudoInicio, OpInicio } from './plataforma/inicioWin';
 export {
   SALIDA_WG,
   scriptActivarTunel,
