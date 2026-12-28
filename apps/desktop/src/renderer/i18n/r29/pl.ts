@@ -239,8 +239,7 @@ export const r29Pl: TextosR29 = {
       'Oferowane są tylko znane aplikacje Microsoft Store. Nigdy sam Sklep, przeglądarka, składniki systemu ani nic, co Windows oznacza jako nieusuwalne.',
     guia4:
       'NIE ma automatycznego cofania: aby odzyskać aplikację, zainstaluj ją ponownie z Microsoft Store (link jest, gdy jest znany).',
-    guia5:
-      'NIGDY nie używa «-AllUsers» ani DISM i nie narusza pakietów systemowych ani zabezpieczeń: usuwa tylko kopię z Twojego konta.',
+    guia5: 'Usuwa tylko kopię z TWOJEGO konta: nie narusza innych kont, systemu ani zabezpieczeń.',
     cargando: 'Odczytywanie zainstalowanych aplikacji…',
     vacio: 'Żadna z aplikacji z listy nie jest zainstalowana na Twoim koncie.',
     desinstalar: 'Odinstaluj',

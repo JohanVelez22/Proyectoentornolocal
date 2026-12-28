@@ -240,7 +240,7 @@ export const r29It: TextosR29 = {
     guia4:
       'NON c’è un annulla automatico: per recuperare un’app, la reinstalli da Microsoft Store (c’è un link quando è noto).',
     guia5:
-      'Non usa MAI «-AllUsers» né DISM e non tocca i pacchetti di sistema né la sicurezza: rimuove solo la copia del suo account.',
+      'Rimuove solo la copia del SUO account: non tocca altri account, né il sistema, né la sicurezza.',
     cargando: 'Lettura delle app installate…',
     vacio: 'Nessuna delle app dell’elenco è installata nel suo account.',
     desinstalar: 'Disinstalla',

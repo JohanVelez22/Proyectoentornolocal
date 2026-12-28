@@ -204,7 +204,7 @@ export const r29Zh: TextosR29 = {
     guia3:
       '只提供已知的 Microsoft Store 应用。绝不包括商店本身、浏览器、系统组件，或 Windows 标记为不可移除的内容。',
     guia4: '没有自动撤销：若要恢复某个应用，请从 Microsoft Store 重新安装（已知时会提供链接）。',
-    guia5: '绝不使用「-AllUsers」或 DISM，也不触碰系统包或安全设置：只移除您账户中的副本。',
+    guia5: '只移除您账户中的副本：不影响其他账户、系统或安全设置。',
     cargando: '正在读取已安装的应用…',
     vacio: '您的账户中未安装列表中的任何应用。',
     desinstalar: '卸载',

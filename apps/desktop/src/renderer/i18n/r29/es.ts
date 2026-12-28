@@ -232,7 +232,7 @@ export const r29Es = {
     guia4:
       'NO hay «Deshacer» automático: para recuperar una aplicación, reinstálela desde Microsoft Store (hay un enlace cuando se conoce).',
     guia5:
-      'NUNCA usa «-AllUsers», DISM ni toca paquetes del sistema ni la seguridad: solo quita la copia de su cuenta.',
+      'Solo quita la copia de SU cuenta: no toca otras cuentas, ni el sistema, ni la seguridad.',
     cargando: 'Leyendo las aplicaciones instaladas…',
     vacio: 'No hay aplicaciones de la lista instaladas en su cuenta.',
     desinstalar: 'Desinstalar',

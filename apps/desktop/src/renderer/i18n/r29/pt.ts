@@ -237,7 +237,7 @@ export const r29Pt: TextosR29 = {
     guia4:
       'NÃO há desfazer automático: para recuperar um aplicativo, reinstale-o na Microsoft Store (há um link quando é conhecido).',
     guia5:
-      'NUNCA usa «-AllUsers» nem DISM, e nunca toca pacotes do sistema nem a segurança: só remove a cópia da sua conta.',
+      'Só remove a cópia da SUA conta: não mexe em outras contas, no sistema nem na segurança.',
     cargando: 'Lendo os aplicativos instalados…',
     vacio: 'Nenhum dos aplicativos da lista está instalado na sua conta.',
     desinstalar: 'Desinstalar',

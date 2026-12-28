@@ -240,7 +240,7 @@ export const r29De: TextosR29 = {
     guia4:
       'Es gibt KEIN automatisches Rückgängig: Um eine App zurückzuholen, installieren Sie sie aus dem Microsoft Store neu (ein Link ist vorhanden, wenn bekannt).',
     guia5:
-      'Verwendet NIEMALS «-AllUsers» oder DISM und berührt weder Systempakete noch die Sicherheit: Es wird nur die Kopie Ihres Kontos entfernt.',
+      'Es entfernt nur die Kopie IHRES Kontos: andere Konten, das System und die Sicherheit bleiben unberührt.',
     cargando: 'Installierte Apps werden gelesen…',
     vacio: 'Keine der aufgeführten Apps ist in Ihrem Konto installiert.',
     desinstalar: 'Deinstallieren',

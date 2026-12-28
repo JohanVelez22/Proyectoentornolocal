@@ -242,7 +242,7 @@ export const r29Nl: TextosR29 = {
     guia4:
       'Er is GEEN automatisch ongedaan maken: installeer een app opnieuw uit de Microsoft Store om hem terug te krijgen (er is een koppeling indien bekend).',
     guia5:
-      'Gebruikt NOOIT «-AllUsers» of DISM en raakt geen systeempakketten of beveiliging aan: verwijdert alleen de kopie van uw account.',
+      'Verwijdert alleen de kopie van UW account: raakt geen andere accounts, het systeem of de beveiliging aan.',
     cargando: 'Geïnstalleerde apps worden gelezen…',
     vacio: 'Geen van de vermelde apps is in uw account geïnstalleerd.',
     desinstalar: 'Verwijderen',

@@ -243,7 +243,7 @@ export const r29Fr: TextosR29 = {
     guia4:
       'Aucune annulation automatique : pour récupérer une application, réinstallez-la depuis le Microsoft Store (un lien est proposé si connu).',
     guia5:
-      'Elle n’utilise JAMAIS « -AllUsers » ni DISM, et ne touche ni les paquets système ni la sécurité : seule la copie de votre compte est supprimée.',
+      'Elle ne retire que la copie de VOTRE compte : elle ne touche ni aux autres comptes, ni au système, ni à la sécurité.',
     cargando: 'Lecture des applications installées…',
     vacio: 'Aucune application de la liste n’est installée dans votre compte.',
     desinstalar: 'Désinstaller',

@@ -231,7 +231,7 @@ export const r29En: TextosR29 = {
     guia4:
       'There is NO automatic undo: to get an app back, reinstall it from Microsoft Store (there is a link when known).',
     guia5:
-      'It NEVER uses "-AllUsers" or DISM, and never touches system packages or security: it only removes your account copy.',
+      'It only removes the copy in YOUR account: it does not touch other accounts, the system, or security.',
     cargando: 'Reading the installed apps…',
     vacio: 'None of the listed apps are installed in your account.',
     desinstalar: 'Uninstall',

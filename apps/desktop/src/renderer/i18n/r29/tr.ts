@@ -241,7 +241,7 @@ export const r29Tr: TextosR29 = {
     guia4:
       'Otomatik geri alma YOKTUR: bir uygulamayı geri getirmek için Microsoft Store üzerinden yeniden yükleyin (biliniyorsa bağlantı vardır).',
     guia5:
-      'ASLA «-AllUsers» veya DISM kullanmaz; sistem paketlerine veya güvenliğe dokunmaz: yalnızca hesabınızdaki kopyayı kaldırır.',
+      'Yalnızca hesabınızdaki kopyayı kaldırır: diğer hesaplara, sisteme veya güvenliğe dokunmaz.',
     cargando: 'Yüklü uygulamalar okunuyor…',
     vacio: 'Listedeki hiçbir uygulama hesabınızda yüklü değil.',
     desinstalar: 'Kaldır',

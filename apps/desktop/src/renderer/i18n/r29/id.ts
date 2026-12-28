@@ -241,7 +241,7 @@ export const r29Id: TextosR29 = {
     guia4:
       'TIDAK ada urungkan otomatis: untuk memulihkan aplikasi, instal ulang dari Microsoft Store (ada tautan jika diketahui).',
     guia5:
-      'TIDAK PERNAH memakai «-AllUsers» atau DISM, dan tidak menyentuh paket sistem maupun keamanan: hanya menghapus salinan akun Anda.',
+      'Hanya menghapus salinan di akun Anda: tidak menyentuh akun lain, sistem, atau keamanan.',
     cargando: 'Membaca aplikasi yang terinstal…',
     vacio: 'Tidak ada aplikasi dari daftar yang terinstal di akun Anda.',
     desinstalar: 'Hapus',
