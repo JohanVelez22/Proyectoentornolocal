@@ -956,6 +956,16 @@ describe('Git en un proyecto que no es de confianza', () => {
     ],
     ['una rama que sigue a otra local se admite', { 'branch.x.remote': '.' }, null],
     [
+      'las claves que escribe gh en el remoto se admiten (gh-resolved)',
+      { 'remote.origin.gh-resolved': 'base' },
+      null,
+    ],
+    [
+      'las claves que escribe gh en la rama se admiten (gh-merge-base)',
+      { 'branch.main.gh-merge-base': 'origin/main' },
+      null,
+    ],
+    [
       'una rama que sigue a una dirección de red se admite',
       { 'branch.x.remote': 'https://github.com/otro/repo.git' },
       null,

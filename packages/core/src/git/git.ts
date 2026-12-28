@@ -197,8 +197,10 @@ const CONFIG_INOFENSIVA = new RegExp(
         'core',
         'repositoryformatversion|filemode|bare|logallrefupdates|symlinks|ignorecase|autocrlf|eol|safecrlf|precomposeunicode|longpaths|quotepath|protectntfs|protecthfs|hookspath|fsmonitor|untrackedcache|splitindex|commitgraph|multipackindex|sparsecheckout|sparsecheckoutcone|compression|preloadindex|fscache|abbrev|bigfilethreshold|checkstat|trustctime|whitespace',
       ),
-      'remote\\..+\\.(?:url|fetch|push|tagopt|prune|promisor|partialclonefilter|skipdefaultupdate|mirror|lfsurl)',
-      'branch\\..+\\.(?:remote|merge|rebase|pushremote|description|vscode-merge-base|github-pr-owner-number)',
+      // `gh-resolved` y `gh-merge-base` las escribe la CLI de GitHub (gh); son un texto o una
+      // referencia, no nombran ningún programa, así que no deben bloquear git.
+      'remote\\..+\\.(?:url|fetch|push|tagopt|prune|promisor|partialclonefilter|skipdefaultupdate|mirror|lfsurl|gh-resolved)',
+      'branch\\..+\\.(?:remote|merge|rebase|pushremote|description|vscode-merge-base|github-pr-owner-number|gh-merge-base)',
       lista('user', 'name|email'),
       lista('extensions', 'objectformat|partialclone'),
       'submodule\\..+\\.(?:url|active)',
