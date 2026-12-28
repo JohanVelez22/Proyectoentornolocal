@@ -1,46 +1,35 @@
 /**
  * Ayudas PURAS (sin E/S) para consultar y vaciar la Papelera de reciclaje (Bloque E de Optimizar
- * Windows). La E/S real vive en `win.ts`. Se usa el API de Shell (`shell32.dll`) por P/Invoke:
- *  - `SHQueryRecycleBin(null, …)`: tamaño y nº de elementos de TODAS las unidades a la vez, SIN
- *    recorrer `$Recycle.Bin` (es la propia Shell quien lo suma).
- *  - `SHEmptyRecycleBin(0, null, NOCONFIRMATION|NOPROGRESSUI|NOSOUND)`: vacía TODAS las unidades sin
- *    diálogo ni sonido propios. NO se puede deshacer.
+ * Windows). La E/S real vive en `win.ts`. NO se usa `Add-Type` (D54b/I3: en PowerShell 5.1
+ * compilaría con csc y dejaría la `.dll` en el %TEMP% del usuario):
+ *  - Consultar: COM `Shell.Application`, carpeta virtual de la Papelera (`NameSpace(0x0a)`), que ya
+ *    agrupa TODAS las unidades. Cuenta los elementos y suma `System.Size`. Solo LEE.
+ *  - Vaciar: `SHEmptyRecycleBin(0, null, NOCONFIRMATION|NOPROGRESSUI|NOSOUND)` de `shell32.dll`, pero
+ *    con el P/Invoke EN MEMORIA (`System.Reflection.Emit`, ver `pinvokeWin.ts`), sin compilar ni
+ *    estructuras. `pszRootPath = $null` abarca todas las unidades. NO se puede deshacer.
  *
- * Nada de esto ELEVA (UAC) ni toca archivos uno a uno: es una sola llamada de Shell. La
- * confirmación del usuario la hace el proceso principal (diálogo nativo) ANTES de llamar a vaciar.
+ * Nada de esto ELEVA (UAC). La confirmación del usuario la hace el proceso principal (diálogo
+ * nativo) ANTES de llamar a vaciar.
  */
-
-/** Líneas comunes: `Add-Type` del P/Invoke de `shell32`. Clase distinta por script (procesos aparte). */
-function definicionTipo(clase: string, miembros: string[]): string[] {
-  return [
-    "Add-Type -TypeDefinition @'",
-    'using System;',
-    'using System.Runtime.InteropServices;',
-    `public static class ${clase} {`,
-    ...miembros,
-    '}',
-    "'@",
-  ];
-}
+import { FIRMAS, lineasPInvoke } from './pinvokeWin';
 
 /**
  * Script que imprime `OK <bytes> <elementos>` con el tamaño total de la Papelera, o `ERR` si no se
- * pudo consultar. Solo LEE. `pszRootPath = $null` abarca todas las unidades fijas.
+ * pudo consultar. Solo LEE. La carpeta virtual `0x0a` (ssfBITBUCKET) agrupa todas las unidades.
  */
 export const SCRIPT_TAMANO_PAPELERA: string = [
   "$ErrorActionPreference = 'Stop'",
   'try {',
-  ...definicionTipo('WcPapeleraConsulta', [
-    '  [StructLayout(LayoutKind.Sequential)]',
-    '  public struct SHQUERYRBINFO { public int cbSize; public long i64Size; public long i64NumItems; }',
-    '  [DllImport("shell32.dll", CharSet=CharSet.Unicode)]',
-    '  public static extern int SHQueryRecycleBin(string pszRootPath, ref SHQUERYRBINFO pSHQueryRBInfo);',
-  ]),
-  '  $info = New-Object WcPapeleraConsulta+SHQUERYRBINFO',
-  '  $info.cbSize = [System.Runtime.InteropServices.Marshal]::SizeOf($info)',
-  '  $hr = [WcPapeleraConsulta]::SHQueryRecycleBin($null, [ref]$info)',
-  "  if ($hr -ne 0) { Write-Output 'ERR'; exit 0 }",
-  "  Write-Output ('OK {0} {1}' -f $info.i64Size, $info.i64NumItems)",
+  '  $shell = New-Object -ComObject Shell.Application',
+  '  $bin = $shell.NameSpace(0x0a)',
+  "  if ($null -eq $bin) { Write-Output 'ERR'; exit 0 }",
+  '  $items = $bin.Items()',
+  '  $bytes = [int64]0',
+  '  foreach ($it in $items) {',
+  "    $v = $it.ExtendedProperty('System.Size')",
+  '    if ($v) { $bytes += [int64]$v }',
+  '  }',
+  "  Write-Output ('OK {0} {1}' -f $bytes, [int64]$items.Count)",
   '} catch {',
   "  Write-Output 'ERR'",
   '}',
@@ -53,12 +42,9 @@ export const SCRIPT_TAMANO_PAPELERA: string = [
 export const SCRIPT_VACIAR_PAPELERA: string = [
   "$ErrorActionPreference = 'Stop'",
   'try {',
-  ...definicionTipo('WcPapeleraVaciar', [
-    '  [DllImport("shell32.dll", CharSet=CharSet.Unicode)]',
-    '  public static extern int SHEmptyRecycleBin(IntPtr hwnd, string pszRootPath, uint dwFlags);',
-  ]),
+  ...lineasPInvoke('Pb', 'WolfPapelera', FIRMAS.papelera),
   '  # SHERB_NOCONFIRMATION(0x1) | SHERB_NOPROGRESSUI(0x2) | SHERB_NOSOUND(0x4)',
-  '  $hr = [WcPapeleraVaciar]::SHEmptyRecycleBin([IntPtr]::Zero, $null, 0x7)',
+  '  $hr = $Pb::SHEmptyRecycleBin([IntPtr]::Zero, $null, 0x7)',
   "  Write-Output ('HR {0}' -f $hr)",
   '} catch {',
   "  Write-Output 'ERR'",

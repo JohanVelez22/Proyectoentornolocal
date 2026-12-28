@@ -196,6 +196,19 @@ export const FIRMAS = {
       parametros: ['ref-i32'],
     },
   ],
+  /**
+   * Vaciar la Papelera de reciclaje (Bloque E), sin elevar y sin estructuras: `pszRootPath = $null`
+   * abarca todas las unidades. Consultar el tamaño necesita una estructura (`SHQUERYRBINFO`), así
+   * que eso NO va por aquí: se hace con el COM `Shell.Application` (ver `papeleraWin.ts`).
+   */
+  papelera: [
+    {
+      nombre: 'SHEmptyRecycleBin',
+      dll: 'shell32.dll',
+      retorno: 'i32',
+      parametros: ['ptr', 'str', 'u32'],
+    },
+  ],
 } as const satisfies Record<string, readonly FirmaPInvoke[]>;
 
 const comillas = (t: string): string => `'${t.replace(/'/g, "''")}'`;
