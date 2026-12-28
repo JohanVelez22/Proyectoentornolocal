@@ -218,11 +218,6 @@ export const r29Fr: TextosR29 = {
     habilitar: 'Activer',
     deshacer: 'Annuler',
     recargar: 'Actualiser',
-    confirmarTitulo: 'Désactiver des programmes au démarrage',
-    confirmarMensaje:
-      'Ces programmes ne démarreront plus avec Windows (vous pourrez les réactiver quand vous voulez) :',
-    confirmarOem:
-      'L’un d’eux est un pilote du matériel : le désactiver peut affecter l’audio, les touches ou le pavé tactile.',
     deshacerTitulo: 'Annuler la dernière modification',
     deshacerMensaje: 'L’état de démarrage précédent de ces entrées sera restauré :',
     deshacerNada: 'Aucune modification à annuler.',

@@ -215,11 +215,6 @@ export const r29De: TextosR29 = {
     habilitar: 'Aktivieren',
     deshacer: 'Rückgängig',
     recargar: 'Aktualisieren',
-    confirmarTitulo: 'Autostart-Programme deaktivieren',
-    confirmarMensaje:
-      'Diese Programme starten nicht mehr mit Windows (Sie können sie jederzeit wieder aktivieren):',
-    confirmarOem:
-      'Eines davon ist ein Gerätetreiber: ihn zu deaktivieren kann Audio, Tasten oder das Touchpad beeinträchtigen.',
     deshacerTitulo: 'Letzte Änderung rückgängig machen',
     deshacerMensaje: 'Der vorherige Autostart-Zustand dieser Einträge wird wiederhergestellt:',
     deshacerNada: 'Es gibt keine Änderung zum Rückgängigmachen.',

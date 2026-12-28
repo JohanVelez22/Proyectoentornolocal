@@ -212,11 +212,6 @@ export const r29Pl: TextosR29 = {
     habilitar: 'Włącz',
     deshacer: 'Cofnij',
     recargar: 'Odśwież',
-    confirmarTitulo: 'Wyłącz programy startowe',
-    confirmarMensaje:
-      'Te programy nie będą już uruchamiane z Windows (możesz je ponownie włączyć w dowolnej chwili):',
-    confirmarOem:
-      'Jeden z nich to sterownik urządzenia: jego wyłączenie może wpłynąć na dźwięk, klawisze lub touchpad.',
     deshacerTitulo: 'Cofnij ostatnią zmianę',
     deshacerMensaje: 'Zostanie przywrócony poprzedni stan startowy tych wpisów:',
     deshacerNada: 'Nie ma zmiany do cofnięcia.',

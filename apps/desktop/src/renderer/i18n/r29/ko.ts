@@ -199,11 +199,6 @@ export const r29Ko: TextosR29 = {
     habilitar: '사용',
     deshacer: '실행 취소',
     recargar: '새로 고침',
-    confirmarTitulo: '시작 프로그램 사용 안 함',
-    confirmarMensaje:
-      '이 프로그램들은 더 이상 Windows와 함께 시작되지 않습니다(언제든 다시 사용으로 설정할 수 있습니다):',
-    confirmarOem:
-      '그중 하나는 장치 드라이버입니다. 사용 안 함으로 설정하면 오디오, 키 또는 터치패드에 영향을 줄 수 있습니다.',
     deshacerTitulo: '마지막 변경 실행 취소',
     deshacerMensaje: '이 항목들의 이전 시작 상태를 복원합니다:',
     deshacerNada: '실행 취소할 변경이 없습니다.',

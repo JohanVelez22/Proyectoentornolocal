@@ -213,11 +213,6 @@ export const r29Tr: TextosR29 = {
     habilitar: 'Etkinleştir',
     deshacer: 'Geri al',
     recargar: 'Yenile',
-    confirmarTitulo: 'Başlangıç programlarını devre dışı bırak',
-    confirmarMensaje:
-      'Bu programlar artık Windows ile başlamayacak (istediğiniz zaman yeniden etkinleştirebilirsiniz):',
-    confirmarOem:
-      'Bunlardan biri bir aygıt sürücüsüdür: devre dışı bırakmak sesi, tuşları veya dokunmatik yüzeyi etkileyebilir.',
     deshacerTitulo: 'Son değişikliği geri al',
     deshacerMensaje: 'Bu girdilerin önceki başlangıç durumu geri yüklenecek:',
     deshacerNada: 'Geri alınacak bir değişiklik yok.',

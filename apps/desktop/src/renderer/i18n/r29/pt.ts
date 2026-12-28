@@ -213,11 +213,6 @@ export const r29Pt: TextosR29 = {
     habilitar: 'Ativar',
     deshacer: 'Anular',
     recargar: 'Atualizar',
-    confirmarTitulo: 'Desativar programas de arranque',
-    confirmarMensaje:
-      'Estes programas deixarão de arrancar com o Windows (pode voltar a ativá-los quando quiser):',
-    confirmarOem:
-      'Algum é um controlador do equipamento: desativá-lo pode afetar o áudio, as teclas ou o painel tátil.',
     deshacerTitulo: 'Anular a última alteração',
     deshacerMensaje: 'Será reposto o estado de arranque anterior destas entradas:',
     deshacerNada: 'Não há nenhuma alteração para anular.',

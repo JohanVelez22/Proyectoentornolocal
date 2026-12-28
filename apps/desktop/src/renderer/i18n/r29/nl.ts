@@ -214,11 +214,6 @@ export const r29Nl: TextosR29 = {
     habilitar: 'Inschakelen',
     deshacer: 'Ongedaan maken',
     recargar: 'Vernieuwen',
-    confirmarTitulo: 'Opstartprogramma’s uitschakelen',
-    confirmarMensaje:
-      'Deze programma’s starten niet meer met Windows (u kunt ze altijd weer inschakelen):',
-    confirmarOem:
-      'Een ervan is een apparaatstuurprogramma: het uitschakelen kan audio, toetsen of het touchpad beïnvloeden.',
     deshacerTitulo: 'Laatste wijziging ongedaan maken',
     deshacerMensaje: 'De vorige opstartstatus van deze items wordt hersteld:',
     deshacerNada: 'Er is geen wijziging om ongedaan te maken.',

@@ -208,11 +208,6 @@ export const r29En: TextosR29 = {
     habilitar: 'Enable',
     deshacer: 'Undo',
     recargar: 'Refresh',
-    confirmarTitulo: 'Disable startup programs',
-    confirmarMensaje:
-      'These programs will stop starting with Windows (you can enable them again whenever you want):',
-    confirmarOem:
-      'One of them is a device driver: disabling it may affect audio, keys or the touchpad.',
     deshacerTitulo: 'Undo the last change',
     deshacerMensaje: 'The previous startup state of these entries will be restored:',
     deshacerNada: 'There is no change to undo.',

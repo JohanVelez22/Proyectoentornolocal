@@ -212,11 +212,6 @@ export const r29Id: TextosR29 = {
     habilitar: 'Aktifkan',
     deshacer: 'Urungkan',
     recargar: 'Muat ulang',
-    confirmarTitulo: 'Nonaktifkan program saat mulai',
-    confirmarMensaje:
-      'Program ini tidak akan lagi berjalan bersama Windows (Anda dapat mengaktifkannya kembali kapan saja):',
-    confirmarOem:
-      'Salah satunya adalah driver perangkat: menonaktifkannya dapat memengaruhi audio, tombol, atau panel sentuh.',
     deshacerTitulo: 'Urungkan perubahan terakhir',
     deshacerMensaje: 'Keadaan saat mulai sebelumnya dari entri ini akan dipulihkan:',
     deshacerNada: 'Tidak ada perubahan untuk diurungkan.',

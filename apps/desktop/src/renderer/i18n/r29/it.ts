@@ -212,11 +212,6 @@ export const r29It: TextosR29 = {
     habilitar: 'Attiva',
     deshacer: 'Annulla',
     recargar: 'Aggiorna',
-    confirmarTitulo: 'Disattivare i programmi all’avvio',
-    confirmarMensaje:
-      'Questi programmi non si avvieranno più con Windows (potrà riattivarli quando vuole):',
-    confirmarOem:
-      'Uno di essi è un driver del dispositivo: disattivarlo può influire su audio, tasti o touchpad.',
     deshacerTitulo: 'Annullare l’ultima modifica',
     deshacerMensaje: 'Verrà ripristinato lo stato di avvio precedente di queste voci:',
     deshacerNada: 'Non c’è alcuna modifica da annullare.',

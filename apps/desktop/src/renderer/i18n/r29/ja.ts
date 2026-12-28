@@ -207,11 +207,6 @@ export const r29Ja: TextosR29 = {
     habilitar: '有効にする',
     deshacer: '元に戻す',
     recargar: '更新',
-    confirmarTitulo: 'スタートアップを無効にする',
-    confirmarMensaje:
-      'これらのプログラムは Windows と一緒に起動しなくなります（いつでも再び有効にできます）:',
-    confirmarOem:
-      'その1つはデバイス ドライバーです。無効にするとオーディオ、キー、タッチパッドに影響する場合があります。',
     deshacerTitulo: '直前の変更を元に戻す',
     deshacerMensaje: 'これらの項目の以前のスタートアップ状態を復元します:',
     deshacerNada: '元に戻す変更はありません。',

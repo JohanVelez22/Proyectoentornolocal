@@ -209,11 +209,6 @@ export const r29Es = {
     habilitar: 'Habilitar',
     deshacer: 'Deshacer',
     recargar: 'Actualizar',
-    confirmarTitulo: 'Deshabilitar programas de inicio',
-    confirmarMensaje:
-      'Estos programas dejarán de arrancar con Windows (puede volver a habilitarlos cuando quiera):',
-    confirmarOem:
-      'Alguno es un controlador del equipo: deshabilitarlo puede afectar al audio, las teclas o el panel táctil.',
     deshacerTitulo: 'Deshacer el último cambio',
     deshacerMensaje: 'Se restaurará el estado de inicio anterior de estas entradas:',
     deshacerNada: 'No hay ningún cambio que deshacer.',
