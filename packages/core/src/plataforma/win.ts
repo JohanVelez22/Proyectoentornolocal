@@ -30,6 +30,12 @@ import {
 import { entornoWindowsPowerShell } from './entornoPowerShell';
 import { literalPowerShell } from './literalPowerShell';
 import {
+  interpretarTamanoPapelera,
+  interpretarVaciarPapelera,
+  SCRIPT_TAMANO_PAPELERA,
+  SCRIPT_VACIAR_PAPELERA,
+} from './papeleraWin';
+import {
   DETALLE_SALIDA_FINALIZAR,
   interpretarInspeccion,
   scriptFinalizarElevado,
@@ -2165,6 +2171,34 @@ export class PlataformaWindows implements PlataformaCompleta {
 
   registrarPapelera(enviar: (ruta: string) => Promise<void>): void {
     this.enviarAPapelera = enviar;
+  }
+
+  async tamanoPapelera(): Promise<{ bytes: number; elementos: number } | null> {
+    try {
+      const r = await this.ejecutar(
+        rutaPowerShell(this.entorno),
+        codificarPowerShell(SCRIPT_TAMANO_PAPELERA),
+        { timeoutMs: 30_000 },
+      );
+      if (r.codigo !== 0) return null;
+      return interpretarTamanoPapelera(r.stdout);
+    } catch {
+      return null;
+    }
+  }
+
+  async vaciarPapelera(): Promise<boolean> {
+    try {
+      const r = await this.ejecutar(
+        rutaPowerShell(this.entorno),
+        codificarPowerShell(SCRIPT_VACIAR_PAPELERA),
+        { timeoutMs: 120_000 },
+      );
+      if (r.codigo !== 0) return false;
+      return interpretarVaciarPapelera(r.stdout);
+    } catch {
+      return false;
+    }
   }
 
   async aPapelera(ruta: string): Promise<boolean> {

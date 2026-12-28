@@ -608,6 +608,19 @@ export interface CapacidadesPlataforma {
   /** La app inyecta aquí cómo se manda algo a la papelera. */
   registrarPapelera(enviar: (ruta: string) => Promise<void>): void;
   /**
+   * Tamaño total (bytes) y nº de elementos de la Papelera de reciclaje de TODAS las unidades, por
+   * `SHQueryRecycleBin` (la Shell lo suma; NUNCA se recorre `$Recycle.Bin`). `null` si no se pudo
+   * consultar. Solo lee; no eleva.
+   */
+  tamanoPapelera(): Promise<{ bytes: number; elementos: number } | null>;
+  /**
+   * Vacía la Papelera de reciclaje de TODAS las unidades por `SHEmptyRecycleBin`
+   * (`NOCONFIRMATION|NOPROGRESSUI|NOSOUND`), sin diálogo propio ni elevación. NO se puede deshacer.
+   * Devuelve `false` si no se pudo. La confirmación del usuario se pide ANTES, en el proceso
+   * principal.
+   */
+  vaciarPapelera(): Promise<boolean>;
+  /**
    * Carpetas y recursos que ESTE equipo comparte en la red (D53, «Mi red»), con las
    * administrativas marcadas. Solo consulta; `null` si no se pudo leer.
    */

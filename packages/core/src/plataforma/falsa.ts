@@ -731,6 +731,12 @@ export class PlataformaFalsa implements PlataformaCompleta {
   readonly enPapelera: string[] = [];
   /** Carpeta que recibe lo "enviado a la papelera" (si no, solo se registra y se deja donde está). */
   papeleraDestino: string | null = null;
+  /** Bloque E: tamaño que devuelve `tamanoPapelera`; `null` simula "no se pudo consultar". */
+  tamanoPapeleraFalso: { bytes: number; elementos: number } | null = { bytes: 0, elementos: 0 };
+  /** Veces que se llamó a `vaciarPapelera` (las pruebas comprueban que NO se llama sin confirmar). */
+  vaciarPapeleraLlamadas = 0;
+  /** Si es false, `vaciarPapelera` devuelve false (simula un fallo al vaciar). */
+  puedeVaciarPapelera = true;
 
   async rutasLimpieza(): Promise<RutasCategoriaLimpieza[]> {
     return this.limpieza.map((c) => ({ ...c, rutas: [...c.rutas] }));
@@ -987,6 +993,17 @@ export class PlataformaFalsa implements PlataformaCompleta {
 
   registrarPapelera(): void {
     // La falsa no usa la de la app: `aPapelera` ya registra lo enviado.
+  }
+
+  async tamanoPapelera(): Promise<{ bytes: number; elementos: number } | null> {
+    return this.tamanoPapeleraFalso === null ? null : { ...this.tamanoPapeleraFalso };
+  }
+
+  async vaciarPapelera(): Promise<boolean> {
+    this.vaciarPapeleraLlamadas++;
+    if (!this.puedeVaciarPapelera) return false;
+    if (this.tamanoPapeleraFalso !== null) this.tamanoPapeleraFalso = { bytes: 0, elementos: 0 };
+    return true;
   }
 
   // ---- Mi red (D53): todo simulado, no toca ninguna red ni ningún recurso del equipo ----

@@ -905,6 +905,15 @@ export abstract class PlataformaUnix implements PlataformaCompleta {
     }
   }
 
+  // La Papelera de reciclaje (SHQueryRecycleBin/SHEmptyRecycleBin) es solo de Windows.
+  async tamanoPapelera(): Promise<{ bytes: number; elementos: number } | null> {
+    return null;
+  }
+
+  async vaciarPapelera(): Promise<boolean> {
+    return false;
+  }
+
   // ---- Navegadores y limpieza ----
 
   async perfilesFirefox(): Promise<PerfilFirefoxSistema[]> {
