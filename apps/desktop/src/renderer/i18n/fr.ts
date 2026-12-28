@@ -10089,6 +10089,7 @@ export const fr: Textos = {
         'La variable TEMP pointe vers un dossier qui n’est pas le dossier temporaire de l’utilisateur (Documents, un lecteur entier, un chemin réseau…) : non nettoyé',
     },
     borradoDefinitivo: 'Supprimés définitivement (ils se régénèrent seuls)',
+    borradoPapeleraVaciar: 'Supprimés définitivement : impossible de les récupérer',
     borradoPapelera: 'Envoyés à la corbeille du système',
     archivos: (n: number) => (n === 1 ? '1 fichier' : `${n} fichiers`),
     carpetas: 'Par dossier',

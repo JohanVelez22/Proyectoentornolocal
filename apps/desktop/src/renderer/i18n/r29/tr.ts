@@ -231,7 +231,7 @@ export const r29Tr: TextosR29 = {
   apps: {
     titulo: 'Windows uygulamaları',
     intro:
-      'Kullanmadığınız Microsoft Store uygulamalarını (örneğin Copilot) KENDİ hesabınızdan kaldırın. Yalnızca kullanıcınızı etkiler ve yönetici gerektirmez. Dikkat: geri alma yoktur; geri yüklemek için Microsoft Store üzerinden yeniden yükleyin.',
+      'Kullanmadığınız Microsoft Store uygulamalarını (örneğin Copilot) kendi hesabınızdan kaldırın. Yalnızca kullanıcınızı etkiler ve yönetici gerektirmez. Dikkat: geri alma yoktur; geri yüklemek için Microsoft Store üzerinden yeniden yükleyin.',
     guiaTitulo: 'Nasıl çalışır ve neye DOKUNMAZ',
     guia1:
       'Kaldırmak istediğiniz uygulamaları işaretleyin ve «Kaldır»a tıklayın. Başlangıçta hepsi işaretsizdir.',

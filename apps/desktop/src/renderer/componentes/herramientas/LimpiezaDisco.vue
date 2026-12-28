@@ -327,7 +327,13 @@ const motivos = computed(() =>
             </div>
             <p class="ayuda">{{ t.categorias[c.categoria].ayuda }}</p>
             <p class="ayuda">
-              {{ c.borrado === 'definitivo' ? t.borradoDefinitivo : t.borradoPapelera }}
+              {{
+                c.categoria === 'papelera'
+                  ? t.borradoPapeleraVaciar
+                  : c.borrado === 'definitivo'
+                    ? t.borradoDefinitivo
+                    : t.borradoPapelera
+              }}
             </p>
             <p v-if="c.ilegibles > 0" class="ayuda" data-testid="limpieza-ilegibles">
               {{ t.ilegibles(c.ilegibles) }}
@@ -360,14 +366,17 @@ const motivos = computed(() =>
           </p>
           <!-- Avisos en línea antes de limpiar; la confirmación en firme la pide un diálogo nativo. -->
           <template v-if="!limpiando && marcadas.length > 0 && total > 0">
-            <p v-if="hayDefinitivo" class="herr-tenue aviso-limpieza">
-              {{ t.confirmarDefinitivo }}
+            <!-- La Papelera es «definitivo», así que cuando se marca siempre acompaña a este aviso. -->
+            <p
+              v-if="hayDefinitivo"
+              class="herr-tenue aviso-limpieza"
+              :data-papelera-aviso="hayVaciarPapelera ? '' : null"
+            >
+              {{ t.confirmarDefinitivo
+              }}<template v-if="hayVaciarPapelera"> {{ t.vaciarPapeleraAviso }}</template>
             </p>
             <p v-if="hayPapelera" class="herr-tenue aviso-limpieza">{{ t.confirmarPapelera }}</p>
             <p v-if="hayPrefetch" class="herr-tenue aviso-limpieza">{{ t.confirmarPrefetch }}</p>
-            <p v-if="hayVaciarPapelera" class="herr-tenue aviso-limpieza" data-papelera-aviso>
-              {{ t.vaciarPapeleraAviso }}
-            </p>
           </template>
           <!-- Mientras limpia, el avance ocupa el sitio del botón: nada salta de lugar. -->
           <div v-if="!limpiando" class="acciones">

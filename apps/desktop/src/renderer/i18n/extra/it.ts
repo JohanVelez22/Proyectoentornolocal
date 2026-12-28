@@ -5059,6 +5059,7 @@ export const itExtra: TextosParciales = {
         "La variabile TEMP punta a una cartella che non è la cartella temporanea dell'utente (Documenti, un'intera unità, un percorso di rete…): non viene pulita",
     },
     borradoDefinitivo: 'Eliminati definitivamente (si rigenerano da soli)',
+    borradoPapeleraVaciar: 'Vengono eliminati definitivamente: non si possono recuperare',
     borradoPapelera: 'Spostati nel cestino di sistema',
     archivos: (n) => (n === 1 ? '1 file' : `${n} file`),
     carpetas: 'Per cartella',

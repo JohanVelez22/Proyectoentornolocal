@@ -5043,6 +5043,7 @@ export const plExtra: TextosParciales = {
         'Zmienna TEMP wskazuje folder, który nie jest tymczasowym folderem użytkownika (Dokumenty, cały dysk, ścieżka sieciowa…): nie jest czyszczona',
     },
     borradoDefinitivo: 'Usuwane na stałe (tworzą się ponownie same)',
+    borradoPapeleraVaciar: 'Są usuwane trwale: nie można ich odzyskać',
     borradoPapelera: 'Przenoszone do kosza systemowego',
     archivos: (n: number) => plural(n, 'plik', 'pliki', 'plików'),
     carpetas: 'Według folderów',

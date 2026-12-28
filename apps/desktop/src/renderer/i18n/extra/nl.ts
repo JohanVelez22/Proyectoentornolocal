@@ -5092,6 +5092,7 @@ export const nlExtra: TextosParciales = {
         'De variabele TEMP wijst naar een map die niet de tijdelijke map van de gebruiker is (Documenten, een heel station, een netwerkpad…): niet opgeruimd',
     },
     borradoDefinitivo: 'Definitief verwijderd (ze worden vanzelf opnieuw aangemaakt)',
+    borradoPapeleraVaciar: 'Worden definitief verwijderd: kunnen niet worden hersteld',
     borradoPapelera: 'Naar de prullenbak van het systeem verplaatst',
     archivos: (n) => (n === 1 ? '1 bestand' : `${n} bestanden`),
     carpetas: 'Per map',

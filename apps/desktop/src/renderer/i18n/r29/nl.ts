@@ -232,7 +232,7 @@ export const r29Nl: TextosR29 = {
   apps: {
     titulo: 'Windows-apps',
     intro:
-      'Verwijder Microsoft Store-apps die u niet gebruikt (zoals Copilot) uit UW account. Dit treft alleen uw gebruiker en vereist geen beheerder. Let op: er is geen ongedaan maken; installeer ze opnieuw uit de Microsoft Store om ze terug te krijgen.',
+      'Verwijder Microsoft Store-apps die u niet gebruikt (zoals Copilot) uit uw account. Dit treft alleen uw gebruiker en vereist geen beheerder. Let op: er is geen ongedaan maken; installeer ze opnieuw uit de Microsoft Store om ze terug te krijgen.',
     guiaTitulo: 'Hoe het werkt en wat het NIET aanraakt',
     guia1:
       'Vink de apps aan die u wilt verwijderen en klik op «Verwijderen». Alles begint uitgevinkt.',

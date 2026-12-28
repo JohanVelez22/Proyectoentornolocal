@@ -9839,6 +9839,7 @@ export const es = {
         'La variable TEMP apunta a una carpeta que no es la temporal del usuario (Documentos, una unidad entera, una ruta de red…): no se limpia',
     },
     borradoDefinitivo: 'Se borran definitivamente (se regeneran solas)',
+    borradoPapeleraVaciar: 'Se borran definitivamente: no se pueden recuperar',
     borradoPapelera: 'Van a la papelera del sistema',
     archivos: (n: number) => (n === 1 ? '1 archivo' : `${n} archivos`),
     carpetas: 'Por carpeta',

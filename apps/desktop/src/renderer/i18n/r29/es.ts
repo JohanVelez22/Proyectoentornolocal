@@ -222,7 +222,7 @@ export const r29Es = {
   apps: {
     titulo: 'Aplicaciones de Windows',
     intro:
-      'Desinstale de SU cuenta aplicaciones de la Microsoft Store que no use (como Copilot). Solo afecta a su usuario y no pide administrador. OJO: no hay «Deshacer»; para recuperarlas se reinstalan desde Microsoft Store.',
+      'Desinstale de su cuenta las aplicaciones de Microsoft Store que no use, como Copilot. Solo afecta a su usuario y no pide permisos de administrador. No hay «Deshacer»: para recuperarlas, reinstálelas desde Microsoft Store.',
     guiaTitulo: 'Cómo funciona y qué NO toca',
     guia1:
       'Marque las aplicaciones que quiera quitar y pulse «Desinstalar». Todo empieza sin marcar.',

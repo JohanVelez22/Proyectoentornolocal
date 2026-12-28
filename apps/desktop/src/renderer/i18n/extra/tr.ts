@@ -4935,6 +4935,7 @@ export const trExtra: TextosParciales = {
         'TEMP değişkeni kullanıcının geçici klasörü olmayan bir klasöre işaret ediyor (Belgeler, bir sürücünün tamamı, bir ağ yolu…): temizlenmedi',
     },
     borradoDefinitivo: 'Kalıcı olarak silinir (kendiliğinden yeniden oluşurlar)',
+    borradoPapeleraVaciar: 'Kalıcı olarak silinir: geri getirilemez',
     borradoPapelera: 'Sistem geri dönüşüm kutusuna gönderilir',
     archivos: (n) => (n === 1 ? '1 dosya' : `${n} dosya`),
     carpetas: 'Klasöre göre',

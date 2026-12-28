@@ -374,9 +374,19 @@ const INICIO_DEMO = [
     aviso: null,
   },
   {
-    id: 'hkcu-run|Controlador de audio',
-    nombre: 'Controlador de audio',
+    id: 'hkcu-run|Audio del equipo',
+    nombre: 'Audio del equipo',
     comando: 'C:\\Program Files\\Audio Demo\\panel.exe',
+    ubicacion: 'hkcu-run',
+    habilitado: true,
+    necesitaAdmin: false,
+    critico: false,
+    aviso: 'oem',
+  },
+  {
+    id: 'hkcu-run|Seguridad de Windows',
+    nombre: 'Seguridad de Windows',
+    comando: 'C:\\Windows\\System32\\SecurityHealthSystray.exe',
     ubicacion: 'hkcu-run',
     habilitado: true,
     necesitaAdmin: false,
@@ -390,11 +400,14 @@ const datosInicio = (idioma, claro) => ({
   'inicio.pendiente': [],
 });
 
-// Aplicaciones de Windows: nombres públicos reales de la Store (lista cerrada de la app).
+// Aplicaciones de Windows: nombres públicos reales de la Store (lista cerrada de la app). Los
+// productId coinciden con el catálogo del núcleo (desinstalarApps.ts), para que la captura muestre
+// «Reinstalar desde Microsoft Store» en las que lo tienen y «Búsquela…» en las que no.
 const APPS_DEMO = [
-  { id: 'copilot', nombre: 'Microsoft Copilot', productId: '9NHT9RB2F4HD' },
-  { id: 'clipchamp', nombre: 'Clipchamp', productId: null },
-  { id: 'solitaire', nombre: 'Microsoft Solitaire Collection', productId: null },
+  { id: 'copilot', nombre: 'Microsoft Copilot', productId: 'xp9cxngppj97xx' },
+  { id: 'clipchamp', nombre: 'Clipchamp', productId: '9p1j8s7ccwwt' },
+  { id: 'todo', nombre: 'Microsoft To Do', productId: '9nblggh5r558' },
+  { id: 'solitaire', nombre: 'Microsoft Solitaire Collection', productId: '9wzdncrfhwd2' },
   { id: 'bingNews', nombre: 'Microsoft News', productId: null },
   { id: 'bingWeather', nombre: 'MSN Weather', productId: null },
   { id: 'getStarted', nombre: 'Tips', productId: null },

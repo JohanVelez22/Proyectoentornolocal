@@ -9785,6 +9785,7 @@ export const en: Textos = {
         'The TEMP variable points to a folder that is not the user temporary folder (Documents, a whole drive, a network path…): not cleaned',
     },
     borradoDefinitivo: 'Deleted permanently (they regenerate on their own)',
+    borradoPapeleraVaciar: 'Deleted permanently: cannot be recovered',
     borradoPapelera: 'Sent to the system recycle bin',
     archivos: (n: number) => (n === 1 ? '1 file' : `${n} files`),
     carpetas: 'By folder',

@@ -9852,6 +9852,7 @@ export const pt: Textos = {
         'A variável TEMP aponta para uma pasta que não é a temporária do usuário (Documentos, uma unidade inteira, um caminho de rede…): não é limpa',
     },
     borradoDefinitivo: 'Apagados definitivamente (se regeneram sozinhos)',
+    borradoPapeleraVaciar: 'São apagados definitivamente: não podem ser recuperados',
     borradoPapelera: 'Vão para a lixeira do sistema',
     archivos: (n: number) => (n === 1 ? '1 arquivo' : `${n} arquivos`),
     carpetas: 'Por pasta',

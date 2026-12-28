@@ -229,7 +229,7 @@ export const r29De: TextosR29 = {
   apps: {
     titulo: 'Windows-Apps',
     intro:
-      'Deinstallieren Sie Microsoft-Store-Apps, die Sie nicht nutzen (etwa Copilot), aus IHREM Konto. Betrifft nur Ihren Benutzer und benötigt kein Administratorrecht. Achtung: Es gibt kein Rückgängig; zum Wiederherstellen aus dem Microsoft Store neu installieren.',
+      'Deinstallieren Sie Microsoft-Store-Apps, die Sie nicht nutzen (etwa Copilot), aus Ihrem Konto. Betrifft nur Ihren Benutzer und benötigt kein Administratorrecht. Achtung: Es gibt kein Rückgängig; zum Wiederherstellen aus dem Microsoft Store neu installieren.',
     guiaTitulo: 'So funktioniert es und was NICHT angetastet wird',
     guia1:
       'Haken Sie die Apps an, die Sie entfernen möchten, und klicken Sie auf «Deinstallieren». Alles beginnt ohne Haken.',

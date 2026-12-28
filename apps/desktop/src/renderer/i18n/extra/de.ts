@@ -5162,6 +5162,7 @@ export const deExtra: TextosParciales = {
         'Die Variable TEMP verweist auf einen Ordner, der nicht der temporäre Ordner des Benutzers ist (Dokumente, ein ganzes Laufwerk, ein Netzwerkpfad…): nicht bereinigt',
     },
     borradoDefinitivo: 'Endgültig gelöscht (sie entstehen von selbst neu)',
+    borradoPapeleraVaciar: 'Werden endgültig gelöscht: nicht wiederherstellbar',
     borradoPapelera: 'In den Systempapierkorb verschoben',
     archivos: (n) => (n === 1 ? '1 Datei' : `${n} Dateien`),
     carpetas: 'Nach Ordner',

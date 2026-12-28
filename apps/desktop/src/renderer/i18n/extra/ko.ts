@@ -4858,6 +4858,7 @@ export const koExtra: TextosParciales = {
         'TEMP 변수가 사용자 임시 폴더가 아닌 폴더(문서, 드라이브 전체, 네트워크 경로 등)를 가리키므로 정리하지 않습니다',
     },
     borradoDefinitivo: '영구 삭제됩니다(저절로 다시 생성됩니다)',
+    borradoPapeleraVaciar: '영구적으로 삭제되어 복구할 수 없습니다',
     borradoPapelera: '시스템 휴지통으로 이동합니다',
     archivos: (n) => `파일 ${n}개`,
     carpetas: '폴더별',

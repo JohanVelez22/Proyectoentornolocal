@@ -4537,6 +4537,7 @@ export const zhExtra: TextosParciales = {
         'TEMP 变量指向的文件夹不是用户临时文件夹（文档、整个驱动器、网络路径等）：不会清理',
     },
     borradoDefinitivo: '永久删除（它们会自行重新生成）',
+    borradoPapeleraVaciar: '永久删除：无法恢复',
     borradoPapelera: '移入系统回收站',
     archivos: (n) => `${n} 个文件`,
     carpetas: '按文件夹',

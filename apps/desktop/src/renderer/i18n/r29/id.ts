@@ -231,7 +231,7 @@ export const r29Id: TextosR29 = {
   apps: {
     titulo: 'Aplikasi Windows',
     intro:
-      'Hapus aplikasi Microsoft Store yang tidak Anda gunakan (seperti Copilot) dari akun ANDA. Hanya memengaruhi pengguna Anda dan tidak memerlukan administrator. Perhatian: tidak ada urungkan; untuk memulihkannya, instal ulang dari Microsoft Store.',
+      'Hapus aplikasi Microsoft Store yang tidak Anda gunakan (seperti Copilot) dari akun Anda. Hanya memengaruhi pengguna Anda dan tidak memerlukan administrator. Perhatian: tidak ada urungkan; untuk memulihkannya, instal ulang dari Microsoft Store.',
     guiaTitulo: 'Cara kerjanya dan apa yang TIDAK disentuh',
     guia1: 'Centang aplikasi yang ingin dihapus lalu klik «Hapus». Semua dimulai tanpa centang.',
     guia2:

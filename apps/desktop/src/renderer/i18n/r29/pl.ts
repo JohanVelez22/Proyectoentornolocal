@@ -230,7 +230,7 @@ export const r29Pl: TextosR29 = {
   apps: {
     titulo: 'Aplikacje Windows',
     intro:
-      'Odinstaluj ze SWOJEGO konta aplikacje Microsoft Store, których nie używasz (np. Copilot). Dotyczy tylko Twojego użytkownika i nie wymaga administratora. Uwaga: nie ma cofania; aby je przywrócić, zainstaluj ponownie z Microsoft Store.',
+      'Odinstaluj ze swojego konta aplikacje Microsoft Store, których nie używasz (np. Copilot). Dotyczy tylko Twojego użytkownika i nie wymaga administratora. Uwaga: nie ma cofania; aby je przywrócić, zainstaluj ponownie z Microsoft Store.',
     guiaTitulo: 'Jak to działa i czego NIE narusza',
     guia1:
       'Zaznacz aplikacje do usunięcia i kliknij «Odinstaluj». Na początku nic nie jest zaznaczone.',

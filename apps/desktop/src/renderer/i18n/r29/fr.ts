@@ -232,7 +232,7 @@ export const r29Fr: TextosR29 = {
   apps: {
     titulo: 'Applications Windows',
     intro:
-      'Désinstallez de VOTRE compte les applications du Microsoft Store dont vous ne voulez plus (comme Copilot). Cela ne concerne que votre utilisateur et ne demande pas d’administrateur. Attention : aucune annulation ; pour les récupérer, réinstallez-les depuis le Microsoft Store.',
+      'Désinstallez de votre compte les applications du Microsoft Store dont vous ne voulez plus (comme Copilot). Cela ne concerne que votre utilisateur et ne demande pas d’administrateur. Attention : aucune annulation ; pour les récupérer, réinstallez-les depuis le Microsoft Store.',
     guiaTitulo: 'Fonctionnement et ce qui n’est PAS modifié',
     guia1:
       'Cochez les applications à supprimer et cliquez sur « Désinstaller ». Tout commence décoché.',

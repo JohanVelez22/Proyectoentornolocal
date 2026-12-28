@@ -227,7 +227,7 @@ export const r29Pt: TextosR29 = {
   apps: {
     titulo: 'Aplicativos do Windows',
     intro:
-      'Desinstale da SUA conta aplicativos da Microsoft Store que não use (como o Copilot). Afeta apenas o seu usuário e não pede administrador. Atenção: não há desfazer; para recuperá-los, reinstale na Microsoft Store.',
+      'Desinstale da sua conta aplicativos da Microsoft Store que não use (como o Copilot). Afeta apenas o seu usuário e não pede administrador. Atenção: não há desfazer; para recuperá-los, reinstale na Microsoft Store.',
     guiaTitulo: 'Como funciona e o que NÃO toca',
     guia1:
       'Marque os aplicativos que quer remover e clique em «Desinstalar». Tudo começa desmarcado.',

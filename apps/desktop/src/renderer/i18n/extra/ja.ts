@@ -4998,6 +4998,7 @@ export const jaExtra: TextosParciales = {
         'TEMP 変数が、ユーザーの一時フォルダーではないフォルダー（ドキュメント、ドライブ全体、ネットワークパスなど）を指しています。クリーンアップしません',
     },
     borradoDefinitivo: '完全に削除されます（自動的に再生成されます）',
+    borradoPapeleraVaciar: '完全に削除され、元に戻せません',
     borradoPapelera: 'システムのごみ箱に移動します',
     archivos: (n) => `${n} 個のファイル`,
     carpetas: 'フォルダー別',

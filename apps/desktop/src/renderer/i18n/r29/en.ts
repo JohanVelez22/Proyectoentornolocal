@@ -222,7 +222,7 @@ export const r29En: TextosR29 = {
   apps: {
     titulo: 'Windows apps',
     intro:
-      'Uninstall Microsoft Store apps you do not use (such as Copilot) from YOUR account. It affects only your user and needs no administrator. Note: there is no undo; to get them back, reinstall from Microsoft Store.',
+      'Uninstall Microsoft Store apps you do not use, such as Copilot, from your account. It affects only your user and needs no administrator permissions. There is no undo: to get them back, reinstall them from Microsoft Store.',
     guiaTitulo: 'How it works and what it does NOT touch',
     guia1: 'Tick the apps you want to remove and click "Uninstall". Everything starts unticked.',
     guia2: 'It affects only YOUR user (not the whole machine) and does NOT ask for administrator.',

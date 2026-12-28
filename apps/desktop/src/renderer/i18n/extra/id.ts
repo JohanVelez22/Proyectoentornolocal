@@ -4957,6 +4957,7 @@ export const idExtra: TextosParciales = {
         'Variabel TEMP mengarah ke folder yang bukan folder sementara pengguna (Dokumen, seluruh drive, jalur jaringan…): tidak dibersihkan',
     },
     borradoDefinitivo: 'Dihapus permanen (dibuat ulang dengan sendirinya)',
+    borradoPapeleraVaciar: 'Dihapus permanen: tidak dapat dipulihkan',
     borradoPapelera: 'Dikirim ke tempat sampah sistem',
     archivos: (n) => (n === 1 ? '1 berkas' : `${n} berkas`),
     carpetas: 'Menurut folder',
