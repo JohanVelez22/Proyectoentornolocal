@@ -797,7 +797,17 @@ export function pasosDeshacer(
       }
     }
   }
-  return { pasos, regops, ignorados };
+  // Deduplica por (clave, nombre): si varios ajustes tocan el mismo valor (p. ej. HiberbootEnabled en
+  // «arranque rápido» y en «hibernación»), se emite UNA sola «fijar»/«borrar», la del ajuste MÁS
+  // ANTIGUO. El estado se guarda con los más antiguos primero, así que basta quedarse con el primero.
+  const vistos = new Set<string>();
+  const regopsUnicas = regops.filter((op) => {
+    const k = `${op.clave}|${op.nombre}`;
+    if (vistos.has(k)) return false;
+    vistos.add(k);
+    return true;
+  });
+  return { pasos, regops: regopsUnicas, ignorados };
 }
 
 /** Resultado renderer-safe de una operación del optimizador. */
@@ -865,6 +875,8 @@ export interface DepsOptimizacion {
   crearPunto(): Promise<ResultadoEscritura>;
   guardarEstado(estado: EstadoOptimizacion): Promise<void>;
   cargarEstadoReciente(): Promise<EstadoOptimizacion | null>;
+  /** Borra el estado guardado (tras deshacer todo). Idempotente: no falla si no existe. */
+  borrarEstado(): Promise<void>;
   ahora(): number;
 }
 
@@ -1148,7 +1160,18 @@ export class ServicioOptimizacion {
       }
     }
 
-    await this.d.guardarEstado(estado);
+    // FUSIÓN con el estado anterior: un ID ya guardado conserva su previo ORIGINAL (nunca se pisa con
+    // el valor «ya modificado» de un lote posterior); los IDs nuevos se añaden. Los más antiguos van
+    // primero, para que al deshacer un valor compartido se restaure el previo del ajuste más antiguo.
+    const anterior = await this.d.cargarEstadoReciente();
+    const fusion: EstadoOptimizacion = { version: 1, fecha: estado.fecha, ajustes: {} };
+    if (anterior) {
+      for (const [idPrevio, g] of Object.entries(anterior.ajustes)) fusion.ajustes[idPrevio] = g;
+    }
+    for (const [idNuevo, g] of Object.entries(estado.ajustes)) {
+      if (!(idNuevo in fusion.ajustes)) fusion.ajustes[idNuevo] = g;
+    }
+    await this.d.guardarEstado(fusion);
 
     // HKCU (sin elevar).
     for (const id of cambiar) {
@@ -1248,6 +1271,17 @@ export class ServicioOptimizacion {
     const hechos: string[] = [];
     let tocaHkcu = false;
 
+    // Tras deshacer, quita del estado los IDs restaurados (borra el archivo si queda vacío) y conserva
+    // solo lo que NO se pudo restaurar, para que un deshacer parcial se pueda reintentar.
+    const persistirRestante = async (restaurados: string[]): Promise<void> => {
+      const resto: EstadoOptimizacion['ajustes'] = {};
+      for (const [id, g] of Object.entries(estado.ajustes)) {
+        if (!restaurados.includes(id)) resto[id] = g;
+      }
+      if (Object.keys(resto).length === 0) await this.d.borrarEstado();
+      else await this.d.guardarEstado({ version: 1, fecha: estado.fecha, ajustes: resto });
+    };
+
     // HKCU (sin elevar): restaura tipo + valor, o borra si no existía.
     for (const [id, guardado] of Object.entries(estado.ajustes)) {
       const a = ajustePorIdOpcional(id);
@@ -1273,6 +1307,7 @@ export class ServicioOptimizacion {
           ? await this.d.borrarRegistro(ruta, nombre)
           : await this.d.escribirRegistro(ruta, nombre, val.tipo, val.dato);
         if (!r.ok) {
+          await persistirRestante(hechos);
           return {
             ok: false,
             hechos,
@@ -1296,6 +1331,7 @@ export class ServicioOptimizacion {
     if (pasos.length > 0 || regops.length > 0) {
       const r = await this.d.aplicarElevado({ pasos, regops });
       if (!r.ok) {
+        await persistirRestante(hechos);
         return {
           ok: false,
           hechos,
@@ -1313,6 +1349,7 @@ export class ServicioOptimizacion {
       }
     }
 
+    await persistirRestante(hechos);
     return { ok: true, hechos, omitidos: [], ignorados, requiereReinicioExplorador: tocaHkcu };
   }
 

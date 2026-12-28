@@ -1597,6 +1597,9 @@ export class Nucleo {
           return null;
         }
       },
+      borrarEstado: async () => {
+        await rm(this.rutas.optimizacionEstado(), { force: true }).catch(() => {});
+      },
       ahora: () => Date.now(),
     });
     this.composer = m.composer;

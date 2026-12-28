@@ -116,6 +116,9 @@ function dobles(init?: {
     async cargarEstadoReciente() {
       return estadoGuardado;
     },
+    async borrarEstado() {
+      estadoGuardado = null;
+    },
     ahora: () => 1_700_000_000_000,
   };
   return {
@@ -951,6 +954,74 @@ describe('ServicioOptimizacion — hibernación y arranque rápido', () => {
         dato: '0',
       },
     ]);
+  });
+});
+
+// Optimizar 1.0.2 (arreglo requerido por QA): el estado se FUSIONA entre lotes (no se sobrescribe),
+// así que «Deshacer» restaura todo lo aplicado en varios lotes, no solo el último.
+describe('ServicioOptimizacion — estado acumulado (varios lotes)', () => {
+  const CLAVE_HB = 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power';
+  const K_HIB = 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power|HibernateEnabled';
+  const K_HB = `${CLAVE_HB}|HiberbootEnabled`;
+  const CLAVE_TELE = 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection';
+
+  it('un segundo lote no pisa el previo del primero (fusión conserva el original)', async () => {
+    const h = dobles(); // AllowTelemetry y la clave de Copilot ausentes
+    const s = new ServicioOptimizacion(h.deps);
+    s.fijarConfirmador(async () => true);
+    await s.aplicar(['hklm-telemetria']); // previo ausente; tras aplicar, AllowTelemetry=1
+    await s.aplicar(['hklm-copilot']); // otro lote; NO debe pisar el previo de telemetría
+    const ids = await s.idsGuardados();
+    expect(ids).toContain('hklm-telemetria');
+    expect(ids).toContain('hklm-copilot');
+    const r = await s.deshacer();
+    expect(r.ok).toBe(true);
+    // Telemetría se BORRA (su previo original era ausente). Si el 2.º lote hubiera pisado el previo,
+    // habría quedado el '1' ya aplicado y deshacer lo dejaría en 1 en vez de borrarlo.
+    const ult = h.elevados[h.elevados.length - 1]!;
+    expect(ult.regops).toContainEqual({
+      accion: 'borrar',
+      clave: CLAVE_TELE,
+      nombre: 'AllowTelemetry',
+    });
+  });
+
+  it('arranque rápido y luego hibernación en lotes distintos: deshacer devuelve HiberbootEnabled a 1', async () => {
+    const h = dobles({
+      hklm: {
+        [K_HIB]: { tipo: 'REG_DWORD', dato: '1' }, // hibernación encendida
+        [K_HB]: { tipo: 'REG_DWORD', dato: '1' }, // arranque rápido encendido (ORIGINAL)
+      },
+    });
+    const s = new ServicioOptimizacion(h.deps);
+    s.fijarConfirmador(async () => true);
+    await s.aplicar(['rend-arranque-rapido']); // HiberbootEnabled → 0
+    await s.aplicar(['rend-hibernacion']); // lee HiberbootEnabled ya en 0, powercfg off
+    const r = await s.deshacer();
+    expect(r.ok).toBe(true);
+    const ult = h.elevados[h.elevados.length - 1]!;
+    // UNA sola «fijar» de HiberbootEnabled, al ORIGINAL (1), la del ajuste más antiguo; no a 0.
+    expect(ult.regops.filter((o) => o.nombre === 'HiberbootEnabled')).toEqual([
+      {
+        accion: 'fijar',
+        clave: CLAVE_HB,
+        nombre: 'HiberbootEnabled',
+        tipo: 'REG_DWORD',
+        dato: '1',
+      },
+    ]);
+    // Y re-enciende la hibernación.
+    expect(ult.pasos).toContainEqual({ archivo: 'powercfg.exe', args: ['/hibernate', 'on'] });
+  });
+
+  it('tras deshacer todo, el estado se borra', async () => {
+    const h = dobles();
+    const s = new ServicioOptimizacion(h.deps);
+    s.fijarConfirmador(async () => true);
+    await s.aplicar(['hklm-copilot']);
+    expect(await s.idsGuardados()).toEqual(['hklm-copilot']);
+    await s.deshacer();
+    expect(await s.idsGuardados()).toEqual([]);
   });
 });
 
