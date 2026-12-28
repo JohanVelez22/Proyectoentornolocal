@@ -258,8 +258,45 @@ export const r29Tr: TextosR29 = {
     nombre: 'Windows uygulamaları',
     descripcion: 'Kullanmadığınız Store uygulamalarını hesabınızdan kaldırın, örneğin Copilot.',
   },
+  servidoresDns: {
+    titulo: 'DNS sunucuları',
+    intro:
+      'Bilgisayarınızın DNS sunucusunu tanınmış birine (Cloudflare, Google veya Quad9) değiştirin ya da otomatik bırakın. Bir sağlayıcı ve uygulanacak ağ bağlantılarını seçin. «Geri al» ile dönebilirsiniz.',
+    guiaTitulo: 'Nasıl çalışır ve nelere dokunmaz',
+    guia1:
+      'Bir DNS sağlayıcısı seçin, kullanmak istediğiniz ağ bağlantılarını işaretleyin, sonra «Uygula»ya basın.',
+    guia2:
+      'DNS internetin adres defteri gibidir: adları (ornek.com) adreslere çevirir. Değiştirmek, gezinmeyi hızlandırabilir veya daha gizli hâle getirebilir.',
+    guia3:
+      'Yalnızca tanınmış sağlayıcılar ve sabit adresleri sunulur: hiçbir zaman elle adres yazmazsınız. Yalnızca gerçek ve etkin bağlantılar görünür; asla VPN veya sanal bağdaştırıcı değil.',
+    guia4:
+      '«Otomatik (DHCP)» yönlendiricinizin verdiği DNS’e döner. «Geri al» son değişiklikten hemen öncekini aynen geri yükler.',
+    guia5:
+      'Değişiklik bir Windows penceresinde yönetici izni ister. Geri alınabilmesi için önceki durum önce kaydedilir.',
+    cargando: 'Ağ bağlantıları okunuyor…',
+    vacio: 'Etkin fiziksel ağ bağlantısı yok.',
+    proveedor: 'DNS sağlayıcısı',
+    interfaces: 'Ağ bağlantıları',
+    actual: 'Şu an:',
+    personalizado: 'özel',
+    aplicar: 'Uygula',
+    deshacer: 'Geri al',
+    recargar: 'Yenile',
+    hechoOk: 'DNS sunucusu değiştirildi.',
+    deshechoOk: 'DNS önceki duruma geri alındı.',
+    aislado: 'Yalıtılmış ortamda DNS sunucuları salt okunurdur.',
+    fallo: 'Değişiklik tamamlanamadı.',
+    sinProveedor: 'Bir DNS sağlayıcısı seçin.',
+    ningunaSel: 'En az bir ağ bağlantısı işaretleyin.',
+    accesoAConsulta: 'Bir alan adının DNS’ini sorgula',
+    accesoDesdeConsulta: 'Bilgisayarın DNS sunucularını değiştir',
+  },
   ficha: {
     nombre: 'Windows’u optimize et',
     descripcion: '“Geri al” özellikli, geri alınabilir gizlilik, performans ve hizmet ayarları.',
+  },
+  fichaServidoresDns: {
+    nombre: 'DNS sunucuları',
+    descripcion: 'Bilgisayarın DNS’ini Cloudflare, Google veya Quad9 yapın ya da otomatik bırakın.',
   },
 };

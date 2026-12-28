@@ -245,6 +245,39 @@ export const r29Es = {
     error: 'No se pudo completar la operación.',
     ningunaSel: 'Marque al menos una aplicación.',
   },
+  servidoresDns: {
+    titulo: 'Servidores DNS',
+    intro:
+      'Cambie el servidor DNS de su equipo a uno conocido (Cloudflare, Google o Quad9) o déjelo en automático. Elija un proveedor y las conexiones de red a las que aplicarlo. Puede volver atrás con «Deshacer».',
+    guiaTitulo: 'Cómo funciona y qué NO toca',
+    guia1:
+      'Elija un proveedor de DNS y marque las conexiones de red donde quiere usarlo; luego pulse «Aplicar».',
+    guia2:
+      'El DNS es como la «agenda» de internet: traduce nombres (ejemplo.com) a direcciones. Cambiarlo puede hacer la navegación más rápida o más privada.',
+    guia3:
+      'Solo se ofrecen proveedores conocidos y sus direcciones fijas: usted nunca escribe una dirección a mano. Solo salen conexiones reales y activas; nunca VPN ni adaptadores virtuales.',
+    guia4:
+      '«Automático (DHCP)» devuelve el DNS que da su router. «Deshacer» restaura justo lo que había antes del último cambio.',
+    guia5:
+      'El cambio pide permiso de administrador en una ventana de Windows. Antes de tocar nada se guarda el estado previo para poder deshacerlo.',
+    cargando: 'Leyendo las conexiones de red…',
+    vacio: 'No hay conexiones de red físicas activas.',
+    proveedor: 'Proveedor de DNS',
+    interfaces: 'Conexiones de red',
+    actual: 'Actual:',
+    personalizado: 'personalizado',
+    aplicar: 'Aplicar',
+    deshacer: 'Deshacer',
+    recargar: 'Actualizar',
+    hechoOk: 'Servidor DNS cambiado.',
+    deshechoOk: 'DNS restaurado al estado anterior.',
+    aislado: 'En el entorno aislado, los servidores DNS son de solo lectura.',
+    fallo: 'No se pudo completar el cambio.',
+    sinProveedor: 'Elija un proveedor de DNS.',
+    ningunaSel: 'Marque al menos una conexión de red.',
+    accesoAConsulta: 'Consultar el DNS de un dominio',
+    accesoDesdeConsulta: 'Cambiar los servidores DNS del equipo',
+  },
   ficha: {
     nombre: 'Optimizar Windows',
     descripcion: 'Ajustes reversibles de privacidad, rendimiento y servicios, con «Deshacer».',
@@ -256,6 +289,10 @@ export const r29Es = {
   fichaApps: {
     nombre: 'Aplicaciones de Windows',
     descripcion: 'Desinstale de su cuenta apps de la Store que no use, como Copilot.',
+  },
+  fichaServidoresDns: {
+    nombre: 'Servidores DNS',
+    descripcion: 'Cambie el DNS del equipo a Cloudflare, Google o Quad9, o déjelo automático.',
   },
 };
 

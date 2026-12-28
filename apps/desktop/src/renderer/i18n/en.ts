@@ -1207,6 +1207,9 @@ export const en: Textos = {
       'disco.sin_registro': 'The cleanup log could not be created; nothing was deleted.',
       'apps.sin_confirmar': 'Confirm the uninstall in the dialog before continuing.',
       'apps.id_invalido': 'That app is not on the list of apps that can be uninstalled.',
+      'dns.sin_confirmar': 'Confirm the DNS change in the dialog before continuing.',
+      'dns.id_invalido': 'That network connection is not valid.',
+      'dns.proveedor_invalido': 'That DNS provider is not available.',
       'editor.sin_confirmar': 'Confirm the save before continuing.',
       'editor.confirmacion_reforzada':
         'This file looks like it holds secrets or belongs to a site with real data: confirm with the extra check to save it.',
@@ -6148,6 +6151,7 @@ export const en: Textos = {
       optimizarWindows: r29En.ficha,
       inicioWindows: r29En.fichaInicio,
       appsWindows: r29En.fichaApps,
+      servidoresDns: r29En.fichaServidoresDns,
       cripto: {
         nombre: 'Crypto',
         descripcion: 'Hash, base64, URL, UUID, passwords and JWT.',
@@ -6289,6 +6293,7 @@ export const en: Textos = {
       optimizarWindows: 'Settings',
       inicioWindows: 'Startup programs',
       appsWindows: 'Windows apps',
+      servidoresDns: 'DNS servers',
     },
     grabar: {
       ayuda:

@@ -780,6 +780,9 @@ export const jaExtra: TextosParciales = {
       'disco.sin_registro': 'クリーンアップのログを作成できなかったため、何も削除していません。',
       'apps.sin_confirmar': '続行する前に、ダイアログでアンインストールを確認してください。',
       'apps.id_invalido': 'そのアプリはアンインストールできるアプリの一覧にありません。',
+      'dns.sin_confirmar': '続ける前に、ダイアログで DNS の変更を確認してください。',
+      'dns.id_invalido': 'そのネットワーク接続は無効です。',
+      'dns.proveedor_invalido': 'その DNS プロバイダーは利用できません。',
       'editor.sin_confirmar': '続行する前に保存を確認してください。',
       'editor.confirmacion_reforzada':
         'このファイルはシークレットを含んでいるか、実データを持つサイトのものです。追加の確認を行って保存してください。',
@@ -3141,6 +3144,7 @@ export const jaExtra: TextosParciales = {
       optimizarWindows: '設定',
       inicioWindows: 'スタートアップ',
       appsWindows: 'Windows アプリ',
+      servidoresDns: 'DNS サーバー',
     },
     grabar: {
       ayuda:

@@ -612,6 +612,8 @@ import type {
   ResultadoCategoriaLimpieza,
   AppOfrecida,
   ResultadoDesinstalar,
+  ListadoDns,
+  ResultadoDnsSistema,
   OpcionesAbrirArchivo,
   OpcionesGuardarArchivo,
   ResultadoAbrirArchivo,
@@ -1280,6 +1282,8 @@ export type {
   ResultadoCategoriaLimpieza,
   AppOfrecida,
   ResultadoDesinstalar,
+  ListadoDns,
+  ResultadoDnsSistema,
   ArchivoEditor,
   RiesgoEditor,
   HuellaArchivo,
@@ -4455,6 +4459,28 @@ export interface ApiEntorno {
      */
     abrirTienda(id: string): Promise<void>;
   };
+  dnsSistema: {
+    /**
+     * Proveedores DNS fijos (Cloudflare, Google, Quad9 y «automático/DHCP») e interfaces de red
+     * físicas y activas, con su DNS actual (solo lee). El renderer nunca manda una IP: solo un id de
+     * proveedor y los GUID de las interfaces. En el entorno aislado lista igual.
+     */
+    listar(): Promise<ListadoDns>;
+    /**
+     * Fija un proveedor DNS en las interfaces elegidas (por GUID, máx. 16). `confirmado` debe ser
+     * `true`, pero el cambio lo autoriza un diálogo NATIVO (fail-closed) y eleva (un UAC). Antes de
+     * tocar nada guarda el estado previo. En el entorno aislado no cambia nada.
+     */
+    aplicar(
+      proveedor: string,
+      interfaces: string[],
+      confirmado: true,
+    ): Promise<ResultadoDnsSistema>;
+    /** Restaura el DNS previo guardado (lo que había antes del último cambio); eleva (un UAC). */
+    deshacer(): Promise<ResultadoDnsSistema>;
+    /** `true` si hay un estado previo de DNS que se puede deshacer. */
+    hayEstado(): Promise<boolean>;
+  };
   editorCodigo: {
     /** Diálogo nativo para elegir el archivo del editor: solo esa ruta se puede abrir y guardar. */
     elegir(): Promise<string | null>;
@@ -6308,6 +6334,10 @@ export const RUTAS_IPC = [
   'appsWindows.listar',
   'appsWindows.desinstalar',
   'appsWindows.abrirTienda',
+  'dnsSistema.listar',
+  'dnsSistema.aplicar',
+  'dnsSistema.deshacer',
+  'dnsSistema.hayEstado',
   'editorCodigo.elegir',
   'editorCodigo.abrir',
   'editorCodigo.guardar',

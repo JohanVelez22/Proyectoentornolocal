@@ -3298,6 +3298,7 @@ export const zh: TextosParciales = {
       optimizarWindows: r29Zh.ficha,
       inicioWindows: r29Zh.fichaInicio,
       appsWindows: r29Zh.fichaApps,
+      servidoresDns: r29Zh.fichaServidoresDns,
       cripto: {
         nombre: '加密工具',
         descripcion: '哈希、Base64、URL、UUID、密码与 JWT。',

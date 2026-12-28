@@ -791,6 +791,9 @@ export const nlExtra: TextosParciales = {
       'disco.sin_registro': 'Het opruimlogboek kon niet worden aangemaakt; er is niets verwijderd.',
       'apps.sin_confirmar': 'Bevestig het verwijderen in het dialoogvenster voordat u doorgaat.',
       'apps.id_invalido': 'Die app staat niet in de lijst met apps die verwijderd kunnen worden.',
+      'dns.sin_confirmar': 'Bevestig de DNS-wijziging in het dialoogvenster voordat u doorgaat.',
+      'dns.id_invalido': 'Die netwerkverbinding is niet geldig.',
+      'dns.proveedor_invalido': 'Die DNS-aanbieder is niet beschikbaar.',
       'editor.sin_confirmar': 'Bevestig het opslaan voordat u doorgaat.',
       'editor.confirmacion_reforzada':
         'Dit bestand lijkt geheimen te bevatten of bij een site met echte gegevens te horen: bevestig met de extra controle om het op te slaan.',
@@ -3202,6 +3205,7 @@ export const nlExtra: TextosParciales = {
       optimizarWindows: 'Instellingen',
       inicioWindows: 'Opstartprogramma’s',
       appsWindows: 'Windows-apps',
+      servidoresDns: 'DNS-servers',
     },
     grabar: {
       ayuda:

@@ -242,8 +242,44 @@ export const r29Ko: TextosR29 = {
     nombre: 'Windows 앱',
     descripcion: '사용하지 않는 Store 앱(예: Copilot)을 계정에서 제거합니다.',
   },
+  servidoresDns: {
+    titulo: 'DNS 서버',
+    intro:
+      '컴퓨터의 DNS 서버를 잘 알려진 것(Cloudflare, Google, Quad9)으로 바꾸거나 자동으로 둡니다. 제공자와 적용할 네트워크 연결을 고르세요. 「실행 취소」로 되돌릴 수 있습니다.',
+    guiaTitulo: '작동 방식과 건드리지 않는 것',
+    guia1: 'DNS 제공자를 고르고 사용할 네트워크 연결을 체크한 뒤 「적용」을 누르세요.',
+    guia2:
+      'DNS는 인터넷의 주소록과 같아서 이름(example.com)을 주소로 바꿉니다. 바꾸면 탐색이 더 빨라지거나 더 사생활이 보호될 수 있습니다.',
+    guia3:
+      '잘 알려진 제공자와 그 고정 주소만 제공합니다. 주소를 직접 입력하지 않습니다. 실제로 활성화된 연결만 표시하며 VPN이나 가상 어댑터는 나오지 않습니다.',
+    guia4:
+      '「자동(DHCP)」은 공유기가 주는 DNS로 되돌립니다. 「실행 취소」는 마지막 변경 직전 상태를 그대로 복원합니다.',
+    guia5:
+      '변경은 Windows 창에서 관리자 권한을 요청합니다. 되돌릴 수 있도록 이전 상태를 먼저 저장합니다.',
+    cargando: '네트워크 연결을 읽는 중…',
+    vacio: '활성화된 물리 네트워크 연결이 없습니다.',
+    proveedor: 'DNS 제공자',
+    interfaces: '네트워크 연결',
+    actual: '현재:',
+    personalizado: '사용자 지정',
+    aplicar: '적용',
+    deshacer: '실행 취소',
+    recargar: '새로 고침',
+    hechoOk: 'DNS 서버를 변경했습니다.',
+    deshechoOk: 'DNS를 이전 상태로 되돌렸습니다.',
+    aislado: '격리 환경에서는 DNS 서버가 읽기 전용입니다.',
+    fallo: '변경을 완료하지 못했습니다.',
+    sinProveedor: 'DNS 제공자를 고르세요.',
+    ningunaSel: '네트워크 연결을 하나 이상 체크하세요.',
+    accesoAConsulta: '도메인의 DNS 조회',
+    accesoDesdeConsulta: '컴퓨터의 DNS 서버 변경',
+  },
   ficha: {
     nombre: 'Windows 최적화',
     descripcion: '“실행 취소”를 지원하는, 되돌릴 수 있는 개인 정보·성능·서비스 설정입니다.',
+  },
+  fichaServidoresDns: {
+    nombre: 'DNS 서버',
+    descripcion: '컴퓨터 DNS를 Cloudflare, Google, Quad9로 바꾸거나 자동으로 둡니다.',
   },
 };

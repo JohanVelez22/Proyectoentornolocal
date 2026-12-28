@@ -122,6 +122,9 @@ const componentes: Record<Clave, Component> = {
     () => import('../componentes/herramientas/InicioWindows.vue'),
   ),
   appsWindows: defineAsyncComponent(() => import('../componentes/herramientas/AppsWindows.vue')),
+  servidoresDns: defineAsyncComponent(
+    () => import('../componentes/herramientas/ServidoresDns.vue'),
+  ),
   cripto: defineAsyncComponent(() => import('../componentes/herramientas/Cripto.vue')),
   markdown: defineAsyncComponent(() => import('../componentes/herramientas/Markdown.vue')),
   entorno: defineAsyncComponent(() => import('../componentes/herramientas/Entorno.vue')),

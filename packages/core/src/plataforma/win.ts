@@ -313,7 +313,14 @@ import {
   scriptLeerInicio,
   scriptListarInicio,
 } from './inicioWin';
-import type { AppxInstalada, EntradaInicio, UbicacionInicio } from './tipos';
+import type {
+  AplicacionDns,
+  AppxInstalada,
+  EntradaInicio,
+  InterfazDns,
+  UbicacionInicio,
+} from './tipos';
+import { interpretarListarDns, scriptAplicarDns, SCRIPT_LISTAR_DNS } from './dnsWin';
 import { permisoAceptado, type MotivoPermiso } from './permisoAdmin';
 
 export const ejecutorPorDefecto: Ejecutor = (cmd, args, opts) =>
@@ -2236,6 +2243,32 @@ export class PlataformaWindows implements PlataformaCompleta {
     } catch {
       return false;
     }
+  }
+
+  async listarDns(): Promise<InterfazDns[]> {
+    try {
+      const r = await this.ejecutar(
+        rutaPowerShell(this.entorno),
+        codificarPowerShell(SCRIPT_LISTAR_DNS),
+        { timeoutMs: 60_000 },
+      );
+      if (r.codigo !== 0) return [];
+      return interpretarListarDns(r.stdout) ?? [];
+    } catch {
+      return [];
+    }
+  }
+
+  async aplicarDns(items: readonly AplicacionDns[]): Promise<ResultadoEscritura> {
+    if (items.length === 0) return { ok: true };
+    const plazo = 120_000;
+    const margen = 15_000;
+    // El script literal (índices e IP ya validados) lleva su propio plazo UTC: un UAC aceptado
+    // tarde no toca nada. Un solo UAC para todo el lote.
+    return this.enColaConPermiso('sistema', () => {
+      const empezo = Date.now();
+      return this.elevarAhora(scriptAplicarDns(items, empezo + plazo - margen), plazo);
+    });
   }
 
   async aPapelera(ruta: string): Promise<boolean> {

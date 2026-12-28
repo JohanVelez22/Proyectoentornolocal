@@ -116,6 +116,7 @@ import { prepararOptimizar } from './optimizarElectron';
 import { prepararInicio } from './inicioElectron';
 import { prepararLimpieza } from './limpiezaElectron';
 import { prepararDesinstalarApps } from './desinstalarAppsElectron';
+import { prepararServidoresDns } from './servidoresDnsElectron';
 import { prepararTransferencias } from './transferenciasElectron';
 import { prepararRecursosRed } from './recursosRedElectron';
 import { prepararDatosReales } from './datosRealesElectron';
@@ -1241,6 +1242,10 @@ if (errorCarpetaDatos !== null) {
       ventana: () => ventana,
     });
     prepararDesinstalarApps(n, {
+      textos: () => textosMain(idioma),
+      ventana: () => ventana,
+    });
+    prepararServidoresDns(n, {
       textos: () => textosMain(idioma),
       ventana: () => ventana,
     });

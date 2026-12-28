@@ -9,6 +9,7 @@ import {
   APPS_DESINSTALABLES,
   CATEGORIAS_LIMPIEZA,
   type CategoriaLimpieza,
+  PROVEEDORES_DNS,
   esTipoScript,
   MAX_ADAPTAR_IA,
   MAX_BYTES_ICONO,
@@ -513,6 +514,28 @@ function idApp(v: unknown): string {
   const id = textoAcotado(v, 1, 80, 'app');
   if (!IDS_APPS.has(id)) throw new ErrorWolf('apps.id_invalido', 'App desconocida.');
   return id;
+}
+
+const IDS_PROVEEDOR_DNS = new Set<string>(PROVEEDORES_DNS.map((p) => p.id));
+
+/** Un id de proveedor DNS de la lista CERRADA (Bloque G): nunca una IP libre del renderer. */
+function proveedorDns(v: unknown): string {
+  const id = textoAcotado(v, 1, 40, 'proveedor');
+  if (!IDS_PROVEEDOR_DNS.has(id)) {
+    throw new ErrorWolf('dns.proveedor_invalido', 'Proveedor DNS desconocido.');
+  }
+  return id;
+}
+
+/**
+ * Ids (GUID) de interfaces de red a las que aplicar DNS (Bloque G): como máximo 16, sin duplicados.
+ * El formato GUID y el que sean interfaces usables lo revalida el núcleo con la enumeración en vivo.
+ */
+function idsInterfacesDns(v: unknown): string[] {
+  const lista = listaTextos(v, 16, 80, 'interfaces');
+  const res: string[] = [];
+  for (const id of lista) if (!res.includes(id)) res.push(id);
+  return res;
 }
 
 /** Lista de textos acotados (p. ej. direcciones CIDR o DNS de un túnel); el núcleo revalida a fondo. */
@@ -5172,6 +5195,16 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'appsWindows.abrirTienda': async (_n, s, id) => {
     await s.abrirTiendaApps?.(idApp(id));
   },
+  // ---- Servidores DNS del sistema (Bloque G): proveedor de lista cerrada; aplicar exige confirmado ----
+  'dnsSistema.listar': (n) => n.listarDnsSistema(),
+  'dnsSistema.aplicar': (n, _s, proveedor, interfaces, confirmacion) =>
+    n.aplicarDnsSistema(
+      proveedorDns(proveedor),
+      idsInterfacesDns(interfaces),
+      confirmado(confirmacion),
+    ),
+  'dnsSistema.deshacer': (n) => n.deshacerDnsSistema(),
+  'dnsSistema.hayEstado': (n) => n.hayEstadoDnsSistema(),
   // ---- Editor de código (D43): la ruta sale de un diálogo; guardar exige confirmado === true ----
   // Su propio diálogo: la ruta queda registrada con el propósito 'editor' (nada más la abre). D44
   // registra así los resultados de Buscar: lo hace este proceso, nunca la ventana.

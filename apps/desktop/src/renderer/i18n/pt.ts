@@ -1223,6 +1223,9 @@ export const pt: Textos = {
       'disco.sin_registro': 'Não foi possível criar o registro da limpeza; nada foi apagado.',
       'apps.sin_confirmar': 'Confirme a desinstalação na caixa de diálogo antes de continuar.',
       'apps.id_invalido': 'Esse aplicativo não está na lista dos que podem ser desinstalados.',
+      'dns.sin_confirmar': 'Confirme a mudança de DNS no diálogo antes de continuar.',
+      'dns.id_invalido': 'Essa conexão de rede não é válida.',
+      'dns.proveedor_invalido': 'Esse provedor de DNS não está disponível.',
       'editor.sin_confirmar': 'Confirme o salvamento antes de continuar.',
       'editor.confirmacion_reforzada':
         'Este arquivo parece guardar segredos ou é de um site com dados reais: confirme com reforço para salvá-lo.',
@@ -6199,6 +6202,7 @@ export const pt: Textos = {
       optimizarWindows: r29Pt.ficha,
       inicioWindows: r29Pt.fichaInicio,
       appsWindows: r29Pt.fichaApps,
+      servidoresDns: r29Pt.fichaServidoresDns,
       cripto: {
         nombre: 'Cripto',
         descripcion: 'Hash, base64, URL, UUID, senhas e JWT.',
@@ -6343,6 +6347,7 @@ export const pt: Textos = {
       optimizarWindows: 'Ajustes',
       inicioWindows: 'Programas de arranque',
       appsWindows: 'Aplicativos do Windows',
+      servidoresDns: 'Servidores DNS',
     },
     grabar: {
       ayuda:

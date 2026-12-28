@@ -824,6 +824,9 @@ export const deExtra: TextosParciales = {
         'Das Bereinigungsprotokoll konnte nicht erstellt werden; es wurde nichts gelöscht.',
       'apps.sin_confirmar': 'Bestätigen Sie die Deinstallation im Dialog, bevor Sie fortfahren.',
       'apps.id_invalido': 'Diese App steht nicht auf der Liste der deinstallierbaren Apps.',
+      'dns.sin_confirmar': 'Bestätigen Sie die DNS-Änderung im Dialog, bevor Sie fortfahren.',
+      'dns.id_invalido': 'Diese Netzwerkverbindung ist ungültig.',
+      'dns.proveedor_invalido': 'Dieser DNS-Anbieter ist nicht verfügbar.',
       'editor.sin_confirmar': 'Bestätigen Sie das Speichern, bevor Sie fortfahren.',
       'editor.confirmacion_reforzada':
         'Diese Datei enthält anscheinend Geheimnisse oder gehört zu einer Site mit echten Daten: Bestätigen Sie mit der zusätzlichen Prüfung, um sie zu speichern.',
@@ -3256,6 +3259,7 @@ export const deExtra: TextosParciales = {
       optimizarWindows: 'Einstellungen',
       inicioWindows: 'Autostart-Programme',
       appsWindows: 'Windows-Apps',
+      servidoresDns: 'DNS-Server',
     },
     grabar: {
       ayuda:

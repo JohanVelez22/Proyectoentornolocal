@@ -261,6 +261,39 @@ export const r29Fr: TextosR29 = {
     descripcion:
       'Désinstallez de votre compte des applications du Store inutilisées, comme Copilot.',
   },
+  servidoresDns: {
+    titulo: 'Serveurs DNS',
+    intro:
+      'Changez le serveur DNS de votre ordinateur pour un serveur connu (Cloudflare, Google ou Quad9), ou laissez-le en automatique. Choisissez un fournisseur et les connexions réseau concernées. Vous pouvez revenir en arrière avec « Annuler ».',
+    guiaTitulo: 'Comment ça marche et ce que ça ne touche pas',
+    guia1:
+      'Choisissez un fournisseur DNS et cochez les connexions réseau voulues, puis appuyez sur « Appliquer ».',
+    guia2:
+      'Le DNS est comme le « carnet d’adresses » d’internet : il traduit les noms (exemple.com) en adresses. Le changer peut rendre la navigation plus rapide ou plus privée.',
+    guia3:
+      'Seuls des fournisseurs connus et leurs adresses fixes sont proposés : vous ne saisissez jamais d’adresse à la main. Seules les connexions réelles et actives apparaissent, jamais un VPN ni un adaptateur virtuel.',
+    guia4:
+      '« Automatique (DHCP) » rend le DNS fourni par votre box. « Annuler » restaure exactement ce qui existait avant le dernier changement.',
+    guia5:
+      'Le changement demande une autorisation d’administrateur dans une fenêtre Windows. L’état précédent est enregistré d’abord, pour pouvoir l’annuler.',
+    cargando: 'Lecture des connexions réseau…',
+    vacio: 'Il n’y a aucune connexion réseau physique active.',
+    proveedor: 'Fournisseur DNS',
+    interfaces: 'Connexions réseau',
+    actual: 'Actuel :',
+    personalizado: 'personnalisé',
+    aplicar: 'Appliquer',
+    deshacer: 'Annuler',
+    recargar: 'Actualiser',
+    hechoOk: 'Serveur DNS changé.',
+    deshechoOk: 'DNS rétabli à l’état précédent.',
+    aislado: 'Dans l’environnement isolé, les serveurs DNS sont en lecture seule.',
+    fallo: 'Le changement n’a pas pu aboutir.',
+    sinProveedor: 'Choisissez un fournisseur DNS.',
+    ningunaSel: 'Cochez au moins une connexion réseau.',
+    accesoAConsulta: 'Consulter le DNS d’un domaine',
+    accesoDesdeConsulta: 'Changer les serveurs DNS de l’ordinateur',
+  },
   ficha: {
     nombre: 'Optimiser Windows',
     descripcion:
@@ -269,5 +302,10 @@ export const r29Fr: TextosR29 = {
   fichaInicio: {
     nombre: 'Programmes au démarrage',
     descripcion: 'Désactivez ce qui démarre avec Windows sur votre compte, de façon réversible.',
+  },
+  fichaServidoresDns: {
+    nombre: 'Serveurs DNS',
+    descripcion:
+      'Changez le DNS de l’ordinateur pour Cloudflare, Google ou Quad9, ou laissez-le automatique.',
   },
 };

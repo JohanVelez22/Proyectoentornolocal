@@ -66,6 +66,8 @@ import type {
   AtributosArchivo,
   UnidadDisco,
   AppxInstalada,
+  AplicacionDns,
+  InterfazDns,
 } from './tipos';
 import type { EdicionWindows } from './edicionWin';
 import type { ProteccionSistema } from './proteccionSistemaWin';
@@ -1022,6 +1024,37 @@ export class PlataformaFalsa implements PlataformaCompleta {
     if (!this.puedeDesinstalarAppx) return false;
     this.appxInstaladas = this.appxInstaladas.filter((a) => a.nombreCompleto !== nombreCompleto);
     return true;
+  }
+
+  // ---- Servidores DNS (Bloque G): todo simulado, no toca la red del equipo ----
+
+  /** Interfaces físicas que ve `listarDns`. */
+  interfacesDnsFalsas: InterfazDns[] = [];
+  /** Resultado forzado de `aplicarDns` (por defecto, bien; `uacCancelado` lo cancela). */
+  resultadoDns: ResultadoEscritura | null = null;
+  /** Cada lote que llegó a `aplicarDns` (para afirmar qué índices e IP se aplicaron). */
+  readonly dnsAplicados: AplicacionDns[][] = [];
+
+  async listarDns(): Promise<InterfazDns[]> {
+    return this.interfacesDnsFalsas.map((i) => ({
+      ...i,
+      dnsIPv4: [...i.dnsIPv4],
+      dnsIPv6: [...i.dnsIPv6],
+    }));
+  }
+
+  async aplicarDns(items: readonly AplicacionDns[]): Promise<ResultadoEscritura> {
+    this.dnsAplicados.push(items.map((it) => ({ indice: it.indice, ips: [...it.ips] })));
+    if (this.uacCancelado) return { ok: false, motivo: 'cancelado' };
+    if (this.resultadoDns) return this.resultadoDns;
+    // Como el script real: cambia la interfaz por índice si sigue existiendo (si no, la salta).
+    for (const it of items) {
+      const i = this.interfacesDnsFalsas.find((f) => f.indice === it.indice);
+      if (!i) continue;
+      i.dnsIPv4 = it.ips.filter((p) => p.includes('.') && !p.includes(':'));
+      i.dnsIPv6 = it.ips.filter((p) => p.includes(':'));
+    }
+    return { ok: true };
   }
 
   // ---- Mi red (D53): todo simulado, no toca ninguna red ni ningún recurso del equipo ----

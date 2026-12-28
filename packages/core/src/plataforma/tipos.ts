@@ -632,6 +632,20 @@ export interface CapacidadesPlataforma {
    */
   desinstalarAppx(nombreCompleto: string): Promise<boolean>;
   /**
+   * Interfaces de red FÍSICAS (`Get-NetAdapter -Physical`) con su estado (arriba), su GUID estable,
+   * su índice y los servidores DNS configurados por familia (IPv4/IPv6). Solo lee; no eleva. `[]`
+   * si no se pudo consultar. El filtro de interfaces usables (arriba, no VPN) lo hace el núcleo (Bloque G).
+   */
+  listarDns(): Promise<InterfazDns[]>;
+  /**
+   * Fija los servidores DNS de cada interfaz pedida (por índice), con elevación (UN solo UAC).
+   * `ips` vacío restaura el automático (DHCP). SOLO la llama quien ya recibió la confirmación firme
+   * de la persona. Los índices son enteros validados y las IP vienen de la lista CERRADA de
+   * proveedores o del estado previo revalidado: nunca texto de la ventana. Trae un plazo: un UAC
+   * contestado tarde no hace nada. Si el UAC se cancela o vence, lo dice (Bloque G).
+   */
+  aplicarDns(items: readonly AplicacionDns[]): Promise<ResultadoEscritura>;
+  /**
    * Carpetas y recursos que ESTE equipo comparte en la red (D53, «Mi red»), con las
    * administrativas marcadas. Solo consulta; `null` si no se pudo leer.
    */
@@ -704,6 +718,40 @@ export interface AppxInstalada {
   noQuitable: boolean;
   /** `SignatureKind === 'System'`: parte de Windows. Nunca se ofrece. */
   firmaSistema: boolean;
+}
+
+/**
+ * Una interfaz de red física tal y como la lee `listarDns` (Bloque G). `guid` es el identificador
+ * estable (el índice puede cambiar, por eso se revalida al aplicar). `dnsIPv4`/`dnsIPv6` vacíos
+ * significan «automático (DHCP)» en esa familia.
+ */
+export interface InterfazDns {
+  /** `InterfaceIndex`: cambia entre arranques; se revalida contra la enumeración en vivo al aplicar. */
+  indice: number;
+  /** `InterfaceGuid`: identificador estable con el que el renderer elige la interfaz. */
+  guid: string;
+  /** `InterfaceAlias`, p. ej. «Ethernet» o «Wi-Fi». */
+  nombre: string;
+  /** `InterfaceDescription` (modelo del adaptador); sirve para detectar VPN por nombre. */
+  descripcion: string;
+  /** `Status === 'Up'`: solo se ofrecen las que están activas. */
+  arriba: boolean;
+  /** Siempre `true`: `Get-NetAdapter -Physical` ya excluye las virtuales. */
+  fisica: boolean;
+  /** VPN/túnel detectado por nombre o descripción: nunca se ofrece. */
+  tunel: boolean;
+  /** Servidores DNS IPv4 configurados (vacío = automático/DHCP). */
+  dnsIPv4: string[];
+  /** Servidores DNS IPv6 configurados (vacío = automático/DHCP). */
+  dnsIPv6: string[];
+}
+
+/** Una interfaz a la que aplicar DNS (Bloque G): con `ips` vacío se restaura el automático (DHCP). */
+export interface AplicacionDns {
+  /** `InterfaceIndex` validado como entero. */
+  indice: number;
+  /** Servidores a fijar (de la lista cerrada o del estado previo revalidado); vacío = DHCP. */
+  ips: readonly string[];
 }
 
 export interface RutasCategoriaLimpieza {

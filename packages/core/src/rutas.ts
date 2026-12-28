@@ -551,6 +551,10 @@ export class Rutas {
   inicioEstado(): string {
     return path.join(this.optimizacionDir(), 'inicio.json');
   }
+  /** Estado previo de los servidores DNS por interfaz, para «Deshacer» (DATO; se revalida). */
+  dnsEstado(): string {
+    return path.join(this.optimizacionDir(), 'dns.json');
+  }
   phpIni(version: string): string {
     return path.join(this.base, 'etc', 'php', version, 'php.ini');
   }

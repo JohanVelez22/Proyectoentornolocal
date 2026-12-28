@@ -257,8 +257,45 @@ export const r29It: TextosR29 = {
     nombre: 'App di Windows',
     descripcion: 'Disinstalli dal suo account le app dello Store che non usa, come Copilot.',
   },
+  servidoresDns: {
+    titulo: 'Server DNS',
+    intro:
+      'Cambi il server DNS del computer con uno noto (Cloudflare, Google o Quad9), o lo lasci automatico. Scelga un fornitore e le connessioni di rete a cui applicarlo. Può tornare indietro con «Annulla».',
+    guiaTitulo: 'Come funziona e cosa NON tocca',
+    guia1:
+      'Scelga un fornitore DNS e spunti le connessioni di rete dove usarlo, poi prema «Applica».',
+    guia2:
+      'Il DNS è come la «rubrica» di internet: traduce i nomi (esempio.com) in indirizzi. Cambiarlo può rendere la navigazione più veloce o più privata.',
+    guia3:
+      'Si offrono solo fornitori noti e i loro indirizzi fissi: non digita mai un indirizzo a mano. Compaiono solo connessioni reali e attive, mai una VPN o una scheda virtuale.',
+    guia4:
+      '«Automatico (DHCP)» ripristina il DNS dato dal router. «Annulla» ripristina esattamente ciò che c’era prima dell’ultimo cambio.',
+    guia5:
+      'Il cambio chiede il permesso di amministratore in una finestra di Windows. Lo stato precedente viene salvato prima, per poterlo annullare.',
+    cargando: 'Lettura delle connessioni di rete…',
+    vacio: 'Non ci sono connessioni di rete fisiche attive.',
+    proveedor: 'Fornitore DNS',
+    interfaces: 'Connessioni di rete',
+    actual: 'Attuale:',
+    personalizado: 'personalizzato',
+    aplicar: 'Applica',
+    deshacer: 'Annulla',
+    recargar: 'Aggiorna',
+    hechoOk: 'Server DNS cambiato.',
+    deshechoOk: 'DNS ripristinato allo stato precedente.',
+    aislado: 'Nell’ambiente isolato, i server DNS sono di sola lettura.',
+    fallo: 'Non è stato possibile completare il cambio.',
+    sinProveedor: 'Scelga un fornitore DNS.',
+    ningunaSel: 'Spunti almeno una connessione di rete.',
+    accesoAConsulta: 'Consultare il DNS di un dominio',
+    accesoDesdeConsulta: 'Cambiare i server DNS del computer',
+  },
   ficha: {
     nombre: 'Ottimizza Windows',
     descripcion: 'Impostazioni reversibili di privacy, prestazioni e servizi, con «Annulla».',
+  },
+  fichaServidoresDns: {
+    nombre: 'Server DNS',
+    descripcion: 'Cambi il DNS del computer con Cloudflare, Google o Quad9, o lo lasci automatico.',
   },
 };

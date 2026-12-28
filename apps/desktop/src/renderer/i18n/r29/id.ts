@@ -258,9 +258,46 @@ export const r29Id: TextosR29 = {
     nombre: 'Aplikasi Windows',
     descripcion: 'Hapus aplikasi Store yang tidak Anda gunakan dari akun Anda, seperti Copilot.',
   },
+  servidoresDns: {
+    titulo: 'Server DNS',
+    intro:
+      'Ganti server DNS komputer Anda ke yang terkenal (Cloudflare, Google, atau Quad9), atau biarkan otomatis. Pilih penyedia dan koneksi jaringan yang akan diterapkan. Anda bisa kembali dengan «Urungkan».',
+    guiaTitulo: 'Cara kerjanya dan apa yang tidak disentuh',
+    guia1:
+      'Pilih penyedia DNS dan centang koneksi jaringan yang diinginkan, lalu tekan «Terapkan».',
+    guia2:
+      'DNS seperti buku alamat internet: mengubah nama (contoh.com) menjadi alamat. Menggantinya bisa membuat penjelajahan lebih cepat atau lebih privat.',
+    guia3:
+      'Hanya penyedia terkenal dan alamat tetapnya yang ditawarkan: Anda tidak pernah mengetik alamat secara manual. Hanya koneksi nyata dan aktif yang tampil, bukan VPN atau adapter virtual.',
+    guia4:
+      '«Otomatis (DHCP)» mengembalikan DNS dari router Anda. «Urungkan» memulihkan persis keadaan sebelum perubahan terakhir.',
+    guia5:
+      'Perubahan meminta izin administrator di jendela Windows. Keadaan sebelumnya disimpan dulu agar bisa diurungkan.',
+    cargando: 'Membaca koneksi jaringan…',
+    vacio: 'Tidak ada koneksi jaringan fisik yang aktif.',
+    proveedor: 'Penyedia DNS',
+    interfaces: 'Koneksi jaringan',
+    actual: 'Saat ini:',
+    personalizado: 'khusus',
+    aplicar: 'Terapkan',
+    deshacer: 'Urungkan',
+    recargar: 'Segarkan',
+    hechoOk: 'Server DNS diganti.',
+    deshechoOk: 'DNS dipulihkan ke keadaan sebelumnya.',
+    aislado: 'Di lingkungan terisolasi, server DNS hanya-baca.',
+    fallo: 'Perubahan tidak dapat diselesaikan.',
+    sinProveedor: 'Pilih penyedia DNS.',
+    ningunaSel: 'Centang setidaknya satu koneksi jaringan.',
+    accesoAConsulta: 'Lihat DNS sebuah domain',
+    accesoDesdeConsulta: 'Ganti server DNS komputer',
+  },
   ficha: {
     nombre: 'Optimalkan Windows',
     descripcion:
       'Pengaturan privasi, performa, dan layanan yang dapat dikembalikan, dengan “Urungkan”.',
+  },
+  fichaServidoresDns: {
+    nombre: 'Server DNS',
+    descripcion: 'Ganti DNS komputer ke Cloudflare, Google, atau Quad9, atau biarkan otomatis.',
   },
 };

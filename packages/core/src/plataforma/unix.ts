@@ -98,6 +98,7 @@ import type {
   TerminalDisponible,
   UnidadDisco,
   AppxInstalada,
+  InterfazDns,
 } from './tipos';
 import { permisoAceptado, type MotivoPermiso } from './permisoAdmin';
 import { ENTORNO_REAL, type EntornoVirtualizado } from './virtualizacionWin';
@@ -921,6 +922,14 @@ export abstract class PlataformaUnix implements PlataformaCompleta {
 
   async desinstalarAppx(): Promise<boolean> {
     return false;
+  }
+
+  async listarDns(): Promise<InterfazDns[]> {
+    return [];
+  }
+
+  async aplicarDns(): Promise<ResultadoEscritura> {
+    return { ok: false, motivo: 'error', detalle: 'Solo Windows.' };
   }
 
   // ---- Navegadores y limpieza ----

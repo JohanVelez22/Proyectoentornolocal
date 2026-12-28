@@ -136,6 +136,7 @@ async function cuerposElevados(): Promise<Record<string, string>> {
     ruta: 'C:\\Datos\\bin\\php\\8.4\\php-cgi.exe',
     creadoExacto: '134403994551408927',
   });
+  await p.aplicarDns([{ indice: 5, ips: ['1.1.1.1', '2606:4700:4700::1111'] }]);
   capturados.forEach((c, i) => {
     cuerpos[`comando elevado de win.ts #${i + 1}`] = c;
   });
@@ -187,6 +188,7 @@ describe('I3: ningún script elevado compila ni carga código de disco', () => {
       ['instalarMsiElevado (PowerShell 7 sin winget)', 'MSI de PowerShell 7'],
       ['pathSistema (escribir el PATH del sistema)', 'PATH del sistema'],
       ['finalizarProcesoElevado (P6b)', 'finalizar un proceso de WolfCore Dev (P6b)'],
+      ['aplicarDns (servidores DNS, G)', 'comando elevado de win.ts #5'],
       ['wireguardActivar', 'activar túnel de WireGuard'],
       ['wireguardDesactivar', 'desactivar túnel de WireGuard'],
       ['wireguardInstalar', 'instalar WireGuard verificado'],

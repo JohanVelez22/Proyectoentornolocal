@@ -500,6 +500,30 @@ describe('registrarIpc', () => {
     expect(abrir).toHaveBeenLastCalledWith('mi-app', true, H, true, true);
   });
 
+  it('Bloque G: dnsSistema.aplicar valida el proveedor cerrado y el tope de interfaces', async () => {
+    const { ipcMain, canales } = ipcFalso();
+    const { nucleo, crudo } = nucleoFalso();
+    const aplicar = vi.fn(async () => ({ aplicadas: 1, aislado: false, denegado: false }));
+    Object.assign(crudo, { aplicarDnsSistema: aplicar });
+    registrarIpc(nucleo, ipcMain, ventanaFalsa().ventana, sistema);
+    const llamar = (...a: unknown[]) => canales.get('entorno:dnsSistema.aplicar')!({}, ...a);
+    const GUID = '{11111111-1111-1111-1111-111111111111}';
+    // Proveedor fuera de la lista cerrada, o una IP escrita a mano: rechazado antes del núcleo.
+    for (const prov of ['noexiste', '8.8.8.8', '']) {
+      expect(await llamar(prov, [GUID], true), prov).toMatchObject({ ok: false });
+    }
+    // Más de 16 interfaces: rechazado.
+    const muchas = Array.from({ length: 17 }, () => GUID);
+    expect(await llamar('cloudflare', muchas, true)).toMatchObject({ ok: false });
+    expect(aplicar).not.toHaveBeenCalled();
+    // Llamada válida: llega al núcleo con el proveedor y el GUID, confirmado normalizado a booleano.
+    expect(await llamar('cloudflare', [GUID], true)).toEqual({
+      ok: true,
+      valor: { aplicadas: 1, aislado: false, denegado: false },
+    });
+    expect(aplicar).toHaveBeenCalledWith('cloudflare', [GUID], true);
+  });
+
   it('solo registra los canales de la lista blanca', () => {
     const { ipcMain, canales } = ipcFalso();
     registrarIpc(nucleoFalso().nucleo, ipcMain, ventanaFalsa().ventana, sistema);
@@ -1609,6 +1633,10 @@ describe('registrarIpc', () => {
         'appsWindows.listar',
         'appsWindows.desinstalar',
         'appsWindows.abrirTienda',
+        'dnsSistema.listar',
+        'dnsSistema.aplicar',
+        'dnsSistema.deshacer',
+        'dnsSistema.hayEstado',
         'editorCodigo.elegir',
         'editorCodigo.abrir',
         'editorCodigo.guardar',

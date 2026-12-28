@@ -627,6 +627,9 @@ export const zhExtra: TextosParciales = {
       'disco.sin_registro': '无法创建清理日志：未删除任何内容。',
       'apps.sin_confirmar': '请在对话框中确认卸载后再继续。',
       'apps.id_invalido': '该应用不在可卸载的应用列表中。',
+      'dns.sin_confirmar': '继续前请在对话框中确认更改 DNS。',
+      'dns.id_invalido': '该网络连接无效。',
+      'dns.proveedor_invalido': '该 DNS 服务商不可用。',
       'editor.sin_confirmar': '请先确认保存，然后再继续。',
       'editor.confirmacion_reforzada':
         '该文件似乎包含机密，或属于含真实数据的站点：请通过额外确认才能保存。',
@@ -2809,6 +2812,7 @@ export const zhExtra: TextosParciales = {
       optimizarWindows: '设置',
       inicioWindows: '启动项',
       appsWindows: 'Windows 应用',
+      servidoresDns: 'DNS 服务器',
     },
     grabar: {
       ayuda:

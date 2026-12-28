@@ -30,7 +30,7 @@ export const PESTANAS_TARJETA = {
   sql: ['sql', 'datosPrueba'],
   texto: ['texto', 'lineasTexto', 'entidadesHtml', 'basesNumericas', 'listaComas', 'nit'],
   // P8 D3: «Optimizar Windows» (ajustes) y el gestor de «Programas de inicio», en una tarjeta.
-  optimizarWindows: ['optimizarWindows', 'inicioWindows', 'appsWindows'],
+  optimizarWindows: ['optimizarWindows', 'inicioWindows', 'appsWindows', 'servidoresDns'],
 } as const;
 export type TarjetaConPestanas = keyof typeof PESTANAS_TARJETA;
 
@@ -192,6 +192,8 @@ export const CLAVES_TECNICAS: Readonly<Record<string, string>> = {
     'inicio startup arranque arrancar autostart autoarranque autorun msconfig taskmgr administrador de tareas programas deshabilitar habilitar boot login',
   appsWindows:
     'aplicaciones apps desinstalar quitar borrar eliminar uninstall remove bloatware debloat copilot clipchamp bing noticias tiempo teams groove outlook store tienda appx paquetes microsoft',
+  servidoresDns:
+    'dns servidor servidores resolver resolucion cloudflare 1.1.1.1 google 8.8.8.8 quad9 9.9.9.9 cambiar red internet navegacion interfaz interfaces adaptador ethernet wifi dhcp automatico deshacer',
   windowsSandbox:
     'sandbox wsb vm maquina virtual desechable aislado qemu kvm boxes virtualbox utm parallels vmware',
   cron: 'crontab cronjob laravel schedule scheduler',

@@ -68,6 +68,7 @@ vi.mock('../src/renderer/componentes/herramientas/EdicionWindows.vue', doble('Ed
 vi.mock('../src/renderer/componentes/herramientas/OptimizarWindows.vue', doble('OptimizarWindows'));
 vi.mock('../src/renderer/componentes/herramientas/InicioWindows.vue', doble('InicioWindows'));
 vi.mock('../src/renderer/componentes/herramientas/AppsWindows.vue', doble('AppsWindows'));
+vi.mock('../src/renderer/componentes/herramientas/ServidoresDns.vue', doble('ServidoresDns'));
 vi.mock('../src/renderer/componentes/herramientas/EditorCodigo.vue', doble('EditorCodigo'));
 vi.mock('../src/renderer/componentes/herramientas/Entorno.vue', doble('Entorno'));
 vi.mock('../src/renderer/componentes/herramientas/Github.vue', doble('Github'));

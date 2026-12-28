@@ -259,9 +259,47 @@ export const r29Nl: TextosR29 = {
     nombre: 'Windows-apps',
     descripcion: 'Verwijder ongebruikte Store-apps uit uw account, zoals Copilot.',
   },
+  servidoresDns: {
+    titulo: 'DNS-servers',
+    intro:
+      'Zet de DNS-server van uw computer op een bekende (Cloudflare, Google of Quad9), of laat hem automatisch. Kies een aanbieder en de netwerkverbindingen waarvoor. U kunt terug met «Ongedaan maken».',
+    guiaTitulo: 'Hoe het werkt en wat het niet aanraakt',
+    guia1:
+      'Kies een DNS-aanbieder en vink de netwerkverbindingen aan die u wilt, druk dan op «Toepassen».',
+    guia2:
+      'DNS is als het adresboek van internet: het vertaalt namen (voorbeeld.com) naar adressen. Wijzigen kan surfen sneller of privater maken.',
+    guia3:
+      'Alleen bekende aanbieders en hun vaste adressen worden aangeboden: u typt nooit zelf een adres. Alleen echte, actieve verbindingen worden getoond, nooit een VPN of virtuele adapter.',
+    guia4:
+      '«Automatisch (DHCP)» geeft de DNS van uw router terug. «Ongedaan maken» herstelt precies wat er voor de laatste wijziging was.',
+    guia5:
+      'De wijziging vraagt om beheerdersrechten in een Windows-venster. De vorige toestand wordt eerst opgeslagen, zodat het ongedaan kan.',
+    cargando: 'Netwerkverbindingen worden gelezen…',
+    vacio: 'Er zijn geen actieve fysieke netwerkverbindingen.',
+    proveedor: 'DNS-aanbieder',
+    interfaces: 'Netwerkverbindingen',
+    actual: 'Nu:',
+    personalizado: 'aangepast',
+    aplicar: 'Toepassen',
+    deshacer: 'Ongedaan maken',
+    recargar: 'Vernieuwen',
+    hechoOk: 'DNS-server gewijzigd.',
+    deshechoOk: 'DNS hersteld naar de vorige toestand.',
+    aislado: 'In de geïsoleerde omgeving zijn DNS-servers alleen-lezen.',
+    fallo: 'De wijziging kon niet worden voltooid.',
+    sinProveedor: 'Kies een DNS-aanbieder.',
+    ningunaSel: 'Vink minstens één netwerkverbinding aan.',
+    accesoAConsulta: 'DNS van een domein opzoeken',
+    accesoDesdeConsulta: 'DNS-servers van de computer wijzigen',
+  },
   ficha: {
     nombre: 'Windows optimaliseren',
     descripcion:
       'Omkeerbare instellingen voor privacy, prestaties en services, met “Ongedaan maken”.',
+  },
+  fichaServidoresDns: {
+    nombre: 'DNS-servers',
+    descripcion:
+      'Zet de DNS van de computer op Cloudflare, Google of Quad9, of laat hem automatisch.',
   },
 };

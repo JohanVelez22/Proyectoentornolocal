@@ -745,6 +745,9 @@ export const koExtra: TextosParciales = {
       'disco.sin_registro': '정리 로그를 만들 수 없어 아무것도 삭제하지 않았습니다.',
       'apps.sin_confirmar': '계속하기 전에 대화 상자에서 제거를 확인하세요.',
       'apps.id_invalido': '해당 앱은 제거할 수 있는 앱 목록에 없습니다.',
+      'dns.sin_confirmar': '계속하기 전에 대화 상자에서 DNS 변경을 확인하세요.',
+      'dns.id_invalido': '해당 네트워크 연결이 올바르지 않습니다.',
+      'dns.proveedor_invalido': '해당 DNS 제공자를 사용할 수 없습니다.',
       'editor.sin_confirmar': '계속하기 전에 저장을 확인하십시오.',
       'editor.confirmacion_reforzada':
         '이 파일에는 비밀이 있거나 실제 데이터가 있는 사이트에 속하는 것으로 보입니다. 저장하려면 추가 확인을 진행하십시오.',
@@ -3046,6 +3049,7 @@ export const koExtra: TextosParciales = {
       optimizarWindows: '설정',
       inicioWindows: '시작 프로그램',
       appsWindows: 'Windows 앱',
+      servidoresDns: 'DNS 서버',
     },
     grabar: {
       ayuda:

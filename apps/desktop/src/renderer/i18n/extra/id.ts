@@ -758,6 +758,9 @@ export const idExtra: TextosParciales = {
       'disco.sin_registro': 'Log pembersihan tidak dapat dibuat; tidak ada yang dihapus.',
       'apps.sin_confirmar': 'Konfirmasikan penghapusan di dialog sebelum melanjutkan.',
       'apps.id_invalido': 'Aplikasi itu tidak ada dalam daftar yang bisa dihapus.',
+      'dns.sin_confirmar': 'Konfirmasi perubahan DNS di dialog sebelum melanjutkan.',
+      'dns.id_invalido': 'Koneksi jaringan itu tidak valid.',
+      'dns.proveedor_invalido': 'Penyedia DNS itu tidak tersedia.',
       'editor.sin_confirmar': 'Konfirmasikan penyimpanan sebelum melanjutkan.',
       'editor.confirmacion_reforzada':
         'Berkas ini tampaknya berisi rahasia atau milik situs dengan data nyata: konfirmasikan dengan pemeriksaan tambahan untuk menyimpannya.',
@@ -3103,6 +3106,7 @@ export const idExtra: TextosParciales = {
       optimizarWindows: 'Pengaturan',
       inicioWindows: 'Program saat mulai',
       appsWindows: 'Aplikasi Windows',
+      servidoresDns: 'Server DNS',
     },
     grabar: {
       ayuda:

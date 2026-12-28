@@ -3515,6 +3515,7 @@ export const hi: TextosParciales = {
       optimizarWindows: r29Hi.ficha,
       inicioWindows: r29Hi.fichaInicio,
       appsWindows: r29Hi.fichaApps,
+      servidoresDns: r29Hi.fichaServidoresDns,
       cripto: {
         nombre: 'क्रिप्टो',
         descripcion: 'हैश, base64, URL, UUID, पासवर्ड और JWT।',

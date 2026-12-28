@@ -257,6 +257,39 @@ export const r29De: TextosR29 = {
     nombre: 'Windows-Apps',
     descripcion: 'Deinstallieren Sie ungenutzte Store-Apps aus Ihrem Konto, etwa Copilot.',
   },
+  servidoresDns: {
+    titulo: 'DNS-Server',
+    intro:
+      'Stellen Sie den DNS-Server Ihres Computers auf einen bekannten um (Cloudflare, Google oder Quad9) oder lassen Sie ihn automatisch. Wählen Sie einen Anbieter und die Netzwerkverbindungen dafür. Mit «Rückgängig» kehren Sie zurück.',
+    guiaTitulo: 'So funktioniert es und was es nicht anfasst',
+    guia1:
+      'Wählen Sie einen DNS-Anbieter und haken Sie die gewünschten Netzwerkverbindungen an, dann «Anwenden».',
+    guia2:
+      'DNS ist wie das Adressbuch des Internets: Es übersetzt Namen (beispiel.com) in Adressen. Ein Wechsel kann das Surfen schneller oder privater machen.',
+    guia3:
+      'Es werden nur bekannte Anbieter und ihre festen Adressen angeboten: Sie geben nie eine Adresse von Hand ein. Es erscheinen nur echte, aktive Verbindungen, nie ein VPN oder virtueller Adapter.',
+    guia4:
+      '«Automatisch (DHCP)» gibt den DNS Ihres Routers zurück. «Rückgängig» stellt genau das wieder her, was vor der letzten Änderung da war.',
+    guia5:
+      'Die Änderung verlangt in einem Windows-Fenster Administratorrechte. Der vorherige Zustand wird zuerst gespeichert, damit er rückgängig gemacht werden kann.',
+    cargando: 'Netzwerkverbindungen werden gelesen…',
+    vacio: 'Es gibt keine aktiven physischen Netzwerkverbindungen.',
+    proveedor: 'DNS-Anbieter',
+    interfaces: 'Netzwerkverbindungen',
+    actual: 'Aktuell:',
+    personalizado: 'benutzerdefiniert',
+    aplicar: 'Anwenden',
+    deshacer: 'Rückgängig',
+    recargar: 'Aktualisieren',
+    hechoOk: 'DNS-Server geändert.',
+    deshechoOk: 'DNS auf den vorherigen Zustand zurückgesetzt.',
+    aislado: 'In der isolierten Umgebung sind DNS-Server schreibgeschützt.',
+    fallo: 'Die Änderung konnte nicht abgeschlossen werden.',
+    sinProveedor: 'Wählen Sie einen DNS-Anbieter.',
+    ningunaSel: 'Haken Sie mindestens eine Netzwerkverbindung an.',
+    accesoAConsulta: 'DNS einer Domain abfragen',
+    accesoDesdeConsulta: 'DNS-Server des Computers ändern',
+  },
   ficha: {
     nombre: 'Windows optimieren',
     descripcion:
@@ -265,5 +298,10 @@ export const r29De: TextosR29 = {
   fichaInicio: {
     nombre: 'Autostart-Programme',
     descripcion: 'Deaktivieren Sie umkehrbar, was mit Windows in Ihrem Konto startet.',
+  },
+  fichaServidoresDns: {
+    nombre: 'DNS-Server',
+    descripcion:
+      'Ändern Sie den DNS des Computers auf Cloudflare, Google oder Quad9, oder lassen Sie ihn automatisch.',
   },
 };

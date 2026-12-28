@@ -221,8 +221,42 @@ export const r29Zh: TextosR29 = {
     nombre: 'Windows 应用',
     descripcion: '从您的账户卸载不使用的 Store 应用，例如 Copilot。',
   },
+  servidoresDns: {
+    titulo: 'DNS 服务器',
+    intro:
+      '将电脑的 DNS 服务器切换为知名服务商（Cloudflare、Google 或 Quad9），或保持自动。选择一个服务商和要应用的网络连接。可通过「撤销」返回。',
+    guiaTitulo: '工作原理以及不会改动什么',
+    guia1: '选择一个 DNS 服务商并勾选要使用的网络连接，然后点「应用」。',
+    guia2:
+      'DNS 就像互联网的通讯录：把名字（example.com）转换成地址。更换它可能让上网更快或更私密。',
+    guia3:
+      '只提供知名服务商及其固定地址：你永远不用手动输入地址。只显示真实、活动的连接，绝不含 VPN 或虚拟适配器。',
+    guia4: '「自动（DHCP）」会恢复路由器提供的 DNS。「撤销」会精确还原上次更改之前的状态。',
+    guia5: '更改会在 Windows 窗口中请求管理员权限。会先保存之前的状态，以便撤销。',
+    cargando: '正在读取网络连接…',
+    vacio: '没有处于活动状态的物理网络连接。',
+    proveedor: 'DNS 服务商',
+    interfaces: '网络连接',
+    actual: '当前：',
+    personalizado: '自定义',
+    aplicar: '应用',
+    deshacer: '撤销',
+    recargar: '刷新',
+    hechoOk: 'DNS 服务器已更改。',
+    deshechoOk: 'DNS 已还原到之前的状态。',
+    aislado: '在隔离环境中，DNS 服务器为只读。',
+    fallo: '无法完成更改。',
+    sinProveedor: '请选择一个 DNS 服务商。',
+    ningunaSel: '请至少勾选一个网络连接。',
+    accesoAConsulta: '查询某个域名的 DNS',
+    accesoDesdeConsulta: '更改电脑的 DNS 服务器',
+  },
   ficha: {
     nombre: '优化 Windows',
     descripcion: '可撤销的隐私、性能和服务设置，支持“撤销”。',
+  },
+  fichaServidoresDns: {
+    nombre: 'DNS 服务器',
+    descripcion: '将电脑 DNS 改为 Cloudflare、Google 或 Quad9，或保持自动。',
   },
 };

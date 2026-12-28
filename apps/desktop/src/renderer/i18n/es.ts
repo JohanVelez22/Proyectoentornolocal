@@ -1223,6 +1223,9 @@ export const es = {
       'disco.sin_registro': 'No se pudo crear el registro de la limpieza; no se borró nada.',
       'apps.sin_confirmar': 'Confirme la desinstalación en el diálogo antes de continuar.',
       'apps.id_invalido': 'Esa aplicación no está en la lista de las que se pueden desinstalar.',
+      'dns.sin_confirmar': 'Confirme el cambio de DNS en el diálogo antes de continuar.',
+      'dns.id_invalido': 'Esa conexión de red no es válida.',
+      'dns.proveedor_invalido': 'Ese proveedor de DNS no está disponible.',
       'editor.sin_confirmar': 'Confirme el guardado antes de continuar.',
       'editor.confirmacion_reforzada':
         'Este archivo parece guardar secretos o es de un sitio con datos reales: confirme con refuerzo para guardarlo.',
@@ -6195,6 +6198,7 @@ export const es = {
       optimizarWindows: r29Es.ficha,
       inicioWindows: r29Es.fichaInicio,
       appsWindows: r29Es.fichaApps,
+      servidoresDns: r29Es.fichaServidoresDns,
       cripto: {
         nombre: 'Cripto',
         descripcion: 'Hash, base64, URL, UUID, contraseñas y JWT.',
@@ -6337,6 +6341,7 @@ export const es = {
       optimizarWindows: 'Ajustes',
       inicioWindows: 'Programas de inicio',
       appsWindows: 'Aplicaciones de Windows',
+      servidoresDns: 'Servidores DNS',
     },
     grabar: {
       ayuda:

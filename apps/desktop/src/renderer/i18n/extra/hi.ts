@@ -697,6 +697,9 @@ export const hiExtra: TextosParciales = {
       'disco.sin_registro': 'सफ़ाई का लॉग नहीं बनाया जा सका; कुछ भी नहीं हटाया गया।',
       'apps.sin_confirmar': 'जारी रखने से पहले संवाद में अनइंस्टॉल की पुष्टि करें।',
       'apps.id_invalido': 'वह ऐप अनइंस्टॉल की जा सकने वाली ऐप्स की सूची में नहीं है।',
+      'dns.sin_confirmar': 'जारी रखने से पहले संवाद में DNS बदलाव की पुष्टि करें।',
+      'dns.id_invalido': 'वह नेटवर्क कनेक्शन मान्य नहीं है।',
+      'dns.proveedor_invalido': 'वह DNS प्रदाता उपलब्ध नहीं है।',
       'editor.sin_confirmar': 'आगे बढ़ने से पहले सहेजने की पुष्टि करें।',
       'editor.confirmacion_reforzada':
         'यह फ़ाइल गोपनीय जानकारी वाली लगती है या वास्तविक डेटा वाली साइट की है: इसे सहेजने के लिए अतिरिक्त जाँच के साथ पुष्टि करें।',
@@ -2962,6 +2965,7 @@ export const hiExtra: TextosParciales = {
       optimizarWindows: 'सेटिंग्स',
       inicioWindows: 'स्टार्टअप प्रोग्राम',
       appsWindows: 'Windows ऐप्स',
+      servidoresDns: 'DNS सर्वर',
     },
     grabar: {
       ayuda:

@@ -434,6 +434,10 @@ export const PARAMETROS_ERROR = {
   // desinstalar apps de la Store (F)
   'apps.sin_confirmar': [],
   'apps.id_invalido': [],
+  // servidores DNS del sistema (G)
+  'dns.sin_confirmar': [],
+  'dns.id_invalido': [],
+  'dns.proveedor_invalido': [],
   // editor de código (D43)
   'editor.sin_confirmar': [],
   'editor.confirmacion_reforzada': ['riesgos'],

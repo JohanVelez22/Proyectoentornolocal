@@ -3695,6 +3695,7 @@ export const nl: TextosParciales = {
       optimizarWindows: r29Nl.ficha,
       inicioWindows: r29Nl.fichaInicio,
       appsWindows: r29Nl.fichaApps,
+      servidoresDns: r29Nl.fichaServidoresDns,
       cripto: {
         nombre: 'Crypto',
         descripcion: 'Hash, base64, URL, UUID, wachtwoorden en JWT.',

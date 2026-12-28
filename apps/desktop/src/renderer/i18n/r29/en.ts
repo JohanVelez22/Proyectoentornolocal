@@ -248,6 +248,39 @@ export const r29En: TextosR29 = {
     nombre: 'Windows apps',
     descripcion: 'Uninstall Store apps you do not use from your account, such as Copilot.',
   },
+  servidoresDns: {
+    titulo: 'DNS servers',
+    intro:
+      'Switch your computer DNS server to a well-known one (Cloudflare, Google or Quad9), or leave it automatic. Pick a provider and the network connections to apply it to. You can go back with Undo.',
+    guiaTitulo: 'How it works and what it leaves alone',
+    guia1:
+      'Pick a DNS provider and tick the network connections where you want it, then press Apply.',
+    guia2:
+      'DNS is like the internet address book: it turns names (example.com) into addresses. Changing it can make browsing faster or more private.',
+    guia3:
+      'Only well-known providers and their fixed addresses are offered: you never type an address by hand. Only real, active connections are shown, never a VPN or virtual adapter.',
+    guia4:
+      'Automatic (DHCP) gives back the DNS from your router. Undo restores exactly what was there before the last change.',
+    guia5:
+      'The change asks for administrator permission in a Windows window. The previous state is saved first so it can be undone.',
+    cargando: 'Reading the network connections...',
+    vacio: 'There are no active physical network connections.',
+    proveedor: 'DNS provider',
+    interfaces: 'Network connections',
+    actual: 'Current:',
+    personalizado: 'custom',
+    aplicar: 'Apply',
+    deshacer: 'Undo',
+    recargar: 'Refresh',
+    hechoOk: 'DNS server changed.',
+    deshechoOk: 'DNS restored to the previous state.',
+    aislado: 'In the isolated environment, DNS servers are read-only.',
+    fallo: 'The change could not be completed.',
+    sinProveedor: 'Pick a DNS provider.',
+    ningunaSel: 'Tick at least one network connection.',
+    accesoAConsulta: 'Look up a domain DNS',
+    accesoDesdeConsulta: 'Change the computer DNS servers',
+  },
   ficha: {
     nombre: 'Optimize Windows',
     descripcion: 'Reversible privacy, performance and service settings, with “Undo”.',
@@ -255,5 +288,9 @@ export const r29En: TextosR29 = {
   fichaInicio: {
     nombre: 'Startup programs',
     descripcion: 'Disable what starts with Windows on your account, reversibly.',
+  },
+  fichaServidoresDns: {
+    nombre: 'DNS servers',
+    descripcion: 'Switch the computer DNS to Cloudflare, Google or Quad9, or leave it automatic.',
   },
 };

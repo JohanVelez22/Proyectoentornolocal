@@ -252,9 +252,45 @@ export const r29Ja: TextosR29 = {
     nombre: 'Windows アプリ',
     descripcion: '使っていない Store アプリ（Copilot など）をアカウントから削除します。',
   },
+  servidoresDns: {
+    titulo: 'DNS サーバー',
+    intro:
+      'パソコンの DNS サーバーを有名なもの（Cloudflare、Google、Quad9）に変える、または自動のままにします。プロバイダーと適用するネットワーク接続を選びます。「元に戻す」で戻せます。',
+    guiaTitulo: '仕組みと、変更しないもの',
+    guia1: 'DNS プロバイダーを選び、使いたいネットワーク接続にチェックを入れて「適用」を押します。',
+    guia2:
+      'DNS はインターネットの住所録のようなもので、名前（example.com）を住所に変換します。変えると閲覧が速くなったり、よりプライベートになったりします。',
+    guia3:
+      '有名なプロバイダーと固定の住所だけを用意しています。住所を手入力することはありません。実在して有効な接続だけを表示し、VPN や仮想アダプターは出ません。',
+    guia4:
+      '「自動（DHCP）」はルーターが渡す DNS に戻します。「元に戻す」は直前の変更前の状態をそのまま復元します。',
+    guia5:
+      '変更は Windows の画面で管理者の許可を求めます。元に戻せるよう、先に前の状態を保存します。',
+    cargando: 'ネットワーク接続を読み込んでいます…',
+    vacio: '有効な物理ネットワーク接続がありません。',
+    proveedor: 'DNS プロバイダー',
+    interfaces: 'ネットワーク接続',
+    actual: '現在：',
+    personalizado: 'カスタム',
+    aplicar: '適用',
+    deshacer: '元に戻す',
+    recargar: '更新',
+    hechoOk: 'DNS サーバーを変更しました。',
+    deshechoOk: 'DNS を前の状態に戻しました。',
+    aislado: '隔離環境では、DNS サーバーは読み取り専用です。',
+    fallo: '変更を完了できませんでした。',
+    sinProveedor: 'DNS プロバイダーを選んでください。',
+    ningunaSel: 'ネットワーク接続を少なくとも 1 つ選んでください。',
+    accesoAConsulta: 'ドメインの DNS を調べる',
+    accesoDesdeConsulta: 'パソコンの DNS サーバーを変える',
+  },
   ficha: {
     nombre: 'Windows の最適化',
     descripcion:
       'プライバシー、パフォーマンス、サービスの元に戻せる設定。「元に戻す」に対応しています。',
+  },
+  fichaServidoresDns: {
+    nombre: 'DNS サーバー',
+    descripcion: 'パソコンの DNS を Cloudflare、Google、Quad9 に変える、または自動のまま。',
   },
 };

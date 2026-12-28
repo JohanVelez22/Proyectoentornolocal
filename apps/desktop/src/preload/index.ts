@@ -1345,6 +1345,13 @@ const api: ApiEntorno = {
     desinstalar: (ids, confirmado) => invocar('appsWindows.desinstalar', ids, confirmado),
     abrirTienda: (id) => invocar('appsWindows.abrirTienda', id),
   },
+  dnsSistema: {
+    listar: () => invocar('dnsSistema.listar'),
+    aplicar: (proveedor, interfaces, confirmado) =>
+      invocar('dnsSistema.aplicar', proveedor, interfaces, confirmado),
+    deshacer: () => invocar('dnsSistema.deshacer'),
+    hayEstado: () => invocar('dnsSistema.hayEstado'),
+  },
   editorCodigo: {
     elegir: () => invocar('editorCodigo.elegir'),
     abrir: (ruta, opciones) => invocar('editorCodigo.abrir', ruta, opciones),

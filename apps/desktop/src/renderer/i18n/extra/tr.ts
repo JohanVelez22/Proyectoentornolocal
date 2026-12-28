@@ -744,6 +744,9 @@ export const trExtra: TextosParciales = {
       'disco.sin_registro': 'Temizlik günlüğü oluşturulamadı; hiçbir şey silinmedi.',
       'apps.sin_confirmar': 'Devam etmeden önce iletişim kutusunda kaldırmayı onaylayın.',
       'apps.id_invalido': 'Bu uygulama, kaldırılabilecek uygulamalar listesinde yok.',
+      'dns.sin_confirmar': 'Devam etmeden önce DNS değişikliğini pencerede onaylayın.',
+      'dns.id_invalido': 'Bu ağ bağlantısı geçerli değil.',
+      'dns.proveedor_invalido': 'Bu DNS sağlayıcısı kullanılamıyor.',
       'editor.sin_confirmar': 'Devam etmeden önce kaydetmeyi onaylayın.',
       'editor.confirmacion_reforzada':
         'Bu dosya gizli bilgiler içeriyor veya gerçek veri içeren bir siteye ait gibi görünüyor: kaydetmek için ek denetimle onaylayın.',
@@ -3095,6 +3098,7 @@ export const trExtra: TextosParciales = {
       optimizarWindows: 'Ayarlar',
       inicioWindows: 'Başlangıç programları',
       appsWindows: 'Windows uygulamaları',
+      servidoresDns: 'DNS sunucuları',
     },
     grabar: {
       ayuda:

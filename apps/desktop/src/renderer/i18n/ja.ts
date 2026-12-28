@@ -3625,6 +3625,7 @@ export const ja: TextosParciales = {
       optimizarWindows: r29Ja.ficha,
       inicioWindows: r29Ja.fichaInicio,
       appsWindows: r29Ja.fichaApps,
+      servidoresDns: r29Ja.fichaServidoresDns,
       cripto: {
         nombre: '暗号ツール',
         descripcion: 'ハッシュ、Base64、URL、UUID、パスワード、JWT。',

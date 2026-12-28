@@ -256,8 +256,45 @@ export const r29Pl: TextosR29 = {
     nombre: 'Aplikacje Windows',
     descripcion: 'Odinstaluj ze swojego konta nieużywane aplikacje Sklepu, np. Copilot.',
   },
+  servidoresDns: {
+    titulo: 'Serwery DNS',
+    intro:
+      'Zmień serwer DNS komputera na znany (Cloudflare, Google lub Quad9) albo zostaw automatyczny. Wybierz dostawcę i połączenia sieciowe, do których go zastosować. Możesz cofnąć zmianę opcją «Cofnij».',
+    guiaTitulo: 'Jak to działa i czego nie rusza',
+    guia1:
+      'Wybierz dostawcę DNS i zaznacz połączenia sieciowe, w których chcesz go użyć, a potem naciśnij «Zastosuj».',
+    guia2:
+      'DNS jest jak książka adresowa internetu: zamienia nazwy (przyklad.com) na adresy. Zmiana może przyspieszyć przeglądanie lub zwiększyć prywatność.',
+    guia3:
+      'Oferowani są tylko znani dostawcy i ich stałe adresy: nigdy nie wpisujesz adresu ręcznie. Pokazywane są tylko prawdziwe, aktywne połączenia, nigdy VPN ani adapter wirtualny.',
+    guia4:
+      '«Automatyczny (DHCP)» przywraca DNS podawany przez router. «Cofnij» przywraca dokładnie to, co było przed ostatnią zmianą.',
+    guia5:
+      'Zmiana prosi o uprawnienia administratora w oknie Windows. Poprzedni stan jest zapisywany najpierw, aby można było cofnąć.',
+    cargando: 'Odczytywanie połączeń sieciowych…',
+    vacio: 'Brak aktywnych fizycznych połączeń sieciowych.',
+    proveedor: 'Dostawca DNS',
+    interfaces: 'Połączenia sieciowe',
+    actual: 'Teraz:',
+    personalizado: 'niestandardowy',
+    aplicar: 'Zastosuj',
+    deshacer: 'Cofnij',
+    recargar: 'Odśwież',
+    hechoOk: 'Zmieniono serwer DNS.',
+    deshechoOk: 'Przywrócono DNS do poprzedniego stanu.',
+    aislado: 'W środowisku izolowanym serwery DNS są tylko do odczytu.',
+    fallo: 'Nie udało się dokończyć zmiany.',
+    sinProveedor: 'Wybierz dostawcę DNS.',
+    ningunaSel: 'Zaznacz co najmniej jedno połączenie sieciowe.',
+    accesoAConsulta: 'Sprawdź DNS domeny',
+    accesoDesdeConsulta: 'Zmień serwery DNS komputera',
+  },
   ficha: {
     nombre: 'Optymalizacja Windows',
     descripcion: 'Odwracalne ustawienia prywatności, wydajności i usług z funkcją „Cofnij”.',
+  },
+  fichaServidoresDns: {
+    nombre: 'Serwery DNS',
+    descripcion: 'Zmień DNS komputera na Cloudflare, Google lub Quad9, albo zostaw automatyczny.',
   },
 };

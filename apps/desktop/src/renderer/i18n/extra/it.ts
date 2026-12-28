@@ -783,6 +783,9 @@ export const itExtra: TextosParciales = {
       'apps.sin_confirmar':
         'Confermi la disinstallazione nella finestra di dialogo prima di continuare.',
       'apps.id_invalido': 'Questa app non è tra quelle che si possono disinstallare.',
+      'dns.sin_confirmar': 'Confermi il cambio di DNS nella finestra prima di continuare.',
+      'dns.id_invalido': 'Questa connessione di rete non è valida.',
+      'dns.proveedor_invalido': 'Questo fornitore DNS non è disponibile.',
       'editor.sin_confirmar': 'Confermi il salvataggio prima di continuare.',
       'editor.confirmacion_reforzada':
         'Questo file sembra contenere segreti o appartenere a un sito con dati reali: confermi con la verifica aggiuntiva per salvarlo.',
@@ -3173,6 +3176,7 @@ export const itExtra: TextosParciales = {
       optimizarWindows: 'Impostazioni',
       inicioWindows: 'Programmi all’avvio',
       appsWindows: 'App di Windows',
+      servidoresDns: 'Server DNS',
     },
     grabar: {
       ayuda:

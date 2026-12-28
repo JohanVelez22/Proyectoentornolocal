@@ -785,6 +785,9 @@ export const plExtra: TextosParciales = {
       'disco.sin_registro': 'Nie udało się utworzyć dziennika czyszczenia; nic nie usunięto.',
       'apps.sin_confirmar': 'Przed kontynuacją potwierdź odinstalowanie w oknie dialogowym.',
       'apps.id_invalido': 'Tej aplikacji nie ma na liście tych, które można odinstalować.',
+      'dns.sin_confirmar': 'Potwierdź zmianę DNS w oknie przed kontynuacją.',
+      'dns.id_invalido': 'To połączenie sieciowe jest nieprawidłowe.',
+      'dns.proveedor_invalido': 'Ten dostawca DNS jest niedostępny.',
       'editor.sin_confirmar': 'Przed kontynuowaniem należy potwierdzić zapis.',
       'editor.confirmacion_reforzada':
         'Ten plik wygląda na zawierający sekrety lub należący do strony z prawdziwymi danymi: aby go zapisać, należy potwierdzić dodatkową kontrolą.',
@@ -3161,6 +3164,7 @@ export const plExtra: TextosParciales = {
       optimizarWindows: 'Ustawienia',
       inicioWindows: 'Programy startowe',
       appsWindows: 'Aplikacje Windows',
+      servidoresDns: 'Serwery DNS',
     },
     grabar: {
       ayuda:

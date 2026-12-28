@@ -772,6 +772,9 @@ export const ruExtra: TextosParciales = {
       'disco.sin_registro': 'Не удалось создать журнал очистки; ничего не удалено.',
       'apps.sin_confirmar': 'Подтвердите удаление в диалоговом окне, прежде чем продолжить.',
       'apps.id_invalido': 'Этого приложения нет в списке тех, которые можно удалить.',
+      'dns.sin_confirmar': 'Подтвердите смену DNS в окне, прежде чем продолжить.',
+      'dns.id_invalido': 'Это сетевое подключение недействительно.',
+      'dns.proveedor_invalido': 'Этот поставщик DNS недоступен.',
       'editor.sin_confirmar': 'Подтвердите сохранение, прежде чем продолжить.',
       'editor.confirmacion_reforzada':
         'Похоже, этот файл содержит секреты или принадлежит сайту с реальными данными: для сохранения подтвердите дополнительной проверкой.',
@@ -3129,6 +3132,7 @@ export const ruExtra: TextosParciales = {
       optimizarWindows: 'Настройки',
       inicioWindows: 'Программы автозагрузки',
       appsWindows: 'Приложения Windows',
+      servidoresDns: 'DNS-серверы',
     },
     grabar: {
       ayuda:

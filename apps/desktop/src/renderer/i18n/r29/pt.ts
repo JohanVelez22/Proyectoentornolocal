@@ -254,6 +254,39 @@ export const r29Pt: TextosR29 = {
     nombre: 'Aplicativos do Windows',
     descripcion: 'Desinstale da sua conta aplicativos da Store que não use, como o Copilot.',
   },
+  servidoresDns: {
+    titulo: 'Servidores DNS',
+    intro:
+      'Mude o servidor DNS do seu computador para um conhecido (Cloudflare, Google ou Quad9) ou deixe no automático. Escolha um provedor e as conexões de rede onde aplicá-lo. Pode voltar atrás com «Desfazer».',
+    guiaTitulo: 'Como funciona e o que NÃO mexe',
+    guia1:
+      'Escolha um provedor de DNS e marque as conexões de rede onde quer usá-lo; depois toque em «Aplicar».',
+    guia2:
+      'O DNS é como a «agenda» da internet: traduz nomes (exemplo.com) em endereços. Mudá-lo pode deixar a navegação mais rápida ou mais privada.',
+    guia3:
+      'Só se oferecem provedores conhecidos e seus endereços fixos: você nunca digita um endereço à mão. Só aparecem conexões reais e ativas; nunca VPN nem adaptadores virtuais.',
+    guia4:
+      '«Automático (DHCP)» devolve o DNS que o seu roteador fornece. «Desfazer» restaura exatamente o que havia antes da última mudança.',
+    guia5:
+      'A mudança pede permissão de administrador numa janela do Windows. Antes de mexer em algo, o estado anterior é guardado para poder desfazer.',
+    cargando: 'Lendo as conexões de rede…',
+    vacio: 'Não há conexões de rede físicas ativas.',
+    proveedor: 'Provedor de DNS',
+    interfaces: 'Conexões de rede',
+    actual: 'Atual:',
+    personalizado: 'personalizado',
+    aplicar: 'Aplicar',
+    deshacer: 'Desfazer',
+    recargar: 'Atualizar',
+    hechoOk: 'Servidor DNS alterado.',
+    deshechoOk: 'DNS restaurado ao estado anterior.',
+    aislado: 'No ambiente isolado, os servidores DNS são somente leitura.',
+    fallo: 'Não foi possível concluir a mudança.',
+    sinProveedor: 'Escolha um provedor de DNS.',
+    ningunaSel: 'Marque pelo menos uma conexão de rede.',
+    accesoAConsulta: 'Consultar o DNS de um domínio',
+    accesoDesdeConsulta: 'Mudar os servidores DNS do computador',
+  },
   ficha: {
     nombre: 'Otimizar o Windows',
     descripcion: 'Ajustes reversíveis de privacidade, desempenho e serviços, com «Anular».',
@@ -261,5 +294,9 @@ export const r29Pt: TextosR29 = {
   fichaInicio: {
     nombre: 'Programas de arranque',
     descripcion: 'Desative o que arranca com o Windows na sua conta, de forma reversível.',
+  },
+  fichaServidoresDns: {
+    nombre: 'Servidores DNS',
+    descripcion: 'Mude o DNS do computador para Cloudflare, Google ou Quad9, ou deixe automático.',
   },
 };

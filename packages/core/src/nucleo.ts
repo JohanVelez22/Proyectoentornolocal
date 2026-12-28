@@ -472,6 +472,13 @@ import {
   type ResultadoDesinstalar,
 } from './sistema/desinstalarApps';
 import {
+  type ConfirmadorDns,
+  type EstadoDns,
+  type ListadoDns,
+  type ResultadoDnsSistema,
+  ServidoresDns,
+} from './sistema/servidoresDns';
+import {
   EditorCodigo,
   type OpcionesAbrirArchivo,
   type OpcionesGuardarArchivo,
@@ -1515,6 +1522,7 @@ export class Nucleo {
   private readonly liberadorMemoria: LiberadorMemoria;
   private readonly limpiezaDisco: LimpiezaDisco;
   private readonly desinstalarApps: DesinstalarApps;
+  private readonly servidoresDns: ServidoresDns;
   private readonly editorCodigo: EditorCodigo;
   private readonly editorPdf: EditorPdf;
 
@@ -1685,6 +1693,29 @@ export class Nucleo {
     this.desinstalarApps = new DesinstalarApps({
       plataforma: this.plataforma,
       aislado: () => this.aislado,
+    });
+    this.servidoresDns = new ServidoresDns({
+      plataforma: this.plataforma,
+      aislado: () => this.aislado,
+      ahora: () => Date.now(),
+      guardarEstado: async (e) => {
+        const dir = this.rutas.optimizacionDir();
+        await mkdir(dir, { recursive: true });
+        await this.plataforma.restringirAlUsuario(dir).catch(() => false);
+        await writeFile(this.rutas.dnsEstado(), JSON.stringify(e, null, 2), 'utf8');
+      },
+      cargarEstado: async () => {
+        try {
+          const txt = await readFile(this.rutas.dnsEstado(), 'utf8');
+          const e = JSON.parse(txt) as EstadoDns;
+          return e && e.version === 1 && e.interfaces ? e : null;
+        } catch {
+          return null;
+        }
+      },
+      borrarEstado: async () => {
+        await rm(this.rutas.dnsEstado(), { force: true }).catch(() => {});
+      },
     });
     this.editorCodigo = new EditorCodigo({
       carpetaCopias: () => this.rutas.editorCopias(),
@@ -8058,6 +8089,35 @@ export class Nucleo {
   /** El proceso principal registra aquí el diálogo nativo que confirma la desinstalación (fail-closed). */
   fijarConfirmadorDesinstalarApps(fn: ConfirmadorDesinstalar): void {
     this.desinstalarApps.fijarConfirmador(fn);
+  }
+
+  /** Proveedores DNS fijos e interfaces físicas usables con su DNS actual (solo lee). */
+  listarDnsSistema(): Promise<ListadoDns> {
+    return this.servidoresDns.listar();
+  }
+
+  /** Aplica un proveedor DNS a las interfaces elegidas tras el «sí» nativo; exige `confirmado === true`. */
+  aplicarDnsSistema(
+    proveedor: string,
+    interfaces: readonly string[],
+    confirmado: true,
+  ): Promise<ResultadoDnsSistema> {
+    return this.servidoresDns.aplicar(proveedor, interfaces, confirmado);
+  }
+
+  /** Restaura el DNS previo guardado (lo que había antes del último cambio). */
+  deshacerDnsSistema(): Promise<ResultadoDnsSistema> {
+    return this.servidoresDns.deshacer();
+  }
+
+  /** `true` si hay un estado previo de DNS que se puede deshacer. */
+  hayEstadoDnsSistema(): Promise<boolean> {
+    return this.servidoresDns.hayEstado();
+  }
+
+  /** El proceso principal registra aquí el diálogo nativo que confirma el cambio de DNS (fail-closed). */
+  fijarConfirmadorDns(fn: ConfirmadorDns): void {
+    this.servidoresDns.fijarConfirmador(fn);
   }
 
   // ---- Editor de código (D43) ----

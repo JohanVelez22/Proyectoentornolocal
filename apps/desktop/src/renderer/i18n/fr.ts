@@ -1282,6 +1282,9 @@ export const fr: Textos = {
         'Confirmez la désinstallation dans la boîte de dialogue avant de continuer.',
       'apps.id_invalido':
         'Cette application ne figure pas dans la liste de celles qui peuvent être désinstallées.',
+      'dns.sin_confirmar': 'Confirmez le changement de DNS dans la fenêtre avant de continuer.',
+      'dns.id_invalido': 'Cette connexion réseau n’est pas valide.',
+      'dns.proveedor_invalido': 'Ce fournisseur DNS n’est pas disponible.',
       'editor.sin_confirmar': 'Confirmez l’enregistrement avant de continuer.',
       'editor.confirmacion_reforzada':
         'Ce fichier semble contenir des secrets ou appartient à un site avec des données réelles : confirmez avec la vérification renforcée pour l’enregistrer.',
@@ -6361,6 +6364,7 @@ export const fr: Textos = {
       optimizarWindows: r29Fr.ficha,
       inicioWindows: r29Fr.fichaInicio,
       appsWindows: r29Fr.fichaApps,
+      servidoresDns: r29Fr.fichaServidoresDns,
       cripto: {
         nombre: 'Crypto',
         descripcion: 'Hash, base64, URL, UUID, mots de passe et JWT.',
@@ -6511,6 +6515,7 @@ export const fr: Textos = {
       optimizarWindows: 'Réglages',
       inicioWindows: 'Programmes au démarrage',
       appsWindows: 'Applications Windows',
+      servidoresDns: 'Serveurs DNS',
     },
     grabar: {
       ayuda:
