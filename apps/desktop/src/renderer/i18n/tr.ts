@@ -133,6 +133,11 @@ export const tr: TextosParciales = {
       'git.sin_upstream':
         'Geçerli dal herhangi bir uzak dalı izlemiyor: değişiklik çekilecek yer yok.',
       'git.sin_rama': 'Depo bağımsız bir commit üzerinde (dal yok): hiçbir şeye dokunulmadı.',
+      'git.traer_fallo': 'Değişiklikler getirilemedi: {detalle}',
+      'git.traer_sin_red':
+        'Değişiklikler getirilemedi: bağlantı yok gibi görünüyor. İnternetinizi kontrol edip yeniden deneyin.',
+      'github.sin_sesion':
+        "Bu depoya erişimi olan bir GitHub oturumu yok. GitHub'da oturum açıp yeniden deneyin.",
       'git.no_repositorio': 'Klasör bir git deposu değil.',
       'git.destino_no_vacio': 'Hedef klasör boş değil.',
       'git.destino_es_archivo': 'Hedef bir klasör değil, dosya.',

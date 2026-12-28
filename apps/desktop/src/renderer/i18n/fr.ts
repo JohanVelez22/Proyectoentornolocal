@@ -557,6 +557,11 @@ export const fr: Textos = {
       'git.sin_upstream':
         'La branche actuelle ne suit aucune branche distante : il n’y a rien à récupérer.',
       'git.sin_rama': 'Le dépôt est sur un commit isolé (sans branche) : rien n’a été modifié.',
+      'git.traer_fallo': 'Impossible de récupérer les changements : {detalle}',
+      'git.traer_sin_red':
+        "Impossible de récupérer les changements : il semble n'y avoir aucune connexion. Vérifiez votre connexion et réessayez.",
+      'github.sin_sesion':
+        "Aucune session GitHub n'a accès à ce dépôt. Connectez-vous à GitHub et réessayez.",
       'git.no_repositorio': 'Le dossier n’est pas un dépôt git.',
       'git.destino_no_vacio': 'Le dossier de destination n’est pas vide.',
       'git.destino_es_archivo': 'La destination est un fichier, pas un dossier.',

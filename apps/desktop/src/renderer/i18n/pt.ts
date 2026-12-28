@@ -530,6 +530,11 @@ export const pt: Textos = {
       'git.sin_upstream':
         'O branch atual não acompanha nenhum branch remoto: não há de onde trazer mudanças.',
       'git.sin_rama': 'O repositório está em um commit solto (sem branch): nada foi alterado.',
+      'git.traer_fallo': 'Não foi possível trazer as alterações: {detalle}',
+      'git.traer_sin_red':
+        'Não foi possível trazer as alterações: parece não haver conexão. Verifique sua internet e tente de novo.',
+      'github.sin_sesion':
+        'Não há uma sessão do GitHub com permissão para este repositório. Entre no GitHub e tente de novo.',
       'git.no_repositorio': 'A pasta não é um repositório git.',
       'git.destino_no_vacio': 'A pasta de destino não está vazia.',
       'git.destino_es_archivo': 'O destino é um arquivo, não uma pasta.',

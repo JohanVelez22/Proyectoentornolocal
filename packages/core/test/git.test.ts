@@ -476,6 +476,28 @@ describe('Git.traerCambios con un ejecutor falso', () => {
     expect(e.message).not.toContain(TOKEN);
     expect(e.message).not.toContain(BASIC);
   });
+
+  it('un fetch fallido se clasifica con código estable, no como error en crudo', async () => {
+    const con = (stderr: string): Git =>
+      new Git({
+        ...sinRutas,
+        exec: ejecutorFalso({
+          'status --porcelain=v2': { stdout: statusV2({}) },
+          fetch: { codigo: 128, stderr },
+        }),
+      });
+    await expect(
+      con('fatal: Authentication failed for https://github.com/a/b').traerCambios('C:\\p'),
+    ).rejects.toMatchObject({ codigo: 'github.sin_sesion' });
+    await expect(
+      con(
+        'fatal: unable to access https://github.com: Could not resolve host: github.com',
+      ).traerCambios('C:\\p'),
+    ).rejects.toMatchObject({ codigo: 'git.traer_sin_red' });
+    await expect(con('fatal: algo raro pasó').traerCambios('C:\\p')).rejects.toMatchObject({
+      codigo: 'git.traer_fallo',
+    });
+  });
 });
 
 /* ───────────── Pruebas reales (git local; la de red solo con conexión) ───────────── */

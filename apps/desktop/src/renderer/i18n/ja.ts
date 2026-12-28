@@ -134,6 +134,11 @@ export const ja: TextosParciales = {
         '現在のブランチはどのリモートブランチも追跡していないため、変更を取り込めません。',
       'git.sin_rama':
         'リポジトリが detached HEAD 状態（ブランチなし）のため、変更は行われていません。',
+      'git.traer_fallo': '変更を取得できませんでした: {detalle}',
+      'git.traer_sin_red':
+        '変更を取得できませんでした: 接続がないようです。インターネットを確認して再度お試しください。',
+      'github.sin_sesion':
+        'このリポジトリにアクセスできる GitHub セッションがありません。GitHub にサインインして再度お試しください。',
       'git.no_repositorio': 'このフォルダーは git リポジトリではありません。',
       'git.destino_no_vacio': '出力先フォルダーが空ではありません。',
       'git.destino_es_archivo': '出力先はフォルダーではなくファイルです。',

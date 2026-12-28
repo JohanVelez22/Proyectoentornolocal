@@ -135,6 +135,11 @@ export const nl: TextosParciales = {
         'De huidige branch volgt geen remote branch: er is niets om wijzigingen van op te halen.',
       'git.sin_rama':
         'De repository staat op een losse commit (zonder branch): er is niets gewijzigd.',
+      'git.traer_fallo': 'De wijzigingen konden niet worden opgehaald: {detalle}',
+      'git.traer_sin_red':
+        'De wijzigingen konden niet worden opgehaald: er lijkt geen verbinding te zijn. Controleer je internet en probeer opnieuw.',
+      'github.sin_sesion':
+        'Er is geen GitHub-sessie met toegang tot deze repository. Meld je aan bij GitHub en probeer opnieuw.',
       'git.no_repositorio': 'De map is geen git-repository.',
       'git.destino_no_vacio': 'De doelmap is niet leeg.',
       'git.destino_es_archivo': 'Het doel is een bestand, geen map.',

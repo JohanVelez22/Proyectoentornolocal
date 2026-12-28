@@ -134,6 +134,11 @@ export const it: TextosParciales = {
         "Il ramo attuale non segue alcun ramo remoto: non c'è alcuna origine da cui scaricare le modifiche.",
       'git.sin_rama':
         'Il repository è su un commit scollegato (senza ramo): non è stato modificato nulla.',
+      'git.traer_fallo': 'Non è stato possibile recuperare le modifiche: {detalle}',
+      'git.traer_sin_red':
+        'Non è stato possibile recuperare le modifiche: sembra non esserci connessione. Controlla la rete e riprova.',
+      'github.sin_sesion':
+        'Nessuna sessione GitHub con accesso a questo repository. Accedi a GitHub e riprova.',
       'git.no_repositorio': 'La cartella non è un repository git.',
       'git.destino_no_vacio': 'La cartella di destinazione non è vuota.',
       'git.destino_es_archivo': 'La destinazione è un file, non una cartella.',

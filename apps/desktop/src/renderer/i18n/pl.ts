@@ -139,6 +139,11 @@ export const pl: TextosParciales = {
         'Bieżąca gałąź nie śledzi żadnej gałęzi zdalnej: brak źródła do pobrania zmian.',
       'git.sin_rama':
         'Repozytorium znajduje się na odłączonym commicie (bez gałęzi): nic nie zostało zmienione.',
+      'git.traer_fallo': 'Nie udało się pobrać zmian: {detalle}',
+      'git.traer_sin_red':
+        'Nie udało się pobrać zmian: wygląda na brak połączenia. Sprawdź internet i spróbuj ponownie.',
+      'github.sin_sesion':
+        'Brak sesji GitHub z dostępem do tego repozytorium. Zaloguj się w GitHubie i spróbuj ponownie.',
       'git.no_repositorio': 'Ten folder nie jest repozytorium git.',
       'git.destino_no_vacio': 'Folder docelowy nie jest pusty.',
       'git.destino_es_archivo': 'Miejsce docelowe jest plikiem, a nie folderem.',

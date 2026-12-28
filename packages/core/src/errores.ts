@@ -17,6 +17,8 @@ export const PARAMETROS_ERROR = {
   'git.rama_fallo': ['detalle'],
   'git.sin_upstream': [],
   'git.sin_rama': [],
+  'git.traer_fallo': ['detalle'],
+  'git.traer_sin_red': [],
   'git.no_repositorio': [],
   'git.destino_no_vacio': [],
   'git.destino_es_archivo': [],

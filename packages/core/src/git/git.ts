@@ -738,6 +738,11 @@ export class Git {
       GIT_TRACE_PACKET: '0',
       // GIT_CURL_VERBOSE no se toca: git la activa con solo existir (aun con "0").
       GIT_TRACE_REDACT: '1',
+      // Mensajes de git siempre en inglés (no en el idioma del equipo): así la app los
+      // clasifica igual en Windows, Linux y Mac. `quotePath` mantiene las rutas en ASCII.
+      LC_ALL: 'C',
+      LANGUAGE: 'C',
+      LC_MESSAGES: 'C',
     };
     const config: [string, string][] = [['core.askPass', '']];
     if (token && (url === undefined || esGithubHttps(url))) {
@@ -755,6 +760,35 @@ export class Git {
       env.GIT_SSH_COMMAND = SSH_EN_LOTE;
     }
     return env;
+  }
+
+  /**
+   * Convierte el stderr de un `fetch` fallido en un error con código estable y mensaje traducible,
+   * en vez de dejar salir el texto crudo de git: sin sesión (repo privado), sin red, o un fallo
+   * genérico con el detalle ya sin secretos. Los mensajes de git llegan en inglés (LC_ALL=C).
+   */
+  private falloTraer(stderr: string, token?: string): ErrorWolf {
+    if (
+      /authentication failed|could not read username|invalid username or password|terminal prompts disabled|repository not found|permission denied|\b403\b|\b401\b/i.test(
+        stderr,
+      )
+    )
+      return new ErrorWolf(
+        'github.sin_sesion',
+        'No hay una sesión de GitHub con permiso para este repositorio.',
+      );
+    if (
+      /could not resolve host|couldn'?t resolve|unable to access|failed to connect|connection (?:timed out|refused|reset)|network is unreachable|temporary failure in name resolution|could not resolve proxy|operation timed out|timed out/i.test(
+        stderr,
+      )
+    )
+      return new ErrorWolf(
+        'git.traer_sin_red',
+        'No se pudieron traer los cambios: parece que no hay conexión.',
+      );
+    return new ErrorWolf('git.traer_fallo', 'No se pudieron traer los cambios.', {
+      detalle: resumen(stderr, token),
+    });
   }
 
   /**
@@ -993,7 +1027,7 @@ export class Git {
         timeoutMs: 300_000,
       });
       if (f.codigo !== 0) {
-        throw new Error(`No se pudieron traer los cambios: ${resumen(f.stderr, o.token)}`);
+        throw this.falloTraer(f.stderr, o.token);
       }
     }
     const s = await this.status(carpeta, false);
@@ -1249,7 +1283,7 @@ export class Git {
     if (!antes.upstream) return vacia('sin_upstream');
     const f = await this.git(carpeta, ['fetch', '--prune'], { token: o.token, timeoutMs: 300_000 });
     if (f.codigo !== 0) {
-      throw new Error(`No se pudieron traer los cambios: ${resumen(f.stderr, o.token)}`);
+      throw this.falloTraer(f.stderr, o.token);
     }
     const s = await this.status(carpeta, false);
     const u = await this.lectura(carpeta, [

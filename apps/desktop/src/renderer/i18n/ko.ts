@@ -130,6 +130,11 @@ export const ko: TextosParciales = {
       'git.sin_upstream':
         '현재 브랜치가 원격 브랜치를 추적하고 있지 않아 변경 사항을 가져올 수 없습니다.',
       'git.sin_rama': '저장소가 분리된 커밋 상태(브랜치 없음)입니다. 아무것도 변경되지 않았습니다.',
+      'git.traer_fallo': '변경 사항을 가져오지 못했습니다: {detalle}',
+      'git.traer_sin_red':
+        '변경 사항을 가져오지 못했습니다: 연결이 없는 것 같습니다. 인터넷을 확인하고 다시 시도하세요.',
+      'github.sin_sesion':
+        '이 저장소에 접근할 수 있는 GitHub 세션이 없습니다. GitHub에 로그인한 뒤 다시 시도하세요.',
       'git.no_repositorio': '해당 폴더는 git 저장소가 아닙니다.',
       'git.destino_no_vacio': '대상 폴더가 비어 있지 않습니다.',
       'git.destino_es_archivo': '대상이 폴더가 아니라 파일입니다.',

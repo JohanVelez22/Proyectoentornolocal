@@ -131,6 +131,11 @@ export const id: TextosParciales = {
       'git.sin_upstream':
         'Cabang saat ini tidak mengikuti cabang remote mana pun: tidak ada sumber untuk menarik perubahan.',
       'git.sin_rama': 'Repositori berada pada commit lepas (detached): tidak ada yang diubah.',
+      'git.traer_fallo': 'Perubahan tidak dapat diambil: {detalle}',
+      'git.traer_sin_red':
+        'Perubahan tidak dapat diambil: sepertinya tidak ada koneksi. Periksa internet Anda lalu coba lagi.',
+      'github.sin_sesion':
+        'Tidak ada sesi GitHub yang punya akses ke repositori ini. Masuk ke GitHub lalu coba lagi.',
       'git.no_repositorio': 'Folder ini bukan repositori git.',
       'git.destino_no_vacio': 'Folder tujuan tidak kosong.',
       'git.destino_es_archivo': 'Tujuan adalah file, bukan folder.',

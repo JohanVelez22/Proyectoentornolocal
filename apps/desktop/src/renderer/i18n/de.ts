@@ -137,6 +137,11 @@ export const de: TextosParciales = {
         'Der aktuelle Branch verfolgt keinen Remote-Branch: Es gibt keine Quelle zum Abrufen von Änderungen.',
       'git.sin_rama':
         'Das Repository befindet sich auf einem losgelösten Commit (kein Branch): Es wurde nichts geändert.',
+      'git.traer_fallo': 'Die Änderungen konnten nicht geholt werden: {detalle}',
+      'git.traer_sin_red':
+        'Die Änderungen konnten nicht geholt werden: anscheinend keine Verbindung. Prüfen Sie Ihr Internet und versuchen Sie es erneut.',
+      'github.sin_sesion':
+        'Keine GitHub-Sitzung mit Zugriff auf dieses Repository. Melden Sie sich bei GitHub an und versuchen Sie es erneut.',
       'git.no_repositorio': 'Der Ordner ist kein Git-Repository.',
       'git.destino_no_vacio': 'Der Zielordner ist nicht leer.',
       'git.destino_es_archivo': 'Das Ziel ist eine Datei, kein Ordner.',

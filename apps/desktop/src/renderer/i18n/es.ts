@@ -529,6 +529,11 @@ export const es = {
       'git.sin_upstream':
         'La rama actual no sigue a ninguna rama remota: no hay de dónde traer cambios.',
       'git.sin_rama': 'El repositorio está en un commit suelto (sin rama): no se tocó nada.',
+      'git.traer_fallo': 'No se pudieron traer los cambios: {detalle}',
+      'git.traer_sin_red':
+        'No se pudieron traer los cambios: parece que no hay conexión. Revise su internet y vuelva a intentarlo.',
+      'github.sin_sesion':
+        'No hay una sesión de GitHub con permiso para este repositorio. Inicie sesión en GitHub e inténtelo de nuevo.',
       'git.no_repositorio': 'La carpeta no es un repositorio de git.',
       'git.destino_no_vacio': 'La carpeta de destino no está vacía.',
       'git.destino_es_archivo': 'El destino es un archivo, no una carpeta.',

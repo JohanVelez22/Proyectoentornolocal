@@ -526,6 +526,11 @@ export const en: Textos = {
       'git.sin_upstream':
         'The current branch does not track any remote branch: there is nothing to pull from.',
       'git.sin_rama': 'The repository is on a detached commit (no branch): nothing was touched.',
+      'git.traer_fallo': 'The changes could not be fetched: {detalle}',
+      'git.traer_sin_red':
+        'The changes could not be fetched: there seems to be no connection. Check your internet and try again.',
+      'github.sin_sesion':
+        'There is no GitHub session with access to this repository. Sign in to GitHub and try again.',
       'git.no_repositorio': 'The folder is not a git repository.',
       'git.destino_no_vacio': 'The destination folder is not empty.',
       'git.destino_es_archivo': 'The destination is a file, not a folder.',
