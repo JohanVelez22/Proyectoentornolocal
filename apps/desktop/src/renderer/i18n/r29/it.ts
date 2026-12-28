@@ -182,6 +182,55 @@ export const r29It: TextosR29 = {
       'Windows non è riuscito a creare il punto di ripristino. Puoi riprovare più tardi oppure applicare le modifiche senza punto.',
     aplicarSinPunto: 'Applica senza punto',
   },
+  inicio: {
+    titulo: 'Programmi all’avvio',
+    intro:
+      'Quali programmi si avviano con Windows nel suo account. Disattivarne uno non lo disinstalla né elimina nulla: Windows smette solo di avviarlo e «Annulla» lo riporta com’era.',
+    guiaTitulo: 'Come funziona e cosa NON tocca',
+    guia1:
+      'Vedrà i programmi all’avvio del SUO account (non quelli di tutto il computer). Usi l’interruttore di ciascuno per disattivarlo o riattivarlo.',
+    guia2:
+      'Non richiede autorizzazioni di amministratore: cambia solo lo stato di avvio del suo account utente.',
+    guia3:
+      'Non elimina mai il programma né il suo collegamento: indica solo se Windows deve avviarlo, proprio come Gestione attività.',
+    guia4: '«Annulla» ripristina lo stato esatto precedente all’ultima modifica.',
+    guia5:
+      'Le voci di sicurezza (antivirus, Sicurezza di Windows) non possono essere disattivate. I driver del dispositivo (audio, tasti, touchpad) sono mostrati con un avviso.',
+    cargando: 'Lettura dei programmi all’avvio…',
+    vacio: 'Non ci sono programmi all’avvio nel suo account.',
+    ubicRun: 'Account (registro)',
+    ubicRun32: 'Account (registro, 32 bit)',
+    ubicCarpeta: 'Cartella Esecuzione automatica',
+    estadoHabilitado: 'Attivato',
+    estadoDeshabilitado: 'Disattivato',
+    etiquetaSeguridad: 'Sicurezza',
+    etiquetaControlador: 'Driver',
+    avisoSeguridad: 'Voce di sicurezza: non può essere disattivata.',
+    avisoOem: 'È un driver del dispositivo; disattivarlo può influire su audio, tasti o touchpad.',
+    necesitaAdmin: 'Richiede amministratore',
+    deshabilitar: 'Disattiva',
+    habilitar: 'Attiva',
+    deshacer: 'Annulla',
+    recargar: 'Aggiorna',
+    confirmarTitulo: 'Disattivare i programmi all’avvio',
+    confirmarMensaje:
+      'Questi programmi non si avvieranno più con Windows (potrà riattivarli quando vuole):',
+    confirmarOem:
+      'Uno di essi è un driver del dispositivo: disattivarlo può influire su audio, tasti o touchpad.',
+    deshacerTitulo: 'Annullare l’ultima modifica',
+    deshacerMensaje: 'Verrà ripristinato lo stato di avvio precedente di queste voci:',
+    deshacerNada: 'Non c’è alcuna modifica da annullare.',
+    hechoOk: 'Modifiche applicate.',
+    deshechoOk: 'Lo stato precedente è stato ripristinato.',
+    omitidosNota:
+      'Sono state saltate le voci che non esistono più, erano già così o sono di sicurezza.',
+    aislado: 'Nell’ambiente isolato, i programmi all’avvio sono di sola lettura.',
+    error: 'Impossibile completare l’operazione.',
+  },
+  fichaInicio: {
+    nombre: 'Programmi all’avvio',
+    descripcion: 'Disattiva ciò che si avvia con Windows nel suo account, in modo reversibile.',
+  },
   ficha: {
     nombre: 'Ottimizza Windows',
     descripcion: 'Impostazioni reversibili di privacy, prestazioni e servizi, con «Annulla».',

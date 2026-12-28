@@ -3090,6 +3090,8 @@ export const trExtra: TextosParciales = {
       guiaHttp: 'HTTP',
       guiaTuneles: 'Tüneller',
       guiaGit: 'Git',
+      optimizarWindows: 'Ayarlar',
+      inicioWindows: 'Başlangıç programları',
     },
     grabar: {
       ayuda:

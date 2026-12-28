@@ -2804,6 +2804,8 @@ export const zhExtra: TextosParciales = {
       guiaHttp: 'HTTP',
       guiaTuneles: '隧道',
       guiaGit: 'Git',
+      optimizarWindows: '设置',
+      inicioWindows: '启动项',
     },
     grabar: {
       ayuda:

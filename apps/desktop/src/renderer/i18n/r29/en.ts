@@ -178,8 +178,57 @@ export const r29En: TextosR29 = {
       'Windows could not create the restore point. You can try again later or apply the changes without a point.',
     aplicarSinPunto: 'Apply without a point',
   },
+  inicio: {
+    titulo: 'Startup programs',
+    intro:
+      'Which programs start with Windows on your account. Disabling one doesn’t uninstall or delete anything: Windows just stops launching it, and “Undo” puts it back the way it was.',
+    guiaTitulo: 'How it works and what it does NOT touch',
+    guia1:
+      'You’ll see the startup programs for YOUR account (not the whole computer). Use each switch to disable it or turn it back on.',
+    guia2:
+      'It needs no administrator permission: it only changes the startup state of your own user account.',
+    guia3:
+      'It never deletes the program or its shortcut: it only marks whether Windows should launch it, just like Task Manager.',
+    guia4: '“Undo” restores the exact state from before your last change.',
+    guia5:
+      'Security entries (antivirus, Windows Security) can’t be disabled. Device drivers (audio, keys, touchpad) are shown with a warning.',
+    cargando: 'Reading the startup programs…',
+    vacio: 'There are no startup programs on your account.',
+    ubicRun: 'Account (registry)',
+    ubicRun32: 'Account (registry, 32-bit)',
+    ubicCarpeta: 'Startup folder',
+    estadoHabilitado: 'Enabled',
+    estadoDeshabilitado: 'Disabled',
+    etiquetaSeguridad: 'Security',
+    etiquetaControlador: 'Driver',
+    avisoSeguridad: 'Security entry: it can’t be disabled.',
+    avisoOem: 'This is a device driver; disabling it may affect audio, keys or the touchpad.',
+    necesitaAdmin: 'Needs administrator',
+    deshabilitar: 'Disable',
+    habilitar: 'Enable',
+    deshacer: 'Undo',
+    recargar: 'Refresh',
+    confirmarTitulo: 'Disable startup programs',
+    confirmarMensaje:
+      'These programs will stop starting with Windows (you can enable them again whenever you want):',
+    confirmarOem:
+      'One of them is a device driver: disabling it may affect audio, keys or the touchpad.',
+    deshacerTitulo: 'Undo the last change',
+    deshacerMensaje: 'The previous startup state of these entries will be restored:',
+    deshacerNada: 'There is no change to undo.',
+    hechoOk: 'Changes applied.',
+    deshechoOk: 'The previous state was restored.',
+    omitidosNota:
+      'Entries that no longer exist, were already in that state or are security entries were skipped.',
+    aislado: 'In the isolated environment, startup programs are read-only.',
+    error: 'The operation could not be completed.',
+  },
   ficha: {
     nombre: 'Optimize Windows',
     descripcion: 'Reversible privacy, performance and service settings, with “Undo”.',
+  },
+  fichaInicio: {
+    nombre: 'Startup programs',
+    descripcion: 'Disable what starts with Windows on your account, reversibly.',
   },
 };

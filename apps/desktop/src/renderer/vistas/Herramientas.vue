@@ -118,6 +118,9 @@ const componentes: Record<Clave, Component> = {
   optimizarWindows: defineAsyncComponent(
     () => import('../componentes/herramientas/OptimizarWindows.vue'),
   ),
+  inicioWindows: defineAsyncComponent(
+    () => import('../componentes/herramientas/InicioWindows.vue'),
+  ),
   cripto: defineAsyncComponent(() => import('../componentes/herramientas/Cripto.vue')),
   markdown: defineAsyncComponent(() => import('../componentes/herramientas/Markdown.vue')),
   entorno: defineAsyncComponent(() => import('../componentes/herramientas/Entorno.vue')),

@@ -6355,6 +6355,7 @@ export const fr: Textos = {
       },
       wireguard: r28Fr.ficha,
       optimizarWindows: r29Fr.ficha,
+      inicioWindows: r29Fr.fichaInicio,
       cripto: {
         nombre: 'Crypto',
         descripcion: 'Hash, base64, URL, UUID, mots de passe et JWT.',
@@ -6502,6 +6503,8 @@ export const fr: Textos = {
       guiaHttp: 'HTTP',
       guiaTuneles: 'Tunnels',
       guiaGit: 'Git',
+      optimizarWindows: 'Réglages',
+      inicioWindows: 'Programmes au démarrage',
     },
     grabar: {
       ayuda:

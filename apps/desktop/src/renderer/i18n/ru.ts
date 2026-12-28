@@ -3626,6 +3626,7 @@ export const ru: TextosParciales = {
       },
       wireguard: r28Ru.ficha,
       optimizarWindows: r29Ru.ficha,
+      inicioWindows: r29Ru.fichaInicio,
       cripto: {
         nombre: 'Крипто',
         descripcion: 'Хэш, Base64, URL, UUID, пароли и JWT.',

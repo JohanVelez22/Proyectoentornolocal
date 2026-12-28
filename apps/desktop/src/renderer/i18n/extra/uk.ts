@@ -3122,6 +3122,8 @@ export const ukExtra: TextosParciales = {
       guiaHttp: 'HTTP',
       guiaTuneles: 'Тунелі',
       guiaGit: 'Git',
+      optimizarWindows: 'Налаштування',
+      inicioWindows: 'Програми автозапуску',
     },
     grabar: {
       ayuda:

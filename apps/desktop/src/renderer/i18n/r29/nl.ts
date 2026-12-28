@@ -183,6 +183,56 @@ export const r29Nl: TextosR29 = {
       'Windows kon het herstelpunt niet maken. U kunt het later opnieuw proberen of de wijzigingen zonder punt toepassen.',
     aplicarSinPunto: 'Zonder punt toepassen',
   },
+  inicio: {
+    titulo: 'Opstartprogramma’s',
+    intro:
+      'Welke programma’s met Windows meestarten op uw account. Een programma uitschakelen verwijdert of wist niets: Windows start het alleen niet meer, en «Ongedaan maken» zet het terug zoals het was.',
+    guiaTitulo: 'Hoe het werkt en wat het NIET aanraakt',
+    guia1:
+      'U ziet de opstartprogramma’s van UW account (niet die van de hele computer). Gebruik de schakelaar van elk om het uit te schakelen of weer in te schakelen.',
+    guia2:
+      'Er zijn geen beheerdersrechten nodig: alleen de opstartstatus van uw eigen gebruikersaccount wordt gewijzigd.',
+    guia3:
+      'Het programma of de snelkoppeling wordt nooit verwijderd: er wordt alleen aangegeven of Windows het moet starten, net als Taakbeheer.',
+    guia4: '«Ongedaan maken» herstelt exact de toestand van vóór uw laatste wijziging.',
+    guia5:
+      'Beveiligingsitems (antivirus, Windows-beveiliging) kunnen niet worden uitgeschakeld. Apparaatstuurprogramma’s (audio, toetsen, touchpad) worden met een waarschuwing getoond.',
+    cargando: 'Opstartprogramma’s worden gelezen…',
+    vacio: 'Er zijn geen opstartprogramma’s op uw account.',
+    ubicRun: 'Account (register)',
+    ubicRun32: 'Account (register, 32-bits)',
+    ubicCarpeta: 'Opstartmap',
+    estadoHabilitado: 'Ingeschakeld',
+    estadoDeshabilitado: 'Uitgeschakeld',
+    etiquetaSeguridad: 'Beveiliging',
+    etiquetaControlador: 'Stuurprogramma',
+    avisoSeguridad: 'Beveiligingsitem: kan niet worden uitgeschakeld.',
+    avisoOem:
+      'Dit is een apparaatstuurprogramma; het uitschakelen kan audio, toetsen of het touchpad beïnvloeden.',
+    necesitaAdmin: 'Vereist beheerder',
+    deshabilitar: 'Uitschakelen',
+    habilitar: 'Inschakelen',
+    deshacer: 'Ongedaan maken',
+    recargar: 'Vernieuwen',
+    confirmarTitulo: 'Opstartprogramma’s uitschakelen',
+    confirmarMensaje:
+      'Deze programma’s starten niet meer met Windows (u kunt ze altijd weer inschakelen):',
+    confirmarOem:
+      'Een ervan is een apparaatstuurprogramma: het uitschakelen kan audio, toetsen of het touchpad beïnvloeden.',
+    deshacerTitulo: 'Laatste wijziging ongedaan maken',
+    deshacerMensaje: 'De vorige opstartstatus van deze items wordt hersteld:',
+    deshacerNada: 'Er is geen wijziging om ongedaan te maken.',
+    hechoOk: 'Wijzigingen toegepast.',
+    deshechoOk: 'De vorige toestand is hersteld.',
+    omitidosNota:
+      'Items die niet meer bestaan, al in die toestand waren of beveiligingsitems zijn, zijn overgeslagen.',
+    aislado: 'In de geïsoleerde omgeving zijn opstartprogramma’s alleen-lezen.',
+    error: 'De bewerking kon niet worden voltooid.',
+  },
+  fichaInicio: {
+    nombre: 'Opstartprogramma’s',
+    descripcion: 'Schakel omkeerbaar uit wat met Windows meestart op uw account.',
+  },
   ficha: {
     nombre: 'Windows optimaliseren',
     descripcion:

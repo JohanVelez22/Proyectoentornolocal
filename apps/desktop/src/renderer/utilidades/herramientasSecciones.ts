@@ -29,6 +29,8 @@ export const PESTANAS_TARJETA = {
   miRed: ['miRed', 'dns'],
   sql: ['sql', 'datosPrueba'],
   texto: ['texto', 'lineasTexto', 'entidadesHtml', 'basesNumericas', 'listaComas', 'nit'],
+  // P8 D3: «Optimizar Windows» (ajustes) y el gestor de «Programas de inicio», en una tarjeta.
+  optimizarWindows: ['optimizarWindows', 'inicioWindows'],
 } as const;
 export type TarjetaConPestanas = keyof typeof PESTANAS_TARJETA;
 
@@ -186,6 +188,8 @@ export const CLAVES_TECNICAS: Readonly<Record<string, string>> = {
   wsl: 'linux ubuntu',
   optimizarWindows:
     'optimizar optimize rendimiento ligero privacidad telemetria debloat servicios xbox mapas energia alto rendimiento animaciones transparencias reversible deshacer',
+  inicioWindows:
+    'inicio startup arranque arrancar autostart autoarranque autorun msconfig taskmgr administrador de tareas programas deshabilitar habilitar boot login',
   windowsSandbox:
     'sandbox wsb vm maquina virtual desechable aislado qemu kvm boxes virtualbox utm parallels vmware',
   cron: 'crontab cronjob laravel schedule scheduler',

@@ -3041,6 +3041,8 @@ export const koExtra: TextosParciales = {
       guiaHttp: 'HTTP',
       guiaTuneles: '터널',
       guiaGit: 'Git',
+      optimizarWindows: '설정',
+      inicioWindows: '시작 프로그램',
     },
     grabar: {
       ayuda:

@@ -3296,6 +3296,7 @@ export const zh: TextosParciales = {
       },
       wireguard: r28Zh.ficha,
       optimizarWindows: r29Zh.ficha,
+      inicioWindows: r29Zh.fichaInicio,
       cripto: {
         nombre: '加密工具',
         descripcion: '哈希、Base64、URL、UUID、密码与 JWT。',

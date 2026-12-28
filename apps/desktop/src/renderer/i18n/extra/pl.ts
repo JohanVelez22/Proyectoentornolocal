@@ -3156,6 +3156,8 @@ export const plExtra: TextosParciales = {
       guiaHttp: 'HTTP',
       guiaTuneles: 'Tunele',
       guiaGit: 'Git',
+      optimizarWindows: 'Ustawienia',
+      inicioWindows: 'Programy startowe',
     },
     grabar: {
       ayuda:

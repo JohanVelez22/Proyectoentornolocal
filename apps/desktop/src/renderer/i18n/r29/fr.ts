@@ -187,9 +187,59 @@ export const r29Fr: TextosR29 = {
       'Windows n’a pas pu créer le point de restauration. Vous pouvez réessayer plus tard ou appliquer les modifications sans point.',
     aplicarSinPunto: 'Appliquer sans point',
   },
+  inicio: {
+    titulo: 'Programmes au démarrage',
+    intro:
+      'Les programmes qui démarrent avec Windows sur votre compte. En désactiver un ne le désinstalle ni n’efface rien : Windows cesse simplement de le lancer, et « Annuler » le remet tel qu’il était.',
+    guiaTitulo: 'Comment ça marche et ce qui n’est PAS touché',
+    guia1:
+      'Vous verrez les programmes au démarrage de VOTRE compte (pas ceux de tout l’ordinateur). Utilisez l’interrupteur de chacun pour le désactiver ou le réactiver.',
+    guia2:
+      'Aucune autorisation d’administrateur n’est requise : seul l’état de démarrage de votre propre compte est modifié.',
+    guia3:
+      'Le programme et son raccourci ne sont jamais supprimés : on indique seulement si Windows doit le lancer, comme le Gestionnaire des tâches.',
+    guia4: '« Annuler » restaure l’état exact d’avant votre dernière modification.',
+    guia5:
+      'Les entrées de sécurité (antivirus, Sécurité Windows) ne peuvent pas être désactivées. Les pilotes du matériel (audio, touches, pavé tactile) sont affichés avec un avertissement.',
+    cargando: 'Lecture des programmes au démarrage…',
+    vacio: 'Aucun programme au démarrage sur votre compte.',
+    ubicRun: 'Compte (registre)',
+    ubicRun32: 'Compte (registre, 32 bits)',
+    ubicCarpeta: 'Dossier de démarrage',
+    estadoHabilitado: 'Activé',
+    estadoDeshabilitado: 'Désactivé',
+    etiquetaSeguridad: 'Sécurité',
+    etiquetaControlador: 'Pilote',
+    avisoSeguridad: 'Entrée de sécurité : elle ne peut pas être désactivée.',
+    avisoOem:
+      'C’est un pilote du matériel ; le désactiver peut affecter l’audio, les touches ou le pavé tactile.',
+    necesitaAdmin: 'Requiert l’administrateur',
+    deshabilitar: 'Désactiver',
+    habilitar: 'Activer',
+    deshacer: 'Annuler',
+    recargar: 'Actualiser',
+    confirmarTitulo: 'Désactiver des programmes au démarrage',
+    confirmarMensaje:
+      'Ces programmes ne démarreront plus avec Windows (vous pourrez les réactiver quand vous voulez) :',
+    confirmarOem:
+      'L’un d’eux est un pilote du matériel : le désactiver peut affecter l’audio, les touches ou le pavé tactile.',
+    deshacerTitulo: 'Annuler la dernière modification',
+    deshacerMensaje: 'L’état de démarrage précédent de ces entrées sera restauré :',
+    deshacerNada: 'Aucune modification à annuler.',
+    hechoOk: 'Modifications appliquées.',
+    deshechoOk: 'L’état précédent a été restauré.',
+    omitidosNota:
+      'Des entrées qui n’existent plus, étaient déjà dans cet état ou sont de sécurité ont été ignorées.',
+    aislado: 'Dans l’environnement isolé, les programmes au démarrage sont en lecture seule.',
+    error: 'L’opération n’a pas pu être terminée.',
+  },
   ficha: {
     nombre: 'Optimiser Windows',
     descripcion:
       'Réglages réversibles de confidentialité, de performances et de services, avec « Annuler ».',
+  },
+  fichaInicio: {
+    nombre: 'Programmes au démarrage',
+    descripcion: 'Désactivez ce qui démarre avec Windows sur votre compte, de façon réversible.',
   },
 };

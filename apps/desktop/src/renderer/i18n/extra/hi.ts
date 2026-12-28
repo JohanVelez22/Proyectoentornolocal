@@ -2957,6 +2957,8 @@ export const hiExtra: TextosParciales = {
       guiaHttp: 'HTTP',
       guiaTuneles: 'टनल',
       guiaGit: 'Git',
+      optimizarWindows: 'सेटिंग्स',
+      inicioWindows: 'स्टार्टअप प्रोग्राम',
     },
     grabar: {
       ayuda:

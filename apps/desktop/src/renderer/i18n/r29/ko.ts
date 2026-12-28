@@ -169,6 +169,55 @@ export const r29Ko: TextosR29 = {
       'Windows가 복원 지점을 만들지 못했습니다. 나중에 다시 시도하거나 복원 지점 없이 변경 사항을 적용할 수 있습니다.',
     aplicarSinPunto: '복원 지점 없이 적용',
   },
+  inicio: {
+    titulo: '시작 프로그램',
+    intro:
+      '사용자 계정에서 Windows와 함께 시작되는 프로그램입니다. 사용 안 함으로 설정해도 제거하거나 삭제하지 않습니다. Windows가 시작하지 않을 뿐이며, ‘실행 취소’로 원래대로 되돌립니다.',
+    guiaTitulo: '작동 방식과 건드리지 않는 것',
+    guia1:
+      '전체 컴퓨터가 아니라 사용자 계정의 시작 프로그램이 표시됩니다. 각 스위치로 사용 안 함 또는 다시 사용으로 설정하세요.',
+    guia2: '관리자 권한이 필요 없습니다. 사용자 본인 계정의 시작 상태만 변경합니다.',
+    guia3:
+      '프로그램이나 바로 가기를 삭제하지 않습니다. Windows가 시작할지 여부만 표시하며, 작업 관리자와 동일합니다.',
+    guia4: '‘실행 취소’는 마지막 변경 직전의 상태를 정확히 복원합니다.',
+    guia5:
+      '보안 항목(백신, Windows 보안)은 사용 안 함으로 설정할 수 없습니다. 장치 드라이버(오디오, 키, 터치패드)는 경고와 함께 표시됩니다.',
+    cargando: '시작 프로그램을 읽는 중…',
+    vacio: '사용자 계정에 시작 프로그램이 없습니다.',
+    ubicRun: '계정(레지스트리)',
+    ubicRun32: '계정(레지스트리, 32비트)',
+    ubicCarpeta: '시작 폴더',
+    estadoHabilitado: '사용',
+    estadoDeshabilitado: '사용 안 함',
+    etiquetaSeguridad: '보안',
+    etiquetaControlador: '드라이버',
+    avisoSeguridad: '보안 항목: 사용 안 함으로 설정할 수 없습니다.',
+    avisoOem:
+      '장치 드라이버입니다. 사용 안 함으로 설정하면 오디오, 키 또는 터치패드에 영향을 줄 수 있습니다.',
+    necesitaAdmin: '관리자 필요',
+    deshabilitar: '사용 안 함',
+    habilitar: '사용',
+    deshacer: '실행 취소',
+    recargar: '새로 고침',
+    confirmarTitulo: '시작 프로그램 사용 안 함',
+    confirmarMensaje:
+      '이 프로그램들은 더 이상 Windows와 함께 시작되지 않습니다(언제든 다시 사용으로 설정할 수 있습니다):',
+    confirmarOem:
+      '그중 하나는 장치 드라이버입니다. 사용 안 함으로 설정하면 오디오, 키 또는 터치패드에 영향을 줄 수 있습니다.',
+    deshacerTitulo: '마지막 변경 실행 취소',
+    deshacerMensaje: '이 항목들의 이전 시작 상태를 복원합니다:',
+    deshacerNada: '실행 취소할 변경이 없습니다.',
+    hechoOk: '변경 사항을 적용했습니다.',
+    deshechoOk: '이전 상태를 복원했습니다.',
+    omitidosNota: '더 이상 없거나 이미 해당 상태이거나 보안 항목인 항목은 건너뛰었습니다.',
+    aislado: '격리 환경에서는 시작 프로그램이 읽기 전용입니다.',
+    error: '작업을 완료할 수 없습니다.',
+  },
+  fichaInicio: {
+    nombre: '시작 프로그램',
+    descripcion:
+      '사용자 계정에서 Windows와 함께 시작되는 항목을 되돌릴 수 있게 사용 안 함으로 설정합니다.',
+  },
   ficha: {
     nombre: 'Windows 최적화',
     descripcion: '“실행 취소”를 지원하는, 되돌릴 수 있는 개인 정보·성능·서비스 설정입니다.',

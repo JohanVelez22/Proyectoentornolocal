@@ -184,9 +184,59 @@ export const r29De: TextosR29 = {
       'Windows konnte den Wiederherstellungspunkt nicht erstellen. Sie können es später erneut versuchen oder die Änderungen ohne Punkt anwenden.',
     aplicarSinPunto: 'Ohne Punkt anwenden',
   },
+  inicio: {
+    titulo: 'Autostart-Programme',
+    intro:
+      'Welche Programme mit Windows in Ihrem Konto starten. Ein Programm zu deaktivieren deinstalliert oder löscht nichts: Windows startet es einfach nicht mehr, und „Rückgängig“ stellt es wie zuvor wieder her.',
+    guiaTitulo: 'So funktioniert es und was NICHT angetastet wird',
+    guia1:
+      'Sie sehen die Autostart-Programme IHRES Kontos (nicht die des gesamten Computers). Mit dem Schalter deaktivieren Sie ein Programm oder schalten es wieder ein.',
+    guia2:
+      'Es sind keine Administratorrechte nötig: Nur der Autostart-Zustand Ihres eigenen Benutzerkontos wird geändert.',
+    guia3:
+      'Das Programm und seine Verknüpfung werden nie gelöscht: Es wird nur markiert, ob Windows es starten soll – genau wie im Task-Manager.',
+    guia4: '„Rückgängig“ stellt genau den Zustand vor Ihrer letzten Änderung wieder her.',
+    guia5:
+      'Sicherheitseinträge (Virenschutz, Windows-Sicherheit) können nicht deaktiviert werden. Gerätetreiber (Audio, Tasten, Touchpad) werden mit einem Hinweis angezeigt.',
+    cargando: 'Autostart-Programme werden gelesen …',
+    vacio: 'In Ihrem Konto gibt es keine Autostart-Programme.',
+    ubicRun: 'Konto (Registrierung)',
+    ubicRun32: 'Konto (Registrierung, 32 Bit)',
+    ubicCarpeta: 'Autostart-Ordner',
+    estadoHabilitado: 'Aktiviert',
+    estadoDeshabilitado: 'Deaktiviert',
+    etiquetaSeguridad: 'Sicherheit',
+    etiquetaControlador: 'Treiber',
+    avisoSeguridad: 'Sicherheitseintrag: kann nicht deaktiviert werden.',
+    avisoOem:
+      'Dies ist ein Gerätetreiber; ihn zu deaktivieren kann Audio, Tasten oder das Touchpad beeinträchtigen.',
+    necesitaAdmin: 'Erfordert Administrator',
+    deshabilitar: 'Deaktivieren',
+    habilitar: 'Aktivieren',
+    deshacer: 'Rückgängig',
+    recargar: 'Aktualisieren',
+    confirmarTitulo: 'Autostart-Programme deaktivieren',
+    confirmarMensaje:
+      'Diese Programme starten nicht mehr mit Windows (Sie können sie jederzeit wieder aktivieren):',
+    confirmarOem:
+      'Eines davon ist ein Gerätetreiber: ihn zu deaktivieren kann Audio, Tasten oder das Touchpad beeinträchtigen.',
+    deshacerTitulo: 'Letzte Änderung rückgängig machen',
+    deshacerMensaje: 'Der vorherige Autostart-Zustand dieser Einträge wird wiederhergestellt:',
+    deshacerNada: 'Es gibt keine Änderung zum Rückgängigmachen.',
+    hechoOk: 'Änderungen übernommen.',
+    deshechoOk: 'Der vorherige Zustand wurde wiederhergestellt.',
+    omitidosNota:
+      'Einträge, die nicht mehr existieren, bereits so waren oder Sicherheitseinträge sind, wurden übersprungen.',
+    aislado: 'In der isolierten Umgebung sind die Autostart-Programme schreibgeschützt.',
+    error: 'Der Vorgang konnte nicht abgeschlossen werden.',
+  },
   ficha: {
     nombre: 'Windows optimieren',
     descripcion:
       'Umkehrbare Einstellungen für Datenschutz, Leistung und Dienste, mit „Rückgängig“.',
+  },
+  fichaInicio: {
+    nombre: 'Autostart-Programme',
+    descripcion: 'Deaktivieren Sie umkehrbar, was mit Windows in Ihrem Konto startet.',
   },
 };

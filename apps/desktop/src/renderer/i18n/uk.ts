@@ -3627,6 +3627,7 @@ export const uk: TextosParciales = {
       },
       wireguard: r28Uk.ficha,
       optimizarWindows: r29Uk.ficha,
+      inicioWindows: r29Uk.fichaInicio,
       cripto: {
         nombre: 'Криптографія',
         descripcion: 'Хеш, base64, URL, UUID, паролі та JWT.',

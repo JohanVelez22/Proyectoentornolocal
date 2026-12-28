@@ -3725,6 +3725,7 @@ export const de: TextosParciales = {
       },
       wireguard: r28De.ficha,
       optimizarWindows: r29De.ficha,
+      inicioWindows: r29De.fichaInicio,
       cripto: {
         nombre: 'Krypto',
         descripcion: 'Hash, Base64, URL, UUID, Passwörter und JWT.',

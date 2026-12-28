@@ -182,6 +182,56 @@ export const r29Tr: TextosR29 = {
       'Windows geri yükleme noktasını oluşturamadı. Daha sonra tekrar deneyebilir veya değişiklikleri noktasız uygulayabilirsiniz.',
     aplicarSinPunto: 'Noktasız uygula',
   },
+  inicio: {
+    titulo: 'Başlangıç programları',
+    intro:
+      'Hesabınızda Windows ile birlikte başlayan programlar. Birini devre dışı bırakmak onu kaldırmaz veya silmez: Windows yalnızca onu başlatmayı bırakır ve «Geri al» eski haline döndürür.',
+    guiaTitulo: 'Nasıl çalışır ve neye DOKUNMAZ',
+    guia1:
+      'Tüm bilgisayarın değil, SİZİN hesabınızın başlangıç programlarını görürsünüz. Her birini anahtarıyla devre dışı bırakın veya yeniden etkinleştirin.',
+    guia2:
+      'Yönetici izni gerektirmez: yalnızca kendi kullanıcı hesabınızın başlangıç durumunu değiştirir.',
+    guia3:
+      'Programı veya kısayolunu asla silmez: Görev Yöneticisi gibi, Windows’un onu başlatıp başlatmayacağını yalnızca işaretler.',
+    guia4: '«Geri al», son değişikliğinizden hemen önceki durumu geri yükler.',
+    guia5:
+      'Güvenlik girdileri (antivirüs, Windows Güvenliği) devre dışı bırakılamaz. Aygıt sürücüleri (ses, tuşlar, dokunmatik yüzey) bir uyarıyla gösterilir.',
+    cargando: 'Başlangıç programları okunuyor…',
+    vacio: 'Hesabınızda başlangıç programı yok.',
+    ubicRun: 'Hesap (kayıt defteri)',
+    ubicRun32: 'Hesap (kayıt defteri, 32 bit)',
+    ubicCarpeta: 'Başlangıç klasörü',
+    estadoHabilitado: 'Etkin',
+    estadoDeshabilitado: 'Devre dışı',
+    etiquetaSeguridad: 'Güvenlik',
+    etiquetaControlador: 'Sürücü',
+    avisoSeguridad: 'Güvenlik girdisi: devre dışı bırakılamaz.',
+    avisoOem:
+      'Bu bir aygıt sürücüsüdür; devre dışı bırakmak sesi, tuşları veya dokunmatik yüzeyi etkileyebilir.',
+    necesitaAdmin: 'Yönetici gerekir',
+    deshabilitar: 'Devre dışı bırak',
+    habilitar: 'Etkinleştir',
+    deshacer: 'Geri al',
+    recargar: 'Yenile',
+    confirmarTitulo: 'Başlangıç programlarını devre dışı bırak',
+    confirmarMensaje:
+      'Bu programlar artık Windows ile başlamayacak (istediğiniz zaman yeniden etkinleştirebilirsiniz):',
+    confirmarOem:
+      'Bunlardan biri bir aygıt sürücüsüdür: devre dışı bırakmak sesi, tuşları veya dokunmatik yüzeyi etkileyebilir.',
+    deshacerTitulo: 'Son değişikliği geri al',
+    deshacerMensaje: 'Bu girdilerin önceki başlangıç durumu geri yüklenecek:',
+    deshacerNada: 'Geri alınacak bir değişiklik yok.',
+    hechoOk: 'Değişiklikler uygulandı.',
+    deshechoOk: 'Önceki durum geri yüklendi.',
+    omitidosNota:
+      'Artık var olmayan, zaten o durumda olan veya güvenlik girdisi olan ögeler atlandı.',
+    aislado: 'Yalıtılmış ortamda başlangıç programları salt okunurdur.',
+    error: 'İşlem tamamlanamadı.',
+  },
+  fichaInicio: {
+    nombre: 'Başlangıç programları',
+    descripcion: 'Hesabınızda Windows ile başlayanları geri alınabilir şekilde devre dışı bırakın.',
+  },
   ficha: {
     nombre: 'Windows’u optimize et',
     descripcion: '“Geri al” özellikli, geri alınabilir gizlilik, performans ve hizmet ayarları.',

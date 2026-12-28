@@ -177,6 +177,55 @@ export const r29Ja: TextosR29 = {
       'Windows は復元ポイントを作成できませんでした。後でやり直すか、ポイントなしで変更を適用できます。',
     aplicarSinPunto: 'ポイントなしで適用',
   },
+  inicio: {
+    titulo: 'スタートアップ',
+    intro:
+      'お使いのアカウントで Windows と一緒に起動するプログラムです。無効にしてもアンインストールや削除はされません。Windows が起動しなくなるだけで、「元に戻す」で元どおりになります。',
+    guiaTitulo: '仕組みと変更しないもの',
+    guia1:
+      '表示されるのはお使いのアカウント（コンピューター全体ではなく）のスタートアップです。各スイッチで無効化または再び有効化できます。',
+    guia2: '管理者権限は不要です。変更するのはご自身のアカウントのスタートアップ状態だけです。',
+    guia3:
+      'プログラムやそのショートカットを削除することはありません。Windows が起動すべきかを記録するだけで、タスク マネージャーと同じです。',
+    guia4: '「元に戻す」は、直前の変更前の状態を正確に復元します。',
+    guia5:
+      'セキュリティ項目（ウイルス対策、Windows セキュリティ）は無効にできません。デバイス ドライバー（オーディオ、キー、タッチパッド）は注意付きで表示されます。',
+    cargando: 'スタートアップを読み込んでいます…',
+    vacio: 'お使いのアカウントにスタートアップはありません。',
+    ubicRun: 'アカウント（レジストリ）',
+    ubicRun32: 'アカウント（レジストリ、32 ビット）',
+    ubicCarpeta: 'スタートアップ フォルダー',
+    estadoHabilitado: '有効',
+    estadoDeshabilitado: '無効',
+    etiquetaSeguridad: 'セキュリティ',
+    etiquetaControlador: 'ドライバー',
+    avisoSeguridad: 'セキュリティ項目: 無効にできません。',
+    avisoOem:
+      'これはデバイス ドライバーです。無効にするとオーディオ、キー、タッチパッドに影響する場合があります。',
+    necesitaAdmin: '管理者が必要',
+    deshabilitar: '無効にする',
+    habilitar: '有効にする',
+    deshacer: '元に戻す',
+    recargar: '更新',
+    confirmarTitulo: 'スタートアップを無効にする',
+    confirmarMensaje:
+      'これらのプログラムは Windows と一緒に起動しなくなります（いつでも再び有効にできます）:',
+    confirmarOem:
+      'その1つはデバイス ドライバーです。無効にするとオーディオ、キー、タッチパッドに影響する場合があります。',
+    deshacerTitulo: '直前の変更を元に戻す',
+    deshacerMensaje: 'これらの項目の以前のスタートアップ状態を復元します:',
+    deshacerNada: '元に戻す変更はありません。',
+    hechoOk: '変更を適用しました。',
+    deshechoOk: '以前の状態を復元しました。',
+    omitidosNota:
+      '存在しない、すでにその状態、またはセキュリティ項目のエントリはスキップしました。',
+    aislado: '隔離環境では、スタートアップは読み取り専用です。',
+    error: '操作を完了できませんでした。',
+  },
+  fichaInicio: {
+    nombre: 'スタートアップ',
+    descripcion: 'お使いのアカウントで Windows と一緒に起動するものを元に戻せる形で無効にします。',
+  },
   ficha: {
     nombre: 'Windows の最適化',
     descripcion:

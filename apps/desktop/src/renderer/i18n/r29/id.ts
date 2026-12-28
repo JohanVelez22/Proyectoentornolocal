@@ -181,6 +181,57 @@ export const r29Id: TextosR29 = {
       'Windows tidak dapat membuat titik pemulihan. Anda dapat mencoba lagi nanti atau menerapkan perubahan tanpa titik.',
     aplicarSinPunto: 'Terapkan tanpa titik',
   },
+  inicio: {
+    titulo: 'Program saat mulai',
+    intro:
+      'Program yang berjalan bersama Windows di akun Anda. Menonaktifkan salah satunya tidak menghapus atau menghilangkan apa pun: Windows hanya berhenti menjalankannya, dan «Urungkan» mengembalikannya seperti semula.',
+    guiaTitulo: 'Cara kerjanya dan apa yang TIDAK diubah',
+    guia1:
+      'Anda akan melihat program saat mulai AKUN Anda (bukan seluruh komputer). Gunakan sakelar masing-masing untuk menonaktifkan atau mengaktifkannya kembali.',
+    guia2:
+      'Tidak memerlukan izin administrator: hanya mengubah status saat mulai akun pengguna Anda sendiri.',
+    guia3:
+      'Program atau pintasannya tidak pernah dihapus: hanya menandai apakah Windows harus menjalankannya, sama seperti Pengelola Tugas.',
+    guia4: '«Urungkan» memulihkan keadaan persis sebelum perubahan terakhir Anda.',
+    guia5:
+      'Entri keamanan (antivirus, Keamanan Windows) tidak dapat dinonaktifkan. Driver perangkat (audio, tombol, panel sentuh) ditampilkan dengan peringatan.',
+    cargando: 'Membaca program saat mulai…',
+    vacio: 'Tidak ada program saat mulai di akun Anda.',
+    ubicRun: 'Akun (registri)',
+    ubicRun32: 'Akun (registri, 32-bit)',
+    ubicCarpeta: 'Folder Startup',
+    estadoHabilitado: 'Aktif',
+    estadoDeshabilitado: 'Nonaktif',
+    etiquetaSeguridad: 'Keamanan',
+    etiquetaControlador: 'Driver',
+    avisoSeguridad: 'Entri keamanan: tidak dapat dinonaktifkan.',
+    avisoOem:
+      'Ini driver perangkat; menonaktifkannya dapat memengaruhi audio, tombol, atau panel sentuh.',
+    necesitaAdmin: 'Perlu administrator',
+    deshabilitar: 'Nonaktifkan',
+    habilitar: 'Aktifkan',
+    deshacer: 'Urungkan',
+    recargar: 'Muat ulang',
+    confirmarTitulo: 'Nonaktifkan program saat mulai',
+    confirmarMensaje:
+      'Program ini tidak akan lagi berjalan bersama Windows (Anda dapat mengaktifkannya kembali kapan saja):',
+    confirmarOem:
+      'Salah satunya adalah driver perangkat: menonaktifkannya dapat memengaruhi audio, tombol, atau panel sentuh.',
+    deshacerTitulo: 'Urungkan perubahan terakhir',
+    deshacerMensaje: 'Keadaan saat mulai sebelumnya dari entri ini akan dipulihkan:',
+    deshacerNada: 'Tidak ada perubahan untuk diurungkan.',
+    hechoOk: 'Perubahan diterapkan.',
+    deshechoOk: 'Keadaan sebelumnya dipulihkan.',
+    omitidosNota:
+      'Entri yang sudah tidak ada, sudah dalam keadaan itu, atau merupakan entri keamanan dilewati.',
+    aislado: 'Di lingkungan terisolasi, program saat mulai hanya-baca.',
+    error: 'Operasi tidak dapat diselesaikan.',
+  },
+  fichaInicio: {
+    nombre: 'Program saat mulai',
+    descripcion:
+      'Nonaktifkan apa yang berjalan bersama Windows di akun Anda, secara dapat diurungkan.',
+  },
   ficha: {
     nombre: 'Optimalkan Windows',
     descripcion:

@@ -3167,6 +3167,8 @@ export const itExtra: TextosParciales = {
       guiaHttp: 'HTTP',
       guiaTuneles: 'Tunnel',
       guiaGit: 'Git',
+      optimizarWindows: 'Impostazioni',
+      inicioWindows: 'Programmi all’avvio',
     },
     grabar: {
       ayuda:

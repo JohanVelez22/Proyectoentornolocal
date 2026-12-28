@@ -3136,6 +3136,8 @@ export const jaExtra: TextosParciales = {
       guiaHttp: 'HTTP',
       guiaTuneles: 'トンネル',
       guiaGit: 'Git',
+      optimizarWindows: '設定',
+      inicioWindows: 'スタートアップ',
     },
     grabar: {
       ayuda:

@@ -182,8 +182,58 @@ export const r29Pt: TextosR29 = {
       'O Windows não conseguiu criar o ponto de restauro. Pode tentar novamente mais tarde ou aplicar as alterações sem ponto.',
     aplicarSinPunto: 'Aplicar sem ponto',
   },
+  inicio: {
+    titulo: 'Programas de arranque',
+    intro:
+      'Que programas arrancam com o Windows na sua conta. Desativar um não o desinstala nem apaga nada: o Windows deixa de o iniciar e «Anular» repõe-no como estava.',
+    guiaTitulo: 'Como funciona e o que NÃO altera',
+    guia1:
+      'Verá os programas de arranque da SUA conta (não os de todo o computador). Use o interruptor de cada um para o desativar ou voltar a ativar.',
+    guia2:
+      'Não pede permissão de administrador: só altera o estado de arranque da sua própria conta de utilizador.',
+    guia3:
+      'Nunca apaga o programa nem o seu atalho: só marca se o Windows o deve iniciar, tal como o Gestor de Tarefas.',
+    guia4: '«Anular» repõe o estado exato que havia antes da sua última alteração.',
+    guia5:
+      'As entradas de segurança (antivírus, Segurança do Windows) não podem ser desativadas. Os controladores do equipamento (áudio, teclas, painel tátil) são apresentados com um aviso.',
+    cargando: 'A ler os programas de arranque…',
+    vacio: 'Não há programas de arranque na sua conta.',
+    ubicRun: 'Conta (registo)',
+    ubicRun32: 'Conta (registo, 32 bits)',
+    ubicCarpeta: 'Pasta de arranque',
+    estadoHabilitado: 'Ativado',
+    estadoDeshabilitado: 'Desativado',
+    etiquetaSeguridad: 'Segurança',
+    etiquetaControlador: 'Controlador',
+    avisoSeguridad: 'Entrada de segurança: não pode ser desativada.',
+    avisoOem:
+      'É um controlador do equipamento; desativá-lo pode afetar o áudio, as teclas ou o painel tátil.',
+    necesitaAdmin: 'Pede administrador',
+    deshabilitar: 'Desativar',
+    habilitar: 'Ativar',
+    deshacer: 'Anular',
+    recargar: 'Atualizar',
+    confirmarTitulo: 'Desativar programas de arranque',
+    confirmarMensaje:
+      'Estes programas deixarão de arrancar com o Windows (pode voltar a ativá-los quando quiser):',
+    confirmarOem:
+      'Algum é um controlador do equipamento: desativá-lo pode afetar o áudio, as teclas ou o painel tátil.',
+    deshacerTitulo: 'Anular a última alteração',
+    deshacerMensaje: 'Será reposto o estado de arranque anterior destas entradas:',
+    deshacerNada: 'Não há nenhuma alteração para anular.',
+    hechoOk: 'Alterações aplicadas.',
+    deshechoOk: 'O estado anterior foi reposto.',
+    omitidosNota:
+      'Foram ignoradas entradas que já não existem, já estavam assim ou são de segurança.',
+    aislado: 'No ambiente isolado, os programas de arranque são só de leitura.',
+    error: 'Não foi possível concluir a operação.',
+  },
   ficha: {
     nombre: 'Otimizar o Windows',
     descripcion: 'Ajustes reversíveis de privacidade, desempenho e serviços, com «Anular».',
+  },
+  fichaInicio: {
+    nombre: 'Programas de arranque',
+    descripcion: 'Desative o que arranca com o Windows na sua conta, de forma reversível.',
   },
 };

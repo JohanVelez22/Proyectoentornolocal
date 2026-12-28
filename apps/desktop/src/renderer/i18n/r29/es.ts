@@ -178,9 +178,58 @@ export const r29Es = {
       'Windows no pudo crear el punto de restauración. Puede volver a intentarlo más tarde o aplicar los cambios sin punto.',
     aplicarSinPunto: 'Aplicar sin punto',
   },
+  inicio: {
+    titulo: 'Programas de inicio',
+    intro:
+      'Qué programas arrancan con Windows en su cuenta. Deshabilitar uno no lo desinstala ni borra nada: Windows deja de iniciarlo y «Deshacer» lo devuelve a como estaba.',
+    guiaTitulo: 'Cómo funciona y qué NO toca',
+    guia1:
+      'Verá los programas de inicio de SU cuenta (no los de todo el equipo). Use el interruptor de cada uno para deshabilitarlo o volver a habilitarlo.',
+    guia2:
+      'No pide permiso de administrador: solo cambia el estado de inicio de su propia cuenta de usuario.',
+    guia3:
+      'Nunca borra el programa ni su acceso directo: solo marca si Windows debe iniciarlo, igual que el Administrador de tareas.',
+    guia4: '«Deshacer» restaura el estado exacto que había antes de su último cambio.',
+    guia5:
+      'Las entradas de seguridad (antivirus, Seguridad de Windows) no se pueden deshabilitar. Los controladores del equipo (audio, teclas, panel táctil) se muestran con un aviso.',
+    cargando: 'Leyendo los programas de inicio…',
+    vacio: 'No hay programas de inicio en su cuenta.',
+    ubicRun: 'Cuenta (registro)',
+    ubicRun32: 'Cuenta (registro, 32 bits)',
+    ubicCarpeta: 'Carpeta de inicio',
+    estadoHabilitado: 'Habilitado',
+    estadoDeshabilitado: 'Deshabilitado',
+    etiquetaSeguridad: 'Seguridad',
+    etiquetaControlador: 'Controlador',
+    avisoSeguridad: 'Entrada de seguridad: no se puede deshabilitar.',
+    avisoOem:
+      'Es un controlador del equipo; deshabilitarlo puede afectar al audio, las teclas o el panel táctil.',
+    necesitaAdmin: 'Pide administrador',
+    deshabilitar: 'Deshabilitar',
+    habilitar: 'Habilitar',
+    deshacer: 'Deshacer',
+    recargar: 'Actualizar',
+    confirmarTitulo: 'Deshabilitar programas de inicio',
+    confirmarMensaje:
+      'Estos programas dejarán de arrancar con Windows (puede volver a habilitarlos cuando quiera):',
+    confirmarOem:
+      'Alguno es un controlador del equipo: deshabilitarlo puede afectar al audio, las teclas o el panel táctil.',
+    deshacerTitulo: 'Deshacer el último cambio',
+    deshacerMensaje: 'Se restaurará el estado de inicio anterior de estas entradas:',
+    deshacerNada: 'No hay ningún cambio que deshacer.',
+    hechoOk: 'Cambios aplicados.',
+    deshechoOk: 'Se restauró el estado anterior.',
+    omitidosNota: 'Se omitieron entradas que ya no existen, ya estaban así o son de seguridad.',
+    aislado: 'En el entorno aislado, los programas de inicio son de solo lectura.',
+    error: 'No se pudo completar la operación.',
+  },
   ficha: {
     nombre: 'Optimizar Windows',
     descripcion: 'Ajustes reversibles de privacidad, rendimiento y servicios, con «Deshacer».',
+  },
+  fichaInicio: {
+    nombre: 'Programas de inicio',
+    descripcion: 'Deshabilite lo que arranca con Windows en su cuenta, de forma reversible.',
   },
 };
 

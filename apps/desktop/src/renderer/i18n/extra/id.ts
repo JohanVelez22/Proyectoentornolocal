@@ -3098,6 +3098,8 @@ export const idExtra: TextosParciales = {
       guiaHttp: 'HTTP',
       guiaTuneles: 'Terowongan',
       guiaGit: 'Git',
+      optimizarWindows: 'Pengaturan',
+      inicioWindows: 'Program saat mulai',
     },
     grabar: {
       ayuda:

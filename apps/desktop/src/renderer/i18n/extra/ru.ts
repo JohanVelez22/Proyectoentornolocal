@@ -3124,6 +3124,8 @@ export const ruExtra: TextosParciales = {
       guiaHttp: 'HTTP',
       guiaTuneles: 'Туннели',
       guiaGit: 'Git',
+      optimizarWindows: 'Настройки',
+      inicioWindows: 'Программы автозагрузки',
     },
     grabar: {
       ayuda:

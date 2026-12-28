@@ -181,6 +181,56 @@ export const r29Pl: TextosR29 = {
       'System Windows nie mógł utworzyć punktu przywracania. Możesz spróbować ponownie później lub zastosować zmiany bez punktu.',
     aplicarSinPunto: 'Zastosuj bez punktu',
   },
+  inicio: {
+    titulo: 'Programy startowe',
+    intro:
+      'Programy uruchamiane razem z systemem Windows na Twoim koncie. Wyłączenie któregoś nie odinstalowuje go ani nic nie usuwa: Windows po prostu przestaje go uruchamiać, a «Cofnij» przywraca stan sprzed zmiany.',
+    guiaTitulo: 'Jak to działa i czego NIE zmienia',
+    guia1:
+      'Zobaczysz programy startowe SWOJEGO konta (nie całego komputera). Przełącznikiem każdego z nich wyłączysz go lub ponownie włączysz.',
+    guia2:
+      'Nie wymaga uprawnień administratora: zmienia tylko stan startowy Twojego konta użytkownika.',
+    guia3:
+      'Nigdy nie usuwa programu ani jego skrótu: oznacza tylko, czy Windows ma go uruchamiać — tak jak Menedżer zadań.',
+    guia4: '«Cofnij» przywraca dokładny stan sprzed ostatniej zmiany.',
+    guia5:
+      'Wpisów zabezpieczeń (antywirus, Zabezpieczenia Windows) nie można wyłączyć. Sterowniki urządzeń (dźwięk, klawisze, touchpad) są pokazywane z ostrzeżeniem.',
+    cargando: 'Odczytywanie programów startowych…',
+    vacio: 'Na Twoim koncie nie ma programów startowych.',
+    ubicRun: 'Konto (rejestr)',
+    ubicRun32: 'Konto (rejestr, 32-bitowy)',
+    ubicCarpeta: 'Folder Autostart',
+    estadoHabilitado: 'Włączony',
+    estadoDeshabilitado: 'Wyłączony',
+    etiquetaSeguridad: 'Zabezpieczenia',
+    etiquetaControlador: 'Sterownik',
+    avisoSeguridad: 'Wpis zabezpieczeń: nie można go wyłączyć.',
+    avisoOem:
+      'To sterownik urządzenia; jego wyłączenie może wpłynąć na dźwięk, klawisze lub touchpad.',
+    necesitaAdmin: 'Wymaga administratora',
+    deshabilitar: 'Wyłącz',
+    habilitar: 'Włącz',
+    deshacer: 'Cofnij',
+    recargar: 'Odśwież',
+    confirmarTitulo: 'Wyłącz programy startowe',
+    confirmarMensaje:
+      'Te programy nie będą już uruchamiane z Windows (możesz je ponownie włączyć w dowolnej chwili):',
+    confirmarOem:
+      'Jeden z nich to sterownik urządzenia: jego wyłączenie może wpłynąć na dźwięk, klawisze lub touchpad.',
+    deshacerTitulo: 'Cofnij ostatnią zmianę',
+    deshacerMensaje: 'Zostanie przywrócony poprzedni stan startowy tych wpisów:',
+    deshacerNada: 'Nie ma zmiany do cofnięcia.',
+    hechoOk: 'Zmiany zastosowane.',
+    deshechoOk: 'Przywrócono poprzedni stan.',
+    omitidosNota:
+      'Pominięto wpisy, które już nie istnieją, były już w tym stanie lub są wpisami zabezpieczeń.',
+    aislado: 'W środowisku izolowanym programy startowe są tylko do odczytu.',
+    error: 'Nie udało się ukończyć operacji.',
+  },
+  fichaInicio: {
+    nombre: 'Programy startowe',
+    descripcion: 'Odwracalnie wyłącz to, co uruchamia się z Windows na Twoim koncie.',
+  },
   ficha: {
     nombre: 'Optymalizacja Windows',
     descripcion: 'Odwracalne ustawienia prywatności, wydajności i usług z funkcją „Cofnij”.',

@@ -3197,6 +3197,8 @@ export const nlExtra: TextosParciales = {
       guiaHttp: 'HTTP',
       guiaTuneles: 'Tunnels',
       guiaGit: 'Git',
+      optimizarWindows: 'Instellingen',
+      inicioWindows: 'Opstartprogramma’s',
     },
     grabar: {
       ayuda:

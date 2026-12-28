@@ -3513,6 +3513,7 @@ export const hi: TextosParciales = {
       },
       wireguard: r28Hi.ficha,
       optimizarWindows: r29Hi.ficha,
+      inicioWindows: r29Hi.fichaInicio,
       cripto: {
         nombre: 'क्रिप्टो',
         descripcion: 'हैश, base64, URL, UUID, पासवर्ड और JWT।',
