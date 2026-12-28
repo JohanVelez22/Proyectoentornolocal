@@ -56,6 +56,11 @@ export interface RamaLocal {
 export interface GrafoRepositorio {
   commits: CommitGrafo[];
   ramas: RamaLocal[];
+  /**
+   * Ramas que solo están en el remoto (todavía sin copia local), por nombre corto (`origin/x`).
+   * Se puede cambiar a ellas: git crea la rama local que la sigue.
+   */
+  ramasRemotas: string[];
   /** Hash de HEAD; null en un repositorio sin commits. */
   cabeza: string | null;
   /** Rama actual; null con el HEAD suelto o sin commits. */
@@ -191,6 +196,26 @@ export function interpretarRamas(salida: string): RamaLocal[] {
       atras: at ? Number(at[1]) : 0,
       desaparecida: t.includes('gone'),
     });
+  }
+  return res;
+}
+
+/**
+ * Interpreta `git for-each-ref --format=%(refname:short) refs/remotes` y deja solo las ramas que
+ * aún no tienen una local del mismo nombre: a esas se puede cambiar (git crea la rama local que
+ * las sigue). Se descarta el puntero `origin/HEAD`.
+ */
+export function interpretarRamasRemotas(salida: string, locales: Iterable<string>): string[] {
+  const hayLocal = new Set(locales);
+  const vistas = new Set<string>();
+  const res: string[] = [];
+  for (const l of salida.split(/\r?\n/)) {
+    const nombre = l.trim();
+    if (!nombre || !nombre.includes('/') || nombre.endsWith('/HEAD')) continue;
+    const corta = nombre.slice(nombre.indexOf('/') + 1);
+    if (!corta || hayLocal.has(corta) || vistas.has(nombre)) continue;
+    vistas.add(nombre);
+    res.push(nombre);
   }
   return res;
 }

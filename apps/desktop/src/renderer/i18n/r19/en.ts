@@ -538,6 +538,7 @@ export const r19En: TextosR19 = {
     sinRemoto: 'This project is not on GitHub yet. Publish it from its card.',
     sinCommits:
       'Nothing was pushed: this project has no commits yet. Make at least one and push again.',
+    nadaQueSubir: 'There is nothing new to push.',
     bloqueadoSubir:
       'Nothing was pushed: these files contain keys or private data that would become visible.',
     bloqueadoPreparar: 'Left out for safety: they seem to contain keys or data backups.',

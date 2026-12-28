@@ -540,6 +540,7 @@ export const r19Pl: TextosR19 = {
     sinRemoto: 'Tego projektu nie ma jeszcze na GitHubie. Opublikuj go z jego karty.',
     sinCommits:
       'Nic nie wysłano: ten projekt nie ma jeszcze żadnego commita. Utwórz przynajmniej jeden i wyślij ponownie.',
+    nadaQueSubir: 'Nie ma nic nowego do wysłania.',
     bloqueadoSubir:
       'Nic nie wysłano: te pliki zawierają klucze lub prywatne dane, które stałyby się widoczne.',
     bloqueadoPreparar:

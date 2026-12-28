@@ -163,6 +163,17 @@ describe('unir y cambiar de rama (repositorios reales)', () => {
     await u.cambiar(mio, 'main');
     await u.cambiar(mio, 'corrección/añadir-función');
     await u.cambiar(mio, 'main');
+    // A una rama que SOLO está en el remoto se cambia por su nombre completo «remoto/rama»,
+    // comprobado contra el listado vivo de `git branch -r`; git crea la local que la sigue.
+    git(mio, 'branch', '-D', 'solo-remota');
+    await u.cambiar(mio, 'origin/solo-remota');
+    expect(git(mio, 'branch', '--show-current')).toBe('solo-remota');
+    expect(git(mio, 'rev-parse', '--abbrev-ref', '@{upstream}')).toBe('origin/solo-remota');
+    // Un «remoto/rama» que no está en el listado vivo no se usa con --track (nombre libre).
+    await u.cambiar(mio, 'main');
+    await expect(u.cambiar(mio, 'origin/inventada')).rejects.toMatchObject({
+      codigo: 'git.rama_fallo',
+    });
     await expect(u.cambiar(mio, 'no-existe')).rejects.toMatchObject({ codigo: 'git.rama_fallo' });
     for (const bien of ['versión-2', 'función', 'corrección', 'ñandú', 'release/1.0'])
       expect(validarRama(bien)).toBe(bien);

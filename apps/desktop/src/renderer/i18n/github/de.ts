@@ -134,6 +134,8 @@ export const githubDe = {
       porTraer: (n: number) => plural(n, 'Commit zum Abrufen', 'Commits zum Abrufen'),
       desaparecida: 'der Remote-Branch existiert nicht mehr',
       actual: 'aktuell',
+      ramasRemotasTitulo: 'Nur im Remote vorhandene Branches',
+      soloRemota: 'nur im Remote',
       commitDe: (autor: string, fecha: string) => `${autor} · ${fecha}`,
       sinCambios: 'Keine Änderungen: Alles ist gespeichert.',
       zonas: {

@@ -129,6 +129,8 @@ export const githubIt = {
       porTraer: (n: number) => plural(n, 'commit da scaricare', 'commit da scaricare'),
       desaparecida: 'il branch remoto non esiste più',
       actual: 'attuale',
+      ramasRemotasTitulo: 'Rami solo sul remoto',
+      soloRemota: 'solo sul remoto',
       commitDe: (autor: string, fecha: string) => `${autor} · ${fecha}`,
       sinCambios: 'Nessuna modifica: tutto è salvato.',
       zonas: {

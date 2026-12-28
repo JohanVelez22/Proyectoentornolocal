@@ -9,6 +9,7 @@ import {
   FORMATO_LOG,
   interpretarLog,
   interpretarRamas,
+  interpretarRamasRemotas,
   interpretarStatusZ,
   MAX_ARCHIVO_DIFF,
   MAX_COMMITS_GRAFO,
@@ -743,6 +744,7 @@ export class Git {
       // Mensajes de git siempre en inglés (no en el idioma del equipo): así la app los
       // clasifica igual en Windows, Linux y Mac. `quotePath` mantiene las rutas en ASCII.
       LC_ALL: 'C',
+      LANG: 'C',
       LANGUAGE: 'C',
       LC_MESSAGES: 'C',
     };
@@ -1159,8 +1161,20 @@ export class Git {
     ]);
     const ramas = ramasR.codigo === 0 ? interpretarRamas(ramasR.stdout) : [];
     const ramaActual = ramas.find((r) => r.actual)?.nombre ?? null;
+    const remotasR = await this.lectura(carpeta, [
+      'for-each-ref',
+      '--format=%(refname:short)',
+      'refs/remotes',
+    ]);
+    const ramasRemotas =
+      remotasR.codigo === 0
+        ? interpretarRamasRemotas(
+            remotasR.stdout,
+            ramas.map((r) => r.nombre),
+          )
+        : [];
     if (cabeza === null && ramas.length === 0) {
-      return { commits: [], ramas, cabeza: null, ramaActual: null, truncado: false };
+      return { commits: [], ramas, ramasRemotas, cabeza: null, ramaActual: null, truncado: false };
     }
     const remotos = await this.remotos(carpeta);
     const l = await this.lectura(carpeta, [
@@ -1176,13 +1190,13 @@ export class Git {
     if (l.codigo !== 0) {
       // Sin commits todavía: el diagrama queda vacío.
       if (/does not have any commits|bad default revision|unknown revision/i.test(l.stderr)) {
-        return { commits: [], ramas, cabeza, ramaActual, truncado: false };
+        return { commits: [], ramas, ramasRemotas, cabeza, ramaActual, truncado: false };
       }
       throw this.noRepositorio(carpeta, l.stderr);
     }
     const commits = interpretarLog(l.stdout, remotos);
     const truncado = commits.length > tope;
-    return { commits: commits.slice(0, tope), ramas, cabeza, ramaActual, truncado };
+    return { commits: commits.slice(0, tope), ramas, ramasRemotas, cabeza, ramaActual, truncado };
   }
 
   /** Cambios del árbol de trabajo: preparados, sin preparar, sin seguir y en conflicto. */

@@ -104,6 +104,8 @@ export const githubZh = {
       porTraer: (n: number) => `${n} 个提交待拉取`,
       desaparecida: '远程分支已不存在',
       actual: '当前',
+      ramasRemotasTitulo: '仅在远程的分支',
+      soloRemota: '仅在远程',
       commitDe: (autor: string, fecha: string) => `${autor} · ${fecha}`,
       sinCambios: '没有更改：所有内容都已保存。',
       zonas: {

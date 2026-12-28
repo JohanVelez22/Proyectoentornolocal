@@ -118,4 +118,27 @@ describe.skipIf(!hayGit)('QA Git en Proyectos (1.0.2)', () => {
     },
     PLAZO,
   );
+
+  it(
+    'bug 3: el grafo ofrece las ramas que solo están en el remoto',
+    async () => {
+      const dir = await repo('solo-remota');
+      const bare = `${dir}-bare.git`;
+      await real(raizTemporal, 'init', '--bare', '-b', 'main', bare.replace(/\\/g, '/'));
+      await prepararArchivo(dir);
+      await real(dir, 'commit', '-q', '-m', 'uno');
+      await real(dir, 'remote', 'add', 'origin', bare.replace(/\\/g, '/'));
+      await real(dir, 'push', '-u', 'origin', 'main');
+      await real(dir, 'switch', '-c', 'novedad');
+      await real(dir, 'push', '-u', 'origin', 'novedad');
+      await real(dir, 'switch', 'main');
+      await real(dir, 'branch', '-D', 'novedad');
+      await real(dir, 'fetch', 'origin');
+      const g = await confiado().grafo(dir);
+      expect(g.ramasRemotas).toContain('origin/novedad');
+      expect(g.ramasRemotas).not.toContain('origin/main');
+      expect(g.ramas.map((r) => r.nombre)).not.toContain('novedad');
+    },
+    PLAZO,
+  );
 });

@@ -132,6 +132,8 @@ export const githubNl = {
       porTraer: (n: number) => plural(n, 'commit om op te halen', 'commits om op te halen'),
       desaparecida: 'de externe branch bestaat niet meer',
       actual: 'huidige',
+      ramasRemotasTitulo: 'Branches alleen op de remote',
+      soloRemota: 'alleen op de remote',
       commitDe: (autor: string, fecha: string) => `${autor} · ${fecha}`,
       sinCambios: 'Geen wijzigingen: alles is opgeslagen.',
       zonas: {

@@ -533,6 +533,7 @@ export const r19Tr: TextosR19 = {
     sinRemoto: "Bu proje henüz GitHub'da değil. Kartından yayımlayın.",
     sinCommits:
       'Hiçbir şey gönderilmedi: bu projede henüz hiç commit yok. En az bir tane yapıp yeniden gönderin.',
+    nadaQueSubir: 'Gönderilecek yeni bir şey yok.',
     bloqueadoSubir:
       'Hiçbir şey gönderilmedi: bu dosyalarda görünür hâle gelecek anahtarlar veya özel veriler var.',
     bloqueadoPreparar:

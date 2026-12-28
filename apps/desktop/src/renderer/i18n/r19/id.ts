@@ -535,6 +535,7 @@ export const r19Id: TextosR19 = {
     sinRemoto: 'Proyek ini belum ada di GitHub. Terbitkan dari kartunya.',
     sinCommits:
       'Tidak ada yang diunggah: proyek ini belum punya commit sama sekali. Buat setidaknya satu lalu unggah lagi.',
+    nadaQueSubir: 'Tidak ada yang baru untuk diunggah.',
     bloqueadoSubir:
       'Tidak ada yang dikirim: berkas ini berisi kunci atau data pribadi yang akan terlihat.',
     bloqueadoPreparar: 'Dikecualikan demi keamanan: tampaknya berisi kunci atau salinan data.',

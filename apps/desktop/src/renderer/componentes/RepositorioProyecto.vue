@@ -368,6 +368,7 @@ async function verDiff(c: CambioArchivo): Promise<void> {
         type="success"
         ghost
         :disabled="!porSubir"
+        :title="porSubir ? undefined : t2.nadaQueSubir"
         :loading="subida.subiendo()"
         data-testid="repo-subir"
         @click="pedirSubir"
@@ -439,6 +440,27 @@ async function verDiff(c: CambioArchivo): Promise<void> {
                 class="cambiar"
                 :loading="ocupado('rama')"
                 @click="cambiarRama(r.nombre)"
+              >
+                {{ textos.r21.gitTarjeta.ramas.cambiar }}
+              </NButton>
+            </li>
+          </ul>
+          <ul v-if="grafo.ramasRemotas.length" class="ramas" :aria-label="t.ramasRemotasTitulo">
+            <li v-for="r in grafo.ramasRemotas" :key="r" class="rama">
+              <NTag size="small" :bordered="false" type="warning">
+                <template #icon
+                  ><NIcon><GitBranch /></NIcon
+                ></template>
+                {{ r }}
+              </NTag>
+              <span class="tenue">{{ t.soloRemota }}</span>
+              <NButton
+                size="tiny"
+                type="info"
+                ghost
+                class="cambiar"
+                :loading="ocupado('rama')"
+                @click="cambiarRama(r)"
               >
                 {{ textos.r21.gitTarjeta.ramas.cambiar }}
               </NButton>

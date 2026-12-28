@@ -541,6 +541,7 @@ export const r19It: TextosR19 = {
     sinRemoto: 'Questo progetto non è ancora su GitHub. Lo pubblichi dalla sua scheda.',
     sinCommits:
       'Non è stato inviato nulla: questo progetto non ha ancora alcun commit. Creane almeno uno e riprova.',
+    nadaQueSubir: 'Non c’è nulla di nuovo da caricare.',
     bloqueadoSubir:
       'Non è stato inviato nulla: questi file contengono chiavi o dati privati che diventerebbero visibili.',
     bloqueadoPreparar: 'Esclusi per sicurezza: sembrano contenere chiavi o copie di dati.',

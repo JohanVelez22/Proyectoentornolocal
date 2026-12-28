@@ -123,6 +123,8 @@ export const githubKo = {
       porTraer: (n: number) => `가져올 커밋 ${n}개`,
       desaparecida: '원격 브랜치가 더 이상 없습니다',
       actual: '현재',
+      ramasRemotasTitulo: '원격에만 있는 브랜치',
+      soloRemota: '원격에만',
       commitDe: (autor: string, fecha: string) => `${autor} · ${fecha}`,
       sinCambios: '변경 사항이 없습니다. 모두 저장되어 있습니다.',
       zonas: {
