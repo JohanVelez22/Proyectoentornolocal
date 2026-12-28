@@ -136,6 +136,16 @@ export const r29Nl: TextosR29 = {
       'Past Edge-beleid toe: schakelt metrische rapportage, op diagnostiek gebaseerde personalisatie en aanbevelingen uit.',
     ajEdgeTelemetriaRiesgo:
       'Geen risico; raakt SmartScreen of de browserbeveiliging niet aan. Omkeerbaar.',
+    ajArranqueRapidoNombre: 'Snel opstarten uitschakelen',
+    ajArranqueRapidoDetalle:
+      'Zet HiberbootEnabled op 0. Windows sluit volledig af in plaats van de kernel in slaapstand te zetten; opstarten duurt iets langer maar is schoner, zonder de slaapstand aan te raken.',
+    ajArranqueRapidoRiesgo:
+      'Geen risico; lost vaak onvolledige afsluitingen en problemen na updates op. Omkeerbaar met «Ongedaan maken».',
+    ajHibernacionNombre: 'Sluimerstand (hibernation) uitschakelen',
+    ajHibernacionDetalle:
+      'Voert «powercfg /hibernate off» uit: maakt hiberfil.sys (enkele GB) vrij en verwijdert de optie Sluimerstand. Dit schakelt ook snel opstarten uit.',
+    ajHibernacionRiesgo:
+      'Op een laptop is er zonder sluimerstand geen hybride slaapstand: als de batterij tijdens de slaapstand leegraakt, gaat niet-opgeslagen werk verloren. Omkeerbaar met «Ongedaan maken».',
     ajEnergiaNombre: 'Energiebeheerschema “Hoge prestaties”',
     ajEnergiaDetalle:
       'Activeert het energiebeheerschema “Hoge prestaties” om vertraging bij compilaties en services te voorkomen.',

@@ -137,6 +137,16 @@ export const r29Tr: TextosR29 = {
       'Edge ilkelerini uygular: ölçüm gönderimini, tanılamaya dayalı kişiselleştirmeyi ve önerileri kapatır.',
     ajEdgeTelemetriaRiesgo:
       'Risk yok; SmartScreen’e veya tarayıcı güvenliğine dokunmaz. Geri alınabilir.',
+    ajArranqueRapidoNombre: 'Hızlı başlatmayı kapat',
+    ajArranqueRapidoDetalle:
+      'HiberbootEnabled değerini 0 yapar. Windows çekirdeği hazırda bekletmek yerine tamamen kapanır; önyükleme biraz yavaş ama daha temiz olur, hazırda beklemeye dokunmadan.',
+    ajArranqueRapidoRiesgo:
+      'Risk yok; yarım kalan kapatmaları ve güncelleme sonrası sorunları çoğu kez düzeltir. «Geri al» ile geri alınır.',
+    ajHibernacionNombre: 'Hazırda beklemeyi kapat',
+    ajHibernacionDetalle:
+      '«powercfg /hibernate off» çalıştırır: hiberfil.sys (birkaç GB) boşaltılır ve Hazırda Beklet seçeneği kaldırılır. Bu, hızlı başlatmayı da kapatır.',
+    ajHibernacionRiesgo:
+      'Dizüstünde hazırda bekleme olmadan hibrit uyku olmaz: uyku sırasında pil biterse kaydedilmemiş çalışma kaybolur. «Geri al» ile geri alınır.',
     ajEnergiaNombre: '“Yüksek performans” planı',
     ajEnergiaDetalle:
       'Derlemelerde ve hizmetlerde yavaşlamayı önlemek için “Yüksek performans” güç planını etkinleştirir.',

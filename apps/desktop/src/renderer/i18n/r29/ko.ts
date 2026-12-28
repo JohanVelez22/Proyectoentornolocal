@@ -126,6 +126,16 @@ export const r29Ko: TextosR29 = {
       'Edge 정책을 적용합니다. 메트릭 보고, 진단 기반 개인 설정, 추천을 끕니다.',
     ajEdgeTelemetriaRiesgo:
       '위험 없음; SmartScreen이나 브라우저 보안은 건드리지 않습니다. 되돌릴 수 있습니다.',
+    ajArranqueRapidoNombre: '빠른 시작 끄기',
+    ajArranqueRapidoDetalle:
+      'HiberbootEnabled를 0으로 설정합니다. 커널을 최대 절전하지 않고 완전히 종료합니다. 부팅이 조금 느려지지만 더 깔끔하며, 최대 절전은 건드리지 않습니다.',
+    ajArranqueRapidoRiesgo:
+      '위험 없음; 불완전한 종료와 업데이트 후 문제를 자주 해결합니다. «실행 취소»로 되돌릴 수 있습니다.',
+    ajHibernacionNombre: '최대 절전 끄기',
+    ajHibernacionDetalle:
+      '«powercfg /hibernate off»를 실행합니다. hiberfil.sys(수 GB)를 비우고 최대 절전 옵션을 제거합니다. 이로써 빠른 시작도 꺼집니다.',
+    ajHibernacionRiesgo:
+      '노트북에서는 최대 절전이 없으면 하이브리드 절전이 불가능합니다. 절전 중 배터리가 소모되면 저장하지 않은 작업이 사라집니다. «실행 취소»로 되돌릴 수 있습니다.',
     ajEnergiaNombre: '“고성능” 전원 관리 옵션',
     ajEnergiaDetalle: '“고성능” 전원 관리 옵션을 켜서 빌드와 서비스의 속도 저하를 방지합니다.',
     ajEnergiaRiesgo: '노트북에서는 배터리를 더 많이 사용합니다. 이전 옵션으로 되돌릴 수 있습니다.',

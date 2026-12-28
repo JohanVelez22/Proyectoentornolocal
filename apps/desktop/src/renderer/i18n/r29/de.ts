@@ -137,6 +137,16 @@ export const r29De: TextosR29 = {
       'Wendet Edge-Richtlinien an: deaktiviert Metrikübermittlung, diagnosebasierte Personalisierung und Empfehlungen.',
     ajEdgeTelemetriaRiesgo:
       'Kein Risiko; SmartScreen und die Browsersicherheit bleiben unberührt. Umkehrbar.',
+    ajArranqueRapidoNombre: 'Schnellstart deaktivieren',
+    ajArranqueRapidoDetalle:
+      'Setzt HiberbootEnabled auf 0. Windows fährt vollständig herunter, statt den Kernel zu hibernieren; der Start dauert etwas länger, ist aber sauberer, ohne die Hibernation anzutasten.',
+    ajArranqueRapidoRiesgo:
+      'Kein Risiko; behebt oft unvollständiges Herunterfahren und Probleme nach Updates. Mit «Rückgängig» umkehrbar.',
+    ajHibernacionNombre: 'Ruhezustand deaktivieren',
+    ajHibernacionDetalle:
+      'Führt «powercfg /hibernate off» aus: gibt hiberfil.sys (mehrere GB) frei und entfernt die Option «Ruhezustand». Das deaktiviert auch den Schnellstart.',
+    ajHibernacionRiesgo:
+      'Auf einem Laptop gibt es ohne Ruhezustand keinen hybriden Standbymodus: Wenn der Akku im Standby leer wird, gehen ungespeicherte Daten verloren. Mit «Rückgängig» umkehrbar.',
     ajEnergiaNombre: 'Energiesparplan „Höchstleistung“',
     ajEnergiaDetalle:
       'Aktiviert den Energiesparplan „Höchstleistung“, um eine Drosselung bei Kompiliervorgängen und Diensten zu vermeiden.',

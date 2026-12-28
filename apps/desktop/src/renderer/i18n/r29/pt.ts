@@ -136,6 +136,16 @@ export const r29Pt: TextosR29 = {
       'Aplica políticas do Edge: desativa o envio de métricas, a personalização por diagnóstico e as recomendações.',
     ajEdgeTelemetriaRiesgo:
       'Sem risco; não mexe no SmartScreen nem na segurança do navegador. Reversível.',
+    ajArranqueRapidoNombre: 'Desativar o arranque rápido',
+    ajArranqueRapidoDetalle:
+      'Põe HiberbootEnabled a 0. O Windows desliga por completo em vez de hibernar o núcleo; arranca um pouco mais devagar mas mais limpo, sem tocar na hibernação.',
+    ajArranqueRapidoRiesgo:
+      'Sem risco; costuma resolver encerramentos incompletos e problemas após atualizar. Reversível com «Desfazer».',
+    ajHibernacionNombre: 'Desativar a hibernação',
+    ajHibernacionDetalle:
+      'Executa «powercfg /hibernate off»: liberta o hiberfil.sys (vários GB) e remove a opção Hibernar. Isto também desliga o arranque rápido.',
+    ajHibernacionRiesgo:
+      'Num portátil, sem hibernação não há suspensão híbrida: se a bateria se esgotar durante a suspensão, perde-se o trabalho não guardado. Reversível com «Desfazer».',
     ajEnergiaNombre: 'Plano «Alto desempenho»',
     ajEnergiaDetalle:
       'Ativa o plano de energia «Alto desempenho» para evitar a limitação em compilações e serviços.',

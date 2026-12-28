@@ -130,6 +130,16 @@ const ETIQUETAS: Record<string, { nombre: string; detalle: string; riesgo: strin
     detalle: t.ajEdgeTelemetriaDetalle,
     riesgo: t.ajEdgeTelemetriaRiesgo,
   },
+  'rend-arranque-rapido': {
+    nombre: t.ajArranqueRapidoNombre,
+    detalle: t.ajArranqueRapidoDetalle,
+    riesgo: t.ajArranqueRapidoRiesgo,
+  },
+  'rend-hibernacion': {
+    nombre: t.ajHibernacionNombre,
+    detalle: t.ajHibernacionDetalle,
+    riesgo: t.ajHibernacionRiesgo,
+  },
   'energia-alto-rendimiento': {
     nombre: t.ajEnergiaNombre,
     detalle: t.ajEnergiaDetalle,

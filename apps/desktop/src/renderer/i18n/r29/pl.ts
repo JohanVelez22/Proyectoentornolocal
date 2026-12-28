@@ -135,6 +135,16 @@ export const r29Pl: TextosR29 = {
       'Stosuje zasady Edge: wyłącza raportowanie metryk, personalizację na podstawie diagnostyki i rekomendacje.',
     ajEdgeTelemetriaRiesgo:
       'Bez ryzyka; nie narusza SmartScreen ani bezpieczeństwa przeglądarki. Odwracalne.',
+    ajArranqueRapidoNombre: 'Wyłącz szybki rozruch',
+    ajArranqueRapidoDetalle:
+      'Ustawia HiberbootEnabled na 0. Windows wyłącza się całkowicie zamiast hibernować jądro; rozruch jest nieco wolniejszy, ale czystszy, bez naruszania hibernacji.',
+    ajArranqueRapidoRiesgo:
+      'Bez ryzyka; często naprawia niepełne zamknięcia i problemy po aktualizacji. Odwracalne przez «Cofnij».',
+    ajHibernacionNombre: 'Wyłącz hibernację',
+    ajHibernacionDetalle:
+      'Uruchamia «powercfg /hibernate off»: zwalnia hiberfil.sys (kilka GB) i usuwa opcję Hibernacja. To wyłącza również szybki rozruch.',
+    ajHibernacionRiesgo:
+      'Na laptopie bez hibernacji nie ma uśpienia hybrydowego: jeśli bateria wyczerpie się podczas uśpienia, niezapisana praca przepada. Odwracalne przez «Cofnij».',
     ajEnergiaNombre: 'Plan „Wysoka wydajność”',
     ajEnergiaDetalle:
       'Włącza plan zasilania „Wysoka wydajność”, aby uniknąć spowalniania kompilacji i usług.',

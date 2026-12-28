@@ -139,6 +139,16 @@ export const r29Fr: TextosR29 = {
       'Applique des stratégies Edge : désactive l’envoi de métriques, la personnalisation par diagnostic et les recommandations.',
     ajEdgeTelemetriaRiesgo:
       'Sans risque ; ne touche ni SmartScreen ni la sécurité du navigateur. Réversible.',
+    ajArranqueRapidoNombre: 'Désactiver le démarrage rapide',
+    ajArranqueRapidoDetalle:
+      'Met HiberbootEnabled à 0. Windows s’éteint complètement au lieu de mettre le noyau en veille prolongée ; le démarrage est un peu plus lent mais plus propre, sans toucher à la veille prolongée.',
+    ajArranqueRapidoRiesgo:
+      'Sans risque ; corrige souvent les arrêts incomplets et les soucis après mise à jour. Réversible avec «Annuler».',
+    ajHibernacionNombre: 'Désactiver la veille prolongée',
+    ajHibernacionDetalle:
+      'Exécute «powercfg /hibernate off» : libère hiberfil.sys (plusieurs Go) et retire l’option Veille prolongée. Cela désactive aussi le démarrage rapide.',
+    ajHibernacionRiesgo:
+      'Sur un portable, sans veille prolongée il n’y a pas de veille hybride : si la batterie se vide pendant la veille, le travail non enregistré est perdu. Réversible avec «Annuler».',
     ajEnergiaNombre: 'Mode « Performances élevées »',
     ajEnergiaDetalle:
       'Active le mode de gestion de l’alimentation « Performances élevées » pour éviter le bridage lors des compilations et dans les services.',

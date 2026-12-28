@@ -53,6 +53,15 @@ export const ENTRADAS_HKLM_EXACTAS = [
   { clave: 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge', nombre: 'ShowRecommendationsEnabled' },
 ] as const;
 
+/**
+ * Entradas que solo se LEEN, nunca se escriben (fuera de la allowlist de escritura a propósito). Hoy
+ * el estado de la hibernación: el optimizador lo cambia con `powercfg`, no tocando el registro, pero
+ * necesita leerlo (sin elevar) para decidir y para deshacer bien el arranque rápido.
+ */
+export const LECTURAS_HKLM_EXACTAS = [
+  { clave: 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power', nombre: 'HibernateEnabled' },
+] as const;
+
 /** Máximo de operaciones en un lote (defensa; los tweaks reales son pocos). */
 export const MAX_OPS_HKLM = 16;
 
@@ -65,6 +74,16 @@ export function rutaHklmPermitida(clave: string, nombre: string): boolean {
   if (!RUTA_HKLM.test(clave) || !NOMBRE_HKLM.test(nombre)) return false;
   if ((CLAVES_POLITICAS as readonly string[]).includes(clave)) return true;
   return ENTRADAS_HKLM_EXACTAS.some((e) => e.clave === clave && e.nombre === nombre);
+}
+
+/**
+ * ¿La pareja (clave, nombre) se puede LEER? Todo lo escribible es legible, más la lista de
+ * solo-lectura. La escritura sigue restringida a `rutaHklmPermitida` (allowlist mínima).
+ */
+export function rutaHklmLegible(clave: string, nombre: string): boolean {
+  if (rutaHklmPermitida(clave, nombre)) return true;
+  if (!RUTA_HKLM.test(clave) || !NOMBRE_HKLM.test(nombre)) return false;
+  return LECTURAS_HKLM_EXACTAS.some((e) => e.clave === clave && e.nombre === nombre);
 }
 
 /** Valida el dato según el tipo (DWORD decimal corto; cadena sin comillas ni metacaracteres). */
@@ -180,8 +199,8 @@ export function scriptEscrituraHklm(ops: readonly OpHklm[], limiteUnixMs: number
  * (clave, nombre) antes de nada (defensa; además viene de la lista cerrada).
  */
 export function scriptLeerHklm(clave: string, nombre: string): string {
-  if (!rutaHklmPermitida(clave, nombre)) {
-    throw new Error(`Clave/valor HKLM fuera de la allowlist: ${clave} :: ${nombre}`);
+  if (!rutaHklmLegible(clave, nombre)) {
+    throw new Error(`Clave/valor HKLM fuera de la allowlist de lectura: ${clave} :: ${nombre}`);
   }
   const sub = lit(subruta(clave));
   const n = lit(nombre);

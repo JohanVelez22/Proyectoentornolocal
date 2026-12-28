@@ -136,6 +136,16 @@ export const r29Id: TextosR29 = {
       'Menerapkan kebijakan Edge: mematikan pengiriman metrik, personalisasi berbasis diagnostik, dan rekomendasi.',
     ajEdgeTelemetriaRiesgo:
       'Tanpa risiko; tidak menyentuh SmartScreen atau keamanan browser. Dapat dikembalikan.',
+    ajArranqueRapidoNombre: 'Matikan mulai cepat',
+    ajArranqueRapidoDetalle:
+      'Mengatur HiberbootEnabled ke 0. Windows mati sepenuhnya alih-alih menghibernasi kernel; boot sedikit lebih lambat tetapi lebih bersih, tanpa menyentuh hibernasi.',
+    ajArranqueRapidoRiesgo:
+      'Tanpa risiko; sering memperbaiki shutdown yang tidak tuntas dan masalah setelah pembaruan. Dapat dikembalikan dengan «Urungkan».',
+    ajHibernacionNombre: 'Matikan hibernasi',
+    ajHibernacionDetalle:
+      'Menjalankan «powercfg /hibernate off»: membebaskan hiberfil.sys (beberapa GB) dan menghapus opsi Hibernasi. Ini juga mematikan mulai cepat.',
+    ajHibernacionRiesgo:
+      'Di laptop, tanpa hibernasi tidak ada hybrid sleep: jika baterai habis saat tidur, pekerjaan yang belum disimpan hilang. Dapat dikembalikan dengan «Urungkan».',
     ajEnergiaNombre: 'Paket “Kinerja tinggi”',
     ajEnergiaDetalle:
       'Mengaktifkan paket daya “Kinerja tinggi” agar kompilasi dan layanan tidak diperlambat.',

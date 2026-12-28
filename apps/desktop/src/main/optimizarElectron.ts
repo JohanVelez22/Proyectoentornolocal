@@ -28,6 +28,8 @@ const ETIQUETAS: Record<string, keyof TextosMain> = {
   'svc-fax': 'optAjFax',
   'svc-sysmain': 'optAjSysmain',
   'energia-alto-rendimiento': 'optAjEnergia',
+  'rend-arranque-rapido': 'optAjArranqueRapido',
+  'rend-hibernacion': 'optAjHibernacion',
   'rend-ultimo-acceso': 'optAjUltimoAcceso',
   'hklm-telemetria': 'optAjPolTelemetria',
   'hklm-copilot': 'optAjCopilot',

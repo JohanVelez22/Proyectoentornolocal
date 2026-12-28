@@ -135,6 +135,16 @@ export const r29It: TextosR29 = {
       'Applica criteri di Edge: disattiva l’invio di metriche, la personalizzazione da diagnostica e i consigli.',
     ajEdgeTelemetriaRiesgo:
       'Nessun rischio; non tocca SmartScreen né la sicurezza del browser. Reversibile.',
+    ajArranqueRapidoNombre: 'Disattivare l’avvio rapido',
+    ajArranqueRapidoDetalle:
+      'Imposta HiberbootEnabled su 0. Windows si spegne del tutto invece di ibernare il kernel; l’avvio è un po’ più lento ma più pulito, senza toccare l’ibernazione.',
+    ajArranqueRapidoRiesgo:
+      'Nessun rischio; spesso risolve spegnimenti incompleti e problemi dopo gli aggiornamenti. Reversibile con «Annulla».',
+    ajHibernacionNombre: 'Disattivare l’ibernazione',
+    ajHibernacionDetalle:
+      'Esegue «powercfg /hibernate off»: libera hiberfil.sys (diversi GB) e toglie l’opzione Iberna. Questo disattiva anche l’avvio rapido.',
+    ajHibernacionRiesgo:
+      'Su un portatile, senza ibernazione non c’è la sospensione ibrida: se la batteria si esaurisce durante la sospensione, il lavoro non salvato va perso. Reversibile con «Annulla».',
     ajEnergiaNombre: 'Combinazione «Prestazioni elevate»',
     ajEnergiaDetalle:
       'Attiva la combinazione per il risparmio di energia «Prestazioni elevate» per evitare rallentamenti nelle compilazioni e nei servizi.',

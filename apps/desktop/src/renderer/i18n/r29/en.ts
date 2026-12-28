@@ -132,6 +132,16 @@ export const r29En: TextosR29 = {
       'Applies Edge policies: turns off metrics reporting, diagnostic-based personalization and recommendations.',
     ajEdgeTelemetriaRiesgo:
       'No risk; it does not touch SmartScreen or browser security. Reversible.',
+    ajArranqueRapidoNombre: 'Turn off fast startup',
+    ajArranqueRapidoDetalle:
+      'Sets HiberbootEnabled to 0. Windows shuts down fully instead of hibernating the kernel; it boots a little slower but cleaner, without touching hibernation.',
+    ajArranqueRapidoRiesgo:
+      'No risk; it often fixes incomplete shutdowns and post-update issues. Reversible with Undo.',
+    ajHibernacionNombre: 'Turn off hibernation',
+    ajHibernacionDetalle:
+      'Runs “powercfg /hibernate off”: frees hiberfil.sys (several GB) and removes the Hibernate option. This also turns off fast startup.',
+    ajHibernacionRiesgo:
+      'On a laptop, without hibernation there is no hybrid sleep: if the battery runs out during sleep, unsaved work is lost. Reversible with Undo.',
     ajEnergiaNombre: '“High performance” plan',
     ajEnergiaDetalle:
       'Activates the “High performance” power plan to avoid throttling in builds and services.',

@@ -114,6 +114,15 @@ export const r29Zh: TextosR29 = {
     ajEdgeTelemetriaNombre: '将 Edge 遥测降到最低',
     ajEdgeTelemetriaDetalle: '应用 Edge 策略：关闭指标报告、基于诊断的个性化和推荐。',
     ajEdgeTelemetriaRiesgo: '无风险；不触碰 SmartScreen 或浏览器安全。可还原。',
+    ajArranqueRapidoNombre: '关闭快速启动',
+    ajArranqueRapidoDetalle:
+      '将 HiberbootEnabled 设为 0。Windows 完全关机而不是休眠内核；启动略慢但更干净，不触碰休眠。',
+    ajArranqueRapidoRiesgo: '无风险；常可修复关机不彻底和更新后的问题。可用「撤销」还原。',
+    ajHibernacionNombre: '关闭休眠',
+    ajHibernacionDetalle:
+      '执行「powercfg /hibernate off」：释放 hiberfil.sys（数 GB）并移除“休眠”选项。这也会关闭快速启动。',
+    ajHibernacionRiesgo:
+      '在笔记本上，没有休眠就没有混合睡眠：若睡眠期间电池耗尽，未保存的工作会丢失。可用「撤销」还原。',
     ajEnergiaNombre: '“高性能”计划',
     ajEnergiaDetalle: '启用“高性能”电源计划，避免编译和服务运行时降频。',
     ajEnergiaRiesgo: '在笔记本电脑上会更耗电；可以切换回原来的计划。',

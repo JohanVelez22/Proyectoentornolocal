@@ -116,6 +116,18 @@ export type Ajuste =
     }
   | {
       id: string;
+      categoria: 'rendimiento';
+      clase: 'hibernacion';
+      necesitaAdmin: true;
+      minimo: false;
+      /**
+       * Apaga la hibernación con `powercfg /hibernate off` (NO escribe el registro). Lee sin elevar
+       * HibernateEnabled (solo-lectura) y HiberbootEnabled (arranque rápido) para decidir y para
+       * deshacer: al re-encender, restaura el HiberbootEnabled previo (que `powercfg` podría cambiar).
+       */
+    }
+  | {
+      id: string;
       categoria: 'privacidad' | 'rendimiento' | 'comodidad';
       clase: 'hklm';
       necesitaAdmin: true;
@@ -520,6 +532,31 @@ export const AJUSTES_OPTIMIZACION: readonly Ajuste[] = [
       },
     ],
   },
+  {
+    id: 'rend-arranque-rapido',
+    categoria: 'rendimiento',
+    clase: 'hklm',
+    necesitaAdmin: true,
+    minimo: false,
+    valores: [
+      {
+        // Solo el arranque rápido, sin tocar la hibernación. Entrada EXACTA de la allowlist
+        // (= CLAVE_HIBERBOOT / NOMBRE_HIBERBOOT; literal aquí porque el array precede a las constantes).
+        ruta: 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power',
+        nombre: 'HiberbootEnabled',
+        tipo: 'REG_DWORD',
+        objetivo: '0',
+        permitidos: ['0', '1'],
+      },
+    ],
+  },
+  {
+    id: 'rend-hibernacion',
+    categoria: 'rendimiento',
+    clase: 'hibernacion',
+    necesitaAdmin: true,
+    minimo: false,
+  },
 ];
 
 /** Busca un ajuste por ID en la lista cerrada; lanza si no existe (nunca viene del renderer libre). */
@@ -596,12 +633,30 @@ function pasoComando(comando: 'ntfs-ultimo-acceso', valor: string): PasoElevado 
   return { archivo: EXE_FSUTIL, args: ['behavior', 'set', 'disablelastaccess', valor] };
 }
 
+/** Estado de la hibernación (solo lectura; `powercfg` lo cambia, no se escribe en el registro). */
+const CLAVE_HIBERNATE = 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power';
+const NOMBRE_HIBERNATE = 'HibernateEnabled';
+/** Arranque rápido (entrada EXACTA de escritura en la allowlist). */
+const CLAVE_HIBERBOOT = 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power';
+const NOMBRE_HIBERBOOT = 'HiberbootEnabled';
+
+/** Paso elevado para apagar o encender la hibernación (`powercfg /hibernate off|on`). */
+function pasoHibernar(encender: boolean): PasoElevado {
+  return { archivo: EXE_ENERGIA, args: ['/hibernate', encender ? 'on' : 'off'] };
+}
+
+/** `true` si una lectura es exactamente el DWORD dado (p. ej. HibernateEnabled = '1'). */
+function esDwordIgual(l: LecturaRegistro, dato: string): boolean {
+  return l.ausente !== true && l.tipo === 'REG_DWORD' && l.dato === dato;
+}
+
 /** Lo que se guarda por ajuste para poder deshacer (DATO; se revalida al restaurar). */
 export type EstadoAjuste =
   | { clase: 'registro'; valores: { ruta: string; nombre: string; previo: LecturaRegistro }[] }
   | { clase: 'servicio'; servicios: { servicio: string; previo: LecturaServicio }[] }
   | { clase: 'energia'; guidPrevio: string }
   | { clase: 'comando'; comando: string; previo: string }
+  | { clase: 'hibernacion'; hibernatePrevio: LecturaRegistro; hiberbootPrevio: LecturaRegistro }
   | { clase: 'hklm'; valores: { ruta: string; nombre: string; previo: LecturaRegistro }[] };
 
 /**
@@ -644,6 +699,10 @@ export function pasosAplicar(
       if (planesDisponibles.includes(a.planGuid.toLowerCase())) pasos.push(pasoEnergia(a.planGuid));
     } else if (a.clase === 'comando') {
       pasos.push(pasoComando(a.comando, a.objetivo));
+    } else if (a.clase === 'hibernacion') {
+      // Apagar la hibernación: solo powercfg (Windows ya desactiva el arranque rápido al no haber
+      // hiberfil). El previo de HiberbootEnabled se guarda para restaurarlo al deshacer.
+      pasos.push(pasoHibernar(false));
     } else if (a.clase === 'hklm') {
       for (const v of a.valores) regops.push(opHklmFijar(v));
     }
@@ -715,6 +774,26 @@ export function pasosDeshacer(
         pasos.push(pasoComando(a.comando, guardado.previo));
       } else {
         ignorados.push(id);
+      }
+    } else if (a.clase === 'hibernacion' && guardado.clase === 'hibernacion') {
+      // Re-encender la hibernación SOLO si el previo era exactamente DWORD '1' (dato revalidado).
+      const hib = guardado.hibernatePrevio;
+      if (esDwordIgual(hib, '1')) {
+        pasos.push(pasoHibernar(true));
+      } else if (!esDwordIgual(hib, '0')) {
+        ignorados.push(`${id}:${NOMBRE_HIBERNATE}`); // ni 0 ni 1: manipulado, no se toca
+      }
+      // Restaura el arranque rápido a su previo (0/1 o ausente→borrar): `powercfg on` lo pone a 1 por
+      // defecto, así que si el usuario lo tenía en 0 hay que devolverlo. Va DESPUÉS del paso (el script
+      // corre los exe y luego las escrituras HKLM). Un previo fuera de rango se ignora y se informa.
+      const hb = guardado.hiberbootPrevio;
+      const valido = hb.ausente === true || esDwordIgual(hb, '0') || esDwordIgual(hb, '1');
+      if (valido) {
+        const op = opRestaurarHklm(CLAVE_HIBERBOOT, NOMBRE_HIBERBOOT, hb);
+        if (opHklmValida(op)) regops.push(op);
+        else ignorados.push(`${id}:${NOMBRE_HIBERBOOT}`);
+      } else {
+        ignorados.push(`${id}:${NOMBRE_HIBERBOOT}`);
       }
     }
   }
@@ -883,6 +962,18 @@ export class ServicioOptimizacion {
           yaAplicado: actual === a.objetivo,
           noDisponible: actual === null,
         });
+      } else if (a.clase === 'hibernacion') {
+        // Hibernación: se lee sin elevar. Si no se puede leer HibernateEnabled, no se ofrece (no se
+        // podría deshacer); si ya está en 0, ya aplicado.
+        const hib = await this.d.leerRegistroHklm(CLAVE_HIBERNATE, NOMBRE_HIBERNATE);
+        filas.push({
+          id: a.id,
+          categoria: a.categoria,
+          necesitaAdmin: true,
+          minimo: false,
+          yaAplicado: esDwordIgual(hib, '0'),
+          noDisponible: hib.ausente === true,
+        });
       } else {
         // directiva HKLM: ya aplicado solo si TODOS sus valores coinciden con el objetivo (si falta
         // alguno, se ofrece; así un lote a medias no se marca entero como «ya aplicado»).
@@ -987,6 +1078,21 @@ export class ServicioOptimizacion {
           continue;
         }
         estado.ajustes[a.id] = { clase: 'comando', comando: a.comando, previo: actual };
+        cambiar.push(a.id);
+      } else if (a.clase === 'hibernacion') {
+        // Hibernación: lee AMBOS sin elevar (HibernateEnabled solo-lectura + HiberbootEnabled). Sin
+        // poder leer HibernateEnabled no se aplica (no habría cómo deshacer); si ya está en 0, se omite.
+        const hib = await this.d.leerRegistroHklm(CLAVE_HIBERNATE, NOMBRE_HIBERNATE);
+        if (hib.ausente === true || esDwordIgual(hib, '0')) {
+          omitidos.push(a.id);
+          continue;
+        }
+        const hiberboot = await this.d.leerRegistroHklm(CLAVE_HIBERBOOT, NOMBRE_HIBERBOOT);
+        estado.ajustes[a.id] = {
+          clase: 'hibernacion',
+          hibernatePrevio: hib,
+          hiberbootPrevio: hiberboot,
+        };
         cambiar.push(a.id);
       } else {
         // directiva HKLM: guarda el previo de cada valor (lectura SIN elevar) y aplica si alguno no

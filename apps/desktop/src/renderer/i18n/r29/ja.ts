@@ -132,6 +132,16 @@ export const r29Ja: TextosR29 = {
       'Edge のポリシーを適用します。メトリック送信、診断ベースの個人用設定、おすすめを無効にします。',
     ajEdgeTelemetriaRiesgo:
       'リスクなし。SmartScreen やブラウザーのセキュリティには触れません。元に戻せます。',
+    ajArranqueRapidoNombre: '高速スタートアップを無効化',
+    ajArranqueRapidoDetalle:
+      'HiberbootEnabled を 0 にします。カーネルをハイバネートせず完全にシャットダウンします。起動は少し遅くなりますがクリーンで、ハイバネーションには触れません。',
+    ajArranqueRapidoRiesgo:
+      'リスクなし。不完全なシャットダウンや更新後の不具合をよく解消します。「元に戻す」で復元できます。',
+    ajHibernacionNombre: 'ハイバネーションを無効化',
+    ajHibernacionDetalle:
+      '「powercfg /hibernate off」を実行します。hiberfil.sys（数 GB）を解放し、休止状態のオプションを外します。これで高速スタートアップも無効になります。',
+    ajHibernacionRiesgo:
+      'ノート PC ではハイバネーションがないとハイブリッド スリープが使えません。スリープ中にバッテリーが切れると未保存の作業が失われます。「元に戻す」で復元できます。',
     ajEnergiaNombre: '「高パフォーマンス」プラン',
     ajEnergiaDetalle:
       '「高パフォーマンス」電源プランを有効にして、ビルドやサービスでの速度低下を防ぎます。',

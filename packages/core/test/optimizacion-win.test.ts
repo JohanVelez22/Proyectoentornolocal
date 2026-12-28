@@ -801,6 +801,159 @@ describe('ServicioOptimizacion — directivas HKLM', () => {
   });
 });
 
+// Optimizar 1.0.2 (C2c): hibernación (powercfg) y arranque rápido (HiberbootEnabled), acoplados en
+// el deshacer. La hibernación se lee SIN elevar (HibernateEnabled solo-lectura + HiberbootEnabled).
+describe('ServicioOptimizacion — hibernación y arranque rápido', () => {
+  const K_HIB = 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power|HibernateEnabled';
+  const CLAVE_HB = 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power';
+  const K_HB = `${CLAVE_HB}|HiberbootEnabled`;
+  const PASO_OFF = { archivo: 'powercfg.exe', args: ['/hibernate', 'off'] };
+  const PASO_ON = { archivo: 'powercfg.exe', args: ['/hibernate', 'on'] };
+
+  it('pasosAplicar: la hibernación es un solo paso powercfg /hibernate off, sin regops', () => {
+    const plan = pasosAplicar(['rend-hibernacion'], []);
+    expect(plan.pasos).toEqual([PASO_OFF]);
+    expect(plan.regops).toEqual([]);
+  });
+
+  it('aplicar: lee ambos sin elevar, guarda los dos previos y eleva solo powercfg off', async () => {
+    const h = dobles({
+      hklm: { [K_HIB]: { tipo: 'REG_DWORD', dato: '1' }, [K_HB]: { tipo: 'REG_DWORD', dato: '1' } },
+    });
+    const s = new ServicioOptimizacion(h.deps);
+    s.fijarConfirmador(async () => true);
+    const r = await s.aplicar(['rend-hibernacion']);
+    expect(r.ok).toBe(true);
+    expect(r.hechos).toEqual(['rend-hibernacion']);
+    expect(r.requiereReinicioExplorador).toBe(false);
+    expect(h.elevados).toHaveLength(1);
+    expect(h.elevados[0]!.pasos).toEqual([PASO_OFF]);
+    expect(h.elevados[0]!.regops).toEqual([]);
+    expect(h.estado?.ajustes['rend-hibernacion']).toEqual({
+      clase: 'hibernacion',
+      hibernatePrevio: { tipo: 'REG_DWORD', dato: '1' },
+      hiberbootPrevio: { tipo: 'REG_DWORD', dato: '1' },
+    });
+  });
+
+  it('ya aplicado (HibernateEnabled=0): se omite', async () => {
+    const h = dobles({ hklm: { [K_HIB]: { tipo: 'REG_DWORD', dato: '0' } } });
+    const s = new ServicioOptimizacion(h.deps);
+    s.fijarConfirmador(async () => true);
+    const r = await s.aplicar(['rend-hibernacion']);
+    expect(r.omitidos).toContain('rend-hibernacion');
+    expect(h.elevados).toHaveLength(0);
+  });
+
+  it('no disponible (HibernateEnabled no legible): no se aplica y la vista previa lo marca', async () => {
+    const h = dobles(); // ausente
+    const s = new ServicioOptimizacion(h.deps);
+    s.fijarConfirmador(async () => true);
+    const r = await s.aplicar(['rend-hibernacion']);
+    expect(r.omitidos).toContain('rend-hibernacion');
+    expect(h.elevados).toHaveLength(0);
+    const fila = (await s.vistaPrevia()).find((f) => f.id === 'rend-hibernacion');
+    expect(fila?.noDisponible).toBe(true);
+  });
+
+  it('deshacer: re-enciende la hibernación y devuelve el arranque rápido a su previo (0)', async () => {
+    const h = dobles();
+    const s = new ServicioOptimizacion(h.deps);
+    s.fijarConfirmador(async () => true);
+    h.estado = {
+      version: 1,
+      fecha: 'x',
+      ajustes: {
+        'rend-hibernacion': {
+          clase: 'hibernacion',
+          hibernatePrevio: { tipo: 'REG_DWORD', dato: '1' },
+          hiberbootPrevio: { tipo: 'REG_DWORD', dato: '0' },
+        },
+      },
+    };
+    const r = await s.deshacer();
+    expect(r.ok).toBe(true);
+    expect(h.elevados[0]!.pasos).toEqual([PASO_ON]);
+    expect(h.elevados[0]!.regops).toEqual([
+      {
+        accion: 'fijar',
+        clave: CLAVE_HB,
+        nombre: 'HiberbootEnabled',
+        tipo: 'REG_DWORD',
+        dato: '0',
+      },
+    ]);
+  });
+
+  it('deshacer: si la hibernación ya estaba en 0, no la re-enciende; solo restaura el arranque rápido', async () => {
+    const h = dobles();
+    const s = new ServicioOptimizacion(h.deps);
+    s.fijarConfirmador(async () => true);
+    h.estado = {
+      version: 1,
+      fecha: 'x',
+      ajustes: {
+        'rend-hibernacion': {
+          clase: 'hibernacion',
+          hibernatePrevio: { tipo: 'REG_DWORD', dato: '0' },
+          hiberbootPrevio: { tipo: 'REG_DWORD', dato: '1' },
+        },
+      },
+    };
+    const r = await s.deshacer();
+    expect(r.ok).toBe(true);
+    expect(h.elevados[0]?.pasos ?? []).toEqual([]);
+    expect(h.elevados[0]!.regops).toEqual([
+      {
+        accion: 'fijar',
+        clave: CLAVE_HB,
+        nombre: 'HiberbootEnabled',
+        tipo: 'REG_DWORD',
+        dato: '1',
+      },
+    ]);
+  });
+
+  it('deshacer: un HibernateEnabled previo manipulado (9) se ignora y no toca la hibernación', async () => {
+    const h = dobles();
+    const s = new ServicioOptimizacion(h.deps);
+    s.fijarConfirmador(async () => true);
+    h.estado = {
+      version: 1,
+      fecha: 'x',
+      ajustes: {
+        'rend-hibernacion': {
+          clase: 'hibernacion',
+          hibernatePrevio: { tipo: 'REG_DWORD', dato: '9' },
+          hiberbootPrevio: { tipo: 'REG_DWORD', dato: '1' },
+        },
+      },
+    };
+    const r = await s.deshacer();
+    expect(r.ok).toBe(true);
+    expect(r.ignorados).toContain('rend-hibernacion:HibernateEnabled');
+    expect(h.elevados[0]?.pasos ?? []).toEqual([]);
+  });
+
+  it('arranque rápido (ajuste HKLM aparte): aplicar fija HiberbootEnabled=0', async () => {
+    const h = dobles(); // ausente
+    const s = new ServicioOptimizacion(h.deps);
+    s.fijarConfirmador(async () => true);
+    const r = await s.aplicar(['rend-arranque-rapido']);
+    expect(r.ok).toBe(true);
+    expect(r.hechos).toEqual(['rend-arranque-rapido']);
+    expect(h.elevados[0]!.regops).toEqual([
+      {
+        accion: 'fijar',
+        clave: CLAVE_HB,
+        nombre: 'HiberbootEnabled',
+        tipo: 'REG_DWORD',
+        dato: '0',
+      },
+    ]);
+  });
+});
+
 describe('ServicioOptimizacion.deshacer', () => {
   const estadoUnAjuste = (): EstadoOptimizacion => ({
     version: 1,
