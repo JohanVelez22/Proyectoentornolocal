@@ -96,9 +96,9 @@ describe('Inicio: avisos agrupados, disco y memoria (D54a)', () => {
     expect(almacen).toContain('Promise.allSettled');
     expect(almacen).not.toContain('Promise.all(');
     // Limpiar lo confirma un diálogo NATIVO del sistema (fail-closed en el núcleo): el renderer ya
-    // no confirma por su cuenta y manda las etiquetas traducidas solo para ese diálogo.
+    // no confirma por su cuenta y los NOMBRES del diálogo los pone main por id, no el renderer.
     expect(disco).not.toContain("'confirmando'");
-    expect(disco).toContain('limpiar(ids, true, etiquetas)');
+    expect(disco).toContain('limpiar(ids, true)');
   });
 
   it('los textos nuevos existen en los cuatro idiomas y el francés habla de «vous»', () => {

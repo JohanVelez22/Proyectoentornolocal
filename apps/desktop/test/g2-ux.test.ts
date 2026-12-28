@@ -130,8 +130,8 @@ describe('G2a: disco en la cabecera', () => {
       expect(d, k).toContain(k);
     }
     // Borrar lo confirma un diálogo nativo (fail-closed en el núcleo); la llamada lleva el `true`
-    // explícito y las etiquetas traducidas solo para ese diálogo.
-    expect(d).toContain('limpiar(ids, true, etiquetas)');
+    // explícito y los nombres del diálogo los pone main (por id), no el renderer.
+    expect(d).toContain('limpiar(ids, true)');
   });
   it('los textos nuevos existen en los 16 idiomas', async () => {
     const { diccionarios } = await import('../src/renderer/i18n');

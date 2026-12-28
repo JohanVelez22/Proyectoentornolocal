@@ -112,7 +112,6 @@ import { idiomaDeLocale } from '../shared/idiomas';
 import type { ResultadoAtajo } from '../shared/captura';
 import type { ServicioActualizador } from './actualizador';
 import { URL_ISSUES_NUEVO, URL_RELEASES } from './repoPublico';
-import { fijarEtiquetasLimpieza } from './limpiezaElectron';
 import {
   ErroresRecientes,
   entornoDelEquipo,
@@ -487,24 +486,6 @@ function categoriasLimpieza(v: unknown): CategoriaLimpieza[] {
       throw new ErrorWolf('disco.categoria_invalida', 'Categoría de limpieza desconocida.');
     }
     if (!res.includes(c as CategoriaLimpieza)) res.push(c as CategoriaLimpieza);
-  }
-  return res;
-}
-
-/**
- * Etiquetas del diálogo nativo (nombres ya traducidos): SOLO presentación. Se quedan únicamente las
- * de categorías pedidas y conocidas, como texto corto; todo lo demás se ignora.
- */
-function etiquetasLimpieza(
-  v: unknown,
-  cats: CategoriaLimpieza[],
-): Partial<Record<CategoriaLimpieza, string>> {
-  const res: Partial<Record<CategoriaLimpieza, string>> = {};
-  if (v === null || typeof v !== 'object') return res;
-  const obj = v as Record<string, unknown>;
-  for (const c of cats) {
-    const e = obj[c];
-    if (typeof e === 'string' && e.length > 0 && e.length <= 80) res[c] = e;
   }
   return res;
 }
@@ -5147,12 +5128,9 @@ const TABLA: Record<RutaIpc, Manejador> = {
     n.analizarLimpieza(categorias === undefined ? [] : categoriasLimpieza(categorias), {
       breve: breve === true,
     }),
-  'limpiezaDisco.limpiar': (n, _s, categorias, confirmacion, etiquetas) => {
-    const cats = categoriasLimpieza(categorias);
-    // Etiquetas (nombres traducidos) solo para el diálogo nativo; los tamaños salen del núcleo.
-    fijarEtiquetasLimpieza(etiquetasLimpieza(etiquetas, cats));
-    return n.limpiarDisco(cats, confirmado(confirmacion));
-  },
+  // Los NOMBRES del diálogo nativo salen de main/textos.ts (por id), nunca del renderer.
+  'limpiezaDisco.limpiar': (n, _s, categorias, confirmacion) =>
+    n.limpiarDisco(categoriasLimpieza(categorias), confirmado(confirmacion)),
   'limpiezaDisco.cancelar': async (n) => n.cancelarLimpieza(),
   'limpiezaDisco.abrirRegistros': async (n, s) => s.abrirCarpeta(await n.carpetaRegistroLimpieza()),
   // ---- Editor de código (D43): la ruta sale de un diálogo; guardar exige confirmado === true ----

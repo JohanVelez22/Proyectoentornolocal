@@ -118,15 +118,10 @@ async function analizar(): Promise<void> {
 async function limpiar(): Promise<void> {
   const ids: CategoriaLimpieza[] = marcadas.value.map((c) => c.categoria);
   if (ids.length === 0) return;
-  // Nombres ya traducidos SOLO para el diálogo nativo (los tamaños y el aviso los pone el núcleo).
-  const etiquetas = Object.fromEntries(
-    marcadas.value.map((c) => [c.categoria, t.categorias[c.categoria].nombre]),
-  ) as Partial<Record<CategoriaLimpieza, string>>;
+  // La confirmación en firme (con los nombres y el aviso) la pone un diálogo NATIVO desde main.
   esperado.value = totalDeMarcadas(marcadas.value);
   avance.value = null;
-  const promesa = ejecutar('disco-limpiar', () =>
-    api().limpiezaDisco.limpiar(ids, true, etiquetas),
-  );
+  const promesa = ejecutar('disco-limpiar', () => api().limpiezaDisco.limpiar(ids, true));
   sesionLimpieza.enMarcha = {
     promesa,
     resumen: resumen.value ?? [],

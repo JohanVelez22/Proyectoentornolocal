@@ -3,8 +3,9 @@
  * proceso principal, al margen del renderer. El núcleo NO borra ni vacía la Papelera sin este «sí»
  * nativo (falla cerrado si no está). El diálogo muestra el TAMAÑO de cada categoría y el total que
  * RECALCULA el núcleo (la Papelera se re-consulta con SHQueryRecycleBin justo antes), y avisa de que
- * vaciar la Papelera no se puede deshacer. Las etiquetas (nombres traducidos) son solo de
- * presentación: las envía el renderer; los tamaños y el aviso jamás vienen de él.
+ * vaciar la Papelera no se puede deshacer. Los NOMBRES de las categorías salen SIEMPRE de los textos
+ * del proceso principal (`textos.ts`), resueltos por id; nunca del renderer: este diálogo es la
+ * barrera por si el renderer estuviera comprometido (no podría etiquetar una caché como «Papelera»).
  */
 import { BrowserWindow, dialog } from 'electron';
 
@@ -12,15 +13,18 @@ import type { CategoriaLimpieza, DatosConfirmarLimpieza, Nucleo } from '@pel/cor
 
 import type { TextosMain } from './textos';
 
-/** Nombres traducidos de cada categoría para el diálogo actual (presentación). Los pone el IPC. */
-let etiquetas: Partial<Record<CategoriaLimpieza, string>> = {};
-
-/** El IPC fija aquí las etiquetas del intento en curso, justo antes de pedir la limpieza. */
-export function fijarEtiquetasLimpieza(
-  e: Partial<Record<CategoriaLimpieza, string>> | undefined,
-): void {
-  etiquetas = e ?? {};
-}
+/** id de categoría → clave del nombre en los textos de main (el único origen de los nombres). */
+const CLAVE_CATEGORIA: Record<CategoriaLimpieza, keyof TextosMain> = {
+  temp: 'limpiezaCatTemp',
+  'cache-chrome': 'limpiezaCatCacheChrome',
+  'cache-edge': 'limpiezaCatCacheEdge',
+  'cache-brave': 'limpiezaCatCacheBrave',
+  'cache-firefox': 'limpiezaCatCacheFirefox',
+  'wolfcore-descargas': 'limpiezaCatWolfcoreDescargas',
+  'wolfcore-registros': 'limpiezaCatWolfcoreRegistros',
+  prefetch: 'limpiezaCatPrefetch',
+  papelera: 'limpiezaCatPapelera',
+};
 
 /** Tamaño legible, con unidades universales (no necesitan traducción). */
 function tamano(bytes: number): string {
@@ -36,7 +40,7 @@ export function prepararLimpieza(
   nucleo.fijarConfirmadorLimpieza(async (d: DatosConfirmarLimpieza) => {
     const t = dialogo.textos();
     const lista = d.categorias
-      .map((c) => `• ${etiquetas[c.categoria] ?? c.categoria} — ${tamano(c.bytes)}`)
+      .map((c) => `• ${t[CLAVE_CATEGORIA[c.categoria]]} — ${tamano(c.bytes)}`)
       .join('\n');
     const aviso = d.hayPapelera ? `\n\n${t.limpiezaNoSeDeshace}` : '';
     const detalle = `${t.limpiezaConfIntro}\n\n${lista}\n\n${t.limpiezaConfTotal}: ${tamano(

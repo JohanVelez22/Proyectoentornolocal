@@ -4422,15 +4422,10 @@ export interface ApiEntorno {
     /**
      * Limpia las categorías elegidas, ya analizadas. `confirmado` debe ser `true`, pero el borrado
      * real lo autoriza un diálogo NATIVO del sistema (fail-closed). Solo toca rutas seguras
-     * conocidas; nunca sigue enlaces ni toca datos, respaldos ni proyectos. `etiquetas` son los
-     * nombres ya traducidos de cada categoría SOLO para ese diálogo (presentación: los tamaños y el
-     * aviso de que no se puede deshacer los pone el núcleo/proceso principal, nunca el renderer).
+     * conocidas; nunca sigue enlaces ni toca datos, respaldos ni proyectos. Los nombres que ve el
+     * usuario en ese diálogo los pone el proceso principal (por id), nunca el renderer.
      */
-    limpiar(
-      categorias: CategoriaLimpieza[],
-      confirmado: true,
-      etiquetas?: Partial<Record<CategoriaLimpieza, string>>,
-    ): Promise<ResultadoLimpiezaDisco>;
+    limpiar(categorias: CategoriaLimpieza[], confirmado: true): Promise<ResultadoLimpiezaDisco>;
     /** Corta el análisis o la limpieza en curso. */
     cancelar(): Promise<void>;
     /** Abre la carpeta con los registros de lo borrado. */

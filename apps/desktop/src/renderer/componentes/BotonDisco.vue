@@ -206,16 +206,11 @@ async function limpiar(): Promise<void> {
     fase.value = 'lista';
     return;
   }
-  // Nombres ya traducidos SOLO para el diálogo nativo (los tamaños y el aviso los pone el núcleo).
-  const etiquetas = Object.fromEntries(
-    marcadas.value.map((c) => [c.categoria, t.categorias[c.categoria].nombre]),
-  ) as Partial<Record<CategoriaLimpieza, string>>;
+  // La confirmación en firme (con los nombres y el aviso) la pone un diálogo NATIVO desde main.
   esperado.value = totalDeMarcadas(marcadas.value);
   avance.value = null;
   fase.value = 'limpiando';
-  const r = await ejecutar('disco-limpiar', () =>
-    api().limpiezaDisco.limpiar(ids, true, etiquetas),
-  );
+  const r = await ejecutar('disco-limpiar', () => api().limpiezaDisco.limpiar(ids, true));
   if (r && r.denegado) {
     // El usuario canceló el diálogo nativo: se mantiene el análisis para reintentar.
     fase.value = 'lista';
