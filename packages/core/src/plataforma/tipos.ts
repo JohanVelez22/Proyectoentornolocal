@@ -936,6 +936,18 @@ export interface Plataforma extends Partial<CapacidadesPlataforma> {
   optAplicarElevado?(plan: { pasos: PasoElevado[]; regops: OpHklm[] }): Promise<ResultadoEscritura>;
   /** Reinicia el Explorador para que los cambios de HKCU se vean (nunca automático). */
   reiniciarExplorador?(): Promise<ResultadoEscritura>;
+  /** Gestor de inicio (Bloque D, HKCU): enumera las entradas cruzándolas con StartupApproved. */
+  optListarInicio?(): Promise<EntradaInicio[]>;
+  /** Lee el binario de StartupApproved de una entrada, o `null`. */
+  optLeerEstadoInicio?(ubicacion: UbicacionInicio, nombre: string): Promise<string | null>;
+  /** Fija el binario de StartupApproved (habilitar/deshabilitar/restaurar). SOLO StartupApproved. */
+  optFijarEstadoInicio?(
+    ubicacion: UbicacionInicio,
+    nombre: string,
+    hex: string,
+  ): Promise<ResultadoEscritura>;
+  /** Borra el valor de StartupApproved (equivale a «habilitado»). Nunca toca Run ni el `.lnk`. */
+  optBorrarEstadoInicio?(ubicacion: UbicacionInicio, nombre: string): Promise<ResultadoEscritura>;
 }
 
 /** Carpeta sincronizada que se detectó (copias de seguridad, G3d). */

@@ -879,6 +879,7 @@ import {
   type EstadoOptimizacion,
   type LecturaServicio,
 } from './herramientas/optimizacionWin';
+import { ServicioInicio, type EstadoInicio } from './herramientas/inicioOptimizar';
 import { entornoSistema, PLAZO_VERSION_MS, type EntornoSistema } from './herramientas/entorno';
 import { medidorDelSistema } from './plataforma/procesosSistema';
 import { lanzadorPorDefecto } from './plataforma/lanzar';
@@ -1352,6 +1353,7 @@ export class Nucleo {
   readonly wireguard: ServicioWireguard;
   readonly wireguardInstalador: InstaladorWireguard;
   readonly optimizacion: ServicioOptimizacion;
+  readonly inicio: ServicioInicio;
   readonly composer: Composer;
   readonly terminal: Terminal;
   readonly pathUsuario: PathUsuario;
@@ -1600,6 +1602,35 @@ export class Nucleo {
       borrarEstado: async () => {
         await rm(this.rutas.optimizacionEstado(), { force: true }).catch(() => {});
       },
+      ahora: () => Date.now(),
+    });
+    this.inicio = new ServicioInicio({
+      listarInicio: () => this.plataforma.optListarInicio?.() ?? Promise.resolve([]),
+      leerEstadoInicio: (u, n) =>
+        this.plataforma.optLeerEstadoInicio?.(u, n) ?? Promise.resolve(null),
+      fijarEstadoInicio: (u, n, h) =>
+        this.plataforma.optFijarEstadoInicio?.(u, n, h) ?? Promise.resolve(soloWindows()),
+      borrarEstadoInicio: (u, n) =>
+        this.plataforma.optBorrarEstadoInicio?.(u, n) ?? Promise.resolve(soloWindows()),
+      guardarEstadoInicio: async (e) => {
+        const dir = this.rutas.optimizacionDir();
+        await mkdir(dir, { recursive: true });
+        await this.plataforma.restringirAlUsuario(dir).catch(() => false);
+        await writeFile(this.rutas.inicioEstado(), JSON.stringify(e, null, 2), 'utf8');
+      },
+      cargarEstadoInicio: async () => {
+        try {
+          const txt = await readFile(this.rutas.inicioEstado(), 'utf8');
+          const e = JSON.parse(txt) as EstadoInicio;
+          return e && e.version === 1 && e.entradas ? e : null;
+        } catch {
+          return null;
+        }
+      },
+      borrarEstadoInicioGuardado: async () => {
+        await rm(this.rutas.inicioEstado(), { force: true }).catch(() => {});
+      },
+      aislado: () => this.aislado,
       ahora: () => Date.now(),
     });
     this.composer = m.composer;

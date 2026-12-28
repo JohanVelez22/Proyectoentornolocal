@@ -292,6 +292,16 @@ import {
   validarDatoReg,
   validarRutaReg,
 } from './optimizarRegistroWin';
+import {
+  construirEntradasInicio,
+  esBinarioInicioValido,
+  interpretarListadoInicio,
+  scriptBorrarInicio,
+  scriptFijarInicio,
+  scriptLeerInicio,
+  scriptListarInicio,
+} from './inicioWin';
+import type { EntradaInicio, UbicacionInicio } from './tipos';
 import { permisoAceptado, type MotivoPermiso } from './permisoAdmin';
 
 export const ejecutorPorDefecto: Ejecutor = (cmd, args, opts) =>
@@ -2981,6 +2991,92 @@ export class PlataformaWindows implements PlataformaCompleta {
         { timeoutMs: 20_000 },
       );
       return { ok: true };
+    } catch (e) {
+      return { ok: false, motivo: 'error', detalle: e instanceof Error ? e.message : String(e) };
+    }
+  }
+
+  // --- Gestor de programas de inicio (Bloque D, HKCU) ---
+
+  /**
+   * Enumera las entradas de inicio de HKCU (Run, Run32 y carpeta Inicio del usuario) cruzándolas con
+   * StartupApproved. SOLO lee; el script es independiente del idioma (usa las APIs del registro y la
+   * carpeta «Startup» por su id, no por su nombre traducido). Ante cualquier fallo → `[]`.
+   */
+  async optListarInicio(): Promise<EntradaInicio[]> {
+    try {
+      const r = await this.ejecutar(
+        rutaPowerShell(this.entorno),
+        codificarPowerShell(scriptListarInicio()),
+        { timeoutMs: 25_000 },
+      );
+      return construirEntradasInicio(interpretarListadoInicio(r.stdout.trim()));
+    } catch {
+      return [];
+    }
+  }
+
+  /** Lee el binario de StartupApproved (.NET Registry; el nombre entra por base64), o `null`. */
+  async optLeerEstadoInicio(ubicacion: UbicacionInicio, nombre: string): Promise<string | null> {
+    let guion: string;
+    try {
+      guion = scriptLeerInicio(ubicacion, nombre);
+    } catch {
+      return null;
+    }
+    try {
+      const r = await this.ejecutar(rutaPowerShell(this.entorno), codificarPowerShell(guion), {
+        timeoutMs: 15_000,
+      });
+      const hex = r.stdout.trim().toLowerCase();
+      return esBinarioInicioValido(hex) ? hex : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Fija el binario de StartupApproved con .NET SetValue(Binary). El constructor es el backstop. */
+  async optFijarEstadoInicio(
+    ubicacion: UbicacionInicio,
+    nombre: string,
+    hex: string,
+  ): Promise<ResultadoEscritura> {
+    let guion: string;
+    try {
+      guion = scriptFijarInicio(ubicacion, nombre, hex);
+    } catch {
+      return { ok: false, motivo: 'error', detalle: 'operación de inicio no válida' };
+    }
+    try {
+      const r = await this.ejecutar(rutaPowerShell(this.entorno), codificarPowerShell(guion), {
+        timeoutMs: 15_000,
+      });
+      return r.codigo === 0
+        ? { ok: true }
+        : { ok: false, motivo: 'error', detalle: r.stderr.trim() || `salió con ${r.codigo}` };
+    } catch (e) {
+      return { ok: false, motivo: 'error', detalle: e instanceof Error ? e.message : String(e) };
+    }
+  }
+
+  /** Borra el valor de StartupApproved con .NET DeleteValue. Nunca toca Run ni el `.lnk`. */
+  async optBorrarEstadoInicio(
+    ubicacion: UbicacionInicio,
+    nombre: string,
+  ): Promise<ResultadoEscritura> {
+    let guion: string;
+    try {
+      guion = scriptBorrarInicio(ubicacion, nombre);
+    } catch {
+      return { ok: false, motivo: 'error', detalle: 'operación de inicio no válida' };
+    }
+    try {
+      const r = await this.ejecutar(rutaPowerShell(this.entorno), codificarPowerShell(guion), {
+        timeoutMs: 15_000,
+      });
+      return r.codigo === 0
+        ? { ok: true }
+        : { ok: false, motivo: 'error', detalle: r.stderr.trim() || `salió con ${r.codigo}` };
     } catch (e) {
       return { ok: false, motivo: 'error', detalle: e instanceof Error ? e.message : String(e) };
     }

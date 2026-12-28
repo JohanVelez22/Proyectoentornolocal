@@ -16,6 +16,7 @@
  * común llegan después, con lote elevado y entradas exactas.
  */
 import type { AvisoInicio, EntradaInicio, UbicacionInicio } from './tipos';
+import { literalPowerShell } from './literalPowerShell';
 
 /** Claves EXACTAS de estado (StartupApproved). Son las únicas que el escritor puede tocar. */
 export const CLAVE_ESTADO_INICIO: Record<UbicacionInicio, string> = {
@@ -158,4 +159,135 @@ export function opInicioValida(op: OpInicio): boolean {
   if (!nombreInicioValido(op.nombre)) return false;
   if (op.accion === 'borrar') return op.hex === undefined;
   return op.accion === 'fijar' && esBinarioInicioValido(op.hex);
+}
+
+/** Clave `Run`/`Run32` donde viven los comandos (solo las de registro; la carpeta va aparte). */
+export const CLAVE_COMANDOS_INICIO: Partial<Record<UbicacionInicio, string>> = {
+  'hkcu-run': 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run',
+  'hkcu-run32': 'HKCU\\Software\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Run',
+};
+
+/** Forma cruda que emite la enumeración (una entrada por ubicación), antes de combinar. */
+export interface ListadoInicioCrudo {
+  'hkcu-run'?: { comandos?: Record<string, string>; estado?: Record<string, string> };
+  'hkcu-run32'?: { comandos?: Record<string, string>; estado?: Record<string, string> };
+  'hkcu-carpeta'?: { comandos?: Record<string, string>; estado?: Record<string, string> };
+}
+
+/**
+ * Convierte la salida JSON de la enumeración en `CrudoInicio[]`. Tolerante: ignora lo que no encaje,
+ * descarta estados que no sean binario válido y nombres no válidos. Devuelve `[]` si el JSON falla.
+ */
+export function interpretarListadoInicio(stdout: string): CrudoInicio[] {
+  let datos: ListadoInicioCrudo;
+  try {
+    datos = JSON.parse(stdout) as ListadoInicioCrudo;
+  } catch {
+    return [];
+  }
+  const ubicaciones: UbicacionInicio[] = ['hkcu-run', 'hkcu-run32', 'hkcu-carpeta'];
+  const salida: CrudoInicio[] = [];
+  for (const ubicacion of ubicaciones) {
+    const bloque = datos?.[ubicacion];
+    if (!bloque || typeof bloque !== 'object') continue;
+    const comandos: { nombre: string; comando: string }[] = [];
+    for (const [nombre, comando] of Object.entries(bloque.comandos ?? {})) {
+      if (nombreInicioValido(nombre))
+        comandos.push({ nombre, comando: String(comando).slice(0, 400) });
+    }
+    const estado: { nombre: string; hex: string }[] = [];
+    for (const [nombre, hex] of Object.entries(bloque.estado ?? {})) {
+      if (nombreInicioValido(nombre) && esBinarioInicioValido(hex)) estado.push({ nombre, hex });
+    }
+    if (comandos.length > 0 || estado.length > 0) salida.push({ ubicacion, comandos, estado });
+  }
+  return salida;
+}
+
+// --- Constructores de script PowerShell (puros; la ejecución vive en win.ts) ---
+// El nombre del valor SIEMPRE entra como base64 (UTF-16LE), nunca interpolado como texto; la clave
+// sale de CLAVE_ESTADO_INICIO (literal validado), nunca de datos; el binario solo se interpola tras
+// validarlo (24 hex). Se usa .NET Registry (SetValue/DeleteValue), nunca reg.exe ni DeleteSubKey.
+
+const subrutaInicio = (ubicacion: UbicacionInicio): string =>
+  CLAVE_ESTADO_INICIO[ubicacion].replace(/^HKCU\\/, '');
+const driveInicio = (clave: string): string => clave.replace(/^HKCU\\/, 'HKCU:\\');
+const b64Utf16 = (s: string): string => Buffer.from(s, 'utf16le').toString('base64');
+const decodeNombre = (nombre: string): string =>
+  `[Text.Encoding]::Unicode.GetString([Convert]::FromBase64String(${literalPowerShell(b64Utf16(nombre))}))`;
+
+/** Script que LEE el binario de StartupApproved de una entrada y lo escribe en hex (o nada). */
+export function scriptLeerInicio(ubicacion: UbicacionInicio, nombre: string): string {
+  if (!opInicioValida({ ubicacion, nombre, accion: 'borrar' })) {
+    throw new Error('Entrada de inicio fuera de la allowlist');
+  }
+  return [
+    "$ErrorActionPreference='Stop'",
+    `$k=[Microsoft.Win32.Registry]::CurrentUser.OpenSubKey(${literalPowerShell(subrutaInicio(ubicacion))}, $false)`,
+    'if ($null -eq $k) { exit 0 }',
+    'try {',
+    `  $n=${decodeNombre(nombre)}`,
+    '  $v=$k.GetValue($n, $null)',
+    "  if ($v -is [byte[]]) { [Console]::Out.Write((-join ($v | ForEach-Object { $_.ToString('x2') }))) }",
+    '} finally { $k.Close() }',
+  ].join('\n');
+}
+
+/** Script que FIJA el binario (habilitar/deshabilitar/restaurar) con .NET SetValue (Binary). */
+export function scriptFijarInicio(ubicacion: UbicacionInicio, nombre: string, hex: string): string {
+  if (!opInicioValida({ ubicacion, nombre, accion: 'fijar', hex })) {
+    throw new Error('Operación de inicio fuera de la allowlist');
+  }
+  return [
+    "$ErrorActionPreference='Stop'",
+    `$k=[Microsoft.Win32.Registry]::CurrentUser.CreateSubKey(${literalPowerShell(subrutaInicio(ubicacion))})`,
+    'if ($null -eq $k) { exit 1 }',
+    'try {',
+    `  $n=${decodeNombre(nombre)}`,
+    `  $h=${literalPowerShell(hex)}`,
+    '  $b=New-Object byte[] 12',
+    '  for ($i=0; $i -lt 12; $i++) { $b[$i]=[Convert]::ToByte($h.Substring($i*2,2),16) }',
+    '  $k.SetValue($n, $b, [Microsoft.Win32.RegistryValueKind]::Binary)',
+    '} finally { $k.Close() }',
+  ].join('\n');
+}
+
+/** Script que BORRA el valor de StartupApproved con .NET DeleteValue (nunca DeleteSubKey). */
+export function scriptBorrarInicio(ubicacion: UbicacionInicio, nombre: string): string {
+  if (!opInicioValida({ ubicacion, nombre, accion: 'borrar' })) {
+    throw new Error('Entrada de inicio fuera de la allowlist');
+  }
+  return [
+    "$ErrorActionPreference='Stop'",
+    `$k=[Microsoft.Win32.Registry]::CurrentUser.OpenSubKey(${literalPowerShell(subrutaInicio(ubicacion))}, $true)`,
+    'if ($null -eq $k) { exit 0 }',
+    'try {',
+    `  $n=${decodeNombre(nombre)}`,
+    '  try { $k.DeleteValue($n, $false) } catch {}',
+    '} finally { $k.Close() }',
+  ].join('\n');
+}
+
+/**
+ * Script que ENUMERA el inicio de HKCU: lee Run/Run32 como DATOS (sin expandir `%VAR%` ni resolver
+ * nada) y la carpeta Inicio del usuario (solo `.lnk`/`.url`, saltando enlaces simbólicos; nunca abre
+ * los destinos), cruzándolo con StartupApproved. Emite JSON compacto para `interpretarListadoInicio`.
+ * Usa cmdlets (Get-Item/Get-ChildItem) para poder sombrearlos en el arnés de dry-run.
+ */
+export function scriptListarInicio(): string {
+  const run = driveInicio(CLAVE_COMANDOS_INICIO['hkcu-run']!);
+  const run32 = driveInicio(CLAVE_COMANDOS_INICIO['hkcu-run32']!);
+  const saRun = driveInicio(CLAVE_ESTADO_INICIO['hkcu-run']);
+  const saRun32 = driveInicio(CLAVE_ESTADO_INICIO['hkcu-run32']);
+  const saCarpeta = driveInicio(CLAVE_ESTADO_INICIO['hkcu-carpeta']);
+  return [
+    "$ErrorActionPreference='SilentlyContinue'",
+    'function Vals($p){ $h=@{}; $k=Get-Item -LiteralPath $p; if($k){ foreach($n in $k.Property){ if($n){ $h[$n]=[string]$k.GetValue($n,$null,[Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames) } } }; return $h }',
+    "function Bins($p){ $h=@{}; $k=Get-Item -LiteralPath $p; if($k){ foreach($n in $k.Property){ $v=$k.GetValue($n); if($v -is [byte[]]){ $h[$n]=-join ($v | ForEach-Object { $_.ToString('x2') }) } } }; return $h }",
+    "$sf=[Environment]::GetFolderPath('Startup')",
+    '$folder=@{}',
+    "if(Test-Path -LiteralPath $sf){ Get-ChildItem -LiteralPath $sf -Force | Where-Object { -not $_.PSIsContainer -and (@('.lnk','.url') -contains $_.Extension) -and -not ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) } | ForEach-Object { $folder[$_.Name]=$_.FullName } }",
+    `$out=@{ 'hkcu-run'=@{ comandos=(Vals ${literalPowerShell(run)}); estado=(Bins ${literalPowerShell(saRun)}) }; 'hkcu-run32'=@{ comandos=(Vals ${literalPowerShell(run32)}); estado=(Bins ${literalPowerShell(saRun32)}) }; 'hkcu-carpeta'=@{ comandos=$folder; estado=(Bins ${literalPowerShell(saCarpeta)}) } }`,
+    '$out | ConvertTo-Json -Depth 5 -Compress',
+  ].join('\n');
 }

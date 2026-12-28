@@ -7,6 +7,7 @@ import {
   esBinarioInicioValido,
   estaHabilitadoBin,
   idInicio,
+  interpretarListadoInicio,
   nombreInicioValido,
   opInicioValida,
   type CrudoInicio,
@@ -180,5 +181,28 @@ describe('inicioWin — opInicioValida (backstop del escritor)', () => {
   it('las claves de estado son exactamente las de StartupApproved', () => {
     expect(CLAVE_ESTADO_INICIO['hkcu-run']).toMatch(/\\StartupApproved\\Run$/);
     expect(CLAVE_ESTADO_INICIO['hkcu-carpeta']).toMatch(/\\StartupApproved\\StartupFolder$/);
+  });
+});
+
+describe('inicioWin — interpretarListadoInicio', () => {
+  it('combina comandos y estado por ubicación, descartando binarios inválidos', () => {
+    const json = JSON.stringify({
+      'hkcu-run': {
+        comandos: { OneDrive: 'C:\\OneDrive.exe', Discord: 'C:\\Update.exe' },
+        estado: { Discord: BIN_DESHABILITAR, OneDrive: '05' + '00'.repeat(11) }, // 05 = inválido, se cae
+      },
+      'hkcu-carpeta': { comandos: { 'Foo.lnk': 'C:\\Foo.lnk' }, estado: {} },
+    });
+    const crudos = interpretarListadoInicio(json);
+    const run = crudos.find((c) => c.ubicacion === 'hkcu-run')!;
+    expect(run.comandos).toHaveLength(2);
+    expect(run.estado).toEqual([{ nombre: 'Discord', hex: BIN_DESHABILITAR }]); // OneDrive inválido fuera
+    expect(crudos.find((c) => c.ubicacion === 'hkcu-carpeta')!.comandos).toEqual([
+      { nombre: 'Foo.lnk', comando: 'C:\\Foo.lnk' },
+    ]);
+  });
+
+  it('JSON inválido → []', () => {
+    expect(interpretarListadoInicio('no es json')).toEqual([]);
   });
 });
