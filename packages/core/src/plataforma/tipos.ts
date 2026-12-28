@@ -800,6 +800,30 @@ export type InicioServicio = 'Automatico' | 'AutomaticoRetrasado' | 'Manual' | '
 /** Inicio leído de un servicio, o ausente (no instalado). */
 export type LecturaServicio = InicioServicio | 'ausente';
 
+/**
+ * Optimizar Windows — gestor de programas de inicio (Bloque D). SOLO se toca `StartupApproved`
+ * (nunca se borra el valor de `Run` ni el `.lnk` de la carpeta Inicio). Las ubicaciones HKLM y la
+ * carpeta común llegan en una pieza posterior.
+ */
+export type UbicacionInicio = 'hkcu-run' | 'hkcu-run32' | 'hkcu-carpeta';
+/** Por qué una entrada se muestra en solo-lectura o con aviso. */
+export type AvisoInicio = 'seguridad' | 'oem';
+/** Una entrada de inicio, tal como la ve el renderer. `id` es estable y se revalida al aplicar. */
+export interface EntradaInicio {
+  /** `${ubicacion}|${nombre}`: estable; el renderer lo envía y se resuelve contra la enumeración viva. */
+  id: string;
+  nombre: string;
+  /** Comando/ruta, solo para mostrar (recortado). */
+  comando: string;
+  ubicacion: UbicacionInicio;
+  habilitado: boolean;
+  necesitaAdmin: boolean;
+  /** Entrada de seguridad: NO se puede deshabilitar (solo-lectura). */
+  critico: boolean;
+  /** Aviso a mostrar (controlador OEM, etc.); `null` si no hay. */
+  aviso: AvisoInicio | null;
+}
+
 export interface Plataforma extends Partial<CapacidadesPlataforma> {
   rutaHosts(): string;
   escribirComoAdmin(
