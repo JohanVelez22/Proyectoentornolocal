@@ -41,6 +41,13 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 - **Crear scripts**: la consola de prueba es negra, como una consola real, sin el azul ni los tres puntos de ventana.
 - **Mejorar imagen**: ya no ofrece instalar un programa que no se podía instalar.
 - **Limpieza de disco**: el tamaño de la Papelera de reciclaje se calcula de verdad (recorre sus carpetas); si Windows no deja consultarlo, dice «desconocido» en vez de 0. Vaciarla sigue siendo definitivo y aparece marcada aparte con su aviso.
+- **Git de proyectos (Subir, Bajar, Historial)**: varias correcciones para que el día a día con Git no falle.
+  - Guardar un commit cuyo mensaje empieza por «#» (por ejemplo «#12 arregla el login») ya no deja el mensaje vacío.
+  - **Subir** funciona aunque el remoto no se llame «origin»: toma el que sigue la rama o el único que haya.
+  - Al intentar **Subir** sin ningún commit todavía, lo dice con claridad en lugar de fallar con un error técnico; y el botón **Subir** deshabilitado explica por qué (no hay nada nuevo que subir).
+  - Las ramas con tildes o ñ (por ejemplo «corrección») se aceptan.
+  - Se puede **cambiar a una rama que solo está en el remoto**: ahora aparece en la lista y, al elegirla, se crea la copia local que la sigue.
+  - Los errores de **Traer** salen explicados y en su idioma (sin sesión en GitHub, sin red, u otro motivo), sin volcar el texto técnico de git ni ninguna clave: las credenciales de las direcciones se ocultan.
 
 ## [1.0.1] - 2026-12-25
 
