@@ -74,6 +74,7 @@ describe('ServicioInicio.aplicar', () => {
       estadoApp: { 'hkcu-run|OneDrive': BIN_HABILITAR },
     });
     const s = new ServicioInicio(h.deps);
+    s.fijarConfirmador(async () => true);
     const r = await s.aplicar([idInicio('hkcu-run', 'OneDrive')], 'deshabilitar');
     expect(r.ok).toBe(true);
     expect(r.hechos).toEqual([idInicio('hkcu-run', 'OneDrive')]);
@@ -128,6 +129,7 @@ describe('ServicioInicio.aplicar', () => {
       estadoApp: { 'hkcu-run|A': BIN_HABILITAR, 'hkcu-run|B': '06' + '00'.repeat(11) },
     });
     const s = new ServicioInicio(h.deps);
+    s.fijarConfirmador(async () => true);
     await s.aplicar([idInicio('hkcu-run', 'A')], 'deshabilitar');
     await s.aplicar([idInicio('hkcu-run', 'B')], 'deshabilitar');
     expect(h.estado?.entradas[idInicio('hkcu-run', 'A')]?.previo).toBe(BIN_HABILITAR);
@@ -150,6 +152,7 @@ describe('ServicioInicio.deshacer', () => {
       guardado: estadoCon(BIN_HABILITAR),
     });
     const s = new ServicioInicio(h.deps);
+    s.fijarConfirmador(async () => true);
     const r = await s.deshacer();
     expect(r.ok).toBe(true);
     expect(h.fijados).toEqual([{ ubicacion: 'hkcu-run', nombre: 'OneDrive', hex: BIN_HABILITAR }]);
@@ -162,6 +165,7 @@ describe('ServicioInicio.deshacer', () => {
       guardado: estadoCon(null),
     });
     const s = new ServicioInicio(h.deps);
+    s.fijarConfirmador(async () => true);
     const r = await s.deshacer();
     expect(r.ok).toBe(true);
     expect(h.borrados).toEqual([{ ubicacion: 'hkcu-run', nombre: 'OneDrive' }]);
@@ -192,5 +196,106 @@ describe('ServicioInicio.deshacer', () => {
     expect(r.omitidos).toContain(idInicio('hkcu-run', 'OneDrive'));
     expect(h.fijados).toHaveLength(0);
     expect(await s.idsGuardados()).toEqual([]);
+  });
+});
+
+describe('ServicioInicio: confirmación NATIVA (fail-closed)', () => {
+  const unId = idInicio('hkcu-run', 'OneDrive');
+
+  it('aplicar SIN confirmador NO escribe nada (denegado)', async () => {
+    const h = dobles({
+      vivos: [entrada({ nombre: 'OneDrive', habilitado: true })],
+      estadoApp: { 'hkcu-run|OneDrive': BIN_HABILITAR },
+    });
+    const s = new ServicioInicio(h.deps);
+    const r = await s.aplicar([unId], 'deshabilitar');
+    expect(r.ok).toBe(false);
+    expect(r.motivo).toBe('denegado');
+    expect(h.fijados).toHaveLength(0);
+    expect(h.estado).toBeNull(); // no se guardó estado
+  });
+
+  it('aplicar con confirmador que devuelve false NO escribe nada ni guarda estado', async () => {
+    const h = dobles({
+      vivos: [entrada({ nombre: 'OneDrive', habilitado: true })],
+      estadoApp: { 'hkcu-run|OneDrive': BIN_HABILITAR },
+    });
+    const s = new ServicioInicio(h.deps);
+    s.fijarConfirmador(async () => false);
+    const r = await s.aplicar([unId], 'deshabilitar');
+    expect(r.motivo).toBe('denegado');
+    expect(h.fijados).toHaveLength(0);
+    expect(h.estado).toBeNull();
+  });
+
+  it('el confirmador recibe los nombres resueltos y el aviso OEM', async () => {
+    const h = dobles({
+      vivos: [
+        entrada({ nombre: 'Realtek HD Audio', habilitado: true, aviso: 'oem' }),
+        entrada({ nombre: 'OneDrive', habilitado: true }),
+      ],
+    });
+    const s = new ServicioInicio(h.deps);
+    let visto: { nombres: string[]; accion: string; hayOem: boolean } | null = null;
+    s.fijarConfirmador(async (d) => {
+      visto = { nombres: [...d.nombres], accion: d.accion, hayOem: d.hayOem };
+      return true;
+    });
+    await s.aplicar(
+      [idInicio('hkcu-run', 'Realtek HD Audio'), idInicio('hkcu-run', 'OneDrive')],
+      'deshabilitar',
+    );
+    expect(visto).not.toBeNull();
+    expect(visto!.nombres).toEqual(['Realtek HD Audio', 'OneDrive']);
+    expect(visto!.accion).toBe('deshabilitar');
+    expect(visto!.hayOem).toBe(true);
+  });
+
+  it('si no hay nada aplicable, NO se pide confirmación', async () => {
+    const h = dobles({ vivos: [entrada({ nombre: 'OneDrive', habilitado: false })] });
+    const s = new ServicioInicio(h.deps);
+    let llamado = false;
+    s.fijarConfirmador(async () => {
+      llamado = true;
+      return true;
+    });
+    const r = await s.aplicar([unId], 'deshabilitar'); // ya está deshabilitada → omitida
+    expect(r.ok).toBe(true);
+    expect(llamado).toBe(false);
+    expect(h.fijados).toHaveLength(0);
+  });
+
+  it('deshacer con confirmador que devuelve false NO escribe ni borra y conserva el estado', async () => {
+    const h = dobles({
+      vivos: [entrada({ nombre: 'OneDrive', habilitado: false })],
+      guardado: {
+        version: 1,
+        fecha: 'x',
+        entradas: { [unId]: { ubicacion: 'hkcu-run', nombre: 'OneDrive', previo: BIN_HABILITAR } },
+      },
+    });
+    const s = new ServicioInicio(h.deps);
+    s.fijarConfirmador(async () => false);
+    const r = await s.deshacer();
+    expect(r.motivo).toBe('denegado');
+    expect(h.fijados).toHaveLength(0);
+    expect(h.borrados).toHaveLength(0);
+    expect(await s.idsGuardados()).toContain(unId); // el estado se conserva
+  });
+
+  it('deshacer SIN confirmador (con algo restaurable) NO escribe nada', async () => {
+    const h = dobles({
+      vivos: [entrada({ nombre: 'OneDrive', habilitado: false })],
+      guardado: {
+        version: 1,
+        fecha: 'x',
+        entradas: { [unId]: { ubicacion: 'hkcu-run', nombre: 'OneDrive', previo: BIN_HABILITAR } },
+      },
+    });
+    const s = new ServicioInicio(h.deps);
+    const r = await s.deshacer();
+    expect(r.motivo).toBe('denegado');
+    expect(h.fijados).toHaveLength(0);
+    expect(h.borrados).toHaveLength(0);
   });
 });

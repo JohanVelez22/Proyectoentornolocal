@@ -4,6 +4,18 @@ import { TEXTOS_NUEVOS } from './textosNuevos';
 /** Textos del proceso principal (bandeja y diálogos nativos) en los idiomas de la interfaz. */
 const TEXTOS = {
   es: {
+    inicioDeshabilitarTitulo: 'Deshabilitar programas de inicio',
+    inicioDeshabilitarMensaje:
+      'Estos programas dejarán de arrancar con Windows (puede volver a habilitarlos cuando quiera):',
+    inicioHabilitarTitulo: 'Habilitar programas de inicio',
+    inicioHabilitarMensaje: 'Estos programas volverán a arrancar con Windows:',
+    inicioDeshacerTitulo: 'Deshacer el último cambio',
+    inicioDeshacerMensaje: 'Se restaurará el estado de inicio anterior de estas entradas:',
+    inicioPermitirDeshabilitar: 'Deshabilitar',
+    inicioPermitirHabilitar: 'Habilitar',
+    inicioPermitirDeshacer: 'Restaurar',
+    inicioOemAviso:
+      'Alguno es un controlador de dispositivo: deshabilitarlo puede afectar al audio, las teclas o el panel táctil.',
     escrTitulo: 'Confirmar la escritura',
     escrAfecta: 'La sentencia afectará a {n} fila(s) de la base «{base}».',
     escrPregunta: '¿Aplicar los cambios?',
@@ -159,6 +171,17 @@ const TEXTOS = {
       'Hay una grabación de una sesión anterior sin guardar. Guárdela o descártela en la herramienta de captura, pestaña Grabación.',
   },
   en: {
+    inicioDeshabilitarTitulo: 'Disable startup programs',
+    inicioDeshabilitarMensaje:
+      'These programs will no longer start with Windows (you can re-enable them whenever you want):',
+    inicioHabilitarTitulo: 'Enable startup programs',
+    inicioHabilitarMensaje: 'These programs will start with Windows again:',
+    inicioDeshacerTitulo: 'Undo the last change',
+    inicioDeshacerMensaje: 'The previous startup state of these entries will be restored:',
+    inicioPermitirDeshabilitar: 'Disable',
+    inicioPermitirHabilitar: 'Enable',
+    inicioPermitirDeshacer: 'Restore',
+    inicioOemAviso: 'One is a device driver: disabling it may affect audio, keys, or the touchpad.',
     escrTitulo: 'Confirm the write',
     escrAfecta: 'The statement will affect {n} row(s) in the "{base}" database.',
     escrPregunta: 'Apply the changes?',
@@ -314,6 +337,18 @@ const TEXTOS = {
       'There is an unsaved recording from a previous session. Save or discard it in the capture tool, Recording tab.',
   },
   pt: {
+    inicioDeshabilitarTitulo: 'Desativar programas de inicialização',
+    inicioDeshabilitarMensaje:
+      'Estes programas deixarão de iniciar com o Windows (pode reativá-los quando quiser):',
+    inicioHabilitarTitulo: 'Ativar programas de inicialização',
+    inicioHabilitarMensaje: 'Estes programas voltarão a iniciar com o Windows:',
+    inicioDeshacerTitulo: 'Desfazer a última alteração',
+    inicioDeshacerMensaje: 'Será restaurado o estado de inicialização anterior destas entradas:',
+    inicioPermitirDeshabilitar: 'Desativar',
+    inicioPermitirHabilitar: 'Ativar',
+    inicioPermitirDeshacer: 'Restaurar',
+    inicioOemAviso:
+      'Algum é um controlador de dispositivo: desativá-lo pode afetar o áudio, as teclas ou o touchpad.',
     escrTitulo: 'Confirmar a gravação',
     escrAfecta: 'A instrução afetará {n} linha(s) do banco «{base}».',
     escrPregunta: 'Aplicar as alterações?',
@@ -468,6 +503,18 @@ const TEXTOS = {
       'Há uma gravação de uma sessão anterior sem salvar. Salve-a ou descarte-a na ferramenta de captura, aba Gravação.',
   },
   fr: {
+    inicioDeshabilitarTitulo: 'Désactiver les programmes au démarrage',
+    inicioDeshabilitarMensaje:
+      'Ces programmes ne démarreront plus avec Windows (vous pourrez les réactiver quand vous voulez) :',
+    inicioHabilitarTitulo: 'Activer les programmes au démarrage',
+    inicioHabilitarMensaje: 'Ces programmes redémarreront avec Windows :',
+    inicioDeshacerTitulo: 'Annuler la dernière modification',
+    inicioDeshacerMensaje: 'L’état de démarrage précédent de ces entrées sera rétabli :',
+    inicioPermitirDeshabilitar: 'Désactiver',
+    inicioPermitirHabilitar: 'Activer',
+    inicioPermitirDeshacer: 'Rétablir',
+    inicioOemAviso:
+      'L’un est un pilote de périphérique : le désactiver peut affecter l’audio, les touches ou le pavé tactile.',
     escrTitulo: "Confirmer l'écriture",
     escrAfecta: '{n} ligne(s) de la base « {base} » seront touchées par cette instruction.',
     escrPregunta: 'Appliquer les modifications ?',
@@ -626,6 +673,19 @@ const TEXTOS = {
       'Un enregistrement d’une session précédente n’a pas été sauvegardé. Sauvegardez-le ou supprimez-le dans l’outil de capture, onglet Enregistrement.',
   },
   de: {
+    inicioDeshabilitarTitulo: 'Autostart-Programme deaktivieren',
+    inicioDeshabilitarMensaje:
+      'Diese Programme starten nicht mehr mit Windows (Sie können sie jederzeit wieder aktivieren):',
+    inicioHabilitarTitulo: 'Autostart-Programme aktivieren',
+    inicioHabilitarMensaje: 'Diese Programme starten wieder mit Windows:',
+    inicioDeshacerTitulo: 'Letzte Änderung rückgängig machen',
+    inicioDeshacerMensaje:
+      'Der vorherige Autostart-Zustand dieser Einträge wird wiederhergestellt:',
+    inicioPermitirDeshabilitar: 'Deaktivieren',
+    inicioPermitirHabilitar: 'Aktivieren',
+    inicioPermitirDeshacer: 'Wiederherstellen',
+    inicioOemAviso:
+      'Eines ist ein Gerätetreiber: Das Deaktivieren kann Audio, Tasten oder das Touchpad beeinträchtigen.',
     escrTitulo: 'Schreibvorgang bestätigen',
     escrAfecta: 'Die Anweisung betrifft {n} Zeile(n) der Datenbank „{base}".',
     escrPregunta: 'Änderungen anwenden?',
@@ -782,6 +842,18 @@ const TEXTOS = {
       'Eine Aufnahme aus einer früheren Sitzung ist nicht gespeichert. Speichern oder verwerfen Sie sie im Aufnahmewerkzeug, Reiter Aufnahme.',
   },
   it: {
+    inicioDeshabilitarTitulo: 'Disattivare i programmi all’avvio',
+    inicioDeshabilitarMensaje:
+      'Questi programmi non si avvieranno più con Windows (puoi riattivarli quando vuoi):',
+    inicioHabilitarTitulo: 'Attivare i programmi all’avvio',
+    inicioHabilitarMensaje: 'Questi programmi torneranno ad avviarsi con Windows:',
+    inicioDeshacerTitulo: 'Annullare l’ultima modifica',
+    inicioDeshacerMensaje: 'Verrà ripristinato lo stato di avvio precedente di queste voci:',
+    inicioPermitirDeshabilitar: 'Disattiva',
+    inicioPermitirHabilitar: 'Attiva',
+    inicioPermitirDeshacer: 'Ripristina',
+    inicioOemAviso:
+      'Uno è un driver di dispositivo: disattivarlo può influire su audio, tasti o touchpad.',
     escrTitulo: 'Conferma la scrittura',
     escrAfecta: "L'istruzione riguarderà {n} riga/righe del database «{base}».",
     escrPregunta: 'Applicare le modifiche?',
@@ -940,6 +1012,18 @@ const TEXTOS = {
       'C’è una registrazione di una sessione precedente non salvata. La salvi o la scarti nello strumento di cattura, scheda Registrazione.',
   },
   ru: {
+    inicioDeshabilitarTitulo: 'Отключить автозагрузку программ',
+    inicioDeshabilitarMensaje:
+      'Эти программы больше не будут запускаться вместе с Windows (вы сможете снова включить их в любой момент):',
+    inicioHabilitarTitulo: 'Включить автозагрузку программ',
+    inicioHabilitarMensaje: 'Эти программы снова будут запускаться вместе с Windows:',
+    inicioDeshacerTitulo: 'Отменить последнее изменение',
+    inicioDeshacerMensaje: 'Будет восстановлено прежнее состояние автозагрузки этих записей:',
+    inicioPermitirDeshabilitar: 'Отключить',
+    inicioPermitirHabilitar: 'Включить',
+    inicioPermitirDeshacer: 'Восстановить',
+    inicioOemAviso:
+      'Одна из них — драйвер устройства: его отключение может повлиять на звук, клавиши или тачпад.',
     escrTitulo: 'Подтвердить запись',
     escrAfecta: 'Инструкция затронет строк: {n} в базе «{base}».',
     escrPregunta: 'Применить изменения?',
@@ -1093,6 +1177,16 @@ const TEXTOS = {
       'Есть несохранённая запись из предыдущего сеанса. Сохраните или удалите её в инструменте захвата, вкладка «Запись».',
   },
   zh: {
+    inicioDeshabilitarTitulo: '禁用启动程序',
+    inicioDeshabilitarMensaje: '这些程序将不再随 Windows 启动（您可以随时重新启用）：',
+    inicioHabilitarTitulo: '启用启动程序',
+    inicioHabilitarMensaje: '这些程序将重新随 Windows 启动：',
+    inicioDeshacerTitulo: '撤消上次更改',
+    inicioDeshacerMensaje: '将恢复这些项之前的启动状态：',
+    inicioPermitirDeshabilitar: '禁用',
+    inicioPermitirHabilitar: '启用',
+    inicioPermitirDeshacer: '恢复',
+    inicioOemAviso: '其中有设备驱动程序：禁用它可能影响音频、按键或触摸板。',
     escrTitulo: '确认写入',
     escrAfecta: '该语句将影响数据库“{base}”中的 {n} 行。',
     escrPregunta: '应用更改？',
@@ -1237,6 +1331,18 @@ const TEXTOS = {
     grabAvisoRecuperada: '有一段上次会话中未保存的录制。请在截图工具的“录制”选项卡中保存或丢弃。',
   },
   ja: {
+    inicioDeshabilitarTitulo: 'スタートアップ プログラムを無効にする',
+    inicioDeshabilitarMensaje:
+      'これらのプログラムは Windows とともに起動しなくなります（いつでも再度有効にできます）：',
+    inicioHabilitarTitulo: 'スタートアップ プログラムを有効にする',
+    inicioHabilitarMensaje: 'これらのプログラムは再び Windows とともに起動します：',
+    inicioDeshacerTitulo: '最後の変更を元に戻す',
+    inicioDeshacerMensaje: 'これらの項目の以前のスタートアップ状態を復元します：',
+    inicioPermitirDeshabilitar: '無効にする',
+    inicioPermitirHabilitar: '有効にする',
+    inicioPermitirDeshacer: '復元',
+    inicioOemAviso:
+      'いずれかはデバイス ドライバーです。無効にすると音声、キー、タッチパッドに影響する場合があります。',
     escrTitulo: '書き込みの確認',
     escrAfecta: 'この文はデータベース「{base}」の {n} 行に影響します。',
     escrPregunta: '変更を適用しますか？',
@@ -1387,6 +1493,18 @@ const TEXTOS = {
       '前回のセッションの未保存の録画があります。キャプチャツールの「録画」タブで保存または破棄してください。',
   },
   ko: {
+    inicioDeshabilitarTitulo: '시작 프로그램 사용 안 함',
+    inicioDeshabilitarMensaje:
+      '이 프로그램은 더 이상 Windows와 함께 시작되지 않습니다(언제든지 다시 사용하도록 설정할 수 있습니다):',
+    inicioHabilitarTitulo: '시작 프로그램 사용',
+    inicioHabilitarMensaje: '이 프로그램이 다시 Windows와 함께 시작됩니다:',
+    inicioDeshacerTitulo: '마지막 변경 취소',
+    inicioDeshacerMensaje: '이 항목의 이전 시작 상태가 복원됩니다:',
+    inicioPermitirDeshabilitar: '사용 안 함',
+    inicioPermitirHabilitar: '사용',
+    inicioPermitirDeshacer: '복원',
+    inicioOemAviso:
+      '하나는 장치 드라이버입니다. 사용 안 함으로 설정하면 오디오, 키 또는 터치패드에 영향을 줄 수 있습니다.',
     escrTitulo: '쓰기 확인',
     escrAfecta: '이 문은 "{base}" 데이터베이스의 {n}행에 영향을 줍니다.',
     escrPregunta: '변경 사항을 적용할까요?',
@@ -1539,6 +1657,18 @@ const TEXTOS = {
       '이전 세션의 저장되지 않은 녹화가 있습니다. 캡처 도구의 녹화 탭에서 저장하거나 삭제하세요.',
   },
   hi: {
+    inicioDeshabilitarTitulo: 'स्टार्टअप प्रोग्राम अक्षम करें',
+    inicioDeshabilitarMensaje:
+      'ये प्रोग्राम अब Windows के साथ शुरू नहीं होंगे (आप जब चाहें इन्हें फिर से सक्षम कर सकते हैं):',
+    inicioHabilitarTitulo: 'स्टार्टअप प्रोग्राम सक्षम करें',
+    inicioHabilitarMensaje: 'ये प्रोग्राम फिर से Windows के साथ शुरू होंगे:',
+    inicioDeshacerTitulo: 'पिछला बदलाव पूर्ववत करें',
+    inicioDeshacerMensaje: 'इन प्रविष्टियों की पिछली स्टार्टअप स्थिति बहाल की जाएगी:',
+    inicioPermitirDeshabilitar: 'अक्षम करें',
+    inicioPermitirHabilitar: 'सक्षम करें',
+    inicioPermitirDeshacer: 'बहाल करें',
+    inicioOemAviso:
+      'इनमें से एक डिवाइस ड्राइवर है: इसे अक्षम करने से ऑडियो, कुंजियों या टचपैड पर असर पड़ सकता है।',
     escrTitulo: 'लेखन की पुष्टि करें',
     escrAfecta: 'यह कथन "{base}" डेटाबेस की {n} पंक्ति(याँ) प्रभावित करेगा।',
     escrPregunta: 'परिवर्तन लागू करें?',
@@ -1688,6 +1818,18 @@ const TEXTOS = {
       'पिछले सत्र की एक रिकॉर्डिंग सहेजी नहीं गई है। उसे कैप्चर टूल के रिकॉर्डिंग टैब में सहेजें या हटाएँ।',
   },
   tr: {
+    inicioDeshabilitarTitulo: 'Başlangıç programlarını devre dışı bırak',
+    inicioDeshabilitarMensaje:
+      'Bu programlar artık Windows ile başlamayacak (istediğiniz zaman yeniden etkinleştirebilirsiniz):',
+    inicioHabilitarTitulo: 'Başlangıç programlarını etkinleştir',
+    inicioHabilitarMensaje: 'Bu programlar yeniden Windows ile başlayacak:',
+    inicioDeshacerTitulo: 'Son değişikliği geri al',
+    inicioDeshacerMensaje: 'Bu girdilerin önceki başlangıç durumu geri yüklenecek:',
+    inicioPermitirDeshabilitar: 'Devre dışı bırak',
+    inicioPermitirHabilitar: 'Etkinleştir',
+    inicioPermitirDeshacer: 'Geri yükle',
+    inicioOemAviso:
+      'Bunlardan biri bir aygıt sürücüsüdür: devre dışı bırakmak sesi, tuşları veya dokunmatik yüzeyi etkileyebilir.',
     escrTitulo: 'Yazmayı onayla',
     escrAfecta: 'Bu ifade "{base}" veritabanındaki {n} satırı etkileyecek.',
     escrPregunta: 'Değişiklikler uygulansın mı?',
@@ -1840,6 +1982,18 @@ const TEXTOS = {
       'Önceki oturumdan kaydedilmemiş bir kayıt var. Yakalama aracının Kayıt sekmesinde kaydedin veya silin.',
   },
   id: {
+    inicioDeshabilitarTitulo: 'Nonaktifkan program saat mulai',
+    inicioDeshabilitarMensaje:
+      'Program ini tidak akan lagi berjalan bersama Windows (Anda dapat mengaktifkannya kembali kapan saja):',
+    inicioHabilitarTitulo: 'Aktifkan program saat mulai',
+    inicioHabilitarMensaje: 'Program ini akan berjalan bersama Windows lagi:',
+    inicioDeshacerTitulo: 'Urungkan perubahan terakhir',
+    inicioDeshacerMensaje: 'Keadaan saat mulai sebelumnya dari entri ini akan dipulihkan:',
+    inicioPermitirDeshabilitar: 'Nonaktifkan',
+    inicioPermitirHabilitar: 'Aktifkan',
+    inicioPermitirDeshacer: 'Pulihkan',
+    inicioOemAviso:
+      'Salah satunya adalah driver perangkat: menonaktifkannya dapat memengaruhi audio, tombol, atau panel sentuh.',
     escrTitulo: 'Konfirmasi penulisan',
     escrAfecta: 'Pernyataan ini akan memengaruhi {n} baris di basis data "{base}".',
     escrPregunta: 'Terapkan perubahan?',
@@ -1994,6 +2148,18 @@ const TEXTOS = {
       'Ada rekaman dari sesi sebelumnya yang belum disimpan. Simpan atau buang di alat tangkapan, tab Perekaman.',
   },
   pl: {
+    inicioDeshabilitarTitulo: 'Wyłącz programy startowe',
+    inicioDeshabilitarMensaje:
+      'Te programy nie będą już uruchamiane z Windows (możesz je ponownie włączyć w dowolnej chwili):',
+    inicioHabilitarTitulo: 'Włącz programy startowe',
+    inicioHabilitarMensaje: 'Te programy znów będą uruchamiane z Windows:',
+    inicioDeshacerTitulo: 'Cofnij ostatnią zmianę',
+    inicioDeshacerMensaje: 'Zostanie przywrócony poprzedni stan startowy tych wpisów:',
+    inicioPermitirDeshabilitar: 'Wyłącz',
+    inicioPermitirHabilitar: 'Włącz',
+    inicioPermitirDeshacer: 'Przywróć',
+    inicioOemAviso:
+      'Jeden z nich to sterownik urządzenia: jego wyłączenie może wpłynąć na dźwięk, klawisze lub touchpad.',
     escrTitulo: 'Potwierdź zapis',
     escrAfecta: 'Instrukcja dotknie {n} wierszy w bazie „{base}".',
     escrPregunta: 'Zastosować zmiany?',
@@ -2149,6 +2315,18 @@ const TEXTOS = {
       'Jest niezapisane nagranie z poprzedniej sesji. Zapisz je lub odrzuć w narzędziu przechwytywania, na karcie Nagrywanie.',
   },
   nl: {
+    inicioDeshabilitarTitulo: 'Opstartprogramma’s uitschakelen',
+    inicioDeshabilitarMensaje:
+      'Deze programma’s starten niet meer met Windows (u kunt ze altijd weer inschakelen):',
+    inicioHabilitarTitulo: 'Opstartprogramma’s inschakelen',
+    inicioHabilitarMensaje: 'Deze programma’s starten weer met Windows:',
+    inicioDeshacerTitulo: 'Laatste wijziging ongedaan maken',
+    inicioDeshacerMensaje: 'De vorige opstartstatus van deze items wordt hersteld:',
+    inicioPermitirDeshabilitar: 'Uitschakelen',
+    inicioPermitirHabilitar: 'Inschakelen',
+    inicioPermitirDeshacer: 'Herstellen',
+    inicioOemAviso:
+      'Een ervan is een apparaatstuurprogramma: het uitschakelen kan audio, toetsen of het touchpad beïnvloeden.',
     escrTitulo: 'Schrijfactie bevestigen',
     escrAfecta: 'De instructie raakt {n} rij(en) in de database "{base}".',
     escrPregunta: 'Wijzigingen toepassen?',
@@ -2302,6 +2480,18 @@ const TEXTOS = {
       'Er is een niet-opgeslagen opname van een vorige sessie. Sla hem op of verwijder hem in het opnamehulpmiddel, tabblad Opname.',
   },
   uk: {
+    inicioDeshabilitarTitulo: 'Вимкнути програми автозапуску',
+    inicioDeshabilitarMensaje:
+      'Ці програми більше не запускатимуться разом із Windows (ви зможете знову ввімкнути їх будь-коли):',
+    inicioHabilitarTitulo: 'Увімкнути програми автозапуску',
+    inicioHabilitarMensaje: 'Ці програми знову запускатимуться разом із Windows:',
+    inicioDeshacerTitulo: 'Скасувати останню зміну',
+    inicioDeshacerMensaje: 'Буде відновлено попередній стан автозапуску цих записів:',
+    inicioPermitirDeshabilitar: 'Вимкнути',
+    inicioPermitirHabilitar: 'Увімкнути',
+    inicioPermitirDeshacer: 'Відновити',
+    inicioOemAviso:
+      'Один із них — драйвер пристрою: його вимкнення може вплинути на звук, клавіші або сенсорну панель.',
     escrTitulo: 'Підтвердити запис',
     escrAfecta: 'Інструкція вплине на {n} рядків у базі «{base}».',
     escrPregunta: 'Застосувати зміни?',

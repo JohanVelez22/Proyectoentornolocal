@@ -63,9 +63,23 @@ export interface ResultadoInicio {
   omitidos: string[];
   /** entradas ignoradas por previo fuera de rango (informe, nunca error silencioso). */
   ignorados: string[];
-  motivo?: 'aislado' | 'error';
+  /** `aislado`: solo-lectura. `error`: fallo de E/S. `denegado`: sin confirmación nativa (fail-closed). */
+  motivo?: 'aislado' | 'error' | 'denegado';
   detalle?: string;
 }
+
+/**
+ * Datos que ve el confirmador NATIVO antes de escribir nada (fail-closed si no está). Los nombres se
+ * resuelven en el núcleo contra la enumeración viva (no texto del renderer); el proceso principal solo
+ * los LISTA en el diálogo. `accion` cambia el texto; `hayOem` añade el aviso de controlador.
+ */
+export interface DatosConfirmarInicio {
+  nombres: string[];
+  accion: 'deshabilitar' | 'habilitar' | 'deshacer';
+  hayOem: boolean;
+}
+
+type ConfirmadorInicio = (datos: DatosConfirmarInicio) => Promise<boolean>;
 
 const vacio = (motivo?: ResultadoInicio['motivo']): ResultadoInicio => ({
   ok: motivo === undefined,
@@ -81,7 +95,14 @@ function previoValido(hex: string | null): string | null {
 }
 
 export class ServicioInicio {
+  private confirmador: ConfirmadorInicio | null = null;
+
   constructor(private readonly d: DepsInicio) {}
+
+  /** Fija la confirmación nativa. Sin ella, `aplicar` y `deshacer` NO escriben nada (fail-closed). */
+  fijarConfirmador(fn: ConfirmadorInicio): void {
+    this.confirmador = fn;
+  }
 
   /** Enumeración viva para el renderer (permitida también en modo aislado). */
   async listar(): Promise<EntradaInicio[]> {
@@ -97,12 +118,12 @@ export class ServicioInicio {
     if (this.d.aislado()) return vacio('aislado');
 
     const vivos = new Map((await this.d.listarInicio()).map((e) => [e.id, e] as const));
-    const previoEstado = await this.d.cargarEstadoInicio();
-    const entradas: Record<string, EntradaEstadoInicio> = { ...(previoEstado?.entradas ?? {}) };
     const res = vacio();
     const quiereHabilitar = accion === 'habilitar';
     const objetivo = quiereHabilitar ? BIN_HABILITAR : BIN_DESHABILITAR;
 
+    // Pasada 1: resolver ids contra la enumeración viva y clasificar. No escribe nada todavía.
+    const aplicables: EntradaInicio[] = [];
     for (const id of ids) {
       const e = vivos.get(id);
       if (!e || !nombreInicioValido(e.nombre)) {
@@ -117,11 +138,6 @@ export class ServicioInicio {
         res.omitidos.push(id); // ya está en ese estado
         continue;
       }
-      // Guarda el previo ORIGINAL (si el id ya estaba, no se pisa).
-      if (!Object.hasOwn(entradas, id)) {
-        const previo = previoValido(await this.d.leerEstadoInicio(e.ubicacion, e.nombre));
-        entradas[id] = { ubicacion: e.ubicacion, nombre: e.nombre, previo };
-      }
       if (
         !opInicioValida({
           ubicacion: e.ubicacion,
@@ -133,12 +149,35 @@ export class ServicioInicio {
         res.omitidos.push(id);
         continue;
       }
+      aplicables.push(e);
+    }
+
+    // Nada que aplicar: ni confirmación ni escritura, no se toca el estado guardado.
+    if (aplicables.length === 0) return res;
+
+    // Confirmación NATIVA antes de escribir (fail-closed): sin «sí» nativo, no se escribe nada.
+    if (!this.confirmador) return vacio('denegado');
+    const permitido = await this.confirmador({
+      nombres: aplicables.map((e) => e.nombre),
+      accion,
+      hayOem: aplicables.some((e) => e.aviso === 'oem'),
+    });
+    if (!permitido) return vacio('denegado');
+
+    // Pasada 2: escribir. Guarda el binario previo ORIGINAL (un id ya guardado conserva el suyo).
+    const previoEstado = await this.d.cargarEstadoInicio();
+    const entradas: Record<string, EntradaEstadoInicio> = { ...(previoEstado?.entradas ?? {}) };
+    for (const e of aplicables) {
+      if (!Object.hasOwn(entradas, e.id)) {
+        const previo = previoValido(await this.d.leerEstadoInicio(e.ubicacion, e.nombre));
+        entradas[e.id] = { ubicacion: e.ubicacion, nombre: e.nombre, previo };
+      }
       const r = await this.d.fijarEstadoInicio(e.ubicacion, e.nombre, objetivo);
       if (!r.ok) {
         await this.d.guardarEstadoInicio({ version: 1, fecha: this.fecha(), entradas });
         return { ...res, ok: false, motivo: 'error', detalle: r.detalle };
       }
-      res.hechos.push(id);
+      res.hechos.push(e.id);
     }
 
     await this.d.guardarEstadoInicio({ version: 1, fecha: this.fecha(), entradas });
@@ -163,6 +202,35 @@ export class ServicioInicio {
 
     const vivos = new Map((await this.d.listarInicio()).map((e) => [e.id, e] as const));
     const res = vacio();
+
+    // Pre-pasada: qué entradas llamarían al escritor (vivas y con previo restaurable). Solo esas
+    // piden confirmación nativa; las de «ya no existe» o previo inválido no tocan el registro.
+    const aRestaurar: EntradaInicio[] = [];
+    for (const [id, g] of Object.entries(estado.entradas)) {
+      if (!nombreInicioValido(g.nombre)) continue;
+      const vivo = vivos.get(id);
+      if (!vivo) continue;
+      const restaurable =
+        g.previo === null ||
+        (esBinarioInicioValido(g.previo) &&
+          opInicioValida({
+            ubicacion: g.ubicacion,
+            nombre: g.nombre,
+            accion: 'fijar',
+            hex: g.previo,
+          }));
+      if (restaurable) aRestaurar.push(vivo);
+    }
+    if (aRestaurar.length > 0) {
+      // Confirmación NATIVA, en paridad con «Aplicar»: sin «sí» nativo, no se escribe nada.
+      if (!this.confirmador) return vacio('denegado');
+      const permitido = await this.confirmador({
+        nombres: aRestaurar.map((e) => e.nombre),
+        accion: 'deshacer',
+        hayOem: aRestaurar.some((e) => e.aviso === 'oem'),
+      });
+      if (!permitido) return vacio('denegado');
+    }
 
     const persistir = async (restaurados: string[]): Promise<void> => {
       const resto: Record<string, EntradaEstadoInicio> = {};

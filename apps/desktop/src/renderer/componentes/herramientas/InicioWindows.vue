@@ -15,18 +15,7 @@ import {
   ReloadOutline,
   WarningOutline,
 } from '@vicons/ionicons5';
-import {
-  NButton,
-  NEmpty,
-  NIcon,
-  NModal,
-  NSpace,
-  NSpin,
-  NSwitch,
-  NTag,
-  useDialog,
-  useMessage,
-} from 'naive-ui';
+import { NButton, NEmpty, NIcon, NModal, NSpace, NSpin, NSwitch, NTag, useMessage } from 'naive-ui';
 import { computed, onMounted, ref } from 'vue';
 import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
@@ -36,7 +25,6 @@ import type { EntradaInicio, ResultadoInicio, UbicacionInicio } from '@pel/core'
 const t = textos.r29.inicio;
 const acc = textos.acciones;
 const message = useMessage();
-const dialog = useDialog();
 const { ejecutar, ocupado } = useAccion();
 
 const entradas = ref<EntradaInicio[]>([]);
@@ -67,23 +55,21 @@ onMounted(() => void cargar());
 function avisar(r: ResultadoInicio, okMsg: string): void {
   if (!r.ok) {
     if (r.motivo === 'aislado') return void message.warning(t.aislado);
+    // «denegado» = el usuario canceló el diálogo NATIVO de confirmación: no se escribió nada, sin aviso.
+    if (r.motivo === 'denegado') return;
     return void message.error(r.detalle ?? t.error);
   }
   message.success(okMsg);
   if (r.omitidos.length > 0 || r.ignorados.length > 0) message.warning(t.omitidosNota);
 }
 
-/** Cambia el interruptor de una entrada. Al deshabilitar, confirma (con aviso si es controlador). */
+/**
+ * Cambia el interruptor de una entrada. La confirmación (y el aviso de controlador OEM) la muestra
+ * el proceso principal en un diálogo NATIVO antes de escribir; aquí solo se manda la orden.
+ */
 function alternar(e: EntradaInicio, habilitar: boolean): void {
   if (e.critico) return void message.warning(t.avisoSeguridad);
-  if (habilitar) return void aplicar([e.id], 'habilitar');
-  dialog.warning({
-    title: t.confirmarTitulo,
-    content: `${t.confirmarMensaje} «${e.nombre}».${e.aviso === 'oem' ? ` ${t.confirmarOem}` : ''}`,
-    positiveText: t.deshabilitar,
-    negativeText: acc.cancelar,
-    onPositiveClick: () => aplicar([e.id], 'deshabilitar'),
-  });
+  aplicar([e.id], habilitar ? 'habilitar' : 'deshabilitar');
 }
 
 function aplicar(ids: string[], accion: 'habilitar' | 'deshabilitar'): void {

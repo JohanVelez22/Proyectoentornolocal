@@ -5575,11 +5575,15 @@ const TABLA: Record<RutaIpc, Manejador> = {
   // ---- Gestor de programas de inicio (ronda 1.0.2, HKCU): enumerar, aplicar y deshacer ----
   // El renderer manda SIEMPRE IDs de la enumeración viva (nunca nombres); el núcleo revalida.
   'inicio.listar': (n) => n.inicio.listar(),
-  'inicio.aplicar': (n, _s, ids, accion) =>
-    n.inicio.aplicar(
-      Array.isArray(ids) ? ids.filter((x) => typeof x === 'string') : [],
-      accion === 'habilitar' ? 'habilitar' : 'deshabilitar',
-    ),
+  'inicio.aplicar': (n, _s, ids, accion) => {
+    // Lote acotado: más de 200 ids se rechaza ENTERO (no se trunca); se descartan los > 600 chars.
+    if (!Array.isArray(ids) || ids.length > 200) throw new Error('inicio.aplicar: lote inválido');
+    // La acción es un enum exacto; cualquier otra cosa se rechaza (no se normaliza a un valor).
+    if (accion !== 'habilitar' && accion !== 'deshabilitar')
+      throw new Error('inicio.aplicar: acción inválida');
+    const limpios = ids.filter((x) => typeof x === 'string' && x.length <= 600);
+    return n.inicio.aplicar(limpios, accion);
+  },
   'inicio.deshacer': (n) => n.inicio.deshacer(),
   'inicio.pendiente': (n) => n.inicio.idsGuardados(),
   // ---- Gestor de archivos local (ronda 1.0.2): panel izquierdo del gestor de dos paneles ----

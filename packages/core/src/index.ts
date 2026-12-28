@@ -278,6 +278,7 @@ export type {
   EntradaEstadoInicio,
   ResultadoInicio,
   AccionInicio,
+  DatosConfirmarInicio,
 } from './herramientas/inicioOptimizar';
 export { ServicioInicio } from './herramientas/inicioOptimizar';
 export type { EntradaInicio, UbicacionInicio, AvisoInicio } from './plataforma/tipos';
