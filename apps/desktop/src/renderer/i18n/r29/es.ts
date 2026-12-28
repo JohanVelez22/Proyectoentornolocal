@@ -117,7 +117,7 @@ export const r29Es = {
     ajRecallDetalle:
       'Aplica DisableAIDataAnalysis: Windows deja de analizar instantáneas para Recall. No elimina el componente.',
     ajRecallRiesgo:
-      'Sin riesgo; una función de IA que registra tu actividad deja de recopilar. Reversible.',
+      'Sin riesgo; una función de IA que registra su actividad deja de recopilar. Reversible.',
     ajBusquedaWebNombre: 'Sin búsqueda web en el menú Inicio',
     ajBusquedaWebDetalle:
       'Aplica la directiva que quita las sugerencias web y de Bing del cuadro de búsqueda del menú Inicio.',

@@ -17,6 +17,7 @@ import {
 } from '@vicons/ionicons5';
 import { NButton, NEmpty, NIcon, NModal, NSpace, NSpin, NSwitch, NTag, useMessage } from 'naive-ui';
 import { computed, onMounted, ref } from 'vue';
+import IlustracionVacia from '../IlustracionVacia.vue';
 import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
 import { textos } from '../../i18n';
@@ -115,15 +116,19 @@ async function confirmarDeshacer(): Promise<void> {
         <h3>{{ t.titulo }}</h3>
       </div>
       <NSpace :size="8" align="center">
+        <!-- Volver a leer la lista no cambia nada: botón de solo icono NEUTRO (wc-boton-herramienta).
+             No lleva color: su vecina (la guía) ya lleva el azul de «consultar/ver». -->
         <NButton
           size="small"
           ghost
+          class="wc-boton-herramienta"
+          :aria-label="t.recargar"
+          :title="t.recargar"
           :loading="ocupado('inicio-listar')"
           data-testid="inicio-recargar"
           @click="cargar"
         >
           <template #icon><NIcon :component="ReloadOutline" /></template>
-          {{ t.recargar }}
         </NButton>
         <NButton
           size="small"
@@ -142,7 +147,9 @@ async function confirmarDeshacer(): Promise<void> {
 
     <div v-if="!cargada" class="centro"><NSpin :description="t.cargando" /></div>
 
-    <NEmpty v-else-if="vacia" :description="t.vacio" class="centro" />
+    <NEmpty v-else-if="vacia" :description="t.vacio" class="centro">
+      <template #icon><IlustracionVacia :icono="PlayOutline" pequena /></template>
+    </NEmpty>
 
     <ul v-else class="lista">
       <li v-for="e in entradas" :key="e.id" class="entrada" :data-testid="`inicio-item-${e.id}`">
@@ -288,8 +295,8 @@ async function confirmarDeshacer(): Promise<void> {
   gap: var(--wc-esp-3);
   padding: var(--wc-esp-2) var(--wc-esp-3);
   border: 1px solid var(--wc-borde);
-  border-radius: var(--wc-radio-2);
-  background: var(--wc-fondo-2);
+  border-radius: var(--wc-radio-md);
+  background: var(--wc-superficie-hundida);
 }
 .entrada-cuerpo {
   min-width: 0;

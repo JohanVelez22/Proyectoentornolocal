@@ -1,4 +1,4 @@
-/** Textos de «Optimizar Windows» (R29) en inglés. */
+/** Textos de "Optimizar Windows" (R29) en inglés. */
 import type { TextosR29 } from './es';
 
 export const r29En: TextosR29 = {
@@ -90,26 +90,26 @@ export const r29En: TextosR29 = {
     ajMapasRiesgo: 'No risk if you do not use offline maps.',
     ajTelemetriaNombre: 'Telemetry (DiagTrack)',
     ajTelemetriaDetalle:
-      'Sets the Windows telemetry service (Connected User Experiences) to «Manual».',
+      'Sets the Windows telemetry service (Connected User Experiences) to "Manual".',
     ajTelemetriaRiesgo:
       'No risk; the minimum telemetry Windows requires stays on, it is never fully disabled.',
     ajFaxNombre: 'Fax service',
-    ajFaxDetalle: 'Sets the Fax service, unused by a dev environment, to «Manual».',
+    ajFaxDetalle: 'Sets the Fax service, unused by a dev environment, to "Manual".',
     ajFaxRiesgo: 'No risk unless you send faxes from this PC.',
     ajSysmainNombre: 'SysMain (Superfetch)',
     ajSysmainDetalle:
-      'Sets SysMain to «Manual». Offered only if the Windows disk is an SSD, where its prefetch barely helps.',
+      'Sets SysMain to "Manual". Offered only if the Windows disk is an SSD, where its prefetch barely helps.',
     ajSysmainRiesgo: 'No risk on SSDs; on mechanical disks it is not even offered.',
     ajUltimoAccesoNombre: 'NTFS last-access stamp',
     ajUltimoAccesoDetalle:
-      'Disables the NTFS «last access» stamp, so Windows stops writing the date every time a file is read.',
+      'Disables the NTFS "last access" stamp, so Windows stops writing the date every time a file is read.',
     ajUltimoAccesoRiesgo:
       'No risk for normal use; a backup tool that relies on that date might notice.',
     ajPolTelemetriaNombre: 'Windows telemetry to the minimum',
     ajPolTelemetriaDetalle:
-      'Sets the diagnostic-data policy to «Required» (the basic level, the lowest Windows 11 Pro allows). It does not switch it off: level 0 is for Enterprise editions only and would affect update delivery.',
+      'Sets the diagnostic-data policy to "Required" (the basic level, the lowest Windows 11 Pro allows). It does not switch it off: level 0 is for Enterprise editions only and would affect update delivery.',
     ajPolTelemetriaRiesgo:
-      'No security risk; it never turns off updates. Being a policy, Settings will show «Some settings are managed by your organization».',
+      'No security risk; it never turns off updates. Being a policy, Settings will show "Some settings are managed by your organization".',
     ajCopilotNombre: 'Remove Windows Copilot',
     ajCopilotDetalle:
       'Applies the policy that turns off Windows Copilot (the built-in AI assistant) system-wide. Limited effect on recent builds (24H2/25H2): there the Copilot app is uninstalled separately.',
@@ -126,7 +126,7 @@ export const r29En: TextosR29 = {
       'No risk; local search still works, it just stops querying the web. Reversible.',
     ajWidgetsNombre: 'Turn off Widgets and News',
     ajWidgetsDetalle:
-      'Applies AllowNewsAndInterests=0: hides the Widgets board and «News and interests» from the taskbar.',
+      'Applies AllowNewsAndInterests=0: hides the Widgets board and "News and interests" from the taskbar.',
     ajWidgetsRiesgo: 'No risk; it only removes that board. Reversible with Undo.',
     ajEdgeTelemetriaNombre: 'Edge telemetry to the minimum',
     ajEdgeTelemetriaDetalle:
