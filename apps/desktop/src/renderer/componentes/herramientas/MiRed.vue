@@ -938,7 +938,7 @@ const perfilTexto = (p: string | null): string =>
 .tabla th,
 .tabla td {
   text-align: left;
-  padding: 5px 8px;
+  padding: 4px 8px;
   border-bottom: 1px solid rgba(var(--wc-tinte-rgb), 0.15);
   vertical-align: middle;
 }
