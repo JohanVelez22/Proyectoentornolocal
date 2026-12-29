@@ -59,6 +59,7 @@ import { useHosts } from '../stores/hosts';
 import { useCopias } from '../stores/copias';
 import { useContrasenaCopias } from '../composables/useContrasenaCopias';
 import { useHttps } from '../stores/https';
+import { useAutoridad } from '../composables/useAutoridad';
 import { useProyectos } from '../stores/proyectos';
 import { useServicios } from '../stores/servicios';
 import {
@@ -177,6 +178,18 @@ const nombre = computed(() => props.sitio.nombre || props.sitio.dominio);
 const url = computed(() => urlLocal(props.sitio.dominio, nginx.value?.puertos[0]));
 const urlSegura = computed(() => urlHttps(props.sitio.dominio, https.estado?.puerto ?? 443));
 const estadoHttps = computed(() => estadoHttpsSitio(props.sitio, https.estado));
+// La autoridad local, para el arreglo de un clic del HTTPS pendiente (instala/crea la CA en el
+// almacén del usuario, sin administrador). Al terminar relee el estado y el aviso desaparece solo.
+const autoridad = useAutoridad(() => https.cargar());
+/**
+ * El HTTPS pendiente se puede arreglar con un clic cuando falta la autoridad (no creada o no
+ * instalada). Si el puerto está ocupado por otro programa, instalar la CA no lo resuelve: ahí solo
+ * se informa.
+ */
+const httpsReparableCa = computed(() => {
+  const e = https.estado;
+  return !!props.sitio.https && !!e && !e.ocupadoPor && (!e.caCreada || !e.caInstalada);
+});
 
 const icono = (c: Component) => () => h(NIcon, null, { default: () => h(c) });
 const opciones: DropdownOption[] = [
@@ -745,6 +758,23 @@ function abrirCarpeta(): void {
               <span class="tenue">{{ th.pendienteAyuda }}</span>
             </span>
           </p>
+          <!--
+            Arreglo de un clic del HTTPS pendiente: cuando falta la autoridad (no creada o no
+            instalada), un botón la instala en el almacén del usuario (sin administrador) y el aviso
+            desaparece solo. El puerto ocupado no sale aquí: ese no lo arregla instalar la CA.
+          -->
+          <p v-if="httpsReparableCa" class="https-arreglo">
+            <NButton
+              size="tiny"
+              type="primary"
+              ghost
+              :loading="autoridad.ocupada()"
+              data-testid="https-instalar-ca"
+              @click="autoridad.instalar"
+            >
+              {{ textos.ajustes.https.instalar }}
+            </NButton>
+          </p>
           <p v-if="sitio.nota" class="nota">{{ sitio.nota }}</p>
           <ul
             v-if="avisosRuntimes.length || faltantes.length"
@@ -1105,6 +1135,9 @@ function abrirCarpeta(): void {
 }
 .candado {
   font-size: var(--wc-texto-xs);
+}
+.https-arreglo {
+  margin: var(--wc-esp-1) 0 0;
 }
 .https-pendiente {
   display: flex;

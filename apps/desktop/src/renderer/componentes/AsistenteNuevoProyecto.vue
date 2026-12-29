@@ -56,6 +56,7 @@ import { REGLA_NOMBRE } from '../utilidades/bd';
 import { avanceReceta, etiquetaPaso, pasoConError } from '../utilidades/proyectos';
 import AperturaSitio from './AperturaSitio.vue';
 import Desplegable from './Desplegable.vue';
+import EnlaceManual from './EnlaceManual.vue';
 import PermisoDominios from './PermisoDominios.vue';
 import SelectorSufijo from './SelectorSufijo.vue';
 import DialogoPlantillaCarpeta from './DialogoPlantillaCarpeta.vue';
@@ -610,6 +611,7 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
     :auto-focus="false"
     @update:show="alCambiarVisible"
   >
+    <template #header-extra><EnlaceManual en-modal /></template>
     <!-- Asistente: tipo → datos → resumen -->
     <template v-if="fase === 'asistente'">
       <p class="intro">{{ t.descripcion }}</p>

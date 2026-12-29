@@ -8,6 +8,7 @@ import { mensajeDeError, useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
 import BotonConMotivo from './comun/BotonConMotivo.vue';
 import Desplegable from './Desplegable.vue';
+import EnlaceManual from './EnlaceManual.vue';
 import FilaEnv from './FilaEnv.vue';
 import {
   armarPedido,
@@ -340,6 +341,7 @@ async function usarUsuarioPropio(sitioId: string, compartir: boolean): Promise<b
     :auto-focus="false"
     @update:show="(v: boolean) => !v && pedirCerrar()"
   >
+    <template #header-extra><EnlaceManual en-modal /></template>
     <p class="intro">{{ t.intro }}</p>
 
     <NSpin v-if="cargando && !vista" :size="18" />

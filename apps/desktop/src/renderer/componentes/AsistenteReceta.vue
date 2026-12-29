@@ -30,6 +30,7 @@ import PermisoDominios from './PermisoDominios.vue';
 import RequisitosProyecto from './RequisitosProyecto.vue';
 import EstadoHecho from './comun/EstadoHecho.vue';
 import SelectorSufijo from './SelectorSufijo.vue';
+import EnlaceManual from './EnlaceManual.vue';
 import { conSufijo, problemaDominio, sufijoDe, sufijoPideConfirmacion } from '@pel/core';
 import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
@@ -525,6 +526,7 @@ function alCambiarVisible(v: boolean): void {
     :auto-focus="false"
     @update:show="alCambiarVisible"
   >
+    <template #header-extra><EnlaceManual en-modal /></template>
     <p class="carpeta mono" :title="carpeta">{{ carpeta }}</p>
 
     <NAlert v-if="avisoCarpeta" type="info" class="alerta">{{ avisoCarpeta }}</NAlert>

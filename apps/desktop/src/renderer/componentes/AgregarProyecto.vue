@@ -33,6 +33,7 @@ import ConexionGithub from './ConexionGithub.vue';
 import ErrorConAyuda from './comun/ErrorConAyuda.vue';
 import ListaRepos from './ListaRepos.vue';
 import PanelProgreso from './PanelProgreso.vue';
+import EnlaceManual from './EnlaceManual.vue';
 
 const props = defineProps<{
   show: boolean;
@@ -215,6 +216,7 @@ function alCambiarVisible(v: boolean): void {
     :auto-focus="false"
     @update:show="alCambiarVisible"
   >
+    <template #header-extra><EnlaceManual en-modal /></template>
     <NTabs v-model:value="pestana" type="line" animated>
       <!-- GitHub -->
       <NTabPane name="github" :tab="ta.pestanas.github" :disabled="clonando">
