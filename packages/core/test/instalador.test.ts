@@ -102,13 +102,19 @@ describe('Instalador: reparar', () => {
     expect(await leer('pgAdmin 4/runtime/pgAdmin4.exe')).toBe('VENTANA');
   });
 
-  it.each(['../fuera', 'C:/x', 'a//b', ''])('rechaza la carpeta %j', async (soloCarpeta) => {
-    const z = zip(PG);
-    const inst = new Instalador(rutas, eventos, fetchDe(z));
-    await expect(inst.instalar(vPg(z), { reinstalar: true, soloCarpeta })).rejects.toThrow(
-      'Carpeta no válida',
-    );
-  });
+  // Rutas peligrosas rechazadas igual en los tres sistemas (regresión del CI de Linux, donde
+  // path.isAbsolute dejaba pasar «C:/x»): absolutas, letra de unidad, UNC, «..», dobles barras,
+  // NUL y vacío.
+  it.each(['../fuera', 'C:/x', 'C:\\x', '\\\\srv\\x', '/etc', 'a/../../b', 'a//b', 'x\0', ''])(
+    'rechaza la carpeta %j',
+    async (soloCarpeta) => {
+      const z = zip(PG);
+      const inst = new Instalador(rutas, eventos, fetchDe(z));
+      await expect(inst.instalar(vPg(z), { reinstalar: true, soloCarpeta })).rejects.toThrow(
+        'Carpeta no válida',
+      );
+    },
+  );
 });
 
 describe('Instalador', () => {

@@ -557,11 +557,13 @@ export class Instalador {
   async instalar(v: VersionDisponible, o: OpcionesInstalar = {}): Promise<void> {
     const clave = this.clave(v);
     validarVersion(v, clave);
+    // «soloCarpeta» solo vale al reinstalar y debe ser una ruta relativa segura dentro del paquete.
+    // Se valida con rutaRelativaSegura (igual en Windows, Linux y macOS), no con path.isAbsolute,
+    // que depende del sistema: en Linux dejaba pasar «C:/x» y el fallo salía luego como «no contiene
+    // C:/x». Rechaza absolutas, letra de unidad, UNC/«\» inicial, «..», vacío y NUL.
     if (
       o.soloCarpeta !== undefined &&
-      (o.reinstalar !== true ||
-        path.isAbsolute(o.soloCarpeta) ||
-        o.soloCarpeta.split(/[\\/]/).some((t) => t === '' || t === '.' || t === '..'))
+      (o.reinstalar !== true || !rutaRelativaSegura(o.soloCarpeta))
     ) {
       throw new Error('Carpeta no válida para reparar');
     }
