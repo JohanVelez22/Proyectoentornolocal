@@ -2121,6 +2121,7 @@ export const id: TextosParciales = {
       instalar: 'Pasang otoritas',
       reinstalar: 'Pasang ulang',
       quitar: 'Hapus',
+      aisladoNoDisponible: 'Tidak tersedia dalam mode terisolasi',
       instaladaOk: 'Otoritas HTTPS terpasang',
       quitadaOk: 'Otoritas HTTPS dihapus',
       cancelado: 'Konfirmasi Windows dibatalkan. Tidak ada yang diubah.',

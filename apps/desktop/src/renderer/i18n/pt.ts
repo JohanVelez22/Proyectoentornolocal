@@ -3131,6 +3131,7 @@ export const pt: Textos = {
       instalar: 'Instalar autoridade',
       reinstalar: 'Reinstalar',
       quitar: 'Remover',
+      aisladoNoDisponible: 'Não disponível no modo isolado',
       instaladaOk: 'Autoridade HTTPS instalada',
       quitadaOk: 'Autoridade HTTPS removida',
       cancelado: 'A confirmação do Windows foi cancelada. Nada foi alterado.',

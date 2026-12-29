@@ -27,6 +27,7 @@ import {
 import PermisoDominios from '../componentes/PermisoDominios.vue';
 import { useHosts } from '../stores/hosts';
 import { useLobo } from '../stores/lobo';
+import { useModoAislado } from '../stores/modoAislado';
 import Desplegable from '../componentes/Desplegable.vue';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
@@ -406,7 +407,12 @@ function abrirCarpeta(): void {
 
 const hosts = useHosts();
 const lobo = useLobo();
-onMounted(() => void hosts.cargarPermiso());
+// En modo aislado instalar la autoridad se deniega (iría al almacén real de Windows): se oculta.
+const modoAislado = useModoAislado();
+onMounted(() => {
+  void hosts.cargarPermiso();
+  void modoAislado.cargar();
+});
 
 const autoridad = useAutoridad(async () => {
   ca.value = await api().https.estado();
@@ -680,7 +686,7 @@ async function aplicarPath(activar: boolean): Promise<void> {
                     <EstadoPunto v-else estado="apagado" :etiqueta="th.noInstalada" />
                     <div class="botones">
                       <NButton
-                        v-if="!ca?.caInstalada"
+                        v-if="!ca?.caInstalada && !modoAislado.aislado"
                         size="small"
                         type="success"
                         ghost
@@ -690,6 +696,12 @@ async function aplicarPath(activar: boolean): Promise<void> {
                       >
                         {{ th.instalar }}
                       </NButton>
+                      <span
+                        v-else-if="modoAislado.aislado"
+                        class="aislado-nota"
+                        data-testid="ajustes-https-aislado"
+                        >{{ th.aisladoNoDisponible }}</span
+                      >
                       <template v-else>
                         <NButton
                           size="small"
@@ -896,6 +908,10 @@ async function aplicarPath(activar: boolean): Promise<void> {
 </template>
 
 <style scoped>
+.aislado-nota {
+  color: var(--wc-texto-secundario);
+  font-size: var(--wc-texto-sm);
+}
 /*
  * Con sitio (contenedor ≥ 900 px): índice de 180 px y tarjetas de hasta 1100 px (`--wc-ancho-ajustes`), pegados al borde
  * izquierdo, el mismo que el del título de la pantalla. Sin sitio, una sola columna con pestañas.

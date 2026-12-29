@@ -2034,6 +2034,7 @@ export const hi: TextosParciales = {
       instalar: 'प्राधिकरण इंस्टॉल करें',
       reinstalar: 'पुनः इंस्टॉल करें',
       quitar: 'हटाएँ',
+      aisladoNoDisponible: 'पृथक मोड में उपलब्ध नहीं',
       instaladaOk: 'HTTPS प्राधिकरण इंस्टॉल हो गया',
       quitadaOk: 'HTTPS प्राधिकरण हटा दिया गया',
       cancelado: 'Windows की पुष्टि रद्द कर दी गई। कोई बदलाव नहीं हुआ।',

@@ -2153,6 +2153,7 @@ export const it: TextosParciales = {
       instalar: 'Installa autorità',
       reinstalar: 'Reinstalla',
       quitar: 'Rimuovi',
+      aisladoNoDisponible: 'Non disponibile in modalità isolata',
       instaladaOk: 'Autorità HTTPS installata',
       quitadaOk: 'Autorità HTTPS rimossa',
       cancelado: 'Conferma di Windows annullata. Non è stato modificato nulla.',

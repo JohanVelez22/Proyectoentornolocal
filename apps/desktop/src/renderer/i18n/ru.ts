@@ -2121,6 +2121,7 @@ export const ru: TextosParciales = {
       instalar: 'Установить CA',
       reinstalar: 'Переустановить',
       quitar: 'Удалить',
+      aisladoNoDisponible: 'Недоступно в изолированном режиме',
       instaladaOk: 'HTTPS CA установлен',
       quitadaOk: 'HTTPS CA удалён',
       cancelado: 'Подтверждение Windows отменено. Ничего не изменено.',

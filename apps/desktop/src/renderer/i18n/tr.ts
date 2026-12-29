@@ -2093,6 +2093,7 @@ export const tr: TextosParciales = {
       instalar: 'CA yükle',
       reinstalar: 'Yeniden yükle',
       quitar: 'Kaldır',
+      aisladoNoDisponible: 'Yalıtılmış modda kullanılamaz',
       instaladaOk: 'HTTPS CA yüklendi',
       quitadaOk: 'HTTPS CA kaldırıldı',
       cancelado: 'Windows onayı iptal edildi. Hiçbir şey değiştirilmedi.',

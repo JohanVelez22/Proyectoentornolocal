@@ -2168,6 +2168,7 @@ export const nl: TextosParciales = {
       instalar: 'Autoriteit installeren',
       reinstalar: 'Opnieuw installeren',
       quitar: 'Verwijderen',
+      aisladoNoDisponible: 'Niet beschikbaar in geïsoleerde modus',
       instaladaOk: 'HTTPS-autoriteit geïnstalleerd',
       quitadaOk: 'HTTPS-autoriteit verwijderd',
       cancelado: 'De bevestiging van Windows is geannuleerd. Er is niets gewijzigd.',

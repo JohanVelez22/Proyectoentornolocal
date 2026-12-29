@@ -32,6 +32,7 @@ import { useFoco } from '../composables/useFoco';
 import { textos } from '../i18n';
 import { useDoctor } from '../stores/doctor';
 import { useHttps } from '../stores/https';
+import { useModoAislado } from '../stores/modoAislado';
 import { traducirError } from '../utilidades/errores';
 
 const t = textos.r21.certificadosVista;
@@ -57,9 +58,15 @@ const firefoxActivos = computed(() => conf.value?.firefox.some((p) => p.activo) 
 /** Creada no basta: hasta que el sistema confía en ella el navegador no muestra el candado. */
 const https = useHttps();
 const activa = computed(() => https.estado?.caInstalada ?? null);
+// En modo aislado instalar la autoridad se deniega (iría al almacén real de Windows, no a la
+// carpeta de prueba): el botón solo podría fallar, así que se oculta y se avisa por qué.
+const modoAislado = useModoAislado();
 const cargar = (): Promise<unknown> => Promise.all([https.cargar(), doctor.cargarConfianza()]);
 const autoridad = useAutoridad(cargar);
-onMounted(() => void ejecutar('cargar', cargar));
+onMounted(() => {
+  void ejecutar('cargar', cargar);
+  void modoAislado.cargar();
+});
 
 function revisarConDoctor(): void {
   void router.push({ name: 'doctor', query: { revisar: '1' } });
@@ -144,6 +151,7 @@ function confirmarConfianza(): void {
       <div class="estado">
         <span>{{ t.falta }}</span>
         <NButton
+          v-if="!modoAislado.aislado"
           size="small"
           type="success"
           ghost
@@ -153,6 +161,9 @@ function confirmarConfianza(): void {
         >
           {{ t.activar }}
         </NButton>
+        <span v-else class="aislado-nota" data-testid="certificados-aislado">{{
+          th.aisladoNoDisponible
+        }}</span>
       </div>
     </NAlert>
     <NAlert
@@ -168,6 +179,7 @@ function confirmarConfianza(): void {
         <span>{{ t.listo }}</span>
         <div class="estado-botones">
           <NButton
+            v-if="!modoAislado.aislado"
             size="small"
             type="warning"
             ghost
@@ -292,6 +304,10 @@ function confirmarConfianza(): void {
 </template>
 
 <style scoped>
+.aislado-nota {
+  color: var(--wc-texto-secundario);
+  font-size: var(--wc-texto-sm);
+}
 .certificados {
   display: flex;
   flex-direction: column;

@@ -2199,6 +2199,7 @@ export const de: TextosParciales = {
       instalar: 'CA installieren',
       reinstalar: 'Neu installieren',
       quitar: 'Entfernen',
+      aisladoNoDisponible: 'Im isolierten Modus nicht verfügbar',
       instaladaOk: 'HTTPS-CA installiert',
       quitadaOk: 'HTTPS-CA entfernt',
       cancelado: 'Windows-Bestätigung abgebrochen. Es wurde nichts geändert.',

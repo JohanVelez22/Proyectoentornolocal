@@ -2141,6 +2141,7 @@ export const ja: TextosParciales = {
       instalar: 'CA をインストール',
       reinstalar: '再インストール',
       quitar: '削除',
+      aisladoNoDisponible: '分離モードでは使用できません',
       instaladaOk: 'HTTPS CA をインストールしました',
       quitadaOk: 'HTTPS CA を削除しました',
       cancelado: 'Windows の確認がキャンセルされました。変更はありません。',

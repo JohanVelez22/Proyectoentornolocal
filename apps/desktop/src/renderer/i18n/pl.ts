@@ -2172,6 +2172,7 @@ export const pl: TextosParciales = {
       instalar: 'Zainstaluj urząd',
       reinstalar: 'Zainstaluj ponownie',
       quitar: 'Usuń',
+      aisladoNoDisponible: 'Niedostępne w trybie izolowanym',
       instaladaOk: 'Urząd certyfikacji HTTPS został zainstalowany',
       quitadaOk: 'Urząd certyfikacji HTTPS został usunięty',
       cancelado: 'Potwierdzenie systemu Windows zostało anulowane. Nie wprowadzono żadnych zmian.',

@@ -2110,6 +2110,7 @@ export const uk: TextosParciales = {
       instalar: 'Встановити центр сертифікації',
       reinstalar: 'Перевстановити',
       quitar: 'Видалити',
+      aisladoNoDisponible: 'Недоступно в ізольованому режимі',
       instaladaOk: 'Центр сертифікації HTTPS встановлено',
       quitadaOk: 'Центр сертифікації HTTPS видалено',
       cancelado: 'Підтвердження Windows скасовано. Нічого не змінено.',

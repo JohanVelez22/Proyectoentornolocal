@@ -1881,6 +1881,7 @@ export const zh: TextosParciales = {
       instalar: '安装 CA',
       reinstalar: '重新安装',
       quitar: '移除',
+      aisladoNoDisponible: '隔离模式下不可用',
       instaladaOk: '已安装 HTTPS CA',
       quitadaOk: '已移除 HTTPS CA',
       cancelado: '已取消 Windows 确认。未做任何更改。',

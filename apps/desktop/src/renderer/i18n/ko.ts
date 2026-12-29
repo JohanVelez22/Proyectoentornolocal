@@ -2096,6 +2096,7 @@ export const ko: TextosParciales = {
       instalar: '인증 기관 설치',
       reinstalar: '재설치',
       quitar: '제거',
+      aisladoNoDisponible: '격리 모드에서는 사용할 수 없습니다',
       instaladaOk: 'HTTPS 인증 기관이 설치되었습니다',
       quitadaOk: 'HTTPS 인증 기관이 제거되었습니다',
       cancelado: 'Windows 확인이 취소되었습니다. 변경된 사항이 없습니다.',

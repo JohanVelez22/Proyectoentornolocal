@@ -59,6 +59,7 @@ import { useHosts } from '../stores/hosts';
 import { useCopias } from '../stores/copias';
 import { useContrasenaCopias } from '../composables/useContrasenaCopias';
 import { useHttps } from '../stores/https';
+import { useModoAislado } from '../stores/modoAislado';
 import { useAutoridad } from '../composables/useAutoridad';
 import { useProyectos } from '../stores/proyectos';
 import { useServicios } from '../stores/servicios';
@@ -181,14 +182,22 @@ const estadoHttps = computed(() => estadoHttpsSitio(props.sitio, https.estado));
 // La autoridad local, para el arreglo de un clic del HTTPS pendiente (instala/crea la CA en el
 // almacén del usuario, sin administrador). Al terminar relee el estado y el aviso desaparece solo.
 const autoridad = useAutoridad(() => https.cargar());
+const modoAislado = useModoAislado();
 /**
  * El HTTPS pendiente se puede arreglar con un clic cuando falta la autoridad (no creada o no
  * instalada). Si el puerto está ocupado por otro programa, instalar la CA no lo resuelve: ahí solo
- * se informa.
+ * se informa. En modo aislado NO se ofrece: instalar la CA iría al almacén REAL de Windows (el
+ * proceso principal lo confirma aparte, por si se llega por otra vía).
  */
 const httpsReparableCa = computed(() => {
   const e = https.estado;
-  return !!props.sitio.https && !!e && !e.ocupadoPor && (!e.caCreada || !e.caInstalada);
+  return (
+    !modoAislado.aislado &&
+    !!props.sitio.https &&
+    !!e &&
+    !e.ocupadoPor &&
+    (!e.caCreada || !e.caInstalada)
+  );
 });
 
 const icono = (c: Component) => () => h(NIcon, null, { default: () => h(c) });
@@ -374,6 +383,7 @@ async function repararTodo(): Promise<void> {
 }
 
 onMounted(() => {
+  void modoAislado.cargar();
   void proyectos.cargarReceta(props.sitio.id).catch(() => undefined);
   cargarRuntimes();
   // Los servicios y los procesos de este proyecto avisan al cambiar (los de otros proyectos no).

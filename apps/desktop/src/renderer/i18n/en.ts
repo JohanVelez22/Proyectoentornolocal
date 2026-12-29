@@ -3105,6 +3105,7 @@ export const en: Textos = {
       instalar: 'Install authority',
       reinstalar: 'Reinstall',
       quitar: 'Remove',
+      aisladoNoDisponible: 'Not available in isolated mode',
       instaladaOk: 'HTTPS authority installed',
       quitadaOk: 'HTTPS authority removed',
       cancelado: 'The Windows confirmation was canceled. Nothing was changed.',

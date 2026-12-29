@@ -3132,6 +3132,7 @@ export const es = {
       instalar: 'Instalar autoridad',
       reinstalar: 'Reinstalar',
       quitar: 'Quitar',
+      aisladoNoDisponible: 'No disponible en modo aislado',
       instaladaOk: 'Autoridad HTTPS instalada',
       quitadaOk: 'Autoridad HTTPS quitada',
       cancelado: 'Se canceló la confirmación de Windows. No se cambió nada.',
