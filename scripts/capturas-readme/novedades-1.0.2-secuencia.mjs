@@ -546,13 +546,13 @@ const EQUIPOS_RED = [
   }),
   equipoRed('192.168.1.30', '00:00:5e:00:53:30', 'Telefono demo', 'Apple', 8, 'en_linea', {
     conocido: true,
-    etiqueta: 'Telefono de Ana (demo)',
+    etiqueta: 'Teléfono',
   }),
   equipoRed('192.168.1.31', '00:00:5e:00:53:31', 'TV salon demo', 'Samsung', 12, 'en_linea', {
     conocido: true,
-    etiqueta: 'TV del salon (demo)',
+    etiqueta: 'TV del salón',
   }),
-  equipoRed('192.168.1.45', '00:00:5e:00:53:45', null, 'Espressif Inc.', 20, 'en_linea'),
+  equipoRed('192.168.1.45', '00:00:5e:00:53:45', null, 'Espressif', 20, 'en_linea'),
   equipoRed('192.168.1.50', '00:00:5e:00:53:50', null, null, null, 'solo_arp'),
 ];
 const CONEXION_RED = {
@@ -607,6 +607,7 @@ const abrirNuevoProyecto = async (pag) => {
 // `Read-Host`. Script demo con rutas ficticias (C:\Users\demo), sin tokens ni datos reales.
 const SCRIPT_DEMO_PS1 = [
   '# Copia de seguridad de una carpeta de proyecto (demo)',
+  'Write-Host "Copia de seguridad de una carpeta de proyecto."',
   '$origen = Read-Host "Carpeta del proyecto que quiere copiar"',
   '$destino = "C:\\Users\\demo\\Copias"',
   '$fecha = Get-Date -Format "yyyy-MM-dd"',
@@ -631,7 +632,12 @@ const abrirConsola = async (pag) => {
   await pag.waitForTimeout(700);
   await pag.locator('[data-testid=scripts-probar-consola]').click();
   await pag.waitForTimeout(900);
-  await pag.locator('[data-testid=scripts-consola]').scrollIntoViewIfNeeded();
+  // Dejar la consola llena en el encuadre, con la barra de botones justo arriba
+  // (el editor queda por encima, sin una caja vacía que confunda).
+  await pag.evaluate(() => {
+    const el = document.querySelector('[data-testid=scripts-probar-consola]');
+    el?.scrollIntoView({ block: 'start' });
+  });
   await pag.waitForTimeout(400);
 };
 
