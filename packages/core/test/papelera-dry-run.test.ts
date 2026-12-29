@@ -71,20 +71,25 @@ describe('papelera — intérpretes puros (sin PowerShell)', () => {
   });
 });
 
-describe.skipIf(!hayPowerShell())('papelera — dry run bajo PowerShell 5.1', () => {
-  it('ambos scripts parsean sin error de sintaxis', () => {
-    expect(parsea(SCRIPT_TAMANO_PAPELERA)).toBe('OK');
-    expect(parsea(SCRIPT_VACIAR_PAPELERA)).toBe('OK');
-  });
+// Ejecuta Windows PowerShell 5.1 por su ruta absoluta (`rutaPowerShellWindows`), que no existe fuera
+// de Windows; en el CI de Linux hay `pwsh`, así que se exige win32 además de que haya PowerShell.
+describe.skipIf(process.platform !== 'win32' || !hayPowerShell())(
+  'papelera — dry run bajo PowerShell 5.1',
+  () => {
+    it('ambos scripts parsean sin error de sintaxis', () => {
+      expect(parsea(SCRIPT_TAMANO_PAPELERA)).toBe('OK');
+      expect(parsea(SCRIPT_VACIAR_PAPELERA)).toBe('OK');
+    });
 
-  it('la CONSULTA (solo lectura) se ejecuta y su salida se entiende', () => {
-    const r = correr(SCRIPT_TAMANO_PAPELERA);
-    expect(r.exit).toBe(0);
-    const v = interpretarTamanoPapelera(r.stdout);
-    // En un equipo real puede ser null (no consultable) o un recuento con enteros no negativos.
-    if (v !== null) {
-      expect(v.bytes).toBeGreaterThanOrEqual(0);
-      expect(v.elementos).toBeGreaterThanOrEqual(0);
-    }
-  });
-});
+    it('la CONSULTA (solo lectura) se ejecuta y su salida se entiende', () => {
+      const r = correr(SCRIPT_TAMANO_PAPELERA);
+      expect(r.exit).toBe(0);
+      const v = interpretarTamanoPapelera(r.stdout);
+      // En un equipo real puede ser null (no consultable) o un recuento con enteros no negativos.
+      if (v !== null) {
+        expect(v.bytes).toBeGreaterThanOrEqual(0);
+        expect(v.elementos).toBeGreaterThanOrEqual(0);
+      }
+    });
+  },
+);

@@ -52,34 +52,39 @@ function parsea(script: string): string {
   }).stdout.trim();
 }
 
-describe.skipIf(!hayPowerShell())('inicio — dry run bajo PowerShell 5.1', () => {
-  it('los cuatro scripts parsean sin error de sintaxis', () => {
-    expect(parsea(scriptListarInicio())).toBe('OK');
-    expect(parsea(scriptLeerInicio('hkcu-run', 'OneDrive'))).toBe('OK');
-    expect(parsea(scriptFijarInicio('hkcu-carpeta', 'Foo.lnk', BIN_HABILITAR))).toBe('OK');
-    expect(parsea(scriptBorrarInicio('hkcu-run', "nombre con 'comillas'"))).toBe('OK');
-  });
+// Ejecuta Windows PowerShell 5.1 por su ruta absoluta (`rutaPowerShellWindows`), que no existe fuera
+// de Windows; en el CI de Linux hay `pwsh`, así que se exige win32 además de que haya PowerShell.
+describe.skipIf(process.platform !== 'win32' || !hayPowerShell())(
+  'inicio — dry run bajo PowerShell 5.1',
+  () => {
+    it('los cuatro scripts parsean sin error de sintaxis', () => {
+      expect(parsea(scriptListarInicio())).toBe('OK');
+      expect(parsea(scriptLeerInicio('hkcu-run', 'OneDrive'))).toBe('OK');
+      expect(parsea(scriptFijarInicio('hkcu-carpeta', 'Foo.lnk', BIN_HABILITAR))).toBe('OK');
+      expect(parsea(scriptBorrarInicio('hkcu-run', "nombre con 'comillas'"))).toBe('OK');
+    });
 
-  it('la enumeración (con Get-Item/Test-Path sombreados) emite JSON válido', () => {
-    // Dobles: Run devuelve dos comandos; StartupApproved\Run marca Discord como deshabilitado (03…).
-    const prelude = [
-      'function Test-Path { param([string]$LiteralPath) $false }', // salta la carpeta Inicio
-      'function Get-Item { param([string]$LiteralPath)',
-      "  if ($LiteralPath -like '*Explorer\\StartupApproved\\Run') {",
-      "    $o=[pscustomobject]@{ Property=@('Discord') }",
-      "    $o | Add-Member ScriptMethod GetValue { param($n) if ($n -eq 'Discord') { ,[byte[]](3,0,0,0,0,0,0,0,0,0,0,0) } else { $null } } -Force",
-      '    return $o }',
-      "  if ($LiteralPath -like '*CurrentVersion\\Run') {",
-      "    $o=[pscustomobject]@{ Property=@('Discord','OneDrive') }",
-      "    $o | Add-Member ScriptMethod GetValue { param($n,$def,$opt) 'C:\\x.exe' } -Force",
-      '    return $o }',
-      '  return $null }',
-    ].join('\n');
-    const { stdout } = correr(prelude + '\n' + scriptListarInicio());
-    const crudos = interpretarListadoInicio(stdout.trim());
-    const run = crudos.find((c) => c.ubicacion === 'hkcu-run');
-    expect(run).toBeTruthy();
-    expect(run!.comandos.map((c) => c.nombre).sort()).toEqual(['Discord', 'OneDrive']);
-    expect(run!.estado).toContainEqual({ nombre: 'Discord', hex: '030000000000000000000000' });
-  });
-});
+    it('la enumeración (con Get-Item/Test-Path sombreados) emite JSON válido', () => {
+      // Dobles: Run devuelve dos comandos; StartupApproved\Run marca Discord como deshabilitado (03…).
+      const prelude = [
+        'function Test-Path { param([string]$LiteralPath) $false }', // salta la carpeta Inicio
+        'function Get-Item { param([string]$LiteralPath)',
+        "  if ($LiteralPath -like '*Explorer\\StartupApproved\\Run') {",
+        "    $o=[pscustomobject]@{ Property=@('Discord') }",
+        "    $o | Add-Member ScriptMethod GetValue { param($n) if ($n -eq 'Discord') { ,[byte[]](3,0,0,0,0,0,0,0,0,0,0,0) } else { $null } } -Force",
+        '    return $o }',
+        "  if ($LiteralPath -like '*CurrentVersion\\Run') {",
+        "    $o=[pscustomobject]@{ Property=@('Discord','OneDrive') }",
+        "    $o | Add-Member ScriptMethod GetValue { param($n,$def,$opt) 'C:\\x.exe' } -Force",
+        '    return $o }',
+        '  return $null }',
+      ].join('\n');
+      const { stdout } = correr(prelude + '\n' + scriptListarInicio());
+      const crudos = interpretarListadoInicio(stdout.trim());
+      const run = crudos.find((c) => c.ubicacion === 'hkcu-run');
+      expect(run).toBeTruthy();
+      expect(run!.comandos.map((c) => c.nombre).sort()).toEqual(['Discord', 'OneDrive']);
+      expect(run!.estado).toContainEqual({ nombre: 'Discord', hex: '030000000000000000000000' });
+    });
+  },
+);

@@ -239,10 +239,15 @@ describe('appxWin — dry run bajo PowerShell (solo sintaxis, sin ejecutar)', ()
     return correr(wrap, { WOLF_SRC: Buffer.from(script, 'utf16le').toString('base64') }).trim();
   };
 
-  it.runIf(hayPowerShell())('SCRIPT_LISTAR_APPX parsea bajo PowerShell', () => {
-    expect(parsea(SCRIPT_LISTAR_APPX)).toBe('OK');
-  });
-  it.runIf(hayPowerShell())(
+  // Ejecutan Windows PowerShell por su ruta absoluta, que no existe en Linux/mac (donde el CI tiene
+  // `pwsh`); por eso exigen win32 además de que haya PowerShell.
+  it.runIf(process.platform === 'win32' && hayPowerShell())(
+    'SCRIPT_LISTAR_APPX parsea bajo PowerShell',
+    () => {
+      expect(parsea(SCRIPT_LISTAR_APPX)).toBe('OK');
+    },
+  );
+  it.runIf(process.platform === 'win32' && hayPowerShell())(
     'SCRIPT_DESINSTALAR_APPX parsea bajo PowerShell (sin ejecutarse)',
     () => {
       expect(parsea(SCRIPT_DESINSTALAR_APPX)).toBe('OK');

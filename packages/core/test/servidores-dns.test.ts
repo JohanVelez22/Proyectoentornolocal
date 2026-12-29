@@ -341,17 +341,25 @@ describe('dnsWin — dry run bajo PowerShell (solo sintaxis, sin ejecutar)', () 
     return correr(wrap, { WOLF_SRC: Buffer.from(script, 'utf16le').toString('base64') }).trim();
   };
 
-  it.runIf(hayPowerShell())('SCRIPT_LISTAR_DNS parsea bajo PowerShell', () => {
-    expect(parsea(SCRIPT_LISTAR_DNS)).toBe('OK');
-  });
-  it.runIf(hayPowerShell())('scriptAplicarDns parsea bajo PowerShell (sin ejecutarse)', () => {
-    const s = scriptAplicarDns(
-      [
-        { indice: 5, ips: ['1.1.1.1', '2606:4700:4700::1111'] },
-        { indice: 8, ips: [] },
-      ],
-      9_999_999_999_999,
-    );
-    expect(parsea(s)).toBe('OK');
-  });
+  // Ejecutan Windows PowerShell por su ruta absoluta (`rutaPowerShellWindows`), que no existe fuera
+  // de Windows; en Linux/mac el CI tiene `pwsh`, así que hay que exigir win32 además de PowerShell.
+  it.runIf(process.platform === 'win32' && hayPowerShell())(
+    'SCRIPT_LISTAR_DNS parsea bajo PowerShell',
+    () => {
+      expect(parsea(SCRIPT_LISTAR_DNS)).toBe('OK');
+    },
+  );
+  it.runIf(process.platform === 'win32' && hayPowerShell())(
+    'scriptAplicarDns parsea bajo PowerShell (sin ejecutarse)',
+    () => {
+      const s = scriptAplicarDns(
+        [
+          { indice: 5, ips: ['1.1.1.1', '2606:4700:4700::1111'] },
+          { indice: 8, ips: [] },
+        ],
+        9_999_999_999_999,
+      );
+      expect(parsea(s)).toBe('OK');
+    },
+  );
 });
