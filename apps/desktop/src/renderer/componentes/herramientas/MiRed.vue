@@ -423,7 +423,7 @@ const perfilTexto = (p: string | null): string =>
         :texto="t.equipos.vacioTexto"
       />
       <div v-else class="tabla-marco">
-        <table class="wc-tabla tabla" data-testid="mi-red-tabla-equipos">
+        <table class="wc-tabla tabla equipos" data-testid="mi-red-tabla-equipos">
           <thead>
             <tr>
               <th>{{ t.equipos.col.ip }}</th>
@@ -887,6 +887,14 @@ const perfilTexto = (p: string | null): string =>
 /* IP y MAC no se parten en dos líneas; las acciones van en una sola fila. */
 .tabla td.mono {
   white-space: nowrap;
+}
+/* Nombre y Fabricante conservan un ancho mínimo para no partirse letra a letra cuando los
+   botones de acción ocupan mucho; si aun así no cabe todo, `.tabla-marco` permite desplazar. */
+.tabla.equipos th:nth-child(2),
+.tabla.equipos td:nth-child(2),
+.tabla.equipos th:nth-child(4),
+.tabla.equipos td:nth-child(4) {
+  min-width: 108px;
 }
 .tabla .acc .herr-fila {
   flex-wrap: nowrap;
