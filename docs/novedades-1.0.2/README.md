@@ -18,6 +18,7 @@ Para actualizar, abra **Ajustes → Actualizaciones** o acepte el aviso de versi
 - [Optimizar Windows](#optimizar-windows)
 - [Limpieza de disco y Papelera de reciclaje](#limpieza-de-disco-y-papelera-de-reciclaje)
 - [Dominios y subdominios](#dominios-y-subdominios)
+- [HTTPS de un clic y ayuda a mano](#https-de-un-clic-y-ayuda-a-mano)
 - [Certificados Let's Encrypt](#certificados-lets-encrypt)
 - [Arreglar problemas](#arreglar-problemas)
 - [Diseño y velocidad](#diseño-y-velocidad)
@@ -114,7 +115,7 @@ Desde **Herramientas → Red → WireGuard** se ven sus túneles VPN, con su est
 **Herramientas → Red → Mi red** muestra, sin controlar ni tocar ningún equipo, qué hay conectado a su red local. Lee la **tabla ARP** de su propio equipo (los equipos con los que ya se comunicó): es inmediata y no envía nada a la red. Con **Buscar equipos**, y solo si usted lo confirma, hace además un barrido por ping.
 
 - Marca como **«Desconocido»** (en rojo) todo equipo con MAC que no sea el suyo ni el router y que usted no haya marcado como de confianza, para que decida si lo bloquea en el router.
-- Los que usted reconoce quedan como **«Suyo»** con el nombre que les ponga; su equipo y el router salen siempre identificados.
+- Los que usted reconoce quedan como **«Suyo»** con el **alias** que les ponga (de 1 a 40 caracteres, guardado solo en su equipo); su equipo y el router salen siempre identificados.
 - Muestra la IP, el nombre, la MAC, el fabricante y el estado (en línea con su latencia, o solo visto en la tabla ARP), y deja copiar la IP, hacer **ping** o **ver carpetas** compartidas.
 - Arriba, **Su conexión** resume el adaptador activo, su IP y su perfil; la IP pública solo aparece si usted la pide.
 
@@ -193,6 +194,26 @@ En el detalle de un proyecto, el apartado **Dominios** reúne el dominio local, 
 | Tema oscuro | Tema claro |
 | --- | --- |
 | ![Dominio local y subdominios del proyecto, oscuro](capturas/dominios-oscuro.png) | ![Dominio local y subdominios del proyecto, claro](capturas/dominios-claro.png) |
+
+## HTTPS de un clic y ayuda a mano
+
+La tarjeta de cada proyecto trae ahora un botón para **instalar la autoridad de certificados local** en un solo clic cuando hace falta, sin entrar a Ajustes. Ese botón **se oculta en modo aislado**, donde no tiene sentido: el entorno aislado nunca toca el almacén de certificados del equipo.
+
+| Tema oscuro | Tema claro |
+| --- | --- |
+| ![Tarjeta de proyecto con «Instalar autoridad», oscuro](capturas/tarjeta-autoridad-oscuro.png) | ![Tarjeta de proyecto con «Instalar autoridad», claro](capturas/tarjeta-autoridad-claro.png) |
+
+Los diálogos de Proyectos llevan un enlace **«Más en el manual»** que abre la guía correspondiente **sin perder lo que estaba rellenando**: el formulario sigue ahí al cerrar la ayuda.
+
+| Tema oscuro | Tema claro |
+| --- | --- |
+| ![Diálogo de proyecto con la ayuda del manual encima, oscuro](capturas/dialogo-manual-oscuro.png) | ![Diálogo de proyecto con la ayuda del manual encima, claro](capturas/dialogo-manual-claro.png) |
+
+Y el campo **«Puerto local»** explica, a mano, para qué sirve y qué conviene poner.
+
+| Tema oscuro | Tema claro |
+| --- | --- |
+| ![Ayuda del campo «Puerto local», oscuro](capturas/puerto-local-oscuro.png) | ![Ayuda del campo «Puerto local», claro](capturas/puerto-local-claro.png) |
 
 ## Certificados Let's Encrypt
 
