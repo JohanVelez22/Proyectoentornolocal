@@ -142,7 +142,7 @@ La **Consola de prueba** de **Crear scripts** es una **simulación**: pinta el s
 - Los cambios se aplican en otra ventana de permiso, aparte de la del punto de restauración.
 - «Alto rendimiento» solo viene marcado de antemano si el portátil está enchufado.
 - Entre las directivas de **privacidad** puede apagar **Windows Copilot**, **Recall** (el análisis de datos con IA; solo desactiva la directiva, no quita el componente), los **widgets** del escritorio y la **telemetría** de Windows y de Edge. Entre las de **energía**, apagar la **hibernación** y el **arranque rápido** (cada uno por su lado).
-- Nunca toca Defender, el Firewall, UAC, Windows Update, SmartScreen, el aislamiento del núcleo/VBS, BitLocker ni el archivo `hosts`.
+- Nunca toca Defender, el Firewall, UAC, Windows Update, SmartScreen, el aislamiento del núcleo/VBS, BitLocker ni el archivo `hosts`. Tampoco desactiva **SMB1**, las **mitigaciones de Spectre/Meltdown** ni la **cola de impresión** (el servicio de impresoras), que algunos «optimizadores» quitan a costa de la seguridad o de que deje de imprimir.
 
 | Tema oscuro | Tema claro |
 | --- | --- |
@@ -176,7 +176,7 @@ Cambie el servidor DNS del equipo —por cada conexión de red— a **Cloudflare
 
 ## Limpieza de disco y Papelera de reciclaje
 
-En **Herramientas → Sistema → Limpieza de disco** primero se **analiza** y se ve cuánto ocupa cada cosa; no se borra nada hasta que usted lo confirme y **nunca corre sola ni en segundo plano**. Reúne los archivos temporales de su carpeta TEMP, las **cachés del navegador** (solo caché, nunca cookies, contraseñas ni historial), los **registros antiguos** de WolfCore Dev (van a la papelera) y, ahora, la **Papelera de reciclaje** de todas las unidades. Cada categoría dice si se borra definitivamente o va a la papelera. **Nunca toca datos, respaldos, proyectos, bases ni archivos `.env`**, ni sigue enlaces fuera de sus rutas.
+En **Herramientas → Sistema → Limpieza de disco** primero se **analiza** y se ve cuánto ocupa cada cosa; no se borra nada hasta que usted lo confirme y **nunca corre sola ni en segundo plano**. Reúne los archivos temporales de su carpeta TEMP, las **cachés del navegador** (solo caché, nunca cookies, contraseñas ni historial), los **registros antiguos** de WolfCore Dev (van a la papelera) y, ahora, la **Papelera de reciclaje** de todas las unidades. Cada categoría dice si se borra definitivamente o va a la papelera; **vaciar la Papelera es definitivo: no se puede deshacer ni recuperar lo que había dentro**. **Nunca toca datos, respaldos, proyectos, bases ni archivos `.env`**, ni sigue enlaces fuera de sus rutas.
 
 | Tema oscuro | Tema claro |
 | --- | --- |
