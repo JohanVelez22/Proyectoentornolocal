@@ -3242,6 +3242,8 @@ export const de: TextosParciales = {
       dominio: 'Domain',
       puertoProxy: 'Lokaler Port',
       puertoPlaceholder: '8000',
+      puertoAyuda:
+        'Der Port, auf dem Ihre App lauscht (z. B. der von „npm run dev“ oder Vite: 8000, 5173…); die Website leitet Anfragen dorthin weiter.',
       receta: 'Schritte',
       recetaAyuda:
         'Werden der Reihe nach ausgeführt. Deaktivieren Sie unerwünschte; optionale lassen sich verschieben.',

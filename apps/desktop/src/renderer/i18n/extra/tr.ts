@@ -3479,6 +3479,10 @@ export const trExtra: TextosParciales = {
           'Kendinize ait olarak işaretlemediniz: ağınızda bir davetsiz misafir olabilir.',
         esMio: 'Benim',
         quitarConocido: 'Cihazlarımdan çıkar',
+        alias: 'Takma ad',
+        aliasTitulo: 'Bu cihaza bir ad verin',
+        aliasAyuda:
+          'Listede tanımak için bir ad (örn. «Ana’nın telefonu» veya «Oturma odası TV’si»). Yalnızca siz görürsünüz, bu bilgisayarda.',
         bloquear: 'Yönlendiricimde engelle',
         guiaBloqueo: {
           titulo: 'Bu cihazı yönlendiricinizde engelleyin',

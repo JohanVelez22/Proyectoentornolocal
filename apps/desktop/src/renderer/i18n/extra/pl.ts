@@ -3556,6 +3556,10 @@ export const plExtra: TextosParciales = {
         ayudaDesconocido: 'Nie oznaczono go jako swojego: to może być intruz w Twojej sieci.',
         esMio: 'Jest moje',
         quitarConocido: 'Usuń z moich urządzeń',
+        alias: 'Alias',
+        aliasTitulo: 'Nadaj nazwę temu urządzeniu',
+        aliasAyuda:
+          'Nazwa, aby rozpoznać je na liście (np. «Telefon Any» lub «TV w salonie»). Widzi ją tylko Ty, na tym komputerze.',
         bloquear: 'Zablokuj w routerze',
         guiaBloqueo: {
           titulo: 'Zablokuj to urządzenie w routerze',

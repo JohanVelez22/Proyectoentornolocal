@@ -3602,6 +3602,10 @@ export const nlExtra: TextosParciales = {
           'U hebt het niet als het uwe gemarkeerd: het kan een indringer in uw netwerk zijn.',
         esMio: 'Is van mij',
         quitarConocido: 'Uit mijn apparaten verwijderen',
+        alias: 'Alias',
+        aliasTitulo: 'Geef dit apparaat een naam',
+        aliasAyuda:
+          'Een naam om het in de lijst te herkennen (bijv. «Telefoon van Ana» of «Woonkamer-tv»). Alleen u ziet hem, op deze computer.',
         bloquear: 'Blokkeren in mijn router',
         guiaBloqueo: {
           titulo: 'Dit apparaat in uw router blokkeren',

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Copy, Wifi, Refresh, Search, Speedometer } from '@vicons/ionicons5';
 import { PLAN_VELOCIDAD } from '@pel/core';
-import { NAlert, NButton, NCheckbox, NIcon, NModal, NTag } from 'naive-ui';
+import { NAlert, NButton, NCheckbox, NIcon, NInput, NModal, NTag } from 'naive-ui';
 import AvisoPlegable from '../AvisoPlegable.vue';
 import MedidorArco from './MedidorArco.vue';
 import TarjetaConexion from './TarjetaConexion.vue';
@@ -97,6 +97,27 @@ async function quitarMio(e: EquipoRed): Promise<void> {
   const mac = e.mac;
   if (!mac) return;
   await ejecutar(`conocido-${mac}`, () => api().miRed.olvidarConocido(mac));
+  await leerRed();
+}
+/** Equipo cuyo diálogo de alias está abierto, y el nombre que se está escribiendo. */
+const aliasDe = ref<EquipoRed | null>(null);
+const aliasBorrador = ref('');
+/** Abre el diálogo para ponerle (o cambiarle) un nombre a un equipo ya marcado como suyo. */
+function abrirAlias(e: EquipoRed): void {
+  aliasDe.value = e;
+  aliasBorrador.value = e.etiqueta ?? '';
+}
+/**
+ * Guarda el alias: vuelve a marcar el equipo como conocido con la etiqueta (el núcleo la recorta a
+ * 80 y, vacía, la borra). La ventana nunca guarda la lista: solo manda la MAC y el nombre.
+ */
+async function guardarAlias(): Promise<void> {
+  const e = aliasDe.value;
+  const mac = e?.mac;
+  if (!e || !mac) return;
+  const etiqueta = aliasBorrador.value.trim();
+  aliasDe.value = null;
+  await ejecutar(`conocido-${mac}`, () => api().miRed.marcarConocido(mac, etiqueta || undefined));
   await leerRed();
 }
 async function abrirRouter(): Promise<void> {
@@ -550,7 +571,16 @@ const perfilTexto = (p: string | null): string =>
                     >{{ t.equipos.bloquear }}</NButton
                   >
                   <NButton
-                    v-else-if="esMioMarcado(e)"
+                    v-if="esMioMarcado(e)"
+                    size="small"
+                    type="primary"
+                    ghost
+                    data-testid="mi-red-alias"
+                    @click="abrirAlias(e)"
+                    >{{ t.equipos.alias }}</NButton
+                  >
+                  <NButton
+                    v-if="esMioMarcado(e)"
                     size="small"
                     type="error"
                     ghost
@@ -764,6 +794,44 @@ const perfilTexto = (p: string | null): string =>
             @click="bloqueando = null"
             >{{ t.equipos.guiaBloqueo.cerrar }}</NButton
           >
+        </div>
+      </template>
+    </NModal>
+
+    <!-- Alias: ponerle un nombre reconocible a un equipo ya marcado como suyo. -->
+    <NModal
+      :show="aliasDe !== null"
+      preset="card"
+      :title="t.equipos.aliasTitulo"
+      style="max-width: 460px"
+      :auto-focus="false"
+      @update:show="(v: boolean) => !v && (aliasDe = null)"
+    >
+      <template v-if="aliasDe">
+        <p class="herr-tenue alias-ayuda">{{ t.equipos.aliasAyuda }}</p>
+        <NInput
+          v-model:value="aliasBorrador"
+          :maxlength="80"
+          clearable
+          :placeholder="t.equipos.alias"
+          data-testid="mi-red-alias-campo"
+          @keyup.enter="guardarAlias"
+        />
+      </template>
+      <template #footer>
+        <div class="botones">
+          <NButton
+            size="small"
+            type="primary"
+            ghost
+            :loading="aliasDe?.mac ? ocupado(`conocido-${aliasDe.mac}`) : false"
+            data-testid="mi-red-alias-guardar"
+            @click="guardarAlias"
+            >{{ textos.acciones.guardar }}</NButton
+          >
+          <NButton size="small" ghost data-testid="mi-red-alias-cancelar" @click="aliasDe = null">{{
+            textos.acciones.cancelar
+          }}</NButton>
         </div>
       </template>
     </NModal>
@@ -986,6 +1054,9 @@ const perfilTexto = (p: string | null): string =>
   display: flex;
   justify-content: flex-end;
   gap: 8px;
+}
+.alias-ayuda {
+  margin: 0 0 var(--wc-esp-3) 0;
 }
 .guia-bloqueo {
   margin: 12px 0;

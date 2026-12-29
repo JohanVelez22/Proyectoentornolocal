@@ -4546,6 +4546,8 @@ export const en: Textos = {
       dominio: 'Domain',
       puertoProxy: 'Local port',
       puertoPlaceholder: '8000',
+      puertoAyuda:
+        'The port your app listens on (e.g. your “npm run dev” or Vite port: 8000, 5173…); the site forwards requests to it.',
       receta: 'Steps',
       recetaAyuda:
         'They run in order. Turn off the ones you do not want; optional ones can be moved.',
@@ -7213,6 +7215,10 @@ export const en: Textos = {
           'You haven’t marked it as yours: it could be an intruder on your network.',
         esMio: 'It’s mine',
         quitarConocido: 'Remove from my devices',
+        alias: 'Alias',
+        aliasTitulo: 'Give this device a name',
+        aliasAyuda:
+          'A name to recognize it in the list (e.g. “Ana’s phone” or “Living-room TV”). Only you see it, on this computer.',
         bloquear: 'Block on my router',
         guiaBloqueo: {
           titulo: 'Block this device on your router',

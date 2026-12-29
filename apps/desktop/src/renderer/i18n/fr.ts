@@ -4711,6 +4711,8 @@ export const fr: Textos = {
       dominio: 'Domaine',
       puertoProxy: 'Port local',
       puertoPlaceholder: '8000',
+      puertoAyuda:
+        'Le port sur lequel votre application écoute (par ex. celui de « npm run dev » ou Vite : 8000, 5173…) ; le site y redirige les requêtes.',
       receta: 'Étapes',
       recetaAyuda:
         'Elles s’exécutent dans l’ordre. Désactivez celles dont vous ne voulez pas ; les facultatives peuvent être déplacées.',
@@ -7461,6 +7463,10 @@ export const fr: Textos = {
           'Vous ne l’avez pas marqué comme vôtre : cela pourrait être un intrus sur votre réseau.',
         esMio: 'Il est à moi',
         quitarConocido: 'Retirer de mes appareils',
+        alias: 'Alias',
+        aliasTitulo: 'Donner un nom à cet appareil',
+        aliasAyuda:
+          'Un nom pour le reconnaître dans la liste (par ex. « Téléphone d’Ana » ou « TV du salon »). Vous seul le voyez, sur cet ordinateur.',
         bloquear: 'Bloquer sur mon routeur',
         guiaBloqueo: {
           titulo: 'Bloquer cet appareil sur votre routeur',

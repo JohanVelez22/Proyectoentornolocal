@@ -3206,6 +3206,8 @@ export const nl: TextosParciales = {
       dominio: 'Domein',
       puertoProxy: 'Lokale poort',
       puertoPlaceholder: '8000',
+      puertoAyuda:
+        'De poort waarop uw app luistert (bijv. die van “npm run dev” of Vite: 8000, 5173…); de site stuurt verzoeken daarnaartoe.',
       receta: 'Stappen',
       recetaAyuda:
         'Worden op volgorde uitgevoerd. Schakel stappen uit die u niet wilt; optionele stappen kunnen worden verplaatst.',

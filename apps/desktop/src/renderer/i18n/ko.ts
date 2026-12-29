@@ -3116,6 +3116,8 @@ export const ko: TextosParciales = {
       dominio: '도메인',
       puertoProxy: '로컬 포트',
       puertoPlaceholder: '8000',
+      puertoAyuda:
+        '앱이 수신하는 포트입니다(예: 「npm run dev」나 Vite 포트: 8000, 5173…). 사이트가 요청을 그 포트로 전달합니다.',
       receta: '단계',
       recetaAyuda:
         '순서대로 실행됩니다. 원하지 않는 단계는 해제할 수 있으며, 선택 단계는 순서를 이동할 수 있습니다.',

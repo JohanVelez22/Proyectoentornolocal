@@ -1,7 +1,13 @@
 <script setup lang="ts">
 import ErrorConAyuda from './comun/ErrorConAyuda.vue';
 import { conEj } from '../utilidades/ejemplo';
-import { ArrowDown, ArrowUp, DocumentText, TrashOutline } from '@vicons/ionicons5';
+import {
+  ArrowDown,
+  ArrowUp,
+  DocumentText,
+  HelpCircleOutline,
+  TrashOutline,
+} from '@vicons/ionicons5';
 import {
   NAlert,
   NButton,
@@ -575,7 +581,17 @@ function alCambiarVisible(v: boolean): void {
               />
             </label>
             <label v-if="pidePuerto" class="campo">
-              <span>{{ t.puertoProxy }}</span>
+              <span class="etiqueta-ayuda"
+                >{{ t.puertoProxy }}
+                <NTooltip>
+                  <template #trigger>
+                    <NIcon class="icono-ayuda" tabindex="0" :aria-label="t.puertoAyuda"
+                      ><HelpCircleOutline
+                    /></NIcon>
+                  </template>
+                  {{ t.puertoAyuda }}
+                </NTooltip>
+              </span>
               <NInputNumber
                 v-model:value="det.puertoProxy"
                 size="small"
@@ -925,6 +941,20 @@ function alCambiarVisible(v: boolean): void {
   margin: 0 0 8px;
   font-size: 12px;
   opacity: 0.72;
+}
+.etiqueta-ayuda {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wc-esp-1);
+}
+.icono-ayuda {
+  opacity: 0.6;
+  cursor: help;
+}
+.icono-ayuda:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+  border-radius: 50%;
 }
 .aviso {
   margin: 8px 0 0;

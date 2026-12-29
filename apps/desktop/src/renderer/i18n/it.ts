@@ -3184,6 +3184,8 @@ export const it: TextosParciales = {
       dominio: 'Dominio',
       puertoProxy: 'Porta locale',
       puertoPlaceholder: '8000',
+      puertoAyuda:
+        'La porta su cui ascolta la sua applicazione (es. quella di «npm run dev» o Vite: 8000, 5173…); il sito inoltra lì le richieste.',
       receta: 'Passaggi',
       recetaAyuda:
         'Vengono eseguiti in ordine. Disattivi quelli che non desidera; quelli opzionali possono essere spostati.',

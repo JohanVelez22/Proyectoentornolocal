@@ -3420,6 +3420,10 @@ export const koExtra: TextosParciales = {
         ayudaDesconocido: '내 기기로 표시하지 않았습니다. 네트워크의 침입자일 수 있습니다.',
         esMio: '내 기기예요',
         quitarConocido: '내 기기에서 제거',
+        alias: '별칭',
+        aliasTitulo: '이 기기에 이름 지정',
+        aliasAyuda:
+          '목록에서 알아보기 위한 이름입니다(예: 「아나의 휴대폰」, 「거실 TV」). 이 컴퓨터에서 본인만 볼 수 있습니다.',
         bloquear: '내 공유기에서 차단',
         guiaBloqueo: {
           titulo: '이 기기를 공유기에서 차단',

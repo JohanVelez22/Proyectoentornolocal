@@ -3491,6 +3491,10 @@ export const idExtra: TextosParciales = {
           'Anda belum menandainya sebagai milik Anda: bisa jadi penyusup di jaringan Anda.',
         esMio: 'Ini milik saya',
         quitarConocido: 'Hapus dari perangkat saya',
+        alias: 'Alias',
+        aliasTitulo: 'Beri nama perangkat ini',
+        aliasAyuda:
+          'Nama untuk mengenalinya di daftar (mis. «Ponsel Ana» atau «TV ruang tamu»). Hanya Anda yang melihatnya, di komputer ini.',
         bloquear: 'Blokir di router saya',
         guiaBloqueo: {
           titulo: 'Blokir perangkat ini di router Anda',

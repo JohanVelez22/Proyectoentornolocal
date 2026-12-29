@@ -3050,6 +3050,8 @@ export const hi: TextosParciales = {
       dominio: 'डोमेन',
       puertoProxy: 'लोकल पोर्ट',
       puertoPlaceholder: '8000',
+      puertoAyuda:
+        'वह पोर्ट जिस पर आपका ऐप सुनता है (उदा. «npm run dev» या Vite का पोर्ट: 8000, 5173…); साइट अनुरोध उसी पर भेजती है.',
       receta: 'चरण',
       recetaAyuda:
         'ये क्रम में चलते हैं। जिन्हें आप नहीं चाहते उन्हें बंद कर दें; वैकल्पिक चरणों का क्रम बदला जा सकता है।',

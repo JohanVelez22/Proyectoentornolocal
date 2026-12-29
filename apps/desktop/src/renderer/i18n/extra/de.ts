@@ -3657,6 +3657,10 @@ export const deExtra: TextosParciales = {
           'Sie haben es nicht als Ihres markiert: Es könnte ein Eindringling in Ihrem Netzwerk sein.',
         esMio: 'Gehört mir',
         quitarConocido: 'Aus meinen Geräten entfernen',
+        alias: 'Alias',
+        aliasTitulo: 'Diesem Gerät einen Namen geben',
+        aliasAyuda:
+          'Ein Name, um es in der Liste wiederzuerkennen (z. B. „Anas Telefon“ oder „Wohnzimmer-TV“). Nur Sie sehen ihn, auf diesem Computer.',
         bloquear: 'Im Router blockieren',
         guiaBloqueo: {
           titulo: 'Dieses Gerät in Ihrem Router blockieren',

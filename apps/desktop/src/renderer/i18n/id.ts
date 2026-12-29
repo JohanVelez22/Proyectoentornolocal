@@ -3151,6 +3151,8 @@ export const id: TextosParciales = {
       dominio: 'Domain',
       puertoProxy: 'Port lokal',
       puertoPlaceholder: '8000',
+      puertoAyuda:
+        'Port tempat aplikasi Anda mendengarkan (mis. port «npm run dev» atau Vite: 8000, 5173…); situs meneruskan permintaan ke sana.',
       receta: 'Langkah-langkah',
       recetaAyuda:
         'Dijalankan secara berurutan. Nonaktifkan yang tidak diinginkan; langkah opsional dapat dipindahkan.',

@@ -3167,6 +3167,10 @@ export const zhExtra: TextosParciales = {
         ayudaDesconocido: '您没有把它标记为自己的设备：可能是网络中的入侵者。',
         esMio: '是我的',
         quitarConocido: '从我的设备中移除',
+        alias: '别名',
+        aliasTitulo: '给此设备起个名字',
+        aliasAyuda:
+          '用于在列表中识别它的名称（例如「安娜的手机」或「客厅电视」）。仅您本人在本电脑上可见。',
         bloquear: '在路由器中拦截',
         guiaBloqueo: {
           titulo: '在您的路由器中拦截此设备',

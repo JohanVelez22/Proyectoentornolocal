@@ -3160,6 +3160,8 @@ export const ja: TextosParciales = {
       dominio: 'ドメイン',
       puertoProxy: 'ローカルポート',
       puertoPlaceholder: '8000',
+      puertoAyuda:
+        'アプリが待ち受けるポートです（例:「npm run dev」や Vite のポート: 8000、5173 など）。サイトはそのポートへ転送します。',
       receta: '手順',
       recetaAyuda: '上から順に実行されます。不要な手順はオフにでき、任意の手順は並び替えできます。',
       subir: '上へ',

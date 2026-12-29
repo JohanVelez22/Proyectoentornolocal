@@ -3572,6 +3572,10 @@ export const itExtra: TextosParciales = {
           'Non l’hai contrassegnato come tuo: potrebbe essere un intruso nella tua rete.',
         esMio: 'È mio',
         quitarConocido: 'Rimuovi dai miei dispositivi',
+        alias: 'Alias',
+        aliasTitulo: 'Dai un nome a questo dispositivo',
+        aliasAyuda:
+          'Un nome per riconoscerlo nell’elenco (es. «Telefono di Ana» o «TV del salotto»). Lo vede solo lei, su questo computer.',
         bloquear: 'Blocca nel router',
         guiaBloqueo: {
           titulo: 'Bloccare questo dispositivo nel router',

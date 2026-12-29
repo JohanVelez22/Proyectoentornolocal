@@ -3150,6 +3150,8 @@ export const ru: TextosParciales = {
       dominio: 'Домен',
       puertoProxy: 'Локальный порт',
       puertoPlaceholder: '8000',
+      puertoAyuda:
+        'Порт, который слушает ваше приложение (напр. порт «npm run dev» или Vite: 8000, 5173…); сайт перенаправляет запросы на него.',
       receta: 'Шаги',
       recetaAyuda: 'Выполняются по порядку. Отключите ненужные; необязательные можно переставлять.',
       subir: 'Выше',

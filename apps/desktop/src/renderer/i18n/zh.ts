@@ -2849,6 +2849,8 @@ export const zh: TextosParciales = {
       dominio: '域名',
       puertoProxy: '本地端口',
       puertoPlaceholder: '8000',
+      puertoAyuda:
+        '您的应用监听的端口（例如「npm run dev」或 Vite 的端口：8000、5173…）；站点会把请求转发到该端口。',
       receta: '步骤',
       recetaAyuda: '按顺序执行。可取消勾选不需要的步骤；可选步骤可调整顺序。',
       subir: '上移',

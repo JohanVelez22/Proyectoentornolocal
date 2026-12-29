@@ -3210,6 +3210,8 @@ export const pl: TextosParciales = {
       dominio: 'Domena',
       puertoProxy: 'Port lokalny',
       puertoPlaceholder: '8000',
+      puertoAyuda:
+        'Port, na którym nasłuchuje Twoja aplikacja (np. port «npm run dev» lub Vite: 8000, 5173…); witryna przekazuje do niego żądania.',
       receta: 'Kroki',
       recetaAyuda:
         'Wykonywane w kolejności. Niechciane kroki można wyłączyć; kroki opcjonalne można przesuwać.',

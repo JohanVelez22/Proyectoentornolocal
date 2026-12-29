@@ -3142,6 +3142,8 @@ export const uk: TextosParciales = {
       dominio: 'Домен',
       puertoProxy: 'Локальний порт',
       puertoPlaceholder: '8000',
+      puertoAyuda:
+        'Порт, який слухає ваш застосунок (напр. порт «npm run dev» або Vite: 8000, 5173…); сайт перенаправляє запити на нього.',
       receta: 'Кроки',
       recetaAyuda:
         'Виконуються по черзі. Вимкніть непотрібні; необов’язкові кроки можна переміщувати.',

@@ -4581,6 +4581,8 @@ export const es = {
       dominio: 'Dominio',
       puertoProxy: 'Puerto local',
       puertoPlaceholder: '8000',
+      puertoAyuda:
+        'Puerto en el que escucha su aplicación (p. ej. el de «npm run dev» o Vite: 8000, 5173…); el sitio reenvía las peticiones a ese puerto.',
       receta: 'Pasos',
       recetaAyuda:
         'Se ejecutan en orden. Desactive los que no quiera; los opcionales se pueden mover.',
@@ -7257,6 +7259,10 @@ export const es = {
         ayudaDesconocido: 'No lo ha marcado como suyo: podría ser un intruso en su red.',
         esMio: 'Es mío',
         quitarConocido: 'Quitar de mis equipos',
+        alias: 'Alias',
+        aliasTitulo: 'Ponerle un nombre a este equipo',
+        aliasAyuda:
+          'Un nombre para reconocerlo en la lista (p. ej. «Teléfono de Ana» o «TV del salón»). Solo lo ve usted, en este equipo.',
         bloquear: 'Bloquear en mi router',
         guiaBloqueo: {
           titulo: 'Bloquear este equipo en su router',

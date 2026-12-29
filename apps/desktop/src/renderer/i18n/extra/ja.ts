@@ -3528,6 +3528,10 @@ export const jaExtra: TextosParciales = {
           '自分の端末として登録していません。ネットワークへの侵入者かもしれません。',
         esMio: '自分の端末です',
         quitarConocido: '自分の端末から外す',
+        alias: '別名',
+        aliasTitulo: 'この機器に名前を付ける',
+        aliasAyuda:
+          'リストで見分けるための名前です（例:「アナのスマホ」「リビングのテレビ」）。このパソコンであなただけに表示されます。',
         bloquear: 'ルーターでブロック',
         guiaBloqueo: {
           titulo: 'この端末をルーターでブロックする',

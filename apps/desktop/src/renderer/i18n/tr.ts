@@ -3110,6 +3110,8 @@ export const tr: TextosParciales = {
       dominio: 'Alan adı',
       puertoProxy: 'Yerel bağlantı noktası',
       puertoPlaceholder: '8000',
+      puertoAyuda:
+        'Uygulamanızın dinlediği bağlantı noktası (örn. «npm run dev» veya Vite’ın bağlantı noktası: 8000, 5173…); site istekleri oraya iletir.',
       receta: 'Adımlar',
       recetaAyuda:
         'Sırayla çalıştırılır. İstemediklerinizi kapatın; isteğe bağlı olanları taşıyabilirsiniz.',
