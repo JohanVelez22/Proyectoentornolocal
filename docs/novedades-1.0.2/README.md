@@ -16,6 +16,7 @@ Para actualizar, abra **Ajustes → Actualizaciones** o acepte el aviso de versi
 - [Mi red: equipos y posibles intrusos](#mi-red-equipos-y-posibles-intrusos)
 - [Consola interactiva de Crear scripts](#consola-interactiva-de-crear-scripts)
 - [Optimizar Windows](#optimizar-windows)
+- [Limpieza de disco y Papelera de reciclaje](#limpieza-de-disco-y-papelera-de-reciclaje)
 - [Dominios y subdominios](#dominios-y-subdominios)
 - [Certificados Let's Encrypt](#certificados-lets-encrypt)
 - [Arreglar problemas](#arreglar-problemas)
@@ -140,10 +141,46 @@ La **Consola de prueba** de **Crear scripts** es una **simulación**: pinta el s
 - Antes de tocar nada, crea un **punto de restauración** en su propia ventana de permiso; si no se puede, dice por qué y le deja decidir.
 - Los cambios se aplican en otra ventana de permiso, aparte de la del punto de restauración.
 - «Alto rendimiento» solo viene marcado de antemano si el portátil está enchufado.
+- Entre las directivas de **privacidad** puede apagar **Windows Copilot**, **Recall** (el análisis de datos con IA; solo desactiva la directiva, no quita el componente), los **widgets** del escritorio y la **telemetría** de Windows y de Edge. Entre las de **energía**, apagar la **hibernación** y el **arranque rápido** (cada uno por su lado).
+- Nunca toca Defender, el Firewall, UAC, Windows Update, SmartScreen, el aislamiento del núcleo/VBS, BitLocker ni el archivo `hosts`.
 
 | Tema oscuro | Tema claro |
 | --- | --- |
 | ![Lista de optimizaciones reversibles, oscuro](capturas/optimizar-oscuro.png) | ![Lista de optimizaciones reversibles, claro](capturas/optimizar-claro.png) |
+
+Ahora es una **tarjeta con pestañas** que añaden tres herramientas más.
+
+### Programas de inicio
+
+Vea los programas que arrancan con Windows en su cuenta y actívelos o desactívelos. Solo cambia su **estado de arranque** —no desinstala ni borra nada— y «Deshacer» devuelve el estado anterior exacto. Las entradas de seguridad (como la de Seguridad de Windows) no se pueden desactivar, y los controladores avisan de lo que podría afectar.
+
+| Tema oscuro | Tema claro |
+| --- | --- |
+| ![Pestaña Programas de inicio con interruptores, oscuro](capturas/inicio-oscuro.png) | ![Pestaña Programas de inicio con interruptores, claro](capturas/inicio-claro.png) |
+
+### Aplicaciones de Windows
+
+Desinstale de su cuenta las aplicaciones de **Microsoft Store** que no use (como Copilot), de una lista cerrada de apps conocidas. Solo afecta a su usuario y **no pide permisos de administrador**; nunca toca la Tienda, el navegador ni el sistema. No hay «Deshacer»: para recuperarlas, se reinstalan desde Microsoft Store (con enlace directo cuando se conoce).
+
+| Tema oscuro | Tema claro |
+| --- | --- |
+| ![Pestaña Aplicaciones de Windows de la Microsoft Store, oscuro](capturas/apps-windows-oscuro.png) | ![Pestaña Aplicaciones de Windows de la Microsoft Store, claro](capturas/apps-windows-claro.png) |
+
+### Servidores DNS
+
+Cambie el servidor DNS del equipo —por cada conexión de red— a **Cloudflare**, **Google** o **Quad9**, o déjelo en **automático (DHCP)**. Usa direcciones fijas y conocidas (usted nunca escribe una IP), solo toca conexiones **físicas y activas** (nunca VPN), pide un permiso de administrador y guarda el estado anterior para «Deshacer». Lleva un acceso directo a «Consultar el DNS de un dominio» de «Mi red», y al revés.
+
+| Tema oscuro | Tema claro |
+| --- | --- |
+| ![Pestaña Servidores DNS con proveedores y conexiones, oscuro](capturas/servidores-dns-oscuro.png) | ![Pestaña Servidores DNS con proveedores y conexiones, claro](capturas/servidores-dns-claro.png) |
+
+## Limpieza de disco y Papelera de reciclaje
+
+En **Herramientas → Sistema → Limpieza de disco** primero se **analiza** y se ve cuánto ocupa cada cosa; no se borra nada hasta que usted lo confirme y **nunca corre sola ni en segundo plano**. Reúne los archivos temporales de su carpeta TEMP, las **cachés del navegador** (solo caché, nunca cookies, contraseñas ni historial), los **registros antiguos** de WolfCore Dev (van a la papelera) y, ahora, la **Papelera de reciclaje** de todas las unidades. Cada categoría dice si se borra definitivamente o va a la papelera. **Nunca toca datos, respaldos, proyectos, bases ni archivos `.env`**, ni sigue enlaces fuera de sus rutas.
+
+| Tema oscuro | Tema claro |
+| --- | --- |
+| ![Limpieza de disco con la Papelera de reciclaje, oscuro](capturas/papelera-oscuro.png) | ![Limpieza de disco con la Papelera de reciclaje, claro](capturas/papelera-claro.png) |
 
 ## Dominios y subdominios
 
