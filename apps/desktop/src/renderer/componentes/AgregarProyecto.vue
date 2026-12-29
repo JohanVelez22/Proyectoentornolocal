@@ -30,6 +30,7 @@ import {
   type RepoConMarca,
 } from '../utilidades/proyectos';
 import ConexionGithub from './ConexionGithub.vue';
+import ErrorConAyuda from './comun/ErrorConAyuda.vue';
 import ListaRepos from './ListaRepos.vue';
 import PanelProgreso from './PanelProgreso.vue';
 
@@ -352,15 +353,20 @@ function alCambiarVisible(v: boolean): void {
         <PanelProgreso :lineas="lineas" :limite="200" :alto="120" :etiqueta="ta.clonando" />
         <p v-if="clonando" class="nota">{{ ta.sinCancelar }}</p>
       </div>
-      <NAlert
+      <!--
+        El fallo al clonar (URL mal escrita, credenciales, red, destino ocupado) sale con salida de
+        arreglo como en el resto de la app: «Reintentar», «Pedir ayuda a Zen-Pas», Doctor y reportar.
+        Antes era un aviso plano sin ninguna acción (QA UI: era el primer paso más propenso a fallar).
+      -->
+      <ErrorConAyuda
         v-if="errorClon"
-        type="error"
-        :title="ta.errorClonar"
-        closable
-        @close="errorClon = null"
-      >
-        {{ errorClon }}
-      </NAlert>
+        :mensaje="errorClon"
+        :herramienta="ta.titulo"
+        :titulo="ta.errorClonar"
+        reintentar
+        :reintentando="clonando"
+        @reintentar="clonar"
+      />
     </section>
 
     <template #footer>
