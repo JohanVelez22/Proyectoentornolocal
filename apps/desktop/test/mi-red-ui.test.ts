@@ -48,6 +48,12 @@ describe('Mi red: la interfaz', () => {
     expect(VUE).not.toMatch(/v-model:value/);
   });
 
+  it('las acciones por equipo bajan de línea cuando no caben, en vez de salirse del panel', () => {
+    // La celda de acciones envuelve (flex-wrap: wrap); no fuerza una sola fila que se recorte.
+    expect(VUE).toMatch(/\.acc \.herr-fila\s*\{[^}]*flex-wrap:\s*wrap/);
+    expect(VUE).not.toMatch(/\.acc \.herr-fila\s*\{[^}]*flex-wrap:\s*nowrap/);
+  });
+
   it('dejar de compartir: la confirmación arranca en Cancelar y exige marcar que se entiende el UAC', () => {
     expect(VUE).toMatch(/botonCancelarQuitar/);
     expect(VUE).toMatch(/:auto-focus="false"/);

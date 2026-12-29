@@ -879,12 +879,11 @@ const perfilTexto = (p: string | null): string =>
 }
 .tabla .acc {
   text-align: right;
-  white-space: nowrap;
 }
 .tabla .tenue {
   opacity: 0.7;
 }
-/* IP y MAC no se parten en dos líneas; las acciones van en una sola fila. */
+/* IP y MAC no se parten en dos líneas. */
 .tabla td.mono {
   white-space: nowrap;
 }
@@ -896,8 +895,11 @@ const perfilTexto = (p: string | null): string =>
 .tabla.equipos td:nth-child(4) {
   min-width: 108px;
 }
+/* Los botones de acción bajan de línea cuando no caben (panel estrecho, idiomas con etiquetas
+   largas como alemán o ruso), alineados a la derecha, en vez de salirse del panel o recortarse. */
 .tabla .acc .herr-fila {
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
+  row-gap: 6px;
 }
 .tabla .propio {
   background: rgba(var(--wc-tinte-rgb), 0.08);
