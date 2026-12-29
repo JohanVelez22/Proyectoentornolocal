@@ -66,6 +66,22 @@ exactos y comprueba si quedó resuelto. **Volver a comprobar** revisa solo una t
 - **Carga optimista:** los apartados que tardaban entre 3 y 8 s muestran al momento lo último que se
   supo y se actualizan por detrás.
 
+### Mi red, Zen-Pas, Nuevo proyecto y consola interactiva
+
+- **Mi red** (Herramientas → Red): ve los equipos de la red local leyendo la **tabla ARP** del propio
+  equipo (inmediata, no envía nada); el barrido por ping solo se hace si la persona lo confirma.
+  Marca como posible **intruso** todo equipo con MAC que no sea el suyo ni el router y que no haya
+  marcado como de confianza, para que decida si lo bloquea.
+- **Asistente Zen-Pas:** el lobo **translúcido** que explica la app; responde con el modelo elegido
+  (automático, local con Ollama/LM Studio, o un proveedor de la nube) y **precarga** el local al
+  acercar el cursor. Solo lee y explica (no cambia ni ejecuta nada) y se puede **ocultar** —no se
+  minimiza.
+- **Nuevo proyecto:** asistente de tres pasos (Tipo → Datos → Resumen), con muchos tipos de frontend
+  y backend, cada uno con su **creador oficial** (sin plantillas que se queden anticuadas).
+- **Consola interactiva de Crear scripts:** la consola de prueba es una **simulación** (no ejecuta
+  nada) y ahora se detiene en cada punto donde el script pide un dato (`read`, `Read-Host`, `set /p`,
+  `pause`).
+
 ## 2. Decisiones delicadas (y por qué)
 
 ### SMB/Samba — «camino 3»: la autenticación la hace el sistema, nunca la app
@@ -109,6 +125,21 @@ La casilla **Alto rendimiento** solo se marca por defecto cuando **se sabe** que
 enchufado (la API del navegador informa `charging === true`). Con batería, o si no se puede saber,
 queda **sin marcar** (prudente, para no gastar batería sin querer). El renderer solo decide la
 casilla inicial; la lista final siempre pasa por la confirmación nativa del proceso principal.
+
+### Git de proyectos — errores sin filtrar claves, y ramas solo remotas
+
+Los errores de **Traer** se clasifican y traducen (sin sesión en GitHub, sin red, u otro motivo) en
+vez de volcar el texto técnico de git; las **credenciales** incrustadas en una dirección se **ocultan**
+antes de mostrar o registrar nada (guardia de secretos). **Subir** toma el remoto que sigue la rama
+(o el único que haya), no «origin» a secas, y avisa con claridad cuando no hay ningún commit.
+**Cambiar** a una rama que solo está en el remoto crea la copia local que la sigue (`switch --track`),
+y el nombre se valida siempre con `git check-ref-format` (se admiten tildes y ñ). El mensaje de
+«Guardar» (commit) se pasa por la entrada estándar, nunca interpolado, para que un «#» inicial no lo
+vacíe ni nada del texto llegue a la línea de órdenes.
+
+**Por qué:** un mensaje de error nunca debe exponer una contraseña ni un token de la dirección del
+remoto, y el día a día con Git (remotos con otro nombre, ramas con tildes, ramas solo remotas,
+mensajes con «#») no debe fallar con un error técnico.
 
 ## 3. Seguimientos (no prioritarios) para después de la 1.0.2
 

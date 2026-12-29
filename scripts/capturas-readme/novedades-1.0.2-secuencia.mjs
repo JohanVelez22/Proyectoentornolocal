@@ -508,7 +508,207 @@ const abrirPapelera = async (pag) => {
   await pag.waitForTimeout(1200);
 };
 
+// ───────────────────── «Mi red»: equipos con un posible intruso (/herramientas) ─────────────────────
+// Reglas de datos (QA): IPs solo 192.168.1.x; MAC solo del bloque de documentación 00:00:5E:00:53:xx;
+// nombres de equipo inventados; fabricantes verosímiles pero sin hostname ni Wi-Fi reales.
+const ADAPTADOR_RED = {
+  indice: 11,
+  nombre: 'Wi-Fi',
+  ip: '192.168.1.20',
+  prefijo: 24,
+  predeterminado: true,
+  perfil: 'privado',
+  puerta: '192.168.1.1',
+  mac: '00:00:5e:00:53:20',
+};
+const equipoRed = (ip, mac, nombre, fabricante, ms, estado, extra = {}) => ({
+  ip,
+  mac,
+  nombre,
+  origenNombre: null,
+  fabricante,
+  ms,
+  estado,
+  esteEquipo: false,
+  puerta: false,
+  conocido: false,
+  etiqueta: null,
+  ...extra,
+});
+const EQUIPOS_RED = [
+  equipoRed('192.168.1.20', '00:00:5e:00:53:20', 'Equipo-demo', null, null, 'en_linea', {
+    esteEquipo: true,
+    conocido: true,
+  }),
+  equipoRed('192.168.1.1', '00:00:5e:00:53:01', 'Router demo', 'TP-Link', 2, 'en_linea', {
+    puerta: true,
+    conocido: true,
+  }),
+  equipoRed('192.168.1.30', '00:00:5e:00:53:30', 'Telefono demo', 'Apple', 8, 'en_linea', {
+    conocido: true,
+    etiqueta: 'Telefono de Ana (demo)',
+  }),
+  equipoRed('192.168.1.31', '00:00:5e:00:53:31', 'TV salon demo', 'Samsung', 12, 'en_linea', {
+    conocido: true,
+    etiqueta: 'TV del salon (demo)',
+  }),
+  equipoRed('192.168.1.45', '00:00:5e:00:53:45', null, 'Espressif Inc.', 20, 'en_linea'),
+  equipoRed('192.168.1.50', '00:00:5e:00:53:50', null, null, null, 'solo_arp'),
+];
+const CONEXION_RED = {
+  enUso: {
+    indice: 11,
+    nombre: 'Wi-Fi',
+    descripcion: 'Adaptador de red (demo)',
+    tipo: 'wifi',
+    velocidadRecepcionBps: 866000000,
+    velocidadEnvioBps: 866000000,
+    mac: '00:00:5e:00:53:20',
+    ipv4: [{ ip: '192.168.1.20', prefijo: 24 }],
+    ipv6: [],
+    dhcp: true,
+    concesionVence: null,
+    perfil: 'privado',
+  },
+  otras: [],
+};
+const datosMiRed = (idioma, claro) => ({
+  ...prefs(idioma, claro),
+  'miRed.conexion': CONEXION_RED,
+  'miRed.lectura': {
+    adaptadores: [ADAPTADOR_RED],
+    equipos: EQUIPOS_RED,
+    escaneo: { permitido: true, motivo: null, red: '192.168.1.0/24', equipos: 6 },
+  },
+  'miRed.carpetas': [],
+});
+const abrirMiRed = async (pag) => {
+  await abrirHerr('miRed')(pag);
+  await pag.waitForTimeout(500);
+  // «Leer la red» usa la tabla ARP simulada (miRed.lectura): rellena la lista de equipos.
+  await pag.locator('[data-testid=mi-red-leer]').click();
+  await pag.waitForTimeout(900);
+  // Dejar a la vista un posible intruso (etiqueta roja «Desconocido»).
+  await pag.locator('[data-testid=mi-red-desconocido]').first().scrollIntoViewIfNeeded();
+  await pag.waitForTimeout(400);
+};
+
+// ───────────────────── Asistente «Nuevo proyecto»: elegir el tipo (/proyectos) ─────────────────────
+const datosNuevoProyecto = (idioma, claro) => ({
+  ...prefs(idioma, claro),
+});
+const abrirNuevoProyecto = async (pag) => {
+  await pag.getByRole('button', { name: 'Crear proyecto nuevo' }).first().click();
+  await pag.waitForTimeout(1100);
+};
+
+// ───────────────────── Consola interactiva de «Crear scripts» (/herramientas) ─────────────────────
+// La consola es una SIMULACIÓN pura (no ejecuta nada). En modo interactivo se detiene en cada
+// `Read-Host`. Script demo con rutas ficticias (C:\Users\demo), sin tokens ni datos reales.
+const SCRIPT_DEMO_PS1 = [
+  '# Copia de seguridad de una carpeta de proyecto (demo)',
+  '$origen = Read-Host "Carpeta del proyecto que quiere copiar"',
+  '$destino = "C:\\Users\\demo\\Copias"',
+  '$fecha = Get-Date -Format "yyyy-MM-dd"',
+  '$nombre = Split-Path $origen -Leaf',
+  'Write-Host "Copiando $nombre a $destino\\$nombre-$fecha ..."',
+  'Copy-Item -Path $origen -Destination "$destino\\$nombre-$fecha" -Recurse',
+  'Write-Host "Copia terminada."',
+].join('\n');
+const datosConsola = (idioma, claro) => ({
+  ...prefs(idioma, claro),
+  'crearScripts.propias': [],
+  'crearScripts.plantilla': {
+    ok: true,
+    script: { contenido: SCRIPT_DEMO_PS1, nombre: 'copia-proyecto-demo' },
+    programacion: null,
+  },
+});
+const abrirConsola = async (pag) => {
+  await abrirHerr('crearScripts')(pag);
+  await pag.waitForTimeout(500);
+  await pag.locator('[data-testid=scripts-generar]').click();
+  await pag.waitForTimeout(700);
+  await pag.locator('[data-testid=scripts-probar-consola]').click();
+  await pag.waitForTimeout(900);
+  await pag.locator('[data-testid=scripts-consola]').scrollIntoViewIfNeeded();
+  await pag.waitForTimeout(400);
+};
+
+// ───────────────────── Asistente Zen-Pas (el lobo): panel abierto, tema y «ocultar» ─────────────────────
+// Sin claves de IA reales: solo el nombre de un proveedor y un modelo local de ejemplo.
+const ESTADO_LOBO = {
+  local: { disponible: true, modelo: 'llama3.2' },
+  locales: [],
+  ollama: 'encendido',
+  lmstudio: 'desconocido',
+  proveedores: [
+    { id: 'openai', nombre: 'OpenAI', modelo: 'gpt-4o-mini', sale: true, vision: true },
+  ],
+};
+const datosZenPas = (idioma, claro) => ({
+  ...prefs(idioma, claro),
+  'lobo.estado': ESTADO_LOBO,
+  'zenpas.conversaciones': [],
+});
+const abrirZenPas = async (pag) => {
+  await pag.locator('.lobito').click();
+  await pag.waitForTimeout(1000);
+};
+
 export const NOVEDADES = [
+  {
+    archivo: 'mi-red-oscuro',
+    ruta: '/herramientas',
+    datos: datosMiRed('es', false),
+    antes: abrirMiRed,
+  },
+  {
+    archivo: 'mi-red-claro',
+    ruta: '/herramientas',
+    claro: true,
+    datos: datosMiRed('es', true),
+    antes: abrirMiRed,
+  },
+  {
+    archivo: 'nuevo-proyecto-oscuro',
+    ruta: '/proyectos',
+    datos: datosNuevoProyecto('es', false),
+    antes: abrirNuevoProyecto,
+  },
+  {
+    archivo: 'nuevo-proyecto-claro',
+    ruta: '/proyectos',
+    claro: true,
+    datos: datosNuevoProyecto('es', true),
+    antes: abrirNuevoProyecto,
+  },
+  {
+    archivo: 'consola-interactiva-oscuro',
+    ruta: '/herramientas',
+    datos: datosConsola('es', false),
+    antes: abrirConsola,
+  },
+  {
+    archivo: 'consola-interactiva-claro',
+    ruta: '/herramientas',
+    claro: true,
+    datos: datosConsola('es', true),
+    antes: abrirConsola,
+  },
+  {
+    archivo: 'zen-pas-oscuro',
+    ruta: '/proyectos',
+    datos: datosZenPas('es', false),
+    antes: abrirZenPas,
+  },
+  {
+    archivo: 'zen-pas-claro',
+    ruta: '/proyectos',
+    claro: true,
+    datos: datosZenPas('es', true),
+    antes: abrirZenPas,
+  },
   {
     archivo: 'wireguard-oscuro',
     ruta: '/herramientas',

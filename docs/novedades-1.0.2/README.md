@@ -8,15 +8,31 @@ Para actualizar, abra **Ajustes → Actualizaciones** o acepte el aviso de versi
 
 ## Índice
 
+- [Crear un proyecto nuevo](#crear-un-proyecto-nuevo)
 - [Conexión remota](#conexión-remota)
 - [Editor de código con IA](#editor-de-código-con-ia)
+- [Asistente Zen-Pas](#asistente-zen-pas)
 - [Túnel VPN con WireGuard](#túnel-vpn-con-wireguard)
+- [Mi red: equipos y posibles intrusos](#mi-red-equipos-y-posibles-intrusos)
+- [Consola interactiva de Crear scripts](#consola-interactiva-de-crear-scripts)
 - [Optimizar Windows](#optimizar-windows)
 - [Dominios y subdominios](#dominios-y-subdominios)
 - [Certificados Let's Encrypt](#certificados-lets-encrypt)
 - [Arreglar problemas](#arreglar-problemas)
 - [Diseño y velocidad](#diseño-y-velocidad)
 - [Correcciones](#correcciones)
+
+## Crear un proyecto nuevo
+
+El asistente **Nuevo proyecto** monta un proyecto desde cero —la carpeta, el sitio con HTTPS, la base de datos y su conexión— en tres pasos: **Tipo → Datos → Resumen**. Se abre con **Crear proyecto nuevo** en la pantalla de Proyectos.
+
+- Elija entre un buen número de tipos, de **frontend** (React, Vue, Svelte, Angular, Astro, Next.js, Nuxt) y de **backend** (Laravel, CodeIgniter, Symfony, FastAPI, WordPress, Express, NestJS, Django, Flask, Go, Rust, .NET, Ruby on Rails y una página PHP suelta).
+- Cada tipo usa su creador oficial (`create-vite`, `ng new`, `django-admin`, `dotnet new`…), así que no hay plantillas propias que se queden anticuadas.
+- Antes de crear nada, comprueba **lo que hace falta** (servidor web, PHP, Composer, Node…) y ofrece instalar lo que falte.
+
+| Tema oscuro | Tema claro |
+| --- | --- |
+| ![Asistente Nuevo proyecto: elegir el tipo, oscuro](capturas/nuevo-proyecto-oscuro.png) | ![Asistente Nuevo proyecto: elegir el tipo, claro](capturas/nuevo-proyecto-claro.png) |
 
 ## Conexión remota
 
@@ -68,6 +84,18 @@ Los cambios se revisan en su propia pestaña, en rojo y verde, y nada se escribe
 
 **Con modelos pequeños** acierta mejor los archivos y, si no lo consigue, dice por qué y qué hacer.
 
+## Asistente Zen-Pas
+
+**Zen-Pas** es el asistente de WolfCore Dev: un lobo que flota sobre la app y explica cómo usarla, qué significa un error o un aviso y le sugiere mejoras. Vive siempre a mano, con un panel **translúcido** que deja ver lo que hay detrás; no se minimiza, y si no lo quiere ver puede **ocultarlo** (vuelve al pulsar «Pedir ayuda a Zen-Pas» o desde Ajustes).
+
+- Responde con el **modelo que usted elija**: automático, un modelo **local y privado** (Ollama o LM Studio) o un proveedor de la nube. El modelo local se **precarga** al acercar el cursor al lobo, para que la primera respuesta no se haga esperar.
+- **Solo lee y explica**: consulta el manual y el estado de la app, pero no cambia ni ejecuta nada por su cuenta. Su guardia de secretos evita filtrar claves o rutas.
+- Guarda el **historial** de conversaciones para retomarlas.
+
+| Tema oscuro | Tema claro |
+| --- | --- |
+| ![Asistente Zen-Pas abierto sobre la app, oscuro](capturas/zen-pas-oscuro.png) | ![Asistente Zen-Pas abierto sobre la app, claro](capturas/zen-pas-claro.png) |
+
 ## Túnel VPN con WireGuard
 
 Desde **Herramientas → Red → WireGuard** se ven sus túneles VPN, con su estado, sus direcciones y sus pares. Sirve para entrar a una red privada o unir equipos sin exponer nada a internet.
@@ -79,6 +107,31 @@ Desde **Herramientas → Red → WireGuard** se ven sus túneles VPN, con su est
 | Tema oscuro | Tema claro |
 | --- | --- |
 | ![Túneles de WireGuard con su estado, oscuro](capturas/wireguard-oscuro.png) | ![Túneles de WireGuard con su estado, claro](capturas/wireguard-claro.png) |
+
+## Mi red: equipos y posibles intrusos
+
+**Herramientas → Red → Mi red** muestra, sin controlar ni tocar ningún equipo, qué hay conectado a su red local. Lee la **tabla ARP** de su propio equipo (los equipos con los que ya se comunicó): es inmediata y no envía nada a la red. Con **Buscar equipos**, y solo si usted lo confirma, hace además un barrido por ping.
+
+- Marca como **«Desconocido»** (en rojo) todo equipo con MAC que no sea el suyo ni el router y que usted no haya marcado como de confianza, para que decida si lo bloquea en el router.
+- Los que usted reconoce quedan como **«Suyo»** con el nombre que les ponga; su equipo y el router salen siempre identificados.
+- Muestra la IP, el nombre, la MAC, el fabricante y el estado (en línea con su latencia, o solo visto en la tabla ARP), y deja copiar la IP, hacer **ping** o **ver carpetas** compartidas.
+- Arriba, **Su conexión** resume el adaptador activo, su IP y su perfil; la IP pública solo aparece si usted la pide.
+
+| Tema oscuro | Tema claro |
+| --- | --- |
+| ![Mi red con dos posibles intrusos marcados en rojo, oscuro](capturas/mi-red-oscuro.png) | ![Mi red con dos posibles intrusos marcados en rojo, claro](capturas/mi-red-claro.png) |
+
+## Consola interactiva de Crear scripts
+
+La **Consola de prueba** de **Crear scripts** es una **simulación**: pinta el script como una terminal real del shell elegido, pero **no ejecuta nada** ni abre ningún proceso. Ahora tiene un **modo interactivo**.
+
+- Con **Pedir los datos** activado, la consola se **detiene en cada punto que pide un dato** (`read`, `Read-Host`, `set /p`, `pause`) y espera a que usted lo escriba, como pasaría de verdad; sin él, cuenta las preguntas de un tirón.
+- Antes de nada, resume cuántos **mensajes** saldrían, cuántas **órdenes** se ejecutarían, qué **variables** se guardarían y si hay **órdenes delicadas**.
+- Acepta **argumentos** de ejemplo, como si los escribiera tras el nombre del script.
+
+| Tema oscuro | Tema claro |
+| --- | --- |
+| ![Consola interactiva detenida en una pregunta, oscuro](capturas/consola-interactiva-oscuro.png) | ![Consola interactiva detenida en una pregunta, claro](capturas/consola-interactiva-claro.png) |
 
 ## Optimizar Windows
 
