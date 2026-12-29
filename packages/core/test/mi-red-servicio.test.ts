@@ -885,6 +885,58 @@ describe('Mi red: equipos conocidos e intrusos (1.0.2)', () => {
     const l = await servicio.lectura();
     expect(porIp(l, '192.168.1.40')).toMatchObject({ conocido: true, etiqueta: null });
   });
+
+  it('rechaza un alias largo, con caracteres de control o bidi, y recorta uno válido', async () => {
+    const { servicio, lee } = conStore();
+    const mac = 'da:a1:19:00:00:01';
+    await rechaza(servicio.marcarConocido(mac, 'a'.repeat(41)), 'red.alias_invalido');
+    await rechaza(servicio.marcarConocido(mac, 'tele\u0007fono'), 'red.alias_invalido');
+    await rechaza(servicio.marcarConocido(mac, 'A\u202eB'), 'red.alias_invalido');
+    await rechaza(servicio.marcarConocido(mac, 'A\u200eB'), 'red.alias_invalido');
+    await rechaza(servicio.marcarConocido(mac, 'A\u2066B'), 'red.alias_invalido');
+    expect(lee()).toEqual({}); // ninguno se guardó
+    await servicio.marcarConocido(mac, '  Portátil demo  ');
+    expect(lee()).toEqual({ [mac]: 'Portátil demo' });
+  });
+
+  it('un alias vacío borra el nombre pero el equipo sigue siendo suyo', async () => {
+    const { servicio, lee } = conStore({ 'da:a1:19:00:00:01': 'Móvil' });
+    await servicio.marcarConocido('da:a1:19:00:00:01', '   ');
+    expect(lee()).toEqual({ 'da:a1:19:00:00:01': '' });
+    const l = await servicio.lectura();
+    expect(porIp(l, '192.168.1.40')).toMatchObject({ conocido: true, etiqueta: null });
+  });
+
+  it('descarta claves peligrosas (__proto__, constructor) del archivo', async () => {
+    const guardado = JSON.parse(
+      '{"__proto__":"x","constructor":"y","da:a1:19:00:00:01":"Equipo"}',
+    ) as Record<string, string>;
+    const { servicio } = conStore(guardado);
+    const l = await servicio.lectura();
+    expect(porIp(l, '192.168.1.40')).toMatchObject({ conocido: true, etiqueta: 'Equipo' });
+    expect(Object.getPrototypeOf({})).toBe(Object.prototype); // sin contaminación de prototipo
+  });
+
+  it('no guarda más de 500 equipos, pero renombrar uno ya guardado siempre vale', async () => {
+    const lleno: Record<string, string> = {};
+    for (let i = 0; i < 500; i++) {
+      const alto = (i >> 8).toString(16).padStart(2, '0');
+      const bajo = (i & 0xff).toString(16).padStart(2, '0');
+      lleno[`02:00:00:00:${alto}:${bajo}`] = '';
+    }
+    const { servicio, lee } = conStore(lleno);
+    await rechaza(servicio.marcarConocido('02:00:00:00:ff:fe', 'Nuevo'), 'red.conocidos_llenos');
+    await servicio.marcarConocido('02:00:00:00:00:00', 'Renombrado');
+    expect(lee()['02:00:00:00:00:00']).toBe('Renombrado');
+  });
+
+  it('el alias sobrevive a un reinicio', async () => {
+    const primero = conStore();
+    await primero.servicio.marcarConocido('da:a1:19:00:00:01', 'Portátil demo');
+    const segundo = conStore(primero.lee()); // un servicio nuevo que lee lo guardado
+    const l = await segundo.servicio.lectura();
+    expect(porIp(l, '192.168.1.40')).toMatchObject({ conocido: true, etiqueta: 'Portátil demo' });
+  });
 });
 
 describe('Mi red: abrir el router (1.0.2)', () => {

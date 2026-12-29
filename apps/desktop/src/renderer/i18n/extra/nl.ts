@@ -637,6 +637,8 @@ export const nlExtra: TextosParciales = {
         'Alleen privé-IPv4-adressen van het lokale netwerk worden geaccepteerd.',
       'red.equipo_desconocido': 'Dat apparaat staat niet in de lijst: lees het netwerk opnieuw.',
       'red.mac_invalida': 'Het MAC-adres is ongeldig.',
+      'red.alias_invalido': 'Die apparaatnaam is ongeldig.',
+      'red.conocidos_llenos': 'Er zijn te veel opgeslagen apparaten.',
       'red.recurso_no_valido': 'Die bron staat niet in de lijst van het apparaat.',
       'red.carpeta_no_valida': 'Die gedeelde map kan hier niet worden verwijderd.',
       'red.lectura_fallo': 'Het netwerk van deze computer kon niet worden gelezen.',

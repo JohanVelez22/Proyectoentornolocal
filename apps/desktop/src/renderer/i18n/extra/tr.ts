@@ -599,6 +599,8 @@ export const trExtra: TextosParciales = {
       'red.equipo_no_valido': 'Yalnızca yerel ağın özel IPv4 adresleri kabul edilir.',
       'red.equipo_desconocido': 'Bu cihaz listede yok: ağı yeniden okuyun.',
       'red.mac_invalida': 'MAC adresi geçersiz.',
+      'red.alias_invalido': 'Bu cihaz adı geçerli değil.',
+      'red.conocidos_llenos': 'Çok fazla kayıtlı cihaz var.',
       'red.recurso_no_valido': 'Bu kaynak, cihazın listesinde yok.',
       'red.carpeta_no_valida': 'Bu paylaşılan klasör buradan kaldırılamaz.',
       'red.lectura_fallo': 'Bu bilgisayarın ağı okunamadı.',

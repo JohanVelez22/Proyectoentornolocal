@@ -823,6 +823,8 @@ export const pt: Textos = {
       'red.equipo_no_valido': 'Só são aceitos endereços IPv4 privados da rede local.',
       'red.equipo_desconocido': 'Esse computador não está na lista: leia a rede novamente.',
       'red.mac_invalida': 'O endereço MAC não é válido.',
+      'red.alias_invalido': 'Esse nome de dispositivo não é válido.',
+      'red.conocidos_llenos': 'Há demasiados dispositivos guardados.',
       'red.recurso_no_valido': 'Esse recurso não está na lista do computador.',
       'red.carpeta_no_valida': 'Essa pasta compartilhada não pode ser removida daqui.',
       'red.lectura_fallo': 'Não foi possível ler a rede deste computador.',

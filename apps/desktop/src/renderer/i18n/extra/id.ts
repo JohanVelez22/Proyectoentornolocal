@@ -610,6 +610,8 @@ export const idExtra: TextosParciales = {
       'red.equipo_no_valido': 'Hanya alamat IPv4 pribadi dari jaringan lokal yang diterima.',
       'red.equipo_desconocido': 'Perangkat itu tidak ada dalam daftar: baca jaringan lagi.',
       'red.mac_invalida': 'Alamat MAC tidak valid.',
+      'red.alias_invalido': 'Nama perangkat itu tidak valid.',
+      'red.conocidos_llenos': 'Terlalu banyak perangkat yang disimpan.',
       'red.recurso_no_valido': 'Sumber daya itu tidak ada dalam daftar perangkat.',
       'red.carpeta_no_valida': 'Folder bersama itu tidak dapat dihapus dari sini.',
       'red.lectura_fallo': 'Jaringan komputer ini tidak dapat dibaca.',

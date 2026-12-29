@@ -863,6 +863,8 @@ export const fr: Textos = {
       'red.equipo_no_valido': 'Seules les adresses IPv4 privées du réseau local sont acceptées.',
       'red.equipo_desconocido': 'Cet appareil n’est pas dans la liste : lisez à nouveau le réseau.',
       'red.mac_invalida': 'L’adresse MAC n’est pas valide.',
+      'red.alias_invalido': 'Ce nom d’appareil n’est pas valide.',
+      'red.conocidos_llenos': 'Il y a trop d’appareils enregistrés.',
       'red.recurso_no_valido': 'Cette ressource n’est pas dans la liste de l’appareil.',
       'red.carpeta_no_valida': 'Ce dossier partagé ne peut pas être supprimé d’ici.',
       'red.lectura_fallo': 'Impossible de lire le réseau de cet ordinateur.',

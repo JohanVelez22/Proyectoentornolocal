@@ -615,6 +615,8 @@ export const ukExtra: TextosParciales = {
       'red.equipo_no_valido': 'Приймаються лише приватні IPv4-адреси локальної мережі.',
       'red.equipo_desconocido': 'Цього пристрою немає в списку: прочитайте мережу знову.',
       'red.mac_invalida': 'MAC-адреса недійсна.',
+      'red.alias_invalido': 'Ця назва пристрою недійсна.',
+      'red.conocidos_llenos': 'Збережено забагато пристроїв.',
       'red.recurso_no_valido': 'Цього ресурсу немає в списку пристрою.',
       'red.carpeta_no_valida': 'Цю спільну папку звідси видалити не можна.',
       'red.lectura_fallo': 'Не вдалося прочитати мережу цього комп’ютера.',

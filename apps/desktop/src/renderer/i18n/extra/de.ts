@@ -658,6 +658,8 @@ export const deExtra: TextosParciales = {
       'red.equipo_desconocido':
         'Dieses Gerät ist nicht in der Liste: Lesen Sie das Netzwerk erneut.',
       'red.mac_invalida': 'Die MAC-Adresse ist ungültig.',
+      'red.alias_invalido': 'Dieser Gerätename ist ungültig.',
+      'red.conocidos_llenos': 'Es sind zu viele Geräte gespeichert.',
       'red.recurso_no_valido': 'Diese Ressource ist nicht in der Liste des Geräts.',
       'red.carpeta_no_valida': 'Diese Freigabe kann von hier aus nicht entfernt werden.',
       'red.lectura_fallo': 'Das Netzwerk dieses Computers konnte nicht gelesen werden.',

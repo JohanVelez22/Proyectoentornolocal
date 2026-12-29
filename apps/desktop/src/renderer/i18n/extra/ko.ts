@@ -598,6 +598,8 @@ export const koExtra: TextosParciales = {
       'red.equipo_no_valido': '로컬 네트워크의 개인 IPv4 주소만 사용할 수 있습니다.',
       'red.equipo_desconocido': '해당 장치가 목록에 없습니다. 네트워크를 다시 읽어 주십시오.',
       'red.mac_invalida': 'MAC 주소가 올바르지 않습니다.',
+      'red.alias_invalido': '그 기기 이름은 사용할 수 없습니다.',
+      'red.conocidos_llenos': '저장된 기기가 너무 많습니다.',
       'red.recurso_no_valido': '해당 리소스가 장치의 목록에 없습니다.',
       'red.carpeta_no_valida': '해당 공유 폴더는 여기에서 제거할 수 없습니다.',
       'red.lectura_fallo': '이 컴퓨터의 네트워크를 읽을 수 없습니다.',

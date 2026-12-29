@@ -507,6 +507,8 @@ export const zhExtra: TextosParciales = {
       'red.equipo_no_valido': '仅接受本地网络的专用 IPv4 地址。',
       'red.equipo_desconocido': '该设备不在列表中：请重新读取网络。',
       'red.mac_invalida': 'MAC 地址无效。',
+      'red.alias_invalido': '该设备名称无效。',
+      'red.conocidos_llenos': '保存的设备过多。',
       'red.recurso_no_valido': '该资源不在设备的列表中。',
       'red.carpeta_no_valida': '无法在此处删除该共享文件夹。',
       'red.lectura_fallo': '无法读取本机的网络。',

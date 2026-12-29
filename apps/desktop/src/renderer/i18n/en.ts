@@ -814,6 +814,8 @@ export const en: Textos = {
       'red.equipo_no_valido': 'Only private IPv4 addresses of the local network are accepted.',
       'red.equipo_desconocido': 'That device is not in the list: read the network again.',
       'red.mac_invalida': 'That MAC address is not valid.',
+      'red.alias_invalido': 'That device name is not valid.',
+      'red.conocidos_llenos': 'There are too many saved devices.',
       'red.recurso_no_valido': 'That resource is not in the device’s list.',
       'red.carpeta_no_valida': 'That shared folder cannot be removed from here.',
       'red.lectura_fallo': 'Could not read this computer’s network.',

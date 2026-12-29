@@ -202,6 +202,31 @@ const sinConfirmar = (): ErrorWolf =>
 const ocupado = (): ErrorWolf =>
   new ErrorWolf('red.ocupado', 'Ya hay otra operación de Mi red en curso: espere a que termine.');
 
+/** Tope de equipos recordados: la lista de conocidos no crece sin límite. */
+const MAX_CONOCIDOS = 500;
+/** Largo máximo del alias de un equipo, tras recortar los espacios. */
+const MAX_ALIAS = 40;
+/**
+ * Caracteres que no se admiten en el alias: de control (C0/C1, es decir \p{Cc}) y de dirección del
+ * texto (bidi: U+200E–200F, U+202A–202E y U+2066–2069), que permitirían falsear cómo se lee el
+ * nombre en la lista.
+ */
+// eslint-disable-next-line no-control-regex -- se rechazan a propósito los caracteres de control.
+const ALIAS_PROHIBIDO = /[\u0000-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069]/;
+/**
+ * Normaliza el alias que llega de la ventana (o del archivo guardado): ausente o vacío → sin alias
+ * (''); una cadena de 1 a 40 caracteres tras recortar → esa cadena; cualquier otra cosa (tipo que
+ * no es texto, demasiado largo, o con caracteres de control o bidi) → null para rechazarlo.
+ */
+function normalizarAlias(etiqueta: unknown): string | null {
+  if (etiqueta === undefined || etiqueta === null) return '';
+  if (typeof etiqueta !== 'string') return null;
+  const t = etiqueta.trim();
+  if (t === '') return '';
+  if (t.length > MAX_ALIAS || ALIAS_PROHIBIDO.test(t)) return null;
+  return t;
+}
+
 /** Resolución inversa del sistema con plazo corto; null si no hay nombre o se cancela. */
 export async function nombreInversoDelSistema(
   ip: string,
@@ -339,8 +364,12 @@ export class MiRed {
     }
     const m = new Map<string, string>();
     for (const [mac, etiqueta] of Object.entries(datos)) {
+      // Se descartan claves peligrosas (__proto__, constructor) y las que no son una MAC válida;
+      // el alias guardado se vuelve a sanear por si el archivo se editó a mano.
+      if (!Object.hasOwn(datos, mac) || mac === '__proto__' || mac === 'constructor') continue;
       const n = normalizarMac(mac);
-      if (n !== null) m.set(n, typeof etiqueta === 'string' ? etiqueta : '');
+      if (n === null) continue;
+      m.set(n, normalizarAlias(etiqueta) ?? '');
     }
     this.misEquipos = m;
     return m;
@@ -350,8 +379,17 @@ export class MiRed {
   async marcarConocido(mac: unknown, etiqueta?: unknown): Promise<void> {
     const n = typeof mac === 'string' ? normalizarMac(mac) : null;
     if (n === null) throw new ErrorWolf('red.mac_invalida', 'La dirección MAC no es válida.');
+    // El alias es opcional: vacío o ausente deja el equipo como suyo sin nombre; un nombre válido es
+    // de 1 a 40 caracteres sin control ni bidi. Cualquier otra cosa se rechaza.
+    const texto = normalizarAlias(etiqueta);
+    if (texto === null) {
+      throw new ErrorWolf('red.alias_invalido', 'El nombre del equipo no es válido.');
+    }
     const m = await this.cargarMisEquipos();
-    const texto = typeof etiqueta === 'string' ? etiqueta.trim().slice(0, 80) : '';
+    // Tope de equipos recordados (no crece sin límite); renombrar uno ya guardado siempre vale.
+    if (!m.has(n) && m.size >= MAX_CONOCIDOS) {
+      throw new ErrorWolf('red.conocidos_llenos', 'Hay demasiados equipos guardados.');
+    }
     m.set(n, texto);
     await this.guardarMisEquipos(m);
   }

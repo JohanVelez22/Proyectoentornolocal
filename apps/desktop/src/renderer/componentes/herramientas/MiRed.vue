@@ -811,7 +811,7 @@ const perfilTexto = (p: string | null): string =>
         <p class="herr-tenue alias-ayuda">{{ t.equipos.aliasAyuda }}</p>
         <NInput
           v-model:value="aliasBorrador"
-          :maxlength="80"
+          :maxlength="40"
           clearable
           :placeholder="t.equipos.alias"
           data-testid="mi-red-alias-campo"

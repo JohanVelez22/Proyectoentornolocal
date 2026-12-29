@@ -623,6 +623,8 @@ export const jaExtra: TextosParciales = {
       'red.equipo_desconocido':
         'その機器は一覧にありません。ネットワークをもう一度読み取ってください。',
       'red.mac_invalida': 'MACアドレスが正しくありません。',
+      'red.alias_invalido': 'その機器名は使えません。',
+      'red.conocidos_llenos': '保存した機器が多すぎます。',
       'red.recurso_no_valido': 'そのリソースは、機器の一覧にありません。',
       'red.carpeta_no_valida': 'その共有フォルダーは、ここから削除できません。',
       'red.lectura_fallo': 'このコンピューターのネットワークを読み取れませんでした。',

@@ -619,6 +619,8 @@ export const ruExtra: TextosParciales = {
       'red.equipo_no_valido': 'Принимаются только частные IPv4-адреса локальной сети.',
       'red.equipo_desconocido': 'Этого устройства нет в списке: прочитайте сеть заново.',
       'red.mac_invalida': 'MAC-адрес недействителен.',
+      'red.alias_invalido': 'Это имя устройства недопустимо.',
+      'red.conocidos_llenos': 'Сохранено слишком много устройств.',
       'red.recurso_no_valido': 'Этого ресурса нет в списке устройства.',
       'red.carpeta_no_valida': 'Эту общую папку отсюда удалить нельзя.',
       'red.lectura_fallo': 'Не удалось прочитать сеть этого компьютера.',
