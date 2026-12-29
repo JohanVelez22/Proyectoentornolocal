@@ -191,6 +191,7 @@ onBeforeUnmount(() => {
         <NButton
           type="info"
           ghost
+          size="small"
           data-testid="doctor-reportar"
           @click="solicitudes.reporte = { paso: '' }"
         >
@@ -201,6 +202,7 @@ onBeforeUnmount(() => {
           v-if="doctor.revisando || doctor.hallazgos.length > 0"
           type="primary"
           ghost
+          size="small"
           :loading="doctor.revisando"
           @click="ejecutar('revisar', () => doctor.revisar())"
         >

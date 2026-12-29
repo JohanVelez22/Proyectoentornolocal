@@ -145,6 +145,7 @@ function abrir(): void {
       <NButton
         type="info"
         ghost
+        size="small"
         :loading="agentes.cargando"
         @click="ejecutar('cargar', () => agentes.cargar())"
       >

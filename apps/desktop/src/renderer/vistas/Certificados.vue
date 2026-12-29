@@ -116,7 +116,13 @@ function confirmarConfianza(): void {
   <div class="certificados confianza">
     <div class="wc-cabecera-vista">
       <p class="wc-descripcion-vista">{{ t.descripcion }} <EnlaceManual /></p>
-      <NButton type="info" ghost data-testid="certificados-doctor" @click="revisarConDoctor">
+      <NButton
+        type="info"
+        ghost
+        size="small"
+        data-testid="certificados-doctor"
+        @click="revisarConDoctor"
+      >
         {{ t.revisar }}
       </NButton>
     </div>

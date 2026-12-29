@@ -154,6 +154,7 @@ const claseLinea = (tipo: 'igual' | 'mas' | 'menos' | 'omitido'): string =>
       <NButton
         type="info"
         ghost
+        size="small"
         :loading="asistentes.cargando"
         @click="ejecutar('cargar', () => asistentes.cargar())"
       >

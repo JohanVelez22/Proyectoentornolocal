@@ -833,6 +833,7 @@ async function verDiff(c: CambioArchivo): Promise<void> {
   display: flex;
   align-items: center;
   gap: var(--wc-esp-2);
+  min-width: 0;
   white-space: nowrap;
   font-size: var(--wc-texto-sm);
 }
